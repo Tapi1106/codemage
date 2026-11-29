@@ -6,6 +6,12 @@ extends GutTest
 var game
 
 
+func before_all() -> void:
+	# grimoár / okna pozastavují strom – čekání v testu musí běžet i tak
+	gut.process_mode = Node.PROCESS_MODE_ALWAYS
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func before_each() -> void:
 	Settings.difficulty = "ucen"
 	GameState.new_game()
@@ -74,6 +80,7 @@ func _edit_holes(values: Array, save: bool) -> void:
 func _run_step(i: int) -> void:
 	var s: Dictionary = Tutorial.steps[i]
 	var sol: Dictionary = s.solution
+	gut.p("krok %d: %s" % [i, s.id])
 	assert_eq(Tutorial.step, i, "krok %d (%s) je aktivní" % [i, s.id])
 	if sol.has("walk_to"):
 		game.player.global_position = Vector3(float(sol.walk_to[0]), 0.05, float(sol.walk_to[1]))
@@ -96,9 +103,12 @@ func _run_step(i: int) -> void:
 			pass
 		ed.save()
 		ed.close()
+	gut.p("  paused=%s ts=%s" % [get_tree().paused, Engine.time_scale])
 	if sol.has("stand"):
+		gut.p("  stand")
 		await _stand(sol.stand, sol.get("face", [0, 1]))
 	if sol.has("cast"):
+		gut.p("  cast")
 		_cast(int(sol.cast))
 		await wait_seconds(float(sol.get("wait", 1.0)))
 	if sol.has("answer"):
@@ -129,11 +139,24 @@ func _run_step(i: int) -> void:
 				await wait_physics_frames(2)
 				continue
 			var e: Node3D = alive[0]
-			var at := e.global_position + Vector3(0, 0, -2.2)
-			await _stand([at.x, at.z], [0, 1])
+			# postav se 2 políčka od slizu tam, kde mezi vámi nic nestojí (jako hráč, který obejde bednu)
+			var dirs := [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0)]
+			var pick: Vector2 = dirs[rounds % 4]
+			for d in dirs:
+				var ok := true
+				for k in [1, 2]:
+					var c := Vector2i(int(floor(e.global_position.x - d.x * k)), int(floor(e.global_position.z - d.y * k)))
+					if not game.world.is_walkable(c):
+						ok = false
+				if ok:
+					pick = d
+					break
+			await _stand([e.global_position.x - pick.x * 2.0, e.global_position.z - pick.y * 2.0], [pick.x, pick.y])
 			e.velocity = Vector3.ZERO
-			_cast(0)
-			await wait_seconds(0.7)
+			var rr := _cast(0)
+			if rounds % 10 == 1:
+				gut.p("   slime hp=%d pos=%s player=%s r=%s" % [e.hp, e.global_position, game.player.global_position, str(rr.get("reason",""))])
+			await wait_physics_frames(42)   # ne wait_seconds: při hacku je time_scale 0
 		assert_lt(rounds, 60, "slizové poraženi")
 	if sol.has("hack_replace"):
 		var waited := 0

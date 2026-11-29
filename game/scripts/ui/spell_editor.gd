@@ -86,7 +86,7 @@ func _ready() -> void:
 	export_b.text = "Export do .cpp"
 	export_b.tooltip_text = "Uloží kouzla jako skutečný C++ program (user://export/grimoar.cpp + codemage_api.hpp)"
 	export_b.pressed.connect(func():
-		var path := GrimoireExport.export_files()
+		var path: String = GrimoireExport.export_files()
 		_info.text = ("Uloženo: " + path) if path != "" else "Export se nepovedl.")
 	buttons.add_child(export_b)
 	var close_b := Button.new()

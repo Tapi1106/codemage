@@ -4,6 +4,7 @@ extends GutTest
 
 
 func before_each() -> void:
+	Settings.difficulty = "kouzelnik"   # testy pravidel počítají se standardní obtížností
 	GameState.new_game()
 	Quests.reset()
 

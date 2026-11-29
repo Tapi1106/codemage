@@ -6,6 +6,7 @@ const HEAD := "void cast(Mage& me, World& world) {\n"
 
 
 func before_each() -> void:
+	Settings.difficulty = "kouzelnik"   # testy pravidel počítají se standardní obtížností
 	GameState.new_game()
 	GameState.set_phase(4)
 

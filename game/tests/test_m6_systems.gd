@@ -3,6 +3,7 @@ extends GutTest
 
 
 func before_each() -> void:
+	Settings.difficulty = "kouzelnik"   # testy pravidel počítají se standardní obtížností
 	GameState.language_phase = 1
 	GameState.reset()
 	Equipment.reset()

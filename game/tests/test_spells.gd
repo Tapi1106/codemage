@@ -16,6 +16,7 @@ var game: Node
 
 
 func before_each() -> void:
+	Settings.difficulty = "kouzelnik"   # testy pravidel počítají se standardní obtížností
 	GameState.language_phase = 3
 	GameState.wand_tier = "rare"
 	GameState.reset()

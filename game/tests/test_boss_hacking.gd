@@ -10,6 +10,7 @@ var player: Player
 
 
 func before_each() -> void:
+	Settings.difficulty = "kouzelnik"   # testy pravidel počítají se standardní obtížností
 	GameState.reset()
 	game = Arena.instantiate()
 	add_child_autofree(game)

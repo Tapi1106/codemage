@@ -329,8 +329,6 @@ def main() -> None:
         entries.append({"id": cid, "title_key": tr(f"codex.{cid}.title", *title), "text_key": tr(f"codex.{cid}.text", *text),
                         "example": example, "mistake_key": tr(f"codex.{cid}.mistake", *mistake), "quests": quests})
     cdir = GAME / "data" / "codex"
-    for old in cdir.glob("*.json"):
-        old.unlink()
     (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for name, prefix in (("quests.csv", ("quest.", "hint.")), ("codex.csv", ("codex.",))):
