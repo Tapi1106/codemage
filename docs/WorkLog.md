@@ -50,3 +50,4 @@
   pole a std::vector, metody std::string, iterátory, std::array, new/delete, unique_ptr/shared_ptr s RAII.
   Při testech std::array nalezena a opravena chyba parseru u `c ? a = 1 : b = 2`.
 - `AGENTS.md` (pravidla pro libovolného AI agenta) + `CLAUDE.md` odkazující na něj.
+- Předání projektu dalšímu agentovi (Windows): CurrentState doplněn o přesný další krok, strom čistý, vše na GitHubu.

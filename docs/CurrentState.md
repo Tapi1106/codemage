@@ -3,8 +3,17 @@
 **Milník:** M7a rozpracováno – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. dějství je naplánované (PLAN M10–M12).
 
-## M7a – zbývá
-- quest „Kouzlo bez magie“ (R4) s terminálovou konzolí a vstupem pro `std::cin`
+## Předání (2026-11-29) – stav pro dalšího agenta
+- **Hotovo a ověřené:** M0–M6, M6b (1. dějství podle DESIGN_ONBOARDING), M7a části 1–7 (D-036–D-042).
+  Testy: cpplite 327/327 (GCC, Clang+ASan/UBSan, MSVC v CI), GUT 153/153, CI zelené na Linuxu i Windows (commit dbd05e1).
+- **Rozdělané:** nic – pracovní strom je čistý.
+- **Přesný další krok (dokončení M7a):** quest „Kouzlo bez magie“ (Region 4, DESIGN_ONBOARDING §8):
+  1. v `game/scripts/ui/` terminálová konzole (`CodePanel` + výstupní pole + pole pro stdin → `RunLimits.input`
+     přes nový klíč `input` v `CppLiteRuntime.run(..., limits)` v `gdextension/src/cpplite_runtime.cpp`),
+  2. typ questu `program` v `Quests.evaluate_def` (entry `main`, testy stdin → očekávaný stdout),
+  3. quest a Kodex v `tools/data/` (nový generátor pro R4 nebo rozšíření `region1_content.py`), test GUT,
+  4. pak M7b podle `PLAN.md` (vlastní struct/class, šablony, lambdy, map/set/unordered_map, algoritmy, optional, výjimky).
+- Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo
 - **DESIGN_ONBOARDING (§13 kroky 1–6):**
