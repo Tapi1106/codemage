@@ -21,7 +21,7 @@ jobs:
       - name: Configure
         run: cmake -S cpplite -B cpplite/build -DCMAKE_BUILD_TYPE=Release
       - name: Build
-        run: cmake --build cpplite/build --config Release --parallel
+        run: cmake --build cpplite/build --config Release --parallel 4
       - name: Test
         run: ctest --test-dir cpplite/build -C Release --output-on-failure
 
@@ -40,7 +40,7 @@ jobs:
       - name: Configure
         run: cmake -S gdextension -B gdextension/build -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=${{ matrix.target }}
       - name: Build
-        run: cmake --build gdextension/build --config Release --parallel --target cpplite_gdext
+        run: cmake --build gdextension/build --config Release --parallel 4 --target cpplite_gdext
       - uses: actions/upload-artifact@v4
         with:
           name: cpplite-${{ matrix.os }}-${{ matrix.target }}
