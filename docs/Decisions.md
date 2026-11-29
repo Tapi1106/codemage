@@ -396,3 +396,7 @@ PLAN §3 přepsán.
 - Metody definované v těle `struct/class` pracují nad původním objektem. Lze je volat přes `.`, `->` nebo implicitně uvnitř jiné metody stejné třídy. Soukromé členy může používat metoda téhož typu, i když pracuje s jinou jeho instancí.
 - Podporujeme argumenty včetně lvalue referencí, výchozí argumenty a přetížené metody. `const` metoda nepovolí zápis do členů ani volání měnitelné metody nad stejným objektem. Ve shodném typu aliasuje `const&` lvalue místo pořízení kopie. Dočasný objekt pro volání metody se po dokončení uvolní.
 - `this` v `const` metodě se užívá ve tvaru `this->člen`. Typy ukazatelů na `const` uživatelské objekty a definice metod mimo tělo třídy tato část nepřidává. Konstruktory, destruktory a virtuální metody navazují podle plánu. Omezení jsou v Kodexu.
+
+## D-047 – M7b: rekurze a kontrola sanitizerů v CI · 2026-11-29 · přijato
+- Dispečer volání a čtení indexu oddělují dočasné hodnoty podle operace, aby se při rekurzi zbytečně nezvětšoval nativní zásobník. Limit interpretu zůstává 256 volání. Testy ověřují, že nekonečná rekurze vrací `DepthLimit` pro volné funkce i metody.
+- GitHub CI má samostatnou kontrolu cpplite s Clangem a ASan/UBSan na Ubuntu, takže ji lze ověřit i z Windows bez lokálního linuxového prostředí.

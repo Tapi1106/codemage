@@ -86,6 +86,11 @@ TEST_CASE("method overloads prefer a mutable receiver and enforce const on a con
     )"), "ambiguous_call"));
 }
 
+TEST_CASE("recursive method reaches interpreter depth limit") {
+    CHECK(runAny("struct C { int f(int n) { return f(n + 1); } }; int test() { C c{}; return c.f(0); }")
+          .error == RuntimeErrorKind::DepthLimit);
+}
+
 TEST_CASE("null receiver fails before running a method") {
     CHECK(runAny("struct C { int f() { return 3; } }; int test() { C* p = nullptr; return p->f(); }")
           .error == RuntimeErrorKind::Segfault);

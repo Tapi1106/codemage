@@ -25,6 +25,23 @@ jobs:
       - name: Test
         run: ctest --test-dir cpplite/build -C Release --output-on-failure
 
+  cpplite-sanitizers:
+    name: cpplite Clang + ASan/UBSan (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Clang with sanitizers
+        run: >-
+          cmake -S cpplite -B cpplite/build-asan -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_COMPILER=clang++
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: Build
+        run: cmake --build cpplite/build-asan --parallel 4
+      - name: Test
+        env:
+          UBSAN_OPTIONS: halt_on_error=1
+        run: ctest --test-dir cpplite/build-asan --output-on-failure
+
   build-extension:
     name: GDExtension (${{ matrix.os }}, ${{ matrix.target }})
     strategy:

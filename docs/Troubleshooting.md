@@ -91,3 +91,7 @@ objekty blíž ke kameře než hráč. Uniformy `player_screen`/`player_depth` p
 - Jednotlivý soubor: `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/x.gd -gexit`
   (bez `-gconfig=` se načte `.gutconfig.json` a spustí všechno).
 - Výchozí obtížnost je Učeň (hack se zastaveným časem) – testy pravidel nastavují `Settings.difficulty = "kouzelnik"`.
+
+## MSVC narazí na nativní zásobník při testu hluboké rekurze
+- V M7b po přidání metod selhal test nekonečné rekurze v MSVC dřív, než interpret dosáhl vlastního limitu.
+- Stav a dočasné hodnoty různých variant volání patří do jejich pomocných funkcí, aby společná větev opakovaná při rekurzi měla malý zásobník. Po změně vyhodnocování vždy ověř testy nekonečné rekurze volné funkce i metody ve Windows CI (D-047).

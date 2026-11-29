@@ -59,3 +59,5 @@
 - M7b část 1 (D-045): vlastní datové typy, přístup k členům, kopie a inicializace podle C++17. Pět nových testů doctest psaných před implementací; nový GUT test ověřuje jména členů ve výsledku GDExtension. Přidán vysvětlující záznam a tooltipy v Kodexu. cpplite 332/332, GUT 158/158.
 
 - M7b část 2 (D-046): nevirtuální metody, `this`, zapouzdření, `const` a přetěžování. Šest nových testů doctest psaných před implementací a GUT test měnící stav soukromého členu přes veřejnou metodu. Záznam v Kodexu a tooltip pro `this`. cpplite 338/338, GUT 159/159.
+
+- M7b část 2, oprava CI (D-047): první běh s nevirtuálními metodami narazil v MSVC na nativní přetečení zásobníku v testu rekurze. Rozděleno vyhodnocování volání a dočasných hodnot, přidán test rekurze metod a samostatná kontrola Clang+ASan/UBSan v CI. Lokálně cpplite 339/339 s rezervou zásobníku 1 MiB (GCC/MSYS2), GUT 159/159.

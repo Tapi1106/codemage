@@ -392,20 +392,29 @@ private:
 
     // --- výrazy
     Value eval(const Expr& e);
+    Value evalValue(const Expr& e);
     Value evalInit(const Expr& e, const TypeRef& target);
+    Value evalInitList(const InitListExpr& list, const TypeRef& target);
     Address addressOf(const Expr& e);
     Value evalUnary(const UnaryExpr& u);
     Value evalBinary(const BinaryExpr& b);
     Value evalStream(const BinaryExpr& b);
     Value evalAssign(const AssignExpr& a);
     Value evalCall(const CallExpr& c);
+    Value invokeUser(const CallExpr& c, const Address* self = nullptr);
+    Value evalUserMethod(const CallExpr& c);
+    Value evalTemporaryMethod(const CallExpr& c, const MemberExpr& member);
+    Address methodAddress(const MemberExpr& member);
+    Value evalMakeSmart(const CallExpr& c);
+    Value evalMove(const CallExpr& c);
+    Value evalIndex(const IndexExpr& e);
     Value evalMethod(const CallExpr& c);
     Value evalBuiltin(const CallExpr& c);
     Value construct(const TypeRef& type, const std::vector<ExprPtr>& args);
     Value arith(Op op, const Value& l, const Value& r, SourceLoc loc);
     bool equal(const Value& l, const Value& r) const;
     Value callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs, SourceLoc callLoc,
-                   Address self = {});
+                   const Address* self = nullptr);
     Value callHost(const std::string& name, std::vector<Value> args, const TypeRef& ret, SourceLoc loc);
     std::string format(const Value& v) const;
 
@@ -596,26 +605,26 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
 // ================================================================ výrazy
 
 Value Interpreter::evalInit(const Expr& e, const TypeRef& target) {
-    if (e.kind == ExprKind::InitList) {
-        const auto& list = static_cast<const InitListExpr&>(e);
-        tick(e.loc);
-        if (target->kind == Type::Kind::Struct) {
-            return construct(target, list.elements);
-        }
-        if (target->kind == Type::Kind::Array) {
-            Value v = defaultValue(target);   // zbytek pole se doplní nulami (agregátní inicializace C++)
-            for (size_t i = 0; i < list.elements.size(); ++i) v.elements()[i] = evalInit(*list.elements[i], target->elem);
-            return v;
-        }
-        if (target->kind == Type::Kind::Vector) {
-            std::vector<Value> elems;
-            for (const auto& el : list.elements) elems.push_back(evalInit(*el, target->elem));
-            return Value::aggregate(target->name, std::move(elems));
-        }
-        if (list.elements.empty()) return defaultValue(target);
-        return evalInit(*list.elements[0], target);
-    }
+    if (e.kind == ExprKind::InitList) return evalInitList(static_cast<const InitListExpr&>(e), target);
     return convertValue(eval(e), target);
+}
+
+Value Interpreter::evalInitList(const InitListExpr& list, const TypeRef& target) {
+    tick(list.loc);
+    if (target->kind == Type::Kind::Struct) return construct(target, list.elements);
+    if (target->kind == Type::Kind::Array) {
+        Value v = defaultValue(target);   // zbytek pole se doplní nulami (agregátní inicializace C++)
+        for (size_t i = 0; i < list.elements.size(); ++i)
+            v.elements()[i] = evalInit(*list.elements[i], target->elem);
+        return v;
+    }
+    if (target->kind == Type::Kind::Vector) {
+        std::vector<Value> elems;
+        for (const auto& el : list.elements) elems.push_back(evalInit(*el, target->elem));
+        return Value::aggregate(target->name, std::move(elems));
+    }
+    if (list.elements.empty()) return defaultValue(target);
+    return evalInit(*list.elements[0], target);
 }
 
 Address Interpreter::addressOf(const Expr& e) {
@@ -671,6 +680,16 @@ Address Interpreter::addressOf(const Expr& e) {
 
 Value Interpreter::eval(const Expr& e) {
     tick(e.loc);
+    // Rekurzivní volání neponechává na nativním zásobníku dočasné hodnoty
+    // větví pro ostatní výrazy a nativní funkce.
+    if (e.kind != ExprKind::Call) return evalValue(e);
+    const auto& call = static_cast<const CallExpr&>(e);
+    if (call.target == CallTarget::User) return invokeUser(call);
+    if (call.target == CallTarget::UserMethod) return evalUserMethod(call);
+    return evalCall(call);
+}
+
+Value Interpreter::evalValue(const Expr& e) {
     switch (e.kind) {
     case ExprKind::IntLit:
     case ExprKind::DoubleLit:
@@ -693,7 +712,6 @@ Value Interpreter::eval(const Expr& e) {
         Value v = eval(*c.cond).asBool() ? eval(*c.then) : eval(*c.otherwise);
         return convertValue(v, e.type);
     }
-    case ExprKind::Call: return evalCall(static_cast<const CallExpr&>(e));
     case ExprKind::Member: {
         const auto& m = static_cast<const MemberExpr&>(e);
         if (m.lvalue) return load(addressOf(m), m.loc);
@@ -713,26 +731,27 @@ Value Interpreter::eval(const Expr& e) {
     case ExprKind::New: return evalNew(static_cast<const NewExpr&>(e));
     case ExprKind::Delete: evalDelete(static_cast<const DeleteExpr&>(e)); return {};
     case ExprKind::InitList: return evalInit(e, e.type);
-    case ExprKind::Index: {
-        const auto& ix = static_cast<const IndexExpr&>(e);
-        if (ix.object->type && ix.object->type->kind == Type::Kind::Pointer) return load(indexAddress(ix), e.loc);
-        if (ix.object->type && ix.object->type->kind == Type::Kind::String) {
-            Value s = eval(*ix.object);
-            std::int64_t idx = eval(*ix.index).asInt64();
-            if (idx < 0 || static_cast<std::uint64_t>(idx) >= s.asString().size()) failIndex(e.loc, idx, s.asString().size(), " (řetězec)");
-            return Value::fromChar(s.asString()[static_cast<size_t>(idx)]);
-        }
-        if (!ix.object->lvalue) {   // dočasný kontejner (např. návratová hodnota funkce)
-            Value c = eval(*ix.object);
-            std::int64_t idx = eval(*ix.index).asInt64();
-            if (idx < 0 || static_cast<std::uint64_t>(idx) >= c.elements().size()) failIndex(e.loc, idx, c.elements().size(), "");
-            return c.elements()[static_cast<size_t>(idx)];
-        }
-        return load(indexAddress(ix), e.loc);
-    }
+    case ExprKind::Index: return evalIndex(static_cast<const IndexExpr&>(e));
     default:
         fail(RuntimeErrorKind::InvalidProgram, e.loc, {"nepodporovaný výraz", "unsupported expression"});
     }
+}
+
+Value Interpreter::evalIndex(const IndexExpr& ix) {
+    if (ix.object->type && ix.object->type->kind == Type::Kind::Pointer) return load(indexAddress(ix), ix.loc);
+    if (ix.object->type && ix.object->type->kind == Type::Kind::String) {
+        Value s = eval(*ix.object);
+        std::int64_t idx = eval(*ix.index).asInt64();
+        if (idx < 0 || static_cast<std::uint64_t>(idx) >= s.asString().size()) failIndex(ix.loc, idx, s.asString().size(), " (řetězec)");
+        return Value::fromChar(s.asString()[static_cast<size_t>(idx)]);
+    }
+    if (!ix.object->lvalue) {   // dočasný kontejner (např. návratová hodnota funkce)
+        Value c = eval(*ix.object);
+        std::int64_t idx = eval(*ix.index).asInt64();
+        if (idx < 0 || static_cast<std::uint64_t>(idx) >= c.elements().size()) failIndex(ix.loc, idx, c.elements().size(), "");
+        return c.elements()[static_cast<size_t>(idx)];
+    }
+    return load(indexAddress(ix), ix.loc);
 }
 
 Value Interpreter::evalUnary(const UnaryExpr& u) {
@@ -1128,19 +1147,19 @@ Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& ar
 }
 
 Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs,
-                            SourceLoc callLoc, Address self) {
+                            SourceLoc callLoc, const Address* self) {
     if (static_cast<int>(frames_.size()) >= limits_.maxDepth)
         fail(RuntimeErrorKind::DepthLimit, callLoc,
              {"Přetečení zásobníku – rekurze je příliš hluboká (max. " + std::to_string(limits_.maxDepth) + ")",
               "Stack overflow – recursion is too deep (max " + std::to_string(limits_.maxDepth) + ")"},
              {"Má rekurzivní funkce podmínku, kdy přestane volat sama sebe?",
               "Does the recursive function have a condition to stop calling itself?"});
-    Frame f;
+    frames_.emplace_back();
+    Frame& f = frame();
     f.fn = &fn;
-    f.self = std::move(self);
+    if (self) f.self = *self;
     f.slots.resize(static_cast<size_t>(std::max(fn.frameSize, static_cast<int>(fn.params.size()))));
     f.owned.assign(f.slots.size(), 0);
-    frames_.push_back(std::move(f));
     int& calls = active_[&fn];
     ++calls;
     if (calls >= 2) ++recursionNest_;
@@ -1191,67 +1210,77 @@ Value Interpreter::callHost(const std::string& name, std::vector<Value> args, co
     return convertValue(result, ret);
 }
 
+// Dispečer volání může být současně na zásobníku mnohokrát. Lokální hodnoty
+// jednotlivých variant patří do jejich pomocných funkcí.
 Value Interpreter::evalCall(const CallExpr& c) {
     switch (c.target) {
-    case CallTarget::User:
-    case CallTarget::UserMethod: {
-        const FunctionDecl& fn = *c.function;
-        Address self;
-        bool temporary = false;
-        if (c.target == CallTarget::UserMethod) {
-            if (c.implicitObject) {
-                self = frame().self;
-            } else {
-                const auto& member = static_cast<const MemberExpr&>(*c.callee);
-                if (member.arrow) self = eval(*member.object).address();
-                else if (member.object->lvalue) self = addressOf(*member.object);
-                else {
-                    self = memory_.allocate(eval(*member.object), false, member.loc);
-                    temporary = true;
-                }
-            }
-            memory_.resolve(self, c.loc);   // nullptr nebo zaniklý objekt selže před voláním
-        }
-        std::vector<Value> values(fn.params.size());
-        std::vector<Address> refs(fn.params.size());
-        for (size_t i = 0; i < fn.params.size(); ++i) {
-            const Param& p = fn.params[i];
-            if (i < c.args.size()) {
-                if (c.argByRef[i]) refs[i] = addressOf(*c.args[i]);
-                else values[i] = evalInit(*c.args[i], p.type);
-            } else {
-                values[i] = evalInit(*p.defaultValue, p.type);
-            }
-        }
-        Value result = callUser(fn, std::move(values), std::move(refs), c.loc, self);
-        if (temporary) memory_.release(self.block);
-        return result;
-    }
     case CallTarget::Builtin:
     case CallTarget::HostFunction: return evalBuiltin(c);
     case CallTarget::Method: return evalMethod(c);
     case CallTarget::Construct: return construct(c.constructType, c.args);
-    case CallTarget::MakeSmart: {
-        // std::make_unique<T>(…) / std::make_shared<T>(…) – blok na haldě patří chytrému ukazateli
-        Value v = c.args.empty() ? defaultValue(c.constructType) : construct(c.constructType, c.args);
-        Address a = memory_.allocate(std::move(v), true, c.loc);
-        memory_.block(a.block).smart = true;
-        Value p = Value::smartPointer(a, c.constructType->name, c.type->sharedPtr ? 2 : 1);
-        addToken(p, frames_.size());
-        return p;
-    }
-    case CallTarget::Move: {
-        Address a = addressOf(*c.args[0]);
-        Value v = load(a, c.loc);
-        const TypeRef& t = c.args[0]->type;
-        addToken(v, frames_.size());
-        // přesun: zdroj zůstane prázdný (unique_ptr/shared_ptr = nullptr, kontejner s unique_ptr prázdný)
-        if (t->kind == Type::Kind::SmartPtr || t->kind == Type::Kind::Vector) store(a, defaultValue(t), c.loc);
-        return v;
-    }
+    case CallTarget::MakeSmart: return evalMakeSmart(c);
+    case CallTarget::Move: return evalMove(c);
     default: break;
     }
     fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
+}
+
+Value Interpreter::invokeUser(const CallExpr& c, const Address* self) {
+    const FunctionDecl& fn = *c.function;
+    std::vector<Value> values(fn.params.size());
+    std::vector<Address> refs(fn.params.size());
+    for (size_t i = 0; i < fn.params.size(); ++i) {
+        const Param& p = fn.params[i];
+        if (i >= c.args.size()) values[i] = evalInit(*p.defaultValue, p.type);
+        else if (c.argByRef[i]) refs[i] = addressOf(*c.args[i]);
+        else values[i] = evalInit(*c.args[i], p.type);
+    }
+    return callUser(fn, std::move(values), std::move(refs), c.loc, self);
+}
+
+Value Interpreter::evalUserMethod(const CallExpr& c) {
+    Address self;
+    if (c.implicitObject) {
+        self = frame().self;
+    } else {
+        const auto& member = static_cast<const MemberExpr&>(*c.callee);
+        if (!member.arrow && !member.object->lvalue) return evalTemporaryMethod(c, member);
+        self = methodAddress(member);
+    }
+    memory_.resolve(self, c.loc);   // nullptr nebo zaniklý objekt selže před voláním
+    return invokeUser(c, &self);
+}
+
+Value Interpreter::evalTemporaryMethod(const CallExpr& c, const MemberExpr& member) {
+    Address self = memory_.allocate(eval(*member.object), false, member.loc);
+    Value result = invokeUser(c, &self);
+    memory_.release(self.block);
+    return result;
+}
+
+Address Interpreter::methodAddress(const MemberExpr& member) {
+    if (member.arrow) return eval(*member.object).address();
+    return addressOf(*member.object);
+}
+
+Value Interpreter::evalMakeSmart(const CallExpr& c) {
+    // std::make_unique<T>(…) / std::make_shared<T>(…) – blok na haldě patří chytrému ukazateli
+    Value v = c.args.empty() ? defaultValue(c.constructType) : construct(c.constructType, c.args);
+    Address a = memory_.allocate(std::move(v), true, c.loc);
+    memory_.block(a.block).smart = true;
+    Value p = Value::smartPointer(a, c.constructType->name, c.type->sharedPtr ? 2 : 1);
+    addToken(p, frames_.size());
+    return p;
+}
+
+Value Interpreter::evalMove(const CallExpr& c) {
+    Address a = addressOf(*c.args[0]);
+    Value v = load(a, c.loc);
+    const TypeRef& t = c.args[0]->type;
+    addToken(v, frames_.size());
+    // přesun: zdroj zůstane prázdný (unique_ptr/shared_ptr = nullptr, kontejner s unique_ptr prázdný)
+    if (t->kind == Type::Kind::SmartPtr || t->kind == Type::Kind::Vector) store(a, defaultValue(t), c.loc);
+    return v;
 }
 
 // Metody std::vector / std::string (M7a).
