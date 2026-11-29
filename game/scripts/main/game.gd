@@ -12,6 +12,9 @@ extends Node
 @export var fog_density := 0.035
 @export var sun_angle := Vector3(-32, -48, 0)
 @export var torch_energy := 0.0    ## 0 = podle denní doby
+@export var region := 1
+## Brány v pořadí, v jakém jsou na mapě (řádek po řádku): {scene, spawn, requires}
+@export var portals: Array = []
 
 var root3d: Node3D
 var world: GridWorld
@@ -25,9 +28,21 @@ var boss: Boss
 var hack_system: HackSystem
 var hack_editor: HackEditor
 var boss_bar: ProgressBar
+var dialog: DialogBox
+var quest_editor: QuestEditor
+var journal: Journal
+var inventory: InventoryUI
+var smithy: SmithyUI
+var pause_menu: PauseMenu
+var windows: Array = []
 
 
 func _ready() -> void:
+	# spuštění scény napřímo (bez hlavního menu / testy): založ novou hru
+	GameState.ensure_starter_gear()
+	GameState.region = region
+	if scene_file_path != "":
+		GameState.region_scene = scene_file_path
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	root3d = Node3D.new()
 	root3d.name = "World3D"
@@ -42,8 +57,13 @@ func _ready() -> void:
 
 	player = Player.new()
 	player.name = "Player"
-	player.position = world.player_start + Vector3(0, 0.05, 0)
+	player.position = (GameState.pending_spawn if GameState.pending_spawn != null else world.player_start) + Vector3(0, 0.05, 0)
 	root3d.add_child(player)
+	if not GameState.pending_stats.is_empty():
+		player.hp = GameState.pending_stats.hp
+		player.mana = GameState.pending_stats.mana
+	GameState.pending_spawn = null
+	GameState.pending_stats = {}
 
 	camera = FollowCamera.new()
 	camera.name = "Camera"
@@ -62,6 +82,16 @@ func _ready() -> void:
 		npc.sprite_name = n.sprite
 		npc.position = n.pos
 		root3d.add_child(npc)
+	for c in world.chests:
+		spawn_chest(c.kind, c.pos)
+	for i in world.portals.size():
+		var cfg: Dictionary = portals[i] if i < portals.size() else {}
+		var p := Portal.new()
+		p.position = world.portals[i]
+		p.target_scene = cfg.get("scene", "")
+		p.target_spawn = cfg.get("spawn", Vector3.ZERO)
+		p.requires = cfg.get("requires", "")
+		root3d.add_child(p)
 	if world.boss_spawn != Vector3.INF:
 		boss = Boss.new()
 		boss.name = "Boss"
@@ -102,12 +132,95 @@ func _ready() -> void:
 	ui.add_child(hack_editor)
 	hack_system.editor = hack_editor
 	hack_system.session_ended.connect(func(r): if r.has("message"): hud.log_message(str(r.message), "warning"))
+	hack_system.difficulty_time_scale = Settings.hack_time
+	_build_windows()
 	if boss:
 		boss.announce.connect(hud.log_message)
 		camera.secondary_target = boss
 		camera.secondary_weight = 0.68
 		camera.distance = 15.0
 		_build_boss_bar()
+		boss.defeated.connect(_on_boss_defeated)
+
+
+func _build_windows() -> void:
+	dialog = DialogBox.new()
+	ui.add_child(dialog)
+	quest_editor = QuestEditor.new()
+	journal = Journal.new()
+	inventory = InventoryUI.new()
+	smithy = SmithyUI.new()
+	pause_menu = PauseMenu.new()
+	for w in [quest_editor, journal, inventory, smithy, pause_menu]:
+		ui.add_child(w)
+		windows.append(w)
+	Quests.request_ui.connect(_on_request_ui)
+	Quests.reward_message.connect(func(t): hud.log_message(t, "print"))
+	Equipment.message.connect(hud.log_message)
+	GameState.codex_unlocked.connect(func(id): hud.log_message("Kodex: " + id, "info"))
+
+
+func _on_request_ui(kind: String, arg: String) -> void:
+	match kind:
+		"open_quest": quest_editor.open_quest(arg)
+		"open_smithy": smithy.open_smithy()
+
+
+func any_window_open() -> bool:
+	if dialog.visible or spell_editor.visible or hack_editor.is_open():
+		return true
+	for w in windows:
+		if w.visible:
+			return true
+	return false
+
+
+func nearest_interactable() -> Node3D:
+	var best: Node3D = null
+	var best_d := 2.2
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n.prompt() == "":
+			continue
+		var d: float = n.global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+
+func _process(_delta: float) -> void:
+	var n := nearest_interactable() if not any_window_open() else null
+	hud.set_prompt(n.prompt() if n else "")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if any_window_open() or get_tree().paused:
+		return
+	if event.is_action_pressed("interact"):
+		var n := nearest_interactable()
+		if n:
+			n.interact(self)
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("quest_log"):
+		journal.open()
+	elif event.is_action_pressed("inventory"):
+		inventory.open()
+	elif event.is_action_pressed("pause"):
+		pause_menu.open()
+
+
+func spawn_chest(kind: String, pos: Vector3) -> Chest:
+	var c := Chest.new()
+	c.kind = kind
+	c.position = pos
+	root3d.add_child(c)
+	return c
+
+
+func _on_boss_defeated(b: Boss) -> void:
+	if Quests.state("r1_boss") == "active":
+		Quests.complete("r1_boss")
+	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
 
 
 func _build_boss_bar() -> void:

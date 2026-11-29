@@ -1,0 +1,54 @@
+class_name PauseMenu
+extends GameWindow
+## Pauza (Esc): pokračovat, uložit / načíst (3 sloty + autosave), nastavení, hlavní menu.
+
+var _status: Label
+var _slots_box: VBoxContainer
+var settings_panel: VBoxContainer
+
+
+func _init() -> void:
+	super(Loc.t("ui.paused"), "wood", Vector2(1100, 820))
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 20)
+	body.add_child(row)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(360, 0)
+	row.add_child(left)
+	for b in [["ui.resume", close], ["ui.settings", func(): settings_panel.visible = not settings_panel.visible],
+			["ui.quit", func(): close(); get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")]]:
+		var btn := Button.new()
+		btn.text = Loc.t(b[0])
+		btn.pressed.connect(b[1])
+		left.add_child(btn)
+	_slots_box = VBoxContainer.new()
+	left.add_child(_slots_box)
+	_status = label("")
+	left.add_child(_status)
+	settings_panel = SettingsPanel.new()
+	settings_panel.visible = false
+	settings_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(settings_panel)
+
+
+func _on_open() -> void:
+	for c in _slots_box.get_children():
+		c.queue_free()
+	for slot in [1, 2, 3]:
+		var h := HBoxContainer.new()
+		var s := Button.new()
+		s.text = "%s %d" % [Loc.t("ui.save"), slot]
+		s.pressed.connect(func(): GameState.save_game(slot); _status.text = Loc.t("ui.saved"); _on_open())
+		h.add_child(s)
+		var l := Button.new()
+		l.text = "%s %d" % [Loc.t("ui.load"), slot]
+		l.disabled = not GameState.has_save(slot)
+		l.pressed.connect(func(): close(); GameState.load_game(slot))
+		h.add_child(l)
+		_slots_box.add_child(h)
+	var a := Button.new()
+	a.text = "%s autosave" % Loc.t("ui.load")
+	a.disabled = not GameState.has_save(0)
+	a.pressed.connect(func(): close(); GameState.load_game(0))
+	_slots_box.add_child(a)

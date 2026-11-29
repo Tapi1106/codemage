@@ -206,6 +206,13 @@ func _die() -> void:
 	remove_from_group("enemies")
 	sprite.play(_anim_name("death"))
 	Audio.play_sfx("death")
+	Quests.on_enemy_killed(kind)
+	var p := get_tree().get_first_node_in_group("player")
+	if p:
+		Equipment.fire_event(1, p)    # Event::EnemyKilled
+	var drop := LootSystem.roll("elite" if kind in ["golem", "bandit"] else "enemy", GameState.region, GameState.loot_state)
+	if drop:
+		GameState.inventory.append(drop)
 	killed.emit(self)
 
 

@@ -6,6 +6,8 @@
 script = ExtResource("1_game")
 map_path = "res://data/maps/boss_r1.txt"
 music = "boss"
+region = 1
+portals = [{"scene": "res://scenes/main/village.tscn", "spawn": Vector3(20.5, 0, 3.5), "requires": ""}]
 ambient_energy = 0.32
 ambient_color = Color(0.55, 0.38, 0.33, 1)
 sun_energy = 0.85

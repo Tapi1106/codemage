@@ -171,5 +171,23 @@ func log_message(text: String, kind := "info") -> void:
 	_log.visible = true
 
 
+var _prompt: Label
+
+
+## Nápověda k interakci („[E] Mluvit“) dole uprostřed.
+func set_prompt(text: String) -> void:
+	if _prompt == null:
+		_prompt = Label.new()
+		_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_prompt.add_theme_color_override("font_color", UiTheme.ACCENT)
+		_prompt.add_theme_color_override("font_shadow_color", Color.BLACK)
+		_prompt.add_theme_constant_override("shadow_offset_x", 2)
+		_prompt.add_theme_constant_override("shadow_offset_y", 2)
+		_prompt.add_theme_font_size_override("font_size", 33)
+		place(_prompt, Control.PRESET_CENTER_BOTTOM, Vector2(-300, -260), Vector2(600, 40))
+		add_child(_prompt)
+	_prompt.text = text
+
+
 func console_text() -> String:
 	return _log.get_parsed_text()

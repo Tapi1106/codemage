@@ -1,0 +1,88 @@
+class_name GameWindow
+extends Control
+## Základ herních oken (pergamen / kniha / dřevo): ztmavení pozadí, titulek, tělo, zavírání Esc.
+## Okno pozastaví hru (kromě hackování) a vrací fokus po zavření.
+
+signal closed
+
+var body: VBoxContainer
+var title_label: Label
+var panel: PanelContainer
+var style := "parchment"
+var pauses := true
+var win_size := Vector2(1200, 760)
+
+
+func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760)) -> void:
+	style = p_style
+	win_size = p_size
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.03, 0.06, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	panel = PanelContainer.new()
+	var sb: StyleBox = UiTheme.parchment_style() if style == "parchment" else (UiTheme.book_style() if style == "book" else UiTheme.wood_style())
+	panel.add_theme_stylebox_override("panel", sb)
+	Hud.place(panel, Control.PRESET_CENTER, -p_size / 2.0, p_size)
+	add_child(panel)
+	body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	panel.add_child(body)
+	var head := HBoxContainer.new()
+	body.add_child(head)
+	title_label = Label.new()
+	title_label.text = p_title
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label.add_theme_font_size_override("font_size", 33)
+	title_label.add_theme_color_override("font_color", UiTheme.INK if style == "parchment" else UiTheme.ACCENT)
+	head.add_child(title_label)
+	var x := Button.new()
+	x.text = "×"
+	x.pressed.connect(close)
+	head.add_child(x)
+
+
+func _ready() -> void:
+	theme = UiTheme.get_theme()
+
+
+func ink() -> Color:
+	return UiTheme.INK if style == "parchment" else UiTheme.TEXT
+
+
+func label(text: String, size := 22) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", ink())
+	l.add_theme_font_size_override("font_size", size)
+	return l
+
+
+func open() -> void:
+	visible = true
+	if pauses:
+		get_tree().paused = true
+	_on_open()
+
+
+func _on_open() -> void:
+	pass
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	if pauses:
+		get_tree().paused = false
+	closed.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		close()
+		get_viewport().set_input_as_handled()

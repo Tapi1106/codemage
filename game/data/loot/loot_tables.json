@@ -1,0 +1,17 @@
+{
+  "_comment": "PLAN 5.5.4b – šance na úroveň předmětu podle zdroje (%), sloty, pity. Ladí se zde.",
+  "tier_order": ["common", "uncommon", "rare", "epic", "legendary", "mythic"],
+  "sources": {
+    "enemy":        {"drop_chance": 8,   "tiers": [70, 25, 5, 0, 0, 0]},
+    "elite":        {"drop_chance": 35,  "tiers": [35, 40, 20, 5, 0, 0]},
+    "chest_wood":   {"drop_chance": 100, "tiers": [60, 30, 9, 1, 0, 0]},
+    "chest_iron":   {"drop_chance": 100, "tiers": [25, 40, 27, 7, 1, 0]},
+    "chest_gold":   {"drop_chance": 100, "tiers": [0, 25, 45, 23, 6.5, 0.5]},
+    "chest_cursed": {"drop_chance": 100, "tiers": [0, 10, 40, 35, 13, 2]},
+    "boss_chest":   {"drop_chance": 100, "tiers": [0, 0, 30, 50, 18, 2]},
+    "final_boss":   {"drop_chance": 100, "tiers": [0, 0, 0, 40, 50, 10]}
+  },
+  "slots": {"armor": 20, "helmet": 15, "boots": 15, "gloves": 15, "wand": 15, "ring": 12, "amulet": 8},
+  "pity": {"rare_after": 10, "legendary_after": 40},
+  "region_bonus_per_region": 1.0
+}

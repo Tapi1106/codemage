@@ -48,7 +48,7 @@ func _ready() -> void:
 	editor.caret_blink = true
 	editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	editor.add_theme_font_override("font", UiTheme.font())
-	editor.add_theme_font_size_override("font_size", UiTheme.CODE_FONT_SIZE)
+	editor.add_theme_font_size_override("font_size", Settings.editor_font_size)
 	editor.text_changed.connect(_on_text_changed)
 	editor.code_completion_requested.connect(_on_completion_requested)
 	editor.gui_input.connect(_on_editor_input)

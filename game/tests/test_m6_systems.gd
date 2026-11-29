@@ -1,0 +1,198 @@
+extends GutTest
+## M6: loot, vybavení s kódem, questy, dialogy, lokalizace, ukládání.
+
+
+func before_each() -> void:
+	GameState.language_phase = 1
+	GameState.reset()
+	Equipment.reset()
+	Quests.reset()
+
+
+# ---------------------------------------------------------------- loot
+
+func test_loot_table_rows_sum_to_100() -> void:
+	var t := LootSystem.tables()
+	for src in t.sources:
+		var sum := 0.0
+		for v in t.sources[src].tiers:
+			sum += float(v)
+		assert_almost_eq(sum, 100.0, 0.001, src)
+	var slots := 0.0
+	for k in t.slots:
+		slots += float(t.slots[k])
+	assert_almost_eq(slots, 100.0, 0.001, "sloty")
+
+
+func test_region_bonus_keeps_sum_and_shifts_up() -> void:
+	var w := LootSystem.tier_weights("chest_wood", 5)
+	var sum := 0.0
+	for v in w:
+		sum += float(v)
+	assert_almost_eq(sum, 100.0, 0.001)
+	assert_gt(float(w[3]), 1.0, "Epic posílen bonusem regionu")
+
+
+func test_loot_is_deterministic_for_seed() -> void:
+	var a := {"seed": 7}
+	var b := {"seed": 7}
+	for i in 5:
+		var x := LootSystem.roll("chest_iron", 1, a)
+		var y := LootSystem.roll("chest_iron", 1, b)
+		assert_eq(x.tier + x.slot, y.tier + y.slot)
+
+
+func test_pity_guarantees_rare_after_ten_chests() -> void:
+	var st := {"seed": 1, "since_rare": 9, "since_legendary": 0}
+	var it := LootSystem.roll("chest_wood", 1, st)
+	assert_true(it.tier in ["rare", "epic", "legendary", "mythic"])
+	assert_eq(int(st.since_rare), 0)
+
+
+func test_boss_chest_has_minimum_rare() -> void:
+	var st := {"seed": 3}
+	for i in 20:
+		var it := LootSystem.roll("boss_chest", 1, st)
+		assert_true(it.tier in ["rare", "epic", "legendary", "mythic"])
+
+
+# ---------------------------------------------------------------- vybavení
+
+func _player_scene() -> Node:
+	var v = load("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(v)
+	await wait_physics_frames(2)
+	Equipment.reset()
+	return v
+
+
+func test_armor_onhit_with_own_code_works() -> void:
+	var v = await _player_scene()
+	var armor := ItemData.create("armor", "rare")
+	armor.code = "Damage onHit(Damage incoming, Mage& me) {\n    incoming.amount = incoming.amount / 2;\n    return incoming;\n}\n"
+	assert_true(armor.compile(), str(armor.diagnostics))
+	Equipment.equip(armor)
+	v.player.take_damage(40, 1, null)
+	# rare: strop snížení 40 % → místo 20 se uplatní 24
+	assert_eq(v.player.hp, 100 - 24)
+
+
+func test_armor_cannot_make_player_immortal() -> void:
+	var v = await _player_scene()
+	var armor := ItemData.create("armor", "common")
+	armor.code = "Damage onHit(Damage incoming, Mage& me) {\n    incoming.amount = 0;\n    return incoming;\n}\n"
+	assert_true(armor.compile())
+	Equipment.equip(armor)
+	v.player.take_damage(50, 0, null)
+	assert_eq(v.player.hp, 100 - 40, "common: max. 20 % snížení")
+
+
+func test_statement_limit_cannot_be_bypassed_on_one_line() -> void:
+	var armor := ItemData.create("armor", "common")   # max. 3 příkazy
+	armor.code = "Damage onHit(Damage incoming, Mage& me) { incoming.amount -= 1; incoming.amount -= 1; incoming.amount -= 1; return incoming; }"
+	assert_false(armor.compile())
+	assert_eq(armor.statements, 4)
+	assert_eq(armor.diagnostics.back().code, "over_limit")
+
+
+func test_inventory_editor_refuses_over_limit_code() -> void:
+	var v = await _player_scene()
+	var armor := ItemData.create("armor", "common")
+	GameState.inventory.append(armor)
+	v.inventory.open()
+	v.inventory.select(armor)
+	v.inventory.code_panel.set_code("Damage onHit(Damage incoming, Mage& me) { int a = 1; int b = 2; int c = 3; return incoming; }")
+	assert_false(v.inventory.save_code())
+	v.inventory.close()
+
+
+func test_step_limit_overheats_item() -> void:
+	var v = await _player_scene()
+	var amulet := ItemData.create("amulet", "common")
+	amulet.code = "void onTick(Mage& me, double dt) {\n    int x = 0;\n    x = x + 1;\n}\n"
+	amulet.compile()
+	var heavy := ItemData.create("armor", "common")
+	heavy.code = "Damage onHit(Damage incoming, Mage& me) {\n    int big = 2147483647;\n    int r = big / 3 * 2 + big / 7;\n    return incoming;\n}\n"
+	assert_true(heavy.compile())
+	Equipment.equip(heavy)
+	heavy.runtime.compile("Damage onHit(Damage incoming, Mage& me) { while (true) {} return incoming; }", {"phase": 3})
+	v.player.take_damage(10, 0, null)
+	assert_gt(heavy.overheat, 0.0, "nekonečný cyklus přehřál předmět")
+	assert_eq(v.player.hp, 90, "efekt se při přehřátí nepoužije")
+
+
+func test_gloves_modify_cast_with_cap() -> void:
+	var v = await _player_scene()
+	var g := ItemData.create("gloves", "uncommon")
+	g.code = "void onCast(Spell& mySpell, Mage& me) {\n    mySpell.damage = mySpell.damage * 10;\n}\n"
+	assert_true(g.compile())
+	Equipment.equip(g)
+	assert_eq(Equipment.modify_cast(v.player, 8, 1), 16, "max. dvojnásobek")
+
+
+func test_ring_reacts_to_enemy_killed_event() -> void:
+	var v = await _player_scene()
+	v.player.hp = 50
+	var r := ItemData.create("ring", "uncommon")
+	r.code = "void onEvent(Event e, Mage& me) {\n    me.heal(5);\n}\n"
+	assert_true(r.compile())
+	Equipment.equip(r)
+	Equipment.fire_event(1, v.player)
+	assert_eq(v.player.hp, 55)
+
+
+# ---------------------------------------------------------------- questy, dialogy, lokalizace
+
+func test_function_quest_tests() -> void:
+	Quests.start("r1_average")
+	var bad := Quests.run_tests("r1_average", "double average(int a, int b) { return (a + b) / 2; }")
+	assert_false(bad.ok, "celočíselné dělení neprojde")
+	var good := Quests.run_tests("r1_average", "double average(int a, int b) { return (a + b) / 2.0; }")
+	assert_true(good.ok)
+
+
+func test_dialog_conditions_drive_flow() -> void:
+	assert_eq(Quests.pick_node("elder").id, "start")
+	Quests.run_actions("start_quest:r1_main")
+	assert_eq(Quests.pick_node("elder").id, "waiting")
+	assert_eq(Quests.pick_node("villager").id, "offer")
+
+
+func test_kill_quest_progress() -> void:
+	Quests.start("r1_slimes")
+	for i in 3:
+		Quests.on_enemy_killed("slime")
+	assert_eq(Quests.state("r1_slimes"), "ready")
+
+
+func test_localization_switch() -> void:
+	Loc.set_language("en")
+	assert_eq(Loc.t("ui.inventory"), "Inventory")
+	Loc.set_language("cs")
+	assert_eq(Loc.t("ui.inventory"), "Inventář")
+
+
+func test_save_and_load_roundtrip() -> void:
+	var v = await _player_scene()
+	var armor := ItemData.create("armor", "epic")
+	armor.code = "Damage onHit(Damage incoming, Mage& me) {\n    incoming.amount = incoming.amount - 1;\n    return incoming;\n}\n"
+	armor.compile()
+	Equipment.equip(armor)
+	GameState.inventory.append(ItemData.create("ring", "rare"))
+	GameState.materials = 7
+	Quests.start("r1_main")
+	GameState.set_spell(1, "Test", "void cast(Mage& me, World& world) { me.heal(1); }")
+	v.player.global_position = Vector3(12.5, 0, 9.5)
+	assert_true(GameState.save_game(3))
+	GameState.reset()
+	Equipment.reset()
+	Quests.reset()
+	assert_true(GameState.load_data(3))
+	assert_eq(GameState.materials, 7)
+	assert_eq(Equipment.equipped.armor.tier, "epic")
+	assert_string_contains(Equipment.equipped.armor.code, "amount - 1")
+	assert_true(Equipment.equipped.armor.compiled_ok)
+	assert_eq(GameState.inventory.size(), 1)
+	assert_eq(Quests.state("r1_main"), "active")
+	assert_string_contains(GameState.grimoire[1].code, "heal")
+	assert_almost_eq(GameState.pending_spawn.x, 12.5, 0.01)

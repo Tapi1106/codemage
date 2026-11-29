@@ -168,3 +168,27 @@ PLAN §3 přepsán.
   v železném panelu nahoře v HUDu (zlatý text se stínem), ověřeno měřením, že vršek spritu je pod lištou.
 - **Aréna:** západ slunce (oranžové nízké slunce, teplý opar, silné pochodně).
 - **HUD:** jednotný středověký styl ve všech scénách včetně konzole kouzel (M2).
+
+## D-024 – Architektura systémů M6 · 2026-11-29 · přijato
+- **Autoloady:** `Loc` (cs/en z `data/translations/strings.csv`, texty dat jako `*_cs`/`*_en`), `Equipment`
+  (vybavení s kódem), `Quests` (stavy, dialogové podmínky/akce, testy funkcí), `Settings` (`user://settings.json`).
+- **Questy:** JSON (`data/quests/region1.json`), typy `talk` / `function` (ověření testovacími případy
+  v interpretu, i se strukturami – porovnají se jen uvedená pole) / `kill` / `boss`. Odměny: XP, ruda,
+  předměty, záznamy Kodexu, odemčení další fáze jazyka (boss Regionu 1 → fáze 2).
+- **Dialogy:** JSON uzly s podmínkami `if`/`if_not` a akcemi (`start_quest`, `complete_quest`, `open_quest`,
+  `open_smithy`); uzly `only_next` jsou dosažitelné jen přes `next`.
+- **Vybavení:** `ItemData` (Resource) – limity úrovně z `tiers.json`; počet příkazů z AST celého kódu
+  (víc příkazů na řádek nepomůže), přes limit je předmět neplatný a editor ho neuloží. Brnění: výsledek
+  `onHit` omezen stropem snížení dle úrovně; limit kroků → přehřátí 3 s; akce předmětů stojí manu.
+  Rukavice max. 2× poškození. Hooky: brnění, rukavice, boty (dash), amulet (4× za s), prsteny (LowHp, EnemyKilled).
+  Šablony kódu podle slotu. **Nedokončeno:** helma `onSpellIncoming` (napojení na kouzla bossů), sety.
+- **Loot:** `LootSystem` – tabulky z `loot_tables.json`, pity Rare+ po 10 a Legendary po 40 bednách,
+  bonus regionu, seedovaný RNG se stavem v uložené hře. Bedny: dřevěná, železná/zlatá (zámek = funkce
+  `unlock` ověřená testy), prokletá (vlna nepřátel), bossova.
+- **Ukládání:** JSON `user://saves/` (sloty 1–3 + autosave při přechodu regionu a splnění úkolu):
+  fáze, grimoár, inventář a vybavení včetně kódu, questy (i rozpracovaná řešení), Kodex, šablony, stav lootu,
+  region, pozice, HP/mana.
+- **UI:** `GameWindow` (pergamen/kniha/dřevo), dialog s portrétem, kniha úkolu s testy, deník (úkoly + Kodex),
+  inventář/vybavení s editorem kódu, kovárna (vylepšení za rudu + výzva ověřená testy), pauza (save/load,
+  nastavení), hlavní menu, nápověda k interakci „[E] …“.
+- **Regiony:** brána pevnosti (`P`) do arény bosse je zamčená do zadání úkolu, cesta do lesa do jeho splnění.

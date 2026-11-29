@@ -1,0 +1,18 @@
+{
+  "_comment": "Názvy a ukázkový kód předmětů podle slotu. {tier} se nahradí jménem úrovně.",
+  "slots": {
+    "armor":  {"name_cs": "Róba", "name_en": "Robe", "entry": "onHit", "signature": "Damage onHit(Damage incoming, Mage& me)",
+               "sample": "Damage onHit(Damage incoming, Mage& me) {\n    incoming.amount = incoming.amount * 8 / 10;\n    return incoming;\n}\n"},
+    "helmet": {"name_cs": "Kápě", "name_en": "Hood", "entry": "onSpellIncoming", "signature": "void onSpellIncoming(Spell& s, Mage& me)",
+               "sample": "void onSpellIncoming(Spell& s, Mage& me) {\n    s.damage = s.damage - 2;\n}\n"},
+    "gloves": {"name_cs": "Rukavice", "name_en": "Gloves", "entry": "onCast", "signature": "void onCast(Spell& mySpell, Mage& me)",
+               "sample": "void onCast(Spell& mySpell, Mage& me) {\n    mySpell.damage = mySpell.damage + 1;\n}\n"},
+    "boots":  {"name_cs": "Boty", "name_en": "Boots", "entry": "onDash", "signature": "void onDash(Mage& me)",
+               "sample": "void onDash(Mage& me) {\n    me.shield(3, 0.5);\n}\n"},
+    "amulet": {"name_cs": "Amulet", "name_en": "Amulet", "entry": "onTick", "signature": "void onTick(Mage& me, double dt)",
+               "sample": "void onTick(Mage& me, double dt) {\n    print(me.hp());\n}\n"},
+    "ring":   {"name_cs": "Prsten", "name_en": "Ring", "entry": "onEvent", "signature": "void onEvent(Event e, Mage& me)",
+               "sample": "void onEvent(Event e, Mage& me) {\n    me.heal(2);\n}\n"},
+    "wand":   {"name_cs": "Hůlka", "name_en": "Wand", "entry": "", "signature": "", "sample": ""}
+  }
+}

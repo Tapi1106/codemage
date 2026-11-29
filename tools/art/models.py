@@ -319,6 +319,27 @@ def house(seed: int) -> Mesh:
     return m
 
 
+def chest(kind: str, open_: bool = False) -> Mesh:
+    """Truhla: dřevěná / železná / zlatá / prokletá / bossova (D-024)."""
+    body = {"wood": "#9c6a46", "iron": "#5d5d6e", "gold": "#e8b23a", "cursed": "#3b1f4f", "boss": "#b8462e"}[kind]
+    band = {"wood": "#5e3b27", "iron": "#2a2a36", "gold": "#b07a1c", "cursed": "#a95bd1", "boss": "#e8b23a"}[kind]
+    m = Mesh()
+    m.box(0, 0, 0, 0.9, 0.45, 0.6, hexc(body), top=hexc(body, 1.1))
+    for x in (-0.3, 0.3):
+        m.box(x, 0, 0, 0.08, 0.47, 0.62, hexc(band))
+    lid = Mesh()
+    lid.box(0, 0, 0, 0.92, 0.22, 0.62, hexc(body, 1.08), top=hexc(body, 1.2))
+    for x in (-0.3, 0.3):
+        lid.box(x, 0, 0, 0.08, 0.24, 0.64, hexc(band))
+    if open_:
+        m.merge(lid, offset=(0, 0.45, -0.31), rot_x=-70)
+        m.box(0, 0.3, 0, 0.7, 0.12, 0.4, hexc("#ffd15c"))
+    else:
+        m.merge(lid, offset=(0, 0.45, 0))
+        m.box(0, 0.3, 0.31, 0.12, 0.16, 0.04, hexc("#ffd15c" if kind != "cursed" else "#e590e6"))
+    return m
+
+
 # ================================================================ středověk (D-022)
 
 PLASTER = hexc("#efe0bd")
@@ -708,6 +729,9 @@ def build_all() -> list[str]:
         "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(),
         "haystack": haystack(), "woodpile": woodpile(), "lantern_post": lantern_post(), "log": log(),
     })
+    for k in ("wood", "iron", "gold", "cursed", "boss"):
+        models[f"chest_{k}"] = chest(k)
+        models[f"chest_{k}_open"] = chest(k, True)
     for i in range(3):
         models[f"market_stall_{i}"] = market_stall(50 + i)
         models[f"conifer_{i}"] = conifer(60 + i)

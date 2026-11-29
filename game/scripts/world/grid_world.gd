@@ -16,6 +16,7 @@ extends Node3D
 ## Ostatní: h  půdorys velké stavby (neprůchozí, bez modelu)
 ## Postavy: @  hráč   G  boss   S/U slime   b brouk   v vlk   e kostlivec   g skřet   a bandita   j golem
 ##          1–7  NPC: stařešina, kovář, vesničan, obchodník, mnich, rytíř, stráž
+## Bedny:   $ dřevěná   % železná (zámek)   ^ zlatá (zámek)   &  prokletá      P  brána/portál do jiného regionu
 
 const GROUND := {
 	".": ["grass", "#6b7a34"], ",": ["grass", "#7d8a3c"], "*": ["grass", "#6b7a34"], "=": ["path", "#8f7352"],
@@ -27,13 +28,13 @@ const OBJECTS := {
 	"|": "fence", "u": "barrel", "x": "crate", "C": "cart", "n": "bench", "l": "lantern_post", "y": "haystack",
 	"z": "woodpile", "f": "banner", "T": "tree", "Y": "conifer", "A": "autumn_tree", "k": "bush", "r": "rock",
 	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "K": "keep",
-	"w": "low_wall", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
+	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
 	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
-	"o": "c", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"o": "c", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
@@ -43,6 +44,7 @@ const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3)
 	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
+const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed"}
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
 	"a": "bandit", "j": "golem"}
 const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
@@ -52,6 +54,8 @@ const WATER_DEPTH := 0.35
 var player_start := Vector3.ZERO
 var spawns: Array = []          ## [{kind, pos}]
 var npcs: Array = []            ## [{sprite, pos}]
+var chests: Array = []          ## [{kind, pos}]
+var portals: Array = []         ## [pos]
 var boss_spawn := Vector3.INF
 var torch_energy := 2.2
 var map_size := Vector2i.ZERO
@@ -68,6 +72,8 @@ func load_text(text: String) -> void:
 		c.queue_free()
 	spawns.clear()
 	npcs.clear()
+	chests.clear()
+	portals.clear()
 	boss_spawn = Vector3.INF
 	_rows = text.replace("\r", "").strip_edges(false, true).split("\n")
 	var width := 0
@@ -260,6 +266,10 @@ func _place(ch: String, x: int, z: int) -> void:
 		spawns.append({"kind": SPAWNS[ch], "pos": center})
 	elif NPCS.has(ch):
 		npcs.append({"sprite": NPCS[ch], "pos": center})
+	elif CHESTS.has(ch):
+		chests.append({"kind": CHESTS[ch], "pos": center})
+	elif ch == "P":
+		portals.append(center)
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):

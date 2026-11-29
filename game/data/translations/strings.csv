@@ -1,0 +1,41 @@
+key,cs,en
+ui.journal,Deník,Journal
+ui.quests,Úkoly,Quests
+ui.codex,Kodex,Codex
+ui.inventory,Inventář,Inventory
+ui.equipment,Vybavení,Equipment
+ui.equip,Nasadit,Equip
+ui.unequip,Sundat,Unequip
+ui.edit_code,Upravit kód,Edit code
+ui.save,Uložit,Save
+ui.load,Načíst,Load
+ui.settings,Nastavení,Settings
+ui.resume,Pokračovat,Resume
+ui.quit,Ukončit,Quit
+ui.close,Zavřít,Close
+ui.slot,Pozice,Slot
+ui.empty,— prázdné —,— empty —
+ui.run_tests,Spustit testy,Run tests
+ui.turn_in,Odevzdat,Turn in
+ui.paused,Pauza,Paused
+ui.language,Jazyk,Language
+ui.music,Hudba,Music
+ui.sfx,Zvuky,Sound
+ui.fullscreen,Celá obrazovka,Fullscreen
+ui.vsync,VSync,VSync
+ui.hack_time,Čas na hack,Hack time
+ui.font_size,Velikost písma editoru,Editor font size
+ui.contrast,Kontrastní téma,High contrast
+ui.interact_talk,[E] Mluvit,[E] Talk
+ui.interact_open,[E] Otevřít,[E] Open
+ui.interact_enter,[E] Vstoupit,[E] Enter
+ui.saved,Hra uložena,Game saved
+ui.loaded,Hra načtena,Game loaded
+ui.materials,Ruda,Ore
+ui.upgrade,Vylepšit,Upgrade
+ui.template_save,Uložit jako šablonu,Save as template
+ui.template_load,Vložit šablonu,Insert template
+ui.locked_chest,Zámek: napiš funkci unlock,Lock: write the unlock function
+ui.new_item,Nový předmět,New item
+ui.quest_done,Úkol splněn,Quest complete
+ui.phase_unlocked,Odemčeno: nová část jazyka,Unlocked: new language feature

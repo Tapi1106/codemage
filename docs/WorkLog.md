@@ -25,3 +25,7 @@
 - Středověk D-022: models.py (merge/beam/gable_roof + 54 modelů), build_maps.py, characters (kápě, přilby,
   zbraně, kostlivec/skřet/bandita), wolf/golem, ui.py (9-slice), font.py, audio.py (KS loutna, flétna),
   Audio autoload, kroky podle povrchu. GUT 63/63.
+- D-023 opravy vzhledu (průhled kolem hráče, kamera, 64px sprity, boss, aréna).
+- M6: Loc/Equipment/Quests/Settings, ItemData, LootSystem, Chest, Portal, GameWindow + DialogBox, QuestEditor,
+  Journal, InventoryUI, SmithyUI, PauseMenu, SettingsPanel, MainMenu; data questů/dialogů/Kodexu/lootu;
+  GUT 92/92 včetně průchodu Regionem 1 se save/load.

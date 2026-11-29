@@ -1,0 +1,103 @@
+class_name ItemData
+extends Resource
+## Předmět vybavení s kódem (PLAN 5.5.5): slot, úroveň, limity podle úrovně, kód hráče a jeho kompilace.
+
+const SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring", "wand"]
+
+@export var id := ""
+@export var slot := "armor"
+@export var tier := "common"
+@export var display_name := ""
+@export var code := ""
+
+var runtime := CppLiteRuntime.new()
+var compiled_ok := false
+var statements := 0
+var diagnostics: Array = []
+var overheat := 0.0          ## při překročení kroků se předmět krátce „přehřeje“
+
+static var _templates: Dictionary = {}
+
+
+static func templates() -> Dictionary:
+	if _templates.is_empty():
+		_templates = JSON.parse_string(FileAccess.get_file_as_string("res://data/items/item_templates.json"))
+	return _templates
+
+
+static func create(p_slot: String, p_tier: String, with_sample := true) -> ItemData:
+	var it := ItemData.new()
+	it.slot = p_slot
+	it.tier = p_tier
+	it.id = "%s_%s_%d" % [p_slot, p_tier, Time.get_ticks_usec() % 1000000]
+	var t: Dictionary = templates().slots[p_slot]
+	it.display_name = "%s (%s)" % [Loc.pick(t, "name"), Loc.pick(GameState.tier_info(p_tier), "name")]
+	it.code = str(t.sample) if with_sample else ""
+	it.compile()
+	return it
+
+
+func entry() -> String:
+	return str(templates().slots[slot].entry)
+
+
+func signature() -> String:
+	return str(templates().slots[slot].signature)
+
+
+func info() -> Dictionary:
+	return GameState.tier_info(tier)
+
+
+func max_statements() -> int:
+	return int(info().max_statements)
+
+
+func max_steps() -> int:
+	return int(info().max_steps)
+
+
+func reduction_cap() -> float:
+	return float(info().damage_reduction_cap)
+
+
+func color() -> Color:
+	return Color(str(info().color))
+
+
+## Zkompiluje kód s fází jazyka hráče. Kód přes limit příkazů je neplatný (nejde obejít – počítá se z AST).
+func compile() -> bool:
+	compiled_ok = false
+	statements = 0
+	diagnostics = []
+	if slot == "wand" or code.strip_edges() == "":
+		return false
+	var r: Dictionary = runtime.compile(code, GameState.feature_flags(), GameState.language)
+	diagnostics = r.diagnostics
+	statements = runtime.count_statements("")
+	if not r.ok:
+		return false
+	if not runtime.has_function(entry()):
+		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_entry", "message": "chybí funkce " + signature(), "hint": ""})
+		return false
+	if statements > max_statements():
+		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "over_limit",
+			"message": "příliš mnoho příkazů: %d / %d" % [statements, max_statements()], "hint": ""})
+		return false
+	compiled_ok = true
+	return true
+
+
+func to_dict() -> Dictionary:
+	return {"id": id, "slot": slot, "tier": tier, "name": display_name, "code": code}
+
+
+static func from_dict(d: Dictionary) -> ItemData:
+	var it := ItemData.new()
+	it.id = d.get("id", "")
+	it.slot = d.get("slot", "armor")
+	it.tier = d.get("tier", "common")
+	it.display_name = d.get("name", "")
+	it.code = d.get("code", "")
+	it.compile()
+	return it

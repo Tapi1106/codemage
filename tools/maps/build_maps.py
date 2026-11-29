@@ -122,6 +122,12 @@ def village() -> None:
     for (x, z, ch) in [(19, 14, "1"), (12, 22, "2"), (22, 18, "3"), (17, 13, "4"), (24, 21, "3"), (13, 14, "7")]:
         g.set(x, z, ch)
     g.set(21, 17, "@")
+    # bedny a brány (D-024)
+    for (x, z, ch) in [(8, 24, "$"), (37, 22, "$"), (41, 4, "%"), (3, 28, "$")]:
+        g.set(x, z, ch)
+    g.set(19, 1, "#"); g.set(20, 1, "P"); g.set(21, 1, "#")          # brána pevnosti (aréna bosse)
+    g.set(20, 2, "="); g.set(21, 2, "=")
+    g.set(20, 31, "P")                                                 # cesta do lesa
     # slizové za potokem
     for (x, z) in [(38, 15), (40, 18), (38, 20)]:
         g.set(x, z, "S")
@@ -163,6 +169,9 @@ def forest() -> None:
     g.scatter("r", 10, rnd, "d.")
     g.set(18, 16, "o")
     g.set(20, 27, "@")
+    g.set(20, 29, "P")                                                 # zpět do vesnice
+    for (x, z, ch) in [(5, 8, "%"), (34, 6, "^"), (27, 14, "&"), (9, 19, "$")]:
+        g.set(x, z, ch)
     for (x, z) in [(10, 9), (29, 8), (32, 18), (8, 16)]:
         g.set(x, z, "v")
     for (x, z) in [(26, 12), (13, 20)]:
@@ -186,7 +195,7 @@ def boss_arena() -> None:
     g.building(2, 2, "Q")
     g.building(18, 2, "Q")
     g.rect(9, 0, 11, 1, "#")
-    g.set(10, 1, "E")
+    g.set(10, 1, "P")
     g.set(9, 1, "#")
     g.set(11, 1, "#")
     for (x, z) in [(4, 5), (16, 5), (4, 11), (16, 11)]:

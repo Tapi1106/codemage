@@ -152,6 +152,7 @@ func surface_under() -> String:
 
 
 func start_dash(world_dir: Vector3) -> void:
+	Equipment.on_dash(self)
 	_dash_dir = world_dir.normalized()
 	_dash_left = dash_time
 	_dash_cd = dash_cooldown
@@ -288,8 +289,9 @@ func perform_action(a: Dictionary) -> void:
 	match a.type:
 		"shoot":
 			var dir2: Vector2 = a.args[1]
+			var dmg := Equipment.modify_cast(self, int(a.args[2]), int(a.args[0]))
 			Projectile.spawn(get_parent(), self, global_position + Vector3(0, 0.5, 0),
-				Vector3(dir2.x, 0, dir2.y), int(a.args[2]), int(a.args[0]), "player")
+				Vector3(dir2.x, 0, dir2.y), dmg, int(a.args[0]), "player")
 		"heal":
 			heal(int(a.args[0]))
 		"shield":

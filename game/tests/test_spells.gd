@@ -21,6 +21,7 @@ func before_each() -> void:
 	GameState.reset()
 	game = GameScene.instantiate()
 	add_child_autofree(game)
+	Equipment.reset()   # testy počítají s hráčem bez brnění
 	await wait_physics_frames(2)
 
 
