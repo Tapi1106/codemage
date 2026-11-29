@@ -15,6 +15,8 @@ Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](do
 | `tools/art/` | generátory všech assetů (grafika, modely, zvuk) |
 | `docs/` | dokumentace vývoje |
 
+> AI agenti (Claude Code, OpenAI Codex, …): začněte souborem [AGENTS.md](AGENTS.md).
+
 ## Požadavky
 
 > Windows 11 od nuly: [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md). Hotovou knihovnu interpretu z CI stáhne

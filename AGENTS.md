@@ -1,0 +1,81 @@
+# AGENTS.md – pokyny pro AI agenty (Claude Code, OpenAI Codex, …)
+
+Tento soubor čte každý agent, který na projektu pokračuje. `CLAUDE.md` na něj jen odkazuje – pravidla jsou na jednom místě.
+
+## Co je projekt
+
+**CodeMage** – 2.5D pixel-art RPG v Godotu 4.7.2, ve kterém se hráč učí **C++ od úplných základů až po praktické ovládání**.
+Kouzla, vybavení a hackování kouzel bossů jsou C++ funkce, které hráč píše v herním editoru.
+- `cpplite/` – vlastní bezpečný interpret podmnožiny C++ (C++17, CMake, doctest). Musí být **věrný skutečnému C++**;
+  každá záměrná odchylka patří do Kodexu („Co je herní a co skutečné C++“) a do `docs/Decisions.md`.
+- `gdextension/` – most do Godotu (`CppLiteRuntime`, godot-cpp 10.0.0 jako submodul).
+- `game/` – Godot projekt (GDScript, testy GUT v `game/tests/`).
+- `tools/` – generátory assetů (`tools/art`), dat (`tools/data`), map (`tools/maps`), skripty (stažení GDExtension z CI, sync do Obsidianu).
+- 1. dějství = herní interpret, 2. dějství (plán M10–M12) = skutečný kompilátor hráče.
+
+Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
+
+## Pořadí čtení dokumentů
+
+1. `docs/CurrentState.md` – kde projekt je, co je hotové, co zbývá v aktuálním milníku.
+2. `PLAN.md` – celkové zadání a milníky (§12).
+3. Návrhové dokumenty – mají přednost před PLAN.md tam, kde se liší, v tomto pořadí:
+   `DESIGN_ONBOARDING.md` > `DESIGN_QUESTS_SPELLS.md` > `PLAN.md`.
+4. `docs/Decisions.md` – všechna rozhodnutí (D-001 …), včetně odchylek od C++ a od návrhů.
+5. Podle potřeby: `docs/Troubleshooting.md` (známé problémy), `docs/WorkLog.md` (historie), `docs/SETUP_WINDOWS.md`.
+
+## Pravidla práce
+
+- **Milníky:** pracuj po milnících a jejich částech z `docs/CurrentState.md` / `PLAN.md`. Větší odchylky od návrhu,
+  mazání souborů nebo změny architektury nejdřív odsouhlas s uživatelem.
+- **Testy před dokončením:** `cpplite` se vyvíjí **test-first** (nejdřív test v `cpplite/tests/`, pak kód).
+  Krok je hotový, až projdou: testy cpplite (GCC i Clang s ASan/UBSan, kód musí jít přeložit i MSVC),
+  všechny testy GUT a referenční řešení questů / prologu.
+- **CI na Linuxu i Windows** (`.github/workflows/build.yml`): po pushi zkontroluj `gh run list` / `gh run watch`
+  a oprav, co selže. Žádný platformně specifický kód (jen `res://` a `user://`; jedinou výjimkou je plánovaný
+  `CompilerBackend`, D-034). Žádné `__builtin_*` bez náhrady pro MSVC.
+- **Dokumentace po každém kroku:** aktualizuj `docs/CurrentState.md`, přidej rozhodnutí do `docs/Decisions.md`,
+  záznam do `docs/WorkLog.md`, při problému `docs/Troubleshooting.md`, u milníků `PLAN.md`.
+  `docs/` je zdroj pravdy; Obsidian je jen kopie (`python tools/sync_obsidian.py`, na Windows se přeskočí, pokud vault není).
+- **Commit + push** po každém logickém kroku (malé, srozumitelné commity v češtině). Před prací `git pull`.
+- **Assety a data se generují** (`tools/art/build_all.py`, `tools/data/*.py`, `tools/maps/build_maps.py`) a výsledky
+  se commitují (D-035) – needituj vygenerované soubory ručně, uprav generátor a spusť ho.
+- Herní texty a obsah questů/Kodexu/prologu jsou v generátorech `tools/data/region1_content.py` a `tools/data/onboarding_content.py`.
+- Konce řádků řídí `.gitattributes` (LF; `.ps1/.bat` CRLF).
+
+## Build, testy, hra
+
+Předpoklady: Godot 4.7.2, CMake ≥ 3.20, kompilátor C++17 (GCC/Clang, na Windows MSVC – Build Tools 2022), Python ≥ 3.10.
+Postup pro čisté Windows 11: **[docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md)**.
+
+```sh
+git submodule update --init --recursive
+
+# interpret + testy
+cmake -S cpplite -B cpplite/build && cmake --build cpplite/build --parallel 4
+ctest --test-dir cpplite/build --output-on-failure          # nebo ./cpplite/build/cpplite_tests
+# sanitizery (Linux/Clang):
+cmake -S cpplite -B cpplite/build-asan -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" && cmake --build cpplite/build-asan && ./cpplite/build-asan/cpplite_tests
+
+# GDExtension → game/bin/ (nebo bez kompilace: tools/fetch_gdextension.sh / tools/fetch_gdextension.ps1)
+cmake -S gdextension -B gdextension/build -DGODOTCPP_TARGET=template_debug
+cmake --build gdextension/build --config Release --parallel 4 --target cpplite_gdext
+
+# import (po nových class_name / assetech), testy GUT, hra
+godot --headless --editor --path game --quit
+godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit
+godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/test_prologue.gd -gexit
+godot --path game
+
+# screenshoty (okno 1920×1080)
+godot --path game --resolution 1920x1080 -s tools/onboarding_shots.gd -- <výstupní složka>
+```
+
+Na Windows místo `godot` použij `Godot_v4.7.2-stable_win64_console.exe` (viz SETUP_WINDOWS.md).
+
+## Užitečné vědět
+
+- GUT čekání (`wait_seconds`) se zastaví, když je strom pozastavený nebo `Engine.time_scale = 0` – viz Troubleshooting.
+- Testy pravidel nastavují `Settings.difficulty = "kouzelnik"`; výchozí režim hry je Učeň.
+- Nové `class_name` vyžadují import projektu, jinak GUT hlásí „Could not find type“.
+- Commity končí řádkem `Co-Authored-By:` agenta, který je napsal (pokud to nástroj vyžaduje).

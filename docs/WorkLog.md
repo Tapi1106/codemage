@@ -42,3 +42,11 @@
 - Editor pro začátečníky, TutorialSystem + prolog, Parsons, obtížnost, Strom Znalostí, nástěnka, export grimoáru.
 - Ladění testů: GUT čekání se zastaví při pozastaveném stromu a `time_scale = 0` → test s `process_mode = ALWAYS`
   a čekání na fyzikální snímky místo sekund. Ve testech pravidel nastavena obtížnost Kouzelník.
+
+## 2026-11-29 (Windows, M7a)
+- Příprava na druhý počítač s Windows: `.gitattributes`, `tools/fetch_gdextension.{sh,ps1}`, `docs/SETUP_WINDOWS.md`,
+  CI job „Windows setup check“ (generátory pod Windows, LF, stažení .dll), oprava rozložení grimoáru (D-035).
+- M7a části 1–7 (D-036–D-042): main/iostream/long long, enum class (starý enum jen s upozorněním), namespace,
+  pole a std::vector, metody std::string, iterátory, std::array, new/delete, unique_ptr/shared_ptr s RAII.
+  Při testech std::array nalezena a opravena chyba parseru u `c ? a = 1 : b = 2`.
+- `AGENTS.md` (pravidla pro libovolného AI agenta) + `CLAUDE.md` odkazující na něj.
