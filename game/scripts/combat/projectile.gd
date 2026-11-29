@@ -64,6 +64,8 @@ func _ready() -> void:
 	sprite.shaded = false
 	sprite.play(ELEMENT_NAMES[element])
 	add_child(sprite)
+	add_child(Fx.trail(element))
+	add_child(Fx.glow(element))
 	body_entered.connect(_on_body_entered)
 
 
@@ -77,6 +79,7 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node) -> void:
 	if body == source:
 		return
+	Fx.burst(get_parent(), global_position, element)
 	if team == "player" and body.is_in_group("enemies"):
 		if body.is_alive():
 			body.take_hit(damage, element, source)

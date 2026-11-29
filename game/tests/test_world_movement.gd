@@ -47,10 +47,25 @@ func test_camera_snaps_to_half_texel_grid() -> void:
 	assert_almost_eq(u, roundf(u), 0.001)
 
 
-func test_ortho_size_matches_pixel_density() -> void:
+func test_perspective_camera_matches_plan() -> void:
 	var cam: PixelCamera = game.camera
-	assert_eq(cam.projection, Camera3D.PROJECTION_ORTHOGONAL)
-	assert_almost_eq(cam.size, 270.0 / 16.0, 0.001)
+	assert_eq(cam.projection, Camera3D.PROJECTION_PERSPECTIVE)
+	assert_between(cam.fov, 30.0, 40.0, "malé FOV")
+	assert_between(cam.pitch_degrees, 50.0, 60.0, "úhel 50–60° od vodorovné roviny")
+	# v rovině ostrosti je 1 kostka = 16 px renderu
+	var visible_h := 2.0 * cam.distance * tan(deg_to_rad(cam.fov) / 2.0)
+	assert_almost_eq(270.0 / visible_h, 16.0, 0.01)
+
+
+func test_world_is_real_3d_with_tall_walls() -> void:
+	var grid: GridWorld = game.world
+	assert_true(grid is GridMap)
+	# zdi jsou vysoké: horní zeď má kostky v y = 0, 1, 2
+	assert_ne(grid.get_cell_item(Vector3i(5, 2, 0)), GridMap.INVALID_CELL_ITEM)
+	var trees := get_tree().get_nodes_in_group("trees")
+	assert_gt(trees.size(), 3, "stromy jsou 3D objekty")
+	var lights := grid.find_children("*", "OmniLight3D", true, false)
+	assert_gt(lights.size(), 0, "pochodně svítí")
 
 
 func test_sprite_is_pixel_billboard() -> void:
@@ -59,7 +74,7 @@ func test_sprite_is_pixel_billboard() -> void:
 	assert_eq(s.texture_filter, BaseMaterial3D.TEXTURE_FILTER_NEAREST)
 	assert_eq(s.alpha_cut, SpriteBase3D.ALPHA_CUT_DISCARD)
 	assert_almost_eq(s.pixel_size, 1.0 / 16.0, 0.0001)
-	assert_almost_eq(s.scale.y, 1.0 / cos(deg_to_rad(45.0)), 0.001)
+	assert_almost_eq(s.scale.y, 1.0 / cos(deg_to_rad(game.camera.pitch_degrees)), 0.001)
 
 
 func test_player_walks_right_and_stays_on_ground() -> void:

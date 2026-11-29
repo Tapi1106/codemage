@@ -57,6 +57,22 @@
     "code_stone": [
       1,
       3
+    ],
+    "wall_top": [
+      2,
+      3
+    ],
+    "pillar_side": [
+      3,
+      3
+    ],
+    "bark": [
+      0,
+      4
+    ],
+    "leaves": [
+      1,
+      4
     ]
   }
 }

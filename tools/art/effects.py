@@ -64,6 +64,18 @@ def ring(color: str, radius: int, size: int = 32) -> Image.Image:
     return img
 
 
+def flame(frame: int) -> Image.Image:
+    """Plamen pochodně 8×12, 4 snímky."""
+    img = blank(8, 12)
+    d = ImageDraw.Draw(img)
+    sway = [0, 1, 0, -1][frame]
+    d.polygon([(1, 11), (6, 11), (5 + sway, 4), (3 + sway, 0), (2 + sway, 5)], fill=c("orange"))
+    d.polygon([(2, 11), (5, 11), (4 + sway, 6), (3 + sway, 3)], fill=c("amber"))
+    d.rectangle([3, 8, 4, 11], fill=c("yellow"))
+    img.putpixel((3, 10), c("white"))
+    return img
+
+
 def build_all() -> list[str]:
     rows = []
     for el in ELEMENT_ORDER:
@@ -76,7 +88,10 @@ def build_all() -> list[str]:
     shield.save(out("sprites/effects/shield.png"))
     hack = sheet([[ring("orchid", r) for r in (8, 10, 12, 14)]])
     hack.save(out("sprites/effects/hack_aura.png"))
-    return ["sprites/effects/projectiles.png", "sprites/effects/sparks.png", "sprites/effects/shield.png",
+    sheet([[flame(f) for f in range(4)]]).save(out("sprites/effects/flame.png"))
+    for el in ELEMENT_ORDER:
+        spark(ELEMENTS[el][1]).save(out(f"sprites/effects/spark_{el}.png"))
+    return ["sprites/effects/flame.png"] + [f"sprites/effects/spark_{el}.png" for el in ELEMENT_ORDER] + ["sprites/effects/projectiles.png", "sprites/effects/sparks.png", "sprites/effects/shield.png",
             "sprites/effects/hack_aura.png"]
 
 

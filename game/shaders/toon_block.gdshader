@@ -4,7 +4,7 @@ render_mode specular_disabled, ambient_light_disabled;
 
 uniform sampler2D albedo_texture : source_color, filter_nearest, repeat_disable;
 uniform vec4 tint : source_color = vec4(1.0);
-uniform float ambient = 0.45;
+uniform float ambient = 0.38;
 uniform float mid = 0.72;
 
 void fragment() {

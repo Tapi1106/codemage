@@ -101,3 +101,19 @@ Vec2 v C++ = světové (x, z).
 
 ## D-019 – Kolizní vrstvy · 2026-11-29 · přijato
 1 = svět (GridMap), 2 = hráč, 4 = nepřátelé, 8 = projektily. Hráč a nepřátelé se neblokují.
+
+## D-020 – Přestavba na „pravé“ 2.5D: perspektiva 55° / FOV 30° · 2026-11-29 · přijato (nahrazuje část D-015)
+**Kontext:** uživatel hodnotil výsledek M3/M4 jako „2D pohled shora“ a požadoval 2.5D přesně podle
+PLAN §3 (perspektiva s malým FOV, sklon 50–60°, vysoké zdi se stíny, 3D objekty, světla, 3D částice).
+**Rozhodnutí:**
+- `PixelCamera`: **perspektivní** projekce, sklon **55°**, FOV **30°**; vzdálenost se dopočítá tak,
+  aby v rovině ostrosti platilo 1 kostka = 16 px renderu (`focus_distance()`). Ortho zůstává jako volba.
+- Zdi 3 kostky vysoké (`#`), u kamery nízké (`w`), samostatná textura vršku zdí (`wall_top`).
+- 3D rekvizity (`Props`): stromy (kmen + koruna z kvádrů), sloupy, pochodně s `OmniLight3D` (mihotání).
+- Billboardy: `scale.y = 1/cos(55°)`, aby 1 px spritu = 1 px renderu.
+- Efekty: `GPUParticles3D` (stopa, výbuch jisker 4×4 px podle elementu) + `OmniLight3D` záře kouzel.
+- Aréna bosse je noční (slabé slunce, pochodně silnější).
+**Důsledky:** perspektiva má paralaxu → stabilita pixelů při pohybu klesla z 99 % (ortho) na ~89 %
+(FOV 35° ~85 %, bez snappingu ~70 %). Je to známý kompromis perspektivního pixel artu; snapping
+v rovině ostrosti zůstává. Vzorový screenshot od uživatele nedorazil – ladí se podle PLAN §3.
+Před/po: `docs/screenshots/before_after_2_5d.png`.

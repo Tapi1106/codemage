@@ -40,3 +40,14 @@ obdélník (u nového prvku 0×0 → záporné offsety). Použij `set_anchors_an
 Godot 4.7 bere toto varování jako chybu. `var x := dict.get(...)` → `var x: String = dict.get(...)`.
 Při `--check-only` se navíc hlásí „Identifier not found“ u autoloadů – to je artefakt režimu,
 skutečné chyby ukáže až `godot --headless --editor --quit`.
+
+## Hra vypadala jako 2D pohled shora místo 2.5D (2026-11-29)
+**Hlášeno uživatelem** jako „vznikla 2D tilemapa místo 3D scény“. **Skutečná příčina:** scéna byla
+od M3 3D (Node3D, GridMap z kostek, Camera3D, AnimatedSprite3D), ale kombinace
+**ortogonální kamery pod 45°**, **zdí jen 2 kostky vysokých**, **chybějících vertikálních objektů**
+(stromy, sloupy) a **plochého denního světla bez lokálních světel** dala výsledek, který na první pohled
+nerozlišitelně připomínal 2D tilemapu. Akceptační kritérium M3 („pixely ostré, nevlní se“) to nezachytilo,
+protože neověřovalo vizuální dojem hloubky.
+**Řešení:** viz Decisions D-020. **Prevence:** testy `test_perspective_camera_matches_plan`
+a `test_world_is_real_3d_with_tall_walls` hlídají projekci, úhel, FOV, výšku zdí, 3D stromy a světla;
+po každé vizuální změně porovnat screenshot se vzorem (`docs/screenshots/`).

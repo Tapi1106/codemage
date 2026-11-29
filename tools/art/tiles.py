@@ -100,6 +100,49 @@ def wall_side(seed: int) -> Image.Image:
     return img
 
 
+def wall_top(seed: int) -> Image.Image:
+    """Vršek zdi – hrubé kamenné desky se světlejší hranou (odlišný od boku)."""
+    img = noise_tile("dusk", [("ash", 0.15), ("slate", 0.1)], seed)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, T - 1, T - 1], outline=c("mist"))
+    d.line([(0, T - 1), (T - 1, T - 1)], fill=c("slate"))
+    d.line([(T - 1, 0), (T - 1, T - 1)], fill=c("slate"))
+    d.line([(4, 5), (10, 5)], fill=c("slate"))
+    d.line([(7, 10), (12, 10)], fill=c("slate"))
+    return img
+
+
+def pillar_side(seed: int) -> Image.Image:
+    """Bok sloupu – svislé kanelování."""
+    img = Image.new("RGBA", (T, T), c("ash"))
+    d = ImageDraw.Draw(img)
+    for x in range(0, T, 4):
+        d.line([(x, 0), (x, T - 1)], fill=c("dusk"))
+        d.line([(x + 1, 0), (x + 1, T - 1)], fill=c("mist"))
+    d.line([(0, 0), (T - 1, 0)], fill=c("slate"))
+    return img
+
+
+def bark(seed: int) -> Image.Image:
+    img = Image.new("RGBA", (T, T), c("bark"))
+    rnd = random.Random(seed)
+    d = ImageDraw.Draw(img)
+    for x in range(0, T, 3):
+        off = rnd.randrange(0, 4)
+        d.line([(x, off), (x, T - 1)], fill=c("umber"))
+        d.point((x + 1, rnd.randrange(T)), fill=c("clay"))
+    return img
+
+
+def leaves(seed: int) -> Image.Image:
+    img = noise_tile("moss", [("leaf", 0.32), ("forest", 0.18), ("lime", 0.05)], seed)
+    rnd = random.Random(seed)
+    for _ in range(6):
+        x, y = rnd.randrange(T), rnd.randrange(T)
+        img.putpixel((x, y), c("forest"))
+    return img
+
+
 def grass_side(seed: int) -> Image.Image:
     """Bok travnaté kostky: hlína s travnatým okrajem nahoře."""
     img = dirt(seed)
@@ -167,6 +210,7 @@ TILES = {
     "stone_floor": (stone_floor, 7), "cobble": (cobble, 8), "wall_side": (wall_side, 9),
     "water_0": (lambda s: water(s, 0), 10), "water_1": (lambda s: water(s, 1), 10),
     "planks": (planks, 11), "roof": (roof, 12), "code_stone": (code_stone, 13),
+    "wall_top": (wall_top, 14), "pillar_side": (pillar_side, 15), "bark": (bark, 16), "leaves": (leaves, 17),
 }
 
 

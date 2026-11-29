@@ -5,3 +5,6 @@
 [node name="BossArena" type="Node"]
 script = ExtResource("1_game")
 map_path = "res://data/maps/boss_r1.txt"
+ambient_energy = 0.15
+sun_energy = 0.45
+sun_color = Color(0.55, 0.5, 0.85, 1)

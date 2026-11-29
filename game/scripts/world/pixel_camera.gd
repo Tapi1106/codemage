@@ -8,13 +8,15 @@ extends Camera3D
 ## kompenzuje posunem výsledného obrazu, takže pohyb kamery zůstane plynulý.
 
 @export var target: Node3D
-@export var pitch_degrees := 45.0
-@export var distance := 20.0
+const DEFAULT_PITCH := 55.0
+
+@export var pitch_degrees := DEFAULT_PITCH
+@export var distance := 0.0             ## 0 = dopočítat z FOV, aby 1 texel = 1 px v rovině ostrosti
 @export var follow_speed := 6.0
 @export var pixels_per_unit := 16.0       ## 1 kostka = 16 px textury = 16 px renderu
 @export var render_height := 270
-@export var use_orthogonal := true
-@export var perspective_fov := 18.0
+@export var use_orthogonal := false
+@export var perspective_fov := 30.0
 @export var snap_enabled := true
 
 var yaw_degrees := 0.0
@@ -34,11 +36,24 @@ func apply_projection() -> void:
 	if use_orthogonal:
 		projection = PROJECTION_ORTHOGONAL
 		size = render_height / pixels_per_unit
+		if distance <= 0.0:
+			distance = 30.0
 	else:
 		projection = PROJECTION_PERSPECTIVE
 		fov = perspective_fov
+		distance = focus_distance()
 	near = 0.1
 	far = 200.0
+
+
+## Vzdálenost, ve které perspektivní kamera zobrazí 1 kostku = pixels_per_unit pixelů.
+func focus_distance() -> float:
+	return (render_height / pixels_per_unit) / (2.0 * tan(deg_to_rad(perspective_fov) / 2.0))
+
+
+## Svislé měřítko billboardů pro výchozí sklon kamery (pro objekty bez odkazu na kameru).
+static func default_billboard_scale() -> float:
+	return 1.0 / cos(deg_to_rad(DEFAULT_PITCH))
 
 
 ## Velikost jednoho pixelu renderu ve světových jednotkách (v rovině kamery).
@@ -76,7 +91,7 @@ func _update_transform(delta: float) -> void:
 	var basis_look := Basis.looking_at(-offset.normalized(), Vector3.UP)
 	var pos := _focus + offset
 	subpixel_offset = Vector2.ZERO
-	if snap_enabled and use_orthogonal and yaw_degrees == _target_yaw:
+	if snap_enabled and yaw_degrees == _target_yaw:
 		var snapped := snap_to_texels(pos, basis_look)
 		var right := basis_look.x
 		var up := basis_look.y

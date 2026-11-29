@@ -2,6 +2,9 @@ extends Node
 ## Hlavní herní scéna: svět v nízkém rozlišení + UI v nativním rozlišení.
 
 @export var map_path := "res://data/maps/test_map.txt"
+@export var ambient_energy := 0.25
+@export var sun_energy := 1.15
+@export var sun_color := Color("#f4f1ea")
 
 var pixel_view: PixelViewport
 var world: GridWorld
@@ -29,6 +32,7 @@ func _ready() -> void:
 
 	world = GridWorld.new()
 	world.name = "Grid"
+	world.torch_energy = 0.6 if ambient_energy >= 0.2 else 2.2
 	world.load_file(map_path)
 	root3d.add_child(world)
 
@@ -118,10 +122,10 @@ func spawn_enemy(kind: String, pos: Vector3) -> Enemy:
 func _build_environment(root3d: Node3D) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#1f1a2e")
+	env.background_color = Color("#0d0b14")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#c2c0d6")
-	env.ambient_light_energy = 0.3
+	env.ambient_light_color = Color("#8a86a3")
+	env.ambient_light_energy = ambient_energy
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -129,9 +133,9 @@ func _build_environment(root3d: Node3D) -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-55, -35, 0)
-	sun.light_color = Color("#f4f1ea")
-	sun.light_energy = 1.0
+	sun.rotation_degrees = Vector3(-48, -40, 0)
+	sun.light_color = sun_color
+	sun.light_energy = sun_energy
 	sun.shadow_enabled = not ("--no-shadows" in OS.get_cmdline_user_args())
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 30.0

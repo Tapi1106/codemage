@@ -60,7 +60,7 @@ func _ready() -> void:
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.pixel_size = 1.0 / 16.0
 	sprite.shaded = false
-	var sy := 1.0 / cos(deg_to_rad(45.0))
+	var sy := PixelCamera.default_billboard_scale()
 	sprite.scale = Vector3(1, sy, 1)
 	sprite.position.y = (32.0 - 3.0) / 16.0 * sy
 	sprite.animation_finished.connect(_on_anim_finished)

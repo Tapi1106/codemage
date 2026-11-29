@@ -17,3 +17,6 @@
 - M4: autoloady Entities/GameState, SpellData/SpellHost/ActionQueue/SpellCaster, Projectile, Enemy,
   HUD, CodePanel + SpellEditor; generátory `enemies.py`, `effects.py`.
   Oprava: `set_anchors_preset()` zachovává rect → `set_anchors_and_offsets_preset()`.
+- Přestavba 2.5D na žádost uživatele (D-020): perspektiva 55°/FOV 30°, vysoké zdi, 3D stromy/sloupy/pochodně,
+  OmniLight3D, GPUParticles3D, noční aréna bosse. Iterace: FOV 35 → 30 (stabilita 85 → 89 %),
+  ztlumené denní pochodně (kvantizace na paletu dělala „pepření“), nízká zeď u kamery.

@@ -14,7 +14,7 @@ const BLOCKS := {
 	3: ["path", "dirt", "dirt", 1.0, true],
 	4: ["cobble", "cobble", "wall_side", 1.0, true],
 	5: ["stone_floor", "stone_floor", "wall_side", 1.0, true],
-	6: ["wall", "stone_floor", "wall_side", 1.0, false],
+	6: ["wall", "wall_top", "wall_side", 1.0, false],
 	7: ["water", "water_0", "water_0", 0.8, false],
 	8: ["planks", "planks", "planks", 1.0, true],
 	9: ["sand", "sand", "sand", 1.0, true],

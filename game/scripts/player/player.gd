@@ -99,7 +99,7 @@ func _ready() -> void:
 
 
 func _apply_billboard_scale() -> void:
-	var sy := camera.billboard_y_scale() if camera else 1.0 / cos(deg_to_rad(45.0))
+	var sy := camera.billboard_y_scale() if camera else PixelCamera.default_billboard_scale()
 	sprite.scale = Vector3(1.0, sy, 1.0)
 	# nohy postavy (2 px nad spodkem 32px snímku) stojí na zemi
 	sprite.position.y = 14.0 * SPRITE_PIXEL * sy

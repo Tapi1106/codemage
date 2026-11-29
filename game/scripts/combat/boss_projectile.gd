@@ -52,6 +52,8 @@ func _ready() -> void:
 	aura.pixel_size = 1.0 / 16.0
 	aura.shaded = false
 	add_child(aura)
+	add_child(Fx.trail(6))
+	add_child(Fx.glow(element, 2.0, 4.0))
 	add_to_group("hackable")
 	_evaluate()
 
@@ -153,6 +155,7 @@ func _land(node: Node3D) -> void:
 	if node == null:
 		queue_free()
 		return
+	Fx.burst(get_parent(), global_position, int(spell.get("element", 0)), 30)
 	if node == boss:
 		outcome = "reflected" if dmg > 0 else "boss_healed"
 		boss.receive_spell(dmg, element, def, hacked)
