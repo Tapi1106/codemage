@@ -221,6 +221,20 @@ def sfx_click() -> np.ndarray:
     return np.sin(2 * math.pi * 1200 * t) * np.exp(-t * 120) * 0.4
 
 
+def sfx_shatter() -> np.ndarray:
+    """Rozbité kouzlo: tříštivý šum + klesající zvonění."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    crack = noise(n, 11) * np.exp(-t * 14) * 0.7
+    f = 1800 * np.exp(-t * 2.5) + 220
+    ring = np.sin(2 * math.pi * np.cumsum(f) / SR) * np.exp(-t * 3.5) * 0.35
+    return crack + ring + drum(0.9, 55)[:n] * 0.6
+
+
+def sfx_level_up() -> np.ndarray:
+    return sfx_chord(["C4", "E4", "G4", "C5", "E5"], 1.2, 12)
+
+
 def build_all() -> list[str]:
     files = [
         write_wav("audio/music_village.wav", village_theme()),
@@ -234,6 +248,8 @@ def build_all() -> list[str]:
         write_wav("audio/sfx_hack_ok.wav", sfx_chord(["C5", "E5", "G5", "C6"], 0.7, 6)),
         write_wav("audio/sfx_error.wav", sfx_chord(["E3", "F3"], 0.5, 7)),
         write_wav("audio/sfx_click.wav", sfx_click()),
+        write_wav("audio/sfx_shatter.wav", sfx_shatter()),
+        write_wav("audio/sfx_level_up.wav", sfx_level_up()),
     ]
     for surface in ("grass", "stone", "wood", "dirt"):
         for v in range(3):

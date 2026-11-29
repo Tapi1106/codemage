@@ -33,6 +33,7 @@ var quest_editor: QuestEditor
 var journal: Journal
 var inventory: InventoryUI
 var smithy: SmithyUI
+var build_editor: BuildEditor
 var pause_menu: PauseMenu
 var windows: Array = []
 
@@ -84,6 +85,11 @@ func _ready() -> void:
 		root3d.add_child(npc)
 	for c in world.chests:
 		spawn_chest(c.kind, c.pos)
+	for it in world.interactables:
+		var ip := InteractPoint.new()
+		ip.kind = it.kind
+		ip.position = it.pos
+		root3d.add_child(ip)
 	for i in world.portals.size():
 		var cfg: Dictionary = portals[i] if i < portals.size() else {}
 		var p := Portal.new()
@@ -131,11 +137,12 @@ func _ready() -> void:
 	hack_editor.hack_system = hack_system
 	ui.add_child(hack_editor)
 	hack_system.editor = hack_editor
-	hack_system.session_ended.connect(func(r): if r.has("message"): hud.log_message(str(r.message), "warning"))
+	hack_system.session_ended.connect(func(r): if r.has("message") and r.get("outcome", "") != "broken": hud.log_message(str(r.message), "warning"))
 	hack_system.difficulty_time_scale = Settings.hack_time
 	_build_windows()
 	if boss:
 		boss.announce.connect(hud.log_message)
+		boss.stunned.connect(func(_s, _r): hud.show_banner("Kouzlo rozbito!", Color("#ffd15c")))
 		camera.secondary_target = boss
 		camera.secondary_weight = 0.68
 		camera.distance = 15.0
@@ -151,19 +158,34 @@ func _build_windows() -> void:
 	inventory = InventoryUI.new()
 	smithy = SmithyUI.new()
 	pause_menu = PauseMenu.new()
-	for w in [quest_editor, journal, inventory, smithy, pause_menu]:
+	build_editor = BuildEditor.new()
+	for w in [quest_editor, journal, inventory, smithy, pause_menu, build_editor]:
 		ui.add_child(w)
 		windows.append(w)
 	Quests.request_ui.connect(_on_request_ui)
 	Quests.reward_message.connect(func(t): hud.log_message(t, "print"))
 	Equipment.message.connect(hud.log_message)
-	GameState.codex_unlocked.connect(func(id): hud.log_message("Kodex: " + id, "info"))
+	GameState.codex_unlocked.connect(func(id): hud.log_message("Kodex: " + Codex.title(id), "info"))
+	GameState.level_up.connect(_on_level_up)
+	player.caster.cast_result.connect(_on_cast_result)
+
+
+func _on_level_up(lv: int) -> void:
+	hud.show_banner("Úroveň %d!" % lv, Color("#9bd45c"))
+	hud.log_message("Nová úroveň %d: +%d body pro build() na Oltáři Sebe." % [lv, int(Balance.build.points_per_level)], "print")
+	Audio.play_sfx("level_up")
+
+
+func _on_cast_result(_slot: int, r: Dictionary) -> void:
+	if r.ok and r.has("type") and r.type != "reflex":
+		hud.log_message("%s ×%s" % [SpellRules.type_name(r.type), str(snappedf(r.multiplier, 0.01)).replace(".", ",")], "info")
 
 
 func _on_request_ui(kind: String, arg: String) -> void:
 	match kind:
 		"open_quest": quest_editor.open_quest(arg)
 		"open_smithy": smithy.open_smithy()
+		"open_altar": build_editor.open_altar()
 
 
 func any_window_open() -> bool:
@@ -218,8 +240,7 @@ func spawn_chest(kind: String, pos: Vector3) -> Chest:
 
 
 func _on_boss_defeated(b: Boss) -> void:
-	if Quests.state("r1_boss") == "active":
-		Quests.complete("r1_boss")
+	Quests.on_boss_defeated(b.boss_id)
 	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
 
 

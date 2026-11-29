@@ -1,0 +1,40 @@
+{
+  "id": "r1_q08",
+  "type": "hack",
+  "giver": "teacher",
+  "concepts": [
+    "hacking",
+    "variables"
+  ],
+  "entry": "cvicne",
+  "starter_code": "// Cvičné kouzlo učitele\nSpell cvicne(Target& t, Target& ucitel) {\n    Spell s;\n    s.hit = true;\n    s.damage = 10;              // [EDIT]\n    s.element = Element::Arcane;\n    s.target = t;               // [EDIT]\n    return s;\n}\n",
+  "hack_points": 3,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 20,
+    "unlocks": [
+      "codex:hacking"
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q07"
+  ],
+  "solution": "// Cvičné kouzlo učitele\nSpell cvicne(Target& t, Target& ucitel) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;               // [EDIT]\n    s.element = Element::Arcane;\n    s.target = t;               // [EDIT]\n    return s;\n}\n",
+  "title_key": "quest.r1_q08.title",
+  "story_key": "quest.r1_q08.story",
+  "hints": [
+    "hint.r1_q08.1",
+    "hint.r1_q08.2",
+    "hint.r1_q08.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {}
+}

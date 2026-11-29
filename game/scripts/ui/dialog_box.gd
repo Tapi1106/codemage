@@ -3,7 +3,8 @@ extends Control
 ## Dialog s NPC: pergamenový pruh dole, portrét, jméno, text a volby (data/dialogs/*.json).
 
 const NPC_NAMES := {"elder": ["Stařešina", "Elder"], "villager": ["Vesničanka", "Villager"], "merchant": ["Obchodník", "Merchant"],
-	"smith": ["Kovář", "Smith"], "guard": ["Strážný", "Guard"], "monk": ["Mnich", "Monk"], "knight": ["Rytíř", "Knight"]}
+	"smith": ["Kovář", "Smith"], "guard": ["Strážný", "Guard"], "monk": ["Mnich", "Monk"], "knight": ["Rytíř", "Knight"],
+	"baker": ["Pekař", "Baker"], "teacher": ["Učitel magie", "Magic teacher"]}
 
 var npc := ""
 var sprite_name := ""

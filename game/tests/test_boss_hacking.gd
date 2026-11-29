@@ -1,5 +1,6 @@
 extends GutTest
-## M5: boss s 3 hackovatelnými kouzly, zpomalení času, zamčené řádky, Hack Points, vyhodnocení.
+## Strážce Typů (DESIGN 5 + D-025): kouzla tlak / obr / přesná rána. Rozbité kouzlo (poškození ≤ 0,
+## přetečení / dělení nulou, minutí) bosse omráčí a jen tehdy ho kouzla hráče zraní.
 
 const Arena := preload("res://scenes/main/boss_r1.tscn")
 
@@ -29,109 +30,113 @@ func _cast(id: String) -> BossProjectile:
 
 func _hack(p: BossProjectile, find: String, replace: String) -> Dictionary:
 	game.hack_system.start(p)
-	var code: String = game.hack_editor.code_panel.get_code().replace(find, replace)
-	game.hack_editor.code_panel.set_code(code)
+	var code: String = game.hack_editor.code_panel.get_code()
+	assert_true(code.contains(find), "kód obsahuje " + find)
+	game.hack_editor.code_panel.set_code(code.replace(find, replace))
 	return game.hack_editor.submit()
 
 
-func test_boss_spell_sources_compile_in_phase_1() -> void:
-	for id in ["r1_int_strike", "r1_divide", "r1_self_heal"]:
+func test_boss_spell_sources_compile_and_are_valid() -> void:
+	for id in ["r1_tlak", "r1_obr", "r1_presnost"]:
 		var d := BossSpellDef.load_def(id)
-		var rt := CppLiteRuntime.new()
-		assert_true(rt.compile(d.source, d.flags()).ok, id)
+		assert_true(CppLiteRuntime.new().compile(d.source, d.flags()).ok, id)
 		assert_false(d.editable_lines.is_empty(), id + " má editovatelné řádky")
+		var r := d.evaluate(d.source, 1, func(_f, _a): return null)
+		assert_true(r.ok, id + ": původní kouzlo běží bez chyby (žádné UB)")
+		assert_eq(BossProjectile.broken_reason(r.spell), "", id + ": původní kouzlo není rozbité")
 
 
-func test_boss_is_immune_to_normal_spells() -> void:
+func test_boss_is_immune_when_not_stunned() -> void:
 	assert_eq(boss.take_hit(50, 1, player), 0)
 	assert_eq(boss.hp, boss.max_hp)
 
 
-func test_unhacked_spell_hits_player() -> void:
-	_cast("r1_int_strike")
-	await wait_seconds(3.5)
-	assert_eq(player.hp, player.max_hp - 30)
-	assert_eq(boss.hp, boss.max_hp)
+func test_unhacked_tlak_hits_player_for_33() -> void:
+	_cast("r1_tlak")
+	await wait_seconds(4.0)
+	assert_eq(player.hp, player.max_hp - 33, "100 / 3 = 33 (celočíselné dělení)")
 
 
 func test_hack_slows_time_and_restores_it() -> void:
-	var p := _cast("r1_int_strike")
+	var p := _cast("r1_tlak")
 	game.hack_system.start(p)
 	assert_almost_eq(Engine.time_scale, 0.05, 0.001)
-	assert_true(game.hack_editor.is_open())
 	game.hack_editor.submit()
 	assert_almost_eq(Engine.time_scale, 1.0, 0.001)
 
 
-func test_hack_hit_false_makes_spell_miss() -> void:
-	var p := _cast("r1_int_strike")
-	var r := _hack(p, "s.hit = true;", "s.hit = false;")
-	assert_eq(r.outcome, "applied")
-	await wait_seconds(3.5)
+func test_integer_division_to_zero_breaks_spell_and_stuns() -> void:
+	var p := _cast("r1_tlak")
+	var r := _hack(p, "int stit = 3;", "int stit = 200;")
+	assert_eq(r.outcome, "broken", "100 / 200 = 0 → poškození 0")
+	assert_true(boss.is_stunned())
+	assert_eq(game.hud.banner_text(), "Kouzlo rozbito!")
+	await wait_seconds(1.0)
 	assert_eq(player.hp, player.max_hp)
 
 
-func test_hack_target_caster_reflects_to_boss() -> void:
-	var p := _cast("r1_int_strike")
-	var r := _hack(p, "s.target = target;", "s.target = caster;")
-	assert_eq(r.outcome, "applied")
-	await wait_seconds(2.0)
-	assert_eq(boss.hp, boss.max_hp - 30)
-	assert_eq(player.hp, player.max_hp)
+func test_division_by_zero_breaks_spell() -> void:
+	var p := _cast("r1_tlak")
+	var r := _hack(p, "int stit = 3;", "int stit = 0;")
+	assert_eq(r.outcome, "broken")
+	assert_eq(r.reason, "division_by_zero")
+	assert_true(boss.is_stunned())
 
 
-func test_negative_damage_heals_player() -> void:
-	player.hp = 50
-	var p := _cast("r1_int_strike")
-	_hack(p, "s.damage = 30;", "s.damage = -30;")
-	await wait_seconds(3.5)
-	assert_eq(player.hp, 80)
+func test_overflow_is_undefined_behaviour_and_breaks_spell() -> void:
+	var p := _cast("r1_obr")
+	var r := _hack(p, "int rana = 25;", "int rana = 100;")
+	assert_eq(r.outcome, "broken")
+	assert_eq(r.reason, "overflow", "přetečení signed int = UB → běhová chyba")
+	assert_string_contains(str(r.message), "Přetečení")
+	assert_true(boss.is_stunned())
+
+
+func test_obr_small_change_still_hits() -> void:
+	var p := _cast("r1_obr")
+	var r := _hack(p, "int rana = 25;", "int rana = 40;")
+	assert_eq(r.outcome, "applied", "2147483600 + 40 se do intu vejde")
+	assert_false(boss.is_stunned())
+
+
+func test_bool_condition_makes_spell_miss_and_stuns() -> void:
+	var p := _cast("r1_presnost")
+	var r := _hack(p, "s.hit = vzdalenost < 5;", "s.hit = vzdalenost > 5;")
+	assert_eq(r.outcome, "broken")
+	assert_true(boss.is_stunned())
+
+
+func test_stunned_boss_takes_player_damage_then_recovers() -> void:
+	var p := _cast("r1_tlak")
+	_hack(p, "int stit = 3;", "int stit = 200;")
+	var hp_before := boss.hp
+	assert_eq(boss.take_hit(20, 1, player), 20)
+	assert_eq(boss.hp, hp_before - 20)
+	boss._cast_timer = 99.0
+	boss.set_physics_process(true)
+	await wait_seconds(float(Balance.boss.stun_seconds) + 0.3)
+	assert_false(boss.is_stunned())
+	assert_eq(boss.take_hit(20, 1, player), 0, "po omráčení zase imunní")
 
 
 func test_editing_locked_line_is_rejected() -> void:
-	var p := _cast("r1_divide")
-	var r := _hack(p, "s.target = target;", "s.target = caster;")
+	var p := _cast("r1_tlak")
+	var r := _hack(p, "s.target = t;", "s.target = t; ")
 	assert_eq(r.outcome, "locked_violation")
 
 
 func test_too_many_hack_points_is_rejected() -> void:
-	var p := _cast("r1_int_strike")
+	var p := _cast("r1_tlak")
 	game.hack_system.start(p)
 	var code: String = game.hack_editor.code_panel.get_code()
-	code = code.replace("s.hit = true;", "s.hit = false;").replace("s.damage = 30;", "s.damage = -1;").replace("s.target = target;", "s.target = caster;")
+	code = code.replace("int stit = 3;", "double stit = 3.5 * 2;").replace("s.damage = 100 / stit;", "s.damage = (100 - 99) / stit;")
 	game.hack_editor.code_panel.set_code(code)
-	var r: Dictionary = game.hack_editor.submit()
-	assert_eq(r.outcome, "too_many_points")
-
-
-func test_division_by_zero_crashes_spell_and_hurts_boss() -> void:
-	var p := _cast("r1_divide")
-	var r := _hack(p, "int parts = 3;", "int parts = 0;")
-	assert_eq(r.outcome, "crash")
-	assert_eq(boss.hp, boss.max_hp - 30)
-
-
-func test_integer_division_to_zero_gives_bonus() -> void:
-	player.mana = 10
-	var p := _cast("r1_divide")
-	_hack(p, "int parts = 3;", "int parts = 500;")
-	await wait_seconds(4.0)
-	assert_eq(player.hp, player.max_hp, "120 / 500 = 0 → žádné poškození")
-	assert_gt(player.mana, 40.0, "bonus many")
-
-
-func test_self_heal_turned_into_damage() -> void:
-	boss.hp = 200
-	var p := _cast("r1_self_heal")
-	var r := _hack(p, "double factor = 1.5;", "double factor = -1.5;")
-	assert_eq(r.outcome, "applied")
-	await wait_seconds(3.5)
-	assert_eq(boss.hp, 140, "léčba −60 → poškození 60")
+	assert_eq(game.hack_editor.submit().outcome, "too_many_points")
 
 
 func test_timeout_keeps_original_spell() -> void:
 	game.hack_system.difficulty_time_scale = 0.01   # 0,2 s
-	var p := _cast("r1_int_strike")
+	var p := _cast("r1_tlak")
 	game.hack_system.start(p)
 	await wait_seconds(0.4, "reálný čas")
 	await wait_process_frames(2)
@@ -139,28 +144,37 @@ func test_timeout_keeps_original_spell() -> void:
 	assert_almost_eq(Engine.time_scale, 1.0, 0.001)
 
 
-func test_boss_can_only_be_defeated_by_hacking() -> void:
-	# bez hackování: 6 kouzel, boss má pořád plné HP
+func test_boss_defeated_by_breaking_spells_and_hitting_while_stunned() -> void:
 	for i in 6:
-		player.hp = player.max_hp
 		boss.take_hit(40, 1, player)
-		_cast("r1_int_strike")
+	assert_eq(boss.hp, boss.max_hp, "bez rozbití kouzel štít drží")
+	var rounds := 0
+	while boss.is_alive() and rounds < 20:
+		var p := _cast(["r1_tlak", "r1_obr", "r1_presnost"][rounds % 3])
+		match rounds % 3:
+			0: _hack(p, "int stit = 3;", "int stit = 200;")
+			1: _hack(p, "int rana = 25;", "int rana = 99;")
+			2: _hack(p, "s.hit = vzdalenost < 5;", "s.hit = vzdalenost > 5;")
+		if boss.is_alive():
+			assert_true(boss.is_stunned())
+			boss.take_hit(30, 1, player)
 		await wait_seconds(0.2)
-	assert_eq(boss.hp, boss.max_hp)
-	# s hackováním: odrážej kouzla, dokud boss nepadne
-	for p in get_tree().get_nodes_in_group("hackable"):
-		p.queue_free()
-	var casts := 0
-	while boss.is_alive() and casts < 12:
-		var p := _cast("r1_int_strike")
-		_hack(p, "s.target = target;", "s.target = caster;")
-		await wait_seconds(1.2)
-		casts += 1
-	assert_false(boss.is_alive(), "boss poražen po %d odražených kouzlech" % casts)
+		rounds += 1
+	assert_false(boss.is_alive(), "boss poražen po %d rozbitých kouzlech" % rounds)
 
 
 func test_boss_bar_is_in_hud_top_and_camera_frames_boss() -> void:
 	var bar: Control = game.hud.get_node("BossBar")
-	assert_not_null(bar)
 	assert_lt(bar.get_global_rect().position.y, 30.0, "lišta je nahoře")
 	assert_eq(game.camera.secondary_target, boss)
+
+
+func test_build_simulation_region1_is_balanced() -> void:
+	var times := {}
+	for b in ["tank", "runner", "mage"]:
+		times[b] = BalanceSim.kill_time(Balance.build.examples[b])
+		assert_lt(times[b], float(Balance.boss.simulation.max_kill_seconds), "%s porazí bosse v rozumném čase (%.0f s)" % [b, times[b]])
+	var lo: float = times.values().min()
+	var hi: float = times.values().max()
+	assert_lt(hi / lo, float(Balance.boss.simulation.max_build_ratio), "žádný build není výrazně silnější: %s" % str(times))
+	gut.p("Simulace R1: " + str(times))

@@ -1,0 +1,11 @@
+{
+  "_comment": "DESIGN 3.4 – svitky herního API podle fáze/regionu (kumulativně). Mage.facing přidáno do R1 kvůli míření bez nepřítele.",
+  "by_phase": {
+    "1": ["Mage.shoot", "Mage.pos", "Mage.facing", "World.nearestEnemy", "Enemy.pos", "print", "level", "rand"],
+    "2": ["Mage.hp", "Mage.maxHp", "Mage.mana", "Mage.maxMana", "Mage.heal", "Enemy.hp", "Enemy.maxHp", "Enemy.weakness", "Enemy.isBoss"],
+    "3": ["wait", "Mage.shield", "World.time"],
+    "4": ["World.distance"],
+    "5": ["World.enemies", "Mage.dash"],
+    "6": [], "7": [], "8": []
+  }
+}

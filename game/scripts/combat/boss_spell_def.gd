@@ -39,7 +39,7 @@ func locked_lines() -> Array[int]:
 
 
 func flags() -> Dictionary:
-	return {"phase": int(meta.get("phase", 1))}
+	return {"phase": int(meta.get("phase", 1))}   # kód bosse: vlastní povolené API (bez svitků hráče)
 
 
 ## Změnil hráč jen povolené řádky? (počet řádků musí sedět, zamčené beze změny)
@@ -59,7 +59,7 @@ func hack_points_used(code: String) -> int:
 
 
 ## Zkompiluje a spustí kód kouzla. Vrací {ok, spell: {hit, damage, element, target}, error_kind, message}.
-func evaluate(code: String, target_id: int, caster_id: int, host: Callable) -> Dictionary:
+func evaluate(code: String, target_id: int, host: Callable) -> Dictionary:
 	var c: Dictionary = _runtime.compile(code, flags(), "cs")
 	if not c.ok:
 		var msg := "kouzlo se nezkompilovalo"
@@ -69,7 +69,7 @@ func evaluate(code: String, target_id: int, caster_id: int, host: Callable) -> D
 				break
 		return {"ok": false, "error_kind": "compile", "message": msg}
 	_runtime.set_host(host)
-	var r: Dictionary = _runtime.run(entry, [target_id, caster_id], {"max_steps": 5000})
+	var r: Dictionary = _runtime.run(entry, [target_id], {"max_steps": 5000})
 	if not r.ok:
 		return {"ok": false, "error_kind": r.error_kind, "message": r.errors[0].message if not r.errors.is_empty() else r.error_kind}
 	return {"ok": true, "spell": r.return_value}

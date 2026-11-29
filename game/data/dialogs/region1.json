@@ -3,7 +3,7 @@
     {
       "id": "start",
       "if_not": "quest_started:r1_main",
-      "cs": "Vítej, mladý mágu. Naše vesnice je v nesnázích – kouzla se nám rozpadají, protože nikdo nerozumí proměnným a typům. Pomůžeš nám?",
+      "cs": "Vítej, mladý mágu. Naše vesnice je v nesnázích – kouzla se rozpadají, protože nikdo nerozumí proměnným a typům. Pomůžeš nám?",
       "en": "Welcome, young mage. Our village is in trouble – spells fall apart because nobody understands variables and types. Will you help?",
       "choices": [
         {
@@ -21,22 +21,23 @@
     },
     {
       "id": "help",
-      "cs": "Promluv s vesničankou u studny, s obchodníkem a s kovářem. Každý potřebuje malé kouzlo – funkci. Až jim pomůžeš, vrať se ke mně.",
-      "en": "Talk to the villager by the well, the merchant and the smith. Each needs a small spell – a function. Return when you have helped them.",
+      "only_next": true,
+      "cs": "Začni u mě: naše pokladnice má díru v kouzle. Pak pomoz obchodníkovi, kovářovi, pekaři, vesničance a učiteli v tréninkovém dvoře. Úkoly najdeš v deníku (J).",
+      "en": "Start with me: our treasury spell has a hole. Then help the merchant, the smith, the baker, the villager and the teacher in the training yard. See your journal (J).",
       "choices": [
         {
-          "cs": "Rozumím.",
-          "en": "Understood.",
+          "cs": "Ukaž mi pokladnici.",
+          "en": "Show me the treasury.",
+          "action": "start_quest:r1_q01;open_quest:r1_q01",
           "next": ""
         }
-      ],
-      "only_next": true
+      ]
     },
     {
       "id": "ready",
       "if": "quest_ready:r1_main",
-      "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá starou pevnost na severu – jeho kouzla nezničíš, ale můžeš je přepsat. Stiskni F, až na tebe sešle kouzlo.",
-      "en": "Excellent! Now you are ready. The Type Guardian guards the old fortress to the north – you cannot destroy his spells, but you can rewrite them. Press F when he casts.",
+      "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít neprorazíš – ale jeho kouzla jsou jen kód. Rozbij je (F) a pak udeř.",
+      "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. You cannot pierce his shield – but his spells are just code. Break them (F) and then strike.",
       "choices": [
         {
           "cs": "Vyrazím.",
@@ -50,211 +51,21 @@
       "id": "waiting",
       "if": "quest_active:r1_main",
       "cs": "Ještě ne všichni vesničané mají svá kouzla. Podívej se do deníku (J).",
-      "en": "Not all villagers have their spells yet. Check your journal (J).",
-      "choices": [
-        {
-          "cs": "Dobře.",
-          "en": "Okay.",
-          "next": ""
-        }
-      ]
+      "en": "Not all villagers have their spells yet. Check your journal (J)."
     },
     {
-      "id": "after",
-      "if": "quest_done:r1_boss",
-      "cs": "Strážce padl! Odemkl jsi sílu podmínek – vydej se do Lesa Podmínek.",
-      "en": "The Guardian has fallen! You unlocked the power of conditions – travel to the Forest of Conditions.",
-      "choices": [
-        {
-          "cs": "Děkuji.",
-          "en": "Thank you.",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "go",
+      "id": "boss",
       "if": "quest_active:r1_boss",
-      "cs": "Brána pevnosti je na severu vesnice. Hodně štěstí.",
-      "en": "The fortress gate is north of the village. Good luck.",
-      "choices": [
-        {
-          "cs": "Díky.",
-          "en": "Thanks.",
-          "next": ""
-        }
-      ]
+      "cs": "Strážce čeká v pevnosti na severu. Pamatuj: jeho kouzla jsou jen kód – rozbij je (F) a pak udeř.",
+      "en": "The Guardian waits in the fortress to the north. Remember: his spells are just code – break them (F) and then strike."
     }
   ],
-  "villager": [
-    {
-      "id": "offer",
-      "if_not": "quest_started:r1_double",
-      "if": "quest_active:r1_main",
-      "cs": "Ach, mágu! Potřebuju kouzlo, které zdvojnásobí úrodu. Napíšeš mi funkci doubleIt?",
-      "en": "Oh, mage! I need a spell that doubles the harvest. Will you write doubleIt for me?",
-      "choices": [
-        {
-          "cs": "Napíšu ji.",
-          "en": "I'll write it.",
-          "action": "start_quest:r1_double;open_quest:r1_double",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "work",
-      "if": "quest_active:r1_double",
-      "cs": "Jak to jde s mým kouzlem?",
-      "en": "How is my spell going?",
-      "choices": [
-        {
-          "cs": "Ukaž mi zadání.",
-          "en": "Show me the task.",
-          "action": "open_quest:r1_double",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "thanks",
-      "if": "quest_done:r1_double",
-      "cs": "Díky tobě máme plné stodoly!",
-      "en": "Thanks to you our barns are full!",
-      "choices": []
-    },
+  "teacher": [
     {
       "id": "idle",
-      "cs": "Krásný den, že?",
-      "en": "Lovely day, isn't it?",
-      "choices": []
-    }
-  ],
-  "merchant": [
-    {
-      "id": "offer",
-      "if_not": "quest_started:r1_average",
-      "if": "quest_active:r1_main",
-      "cs": "Moje váhy lžou! Průměr 3 a 4 mi vychází 3. Pomůžeš?",
-      "en": "My scales lie! The average of 3 and 4 comes out as 3. Help?",
-      "choices": [
-        {
-          "cs": "Podívám se.",
-          "en": "Let me see.",
-          "action": "start_quest:r1_average;open_quest:r1_average",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "work",
-      "if": "quest_active:r1_average",
-      "cs": "Pořád to počítá špatně...",
-      "en": "Still wrong...",
-      "choices": [
-        {
-          "cs": "Ukaž kód.",
-          "en": "Show the code.",
-          "action": "open_quest:r1_average",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "idle",
-      "cs": "Nejlepší zboží v kraji!",
-      "en": "Best wares in the land!",
-      "choices": []
-    }
-  ],
-  "smith": [
-    {
-      "id": "offer",
-      "if_not": "quest_started:r1_smith",
-      "if": "quest_active:r1_main",
-      "cs": "Moje pomůcka sčítá místo násobí. Opravíš ji? Odměním tě brněním.",
-      "en": "My helper adds instead of multiplying. Fix it? I'll reward you with armor.",
-      "choices": [
-        {
-          "cs": "Opravím.",
-          "en": "I'll fix it.",
-          "action": "start_quest:r1_smith;open_quest:r1_smith",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "work",
-      "if": "quest_active:r1_smith",
-      "cs": "Ještě to nesedí.",
-      "en": "Not right yet.",
-      "choices": [
-        {
-          "cs": "Ukaž kód.",
-          "en": "Show the code.",
-          "action": "open_quest:r1_smith",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "forge",
-      "cs": "Můžu ti vylepšit předmět – za rudu a dobře napsaný kód.",
-      "en": "I can upgrade an item – for ore and well-written code.",
-      "choices": [
-        {
-          "cs": "Vylepšit předmět.",
-          "en": "Upgrade an item.",
-          "action": "open_smithy",
-          "next": ""
-        },
-        {
-          "cs": "Nashle.",
-          "en": "Bye.",
-          "next": ""
-        }
-      ]
-    }
-  ],
-  "guard": [
-    {
-      "id": "offer",
-      "if_not": "quest_started:r1_slimes",
-      "cs": "Za potokem se rozlezli slizové. Kdybys jich pár zničil, byl bych ti vděčný.",
-      "en": "Slimes crawled out beyond the stream. I'd be grateful if you destroyed a few.",
-      "choices": [
-        {
-          "cs": "Postarám se.",
-          "en": "I'll handle it.",
-          "action": "start_quest:r1_slimes",
-          "next": ""
-        },
-        {
-          "cs": "Teď ne.",
-          "en": "Not now.",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "turnin",
-      "if": "quest_ready:r1_slimes",
-      "cs": "Výborně! Tady máš rudu.",
-      "en": "Well done! Here is some ore.",
-      "choices": [
-        {
-          "cs": "Díky.",
-          "en": "Thanks.",
-          "action": "complete_quest:r1_slimes",
-          "next": ""
-        }
-      ]
-    },
-    {
-      "id": "idle",
-      "cs": "Hlídám bránu.",
-      "en": "I'm guarding the gate.",
-      "choices": []
+      "if": "quest_done:r1_q08",
+      "cs": "Panáci tu stojí pro tebe – zkoušej kouzla, jak chceš. Tady nic nestojí víc než trochu many.",
+      "en": "The dummies are here for you – try any spell you like. It costs nothing but a little mana."
     }
   ]
 }

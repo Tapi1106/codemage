@@ -8,16 +8,25 @@ var _strings: Dictionary = {}
 
 
 func _ready() -> void:
-	var f := FileAccess.open("res://data/translations/strings.csv", FileAccess.READ)
-	var header := f.get_csv_line()
-	while not f.eof_reached():
-		var row := f.get_csv_line()
-		if row.size() < header.size() or row[0] == "":
+	# všechny tabulky textů: UI, questy, Kodex
+	for file in ["strings.csv", "quests.csv", "codex.csv"]:
+		var path: String = "res://data/translations/" + file
+		if not FileAccess.file_exists(path):
 			continue
-		var entry := {}
-		for i in range(1, header.size()):
-			entry[header[i]] = row[i]
-		_strings[row[0]] = entry
+		var f := FileAccess.open(path, FileAccess.READ)
+		var header := f.get_csv_line()
+		while not f.eof_reached():
+			var row := f.get_csv_line()
+			if row.size() < header.size() or row[0] == "":
+				continue
+			var entry := {}
+			for i in range(1, header.size()):
+				entry[header[i]] = row[i]
+			_strings[row[0]] = entry
+
+
+func has_key(key: String) -> bool:
+	return _strings.has(key)
 
 
 func set_language(lang: String) -> void:

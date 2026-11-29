@@ -1,0 +1,57 @@
+{
+  "_comment": "DESIGN 3.8 – programovatelná postava. Body → vlastnosti, klesající výnos.",
+  "start_points": 10,
+  "points_per_level": 3,
+  "max_steps": 500,
+  "cost_brackets": [
+    [
+      5,
+      1
+    ],
+    [
+      10,
+      2
+    ],
+    [
+      15,
+      3
+    ],
+    [
+      9999,
+      4
+    ]
+  ],
+  "stats": {
+    "hp": {
+      "base": 100,
+      "per_point": 10,
+      "cap": 400
+    },
+    "speed": {
+      "base": 3.0,
+      "per_point": 0.2,
+      "cap": 6.0
+    },
+    "magic": {
+      "base": 0,
+      "per_point": 1,
+      "cap": 30
+    },
+    "mana": {
+      "base": 100,
+      "per_point": 10,
+      "cap": 300
+    },
+    "regen": {
+      "base": 2.0,
+      "per_point": 0.5,
+      "cap": 10.0
+    }
+  },
+  "default_code": "Stats build() {\n    Stats s;\n    s.hp = 4;\n    s.speed = 2;\n    s.magic = 2;\n    s.mana = 1;\n    s.regen = 1;\n    return s;\n}\n",
+  "examples": {
+    "tank": "Stats build() {\n    Stats s;\n    s.hp = 6;\n    s.speed = 1;\n    s.magic = 0;\n    s.mana = 0;\n    s.regen = 2;\n    return s;\n}\n",
+    "runner": "Stats build() {\n    Stats s;\n    s.hp = 2;\n    s.speed = 4;\n    s.magic = 0;\n    s.mana = 0;\n    s.regen = 3;\n    return s;\n}\n",
+    "mage": "Stats build() {\n    Stats s;\n    s.hp = 1;\n    s.speed = 1;\n    s.magic = 5;\n    s.mana = 2;\n    s.regen = 0;\n    return s;\n}\n"
+  }
+}

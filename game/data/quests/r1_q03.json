@@ -1,0 +1,85 @@
+{
+  "id": "r1_q03",
+  "type": "write_function",
+  "giver": "smith",
+  "concepts": [
+    "variables",
+    "comparison",
+    "return"
+  ],
+  "signature": "int vetsi(int a, int b)",
+  "entry": "vetsi",
+  "starter_code": "int vetsi(int a, int b) {\n    // tvůj kód\n    return 0;\n}\n",
+  "features_required": [
+    "conditions"
+  ],
+  "constraints": {
+    "max_statements": 4,
+    "max_steps": 200,
+    "must_use": [],
+    "forbidden": [
+      "loops"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        3,
+        7
+      ],
+      "expect": 7,
+      "visible": true
+    },
+    {
+      "args": [
+        10,
+        2
+      ],
+      "expect": 10,
+      "visible": true
+    },
+    {
+      "args": [
+        -5,
+        -9
+      ],
+      "expect": -5,
+      "visible": false,
+      "category": "záporná čísla"
+    },
+    {
+      "args": [
+        4,
+        4
+      ],
+      "expect": 4,
+      "visible": false,
+      "category": "stejná čísla"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 20,
+    "unlocks": [
+      "codex:conditions",
+      "codex:comparison"
+    ]
+  },
+  "stars": {
+    "statements_le": 3,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q02"
+  ],
+  "solution": "int vetsi(int a, int b) {\n    if (a > b) return a;\n    return b;\n}\n",
+  "title_key": "quest.r1_q03.title",
+  "story_key": "quest.r1_q03.story",
+  "hints": [
+    "hint.r1_q03.1",
+    "hint.r1_q03.2",
+    "hint.r1_q03.3"
+  ],
+  "region": 1
+}

@@ -1,11 +1,13 @@
 class_name Boss
 extends CharacterBody3D
-## Boss: imunní vůči běžným kouzlům (Typový štít), zranitelný jen vlastními hacknutými kouzly.
-## Fáze podle HP určují, která kouzla sesílá a jak rychle.
+## Boss: chráněný Typovým štítem. Když hráč hackem jeho kouzlo rozbije (poškození ≤ 0, chyba za běhu
+## jako přetečení nebo dělení nulou, nebo minutí), boss je omráčený a zranitelný kouzly hráče.
+## Fáze podle HP určují, která kouzla sesílá a jak rychle. Čísla: data/balance/boss.json.
 
 signal defeated(boss: Boss)
 signal health_changed(hp: int, max_hp: int)
 signal announce(text: String, kind: String)
+signal stunned(seconds: float, reason: String)
 
 @export var boss_id := "type_guardian"
 @export var display_name := "Strážce Typů"
@@ -13,9 +15,9 @@ signal announce(text: String, kind: String)
 @export var max_hp := 240
 ## fáze: [hranice HP v %, seznam kouzel, interval sesílání]
 @export var phases: Array = [
-	[1.00, ["r1_int_strike"], 4.2],
-	[0.66, ["r1_int_strike", "r1_divide"], 3.8],
-	[0.33, ["r1_int_strike", "r1_divide", "r1_self_heal"], 3.3],
+	[1.00, ["r1_tlak"], 4.6],
+	[0.66, ["r1_tlak", "r1_obr"], 4.2],
+	[0.33, ["r1_tlak", "r1_obr", "r1_presnost"], 3.8],
 ]
 
 var hp := 240
@@ -25,6 +27,7 @@ var target: Node3D
 var sprite: AnimatedSprite3D
 var _cast_timer := 2.5
 var _stun := 0.0
+var _stun_fx: Node3D
 var _defs: Dictionary = {}
 var _cast_index := 0
 var _dead := false
@@ -62,6 +65,10 @@ func is_alive() -> bool:
 	return not _dead
 
 
+func is_stunned() -> bool:
+	return _stun > 0.0
+
+
 func current_phase() -> Array:
 	var ratio := float(hp) / float(max_hp)
 	var chosen: Array = phases[0]
@@ -78,7 +85,12 @@ func _physics_process(delta: float) -> void:
 		target = get_tree().get_first_node_in_group("player")
 	if _stun > 0.0:
 		_stun -= delta
-		sprite.modulate = Color(0.6, 0.6, 1.0)
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 90.0)
+		sprite.modulate = Color(0.75 + 0.25 * pulse, 0.75 + 0.25 * pulse, 1.3)
+		if _stun_fx:
+			_stun_fx.rotation.y += delta * 4.0
+		if _stun <= 0.0:
+			_end_stun()
 		return
 	sprite.modulate = Color.WHITE
 	_cast_timer -= delta
@@ -97,57 +109,85 @@ func cast_spell(spell_id: String) -> BossProjectile:
 	p.global_position = global_position + Vector3(0, 1.6, 0)
 	p.resolved.connect(_on_projectile_resolved)
 	sprite.play("attack_down")
-	announce.emit("%s sesílá „%s“ – stiskni F a hackni ho!" % [display_name, _defs[spell_id].display_name()], "warning")
+	announce.emit("%s sesílá „%s“ – stiskni F a rozbij ho!" % [display_name, _defs[spell_id].display_name()], "warning")
 	return p
+
+
+## Hráč kouzlo rozbil → omráčení (efekt, zvuk, nápis), mezitím je boss zranitelný.
+func on_spell_broken(reason: String) -> void:
+	if _dead:
+		return
+	var cfg: Dictionary = Balance.boss
+	_stun = float(cfg.stun_seconds)
+	hp = maxi(0, hp - int(cfg.get("broken_spell_damage", 0)))
+	health_changed.emit(hp, max_hp)
+	Audio.play_sfx("shatter")
+	Fx.burst(get_parent(), global_position + Vector3(0, 1.6, 0), 6, 60)
+	_start_stun_fx()
+	sprite.play("hit_down")
+	announce.emit("Kouzlo rozbito! (%s) Strážce je omráčený – teď ho zasáhni!" % reason, "print")
+	stunned.emit(_stun, reason)
+	if hp <= 0:
+		_die()
+
+
+func _start_stun_fx() -> void:
+	if _stun_fx:
+		return
+	_stun_fx = Node3D.new()
+	_stun_fx.position = Vector3(0, 2.9, 0)
+	add_child(_stun_fx)
+	for i in 4:
+		var star := Sprite3D.new()
+		star.texture = load("res://assets/sprites/effects/spark_lightning.png")
+		star.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		star.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		star.shaded = false
+		star.pixel_size = Visual.SPRITE_PIXEL * 4.0
+		var a := TAU * i / 4.0
+		star.position = Vector3(cos(a) * 0.8, 0, sin(a) * 0.8)
+		_stun_fx.add_child(star)
+	_stun_fx.add_child(Fx.glow(3, 2.5, 4.0))
+
+
+func _end_stun() -> void:
+	if _stun_fx:
+		_stun_fx.queue_free()
+		_stun_fx = null
+	sprite.modulate = Color.WHITE
+	announce.emit("Strážce se vzpamatoval – Typový štít je zpět.", "info")
 
 
 func _on_projectile_resolved(p: BossProjectile, outcome: String) -> void:
 	spell_log.append({"spell": p.def.id, "outcome": outcome, "hacked": p.hacked})
 	match outcome:
 		"miss": announce.emit("Kouzlo minulo!", "info")
-		"reflected": announce.emit("Odraženo! Strážce zasažen vlastní magií.", "print")
-		"bonus": announce.emit(str(p.def.meta.bonus.text), "print")
 
 
-## Běžná kouzla hráče bossovi neublíží – Typový štít.
-func take_hit(_amount: int, _element: int, _source: Node) -> int:
+## Kouzla hráče bosse zraní jen během omráčení – jinak je pohltí Typový štít.
+func take_hit(amount: int, _element: int, _source: Node) -> int:
 	if _dead:
 		return 0
 	sprite.play("hit_down")
-	announce.emit("Typový štít pohltil kouzlo. Porazíš ho jen jeho vlastní magií – hackuj!", "info")
-	return 0
-
-
-## Zásah vlastním (hacknutým) kouzlem. Typový štít tlumí přehnané hodnoty.
-func receive_spell(damage: int, _element: int, def: BossSpellDef, was_hacked: bool) -> void:
-	if _dead:
-		return
-	if damage < 0:
-		hp = mini(max_hp, hp - damage)
-	else:
-		var cap := 60 if was_hacked else 0
-		var dealt := mini(damage, cap)
-		hp = maxi(0, hp - dealt)
-		sprite.play("hit_down")
+	if _stun <= 0.0:
+		announce.emit("Typový štít pohltil kouzlo. Nejdřív rozbij Strážcovo kouzlo (F)!", "info")
+		return 0
+	var dmg := int(round(amount * float(Balance.boss.stunned_damage_multiplier)))
+	hp = maxi(0, hp - dmg)
 	health_changed.emit(hp, max_hp)
 	if hp <= 0:
 		_die()
+	return dmg
 
 
-## Hráč v kouzle způsobil chybu za běhu (např. dělení nulou) – kouzlo zkolabuje a zraní bosse.
-func on_spell_crashed(r: Dictionary) -> void:
-	if _dead:
-		return
-	_stun = 2.5
-	hp = maxi(0, hp - 30)
-	health_changed.emit(hp, max_hp)
-	announce.emit("Kouzlo zkolabovalo (%s)! Strážce je omráčený." % r.get("message", "chyba"), "print")
-	if hp <= 0:
-		_die()
+
 
 
 func _die() -> void:
 	_dead = true
+	if _stun_fx:
+		_stun_fx.queue_free()
+		_stun_fx = null
 	remove_from_group("enemies")
 	collision_layer = 0
 	for p in get_tree().get_nodes_in_group("hackable"):

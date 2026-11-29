@@ -6,6 +6,12 @@ const ELEMENTS := ["neutral", "fire", "water", "lightning", "earth", "heal", "ha
 const LIGHT_COLORS := [Color("#c2c0d6"), Color("#f06e3c"), Color("#3a8fd6"), Color("#ffd15c"),
 	Color("#a8603f"), Color("#9bd45c"), Color("#a95bd1")]
 static var _meshes: Dictionary = {}
+## herní element (Arcane, Fire, Ice, Lightning, Earth) → vizuální index (fialová, oheň, voda/led, blesk, země)
+const VIS_OF_ELEMENT := [6, 1, 2, 3, 4]
+
+
+static func vis(element: int) -> int:
+	return VIS_OF_ELEMENT[clampi(element, 0, 4)]
 
 
 static func spark_mesh(element: int) -> QuadMesh:

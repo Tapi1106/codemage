@@ -29,7 +29,7 @@ class Look:
     skin: str = "peach"
     skin_shade: str = "tan"
     hair: str = "bark"
-    hat: str = "wizard"         # wizard | hood | none | cap
+    hat: str = "wizard"         # wizard | hood | none | cap | chef
     hat_color: str = "violet"
     hat_shade: str = "plum"
     hat_band: str = "amber"
@@ -129,6 +129,15 @@ def _draw_hat(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, direction: s
         _rect(d, cx + 2, top - 3, cx + 7, top + 3, "dusk")
         _rect(d, cx - 12, top + 3, cx + 11, top + 4, "mist")
         _rect(d, cx - 12, top + 5, cx + 11, top + 5, "dusk")
+        return
+    if look.hat == "chef":
+        # pekařská čepice: vysoký bílý toque s nadýchaným vrškem
+        _rect(d, cx - 8, top - 4, cx + 7, top + 2, "white")
+        _rect(d, cx + 3, top - 4, cx + 7, top + 2, "mist")
+        for (x0, x1, y) in [(-10, -3, -9), (-4, 4, -11), (3, 9, -9)]:
+            _rect(d, cx + x0, top + y, cx + x1, top - 4, "white")
+        _rect(d, cx + 4, top - 9, cx + 9, top - 4, "mist")
+        _rect(d, cx - 9, top + 1, cx + 8, top + 2, "cream")
         return
     if look.hat == "cap":
         _rect(d, cx - 9, top - 3, cx + 8, top + 2, look.hat_color)
@@ -416,6 +425,10 @@ LOOKS: dict[str, Look] = {
                        weapon="sword", boots="dusk"),
     "npc_guard": Look(robe="denim", robe_light="sky", robe_shade="navy", trim="gold", hat="kettle", weapon="spear",
                       boots="dusk", beard="bark"),
+    "npc_baker": Look(robe="cream", robe_light="white", robe_shade="tan", trim="clay", hat="chef", weapon="none",
+                      hair="umber", skin="peach"),
+    "npc_teacher": Look(robe="night", robe_light="dusk", robe_shade="black", trim="gold", hat="wizard",
+                        hat_color="night", hat_shade="black", hat_band="gold", weapon="book", hair="mist", beard="mist"),
     # humanoidní nepřátelé
     "enemy_skeleton": Look(robe="night", robe_light="slate", robe_shade="black", trim="ash", hat="none",
                            skin="mist", skin_shade="ash", hair="mist", eyes="sockets", weapon="sword", boots="ash"),

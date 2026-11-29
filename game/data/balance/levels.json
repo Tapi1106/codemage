@@ -1,0 +1,7 @@
+{
+  "_comment": "XP potřebné na další úroveň (index 0 = z úrovně 1 na 2). Snadno laditelné.",
+  "xp_to_next": [100, 150, 225, 340, 510, 760, 1140, 1710, 2560, 3840, 5760, 8640],
+  "per_level": {"library_slots": 1},
+  "library_slots_base": 3,
+  "library_slots_max": 15
+}

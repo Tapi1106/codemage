@@ -1,0 +1,42 @@
+{
+  "id": "r1_q07",
+  "type": "combat",
+  "giver": "teacher",
+  "concepts": [
+    "spells",
+    "elements"
+  ],
+  "goal": {
+    "kills": 3,
+    "kind": "dummy",
+    "one_cast": true
+  },
+  "constraints": {
+    "max_statements": 3
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 20,
+    "unlocks": [
+      "codex:elements"
+    ]
+  },
+  "stars": {
+    "statements_le": 1,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q01"
+  ],
+  "solution": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Lightning, world.nearestEnemy()->pos() - me.pos(), 25);\n}\n",
+  "title_key": "quest.r1_q07.title",
+  "story_key": "quest.r1_q07.story",
+  "hints": [
+    "hint.r1_q07.1",
+    "hint.r1_q07.2",
+    "hint.r1_q07.3"
+  ],
+  "region": 1,
+  "features_required": []
+}

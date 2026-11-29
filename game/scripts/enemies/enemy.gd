@@ -6,23 +6,26 @@ signal killed(enemy: Enemy)
 
 enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
 
-## Typy nepřátel – ladí se zde (v M6 přesun do dat).
+## Typy nepřátel. weakness/resist = pořadí enumu Element { Arcane, Fire, Ice, Lightning, Earth } (DESIGN 3.3),
+## resist -1 = žádná odolnost.
 const KINDS := {
-	"slime": {"sprite": "slime", "hp": 30, "speed": 1.6, "weakness": 1, "damage": 8, "range": 0.9, "sight": 6.0,
+	"slime": {"sprite": "slime", "hp": 30, "speed": 1.6, "weakness": 2, "resist": 1, "damage": 8, "range": 0.9, "sight": 6.0,
 		"cooldown": 1.3, "size": 48, "name": "Glitch Slime", "xp": 10},
-	"slime_blue": {"sprite": "slime_blue", "hp": 40, "speed": 1.4, "weakness": 3, "damage": 10, "range": 0.9,
+	"slime_blue": {"sprite": "slime_blue", "hp": 40, "speed": 1.4, "weakness": 1, "resist": 2, "damage": 10, "range": 0.9,
 		"sight": 6.0, "cooldown": 1.3, "size": 48, "name": "Modrý Slime", "xp": 14},
-	"bug": {"sprite": "bug", "hp": 22, "speed": 2.6, "weakness": 2, "damage": 6, "range": 0.8, "sight": 7.0,
+	"bug": {"sprite": "bug", "hp": 22, "speed": 2.6, "weakness": 1, "resist": -1, "damage": 6, "range": 0.8, "sight": 7.0,
 		"cooldown": 0.9, "size": 48, "name": "Bug", "xp": 12},
-	"wolf": {"sprite": "wolf", "hp": 28, "speed": 3.2, "weakness": 1, "damage": 7, "range": 1.0, "sight": 8.0,
+	"wolf": {"sprite": "wolf", "hp": 28, "speed": 3.2, "weakness": 1, "resist": 2, "damage": 7, "range": 1.0, "sight": 8.0,
 		"cooldown": 1.0, "size": 64, "name": "Vlk", "xp": 12, "side_view": true},
-	"skeleton": {"sprite": "enemy_skeleton", "hp": 34, "speed": 1.8, "weakness": 5, "damage": 9, "range": 1.0,
+	"skeleton": {"sprite": "enemy_skeleton", "hp": 34, "speed": 1.8, "weakness": 4, "resist": 1, "damage": 9, "range": 1.0,
 		"sight": 7.0, "cooldown": 1.2, "size": 64, "name": "Kostlivec", "xp": 15, "humanoid": true},
-	"goblin": {"sprite": "enemy_goblin", "hp": 26, "speed": 2.4, "weakness": 2, "damage": 8, "range": 1.0,
+	"goblin": {"sprite": "enemy_goblin", "hp": 26, "speed": 2.4, "weakness": 0, "resist": -1, "damage": 8, "range": 1.0,
 		"sight": 7.0, "cooldown": 1.0, "size": 64, "name": "Skřet", "xp": 12, "humanoid": true},
-	"bandit": {"sprite": "enemy_bandit", "hp": 38, "speed": 2.2, "weakness": 3, "damage": 10, "range": 1.0,
+	"bandit": {"sprite": "enemy_bandit", "hp": 38, "speed": 2.2, "weakness": 3, "resist": -1, "damage": 10, "range": 1.0,
 		"sight": 7.0, "cooldown": 1.1, "size": 64, "name": "Bandita", "xp": 16, "humanoid": true},
-	"golem": {"sprite": "golem", "hp": 80, "speed": 1.0, "weakness": 2, "damage": 16, "range": 1.4, "sight": 6.0,
+	"dummy": {"sprite": "dummy", "hp": 12, "speed": 0.0, "weakness": -1, "resist": -1, "damage": 0, "range": 0.0,
+		"sight": 0.0, "cooldown": 99.0, "size": 48, "name": "Cvičný panák", "xp": 0, "respawn": 3.0, "no_loot": true},
+	"golem": {"sprite": "golem", "hp": 80, "speed": 1.0, "weakness": 3, "resist": 4, "damage": 16, "range": 1.4, "sight": 6.0,
 		"cooldown": 1.8, "size": 96, "name": "Golem", "xp": 30, "scale": 1.1},
 }
 ## humanoidní sprity mají animace postav: move → walk, attack → cast
@@ -33,6 +36,11 @@ const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit"
 var hp := 30
 var max_hp := 30
 var weakness := 1
+var resist := -1
+var burn_time := 0.0
+var _burn_acc := 0.0
+var slow_time := 0.0
+var last_cast_id := 0            ## kouzlo, které nepřítele naposledy zasáhlo (bojové výzvy)
 var is_boss := false
 var state := State.IDLE
 var target: Node3D
@@ -51,6 +59,7 @@ func _ready() -> void:
 	max_hp = config.hp
 	hp = max_hp
 	weakness = config.weakness
+	resist = int(config.get("resist", -1))
 	collision_layer = 4
 	collision_mask = 1 | 4
 	add_to_group("enemies")
@@ -107,6 +116,9 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_tick_elements(delta)
+	if state == State.DEAD:
+		return
 	if target == null or not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group("player")
 	var to_target := Vector3.ZERO
@@ -131,7 +143,7 @@ func _physics_process(delta: float) -> void:
 			elif dist <= config.range:
 				state = State.ATTACK
 			else:
-				velocity = to_target.normalized() * config.speed
+				velocity = to_target.normalized() * config.speed * speed_mult()
 				_play("move")
 		State.ATTACK:
 			velocity = Vector3.ZERO
@@ -181,20 +193,56 @@ func _play(anim: String) -> void:
 		sprite.play(n)
 
 
-## Zásah kouzlem. Slabina = dvojnásobné poškození.
-func take_hit(amount: int, element: int, _source: Node) -> int:
+func speed_mult() -> float:
+	return float(Balance.elements.ice.slow_factor) if slow_time > 0.0 else 1.0
+
+
+## Násobek poškození elementem: slabina ×2, odolnost ×0,5 (data/balance/elements.json).
+func element_multiplier(element: int) -> float:
+	if element == weakness:
+		return float(Balance.elements.weakness_multiplier)
+	if element == resist:
+		return float(Balance.elements.resist_multiplier)
+	return 1.0
+
+
+func _tick_elements(delta: float) -> void:
+	slow_time = maxf(0.0, slow_time - delta)
+	if sprite:
+		sprite.modulate = Color(0.7, 0.85, 1.25) if slow_time > 0.0 else (Color(1.25, 0.85, 0.7) if burn_time > 0.0 else Color.WHITE)
+	if burn_time > 0.0:
+		burn_time -= delta
+		_burn_acc += float(Balance.elements.fire.burn_dps) * delta
+		if _burn_acc >= 1.0:
+			var d := int(_burn_acc)
+			_burn_acc -= d
+			hp = maxi(0, hp - d)
+			if hp <= 0:
+				_die()
+
+
+## Zásah kouzlem: slabina/odolnost a efekt elementu (hoření, zpomalení, odhození).
+func take_hit(amount: int, element: int, source: Node) -> int:
 	if state == State.DEAD:
 		return 0
-	var dmg := amount * (2 if element == weakness else 1)
-	Audio.play_sfx("hit", -3.0, 1.2 if element == weakness else 1.0)
+	var mult := element_multiplier(element)
+	var dmg := maxi(1, int(round(amount * mult))) if amount > 0 else 0
+	Audio.play_sfx("hit", -3.0, 1.2 if mult > 1.0 else (0.85 if mult < 1.0 else 1.0))
+	match element:
+		1: burn_time = float(Balance.elements.fire.burn_seconds)
+		2: slow_time = float(Balance.elements.ice.slow_seconds)
 	hp = maxi(0, hp - dmg)
 	if hp <= 0:
 		_die()
 	else:
 		state = State.HURT
 		_hurt_time = 0.2
-		if target:
-			velocity = (global_position - target.global_position).normalized() * 3.0
+		var from: Node3D = source if source is Node3D and is_instance_valid(source) else target
+		if from:
+			var push := float(Balance.elements.earth.knockback) if element == 4 else 3.0
+			var dir := global_position - from.global_position
+			dir.y = 0
+			velocity = dir.normalized() * push
 		sprite.play(_anim_name("hit"))
 	return dmg
 
@@ -206,14 +254,36 @@ func _die() -> void:
 	remove_from_group("enemies")
 	sprite.play(_anim_name("death"))
 	Audio.play_sfx("death")
-	Quests.on_enemy_killed(kind)
+	Quests.on_enemy_killed(kind, last_cast_id)
 	var p := get_tree().get_first_node_in_group("player")
 	if p:
 		Equipment.fire_event(1, p)    # Event::EnemyKilled
-	var drop := LootSystem.roll("elite" if kind in ["golem", "bandit"] else "enemy", GameState.region, GameState.loot_state)
-	if drop:
-		GameState.inventory.append(drop)
+	if not config.get("no_loot", false):
+		var drop := LootSystem.roll("elite" if kind in ["golem", "bandit"] else "enemy", GameState.region, GameState.loot_state)
+		if drop:
+			GameState.inventory.append(drop)
+	if config.has("respawn"):
+		_schedule_respawn(float(config.respawn))
 	killed.emit(self)
+
+
+## Cvičný panák se po chvíli znovu postaví (na stejném místě, nový uzel). Timer je dítě rodiče,
+## takže se při opuštění scény zruší s ní.
+func _schedule_respawn(seconds: float) -> void:
+	var t := Timer.new()
+	t.one_shot = true
+	t.wait_time = seconds
+	t.autostart = true
+	t.timeout.connect(Enemy._respawn.bind(t, kind, _home))
+	get_parent().add_child(t)
+
+
+static func _respawn(timer: Timer, k: String, pos: Vector3) -> void:
+	var e := Enemy.new()
+	e.kind = k
+	e.position = pos
+	timer.get_parent().add_child(e)
+	timer.queue_free()
 
 
 func _on_anim_finished() -> void:

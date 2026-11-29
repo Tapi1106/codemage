@@ -1,17 +1,19 @@
 class_name SpellCaster
 extends Node
-## Sesílání kouzel z grimoáru: spuštění interpretu, výpočet many, chyby jako herní postihy.
+## Sesílání kouzel z grimoáru (DESIGN 3): typ kouzla podle chování (Reflex/Rituál/Velký rituál/Prastaré),
+## typované sloty, mana = akce + kroky, cooldown = typ + délka + kroky, čas sesílání, škálování magií.
 
 signal cast_result(slot: int, result: Dictionary)
 signal message(text: String, kind: String)
 
-const BASE_COOLDOWN := 0.35
-const STEPS_PER_MANA := 250
-
 var player: Node3D
 var queue: ActionQueue
 var cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var ancient_casts := 0            ## prastará kouzla v tomto souboji (resetuje se s načtením scény)
+var cast_counter := 0             ## id seslání (bojové výzvy: kolik zabilo jedno kouzlo)
 var _seed := 12345
+var _pending: Dictionary = {}     ## kouzlo čekající na dokončení času sesílání
+var _cast_timer := 0.0
 
 
 func _ready() -> void:
@@ -24,6 +26,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	for i in cooldowns.size():
 		cooldowns[i] = maxf(0.0, cooldowns[i] - delta)
+	if not _pending.is_empty():
+		_cast_timer -= delta
+		if _cast_timer <= 0.0:
+			_release(_pending)
+			_pending = {}
 	if player.is_dead or get_tree().paused:
 		return
 	for i in GameState.SLOT_COUNT:
@@ -31,12 +38,17 @@ func _process(delta: float) -> void:
 			cast_slot(i)
 
 
+func slot_types() -> Array:
+	return SpellRules.slot_types(GameState.wand_tier)
+
+
 ## Sešle kouzlo ze slotu. Vrací slovník s výsledkem (pro HUD a testy).
 func cast_slot(slot: int) -> Dictionary:
 	var result := {"ok": false, "slot": slot, "reason": ""}
 	var spell: SpellData = GameState.grimoire[slot]
-	if slot >= GameState.wand_slot_count():
-		return _fail(result, "slot_locked", "Tvoje hůlka má jen %d sloty." % GameState.wand_slot_count())
+	var types := slot_types()
+	if slot >= types.size():
+		return _fail(result, "slot_locked", "Tvoje hůlka má jen %d sloty." % types.size())
 	if spell.is_empty():
 		return _fail(result, "empty", "Slot %d je prázdný – otevři grimoár (Tab)." % (slot + 1))
 	if not spell.ok:
@@ -45,14 +57,13 @@ func cast_slot(slot: int) -> Dictionary:
 		return _fail(result, "wand_limit", "Kouzlo má %d příkazů, hůlka unese %d." % [spell.statements, GameState.wand_statement_limit()])
 	if cooldowns[slot] > 0.0:
 		return _fail(result, "cooldown", "")
-	if queue.is_running():
+	if queue.is_running() or not _pending.is_empty():
 		return _fail(result, "busy", "")
 
 	var host := SpellHost.new(player)
 	spell.runtime.set_host(host.call_api)
 	_seed = (_seed * 1103515245 + 12345) % 2147483647
-	var run: Dictionary = spell.runtime.run("cast", [Entities.id_of(player), Entities.WORLD_ID],
-		{"max_steps": 100000, "seed": _seed})
+	var run: Dictionary = spell.runtime.run("cast", [Entities.id_of(player), Entities.WORLD_ID], {"max_steps": 100000, "seed": _seed})
 	result.steps = run.steps
 	result.output = host.output
 	for line in host.output:
@@ -64,32 +75,66 @@ func cast_slot(slot: int) -> Dictionary:
 		cooldowns[slot] = 1.0
 		cast_result.emit(slot, result)
 		return result
-	var cost: int = host.action_cost() + int(ceil(float(run.steps) / STEPS_PER_MANA))
+	var type := SpellRules.classify(run.stats, GameState.language_phase, GameState.flags)
+	result.type = type
+	result.stats = run.stats
+	var invalid := SpellRules.validate(type, run.stats)
+	if invalid != "":
+		return _fail(result, "too_many_actions", invalid)
+	if not SpellRules.slot_allows(types[slot], type):
+		return _fail(result, "slot_type", "%s nejde seslat ze slotu typu %s." % [SpellRules.type_name(type), SpellRules.type_name(types[slot])])
+	var spec: Dictionary = Balance.spells.types[type]
+	if int(spec.per_fight) >= 0 and type == "ancient" and ancient_casts >= int(spec.per_fight):
+		return _fail(result, "per_fight", "Prastaré kouzlo jde v souboji seslat jen %dx." % int(spec.per_fight))
+	var cost := SpellRules.mana_cost(host.actions, run.steps)
 	result.cost = cost
 	if cost > player.mana:
 		return _fail(result, "mana", "Nedostatek many: potřebuješ %d, máš %d." % [cost, int(player.mana)])
 	player.mana -= cost
+	if type == "ancient":
+		ancient_casts += 1
+	cast_counter += 1
+	var mult := SpellRules.multiplier(type) * Balance.magic_scale(GameState.magic())
+	result.multiplier = mult
+	result.cast_id = cast_counter
+	result.statements = spell.statements
+	cooldowns[slot] = SpellRules.cooldown(type, host.timeline_length(), run.steps)
+	result.cooldown = cooldowns[slot]
 	player.play_action("cast")
 	Audio.play_sfx("cast")
-	queue.start(host.actions)
-	cooldowns[slot] = BASE_COOLDOWN + host.timeline_length()
+	var pending := {"actions": host.actions, "mult": mult, "cast_id": cast_counter}
+	var cast_time := float(spec.cast_time)
+	if cast_time > 0.0:
+		player.stun(cast_time)          # rituál: hráč při sesílání stojí
+		_pending = pending
+		_cast_timer = cast_time
+	else:
+		_release(pending)
 	result.ok = true
 	result.actions = host.actions.size()
 	cast_result.emit(slot, result)
+	if Quests.has_method("on_spell_cast"):
+		Quests.on_spell_cast(cast_counter, spell.statements)
 	return result
+
+
+func _release(p: Dictionary) -> void:
+	player.action_multiplier = p.mult
+	player.current_cast_id = p.cast_id
+	queue.start(p.actions)
 
 
 func _fail(result: Dictionary, reason: String, text: String) -> Dictionary:
 	result.reason = reason
-	if reason != "cooldown" and reason != "busy":
-		Audio.play_sfx("error", -6.0)
 	if text != "":
 		message.emit(text, "warning")
+	if reason != "cooldown" and reason != "busy":
+		Audio.play_sfx("error", -6.0)
 	cast_result.emit(result.slot, result)
 	return result
 
 
-## Chyba za běhu = herní postih (PLAN 4.2, 4.4).
+## Chyba za běhu = herní postih (PLAN 4.2, 4.4, DESIGN 2.6).
 func _apply_runtime_penalty(run: Dictionary) -> void:
 	var msg: String = run.errors[0].message if not run.errors.is_empty() else run.error_kind
 	match run.error_kind:
@@ -98,7 +143,9 @@ func _apply_runtime_penalty(run: Dictionary) -> void:
 			player.stun(0.6)
 			message.emit(msg + " – ztrácíš 15 many.", "error")
 		"segfault":
-			player.take_damage(10, 6, null)
+			player.take_damage(10, 0, null)
 			message.emit(msg + " – kouzlo ti vybuchlo v ruce!", "error")
+		"division_by_zero":
+			message.emit("Magická trhlina: " + msg, "error")
 		_:
 			message.emit(msg, "error")

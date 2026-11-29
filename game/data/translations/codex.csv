@@ -1,0 +1,46 @@
+key,cs,en
+codex.variables.title,Proměnné,Variables
+codex.variables.text,"Proměnná je pojmenovaná krabička na hodnotu. Má typ, jméno a hodnotu. Hodnotu jde později změnit přiřazením.","A variable is a named box for a value. It has a type, a name and a value. Its value can change later by assignment."
+codex.variables.mistake,"Použít proměnnou dřív, než ji deklaruješ: mana = 5; bez int mana.",Using a variable before declaring it: mana = 5; without int mana.
+codex.return.title,Návratová hodnota,Return value
+codex.return.text,"return ukončí funkci a vrátí výsledek tomu, kdo ji zavolal. Typ před jménem funkce říká, co vrací. void nevrací nic.",return ends the function and hands the result back to the caller. The type before the function name says what it returns. void returns nothing.
+codex.return.mistake,Zapomenout return v int funkci – kouzlo pak spadne s chybou „chybí return“.,Forgetting return in an int function – the spell fails with 'missing return'.
+codex.types.title,"Typy int, double, bool","Types int, double, bool"
+codex.types.text,"int je celé číslo, double desetinné číslo, bool pravda nebo nepravda. Typ určuje, co do proměnné smí a jak se s ní počítá.","int is a whole number, double a decimal number, bool true or false. The type decides what fits and how it is computed."
+codex.types.mistake,Uložit 2.7 do int – desetinná část se tiše zahodí a zbude 2.,"Storing 2.7 in an int – the decimal part is silently dropped, leaving 2."
+codex.expressions.title,Výrazy a operátory,Expressions and operators
+codex.expressions.text,"Výraz spočítá hodnotu z čísel, proměnných a operátorů + - * / %. Násobení a dělení mají přednost před sčítáním; závorky pořadí změní.","An expression computes a value from numbers, variables and operators + - * / %. Multiplication and division go before addition; parentheses change the order."
+codex.expressions.mistake,Napsat 2 + 3 * 4 a čekat 20 – vyjde 14.,Writing 2 + 3 * 4 and expecting 20 – it is 14.
+codex.integer_division.title,Celočíselné dělení,Integer division
+codex.integer_division.text,"Když dělíš dvě celá čísla, výsledek je zase celé číslo – desetinná část se zahodí. Aby vyšlo desetinné číslo, musí být aspoň jedna strana double.","Dividing two integers gives an integer – the decimal part is dropped. To get a decimal result, at least one side must be a double."
+codex.integer_division.mistake,"double polovina = x / 2; – dělí se ještě jako int, double pomůže až potom.","double half = x / 2; – the division is still int, the double comes too late."
+codex.modulo.title,Zbytek po dělení %,Remainder %
+codex.modulo.text,Operátor % vrátí zbytek po celočíselném dělení. Hodí se na sudá/lichá čísla nebo na rozdělování do skupin.,The % operator returns the remainder of integer division. Useful for even/odd numbers or splitting into groups.
+codex.modulo.mistake,"Plést si % s procenty – 50 % 3 není polovina, ale 2.","Confusing % with percent – 50 % 3 is not half, it is 2."
+codex.comparison.title,Porovnání,Comparison
+codex.comparison.text,"Operátory < > <= >= == != porovnají dvě hodnoty a vrátí bool. == je porovnání, = je přiřazení.","Operators < > <= >= == != compare two values and return a bool. == compares, = assigns."
+codex.comparison.mistake,Napsat if (a = b) místo if (a == b).,Writing if (a = b) instead of if (a == b).
+codex.conditions.title,Podmínky if / else,Conditions if / else
+codex.conditions.text,"if provede příkaz jen tehdy, když platí podmínka v závorce. else se provede, když neplatí.",if runs a statement only when the condition in parentheses holds. else runs when it doesn't.
+codex.conditions.mistake,"Zapomenout na případ, kdy jsou čísla stejná.",Forgetting the case when the numbers are equal.
+codex.bool.title,Logické hodnoty a && ||,Booleans and && ||
+codex.bool.text,"bool je true nebo false. && znamená „a zároveň“, || znamená „nebo“, ! je „ne“. Výsledek porovnání je bool.","bool is true or false. && means 'and', || means 'or', ! means 'not'. A comparison gives a bool."
+codex.bool.mistake,Napsat 3 <= hloubka <= 5 jako v matematice – v C++ to znamená něco jiného.,Writing 3 <= depth <= 5 as in maths – in C++ it means something else.
+codex.overflow.title,Přetečení a unsigned,Overflow and unsigned
+codex.overflow.text,"int má rozsah -2147483648 až 2147483647. Když výsledek signed int přeteče, je to v C++ nedefinované chování (UB) – program může udělat cokoli. V CodeMage se kouzlo rozbije s chybou „Přetečení“. Typ unsigned se naopak přetáčí podle definice: po maximu přijde 0.",int ranges from -2147483648 to 2147483647. Signed int overflow is undefined behaviour (UB) in C++ – the program may do anything. In CodeMage the spell breaks with an 'Overflow' error. unsigned types wrap by definition: after the maximum comes 0.
+codex.overflow.mistake,"Spoléhat na to, že int „přeteče do záporných čísel“ – v reálném C++ to zaručené není.",Relying on int 'wrapping to negative numbers' – real C++ does not guarantee it.
+codex.print.title,Výpis print,print output
+codex.print.text,"print vypíše hodnoty do konzole kouzla. Hodí se ke zjištění, co se v kódu děje.",print writes values to the spell console. Useful to find out what is happening in the code.
+codex.print.mistake,"Čekat, že print změní hodnotu – jen ji ukáže.",Expecting print to change a value – it only shows it.
+codex.elements.title,Elementy,Elements
+codex.elements.text,"Oheň pálí, led zpomaluje, blesk přeskočí na další 2 nepřátele, země odhazuje a tajemná magie (Arcane) prochází štíty. Slabina = dvojnásobné poškození, odolnost = poloviční.","Fire burns, ice slows, lightning jumps to 2 more enemies, earth knocks back and Arcane ignores shields. Weakness = double damage, resistance = half."
+codex.elements.mistake,Střílet ohněm na ohnivého slizu – má odolnost.,Shooting fire at a fire slime – it resists.
+codex.hacking.title,Hackování kouzel,Hacking spells
+codex.hacking.text,"Kouzla nepřátel jsou kód. Stiskni F, uprav řádky označené [EDIT] a změň, co kouzlo udělá. Každá změna stojí Hack Points.","Enemy spells are code. Press F, edit the lines marked [EDIT] and change what the spell does. Every change costs Hack Points."
+codex.hacking.mistake,Měnit zamčený řádek – hack se nepovede.,Changing a locked line – the hack fails.
+codex.spell_types.title,Typy kouzel,Spell types
+codex.spell_types.text,"Typ kouzla určí jeho chování: Reflex (bez cyklu, max. 3 akce, rychlý), Rituál (cyklus s akcemi aspoň 2×, síla ×1,6), Velký rituál (vnořené cykly) a Prastaré kouzlo (rekurze). Prázdný cyklus se nepočítá.","The spell type comes from its behaviour: Reflex (no loop, max 3 actions, fast), Ritual (a loop with actions at least twice, power ×1.6), Grand ritual (nested loops) and Ancient (recursion). An empty loop does not count."
+codex.spell_types.mistake,Rozepsat 6 střel pod sebe – Reflex unese jen 3 akce.,Writing 6 bolts one after another – a Reflex holds only 3 actions.
+codex.build.title,Oltář Sebe: Stats build(),Altar of Self: Stats build()
+codex.build.text,"Vlastnosti mága určuje funkce Stats build(). Rozdělíš body do hp, speed, magic, mana a regen. Každý další bod do jedné vlastnosti je dražší (1, 2, 3, 4). Za každou úroveň dostaneš 3 body.","Your mage's stats come from Stats build(). Split points into hp, speed, magic, mana and regen. Each further point in one stat costs more (1, 2, 3, 4). You get 3 points per level."
+codex.build.mistake,Dát všechno do jedné vlastnosti – rychle zdražuje.,Putting everything into one stat – it gets expensive fast.

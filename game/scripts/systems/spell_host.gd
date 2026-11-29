@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## Souřadnice: Vec2(x, y) v C++ = světové (x, z).
 
-const MAX_TIMELINE := 10.0     ## nejdelší povolená časová osa kouzla (s)
+const PHANTOM_ID := 999999     ## „fantomový“ nepřítel pro suchý běh v editoru
 const MAX_ACTIONS := 64
 const MAX_POWER := 50
 
@@ -14,6 +14,7 @@ var caster: Node3D             ## hráč (Mage)
 var actions: Array = []        ## [{t, type, args}]
 var output: Array[String] = []
 var time := 0.0
+var dry := false               ## suchý běh (odhad typu/many v editoru) – bez živého světa
 
 
 func _init(p_caster: Node3D) -> void:
@@ -35,16 +36,9 @@ func _record(type: String, args: Array) -> Variant:
 	return null
 
 
-## Mana za akce (kroky interpretu se připočítávají zvlášť).
+## Mana za akce bez kroků (vybavení); kouzla používají SpellRules.mana_cost včetně kroků.
 func action_cost() -> int:
-	var cost := 0
-	for a in actions:
-		match a.type:
-			"shoot": cost += 1 + int(ceil(a.args[2] / 2.0))
-			"heal": cost += int(ceil(a.args[0] * 0.8))
-			"shield": cost += int(ceil(a.args[0] * a.args[1] * 0.5))
-			"dash": cost += 4
-	return cost
+	return SpellRules.mana_cost(actions, 0)
 
 
 func timeline_length() -> float:
@@ -61,15 +55,15 @@ func call_api(fn: String, args: Array) -> Variant:
 			if s < 0.0:
 				return {"_error": "wait() nemůže čekat záporný čas"}
 			time += s
-			if time > MAX_TIMELINE:
-				return {"_error": "kouzlo by trvalo déle než %d s" % int(MAX_TIMELINE)}
+			if time > float(Balance.spells.max_duration):
+				return {"_error": "kouzlo je příliš dlouhé (max. %s s)" % str(Balance.spells.max_duration)}
 			return null
 		# --- Mage
 		"Mage.shoot":
 			var power := clampi(int(args[3]), 0, MAX_POWER)
 			var dir: Vector2 = args[2]
 			if dir.length() < 0.001:
-				dir = to_vec2(caster.facing_vector())
+				dir = to_vec2(caster.facing_vector()) if is_instance_valid(caster) else Vector2(0, 1)
 			return _record("shoot", [int(args[1]), dir.normalized(), power])
 		"Mage.heal":
 			return _record("heal", [clampi(int(args[1]), 0, 100)])
@@ -77,21 +71,32 @@ func call_api(fn: String, args: Array) -> Variant:
 			return _record("shield", [clampi(int(args[1]), 0, 100), clampf(args[2], 0.0, 5.0)])
 		"Mage.dash":
 			return _record("dash", [args[1]])
-		"Mage.hp": return caster.hp
-		"Mage.maxHp": return caster.max_hp
-		"Mage.mana": return int(caster.mana)
-		"Mage.maxMana": return caster.max_mana
-		"Mage.pos": return to_vec2(caster.global_position)
-		"Mage.facing": return to_vec2(caster.facing_vector())
+		"level": return GameState.level
+		"Mage.hp": return caster.hp if is_instance_valid(caster) else 100
+		"Mage.maxHp": return caster.max_hp if is_instance_valid(caster) else 100
+		"Mage.mana": return int(caster.mana) if is_instance_valid(caster) else 100
+		"Mage.maxMana": return caster.max_mana if is_instance_valid(caster) else 100
+		"Mage.pos": return to_vec2(caster.global_position) if is_instance_valid(caster) else Vector2.ZERO
+		"Mage.facing": return to_vec2(caster.facing_vector()) if is_instance_valid(caster) else Vector2(0, 1)
 		# --- World
 		"World.nearestEnemy":
+			if dry:
+				return PHANTOM_ID
 			var e := _nearest_enemy()
 			return Entities.id_of(e) if e else 0
 		"World.enemies":
+			if dry:
+				return [PHANTOM_ID]
 			return _enemies_by_distance().map(func(e): return Entities.id_of(e))
 		"World.time":
 			return float(Time.get_ticks_msec()) / 1000.0
 	# --- Enemy / Target
+	if fn.begins_with("Enemy.") and int(args[0]) == PHANTOM_ID:
+		match fn.get_slice(".", 1):
+			"hp", "maxHp": return 30
+			"pos": return to_vec2(caster.global_position) + Vector2(3, 0) if is_instance_valid(caster) else Vector2(3, 0)
+			"weakness": return 1
+			"isBoss": return false
 	if fn.begins_with("Enemy.") or fn.begins_with("Target."):
 		var node := Entities.get_entity(int(args[0]))
 		if node == null:

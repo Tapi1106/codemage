@@ -1,0 +1,7 @@
+{
+  "id": "r1_tlak", "name": "Tlak", "source": "r1_tlak.cpp", "entry": "tlak", "phase": 1,
+  "time_limit": 20, "hack_points": 3,
+  "projectile": {"speed": 3.0, "element": 4, "scale": 1.8},
+  "hint": "Poškození = 100 / stit. Celé číslo děleno celým číslem dá celé číslo – co když je dělitel větší než 100?",
+  "codex": "integer_division"
+}

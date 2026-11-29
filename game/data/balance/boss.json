@@ -1,0 +1,23 @@
+{
+  "_comment": "Bossové: omráčení po rozbitém kouzle (DESIGN 2 + potvrzení uživatele).",
+  "stun_seconds": 3.5,
+  "stunned_damage_multiplier": 1.0,
+  "broken_spell_damage": 10,
+  "cast_interval": 4.0,
+  "type_guardian": {
+    "hp": 240,
+    "spells": [
+      "r1_tlak",
+      "r1_obr",
+      "r1_presnost"
+    ]
+  },
+  "simulation": {
+    "max_kill_seconds": 240,
+    "max_build_ratio": 1.8,
+    "hack_success": 1.0,
+    "spell_actions": 3,
+    "spell_power": 5,
+    "dt": 0.05
+  }
+}

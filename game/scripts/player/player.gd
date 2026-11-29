@@ -11,6 +11,9 @@ signal stats_changed
 
 var hp := 100
 var mana := 100.0
+var magic := 0.0
+var action_multiplier := 1.0     ## násobek síly akcí aktuálního kouzla (typ × magie)
+var current_cast_id := 0
 var shield_points := 0
 var _shield_time := 0.0
 var _stun_time := 0.0
@@ -81,6 +84,9 @@ func _ready() -> void:
 
 	add_to_group("player")
 	Entities.register(self)
+	if GameState.player_stats.is_empty():
+		BuildSystem.apply_saved()
+	apply_stats(GameState.player_stats)
 	hp = max_hp
 	mana = max_mana
 	caster = SpellCaster.new()
@@ -218,6 +224,21 @@ func _on_animation_finished() -> void:
 
 # ---------------------------------------------------------------- staty a akce kouzel
 
+## Vlastnosti z buildu (DESIGN 3.8).
+func apply_stats(s: Dictionary) -> void:
+	if s.is_empty():
+		return
+	var hp_ratio := float(hp) / float(max(1, max_hp))
+	max_hp = int(s.max_hp)
+	max_mana = int(s.max_mana)
+	mana_regen = float(s.regen)
+	speed = float(s.speed)
+	magic = float(s.magic)
+	hp = clampi(int(round(hp_ratio * max_hp)), 1, max_hp)
+	mana = minf(mana, max_mana)
+	stats_changed.emit()
+
+
 func _tick_stats(delta: float) -> void:
 	_stun_time = maxf(0.0, _stun_time - delta)
 	_invuln = maxf(0.0, _invuln - delta)
@@ -241,6 +262,10 @@ func facing_vector() -> Vector3:
 		"up": v = Vector2(0, -1)
 		"side": v = Vector2(-1 if facing_left else 1, 0)
 	return screen_to_world(v)
+
+
+func is_stunned() -> bool:
+	return _stun_time > 0.0
 
 
 func stun(seconds: float) -> void:
@@ -289,13 +314,15 @@ func perform_action(a: Dictionary) -> void:
 	match a.type:
 		"shoot":
 			var dir2: Vector2 = a.args[1]
-			var dmg := Equipment.modify_cast(self, int(a.args[2]), int(a.args[0]))
-			Projectile.spawn(get_parent(), self, global_position + Vector3(0, 0.5, 0),
+			var power := int(round(float(a.args[2]) * action_multiplier))
+			var dmg := Equipment.modify_cast(self, power, int(a.args[0]))
+			var proj := Projectile.spawn(get_parent(), self, global_position + Vector3(0, 0.5, 0),
 				Vector3(dir2.x, 0, dir2.y), dmg, int(a.args[0]), "player")
+			proj.cast_id = current_cast_id
 		"heal":
-			heal(int(a.args[0]))
+			heal(int(round(float(a.args[0]) * action_multiplier)))
 		"shield":
-			add_shield(int(a.args[0]), float(a.args[1]))
+			add_shield(int(round(float(a.args[0]) * action_multiplier)), float(a.args[1]))
 		"dash":
 			var d: Vector2 = a.args[0]
 			if d.length() > 0.01:

@@ -145,7 +145,10 @@ func _refresh_slots() -> void:
 	for i in _slots.size():
 		var s: SpellData = GameState.grimoire[i]
 		var locked := i >= GameState.wand_slot_count()
+		var types := SpellRules.slot_types(GameState.wand_tier)
+		var tname := SpellRules.type_name(types[i]) if i < types.size() else ""
 		_slots[i].title.text = "zamčeno" if locked else (s.name if not s.is_empty() else "—")
+		_slots[i].key.text = " %d  %s" % [i + 1, tname] if not locked else " %d" % (i + 1)
 		var color := UiTheme.DIM if locked or s.is_empty() else (UiTheme.TEXT if s.ok else UiTheme.ERROR)
 		_slots[i].title.add_theme_color_override("font_color", color)
 
@@ -172,6 +175,33 @@ func log_message(text: String, kind := "info") -> void:
 
 
 var _prompt: Label
+var _banner: Label
+var _banner_tween: Tween
+
+
+## Velký nápis uprostřed obrazovky (např. „Kouzlo rozbito!“), na pár sekund.
+func show_banner(text: String, color := UiTheme.ACCENT, seconds := 2.5) -> void:
+	if _banner == null:
+		_banner = Label.new()
+		_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_banner.add_theme_font_size_override("font_size", 66)
+		_banner.add_theme_color_override("font_outline_color", Color("#1a0f0a"))
+		_banner.add_theme_constant_override("outline_size", 14)
+		place(_banner, Control.PRESET_CENTER_TOP, Vector2(-700, 118), Vector2(1400, 80))
+		add_child(_banner)
+	_banner.text = text
+	_banner.add_theme_color_override("font_color", color)
+	_banner.modulate.a = 1.0
+	_banner.scale = Vector2.ONE
+	if _banner_tween:
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_interval(seconds)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
+
+
+func banner_text() -> String:
+	return _banner.text if _banner and _banner.modulate.a > 0.01 else ""
 
 
 ## Nápověda k interakci („[E] Mluvit“) dole uprostřed.

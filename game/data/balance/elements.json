@@ -1,0 +1,11 @@
+{
+  "_comment": "DESIGN 3.3 – elementy. Pořadí = enum Element { Arcane, Fire, Ice, Lightning, Earth }.",
+  "order": ["arcane", "fire", "ice", "lightning", "earth"],
+  "weakness_multiplier": 2.0,
+  "resist_multiplier": 0.5,
+  "fire": {"burn_dps": 3, "burn_seconds": 3.0},
+  "ice": {"slow_factor": 0.5, "slow_seconds": 2.0},
+  "lightning": {"chain_targets": 2, "chain_range": 4.0, "chain_falloff": 0.7},
+  "earth": {"knockback": 6.0},
+  "arcane": {"ignores_shields": true}
+}

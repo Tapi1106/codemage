@@ -27,8 +27,8 @@ const API_COMPLETIONS := {
 	"Spell": ["hit", "damage", "element", "target", "speed", "count"],
 	"Damage": ["amount", "element", "critical", "pierce"],
 }
-const GLOBAL_COMPLETIONS := ["wait(0.2)", "rand(1, 6)", "print(\"\")", "Element::Fire", "Element::Water",
-	"Element::Lightning", "Element::Earth", "Element::Heal", "Element::Neutral", "Vec2(0, 0)", "nullptr",
+const GLOBAL_COMPLETIONS := ["wait(0.2)", "rand(1, 6)", "print(\"\")", "Element::Fire", "Element::Ice",
+	"Element::Lightning", "Element::Earth", "Element::Arcane", "Vec2(0, 0)", "nullptr",
 	"std::abs()", "std::min()", "std::max()", "std::sqrt()", "if () {\n}", "for (int i = 0; i < 3; i++) {\n}",
 	"while () {\n}", "return", "int", "double", "bool", "auto", "const", "Enemy*"]
 

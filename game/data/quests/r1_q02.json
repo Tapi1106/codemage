@@ -1,0 +1,77 @@
+{
+  "id": "r1_q02",
+  "type": "write_function",
+  "giver": "merchant",
+  "concepts": [
+    "expressions",
+    "return"
+  ],
+  "signature": "int cena(int kusy, int zaKus)",
+  "entry": "cena",
+  "starter_code": "int cena(int kusy, int zaKus) {\n    // vrať celkovou cenu\n    return 0;\n}\n",
+  "constraints": {
+    "max_statements": 3,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        3,
+        5
+      ],
+      "expect": 15,
+      "visible": true
+    },
+    {
+      "args": [
+        0,
+        9
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        7,
+        4
+      ],
+      "expect": 28,
+      "visible": false,
+      "category": "větší čísla"
+    },
+    {
+      "args": [
+        1,
+        1
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "jeden kus"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15,
+    "unlocks": [
+      "codex:expressions"
+    ]
+  },
+  "stars": {
+    "statements_le": 1,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q01"
+  ],
+  "solution": "int cena(int kusy, int zaKus) {\n    return kusy * zaKus;\n}\n",
+  "title_key": "quest.r1_q02.title",
+  "story_key": "quest.r1_q02.story",
+  "hints": [
+    "hint.r1_q02.1",
+    "hint.r1_q02.2",
+    "hint.r1_q02.3"
+  ],
+  "region": 1,
+  "features_required": []
+}

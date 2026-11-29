@@ -12,10 +12,11 @@ extends Node3D
 ##          B  dřevěný most (přes vodu)   L  kláda
 ## Hrad:    #  hradba   Q  věž (3×3)   E  brána (střed, 3 široká)   K  hrad/citadela (5×5)   w  nízká zídka
 ## Kobky:   D  zeď kobky   I  sloup   t  pochodeň   q  řetězy   W  pavučina   Z  sarkofág
-## Magie:   o  kompilační obelisk (fast travel)   N  runový kámen   X  krystal
+## Magie:   o  kompilační obelisk (fast travel)   N  runový kámen   X  krystal   !  Oltář Sebe (build())
 ## Ostatní: h  půdorys velké stavby (neprůchozí, bez modelu)
 ## Postavy: @  hráč   G  boss   S/U slime   b brouk   v vlk   e kostlivec   g skřet   a bandita   j golem
-##          1–7  NPC: stařešina, kovář, vesničan, obchodník, mnich, rytíř, stráž
+##          1–9  NPC: stařešina, kovář, vesničan, obchodník, mnich, rytíř, stráž, pekař, učitel
+##          +  cvičný panák (tréninkový dvůr)
 ## Bedny:   $ dřevěná   % železná (zámek)   ^ zlatá (zámek)   &  prokletá      P  brána/portál do jiného regionu
 
 const GROUND := {
@@ -29,26 +30,26 @@ const OBJECTS := {
 	"z": "woodpile", "f": "banner", "T": "tree", "Y": "conifer", "A": "autumn_tree", "k": "bush", "r": "rock",
 	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "K": "keep",
 	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
-	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal",
+	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
-	"o": "c", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"o": "c", "!": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
-	"A", "R", "o", "N", "Z", "y", "z", "q"]
+	"A", "R", "o", "N", "Z", "y", "z", "q", "!"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
 	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
-	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
+	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
 const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed"}
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
-	"a": "bandit", "j": "golem"}
+	"a": "bandit", "j": "golem", "+": "dummy"}
 const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
-	"6": "npc_knight", "7": "npc_guard"}
+	"6": "npc_knight", "7": "npc_guard", "8": "npc_baker", "9": "npc_teacher"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO
@@ -56,6 +57,7 @@ var spawns: Array = []          ## [{kind, pos}]
 var npcs: Array = []            ## [{sprite, pos}]
 var chests: Array = []          ## [{kind, pos}]
 var portals: Array = []         ## [pos]
+var interactables: Array = []   ## [{kind: "altar"|"well", pos}]
 var boss_spawn := Vector3.INF
 var torch_energy := 2.2
 var map_size := Vector2i.ZERO
@@ -74,6 +76,7 @@ func load_text(text: String) -> void:
 	npcs.clear()
 	chests.clear()
 	portals.clear()
+	interactables.clear()
 	boss_spawn = Vector3.INF
 	_rows = text.replace("\r", "").strip_edges(false, true).split("\n")
 	var width := 0
@@ -270,6 +273,10 @@ func _place(ch: String, x: int, z: int) -> void:
 		chests.append({"kind": CHESTS[ch], "pos": center})
 	elif ch == "P":
 		portals.append(center)
+	elif ch == "!":
+		interactables.append({"kind": "altar", "pos": center})
+	elif ch == "O":
+		interactables.append({"kind": "well", "pos": center})
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):

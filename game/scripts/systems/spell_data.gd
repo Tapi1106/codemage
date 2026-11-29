@@ -8,6 +8,7 @@ var runtime := CppLiteRuntime.new()
 var ok := false
 var diagnostics: Array = []
 var statements := 0
+var analysis: Dictionary = {}     ## suchý běh: type, mult, cooldown, mana, steps, actions, error
 
 
 func is_empty() -> bool:
@@ -24,6 +25,8 @@ func compile(flags: Dictionary, language := "cs") -> bool:
 	diagnostics = result.diagnostics
 	statements = result.statements
 	ok = result.ok and runtime.has_function("cast")
+	if ok:
+		analyze()
 	if result.ok and not runtime.has_function("cast"):
 		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_cast",
 			"message": "chybí funkce void cast(Mage& me, World& world)", "hint": ""})
@@ -32,3 +35,36 @@ func compile(flags: Dictionary, language := "cs") -> bool:
 
 func errors() -> Array:
 	return diagnostics.filter(func(d): return d.severity == "error")
+
+
+## Suchý běh nad „fantomovým“ nepřítelem: odhad typu, síly, cooldownu a many (DESIGN 3.1, 3.10.3).
+func analyze(caster: Node3D = null) -> Dictionary:
+	if caster == null and Engine.get_main_loop() is SceneTree:
+		caster = (Engine.get_main_loop() as SceneTree).get_first_node_in_group("player")
+	var host := SpellHost.new(caster)
+	host.dry = true
+	runtime.set_host(host.call_api)
+	var r: Dictionary = runtime.run("cast", [1, Entities.WORLD_ID], {"max_steps": 100000, "seed": 1})
+	analysis = {"ok": r.ok, "steps": r.steps, "error": "" if r.ok else (r.errors[0].message if not r.errors.is_empty() else r.error_kind)}
+	if r.ok:
+		var stats: Dictionary = r.stats
+		var t := SpellRules.classify(stats, GameState.language_phase, GameState.flags)
+		analysis.merge({"type": t, "stats": stats, "mult": SpellRules.multiplier(t), "actions": stats.actions,
+			"cooldown": SpellRules.cooldown(t, host.timeline_length(), r.steps), "timeline": host.timeline_length(),
+			"mana": SpellRules.mana_cost(host.actions, r.steps), "invalid": SpellRules.validate(t, stats)}, true)
+	return analysis
+
+
+## Řádek pro editor: „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“.
+func summary(limit: int) -> String:
+	if not analysis.get("ok", false):
+		return "Suchý běh: " + str(analysis.get("error", ""))
+	var t: String = analysis.type
+	var detail := ""
+	match t:
+		"ritual": detail = " (cyklus, %d iterací)" % int(analysis.stats.loop_iterations)
+		"grand_ritual": detail = " (vnořené cykly)"
+		"ancient": detail = " (rekurze, hloubka %d)" % int(analysis.stats.recursion_depth)
+	var mult := str(snappedf(analysis.mult, 0.01)).replace(".", ",")   # násobek typu; magie je v tooltipu
+	return "Typ: %s%s  |  Síla ×%s  |  Cooldown %s s  |  Mana %d  |  Řádky %d/%d" % [SpellRules.type_name(t), detail, mult,
+		str(snappedf(analysis.cooldown, 0.1)).replace(".", ","), int(analysis.mana), statements, limit]

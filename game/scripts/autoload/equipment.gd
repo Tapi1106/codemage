@@ -98,8 +98,11 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 		if cost > player.mana:
 			return r
 		player.mana -= cost
+		var saved: float = player.action_multiplier
+		player.action_multiplier = Balance.magic_scale(GameState.magic())
 		for a in host.actions:
 			player.perform_action(a)
+		player.action_multiplier = saved
 	for line in host.output:
 		message.emit(line, "print")
 	return r
@@ -117,6 +120,9 @@ func filter_incoming_damage(player: Node3D, amount: int, element: int, _source: 
 	if r.is_empty() or typeof(r.return_value) != TYPE_DICTIONARY:
 		return amount
 	var wanted := int(r.return_value.get("amount", amount))
+	# magie zesiluje efekt brnění, strop snížení podle úrovně ale platí dál (DESIGN 3.9)
+	var reduction := float(amount - wanted) * Balance.magic_scale(GameState.magic())
+	wanted = int(round(float(amount) - reduction))
 	var floor_dmg := int(ceil(amount * (1.0 - it.reduction_cap())))
 	return clampi(wanted, floor_dmg, amount * 3)
 

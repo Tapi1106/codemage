@@ -1,0 +1,96 @@
+{
+  "id": "r1_q06",
+  "type": "puzzle",
+  "giver": "well",
+  "concepts": [
+    "bool",
+    "comparison"
+  ],
+  "signature": "bool otevri(int hloubka)",
+  "entry": "otevri",
+  "starter_code": "bool otevri(int hloubka) {\n    // studna se otevře jen pro hloubku 3 až 5\n    return false;\n}\n",
+  "constraints": {
+    "max_statements": 4,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        4
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        6
+      ],
+      "expect": false,
+      "visible": true
+    },
+    {
+      "args": [
+        3
+      ],
+      "expect": true,
+      "visible": false,
+      "category": "dolní hranice"
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": true,
+      "visible": false,
+      "category": "horní hranice"
+    },
+    {
+      "args": [
+        2
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "pod hranicí"
+    },
+    {
+      "args": [
+        -1
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "záporná hloubka"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 30,
+    "unlocks": [
+      "codex:bool",
+      "flag:well_open"
+    ],
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "stars": {
+    "statements_le": 1,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q03"
+  ],
+  "solution": "bool otevri(int hloubka) {\n    return hloubka >= 3 && hloubka <= 5;\n}\n",
+  "title_key": "quest.r1_q06.title",
+  "story_key": "quest.r1_q06.story",
+  "hints": [
+    "hint.r1_q06.1",
+    "hint.r1_q06.2",
+    "hint.r1_q06.3"
+  ],
+  "region": 1,
+  "features_required": []
+}

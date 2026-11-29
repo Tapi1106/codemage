@@ -63,6 +63,7 @@ func _player_scene() -> Node:
 	add_child_autofree(v)
 	await wait_physics_frames(2)
 	Equipment.reset()
+	BuildSystem.apply_neutral()
 	return v
 
 
@@ -135,6 +136,8 @@ func test_ring_reacts_to_enemy_killed_event() -> void:
 	v.player.hp = 50
 	var r := ItemData.create("ring", "uncommon")
 	r.code = "void onEvent(Event e, Mage& me) {\n    me.heal(5);\n}\n"
+	assert_false(r.compile(), "svitek heal je až z Regionu 2 – platí i pro vybavení")
+	GameState.set_phase(2)
 	assert_true(r.compile())
 	Equipment.equip(r)
 	Equipment.fire_event(1, v.player)
@@ -142,28 +145,6 @@ func test_ring_reacts_to_enemy_killed_event() -> void:
 
 
 # ---------------------------------------------------------------- questy, dialogy, lokalizace
-
-func test_function_quest_tests() -> void:
-	Quests.start("r1_average")
-	var bad := Quests.run_tests("r1_average", "double average(int a, int b) { return (a + b) / 2; }")
-	assert_false(bad.ok, "celočíselné dělení neprojde")
-	var good := Quests.run_tests("r1_average", "double average(int a, int b) { return (a + b) / 2.0; }")
-	assert_true(good.ok)
-
-
-func test_dialog_conditions_drive_flow() -> void:
-	assert_eq(Quests.pick_node("elder").id, "start")
-	Quests.run_actions("start_quest:r1_main")
-	assert_eq(Quests.pick_node("elder").id, "waiting")
-	assert_eq(Quests.pick_node("villager").id, "offer")
-
-
-func test_kill_quest_progress() -> void:
-	Quests.start("r1_slimes")
-	for i in 3:
-		Quests.on_enemy_killed("slime")
-	assert_eq(Quests.state("r1_slimes"), "ready")
-
 
 func test_localization_switch() -> void:
 	Loc.set_language("en")

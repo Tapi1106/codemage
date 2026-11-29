@@ -121,6 +121,15 @@ def village() -> None:
     # NPC a hráč
     for (x, z, ch) in [(19, 14, "1"), (12, 22, "2"), (22, 18, "3"), (17, 13, "4"), (24, 21, "3"), (13, 14, "7")]:
         g.set(x, z, ch)
+    # pekař u hostince, učitel v tréninkovém dvoře (západ) se třemi panáky, Oltář Sebe jižně od tržiště
+    g.set(13, 9, "8")
+    g.rect(2, 9, 8, 13, "=")
+    for (x, z) in [(3, 10), (5, 9), (7, 10)]:
+        g.set(x, z, "+")
+    for x in range(2, 9):
+        g.set(x, 8, "|") if g.get(x, 8) in ".,*" else None
+    g.set(5, 12, "9")
+    g.set(24, 24, "!")
     g.set(21, 17, "@")
     # bedny a brány (D-024)
     for (x, z, ch) in [(8, 24, "$"), (37, 22, "$"), (41, 4, "%"), (3, 28, "$")]:

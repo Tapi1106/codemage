@@ -6,7 +6,7 @@ const LOOP_SPELL := """void cast(Mage& me, World& world) {
     for (int i = 0; i < 5; i++) {
         Enemy* e = world.nearestEnemy();
         if (e == nullptr) return;
-        me.shoot(Element::Neutral, e->pos() - me.pos(), 8);
+        me.shoot(Element::Arcane, e->pos() - me.pos(), 8);
         wait(0.15);
     }
 }
@@ -23,6 +23,7 @@ func before_each() -> void:
 	add_child_autofree(game)
 	Equipment.reset()   # testy počítají s hráčem bez brnění
 	await wait_physics_frames(2)
+	BuildSystem.apply_neutral()   # hp 100, mana 100, magie 0
 
 
 func after_all() -> void:
@@ -40,10 +41,11 @@ func _near_first_enemy(offset := Vector3(-3, 0, 0)) -> Enemy:
 
 func test_acceptance_loop_spell_kills_enemy() -> void:
 	var e := _near_first_enemy()
-	GameState.set_spell(0, "Salva", LOOP_SPELL)
-	assert_true(GameState.grimoire[0].ok, str(GameState.grimoire[0].diagnostics))
-	var r: Dictionary = game.player.caster.cast_slot(0)
+	GameState.set_spell(2, "Salva", LOOP_SPELL)
+	assert_true(GameState.grimoire[2].ok, str(GameState.grimoire[2].diagnostics))
+	var r: Dictionary = game.player.caster.cast_slot(2)
 	assert_true(r.ok, str(r))
+	assert_eq(r.type, "ritual", "cyklus s akcemi = Rituál")
 	assert_eq(r.actions, 5, "5 střel na časové ose")
 	var hp_before := e.hp
 	await wait_seconds(1.6)
@@ -52,18 +54,18 @@ func test_acceptance_loop_spell_kills_enemy() -> void:
 
 func test_mana_is_charged_for_actions_and_steps() -> void:
 	_near_first_enemy()
-	GameState.set_spell(0, "Salva", LOOP_SPELL)
+	GameState.set_spell(2, "Salva", LOOP_SPELL)
 	var before: float = game.player.mana
-	var r: Dictionary = game.player.caster.cast_slot(0)
-	assert_true(r.cost > 5 * 4, "5 střel × (1 + power/2) + kroky")
+	var r: Dictionary = game.player.caster.cast_slot(2)
+	assert_eq(r.cost, 5 * (2 + 8) + int(ceil(r.steps / 100.0)), "5 střel × (2 + síla) + ceil(kroky / 100)")
 	assert_almost_eq(game.player.mana, before - r.cost, 1.0)
 
 
 func test_not_enough_mana() -> void:
-	GameState.set_spell(0, "Salva", LOOP_SPELL)
+	GameState.set_spell(2, "Salva", LOOP_SPELL)
 	_near_first_enemy()
 	game.player.mana = 3
-	var r: Dictionary = game.player.caster.cast_slot(0)
+	var r: Dictionary = game.player.caster.cast_slot(2)
 	assert_false(r.ok)
 	assert_eq(r.reason, "mana")
 

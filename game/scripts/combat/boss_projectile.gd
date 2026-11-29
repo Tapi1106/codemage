@@ -1,7 +1,7 @@
 class_name BossProjectile
 extends Area3D
 ## Kouzlo bosse letící na cíl. Je hackovatelné: hráč ho může zpomalit (F) a přepsat jeho kód.
-## Výsledek (Spell) se vyhodnotí z kódu – původního nebo hacknutého – a určí, co se stane.
+## Rozbité kouzlo (chyba za běhu, poškození ≤ 0 nebo hit == false) se rozpadne a bosse omráčí.
 
 signal resolved(projectile: BossProjectile, outcome: String)
 
@@ -34,7 +34,7 @@ func setup(p_def: BossSpellDef, p_boss: Node3D, p_player: Node3D) -> void:
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 0
-	var element := int(def.meta.projectile.get("element", 0))
+	var element := Fx.vis(int(def.meta.projectile.get("element", 0)))
 	sprite = AnimatedSprite3D.new()
 	sprite.sprite_frames = Projectile.frames()
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -61,6 +61,8 @@ func _ready() -> void:
 ## Vyhodnotí aktuální kód. Chyba za běhu = kouzlo zkolabuje (hráč tím bosse omráčí).
 func _evaluate() -> Dictionary:
 	var host := func(fn: String, args: Array) -> Variant:
+		if fn == "level":
+			return GameState.level
 		var n := Entities.get_entity(int(args[0])) if args.size() > 0 and fn.begins_with("Target.") else null
 		match fn:
 			"Target.pos": return SpellHost.to_vec2(n.global_position) if n else Vector2.ZERO
@@ -68,7 +70,7 @@ func _evaluate() -> Dictionary:
 			"Target.isBoss": return n != null and n.get("is_boss") == true
 			"print": return null
 		return null
-	var r := def.evaluate(code, Entities.id_of(player), Entities.id_of(boss), host)
+	var r := def.evaluate(code, Entities.id_of(player), host)
 	if r.ok:
 		spell = r.spell
 	return r
@@ -97,16 +99,30 @@ func apply_hack(new_code: String) -> Dictionary:
 			code = old_code
 			_evaluate()
 			return {"outcome": "compile_error", "message": r.message}
-		# běhová chyba v kouzle bosse – kouzlo zkolabuje
-		_crash(r)
-		return {"outcome": "crash", "message": r.message}
+		# běhová chyba (přetečení, dělení nulou…) – kouzlo se rozbije
+		_break(r.message)
+		return {"outcome": "broken", "reason": r.error_kind, "message": r.message}
+	var why := broken_reason(spell)
+	if why != "":
+		_break(why)
+		return {"outcome": "broken", "reason": why, "message": why}
 	return {"outcome": "applied", "spell": spell}
 
 
-func _crash(r: Dictionary) -> void:
-	if boss and boss.has_method("on_spell_crashed"):
-		boss.on_spell_crashed(r)
-	resolved.emit(self, "crash")
+## Je kouzlo „rozbité“? Vrací důvod nebo "".
+static func broken_reason(s: Dictionary) -> String:
+	if not bool(s.get("hit", true)):
+		return "kouzlo mine"
+	if int(s.get("damage", 0)) <= 0:
+		return "poškození %d" % int(s.get("damage", 0))
+	return ""
+
+
+func _break(reason: String) -> void:
+	if boss and boss.has_method("on_spell_broken"):
+		boss.on_spell_broken(reason)
+	Fx.burst(get_parent(), global_position, 6, 40)
+	resolved.emit(self, "broken")
 	queue_free()
 
 
@@ -155,19 +171,8 @@ func _land(node: Node3D) -> void:
 	if node == null:
 		queue_free()
 		return
-	Fx.burst(get_parent(), global_position, int(spell.get("element", 0)), 30)
-	if node == boss:
-		outcome = "reflected" if dmg > 0 else "boss_healed"
-		boss.receive_spell(dmg, element, def, hacked)
-	elif node.has_method("take_damage"):
-		if dmg >= 0:
-			node.take_damage(dmg, element, boss)
-		else:
-			node.heal(mini(-dmg, 30))
-			outcome = "player_healed"
-	if hacked and def.meta.has("bonus") and dmg == 0 and def.meta.bonus.when == "zero_damage":
-		outcome = "bonus"
-		if node == player:
-			player.mana = minf(player.max_mana, player.mana + float(def.meta.bonus.get("mana", 0)))
+	Fx.burst(get_parent(), global_position, Fx.vis(element), 30)
+	if node != boss and node.has_method("take_damage"):
+		node.take_damage(maxi(0, dmg), element, boss)
 	resolved.emit(self, outcome)
 	queue_free()

@@ -1,0 +1,47 @@
+key,cs,en
+quest.r1_main.title,Strážce Typů,The Type Guardian
+quest.r1_main.story,"Stařešina tě prosí: pomoz vesničanům s jejich malými kouzly – funkcemi. Až budeš připraven, porazíš Strážce Typů v pevnosti na severu.","The elder asks you to help the villagers with their small spells – functions. When you are ready, defeat the Type Guardian in the fortress to the north."
+quest.r1_q01.title,Vesnická pokladnice,The Village Treasury
+quest.r1_q01.story,"V pokladnici leží 10 zlaťáků, ale kouzlo, které je počítá, má díru. Doplň místo ____ správné číslo.","There are 10 gold coins in the treasury, but the counting spell has a hole. Fill in ____ with the right number."
+hint.r1_q01.1,Kodex: Proměnné – proměnná je krabička na hodnotu.,Codex: Variables – a variable is a box for a value.
+hint.r1_q01.2,Funkce vrací hodnotu proměnné zlataki. Kolik zlaťáků má vrátit?,The function returns zlataki. How many coins should it return?
+hint.r1_q01.3,int zlataki = 1_; – doplň druhou číslici.,int zlataki = 1_; – fill in the second digit.
+quest.r1_q02.title,Poctivá cena,An Honest Price
+quest.r1_q02.story,"Obchodník prodává jablka po kusech. Napiš funkci, která spočítá cenu za všechny kusy.",The merchant sells apples by the piece. Write a function that computes the price of all pieces.
+hint.r1_q02.1,Kodex: Výrazy a operátory.,Codex: Expressions and operators.
+hint.r1_q02.2,Cena = počet kusů krát cena za kus. Který operátor násobí?,Price = number of pieces times price per piece. Which operator multiplies?
+hint.r1_q02.3,return kusy ? zaKus;,return kusy ? zaKus;
+quest.r1_q03.title,Těžší prut,The Heavier Bar
+quest.r1_q03.story,Kovář váží dva pruty železa a chce vždy ten těžší. Ukáže ti první podmínku: if (a > b) return a;  Napiš funkci vetsi.,The smith weighs two iron bars and always wants the heavier one. He shows you your first condition: if (a > b) return a;  Write vetsi.
+hint.r1_q03.1,Kodex: Podmínky if / else.,Codex: Conditions if / else.
+hint.r1_q03.2,"Co vrátíš, když jsou čísla stejná? A co když je b větší?",What do you return when the numbers are equal? And when b is bigger?
+hint.r1_q03.3,"if (a > b) return a;
+return __;","if (a > b) return a;
+return __;"
+quest.r1_q04.title,Půl bochníku,Half a Loaf
+quest.r1_q04.story,"Pekař dělí těsto napůl, ale z 5 kilo mu vyjdou 2 místo 2,5. Oprav jeho recept (max. 3 úpravy).","The baker halves the dough, but 5 kilos give 2 instead of 2.5. Fix his recipe (at most 3 edits)."
+hint.r1_q04.1,Kodex: Celočíselné dělení.,Codex: Integer division.
+hint.r1_q04.2,"x i 2 jsou int – a int / int je zase int. Jak udělat, aby jedno z nich bylo double?",x and 2 are both int – and int / int is int. How can one of them be a double?
+hint.r1_q04.3,return x / 2._;,return x / 2._;
+quest.r1_q05.title,Zbytek po dělení,The Remainder
+quest.r1_q05.story,"Vesničanka počítá vejce do košíků po třech. Co vypíše tohle kouzlo? Napiš přesně, co se objeví na výstupu.",The villager packs eggs into baskets of three. What does this spell print? Write exactly what appears on the output.
+hint.r1_q05.1,Kodex: Operátor % (zbytek).,Codex: The % operator (remainder).
+hint.r1_q05.2,7 vajec do košíků po 3: kolik vajec zbude?,7 eggs into baskets of 3: how many eggs are left?
+hint.r1_q05.3,7 = 2 · 3 + ?,7 = 2 · 3 + ?
+quest.r1_q06.title,Zámek studny,The Well Lock
+quest.r1_q06.story,"Na roubení studny jsou runy: mříž se otevře jen tehdy, když kouzlo řekne true pro hloubku 3 až 5 sáhů – jinak ne.",Runes on the well say: the grate opens only if the spell says true for a depth of 3 to 5 fathoms – otherwise not.
+hint.r1_q06.1,Kodex: bool a porovnání.,Codex: bool and comparison.
+hint.r1_q06.2,Potřebuješ dvě podmínky zároveň: hloubka aspoň 3 A nejvýš 5. Jak se v C++ píše „a zároveň“?,You need two conditions at once: depth at least 3 AND at most 5. How do you write 'and' in C++?
+hint.r1_q06.3,return hloubka >= 3 && hloubka __ 5;,return hloubka >= 3 && hloubka __ 5;
+quest.r1_q07.title,Tři panáci,Three Dummies
+quest.r1_q07.story,"Učitel postavil v tréninkovém dvoře tři panáky. Poraz je všechny JEDNÍM kouzlem, které má nejvýš 3 řádky (příkazy). Uprav kouzlo v grimoáru (Tab).",The teacher set up three dummies in the training yard. Defeat them all with ONE spell of at most 3 lines (statements). Edit a spell in your grimoire (Tab).
+hint.r1_q07.1,Kodex: Elementy.,Codex: Elements.
+hint.r1_q07.2,Jedna střela zasáhne jen jeden cíl… ale který element přeskakuje na další nepřátele?,One bolt hits only one target… but which element jumps to other enemies?
+hint.r1_q07.3,"me.shoot(Element::Lightning, world.nearestEnemy()->pos() - me.pos(), 25);","me.shoot(Element::Lightning, world.nearestEnemy()->pos() - me.pos(), 25);"
+quest.r1_q08.title,Cvičný hack,Practice Hack
+quest.r1_q08.story,"Učitel na tebe sešle cvičné kouzlo s.damage = 10. Uprav ho tak, aby tě nezranilo. Smíš měnit jen řádky označené [EDIT] (max. 3 Hack Points). Bonus: zkus kouzlo odrazit zpátky na učitele!",The teacher casts a practice spell s.damage = 10 at you. Change it so it doesn't hurt you. Only [EDIT] lines may change (max 3 Hack Points). Bonus: try to reflect it back at the teacher!
+hint.r1_q08.1,Kodex: Hackování kouzel.,Codex: Hacking spells.
+hint.r1_q08.2,Poškození je obyčejné číslo v proměnné. Jaké číslo nikoho nezraní?,Damage is just a number in a variable. Which number hurts nobody?
+hint.r1_q08.3,s.damage = _;,s.damage = _;
+quest.r1_boss.title,Zkouška: Strážce Typů,Trial: The Type Guardian
+quest.r1_boss.story,"Strážce Typů je chráněný Typovým štítem. Když na tebe sešle kouzlo, stiskni F a rozbij ho – celočíselným dělením, přetečením nebo změnou podmínky. Rozbité kouzlo ho omráčí a pak ho zraníš.","The Type Guardian is protected by a Type Shield. When he casts at you, press F and break the spell – with integer division, overflow or a changed condition. A broken spell stuns him and then you can hurt him."

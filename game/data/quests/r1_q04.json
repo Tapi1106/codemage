@@ -1,0 +1,75 @@
+{
+  "id": "r1_q04",
+  "type": "fix_bug",
+  "giver": "baker",
+  "concepts": [
+    "integer_division",
+    "types"
+  ],
+  "signature": "double polovina(int x)",
+  "entry": "polovina",
+  "starter_code": "double polovina(int x) {\n    return x / 2;\n}\n",
+  "constraints": {
+    "max_statements": 2,
+    "max_steps": 200,
+    "max_changes": 3
+  },
+  "tests": [
+    {
+      "args": [
+        5
+      ],
+      "expect": 2.5,
+      "visible": true
+    },
+    {
+      "args": [
+        4
+      ],
+      "expect": 2.0,
+      "visible": true
+    },
+    {
+      "args": [
+        -3
+      ],
+      "expect": -1.5,
+      "visible": false,
+      "category": "záporná čísla"
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0.0,
+      "visible": false,
+      "category": "nula"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 20,
+    "unlocks": [
+      "codex:integer_division",
+      "codex:types"
+    ]
+  },
+  "stars": {
+    "statements_le": 1,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q03"
+  ],
+  "solution": "double polovina(int x) {\n    return x / 2.0;\n}\n",
+  "title_key": "quest.r1_q04.title",
+  "story_key": "quest.r1_q04.story",
+  "hints": [
+    "hint.r1_q04.1",
+    "hint.r1_q04.2",
+    "hint.r1_q04.3"
+  ],
+  "region": 1,
+  "features_required": []
+}

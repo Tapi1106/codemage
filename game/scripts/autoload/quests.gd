@@ -1,31 +1,50 @@
 extends Node
-## Questy a dialogové podmínky/akce. Stav: inactive → active → ready (připraveno odevzdat) → done.
-## Questy typu „napiš funkci“ se ověřují testovacími případy v interpretu (jako unit testy).
+## QuestSystem (DESIGN 2): questy z res://data/quests/*.json, ověřování kódu přes cpplite TestRunner,
+## omezení, nápovědy za runy, hvězdy, odměny a prerekvizity. Dialogy NPC jsou z dat + generované z questů.
+## Stav questu: inactive → active → ready (připraveno odevzdat, jen talk) → done.
 
 signal quest_changed(id: String, state: String)
-signal request_ui(kind: String, arg: String)     ## open_quest / open_smithy / toast
+signal request_ui(kind: String, arg: String)     ## open_quest / open_smithy / open_altar / toast
 signal reward_message(text: String)
 
+const DIR := "res://data/quests/"
+const BLANK := "____"
+
 var defs: Dictionary = {}          ## id → definice
+var order: Array = []              ## pořadí questů (podle id)
 var states: Dictionary = {}        ## id → stav
-var progress: Dictionary = {}      ## id → číslo (kill quest)
-var solutions: Dictionary = {}     ## id → kód hráče
+var progress: Dictionary = {}      ## id → číslo (bojové questy)
+var solutions: Dictionary = {}     ## id → poslední kód / odpověď hráče
+var attempts: Dictionary = {}      ## id → počet neúspěšných odevzdání
+var hint_level: Dictionary = {}    ## id → nejvyšší odhalená nápověda (0–3)
 var _dialogs: Dictionary = {}
+var _combat_kills: Dictionary = {} ## cast_id → počet zabitých panáků
+var _cast_statements: Dictionary = {}
 
 
 func _ready() -> void:
-	for f in ["res://data/quests/region1.json"]:
-		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(f))
-		for q in data.quests:
-			defs[q.id] = q
+	load_defs()
 	_dialogs = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogs/region1.json"))
 	reset()
+
+
+func load_defs() -> void:
+	defs.clear()
+	for f in DirAccess.get_files_at(DIR):
+		if f.ends_with(".json"):
+			var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + f))
+			defs[q.id] = q
+	order = defs.keys()
+	order.sort()
 
 
 func reset() -> void:
 	states.clear()
 	progress.clear()
 	solutions.clear()
+	attempts.clear()
+	hint_level.clear()
+	_combat_kills.clear()
 	for id in defs:
 		states[id] = "inactive"
 
@@ -34,92 +53,266 @@ func state(id: String) -> String:
 	return states.get(id, "inactive")
 
 
+func title(id: String) -> String:
+	return Loc.t(defs[id].title_key)
+
+
+func story(id: String) -> String:
+	return Loc.t(defs[id].story_key)
+
+
+func is_code_quest(id: String) -> bool:
+	return defs[id].type in ["write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack"]
+
+
+func prerequisites_met(id: String) -> bool:
+	for r in defs[id].get("prerequisites", []):
+		if state(r) != "done":
+			return false
+	return true
+
+
+## Quest je k dispozici: neaktivní, prerekvizity splněné a hlavní quest regionu běží.
+func available(id: String) -> bool:
+	if state(id) != "inactive" or not prerequisites_met(id) or defs[id].get("main", false):
+		return false
+	return state("r1_main") != "inactive"
+
+
 func start(id: String) -> void:
 	if state(id) != "inactive":
 		return
 	states[id] = "active"
-	if defs[id].type == "function":
-		solutions[id] = defs[id].function.template
+	if defs[id].has("starter_code") and not solutions.has(id):
+		solutions[id] = defs[id].starter_code
 	_check_ready(id)
 	quest_changed.emit(id, states[id])
 
 
 func _check_ready(id: String) -> void:
 	var q: Dictionary = defs[id]
-	if state(id) != "active":
+	if state(id) != "active" or q.type != "talk":
 		return
-	if q.has("requires"):
-		for r in q.requires:
-			if state(r) != "done":
-				return
-		if q.type == "talk":
-			states[id] = "ready"
+	for r in q.get("requires", []):
+		if state(r) != "done":
+			return
+	states[id] = "ready"
 
 
-## Hráč zabil nepřítele – postup kill questů.
-func on_enemy_killed(kind: String) -> void:
-	for id in defs:
-		var q: Dictionary = defs[id]
-		if q.type == "kill" and state(id) == "active" and q.kill.kind == kind:
-			progress[id] = int(progress.get(id, 0)) + 1
-			if progress[id] >= int(q.kill.count):
-				states[id] = "ready"
-			quest_changed.emit(id, states[id])
+# ---------------------------------------------------------------- ověření kódu (DESIGN 2.3)
+
+## Feature flagy questu: fáze hráče + features_required (např. podmínky v r1_q03).
+func flags_for(q: Dictionary) -> Dictionary:
+	var f: Dictionary = CppLiteRuntime.flags_for_phase(maxi(GameState.language_phase, int(q.get("phase", 1))))
+	for feat in q.get("features_required", []):
+		f[feat] = true
+	f["phase"] = GameState.language_phase
+	return f
 
 
-## Otestuje řešení function questu. Vrací {ok, results: [{args, expect, got, pass}], compile_errors}.
-func run_tests(id: String, code: String) -> Dictionary:
-	var q: Dictionary = defs[id]
+## Spustí testy questu. Vrací {passed, compile_errors[], violations[], results[{passed, visible, index, args,
+## expect, actual, category, message}], statements, changes}.
+func evaluate(id: String, code: String) -> Dictionary:
 	solutions[id] = code
-	return test_function(q.function, code)
+	return evaluate_def(defs[id], code)
 
 
-static func test_function(fdef: Dictionary, code: String) -> Dictionary:
+## Ověří kód proti definici (quest nebo zámek bedny ve stejném formátu).
+func evaluate_def(q: Dictionary, code: String) -> Dictionary:
+	var out := {"passed": false, "compile_errors": [], "violations": [], "results": [], "statements": 0, "changes": 0}
+	if q.type == "predict_output":
+		return _evaluate_prediction(q, code, out)
+	if q.type == "hack":
+		return evaluate_hack(q, code)
+	if q.type == "fill_blanks" and code.contains(BLANK):
+		out.violations.append("doplň všechna místa ____")
 	var rt := CppLiteRuntime.new()
-	var c: Dictionary = rt.compile(code, {"phase": int(fdef.get("phase", GameState.language_phase))}, GameState.language)
-	var out := {"ok": false, "results": [], "compile_errors": c.diagnostics.filter(func(d): return d.severity == "error")}
-	if not c.ok or not rt.has_function(fdef.entry):
+	var c: Dictionary = rt.compile(code, flags_for(q), GameState.language)
+	out.compile_errors = c.diagnostics.filter(func(d): return d.severity == "error")
+	if not c.ok:
 		return out
-	rt.set_host(func(_fn, _args): return null)
-	var all_ok := true
-	for t in fdef.tests:
-		var r: Dictionary = rt.run(fdef.entry, t.args, {"max_steps": 10000})
-		var got = r.return_value if r.ok else r.error_kind
-		var expect = t.expect
-		if typeof(expect) == TYPE_DICTIONARY:
-			var ok_fields: bool = r.ok and typeof(got) == TYPE_DICTIONARY
-			if ok_fields:
-				for k in expect:
-					ok_fields = ok_fields and str(got.get(k)) == str(expect[k])
-			all_ok = all_ok and ok_fields
-			out.results.append({"args": t.args.map(func(a): return a.get("amount", a) if typeof(a) == TYPE_DICTIONARY else a),
-				"expect": expect, "got": {"amount": got.get("amount")} if typeof(got) == TYPE_DICTIONARY else got, "pass": ok_fields})
-			continue
-		var passed: bool = r.ok and (absf(float(got) - float(expect)) < 0.0001 if typeof(expect) in [TYPE_FLOAT, TYPE_INT] and typeof(got) in [TYPE_FLOAT, TYPE_INT] else got == expect)
-		if typeof(expect) == TYPE_FLOAT and typeof(got) == TYPE_INT and r.ok:
-			passed = absf(float(got) - float(expect)) < 0.0001
-		all_ok = all_ok and passed
-		out.results.append({"args": t.args, "expect": expect, "got": got, "pass": passed})
-	out.ok = all_ok
+	if not rt.has_function(q.entry):
+		out.violations.append("chybí funkce %s" % q.get("signature", q.entry))
+		return out
+	var cons: Dictionary = q.get("constraints", {})
+	if cons.has("max_changes"):
+		out.changes = CppLiteRuntime.token_diff(q.starter_code, code)
+		if out.changes > int(cons.max_changes):
+			out.violations.append("příliš mnoho úprav: %d / %d" % [out.changes, int(cons.max_changes)])
+	rt.set_host(func(_fn, _a): return null)
+	var r: Dictionary = rt.run_tests(q.entry, q.tests, cons)
+	out.statements = r.statements
+	out.violations.append_array(r.violations)
+	for i in r.results.size():
+		var t: Dictionary = q.tests[i]
+		var tr: Dictionary = r.results[i]
+		out.results.append({"passed": tr.passed, "visible": tr.visible, "index": i + 1, "args": t.args,
+			"expect": t.get("expect", t.get("expect_output", "")), "actual": tr.actual if str(tr.error_kind) in ["", "none"] else tr.message,
+			"category": tr.category, "output": tr.actual_output})
+	out.passed = r.passed and out.violations.is_empty()
 	return out
 
 
-## Splnění function questu (testy prošly) → hotovo + odměny.
-func submit_solution(id: String, code: String) -> bool:
-	var r := run_tests(id, code)
+func _evaluate_prediction(q: Dictionary, answer: String, out: Dictionary) -> Dictionary:
+	var rt := CppLiteRuntime.new()
+	rt.compile(q.code, flags_for(q), GameState.language)
+	rt.set_host(func(_fn, _a): return null)
+	var r: Dictionary = rt.run(q.entry, [], {"max_steps": 10000})
+	var expected: String = r.output if r.ok else ""
+	var ok := answer.strip_edges() == expected.strip_edges()
+	out.results.append({"passed": ok, "visible": true, "index": 1, "args": [], "expect": expected.strip_edges(),
+		"actual": answer.strip_edges(), "category": "", "output": ""})
+	out.passed = ok
+	return out
+
+
+## Hack quest: zamčené řádky, Hack Points a cíl (poškození ≤ max_damage, nebo minutí / odraz na sesílatele).
+func evaluate_hack(q: Dictionary, code: String) -> Dictionary:
+	var out := {"passed": false, "compile_errors": [], "violations": [], "results": [], "statements": 0, "changes": 0}
+	var src: String = q.starter_code
+	var a := src.split("\n")
+	var b := code.split("\n")
+	if a.size() != b.size():
+		out.violations.append("počet řádků se nesmí měnit")
+	else:
+		for i in a.size():
+			if not a[i].contains("[EDIT]") and a[i] != b[i]:
+				out.violations.append("řádek %d je zamčený" % (i + 1))
+				break
+	out.changes = CppLiteRuntime.token_diff(src, code)
+	if out.changes > int(q.hack_points):
+		out.violations.append("moc úprav: %d / %d Hack Points" % [out.changes, int(q.hack_points)])
+	var rt := CppLiteRuntime.new()
+	var c: Dictionary = rt.compile(code, {"phase": GameState.language_phase}, GameState.language)
+	out.compile_errors = c.diagnostics.filter(func(d): return d.severity == "error")
+	if not c.ok:
+		return out
+	const PLAYER := 1
+	const TEACHER := 2
+	rt.set_host(func(_fn, _a): return null)
+	var r: Dictionary = rt.run(q.entry, [PLAYER, TEACHER], {"max_steps": 5000})
+	var result := {"passed": false, "visible": true, "index": 1, "args": [], "expect": "poškození ≤ %d" % int(q.goal.max_damage),
+		"actual": "", "category": "", "output": ""}
 	if not r.ok:
-		return false
-	complete(id)
-	return true
+		result.actual = "kouzlo se rozbilo: " + (r.errors[0].message if not r.errors.is_empty() else r.error_kind)
+		result.passed = true      # rozbité kouzlo nikoho nezraní
+	else:
+		var s: Dictionary = r.return_value
+		var dmg := int(s.get("damage", 0))
+		var reflected := int(s.get("target", PLAYER)) == TEACHER
+		result.actual = "poškození %d%s%s" % [dmg, ", mine" if not bool(s.get("hit", true)) else "", ", odraženo na učitele!" if reflected else ""]
+		result.passed = dmg <= int(q.goal.max_damage) or not bool(s.get("hit", true)) or reflected
+		result["reflected"] = reflected
+	out.results.append(result)
+	out.passed = result.passed and out.violations.is_empty()
+	return out
 
 
-func complete(id: String) -> void:
+## Odevzdání řešení. Vrací výsledek evaluate + stars. Neúspěch jen zvýší počet pokusů (bez trestu).
+func submit(id: String, code: String) -> Dictionary:
+	var r := evaluate(id, code)
+	if not r.passed:
+		attempts[id] = int(attempts.get(id, 0)) + 1
+		return r
+	r.stars = compute_stars(id, r)
+	complete(id, r.stars)
+	return r
+
+
+## Hvězdy (DESIGN 2.4): 1★ splněno; +1★ bez nápovědy nebo na první pokus; +1★ krátké řešení.
+## Nápověda úrovně 3 ruší 2★ a 3★.
+func compute_stars(id: String, r: Dictionary) -> int:
+	var q: Dictionary = defs[id]
+	var st: Dictionary = q.get("stars", {})
+	if int(hint_level.get(id, 0)) >= 3:
+		return 1
+	var stars := 1
+	var no_hints := int(hint_level.get(id, 0)) <= 1
+	var first := int(attempts.get(id, 0)) == 0
+	if (st.get("no_hints", false) and no_hints) or (st.get("first_try", false) and first):
+		stars += 1
+	if st.has("statements_le"):
+		if int(r.get("statements", 99)) <= int(st.statements_le):
+			stars += 1
+	elif no_hints and first:
+		stars += 1
+	return mini(stars, 3)
+
+
+# ---------------------------------------------------------------- nápovědy (DESIGN 2.5)
+
+## Cena nápovědy v runách: 1. zdarma (Kodex), 2. = 1 runa, 3. = 2 runy.
+static func hint_cost(level: int) -> int:
+	return [0, 0, 1, 2][clampi(level, 0, 3)]
+
+
+## Odhalí další nápovědu. Vrací text, nebo "" když nejsou runy.
+func reveal_hint(id: String) -> String:
+	var next := int(hint_level.get(id, 0)) + 1
+	var hints: Array = defs[id].get("hints", [])
+	if next > hints.size():
+		return ""
+	if GameState.hint_runes < hint_cost(next):
+		return ""
+	GameState.hint_runes -= hint_cost(next)
+	hint_level[id] = next
+	if next == 1:
+		for c in defs[id].get("concepts", []):
+			if Codex.has_entry(c):
+				GameState.unlock_codex(c)
+	return Loc.t(hints[next - 1])
+
+
+func revealed_hints(id: String) -> Array:
+	var out: Array = []
+	var hints: Array = defs[id].get("hints", [])
+	for i in mini(int(hint_level.get(id, 0)), hints.size()):
+		out.append(Loc.t(hints[i]))
+	return out
+
+
+# ---------------------------------------------------------------- boj (r1_q07) a hlášení ze hry
+
+## Hráč zabil nepřítele (cast_id = kouzlo, které ho zabilo).
+func on_enemy_killed(kind: String, cast_id := 0) -> void:
+	for id in defs:
+		var q: Dictionary = defs[id]
+		if q.type != "combat" or state(id) != "active" or q.goal.kind != kind:
+			continue
+		if q.goal.get("one_cast", false):
+			if cast_id <= 0:
+				continue
+			_combat_kills[cast_id] = int(_combat_kills.get(cast_id, 0)) + 1
+			progress[id] = maxi(int(progress.get(id, 0)), int(_combat_kills[cast_id]))
+			var stm := int(_cast_statements.get(cast_id, 99))
+			if _combat_kills[cast_id] >= int(q.goal.kills) and stm <= int(q.constraints.get("max_statements", 99)):
+				complete(id, compute_stars(id, {"statements": stm}))
+		else:
+			progress[id] = int(progress.get(id, 0)) + 1
+			if progress[id] >= int(q.goal.kills):
+				complete(id, compute_stars(id, {}))
+		quest_changed.emit(id, state(id))
+
+
+func on_spell_cast(cast_id: int, statements: int) -> void:
+	_cast_statements[cast_id] = statements
+
+
+func on_boss_defeated(_boss_id: String) -> void:
+	if state("r1_boss") == "active":
+		complete("r1_boss")
+
+
+# ---------------------------------------------------------------- dokončení a odměny
+
+func complete(id: String, stars := 1) -> void:
 	if state(id) == "done":
 		return
 	states[id] = "done"
-	_give_rewards(defs[id])
+	GameState.stars[id] = maxi(int(GameState.stars.get(id, 0)), stars)
+	_give_rewards(defs[id], stars)
 	quest_changed.emit(id, "done")
-	reward_message.emit("%s: %s" % [Loc.t("ui.quest_done"), Loc.pick(defs[id], "title")])
+	reward_message.emit("%s: %s  %s" % [Loc.t("ui.quest_done"), title(id), "★".repeat(stars)])
 	for other in defs:
 		_check_ready(other)
 		if state(other) == "ready":
@@ -127,25 +320,56 @@ func complete(id: String) -> void:
 	GameState.autosave()
 
 
-func _give_rewards(q: Dictionary) -> void:
+## XP bonus za hvězdy: +25 % za každou hvězdu nad první.
+func _give_rewards(q: Dictionary, stars: int) -> void:
 	var r: Dictionary = q.get("rewards", {})
-	GameState.xp += int(r.get("xp", 0))
-	GameState.materials += int(r.get("materials", 0))
-	for c in r.get("codex", []):
-		GameState.unlock_codex(c)
-	if r.has("item"):
-		var it := ItemData.create(r.item.slot, r.item.tier)
-		GameState.inventory.append(it)
-		reward_message.emit("%s: %s" % [Loc.t("ui.new_item"), it.display_name])
-	if r.has("phase") and int(r.phase) > GameState.language_phase:
-		GameState.set_phase(int(r.phase))
-		reward_message.emit(Loc.t("ui.phase_unlocked"))
+	GameState.gold += int(r.get("gold", 0))
+	GameState.hint_runes += 1 if stars >= 3 else 0
+	GameState.add_xp(int(round(float(r.get("xp", 0)) * (1.0 + 0.25 * (stars - 1)))))
+	for it in r.get("items", []):
+		var item := ItemData.create(it.slot, it.tier)
+		GameState.inventory.append(item)
+		reward_message.emit("%s: %s" % [Loc.t("ui.new_item"), item.display_name])
+	for u in r.get("unlocks", []):
+		var kv: PackedStringArray = str(u).split(":")
+		match kv[0]:
+			"codex": GameState.unlock_codex(kv[1])
+			"flag":
+				if not kv[1] in GameState.flags:
+					GameState.flags.append(kv[1])
+			"phase":
+				if int(kv[1]) > GameState.language_phase:
+					GameState.set_phase(int(kv[1]))
+					reward_message.emit(Loc.t("ui.phase_unlocked"))
 
 
 # ---------------------------------------------------------------- dialogy
 
 func dialog_for(npc: String) -> Array:
-	return _dialogs.get(npc, [])
+	# nejdřív nabídky a rozpracované questy NPC, pak uzly z dat (úvod, čekání, předání bosse)
+	var nodes: Array = _quest_nodes(npc)
+	nodes.append_array(_dialogs.get(npc, []))
+	return nodes
+
+
+## Uzly dialogu generované z questů, které NPC zadává (nabídka, rozpracovaný quest).
+func _quest_nodes(npc: String) -> Array:
+	var out: Array = []
+	for id in order:
+		var q: Dictionary = defs[id]
+		if q.get("giver", "") != npc or q.get("main", false):
+			continue
+		if available(id):
+			out.append({"id": "offer_" + id, "if": "quest_available:" + id, "cs": story(id), "en": story(id),
+				"choices": [{"cs": "Pustím se do toho.", "en": "I'm on it.", "action": ("start_quest:%s;open_quest:%s" % [id, id]) if is_code_quest(id) else "start_quest:" + id, "next": ""},
+					{"cs": "Později.", "en": "Later.", "next": ""}]})
+		elif state(id) == "active":
+			var text := story(id) if q.type != "combat" else "%s\n(%d / %d)" % [story(id), int(progress.get(id, 0)), int(q.goal.kills)]
+			var choices: Array = [{"cs": "Zatím ne.", "en": "Not yet.", "next": ""}]
+			if q.type != "combat":
+				choices.push_front({"cs": "Ukaž mi úkol.", "en": "Show me the task.", "action": "open_quest:" + id, "next": ""})
+			out.append({"id": "active_" + id, "if": "quest_active:" + id, "cs": text, "en": text, "choices": choices})
+	return out
 
 
 ## Vybere první uzel dialogu, jehož podmínky platí.
@@ -176,6 +400,7 @@ func check(cond: String) -> bool:
 		"quest_active": return state(id) == "active"
 		"quest_ready": return state(id) == "ready"
 		"quest_done": return state(id) == "done"
+		"quest_available": return available(id)
 	return false
 
 
@@ -187,14 +412,19 @@ func run_actions(actions: String) -> void:
 			"complete_quest": complete(p[1])
 			"open_quest": request_ui.emit("open_quest", p[1])
 			"open_smithy": request_ui.emit("open_smithy", "")
+			"open_altar": request_ui.emit("open_altar", "")
 
 
 func to_dict() -> Dictionary:
-	return {"states": states, "progress": progress, "solutions": solutions}
+	return {"states": states, "progress": progress, "solutions": solutions, "attempts": attempts, "hint_level": hint_level}
 
 
 func from_dict(d: Dictionary) -> void:
 	reset()
-	states.merge(d.get("states", {}), true)
+	for id in d.get("states", {}):
+		if defs.has(id):
+			states[id] = d.states[id]
 	progress = d.get("progress", {})
 	solutions = d.get("solutions", {})
+	attempts = d.get("attempts", {})
+	hint_level = d.get("hint_level", {})

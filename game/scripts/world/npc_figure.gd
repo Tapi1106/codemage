@@ -6,7 +6,7 @@ extends Node3D
 @export var display_name := ""
 @export var npc_type := ""     ## klíč dialogu (elder, villager, merchant, smith, guard)
 const TYPES := {"npc_elder": "elder", "npc_villager": "villager", "npc_merchant": "merchant", "npc_smith": "smith",
-	"npc_guard": "guard", "npc_monk": "monk", "npc_knight": "knight"}
+	"npc_guard": "guard", "npc_monk": "monk", "npc_knight": "knight", "npc_baker": "baker", "npc_teacher": "teacher"}
 
 var sprite: AnimatedSprite3D
 
@@ -22,12 +22,11 @@ func _ready() -> void:
 	add_to_group("npcs")
 	if npc_type == "":
 		npc_type = TYPES.get(sprite_name, "")
-	if not Quests.dialog_for(npc_type).is_empty():
-		add_to_group("interactable")
+	add_to_group("interactable")
 
 
 func prompt() -> String:
-	return Loc.t("ui.interact_talk")
+	return Loc.t("ui.interact_talk") if not Quests.pick_node(npc_type).is_empty() else ""
 
 
 func interact(game: Node) -> void:

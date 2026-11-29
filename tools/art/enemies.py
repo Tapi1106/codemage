@@ -252,6 +252,53 @@ def golem_frames() -> list[list[Image.Image]]:
     return out_rows
 
 
+def dummy(tilt: int = 0, hit: bool = False, fall: int = 0) -> Image.Image:
+    """Cvičný panák: slaměná figurína na kůlu s terčem na hrudi (48×48)."""
+    img = blank(48, 48)
+    d = ScaledDraw(img, 1.0)
+    base_y = 44
+    if fall:
+        # padá dozadu: zkrácená výška
+        dy = fall * 6
+    else:
+        dy = 0
+    # kůl
+    d.rectangle([22, 30 + dy, 25, base_y], fill=c("bark"))
+    d.rectangle([24, 30 + dy, 25, base_y], fill=c("umber"))
+    d.rectangle([17, base_y - 1, 30, base_y], fill=c("umber"))
+    x = 24 + tilt
+    # trup ze slámy
+    body = "cream" if hit else "gold"
+    d.rectangle([x - 8, 14 + dy, x + 7, 32 + dy], fill=c(body))
+    d.rectangle([x + 3, 14 + dy, x + 7, 32 + dy], fill=c("rust" if not hit else "tan"))
+    for yy in range(16 + dy, 32 + dy, 4):
+        d.line([(x - 8, yy), (x + 7, yy)], fill=c("clay"))
+    # ruce (příčka)
+    d.rectangle([x - 14, 18 + dy, x + 13, 21 + dy], fill=c("bark"))
+    d.rectangle([x - 16, 17 + dy, x - 13, 22 + dy], fill=c(body))
+    d.rectangle([x + 12, 17 + dy, x + 15, 22 + dy], fill=c(body))
+    # terč
+    d.ellipse([x - 5, 19 + dy, x + 4, 28 + dy], fill=c("white"))
+    d.ellipse([x - 3, 21 + dy, x + 2, 26 + dy], fill=c("brick"))
+    d.rectangle([x - 1, 23 + dy, x, 24 + dy], fill=c("white"))
+    # hlava – pytel s provázkem
+    d.ellipse([x - 6, 3 + dy, x + 5, 15 + dy], fill=c(body))
+    d.rectangle([x - 4, 13 + dy, x + 3, 14 + dy], fill=c("clay"))
+    d.rectangle([x - 3, 8 + dy, x - 2, 9 + dy], fill=c("black"))
+    d.rectangle([x + 1, 8 + dy, x + 2, 9 + dy], fill=c("black"))
+    return outline(img, "black")
+
+
+def dummy_frames() -> list[list[Image.Image]]:
+    return [
+        [dummy(0), dummy(0)],
+        [dummy(0), dummy(0), dummy(0), dummy(0)],
+        [dummy(0), dummy(0), dummy(0)],
+        [dummy(-3, True), dummy(2, True)],
+        [dummy(-2, True), dummy(-4, False, 1), dummy(-5, False, 2), dummy(-6, False, 2)],
+    ]
+
+
 def _write(name: str, rows: list[list[Image.Image]], size: int) -> None:
     meta = {"frame_size": [size, size], "directions": ["down"], "animations": {}}
     for i, (anim, (count, fps, loop)) in enumerate(ANIMS.items()):
@@ -267,7 +314,8 @@ def build_all() -> list[str]:
     _write("type_guardian", guardian_frames(), 96)
     _write("wolf", wolf_frames(), 64)
     _write("golem", golem_frames(), 96)
-    return [f"sprites/enemies/{n}.png" for n in ("slime", "slime_blue", "bug", "type_guardian", "wolf", "golem")]
+    _write("dummy", dummy_frames(), 48)
+    return [f"sprites/enemies/{n}.png" for n in ("slime", "slime_blue", "bug", "type_guardian", "wolf", "golem", "dummy")]
 
 
 if __name__ == "__main__":

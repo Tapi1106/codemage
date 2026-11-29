@@ -669,6 +669,33 @@ def waystone() -> Mesh:
     return m
 
 
+def altar_self() -> Mesh:
+    """Oltář Sebe (DESIGN 3.8): kamenný stupňovitý oltář s otevřenou knihou a dvěma svícny, fialové runy."""
+    m = Mesh()
+    rune = hexc("#a95bd1")
+    m.box(0, 0, 0, 1.8, 0.2, 1.4, CASTLE, top=CASTLE_TOP)
+    m.box(0, 0.2, 0, 1.4, 0.2, 1.0, CASTLE_TOP)
+    m.box(0, 0.4, 0, 1.0, 0.6, 0.6, hexc("#7d7695"), top=hexc("#9c97ad"))
+    m.box(0, 1.0, 0, 1.2, 0.12, 0.75, hexc("#9c97ad"))
+    # runy na čelní straně
+    for x in (-0.3, 0.0, 0.3):
+        m.box(x, 0.55, 0.305, 0.08, 0.3, 0.02, rune)
+    m.box(0, 0.7, 0.305, 0.7, 0.05, 0.02, rune)
+    # otevřená kniha
+    m.box(-0.17, 1.12, 0, 0.32, 0.06, 0.42, hexc("#efe2c0"))
+    m.box(0.17, 1.12, 0, 0.32, 0.06, 0.42, hexc("#e4d2a6"))
+    m.box(0, 1.1, 0, 0.7, 0.04, 0.46, hexc("#6b2f2a"))
+    # svícny se svíčkami
+    for x in (-0.5, 0.5):
+        m.cylinder(x, 1.12, -0.22, 0.07, 0.12, hexc("#c8a24a"), sides=6)
+        m.cylinder(x, 1.24, -0.22, 0.05, 0.22, hexc("#f4f1ea"), sides=6)
+        m.cylinder(x, 1.46, -0.22, 0.03, 0.08, hexc("#ffd15c"), sides=4, r_top=0.0)
+    # krystal nad oltářem
+    m.cylinder(0, 1.5, -0.2, 0.0, 0.08, rune, sides=4, r_top=0.12)
+    m.cylinder(0, 1.58, -0.2, 0.12, 0.3, rune, sides=4, r_top=0.0)
+    return m
+
+
 def crystal(seed: int) -> Mesh:
     rnd = random.Random(seed)
     m = Mesh()
@@ -726,7 +753,7 @@ def build_all() -> list[str]:
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
         "gate": gate(), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
-        "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(),
+        "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(), "altar_self": altar_self(),
         "haystack": haystack(), "woodpile": woodpile(), "lantern_post": lantern_post(), "log": log(),
     })
     for k in ("wood", "iron", "gold", "cursed", "boss"):

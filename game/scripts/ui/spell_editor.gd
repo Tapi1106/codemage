@@ -10,6 +10,8 @@ var _slot_buttons: Array = []
 var _slot := 0
 var _info: Label
 var _save_button: Button
+var _summary: Label              ## „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“
+var _preview := SpellData.new()
 
 
 func _ready() -> void:
@@ -62,7 +64,15 @@ func _ready() -> void:
 	code_panel = CodePanel.new()
 	code_panel.entry_function = "cast"
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	code_panel.compiled.connect(func(_r): refresh_summary())
 	left.add_child(code_panel)
+
+	_summary = Label.new()
+	_summary.name = "Summary"
+	_summary.mouse_filter = Control.MOUSE_FILTER_STOP
+	_summary.add_theme_color_override("font_color", UiTheme.ACCENT)
+	_summary.add_theme_font_size_override("font_size", 26)
+	left.add_child(_summary)
 
 	var buttons := HBoxContainer.new()
 	left.add_child(buttons)
@@ -109,9 +119,16 @@ func _api_help() -> String:
 [color=#7a1f2b]Ostatní[/color]
  wait(double s)   rand(min, max)
  print(...)       Vec2(x, y)
- Element::Fire Water Lightning Earth Heal
+ Element::Arcane Fire Ice Lightning Earth
 
-[color=#6b3a2e]Mana = cena akcí + 1 za každých 250 kroků.
+[color=#7a1f2b]TYPY KOUZEL[/color]
+ Reflex – bez cyklu, max 3 akce, 0,5 s
+ Rituál – cyklus s akcemi ≥2×, síla ×1,6
+ Velký rituál – vnořené cykly, ×1,9
+ Prastaré – rekurze, ×2,5, 2× za boj
+
+[color=#6b3a2e]Mana = akce + 1 za každých 100 kroků
+(shoot 2+síla, heal síla/2, dash 5).
 Efektivní kód je levnější.[/color]"""
 
 
@@ -135,13 +152,44 @@ func close() -> void:
 
 func select_slot(i: int) -> void:
 	_slot = i
+	var types := SpellRules.slot_types(GameState.wand_tier)
 	for j in _slot_buttons.size():
 		_slot_buttons[j].button_pressed = j == i
-		_slot_buttons[j].disabled = j >= GameState.wand_slot_count()
+		_slot_buttons[j].disabled = j >= types.size()
+		_slot_buttons[j].text = " %d %s " % [j + 1, SpellRules.type_name(types[j]) if j < types.size() else "—"]
 	var s: SpellData = GameState.grimoire[i]
 	_name_edit.text = s.name
 	code_panel.set_code(s.code if not s.is_empty() else "void cast(Mage& me, World& world) {\n    \n}\n")
 	_info.text = "Fáze jazyka %d · hůlka: %s" % [GameState.language_phase, GameState.tier_info(GameState.wand_tier).name_cs]
+	refresh_summary()
+
+
+## Suchý běh aktuálního kódu → živý řádek s typem, silou, cooldownem a manou (DESIGN 3.10.3).
+func refresh_summary() -> String:
+	_preview.code = code_panel.get_code()
+	_preview.compile(GameState.feature_flags(), GameState.language)
+	var limit := GameState.wand_statement_limit()
+	if not _preview.ok:
+		_summary.text = "Typ: —  |  kouzlo obsahuje chyby  |  Řádky %d/%d" % [_preview.statements, limit]
+		_summary.tooltip_text = ""
+		return _summary.text
+	_summary.text = _preview.summary(limit)
+	var a := _preview.analysis
+	var tip := SpellRules.explain(a.get("type", "reflex"), a.get("stats", {})) if a.get("ok", false) else ""
+	if GameState.magic() > 0.0:
+		tip += "\nMagie %d: všechny efekty navíc ×%s." % [int(GameState.magic()), str(snappedf(Balance.magic_scale(GameState.magic()), 0.01)).replace(".", ",")]
+	if str(a.get("invalid", "")) != "":
+		_summary.text += "  |  ⚠ neplatné"
+		tip += "\n" + str(a.invalid)
+	var slot_type: String = SpellRules.slot_types(GameState.wand_tier)[_slot] if _slot < GameState.wand_slot_count() else "reflex"
+	if a.get("ok", false) and not SpellRules.slot_allows(slot_type, a.type):
+		_summary.text += "  |  ⚠ slot je jen pro %s" % SpellRules.type_name(slot_type)
+	_summary.tooltip_text = tip
+	return _summary.text
+
+
+func summary_text() -> String:
+	return _summary.text
 
 
 ## Uloží kouzlo do slotu. Kouzlo s chybou se uloží, ale nepůjde seslat; přes limit se neuloží.

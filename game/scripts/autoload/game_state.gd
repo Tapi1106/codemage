@@ -6,8 +6,9 @@ signal phase_changed(phase: int)
 
 const SLOT_COUNT := 4
 const STARTER_SPELL := """void cast(Mage& me, World& world) {
-    // Vystřel ohnivou střelu směrem, kam se díváš.
-    me.shoot(Element::Fire, me.facing(), 8);
+    // Síla kouzla je proměnná – zkus ji změnit.
+    int sila = 5;
+    me.shoot(Element::Fire, me.facing(), sila);
 }
 """
 
@@ -19,6 +20,14 @@ var tiers: Dictionary = {}
 var inventory: Array = []         ## ItemData
 var materials := 0                ## ruda pro kováře
 var xp := 0
+var level := 1
+var gold := 0
+var hint_runes := 3               ## runy nápovědy (DESIGN 2.5)
+var stars: Dictionary = {}        ## quest → počet hvězd
+var flags: Array = []             ## herní příznaky (např. "grand_ritual")
+var build_code := ""              ## Stats build() hráče (DESIGN 3.8)
+var player_stats: Dictionary = {} ## výsledek buildu: max_hp, speed, magic, max_mana, regen
+signal level_up(new_level: int)
 var codex: Array = []             ## odemčené záznamy Kodexu
 var templates: Dictionary = {}    ## šablony kódu předmětů: jméno → kód
 var loot_state: Dictionary = {"seed": 424242, "since_rare": 0, "since_legendary": 0}
@@ -43,6 +52,13 @@ func reset() -> void:
 	inventory.clear()
 	materials = 0
 	xp = 0
+	level = 1
+	gold = 0
+	hint_runes = 3
+	stars = {}
+	flags = []
+	build_code = str(Balance.build.default_code)
+	player_stats = {}
 	codex.clear()
 	templates.clear()
 	loot_state = {"seed": 424242, "since_rare": 0, "since_legendary": 0}
@@ -63,8 +79,35 @@ func tier_info(tier: String) -> Dictionary:
 	return tiers.tiers.get(tier, tiers.tiers.common)
 
 
+## Feature flagy + odemčené svitky API pro kód hráče (kouzla, vybavení, build).
 func feature_flags() -> Dictionary:
-	return {"phase": language_phase}
+	return {"phase": language_phase, "api": Balance.scrolls_for_phase(language_phase)}
+
+
+func magic() -> float:
+	return float(player_stats.get("magic", 0))
+
+
+## XP → úrovně (data/balance/levels.json). Při level-upu se znovu spustí build().
+func add_xp(amount: int) -> void:
+	xp += amount
+	var table: Array = Balance.levels.xp_to_next
+	while level - 1 < table.size() and xp >= xp_for_level(level + 1):
+		level += 1
+		level_up.emit(level)
+		BuildSystem.apply_saved()
+
+
+static func xp_for_level(target_level: int) -> int:
+	var table: Array = Balance.levels.xp_to_next
+	var total := 0
+	for i in mini(target_level - 1, table.size()):
+		total += int(table[i])
+	return total
+
+
+func build_points() -> int:
+	return int(Balance.build.start_points) + int(Balance.build.points_per_level) * (level - 1)
 
 
 ## Kolik příkazů smí mít kouzlo s aktuální hůlkou.
@@ -72,8 +115,9 @@ func wand_statement_limit() -> int:
 	return int(tier_info(wand_tier).wand_statements)
 
 
+## Počet slotů grimoáru = typované sloty hůlky (data/balance/spells.json).
 func wand_slot_count() -> int:
-	return int(tier_info(wand_tier).wand_slots)
+	return SpellRules.slot_types(wand_tier).size()
 
 
 func set_phase(phase: int) -> void:
@@ -130,7 +174,8 @@ static func save_path(slot: int) -> String:
 func snapshot() -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 	var data := {
-		"version": 1, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
+		"version": 2, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
+		"level": level, "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
 		"inventory": inventory.map(func(i): return i.to_dict()),
@@ -173,6 +218,13 @@ func load_data(slot: int) -> bool:
 	language_phase = int(d.phase)
 	materials = int(d.materials)
 	xp = int(d.xp)
+	level = int(d.get("level", 1))
+	gold = int(d.get("gold", 0))
+	hint_runes = int(d.get("hint_runes", 3))
+	stars = d.get("stars", {})
+	flags = d.get("flags", [])
+	build_code = d.get("build_code", build_code)
+	BuildSystem.apply_saved()
 	codex = d.codex
 	templates = d.templates
 	loot_state = d.loot_state

@@ -1,41 +1,61 @@
 class_name Journal
 extends GameWindow
-## Deník (J): úkoly (aktivní / hotové) a Kodex – herní encyklopedie C++ pojmů.
+## Deník (J): úkoly (aktivní / hotové, s hvězdami) a Kodex – herní encyklopedie C++ pojmů (DESIGN 2.7).
 
 var _list: VBoxContainer
 var _detail: RichTextLabel
+var _open_btn: Button
 var _tab := "quests"
-var _codex: Dictionary = {}
+var _selected := ""
+var _stats: Label
 
 
 func _init() -> void:
-	super(Loc.t("ui.journal"), "parchment", Vector2(1400, 820))
-	_codex = JSON.parse_string(FileAccess.get_file_as_string("res://data/codex/codex.json"))
+	super(Loc.t("ui.journal"), "parchment", Vector2(1500, 860))
 	var tabs := HBoxContainer.new()
 	body.add_child(tabs)
 	for t in [["quests", "ui.quests"], ["codex", "ui.codex"]]:
 		var b := Button.new()
 		b.text = Loc.t(t[1])
-		b.pressed.connect(func(): _tab = t[0]; refresh())
+		b.pressed.connect(func(): show_tab(t[0]))
 		tabs.add_child(b)
+	_stats = Label.new()
+	_stats.add_theme_color_override("font_color", UiTheme.INK)
+	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tabs.add_child(_stats)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 18)
 	body.add_child(split)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(460, 0)
+	scroll.custom_minimum_size = Vector2(470, 0)
 	split.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(right)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
-	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	_detail.add_theme_color_override("default_color", UiTheme.INK)
-	split.add_child(_detail)
+	right.add_child(_detail)
+	_open_btn = Button.new()
+	_open_btn.text = "Otevřít úkol" if Loc.language == "cs" else "Open task"
+	_open_btn.visible = false
+	_open_btn.pressed.connect(func(): close(); Quests.request_ui.emit("open_quest", _selected))
+	right.add_child(_open_btn)
 
 
 func _on_open() -> void:
+	refresh()
+
+
+func show_tab(tab: String) -> void:
+	_tab = tab
 	refresh()
 
 
@@ -43,32 +63,51 @@ func refresh() -> void:
 	for c in _list.get_children():
 		c.queue_free()
 	_detail.text = ""
+	_open_btn.visible = false
+	var stars := 0
+	for id in GameState.stars:
+		stars += int(GameState.stars[id])
+	_stats.text = "Úroveň %d  ·  XP %d  ·  %d zl.  ·  Runy nápovědy %d  ·  ★ %d" % [
+		GameState.level, GameState.xp, GameState.gold, GameState.hint_runes, stars]
 	if _tab == "quests":
-		for id in Quests.defs:
+		for id in Quests.order:
 			var st := Quests.state(id)
-			if st == "inactive":
+			if st == "inactive" and not Quests.available(id):
 				continue
-			var q: Dictionary = Quests.defs[id]
 			var b := Button.new()
-			var mark: String = {"active": "▸ ", "ready": "! ", "done": "✓ "}.get(st, "")
-			b.text = mark + Loc.pick(q, "title")
+			var mark: String = {"active": "▸ ", "ready": "! ", "done": "✓ ", "inactive": "· "}.get(st, "")
+			b.text = mark + Quests.title(id) + ("  " + "★".repeat(int(GameState.stars.get(id, 0))) if st == "done" else "")
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.pressed.connect(_show_quest.bind(id))
+			b.pressed.connect(show_quest.bind(id))
 			_list.add_child(b)
 	else:
-		for e in _codex.entries:
+		for e in Codex.entries:
 			if not e.id in GameState.codex:
 				continue
 			var b := Button.new()
-			b.text = Loc.pick(e, "title")
+			b.text = Codex.title(e.id)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.pressed.connect(func(): _detail.text = "[b]%s[/b]\n\n%s" % [Loc.pick(e, "title"), Loc.pick(e, "text")])
+			b.pressed.connect(show_codex.bind(e.id))
 			_list.add_child(b)
 
 
-func _show_quest(id: String) -> void:
+func show_codex(id: String) -> void:
+	_tab = "codex"
+	_detail.text = Codex.bbcode(id)
+	_open_btn.visible = false
+
+
+func show_quest(id: String) -> void:
+	_selected = id
 	var q: Dictionary = Quests.defs[id]
 	var extra := ""
-	if q.type == "kill":
-		extra = "\n\n%d / %d" % [int(Quests.progress.get(id, 0)), int(q.kill.count)]
-	_detail.text = "[b]%s[/b]\n\n%s%s" % [Loc.pick(q, "title"), Loc.pick(q, "desc"), extra]
+	if q.type == "combat":
+		extra = "\n\n%d / %d" % [int(Quests.progress.get(id, 0)), int(q.goal.kills)]
+	if q.type == "talk":
+		var done := 0
+		for r in q.get("requires", []):
+			done += 1 if Quests.state(r) == "done" else 0
+		extra = "\n\nSplněno %d / %d úkolů." % [done, q.get("requires", []).size()]
+	var stars := "  " + "★".repeat(int(GameState.stars.get(id, 0))) if Quests.state(id) == "done" else ""
+	_detail.text = "[font_size=40][b]%s[/b][/font_size]%s\n\n%s%s" % [Quests.title(id), stars, Quests.story(id), extra]
+	_open_btn.visible = Quests.is_code_quest(id) and Quests.state(id) == "active"

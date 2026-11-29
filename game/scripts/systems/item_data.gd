@@ -50,7 +50,7 @@ func info() -> Dictionary:
 
 
 func max_statements() -> int:
-	return int(info().max_statements)
+	return int(info().max_statements) + Balance.extra_item_lines(GameState.magic())
 
 
 func max_steps() -> int:

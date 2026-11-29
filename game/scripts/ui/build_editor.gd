@@ -1,0 +1,102 @@
+class_name BuildEditor
+extends GameWindow
+## Oltář Sebe (DESIGN 3.8): editor funkce Stats build() s živým přehledem bodů, ceny a výsledných vlastností.
+
+var code_panel: CodePanel
+var _table: RichTextLabel
+var _apply: Button
+var _status: Label
+var last_eval: Dictionary = {}
+
+
+func _init() -> void:
+	super("Oltář Sebe", "book", Vector2(1640, 940))
+	var intro := label("Tvá postava je kód. Funkce Stats build() rozdělí body do vlastností – každý další bod do jedné vlastnosti stojí víc (1 → 2 → 3 → 4). build() smí číst jen level().")
+	intro.add_theme_color_override("font_color", UiTheme.TEXT)
+	body.add_child(intro)
+	var split := HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 14)
+	body.add_child(split)
+	code_panel = CodePanel.new()
+	code_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	code_panel.entry_function = "build"
+	code_panel.compiled.connect(func(_r): refresh())
+	split.add_child(code_panel)
+	_table = RichTextLabel.new()
+	_table.bbcode_enabled = true
+	_table.custom_minimum_size = Vector2(600, 0)
+	_table.add_theme_stylebox_override("normal", UiTheme.parchment_style())
+	_table.add_theme_color_override("default_color", UiTheme.INK)
+	split.add_child(_table)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	body.add_child(buttons)
+	_apply = Button.new()
+	_apply.text = "Vtělit build"
+	_apply.pressed.connect(apply_build)
+	buttons.add_child(_apply)
+	for ex in ["tank", "runner", "mage"]:
+		var b := Button.new()
+		b.text = {"tank": "Vzor: tank", "runner": "Vzor: běžec", "mage": "Vzor: mág"}[ex]
+		b.pressed.connect(func(): code_panel.set_code(Balance.build.examples[ex]); refresh())
+		buttons.add_child(b)
+	_status = label("")
+	_status.add_theme_color_override("font_color", UiTheme.ACCENT)
+	buttons.add_child(_status)
+
+
+func open_altar() -> void:
+	code_panel.flags = {"phase": GameState.language_phase, "api": ["level"]}
+	code_panel.language = GameState.language
+	code_panel.set_code(GameState.build_code)
+	_status.text = ""
+	open()
+	refresh()
+	code_panel.editor.grab_focus()
+
+
+func refresh() -> Dictionary:
+	last_eval = BuildSystem.evaluate(code_panel.get_code())
+	_table.text = format_table(last_eval)
+	_apply.disabled = not last_eval.ok
+	return last_eval
+
+
+func format_table(r: Dictionary) -> String:
+	var lines: Array[String] = []
+	lines.append("[font_size=34][b]Úroveň %d[/b][/font_size]   body: [b]%d / %d[/b]" % [GameState.level, int(r.cost), int(r.available)])
+	lines.append("")
+	var names := {"hp": "Životy", "speed": "Rychlost", "magic": "Magie", "mana": "Mana", "regen": "Regenerace"}
+	var final_keys := {"hp": "max_hp", "speed": "speed", "magic": "magic", "mana": "max_mana", "regen": "regen"}
+	var cfg: Dictionary = Balance.build.stats
+	lines.append("[table=4][cell][b]vlastnost[/b]  [/cell][cell][b]body[/b]  [/cell][cell][b]cena[/b]  [/cell][cell][b]výsledek[/b][/cell]")
+	for k in BuildSystem.STATS:
+		var pts := int(r.points.get(k, 0))
+		var val = r.final.get(final_keys[k], cfg[k].base) if not r.final.is_empty() else cfg[k].base
+		var capped: bool = not r.final.is_empty() and float(val) >= float(cfg[k].cap)
+		lines.append("[cell]%s  [/cell][cell]%d  [/cell][cell]%d  [/cell][cell]%s%s[/cell]" % [names[k], pts, BuildSystem.point_cost(maxi(pts, 0)),
+			str(snappedf(float(val), 0.1)).replace(".", ","), " (strop)" if capped else ""])
+	lines.append("[/table]")
+	lines.append("")
+	if not r.final.is_empty():
+		var m := float(r.final.magic)
+		lines.append("Magie %d → efekty ×%s, vybavení +%d řádků" % [int(m), str(snappedf(Balance.magic_scale(m), 0.01)).replace(".", ","), Balance.extra_item_lines(m)])
+	for e in r.errors:
+		lines.append("[color=#7a1f2b]⚠ %s[/color]" % str(e).replace("[", "[lb]"))
+	if r.ok:
+		lines.append("[color=#2f6b3a]Build je platný.[/color]")
+	lines.append("\n[color=#6b3a2e]Cena bodů do jedné vlastnosti: 1.–5. bod po 1, 6.–10. po 2, 11.–15. po 3, dál po 4. Za každou úroveň +3 body.[/color]")
+	return "\n".join(lines)
+
+
+func apply_build() -> bool:
+	var r := refresh()
+	if not r.ok:
+		return false
+	GameState.build_code = code_panel.get_code()
+	BuildSystem.apply(r)
+	Audio.play_sfx("level_up", -4.0)
+	_status.text = "Build vtělen."
+	GameState.autosave()
+	return true

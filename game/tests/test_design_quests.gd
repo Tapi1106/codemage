@@ -1,0 +1,183 @@
+extends GutTest
+## DESIGN 2 + 6: každý quest má platná data a referenční řešení, které projde všemi testy;
+## výchozí kód neprojde; skryté testy; nápovědy za runy; hvězdy.
+
+
+func before_each() -> void:
+	GameState.new_game()
+	Quests.reset()
+
+
+func _valid_ids() -> Array:
+	return Quests.defs.keys()
+
+
+func test_every_quest_has_valid_data() -> void:
+	assert_gt(Quests.defs.size(), 9, "Region 1: hlavní + 8 questů + boss")
+	for id in Quests.defs:
+		var q: Dictionary = Quests.defs[id]
+		assert_true(Loc.has_key(q.title_key), id + ": title_key v CSV")
+		assert_true(Loc.has_key(q.story_key), id + ": story_key v CSV")
+		for h in q.get("hints", []):
+			assert_true(Loc.has_key(h), id + ": " + h)
+		for p in q.get("prerequisites", []):
+			assert_true(Quests.defs.has(p), id + ": prerekvizita " + p)
+		for r in q.get("requires", []):
+			assert_true(Quests.defs.has(r), id + ": requires " + r)
+		for u in q.get("rewards", {}).get("unlocks", []):
+			if str(u).begins_with("codex:"):
+				assert_true(Codex.has_entry(str(u).substr(6)), id + ": " + str(u))
+
+
+func test_every_code_quest_reference_solution_passes() -> void:
+	for id in Quests.defs:
+		if not Quests.is_code_quest(id):
+			continue
+		var q: Dictionary = Quests.defs[id]
+		assert_true(q.has("solution"), id + " má solution")
+		var r := Quests.evaluate_def(q, q.solution)
+		assert_true(r.passed, "%s: referenční řešení projde (%s %s)" % [id, str(r.violations), str(r.compile_errors)])
+		if q.get("stars", {}).has("statements_le"):
+			assert_true(int(r.statements) <= int(q.stars.statements_le), id + ": řešení dosáhne na 3★")
+
+
+func test_starter_code_does_not_pass() -> void:
+	for id in Quests.defs:
+		if not Quests.is_code_quest(id) or Quests.defs[id].type == "predict_output":
+			continue
+		var r := Quests.evaluate_def(Quests.defs[id], Quests.defs[id].starter_code)
+		assert_false(r.passed, id + ": výchozí kód nesmí projít")
+
+
+func test_combat_quest_solution_is_valid_short_reflex() -> void:
+	var q: Dictionary = Quests.defs["r1_q07"]
+	var s := SpellData.new()
+	s.code = q.solution
+	assert_true(s.compile(GameState.feature_flags()), "řešení r1_q07 se zkompiluje se svitky R1")
+	assert_true(s.statements <= int(q.constraints.max_statements))
+	assert_eq(s.analysis.type, "reflex")
+
+
+func test_hidden_test_failure_shows_only_number_and_category() -> void:
+	# vetsi bez větve pro b: viditelné (3,7) selže, skryté (4,4) projde, (-5,-9) projde
+	var r := Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    if (a >= b) return a;\n    return a;\n}\n")
+	assert_false(r.passed)
+	var editor := QuestEditor.new()
+	add_child_autofree(editor)
+	editor.open_quest("r1_q03")
+	var text := editor.format_results(Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    return a > b ? a : b + 0 * a;\n}\n"))
+	assert_string_contains(text, "skrytý test č. 3")
+	var wrong := editor.format_results(Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    if (a > 0) return a > b ? a : b;\n    return b;\n}\n"))
+	assert_string_contains(wrong, "skrytý test č. 3 selhal (záporná čísla)")
+	assert_false(wrong.contains("-5"), "vstup skrytého testu se neukazuje")
+
+
+func test_constraints_forbidden_loops_and_conditions_unlocked_by_quest() -> void:
+	Quests.start("r1_q03")
+	# podmínky jsou ve fázi 1 zamčené, ale r1_q03 je dočasně odemyká (features_required)
+	var ok := Quests.evaluate("r1_q03", Quests.defs.r1_q03.solution)
+	assert_true(ok.passed)
+	var loop := Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    while (a < b) a++;\n    return a;\n}\n")
+	assert_false(loop.passed, "cykly jsou zakázané (a navíc zamčené fází)")
+
+
+func test_fix_bug_limits_changes() -> void:
+	var r := Quests.evaluate("r1_q04", "double polovina(int x) {\n    double a = x;\n    double b = 2;\n    return a / b;\n}\n")
+	assert_false(r.passed, "moc úprav oproti původnímu kódu")
+	assert_true(r.violations.any(func(v): return str(v).contains("úprav")))
+
+
+func test_fill_blanks_requires_no_blanks() -> void:
+	var r := Quests.evaluate("r1_q01", Quests.defs.r1_q01.starter_code)
+	assert_false(r.passed)
+
+
+func test_predict_output() -> void:
+	assert_false(Quests.evaluate("r1_q05", "2").passed)
+	assert_true(Quests.evaluate("r1_q05", " 1 ").passed)
+
+
+func test_hack_quest_goal_and_reflection() -> void:
+	var src: String = Quests.defs.r1_q08.starter_code
+	assert_false(Quests.evaluate("r1_q08", src).passed, "původní kouzlo zraní")
+	assert_true(Quests.evaluate("r1_q08", src.replace("s.damage = 10;", "s.damage = 0; ")).passed)
+	var refl := Quests.evaluate("r1_q08", src.replace("s.target = t;", "s.target = ucitel;"))
+	assert_true(refl.passed, "odraz na učitele")
+	assert_true(refl.results[0].reflected)
+	var locked := Quests.evaluate("r1_q08", src.replace("s.hit = true;", "s.hit = false;"))
+	assert_false(locked.passed, "zamčený řádek")
+
+
+func test_hints_cost_runes_and_cancel_stars() -> void:
+	GameState.hint_runes = 3
+	Quests.start("r1_q02")
+	assert_ne(Quests.reveal_hint("r1_q02"), "", "1. nápověda zdarma")
+	assert_eq(GameState.hint_runes, 3)
+	assert_ne(Quests.reveal_hint("r1_q02"), "")
+	assert_eq(GameState.hint_runes, 2)
+	assert_ne(Quests.reveal_hint("r1_q02"), "")
+	assert_eq(GameState.hint_runes, 0)
+	var r := Quests.submit("r1_q02", Quests.defs.r1_q02.solution)
+	assert_true(r.passed)
+	assert_eq(r.stars, 1, "částečné řešení ruší 2★ a 3★")
+
+
+func test_hint_without_runes_is_refused() -> void:
+	GameState.hint_runes = 0
+	Quests.reveal_hint("r1_q03")
+	assert_eq(Quests.reveal_hint("r1_q03"), "", "2. nápověda stojí runu")
+	assert_eq(int(Quests.hint_level.get("r1_q03", 0)), 1)
+
+
+func test_stars_three_for_short_first_try_without_hints() -> void:
+	var r := Quests.submit("r1_q03", Quests.defs.r1_q03.solution)
+	assert_eq(r.stars, 3)
+	assert_eq(int(GameState.stars.r1_q03), 3)
+
+
+func test_failed_attempt_only_costs_bonus_star() -> void:
+	Quests.submit("r1_q02", "int cena(int kusy, int zaKus) {\n    return kusy + zaKus;\n}\n")
+	var hp_before := GameState.xp
+	var r := Quests.submit("r1_q02", "int cena(int kusy, int zaKus) {\n    int c = kusy * zaKus;\n    return c;\n}\n")
+	assert_true(r.passed)
+	assert_eq(r.stars, 2, "bez nápovědy (+1), ale ne první pokus a delší než 1 příkaz")
+	assert_gt(GameState.xp, hp_before)
+
+
+func test_rewards_gold_xp_and_unlocks() -> void:
+	var g := GameState.gold
+	Quests.submit("r1_q06", Quests.defs.r1_q06.solution)
+	assert_eq(Quests.state("r1_q06"), "done")
+	assert_gt(GameState.gold, g)
+	assert_true("well_open" in GameState.flags)
+	assert_true("bool" in GameState.codex)
+
+
+func test_prerequisites_gate_availability() -> void:
+	Quests.start("r1_main")
+	assert_true(Quests.available("r1_q01"))
+	assert_false(Quests.available("r1_q03"), "r1_q03 až po r1_q02")
+	Quests.complete("r1_q01")
+	Quests.complete("r1_q02")
+	assert_true(Quests.available("r1_q03"))
+
+
+func test_generated_dialog_offers_and_opens_quest() -> void:
+	Quests.start("r1_main")
+	var n := Quests.pick_node("merchant")
+	assert_true(n.is_empty(), "obchodník čeká na r1_q01")
+	Quests.complete("r1_q01")
+	n = Quests.pick_node("merchant")
+	assert_eq(n.id, "offer_r1_q02")
+	Quests.run_actions(n.choices[0].action)
+	assert_eq(Quests.state("r1_q02"), "active")
+	assert_eq(Quests.pick_node("merchant").id, "active_r1_q02")
+
+
+func test_codex_entries_have_design_format() -> void:
+	assert_gt(Codex.entries.size(), 10)
+	for e in Codex.entries:
+		assert_true(Loc.has_key(e.text_key) and Loc.has_key(e.mistake_key), e.id)
+		assert_ne(str(e.example), "", e.id + " má příklad")
+	assert_string_contains(Loc.t(Codex.entry("overflow").text_key), "nedefinované chování")
+	assert_string_contains(Loc.t(Codex.entry("overflow").text_key), "unsigned")

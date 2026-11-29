@@ -1,0 +1,43 @@
+{
+  "id": "r1_q05",
+  "type": "predict_output",
+  "giver": "villager",
+  "concepts": [
+    "modulo",
+    "print"
+  ],
+  "code": "void ukaz() {\n    int a = 7;\n    a = a % 3;\n    print(a);\n}\n",
+  "entry": "ukaz",
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "1\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:modulo"
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q02"
+  ],
+  "solution": "1",
+  "title_key": "quest.r1_q05.title",
+  "story_key": "quest.r1_q05.story",
+  "hints": [
+    "hint.r1_q05.1",
+    "hint.r1_q05.2",
+    "hint.r1_q05.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {}
+}

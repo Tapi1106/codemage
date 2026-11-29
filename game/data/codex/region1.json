@@ -1,0 +1,157 @@
+{
+  "entries": [
+    {
+      "id": "variables",
+      "title_key": "codex.variables.title",
+      "text_key": "codex.variables.text",
+      "example": "int mana = 50;\nmana = mana - 10;   // teď 40",
+      "mistake_key": "codex.variables.mistake",
+      "quests": [
+        "r1_q01"
+      ]
+    },
+    {
+      "id": "return",
+      "title_key": "codex.return.title",
+      "text_key": "codex.return.text",
+      "example": "int dvojnasobek(int x) {\n    return 2 * x;\n}",
+      "mistake_key": "codex.return.mistake",
+      "quests": [
+        "r1_q01",
+        "r1_q02"
+      ]
+    },
+    {
+      "id": "types",
+      "title_key": "codex.types.title",
+      "text_key": "codex.types.text",
+      "example": "int kusy = 3;\ndouble vaha = 2.5;\nbool hotovo = true;",
+      "mistake_key": "codex.types.mistake",
+      "quests": [
+        "r1_q04"
+      ]
+    },
+    {
+      "id": "expressions",
+      "title_key": "codex.expressions.title",
+      "text_key": "codex.expressions.text",
+      "example": "int cena = kusy * zaKus + 2;",
+      "mistake_key": "codex.expressions.mistake",
+      "quests": [
+        "r1_q02"
+      ]
+    },
+    {
+      "id": "integer_division",
+      "title_key": "codex.integer_division.title",
+      "text_key": "codex.integer_division.text",
+      "example": "7 / 2      // 3\n7 / 2.0    // 3.5\nstatic_cast<double>(7) / 2   // 3.5",
+      "mistake_key": "codex.integer_division.mistake",
+      "quests": [
+        "r1_q04",
+        "r1_boss"
+      ]
+    },
+    {
+      "id": "modulo",
+      "title_key": "codex.modulo.title",
+      "text_key": "codex.modulo.text",
+      "example": "7 % 3    // 1\n10 % 2   // 0 (sudé)",
+      "mistake_key": "codex.modulo.mistake",
+      "quests": [
+        "r1_q05"
+      ]
+    },
+    {
+      "id": "comparison",
+      "title_key": "codex.comparison.title",
+      "text_key": "codex.comparison.text",
+      "example": "bool blizko = vzdalenost < 5;",
+      "mistake_key": "codex.comparison.mistake",
+      "quests": [
+        "r1_q03",
+        "r1_q06"
+      ]
+    },
+    {
+      "id": "conditions",
+      "title_key": "codex.conditions.title",
+      "text_key": "codex.conditions.text",
+      "example": "if (a > b) return a;\nelse return b;",
+      "mistake_key": "codex.conditions.mistake",
+      "quests": [
+        "r1_q03"
+      ]
+    },
+    {
+      "id": "bool",
+      "title_key": "codex.bool.title",
+      "text_key": "codex.bool.text",
+      "example": "bool otevri = hloubka >= 3 && hloubka <= 5;",
+      "mistake_key": "codex.bool.mistake",
+      "quests": [
+        "r1_q06",
+        "r1_boss"
+      ]
+    },
+    {
+      "id": "overflow",
+      "title_key": "codex.overflow.title",
+      "text_key": "codex.overflow.text",
+      "example": "int x = 2147483647;\nx + 1;          // UB – kouzlo se rozbije\nunsigned u = 4294967295u;\nu + 1;          // 0 – přetočí se",
+      "mistake_key": "codex.overflow.mistake",
+      "quests": [
+        "r1_boss"
+      ]
+    },
+    {
+      "id": "print",
+      "title_key": "codex.print.title",
+      "text_key": "codex.print.text",
+      "example": "print(\"mana: \", me.mana());",
+      "mistake_key": "codex.print.mistake",
+      "quests": [
+        "r1_q05"
+      ]
+    },
+    {
+      "id": "elements",
+      "title_key": "codex.elements.title",
+      "text_key": "codex.elements.text",
+      "example": "me.shoot(Element::Lightning, smer, 10);",
+      "mistake_key": "codex.elements.mistake",
+      "quests": [
+        "r1_q07"
+      ]
+    },
+    {
+      "id": "hacking",
+      "title_key": "codex.hacking.title",
+      "text_key": "codex.hacking.text",
+      "example": "s.damage = 0;   // kouzlo nikoho nezraní",
+      "mistake_key": "codex.hacking.mistake",
+      "quests": [
+        "r1_q08",
+        "r1_boss"
+      ]
+    },
+    {
+      "id": "spell_types",
+      "title_key": "codex.spell_types.title",
+      "text_key": "codex.spell_types.text",
+      "example": "for (int i = 0; i < 4; i++)\n    me.shoot(Element::Fire, smer, 3);   // Rituál",
+      "mistake_key": "codex.spell_types.mistake",
+      "quests": [
+        "r1_main"
+      ]
+    },
+    {
+      "id": "build",
+      "title_key": "codex.build.title",
+      "text_key": "codex.build.text",
+      "example": "Stats build() {\n    Stats s;\n    s.hp = 4;\n    s.magic = level() >= 3 ? 4 : 2;\n    return s;\n}",
+      "mistake_key": "codex.build.mistake",
+      "quests": []
+    }
+  ]
+}
