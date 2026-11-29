@@ -52,6 +52,7 @@ const char* errorKindName(cpplite::RuntimeErrorKind k) {
     case K::BadEntry: return "bad_entry";
     case K::InvalidProgram: return "invalid_program";
     case K::Overflow: return "overflow";
+    case K::Uninitialized: return "uninitialized";
     }
     return "unknown";
 }
@@ -107,6 +108,7 @@ void CppLiteRuntime::_bind_methods() {
     ClassDB::bind_method(D_METHOD("has_function", "name"), &CppLiteRuntime::has_function);
     ClassDB::bind_method(D_METHOD("count_statements", "function"), &CppLiteRuntime::count_statements, DEFVAL(""));
     ClassDB::bind_method(D_METHOD("used_constructs"), &CppLiteRuntime::used_constructs);
+    ClassDB::bind_method(D_METHOD("explain_line", "line"), &CppLiteRuntime::explain_line);
     ClassDB::bind_method(D_METHOD("run_tests", "entry", "tests", "constraints"), &CppLiteRuntime::run_tests, DEFVAL(Dictionary()));
     ClassDB::bind_static_method("CppLiteRuntime", D_METHOD("token_diff", "before", "after"), &CppLiteRuntime::token_diff);
     ClassDB::bind_static_method("CppLiteRuntime", D_METHOD("make_struct", "type"), &CppLiteRuntime::make_struct);
@@ -135,6 +137,8 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
     if (limits.has("max_depth")) lim.maxDepth = limits["max_depth"];
     if (limits.has("max_heap_blocks")) lim.maxHeapBlocks = limits["max_heap_blocks"];
     if (limits.has("seed")) lim.seed = static_cast<uint64_t>(static_cast<int64_t>(limits["seed"]));
+    if (limits.has("trace")) lim.trace = limits["trace"];
+    if (limits.has("max_trace")) lim.maxTrace = limits["max_trace"];
 
     std::vector<cpplite::Value> values;
     for (int64_t i = 0; i < args.size(); ++i) values.push_back(fromVariant(args[i]));
@@ -162,7 +166,29 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
     stats["recursion_depth"] = r.stats.maxRecursionDepth;
     stats["recursive_actions"] = r.stats.recursiveActions;
     result["stats"] = stats;
+    if (lim.trace) {
+        Array trace;
+        for (const auto& t : r.trace) {
+            Dictionary e;
+            e["line"] = t.line;
+            e["step"] = t.step;
+            e["depth"] = t.depth;
+            e["function"] = toGodot(t.function);
+            e["name"] = toGodot(t.name);
+            e["type"] = toGodot(t.type);
+            e["value"] = toGodot(t.value);
+            e["declaration"] = t.declaration;
+            trace.push_back(e);
+        }
+        result["trace"] = trace;
+        result["trace_truncated"] = r.traceTruncated;
+    }
     return result;
+}
+
+String CppLiteRuntime::explain_line(int line) const {
+    if (!compiled_) return String();
+    return toGodot(cpplite::explainLine(program_, line));
 }
 
 void CppLiteRuntime::set_host(const Callable& host) { host_ = host; }

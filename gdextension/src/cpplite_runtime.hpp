@@ -29,6 +29,7 @@ public:
     bool has_function(const godot::String& name) const;
     int count_statements(const godot::String& function) const;
     godot::Array used_constructs() const;
+    godot::String explain_line(int line) const;
     godot::Dictionary run_tests(const godot::String& entry, const godot::Array& tests, const godot::Dictionary& constraints);
 
     static int token_diff(const godot::String& before, const godot::String& after);

@@ -233,6 +233,13 @@ private:
     void checkInitList(InitListExpr& list, const TypeRef& target);
     void checkConversion(Expr& e, const TypeRef& to, SourceLoc loc);
     void checkCondition(Expr& e);
+    void checkUnsequenced(const BinaryExpr& b);
+    void checkBraces(const BlockStmt& b);
+    void emptyLoopWarning(const Stmt& body) {
+        warning(body.loc, "empty_loop", {"středník hned za hlavičkou cyklu – cyklus opakuje prázdný příkaz",
+                                         "a semicolon right after the loop header – the loop repeats an empty statement"},
+                {"Smaž ten středník, tělo cyklu patří do { … }.", "Remove that semicolon, the loop body goes in { … }."});
+    }
     bool requireLValue(Expr& e, SourceLoc loc);
     std::optional<Value> constEval(const Expr& e) const;
 
@@ -472,10 +479,42 @@ void Analyzer::checkBlock(BlockStmt& b, bool newScope) {
     int start = ctx_->nextSlot;
     b.firstSlot = start;
     for (auto& s : b.body) checkStmt(*s);
+    checkBraces(b);
     b.endSlot = ctx_->nextSlot;
     if (newScope) {
         ctx_->nextSlot = start;
         popScope();
+    }
+}
+
+// Častá chyba začátečníka: odsazení naznačuje blok, ale chybí {} – k if/for/while patří jen první příkaz.
+void Analyzer::checkBraces(const BlockStmt& b) {
+    for (size_t i = 0; i + 1 < b.body.size(); ++i) {
+        const Stmt& s = *b.body[i];
+        const Stmt* body = nullptr;
+        const char* what = nullptr;
+        if (s.kind == StmtKind::If && !static_cast<const IfStmt&>(s).otherwise) {
+            body = static_cast<const IfStmt&>(s).then.get();
+            what = "if";
+        } else if (s.kind == StmtKind::For) {
+            body = static_cast<const ForStmt&>(s).body.get();
+            what = "for";
+        } else if (s.kind == StmtKind::While) {
+            body = static_cast<const WhileStmt&>(s).body.get();
+            what = "while";
+        }
+        if (!body || body->kind == StmtKind::Block || body->kind == StmtKind::Empty) continue;
+        const Stmt& next = *b.body[i + 1];
+        if (body->loc.line > s.loc.line && next.loc.line > body->loc.line && next.loc.col == body->loc.col &&
+            next.loc.col > s.loc.col) {
+            warning(next.loc, "missing_braces",
+                    {std::string("tento řádek je odsazený, jako by patřil do '") + what + "', ale bez {} k '" + what +
+                         "' patří jen jeden příkaz",
+                     std::string("this line is indented as if it belonged to '") + what + "', but without {} only one "
+                         "statement belongs to '" + what + "'"},
+                    {std::string("Obal příkazy do složených závorek: ") + what + " (…) { … }",
+                     std::string("Wrap the statements in braces: ") + what + " (…) { … }"});
+        }
     }
 }
 
@@ -518,6 +557,10 @@ void Analyzer::checkStmt(Stmt& s) {
         auto& i = static_cast<IfStmt&>(s);
         require(Feature::Conditions, s.loc);
         checkCondition(*i.cond);
+        if (i.then->kind == StmtKind::Empty)
+            warning(i.then->loc, "empty_if", {"středník hned za if(…) ukončí if – podmínka pak nic neovládá",
+                                              "a semicolon right after if(…) ends the if – the condition controls nothing"},
+                    {"Smaž ten středník: if (podmínka) { … }", "Remove that semicolon: if (condition) { … }"});
         checkSubStmt(*i.then);
         if (i.otherwise) checkSubStmt(*i.otherwise);
         break;
@@ -577,6 +620,7 @@ void Analyzer::checkStmt(Stmt& s) {
         require(Feature::Loops, s.loc);
         ctx_->loopDepth++;
         if (s.kind == StmtKind::While) checkCondition(*w.cond);
+        if (s.kind == StmtKind::While && w.body->kind == StmtKind::Empty) emptyLoopWarning(*w.body);
         checkSubStmt(*w.body);
         if (s.kind == StmtKind::DoWhile) checkCondition(*w.cond);
         ctx_->loopDepth--;
@@ -592,6 +636,7 @@ void Analyzer::checkStmt(Stmt& s) {
         if (f.cond) checkCondition(*f.cond);
         if (f.step) check(*f.step);
         ctx_->loopDepth++;
+        if (f.body->kind == StmtKind::Empty) emptyLoopWarning(*f.body);
         checkSubStmt(*f.body);
         ctx_->loopDepth--;
         f.endSlot = ctx_->nextSlot;
@@ -672,8 +717,8 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
             else if (!global && type->isScalar() && !type->isError())
                 warning(dec.loc, "uninitialized",
                         {"proměnná " + q(dec.name) + " nemá počáteční hodnotu", "variable " + q(dec.name) + " is not initialized"},
-                        {"Ve skutečném C++ by obsahovala náhodné „smetí“. Tady má hodnotu 0, ale raději napiš = 0.",
-                         "In real C++ it would contain random garbage. Here it is 0, but better write = 0."});
+                        {"Ve skutečném C++ obsahuje náhodné „smetí“ a její čtení je nedefinované chování. Napiš např. = 0.",
+                         "In real C++ it contains random garbage and reading it is undefined behaviour. Write e.g. = 0."});
         }
         Symbol sym;
         sym.type = type;
@@ -1100,10 +1145,127 @@ TypeRef Analyzer::binaryResult(Op op, const TypeRef& l, const TypeRef& r, Source
     }
 }
 
+namespace {
+
+// Přístupy k proměnným ve výrazu (pro detekci nedefinovaného pořadí změn).
+std::string accessPath(const Expr& e) {
+    if (e.kind == ExprKind::Name) {
+        const auto& n = static_cast<const NameExpr&>(e);
+        if (n.resolved == NameKind::Local || n.resolved == NameKind::Global || n.resolved == NameKind::Field ||
+            n.resolved == NameKind::Capture)
+            return n.full();
+        return {};
+    }
+    if (e.kind == ExprKind::Member) {
+        const auto& m = static_cast<const MemberExpr&>(e);
+        std::string base = accessPath(*m.object);
+        return base.empty() ? std::string() : base + "." + m.name;
+    }
+    return {};
+}
+
+void collectAccess(const Expr& e, std::set<std::string>& reads, std::set<std::string>& writes) {
+    switch (e.kind) {
+    case ExprKind::Name:
+    case ExprKind::Member: {
+        std::string p = accessPath(e);
+        if (!p.empty()) reads.insert(p);
+        else if (e.kind == ExprKind::Member) collectAccess(*static_cast<const MemberExpr&>(e).object, reads, writes);
+        break;
+    }
+    case ExprKind::Unary:
+    case ExprKind::Postfix: {
+        const auto& u = static_cast<const UnaryExpr&>(e);
+        bool modifies = u.op == Op::PreInc || u.op == Op::PreDec || u.op == Op::PostInc || u.op == Op::PostDec;
+        std::string p = modifies ? accessPath(*u.operand) : std::string();
+        if (!p.empty()) {
+            writes.insert(p);
+            reads.insert(p);
+        } else {
+            collectAccess(*u.operand, reads, writes);
+        }
+        break;
+    }
+    case ExprKind::Assign: {
+        const auto& a = static_cast<const AssignExpr&>(e);
+        std::string p = accessPath(*a.target);
+        if (!p.empty()) {
+            writes.insert(p);
+            if (a.op != Op::Assign) reads.insert(p);
+        } else {
+            collectAccess(*a.target, reads, writes);
+        }
+        collectAccess(*a.value, reads, writes);
+        break;
+    }
+    case ExprKind::Binary: {
+        const auto& b = static_cast<const BinaryExpr&>(e);
+        collectAccess(*b.lhs, reads, writes);
+        collectAccess(*b.rhs, reads, writes);
+        break;
+    }
+    case ExprKind::Conditional: {
+        const auto& c = static_cast<const ConditionalExpr&>(e);
+        collectAccess(*c.cond, reads, writes);
+        collectAccess(*c.then, reads, writes);
+        collectAccess(*c.otherwise, reads, writes);
+        break;
+    }
+    case ExprKind::Call: {
+        const auto& c = static_cast<const CallExpr&>(e);
+        if (c.callee->kind == ExprKind::Member) collectAccess(*static_cast<const MemberExpr&>(*c.callee).object, reads, writes);
+        for (const auto& a : c.args) collectAccess(*a, reads, writes);
+        break;
+    }
+    case ExprKind::Cast: collectAccess(*static_cast<const CastExpr&>(e).operand, reads, writes); break;
+    case ExprKind::Index: {
+        const auto& i = static_cast<const IndexExpr&>(e);
+        collectAccess(*i.object, reads, writes);
+        collectAccess(*i.index, reads, writes);
+        break;
+    }
+    case ExprKind::BraceInit:
+        for (const auto& a : static_cast<const BraceInitExpr&>(e).args) collectAccess(*a, reads, writes);
+        break;
+    case ExprKind::InitList:
+        for (const auto& a : static_cast<const InitListExpr&>(e).elements) collectAccess(*a, reads, writes);
+        break;
+    default: break;
+    }
+}
+
+std::string firstConflict(const std::set<std::string>& writes, const std::set<std::string>& reads,
+                          const std::set<std::string>& otherWrites) {
+    for (const auto& w : writes)
+        if (reads.count(w) || otherWrites.count(w)) return w;
+    return {};
+}
+
+} // namespace
+
+void Analyzer::checkUnsequenced(const BinaryExpr& b) {
+    // && a || mají pevné pořadí (zkratové vyhodnocení) – tam je změna i čtení v pořádku.
+    if (b.op == Op::And || b.op == Op::Or) return;
+    std::set<std::string> lr, lw, rr, rw;
+    collectAccess(*b.lhs, lr, lw);
+    collectAccess(*b.rhs, rr, rw);
+    std::string name = firstConflict(lw, rr, rw);
+    if (name.empty()) name = firstConflict(rw, lr, lw);
+    if (name.empty()) return;
+    error(b.loc, "unsequenced",
+          {"proměnná " + q(name) + " se v jednom výrazu mění a zároveň znovu používá – pořadí není určené, je to nedefinované chování",
+           "variable " + q(name) + " is modified and used again in one expression – the order is unsequenced, which is undefined behaviour"},
+          {"Rozděl to do dvou příkazů, např. nejdřív " + name + "++; a pak výpočet. Skutečné kompilátory to obvykle "
+           "přeloží jen s varováním, ale výsledek může být jakýkoli.",
+           "Split it into two statements, e.g. " + name + "++; first and then the calculation. Real compilers usually "
+           "accept it with just a warning, but the result can be anything."});
+}
+
 TypeRef Analyzer::checkBinary(BinaryExpr& b) {
     TypeRef l = check(*b.lhs);
     TypeRef r = check(*b.rhs);
     if (l->isError() || r->isError()) return t_.error();
+    checkUnsequenced(b);
     return binaryResult(b.op, l, r, b.loc, true);
 }
 

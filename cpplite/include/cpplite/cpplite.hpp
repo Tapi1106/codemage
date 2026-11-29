@@ -58,6 +58,8 @@ struct RunLimits {
     int maxDepth = 256;         // hloubka volání (rekurze)
     int maxHeapBlocks = 1024;   // současně živých bloků na simulované haldě
     std::uint64_t seed = 1;     // seed pro rand()
+    bool trace = false;         // zaznamenávat hodnoty proměnných (panel proměnných v editoru)
+    int maxTrace = 500;         // max. počet záznamů
 };
 
 // Herní API – implementuje ho hostitel (Godot strana nebo testy).
@@ -107,6 +109,19 @@ enum class RuntimeErrorKind {
     BadEntry,         // vstupní funkce neexistuje / špatné argumenty
     InvalidProgram,   // program se nezkompiloval
     Overflow,         // přetečení signed int – v C++ nedefinované chování
+    Uninitialized,    // čtení neinicializované proměnné – v C++ nedefinované chování
+};
+
+// Jeden záznam panelu proměnných: deklarace nebo přiřazení pojmenované proměnné.
+struct TraceEntry {
+    int line = 0;
+    int step = 0;          // pořadí kroku interpretu (roste)
+    int depth = 0;         // hloubka volání (1 = vstupní funkce)
+    std::string function;  // jméno funkce
+    std::string name;      // "sila", "s.damage"
+    std::string type;      // "int", "double", ...
+    std::string value;     // textová podoba ("?" = neinicializovaná)
+    bool declaration = false;
 };
 
 // Statistiky běhu pro klasifikaci kouzel (DESIGN 3.10): typ se určuje z chování, ne z textu.
@@ -127,6 +142,8 @@ struct RunResult {
     std::string output;           // výstup print()
     int leakedBlocks = 0;         // bloky na haldě, které nikdo neuvolnil (memory leak)
     RunStats stats;
+    std::vector<TraceEntry> trace;
+    bool traceTruncated = false;
 
     bool ok() const { return error == RuntimeErrorKind::None; }
 };
@@ -141,6 +158,10 @@ int countStatements(const Program& program, const std::string& function);
 
 // Počet změněných tokenů mezi dvěma verzemi kódu (Hack Points při hackování kouzel bossů).
 int tokenDiff(const std::string& before, const std::string& after);
+
+// „Vysvětli řádek“ (DESIGN_ONBOARDING §5): česká věta o tom, co dělá příkaz začínající na řádku.
+// Generuje se šablonou z AST (žádná AI). Prázdný řetězec = na řádku není co vysvětlit.
+std::string explainLine(const Program& program, int line);
 
 // ---------------------------------------------------------------- TestRunner (DESIGN 2.3)
 

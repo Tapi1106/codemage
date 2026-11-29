@@ -38,6 +38,14 @@ struct RuntimeError {
           "unsigned types wrap around by definition."});
 }
 
+[[noreturn]] void failUninitialized(SourceLoc loc) {
+    fail(RuntimeErrorKind::Uninitialized, loc,
+         {"Neinicializovaná proměnná – nedefinované chování: čteš hodnotu, kterou jsi do ní nikdy neuložil",
+          "Uninitialized variable – undefined behaviour: reading a value that was never stored"},
+         {"Dej proměnné počáteční hodnotu, např. int x = 0;. Ve skutečném C++ by obsahovala náhodné „smetí“.",
+          "Give the variable an initial value, e.g. int x = 0;. In real C++ it would contain random garbage."});
+}
+
 Value checkedInt(std::int64_t v, SourceLoc loc) {
     if (v > 2147483647LL || v < -2147483648LL) failOverflow(loc);
     return Value::fromInt(static_cast<std::int32_t>(v));
@@ -154,6 +162,7 @@ private:
     enum class Flow { Normal, Break, Continue, Return };
 
     struct Frame {
+        const FunctionDecl* fn = nullptr;
         std::vector<Address> slots;
         std::vector<char> owned;
         Value returnValue;
@@ -193,7 +202,43 @@ private:
         for (int s = first; s < end; ++s) releaseSlot(s);
     }
 
-    Value load(const Address& a, SourceLoc loc) { return memory_.resolve(a, loc); }
+    Value load(const Address& a, SourceLoc loc) {
+        const Value& v = memory_.resolve(a, loc);
+        if (v.isVoid()) failUninitialized(loc);
+        return v;
+    }
+
+    // --- panel proměnných
+    void record(SourceLoc loc, std::string name, const TypeRef& type, const Value& v, bool declaration) {
+        if (!limits_.trace || name.empty()) return;
+        if (static_cast<int>(trace_.size()) >= limits_.maxTrace) {
+            traceTruncated_ = true;
+            return;
+        }
+        TraceEntry t;
+        t.line = loc.line;
+        t.step = steps_;
+        t.depth = static_cast<int>(frames_.size());
+        if (!frames_.empty() && frame().fn) t.function = frame().fn->name;
+        t.name = std::move(name);
+        t.type = type ? type->name : std::string();
+        t.value = v.isVoid() ? "?" : format(v);
+        t.declaration = declaration;
+        trace_.push_back(std::move(t));
+    }
+    static std::string traceName(const Expr& e) {
+        if (e.kind == ExprKind::Name) return static_cast<const NameExpr&>(e).full();
+        if (e.kind == ExprKind::Member) {
+            const auto& m = static_cast<const MemberExpr&>(e);
+            std::string base = traceName(*m.object);
+            return base.empty() ? std::string() : base + (m.arrow ? "->" : ".") + m.name;
+        }
+        if (e.kind == ExprKind::Unary && static_cast<const UnaryExpr&>(e).op == Op::Deref) {
+            std::string base = traceName(*static_cast<const UnaryExpr&>(e).operand);
+            return base.empty() ? std::string() : "*" + base;
+        }
+        return {};
+    }
     void store(const Address& a, Value v, SourceLoc loc) { memory_.resolve(a, loc) = std::move(v); }
 
     // --- příkazy
@@ -256,6 +301,8 @@ private:
         ~LoopGuard() { in.loopEnd(); }
     };
     std::string output_;
+    std::vector<TraceEntry> trace_;
+    bool traceTruncated_ = false;
 };
 
 // ================================================================ příkazy
@@ -300,6 +347,8 @@ Interpreter::Flow Interpreter::execSwitch(const SwitchStmt& s) {
 Value Interpreter::initialValue(const Declarator& d) {
     if (d.init) return evalInit(*d.init, d.type);
     if (d.hasCtorArgs) return construct(d.type, d.ctorArgs);
+    // Lokální skalár bez inicializace: v C++ neurčitá hodnota, čtení je UB → Void = „neinicializováno“.
+    if (!d.isGlobal && d.type && d.type->isScalar()) return Value();
     return defaultValue(d.type);
 }
 
@@ -313,6 +362,7 @@ void Interpreter::execDecl(const DeclStmt& d, bool global) {
             continue;
         }
         Value v = initialValue(dec);
+        record(dec.loc, dec.name, dec.type, v, true);
         if (global) globals_[static_cast<size_t>(dec.slot)] = memory_.allocate(std::move(v), false, dec.loc);
         else declareSlot(dec.slot, std::move(v), dec.loc);
     }
@@ -520,6 +570,7 @@ Value Interpreter::evalUnary(const UnaryExpr& u) {
     case Op::PostDec: {
         Address a = addressOf(*u.operand);
         Value& slot = memory_.resolve(a, u.loc);
+        if (slot.isVoid()) failUninitialized(u.loc);
         Value old = slot;
         int delta = (u.op == Op::PreInc || u.op == Op::PostInc) ? 1 : -1;
         switch (old.kind()) {
@@ -535,7 +586,9 @@ Value Interpreter::evalUnary(const UnaryExpr& u) {
         case Value::Kind::UInt: slot = fromU(static_cast<std::uint64_t>(old.asUInt()) + static_cast<std::uint64_t>(static_cast<std::int64_t>(delta))); break;
         default: slot = checkedInt(static_cast<std::int64_t>(old.asInt()) + delta, u.loc); break;
         }
-        return (u.op == Op::PostInc || u.op == Op::PostDec) ? old : slot;
+        Value now = slot;
+        record(u.loc, traceName(*u.operand), u.operand->type, now, false);
+        return (u.op == Op::PostInc || u.op == Op::PostDec) ? old : now;
     }
     case Op::Deref: {
         Value p = eval(*u.operand);
@@ -713,6 +766,7 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
         Value v = evalInit(*a.value, a.target->type);
         Address addr = addressOf(*a.target);
         store(addr, v, a.loc);
+        record(a.loc, traceName(*a.target), a.target->type, v, false);
         return v;
     }
     Value r = eval(*a.value);
@@ -734,6 +788,7 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
     }
     Value v = convertValue(arith(bin, old, r, a.loc), a.target->type);
     store(addr, v, a.loc);
+    record(a.loc, traceName(*a.target), a.target->type, v, false);
     return v;
 }
 
@@ -757,6 +812,7 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
              {"Má rekurzivní funkce podmínku, kdy přestane volat sama sebe?",
               "Does the recursive function have a condition to stop calling itself?"});
     Frame f;
+    f.fn = &fn;
     f.slots.resize(static_cast<size_t>(std::max(fn.frameSize, static_cast<int>(fn.params.size()))));
     f.owned.assign(f.slots.size(), 0);
     frames_.push_back(std::move(f));
@@ -766,7 +822,11 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
     stats_.maxRecursionDepth = std::max(stats_.maxRecursionDepth, calls);
     for (size_t i = 0; i < fn.params.size(); ++i) {
         if (i < refs.size() && !refs[i].isNull()) aliasSlot(fn.params[i].slot, refs[i]);
-        else declareSlot(fn.params[i].slot, std::move(values[i]), fn.params[i].loc);
+        else {
+            if (limits_.trace && fn.params[i].type && fn.params[i].type->kind != Type::Kind::HostClass)
+                record(fn.params[i].loc, fn.params[i].name, fn.params[i].type, values[i], true);
+            declareSlot(fn.params[i].slot, std::move(values[i]), fn.params[i].loc);
+        }
     }
     Flow flow = execBlock(*fn.body);
     Value result = std::move(frame().returnValue);
@@ -983,6 +1043,8 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
     result.stats = stats_;
     result.output = output_;
     result.leakedBlocks = memory_.liveHeapBlocks();
+    result.trace = std::move(trace_);
+    result.traceTruncated = traceTruncated_;
     return result;
 }
 
