@@ -1,0 +1,396 @@
+#pragma once
+
+#include "cpplite/value.hpp"
+#include "diag.hpp"
+#include "types.hpp"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace cpplite::detail {
+
+// ---------------------------------------------------------------- typy v syntaxi
+
+// Typ tak, jak je zapsaný ve zdrojáku. Sémantická analýza ho převede na TypeRef.
+struct TypeSpec {
+    SourceLoc loc;
+    std::string name;                  // "int", "std::string", "std::vector", "Vec2", "auto", ...
+    std::vector<TypeSpec> templateArgs;
+    // std::function<R(A, B)>: návratový typ je templateArgs[0], parametry funcParams
+    std::vector<TypeSpec> funcParams;
+    bool isFunctionSig = false;
+    int pointerDepth = 0;
+    bool isConst = false;
+    bool isRef = false;
+
+    bool isAuto() const { return name == "auto" && pointerDepth == 0; }
+};
+
+// ---------------------------------------------------------------- výrazy
+
+enum class ExprKind {
+    IntLit, DoubleLit, BoolLit, CharLit, StringLit, Nullptr,
+    Name, Unary, Postfix, Binary, Assign, Conditional, Call, Member, Index,
+    Cast, BraceInit, InitList, Lambda, New, Delete, This,
+};
+
+enum class Op {
+    // unární
+    Neg, Plus, Not, BitNot, PreInc, PreDec, PostInc, PostDec, Deref, AddressOf,
+    // binární
+    Add, Sub, Mul, Div, Mod, Lt, Gt, Le, Ge, Eq, Ne, And, Or, BitAnd, BitOr, BitXor, Shl, Shr,
+    // přiřazení
+    Assign, AddAssign, SubAssign, MulAssign, DivAssign, ModAssign,
+    AndAssign, OrAssign, XorAssign, ShlAssign, ShrAssign,
+};
+
+const char* opSpelling(Op op);
+
+struct Expr {
+    explicit Expr(ExprKind k, SourceLoc l) : kind(k), loc(l) {}
+    virtual ~Expr() = default;
+    ExprKind kind;
+    SourceLoc loc;
+    // anotace ze sémantické analýzy
+    TypeRef type;
+    bool lvalue = false;
+    bool isConst = false;
+};
+using ExprPtr = std::unique_ptr<Expr>;
+
+struct LiteralExpr : Expr {
+    using Expr::Expr;
+    Value value;
+};
+
+struct FunctionDecl;
+struct LambdaExpr;
+
+enum class NameKind { Unresolved, Local, Global, Constant, Function, Field, Capture };
+
+struct NameExpr : Expr {
+    NameExpr(SourceLoc l, std::vector<std::string> p) : Expr(ExprKind::Name, l), parts(std::move(p)) {}
+    std::vector<std::string> parts;   // ["Element","Fire"], ["x"], ["std","abs"]
+    std::string full() const {
+        std::string s;
+        for (size_t i = 0; i < parts.size(); ++i) s += (i ? "::" : "") + parts[i];
+        return s;
+    }
+    // anotace
+    NameKind resolved = NameKind::Unresolved;
+    int slot = -1;                 // Local/Global/Field/Capture
+    bool isRefSlot = false;
+    Value constant;                // Constant (hodnota enumu)
+    std::vector<FunctionDecl*> overloads;   // Function
+};
+
+struct UnaryExpr : Expr {
+    UnaryExpr(ExprKind k, SourceLoc l, Op o, ExprPtr e) : Expr(k, l), op(o), operand(std::move(e)) {}
+    Op op;
+    ExprPtr operand;
+};
+
+struct BinaryExpr : Expr {
+    BinaryExpr(SourceLoc l, Op o, ExprPtr a, ExprPtr b)
+        : Expr(ExprKind::Binary, l), op(o), lhs(std::move(a)), rhs(std::move(b)) {}
+    Op op;
+    ExprPtr lhs, rhs;
+    // anotace: přetížený operátor (vlastní struktura) – zatím nepoužito
+};
+
+struct AssignExpr : Expr {
+    AssignExpr(SourceLoc l, Op o, ExprPtr t, ExprPtr v)
+        : Expr(ExprKind::Assign, l), op(o), target(std::move(t)), value(std::move(v)) {}
+    Op op;
+    ExprPtr target, value;
+};
+
+struct ConditionalExpr : Expr {
+    ConditionalExpr(SourceLoc l, ExprPtr c, ExprPtr a, ExprPtr b)
+        : Expr(ExprKind::Conditional, l), cond(std::move(c)), then(std::move(a)), otherwise(std::move(b)) {}
+    ExprPtr cond, then, otherwise;
+};
+
+enum class CallTarget {
+    None,
+    User,          // uživatelská funkce
+    Builtin,       // vestavěná funkce (print, rand, std::abs, ...)
+    HostFunction,  // wait() – volá se přes HostApi
+    Method,        // nativní/herní metoda (me.shoot, v.length, vec.push_back)
+    UserMethod,    // metoda vlastní třídy
+    Construct,     // Vec2(1, 2), Spell(), vlastní konstruktor
+    FunctionValue, // volání lambdy / std::function
+};
+
+struct CallExpr : Expr {
+    CallExpr(SourceLoc l, ExprPtr c) : Expr(ExprKind::Call, l), callee(std::move(c)) {}
+    ExprPtr callee;
+    std::vector<ExprPtr> args;
+    // anotace
+    CallTarget target = CallTarget::None;
+    FunctionDecl* function = nullptr;
+    int builtinId = -1;
+    const NativeMethod* method = nullptr;
+    TypeRef constructType;
+    std::vector<bool> argByRef;    // parametr je reference -> předat adresu
+    bool virtualDispatch = false;
+};
+
+struct MemberExpr : Expr {
+    MemberExpr(SourceLoc l, ExprPtr o, std::string n, bool a)
+        : Expr(ExprKind::Member, l), object(std::move(o)), name(std::move(n)), arrow(a) {}
+    ExprPtr object;
+    std::string name;
+    bool arrow;
+    int fieldIndex = -1;   // anotace: index pole struktury
+};
+
+struct IndexExpr : Expr {
+    IndexExpr(SourceLoc l, ExprPtr o, ExprPtr i)
+        : Expr(ExprKind::Index, l), object(std::move(o)), index(std::move(i)) {}
+    ExprPtr object, index;
+};
+
+struct CastExpr : Expr {
+    CastExpr(SourceLoc l, TypeSpec t, ExprPtr e)
+        : Expr(ExprKind::Cast, l), target(std::move(t)), operand(std::move(e)) {}
+    TypeSpec target;
+    ExprPtr operand;
+};
+
+// Vec2{1, 2}, Spell{} – inicializace typu složenými závorkami
+struct BraceInitExpr : Expr {
+    BraceInitExpr(SourceLoc l, TypeSpec t) : Expr(ExprKind::BraceInit, l), typeSpec(std::move(t)) {}
+    TypeSpec typeSpec;
+    std::vector<ExprPtr> args;
+    FunctionDecl* constructor = nullptr;   // anotace
+};
+
+// {1, 2, 3} bez typu – typ se odvodí z kontextu (deklarace)
+struct InitListExpr : Expr {
+    explicit InitListExpr(SourceLoc l) : Expr(ExprKind::InitList, l) {}
+    std::vector<ExprPtr> elements;
+};
+
+struct NewExpr : Expr {
+    NewExpr(SourceLoc l, TypeSpec t) : Expr(ExprKind::New, l), typeSpec(std::move(t)) {}
+    TypeSpec typeSpec;
+    std::vector<ExprPtr> args;
+    ExprPtr arraySize;     // new T[n]
+    TypeRef allocType;     // anotace
+    FunctionDecl* constructor = nullptr;
+};
+
+struct DeleteExpr : Expr {
+    DeleteExpr(SourceLoc l, ExprPtr e, bool arr)
+        : Expr(ExprKind::Delete, l), operand(std::move(e)), isArray(arr) {}
+    ExprPtr operand;
+    bool isArray;
+};
+
+struct ThisExpr : Expr {
+    explicit ThisExpr(SourceLoc l) : Expr(ExprKind::This, l) {}
+};
+
+// ---------------------------------------------------------------- příkazy
+
+enum class StmtKind {
+    Block, Expr, Decl, Return, If, Switch, Case, While, DoWhile, For, RangeFor, Break, Continue, Empty,
+};
+
+struct Stmt {
+    Stmt(StmtKind k, SourceLoc l) : kind(k), loc(l) {}
+    virtual ~Stmt() = default;
+    StmtKind kind;
+    SourceLoc loc;
+};
+using StmtPtr = std::unique_ptr<Stmt>;
+
+struct BlockStmt : Stmt {
+    explicit BlockStmt(SourceLoc l) : Stmt(StmtKind::Block, l) {}
+    std::vector<StmtPtr> body;
+    int firstSlot = 0, endSlot = 0;   // anotace: sloty proměnných deklarovaných v bloku
+};
+
+struct ExprStmt : Stmt {
+    ExprStmt(SourceLoc l, ExprPtr e) : Stmt(StmtKind::Expr, l), expr(std::move(e)) {}
+    ExprPtr expr;
+};
+
+struct Declarator {
+    SourceLoc loc;
+    std::string name;
+    std::vector<ExprPtr> arrayDims;   // int a[5]
+    bool arrayDimOmitted = false;     // int a[] = {...}
+    ExprPtr init;                     // = výraz / = {…}
+    std::vector<ExprPtr> ctorArgs;    // Vec2 v(1, 2)
+    bool hasCtorArgs = false;
+    bool braceInit = false;           // Vec2 v{1, 2}
+    int pointerDepth = 0;             // int *p – ukazatel patří k deklarátoru
+    bool isRefDecl = false;           // int &r
+    // anotace
+    TypeRef type;
+    bool isRef = false;
+    bool isConst = false;
+    int slot = -1;
+    bool isGlobal = false;
+    FunctionDecl* constructor = nullptr;
+};
+
+struct DeclStmt : Stmt {
+    DeclStmt(SourceLoc l, TypeSpec t) : Stmt(StmtKind::Decl, l), typeSpec(std::move(t)) {}
+    TypeSpec typeSpec;
+    std::vector<Declarator> declarators;
+};
+
+struct ReturnStmt : Stmt {
+    ReturnStmt(SourceLoc l, ExprPtr v) : Stmt(StmtKind::Return, l), value(std::move(v)) {}
+    ExprPtr value;
+};
+
+struct IfStmt : Stmt {
+    explicit IfStmt(SourceLoc l) : Stmt(StmtKind::If, l) {}
+    ExprPtr cond;
+    StmtPtr then, otherwise;
+};
+
+struct CaseStmt : Stmt {
+    explicit CaseStmt(SourceLoc l) : Stmt(StmtKind::Case, l) {}
+    ExprPtr value;          // nullptr = default
+    Value constant;         // anotace
+};
+
+struct SwitchStmt : Stmt {
+    explicit SwitchStmt(SourceLoc l) : Stmt(StmtKind::Switch, l) {}
+    ExprPtr cond;
+    std::unique_ptr<BlockStmt> body;
+};
+
+struct WhileStmt : Stmt {
+    WhileStmt(StmtKind k, SourceLoc l) : Stmt(k, l) {}
+    ExprPtr cond;
+    StmtPtr body;
+};
+
+struct ForStmt : Stmt {
+    explicit ForStmt(SourceLoc l) : Stmt(StmtKind::For, l) {}
+    StmtPtr init;
+    ExprPtr cond, step;
+    StmtPtr body;
+    int firstSlot = 0, endSlot = 0;
+};
+
+struct RangeForStmt : Stmt {
+    explicit RangeForStmt(SourceLoc l) : Stmt(StmtKind::RangeFor, l) {}
+    TypeSpec varType;
+    std::string varName;
+    SourceLoc varLoc;
+    ExprPtr range;
+    StmtPtr body;
+    // anotace
+    TypeRef elemType;
+    bool varIsRef = false;
+    int varSlot = -1, rangeSlot = -1;
+    int firstSlot = 0, endSlot = 0;
+};
+
+struct SimpleStmt : Stmt {   // break, continue, ;
+    using Stmt::Stmt;
+};
+
+// ---------------------------------------------------------------- deklarace
+
+struct Param {
+    TypeSpec typeSpec;
+    std::string name;
+    SourceLoc loc;
+    ExprPtr defaultValue;
+    // anotace
+    TypeRef type;
+    bool isRef = false;
+    bool isConst = false;
+    int slot = -1;
+};
+
+struct FunctionDecl {
+    SourceLoc loc;          // jméno funkce
+    TypeSpec returnSpec;
+    std::string name;
+    std::vector<Param> params;
+    std::unique_ptr<BlockStmt> body;
+    std::vector<std::string> templateParams;
+    // metody
+    StructInfo* owner = nullptr;
+    bool isConstructor = false;
+    bool isDestructor = false;
+    bool isVirtual = false;
+    bool isConstMethod = false;
+    bool isPublic = true;
+    struct MemberInit {
+        std::string name;
+        SourceLoc loc;
+        std::vector<ExprPtr> args;
+        int fieldIndex = -1;
+        bool isBase = false;
+        FunctionDecl* baseCtor = nullptr;
+    };
+    std::vector<MemberInit> memberInits;
+    // anotace
+    TypeRef returnType;
+    int frameSize = 0;
+    int id = -1;
+    bool analyzed = false;
+    LambdaExpr* lambda = nullptr;   // tělo lambdy
+    // šablony: instance podle typových argumentů
+    std::vector<std::unique_ptr<FunctionDecl>> instances;
+    std::vector<TypeRef> instanceArgs;
+    FunctionDecl* templateOrigin = nullptr;
+};
+
+struct LambdaExpr : Expr {
+    explicit LambdaExpr(SourceLoc l) : Expr(ExprKind::Lambda, l) {}
+    struct Capture {
+        std::string name;
+        bool byRef = false;
+        SourceLoc loc;
+        int outerSlot = -1;       // anotace
+        bool outerIsGlobal = false;
+    };
+    std::vector<Capture> captures;
+    bool captureAllByValue = false;
+    bool captureAllByRef = false;
+    std::unique_ptr<FunctionDecl> function;
+};
+
+struct StructDecl {
+    SourceLoc loc;
+    std::string name;
+    bool isClass = false;
+    std::string baseName;
+    SourceLoc baseLoc;
+    struct Field {
+        TypeSpec typeSpec;
+        Declarator decl;
+        bool isPublic = true;
+    };
+    std::vector<Field> fields;
+    std::vector<std::unique_ptr<FunctionDecl>> methods;
+    StructInfo* info = nullptr;   // anotace
+};
+
+struct EnumDecl {
+    SourceLoc loc;
+    std::string name;
+    std::vector<std::string> values;
+};
+
+struct TranslationUnit {
+    std::vector<std::unique_ptr<FunctionDecl>> functions;
+    std::vector<std::unique_ptr<DeclStmt>> globals;
+    std::vector<std::unique_ptr<StructDecl>> structs;
+    std::vector<std::unique_ptr<EnumDecl>> enums;
+    bool usingNamespaceStd = false;
+};
+
+} // namespace cpplite::detail

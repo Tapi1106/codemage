@@ -1,0 +1,1190 @@
+#include "parser.hpp"
+
+#include "lexer.hpp"
+
+#include <optional>
+
+namespace cpplite::detail {
+
+namespace {
+
+// Interní signál: syntaktická chyba – parser se zotaví na nejbližší synchronizační bod.
+struct ParseAbort {};
+
+constexpr int kMaxErrors = 25;
+
+class Parser {
+public:
+    Parser(std::vector<Token> tokens, Language lang, std::vector<Diagnostic>& diags,
+           const std::set<std::string>& knownTypes)
+        : tokens_(std::move(tokens)), lang_(lang), diags_(diags), knownTypes_(knownTypes) {}
+
+    std::unique_ptr<TranslationUnit> parseUnit();
+
+private:
+    // ------------------------------------------------------------ tokeny
+    const Token& cur() const { return tokens_[pos_]; }
+    const Token& peekTok(int n = 1) const {
+        size_t i = pos_ + static_cast<size_t>(n);
+        return i < tokens_.size() ? tokens_[i] : tokens_.back();
+    }
+    const Token& prev() const { return tokens_[pos_ > 0 ? pos_ - 1 : 0]; }
+    bool check(TokenKind k) const { return cur().kind == k; }
+    bool atEnd() const { return check(TokenKind::End); }
+    const Token& advance() {
+        if (!atEnd()) ++pos_;
+        return prev();
+    }
+    bool match(TokenKind k) {
+        if (!check(k)) return false;
+        advance();
+        return true;
+    }
+
+    SourceLoc spanFrom(SourceLoc start) const {
+        const Token& last = prev();
+        SourceLoc l = start;
+        if (last.line == start.line && last.col + last.length > start.col)
+            l.length = last.col + last.length - start.col;
+        return l;
+    }
+
+    // ------------------------------------------------------------ chyby
+    void report(SourceLoc loc, const char* code, Text msg, Text hint = {}) {
+        if (speculating_ > 0) throw ParseAbort{};
+        if (errorCount_ >= kMaxErrors) throw ParseAbort{};
+        // Dvě chyby na stejném místě jsou jen šum.
+        if (!diags_.empty() && diags_.back().line == loc.line && diags_.back().col == loc.col) return;
+        ++errorCount_;
+        diags_.push_back(makeDiagnostic(lang_, loc, code, msg, hint));
+    }
+
+    [[noreturn]] void fail(SourceLoc loc, const char* code, Text msg, Text hint = {}) {
+        report(loc, code, std::move(msg), std::move(hint));
+        throw ParseAbort{};
+    }
+
+    // Místo pro hlášení „chybí X“: za předchozím tokenem, pokud je aktuální token na dalším řádku.
+    SourceLoc missingLoc() const {
+        if (pos_ > 0 && prev().line < cur().line) return {prev().line, prev().col + prev().length, 1};
+        return cur().loc();
+    }
+
+    std::string describeCurrent() const {
+        if (atEnd()) return lang_ == Language::Czech ? "konec kódu" : "end of code";
+        return "'" + cur().text + "'";
+    }
+
+    void expect(TokenKind k) {
+        if (match(k)) return;
+        std::string want = tokenSpelling(k);
+        fail(missingLoc(), "expected_token",
+             {"očekáváno '" + want + "', nalezeno " + describeCurrent(),
+              "expected '" + want + "', found " + describeCurrent()},
+             k == TokenKind::RBrace ? Text{"Zkontroluj, že každá '{' má svou '}'.",
+                                           "Check that every '{' has a matching '}'."}
+                                    : Text{});
+    }
+
+    void expectSemicolon() {
+        if (match(TokenKind::Semicolon)) return;
+        // Zotavení: chování, jako by tam středník byl.
+        report(missingLoc(), "missing_semicolon",
+               {"chybí středník ';' za výrazem", "missing semicolon ';' after expression"},
+               {"Každý příkaz v C++ končí středníkem.", "Every statement in C++ ends with a semicolon."});
+        if (pos_ > 0 && prev().line == cur().line && !check(TokenKind::RBrace)) throw ParseAbort{};
+    }
+
+    std::string expectIdentifier(const char* whatCs, const char* whatEn) {
+        if (check(TokenKind::Identifier)) return advance().text;
+        fail(missingLoc(), "expected_identifier",
+             {std::string("očekáváno ") + whatCs + ", nalezeno " + describeCurrent(),
+              std::string("expected ") + whatEn + ", found " + describeCurrent()});
+    }
+
+    void syncStatement() {
+        while (!atEnd()) {
+            if (match(TokenKind::Semicolon)) return;
+            if (check(TokenKind::RBrace)) return;
+            if (check(TokenKind::LBrace)) {
+                skipBalanced();
+                return;
+            }
+            advance();
+        }
+    }
+
+    void skipBalanced() {
+        int depth = 0;
+        while (!atEnd()) {
+            if (check(TokenKind::LBrace)) ++depth;
+            if (check(TokenKind::RBrace)) {
+                --depth;
+                if (depth <= 0) {
+                    advance();
+                    return;
+                }
+            }
+            advance();
+        }
+    }
+
+    void syncTopLevel() {
+        int depth = 0;
+        while (!atEnd()) {
+            if (check(TokenKind::LBrace)) ++depth;
+            if (check(TokenKind::RBrace)) {
+                advance();
+                if (--depth <= 0) {
+                    match(TokenKind::Semicolon);
+                    return;
+                }
+                continue;
+            }
+            if (check(TokenKind::Semicolon) && depth == 0) {
+                advance();
+                return;
+            }
+            advance();
+        }
+    }
+
+    // ------------------------------------------------------------ typy
+    bool isKnownType(const std::string& name) const {
+        if (knownTypes_.count(name) || structNames_.count(name)) return true;
+        for (const auto& scope : templateScopes_)
+            if (scope.count(name)) return true;
+        return false;
+    }
+
+    static bool isTypeKeyword(TokenKind k) {
+        switch (k) {
+        case TokenKind::KwInt: case TokenKind::KwDouble: case TokenKind::KwFloat:
+        case TokenKind::KwBool: case TokenKind::KwVoid: case TokenKind::KwAuto:
+        case TokenKind::KwChar: case TokenKind::KwLong: case TokenKind::KwShort:
+        case TokenKind::KwUnsigned: case TokenKind::KwSigned:
+            return true;
+        default: return false;
+        }
+    }
+
+    bool isStdTypeAhead() const {
+        if (!(check(TokenKind::Identifier) && cur().text == "std" && peekTok().is(TokenKind::ColonColon)))
+            return false;
+        const std::string& n = peekTok(2).text;
+        return n == "string" || n == "vector" || n == "function";
+    }
+
+    // Začíná na aktuální pozici jednoznačně typ? (klíčové slovo, std:: typ, známé jméno typu)
+    bool definitelyTypeAhead() const {
+        if (isTypeKeyword(cur().kind) || check(TokenKind::KwConst)) return true;
+        if (isStdTypeAhead()) return true;
+        return check(TokenKind::Identifier) && isKnownType(cur().text) && !peekTok().is(TokenKind::ColonColon);
+    }
+
+    void closeTemplateAngle() {
+        if (check(TokenKind::GreaterGreater)) {
+            // `>>` v `vector<vector<int>>` – rozdělit na dva tokeny `>`
+            Token& t = tokens_[pos_];
+            t.kind = TokenKind::Greater;
+            t.text = ">";
+            t.col += 1;
+            t.length = 1;
+            return;
+        }
+        expect(TokenKind::Greater);
+    }
+
+    // Základ typu bez deklarátoru (bez * a &).
+    TypeSpec parseBaseType() {
+        TypeSpec t;
+        t.loc = cur().loc();
+        while (match(TokenKind::KwConst) || match(TokenKind::KwStatic)) {
+            if (prev().is(TokenKind::KwConst)) t.isConst = true;
+        }
+        if (isTypeKeyword(cur().kind)) {
+            bool sawInt = false;
+            std::string name;
+            while (isTypeKeyword(cur().kind)) {
+                TokenKind k = advance().kind;
+                switch (k) {
+                case TokenKind::KwInt: sawInt = true; break;
+                case TokenKind::KwLong: case TokenKind::KwShort:
+                case TokenKind::KwUnsigned: case TokenKind::KwSigned:
+                    sawInt = true; break;
+                case TokenKind::KwFloat: case TokenKind::KwDouble: name = "double"; break;
+                case TokenKind::KwBool: name = "bool"; break;
+                case TokenKind::KwVoid: name = "void"; break;
+                case TokenKind::KwAuto: name = "auto"; break;
+                case TokenKind::KwChar: name = "char"; break;
+                default: break;
+                }
+                if (!name.empty()) break;
+            }
+            t.name = name.empty() && sawInt ? "int" : name;
+        } else if (check(TokenKind::Identifier)) {
+            t.name = advance().text;
+            while (check(TokenKind::ColonColon) && peekTok().is(TokenKind::Identifier)) {
+                advance();
+                t.name += "::" + advance().text;
+            }
+            if ((t.name == "std::vector" || t.name == "std::function") && check(TokenKind::Less)) {
+                advance();
+                if (t.name == "std::function") {
+                    t.isFunctionSig = true;
+                    t.templateArgs.push_back(parseFullType());
+                    expect(TokenKind::LParen);
+                    if (!check(TokenKind::RParen)) {
+                        do t.funcParams.push_back(parseFullType());
+                        while (match(TokenKind::Comma));
+                    }
+                    expect(TokenKind::RParen);
+                } else {
+                    t.templateArgs.push_back(parseFullType());
+                }
+                closeTemplateAngle();
+            }
+        } else {
+            fail(cur().loc(), "expected_type",
+                 {"očekáván typ, nalezeno " + describeCurrent(), "expected a type, found " + describeCurrent()});
+        }
+        if (match(TokenKind::KwConst)) t.isConst = true;
+        t.loc = spanFrom(t.loc);
+        return t;
+    }
+
+    // Celý typ včetně * a & (parametry, návratové typy, šablony, přetypování).
+    TypeSpec parseFullType() {
+        TypeSpec t = parseBaseType();
+        while (match(TokenKind::Star)) {
+            ++t.pointerDepth;
+            match(TokenKind::KwConst);
+        }
+        if (match(TokenKind::Amp)) t.isRef = true;
+        else if (check(TokenKind::AmpAmp))
+            fail(cur().loc(), "unsupported",
+                 {"rvalue reference '&&' není v této hře podporovaná", "rvalue references '&&' are not supported"});
+        t.loc = spanFrom(t.loc);
+        return t;
+    }
+
+    std::optional<TypeSpec> tryParseType(bool full) {
+        size_t save = pos_;
+        ++speculating_;
+        try {
+            TypeSpec t = full ? parseFullType() : parseBaseType();
+            --speculating_;
+            return t;
+        } catch (const ParseAbort&) {
+            --speculating_;
+            pos_ = save;
+            return std::nullopt;
+        }
+    }
+
+    // Je na aktuální pozici deklarace proměnné?
+    bool isDeclarationStart() {
+        if (isTypeKeyword(cur().kind) || check(TokenKind::KwConst) || check(TokenKind::KwStatic)) return true;
+        if (!check(TokenKind::Identifier)) return false;
+        if (isStdTypeAhead()) return true;
+        size_t save = pos_;
+        auto t = tryParseType(true);
+        bool result = false;
+        if (t && check(TokenKind::Identifier)) {
+            // `a * b;` je u neznámého jména výraz, `Foo x;` deklarace (s chybou „neznámý typ“).
+            result = (t->pointerDepth == 0 && !t->isRef) || isKnownType(t->name);
+        }
+        pos_ = save;
+        return result;
+    }
+
+    // ------------------------------------------------------------ deklarace
+    void parseTopLevel(TranslationUnit& unit);
+    std::unique_ptr<FunctionDecl> parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc);
+    void parseParams(FunctionDecl& fn);
+    std::unique_ptr<DeclStmt> parseDeclRest(TypeSpec base, Declarator first);
+    Declarator parseDeclaratorHead();
+    void parseDeclaratorTail(Declarator& d);
+    void parseStruct(TranslationUnit& unit);
+    void parseEnum(TranslationUnit& unit);
+
+    // ------------------------------------------------------------ příkazy
+    StmtPtr parseStatement();
+    std::unique_ptr<BlockStmt> parseBlock();
+    StmtPtr parseIf();
+    StmtPtr parseSwitch();
+    StmtPtr parseFor();
+    StmtPtr parseDeclarationStatement();
+
+    // ------------------------------------------------------------ výrazy
+    ExprPtr parseExpression() { return parseAssignment(); }
+    ExprPtr parseAssignment();
+    ExprPtr parseConditional();
+    ExprPtr parseBinary(int minPrec);
+    ExprPtr parseUnary();
+    ExprPtr parsePostfix(ExprPtr e);
+    ExprPtr parsePrimary();
+    ExprPtr parseLambda();
+    ExprPtr parseInitList();
+    std::vector<ExprPtr> parseArgs(TokenKind close);
+
+    std::vector<Token> tokens_;
+    size_t pos_ = 0;
+    Language lang_;
+    std::vector<Diagnostic>& diags_;
+    const std::set<std::string>& knownTypes_;
+    std::set<std::string> structNames_;
+    std::vector<std::set<std::string>> templateScopes_;
+    int speculating_ = 0;
+    int errorCount_ = 0;
+    TranslationUnit* unit_ = nullptr;
+};
+
+// ================================================================ deklarace
+
+std::unique_ptr<TranslationUnit> Parser::parseUnit() {
+    auto unit = std::make_unique<TranslationUnit>();
+    unit_ = unit.get();
+    // Předběžně najdi jména struktur/tříd/enumů, aby šly použít i před definicí.
+    for (size_t i = 0; i + 1 < tokens_.size(); ++i) {
+        TokenKind k = tokens_[i].kind;
+        if ((k == TokenKind::KwStruct || k == TokenKind::KwClass || k == TokenKind::KwEnum) &&
+            tokens_[i + 1].kind == TokenKind::Identifier)
+            structNames_.insert(tokens_[i + 1].text);
+        if (k == TokenKind::KwEnum && tokens_[i + 1].kind == TokenKind::KwClass && i + 2 < tokens_.size())
+            structNames_.insert(tokens_[i + 2].text);
+    }
+    while (!atEnd() && errorCount_ < kMaxErrors) {
+        size_t before = pos_;
+        try {
+            parseTopLevel(*unit);
+        } catch (const ParseAbort&) {
+            if (errorCount_ >= kMaxErrors) break;
+            syncTopLevel();
+        }
+        if (pos_ == before) advance();   // pojistka proti zacyklení
+    }
+    return unit;
+}
+
+void Parser::parseTopLevel(TranslationUnit& unit) {
+    if (match(TokenKind::Semicolon)) return;
+    if (check(TokenKind::KwUsing)) {
+        advance();
+        if (match(TokenKind::KwNamespace)) {
+            std::string ns = expectIdentifier("jméno jmenného prostoru", "namespace name");
+            if (ns == "std") unit.usingNamespaceStd = true;
+        } else {
+            fail(prev().loc(), "unsupported", {"podporováno je jen 'using namespace std;'",
+                                               "only 'using namespace std;' is supported"});
+        }
+        expectSemicolon();
+        return;
+    }
+    if (check(TokenKind::KwStruct) || check(TokenKind::KwClass)) {
+        parseStruct(unit);
+        return;
+    }
+    if (check(TokenKind::KwEnum)) {
+        parseEnum(unit);
+        return;
+    }
+    std::vector<std::string> templateParams;
+    if (match(TokenKind::KwTemplate)) {
+        expect(TokenKind::Less);
+        do {
+            if (!match(TokenKind::KwTypename)) expect(TokenKind::KwClass);
+            templateParams.push_back(expectIdentifier("jméno parametru šablony", "template parameter name"));
+        } while (match(TokenKind::Comma));
+        expect(TokenKind::Greater);
+        templateScopes_.emplace_back(templateParams.begin(), templateParams.end());
+    }
+    struct ScopeGuard {
+        Parser& p;
+        bool active;
+        ~ScopeGuard() {
+            if (active) p.templateScopes_.pop_back();
+        }
+    } guard{*this, !templateParams.empty()};
+
+    if (!definitelyTypeAhead() && !(check(TokenKind::Identifier) && peekTok().is(TokenKind::Identifier)) &&
+        !(check(TokenKind::Identifier) && (peekTok().is(TokenKind::Star) || peekTok().is(TokenKind::Amp)))) {
+        fail(cur().loc(), "expected_declaration",
+             {"tady se čeká deklarace funkce nebo proměnné, nalezeno " + describeCurrent(),
+              "expected a function or variable declaration, found " + describeCurrent()},
+             {"Příkazy musí být uvnitř funkce, např. void cast(Mage& me, World& world) { ... }",
+              "Statements must be inside a function, e.g. void cast(Mage& me, World& world) { ... }"});
+    }
+    TypeSpec base = parseBaseType();
+    Declarator head = parseDeclaratorHead();
+    if (check(TokenKind::LParen)) {
+        TypeSpec ret = base;
+        ret.pointerDepth = head.pointerDepth;
+        ret.isRef = head.isRefDecl;
+        auto fn = parseFunctionRest(std::move(ret), head.name, head.loc);
+        if (fn) {
+            fn->templateParams = std::move(templateParams);
+            unit.functions.push_back(std::move(fn));
+        }
+        return;
+    }
+    if (!templateParams.empty())
+        fail(head.loc, "unsupported", {"šablony jsou podporované jen pro funkce", "only function templates are supported"});
+    unit.globals.push_back(parseDeclRest(std::move(base), std::move(head)));
+}
+
+std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc) {
+    auto fn = std::make_unique<FunctionDecl>();
+    fn->returnSpec = std::move(ret);
+    fn->name = std::move(name);
+    fn->loc = nameLoc;
+    parseParams(*fn);
+    if (match(TokenKind::KwConst)) fn->isConstMethod = true;
+    if (match(TokenKind::KwOverride)) {}
+    if (match(TokenKind::Semicolon)) return nullptr;   // prototyp – pořadí funkcí nevadí
+    if (!check(TokenKind::LBrace))
+        fail(missingLoc(), "expected_token",
+             {"očekáváno '{' (tělo funkce), nalezeno " + describeCurrent(),
+              "expected '{' (function body), found " + describeCurrent()});
+    fn->body = parseBlock();
+    return fn;
+}
+
+void Parser::parseParams(FunctionDecl& fn) {
+    expect(TokenKind::LParen);
+    if (check(TokenKind::KwVoid) && peekTok().is(TokenKind::RParen)) advance();
+    if (!check(TokenKind::RParen)) {
+        do {
+            Param p;
+            p.typeSpec = parseFullType();
+            if (check(TokenKind::Identifier)) {
+                p.loc = cur().loc();
+                p.name = advance().text;
+            } else {
+                p.loc = p.typeSpec.loc;
+            }
+            if (match(TokenKind::LBracket)) {   // int a[] jako parametr = ukazatel
+                expect(TokenKind::RBracket);
+                p.typeSpec.pointerDepth++;
+            }
+            if (match(TokenKind::Assign)) p.defaultValue = parseAssignment();
+            fn.params.push_back(std::move(p));
+        } while (match(TokenKind::Comma));
+    }
+    expect(TokenKind::RParen);
+}
+
+Declarator Parser::parseDeclaratorHead() {
+    Declarator d;
+    while (match(TokenKind::Star)) {
+        ++d.pointerDepth;
+        match(TokenKind::KwConst);
+    }
+    if (match(TokenKind::Amp)) d.isRefDecl = true;
+    if (!check(TokenKind::Identifier))
+        fail(missingLoc(), "expected_identifier",
+             {"očekáváno jméno proměnné, nalezeno " + describeCurrent(),
+              "expected a variable name, found " + describeCurrent()});
+    d.loc = cur().loc();
+    d.name = advance().text;
+    return d;
+}
+
+void Parser::parseDeclaratorTail(Declarator& d) {
+    while (match(TokenKind::LBracket)) {
+        if (check(TokenKind::RBracket)) d.arrayDimOmitted = true;
+        else d.arrayDims.push_back(parseExpression());
+        expect(TokenKind::RBracket);
+    }
+    if (match(TokenKind::Assign)) {
+        d.init = check(TokenKind::LBrace) ? parseInitList() : parseAssignment();
+    } else if (check(TokenKind::LParen)) {
+        advance();
+        d.hasCtorArgs = true;
+        d.ctorArgs = parseArgs(TokenKind::RParen);
+    } else if (check(TokenKind::LBrace)) {
+        advance();
+        d.hasCtorArgs = true;
+        d.braceInit = true;
+        d.ctorArgs = parseArgs(TokenKind::RBrace);
+    }
+}
+
+std::unique_ptr<DeclStmt> Parser::parseDeclRest(TypeSpec base, Declarator first) {
+    auto decl = std::make_unique<DeclStmt>(base.loc, std::move(base));
+    parseDeclaratorTail(first);
+    decl->declarators.push_back(std::move(first));
+    while (match(TokenKind::Comma)) {
+        Declarator d = parseDeclaratorHead();
+        parseDeclaratorTail(d);
+        decl->declarators.push_back(std::move(d));
+    }
+    expectSemicolon();
+    return decl;
+}
+
+void Parser::parseEnum(TranslationUnit& unit) {
+    advance();  // enum
+    match(TokenKind::KwClass) || match(TokenKind::KwStruct);
+    auto e = std::make_unique<EnumDecl>();
+    e->loc = cur().loc();
+    e->name = expectIdentifier("jméno výčtu", "enum name");
+    expect(TokenKind::LBrace);
+    while (!check(TokenKind::RBrace) && !atEnd()) {
+        e->values.push_back(expectIdentifier("hodnota výčtu", "enum value"));
+        if (!match(TokenKind::Comma)) break;
+    }
+    expect(TokenKind::RBrace);
+    expectSemicolon();
+    unit.enums.push_back(std::move(e));
+}
+
+void Parser::parseStruct(TranslationUnit& unit) {
+    bool isClass = advance().is(TokenKind::KwClass);
+    auto s = std::make_unique<StructDecl>();
+    s->isClass = isClass;
+    s->loc = cur().loc();
+    s->name = expectIdentifier("jméno struktury", "struct name");
+    if (match(TokenKind::Colon)) {
+        match(TokenKind::KwPublic) || match(TokenKind::KwPrivate) || match(TokenKind::KwProtected);
+        s->baseLoc = cur().loc();
+        s->baseName = expectIdentifier("jméno předka", "base class name");
+    }
+    expect(TokenKind::LBrace);
+    bool isPublic = !isClass;
+    while (!check(TokenKind::RBrace) && !atEnd()) {
+        try {
+            if (match(TokenKind::KwPublic) || match(TokenKind::KwPrivate) || match(TokenKind::KwProtected)) {
+                isPublic = prev().is(TokenKind::KwPublic);
+                expect(TokenKind::Colon);
+                continue;
+            }
+            if (match(TokenKind::Semicolon)) continue;
+            bool isVirtual = match(TokenKind::KwVirtual);
+            // konstruktor / destruktor
+            bool isDtor = false;
+            if (check(TokenKind::Tilde)) {
+                advance();
+                isDtor = true;
+            }
+            if (check(TokenKind::Identifier) && cur().text == s->name && peekTok().is(TokenKind::LParen)) {
+                auto fn = std::make_unique<FunctionDecl>();
+                fn->loc = cur().loc();
+                fn->name = advance().text;
+                fn->returnSpec.name = "void";
+                fn->isConstructor = !isDtor;
+                fn->isDestructor = isDtor;
+                fn->isVirtual = isVirtual;
+                fn->isPublic = isPublic;
+                parseParams(*fn);
+                if (match(TokenKind::Colon)) {
+                    do {
+                        FunctionDecl::MemberInit mi;
+                        mi.loc = cur().loc();
+                        mi.name = expectIdentifier("jméno členu", "member name");
+                        bool brace = check(TokenKind::LBrace);
+                        if (!brace) expect(TokenKind::LParen);
+                        else advance();
+                        mi.args = parseArgs(brace ? TokenKind::RBrace : TokenKind::RParen);
+                        fn->memberInits.push_back(std::move(mi));
+                    } while (match(TokenKind::Comma));
+                }
+                if (!match(TokenKind::Semicolon)) fn->body = parseBlock();
+                if (fn->body) s->methods.push_back(std::move(fn));
+                continue;
+            }
+            if (isDtor) fail(prev().loc(), "expected_identifier", {"očekáván destruktor ~" + s->name + "()",
+                                                                   "expected destructor ~" + s->name + "()"});
+            TypeSpec base = parseBaseType();
+            Declarator head = parseDeclaratorHead();
+            if (check(TokenKind::LParen)) {
+                TypeSpec ret = base;
+                ret.pointerDepth = head.pointerDepth;
+                ret.isRef = head.isRefDecl;
+                auto fn = parseFunctionRest(std::move(ret), head.name, head.loc);
+                if (fn) {
+                    fn->isVirtual = isVirtual;
+                    fn->isPublic = isPublic;
+                    s->methods.push_back(std::move(fn));
+                }
+                continue;
+            }
+            // členské proměnné
+            auto addField = [&](Declarator d) {
+                parseDeclaratorTail(d);
+                StructDecl::Field f;
+                f.typeSpec = base;
+                f.decl = std::move(d);
+                f.isPublic = isPublic;
+                s->fields.push_back(std::move(f));
+            };
+            addField(std::move(head));
+            while (match(TokenKind::Comma)) addField(parseDeclaratorHead());
+            expectSemicolon();
+        } catch (const ParseAbort&) {
+            if (errorCount_ >= kMaxErrors) throw;
+            syncStatement();
+        }
+    }
+    expect(TokenKind::RBrace);
+    if (!match(TokenKind::Semicolon))
+        report(missingLoc(), "missing_semicolon",
+               {"chybí středník ';' za definicí struktury", "missing semicolon ';' after struct definition"},
+               {"Na rozdíl od funkcí končí definice struct/class středníkem: };",
+                "Unlike functions, struct/class definitions end with a semicolon: };"});
+    unit.structs.push_back(std::move(s));
+}
+
+// ================================================================ příkazy
+
+std::unique_ptr<BlockStmt> Parser::parseBlock() {
+    auto block = std::make_unique<BlockStmt>(cur().loc());
+    expect(TokenKind::LBrace);
+    while (!check(TokenKind::RBrace) && !atEnd()) {
+        size_t before = pos_;
+        try {
+            block->body.push_back(parseStatement());
+        } catch (const ParseAbort&) {
+            if (errorCount_ >= kMaxErrors) throw;
+            syncStatement();
+        }
+        if (pos_ == before) advance();
+    }
+    expect(TokenKind::RBrace);
+    return block;
+}
+
+StmtPtr Parser::parseDeclarationStatement() {
+    TypeSpec base = parseBaseType();
+    Declarator head = parseDeclaratorHead();
+    return parseDeclRest(std::move(base), std::move(head));
+}
+
+StmtPtr Parser::parseStatement() {
+    SourceLoc loc = cur().loc();
+    switch (cur().kind) {
+    case TokenKind::LBrace: return parseBlock();
+    case TokenKind::Semicolon: advance(); return std::make_unique<SimpleStmt>(StmtKind::Empty, loc);
+    case TokenKind::KwIf: return parseIf();
+    case TokenKind::KwSwitch: return parseSwitch();
+    case TokenKind::KwFor: return parseFor();
+    case TokenKind::KwWhile: {
+        advance();
+        auto s = std::make_unique<WhileStmt>(StmtKind::While, loc);
+        expect(TokenKind::LParen);
+        s->cond = parseExpression();
+        expect(TokenKind::RParen);
+        s->body = parseStatement();
+        return s;
+    }
+    case TokenKind::KwDo: {
+        advance();
+        auto s = std::make_unique<WhileStmt>(StmtKind::DoWhile, loc);
+        s->body = parseStatement();
+        expect(TokenKind::KwWhile);
+        expect(TokenKind::LParen);
+        s->cond = parseExpression();
+        expect(TokenKind::RParen);
+        expectSemicolon();
+        return s;
+    }
+    case TokenKind::KwReturn: {
+        advance();
+        ExprPtr value;
+        if (!check(TokenKind::Semicolon))
+            value = check(TokenKind::LBrace) ? parseInitList() : parseExpression();
+        expectSemicolon();
+        return std::make_unique<ReturnStmt>(loc, std::move(value));
+    }
+    case TokenKind::KwBreak:
+    case TokenKind::KwContinue: {
+        StmtKind k = cur().is(TokenKind::KwBreak) ? StmtKind::Break : StmtKind::Continue;
+        advance();
+        expectSemicolon();
+        return std::make_unique<SimpleStmt>(k, loc);
+    }
+    case TokenKind::KwCase:
+    case TokenKind::KwDefault: {
+        auto c = std::make_unique<CaseStmt>(loc);
+        if (advance().is(TokenKind::KwCase)) c->value = parseConditional();
+        expect(TokenKind::Colon);
+        return c;
+    }
+    case TokenKind::KwUsing: {
+        advance();
+        expect(TokenKind::KwNamespace);
+        if (expectIdentifier("jméno jmenného prostoru", "namespace name") == "std") unit_->usingNamespaceStd = true;
+        expectSemicolon();
+        return std::make_unique<SimpleStmt>(StmtKind::Empty, loc);
+    }
+    case TokenKind::KwElse:
+        fail(loc, "else_without_if", {"'else' bez odpovídajícího 'if'", "'else' without a matching 'if'"},
+             {"Nemáš za podmínkou if navíc středník?", "Is there an extra semicolon after the if condition?"});
+    default: break;
+    }
+    if (isDeclarationStart()) return parseDeclarationStatement();
+    ExprPtr e = parseExpression();
+    expectSemicolon();
+    return std::make_unique<ExprStmt>(loc, std::move(e));
+}
+
+StmtPtr Parser::parseIf() {
+    auto s = std::make_unique<IfStmt>(cur().loc());
+    advance();
+    expect(TokenKind::LParen);
+    s->cond = parseExpression();
+    expect(TokenKind::RParen);
+    s->then = parseStatement();
+    if (match(TokenKind::KwElse)) s->otherwise = parseStatement();
+    return s;
+}
+
+StmtPtr Parser::parseSwitch() {
+    auto s = std::make_unique<SwitchStmt>(cur().loc());
+    advance();
+    expect(TokenKind::LParen);
+    s->cond = parseExpression();
+    expect(TokenKind::RParen);
+    if (!check(TokenKind::LBrace))
+        fail(missingLoc(), "expected_token", {"očekáváno '{' za switch", "expected '{' after switch"});
+    s->body = parseBlock();
+    return s;
+}
+
+StmtPtr Parser::parseFor() {
+    SourceLoc loc = cur().loc();
+    advance();
+    expect(TokenKind::LParen);
+    // range-based for: for (Typ x : kolekce)
+    if (isDeclarationStart()) {
+        size_t save = pos_;
+        TypeSpec base = parseBaseType();
+        Declarator head = parseDeclaratorHead();
+        if (match(TokenKind::Colon)) {
+            auto r = std::make_unique<RangeForStmt>(loc);
+            r->varType = std::move(base);
+            r->varType.pointerDepth = head.pointerDepth;
+            r->varType.isRef = head.isRefDecl;
+            r->varName = head.name;
+            r->varLoc = head.loc;
+            r->range = parseExpression();
+            expect(TokenKind::RParen);
+            r->body = parseStatement();
+            return r;
+        }
+        pos_ = save;
+    }
+    auto s = std::make_unique<ForStmt>(loc);
+    if (!match(TokenKind::Semicolon)) {
+        if (isDeclarationStart()) {
+            s->init = parseDeclarationStatement();
+        } else {
+            SourceLoc l = cur().loc();
+            ExprPtr e = parseExpression();
+            expectSemicolon();
+            s->init = std::make_unique<ExprStmt>(l, std::move(e));
+        }
+    }
+    if (!check(TokenKind::Semicolon)) s->cond = parseExpression();
+    expectSemicolon();
+    if (!check(TokenKind::RParen)) s->step = parseExpression();
+    expect(TokenKind::RParen);
+    s->body = parseStatement();
+    return s;
+}
+
+// ================================================================ výrazy
+
+std::vector<ExprPtr> Parser::parseArgs(TokenKind close) {
+    std::vector<ExprPtr> args;
+    if (!check(close)) {
+        do args.push_back(check(TokenKind::LBrace) ? parseInitList() : parseAssignment());
+        while (match(TokenKind::Comma));
+    }
+    expect(close);
+    return args;
+}
+
+ExprPtr Parser::parseInitList() {
+    auto list = std::make_unique<InitListExpr>(cur().loc());
+    expect(TokenKind::LBrace);
+    if (!check(TokenKind::RBrace)) {
+        do {
+            if (check(TokenKind::RBrace)) break;   // koncová čárka
+            list->elements.push_back(check(TokenKind::LBrace) ? parseInitList() : parseAssignment());
+        } while (match(TokenKind::Comma));
+    }
+    expect(TokenKind::RBrace);
+    list->loc = spanFrom(list->loc);
+    return list;
+}
+
+namespace {
+std::optional<Op> assignOp(TokenKind k) {
+    switch (k) {
+    case TokenKind::Assign: return Op::Assign;
+    case TokenKind::PlusAssign: return Op::AddAssign;
+    case TokenKind::MinusAssign: return Op::SubAssign;
+    case TokenKind::StarAssign: return Op::MulAssign;
+    case TokenKind::SlashAssign: return Op::DivAssign;
+    case TokenKind::PercentAssign: return Op::ModAssign;
+    case TokenKind::AmpAssign: return Op::AndAssign;
+    case TokenKind::PipeAssign: return Op::OrAssign;
+    case TokenKind::CaretAssign: return Op::XorAssign;
+    case TokenKind::LessLessAssign: return Op::ShlAssign;
+    case TokenKind::GreaterGreaterAssign: return Op::ShrAssign;
+    default: return std::nullopt;
+    }
+}
+
+struct BinInfo {
+    int prec;
+    Op op;
+};
+
+std::optional<BinInfo> binaryInfo(TokenKind k) {
+    switch (k) {
+    case TokenKind::PipePipe: return BinInfo{1, Op::Or};
+    case TokenKind::AmpAmp: return BinInfo{2, Op::And};
+    case TokenKind::Pipe: return BinInfo{3, Op::BitOr};
+    case TokenKind::Caret: return BinInfo{4, Op::BitXor};
+    case TokenKind::Amp: return BinInfo{5, Op::BitAnd};
+    case TokenKind::EqualEqual: return BinInfo{6, Op::Eq};
+    case TokenKind::BangEqual: return BinInfo{6, Op::Ne};
+    case TokenKind::Less: return BinInfo{7, Op::Lt};
+    case TokenKind::Greater: return BinInfo{7, Op::Gt};
+    case TokenKind::LessEqual: return BinInfo{7, Op::Le};
+    case TokenKind::GreaterEqual: return BinInfo{7, Op::Ge};
+    case TokenKind::LessLess: return BinInfo{8, Op::Shl};
+    case TokenKind::GreaterGreater: return BinInfo{8, Op::Shr};
+    case TokenKind::Plus: return BinInfo{9, Op::Add};
+    case TokenKind::Minus: return BinInfo{9, Op::Sub};
+    case TokenKind::Star: return BinInfo{10, Op::Mul};
+    case TokenKind::Slash: return BinInfo{10, Op::Div};
+    case TokenKind::Percent: return BinInfo{10, Op::Mod};
+    default: return std::nullopt;
+    }
+}
+} // namespace
+
+ExprPtr Parser::parseAssignment() {
+    ExprPtr lhs = parseConditional();
+    if (auto op = assignOp(cur().kind)) {
+        SourceLoc loc = cur().loc();
+        advance();
+        ExprPtr rhs = check(TokenKind::LBrace) ? parseInitList() : parseAssignment();
+        return std::make_unique<AssignExpr>(loc, *op, std::move(lhs), std::move(rhs));
+    }
+    return lhs;
+}
+
+ExprPtr Parser::parseConditional() {
+    ExprPtr cond = parseBinary(1);
+    if (check(TokenKind::Question)) {
+        SourceLoc loc = cur().loc();
+        advance();
+        ExprPtr a = parseAssignment();
+        expect(TokenKind::Colon);
+        ExprPtr b = parseConditional();
+        return std::make_unique<ConditionalExpr>(loc, std::move(cond), std::move(a), std::move(b));
+    }
+    return cond;
+}
+
+ExprPtr Parser::parseBinary(int minPrec) {
+    ExprPtr lhs = parseUnary();
+    for (;;) {
+        auto info = binaryInfo(cur().kind);
+        if (!info || info->prec < minPrec) return lhs;
+        SourceLoc opLoc = cur().loc();
+        advance();
+        ExprPtr rhs = parseBinary(info->prec + 1);
+        auto e = std::make_unique<BinaryExpr>(opLoc, info->op, std::move(lhs), std::move(rhs));
+        lhs = std::move(e);
+    }
+}
+
+ExprPtr Parser::parseUnary() {
+    SourceLoc loc = cur().loc();
+    auto unary = [&](Op op) {
+        advance();
+        ExprPtr operand = parseUnary();
+        return std::make_unique<UnaryExpr>(ExprKind::Unary, loc, op, std::move(operand));
+    };
+    switch (cur().kind) {
+    case TokenKind::Minus: return unary(Op::Neg);
+    case TokenKind::Plus: return unary(Op::Plus);
+    case TokenKind::Bang: return unary(Op::Not);
+    case TokenKind::Tilde: return unary(Op::BitNot);
+    case TokenKind::PlusPlus: return unary(Op::PreInc);
+    case TokenKind::MinusMinus: return unary(Op::PreDec);
+    case TokenKind::Star: return unary(Op::Deref);
+    case TokenKind::Amp: return unary(Op::AddressOf);
+    case TokenKind::KwNew: {
+        advance();
+        auto n = std::make_unique<NewExpr>(loc, parseBaseType());
+        while (match(TokenKind::Star)) n->typeSpec.pointerDepth++;
+        if (match(TokenKind::LBracket)) {
+            n->arraySize = parseExpression();
+            expect(TokenKind::RBracket);
+        } else if (match(TokenKind::LParen)) {
+            n->args = parseArgs(TokenKind::RParen);
+        } else if (match(TokenKind::LBrace)) {
+            n->args = parseArgs(TokenKind::RBrace);
+        }
+        n->loc = spanFrom(loc);
+        return n;
+    }
+    case TokenKind::KwDelete: {
+        advance();
+        bool isArray = false;
+        if (match(TokenKind::LBracket)) {
+            expect(TokenKind::RBracket);
+            isArray = true;
+        }
+        ExprPtr operand = parseUnary();
+        return std::make_unique<DeleteExpr>(loc, std::move(operand), isArray);
+    }
+    case TokenKind::LParen: {
+        // C-style přetypování: (double)x
+        if (isTypeKeyword(peekTok().kind) ||
+            (peekTok().is(TokenKind::Identifier) && isKnownType(peekTok().text) &&
+             !peekTok(2).is(TokenKind::ColonColon))) {
+            size_t save = pos_;
+            advance();
+            auto t = tryParseType(true);
+            if (t && match(TokenKind::RParen) && !check(TokenKind::LBrace)) {
+                ExprPtr operand = parseUnary();
+                return std::make_unique<CastExpr>(loc, std::move(*t), std::move(operand));
+            }
+            pos_ = save;
+        }
+        break;
+    }
+    default: break;
+    }
+    return parsePostfix(parsePrimary());
+}
+
+ExprPtr Parser::parsePostfix(ExprPtr e) {
+    for (;;) {
+        SourceLoc loc = cur().loc();
+        if (match(TokenKind::LParen)) {
+            auto call = std::make_unique<CallExpr>(e->loc, std::move(e));
+            call->args = parseArgs(TokenKind::RParen);
+            call->loc = spanFrom(call->callee->loc);
+            e = std::move(call);
+        } else if (check(TokenKind::Dot) || check(TokenKind::Arrow)) {
+            bool arrow = advance().is(TokenKind::Arrow);
+            SourceLoc nameLoc = cur().loc();
+            std::string name = expectIdentifier("jméno členu", "member name");
+            e = std::make_unique<MemberExpr>(nameLoc, std::move(e), std::move(name), arrow);
+        } else if (match(TokenKind::LBracket)) {
+            ExprPtr index = parseExpression();
+            expect(TokenKind::RBracket);
+            e = std::make_unique<IndexExpr>(loc, std::move(e), std::move(index));
+        } else if (check(TokenKind::PlusPlus) || check(TokenKind::MinusMinus)) {
+            Op op = advance().is(TokenKind::PlusPlus) ? Op::PostInc : Op::PostDec;
+            e = std::make_unique<UnaryExpr>(ExprKind::Postfix, loc, op, std::move(e));
+        } else {
+            return e;
+        }
+    }
+}
+
+ExprPtr Parser::parseLambda() {
+    auto lambda = std::make_unique<LambdaExpr>(cur().loc());
+    expect(TokenKind::LBracket);
+    while (!check(TokenKind::RBracket) && !atEnd()) {
+        if (match(TokenKind::Assign)) {
+            lambda->captureAllByValue = true;
+        } else if (check(TokenKind::Amp) && !peekTok().is(TokenKind::Identifier)) {
+            advance();
+            lambda->captureAllByRef = true;
+        } else {
+            LambdaExpr::Capture c;
+            c.byRef = match(TokenKind::Amp);
+            c.loc = cur().loc();
+            c.name = expectIdentifier("jméno zachycené proměnné", "captured variable name");
+            lambda->captures.push_back(std::move(c));
+        }
+        if (!match(TokenKind::Comma)) break;
+    }
+    expect(TokenKind::RBracket);
+    auto fn = std::make_unique<FunctionDecl>();
+    fn->loc = lambda->loc;
+    fn->name = "<lambda>";
+    if (check(TokenKind::LParen)) parseParams(*fn);
+    if (match(TokenKind::Arrow)) fn->returnSpec = parseFullType();
+    else fn->returnSpec.name = "auto";
+    fn->body = parseBlock();
+    fn->lambda = lambda.get();
+    lambda->function = std::move(fn);
+    return lambda;
+}
+
+ExprPtr Parser::parsePrimary() {
+    const Token& t = cur();
+    SourceLoc loc = t.loc();
+    switch (t.kind) {
+    case TokenKind::IntLiteral: {
+        auto e = std::make_unique<LiteralExpr>(ExprKind::IntLit, loc);
+        e->value = Value::fromInt(static_cast<std::int32_t>(t.intValue));
+        advance();
+        return e;
+    }
+    case TokenKind::DoubleLiteral: {
+        auto e = std::make_unique<LiteralExpr>(ExprKind::DoubleLit, loc);
+        e->value = Value::fromDouble(t.doubleValue);
+        advance();
+        return e;
+    }
+    case TokenKind::KwTrue:
+    case TokenKind::KwFalse: {
+        auto e = std::make_unique<LiteralExpr>(ExprKind::BoolLit, loc);
+        e->value = Value::fromBool(t.kind == TokenKind::KwTrue);
+        advance();
+        return e;
+    }
+    case TokenKind::CharLiteral: {
+        auto e = std::make_unique<LiteralExpr>(ExprKind::CharLit, loc);
+        e->value = Value::fromChar(static_cast<char>(t.intValue));
+        advance();
+        return e;
+    }
+    case TokenKind::StringLiteral: {
+        auto e = std::make_unique<LiteralExpr>(ExprKind::StringLit, loc);
+        std::string text = t.text;
+        advance();
+        // sousední literály se spojí: "a" "b"
+        while (check(TokenKind::StringLiteral)) text += advance().text;
+        e->value = Value::fromString(std::move(text));
+        e->loc = spanFrom(loc);
+        return e;
+    }
+    case TokenKind::KwNullptr:
+        advance();
+        return std::make_unique<LiteralExpr>(ExprKind::Nullptr, loc);
+    case TokenKind::KwThis:
+        advance();
+        return std::make_unique<ThisExpr>(loc);
+    case TokenKind::LParen: {
+        advance();
+        ExprPtr e = parseExpression();
+        expect(TokenKind::RParen);
+        return e;
+    }
+    case TokenKind::LBracket: return parseLambda();
+    case TokenKind::LBrace: return parseInitList();
+    case TokenKind::KwStaticCast: {
+        advance();
+        expect(TokenKind::Less);
+        TypeSpec target = parseFullType();
+        closeTemplateAngle();
+        expect(TokenKind::LParen);
+        ExprPtr operand = parseExpression();
+        expect(TokenKind::RParen);
+        return std::make_unique<CastExpr>(loc, std::move(target), std::move(operand));
+    }
+    default: break;
+    }
+    if (isTypeKeyword(t.kind)) {
+        // funkční přetypování: int(x), double(y)
+        TypeSpec target = parseBaseType();
+        if (match(TokenKind::LParen)) {
+            ExprPtr operand = parseExpression();
+            expect(TokenKind::RParen);
+            return std::make_unique<CastExpr>(loc, std::move(target), std::move(operand));
+        }
+        fail(cur().loc(), "expected_token",
+             {"očekáváno '(' za jménem typu '" + target.name + "'", "expected '(' after type name '" + target.name + "'"});
+    }
+    if (t.kind == TokenKind::Identifier) {
+        if (isStdTypeAhead() && (peekTok(2).text == "vector" || peekTok(2).text == "function" ||
+                                 peekTok(3).is(TokenKind::LBrace))) {
+            // std::vector<int>{1, 2} / std::string{"x"}
+            TypeSpec type = parseBaseType();
+            if (match(TokenKind::LBrace)) {
+                auto b = std::make_unique<BraceInitExpr>(loc, std::move(type));
+                b->args = parseArgs(TokenKind::RBrace);
+                return b;
+            }
+            if (match(TokenKind::LParen)) {
+                auto b = std::make_unique<BraceInitExpr>(loc, std::move(type));
+                b->args = parseArgs(TokenKind::RParen);
+                return b;
+            }
+            fail(cur().loc(), "expected_token", {"očekáváno '(' nebo '{'", "expected '(' or '{'"});
+        }
+        std::vector<std::string> parts{advance().text};
+        while (check(TokenKind::ColonColon) && peekTok().is(TokenKind::Identifier)) {
+            advance();
+            parts.push_back(advance().text);
+        }
+        auto name = std::make_unique<NameExpr>(spanFrom(loc), std::move(parts));
+        if (check(TokenKind::LBrace) && name->parts.size() == 1 && isKnownType(name->parts[0])) {
+            TypeSpec type;
+            type.loc = name->loc;
+            type.name = name->parts[0];
+            advance();
+            auto b = std::make_unique<BraceInitExpr>(name->loc, std::move(type));
+            b->args = parseArgs(TokenKind::RBrace);
+            return b;
+        }
+        return name;
+    }
+    fail(t.loc(), "expected_expression",
+         {"očekáván výraz, nalezeno " + describeCurrent(), "expected an expression, found " + describeCurrent()});
+}
+
+} // namespace
+
+const char* opSpelling(Op op) {
+    switch (op) {
+    case Op::Neg: case Op::Sub: return "-";
+    case Op::Plus: case Op::Add: return "+";
+    case Op::Not: return "!";
+    case Op::BitNot: return "~";
+    case Op::PreInc: case Op::PostInc: return "++";
+    case Op::PreDec: case Op::PostDec: return "--";
+    case Op::Deref: case Op::Mul: return "*";
+    case Op::AddressOf: case Op::BitAnd: return "&";
+    case Op::Div: return "/";
+    case Op::Mod: return "%";
+    case Op::Lt: return "<";
+    case Op::Gt: return ">";
+    case Op::Le: return "<=";
+    case Op::Ge: return ">=";
+    case Op::Eq: return "==";
+    case Op::Ne: return "!=";
+    case Op::And: return "&&";
+    case Op::Or: return "||";
+    case Op::BitOr: return "|";
+    case Op::BitXor: return "^";
+    case Op::Shl: return "<<";
+    case Op::Shr: return ">>";
+    case Op::Assign: return "=";
+    case Op::AddAssign: return "+=";
+    case Op::SubAssign: return "-=";
+    case Op::MulAssign: return "*=";
+    case Op::DivAssign: return "/=";
+    case Op::ModAssign: return "%=";
+    case Op::AndAssign: return "&=";
+    case Op::OrAssign: return "|=";
+    case Op::XorAssign: return "^=";
+    case Op::ShlAssign: return "<<=";
+    case Op::ShrAssign: return ">>=";
+    }
+    return "?";
+}
+
+std::unique_ptr<TranslationUnit> parseSource(const std::string& source, Language language,
+                                             std::vector<Diagnostic>& diagnostics,
+                                             const std::set<std::string>& knownTypes) {
+    Lexer lexer(source, language, diagnostics);
+    std::vector<Token> tokens = lexer.tokenize();
+    Parser parser(std::move(tokens), language, diagnostics, knownTypes);
+    return parser.parseUnit();
+}
+
+} // namespace cpplite::detail

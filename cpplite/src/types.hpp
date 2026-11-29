@@ -1,0 +1,162 @@
+#pragma once
+
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace cpplite::detail {
+
+struct Type;
+using TypeRef = std::shared_ptr<const Type>;
+
+struct StructInfo;
+struct EnumInfo;
+struct HostClassInfo;
+
+// Statický typ výrazu / proměnné. Instance jsou kanonické (TypeTable), takže
+// dva typy jsou stejné právě tehdy, když jsou stejné ukazatele.
+struct Type {
+    enum class Kind {
+        Error,      // typ po chybě – potlačuje navazující chyby
+        Void,
+        Int,
+        Double,
+        Bool,
+        Char,
+        String,     // std::string
+        Enum,       // enum class
+        Struct,     // struct/class (vestavěné i vlastní)
+        HostClass,  // herní objekt (Mage, World, Enemy, Target)
+        Pointer,    // T*
+        Array,      // T[N]
+        Vector,     // std::vector<T>
+        Null,       // typ literálu nullptr
+        Function,   // lambda / funkce
+        TypeParam,  // parametr šablony (před instanciací)
+    };
+
+    Kind kind = Kind::Error;
+    std::string name;          // zobrazované jméno, např. "int", "Enemy*", "std::vector<int>"
+    TypeRef elem;              // Pointer/Array/Vector: typ prvku
+    int arraySize = 0;         // Array
+    const EnumInfo* enumInfo = nullptr;
+    StructInfo* structInfo = nullptr;
+    const HostClassInfo* hostInfo = nullptr;
+    TypeRef ret;               // Function
+    std::vector<TypeRef> params;
+
+    bool is(Kind k) const { return kind == k; }
+    bool isError() const { return kind == Kind::Error; }
+    bool isArithmetic() const {
+        return kind == Kind::Int || kind == Kind::Double || kind == Kind::Bool || kind == Kind::Char;
+    }
+    bool isIntegral() const { return kind == Kind::Int || kind == Kind::Bool || kind == Kind::Char; }
+    bool isPointerLike() const { return kind == Kind::Pointer || kind == Kind::Null; }
+    bool isHostPointer() const;   // Enemy*, Target* – neprůhledný handle herního objektu
+    bool isScalar() const { return isArithmetic() || kind == Kind::Enum || isPointerLike(); }
+};
+
+struct EnumInfo {
+    std::string name;
+    std::vector<std::string> values;
+    int find(const std::string& v) const {
+        for (size_t i = 0; i < values.size(); ++i)
+            if (values[i] == v) return static_cast<int>(i);
+        return -1;
+    }
+};
+
+struct FunctionDecl;
+
+struct FieldInfo {
+    std::string name;
+    TypeRef type;
+    bool isPublic = true;
+    bool isConst = false;
+    struct Expr* defaultInit = nullptr;   // vlastní struktury: inicializátor v deklaraci
+};
+
+// Nativní metoda vestavěné struktury (např. Vec2::length) nebo herního objektu.
+struct NativeMethod {
+    std::string name;
+    TypeRef ret;
+    std::vector<TypeRef> params;
+    std::string hostName;     // "Mage.shoot" – volá se přes HostApi
+    int nativeId = -1;        // >= 0: implementováno přímo v interpretu
+};
+
+struct StructInfo {
+    std::string name;
+    bool isClass = false;           // class (výchozí private) vs. struct
+    bool builtin = false;
+    std::vector<FieldInfo> fields;  // včetně zděděných (base první)
+    std::vector<NativeMethod> nativeMethods;
+    std::vector<FunctionDecl*> methods;       // uživatelské metody
+    std::vector<FunctionDecl*> constructors;
+    FunctionDecl* destructor = nullptr;
+    StructInfo* base = nullptr;
+    bool polymorphic = false;       // má virtuální metody
+    std::shared_ptr<const std::vector<std::string>> fieldNames;
+
+    int findField(const std::string& n) const {
+        for (size_t i = 0; i < fields.size(); ++i)
+            if (fields[i].name == n) return static_cast<int>(i);
+        return -1;
+    }
+    bool derivesFrom(const StructInfo* other) const {
+        for (const StructInfo* s = this; s; s = s->base)
+            if (s == other) return true;
+        return false;
+    }
+};
+
+struct HostClassInfo {
+    std::string name;
+    std::vector<NativeMethod> methods;
+};
+
+class TypeTable {
+public:
+    TypeTable();
+
+    TypeRef error() const { return error_; }
+    TypeRef voidType() const { return void_; }
+    TypeRef intType() const { return int_; }
+    TypeRef doubleType() const { return double_; }
+    TypeRef boolType() const { return bool_; }
+    TypeRef charType() const { return char_; }
+    TypeRef stringType() const { return string_; }
+    TypeRef nullType() const { return null_; }
+
+    TypeRef pointerTo(const TypeRef& elem);
+    TypeRef arrayOf(const TypeRef& elem, int size);
+    TypeRef vectorOf(const TypeRef& elem);
+    TypeRef functionType(const TypeRef& ret, const std::vector<TypeRef>& params);
+    TypeRef typeParam(const std::string& name);
+
+    TypeRef addEnum(std::unique_ptr<EnumInfo> info);
+    TypeRef addStruct(std::unique_ptr<StructInfo> info);
+    TypeRef addHostClass(std::unique_ptr<HostClassInfo> info);
+
+    // Pojmenovaný typ (enum/struct/herní třída) nebo nullptr.
+    TypeRef findNamed(const std::string& name) const;
+
+private:
+    TypeRef make(Type::Kind kind, std::string name);
+    TypeRef intern(Type t);
+
+    TypeRef error_, void_, int_, double_, bool_, char_, string_, null_;
+    std::map<std::string, TypeRef> derived_;   // klíč = zobrazované jméno
+    std::map<std::string, TypeRef> named_;
+    std::vector<std::unique_ptr<EnumInfo>> enums_;
+    std::vector<std::unique_ptr<StructInfo>> structs_;
+    std::vector<std::unique_ptr<HostClassInfo>> hostClasses_;
+};
+
+// Jde hodnotu typu `from` implicitně převést na `to`? (C++ pravidla zjednodušená)
+bool isImplicitlyConvertible(const TypeRef& from, const TypeRef& to);
+// Cena konverze pro výběr přetížení: 0 = přesná shoda, 1 = povýšení, 2 = konverze, -1 = nelze.
+int conversionCost(const TypeRef& from, const TypeRef& to);
+
+} // namespace cpplite::detail
