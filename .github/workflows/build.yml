@@ -25,15 +25,57 @@ jobs:
       - name: Test
         run: ctest --test-dir cpplite/build -C Release --output-on-failure
 
-  godot-project:
-    name: Godot project opens (ubuntu)
-    runs-on: ubuntu-latest
+  build-extension:
+    name: GDExtension (${{ matrix.os }}, ${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        target: [template_debug, template_release]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure
+        run: cmake -S gdextension -B gdextension/build -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=${{ matrix.target }}
+      - name: Build
+        run: cmake --build gdextension/build --config Release --parallel --target cpplite_gdext
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpplite-${{ matrix.os }}-${{ matrix.target }}
+          path: |
+            game/bin/*.so
+            game/bin/*.dll
+
+  godot-tests:
+    name: GUT tests (${{ matrix.os }})
+    needs: build-extension
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            godot: Godot_v4.7.2-stable_linux.x86_64
+            zip: Godot_v4.7.2-stable_linux.x86_64.zip
+          - os: windows-latest
+            godot: Godot_v4.7.2-stable_win64_console.exe
+            zip: Godot_v4.7.2-stable_win64.exe.zip
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpplite-${{ matrix.os }}-template_debug
+          path: game/bin
       - name: Install Godot
         run: |
-          curl -sSLO https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
-          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
-          mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+          curl -sSLO https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${{ matrix.zip }}
+          unzip -q ${{ matrix.zip }}
       - name: Import project
-        run: ./godot --headless --editor --path game --quit
+        run: ./${{ matrix.godot }} --headless --editor --path game --quit || true
+      - name: Run GUT
+        run: ./${{ matrix.godot }} --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit

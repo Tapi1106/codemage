@@ -6,3 +6,6 @@
 - M1: veřejné API (`cpplite.hpp`, `value.hpp`), lexer (15 testů) → parser (28) → sema + interpret (150);
   testy psané napřed po komponentách. Clang+ASan/UBSan bez nálezů.
 - Context7 mimo kvótu → API godot-cpp ověřeno z primárních zdrojů (tag 10.0.0-stable).
+- M2: godot-cpp 10.0.0 build přes CMake (API 4.7), `CppLiteRuntime`, Value↔Variant,
+  host volání přes `Callable.callv`. GUT 9.7.1 (release pro Godot 4.7). 14/14 GUT testů,
+  screenshot konzole potvrzuje `3`.

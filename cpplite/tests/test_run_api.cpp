@@ -209,3 +209,45 @@ TEST_CASE("Event enum is available") {
 }
 
 } // TEST_SUITE
+
+TEST_SUITE("run: host interop") {
+
+TEST_CASE("host may pass game objects as integer ids") {
+    MockHost host;
+    auto r = runOk("int cast(Mage& me) { return me.hp(); }", "cast", {Value::fromInt(7)}, &host);
+    REQUIRE(host.calls.size() == 1);
+    CHECK(host.calls[0].args[0].kind() == Value::Kind::Object);
+    CHECK(host.calls[0].args[0].handle() == 7);
+}
+
+TEST_CASE("host may return enemy pointers as integer ids") {
+    struct IntHost : MockHost {
+        Value call(const std::string& fn, const std::vector<Value>& args) override {
+            if (fn == "World.nearestEnemy") return Value::fromInt(0);
+            return MockHost::call(fn, args);
+        }
+    } host;
+    auto r = runOk("bool cast(World& w) { Enemy* e = w.nearestEnemy(); return e == nullptr; }", "cast", {world()}, &host);
+    CHECK(r.returnValue.asBool());
+}
+
+TEST_CASE("host may return enums as integers") {
+    struct IntHost : MockHost {
+        Value call(const std::string& fn, const std::vector<Value>& args) override {
+            if (fn == "Enemy.weakness") return Value::fromInt(1);
+            return MockHost::call(fn, args);
+        }
+    } host;
+    auto r = runOk("bool cast(World& w) { return w.nearestEnemy()->weakness() == Element::Fire; }", "cast", {world()}, &host);
+    CHECK(r.returnValue.asBool());
+}
+
+TEST_CASE("tokenDiff counts changed tokens") {
+    CHECK(tokenDiff("s.hit = true;", "s.hit = true;") == 0);
+    CHECK(tokenDiff("s.hit = true;", "s.hit = false;") == 1);
+    CHECK(tokenDiff("s.damage = 40;", "s.damage = -40;") == 1);
+    CHECK(tokenDiff("s.target = target;", "s.target = caster;") == 1);
+    CHECK(tokenDiff("a = 1;", "a  =   1 ;  // komentář") == 0);
+}
+
+} // TEST_SUITE

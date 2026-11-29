@@ -64,3 +64,9 @@ lokální proměnné po skončení bloku. Halda (`new`) se počítá zvlášť k
 ## D-013 – Herní ukazatele `Enemy*` jako handly · 2026-11-29 · přijato
 `Enemy*`/`Target*` nejsou ukazatele do simulované paměti, ale `Value::Object` s handlem
 (0 = nullptr). Dereference null handle = Segfault (herní mechanika „kouzlo vybuchne v ruce“).
+
+## D-014 – Rozhraní CppLiteRuntime ↔ GDScript · 2026-11-29 · přijato
+Herní objekty (Mage/World/Enemy/Target) se z/do GDScriptu předávají jako **int ID**
+(0 = nullptr), enumy jako int, Vec2 jako Vector2, struktury jako Dictionary s klíčem `_type`.
+Hostitel = jeden `Callable(fn: String, args: Array) -> Variant`; chybu hlásí vrácením
+`{"_error": "…"}`. Interpret převádí čísla na handly podle očekávaného typu.

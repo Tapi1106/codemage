@@ -935,11 +935,14 @@ Value convertValue(const Value& v, const TypeRef& to) {
     case K::Pointer:
         if (to->isHostPointer()) {
             if (v.kind() == Value::Kind::Pointer) return Value::object(to->elem->name, 0);
+            // hostitel (GDScript) předává herní objekty jako celočíselné ID
+            if (v.isNumeric() || v.isVoid()) return Value::object(to->elem->name, v.isVoid() ? 0 : v.asInt());
             return v;
         }
         return v;
     case K::HostClass:
         if (v.kind() == Value::Kind::Pointer) return Value::object(to->name, 0);
+        if (v.isNumeric()) return Value::object(to->name, v.asInt());
         return v;
     case K::Vector:
         if (v.kind() == Value::Kind::Aggregate && to->elem) {

@@ -5,6 +5,7 @@ config_version=5
 
 config/name="CodeMage"
 config/description="2.5D pixel-art RPG, ve kterém kouzla píšeš v C++."
+run/main_scene="res://scenes/main/code_console.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]
