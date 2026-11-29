@@ -573,7 +573,7 @@ def main() -> None:
     for old in qdir.glob("*.json"):
         old.unlink()
     for q in QUESTS:
-        (qdir / f"{q['id']}.json").write_text(json.dumps(q, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (qdir / f"{q['id']}.json").write_text(json.dumps(q, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     entries = []
     for cid, title, text, example, mistake, quests in CODEX:
         entries.append({"id": cid, "title_key": tr(f"codex.{cid}.title", *title), "text_key": tr(f"codex.{cid}.text", *text),
@@ -591,8 +591,8 @@ def main() -> None:
             d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
         entries.append(d)
     cdir = GAME / "data" / "codex"
-    (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name, prefix in (("quests.csv", ("quest.", "hint.")), ("codex.csv", ("codex.",))):
         with open(GAME / "data" / "translations" / name, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
@@ -604,4 +604,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import sys as _sys
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
     main()

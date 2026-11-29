@@ -35,3 +35,13 @@ docs/reference/*.jpg
 docs/reference/screenshots/
 docs/reference/trailer/
 docs/screenshots/style_compare.png
+
+# Windows / MSVC / MinGW
+*.obj
+*.ilk
+*.exe
+desktop.ini
+# stažené artefakty CI (tools/fetch_gdextension.*)
+.ci-artifacts/
+# lokální nastavení Claude Code
+.claude/settings.local.json

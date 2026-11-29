@@ -81,7 +81,7 @@ def build_all() -> list[str]:
     for el in ELEMENT_ORDER:
         rows.append([bolt(f) if el == "lightning" else orb(el, f) for f in range(4)])
     sheet(rows).save(out("sprites/effects/projectiles.png"))
-    out("sprites/effects/projectiles.json").write_text(json.dumps({"frame_size": [8, 8], "elements": ELEMENT_ORDER, "frames": 4}))
+    out("sprites/effects/projectiles.json").write_text(json.dumps({"frame_size": [8, 8], "elements": ELEMENT_ORDER, "frames": 4}), encoding="utf-8", newline="\n")
     sparks = sheet([[spark(ELEMENTS[el][1]) for el in ELEMENT_ORDER]])
     sparks.save(out("sprites/effects/sparks.png"))
     shield = sheet([[ring("cyan", r) for r in (10, 11, 12, 11)]])

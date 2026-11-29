@@ -72,6 +72,7 @@ func _ready() -> void:
 
 	_summary = Label.new()
 	_summary.name = "Summary"
+	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # dlouhý řádek nesmí roztáhnout okno
 	_summary.mouse_filter = Control.MOUSE_FILTER_STOP
 	_summary.add_theme_color_override("font_color", UiTheme.ACCENT)
 	_summary.add_theme_font_size_override("font_size", 26)
@@ -96,6 +97,9 @@ func _ready() -> void:
 	buttons.add_child(close_b)
 	_info = Label.new()
 	_info.add_theme_color_override("font_color", UiTheme.DIM)
+	_info.clip_text = true
+	_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info.custom_minimum_size = Vector2(120, 0)
 	buttons.add_child(_info)
 
 	var help := RichTextLabel.new()

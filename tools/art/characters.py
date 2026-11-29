@@ -402,7 +402,7 @@ def build_character(name: str, look: Look) -> dict:
             row += 1
     img = sheet(rows)
     img.save(out(f"sprites/characters/{name}.png"))
-    out(f"sprites/characters/{name}.json").write_text(json.dumps(meta, indent=2))
+    out(f"sprites/characters/{name}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
     return meta
 
 

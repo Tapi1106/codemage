@@ -75,7 +75,7 @@ func test_palette_respects_phase() -> void:
 	cp.refresh_palette()
 	await wait_process_frames(1)
 	var texts: Array = cp._palette.get_children().filter(func(c): return not c.is_queued_for_deletion()).map(func(b): return b.text)
-	assert_true(texts.has("+ krabička int"))
+	assert_true(texts.has("+ int"))
 	assert_false(texts.has("+ for"), "cykly se ve fázi 1 neukazují")
 
 

@@ -247,7 +247,7 @@ def build_all() -> list[str]:
         tile.save(out(f"textures/tiles/{name}.png"))
         meta["tiles"][name] = [i % cols, i // cols]
     atlas.save(out("textures/tiles_atlas.png"))
-    out("textures/tiles_atlas.json").write_text(json.dumps(meta, indent=2))
+    out("textures/tiles_atlas.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
     shadow_blob().save(out("textures/shadow.png"))
     noise_texture().save(out("textures/noise.png"))
     save_palette_png(out("palette.png"))

@@ -304,7 +304,7 @@ def _write(name: str, rows: list[list[Image.Image]], size: int) -> None:
     for i, (anim, (count, fps, loop)) in enumerate(ANIMS.items()):
         meta["animations"][anim] = {"row": i, "frames": count, "fps": fps, "loop": loop}
     sheet(rows).save(out(f"sprites/enemies/{name}.png"))
-    out(f"sprites/enemies/{name}.json").write_text(json.dumps(meta, indent=2))
+    out(f"sprites/enemies/{name}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
 
 
 def build_all() -> list[str]:

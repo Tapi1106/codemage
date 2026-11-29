@@ -20,7 +20,7 @@ GAME = pathlib.Path(__file__).resolve().parents[2] / "game"
 def write(rel: str, data) -> None:
     p = GAME / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------- tooltipy (§5)
@@ -532,4 +532,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import sys as _sys
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
     main()

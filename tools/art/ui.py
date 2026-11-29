@@ -164,7 +164,7 @@ def build_all() -> list[str]:
         files[f"ui/button_{st}.png"] = button(st)
     for path, img in files.items():
         img.save(out(path))
-    out("ui/ui.json").write_text(json.dumps({"nine_slice_margin": M, "size": S}))
+    out("ui/ui.json").write_text(json.dumps({"nine_slice_margin": M, "size": S}), encoding="utf-8", newline="\n")
     return list(files)
 
 

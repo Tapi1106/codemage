@@ -79,3 +79,44 @@ jobs:
         run: ./${{ matrix.godot }} --headless --editor --path game --quit || true
       - name: Run GUT
         run: ./${{ matrix.godot }} --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit
+
+  # Ověření práce na Windows (docs/SETUP_WINDOWS.md): konce řádků po checkoutu, generátory assetů a dat
+  # pod Windows a stažení GDExtension skriptem tools/fetch_gdextension.ps1.
+  windows-setup:
+    name: Windows setup check
+    runs-on: windows-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Line endings are LF after checkout
+        shell: bash
+        run: |
+          if grep -rlI $'\r' game/scripts game/data cpplite/src tools --include='*.gd' --include='*.json' --include='*.cpp' --include='*.py' --include='*.sh'; then
+            echo "CRLF found"; exit 1
+          fi
+      - name: Install Python packages
+        run: python -m pip install -r tools/art/requirements.txt
+      - name: Generate assets (tools/art/build_all.py)
+        run: python tools/art/build_all.py
+      - name: Generate data and maps
+        run: |
+          python tools/data/region1_content.py
+          python tools/data/onboarding_content.py
+          python tools/maps/build_maps.py
+      - name: Generated text data identical to the repository
+        shell: bash
+        run: |
+          git diff --stat
+          git diff --exit-code -- game/data game/assets/sprites/*/*.json game/assets/fonts/*.fnt
+      - name: Fetch GDExtension from CI (tools/fetch_gdextension.ps1)
+        shell: pwsh
+        run: |
+          ./tools/fetch_gdextension.ps1
+          if (-not (Test-Path game/bin/libcpplite.windows.template_debug.x86_64.dll)) { throw "dll missing" }

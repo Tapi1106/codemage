@@ -31,7 +31,7 @@ var _timer: Timer
 var _tip: PanelContainer
 var _tip_label: Label
 var _explain: Label
-var _palette: HFlowContainer
+var _palette: HBoxContainer
 var _tools: HBoxContainer
 var _history_btn: Button
 # zamčený kód s okénky: pevné úseky a okénka (index i = okénko mezi segments[i] a segments[i+1])
@@ -64,10 +64,10 @@ const ELEMENTS := [["Arcane", "arkánní – čistá magie"], ["Fire", "oheň �
 	["Lightning", "blesk – přeskočí na dalšího"], ["Earth", "země – odhodí"]]
 ## Paleta dílků: [fáze, popisek, vložený text]. Zobrazují se jen odemčené (princip 1: neukazuj neznámé).
 const SNIPPETS := [
-	[1, "krabička int", "int jmeno = 0;"], [1, "krabička double", "double jmeno = 0.0;"],
+	[1, "int", "int jmeno = 0;"], [1, "double", "double jmeno = 0.0;"],
 	[1, "výstřel", "me.shoot(Element::Fire, me.facing(), 5);"], [1, "return", "return 0;"],
 	[1, "print", "print(\"text\");"], [2, "if", "if (podminka) {\n    \n}"],
-	[2, "if / else", "if (podminka) {\n    \n} else {\n    \n}"],
+	[2, "if/else", "if (podminka) {\n    \n} else {\n    \n}"],
 	[3, "for", "for (int i = 0; i < 3; i++) {\n    \n}"], [3, "while", "while (podminka) {\n    \n}"],
 	[4, "funkce", "int jmeno(int x) {\n    return x;\n}"],
 ]
@@ -85,10 +85,17 @@ func _ready() -> void:
 	_tools = HBoxContainer.new()
 	_tools.add_theme_constant_override("separation", 8)
 	add_child(_tools)
-	_palette = HFlowContainer.new()
-	_palette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_palette.add_theme_constant_override("h_separation", 6)
-	_tools.add_child(_palette)
+	# paleta dílků v jednom řádku (při nedostatku místa se posouvá, nezalamuje)
+	var pscroll := ScrollContainer.new()
+	pscroll.name = "PaletteScroll"
+	pscroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pscroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	pscroll.custom_minimum_size = Vector2(0, 40)
+	_tools.add_child(pscroll)
+	_palette = HBoxContainer.new()
+	_palette.add_theme_constant_override("separation", 4)
+	pscroll.add_child(_palette)
 	var explain_btn := _tool_button("Vysvětli řádek" if Loc.language == "cs" else "Explain line", explain_current_line)
 	explain_btn.name = "ExplainButton"
 	_history_btn = _tool_button("↶ Předchozí pokus" if Loc.language == "cs" else "↶ Previous attempt", restore_previous)
@@ -580,7 +587,7 @@ func refresh_palette() -> void:
 		b.text = "+ " + str(s[1])
 		b.add_theme_font_size_override("font_size", 17)
 		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = str(s[2])
+		b.tooltip_text = ("Vloží: " if Loc.language == "cs" else "Inserts: ") + str(s[2])
 		b.pressed.connect(insert_snippet.bind(str(s[2])))
 		_palette.add_child(b)
 

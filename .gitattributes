@@ -1,6 +1,52 @@
+# Konce řádků: v repozitáři i na disku vždy LF (i na Windows), aby Godot, generátory a diffy
+# viděly stejné soubory na obou počítačích. Výjimky jsou skripty pro Windows.
 * text=auto eol=lf
-*.png binary
-*.wav binary
-*.glb binary
-*.ogg binary
+
+# zdrojáky, skripty a data – výslovně LF
+*.gd text eol=lf
+*.gdshader text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.gdextension text eol=lf
+*.import text eol=lf
+*.uid text eol=lf
+*.cfg text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.h text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.fnt text eol=lf
+*.svg text eol=lf
+CMakeLists.txt text eol=lf
+
+# skripty spouštěné ve Windows
+*.ps1 text eol=crlf
 *.bat text eol=crlf
+*.cmd text eol=crlf
+
+# binární soubory – žádné úpravy konců řádků ani diffy
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.ttf binary
+*.otf binary
+*.translation binary
+*.res binary
+*.scn binary
+*.dll binary
+*.so binary
+*.exe binary
+*.zip binary
+*.pdb binary

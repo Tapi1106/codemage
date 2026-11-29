@@ -17,6 +17,9 @@ Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](do
 
 ## Požadavky
 
+> Windows 11 od nuly: [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md). Hotovou knihovnu interpretu z CI stáhne
+> `tools/fetch_gdextension.sh` / `tools/fetch_gdextension.ps1` (bez kompilace C++).
+
 - Godot **4.7.2**
 - CMake ≥ 3.20, kompilátor C++17 (GCC/Clang na Linuxu, MSVC na Windows)
 - Python ≥ 3.10 + Pillow (`pip install -r tools/art/requirements.txt`)

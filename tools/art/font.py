@@ -187,7 +187,7 @@ def build_all() -> list[str]:
         'page id=0 file="codemage_pixel.png"',
         f"chars count={len(chars)}",
     ] + lines
-    out("fonts/codemage_pixel.fnt").write_text("\n".join(fnt) + "\n", encoding="utf-8")
+    out("fonts/codemage_pixel.fnt").write_text("\n".join(fnt) + "\n", encoding="utf-8", newline="\n")
     return ["fonts/codemage_pixel.fnt", "fonts/codemage_pixel.png"]
 
 

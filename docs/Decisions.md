@@ -301,3 +301,16 @@ PLAN §3 přepsán.
 - Windows: začátečníkům doporučit **MinGW-w64** (instalace přes winget nebo MSYS2, průvodce krok za krokem),
   MSVC jako volitelnou možnost. Linux: g++ z balíčkovače – hra detekuje distribuci (`/etc/os-release`)
   a ukáže správný příkaz (apt / dnf / pacman / zypper).
+
+## D-035 – Vygenerované assety a data se commitují; práce na Linuxu i Windows · 2026-11-29 · přijato
+- Výstupy generátorů (`game/assets/**` z `tools/art/build_all.py`, `game/data/**` z `tools/data/*.py`, mapy
+  z `tools/maps/build_maps.py`) **jsou v gitu**: hru jde spustit hned po klonu bez Pythonu a změny assetů jsou
+  vidět v historii. Generátory jsou deterministické (seedy) – opakované spuštění na Linuxu dá bajtově stejné soubory.
+- Generátory zapisují UTF-8 a LF (`newline="\n"`) i na Windows a přepínají konzoli na UTF-8.
+  CI job „Windows setup check“ ověřuje: LF po checkoutu, běh `build_all.py` a generátorů dat pod Windows,
+  shodu vygenerovaných textových dat s repozitářem a stažení GDExtension skriptem `tools/fetch_gdextension.ps1`.
+  (PNG/GLB z Windows se jen kontrolují, že vzniknou – binární shodu nevynucujeme, liší se verze zlib/Pillow.)
+- Do gitu **nepatří**: zkompilované knihovny `game/bin/*.dll|*.so`, `.godot/`, build složky. Na počítači bez
+  kompilátoru se knihovna stáhne z posledního úspěšného CI běhu (`tools/fetch_gdextension.{sh,ps1}`).
+- `.gitattributes`: LF pro zdrojáky, skripty a data, CRLF jen pro `.ps1/.bat/.cmd`, binární soubory jako `binary`.
+- Postup pro Windows 11: `docs/SETUP_WINDOWS.md`. Zdroj pravdy je `docs/` v repozitáři, Obsidian je kopie.

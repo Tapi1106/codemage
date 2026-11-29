@@ -58,7 +58,7 @@ class Grid:
     def save(self, name: str) -> None:
         OUT.mkdir(parents=True, exist_ok=True)
         text = "\n".join("".join(r) for r in self.g) + "\n"
-        (OUT / name).write_text(text, encoding="utf-8")
+        (OUT / name).write_text(text, encoding="utf-8", newline="\n")
         print(name, self.w, "x", self.h)
 
 
@@ -263,6 +263,8 @@ def prologue() -> None:
 
 
 if __name__ == "__main__":
+    import sys as _sys
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
     prologue()
     village()
     forest()
