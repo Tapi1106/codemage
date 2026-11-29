@@ -145,3 +145,11 @@ func test_flags_for_phase() -> void:
 	var f := CppLiteRuntime.flags_for_phase(3)
 	assert_true(f.loops)
 	assert_false(f.functions)
+
+
+func test_user_struct_result_keeps_named_fields() -> void:
+	var rt := CppLiteRuntime.new()
+	assert_true(rt.compile("struct Bod { int x; int y = 4; }; Bod test() { return Bod{3}; }", {"phase": 7}).ok)
+	var result := rt.run("test")
+	assert_true(result.ok)
+	assert_eq(result.return_value, {"_type": "Bod", "x": 3, "y": 4})

@@ -85,11 +85,22 @@ std::int64_t mul64(std::int64_t a, std::int64_t b, SourceLoc loc) {
 }
 
 // Lokální pole skalárů bez inicializace: prvky jsou neinicializované (jejich čtení je v C++ UB).
-Value uninitArray(const TypeRef& t) {
-    if (t->kind != Type::Kind::Array) return t->isScalar() ? Value() : defaultValue(t);
-    std::vector<Value> elems;
-    for (int i = 0; i < t->arraySize; ++i) elems.push_back(uninitArray(t->elem));
-    return Value::aggregate(t->name, std::move(elems));
+Value initializeValue(const TypeRef& type, bool valueInit) {
+    if (!type) return {};
+    if (type->kind == Type::Kind::Array) {
+        std::vector<Value> elements(static_cast<size_t>(type->arraySize), initializeValue(type->elem, valueInit));
+        return Value::aggregate(type->name, std::move(elements));
+    }
+    if (type->kind == Type::Kind::Struct) {
+        std::vector<Value> fields;
+        const StructInfo& info = *type->structInfo;
+        for (const auto& field : info.fields) {
+            if (field.initialValue.isVoid()) fields.push_back(initializeValue(field.type, valueInit || info.builtin));
+            else fields.push_back(field.initialValue);
+        }
+        return Value::aggregate(type->name, std::move(fields), info.fieldNames);
+    }
+    return !valueInit && type->isScalar() ? Value() : defaultValue(type);
 }
 
 // ================================================================ simulovaná paměť
@@ -317,6 +328,12 @@ private:
     Value load(const Address& a, SourceLoc loc) {
         const Value& v = memory_.resolve(a, loc);
         if (v.isVoid()) failUninitialized(loc);
+        if (v.fieldNames()) {
+            const TypeRef type = prog_.types.findNamed(v.typeName());
+            if (type && type->kind == Type::Kind::Struct && !type->structInfo->builtin)
+                for (const Value& field : v.elements())
+                    if (field.isVoid()) failUninitialized(loc);
+        }
         return v;
     }
 
@@ -473,10 +490,8 @@ Interpreter::Flow Interpreter::execSwitch(const SwitchStmt& s) {
 Value Interpreter::initialValue(const Declarator& d) {
     if (d.init) return evalInit(*d.init, d.type);
     if (d.hasCtorArgs) return construct(d.type, d.ctorArgs);
-    // Lokální skalár bez inicializace: v C++ neurčitá hodnota, čtení je UB → Void = „neinicializováno“.
-    if (!d.isGlobal && d.type && d.type->isScalar()) return Value();
-    if (!d.isGlobal && d.type && d.type->kind == Type::Kind::Array) return uninitArray(d.type);
-    return defaultValue(d.type);
+    // Globální objekty jsou nulované; u lokálních může skalární člen zůstat neinicializovaný.
+    return initializeValue(d.type, d.isGlobal);
 }
 
 void Interpreter::execDecl(const DeclStmt& d, bool global) {
@@ -583,10 +598,7 @@ Value Interpreter::evalInit(const Expr& e, const TypeRef& target) {
         const auto& list = static_cast<const InitListExpr&>(e);
         tick(e.loc);
         if (target->kind == Type::Kind::Struct) {
-            Value v = defaultValue(target);
-            for (size_t i = 0; i < list.elements.size(); ++i)
-                v.elements()[i] = evalInit(*list.elements[i], target->structInfo->fields[i].type);
-            return v;
+            return construct(target, list.elements);
         }
         if (target->kind == Type::Kind::Array) {
             Value v = defaultValue(target);   // zbytek pole se doplní nulami (agregátní inicializace C++)
@@ -678,7 +690,9 @@ Value Interpreter::eval(const Expr& e) {
         const auto& m = static_cast<const MemberExpr&>(e);
         if (m.lvalue) return load(addressOf(m), m.loc);
         Value obj = eval(*m.object);
-        return obj.elements().at(static_cast<size_t>(m.fieldIndex));
+        const Value& field = obj.elements().at(static_cast<size_t>(m.fieldIndex));
+        if (field.isVoid()) failUninitialized(m.loc);
+        return field;
     }
     case ExprKind::Cast: {
         const auto& c = static_cast<const CastExpr&>(e);
@@ -1086,6 +1100,8 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
 }
 
 Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& args) {
+    if (type->kind == Type::Kind::Struct && !type->structInfo->builtin && args.size() == 1 && args.front()->type == type)
+        return eval(*args.front());   // implicitní kopírovací konstruktor
     Value v = defaultValue(type);
     if (type->kind == Type::Kind::Struct) {
         for (size_t i = 0; i < args.size(); ++i)
@@ -1362,7 +1378,7 @@ Value Interpreter::evalNew(const NewExpr& n) {
         std::int64_t count = eval(*n.arraySize).asInt64();
         if (count < 0 || count > 100000)
             fail(RuntimeErrorKind::HeapLimit, n.loc, {"neplatná velikost new[] " + std::to_string(count), "invalid new[] size " + std::to_string(count)});
-        Value elem = t->isScalar() ? Value() : defaultValue(t);   // new int[n] – prvky neinicializované
+        Value elem = initializeValue(t, false);
         Address a = memory_.allocate(Value::aggregate(t->name + "[]", std::vector<Value>(static_cast<size_t>(count), elem)), true, n.loc);
         memory_.setArrayAlloc(a.block, true);
         a.path.push_back(0);
@@ -1370,7 +1386,7 @@ Value Interpreter::evalNew(const NewExpr& n) {
     }
     Value v;
     if (n.valueInit) v = construct(t, n.args);
-    else v = t->isScalar() ? Value() : defaultValue(t);   // new int – neinicializovaná hodnota
+    else v = initializeValue(t, false);
     Address a = memory_.allocate(std::move(v), true, n.loc);
     memory_.setArrayAlloc(a.block, false);
     return Value::pointer(a, t->name);
@@ -1632,15 +1648,8 @@ Value defaultValue(const TypeRef& type) {
         if (type->isHostPointer()) return Value::object(type->elem->name, 0);
         return Value::null();
     case Type::Kind::Null: return Value::null();
-    case Type::Kind::Struct: {
-        std::vector<Value> fields;
-        for (const auto& f : type->structInfo->fields) fields.push_back(defaultValue(f.type));
-        return Value::aggregate(type->name, std::move(fields), type->structInfo->fieldNames);
-    }
-    case Type::Kind::Array: {
-        std::vector<Value> elems(static_cast<size_t>(type->arraySize), defaultValue(type->elem));
-        return Value::aggregate(type->name, std::move(elems));
-    }
+    case Type::Kind::Struct:
+    case Type::Kind::Array: return initializeValue(type, true);
     case Type::Kind::Vector: return Value::aggregate(type->name, {});
     case Type::Kind::SmartPtr: return Value::smartPointer(Address{}, type->elem->name, type->sharedPtr ? 2 : 1);
     case Type::Kind::Function: return Value::function(-1);

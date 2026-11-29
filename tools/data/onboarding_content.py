@@ -60,7 +60,10 @@ TOKENS = {
     "true": tok("pravda (hodnota typu bool).", "true (a bool value).", "bool"),
     "false": tok("nepravda (hodnota typu bool).", "false (a bool value).", "bool"),
     "nullptr": tok("„nic“ – ukazatel, který neukazuje nikam.", "a pointer to nothing.", ""),
-    "struct": tok("vlastní typ složený z více hodnot (polí).", "your own type made of several fields.", ""),
+    "struct": tok("vlastní typ; jeho členy jsou standardně veřejné.", "a user-defined type; its members are public by default.", "classes"),
+    "class": tok("vlastní typ; jeho členy jsou standardně soukromé.", "a user-defined type; its members are private by default.", "classes"),
+    "public": tok("zpřístupní následující členy i zvenku.", "makes the following members accessible from outside.", "classes"),
+    "private": tok("omezí přístup k následujícím členům na samotnou třídu.", "limits access to the following members to the class itself.", "classes"),
     # herní API
     "me": tok("ty – kouzelník (objekt typu Mage). Přes tečku používáš jeho schopnosti: me.shoot(…).", "you – the mage (a Mage object).", "game_vs_cpp"),
     "world": tok("svět kolem tebe (objekt typu World): nepřátelé, čas, vzdálenosti.", "the world around you (World object).", "game_vs_cpp"),

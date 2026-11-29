@@ -325,7 +325,7 @@ private:
 
     // ------------------------------------------------------------ deklarace
     void parseTopLevel(TranslationUnit& unit);
-    std::unique_ptr<FunctionDecl> parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc);
+    std::unique_ptr<FunctionDecl> parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc, bool keepDeclaration = false);
     void parseParams(FunctionDecl& fn);
     std::unique_ptr<DeclStmt> parseDeclRest(TypeSpec base, Declarator first);
     Declarator parseDeclaratorHead();
@@ -491,7 +491,7 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
     unit.globals.push_back(parseDeclRest(std::move(base), std::move(head)));
 }
 
-std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc) {
+std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc, bool keepDeclaration) {
     auto fn = std::make_unique<FunctionDecl>();
     fn->returnSpec = std::move(ret);
     fn->name = std::move(name);
@@ -499,7 +499,10 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
     parseParams(*fn);
     if (match(TokenKind::KwConst)) fn->isConstMethod = true;
     if (match(TokenKind::KwOverride)) {}
-    if (match(TokenKind::Semicolon)) return nullptr;   // prototyp – pořadí funkcí nevadí
+    if (match(TokenKind::Semicolon)) {
+        if (keepDeclaration) return fn;
+        return nullptr;   // prototyp volné funkce – pořadí funkcí nevadí
+    }
     if (!check(TokenKind::LBrace))
         fail(missingLoc(), "expected_token",
              {"očekáváno '{' (tělo funkce), nalezeno " + describeCurrent(),
@@ -649,7 +652,7 @@ void Parser::parseStruct(TranslationUnit& unit) {
                     } while (match(TokenKind::Comma));
                 }
                 if (!match(TokenKind::Semicolon)) fn->body = parseBlock();
-                if (fn->body) s->methods.push_back(std::move(fn));
+                s->methods.push_back(std::move(fn));
                 continue;
             }
             if (isDtor) fail(prev().loc(), "expected_identifier", {"očekáván destruktor ~" + s->name + "()",
@@ -660,15 +663,15 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 TypeSpec ret = base;
                 ret.pointerDepth = head.pointerDepth;
                 ret.isRef = head.isRefDecl;
-                auto fn = parseFunctionRest(std::move(ret), head.name, head.loc);
-                if (fn) {
-                    fn->isVirtual = isVirtual;
-                    fn->isPublic = isPublic;
-                    s->methods.push_back(std::move(fn));
-                }
+                auto fn = parseFunctionRest(std::move(ret), head.name, head.loc, true);
+                fn->isVirtual = isVirtual;
+                fn->isPublic = isPublic;
+                s->methods.push_back(std::move(fn));
                 continue;
             }
             // členské proměnné
+            if (isVirtual)
+                fail(head.loc, "virtual_field", {"členská proměnná nemůže být virtuální", "a data member cannot be virtual"});
             auto addField = [&](Declarator d) {
                 parseDeclaratorTail(d);
                 StructDecl::Field f;
@@ -992,6 +995,7 @@ ExprPtr Parser::parseUnary() {
         } else if (match(TokenKind::LBrace)) {
             n->args = parseArgs(TokenKind::RBrace);
             n->valueInit = true;
+            n->braceInit = true;
         }
         n->loc = spanFrom(loc);
         return n;

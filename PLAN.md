@@ -529,6 +529,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - **Hotovo když:** testy pokrývají každý prvek; segfault/leak jako herní mechaniky fungují; chování odpovídá C++.
 
 ### M7b – Interpret: OOP, šablony, STL
+- Část 1 hotová (D-045): vlastní `struct/class` s datovými členy, inicializace, přístup a kopírování hodnotou.
 - Třídy, konstruktory/destruktory, inicializační seznam, `private`/`public`, dědičnost, `virtual`/`override`,
   abstraktní třídy, kopírovací konstruktor a přiřazení (pravidlo 0/3/5), přetěžování operátorů.
 - Šablony funkcí i tříd, lambdy se zachytáváním, `std::map`, `std::set`, `std::unordered_map`,

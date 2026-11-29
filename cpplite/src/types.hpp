@@ -1,5 +1,7 @@
 #pragma once
 
+#include "cpplite/value.hpp"
+
 #include <map>
 #include <memory>
 #include <string>
@@ -85,7 +87,7 @@ struct FieldInfo {
     TypeRef type;
     bool isPublic = true;
     bool isConst = false;
-    struct Expr* defaultInit = nullptr;   // vlastní struktury: inicializátor v deklaraci
+    Value initialValue{};              // Void = v deklaraci není výchozí hodnota
 };
 
 // Nativní metoda vestavěné struktury (např. Vec2::length) nebo herního objektu.

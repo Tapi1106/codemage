@@ -185,7 +185,8 @@ struct NewExpr : Expr {
     TypeSpec typeSpec;
     std::vector<ExprPtr> args;
     ExprPtr arraySize;     // new T[n]
-    bool valueInit = false;   // new T() / new T{} – nulová hodnota; bez závorek je hodnota neinicializovaná
+    bool valueInit = false;   // new T() / new T{} – hodnotová inicializace
+    bool braceInit = false;   // new T{…} – pro agregáty (C++17)
     TypeRef allocType;     // anotace
     FunctionDecl* constructor = nullptr;
 };

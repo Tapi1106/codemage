@@ -386,3 +386,8 @@ PLAN §3 přepsán.
 - `CppLiteRuntime.run` přijímá v `limits.input` celý stdin pro jeden běh. Kniha úkolu spouští `main()` bez herního hostu a se stejným limitem kroků pro vlastní vstup i pro testy.
 - Typ questu `program` porovnává přesný stdout včetně nových řádků. Testovací případy mají vlastní vstup. Skryté případy hráči ukazují stav a případnou kategorii podle obtížnosti. Vlastní běh z konzole neovlivní průchod testy ani odměny.
 - Quest je dostupný z deníku v Regionu 4 od fáze 4. Data a Kodex generuje `tools/data/region1_content.py`. Mapa Regionu 4 je plánovaná v M8.
+
+## D-045 – M7b část 1: vlastní datové typy struct/class · 2026-11-29 · přijato
+- Od fáze 7: datové členy, `.` a `->`, výchozí public pro `struct`, private pro `class`, kontrola přístupu, kopie hodnotou. Přímo zadané hodnoty agregátu patří do `{}` podle C++17. `T()` a `T{ }` bez argumentů použijí hodnotovou inicializaci.
+- Deklarace bez inicializátoru u místního objektu a `new T` ponechá skalární členy bez výchozí hodnoty neinicializované. Čtení se zastaví běhovou chybou. Globální objekty a členy vynechané v agregátním inicializátoru používají nulovou hodnotu, pokud člen nemá vlastní inicializátor.
+- První část podporuje skaláry a řetězce jako členy, výchozí inicializaci členů literálem nebo prázdným seznamem a obvyklé konverze cpplite. Další typy členů, inicializační výrazy, metody a konstruktory přijdou v navazujících částech. Omezení dokumentuje Kodex.

@@ -55,3 +55,5 @@
   Ověřeno ID Build Tools ve WinGetu a existující Claude Code. Instalaci Build Tools uživatel zrušil. Opraveno kódování stahovacího skriptu (D-043) a doplněn instalační návod.
 - Dokončeno M7a (D-044): vstup přes GDExtension, konzole s vlastním vstupem v knize úkolu, testy stdin → stdout, quest „Kouzlo bez magie“ a Kodex. Ověřen průchod přes deník v připraveném stavu Regionu 4; konzole při 1280×720 ukázala `42` po vstupu `6 7`.
   Čtyři nové GUT testy, původní DLL záměrně selhala v testech vstupu. S novou DLL GUT 157/157 včetně prologu a referenčních řešení. cpplite 327/327 s GCC na Windows a Linuxu a s Clangem + ASan/UBSan na Linuxu.
+
+- M7b část 1 (D-045): vlastní datové typy, přístup k členům, kopie a inicializace podle C++17. Pět nových testů doctest psaných před implementací; nový GUT test ověřuje jména členů ve výsledku GDExtension. Přidán vysvětlující záznam a tooltipy v Kodexu. cpplite 332/332, GUT 158/158.

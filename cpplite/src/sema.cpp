@@ -1,5 +1,7 @@
 #include "sema.hpp"
 
+#include "interpreter.hpp"
+
 #include <algorithm>
 #include <map>
 #include <optional>
@@ -238,7 +240,8 @@ private:
     TypeRef checkMemberCall(CallExpr& c, MemberExpr& m);
     TypeRef checkMember(MemberExpr& m);
     TypeRef checkCast(CastExpr& c);
-    TypeRef checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc);
+    TypeRef checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces = false);
+    void checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces);
     void checkArgsAgainst(std::vector<ExprPtr>& args, const std::vector<TypeRef>& params, const std::string& fnName,
                           SourceLoc loc);
     void reportUndeclared(const NameExpr& n, bool asFunction);
@@ -314,6 +317,7 @@ private:
     bool canFallThrough(const Stmt& s) const;
 
     void registerFunctions();
+    void registerRecord(StructDecl& decl);
 
     CompiledProgram& prog_;
     TypeTable& t_;
@@ -462,6 +466,72 @@ void Analyzer::registerFunctions() {
     }
 }
 
+void Analyzer::registerRecord(StructDecl& decl) {
+    if (!require(Feature::Classes, decl.loc)) return;
+    if (t_.findNamed(decl.name)) {
+        error(decl.loc, "redeclared_type", {"typ " + q(decl.name) + " už existuje", "type " + q(decl.name) + " already exists"});
+        return;
+    }
+    if (!decl.baseName.empty() || !decl.methods.empty()) {
+        notImplemented(decl.loc, decl.baseName.empty() ? "metody struct/class" : "dědičnost");
+        return;
+    }
+
+    auto info = std::make_unique<StructInfo>();
+    info->name = decl.name;
+    info->isClass = decl.isClass;
+    decl.info = info.get();
+    t_.addStruct(std::move(info));  // člen smí být ukazatel na právě definovaný typ
+    auto names = std::make_shared<std::vector<std::string>>();
+    for (auto& field : decl.fields) {
+        const Declarator& member = field.decl;
+        if (decl.info->findField(member.name) >= 0) {
+            error(member.loc, "redeclared_member", {"člen " + q(member.name) + " už existuje", "member " + q(member.name) + " already exists"});
+            continue;
+        }
+        TypeSpec spec = field.typeSpec;
+        spec.pointerDepth += member.pointerDepth;
+        TypeRef type = resolveType(spec);
+        if (type && type->isError()) continue;
+        if (type && type->structInfo == decl.info) {
+            error(member.loc, "incomplete_member", {q(decl.name) + " uvnitř vlastní definice ještě není úplný typ",
+                                                      q(decl.name) + " is still incomplete inside its definition"},
+                  {"Použij ukazatel, pokud má objekt odkazovat na stejný typ.", "Use a pointer to refer to the same type."});
+            continue;
+        }
+        if (!type || (!type->isScalar() && type->kind != Type::Kind::String) ||
+            spec.isConst || member.isRefDecl || member.arrayDimOmitted || !member.arrayDims.empty()) {
+            notImplemented(member.loc, "typ členu struct/class");
+            continue;
+        }
+        FieldInfo entry{member.name, type, field.isPublic};
+        if (member.init || member.hasCtorArgs) {
+            Expr* init = member.init.get();
+            if (member.braceInit && member.ctorArgs.size() == 1) init = member.ctorArgs.front().get();
+            if (init && init->kind == ExprKind::InitList) {
+                const auto& values = static_cast<InitListExpr&>(*init).elements;
+                if (values.size() == 1) init = values.front().get();
+            }
+            if ((member.braceInit && member.ctorArgs.empty()) ||
+                (init && init->kind == ExprKind::InitList && static_cast<InitListExpr&>(*init).elements.empty())) {
+                entry.initialValue = defaultValue(type);
+            } else if (init && (init->kind == ExprKind::Nullptr ||
+                init->kind == ExprKind::IntLit || init->kind == ExprKind::DoubleLit || init->kind == ExprKind::BoolLit ||
+                init->kind == ExprKind::CharLit || init->kind == ExprKind::StringLit)) {
+                check(*init);
+                checkConversion(*init, type, init->loc);
+                entry.initialValue = init->kind == ExprKind::Nullptr ? convertValue(Value::null(), type)
+                    : convertValue(static_cast<const LiteralExpr&>(*init).value, type);
+            } else {
+                notImplemented(member.loc, "výchozí inicializátor členu struct/class");
+            }
+        }
+        names->push_back(member.name);
+        decl.info->fields.push_back(std::move(entry));
+    }
+    decl.info->fieldNames = std::move(names);
+}
+
 void Analyzer::run() {
     for (const SourceLoc& loc : prog_.unit->namespaceLocs) require(Feature::Functions, loc);
     // vlastní výčty: enum class (M7a, Region 2)
@@ -493,8 +563,7 @@ void Analyzer::run() {
         }
         if (ok) t_.addEnum(std::move(info));
     }
-    for (auto& s : prog_.unit->structs)
-        if (require(Feature::Classes, s->loc)) notImplemented(s->loc, s->isClass ? "class" : "struct");
+    for (auto& s : prog_.unit->structs) registerRecord(*s);
 
     registerFunctions();
 
@@ -851,7 +920,7 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
                 checkInit(dec.init, type, dec.init->loc);
             }
         } else if (dec.hasCtorArgs) {
-            checkConstruct(type, dec.ctorArgs, dec.loc);
+            checkConstruct(type, dec.ctorArgs, dec.loc, dec.braceInit);
         } else {
             if (spec.isRef)
                 error(dec.loc, "ref_uninit", {"reference musí být hned inicializovaná", "a reference must be initialized"});
@@ -934,6 +1003,10 @@ void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
     }
     if (target->kind == Type::Kind::Struct) {
         const StructInfo& s = *target->structInfo;
+        if (!s.builtin) {
+            checkRecordInit(target, list.elements, list.loc, true);
+            return;
+        }
         if (list.elements.size() > s.fields.size()) {
             error(list.loc, "too_many_init", {"příliš mnoho hodnot pro " + q(s.name), "too many values for " + q(s.name)});
             return;
@@ -1057,7 +1130,7 @@ TypeRef Analyzer::check(Expr& e) {
             error(e.loc, "bad_type", {"auto tady nejde použít", "auto cannot be used here"});
             type = t_.error();
         }
-        t = checkConstruct(type, b.args, e.loc);
+        t = checkConstruct(type, b.args, e.loc, true);
         break;
     }
     case ExprKind::InitList:
@@ -1094,7 +1167,7 @@ TypeRef Analyzer::check(Expr& e) {
             if (!st->isError() && (!st->isIntegral() || st->kind == Type::Kind::Bool))
                 error(n.arraySize->loc, "bad_index", {"velikost pole musí být celé číslo", "the array size must be an integer"});
         } else {
-            checkConstruct(at, n.args, e.loc);
+            checkConstruct(at, n.args, e.loc, n.braceInit);
         }
         t = t_.pointerTo(at);
         break;
@@ -1810,7 +1883,36 @@ TypeRef Analyzer::checkCast(CastExpr& c) {
     return target;
 }
 
-TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc) {
+void Analyzer::checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces) {
+    if (args.empty()) return;
+    if (args.size() == 1 && args.front()->kind != ExprKind::InitList) {
+        Expr& arg = *args.front();
+        if (!arg.type) check(arg);
+        if (arg.type == type || arg.type->isError()) return;  // implicitní kopírovací konstruktor
+    }
+    if (!braces) {
+        error(loc, "no_matching_constructor", {"typ " + q(type->name) + " nemá odpovídající konstruktor",
+                                                 "type " + q(type->name) + " has no matching constructor"},
+              {"Ve složených závorkách můžeš zadat hodnoty veřejných členů.", "Use braces to initialize public members."});
+        return;
+    }
+    const auto& fields = type->structInfo->fields;
+    if (std::any_of(fields.begin(), fields.end(), [](const FieldInfo& f) { return !f.isPublic; })) {
+        error(loc, "not_aggregate", {q(type->name) + " má neveřejné členy a není agregát",
+                                       q(type->name) + " has non-public members and is not an aggregate"});
+        return;
+    }
+    if (args.size() > fields.size()) {
+        error(loc, "too_many_init", {"příliš mnoho hodnot pro " + q(type->name), "too many values for " + q(type->name)});
+        return;
+    }
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (args[i]->type) checkConversion(*args[i], fields[i].type, args[i]->loc);
+        else checkInit(args[i], fields[i].type, args[i]->loc);
+    }
+}
+
+TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces) {
     if (type->isError()) {
         for (auto& a : args)
             if (a->kind != ExprKind::InitList) check(*a);
@@ -1818,6 +1920,10 @@ TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args
     }
     if (type->kind == Type::Kind::Struct) {
         const StructInfo& s = *type->structInfo;
+        if (!s.builtin) {
+            checkRecordInit(type, args, loc, braces);
+            return type;
+        }
         if (args.size() > s.fields.size()) {
             error(loc, "arg_count", {q(s.name) + " má jen " + std::to_string(s.fields.size()) + " složky",
                                      q(s.name) + " has only " + std::to_string(s.fields.size()) + " fields"});
@@ -2079,6 +2185,8 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             if (TypeRef t = t_.findNamed(name)) {
                 c.target = CallTarget::Construct;
                 c.constructType = t;
+                if (t->kind == Type::Kind::Struct && !t->structInfo->builtin)
+                    return checkConstruct(t, c.args, c.loc);
                 // argumenty už jsou zkontrolované – checkConstruct je zkontroluje proti polím
                 for (size_t i = 0; i < c.args.size() && t->kind == Type::Kind::Struct; ++i) {
                     const auto& fields = t->structInfo->fields;
@@ -2178,10 +2286,16 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
     if (base->kind == Type::Kind::Struct) {
         int idx = base->structInfo->findField(m.name);
         if (idx >= 0) {
+            const FieldInfo& field = base->structInfo->fields[static_cast<size_t>(idx)];
+            if (!field.isPublic) {
+                error(m.loc, "private_member", {q(m.name) + " je neveřejný člen typu " + q(base->name),
+                                                  q(m.name) + " is a non-public member of " + q(base->name)});
+                return t_.error();
+            }
             m.fieldIndex = idx;
             m.lvalue = m.arrow || m.object->lvalue;
             m.isConst = !m.arrow && m.object->isConst;
-            return base->structInfo->fields[static_cast<size_t>(idx)].type;
+            return field.type;
         }
         for (const auto& nm : base->structInfo->nativeMethods)
             if (nm.name == m.name) {

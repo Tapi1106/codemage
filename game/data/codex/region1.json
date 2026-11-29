@@ -158,6 +158,15 @@
       "quests": []
     },
     {
+      "id": "classes",
+      "title_key": "codex.classes.title",
+      "text_key": "codex.classes.text",
+      "example": "struct Bod { int x; int y = 5; };\nBod a{2};  // x = 2, y = 5\nBod b = a;\nb.x = 4;   // a.x zůstává 2",
+      "mistake_key": "codex.classes.mistake",
+      "quests": [],
+      "note_key": "codex.classes.note"
+    },
+    {
       "id": "main_cout",
       "title_key": "codex.main_cout.title",
       "text_key": "codex.main_cout.text",

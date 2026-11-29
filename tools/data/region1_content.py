@@ -483,6 +483,14 @@ QUESTS.append(quest({
 RW_HEAD = "#include <iostream>\n\n"
 
 EXTRA_CODEX = [
+    {"id": "classes", "title": ("Vlastní typy struct a class", "User-defined struct and class types"),
+     "text": ("Struktura spojuje několik hodnot do jednoho objektu. Členy čteš a měníš přes tečku, přes ukazatel použij ->. Kopie má vlastní hodnoty členů. Členy struct jsou ve výchozím stavu veřejné, členy class soukromé. Klíčová slova public a private přístup nastaví výslovně.",
+              "A record groups several values into one object. Use a dot for a member and -> through a pointer. A copy has its own member values. Struct members are public by default and class members are private. Use public and private to set access explicitly."),
+     "example": "struct Bod { int x; int y = 5; };\nBod a{2};  // x = 2, y = 5\nBod b = a;\nb.x = 4;   // a.x zůstává 2",
+     "mistake": ("Bod a; nechá místní x bez hodnoty. Bod a{}; doplní nulu pro x a použije výchozí hodnotu členu y.",
+                 "Bod a; leaves the local x uninitialized. Bod a{}; zero-initializes x and uses the default for y."),
+     "note": ("Herní interpret zatím podporuje číselné, výčtové, řetězcové a ukazatelové členy s literálem nebo prázdnými závorkami jako výchozí hodnotou. Překladač C++ umí i další typy členů, výrazy, metody a konstruktory. U číselných konverzí v seznamu hodnot hra používá stejnou kontrolu jako u ostatních přiřazení.",
+              "The game interpreter currently supports numeric, enum, string and pointer members with literal or empty-brace defaults. C++ compilers support more member types, expressions, methods and constructors. The game applies its usual assignment conversion checks to numeric initializer values.")},
     {"id": "main_cout", "title": ("První program: main, cin a cout", "First program: main, cin and cout"),
      "text": ("Program začíná v int main(). std::cin >> promenna načte hodnotu ze vstupu, std::cout << hodnota ji vypíše a std::endl ukončí řádek. Více vstupů odděl mezerou nebo novým řádkem.",
               "A program starts in int main(). std::cin >> variable reads a value, std::cout << value prints it, and std::endl ends the line. Separate input values with spaces or newlines."),
