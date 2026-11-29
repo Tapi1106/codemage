@@ -61,3 +61,8 @@
 - M7b část 2 (D-046): nevirtuální metody, `this`, zapouzdření, `const` a přetěžování. Šest nových testů doctest psaných před implementací a GUT test měnící stav soukromého členu přes veřejnou metodu. Záznam v Kodexu a tooltip pro `this`. cpplite 338/338, GUT 159/159.
 
 - M7b část 2, oprava CI (D-047): první běh s nevirtuálními metodami narazil v MSVC na nativní přetečení zásobníku v testu rekurze. Rozděleno vyhodnocování volání a dočasných hodnot, přidán test rekurze metod a samostatná kontrola Clang+ASan/UBSan v CI. Lokálně cpplite 339/339 s rezervou zásobníku 1 MiB (GCC/MSYS2), GUT 159/159.
+
+## 2026-11-29 (Claude: kontrola M7b a příprava na zveřejnění)
+- Kontrola práce předchozího agenta (Codex, M7a závěr + M7b části 1–2): diferenční porovnání ~90 programů interpretem a `g++ -std=c++17`. Struct/class a metody se chovají věrně; nalezena starší chyba `std::vector<T> v{…}` (chová se jako `v(počet, hodnota)`), chybějící kontrola zužující konverze ve `{}` a mezery v typech členů (vnořené struct, pole, vector, const, reference), vracení referencí, ukazatel na const objekt, metody mimo třídu, `sizeof`, `->` u chytrých ukazatelů na vlastní typ.
+- Ověřeno: cpplite 339/339 (GCC, GCC+ASan/UBSan), GUT 159/159 (Godot 4.7.2 Linux s GDExtension z aktuálního kódu).
+- CI: concurrency + paths-ignore (D-048). Přepsaná identita v historii, licence MIT, CREDITS s fonty GUT (D-048).

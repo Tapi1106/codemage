@@ -44,3 +44,7 @@ python tools/art/build_all.py
 # hra
 godot --path game
 ```
+
+## Licence
+
+[MIT](LICENSE) © 2026 Tapi1106. Knihovny a fonty třetích stran: [CREDITS.md](CREDITS.md).

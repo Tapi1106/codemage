@@ -400,3 +400,9 @@ PLAN §3 přepsán.
 ## D-047 – M7b: rekurze a kontrola sanitizerů v CI · 2026-11-29 · přijato
 - Dispečer volání a čtení indexu oddělují dočasné hodnoty podle operace, aby se při rekurzi zbytečně nezvětšoval nativní zásobník. Limit interpretu zůstává 256 volání. Testy ověřují, že nekonečná rekurze vrací `DepthLimit` pro volné funkce i metody.
 - GitHub CI má samostatnou kontrolu cpplite s Clangem a ASan/UBSan na Ubuntu, takže ji lze ověřit i z Windows bez lokálního linuxového prostředí.
+
+## D-048 – Veřejný repozitář, licence MIT, identita v gitu · 2026-11-29 · přijato
+- Repo `Tapi1106/codemage` se připravuje ke zveřejnění (neomezené minuty CI). Licence **MIT** pro celý projekt, copyright „Tapi1106“; hra nebude na prodej. Fonty GUT (OFL 1.1) doplněny do `CREDITS.md`.
+- Historie přepsána (`git filter-repo --mailmap`): autor i committer všech commitů je `Tapi1106 <183594409+Tapi1106@users.noreply.github.com>`. Obsah souborů v celé historii osobní údaje neobsahoval. Repo má lokálně nastavené `user.name`/`user.email` na tuto identitu – nové commity musí používat jen ji.
+- Kontrola historie před zveřejněním: žádná tajemství, žádné obrázky vzoru (jsou v `.gitignore`), `docs/reference/STYLE_ANALYSIS.md` zůstává jako textový rozbor.
+- CI šetří minuty: `concurrency` s `cancel-in-progress`, `paths-ignore` pro `docs/**` a `*.md`, ruční `workflow_dispatch`.
