@@ -11,6 +11,10 @@ var ui: CanvasLayer
 var hud: Hud
 var spell_editor: SpellEditor
 var enemies: Array = []
+var boss: Boss
+var hack_system: HackSystem
+var hack_editor: HackEditor
+var boss_bar: ProgressBar
 
 
 func _ready() -> void:
@@ -48,6 +52,11 @@ func _ready() -> void:
 
 	for sp in world.spawns:
 		spawn_enemy(sp.kind, sp.pos)
+	if world.boss_spawn != Vector3.INF:
+		boss = Boss.new()
+		boss.name = "Boss"
+		boss.position = world.boss_spawn + Vector3(0, 0.05, 0)
+		root3d.add_child(boss)
 
 	ui = CanvasLayer.new()
 	ui.name = "UI"
@@ -60,6 +69,40 @@ func _ready() -> void:
 	spell_editor = SpellEditor.new()
 	spell_editor.name = "SpellEditor"
 	ui.add_child(spell_editor)
+
+	hack_system = HackSystem.new()
+	hack_system.name = "HackSystem"
+	hack_system.process_mode = Node.PROCESS_MODE_ALWAYS
+	hack_system.player = player
+	add_child(hack_system)
+	hack_editor = HackEditor.new()
+	hack_editor.name = "HackEditor"
+	hack_editor.hack_system = hack_system
+	ui.add_child(hack_editor)
+	hack_system.editor = hack_editor
+	hack_system.session_ended.connect(func(r): if r.has("message"): hud.log_message(str(r.message), "warning"))
+	if boss:
+		boss.announce.connect(hud.log_message)
+		_build_boss_bar()
+
+
+func _build_boss_bar() -> void:
+	var box := VBoxContainer.new()
+	Hud.place(box, Control.PRESET_CENTER_TOP, Vector2(-260, 70), Vector2(520, 40))
+	var label := Label.new()
+	label.text = boss.display_name
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", UiTheme.HACK)
+	box.add_child(label)
+	boss_bar = ProgressBar.new()
+	boss_bar.show_percentage = false
+	boss_bar.custom_minimum_size = Vector2(520, 14)
+	boss_bar.max_value = boss.max_hp
+	boss_bar.value = boss.hp
+	boss_bar.add_theme_stylebox_override("fill", UiTheme.bar_fill(UiTheme.HACK))
+	box.add_child(boss_bar)
+	hud.add_child(box)
+	boss.health_changed.connect(func(hp, mx): boss_bar.max_value = mx; boss_bar.value = hp)
 
 
 func spawn_enemy(kind: String, pos: Vector3) -> Enemy:

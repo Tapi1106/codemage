@@ -1,0 +1,13 @@
+{
+  "id": "r1_divide",
+  "name": "Dělení osudu",
+  "source": "r1_divide.cpp",
+  "entry": "divideStrike",
+  "phase": 1,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {"speed": 2.8, "element": 1, "scale": 2.0},
+  "hint": "Cíl je zamčený. Ale jak C++ dělí dvě celá čísla? A co se stane, když se dělí nulou?",
+  "bonus": {"when": "zero_damage", "text": "Celočíselné dělení! 120 / velké číslo = 0. Strážce je zmatený.", "mana": 40},
+  "codex": "integer_division"
+}

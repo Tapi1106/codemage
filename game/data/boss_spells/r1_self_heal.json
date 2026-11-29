@@ -1,0 +1,12 @@
+{
+  "id": "r1_self_heal",
+  "name": "Typová obnova",
+  "source": "r1_self_heal.cpp",
+  "entry": "typeRepair",
+  "phase": 1,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {"speed": 2.4, "element": 5, "scale": 1.6, "self_cast": true},
+  "hint": "Strážce se léčí: záporné poškození = léčení. Změnou jednoho čísla z léčby uděláš ránu.",
+  "codex": "double_to_int"
+}
