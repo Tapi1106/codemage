@@ -326,3 +326,10 @@ PLAN §3 přepsán.
   double > long long > unsigned > int. Celočíselný literál bez sufixu dostane první typ, do kterého se vejde
   (int → long long, protože `long` má ve hře 32 bitů), sufix `LL` vynutí long long. Zúžení long long → int je varování.
   Implementace kontroly přetečení bez `__builtin_*` (MSVC).
+
+## D-037 – M7a část 2: vlastní enum class · 2026-11-29 · přijato
+- `enum class Jmeno { A, B };` od fáze 2 (Region 2, §14.2). Hodnoty se nepřevádějí na int implicitně (`static_cast<int>` ano),
+  fungují ve `switch`, porovnání a `print` (`Barva::Zelena`).
+- **Záměrná odchylka:** starý `enum` bez `class` hra hlásí chybou `unscoped_enum` (skutečné C++ ho přeloží).
+  Důvod: hra učí bezpečnější moderní variantu a stará se plete s čísly. Uvedeno v Kodexu „Co je herní a co skutečné C++“.
+- Explicitní hodnoty (`A = 5`) a podkladový typ (`enum class X : char`) zatím nejsou – v Kodexu až s M7b.

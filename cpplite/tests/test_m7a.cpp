@@ -95,3 +95,49 @@ TEST_CASE("narrowing long long to int warns") {
 }
 
 } // TEST_SUITE
+
+TEST_SUITE("M7a: user enum class") {
+
+const char* kBarva = "enum class Barva { Cervena, Zelena, Modra };\n";
+
+TEST_CASE("declare, compare, switch, cast and print") {
+    std::string src = std::string(kBarva) + R"(
+        int kod(Barva b) {
+            switch (b) {
+                case Barva::Cervena: return 10;
+                case Barva::Zelena: return 20;
+                default: return 30;
+            }
+        }
+        int test() {
+            Barva b = Barva::Zelena;
+            print(b);
+            return kod(b) + static_cast<int>(Barva::Modra) + (b == Barva::Zelena ? 100 : 0);
+        })";
+    auto r = runOk(src);
+    CHECK(r.returnValue.asInt() == 122);
+    CHECK(r.output == "Barva::Zelena\n");
+}
+
+TEST_CASE("scoped enum does not convert to int implicitly") {
+    CHECK(hasCode(compileErrors(std::string(kBarva) + "int test() { int x = Barva::Modra; return x; }"), "type_mismatch"));
+    CHECK(hasCode(compileErrors(std::string(kBarva) + "int test() { Barva b = 1; return 0; }"), "type_mismatch"));
+}
+
+TEST_CASE("errors: duplicate value, clash with a game type, unknown value") {
+    CHECK(hasCode(compileErrors("enum class A { X, X }; int test() { return 0; }"), "duplicate_enum_value"));
+    CHECK(hasCode(compileErrors("enum class Element { Voda }; int test() { return 0; }"), "redeclared_type"));
+    CHECK(hasCode(compileErrors(std::string(kBarva) + "int test() { Barva b = Barva::Zluta; return 0; }"), "unknown_enum_value"));
+}
+
+TEST_CASE("plain enum is reported (the game teaches enum class)") {
+    auto e = compileErrors("enum Smer { Sever, Jih }; int test() { return 0; }");
+    REQUIRE(!e.empty());
+    CHECK(e[0].code == "unscoped_enum");
+}
+
+TEST_CASE("enum class needs phase 2") {
+    CHECK(hasCode(compileErrors(std::string(kBarva) + "int test() { return 0; }", FeatureFlags::forPhase(1)), "feature_locked.conditions"));
+}
+
+} // TEST_SUITE

@@ -532,12 +532,13 @@ std::unique_ptr<DeclStmt> Parser::parseDeclRest(TypeSpec base, Declarator first)
 
 void Parser::parseEnum(TranslationUnit& unit) {
     advance();  // enum
-    match(TokenKind::KwClass) || match(TokenKind::KwStruct);
     auto e = std::make_unique<EnumDecl>();
+    e->scoped = match(TokenKind::KwClass) || match(TokenKind::KwStruct);
     e->loc = cur().loc();
     e->name = expectIdentifier("jméno výčtu", "enum name");
     expect(TokenKind::LBrace);
     while (!check(TokenKind::RBrace) && !atEnd()) {
+        e->valueLocs.push_back(cur().loc());
         e->values.push_back(expectIdentifier("hodnota výčtu", "enum value"));
         if (!match(TokenKind::Comma)) break;
     }

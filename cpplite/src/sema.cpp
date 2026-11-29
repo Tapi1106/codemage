@@ -92,6 +92,12 @@ std::string closest(const std::string& name, const std::vector<std::string>& can
 
 std::string q(const std::string& s) { return "'" + s + "'"; }
 
+// Ukázková hodnota výčtu do nápovědy (druhá hodnota, u herních výčtů první „zajímavá“).
+std::string enumExample(const TypeRef& t) {
+    const auto& v = t->enumInfo->values;
+    return v.empty() ? std::string("…") : v[v.size() > 1 ? 1 : 0];
+}
+
 std::string exprText(const Expr& e) {
     if (e.kind == ExprKind::Name) return static_cast<const NameExpr&>(e).full();
     if (e.kind == ExprKind::This) return "this";
@@ -389,8 +395,33 @@ void Analyzer::registerFunctions() {
 }
 
 void Analyzer::run() {
-    for (auto& e : prog_.unit->enums)
-        if (require(Feature::Classes, e->loc)) notImplemented(e->loc, "enum");
+    // vlastní výčty: enum class (M7a, Region 2)
+    for (auto& e : prog_.unit->enums) {
+        if (!require(Feature::Conditions, e->loc)) continue;
+        if (!e->scoped) {
+            error(e->loc, "unscoped_enum", {"hra používá jen enum class (moderní C++): napiš enum class " + e->name,
+                                            "the game only supports enum class (modern C++): write enum class " + e->name},
+                  {"Starý enum bez class se ve skutečném C++ přeloží, ale jeho hodnoty se pletou s čísly a jinými jmény.",
+                   "A plain enum compiles in real C++, but its values mix with numbers and other names."});
+            continue;
+        }
+        if (t_.findNamed(e->name)) {
+            error(e->loc, "redeclared_type", {"typ " + q(e->name) + " už existuje", "type " + q(e->name) + " already exists"});
+            continue;
+        }
+        auto info = std::make_unique<EnumInfo>();
+        info->name = e->name;
+        bool ok = true;
+        for (size_t i = 0; i < e->values.size(); ++i) {
+            if (info->find(e->values[i]) >= 0) {
+                error(e->valueLocs[i], "duplicate_enum_value", {"hodnota " + q(e->values[i]) + " je ve výčtu dvakrát",
+                                                                "value " + q(e->values[i]) + " appears twice"});
+                ok = false;
+            }
+            info->values.push_back(e->values[i]);
+        }
+        if (ok) t_.addEnum(std::move(info));
+    }
     for (auto& s : prog_.unit->structs)
         if (require(Feature::Classes, s->loc)) notImplemented(s->loc, s->isClass ? "class" : "struct");
 
@@ -750,8 +781,8 @@ void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
         if (from == api_.vec2 && to->isArithmetic())
             hint = {"Vec2 má dvě složky – chceš .x, .y nebo .length()?", "Vec2 has two parts – did you want .x, .y or .length()?"};
         else if (from->kind == Type::Kind::Int && to->kind == Type::Kind::Enum)
-            hint = {"Použij hodnotu výčtu, např. " + to->name + "::" + to->enumInfo->values[1],
-                    "Use an enum value, e.g. " + to->name + "::" + to->enumInfo->values[1]};
+            hint = {"Použij hodnotu výčtu, např. " + to->name + "::" + enumExample(to),
+                    "Use an enum value, e.g. " + to->name + "::" + enumExample(to)};
         else if (from->kind == Type::Kind::Null)
             hint = {"nullptr jde přiřadit jen ukazateli.", "nullptr can only be assigned to a pointer."};
         error(loc, "type_mismatch", {"nelze převést " + q(from->name) + " na " + q(to->name),
@@ -1447,8 +1478,8 @@ void Analyzer::checkArgsAgainst(std::vector<ExprPtr>& args, const std::vector<Ty
         if (conversionCost(at, params[i]) < 0) {
             Text hint;
             if (params[i]->kind == Type::Kind::Enum)
-                hint = {"Čeká se hodnota výčtu, např. " + params[i]->name + "::" + params[i]->enumInfo->values[1],
-                        "An enum value is expected, e.g. " + params[i]->name + "::" + params[i]->enumInfo->values[1]};
+                hint = {"Čeká se hodnota výčtu, např. " + params[i]->name + "::" + enumExample(params[i]),
+                        "An enum value is expected, e.g. " + params[i]->name + "::" + enumExample(params[i])};
             error(args[i]->loc, "arg_type",
                   {"argument " + std::to_string(i + 1) + " funkce " + q(fnName) + ": nelze převést " + q(at->name) +
                        " na " + q(params[i]->name),

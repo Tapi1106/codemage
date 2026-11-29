@@ -383,6 +383,8 @@ struct EnumDecl {
     SourceLoc loc;
     std::string name;
     std::vector<std::string> values;
+    std::vector<SourceLoc> valueLocs;
+    bool scoped = false;   // enum class (enum bez class hra nepodporuje – D-037)
 };
 
 struct TranslationUnit {
