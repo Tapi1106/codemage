@@ -167,6 +167,15 @@
       "note_key": "codex.classes.note"
     },
     {
+      "id": "encapsulation",
+      "title_key": "codex.encapsulation.title",
+      "text_key": "codex.encapsulation.text",
+      "example": "class Pocitadlo {\n    int stav = 0;\npublic:\n    void pridej(int stav) { this->stav += stav; }\n    int hodnota() const { return stav; }\n};",
+      "mistake_key": "codex.encapsulation.mistake",
+      "quests": [],
+      "note_key": "codex.encapsulation.note"
+    },
+    {
       "id": "main_cout",
       "title_key": "codex.main_cout.title",
       "text_key": "codex.main_cout.text",

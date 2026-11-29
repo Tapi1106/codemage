@@ -1,6 +1,6 @@
 # CurrentState
 
-**Milník:** M7b rozpracováno. První část přidává vlastní datové typy `struct` a `class`, přístup ke členům a kopírování (D-045).
+**Milník:** M7b rozpracováno. První dvě části přidávají vlastní datové typy `struct` a `class` a nevirtuální metody (D-045 a D-046).
 
 M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
@@ -11,7 +11,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **Windows 11 ověřeno:** Godot 4.7.2 otevřel grafické okno s DLL z CI. Místní testy cpplite 327/327 (GCC/MSYS2) a GUT 153/153. Stažení obou DLL funguje ve Windows PowerShellu 5.1 (D-043).
 - **Kouzlo bez magie:** v Regionu 4 a fázi 4 se úkol nabídne v deníku. V knize úkolu lze spustit `main()` s vlastním vstupem, spustit viditelný a skryté testy a odevzdat řešení. Průchod deníkem a konzolí ověřen v připraveném herním stavu Regionu 4. Podle plánu vznikne mapa Regionu 4 v M8.
 - **M7b část 1:** vlastní `struct/class` od fáze 7, členy, přístup, agregátní a výchozí inicializace, hodnotové kopie. Testy cpplite 332/332, GUT 158/158.
-- **Další krok M7b:** nevirtuální metody, `this`, konstruktory a jejich inicializační seznamy. Potom destruktory a kopírování/přesun, dědičnost / virtuální metody a zbývající šablony, lambdy, STL a výjimky podle plánu.
+- **M7b část 2:** nevirtuální metody zapsané ve třídě, implicitní objekt a `this`, `const` a zapouzdření. Testy cpplite 338/338, GUT 159/159.
+- **Další krok M7b:** konstruktory a jejich inicializační seznamy. Potom destruktory a kopírování/přesun, dědičnost / virtuální metody a zbývající šablony, lambdy, STL a výjimky podle plánu.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

@@ -220,6 +220,7 @@ private:
 
     struct Frame {
         const FunctionDecl* fn = nullptr;
+        Address self;
         std::vector<Address> slots;
         std::vector<char> owned;
         Value returnValue;
@@ -403,7 +404,8 @@ private:
     Value construct(const TypeRef& type, const std::vector<ExprPtr>& args);
     Value arith(Op op, const Value& l, const Value& r, SourceLoc loc);
     bool equal(const Value& l, const Value& r) const;
-    Value callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs, SourceLoc callLoc);
+    Value callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs, SourceLoc callLoc,
+                   Address self = {});
     Value callHost(const std::string& name, std::vector<Value> args, const TypeRef& ret, SourceLoc loc);
     std::string format(const Value& v) const;
 
@@ -621,6 +623,11 @@ Address Interpreter::addressOf(const Expr& e) {
     case ExprKind::Name: {
         const auto& n = static_cast<const NameExpr&>(e);
         if (n.resolved == NameKind::Global) return globals_[static_cast<size_t>(n.slot)];
+        if (n.resolved == NameKind::Field) {
+            Address member = frame().self;
+            member.path.push_back(n.slot);
+            return member;
+        }
         return frame().slots[static_cast<size_t>(n.slot)];
     }
     case ExprKind::Member: {
@@ -671,6 +678,7 @@ Value Interpreter::eval(const Expr& e) {
     case ExprKind::CharLit:
     case ExprKind::StringLit: return static_cast<const LiteralExpr&>(e).value;
     case ExprKind::Nullptr: return Value::null();
+    case ExprKind::This: return Value::pointer(frame().self, e.type->elem->name);
     case ExprKind::Name: {
         const auto& n = static_cast<const NameExpr&>(e);
         if (n.resolved == NameKind::Constant) return n.constant;
@@ -1120,7 +1128,7 @@ Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& ar
 }
 
 Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs,
-                            SourceLoc callLoc) {
+                            SourceLoc callLoc, Address self) {
     if (static_cast<int>(frames_.size()) >= limits_.maxDepth)
         fail(RuntimeErrorKind::DepthLimit, callLoc,
              {"Přetečení zásobníku – rekurze je příliš hluboká (max. " + std::to_string(limits_.maxDepth) + ")",
@@ -1129,6 +1137,7 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
               "Does the recursive function have a condition to stop calling itself?"});
     Frame f;
     f.fn = &fn;
+    f.self = std::move(self);
     f.slots.resize(static_cast<size_t>(std::max(fn.frameSize, static_cast<int>(fn.params.size()))));
     f.owned.assign(f.slots.size(), 0);
     frames_.push_back(std::move(f));
@@ -1184,8 +1193,25 @@ Value Interpreter::callHost(const std::string& name, std::vector<Value> args, co
 
 Value Interpreter::evalCall(const CallExpr& c) {
     switch (c.target) {
-    case CallTarget::User: {
+    case CallTarget::User:
+    case CallTarget::UserMethod: {
         const FunctionDecl& fn = *c.function;
+        Address self;
+        bool temporary = false;
+        if (c.target == CallTarget::UserMethod) {
+            if (c.implicitObject) {
+                self = frame().self;
+            } else {
+                const auto& member = static_cast<const MemberExpr&>(*c.callee);
+                if (member.arrow) self = eval(*member.object).address();
+                else if (member.object->lvalue) self = addressOf(*member.object);
+                else {
+                    self = memory_.allocate(eval(*member.object), false, member.loc);
+                    temporary = true;
+                }
+            }
+            memory_.resolve(self, c.loc);   // nullptr nebo zaniklý objekt selže před voláním
+        }
         std::vector<Value> values(fn.params.size());
         std::vector<Address> refs(fn.params.size());
         for (size_t i = 0; i < fn.params.size(); ++i) {
@@ -1197,7 +1223,9 @@ Value Interpreter::evalCall(const CallExpr& c) {
                 values[i] = evalInit(*p.defaultValue, p.type);
             }
         }
-        return callUser(fn, std::move(values), std::move(refs), c.loc);
+        Value result = callUser(fn, std::move(values), std::move(refs), c.loc, self);
+        if (temporary) memory_.release(self.block);
+        return result;
     }
     case CallTarget::Builtin:
     case CallTarget::HostFunction: return evalBuiltin(c);

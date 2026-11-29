@@ -498,7 +498,7 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
     fn->loc = nameLoc;
     parseParams(*fn);
     if (match(TokenKind::KwConst)) fn->isConstMethod = true;
-    if (match(TokenKind::KwOverride)) {}
+    fn->isOverride = match(TokenKind::KwOverride);
     if (match(TokenKind::Semicolon)) {
         if (keepDeclaration) return fn;
         return nullptr;   // prototyp volné funkce – pořadí funkcí nevadí

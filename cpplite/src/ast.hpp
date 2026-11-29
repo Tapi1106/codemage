@@ -141,6 +141,7 @@ struct CallExpr : Expr {
     TypeRef constructType;
     std::vector<bool> argByRef;    // parametr je reference -> předat adresu
     bool virtualDispatch = false;
+    bool implicitObject = false;    // volání metody bez výslovného objektu
     int containerOp = -1;          // metoda kontejneru (std::vector / std::string), viz ContainerOp v sema.hpp
 };
 
@@ -334,6 +335,7 @@ struct FunctionDecl {
     bool isConstructor = false;
     bool isDestructor = false;
     bool isVirtual = false;
+    bool isOverride = false;
     bool isConstMethod = false;
     bool isPublic = true;
     struct MemberInit {

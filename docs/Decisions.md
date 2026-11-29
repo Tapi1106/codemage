@@ -391,3 +391,8 @@ PLAN §3 přepsán.
 - Od fáze 7: datové členy, `.` a `->`, výchozí public pro `struct`, private pro `class`, kontrola přístupu, kopie hodnotou. Přímo zadané hodnoty agregátu patří do `{}` podle C++17. `T()` a `T{ }` bez argumentů použijí hodnotovou inicializaci.
 - Deklarace bez inicializátoru u místního objektu a `new T` ponechá skalární členy bez výchozí hodnoty neinicializované. Čtení se zastaví běhovou chybou. Globální objekty a členy vynechané v agregátním inicializátoru používají nulovou hodnotu, pokud člen nemá vlastní inicializátor.
 - První část podporuje skaláry a řetězce jako členy, výchozí inicializaci členů literálem nebo prázdným seznamem a obvyklé konverze cpplite. Další typy členů, inicializační výrazy, metody a konstruktory přijdou v navazujících částech. Omezení dokumentuje Kodex.
+
+## D-046 – M7b část 2: nevirtuální metody a zapouzdření · 2026-11-29 · přijato
+- Metody definované v těle `struct/class` pracují nad původním objektem. Lze je volat přes `.`, `->` nebo implicitně uvnitř jiné metody stejné třídy. Soukromé členy může používat metoda téhož typu, i když pracuje s jinou jeho instancí.
+- Podporujeme argumenty včetně lvalue referencí, výchozí argumenty a přetížené metody. `const` metoda nepovolí zápis do členů ani volání měnitelné metody nad stejným objektem. Ve shodném typu aliasuje `const&` lvalue místo pořízení kopie. Dočasný objekt pro volání metody se po dokončení uvolní.
+- `this` v `const` metodě se užívá ve tvaru `this->člen`. Typy ukazatelů na `const` uživatelské objekty a definice metod mimo tělo třídy tato část nepřidává. Konstruktory, destruktory a virtuální metody navazují podle plánu. Omezení jsou v Kodexu.

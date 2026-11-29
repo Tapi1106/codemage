@@ -153,3 +153,10 @@ func test_user_struct_result_keeps_named_fields() -> void:
 	var result := rt.run("test")
 	assert_true(result.ok)
 	assert_eq(result.return_value, {"_type": "Bod", "x": 3, "y": 4})
+
+
+func test_user_class_method_mutates_instance() -> void:
+	var rt := CppLiteRuntime.new()
+	var code := "class C { int n = 1; public: void add() { ++this->n; } int get() const { return n; } }; int test() { C c{}; c.add(); return c.get(); }"
+	assert_true(rt.compile(code, {"phase": 7}).ok)
+	assert_eq(rt.run("test").return_value, 2)

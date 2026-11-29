@@ -138,6 +138,7 @@ private:
         int switchDepth = 0;
         TypeRef returnType;
         bool deduceReturn = false;
+        bool allowObject = false;
     };
 
     // ------------------------------------------------------------ hlášení
@@ -238,6 +239,12 @@ private:
     TypeRef checkConditional(ConditionalExpr& c);
     TypeRef checkCall(CallExpr& c);
     TypeRef checkMemberCall(CallExpr& c, MemberExpr& m);
+    TypeRef checkMemberObject(MemberExpr& m);
+    TypeRef checkThis(Expr& expr, bool receiver);
+    StructInfo* currentRecord() const { return ctx_ && ctx_->allowObject ? ctx_->fn->owner : nullptr; }
+    TypeRef checkUserCall(CallExpr& c, const std::string& name, const std::vector<FunctionDecl*>& overloads,
+                          CallTarget target = CallTarget::User, bool constReceiver = false);
+    TypeRef checkRecordCall(CallExpr& c, const StructInfo& record, const std::string& name, bool constReceiver);
     TypeRef checkMember(MemberExpr& m);
     TypeRef checkCast(CastExpr& c);
     TypeRef checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces = false);
@@ -318,6 +325,8 @@ private:
 
     void registerFunctions();
     void registerRecord(StructDecl& decl);
+    void registerSignature(FunctionDecl& fn);
+    void registerMethods(StructDecl& decl);
 
     CompiledProgram& prog_;
     TypeTable& t_;
@@ -405,6 +414,10 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
         return t_.error();
     }
 
+    if (spec.pointerDepth > 0 && spec.isConst && base->kind == Type::Kind::Struct && !base->structInfo->builtin) {
+        notImplemented(spec.loc, "ukazatel na const objekt struct/class");
+        return t_.error();
+    }
     TypeRef result = base;
     for (int i = 0; i < spec.pointerDepth; ++i) {
         bool hostHandle = i == 0 && spec.pointerDepth == 1 && base->kind == Type::Kind::HostClass;
@@ -418,6 +431,29 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
 
 // ================================================================ registrace
 
+void Analyzer::registerSignature(FunctionDecl& fn) {
+    if (fn.returnSpec.isRef) error(fn.returnSpec.loc, "unsupported",
+                                   {"vracení referencí není podporované", "returning references is not supported"});
+    if (fn.returnSpec.isAuto()) {
+        fn.returnType = nullptr;
+    } else {
+        fn.returnType = resolveType(fn.returnSpec);
+    }
+    for (auto& p : fn.params) {
+        p.type = resolveType(p.typeSpec, true);
+        if (!p.type) {
+            error(p.typeSpec.loc, "auto_param", {"parametr nemůže mít typ auto", "a parameter cannot be auto"});
+            p.type = t_.error();
+        }
+        if (p.type->kind == Type::Kind::Void) {
+            error(p.typeSpec.loc, "void_param", {"parametr nemůže mít typ void", "a parameter cannot be void"});
+            p.type = t_.error();
+        }
+        p.isConst = p.typeSpec.isConst;
+        p.isRef = p.typeSpec.isRef;
+    }
+}
+
 void Analyzer::registerFunctions() {
     int nonTemplate = 0;
     for (auto& fnPtr : prog_.unit->functions) {
@@ -428,26 +464,7 @@ void Analyzer::registerFunctions() {
         }
         ++nonTemplate;
         if (nonTemplate > 1) require(Feature::Functions, fn.loc);
-        if (fn.returnSpec.isRef) error(fn.returnSpec.loc, "unsupported",
-                                       {"vracení referencí není podporované", "returning references is not supported"});
-        if (fn.returnSpec.isAuto()) {
-            fn.returnType = nullptr;
-        } else {
-            fn.returnType = resolveType(fn.returnSpec);
-        }
-        for (auto& p : fn.params) {
-            p.type = resolveType(p.typeSpec, true);
-            if (!p.type) {
-                error(p.typeSpec.loc, "auto_param", {"parametr nemůže mít typ auto", "a parameter cannot be auto"});
-                p.type = t_.error();
-            }
-            if (p.type->kind == Type::Kind::Void) {
-                error(p.typeSpec.loc, "void_param", {"parametr nemůže mít typ void", "a parameter cannot be void"});
-                p.type = t_.error();
-            }
-            p.isConst = p.typeSpec.isConst;
-            p.isRef = p.typeSpec.isRef;
-        }
+        registerSignature(fn);
         auto& overloads = prog_.functionsByName[fn.name];
         for (FunctionDecl* other : overloads) {
             bool same = other->params.size() == fn.params.size();
@@ -472,8 +489,8 @@ void Analyzer::registerRecord(StructDecl& decl) {
         error(decl.loc, "redeclared_type", {"typ " + q(decl.name) + " už existuje", "type " + q(decl.name) + " already exists"});
         return;
     }
-    if (!decl.baseName.empty() || !decl.methods.empty()) {
-        notImplemented(decl.loc, decl.baseName.empty() ? "metody struct/class" : "dědičnost");
+    if (!decl.baseName.empty()) {
+        notImplemented(decl.loc, "dědičnost");
         return;
     }
 
@@ -532,6 +549,40 @@ void Analyzer::registerRecord(StructDecl& decl) {
     decl.info->fieldNames = std::move(names);
 }
 
+void Analyzer::registerMethods(StructDecl& decl) {
+    if (!decl.info) return;
+    for (auto& ptr : decl.methods) {
+        FunctionDecl& fn = *ptr;
+        if (fn.isConstructor || fn.isDestructor || fn.isVirtual || fn.isOverride || !fn.body) {
+            notImplemented(fn.loc, "deklarace této metody, konstruktoru nebo destruktoru");
+            continue;
+        }
+        if (decl.info->findField(fn.name) >= 0) {
+            error(fn.loc, "redeclared_member", {"člen " + q(fn.name) + " už existuje", "member " + q(fn.name) + " already exists"});
+            continue;
+        }
+        fn.owner = decl.info;
+        registerSignature(fn);
+        for (const FunctionDecl* other : decl.info->methods) {
+            bool same = fn.name == other->name && fn.isConstMethod == other->isConstMethod &&
+                        fn.params.size() == other->params.size();
+            for (size_t i = 0; same && i < fn.params.size(); ++i) {
+                const Param& a = fn.params[i];
+                const Param& b = other->params[i];
+                same = a.type == b.type && a.isRef == b.isRef && (!a.isRef || a.isConst == b.isConst);
+            }
+            if (same) {
+                error(fn.loc, "duplicate_function", {"metoda " + q(fn.name) + " se stejnými parametry už existuje",
+                                                        "method " + q(fn.name) + " with the same parameters already exists"});
+                break;
+            }
+        }
+        fn.id = static_cast<int>(prog_.functionsById.size());
+        prog_.functionsById.push_back(&fn);
+        decl.info->methods.push_back(&fn);
+    }
+}
+
 void Analyzer::run() {
     for (const SourceLoc& loc : prog_.unit->namespaceLocs) require(Feature::Functions, loc);
     // vlastní výčty: enum class (M7a, Region 2)
@@ -564,6 +615,7 @@ void Analyzer::run() {
         if (ok) t_.addEnum(std::move(info));
     }
     for (auto& s : prog_.unit->structs) registerRecord(*s);
+    for (auto& s : prog_.unit->structs) registerMethods(*s);
 
     registerFunctions();
 
@@ -593,6 +645,7 @@ void Analyzer::checkFunctionBody(FunctionDecl& fn) {
     ctx_ = &ctx;
     for (auto& p : fn.params)
         if (p.defaultValue && !p.type->isError()) checkInit(p.defaultValue, p.type, p.defaultValue->loc);
+    ctx.allowObject = fn.owner != nullptr;
     pushScope();
     for (auto& p : fn.params) {
         Symbol s;
@@ -911,6 +964,9 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
                 if (!dec.init->lvalue && !isConst)
                     error(dec.init->loc, "ref_needs_lvalue", {"reference musí odkazovat na proměnnou",
                                                               "a reference must refer to a variable"});
+                else if (!isConst && dec.init->isConst)
+                    error(dec.init->loc, "ref_to_const", {"konstantu nelze vázat na měnitelnou referenci",
+                                                          "a const value cannot bind to a mutable reference"});
                 else if (!type->isError() && !dec.init->type->isError() && dec.init->type != type)
                     error(dec.init->loc, "type_mismatch", {"reference typu " + q(type->name) + " nemůže odkazovat na " +
                                                                q(dec.init->type->name),
@@ -1188,10 +1244,7 @@ TypeRef Analyzer::check(Expr& e) {
         t = t_.voidType();
         break;
     }
-    case ExprKind::This:
-        if (require(Feature::Classes, e.loc)) notImplemented(e.loc, "this");
-        t = t_.error();
-        break;
+    case ExprKind::This: t = checkThis(e, false); break;
     }
     e.type = t ? t : t_.error();
     return e.type;
@@ -1255,6 +1308,18 @@ TypeRef Analyzer::checkName(NameExpr& n) {
     if (n.parts.size() == 1) {
         const Symbol* s = lookup(n.parts[0]);
         if (!s) s = lookupQualified(n.parts[0]);   // jméno ze stejného / použitého jmenného prostoru
+        if (!s || s->global) {
+            if (const StructInfo* record = currentRecord()) {
+                int idx = record->findField(n.parts[0]);
+                if (idx >= 0) {
+                    n.resolved = NameKind::Field;
+                    n.slot = idx;
+                    n.lvalue = true;
+                    n.isConst = ctx_->fn->isConstMethod;
+                    return record->fields[static_cast<size_t>(idx)].type;
+                }
+            }
+        }
         if (s) {
             n.resolved = s->global ? NameKind::Global : NameKind::Local;
             n.slot = s->slot;
@@ -1582,6 +1647,10 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
         return t->elem;
     case Op::AddressOf:
         if (!require(Feature::Pointers, u.loc)) return t_.error();
+        if (u.operand->isConst && (currentRecord() || (t->kind == Type::Kind::Struct && !t->structInfo->builtin))) {
+            notImplemented(u.loc, "adresa const členu nebo objektu struct/class");
+            return t_.error();
+        }
         if (!u.operand->lvalue) {
             error(u.loc, "address_of_rvalue", {"adresu '&' má jen proměnná", "only a variable has an address '&'"});
             return t_.error();
@@ -1993,6 +2062,161 @@ void Analyzer::checkArgsAgainst(std::vector<ExprPtr>& args, const std::vector<Ty
     }
 }
 
+TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std::vector<FunctionDecl*>& overloads,
+                                CallTarget target, bool constReceiver) {
+    FunctionDecl* best = nullptr;
+    int bestCost = 1 << 30;
+    bool ambiguous = false;
+    struct Candidate {
+        FunctionDecl* fn;
+        std::vector<int> ranks;   // implicitní objekt následovaný výslovnými argumenty
+    };
+    std::vector<Candidate> methods;
+    for (FunctionDecl* f : overloads) {
+        size_t required = 0;
+        for (const auto& p : f->params)
+            if (!p.defaultValue) ++required;
+        if (c.args.size() < required || c.args.size() > f->params.size()) continue;
+        int cost = 0;
+        bool viable = true;
+        std::vector<int> ranks;
+        if (target == CallTarget::UserMethod) ranks.push_back(!constReceiver && f->isConstMethod ? 1 : 0);
+        for (size_t i = 0; i < c.args.size() && viable; ++i) {
+            const Expr& arg = *c.args[i];
+            const Param& param = f->params[i];
+            int k = arg.kind == ExprKind::InitList ? 0 : conversionCost(arg.type, param.type);
+            if (k < 0) viable = false;
+            if (!ranks.empty()) {
+                if (overloads.size() > 1 && param.isRef && !param.isConst && param.type->kind != Type::Kind::HostClass &&
+                    (!arg.lvalue || arg.isConst || arg.type != param.type))
+                    viable = false;
+                ranks.push_back(k);
+            }
+            cost += k;
+        }
+        if (!viable) continue;
+        if (!ranks.empty()) {
+            methods.push_back({f, std::move(ranks)});
+        } else if (cost < bestCost) {
+            best = f;
+            bestCost = cost;
+            ambiguous = false;
+        } else if (cost == bestCost) {
+            ambiguous = true;
+        }
+    }
+    for (const Candidate& candidate : methods) {
+        bool dominated = std::any_of(methods.begin(), methods.end(), [&](const Candidate& other) {
+            bool better = false;
+            for (size_t i = 0; i < candidate.ranks.size(); ++i) {
+                int lhs = other.ranks[i];
+                int rhs = candidate.ranks[i];
+                if (i > 0 && lhs == rhs) {
+                    const Param& left = other.fn->params[i - 1];
+                    const Param& right = candidate.fn->params[i - 1];
+                    if (left.isRef && right.isRef && left.type == right.type) {
+                        lhs = left.isConst ? 1 : 0;
+                        rhs = right.isConst ? 1 : 0;
+                    }
+                }
+                if (lhs > rhs) return false;
+                if (lhs < rhs) better = true;
+            }
+            return better;
+        });
+        if (dominated) continue;
+        if (best) ambiguous = true;
+        else best = candidate.fn;
+    }
+    if (!best) {
+        if (overloads.size() == 1) {
+            FunctionDecl* f = overloads[0];
+            std::vector<TypeRef> ps;
+            for (const auto& p : f->params) ps.push_back(p.type);
+            if (c.args.size() < ps.size() && c.args.size() >= [&] {
+                    size_t r = 0;
+                    for (const auto& p : f->params) r += p.defaultValue ? 0 : 1;
+                    return r;
+                }())
+                ps.resize(c.args.size());
+            checkArgsAgainst(c.args, ps, name, c.loc);
+        } else {
+            error(c.loc, "no_matching_overload", {"žádná verze funkce " + q(name) + " nesedí na tyto argumenty",
+                                                  "no overload of " + q(name) + " matches these arguments"});
+        }
+        return t_.error();
+    }
+    if (ambiguous) {
+        error(c.loc, "ambiguous_call", {"volání " + q(name) + " je nejednoznačné – sedí víc verzí funkce",
+                                        "call to " + q(name) + " is ambiguous – several overloads match"},
+              {"Přetypuj argumenty, aby byla jasná jediná verze.", "Cast the arguments so only one overload matches."});
+        return t_.error();
+    }
+    if (target == CallTarget::UserMethod && !best->isPublic && currentRecord() != best->owner) {
+        error(c.loc, "private_member", {q(name) + " je neveřejná metoda", q(name) + " is a non-public method"});
+        return t_.error();
+    }
+    c.target = target;
+    c.function = best;
+    c.argByRef.assign(c.args.size(), false);
+    for (size_t i = 0; i < c.args.size(); ++i) {
+        const Param& p = best->params[i];
+        if (c.args[i]->kind == ExprKind::InitList)
+            checkInitList(static_cast<InitListExpr&>(*c.args[i]), p.type);
+        bool byRef = p.isRef && p.type->kind != Type::Kind::HostClass;
+        if (byRef && !p.isConst) {
+            if (!c.args[i]->lvalue) {
+                error(c.args[i]->loc, "ref_needs_lvalue",
+                      {"parametr " + q(p.name) + " je reference – musíš předat proměnnou, ne hodnotu",
+                       "parameter " + q(p.name) + " is a reference – pass a variable, not a value"});
+                continue;
+            }
+            if (c.args[i]->isConst) {
+                error(c.args[i]->loc, "ref_to_const", {"konstantu nejde předat jako nekonstantní referenci",
+                                                       "a constant cannot be passed as a non-const reference"});
+                continue;
+            }
+            if (c.args[i]->type != p.type && !c.args[i]->type->isError()) {
+                error(c.args[i]->loc, "arg_type", {"reference typu " + q(p.type->name) + " nemůže odkazovat na " +
+                                                       q(c.args[i]->type->name),
+                                                   "a reference of type " + q(p.type->name) + " cannot bind to " +
+                                                       q(c.args[i]->type->name)});
+                continue;
+            }
+        }
+        c.argByRef[i] = byRef && (!p.isConst || (c.args[i]->lvalue && c.args[i]->type == p.type));
+        refBinding_ = byRef;
+        if (!c.argByRef[i] && c.args[i]->kind != ExprKind::InitList) checkConversion(*c.args[i], p.type, c.args[i]->loc);
+        refBinding_ = false;
+    }
+    if (!best->returnType) {
+        if (best->analyzed) {
+            error(c.loc, "auto_recursion", {"návratový typ auto funkce zatím není známý", "the auto return type is not known yet"});
+            return t_.error();
+        }
+        checkFunctionBody(*best);
+    }
+    return best->returnType ? best->returnType : t_.error();
+}
+
+TypeRef Analyzer::checkRecordCall(CallExpr& c, const StructInfo& record, const std::string& name, bool constReceiver) {
+    std::vector<FunctionDecl*> candidates;
+    bool exists = false;
+    for (FunctionDecl* method : record.methods) {
+        if (method->name != name) continue;
+        exists = true;
+        if (!constReceiver || method->isConstMethod) candidates.push_back(method);
+    }
+    if (!candidates.empty()) return checkUserCall(c, name, candidates, CallTarget::UserMethod, constReceiver);
+    if (exists)
+        error(c.loc, "const_method", {"na const objektu lze volat pouze const metody",
+                                       "only const member functions can be called on a const object"});
+    else
+        error(c.loc, "unknown_member", {q(record.name) + " nemá metodu " + q(name),
+                                          q(record.name) + " has no method " + q(name)});
+    return t_.error();
+}
+
 TypeRef Analyzer::checkCall(CallExpr& c) {
     if (c.callee->kind == ExprKind::Member) return checkMemberCall(c, static_cast<MemberExpr&>(*c.callee));
 
@@ -2003,7 +2227,14 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
         auto& n = static_cast<NameExpr&>(*c.callee);
         const std::string name = n.full();
         // lokální proměnná typu funkce (lambda)
-        if (n.parts.size() == 1 && lookup(name)) {
+        const Symbol* symbol = n.parts.size() == 1 ? lookup(name) : nullptr;
+        const StructInfo* record = n.parts.size() == 1 ? currentRecord() : nullptr;
+        if (record && (!symbol || symbol->global) && record->findField(name) < 0 &&
+            std::any_of(record->methods.begin(), record->methods.end(), [&](const FunctionDecl* f) { return f->name == name; })) {
+            c.implicitObject = true;
+            return checkRecordCall(c, *record, name, ctx_->fn->isConstMethod);
+        }
+        if (symbol || (record && record->findField(name) >= 0)) {
             TypeRef t = check(n);
             if (t->kind == Type::Kind::Function) {
                 c.target = CallTarget::FunctionValue;
@@ -2044,97 +2275,7 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
         }
         if (uf != prog_.functionsByName.end()) {
             require(Feature::Functions, n.loc);
-            const auto& overloads = uf->second;
-            FunctionDecl* best = nullptr;
-            int bestCost = 1 << 30;
-            bool ambiguous = false;
-            for (FunctionDecl* f : overloads) {
-                size_t required = 0;
-                for (const auto& p : f->params)
-                    if (!p.defaultValue) ++required;
-                if (c.args.size() < required || c.args.size() > f->params.size()) continue;
-                int cost = 0;
-                bool viable = true;
-                for (size_t i = 0; i < c.args.size() && viable; ++i) {
-                    if (c.args[i]->kind == ExprKind::InitList) continue;
-                    int k = conversionCost(c.args[i]->type, f->params[i].type);
-                    if (k < 0) viable = false;
-                    cost += k;
-                }
-                if (!viable) continue;
-                if (cost < bestCost) {
-                    best = f;
-                    bestCost = cost;
-                    ambiguous = false;
-                } else if (cost == bestCost) {
-                    ambiguous = true;
-                }
-            }
-            if (!best) {
-                if (overloads.size() == 1) {
-                    FunctionDecl* f = overloads[0];
-                    std::vector<TypeRef> ps;
-                    for (const auto& p : f->params) ps.push_back(p.type);
-                    if (c.args.size() < ps.size() && c.args.size() >= [&] {
-                            size_t r = 0;
-                            for (const auto& p : f->params) r += p.defaultValue ? 0 : 1;
-                            return r;
-                        }())
-                        ps.resize(c.args.size());
-                    checkArgsAgainst(c.args, ps, name, c.loc);
-                } else {
-                    error(c.loc, "no_matching_overload", {"žádná verze funkce " + q(name) + " nesedí na tyto argumenty",
-                                                          "no overload of " + q(name) + " matches these arguments"});
-                }
-                return t_.error();
-            }
-            if (ambiguous) {
-                error(c.loc, "ambiguous_call", {"volání " + q(name) + " je nejednoznačné – sedí víc verzí funkce",
-                                                "call to " + q(name) + " is ambiguous – several overloads match"},
-                      {"Přetypuj argumenty, aby byla jasná jediná verze.", "Cast the arguments so only one overload matches."});
-                return t_.error();
-            }
-            c.target = CallTarget::User;
-            c.function = best;
-            c.argByRef.assign(c.args.size(), false);
-            for (size_t i = 0; i < c.args.size(); ++i) {
-                const Param& p = best->params[i];
-                if (c.args[i]->kind == ExprKind::InitList)
-                    checkInitList(static_cast<InitListExpr&>(*c.args[i]), p.type);
-                bool byRef = p.isRef && p.type->kind != Type::Kind::HostClass;
-                if (byRef && !p.isConst) {
-                    if (!c.args[i]->lvalue) {
-                        error(c.args[i]->loc, "ref_needs_lvalue",
-                              {"parametr " + q(p.name) + " je reference – musíš předat proměnnou, ne hodnotu",
-                               "parameter " + q(p.name) + " is a reference – pass a variable, not a value"});
-                        continue;
-                    }
-                    if (c.args[i]->isConst) {
-                        error(c.args[i]->loc, "ref_to_const", {"konstantu nejde předat jako nekonstantní referenci",
-                                                               "a constant cannot be passed as a non-const reference"});
-                        continue;
-                    }
-                    if (c.args[i]->type != p.type && !c.args[i]->type->isError()) {
-                        error(c.args[i]->loc, "arg_type", {"reference typu " + q(p.type->name) + " nemůže odkazovat na " +
-                                                               q(c.args[i]->type->name),
-                                                           "a reference of type " + q(p.type->name) + " cannot bind to " +
-                                                               q(c.args[i]->type->name)});
-                        continue;
-                    }
-                }
-                c.argByRef[i] = byRef && !p.isConst;
-                refBinding_ = byRef;
-                if (!c.argByRef[i] && c.args[i]->kind != ExprKind::InitList) checkConversion(*c.args[i], p.type, c.args[i]->loc);
-                refBinding_ = false;
-            }
-            if (!best->returnType) {
-                if (best->analyzed) {
-                    error(c.loc, "auto_recursion", {"návratový typ auto funkce zatím není známý", "the auto return type is not known yet"});
-                    return t_.error();
-                }
-                checkFunctionBody(*best);
-            }
-            return best->returnType ? best->returnType : t_.error();
+            return checkUserCall(c, name, uf->second);
         }
         // vestavěné funkce
         std::vector<const BuiltinFunction*> builtins;
@@ -2218,8 +2359,31 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
     return t_.error();
 }
 
+TypeRef Analyzer::checkThis(Expr& expr, bool receiver) {
+    if (!require(Feature::Classes, expr.loc)) return t_.error();
+    const StructInfo* record = currentRecord();
+    if (!record) {
+        error(expr.loc, "this_outside_member", {"this je dostupný jen v metodě", "this is only available in a member function"});
+        return t_.error();
+    }
+    if (ctx_->fn->isConstMethod && !receiver) {
+        notImplemented(expr.loc, "this v const metodě mimo this->");
+        return t_.error();
+    }
+    expr.isConst = ctx_->fn->isConstMethod;
+    return t_.pointerTo(t_.findNamed(record->name));
+}
+
+TypeRef Analyzer::checkMemberObject(MemberExpr& m) {
+    if (m.arrow && m.object->kind == ExprKind::This) {
+        m.object->type = checkThis(*m.object, true);
+        return m.object->type;
+    }
+    return check(*m.object);
+}
+
 TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
-    TypeRef objType = check(*m.object);
+    TypeRef objType = checkMemberObject(m);
     for (auto& a : c.args)
         if (a->kind != ExprKind::InitList) check(*a);
     if (objType->isError()) return t_.error();
@@ -2238,6 +2402,8 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
               {"Napiš " + exprText(*m.object) + "->" + m.name + "(…)", "Write " + exprText(*m.object) + "->" + m.name + "(…)"});
         return t_.error();
     }
+    if (base->kind == Type::Kind::Struct && !base->structInfo->builtin)
+        return checkRecordCall(c, *base->structInfo, m.name, (!m.arrow || m.object->kind == ExprKind::This) && m.object->isConst);
     const std::vector<NativeMethod>* methods = nullptr;
     if (base->kind == Type::Kind::HostClass) methods = &base->hostInfo->methods;
     else if (base->kind == Type::Kind::Struct) methods = &base->structInfo->nativeMethods;
@@ -2268,7 +2434,7 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
 }
 
 TypeRef Analyzer::checkMember(MemberExpr& m) {
-    TypeRef objType = check(*m.object);
+    TypeRef objType = checkMemberObject(m);
     if (objType->isError()) return t_.error();
     TypeRef base = objType;
     if (m.arrow) {
@@ -2287,14 +2453,14 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
         int idx = base->structInfo->findField(m.name);
         if (idx >= 0) {
             const FieldInfo& field = base->structInfo->fields[static_cast<size_t>(idx)];
-            if (!field.isPublic) {
+            if (!field.isPublic && currentRecord() != base->structInfo) {
                 error(m.loc, "private_member", {q(m.name) + " je neveřejný člen typu " + q(base->name),
                                                   q(m.name) + " is a non-public member of " + q(base->name)});
                 return t_.error();
             }
             m.fieldIndex = idx;
             m.lvalue = m.arrow || m.object->lvalue;
-            m.isConst = !m.arrow && m.object->isConst;
+            m.isConst = (!m.arrow || m.object->kind == ExprKind::This) && m.object->isConst;
             return field.type;
         }
         for (const auto& nm : base->structInfo->nativeMethods)
