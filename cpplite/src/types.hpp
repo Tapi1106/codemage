@@ -14,6 +14,8 @@ using TypeRef = std::shared_ptr<const Type>;
 
 struct StructInfo;
 struct EnumInfo;
+struct Expr;
+struct FunctionDecl;
 struct HostClassInfo;
 
 // Statický typ výrazu / proměnné. Instance jsou kanonické (TypeTable), takže
@@ -87,7 +89,9 @@ struct FieldInfo {
     TypeRef type;
     bool isPublic = true;
     bool isConst = false;
-    Value initialValue{};              // Void = v deklaraci není výchozí hodnota
+    Value initialValue{};              // Void = v deklaraci není výchozí hodnota (nebo ji počítá initExpr)
+    const Expr* initExpr = nullptr;    // výchozí inicializátor členu vyhodnocovaný pro každý objekt
+    const FunctionDecl* initFn = nullptr;   // kontext (this, rámec) pro initExpr
 };
 
 // Nativní metoda vestavěné struktury (např. Vec2::length) nebo herního objektu.
@@ -110,6 +114,9 @@ struct StructInfo {
     FunctionDecl* destructor = nullptr;
     StructInfo* base = nullptr;
     bool polymorphic = false;       // má virtuální metody
+    bool runtimeInit = false;       // některý člen (i vnořený) má inicializátor počítaný za běhu
+    bool hasConstMember = false;    // const člen (i vnořený) → přiřazení objektu je zakázané
+    bool constNeedsInit = false;    // const člen bez výchozího inicializátoru → T x; nejde
     std::shared_ptr<const std::vector<std::string>> fieldNames;
 
     int findField(const std::string& n) const {

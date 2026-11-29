@@ -256,6 +256,8 @@ private:
     void checkInit(ExprPtr& init, const TypeRef& target, SourceLoc loc);
     void checkInitList(InitListExpr& list, const TypeRef& target);
     void checkListElement(ExprPtr& el, const TypeRef& target);
+    TypeRef applyArrayDims(Declarator& dec, TypeRef type);
+    void checkMemberInits(StructDecl& decl);
     void checkNarrowing(const Expr& e, const TypeRef& to);
     static ExprPtr makeInitList(std::vector<ExprPtr>& args, SourceLoc loc);
     static bool isSequence(const TypeRef& t) {
@@ -514,6 +516,8 @@ void Analyzer::registerRecord(StructDecl& decl) {
         }
         TypeSpec spec = field.typeSpec;
         spec.pointerDepth += member.pointerDepth;
+        bool isConst = spec.isConst && spec.pointerDepth == 0;
+        if (isConst) spec.isConst = false;   // const člen: typ je stejný, zápis hlídá FieldInfo::isConst
         TypeRef type = resolveType(spec);
         if (type && type->isError()) continue;
         if (type && type->structInfo == decl.info) {
@@ -522,37 +526,142 @@ void Analyzer::registerRecord(StructDecl& decl) {
                   {"Použij ukazatel, pokud má objekt odkazovat na stejný typ.", "Use a pointer to refer to the same type."});
             continue;
         }
-        if (!type || (!type->isScalar() && type->kind != Type::Kind::String) ||
-            spec.isConst || member.isRefDecl || member.arrayDimOmitted || !member.arrayDims.empty()) {
+        if (member.arrayDimOmitted) {
+            error(member.loc, "array_size", {"člen pole musí mít velikost", "an array member needs a size"});
+            continue;
+        }
+        if (type) type = applyArrayDims(const_cast<Declarator&>(member), type);
+        if (!type || type->isError()) continue;
+        if (member.isRefDecl) {
+            notImplemented(member.loc, "referenční člen struct/class");
+            continue;
+        }
+        if (type->kind == Type::Kind::Void || type->kind == Type::Kind::HostClass || type->kind == Type::Kind::Stream ||
+            type->kind == Type::Kind::Function || type->kind == Type::Kind::Iterator) {
             notImplemented(member.loc, "typ členu struct/class");
             continue;
         }
         FieldInfo entry{member.name, type, field.isPublic};
-        if (member.init || member.hasCtorArgs) {
-            Expr* init = member.init.get();
-            if (member.braceInit && member.ctorArgs.size() == 1) init = member.ctorArgs.front().get();
-            if (init && init->kind == ExprKind::InitList) {
-                const auto& values = static_cast<InitListExpr&>(*init).elements;
-                if (values.size() == 1) init = values.front().get();
-            }
-            if ((member.braceInit && member.ctorArgs.empty()) ||
-                (init && init->kind == ExprKind::InitList && static_cast<InitListExpr&>(*init).elements.empty())) {
-                entry.initialValue = defaultValue(type);
-            } else if (init && (init->kind == ExprKind::Nullptr ||
-                init->kind == ExprKind::IntLit || init->kind == ExprKind::DoubleLit || init->kind == ExprKind::BoolLit ||
-                init->kind == ExprKind::CharLit || init->kind == ExprKind::StringLit)) {
-                check(*init);
-                checkConversion(*init, type, init->loc);
-                entry.initialValue = init->kind == ExprKind::Nullptr ? convertValue(Value::null(), type)
-                    : convertValue(static_cast<const LiteralExpr&>(*init).value, type);
-            } else {
-                notImplemented(member.loc, "výchozí inicializátor členu struct/class");
-            }
-        }
+        entry.isConst = isConst;
+        const StructInfo* inner = nullptr;
+        for (TypeRef t = type; t; t = t->kind == Type::Kind::Array ? t->elem : nullptr)
+            if (t->kind == Type::Kind::Struct && !t->structInfo->builtin) inner = t->structInfo;
+        if (isConst || (inner && inner->hasConstMember)) decl.info->hasConstMember = true;
+        if ((isConst && !member.init && !member.hasCtorArgs) || (inner && inner->constNeedsInit))
+            decl.info->constNeedsInit = true;
         names->push_back(member.name);
         decl.info->fields.push_back(std::move(entry));
     }
     decl.info->fieldNames = std::move(names);
+}
+
+TypeRef Analyzer::applyArrayDims(Declarator& dec, TypeRef type) {
+if ((!dec.arrayDims.empty() || dec.arrayDimOmitted) && type) {
+        if (!require(Feature::Arrays, dec.loc)) {
+            type = t_.error();
+        } else {
+            // int a[2][3]: typ se skládá zevnitř – poslední rozměr je nejvnitřnější
+            std::vector<int> dims;
+            bool ok = true;
+            for (auto& d : dec.arrayDims) {
+                check(*d);
+                auto v = constEval(*d);
+                if (!v || !v->isNumeric() || v->asInt() <= 0) {
+                    error(d->loc, "array_size", {"velikost pole musí být kladná konstanta (číslo nebo const)",
+                                                 "the array size must be a positive constant"},
+                          {"Když velikost znáš až za běhu, použij std::vector.", "If the size is only known at run time, use std::vector."});
+                    ok = false;
+                } else {
+                    dims.push_back(v->asInt());
+                }
+            }
+            if (dec.arrayDimOmitted) {
+                int n = dec.init && dec.init->kind == ExprKind::InitList
+                            ? static_cast<int>(static_cast<InitListExpr&>(*dec.init).elements.size())
+                            : 0;
+                if (n <= 0) {
+                    error(dec.loc, "array_size", {"pole bez velikosti potřebuje seznam hodnot: int a[] = {1, 2};",
+                                                  "an array without a size needs an initializer list"});
+                    ok = false;
+                }
+                dims.insert(dims.begin(), n);
+            }
+            if (ok) {
+                for (auto it = dims.rbegin(); it != dims.rend(); ++it) type = t_.arrayOf(type, *it);
+            } else {
+                type = t_.error();
+            }
+        }
+    }
+    return type;
+}
+
+// Výchozí inicializátory členů (int y = x + 1;) se kontrolují v kontextu objektu jako tělo metody
+// a vyhodnocují se za běhu pro každý nový objekt v pořadí deklarace členů. Literál se spočítá hned.
+void Analyzer::checkMemberInits(StructDecl& decl) {
+    StructInfo* info = decl.info;
+    if (!info) return;
+    decl.memberInitFn = std::make_unique<FunctionDecl>();
+    FunctionDecl& ctxFn = *decl.memberInitFn;
+    ctxFn.loc = decl.loc;
+    ctxFn.name = decl.name;
+    ctxFn.owner = info;
+    ctxFn.returnType = t_.voidType();
+    ctxFn.analyzed = true;
+    FnCtx ctx;
+    ctx.fn = &ctxFn;
+    ctx.returnType = t_.voidType();
+    ctx.allowObject = true;
+    FnCtx* saved = ctx_;
+    ctx_ = &ctx;
+    std::set<std::string> seen;
+    for (auto& field : decl.fields) {
+        Declarator& member = field.decl;
+        int idx = info->findField(member.name);
+        if (idx < 0) continue;
+        FieldInfo& fi = info->fields[static_cast<size_t>(idx)];
+        if (!seen.insert(member.name).second) continue;   // duplicitní člen už nahlásil registerRecord
+        if (member.hasCtorArgs && !member.braceInit) {
+            error(member.loc, "member_paren_init", {"výchozí hodnotu členu napiš za = nebo do {…}, ne do (…)",
+                                                    "write a default member value after = or in {…}, not in (…)"},
+                  {"Např. int x = 5; nebo int x{5};", "E.g. int x = 5; or int x{5};"});
+            continue;
+        }
+        if (member.hasCtorArgs) {
+            member.init = makeInitList(member.ctorArgs, member.loc);
+            member.hasCtorArgs = false;
+        }
+        if (!member.init) continue;
+        pushScope();
+        checkInit(member.init, fi.type, member.init->loc);
+        popScope();
+        const Expr* init = member.init.get();
+        if (init->kind == ExprKind::InitList) {
+            const auto& values = static_cast<const InitListExpr&>(*init).elements;
+            if (values.size() == 1 && fi.type->isScalar()) init = values.front().get();
+        }
+        const bool literal = init->kind == ExprKind::Nullptr || init->kind == ExprKind::IntLit ||
+                             init->kind == ExprKind::DoubleLit || init->kind == ExprKind::BoolLit ||
+                             init->kind == ExprKind::CharLit;
+        if (literal && fi.type->isScalar()) {
+            fi.initialValue = init->kind == ExprKind::Nullptr ? convertValue(Value::null(), fi.type)
+                                                              : convertValue(static_cast<const LiteralExpr&>(*init).value, fi.type);
+        } else {
+            fi.initExpr = member.init.get();
+            fi.initFn = &ctxFn;
+        }
+    }
+    ctxFn.frameSize = ctx.maxSlot;
+    ctx_ = saved;
+    // souhrnné příznaky (vnořené typy jsou registrované dřív, jejich příznaky už platí)
+    auto innerRecord = [](TypeRef t) -> const StructInfo* {
+        while (t && t->kind == Type::Kind::Array) t = t->elem;
+        return t && t->kind == Type::Kind::Struct && !t->structInfo->builtin ? t->structInfo : nullptr;
+    };
+    for (const FieldInfo& f : info->fields) {
+        const StructInfo* inner = innerRecord(f.type);
+        if (f.initExpr || (inner && inner->runtimeInit)) info->runtimeInit = true;
+    }
 }
 
 void Analyzer::registerMethods(StructDecl& decl) {
@@ -630,6 +739,7 @@ void Analyzer::run() {
     ctx_ = &globalCtx;
     for (auto& g : prog_.unit->globals) checkDecl(*g, true);
     ctx_ = nullptr;
+    for (auto& st : prog_.unit->structs) checkMemberInits(*st);
 
     for (FunctionDecl* fn : std::vector<FunctionDecl*>(prog_.functionsById)) checkFunctionBody(*fn);
     popScope();
@@ -907,43 +1017,7 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
         bool isConst = spec.isConst;
         TypeRef type = spec.isAuto() ? nullptr : resolveType(spec);
         if (spec.isRef && type) { /* reference – feature zkontroloval resolveType */ }
-        if ((!dec.arrayDims.empty() || dec.arrayDimOmitted) && type) {
-            if (!require(Feature::Arrays, dec.loc)) {
-                type = t_.error();
-            } else {
-                // int a[2][3]: typ se skládá zevnitř – poslední rozměr je nejvnitřnější
-                std::vector<int> dims;
-                bool ok = true;
-                for (auto& d : dec.arrayDims) {
-                    check(*d);
-                    auto v = constEval(*d);
-                    if (!v || !v->isNumeric() || v->asInt() <= 0) {
-                        error(d->loc, "array_size", {"velikost pole musí být kladná konstanta (číslo nebo const)",
-                                                     "the array size must be a positive constant"},
-                              {"Když velikost znáš až za běhu, použij std::vector.", "If the size is only known at run time, use std::vector."});
-                        ok = false;
-                    } else {
-                        dims.push_back(v->asInt());
-                    }
-                }
-                if (dec.arrayDimOmitted) {
-                    int n = dec.init && dec.init->kind == ExprKind::InitList
-                                ? static_cast<int>(static_cast<InitListExpr&>(*dec.init).elements.size())
-                                : 0;
-                    if (n <= 0) {
-                        error(dec.loc, "array_size", {"pole bez velikosti potřebuje seznam hodnot: int a[] = {1, 2};",
-                                                      "an array without a size needs an initializer list"});
-                        ok = false;
-                    }
-                    dims.insert(dims.begin(), n);
-                }
-                if (ok) {
-                    for (auto it = dims.rbegin(); it != dims.rend(); ++it) type = t_.arrayOf(type, *it);
-                } else {
-                    type = t_.error();
-                }
-            }
-        }
+        type = applyArrayDims(dec, type);
         if (type && type->kind == Type::Kind::Void) {
             error(dec.loc, "void_variable", {"proměnná nemůže mít typ void", "a variable cannot have type void"});
             type = t_.error();
@@ -992,6 +1066,14 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
         } else {
             if (spec.isRef)
                 error(dec.loc, "ref_uninit", {"reference musí být hned inicializovaná", "a reference must be initialized"});
+            {
+                TypeRef inner = type;
+                while (inner && inner->kind == Type::Kind::Array) inner = inner->elem;
+                if (inner && inner->kind == Type::Kind::Struct && !inner->structInfo->builtin && inner->structInfo->constNeedsInit)
+                    error(dec.loc, "const_member_uninit",
+                          {q(inner->name) + " má const člen bez hodnoty – objekt musí dostat počáteční hodnoty, např. {…}",
+                           q(inner->name) + " has a const member without a value – initialize the object, e.g. with {…}"});
+            }
             if (isConst)
                 error(dec.loc, "const_uninit", {"konstanta " + q(dec.name) + " musí mít počáteční hodnotu",
                                                 "constant " + q(dec.name) + " must be initialized"});
@@ -1301,6 +1383,10 @@ TypeRef Analyzer::check(Expr& e) {
             TypeRef st = check(*n.arraySize);
             if (!st->isError() && (!st->isIntegral() || st->kind == Type::Kind::Bool))
                 error(n.arraySize->loc, "bad_index", {"velikost pole musí být celé číslo", "the array size must be an integer"});
+        } else if (!n.valueInit && at->kind == Type::Kind::Struct && !at->structInfo->builtin && at->structInfo->constNeedsInit) {
+            error(e.loc, "const_member_uninit",
+                  {q(at->name) + " má const člen bez hodnoty – napiš new " + at->name + "{…}",
+                   q(at->name) + " has a const member without a value – write new " + at->name + "{…}"});
         } else if (n.braceInit && isSequence(at)) {
             n.listInit = makeInitList(n.args, e.loc);
             checkInitList(static_cast<InitListExpr&>(*n.listInit), at);
@@ -1397,7 +1483,7 @@ TypeRef Analyzer::checkName(NameExpr& n) {
                     n.resolved = NameKind::Field;
                     n.slot = idx;
                     n.lvalue = true;
-                    n.isConst = ctx_->fn->isConstMethod;
+                    n.isConst = ctx_->fn->isConstMethod || record->fields[static_cast<size_t>(idx)].isConst;
                     return record->fields[static_cast<size_t>(idx)].type;
                 }
             }
@@ -1966,6 +2052,13 @@ TypeRef Analyzer::checkBinary(BinaryExpr& b) {
 
 TypeRef Analyzer::checkAssign(AssignExpr& a) {
     TypeRef target = check(*a.target);
+    if (a.op == Op::Assign && target->kind == Type::Kind::Struct && !target->structInfo->builtin &&
+        target->structInfo->hasConstMember) {
+        error(a.loc, "deleted_assignment", {"objekt typu " + q(target->name) + " má const člen, a proto ho nejde přiřadit",
+                                            "an object of type " + q(target->name) + " has a const member and cannot be assigned"},
+              {"Const člen se po vytvoření nesmí změnit – vytvoř raději nový objekt.",
+               "A const member cannot change after creation – create a new object instead."});
+    }
     if (a.op == Op::Assign) {
         if (!target->isError()) checkInit(a.value, target, a.value->loc);
         else if (a.value->kind != ExprKind::InitList) check(*a.value);
@@ -2552,7 +2645,7 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
             }
             m.fieldIndex = idx;
             m.lvalue = m.arrow || m.object->lvalue;
-            m.isConst = (!m.arrow || m.object->kind == ExprKind::This) && m.object->isConst;
+            m.isConst = ((!m.arrow || m.object->kind == ExprKind::This) && m.object->isConst) || field.isConst;
             return field.type;
         }
         for (const auto& nm : base->structInfo->nativeMethods)

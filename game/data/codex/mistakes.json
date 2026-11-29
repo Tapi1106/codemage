@@ -119,6 +119,27 @@
       "title_en": "Narrowing inside {…}",
       "how_en": "Braces forbid conversions that may change the value (e.g. double to int). Use a value of the right type or write static_cast<…>(…)."
     },
+    "deleted_assignment": {
+      "title_cs": "Objekt s const členem nejde přiřadit",
+      "how_cs": "Const člen se po vytvoření nesmí změnit, proto ani celý objekt nejde přepsat pomocí =. Vytvoř nový objekt.",
+      "codex": "classes",
+      "title_en": "An object with a const member cannot be assigned",
+      "how_en": "A const member cannot change after creation, so the whole object cannot be overwritten with =."
+    },
+    "const_member_uninit": {
+      "title_cs": "Const člen potřebuje hodnotu",
+      "how_cs": "Objekt s const členem bez výchozí hodnoty musí vzniknout s hodnotami, např. Bod b{1, 2};",
+      "codex": "classes",
+      "title_en": "A const member needs a value",
+      "how_en": "An object with a const member without a default must be created with values, e.g. Point p{1, 2};"
+    },
+    "member_paren_init": {
+      "title_cs": "Výchozí hodnota členu v závorkách",
+      "how_cs": "Výchozí hodnotu členu napiš za = nebo do složených závorek: int x = 5; nebo int x{5};",
+      "codex": "classes",
+      "title_en": "Default member value in parentheses",
+      "how_en": "Write a default member value after = or in braces: int x = 5; or int x{5};"
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

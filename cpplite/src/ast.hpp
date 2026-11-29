@@ -390,6 +390,7 @@ struct StructDecl {
     std::vector<Field> fields;
     std::vector<std::unique_ptr<FunctionDecl>> methods;
     StructInfo* info = nullptr;   // anotace
+    std::unique_ptr<FunctionDecl> memberInitFn;   // anotace: kontext výchozích inicializátorů členů
 };
 
 struct EnumDecl {

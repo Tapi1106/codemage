@@ -71,4 +71,5 @@
 - D-049 test-first (`test_m7b_list_init.cpp`, 7 testů): `vector{…}` jako seznam prvků (i dočasný objekt, `new`, vector vlastních struct, vnořené vectory), `int a[3]{…}`, `std::array{…}`, chyba `narrowing_braces` ve všech kontextech `{…}` (deklarace, agregát, argument, return, přiřazení), `->` u ukazatele na vector/string. Při psaní testů nalezena další chyba: `p->size()` u `std::vector<int>* p` vracelo 0 – opraveno.
 - Přátelské vysvětlení chyby `narrowing_braces` v `mistakes.json` (generátor `onboarding_content.py`).
 - cpplite 346/346 (GCC, Linux), GUT 159/159 (Godot 4.7.2 Linux, GDExtension z aktuálního kódu); diferenční sada vůči g++ beze změn kromě opravených případů.
+- D-050 test-first (`test_m7b_members.cpp`, 5 testů + GUT test vnořené struktury s vectorem): typy členů (vnořené struct, pole, std::array, vector, const), výchozí inicializátory členů jako výrazy vyhodnocované za běhu pro každý objekt (`runMemberInits`, režimy Default/Value/Aggregate podle C++17), `deleted_assignment`, `const_member_uninit`, `member_paren_init` (+ vysvětlení v `mistakes.json`). cpplite 351/351 (GCC i GCC+ASan/UBSan), GUT test runtime 15/15.
 

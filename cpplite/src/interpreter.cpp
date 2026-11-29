@@ -412,6 +412,16 @@ private:
     Value evalMethod(const CallExpr& c);
     Value evalBuiltin(const CallExpr& c);
     Value construct(const TypeRef& type, const std::vector<ExprPtr>& args);
+    // nový objekt včetně výchozích inicializátorů členů (int y = x + 1;) – ty se počítají za běhu
+    static bool needsRuntimeInit(const TypeRef& t) {
+        TypeRef in = t;
+        while (in && in->kind == Type::Kind::Array) in = in->elem;
+        return in && in->kind == Type::Kind::Struct && in->structInfo->runtimeInit;
+    }
+    Value freshObject(const TypeRef& type, bool valueInit, SourceLoc loc);
+    enum class InitMode { Default, Value, Aggregate };
+    void runMemberInits(const Address& obj, const TypeRef& type, size_t firstField, SourceLoc loc, InitMode mode);
+    Value takeTemporary(const Address& a, SourceLoc loc);
     Value arith(Op op, const Value& l, const Value& r, SourceLoc loc);
     bool equal(const Value& l, const Value& r) const;
     Value callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs, SourceLoc callLoc,
@@ -503,7 +513,7 @@ Value Interpreter::initialValue(const Declarator& d) {
     if (d.init) return evalInit(*d.init, d.type);
     if (d.hasCtorArgs) return construct(d.type, d.ctorArgs);
     // Globální objekty jsou nulované; u lokálních může skalární člen zůstat neinicializovaný.
-    return initializeValue(d.type, d.isGlobal);
+    return freshObject(d.type, d.isGlobal, d.loc);
 }
 
 void Interpreter::execDecl(const DeclStmt& d, bool global) {
@@ -617,6 +627,9 @@ Value Interpreter::evalInitList(const InitListExpr& list, const TypeRef& target)
         Value v = defaultValue(target);   // zbytek pole se doplní nulami (agregátní inicializace C++)
         for (size_t i = 0; i < list.elements.size(); ++i)
             v.elements()[i] = evalInit(*list.elements[i], target->elem);
+        if (needsRuntimeInit(target->elem))
+            for (size_t i = list.elements.size(); i < v.elements().size(); ++i)
+                v.elements()[i] = freshObject(target->elem, true, list.loc);
         return v;
     }
     if (target->kind == Type::Kind::Vector) {
@@ -1131,6 +1144,19 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
 Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& args) {
     if (type->kind == Type::Kind::Struct && !type->structInfo->builtin && args.size() == 1 && args.front()->type == type)
         return eval(*args.front());   // implicitní kopírovací konstruktor
+    if (type->kind == Type::Kind::Struct && type->structInfo->runtimeInit) {
+        // agregát: zadané členy v pořadí, zbytek podle výchozích inicializátorů (nebo nula)
+        SourceLoc loc = args.empty() ? SourceLoc{} : args.front()->loc;
+        // agregátní inicializace objekt nenuluje: člen čtený dřív, než dostal hodnotu, je neinicializovaný
+        Address a = memory_.allocate(initializeValue(type, false), false, loc);
+        for (size_t i = 0; i < args.size(); ++i) {
+            Address f = a;
+            f.path.push_back(static_cast<int>(i));
+            store(f, evalInit(*args[i], type->structInfo->fields[i].type), args[i]->loc);
+        }
+        runMemberInits(a, type, args.size(), loc, InitMode::Aggregate);
+        return takeTemporary(a, loc);
+    }
     Value v = defaultValue(type);
     if (type->kind == Type::Kind::Struct) {
         for (size_t i = 0; i < args.size(); ++i)
@@ -1141,10 +1167,85 @@ Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& ar
         int n = args.empty() ? 0 : eval(*args[0]).asInt();
         if (n < 0 || n > 100000)
             fail(RuntimeErrorKind::HeapLimit, args[0]->loc, {"neplatná velikost vektoru " + std::to_string(n), "invalid vector size " + std::to_string(n)});
+        if (args.size() < 2 && needsRuntimeInit(type->elem)) {
+            std::vector<Value> elems;
+            for (int i = 0; i < n; ++i) elems.push_back(freshObject(type->elem, true, args[0]->loc));
+            return Value::aggregate(type->name, std::move(elems));
+        }
         Value fill = args.size() > 1 ? evalInit(*args[1], type->elem) : defaultValue(type->elem);
         return Value::aggregate(type->name, std::vector<Value>(static_cast<size_t>(n), fill));
     }
     if (!args.empty()) return evalInit(*args[0], type);
+    return v;
+}
+
+Value Interpreter::freshObject(const TypeRef& type, bool valueInit, SourceLoc loc) {
+    if (!needsRuntimeInit(type)) return initializeValue(type, valueInit);
+    Address a = memory_.allocate(initializeValue(type, valueInit), false, loc);
+    runMemberInits(a, type, 0, loc, valueInit ? InitMode::Value : InitMode::Default);
+    return takeTemporary(a, loc);
+}
+
+// Výchozí inicializátory členů se vyhodnotí v kontextu objektu (this = obj), v pořadí deklarace.
+// mode: Default (T x;) – členy bez inicializátoru zůstanou neinicializované, Value (T(), vector(n)) – objekt
+// se nejdřív vynuluje, Aggregate (T{…}) – členy bez inicializátoru dostanou hodnotu z prázdného {}.
+void Interpreter::runMemberInits(const Address& obj, const TypeRef& type, size_t firstField, SourceLoc loc, InitMode mode) {
+    if (type->kind == Type::Kind::Array) {
+        if (!needsRuntimeInit(type->elem)) {
+            if (mode == InitMode::Aggregate) store(obj, initializeValue(type, true), loc);
+            return;
+        }
+        for (int i = 0; i < type->arraySize; ++i) {
+            Address e = obj;
+            e.path.push_back(i);
+            runMemberInits(e, type->elem, 0, loc, mode);
+        }
+        return;
+    }
+    if (type->kind != Type::Kind::Struct || !type->structInfo->runtimeInit) {
+        if (mode == InitMode::Aggregate) store(obj, initializeValue(type, true), loc);
+        return;
+    }
+    const auto& fields = type->structInfo->fields;
+    // dokud člen nedostal hodnotu, je neinicializovaný (nebo nulový u hodnotové inicializace)
+    for (size_t i = firstField; i < fields.size(); ++i) {
+        const FieldInfo& f = fields[i];
+        if (!f.initExpr && f.initialValue.isVoid()) continue;
+        Address fa = obj;
+        fa.path.push_back(static_cast<int>(i));
+        store(fa, initializeValue(f.type, mode == InitMode::Value), loc);
+    }
+    for (size_t i = firstField; i < fields.size(); ++i) {
+        const FieldInfo& f = fields[i];
+        Address fa = obj;
+        fa.path.push_back(static_cast<int>(i));
+        if (!f.initExpr) {
+            if (!f.initialValue.isVoid()) store(fa, f.initialValue, loc);
+            else runMemberInits(fa, f.type, 0, loc, mode);
+            continue;
+        }
+        if (static_cast<int>(frames_.size()) >= limits_.maxDepth)
+            fail(RuntimeErrorKind::DepthLimit, f.initExpr->loc,
+                 {"Přetečení zásobníku – inicializace členů se zacyklila", "Stack overflow – member initialization recursed too deep"});
+        frames_.emplace_back();
+        Frame& fr = frame();
+        fr.fn = f.initFn;
+        fr.self = obj;
+        fr.slots.resize(static_cast<size_t>(f.initFn ? f.initFn->frameSize : 0));
+        fr.owned.assign(fr.slots.size(), 0);
+        Value v = evalInit(*f.initExpr, f.type);
+        for (size_t k = 0; k < frame().slots.size(); ++k) releaseSlot(static_cast<int>(k));
+        frames_.pop_back();
+        store(fa, std::move(v), f.initExpr->loc);
+    }
+}
+
+// Hodnota pomocného bloku se předá dál jako dočasná (chytré ukazatele uvnitř přežijí do konce příkazu).
+Value Interpreter::takeTemporary(const Address& a, SourceLoc loc) {
+    Value v = std::move(memory_.resolve(a, loc));
+    memory_.release(a.block);
+    addToken(v, frames_.size());
+    releaseValue(v);
     return v;
 }
 
@@ -1267,7 +1368,7 @@ Address Interpreter::methodAddress(const MemberExpr& member) {
 
 Value Interpreter::evalMakeSmart(const CallExpr& c) {
     // std::make_unique<T>(…) / std::make_shared<T>(…) – blok na haldě patří chytrému ukazateli
-    Value v = c.args.empty() ? defaultValue(c.constructType) : construct(c.constructType, c.args);
+    Value v = c.args.empty() ? freshObject(c.constructType, true, c.loc) : construct(c.constructType, c.args);
     Address a = memory_.allocate(std::move(v), true, c.loc);
     memory_.block(a.block).smart = true;
     Value p = Value::smartPointer(a, c.constructType->name, c.type->sharedPtr ? 2 : 1);
@@ -1432,7 +1533,17 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         auto& el = obj->elements();
         std::vector<Value> removed;
         for (size_t k = static_cast<size_t>(n); k < el.size(); ++k) removed.push_back(el[k]);
-        el.resize(static_cast<size_t>(n), defaultValue(contType->elem));
+        if (needsRuntimeInit(contType->elem)) {
+            if (el.size() > static_cast<size_t>(n)) el.resize(static_cast<size_t>(n));
+            while (obj->elements().size() < static_cast<size_t>(n)) {
+                Value fresh = freshObject(contType->elem, true, c.loc);
+                obj = &memory_.resolve(containerAddress(), m.loc);   // vyhodnocení mohlo kontejner přesunout
+                retain(fresh);
+                obj->elements().push_back(std::move(fresh));
+            }
+        } else {
+            el.resize(static_cast<size_t>(n), defaultValue(contType->elem));
+        }
         for (const auto& r : removed) releaseValue(r);
         return {};
     }
@@ -1447,8 +1558,12 @@ Value Interpreter::evalNew(const NewExpr& n) {
         std::int64_t count = eval(*n.arraySize).asInt64();
         if (count < 0 || count > 100000)
             fail(RuntimeErrorKind::HeapLimit, n.loc, {"neplatná velikost new[] " + std::to_string(count), "invalid new[] size " + std::to_string(count)});
-        Value elem = initializeValue(t, false);
-        Address a = memory_.allocate(Value::aggregate(t->name + "[]", std::vector<Value>(static_cast<size_t>(count), elem)), true, n.loc);
+        std::vector<Value> elems;
+        if (needsRuntimeInit(t))
+            for (std::int64_t i = 0; i < count; ++i) elems.push_back(freshObject(t, false, n.loc));
+        else
+            elems.assign(static_cast<size_t>(count), initializeValue(t, false));
+        Address a = memory_.allocate(Value::aggregate(t->name + "[]", std::move(elems)), true, n.loc);
         memory_.setArrayAlloc(a.block, true);
         a.path.push_back(0);
         return Value::pointer(a, t->name);
@@ -1456,7 +1571,7 @@ Value Interpreter::evalNew(const NewExpr& n) {
     Value v;
     if (n.listInit) v = evalInitList(static_cast<const InitListExpr&>(*n.listInit), t);
     else if (n.valueInit) v = construct(t, n.args);
-    else v = initializeValue(t, false);
+    else v = freshObject(t, false, n.loc);
     Address a = memory_.allocate(std::move(v), true, n.loc);
     memory_.setArrayAlloc(a.block, false);
     return Value::pointer(a, t->name);

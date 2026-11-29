@@ -160,3 +160,12 @@ func test_user_class_method_mutates_instance() -> void:
 	var code := "class C { int n = 1; public: void add() { ++this->n; } int get() const { return n; } }; int test() { C c{}; c.add(); return c.get(); }"
 	assert_true(rt.compile(code, {"phase": 7}).ok)
 	assert_eq(rt.run("test").return_value, 2)
+
+
+func test_nested_member_types_and_default_initializers() -> void:
+	var rt := CppLiteRuntime.new()
+	var code := "struct Bod { int x = 1; int y = x + 1; }; struct Tvar { Bod stred; std::vector<int> body{3, 4}; }; Tvar test() { return Tvar{}; }"
+	assert_true(rt.compile(code, {"phase": 7}).ok)
+	var result := rt.run("test")
+	assert_true(result.ok)
+	assert_eq(result.return_value, {"_type": "Tvar", "stred": {"_type": "Bod", "x": 1, "y": 2}, "body": [3, 4]})
