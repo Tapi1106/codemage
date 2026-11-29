@@ -333,3 +333,8 @@ PLAN §3 přepsán.
 - **Záměrná odchylka:** starý `enum` bez `class` hra hlásí chybou `unscoped_enum` (skutečné C++ ho přeloží).
   Důvod: hra učí bezpečnější moderní variantu a stará se plete s čísly. Uvedeno v Kodexu „Co je herní a co skutečné C++“.
 - Explicitní hodnoty (`A = 5`) a podkladový typ (`enum class X : char`) zatím nejsou – v Kodexu až s M7b.
+
+## D-038 – M7a část 3: vlastní namespace · 2026-11-29 · přijato
+- `namespace X { … }` (i vnořené) s funkcemi a globálními proměnnými, přístup `X::f()`, `X::y::g()`, `using namespace X;`,
+  uvnitř jmenného prostoru se sousední jména najdou bez kvalifikace (hledání zevnitř ven jako v C++). Od fáze 4.
+- Zatím bez typů (`enum class`/`struct`) uvnitř namespace a bez aliasů (`namespace m = …`) – hlásí `unsupported`.

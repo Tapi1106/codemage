@@ -244,6 +244,26 @@ private:
     void checkCondition(Expr& e);
     void checkUnsequenced(const BinaryExpr& b);
     TypeRef checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r);
+    // Kandidáti plného jména podle C++ hledání: nejdřív jmenné prostory aktuální funkce (zevnitř ven),
+    // pak globální jméno, nakonec jmenné prostory z „using namespace X;“.
+    std::vector<std::string> namespaceCandidates(const std::string& name) const {
+        std::vector<std::string> out;
+        if (ctx_ && ctx_->fn) {
+            std::string ns = ctx_->fn->name;
+            for (size_t p = ns.rfind("::"); p != std::string::npos && p > 0; p = ns.rfind("::")) {
+                ns = ns.substr(0, p);
+                out.push_back(ns + "::" + name);
+            }
+        }
+        out.push_back(name);
+        for (const auto& u : prog_.unit->usingNamespaces) out.push_back(u + "::" + name);
+        return out;
+    }
+    const Symbol* lookupQualified(const std::string& name) const {
+        for (const std::string& cand : namespaceCandidates(name))
+            if (const Symbol* s = lookup(cand)) return s;
+        return nullptr;
+    }
     void checkBraces(const BlockStmt& b);
     void emptyLoopWarning(const Stmt& body) {
         warning(body.loc, "empty_loop", {"středník hned za hlavičkou cyklu – cyklus opakuje prázdný příkaz",
@@ -395,6 +415,7 @@ void Analyzer::registerFunctions() {
 }
 
 void Analyzer::run() {
+    for (const SourceLoc& loc : prog_.unit->namespaceLocs) require(Feature::Functions, loc);
     // vlastní výčty: enum class (M7a, Region 2)
     for (auto& e : prog_.unit->enums) {
         if (!require(Feature::Conditions, e->loc)) continue;
@@ -1013,8 +1034,22 @@ void Analyzer::reportUndeclared(const NameExpr& n, bool asFunction) {
 }
 
 TypeRef Analyzer::checkName(NameExpr& n) {
+    if (n.parts.size() > 1 && !(n.parts.size() == 2 && t_.findNamed(n.parts[0]))) {
+        // proměnná z jmenného prostoru: magie::sila
+        if (const Symbol* s = lookupQualified(n.full())) {
+            n.resolved = s->global ? NameKind::Global : NameKind::Local;
+            n.slot = s->slot;
+            n.isRefSlot = s->isRef;
+            n.constant = s->constant;
+            n.lvalue = true;
+            n.isConst = s->isConst;
+            return s->type ? s->type : t_.error();
+        }
+    }
     if (n.parts.size() == 1) {
-        if (const Symbol* s = lookup(n.parts[0])) {
+        const Symbol* s = lookup(n.parts[0]);
+        if (!s) s = lookupQualified(n.parts[0]);   // jméno ze stejného / použitého jmenného prostoru
+        if (s) {
             n.resolved = s->global ? NameKind::Global : NameKind::Local;
             n.slot = s->slot;
             n.isRefSlot = s->isRef;
@@ -1514,7 +1549,11 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             return t_.error();
         }
         // uživatelské funkce
-        auto uf = n.parts.size() == 1 ? prog_.functionsByName.find(name) : prog_.functionsByName.end();
+        auto uf = prog_.functionsByName.end();
+        for (const std::string& cand : namespaceCandidates(name)) {
+            uf = prog_.functionsByName.find(cand);
+            if (uf != prog_.functionsByName.end()) break;
+        }
         if (uf != prog_.functionsByName.end()) {
             require(Feature::Functions, n.loc);
             const auto& overloads = uf->second;

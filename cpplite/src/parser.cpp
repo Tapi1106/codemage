@@ -380,12 +380,44 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
         advance();
         if (match(TokenKind::KwNamespace)) {
             std::string ns = expectIdentifier("jméno jmenného prostoru", "namespace name");
+            while (check(TokenKind::ColonColon) && peekTok().is(TokenKind::Identifier)) {
+                advance();
+                ns += "::" + advance().text;
+            }
             if (ns == "std") unit.usingNamespaceStd = true;
+            else unit.usingNamespaces.push_back(ns);
         } else {
             fail(prev().loc(), "unsupported", {"podporováno je jen 'using namespace std;'",
                                                "only 'using namespace std;' is supported"});
         }
         expectSemicolon();
+        return;
+    }
+    if (check(TokenKind::KwNamespace)) {
+        // namespace X { … } – jména funkcí a globálních proměnných dostanou předponu „X::“
+        SourceLoc nsLoc = advance().loc();
+        std::string ns = expectIdentifier("jméno jmenného prostoru", "namespace name");
+        unit.namespaceLocs.push_back(nsLoc);
+        expect(TokenKind::LBrace);
+        size_t fnBefore = unit.functions.size(), globBefore = unit.globals.size();
+        size_t enumBefore = unit.enums.size(), structBefore = unit.structs.size();
+        while (!check(TokenKind::RBrace) && !atEnd()) {
+            size_t before = pos_;
+            try {
+                parseTopLevel(unit);
+            } catch (const ParseAbort&) {
+                syncTopLevel();
+            }
+            if (pos_ == before) advance();
+        }
+        expect(TokenKind::RBrace);
+        match(TokenKind::Semicolon);
+        for (size_t i = fnBefore; i < unit.functions.size(); ++i) unit.functions[i]->name = ns + "::" + unit.functions[i]->name;
+        for (size_t i = globBefore; i < unit.globals.size(); ++i)
+            for (auto& d : unit.globals[i]->declarators) d.name = ns + "::" + d.name;
+        if (unit.enums.size() != enumBefore || unit.structs.size() != structBefore)
+            report(nsLoc, "unsupported", {"uvnitř namespace zatím můžou být jen funkce a proměnné",
+                                          "only functions and variables are supported inside a namespace for now"});
         return;
     }
     if (check(TokenKind::KwStruct) || check(TokenKind::KwClass)) {

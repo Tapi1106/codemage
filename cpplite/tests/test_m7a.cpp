@@ -141,3 +141,42 @@ TEST_CASE("enum class needs phase 2") {
 }
 
 } // TEST_SUITE
+
+TEST_SUITE("M7a: namespace") {
+
+const char* kMagie = R"(
+namespace magie {
+    int sila = 5;
+    int dvojita(int x) { return 2 * x; }
+    int zesil() { return dvojita(sila); }
+    namespace stara {
+        int puvodni() { return 1; }
+    }
+}
+)";
+
+TEST_CASE("qualified access to functions and variables") {
+    CHECK(runOk(std::string(kMagie) + "int test() { magie::sila = 6; return magie::zesil() + magie::sila + magie::stara::puvodni(); }")
+              .returnValue.asInt() == 19);
+}
+
+TEST_CASE("using namespace") {
+    CHECK(runOk(std::string(kMagie) + "using namespace magie;\nint test() { return dvojita(3) + sila; }").returnValue.asInt() == 11);
+}
+
+TEST_CASE("names inside a namespace are not visible unqualified outside") {
+    CHECK(hasCode(compileErrors(std::string(kMagie) + "int test() { return dvojita(3); }"), "undeclared"));
+    CHECK(hasCode(compileErrors(std::string(kMagie) + "int test() { return magie::nic(); }"), "undeclared"));
+}
+
+TEST_CASE("same name in two namespaces") {
+    const char* src = "namespace a { int f() { return 1; } }\nnamespace b { int f() { return 2; } }\n"
+                      "int test() { return a::f() * 10 + b::f(); }";
+    CHECK(runOk(src).returnValue.asInt() == 12);
+}
+
+TEST_CASE("namespace needs phase 4") {
+    CHECK(!compileErrors(std::string(kMagie) + "int test() { return 0; }", FeatureFlags::forPhase(3)).empty());
+}
+
+} // TEST_SUITE

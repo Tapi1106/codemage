@@ -393,6 +393,8 @@ struct TranslationUnit {
     std::vector<std::unique_ptr<StructDecl>> structs;
     std::vector<std::unique_ptr<EnumDecl>> enums;
     bool usingNamespaceStd = false;
+    std::vector<std::string> usingNamespaces;   // using namespace X; (vlastní jmenné prostory)
+    std::vector<SourceLoc> namespaceLocs;       // kde se deklaruje vlastní namespace (kvůli fázi jazyka)
 };
 
 } // namespace cpplite::detail
