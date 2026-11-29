@@ -20,3 +20,4 @@
 - Přestavba 2.5D na žádost uživatele (D-020): perspektiva 55°/FOV 30°, vysoké zdi, 3D stromy/sloupy/pochodně,
   OmniLight3D, GPUParticles3D, noční aréna bosse. Iterace: FOV 35 → 30 (stabilita 85 → 89 %),
   ztlumené denní pochodně (kvantizace na paletu dělala „pepření“), nízká zeď u kamery.
+- M5: BossSpellDef / BossProjectile / Boss / HackSystem / HackEditor, aréna `boss_r1`, 14 GUT testů hackování.

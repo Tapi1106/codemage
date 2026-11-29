@@ -1,19 +1,18 @@
 # CurrentState
 
-**Milník:** M4 hotovo (Linux) → začíná M5 – Vertical slice: boss + hackování
+**Milník:** M5 hotovo (automaticky ověřeno) → čeká se na playtest + vzorový screenshot, pak M6
 
 ## Hotovo
-- M0–M3: repo, interpret (197 testů), GDExtension, 2.5D render + pohyb
-- M4: kouzla hráče
-  - `GameState` (autoload): fáze jazyka, hůlka, grimoár (4 sloty `SpellData` s cache kompilace)
-  - `SpellEditor` (Tab, pauza): `CodePanel` – zvýraznění, čísla řádků, auto-indent, doplňování API,
-    živá kompilace, vlnovka pod chybou + tooltip, „Řádky: x / limit“, uložení Ctrl+S
-  - `SpellCaster` + `SpellHost` + `ActionQueue`: snímek světa → časová osa akcí → přehrání
-  - `Projectile` (7 elementů), `Enemy` (idle/chase/attack, slabina ×2), HUD (HP, mana, sloty, konzole)
-  - assety: nepřátelé (slime ×2, brouk, boss Strážce Typů 64×64), projektily, jiskry, štít
-  - **akceptace:** kouzlo s cyklem vystřelí 5 střel a nepřítel zemře (GUT + demo `tools/m4_demo.gd`)
-  - GUT: 44 testů zelených
+- M0–M4: repo, interpret (197 testů), GDExtension, 2.5D render, pohyb, kouzla hráče
+- **Přestavba 2.5D (D-020):** perspektiva 55°/FOV 30°, zdi 3 kostky, 3D stromy/sloupy/pochodně,
+  OmniLight3D, GPUParticles3D; před/po v `docs/screenshots/before_after_2_5d.png`
+- M5: boss Strážce Typů (`scenes/main/boss_r1.tscn`), 3 hackovatelná kouzla v `data/boss_spells/`
+  (`Celočíselný úder`, `Dělení osudu`, `Typová obnova`), `[EDIT]` řádky, Hack Points (token diff),
+  zpomalení času na 5 %, limit v reálném čase, zamčené řádky, bonus za celočíselné dělení,
+  „crash“ kouzla dělením nulou omráčí bosse; boss imunní vůči běžným kouzlům
+- GUT: 59 testů zelených, mj. „boss jde porazit jen hackováním“
 
 ## Neověřeno
+- „Hra je zábavná“ – potřebuje lidský playtest: `godot --path game res://scenes/main/boss_r1.tscn`
+- Shoda vzhledu se vzorovým obrázkem uživatele (obrázek nedorazil)
 - Windows (CI připravené, repo není na GitHubu), gamepad fyzicky
-- Pixelový font zatím systémový fallback (vlastní font přijde s UI skinem)
