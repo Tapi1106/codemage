@@ -12,7 +12,7 @@ func _ready() -> void:
 	add_child(Visual.blob_shadow(0.4))
 	sprite = AnimatedSprite3D.new()
 	sprite.sprite_frames = CharacterFrames.load_frames(sprite_name)
-	Visual.setup_sprite(sprite, 48, 2)
+	Visual.setup_sprite(sprite, 64, 2)
 	add_child(sprite)
 	sprite.play("idle_down")
 	sprite.frame = randi() % 2

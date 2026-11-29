@@ -11,10 +11,12 @@ from dataclasses import dataclass, field, replace
 
 from PIL import Image, ImageDraw
 
-from common import blank, flash, outline, out, recolor, sheet
+from common import ScaledDraw, auto_shade, blank, flash, outline, out, recolor, sheet
 from palette import c
 
-FRAME = 48
+DESIGN = 48          # návrhová mřížka (souřadnice v kódu)
+K = 4 / 3            # zvětšení na výstup 64 px (stejná hustota pixelů pro všechny postavy)
+FRAME = 64
 DIRECTIONS = ["down", "up", "side"]
 
 
@@ -47,19 +49,49 @@ class Pose:
     step: int = 0         # -1 levá noha vpřed, +1 pravá, 0 stoj
     cast: int = 0         # 0 = nic, 1 = nápřah, 2 = hůl vpředu, 3 = záblesk
     lean: int = 0         # vodorovný posun těla (zásah)
+    arm: int = 0          # švih rukou při chůzi (-1..1)
+    sway: int = 0         # rozhoupání lemu róby
+    blink: bool = False   # mrknutí
+    squint: bool = False  # bolestivý výraz (zásah)
 
 
-def _rect(d: ImageDraw.ImageDraw, x0: int, y0: int, x1: int, y1: int, color: str) -> None:
+def _rect(d, x0: int, y0: int, x1: int, y1: int, color: str) -> None:
     d.rectangle([x0, y0, x1, y1], fill=c(color))
 
 
-def _poly(d: ImageDraw.ImageDraw, pts: list[tuple[int, int]], color: str) -> None:
+def _poly(d, pts: list[tuple[int, int]], color: str) -> None:
     d.polygon(pts, fill=c(color))
 
 
 def _px(img: Image.Image, x: int, y: int, color: str) -> None:
-    if 0 <= x < img.width and 0 <= y < img.height:
-        img.putpixel((x, y), c(color))
+    """Pixel návrhu (48px mřížka) → blok ve výstupu."""
+    x0, y0 = int(round(x * K)), int(round(y * K))
+    x1, y1 = int(round((x + 1) * K)), int(round((y + 1) * K))
+    for yy in range(y0, y1):
+        for xx in range(x0, x1):
+            if 0 <= xx < img.width and 0 <= yy < img.height:
+                img.putpixel((xx, yy), c(color))
+
+
+LIGHTER = {"violet": "orchid", "denim": "sky", "moss": "leaf", "bark": "clay", "night": "slate", "wine": "red",
+           "clay": "rust", "ash": "mist", "slate": "dusk", "umber": "bark", "plum": "violet", "forest": "moss",
+           "navy": "denim", "gold": "yellow", "brick": "salmon", "leaf": "lime", "peach": "cream", "tan": "peach",
+           "mist": "white", "black": "night", "rust": "tan", "dusk": "ash", "ocean": "sky", "red": "salmon"}
+DARKER = {"violet": "plum", "denim": "navy", "moss": "forest", "bark": "umber", "night": "black", "wine": "umber",
+          "clay": "umber", "ash": "dusk", "slate": "night", "umber": "black", "plum": "night", "forest": "black",
+          "navy": "night", "gold": "rust", "brick": "wine", "leaf": "moss", "peach": "tan", "tan": "rust",
+          "mist": "ash", "black": "black", "rust": "clay", "dusk": "slate", "ocean": "abyss", "red": "wine",
+          "cream": "peach", "sky": "ocean"}
+
+
+def _shade(img: Image.Image, look: Look) -> Image.Image:
+    """Víc barevných odstínů: světlý okraj vlevo/nahoře, stín vpravo/dole pro hlavní plochy postavy."""
+    ramps = {}
+    for col in {look.robe, look.hat_color, look.skin, look.hair, look.boots}:
+        if col in LIGHTER and col in DARKER:
+            ramps[col] = (LIGHTER[col], DARKER[col])
+    ramps[look.skin] = (LIGHTER.get(look.skin, look.skin), look.skin_shade)
+    return auto_shade(img, ramps)
 
 
 def _draw_hat(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, direction: str, top: int, cx: int) -> None:
@@ -179,7 +211,7 @@ def _draw_staff(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, x: int, ha
 
 def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
     img = blank(FRAME, FRAME)
-    d = ImageDraw.Draw(img)
+    d = ScaledDraw(img, K)
     cx = 24 + pose.lean
     b = pose.bob
     feet = 45
@@ -199,12 +231,13 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
     sh = 27 + b
     hem = 42
     if direction == "side":
-        _poly(d, [(cx - 5, sh), (cx + 4, sh), (cx + 7, hem), (cx - 7, hem)], look.robe)
+        _poly(d, [(cx - 5, sh), (cx + 4, sh), (cx + 7 + pose.sway, hem), (cx - 7 + pose.sway, hem)], look.robe)
         _poly(d, [(cx - 5, sh), (cx - 2, sh), (cx - 3, hem), (cx - 7, hem)], look.robe_shade)
         _rect(d, cx - 7, hem - 1, cx + 7, hem, look.trim)
         _rect(d, cx - 5, 33 + b, cx + 5, 34 + b, look.trim)
     else:
-        _poly(d, [(cx - 7, sh), (cx + 6, sh), (cx + 10, hem), (cx - 11, hem)], look.robe)
+        sw = pose.sway
+        _poly(d, [(cx - 7, sh), (cx + 6, sh), (cx + 10 + sw, hem), (cx - 11 + sw, hem)], look.robe)
         _poly(d, [(cx + 2, sh), (cx + 6, sh), (cx + 10, hem), (cx + 3, hem)], look.robe_shade)
         _poly(d, [(cx - 7, sh), (cx - 5, sh), (cx - 9, hem), (cx - 11, hem)], look.robe_light)
         _rect(d, cx - 11, hem - 1, cx + 10, hem, look.trim)
@@ -234,6 +267,11 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
             _rect(d, cx + 6, ht + 2, cx + 7, ht + 10, look.hair)
             _rect(d, cx - 6, ht + 3, cx + 5, ht + 4, look.hair)     # ofina
             for ex in (cx - 5, cx + 2):                             # velké oči
+                if pose.blink or pose.squint:
+                    _rect(d, ex, ht + 9, ex + 2, ht + 9, "black")
+                    if pose.squint:
+                        _px(img, ex + (0 if ex < cx else 2), ht + 8, "black")
+                    continue
                 _rect(d, ex, ht + 7, ex + 2, ht + 10, "black")
                 if look.eyes == "normal":
                     _px(img, ex, ht + 7, "white")
@@ -269,7 +307,7 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
     # --- ruce a hůl
     hand = 37 + b
     if direction == "side":
-        ax = cx + 3 + (3 if pose.cast >= 2 else 0)
+        ax = cx + 3 + (3 if pose.cast >= 2 else 0) + pose.arm * 2
         ay = hand - (6 if pose.cast >= 1 else 0)
         _rect(d, cx, sh + 1, ax, ay - 1, look.robe_light)
         _rect(d, ax, ay, ax + 2, ay + 2, look.skin)
@@ -281,26 +319,28 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         _rect(d, lx, sh + 1, lx + 3, hand - 1, look.robe if side > 0 else look.robe_shade)
         _rect(d, rx, sh + 1, rx + 3, hand - 1, look.robe_shade if side > 0 else look.robe)
         free = lx if side > 0 else rx
-        _rect(d, free, hand, free + 3, hand + 2, look.skin)
+        fh = hand + pose.arm * 2
+        _rect(d, free, sh + 1, free + 3, fh - 1, look.robe if side > 0 else look.robe_shade)
+        _rect(d, free, fh, free + 3, fh + 2, look.skin)
         sx = rx + 1 if side > 0 else lx
         _rect(d, sx, hand - lift, sx + 3, hand + 2 - lift, look.skin)
         _draw_weapon(img, d, look, sx + (2 if side > 0 else -1), hand - lift, pose)
 
     _draw_hat(img, d, look, direction, ht, cx)
-    return outline(img, "black")
+    return outline(_shade(img, look), "black")
 
 
 def _death_frames(base: Image.Image, look: Look) -> list[Image.Image]:
     frames = []
     for scale in (0.8, 0.55, 0.35):
         h = max(1, int(FRAME * scale))
-        squashed = base.resize((FRAME + int((1 - scale) * 12), h), Image.NEAREST)
+        squashed = base.resize((FRAME + int((1 - scale) * 16), h), Image.NEAREST)
         f = blank(FRAME, FRAME)
         f.alpha_composite(squashed.crop((0, 0, min(FRAME, squashed.width), h)), (0, FRAME - h - 1))
         frames.append(f)
     # hromádka róby s kloboukem
     pile = blank(FRAME, FRAME)
-    d = ImageDraw.Draw(pile)
+    d = ScaledDraw(pile, K)
     d.ellipse([10, 38, 38, 46], fill=c(look.robe))
     d.ellipse([18, 39, 38, 46], fill=c(look.robe_shade))
     if look.hat == "wizard":
@@ -315,11 +355,11 @@ def _death_frames(base: Image.Image, look: Look) -> list[Image.Image]:
 
 ANIMS = {
     # jméno: (snímky, fps, smyčka)
-    "idle": (2, 2.5, True),
-    "walk": (4, 8.0, True),
-    "cast": (3, 10.0, False),
-    "hit": (2, 10.0, False),
-    "death": (4, 6.0, False),
+    "idle": (4, 4.0, True),
+    "walk": (6, 10.0, True),
+    "cast": (4, 12.0, False),
+    "hit": (3, 12.0, False),
+    "death": (4, 7.0, False),
 }
 
 
@@ -331,16 +371,22 @@ def build_character(name: str, look: Look) -> dict:
         meta["animations"][anim] = {"row": row, "frames": count, "fps": fps, "loop": loop}
         for direction in DIRECTIONS:
             if anim == "idle":
-                frames = [draw(look, direction, Pose(bob=0)), draw(look, direction, Pose(bob=1))]
+                frames = [draw(look, direction, Pose(bob=0)), draw(look, direction, Pose(bob=0)),
+                          draw(look, direction, Pose(bob=1)), draw(look, direction, Pose(bob=1, blink=True))]
             elif anim == "walk":
-                frames = [draw(look, direction, Pose(step=-1)), draw(look, direction, Pose(bob=1)),
-                          draw(look, direction, Pose(step=1)), draw(look, direction, Pose(bob=1))]
+                frames = [draw(look, direction, Pose(step=-1, arm=1, sway=1)),
+                          draw(look, direction, Pose(step=-1, arm=1, bob=1, sway=1)),
+                          draw(look, direction, Pose(step=0, arm=0, sway=0)),
+                          draw(look, direction, Pose(step=1, arm=-1, sway=-1)),
+                          draw(look, direction, Pose(step=1, arm=-1, bob=1, sway=-1)),
+                          draw(look, direction, Pose(step=0, arm=0, sway=0))]
             elif anim == "cast":
-                frames = [draw(look, direction, Pose(cast=1)), draw(look, direction, Pose(cast=2)),
-                          draw(look, direction, Pose(cast=3))]
+                frames = [draw(look, direction, Pose(cast=1, bob=1)), draw(look, direction, Pose(cast=2)),
+                          draw(look, direction, Pose(cast=3, lean=1)), draw(look, direction, Pose(cast=1))]
             elif anim == "hit":
-                base = draw(look, direction, Pose(lean=-1))
-                frames = [flash(base, "white"), recolor(base, {look.robe: "red", look.robe_shade: "wine"})]
+                hurt = draw(look, direction, Pose(lean=-2, squint=True))
+                frames = [flash(hurt, "white"), recolor(hurt, {look.robe: "red", look.robe_shade: "wine"}),
+                          draw(look, direction, Pose(lean=-1, squint=True))]
             else:
                 frames = _death_frames(draw(look, direction, Pose()), look)
             rows.append(frames)

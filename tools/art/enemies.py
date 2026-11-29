@@ -9,7 +9,7 @@ import math
 
 from PIL import Image, ImageDraw
 
-from common import blank, flash, outline, out, recolor, sheet
+from common import ScaledDraw, blank, flash, outline, out, recolor, sheet
 from palette import c
 
 ANIMS = {
@@ -22,7 +22,7 @@ ANIMS = {
 
 
 # ---------------------------------------------------------------- Glitch Slime
-def slime(squash: float = 0.0, look: str = "lime", eyes: bool = True, mouth: bool = False, size: int = 32) -> Image.Image:
+def slime(squash: float = 0.0, look: str = "lime", eyes: bool = True, mouth: bool = False, size: int = 48) -> Image.Image:
     """Sliz s „poškozenými“ pixely (glitch). squash > 0 = rozpláclý, < 0 = protažený."""
     k = size / 32
     img = blank(size, size)
@@ -67,21 +67,24 @@ def slime_frames(look: str) -> list[list[Image.Image]]:
     return [idle, move, attack, hit, death]
 
 
-def _pixels_burst(look: str) -> Image.Image:
-    img = blank(32, 32)
+def _pixels_burst(look: str, size: int = 48) -> Image.Image:
+    img = blank(size, size)
+    k = size / 32
     col = {"lime": "lime", "cyan": "cyan", "orchid": "orchid"}[look]
     for i in range(12):
         a = i / 12 * math.tau
         r = 6 + (i % 3) * 3
-        x, y = int(16 + math.cos(a) * r), int(24 + math.sin(a) * r * 0.5)
-        img.putpixel((x, y), c(col if i % 2 else "white"))
+        x, y = int((16 + math.cos(a) * r) * k), int((24 + math.sin(a) * r * 0.5) * k)
+        for dx in range(int(k)):
+            for dy in range(int(k)):
+                img.putpixel((min(size - 1, x + dx), min(size - 1, y + dy)), c(col if i % 2 else "white"))
     return img
 
 
 # ---------------------------------------------------------------- Bug (brouk)
 def bug(step: int = 0, open_jaw: bool = False) -> Image.Image:
-    img = blank(32, 32)
-    d = ImageDraw.Draw(img)
+    img = blank(48, 48)
+    d = ScaledDraw(img, 1.5)
     # nohy
     for i, lx in enumerate((10, 14, 18)):
         off = (step + i) % 2
@@ -95,8 +98,8 @@ def bug(step: int = 0, open_jaw: bool = False) -> Image.Image:
         d.rectangle([x, y, x + 1, y + 1], fill=c("black"))
     # hlava s kusadly
     d.ellipse([11, 9, 21, 16], fill=c("night"))
-    img.putpixel((13, 12), c("yellow"))
-    img.putpixel((18, 12), c("yellow"))
+    d.point((13, 12), fill=c("yellow"))
+    d.point((18, 12), fill=c("yellow"))
     jaw = 2 if open_jaw else 0
     d.line([(12, 9), (10 - jaw, 6)], fill=c("ash"))
     d.line([(19, 9), (21 + jaw, 6)], fill=c("ash"))
@@ -123,8 +126,8 @@ def bug_frames() -> list[list[Image.Image]]:
 # ---------------------------------------------------------------- boss: Strážce Typů
 def type_guardian(phase: int = 0, raise_arms: int = 0, glow: bool = False) -> Image.Image:
     """64×64 kamenný strážce se dvěma tvářemi: vlevo „int“ (hranatá), vpravo „double“ (kulatá)."""
-    img = blank(64, 64)
-    d = ImageDraw.Draw(img)
+    img = blank(96, 96)
+    d = ScaledDraw(img, 1.5)
     stone, shade, light = "ash", "dusk", "mist"
     # nohy
     d.rectangle([20, 52, 27, 61], fill=c(shade))
@@ -154,9 +157,9 @@ def type_guardian(phase: int = 0, raise_arms: int = 0, glow: bool = False) -> Im
     d.arc([37, 17, 45, 23], 20, 160, fill=c("night"))
     # nápisy „int“ / „dbl“ jako pixelové značky na čele
     for x in (17, 19, 21):
-        img.putpixel((x, 10), c("cyan"))
+        d.point((x, 10), fill=c("cyan"))
     for x in (38, 40, 42):
-        img.putpixel((x, 10), c("amber"))
+        d.point((x, 10), fill=c("amber"))
     if glow:
         for x, y in [(10, 6), (54, 6), (31, 2), (4, 40), (60, 40)]:
             d.rectangle([x, y, x + 1, y + 1], fill=c("yellow"))
@@ -171,12 +174,12 @@ def guardian_frames() -> list[list[Image.Image]]:
     hit = [flash(base), recolor(base, {"ash": "red", "dusk": "wine"})]
     death = []
     for k in range(3):
-        f = blank(64, 64)
-        squash = base.resize((64, 64 - 16 * (k + 1)), Image.NEAREST)
-        f.alpha_composite(squash, (0, 16 * (k + 1)))
+        f = blank(96, 96)
+        squash = base.resize((96, 96 - 24 * (k + 1)), Image.NEAREST)
+        f.alpha_composite(squash, (0, 24 * (k + 1)))
         death.append(f)
-    rubble = blank(64, 64)
-    dr = ImageDraw.Draw(rubble)
+    rubble = blank(96, 96)
+    dr = ScaledDraw(rubble, 1.5)
     for x, y, s in [(14, 54, 6), (26, 56, 8), (40, 54, 7), (50, 57, 4), (20, 58, 5)]:
         dr.rectangle([x, y, x + s, y + s // 2 + 2], fill=c("ash"))
         dr.line([(x, y), (x + s, y)], fill=c("mist"))
@@ -186,8 +189,8 @@ def guardian_frames() -> list[list[Image.Image]]:
 
 # ---------------------------------------------------------------- vlk (z boku, 48×48)
 def wolf(step: int = 0, bite: bool = False, crouch: int = 0) -> Image.Image:
-    img = blank(48, 48)
-    d = ImageDraw.Draw(img)
+    img = blank(64, 64)
+    d = ScaledDraw(img, 4 / 3)
     fur, shade, light = "dusk", "slate", "ash"
     y = 26 + crouch
     # nohy (střídání kroků)
@@ -205,11 +208,11 @@ def wolf(step: int = 0, bite: bool = False, crouch: int = 0) -> Image.Image:
     d.polygon([(hx + 6, y - 2), (hx + 12, y + 1 + (2 if bite else 0)), (hx + 6, y + 4)], fill=c(light))  # tlama
     d.polygon([(hx - 2, y - 6), (hx, y - 13), (hx + 3, y - 7)], fill=c(fur))           # ucho
     d.polygon([(hx + 2, y - 7), (hx + 5, y - 12), (hx + 6, y - 8)], fill=c(shade))
-    img.putpixel((hx + 4, y - 4), c("yellow"))
-    img.putpixel((hx + 5, y - 4), c("yellow"))
+    d.point((hx + 4, y - 4), fill=c("yellow"))
+    d.point((hx + 5, y - 4), fill=c("yellow"))
     if bite:
-        img.putpixel((hx + 9, y + 2), c("white"))
-        img.putpixel((hx + 7, y + 3), c("white"))
+        d.point((hx + 9, y + 2), fill=c("white"))
+        d.point((hx + 7, y + 3), fill=c("white"))
     return outline(img, "black")
 
 
@@ -221,11 +224,11 @@ def wolf_frames() -> list[list[Image.Image]]:
     hit = [flash(base), recolor(base, {"dusk": "red", "slate": "wine"})]
     death = []
     for k in range(3):
-        f = blank(48, 48)
-        r = base.rotate(-30 * (k + 1), resample=Image.NEAREST, center=(24, 40))
+        f = blank(64, 64)
+        r = base.rotate(-30 * (k + 1), resample=Image.NEAREST, center=(32, 53))
         f.alpha_composite(r, (0, 2 * k))
         death.append(f)
-    death.append(_pixels_burst("orchid").resize((48, 48), Image.NEAREST))
+    death.append(_pixels_burst("orchid", 64))
     return [idle, move, attack, hit, death]
 
 
@@ -238,11 +241,12 @@ def golem_frames() -> list[list[Image.Image]]:
         for f in row:
             g = recolor(f, {"cyan": "lime", "amber": "lime", "ocean": "forest", "mist": "ash", "ash": "dusk", "dusk": "slate"})
             px = g.load()
+            dm = ScaledDraw(g, 1.5)
             # mech na ramenou a hlavě
             for (x, y) in [(16, 8), (17, 8), (18, 8), (40, 9), (41, 9), (8, 30), (9, 30), (10, 30), (52, 30), (53, 30),
                            (20, 26), (21, 26), (44, 26), (45, 26), (46, 26)]:
-                if px[x, y][3]:
-                    px[x, y] = c("leaf")
+                if px[int(x * 1.5), int(y * 1.5)][3]:
+                    dm.point((x, y), fill=c("leaf"))
             new.append(g)
         out_rows.append(new)
     return out_rows
@@ -257,12 +261,12 @@ def _write(name: str, rows: list[list[Image.Image]], size: int) -> None:
 
 
 def build_all() -> list[str]:
-    _write("slime", slime_frames("lime"), 32)
-    _write("slime_blue", slime_frames("cyan"), 32)
-    _write("bug", bug_frames(), 32)
-    _write("type_guardian", guardian_frames(), 64)
-    _write("wolf", wolf_frames(), 48)
-    _write("golem", golem_frames(), 64)
+    _write("slime", slime_frames("lime"), 48)
+    _write("slime_blue", slime_frames("cyan"), 48)
+    _write("bug", bug_frames(), 48)
+    _write("type_guardian", guardian_frames(), 96)
+    _write("wolf", wolf_frames(), 64)
+    _write("golem", golem_frames(), 96)
     return [f"sprites/enemies/{n}.png" for n in ("slime", "slime_blue", "bug", "type_guardian", "wolf", "golem")]
 
 

@@ -10,6 +10,8 @@ extends Node
 @export var sun_color := Color("#ffd29a")
 @export var fog_color := Color("#a8643c")
 @export var fog_density := 0.035
+@export var sun_angle := Vector3(-32, -48, 0)
+@export var torch_energy := 0.0    ## 0 = podle denní doby
 
 var root3d: Node3D
 var world: GridWorld
@@ -34,7 +36,7 @@ func _ready() -> void:
 
 	world = GridWorld.new()
 	world.name = "Grid"
-	world.torch_energy = 0.9 if sun_energy >= 0.8 else 2.6
+	world.torch_energy = torch_energy if torch_energy > 0.0 else (0.9 if sun_energy >= 0.8 else 2.6)
 	world.load_file(map_path)
 	root3d.add_child(world)
 
@@ -102,27 +104,39 @@ func _ready() -> void:
 	hack_system.session_ended.connect(func(r): if r.has("message"): hud.log_message(str(r.message), "warning"))
 	if boss:
 		boss.announce.connect(hud.log_message)
+		camera.secondary_target = boss
+		camera.secondary_weight = 0.68
+		camera.distance = 15.0
 		_build_boss_bar()
 
 
 func _build_boss_bar() -> void:
+	# lišta bosse nahoře v HUDu (železný rám), jméno zlatě se stínem – nepřekrývá jeho tělo
+	var panel := PanelContainer.new()
+	panel.name = "BossBar"
+	panel.add_theme_stylebox_override("panel", UiTheme.iron_style())
+	Hud.place(panel, Control.PRESET_CENTER_TOP, Vector2(-330, 12), Vector2(660, 86))
 	var box := VBoxContainer.new()
-	Hud.place(box, Control.PRESET_CENTER_TOP, Vector2(-260, 70), Vector2(520, 40))
+	box.add_theme_constant_override("separation", 4)
+	panel.add_child(box)
 	var label := Label.new()
+	label.name = "BossName"
 	label.text = boss.display_name
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", UiTheme.HACK)
+	label.add_theme_color_override("font_color", UiTheme.ACCENT)
+	label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
 	box.add_child(label)
 	boss_bar = ProgressBar.new()
 	boss_bar.show_percentage = false
-	boss_bar.custom_minimum_size = Vector2(520, 14)
+	boss_bar.custom_minimum_size = Vector2(620, 26)
 	boss_bar.max_value = boss.max_hp
 	boss_bar.value = boss.hp
-	boss_bar.add_theme_stylebox_override("fill", UiTheme.bar_fill(UiTheme.HACK))
+	boss_bar.add_theme_stylebox_override("fill", UiTheme.bar_fill(UiTheme.HP))
 	box.add_child(boss_bar)
-	hud.add_child(box)
+	hud.add_child(panel)
 	boss.health_changed.connect(func(hp, mx): boss_bar.max_value = mx; boss_bar.value = hp)
-
 
 func spawn_enemy(kind: String, pos: Vector3) -> Enemy:
 	var e := Enemy.new()
@@ -161,7 +175,7 @@ func _build_environment(parent: Node3D) -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-32, -48, 0)
+	sun.rotation_degrees = sun_angle
 	sun.light_color = sun_color
 	sun.light_energy = sun_energy
 	sun.shadow_enabled = true

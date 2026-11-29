@@ -64,3 +64,8 @@ má ortogonální projekci → `PROJECTION_MATRIX[3][3] > 0.5` = nediscardovat.
 ## Referenční obrázky cizí hry
 Stažené ze Steam API (`appdetails`) a trailer přes ffmpeg z HLS. Jsou v `.gitignore` (autorská práva),
 slouží jen k lokálnímu porovnání stylu.
+
+## Průhled zprůhledňoval hráče a obří bloky v popředí (D-023)
+Starý průhled řezal vše v okruhu 5 m od kamery a 50% ditheringem → střecha domu v popředí byla napůl
+průhledná a „přes“ ni byl mág vidět jen napůl. Nový průhled = výřez kolem hráče na obrazovce, jen pro
+objekty blíž ke kameře než hráč. Uniformy `player_screen`/`player_depth` posílá `FollowCamera`.

@@ -24,8 +24,8 @@ func _scene(path: String, out: String, pos = null, frames := 50) -> void:
 
 func _initialize() -> void:
 	var d: String = OS.get_cmdline_user_args()[0]
-	await _scene("res://scenes/main/village.tscn", d + "/village.png")
-	await _scene("res://scenes/main/village.tscn", d + "/village_bridge.png", Vector3(30.5, 0, 17.5))
+	await _scene("res://scenes/main/village.tscn", d + "/village.png", Vector3(21.5, 0, 18.5))
+	await _scene("res://scenes/main/village.tscn", d + "/village_bridge.png", Vector3(32.5, 0, 18.5))
 	await _scene("res://scenes/main/forest.tscn", d + "/forest.png", Vector3(20.5, 0, 17.5))
-	await _scene("res://scenes/main/boss_r1.tscn", d + "/boss.png", Vector3(10.5, 0, 9.5))
+	await _scene("res://scenes/main/boss_r1.tscn", d + "/boss.png", Vector3(10.5, 0, 11.5))
 	quit()

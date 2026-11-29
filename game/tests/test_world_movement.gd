@@ -33,8 +33,8 @@ func test_camera_matches_reference_style() -> void:
 	var cam: FollowCamera = game.camera
 	assert_eq(cam.projection, Camera3D.PROJECTION_PERSPECTIVE)
 	assert_between(cam.fov, 35.0, 45.0)
-	assert_between(cam.pitch_degrees, 35.0, 45.0)
-	assert_between(cam.distance, 8.0, 12.0, "kamera blízko hráče")
+	assert_between(cam.pitch_degrees, 40.0, 50.0)
+	assert_between(cam.distance, 10.5, 13.0, "kamera oddálená (D-023)")
 
 
 func test_world_is_low_poly_3d() -> void:

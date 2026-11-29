@@ -18,8 +18,9 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.get_theme()
 	var bg := ColorRect.new()
-	bg.color = Color("#0d1117")
+	bg.color = Color("#1a1420")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -56,6 +57,8 @@ func _build_ui() -> void:
 	_editor.name = "Editor"
 	_editor.text = DEFAULT_CODE
 	_editor.syntax_highlighter = CppHighlighter.new()
+	_editor.add_theme_font_override("font", UiTheme.font())
+	_editor.add_theme_font_size_override("font_size", UiTheme.CODE_FONT_SIZE)
 	_editor.gutters_draw_line_numbers = true
 	_editor.indent_automatic = true
 	_editor.auto_brace_completion_enabled = true

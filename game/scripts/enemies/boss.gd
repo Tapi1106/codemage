@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_child(Visual.blob_shadow(1.0))
 	sprite = AnimatedSprite3D.new()
 	sprite.sprite_frames = Enemy._load_frames(sprite_name)
-	Visual.setup_sprite(sprite, 64, 3, 1.6)
+	Visual.setup_sprite(sprite, 96, 4, 1.0)
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
 	sprite.play("idle_down")

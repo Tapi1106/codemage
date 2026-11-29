@@ -156,3 +156,10 @@ func test_boss_can_only_be_defeated_by_hacking() -> void:
 		await wait_seconds(1.2)
 		casts += 1
 	assert_false(boss.is_alive(), "boss poražen po %d odražených kouzlech" % casts)
+
+
+func test_boss_bar_is_in_hud_top_and_camera_frames_boss() -> void:
+	var bar: Control = game.hud.get_node("BossBar")
+	assert_not_null(bar)
+	assert_lt(bar.get_global_rect().position.y, 30.0, "lišta je nahoře")
+	assert_eq(game.camera.secondary_target, boss)

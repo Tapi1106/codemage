@@ -25,7 +25,7 @@ func _ready() -> void:
 	var face := TextureRect.new()
 	var at := AtlasTexture.new()
 	at.atlas = load("res://assets/sprites/characters/player.png")
-	at.region = Rect2(10, 6, 28, 28)
+	at.region = Rect2(13, 8, 38, 38)
 	face.texture = at
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -96,9 +96,9 @@ func _ready() -> void:
 	add_child(_log)
 
 	var hint := Label.new()
-	hint.text = "Tab grimoár   1-4 kouzla   Shift úskok   F hack   Q/R kamera"
+	hint.text = "Tab grimoár  1-4 kouzla  Shift úskok  F hack  Q/R kamera"
 	hint.add_theme_color_override("font_color", UiTheme.DIM)
-	place(hint, Control.PRESET_TOP_RIGHT, Vector2(-760, 16), Vector2(740, 26))
+	place(hint, Control.PRESET_TOP_RIGHT, Vector2(-600, 108), Vector2(580, 26))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(hint)
 	GameState.grimoire_changed.connect(func(_s): _refresh_slots())

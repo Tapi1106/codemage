@@ -11,9 +11,12 @@ uniform int pattern = 0;                // 0 nic, 1 dlaždice, 2 prkna, 3 voda, 
 uniform vec4 line_color : source_color = vec4(0.0, 0.0, 0.0, 0.18);
 uniform vec3 shadow_tint : source_color = vec3(0.55, 0.45, 0.75);
 
-global uniform vec3 player_pos;
-global uniform vec3 camera_pos;
+// Průhled (D-023): kruhový výřez kolem hráče na obrazovce. Řeže jen fragmenty, které jsou
+// BLÍŽ ke kameře než hráč a nad terénem; postav (sprity) se netýká – mají vlastní materiál.
+global uniform vec2 player_screen;      // střed hráče v UV obrazovky (0..1)
+global uniform float player_depth;      // vzdálenost hráče od kamery podél osy pohledu
 uniform bool occlusion_fade = true;
+uniform float occlusion_radius = 0.14;  // podíl výšky obrazovky
 
 varying vec3 world_pos;
 
@@ -22,17 +25,15 @@ void vertex() {
 }
 
 void fragment() {
-	// průhled: objekty mezi kamerou a hráčem se prořídí šachovnicovým ditheringem
-	// stínový průchod směrového světla má ortogonální projekci – tam neprořeďovat (jinak „děravé“ stíny)
+	// stínový průchod směrového světla má ortogonální projekci – tam neřezat (jinak „děravé“ stíny)
 	bool shadow_pass = PROJECTION_MATRIX[3][3] > 0.5;
-	if (occlusion_fade && !shadow_pass && world_pos.y > 0.12) {
-		vec3 a = camera_pos;
-		vec3 b = player_pos + vec3(0.0, 0.7, 0.0);
-		vec3 ab = b - a;
-		float t = clamp(dot(world_pos - a, ab) / dot(ab, ab), 0.0, 1.0);
-		float d = length(world_pos - (a + ab * t));
-		float near_cam = length(world_pos - camera_pos);
-		if ((t < 0.9 && d < 1.8) || near_cam < 3.2) {
+	if (occlusion_fade && !shadow_pass && world_pos.y > 0.15 && -VERTEX.z < player_depth - 0.6) {
+		vec2 d = SCREEN_UV - player_screen;
+		d.x *= VIEWPORT_SIZE.x / VIEWPORT_SIZE.y;
+		float r = length(d);
+		if (r < occlusion_radius * 0.75) {
+			discard;
+		} else if (r < occlusion_radius) {
 			ivec2 fc = ivec2(FRAGCOORD.xy) / 2;
 			if ((fc.x + fc.y) % 2 == 0) {
 				discard;

@@ -2,9 +2,11 @@ class_name Visual
 extends RefCounted
 ## Společné nastavení vzhledu (D-021): měřítko pixel-art spritů ve 3D, blob stín, materiály světa.
 
-## Velikost jednoho pixelu spritu ve světových jednotkách (48px mág ≈ 1,3 m).
-const SPRITE_PIXEL := 0.03
-const CAMERA_PITCH := 38.0
+## Velikost jednoho pixelu spritu ve světových jednotkách (64px mág ≈ 1,75 m – postavy jsou vůči prostředí velké jako ve vzoru).
+const SPRITE_PIXEL := 0.028
+const CAMERA_PITCH := 48.0
+## Poloměr průhledu kolem hráče (podíl výšky obrazovky).
+const OCCLUSION_RADIUS := 0.14
 
 static var _world_materials: Dictionary = {}
 
@@ -55,6 +57,22 @@ static func world_material(pattern := 0, noise_strength := 0.10, line := Color(0
 	m.set_shader_parameter("line_color", line)
 	_world_materials[key] = m
 	return m
+
+
+## Logika průhledu (stejná jako v toon_world.gdshader) – pro testy a ladění.
+## Vrací 0 = kreslit, 0.5 = okraj (dithering), 1 = vyříznout.
+static func occlusion_cut(frag_uv: Vector2, frag_depth: float, frag_height: float, player_uv: Vector2,
+		player_depth: float, aspect: float, radius := OCCLUSION_RADIUS) -> float:
+	if frag_height <= 0.15 or frag_depth >= player_depth - 0.6:
+		return 0.0
+	var d := frag_uv - player_uv
+	d.x *= aspect
+	var r := d.length()
+	if r < radius * 0.75:
+		return 1.0
+	if r < radius:
+		return 0.5
+	return 0.0
 
 
 ## Načte low-poly model (.glb) a nahradí jeho materiál toon shaderem s barvami vrcholů.

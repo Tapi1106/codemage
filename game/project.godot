@@ -33,11 +33,11 @@ Audio="*res://scripts/autoload/audio.gd"
 
 [shader_globals]
 
-player_pos={
-"type": "vec3",
-"value": Vector3(0, 0, 0)
+player_screen={
+"type": "vec2",
+"value": Vector2(0.5, 0.5)
 }
-camera_pos={
-"type": "vec3",
-"value": Vector3(0, 0, 0)
+player_depth={
+"type": "float",
+"value": 0.0
 }

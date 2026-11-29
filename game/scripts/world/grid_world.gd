@@ -284,7 +284,7 @@ func _place(ch: String, x: int, z: int) -> void:
 	node.position = center
 	if kind in ["tree", "autumn_tree", "conifer", "rock", "rock_big", "bush", "crystal", "haystack", "barrel"]:
 		node.rotation_degrees.y = float(seed_value % 360)
-		var sc := 0.9 + float(seed_value % 5) * 0.06
+		var sc := 0.72 + float(seed_value % 5) * 0.05
 		node.scale = Vector3(sc, sc, sc)
 	if kind == "fence" and (cell_char(x, z - 1) == "|" or cell_char(x, z + 1) == "|"):
 		node.rotation_degrees.y = 90.0

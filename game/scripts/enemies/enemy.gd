@@ -9,21 +9,21 @@ enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
 ## Typy nepřátel – ladí se zde (v M6 přesun do dat).
 const KINDS := {
 	"slime": {"sprite": "slime", "hp": 30, "speed": 1.6, "weakness": 1, "damage": 8, "range": 0.9, "sight": 6.0,
-		"cooldown": 1.3, "size": 32, "name": "Glitch Slime", "xp": 10},
+		"cooldown": 1.3, "size": 48, "name": "Glitch Slime", "xp": 10},
 	"slime_blue": {"sprite": "slime_blue", "hp": 40, "speed": 1.4, "weakness": 3, "damage": 10, "range": 0.9,
-		"sight": 6.0, "cooldown": 1.3, "size": 32, "name": "Modrý Slime", "xp": 14},
+		"sight": 6.0, "cooldown": 1.3, "size": 48, "name": "Modrý Slime", "xp": 14},
 	"bug": {"sprite": "bug", "hp": 22, "speed": 2.6, "weakness": 2, "damage": 6, "range": 0.8, "sight": 7.0,
-		"cooldown": 0.9, "size": 32, "name": "Bug", "xp": 12},
+		"cooldown": 0.9, "size": 48, "name": "Bug", "xp": 12},
 	"wolf": {"sprite": "wolf", "hp": 28, "speed": 3.2, "weakness": 1, "damage": 7, "range": 1.0, "sight": 8.0,
-		"cooldown": 1.0, "size": 48, "name": "Vlk", "xp": 12, "side_view": true},
+		"cooldown": 1.0, "size": 64, "name": "Vlk", "xp": 12, "side_view": true},
 	"skeleton": {"sprite": "enemy_skeleton", "hp": 34, "speed": 1.8, "weakness": 5, "damage": 9, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.2, "size": 48, "name": "Kostlivec", "xp": 15, "humanoid": true},
+		"sight": 7.0, "cooldown": 1.2, "size": 64, "name": "Kostlivec", "xp": 15, "humanoid": true},
 	"goblin": {"sprite": "enemy_goblin", "hp": 26, "speed": 2.4, "weakness": 2, "damage": 8, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.0, "size": 48, "name": "Skřet", "xp": 12, "humanoid": true},
+		"sight": 7.0, "cooldown": 1.0, "size": 64, "name": "Skřet", "xp": 12, "humanoid": true},
 	"bandit": {"sprite": "enemy_bandit", "hp": 38, "speed": 2.2, "weakness": 3, "damage": 10, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.1, "size": 48, "name": "Bandita", "xp": 16, "humanoid": true},
+		"sight": 7.0, "cooldown": 1.1, "size": 64, "name": "Bandita", "xp": 16, "humanoid": true},
 	"golem": {"sprite": "golem", "hp": 80, "speed": 1.0, "weakness": 2, "damage": 16, "range": 1.4, "sight": 6.0,
-		"cooldown": 1.8, "size": 64, "name": "Golem", "xp": 30, "scale": 1.3},
+		"cooldown": 1.8, "size": 96, "name": "Golem", "xp": 30, "scale": 1.1},
 }
 ## humanoidní sprity mají animace postav: move → walk, attack → cast
 const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit": "hit", "death": "death"}
@@ -70,7 +70,7 @@ func _ready() -> void:
 
 	sprite = AnimatedSprite3D.new()
 	sprite.sprite_frames = CharacterFrames.load_frames(config.sprite) if config.get("humanoid", false) else _load_frames(config.sprite)
-	Visual.setup_sprite(sprite, int(config.size), 2 if config.get("humanoid", false) else 3, float(config.get("scale", 1.0)))
+	Visual.setup_sprite(sprite, int(config.size), 2 if config.get("humanoid", false) else 4, float(config.get("scale", 1.0)))
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
 	_play("idle")

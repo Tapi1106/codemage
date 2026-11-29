@@ -62,7 +62,7 @@ func _ready() -> void:
 	sprite = AnimatedSprite3D.new()
 	sprite.name = "Sprite"
 	sprite.sprite_frames = CharacterFrames.load_frames(character)
-	Visual.setup_sprite(sprite, 48, 2)
+	Visual.setup_sprite(sprite, 64, 2)
 	sprite.animation_finished.connect(_on_animation_finished)
 	_visual_root.add_child(sprite)
 	_apply_billboard_scale()
@@ -73,7 +73,7 @@ func _ready() -> void:
 	_shield_sprite.hframes = 4
 	_shield_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_shield_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_shield_sprite.pixel_size = Visual.SPRITE_PIXEL * 2.0
+	_shield_sprite.pixel_size = Visual.SPRITE_PIXEL * 2.6
 	_shield_sprite.shaded = false
 	_shield_sprite.position.y = 0.75
 	_shield_sprite.visible = false
@@ -90,7 +90,7 @@ func _ready() -> void:
 
 
 func _apply_billboard_scale() -> void:
-	Visual.setup_sprite(sprite, 48, 2)
+	Visual.setup_sprite(sprite, 64, 2)
 
 
 func set_camera(cam: FollowCamera) -> void:

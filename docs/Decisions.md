@@ -153,3 +153,18 @@ PLAN §3 přepsán.
   loutna = Karplus-Strong, flétna = sinus s vibratem; SFX kouzel/zásahů/hacku; kroky tráva/dlažba/dřevo/hlína.
   `Audio` autoload (hudba ve smyčce, pool SFX).
 - PLAN §3 doplněn o tematiku, §7 přepsán (prostředí regionů, nepřátelé, NPC).
+
+## D-023 – Opravy vzhledu po review uživatele · 2026-11-29 · přijato
+- **Průhled:** kruhový výřez kolem hráče na obrazovce (poloměr 14 % výšky obrazu, okraj dithering).
+  Řeže jen fragmenty blíž ke kameře než hráč a nad terénem; postavy mají vlastní materiál → nikdy
+  se nezprůhlední. Zrušeno prořeďování „všeho blízko kamery“ (způsobovalo obří průhledné bloky).
+  Logika zrcadlená v `Visual.occlusion_cut()` a pokrytá testy (`test_occlusion.gd`).
+- **Kamera:** sklon 48°, vzdálenost 11 m (dříve 38°/8,2 m) → víc okolí a postav. Stromy zmenšeny ~20 %.
+- **Postavy:** snímky 64×64 (návrh 48 px zvětšený ScaledDraw, stejná hustota pixelů pro všechny sprity),
+  automatické třítónové stínování (`auto_shade`), černý obrys; animace idle 4 (mrknutí), chůze 6 (švih rukou,
+  rozhoupání róby), sesílání 4, zásah 3 (bolestivý výraz); `pixel_size 0.028` (postavy vůči prostředí velké
+  jako ve vzoru). Nepřátelé: slime/brouk 48, vlk 64, golem/boss 96 px.
+- **Boss:** zobrazení 1,5× hráče, kamera v aréně míří mezi hráče a bosse (váha 0,68, 15 m), lišta + jméno
+  v železném panelu nahoře v HUDu (zlatý text se stínem), ověřeno měřením, že vršek spritu je pod lištou.
+- **Aréna:** západ slunce (oranžové nízké slunce, teplý opar, silné pochodně).
+- **HUD:** jednotný středověký styl ve všech scénách včetně konzole kouzel (M2).
