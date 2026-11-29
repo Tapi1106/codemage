@@ -335,7 +335,7 @@ def main() -> None:
     (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for name, prefix in (("quests.csv", ("quest.", "hint.")), ("codex.csv", ("codex.",))):
         with open(GAME / "data" / "translations" / name, "w", encoding="utf-8", newline="") as f:
-            w = csv.writer(f)
+            w = csv.writer(f, lineterminator="\n")
             w.writerow(["key", "cs", "en"])
             for row in STRINGS:
                 if row[0].startswith(prefix):
