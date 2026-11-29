@@ -1,0 +1,205 @@
+"""Nepřátelé Regionu 1 (32×32) a boss Strážce Typů (64×64).
+
+Nepřátelé jsou souměrní, proto mají jen jeden směr; animace: idle, move, attack, hit, death.
+"""
+from __future__ import annotations
+
+import json
+import math
+
+from PIL import Image, ImageDraw
+
+from common import blank, flash, outline, out, recolor, sheet
+from palette import c
+
+ANIMS = {
+    "idle": (2, 3.0, True),
+    "move": (4, 8.0, True),
+    "attack": (3, 10.0, False),
+    "hit": (2, 10.0, False),
+    "death": (4, 8.0, False),
+}
+
+
+# ---------------------------------------------------------------- Glitch Slime
+def slime(squash: float = 0.0, look: str = "lime", eyes: bool = True, mouth: bool = False, size: int = 32) -> Image.Image:
+    """Sliz s „poškozenými“ pixely (glitch). squash > 0 = rozpláclý, < 0 = protažený."""
+    k = size / 32
+    img = blank(size, size)
+    d = ImageDraw.Draw(img)
+    w = int((20 + 6 * squash) * k)
+    h = int((15 - 5 * squash) * k)
+    cx, bottom = size // 2, int(29 * k)
+    top = bottom - h
+    body = {"lime": ("lime", "leaf", "glow", "moss"), "cyan": ("cyan", "sky", "ice", "ocean"),
+            "orchid": ("orchid", "violet", "pink", "plum")}[look]
+    main, shade, light, dark = body
+    d.ellipse([cx - w // 2, top, cx + w // 2, bottom + h // 3], fill=c(main))
+    d.ellipse([cx - w // 2 + int(3 * k), top + h // 2, cx + w // 2, bottom + h // 3], fill=c(shade))
+    # oříznout spodek (leží na zemi)
+    d.rectangle([0, bottom + 1, size, size], fill=(0, 0, 0, 0))
+    d.line([(cx - w // 2 + 2, bottom), (cx + w // 2 - 2, bottom)], fill=c(dark))
+    d.rectangle([cx - w // 4, top + int(2 * k), cx - w // 4 + int(2 * k), top + int(3 * k)], fill=c(light))
+    # glitch pixely
+    for gx, gy in [(-6, 4), (5, 7), (-2, 9), (7, 3)]:
+        x, y = cx + int(gx * k), top + int(gy * k * (h / (15 * k)))
+        if top < y < bottom:
+            img.putpixel((x, y), c("pink" if look == "lime" else "yellow"))
+    if eyes:
+        ey = top + max(3, h // 3)
+        for ex in (-4, 3):
+            d.rectangle([cx + int(ex * k), ey, cx + int(ex * k) + int(1 * k), ey + int(2 * k)], fill=c("black"))
+            img.putpixel((cx + int(ex * k), ey), c("white"))
+    if mouth:
+        my = top + max(5, h // 2 + 2)
+        d.rectangle([cx - int(3 * k), my, cx + int(2 * k), my + int(2 * k)], fill=c("black"))
+        d.line([(cx - int(2 * k), my), (cx + int(1 * k), my)], fill=c("white"))
+    return outline(img, "black")
+
+
+def slime_frames(look: str) -> list[list[Image.Image]]:
+    idle = [slime(0.0, look), slime(0.15, look)]
+    move = [slime(-0.2, look), slime(0.0, look), slime(0.3, look), slime(0.1, look)]
+    attack = [slime(0.4, look), slime(-0.4, look, mouth=True), slime(0.0, look, mouth=True)]
+    base = slime(0.0, look)
+    hit = [flash(base), recolor(base, {"lime": "red", "leaf": "wine", "cyan": "red", "sky": "wine", "orchid": "red", "violet": "wine"})]
+    death = [slime(0.6, look, eyes=False), slime(1.0, look, eyes=False), slime(1.4, look, eyes=False), _pixels_burst(look)]
+    return [idle, move, attack, hit, death]
+
+
+def _pixels_burst(look: str) -> Image.Image:
+    img = blank(32, 32)
+    col = {"lime": "lime", "cyan": "cyan", "orchid": "orchid"}[look]
+    for i in range(12):
+        a = i / 12 * math.tau
+        r = 6 + (i % 3) * 3
+        x, y = int(16 + math.cos(a) * r), int(24 + math.sin(a) * r * 0.5)
+        img.putpixel((x, y), c(col if i % 2 else "white"))
+    return img
+
+
+# ---------------------------------------------------------------- Bug (brouk)
+def bug(step: int = 0, open_jaw: bool = False) -> Image.Image:
+    img = blank(32, 32)
+    d = ImageDraw.Draw(img)
+    # nohy
+    for i, lx in enumerate((10, 14, 18)):
+        off = (step + i) % 2
+        d.line([(lx, 22), (lx - 3, 26 + off)], fill=c("black"))
+        d.line([(32 - lx, 22), (32 - lx + 3, 26 + (1 - off))], fill=c("black"))
+    # krovky
+    d.ellipse([8, 13, 24, 27], fill=c("wine"))
+    d.ellipse([16, 14, 24, 27], fill=c("red"))
+    d.line([(16, 14), (16, 27)], fill=c("black"))
+    for x, y in [(11, 17), (20, 19), (12, 23), (19, 24)]:
+        d.rectangle([x, y, x + 1, y + 1], fill=c("black"))
+    # hlava s kusadly
+    d.ellipse([11, 9, 21, 16], fill=c("night"))
+    img.putpixel((13, 12), c("yellow"))
+    img.putpixel((18, 12), c("yellow"))
+    jaw = 2 if open_jaw else 0
+    d.line([(12, 9), (10 - jaw, 6)], fill=c("ash"))
+    d.line([(19, 9), (21 + jaw, 6)], fill=c("ash"))
+    # tykadla
+    d.line([(14, 9), (12, 3)], fill=c("black"))
+    d.line([(17, 9), (19, 3)], fill=c("black"))
+    return outline(img, "black")
+
+
+def bug_frames() -> list[list[Image.Image]]:
+    base = bug()
+    idle = [bug(0), bug(1)]
+    move = [bug(0), bug(1), bug(0), bug(1)]
+    attack = [bug(0, True), bug(1, True), bug(0)]
+    hit = [flash(base), recolor(base, {"wine": "orange", "red": "amber"})]
+    death = []
+    for k, ang in enumerate((30, 90, 150)):
+        f = base.rotate(ang, resample=Image.NEAREST)
+        death.append(f)
+    death.append(_pixels_burst("orchid"))
+    return [idle, move, attack, hit, death]
+
+
+# ---------------------------------------------------------------- boss: Strážce Typů
+def type_guardian(phase: int = 0, raise_arms: int = 0, glow: bool = False) -> Image.Image:
+    """64×64 kamenný strážce se dvěma tvářemi: vlevo „int“ (hranatá), vpravo „double“ (kulatá)."""
+    img = blank(64, 64)
+    d = ImageDraw.Draw(img)
+    stone, shade, light = "ash", "dusk", "mist"
+    # nohy
+    d.rectangle([20, 52, 27, 61], fill=c(shade))
+    d.rectangle([36, 52, 43, 61], fill=c(shade))
+    # tělo
+    d.rectangle([14, 26, 49, 54], fill=c(stone))
+    d.rectangle([36, 26, 49, 54], fill=c(shade))
+    d.rectangle([14, 26, 17, 54], fill=c(light))
+    # runa na hrudi (svítí podle fáze)
+    rune = ["cyan", "amber", "red"][min(phase, 2)]
+    d.rectangle([28, 34, 35, 45], fill=c("night"))
+    d.rectangle([30, 36, 33, 43], fill=c(rune if glow or phase else "ocean"))
+    # ruce
+    ay = 30 - raise_arms * 8
+    d.rectangle([6, ay, 13, ay + 18], fill=c(stone))
+    d.rectangle([50, ay, 57, ay + 18], fill=c(shade))
+    d.rectangle([5, ay + 16, 14, ay + 22], fill=c(light))
+    d.rectangle([49, ay + 16, 58, ay + 22], fill=c(stone))
+    # hlava: dvě tváře
+    d.rectangle([15, 8, 31, 25], fill=c(stone))                     # int – hranatá
+    d.ellipse([32, 8, 48, 25], fill=c(shade))                       # double – kulatá
+    d.rectangle([19, 14, 21, 16], fill=c("cyan"))
+    d.rectangle([25, 14, 27, 16], fill=c("cyan"))
+    d.rectangle([19, 20, 27, 21], fill=c("night"))
+    d.ellipse([36, 13, 39, 16], fill=c("amber"))
+    d.ellipse([42, 13, 45, 16], fill=c("amber"))
+    d.arc([37, 17, 45, 23], 20, 160, fill=c("night"))
+    # nápisy „int“ / „dbl“ jako pixelové značky na čele
+    for x in (17, 19, 21):
+        img.putpixel((x, 10), c("cyan"))
+    for x in (38, 40, 42):
+        img.putpixel((x, 10), c("amber"))
+    if glow:
+        for x, y in [(10, 6), (54, 6), (31, 2), (4, 40), (60, 40)]:
+            d.rectangle([x, y, x + 1, y + 1], fill=c("yellow"))
+    return outline(img, "black")
+
+
+def guardian_frames() -> list[list[Image.Image]]:
+    base = type_guardian()
+    idle = [type_guardian(), type_guardian(glow=True)]
+    move = [type_guardian(), type_guardian(raise_arms=0), type_guardian(glow=True), type_guardian()]
+    attack = [type_guardian(raise_arms=1), type_guardian(raise_arms=2, glow=True), type_guardian(raise_arms=1, phase=1)]
+    hit = [flash(base), recolor(base, {"ash": "red", "dusk": "wine"})]
+    death = []
+    for k in range(3):
+        f = blank(64, 64)
+        squash = base.resize((64, 64 - 16 * (k + 1)), Image.NEAREST)
+        f.alpha_composite(squash, (0, 16 * (k + 1)))
+        death.append(f)
+    rubble = blank(64, 64)
+    dr = ImageDraw.Draw(rubble)
+    for x, y, s in [(14, 54, 6), (26, 56, 8), (40, 54, 7), (50, 57, 4), (20, 58, 5)]:
+        dr.rectangle([x, y, x + s, y + s // 2 + 2], fill=c("ash"))
+        dr.line([(x, y), (x + s, y)], fill=c("mist"))
+    death.append(outline(rubble, "black"))
+    return [idle, move, attack, hit, death]
+
+
+def _write(name: str, rows: list[list[Image.Image]], size: int) -> None:
+    meta = {"frame_size": [size, size], "directions": ["down"], "animations": {}}
+    for i, (anim, (count, fps, loop)) in enumerate(ANIMS.items()):
+        meta["animations"][anim] = {"row": i, "frames": count, "fps": fps, "loop": loop}
+    sheet(rows).save(out(f"sprites/enemies/{name}.png"))
+    out(f"sprites/enemies/{name}.json").write_text(json.dumps(meta, indent=2))
+
+
+def build_all() -> list[str]:
+    _write("slime", slime_frames("lime"), 32)
+    _write("slime_blue", slime_frames("cyan"), 32)
+    _write("bug", bug_frames(), 32)
+    _write("type_guardian", guardian_frames(), 64)
+    return [f"sprites/enemies/{n}.png" for n in ("slime", "slime_blue", "bug", "type_guardian")]
+
+
+if __name__ == "__main__":
+    for p in build_all():
+        print(p)

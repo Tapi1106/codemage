@@ -89,3 +89,15 @@ proto otáčení = Q/R (gamepad: d-pad vlevo/vpravo). Přemapovatelné v nastave
 UI, MeshLibrary kostek i SpriteFrames postav se skládají v kódu z vygenerovaných PNG/JSON
 (žádné ručně editované `.tres`). Mapy jsou textové (`data/maps/*.txt`, znak = sloupec kostek).
 Vše tak jde přegenerovat jedním příkazem a styl hromadně změnit.
+
+## D-018 – Model sesílání kouzel · 2026-11-29 · přijato
+Kouzlo běží v interpretu nad **snímkem světa** (dotazy vrací stav v okamžiku seslání),
+akce se zapisují na časovou osu podle `wait()` (`SpellHost`), `ActionQueue` je přehraje.
+Mana = Σ ceny akcí (shoot 1+power/2, heal 0.8×, shield 0.5×síla×s, dash 4) + 1 za 250 kroků;
+při nedostatku many se kouzlo nesešle vůbec (deterministické, žádné „půlkouzlo“).
+Postihy: zacyklení → −15 many + omráčení 0,6 s; segfault → 10 poškození sobě.
+Limity: max. 64 akcí, časová osa ≤ 10 s, power ≤ 50.
+Vec2 v C++ = světové (x, z).
+
+## D-019 – Kolizní vrstvy · 2026-11-29 · přijato
+1 = svět (GridMap), 2 = hráč, 4 = nepřátelé, 8 = projektily. Hráč a nepřátelé se neblokují.

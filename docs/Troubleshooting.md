@@ -31,3 +31,12 @@ a ASan/UBSan (`cmake -B build-asan -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAG
 ## Skript s `extends SceneTree` po `quit()` visí
 Při držených `Input.action_press` a běžící scéně se proces neukončil – pomohlo uvolnit akce
 a `queue_free()` scény před `quit()`; v nástrojích se navíc používá `timeout`.
+
+## UI prvky mají nulovou velikost / jsou mimo obrazovku (M4)
+`Control.set_anchors_preset(PRESET_FULL_RECT)` v Godotu 4 jen změní kotvy a **zachová** aktuální
+obdélník (u nového prvku 0×0 → záporné offsety). Použij `set_anchors_and_offsets_preset()`.
+
+## „The variable type is being inferred from a Variant value“ jako chyba
+Godot 4.7 bere toto varování jako chybu. `var x := dict.get(...)` → `var x: String = dict.get(...)`.
+Při `--check-only` se navíc hlásí „Identifier not found“ u autoloadů – to je artefakt režimu,
+skutečné chyby ukáže až `godot --headless --editor --quit`.

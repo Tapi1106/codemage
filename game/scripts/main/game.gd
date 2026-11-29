@@ -8,6 +8,9 @@ var world: GridWorld
 var player: Player
 var camera: PixelCamera
 var ui: CanvasLayer
+var hud: Hud
+var spell_editor: SpellEditor
+var enemies: Array = []
 
 
 func _ready() -> void:
@@ -43,9 +46,30 @@ func _ready() -> void:
 	player.set_camera(camera)
 	pixel_view.camera = camera
 
+	for sp in world.spawns:
+		spawn_enemy(sp.kind, sp.pos)
+
 	ui = CanvasLayer.new()
 	ui.name = "UI"
+	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
+	hud = Hud.new()
+	hud.name = "Hud"
+	ui.add_child(hud)
+	hud.bind_player(player)
+	spell_editor = SpellEditor.new()
+	spell_editor.name = "SpellEditor"
+	ui.add_child(spell_editor)
+
+
+func spawn_enemy(kind: String, pos: Vector3) -> Enemy:
+	var e := Enemy.new()
+	e.kind = kind
+	e.name = "%s_%d" % [kind, enemies.size()]
+	e.position = pos + Vector3(0, 0.05, 0)
+	world.get_parent().add_child(e)
+	enemies.append(e)
+	return e
 
 
 func _build_environment(root3d: Node3D) -> void:

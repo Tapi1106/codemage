@@ -1,0 +1,187 @@
+extends GutTest
+## M4: grimoár, sesílání kouzel, ActionQueue, projektily, mana, nepřítel s HP.
+
+const GameScene := preload("res://scenes/main/game.tscn")
+const LOOP_SPELL := """void cast(Mage& me, World& world) {
+    for (int i = 0; i < 5; i++) {
+        Enemy* e = world.nearestEnemy();
+        if (e == nullptr) return;
+        me.shoot(Element::Neutral, e->pos() - me.pos(), 8);
+        wait(0.15);
+    }
+}
+"""
+
+var game: Node
+
+
+func before_each() -> void:
+	GameState.language_phase = 3
+	GameState.wand_tier = "rare"
+	GameState.reset()
+	game = GameScene.instantiate()
+	add_child_autofree(game)
+	await wait_physics_frames(2)
+
+
+func after_all() -> void:
+	GameState.language_phase = 1
+	GameState.wand_tier = "common"
+	GameState.reset()
+
+
+func _near_first_enemy(offset := Vector3(-3, 0, 0)) -> Enemy:
+	var e: Enemy = game.enemies[0]
+	game.player.global_position = e.global_position + offset
+	e.set_physics_process(false)   # ať neuteče
+	return e
+
+
+func test_acceptance_loop_spell_kills_enemy() -> void:
+	var e := _near_first_enemy()
+	GameState.set_spell(0, "Salva", LOOP_SPELL)
+	assert_true(GameState.grimoire[0].ok, str(GameState.grimoire[0].diagnostics))
+	var r: Dictionary = game.player.caster.cast_slot(0)
+	assert_true(r.ok, str(r))
+	assert_eq(r.actions, 5, "5 střel na časové ose")
+	var hp_before := e.hp
+	await wait_seconds(1.6)
+	assert_false(is_instance_valid(e) and e.is_alive(), "nepřítel zemřel (HP před: %d)" % hp_before)
+
+
+func test_mana_is_charged_for_actions_and_steps() -> void:
+	_near_first_enemy()
+	GameState.set_spell(0, "Salva", LOOP_SPELL)
+	var before: float = game.player.mana
+	var r: Dictionary = game.player.caster.cast_slot(0)
+	assert_true(r.cost > 5 * 4, "5 střel × (1 + power/2) + kroky")
+	assert_almost_eq(game.player.mana, before - r.cost, 1.0)
+
+
+func test_not_enough_mana() -> void:
+	GameState.set_spell(0, "Salva", LOOP_SPELL)
+	_near_first_enemy()
+	game.player.mana = 3
+	var r: Dictionary = game.player.caster.cast_slot(0)
+	assert_false(r.ok)
+	assert_eq(r.reason, "mana")
+
+
+func test_weakness_doubles_damage() -> void:
+	var e: Enemy = game.enemies[0]
+	var hp := e.hp
+	var dealt := e.take_hit(5, e.weakness, null)
+	assert_eq(dealt, 10)
+	assert_eq(e.hp, hp - 10)
+
+
+func test_infinite_loop_spell_is_penalized() -> void:
+	GameState.set_spell(1, "Smyčka", "void cast(Mage& me, World& world) { while (true) { } }")
+	var before: float = game.player.mana
+	var r: Dictionary = game.player.caster.cast_slot(1)
+	assert_false(r.ok)
+	assert_eq(r.reason, "step_limit")
+	assert_lt(game.player.mana, before - 10.0)
+
+
+func test_segfault_spell_hurts_caster() -> void:
+	for e in game.enemies:
+		e.queue_free()
+	await wait_process_frames(2)
+	GameState.set_spell(1, "Nullptr", "void cast(Mage& me, World& world) { Enemy* e = world.nearestEnemy(); me.shoot(Element::Fire, e->pos(), 5); }")
+	var r: Dictionary = game.player.caster.cast_slot(1)
+	assert_eq(r.reason, "segfault")
+	assert_eq(game.player.hp, game.player.max_hp - 10)
+
+
+func test_heal_and_shield_actions() -> void:
+	game.player.hp = 50
+	GameState.set_spell(1, "Obrana", "void cast(Mage& me, World& world) { me.heal(20); me.shield(15, 2.0); }")
+	var r: Dictionary = game.player.caster.cast_slot(1)
+	assert_true(r.ok, str(r))
+	await wait_process_frames(2)
+	assert_eq(game.player.hp, 70)
+	assert_eq(game.player.shield_points, 15)
+	game.player.take_damage(10, 0, null)
+	assert_eq(game.player.hp, 70, "štít pohltil zásah")
+	assert_eq(game.player.shield_points, 5)
+
+
+func test_wait_spreads_actions_over_time() -> void:
+	game.player.hp = 10
+	GameState.set_spell(1, "Pomalé léčení", "void cast(Mage& me, World& world) { me.heal(5); wait(0.5); me.heal(5); }")
+	game.player.caster.cast_slot(1)
+	await wait_process_frames(2)
+	assert_eq(game.player.hp, 15)
+	await wait_seconds(0.6)
+	assert_eq(game.player.hp, 20)
+
+
+func test_spell_with_errors_cannot_be_cast() -> void:
+	GameState.set_spell(1, "Rozbité", "void cast(Mage& me, World& world) { me.heal(5) }")
+	assert_false(GameState.grimoire[1].ok)
+	var r: Dictionary = game.player.caster.cast_slot(1)
+	assert_eq(r.reason, "compile_error")
+
+
+func test_locked_language_feature_blocks_spell() -> void:
+	GameState.set_phase(2)
+	GameState.set_spell(1, "Cyklus", LOOP_SPELL)
+	assert_false(GameState.grimoire[1].ok)
+	assert_eq(GameState.grimoire[1].errors()[0].code, "feature_locked.loops")
+
+
+func test_wand_slot_limit() -> void:
+	GameState.wand_tier = "common"
+	var r: Dictionary = game.player.caster.cast_slot(2)
+	assert_eq(r.reason, "slot_locked")
+
+
+func test_wand_statement_limit_blocks_cast() -> void:
+	GameState.wand_tier = "common"   # 5 příkazů
+	GameState.set_spell(0, "Salva", LOOP_SPELL)   # 6 příkazů
+	var r: Dictionary = game.player.caster.cast_slot(0)
+	assert_eq(r.reason, "wand_limit")
+
+
+func test_editor_refuses_to_save_over_limit() -> void:
+	GameState.wand_tier = "common"
+	var ed: SpellEditor = game.spell_editor
+	ed.open(1)
+	ed.code_panel.set_code(LOOP_SPELL)
+	assert_false(ed.save())
+	assert_true(get_tree().paused)
+	ed.close()
+	assert_false(get_tree().paused)
+
+
+func test_editor_save_compiles_into_grimoire() -> void:
+	var ed: SpellEditor = game.spell_editor
+	ed.open(1)
+	ed.code_panel.set_code("void cast(Mage& me, World& world) { me.heal(1); }")
+	assert_true(ed.save())
+	ed.close()
+	assert_true(GameState.grimoire[1].ok)
+	assert_string_contains(GameState.grimoire[1].code, "heal")
+
+
+func test_editor_shows_errors_with_line() -> void:
+	var ed: SpellEditor = game.spell_editor
+	ed.open(1)
+	ed.code_panel.set_code("void cast(Mage& me, World& world) {\n  me.heal(5)\n}")
+	assert_eq(ed.code_panel.error_count(), 1)
+	assert_string_contains(ed.code_panel.diagnostics_view.get_parsed_text(), "řádek 2")
+	ed.close()
+
+
+func test_print_goes_to_console() -> void:
+	GameState.set_spell(1, "Ladění", "void cast(Mage& me, World& world) { print(\"hp=\", me.hp()); }")
+	game.player.caster.cast_slot(1)
+	assert_string_contains(game.hud.console_text(), "hp=100")
+
+
+func test_enemy_attacks_player() -> void:
+	var e: Enemy = game.enemies[0]
+	game.player.global_position = e.global_position + Vector3(0.5, 0, 0)
+	await wait_seconds(1.2)
+	assert_lt(game.player.hp, game.player.max_hp)

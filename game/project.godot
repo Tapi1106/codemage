@@ -26,3 +26,5 @@ textures/canvas_textures/default_texture_filter=0
 [autoload]
 
 Controls="*res://scripts/autoload/controls.gd"
+Entities="*res://scripts/autoload/entities.gd"
+GameState="*res://scripts/autoload/game_state.gd"

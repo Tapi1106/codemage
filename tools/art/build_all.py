@@ -18,8 +18,8 @@ from common import ASSETS  # noqa: E402
 from palette import check_image  # noqa: E402
 
 # pořadí: paleta a textury první
-MODULES = ["tiles", "characters"]
-OPTIONAL = ["enemies", "effects", "icons", "ui", "font", "models", "audio"]
+MODULES = ["tiles", "characters", "enemies", "effects"]
+OPTIONAL = ["icons", "ui", "font", "models", "audio"]
 # soubory, které záměrně obsahují poloprůhlednost / barvy mimo paletu
 PALETTE_EXEMPT = {"textures/shadow.png"}
 

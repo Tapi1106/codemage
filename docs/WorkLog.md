@@ -14,3 +14,6 @@
   Godot: PixelViewport, PixelCamera, Player, GridWorld/BlockLibrary, toon + palette shadery.
   Ladění snappingu: shimmer stínů (→ tvrdé stíny), hrany texelů (→ půltexelový posun mřížky).
   Ortho vs. perspektiva porovnáno screenshoty → ortho.
+- M4: autoloady Entities/GameState, SpellData/SpellHost/ActionQueue/SpellCaster, Projectile, Enemy,
+  HUD, CodePanel + SpellEditor; generátory `enemies.py`, `effects.py`.
+  Oprava: `set_anchors_preset()` zachovává rect → `set_anchors_and_offsets_preset()`.

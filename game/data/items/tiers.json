@@ -1,0 +1,12 @@
+{
+  "_comment": "Úrovně předmětů (PLAN 5.5.2) + limity hůlky (Decisions D-006). Ladí se zde, ne v kódu.",
+  "order": ["common", "uncommon", "rare", "epic", "legendary", "mythic"],
+  "tiers": {
+    "common":    {"name_cs": "Běžný",      "name_en": "Common",    "color": "#8a86a3", "max_statements": 3,  "max_steps": 200,   "damage_reduction_cap": 0.20, "wand_statements": 5,  "wand_slots": 2},
+    "uncommon":  {"name_cs": "Neobvyklý",  "name_en": "Uncommon",  "color": "#5aa346", "max_statements": 5,  "max_steps": 500,   "damage_reduction_cap": 0.30, "wand_statements": 8,  "wand_slots": 2},
+    "rare":      {"name_cs": "Vzácný",     "name_en": "Rare",      "color": "#3a8fd6", "max_statements": 8,  "max_steps": 1000,  "damage_reduction_cap": 0.40, "wand_statements": 12, "wand_slots": 3},
+    "epic":      {"name_cs": "Epický",     "name_en": "Epic",      "color": "#a95bd1", "max_statements": 12, "max_steps": 2500,  "damage_reduction_cap": 0.55, "wand_statements": 20, "wand_slots": 3},
+    "legendary": {"name_cs": "Legendární", "name_en": "Legendary", "color": "#f7a33b", "max_statements": 20, "max_steps": 5000,  "damage_reduction_cap": 0.70, "wand_statements": 30, "wand_slots": 4},
+    "mythic":    {"name_cs": "Mýtický",    "name_en": "Mythic",    "color": "#c2353f", "max_statements": 30, "max_steps": 10000, "damage_reduction_cap": 0.80, "wand_statements": 40, "wand_slots": 4}
+  }
+}

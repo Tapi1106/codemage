@@ -11,10 +11,12 @@ const LEGEND := {
 	".": ["grass", 0], ",": ["grass_b", 0], "*": ["flowers", 0], "=": ["path", 0],
 	"c": ["cobble", 0], "s": ["stone_floor", 0], "#": ["wall", 2], "~": ["water", 0],
 	"p": ["planks", 0], "_": ["sand", 0], "o": ["code_stone", 3], "R": ["roof", 3],
-	"@": ["grass", 0],
+	"@": ["grass", 0], "S": ["grass", 0], "b": ["grass", 0], "U": ["grass", 0],
 }
+const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue"}
 
 var player_start := Vector3.ZERO
+var spawns: Array = []      ## [{kind, pos}]
 var map_size := Vector2i.ZERO
 
 
@@ -27,6 +29,7 @@ func _init() -> void:
 ## Načte mapu z textu. Řádky = osa Z (dolů = +Z), sloupce = osa X.
 func load_text(text: String) -> void:
 	clear()
+	spawns.clear()
 	var rows := text.replace("\r", "").strip_edges(false, true).split("\n")
 	var width := 0
 	for z in rows.size():
@@ -42,6 +45,8 @@ func load_text(text: String) -> void:
 			set_cell_item(Vector3i(x, -1, z), id)
 			for h in int(entry[1]):
 				set_cell_item(Vector3i(x, h, z), id)
+			if SPAWNS.has(ch):
+				spawns.append({"kind": SPAWNS[ch], "pos": Vector3(x + 0.5, 0.0, z + 0.5)})
 			if ch == "@":
 				player_start = Vector3(x + 0.5, 0.0, z + 0.5)
 	map_size = Vector2i(width, rows.size())

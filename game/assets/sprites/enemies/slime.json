@@ -1,0 +1,41 @@
+{
+  "frame_size": [
+    32,
+    32
+  ],
+  "directions": [
+    "down"
+  ],
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 2,
+      "fps": 3.0,
+      "loop": true
+    },
+    "move": {
+      "row": 1,
+      "frames": 4,
+      "fps": 8.0,
+      "loop": true
+    },
+    "attack": {
+      "row": 2,
+      "frames": 3,
+      "fps": 10.0,
+      "loop": false
+    },
+    "hit": {
+      "row": 3,
+      "frames": 2,
+      "fps": 10.0,
+      "loop": false
+    },
+    "death": {
+      "row": 4,
+      "frames": 4,
+      "fps": 8.0,
+      "loop": false
+    }
+  }
+}
