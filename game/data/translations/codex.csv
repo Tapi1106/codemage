@@ -44,3 +44,45 @@ codex.spell_types.mistake,Rozepsat 6 střel pod sebe – Reflex unese jen 3 akce
 codex.build.title,Oltář Sebe: Stats build(),Altar of Self: Stats build()
 codex.build.text,"Vlastnosti mága určuje funkce Stats build(). Rozdělíš body do hp, speed, magic, mana a regen. Každý další bod do jedné vlastnosti je dražší (1, 2, 3, 4). Za každou úroveň dostaneš 3 body.","Your mage's stats come from Stats build(). Split points into hp, speed, magic, mana and regen. Each further point in one stat costs more (1, 2, 3, 4). You get 3 points per level."
 codex.build.mistake,Dát všechno do jedné vlastnosti – rychle zdražuje.,Putting everything into one stat – it gets expensive fast.
+codex.functions_basics.title,Svitek = funkce,Scroll = function
+codex.functions_basics.text,"Kouzlo je funkce: hlavička (návratový typ, jméno, parametry v závorce) a tělo ve složených závorkách. Hra zavolá funkci cast, když kouzlo sešleš. Tečka (me.shoot) znamená „použij schopnost objektu“.","A spell is a function: a header (return type, name, parameters) and a body in braces. The game calls cast when you cast."
+codex.functions_basics.mistake,Zapomenout zavírací } na konci funkce.,Forgetting the closing }.
+codex.functions_basics.note,"Mage, World a cast jsou herní API. Skutečný program místo toho začíná funkcí int main().","Mage, World and cast are game API; real programs start in int main()."
+codex.semicolon.title,Středník a chyby překladu,Semicolons and compile errors
+codex.semicolon.text,"Každý příkaz v C++ končí středníkem ;. Když chybí, překladač (i ten herní) ohlásí chybu a ukáže řádek – někdy až ten následující. Chyba je normální: přečti ji, oprav, zkus znovu.","Every statement ends with ;. A missing one is reported, sometimes on the next line."
+codex.semicolon.mistake,Psát středník za hlavičku if (…); nebo za } funkce.,Putting ; after if (…) or after a function's }.
+codex.semicolon.note,Herní hlášky jsou česky a s radou. Skutečné kompilátory píšou anglicky – ve 2. dějství je budeš číst v originále.,Real compilers report in English.
+codex.blocks.title,Bloky { },Blocks { }
+codex.blocks.text,"Složené závorky ohraničují blok – příkazy, které patří k sobě (tělo funkce, if, cyklu). K if/for/while bez { } patří jen jeden příkaz, i když je další řádek odsazený.",Braces group statements. Without braces only one statement belongs to if/for/while.
+codex.blocks.mistake,Odsadit dva řádky pod if bez { } – druhý se provede vždy.,Indenting two lines under if without braces.
+codex.uninitialized.title,Neinicializovaná proměnná,Uninitialized variable
+codex.uninitialized.text,int x; vytvoří krabičku bez hodnoty. Ve skutečném C++ v ní je náhodné „smetí“ a její přečtení je nedefinované chování (UB). CodeMage ji proto při čtení zastaví chybou. Vždy dej proměnné počáteční hodnotu.,Reading an uninitialized local is undefined behaviour; CodeMage stops with an error.
+codex.uninitialized.mistake,"Myslet si, že nová proměnná má automaticky 0. To platí jen pro globální proměnné.",Assuming new variables start at 0 (only globals do).
+codex.uninitialized.note,Hra hlásí chybu za běhu vždy; skutečný kompilátor jen někdy varuje a program pak dělá cokoli.,The game always stops; real compilers only sometimes warn.
+codex.ub.title,Nedefinované chování (UB),Undefined behaviour (UB)
+codex.ub.text,"Některé chyby C++ nehlídá: přetečení int, čtení neinicializované proměnné nebo změna a čtení téže proměnné v jednom výrazu (x++ + ++x). Výsledek pak může být cokoli – a pokaždé jiný. CodeMage takové chyby zastaví, abys je poznal.","Overflow, uninitialized reads and unsequenced modifications are UB. CodeMage stops them."
+codex.ub.mistake,"Spoléhat na výsledek, který „u mě funguje“ – jiný kompilátor dá jiný.",Trusting a result that 'works on my machine'.
+codex.ub.note,"Ve hře je x++ + ++x chyba při překladu. Skutečné kompilátory to obvykle přeloží jen s varováním (g++ -Wsequence-point, clang -Wunsequenced) a výsledek je nedefinované chování.",In the game x++ + ++x is a compile error. Real compilers usually accept it with only a warning and the result is undefined behaviour.
+codex.char.title,char – znaky,char – characters
+codex.char.text,"char je jeden znak v apostrofech: 'A'. Uvnitř je to malé číslo (kód znaku), takže c++ posune 'A' na 'B'.",char is one character; inside it is a small number.
+codex.char.mistake,"Psát znak v uvozovkách ""A"" – to je text (string), ne char.","Writing ""A"" – that is a string."
+codex.const.title,const – konstanta,const
+codex.const.text,"const int CENA = 5; je krabička, jejíž obsah se už nesmí změnit. Překladač ohlásí chybu, když se o to pokusíš. Hodí se na pevná čísla v kouzle.",A const can't change after creation.
+codex.const.mistake,Zapomenout počáteční hodnotu – const ji musí dostat hned.,Forgetting the initializer.
+codex.auto.title,auto,auto
+codex.auto.text,"auto nechá typ odvodit z hodnoty: auto x = 2.5; je double, auto n = 7 / 2; je int (3!).",auto deduces the type from the value.
+codex.auto.mistake,"Čekat, že auto „opraví“ celočíselné dělení.",Expecting auto to fix integer division.
+codex.static_cast.title,static_cast – převod typu,static_cast
+codex.static_cast.text,static_cast<double>(x) převede x na double naschvál a čitelně. Převod double na int zahodí desetinnou část (nezaokrouhluje).,Explicit conversion.
+codex.static_cast.mistake,"static_cast<double>(7 / 2) – to převede až výsledek 3, tedy 3.0.",Casting after the integer division.
+codex.compound_ops.title,Operátory += ++ --,Operators += ++ --
+codex.compound_ops.text,"x += 2 je zkratka za x = x + 2 (podobně -=, *=, /=, %=). x++ zvětší x o 1, x-- zmenší o 1.",Shorthand operators.
+codex.compound_ops.mistake,Použít x++ a x v jednom výrazu – to je nedefinované chování.,Using x++ and x in one expression (UB).
+codex.game_vs_cpp.title,Co je herní a co skutečné C++,Game API vs real C++
+codex.game_vs_cpp.text,"Jazyk (proměnné, typy, výrazy, if, cykly, funkce) je skutečné C++ a chová se stejně. Herní jsou: Mage, World, Enemy, Spell, Stats, Vec2, Element a funkce print, wait, rand, level. Záměrné rozdíly: dělení nulou, přetečení a čtení neinicializované proměnné hra zastaví chybou (v C++ je to nedefinované chování); kouzlo má limit kroků; print vypíše bool jako true/false (std::cout vypíše 1/0); long má ve hře 32 bitů – ve skutečném C++ záleží na platformě (Windows 32 bitů, Linux a macOS 64 bitů), long long (64 bitů) přijde později. Spell, Stats a Vec2 jsou struktury s výchozími hodnotami členů (int hp = 0;), proto Stats s; začíná nulami.","Language features are real C++; Mage, World, print, wait, rand… are game API. Deliberate differences: UB is stopped with an error, step limit, print shows bools as true/false, long is 32-bit in the game (platform dependent in real C++: Windows 32, Linux/macOS 64)."
+codex.game_vs_cpp.mistake,Hledat print nebo Mage ve skutečném C++ – to jsou jen herní pomocníci.,Looking for print or Mage in real C++.
+codex.game_vs_cpp.note,"Export grimoáru (v grimoáru tlačítko Export do .cpp) přidá soubor codemage_api.hpp, který herní API nahradí – kouzla pak jdou přeložit skutečným kompilátorem.",Grimoire export adds codemage_api.hpp.
+codex.real_world_r1.title,Ve skutečném světě: Region 1,In the real world: Region 1
+codex.real_world_r1.text,"Všechno z Vesnice Proměnných funguje i v normálním C++ programu: proměnné, typy int/double/bool/char, const, auto, výrazy, celočíselné dělení, %, static_cast a funkce s return. Program jen potřebuje #include <iostream> a funkci main, kde začíná. Místo print se píše std::cout <<.",Everything from Region 1 works in a real C++ program with #include <iostream> and main().
+codex.real_world_r1.mistake,"Zapomenout v main na return 0; – v main je nepovinný, jinde ne.","return in main is optional, elsewhere not."
+codex.real_world_r1.note,Skutečný kompilátor si nainstaluješ ve 2. dějství (Kovárna Překladače).,You'll install a real compiler in Act 2.

@@ -50,6 +50,11 @@ func bbcode(id: String) -> String:
 		"[b]%s[/b]\n[bgcolor=#2a1d14][color=#f4e6c4][code]%s[/code][/color][/bgcolor]" % ["Příklad:" if Loc.language == "cs" else "Example:", ex],
 		"[b][color=#7a1f2b]%s[/color][/b] %s" % ["Častá chyba:" if Loc.language == "cs" else "Common mistake:", Loc.t(e.mistake_key)],
 	]
+	if e.has("real_world"):
+		parts.append("[b][color=#1d3b2a]%s[/color][/b]\n[bgcolor=#14111c][color=#d6deeb][code]%s[/code][/color][/bgcolor]" % [
+			"Ve skutečném světě:" if Loc.language == "cs" else "In the real world:", str(e.real_world).replace("[", "[lb]")])
+	if e.has("note_key"):
+		parts.append("[i][color=#6b3a2e]%s %s[/color][/i]" % ["Hra vs. C++:" if Loc.language == "cs" else "Game vs C++:", Loc.t(e.note_key)])
 	if not quests.is_empty():
 		parts.append("[i]%s %s[/i]" % ["Procvičíš v:" if Loc.language == "cs" else "Practice in:", ", ".join(quests)])
 	return "\n\n".join(parts)

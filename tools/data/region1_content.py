@@ -288,6 +288,253 @@ CODEX = [
      []),
 ]
 
+
+# ---------------------------------------------------------------- žebřík obtížnosti (DESIGN_ONBOARDING §4)
+# Prolog pokryl u proměnných Ukázku, Předpověz, Uprav a Seřaď; tady jsou chybějící příčky regionu.
+# Proměnné:  Doplň r1_q01 → Seřaď r1_v1 → Oprav r1_v2 → Napiš r1_q03 → Použij r1_q07/q08 → Zkouška r1_boss
+# Výrazy:    Ukázka r1_e1 → Předpověz r1_e2 → Uprav r1_e3 → Doplň r1_e4 → Seřaď r1_e5 → Oprav r1_q04 → Napiš r1_q02
+#            → Použij r1_q06 → Zkouška r1_boss.  §14.2: char + const v r1_c1, auto v r1_e1, static_cast v r1_e3, += v r1_e4/e5.
+
+QUESTS += [
+    quest({
+        "id": "r1_v1", "type": "parsons", "giver": "guard", "concepts": ["variables", "return", "blocks"],
+        "signature": "int hlidka()", "entry": "hlidka",
+        "lines": ["int hlidka() {", "int strazni = 4;", "strazni = strazni + 2;", "return strazni;", "}"],
+        "distractors": ["return strazni", "int strazni == 4;"], "solution_order": [0, 1, 2, 3, 4],
+        "tests": [{"args": [], "expect": 6, "visible": True}],
+        "rewards": {"xp": 35, "gold": 10, "unlocks": ["codex:blocks"]},
+        "prerequisites": ["r1_q01"],
+        "solution": "int hlidka() {\n    int strazni = 4;\n    strazni = strazni + 2;\n    return strazni;\n}\n",
+    }, ("Rozsypaný rozkaz", "The Scattered Order"),
+        ("Strážnému vítr rozfoukal rozkaz: na hlídce mají být 4 strážní a pak přijdou další 2. Seřaď řádky funkce – dva jsou falešné.",
+         "The wind scattered the guard's order: 4 guards, then 2 more arrive. Order the lines – two are fake."),
+        [("Kodex: Bloky { } – funkce začíná hlavičkou a končí }.", "Codex: Blocks { }."),
+         ("Krabičku nejdřív vytvoř, pak změň a nakonec vrať.", "Create the box, then change it, then return it."),
+         ("Falešné řádky: chybí středník / == místo =.", "Fake lines: missing semicolon / == instead of =.")]),
+    quest({
+        "id": "r1_v2", "type": "fix_bug", "giver": "guard", "concepts": ["variables", "ub"],
+        "signature": "int posila()", "entry": "posila",
+        "starter_code": "int posila() {\n    int vojaci;\n    vojaci = vojaci + 3;\n    return vojaci;\n}\n",
+        "constraints": {"max_changes": 2, "max_steps": 200},
+        "tests": [{"args": [], "expect": 3, "visible": True}],
+        "rewards": {"xp": 40, "gold": 15, "unlocks": ["codex:uninitialized"]},
+        "prerequisites": ["r1_v1"],
+        "solution": "int posila() {\n    int vojaci = 0;\n    vojaci = vojaci + 3;\n    return vojaci;\n}\n",
+    }, ("Hlídka bez čísla", "A Watch Without a Number"),
+        ("Na prázdnou hlídku mají přijít 3 vojáci, ale kouzlo se rozpadá. Najdi chybu – krabička vojaci nemá žádnou počáteční hodnotu.",
+         "3 soldiers should join an empty watch, but the spell falls apart. The box has no initial value."),
+        [("Kodex: Neinicializovaná proměnná.", "Codex: Uninitialized variable."),
+         ("Co je v krabičce vojaci, než do ní něco dáš? V C++ náhodné smetí.", "What is in the box before you store anything?"),
+         ("int vojaci = _;", "int vojaci = _;")]),
+    quest({
+        "id": "r1_e1", "type": "demo", "giver": "teacher", "concepts": ["expressions", "integer_division", "auto", "modulo"],
+        "entry": "ukazka",
+        "starter_code": "void ukazka() {\n    print(7 / 2);       // dvě celá čísla\n    print(7 / 2.0);     // jedno je double\n    print(7 % 2);       // zbytek po dělení\n    auto pul = 7 / 2.0; // auto: typ se odvodí (double)\n    print(pul);\n}\n",
+        "tests": [], "rewards": {"xp": 15, "unlocks": ["codex:integer_division", "codex:auto"]}, "stars": {},
+        "prerequisites": ["r1_q01"],
+        "solution": "void ukazka() {\n    print(7 / 2);       // dvě celá čísla\n    print(7 / 2.0);     // jedno je double\n    print(7 % 2);       // zbytek po dělení\n    auto pul = 7 / 2.0; // auto: typ se odvodí (double)\n    print(pul);\n}\n",
+    }, ("Ukázka: jak počítá magie", "Demo: how magic counts"),
+        ("Učitel ti ukáže, jak Jazyk Stvoření dělí čísla. Spusť ukázku a podívej se na výstup. Klidně v ní něco změň a spusť znovu.",
+         "The teacher shows how the Language divides numbers. Run the demo and look at the output."),
+        []),
+    quest({
+        "id": "r1_e2", "type": "predict_output", "giver": "teacher", "concepts": ["integer_division", "expressions"],
+        "code": "void hadej() {\n    int a = 7 / 2;\n    print(a);\n}\n", "entry": "hadej",
+        "choices": ["3.5", "3", "4"],
+        "tests": [{"args": [], "expect_output": "3\n", "visible": True}],
+        "rewards": {"xp": 25, "gold": 5},
+        "prerequisites": ["r1_e1"], "solution": "3",
+    }, ("Předpověz: dělení", "Predict: division"),
+        ("Co vypíše tohle kouzlo? Vyber jednu z možností.", "What does this spell print? Choose one."),
+        [("Kodex: Celočíselné dělení.", "Codex: Integer division."),
+         ("7 i 2 jsou int. Co je int / int?", "7 and 2 are ints. What is int / int?"),
+         ("Desetinná část se zahodí (nezaokrouhluje se).", "The fraction is dropped, not rounded.")]),
+    quest({
+        "id": "r1_e3", "type": "modify", "giver": "teacher", "concepts": ["integer_division", "static_cast", "expressions"],
+        "signature": "double prumer(int a, int b)", "entry": "prumer",
+        "starter_code": "double prumer(int a, int b) {\n    return (a + b) / 2;\n}\n",
+        "constraints": {"max_changes": 6, "max_steps": 200},
+        "tests": [
+            {"args": [3, 4], "expect": 3.5, "visible": True},
+            {"args": [2, 2], "expect": 2.0, "visible": True},
+            {"args": [-1, 2], "expect": 0.5, "visible": False, "category": "záporné číslo"},
+        ],
+        "rewards": {"xp": 40, "gold": 15, "unlocks": ["codex:static_cast"]},
+        "prerequisites": ["r1_e2"],
+        "solution": "double prumer(int a, int b) {\n    return static_cast<double>(a + b) / 2;\n}\n",
+    }, ("Uprav: průměr", "Modify: average"),
+        ("Průměr 3 a 4 má být 3,5, ale kouzlo vrací 3. Uprav ho pomocí static_cast<double>(…), aby počítalo s desetinnými čísly.",
+         "The average of 3 and 4 should be 3.5. Use static_cast<double>(…)."),
+        [("Kodex: static_cast.", "Codex: static_cast."),
+         ("Převeď součet na double dřív, než ho vydělíš.", "Convert the sum to double before dividing."),
+         ("return static_cast<double>(a + b) / _;", "return static_cast<double>(a + b) / _;")]),
+    quest({
+        "id": "r1_e4", "type": "fill_blanks", "giver": "teacher", "concepts": ["modulo", "compound_ops", "expressions"],
+        "signature": "int zbyde(int kusy)", "entry": "zbyde",
+        "starter_code": "int zbyde(int kusy) {\n    int zbytek = kusy ____ 4;\n    zbytek ____ 1;\n    return zbytek;\n}\n",
+        "tests": [
+            {"args": [10], "expect": 3, "visible": True},
+            {"args": [8], "expect": 1, "visible": True},
+            {"args": [3], "expect": 4, "visible": False, "category": "méně než 4"},
+        ],
+        "rewards": {"xp": 40, "gold": 15, "unlocks": ["codex:compound_ops"]},
+        "prerequisites": ["r1_e3"],
+        "solution": "int zbyde(int kusy) {\n    int zbytek = kusy % 4;\n    zbytek += 1;\n    return zbytek;\n}\n",
+    }, ("Doplň: zbytky lektvarů", "Fill in: leftover potions"),
+        ("Lektvary se balí po 4. Kolik jich zbyde – a jeden navíc dostaneš od učitele. Doplň oba operátory.",
+         "Potions are packed by 4. How many are left – plus one from the teacher?"),
+        [("Kodex: Zbytek % a operátory += ++.", "Codex: % and +=."),
+         ("Zbytek po dělení je %. Přičíst k proměnné jde zkráceně +=.", "Remainder is %. Adding to a variable: +=."),
+         ("kusy % 4  …  zbytek += 1", "kusy % 4  …  zbytek += 1")]),
+    quest({
+        "id": "r1_e5", "type": "parsons", "giver": "teacher", "concepts": ["expressions", "compound_ops", "return"],
+        "signature": "int celkem(int kusy, int cena)", "entry": "celkem",
+        "lines": ["int celkem(int kusy, int cena) {", "int suma = kusy * cena;", "suma += 2;", "return suma;", "}"],
+        "distractors": ["suma = 2;", "return kusy;"], "solution_order": [0, 1, 2, 3, 4],
+        "tests": [
+            {"args": [3, 5], "expect": 17, "visible": True},
+            {"args": [0, 4], "expect": 2, "visible": True},
+            {"args": [10, 10], "expect": 102, "visible": False, "category": "větší čísla"},
+        ],
+        "rewards": {"xp": 40, "gold": 15},
+        "prerequisites": ["r1_e4"],
+        "solution": "int celkem(int kusy, int cena) {\n    int suma = kusy * cena;\n    suma += 2;\n    return suma;\n}\n",
+    }, ("Seřaď: účet s poplatkem", "Order: a bill with a fee"),
+        ("Cena za kusy plus poplatek 2 zlaťáky. Seřaď řádky funkce – dva řádky jsou navíc.", "Price plus a fee of 2. Two lines are extra."),
+        [("Kodex: Výrazy a operátory.", "Codex: Expressions."),
+         ("Nejdřív spočítej, pak přičti poplatek, pak vrať.", "Compute, add the fee, return."),
+         ("suma = 2; by výsledek přepsal.", "suma = 2; would overwrite the result.")]),
+    quest({
+        "id": "r1_c1", "type": "predict_output", "giver": "baker", "concepts": ["char", "const"],
+        "code": "void cedulka() {\n    const int POCET = 3;\n    char c = 'A';\n    c++;\n    print(c);\n    print(POCET * 2);\n}\n",
+        "entry": "cedulka", "choices": ["A\n6", "B\n6", "66\n6"],
+        "tests": [{"args": [], "expect_output": "B\n6\n", "visible": True}],
+        "rewards": {"xp": 25, "gold": 10, "unlocks": ["codex:char", "codex:const"]},
+        "prerequisites": ["r1_q04"], "solution": "B\n6",
+    }, ("Pekařovy cedulky", "The baker's labels"),
+        ("Pekař píše na pytle písmena. Co vypíše jeho kouzlo? char je jeden znak, const je hodnota, která se nemění.",
+         "The baker labels sacks with letters. What is printed?"),
+        [("Kodex: char a const.", "Codex: char and const."),
+         ("Znak je uvnitř malé číslo – c++ ho posune na další písmeno.", "A char is a small number inside."),
+         ("Po 'A' následuje 'B'.", "'B' follows 'A'.")]),
+]
+
+# Podobný vyřešený příklad pro adaptivní pomoc po 5 neúspěších (DESIGN_ONBOARDING §6).
+SIMILAR = {
+    "r1_q01": ({"cs": "Krabička s jablky", "en": "A box of apples"}, "int jablka() {\n    int pocet = 4;\n    return pocet;\n}",
+               {"cs": "Do krabičky dáš číslo a vrátíš krabičku – funkce vrátí číslo v ní.", "en": "Put a number in the box and return it."}),
+    "r1_q02": ({"cs": "Obvod čtverce", "en": "Square perimeter"}, "int obvod(int strana) {\n    return 4 * strana;\n}",
+               {"cs": "Výsledek výpočtu jde vrátit rovnou: return výraz;", "en": "Return the expression directly."}),
+    "r1_q03": ({"cs": "Menší ze dvou", "en": "The smaller one"}, "int mensi(int a, int b) {\n    if (a < b) return a;\n    return b;\n}",
+               {"cs": "Když platí podmínka, return ukončí funkci. Jinak se pokračuje dalším řádkem.", "en": "return ends the function."}),
+    "r1_q04": ({"cs": "Třetina", "en": "A third"}, "double tretina(int x) {\n    return x / 3.0;\n}",
+               {"cs": "Stačí, aby jedno číslo bylo double – pak je i výsledek double.", "en": "One double makes the result double."}),
+    "r1_v1": ({"cs": "Seřazená funkce", "en": "An ordered function"}, "int zasoby() {\n    int pytle = 5;\n    pytle = pytle - 1;\n    return pytle;\n}",
+              {"cs": "Hlavička {, vytvoř, změň, vrať, }.", "en": "Header, create, change, return, }."}),
+    "r1_v2": ({"cs": "Počáteční hodnota", "en": "Initial value"}, "int body() {\n    int skore = 0;\n    skore = skore + 10;\n    return skore;\n}",
+              {"cs": "Než krabičku přečteš, musí v ní něco být: = 0.", "en": "Initialize before reading."}),
+    "r1_e3": ({"cs": "Poměr", "en": "Ratio"}, "double pomer(int a, int b) {\n    return static_cast<double>(a) / b;\n}",
+              {"cs": "static_cast<double>(a) udělá z a desetinné číslo ještě před dělením.", "en": "Convert before dividing."}),
+    "r1_e4": ({"cs": "Lichá čísla", "en": "Odd numbers"}, "int licha(int n) {\n    int z = n % 2;\n    z += 10;\n    return z;\n}",
+              {"cs": "n % 2 je zbytek po dělení dvěma; z += 10 přičte 10.", "en": "% then +=."}),
+    "r1_e5": ({"cs": "Cena se slevou", "en": "Price with a discount"}, "int sleva(int cena) {\n    int c = cena * 2;\n    c -= 3;\n    return c;\n}",
+              {"cs": "Spočítej, uprav, vrať – v tomhle pořadí.", "en": "Compute, adjust, return."}),
+}
+for _q in QUESTS:
+    if _q["id"] in SIMILAR:
+        _t, _code, _e = SIMILAR[_q["id"]]
+        _q["similar"] = {"title": _t, "code": _code, "explain": _e}
+
+
+# ---------------------------------------------------------------- Kodex k výuce začátečníků (DESIGN_ONBOARDING §5, §8)
+# real_world = „Ve skutečném světě“: totéž v normálním C++ programu; note = kde se hra záměrně liší od C++.
+RW_HEAD = "#include <iostream>\n\n"
+
+EXTRA_CODEX = [
+    {"id": "functions_basics", "title": ("Svitek = funkce", "Scroll = function"),
+     "text": ("Kouzlo je funkce: hlavička (návratový typ, jméno, parametry v závorce) a tělo ve složených závorkách. Hra zavolá funkci cast, když kouzlo sešleš. Tečka (me.shoot) znamená „použij schopnost objektu“.",
+              "A spell is a function: a header (return type, name, parameters) and a body in braces. The game calls cast when you cast."),
+     "example": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Fire, me.facing(), 3);\n}",
+     "mistake": ("Zapomenout zavírací } na konci funkce.", "Forgetting the closing }."),
+     "real_world": RW_HEAD + "void pozdrav() {\n    std::cout << \"Ahoj, mágu!\\n\";\n}\n\nint main() {   // skutečný program začíná funkcí main\n    pozdrav();\n    return 0;\n}",
+     "note": ("Mage, World a cast jsou herní API. Skutečný program místo toho začíná funkcí int main().", "Mage, World and cast are game API; real programs start in int main().")},
+    {"id": "semicolon", "title": ("Středník a chyby překladu", "Semicolons and compile errors"),
+     "text": ("Každý příkaz v C++ končí středníkem ;. Když chybí, překladač (i ten herní) ohlásí chybu a ukáže řádek – někdy až ten následující. Chyba je normální: přečti ji, oprav, zkus znovu.",
+              "Every statement ends with ;. A missing one is reported, sometimes on the next line."),
+     "example": "int sila = 5;          // příkaz\nme.shoot(Element::Ice, me.facing(), sila);",
+     "mistake": ("Psát středník za hlavičku if (…); nebo za } funkce.", "Putting ; after if (…) or after a function's }."),
+     "real_world": "g++ kouzlo.cpp\nkouzlo.cpp:3:17: error: expected ';' before '}' token",
+     "note": ("Herní hlášky jsou česky a s radou. Skutečné kompilátory píšou anglicky – ve 2. dějství je budeš číst v originále.", "Real compilers report in English.")},
+    {"id": "blocks", "title": ("Bloky { }", "Blocks { }"),
+     "text": ("Složené závorky ohraničují blok – příkazy, které patří k sobě (tělo funkce, if, cyklu). K if/for/while bez { } patří jen jeden příkaz, i když je další řádek odsazený.",
+              "Braces group statements. Without braces only one statement belongs to if/for/while."),
+     "example": "if (mana > 10) {\n    me.shoot(Element::Fire, me.facing(), 5);\n    me.heal(2);\n}",
+     "mistake": ("Odsadit dva řádky pod if bez { } – druhý se provede vždy.", "Indenting two lines under if without braces."),
+     "real_world": "", "note": ("", "")},
+    {"id": "uninitialized", "title": ("Neinicializovaná proměnná", "Uninitialized variable"),
+     "text": ("int x; vytvoří krabičku bez hodnoty. Ve skutečném C++ v ní je náhodné „smetí“ a její přečtení je nedefinované chování (UB). CodeMage ji proto při čtení zastaví chybou. Vždy dej proměnné počáteční hodnotu.",
+              "Reading an uninitialized local is undefined behaviour; CodeMage stops with an error."),
+     "example": "int vojaci;          // bez hodnoty\nvojaci = vojaci + 3; // UB – čte smetí\nint ok = 0;          // správně",
+     "mistake": ("Myslet si, že nová proměnná má automaticky 0. To platí jen pro globální proměnné.", "Assuming new variables start at 0 (only globals do)."),
+     "real_world": "g++ -Wall -O2 a.cpp\nwarning: 'vojaci' is used uninitialized [-Wuninitialized]",
+     "note": ("Hra hlásí chybu za běhu vždy; skutečný kompilátor jen někdy varuje a program pak dělá cokoli.", "The game always stops; real compilers only sometimes warn.")},
+    {"id": "ub", "title": ("Nedefinované chování (UB)", "Undefined behaviour (UB)"),
+     "text": ("Některé chyby C++ nehlídá: přetečení int, čtení neinicializované proměnné nebo změna a čtení téže proměnné v jednom výrazu (x++ + ++x). Výsledek pak může být cokoli – a pokaždé jiný. CodeMage takové chyby zastaví, abys je poznal.",
+              "Overflow, uninitialized reads and unsequenced modifications are UB. CodeMage stops them."),
+     "example": "int x = 5;\nint y = x++ + ++x;   // UB – ve hře chyba při překladu\nx++;                 // správně: rozděl na dva příkazy\nint z = x + x;",
+     "mistake": ("Spoléhat na výsledek, který „u mě funguje“ – jiný kompilátor dá jiný.", "Trusting a result that 'works on my machine'."),
+     "real_world": "g++ -Wall a.cpp\nwarning: operation on 'x' may be undefined [-Wsequence-point]\n// program se přeloží a spustí, výsledek není definovaný",
+     "note": ("Ve hře je x++ + ++x chyba při překladu. Skutečné kompilátory to obvykle přeloží jen s varováním (g++ -Wsequence-point, clang -Wunsequenced) a výsledek je nedefinované chování.",
+              "In the game x++ + ++x is a compile error. Real compilers usually accept it with only a warning and the result is undefined behaviour.")},
+    {"id": "char", "title": ("char – znaky", "char – characters"),
+     "text": ("char je jeden znak v apostrofech: 'A'. Uvnitř je to malé číslo (kód znaku), takže c++ posune 'A' na 'B'.", "char is one character; inside it is a small number."),
+     "example": "char c = 'A';\nc++;          // 'B'\nchar d = c + 1;  // 'C'",
+     "mistake": ("Psát znak v uvozovkách \"A\" – to je text (string), ne char.", "Writing \"A\" – that is a string."),
+     "real_world": RW_HEAD + "int main() {\n    char c = 'A';\n    c++;\n    std::cout << c << \"\\n\";   // B\n}", "note": ("", "")},
+    {"id": "const", "title": ("const – konstanta", "const"),
+     "text": ("const int CENA = 5; je krabička, jejíž obsah se už nesmí změnit. Překladač ohlásí chybu, když se o to pokusíš. Hodí se na pevná čísla v kouzle.", "A const can't change after creation."),
+     "example": "const int CENA = 5;\nint celkem = 3 * CENA;\n// CENA = 6;   // chyba",
+     "mistake": ("Zapomenout počáteční hodnotu – const ji musí dostat hned.", "Forgetting the initializer."),
+     "real_world": "", "note": ("", "")},
+    {"id": "auto", "title": ("auto", "auto"),
+     "text": ("auto nechá typ odvodit z hodnoty: auto x = 2.5; je double, auto n = 7 / 2; je int (3!).", "auto deduces the type from the value."),
+     "example": "auto pul = 7 / 2.0;   // double 3.5\nauto cele = 7 / 2;    // int 3",
+     "mistake": ("Čekat, že auto „opraví“ celočíselné dělení.", "Expecting auto to fix integer division."),
+     "real_world": "", "note": ("", "")},
+    {"id": "static_cast", "title": ("static_cast – převod typu", "static_cast"),
+     "text": ("static_cast<double>(x) převede x na double naschvál a čitelně. Převod double na int zahodí desetinnou část (nezaokrouhluje).", "Explicit conversion."),
+     "example": "double p = static_cast<double>(7) / 2;   // 3.5\nint c = static_cast<int>(3.9);           // 3",
+     "mistake": ("static_cast<double>(7 / 2) – to převede až výsledek 3, tedy 3.0.", "Casting after the integer division."),
+     "real_world": "", "note": ("", "")},
+    {"id": "compound_ops", "title": ("Operátory += ++ --", "Operators += ++ --"),
+     "text": ("x += 2 je zkratka za x = x + 2 (podobně -=, *=, /=, %=). x++ zvětší x o 1, x-- zmenší o 1.", "Shorthand operators."),
+     "example": "int zlato = 10;\nzlato += 5;   // 15\nzlato++;      // 16",
+     "mistake": ("Použít x++ a x v jednom výrazu – to je nedefinované chování.", "Using x++ and x in one expression (UB)."),
+     "real_world": "", "note": ("", "")},
+    {"id": "game_vs_cpp", "title": ("Co je herní a co skutečné C++", "Game API vs real C++"),
+     "text": ("Jazyk (proměnné, typy, výrazy, if, cykly, funkce) je skutečné C++ a chová se stejně. Herní jsou: Mage, World, Enemy, Spell, Stats, Vec2, Element a funkce print, wait, rand, level. Záměrné rozdíly: dělení nulou, přetečení a čtení neinicializované proměnné hra zastaví chybou (v C++ je to nedefinované chování); kouzlo má limit kroků; print vypíše bool jako true/false (std::cout vypíše 1/0); long má ve hře 32 bitů – ve skutečném C++ záleží na platformě (Windows 32 bitů, Linux a macOS 64 bitů), long long (64 bitů) přijde později. Spell, Stats a Vec2 jsou struktury s výchozími hodnotami členů (int hp = 0;), proto Stats s; začíná nulami.",
+              "Language features are real C++; Mage, World, print, wait, rand… are game API. Deliberate differences: UB is stopped with an error, step limit, print shows bools as true/false, long is 32-bit in the game (platform dependent in real C++: Windows 32, Linux/macOS 64)."),
+     "example": "struct Stats { int hp = 0; int speed = 0; int magic = 0; int mana = 0; int regen = 0; };\nenum class Element { Arcane, Fire, Ice, Lightning, Earth };",
+     "mistake": ("Hledat print nebo Mage ve skutečném C++ – to jsou jen herní pomocníci.", "Looking for print or Mage in real C++."),
+     "real_world": "print(\"mana: \", 5);                 // hra\nstd::cout << \"mana: \" << 5 << \"\\n\";  // skutečné C++\nprint(true);                           // hra: true\nstd::cout << true;                     // C++: 1",
+     "note": ("Export grimoáru (v grimoáru tlačítko Export do .cpp) přidá soubor codemage_api.hpp, který herní API nahradí – kouzla pak jdou přeložit skutečným kompilátorem.", "Grimoire export adds codemage_api.hpp.")},
+    {"id": "real_world_r1", "title": ("Ve skutečném světě: Region 1", "In the real world: Region 1"),
+     "text": ("Všechno z Vesnice Proměnných funguje i v normálním C++ programu: proměnné, typy int/double/bool/char, const, auto, výrazy, celočíselné dělení, %, static_cast a funkce s return. Program jen potřebuje #include <iostream> a funkci main, kde začíná. Místo print se píše std::cout <<.",
+              "Everything from Region 1 works in a real C++ program with #include <iostream> and main()."),
+     "example": "int cena(int kusy, int zaKus) {\n    return kusy * zaKus;\n}",
+     "mistake": ("Zapomenout v main na return 0; – v main je nepovinný, jinde ne.", "return in main is optional, elsewhere not."),
+     "real_world": RW_HEAD + "int cena(int kusy, int zaKus) {\n    return kusy * zaKus;\n}\n\ndouble polovina(int x) {\n    return x / 2.0;\n}\n\nint main() {\n    const int KUSY = 3;\n    std::cout << cena(KUSY, 5) << \"\\n\";   // 15\n    std::cout << polovina(5) << \"\\n\";     // 2.5\n    std::cout << 7 / 2 << \" \" << 7 % 2 << \"\\n\";  // 3 1\n    return 0;\n}\n// překlad: g++ -std=c++20 -Wall vesnice.cpp -o vesnice",
+     "note": ("Skutečný kompilátor si nainstaluješ ve 2. dějství (Kovárna Překladače).", "You'll install a real compiler in Act 2.")},
+]
+
+# „Ve skutečném světě“ pro existující záznamy
+RW_EXISTING = {
+    "variables": RW_HEAD + "int main() {\n    int mana = 50;\n    mana = mana - 10;\n    std::cout << mana << \"\\n\";   // 40\n}",
+    "integer_division": RW_HEAD + "int main() {\n    std::cout << 7 / 2 << \"\\n\";     // 3\n    std::cout << 7 / 2.0 << \"\\n\";   // 3.5\n}",
+    "print": RW_HEAD + "int main() {\n    std::cout << \"mana: \" << 50 << \"\\n\";\n}",
+    "overflow": "int x = 2147483647;\nx + 1;   // C++: nedefinované chování (g++ -fsanitize=undefined ho odhalí)",
+}
+
 DIALOGS = {
     "elder": [
         {"id": "start", "if_not": "quest_started:r1_main",
@@ -299,6 +546,9 @@ DIALOGS = {
          "cs": "Začni u mě: naše pokladnice má díru v kouzle. Pak pomoz obchodníkovi, kovářovi, pekaři, vesničance a učiteli v tréninkovém dvoře. Úkoly najdeš v deníku (J).",
          "en": "Start with me: our treasury spell has a hole. Then help the merchant, the smith, the baker, the villager and the teacher in the training yard. See your journal (J).",
          "choices": [{"cs": "Ukaž mi pokladnici.", "en": "Show me the treasury.", "action": "start_quest:r1_q01;open_quest:r1_q01", "next": ""}]},
+        {"id": "not_ready", "if": "quest_ready:r1_main&!boss_ready:r1_boss",
+         "cs": "Pomohl jsi všem – díky! Ale Strážce Typů tě nepustí, dokud jeho jazyk opravdu neovládáš. Ještě si procvič: {missing}. Zkus úkoly u učitele a strážného nebo výzvy na nástěnce. Strom Znalostí (K) ti ukáže, co ti chybí.",
+         "en": "You helped everyone – thank you! But the Guardian won't let you in until you truly master: {missing}. Try the teacher, the guard or the noticeboard. The Tree of Knowledge (K) shows what is missing."},
         {"id": "ready", "if": "quest_ready:r1_main",
          "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít neprorazíš – ale jeho kouzla jsou jen kód. Rozbij je (F) a pak udeř.",
          "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. You cannot pierce his shield – but his spells are just code. Break them (F) and then strike.",
@@ -328,6 +578,18 @@ def main() -> None:
     for cid, title, text, example, mistake, quests in CODEX:
         entries.append({"id": cid, "title_key": tr(f"codex.{cid}.title", *title), "text_key": tr(f"codex.{cid}.text", *text),
                         "example": example, "mistake_key": tr(f"codex.{cid}.mistake", *mistake), "quests": quests})
+        if cid in RW_EXISTING:
+            entries[-1]["real_world"] = RW_EXISTING[cid]
+    for e in EXTRA_CODEX:
+        cid = e["id"]
+        d = {"id": cid, "title_key": tr(f"codex.{cid}.title", *e["title"]), "text_key": tr(f"codex.{cid}.text", *e["text"]),
+             "example": e["example"], "mistake_key": tr(f"codex.{cid}.mistake", *e["mistake"]),
+             "quests": [q["id"] for q in QUESTS if cid in q.get("concepts", [])]}
+        if e.get("real_world"):
+            d["real_world"] = e["real_world"]
+        if e.get("note") and e["note"][0]:
+            d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
+        entries.append(d)
     cdir = GAME / "data" / "codex"
     (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

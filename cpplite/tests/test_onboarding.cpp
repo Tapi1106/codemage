@@ -192,3 +192,19 @@ TEST_CASE("function header, return, if, for, assignment") {
 }
 
 } // TEST_SUITE
+
+TEST_SUITE("syllabus 14.2: Region 1 additions") {
+
+TEST_CASE("char is available from phase 1 (std::string stays locked)") {
+    std::vector<Diagnostic> d;
+    CHECK(Program::compile("void test() { char c = 'A'; c++; print(c); }", FeatureFlags::forPhase(1), d).ok());
+    CHECK(hasCode(compileErrors("void test() { std::string s = \"a\"; }", FeatureFlags::forPhase(1)), "feature_locked.strings"));
+}
+
+TEST_CASE("const, auto, static_cast and compound operators in phase 1") {
+    std::vector<Diagnostic> d;
+    CHECK(Program::compile("int test() { const int N = 3; auto x = 7 / 2.0; int s = static_cast<int>(x); s += N; s++; return s % 4; }",
+                           FeatureFlags::forPhase(1), d).ok());
+}
+
+} // TEST_SUITE

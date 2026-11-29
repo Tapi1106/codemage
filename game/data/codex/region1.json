@@ -8,7 +8,8 @@
       "mistake_key": "codex.variables.mistake",
       "quests": [
         "r1_q01"
-      ]
+      ],
+      "real_world": "#include <iostream>\n\nint main() {\n    int mana = 50;\n    mana = mana - 10;\n    std::cout << mana << \"\\n\";   // 40\n}"
     },
     {
       "id": "return",
@@ -50,7 +51,8 @@
       "quests": [
         "r1_q04",
         "r1_boss"
-      ]
+      ],
+      "real_world": "#include <iostream>\n\nint main() {\n    std::cout << 7 / 2 << \"\\n\";     // 3\n    std::cout << 7 / 2.0 << \"\\n\";   // 3.5\n}"
     },
     {
       "id": "modulo",
@@ -102,7 +104,8 @@
       "mistake_key": "codex.overflow.mistake",
       "quests": [
         "r1_boss"
-      ]
+      ],
+      "real_world": "int x = 2147483647;\nx + 1;   // C++: nedefinované chování (g++ -fsanitize=undefined ho odhalí)"
     },
     {
       "id": "print",
@@ -112,7 +115,8 @@
       "mistake_key": "codex.print.mistake",
       "quests": [
         "r1_q05"
-      ]
+      ],
+      "real_world": "#include <iostream>\n\nint main() {\n    std::cout << \"mana: \" << 50 << \"\\n\";\n}"
     },
     {
       "id": "elements",
@@ -152,6 +156,130 @@
       "example": "Stats build() {\n    Stats s;\n    s.hp = 4;\n    s.magic = level() >= 3 ? 4 : 2;\n    return s;\n}",
       "mistake_key": "codex.build.mistake",
       "quests": []
+    },
+    {
+      "id": "functions_basics",
+      "title_key": "codex.functions_basics.title",
+      "text_key": "codex.functions_basics.text",
+      "example": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Fire, me.facing(), 3);\n}",
+      "mistake_key": "codex.functions_basics.mistake",
+      "quests": [],
+      "real_world": "#include <iostream>\n\nvoid pozdrav() {\n    std::cout << \"Ahoj, mágu!\\n\";\n}\n\nint main() {   // skutečný program začíná funkcí main\n    pozdrav();\n    return 0;\n}",
+      "note_key": "codex.functions_basics.note"
+    },
+    {
+      "id": "semicolon",
+      "title_key": "codex.semicolon.title",
+      "text_key": "codex.semicolon.text",
+      "example": "int sila = 5;          // příkaz\nme.shoot(Element::Ice, me.facing(), sila);",
+      "mistake_key": "codex.semicolon.mistake",
+      "quests": [],
+      "real_world": "g++ kouzlo.cpp\nkouzlo.cpp:3:17: error: expected ';' before '}' token",
+      "note_key": "codex.semicolon.note"
+    },
+    {
+      "id": "blocks",
+      "title_key": "codex.blocks.title",
+      "text_key": "codex.blocks.text",
+      "example": "if (mana > 10) {\n    me.shoot(Element::Fire, me.facing(), 5);\n    me.heal(2);\n}",
+      "mistake_key": "codex.blocks.mistake",
+      "quests": [
+        "r1_v1"
+      ]
+    },
+    {
+      "id": "uninitialized",
+      "title_key": "codex.uninitialized.title",
+      "text_key": "codex.uninitialized.text",
+      "example": "int vojaci;          // bez hodnoty\nvojaci = vojaci + 3; // UB – čte smetí\nint ok = 0;          // správně",
+      "mistake_key": "codex.uninitialized.mistake",
+      "quests": [],
+      "real_world": "g++ -Wall -O2 a.cpp\nwarning: 'vojaci' is used uninitialized [-Wuninitialized]",
+      "note_key": "codex.uninitialized.note"
+    },
+    {
+      "id": "ub",
+      "title_key": "codex.ub.title",
+      "text_key": "codex.ub.text",
+      "example": "int x = 5;\nint y = x++ + ++x;   // UB – ve hře chyba při překladu\nx++;                 // správně: rozděl na dva příkazy\nint z = x + x;",
+      "mistake_key": "codex.ub.mistake",
+      "quests": [
+        "r1_v2"
+      ],
+      "real_world": "g++ -Wall a.cpp\nwarning: operation on 'x' may be undefined [-Wsequence-point]\n// program se přeloží a spustí, výsledek není definovaný",
+      "note_key": "codex.ub.note"
+    },
+    {
+      "id": "char",
+      "title_key": "codex.char.title",
+      "text_key": "codex.char.text",
+      "example": "char c = 'A';\nc++;          // 'B'\nchar d = c + 1;  // 'C'",
+      "mistake_key": "codex.char.mistake",
+      "quests": [
+        "r1_c1"
+      ],
+      "real_world": "#include <iostream>\n\nint main() {\n    char c = 'A';\n    c++;\n    std::cout << c << \"\\n\";   // B\n}"
+    },
+    {
+      "id": "const",
+      "title_key": "codex.const.title",
+      "text_key": "codex.const.text",
+      "example": "const int CENA = 5;\nint celkem = 3 * CENA;\n// CENA = 6;   // chyba",
+      "mistake_key": "codex.const.mistake",
+      "quests": [
+        "r1_c1"
+      ]
+    },
+    {
+      "id": "auto",
+      "title_key": "codex.auto.title",
+      "text_key": "codex.auto.text",
+      "example": "auto pul = 7 / 2.0;   // double 3.5\nauto cele = 7 / 2;    // int 3",
+      "mistake_key": "codex.auto.mistake",
+      "quests": [
+        "r1_e1"
+      ]
+    },
+    {
+      "id": "static_cast",
+      "title_key": "codex.static_cast.title",
+      "text_key": "codex.static_cast.text",
+      "example": "double p = static_cast<double>(7) / 2;   // 3.5\nint c = static_cast<int>(3.9);           // 3",
+      "mistake_key": "codex.static_cast.mistake",
+      "quests": [
+        "r1_e3"
+      ]
+    },
+    {
+      "id": "compound_ops",
+      "title_key": "codex.compound_ops.title",
+      "text_key": "codex.compound_ops.text",
+      "example": "int zlato = 10;\nzlato += 5;   // 15\nzlato++;      // 16",
+      "mistake_key": "codex.compound_ops.mistake",
+      "quests": [
+        "r1_e4",
+        "r1_e5"
+      ]
+    },
+    {
+      "id": "game_vs_cpp",
+      "title_key": "codex.game_vs_cpp.title",
+      "text_key": "codex.game_vs_cpp.text",
+      "example": "struct Stats { int hp = 0; int speed = 0; int magic = 0; int mana = 0; int regen = 0; };\nenum class Element { Arcane, Fire, Ice, Lightning, Earth };",
+      "mistake_key": "codex.game_vs_cpp.mistake",
+      "quests": [],
+      "real_world": "print(\"mana: \", 5);                 // hra\nstd::cout << \"mana: \" << 5 << \"\\n\";  // skutečné C++\nprint(true);                           // hra: true\nstd::cout << true;                     // C++: 1",
+      "note_key": "codex.game_vs_cpp.note"
+    },
+    {
+      "id": "real_world_r1",
+      "title_key": "codex.real_world_r1.title",
+      "text_key": "codex.real_world_r1.text",
+      "example": "int cena(int kusy, int zaKus) {\n    return kusy * zaKus;\n}",
+      "mistake_key": "codex.real_world_r1.mistake",
+      "quests": [],
+      "real_world": "#include <iostream>\n\nint cena(int kusy, int zaKus) {\n    return kusy * zaKus;\n}\n\ndouble polovina(int x) {\n    return x / 2.0;\n}\n\nint main() {\n    const int KUSY = 3;\n    std::cout << cena(KUSY, 5) << \"\\n\";   // 15\n    std::cout << polovina(5) << \"\\n\";     // 2.5\n    std::cout << 7 / 2 << \" \" << 7 % 2 << \"\\n\";  // 3 1\n    return 0;\n}\n// překlad: g++ -std=c++20 -Wall vesnice.cpp -o vesnice",
+      "note_key": "codex.real_world_r1.note"
     }
   ]
 }

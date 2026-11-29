@@ -1,0 +1,32 @@
+{
+  "id": "r1_e1",
+  "type": "demo",
+  "giver": "teacher",
+  "concepts": [
+    "expressions",
+    "integer_division",
+    "auto",
+    "modulo"
+  ],
+  "entry": "ukazka",
+  "starter_code": "void ukazka() {\n    print(7 / 2);       // dvě celá čísla\n    print(7 / 2.0);     // jedno je double\n    print(7 % 2);       // zbytek po dělení\n    auto pul = 7 / 2.0; // auto: typ se odvodí (double)\n    print(pul);\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:integer_division",
+      "codex:auto"
+    ]
+  },
+  "stars": {},
+  "prerequisites": [
+    "r1_q01"
+  ],
+  "solution": "void ukazka() {\n    print(7 / 2);       // dvě celá čísla\n    print(7 / 2.0);     // jedno je double\n    print(7 % 2);       // zbytek po dělení\n    auto pul = 7 / 2.0; // auto: typ se odvodí (double)\n    print(pul);\n}\n",
+  "title_key": "quest.r1_e1.title",
+  "story_key": "quest.r1_e1.story",
+  "hints": [],
+  "region": 1,
+  "features_required": [],
+  "constraints": {}
+}

@@ -38,5 +38,16 @@
   "region": 1,
   "features_required": [],
   "constraints": {},
-  "prerequisites": []
+  "prerequisites": [],
+  "similar": {
+    "title": {
+      "cs": "Krabička s jablky",
+      "en": "A box of apples"
+    },
+    "code": "int jablka() {\n    int pocet = 4;\n    return pocet;\n}",
+    "explain": {
+      "cs": "Do krabičky dáš číslo a vrátíš krabičku – funkce vrátí číslo v ní.",
+      "en": "Put a number in the box and return it."
+    }
+  }
 }

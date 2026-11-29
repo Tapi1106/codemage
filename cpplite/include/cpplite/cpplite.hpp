@@ -37,7 +37,7 @@ struct FeatureFlags {
     bool conditions = false;  // fáze 2: if/else, switch, ?:
     bool loops = false;       // fáze 3: for, while, do-while, break, continue
     bool functions = false;   // fáze 4: vlastní funkce, přetěžování, rekurze, const
-    bool strings = false;     // fáze 5: std::string, char
+    bool strings = false;     // fáze 5: std::string (char je dostupný od fáze 1)
     bool arrays = false;      // fáze 5: pole, std::vector, range-based for
     bool references = false;  // fáze 6: vlastní reference &
     bool pointers = false;    // fáze 6: ukazatele, new/delete, nullptr, &x, *p

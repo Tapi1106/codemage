@@ -1,0 +1,73 @@
+{
+  "id": "r1_v1",
+  "type": "parsons",
+  "giver": "guard",
+  "concepts": [
+    "variables",
+    "return",
+    "blocks"
+  ],
+  "signature": "int hlidka()",
+  "entry": "hlidka",
+  "lines": [
+    "int hlidka() {",
+    "int strazni = 4;",
+    "strazni = strazni + 2;",
+    "return strazni;",
+    "}"
+  ],
+  "distractors": [
+    "return strazni",
+    "int strazni == 4;"
+  ],
+  "solution_order": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect": 6,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 10,
+    "unlocks": [
+      "codex:blocks"
+    ]
+  },
+  "prerequisites": [
+    "r1_q01"
+  ],
+  "solution": "int hlidka() {\n    int strazni = 4;\n    strazni = strazni + 2;\n    return strazni;\n}\n",
+  "title_key": "quest.r1_v1.title",
+  "story_key": "quest.r1_v1.story",
+  "hints": [
+    "hint.r1_v1.1",
+    "hint.r1_v1.2",
+    "hint.r1_v1.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "similar": {
+    "title": {
+      "cs": "Seřazená funkce",
+      "en": "An ordered function"
+    },
+    "code": "int zasoby() {\n    int pytle = 5;\n    pytle = pytle - 1;\n    return pytle;\n}",
+    "explain": {
+      "cs": "Hlavička {, vytvoř, změň, vrať, }.",
+      "en": "Header, create, change, return, }."
+    }
+  }
+}

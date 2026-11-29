@@ -1,0 +1,45 @@
+{
+  "id": "r1_e2",
+  "type": "predict_output",
+  "giver": "teacher",
+  "concepts": [
+    "integer_division",
+    "expressions"
+  ],
+  "code": "void hadej() {\n    int a = 7 / 2;\n    print(a);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "3.5",
+    "3",
+    "4"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "3\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 25,
+    "gold": 5
+  },
+  "prerequisites": [
+    "r1_e1"
+  ],
+  "solution": "3",
+  "title_key": "quest.r1_e2.title",
+  "story_key": "quest.r1_e2.story",
+  "hints": [
+    "hint.r1_e2.1",
+    "hint.r1_e2.2",
+    "hint.r1_e2.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

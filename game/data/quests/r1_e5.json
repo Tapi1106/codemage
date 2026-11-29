@@ -1,0 +1,90 @@
+{
+  "id": "r1_e5",
+  "type": "parsons",
+  "giver": "teacher",
+  "concepts": [
+    "expressions",
+    "compound_ops",
+    "return"
+  ],
+  "signature": "int celkem(int kusy, int cena)",
+  "entry": "celkem",
+  "lines": [
+    "int celkem(int kusy, int cena) {",
+    "int suma = kusy * cena;",
+    "suma += 2;",
+    "return suma;",
+    "}"
+  ],
+  "distractors": [
+    "suma = 2;",
+    "return kusy;"
+  ],
+  "solution_order": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "tests": [
+    {
+      "args": [
+        3,
+        5
+      ],
+      "expect": 17,
+      "visible": true
+    },
+    {
+      "args": [
+        0,
+        4
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        10,
+        10
+      ],
+      "expect": 102,
+      "visible": false,
+      "category": "větší čísla"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r1_e4"
+  ],
+  "solution": "int celkem(int kusy, int cena) {\n    int suma = kusy * cena;\n    suma += 2;\n    return suma;\n}\n",
+  "title_key": "quest.r1_e5.title",
+  "story_key": "quest.r1_e5.story",
+  "hints": [
+    "hint.r1_e5.1",
+    "hint.r1_e5.2",
+    "hint.r1_e5.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "similar": {
+    "title": {
+      "cs": "Cena se slevou",
+      "en": "Price with a discount"
+    },
+    "code": "int sleva(int cena) {\n    int c = cena * 2;\n    c -= 3;\n    return c;\n}",
+    "explain": {
+      "cs": "Spočítej, uprav, vrať – v tomhle pořadí.",
+      "en": "Compute, adjust, return."
+    }
+  }
+}

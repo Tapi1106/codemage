@@ -1,0 +1,73 @@
+{
+  "id": "r1_e4",
+  "type": "fill_blanks",
+  "giver": "teacher",
+  "concepts": [
+    "modulo",
+    "compound_ops",
+    "expressions"
+  ],
+  "signature": "int zbyde(int kusy)",
+  "entry": "zbyde",
+  "starter_code": "int zbyde(int kusy) {\n    int zbytek = kusy ____ 4;\n    zbytek ____ 1;\n    return zbytek;\n}\n",
+  "tests": [
+    {
+      "args": [
+        10
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        8
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        3
+      ],
+      "expect": 4,
+      "visible": false,
+      "category": "méně než 4"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15,
+    "unlocks": [
+      "codex:compound_ops"
+    ]
+  },
+  "prerequisites": [
+    "r1_e3"
+  ],
+  "solution": "int zbyde(int kusy) {\n    int zbytek = kusy % 4;\n    zbytek += 1;\n    return zbytek;\n}\n",
+  "title_key": "quest.r1_e4.title",
+  "story_key": "quest.r1_e4.story",
+  "hints": [
+    "hint.r1_e4.1",
+    "hint.r1_e4.2",
+    "hint.r1_e4.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "similar": {
+    "title": {
+      "cs": "Lichá čísla",
+      "en": "Odd numbers"
+    },
+    "code": "int licha(int n) {\n    int z = n % 2;\n    z += 10;\n    return z;\n}",
+    "explain": {
+      "cs": "n % 2 je zbytek po dělení dvěma; z += 10 přičte 10.",
+      "en": "% then +=."
+    }
+  }
+}

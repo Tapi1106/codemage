@@ -1,0 +1,49 @@
+{
+  "id": "r1_c1",
+  "type": "predict_output",
+  "giver": "baker",
+  "concepts": [
+    "char",
+    "const"
+  ],
+  "code": "void cedulka() {\n    const int POCET = 3;\n    char c = 'A';\n    c++;\n    print(c);\n    print(POCET * 2);\n}\n",
+  "entry": "cedulka",
+  "choices": [
+    "A\n6",
+    "B\n6",
+    "66\n6"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "B\n6\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 25,
+    "gold": 10,
+    "unlocks": [
+      "codex:char",
+      "codex:const"
+    ]
+  },
+  "prerequisites": [
+    "r1_q04"
+  ],
+  "solution": "B\n6",
+  "title_key": "quest.r1_c1.title",
+  "story_key": "quest.r1_c1.story",
+  "hints": [
+    "hint.r1_c1.1",
+    "hint.r1_c1.2",
+    "hint.r1_c1.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

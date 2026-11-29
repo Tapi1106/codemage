@@ -81,5 +81,16 @@
     "hint.r1_q03.2",
     "hint.r1_q03.3"
   ],
-  "region": 1
+  "region": 1,
+  "similar": {
+    "title": {
+      "cs": "Menší ze dvou",
+      "en": "The smaller one"
+    },
+    "code": "int mensi(int a, int b) {\n    if (a < b) return a;\n    return b;\n}",
+    "explain": {
+      "cs": "Když platí podmínka, return ukončí funkci. Jinak se pokračuje dalším řádkem.",
+      "en": "return ends the function."
+    }
+  }
 }

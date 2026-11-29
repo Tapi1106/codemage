@@ -15,8 +15,12 @@ func _solve_via_dialog(game, npc: String, id: String) -> void:
 	assert_eq(Quests.state(id), "active", id)
 	assert_true(game.quest_editor.visible, "otevřela se kniha úkolu " + id)
 	var q: Dictionary = Quests.defs[id]
-	if q.type == "predict_output":
+	if q.type == "predict_output" and q.has("choices"):
+		game.quest_editor.choose(q.choices.find(q.solution))
+	elif q.type == "predict_output":
 		game.quest_editor._answer.text = q.solution
+	elif q.type == "parsons":
+		game.quest_editor.parsons_panel().arrange(q.lines, q.solution_order)
 	else:
 		game.quest_editor.code_panel.set_code(q.solution)
 	assert_true(game.quest_editor.turn_in(), id)
@@ -41,6 +45,12 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	_solve_via_dialog(village, "smith", "r1_q03")
 	_solve_via_dialog(village, "baker", "r1_q04")
 	_solve_via_dialog(village, "villager", "r1_q05")
+	# žebřík obtížnosti (DESIGN_ONBOARDING §4): strážný (proměnné), učitel (výrazy), pekař (char/const)
+	for id in ["r1_v1", "r1_v2"]:
+		_solve_via_dialog(village, "guard", id)
+	for id in ["r1_e1", "r1_e2", "r1_e3", "r1_e4", "r1_e5"]:
+		_solve_via_dialog(village, "teacher", id)
+	_solve_via_dialog(village, "baker", "r1_c1")
 	# studna (puzzle)
 	var well: Array = get_tree().get_nodes_in_group("interactable").filter(func(n): return n is InteractPoint and n.kind == "well")
 	assert_eq(well.size(), 1)

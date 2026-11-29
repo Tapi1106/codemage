@@ -45,3 +45,40 @@ hint.r1_q08.2,Poškození je obyčejné číslo v proměnné. Jaké číslo niko
 hint.r1_q08.3,s.damage = _;,s.damage = _;
 quest.r1_boss.title,Zkouška: Strážce Typů,Trial: The Type Guardian
 quest.r1_boss.story,"Strážce Typů je chráněný Typovým štítem. Když na tebe sešle kouzlo, stiskni F a rozbij ho – celočíselným dělením, přetečením nebo změnou podmínky. Rozbité kouzlo ho omráčí a pak ho zraníš.","The Type Guardian is protected by a Type Shield. When he casts at you, press F and break the spell – with integer division, overflow or a changed condition. A broken spell stuns him and then you can hurt him."
+quest.r1_v1.title,Rozsypaný rozkaz,The Scattered Order
+quest.r1_v1.story,Strážnému vítr rozfoukal rozkaz: na hlídce mají být 4 strážní a pak přijdou další 2. Seřaď řádky funkce – dva jsou falešné.,"The wind scattered the guard's order: 4 guards, then 2 more arrive. Order the lines – two are fake."
+hint.r1_v1.1,Kodex: Bloky { } – funkce začíná hlavičkou a končí }.,Codex: Blocks { }.
+hint.r1_v1.2,"Krabičku nejdřív vytvoř, pak změň a nakonec vrať.","Create the box, then change it, then return it."
+hint.r1_v1.3,Falešné řádky: chybí středník / == místo =.,Fake lines: missing semicolon / == instead of =.
+quest.r1_v2.title,Hlídka bez čísla,A Watch Without a Number
+quest.r1_v2.story,"Na prázdnou hlídku mají přijít 3 vojáci, ale kouzlo se rozpadá. Najdi chybu – krabička vojaci nemá žádnou počáteční hodnotu.","3 soldiers should join an empty watch, but the spell falls apart. The box has no initial value."
+hint.r1_v2.1,Kodex: Neinicializovaná proměnná.,Codex: Uninitialized variable.
+hint.r1_v2.2,"Co je v krabičce vojaci, než do ní něco dáš? V C++ náhodné smetí.",What is in the box before you store anything?
+hint.r1_v2.3,int vojaci = _;,int vojaci = _;
+quest.r1_e1.title,Ukázka: jak počítá magie,Demo: how magic counts
+quest.r1_e1.story,"Učitel ti ukáže, jak Jazyk Stvoření dělí čísla. Spusť ukázku a podívej se na výstup. Klidně v ní něco změň a spusť znovu.",The teacher shows how the Language divides numbers. Run the demo and look at the output.
+quest.r1_e2.title,Předpověz: dělení,Predict: division
+quest.r1_e2.story,Co vypíše tohle kouzlo? Vyber jednu z možností.,What does this spell print? Choose one.
+hint.r1_e2.1,Kodex: Celočíselné dělení.,Codex: Integer division.
+hint.r1_e2.2,7 i 2 jsou int. Co je int / int?,7 and 2 are ints. What is int / int?
+hint.r1_e2.3,Desetinná část se zahodí (nezaokrouhluje se).,"The fraction is dropped, not rounded."
+quest.r1_e3.title,Uprav: průměr,Modify: average
+quest.r1_e3.story,"Průměr 3 a 4 má být 3,5, ale kouzlo vrací 3. Uprav ho pomocí static_cast<double>(…), aby počítalo s desetinnými čísly.",The average of 3 and 4 should be 3.5. Use static_cast<double>(…).
+hint.r1_e3.1,Kodex: static_cast.,Codex: static_cast.
+hint.r1_e3.2,"Převeď součet na double dřív, než ho vydělíš.",Convert the sum to double before dividing.
+hint.r1_e3.3,return static_cast<double>(a + b) / _;,return static_cast<double>(a + b) / _;
+quest.r1_e4.title,Doplň: zbytky lektvarů,Fill in: leftover potions
+quest.r1_e4.story,Lektvary se balí po 4. Kolik jich zbyde – a jeden navíc dostaneš od učitele. Doplň oba operátory.,Potions are packed by 4. How many are left – plus one from the teacher?
+hint.r1_e4.1,Kodex: Zbytek % a operátory += ++.,Codex: % and +=.
+hint.r1_e4.2,Zbytek po dělení je %. Přičíst k proměnné jde zkráceně +=.,Remainder is %. Adding to a variable: +=.
+hint.r1_e4.3,kusy % 4  …  zbytek += 1,kusy % 4  …  zbytek += 1
+quest.r1_e5.title,Seřaď: účet s poplatkem,Order: a bill with a fee
+quest.r1_e5.story,Cena za kusy plus poplatek 2 zlaťáky. Seřaď řádky funkce – dva řádky jsou navíc.,Price plus a fee of 2. Two lines are extra.
+hint.r1_e5.1,Kodex: Výrazy a operátory.,Codex: Expressions.
+hint.r1_e5.2,"Nejdřív spočítej, pak přičti poplatek, pak vrať.","Compute, add the fee, return."
+hint.r1_e5.3,suma = 2; by výsledek přepsal.,suma = 2; would overwrite the result.
+quest.r1_c1.title,Pekařovy cedulky,The baker's labels
+quest.r1_c1.story,"Pekař píše na pytle písmena. Co vypíše jeho kouzlo? char je jeden znak, const je hodnota, která se nemění.",The baker labels sacks with letters. What is printed?
+hint.r1_c1.1,Kodex: char a const.,Codex: char and const.
+hint.r1_c1.2,Znak je uvnitř malé číslo – c++ ho posune na další písmeno.,A char is a small number inside.
+hint.r1_c1.3,Po 'A' následuje 'B'.,'B' follows 'A'.

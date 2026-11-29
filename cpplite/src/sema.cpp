@@ -284,8 +284,7 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
     else if (n == "void") base = t_.voidType();
     else if (n == "auto") return nullptr;   // dedukuje se z inicializátoru
     else if (n == "char") {
-        require(Feature::Strings, spec.loc);
-        base = t_.charType();
+        base = t_.charType();   // DESIGN_ONBOARDING §14.2: char už v Regionu 1
     } else if (n == "std::string" || (n == "string" && usingStd)) {
         require(Feature::Strings, spec.loc);
         base = t_.stringType();
@@ -878,7 +877,6 @@ TypeRef Analyzer::check(Expr& e) {
     case ExprKind::DoubleLit: t = t_.doubleType(); break;
     case ExprKind::BoolLit: t = t_.boolType(); break;
     case ExprKind::CharLit:
-        require(Feature::Strings, e.loc);
         t = t_.charType();
         break;
     case ExprKind::StringLit: t = t_.stringType(); break;

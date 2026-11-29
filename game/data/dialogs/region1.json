@@ -34,6 +34,12 @@
       ]
     },
     {
+      "id": "not_ready",
+      "if": "quest_ready:r1_main&!boss_ready:r1_boss",
+      "cs": "Pomohl jsi všem – díky! Ale Strážce Typů tě nepustí, dokud jeho jazyk opravdu neovládáš. Ještě si procvič: {missing}. Zkus úkoly u učitele a strážného nebo výzvy na nástěnce. Strom Znalostí (K) ti ukáže, co ti chybí.",
+      "en": "You helped everyone – thank you! But the Guardian won't let you in until you truly master: {missing}. Try the teacher, the guard or the noticeboard. The Tree of Knowledge (K) shows what is missing."
+    },
+    {
       "id": "ready",
       "if": "quest_ready:r1_main",
       "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít neprorazíš – ale jeho kouzla jsou jen kód. Rozbij je (F) a pak udeř.",

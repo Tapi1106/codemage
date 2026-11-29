@@ -73,5 +73,16 @@
     "hint.r1_q02.3"
   ],
   "region": 1,
-  "features_required": []
+  "features_required": [],
+  "similar": {
+    "title": {
+      "cs": "Obvod čtverce",
+      "en": "Square perimeter"
+    },
+    "code": "int obvod(int strana) {\n    return 4 * strana;\n}",
+    "explain": {
+      "cs": "Výsledek výpočtu jde vrátit rovnou: return výraz;",
+      "en": "Return the expression directly."
+    }
+  }
 }

@@ -1,0 +1,79 @@
+{
+  "id": "r1_e3",
+  "type": "modify",
+  "giver": "teacher",
+  "concepts": [
+    "integer_division",
+    "static_cast",
+    "expressions"
+  ],
+  "signature": "double prumer(int a, int b)",
+  "entry": "prumer",
+  "starter_code": "double prumer(int a, int b) {\n    return (a + b) / 2;\n}\n",
+  "constraints": {
+    "max_changes": 6,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        3,
+        4
+      ],
+      "expect": 3.5,
+      "visible": true
+    },
+    {
+      "args": [
+        2,
+        2
+      ],
+      "expect": 2.0,
+      "visible": true
+    },
+    {
+      "args": [
+        -1,
+        2
+      ],
+      "expect": 0.5,
+      "visible": false,
+      "category": "záporné číslo"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15,
+    "unlocks": [
+      "codex:static_cast"
+    ]
+  },
+  "prerequisites": [
+    "r1_e2"
+  ],
+  "solution": "double prumer(int a, int b) {\n    return static_cast<double>(a + b) / 2;\n}\n",
+  "title_key": "quest.r1_e3.title",
+  "story_key": "quest.r1_e3.story",
+  "hints": [
+    "hint.r1_e3.1",
+    "hint.r1_e3.2",
+    "hint.r1_e3.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "similar": {
+    "title": {
+      "cs": "Poměr",
+      "en": "Ratio"
+    },
+    "code": "double pomer(int a, int b) {\n    return static_cast<double>(a) / b;\n}",
+    "explain": {
+      "cs": "static_cast<double>(a) udělá z a desetinné číslo ještě před dělením.",
+      "en": "Convert before dividing."
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "r1_v2",
+  "type": "fix_bug",
+  "giver": "guard",
+  "concepts": [
+    "variables",
+    "ub"
+  ],
+  "signature": "int posila()",
+  "entry": "posila",
+  "starter_code": "int posila() {\n    int vojaci;\n    vojaci = vojaci + 3;\n    return vojaci;\n}\n",
+  "constraints": {
+    "max_changes": 2,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [],
+      "expect": 3,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15,
+    "unlocks": [
+      "codex:uninitialized"
+    ]
+  },
+  "prerequisites": [
+    "r1_v1"
+  ],
+  "solution": "int posila() {\n    int vojaci = 0;\n    vojaci = vojaci + 3;\n    return vojaci;\n}\n",
+  "title_key": "quest.r1_v2.title",
+  "story_key": "quest.r1_v2.story",
+  "hints": [
+    "hint.r1_v2.1",
+    "hint.r1_v2.2",
+    "hint.r1_v2.3"
+  ],
+  "region": 1,
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "similar": {
+    "title": {
+      "cs": "Počáteční hodnota",
+      "en": "Initial value"
+    },
+    "code": "int body() {\n    int skore = 0;\n    skore = skore + 10;\n    return skore;\n}",
+    "explain": {
+      "cs": "Než krabičku přečteš, musí v ní něco být: = 0.",
+      "en": "Initialize before reading."
+    }
+  }
+}
