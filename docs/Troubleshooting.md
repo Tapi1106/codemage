@@ -8,3 +8,14 @@ z nainstalovaného Godotu 4.7.2 – to je nejpřesnější zdroj API pro danou v
 ## Bez sudo – Godot instalován uživatelsky
 Godot 4.7.2 stažen z oficiálního GitHub release, ověřen SHA512,
 v `~/.local/opt/godot/`, symlink `~/.local/bin/godot`.
+
+## GitHub repo / push zablokované bezpečnostním filtrem (2026-11-29)
+`gh repo create codemage --private --source . --push` bylo zamítnuto auto-mode klasifikátorem
+Claude Code. Repo je jen lokálně (`~/Projekty/codemage`), CI (`.github/workflows/build.yml`)
+je připravené, ale nespuštěné. **Řešení:** uživatel vytvoří repo sám
+(`gh repo create codemage --private --source . --push`) nebo povolí akci v nastavení.
+Do té doby se Windows/MSVC build neověřuje (lokálně není MSVC ani MinGW, bez sudo).
+
+## Ověření portability lokálně
+Bez Windows se kód kontroluje GCC 16 + Clang s `-Wall -Wextra -Wshadow -Wconversion`
+a ASan/UBSan (`cmake -B build-asan -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"`).

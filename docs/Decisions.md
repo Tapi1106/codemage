@@ -41,3 +41,26 @@ jediná Python závislost je Pillow (+ numpy volitelně).
 ## D-009 – Dokumentace: `docs/` je master, Obsidian je kopie · 2026-11-29 · přijato
 `tools/sync_obsidian.py` kopíruje `docs/*.md` do `~/Obsidian Vault/Projects/CodeMage/`
 (cesta přes proměnnou `CODEMAGE_OBSIDIAN_DIR`, výchozí ve vaultu).
+
+## D-010 – Statická sémantická analýza před během · 2026-11-29 · přijato
+Sema počítá typy všech výrazů a hlásí chyby jako kompilátor (nedeklarované jméno s návrhem
+podobného, špatné typy argumentů, `.` vs `->`, `const`…). Interpret pak už jen vykonává.
+Chyby se hlásí v cs/en, s kódem (`code`) pro herní logiku a nápovědou.
+
+## D-011 – Zjednodušení oproti C++ (záměrná) · 2026-11-29 · přijato
+- Přetečení `int` je definované (wrap na 32 bitů) – v C++ UB, tady deterministické.
+- Neinicializovaná proměnná má hodnotu 0 + **varování** (vysvětluje, že v C++ by byla „smetí“).
+- Funkce lze volat před jejich definicí (nemusí se psát prototypy).
+- Řetězcové literály mají typ `std::string` (jsou povolené v `print` i bez odemčených řetězců).
+- `long`, `short`, `unsigned` se mapují na `int`, `float` na `double`.
+- Při syntaktické chybě se sémantika nespouští (chyby přicházejí ve vlnách jako u kompilátoru).
+
+## D-012 – Simulovaná paměť s generacemi bloků · 2026-11-29 · přijato
+Každá proměnná je blok v `Memory` (id + generace). Adresa = blok + generace + cesta
+(pole struktury / index). Uvolněný a znovu použitý blok má jinou generaci → přístup přes
+starou adresu je spolehlivě detekovaný „dangling pointer“ (Segfault). Totéž platí pro
+lokální proměnné po skončení bloku. Halda (`new`) se počítá zvlášť kvůli limitu a leakům.
+
+## D-013 – Herní ukazatele `Enemy*` jako handly · 2026-11-29 · přijato
+`Enemy*`/`Target*` nejsou ukazatele do simulované paměti, ale `Value::Object` s handlem
+(0 = nullptr). Dereference null handle = Segfault (herní mechanika „kouzlo vybuchne v ruce“).

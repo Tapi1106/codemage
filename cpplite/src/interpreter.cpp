@@ -1,0 +1,961 @@
+#include "interpreter.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+namespace cpplite::detail {
+
+namespace {
+
+std::int32_t wrapInt(std::int64_t v) {
+    // Přetečení int se chová jako na 32bitovém hardwaru (v C++ je to UB, tady definované).
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(v)));
+}
+
+std::string q(const std::string& s) { return "'" + s + "'"; }
+
+struct RuntimeError {
+    RuntimeErrorKind kind;
+    SourceLoc loc;
+    Text message;
+    Text hint;
+};
+
+[[noreturn]] void fail(RuntimeErrorKind kind, SourceLoc loc, Text message, Text hint = {}) {
+    throw RuntimeError{kind, loc, std::move(message), std::move(hint)};
+}
+
+// ================================================================ simulovaná paměť
+
+struct Block {
+    Value value;
+    std::uint32_t generation = 0;
+    bool alive = false;
+    bool heap = false;
+};
+
+class Memory {
+public:
+    explicit Memory(int maxHeap) : maxHeap_(maxHeap) {}
+
+    Address allocate(Value v, bool heap, SourceLoc loc) {
+        if (heap && heapLive_ >= maxHeap_)
+            fail(RuntimeErrorKind::HeapLimit, loc, {"došla paměť – na haldě je moc živých bloků (max. " + std::to_string(maxHeap_) + ")",
+                                                    "out of memory – too many live heap blocks (max " + std::to_string(maxHeap_) + ")"},
+                 {"Uvolňuješ paměť pomocí delete?", "Are you freeing memory with delete?"});
+        int id;
+        if (!free_.empty()) {
+            id = free_.back();
+            free_.pop_back();
+        } else {
+            id = static_cast<int>(blocks_.size());
+            blocks_.emplace_back();
+        }
+        Block& b = blocks_[static_cast<size_t>(id)];
+        b.value = std::move(v);
+        b.alive = true;
+        b.heap = heap;
+        b.generation++;
+        if (heap) ++heapLive_;
+        Address a;
+        a.block = id;
+        a.generation = b.generation;
+        return a;
+    }
+
+    void release(int id) {
+        Block& b = blocks_[static_cast<size_t>(id)];
+        if (!b.alive) return;
+        if (b.heap) --heapLive_;
+        b.alive = false;
+        b.value = Value();
+        free_.push_back(id);
+    }
+
+    bool isLive(const Address& a) const {
+        return a.block >= 0 && static_cast<size_t>(a.block) < blocks_.size() &&
+               blocks_[static_cast<size_t>(a.block)].alive &&
+               blocks_[static_cast<size_t>(a.block)].generation == a.generation;
+    }
+
+    Value& resolve(const Address& a, SourceLoc loc) {
+        if (a.isNull())
+            fail(RuntimeErrorKind::Segfault, loc, {"Segfault! Přístup přes nullptr", "Segfault! Access through nullptr"},
+                 {"Před použitím ukazatele zkontroluj, jestli není nullptr.", "Check the pointer is not nullptr before using it."});
+        if (!isLive(a))
+            fail(RuntimeErrorKind::Segfault, loc, {"Segfault! Paměť už byla uvolněná (dangling pointer)",
+                                                   "Segfault! The memory was already freed (dangling pointer)"},
+                 {"Ukazatel ukazuje na místo, které už neexistuje.", "The pointer refers to memory that no longer exists."});
+        Value* v = &blocks_[static_cast<size_t>(a.block)].value;
+        for (int idx : a.path) {
+            if (idx < 0 || static_cast<size_t>(idx) >= v->elements().size())
+                fail(RuntimeErrorKind::Segfault, loc, {"Segfault! Přístup mimo pole (index " + std::to_string(idx) + ")",
+                                                       "Segfault! Out of bounds access (index " + std::to_string(idx) + ")"});
+            v = &v->elements()[static_cast<size_t>(idx)];
+        }
+        return *v;
+    }
+
+    bool isHeap(int id) const { return blocks_[static_cast<size_t>(id)].heap; }
+    int liveHeapBlocks() const { return heapLive_; }
+
+private:
+    std::vector<Block> blocks_;
+    std::vector<int> free_;
+    int heapLive_ = 0;
+    int maxHeap_;
+};
+
+// Deterministický generátor (splitmix64) – stejný seed = stejné kouzlo.
+class Rng {
+public:
+    explicit Rng(std::uint64_t seed) : state_(seed) {}
+    std::uint64_t next() {
+        std::uint64_t z = (state_ += 0x9E3779B97F4A7C15ull);
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        return z ^ (z >> 31);
+    }
+
+private:
+    std::uint64_t state_;
+};
+
+// ================================================================ interpret
+
+class Interpreter {
+public:
+    Interpreter(const CompiledProgram& prog, HostApi& host, const RunLimits& limits)
+        : prog_(prog), host_(host), limits_(limits), memory_(limits.maxHeapBlocks), rng_(limits.seed) {}
+
+    RunResult run(const std::string& entry, std::vector<Value> args);
+
+private:
+    enum class Flow { Normal, Break, Continue, Return };
+
+    struct Frame {
+        std::vector<Address> slots;
+        std::vector<char> owned;
+        Value returnValue;
+    };
+
+    void tick(SourceLoc loc) {
+        if (++steps_ > limits_.maxSteps)
+            fail(RuntimeErrorKind::StepLimit, loc,
+                 {"Kouzlo se zacyklilo – překročen limit " + std::to_string(limits_.maxSteps) + " kroků",
+                  "The spell got stuck in a loop – step limit of " + std::to_string(limits_.maxSteps) + " exceeded"},
+                 {"Zkontroluj podmínku cyklu – skončí někdy?", "Check the loop condition – does it ever end?"});
+    }
+
+    Frame& frame() { return frames_.back(); }
+
+    // --- proměnné
+    void declareSlot(int slot, Value v, SourceLoc loc) {
+        Frame& f = frame();
+        releaseSlot(slot);
+        f.slots[static_cast<size_t>(slot)] = memory_.allocate(std::move(v), false, loc);
+        f.owned[static_cast<size_t>(slot)] = 1;
+    }
+    void aliasSlot(int slot, Address a) {
+        Frame& f = frame();
+        releaseSlot(slot);
+        f.slots[static_cast<size_t>(slot)] = std::move(a);
+        f.owned[static_cast<size_t>(slot)] = 0;
+    }
+    void releaseSlot(int slot) {
+        Frame& f = frame();
+        auto i = static_cast<size_t>(slot);
+        if (f.owned[i]) memory_.release(f.slots[i].block);
+        f.owned[i] = 0;
+        f.slots[i] = Address{};
+    }
+    void releaseRange(int first, int end) {
+        for (int s = first; s < end; ++s) releaseSlot(s);
+    }
+
+    Value load(const Address& a, SourceLoc loc) { return memory_.resolve(a, loc); }
+    void store(const Address& a, Value v, SourceLoc loc) { memory_.resolve(a, loc) = std::move(v); }
+
+    // --- příkazy
+    Flow exec(const Stmt& s);
+    Flow execBlock(const BlockStmt& b);
+    Flow execSwitch(const SwitchStmt& s);
+    void execDecl(const DeclStmt& d, bool global);
+    Value initialValue(const Declarator& d);
+
+    // --- výrazy
+    Value eval(const Expr& e);
+    Value evalInit(const Expr& e, const TypeRef& target);
+    Address addressOf(const Expr& e);
+    Value evalUnary(const UnaryExpr& u);
+    Value evalBinary(const BinaryExpr& b);
+    Value evalAssign(const AssignExpr& a);
+    Value evalCall(const CallExpr& c);
+    Value evalMethod(const CallExpr& c);
+    Value evalBuiltin(const CallExpr& c);
+    Value construct(const TypeRef& type, const std::vector<ExprPtr>& args);
+    Value arith(Op op, const Value& l, const Value& r, SourceLoc loc);
+    bool equal(const Value& l, const Value& r) const;
+    Value callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs, SourceLoc callLoc);
+    Value callHost(const std::string& name, std::vector<Value> args, const TypeRef& ret, SourceLoc loc);
+    std::string format(const Value& v) const;
+
+    const CompiledProgram& prog_;
+    HostApi& host_;
+    RunLimits limits_;
+    Memory memory_;
+    Rng rng_;
+    std::vector<Frame> frames_;
+    std::vector<Address> globals_;
+    int steps_ = 0;
+    std::string output_;
+};
+
+// ================================================================ příkazy
+
+Interpreter::Flow Interpreter::execBlock(const BlockStmt& b) {
+    Flow flow = Flow::Normal;
+    for (const auto& s : b.body) {
+        flow = exec(*s);
+        if (flow != Flow::Normal) break;
+    }
+    releaseRange(b.firstSlot, b.endSlot);
+    return flow;
+}
+
+Interpreter::Flow Interpreter::execSwitch(const SwitchStmt& s) {
+    Value v = eval(*s.cond);
+    const auto& body = s.body->body;
+    size_t start = body.size();
+    size_t defaultIdx = body.size();
+    for (size_t i = 0; i < body.size(); ++i) {
+        if (body[i]->kind != StmtKind::Case) continue;
+        const auto& c = static_cast<const CaseStmt&>(*body[i]);
+        if (!c.value) {
+            defaultIdx = i;
+            continue;
+        }
+        if (equal(v, c.constant)) {
+            start = i;
+            break;
+        }
+    }
+    if (start == body.size()) start = defaultIdx;
+    Flow flow = Flow::Normal;
+    for (size_t i = start; i < body.size(); ++i) {
+        flow = exec(*body[i]);
+        if (flow != Flow::Normal) break;
+    }
+    releaseRange(s.body->firstSlot, s.body->endSlot);
+    return flow == Flow::Break ? Flow::Normal : flow;
+}
+
+Value Interpreter::initialValue(const Declarator& d) {
+    if (d.init) return evalInit(*d.init, d.type);
+    if (d.hasCtorArgs) return construct(d.type, d.ctorArgs);
+    return defaultValue(d.type);
+}
+
+void Interpreter::execDecl(const DeclStmt& d, bool global) {
+    for (const auto& dec : d.declarators) {
+        tick(dec.loc);
+        if (dec.isRef) {
+            Address a = addressOf(*dec.init);
+            if (global) globals_[static_cast<size_t>(dec.slot)] = a;
+            else aliasSlot(dec.slot, a);
+            continue;
+        }
+        Value v = initialValue(dec);
+        if (global) globals_[static_cast<size_t>(dec.slot)] = memory_.allocate(std::move(v), false, dec.loc);
+        else declareSlot(dec.slot, std::move(v), dec.loc);
+    }
+}
+
+Interpreter::Flow Interpreter::exec(const Stmt& s) {
+    if (s.kind != StmtKind::Block && s.kind != StmtKind::Case && s.kind != StmtKind::Empty) tick(s.loc);
+    switch (s.kind) {
+    case StmtKind::Block: return execBlock(static_cast<const BlockStmt&>(s));
+    case StmtKind::Expr: eval(*static_cast<const ExprStmt&>(s).expr); return Flow::Normal;
+    case StmtKind::Decl: execDecl(static_cast<const DeclStmt&>(s), false); return Flow::Normal;
+    case StmtKind::Empty:
+    case StmtKind::Case: return Flow::Normal;
+    case StmtKind::Return: {
+        const auto& r = static_cast<const ReturnStmt&>(s);
+        frame().returnValue = r.value ? eval(*r.value) : Value();
+        return Flow::Return;
+    }
+    case StmtKind::Break: return Flow::Break;
+    case StmtKind::Continue: return Flow::Continue;
+    case StmtKind::If: {
+        const auto& i = static_cast<const IfStmt&>(s);
+        if (eval(*i.cond).asBool()) return exec(*i.then);
+        if (i.otherwise) return exec(*i.otherwise);
+        return Flow::Normal;
+    }
+    case StmtKind::Switch: return execSwitch(static_cast<const SwitchStmt&>(s));
+    case StmtKind::While: {
+        const auto& w = static_cast<const WhileStmt&>(s);
+        while (eval(*w.cond).asBool()) {
+            Flow f = exec(*w.body);
+            if (f == Flow::Break) break;
+            if (f == Flow::Return) return f;
+            tick(s.loc);
+        }
+        return Flow::Normal;
+    }
+    case StmtKind::DoWhile: {
+        const auto& w = static_cast<const WhileStmt&>(s);
+        do {
+            Flow f = exec(*w.body);
+            if (f == Flow::Break) break;
+            if (f == Flow::Return) return f;
+            tick(s.loc);
+        } while (eval(*w.cond).asBool());
+        return Flow::Normal;
+    }
+    case StmtKind::For: {
+        const auto& f = static_cast<const ForStmt&>(s);
+        Flow result = Flow::Normal;
+        if (f.init) exec(*f.init);
+        while (!f.cond || eval(*f.cond).asBool()) {
+            Flow fl = exec(*f.body);
+            if (fl == Flow::Break) break;
+            if (fl == Flow::Return) {
+                result = fl;
+                break;
+            }
+            if (f.step) eval(*f.step);
+            tick(s.loc);
+        }
+        releaseRange(f.firstSlot, f.endSlot);
+        return result;
+    }
+    case StmtKind::RangeFor: return Flow::Normal;
+    }
+    return Flow::Normal;
+}
+
+// ================================================================ výrazy
+
+Value Interpreter::evalInit(const Expr& e, const TypeRef& target) {
+    if (e.kind == ExprKind::InitList) {
+        const auto& list = static_cast<const InitListExpr&>(e);
+        tick(e.loc);
+        if (target->kind == Type::Kind::Struct) {
+            Value v = defaultValue(target);
+            for (size_t i = 0; i < list.elements.size(); ++i)
+                v.elements()[i] = evalInit(*list.elements[i], target->structInfo->fields[i].type);
+            return v;
+        }
+        if (list.elements.empty()) return defaultValue(target);
+        return evalInit(*list.elements[0], target);
+    }
+    return convertValue(eval(e), target);
+}
+
+Address Interpreter::addressOf(const Expr& e) {
+    switch (e.kind) {
+    case ExprKind::Name: {
+        const auto& n = static_cast<const NameExpr&>(e);
+        if (n.resolved == NameKind::Global) return globals_[static_cast<size_t>(n.slot)];
+        return frame().slots[static_cast<size_t>(n.slot)];
+    }
+    case ExprKind::Member: {
+        const auto& m = static_cast<const MemberExpr&>(e);
+        Address a;
+        if (m.arrow) {
+            Value p = eval(*m.object);
+            a = p.address();
+            memory_.resolve(a, m.loc);   // ověří nullptr / dangling
+        } else {
+            a = addressOf(*m.object);
+        }
+        a.path.push_back(m.fieldIndex);
+        return a;
+    }
+    case ExprKind::Unary: {
+        const auto& u = static_cast<const UnaryExpr&>(e);
+        if (u.op == Op::Deref) {
+            Value p = eval(*u.operand);
+            memory_.resolve(p.address(), u.loc);
+            return p.address();
+        }
+        evalUnary(u);   // ++x / --x
+        return addressOf(*u.operand);
+    }
+    case ExprKind::Assign: {
+        const auto& a = static_cast<const AssignExpr&>(e);
+        evalAssign(a);
+        return addressOf(*a.target);
+    }
+    case ExprKind::Conditional: {
+        const auto& c = static_cast<const ConditionalExpr&>(e);
+        return eval(*c.cond).asBool() ? addressOf(*c.then) : addressOf(*c.otherwise);
+    }
+    default: break;
+    }
+    // Dočasná hodnota (např. const int& x = 5) – uloží se do nového bloku.
+    return memory_.allocate(eval(e), false, e.loc);
+}
+
+Value Interpreter::eval(const Expr& e) {
+    tick(e.loc);
+    switch (e.kind) {
+    case ExprKind::IntLit:
+    case ExprKind::DoubleLit:
+    case ExprKind::BoolLit:
+    case ExprKind::CharLit:
+    case ExprKind::StringLit: return static_cast<const LiteralExpr&>(e).value;
+    case ExprKind::Nullptr: return Value::null();
+    case ExprKind::Name: {
+        const auto& n = static_cast<const NameExpr&>(e);
+        if (n.resolved == NameKind::Constant) return n.constant;
+        return load(addressOf(n), n.loc);
+    }
+    case ExprKind::Unary:
+    case ExprKind::Postfix: return evalUnary(static_cast<const UnaryExpr&>(e));
+    case ExprKind::Binary: return evalBinary(static_cast<const BinaryExpr&>(e));
+    case ExprKind::Assign: return evalAssign(static_cast<const AssignExpr&>(e));
+    case ExprKind::Conditional: {
+        const auto& c = static_cast<const ConditionalExpr&>(e);
+        Value v = eval(*c.cond).asBool() ? eval(*c.then) : eval(*c.otherwise);
+        return convertValue(v, e.type);
+    }
+    case ExprKind::Call: return evalCall(static_cast<const CallExpr&>(e));
+    case ExprKind::Member: {
+        const auto& m = static_cast<const MemberExpr&>(e);
+        if (m.lvalue) return load(addressOf(m), m.loc);
+        Value obj = eval(*m.object);
+        return obj.elements().at(static_cast<size_t>(m.fieldIndex));
+    }
+    case ExprKind::Cast: {
+        const auto& c = static_cast<const CastExpr&>(e);
+        return convertValue(eval(*c.operand), e.type);
+    }
+    case ExprKind::BraceInit: {
+        const auto& b = static_cast<const BraceInitExpr&>(e);
+        return construct(e.type, b.args);
+    }
+    case ExprKind::InitList: return evalInit(e, e.type);
+    default:
+        fail(RuntimeErrorKind::InvalidProgram, e.loc, {"nepodporovaný výraz", "unsupported expression"});
+    }
+}
+
+Value Interpreter::evalUnary(const UnaryExpr& u) {
+    switch (u.op) {
+    case Op::Neg: {
+        Value v = eval(*u.operand);
+        if (v.kind() == Value::Kind::Double) return Value::fromDouble(-v.asDouble());
+        if (v.kind() == Value::Kind::Aggregate)
+            return Value::vec2(-v.elements()[0].asDouble(), -v.elements()[1].asDouble());
+        return Value::fromInt(wrapInt(-static_cast<std::int64_t>(v.asInt())));
+    }
+    case Op::Plus: {
+        Value v = eval(*u.operand);
+        return v.kind() == Value::Kind::Double ? v : Value::fromInt(v.asInt());
+    }
+    case Op::Not: return Value::fromBool(!eval(*u.operand).asBool());
+    case Op::BitNot: return Value::fromInt(~eval(*u.operand).asInt());
+    case Op::PreInc:
+    case Op::PreDec:
+    case Op::PostInc:
+    case Op::PostDec: {
+        Address a = addressOf(*u.operand);
+        Value& slot = memory_.resolve(a, u.loc);
+        Value old = slot;
+        int delta = (u.op == Op::PreInc || u.op == Op::PostInc) ? 1 : -1;
+        switch (old.kind()) {
+        case Value::Kind::Double: slot = Value::fromDouble(old.asDouble() + delta); break;
+        case Value::Kind::Char: slot = Value::fromChar(static_cast<char>(old.asInt() + delta)); break;
+        case Value::Kind::Pointer: {
+            Address p = old.address();
+            if (p.path.empty()) p.path.push_back(0);
+            p.path.back() += delta;
+            slot = Value::pointer(p, old.typeName());
+            break;
+        }
+        default: slot = Value::fromInt(wrapInt(static_cast<std::int64_t>(old.asInt()) + delta)); break;
+        }
+        return (u.op == Op::PostInc || u.op == Op::PostDec) ? old : slot;
+    }
+    case Op::Deref: {
+        Value p = eval(*u.operand);
+        if (p.kind() == Value::Kind::Object) {
+            if (p.handle() == 0)
+                fail(RuntimeErrorKind::Segfault, u.loc, {"Segfault! Dereference nullptr", "Segfault! Dereferencing nullptr"});
+            return p;
+        }
+        return load(p.address(), u.loc);
+    }
+    case Op::AddressOf: return Value::pointer(addressOf(*u.operand), u.operand->type->name);
+    default: break;
+    }
+    fail(RuntimeErrorKind::InvalidProgram, u.loc, {"neznámý operátor", "unknown operator"});
+}
+
+bool Interpreter::equal(const Value& l, const Value& r) const {
+    using K = Value::Kind;
+    // herní ukazatel (Enemy*) vs. nullptr
+    if (l.kind() == K::Object && r.kind() == K::Pointer) return r.address().isNull() && l.handle() == 0;
+    if (r.kind() == K::Object && l.kind() == K::Pointer) return l.address().isNull() && r.handle() == 0;
+    if (l.kind() == K::Object && r.kind() == K::Object) return l.handle() == r.handle();
+    if (l.isNumeric() && r.isNumeric()) {
+        if (l.kind() == K::Double || r.kind() == K::Double) return l.asDouble() == r.asDouble();
+        return l.asInt() == r.asInt();
+    }
+    return l == r;
+}
+
+Value Interpreter::arith(Op op, const Value& l, const Value& r, SourceLoc loc) {
+    using K = Value::Kind;
+    // Vec2
+    if (l.kind() == K::Aggregate || r.kind() == K::Aggregate) {
+        if (op == Op::Eq) return Value::fromBool(equal(l, r));
+        if (op == Op::Ne) return Value::fromBool(!equal(l, r));
+        if (l.kind() == K::Aggregate && r.kind() == K::Aggregate) {
+            double x = l.elements()[0].asDouble(), y = l.elements()[1].asDouble();
+            double ox = r.elements()[0].asDouble(), oy = r.elements()[1].asDouble();
+            return op == Op::Add ? Value::vec2(x + ox, y + oy) : Value::vec2(x - ox, y - oy);
+        }
+        const Value& vec = l.kind() == K::Aggregate ? l : r;
+        double s = (l.kind() == K::Aggregate ? r : l).asDouble();
+        double x = vec.elements()[0].asDouble(), y = vec.elements()[1].asDouble();
+        if (op == Op::Div) {
+            return Value::vec2(x / s, y / s);
+        }
+        return Value::vec2(x * s, y * s);
+    }
+    // řetězce
+    if (l.kind() == K::String || r.kind() == K::String) {
+        const std::string& a = l.asString();
+        std::string b = r.kind() == K::Char ? std::string(1, r.asChar()) : r.asString();
+        switch (op) {
+        case Op::Add: return Value::fromString(a + b);
+        case Op::Eq: return Value::fromBool(a == b);
+        case Op::Ne: return Value::fromBool(a != b);
+        case Op::Lt: return Value::fromBool(a < b);
+        case Op::Gt: return Value::fromBool(a > b);
+        case Op::Le: return Value::fromBool(a <= b);
+        case Op::Ge: return Value::fromBool(a >= b);
+        default: break;
+        }
+    }
+    if (op == Op::Eq) return Value::fromBool(equal(l, r));
+    if (op == Op::Ne) return Value::fromBool(!equal(l, r));
+    // ukazatele
+    if (l.kind() == K::Pointer) {
+        if (r.kind() == K::Pointer) {
+            int a = l.address().path.empty() ? 0 : l.address().path.back();
+            int b = r.address().path.empty() ? 0 : r.address().path.back();
+            switch (op) {
+            case Op::Sub: return Value::fromInt(a - b);
+            case Op::Lt: return Value::fromBool(a < b);
+            case Op::Gt: return Value::fromBool(a > b);
+            case Op::Le: return Value::fromBool(a <= b);
+            case Op::Ge: return Value::fromBool(a >= b);
+            default: break;
+            }
+        }
+        Address p = l.address();
+        if (p.path.empty()) p.path.push_back(0);
+        p.path.back() += (op == Op::Add ? r.asInt() : -r.asInt());
+        return Value::pointer(p, l.typeName());
+    }
+    if (l.kind() == K::Enum || r.kind() == K::Enum) {
+        int a = l.enumOrdinal(), b = r.enumOrdinal();
+        switch (op) {
+        case Op::Lt: return Value::fromBool(a < b);
+        case Op::Gt: return Value::fromBool(a > b);
+        case Op::Le: return Value::fromBool(a <= b);
+        case Op::Ge: return Value::fromBool(a >= b);
+        default: break;
+        }
+    }
+    bool isDouble = l.kind() == K::Double || r.kind() == K::Double;
+    if (isDouble) {
+        double a = l.asDouble(), b = r.asDouble();
+        switch (op) {
+        case Op::Add: return Value::fromDouble(a + b);
+        case Op::Sub: return Value::fromDouble(a - b);
+        case Op::Mul: return Value::fromDouble(a * b);
+        case Op::Div: return Value::fromDouble(a / b);
+        case Op::Lt: return Value::fromBool(a < b);
+        case Op::Gt: return Value::fromBool(a > b);
+        case Op::Le: return Value::fromBool(a <= b);
+        case Op::Ge: return Value::fromBool(a >= b);
+        default: break;
+        }
+    }
+    std::int64_t a = l.asInt(), b = r.asInt();
+    auto divZero = [&]() {
+        fail(RuntimeErrorKind::DivisionByZero, loc, {"dělení nulou", "division by zero"},
+             {"Celé číslo nejde dělit nulou – zkontroluj dělitele před dělením.",
+              "An integer cannot be divided by zero – check the divisor first."});
+    };
+    switch (op) {
+    case Op::Add: return Value::fromInt(wrapInt(a + b));
+    case Op::Sub: return Value::fromInt(wrapInt(a - b));
+    case Op::Mul: return Value::fromInt(wrapInt(a * b));
+    case Op::Div:
+        if (b == 0) divZero();
+        return Value::fromInt(wrapInt(a / b));
+    case Op::Mod:
+        if (b == 0) divZero();
+        return Value::fromInt(wrapInt(a % b));
+    case Op::BitAnd: return Value::fromInt(wrapInt(a & b));
+    case Op::BitOr: return Value::fromInt(wrapInt(a | b));
+    case Op::BitXor: return Value::fromInt(wrapInt(a ^ b));
+    case Op::Shl: return Value::fromInt(wrapInt(static_cast<std::int64_t>(static_cast<std::uint64_t>(a) << (b & 31))));
+    case Op::Shr: return Value::fromInt(wrapInt(a >> (b & 31)));
+    case Op::Lt: return Value::fromBool(a < b);
+    case Op::Gt: return Value::fromBool(a > b);
+    case Op::Le: return Value::fromBool(a <= b);
+    case Op::Ge: return Value::fromBool(a >= b);
+    default: break;
+    }
+    fail(RuntimeErrorKind::InvalidProgram, loc, {"neznámý operátor", "unknown operator"});
+}
+
+Value Interpreter::evalBinary(const BinaryExpr& b) {
+    if (b.op == Op::And) return Value::fromBool(eval(*b.lhs).asBool() && eval(*b.rhs).asBool());
+    if (b.op == Op::Or) return Value::fromBool(eval(*b.lhs).asBool() || eval(*b.rhs).asBool());
+    Value l = eval(*b.lhs);
+    Value r = eval(*b.rhs);
+    return arith(b.op, l, r, b.loc);
+}
+
+Value Interpreter::evalAssign(const AssignExpr& a) {
+    if (a.op == Op::Assign) {
+        Value v = evalInit(*a.value, a.target->type);
+        Address addr = addressOf(*a.target);
+        store(addr, v, a.loc);
+        return v;
+    }
+    Value r = eval(*a.value);
+    Address addr = addressOf(*a.target);
+    Value old = load(addr, a.loc);
+    Op bin = Op::Add;
+    switch (a.op) {
+    case Op::AddAssign: bin = Op::Add; break;
+    case Op::SubAssign: bin = Op::Sub; break;
+    case Op::MulAssign: bin = Op::Mul; break;
+    case Op::DivAssign: bin = Op::Div; break;
+    case Op::ModAssign: bin = Op::Mod; break;
+    case Op::AndAssign: bin = Op::BitAnd; break;
+    case Op::OrAssign: bin = Op::BitOr; break;
+    case Op::XorAssign: bin = Op::BitXor; break;
+    case Op::ShlAssign: bin = Op::Shl; break;
+    case Op::ShrAssign: bin = Op::Shr; break;
+    default: break;
+    }
+    Value v = convertValue(arith(bin, old, r, a.loc), a.target->type);
+    store(addr, v, a.loc);
+    return v;
+}
+
+Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& args) {
+    Value v = defaultValue(type);
+    if (type->kind == Type::Kind::Struct) {
+        for (size_t i = 0; i < args.size(); ++i)
+            v.elements()[i] = evalInit(*args[i], type->structInfo->fields[i].type);
+        return v;
+    }
+    if (!args.empty()) return evalInit(*args[0], type);
+    return v;
+}
+
+Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, std::vector<Address> refs,
+                            SourceLoc callLoc) {
+    if (static_cast<int>(frames_.size()) >= limits_.maxDepth)
+        fail(RuntimeErrorKind::DepthLimit, callLoc,
+             {"Přetečení zásobníku – rekurze je příliš hluboká (max. " + std::to_string(limits_.maxDepth) + ")",
+              "Stack overflow – recursion is too deep (max " + std::to_string(limits_.maxDepth) + ")"},
+             {"Má rekurzivní funkce podmínku, kdy přestane volat sama sebe?",
+              "Does the recursive function have a condition to stop calling itself?"});
+    Frame f;
+    f.slots.resize(static_cast<size_t>(std::max(fn.frameSize, static_cast<int>(fn.params.size()))));
+    f.owned.assign(f.slots.size(), 0);
+    frames_.push_back(std::move(f));
+    for (size_t i = 0; i < fn.params.size(); ++i) {
+        if (i < refs.size() && !refs[i].isNull()) aliasSlot(fn.params[i].slot, refs[i]);
+        else declareSlot(fn.params[i].slot, std::move(values[i]), fn.params[i].loc);
+    }
+    Flow flow = execBlock(*fn.body);
+    Value result = std::move(frame().returnValue);
+    for (size_t i = 0; i < frame().slots.size(); ++i) releaseSlot(static_cast<int>(i));
+    frames_.pop_back();
+    if (fn.returnType && fn.returnType->kind != Type::Kind::Void) {
+        if (flow != Flow::Return)
+            fail(RuntimeErrorKind::MissingReturn, fn.loc,
+                 {"funkce " + q(fn.name) + " skončila bez return", "function " + q(fn.name) + " ended without return"},
+                 {"Každá cesta funkcí, která má vracet hodnotu, musí končit příkazem return.",
+                  "Every path through a value-returning function must end with return."});
+        return convertValue(result, fn.returnType);
+    }
+    return Value();
+}
+
+Value Interpreter::callHost(const std::string& name, std::vector<Value> args, const TypeRef& ret, SourceLoc loc) {
+    Value result;
+    try {
+        result = host_.call(name, args);
+    } catch (const HostError& e) {
+        fail(RuntimeErrorKind::HostFailure, loc, {std::string("chyba hry: ") + e.what(), std::string("game error: ") + e.what()});
+    } catch (const std::exception& e) {
+        fail(RuntimeErrorKind::HostFailure, loc, {std::string("chyba hry: ") + e.what(), std::string("game error: ") + e.what()});
+    }
+    if (!ret || ret->kind == Type::Kind::Void) return Value();
+    if (result.isVoid()) return defaultValue(ret);
+    return convertValue(result, ret);
+}
+
+Value Interpreter::evalCall(const CallExpr& c) {
+    switch (c.target) {
+    case CallTarget::User: {
+        const FunctionDecl& fn = *c.function;
+        std::vector<Value> values(fn.params.size());
+        std::vector<Address> refs(fn.params.size());
+        for (size_t i = 0; i < fn.params.size(); ++i) {
+            const Param& p = fn.params[i];
+            if (i < c.args.size()) {
+                if (c.argByRef[i]) refs[i] = addressOf(*c.args[i]);
+                else values[i] = evalInit(*c.args[i], p.type);
+            } else {
+                values[i] = evalInit(*p.defaultValue, p.type);
+            }
+        }
+        return callUser(fn, std::move(values), std::move(refs), c.loc);
+    }
+    case CallTarget::Builtin:
+    case CallTarget::HostFunction: return evalBuiltin(c);
+    case CallTarget::Method: return evalMethod(c);
+    case CallTarget::Construct: return construct(c.constructType, c.args);
+    default: break;
+    }
+    fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
+}
+
+Value Interpreter::evalMethod(const CallExpr& c) {
+    const auto& m = static_cast<const MemberExpr&>(*c.callee);
+    const NativeMethod& nm = *c.method;
+    Value obj = eval(*m.object);
+    if (m.arrow) {
+        if (obj.kind() == Value::Kind::Object) {
+            if (obj.handle() == 0)
+                fail(RuntimeErrorKind::Segfault, m.loc,
+                     {"Segfault! Volání " + m.name + "() přes nullptr", "Segfault! Calling " + m.name + "() through nullptr"},
+                     {"Ukazatel je nullptr – nejdřív zkontroluj: if (e != nullptr)",
+                      "The pointer is nullptr – check first: if (e != nullptr)"});
+        } else {
+            obj = load(obj.address(), m.loc);
+        }
+    }
+    std::vector<Value> args;
+    args.reserve(c.args.size());
+    for (size_t i = 0; i < c.args.size(); ++i) args.push_back(evalInit(*c.args[i], nm.params[i]));
+    if (nm.nativeId >= 0) {
+        switch (static_cast<NativeId>(nm.nativeId)) {
+        case NativeId::Vec2Length: return Value::fromDouble(std::hypot(obj.elements()[0].asDouble(), obj.elements()[1].asDouble()));
+        case NativeId::Vec2Normalized: {
+            double x = obj.elements()[0].asDouble(), y = obj.elements()[1].asDouble();
+            double len = std::hypot(x, y);
+            return len > 0 ? Value::vec2(x / len, y / len) : Value::vec2(0, 0);
+        }
+        case NativeId::Vec2Dot:
+            return Value::fromDouble(obj.elements()[0].asDouble() * args[0].elements()[0].asDouble() +
+                                     obj.elements()[1].asDouble() * args[0].elements()[1].asDouble());
+        case NativeId::WorldDistance:
+            return Value::fromDouble(std::hypot(args[0].elements()[0].asDouble() - args[1].elements()[0].asDouble(),
+                                                args[0].elements()[1].asDouble() - args[1].elements()[1].asDouble()));
+        }
+    }
+    args.insert(args.begin(), obj);
+    return callHost(nm.hostName, std::move(args), nm.ret, c.loc);
+}
+
+std::string Interpreter::format(const Value& v) const {
+    switch (v.kind()) {
+    case Value::Kind::Enum: return prog_.enumName(v.typeName(), v.enumOrdinal());
+    case Value::Kind::Object:
+        return v.handle() == 0 ? "nullptr" : v.typeName() + "#" + std::to_string(v.handle());
+    case Value::Kind::Aggregate: {
+        bool vec = v.typeName() == "Vec2";
+        std::string s = vec ? "(" : "{";
+        for (size_t i = 0; i < v.elements().size(); ++i) {
+            if (i) s += ", ";
+            s += format(v.elements()[i]);
+        }
+        return s + (vec ? ")" : "}");
+    }
+    default: return v.toString();
+    }
+}
+
+Value Interpreter::evalBuiltin(const CallExpr& c) {
+    const BuiltinFunction& f = prog_.api.functions[static_cast<size_t>(c.builtinId)];
+    std::vector<Value> args;
+    args.reserve(c.args.size());
+    for (size_t i = 0; i < c.args.size(); ++i)
+        args.push_back(f.variadic ? eval(*c.args[i]) : evalInit(*c.args[i], f.params[i]));
+    switch (f.id) {
+    case BuiltinId::Print: {
+        std::string line;
+        for (const auto& a : args) line += format(a);
+        output_ += line + "\n";
+        callHost("print", {Value::fromString(line)}, nullptr, c.loc);
+        return Value();
+    }
+    case BuiltinId::Rand: {
+        std::int64_t lo = args[0].asInt(), hi = args[1].asInt();
+        if (lo > hi) std::swap(lo, hi);
+        auto range = static_cast<std::uint64_t>(hi - lo + 1);
+        return Value::fromInt(static_cast<std::int32_t>(lo + static_cast<std::int64_t>(rng_.next() % range)));
+    }
+    case BuiltinId::AbsInt: return Value::fromInt(wrapInt(std::llabs(args[0].asInt())));
+    case BuiltinId::AbsDouble: return Value::fromDouble(std::fabs(args[0].asDouble()));
+    case BuiltinId::MinInt: return Value::fromInt(std::min(args[0].asInt(), args[1].asInt()));
+    case BuiltinId::MinDouble: return Value::fromDouble(std::min(args[0].asDouble(), args[1].asDouble()));
+    case BuiltinId::MaxInt: return Value::fromInt(std::max(args[0].asInt(), args[1].asInt()));
+    case BuiltinId::MaxDouble: return Value::fromDouble(std::max(args[0].asDouble(), args[1].asDouble()));
+    case BuiltinId::ClampInt:
+        return Value::fromInt(std::max(args[1].asInt(), std::min(args[2].asInt(), args[0].asInt())));
+    case BuiltinId::ClampDouble:
+        return Value::fromDouble(std::max(args[1].asDouble(), std::min(args[2].asDouble(), args[0].asDouble())));
+    case BuiltinId::Sqrt: return Value::fromDouble(std::sqrt(args[0].asDouble()));
+    case BuiltinId::Pow: return Value::fromDouble(std::pow(args[0].asDouble(), args[1].asDouble()));
+    case BuiltinId::Floor: return Value::fromDouble(std::floor(args[0].asDouble()));
+    case BuiltinId::Ceil: return Value::fromDouble(std::ceil(args[0].asDouble()));
+    case BuiltinId::Round: return Value::fromDouble(std::round(args[0].asDouble()));
+    case BuiltinId::Sin: return Value::fromDouble(std::sin(args[0].asDouble()));
+    case BuiltinId::Cos: return Value::fromDouble(std::cos(args[0].asDouble()));
+    case BuiltinId::Atan2: return Value::fromDouble(std::atan2(args[0].asDouble(), args[1].asDouble()));
+    case BuiltinId::ToString:
+        return Value::fromString(args[0].kind() == Value::Kind::Int ? std::to_string(args[0].asInt()) : format(args[0]));
+    case BuiltinId::Host: return callHost(f.hostName, std::move(args), f.ret, c.loc);
+    }
+    return Value();
+}
+
+// ================================================================ vstup
+
+RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
+    RunResult result;
+    auto addError = [&](RuntimeErrorKind kind, SourceLoc loc, const Text& msg, const Text& hint) {
+        result.error = kind;
+        result.errors.push_back(makeDiagnostic(prog_.language, loc, "runtime", msg, hint));
+    };
+    auto it = prog_.functionsByName.find(entry);
+    const FunctionDecl* fn = nullptr;
+    if (it != prog_.functionsByName.end())
+        for (const FunctionDecl* f : it->second)
+            if (f->params.size() == args.size()) fn = f;
+    if (!fn) {
+        addError(RuntimeErrorKind::BadEntry, {1, 1, 1},
+                 it == prog_.functionsByName.end()
+                     ? Text{"chybí funkce " + q(entry), "function " + q(entry) + " is missing"}
+                     : Text{"funkce " + q(entry) + " má jiný počet parametrů", "function " + q(entry) + " has a different number of parameters"},
+                 {});
+        return result;
+    }
+    try {
+        // globální proměnné
+        globals_.assign(static_cast<size_t>(prog_.globalCount), Address{});
+        Frame globalFrame;
+        frames_.push_back(std::move(globalFrame));
+        for (const auto& g : prog_.unit->globals) execDecl(*g, true);
+        frames_.pop_back();
+
+        std::vector<Address> refs(fn->params.size());
+        std::vector<Value> values(fn->params.size());
+        for (size_t i = 0; i < fn->params.size(); ++i) {
+            const Param& p = fn->params[i];
+            Value v = convertValue(args[i], p.type);
+            if (p.isRef && p.type->kind != Type::Kind::HostClass) refs[i] = memory_.allocate(v, false, p.loc);
+            values[i] = std::move(v);
+        }
+        result.returnValue = callUser(*fn, values, refs, fn->loc);
+        result.refArgs.resize(fn->params.size());
+        for (size_t i = 0; i < fn->params.size(); ++i)
+            result.refArgs[i] = refs[i].isNull() ? values[i] : load(refs[i], fn->loc);
+    } catch (const RuntimeError& e) {
+        addError(e.kind, e.loc, e.message, e.hint);
+    }
+    result.stepsUsed = steps_;
+    result.output = output_;
+    result.leakedBlocks = memory_.liveHeapBlocks();
+    return result;
+}
+
+} // namespace
+
+// ================================================================ veřejné pomocné funkce
+
+Value defaultValue(const TypeRef& type) {
+    if (!type) return Value();
+    switch (type->kind) {
+    case Type::Kind::Int: return Value::fromInt(0);
+    case Type::Kind::Double: return Value::fromDouble(0.0);
+    case Type::Kind::Bool: return Value::fromBool(false);
+    case Type::Kind::Char: return Value::fromChar('\0');
+    case Type::Kind::String: return Value::fromString("");
+    case Type::Kind::Enum: return Value::enumValue(type->name, 0);
+    case Type::Kind::HostClass: return Value::object(type->name, 0);
+    case Type::Kind::Pointer:
+        if (type->isHostPointer()) return Value::object(type->elem->name, 0);
+        return Value::null();
+    case Type::Kind::Null: return Value::null();
+    case Type::Kind::Struct: {
+        std::vector<Value> fields;
+        for (const auto& f : type->structInfo->fields) fields.push_back(defaultValue(f.type));
+        return Value::aggregate(type->name, std::move(fields), type->structInfo->fieldNames);
+    }
+    case Type::Kind::Array: {
+        std::vector<Value> elems(static_cast<size_t>(type->arraySize), defaultValue(type->elem));
+        return Value::aggregate(type->name, std::move(elems));
+    }
+    case Type::Kind::Vector: return Value::aggregate(type->name, {});
+    case Type::Kind::Function: return Value::function(-1);
+    default: return Value();
+    }
+}
+
+Value convertValue(const Value& v, const TypeRef& to) {
+    if (!to) return v;
+    using K = Type::Kind;
+    switch (to->kind) {
+    case K::Int: return v.isNumeric() || v.kind() == Value::Kind::Enum ? Value::fromInt(v.asInt()) : v;
+    case K::Double: return v.isNumeric() || v.kind() == Value::Kind::Enum ? Value::fromDouble(v.asDouble()) : v;
+    case K::Bool: return Value::fromBool(v.asBool());
+    case K::Char: return v.isNumeric() ? Value::fromChar(v.asChar()) : v;
+    case K::Enum:
+        if (v.kind() == Value::Kind::Enum) return v;
+        if (v.isNumeric()) return Value::enumValue(to->name, v.asInt());
+        return v;
+    case K::Pointer:
+        if (to->isHostPointer()) {
+            if (v.kind() == Value::Kind::Pointer) return Value::object(to->elem->name, 0);
+            return v;
+        }
+        return v;
+    case K::HostClass:
+        if (v.kind() == Value::Kind::Pointer) return Value::object(to->name, 0);
+        return v;
+    case K::Vector:
+        if (v.kind() == Value::Kind::Aggregate && to->elem) {
+            Value copy = v;
+            for (auto& e : copy.elements()) e = convertValue(e, to->elem);
+            return copy;
+        }
+        return v;
+    default: return v;
+    }
+}
+
+RunResult execute(const CompiledProgram& program, const std::string& entry, std::vector<Value> args, HostApi& host,
+                  const RunLimits& limits) {
+    Interpreter interp(program, host, limits);
+    return interp.run(entry, std::move(args));
+}
+
+} // namespace cpplite::detail

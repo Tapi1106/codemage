@@ -1,0 +1,1537 @@
+#include "sema.hpp"
+
+#include <algorithm>
+#include <map>
+#include <optional>
+#include <set>
+
+namespace cpplite::detail {
+
+namespace {
+
+// ================================================================ feature flagy
+
+enum class Feature { Conditions, Loops, Functions, Strings, Arrays, References, Pointers, Classes, Templates, Lambdas };
+
+struct FeatureInfo {
+    const char* key;
+    Text message;
+    Text hint;
+};
+
+const FeatureInfo& featureInfo(Feature f) {
+    static const FeatureInfo table[] = {
+        {"conditions", {"Podmínky ještě neovládáš.", "You have not learned conditions yet."},
+         {"Najdi Strážkyni Podmínek v Lese Podmínek.", "Find the Keeper of Conditions in the Forest of Conditions."}},
+        {"loops", {"Cykly ještě neovládáš.", "You have not learned loops yet."},
+         {"Najdi Mistra Cyklů v Horách Opakování.", "Find the Master of Loops in the Mountains of Repetition."}},
+        {"functions", {"Vlastní funkce ještě neovládáš.", "You have not learned your own functions yet."},
+         {"Navštiv Archiváře v Knihovně Funkcí.", "Visit the Archivist in the Library of Functions."}},
+        {"strings", {"Řetězce a znaky ještě neovládáš.", "You have not learned strings yet."},
+         {"Prozkoumej Bažinu Polí.", "Explore the Swamp of Arrays."}},
+        {"arrays", {"Pole a vektory ještě neovládáš.", "You have not learned arrays and vectors yet."},
+         {"Prozkoumej Bažinu Polí.", "Explore the Swamp of Arrays."}},
+        {"references", {"Vlastní reference ještě neovládáš.", "You have not learned references yet."},
+         {"Sestup do Propasti Ukazatelů.", "Descend into the Abyss of Pointers."}},
+        {"pointers", {"Ukazatele ještě neovládáš.", "You have not learned pointers yet."},
+         {"Sestup do Propasti Ukazatelů.", "Descend into the Abyss of Pointers."}},
+        {"classes", {"Struktury a třídy ještě neovládáš.", "You have not learned structs and classes yet."},
+         {"Vydej se do Citadely Tříd.", "Travel to the Citadel of Classes."}},
+        {"templates", {"Šablony ještě neovládáš.", "You have not learned templates yet."},
+         {"Vystoupej na Věž Šablon.", "Climb the Tower of Templates."}},
+        {"lambdas", {"Lambdy a algoritmy ještě neovládáš.", "You have not learned lambdas yet."},
+         {"Vystoupej na Věž Šablon.", "Climb the Tower of Templates."}},
+    };
+    return table[static_cast<int>(f)];
+}
+
+bool enabled(const FeatureFlags& flags, Feature f) {
+    switch (f) {
+    case Feature::Conditions: return flags.conditions;
+    case Feature::Loops: return flags.loops;
+    case Feature::Functions: return flags.functions;
+    case Feature::Strings: return flags.strings;
+    case Feature::Arrays: return flags.arrays;
+    case Feature::References: return flags.references;
+    case Feature::Pointers: return flags.pointers;
+    case Feature::Classes: return flags.classes;
+    case Feature::Templates: return flags.templates;
+    case Feature::Lambdas: return flags.lambdas;
+    }
+    return false;
+}
+
+// ================================================================ pomocné
+
+int editDistance(const std::string& a, const std::string& b) {
+    std::vector<int> prev(b.size() + 1), cur(b.size() + 1);
+    for (size_t j = 0; j <= b.size(); ++j) prev[j] = static_cast<int>(j);
+    for (size_t i = 1; i <= a.size(); ++i) {
+        cur[0] = static_cast<int>(i);
+        for (size_t j = 1; j <= b.size(); ++j) {
+            int sub = prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
+            cur[j] = std::min({prev[j] + 1, cur[j - 1] + 1, sub});
+        }
+        std::swap(prev, cur);
+    }
+    return prev[b.size()];
+}
+
+std::string closest(const std::string& name, const std::vector<std::string>& candidates) {
+    std::string best;
+    int bestDist = std::max(1, static_cast<int>(name.size()) / 3) + 1;
+    for (const auto& c : candidates) {
+        int d = editDistance(name, c);
+        if (d < bestDist) {
+            bestDist = d;
+            best = c;
+        }
+    }
+    return best;
+}
+
+std::string q(const std::string& s) { return "'" + s + "'"; }
+
+std::string exprText(const Expr& e) {
+    if (e.kind == ExprKind::Name) return static_cast<const NameExpr&>(e).full();
+    if (e.kind == ExprKind::This) return "this";
+    return "…";
+}
+
+struct Symbol {
+    TypeRef type;
+    int slot = -1;
+    bool global = false;
+    bool isRef = false;
+    bool isConst = false;
+    Value constant;      // Void = není konstanta
+};
+
+// ================================================================ analyzátor
+
+class Analyzer {
+public:
+    Analyzer(CompiledProgram& prog, std::vector<Diagnostic>& diags)
+        : prog_(prog), t_(prog.types), api_(prog.api), diags_(diags), lang_(prog.language), flags_(prog.flags) {}
+
+    void run();
+
+private:
+    struct FnCtx {
+        FunctionDecl* fn = nullptr;
+        int nextSlot = 0;
+        int maxSlot = 0;
+        int loopDepth = 0;
+        int switchDepth = 0;
+        TypeRef returnType;
+        bool deduceReturn = false;
+    };
+
+    // ------------------------------------------------------------ hlášení
+    void error(SourceLoc loc, const std::string& code, Text msg, Text hint = {}) {
+        diags_.push_back(makeDiagnostic(lang_, loc, code, msg, hint));
+        ++errors_;
+    }
+    void warning(SourceLoc loc, const std::string& code, Text msg, Text hint = {}) {
+        diags_.push_back(makeDiagnostic(lang_, loc, code, msg, hint, Severity::Warning));
+    }
+    bool require(Feature f, SourceLoc loc) {
+        if (enabled(flags_, f)) return true;
+        const FeatureInfo& info = featureInfo(f);
+        if (reportedFeatures_.insert(info.key).second)
+            error(loc, std::string("feature_locked.") + info.key, info.message, info.hint);
+        else
+            ++errors_;
+        return false;
+    }
+    void notImplemented(SourceLoc loc, const char* what) {
+        error(loc, "not_implemented",
+              {std::string("'") + what + "' zatím interpret nepodporuje", std::string("'") + what + "' is not supported yet"});
+    }
+
+    // ------------------------------------------------------------ scopes
+    void pushScope() { scopes_.emplace_back(); }
+    void popScope() { scopes_.pop_back(); }
+    const Symbol* lookup(const std::string& name) const {
+        for (auto it = scopes_.rbegin(); it != scopes_.rend(); ++it) {
+            auto f = it->find(name);
+            if (f != it->end()) return &f->second;
+        }
+        return nullptr;
+    }
+    Symbol* declare(const std::string& name, SourceLoc loc, Symbol sym) {
+        auto& scope = scopes_.back();
+        if (scope.count(name)) {
+            error(loc, "redeclared", {"proměnná " + q(name) + " už je v tomto bloku deklarovaná",
+                                      "variable " + q(name) + " is already declared in this scope"},
+                  {"Použij jiné jméno, nebo odstraň typ a jen přiřaď hodnotu: " + name + " = …;",
+                   "Use a different name, or drop the type to just assign: " + name + " = …;"});
+            return &scope[name];
+        }
+        if (sym.global) {
+            sym.slot = prog_.globalCount++;
+        } else {
+            sym.slot = ctx_->nextSlot++;
+            ctx_->maxSlot = std::max(ctx_->maxSlot, ctx_->nextSlot);
+        }
+        return &(scope[name] = std::move(sym));
+    }
+    std::vector<std::string> visibleNames() const {
+        std::vector<std::string> names;
+        for (const auto& s : scopes_)
+            for (const auto& [n, sym] : s) names.push_back(n);
+        for (const auto& [n, fns] : prog_.functionsByName) names.push_back(n);
+        return names;
+    }
+
+    // ------------------------------------------------------------ typy
+    TypeRef resolveType(const TypeSpec& spec, bool isParam = false);
+    bool isApiRefType(const TypeRef& t) const {
+        return t->kind == Type::Kind::HostClass || (t->kind == Type::Kind::Struct && t->structInfo->builtin);
+    }
+    TypeRef promote(const TypeRef& a) const {
+        return a->kind == Type::Kind::Double ? t_.doubleType() : t_.intType();
+    }
+    TypeRef common(const TypeRef& a, const TypeRef& b) const {
+        return (a->kind == Type::Kind::Double || b->kind == Type::Kind::Double) ? t_.doubleType() : t_.intType();
+    }
+    bool isVec2(const TypeRef& t) const { return t == api_.vec2; }
+
+    // ------------------------------------------------------------ výrazy
+    TypeRef check(Expr& e);
+    TypeRef checkName(NameExpr& n);
+    TypeRef checkUnary(UnaryExpr& u);
+    TypeRef checkBinary(BinaryExpr& b);
+    TypeRef binaryResult(Op op, const TypeRef& l, const TypeRef& r, SourceLoc loc, bool report);
+    TypeRef checkAssign(AssignExpr& a);
+    TypeRef checkConditional(ConditionalExpr& c);
+    TypeRef checkCall(CallExpr& c);
+    TypeRef checkMemberCall(CallExpr& c, MemberExpr& m);
+    TypeRef checkMember(MemberExpr& m);
+    TypeRef checkCast(CastExpr& c);
+    TypeRef checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc);
+    void checkArgsAgainst(std::vector<ExprPtr>& args, const std::vector<TypeRef>& params, const std::string& fnName,
+                          SourceLoc loc);
+    void reportUndeclared(const NameExpr& n, bool asFunction);
+
+    void checkInit(ExprPtr& init, const TypeRef& target, SourceLoc loc);
+    void checkInitList(InitListExpr& list, const TypeRef& target);
+    void checkConversion(Expr& e, const TypeRef& to, SourceLoc loc);
+    void checkCondition(Expr& e);
+    bool requireLValue(Expr& e, SourceLoc loc);
+    std::optional<Value> constEval(const Expr& e) const;
+
+    // ------------------------------------------------------------ příkazy
+    void checkStmt(Stmt& s);
+    void checkSubStmt(Stmt& s) {
+        pushScope();
+        int start = ctx_->nextSlot;
+        checkStmt(s);
+        ctx_->nextSlot = start;
+        popScope();
+    }
+    void checkBlock(BlockStmt& b, bool newScope);
+    void checkDecl(DeclStmt& d, bool global);
+    void checkFunctionBody(FunctionDecl& fn);
+    bool canFallThrough(const Stmt& s) const;
+
+    void registerFunctions();
+
+    CompiledProgram& prog_;
+    TypeTable& t_;
+    const StandardApi& api_;
+    std::vector<Diagnostic>& diags_;
+    Language lang_;
+    const FeatureFlags& flags_;
+    std::set<std::string> reportedFeatures_;
+    std::vector<std::map<std::string, Symbol>> scopes_;
+    FnCtx* ctx_ = nullptr;
+    int errors_ = 0;
+};
+
+// ================================================================ typy
+
+TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
+    TypeRef base;
+    const std::string& n = spec.name;
+    bool usingStd = prog_.unit->usingNamespaceStd;
+    if (n == "int") base = t_.intType();
+    else if (n == "double") base = t_.doubleType();
+    else if (n == "bool") base = t_.boolType();
+    else if (n == "void") base = t_.voidType();
+    else if (n == "auto") return nullptr;   // dedukuje se z inicializátoru
+    else if (n == "char") {
+        require(Feature::Strings, spec.loc);
+        base = t_.charType();
+    } else if (n == "std::string" || (n == "string" && usingStd)) {
+        require(Feature::Strings, spec.loc);
+        base = t_.stringType();
+    } else if (n == "std::vector" || (n == "vector" && usingStd)) {
+        require(Feature::Arrays, spec.loc);
+        if (spec.templateArgs.size() != 1) {
+            error(spec.loc, "bad_type", {"std::vector potřebuje typ prvků, např. std::vector<int>",
+                                         "std::vector needs an element type, e.g. std::vector<int>"});
+            return t_.error();
+        }
+        TypeRef elem = resolveType(spec.templateArgs[0]);
+        if (!elem || elem->isError()) return t_.error();
+        base = t_.vectorOf(elem);
+    } else if (n == "std::function" || (n == "function" && usingStd)) {
+        require(Feature::Lambdas, spec.loc);
+        if (spec.templateArgs.empty()) return t_.error();
+        TypeRef ret = resolveType(spec.templateArgs[0]);
+        std::vector<TypeRef> params;
+        for (const auto& p : spec.funcParams) params.push_back(resolveType(p, true));
+        if (!ret) return t_.error();
+        for (auto& p : params)
+            if (!p) return t_.error();
+        base = t_.functionType(ret, params);
+    } else if (TypeRef named = t_.findNamed(n)) {
+        base = named;
+    } else {
+        std::vector<std::string> candidates = {"int", "double", "bool", "void", "auto", "char", "std::string",
+                                               "std::vector"};
+        for (const auto& name : standardTypeNames()) candidates.push_back(name);
+        std::string best = closest(n, candidates);
+        if (n == "string" || n == "vector")
+            best = "std::" + n;
+        error(spec.loc, "unknown_type", {"neznámý typ " + q(n), "unknown type " + q(n)},
+              best.empty() ? Text{} : Text{"Nemyslel jsi " + q(best) + "?", "Did you mean " + q(best) + "?"});
+        return t_.error();
+    }
+
+    TypeRef result = base;
+    for (int i = 0; i < spec.pointerDepth; ++i) {
+        bool hostHandle = i == 0 && spec.pointerDepth == 1 && base->kind == Type::Kind::HostClass;
+        if (!hostHandle) require(Feature::Pointers, spec.loc);
+        result = t_.pointerTo(result);
+    }
+    if (spec.isRef && !(isParam && spec.pointerDepth == 0 && isApiRefType(base))) require(Feature::References, spec.loc);
+    if (result->kind == Type::Kind::Void && spec.pointerDepth == 0 && spec.isRef) return t_.error();
+    return result;
+}
+
+// ================================================================ registrace
+
+void Analyzer::registerFunctions() {
+    int nonTemplate = 0;
+    for (auto& fnPtr : prog_.unit->functions) {
+        FunctionDecl& fn = *fnPtr;
+        if (!fn.templateParams.empty()) {
+            if (require(Feature::Templates, fn.loc)) notImplemented(fn.loc, "template");
+            continue;
+        }
+        ++nonTemplate;
+        if (nonTemplate > 1) require(Feature::Functions, fn.loc);
+        if (fn.returnSpec.isRef) error(fn.returnSpec.loc, "unsupported",
+                                       {"vracení referencí není podporované", "returning references is not supported"});
+        if (fn.returnSpec.isAuto()) {
+            fn.returnType = nullptr;
+        } else {
+            fn.returnType = resolveType(fn.returnSpec);
+        }
+        for (auto& p : fn.params) {
+            p.type = resolveType(p.typeSpec, true);
+            if (!p.type) {
+                error(p.typeSpec.loc, "auto_param", {"parametr nemůže mít typ auto", "a parameter cannot be auto"});
+                p.type = t_.error();
+            }
+            if (p.type->kind == Type::Kind::Void) {
+                error(p.typeSpec.loc, "void_param", {"parametr nemůže mít typ void", "a parameter cannot be void"});
+                p.type = t_.error();
+            }
+            p.isConst = p.typeSpec.isConst;
+            p.isRef = p.typeSpec.isRef;
+        }
+        auto& overloads = prog_.functionsByName[fn.name];
+        for (FunctionDecl* other : overloads) {
+            bool same = other->params.size() == fn.params.size();
+            for (size_t i = 0; same && i < fn.params.size(); ++i) same = other->params[i].type == fn.params[i].type;
+            if (same) {
+                error(fn.loc, "duplicate_function",
+                      {"funkce " + q(fn.name) + " se stejnými parametry už existuje (řádek " + std::to_string(other->loc.line) + ")",
+                       "function " + q(fn.name) + " with the same parameters already exists (line " +
+                           std::to_string(other->loc.line) + ")"});
+                break;
+            }
+        }
+        fn.id = static_cast<int>(prog_.functionsById.size());
+        prog_.functionsById.push_back(&fn);
+        overloads.push_back(&fn);
+    }
+}
+
+void Analyzer::run() {
+    for (auto& e : prog_.unit->enums)
+        if (require(Feature::Classes, e->loc)) notImplemented(e->loc, "enum");
+    for (auto& s : prog_.unit->structs)
+        if (require(Feature::Classes, s->loc)) notImplemented(s->loc, s->isClass ? "class" : "struct");
+
+    registerFunctions();
+
+    pushScope();   // globální scope
+    FnCtx globalCtx;
+    ctx_ = &globalCtx;
+    for (auto& g : prog_.unit->globals) checkDecl(*g, true);
+    ctx_ = nullptr;
+
+    for (FunctionDecl* fn : std::vector<FunctionDecl*>(prog_.functionsById)) checkFunctionBody(*fn);
+    popScope();
+
+    std::stable_sort(diags_.begin(), diags_.end(), [](const Diagnostic& a, const Diagnostic& b) {
+        return a.line != b.line ? a.line < b.line : a.col < b.col;
+    });
+    prog_.ok = errors_ == 0;
+}
+
+void Analyzer::checkFunctionBody(FunctionDecl& fn) {
+    if (fn.analyzed || !fn.body) return;
+    fn.analyzed = true;
+    FnCtx ctx;
+    ctx.fn = &fn;
+    ctx.returnType = fn.returnType;
+    ctx.deduceReturn = fn.returnType == nullptr;
+    FnCtx* saved = ctx_;
+    ctx_ = &ctx;
+    for (auto& p : fn.params)
+        if (p.defaultValue && !p.type->isError()) checkInit(p.defaultValue, p.type, p.defaultValue->loc);
+    pushScope();
+    for (auto& p : fn.params) {
+        Symbol s;
+        s.type = p.type;
+        s.isRef = p.isRef && p.type->kind != Type::Kind::HostClass;
+        s.isConst = p.isConst;
+        if (p.name.empty()) {
+            p.slot = ctx.nextSlot++;
+            ctx.maxSlot = ctx.nextSlot;
+            continue;
+        }
+        p.slot = declare(p.name, p.loc, s)->slot;
+    }
+    checkBlock(*fn.body, false);
+    popScope();
+    if (ctx.deduceReturn && !ctx.returnType) ctx.returnType = t_.voidType();
+    fn.returnType = ctx.returnType;
+    fn.frameSize = ctx.maxSlot;
+    if (fn.returnType && fn.returnType->kind != Type::Kind::Void && !fn.returnType->isError() &&
+        canFallThrough(*fn.body)) {
+        SourceLoc end = fn.loc;
+        warning(end, "missing_return",
+                {"funkce " + q(fn.name) + " nemusí vždy vrátit hodnotu", "function " + q(fn.name) + " might not return a value"},
+                {"Na konci funkce chybí return – když se k němu kód dostane, kouzlo selže.",
+                 "A return is missing at the end – if the code gets there, the spell fails."});
+    }
+    ctx_ = saved;
+}
+
+bool Analyzer::canFallThrough(const Stmt& s) const {
+    switch (s.kind) {
+    case StmtKind::Return: return false;
+    case StmtKind::Block: {
+        for (const auto& st : static_cast<const BlockStmt&>(s).body)
+            if (!canFallThrough(*st)) return false;
+        return true;
+    }
+    case StmtKind::If: {
+        const auto& i = static_cast<const IfStmt&>(s);
+        return !i.otherwise || canFallThrough(*i.then) || canFallThrough(*i.otherwise);
+    }
+    case StmtKind::While: {
+        const auto& w = static_cast<const WhileStmt&>(s);
+        auto c = constEval(*w.cond);
+        return !(c && c->asBool());   // while(true) bez break – zjednodušeně
+    }
+    case StmtKind::For: {
+        const auto& f = static_cast<const ForStmt&>(s);
+        return f.cond != nullptr;
+    }
+    default: return true;
+    }
+}
+
+// ================================================================ příkazy
+
+void Analyzer::checkBlock(BlockStmt& b, bool newScope) {
+    if (newScope) pushScope();
+    int start = ctx_->nextSlot;
+    b.firstSlot = start;
+    for (auto& s : b.body) checkStmt(*s);
+    b.endSlot = ctx_->nextSlot;
+    if (newScope) {
+        ctx_->nextSlot = start;
+        popScope();
+    }
+}
+
+void Analyzer::checkStmt(Stmt& s) {
+    switch (s.kind) {
+    case StmtKind::Block: checkBlock(static_cast<BlockStmt&>(s), true); break;
+    case StmtKind::Expr: check(*static_cast<ExprStmt&>(s).expr); break;
+    case StmtKind::Decl: checkDecl(static_cast<DeclStmt&>(s), false); break;
+    case StmtKind::Empty: break;
+    case StmtKind::Return: {
+        auto& r = static_cast<ReturnStmt&>(s);
+        if (ctx_->deduceReturn && !ctx_->returnType) {
+            if (r.value) {
+                TypeRef t = check(*r.value);
+                ctx_->returnType = t->kind == Type::Kind::Null ? t_.error() : t;
+            } else {
+                ctx_->returnType = t_.voidType();
+            }
+            if (ctx_->fn) ctx_->fn->returnType = ctx_->returnType;
+            break;
+        }
+        TypeRef rt = ctx_->returnType ? ctx_->returnType : t_.error();
+        if (rt->kind == Type::Kind::Void) {
+            if (r.value) {
+                check(*r.value);
+                error(r.value->loc, "return_value_in_void",
+                      {"funkce typu void nemůže vracet hodnotu", "a void function cannot return a value"},
+                      {"Použij jen 'return;' nebo změň návratový typ funkce.", "Use just 'return;' or change the return type."});
+            }
+        } else if (!r.value) {
+            if (!rt->isError())
+                error(s.loc, "return_missing_value", {"funkce musí vrátit hodnotu typu " + q(rt->name),
+                                                      "the function must return a value of type " + q(rt->name)});
+        } else {
+            checkInit(r.value, rt, r.value->loc);
+        }
+        break;
+    }
+    case StmtKind::If: {
+        auto& i = static_cast<IfStmt&>(s);
+        require(Feature::Conditions, s.loc);
+        checkCondition(*i.cond);
+        checkSubStmt(*i.then);
+        if (i.otherwise) checkSubStmt(*i.otherwise);
+        break;
+    }
+    case StmtKind::Switch: {
+        auto& sw = static_cast<SwitchStmt&>(s);
+        require(Feature::Conditions, s.loc);
+        TypeRef ct = check(*sw.cond);
+        if (!ct->isError() && !ct->isIntegral() && ct->kind != Type::Kind::Enum)
+            error(sw.cond->loc, "bad_switch", {"switch funguje jen s celými čísly a výčty, ne s " + q(ct->name),
+                                               "switch only works with integers and enums, not " + q(ct->name)});
+        ctx_->switchDepth++;
+        std::vector<Value> seen;
+        bool seenDefault = false;
+        pushScope();
+        int start = ctx_->nextSlot;
+        sw.body->firstSlot = start;
+        for (auto& st : sw.body->body) {
+            if (st->kind == StmtKind::Case) {
+                auto& c = static_cast<CaseStmt&>(*st);
+                if (!c.value) {
+                    if (seenDefault) error(c.loc, "duplicate_case", {"switch má dvě větve default", "switch has two default labels"});
+                    seenDefault = true;
+                    continue;
+                }
+                TypeRef vt = check(*c.value);
+                auto v = constEval(*c.value);
+                if (!v) {
+                    error(c.value->loc, "case_not_constant", {"hodnota za 'case' musí být konstanta",
+                                                              "the value after 'case' must be a constant"});
+                    continue;
+                }
+                if (!ct->isError() && !vt->isError() && conversionCost(vt, ct) < 0)
+                    error(c.value->loc, "type_mismatch", {"case " + q(vt->name) + " neodpovídá typu " + q(ct->name),
+                                                          "case " + q(vt->name) + " does not match " + q(ct->name)});
+                for (const auto& o : seen)
+                    if (o == *v) error(c.value->loc, "duplicate_case", {"tato hodnota case už ve switchi je",
+                                                                        "this case value is already used"});
+                seen.push_back(*v);
+                c.constant = *v;
+            } else {
+                checkStmt(*st);
+            }
+        }
+        sw.body->endSlot = ctx_->nextSlot;
+        ctx_->nextSlot = start;
+        popScope();
+        ctx_->switchDepth--;
+        break;
+    }
+    case StmtKind::Case:
+        error(s.loc, "case_outside", {"'case' mimo switch", "'case' outside of switch"});
+        break;
+    case StmtKind::While:
+    case StmtKind::DoWhile: {
+        auto& w = static_cast<WhileStmt&>(s);
+        require(Feature::Loops, s.loc);
+        ctx_->loopDepth++;
+        if (s.kind == StmtKind::While) checkCondition(*w.cond);
+        checkSubStmt(*w.body);
+        if (s.kind == StmtKind::DoWhile) checkCondition(*w.cond);
+        ctx_->loopDepth--;
+        break;
+    }
+    case StmtKind::For: {
+        auto& f = static_cast<ForStmt&>(s);
+        require(Feature::Loops, s.loc);
+        pushScope();
+        int start = ctx_->nextSlot;
+        f.firstSlot = start;
+        if (f.init) checkStmt(*f.init);
+        if (f.cond) checkCondition(*f.cond);
+        if (f.step) check(*f.step);
+        ctx_->loopDepth++;
+        checkSubStmt(*f.body);
+        ctx_->loopDepth--;
+        f.endSlot = ctx_->nextSlot;
+        ctx_->nextSlot = start;
+        popScope();
+        break;
+    }
+    case StmtKind::RangeFor: {
+        require(Feature::Loops, s.loc);
+        if (require(Feature::Arrays, s.loc)) notImplemented(s.loc, "range-based for");
+        break;
+    }
+    case StmtKind::Break:
+        if (ctx_->loopDepth == 0 && ctx_->switchDepth == 0)
+            error(s.loc, "break_outside", {"'break' může být jen v cyklu nebo ve switchi",
+                                           "'break' can only be used inside a loop or switch"});
+        break;
+    case StmtKind::Continue:
+        if (ctx_->loopDepth == 0)
+            error(s.loc, "continue_outside", {"'continue' může být jen v cyklu", "'continue' can only be used inside a loop"});
+        break;
+    }
+}
+
+void Analyzer::checkDecl(DeclStmt& d, bool global) {
+    for (auto& dec : d.declarators) {
+        TypeSpec spec = d.typeSpec;
+        spec.pointerDepth += dec.pointerDepth;
+        spec.isRef = dec.isRefDecl;
+        bool isConst = spec.isConst;
+        TypeRef type = spec.isAuto() ? nullptr : resolveType(spec);
+        if (spec.isRef && type) { /* reference – feature zkontroloval resolveType */ }
+        if (!dec.arrayDims.empty() || dec.arrayDimOmitted) {
+            if (require(Feature::Arrays, dec.loc)) notImplemented(dec.loc, "pole");
+            type = t_.error();
+        }
+        if (type && type->kind == Type::Kind::Void) {
+            error(dec.loc, "void_variable", {"proměnná nemůže mít typ void", "a variable cannot have type void"});
+            type = t_.error();
+        }
+        if (!type) {   // auto
+            if (!dec.init) {
+                error(dec.loc, "auto_uninit", {"proměnná typu auto potřebuje počáteční hodnotu",
+                                               "an auto variable needs an initializer"});
+                type = t_.error();
+            } else if (dec.init->kind == ExprKind::InitList) {
+                error(dec.init->loc, "auto_init_list", {"auto nejde odvodit ze {…}", "auto cannot be deduced from {…}"});
+                type = t_.error();
+            } else {
+                type = check(*dec.init);
+                if (type->kind == Type::Kind::Null || type->kind == Type::Kind::Void) {
+                    error(dec.init->loc, "auto_bad", {"z tohoto výrazu nejde odvodit typ", "cannot deduce a type from this"});
+                    type = t_.error();
+                }
+            }
+        } else if (dec.init) {
+            if (spec.isRef) {
+                check(*dec.init);
+                if (!dec.init->lvalue && !isConst)
+                    error(dec.init->loc, "ref_needs_lvalue", {"reference musí odkazovat na proměnnou",
+                                                              "a reference must refer to a variable"});
+                else if (!type->isError() && !dec.init->type->isError() && dec.init->type != type)
+                    error(dec.init->loc, "type_mismatch", {"reference typu " + q(type->name) + " nemůže odkazovat na " +
+                                                               q(dec.init->type->name),
+                                                           "a reference of type " + q(type->name) + " cannot bind to " +
+                                                               q(dec.init->type->name)});
+            } else {
+                checkInit(dec.init, type, dec.init->loc);
+            }
+        } else if (dec.hasCtorArgs) {
+            checkConstruct(type, dec.ctorArgs, dec.loc);
+        } else {
+            if (spec.isRef)
+                error(dec.loc, "ref_uninit", {"reference musí být hned inicializovaná", "a reference must be initialized"});
+            if (isConst)
+                error(dec.loc, "const_uninit", {"konstanta " + q(dec.name) + " musí mít počáteční hodnotu",
+                                                "constant " + q(dec.name) + " must be initialized"});
+            else if (!global && type->isScalar() && !type->isError())
+                warning(dec.loc, "uninitialized",
+                        {"proměnná " + q(dec.name) + " nemá počáteční hodnotu", "variable " + q(dec.name) + " is not initialized"},
+                        {"Ve skutečném C++ by obsahovala náhodné „smetí“. Tady má hodnotu 0, ale raději napiš = 0.",
+                         "In real C++ it would contain random garbage. Here it is 0, but better write = 0."});
+        }
+        Symbol sym;
+        sym.type = type;
+        sym.global = global;
+        sym.isRef = spec.isRef;
+        sym.isConst = isConst;
+        if (isConst && dec.init && type->isArithmetic())
+            if (auto v = constEval(*dec.init)) sym.constant = *v;
+        Symbol* s = declare(dec.name, dec.loc, std::move(sym));
+        dec.type = type;
+        dec.isRef = spec.isRef;
+        dec.isConst = isConst;
+        dec.isGlobal = global;
+        dec.slot = s->slot;
+    }
+}
+
+// ================================================================ konverze a inicializace
+
+void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
+    const TypeRef& from = e.type;
+    if (!from || !to || from->isError() || to->isError()) return;
+    if (conversionCost(from, to) < 0) {
+        Text hint;
+        if (from == api_.vec2 && to->isArithmetic())
+            hint = {"Vec2 má dvě složky – chceš .x, .y nebo .length()?", "Vec2 has two parts – did you want .x, .y or .length()?"};
+        else if (from->kind == Type::Kind::Int && to->kind == Type::Kind::Enum)
+            hint = {"Použij hodnotu výčtu, např. " + to->name + "::" + to->enumInfo->values[1],
+                    "Use an enum value, e.g. " + to->name + "::" + to->enumInfo->values[1]};
+        else if (from->kind == Type::Kind::Null)
+            hint = {"nullptr jde přiřadit jen ukazateli.", "nullptr can only be assigned to a pointer."};
+        error(loc, "type_mismatch", {"nelze převést " + q(from->name) + " na " + q(to->name),
+                                     "cannot convert " + q(from->name) + " to " + q(to->name)},
+              hint);
+        return;
+    }
+    if (from->kind == Type::Kind::Double && (to->kind == Type::Kind::Int || to->kind == Type::Kind::Char))
+        warning(loc, "narrowing", {"převod double na int zahodí desetinnou část", "converting double to int drops the fraction"},
+                {"Pokud je to záměr, napiš static_cast<int>(…).", "If that is intended, write static_cast<int>(…)."});
+    if (to->kind == Type::Kind::Double && e.kind == ExprKind::Binary) {
+        const auto& b = static_cast<const BinaryExpr&>(e);
+        if (b.op == Op::Div && b.lhs->type && b.rhs->type && b.lhs->type->isIntegral() && b.rhs->type->isIntegral())
+            warning(loc, "integer_division", {"dělení dvou celých čísel je celočíselné – desetinná část se ztratí",
+                                              "dividing two integers is integer division – the fraction is lost"},
+                    {"Napiš aspoň jedno číslo jako double: 1.0 / 2 nebo static_cast<double>(a) / b.",
+                     "Make one operand a double: 1.0 / 2 or static_cast<double>(a) / b."});
+    }
+}
+
+void Analyzer::checkInit(ExprPtr& init, const TypeRef& target, SourceLoc loc) {
+    if (init->kind == ExprKind::InitList) {
+        checkInitList(static_cast<InitListExpr&>(*init), target);
+        return;
+    }
+    check(*init);
+    checkConversion(*init, target, loc);
+}
+
+void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
+    list.type = target;
+    if (target->isError()) {
+        for (auto& e : list.elements)
+            if (e->kind != ExprKind::InitList) check(*e);
+        return;
+    }
+    if (target->kind == Type::Kind::Struct) {
+        const StructInfo& s = *target->structInfo;
+        if (list.elements.size() > s.fields.size()) {
+            error(list.loc, "too_many_init", {"příliš mnoho hodnot pro " + q(s.name), "too many values for " + q(s.name)});
+            return;
+        }
+        for (size_t i = 0; i < list.elements.size(); ++i) checkInit(list.elements[i], s.fields[i].type, list.elements[i]->loc);
+        return;
+    }
+    if (target->isScalar() || target->kind == Type::Kind::String) {
+        if (list.elements.size() > 1) {
+            error(list.loc, "too_many_init", {"příliš mnoho hodnot", "too many values"});
+            return;
+        }
+        if (!list.elements.empty()) checkInit(list.elements[0], target, list.elements[0]->loc);
+        return;
+    }
+    error(list.loc, "bad_init_list", {"typ " + q(target->name) + " nejde inicializovat pomocí {…}",
+                                      "type " + q(target->name) + " cannot be initialized with {…}"});
+}
+
+void Analyzer::checkCondition(Expr& e) {
+    TypeRef t = check(e);
+    if (t->isError()) return;
+    if (!t->isScalar() && t->kind != Type::Kind::HostClass)
+        error(e.loc, "bad_condition", {"podmínka musí být pravda/nepravda, ne " + q(t->name),
+                                       "a condition must be true/false, not " + q(t->name)});
+    if (e.kind == ExprKind::Assign && static_cast<AssignExpr&>(e).op == Op::Assign)
+        warning(e.loc, "assign_in_condition", {"v podmínce je přiřazení '=' – nechtěl jsi porovnání '=='?",
+                                               "assignment '=' in a condition – did you mean comparison '=='?"});
+}
+
+bool Analyzer::requireLValue(Expr& e, SourceLoc loc) {
+    if (e.type && e.type->isError()) return false;
+    if (!e.lvalue) {
+        error(loc, "not_lvalue", {"sem nejde přiřadit – vlevo musí být proměnná", "cannot assign here – the left side must be a variable"});
+        return false;
+    }
+    if (e.isConst) {
+        error(loc, "assign_const", {"nelze měnit konstantu " + q(exprText(e)), "cannot modify constant " + q(exprText(e))},
+              {"Hodnota označená const se po vytvoření nedá změnit.", "A value marked const cannot change after creation."});
+        return false;
+    }
+    return true;
+}
+
+std::optional<Value> Analyzer::constEval(const Expr& e) const {
+    switch (e.kind) {
+    case ExprKind::IntLit:
+    case ExprKind::CharLit:
+    case ExprKind::BoolLit: return static_cast<const LiteralExpr&>(e).value;
+    case ExprKind::Name: {
+        const auto& n = static_cast<const NameExpr&>(e);
+        if (!n.constant.isVoid()) return n.constant;
+        return std::nullopt;
+    }
+    case ExprKind::Unary: {
+        const auto& u = static_cast<const UnaryExpr&>(e);
+        auto v = constEval(*u.operand);
+        if (!v || !v->isNumeric()) return std::nullopt;
+        if (u.op == Op::Neg) return Value::fromInt(-v->asInt());
+        if (u.op == Op::Plus) return Value::fromInt(v->asInt());
+        if (u.op == Op::Not) return Value::fromBool(!v->asBool());
+        return std::nullopt;
+    }
+    case ExprKind::Binary: {
+        const auto& b = static_cast<const BinaryExpr&>(e);
+        auto l = constEval(*b.lhs), r = constEval(*b.rhs);
+        if (!l || !r || !l->isNumeric() || !r->isNumeric()) return std::nullopt;
+        std::int64_t a = l->asInt(), c = r->asInt();
+        switch (b.op) {
+        case Op::Add: return Value::fromInt(static_cast<std::int32_t>(a + c));
+        case Op::Sub: return Value::fromInt(static_cast<std::int32_t>(a - c));
+        case Op::Mul: return Value::fromInt(static_cast<std::int32_t>(a * c));
+        case Op::Div: return c ? std::optional<Value>(Value::fromInt(static_cast<std::int32_t>(a / c))) : std::nullopt;
+        case Op::Mod: return c ? std::optional<Value>(Value::fromInt(static_cast<std::int32_t>(a % c))) : std::nullopt;
+        default: return std::nullopt;
+        }
+    }
+    default: return std::nullopt;
+    }
+}
+
+// ================================================================ výrazy
+
+TypeRef Analyzer::check(Expr& e) {
+    TypeRef t;
+    switch (e.kind) {
+    case ExprKind::IntLit: t = t_.intType(); break;
+    case ExprKind::DoubleLit: t = t_.doubleType(); break;
+    case ExprKind::BoolLit: t = t_.boolType(); break;
+    case ExprKind::CharLit:
+        require(Feature::Strings, e.loc);
+        t = t_.charType();
+        break;
+    case ExprKind::StringLit: t = t_.stringType(); break;
+    case ExprKind::Nullptr: t = t_.nullType(); break;
+    case ExprKind::Name: t = checkName(static_cast<NameExpr&>(e)); break;
+    case ExprKind::Unary:
+    case ExprKind::Postfix: t = checkUnary(static_cast<UnaryExpr&>(e)); break;
+    case ExprKind::Binary: t = checkBinary(static_cast<BinaryExpr&>(e)); break;
+    case ExprKind::Assign: t = checkAssign(static_cast<AssignExpr&>(e)); break;
+    case ExprKind::Conditional: t = checkConditional(static_cast<ConditionalExpr&>(e)); break;
+    case ExprKind::Call: t = checkCall(static_cast<CallExpr&>(e)); break;
+    case ExprKind::Member: t = checkMember(static_cast<MemberExpr&>(e)); break;
+    case ExprKind::Cast: t = checkCast(static_cast<CastExpr&>(e)); break;
+    case ExprKind::BraceInit: {
+        auto& b = static_cast<BraceInitExpr&>(e);
+        TypeRef type = resolveType(b.typeSpec);
+        if (!type) {
+            error(e.loc, "bad_type", {"auto tady nejde použít", "auto cannot be used here"});
+            type = t_.error();
+        }
+        t = checkConstruct(type, b.args, e.loc);
+        break;
+    }
+    case ExprKind::InitList:
+        error(e.loc, "init_list_here", {"{…} tady nejde použít – napiš typ, např. Vec2{1, 2}",
+                                        "{…} cannot be used here – write a type, e.g. Vec2{1, 2}"});
+        for (auto& el : static_cast<InitListExpr&>(e).elements)
+            if (el->kind != ExprKind::InitList) check(*el);
+        t = t_.error();
+        break;
+    case ExprKind::Index:
+        if (require(Feature::Arrays, e.loc)) notImplemented(e.loc, "[]");
+        t = t_.error();
+        break;
+    case ExprKind::Lambda:
+        if (require(Feature::Lambdas, e.loc)) notImplemented(e.loc, "lambda");
+        t = t_.error();
+        break;
+    case ExprKind::New:
+    case ExprKind::Delete:
+        if (require(Feature::Pointers, e.loc)) notImplemented(e.loc, e.kind == ExprKind::New ? "new" : "delete");
+        t = t_.error();
+        break;
+    case ExprKind::This:
+        if (require(Feature::Classes, e.loc)) notImplemented(e.loc, "this");
+        t = t_.error();
+        break;
+    }
+    e.type = t ? t : t_.error();
+    return e.type;
+}
+
+void Analyzer::reportUndeclared(const NameExpr& n, bool asFunction) {
+    const std::string name = n.full();
+    Text hint;
+    if (name == "cout" || name == "cin" || name == "endl" || name == "std::cout" || name == "std::cin" ||
+        name == "std::endl" || name == "printf") {
+        hint = {"V CodeMage se vypisuje funkcí print(…), např. print(\"hp: \", me.hp());",
+                "In CodeMage use print(…), e.g. print(\"hp: \", me.hp());"};
+    } else if (n.parts.size() == 1) {
+        for (const auto& f : api_.functions)
+            if (f.name == "std::" + name) {
+                hint = {"Funkce " + q(name) + " je ve jmenném prostoru std – napiš std::" + name,
+                        "Function " + q(name) + " lives in namespace std – write std::" + name};
+                break;
+            }
+        if (hint.empty())
+            for (TypeRef e : {api_.element, api_.event}) {
+                if (e->enumInfo->find(name) >= 0) {
+                    hint = {"Hodnoty výčtu se píšou i s jeho jménem: " + e->name + "::" + name,
+                            "Enum values are written with the enum name: " + e->name + "::" + name};
+                    break;
+                }
+            }
+        if (hint.empty()) {
+            std::vector<std::string> candidates = visibleNames();
+            for (const auto& f : api_.functions)
+                if (f.name.rfind("std::", 0) != 0) candidates.push_back(f.name);
+            std::string best = closest(name, candidates);
+            if (!best.empty()) hint = {"Nemyslel jsi " + q(best) + "?", "Did you mean " + q(best) + "?"};
+        }
+    } else if (n.parts[0] == "std") {
+        error(n.loc, "unknown_std", {q(name) + " v této hře není k dispozici", q(name) + " is not available in this game"}, hint);
+        return;
+    }
+    if (asFunction)
+        error(n.loc, "undeclared", {"neznámá funkce " + q(name), "unknown function " + q(name)}, hint);
+    else
+        error(n.loc, "undeclared", {"nedeklarovaná proměnná " + q(name), "undeclared variable " + q(name)},
+              hint.empty() ? Text{"Proměnnou je potřeba nejdřív vytvořit, např. int " + name + " = 0;",
+                                  "Declare the variable first, e.g. int " + name + " = 0;"}
+                           : hint);
+}
+
+TypeRef Analyzer::checkName(NameExpr& n) {
+    if (n.parts.size() == 1) {
+        if (const Symbol* s = lookup(n.parts[0])) {
+            n.resolved = s->global ? NameKind::Global : NameKind::Local;
+            n.slot = s->slot;
+            n.isRefSlot = s->isRef;
+            n.constant = s->constant;
+            n.lvalue = true;
+            n.isConst = s->isConst;
+            return s->type ? s->type : t_.error();
+        }
+        if (prog_.functionsByName.count(n.parts[0])) {
+            if (require(Feature::Lambdas, n.loc)) notImplemented(n.loc, "ukazatel na funkci");
+            return t_.error();
+        }
+        if (t_.findNamed(n.parts[0])) {
+            error(n.loc, "type_as_value", {q(n.parts[0]) + " je typ, ne hodnota", q(n.parts[0]) + " is a type, not a value"});
+            return t_.error();
+        }
+    } else if (n.parts.size() == 2) {
+        if (TypeRef t = t_.findNamed(n.parts[0]); t && t->kind == Type::Kind::Enum) {
+            int idx = t->enumInfo->find(n.parts[1]);
+            if (idx < 0) {
+                std::string best = closest(n.parts[1], t->enumInfo->values);
+                std::string all;
+                for (const auto& v : t->enumInfo->values) all += (all.empty() ? "" : ", ") + v;
+                error(n.loc, "unknown_enum_value",
+                      {q(n.parts[0]) + " nemá hodnotu " + q(n.parts[1]), q(n.parts[0]) + " has no value " + q(n.parts[1])},
+                      best.empty() ? Text{"Možnosti: " + all, "Options: " + all}
+                                   : Text{"Nemyslel jsi " + n.parts[0] + "::" + best + "?",
+                                          "Did you mean " + n.parts[0] + "::" + best + "?"});
+                return t_.error();
+            }
+            n.resolved = NameKind::Constant;
+            n.constant = Value::enumValue(t->name, idx);
+            return t;
+        }
+    }
+    reportUndeclared(n, false);
+    return t_.error();
+}
+
+TypeRef Analyzer::checkUnary(UnaryExpr& u) {
+    TypeRef t = check(*u.operand);
+    if (t->isError()) return t_.error();
+    auto bad = [&]() {
+        error(u.loc, "bad_operand", {"operátor " + q(opSpelling(u.op)) + " nejde použít na " + q(t->name),
+                                     "operator " + q(opSpelling(u.op)) + " cannot be applied to " + q(t->name)});
+        return t_.error();
+    };
+    switch (u.op) {
+    case Op::Neg:
+    case Op::Plus:
+        if (t->isArithmetic()) return promote(t);
+        if (u.op == Op::Neg && isVec2(t)) return t;
+        return bad();
+    case Op::Not:
+        if (t->isScalar() || t->kind == Type::Kind::HostClass) return t_.boolType();
+        return bad();
+    case Op::BitNot:
+        if (t->isIntegral()) return t_.intType();
+        return bad();
+    case Op::PreInc:
+    case Op::PreDec:
+    case Op::PostInc:
+    case Op::PostDec:
+        if (!t->isArithmetic() && !(t->kind == Type::Kind::Pointer && !t->isHostPointer())) return bad();
+        if (t->kind == Type::Kind::Bool) return bad();
+        requireLValue(*u.operand, u.loc);
+        if (u.op == Op::PreInc || u.op == Op::PreDec) {
+            u.lvalue = true;
+        }
+        return t;
+    case Op::Deref:
+        if (t->kind != Type::Kind::Pointer) {
+            error(u.loc, "deref_non_pointer", {"'*' jde použít jen na ukazatel, ne na " + q(t->name),
+                                               "'*' can only be applied to a pointer, not " + q(t->name)});
+            return t_.error();
+        }
+        if (!t->isHostPointer()) require(Feature::Pointers, u.loc);
+        u.lvalue = true;
+        return t->elem;
+    case Op::AddressOf:
+        if (!require(Feature::Pointers, u.loc)) return t_.error();
+        if (!u.operand->lvalue) {
+            error(u.loc, "address_of_rvalue", {"adresu '&' má jen proměnná", "only a variable has an address '&'"});
+            return t_.error();
+        }
+        if (t->kind == Type::Kind::HostClass) {
+            error(u.loc, "address_of_host", {"adresu herního objektu nejde získat", "cannot take the address of a game object"});
+            return t_.error();
+        }
+        return t_.pointerTo(t);
+    default: return bad();
+    }
+}
+
+TypeRef Analyzer::binaryResult(Op op, const TypeRef& l, const TypeRef& r, SourceLoc loc, bool report) {
+    using K = Type::Kind;
+    auto bad = [&]() {
+        if (report) {
+            Text hint;
+            if ((op == Op::Mod) && (l->kind == K::Double || r->kind == K::Double))
+                hint = {"Zbytek po dělení % funguje jen s celými čísly. Pro double použij std::fmod.",
+                        "Remainder % only works with integers."};
+            error(loc, "bad_operands",
+                  {"operátor " + q(opSpelling(op)) + " nejde použít na " + q(l->name) + " a " + q(r->name),
+                   "operator " + q(opSpelling(op)) + " cannot be applied to " + q(l->name) + " and " + q(r->name)},
+                  hint);
+        }
+        return t_.error();
+    };
+    switch (op) {
+    case Op::Add:
+    case Op::Sub:
+    case Op::Mul:
+    case Op::Div:
+        if (l->isArithmetic() && r->isArithmetic()) return common(l, r);
+        if (isVec2(l) && isVec2(r) && (op == Op::Add || op == Op::Sub)) return l;
+        if (isVec2(l) && r->isArithmetic() && (op == Op::Mul || op == Op::Div)) return l;
+        if (l->isArithmetic() && isVec2(r) && op == Op::Mul) return r;
+        if (op == Op::Add && l->kind == K::String && (r->kind == K::String || r->kind == K::Char)) {
+            if (report) require(Feature::Strings, loc);
+            return t_.stringType();
+        }
+        if (l->kind == K::Pointer && !l->isHostPointer() && r->isIntegral() && (op == Op::Add || op == Op::Sub)) return l;
+        if (l->kind == K::Pointer && l == r && op == Op::Sub) return t_.intType();
+        return bad();
+    case Op::Mod:
+    case Op::BitAnd:
+    case Op::BitOr:
+    case Op::BitXor:
+    case Op::Shl:
+    case Op::Shr:
+        if (l->isIntegral() && r->isIntegral()) return t_.intType();
+        return bad();
+    case Op::And:
+    case Op::Or:
+        if ((l->isScalar() || l->kind == K::HostClass) && (r->isScalar() || r->kind == K::HostClass)) return t_.boolType();
+        return bad();
+    case Op::Lt:
+    case Op::Gt:
+    case Op::Le:
+    case Op::Ge:
+        if (l->isArithmetic() && r->isArithmetic()) return t_.boolType();
+        if (l->kind == K::Enum && l == r) return t_.boolType();
+        if (l->kind == K::String && r->kind == K::String) return t_.boolType();
+        if (l->kind == K::Pointer && l == r) return t_.boolType();
+        return bad();
+    case Op::Eq:
+    case Op::Ne:
+        if (l->isArithmetic() && r->isArithmetic()) return t_.boolType();
+        if (l->kind == K::Enum && l == r) return t_.boolType();
+        if (l->kind == K::String && r->kind == K::String) return t_.boolType();
+        if (l->isPointerLike() && r->isPointerLike() &&
+            (l->kind == K::Null || r->kind == K::Null || l == r || conversionCost(l, r) >= 0 || conversionCost(r, l) >= 0))
+            return t_.boolType();
+        if (l->kind == K::HostClass && l == r) return t_.boolType();
+        if (isVec2(l) && isVec2(r)) return t_.boolType();
+        if (l->kind == K::Enum && r->isArithmetic()) {
+            if (report)
+                error(loc, "bad_operands", {"výčet " + q(l->name) + " nejde porovnat s číslem",
+                                            "enum " + q(l->name) + " cannot be compared with a number"},
+                      {"Porovnej s hodnotou výčtu, např. " + l->name + "::" + l->enumInfo->values[0],
+                       "Compare with an enum value, e.g. " + l->name + "::" + l->enumInfo->values[0]});
+            return t_.error();
+        }
+        return bad();
+    default: return bad();
+    }
+}
+
+TypeRef Analyzer::checkBinary(BinaryExpr& b) {
+    TypeRef l = check(*b.lhs);
+    TypeRef r = check(*b.rhs);
+    if (l->isError() || r->isError()) return t_.error();
+    return binaryResult(b.op, l, r, b.loc, true);
+}
+
+TypeRef Analyzer::checkAssign(AssignExpr& a) {
+    TypeRef target = check(*a.target);
+    if (a.op == Op::Assign) {
+        if (!target->isError()) checkInit(a.value, target, a.value->loc);
+        else if (a.value->kind != ExprKind::InitList) check(*a.value);
+    } else {
+        TypeRef v = check(*a.value);
+        if (!target->isError() && !v->isError()) {
+            Op bin = Op::Add;
+            switch (a.op) {
+            case Op::AddAssign: bin = Op::Add; break;
+            case Op::SubAssign: bin = Op::Sub; break;
+            case Op::MulAssign: bin = Op::Mul; break;
+            case Op::DivAssign: bin = Op::Div; break;
+            case Op::ModAssign: bin = Op::Mod; break;
+            case Op::AndAssign: bin = Op::BitAnd; break;
+            case Op::OrAssign: bin = Op::BitOr; break;
+            case Op::XorAssign: bin = Op::BitXor; break;
+            case Op::ShlAssign: bin = Op::Shl; break;
+            case Op::ShrAssign: bin = Op::Shr; break;
+            default: break;
+            }
+            TypeRef res = binaryResult(bin, target, v, a.loc, true);
+            if (!res->isError() && conversionCost(res, target) < 0)
+                error(a.loc, "type_mismatch", {"výsledek " + q(res->name) + " nejde uložit do " + q(target->name),
+                                               "result " + q(res->name) + " cannot be stored in " + q(target->name)});
+        }
+    }
+    if (!target->isError()) requireLValue(*a.target, a.loc);
+    a.lvalue = true;
+    return target;
+}
+
+TypeRef Analyzer::checkConditional(ConditionalExpr& c) {
+    require(Feature::Conditions, c.loc);
+    checkCondition(*c.cond);
+    TypeRef a = check(*c.then);
+    TypeRef b = check(*c.otherwise);
+    if (a->isError() || b->isError()) return t_.error();
+    if (a == b) {
+        c.lvalue = c.then->lvalue && c.otherwise->lvalue;
+        return a;
+    }
+    if (a->isArithmetic() && b->isArithmetic()) return common(a, b);
+    if (a->kind == Type::Kind::Null && b->kind == Type::Kind::Pointer) return b;
+    if (b->kind == Type::Kind::Null && a->kind == Type::Kind::Pointer) return a;
+    error(c.loc, "type_mismatch", {"obě větve ?: musí mít stejný typ (" + a->name + " vs. " + b->name + ")",
+                                   "both branches of ?: must have the same type (" + a->name + " vs. " + b->name + ")"});
+    return t_.error();
+}
+
+TypeRef Analyzer::checkCast(CastExpr& c) {
+    TypeRef target = resolveType(c.target);
+    TypeRef from = check(*c.operand);
+    if (!target) {
+        error(c.loc, "bad_cast", {"na auto nejde přetypovat", "cannot cast to auto"});
+        return t_.error();
+    }
+    if (target->isError() || from->isError()) return t_.error();
+    bool ok = from == target || (from->isArithmetic() && target->isArithmetic()) ||
+              (from->kind == Type::Kind::Enum && target->isArithmetic()) ||
+              (from->isArithmetic() && target->kind == Type::Kind::Enum);
+    if (!ok) {
+        error(c.loc, "bad_cast", {"nelze přetypovat " + q(from->name) + " na " + q(target->name),
+                                  "cannot cast " + q(from->name) + " to " + q(target->name)});
+        return t_.error();
+    }
+    return target;
+}
+
+TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc) {
+    if (type->isError()) {
+        for (auto& a : args)
+            if (a->kind != ExprKind::InitList) check(*a);
+        return type;
+    }
+    if (type->kind == Type::Kind::Struct) {
+        const StructInfo& s = *type->structInfo;
+        if (args.size() > s.fields.size()) {
+            error(loc, "arg_count", {q(s.name) + " má jen " + std::to_string(s.fields.size()) + " složky",
+                                     q(s.name) + " has only " + std::to_string(s.fields.size()) + " fields"});
+            return type;
+        }
+        for (size_t i = 0; i < args.size(); ++i) checkInit(args[i], s.fields[i].type, args[i]->loc);
+        return type;
+    }
+    if (type->isScalar() || type->kind == Type::Kind::String) {
+        if (args.size() > 1) {
+            error(loc, "arg_count", {"příliš mnoho hodnot pro " + q(type->name), "too many values for " + q(type->name)});
+            return type;
+        }
+        if (!args.empty()) checkInit(args[0], type, args[0]->loc);
+        return type;
+    }
+    if (type->kind == Type::Kind::HostClass) {
+        error(loc, "construct_host", {"herní objekt " + q(type->name) + " nejde vytvořit – dostaneš ho od hry",
+                                      "game object " + q(type->name) + " cannot be created – the game gives it to you"});
+        return t_.error();
+    }
+    error(loc, "bad_construct", {"typ " + q(type->name) + " takto nejde vytvořit", "type " + q(type->name) + " cannot be created this way"});
+    return t_.error();
+}
+
+void Analyzer::checkArgsAgainst(std::vector<ExprPtr>& args, const std::vector<TypeRef>& params,
+                                const std::string& fnName, SourceLoc loc) {
+    if (args.size() != params.size()) {
+        auto plural = [](size_t n) { return n == 1 ? "argument" : (n >= 2 && n <= 4 ? "argumenty" : "argumentů"); };
+        error(loc, "arg_count",
+              {q(fnName) + " čeká " + std::to_string(params.size()) + " " + plural(params.size()) + ", dostala " +
+                   std::to_string(args.size()),
+               q(fnName) + " expects " + std::to_string(params.size()) + " argument(s), got " + std::to_string(args.size())});
+        return;
+    }
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (args[i]->kind == ExprKind::InitList) {
+            checkInitList(static_cast<InitListExpr&>(*args[i]), params[i]);
+            continue;
+        }
+        const TypeRef& at = args[i]->type;
+        if (!at || at->isError() || params[i]->isError()) continue;
+        if (conversionCost(at, params[i]) < 0) {
+            Text hint;
+            if (params[i]->kind == Type::Kind::Enum)
+                hint = {"Čeká se hodnota výčtu, např. " + params[i]->name + "::" + params[i]->enumInfo->values[1],
+                        "An enum value is expected, e.g. " + params[i]->name + "::" + params[i]->enumInfo->values[1]};
+            error(args[i]->loc, "arg_type",
+                  {"argument " + std::to_string(i + 1) + " funkce " + q(fnName) + ": nelze převést " + q(at->name) +
+                       " na " + q(params[i]->name),
+                   "argument " + std::to_string(i + 1) + " of " + q(fnName) + ": cannot convert " + q(at->name) +
+                       " to " + q(params[i]->name)},
+                  hint);
+        } else {
+            checkConversion(*args[i], params[i], args[i]->loc);
+        }
+    }
+}
+
+TypeRef Analyzer::checkCall(CallExpr& c) {
+    if (c.callee->kind == ExprKind::Member) return checkMemberCall(c, static_cast<MemberExpr&>(*c.callee));
+
+    for (auto& a : c.args)
+        if (a->kind != ExprKind::InitList) check(*a);
+
+    if (c.callee->kind == ExprKind::Name) {
+        auto& n = static_cast<NameExpr&>(*c.callee);
+        const std::string name = n.full();
+        // lokální proměnná typu funkce (lambda)
+        if (n.parts.size() == 1 && lookup(name)) {
+            TypeRef t = check(n);
+            if (t->kind == Type::Kind::Function) {
+                c.target = CallTarget::FunctionValue;
+                checkArgsAgainst(c.args, t->params, name, c.loc);
+                return t->ret;
+            }
+            if (!t->isError())
+                error(n.loc, "not_callable", {q(name) + " není funkce", q(name) + " is not a function"});
+            return t_.error();
+        }
+        // uživatelské funkce
+        auto uf = n.parts.size() == 1 ? prog_.functionsByName.find(name) : prog_.functionsByName.end();
+        if (uf != prog_.functionsByName.end()) {
+            require(Feature::Functions, n.loc);
+            const auto& overloads = uf->second;
+            FunctionDecl* best = nullptr;
+            int bestCost = 1 << 30;
+            bool ambiguous = false;
+            for (FunctionDecl* f : overloads) {
+                size_t required = 0;
+                for (const auto& p : f->params)
+                    if (!p.defaultValue) ++required;
+                if (c.args.size() < required || c.args.size() > f->params.size()) continue;
+                int cost = 0;
+                bool viable = true;
+                for (size_t i = 0; i < c.args.size() && viable; ++i) {
+                    if (c.args[i]->kind == ExprKind::InitList) continue;
+                    int k = conversionCost(c.args[i]->type, f->params[i].type);
+                    if (k < 0) viable = false;
+                    cost += k;
+                }
+                if (!viable) continue;
+                if (cost < bestCost) {
+                    best = f;
+                    bestCost = cost;
+                    ambiguous = false;
+                } else if (cost == bestCost) {
+                    ambiguous = true;
+                }
+            }
+            if (!best) {
+                if (overloads.size() == 1) {
+                    FunctionDecl* f = overloads[0];
+                    std::vector<TypeRef> ps;
+                    for (const auto& p : f->params) ps.push_back(p.type);
+                    if (c.args.size() < ps.size() && c.args.size() >= [&] {
+                            size_t r = 0;
+                            for (const auto& p : f->params) r += p.defaultValue ? 0 : 1;
+                            return r;
+                        }())
+                        ps.resize(c.args.size());
+                    checkArgsAgainst(c.args, ps, name, c.loc);
+                } else {
+                    error(c.loc, "no_matching_overload", {"žádná verze funkce " + q(name) + " nesedí na tyto argumenty",
+                                                          "no overload of " + q(name) + " matches these arguments"});
+                }
+                return t_.error();
+            }
+            if (ambiguous) {
+                error(c.loc, "ambiguous_call", {"volání " + q(name) + " je nejednoznačné – sedí víc verzí funkce",
+                                                "call to " + q(name) + " is ambiguous – several overloads match"},
+                      {"Přetypuj argumenty, aby byla jasná jediná verze.", "Cast the arguments so only one overload matches."});
+                return t_.error();
+            }
+            c.target = CallTarget::User;
+            c.function = best;
+            c.argByRef.assign(c.args.size(), false);
+            for (size_t i = 0; i < c.args.size(); ++i) {
+                const Param& p = best->params[i];
+                if (c.args[i]->kind == ExprKind::InitList)
+                    checkInitList(static_cast<InitListExpr&>(*c.args[i]), p.type);
+                bool byRef = p.isRef && p.type->kind != Type::Kind::HostClass;
+                if (byRef && !p.isConst) {
+                    if (!c.args[i]->lvalue) {
+                        error(c.args[i]->loc, "ref_needs_lvalue",
+                              {"parametr " + q(p.name) + " je reference – musíš předat proměnnou, ne hodnotu",
+                               "parameter " + q(p.name) + " is a reference – pass a variable, not a value"});
+                        continue;
+                    }
+                    if (c.args[i]->isConst) {
+                        error(c.args[i]->loc, "ref_to_const", {"konstantu nejde předat jako nekonstantní referenci",
+                                                               "a constant cannot be passed as a non-const reference"});
+                        continue;
+                    }
+                    if (c.args[i]->type != p.type && !c.args[i]->type->isError()) {
+                        error(c.args[i]->loc, "arg_type", {"reference typu " + q(p.type->name) + " nemůže odkazovat na " +
+                                                               q(c.args[i]->type->name),
+                                                           "a reference of type " + q(p.type->name) + " cannot bind to " +
+                                                               q(c.args[i]->type->name)});
+                        continue;
+                    }
+                }
+                c.argByRef[i] = byRef && !p.isConst;
+                if (!c.argByRef[i] && c.args[i]->kind != ExprKind::InitList) checkConversion(*c.args[i], p.type, c.args[i]->loc);
+            }
+            if (!best->returnType) {
+                if (best->analyzed) {
+                    error(c.loc, "auto_recursion", {"návratový typ auto funkce zatím není známý", "the auto return type is not known yet"});
+                    return t_.error();
+                }
+                checkFunctionBody(*best);
+            }
+            return best->returnType ? best->returnType : t_.error();
+        }
+        // vestavěné funkce
+        std::vector<const BuiltinFunction*> builtins;
+        for (const auto& f : api_.functions) {
+            if (f.name == name || (prog_.unit->usingNamespaceStd && n.parts.size() == 1 && f.name == "std::" + name))
+                builtins.push_back(&f);
+        }
+        if (!builtins.empty()) {
+            const BuiltinFunction* best = nullptr;
+            int bestCost = 1 << 30;
+            for (const BuiltinFunction* f : builtins) {
+                if (f->variadic) {
+                    best = f;
+                    break;
+                }
+                if (f->params.size() != c.args.size()) continue;
+                int cost = 0;
+                bool viable = true;
+                for (size_t i = 0; i < c.args.size() && viable; ++i) {
+                    int k = conversionCost(c.args[i]->type, f->params[i]);
+                    if (k < 0) viable = false;
+                    cost += k;
+                }
+                if (viable && cost < bestCost) {
+                    best = f;
+                    bestCost = cost;
+                }
+            }
+            if (!best) {
+                checkArgsAgainst(c.args, builtins[0]->params, name, c.loc);
+                return t_.error();
+            }
+            if (best->needsStrings) require(Feature::Strings, c.loc);
+            if (best->variadic) {
+                for (auto& a : c.args)
+                    if (a->type && a->type->kind == Type::Kind::Void)
+                        error(a->loc, "void_arg", {"tato hodnota nic nevrací – nejde vypsat", "this returns nothing – cannot print it"});
+            } else {
+                for (size_t i = 0; i < c.args.size(); ++i) checkConversion(*c.args[i], best->params[i], c.args[i]->loc);
+            }
+            c.target = best->id == BuiltinId::Host ? CallTarget::HostFunction : CallTarget::Builtin;
+            c.builtinId = static_cast<int>(best - api_.functions.data());
+            return best->ret;
+        }
+        // konstrukce typu: Vec2(1, 2), Spell()
+        if (n.parts.size() == 1) {
+            if (TypeRef t = t_.findNamed(name)) {
+                c.target = CallTarget::Construct;
+                c.constructType = t;
+                // argumenty už jsou zkontrolované – checkConstruct je zkontroluje proti polím
+                for (size_t i = 0; i < c.args.size() && t->kind == Type::Kind::Struct; ++i) {
+                    const auto& fields = t->structInfo->fields;
+                    if (i < fields.size()) {
+                        if (c.args[i]->kind == ExprKind::InitList)
+                            checkInitList(static_cast<InitListExpr&>(*c.args[i]), fields[i].type);
+                        else
+                            checkConversion(*c.args[i], fields[i].type, c.args[i]->loc);
+                    }
+                }
+                if (t->kind == Type::Kind::Struct && c.args.size() > t->structInfo->fields.size())
+                    error(c.loc, "arg_count", {q(name) + " má jen " + std::to_string(t->structInfo->fields.size()) + " složky",
+                                               q(name) + " has only " + std::to_string(t->structInfo->fields.size()) + " fields"});
+                if (t->kind == Type::Kind::HostClass) return checkConstruct(t, c.args, c.loc);
+                return t;
+            }
+        }
+        reportUndeclared(n, true);
+        return t_.error();
+    }
+
+    TypeRef t = check(*c.callee);
+    if (t->kind == Type::Kind::Function) {
+        c.target = CallTarget::FunctionValue;
+        checkArgsAgainst(c.args, t->params, "lambda", c.loc);
+        return t->ret;
+    }
+    if (!t->isError()) error(c.loc, "not_callable", {"tohle se nedá zavolat", "this is not callable"});
+    return t_.error();
+}
+
+TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
+    TypeRef objType = check(*m.object);
+    for (auto& a : c.args)
+        if (a->kind != ExprKind::InitList) check(*a);
+    if (objType->isError()) return t_.error();
+    TypeRef base = objType;
+    if (m.arrow) {
+        if (objType->kind != Type::Kind::Pointer) {
+            error(m.loc, "arrow_on_value", {q(exprText(*m.object)) + " není ukazatel – místo '->' použij '.'",
+                                            q(exprText(*m.object)) + " is not a pointer – use '.' instead of '->'"},
+                  {"Napiš " + exprText(*m.object) + "." + m.name + "(…)", "Write " + exprText(*m.object) + "." + m.name + "(…)"});
+            return t_.error();
+        }
+        base = objType->elem;
+    } else if (objType->kind == Type::Kind::Pointer) {
+        error(m.loc, "dot_on_pointer", {q(exprText(*m.object)) + " je ukazatel – na jeho členy se sahá přes '->'",
+                                        q(exprText(*m.object)) + " is a pointer – access members with '->'"},
+              {"Napiš " + exprText(*m.object) + "->" + m.name + "(…)", "Write " + exprText(*m.object) + "->" + m.name + "(…)"});
+        return t_.error();
+    }
+    const std::vector<NativeMethod>* methods = nullptr;
+    if (base->kind == Type::Kind::HostClass) methods = &base->hostInfo->methods;
+    else if (base->kind == Type::Kind::Struct) methods = &base->structInfo->nativeMethods;
+    if (!methods) {
+        if (base->kind == Type::Kind::Vector || base->kind == Type::Kind::String) {
+            notImplemented(m.loc, ("." + m.name + "()").c_str());
+            return t_.error();
+        }
+        error(m.loc, "no_methods", {"typ " + q(base->name) + " nemá metody", "type " + q(base->name) + " has no methods"});
+        return t_.error();
+    }
+    for (const NativeMethod& nm : *methods) {
+        if (nm.name != m.name) continue;
+        checkArgsAgainst(c.args, nm.params, exprText(*m.object) + "." + m.name, c.loc);
+        c.target = CallTarget::Method;
+        c.method = &nm;
+        m.type = nm.ret;
+        return nm.ret;
+    }
+    std::string all;
+    for (const auto& nm : *methods) all += (all.empty() ? "" : ", ") + nm.name + "()";
+    Text hint{"Dostupné metody: " + all, "Available methods: " + all};
+    if (base->kind == Type::Kind::Struct && base->structInfo->findField(m.name) >= 0)
+        hint = {q(m.name) + " je proměnná, ne metoda – napiš ji bez závorek", q(m.name) + " is a field, not a method – drop the parentheses"};
+    error(m.loc, "unknown_member", {q(base->name) + " nemá metodu " + q(m.name), q(base->name) + " has no method " + q(m.name)},
+          hint);
+    return t_.error();
+}
+
+TypeRef Analyzer::checkMember(MemberExpr& m) {
+    TypeRef objType = check(*m.object);
+    if (objType->isError()) return t_.error();
+    TypeRef base = objType;
+    if (m.arrow) {
+        if (objType->kind != Type::Kind::Pointer) {
+            error(m.loc, "arrow_on_value", {q(exprText(*m.object)) + " není ukazatel – místo '->' použij '.'",
+                                            q(exprText(*m.object)) + " is not a pointer – use '.' instead of '->'"});
+            return t_.error();
+        }
+        base = objType->elem;
+    } else if (objType->kind == Type::Kind::Pointer) {
+        error(m.loc, "dot_on_pointer", {q(exprText(*m.object)) + " je ukazatel – na jeho členy se sahá přes '->'",
+                                        q(exprText(*m.object)) + " is a pointer – access members with '->'"});
+        return t_.error();
+    }
+    if (base->kind == Type::Kind::Struct) {
+        int idx = base->structInfo->findField(m.name);
+        if (idx >= 0) {
+            m.fieldIndex = idx;
+            m.lvalue = m.arrow || m.object->lvalue;
+            m.isConst = !m.arrow && m.object->isConst;
+            return base->structInfo->fields[static_cast<size_t>(idx)].type;
+        }
+        for (const auto& nm : base->structInfo->nativeMethods)
+            if (nm.name == m.name) {
+                error(m.loc, "method_as_field", {q(m.name) + " je metoda – chybí závorky", q(m.name) + " is a method – parentheses are missing"},
+                      {"Napiš " + exprText(*m.object) + "." + m.name + "()", "Write " + exprText(*m.object) + "." + m.name + "()"});
+                return t_.error();
+            }
+        std::vector<std::string> names;
+        for (const auto& f : base->structInfo->fields) names.push_back(f.name);
+        std::string best = closest(m.name, names);
+        std::string all;
+        for (const auto& n : names) all += (all.empty() ? "" : ", ") + n;
+        error(m.loc, "unknown_member", {q(base->name) + " nemá člen " + q(m.name), q(base->name) + " has no member " + q(m.name)},
+              best.empty() ? Text{"Členy: " + all, "Members: " + all}
+                           : Text{"Nemyslel jsi " + q(best) + "?", "Did you mean " + q(best) + "?"});
+        return t_.error();
+    }
+    if (base->kind == Type::Kind::HostClass) {
+        std::string sep = m.arrow ? "->" : ".";
+        for (const auto& nm : base->hostInfo->methods)
+            if (nm.name == m.name) {
+                error(m.loc, "method_as_field", {q(m.name) + " je metoda – chybí závorky", q(m.name) + " is a method – parentheses are missing"},
+                      {"Napiš " + exprText(*m.object) + sep + m.name + "()", "Write " + exprText(*m.object) + sep + m.name + "()"});
+                return t_.error();
+            }
+        std::string all;
+        for (const auto& nm : base->hostInfo->methods) all += (all.empty() ? "" : ", ") + nm.name + "()";
+        error(m.loc, "unknown_member", {q(base->name) + " nemá člen " + q(m.name), q(base->name) + " has no member " + q(m.name)},
+              {"Dostupné metody: " + all, "Available methods: " + all});
+        return t_.error();
+    }
+    error(m.loc, "no_members", {"typ " + q(base->name) + " nemá členy", "type " + q(base->name) + " has no members"});
+    return t_.error();
+}
+
+} // namespace
+
+void analyze(CompiledProgram& program, std::vector<Diagnostic>& diagnostics) {
+    Analyzer analyzer(program, diagnostics);
+    analyzer.run();
+}
+
+} // namespace cpplite::detail
