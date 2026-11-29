@@ -25,6 +25,7 @@ func _process(_delta: float) -> void:
 func prompt() -> String:
 	match kind:
 		"altar": return "[E] Oltář Sebe – build()"
+		"board": return "[E] Nástěnka – výzvy (%d)" % Knowledge.board.size()
 		"well":
 			if "well_open" in GameState.flags:
 				return ""
@@ -37,6 +38,7 @@ func prompt() -> String:
 func interact(game: Node) -> void:
 	match kind:
 		"altar": game.build_editor.open_altar()
+		"board": game.notice_board.open()
 		"well":
 			Quests.start("r1_q06")
 			game.quest_editor.open_quest("r1_q06")

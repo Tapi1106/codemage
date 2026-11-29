@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
+
+[node name="Prologue" type="Node"]
+script = ExtResource("1_game")
+map_path = "res://data/maps/prologue.txt"
+region = 1
+tutorial = "prologue"
+portals = [{"scene": "res://scenes/main/village.tscn", "spawn": Vector3(20.5, 0, 29.5), "requires": "flag:prologue_done"}]

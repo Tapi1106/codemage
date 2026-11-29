@@ -1,0 +1,42 @@
+class_name NoticeBoardUI
+extends GameWindow
+## Nástěnka ve vesnici (DESIGN_ONBOARDING §7): krátké opakovací výzvy ze starších pojmů.
+## Obnovují se při každém návratu do vesnice; hra preferuje pojmy, které hráč dlouho nepoužil nebo v nich chyboval.
+
+var quest_editor: QuestEditor
+var _list: VBoxContainer
+
+
+func _init() -> void:
+	super("Nástěnka – výzvy" if Loc.language == "cs" else "Noticeboard – challenges", "parchment", Vector2(1100, 640))
+	body.add_child(label("Každá výzva je krátká úloha na pojmy, které už znáš. Splněná výzva se počítá do Stromu Znalostí (+15 XP, +1 runa)." if Loc.language == "cs" else "Short challenges on concepts you know."))
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 10)
+	body.add_child(_list)
+
+
+func _on_open() -> void:
+	refresh()
+
+
+func refresh() -> void:
+	for c in _list.get_children():
+		c.queue_free()
+	if Knowledge.board.is_empty():
+		_list.add_child(label("Nástěnka je prázdná. Nové výzvy přibydou, až se vrátíš do vesnice." if Loc.language == "cs" else "Empty for now."))
+		return
+	for ch in Knowledge.board:
+		var row := HBoxContainer.new()
+		var l := label("%s  —  %s" % [ch.title, ", ".join(ch.concepts.map(func(c): return Knowledge.name_of(c)))])
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		var b := Button.new()
+		b.text = "Přijmout" if Loc.language == "cs" else "Accept"
+		b.pressed.connect(start.bind(ch))
+		row.add_child(b)
+		_list.add_child(row)
+
+
+func start(ch: Dictionary) -> void:
+	close()
+	quest_editor.open_challenge(ch)

@@ -19,6 +19,14 @@ func _init() -> void:
 		b.text = Loc.t(t[1])
 		b.pressed.connect(func(): show_tab(t[0]))
 		tabs.add_child(b)
+	var tree := Button.new()
+	tree.text = "Strom Znalostí (K)" if Loc.language == "cs" else "Knowledge (K)"
+	tree.pressed.connect(func():
+		close()
+		var g := get_tree().get_first_node_in_group("game_root")
+		if g:
+			g.knowledge_tree.open())
+	tabs.add_child(tree)
 	_stats = Label.new()
 	_stats.add_theme_color_override("font_color", UiTheme.INK)
 	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL

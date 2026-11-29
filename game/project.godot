@@ -36,6 +36,8 @@ Equipment="*res://scripts/autoload/equipment.gd"
 Codex="*res://scripts/autoload/codex.gd"
 Quests="*res://scripts/autoload/quests.gd"
 Settings="*res://scripts/autoload/settings.gd"
+Knowledge="*res://scripts/autoload/knowledge.gd"
+Tutorial="*res://scripts/autoload/tutorial.gd"
 
 [shader_globals]
 

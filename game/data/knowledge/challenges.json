@@ -1,0 +1,262 @@
+{
+  "challenges": [
+    {
+      "id": "ch_var_sum",
+      "concepts": [
+        "variables",
+        "expressions"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Součet zásob",
+        "en": "Sum of supplies"
+      },
+      "story": {
+        "cs": "Ve skladu je {a} pytlů mouky a {b} pytlů obilí. Vrať, kolik je pytlů celkem.",
+        "en": "Return the total number of sacks."
+      },
+      "signature": "int celkem()",
+      "entry": "celkem",
+      "params": {
+        "a": [
+          3,
+          40
+        ],
+        "b": [
+          2,
+          30
+        ]
+      },
+      "starter_code": "int celkem() {\n    int mouka = {a};\n    int obili = {b};\n    return 0;\n}\n",
+      "solution": "int celkem() {\n    int mouka = {a};\n    int obili = {b};\n    return mouka + obili;\n}\n",
+      "tests": [
+        {
+          "args": []
+        }
+      ]
+    },
+    {
+      "id": "ch_int_div",
+      "concepts": [
+        "integer_division",
+        "types"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Spravedlivé dělení",
+        "en": "Fair split"
+      },
+      "story": {
+        "cs": "{a} zlaťáků se má rozdělit mezi {b} lidí. Vrať, kolik dostane každý – i s desetinnou částí.",
+        "en": "Return the exact share (double)."
+      },
+      "signature": "double podil(int zlato, int lidi)",
+      "entry": "podil",
+      "params": {
+        "a": [
+          10,
+          99
+        ],
+        "b": [
+          3,
+          7
+        ]
+      },
+      "starter_code": "double podil(int zlato, int lidi) {\n    return zlato / lidi;\n}\n",
+      "solution": "double podil(int zlato, int lidi) {\n    return static_cast<double>(zlato) / lidi;\n}\n",
+      "tests": [
+        {
+          "args": [
+            "{a}",
+            "{b}"
+          ]
+        },
+        {
+          "args": [
+            7,
+            2
+          ],
+          "visible": false,
+          "category": "lichý počet"
+        }
+      ]
+    },
+    {
+      "id": "ch_modulo",
+      "concepts": [
+        "modulo",
+        "expressions"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Zbytek do truhly",
+        "en": "Leftovers"
+      },
+      "story": {
+        "cs": "Balíčky mají po {b} kusech. Kolik kusů zbude z {a}, když naplníš co nejvíc balíčků?",
+        "en": "How many items are left over?"
+      },
+      "signature": "int zbytek(int kusy, int balicek)",
+      "entry": "zbytek",
+      "params": {
+        "a": [
+          20,
+          99
+        ],
+        "b": [
+          3,
+          9
+        ]
+      },
+      "starter_code": "int zbytek(int kusy, int balicek) {\n    return 0;\n}\n",
+      "solution": "int zbytek(int kusy, int balicek) {\n    return kusy % balicek;\n}\n",
+      "tests": [
+        {
+          "args": [
+            "{a}",
+            "{b}"
+          ]
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "visible": false,
+          "category": "beze zbytku"
+        }
+      ]
+    },
+    {
+      "id": "ch_compound",
+      "concepts": [
+        "compound_ops",
+        "variables"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Rostoucí poklad",
+        "en": "Growing treasure"
+      },
+      "story": {
+        "cs": "Poklad má {a} zlaťáků. Přidej {b} pomocí += a pak ještě jeden pomocí ++. Vrať výsledek.",
+        "en": "Use += and ++."
+      },
+      "signature": "int poklad()",
+      "entry": "poklad",
+      "params": {
+        "a": [
+          5,
+          50
+        ],
+        "b": [
+          2,
+          20
+        ]
+      },
+      "starter_code": "int poklad() {\n    int zlato = {a};\n    return zlato;\n}\n",
+      "solution": "int poklad() {\n    int zlato = {a};\n    zlato += {b};\n    zlato++;\n    return zlato;\n}\n",
+      "tests": [
+        {
+          "args": []
+        }
+      ],
+      "must_use": []
+    },
+    {
+      "id": "ch_const_price",
+      "concepts": [
+        "const",
+        "expressions",
+        "return"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Pevná cena",
+        "en": "Fixed price"
+      },
+      "story": {
+        "cs": "Lektvar stojí vždy {b} zlaťáků – ulož cenu do const. Vrať cenu za n lektvarů.",
+        "en": "Store the price in a const."
+      },
+      "signature": "int cena(int n)",
+      "entry": "cena",
+      "params": {
+        "b": [
+          2,
+          12
+        ]
+      },
+      "starter_code": "int cena(int n) {\n    return 0;\n}\n",
+      "solution": "int cena(int n) {\n    const int CENA = {b};\n    return n * CENA;\n}\n",
+      "tests": [
+        {
+          "args": [
+            3
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "nula"
+        },
+        {
+          "args": [
+            11
+          ],
+          "visible": false,
+          "category": "větší počet"
+        }
+      ]
+    },
+    {
+      "id": "ch_compare",
+      "concepts": [
+        "comparison",
+        "bool"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Dost many?",
+        "en": "Enough mana?"
+      },
+      "story": {
+        "cs": "Kouzlo stojí {a} many. Vrať true, když má mág many aspoň tolik.",
+        "en": "Return true if mana is at least the cost."
+      },
+      "signature": "bool staci(int mana)",
+      "entry": "staci",
+      "params": {
+        "a": [
+          10,
+          40
+        ]
+      },
+      "starter_code": "bool staci(int mana) {\n    return false;\n}\n",
+      "solution": "bool staci(int mana) {\n    return mana >= {a};\n}\n",
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "žádná mana"
+        },
+        {
+          "args": [
+            99
+          ],
+          "visible": false,
+          "category": "hodně many"
+        }
+      ]
+    }
+  ]
+}

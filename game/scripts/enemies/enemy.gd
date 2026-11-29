@@ -232,6 +232,7 @@ func take_hit(amount: int, element: int, source: Node) -> int:
 		1: burn_time = float(Balance.elements.fire.burn_seconds)
 		2: slow_time = float(Balance.elements.ice.slow_seconds)
 	hp = maxi(0, hp - dmg)
+	Tutorial.on_enemy_hit(self, dmg, element)
 	if hp <= 0:
 		_die()
 	else:
@@ -255,6 +256,7 @@ func _die() -> void:
 	sprite.play(_anim_name("death"))
 	Audio.play_sfx("death")
 	Quests.on_enemy_killed(kind, last_cast_id)
+	Tutorial.on_enemy_killed(self)
 	var p := get_tree().get_first_node_in_group("player")
 	if p:
 		Equipment.fire_event(1, p)    # Event::EnemyKilled

@@ -130,6 +130,7 @@ def village() -> None:
         g.set(x, 8, "|") if g.get(x, 8) in ".,*" else None
     g.set(5, 12, "9")
     g.set(24, 24, "!")
+    g.set(17, 11, "]")                 # nástěnka s výzvami (DESIGN_ONBOARDING §7)
     g.set(21, 17, "@")
     # bedny a brány (D-024)
     for (x, z, ch) in [(8, 24, "$"), (37, 22, "$"), (41, 4, "%"), (3, 28, "$")]:
@@ -221,7 +222,48 @@ def boss_arena() -> None:
     g.save("boss_r1.txt")
 
 
+def prologue() -> None:
+    """Prolog (DESIGN_ONBOARDING §3): věž mistryně Ady na kraji vesnice, terč, alchymistova dílna s krabičkami,
+    Oltář Sebe a potok, kde se objeví první slizové. Cesta na jih vede do Vesnice Proměnných."""
+    rnd = random.Random(7)
+    g = Grid(26, 21, ".")
+    for z in range(g.h):
+        for x in range(g.w):
+            if rnd.random() < 0.25:
+                g.set(x, z, ",")
+    for x in range(g.w):
+        g.set(x, 0, rnd.choice("TYk"))
+        g.set(x, g.h - 1, rnd.choice("TYk"))
+    for z in range(g.h):
+        g.set(0, z, rnd.choice("TYk"))
+        g.set(g.w - 1, z, rnd.choice("TYk"))
+    g.building(13, 3, "Q")                    # Adina věž
+    g.rect(11, 5, 15, 8, "c")                 # dlažba před věží
+    g.line(13, 9, 13, 19, "=", 1)              # cesta k potoku a do vesnice
+    g.rect(10, 9, 16, 12, "=")                 # cvičiště s terčem
+    g.set(13, 11, "+")                         # terč (cvičný panák)
+    # alchymistova dílna: „krabičky“ se štítky (proměnné)
+    g.rect(3, 6, 8, 10, "p")
+    for (x, z, ch) in [(4, 7, "x"), (5, 7, "x"), (6, 7, "u"), (4, 9, "x"), (7, 9, "u"), (8, 6, "l"), (3, 10, "n")]:
+        g.set(x, z, ch)
+    g.set(20, 8, "!")                          # Oltář Sebe
+    g.rect(18, 7, 22, 9, "c")
+    g.set(20, 8, "!")
+    for x in range(1, g.w - 1):                # potok (most na cestě)
+        g.set(x, 15, "B" if x == 13 else "~")
+    for (x, z, ch) in [(9, 4, "T"), (17, 4, "Y"), (2, 13, "k"), (23, 12, "T"), (21, 17, "T"), (4, 18, "Y"),
+                       (16, 13, "r"), (8, 13, "k"), (19, 3, "N"), (7, 3, "l"), (18, 5, "l")]:
+        g.set(x, z, ch)
+    g.scatter("k", 8, rnd, ".,", (2, 16, 23, 19))
+    g.set(13, 6, "0")                          # mistryně Ada před dveřmi
+    g.set(10, 5, "@")
+    g.set(13, g.h - 1, "P")                    # cesta do vesnice
+    g.set(13, g.h - 2, "=")
+    g.save("prologue.txt")
+
+
 if __name__ == "__main__":
+    prologue()
     village()
     forest()
     boss_arena()

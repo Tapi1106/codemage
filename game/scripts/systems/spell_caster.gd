@@ -112,6 +112,7 @@ func cast_slot(slot: int) -> Dictionary:
 		_release(pending)
 	result.ok = true
 	result.actions = host.actions.size()
+	result.action_list = host.actions
 	cast_result.emit(slot, result)
 	if Quests.has_method("on_spell_cast"):
 		Quests.on_spell_cast(cast_counter, spell.statements)

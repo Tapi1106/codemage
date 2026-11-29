@@ -1,0 +1,1106 @@
+{
+  "mastery_quests": 3,
+  "regions": {
+    "1": {
+      "cs": "Vesnice Proměnných",
+      "en": "Village of Variables"
+    },
+    "2": {
+      "cs": "Les Podmínek",
+      "en": "Forest of Conditions"
+    },
+    "3": {
+      "cs": "Smyčkové hory",
+      "en": "Loop Mountains"
+    },
+    "4": {
+      "cs": "Město Funkcí",
+      "en": "City of Functions"
+    },
+    "5": {
+      "cs": "Knihovna Polí",
+      "en": "Library of Arrays"
+    },
+    "6": {
+      "cs": "Ukazatelové bažiny",
+      "en": "Pointer Swamps"
+    },
+    "7": {
+      "cs": "Akademie Tříd",
+      "en": "Academy of Classes"
+    },
+    "8": {
+      "cs": "Věž Šablon",
+      "en": "Tower of Templates"
+    },
+    "jadro": {
+      "cs": "Jádro",
+      "en": "The Core"
+    },
+    "9": {
+      "cs": "Brána Překladače",
+      "en": "Compiler Gate"
+    },
+    "10": {
+      "cs": "Město Hlaviček",
+      "en": "City of Headers"
+    },
+    "11": {
+      "cs": "Sklady STL",
+      "en": "STL Warehouses"
+    },
+    "12": {
+      "cs": "Kovárna Paměti",
+      "en": "Memory Forge"
+    },
+    "13": {
+      "cs": "Soud Výjimek",
+      "en": "Court of Exceptions"
+    },
+    "14": {
+      "cs": "Dílna Nástrojů",
+      "en": "Tool Workshop"
+    },
+    "15": {
+      "cs": "Akademie Moderního C++",
+      "en": "Academy of Modern C++"
+    },
+    "finale2": {
+      "cs": "Finále 2: Mistrovské dílo",
+      "en": "Finale 2: Masterwork"
+    }
+  },
+  "region_order": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "jadro",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "finale2"
+  ],
+  "boss_requires": {
+    "r1_boss": [
+      "variables",
+      "expressions",
+      "integer_division"
+    ]
+  },
+  "concepts": [
+    {
+      "id": "functions_basics",
+      "name": {
+        "cs": "Svitek = funkce",
+        "en": "Scroll = function"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": []
+    },
+    {
+      "id": "semicolon",
+      "name": {
+        "cs": "Středník a chyby",
+        "en": "Semicolon and errors"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": []
+    },
+    {
+      "id": "variables",
+      "name": {
+        "cs": "Proměnné",
+        "en": "Variables"
+      },
+      "region": "1",
+      "act": 1,
+      "main": true,
+      "requires": []
+    },
+    {
+      "id": "types",
+      "name": {
+        "cs": "Typy int, double, bool",
+        "en": "Types"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "variables"
+      ]
+    },
+    {
+      "id": "expressions",
+      "name": {
+        "cs": "Výrazy a operátory",
+        "en": "Expressions"
+      },
+      "region": "1",
+      "act": 1,
+      "main": true,
+      "requires": []
+    },
+    {
+      "id": "integer_division",
+      "name": {
+        "cs": "Celočíselné dělení",
+        "en": "Integer division"
+      },
+      "region": "1",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "expressions"
+      ]
+    },
+    {
+      "id": "modulo",
+      "name": {
+        "cs": "Zbytek %",
+        "en": "Modulo %"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "expressions"
+      ]
+    },
+    {
+      "id": "compound_ops",
+      "name": {
+        "cs": "+= ++ --",
+        "en": "+= ++ --"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "expressions"
+      ]
+    },
+    {
+      "id": "return",
+      "name": {
+        "cs": "return",
+        "en": "return"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "functions_basics"
+      ]
+    },
+    {
+      "id": "comparison",
+      "name": {
+        "cs": "Porovnání",
+        "en": "Comparison"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "expressions"
+      ]
+    },
+    {
+      "id": "bool",
+      "name": {
+        "cs": "bool a logika",
+        "en": "bool and logic"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "comparison"
+      ]
+    },
+    {
+      "id": "const",
+      "name": {
+        "cs": "const",
+        "en": "const"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "variables"
+      ]
+    },
+    {
+      "id": "char",
+      "name": {
+        "cs": "char – znaky",
+        "en": "char"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "types"
+      ]
+    },
+    {
+      "id": "auto",
+      "name": {
+        "cs": "auto",
+        "en": "auto"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "types"
+      ]
+    },
+    {
+      "id": "static_cast",
+      "name": {
+        "cs": "static_cast",
+        "en": "static_cast"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "integer_division"
+      ]
+    },
+    {
+      "id": "elements",
+      "name": {
+        "cs": "Výčet Element",
+        "en": "The Element enum"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": []
+    },
+    {
+      "id": "blocks",
+      "name": {
+        "cs": "Bloky { }",
+        "en": "Blocks { }"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": []
+    },
+    {
+      "id": "hacking",
+      "name": {
+        "cs": "Čtení cizího kódu",
+        "en": "Reading others' code"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": []
+    },
+    {
+      "id": "ub",
+      "name": {
+        "cs": "Nedefinované chování",
+        "en": "Undefined behaviour"
+      },
+      "region": "1",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "integer_division"
+      ]
+    },
+    {
+      "id": "conditions",
+      "name": {
+        "cs": "if / else",
+        "en": "if / else"
+      },
+      "region": "2",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "bool"
+      ]
+    },
+    {
+      "id": "switch",
+      "name": {
+        "cs": "switch",
+        "en": "switch"
+      },
+      "region": "2",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "conditions"
+      ]
+    },
+    {
+      "id": "enum_class",
+      "name": {
+        "cs": "enum class",
+        "en": "enum class"
+      },
+      "region": "2",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "elements"
+      ]
+    },
+    {
+      "id": "short_circuit",
+      "name": {
+        "cs": "Zkratové vyhodnocení",
+        "en": "Short-circuit"
+      },
+      "region": "2",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "bool"
+      ]
+    },
+    {
+      "id": "loops",
+      "name": {
+        "cs": "Cykly for / while",
+        "en": "Loops"
+      },
+      "region": "3",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "conditions"
+      ]
+    },
+    {
+      "id": "do_while",
+      "name": {
+        "cs": "do-while",
+        "en": "do-while"
+      },
+      "region": "3",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "loops"
+      ]
+    },
+    {
+      "id": "nested_loops",
+      "name": {
+        "cs": "Vnořené cykly",
+        "en": "Nested loops"
+      },
+      "region": "3",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "loops"
+      ]
+    },
+    {
+      "id": "algorithms_basic",
+      "name": {
+        "cs": "Součet, maximum, počítání",
+        "en": "Sum, max, count"
+      },
+      "region": "3",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "loops"
+      ]
+    },
+    {
+      "id": "functions",
+      "name": {
+        "cs": "Vlastní funkce",
+        "en": "Own functions"
+      },
+      "region": "4",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "return"
+      ]
+    },
+    {
+      "id": "references",
+      "name": {
+        "cs": "Hodnota vs. reference (const&)",
+        "en": "Value vs reference"
+      },
+      "region": "4",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "default_params",
+      "name": {
+        "cs": "Výchozí parametry",
+        "en": "Default parameters"
+      },
+      "region": "4",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "overloading",
+      "name": {
+        "cs": "Přetěžování",
+        "en": "Overloading"
+      },
+      "region": "4",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "scope",
+      "name": {
+        "cs": "Rozsah platnosti",
+        "en": "Scope"
+      },
+      "region": "4",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "namespace",
+      "name": {
+        "cs": "namespace",
+        "en": "namespace"
+      },
+      "region": "4",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "scope"
+      ]
+    },
+    {
+      "id": "recursion",
+      "name": {
+        "cs": "Rekurze",
+        "en": "Recursion"
+      },
+      "region": "4",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "main_cout",
+      "name": {
+        "cs": "main() a std::cout",
+        "en": "main() and std::cout"
+      },
+      "region": "4",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "arrays",
+      "name": {
+        "cs": "Pole a std::array",
+        "en": "Arrays"
+      },
+      "region": "5",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "loops"
+      ]
+    },
+    {
+      "id": "vector",
+      "name": {
+        "cs": "std::vector",
+        "en": "std::vector"
+      },
+      "region": "5",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "arrays"
+      ]
+    },
+    {
+      "id": "string",
+      "name": {
+        "cs": "std::string",
+        "en": "std::string"
+      },
+      "region": "5",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "arrays"
+      ]
+    },
+    {
+      "id": "iterators",
+      "name": {
+        "cs": "Iterátory begin/end",
+        "en": "Iterators"
+      },
+      "region": "5",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "vector"
+      ]
+    },
+    {
+      "id": "arrays_2d",
+      "name": {
+        "cs": "2D pole",
+        "en": "2D arrays"
+      },
+      "region": "5",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "arrays"
+      ]
+    },
+    {
+      "id": "pointers",
+      "name": {
+        "cs": "Ukazatele",
+        "en": "Pointers"
+      },
+      "region": "6",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "references"
+      ]
+    },
+    {
+      "id": "nullptr",
+      "name": {
+        "cs": "nullptr",
+        "en": "nullptr"
+      },
+      "region": "6",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "pointers"
+      ]
+    },
+    {
+      "id": "heap",
+      "name": {
+        "cs": "new / delete, životnost",
+        "en": "new / delete, lifetime"
+      },
+      "region": "6",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "pointers"
+      ]
+    },
+    {
+      "id": "raii",
+      "name": {
+        "cs": "RAII",
+        "en": "RAII"
+      },
+      "region": "6",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "heap"
+      ]
+    },
+    {
+      "id": "smart_pointers",
+      "name": {
+        "cs": "unique_ptr, shared_ptr",
+        "en": "unique_ptr, shared_ptr"
+      },
+      "region": "6",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "raii"
+      ]
+    },
+    {
+      "id": "classes",
+      "name": {
+        "cs": "Třídy a objekty",
+        "en": "Classes"
+      },
+      "region": "7",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "constructors",
+      "name": {
+        "cs": "Konstruktory, destruktory",
+        "en": "Constructors"
+      },
+      "region": "7",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "classes"
+      ]
+    },
+    {
+      "id": "encapsulation",
+      "name": {
+        "cs": "Zapouzdření",
+        "en": "Encapsulation"
+      },
+      "region": "7",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "classes"
+      ]
+    },
+    {
+      "id": "inheritance",
+      "name": {
+        "cs": "Dědičnost",
+        "en": "Inheritance"
+      },
+      "region": "7",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "classes"
+      ]
+    },
+    {
+      "id": "virtual",
+      "name": {
+        "cs": "virtual, override, abstraktní třídy",
+        "en": "virtual, override"
+      },
+      "region": "7",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "inheritance"
+      ]
+    },
+    {
+      "id": "rule_of_five",
+      "name": {
+        "cs": "Pravidlo 0/3/5",
+        "en": "Rule of 0/3/5"
+      },
+      "region": "7",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "constructors",
+        "heap"
+      ]
+    },
+    {
+      "id": "operator_overloading",
+      "name": {
+        "cs": "Přetěžování operátorů",
+        "en": "Operator overloading"
+      },
+      "region": "7",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "classes"
+      ]
+    },
+    {
+      "id": "templates",
+      "name": {
+        "cs": "Šablony",
+        "en": "Templates"
+      },
+      "region": "8",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "lambdas",
+      "name": {
+        "cs": "Lambdy",
+        "en": "Lambdas"
+      },
+      "region": "8",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "containers",
+      "name": {
+        "cs": "map, set, unordered_map",
+        "en": "map, set, unordered_map"
+      },
+      "region": "8",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "vector"
+      ]
+    },
+    {
+      "id": "stl_algorithms",
+      "name": {
+        "cs": "sort, find_if, transform, accumulate",
+        "en": "STL algorithms"
+      },
+      "region": "8",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "lambdas",
+        "vector"
+      ]
+    },
+    {
+      "id": "optional",
+      "name": {
+        "cs": "std::optional",
+        "en": "std::optional"
+      },
+      "region": "8",
+      "act": 1,
+      "main": false,
+      "requires": [
+        "templates"
+      ]
+    },
+    {
+      "id": "exceptions",
+      "name": {
+        "cs": "Výjimky try/catch/throw",
+        "en": "Exceptions"
+      },
+      "region": "jadro",
+      "act": 1,
+      "main": true,
+      "requires": [
+        "functions"
+      ]
+    },
+    {
+      "id": "compiler",
+      "name": {
+        "cs": "Překlad a spuštění",
+        "en": "Compiling and running"
+      },
+      "region": "9",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "main_cout"
+      ]
+    },
+    {
+      "id": "compiler_errors",
+      "name": {
+        "cs": "Chyby kompilátoru vs. linkeru",
+        "en": "Compiler vs linker errors"
+      },
+      "region": "9",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "compiler"
+      ]
+    },
+    {
+      "id": "cin",
+      "name": {
+        "cs": "std::cin – vstup",
+        "en": "std::cin – input"
+      },
+      "region": "9",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "compiler"
+      ]
+    },
+    {
+      "id": "multi_file",
+      "name": {
+        "cs": "Více souborů, .h/.cpp",
+        "en": "Multiple files"
+      },
+      "region": "10",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "compiler"
+      ]
+    },
+    {
+      "id": "include_guards",
+      "name": {
+        "cs": "Include guards, #pragma once",
+        "en": "Include guards"
+      },
+      "region": "10",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "multi_file"
+      ]
+    },
+    {
+      "id": "linking",
+      "name": {
+        "cs": "Deklarace vs. definice, linkování",
+        "en": "Declarations and linking"
+      },
+      "region": "10",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "multi_file"
+      ]
+    },
+    {
+      "id": "complexity",
+      "name": {
+        "cs": "Složitost (Big-O)",
+        "en": "Complexity"
+      },
+      "region": "11",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "containers"
+      ]
+    },
+    {
+      "id": "container_choice",
+      "name": {
+        "cs": "Výběr kontejneru",
+        "en": "Choosing a container"
+      },
+      "region": "11",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "complexity"
+      ]
+    },
+    {
+      "id": "move",
+      "name": {
+        "cs": "Move sémantika, std::move",
+        "en": "Move semantics"
+      },
+      "region": "12",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "rule_of_five"
+      ]
+    },
+    {
+      "id": "sanitizers",
+      "name": {
+        "cs": "Sanitizery, úniky paměti",
+        "en": "Sanitizers"
+      },
+      "region": "12",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "move"
+      ]
+    },
+    {
+      "id": "error_handling",
+      "name": {
+        "cs": "Chybové stavy, noexcept, expected",
+        "en": "Error handling"
+      },
+      "region": "13",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "exceptions",
+        "optional"
+      ]
+    },
+    {
+      "id": "debugger",
+      "name": {
+        "cs": "Debugger",
+        "en": "Debugger"
+      },
+      "region": "14",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "compiler"
+      ]
+    },
+    {
+      "id": "cmake",
+      "name": {
+        "cs": "CMake",
+        "en": "CMake"
+      },
+      "region": "14",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "multi_file"
+      ]
+    },
+    {
+      "id": "unit_tests",
+      "name": {
+        "cs": "Unit testy",
+        "en": "Unit tests"
+      },
+      "region": "14",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "cmake"
+      ]
+    },
+    {
+      "id": "warnings",
+      "name": {
+        "cs": "Kompilační flagy a varování",
+        "en": "Flags and warnings"
+      },
+      "region": "14",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "compiler"
+      ]
+    },
+    {
+      "id": "constexpr",
+      "name": {
+        "cs": "constexpr",
+        "en": "constexpr"
+      },
+      "region": "15",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "templates"
+      ]
+    },
+    {
+      "id": "structured_bindings",
+      "name": {
+        "cs": "Structured bindings",
+        "en": "Structured bindings"
+      },
+      "region": "15",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "containers"
+      ]
+    },
+    {
+      "id": "string_view_span",
+      "name": {
+        "cs": "string_view, span",
+        "en": "string_view, span"
+      },
+      "region": "15",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "string"
+      ]
+    },
+    {
+      "id": "ranges",
+      "name": {
+        "cs": "Ranges (základ)",
+        "en": "Ranges"
+      },
+      "region": "15",
+      "act": 2,
+      "main": false,
+      "requires": [
+        "stl_algorithms"
+      ]
+    },
+    {
+      "id": "masterwork",
+      "name": {
+        "cs": "Mistrovské dílo",
+        "en": "Masterwork"
+      },
+      "region": "finale2",
+      "act": 2,
+      "main": true,
+      "requires": [
+        "unit_tests",
+        "move",
+        "virtual"
+      ]
+    }
+  ]
+}

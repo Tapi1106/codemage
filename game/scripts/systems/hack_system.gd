@@ -40,10 +40,13 @@ func try_start() -> bool:
 	return true
 
 
-func start(p: BossProjectile) -> void:
+## freeze = čas se zastaví úplně a limit zmizí (prolog, režim Učeň – DESIGN_ONBOARDING §3, §6).
+func start(p: BossProjectile, freeze := false) -> void:
 	active = p
-	Engine.time_scale = SLOW_TIME
-	var limit := float(p.def.meta.get("time_limit", 20)) * difficulty_time_scale
+	var mode := Settings.mode()
+	freeze = freeze or bool(p.def.meta.get("freeze", false)) or bool(mode.get("hack_freeze", false))
+	Engine.time_scale = 0.0 if freeze else SLOW_TIME
+	var limit := 0.0 if freeze else float(p.def.meta.get("time_limit", 20)) * difficulty_time_scale * float(mode.get("hack_time_scale", 1.0))
 	editor.open_session(p.def, p.code, limit)
 	Audio.play_sfx("hack_open")
 	session_started.emit(p)
@@ -63,9 +66,9 @@ func finish(code: String, reason: String) -> Dictionary:
 		if not def.respects_locks(code):
 			result.outcome = "locked_violation"
 			result.message = "Změnil jsi zamčený řádek – hack se nepovedl."
-		elif def.hack_points_used(code) > int(def.meta.hack_points):
+		elif def.hack_points_used(code) > Settings.hack_points(int(def.meta.hack_points)):
 			result.outcome = "too_many_points"
-			result.message = "Moc úprav (%d/%d Hack Points)." % [def.hack_points_used(code), int(def.meta.hack_points)]
+			result.message = "Moc úprav (%d/%d Hack Points)." % [def.hack_points_used(code), Settings.hack_points(int(def.meta.hack_points))]
 		else:
 			result.merge(p.apply_hack(code), true)
 			Audio.play_sfx("hack_ok" if result.outcome in ["applied", "broken"] else "error")

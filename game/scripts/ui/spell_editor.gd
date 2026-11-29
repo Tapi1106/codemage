@@ -3,6 +3,7 @@ extends Control
 ## Grimoár: editor kouzel ve 4 rychlých slotech. Otevírá se klávesou Tab, hra se pozastaví.
 
 signal closed
+signal saved(slot: int)
 
 var code_panel: CodePanel
 var _name_edit: LineEdit
@@ -63,6 +64,7 @@ func _ready() -> void:
 
 	code_panel = CodePanel.new()
 	code_panel.entry_function = "cast"
+	code_panel.trace_provider = CodePanel.spell_trace
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.compiled.connect(func(_r): refresh_summary())
 	left.add_child(code_panel)
@@ -80,6 +82,13 @@ func _ready() -> void:
 	_save_button.text = "Uložit (Ctrl+S)"
 	_save_button.pressed.connect(save)
 	buttons.add_child(_save_button)
+	var export_b := Button.new()
+	export_b.text = "Export do .cpp"
+	export_b.tooltip_text = "Uloží kouzla jako skutečný C++ program (user://export/grimoar.cpp + codemage_api.hpp)"
+	export_b.pressed.connect(func():
+		var path := GrimoireExport.export_files()
+		_info.text = ("Uloženo: " + path) if path != "" else "Export se nepovedl.")
+	buttons.add_child(export_b)
 	var close_b := Button.new()
 	close_b.text = "Zavřít (Esc)"
 	close_b.pressed.connect(close)
@@ -140,6 +149,7 @@ func open(slot := -1) -> void:
 	code_panel.flags = GameState.feature_flags()
 	code_panel.language = GameState.language
 	code_panel.statement_limit = GameState.wand_statement_limit()
+	code_panel.refresh_palette()
 	select_slot(_slot)
 	code_panel.editor.grab_focus()
 
@@ -159,7 +169,21 @@ func select_slot(i: int) -> void:
 		_slot_buttons[j].text = " %d %s " % [j + 1, SpellRules.type_name(types[j]) if j < types.size() else "—"]
 	var s: SpellData = GameState.grimoire[i]
 	_name_edit.text = s.name
-	code_panel.set_code(s.code if not s.is_empty() else "void cast(Mage& me, World& world) {\n    \n}\n")
+	var tut := Tutorial.editor_config() if Tutorial.active else {}
+	if not tut.is_empty() and i == 0:
+		# prolog: zamčený kód s okénky (DESIGN_ONBOARDING §3); rozpracovaná verze zůstane
+		code_panel.set_template(tut.template)
+		if s.code != code_panel.get_code():
+			code_panel.type_text(s.code)
+		code_panel.set_variables_visible(tut.variables)
+	else:
+		code_panel.set_code(s.code if not s.is_empty() else "void cast(Mage& me, World& world) {\n    \n}\n")
+		code_panel.set_variables_visible(not Tutorial.active)
+	code_panel.refresh_palette()
+	for j in _slot_buttons.size():
+		if Tutorial.active and j > 0:
+			_slot_buttons[j].disabled = true
+	_name_edit.editable = not Tutorial.active
 	_info.text = "Fáze jazyka %d · hůlka: %s" % [GameState.language_phase, GameState.tier_info(GameState.wand_tier).name_cs]
 	refresh_summary()
 
@@ -200,6 +224,8 @@ func save() -> bool:
 		return false
 	GameState.set_spell(_slot, _name_edit.text.strip_edges() if _name_edit.text.strip_edges() != "" else "Kouzlo %d" % (_slot + 1), code_panel.get_code())
 	_info.text = "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
+	code_panel.remember()
+	saved.emit(_slot)
 	return true
 
 

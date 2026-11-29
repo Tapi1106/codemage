@@ -2,6 +2,8 @@ class_name BuildEditor
 extends GameWindow
 ## Oltář Sebe (DESIGN 3.8): editor funkce Stats build() s živým přehledem bodů, ceny a výsledných vlastností.
 
+signal build_applied
+
 var code_panel: CodePanel
 var _table: RichTextLabel
 var _apply: Button
@@ -96,6 +98,7 @@ func apply_build() -> bool:
 		return false
 	GameState.build_code = code_panel.get_code()
 	BuildSystem.apply(r)
+	build_applied.emit()
 	Audio.play_sfx("level_up", -4.0)
 	_status.text = "Build vtělen."
 	GameState.autosave()

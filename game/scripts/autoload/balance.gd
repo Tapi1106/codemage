@@ -8,6 +8,7 @@ var levels: Dictionary
 var boss: Dictionary
 var elements: Dictionary
 var scrolls: Dictionary
+var difficulty: Dictionary
 
 
 func _ready() -> void:
@@ -15,7 +16,7 @@ func _ready() -> void:
 
 
 func reload() -> void:
-	for n in ["spells", "build", "magic", "levels", "boss", "elements", "scrolls"]:
+	for n in ["spells", "build", "magic", "levels", "boss", "elements", "scrolls", "difficulty"]:
 		set(n, JSON.parse_string(FileAccess.get_file_as_string("res://data/balance/%s.json" % n)))
 
 

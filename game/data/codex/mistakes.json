@@ -1,0 +1,228 @@
+{
+  "mistakes": {
+    "missing_semicolon": {
+      "title_cs": "Chybí středník",
+      "how_cs": "Dopiš ; na konec příkazu – na řádek, který editor podtrhl (někdy je to řádek nad ním).",
+      "codex": "semicolon",
+      "title_en": "Missing semicolon",
+      "how_en": "Add ; at the end of the statement."
+    },
+    "expected_token": {
+      "title_cs": "Něco chybí nebo přebývá",
+      "how_cs": "Zkontroluj závorky ( ) { } a čárky – ke každé otevírací patří zavírací.",
+      "codex": "blocks",
+      "title_en": "Něco chybí nebo přebývá",
+      "how_en": "Zkontroluj závorky ( ) { } a čárky – ke každé otevírací patří zavírací."
+    },
+    "expected_expression": {
+      "title_cs": "Tady čekám hodnotu",
+      "how_cs": "Za = nebo do závorky patří hodnota: číslo, proměnná nebo výpočet.",
+      "codex": "expressions",
+      "title_en": "Tady čekám hodnotu",
+      "how_en": "Za = nebo do závorky patří hodnota: číslo, proměnná nebo výpočet."
+    },
+    "expected_identifier": {
+      "title_cs": "Tady čekám jméno",
+      "how_cs": "Napiš jméno proměnné nebo funkce (písmena, číslice, _, nezačíná číslicí).",
+      "codex": "variables",
+      "title_en": "Tady čekám jméno",
+      "how_en": "Napiš jméno proměnné nebo funkce (písmena, číslice, _, nezačíná číslicí)."
+    },
+    "expected_declaration": {
+      "title_cs": "Tady čekám funkci nebo proměnnou",
+      "how_cs": "Mimo funkci smí být jen definice funkcí a proměnných. Nemáš navíc } nebo chybějící {?",
+      "codex": "blocks",
+      "title_en": "Tady čekám funkci nebo proměnnou",
+      "how_en": "Mimo funkci smí být jen definice funkcí a proměnných. Nemáš navíc } nebo chybějící {?"
+    },
+    "expected_type": {
+      "title_cs": "Tady čekám typ",
+      "how_cs": "Napiš typ, např. int nebo double.",
+      "codex": "types",
+      "title_en": "Tady čekám typ",
+      "how_en": "Napiš typ, např. int nebo double."
+    },
+    "else_without_if": {
+      "title_cs": "else bez if",
+      "how_cs": "else musí být hned za tělem if. Nemáš za if (…) navíc středník?",
+      "codex": "conditions",
+      "title_en": "else bez if",
+      "how_en": "else musí být hned za tělem if. Nemáš za if (…) navíc středník?"
+    },
+    "undeclared": {
+      "title_cs": "Neznámé jméno",
+      "how_cs": "Tohle jméno ještě neexistuje. Překlep? Nebo proměnnou nejdřív vytvoř: int jmeno = 0;",
+      "codex": "variables",
+      "title_en": "Unknown name",
+      "how_en": "Typo? Or declare the variable first."
+    },
+    "redeclared": {
+      "title_cs": "Dvakrát stejná krabička",
+      "how_cs": "Proměnná už existuje – pro změnu hodnoty napiš jen jmeno = …; bez typu.",
+      "codex": "variables",
+      "title_en": "Dvakrát stejná krabička",
+      "how_en": "Proměnná už existuje – pro změnu hodnoty napiš jen jmeno = …; bez typu."
+    },
+    "type_mismatch": {
+      "title_cs": "Nesedí typ",
+      "how_cs": "Hodnota má jiný typ, než krabička čeká. Podívej se na typ vlevo a vpravo.",
+      "codex": "types",
+      "title_en": "Nesedí typ",
+      "how_en": "Hodnota má jiný typ, než krabička čeká. Podívej se na typ vlevo a vpravo."
+    },
+    "arg_count": {
+      "title_cs": "Špatný počet argumentů",
+      "how_cs": "Podívej se do nápovědy API, kolik hodnot funkce čeká (oddělují se čárkou).",
+      "codex": "functions_basics",
+      "title_en": "Špatný počet argumentů",
+      "how_en": "Podívej se do nápovědy API, kolik hodnot funkce čeká (oddělují se čárkou)."
+    },
+    "arg_type": {
+      "title_cs": "Argument má jiný typ",
+      "how_cs": "Funkce čeká jiný typ hodnoty – podívej se na tooltip funkce.",
+      "codex": "types",
+      "title_en": "Argument má jiný typ",
+      "how_en": "Funkce čeká jiný typ hodnoty – podívej se na tooltip funkce."
+    },
+    "uninitialized": {
+      "title_cs": "Krabička bez hodnoty",
+      "how_cs": "Dej proměnné počáteční hodnotu, např. = 0. Čtení prázdné krabičky je v C++ nedefinované chování.",
+      "codex": "uninitialized",
+      "title_en": "Krabička bez hodnoty",
+      "how_en": "Dej proměnné počáteční hodnotu, např. = 0. Čtení prázdné krabičky je v C++ nedefinované chování."
+    },
+    "unsequenced": {
+      "title_cs": "Nedefinované pořadí",
+      "how_cs": "Neměň a nečti stejnou proměnnou v jednom výrazu. Rozděl to do dvou příkazů.",
+      "codex": "ub",
+      "title_en": "Nedefinované pořadí",
+      "how_en": "Neměň a nečti stejnou proměnnou v jednom výrazu. Rozděl to do dvou příkazů."
+    },
+    "integer_division": {
+      "title_cs": "Celočíselné dělení",
+      "how_cs": "Chceš desetinný výsledek? Aspoň jedno číslo musí být double: 7 / 2.0 nebo static_cast<double>(x) / 2.",
+      "codex": "integer_division",
+      "title_en": "Celočíselné dělení",
+      "how_en": "Chceš desetinný výsledek? Aspoň jedno číslo musí být double: 7 / 2.0 nebo static_cast<double>(x) / 2."
+    },
+    "narrowing": {
+      "title_cs": "Ztráta desetinné části",
+      "how_cs": "Převod double na int zahodí desetinnou část. Pokud to chceš, napiš static_cast<int>(…).",
+      "codex": "static_cast",
+      "title_en": "Ztráta desetinné části",
+      "how_en": "Převod double na int zahodí desetinnou část. Pokud to chceš, napiš static_cast<int>(…)."
+    },
+    "assign_in_condition": {
+      "title_cs": "= místo ==",
+      "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",
+      "codex": "comparison",
+      "title_en": "= místo ==",
+      "how_en": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==."
+    },
+    "empty_if": {
+      "title_cs": "Středník za if",
+      "how_cs": "Smaž středník hned za if (…) – jinak podmínka neovládá nic.",
+      "codex": "conditions",
+      "title_en": "Středník za if",
+      "how_en": "Smaž středník hned za if (…) – jinak podmínka neovládá nic."
+    },
+    "empty_loop": {
+      "title_cs": "Středník za cyklem",
+      "how_cs": "Smaž středník hned za hlavičkou cyklu.",
+      "codex": "blocks",
+      "title_en": "Středník za cyklem",
+      "how_en": "Smaž středník hned za hlavičkou cyklu."
+    },
+    "missing_braces": {
+      "title_cs": "Chybí složené závorky",
+      "how_cs": "K if/for/while bez { } patří jen první příkaz. Obal příkazy do { … }.",
+      "codex": "blocks",
+      "title_en": "Chybí složené závorky",
+      "how_en": "K if/for/while bez { } patří jen první příkaz. Obal příkazy do { … }."
+    },
+    "missing_return": {
+      "title_cs": "Chybí return",
+      "how_cs": "Funkce slíbila vrátit hodnotu. Na konec každé cesty napiš return …;",
+      "codex": "return",
+      "title_en": "Chybí return",
+      "how_en": "Funkce slíbila vrátit hodnotu. Na konec každé cesty napiš return …;"
+    },
+    "return_missing_value": {
+      "title_cs": "return bez hodnoty",
+      "how_cs": "Napiš za return hodnotu správného typu.",
+      "codex": "return",
+      "title_en": "return bez hodnoty",
+      "how_en": "Napiš za return hodnotu správného typu."
+    },
+    "return_value_in_void": {
+      "title_cs": "void nic nevrací",
+      "how_cs": "Funkce typu void nemá vracet hodnotu – napiš jen return; nebo změň typ funkce.",
+      "codex": "functions_basics",
+      "title_en": "void nic nevrací",
+      "how_en": "Funkce typu void nemá vracet hodnotu – napiš jen return; nebo změň typ funkce."
+    },
+    "assign_const": {
+      "title_cs": "Konstanta se nemění",
+      "how_cs": "Hodnota označená const je pevná. Použij jinou proměnnou, nebo smaž const.",
+      "codex": "const",
+      "title_en": "Konstanta se nemění",
+      "how_en": "Hodnota označená const je pevná. Použij jinou proměnnou, nebo smaž const."
+    },
+    "scroll_locked": {
+      "title_cs": "Svitek ještě nemáš",
+      "how_cs": "Tuhle funkci herního API odemkne až svitek z dalších regionů.",
+      "codex": "game_vs_cpp",
+      "title_en": "Svitek ještě nemáš",
+      "how_en": "Tuhle funkci herního API odemkne až svitek z dalších regionů."
+    },
+    "feature_locked": {
+      "title_cs": "Tohle se naučíš později",
+      "how_cs": "Tuhle část jazyka hra odemkne v dalším regionu. Zkus to zatím bez ní.",
+      "codex": "",
+      "title_en": "Tohle se naučíš později",
+      "how_en": "Tuhle část jazyka hra odemkne v dalším regionu. Zkus to zatím bez ní."
+    },
+    "missing_entry": {
+      "title_cs": "Chybí hlavní funkce",
+      "how_cs": "Kouzlo potřebuje funkci se správným jménem (např. void cast(Mage& me, World& world)).",
+      "codex": "functions_basics",
+      "title_en": "Chybí hlavní funkce",
+      "how_en": "Kouzlo potřebuje funkci se správným jménem (např. void cast(Mage& me, World& world))."
+    },
+    "missing_cast": {
+      "title_cs": "Chybí funkce cast",
+      "how_cs": "Kouzlo musí být funkce void cast(Mage& me, World& world) { … }.",
+      "codex": "functions_basics",
+      "title_en": "Chybí funkce cast",
+      "how_en": "Kouzlo musí být funkce void cast(Mage& me, World& world) { … }."
+    },
+    "unknown_enum_value": {
+      "title_cs": "Neznámý element",
+      "how_cs": "Vyber z nabídky: Element::Fire, Ice, Lightning, Earth nebo Arcane.",
+      "codex": "elements",
+      "title_en": "Neznámý element",
+      "how_en": "Vyber z nabídky: Element::Fire, Ice, Lightning, Earth nebo Arcane."
+    },
+    "unknown_member": {
+      "title_cs": "Tohle objekt neumí",
+      "how_cs": "Za tečkou je jméno, které objekt nemá. Napiš tečku a podívej se do nabídky.",
+      "codex": "functions_basics",
+      "title_en": "Tohle objekt neumí",
+      "how_en": "Za tečkou je jméno, které objekt nemá. Napiš tečku a podívej se do nabídky."
+    },
+    "not_lvalue": {
+      "title_cs": "Sem nejde ukládat",
+      "how_cs": "Vlevo od = musí být proměnná (krabička), ne výpočet ani číslo.",
+      "codex": "variables",
+      "title_en": "Sem nejde ukládat",
+      "how_en": "Vlevo od = musí být proměnná (krabička), ne výpočet ani číslo."
+    },
+    "default": {
+      "title_cs": "Chyba v kódu",
+      "how_cs": "Podívej se na podtržené místo. Chyba je normální – oprav ji a zkus to znovu.",
+      "codex": "semicolon",
+      "title_en": "Chyba v kódu",
+      "how_en": "Podívej se na podtržené místo. Chyba je normální – oprav ji a zkus to znovu."
+    }
+  }
+}

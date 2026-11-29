@@ -20,6 +20,7 @@ const DEFAULT_BINDINGS := {
 	"toggle_map": [KEY_M],
 	"quest_log": [KEY_J],
 	"inventory": [KEY_I],
+	"knowledge": [KEY_K],
 }
 
 const PAD_BUTTONS := {

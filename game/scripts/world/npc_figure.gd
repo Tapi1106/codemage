@@ -6,7 +6,7 @@ extends Node3D
 @export var display_name := ""
 @export var npc_type := ""     ## klíč dialogu (elder, villager, merchant, smith, guard)
 const TYPES := {"npc_elder": "elder", "npc_villager": "villager", "npc_merchant": "merchant", "npc_smith": "smith",
-	"npc_guard": "guard", "npc_monk": "monk", "npc_knight": "knight", "npc_baker": "baker", "npc_teacher": "teacher"}
+	"npc_guard": "guard", "npc_monk": "monk", "npc_knight": "knight", "npc_baker": "baker", "npc_teacher": "teacher", "npc_ada": "ada"}
 
 var sprite: AnimatedSprite3D
 
@@ -26,8 +26,13 @@ func _ready() -> void:
 
 
 func prompt() -> String:
+	if npc_type == "ada":
+		return Loc.t("ui.interact_talk") if Tutorial.active else ""
 	return Loc.t("ui.interact_talk") if not Quests.pick_node(npc_type).is_empty() else ""
 
 
 func interact(game: Node) -> void:
+	if npc_type == "ada":
+		Tutorial.request_help()   # Ada zopakuje, co dělat (a při dalším oslovení přidá nápovědu)
+		return
 	game.dialog.start(npc_type, sprite_name)

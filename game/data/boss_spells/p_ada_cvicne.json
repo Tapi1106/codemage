@@ -1,0 +1,7 @@
+{
+  "id": "p_ada_cvicne", "name": "Cvičné kouzlo Ady", "source": "p_ada_cvicne.cpp", "entry": "cvicne", "phase": 1,
+  "time_limit": 0, "hack_points": 3, "freeze": true,
+  "projectile": {"speed": 1.6, "element": 0, "scale": 1.4},
+  "hint": "Kouzlo zraní za s.damage. Kolik poškození tě nezraní? Čas stojí – nikam nespěchej.",
+  "codex": "hacking"
+}

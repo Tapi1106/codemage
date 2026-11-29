@@ -9,10 +9,10 @@ var _strings: Dictionary = {}
 
 func _ready() -> void:
 	# všechny tabulky textů: UI, questy, Kodex
-	for file in ["strings.csv", "quests.csv", "codex.csv"]:
-		var path: String = "res://data/translations/" + file
-		if not FileAccess.file_exists(path):
+	for file in DirAccess.get_files_at("res://data/translations/"):
+		if not file.ends_with(".csv"):
 			continue
+		var path: String = "res://data/translations/" + file
 		var f := FileAccess.open(path, FileAccess.READ)
 		var header := f.get_csv_line()
 		while not f.eof_reached():

@@ -18,7 +18,11 @@ func prompt() -> String:
 
 func interact(game: Node) -> void:
 	if requires != "" and not Quests.check(requires) and not Quests.check(requires.replace("active", "done")):
+		if requires.begins_with("flag:prologue"):
+			game.hud.log_message("Ada tě ještě potřebuje – dokonči výcvik.", "warning")
+			return
 		game.hud.log_message(locked_text_cs, "warning")
 		return
+	Tutorial.on_leave()
 	GameState.autosave()
 	GameState.change_region(target_scene, target_spawn)

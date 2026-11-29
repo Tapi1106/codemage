@@ -4,7 +4,8 @@ extends Control
 
 const NPC_NAMES := {"elder": ["Stařešina", "Elder"], "villager": ["Vesničanka", "Villager"], "merchant": ["Obchodník", "Merchant"],
 	"smith": ["Kovář", "Smith"], "guard": ["Strážný", "Guard"], "monk": ["Mnich", "Monk"], "knight": ["Rytíř", "Knight"],
-	"baker": ["Pekař", "Baker"], "teacher": ["Učitel magie", "Magic teacher"]}
+	"baker": ["Pekař", "Baker"], "teacher": ["Učitel magie", "Magic teacher"], "ada": ["Mistryně Ada", "Mistress Ada"],
+	"board": ["Nástěnka", "Noticeboard"]}
 
 var npc := ""
 var sprite_name := ""
@@ -66,7 +67,10 @@ func show_node(node: Dictionary) -> void:
 		return
 	visible = true
 	get_tree().paused = true
-	_text.text = str(node.get(Loc.language, node.get("cs", "")))
+	var text := str(node.get(Loc.language, node.get("cs", "")))
+	if text.contains("{missing}"):
+		text = text.replace("{missing}", Knowledge.missing_text(Knowledge.boss_ready("r1_boss").missing))
+	_text.text = text
 	for c in _choices.get_children():
 		c.queue_free()
 	var choices: Array = node.get("choices", [])

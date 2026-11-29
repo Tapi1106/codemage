@@ -14,6 +14,13 @@ var _answer_box: VBoxContainer
 var _code_view: CodeEdit
 var _turn_in: Button
 var _hint_btn: Button
+var _run_btn: Button
+var _parsons: ParsonsPanel
+var _choices_box: VBoxContainer
+var _choice := -1
+var _adaptive: RichTextLabel
+var _help_timer: Timer
+var on_challenge: Callable
 var quest_id := ""
 var qdef: Dictionary = {}
 var on_solved: Callable
@@ -37,7 +44,11 @@ func _init() -> void:
 	split.add_child(left)
 	code_panel = CodePanel.new()
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	code_panel.trace_provider = _quest_trace
 	left.add_child(code_panel)
+	_parsons = ParsonsPanel.new()
+	_parsons.visible = false
+	left.add_child(_parsons)
 	# předpověz výstup: kód jen ke čtení + pole pro odpověď
 	_answer_box = VBoxContainer.new()
 	_answer_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -55,6 +66,8 @@ func _init() -> void:
 	_answer = LineEdit.new()
 	_answer.placeholder_text = "výstup…"
 	_answer_box.add_child(_answer)
+	_choices_box = VBoxContainer.new()
+	_answer_box.add_child(_choices_box)
 	var right := VBoxContainer.new()
 	right.custom_minimum_size = Vector2(520, 0)
 	split.add_child(right)
@@ -71,13 +84,27 @@ func _init() -> void:
 	_hints.add_theme_color_override("default_color", UiTheme.INK)
 	_hints.visible = false
 	right.add_child(_hints)
+	_adaptive = RichTextLabel.new()
+	_adaptive.name = "Adaptive"
+	_adaptive.bbcode_enabled = true
+	_adaptive.fit_content = true
+	_adaptive.add_theme_stylebox_override("normal", UiTheme.parchment_style())
+	_adaptive.add_theme_color_override("default_color", UiTheme.INK)
+	_adaptive.visible = false
+	_adaptive.meta_clicked.connect(_on_adaptive_meta)
+	right.add_child(_adaptive)
+	_help_timer = Timer.new()
+	_help_timer.one_shot = true
+	_help_timer.process_callback = Timer.TIMER_PROCESS_IDLE
+	_help_timer.timeout.connect(_offer_timed_help)
+	add_child(_help_timer)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	body.add_child(buttons)
-	var run := Button.new()
-	run.text = Loc.t("ui.run_tests")
-	run.pressed.connect(run_tests)
-	buttons.add_child(run)
+	_run_btn = Button.new()
+	_run_btn.text = Loc.t("ui.run_tests")
+	_run_btn.pressed.connect(run_tests)
+	buttons.add_child(_run_btn)
 	_turn_in = Button.new()
 	_turn_in.text = Loc.t("ui.turn_in")
 	_turn_in.disabled = true
@@ -102,6 +129,13 @@ func open_function(title: String, desc: String, fdef: Dictionary, code: String) 
 	_open(q, title, desc, code)
 
 
+## Výzva z nástěnky (DESIGN_ONBOARDING §7): stejné okno, odměna přes Knowledge.
+func open_challenge(ch: Dictionary) -> void:
+	quest_id = ""
+	on_challenge = func(): Knowledge.on_challenge_completed(ch)
+	_open(ch, str(ch.title), str(ch.story), str(ch.starter_code))
+
+
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	qdef = q
 	last_result = {}
@@ -109,11 +143,35 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	_story.text = story
 	_meta.text = _meta_line(q)
 	var predict: bool = q.type == "predict_output"
-	code_panel.visible = not predict
+	var parsons: bool = q.type == "parsons"
+	code_panel.visible = not predict and not parsons
+	_parsons.visible = parsons
 	_answer_box.visible = predict
-	if predict:
+	_run_btn.text = ("Spustit ukázku" if Loc.language == "cs" else "Run the demo") if q.type == "demo" else Loc.t("ui.run_tests")
+	_adaptive.visible = false
+	code_panel.original_code = str(q.get("starter_code", "")) if q.type in ["fix_bug", "modify", "hack"] else ""
+	code_panel.history.clear()
+	var wait := float(Settings.mode().get("help_after", 0))
+	if wait > 0.0 and quest_id != "":
+		_help_timer.start(wait)
+	if parsons:
+		_parsons.setup(q.lines, q.get("distractors", []), hash(q.id) % 1000)
+	elif predict:
 		_code_view.text = q.code
 		_answer.text = str(Quests.solutions.get(quest_id, "")) if quest_id != "" else ""
+		_answer.visible = not q.has("choices")
+		for c in _choices_box.get_children():
+			c.queue_free()
+		_choice = -1
+		if q.has("choices"):
+			var group := ButtonGroup.new()
+			for i in q.choices.size():
+				var b := CheckBox.new()
+				b.name = "Choice%d" % i
+				b.button_group = group
+				b.text = str(q.choices[i]).replace("\n", " / ")
+				b.toggled.connect(func(on): if on: _choice = i)
+				_choices_box.add_child(b)
 	else:
 		code_panel.flags = Quests.flags_for(q)
 		code_panel.entry_function = q.entry
@@ -125,6 +183,8 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 				if not lines[i].contains("[EDIT]"):
 					code_panel.locked_lines.append(i)
 		code_panel.set_code(code)
+		code_panel.set_variables_visible(q.type != "hack")
+		code_panel.refresh_palette()
 	_results.text = "[color=#6b3a2e]%s[/color]" % ("Spusť testy – každý řádek je jeden testovací případ. Skryté testy uvidíš jen jako číslo." if Loc.language == "cs" else "Run the tests – each row is one test case. Hidden tests show only as a number.")
 	_turn_in.disabled = true
 	_refresh_hints()
@@ -138,7 +198,8 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 func _meta_line(q: Dictionary) -> String:
 	var parts: Array = []
 	var type_names := {"write_function": "Napiš funkci", "fix_bug": "Oprav chybu", "fill_blanks": "Doplň kód",
-		"predict_output": "Předpověz výstup", "puzzle": "Puzzle", "hack": "Hack", "combat": "Bojová výzva"}
+		"predict_output": "Předpověz výstup", "puzzle": "Puzzle", "hack": "Hack", "combat": "Bojová výzva",
+		"parsons": "Seřaď řádky", "demo": "Ukázka", "modify": "Uprav kód"}
 	parts.append(type_names.get(q.type, q.type))
 	if q.has("signature"):
 		parts.append(q.signature)
@@ -159,15 +220,86 @@ func _meta_line(q: Dictionary) -> String:
 
 
 func current_code() -> String:
-	return _answer.text if qdef.get("type", "") == "predict_output" else code_panel.get_code()
+	match qdef.get("type", ""):
+		"predict_output":
+			if qdef.has("choices"):
+				return str(qdef.choices[_choice]).replace("\\n", "\n") if _choice >= 0 else ""
+			return _answer.text
+		"parsons": return _parsons.code()
+	return code_panel.get_code()
+
+
+## Skriptovaný hráč / testy: vyber odpověď z možností.
+func choose(index: int) -> void:
+	_choice = index
+	var b: CheckBox = _choices_box.get_node_or_null("Choice%d" % index)
+	if b:
+		b.button_pressed = true
+
+
+func parsons_panel() -> ParsonsPanel:
+	return _parsons
+
+
+## Panel proměnných v knize úkolu: běh s argumenty prvního viditelného testu.
+func _quest_trace(rt: CppLiteRuntime) -> Dictionary:
+	if qdef.is_empty() or not qdef.has("entry"):
+		return {}
+	var args: Array = []
+	for t in qdef.get("tests", []):
+		if t.get("visible", true):
+			args = t.get("args", [])
+			break
+	rt.set_host(func(_fn, _a): return null)
+	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "max_trace": 200})
 
 
 func run_tests() -> Dictionary:
+	if qdef.get("type", "") not in ["predict_output", "parsons"]:
+		code_panel.remember()
 	var r: Dictionary = Quests.evaluate(quest_id, current_code()) if quest_id != "" else Quests.evaluate_def(qdef, current_code())
 	last_result = r
+	if not r.passed and quest_id != "":
+		Quests.note_test_failure(quest_id)
 	_results.text = format_results(r)
 	_turn_in.disabled = not r.passed
+	if r.passed:
+		_help_timer.stop()
+	_refresh_adaptive()
 	return r
+
+
+## Adaptivní pomoc: po 3 neúspěších nápověda zdarma, po 5 podobný vyřešený příklad.
+func _refresh_adaptive() -> void:
+	if quest_id == "":
+		_adaptive.visible = false
+		return
+	match Quests.adaptive_offer(quest_id):
+		"hint":
+			_adaptive.text = "[b]Nedaří se?[/b] To je normální. [url=hint][color=#7a1f2b]Ukaž první nápovědu (zdarma)[/color][/url]"
+			_adaptive.visible = true
+		"example":
+			var sim: Dictionary = qdef.similar
+			_adaptive.text = "[b]Podobný příklad[/b] – jiná úloha, stejný princip:\n%s\n[code]%s[/code]\n[i]%s[/i]" % [
+				Tutorial.txt(sim.title), str(sim.code).replace("[", "[lb]"), Tutorial.txt(sim.explain)]
+			_adaptive.visible = true
+		_:
+			_adaptive.visible = false
+
+
+func _on_adaptive_meta(meta) -> void:
+	if str(meta) == "hint" and quest_id != "":
+		Quests.reveal_free_hint(quest_id)
+		_refresh_hints()
+		_adaptive.visible = false
+
+
+## Režim Učeň: 90 s bez úspěchu → nabídka pomoci.
+func _offer_timed_help() -> void:
+	if not visible or quest_id == "" or last_result.get("passed", false):
+		return
+	_adaptive.text = "[b]Potřebuješ pomoct?[/b] [url=hint][color=#7a1f2b]Ukaž nápovědu[/color][/url]  ·  Najeď myší na slova v kódu – každé má vysvětlení."
+	_adaptive.visible = true
 
 
 ## Výsledky pro hráče: viditelné testy se vstupem, očekávanou a skutečnou hodnotou, skryté jen číslo + kategorie.
@@ -179,6 +311,11 @@ func format_results(r: Dictionary) -> String:
 			lines.append("řádek %d: %s" % [d.line, str(d.message).replace("[", "[lb]")])
 	for v in r.violations:
 		lines.append("[color=#7a1f2b]⚠ %s[/color]" % v)
+	if qdef.type == "demo":
+		for t in r.results:
+			lines.append("[b]Výstup:[/b]\n[code]%s[/code]" % str(t.actual).replace("[", "[lb]"))
+		lines.append("\n[color=#2f6b3a]Ukázka proběhla. Zkus v kódu něco změnit a spustit znovu – pak odevzdej.[/color]")
+		return "\n".join(lines)
 	var entry: String = qdef.get("entry", "")
 	for t in r.results:
 		var ok: bool = t.passed
@@ -197,7 +334,11 @@ func format_results(r: Dictionary) -> String:
 			if ok:
 				lines.append("%s skrytý test č. %d" % [mark, t.index])
 			else:
-				lines.append("%s skrytý test č. %d selhal%s" % [mark, t.index, (" (%s)" % t.category) if t.category != "" else ""])
+				var cat: String = t.category if bool(Settings.mode().get("hidden_test_categories", true)) else ""
+				lines.append("%s skrytý test č. %d selhal%s" % [mark, t.index, (" (%s)" % cat) if cat != "" else ""])
+	if not r.passed and qdef.type not in ["predict_output", "hack", "demo"]:
+		for m in EditorHelp.test_mistakes(current_code(), r):
+			lines.append("[color=#1d3b2a]Tip: %s[/color]" % m)
 	if r.has("statements") and int(r.statements) > 0:
 		lines.append("\n[color=#6b3a2e]Příkazů: %d[/color]" % int(r.statements))
 	if r.passed:
@@ -266,6 +407,9 @@ func turn_in() -> bool:
 	if on_solved.is_valid():
 		on_solved.call()
 		on_solved = Callable()
+	if on_challenge.is_valid():
+		on_challenge.call()
+		on_challenge = Callable()
 	quest_id = ""
 	close()
 	return true

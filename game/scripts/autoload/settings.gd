@@ -11,6 +11,8 @@ var language := "cs"
 var hack_time := 1.0          ## násobitel časového limitu hackování (0 = bez limitu)
 var editor_font_size := 22
 var high_contrast := false
+var difficulty := "ucen"       ## režim obtížnosti (data/balance/difficulty.json): ucen / kouzelnik / arcimag
+var playtest_log := false      ## lokální log pro playtest (DESIGN_ONBOARDING §12), nikam se neodesílá
 
 
 func _ready() -> void:
@@ -30,9 +32,21 @@ func apply() -> void:
 		Loc.set_language(language)
 
 
+## Aktuální režim obtížnosti (DESIGN_ONBOARDING §6).
+func mode() -> Dictionary:
+	var modes: Dictionary = Balance.difficulty.get("modes", {})
+	return modes.get(difficulty, modes.get(str(Balance.difficulty.get("default", "kouzelnik")), {}))
+
+
+## Hack Points kouzla bosse podle režimu (Arcimág −1, min. 1).
+func hack_points(base: int) -> int:
+	return maxi(1, base + int(mode().get("hack_points_bonus", 0)))
+
+
 func to_dict() -> Dictionary:
 	return {"music": music, "sfx": sfx, "fullscreen": fullscreen, "vsync": vsync, "language": language,
-		"hack_time": hack_time, "editor_font_size": editor_font_size, "high_contrast": high_contrast}
+		"hack_time": hack_time, "editor_font_size": editor_font_size, "high_contrast": high_contrast,
+		"difficulty": difficulty, "playtest_log": playtest_log}
 
 
 func save_settings() -> void:

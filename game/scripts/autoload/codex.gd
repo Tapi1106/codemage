@@ -1,6 +1,8 @@
 extends Node
 ## Kodex (DESIGN 2.7): záznamy z res://data/codex/*.json – vysvětlení, příklad, častá chyba, odkazy na questy.
 
+signal open_requested(id: String)
+
 var entries: Array = []
 var _by_id: Dictionary = {}
 
@@ -9,9 +11,15 @@ func _ready() -> void:
 	for f in DirAccess.get_files_at("res://data/codex/"):
 		if f.ends_with(".json"):
 			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/codex/" + f))
-			for e in d.entries:
+			for e in d.get("entries", []):   # tokens.json / mistakes.json nejsou záznamy
 				entries.append(e)
 				_by_id[e.id] = e
+
+
+## Odkaz z editoru / chyby: otevři záznam v deníku (napojuje game.gd).
+func request_open(id: String) -> void:
+	if has_entry(id):
+		open_requested.emit(id)
 
 
 func has_entry(id: String) -> bool:

@@ -696,6 +696,21 @@ def altar_self() -> Mesh:
     return m
 
 
+def notice_board() -> Mesh:
+    """Nástěnka ve vesnici (DESIGN_ONBOARDING §7): dva sloupky, deska se stříškou a připíchnuté lístky výzev."""
+    m = Mesh()
+    post = hexc("#5c3b24")
+    m.box(-0.62, 0, 0, 0.12, 1.9, 0.12, post)
+    m.box(0.62, 0, 0, 0.12, 1.9, 0.12, post)
+    m.box(0, 0.7, 0, 1.4, 1.0, 0.08, hexc("#8a5a34"), top=hexc("#9c6a46"))
+    m.box(0, 1.72, 0, 1.6, 0.08, 0.36, hexc("#6b2f2a"))
+    for (x, y, col) in [(-0.38, 1.25, "#efe2c0"), (0.05, 1.3, "#f4e6c4"), (0.4, 1.15, "#e4d2a6"), (-0.2, 0.85, "#f4f1ea"),
+                        (0.3, 0.8, "#efe2c0")]:
+        m.box(x, y - 0.18, 0.05, 0.3, 0.32, 0.02, hexc(col))
+        m.box(x, y + 0.09, 0.065, 0.04, 0.04, 0.02, hexc("#c2353f"))
+    return m
+
+
 def crystal(seed: int) -> Mesh:
     rnd = random.Random(seed)
     m = Mesh()
@@ -755,6 +770,7 @@ def build_all() -> list[str]:
         "gate": gate(), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
         "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(), "altar_self": altar_self(),
         "haystack": haystack(), "woodpile": woodpile(), "lantern_post": lantern_post(), "log": log(),
+        "notice_board": notice_board(),
     })
     for k in ("wood", "iron", "gold", "cursed", "boss"):
         models[f"chest_{k}"] = chest(k)

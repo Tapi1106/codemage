@@ -71,12 +71,14 @@ func open_session(def: BossSpellDef, code: String, time_limit: float) -> void:
 	visible = true
 	_limit_s = time_limit
 	_deadline_ms = Time.get_ticks_msec() + int(time_limit * 1000.0) if time_limit > 0.0 else 0
-	_title.text = "HACK ▸ %s" % def.display_name()
+	_title.text = "HACK ▸ %s%s" % [def.display_name(), "   (čas stojí – bez limitu)" if time_limit <= 0.0 else ""]
 	_hint.text = str(def.meta.get("hint", ""))
 	code_panel.flags = def.flags()
 	code_panel.entry_function = def.entry
 	code_panel.locked_lines = def.locked_lines()
 	code_panel.set_code(code)
+	code_panel.original_code = code
+	code_panel.compile_now()
 	code_panel.editor.grab_focus()
 	var first: int = def.editable_lines[0] if not def.editable_lines.is_empty() else 0
 	code_panel.editor.set_caret_line(first)
@@ -110,7 +112,7 @@ func _on_compiled(_r: Dictionary) -> void:
 	if _def == null:
 		return
 	var used := _def.hack_points_used(code_panel.get_code())
-	var maxp := int(_def.meta.hack_points)
+	var maxp := Settings.hack_points(int(_def.meta.hack_points))
 	var locked_ok := _def.respects_locks(code_panel.get_code())
 	_points.text = "Hack Points: %d / %d%s" % [used, maxp, "" if locked_ok else "   (změněn zamčený řádek!)"]
 	_points.add_theme_color_override("font_color", UiTheme.ERROR if used > maxp or not locked_ok else UiTheme.OK)

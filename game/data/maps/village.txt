@@ -9,7 +9,7 @@ Y....hhhT..r.....u..==,.,.........~~..hhh..k
 Y,|||||||,.,,...,...==.........*,.~~*,hHh,.Y
 k.===+===C...8...,..==,k*..,.....~~.,.hhh.,k
 k.=+===+=.....cccccccccfcccc.,T.,~~*.......Y
-Y.=======khhh.cccccccccccccchhh,~~,........T
+Y.=======khhh.ccc]cccccccccchhh,~~,........T
 T.===9===.hVhrccMcccccccMcclhJh.~~...,.....Y
 k.=======,hhh.ccc4cccccccccchhhk~~..o......Y
 T...|.......*7cuccc1cccccxcc....~~,,,....,.k

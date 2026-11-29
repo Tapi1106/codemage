@@ -429,6 +429,9 @@ LOOKS: dict[str, Look] = {
                       hair="umber", skin="peach"),
     "npc_teacher": Look(robe="night", robe_light="dusk", robe_shade="black", trim="gold", hat="wizard",
                         hat_color="night", hat_shade="black", hat_band="gold", weapon="book", hair="mist", beard="mist"),
+    # mistryně Ada (prolog): fialová róba, vysoký klobouk se zlatou páskou, bílé vlasy, hůl s jantarem
+    "npc_ada": Look(robe="violet", robe_light="orchid", robe_shade="plum", trim="gold", hat="wizard", hat_color="plum",
+                    hat_shade="night", hat_band="gold", hair="mist", gem="amber", weapon="staff"),
     # humanoidní nepřátelé
     "enemy_skeleton": Look(robe="night", robe_light="slate", robe_shade="black", trim="ash", hat="none",
                            skin="mist", skin_shade="ash", hair="mist", eyes="sockets", weapon="sword", boots="ash"),

@@ -15,6 +15,8 @@ extends Node
 @export var region := 1
 ## Brány v pořadí, v jakém jsou na mapě (řádek po řádku): {scene, spawn, requires}
 @export var portals: Array = []
+## Prolog: "prologue" = scénu řídí TutorialSystem (DESIGN_ONBOARDING §3).
+@export var tutorial := ""
 
 var root3d: Node3D
 var world: GridWorld
@@ -34,11 +36,14 @@ var journal: Journal
 var inventory: InventoryUI
 var smithy: SmithyUI
 var build_editor: BuildEditor
+var knowledge_tree: KnowledgeTree
+var notice_board: NoticeBoardUI
 var pause_menu: PauseMenu
 var windows: Array = []
 
 
 func _ready() -> void:
+	add_to_group("game_root")
 	# spuštění scény napřímo (bez hlavního menu / testy): založ novou hru
 	GameState.ensure_starter_gear()
 	GameState.region = region
@@ -148,6 +153,14 @@ func _ready() -> void:
 		camera.distance = 15.0
 		_build_boss_bar()
 		boss.defeated.connect(_on_boss_defeated)
+	if tutorial != "":
+		Tutorial.attach(self)
+	elif region == 1 and scene_file_path.ends_with("village.tscn"):
+		Knowledge.refresh_board()      # nové výzvy při každém návratu do vesnice (DESIGN_ONBOARDING §7)
+
+
+func _exit_tree() -> void:
+	Tutorial.detach(self)
 
 
 func _build_windows() -> void:
@@ -159,15 +172,24 @@ func _build_windows() -> void:
 	smithy = SmithyUI.new()
 	pause_menu = PauseMenu.new()
 	build_editor = BuildEditor.new()
-	for w in [quest_editor, journal, inventory, smithy, pause_menu, build_editor]:
+	knowledge_tree = KnowledgeTree.new()
+	notice_board = NoticeBoardUI.new()
+	notice_board.quest_editor = quest_editor
+	for w in [quest_editor, journal, inventory, smithy, pause_menu, build_editor, knowledge_tree, notice_board]:
 		ui.add_child(w)
 		windows.append(w)
 	Quests.request_ui.connect(_on_request_ui)
 	Quests.reward_message.connect(func(t): hud.log_message(t, "print"))
 	Equipment.message.connect(hud.log_message)
 	GameState.codex_unlocked.connect(func(id): hud.log_message("Kodex: " + Codex.title(id), "info"))
+	Codex.open_requested.connect(_open_codex)
 	GameState.level_up.connect(_on_level_up)
 	player.caster.cast_result.connect(_on_cast_result)
+
+
+func _open_codex(id: String) -> void:
+	journal.open()
+	journal.show_codex(id)
 
 
 func _on_level_up(lv: int) -> void:
@@ -227,6 +249,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		journal.open()
 	elif event.is_action_pressed("inventory"):
 		inventory.open()
+	elif event.is_action_pressed("knowledge"):
+		knowledge_tree.open()
 	elif event.is_action_pressed("pause"):
 		pause_menu.open()
 

@@ -30,15 +30,15 @@ const OBJECTS := {
 	"z": "woodpile", "f": "banner", "T": "tree", "Y": "conifer", "A": "autumn_tree", "k": "bush", "r": "rock",
 	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "K": "keep",
 	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
-	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self",
+	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
-	"o": "c", "!": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"o": "c", "!": "c", "]": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
-const BLOCKING := ["#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
+const BLOCKING := ["]", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
 	"A", "R", "o", "N", "Z", "y", "z", "q", "!"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
@@ -49,7 +49,7 @@ const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed"}
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
 	"a": "bandit", "j": "golem", "+": "dummy"}
 const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
-	"6": "npc_knight", "7": "npc_guard", "8": "npc_baker", "9": "npc_teacher"}
+	"6": "npc_knight", "7": "npc_guard", "8": "npc_baker", "9": "npc_teacher", "0": "npc_ada"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO
@@ -277,6 +277,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		interactables.append({"kind": "altar", "pos": center})
 	elif ch == "O":
 		interactables.append({"kind": "well", "pos": center})
+	elif ch == "]":
+		interactables.append({"kind": "board", "pos": center})
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):

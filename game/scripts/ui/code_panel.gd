@@ -1,13 +1,18 @@
 class_name CodePanel
 extends VBoxContainer
 ## Herní editor C++: zvýraznění syntaxe, čísla řádků, automatické odsazení, doplňování
-## herního API, živá kompilace s podtržením chyb a tooltipem, počítadlo příkazů.
+## herního API, živá kompilace s podtržením chyb, počítadlo příkazů.
+## Pomůcky pro začátečníky (DESIGN_ONBOARDING §5): tooltip na každém slově, panel proměnných,
+## „Vysvětli řádek“, paleta dílků, přátelské chyby s odkazem do Kodexu, zamčený kód s „okénky“
+## k úpravě (prolog), zvýraznění změn oproti původnímu kódu a historie pokusů.
 
 signal compiled(result: Dictionary)
+signal codex_requested(id: String)
 
 var editor: CodeEdit
 var status: Label
 var diagnostics_view: RichTextLabel
+var variables: VariablesPanel
 var runtime := CppLiteRuntime.new()
 var flags: Dictionary = {"phase": 8}
 var language := "cs"
@@ -15,26 +20,79 @@ var statement_limit := -1          ## -1 = bez limitu
 var entry_function := ""           ## kontrola existence funkce (např. "cast")
 var last_result: Dictionary = {}
 var locked_lines: Array = []       ## pro hackování: řádky, které nejde upravit
+## Panel proměnných: Callable(runtime: CppLiteRuntime) -> Dictionary (výsledek run s limits.trace).
+var trace_provider: Callable
+var original_code := ""            ## zvýraznění změn (oprava cizího kódu, hack)
+var history: Array[String] = []    ## historie pokusů (nejstarší první)
 var _diags: Array = []
 var _overlay: Control
 var _timer: Timer
+var _tip: PanelContainer
+var _tip_label: Label
+var _explain: Label
+var _palette: HFlowContainer
+var _tools: HBoxContainer
+var _history_btn: Button
+# zamčený kód s okénky: pevné úseky a okénka (index i = okénko mezi segments[i] a segments[i+1])
+var _segments: PackedStringArray = []
+var _holes_re: RegEx
+var _last_valid := ""
+var _reverting := false
 
 const API_COMPLETIONS := {
-	"Mage": ["shoot(Element::Fire, dir, 8)", "heal(10)", "shield(10, 1.0)", "dash(dir)", "hp()", "maxHp()", "mana()", "maxMana()", "pos()", "facing()"],
-	"World": ["nearestEnemy()", "enemies()", "distance(a, b)", "time()"],
-	"Enemy": ["hp()", "maxHp()", "pos()", "weakness()", "isBoss()"],
-	"Vec2": ["x", "y", "length()", "normalized()", "dot(other)"],
-	"Spell": ["hit", "damage", "element", "target", "speed", "count"],
-	"Damage": ["amount", "element", "critical", "pierce"],
+	"Mage": [["shoot(Element::Fire, me.facing(), 8)", "vystřel kouli: element, směr, síla", "Mage.shoot"],
+		["heal(10)", "vyléč se", "Mage.heal"], ["shield(10, 1.0)", "štít: síla, sekundy", "Mage.shield"],
+		["dash(me.facing())", "rychlý úskok", "Mage.dash"], ["hp()", "tvoje životy", "Mage.hp"],
+		["maxHp()", "maximum životů", "Mage.maxHp"], ["mana()", "tvoje mana", "Mage.mana"],
+		["maxMana()", "maximum many", "Mage.maxMana"], ["pos()", "kde stojíš (Vec2)", "Mage.pos"],
+		["facing()", "kam se díváš (Vec2)", "Mage.facing"]],
+	"World": [["nearestEnemy()", "nejbližší nepřítel (Enemy*)", "World.nearestEnemy"],
+		["enemies()", "všichni nepřátelé", "World.enemies"], ["distance(a, b)", "vzdálenost dvou bodů", "World.distance"],
+		["time()", "herní čas", "World.time"]],
+	"Enemy": [["hp()", "životy nepřítele", "Enemy.hp"], ["maxHp()", "maximum životů", "Enemy.maxHp"],
+		["pos()", "pozice nepřítele", "Enemy.pos"], ["weakness()", "na jaký element je slabý", "Enemy.weakness"],
+		["isBoss()", "je to boss?", "Enemy.isBoss"]],
+	"Vec2": [["x", "vodorovná složka", ""], ["y", "svislá složka", ""], ["length()", "délka vektoru", ""],
+		["normalized()", "stejný směr, délka 1", ""], ["dot(other)", "skalární součin", ""]],
+	"Spell": [["hit", "zasáhne? (bool)", ""], ["damage", "poškození (int)", ""], ["element", "element kouzla", ""],
+		["target", "cíl", ""], ["speed", "rychlost", ""], ["count", "počet střel", ""]],
+	"Damage": [["amount", "kolik poškození", ""], ["element", "jaký element", ""], ["critical", "kritický zásah", ""],
+		["pierce", "průraz štítem", ""]],
 }
-const GLOBAL_COMPLETIONS := ["wait(0.2)", "rand(1, 6)", "print(\"\")", "Element::Fire", "Element::Ice",
-	"Element::Lightning", "Element::Earth", "Element::Arcane", "Vec2(0, 0)", "nullptr",
-	"std::abs()", "std::min()", "std::max()", "std::sqrt()", "if () {\n}", "for (int i = 0; i < 3; i++) {\n}",
-	"while () {\n}", "return", "int", "double", "bool", "auto", "const", "Enemy*"]
+const ELEMENTS := [["Arcane", "arkánní – čistá magie"], ["Fire", "oheň – pálí"], ["Ice", "led – zpomalí"],
+	["Lightning", "blesk – přeskočí na dalšího"], ["Earth", "země – odhodí"]]
+## Paleta dílků: [fáze, popisek, vložený text]. Zobrazují se jen odemčené (princip 1: neukazuj neznámé).
+const SNIPPETS := [
+	[1, "krabička int", "int jmeno = 0;"], [1, "krabička double", "double jmeno = 0.0;"],
+	[1, "výstřel", "me.shoot(Element::Fire, me.facing(), 5);"], [1, "return", "return 0;"],
+	[1, "print", "print(\"text\");"], [2, "if", "if (podminka) {\n    \n}"],
+	[2, "if / else", "if (podminka) {\n    \n} else {\n    \n}"],
+	[3, "for", "for (int i = 0; i < 3; i++) {\n    \n}"], [3, "while", "while (podminka) {\n    \n}"],
+	[4, "funkce", "int jmeno(int x) {\n    return x;\n}"],
+]
+const GLOBAL_COMPLETIONS := [["wait(0.2)", "počkej (sekundy)", 1], ["rand(1, 6)", "náhodné číslo", 1],
+	["print(\"\")", "vypiš text", 1], ["Element::", "element kouzla", 1], ["Vec2(0, 0)", "bod / směr", 1],
+	["int", "celé číslo", 1], ["double", "desetinné číslo", 1], ["bool", "pravda/nepravda", 1], ["const", "konstanta", 1],
+	["auto", "typ odvoď sám", 1], ["return", "vrať hodnotu", 1], ["me.", "ty – kouzelník", 1], ["world.", "svět", 1],
+	["if () {\n}", "podmínka", 2], ["nullptr", "nic (prázdný ukazatel)", 2], ["Enemy*", "ukazatel na nepřítele", 2],
+	["for (int i = 0; i < 3; i++) {\n}", "cyklus for", 3], ["while () {\n}", "cyklus while", 3],
+	["std::abs()", "absolutní hodnota", 1], ["std::min()", "menší ze dvou", 1], ["std::max()", "větší ze dvou", 1]]
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
+	_tools = HBoxContainer.new()
+	_tools.add_theme_constant_override("separation", 8)
+	add_child(_tools)
+	_palette = HFlowContainer.new()
+	_palette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_palette.add_theme_constant_override("h_separation", 6)
+	_tools.add_child(_palette)
+	var explain_btn := _tool_button("Vysvětli řádek" if Loc.language == "cs" else "Explain line", explain_current_line)
+	explain_btn.name = "ExplainButton"
+	_history_btn = _tool_button("↶ Předchozí pokus" if Loc.language == "cs" else "↶ Previous attempt", restore_previous)
+	_history_btn.visible = false
+
 	editor = CodeEdit.new()
 	editor.name = "Code"
 	editor.syntax_highlighter = CppHighlighter.new()
@@ -52,22 +110,51 @@ func _ready() -> void:
 	editor.text_changed.connect(_on_text_changed)
 	editor.code_completion_requested.connect(_on_completion_requested)
 	editor.gui_input.connect(_on_editor_input)
+	editor.mouse_exited.connect(hide_tip)
 	add_child(editor)
 
 	_overlay = Control.new()
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.draw.connect(_draw_squiggles)
+	_overlay.draw.connect(_draw_overlay)
 	editor.add_child(_overlay)
+
+	variables = VariablesPanel.new()
+	variables.name = "Variables"
+	variables.visible = false
+	add_child(variables)
 
 	status = Label.new()
 	status.name = "Status"
 	add_child(status)
+	_explain = Label.new()
+	_explain.name = "Explain"
+	_explain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_explain.add_theme_color_override("font_color", Color("#9fd8ff"))
+	_explain.add_theme_font_size_override("font_size", 20)
+	_explain.visible = false
+	add_child(_explain)
 	diagnostics_view = RichTextLabel.new()
 	diagnostics_view.bbcode_enabled = true
 	diagnostics_view.custom_minimum_size = Vector2(0, 110)
 	diagnostics_view.add_theme_font_size_override("normal_font_size", 22)
+	diagnostics_view.meta_clicked.connect(_on_meta)
 	add_child(diagnostics_view)
+
+	_tip = PanelContainer.new()
+	_tip.name = "TokenTip"
+	_tip.top_level = true
+	_tip.visible = false
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip.z_index = 100
+	_tip.add_theme_stylebox_override("panel", UiTheme.parchment_style())
+	_tip_label = Label.new()
+	_tip_label.add_theme_color_override("font_color", UiTheme.INK)
+	_tip_label.add_theme_font_size_override("font_size", 20)
+	_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tip_label.custom_minimum_size = Vector2(360, 0)
+	_tip.add_child(_tip_label)
+	add_child(_tip)
 
 	_timer = Timer.new()
 	_timer.one_shot = true
@@ -75,10 +162,28 @@ func _ready() -> void:
 	_timer.process_callback = Timer.TIMER_PROCESS_IDLE
 	_timer.timeout.connect(compile_now)
 	add_child(_timer)
+	refresh_palette()
 
+
+func _tool_button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_size_override("font_size", 18)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(cb)
+	_tools.add_child(b)
+	return b
+
+
+# ---------------------------------------------------------------- kód
 
 func set_code(code: String) -> void:
+	_segments = []
+	_holes_re = null
+	_reverting = true
 	editor.text = code
+	_reverting = false
+	_last_valid = code
 	compile_now()
 
 
@@ -86,8 +191,96 @@ func get_code() -> String:
 	return editor.text
 
 
+## Zamčený kód s okénky: v šabloně jsou upravitelná místa v [[…]], vše ostatní je zamčené.
+## „[[3]]“ = okénko s počáteční hodnotou 3. Okénko nesmí obsahovat konec řádku.
+func set_template(template: String) -> void:
+	var re := RegEx.create_from_string("\\[\\[(.*?)\\]\\]")
+	_segments = []
+	var text := ""
+	var pos := 0
+	var pattern := "^"
+	for m in re.search_all(template):
+		var seg := template.substr(pos, m.get_start() - pos)
+		_segments.append(seg)
+		pattern += _escape(seg) + "([^\\n]*?)"
+		text += seg + m.get_string(1)
+		pos = m.get_end()
+	var tail := template.substr(pos)
+	_segments.append(tail)
+	pattern += _escape(tail) + "$"
+	text += tail
+	_holes_re = RegEx.create_from_string(pattern)
+	_reverting = true
+	editor.text = text
+	_reverting = false
+	_last_valid = text
+	compile_now()
+
+
+func has_template() -> bool:
+	return _holes_re != null
+
+
+func hole_values() -> Array:
+	if _holes_re == null:
+		return []
+	var m := _holes_re.search(editor.text)
+	if m == null:
+		return []
+	var out: Array = []
+	for i in range(1, m.get_group_count() + 1):
+		out.append(m.get_string(i))
+	return out
+
+
+## Nastaví okénko (skriptovaný hráč i nápověda Ady). Projde stejnou kontrolou jako psaní.
+func set_hole(index: int, value: String) -> bool:
+	var vals := hole_values()
+	if index < 0 or index >= vals.size():
+		return false
+	vals[index] = value
+	var text := ""
+	for i in _segments.size():
+		text += _segments[i]
+		if i < vals.size():
+			text += vals[i]
+	return type_text(text)
+
+
+## Jako by hráč přepsal text v editoru: zamčené části se nesmí změnit (jinak se změna vrátí).
+func type_text(text: String) -> bool:
+	editor.text = text
+	_on_text_changed()
+	return editor.text == text
+
+
+static func _escape(s: String) -> String:
+	var out := ""
+	for c in s:
+		if c in ["\\", ".", "^", "$", "|", "?", "*", "+", "(", ")", "[", "]", "{", "}"]:
+			out += "\\" + c
+		else:
+			out += c
+	return out
+
+
 func _on_text_changed() -> void:
+	if _reverting:
+		return
+	if _holes_re != null and _holes_re.search(editor.text) == null:
+		# změna zasáhla zamčenou část – vrátit (princip: hráč mění jen to, co právě poznává)
+		var line := editor.get_caret_line()
+		var col := editor.get_caret_column()
+		_reverting = true
+		editor.text = _last_valid
+		_reverting = false
+		editor.set_caret_line(mini(line, editor.get_line_count() - 1))
+		editor.set_caret_column(col)
+		_overlay.queue_redraw()
+		return
+	_last_valid = editor.text
 	_timer.start()
+	_overlay.queue_redraw()
 
 
 ## Zkompiluje aktuální text a obnoví podtržení, stav a seznam chyb.
@@ -109,6 +302,7 @@ func compile_now() -> Dictionary:
 	last_result.over_limit = over
 	_refresh_status(count, over)
 	_refresh_diagnostics()
+	_refresh_variables()
 	_overlay.queue_redraw()
 	_mark_lines()
 	compiled.emit(last_result)
@@ -125,32 +319,93 @@ func _refresh_status(count: int, over: bool) -> void:
 		status.text += "    překročen limit příkazů!"
 
 
+## Přátelské chyby: kde, co je špatně česky, jak to opravit, odkaz do Kodexu.
 func _refresh_diagnostics() -> void:
 	diagnostics_view.clear()
 	var lines: Array[String] = []
 	if last_result.get("over_limit", false):
 		lines.append("[color=#ff6b6b]Kód má víc příkazů, než předmět unese (%d > %d). Zkrať ho.[/color]" % [last_result.statements, statement_limit])
 	for d in _diags:
-		var color := "#ff6b6b" if d.severity == "error" else "#f7a33b"
-		var t := "[color=%s]řádek %d: %s[/color]" % [color, d.line, str(d.message).replace("[", "[lb]")]
-		if str(d.hint) != "":
-			t += "\n   [color=#8a86a3]nápověda: %s[/color]" % str(d.hint).replace("[", "[lb]")
-		lines.append(t)
+		lines.append(format_diagnostic(d))
 	diagnostics_view.append_text("\n".join(lines))
 
 
+static func format_diagnostic(d: Dictionary) -> String:
+	var color := "#ff6b6b" if d.severity == "error" else "#f7a33b"
+	var f := EditorHelp.friendly(d)
+	var head := "řádek %d: " % int(d.line)
+	if not f.is_empty() and str(f.title) != "":
+		head += "[b]%s[/b] – " % str(f.title)
+	var t := "[color=%s]%s%s[/color]" % [color, head, str(d.message).replace("[", "[lb]")]
+	var how := str(d.hint)
+	if not f.is_empty() and str(f.how) != "":
+		how = (how + " " if how != "" else "") + str(f.how)
+	if how != "":
+		t += "\n   [color=#c9c2a6]Jak opravit: %s[/color]" % how.replace("[", "[lb]")
+	if not f.is_empty() and str(f.codex) != "" and Codex.has_entry(str(f.codex)):
+		t += "  [url=codex:%s][color=#e8b23a]Kodex ▸ %s[/color][/url]" % [f.codex, Codex.title(str(f.codex))]
+	return t
+
+
+func _on_meta(meta) -> void:
+	var s := str(meta)
+	if s.begins_with("codex:"):
+		var id := s.substr(6)
+		codex_requested.emit(id)
+		Codex.request_open(id)
+
+
+func diagnostics() -> Array:
+	return _diags
+
+
 func _mark_lines() -> void:
+	var changed := changed_lines()
 	for i in editor.get_line_count():
 		var c := Color(0, 0, 0, 0)
 		if i in locked_lines:
 			c = Color(0.35, 0.34, 0.47, 0.25)
+		if i in changed:
+			c = Color(0.3, 0.7, 0.35, 0.2)
 		editor.set_line_background_color(i, c)
 	for d in _diags:
 		if d.severity == "error" and d.line - 1 < editor.get_line_count():
 			editor.set_line_background_color(d.line - 1, Color(0.76, 0.21, 0.25, 0.18))
 
 
-func _draw_squiggles() -> void:
+## Zvýraznění změn: řádky (0-based), které nejsou v původním kódu na odpovídajícím místě (LCS po řádcích).
+func changed_lines() -> Array:
+	if original_code == "":
+		return []
+	var a := original_code.split("\n")
+	var b := editor.text.split("\n")
+	var n := a.size()
+	var m := b.size()
+	var dp: Array = []
+	for i in n + 1:
+		var row := PackedInt32Array()
+		row.resize(m + 1)
+		dp.append(row)
+	for i in range(n - 1, -1, -1):
+		for j in range(m - 1, -1, -1):
+			dp[i][j] = dp[i + 1][j + 1] + 1 if a[i] == b[j] else maxi(dp[i + 1][j], dp[i][j + 1])
+	var out: Array = []
+	var i := 0
+	var j := 0
+	while j < m:
+		if i < n and a[i] == b[j]:
+			i += 1
+			j += 1
+		elif i < n and dp[i + 1][j] >= dp[i][j + 1]:
+			i += 1
+		else:
+			out.append(j)
+			j += 1
+	return out
+
+
+func _draw_overlay() -> void:
+	_draw_holes()
 	for d in _diags:
 		var line: int = d.line - 1
 		if line < 0 or line >= editor.get_line_count():
@@ -175,17 +430,76 @@ func _draw_squiggles() -> void:
 			up = not up
 
 
-## Tooltip s chybovou hláškou pod kurzorem myši.
+## Zlatý rámeček kolem okének, která jde upravit.
+func _draw_holes() -> void:
+	if _holes_re == null:
+		return
+	var m := _holes_re.search(editor.text)
+	if m == null:
+		return
+	for g in range(1, m.get_group_count() + 1):
+		var start := m.get_start(g)
+		var end := m.get_end(g)
+		var before := editor.text.substr(0, start)
+		var line := before.count("\n")
+		var col := start - (before.rfind("\n") + 1)
+		var len := end - start
+		var r0 := editor.get_rect_at_line_column(line, col)
+		if r0.position.x < 0:
+			continue
+		var r1 := editor.get_rect_at_line_column(line, col + len) if len > 0 else r0
+		var w := maxf(float(r1.position.x - r0.position.x), 14.0)
+		var rect := Rect2(Vector2(r0.position) - Vector2(3, 1), Vector2(w + 6, r0.size.y + 2))
+		_overlay.draw_rect(rect, Color(0.91, 0.7, 0.23, 0.18), true)
+		_overlay.draw_rect(rect, UiTheme.ACCENT, false, 2.0)
+
+
+# ---------------------------------------------------------------- tooltipy
+
+## Text tooltipu pro řádek/sloupec (0-based): chyba na tom místě, jinak vysvětlení slova.
+func tooltip_at(line: int, col: int) -> String:
+	for d in _diags:
+		if d.line - 1 == line and col >= d.col - 1 and col < d.col - 1 + maxi(1, d.length) + 1:
+			return str(d.message) + ("\nJak opravit: " + str(d.hint) if str(d.hint) != "" else "")
+	if line < 0 or line >= editor.get_line_count():
+		return ""
+	return EditorHelp.tooltip(editor.get_line(line), col)
+
+
+func show_tip_at(line: int, col: int) -> String:
+	var text := tooltip_at(line, col)
+	if text == "":
+		hide_tip()
+		return ""
+	_tip_label.text = text
+	_tip.reset_size()
+	var r := editor.get_rect_at_line_column(line, col)
+	var p := editor.global_position + Vector2(r.position) + Vector2(0, r.size.y + 6)
+	var vp := get_viewport_rect().size
+	_tip.global_position = Vector2(minf(p.x, vp.x - _tip.size.x - 8), minf(p.y, vp.y - _tip.size.y - 8))
+	_tip.visible = true
+	return text
+
+
+func hide_tip() -> void:
+	if _tip:
+		_tip.visible = false
+
+
+func tip_text() -> String:
+	return _tip_label.text if _tip.visible else ""
+
+
 func _on_editor_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var lc := editor.get_line_column_at_pos(Vector2i(event.position), false)
-		var tip := ""
-		for d in _diags:
-			if d.line - 1 == lc.y:
-				tip = str(d.message) + ("\nnápověda: " + str(d.hint) if str(d.hint) != "" else "")
-				break
-		editor.tooltip_text = tip
+		if lc.x < 0 or lc.y < 0:
+			hide_tip()
+		else:
+			show_tip_at(lc.y, lc.x)
+		editor.tooltip_text = ""
 	if event is InputEventKey and event.pressed and not event.echo:
+		hide_tip()
 		if locked_lines.size() > 0 and editor.get_caret_line() in locked_lines and _is_edit_key(event):
 			editor.accept_event()
 
@@ -196,9 +510,125 @@ func _is_edit_key(e: InputEventKey) -> bool:
 	return e.unicode != 0 or e.keycode in [KEY_BACKSPACE, KEY_DELETE, KEY_ENTER, KEY_KP_ENTER, KEY_TAB]
 
 
+# ---------------------------------------------------------------- panel proměnných, Vysvětli řádek
+
+func set_variables_visible(on: bool) -> void:
+	variables.visible = on
+	_refresh_variables()
+
+
+func _refresh_variables() -> void:
+	if variables == null or not variables.visible:
+		return
+	if not last_result.get("ok", false):
+		variables.clear_boxes("Krabičky se ukážou, až půjde kód přeložit." if Loc.language == "cs" else "Boxes appear once the code compiles.")
+		return
+	if not trace_provider.is_valid():
+		return
+	var r: Dictionary = trace_provider.call(runtime)
+	if r.is_empty():
+		return
+	variables.set_trace(r.get("trace", []))
+
+
+## Výchozí trace pro kouzla: suchý běh cast() nad fantomovým nepřítelem.
+static func spell_trace(rt: CppLiteRuntime) -> Dictionary:
+	var host := SpellHost.new(null)
+	host.dry = true
+	rt.set_host(host.call_api)
+	return rt.run("cast", [1, Entities.WORLD_ID], {"max_steps": 20000, "seed": 1, "trace": true, "max_trace": 200})
+
+
+func explain_current_line() -> String:
+	return explain_line(editor.get_caret_line())
+
+
+func explain_line(line: int) -> String:
+	var t := ""
+	if last_result.get("ok", false) or runtime.is_compiled():
+		t = runtime.explain_line(line + 1)
+	if t == "":
+		var src := editor.get_line(line).strip_edges()
+		if src == "{" or src == "}" or src == "};":
+			t = "Složená závorka ohraničuje blok – příkazy, které patří k sobě (tělo funkce, if, cyklu)."
+		elif src.begins_with("//"):
+			t = "Komentář – poznámka pro lidi, počítač ho přeskočí."
+		elif src == "":
+			t = "Prázdný řádek – nic nedělá, jen dělá kód přehlednější."
+		elif not last_result.get("ok", false):
+			t = "Nejdřív oprav chyby v kódu, pak ti řádek vysvětlím."
+	_explain.text = ("Řádek %d: " % (line + 1)) + t if t != "" else ""
+	_explain.visible = t != ""
+	return t
+
+
+# ---------------------------------------------------------------- paleta dílků, historie
+
+func refresh_palette() -> void:
+	if _palette == null:
+		return
+	for c in _palette.get_children():
+		c.queue_free()
+	if has_template():
+		return
+	var phase := int(flags.get("phase", 8))
+	for s in SNIPPETS:
+		if int(s[0]) > phase:
+			continue
+		var b := Button.new()
+		b.text = "+ " + str(s[1])
+		b.add_theme_font_size_override("font_size", 17)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = str(s[2])
+		b.pressed.connect(insert_snippet.bind(str(s[2])))
+		_palette.add_child(b)
+
+
+func insert_snippet(snippet: String) -> void:
+	if has_template() or editor.get_caret_line() in locked_lines:
+		return
+	var indent := editor.get_line(editor.get_caret_line()).length() - editor.get_line(editor.get_caret_line()).strip_edges(true, false).length()
+	editor.insert_text_at_caret(snippet.replace("\n", "\n" + " ".repeat(indent)))
+	editor.grab_focus()
+
+
+## Zapamatuje si aktuální pokus (volá okno při spuštění testů / uložení).
+func remember() -> void:
+	var code := get_code()
+	if history.is_empty() or history.back() != code:
+		history.append(code)
+		if history.size() > 20:
+			history.remove_at(0)
+	_history_btn.visible = history.size() > 1
+
+
+func restore_previous() -> bool:
+	var code := get_code()
+	for i in range(history.size() - 1, -1, -1):
+		if history[i] != code:
+			set_code(history[i])
+			history.resize(i + 1)
+			_history_btn.visible = history.size() > 1
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- doplňování
+
+func _api_allowed(key: String) -> bool:
+	if key == "":
+		return true
+	var api: Array = flags.get("api", [])
+	return api.is_empty() or key in api
+
+
 func _on_completion_requested() -> void:
 	var line := editor.get_line(editor.get_caret_line()).substr(0, editor.get_caret_column())
-	var options: Array = []
+	if line.ends_with("Element::") or RegEx.create_from_string("Element::\\w*$").search(line) != null:
+		for e in ELEMENTS:
+			editor.add_code_completion_option(CodeEdit.KIND_CONSTANT, "%s — %s" % [e[0], e[1]], e[0])
+		editor.update_code_completion_options(true)
+		return
 	var re := RegEx.new()
 	re.compile("([A-Za-z_]\\w*)\\s*(\\.|->)\\s*\\w*$")
 	var m := re.search(line)
@@ -211,12 +641,14 @@ func _on_completion_requested() -> void:
 			t = "Damage"
 		elif t == "" and m.get_string(2) == ".":
 			t = "Vec2"
-		options = API_COMPLETIONS.get(t, [])
-		for o in options:
-			editor.add_code_completion_option(CodeEdit.KIND_FUNCTION, o, o)
+		for o in API_COMPLETIONS.get(t, []):
+			if _api_allowed(str(o[2])):
+				editor.add_code_completion_option(CodeEdit.KIND_FUNCTION, "%s — %s" % [o[0], o[1]], o[0])
 	else:
+		var phase := int(flags.get("phase", 8))
 		for o in GLOBAL_COMPLETIONS:
-			editor.add_code_completion_option(CodeEdit.KIND_PLAIN_TEXT, o.replace("\n", " "), o)
+			if int(o[2]) <= phase:
+				editor.add_code_completion_option(CodeEdit.KIND_PLAIN_TEXT, "%s — %s" % [str(o[0]).replace("\n", " "), o[1]], o[0])
 	editor.update_code_completion_options(true)
 
 

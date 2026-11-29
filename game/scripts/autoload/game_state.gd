@@ -36,6 +36,7 @@ var region := 1
 var pending_spawn = null          ## pozice hráče po načtení / přechodu
 var pending_stats: Dictionary = {}
 var current_slot := 0
+var tutorial_step := -1           ## krok prologu (−1 = mimo prolog / hotovo)
 
 signal saved(slot: int)
 signal codex_unlocked(id: String)
@@ -154,6 +155,9 @@ func new_game() -> void:
 	ensure_starter_gear()
 	if has_node("/root/Quests"):
 		get_node("/root/Quests").reset()
+	if has_node("/root/Knowledge"):
+		get_node("/root/Knowledge").reset()
+	tutorial_step = -1
 
 
 ## Startovní hůlka a róba, pokud hráč nemá žádné vybavení (např. scéna spuštěná napřímo).
@@ -174,12 +178,13 @@ static func save_path(slot: int) -> String:
 func snapshot() -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 	var data := {
-		"version": 2, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
+		"version": 3, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
 		"level": level, "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
 		"inventory": inventory.map(func(i): return i.to_dict()),
 		"equipment": get_node("/root/Equipment").to_dict(), "quests": get_node("/root/Quests").to_dict(),
+		"knowledge": get_node("/root/Knowledge").to_dict(), "tutorial_step": tutorial_step,
 		"time": Time.get_datetime_string_from_system(),
 	}
 	if player:
@@ -238,6 +243,8 @@ func load_data(slot: int) -> bool:
 	get_node("/root/Equipment").from_dict(d.equipment)
 	wand_tier = d.get("wand_tier", wand_tier)
 	get_node("/root/Quests").from_dict(d.quests)
+	get_node("/root/Knowledge").from_dict(d.get("knowledge", {}))
+	tutorial_step = int(d.get("tutorial_step", -1))
 	if d.has("player"):
 		pending_spawn = Vector3(d.player.x, 0.0, d.player.z)
 		pending_stats = {"hp": int(d.player.hp), "mana": float(d.player.mana)}

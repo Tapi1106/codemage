@@ -17,6 +17,7 @@ var progress: Dictionary = {}      ## id → číslo (bojové questy)
 var solutions: Dictionary = {}     ## id → poslední kód / odpověď hráče
 var attempts: Dictionary = {}      ## id → počet neúspěšných odevzdání
 var hint_level: Dictionary = {}    ## id → nejvyšší odhalená nápověda (0–3)
+var test_failures: Dictionary = {} ## id → neúspěšná spuštění testů (adaptivní pomoc, DESIGN_ONBOARDING §6)
 var _dialogs: Dictionary = {}
 var _combat_kills: Dictionary = {} ## cast_id → počet zabitých panáků
 var _cast_statements: Dictionary = {}
@@ -44,6 +45,7 @@ func reset() -> void:
 	solutions.clear()
 	attempts.clear()
 	hint_level.clear()
+	test_failures.clear()
 	_combat_kills.clear()
 	for id in defs:
 		states[id] = "inactive"
@@ -62,7 +64,7 @@ func story(id: String) -> String:
 
 
 func is_code_quest(id: String) -> bool:
-	return defs[id].type in ["write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack"]
+	return defs[id].type in ["write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack", "parsons", "demo", "modify"]
 
 
 func prerequisites_met(id: String) -> bool:
@@ -124,6 +126,8 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 		return _evaluate_prediction(q, code, out)
 	if q.type == "hack":
 		return evaluate_hack(q, code)
+	if q.type == "demo":
+		return _evaluate_demo(q, code, out)
 	if q.type == "fill_blanks" and code.contains(BLANK):
 		out.violations.append("doplň všechna místa ____")
 	var rt := CppLiteRuntime.new()
@@ -150,6 +154,21 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 			"expect": t.get("expect", t.get("expect_output", "")), "actual": tr.actual if str(tr.error_kind) in ["", "none"] else tr.message,
 			"category": tr.category, "output": tr.actual_output})
 	out.passed = r.passed and out.violations.is_empty()
+	return out
+
+
+## Ukázka (žebřík §4, krok 1): hotový kód se jen spustí a hráč vidí výstup.
+func _evaluate_demo(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
+	var rt := CppLiteRuntime.new()
+	var c: Dictionary = rt.compile(code, flags_for(q), GameState.language)
+	out.compile_errors = c.diagnostics.filter(func(d): return d.severity == "error")
+	if not c.ok:
+		return out
+	rt.set_host(func(_fn, _a): return null)
+	var r: Dictionary = rt.run(q.entry, [], {"max_steps": 10000})
+	out.results.append({"passed": r.ok, "visible": true, "index": 1, "args": [], "expect": "",
+		"actual": r.output if r.ok else (r.errors[0].message if not r.errors.is_empty() else r.error_kind), "category": "", "output": r.output})
+	out.passed = r.ok
 	return out
 
 
@@ -212,7 +231,7 @@ func evaluate_hack(q: Dictionary, code: String) -> Dictionary:
 func submit(id: String, code: String) -> Dictionary:
 	var r := evaluate(id, code)
 	if not r.passed:
-		attempts[id] = int(attempts.get(id, 0)) + 1
+		record_failure(id)
 		return r
 	r.stars = compute_stars(id, r)
 	complete(id, r.stars)
@@ -241,16 +260,56 @@ func compute_stars(id: String, r: Dictionary) -> int:
 
 # ---------------------------------------------------------------- nápovědy (DESIGN 2.5)
 
-## Cena nápovědy v runách: 1. zdarma (Kodex), 2. = 1 runa, 3. = 2 runy.
+## Cena nápovědy v runách: 1. zdarma (Kodex), 2. = 1 runa, 3. = 2 runy. Režim Učeň: 1. a 2. zdarma.
 static func hint_cost(level: int) -> int:
+	if level <= int(Settings.mode().get("free_hint_levels", 1)):
+		return 0
 	return [0, 0, 1, 2][clampi(level, 0, 3)]
+
+
+## Nejvyšší dostupná úroveň nápovědy podle režimu (Arcimág: jen 1.).
+static func max_hint_level() -> int:
+	return int(Settings.mode().get("max_hint_level", 3))
+
+
+## Neúspěšný pokus (spuštění testů nebo odevzdání) – pro adaptivní pomoc a Strom Znalostí.
+func record_failure(id: String) -> void:
+	attempts[id] = int(attempts.get(id, 0)) + 1
+	Knowledge.on_failure(defs[id].get("concepts", []))
+
+
+## Neúspěšné spuštění testů (bez vlivu na hvězdy).
+func note_test_failure(id: String) -> void:
+	test_failures[id] = int(test_failures.get(id, 0)) + 1
+	Knowledge.on_failure(defs[id].get("concepts", []))
+
+
+## Adaptivní pomoc (DESIGN_ONBOARDING §6): "" / "hint" (po 3 neúspěších) / "example" (po 5).
+func adaptive_offer(id: String) -> String:
+	var a: Dictionary = Balance.difficulty.get("adaptive", {})
+	var n := int(test_failures.get(id, 0)) + int(attempts.get(id, 0))
+	if n >= int(a.get("offer_example_after_failures", 5)) and defs[id].has("similar"):
+		return "example"
+	if n >= int(a.get("offer_hint_after_failures", 3)) and int(hint_level.get(id, 0)) == 0 and not defs[id].get("hints", []).is_empty():
+		return "hint"
+	return ""
+
+
+## Adaptivní nabídka: první nápověda zdarma, i když by stála runy.
+func reveal_free_hint(id: String) -> String:
+	var runes := GameState.hint_runes
+	GameState.hint_runes += hint_cost(int(hint_level.get(id, 0)) + 1)
+	var t := reveal_hint(id)
+	if t == "":
+		GameState.hint_runes = runes
+	return t
 
 
 ## Odhalí další nápovědu. Vrací text, nebo "" když nejsou runy.
 func reveal_hint(id: String) -> String:
 	var next := int(hint_level.get(id, 0)) + 1
 	var hints: Array = defs[id].get("hints", [])
-	if next > hints.size():
+	if next > hints.size() or next > max_hint_level():
 		return ""
 	if GameState.hint_runes < hint_cost(next):
 		return ""
@@ -310,6 +369,7 @@ func complete(id: String, stars := 1) -> void:
 		return
 	states[id] = "done"
 	GameState.stars[id] = maxi(int(GameState.stars.get(id, 0)), stars)
+	Knowledge.on_quest_completed(id, defs[id].get("concepts", []), int(hint_level.get(id, 0)), defs[id].type == "demo")
 	_give_rewards(defs[id], stars)
 	quest_changed.emit(id, "done")
 	reward_message.emit("%s: %s  %s" % [Loc.t("ui.quest_done"), title(id), "★".repeat(stars)])
@@ -393,6 +453,13 @@ func node_by_id(npc: String, id: String) -> Dictionary:
 
 
 func check(cond: String) -> bool:
+	if cond.contains("&"):
+		for c in cond.split("&"):
+			if not check(c):
+				return false
+		return true
+	if cond.begins_with("!"):
+		return not check(cond.substr(1))
 	var parts := cond.split(":")
 	var id := parts[1] if parts.size() > 1 else ""
 	match parts[0]:
@@ -401,6 +468,8 @@ func check(cond: String) -> bool:
 		"quest_ready": return state(id) == "ready"
 		"quest_done": return state(id) == "done"
 		"quest_available": return available(id)
+		"flag": return id in GameState.flags
+		"boss_ready": return Knowledge.boss_ready(id).ok
 	return false
 
 
@@ -416,7 +485,8 @@ func run_actions(actions: String) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"states": states, "progress": progress, "solutions": solutions, "attempts": attempts, "hint_level": hint_level}
+	return {"states": states, "progress": progress, "solutions": solutions, "attempts": attempts, "hint_level": hint_level,
+		"test_failures": test_failures}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -428,3 +498,4 @@ func from_dict(d: Dictionary) -> void:
 	solutions = d.get("solutions", {})
 	attempts = d.get("attempts", {})
 	hint_level = d.get("hint_level", {})
+	test_failures = d.get("test_failures", {})
