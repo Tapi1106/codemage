@@ -24,6 +24,7 @@ struct TypeSpec {
     bool isConst = false;         // const základ typu (const int, const S* → S je const)
     bool constPointer = false;    // int* const p – const je sám ukazatel (nejvnější úroveň)
     bool isRef = false;
+    bool isRvalueRef = false;     // T&& (parametr: váže se jen na dočasnou hodnotu / std::move)
     int arrayLen = -1;            // std::array<T, N>: N jako číslo …
     std::string arrayLenName;     // … nebo jméno konstanty
 
@@ -119,6 +120,10 @@ struct AssignExpr : Expr {
         : Expr(ExprKind::Assign, l), op(o), target(std::move(t)), value(std::move(v)) {}
     Op op;
     ExprPtr target, value;
+    // anotace: přiřazení objektu uživatelským operator= (kopírovací / přesouvací)
+    FunctionDecl* opFn = nullptr;
+    bool argByRef = false;
+    bool recordAssign = false;   // přiřazení objektu, jehož členy potřebují volat kopírování / destruktory
 };
 
 struct ConditionalExpr : Expr {
@@ -347,6 +352,7 @@ struct Param {
     // anotace
     TypeRef type;
     bool isRef = false;
+    bool isRvalueRef = false;
     bool isConst = false;
     int slot = -1;
 };

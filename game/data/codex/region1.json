@@ -193,6 +193,15 @@
       "note_key": "codex.constructors.note"
     },
     {
+      "id": "rule_of_three",
+      "title_key": "codex.rule_of_three.title",
+      "text_key": "codex.rule_of_three.text",
+      "example": "class Pole {\n    int* data;\npublic:\n    Pole(int n) : data(new int[n]{}) {}\n    Pole(const Pole& o);            // kopie\n    Pole& operator=(const Pole& o); // přiřazení\n    ~Pole() { delete[] data; }      // úklid\n};",
+      "mistake_key": "codex.rule_of_three.mistake",
+      "quests": [],
+      "note_key": "codex.rule_of_three.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

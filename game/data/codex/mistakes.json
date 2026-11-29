@@ -224,6 +224,27 @@
       "title_en": "Delegation plus members",
       "how_en": "A constructor that delegates (S() : S(0)) cannot also initialize members."
     },
+    "bad_destructor": {
+      "title_cs": "Destruktor s parametry",
+      "how_cs": "Destruktor ~Typ() nemá parametry ani návratový typ – volá se sám, když objekt zaniká.",
+      "codex": "rule_of_three",
+      "title_en": "Destructor with parameters",
+      "how_en": "A destructor ~Type() has no parameters or return type – it runs by itself when the object dies."
+    },
+    "bad_copy_ctor": {
+      "title_cs": "Kopírovací konstruktor bez reference",
+      "how_cs": "Parametr kopírovacího konstruktoru musí být reference: Typ(const Typ& o). Bez & by se kopie volala donekonečna.",
+      "codex": "rule_of_three",
+      "title_en": "Copy constructor without a reference",
+      "how_en": "The copy constructor parameter must be a reference: Type(const Type& o)."
+    },
+    "rvalue_ref_needs_rvalue": {
+      "title_cs": "&& chce dočasnou hodnotu",
+      "how_cs": "Parametr typu T&& přijme jen dočasnou hodnotu nebo std::move(proměnná). Proměnnou předej přes std::move, pokud ji už nepotřebuješ.",
+      "codex": "rule_of_three",
+      "title_en": "&& needs a temporary",
+      "how_en": "A T&& parameter only takes a temporary or std::move(variable)."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

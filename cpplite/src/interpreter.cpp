@@ -274,7 +274,16 @@ private:
     void maybeFree(int id) {
         Block& b = memory_.block(id);
         if (!b.alive || b.homes > 0 || b.tokens > 0) return;
-        Value inner = b.value;   // destruktor: uvolni i chytré ukazatele uvnitř (vector<unique_ptr> …)
+        if (lifecycle_) {
+            Address a;
+            a.block = id;
+            a.generation = b.generation;
+            b.homes++;   // během destruktoru blok nesmí zaniknout
+            destroyAt(a, {});
+            memory_.block(id).homes--;
+        }
+        Block& blk = memory_.block(id);
+        Value inner = blk.value;   // destruktor: uvolni i chytré ukazatele uvnitř (vector<unique_ptr> …)
         memory_.release(id);
         releaseValue(inner);
     }
@@ -314,19 +323,36 @@ private:
     void releaseSlot(int slot) {
         Frame& f = frame();
         auto i = static_cast<size_t>(slot);
-        if (f.owned[i] && memory_.isLive(f.slots[i])) {
-            Value old = memory_.resolve(f.slots[i], {});
-            memory_.release(f.slots[i].block);
-            releaseValue(old);
-        } else if (f.owned[i]) {
-            memory_.release(f.slots[i].block);
+        if (f.owned[i] == 1 && lifecycle_ && memory_.isLive(f.slots[i])) {
+            Address a = f.slots[i];
+            destroyAt(a, {});   // destruktor lokální proměnné (konec rozsahu)
         }
-        f.owned[i] = 0;
-        f.slots[i] = Address{};
+        Frame& g = frame();   // destruktor mohl rámec přesunout
+        if (g.owned[i] && memory_.isLive(g.slots[i])) {
+            Value old = memory_.resolve(g.slots[i], {});
+            memory_.release(g.slots[i].block);
+            releaseValue(old);
+        } else if (g.owned[i]) {
+            memory_.release(g.slots[i].block);
+        }
+        g.owned[i] = 0;
+        g.slots[i] = Address{};
     }
     void releaseRange(int first, int end) {
-        for (int s = first; s < end; ++s) releaseSlot(s);
+        for (int s = end - 1; s >= first; --s) releaseSlot(s);   // opačné pořadí než deklarace (destruktory)
     }
+
+    // --- životní cyklus objektů (destruktory, kopírování, přesun)
+    bool lifecycle_ = false;   // program má třídu s destruktorem / vlastním kopírováním
+    const StructInfo* recordOf(const Value& v) const {
+        if (v.kind() != Value::Kind::Aggregate || !v.fieldNames()) return nullptr;
+        const TypeRef t = prog_.types.findNamed(v.typeName());
+        return t && t->kind == Type::Kind::Struct && !t->structInfo->builtin ? t->structInfo : nullptr;
+    }
+    void destroyAt(const Address& a, SourceLoc loc);
+    void destroyValue(Value v, SourceLoc loc);
+    Value copyFrom(const Address& src, const TypeRef& type, SourceLoc loc, bool move);
+    void assignRecord(const Address& dst, const Address& src, const TypeRef& type, SourceLoc loc, bool move);
 
     Value load(const Address& a, SourceLoc loc) {
         const Value& v = memory_.resolve(a, loc);
@@ -576,10 +602,20 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     if (s.kind != StmtKind::Block && s.kind != StmtKind::Case && s.kind != StmtKind::Empty) tick(s.loc);
     switch (s.kind) {
     case StmtKind::Block: return execBlock(static_cast<const BlockStmt&>(s));
-    case StmtKind::Expr:
-        eval(*static_cast<const ExprStmt&>(s).expr);
+    case StmtKind::Expr: {
+        const Expr& ex = *static_cast<const ExprStmt&>(s).expr;
+        Value discarded = eval(ex);
+        // nepoužitý dočasný objekt (make(); S(1);) zanikne na konci příkazu
+        bool temporary = ex.kind == ExprKind::BraceInit;
+        if (ex.kind == ExprKind::Call) {
+            const auto& c = static_cast<const CallExpr&>(ex);
+            temporary = c.target == CallTarget::Construct ||
+                        ((c.target == CallTarget::User || c.target == CallTarget::UserMethod) && c.function && !c.function->returnsRef);
+        }
+        if (lifecycle_ && temporary && discarded.kind() == Value::Kind::Aggregate) destroyValue(std::move(discarded), s.loc);
         if (!tokens_.empty()) consumeTokens(frames_.size());
         return Flow::Normal;
+    }
     case StmtKind::Decl:
         execDecl(static_cast<const DeclStmt&>(s), false);
         if (!tokens_.empty()) consumeTokens(frames_.size());
@@ -593,6 +629,12 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
             return Flow::Return;
         }
         frame().returnValue = r.value ? eval(*r.value) : Value();
+        if (lifecycle_ && r.value && r.value->kind == ExprKind::Name) {
+            // return lokální_objekt; – objekt se stane návratovou hodnotou (NRVO), lokální kopie se nezničí
+            const auto& n = static_cast<const NameExpr&>(*r.value);
+            if (n.resolved == NameKind::Local && !n.isRefSlot && recordOf(frame().returnValue))
+                frame().owned[static_cast<size_t>(n.slot)] = frame().owned[static_cast<size_t>(n.slot)] ? 2 : 0;
+        }
         // vrácený chytrý ukazatel musí přežít úklid lokálních proměnných (žeton pro volajícího)
         addToken(frame().returnValue, frames_.size() - 1);
         return Flow::Return;
@@ -661,6 +703,16 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
 
 Value Interpreter::evalInit(const Expr& e, const TypeRef& target) {
     if (e.kind == ExprKind::InitList) return evalInitList(static_cast<const InitListExpr&>(e), target);
+    if (lifecycle_ && target && e.type == target && !e.convertCtor) {
+        // kopie / přesun objektu s vlastním kopírovacím či přesouvacím konstruktorem (i uvnitř vectoru)
+        TypeRef inner = target;
+        while (inner && (inner->kind == Type::Kind::Vector || inner->kind == Type::Kind::Array)) inner = inner->elem;
+        if (inner && inner->kind == Type::Kind::Struct && !inner->structInfo->builtin && inner->structInfo->needsCopyCall) {
+            bool isMove = e.kind == ExprKind::Call && static_cast<const CallExpr&>(e).target == CallTarget::Move;
+            if (isMove) return copyFrom(addressOf(*static_cast<const CallExpr&>(e).args[0]), target, e.loc, true);
+            if (e.lvalue) return copyFrom(addressOf(e), target, e.loc, false);
+        }
+    }
     return convertValue(eval(e), target);
 }
 
@@ -732,6 +784,7 @@ Address Interpreter::addressOf(const Expr& e) {
     case ExprKind::Call: {
         const auto& c = static_cast<const CallExpr&>(e);
         if (c.function && c.function->returnsRef) return callForReference(c);
+        if (c.target == CallTarget::Move) return addressOf(*c.args[0]);   // std::move(x) – x jako xvalue
         break;
     }
     case ExprKind::Index: return indexAddress(static_cast<const IndexExpr&>(e));
@@ -1196,6 +1249,32 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
             return ch;
         }
     }
+    if (a.op == Op::Assign && a.opFn) {   // uživatelský operator=
+        Address self = addressOf(*a.target);
+        std::vector<Value> values(1);
+        std::vector<Address> refs(1);
+        if (a.argByRef) refs[0] = addressOf(*a.value);
+        else values[0] = evalInit(*a.value, a.opFn->params[0].type);
+        callUser(*a.opFn, std::move(values), std::move(refs), a.loc, &self);
+        return Value();
+    }
+    if (a.op == Op::Assign && a.recordAssign && lifecycle_) {   // implicitní přiřazení po členech
+        Address dst = addressOf(*a.target);
+        const Expr& src = *a.value;
+        bool isMove = src.kind == ExprKind::Call && static_cast<const CallExpr&>(src).target == CallTarget::Move;
+        if (src.lvalue || isMove) {
+            Address sa = isMove ? addressOf(*static_cast<const CallExpr&>(src).args[0]) : addressOf(src);
+            assignRecord(dst, sa, a.target->type, a.loc, isMove);
+        } else {
+            Address tmp = memory_.allocate(evalInit(src, a.target->type), false, a.loc);
+            assignRecord(dst, tmp, a.target->type, a.loc, true);
+            destroyAt(tmp, a.loc);
+            Value gone = memory_.resolve(tmp, a.loc);
+            memory_.release(tmp.block);
+            releaseValue(gone);
+        }
+        return Value();
+    }
     if (a.op == Op::Assign) {
         Value v = evalInit(*a.value, a.target->type);
         Address addr = addressOf(*a.target);
@@ -1228,7 +1307,7 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
 
 Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& args, const CtorBinding* binding) {
     if (type->kind == Type::Kind::Struct && !type->structInfo->builtin && args.size() == 1 && args.front()->type == type)
-        return eval(*args.front());   // implicitní kopírovací konstruktor
+        return evalInit(*args.front(), type);   // kopírovací / přesouvací konstruktor
     if ((binding && binding->ctor) || (args.empty() && hasRunnableDefault(type))) {
         // dočasný objekt s konstruktorem: vznikne v pomocném bloku a přesune se dál
         SourceLoc loc = args.empty() ? SourceLoc{} : args.front()->loc;
@@ -1435,6 +1514,134 @@ void Interpreter::initMembers(const FunctionDecl& ctor) {
     }
 }
 
+
+// ================================================================ životní cyklus objektů (M7b, pravidlo 0/3/5)
+
+// Destruktor objektu na adrese a: tělo destruktoru, pak členy v opačném pořadí. Pole se ničí od konce,
+// prvky std::vector od začátku (jako libstdc++).
+void Interpreter::destroyAt(const Address& a, SourceLoc loc) {
+    if (!lifecycle_ || !memory_.isLive(a)) return;
+    const Value* v = &memory_.resolve(a, loc);
+    if (v->kind() != Value::Kind::Aggregate || v->isVoid()) return;
+    if (const StructInfo* s = recordOf(*v)) {
+        if (!s->needsDtor) return;
+        if (s->destructor) callUser(*s->destructor, {}, {}, loc, &a);
+        for (size_t i = s->fields.size(); i-- > 0;) {
+            Address f = a;
+            f.path.push_back(static_cast<int>(i));
+            destroyAt(f, loc);
+        }
+        return;
+    }
+    if (v->elements().empty()) return;
+    // rychlá kontrola: obsahuje kontejner vůbec objekty s destruktorem?
+    const Value* probe = &v->elements().front();
+    while (probe->kind() == Value::Kind::Aggregate && !probe->fieldNames() && !probe->elements().empty()) probe = &probe->elements().front();
+    const StructInfo* inner = recordOf(*probe);
+    if (!inner || !inner->needsDtor) return;
+    size_t n = v->elements().size();
+    bool vector = v->typeName().rfind("std::vector", 0) == 0;
+    for (size_t k = 0; k < n; ++k) {
+        size_t i = vector ? k : n - 1 - k;
+        Address e = a;
+        e.path.push_back(static_cast<int>(i));
+        destroyAt(e, loc);
+    }
+}
+
+void Interpreter::destroyValue(Value v, SourceLoc loc) {
+    Address tmp = memory_.allocate(std::move(v), false, loc);
+    destroyAt(tmp, loc);
+    Value gone = memory_.resolve(tmp, loc);
+    memory_.release(tmp.block);
+    releaseValue(gone);
+}
+
+// Kopie (move = přesun) objektu ze zdrojové adresy: uživatelský konstruktor, jinak po členech / prvcích.
+Value Interpreter::copyFrom(const Address& src, const TypeRef& type, SourceLoc loc, bool move) {
+    if (type->kind == Type::Kind::Struct && !type->structInfo->builtin && type->structInfo->needsCopyCall) {
+        const StructInfo& s = *type->structInfo;
+        const FunctionDecl* ctor = move && s.moveCtor ? s.moveCtor : s.copyCtor;
+        if (ctor) {
+            Address a = memory_.allocate(initializeValue(type, false), false, loc);
+            std::vector<Value> values(ctor->params.size());
+            std::vector<Address> refs(ctor->params.size());
+            refs[0] = src;
+            for (size_t i = 1; i < ctor->params.size(); ++i) values[i] = evalInit(*ctor->params[i].defaultValue, ctor->params[i].type);
+            callUser(*ctor, std::move(values), std::move(refs), loc, &a);
+            return takeTemporary(a, loc);
+        }
+        Value out = initializeValue(type, false);
+        for (size_t i = 0; i < s.fields.size(); ++i) {
+            Address f = src;
+            f.path.push_back(static_cast<int>(i));
+            out.elements()[i] = copyFrom(f, s.fields[i].type, loc, move);
+        }
+        return out;
+    }
+    if (type->kind == Type::Kind::Vector || type->kind == Type::Kind::Array) {
+        TypeRef in = type->elem;
+        while (in && (in->kind == Type::Kind::Vector || in->kind == Type::Kind::Array)) in = in->elem;
+        if (in && in->kind == Type::Kind::Struct && !in->structInfo->builtin && in->structInfo->needsCopyCall) {
+            size_t n = memory_.resolve(src, loc).elements().size();
+            Value out = memory_.resolve(src, loc);
+            for (size_t i = 0; i < n; ++i) {
+                Address e = src;
+                e.path.push_back(static_cast<int>(i));
+                out.elements()[i] = copyFrom(e, type->elem, loc, move);
+            }
+            if (move && type->kind == Type::Kind::Vector) store(src, Value::aggregate(type->name, {}), loc);   // přesunutý vector je prázdný
+            return out;
+        }
+    }
+    Value v = load(src, loc);
+    if (move && (type->kind == Type::Kind::Vector || type->kind == Type::Kind::SmartPtr)) store(src, defaultValue(type), loc);
+    return v;
+}
+
+// a = b; po členech – volá uživatelské operator= členů, prvky kontejnerů se zkopírují znovu.
+void Interpreter::assignRecord(const Address& dst, const Address& src, const TypeRef& type, SourceLoc loc, bool move) {
+    if (dst == src) return;
+    if (type->kind == Type::Kind::Struct && !type->structInfo->builtin) {
+        const StructInfo& s = *type->structInfo;
+        const FunctionDecl* op = move && s.moveAssign ? s.moveAssign : s.copyAssign;
+        if (op) {
+            std::vector<Value> values(1);
+            std::vector<Address> refs{src};
+            callUser(*op, std::move(values), std::move(refs), loc, &dst);
+            return;
+        }
+        for (size_t i = 0; i < s.fields.size(); ++i) {
+            Address d = dst, f = src;
+            d.path.push_back(static_cast<int>(i));
+            f.path.push_back(static_cast<int>(i));
+            assignRecord(d, f, s.fields[i].type, loc, move);
+        }
+        return;
+    }
+    if (type->kind == Type::Kind::Vector) {
+        TypeRef in = type->elem;
+        if (in && in->kind == Type::Kind::Struct && !in->structInfo->builtin && (in->structInfo->needsDtor || in->structInfo->needsCopyCall)) {
+            Value fresh = copyFrom(src, type, loc, move);
+            destroyAt(dst, loc);   // staré prvky zaniknou
+            store(dst, std::move(fresh), loc);
+            return;
+        }
+    }
+    if (type->kind == Type::Kind::Array) {
+        for (int i = 0; i < type->arraySize; ++i) {
+            Address d = dst, f = src;
+            d.path.push_back(i);
+            f.path.push_back(i);
+            assignRecord(d, f, type->elem, loc, move);
+        }
+        return;
+    }
+    Value v = load(src, loc);
+    if (move && (type->kind == Type::Kind::Vector || type->kind == Type::Kind::SmartPtr)) store(src, defaultValue(type), loc);
+    store(dst, std::move(v), loc);
+}
+
 // Hodnota pomocného bloku se předá dál jako dočasná (chytré ukazatele uvnitř přežijí do konce příkazu).
 Value Interpreter::takeTemporary(const Address& a, SourceLoc loc) {
     Value v = std::move(memory_.resolve(a, loc));
@@ -1474,7 +1681,7 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
     Flow flow = execBlock(*fn.body);
     Value result = std::move(frame().returnValue);
     Address returnRef = frame().returnRef;
-    for (size_t i = 0; i < frame().slots.size(); ++i) releaseSlot(static_cast<int>(i));
+    for (size_t i = frame().slots.size(); i-- > 0;) releaseSlot(static_cast<int>(i));
     frames_.pop_back();
     if (!tokens_.empty()) consumeTokens(frames_.size() + 1);
     if (calls >= 2) --recursionNest_;
@@ -1561,7 +1768,10 @@ Value Interpreter::evalUserMethod(const CallExpr& c) {
 Value Interpreter::evalTemporaryMethod(const CallExpr& c, const MemberExpr& member) {
     Address self = memory_.allocate(eval(*member.object), false, member.loc);
     Value result = invokeUser(c, &self);
+    destroyAt(self, member.loc);   // dočasný objekt zanikne po volání
+    Value gone = memory_.resolve(self, member.loc);
     memory_.release(self.block);
+    releaseValue(gone);
     return result;
 }
 
@@ -1624,7 +1834,13 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         return {};
     }
     const bool mutates = op == ContainerOp::PushBack || op == ContainerOp::PopBack || op == ContainerOp::Clear ||
-                         op == ContainerOp::Resize || op == ContainerOp::Erase || op == ContainerOp::Insert;
+                         op == ContainerOp::Resize || op == ContainerOp::Erase || op == ContainerOp::Insert ||
+                         op == ContainerOp::EmplaceBack || op == ContainerOp::Reserve;
+    auto elementAddress = [&](size_t i) {
+        Address e = containerAddress();
+        e.path.push_back(static_cast<int>(i));
+        return e;
+    };
     if (op == ContainerOp::Begin || op == ContainerOp::End) {
         Address a = containerAddress();
         const Value& cont = memory_.resolve(a, m.loc);
@@ -1646,8 +1862,14 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         size_t limit = op == ContainerOp::Erase ? el.size() : el.size() + 1;
         if (idx < 0 || static_cast<size_t>(idx) >= limit) failIndex(c.loc, idx, el.size(), op == ContainerOp::Erase ? " (erase)" : " (insert)");
         if (op == ContainerOp::Erase) {
-            Value gone = el[static_cast<size_t>(idx)];
-            el.erase(el.begin() + idx);
+            if (lifecycle_) {
+                Address ea = ca;
+                ea.path.push_back(idx);
+                destroyAt(ea, c.loc);   // zjednodušeně: zanikne smazaný prvek (C++ posune prvky a zničí poslední)
+            }
+            auto& el2 = memory_.resolve(ca, m.loc).elements();
+            Value gone = el2[static_cast<size_t>(idx)];
+            el2.erase(el2.begin() + idx);
             releaseValue(gone);
         } else {
             retain(ins);
@@ -1674,13 +1896,51 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     case ContainerOp::Clear:
         if (isString) obj->asString().clear();
         else {
+            if (lifecycle_)
+                for (size_t i = 0; i < size; ++i) destroyAt(elementAddress(i), c.loc);
+            obj = &memory_.resolve(containerAddress(), m.loc);
             std::vector<Value> old = std::move(obj->elements());
             obj->elements().clear();
             for (const auto& e : old) releaseValue(e);
         }
         return {};
+    case ContainerOp::Reserve: {
+        std::int64_t n = eval(*c.args[0]).asInt64();
+        if (n < 0 || n > 100000)
+            fail(RuntimeErrorKind::HeapLimit, c.loc, {"neplatná velikost reserve " + std::to_string(n), "invalid reserve size " + std::to_string(n)});
+        return {};   // kapacita se ve hře nesleduje – prvky se nikdy nepřesouvají
+    }
+    case ContainerOp::EmplaceBack: {
+        // prvek vznikne přímo na konci vectoru (žádná dočasná kopie)
+        obj = &memory_.resolve(containerAddress(), m.loc);
+        if (obj->elements().size() >= 100000)
+            fail(RuntimeErrorKind::HeapLimit, c.loc, {"kontejner je příliš velký (max. 100000 prvků)", "container too large (max 100000 elements)"});
+        size_t idx = obj->elements().size();
+        obj->elements().push_back(initializeValue(contType->elem, false));
+        Address e = elementAddress(idx);
+        if (c.ctorBinding.ctor) runCtorAt(e, contType->elem, c.args, c.ctorBinding, c.loc);
+        else if (c.args.size() == 1 && c.args[0]->type == contType->elem) store(e, evalInit(*c.args[0], contType->elem), c.loc);
+        else store(e, c.args.empty() ? freshObject(contType->elem, true, c.loc) : construct(contType->elem, c.args), c.loc);
+        return {};
+    }
     case ContainerOp::PushBack: {
-        Value v = evalInit(*c.args[0], isString ? contType : contType->elem);
+        const Expr& arg = *c.args[0];
+        const StructInfo* rec = !isString && contType->elem->kind == Type::Kind::Struct && !contType->elem->structInfo->builtin
+                                    ? contType->elem->structInfo : nullptr;
+        bool prvalue = !arg.lvalue && !(arg.kind == ExprKind::Call && static_cast<const CallExpr&>(arg).target == CallTarget::Move) &&
+                       arg.kind != ExprKind::InitList;
+        Value v;
+        if (lifecycle_ && rec && prvalue && (rec->needsDtor || rec->needsCopyCall)) {
+            // push_back(T&&): dočasný objekt se přesune do vectoru a pak zanikne
+            Address tmp = memory_.allocate(evalInit(arg, contType->elem), false, c.loc);
+            v = copyFrom(tmp, contType->elem, c.loc, true);
+            destroyAt(tmp, c.loc);
+            Value gone = memory_.resolve(tmp, c.loc);
+            memory_.release(tmp.block);
+            releaseValue(gone);
+        } else {
+            v = evalInit(arg, isString ? contType : contType->elem);
+        }
         // pozor: vyhodnocení argumentu mohlo kontejner změnit – adresu je potřeba vyřešit znovu
         obj = &memory_.resolve(containerAddress(), m.loc);
         if ((isString ? obj->asString().size() : obj->elements().size()) >= 100000)
@@ -1696,6 +1956,10 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         if (size == 0) failIndex(c.loc, -1, 0, " (pop_back na prázdném kontejneru)");
         if (isString) obj->asString().pop_back();
         else {
+            if (lifecycle_) {
+                destroyAt(elementAddress(size - 1), c.loc);
+                obj = &memory_.resolve(containerAddress(), m.loc);
+            }
             Value last = obj->elements().back();
             obj->elements().pop_back();
             releaseValue(last);
@@ -1742,11 +2006,15 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         if (n < 0 || n > 100000)
             fail(RuntimeErrorKind::HeapLimit, c.loc, {"neplatná velikost " + std::to_string(n), "invalid size " + std::to_string(n)});
         obj = &memory_.resolve(containerAddress(), m.loc);
-        auto& el = obj->elements();
+        if (lifecycle_ && static_cast<size_t>(n) < obj->elements().size()) {
+            for (size_t k = static_cast<size_t>(n); k < obj->elements().size(); ++k) destroyAt(elementAddress(k), c.loc);
+            obj = &memory_.resolve(containerAddress(), m.loc);
+        }
+        auto& elr = obj->elements();
         std::vector<Value> removed;
-        for (size_t k = static_cast<size_t>(n); k < el.size(); ++k) removed.push_back(el[k]);
+        for (size_t k = static_cast<size_t>(n); k < elr.size(); ++k) removed.push_back(elr[k]);
         if (needsRuntimeInit(contType->elem)) {
-            if (el.size() > static_cast<size_t>(n)) el.resize(static_cast<size_t>(n));
+            if (elr.size() > static_cast<size_t>(n)) elr.resize(static_cast<size_t>(n));
             while (obj->elements().size() < static_cast<size_t>(n)) {
                 Value fresh = freshObject(contType->elem, true, c.loc);
                 obj = &memory_.resolve(containerAddress(), m.loc);   // vyhodnocení mohlo kontejner přesunout
@@ -1754,7 +2022,7 @@ Value Interpreter::evalContainer(const CallExpr& c) {
                 obj->elements().push_back(std::move(fresh));
             }
         } else {
-            el.resize(static_cast<size_t>(n), defaultValue(contType->elem));
+            elr.resize(static_cast<size_t>(n), defaultValue(contType->elem));
         }
         for (const auto& r : removed) releaseValue(r);
         return {};
@@ -1825,7 +2093,13 @@ void Interpreter::evalDelete(const DeleteExpr& d) {
     if (!start)
         fail(RuntimeErrorKind::Segfault, d.loc, {"delete musí dostat přesně ukazatel vrácený z new (ne posunutý)",
                                                  "delete needs exactly the pointer returned by new (not an offset one)"});
+    Address root;
+    root.block = a.block;
+    root.generation = a.generation;
+    destroyAt(root, d.loc);   // destruktor (u delete[] všech prvků od konce)
+    Value gone = memory_.resolve(root, d.loc);
     memory_.release(a.block);
+    releaseValue(gone);
 }
 
 Interpreter::Flow Interpreter::execRangeFor(const RangeForStmt& r) {
@@ -2002,6 +2276,8 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
     try {
         // globální proměnné
         globals_.assign(static_cast<size_t>(prog_.globalCount), Address{});
+        for (const auto& st : prog_.unit->structs)
+            if (st->info && (st->info->needsDtor || st->info->needsCopyCall)) lifecycle_ = true;
         Frame globalFrame;
         frames_.push_back(std::move(globalFrame));
         for (const auto& g : prog_.unit->globals) execDecl(*g, true);
@@ -2021,6 +2297,11 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
             result.refArgs[i] = refs[i].isNull() ? values[i] : load(refs[i], fn->loc);
         // konec programu: dočasné hodnoty a globální proměnné zanikají (destruktory chytrých ukazatelů)
         consumeTokens(0);
+        if (lifecycle_) {   // globální objekty zanikají v opačném pořadí, než vznikly
+            frames_.emplace_back();
+            for (size_t i = globals_.size(); i-- > 0;) destroyAt(globals_[i], fn->loc);
+            frames_.pop_back();
+        }
         for (const Address& g : globals_)
             if (memory_.isLive(g)) releaseValue(memory_.resolve(g, {}));
     } catch (const RuntimeError& e) {

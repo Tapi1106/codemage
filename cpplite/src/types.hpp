@@ -122,6 +122,16 @@ struct StructInfo {
     FunctionDecl* defaultCtor = nullptr;   // konstruktor volatelný bez argumentů
     bool noDefault = false;         // objekt nejde vytvořit bez argumentů (T x; / vector<T>(n))
     std::vector<TypeRef> convertingFrom;   // parametry ne-explicit konstruktorů s jedním argumentem
+    // životní cyklus (pravidlo 0/3/5)
+    FunctionDecl* copyCtor = nullptr;      // uživatelský S(const S&)
+    FunctionDecl* moveCtor = nullptr;      // uživatelský S(S&&)
+    FunctionDecl* copyAssign = nullptr;    // uživatelský operator=(const S&)
+    FunctionDecl* moveAssign = nullptr;    // uživatelský operator=(S&&)
+    bool copyDeleted = false;              // kopírování je smazané (= delete nebo kvůli přesunu)
+    bool hasDefaultedCopy = false;         // S(const S&) = default
+    bool copyAssignDeleted = false;
+    bool needsDtor = false;                // objekt (nebo člen) má destruktor
+    bool needsCopyCall = false;            // kopie volá uživatelský kód (konstruktor / operator= / destruktor členů)
     std::shared_ptr<const std::vector<std::string>> fieldNames;
 
     int findField(const std::string& n) const {

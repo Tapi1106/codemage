@@ -356,6 +356,7 @@ private:
     std::set<std::string> reportedFeatures_;
     std::vector<std::map<std::string, Symbol>> scopes_;
     FnCtx* ctx_ = nullptr;
+    bool assignContext_ = false;
     int errors_ = 0;
 };
 
@@ -470,6 +471,7 @@ void Analyzer::registerSignature(FunctionDecl& fn) {
         }
         p.isConst = p.typeSpec.pointerDepth > 0 ? p.typeSpec.constPointer : p.typeSpec.isConst;
         p.isRef = p.typeSpec.isRef;
+        p.isRvalueRef = p.typeSpec.isRvalueRef;
     }
 }
 
@@ -755,8 +757,24 @@ void Analyzer::registerMethods(StructDecl& decl) {
                 continue;
             }
             if (copyCtor) {
-                if (fn.isDefaulted) continue;   // = default je totéž jako implicitní kopie
-                notImplemented(fn.loc, "vlastní kopírovací konstruktor (přijde s pravidlem 0/3/5)");
+                bool isMove = fn.params[0].isRvalueRef;
+                if (fn.params.size() > 1 && !fn.params[1].defaultValue) {
+                    error(fn.loc, "bad_copy_ctor", {"kopírovací konstruktor má jediný parametr", "a copy constructor has a single parameter"});
+                    continue;
+                }
+                if (isMove) {
+                    decl.info->moveCtor = &fn;
+                } else {
+                    decl.info->copyCtor = &fn;
+                    if (fn.isDeleted) decl.info->copyDeleted = true;
+                }
+                if (fn.isDefaulted) {   // = default je totéž jako implicitní kopie / přesun
+                    if (isMove) decl.info->moveCtor = nullptr; else decl.info->copyCtor = nullptr;
+                    decl.info->hasDefaultedCopy = true;
+                    continue;
+                }
+                fn.id = static_cast<int>(prog_.functionsById.size());
+                prog_.functionsById.push_back(&fn);
                 continue;
             }
             if (fn.isDefaulted && !fn.params.empty()) {
@@ -777,6 +795,27 @@ void Analyzer::registerMethods(StructDecl& decl) {
             fn.id = static_cast<int>(prog_.functionsById.size());
             prog_.functionsById.push_back(&fn);
             decl.info->constructors.push_back(&fn);
+            continue;
+        }
+        if (fn.isDestructor && !fn.isVirtual) {
+            fn.owner = decl.info;
+            registerSignature(fn);
+            if (!fn.params.empty()) {
+                error(fn.loc, "bad_destructor", {"destruktor nemá parametry: ~" + decl.name + "()", "a destructor has no parameters: ~" + decl.name + "()"});
+                continue;
+            }
+            if (decl.info->destructor) {
+                error(fn.loc, "duplicate_function", {"destruktor už existuje", "the destructor already exists"});
+                continue;
+            }
+            if (fn.isDeleted) {
+                notImplemented(fn.loc, "smazaný destruktor");
+                continue;
+            }
+            if (fn.isDefaulted) continue;
+            decl.info->destructor = &fn;
+            fn.id = static_cast<int>(prog_.functionsById.size());
+            prog_.functionsById.push_back(&fn);
             continue;
         }
         if (fn.isConstructor || fn.isDestructor || fn.isVirtual || fn.isOverride) {
@@ -806,6 +845,16 @@ void Analyzer::registerMethods(StructDecl& decl) {
         fn.id = static_cast<int>(prog_.functionsById.size());
         prog_.functionsById.push_back(&fn);
         decl.info->methods.push_back(&fn);
+        if (fn.name == "operator=" && fn.params.size() == 1 && fn.params[0].type && fn.params[0].type->structInfo == decl.info) {
+            if (fn.params[0].isRvalueRef) decl.info->moveAssign = &fn;
+            else {
+                decl.info->copyAssign = &fn;
+                if (fn.isDeleted) decl.info->copyAssignDeleted = true;
+            }
+            if (fn.isDefaulted) {
+                if (fn.params[0].isRvalueRef) decl.info->moveAssign = nullptr; else decl.info->copyAssign = nullptr;
+            }
+        }
     }
 }
 
@@ -1249,6 +1298,16 @@ void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
             return;
         }
         e.decay = true;
+        return;
+    }
+    if (from == to && to->kind == Type::Kind::Struct && !to->structInfo->builtin && !assignContext_) {
+        const StructInfo& s = *to->structInfo;
+        bool isMove = e.kind == ExprKind::Call && static_cast<const CallExpr&>(e).target == CallTarget::Move;
+        if ((e.lvalue || (isMove && !s.moveCtor)) && s.copyDeleted)
+            error(loc, "deleted_function", {"kopírovací konstruktor " + q(s.name) + " je smazaný – objekt nejde zkopírovat",
+                                            "the copy constructor of " + q(s.name) + " is deleted – the object cannot be copied"},
+                  {"Předej ho referencí (const " + s.name + "&), nebo ho přesuň: std::move(…).",
+                   "Pass it by reference (const " + s.name + "&) or move it: std::move(…)."});
         return;
     }
     if (to->kind == Type::Kind::Struct && !to->structInfo->builtin && to->structInfo->hasUserCtor && from != to &&
@@ -1884,6 +1943,7 @@ TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& 
         {"pop_back", ContainerOp::PopBack, 0, true, 0},     {"back", ContainerOp::Back, 0, false, 0},
         {"front", ContainerOp::Front, 0, false, 0},         {"clear", ContainerOp::Clear, 0, true, 0},
         {"at", ContainerOp::At, 1, false, 0},               {"resize", ContainerOp::Resize, 1, true, 1},
+        {"reserve", ContainerOp::Reserve, 1, true, 1},
     };
     const bool isString = base->kind == Type::Kind::String;
     const bool isStdArray = base->kind == Type::Kind::Array;   // std::array: pevná velikost
@@ -1894,6 +1954,21 @@ TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& 
                    en.op == ContainerOp::Front || en.op == ContainerOp::Begin || en.op == ContainerOp::End;
         return en.kind == 0 || (en.kind == 1 && !isString) || (en.kind == 2 && isString);
     };
+    if (m.name == "emplace_back" && base->kind == Type::Kind::Vector) {
+        // emplace_back(args…): prvek vznikne přímo ve vectoru jako T(args…)
+        if (m.object->isConst || !m.object->lvalue) {
+            error(m.loc, "assign_const", {"emplace_back jde volat jen na měnitelném vectoru", "emplace_back needs a mutable vector"});
+            return t_.error();
+        }
+        for (auto& a : c.args)
+            if (a->kind != ExprKind::InitList) check(*a);
+        c.target = CallTarget::Method;
+        c.containerOp = static_cast<int>(ContainerOp::EmplaceBack);
+        c.constructType = elem;
+        if (c.args.size() == 1 && c.args[0]->kind != ExprKind::InitList && c.args[0]->type == elem) checkInit(c.args[0], elem, c.args[0]->loc);
+        else checkConstruct(elem, c.args, c.loc, false, &c.ctorBinding);
+        return t_.voidType();
+    }
     for (const Entry& en : table) {
         if (m.name != en.name || !available(en)) continue;
         const int minArgs = en.minArgs >= 0 ? en.minArgs : en.args;
@@ -1917,6 +1992,7 @@ TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& 
         case ContainerOp::Size: return t_.intType();   // ve hře int (v C++ size_t bez znaménka) – Kodex
         case ContainerOp::Empty: return t_.boolType();
         case ContainerOp::PushBack: checkInit(c.args[0], elem, c.args[0]->loc); return t_.voidType();
+        case ContainerOp::Reserve: checkInit(c.args[0], t_.intType(), c.args[0]->loc); return t_.voidType();
         case ContainerOp::At:
         case ContainerOp::Resize: checkInit(c.args[0], t_.intType(), c.args[0]->loc); return en.op == ContainerOp::At ? elem : t_.voidType();
         case ContainerOp::Back:
@@ -2229,6 +2305,45 @@ TypeRef Analyzer::checkBinary(BinaryExpr& b) {
 TypeRef Analyzer::checkAssign(AssignExpr& a) {
     TypeRef target = check(*a.target);
     if (a.op == Op::Assign && target->kind == Type::Kind::Struct && !target->structInfo->builtin &&
+        (target->structInfo->copyAssign || target->structInfo->moveAssign)) {
+        // uživatelský operator= (kopírovací / přesouvací) – volá se jako metoda levé strany
+        StructInfo& info = *target->structInfo;
+        requireLValue(*a.target, a.loc);
+        std::vector<FunctionDecl*> ops;
+        for (FunctionDecl* m : info.methods)
+            if (m->name == "operator=") ops.push_back(m);
+        CallExpr call(a.loc, nullptr);
+        call.args.push_back(std::move(a.value));
+        if (call.args[0]->kind != ExprKind::InitList) check(*call.args[0]);
+        int before = errors_;
+        TypeRef r = checkUserCall(call, "operator=", ops, CallTarget::UserMethod, a.target->isConst);
+        a.value = std::move(call.args[0]);
+        bool selected = !r->isError() && call.function;
+        if (!selected && info.copyAssignDeleted) {
+            // chyba „&& se neváže na proměnnou“ zde znamená: kopírovací přiřazení neexistuje
+            diags_.erase(std::remove_if(diags_.begin(), diags_.end(), [&](const Diagnostic& d) { return d.code == "rvalue_ref_needs_rvalue" && d.line == a.loc.line; }), diags_.end());
+            errors_ = before;
+            error(a.loc, "deleted_function", {"kopírovací přiřazení " + q(target->name) + " je smazané – použij std::move",
+                                              "copy assignment of " + q(target->name) + " is deleted – use std::move"});
+        }
+        if (!r->isError() && call.function) {
+            a.opFn = call.function;
+            a.argByRef = call.argByRef[0];
+        }
+        a.lvalue = true;
+        return target;
+    }
+    if (a.op == Op::Assign && target->kind == Type::Kind::Struct && !target->structInfo->builtin &&
+        target->structInfo->copyAssignDeleted && !target->structInfo->hasConstMember) {
+        error(a.loc, "deleted_function", {"kopírovací přiřazení " + q(target->name) + " je smazané",
+                                          "copy assignment of " + q(target->name) + " is deleted"},
+              {"Třída s vlastním přesunem (&&) nebo smazaným kopírováním nejde kopírovat pomocí =. Použij std::move.",
+               "A class with custom move (&&) or deleted copy cannot be copied with =. Use std::move."});
+    }
+    if (a.op == Op::Assign && target->kind == Type::Kind::Struct && !target->structInfo->builtin &&
+        (target->structInfo->needsCopyCall || target->structInfo->needsDtor))
+        a.recordAssign = true;
+    if (a.op == Op::Assign && target->kind == Type::Kind::Struct && !target->structInfo->builtin &&
         target->structInfo->hasConstMember) {
         error(a.loc, "deleted_assignment", {"objekt typu " + q(target->name) + " má const člen, a proto ho nejde přiřadit",
                                             "an object of type " + q(target->name) + " has a const member and cannot be assigned"},
@@ -2236,8 +2351,10 @@ TypeRef Analyzer::checkAssign(AssignExpr& a) {
                "A const member cannot change after creation – create a new object instead."});
     }
     if (a.op == Op::Assign) {
+        assignContext_ = true;   // přiřazení objektu nevolá kopírovací konstruktor
         if (!target->isError()) checkInit(a.value, target, a.value->loc);
         else if (a.value->kind != ExprKind::InitList) check(*a.value);
+        assignContext_ = false;
     } else {
         TypeRef v = check(*a.value);
         if (!target->isError() && !v->isError()) {
@@ -2319,6 +2436,7 @@ void Analyzer::checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, 
     if (args.size() == 1 && args.front()->kind != ExprKind::InitList) {
         Expr& arg = *args.front();
         if (!arg.type) check(arg);
+        if (arg.type == type) checkConversion(arg, type, arg.loc);   // smazané kopírování
         if (arg.type == type || arg.type->isError()) return;  // implicitní kopírovací konstruktor
     }
     if (!braces) {
@@ -2383,8 +2501,10 @@ bool Analyzer::resolveCtor(const TypeRef& type, std::vector<ExprPtr>& args, Sour
     for (auto& a : args)
         if (a->kind != ExprKind::InitList && !a->type) check(*a);
     if (args.size() == 1 && args.front()->kind != ExprKind::InitList && args.front()->type &&
-        (args.front()->type == type || args.front()->type->isError()))
-        return true;   // implicitní kopírovací konstruktor
+        (args.front()->type == type || args.front()->type->isError())) {
+        if (args.front()->type == type) checkConversion(*args.front(), type, args.front()->loc);   // smazané kopírování
+        return true;   // kopírovací / přesouvací konstruktor
+    }
     if (args.empty()) {
         requireDefault(type, loc);
         out.ctor = s.defaultCtor && !s.defaultCtor->isDefaulted ? s.defaultCtor : nullptr;
@@ -2504,9 +2624,37 @@ void Analyzer::finishRecordCtors(StructDecl& decl) {
         if (!hasInit && t && t->kind == Type::Kind::Struct && !t->structInfo->builtin && t->structInfo->noDefault) implicitDefaultOk = false;
     }
     if (info->defaultCtor && !info->defaultCtor->isDefaulted) info->runtimeInit = true;
+    // pravidlo 0/3/5: uživatelský přesun potlačí implicitní kopírování
+    bool declMoveCtor = false, declMoveAssign = false, declCopyCtor = false, declCopyAssign = false;
+    for (auto& m : decl.methods) {
+        const FunctionDecl& f = *m;
+        bool selfParam = f.params.size() >= 1 && f.params[0].type && f.params[0].type->structInfo == info && f.params[0].isRef;
+        if (!selfParam) continue;
+        if (f.isConstructor) (f.params[0].isRvalueRef ? declMoveCtor : declCopyCtor) = true;
+        else if (f.name == "operator=") (f.params[0].isRvalueRef ? declMoveAssign : declCopyAssign) = true;
+    }
+    if ((declMoveCtor || declMoveAssign) && !declCopyCtor) info->copyDeleted = true;
+    if ((declMoveCtor || declMoveAssign) && !declCopyAssign) info->copyAssignDeleted = true;
+    if (info->destructor) info->needsDtor = true;
+    if (info->copyCtor || info->moveCtor || info->copyAssign || info->moveAssign) info->needsCopyCall = true;
+    for (const FieldInfo& f : info->fields) {
+        TypeRef t = f.type;
+        while (t && (t->kind == Type::Kind::Array || t->kind == Type::Kind::Vector)) t = t->elem;
+        if (!t || t->kind != Type::Kind::Struct || t->structInfo->builtin) continue;
+        const StructInfo& in = *t->structInfo;
+        if (in.needsDtor) info->needsDtor = true;
+        if (in.needsCopyCall) info->needsCopyCall = true;
+        if (in.copyDeleted) info->copyDeleted = true;
+        if (in.copyAssignDeleted) info->copyAssignDeleted = true;
+    }
     if (info->constructors.empty()) info->noDefault = !implicitDefaultOk;
     else info->noDefault = !info->defaultCtor || info->defaultCtor->isDeleted;
     if (info->defaultCtor && info->defaultCtor->isDefaulted) info->noDefault = !implicitDefaultOk;
+    if ((declCopyCtor || declMoveCtor) && info->constructors.empty()) {
+        info->noDefault = true;   // uživatelský kopírovací/přesouvací konstruktor potlačí implicitní výchozí
+        info->hasUserCtor = true;
+    }
+    if (info->copyCtor || info->moveCtor) info->hasUserCtor = true;
 }
 
 
@@ -2624,8 +2772,9 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
             const Param& param = f->params[i];
             int k = arg.kind == ExprKind::InitList ? 0 : conversionCost(arg.type, param.type);
             if (k < 0) viable = false;
+            if (param.isRvalueRef && arg.lvalue) viable = false;   // && se neváže na proměnnou
             if (!ranks.empty()) {
-                if (overloads.size() > 1 && param.isRef && !param.isConst && param.type->kind != Type::Kind::HostClass &&
+                if (overloads.size() > 1 && param.isRef && !param.isConst && !param.isRvalueRef && param.type->kind != Type::Kind::HostClass &&
                     (!arg.lvalue || arg.isConst || arg.type != param.type))
                     viable = false;
                 ranks.push_back(k);
@@ -2677,7 +2826,18 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
                     return r;
                 }())
                 ps.resize(c.args.size());
+            int before = errors_;
             checkArgsAgainst(c.args, ps, name, c.loc);
+            if (errors_ == before)
+                for (size_t i = 0; i < c.args.size() && i < f->params.size(); ++i)
+                    if (f->params[i].isRvalueRef && c.args[i]->lvalue) {
+                        error(c.args[i]->loc, "rvalue_ref_needs_rvalue",
+                              {"parametr " + q(f->params[i].name) + " je && – přijme jen dočasnou hodnotu nebo std::move(proměnná)",
+                               "parameter " + q(f->params[i].name) + " is && – it only takes a temporary or std::move(variable)"},
+                              {"Napiš std::move(" + exprText(*c.args[i]) + "), pokud už hodnotu nepotřebuješ.",
+                               "Write std::move(" + exprText(*c.args[i]) + ") if you no longer need the value."});
+                        break;
+                    }
         } else {
             error(c.loc, "no_matching_overload", {"žádná verze funkce " + q(name) + " nesedí na tyto argumenty",
                                                   "no overload of " + q(name) + " matches these arguments"});
@@ -2702,6 +2862,22 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
         if (c.args[i]->kind == ExprKind::InitList)
             checkInitList(static_cast<InitListExpr&>(*c.args[i]), p.type);
         bool byRef = p.isRef && p.type->kind != Type::Kind::HostClass;
+        if (p.isRvalueRef) {
+            // T&&: jen dočasná hodnota nebo std::move(x); std::move předá adresu původního objektu
+            if (c.args[i]->lvalue) {
+                error(c.args[i]->loc, "rvalue_ref_needs_rvalue",
+                      {"parametr " + q(p.name) + " je && – přijme jen dočasnou hodnotu nebo std::move(proměnná)",
+                       "parameter " + q(p.name) + " is && – it only takes a temporary or std::move(variable)"},
+                      {"Napiš std::move(" + exprText(*c.args[i]) + "), pokud už hodnotu nepotřebuješ.",
+                       "Write std::move(" + exprText(*c.args[i]) + ") if you no longer need the value."});
+                continue;
+            }
+            const Expr& a = *c.args[i];
+            c.argByRef[i] = a.kind == ExprKind::Call && static_cast<const CallExpr&>(a).target == CallTarget::Move &&
+                            a.type == p.type;
+            if (!c.argByRef[i] && a.kind != ExprKind::InitList) checkConversion(*c.args[i], p.type, c.args[i]->loc);
+            continue;
+        }
         if (byRef && !p.isConst) {
             if (!c.args[i]->lvalue) {
                 error(c.args[i]->loc, "ref_needs_lvalue",

@@ -286,9 +286,7 @@ private:
             t.constPointer = match(TokenKind::KwConst);
         }
         if (match(TokenKind::Amp)) t.isRef = true;
-        else if (check(TokenKind::AmpAmp))
-            fail(cur().loc(), "unsupported",
-                 {"rvalue reference '&&' není v této hře podporovaná", "rvalue references '&&' are not supported"});
+        else if (match(TokenKind::AmpAmp)) t.isRef = t.isRvalueRef = true;   // T&& (rvalue reference)
         t.loc = spanFrom(t.loc);
         return t;
     }
@@ -327,6 +325,13 @@ private:
     void parseTopLevel(TranslationUnit& unit);
     std::unique_ptr<FunctionDecl> parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc, bool keepDeclaration = false);
     void parseCtorTail(FunctionDecl& fn);
+    std::string parseOperatorSymbol();
+    void skipNoexcept() {
+        if (check(TokenKind::Identifier) && cur().text == "noexcept") {
+            advance();
+            if (match(TokenKind::LParen)) { while (!check(TokenKind::RParen) && !atEnd()) advance(); expect(TokenKind::RParen); }
+        }
+    }
     void parseParams(FunctionDecl& fn);
     std::unique_ptr<DeclStmt> parseDeclRest(TypeSpec base, Declarator first);
     Declarator parseDeclaratorHead();
@@ -498,12 +503,15 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
     }
     TypeSpec base = parseBaseType();
     Declarator head = parseDeclaratorHead();
-    if (check(TokenKind::ColonColon) && peekTok().is(TokenKind::Identifier) && peekTok(2).is(TokenKind::LParen)) {
-        // definice metody mimo třídu: int S::f(…) { … }
+    if (check(TokenKind::ColonColon) &&
+        ((peekTok().is(TokenKind::Identifier) && peekTok(2).is(TokenKind::LParen)) || peekTok().is(TokenKind::KwOperator))) {
+        // definice metody mimo třídu: int S::f(…) { … }, S& S::operator=(…) { … }
         advance();
         std::string owner = head.name;
         SourceLoc nameLoc = cur().loc();
-        std::string method = advance().text;
+        std::string method;
+        if (match(TokenKind::KwOperator)) method = "operator" + parseOperatorSymbol();
+        else method = advance().text;
         TypeSpec ret = base;
         ret.pointerDepth = head.pointerDepth;
         ret.constPointer = head.constPointer;
@@ -549,6 +557,7 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
     fn->loc = nameLoc;
     parseParams(*fn);
     if (match(TokenKind::KwConst)) fn->isConstMethod = true;
+    skipNoexcept();
     fn->isOverride = match(TokenKind::KwOverride);
     if (check(TokenKind::Assign) && (peekTok().is(TokenKind::KwDelete) || peekTok().is(TokenKind::KwDefault))) {
         advance();
@@ -571,6 +580,7 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
 
 // Konstruktor za parametry: [: inicializační seznam] { tělo } | ; | = default; | = delete;
 void Parser::parseCtorTail(FunctionDecl& fn) {
+    skipNoexcept();
     if (check(TokenKind::Assign) && (peekTok().is(TokenKind::KwDelete) || peekTok().is(TokenKind::KwDefault))) {
         advance();
         fn.isDeleted = advance().is(TokenKind::KwDelete);
@@ -591,6 +601,24 @@ void Parser::parseCtorTail(FunctionDecl& fn) {
         } while (match(TokenKind::Comma));
     }
     if (!match(TokenKind::Semicolon)) fn.body = parseBlock();
+}
+
+// Symbol přetíženého operátoru za klíčovým slovem operator: = == + - [] () << …
+std::string Parser::parseOperatorSymbol() {
+    if (match(TokenKind::LParen)) { expect(TokenKind::RParen); return "()"; }
+    if (match(TokenKind::LBracket)) { expect(TokenKind::RBracket); return "[]"; }
+    switch (cur().kind) {
+    case TokenKind::Assign: case TokenKind::PlusAssign: case TokenKind::MinusAssign: case TokenKind::StarAssign:
+    case TokenKind::SlashAssign: case TokenKind::PercentAssign: case TokenKind::EqualEqual: case TokenKind::BangEqual:
+    case TokenKind::Less: case TokenKind::Greater: case TokenKind::LessEqual: case TokenKind::GreaterEqual:
+    case TokenKind::Plus: case TokenKind::Minus: case TokenKind::Star: case TokenKind::Slash: case TokenKind::Percent:
+    case TokenKind::PlusPlus: case TokenKind::MinusMinus: case TokenKind::Bang: case TokenKind::LessLess:
+    case TokenKind::GreaterGreater: case TokenKind::Arrow:
+        return advance().text;
+    default:
+        fail(cur().loc(), "unsupported", {"tento operátor nejde přetížit: " + describeCurrent(),
+                                          "this operator cannot be overloaded: " + describeCurrent()});
+    }
 }
 
 void Parser::parseParams(FunctionDecl& fn) {
@@ -624,6 +652,12 @@ Declarator Parser::parseDeclaratorHead() {
         d.constPointer = match(TokenKind::KwConst);
     }
     if (match(TokenKind::Amp)) d.isRefDecl = true;
+    if (check(TokenKind::KwOperator)) {   // operator=, operator+, operator[] …
+        d.loc = cur().loc();
+        advance();
+        d.name = "operator" + parseOperatorSymbol();
+        return d;
+    }
     if (!check(TokenKind::Identifier))
         fail(missingLoc(), "expected_identifier",
              {"očekáváno jméno proměnné, nalezeno " + describeCurrent(),

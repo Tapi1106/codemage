@@ -439,3 +439,12 @@ PLAN §3 přepsán.
 - Vlastní kopírovací konstruktor je zatím `not_implemented` (přijde s pravidlem 0/3/5 spolu s destruktory); `S(const S&) = default` je totéž jako implicitní kopie. Destruktory zatím `not_implemented`.
 - Kodex: nový záznam „Konstruktory a inicializační seznam“, tooltip `explicit`, vysvětlení 7 nových chyb.
 
+## D-053 – M7b: destruktory, kopírování a přesun (pravidlo 0/3/5) · 2026-11-30 · přijato
+- Destruktor `~S()` (i `= default`) se volá jako v C++: konec rozsahu (lokální proměnné v opačném pořadí, parametry na konci funkce), `delete` / `delete[]` (prvky pole od konce), zánik posledního `unique_ptr`/`shared_ptr`, `pop_back`/`clear`/`erase`/`resize` u vectoru, zánik vectoru (prvky od začátku jako libstdc++), dočasný objekt nepoužitý v příkazu (`make();`, `S(1);`), globální objekty na konci programu (opačné pořadí). Po těle destruktoru zanikají členy od posledního.
+- Kopírovací konstruktor `S(const S&)`, kopírovací `operator=`, přesouvací `S(S&&)` a `operator=(S&&)`, `= default` / `= delete`, `noexcept`. Parametry `T&&` (i u volných funkcí) se váží jen na dočasnou hodnotu nebo `std::move(x)` (`rvalue_ref_needs_rvalue`); `std::move(x)` předá původní objekt (xvalue). Přetěžování dává pro dočasné hodnoty přednost `&&` před `const&`.
+- Implicitní kopie/přiřazení po členech volá uživatelské kopírování členů a prvků vectoru. Uživatelský přesun potlačí implicitní kopírování (`deleted_function`), uživatelský kopírovací/přesouvací konstruktor potlačí implicitní výchozí konstruktor.
+- Zjednodušení – rozhodnuto bez Daniela – ke kontrole: (1) `return lokální_objekt;` předá objekt vždy bez kopie a bez destruktoru (NRVO jako GCC/Clang/MSVC, standard to nezaručuje); (2) vector nemá kapacitu, `reserve` nic nemění a prvky se při růstu nepřesouvají (v C++ by se volaly přesouvací/kopírovací konstruktory); (3) `erase` zničí přímo smazaný prvek (C++ posune prvky přiřazením a zničí poslední); (4) dočasný objekt předaný hodnotou do parametru zaniká na konci volané funkce; (5) dočasné objekty uvnitř složitějšího výrazu (`S(1).x + 2`) destruktor nevolají.
+- `std::vector::emplace_back(args…)` staví prvek přímo ve vectoru, `reserve(n)` je bez efektu (viz výše).
+- Diferenční sada s g++ pro destruktory a kopie (NRVO, předání const&, kopie vectoru, pořadí členů, delete, globální objekt, unique_ptr) beze rozdílů.
+- Kodex: záznam „Destruktor a pravidlo 0/3/5“, tooltip `noexcept`, vysvětlení `bad_destructor`, `bad_copy_ctor`, `rvalue_ref_needs_rvalue`.
+
