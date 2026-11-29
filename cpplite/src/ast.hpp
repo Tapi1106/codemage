@@ -135,6 +135,7 @@ struct CallExpr : Expr {
     TypeRef constructType;
     std::vector<bool> argByRef;    // parametr je reference -> předat adresu
     bool virtualDispatch = false;
+    int containerOp = -1;          // metoda kontejneru (std::vector / std::string), viz ContainerOp v sema.hpp
 };
 
 struct MemberExpr : Expr {

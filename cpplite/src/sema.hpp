@@ -6,6 +6,9 @@
 
 namespace cpplite::detail {
 
+// Metody kontejnerů (M7a). Hodnota se ukládá do CallExpr::containerOp.
+enum class ContainerOp { Size, PushBack, PopBack, Back, Front, Empty, Clear, At, Resize };
+
 // Sémantická analýza: rozliší jména, spočítá typy, zkontroluje feature flagy
 // a doplní do AST anotace, které potřebuje interpret (sloty proměnných, cíle volání…).
 void analyze(CompiledProgram& program, std::vector<Diagnostic>& diagnostics);

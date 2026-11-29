@@ -338,3 +338,14 @@ PLAN §3 přepsán.
 - `namespace X { … }` (i vnořené) s funkcemi a globálními proměnnými, přístup `X::f()`, `X::y::g()`, `using namespace X;`,
   uvnitř jmenného prostoru se sousední jména najdou bez kvalifikace (hledání zevnitř ven jako v C++). Od fáze 4.
 - Zatím bez typů (`enum class`/`struct`) uvnitř namespace a bez aliasů (`namespace m = …`) – hlásí `unsupported`.
+
+## D-039 – M7a část 4: pole, std::vector, range-for, indexování řetězce · 2026-11-29 · přijato
+- C pole `int a[5]`, `int a[] = {…}`, 2D `int m[2][3]`, velikost jen jako konstanta (jinak rada „použij std::vector“);
+  agregátní inicializace doplní zbytek nulami; **lokální pole bez inicializace má neinicializované prvky** (čtení = UB → chyba).
+- `std::vector<T>` (i `vector<T>` po `using namespace std;`): `{…}`, `(n)`, `(n, hodnota)`, `[]`, `size`, `empty`, `push_back`,
+  `pop_back`, `back`, `front`, `clear`, `at`, `resize`; vektory vektorů, předání hodnotou/referencí, vracení z funkce.
+- `for (T x : c)` a `for (T& x : c)` přes pole, vector a string (char& přes string zatím ne).
+- `std::string`: `s[i]` (čtení a přiřazení), `size()/length()`, `empty`, `push_back`, `pop_back`, `back`, `front`, `clear`, `at`.
+- **Záměrné odchylky (v Kodexu):** `size()` vrací `int` (C++: `size_t`); přístup mimo rozsah přes `[]` (v C++ UB) i `at()`
+  (v C++ výjimka `std::out_of_range`, výjimky přijdou v Jádru) hra zastaví běhovou chybou. Max. 100 000 prvků v kontejneru.
+- Zbývá z M7a: `std::array`, iterátory `begin/end` a `erase/insert`, další metody `std::string` (`substr`, `find`, `+=`…), ukazatele a halda, smart pointery.

@@ -1,4 +1,5 @@
 #include "interpreter.hpp"
+#include "sema.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -81,6 +82,14 @@ std::int64_t mul64(std::int64_t a, std::int64_t b, SourceLoc loc) {
     bool over = a > 0 ? (b > 0 ? a > kMax64 / b : b < kMin64 / a) : (b > 0 ? a < kMin64 / b : b < kMax64 / a);
     if (over) failOverflow64(loc);
     return a * b;
+}
+
+// Lokální pole skalárů bez inicializace: prvky jsou neinicializované (jejich čtení je v C++ UB).
+Value uninitArray(const TypeRef& t) {
+    if (t->kind != Type::Kind::Array) return t->isScalar() ? Value() : defaultValue(t);
+    std::vector<Value> elems;
+    for (int i = 0; i < t->arraySize; ++i) elems.push_back(uninitArray(t->elem));
+    return Value::aggregate(t->name, std::move(elems));
 }
 
 // ================================================================ simulovaná paměť
@@ -275,6 +284,10 @@ private:
     Flow exec(const Stmt& s);
     Flow execBlock(const BlockStmt& b);
     Flow execSwitch(const SwitchStmt& s);
+    Flow execRangeFor(const RangeForStmt& r);
+    Value evalContainer(const CallExpr& c);
+    Address indexAddress(const IndexExpr& e);
+    [[noreturn]] void failIndex(SourceLoc loc, std::int64_t idx, size_t size, const char* how);
     void execDecl(const DeclStmt& d, bool global);
     Value initialValue(const Declarator& d);
 
@@ -381,6 +394,7 @@ Value Interpreter::initialValue(const Declarator& d) {
     if (d.hasCtorArgs) return construct(d.type, d.ctorArgs);
     // Lokální skalár bez inicializace: v C++ neurčitá hodnota, čtení je UB → Void = „neinicializováno“.
     if (!d.isGlobal && d.type && d.type->isScalar()) return Value();
+    if (!d.isGlobal && d.type && d.type->kind == Type::Kind::Array) return uninitArray(d.type);
     return defaultValue(d.type);
 }
 
@@ -468,7 +482,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
         releaseRange(f.firstSlot, f.endSlot);
         return result;
     }
-    case StmtKind::RangeFor: return Flow::Normal;
+    case StmtKind::RangeFor: return execRangeFor(static_cast<const RangeForStmt&>(s));
     }
     return Flow::Normal;
 }
@@ -484,6 +498,16 @@ Value Interpreter::evalInit(const Expr& e, const TypeRef& target) {
             for (size_t i = 0; i < list.elements.size(); ++i)
                 v.elements()[i] = evalInit(*list.elements[i], target->structInfo->fields[i].type);
             return v;
+        }
+        if (target->kind == Type::Kind::Array) {
+            Value v = defaultValue(target);   // zbytek pole se doplní nulami (agregátní inicializace C++)
+            for (size_t i = 0; i < list.elements.size(); ++i) v.elements()[i] = evalInit(*list.elements[i], target->elem);
+            return v;
+        }
+        if (target->kind == Type::Kind::Vector) {
+            std::vector<Value> elems;
+            for (const auto& el : list.elements) elems.push_back(evalInit(*el, target->elem));
+            return Value::aggregate(target->name, std::move(elems));
         }
         if (list.elements.empty()) return defaultValue(target);
         return evalInit(*list.elements[0], target);
@@ -530,6 +554,7 @@ Address Interpreter::addressOf(const Expr& e) {
         const auto& c = static_cast<const ConditionalExpr&>(e);
         return eval(*c.cond).asBool() ? addressOf(*c.then) : addressOf(*c.otherwise);
     }
+    case ExprKind::Index: return indexAddress(static_cast<const IndexExpr&>(e));
     default: break;
     }
     // Dočasná hodnota (např. const int& x = 5) – uloží se do nového bloku.
@@ -575,6 +600,22 @@ Value Interpreter::eval(const Expr& e) {
         return construct(e.type, b.args);
     }
     case ExprKind::InitList: return evalInit(e, e.type);
+    case ExprKind::Index: {
+        const auto& ix = static_cast<const IndexExpr&>(e);
+        if (ix.object->type && ix.object->type->kind == Type::Kind::String) {
+            Value s = eval(*ix.object);
+            std::int64_t idx = eval(*ix.index).asInt64();
+            if (idx < 0 || static_cast<std::uint64_t>(idx) >= s.asString().size()) failIndex(e.loc, idx, s.asString().size(), " (řetězec)");
+            return Value::fromChar(s.asString()[static_cast<size_t>(idx)]);
+        }
+        if (!ix.object->lvalue) {   // dočasný kontejner (např. návratová hodnota funkce)
+            Value c = eval(*ix.object);
+            std::int64_t idx = eval(*ix.index).asInt64();
+            if (idx < 0 || static_cast<std::uint64_t>(idx) >= c.elements().size()) failIndex(e.loc, idx, c.elements().size(), "");
+            return c.elements()[static_cast<size_t>(idx)];
+        }
+        return load(indexAddress(ix), e.loc);
+    }
     default:
         fail(RuntimeErrorKind::InvalidProgram, e.loc, {"nepodporovaný výraz", "unsupported expression"});
     }
@@ -873,7 +914,43 @@ Value Interpreter::evalBinary(const BinaryExpr& b) {
     return arith(b.op, l, r, b.loc);
 }
 
+// Přístup mimo pole/vektor je v C++ nedefinované chování – hra ho zastaví.
+void Interpreter::failIndex(SourceLoc loc, std::int64_t idx, size_t size, const char* how) {
+    fail(RuntimeErrorKind::Segfault, loc,
+         {std::string("Segfault! Přístup mimo pole") + how + ": index " + std::to_string(idx) + ", velikost " + std::to_string(size) +
+              " – nedefinované chování",
+          std::string("Segfault! Out of bounds") + how + ": index " + std::to_string(idx) + ", size " + std::to_string(size) +
+              " – undefined behaviour"},
+         {"Platné indexy jsou 0 až velikost − 1. Poslední prvek je a[velikost − 1].",
+          "Valid indices are 0 to size − 1."});
+}
+
+Address Interpreter::indexAddress(const IndexExpr& e) {
+    if (e.object->type && e.object->type->kind == Type::Kind::String)
+        fail(RuntimeErrorKind::InvalidProgram, e.loc, {"na znak v řetězci jde jen číst nebo do něj přiřadit (s[i] = 'x')",
+                                                       "a character in a string can only be read or assigned (s[i] = 'x')"});
+    Address a = addressOf(*e.object);
+    std::int64_t idx = eval(*e.index).asInt64();
+    const Value& container = memory_.resolve(a, e.loc);
+    size_t size = container.elements().size();
+    if (idx < 0 || static_cast<std::uint64_t>(idx) >= size) failIndex(e.loc, idx, size, "");
+    a.path.push_back(static_cast<int>(idx));
+    return a;
+}
+
 Value Interpreter::evalAssign(const AssignExpr& a) {
+    if (a.target->kind == ExprKind::Index) {
+        const auto& ix = static_cast<const IndexExpr&>(*a.target);
+        if (ix.object->type && ix.object->type->kind == Type::Kind::String && a.op == Op::Assign) {
+            Value ch = evalInit(*a.value, a.target->type);
+            Address sa = addressOf(*ix.object);
+            std::int64_t idx = eval(*ix.index).asInt64();
+            Value& str = memory_.resolve(sa, a.loc);
+            if (idx < 0 || static_cast<std::uint64_t>(idx) >= str.asString().size()) failIndex(a.loc, idx, str.asString().size(), " (řetězec)");
+            str.asString()[static_cast<size_t>(idx)] = ch.asChar();
+            return ch;
+        }
+    }
     if (a.op == Op::Assign) {
         Value v = evalInit(*a.value, a.target->type);
         Address addr = addressOf(*a.target);
@@ -910,6 +987,13 @@ Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& ar
         for (size_t i = 0; i < args.size(); ++i)
             v.elements()[i] = evalInit(*args[i], type->structInfo->fields[i].type);
         return v;
+    }
+    if (type->kind == Type::Kind::Vector) {
+        int n = args.empty() ? 0 : eval(*args[0]).asInt();
+        if (n < 0 || n > 100000)
+            fail(RuntimeErrorKind::HeapLimit, args[0]->loc, {"neplatná velikost vektoru " + std::to_string(n), "invalid vector size " + std::to_string(n)});
+        Value fill = args.size() > 1 ? evalInit(*args[1], type->elem) : defaultValue(type->elem);
+        return Value::aggregate(type->name, std::vector<Value>(static_cast<size_t>(n), fill));
     }
     if (!args.empty()) return evalInit(*args[0], type);
     return v;
@@ -1003,7 +1087,114 @@ Value Interpreter::evalCall(const CallExpr& c) {
     fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
 }
 
+// Metody std::vector / std::string (M7a).
+Value Interpreter::evalContainer(const CallExpr& c) {
+    const auto& m = static_cast<const MemberExpr&>(*c.callee);
+    const auto op = static_cast<ContainerOp>(c.containerOp);
+    const bool isString = m.object->type && m.object->type->kind == Type::Kind::String;
+    const bool mutates = op == ContainerOp::PushBack || op == ContainerOp::PopBack || op == ContainerOp::Clear || op == ContainerOp::Resize;
+    Value temp;
+    Value* obj = nullptr;
+    if (mutates || m.object->lvalue) {
+        obj = &memory_.resolve(addressOf(*m.object), m.loc);
+    } else {
+        temp = eval(*m.object);
+        obj = &temp;
+    }
+    if (obj->isVoid()) failUninitialized(m.loc);
+    size_t size = isString ? obj->asString().size() : obj->elements().size();
+    auto element = [&](size_t i) { return isString ? Value::fromChar(obj->asString()[i]) : obj->elements()[i]; };
+    switch (op) {
+    case ContainerOp::Size: return Value::fromInt(static_cast<std::int32_t>(size));
+    case ContainerOp::Empty: return Value::fromBool(size == 0);
+    case ContainerOp::Clear:
+        if (isString) obj->asString().clear();
+        else obj->elements().clear();
+        return {};
+    case ContainerOp::PushBack: {
+        Value v = evalInit(*c.args[0], isString ? m.object->type : m.object->type->elem);
+        // pozor: vyhodnocení argumentu mohlo kontejner změnit – adresu je potřeba vyřešit znovu
+        obj = &memory_.resolve(addressOf(*m.object), m.loc);
+        if ((isString ? obj->asString().size() : obj->elements().size()) >= 100000)
+            fail(RuntimeErrorKind::HeapLimit, c.loc, {"kontejner je příliš velký (max. 100000 prvků)", "container too large (max 100000 elements)"});
+        if (isString) obj->asString().push_back(v.asChar());
+        else obj->elements().push_back(std::move(v));
+        return {};
+    }
+    case ContainerOp::PopBack:
+        if (size == 0) failIndex(c.loc, -1, 0, " (pop_back na prázdném kontejneru)");
+        if (isString) obj->asString().pop_back();
+        else obj->elements().pop_back();
+        return {};
+    case ContainerOp::Back:
+    case ContainerOp::Front:
+        if (size == 0) failIndex(c.loc, 0, 0, op == ContainerOp::Back ? " (back na prázdném kontejneru)" : " (front na prázdném kontejneru)");
+        return element(op == ContainerOp::Back ? size - 1 : 0);
+    case ContainerOp::At: {
+        std::int64_t idx = eval(*c.args[0]).asInt64();
+        if (idx < 0 || static_cast<std::uint64_t>(idx) >= size)
+            fail(RuntimeErrorKind::Segfault, c.loc,
+                 {"at(" + std::to_string(idx) + ") je mimo rozsah (velikost " + std::to_string(size) + ") – v C++ by at() vyhodilo výjimku std::out_of_range",
+                  "at(" + std::to_string(idx) + ") is out of range (size " + std::to_string(size) + ") – in C++ at() throws std::out_of_range"});
+        return element(static_cast<size_t>(idx));
+    }
+    case ContainerOp::Resize: {
+        int n = eval(*c.args[0]).asInt();
+        if (n < 0 || n > 100000)
+            fail(RuntimeErrorKind::HeapLimit, c.loc, {"neplatná velikost " + std::to_string(n), "invalid size " + std::to_string(n)});
+        obj = &memory_.resolve(addressOf(*m.object), m.loc);
+        obj->elements().resize(static_cast<size_t>(n), defaultValue(m.object->type->elem));
+        return {};
+    }
+    }
+    return {};
+}
+
+Interpreter::Flow Interpreter::execRangeFor(const RangeForStmt& r) {
+    Address range;
+    if (r.range->lvalue) {
+        range = addressOf(*r.range);
+    } else {
+        range = memory_.allocate(eval(*r.range), false, r.loc);
+        declareSlot(r.rangeSlot, Value(), r.loc);       // jen aby blok uvolnilo releaseRange
+        releaseSlot(r.rangeSlot);
+        frame().slots[static_cast<size_t>(r.rangeSlot)] = range;
+        frame().owned[static_cast<size_t>(r.rangeSlot)] = 1;
+    }
+    const bool isString = r.range->type && r.range->type->kind == Type::Kind::String;
+    Flow result = Flow::Normal;
+    LoopGuard guard(*this);
+    for (size_t i = 0;; ++i) {
+        const Value& c = memory_.resolve(range, r.loc);
+        size_t size = isString ? c.asString().size() : c.elements().size();
+        if (i >= size) break;
+        if (r.varIsRef) {
+            Address a = range;
+            a.path.push_back(static_cast<int>(i));
+            aliasSlot(r.varSlot, a);
+        } else {
+            Value v = isString ? Value::fromChar(c.asString()[i]) : c.elements()[i];
+            if (v.isVoid()) failUninitialized(r.range->loc);
+            v = convertValue(v, r.elemType);
+            record(r.varLoc, r.varName, r.elemType, v, false);
+            declareSlot(r.varSlot, std::move(v), r.loc);
+        }
+        int before = stats_.actions;
+        Flow f = exec(*r.body);
+        iterEnd(before);
+        if (f == Flow::Break) break;
+        if (f == Flow::Return) {
+            result = f;
+            break;
+        }
+        tick(r.loc);
+    }
+    releaseRange(r.firstSlot, r.endSlot);
+    return result;
+}
+
 Value Interpreter::evalMethod(const CallExpr& c) {
+    if (c.containerOp >= 0) return evalContainer(c);
     const auto& m = static_cast<const MemberExpr&>(*c.callee);
     const NativeMethod& nm = *c.method;
     Value obj = eval(*m.object);

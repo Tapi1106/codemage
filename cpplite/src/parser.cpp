@@ -168,7 +168,13 @@ private:
         }
     }
 
+    static bool isStdTypeName(const std::string& n) { return n == "string" || n == "vector" || n == "function"; }
+
     bool isStdTypeAhead() const {
+        // po „using namespace std;“ i bez předpony: vector<int>, string
+        if (usingStd_ && check(TokenKind::Identifier) && isStdTypeName(cur().text) && !peekTok().is(TokenKind::ColonColon) &&
+            !peekTok().is(TokenKind::LParen))
+            return true;
         if (!(check(TokenKind::Identifier) && cur().text == "std" && peekTok().is(TokenKind::ColonColon)))
             return false;
         const std::string& n = peekTok(2).text;
@@ -235,6 +241,7 @@ private:
                 advance();
                 t.name += "::" + advance().text;
             }
+            if (usingStd_ && isStdTypeName(t.name)) t.name = "std::" + t.name;
             if ((t.name == "std::vector" || t.name == "std::function") && check(TokenKind::Less)) {
                 advance();
                 if (t.name == "std::function") {
@@ -340,6 +347,7 @@ private:
     Language lang_;
     std::vector<Diagnostic>& diags_;
     const std::set<std::string>& knownTypes_;
+    bool usingStd_ = false;   // viděli jsme „using namespace std;“
     std::set<std::string> structNames_;
     std::vector<std::set<std::string>> templateScopes_;
     int speculating_ = 0;
@@ -384,7 +392,7 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
                 advance();
                 ns += "::" + advance().text;
             }
-            if (ns == "std") unit.usingNamespaceStd = true;
+            if (ns == "std") unit.usingNamespaceStd = usingStd_ = true;
             else unit.usingNamespaces.push_back(ns);
         } else {
             fail(prev().loc(), "unsupported", {"podporováno je jen 'using namespace std;'",
@@ -753,7 +761,7 @@ StmtPtr Parser::parseStatement() {
     case TokenKind::KwUsing: {
         advance();
         expect(TokenKind::KwNamespace);
-        if (expectIdentifier("jméno jmenného prostoru", "namespace name") == "std") unit_->usingNamespaceStd = true;
+        if (expectIdentifier("jméno jmenného prostoru", "namespace name") == "std") unit_->usingNamespaceStd = usingStd_ = true;
         expectSemicolon();
         return std::make_unique<SimpleStmt>(StmtKind::Empty, loc);
     }

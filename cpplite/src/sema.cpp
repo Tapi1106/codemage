@@ -93,6 +93,11 @@ std::string closest(const std::string& name, const std::vector<std::string>& can
 std::string q(const std::string& s) { return "'" + s + "'"; }
 
 // Ukázková hodnota výčtu do nápovědy (druhá hodnota, u herních výčtů první „zajímavá“).
+TypeRef innermost(TypeRef t) {
+    while (t->kind == Type::Kind::Array) t = t->elem;
+    return t;
+}
+
 std::string enumExample(const TypeRef& t) {
     const auto& v = t->enumInfo->values;
     return v.empty() ? std::string("…") : v[v.size() > 1 ? 1 : 0];
@@ -244,6 +249,9 @@ private:
     void checkCondition(Expr& e);
     void checkUnsequenced(const BinaryExpr& b);
     TypeRef checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r);
+    TypeRef checkIndex(IndexExpr& e);
+    TypeRef checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& base);
+    void checkRangeFor(RangeForStmt& r);
     // Kandidáti plného jména podle C++ hledání: nejdřív jmenné prostory aktuální funkce (zevnitř ven),
     // pak globální jméno, nakonec jmenné prostory z „using namespace X;“.
     std::vector<std::string> namespaceCandidates(const std::string& name) const {
@@ -702,7 +710,7 @@ void Analyzer::checkStmt(Stmt& s) {
     }
     case StmtKind::RangeFor: {
         require(Feature::Loops, s.loc);
-        if (require(Feature::Arrays, s.loc)) notImplemented(s.loc, "range-based for");
+        if (require(Feature::Arrays, s.loc)) checkRangeFor(static_cast<RangeForStmt&>(s));
         break;
     }
     case StmtKind::Break:
@@ -725,9 +733,42 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
         bool isConst = spec.isConst;
         TypeRef type = spec.isAuto() ? nullptr : resolveType(spec);
         if (spec.isRef && type) { /* reference – feature zkontroloval resolveType */ }
-        if (!dec.arrayDims.empty() || dec.arrayDimOmitted) {
-            if (require(Feature::Arrays, dec.loc)) notImplemented(dec.loc, "pole");
-            type = t_.error();
+        if ((!dec.arrayDims.empty() || dec.arrayDimOmitted) && type) {
+            if (!require(Feature::Arrays, dec.loc)) {
+                type = t_.error();
+            } else {
+                // int a[2][3]: typ se skládá zevnitř – poslední rozměr je nejvnitřnější
+                std::vector<int> dims;
+                bool ok = true;
+                for (auto& d : dec.arrayDims) {
+                    check(*d);
+                    auto v = constEval(*d);
+                    if (!v || !v->isNumeric() || v->asInt() <= 0) {
+                        error(d->loc, "array_size", {"velikost pole musí být kladná konstanta (číslo nebo const)",
+                                                     "the array size must be a positive constant"},
+                              {"Když velikost znáš až za běhu, použij std::vector.", "If the size is only known at run time, use std::vector."});
+                        ok = false;
+                    } else {
+                        dims.push_back(v->asInt());
+                    }
+                }
+                if (dec.arrayDimOmitted) {
+                    int n = dec.init && dec.init->kind == ExprKind::InitList
+                                ? static_cast<int>(static_cast<InitListExpr&>(*dec.init).elements.size())
+                                : 0;
+                    if (n <= 0) {
+                        error(dec.loc, "array_size", {"pole bez velikosti potřebuje seznam hodnot: int a[] = {1, 2};",
+                                                      "an array without a size needs an initializer list"});
+                        ok = false;
+                    }
+                    dims.insert(dims.begin(), n);
+                }
+                if (ok) {
+                    for (auto it = dims.rbegin(); it != dims.rend(); ++it) type = t_.arrayOf(type, *it);
+                } else {
+                    type = t_.error();
+                }
+            }
         }
         if (type && type->kind == Type::Kind::Void) {
             error(dec.loc, "void_variable", {"proměnná nemůže mít typ void", "a variable cannot have type void"});
@@ -770,7 +811,7 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
             if (isConst)
                 error(dec.loc, "const_uninit", {"konstanta " + q(dec.name) + " musí mít počáteční hodnotu",
                                                 "constant " + q(dec.name) + " must be initialized"});
-            else if (!global && type->isScalar() && !type->isError())
+            else if (!global && !type->isError() && (type->isScalar() || (type->kind == Type::Kind::Array && innermost(type)->isScalar())))
                 warning(dec.loc, "uninitialized",
                         {"proměnná " + q(dec.name) + " nemá počáteční hodnotu", "variable " + q(dec.name) + " is not initialized"},
                         {"Ve skutečném C++ obsahuje náhodné „smetí“ a její čtení je nedefinované chování. Napiš např. = 0.",
@@ -858,6 +899,15 @@ void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
             return;
         }
         if (!list.elements.empty()) checkInit(list.elements[0], target, list.elements[0]->loc);
+        return;
+    }
+    if (target->kind == Type::Kind::Array || target->kind == Type::Kind::Vector) {
+        if (target->kind == Type::Kind::Array && static_cast<int>(list.elements.size()) > target->arraySize) {
+            error(list.loc, "too_many_init", {"pole má jen " + std::to_string(target->arraySize) + " prvků",
+                                              "the array has only " + std::to_string(target->arraySize) + " elements"});
+            return;
+        }
+        for (auto& el : list.elements) checkInit(el, target->elem, el->loc);
         return;
     }
     error(list.loc, "bad_init_list", {"typ " + q(target->name) + " nejde inicializovat pomocí {…}",
@@ -969,10 +1019,7 @@ TypeRef Analyzer::check(Expr& e) {
             if (el->kind != ExprKind::InitList) check(*el);
         t = t_.error();
         break;
-    case ExprKind::Index:
-        if (require(Feature::Arrays, e.loc)) notImplemented(e.loc, "[]");
-        t = t_.error();
-        break;
+    case ExprKind::Index: t = checkIndex(static_cast<IndexExpr&>(e)); break;
     case ExprKind::Lambda:
         if (require(Feature::Lambdas, e.loc)) notImplemented(e.loc, "lambda");
         t = t_.error();
@@ -1126,6 +1173,127 @@ TypeRef Analyzer::checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r)
     }
     error(b.loc, "bad_operands", {"s " + q(l->name) + " jde jen " + (l == t_.istreamType() ? std::string("cin >> proměnná") : std::string("cout << hodnota")),
                                   "with " + q(l->name) + " only " + (l == t_.istreamType() ? std::string("cin >> variable") : std::string("cout << value"))});
+    return t_.error();
+}
+
+// a[i] – pole, std::vector, std::string (M7a)
+TypeRef Analyzer::checkIndex(IndexExpr& e) {
+    TypeRef ot = check(*e.object);
+    TypeRef it = check(*e.index);
+    if (ot->isError() || it->isError()) return t_.error();
+    if (!require(Feature::Arrays, e.loc)) return t_.error();
+    if (!it->isIntegral() || it->kind == Type::Kind::Bool) {
+        error(e.index->loc, "bad_index", {"index musí být celé číslo, ne " + q(it->name), "an index must be an integer, not " + q(it->name)});
+        return t_.error();
+    }
+    TypeRef elem;
+    if (ot->kind == Type::Kind::Array || ot->kind == Type::Kind::Vector) elem = ot->elem;
+    else if (ot->kind == Type::Kind::String) elem = t_.charType();
+    else {
+        error(e.loc, "bad_index", {q(ot->name) + " nejde indexovat [ ]", q(ot->name) + " cannot be indexed with [ ]"});
+        return t_.error();
+    }
+    e.lvalue = e.object->lvalue;
+    e.isConst = e.object->isConst;
+    return elem;
+}
+
+// for (T x : kontejner) – pole, std::vector, std::string
+void Analyzer::checkRangeFor(RangeForStmt& r) {
+    TypeRef rt = check(*r.range);
+    pushScope();
+    int start = ctx_->nextSlot;
+    r.firstSlot = start;
+    TypeRef elem = t_.error();
+    if (!rt->isError()) {
+        if (rt->kind == Type::Kind::Array || rt->kind == Type::Kind::Vector) elem = rt->elem;
+        else if (rt->kind == Type::Kind::String) elem = t_.charType();
+        else error(r.range->loc, "bad_range", {"přes " + q(rt->name) + " nejde procházet cyklem for (x : …)",
+                                               "cannot iterate over " + q(rt->name)},
+                   {"Range-for umí pole, std::vector a std::string.", "Range-for works with arrays, std::vector and std::string."});
+    }
+    TypeRef vt = r.varType.isAuto() ? elem : resolveType(r.varType);
+    if (!vt) vt = t_.error();
+    r.varIsRef = r.varType.isRef;
+    if (r.varIsRef) {
+        if (!r.range->lvalue)
+            error(r.range->loc, "ref_needs_lvalue", {"reference v cyklu potřebuje proměnnou, ne dočasnou hodnotu",
+                                                     "a reference loop variable needs a variable, not a temporary"});
+        else if (rt->kind == Type::Kind::String)
+            error(r.varLoc, "unsupported", {"char& přes std::string hra zatím neumí – použij index s[i]",
+                                            "char& over std::string is not supported yet – use s[i]"});
+        else if (!vt->isError() && !elem->isError() && vt != elem)
+            error(r.varLoc, "type_mismatch", {"reference typu " + q(vt->name) + " nemůže odkazovat na " + q(elem->name),
+                                              "a reference of type " + q(vt->name) + " cannot bind to " + q(elem->name)});
+        else if (r.range->isConst && !r.varType.isConst)
+            error(r.varLoc, "ref_to_const", {"prvky konstantního kontejneru jde procházet jen přes const&",
+                                             "elements of a const container need const&"});
+    } else if (!vt->isError() && !elem->isError() && conversionCost(elem, vt) < 0) {
+        error(r.varLoc, "type_mismatch", {"nelze převést " + q(elem->name) + " na " + q(vt->name),
+                                          "cannot convert " + q(elem->name) + " to " + q(vt->name)});
+    }
+    r.elemType = vt;
+    // skrytý slot pro adresu kontejneru, pak proměnná cyklu
+    r.rangeSlot = ctx_->nextSlot++;
+    Symbol sym;
+    sym.type = vt;
+    sym.isRef = r.varIsRef;
+    sym.isConst = r.varType.isConst;
+    r.varSlot = declare(r.varName, r.varLoc, std::move(sym))->slot;
+    ctx_->maxSlot = std::max(ctx_->maxSlot, ctx_->nextSlot);
+    ctx_->loopDepth++;
+    checkSubStmt(*r.body);
+    ctx_->loopDepth--;
+    r.endSlot = ctx_->nextSlot;
+    ctx_->nextSlot = start;
+    popScope();
+}
+
+TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& base) {
+    struct Entry { const char* name; ContainerOp op; int args; bool mutates; bool vectorOnly; };
+    static const Entry table[] = {
+        {"size", ContainerOp::Size, 0, false, false},       {"length", ContainerOp::Size, 0, false, false},
+        {"empty", ContainerOp::Empty, 0, false, false},     {"push_back", ContainerOp::PushBack, 1, true, false},
+        {"pop_back", ContainerOp::PopBack, 0, true, false}, {"back", ContainerOp::Back, 0, false, false},
+        {"front", ContainerOp::Front, 0, false, false},     {"clear", ContainerOp::Clear, 0, true, false},
+        {"at", ContainerOp::At, 1, false, false},           {"resize", ContainerOp::Resize, 1, true, true},
+    };
+    const bool isString = base->kind == Type::Kind::String;
+    TypeRef elem = isString ? t_.charType() : base->elem;
+    for (const Entry& en : table) {
+        if (m.name != en.name || (en.vectorOnly && isString) || (std::string(en.name) == "length" && !isString)) continue;
+        if (static_cast<int>(c.args.size()) != en.args) {
+            error(c.loc, "arg_count", {m.name + "() potřebuje " + std::to_string(en.args) + " argument(y)",
+                                       m.name + "() takes " + std::to_string(en.args) + " argument(s)"});
+            return t_.error();
+        }
+        if (en.mutates && m.object->isConst) {
+            error(m.loc, "assign_const", {"konstantní " + q(base->name) + " nejde měnit (" + m.name + ")",
+                                          "a const " + q(base->name) + " cannot be modified (" + m.name + ")"});
+            return t_.error();
+        }
+        if (en.mutates && !m.object->lvalue) {
+            error(m.loc, "not_lvalue", {m.name + "() jde volat jen na proměnné", m.name + "() needs a variable"});
+            return t_.error();
+        }
+        c.target = CallTarget::Method;
+        c.containerOp = static_cast<int>(en.op);
+        switch (en.op) {
+        case ContainerOp::Size: return t_.intType();   // ve hře int (v C++ size_t bez znaménka) – Kodex
+        case ContainerOp::Empty: return t_.boolType();
+        case ContainerOp::PushBack: checkInit(c.args[0], elem, c.args[0]->loc); return t_.voidType();
+        case ContainerOp::At:
+        case ContainerOp::Resize: checkInit(c.args[0], t_.intType(), c.args[0]->loc); return en.op == ContainerOp::At ? elem : t_.voidType();
+        case ContainerOp::Back:
+        case ContainerOp::Front: return elem;
+        default: return t_.voidType();
+        }
+    }
+    std::string all;
+    for (const Entry& en : table)
+        if (!(en.vectorOnly && isString) && !(std::string(en.name) == "length" && !isString)) all += (all.empty() ? "" : ", ") + std::string(en.name) + "()";
+    error(m.loc, "unknown_member", {q(base->name) + " nemá metodu " + q(m.name), q(base->name) + " has no method " + q(m.name)},
+          {"Dostupné metody: " + all, "Available methods: " + all});
     return t_.error();
 }
 
@@ -1484,6 +1652,16 @@ TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args
         if (!args.empty()) checkInit(args[0], type, args[0]->loc);
         return type;
     }
+    if (type->kind == Type::Kind::Vector) {
+        // std::vector<T> v(n) / v(n, hodnota)
+        if (args.size() > 2) {
+            error(loc, "arg_count", {"std::vector(počet, hodnota) má nejvýš 2 argumenty", "std::vector(count, value) takes at most 2 arguments"});
+            return type;
+        }
+        if (!args.empty()) checkInit(args[0], t_.intType(), args[0]->loc);
+        if (args.size() == 2) checkInit(args[1], type->elem, args[1]->loc);
+        return type;
+    }
     if (type->kind == Type::Kind::HostClass) {
         error(loc, "construct_host", {"herní objekt " + q(type->name) + " nejde vytvořit – dostaneš ho od hry",
                                       "game object " + q(type->name) + " cannot be created – the game gives it to you"});
@@ -1750,10 +1928,7 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
     if (base->kind == Type::Kind::HostClass) methods = &base->hostInfo->methods;
     else if (base->kind == Type::Kind::Struct) methods = &base->structInfo->nativeMethods;
     if (!methods) {
-        if (base->kind == Type::Kind::Vector || base->kind == Type::Kind::String) {
-            notImplemented(m.loc, ("." + m.name + "()").c_str());
-            return t_.error();
-        }
+        if (base->kind == Type::Kind::Vector || base->kind == Type::Kind::String) return checkContainerCall(c, m, base);
         error(m.loc, "no_methods", {"typ " + q(base->name) + " nemá metody", "type " + q(base->name) + " has no methods"});
         return t_.error();
     }
