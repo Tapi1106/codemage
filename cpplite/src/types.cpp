@@ -37,11 +37,12 @@ TypeRef TypeTable::intern(Type t) {
     return ref;
 }
 
-TypeRef TypeTable::pointerTo(const TypeRef& elem) {
+TypeRef TypeTable::pointerTo(const TypeRef& elem, bool pointeeConst) {
     Type t;
     t.kind = Type::Kind::Pointer;
-    t.name = elem->name + "*";
+    t.name = (pointeeConst ? "const " : "") + elem->name + "*";
     t.elem = elem;
+    t.pointeeConst = pointeeConst;
     return intern(std::move(t));
 }
 
@@ -159,9 +160,14 @@ int conversionCost(const TypeRef& from, const TypeRef& to) {
         return 2;
     }
     if (from->kind == K::Null && to->kind == K::Pointer) return 1;
+    // pole se převede na ukazatel na svůj první prvek (int a[3]; int* p = a;)
+    if (from->kind == K::Array && !from->stdArray && to->kind == K::Pointer && from->elem == to->elem) return 1;
     if (from->kind == K::Null && to->kind == K::SmartPtr) return 1;
     if (from->kind == K::Pointer && to->kind == K::Bool) return 3;
     if (from->kind == K::Pointer && to->kind == K::Pointer) {
+        // přes ukazatel na const nejde získat ukazatel, kterým by šlo zapisovat
+        if (from->pointeeConst && !to->pointeeConst) return -1;
+        if (from->elem == to->elem) return 1;   // T* -> const T*
         // ukazatel na potomka -> ukazatel na předka
         if (from->elem->structInfo && to->elem->structInfo &&
             from->elem->structInfo->derivesFrom(to->elem->structInfo))

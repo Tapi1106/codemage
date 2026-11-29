@@ -9,7 +9,10 @@ Set-Location (Join-Path $PSScriptRoot "..")
 
 $os = if ($Platform -eq "windows") { "windows-latest" } else { "ubuntu-latest" }
 $repo = if ($env:CODEMAGE_REPO) { $env:CODEMAGE_REPO } else { "Tapi1106/codemage" }
-$run = gh run list -R $repo --workflow build --branch main --status success --limit 1 --json databaseId -q ".[0].databaseId"
+# CODEMAGE_RUN_ID: konkrétní běh CI (kontrola v CI stahuje artefakty právě běžícího buildu)
+$run = if ($env:CODEMAGE_RUN_ID) { $env:CODEMAGE_RUN_ID } else {
+    gh run list -R $repo --workflow build --branch main --status success --limit 1 --json databaseId -q ".[0].databaseId"
+}
 if (-not $run) { throw "Žádný úspěšný CI běh na main." }
 $sha = gh run view $run -R $repo --json headSha -q .headSha
 Write-Host "CI běh $run (commit $($sha.Substring(0,7))), platforma $os"

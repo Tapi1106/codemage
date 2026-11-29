@@ -50,6 +50,7 @@ struct Type {
     TypeRef elem;              // Pointer/Array/Vector: typ prvku
     int arraySize = 0;         // Array
     bool stdArray = false;     // Array: std::array<T, N> (má metody, kopíruje se hodnotou)
+    bool pointeeConst = false; // Pointer: const T* (přes ukazatel nejde zapisovat)
     bool sharedPtr = false;    // SmartPtr: shared_ptr (jinak unique_ptr)
     const EnumInfo* enumInfo = nullptr;
     StructInfo* structInfo = nullptr;
@@ -154,7 +155,7 @@ public:
     TypeRef stringType() const { return string_; }
     TypeRef nullType() const { return null_; }
 
-    TypeRef pointerTo(const TypeRef& elem);
+    TypeRef pointerTo(const TypeRef& elem, bool pointeeConst = false);
     TypeRef arrayOf(const TypeRef& elem, int size);
     TypeRef vectorOf(const TypeRef& elem);
     TypeRef stdArrayOf(const TypeRef& elem, int size);

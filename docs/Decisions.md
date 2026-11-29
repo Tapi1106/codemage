@@ -419,3 +419,13 @@ PLAN §3 přepsán.
 - Pořadí a neinicializované hodnoty podle C++17: agregátní inicializace `S{…}` objekt nenuluje (člen čtený dřív, než dostal hodnotu, je běhová chyba UB), hodnotová inicializace (`S()`, `std::vector<S>(n)`) nejdřív nuluje, výchozí (`S s;`) nechá členy bez inicializátoru neinicializované.
 - Odchylka: objekt se při vytvoření inicializuje v pomocném bloku a pak se přesune na místo, takže `this` uložený z výchozího inicializátoru by ukazoval na zaniklý blok (hra to ohlásí jako zaniklý objekt). V C++17 by díky povinnému vynechání kopie ukazoval na hotový objekt. Konstruktory (další část M7b) budou stavět objekt přímo na místě.
 
+## D-051 – Vracení referencí, const u ukazatelů, metody mimo třídu, sizeof · 2026-11-30 · přijato
+- Funkce a metody mohou vracet `T&` / `const T&`. Volání je lvalue (`prvni(v) = 7;`, `s.inc().inc();`). `return` musí vrátit lvalue stejného typu (`return_ref_needs_lvalue`, `ref_to_const`, `type_mismatch`); návrat reference na lokální proměnnou je upozornění `return_local_ref` a její použití je za běhu chyba zaniklé paměti (UB).
+- Const správnost ukazatelů jako v C++: `const T*` (přes ukazatel nejde zapisovat, ukazatel jde přesměrovat), `T* const` (ukazatel nejde přesměrovat), `T*` → `const T*` je povolené, opačně chyba; `&` konstanty dává `const T*`; `this` v const metodě je `const T*`. Dříve hra `const int* p` chybně brala jako konstantní ukazatel a `int* const` ignorovala.
+- Pole se při převodu na ukazatel (inicializace, argument, return) převede na ukazatel na první prvek (`int* p = a;`, `f(a)` pro `f(const int* a)`). Implicitní převod pole v aritmetice (`a + 1`) zatím ne.
+- Metodu lze ve třídě deklarovat a definovat mimo ni (`int S::f() const { … }`). Hlavička musí sedět (`no_member_decl`), výchozí argumenty jen v deklaraci (`default_arg_redefined`), volání metody bez těla je `undefined_function` (jako chyba linkeru).
+- `sizeof(T)` / `sizeof výraz` podle typické 64bitové platformy (int 4, double 8, ukazatel 8, std::string 32, std::vector 24, zarovnání členů); výraz se nevyhodnotí. Vrací `int` (v C++ `size_t`) – odchylka v Kodexu.
+- `->` funguje i u `std::unique_ptr` / `std::shared_ptr` na vlastní typ a kontejner; `new T[n]{…}` s výčtem prvků.
+- CI: kontrola „Windows setup check“ stahuje GDExtension z právě běžícího buildu (`CODEMAGE_RUN_ID`, `needs: build-extension`) místo posledního úspěšného běhu – po smazání starých běhů neměla odkud stahovat.
+- Kodex: nové záznamy „const u ukazatelů a vracení referencí“ a „sizeof“, aktualizované poznámky u vlastních typů a metod, odchylky v „Co je herní a co skutečné C++“.
+

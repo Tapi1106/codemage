@@ -3,6 +3,7 @@
 #include "interpreter.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -257,6 +258,9 @@ private:
     void checkInitList(InitListExpr& list, const TypeRef& target);
     void checkListElement(ExprPtr& el, const TypeRef& target);
     TypeRef applyArrayDims(Declarator& dec, TypeRef type);
+    void attachOutOfClassMethods();
+    TypeRef checkSizeof(SizeofExpr& e);
+    int sizeOf(const TypeRef& t, int* align = nullptr) const;
     void checkMemberInits(StructDecl& decl);
     void checkNarrowing(const Expr& e, const TypeRef& to);
     static ExprPtr makeInitList(std::vector<ExprPtr>& args, SourceLoc loc);
@@ -422,15 +426,12 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
         return t_.error();
     }
 
-    if (spec.pointerDepth > 0 && spec.isConst && base->kind == Type::Kind::Struct && !base->structInfo->builtin) {
-        notImplemented(spec.loc, "ukazatel na const objekt struct/class");
-        return t_.error();
-    }
     TypeRef result = base;
     for (int i = 0; i < spec.pointerDepth; ++i) {
         bool hostHandle = i == 0 && spec.pointerDepth == 1 && base->kind == Type::Kind::HostClass;
         if (!hostHandle) require(Feature::Pointers, spec.loc);
-        result = t_.pointerTo(result);
+        // const T*: const patří k objektu, na který ukazatel míří (nejvnitřnější úroveň)
+        result = t_.pointerTo(result, i == 0 && spec.isConst && !hostHandle);
     }
     if (spec.isRef && !(isParam && spec.pointerDepth == 0 && isApiRefType(base))) require(Feature::References, spec.loc);
     if (result->kind == Type::Kind::Void && spec.pointerDepth == 0 && spec.isRef) return t_.error();
@@ -440,8 +441,11 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
 // ================================================================ registrace
 
 void Analyzer::registerSignature(FunctionDecl& fn) {
-    if (fn.returnSpec.isRef) error(fn.returnSpec.loc, "unsupported",
-                                   {"vracení referencí není podporované", "returning references is not supported"});
+    if (fn.returnSpec.isRef) {
+        require(Feature::References, fn.returnSpec.loc);
+        fn.returnsRef = true;
+        fn.returnsConstRef = fn.returnSpec.pointerDepth > 0 ? fn.returnSpec.constPointer : fn.returnSpec.isConst;
+    }
     if (fn.returnSpec.isAuto()) {
         fn.returnType = nullptr;
     } else {
@@ -457,7 +461,7 @@ void Analyzer::registerSignature(FunctionDecl& fn) {
             error(p.typeSpec.loc, "void_param", {"parametr nemůže mít typ void", "a parameter cannot be void"});
             p.type = t_.error();
         }
-        p.isConst = p.typeSpec.isConst;
+        p.isConst = p.typeSpec.pointerDepth > 0 ? p.typeSpec.constPointer : p.typeSpec.isConst;
         p.isRef = p.typeSpec.isRef;
     }
 }
@@ -516,8 +520,9 @@ void Analyzer::registerRecord(StructDecl& decl) {
         }
         TypeSpec spec = field.typeSpec;
         spec.pointerDepth += member.pointerDepth;
-        bool isConst = spec.isConst && spec.pointerDepth == 0;
-        if (isConst) spec.isConst = false;   // const člen: typ je stejný, zápis hlídá FieldInfo::isConst
+        if (member.pointerDepth > 0) spec.constPointer = member.constPointer;
+        bool isConst = spec.pointerDepth > 0 ? spec.constPointer : spec.isConst;
+        if (spec.pointerDepth == 0) spec.isConst = false;   // const člen: typ je stejný, zápis hlídá FieldInfo::isConst
         TypeRef type = resolveType(spec);
         if (type && type->isError()) continue;
         if (type && type->structInfo == decl.info) {
@@ -664,11 +669,66 @@ void Analyzer::checkMemberInits(StructDecl& decl) {
     }
 }
 
+// void S::f() { … } – tělo se připojí k deklaraci uvnitř třídy se stejnou hlavičkou.
+void Analyzer::attachOutOfClassMethods() {
+    auto sameSpec = [](const TypeSpec& a, const TypeSpec& b) {
+        std::function<bool(const TypeSpec&, const TypeSpec&)> eq = [&](const TypeSpec& x, const TypeSpec& y) {
+            if (x.name != y.name || x.pointerDepth != y.pointerDepth || x.isConst != y.isConst || x.isRef != y.isRef ||
+                x.constPointer != y.constPointer || x.arrayLen != y.arrayLen || x.templateArgs.size() != y.templateArgs.size())
+                return false;
+            for (size_t i = 0; i < x.templateArgs.size(); ++i)
+                if (!eq(x.templateArgs[i], y.templateArgs[i])) return false;
+            return true;
+        };
+        return eq(a, b);
+    };
+    for (auto& defPtr : prog_.unit->outOfClassMethods) {
+        FunctionDecl& def = *defPtr;
+        if (!require(Feature::Classes, def.loc)) continue;
+        StructDecl* record = nullptr;
+        for (auto& st : prog_.unit->structs)
+            if (st->name == def.definedOutside) record = st.get();
+        if (!record) {
+            error(def.loc, "unknown_type", {"typ " + q(def.definedOutside) + " neexistuje", "type " + q(def.definedOutside) + " does not exist"});
+            continue;
+        }
+        FunctionDecl* target = nullptr;
+        for (auto& m : record->methods) {
+            FunctionDecl& d = *m;
+            if (d.name != def.name || d.isConstMethod != def.isConstMethod || d.params.size() != def.params.size()) continue;
+            bool same = sameSpec(d.returnSpec, def.returnSpec);
+            for (size_t i = 0; same && i < d.params.size(); ++i) same = sameSpec(d.params[i].typeSpec, def.params[i].typeSpec);
+            if (same) target = &d;
+        }
+        if (!target) {
+            error(def.loc, "no_member_decl",
+                  {q(def.definedOutside + "::" + def.name) + " nemá ve třídě deklaraci se stejnými parametry",
+                   q(def.definedOutside + "::" + def.name) + " has no matching declaration in the class"},
+                  {"Metodu nejdřív deklaruj uvnitř třídy: " + def.name + "(…);", "Declare the method inside the class first."});
+            continue;
+        }
+        if (target->body) {
+            error(def.loc, "duplicate_function", {"metoda " + q(def.name) + " už má tělo", "method " + q(def.name) + " already has a body"});
+            continue;
+        }
+        bool defaultsAgain = false;
+        for (size_t i = 0; i < def.params.size(); ++i) {
+            if (def.params[i].defaultValue) defaultsAgain = true;
+            target->params[i].name = def.params[i].name;   // jména parametrů platí z definice
+            target->params[i].loc = def.params[i].loc;
+        }
+        if (defaultsAgain)
+            error(def.loc, "default_arg_redefined", {"výchozí hodnoty parametrů patří jen do deklarace ve třídě",
+                                                     "default arguments belong only to the declaration in the class"});
+        target->body = std::move(def.body);
+    }
+}
+
 void Analyzer::registerMethods(StructDecl& decl) {
     if (!decl.info) return;
     for (auto& ptr : decl.methods) {
         FunctionDecl& fn = *ptr;
-        if (fn.isConstructor || fn.isDestructor || fn.isVirtual || fn.isOverride || !fn.body) {
+        if (fn.isConstructor || fn.isDestructor || fn.isVirtual || fn.isOverride) {
             notImplemented(fn.loc, "deklarace této metody, konstruktoru nebo destruktoru");
             continue;
         }
@@ -730,6 +790,7 @@ void Analyzer::run() {
         if (ok) t_.addEnum(std::move(info));
     }
     for (auto& s : prog_.unit->structs) registerRecord(*s);
+    attachOutOfClassMethods();
     for (auto& s : prog_.unit->structs) registerMethods(*s);
 
     registerFunctions();
@@ -892,6 +953,29 @@ void Analyzer::checkStmt(Stmt& s) {
             if (!rt->isError())
                 error(s.loc, "return_missing_value", {"funkce musí vrátit hodnotu typu " + q(rt->name),
                                                       "the function must return a value of type " + q(rt->name)});
+        } else if (ctx_->fn && ctx_->fn->returnsRef) {
+            TypeRef vt = check(*r.value);
+            if (!vt->isError() && !rt->isError()) {
+                if (!r.value->lvalue)
+                    error(r.value->loc, "return_ref_needs_lvalue",
+                          {"funkce vrací referenci – vrátit jde jen proměnnou (něco s adresou), ne hodnotu",
+                           "the function returns a reference – return a variable (something with an address), not a value"});
+                else if (r.value->isConst && !ctx_->fn->returnsConstRef)
+                    error(r.value->loc, "ref_to_const", {"konstantu nejde vrátit jako nekonstantní referenci",
+                                                         "a constant cannot be returned as a non-const reference"});
+                else if (vt != rt)
+                    error(r.value->loc, "type_mismatch", {"reference typu " + q(rt->name) + " nemůže odkazovat na " + q(vt->name),
+                                                          "a reference of type " + q(rt->name) + " cannot bind to " + q(vt->name)});
+                else if (r.value->kind == ExprKind::Name) {
+                    const auto& n = static_cast<const NameExpr&>(*r.value);
+                    if (n.resolved == NameKind::Local && !n.isRefSlot)
+                        warning(r.value->loc, "return_local_ref",
+                                {"vracíš referenci na lokální proměnnou " + q(n.full()) + " – po návratu z funkce zanikne",
+                                 "returning a reference to local variable " + q(n.full()) + " – it dies when the function returns"},
+                                {"Použití takové reference je nedefinované chování. Vrať hodnotu (bez &).",
+                                 "Using such a reference is undefined behaviour. Return by value (without &)."});
+                }
+            }
         } else {
             // return lokální proměnné = přesun (C++ „implicit move“), takže unique_ptr jde vrátit bez std::move
             implicitMove_ = r.value->kind == ExprKind::Name && lookup(static_cast<NameExpr&>(*r.value).full()) &&
@@ -1013,8 +1097,9 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
     for (auto& dec : d.declarators) {
         TypeSpec spec = d.typeSpec;
         spec.pointerDepth += dec.pointerDepth;
+        if (dec.pointerDepth > 0) spec.constPointer = dec.constPointer;
         spec.isRef = dec.isRefDecl;
-        bool isConst = spec.isConst;
+        bool isConst = spec.pointerDepth > 0 ? spec.constPointer : spec.isConst;
         TypeRef type = spec.isAuto() ? nullptr : resolveType(spec);
         if (spec.isRef && type) { /* reference – feature zkontroloval resolveType */ }
         type = applyArrayDims(dec, type);
@@ -1104,6 +1189,14 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
 void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
     const TypeRef& from = e.type;
     if (!from || !to || from->isError() || to->isError()) return;
+    if (from->kind == Type::Kind::Array && !from->stdArray && to->kind == Type::Kind::Pointer && from->elem == to->elem) {
+        if (e.isConst && !to->pointeeConst) {
+            error(loc, "type_mismatch", {"z konstantního pole jde získat jen const ukazatel", "a const array only yields a const pointer"});
+            return;
+        }
+        e.decay = true;
+        return;
+    }
     checkUniqueCopy(e, to);
     if (conversionCost(from, to) < 0) {
         Text hint;
@@ -1334,6 +1427,7 @@ TypeRef Analyzer::check(Expr& e) {
     case ExprKind::Call: t = checkCall(static_cast<CallExpr&>(e)); break;
     case ExprKind::Member: t = checkMember(static_cast<MemberExpr&>(e)); break;
     case ExprKind::Cast: t = checkCast(static_cast<CastExpr&>(e)); break;
+    case ExprKind::Sizeof: t = checkSizeof(static_cast<SizeofExpr&>(e)); break;
     case ExprKind::BraceInit: {
         auto& b = static_cast<BraceInitExpr&>(e);
         TypeRef type = resolveType(b.typeSpec);
@@ -1383,6 +1477,13 @@ TypeRef Analyzer::check(Expr& e) {
             TypeRef st = check(*n.arraySize);
             if (!st->isError() && (!st->isIntegral() || st->kind == Type::Kind::Bool))
                 error(n.arraySize->loc, "bad_index", {"velikost pole musí být celé číslo", "the array size must be an integer"});
+            if (n.braceInit) {   // new T[n]{…}
+                auto count = constEval(*n.arraySize);
+                if (count && count->isNumeric() && static_cast<std::int64_t>(n.args.size()) > count->asInt64())
+                    error(e.loc, "too_many_init", {"pole má jen " + std::to_string(count->asInt64()) + " prvků",
+                                                   "the array has only " + std::to_string(count->asInt64()) + " elements"});
+                for (auto& a : n.args) checkListElement(a, at);
+            }
         } else if (!n.valueInit && at->kind == Type::Kind::Struct && !at->structInfo->builtin && at->structInfo->constNeedsInit) {
             error(e.loc, "const_member_uninit",
                   {q(at->name) + " má const člen bez hodnoty – napiš new " + at->name + "{…}",
@@ -1601,7 +1702,7 @@ TypeRef Analyzer::checkIndex(IndexExpr& e) {
     else if (ot->kind == Type::Kind::String) elem = t_.charType();
     else if (ot->kind == Type::Kind::Pointer && !ot->isHostPointer()) {   // p[i] == *(p + i)
         e.lvalue = true;
-        e.isConst = false;
+        e.isConst = ot->pointeeConst;
         return ot->elem;
     } else {
         error(e.loc, "bad_index", {q(ot->name) + " nejde indexovat [ ]", q(ot->name) + " cannot be indexed with [ ]"});
@@ -1812,13 +1913,10 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
         }
         if (!t->isHostPointer()) require(Feature::Pointers, u.loc);
         u.lvalue = true;
+        u.isConst = t->pointeeConst;
         return t->elem;
     case Op::AddressOf:
         if (!require(Feature::Pointers, u.loc)) return t_.error();
-        if (u.operand->isConst && (currentRecord() || (t->kind == Type::Kind::Struct && !t->structInfo->builtin))) {
-            notImplemented(u.loc, "adresa const členu nebo objektu struct/class");
-            return t_.error();
-        }
         if (!u.operand->lvalue) {
             error(u.loc, "address_of_rvalue", {"adresu '&' má jen proměnná", "only a variable has an address '&'"});
             return t_.error();
@@ -1827,7 +1925,7 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
             error(u.loc, "address_of_host", {"adresu herního objektu nejde získat", "cannot take the address of a game object"});
             return t_.error();
         }
-        return t_.pointerTo(t);
+        return t_.pointerTo(t, u.operand->isConst);   // &const_promenna je const T*
     default: return bad();
     }
 }
@@ -2381,6 +2479,16 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
         }
         checkFunctionBody(*best);
     }
+    if (best->owner && !best->body && !best->lambda) {
+        error(c.loc, "undefined_function",
+              {"metoda " + q(name) + " je deklarovaná, ale nemá tělo (definici)", "method " + q(name) + " is declared but has no body (definition)"},
+              {"Doplň tělo { … } ve třídě nebo definici " + best->owner->name + "::" + name + "(…) { … } mimo třídu.",
+               "Add a body { … } in the class or a definition " + best->owner->name + "::" + name + "(…) { … } outside it."});
+        return t_.error();
+    }
+    // volání funkce vracející referenci je lvalue (f() = 5; f().metoda())
+    c.lvalue = best->returnsRef;
+    c.isConst = best->returnsConstRef;
     return best->returnType ? best->returnType : t_.error();
 }
 
@@ -2544,6 +2652,67 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
     return t_.error();
 }
 
+// Velikosti odpovídají typické 64bitové platformě (Linux x86-64 / Windows x64, libstdc++):
+// int 4, long long 8, double 8, ukazatel 8, std::string 32, std::vector 24, zarovnání členů struktur.
+int Analyzer::sizeOf(const TypeRef& t, int* align) const {
+    int a = 1, size = -1;
+    using K = Type::Kind;
+    switch (t->kind) {
+    case K::Bool: case K::Char: size = a = 1; break;
+    case K::Int: case K::UInt: case K::Enum: size = a = 4; break;
+    case K::LongLong: case K::Double: case K::Pointer: case K::Iterator: size = a = 8; break;
+    case K::String: size = 32; a = 8; break;
+    case K::Vector: size = 24; a = 8; break;
+    case K::SmartPtr: size = t->sharedPtr ? 16 : 8; a = 8; break;
+    case K::Function: size = 32; a = 8; break;
+    case K::Array: {
+        int ea = 1;
+        int es = sizeOf(t->elem, &ea);
+        if (es >= 0) { size = es * t->arraySize; a = ea; }
+        break;
+    }
+    case K::Struct: {
+        int offset = 0;
+        a = 1;
+        size = 0;
+        for (const FieldInfo& f : t->structInfo->fields) {
+            int fa = 1;
+            int fs = sizeOf(f.type, &fa);
+            if (fs < 0) { size = -1; break; }
+            offset = (offset + fa - 1) / fa * fa;
+            offset += fs;
+            a = std::max(a, fa);
+        }
+        if (size == 0) size = std::max(1, (offset + a - 1) / a * a);   // prázdná struktura má 1 bajt
+        break;
+    }
+    default: break;
+    }
+    if (align) *align = a;
+    return size;
+}
+
+TypeRef Analyzer::checkSizeof(SizeofExpr& e) {
+    TypeRef target;
+    if (e.isType) {
+        target = resolveType(e.typeSpec);
+    } else if (e.operand->kind == ExprKind::Name && !lookup(static_cast<NameExpr&>(*e.operand).full())) {
+        auto& n = static_cast<NameExpr&>(*e.operand);
+        target = t_.findNamed(n.full());
+        if (target) n.namesType = true;
+        else target = check(n);
+    } else {
+        target = check(*e.operand);   // výraz se nevyhodnotí – sizeof potřebuje jen jeho typ
+    }
+    if (!target || target->isError()) return t_.error();
+    e.bytes = sizeOf(target);
+    if (e.bytes < 0) {
+        error(e.loc, "bad_sizeof", {"velikost typu " + q(target->name) + " hra nezná", "the size of " + q(target->name) + " is unknown"});
+        return t_.error();
+    }
+    return t_.intType();
+}
+
 TypeRef Analyzer::checkThis(Expr& expr, bool receiver) {
     if (!require(Feature::Classes, expr.loc)) return t_.error();
     const StructInfo* record = currentRecord();
@@ -2551,12 +2720,9 @@ TypeRef Analyzer::checkThis(Expr& expr, bool receiver) {
         error(expr.loc, "this_outside_member", {"this je dostupný jen v metodě", "this is only available in a member function"});
         return t_.error();
     }
-    if (ctx_->fn->isConstMethod && !receiver) {
-        notImplemented(expr.loc, "this v const metodě mimo this->");
-        return t_.error();
-    }
-    expr.isConst = ctx_->fn->isConstMethod;
-    return t_.pointerTo(t_.findNamed(record->name));
+    (void)receiver;
+    // v const metodě je this typu const T* – přes něj nejde objekt měnit
+    return t_.pointerTo(t_.findNamed(record->name), ctx_->fn->isConstMethod);
 }
 
 TypeRef Analyzer::checkMemberObject(MemberExpr& m) {
@@ -2574,7 +2740,7 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
     if (objType->isError()) return t_.error();
     TypeRef base = objType;
     if (m.arrow) {
-        if (objType->kind != Type::Kind::Pointer) {
+        if (objType->kind != Type::Kind::Pointer && objType->kind != Type::Kind::SmartPtr) {
             error(m.loc, "arrow_on_value", {q(exprText(*m.object)) + " není ukazatel – místo '->' použij '.'",
                                             q(exprText(*m.object)) + " is not a pointer – use '.' instead of '->'"},
                   {"Napiš " + exprText(*m.object) + "." + m.name + "(…)", "Write " + exprText(*m.object) + "." + m.name + "(…)"});
@@ -2588,7 +2754,7 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
         return t_.error();
     }
     if (base->kind == Type::Kind::Struct && !base->structInfo->builtin)
-        return checkRecordCall(c, *base->structInfo, m.name, (!m.arrow || m.object->kind == ExprKind::This) && m.object->isConst);
+        return checkRecordCall(c, *base->structInfo, m.name, m.arrow ? objType->pointeeConst : m.object->isConst);
     const std::vector<NativeMethod>* methods = nullptr;
     if (base->kind == Type::Kind::HostClass) methods = &base->hostInfo->methods;
     else if (base->kind == Type::Kind::Struct) methods = &base->structInfo->nativeMethods;
@@ -2623,7 +2789,7 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
     if (objType->isError()) return t_.error();
     TypeRef base = objType;
     if (m.arrow) {
-        if (objType->kind != Type::Kind::Pointer) {
+        if (objType->kind != Type::Kind::Pointer && objType->kind != Type::Kind::SmartPtr) {
             error(m.loc, "arrow_on_value", {q(exprText(*m.object)) + " není ukazatel – místo '->' použij '.'",
                                             q(exprText(*m.object)) + " is not a pointer – use '.' instead of '->'"});
             return t_.error();
@@ -2645,7 +2811,7 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
             }
             m.fieldIndex = idx;
             m.lvalue = m.arrow || m.object->lvalue;
-            m.isConst = ((!m.arrow || m.object->kind == ExprKind::This) && m.object->isConst) || field.isConst;
+            m.isConst = (m.arrow ? objType->pointeeConst : m.object->isConst) || field.isConst;
             return field.type;
         }
         for (const auto& nm : base->structInfo->nativeMethods)

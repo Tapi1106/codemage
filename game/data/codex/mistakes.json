@@ -140,6 +140,41 @@
       "title_en": "Default member value in parentheses",
       "how_en": "Write a default member value after = or in braces: int x = 5; or int x{5};"
     },
+    "return_ref_needs_lvalue": {
+      "title_cs": "Referenci jde vrátit jen na proměnnou",
+      "how_cs": "Funkce vrací referenci (&), takže musí vrátit něco s adresou – proměnnou nebo člen, ne výpočet. Jinak vrať hodnotu bez &.",
+      "codex": "const_pointers",
+      "title_en": "A reference can only refer to a variable",
+      "how_en": "The function returns a reference (&), so return something with an address, not a computed value."
+    },
+    "return_local_ref": {
+      "title_cs": "Reference na lokální proměnnou",
+      "how_cs": "Lokální proměnná po návratu z funkce zanikne – vracej hodnotu (bez &).",
+      "codex": "const_pointers",
+      "title_en": "Reference to a local variable",
+      "how_en": "A local variable dies when the function returns – return by value (without &)."
+    },
+    "no_member_decl": {
+      "title_cs": "Metoda není ve třídě deklarovaná",
+      "how_cs": "Definice Typ::metoda(…) mimo třídu musí mít ve třídě deklaraci se stejnými parametry i const.",
+      "codex": "encapsulation",
+      "title_en": "The method is not declared in the class",
+      "how_en": "A definition Type::method(…) outside the class needs a declaration in the class with the same parameters and const."
+    },
+    "undefined_function": {
+      "title_cs": "Metoda nemá tělo",
+      "how_cs": "Metoda je jen deklarovaná. Doplň tělo { … } ve třídě nebo definici mimo třídu.",
+      "codex": "encapsulation",
+      "title_en": "The method has no body",
+      "how_en": "The method is only declared. Add a body { … } in the class or a definition outside it."
+    },
+    "default_arg_redefined": {
+      "title_cs": "Výchozí hodnota parametru dvakrát",
+      "how_cs": "Výchozí hodnoty parametrů napiš jen do deklarace ve třídě, ne do definice mimo ni.",
+      "codex": "encapsulation",
+      "title_en": "Default argument repeated",
+      "how_en": "Write default arguments only in the declaration in the class."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

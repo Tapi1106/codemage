@@ -114,6 +114,7 @@ jobs:
   # pod Windows a stažení GDExtension skriptem tools/fetch_gdextension.ps1.
   windows-setup:
     name: Windows setup check
+    needs: build-extension
     runs-on: windows-latest
     permissions:
       actions: read
@@ -147,6 +148,9 @@ jobs:
           git diff --exit-code -- game/data game/assets/sprites/*/*.json game/assets/fonts/*.fnt
       - name: Fetch GDExtension from CI (tools/fetch_gdextension.ps1)
         shell: pwsh
+        env:
+          CODEMAGE_RUN_ID: ${{ github.run_id }}
+          CODEMAGE_REPO: ${{ github.repository }}
         run: |
           ./tools/fetch_gdextension.ps1
           if (-not (Test-Path game/bin/libcpplite.windows.template_debug.x86_64.dll)) { throw "dll missing" }

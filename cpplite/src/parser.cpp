@@ -283,7 +283,7 @@ private:
         TypeSpec t = parseBaseType();
         while (match(TokenKind::Star)) {
             ++t.pointerDepth;
-            match(TokenKind::KwConst);
+            t.constPointer = match(TokenKind::KwConst);
         }
         if (match(TokenKind::Amp)) t.isRef = true;
         else if (check(TokenKind::AmpAmp))
@@ -475,9 +475,30 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
     }
     TypeSpec base = parseBaseType();
     Declarator head = parseDeclaratorHead();
+    if (check(TokenKind::ColonColon) && peekTok().is(TokenKind::Identifier) && peekTok(2).is(TokenKind::LParen)) {
+        // definice metody mimo třídu: int S::f(…) { … }
+        advance();
+        std::string owner = head.name;
+        SourceLoc nameLoc = cur().loc();
+        std::string method = advance().text;
+        TypeSpec ret = base;
+        ret.pointerDepth = head.pointerDepth;
+        ret.constPointer = head.constPointer;
+        ret.isRef = head.isRefDecl;
+        auto fn = parseFunctionRest(std::move(ret), method, nameLoc, true);
+        if (fn) {
+            fn->definedOutside = owner;
+            if (!fn->body)
+                fail(nameLoc, "expected_token", {"definice metody mimo třídu potřebuje tělo { … }",
+                                                 "a method defined outside the class needs a body { … }"});
+            unit.outOfClassMethods.push_back(std::move(fn));
+        }
+        return;
+    }
     if (check(TokenKind::LParen)) {
         TypeSpec ret = base;
         ret.pointerDepth = head.pointerDepth;
+        ret.constPointer = head.constPointer;
         ret.isRef = head.isRefDecl;
         auto fn = parseFunctionRest(std::move(ret), head.name, head.loc);
         if (fn) {
@@ -539,7 +560,7 @@ Declarator Parser::parseDeclaratorHead() {
     Declarator d;
     while (match(TokenKind::Star)) {
         ++d.pointerDepth;
-        match(TokenKind::KwConst);
+        d.constPointer = match(TokenKind::KwConst);
     }
     if (match(TokenKind::Amp)) d.isRefDecl = true;
     if (!check(TokenKind::Identifier))
@@ -982,6 +1003,29 @@ ExprPtr Parser::parseUnary() {
     case TokenKind::MinusMinus: return unary(Op::PreDec);
     case TokenKind::Star: return unary(Op::Deref);
     case TokenKind::Amp: return unary(Op::AddressOf);
+    case TokenKind::KwSizeof: {
+        advance();
+        auto sz = std::make_unique<SizeofExpr>(loc);
+        if (match(TokenKind::LParen)) {
+            static const char* stdTypes[] = {"string", "vector", "array", "unique_ptr", "shared_ptr"};
+            bool stdType = false;
+            if (check(TokenKind::Identifier) && cur().text == "std" && peekTok().is(TokenKind::ColonColon))
+                for (const char* t : stdTypes) stdType = stdType || peekTok(2).text == t;
+            bool namedPointer = check(TokenKind::Identifier) && peekTok().is(TokenKind::Star) &&
+                                (peekTok(2).is(TokenKind::RParen) || peekTok(2).is(TokenKind::Star));   // sizeof(S*)
+            if (isTypeKeyword(cur().kind) || check(TokenKind::KwConst) || stdType || namedPointer) {
+                sz->isType = true;
+                sz->typeSpec = parseFullType();
+            } else {
+                sz->operand = parseExpression();   // sizeof(S) se jako typ rozpozná až v sémantice
+            }
+            expect(TokenKind::RParen);
+        } else {
+            sz->operand = parseUnary();
+        }
+        sz->loc = spanFrom(loc);
+        return sz;
+    }
     case TokenKind::KwNew: {
         advance();
         auto n = std::make_unique<NewExpr>(loc, parseBaseType());
@@ -989,6 +1033,10 @@ ExprPtr Parser::parseUnary() {
         if (match(TokenKind::LBracket)) {
             n->arraySize = parseExpression();
             expect(TokenKind::RBracket);
+            if (match(TokenKind::LBrace)) {   // new T[n]{…}
+                n->args = parseArgs(TokenKind::RBrace);
+                n->braceInit = true;
+            }
         } else if (match(TokenKind::LParen)) {
             n->args = parseArgs(TokenKind::RParen);
             n->valueInit = true;

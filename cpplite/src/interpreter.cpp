@@ -225,6 +225,7 @@ private:
         std::vector<Address> slots;
         std::vector<char> owned;
         Value returnValue;
+        Address returnRef;   // return ve funkci vracející referenci
     };
 
     void tick(SourceLoc loc) {
@@ -384,6 +385,8 @@ private:
     Flow execSwitch(const SwitchStmt& s);
     Flow execRangeFor(const RangeForStmt& r);
     Value evalContainer(const CallExpr& c);
+    Address callForReference(const CallExpr& call);
+    Address lastRefReturn_;   // adresa z posledního return ve funkci vracející referenci
     Value evalNew(const NewExpr& n);
     void evalDelete(const DeleteExpr& d);
     Address indexAddress(const IndexExpr& e);
@@ -548,6 +551,10 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     case StmtKind::Case: return Flow::Normal;
     case StmtKind::Return: {
         const auto& r = static_cast<const ReturnStmt&>(s);
+        if (frame().fn && frame().fn->returnsRef && r.value) {
+            frame().returnRef = addressOf(*r.value);
+            return Flow::Return;
+        }
         frame().returnValue = r.value ? eval(*r.value) : Value();
         // vrácený chytrý ukazatel musí přežít úklid lokálních proměnných (žeton pro volajícího)
         addToken(frame().returnValue, frames_.size() - 1);
@@ -685,6 +692,11 @@ Address Interpreter::addressOf(const Expr& e) {
         const auto& c = static_cast<const ConditionalExpr&>(e);
         return eval(*c.cond).asBool() ? addressOf(*c.then) : addressOf(*c.otherwise);
     }
+    case ExprKind::Call: {
+        const auto& c = static_cast<const CallExpr&>(e);
+        if (c.function && c.function->returnsRef) return callForReference(c);
+        break;
+    }
     case ExprKind::Index: return indexAddress(static_cast<const IndexExpr&>(e));
     default: break;
     }
@@ -694,13 +706,30 @@ Address Interpreter::addressOf(const Expr& e) {
 
 Value Interpreter::eval(const Expr& e) {
     tick(e.loc);
+    if (e.decay) {   // pole → ukazatel na první prvek
+        Address a = addressOf(e);
+        a.path.push_back(0);
+        return Value::pointer(a, e.type->elem->name);
+    }
     // Rekurzivní volání neponechává na nativním zásobníku dočasné hodnoty
     // větví pro ostatní výrazy a nativní funkce.
     if (e.kind != ExprKind::Call) return evalValue(e);
     const auto& call = static_cast<const CallExpr&>(e);
+    if (call.function && call.function->returnsRef &&
+        (call.target == CallTarget::User || call.target == CallTarget::UserMethod)) {
+        Address a = callForReference(call);
+        return load(a, call.loc);
+    }
     if (call.target == CallTarget::User) return invokeUser(call);
     if (call.target == CallTarget::UserMethod) return evalUserMethod(call);
     return evalCall(call);
+}
+
+// Volání funkce, která vrací referenci: výsledkem je adresa (lvalue).
+Address Interpreter::callForReference(const CallExpr& call) {
+    if (call.target == CallTarget::User) invokeUser(call);
+    else evalUserMethod(call);
+    return lastRefReturn_;
 }
 
 Value Interpreter::evalValue(const Expr& e) {
@@ -711,6 +740,7 @@ Value Interpreter::evalValue(const Expr& e) {
     case ExprKind::CharLit:
     case ExprKind::StringLit: return static_cast<const LiteralExpr&>(e).value;
     case ExprKind::Nullptr: return Value::null();
+    case ExprKind::Sizeof: return Value::fromInt(static_cast<const SizeofExpr&>(e).bytes);
     case ExprKind::This: return Value::pointer(frame().self, e.type->elem->name);
     case ExprKind::Name: {
         const auto& n = static_cast<const NameExpr&>(e);
@@ -1277,11 +1307,19 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
     }
     Flow flow = execBlock(*fn.body);
     Value result = std::move(frame().returnValue);
+    Address returnRef = frame().returnRef;
     for (size_t i = 0; i < frame().slots.size(); ++i) releaseSlot(static_cast<int>(i));
     frames_.pop_back();
     if (!tokens_.empty()) consumeTokens(frames_.size() + 1);
     if (calls >= 2) --recursionNest_;
     --calls;
+    if (fn.returnsRef) {
+        if (flow != Flow::Return)
+            fail(RuntimeErrorKind::MissingReturn, fn.loc,
+                 {"funkce " + q(fn.name) + " skončila bez return", "function " + q(fn.name) + " ended without return"});
+        lastRefReturn_ = returnRef;
+        return Value();
+    }
     if (fn.returnType && fn.returnType->kind != Type::Kind::Void) {
         // C++: doběhnutí na konec main() je totéž jako return 0;
         if (flow != Flow::Return && fn.name == "main" && !fn.owner) return Value::fromInt(0);
@@ -1391,7 +1429,8 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     const auto& m = static_cast<const MemberExpr&>(*c.callee);
     const auto op = static_cast<ContainerOp>(c.containerOp);
     // p->size() u ukazatele na vector/string pracuje s objektem, na který p ukazuje
-    const TypeRef contType = m.arrow && m.object->type && m.object->type->kind == Type::Kind::Pointer ? m.object->type->elem
+    const TypeRef contType = m.arrow && m.object->type && (m.object->type->kind == Type::Kind::Pointer ||
+                                                           m.object->type->kind == Type::Kind::SmartPtr) ? m.object->type->elem
                                                                                                         : m.object->type;
     std::optional<Address> arrowTarget;   // ukazatel se vyhodnotí jen jednou (vedlejší účinky)
     auto containerAddress = [&]() -> Address {
@@ -1559,10 +1598,13 @@ Value Interpreter::evalNew(const NewExpr& n) {
         if (count < 0 || count > 100000)
             fail(RuntimeErrorKind::HeapLimit, n.loc, {"neplatná velikost new[] " + std::to_string(count), "invalid new[] size " + std::to_string(count)});
         std::vector<Value> elems;
-        if (needsRuntimeInit(t))
-            for (std::int64_t i = 0; i < count; ++i) elems.push_back(freshObject(t, false, n.loc));
-        else
-            elems.assign(static_cast<size_t>(count), initializeValue(t, false));
+        if (static_cast<std::int64_t>(n.args.size()) > count)
+            fail(RuntimeErrorKind::HeapLimit, n.loc, {"new[]: víc hodnot než prvků pole", "new[]: more values than array elements"});
+        for (size_t i = 0; i < n.args.size(); ++i) elems.push_back(evalInit(*n.args[i], t));
+        // new T[n]{…}: zbytek se inicializuje z prázdného {}, new T[n]: výchozí inicializace
+        const bool valueRest = n.braceInit;
+        for (std::int64_t i = static_cast<std::int64_t>(n.args.size()); i < count; ++i)
+            elems.push_back(needsRuntimeInit(t) ? freshObject(t, valueRest, n.loc) : initializeValue(t, valueRest));
         Address a = memory_.allocate(Value::aggregate(t->name + "[]", std::move(elems)), true, n.loc);
         memory_.setArrayAlloc(a.block, true);
         a.path.push_back(0);

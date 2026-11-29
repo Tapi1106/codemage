@@ -21,7 +21,8 @@ struct TypeSpec {
     std::vector<TypeSpec> funcParams;
     bool isFunctionSig = false;
     int pointerDepth = 0;
-    bool isConst = false;
+    bool isConst = false;         // const základ typu (const int, const S* → S je const)
+    bool constPointer = false;    // int* const p – const je sám ukazatel (nejvnější úroveň)
     bool isRef = false;
     int arrayLen = -1;            // std::array<T, N>: N jako číslo …
     std::string arrayLenName;     // … nebo jméno konstanty
@@ -34,7 +35,7 @@ struct TypeSpec {
 enum class ExprKind {
     IntLit, DoubleLit, BoolLit, CharLit, StringLit, Nullptr,
     Name, Unary, Postfix, Binary, Assign, Conditional, Call, Member, Index,
-    Cast, BraceInit, InitList, Lambda, New, Delete, This,
+    Cast, BraceInit, InitList, Lambda, New, Delete, This, Sizeof,
 };
 
 enum class Op {
@@ -58,6 +59,7 @@ struct Expr {
     TypeRef type;
     bool lvalue = false;
     bool isConst = false;
+    bool decay = false;     // pole se tu převádí na ukazatel na první prvek (int* p = a;)
 };
 using ExprPtr = std::unique_ptr<Expr>;
 
@@ -85,6 +87,7 @@ struct NameExpr : Expr {
     bool isRefSlot = false;
     Value constant;                // Constant (hodnota enumu)
     std::vector<FunctionDecl*> overloads;   // Function
+    bool namesType = false;        // sizeof(S) – jméno je typ (anotace)
     TypeSpec templateArg;          // std::make_unique<T>
     bool hasTemplateArg = false;
 };
@@ -158,6 +161,15 @@ struct IndexExpr : Expr {
     IndexExpr(SourceLoc l, ExprPtr o, ExprPtr i)
         : Expr(ExprKind::Index, l), object(std::move(o)), index(std::move(i)) {}
     ExprPtr object, index;
+};
+
+// sizeof(T) / sizeof výraz – velikost v bajtech na typické 64bitové platformě
+struct SizeofExpr : Expr {
+    explicit SizeofExpr(SourceLoc l) : Expr(ExprKind::Sizeof, l) {}
+    bool isType = false;
+    TypeSpec typeSpec;
+    ExprPtr operand;
+    int bytes = 0;   // anotace
 };
 
 struct CastExpr : Expr {
@@ -240,6 +252,7 @@ struct Declarator {
     bool hasCtorArgs = false;
     bool braceInit = false;           // Vec2 v{1, 2}
     int pointerDepth = 0;             // int *p – ukazatel patří k deklarátoru
+    bool constPointer = false;        // int* const p
     bool isRefDecl = false;           // int &r
     // anotace
     TypeRef type;
@@ -340,6 +353,9 @@ struct FunctionDecl {
     bool isOverride = false;
     bool isConstMethod = false;
     bool isPublic = true;
+    std::string definedOutside;     // void S::f() { … } – jméno třídy u definice mimo třídu
+    bool returnsRef = false;        // anotace: T& f() / const T& f()
+    bool returnsConstRef = false;
     struct MemberInit {
         std::string name;
         SourceLoc loc;
@@ -403,6 +419,7 @@ struct EnumDecl {
 
 struct TranslationUnit {
     std::vector<std::unique_ptr<FunctionDecl>> functions;
+    std::vector<std::unique_ptr<FunctionDecl>> outOfClassMethods;   // void S::f() { … }
     std::vector<std::unique_ptr<DeclStmt>> globals;
     std::vector<std::unique_ptr<StructDecl>> structs;
     std::vector<std::unique_ptr<EnumDecl>> enums;

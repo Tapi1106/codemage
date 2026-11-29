@@ -176,6 +176,23 @@
       "note_key": "codex.encapsulation.note"
     },
     {
+      "id": "const_pointers",
+      "title_key": "codex.const_pointers.title",
+      "text_key": "codex.const_pointers.text",
+      "example": "int x = 1, y = 2;\nconst int* p = &x;  // *p = 5; je chyba\np = &y;             // v pořádku\nint* const q = &x;  // q = &y; je chyba\n*q = 5;             // v pořádku",
+      "mistake_key": "codex.const_pointers.mistake",
+      "quests": []
+    },
+    {
+      "id": "sizeof",
+      "title_key": "codex.sizeof.title",
+      "text_key": "codex.sizeof.text",
+      "example": "int a[10];\nint n = sizeof(a) / sizeof(a[0]);  // 10\nstruct S { char c; int i; };\n// sizeof(S) je 8, ne 5",
+      "mistake_key": "codex.sizeof.mistake",
+      "quests": [],
+      "note_key": "codex.sizeof.note"
+    },
+    {
       "id": "main_cout",
       "title_key": "codex.main_cout.title",
       "text_key": "codex.main_cout.text",

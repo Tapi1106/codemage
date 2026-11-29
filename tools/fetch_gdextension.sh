@@ -15,10 +15,11 @@ case "${1:-}" in
 esac
 
 repo="${CODEMAGE_REPO:-Tapi1106/codemage}"
-run=$(gh run list -R "$repo" --workflow build --branch main --status success --limit 1 --json databaseId,headSha \
-      -q '.[0].databaseId')
-sha=$(gh run view "$run" -R "$repo" --json headSha -q .headSha)
+# CODEMAGE_RUN_ID: konkrétní běh CI (kontrola v CI stahuje artefakty právě běžícího buildu)
+run="${CODEMAGE_RUN_ID:-$(gh run list -R "$repo" --workflow build --branch main --status success --limit 1 --json databaseId \
+      -q '.[0].databaseId')}"
 [ -n "$run" ] || { echo "Žádný úspěšný CI běh na main." >&2; exit 1; }
+sha=$(gh run view "$run" -R "$repo" --json headSha -q .headSha)
 echo "CI běh $run (commit ${sha:0:7}), platforma $os"
 
 for target in template_debug template_release; do
