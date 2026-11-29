@@ -100,6 +100,9 @@ struct Block {
     bool alive = false;
     bool heap = false;
     bool arrayAlloc = false;   // new T[n] → smí se uvolnit jen delete[]
+    bool smart = false;        // patří chytrému ukazateli (std::unique_ptr / std::shared_ptr)
+    int homes = 0;             // kolik proměnných / prvků kontejnerů na blok ukazuje (use_count)
+    int tokens = 0;            // dočasné hodnoty (žetony do konce příkazu)
 };
 
 class Memory {
@@ -166,6 +169,7 @@ public:
 
     bool isHeap(int id) const { return blocks_[static_cast<size_t>(id)].heap; }
     bool isArrayAlloc(int id) const { return blocks_[static_cast<size_t>(id)].arrayAlloc; }
+    Block& block(int id) { return blocks_[static_cast<size_t>(id)]; }
     void setArrayAlloc(int id, bool v) { blocks_[static_cast<size_t>(id)].arrayAlloc = v; }
     int liveHeapBlocks() const { return heapLive_; }
 
@@ -224,8 +228,68 @@ private:
     void declareSlot(int slot, Value v, SourceLoc loc) {
         Frame& f = frame();
         releaseSlot(slot);
+        retain(v);
         f.slots[static_cast<size_t>(slot)] = memory_.allocate(std::move(v), false, loc);
         f.owned[static_cast<size_t>(slot)] = 1;
+    }
+
+    // --- chytré ukazatele (RAII): počet „domovů“ + žetony dočasných hodnot; při nule se blok uvolní
+    struct Token {
+        int block;
+        std::uint32_t generation;
+        size_t depth;
+    };
+    std::vector<Token> tokens_;
+    bool liveSmart(const Value& v) {
+        return v.kind() == Value::Kind::Pointer && v.smartKind() != 0 && memory_.isLive(v.address()) &&
+               memory_.block(v.address().block).smart;
+    }
+    void retain(const Value& v) {
+        if (liveSmart(v)) memory_.block(v.address().block).homes++;
+        else if (v.kind() == Value::Kind::Aggregate)
+            for (const auto& e : v.elements()) retain(e);
+    }
+    void releaseValue(const Value& v) {
+        if (liveSmart(v)) {
+            memory_.block(v.address().block).homes--;
+            maybeFree(v.address().block);
+        } else if (v.kind() == Value::Kind::Aggregate) {
+            for (const auto& e : v.elements()) releaseValue(e);
+        }
+    }
+    void maybeFree(int id) {
+        Block& b = memory_.block(id);
+        if (!b.alive || b.homes > 0 || b.tokens > 0) return;
+        Value inner = b.value;   // destruktor: uvolni i chytré ukazatele uvnitř (vector<unique_ptr> …)
+        memory_.release(id);
+        releaseValue(inner);
+    }
+    void addToken(const Value& v, size_t depth) {
+        if (liveSmart(v)) {
+            Block& b = memory_.block(v.address().block);
+            b.tokens++;
+            tokens_.push_back({v.address().block, b.generation, depth});
+        } else if (v.kind() == Value::Kind::Aggregate) {
+            for (const auto& e : v.elements()) addToken(e, depth);
+        }
+    }
+    // Konec příkazu (nebo návrat z funkce): dočasné hodnoty z této a hlubších úrovní zanikají.
+    void consumeTokens(size_t minDepth) {
+        std::vector<Token> keep;
+        std::vector<int> touched;
+        for (const Token& t : tokens_) {
+            if (t.depth < minDepth) {
+                keep.push_back(t);
+                continue;
+            }
+            Block& b = memory_.block(t.block);
+            if (b.alive && b.generation == t.generation) {
+                b.tokens--;
+                touched.push_back(t.block);
+            }
+        }
+        tokens_ = std::move(keep);
+        for (int id : touched) maybeFree(id);
     }
     void aliasSlot(int slot, Address a) {
         Frame& f = frame();
@@ -236,7 +300,13 @@ private:
     void releaseSlot(int slot) {
         Frame& f = frame();
         auto i = static_cast<size_t>(slot);
-        if (f.owned[i]) memory_.release(f.slots[i].block);
+        if (f.owned[i] && memory_.isLive(f.slots[i])) {
+            Value old = memory_.resolve(f.slots[i], {});
+            memory_.release(f.slots[i].block);
+            releaseValue(old);
+        } else if (f.owned[i]) {
+            memory_.release(f.slots[i].block);
+        }
         f.owned[i] = 0;
         f.slots[i] = Address{};
     }
@@ -281,7 +351,13 @@ private:
         }
         return {};
     }
-    void store(const Address& a, Value v, SourceLoc loc) { memory_.resolve(a, loc) = std::move(v); }
+    void store(const Address& a, Value v, SourceLoc loc) {
+        retain(v);
+        Value& slot = memory_.resolve(a, loc);
+        Value old = std::move(slot);
+        slot = std::move(v);
+        releaseValue(old);
+    }
 
     // --- příkazy
     Flow exec(const Stmt& s);
@@ -423,13 +499,21 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     if (s.kind != StmtKind::Block && s.kind != StmtKind::Case && s.kind != StmtKind::Empty) tick(s.loc);
     switch (s.kind) {
     case StmtKind::Block: return execBlock(static_cast<const BlockStmt&>(s));
-    case StmtKind::Expr: eval(*static_cast<const ExprStmt&>(s).expr); return Flow::Normal;
-    case StmtKind::Decl: execDecl(static_cast<const DeclStmt&>(s), false); return Flow::Normal;
+    case StmtKind::Expr:
+        eval(*static_cast<const ExprStmt&>(s).expr);
+        if (!tokens_.empty()) consumeTokens(frames_.size());
+        return Flow::Normal;
+    case StmtKind::Decl:
+        execDecl(static_cast<const DeclStmt&>(s), false);
+        if (!tokens_.empty()) consumeTokens(frames_.size());
+        return Flow::Normal;
     case StmtKind::Empty:
     case StmtKind::Case: return Flow::Normal;
     case StmtKind::Return: {
         const auto& r = static_cast<const ReturnStmt&>(s);
         frame().returnValue = r.value ? eval(*r.value) : Value();
+        // vrácený chytrý ukazatel musí přežít úklid lokálních proměnných (žeton pro volajícího)
+        addToken(frame().returnValue, frames_.size() - 1);
         return Flow::Return;
     }
     case StmtKind::Break: return Flow::Break;
@@ -1048,6 +1132,7 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
     Value result = std::move(frame().returnValue);
     for (size_t i = 0; i < frame().slots.size(); ++i) releaseSlot(static_cast<int>(i));
     frames_.pop_back();
+    if (!tokens_.empty()) consumeTokens(frames_.size() + 1);
     if (calls >= 2) --recursionNest_;
     --calls;
     if (fn.returnType && fn.returnType->kind != Type::Kind::Void) {
@@ -1102,6 +1187,24 @@ Value Interpreter::evalCall(const CallExpr& c) {
     case CallTarget::HostFunction: return evalBuiltin(c);
     case CallTarget::Method: return evalMethod(c);
     case CallTarget::Construct: return construct(c.constructType, c.args);
+    case CallTarget::MakeSmart: {
+        // std::make_unique<T>(…) / std::make_shared<T>(…) – blok na haldě patří chytrému ukazateli
+        Value v = c.args.empty() ? defaultValue(c.constructType) : construct(c.constructType, c.args);
+        Address a = memory_.allocate(std::move(v), true, c.loc);
+        memory_.block(a.block).smart = true;
+        Value p = Value::smartPointer(a, c.constructType->name, c.type->sharedPtr ? 2 : 1);
+        addToken(p, frames_.size());
+        return p;
+    }
+    case CallTarget::Move: {
+        Address a = addressOf(*c.args[0]);
+        Value v = load(a, c.loc);
+        const TypeRef& t = c.args[0]->type;
+        addToken(v, frames_.size());
+        // přesun: zdroj zůstane prázdný (unique_ptr/shared_ptr = nullptr, kontejner s unique_ptr prázdný)
+        if (t->kind == Type::Kind::SmartPtr || t->kind == Type::Kind::Vector) store(a, defaultValue(t), c.loc);
+        return v;
+    }
     default: break;
     }
     fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
@@ -1112,6 +1215,16 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     const auto& m = static_cast<const MemberExpr&>(*c.callee);
     const auto op = static_cast<ContainerOp>(c.containerOp);
     const bool isString = m.object->type && m.object->type->kind == Type::Kind::String;
+    if (op == ContainerOp::SmartGet || op == ContainerOp::SmartUseCount) {
+        Value p = eval(*m.object);
+        if (op == ContainerOp::SmartGet) return Value::pointer(p.address(), p.typeName());
+        return Value::fromInt(liveSmart(p) ? memory_.block(p.address().block).homes : 0);
+    }
+    if (op == ContainerOp::SmartReset) {
+        const TypeRef& t = m.object->type;
+        store(addressOf(*m.object), Value::smartPointer(Address{}, t->elem->name, t->sharedPtr ? 2 : 1), c.loc);
+        return {};
+    }
     const bool mutates = op == ContainerOp::PushBack || op == ContainerOp::PopBack || op == ContainerOp::Clear ||
                          op == ContainerOp::Resize || op == ContainerOp::Erase || op == ContainerOp::Insert;
     if (op == ContainerOp::Begin || op == ContainerOp::End) {
@@ -1134,8 +1247,14 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         auto& el = cont.elements();
         size_t limit = op == ContainerOp::Erase ? el.size() : el.size() + 1;
         if (idx < 0 || static_cast<size_t>(idx) >= limit) failIndex(c.loc, idx, el.size(), op == ContainerOp::Erase ? " (erase)" : " (insert)");
-        if (op == ContainerOp::Erase) el.erase(el.begin() + idx);
-        else el.insert(el.begin() + idx, std::move(ins));
+        if (op == ContainerOp::Erase) {
+            Value gone = el[static_cast<size_t>(idx)];
+            el.erase(el.begin() + idx);
+            releaseValue(gone);
+        } else {
+            retain(ins);
+            el.insert(el.begin() + idx, std::move(ins));
+        }
         Address r = ca;
         r.path.push_back(idx);
         return Value::pointer(r, m.object->type->elem->name);
@@ -1156,7 +1275,11 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     case ContainerOp::Empty: return Value::fromBool(size == 0);
     case ContainerOp::Clear:
         if (isString) obj->asString().clear();
-        else obj->elements().clear();
+        else {
+            std::vector<Value> old = std::move(obj->elements());
+            obj->elements().clear();
+            for (const auto& e : old) releaseValue(e);
+        }
         return {};
     case ContainerOp::PushBack: {
         Value v = evalInit(*c.args[0], isString ? m.object->type : m.object->type->elem);
@@ -1165,13 +1288,20 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         if ((isString ? obj->asString().size() : obj->elements().size()) >= 100000)
             fail(RuntimeErrorKind::HeapLimit, c.loc, {"kontejner je příliš velký (max. 100000 prvků)", "container too large (max 100000 elements)"});
         if (isString) obj->asString().push_back(v.asChar());
-        else obj->elements().push_back(std::move(v));
+        else {
+            retain(v);
+            obj->elements().push_back(std::move(v));
+        }
         return {};
     }
     case ContainerOp::PopBack:
         if (size == 0) failIndex(c.loc, -1, 0, " (pop_back na prázdném kontejneru)");
         if (isString) obj->asString().pop_back();
-        else obj->elements().pop_back();
+        else {
+            Value last = obj->elements().back();
+            obj->elements().pop_back();
+            releaseValue(last);
+        }
         return {};
     case ContainerOp::Back:
     case ContainerOp::Front:
@@ -1205,13 +1335,20 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     case ContainerOp::Begin:
     case ContainerOp::End:
     case ContainerOp::Erase:
-    case ContainerOp::Insert: return {};
+    case ContainerOp::Insert:
+    case ContainerOp::SmartGet:
+    case ContainerOp::SmartReset:
+    case ContainerOp::SmartUseCount: return {};
     case ContainerOp::Resize: {
         int n = eval(*c.args[0]).asInt();
         if (n < 0 || n > 100000)
             fail(RuntimeErrorKind::HeapLimit, c.loc, {"neplatná velikost " + std::to_string(n), "invalid size " + std::to_string(n)});
         obj = &memory_.resolve(addressOf(*m.object), m.loc);
-        obj->elements().resize(static_cast<size_t>(n), defaultValue(m.object->type->elem));
+        auto& el = obj->elements();
+        std::vector<Value> removed;
+        for (size_t k = static_cast<size_t>(n); k < el.size(); ++k) removed.push_back(el[k]);
+        el.resize(static_cast<size_t>(n), defaultValue(m.object->type->elem));
+        for (const auto& r : removed) releaseValue(r);
         return {};
     }
     }
@@ -1247,6 +1384,10 @@ void Interpreter::evalDelete(const DeleteExpr& d) {
         fail(RuntimeErrorKind::Segfault, d.loc, {"Segfault! delete už uvolněné paměti (dvojité delete / dangling pointer)",
                                                  "Segfault! delete of already freed memory (double delete / dangling pointer)"},
              {"Po delete nastav ukazatel na nullptr, ať ho omylem nepoužiješ znovu.", "Set the pointer to nullptr after delete."});
+    if (memory_.block(a.block).smart)
+        fail(RuntimeErrorKind::Segfault, d.loc, {"tuhle paměť vlastní chytrý ukazatel – uvolní ji sám, delete je chyba (dvojité uvolnění)",
+                                                 "this memory is owned by a smart pointer – it frees it itself, delete is a double free"},
+             {"U std::unique_ptr / std::shared_ptr se delete nepíše vůbec (RAII).", "Never call delete on memory owned by a smart pointer (RAII)."});
     if (!memory_.isHeap(a.block))
         fail(RuntimeErrorKind::Segfault, d.loc, {"Segfault! delete adresy, která nepochází z new (proměnná na zásobníku)",
                                                  "Segfault! delete of an address that did not come from new"},
@@ -1455,6 +1596,10 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
         result.refArgs.resize(fn->params.size());
         for (size_t i = 0; i < fn->params.size(); ++i)
             result.refArgs[i] = refs[i].isNull() ? values[i] : load(refs[i], fn->loc);
+        // konec programu: dočasné hodnoty a globální proměnné zanikají (destruktory chytrých ukazatelů)
+        consumeTokens(0);
+        for (const Address& g : globals_)
+            if (memory_.isLive(g)) releaseValue(memory_.resolve(g, {}));
     } catch (const RuntimeError& e) {
         addError(e.kind, e.loc, e.message, e.hint);
     }
@@ -1497,6 +1642,7 @@ Value defaultValue(const TypeRef& type) {
         return Value::aggregate(type->name, std::move(elems));
     }
     case Type::Kind::Vector: return Value::aggregate(type->name, {});
+    case Type::Kind::SmartPtr: return Value::smartPointer(Address{}, type->elem->name, type->sharedPtr ? 2 : 1);
     case Type::Kind::Function: return Value::function(-1);
     default: return Value();
     }
@@ -1527,6 +1673,10 @@ Value convertValue(const Value& v, const TypeRef& to) {
     case K::HostClass:
         if (v.kind() == Value::Kind::Pointer) return Value::object(to->name, 0);
         if (v.isNumeric()) return Value::object(to->name, v.asInt());
+        return v;
+    case K::SmartPtr:
+        if (v.kind() == Value::Kind::Pointer && v.smartKind() == 0 && v.address().isNull())   // = nullptr
+            return Value::smartPointer(Address{}, to->elem->name, to->sharedPtr ? 2 : 1);
         return v;
     case K::Vector:
         if (v.kind() == Value::Kind::Aggregate && to->elem) {

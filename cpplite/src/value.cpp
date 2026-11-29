@@ -99,6 +99,12 @@ Value Value::object(std::string type, std::int64_t handle) {
     return r;
 }
 
+Value Value::smartPointer(Address address, std::string pointeeType, std::uint8_t kind) {
+    Value v = pointer(std::move(address), std::move(pointeeType));
+    v.smart_ = kind;
+    return v;
+}
+
 Value Value::pointer(Address address, std::string pointeeType) {
     Value r;
     r.kind_ = Kind::Pointer;

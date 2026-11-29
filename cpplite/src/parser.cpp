@@ -168,7 +168,9 @@ private:
         }
     }
 
-    static bool isStdTypeName(const std::string& n) { return n == "string" || n == "vector" || n == "function" || n == "array"; }
+    static bool isStdTypeName(const std::string& n) {
+        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr";
+    }
 
     bool isStdTypeAhead() const {
         // po „using namespace std;“ i bez předpony: vector<int>, string
@@ -178,7 +180,7 @@ private:
         if (!(check(TokenKind::Identifier) && cur().text == "std" && peekTok().is(TokenKind::ColonColon)))
             return false;
         const std::string& n = peekTok(2).text;
-        return n == "string" || n == "vector" || n == "function" || n == "array";
+        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr";
     }
 
     // Začíná na aktuální pozici jednoznačně typ? (klíčové slovo, std:: typ, známé jméno typu)
@@ -250,7 +252,8 @@ private:
                 if (check(TokenKind::IntLiteral)) t.arrayLen = static_cast<int>(advance().intValue);
                 else t.arrayLenName = expectIdentifier("velikost pole", "array size");
                 closeTemplateAngle();
-            } else if ((t.name == "std::vector" || t.name == "std::function") && check(TokenKind::Less)) {
+            } else if ((t.name == "std::vector" || t.name == "std::function" || t.name == "std::unique_ptr" ||
+                        t.name == "std::shared_ptr") && check(TokenKind::Less)) {
                 advance();
                 if (t.name == "std::function") {
                     t.isFunctionSig = true;
@@ -1182,6 +1185,18 @@ ExprPtr Parser::parsePrimary() {
             parts.push_back(advance().text);
         }
         auto name = std::make_unique<NameExpr>(spanFrom(loc), std::move(parts));
+        // std::make_unique<T>(…) / std::make_shared<T>(…) – explicitní typ v < >
+        {
+            std::string full = name->full();
+            if (usingStd_ && (full == "make_unique" || full == "make_shared")) full = "std::" + full;
+            if ((full == "std::make_unique" || full == "std::make_shared") && check(TokenKind::Less)) {
+                advance();
+                name->templateArg = parseFullType();
+                name->hasTemplateArg = true;
+                closeTemplateAngle();
+                name->parts = {"std", full.substr(5)};
+            }
+        }
         if (check(TokenKind::LBrace) && name->parts.size() == 1 && isKnownType(name->parts[0])) {
             TypeSpec type;
             type.loc = name->loc;

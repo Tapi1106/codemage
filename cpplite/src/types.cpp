@@ -64,6 +64,15 @@ TypeRef TypeTable::stdArrayOf(const TypeRef& elem, int size) {
     return intern(std::move(t));
 }
 
+TypeRef TypeTable::smartOf(const TypeRef& elem, bool shared) {
+    Type t;
+    t.kind = Type::Kind::SmartPtr;
+    t.name = std::string(shared ? "std::shared_ptr<" : "std::unique_ptr<") + elem->name + ">";
+    t.elem = elem;
+    t.sharedPtr = shared;
+    return intern(std::move(t));
+}
+
 TypeRef TypeTable::iteratorOf(const TypeRef& elem) {
     Type t;
     t.kind = Type::Kind::Iterator;
@@ -150,6 +159,7 @@ int conversionCost(const TypeRef& from, const TypeRef& to) {
         return 2;
     }
     if (from->kind == K::Null && to->kind == K::Pointer) return 1;
+    if (from->kind == K::Null && to->kind == K::SmartPtr) return 1;
     if (from->kind == K::Pointer && to->kind == K::Bool) return 3;
     if (from->kind == K::Pointer && to->kind == K::Pointer) {
         // ukazatel na potomka -> ukazatel na předka

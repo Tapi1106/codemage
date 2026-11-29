@@ -51,6 +51,9 @@ public:
     static Value enumValue(std::string type, int ordinal);
     static Value object(std::string type, std::int64_t handle);
     static Value pointer(Address address, std::string pointeeType = {});
+    // Chytrý ukazatel (M7a): 1 = std::unique_ptr, 2 = std::shared_ptr. Jinak se chová jako ukazatel.
+    static Value smartPointer(Address address, std::string pointeeType, std::uint8_t kind);
+    std::uint8_t smartKind() const { return smart_; }
     static Value null();
     static Value aggregate(std::string type, std::vector<Value> elements,
                            std::shared_ptr<const std::vector<std::string>> fieldNames = nullptr);
@@ -106,6 +109,7 @@ private:
     std::vector<Value> elements_;
     std::shared_ptr<const std::vector<std::string>> fieldNames_;
     std::shared_ptr<const std::vector<Value>> captures_;
+    std::uint8_t smart_ = 0;     // 0 = obyčejný ukazatel, 1 = unique_ptr, 2 = shared_ptr
 };
 
 } // namespace cpplite

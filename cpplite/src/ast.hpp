@@ -85,6 +85,8 @@ struct NameExpr : Expr {
     bool isRefSlot = false;
     Value constant;                // Constant (hodnota enumu)
     std::vector<FunctionDecl*> overloads;   // Function
+    TypeSpec templateArg;          // std::make_unique<T>
+    bool hasTemplateArg = false;
 };
 
 struct UnaryExpr : Expr {
@@ -123,6 +125,8 @@ enum class CallTarget {
     UserMethod,    // metoda vlastní třídy
     Construct,     // Vec2(1, 2), Spell(), vlastní konstruktor
     FunctionValue, // volání lambdy / std::function
+    MakeSmart,     // std::make_unique<T>(…) / std::make_shared<T>(…)
+    Move,          // std::move(x)
 };
 
 struct CallExpr : Expr {

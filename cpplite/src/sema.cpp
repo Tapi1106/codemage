@@ -251,6 +251,24 @@ private:
     TypeRef checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r);
     TypeRef checkIndex(IndexExpr& e);
     TypeRef checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& base);
+    TypeRef checkSmartCall(CallExpr& c, MemberExpr& m, const TypeRef& base);
+    bool refBinding_ = false;     // vázání na referenci – není to kopie (unique_ptr jde předat přes const&)
+    bool implicitMove_ = false;   // return lokální proměnné – v C++ se přesouvá, nekopíruje
+    static bool containsUnique(const TypeRef& t) {
+        if (!t) return false;
+        if (t->kind == Type::Kind::SmartPtr) return !t->sharedPtr;
+        if (t->kind == Type::Kind::Vector || t->kind == Type::Kind::Array) return containsUnique(t->elem);
+        return false;
+    }
+    // unique_ptr (i uvnitř kontejneru) nejde zkopírovat z proměnné – jen přesunout přes std::move
+    void checkUniqueCopy(const Expr& e, const TypeRef& to) {
+        if (refBinding_ || implicitMove_ || !containsUnique(to) || !e.lvalue) return;
+        error(e.loc, "unique_copy", {"std::unique_ptr nejde kopírovat – vlastník smí být jen jeden",
+                                     "a std::unique_ptr cannot be copied – there can only be one owner"},
+              {"Předej vlastnictví přes std::move(" + exprText(e) + ") – původní ukazatel pak bude nullptr. "
+               "Kdo má jen číst, ať dostane const std::unique_ptr<…>& nebo obyčejný ukazatel z .get().",
+               "Transfer ownership with std::move(" + exprText(e) + "). Readers can take a const reference or .get()."});
+    }
     void checkRangeFor(RangeForStmt& r);
     // Kandidáti plného jména podle C++ hledání: nejdřív jmenné prostory aktuální funkce (zevnitř ven),
     // pak globální jméno, nakonec jmenné prostory z „using namespace X;“.
@@ -337,6 +355,12 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
         TypeRef elem = resolveType(spec.templateArgs[0]);
         if (!elem || elem->isError()) return t_.error();
         base = t_.vectorOf(elem);
+    } else if (n == "std::unique_ptr" || n == "std::shared_ptr") {
+        require(Feature::Pointers, spec.loc);
+        if (spec.templateArgs.size() != 1) return t_.error();
+        TypeRef elem = resolveType(spec.templateArgs[0]);
+        if (!elem || elem->isError()) return t_.error();
+        base = t_.smartOf(elem, n == "std::shared_ptr");
     } else if (n == "std::array") {
         require(Feature::Arrays, spec.loc);
         if (spec.templateArgs.size() != 1) return t_.error();
@@ -631,7 +655,11 @@ void Analyzer::checkStmt(Stmt& s) {
                 error(s.loc, "return_missing_value", {"funkce musí vrátit hodnotu typu " + q(rt->name),
                                                       "the function must return a value of type " + q(rt->name)});
         } else {
+            // return lokální proměnné = přesun (C++ „implicit move“), takže unique_ptr jde vrátit bez std::move
+            implicitMove_ = r.value->kind == ExprKind::Name && lookup(static_cast<NameExpr&>(*r.value).full()) &&
+                            !lookup(static_cast<NameExpr&>(*r.value).full())->global;
             checkInit(r.value, rt, r.value->loc);
+            implicitMove_ = false;
         }
         break;
     }
@@ -802,6 +830,7 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
                 type = t_.error();
             } else {
                 type = check(*dec.init);
+                checkUniqueCopy(*dec.init, type);
                 if (type->kind == Type::Kind::Null || type->kind == Type::Kind::Void) {
                     error(dec.init->loc, "auto_bad", {"z tohoto výrazu nejde odvodit typ", "cannot deduce a type from this"});
                     type = t_.error();
@@ -856,6 +885,7 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
 void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
     const TypeRef& from = e.type;
     if (!from || !to || from->isError() || to->isError()) return;
+    checkUniqueCopy(e, to);
     if (conversionCost(from, to) < 0) {
         Text hint;
         if (from == api_.vec2 && to->isArithmetic())
@@ -935,7 +965,7 @@ void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
 void Analyzer::checkCondition(Expr& e) {
     TypeRef t = check(e);
     if (t->isError()) return;
-    if (!t->isScalar() && t->kind != Type::Kind::HostClass)
+    if (!t->isScalar() && t->kind != Type::Kind::HostClass && t->kind != Type::Kind::SmartPtr)
         error(e.loc, "bad_condition", {"podmínka musí být pravda/nepravda, ne " + q(t->name),
                                        "a condition must be true/false, not " + q(t->name)});
     if (e.kind == ExprKind::Assign && static_cast<AssignExpr&>(e).op == Op::Assign)
@@ -1327,6 +1357,36 @@ void Analyzer::checkRangeFor(RangeForStmt& r) {
     popScope();
 }
 
+// p.get() / p.reset() / p.use_count() (M7a)
+TypeRef Analyzer::checkSmartCall(CallExpr& c, MemberExpr& m, const TypeRef& base) {
+    auto argc = [&](size_t n) {
+        if (c.args.size() == n) return true;
+        error(c.loc, "arg_count", {m.name + "() nemá argumenty", m.name + "() takes no arguments"});
+        return false;
+    };
+    c.target = CallTarget::Method;
+    if (m.name == "get") {
+        if (!argc(0)) return t_.error();
+        c.containerOp = static_cast<int>(ContainerOp::SmartGet);
+        return t_.pointerTo(base->elem);
+    }
+    if (m.name == "reset") {
+        if (!argc(0)) return t_.error();
+        if (!requireLValue(*m.object, m.loc)) return t_.error();
+        c.containerOp = static_cast<int>(ContainerOp::SmartReset);
+        return t_.voidType();
+    }
+    if (m.name == "use_count" && base->sharedPtr) {
+        if (!argc(0)) return t_.error();
+        c.containerOp = static_cast<int>(ContainerOp::SmartUseCount);
+        return t_.intType();
+    }
+    std::string all = base->sharedPtr ? "get(), reset(), use_count()" : "get(), reset()";
+    error(m.loc, "unknown_member", {q(base->name) + " nemá metodu " + q(m.name), q(base->name) + " has no method " + q(m.name)},
+          {"Dostupné metody: " + all + ". K hodnotě se dostaneš přes *p.", "Available methods: " + all + ". Use *p for the value."});
+    return t_.error();
+}
+
 TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& base) {
     // kind: 0 = vector i string, 1 = jen vector, 2 = jen string; minArgs..args = počet argumentů
     struct Entry { const char* name; ContainerOp op; int args; bool mutates; int kind; int minArgs = -1; };
@@ -1435,7 +1495,7 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
         }
         return t;
     case Op::Deref:
-        if (t->kind == Type::Kind::Iterator) {   // *it
+        if (t->kind == Type::Kind::Iterator || t->kind == Type::Kind::SmartPtr) {   // *it, *p
             u.lvalue = true;
             return t->elem;
         }
@@ -1533,6 +1593,8 @@ TypeRef Analyzer::binaryResult(Op op, const TypeRef& lIn, const TypeRef& rIn, So
             return t_.boolType();
         if (l->kind == K::HostClass && l == r) return t_.boolType();
         if (l->kind == K::Iterator && l == r) return t_.boolType();
+        if (l->kind == K::SmartPtr && (r->kind == K::Null || l == r)) return t_.boolType();
+        if (r->kind == K::SmartPtr && l->kind == K::Null) return t_.boolType();
         if (isVec2(l) && isVec2(r)) return t_.boolType();
         if (l->kind == K::Enum && r->isArithmetic()) {
             if (report)
@@ -1846,6 +1908,28 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
                 error(n.loc, "not_callable", {q(name) + " není funkce", q(name) + " is not a function"});
             return t_.error();
         }
+        // std::make_unique<T>(…) / std::make_shared<T>(…)
+        if ((name == "std::make_unique" || name == "std::make_shared") && n.hasTemplateArg) {
+            if (!require(Feature::Pointers, n.loc)) return t_.error();
+            TypeRef et = resolveType(n.templateArg);
+            if (!et || et->isError()) return t_.error();
+            checkConstruct(et, c.args, c.loc);
+            c.target = CallTarget::MakeSmart;
+            c.constructType = et;
+            return t_.smartOf(et, name == "std::make_shared");
+        }
+        // std::move(x) – přesun vlastnictví
+        if (name == "std::move" || (prog_.unit->usingNamespaceStd && name == "move")) {
+            if (!require(Feature::Pointers, n.loc)) return t_.error();
+            if (c.args.size() != 1) {
+                error(c.loc, "arg_count", {"std::move má jeden argument", "std::move takes one argument"});
+                return t_.error();
+            }
+            if (!c.args[0]->type || c.args[0]->type->isError()) return t_.error();
+            if (!requireLValue(*c.args[0], c.args[0]->loc)) return t_.error();
+            c.target = CallTarget::Move;
+            return c.args[0]->type;
+        }
         // uživatelské funkce
         auto uf = prog_.functionsByName.end();
         for (const std::string& cand : namespaceCandidates(name)) {
@@ -1933,7 +2017,9 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
                     }
                 }
                 c.argByRef[i] = byRef && !p.isConst;
+                refBinding_ = byRef;
                 if (!c.argByRef[i] && c.args[i]->kind != ExprKind::InitList) checkConversion(*c.args[i], p.type, c.args[i]->loc);
+                refBinding_ = false;
             }
             if (!best->returnType) {
                 if (best->analyzed) {
@@ -2050,6 +2136,7 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
     if (!methods) {
         if (base->kind == Type::Kind::Vector || base->kind == Type::Kind::String || (base->kind == Type::Kind::Array && base->stdArray))
             return checkContainerCall(c, m, base);
+        if (base->kind == Type::Kind::SmartPtr) return checkSmartCall(c, m, base);
         error(m.loc, "no_methods", {"typ " + q(base->name) + " nemá metody", "type " + q(base->name) + " has no methods"});
         return t_.error();
     }

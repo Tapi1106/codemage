@@ -38,6 +38,7 @@ struct Type {
         TypeParam,  // parametr šablony (před instanciací)
         Stream,     // std::ostream / std::istream / manipulátor std::endl (M7a)
         Iterator,   // iterátor vectoru / std::array (elem = typ prvku); za běhu stejný jako ukazatel
+        SmartPtr,   // std::unique_ptr<T> / std::shared_ptr<T> (elem = T, sharedPtr rozliší)
     };
 
     Kind kind = Kind::Error;
@@ -45,6 +46,7 @@ struct Type {
     TypeRef elem;              // Pointer/Array/Vector: typ prvku
     int arraySize = 0;         // Array
     bool stdArray = false;     // Array: std::array<T, N> (má metody, kopíruje se hodnotou)
+    bool sharedPtr = false;    // SmartPtr: shared_ptr (jinak unique_ptr)
     const EnumInfo* enumInfo = nullptr;
     StructInfo* structInfo = nullptr;
     const HostClassInfo* hostInfo = nullptr;
@@ -148,6 +150,7 @@ public:
     TypeRef vectorOf(const TypeRef& elem);
     TypeRef stdArrayOf(const TypeRef& elem, int size);
     TypeRef iteratorOf(const TypeRef& elem);
+    TypeRef smartOf(const TypeRef& elem, bool shared);
     TypeRef functionType(const TypeRef& ret, const std::vector<TypeRef>& params);
     TypeRef typeParam(const std::string& name);
 

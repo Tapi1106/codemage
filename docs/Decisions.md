@@ -366,3 +366,14 @@ PLAN §3 přepsán.
 - Jako C++: `new int` bez závorek a prvky `new int[n]` jsou neinicializované (čtení = UB → chyba), `new int()` je 0,
   `delete nullptr` nic nedělá. Hra zastaví (místo UB): dvojité `delete`, použití po `delete`, `delete` adresy ze zásobníku,
   nesoulad `delete`/`delete[]`, `delete` posunutého ukazatele, přístup mimo pole přes ukazatel, ukazatel na zaniklou lokální proměnnou.
+
+## D-042 – M7a část 7: chytré ukazatele a RAII · 2026-11-29 · přijato
+- `std::unique_ptr<T>`, `std::shared_ptr<T>`, `std::make_unique<T>(…)`, `std::make_shared<T>(…)`, `std::move`, `*p`, `p.get()`,
+  `p.reset()`, `p.use_count()`, `if (p)`, `p == nullptr`, `p = nullptr`, kontejnery chytrých ukazatelů. Od fáze 6.
+- Model v simulované paměti: blok chytrého ukazatele počítá „domovy“ (proměnné, parametry, prvky kontejnerů) a „žetony“
+  dočasných hodnot, které platí do konce příkazu (vrácená hodnota dostane žeton pro volajícího). Když obojí klesne na nulu,
+  blok se uvolní a rekurzivně i chytré ukazatele uvnitř → konec bloku = destruktor (RAII), `leakedBlocks` zůstane 0.
+- Jako C++: `unique_ptr` nejde kopírovat (`unique_copy` s radou `std::move`), `return lokalni;` přesouvá bez `std::move`,
+  přes `const std::unique_ptr<T>&` jde jen číst, moved-from ukazatel je `nullptr` (dereference = segfault),
+  `delete` na paměti chytrého ukazatele je chyba (dvojité uvolnění). `std::move` vektoru ho ve hře vyprázdní (v C++ „platný, nespecifikovaný stav“).
+- Zatím bez `->` na chytrém ukazateli (vlastní struktury přijdou v M7b), bez `weak_ptr`, `make_unique<T[]>` a vlastních deleterů.
