@@ -406,3 +406,9 @@ PLAN §3 přepsán.
 - Historie přepsána (`git filter-repo --mailmap`): autor i committer všech commitů je `Tapi1106 <183594409+Tapi1106@users.noreply.github.com>`. Obsah souborů v celé historii osobní údaje neobsahoval. Repo má lokálně nastavené `user.name`/`user.email` na tuto identitu – nové commity musí používat jen ji.
 - Kontrola historie před zveřejněním: žádná tajemství, žádné obrázky vzoru (jsou v `.gitignore`), `docs/reference/STYLE_ANALYSIS.md` zůstává jako textový rozbor.
 - CI šetří minuty: `concurrency` s `cancel-in-progress`, `paths-ignore` pro `docs/**` a `*.md`, ruční `workflow_dispatch`.
+
+## D-049 – Inicializace seznamem a zužující konverze ve {} · 2026-11-30 · přijato
+- `T x{…}`, `T{…}` a `new T{…}` u `std::vector`, C pole a `std::array` jsou inicializace seznamem prvků jako v C++ (`std::vector<int> v{3, 7}` má dva prvky). Kulaté závorky `v(počet, hodnota)` zůstávají konstruktorem. Dříve se `v{…}` chovalo jako `v(počet, hodnota)` – chyba z M7a části 4.
+- Zužující konverze uvnitř `{…}` (desetinné → celé, celé → desetinné a celé → užší celé, kromě konstanty, jejíž hodnota se vejde přesně) jsou chyba překladu `narrowing_braces` podle [dcl.init.list]. Bez závorek (`int a = 2.5;`) zůstává jen upozornění `narrowing`, protože C++ to dovoluje. `char` je ve hře 8bitový se znaménkem (rozsah −128…127), jako na x86.
+- `p->size()`, `p->push_back()` atd. u ukazatele na `std::vector` / `std::string` pracují s objektem, na který `p` ukazuje (dříve vracely nesmysly z hodnoty ukazatele). Ukazatel se vyhodnotí jednou, `nullptr` je běhová chyba.
+

@@ -173,6 +173,7 @@ struct BraceInitExpr : Expr {
     TypeSpec typeSpec;
     std::vector<ExprPtr> args;
     FunctionDecl* constructor = nullptr;   // anotace
+    ExprPtr listInit;                      // anotace: std::vector<T>{…} / pole – seznam prvků (InitListExpr)
 };
 
 // {1, 2, 3} bez typu – typ se odvodí z kontextu (deklarace)
@@ -190,6 +191,7 @@ struct NewExpr : Expr {
     bool braceInit = false;   // new T{…} – pro agregáty (C++17)
     TypeRef allocType;     // anotace
     FunctionDecl* constructor = nullptr;
+    ExprPtr listInit;      // anotace: new std::vector<T>{…} – seznam prvků (InitListExpr)
 };
 
 struct DeleteExpr : Expr {

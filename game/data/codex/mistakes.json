@@ -112,6 +112,13 @@
       "title_en": "Ztráta desetinné části",
       "how_en": "Převod double na int zahodí desetinnou část. Pokud to chceš, napiš static_cast<int>(…)."
     },
+    "narrowing_braces": {
+      "title_cs": "Ztráta přesnosti ve {…}",
+      "how_cs": "Složené závorky nedovolí převod, který může změnit hodnotu (např. double na int). Použij hodnotu správného typu, nebo napiš static_cast<…>(…).",
+      "codex": "static_cast",
+      "title_en": "Narrowing inside {…}",
+      "how_en": "Braces forbid conversions that may change the value (e.g. double to int). Use a value of the right type or write static_cast<…>(…)."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

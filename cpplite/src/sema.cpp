@@ -255,6 +255,12 @@ private:
 
     void checkInit(ExprPtr& init, const TypeRef& target, SourceLoc loc);
     void checkInitList(InitListExpr& list, const TypeRef& target);
+    void checkListElement(ExprPtr& el, const TypeRef& target);
+    void checkNarrowing(const Expr& e, const TypeRef& to);
+    static ExprPtr makeInitList(std::vector<ExprPtr>& args, SourceLoc loc);
+    static bool isSequence(const TypeRef& t) {
+        return t && (t->kind == Type::Kind::Vector || t->kind == Type::Kind::Array);
+    }
     void checkConversion(Expr& e, const TypeRef& to, SourceLoc loc);
     void checkCondition(Expr& e);
     void checkUnsequenced(const BinaryExpr& b);
@@ -975,6 +981,12 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
             } else {
                 checkInit(dec.init, type, dec.init->loc);
             }
+        } else if (dec.hasCtorArgs && dec.braceInit && isSequence(type)) {
+            // T x{…} u vectoru a pole je inicializace seznamem prvků (ne konstruktor počet/hodnota)
+            dec.init = makeInitList(dec.ctorArgs, dec.loc);
+            dec.hasCtorArgs = false;
+            dec.braceInit = false;
+            checkInit(dec.init, type, dec.init->loc);
         } else if (dec.hasCtorArgs) {
             checkConstruct(type, dec.ctorArgs, dec.loc, dec.braceInit);
         } else {
@@ -1067,7 +1079,7 @@ void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
             error(list.loc, "too_many_init", {"příliš mnoho hodnot pro " + q(s.name), "too many values for " + q(s.name)});
             return;
         }
-        for (size_t i = 0; i < list.elements.size(); ++i) checkInit(list.elements[i], s.fields[i].type, list.elements[i]->loc);
+        for (size_t i = 0; i < list.elements.size(); ++i) checkListElement(list.elements[i], s.fields[i].type);
         return;
     }
     if (target->isScalar() || target->kind == Type::Kind::String) {
@@ -1075,7 +1087,7 @@ void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
             error(list.loc, "too_many_init", {"příliš mnoho hodnot", "too many values"});
             return;
         }
-        if (!list.elements.empty()) checkInit(list.elements[0], target, list.elements[0]->loc);
+        if (!list.elements.empty()) checkListElement(list.elements[0], target);
         return;
     }
     if (target->kind == Type::Kind::Array || target->kind == Type::Kind::Vector) {
@@ -1084,11 +1096,72 @@ void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
                                               "the array has only " + std::to_string(target->arraySize) + " elements"});
             return;
         }
-        for (auto& el : list.elements) checkInit(el, target->elem, el->loc);
+        for (auto& el : list.elements) checkListElement(el, target->elem);
         return;
     }
     error(list.loc, "bad_init_list", {"typ " + q(target->name) + " nejde inicializovat pomocí {…}",
                                       "type " + q(target->name) + " cannot be initialized with {…}"});
+}
+
+void Analyzer::checkListElement(ExprPtr& el, const TypeRef& target) {
+    checkInit(el, target, el->loc);
+    if (el->kind != ExprKind::InitList) checkNarrowing(*el, target);
+}
+
+ExprPtr Analyzer::makeInitList(std::vector<ExprPtr>& args, SourceLoc loc) {
+    auto list = std::make_unique<InitListExpr>(loc);
+    list->elements = std::move(args);
+    args.clear();
+    return list;
+}
+
+// Zužující konverze ve {} jsou v C++ chyba překladu ([dcl.init.list]): desetinné → celé, celé → desetinné
+// a celé → užší celé, kromě konstanty, jejíž hodnota se do cílového typu vejde přesně.
+void Analyzer::checkNarrowing(const Expr& e, const TypeRef& to) {
+    const TypeRef& from = e.type;
+    if (!from || !to || from->isError() || to->isError() || !from->isArithmetic() || !to->isArithmetic()) return;
+    if (from->kind == to->kind) return;
+    auto range = [](Type::Kind k, long double& lo, long double& hi) {
+        switch (k) {
+        case Type::Kind::Bool: lo = 0; hi = 1; return;
+        case Type::Kind::Char: lo = -128; hi = 127; return;
+        case Type::Kind::Int: lo = -2147483648.0L; hi = 2147483647.0L; return;
+        case Type::Kind::UInt: lo = 0; hi = 4294967295.0L; return;
+        default: lo = -9223372036854775808.0L; hi = 9223372036854775807.0L; return;
+        }
+    };
+    bool narrowing = false;
+    if (from->kind == Type::Kind::Double) {
+        narrowing = true;   // desetinné → celé je zužující vždy, i u konstanty
+    } else {
+        std::optional<Value> c = constEval(e);
+        if (to->kind == Type::Kind::Double) {
+            // celé → double: zužující, pokud nejde o konstantu přesně vyjádřitelnou v double
+            if (!c) narrowing = true;
+            else {
+                std::int64_t v = c->asInt64();
+                narrowing = static_cast<std::int64_t>(static_cast<double>(v)) != v;
+            }
+        } else {
+            long double flo, fhi, tlo, thi;
+            range(from->kind, flo, fhi);
+            range(to->kind, tlo, thi);
+            if (flo < tlo || fhi > thi) {
+                if (!c) narrowing = true;
+                else {
+                    long double v = from->kind == Type::Kind::UInt ? static_cast<long double>(static_cast<std::uint32_t>(c->asInt64()))
+                                                                   : static_cast<long double>(c->asInt64());
+                    narrowing = v < tlo || v > thi;
+                }
+            }
+        }
+    }
+    if (!narrowing) return;
+    error(e.loc, "narrowing_braces",
+          {"ve {…} nejde převést " + q(from->name) + " na " + q(to->name) + " – hodnota by se mohla změnit",
+           "cannot convert " + q(from->name) + " to " + q(to->name) + " inside {…} – the value could change"},
+          {"Inicializace složenými závorkami nedovolí ztrátu přesnosti. Pokud ji chceš, napiš static_cast<" + to->name + ">(…).",
+           "Brace initialization forbids losing precision. If you mean it, write static_cast<" + to->name + ">(…)."});
 }
 
 void Analyzer::checkCondition(Expr& e) {
@@ -1186,7 +1259,13 @@ TypeRef Analyzer::check(Expr& e) {
             error(e.loc, "bad_type", {"auto tady nejde použít", "auto cannot be used here"});
             type = t_.error();
         }
-        t = checkConstruct(type, b.args, e.loc, true);
+        if (isSequence(type)) {
+            b.listInit = makeInitList(b.args, e.loc);
+            checkInitList(static_cast<InitListExpr&>(*b.listInit), type);
+            t = type;
+        } else {
+            t = checkConstruct(type, b.args, e.loc, true);
+        }
         break;
     }
     case ExprKind::InitList:
@@ -1222,6 +1301,9 @@ TypeRef Analyzer::check(Expr& e) {
             TypeRef st = check(*n.arraySize);
             if (!st->isError() && (!st->isIntegral() || st->kind == Type::Kind::Bool))
                 error(n.arraySize->loc, "bad_index", {"velikost pole musí být celé číslo", "the array size must be an integer"});
+        } else if (n.braceInit && isSequence(at)) {
+            n.listInit = makeInitList(n.args, e.loc);
+            checkInitList(static_cast<InitListExpr&>(*n.listInit), at);
         } else {
             checkConstruct(at, n.args, e.loc, n.braceInit);
         }
@@ -1976,8 +2058,12 @@ void Analyzer::checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, 
         return;
     }
     for (size_t i = 0; i < args.size(); ++i) {
-        if (args[i]->type) checkConversion(*args[i], fields[i].type, args[i]->loc);
-        else checkInit(args[i], fields[i].type, args[i]->loc);
+        if (args[i]->type) {
+            checkConversion(*args[i], fields[i].type, args[i]->loc);
+            if (args[i]->kind != ExprKind::InitList) checkNarrowing(*args[i], fields[i].type);
+        } else {
+            checkListElement(args[i], fields[i].type);
+        }
     }
 }
 
@@ -1998,7 +2084,10 @@ TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args
                                      q(s.name) + " has only " + std::to_string(s.fields.size()) + " fields"});
             return type;
         }
-        for (size_t i = 0; i < args.size(); ++i) checkInit(args[i], s.fields[i].type, args[i]->loc);
+        for (size_t i = 0; i < args.size(); ++i) {
+            if (braces) checkListElement(args[i], s.fields[i].type);
+            else checkInit(args[i], s.fields[i].type, args[i]->loc);
+        }
         return type;
     }
     if (type->isScalar() || type->kind == Type::Kind::String) {
@@ -2006,7 +2095,10 @@ TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args
             error(loc, "arg_count", {"příliš mnoho hodnot pro " + q(type->name), "too many values for " + q(type->name)});
             return type;
         }
-        if (!args.empty()) checkInit(args[0], type, args[0]->loc);
+        if (!args.empty()) {
+            if (braces) checkListElement(args[0], type);
+            else checkInit(args[0], type, args[0]->loc);
+        }
         return type;
     }
     if (type->kind == Type::Kind::Vector) {

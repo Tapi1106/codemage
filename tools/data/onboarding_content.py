@@ -158,6 +158,8 @@ MISTAKES = {
     "unsequenced": mis("Nedefinované pořadí", "Neměň a nečti stejnou proměnnou v jednom výrazu. Rozděl to do dvou příkazů.", "ub"),
     "integer_division": mis("Celočíselné dělení", "Chceš desetinný výsledek? Aspoň jedno číslo musí být double: 7 / 2.0 nebo static_cast<double>(x) / 2.", "integer_division"),
     "narrowing": mis("Ztráta desetinné části", "Převod double na int zahodí desetinnou část. Pokud to chceš, napiš static_cast<int>(…).", "static_cast"),
+    "narrowing_braces": mis("Ztráta přesnosti ve {…}", "Složené závorky nedovolí převod, který může změnit hodnotu (např. double na int). Použij hodnotu správného typu, nebo napiš static_cast<…>(…).", "static_cast",
+                            "Narrowing inside {…}", "Braces forbid conversions that may change the value (e.g. double to int). Use a value of the right type or write static_cast<…>(…)."),
     "assign_in_condition": mis("= místo ==", "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.", "comparison"),
     "empty_if": mis("Středník za if", "Smaž středník hned za if (…) – jinak podmínka neovládá nic.", "conditions"),
     "empty_loop": mis("Středník za cyklem", "Smaž středník hned za hlavičkou cyklu.", "blocks"),

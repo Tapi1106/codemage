@@ -66,3 +66,9 @@
 - Kontrola práce předchozího agenta (Codex, M7a závěr + M7b části 1–2): diferenční porovnání ~90 programů interpretem a `g++ -std=c++17`. Struct/class a metody se chovají věrně; nalezena starší chyba `std::vector<T> v{…}` (chová se jako `v(počet, hodnota)`), chybějící kontrola zužující konverze ve `{}` a mezery v typech členů (vnořené struct, pole, vector, const, reference), vracení referencí, ukazatel na const objekt, metody mimo třídu, `sizeof`, `->` u chytrých ukazatelů na vlastní typ.
 - Ověřeno: cpplite 339/339 (GCC, GCC+ASan/UBSan), GUT 159/159 (Godot 4.7.2 Linux s GDExtension z aktuálního kódu).
 - CI: concurrency + paths-ignore (D-048). Přepsaná identita v historii, licence MIT, CREDITS s fonty GUT (D-048).
+
+## 2026-11-30 (Claude: M7b opravy věrnosti)
+- D-049 test-first (`test_m7b_list_init.cpp`, 7 testů): `vector{…}` jako seznam prvků (i dočasný objekt, `new`, vector vlastních struct, vnořené vectory), `int a[3]{…}`, `std::array{…}`, chyba `narrowing_braces` ve všech kontextech `{…}` (deklarace, agregát, argument, return, přiřazení), `->` u ukazatele na vector/string. Při psaní testů nalezena další chyba: `p->size()` u `std::vector<int>* p` vracelo 0 – opraveno.
+- Přátelské vysvětlení chyby `narrowing_braces` v `mistakes.json` (generátor `onboarding_content.py`).
+- cpplite 346/346 (GCC, Linux), GUT 159/159 (Godot 4.7.2 Linux, GDExtension z aktuálního kódu); diferenční sada vůči g++ beze změn kromě opravených případů.
+

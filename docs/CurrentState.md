@@ -12,7 +12,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **Kouzlo bez magie:** v Regionu 4 a fázi 4 se úkol nabídne v deníku. V knize úkolu lze spustit `main()` s vlastním vstupem, spustit viditelný a skryté testy a odevzdat řešení. Průchod deníkem a konzolí ověřen v připraveném herním stavu Regionu 4. Podle plánu vznikne mapa Regionu 4 v M8.
 - **M7b část 1:** vlastní `struct/class` od fáze 7, členy, přístup, agregátní a výchozí inicializace, hodnotové kopie. Testy cpplite 332/332, GUT 158/158.
 - **M7b část 2:** nevirtuální metody zapsané ve třídě, implicitní objekt a `this`, `const` a zapouzdření. Testy cpplite 339/339, GUT 159/159. Clang s ASan/UBSan je součástí GitHub CI (D-047).
-- **Další krok M7b:** konstruktory a jejich inicializační seznamy. Potom destruktory a kopírování/přesun, dědičnost / virtuální metody a zbývající šablony, lambdy, STL a výjimky podle plánu.
+- **Kontrola a opravy (Claude, 2026-11-30):** CI šetří minuty, repo připravené ke zveřejnění (MIT, D-048). D-049: `vector{…}` je seznam prvků, zúžení ve `{…}` je chyba, `->` u ukazatele na vector/string. Testy cpplite 346/346, GUT 159/159.
+- **Další krok M7b:** mezery v typech členů (vnořené struct, pole, vector, const, reference, výchozí výrazy), vracení referencí, ukazatel na const objekt, metody mimo třídu, `sizeof`, `->` u chytrých ukazatelů na vlastní typ; Kodex „Co je herní“ u struktur. Pak konstruktory a jejich inicializační seznamy. Potom destruktory a kopírování/přesun, dědičnost / virtuální metody a zbývající šablony, lambdy, STL a výjimky podle plánu.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

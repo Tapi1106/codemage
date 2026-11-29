@@ -2,6 +2,7 @@
 #include "sema.hpp"
 
 #include <algorithm>
+#include <optional>
 #include <limits>
 #include <map>
 #include <cctype>
@@ -726,6 +727,7 @@ Value Interpreter::evalValue(const Expr& e) {
     }
     case ExprKind::BraceInit: {
         const auto& b = static_cast<const BraceInitExpr&>(e);
+        if (b.listInit) return evalInitList(static_cast<const InitListExpr&>(*b.listInit), e.type);
         return construct(e.type, b.args);
     }
     case ExprKind::New: return evalNew(static_cast<const NewExpr&>(e));
@@ -1287,7 +1289,17 @@ Value Interpreter::evalMove(const CallExpr& c) {
 Value Interpreter::evalContainer(const CallExpr& c) {
     const auto& m = static_cast<const MemberExpr&>(*c.callee);
     const auto op = static_cast<ContainerOp>(c.containerOp);
-    const bool isString = m.object->type && m.object->type->kind == Type::Kind::String;
+    // p->size() u ukazatele na vector/string pracuje s objektem, na který p ukazuje
+    const TypeRef contType = m.arrow && m.object->type && m.object->type->kind == Type::Kind::Pointer ? m.object->type->elem
+                                                                                                        : m.object->type;
+    std::optional<Address> arrowTarget;   // ukazatel se vyhodnotí jen jednou (vedlejší účinky)
+    auto containerAddress = [&]() -> Address {
+        if (!m.arrow) return addressOf(*m.object);
+        if (!arrowTarget) arrowTarget = eval(*m.object).address();
+        memory_.resolve(*arrowTarget, m.loc);   // ověří nullptr / dangling
+        return *arrowTarget;
+    };
+    const bool isString = contType && contType->kind == Type::Kind::String;
     if (op == ContainerOp::SmartGet || op == ContainerOp::SmartUseCount) {
         Value p = eval(*m.object);
         if (op == ContainerOp::SmartGet) return Value::pointer(p.address(), p.typeName());
@@ -1301,15 +1313,15 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     const bool mutates = op == ContainerOp::PushBack || op == ContainerOp::PopBack || op == ContainerOp::Clear ||
                          op == ContainerOp::Resize || op == ContainerOp::Erase || op == ContainerOp::Insert;
     if (op == ContainerOp::Begin || op == ContainerOp::End) {
-        Address a = addressOf(*m.object);
+        Address a = containerAddress();
         const Value& cont = memory_.resolve(a, m.loc);
         a.path.push_back(op == ContainerOp::Begin ? 0 : static_cast<int>(cont.elements().size()));
-        return Value::pointer(a, m.object->type->elem->name);
+        return Value::pointer(a, contType->elem->name);
     }
     if (op == ContainerOp::Erase || op == ContainerOp::Insert) {
-        Address ca = addressOf(*m.object);
+        Address ca = containerAddress();
         Value it = eval(*c.args[0]);
-        Value ins = op == ContainerOp::Insert ? evalInit(*c.args[1], m.object->type->elem) : Value();
+        Value ins = op == ContainerOp::Insert ? evalInit(*c.args[1], contType->elem) : Value();
         Address ia = it.address();
         int idx = ia.path.empty() ? -1 : ia.path.back();
         if (!ia.path.empty()) ia.path.pop_back();
@@ -1330,12 +1342,12 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         }
         Address r = ca;
         r.path.push_back(idx);
-        return Value::pointer(r, m.object->type->elem->name);
+        return Value::pointer(r, contType->elem->name);
     }
     Value temp;
     Value* obj = nullptr;
-    if (mutates || m.object->lvalue) {
-        obj = &memory_.resolve(addressOf(*m.object), m.loc);
+    if (mutates || m.object->lvalue || m.arrow) {
+        obj = &memory_.resolve(containerAddress(), m.loc);
     } else {
         temp = eval(*m.object);
         obj = &temp;
@@ -1355,9 +1367,9 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         }
         return {};
     case ContainerOp::PushBack: {
-        Value v = evalInit(*c.args[0], isString ? m.object->type : m.object->type->elem);
+        Value v = evalInit(*c.args[0], isString ? contType : contType->elem);
         // pozor: vyhodnocení argumentu mohlo kontejner změnit – adresu je potřeba vyřešit znovu
-        obj = &memory_.resolve(addressOf(*m.object), m.loc);
+        obj = &memory_.resolve(containerAddress(), m.loc);
         if ((isString ? obj->asString().size() : obj->elements().size()) >= 100000)
             fail(RuntimeErrorKind::HeapLimit, c.loc, {"kontejner je příliš velký (max. 100000 prvků)", "container too large (max 100000 elements)"});
         if (isString) obj->asString().push_back(v.asChar());
@@ -1416,11 +1428,11 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         int n = eval(*c.args[0]).asInt();
         if (n < 0 || n > 100000)
             fail(RuntimeErrorKind::HeapLimit, c.loc, {"neplatná velikost " + std::to_string(n), "invalid size " + std::to_string(n)});
-        obj = &memory_.resolve(addressOf(*m.object), m.loc);
+        obj = &memory_.resolve(containerAddress(), m.loc);
         auto& el = obj->elements();
         std::vector<Value> removed;
         for (size_t k = static_cast<size_t>(n); k < el.size(); ++k) removed.push_back(el[k]);
-        el.resize(static_cast<size_t>(n), defaultValue(m.object->type->elem));
+        el.resize(static_cast<size_t>(n), defaultValue(contType->elem));
         for (const auto& r : removed) releaseValue(r);
         return {};
     }
@@ -1442,7 +1454,8 @@ Value Interpreter::evalNew(const NewExpr& n) {
         return Value::pointer(a, t->name);
     }
     Value v;
-    if (n.valueInit) v = construct(t, n.args);
+    if (n.listInit) v = evalInitList(static_cast<const InitListExpr&>(*n.listInit), t);
+    else if (n.valueInit) v = construct(t, n.args);
     else v = initializeValue(t, false);
     Address a = memory_.allocate(std::move(v), true, n.loc);
     memory_.setArrayAlloc(a.block, false);
