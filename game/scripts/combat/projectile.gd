@@ -60,7 +60,7 @@ func _ready() -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sprite.pixel_size = 1.0 / 16.0
+	sprite.pixel_size = Visual.SPRITE_PIXEL * 2.0
 	sprite.shaded = false
 	sprite.play(ELEMENT_NAMES[element])
 	add_child(sprite)

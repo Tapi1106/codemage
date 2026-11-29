@@ -117,3 +117,18 @@ PLAN §3 (perspektiva s malým FOV, sklon 50–60°, vysoké zdi se stíny, 3D o
 (FOV 35° ~85 %, bez snappingu ~70 %). Je to známý kompromis perspektivního pixel artu; snapping
 v rovině ostrosti zůstává. Vzorový screenshot od uživatele nedorazil – ladí se podle PLAN §3.
 Před/po: `docs/screenshots/before_after_2_5d.png`.
+
+## D-021 – Styl podle vzoru „We Steal From Old People“: nativní 3D + pixel-art sprity · 2026-11-29 · přijato (nahrazuje D-015, D-020)
+**Kontext:** uživatel dodal vzor (Steam app 5051080). Analýza (`docs/reference/STYLE_ANALYSIS.md`) ukázala,
+že vzor renderuje 3D svět v **nativním rozlišení** (low-poly, plné barvy, teplé světlo, mlha) a pixelové jsou
+jen postavy/efekty/UI – v rozporu s PLAN §3 (480×270). Uživatel na dotaz zvolil: render jako vzor,
+low-poly prostředí, paleta jen pro sprity.
+**Rozhodnutí:** zrušen nízkorozlišovací SubViewport, snapping i kvantizace na paletu; `FollowCamera`
+(perspektiva, FOV 40°, sklon 38°, vzdálenost 8,2 m); low-poly modely z `tools/art/models.py` (glTF s barvami
+vrcholů, bez externích knihoven); terén z textové mapy s barvami ve vrcholech, zrnitostí a trsy trávy;
+`toon_world.gdshader` (3 měkké tóny, průhled ditheringem přes globální uniformy `player_pos`/`camera_pos`);
+sprity 48 px (hráč, NPC) s `pixel_size 0.03`, blob stín + reálný stín; „zlatá hodina“, mlha, viněta,
+filmic tonemapping, MSAA 4×; vlastní pixelový font 5×7 s českou diakritikou; paleta rozšířena na 40 barev.
+**Porovnání:** `docs/screenshots/style_compare.png` (jen lokálně – obsahuje cizí screenshoty).
+**Nekopíruje se** nic z cizí hry: všechny modely, sprity a font jsou vlastní, generované skripty.
+PLAN §3 přepsán.

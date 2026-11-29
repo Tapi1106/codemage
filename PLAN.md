@@ -48,33 +48,42 @@ Jazyk UI: čeština + angličtina (lokalizace). **Herní API a kód jsou anglick
 
 ---
 
-## 3. Grafický styl (2.5D pixel art)
+## 3. Grafický styl (2.5D: low-poly 3D svět + pixel-art postavy)
+
+> Aktualizováno 2026-11-29 podle stylového vzoru (viz `docs/reference/STYLE_ANALYSIS.md`, Decisions D-021).
+> Původní varianta „celá scéna v 480×270“ byla po porovnání se vzorem opuštěna.
 
 ### Cíl
-3D svět vykreslený v nízkém rozlišení, aby vypadal jako pixel art. Postavy, NPC, nepřátelé a předměty jsou **ploché 2D sprity v 3D prostoru** (billboardy), podobně jako „papírové postavičky“.
+Stylizovaný **low-poly 3D svět v nativním rozlišení** (hladké hrany, antialiasing) a v něm
+**pixel-art postavy jako vzpřímené billboardy** („papírové figurky“). Pixelové jsou jen postavy,
+efekty a UI; prostředí je čistá low-poly 3D grafika s teplým světlem.
 
 ### Technická realizace v Godotu
-1. **Nízké rozlišení renderu:** celá 3D scéna se kreslí do `SubViewport` s rozlišením **480×270** (16:9). Výsledek se zobrazí přes `SubViewportContainer`/`TextureRect` s **celočíselným škálováním** a filtrem `Nearest`. Rozlišení se dá změnit v nastavení (např. 640×360).
-2. **Postavy:** `AnimatedSprite3D` s:
-   - `billboard = BILLBOARD_FIXED_Y` (postava se otáčí ke kameře jen kolem osy Y a nenaklání se),
-   - `texture_filter = NEAREST`,
-   - `pixel_size` nastaveným tak, aby 1 pixel spritu odpovídal přibližně 1 pixelu renderu,
-   - `alpha_cut = ALPHA_CUT_DISCARD` (ostré hrany a správné řazení hloubky),
-   - stínem: jednoduchý kruhový decal nebo `shadow_casting`.
-3. **Animace postav:** sprite sheety 32×32 px (hráč, NPC), bossové 64×64 nebo 96×96 px. Animace: idle, walk, cast, hit, death, minimálně ve **4 směrech** (dole, nahoře, vlevo, vpravo zrcadlením), později 8 směrů.
-4. **Svět:** low-poly modely (Blockbench → glTF) a `GridMap` z kostkových dlaždic s pixelovými texturami 16×16 px, filtr `Nearest`.
-5. **Kamera:** `Camera3D` s pevným úhlem cca 45° shora šikmo, jemně sleduje hráče (lerp). Volitelně otáčení po 90° (Q/E). Projekce perspektivní s malým FOV, nebo ortogonální – vyzkoušet obě a vybrat.
-6. **Shadery:**
-   - toon/stepped lighting (2–3 úrovně světla),
-   - pixel snapping pozice kamery, aby se pixely při pohybu „nevlnily“,
-   - outline efekt (volitelně, post-process na SubViewportu),
-   - omezená paleta (post-process: kvantizace na paletu ~32 barev, lze vypnout).
-7. **Efekty kouzel:** `GPUParticles3D` s pixelovými texturami. Barva podle elementu: oheň = oranžová, voda = modrá, blesk = žlutá, léčení = zelená, „hack“ = fialová/terminálová zelená.
-8. **UI:** pixelový font, ostré okraje, styl retro terminálu. UI se kreslí v nativním rozlišení okna, ne v nízkém, aby byl text čitelný.
+1. **Render:** 3D scéna přímo v hlavním viewportu v nativním rozlišení, **MSAA 4×**, filmic tonemapping,
+   jemná záře (glow), mírně zvýšená saturace a kontrast, viněta. UI přes `CanvasLayer`.
+2. **Kamera:** `Camera3D` **perspektivní**, FOV **~40°**, sklon **~38° od vodorovné roviny**, vzdálenost
+   ~8 m – kamera je **blízko**, postava zabírá cca 1/5 výšky obrazu. Plynulé sledování (lerp),
+   otáčení po 90° (Q/R). Objekty mezi kamerou a hráčem se prořídí ditheringem (průhled).
+3. **Postavy:** `AnimatedSprite3D` – `billboard = BILLBOARD_FIXED_Y`, `alpha_cut = DISCARD`,
+   `texture_filter = NEAREST`, `pixel_size = 0.03` (48px mág ≈ 1,4 m), svislá kompenzace
+   `scale.y = 1/cos(sklon)`. Sprity jsou **zvětšené** (1 px spritu ≈ 5–6 px obrazovky) a mají černý obrys.
+   Pod postavou měkký elipsový **blob stín**, postavy vrhají i reálný stín od slunce.
+4. **Animace postav:** snímky **48×48** (hráč, NPC; karikaturní proporce s velkou hlavou), nepřátelé 32×32,
+   bossové 64×64 (zobrazení 1,6×). Animace idle, walk, cast, hit, death ve 4 směrech (vlevo zrcadlením).
+5. **Svět:** **low-poly modely** (glTF z `tools/art/models.py`) a terén generovaný z textové mapy –
+   plné barvy ve vrcholech, jemná pixelová zrnitost ve světových souřadnicích, trsy trávy (MultiMesh),
+   dlaždicové/prkenné vzory shaderem, propadlá voda s animovanými odlesky.
+6. **Světlo a stíny:** `DirectionalLight3D` „zlatá hodina“ (teplé, nízké slunce), měkké stíny (PCF),
+   ambientní světlo do fialova, `OmniLight3D` pochodně a záře kouzel; **toon shader** se 3 měkkými tóny.
+   Atmosférická **mlha/opar** v teplé barvě. Noční scény (aréna bosse) chladně fialové.
+7. **Efekty kouzel:** `GPUParticles3D` s pixelovými jiskrami + světlo kouzla; pixelové sprity záblesků.
+   Barva podle elementu: oheň = oranžová, voda = modrá, blesk = žlutá, léčení = zelená, „hack“ = fialová.
+8. **UI:** v nativním rozlišení, vlastní **pixelový font** (`assets/fonts/codemage_pixel.fnt`),
+   výrazné panely s tlustým obrysem; editor kódu čitelný (monospace na tmavém pozadí).
 
 ### Paleta a konzistence
-- Pevná paleta (např. 32 barev, uložená v `assets/palette.png`).
-- Všechny sprity a textury používají jen tuto paletu.
+- **Sprity, efekty a UI:** pevná paleta 40 barev (`assets/palette.png`, kontroluje `build_all.py`).
+- **3D svět:** plynulé toon stínování v teplých tónech (nevázané na paletu), barvy modelů vychází z palety.
 
 ---
 

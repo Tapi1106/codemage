@@ -16,7 +16,8 @@ window/stretch/mode="disabled"
 
 [rendering]
 
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+anti_aliasing/quality/msaa_3d=2
 lights_and_shadows/directional_shadow/size=2048
 
 environment/defaults/default_clear_color=Color(0.05, 0.043, 0.078, 1)
@@ -28,3 +29,14 @@ textures/canvas_textures/default_texture_filter=0
 Controls="*res://scripts/autoload/controls.gd"
 Entities="*res://scripts/autoload/entities.gd"
 GameState="*res://scripts/autoload/game_state.gd"
+
+[shader_globals]
+
+player_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+camera_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

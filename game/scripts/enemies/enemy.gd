@@ -54,25 +54,11 @@ func _ready() -> void:
 	shape.position.y = 0.45
 	add_child(shape)
 
-	var shadow := Sprite3D.new()
-	shadow.texture = load("res://assets/textures/shadow.png")
-	shadow.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shadow.pixel_size = 1.0 / 16.0
-	shadow.axis = Vector3.AXIS_Y
-	shadow.position.y = 0.02
-	shadow.shaded = false
-	add_child(shadow)
+	add_child(Visual.blob_shadow(0.4))
 
 	sprite = AnimatedSprite3D.new()
 	sprite.sprite_frames = _load_frames(config.sprite)
-	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sprite.pixel_size = 1.0 / 16.0
-	sprite.shaded = false
-	var sy := PixelCamera.default_billboard_scale()
-	sprite.scale = Vector3(1, sy, 1)
-	sprite.position.y = (config.size / 2.0 - 3.0) / 16.0 * sy
+	Visual.setup_sprite(sprite, int(config.size), 3)
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
 	sprite.play("idle_down")

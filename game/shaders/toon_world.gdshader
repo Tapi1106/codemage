@@ -1,0 +1,71 @@
+shader_type spatial;
+// Low-poly svět (D-021): barva z vrcholů × jemná pixelová zrnitost ve světových souřadnicích,
+// měkké toon stínování (3 tóny) s teplým nádechem ve stínu.
+render_mode specular_disabled;
+
+uniform vec4 tint : source_color = vec4(1.0);
+uniform sampler2D noise : filter_nearest, repeat_enable;
+uniform float noise_strength = 0.10;
+uniform float noise_scale = 7.0;        // kolik „zrn“ na jednotku
+uniform int pattern = 0;                // 0 nic, 1 dlaždice, 2 prkna, 3 voda
+uniform vec4 line_color : source_color = vec4(0.0, 0.0, 0.0, 0.18);
+uniform vec3 shadow_tint : source_color = vec3(0.55, 0.45, 0.75);
+
+global uniform vec3 player_pos;
+global uniform vec3 camera_pos;
+uniform bool occlusion_fade = true;
+
+varying vec3 world_pos;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	// průhled: objekty mezi kamerou a hráčem se prořídí šachovnicovým ditheringem
+	// stínový průchod směrového světla má ortogonální projekci – tam neprořeďovat (jinak „děravé“ stíny)
+	bool shadow_pass = PROJECTION_MATRIX[3][3] > 0.5;
+	if (occlusion_fade && !shadow_pass && world_pos.y > 0.12) {
+		vec3 a = camera_pos;
+		vec3 b = player_pos + vec3(0.0, 0.7, 0.0);
+		vec3 ab = b - a;
+		float t = clamp(dot(world_pos - a, ab) / dot(ab, ab), 0.0, 1.0);
+		float d = length(world_pos - (a + ab * t));
+		float near_cam = length(world_pos - camera_pos);
+		if ((t < 0.9 && d < 1.8) || near_cam < 5.0) {
+			ivec2 fc = ivec2(FRAGCOORD.xy) / 2;
+			if ((fc.x + fc.y) % 2 == 0) {
+				discard;
+			}
+		}
+	}
+	vec3 base = COLOR.rgb * tint.rgb;
+	vec2 wp = world_pos.xz;
+	if (abs(NORMAL.y) < 0.5) {
+		wp = vec2(world_pos.x + world_pos.z, world_pos.y);
+	}
+	float n = texture(noise, wp * noise_scale / 32.0).r - 0.5;
+	base *= 1.0 + n * noise_strength * 2.0;
+	if (pattern == 1) {
+		vec2 f = fract(world_pos.xz * 1.0);
+		float l = step(f.x, 0.04) + step(f.y, 0.04);
+		base = mix(base, line_color.rgb, clamp(l, 0.0, 1.0) * line_color.a);
+	} else if (pattern == 2) {
+		float f = fract(world_pos.z * 4.0);
+		base = mix(base, line_color.rgb, step(f, 0.08) * line_color.a);
+	} else if (pattern == 3) {
+		float w = sin(world_pos.x * 3.0 + TIME * 1.5) * sin(world_pos.z * 2.3 - TIME * 1.1);
+		base = mix(base, vec3(0.75, 0.95, 1.0), smoothstep(0.82, 0.9, w) * 0.6);
+	}
+	ALBEDO = base;
+	ROUGHNESS = 1.0;
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	// měkké tóny: plné světlo / polostín / stín (s krátkými přechody)
+	float lvl = smoothstep(0.0, 0.08, ndl) * 0.55 + smoothstep(0.45, 0.55, ndl) * 0.45;
+	float shadow = ATTENUATION;
+	vec3 lit = LIGHT_COLOR * lvl * shadow;
+	DIFFUSE_LIGHT += lit * 0.62;
+}

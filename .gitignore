@@ -29,3 +29,9 @@ Thumbs.db
 .idea/
 *.swp
 gdextension/*.log
+
+# referenční obrázky jiné hry (autorská práva) – jen lokálně
+docs/reference/*.jpg
+docs/reference/screenshots/
+docs/reference/trailer/
+docs/screenshots/style_compare.png

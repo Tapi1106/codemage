@@ -18,10 +18,10 @@ from common import ASSETS  # noqa: E402
 from palette import check_image  # noqa: E402
 
 # pořadí: paleta a textury první
-MODULES = ["tiles", "characters", "enemies", "effects"]
-OPTIONAL = ["icons", "ui", "font", "models", "audio"]
+MODULES = ["tiles", "characters", "enemies", "effects", "models", "font"]
+OPTIONAL = ["icons", "ui", "audio"]
 # soubory, které záměrně obsahují poloprůhlednost / barvy mimo paletu
-PALETTE_EXEMPT = {"textures/shadow.png"}
+PALETTE_EXEMPT = {"textures/shadow.png", "textures/noise.png", "fonts/codemage_pixel.png"}
 
 
 def main(argv: list[str]) -> int:

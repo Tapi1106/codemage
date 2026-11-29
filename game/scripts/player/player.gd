@@ -24,7 +24,7 @@ var _shield_sprite: Sprite3D
 @export var dash_cooldown := 0.6
 @export var character := "player"
 
-var camera: PixelCamera
+var camera: FollowCamera
 var sprite: AnimatedSprite3D
 var facing := "down"          ## down | up | side
 var facing_left := false
@@ -35,7 +35,6 @@ var _dash_left := 0.0
 var _dash_cd := 0.0
 var _dash_dir := Vector3.ZERO
 var _visual_root: Node3D
-const SPRITE_PIXEL := 1.0 / 16.0
 
 
 func _ready() -> void:
@@ -53,25 +52,12 @@ func _ready() -> void:
 	_visual_root.name = "Visual"
 	add_child(_visual_root)
 
-	var shadow := Sprite3D.new()
-	shadow.name = "Shadow"
-	shadow.texture = load("res://assets/textures/shadow.png")
-	shadow.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shadow.pixel_size = SPRITE_PIXEL
-	shadow.axis = Vector3.AXIS_Y
-	shadow.position.y = 0.02
-	shadow.shaded = false
-	shadow.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-	_visual_root.add_child(shadow)
+	_visual_root.add_child(Visual.blob_shadow(0.42))
 
 	sprite = AnimatedSprite3D.new()
 	sprite.name = "Sprite"
 	sprite.sprite_frames = CharacterFrames.load_frames(character)
-	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sprite.pixel_size = SPRITE_PIXEL
-	sprite.shaded = false
+	Visual.setup_sprite(sprite, 48, 2)
 	sprite.animation_finished.connect(_on_animation_finished)
 	_visual_root.add_child(sprite)
 	_apply_billboard_scale()
@@ -82,9 +68,9 @@ func _ready() -> void:
 	_shield_sprite.hframes = 4
 	_shield_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_shield_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_shield_sprite.pixel_size = SPRITE_PIXEL * 1.2
+	_shield_sprite.pixel_size = Visual.SPRITE_PIXEL * 2.0
 	_shield_sprite.shaded = false
-	_shield_sprite.position.y = 0.9
+	_shield_sprite.position.y = 0.75
 	_shield_sprite.visible = false
 	_visual_root.add_child(_shield_sprite)
 
@@ -99,13 +85,10 @@ func _ready() -> void:
 
 
 func _apply_billboard_scale() -> void:
-	var sy := camera.billboard_y_scale() if camera else PixelCamera.default_billboard_scale()
-	sprite.scale = Vector3(1.0, sy, 1.0)
-	# nohy postavy (2 px nad spodkem 32px snímku) stojí na zemi
-	sprite.position.y = 14.0 * SPRITE_PIXEL * sy
+	Visual.setup_sprite(sprite, 48, 2)
 
 
-func set_camera(cam: PixelCamera) -> void:
+func set_camera(cam: FollowCamera) -> void:
 	camera = cam
 	if sprite:
 		_apply_billboard_scale()
@@ -200,18 +183,6 @@ func _on_animation_finished() -> void:
 	_update_animation()
 
 
-func _process(_delta: float) -> void:
-	_snap_visual()
-
-
-## Vizuál přichycený k mřížce pixelů kamery – sprite se při pohybu nevlní.
-func _snap_visual() -> void:
-	if not camera or not camera.snap_enabled:
-		_visual_root.position = Vector3.ZERO
-		return
-	var b := camera.global_transform.basis
-	var snapped := camera.snap_to_texels(global_position, b)
-	_visual_root.global_position = snapped
 
 
 # ---------------------------------------------------------------- staty a akce kouzel

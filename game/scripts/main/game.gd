@@ -2,14 +2,18 @@ extends Node
 ## Hlavní herní scéna: svět v nízkém rozlišení + UI v nativním rozlišení.
 
 @export var map_path := "res://data/maps/test_map.txt"
-@export var ambient_energy := 0.25
-@export var sun_energy := 1.15
-@export var sun_color := Color("#f4f1ea")
+## Nálada scény (D-021): „zlatá hodina“ ve dne, noc v aréně bosse.
+@export var ambient_energy := 0.26
+@export var ambient_color := Color("#7a6e98")
+@export var sun_energy := 0.95
+@export var sun_color := Color("#ffd29a")
+@export var fog_color := Color("#a8643c")
+@export var fog_density := 0.035
 
-var pixel_view: PixelViewport
+var root3d: Node3D
 var world: GridWorld
 var player: Player
-var camera: PixelCamera
+var camera: FollowCamera
 var ui: CanvasLayer
 var hud: Hud
 var spell_editor: SpellEditor
@@ -21,18 +25,15 @@ var boss_bar: ProgressBar
 
 
 func _ready() -> void:
-	pixel_view = PixelViewport.new()
-	pixel_view.name = "PixelView"
-	add_child(pixel_view)
-
-	var root3d := Node3D.new()
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	root3d = Node3D.new()
 	root3d.name = "World3D"
-	pixel_view.viewport.add_child(root3d)
+	add_child(root3d)
 	_build_environment(root3d)
 
 	world = GridWorld.new()
 	world.name = "Grid"
-	world.torch_energy = 0.6 if ambient_energy >= 0.2 else 2.2
+	world.torch_energy = 0.9 if sun_energy >= 0.8 else 2.6
 	world.load_file(map_path)
 	root3d.add_child(world)
 
@@ -41,18 +42,13 @@ func _ready() -> void:
 	player.position = world.player_start + Vector3(0, 0.05, 0)
 	root3d.add_child(player)
 
-	camera = PixelCamera.new()
+	camera = FollowCamera.new()
 	camera.name = "Camera"
 	camera.target = player
-	camera.render_height = pixel_view.base_size.y
-	if "--perspective" in OS.get_cmdline_user_args():
-		camera.use_orthogonal = false
-	if "--no-snap" in OS.get_cmdline_user_args():
-		camera.snap_enabled = false
 	root3d.add_child(camera)
 	camera.current = true
+	camera.snap_to_target()
 	player.set_camera(camera)
-	pixel_view.camera = camera
 
 	for sp in world.spawns:
 		spawn_enemy(sp.kind, sp.pos)
@@ -61,6 +57,17 @@ func _ready() -> void:
 		boss.name = "Boss"
 		boss.position = world.boss_spawn + Vector3(0, 0.05, 0)
 		root3d.add_child(boss)
+
+	var vignette_layer := CanvasLayer.new()
+	vignette_layer.layer = 0
+	add_child(vignette_layer)
+	var vignette := ColorRect.new()
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var vm := ShaderMaterial.new()
+	vm.shader = load("res://shaders/vignette.gdshader")
+	vignette.material = vm
+	vignette_layer.add_child(vignette)
 
 	ui = CanvasLayer.new()
 	ui.name = "UI"
@@ -119,25 +126,39 @@ func spawn_enemy(kind: String, pos: Vector3) -> Enemy:
 	return e
 
 
-func _build_environment(root3d: Node3D) -> void:
+func _build_environment(parent: Node3D) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#0d0b14")
+	env.background_color = fog_color
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#8a86a3")
+	env.ambient_light_color = ambient_color
 	env.ambient_light_energy = ambient_energy
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.92
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = fog_color
+	env.fog_density = fog_density
+	env.fog_sky_affect = 1.0
+	env.glow_enabled = true
+	env.glow_intensity = 0.2
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.6
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.15
+	env.adjustment_contrast = 1.12
 	var we := WorldEnvironment.new()
 	we.environment = env
-	root3d.add_child(we)
+	parent.add_child(we)
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-48, -40, 0)
+	sun.rotation_degrees = Vector3(-32, -48, 0)
 	sun.light_color = sun_color
 	sun.light_energy = sun_energy
-	sun.shadow_enabled = not ("--no-shadows" in OS.get_cmdline_user_args())
+	sun.shadow_enabled = true
+	sun.shadow_opacity = 0.85
+	sun.shadow_blur = 1.5
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 30.0
-	sun.shadow_blur = 0.0
-	root3d.add_child(sun)
+	parent.add_child(sun)

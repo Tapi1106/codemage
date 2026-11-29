@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from common import blank, flash, outline, out, recolor, sheet
 from palette import c
 
-FRAME = 32
+FRAME = 48
 DIRECTIONS = ["down", "up", "side"]
 
 
@@ -59,138 +59,151 @@ def _px(img: Image.Image, x: int, y: int, color: str) -> None:
 
 
 def _draw_hat(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, direction: str, top: int, cx: int) -> None:
-    """Klobouk; top = horní řádek hlavy."""
+    """Klobouk; top = horní řádek hlavy (48px postava)."""
     if look.hat == "none":
         return
     if look.hat == "hood":
-        _poly(d, [(cx - 6, top + 6), (cx - 5, top - 1), (cx, top - 3), (cx + 5, top - 1), (cx + 6, top + 6)], look.hat_color)
-        _rect(d, cx + 3, top, cx + 5, top + 5, look.hat_shade)
+        _poly(d, [(cx - 10, top + 10), (cx - 9, top - 1), (cx, top - 4), (cx + 9, top - 1), (cx + 10, top + 10)], look.hat_color)
+        _rect(d, cx + 5, top, cx + 9, top + 9, look.hat_shade)
         return
     if look.hat == "cap":
-        _rect(d, cx - 5, top - 2, cx + 4, top + 1, look.hat_color)
-        _rect(d, cx + 1, top - 2, cx + 4, top + 1, look.hat_shade)
-        if direction != "up":
-            _rect(d, cx - 5 if direction == "down" else cx, top + 1, cx + 4 if direction == "down" else cx + 6, top + 1, look.hat_shade)
+        _rect(d, cx - 9, top - 3, cx + 8, top + 2, look.hat_color)
+        _rect(d, cx + 3, top - 3, cx + 8, top + 2, look.hat_shade)
+        if direction == "down":
+            _rect(d, cx - 10, top + 2, cx + 9, top + 3, look.hat_shade)
+        elif direction == "side":
+            _rect(d, cx, top + 2, cx + 12, top + 3, look.hat_shade)
         return
-    brim_y = top + 1
+    brim = top + 2
     if direction == "side":
-        # čarodějný klobouk z profilu – špička ohnutá dozadu (doleva)
-        _rect(d, cx - 7, brim_y, cx + 6, brim_y + 1, look.hat_color)
-        _rect(d, cx - 7, brim_y + 1, cx + 6, brim_y + 1, look.hat_shade)
-        _poly(d, [(cx - 4, brim_y), (cx + 3, brim_y), (cx, brim_y - 6), (cx - 4, brim_y - 8), (cx - 6, brim_y - 7)], look.hat_color)
-        _poly(d, [(cx, brim_y), (cx + 3, brim_y), (cx, brim_y - 6)], look.hat_shade)
-        _rect(d, cx - 4, brim_y - 1, cx + 2, brim_y - 1, look.hat_band)
+        _rect(d, cx - 12, brim, cx + 11, brim + 2, look.hat_color)
+        _rect(d, cx - 12, brim + 2, cx + 11, brim + 2, look.hat_shade)
+        _poly(d, [(cx - 7, brim), (cx + 6, brim), (cx + 1, brim - 10), (cx - 6, brim - 14), (cx - 10, brim - 12), (cx - 6, brim - 9)], look.hat_color)
+        _poly(d, [(cx + 1, brim), (cx + 6, brim), (cx + 1, brim - 10)], look.hat_shade)
+        _rect(d, cx - 7, brim - 2, cx + 5, brim - 1, look.hat_band)
         return
-    # zepředu / zezadu
-    _rect(d, cx - 8, brim_y, cx + 7, brim_y + 1, look.hat_color)
-    _rect(d, cx - 8, brim_y + 1, cx + 7, brim_y + 1, look.hat_shade)
-    _poly(d, [(cx - 5, brim_y), (cx + 4, brim_y), (cx + 1, brim_y - 6), (cx + 4, brim_y - 9), (cx - 1, brim_y - 7)], look.hat_color)
-    _poly(d, [(cx, brim_y), (cx + 4, brim_y), (cx + 1, brim_y - 6)], look.hat_shade)
-    _rect(d, cx - 5, brim_y - 1, cx + 4, brim_y - 1, look.hat_band)
+    _rect(d, cx - 13, brim, cx + 12, brim + 2, look.hat_color)
+    _rect(d, cx - 13, brim + 2, cx + 12, brim + 2, look.hat_shade)
+    _poly(d, [(cx - 8, brim), (cx + 7, brim), (cx + 2, brim - 10), (cx + 7, brim - 15), (cx - 1, brim - 12)], look.hat_color)
+    _poly(d, [(cx + 1, brim), (cx + 7, brim), (cx + 2, brim - 10)], look.hat_shade)
+    _rect(d, cx - 8, brim - 2, cx + 6, brim - 1, look.hat_band)
     if direction == "down":
-        _px(img, cx - 2, brim_y - 3, "yellow")   # hvězdička na klobouku
+        for dx, dy in [(-3, -6), (-4, -5), (-2, -5), (-3, -4)]:
+            _px(img, cx + dx, brim + dy, "yellow")
 
 
 def _draw_staff(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, x: int, hand_y: int, pose: Pose) -> None:
     if not look.staff:
         return
-    top = hand_y - 14 - (3 if pose.cast >= 1 else 0)
-    bottom = hand_y + 6 - (3 if pose.cast >= 1 else 0)
-    _rect(d, x, top, x, bottom, "bark")
-    _rect(d, x, top + 2, x, top + 2, "clay")
-    gem_color = "white" if pose.cast >= 3 else look.gem
-    _rect(d, x - 1, top - 2, x + 1, top - 1, gem_color)
-    _px(img, x, top - 3, gem_color)
+    lift = 5 if pose.cast >= 1 else 0
+    top = hand_y - 24 - lift
+    bottom = hand_y + 9 - lift
+    _rect(d, x, top, x + 1, bottom, "bark")
+    _rect(d, x, top + 3, x + 1, top + 4, "clay")
+    gem = "white" if pose.cast >= 3 else look.gem
+    _rect(d, x - 2, top - 4, x + 3, top - 1, gem)
+    _rect(d, x - 1, top - 5, x + 2, top - 5, gem)
+    _px(img, x - 1, top - 3, "white")
     if pose.cast >= 2:
-        _px(img, x - 2, top - 2, "ice")
-        _px(img, x + 2, top - 2, "ice")
+        for dx, dy in [(-4, -3), (5, -3), (0, -8)]:
+            _px(img, x + dx, top + dy, "ice")
     if pose.cast >= 3:
-        for dx, dy in [(-3, -2), (3, -2), (0, -5), (-2, -4), (2, -4)]:
+        for dx, dy in [(-6, -3), (7, -3), (0, -10), (-4, -8), (5, -8), (-6, 1), (7, 1)]:
             _px(img, x + dx, top + dy, "yellow")
 
 
 def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
     img = blank(FRAME, FRAME)
     d = ImageDraw.Draw(img)
-    cx = 16 + pose.lean
+    cx = 24 + pose.lean
     b = pose.bob
-    feet_y = 29
+    feet = 45
 
     # --- nohy / boty
     if direction == "side":
-        front = 2 * pose.step
-        _rect(d, cx - 2 + front, feet_y - 1, cx + 1 + front, feet_y, look.boots)
-        _rect(d, cx - 2 - front, feet_y - 1, cx + 0 - front, feet_y, "black")
+        f = 3 * pose.step
+        _rect(d, cx - 3 + f, feet - 2, cx + 2 + f, feet, look.boots)
+        _rect(d, cx - 3 - f, feet - 2, cx + 1 - f, feet, "black")
     else:
-        ly = feet_y - (1 if pose.step < 0 else 0)
-        ry = feet_y - (1 if pose.step > 0 else 0)
-        _rect(d, cx - 4, ly - 1, cx - 2, ly, look.boots)
-        _rect(d, cx + 1, ry - 1, cx + 3, ry, look.boots)
+        ly = feet - (2 if pose.step < 0 else 0)
+        ry = feet - (2 if pose.step > 0 else 0)
+        _rect(d, cx - 6, ly - 2, cx - 2, ly, look.boots)
+        _rect(d, cx + 1, ry - 2, cx + 5, ry, look.boots)
 
-    # --- róba
-    shoulder_y = 15 + b
-    hem_y = 27
+    # --- róba (krátké „chibi“ tělo)
+    sh = 27 + b
+    hem = 42
     if direction == "side":
-        _poly(d, [(cx - 3, shoulder_y), (cx + 3, shoulder_y), (cx + 5, hem_y), (cx - 5, hem_y)], look.robe)
-        _poly(d, [(cx - 3, shoulder_y), (cx - 1, shoulder_y), (cx - 2, hem_y), (cx - 5, hem_y)], look.robe_shade)
-        _rect(d, cx - 5, hem_y, cx + 5, hem_y, look.trim)
-        _rect(d, cx - 3, 20 + b, cx + 4, 20 + b, look.trim)
+        _poly(d, [(cx - 5, sh), (cx + 4, sh), (cx + 7, hem), (cx - 7, hem)], look.robe)
+        _poly(d, [(cx - 5, sh), (cx - 2, sh), (cx - 3, hem), (cx - 7, hem)], look.robe_shade)
+        _rect(d, cx - 7, hem - 1, cx + 7, hem, look.trim)
+        _rect(d, cx - 5, 33 + b, cx + 5, 34 + b, look.trim)
     else:
-        _poly(d, [(cx - 5, shoulder_y), (cx + 4, shoulder_y), (cx + 7, hem_y), (cx - 8, hem_y)], look.robe)
-        _poly(d, [(cx + 1, shoulder_y), (cx + 4, shoulder_y), (cx + 7, hem_y), (cx + 2, hem_y)], look.robe_shade)
-        _poly(d, [(cx - 5, shoulder_y), (cx - 4, shoulder_y), (cx - 7, hem_y), (cx - 8, hem_y)], look.robe_light)
-        _rect(d, cx - 8, hem_y, cx + 7, hem_y, look.trim)
-        _rect(d, cx - 5, 20 + b, cx + 4, 20 + b, look.trim)
+        _poly(d, [(cx - 7, sh), (cx + 6, sh), (cx + 10, hem), (cx - 11, hem)], look.robe)
+        _poly(d, [(cx + 2, sh), (cx + 6, sh), (cx + 10, hem), (cx + 3, hem)], look.robe_shade)
+        _poly(d, [(cx - 7, sh), (cx - 5, sh), (cx - 9, hem), (cx - 11, hem)], look.robe_light)
+        _rect(d, cx - 11, hem - 1, cx + 10, hem, look.trim)
+        _rect(d, cx - 7, 33 + b, cx + 6, 34 + b, look.trim)
         if direction == "down":
-            _rect(d, cx - 1, shoulder_y + 1, cx, 19 + b, look.trim)   # lem uprostřed
+            _rect(d, cx - 1, sh + 1, cx, 32 + b, look.trim)
+            _rect(d, cx - 2, 33 + b, cx + 1, 34 + b, "yellow")      # přezka
 
-    # --- hlava
-    head_top = 7 + b
+    # --- velká hlava
+    ht = 11 + b
     if direction == "side":
-        _rect(d, cx - 3, head_top + 2, cx + 3, head_top + 7, look.skin)
-        _rect(d, cx - 3, head_top + 2, cx - 1, head_top + 7, look.hair)
-        _px(img, cx + 4, head_top + 5, look.skin)          # nos
-        _px(img, cx + 2, head_top + 4, "black")             # oko
-        _px(img, cx - 2, head_top + 7, look.skin_shade)
+        _rect(d, cx - 6, ht + 2, cx + 6, ht + 15, look.skin)
+        _rect(d, cx - 6, ht + 2, cx - 2, ht + 13, look.hair)
+        _rect(d, cx + 7, ht + 9, cx + 7, ht + 10, look.skin)        # nos
+        _rect(d, cx + 3, ht + 7, cx + 4, ht + 9, "black")           # oko
+        _px(img, cx + 3, ht + 7, "white")
+        _rect(d, cx + 1, ht + 11, cx + 2, ht + 11, "pink")
+        _rect(d, cx - 1, ht + 13, cx + 6, ht + 15, look.skin_shade)
     else:
-        _rect(d, cx - 4, head_top + 2, cx + 3, head_top + 7, look.skin)
-        _rect(d, cx + 2, head_top + 2, cx + 3, head_top + 7, look.skin_shade)
+        _rect(d, cx - 8, ht + 2, cx + 7, ht + 15, look.skin)
+        _rect(d, cx + 4, ht + 2, cx + 7, ht + 15, look.skin_shade)
+        _rect(d, cx - 8, ht + 14, cx + 7, ht + 15, look.skin_shade)
         if direction == "down":
-            _rect(d, cx - 4, head_top + 2, cx - 4, head_top + 5, look.hair)
-            _rect(d, cx + 3, head_top + 2, cx + 3, head_top + 5, look.hair)
-            _px(img, cx - 2, head_top + 4, "black")
-            _px(img, cx + 1, head_top + 4, "black")
-            _px(img, cx - 3, head_top + 6, "pink")
-            _px(img, cx + 2, head_top + 6, "pink")
+            _rect(d, cx - 8, ht + 2, cx - 7, ht + 10, look.hair)
+            _rect(d, cx + 6, ht + 2, cx + 7, ht + 10, look.hair)
+            _rect(d, cx - 6, ht + 3, cx + 5, ht + 4, look.hair)     # ofina
+            for ex in (cx - 5, cx + 2):                             # velké oči
+                _rect(d, ex, ht + 7, ex + 2, ht + 10, "black")
+                _px(img, ex, ht + 7, "white")
+                _px(img, ex + 1, ht + 7, "white")
+            _rect(d, cx - 7, ht + 11, cx - 6, ht + 11, "pink")
+            _rect(d, cx + 5, ht + 11, cx + 6, ht + 11, "pink")
+            _rect(d, cx - 1, ht + 12, cx + 1, ht + 12, "clay")      # pusa
         else:
-            _rect(d, cx - 4, head_top + 2, cx + 3, head_top + 7, look.hair)
+            _rect(d, cx - 8, ht + 2, cx + 7, ht + 15, look.hair)
+            _rect(d, cx + 3, ht + 2, cx + 7, ht + 15, "umber" if look.hair != "umber" else "black")
     if look.beard and direction != "up":
         if direction == "side":
-            _poly(d, [(cx, head_top + 6), (cx + 3, head_top + 6), (cx + 1, head_top + 11)], look.beard)
+            _poly(d, [(cx, ht + 12), (cx + 6, ht + 12), (cx + 2, ht + 21)], look.beard)
         else:
-            _poly(d, [(cx - 4, head_top + 6), (cx + 3, head_top + 6), (cx - 1, head_top + 12)], look.beard)
+            _poly(d, [(cx - 7, ht + 12), (cx + 6, ht + 12), (cx - 1, ht + 22)], look.beard)
+            _rect(d, cx - 3, ht + 12, cx + 2, ht + 12, "clay")
 
     # --- ruce a hůl
-    hand_y = 22 + b
+    hand = 37 + b
     if direction == "side":
-        arm_x = cx + 2 + (2 if pose.cast >= 2 else 0)
-        arm_y = hand_y - (4 if pose.cast >= 1 else 0)
-        _rect(d, cx, shoulder_y + 1, arm_x, arm_y - 1, look.robe_light)
-        _rect(d, arm_x, arm_y, arm_x + 1, arm_y + 1, look.skin)
-        _draw_staff(img, d, look, arm_x + 1, arm_y, pose)
+        ax = cx + 3 + (3 if pose.cast >= 2 else 0)
+        ay = hand - (6 if pose.cast >= 1 else 0)
+        _rect(d, cx, sh + 1, ax, ay - 1, look.robe_light)
+        _rect(d, ax, ay, ax + 2, ay + 2, look.skin)
+        _draw_staff(img, d, look, ax + 1, ay, pose)
     else:
-        staff_side = 1 if direction == "down" else -1   # hůl v pravé ruce (zezadu vlevo)
-        raise_y = 4 if pose.cast >= 1 else 0
-        lx, rx = cx - 7, cx + 5
-        _rect(d, lx, shoulder_y + 1, lx + 1, hand_y - 1, look.robe if staff_side > 0 else look.robe_shade)
-        _rect(d, rx, shoulder_y + 1, rx + 1, hand_y - 1, look.robe_shade if staff_side > 0 else look.robe)
-        sx = rx + 1 if staff_side > 0 else lx
-        free_x = lx if staff_side > 0 else rx
-        _rect(d, free_x, hand_y, free_x + 1, hand_y + 1, look.skin)
-        _rect(d, sx - (1 if staff_side > 0 else 0), hand_y - raise_y, sx + (0 if staff_side > 0 else 1), hand_y + 1 - raise_y, look.skin)
-        _draw_staff(img, d, look, sx + staff_side, hand_y - raise_y, pose)
+        side = 1 if direction == "down" else -1
+        lift = 6 if pose.cast >= 1 else 0
+        lx, rx = cx - 11, cx + 8
+        _rect(d, lx, sh + 1, lx + 3, hand - 1, look.robe if side > 0 else look.robe_shade)
+        _rect(d, rx, sh + 1, rx + 3, hand - 1, look.robe_shade if side > 0 else look.robe)
+        free = lx if side > 0 else rx
+        _rect(d, free, hand, free + 3, hand + 2, look.skin)
+        sx = rx + 1 if side > 0 else lx
+        _rect(d, sx, hand - lift, sx + 3, hand + 2 - lift, look.skin)
+        _draw_staff(img, d, look, sx + (2 if side > 0 else -1), hand - lift, pose)
 
-    _draw_hat(img, d, look, direction, head_top, cx)
+    _draw_hat(img, d, look, direction, ht, cx)
     return outline(img, "black")
 
 
@@ -198,20 +211,21 @@ def _death_frames(base: Image.Image, look: Look) -> list[Image.Image]:
     frames = []
     for scale in (0.8, 0.55, 0.35):
         h = max(1, int(FRAME * scale))
-        squashed = base.resize((FRAME + int((1 - scale) * 8), h), Image.NEAREST)
+        squashed = base.resize((FRAME + int((1 - scale) * 12), h), Image.NEAREST)
         f = blank(FRAME, FRAME)
         f.alpha_composite(squashed.crop((0, 0, min(FRAME, squashed.width), h)), (0, FRAME - h - 1))
         frames.append(f)
     # hromádka róby s kloboukem
     pile = blank(FRAME, FRAME)
     d = ImageDraw.Draw(pile)
-    d.ellipse([7, 25, 25, 30], fill=c(look.robe))
-    d.ellipse([12, 26, 25, 30], fill=c(look.robe_shade))
+    d.ellipse([10, 38, 38, 46], fill=c(look.robe))
+    d.ellipse([18, 39, 38, 46], fill=c(look.robe_shade))
     if look.hat == "wizard":
-        _poly(d, [(14, 26), (22, 26), (20, 19), (24, 17)], look.hat_color)
+        _poly(d, [(20, 39), (33, 39), (30, 28), (36, 25)], look.hat_color)
+        _rect(d, 20, 38, 33, 39, look.hat_band)
     if look.staff:
-        _rect(d, 4, 28, 13, 28, "bark")
-        _rect(d, 3, 27, 4, 28, look.gem)
+        _rect(d, 5, 43, 19, 44, "bark")
+        _rect(d, 3, 42, 6, 45, look.gem)
     frames.append(outline(pile, "black"))
     return frames
 

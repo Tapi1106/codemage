@@ -51,3 +51,16 @@ protože neověřovalo vizuální dojem hloubky.
 **Řešení:** viz Decisions D-020. **Prevence:** testy `test_perspective_camera_matches_plan`
 a `test_world_is_real_3d_with_tall_walls` hlídají projekci, úhel, FOV, výšku zdí, 3D stromy a světla;
 po každé vizuální změně porovnat screenshot se vzorem (`docs/screenshots/`).
+
+## Low-poly svět je bledý/„vyšisovaný“ (D-021)
+Barvy ve vrcholech byly zapsané v sRGB, ale shader i glTF je berou jako **lineární** → vše světlé a bez sytosti.
+Řešení: v `models.py` převod sRGB→lineární při zápisu `COLOR_0` (glTF spec), v GDScriptu `Color.srgb_to_linear()`
+před `SurfaceTool.set_color()`.
+
+## Průhled (dithering) dělal „děravé“ stíny
+`discard` ve fragment shaderu se uplatní i ve stínovém průchodu. Stínový průchod směrového světla
+má ortogonální projekci → `PROJECTION_MATRIX[3][3] > 0.5` = nediscardovat.
+
+## Referenční obrázky cizí hry
+Stažené ze Steam API (`appdetails`) a trailer přes ffmpeg z HLS. Jsou v `.gitignore` (autorská práva),
+slouží jen k lokálnímu porovnání stylu.

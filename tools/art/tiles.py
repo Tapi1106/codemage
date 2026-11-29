@@ -223,6 +223,16 @@ def shadow_blob() -> Image.Image:
     return img
 
 
+def noise_texture() -> Image.Image:
+    """Šedá šumová textura 32×32 pro jemnou zrnitost low-poly terénu (násobí barvu vrcholů)."""
+    rnd = random.Random(3)
+    img = Image.new("L", (32, 32))
+    for y in range(32):
+        for x in range(32):
+            img.putpixel((x, y), int(255 * (0.5 + 0.5 * rnd.choice([0.0, 0.0, 0.15, -0.15, 0.3, -0.25]))))
+    return img
+
+
 def build_all() -> list[str]:
     names = list(TILES)
     cols = 4
@@ -239,8 +249,9 @@ def build_all() -> list[str]:
     atlas.save(out("textures/tiles_atlas.png"))
     out("textures/tiles_atlas.json").write_text(json.dumps(meta, indent=2))
     shadow_blob().save(out("textures/shadow.png"))
+    noise_texture().save(out("textures/noise.png"))
     save_palette_png(out("palette.png"))
-    return ["textures/tiles_atlas.png", "textures/shadow.png", "palette.png"] + [f"textures/tiles/{n}.png" for n in names]
+    return ["textures/tiles_atlas.png", "textures/shadow.png", "textures/noise.png", "palette.png"] + [f"textures/tiles/{n}.png" for n in names]
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ func _ready() -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sprite.pixel_size = 1.0 / 16.0 * float(def.meta.projectile.get("scale", 1.5))
+	sprite.pixel_size = Visual.SPRITE_PIXEL * 2.5 * float(def.meta.projectile.get("scale", 1.5))
 	sprite.shaded = false
 	sprite.play(Projectile.ELEMENT_NAMES[element])
 	add_child(sprite)
@@ -49,7 +49,7 @@ func _ready() -> void:
 	aura.hframes = 4
 	aura.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	aura.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	aura.pixel_size = 1.0 / 16.0
+	aura.pixel_size = Visual.SPRITE_PIXEL * 2.0
 	aura.shaded = false
 	add_child(aura)
 	add_child(Fx.trail(6))

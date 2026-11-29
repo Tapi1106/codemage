@@ -1,4 +1,4 @@
-"""Pevná 32barevná paleta CodeMage. Všechny sprity, textury a UI používají jen tyto barvy."""
+"""Pevná 40barevná paleta CodeMage pro sprity, efekty a UI (3D svět má plynulé toon stínování – D-021)."""
 from __future__ import annotations
 
 from PIL import Image
@@ -20,9 +20,12 @@ COLORS: list[tuple[str, str]] = [
     ("plum", "#3b1f4f"), ("violet", "#6e3a8f"), ("orchid", "#a95bd1"), ("pink", "#e590e6"),
     # dřevo
     ("bark", "#57412f"),
+    # teplé tóny (styl „zlaté hodiny“, D-021)
+    ("navy", "#232a5c"), ("denim", "#3b4f9e"), ("teal", "#2f8f8a"), ("mint", "#8fe0c8"),
+    ("brick", "#b8462e"), ("salmon", "#f28c6b"), ("gold", "#e8b23a"), ("cream", "#fff0c8"),
 ]
 
-assert len(COLORS) == 32, len(COLORS)
+assert len(COLORS) == 40, len(COLORS)
 
 
 def hex_to_rgb(h: str) -> tuple[int, int, int]:
