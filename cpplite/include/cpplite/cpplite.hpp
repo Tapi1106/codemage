@@ -1,0 +1,130 @@
+#pragma once
+
+// cpplite – bezpečný interpret podmnožiny C++ pro hru CodeMage.
+//
+// Zdrojový kód → Lexer → Parser (AST) → Sémantická analýza → tree-walking interpret.
+// Nikdy se nespouští nativní kód; běh je omezený počtem kroků, hloubkou rekurze
+// a velikostí simulované haldy a je plně deterministický.
+
+#include "cpplite/value.hpp"
+#include "cpplite/version.hpp"
+
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace cpplite {
+
+enum class Language { Czech, English };
+
+enum class Severity { Error, Warning, Note };
+
+struct Diagnostic {
+    int line = 0;          // 1-based
+    int col = 0;           // 1-based, ve znacích (UTF-8 code points)
+    int length = 1;        // délka podtržení ve znacích
+    std::string message;
+    std::string hint;      // volitelná nápověda
+    std::string code;      // strojově čitelný kód, např. "missing_semicolon", "feature_locked.loops"
+    Severity severity = Severity::Error;
+};
+
+// Které prvky jazyka má hráč odemčené. Herní API (Mage, World, Enemy*, Spell, Vec2, ...)
+// je dostupné vždy – flagy zamykají jen konstrukce, které hráč tvoří sám (viz Decisions D-004).
+struct FeatureFlags {
+    bool conditions = false;  // fáze 2: if/else, switch, ?:
+    bool loops = false;       // fáze 3: for, while, do-while, break, continue
+    bool functions = false;   // fáze 4: vlastní funkce, přetěžování, rekurze, const
+    bool strings = false;     // fáze 5: std::string, char
+    bool arrays = false;      // fáze 5: pole, std::vector, range-based for
+    bool references = false;  // fáze 6: vlastní reference &
+    bool pointers = false;    // fáze 6: ukazatele, new/delete, nullptr, &x, *p
+    bool classes = false;     // fáze 7: struct, class, metody, dědičnost, virtual
+    bool templates = false;   // fáze 8: šablony funkcí
+    bool lambdas = false;     // fáze 8: lambdy, algoritmy (std::sort, std::find, std::count_if)
+
+    static FeatureFlags none() { return {}; }
+    static FeatureFlags all();
+    static FeatureFlags forPhase(int phase);  // 1..8, vše do dané fáze včetně
+};
+
+struct RunLimits {
+    int maxSteps = 100000;      // vyhodnocených uzlů na jedno spuštění
+    int maxDepth = 256;         // hloubka volání (rekurze)
+    int maxHeapBlocks = 1024;   // současně živých bloků na simulované haldě
+    std::uint64_t seed = 1;     // seed pro rand()
+};
+
+// Herní API – implementuje ho hostitel (Godot strana nebo testy).
+// fn má tvar "Typ.metoda" (např. "Mage.shoot", args[0] je objekt) nebo "funkce" (např. "wait").
+class HostApi {
+public:
+    virtual ~HostApi() = default;
+    virtual Value call(const std::string& fn, const std::vector<Value>& args) = 0;
+};
+
+// Hostitel může touto výjimkou ohlásit chybu volání (zobrazí se hráči jako chyba kouzla).
+class HostError : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
+namespace detail { struct CompiledProgram; }
+
+// Výsledek kompilace (AST + tabulky symbolů). Kopírování je levné (sdílená data).
+class Program {
+public:
+    static Program compile(const std::string& source, const FeatureFlags& flags,
+                           std::vector<Diagnostic>& out, Language language = Language::Czech);
+
+    bool ok() const;
+    bool hasFunction(const std::string& name) const;
+    Language language() const;
+
+    // Výchozí hodnota vestavěné struktury (Spell, Damage, Vec2, ...) – pro hostitele.
+    static Value makeStruct(const std::string& typeName);
+
+    const detail::CompiledProgram* impl() const { return impl_.get(); }
+
+private:
+    std::shared_ptr<const detail::CompiledProgram> impl_;
+};
+
+enum class RuntimeErrorKind {
+    None,
+    StepLimit,        // „Kouzlo se zacyklilo“
+    DepthLimit,       // příliš hluboká rekurze
+    HeapLimit,        // došla simulovaná paměť
+    Segfault,         // nullptr, dangling pointer, mimo pole
+    DivisionByZero,
+    MissingReturn,
+    HostFailure,
+    BadEntry,         // vstupní funkce neexistuje / špatné argumenty
+    InvalidProgram,   // program se nezkompiloval
+};
+
+struct RunResult {
+    Value returnValue;
+    std::vector<Diagnostic> errors;
+    int stepsUsed = 0;
+    RuntimeErrorKind error = RuntimeErrorKind::None;
+    std::vector<Value> refArgs;   // konečné hodnoty argumentů předaných referencí (např. Spell&)
+    std::string output;           // výstup print()
+    int leakedBlocks = 0;         // bloky na haldě, které nikdo neuvolnil (memory leak)
+
+    bool ok() const { return error == RuntimeErrorKind::None; }
+};
+
+RunResult run(const Program& program, const std::string& entry, std::vector<Value> args,
+              HostApi& host, const RunLimits& limits = {});
+
+// Počet příkazů (ne fyzických řádků) – pro limity řádků předmětů. Podpisy funkcí,
+// závorky a komentáře se nepočítají. Bez názvu funkce sečte všechny funkce programu.
+int countStatements(const Program& program);
+int countStatements(const Program& program, const std::string& function);
+
+// Počet změněných tokenů mezi dvěma verzemi kódu (Hack Points při hackování kouzel bossů).
+int tokenDiff(const std::string& before, const std::string& after);
+
+} // namespace cpplite
