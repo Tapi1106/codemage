@@ -1,16 +1,16 @@
 # CurrentState
 
-**Milník:** M5 hotovo + přestavba stylu D-021 hotová → probíhá: středověká tematika (požadavek uživatele)
+**Stav:** M0–M5 hotovo + styl D-021 + středověká tematika D-022 → další krok M6 (systémy hry)
 
 ## Hotovo
-- M0–M5 (interpret 197 testů, GDExtension, kouzla, boss + hackování)
-- Styl D-021 podle vzoru: nativní 3D, low-poly svět, „zlatá hodina“, mlha, toon, 48px sprity, průhled
-  - porovnání `docs/screenshots/style_compare.png` (lokálně), naše screenshoty `docs/screenshots/ours_*.png`
-- GUT: 57 testů zelených
+- M0–M5: interpret (197 testů), GDExtension, kouzla, boss + hackování
+- D-021 styl podle vzoru: nativní 3D, low-poly, zlatá hodina, mlha, toon, 48px sprity, průhled
+- D-022 středověk: 54 modelů, vesnice / les / nádvoří pevnosti (`village.tscn` = hlavní scéna, `forest.tscn`,
+  `boss_r1.tscn`), postavy a nepřátelé, UI pergamen/dřevo/železo/kniha, pixelový font, hudba + SFX + kroky
+- GUT: 63 testů zelených; screenshoty `docs/screenshots/medieval_*.png`
 
-## Probíhá
-- Středověká fantasy tematika: modely vesnice/přírody/opevnění/dungeonů/magie, regiony §7, postavy,
-  středověké UI (pergamen, dřevo, železo), hudba a zvuky
-
-## Neověřeno
-- Playtest bosse, Windows/CI (repo není na GitHubu), gamepad
+## Neověřeno / známé rezervy
+- Poslech hudby člověkem (ověřeny jen úrovně a frekvence), playtest bosse
+- Aréna bosse je hodně do fialova (noční nálada) – případně doladit
+- Windows/CI (repo není na GitHubu), gamepad
+- Regiony 3–9 zatím jen v PLAN §7 (obsah = M8)

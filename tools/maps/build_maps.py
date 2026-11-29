@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Generátor textových map regionů (game/data/maps/*.txt). Legenda viz scripts/world/grid_world.gd.
+
+Mapy se skládají z „razítek“ (domy 3×3 s půdorysem 'h', cesty, potoky…) – výsledek je čitelný text,
+který jde dál ručně upravovat.
+"""
+from __future__ import annotations
+
+import pathlib
+import random
+
+OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "data" / "maps"
+
+
+class Grid:
+    def __init__(self, w: int, h: int, fill: str = ".") -> None:
+        self.w, self.h = w, h
+        self.g = [[fill] * w for _ in range(h)]
+
+    def set(self, x: int, z: int, ch: str) -> None:
+        if 0 <= x < self.w and 0 <= z < self.h:
+            self.g[z][x] = ch
+
+    def get(self, x: int, z: int) -> str:
+        return self.g[z][x] if 0 <= x < self.w and 0 <= z < self.h else " "
+
+    def rect(self, x0: int, z0: int, x1: int, z1: int, ch: str) -> None:
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                self.set(x, z, ch)
+
+    def building(self, cx: int, cz: int, ch: str, size: int = 3) -> None:
+        r = size // 2
+        self.rect(cx - r, cz - r, cx + r, cz + r, "h")
+        self.set(cx, cz, ch)
+
+    def line(self, x0: int, z0: int, x1: int, z1: int, ch: str, width: int = 1) -> None:
+        steps = max(abs(x1 - x0), abs(z1 - z0)) or 1
+        for i in range(steps + 1):
+            x = round(x0 + (x1 - x0) * i / steps)
+            z = round(z0 + (z1 - z0) * i / steps)
+            for dx in range(width):
+                for dz in range(width):
+                    if self.get(x + dx, z + dz) not in "hHJVFK":
+                        self.set(x + dx, z + dz, ch)
+
+    def scatter(self, ch: str, count: int, rnd: random.Random, allowed: str = ".,", area=None) -> None:
+        x0, z0, x1, z1 = area or (0, 0, self.w - 1, self.h - 1)
+        placed = 0
+        tries = 0
+        while placed < count and tries < count * 50:
+            tries += 1
+            x, z = rnd.randint(x0, x1), rnd.randint(z0, z1)
+            if self.get(x, z) in allowed:
+                self.set(x, z, ch)
+                placed += 1
+
+    def save(self, name: str) -> None:
+        OUT.mkdir(parents=True, exist_ok=True)
+        text = "\n".join("".join(r) for r in self.g) + "\n"
+        (OUT / name).write_text(text, encoding="utf-8")
+        print(name, self.w, "x", self.h)
+
+
+def village() -> None:
+    """Region 1 – Vesnice Proměnných: tržiště se studnou, hostinec, kovárna, domy, potok s mostem."""
+    rnd = random.Random(1)
+    g = Grid(44, 32, ".")
+    for z in range(g.h):
+        for x in range(g.w):
+            if rnd.random() < 0.25:
+                g.set(x, z, ",")
+            elif rnd.random() < 0.04:
+                g.set(x, z, "*")
+    # okraj: les
+    for x in range(g.w):
+        for z in (0, 1):
+            g.set(x, z, rnd.choice("TYTkY"))
+    for z in range(g.h):
+        for x in (0, g.w - 1):
+            g.set(x, z, rnd.choice("TYk"))
+    for x in range(g.w):
+        g.set(x, g.h - 1, rnd.choice("k|r"))
+    # cesty
+    g.line(2, 16, 42, 16, "=", 2)
+    g.line(20, 2, 20, 30, "=", 2)
+    # potok – kde křižuje cestu, vznikne dřevěný most
+    for z in range(2, g.h - 1):
+        x = 33 + round(1.5 * __import__("math").sin(z / 3.0))
+        for dx in (0, 1):
+            g.set(x + dx, z, "B" if g.get(x + dx, z) == "=" else "~")
+    # tržiště (dlažba) se studnou a stánky
+    g.rect(14, 10, 27, 22, "c")
+    g.set(20, 16, "O")
+    for (x, z) in [(16, 12), (24, 12), (16, 20), (24, 20)]:
+        g.set(x, z, "M")
+    for (x, z, ch) in [(15, 14, "u"), (25, 14, "x"), (15, 18, "x"), (25, 18, "u"), (26, 18, "u"), (14, 20, "l"),
+                       (27, 12, "l"), (18, 22, "f"), (23, 10, "f")]:
+        g.set(x, z, ch)
+    # stavby
+    g.building(11, 12, "V")      # hostinec
+    g.building(11, 20, "F")      # kovárna
+    g.building(29, 12, "J")
+    g.building(29, 21, "H")
+    g.building(6, 6, "H")
+    g.building(14, 5, "J")
+    g.building(26, 5, "H")
+    g.building(6, 26, "J")
+    g.building(14, 27, "H")
+    g.building(26, 27, "J")
+    g.building(39, 8, "H")
+    g.building(39, 24, "J")
+    # obelisk (fast travel) a dekorace
+    g.set(36, 13, "o")
+    for (x, z, ch) in [(9, 22, "z"), (8, 15, "y"), (9, 9, "C"), (31, 17, "n"), (22, 23, "n"), (4, 13, "|"), (4, 14, "|"),
+                       (4, 15, "|"), (4, 18, "|"), (4, 19, "|"), (17, 7, "u"), (23, 25, "x"), (37, 26, "y")]:
+        g.set(x, z, ch)
+    g.scatter("T", 14, rnd, ".,", (2, 2, 41, 30))
+    g.scatter("k", 18, rnd, ".,", (2, 2, 41, 30))
+    g.scatter("r", 6, rnd, ".,", (2, 2, 41, 30))
+    # NPC a hráč
+    for (x, z, ch) in [(19, 14, "1"), (12, 22, "2"), (22, 18, "3"), (17, 13, "4"), (24, 21, "3"), (13, 14, "7")]:
+        g.set(x, z, ch)
+    g.set(21, 17, "@")
+    # slizové za potokem
+    for (x, z) in [(38, 15), (40, 18), (38, 20)]:
+        g.set(x, z, "S")
+    g.save("village.txt")
+
+
+def forest() -> None:
+    """Region 2 – Les Podmínek: hustý temný jehličnatý les, rozcestí, potok, runové kameny, vlci."""
+    rnd = random.Random(2)
+    g = Grid(40, 30, "d")
+    for z in range(g.h):
+        for x in range(g.w):
+            r = rnd.random()
+            if r < 0.42:
+                g.set(x, z, rnd.choice("YYYTk"))
+            elif r < 0.5:
+                g.set(x, z, ".")
+    # rozcestí: tři cesty se sbíhají na mýtině
+    g.rect(16, 12, 24, 19, ".")
+    g.line(20, 29, 20, 15, "=", 2)
+    g.line(20, 15, 3, 4, "=", 2)
+    g.line(21, 15, 37, 3, "=", 2)
+    g.line(21, 16, 39, 22, "=", 2)
+    # rozcestník = runový kámen uprostřed, kolem další
+    g.set(20, 14, "N")
+    for (x, z) in [(17, 13), (23, 18), (17, 18)]:
+        g.set(x, z, "N")
+    # potok s mosty
+    for x in range(g.w):
+        z = 23 + round(1.2 * __import__("math").sin(x / 4.0))
+        for dz in (0, 1):
+            if g.get(x, z + dz) == "=":
+                g.set(x, z + dz, "B")
+            else:
+                g.set(x, z + dz, "~")
+    g.scatter("R", 6, rnd, "d.")
+    g.scatter("L", 6, rnd, "d.")
+    g.scatter("X", 3, rnd, "d.", (2, 2, 37, 20))
+    g.scatter("r", 10, rnd, "d.")
+    g.set(18, 16, "o")
+    g.set(20, 27, "@")
+    for (x, z) in [(10, 9), (29, 8), (32, 18), (8, 16)]:
+        g.set(x, z, "v")
+    for (x, z) in [(26, 12), (13, 20)]:
+        g.set(x, z, "g")
+    g.save("forest.txt")
+
+
+def boss_arena() -> None:
+    """Aréna Strážce Typů: nádvoří staré pevnosti na okraji vesnice (hradby, věže, brána, pochodně)."""
+    g = Grid(21, 16, "s")
+    for z in range(g.h):
+        for x in range(g.w):
+            if (x + z) % 7 == 0:
+                g.set(x, z, "c")
+    for x in range(g.w):
+        g.set(x, 0, "#")
+        g.set(x, 1, "#")
+    for z in range(g.h):
+        g.set(0, z, "#")
+        g.set(g.w - 1, z, "#")
+    g.building(2, 2, "Q")
+    g.building(18, 2, "Q")
+    g.rect(9, 0, 11, 1, "#")
+    g.set(10, 1, "E")
+    g.set(9, 1, "#")
+    g.set(11, 1, "#")
+    for (x, z) in [(4, 5), (16, 5), (4, 11), (16, 11)]:
+        g.set(x, z, "I")
+    for (x, z) in [(7, 3), (13, 3), (2, 8), (18, 8), (2, 13), (18, 13)]:
+        g.set(x, z, "t")
+    for (x, z, ch) in [(3, 7, "N"), (17, 7, "N"), (6, 13, "x"), (14, 13, "u"), (1, 10, "W"), (19, 10, "W"),
+                       (8, 4, "r"), (12, 12, "r"), (15, 4, "f"), (5, 4, "f")]:
+        g.set(x, z, ch)
+    g.set(10, 5, "G")
+    g.set(10, 12, "@")
+    for x in range(g.w):
+        g.set(x, g.h - 1, "w")
+    g.save("boss_r1.txt")
+
+
+if __name__ == "__main__":
+    village()
+    forest()
+    boss_arena()

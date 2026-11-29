@@ -132,3 +132,24 @@ filmic tonemapping, MSAA 4×; vlastní pixelový font 5×7 s českou diakritikou
 **Porovnání:** `docs/screenshots/style_compare.png` (jen lokálně – obsahuje cizí screenshoty).
 **Nekopíruje se** nic z cizí hry: všechny modely, sprity a font jsou vlastní, generované skripty.
 PLAN §3 přepsán.
+
+## D-022 – Středověká fantasy tematika · 2026-11-29 · přijato
+**Kontext:** požadavek uživatele po dokončení stylu D-021; technický styl zůstává.
+**Rozhodnutí:**
+- `models.py`: skládání dílů (`merge` s rotací, `beam`, sedlová střecha po vrstvách) a 54 středověkých
+  modelů – hrázděné domy (došky/šindel), hostinec, kovárna, studna, stánky, ploty, vozy, sudy, bedny,
+  kupky sena, hranice dřeva, prapory, listnaté/podzimní/jehličnaté stromy, kameny, klády, dřevěný most,
+  hradby s cimbuřím, věž, brána s padací mříží, hrad, zdi a sloupy kobek, řetězy, pavučiny, sarkofág,
+  runové kameny, kompilační obelisk (fast travel), krystaly.
+- Stavitel úrovní: nová legenda (viz `grid_world.gd`), světla u objektů (výheň, lucerny, obelisk, krystaly),
+  podklad pod postavami se dědí ze sousedů, mosty se orientují podle toku potoka.
+- `tools/maps/build_maps.py` generuje mapy z „razítek“: `village.txt` (start, Region 1),
+  `forest.txt` (Region 2), `boss_r1.txt` (nádvoří pevnosti). Hlavní scéna = vesnice.
+- Postavy: mág v kápi, stařešina, kovář, vesničan, obchodník, mnich, rytíř, stráž; nepřátelé kostlivec,
+  skřet, bandita (4 směry), vlk (z boku, zrcadlení), golem, slizové. Zbraně: hůl, meč, kopí, sekera, kladivo, kniha.
+- UI: 9-slice pergamen/dřevo/železo/kožená kniha (`ui.py`), HUD s portrétem v železném kruhu,
+  editor = kouzelná kniha s tmavou stránkou a pixelovým monospace fontem.
+- Zvuk (`audio.py`): hudba vesnice (D dórská, 6/8), lesa (A moll s bordunem), bosse (E frygická + buben);
+  loutna = Karplus-Strong, flétna = sinus s vibratem; SFX kouzel/zásahů/hacku; kroky tráva/dlažba/dřevo/hlína.
+  `Audio` autoload (hudba ve smyčce, pool SFX).
+- PLAN §3 doplněn o tematiku, §7 přepsán (prostředí regionů, nepřátelé, NPC).

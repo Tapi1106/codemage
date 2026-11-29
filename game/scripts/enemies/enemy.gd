@@ -14,7 +14,19 @@ const KINDS := {
 		"sight": 6.0, "cooldown": 1.3, "size": 32, "name": "Modrý Slime", "xp": 14},
 	"bug": {"sprite": "bug", "hp": 22, "speed": 2.6, "weakness": 2, "damage": 6, "range": 0.8, "sight": 7.0,
 		"cooldown": 0.9, "size": 32, "name": "Bug", "xp": 12},
+	"wolf": {"sprite": "wolf", "hp": 28, "speed": 3.2, "weakness": 1, "damage": 7, "range": 1.0, "sight": 8.0,
+		"cooldown": 1.0, "size": 48, "name": "Vlk", "xp": 12, "side_view": true},
+	"skeleton": {"sprite": "enemy_skeleton", "hp": 34, "speed": 1.8, "weakness": 5, "damage": 9, "range": 1.0,
+		"sight": 7.0, "cooldown": 1.2, "size": 48, "name": "Kostlivec", "xp": 15, "humanoid": true},
+	"goblin": {"sprite": "enemy_goblin", "hp": 26, "speed": 2.4, "weakness": 2, "damage": 8, "range": 1.0,
+		"sight": 7.0, "cooldown": 1.0, "size": 48, "name": "Skřet", "xp": 12, "humanoid": true},
+	"bandit": {"sprite": "enemy_bandit", "hp": 38, "speed": 2.2, "weakness": 3, "damage": 10, "range": 1.0,
+		"sight": 7.0, "cooldown": 1.1, "size": 48, "name": "Bandita", "xp": 16, "humanoid": true},
+	"golem": {"sprite": "golem", "hp": 80, "speed": 1.0, "weakness": 2, "damage": 16, "range": 1.4, "sight": 6.0,
+		"cooldown": 1.8, "size": 64, "name": "Golem", "xp": 30, "scale": 1.3},
 }
+## humanoidní sprity mají animace postav: move → walk, attack → cast
+const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit": "hit", "death": "death"}
 
 @export var kind := "slime"
 
@@ -57,11 +69,11 @@ func _ready() -> void:
 	add_child(Visual.blob_shadow(0.4))
 
 	sprite = AnimatedSprite3D.new()
-	sprite.sprite_frames = _load_frames(config.sprite)
-	Visual.setup_sprite(sprite, int(config.size), 3)
+	sprite.sprite_frames = CharacterFrames.load_frames(config.sprite) if config.get("humanoid", false) else _load_frames(config.sprite)
+	Visual.setup_sprite(sprite, int(config.size), 2 if config.get("humanoid", false) else 3, float(config.get("scale", 1.0)))
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
-	sprite.play("idle_down")
+	_play("idle")
 
 
 static func _load_frames(sprite_name: String) -> SpriteFrames:
@@ -147,11 +159,26 @@ func _do_wander(delta: float) -> void:
 	_play("move" if _wander.length() > 0.1 else "idle")
 
 
+func _anim_name(anim: String) -> String:
+	if config.get("humanoid", false):
+		var dir := "down"
+		if absf(velocity.x) > absf(velocity.z) * 1.1:
+			dir = "side"
+			sprite.flip_h = velocity.x < 0.0
+		elif velocity.z < -0.1:
+			dir = "up"
+		return "%s_%s" % [HUMANOID_ANIMS[anim], dir]
+	if config.get("side_view", false) and absf(velocity.x) > 0.05:
+		sprite.flip_h = velocity.x < 0.0
+	return anim + "_down"
+
+
 func _play(anim: String) -> void:
-	if sprite.animation == "attack_down" and sprite.is_playing():
+	if sprite.animation.begins_with(_anim_name("attack").get_slice("_", 0)) and sprite.is_playing() and anim != "death" and anim != "hit":
 		return
-	if sprite.animation != anim + "_down":
-		sprite.play(anim + "_down")
+	var n := _anim_name(anim)
+	if sprite.animation != n:
+		sprite.play(n)
 
 
 ## Zásah kouzlem. Slabina = dvojnásobné poškození.
@@ -159,6 +186,7 @@ func take_hit(amount: int, element: int, _source: Node) -> int:
 	if state == State.DEAD:
 		return 0
 	var dmg := amount * (2 if element == weakness else 1)
+	Audio.play_sfx("hit", -3.0, 1.2 if element == weakness else 1.0)
 	hp = maxi(0, hp - dmg)
 	if hp <= 0:
 		_die()
@@ -167,7 +195,7 @@ func take_hit(amount: int, element: int, _source: Node) -> int:
 		_hurt_time = 0.2
 		if target:
 			velocity = (global_position - target.global_position).normalized() * 3.0
-		sprite.play("hit_down")
+		sprite.play(_anim_name("hit"))
 	return dmg
 
 
@@ -176,12 +204,13 @@ func _die() -> void:
 	velocity = Vector3.ZERO
 	collision_layer = 0
 	remove_from_group("enemies")
-	sprite.play("death_down")
+	sprite.play(_anim_name("death"))
+	Audio.play_sfx("death")
 	killed.emit(self)
 
 
 func _on_anim_finished() -> void:
 	if state == State.DEAD:
 		queue_free()
-	elif sprite.animation in ["hit_down", "attack_down"]:
-		sprite.play("idle_down")
+	elif sprite.animation.begins_with("hit") or sprite.animation.begins_with("attack") or sprite.animation.begins_with("cast"):
+		sprite.play(_anim_name("idle"))

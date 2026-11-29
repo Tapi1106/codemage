@@ -2,6 +2,7 @@ extends Node
 ## Hlavní herní scéna: svět v nízkém rozlišení + UI v nativním rozlišení.
 
 @export var map_path := "res://data/maps/test_map.txt"
+@export var music := "village"
 ## Nálada scény (D-021): „zlatá hodina“ ve dne, noc v aréně bosse.
 @export var ambient_energy := 0.26
 @export var ambient_color := Color("#7a6e98")
@@ -49,9 +50,16 @@ func _ready() -> void:
 	camera.current = true
 	camera.snap_to_target()
 	player.set_camera(camera)
+	player.world = world
+	Audio.play_music(music)
 
 	for sp in world.spawns:
 		spawn_enemy(sp.kind, sp.pos)
+	for n in world.npcs:
+		var npc := NpcFigure.new()
+		npc.sprite_name = n.sprite
+		npc.position = n.pos
+		root3d.add_child(npc)
 	if world.boss_spawn != Vector3.INF:
 		boss = Boss.new()
 		boss.name = "Boss"

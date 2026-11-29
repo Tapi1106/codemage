@@ -1,32 +1,57 @@
 class_name GridWorld
 extends Node3D
 ## Úroveň z textové mapy (1 znak = 1 políčko 1×1 m). Terén je low-poly mesh s barvami
-## a jemnou zrnitostí, objekty jsou generované modely (tools/art/models.py) – D-021.
+## a jemnou zrnitostí, objekty jsou generované středověké modely (tools/art/models.py) – D-021, D-022.
 ##
-## Terén:   .  tráva   ,  tráva B   *  květiny   =  cesta   c  dlažba   s  kamenná podlaha
-##          _  písek   p  prkna     ~  voda      (mezera) nic
-## Objekty: #  zeď     w  nízká zeď I  sloup     T  strom   A  podzimní strom   k  keř
-##          r  kámen   n  lavička   L  lampa     x  bedna   o  obelisk   t  pochodeň
-##          H  domek (střed), h  půdorys domku (neprůchozí, bez modelu)
-## Postavy: @  hráč    G  boss      S/U  slime   b  brouk
+## Terén:   .  tráva    ,  louka     *  květiny   =  udusaná hlína   c  dlažba   s  kamenná podlaha
+##          _  písek    p  prkna     ~  voda/potok   d  lesní půda   m  bahno
+## Vesnice: H/J  hrázděný dům (došky/šindel, střed 3×3)   V  hostinec (3×3)   F  kovárna (3×3)
+##          O  studna   M  stánek    |  plot    u  sud   x  bedna   C  vůz   n  lavička   l  lucerna
+##          y  kupka sena   z  hranice dřeva   f  prapor
+## Příroda: T  listnatý strom   Y  jehličnan   A  podzimní strom   k  keř   r  kámen   R  velký kámen
+##          B  dřevěný most (přes vodu)   L  kláda
+## Hrad:    #  hradba   Q  věž (3×3)   E  brána (střed, 3 široká)   K  hrad/citadela (5×5)   w  nízká zídka
+## Kobky:   D  zeď kobky   I  sloup   t  pochodeň   q  řetězy   W  pavučina   Z  sarkofág
+## Magie:   o  kompilační obelisk (fast travel)   N  runový kámen   X  krystal
+## Ostatní: h  půdorys velké stavby (neprůchozí, bez modelu)
+## Postavy: @  hráč   G  boss   S/U slime   b brouk   v vlk   e kostlivec   g skřet   a bandita   j golem
+##          1–7  NPC: stařešina, kovář, vesničan, obchodník, mnich, rytíř, stráž
 
 const GROUND := {
-	".": ["grass", "#6b7a34"], ",": ["grass", "#76823a"], "*": ["grass", "#6b7a34"], "=": ["path", "#8f7352"],
-	"c": ["plaza", "#7f7f92"], "s": ["plaza", "#8e8ea2"], "_": ["sand", "#d6b98a"], "p": ["planks", "#9c6a46"],
-	"~": ["water", "#3a8fd6"],
+	".": ["grass", "#6b7a34"], ",": ["grass", "#7d8a3c"], "*": ["grass", "#6b7a34"], "=": ["path", "#8f7352"],
+	"c": ["cobble", "#7c7468"], "s": ["plaza", "#7f7a92"], "_": ["sand", "#c9aa78"], "p": ["planks", "#9c6a46"],
+	"~": ["water", "#2f6fae"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
 }
 const OBJECTS := {
-	"#": "wall", "w": "low_wall", "I": "pillar", "T": "tree", "A": "autumn_tree", "k": "bush", "r": "rock",
-	"n": "bench", "L": "lamp", "x": "crate", "o": "obelisk", "t": "torch", "H": "house",
+	"H": "house_thatch", "J": "house_shingle", "V": "tavern", "F": "smithy", "O": "well", "M": "market_stall",
+	"|": "fence", "u": "barrel", "x": "crate", "C": "cart", "n": "bench", "l": "lantern_post", "y": "haystack",
+	"z": "woodpile", "f": "banner", "T": "tree", "Y": "conifer", "A": "autumn_tree", "k": "bush", "r": "rock",
+	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "K": "keep",
+	"w": "low_wall", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
+	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal",
 }
 ## podklad pod objekty a postavami
-const UNDER := {"#": "s", "w": "s", "I": "s", "o": "s", "n": "=", "L": "=", "H": "_", "h": "_", "G": "s", "t": "."}
-const BLOCKING := ["#", "w", "I", "T", "A", "o", "H", "h", "~", "x", "r", "L"]
-const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue"}
+const UNDER := {
+	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
+	"o": "c", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
+}
+const BLOCKING := ["#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
+	"A", "R", "o", "N", "Z", "y", "z", "q"]
+## rozměr kolize (x, z) pro velké / tenké objekty
+const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
+	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
+	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
+	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
+const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
+	"a": "bandit", "j": "golem"}
+const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
+	"6": "npc_knight", "7": "npc_guard"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO
 var spawns: Array = []          ## [{kind, pos}]
+var npcs: Array = []            ## [{sprite, pos}]
 var boss_spawn := Vector3.INF
 var torch_energy := 2.2
 var map_size := Vector2i.ZERO
@@ -42,6 +67,7 @@ func load_text(text: String) -> void:
 	for c in get_children():
 		c.queue_free()
 	spawns.clear()
+	npcs.clear()
 	boss_spawn = Vector3.INF
 	_rows = text.replace("\r", "").strip_edges(false, true).split("\n")
 	var width := 0
@@ -65,13 +91,29 @@ func cell_char(x: int, z: int) -> String:
 	return _rows[z][x]
 
 
-func ground_char(x: int, z: int) -> String:
+func ground_char(x: int, z: int, depth := 0) -> String:
 	var ch := cell_char(x, z)
 	if GROUND.has(ch):
 		return ch
 	if ch == " ":
 		return " "
-	return UNDER.get(ch, ".")
+	if UNDER.has(ch):
+		return UNDER[ch]
+	# postavy, NPC a drobné objekty bez vlastního podkladu: převezmi nejčastější terén sousedů
+	if depth < 1:
+		var counts := {}
+		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var g := ground_char(x + n.x, z + n.y, depth + 1)
+			if g != " " and g != "~":
+				counts[g] = counts.get(g, 0) + 1
+		var best := "."
+		var best_n := 0
+		for g in counts:
+			if counts[g] > best_n:
+				best_n = counts[g]
+				best = g
+		return best
+	return "."
 
 
 func is_walkable(cell: Vector2i) -> bool:
@@ -107,8 +149,9 @@ func _build_ground() -> void:
 				_water_banks(tools, x, z, rnd)
 			if g == "*" and rnd.randf() < 0.7:
 				_flowers(x, z, rnd)
-	var patterns := {"grass": 0, "path": 0, "plaza": 1, "sand": 0, "planks": 2, "water": 3}
-	var noise := {"grass": 0.32, "path": 0.14, "plaza": 0.06, "sand": 0.10, "planks": 0.06, "water": 0.05}
+	var patterns := {"grass": 0, "path": 0, "plaza": 1, "cobble": 4, "sand": 0, "planks": 2, "water": 3, "forest": 0, "mud": 0}
+	var noise := {"grass": 0.32, "path": 0.18, "plaza": 0.06, "cobble": 0.08, "sand": 0.10, "planks": 0.06,
+		"water": 0.05, "forest": 0.38, "mud": 0.25}
 	_grass_tufts(rnd)
 	for kind in tools:
 		var st: SurfaceTool = tools[kind]
@@ -140,7 +183,7 @@ func _grass_tufts(rnd: RandomNumberGenerator) -> void:
 	for z in _rows.size():
 		for x in _rows[z].length():
 			var g := ground_char(x, z)
-			if g == " " or GROUND[g][0] != "grass" or cell_char(x, z) != g:
+			if g == " " or not GROUND[g][0] in ["grass", "forest"] or cell_char(x, z) != g:
 				continue
 			for j in rnd.randi_range(2, 5):
 				var t := Transform3D(Basis(Vector3.UP, rnd.randf() * TAU).scaled(Vector3.ONE * rnd.randf_range(0.7, 1.3)),
@@ -215,35 +258,69 @@ func _place(ch: String, x: int, z: int) -> void:
 		boss_spawn = center
 	elif SPAWNS.has(ch):
 		spawns.append({"kind": SPAWNS[ch], "pos": center})
+	elif NPCS.has(ch):
+		npcs.append({"sprite": NPCS[ch], "pos": center})
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
-	if not OBJECTS.has(ch):
+	if ch == "h" or not OBJECTS.has(ch):
 		return
 	var kind: String = OBJECTS[ch]
 	var seed_value := x * 31 + z * 17
 	var node: Node3D
 	match kind:
-		"tree":
-			node = Visual.model("tree_%d" % (seed_value % 3))
-			node.add_to_group("trees")
-		"autumn_tree":
-			node = Visual.model("autumn_tree_%d" % (seed_value % 3))
-			node.add_to_group("trees")
-		"house":
-			node = Visual.model("house_%d" % (seed_value % 3))
-		"torch":
-			node = _torch()
-		_:
-			node = Visual.model(kind)
+		"tree": node = Visual.model("tree_%d" % (seed_value % 3))
+		"autumn_tree": node = Visual.model("autumn_tree_%d" % (seed_value % 3))
+		"conifer": node = Visual.model("conifer_%d" % (seed_value % 3))
+		"house_thatch": node = Visual.model("house_thatch_%d" % (seed_value % 2))
+		"house_shingle": node = Visual.model("house_shingle_%d" % (seed_value % 2))
+		"market_stall": node = Visual.model("market_stall_%d" % (seed_value % 3))
+		"rune_stone": node = Visual.model("rune_stone_%d" % (seed_value % 3))
+		"crystal": node = Visual.model("crystal_%d" % (seed_value % 3))
+		"banner": node = Visual.model("banner_%d" % (seed_value % 3))
+		"torch": node = _torch()
+		_: node = Visual.model(kind)
+	if kind in ["tree", "autumn_tree", "conifer"]:
+		node.add_to_group("trees")
 	node.position = center
-	if kind in ["tree", "autumn_tree", "rock", "bush"]:
+	if kind in ["tree", "autumn_tree", "conifer", "rock", "rock_big", "bush", "crystal", "haystack", "barrel"]:
 		node.rotation_degrees.y = float(seed_value % 360)
-		var s := 0.9 + float(seed_value % 5) * 0.05
-		node.scale = Vector3(s, s, s)
+		var sc := 0.9 + float(seed_value % 5) * 0.06
+		node.scale = Vector3(sc, sc, sc)
+	if kind == "fence" and (cell_char(x, z - 1) == "|" or cell_char(x, z + 1) == "|"):
+		node.rotation_degrees.y = 90.0
+	if kind == "bridge" and ground_char(x, z - 1) == "~" and ground_char(x, z + 1) == "~":
+		node.rotation_degrees.y = 90.0   # potok teče sever–jih → most vede západ–východ
 	add_child(node)
+	_add_lights(kind, node)
+	if ch == "B":
+		# most: zrušit kolizi vody na tomto políčku (zůstane průchozí)
+		for c in _body.get_children():
+			if c is CollisionShape3D and c.position.is_equal_approx(center + Vector3(0, 1.0, 0)):
+				c.queue_free()
 	if ch in BLOCKING:
-		var size := Vector3(3, 3, 3) if kind == "house" else (Vector3(0.6, 2, 0.6) if kind in ["tree", "autumn_tree", "pillar", "lamp"] else Vector3(1, 2, 1))
-		_add_box_collider(center + Vector3(0, 1.0, 0), size)
+		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
+		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
+
+
+func _add_lights(kind: String, node: Node3D) -> void:
+	var spec := {
+		"smithy": [Color("#ff7a2e"), 2.5, 4.0, Vector3(-0.7, 1.3, -0.6)],
+		"lantern_post": [Color("#ffd15c"), 1.4, 4.0, Vector3(0.45, 1.85, 0)],
+		"waystone": [Color("#6fd0f0"), 1.6, 4.0, Vector3(0, 3.2, 0)],
+		"crystal": [Color("#c48bf0"), 1.3, 3.5, Vector3(0, 0.8, 0)],
+		"rune_stone": [Color("#6fd0f0"), 0.6, 2.5, Vector3(0, 1.0, 0.4)],
+		"tavern": [Color("#f7c66a"), 1.0, 3.0, Vector3(0, 1.2, 1.6)],
+	}
+	if not spec.has(kind):
+		return
+	var sp: Array = spec[kind]
+	var l := OmniLight3D.new()
+	l.light_color = sp[0]
+	l.light_energy = sp[1] * (torch_energy / 2.2 if kind != "smithy" else 1.0)
+	l.omni_range = sp[2]
+	l.position = sp[3]
+	l.shadow_enabled = false
+	node.add_child(l)
 
 
 func _torch() -> Node3D:

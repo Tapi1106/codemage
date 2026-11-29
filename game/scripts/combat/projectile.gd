@@ -67,6 +67,7 @@ func _ready() -> void:
 	add_child(Fx.trail(element))
 	add_child(Fx.glow(element))
 	body_entered.connect(_on_body_entered)
+	Audio.play_sfx("fire", -6.0, 0.9 + 0.05 * element)
 
 
 func _physics_process(delta: float) -> void:

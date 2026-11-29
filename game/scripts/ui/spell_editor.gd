@@ -24,6 +24,7 @@ func _ready() -> void:
 	add_child(dim)
 
 	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiTheme.book_style())
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 60
 	panel.offset_top = 40
@@ -43,6 +44,7 @@ func _ready() -> void:
 	left.add_child(header)
 	var title := Label.new()
 	title.text = "GRIMOÁR"
+	title.add_theme_font_size_override("font_size", 33)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
 	header.add_child(title)
 	for i in GameState.SLOT_COUNT:
@@ -77,37 +79,39 @@ func _ready() -> void:
 	buttons.add_child(_info)
 
 	var help := RichTextLabel.new()
-	help.custom_minimum_size = Vector2(330, 0)
+	help.custom_minimum_size = Vector2(400, 0)
 	help.bbcode_enabled = true
-	help.add_theme_font_size_override("normal_font_size", 13)
+	help.add_theme_stylebox_override("normal", UiTheme.parchment_style())
+	help.add_theme_color_override("default_color", UiTheme.INK)
+	help.add_theme_font_size_override("normal_font_size", 22)
 	help.text = _api_help()
 	root.add_child(help)
 
 
 func _api_help() -> String:
-	return """[color=#6fd0f0]HERNÍ API[/color]
-[color=#9bd45c]void cast(Mage& me, World& world)[/color]
+	return """[color=#7a1f2b]HERNÍ API[/color]
+[color=#1d3b2a]void cast(Mage& me, World& world)[/color]
 
-[color=#f7a33b]Mage[/color]
+[color=#7a1f2b]Mage[/color]
  me.shoot(Element e, Vec2 dir, int power)
  me.heal(int amount)
  me.shield(int strength, double s)
  me.dash(Vec2 dir)
  me.hp()  me.mana()  me.pos()  me.facing()
 
-[color=#f7a33b]World[/color]
+[color=#7a1f2b]World[/color]
  Enemy* world.nearestEnemy()
  world.distance(Vec2 a, Vec2 b)
 
-[color=#f7a33b]Enemy*[/color]
+[color=#7a1f2b]Enemy*[/color]
  e->hp()  e->pos()  e->weakness()  e->isBoss()
 
-[color=#f7a33b]Ostatní[/color]
+[color=#7a1f2b]Ostatní[/color]
  wait(double s)   rand(min, max)
  print(...)       Vec2(x, y)
  Element::Fire Water Lightning Earth Heal
 
-[color=#8a86a3]Mana = cena akcí + 1 za každých 250 kroků.
+[color=#6b3a2e]Mana = cena akcí + 1 za každých 250 kroků.
 Efektivní kód je levnější.[/color]"""
 
 

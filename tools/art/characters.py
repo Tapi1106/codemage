@@ -35,6 +35,10 @@ class Look:
     gem: str = "cyan"
     beard: str | None = None    # barva vousů (starší NPC)
     boots: str = "umber"
+    weapon: str = "staff"       # staff | sword | spear | axe | hammer | book | none
+    eyes: str = "normal"        # normal | sockets (kostlivec) | glow
+    ears: bool = False          # špičaté uši (skřet)
+    mask: str | None = None     # šátek přes obličej (bandita)
 
 
 @dataclass
@@ -62,9 +66,37 @@ def _draw_hat(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, direction: s
     """Klobouk; top = horní řádek hlavy (48px postava)."""
     if look.hat == "none":
         return
-    if look.hat == "hood":
-        _poly(d, [(cx - 10, top + 10), (cx - 9, top - 1), (cx, top - 4), (cx + 9, top - 1), (cx + 10, top + 10)], look.hat_color)
-        _rect(d, cx + 5, top, cx + 9, top + 9, look.hat_shade)
+    if look.hat in ("hood", "monk"):
+        # přední lem kápě: kopule nad čelem a boční cípy kolem tváře (zadní část kreslí _hood_back)
+        if direction == "up":
+            _hood_back(d, look, top, cx, direction)
+            return
+        _poly(d, [(cx - 10, top + 5), (cx - 7, top - 2), (cx, top - 4), (cx + 7, top - 2), (cx + 10, top + 5)], look.hat_color)
+        _poly(d, [(cx + 3, top - 3), (cx + 7, top - 2), (cx + 10, top + 5), (cx + 5, top + 5)], look.hat_shade)
+        if direction == "down":
+            _rect(d, cx - 10, top + 5, cx - 8, top + 15, look.hat_color)
+            _rect(d, cx + 7, top + 5, cx + 10, top + 15, look.hat_shade)
+            _rect(d, cx - 7, top + 5, cx + 6, top + 5, look.hat_shade)
+        else:
+            _rect(d, cx - 10, top + 5, cx - 4, top + 15, look.hat_color)
+            _poly(d, [(cx - 10, top + 2), (cx - 14, top + 6), (cx - 10, top + 9)], look.hat_color)
+        return
+    if look.hat == "helmet":
+        # rytířská přilba s průzorem a chocholem
+        _rect(d, cx - 9, top - 2, cx + 8, top + 14, "mist")
+        _rect(d, cx + 3, top - 2, cx + 8, top + 14, "ash")
+        _rect(d, cx - 9, top - 2, cx + 8, top - 1, "white")
+        if direction != "up":
+            _rect(d, cx - 6 if direction == "down" else cx + 1, top + 6, cx + 6 if direction == "down" else cx + 8, top + 7, "black")
+            _rect(d, cx - 1, top + 8, cx, top + 13, "ash") if direction == "down" else None
+        _poly(d, [(cx - 2, top - 2), (cx + 2, top - 2), (cx + 4, top - 8), (cx - 3, top - 9)], look.hat_color)
+        return
+    if look.hat == "kettle":
+        # okovaná přilba stráže se širokou krempou
+        _rect(d, cx - 8, top - 3, cx + 7, top + 3, "ash")
+        _rect(d, cx + 2, top - 3, cx + 7, top + 3, "dusk")
+        _rect(d, cx - 12, top + 3, cx + 11, top + 4, "mist")
+        _rect(d, cx - 12, top + 5, cx + 11, top + 5, "dusk")
         return
     if look.hat == "cap":
         _rect(d, cx - 9, top - 3, cx + 8, top + 2, look.hat_color)
@@ -92,9 +124,42 @@ def _draw_hat(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, direction: s
             _px(img, cx + dx, brim + dy, "yellow")
 
 
+def _hood_back(d: ImageDraw.ImageDraw, look: Look, top: int, cx: int, direction: str) -> None:
+    """Zadní část kápě (za hlavou) – u pohledu zezadu překryje celou hlavu."""
+    _poly(d, [(cx - 10, top + 15), (cx - 11, top + 4), (cx - 7, top - 2), (cx, top - 4), (cx + 7, top - 2),
+              (cx + 10, top + 4), (cx + 10, top + 15)], look.hat_color)
+    _poly(d, [(cx + 3, top - 3), (cx + 7, top - 2), (cx + 10, top + 4), (cx + 10, top + 15), (cx + 6, top + 15)], look.hat_shade)
+
+
+def _draw_weapon(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, x: int, hand_y: int, pose: Pose) -> None:
+    lift = 5 if pose.cast >= 1 else 0
+    w = look.weapon
+    if w == "sword":
+        top = hand_y - 16 - lift
+        _rect(d, x, top, x + 1, hand_y - 2 - lift, "mist")
+        _px(img, x, top, "white")
+        _rect(d, x - 2, hand_y - 2 - lift, x + 3, hand_y - 1 - lift, "gold")
+        _rect(d, x, hand_y - lift, x + 1, hand_y + 3 - lift, "bark")
+    elif w == "spear":
+        top = hand_y - 26 - lift
+        _rect(d, x, top + 4, x + 1, hand_y + 9 - lift, "bark")
+        _poly(d, [(x - 1, top + 4), (x + 2, top + 4), (x + 1, top), (x, top)], "mist")
+    elif w == "axe":
+        top = hand_y - 14 - lift
+        _rect(d, x, top, x + 1, hand_y + 4 - lift, "bark")
+        _poly(d, [(x + 2, top), (x + 7, top - 2), (x + 7, top + 6), (x + 2, top + 4)], "ash")
+    elif w == "hammer":
+        top = hand_y - 12 - lift
+        _rect(d, x, top, x + 1, hand_y + 4 - lift, "bark")
+        _rect(d, x - 2, top - 3, x + 4, top, "dusk")
+    elif w == "book":
+        _rect(d, x - 3, hand_y - 4, x + 3, hand_y + 3, "wine")
+        _rect(d, x - 2, hand_y - 3, x + 2, hand_y + 2, "cream")
+    elif w == "staff":
+        _draw_staff(img, d, look, x, hand_y, pose)
+
+
 def _draw_staff(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, x: int, hand_y: int, pose: Pose) -> None:
-    if not look.staff:
-        return
     lift = 5 if pose.cast >= 1 else 0
     top = hand_y - 24 - lift
     bottom = hand_y + 9 - lift
@@ -150,6 +215,8 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
 
     # --- velká hlava
     ht = 11 + b
+    if look.hat in ("hood", "monk") and direction != "up":
+        _hood_back(d, look, ht, cx, direction)
     if direction == "side":
         _rect(d, cx - 6, ht + 2, cx + 6, ht + 15, look.skin)
         _rect(d, cx - 6, ht + 2, cx - 2, ht + 13, look.hair)
@@ -168,14 +235,30 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
             _rect(d, cx - 6, ht + 3, cx + 5, ht + 4, look.hair)     # ofina
             for ex in (cx - 5, cx + 2):                             # velké oči
                 _rect(d, ex, ht + 7, ex + 2, ht + 10, "black")
-                _px(img, ex, ht + 7, "white")
-                _px(img, ex + 1, ht + 7, "white")
-            _rect(d, cx - 7, ht + 11, cx - 6, ht + 11, "pink")
-            _rect(d, cx + 5, ht + 11, cx + 6, ht + 11, "pink")
-            _rect(d, cx - 1, ht + 12, cx + 1, ht + 12, "clay")      # pusa
+                if look.eyes == "normal":
+                    _px(img, ex, ht + 7, "white")
+                    _px(img, ex + 1, ht + 7, "white")
+                elif look.eyes == "glow":
+                    _px(img, ex + 1, ht + 8, "yellow")
+                else:
+                    _px(img, ex + 1, ht + 9, "red")
+            if look.eyes == "sockets":
+                _rect(d, cx - 3, ht + 12, cx + 2, ht + 13, "black")   # zuby
+                for tx in range(cx - 3, cx + 3, 2):
+                    _px(img, tx, ht + 12, look.skin)
+            else:
+                _rect(d, cx - 7, ht + 11, cx - 6, ht + 11, "pink")
+                _rect(d, cx + 5, ht + 11, cx + 6, ht + 11, "pink")
+                _rect(d, cx - 1, ht + 12, cx + 1, ht + 12, "clay")  # pusa
+            if look.mask:
+                _rect(d, cx - 8, ht + 10, cx + 7, ht + 15, look.mask)
         else:
             _rect(d, cx - 8, ht + 2, cx + 7, ht + 15, look.hair)
             _rect(d, cx + 3, ht + 2, cx + 7, ht + 15, "umber" if look.hair != "umber" else "black")
+    if look.ears:
+        for sx in ((-1, 1) if direction != "side" else (-1,)):
+            ex = cx - 8 if sx < 0 else cx + 7
+            _poly(d, [(ex, ht + 6), (ex + sx * 6, ht + 2), (ex, ht + 10)], look.skin)
     if look.beard and direction != "up":
         if direction == "side":
             _poly(d, [(cx, ht + 12), (cx + 6, ht + 12), (cx + 2, ht + 21)], look.beard)
@@ -190,7 +273,7 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         ay = hand - (6 if pose.cast >= 1 else 0)
         _rect(d, cx, sh + 1, ax, ay - 1, look.robe_light)
         _rect(d, ax, ay, ax + 2, ay + 2, look.skin)
-        _draw_staff(img, d, look, ax + 1, ay, pose)
+        _draw_weapon(img, d, look, ax + 1, ay, pose)
     else:
         side = 1 if direction == "down" else -1
         lift = 6 if pose.cast >= 1 else 0
@@ -201,7 +284,7 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         _rect(d, free, hand, free + 3, hand + 2, look.skin)
         sx = rx + 1 if side > 0 else lx
         _rect(d, sx, hand - lift, sx + 3, hand + 2 - lift, look.skin)
-        _draw_staff(img, d, look, sx + (2 if side > 0 else -1), hand - lift, pose)
+        _draw_weapon(img, d, look, sx + (2 if side > 0 else -1), hand - lift, pose)
 
     _draw_hat(img, d, look, direction, ht, cx)
     return outline(img, "black")
@@ -223,7 +306,7 @@ def _death_frames(base: Image.Image, look: Look) -> list[Image.Image]:
     if look.hat == "wizard":
         _poly(d, [(20, 39), (33, 39), (30, 28), (36, 25)], look.hat_color)
         _rect(d, 20, 38, 33, 39, look.hat_band)
-    if look.staff:
+    if look.weapon == "staff":
         _rect(d, 5, 43, 19, 44, "bark")
         _rect(d, 3, 42, 6, 45, look.gem)
     frames.append(outline(pile, "black"))
@@ -269,16 +352,31 @@ def build_character(name: str, look: Look) -> dict:
 
 
 LOOKS: dict[str, Look] = {
-    "player": Look(),
-    # NPC Regionu 1
-    "npc_elder": Look(robe="slate", robe_light="dusk", robe_shade="night", hat="wizard", hat_color="ocean",
-                      hat_shade="abyss", beard="mist", hair="mist", gem="lime"),
-    "npc_smith": Look(robe="clay", robe_light="rust", robe_shade="umber", trim="ash", hat="cap", hat_color="bark",
-                      hat_shade="umber", staff=False, skin="tan", skin_shade="rust", hair="black"),
-    "npc_villager": Look(robe="moss", robe_light="leaf", robe_shade="forest", trim="tan", hat="hood",
-                         hat_color="leaf", hat_shade="moss", staff=False),
-    "npc_merchant": Look(robe="wine", robe_light="red", robe_shade="umber", trim="yellow", hat="cap",
-                         hat_color="amber", hat_shade="rust", staff=False, hair="umber"),
+    # hráč: mág v kápi (vlastní design)
+    "player": Look(robe="denim", robe_light="sky", robe_shade="navy", trim="gold", hat="hood", hat_color="violet",
+                   hat_shade="plum", hair="bark", gem="cyan"),
+    # NPC
+    "npc_elder": Look(robe="slate", robe_light="dusk", robe_shade="night", hat="hood", hat_color="moss",
+                      hat_shade="forest", beard="mist", hair="mist", gem="lime"),
+    "npc_smith": Look(robe="clay", robe_light="rust", robe_shade="umber", trim="ash", hat="none", weapon="hammer",
+                      skin="tan", skin_shade="rust", hair="black", beard="black"),
+    "npc_villager": Look(robe="moss", robe_light="leaf", robe_shade="forest", trim="tan", hat="none", weapon="none",
+                         hair="gold"),
+    "npc_merchant": Look(robe="wine", robe_light="red", robe_shade="umber", trim="gold", hat="cap", hat_color="gold",
+                         hat_shade="rust", weapon="none", hair="umber"),
+    "npc_monk": Look(robe="bark", robe_light="clay", robe_shade="umber", trim="tan", hat="monk", hat_color="bark",
+                     hat_shade="umber", weapon="book", hair="umber"),
+    "npc_knight": Look(robe="ash", robe_light="mist", robe_shade="dusk", trim="brick", hat="helmet", hat_color="brick",
+                       weapon="sword", boots="dusk"),
+    "npc_guard": Look(robe="denim", robe_light="sky", robe_shade="navy", trim="gold", hat="kettle", weapon="spear",
+                      boots="dusk", beard="bark"),
+    # humanoidní nepřátelé
+    "enemy_skeleton": Look(robe="night", robe_light="slate", robe_shade="black", trim="ash", hat="none",
+                           skin="mist", skin_shade="ash", hair="mist", eyes="sockets", weapon="sword", boots="ash"),
+    "enemy_goblin": Look(robe="bark", robe_light="clay", robe_shade="umber", trim="rust", hat="none", skin="leaf",
+                         skin_shade="moss", hair="forest", ears=True, eyes="glow", weapon="axe"),
+    "enemy_bandit": Look(robe="umber", robe_light="bark", robe_shade="black", trim="clay", hat="hood",
+                         hat_color="night", hat_shade="black", mask="wine", weapon="sword"),
 }
 
 

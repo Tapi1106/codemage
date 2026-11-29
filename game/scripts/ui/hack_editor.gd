@@ -26,8 +26,10 @@ func _ready() -> void:
 	add_child(dim)
 
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(Color(0.05, 0.04, 0.08, 0.94), UiTheme.HACK, 3))
-	Hud.place(panel, Control.PRESET_CENTER, Vector2(-430, -300), Vector2(860, 600))
+	var book := UiTheme.book_style()
+	book.modulate_color = Color(0.75, 0.6, 1.0)
+	panel.add_theme_stylebox_override("panel", book)
+	Hud.place(panel, Control.PRESET_CENTER, Vector2(-520, -360), Vector2(1040, 720))
 	add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)

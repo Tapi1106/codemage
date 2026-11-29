@@ -18,56 +18,88 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UiTheme.get_theme()
 
-	var stats := VBoxContainer.new()
-	stats.position = Vector2(16, 16)
-	stats.add_theme_constant_override("separation", 4)
-	add_child(stats)
-	_hp_bar = _make_bar(UiTheme.HP)
+	# --- portrét + HP/mana vlevo dole (jako ve vzoru, středověké železo)
+	var portrait_box := Control.new()
+	place(portrait_box, Control.PRESET_BOTTOM_LEFT, Vector2(20, -150), Vector2(520, 130))
+	add_child(portrait_box)
+	var face := TextureRect.new()
+	var at := AtlasTexture.new()
+	at.atlas = load("res://assets/sprites/characters/player.png")
+	at.region = Rect2(10, 6, 28, 28)
+	face.texture = at
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.position = Vector2(22, 20)
+	face.size = Vector2(84, 84)
+	var frame := TextureRect.new()
+	frame.texture = UiTheme.ui_texture("portrait_frame", 2)
+	frame.position = Vector2(0, 0)
+	frame.size = Vector2(128, 128)
+	portrait_box.add_child(frame)
+	portrait_box.add_child(face)   # obličej až nad tmavým středem rámečku
+	_hp_bar = _make_bar(UiTheme.HP, Vector2(290, 34))
+	_hp_bar.position = Vector2(132, 26)
+	portrait_box.add_child(_hp_bar)
+	_mana_bar = _make_bar(UiTheme.MANA, Vector2(250, 28))
+	_mana_bar.position = Vector2(132, 66)
+	portrait_box.add_child(_mana_bar)
 	_hp_label = Label.new()
-	_mana_bar = _make_bar(UiTheme.MANA)
+	_hp_label.position = Vector2(146, 30)
+	portrait_box.add_child(_hp_label)
 	_mana_label = Label.new()
-	for pair in [[_hp_bar, _hp_label], [_mana_bar, _mana_label]]:
-		var row := HBoxContainer.new()
-		row.add_child(pair[0])
-		row.add_child(pair[1])
-		stats.add_child(row)
+	_mana_label.position = Vector2(146, 67)
+	_mana_label.add_theme_font_size_override("font_size", 22)
+	portrait_box.add_child(_mana_label)
 
+	# --- sloty kouzel vpravo dole
 	var slot_row := HBoxContainer.new()
 	slot_row.name = "Slots"
-	place(slot_row, Control.PRESET_CENTER_BOTTOM, Vector2(-310, -76), Vector2(620, 60))
+	place(slot_row, Control.PRESET_BOTTOM_RIGHT, Vector2(-860, -110), Vector2(840, 92))
+	slot_row.alignment = BoxContainer.ALIGNMENT_END
 	slot_row.add_theme_constant_override("separation", 8)
 	add_child(slot_row)
 	for i in GameState.SLOT_COUNT:
 		var p := PanelContainer.new()
-		p.custom_minimum_size = Vector2(148, 56)
+		p.add_theme_stylebox_override("panel", UiTheme.iron_style())
+		p.custom_minimum_size = Vector2(200, 88)
 		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		var head := HBoxContainer.new()
+		var icon := TextureRect.new()
+		var ia := AtlasTexture.new()
+		ia.atlas = UiTheme.ui_texture("element_icons", 2)
+		ia.region = Rect2(32, 0, 32, 32)
+		icon.texture = ia
+		icon.custom_minimum_size = Vector2(32, 32)
+		head.add_child(icon)
 		var key := Label.new()
-		key.text = "[%d]" % (i + 1)
-		key.add_theme_color_override("font_color", UiTheme.DIM)
-		key.add_theme_font_size_override("font_size", 12)
+		key.text = " %d" % (i + 1)
+		key.add_theme_color_override("font_color", UiTheme.ACCENT)
+		head.add_child(key)
 		var title := Label.new()
 		title.clip_text = true
-		v.add_child(key)
+		title.custom_minimum_size = Vector2(170, 0)
+		v.add_child(head)
 		v.add_child(title)
 		p.add_child(v)
 		slot_row.add_child(p)
 		_slots.append({"panel": p, "title": title, "key": key})
 
+	# --- herní konzole (výstup print a chyby) vlevo nad portrétem
 	_log = RichTextLabel.new()
 	_log.name = "Console"
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(16, -270), Vector2(460, 170))
-	_log.add_theme_font_size_override("normal_font_size", 14)
+	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(20, -370), Vector2(560, 200))
 	_log.visible = false
 	add_child(_log)
 
 	var hint := Label.new()
-	hint.text = "Tab – grimoár   1–4 – kouzla   Shift – úskok   Q/R – kamera"
+	hint.text = "Tab grimoár   1-4 kouzla   Shift úskok   F hack   Q/R kamera"
 	hint.add_theme_color_override("font_color", UiTheme.DIM)
-	hint.add_theme_font_size_override("font_size", 12)
-	place(hint, Control.PRESET_TOP_RIGHT, Vector2(-480, 16), Vector2(470, 20))
+	place(hint, Control.PRESET_TOP_RIGHT, Vector2(-760, 16), Vector2(740, 26))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(hint)
 	GameState.grimoire_changed.connect(func(_s): _refresh_slots())
 	_refresh_slots()
@@ -89,9 +121,10 @@ func bind_player(p: Player) -> void:
 	_refresh_stats()
 
 
-func _make_bar(color: Color) -> ProgressBar:
+func _make_bar(color: Color, size_px := Vector2(220, 18)) -> ProgressBar:
 	var b := ProgressBar.new()
-	b.custom_minimum_size = Vector2(220, 18)
+	b.size = size_px
+	b.custom_minimum_size = size_px
 	b.show_percentage = false
 	b.add_theme_stylebox_override("fill", UiTheme.bar_fill(color))
 	return b
@@ -102,10 +135,10 @@ func _refresh_stats() -> void:
 		return
 	_hp_bar.max_value = player.max_hp
 	_hp_bar.value = player.hp
-	_hp_label.text = " %d/%d" % [player.hp, player.max_hp] + ("  +%d štít" % player.shield_points if player.shield_points > 0 else "")
+	_hp_label.text = "%d/%d" % [player.hp, player.max_hp] + ("  +%d štít" % player.shield_points if player.shield_points > 0 else "")
 	_mana_bar.max_value = player.max_mana
 	_mana_bar.value = player.mana
-	_mana_label.text = " %d/%d" % [int(player.mana), player.max_mana]
+	_mana_label.text = "%d/%d" % [int(player.mana), player.max_mana]
 
 
 func _refresh_slots() -> void:
@@ -121,14 +154,14 @@ func _process(_delta: float) -> void:
 	if not player:
 		return
 	_mana_bar.value = player.mana
-	_mana_label.text = " %d/%d" % [int(player.mana), player.max_mana]
+	_mana_label.text = "%d/%d" % [int(player.mana), player.max_mana]
 	for i in _slots.size():
 		var cd: float = player.caster.cooldowns[i]
 		_slots[i].panel.modulate = Color(1, 1, 1, 0.45 if cd > 0.0 else 1.0)
 
 
 func log_message(text: String, kind := "info") -> void:
-	var color: String = {"print": "#9bd45c", "warning": "#f7a33b", "error": "#ff6b6b", "info": "#c2c0d6"}.get(kind, "#c2c0d6")
+	var color: String = {"print": "#9bd45c", "warning": "#f7a33b", "error": "#ff7b5c", "info": "#fff0c8"}.get(kind, "#fff0c8")
 	var prefix := "> " if kind == "print" else ""
 	_log_lines.append("[color=%s]%s%s[/color]" % [color, prefix, text.replace("[", "[lb]")])
 	while _log_lines.size() > MAX_LOG:

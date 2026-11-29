@@ -48,7 +48,7 @@ func _ready() -> void:
 	editor.caret_blink = true
 	editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	editor.add_theme_font_override("font", UiTheme.font())
-	editor.add_theme_font_size_override("font_size", 18)
+	editor.add_theme_font_size_override("font_size", UiTheme.CODE_FONT_SIZE)
 	editor.text_changed.connect(_on_text_changed)
 	editor.code_completion_requested.connect(_on_completion_requested)
 	editor.gui_input.connect(_on_editor_input)
@@ -65,8 +65,8 @@ func _ready() -> void:
 	add_child(status)
 	diagnostics_view = RichTextLabel.new()
 	diagnostics_view.bbcode_enabled = true
-	diagnostics_view.custom_minimum_size = Vector2(0, 92)
-	diagnostics_view.add_theme_font_size_override("normal_font_size", 14)
+	diagnostics_view.custom_minimum_size = Vector2(0, 110)
+	diagnostics_view.add_theme_font_size_override("normal_font_size", 22)
 	add_child(diagnostics_view)
 
 	_timer = Timer.new()

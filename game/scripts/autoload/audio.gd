@@ -1,0 +1,66 @@
+extends Node
+## Hudba a zvukové efekty (assety z tools/art/audio.py). Hudba se smyčkuje, SFX mají pool přehrávačů.
+
+const DIR := "res://assets/audio/"
+const SFX_POOL := 10
+
+var music_volume_db := -8.0
+var sfx_volume_db := -4.0
+var current_music := ""
+var _music: AudioStreamPlayer
+var _pool: Array[AudioStreamPlayer] = []
+var _next := 0
+var _cache: Dictionary = {}
+var _step_variant := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_music = AudioStreamPlayer.new()
+	_music.volume_db = music_volume_db
+	_music.finished.connect(func(): _music.play())
+	add_child(_music)
+	for i in SFX_POOL:
+		var p := AudioStreamPlayer.new()
+		p.volume_db = sfx_volume_db
+		add_child(p)
+		_pool.append(p)
+
+
+func _stream(stream_name: String) -> AudioStream:
+	if not _cache.has(stream_name):
+		var path := DIR + stream_name + ".wav"
+		_cache[stream_name] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[stream_name]
+
+
+func play_music(track: String) -> void:
+	if track == current_music or track == "":
+		return
+	current_music = track
+	_music.stream = _stream("music_" + track)
+	if _music.stream:
+		_music.play()
+
+
+func stop_music() -> void:
+	current_music = ""
+	_music.stop()
+
+
+func play_sfx(sfx: String, volume_db := 0.0, pitch := 1.0) -> void:
+	var s := _stream("sfx_" + sfx) if not sfx.begins_with("step_") else _stream(sfx)
+	if s == null:
+		return
+	var p := _pool[_next]
+	_next = (_next + 1) % SFX_POOL
+	p.stream = s
+	p.volume_db = sfx_volume_db + volume_db
+	p.pitch_scale = pitch
+	p.play()
+
+
+## Krok podle povrchu: grass | stone | wood | dirt (3 varianty, mírně proměnlivá výška).
+func footstep(surface: String) -> void:
+	_step_variant = (_step_variant + 1) % 3
+	play_sfx("step_%s_%d" % [surface, _step_variant], -6.0, 0.95 + 0.05 * _step_variant)

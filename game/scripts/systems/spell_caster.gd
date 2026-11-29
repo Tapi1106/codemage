@@ -70,6 +70,7 @@ func cast_slot(slot: int) -> Dictionary:
 		return _fail(result, "mana", "Nedostatek many: potřebuješ %d, máš %d." % [cost, int(player.mana)])
 	player.mana -= cost
 	player.play_action("cast")
+	Audio.play_sfx("cast")
 	queue.start(host.actions)
 	cooldowns[slot] = BASE_COOLDOWN + host.timeline_length()
 	result.ok = true
@@ -80,6 +81,8 @@ func cast_slot(slot: int) -> Dictionary:
 
 func _fail(result: Dictionary, reason: String, text: String) -> Dictionary:
 	result.reason = reason
+	if reason != "cooldown" and reason != "busy":
+		Audio.play_sfx("error", -6.0)
 	if text != "":
 		message.emit(text, "warning")
 	cast_result.emit(result.slot, result)

@@ -16,6 +16,11 @@ var _shield_time := 0.0
 var _stun_time := 0.0
 var _invuln := 0.0
 var caster: SpellCaster
+var world: GridWorld
+var _step_timer := 0.0
+const STEP_INTERVAL := 0.34
+const SURFACES := {"grass": "grass", "forest": "grass", "cobble": "stone", "plaza": "stone", "planks": "wood",
+	"path": "dirt", "sand": "dirt", "mud": "dirt", "water": "wood"}
 var _shield_sprite: Sprite3D
 
 @export var speed := 4.0
@@ -117,8 +122,33 @@ func _physics_process(delta: float) -> void:
 		velocity.z = world_dir.z * speed
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
 	move_and_slide()
+	_footsteps(delta)
 	_update_facing(move_input)
 	_update_animation()
+
+
+func _footsteps(delta: float) -> void:
+	if move_input.length() < 0.1 or world == null:
+		_step_timer = 0.0
+		return
+	_step_timer -= delta
+	if _step_timer <= 0.0:
+		_step_timer = STEP_INTERVAL
+		Audio.footstep(surface_under())
+
+
+## Povrch pod hráčem (pro zvuk kroků).
+func surface_under() -> String:
+	if world == null:
+		return "grass"
+	var cx := int(floor(global_position.x))
+	var cz := int(floor(global_position.z))
+	if world.cell_char(cx, cz) == "B":
+		return "wood"
+	var g := world.ground_char(cx, cz)
+	if not GridWorld.GROUND.has(g):
+		return "grass"
+	return SURFACES.get(GridWorld.GROUND[g][0], "grass")
 
 
 func start_dash(world_dir: Vector3) -> void:

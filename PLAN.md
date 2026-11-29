@@ -81,6 +81,12 @@ efekty a UI; prostředí je čistá low-poly 3D grafika s teplým světlem.
 8. **UI:** v nativním rozlišení, vlastní **pixelový font** (`assets/fonts/codemage_pixel.fnt`),
    výrazné panely s tlustým obrysem; editor kódu čitelný (monospace na tmavém pozadí).
 
+### Tematika (D-022)
+**Středověká fantasy:** hrázděné vesnice s tržišti, lesy, hrady s hradbami a branami, kobky a krypty,
+runové kameny a kompilační obelisky. Technický styl výše zůstává (low-poly, nativní 3D, toon, mlha,
+pixel-art postavy). UI: pergamen, dřevo a železné kování; editor kódu = kouzelná kniha s tmavou, dobře
+čitelnou monospace „stránkou“. Hudba: středověké chiptune (loutna = Karplus-Strong, flétna), kroky podle povrchu.
+
 ### Paleta a konzistence
 - **Sprity, efekty a UI:** pevná paleta 40 barev (`assets/palette.png`, kontroluje `build_all.py`).
 - **3D svět:** plynulé toon stínování v teplých tónech (nevázané na paletu), barvy modelů vychází z palety.
@@ -366,18 +372,21 @@ Spell fireball(Target& target) {
 - Mezi regiony se dá rychle cestovat (fast travel) přes odemčené „kompilační obelisky“.
 - Každý region má: vesnici/hub s NPC, 3–6 vedlejších questů, 1 hlavní quest, dungeon a bosse.
 
-### Regiony (návrh)
-| # | Region | Téma | Boss |
-|---|---|---|---|
-| 1 | Vesnice Proměnných | proměnné, typy, výrazy | Strážce Typů – plete `int` a `double` (dělení celých čísel) |
-| 2 | Les Podmínek | `if`, `bool`, logika | Dvouhlavý Vlk – každá hlava jiná podmínka |
-| 3 | Hory Opakování | cykly | Lavinový Golem – kouzla ve smyčkách, off-by-one |
-| 4 | Knihovna Funkcí | funkce, parametry, rekurze | Archivář – rekurzivní kouzla |
-| 5 | Bažina Polí | pole, `vector`, `string` | Hydra – útoky polem hlav, indexace |
-| 6 | Propast Ukazatelů | reference, ukazatele, paměť | Stín Dangling – ukazatele na uvolněnou paměť |
-| 7 | Citadela Tříd | `struct`, `class`, OOP | Rytíř Dědičnosti – `virtual`, přepisování metod |
-| 8 | Věž Šablon | šablony, lambdy, STL | Generický Mág |
-| Finále | Jádro | vše | **Undefined Behavior** – nepředvídatelný boss |
+### Regiony (středověká fantasy – D-022)
+| # | Region | Prostředí | Téma C++ | Boss |
+|---|---|---|---|---|
+| 1 | Vesnice Proměnných | středověká vesnička s tržištěm, studnou, hostincem a kovárnou (start) | proměnné, typy, výrazy | Strážce Typů – runový kamenný strážce na nádvoří staré pevnosti, plete `int` a `double` |
+| 2 | Les Podmínek | hustý temný jehličnatý les s rozcestími, runovými rozcestníky a potoky | `if`, `bool`, logika | Dvouhlavý Vlk – každá hlava jiná podmínka |
+| 3 | Hory Opakování | horský průsmyk, opuštěné doly, kamenné mosty | cykly | Lavinový Golem – kouzla ve smyčkách, off-by-one |
+| 4 | Knihovna Funkcí | klášter s velkou knihovnou a skriptoriem | funkce, parametry, rekurze | Archivář – mnich s rekurzivními kouzly |
+| 5 | Bažina Polí | mlžná bažina s dřevěnými chodníky na kůlech | pole, `vector`, `string` | Hydra – útoky polem hlav, indexace |
+| 6 | Propast Ukazatelů | zřícenina nad propastí, rozbité visuté mosty | reference, ukazatele, paměť | Stín Dangling – přízrak odkazující na zničené mosty (uvolněnou paměť) |
+| 7 | Citadela Tříd | rytířský hrad s nádvořím a trůnním sálem | `struct`, `class`, OOP | Rytíř Dědičnosti – `virtual`, přepisování metod |
+| 8 | Věž Šablon | věž mágů nad mraky | šablony, lambdy, STL | Generický Mág |
+| Finále | Jádro | prastarý podzemní chrám | vše | **Undefined Behavior** – nepředvídatelný boss |
+
+Nepřátelé: vlci, kostlivci, skřeti, banditi, slizové, golemové. NPC: vesničané, kovář, mnich-knihovník,
+rytíři, stráže, obchodník, stařešina.
 
 ### Typy questů
 - **Napiš funkci:** NPC chce funkci s daným podpisem a quest ji ověří **testovacími případy** (jako unit testy), např. „napiš `int maxOfThree(int a, int b, int c)`“.

@@ -1,0 +1,246 @@
+"""Procedurální středověké chiptune (loutna = Karplus-Strong, flétna = sinus s vibratem) a SFX.
+
+Výstup: 16bit mono WAV 22 050 Hz do game/assets/audio/. Vše deterministické (seedy), vlastní skladby.
+"""
+from __future__ import annotations
+
+import math
+import struct
+import wave
+
+import numpy as np
+
+from common import out
+
+SR = 22050
+
+
+def write_wav(rel: str, data: np.ndarray) -> str:
+    data = np.clip(data, -1.0, 1.0)
+    pcm = (data * 32000).astype("<i2")
+    with wave.open(str(out(rel)), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+    return rel
+
+
+def note_freq(n: str) -> float:
+    """'D4', 'F#3', 'Bb4' → Hz."""
+    names = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+    semi = names[n[0]]
+    i = 1
+    if n[i] == "#":
+        semi += 1
+        i += 1
+    elif n[i] == "b":
+        semi -= 1
+        i += 1
+    octave = int(n[i:])
+    midi = 12 * (octave + 1) + semi
+    return 440.0 * 2 ** ((midi - 69) / 12)
+
+
+def env(n: int, attack: float, release: float) -> np.ndarray:
+    e = np.ones(n)
+    a = max(1, int(attack * SR))
+    r = max(1, int(release * SR))
+    e[:a] = np.linspace(0, 1, a)
+    e[-r:] *= np.linspace(1, 0, r)
+    return e
+
+
+def lute(freq: float, dur: float, seed: int = 0, bright: float = 0.5) -> np.ndarray:
+    """Karplus-Strong drnkaná struna (loutna)."""
+    n = int(dur * SR)
+    period = max(2, int(SR / freq))
+    rng = np.random.default_rng(seed)
+    buf = rng.uniform(-1, 1, period)
+    out_ = np.zeros(n)
+    decay = 0.994 + 0.004 * (1.0 - bright)
+    for i in range(n):
+        k = i % period
+        out_[i] = buf[k]
+        buf[k] = decay * 0.5 * (buf[k] + buf[(k + 1) % period])
+    return out_ * env(n, 0.002, min(0.08, dur / 3)) * 0.6
+
+
+def flute(freq: float, dur: float, seed: int = 0) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.006 * np.sin(2 * math.pi * 5.2 * t) * np.clip(t * 3, 0, 1)
+    phase = 2 * math.pi * freq * np.cumsum(vib) / SR
+    tone = np.sin(phase) + 0.18 * np.sin(2 * phase) + 0.06 * np.sin(3 * phase)
+    rng = np.random.default_rng(seed)
+    breath = rng.normal(0, 1, n) * 0.04
+    return (tone + breath) * env(n, 0.05, min(0.12, dur / 3)) * 0.32
+
+
+def drum(dur: float = 0.25, pitch: float = 70.0) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = pitch * (1 + 2.5 * np.exp(-t * 30))
+    return np.sin(2 * math.pi * np.cumsum(f) / SR) * np.exp(-t * 14) * 0.8
+
+
+def drone(freq: float, dur: float) -> np.ndarray:
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = np.sin(2 * math.pi * freq * t) + 0.5 * np.sin(2 * math.pi * freq * 1.5 * t)
+    return s * 0.08 * env(n, 1.0, 1.0)
+
+
+def mix_at(track: np.ndarray, sound: np.ndarray, start: float) -> None:
+    i = int(start * SR)
+    j = min(len(track), i + len(sound))
+    if i < len(track):
+        track[i:j] += sound[: j - i]
+
+
+def compose(melody: list[tuple[str, float]], chords: list[list[str]], beat: float, bars: int, beats_per_bar: int,
+            seed: int, with_drum: bool = False, drone_note: str | None = None, arp_pattern=(0, 1, 2, 1)) -> np.ndarray:
+    total = bars * beats_per_bar * beat
+    track = np.zeros(int(total * SR) + SR)
+    # loutna: arpeggio akordů
+    for bar in range(bars):
+        chord = chords[bar % len(chords)]
+        for b in range(beats_per_bar):
+            idx = arp_pattern[b % len(arp_pattern)]
+            f = note_freq(chord[idx % len(chord)])
+            mix_at(track, lute(f, beat * 1.6, seed + bar * 7 + b), (bar * beats_per_bar + b) * beat)
+    # flétna: melodie (délky v dobách, '-' = pauza)
+    t = 0.0
+    for k, (n, length) in enumerate(melody):
+        if n != "-":
+            mix_at(track, flute(note_freq(n), length * beat * 0.95, seed + k), t)
+        t += length * beat
+        if t >= total:
+            break
+    if with_drum:
+        for b in range(bars * beats_per_bar):
+            if b % 2 == 0:
+                mix_at(track, drum(0.3, 60), b * beat)
+            elif b % 4 == 3:
+                mix_at(track, drum(0.15, 140) * 0.5, b * beat)
+    if drone_note:
+        mix_at(track, drone(note_freq(drone_note), total), 0.0)
+    track = track[: int(total * SR)]
+    return track / max(1e-6, np.max(np.abs(track))) * 0.8
+
+
+def village_theme() -> np.ndarray:
+    """D dorská, živý „jig“ ve 6/8 – tržiště a slunce."""
+    chords = [["D3", "A3", "D4"], ["C3", "G3", "C4"], ["D3", "A3", "F4"], ["A2", "E3", "A3"]]
+    mel = [("A4", 1), ("B4", 0.5), ("C5", 0.5), ("D5", 1), ("C5", 1), ("A4", 1), ("G4", 1),
+           ("A4", 1.5), ("F4", 0.5), ("E4", 1), ("D4", 2), ("-", 1),
+           ("F4", 1), ("G4", 1), ("A4", 1), ("C5", 1), ("B4", 1), ("A4", 1),
+           ("G4", 1), ("E4", 1), ("C4", 1), ("D4", 3)]
+    return compose(mel * 2, chords, 0.32, 16, 6, 11, arp_pattern=(0, 1, 2, 1, 2, 1))
+
+
+def forest_theme() -> np.ndarray:
+    """A moll, pomalá a tajemná – flétna nad bordunem."""
+    chords = [["A2", "E3", "C4"], ["G2", "D3", "B3"], ["F2", "C3", "A3"], ["E2", "B2", "G#3"]]
+    mel = [("E5", 2), ("D5", 1), ("C5", 1), ("B4", 2), ("A4", 2), ("-", 1), ("C5", 1), ("B4", 1), ("G4", 1),
+           ("A4", 4), ("E4", 2), ("G4", 1), ("A4", 1), ("B4", 3), ("G#4", 1), ("A4", 4)]
+    return compose(mel * 2, chords, 0.5, 12, 4, 23, drone_note="A2", arp_pattern=(0, 2, 1, 2))
+
+
+def boss_theme() -> np.ndarray:
+    """E frygická, rychlé ostinato loutny + buben."""
+    chords = [["E3", "B3", "E4"], ["F3", "C4", "F4"], ["E3", "B3", "G4"], ["D3", "A3", "F4"]]
+    mel = [("E5", 0.5), ("F5", 0.5), ("E5", 0.5), ("D5", 0.5), ("C5", 1), ("B4", 1), ("-", 0.5), ("B4", 0.5),
+           ("C5", 0.5), ("D5", 0.5), ("E5", 2), ("G5", 1), ("F5", 1), ("E5", 1), ("D5", 1), ("E5", 2)]
+    return compose(mel * 3, chords, 0.24, 16, 4, 37, with_drum=True, arp_pattern=(0, 1, 2, 1))
+
+
+# ---------------------------------------------------------------- SFX
+
+def noise(n: int, seed: int) -> np.ndarray:
+    return np.random.default_rng(seed).uniform(-1, 1, n)
+
+
+def lowpass(x: np.ndarray, a: float) -> np.ndarray:
+    y = np.zeros_like(x)
+    acc = 0.0
+    for i, v in enumerate(x):
+        acc += a * (v - acc)
+        y[i] = acc
+    return y
+
+
+def sfx_footstep(surface: str, variant: int) -> np.ndarray:
+    n = int(0.11 * SR)
+    t = np.arange(n) / SR
+    if surface == "grass":
+        s = lowpass(noise(n, 10 + variant), 0.25) * np.exp(-t * 45) * 1.4
+    elif surface == "stone":
+        s = noise(n, 20 + variant) * np.exp(-t * 90) * 0.7 + np.sin(2 * math.pi * (900 + 80 * variant) * t) * np.exp(-t * 120) * 0.4
+    elif surface == "wood":
+        s = np.sin(2 * math.pi * (180 + 15 * variant) * t) * np.exp(-t * 50) + lowpass(noise(n, 30 + variant), 0.3) * np.exp(-t * 60) * 0.6
+    else:  # dirt
+        s = lowpass(noise(n, 40 + variant), 0.12) * np.exp(-t * 35) * 1.8
+    return s * 0.6
+
+
+def sfx_cast() -> np.ndarray:
+    n = int(0.35 * SR)
+    t = np.arange(n) / SR
+    f = 500 + 1400 * t / 0.35
+    return np.sin(2 * math.pi * np.cumsum(f) / SR) * env(n, 0.01, 0.15) * 0.4 + noise(n, 1) * 0.05 * np.exp(-t * 8)
+
+
+def sfx_fire() -> np.ndarray:
+    n = int(0.3 * SR)
+    t = np.arange(n) / SR
+    return lowpass(noise(n, 2), 0.35) * np.exp(-t * 9) * 1.2
+
+
+def sfx_hit() -> np.ndarray:
+    return drum(0.18, 110) + noise(int(0.18 * SR), 3) * 0.15 * np.exp(-np.arange(int(0.18 * SR)) / SR * 30)
+
+
+def sfx_death() -> np.ndarray:
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    f = 600 * np.exp(-t * 4) + 60
+    return np.sign(np.sin(2 * math.pi * np.cumsum(f) / SR)) * env(n, 0.005, 0.3) * 0.25
+
+
+def sfx_chord(notes: list[str], dur: float, seed: int) -> np.ndarray:
+    track = np.zeros(int(dur * SR) + SR)
+    for i, n in enumerate(notes):
+        mix_at(track, lute(note_freq(n), dur, seed + i, bright=0.7), i * 0.06)
+    return track[: int(dur * SR)] * 0.6
+
+
+def sfx_click() -> np.ndarray:
+    n = int(0.05 * SR)
+    t = np.arange(n) / SR
+    return np.sin(2 * math.pi * 1200 * t) * np.exp(-t * 120) * 0.4
+
+
+def build_all() -> list[str]:
+    files = [
+        write_wav("audio/music_village.wav", village_theme()),
+        write_wav("audio/music_forest.wav", forest_theme()),
+        write_wav("audio/music_boss.wav", boss_theme()),
+        write_wav("audio/sfx_cast.wav", sfx_cast()),
+        write_wav("audio/sfx_fire.wav", sfx_fire()),
+        write_wav("audio/sfx_hit.wav", sfx_hit()),
+        write_wav("audio/sfx_death.wav", sfx_death()),
+        write_wav("audio/sfx_hack_open.wav", sfx_chord(["E4", "G4", "B4", "D5"], 0.9, 5)),
+        write_wav("audio/sfx_hack_ok.wav", sfx_chord(["C5", "E5", "G5", "C6"], 0.7, 6)),
+        write_wav("audio/sfx_error.wav", sfx_chord(["E3", "F3"], 0.5, 7)),
+        write_wav("audio/sfx_click.wav", sfx_click()),
+    ]
+    for surface in ("grass", "stone", "wood", "dirt"):
+        for v in range(3):
+            files.append(write_wav(f"audio/step_{surface}_{v}.wav", sfx_footstep(surface, v)))
+    return files
+
+
+if __name__ == "__main__":
+    for f in build_all():
+        print(f)

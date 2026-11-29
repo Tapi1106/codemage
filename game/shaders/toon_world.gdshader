@@ -7,7 +7,7 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform sampler2D noise : filter_nearest, repeat_enable;
 uniform float noise_strength = 0.10;
 uniform float noise_scale = 7.0;        // kolik „zrn“ na jednotku
-uniform int pattern = 0;                // 0 nic, 1 dlaždice, 2 prkna, 3 voda
+uniform int pattern = 0;                // 0 nic, 1 dlaždice, 2 prkna, 3 voda, 4 dlažební kostky
 uniform vec4 line_color : source_color = vec4(0.0, 0.0, 0.0, 0.18);
 uniform vec3 shadow_tint : source_color = vec3(0.55, 0.45, 0.75);
 
@@ -32,7 +32,7 @@ void fragment() {
 		float t = clamp(dot(world_pos - a, ab) / dot(ab, ab), 0.0, 1.0);
 		float d = length(world_pos - (a + ab * t));
 		float near_cam = length(world_pos - camera_pos);
-		if ((t < 0.9 && d < 1.8) || near_cam < 5.0) {
+		if ((t < 0.9 && d < 1.8) || near_cam < 3.2) {
 			ivec2 fc = ivec2(FRAGCOORD.xy) / 2;
 			if ((fc.x + fc.y) % 2 == 0) {
 				discard;
@@ -53,6 +53,14 @@ void fragment() {
 	} else if (pattern == 2) {
 		float f = fract(world_pos.z * 4.0);
 		base = mix(base, line_color.rgb, step(f, 0.08) * line_color.a);
+	} else if (pattern == 4) {
+		vec2 q = world_pos.xz * 3.0;
+		q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
+		vec2 f = fract(q);
+		float l = step(f.x, 0.09) + step(f.y, 0.12);
+		float var_ = texture(noise, floor(q) / 32.0).r - 0.5;
+		base *= 1.0 + var_ * 0.25;
+		base = mix(base, line_color.rgb, clamp(l, 0.0, 1.0) * line_color.a * 1.6);
 	} else if (pattern == 3) {
 		float w = sin(world_pos.x * 3.0 + TIME * 1.5) * sin(world_pos.z * 2.3 - TIME * 1.1);
 		base = mix(base, vec3(0.75, 0.95, 1.0), smoothstep(0.82, 0.9, w) * 0.6);

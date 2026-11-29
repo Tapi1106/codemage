@@ -5,7 +5,7 @@ config_version=5
 
 config/name="CodeMage"
 config/description="2.5D pixel-art RPG, ve kterém kouzla píšeš v C++."
-run/main_scene="res://scenes/main/game.tscn"
+run/main_scene="res://scenes/main/village.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]
@@ -29,6 +29,7 @@ textures/canvas_textures/default_texture_filter=0
 Controls="*res://scripts/autoload/controls.gd"
 Entities="*res://scripts/autoload/entities.gd"
 GameState="*res://scripts/autoload/game_state.gd"
+Audio="*res://scripts/autoload/audio.gd"
 
 [shader_globals]
 

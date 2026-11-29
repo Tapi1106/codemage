@@ -45,6 +45,7 @@ func start(p: BossProjectile) -> void:
 	Engine.time_scale = SLOW_TIME
 	var limit := float(p.def.meta.get("time_limit", 20)) * difficulty_time_scale
 	editor.open_session(p.def, p.code, limit)
+	Audio.play_sfx("hack_open")
 	session_started.emit(p)
 
 
@@ -67,6 +68,7 @@ func finish(code: String, reason: String) -> Dictionary:
 			result.message = "Moc úprav (%d/%d Hack Points)." % [def.hack_points_used(code), int(def.meta.hack_points)]
 		else:
 			result.merge(p.apply_hack(code), true)
+			Audio.play_sfx("hack_ok" if result.outcome in ["applied", "crash"] else "error")
 	else:
 		result.message = "Čas vypršel – kouzlo letí v původní podobě." if reason == "timeout" else "Hack zrušen."
 	if result.outcome in ["locked_violation", "too_many_points", "compile_error"] or reason != "submit":

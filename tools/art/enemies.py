@@ -184,6 +184,70 @@ def guardian_frames() -> list[list[Image.Image]]:
     return [idle, move, attack, hit, death]
 
 
+# ---------------------------------------------------------------- vlk (z boku, 48×48)
+def wolf(step: int = 0, bite: bool = False, crouch: int = 0) -> Image.Image:
+    img = blank(48, 48)
+    d = ImageDraw.Draw(img)
+    fur, shade, light = "dusk", "slate", "ash"
+    y = 26 + crouch
+    # nohy (střídání kroků)
+    for i, lx in enumerate((12, 17, 29, 34)):
+        off = (2 if (i + step) % 2 else -1) if step >= 0 else 0
+        d.rectangle([lx + off, y + 8, lx + off + 2, 42], fill=c(shade if i % 2 else fur))
+        d.rectangle([lx + off, 41, lx + off + 3, 42], fill=c("night"))
+    # tělo
+    d.ellipse([9, y - 2, 38, y + 12], fill=c(fur))
+    d.ellipse([12, y + 4, 36, y + 12], fill=c(light))
+    d.polygon([(9, y + 2), (2, y - 4 + (step % 2)), (4, y + 6)], fill=c(fur))           # ocas
+    # hlava
+    hx = 36
+    d.polygon([(hx - 4, y - 6), (hx + 6, y - 8), (hx + 10, y + 1), (hx + 2, y + 6), (hx - 4, y + 4)], fill=c(fur))
+    d.polygon([(hx + 6, y - 2), (hx + 12, y + 1 + (2 if bite else 0)), (hx + 6, y + 4)], fill=c(light))  # tlama
+    d.polygon([(hx - 2, y - 6), (hx, y - 13), (hx + 3, y - 7)], fill=c(fur))           # ucho
+    d.polygon([(hx + 2, y - 7), (hx + 5, y - 12), (hx + 6, y - 8)], fill=c(shade))
+    img.putpixel((hx + 4, y - 4), c("yellow"))
+    img.putpixel((hx + 5, y - 4), c("yellow"))
+    if bite:
+        img.putpixel((hx + 9, y + 2), c("white"))
+        img.putpixel((hx + 7, y + 3), c("white"))
+    return outline(img, "black")
+
+
+def wolf_frames() -> list[list[Image.Image]]:
+    base = wolf()
+    idle = [wolf(-1), wolf(-1, crouch=1)]
+    move = [wolf(0), wolf(1), wolf(0, crouch=1), wolf(1, crouch=1)]
+    attack = [wolf(-1, crouch=2), wolf(0, bite=True, crouch=-2), wolf(-1, bite=True)]
+    hit = [flash(base), recolor(base, {"dusk": "red", "slate": "wine"})]
+    death = []
+    for k in range(3):
+        f = blank(48, 48)
+        r = base.rotate(-30 * (k + 1), resample=Image.NEAREST, center=(24, 40))
+        f.alpha_composite(r, (0, 2 * k))
+        death.append(f)
+    death.append(_pixels_burst("orchid").resize((48, 48), Image.NEAREST))
+    return [idle, move, attack, hit, death]
+
+
+# ---------------------------------------------------------------- golem (mechem porostlý kámen)
+def golem_frames() -> list[list[Image.Image]]:
+    rows = guardian_frames()
+    out_rows = []
+    for row in rows:
+        new = []
+        for f in row:
+            g = recolor(f, {"cyan": "lime", "amber": "lime", "ocean": "forest", "mist": "ash", "ash": "dusk", "dusk": "slate"})
+            px = g.load()
+            # mech na ramenou a hlavě
+            for (x, y) in [(16, 8), (17, 8), (18, 8), (40, 9), (41, 9), (8, 30), (9, 30), (10, 30), (52, 30), (53, 30),
+                           (20, 26), (21, 26), (44, 26), (45, 26), (46, 26)]:
+                if px[x, y][3]:
+                    px[x, y] = c("leaf")
+            new.append(g)
+        out_rows.append(new)
+    return out_rows
+
+
 def _write(name: str, rows: list[list[Image.Image]], size: int) -> None:
     meta = {"frame_size": [size, size], "directions": ["down"], "animations": {}}
     for i, (anim, (count, fps, loop)) in enumerate(ANIMS.items()):
@@ -197,7 +261,9 @@ def build_all() -> list[str]:
     _write("slime_blue", slime_frames("cyan"), 32)
     _write("bug", bug_frames(), 32)
     _write("type_guardian", guardian_frames(), 64)
-    return [f"sprites/enemies/{n}.png" for n in ("slime", "slime_blue", "bug", "type_guardian")]
+    _write("wolf", wolf_frames(), 48)
+    _write("golem", golem_frames(), 64)
+    return [f"sprites/enemies/{n}.png" for n in ("slime", "slime_blue", "bug", "type_guardian", "wolf", "golem")]
 
 
 if __name__ == "__main__":

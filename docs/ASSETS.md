@@ -11,8 +11,17 @@ Paleta pro sprity/efekty/UI: 40 barev (`tools/art/palette.py` → `game/assets/p
 | `assets/textures/noise.png` | 32×32 šedá | zrnitost terénu (násobí barvu) | `tiles.py` |
 | `assets/textures/shadow.png` | 16×8 | blob stín pod postavy | `tiles.py` |
 | `assets/textures/tiles*/` | 16×16 | starší dlaždice (zatím ponechané pro ikony/UI) | `tiles.py` |
-| `assets/sprites/characters/*.png` (+ `.json`) | snímky 48×48 | hráč + NPC; řádky = animace × směr (down, up, side): idle 2, walk 4, cast 3, hit 2, death 4 | `characters.py` |
+| `assets/sprites/characters/*.png` (+ `.json`) | snímky 48×48 | hráč (mág v kápi) + NPC (stařešina, kovář, vesničan, obchodník, mnich, rytíř, stráž); řádky = animace × směr (down, up, side): idle 2, walk 4, cast 3, hit 2, death 4 | `characters.py` |
 | `assets/sprites/enemies/*.png` (+ `.json`) | 32×32, boss 64×64 | slime ×2, brouk, Strážce Typů; idle, move, attack, hit, death | `enemies.py` |
 | `assets/sprites/effects/*.png` | 8×8, 4×4, 32×32 | projektily 7 elementů, jiskry, plamen pochodně, štít, aura hacku | `effects.py` |
-| `assets/models/*.glb` | glTF 2.0, barvy vrcholů | zeď, nízká zeď, sloup, pochodeň, lavička, lampa, bedna, obelisk, keř, kámen, stromy ×3, podzimní stromy ×3, domky ×3 | `models.py` |
+| `assets/models/*.glb` | glTF 2.0, barvy vrcholů (lineární) | 54 středověkých modelů: hrázděné domy ×4, hostinec, kovárna, studna, stánky ×3, plot, sud, bedna, vůz, kupka sena, hranice dřeva, prapory ×3, lavička, lucerna, stromy ×3, podzimní ×3, jehličnany ×3, keř, kameny ×2, kláda, most, hradba, věž, brána, hrad, nízká zídka, zeď a sloup kobky, sloup, řetězy, pavučina, sarkofág, runové kameny ×3, obelisk, krystaly ×3, pochodeň | `models.py` |
+| `assets/sprites/characters/enemy_*.png` | snímky 48×48 | kostlivec, skřet, bandita (4 směry, animace postav) | `characters.py` |
+| `assets/sprites/enemies/wolf.png`, `golem.png` | 48×48, 64×64 | vlk (z boku), mechový golem | `enemies.py` |
+| `assets/ui/*.png` (+ `ui.json`) | 9-slice 48×48 (zobrazení 3×) | pergamen, dřevěný panel, železný rám, kožená kniha, tlačítka ×4, rám portrétu 64×64, ikony elementů 7×16×16 | `ui.py` |
+| `assets/audio/music_*.wav` | WAV 22 050 Hz mono | hudba vesnice (31 s), lesa (24 s), bosse (15 s) – smyčky | `audio.py` |
+| `assets/audio/sfx_*.wav`, `step_*_*.wav` | WAV | kouzlo, oheň, zásah, smrt, hack, chyba, klik; kroky tráva/dlažba/dřevo/hlína ×3 | `audio.py` |
 | `assets/fonts/codemage_pixel.fnt` + `.png` | BMFont, buňka 6×11 | pixelový font 5×7 + česká diakritika | `font.py` |
+
+Mapy regionů generuje `python tools/maps/build_maps.py` (`game/data/maps/village.txt`, `forest.txt`, `boss_r1.txt`).
+Vizuální kontrola: `godot --path game -s res://tools/model_gallery.gd -- out.png [filtr]`,
+`godot --path game --resolution 1920x1080 -s res://tools/region_shots.gd -- <složka>`.

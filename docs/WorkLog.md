@@ -21,3 +21,7 @@
   OmniLight3D, GPUParticles3D, noční aréna bosse. Iterace: FOV 35 → 30 (stabilita 85 → 89 %),
   ztlumené denní pochodně (kvantizace na paletu dělala „pepření“), nízká zeď u kamery.
 - M5: BossSpellDef / BossProjectile / Boss / HackSystem / HackEditor, aréna `boss_r1`, 14 GUT testů hackování.
+- Styl D-021 (vzor ze Steamu, analýza `docs/reference/STYLE_ANALYSIS.md`), porovnání `style_compare.png`.
+- Středověk D-022: models.py (merge/beam/gable_roof + 54 modelů), build_maps.py, characters (kápě, přilby,
+  zbraně, kostlivec/skřet/bandita), wolf/golem, ui.py (9-slice), font.py, audio.py (KS loutna, flétna),
+  Audio autoload, kroky podle povrchu. GUT 63/63.
