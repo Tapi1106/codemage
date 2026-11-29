@@ -9,6 +9,7 @@ func _initialize() -> void:
 	var frames: int = int(args[2]) if args.size() > 2 else 30
 	var action: String = args[3] if args.size() > 3 else ""
 	var scene: Node = load(scene_path).instantiate()
+	if "--perspective" in args and "camera" in scene: pass
 	root.add_child(scene)
 	for i in frames:
 		await process_frame

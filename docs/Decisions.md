@@ -70,3 +70,22 @@ Herní objekty (Mage/World/Enemy/Target) se z/do GDScriptu předávají jako **i
 (0 = nullptr), enumy jako int, Vec2 jako Vector2, struktury jako Dictionary s klíčem `_type`.
 Hostitel = jeden `Callable(fn: String, args: Array) -> Variant`; chybu hlásí vrácením
 `{"_error": "…"}`. Interpret převádí čísla na handly podle očekávaného typu.
+
+## D-015 – Kamera: ortogonální, snapping s půltexelovým posunem · 2026-11-29 · přijato
+Vyzkoušeny obě projekce (screenshoty v WorkLogu). **Ortogonální** drží 1 texel = 1 pixel
+v celé scéně (`size = render_height / 16`), perspektiva mění hustotu pixelů s hloubkou.
+Pozice kamery se přichytává na mřížku pixelů v rovině kamery **posunutou o půl texelu**
+(středy pixelů pak neleží na hranách texelů/trojúhelníků). Subpixelový zbytek se kompenzuje
+posunem výsledného obrazu (render je o 2 px větší) → plynulý pohyb bez „vlnění“.
+Měřeno (`tools/motion_capture.gd` + porovnání snímků): bez snappingu 94,2 % statických pixelů
+shodných mezi snímky, se snappingem 99,1–99,7 %. Stíny slunce: tvrdé (bez PCF), 2 splity.
+Billboardy mají `scale.y = 1/cos(pitch)`, aby 1 px spritu = 1 px renderu.
+
+## D-016 – Otáčení kamery Q/R místo Q/E · 2026-11-29 · přijato
+PLAN uvádí Q/E jako volitelné. `E` je přirozená klávesa pro interakci s NPC/bednami,
+proto otáčení = Q/R (gamepad: d-pad vlevo/vpravo). Přemapovatelné v nastavení (M6).
+
+## D-017 – Generované scény a knihovny za běhu · 2026-11-29 · přijato
+UI, MeshLibrary kostek i SpriteFrames postav se skládají v kódu z vygenerovaných PNG/JSON
+(žádné ručně editované `.tres`). Mapy jsou textové (`data/maps/*.txt`, znak = sloupec kostek).
+Vše tak jde přegenerovat jedním příkazem a styl hromadně změnit.

@@ -1,0 +1,58 @@
+class_name GridWorld
+extends GridMap
+## Svět z textové mapy. Každý znak = sloupec kostek; zdi/obelisky jsou vyšší.
+##
+##   .  tráva      ,  tráva B     *  květiny     =  cesta      c  dlažba
+##   s  kamenná podlaha          #  zeď (2)      ~  voda       p  prkna
+##   _  písek      o  kódový obelisk (3)         R  střecha (3)
+##   @  start hráče (tráva)      (mezera = nic)
+
+const LEGEND := {
+	".": ["grass", 0], ",": ["grass_b", 0], "*": ["flowers", 0], "=": ["path", 0],
+	"c": ["cobble", 0], "s": ["stone_floor", 0], "#": ["wall", 2], "~": ["water", 0],
+	"p": ["planks", 0], "_": ["sand", 0], "o": ["code_stone", 3], "R": ["roof", 3],
+	"@": ["grass", 0],
+}
+
+var player_start := Vector3.ZERO
+var map_size := Vector2i.ZERO
+
+
+func _init() -> void:
+	cell_size = Vector3.ONE
+	cell_center_y = true
+	mesh_library = BlockLibrary.get_library()
+
+
+## Načte mapu z textu. Řádky = osa Z (dolů = +Z), sloupce = osa X.
+func load_text(text: String) -> void:
+	clear()
+	var rows := text.replace("\r", "").strip_edges(false, true).split("\n")
+	var width := 0
+	for z in rows.size():
+		var row: String = rows[z]
+		width = maxi(width, row.length())
+		for x in row.length():
+			var ch := row[x]
+			if not LEGEND.has(ch):
+				continue
+			var entry: Array = LEGEND[ch]
+			var id := BlockLibrary.id_of(entry[0])
+			# podlaha: kostka v y = -1 (vršek v y = 0)
+			set_cell_item(Vector3i(x, -1, z), id)
+			for h in int(entry[1]):
+				set_cell_item(Vector3i(x, h, z), id)
+			if ch == "@":
+				player_start = Vector3(x + 0.5, 0.0, z + 0.5)
+	map_size = Vector2i(width, rows.size())
+
+
+func load_file(path: String) -> void:
+	load_text(FileAccess.get_file_as_string(path))
+
+
+func is_walkable(cell: Vector2i) -> bool:
+	var id := get_cell_item(Vector3i(cell.x, -1, cell.y))
+	if id == INVALID_CELL_ITEM:
+		return false
+	return BlockLibrary.BLOCKS[id][4] and get_cell_item(Vector3i(cell.x, 0, cell.y)) == INVALID_CELL_ITEM

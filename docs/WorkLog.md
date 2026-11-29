@@ -9,3 +9,8 @@
 - M2: godot-cpp 10.0.0 build přes CMake (API 4.7), `CppLiteRuntime`, Value↔Variant,
   host volání přes `Callable.callv`. GUT 9.7.1 (release pro Godot 4.7). 14/14 GUT testů,
   screenshot konzole potvrzuje `3`.
+- M3: generátory `characters.py` (parametrický humanoid, 5 animací × 3 směry) a `tiles.py`
+  (procedurální dlaždice, dithering), `build_all.py` s kontrolou palety.
+  Godot: PixelViewport, PixelCamera, Player, GridWorld/BlockLibrary, toon + palette shadery.
+  Ladění snappingu: shimmer stínů (→ tvrdé stíny), hrany texelů (→ půltexelový posun mřížky).
+  Ortho vs. perspektiva porovnáno screenshoty → ortho.

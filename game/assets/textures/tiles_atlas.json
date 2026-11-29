@@ -1,0 +1,62 @@
+{
+  "tile_size": 16,
+  "columns": 4,
+  "tiles": {
+    "grass_a": [
+      0,
+      0
+    ],
+    "grass_b": [
+      1,
+      0
+    ],
+    "grass_flowers": [
+      2,
+      0
+    ],
+    "grass_side": [
+      3,
+      0
+    ],
+    "dirt": [
+      0,
+      1
+    ],
+    "sand": [
+      1,
+      1
+    ],
+    "stone_floor": [
+      2,
+      1
+    ],
+    "cobble": [
+      3,
+      1
+    ],
+    "wall_side": [
+      0,
+      2
+    ],
+    "water_0": [
+      1,
+      2
+    ],
+    "water_1": [
+      2,
+      2
+    ],
+    "planks": [
+      3,
+      2
+    ],
+    "roof": [
+      0,
+      3
+    ],
+    "code_stone": [
+      1,
+      3
+    ]
+  }
+}

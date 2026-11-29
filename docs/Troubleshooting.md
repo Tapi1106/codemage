@@ -19,3 +19,15 @@ Do té doby se Windows/MSVC build neověřuje (lokálně není MSVC ani MinGW, b
 ## Ověření portability lokálně
 Bez Windows se kód kontroluje GCC 16 + Clang s `-Wall -Wextra -Wshadow -Wconversion`
 a ASan/UBSan (`cmake -B build-asan -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"`).
+
+## Pixely se při pohybu kamery „vlní“ (M3)
+1. Kamera musí být ortogonální a přichycená na mřížku pixelů v rovině kamery.
+2. Mřížka posunutá o **půl texelu** – jinak středy pixelů padají přesně na hrany texelů
+   a trojúhelníků a podle zaokrouhlení „blikají“ celé řádky/sloupce.
+3. Měkké stíny (PCF) shimmerují → `soft_shadow_filter_quality=0`, `shadow_blur=0`.
+4. Ověření: `godot --path game -s res://tools/motion_capture.gd -- <dir>` a porovnání
+   snímků s nejlepším celočíselným posunem (skript v WorkLogu / scratchpad).
+
+## Skript s `extends SceneTree` po `quit()` visí
+Při držených `Input.action_press` a běžící scéně se proces neukončil – pomohlo uvolnit akce
+a `queue_free()` scény před `quit()`; v nástrojích se navíc používá `timeout`.

@@ -1,24 +1,24 @@
 # CurrentState
 
-**Milník:** M2 hotovo (Linux) → začíná M3 – 2.5D grafika a pohyb
+**Milník:** M3 hotovo (Linux) → začíná M4 – Kouzla hráče
 
 ## Hotovo
-- M0: struktura, Godot 4.7.2, CMake + doctest, CI workflow
-- M1: interpret `cpplite` fáze 1–4, 197 testů (GCC + Clang/ASan/UBSan)
-- M2: GDExtension `CppLiteRuntime` (godot-cpp 10.0.0, API 4.7, CMake)
-  - `compile(source, flags, lang)`, `run(entry, args, limits)`, `set_host(Callable)`,
-    `count_statements`, `token_diff`, `make_struct`, `flags_for_phase`
-  - převody Value ↔ Variant (Vec2↔Vector2, struct↔Dictionary s `_type`, objekty/enumy ↔ int)
-  - testovací scéna `scenes/main/code_console.tscn` (CodeEdit + zvýraznění C++ + konzole)
-  - GUT 9.7.1: 14 GDScript testů zelených (včetně akceptačního `print(1+2);` → `3`)
-  - `game/tools/screenshot.gd` – render scény do PNG pro vizuální kontrolu
+- M0–M2: repo, interpret cpplite (197 testů), GDExtension `CppLiteRuntime`, konzole
+- M3: 2.5D pixel art
+  - `PixelViewport`: SubViewport 480×270 (+2 px rezerva), celočíselné škálování, nearest filtr,
+    post-process kvantizace na paletu (`shaders/palette_post.gdshader`, vypínatelná)
+  - `PixelCamera`: ortho 45°, lerp sledování, otáčení po 90° (Q/R), snapping na půltexelovou mřížku
+  - `Player`: CharacterBody3D, 8 směrů relativně ke kameře, dash, AnimatedSprite3D (billboard fixed Y,
+    alpha discard, 1 px = 1 px), kulatý stín, 4 směry (vlevo zrcadlením)
+  - `GridWorld` + `BlockLibrary`: kostky z atlasu, textová mapa `data/maps/test_map.txt`
+  - toon shader (3 úrovně světla), tvrdé stíny slunce
+  - assety: `python tools/art/build_all.py` (paleta, 14 dlaždic, hráč + 4 NPC) – kontrola palety OK
+  - GUT: 27 testů zelených; měření stability pixelů 99,1–99,7 % (bez snappingu 94 %)
 
 ## Neověřeno
-- Windows (MSVC build + GUT) – CI připravené, repo zatím není na GitHubu
+- Windows build a GUT (CI připravené, repo není na GitHubu)
+- Wayland vs. X11 ručně (vývoj probíhá na Hyprland/Wayland – funguje), gamepad fyzicky netestován
+- Outline post-process (v PLAN volitelný) zatím není
 
-## Jak spustit
-```sh
-cmake -S gdextension -B gdextension/build -DCMAKE_BUILD_TYPE=Release && cmake --build gdextension/build -j8
-godot --path game                                   # konzole kouzel
-godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit   # GUT testy
-```
+## Další krok
+- M4: grimoár, editor kódu (Tab), ActionQueue, projektily, mana, nepřítel s HP
