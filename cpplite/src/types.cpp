@@ -178,6 +178,11 @@ int conversionCost(const TypeRef& from, const TypeRef& to) {
     if (from->kind == K::Struct && to->kind == K::Struct && from->structInfo &&
         from->structInfo->derivesFrom(to->structInfo))
         return 2;
+    // uživatelský převod konvertujícím konstruktorem (S s = 3;) – jen jeden, za ním standardní převody
+    if (to->kind == K::Struct && to->structInfo && !to->structInfo->convertingFrom.empty() && from->kind != K::Struct) {
+        for (const TypeRef& p : to->structInfo->convertingFrom)
+            if (p == from || (p->kind != K::Struct && conversionCost(from, p) >= 0)) return 5;
+    }
     // const char* literál -> std::string
     if (to->kind == K::String && from->kind == K::Pointer && from->elem->kind == K::Char) return 2;
     if (from->kind == K::Function && to->kind == K::Function) {

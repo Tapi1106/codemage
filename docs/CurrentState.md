@@ -15,7 +15,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **Kontrola a opravy (Claude, 2026-11-30):** CI šetří minuty, repo připravené ke zveřejnění (MIT, D-048). D-049: `vector{…}` je seznam prvků, zúžení ve `{…}` je chyba, `->` u ukazatele na vector/string. Testy cpplite 346/346, GUT 159/159.
 - **D-050:** typy členů (vnořené struct, pole, vector, const) a výchozí inicializátory členů jako výrazy. Testy cpplite 351/351.
 - **D-051:** vracení referencí, const ukazatele, převod pole na ukazatel, metody mimo třídu, sizeof, `->` u chytrých ukazatelů, Kodex. Testy cpplite 359/359, GUT 160/160.
-- **Další krok M7b:** konstruktory a jejich inicializační seznamy. Potom destruktory a kopírování/přesun, dědičnost / virtuální metody a zbývající šablony, lambdy, STL a výjimky podle plánu.
+- **D-052:** konstruktory, inicializační seznamy, delegace, explicit, = default/= delete. Testy cpplite 365/365, GUT 160/160.
+- **Další krok M7b:** destruktory a kopírování/přesun (pravidlo 0/3/5), dědičnost / virtuální metody a zbývající šablony, lambdy, STL a výjimky podle plánu.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

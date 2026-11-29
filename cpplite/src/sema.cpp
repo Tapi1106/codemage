@@ -248,8 +248,15 @@ private:
     TypeRef checkRecordCall(CallExpr& c, const StructInfo& record, const std::string& name, bool constReceiver);
     TypeRef checkMember(MemberExpr& m);
     TypeRef checkCast(CastExpr& c);
-    TypeRef checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces = false);
-    void checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces);
+    TypeRef checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces = false,
+                           CtorBinding* out = nullptr);
+    void checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces,
+                         CtorBinding* out = nullptr, bool copyInit = false);
+    bool resolveCtor(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces, bool copyInit,
+                     CtorBinding& out);
+    void requireDefault(const TypeRef& type, SourceLoc loc);
+    void finishRecordCtors(StructDecl& decl);
+    void checkMemberInitList(FunctionDecl& fn);
     void checkArgsAgainst(std::vector<ExprPtr>& args, const std::vector<TypeRef>& params, const std::string& fnName,
                           SourceLoc loc);
     void reportUndeclared(const NameExpr& n, bool asFunction);
@@ -692,9 +699,14 @@ void Analyzer::attachOutOfClassMethods() {
             error(def.loc, "unknown_type", {"typ " + q(def.definedOutside) + " neexistuje", "type " + q(def.definedOutside) + " does not exist"});
             continue;
         }
+        if (def.isDestructor) {
+            notImplemented(def.loc, "destruktor");
+            continue;
+        }
         FunctionDecl* target = nullptr;
         for (auto& m : record->methods) {
             FunctionDecl& d = *m;
+            if (d.isConstructor != def.isConstructor || d.isDestructor) continue;
             if (d.name != def.name || d.isConstMethod != def.isConstMethod || d.params.size() != def.params.size()) continue;
             bool same = sameSpec(d.returnSpec, def.returnSpec);
             for (size_t i = 0; same && i < d.params.size(); ++i) same = sameSpec(d.params[i].typeSpec, def.params[i].typeSpec);
@@ -720,7 +732,12 @@ void Analyzer::attachOutOfClassMethods() {
         if (defaultsAgain)
             error(def.loc, "default_arg_redefined", {"výchozí hodnoty parametrů patří jen do deklarace ve třídě",
                                                      "default arguments belong only to the declaration in the class"});
+        if (target->isDefaulted || target->isDeleted) {
+            error(def.loc, "duplicate_function", {q(def.name) + " je ve třídě = default / = delete", q(def.name) + " is = default / = delete in the class"});
+            continue;
+        }
         target->body = std::move(def.body);
+        target->memberInits = std::move(def.memberInits);
     }
 }
 
@@ -728,6 +745,40 @@ void Analyzer::registerMethods(StructDecl& decl) {
     if (!decl.info) return;
     for (auto& ptr : decl.methods) {
         FunctionDecl& fn = *ptr;
+        if (fn.isConstructor && !fn.isVirtual) {
+            fn.owner = decl.info;
+            registerSignature(fn);
+            bool copyCtor = fn.params.size() >= 1 && fn.params[0].type && fn.params[0].type->structInfo == decl.info;
+            if (copyCtor && !fn.params[0].isRef) {
+                error(fn.loc, "bad_copy_ctor", {"parametr kopírovacího konstruktoru musí být reference: " + decl.name + "(const " + decl.name + "& o)",
+                                                "a copy constructor parameter must be a reference: " + decl.name + "(const " + decl.name + "& o)"});
+                continue;
+            }
+            if (copyCtor) {
+                if (fn.isDefaulted) continue;   // = default je totéž jako implicitní kopie
+                notImplemented(fn.loc, "vlastní kopírovací konstruktor (přijde s pravidlem 0/3/5)");
+                continue;
+            }
+            if (fn.isDefaulted && !fn.params.empty()) {
+                error(fn.loc, "bad_default", {"= default jde jen u konstruktoru bez parametrů", "= default only works for a constructor without parameters"});
+                continue;
+            }
+            bool dup = false;
+            for (const FunctionDecl* other : decl.info->constructors) {
+                bool same = other->params.size() == fn.params.size();
+                for (size_t i = 0; same && i < fn.params.size(); ++i)
+                    same = other->params[i].type == fn.params[i].type && other->params[i].isRef == fn.params[i].isRef;
+                if (same) dup = true;
+            }
+            if (dup) {
+                error(fn.loc, "duplicate_function", {"konstruktor se stejnými parametry už existuje", "a constructor with the same parameters already exists"});
+                continue;
+            }
+            fn.id = static_cast<int>(prog_.functionsById.size());
+            prog_.functionsById.push_back(&fn);
+            decl.info->constructors.push_back(&fn);
+            continue;
+        }
         if (fn.isConstructor || fn.isDestructor || fn.isVirtual || fn.isOverride) {
             notImplemented(fn.loc, "deklarace této metody, konstruktoru nebo destruktoru");
             continue;
@@ -792,6 +843,7 @@ void Analyzer::run() {
     for (auto& s : prog_.unit->structs) registerRecord(*s);
     attachOutOfClassMethods();
     for (auto& s : prog_.unit->structs) registerMethods(*s);
+    for (auto& s : prog_.unit->structs) finishRecordCtors(*s);
 
     registerFunctions();
 
@@ -836,6 +888,7 @@ void Analyzer::checkFunctionBody(FunctionDecl& fn) {
         }
         p.slot = declare(p.name, p.loc, s)->slot;
     }
+    if (fn.isConstructor) checkMemberInitList(fn);
     checkBlock(*fn.body, false);
     popScope();
     if (ctx.deduceReturn && !ctx.returnType) ctx.returnType = t_.voidType();
@@ -1147,8 +1200,9 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
             dec.braceInit = false;
             checkInit(dec.init, type, dec.init->loc);
         } else if (dec.hasCtorArgs) {
-            checkConstruct(type, dec.ctorArgs, dec.loc, dec.braceInit);
+            checkConstruct(type, dec.ctorArgs, dec.loc, dec.braceInit, &dec.ctorBinding);
         } else {
+            if (!spec.isRef && type && !type->isError()) requireDefault(type, dec.loc);
             if (spec.isRef)
                 error(dec.loc, "ref_uninit", {"reference musí být hned inicializovaná", "a reference must be initialized"});
             {
@@ -1196,6 +1250,29 @@ void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
         }
         e.decay = true;
         return;
+    }
+    if (to->kind == Type::Kind::Struct && !to->structInfo->builtin && to->structInfo->hasUserCtor && from != to &&
+        from->kind != Type::Kind::Struct) {
+        // S s = 3; f(3) pro f(S) – implicitní převod ne-explicit konstruktorem s jedním argumentem
+        FunctionDecl* best = nullptr;
+        int bestCost = 1 << 30;
+        for (FunctionDecl* c : to->structInfo->constructors) {
+            size_t required = 0;
+            for (const auto& p : c->params) required += p.defaultValue ? 0 : 1;
+            if (c->isDeleted || c->params.empty() || required > 1) continue;
+            int k = conversionCost(from, c->params[0].type);
+            if (k >= 0 && k < bestCost) { best = c; bestCost = k; }
+        }
+        if (best && best->isExplicit) {
+            error(loc, "explicit_ctor", {"konstruktor " + q(to->name) + " je explicit – převod musíš napsat výslovně: " + to->name + "(…)",
+                                         "the constructor of " + q(to->name) + " is explicit – convert explicitly: " + to->name + "(…)"});
+            return;
+        }
+        if (best) {
+            e.convertCtor = best;
+            e.convertTo = to;
+            return;
+        }
     }
     checkUniqueCopy(e, to);
     if (conversionCost(from, to) < 0) {
@@ -1247,7 +1324,7 @@ void Analyzer::checkInitList(InitListExpr& list, const TypeRef& target) {
     if (target->kind == Type::Kind::Struct) {
         const StructInfo& s = *target->structInfo;
         if (!s.builtin) {
-            checkRecordInit(target, list.elements, list.loc, true);
+            checkRecordInit(target, list.elements, list.loc, true, &list.ctorBinding, true);
             return;
         }
         if (list.elements.size() > s.fields.size()) {
@@ -1440,7 +1517,7 @@ TypeRef Analyzer::check(Expr& e) {
             checkInitList(static_cast<InitListExpr&>(*b.listInit), type);
             t = type;
         } else {
-            t = checkConstruct(type, b.args, e.loc, true);
+            t = checkConstruct(type, b.args, e.loc, true, &b.ctorBinding);
         }
         break;
     }
@@ -1492,7 +1569,8 @@ TypeRef Analyzer::check(Expr& e) {
             n.listInit = makeInitList(n.args, e.loc);
             checkInitList(static_cast<InitListExpr&>(*n.listInit), at);
         } else {
-            checkConstruct(at, n.args, e.loc, n.braceInit);
+            if (!n.valueInit) requireDefault(at, e.loc);
+            checkConstruct(at, n.args, e.loc, n.braceInit, &n.ctorBinding);
         }
         t = t_.pointerTo(at);
         break;
@@ -2225,8 +2303,19 @@ TypeRef Analyzer::checkCast(CastExpr& c) {
     return target;
 }
 
-void Analyzer::checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces) {
-    if (args.empty()) return;
+void Analyzer::checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces,
+                               CtorBinding* out, bool copyInit) {
+    if (type->structInfo->hasUserCtor) {
+        CtorBinding local;
+        resolveCtor(type, args, loc, braces, copyInit, out ? *out : local);
+        return;
+    }
+    if (args.empty()) {
+        if (braces)
+            for (const FieldInfo& f : type->structInfo->fields)
+                if (!f.initExpr && f.initialValue.isVoid()) requireDefault(f.type, loc);
+        return;
+    }
     if (args.size() == 1 && args.front()->kind != ExprKind::InitList) {
         Expr& arg = *args.front();
         if (!arg.type) check(arg);
@@ -2256,9 +2345,174 @@ void Analyzer::checkRecordInit(const TypeRef& type, std::vector<ExprPtr>& args, 
             checkListElement(args[i], fields[i].type);
         }
     }
+    for (size_t i = args.size(); i < fields.size(); ++i)
+        if (!fields[i].initExpr && fields[i].initialValue.isVoid()) requireDefault(fields[i].type, loc);
 }
 
-TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces) {
+// Objekt typu T vznikne bez argumentů (T x; vector<T>(n); člen bez inicializace) – musí mít výchozí konstruktor.
+void Analyzer::requireDefault(const TypeRef& type, SourceLoc loc) {
+    TypeRef t = type;
+    while (t && t->kind == Type::Kind::Array) t = t->elem;
+    if (!t || t->kind != Type::Kind::Struct || t->structInfo->builtin) return;
+    const StructInfo& s = *t->structInfo;
+    if (s.defaultCtor && s.defaultCtor->isDeleted) {
+        error(loc, "deleted_function", {"výchozí konstruktor " + q(s.name) + " je smazaný (= delete)",
+                                        "the default constructor of " + q(s.name) + " is deleted (= delete)"});
+        return;
+    }
+    if (s.defaultCtor && !s.defaultCtor->isPublic && currentRecord() != t->structInfo) {
+        error(loc, "private_member", {"výchozí konstruktor " + q(s.name) + " je neveřejný", "the default constructor of " + q(s.name) + " is not public"});
+        return;
+    }
+    if (s.defaultCtor && !s.defaultCtor->isDefaulted && !s.defaultCtor->body) {
+        error(loc, "undefined_function", {"výchozí konstruktor " + q(s.name) + " je deklarovaný, ale nemá tělo",
+                                          "the default constructor of " + q(s.name) + " is declared but has no body"});
+        return;
+    }
+    if (s.noDefault)
+        error(loc, "no_default_ctor", {q(s.name) + " nemá výchozí konstruktor – objekt potřebuje argumenty, např. " + s.name + " x(…);",
+                                       q(s.name) + " has no default constructor – the object needs arguments, e.g. " + s.name + " x(…);"},
+              {"Konstruktor s parametry potlačí automatický výchozí konstruktor. Přidej " + s.name + "() nebo " + s.name + "() = default;",
+               "A constructor with parameters suppresses the implicit default constructor. Add " + s.name + "() or " + s.name + "() = default;"});
+}
+
+// Výběr konstruktoru podle argumentů (přetěžování jako u metod). braces: kontrola zúžení, copyInit: zákaz explicit.
+bool Analyzer::resolveCtor(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces, bool copyInit,
+                           CtorBinding& out) {
+    StructInfo& s = *type->structInfo;
+    for (auto& a : args)
+        if (a->kind != ExprKind::InitList && !a->type) check(*a);
+    if (args.size() == 1 && args.front()->kind != ExprKind::InitList && args.front()->type &&
+        (args.front()->type == type || args.front()->type->isError()))
+        return true;   // implicitní kopírovací konstruktor
+    if (args.empty()) {
+        requireDefault(type, loc);
+        out.ctor = s.defaultCtor && !s.defaultCtor->isDefaulted ? s.defaultCtor : nullptr;
+        return !s.noDefault;
+    }
+    std::vector<FunctionDecl*> ctors;
+    for (FunctionDecl* f : s.constructors) ctors.push_back(f);
+    CallExpr call(loc, nullptr);
+    call.args = std::move(args);
+    int before = errors_;
+    TypeRef r = checkUserCall(call, s.name, ctors, CallTarget::UserMethod, false);
+    args = std::move(call.args);
+    if (r->isError() || !call.function) {
+        if (errors_ == before)
+            error(loc, "no_matching_constructor", {"žádný konstruktor " + q(s.name) + " nesedí na tyto argumenty",
+                                                   "no constructor of " + q(s.name) + " matches these arguments"});
+        for (auto& d : diags_)
+            if ((d.code == "no_matching_overload" || d.code == "arg_count") && d.line == loc.line) d.code = "no_matching_constructor";
+        return false;
+    }
+    FunctionDecl* ctor = call.function;
+    if (ctor->isDeleted) {
+        error(loc, "deleted_function", {"tento konstruktor " + q(s.name) + " je smazaný (= delete)", "this constructor of " + q(s.name) + " is deleted"});
+        return false;
+    }
+    if (ctor->isExplicit && copyInit) {
+        error(loc, "explicit_ctor", {"konstruktor " + q(s.name) + " je explicit – napiš typ výslovně, např. " + s.name + " x(…);",
+                                     "the constructor of " + q(s.name) + " is explicit – name the type, e.g. " + s.name + " x(…);"});
+        return false;
+    }
+    if (braces)
+        for (size_t i = 0; i < args.size(); ++i)
+            if (args[i]->kind != ExprKind::InitList && i < ctor->params.size()) checkNarrowing(*args[i], ctor->params[i].type);
+    out.ctor = ctor;
+    out.byRef = call.argByRef;
+    return true;
+}
+
+// Inicializační seznam konstruktoru: členy (v pořadí deklarace), nebo delegace na jiný konstruktor.
+void Analyzer::checkMemberInitList(FunctionDecl& fn) {
+    StructInfo* record = fn.owner;
+    TypeRef self = t_.findNamed(record->name);
+    std::vector<int> done(record->fields.size(), 0);
+    int lastIndex = -1;
+    bool orderWarned = false;
+    for (auto& mi : fn.memberInits) {
+        if (mi.name == record->name) {
+            mi.isDelegate = true;
+            if (fn.memberInits.size() > 1)
+                error(mi.loc, "delegating_with_others", {"delegující konstruktor nesmí inicializovat i členy",
+                                                         "a delegating constructor cannot also initialize members"});
+            resolveCtor(self, mi.args, mi.loc, mi.brace, false, mi.ctorBinding);
+            if (mi.ctorBinding.ctor == &fn)
+                error(mi.loc, "delegate_self", {"konstruktor deleguje sám na sebe – nikdy by neskončil", "the constructor delegates to itself"});
+            continue;
+        }
+        int idx = record->findField(mi.name);
+        if (idx < 0) {
+            error(mi.loc, "unknown_member", {q(record->name) + " nemá člen " + q(mi.name), q(record->name) + " has no member " + q(mi.name)});
+            for (auto& a : mi.args) if (a->kind != ExprKind::InitList) check(*a);
+            continue;
+        }
+        if (done[static_cast<size_t>(idx)]++) {
+            error(mi.loc, "duplicate_init", {"člen " + q(mi.name) + " je v seznamu dvakrát", "member " + q(mi.name) + " is initialized twice"});
+            continue;
+        }
+        mi.fieldIndex = idx;
+        if (idx < lastIndex && !orderWarned) {
+            orderWarned = true;
+            warning(mi.loc, "init_order",
+                    {"členy se inicializují v pořadí deklarace, ne v pořadí tohoto seznamu",
+                     "members are initialized in declaration order, not in the order of this list"},
+                    {"Seřaď seznam podle pořadí členů ve třídě, ať je jasné, co se děje dřív.",
+                     "Order the list like the member declarations so it is clear what happens first."});
+        }
+        lastIndex = std::max(lastIndex, idx);
+        const TypeRef& ft = record->fields[static_cast<size_t>(idx)].type;
+        if (mi.brace && isSequence(ft)) {
+            mi.listInit = makeInitList(mi.args, mi.loc);
+            checkInitList(static_cast<InitListExpr&>(*mi.listInit), ft);
+        } else {
+            checkConstruct(ft, mi.args, mi.loc, mi.brace, &mi.ctorBinding);
+        }
+    }
+    bool delegating = !fn.memberInits.empty() && fn.memberInits.front().isDelegate;
+    if (delegating) return;
+    for (size_t i = 0; i < record->fields.size(); ++i) {
+        const FieldInfo& f = record->fields[i];
+        if (done[i] || f.initExpr || !f.initialValue.isVoid()) continue;
+        if (f.isConst && f.type->isScalar())
+            error(fn.loc, "const_member_uninit", {"const člen " + q(f.name) + " musí dostat hodnotu v inicializačním seznamu konstruktoru",
+                                                  "const member " + q(f.name) + " must be initialized in the constructor's initializer list"});
+        else
+            requireDefault(f.type, fn.loc);
+    }
+}
+
+// Po registraci metod: výchozí konstruktor, agregát, konvertující konstruktory.
+void Analyzer::finishRecordCtors(StructDecl& decl) {
+    StructInfo* info = decl.info;
+    if (!info) return;
+    for (FunctionDecl* c : info->constructors) {
+        if (!c->isDefaulted) info->hasUserCtor = true;   // C++17: = default na místě deklarace není „user-provided“
+        if (c->isExplicit) info->hasUserCtor = true;
+        size_t required = 0;
+        for (const auto& p : c->params) required += p.defaultValue ? 0 : 1;
+        if (required == 0) info->defaultCtor = c;
+        if (!c->isExplicit && !c->isDeleted && required <= 1 && !c->params.empty() && c->params[0].type)
+            info->convertingFrom.push_back(c->params[0].type);
+    }
+    bool implicitDefaultOk = !info->constNeedsInit;
+    for (const FieldInfo& f : info->fields) {
+        TypeRef t = f.type;
+        while (t && t->kind == Type::Kind::Array) t = t->elem;
+        bool hasInit = !f.initialValue.isVoid() || f.initExpr ||
+                       [&] { for (auto& fd : decl.fields) if (fd.decl.name == f.name) return fd.decl.init || fd.decl.hasCtorArgs; return false; }();
+        if (!hasInit && t && t->kind == Type::Kind::Struct && !t->structInfo->builtin && t->structInfo->noDefault) implicitDefaultOk = false;
+    }
+    if (info->defaultCtor && !info->defaultCtor->isDefaulted) info->runtimeInit = true;
+    if (info->constructors.empty()) info->noDefault = !implicitDefaultOk;
+    else info->noDefault = !info->defaultCtor || info->defaultCtor->isDeleted;
+    if (info->defaultCtor && info->defaultCtor->isDefaulted) info->noDefault = !implicitDefaultOk;
+}
+
+
+
+TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces,
+                                 CtorBinding* out) {
     if (type->isError()) {
         for (auto& a : args)
             if (a->kind != ExprKind::InitList) check(*a);
@@ -2267,7 +2521,7 @@ TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args
     if (type->kind == Type::Kind::Struct) {
         const StructInfo& s = *type->structInfo;
         if (!s.builtin) {
-            checkRecordInit(type, args, loc, braces);
+            checkRecordInit(type, args, loc, braces, out);
             return type;
         }
         if (args.size() > s.fields.size()) {
@@ -2300,6 +2554,7 @@ TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args
         }
         if (!args.empty()) checkInit(args[0], t_.intType(), args[0]->loc);
         if (args.size() == 2) checkInit(args[1], type->elem, args[1]->loc);
+        else if (args.size() == 1) requireDefault(type->elem, loc);
         return type;
     }
     if (type->kind == Type::Kind::HostClass) {
@@ -2479,7 +2734,11 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
         }
         checkFunctionBody(*best);
     }
-    if (best->owner && !best->body && !best->lambda) {
+    if (best->isDeleted) {
+        error(c.loc, "deleted_function", {q(name) + " je smazaná funkce (= delete)", q(name) + " is a deleted function (= delete)"});
+        return t_.error();
+    }
+    if (best->owner && !best->body && !best->lambda && !best->isDefaulted) {
         error(c.loc, "undefined_function",
               {"metoda " + q(name) + " je deklarovaná, ale nemá tělo (definici)", "method " + q(name) + " is declared but has no body (definition)"},
               {"Doplň tělo { … } ve třídě nebo definici " + best->owner->name + "::" + name + "(…) { … } mimo třídu.",
@@ -2543,7 +2802,7 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             if (!require(Feature::Pointers, n.loc)) return t_.error();
             TypeRef et = resolveType(n.templateArg);
             if (!et || et->isError()) return t_.error();
-            checkConstruct(et, c.args, c.loc);
+            checkConstruct(et, c.args, c.loc, false, &c.ctorBinding);
             c.target = CallTarget::MakeSmart;
             c.constructType = et;
             return t_.smartOf(et, name == "std::make_shared");
@@ -2620,7 +2879,7 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
                 c.target = CallTarget::Construct;
                 c.constructType = t;
                 if (t->kind == Type::Kind::Struct && !t->structInfo->builtin)
-                    return checkConstruct(t, c.args, c.loc);
+                    return checkConstruct(t, c.args, c.loc, false, &c.ctorBinding);
                 // argumenty už jsou zkontrolované – checkConstruct je zkontroluje proti polím
                 for (size_t i = 0; i < c.args.size() && t->kind == Type::Kind::Struct; ++i) {
                     const auto& fields = t->structInfo->fields;

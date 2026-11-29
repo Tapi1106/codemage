@@ -60,6 +60,8 @@ struct Expr {
     bool lvalue = false;
     bool isConst = false;
     bool decay = false;     // pole se tu převádí na ukazatel na první prvek (int* p = a;)
+    FunctionDecl* convertCtor = nullptr;   // implicitní převod konvertujícím konstruktorem (S s = 3;)
+    TypeRef convertTo;                     // cílový typ převodu konstruktorem
 };
 using ExprPtr = std::unique_ptr<Expr>;
 
@@ -70,6 +72,12 @@ struct LiteralExpr : Expr {
 
 struct FunctionDecl;
 struct LambdaExpr;
+
+// Vybraný konstruktor pro inicializaci objektu (anotace). ctor == nullptr: agregát / implicitní kopie.
+struct CtorBinding {
+    FunctionDecl* ctor = nullptr;
+    std::vector<bool> byRef;   // argument předaný referencí
+};
 
 enum class NameKind { Unresolved, Local, Global, Constant, Function, Field, Capture };
 
@@ -146,6 +154,7 @@ struct CallExpr : Expr {
     bool virtualDispatch = false;
     bool implicitObject = false;    // volání metody bez výslovného objektu
     int containerOp = -1;          // metoda kontejneru (std::vector / std::string), viz ContainerOp v sema.hpp
+    CtorBinding ctorBinding;       // S(…) s konstruktorem
 };
 
 struct MemberExpr : Expr {
@@ -185,6 +194,7 @@ struct BraceInitExpr : Expr {
     TypeSpec typeSpec;
     std::vector<ExprPtr> args;
     FunctionDecl* constructor = nullptr;   // anotace
+    CtorBinding ctorBinding;               // anotace: S{…} s konstruktorem
     ExprPtr listInit;                      // anotace: std::vector<T>{…} / pole – seznam prvků (InitListExpr)
 };
 
@@ -192,6 +202,7 @@ struct BraceInitExpr : Expr {
 struct InitListExpr : Expr {
     explicit InitListExpr(SourceLoc l) : Expr(ExprKind::InitList, l) {}
     std::vector<ExprPtr> elements;
+    CtorBinding ctorBinding;   // anotace: S s = {…} s konstruktorem
 };
 
 struct NewExpr : Expr {
@@ -203,6 +214,7 @@ struct NewExpr : Expr {
     bool braceInit = false;   // new T{…} – pro agregáty (C++17)
     TypeRef allocType;     // anotace
     FunctionDecl* constructor = nullptr;
+    CtorBinding ctorBinding;   // anotace
     ExprPtr listInit;      // anotace: new std::vector<T>{…} – seznam prvků (InitListExpr)
 };
 
@@ -255,6 +267,7 @@ struct Declarator {
     bool constPointer = false;        // int* const p
     bool isRefDecl = false;           // int &r
     // anotace
+    CtorBinding ctorBinding;
     TypeRef type;
     bool isRef = false;
     bool isConst = false;
@@ -360,10 +373,17 @@ struct FunctionDecl {
         std::string name;
         SourceLoc loc;
         std::vector<ExprPtr> args;
+        bool brace = false;
         int fieldIndex = -1;
         bool isBase = false;
+        bool isDelegate = false;   // S() : S(0) {}
         FunctionDecl* baseCtor = nullptr;
+        CtorBinding ctorBinding;   // anotace
+        ExprPtr listInit;          // anotace: člen-vector/pole inicializovaný {…}
     };
+    bool isExplicit = false;
+    bool isDefaulted = false;   // = default
+    bool isDeleted = false;     // = delete
     std::vector<MemberInit> memberInits;
     // anotace
     TypeRef returnType;

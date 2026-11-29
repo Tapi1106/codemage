@@ -175,6 +175,55 @@
       "title_en": "Default argument repeated",
       "how_en": "Write default arguments only in the declaration in the class."
     },
+    "no_default_ctor": {
+      "title_cs": "Chybí výchozí konstruktor",
+      "how_cs": "Třída má konstruktor s parametry, takže objekt bez argumentů nejde vytvořit. Předej argumenty, nebo přidej konstruktor bez parametrů (i = default).",
+      "codex": "constructors",
+      "title_en": "No default constructor",
+      "how_en": "The class has a constructor with parameters, so an object without arguments cannot be made. Pass arguments or add a parameterless constructor."
+    },
+    "no_matching_constructor": {
+      "title_cs": "Žádný konstruktor nesedí",
+      "how_cs": "Počet a typy argumentů musí odpovídat některému konstruktoru třídy.",
+      "codex": "constructors",
+      "title_en": "No matching constructor",
+      "how_en": "The number and types of arguments must match one of the class constructors."
+    },
+    "explicit_ctor": {
+      "title_cs": "Konstruktor je explicit",
+      "how_cs": "explicit konstruktor se nepoužije pro skrytý převod (S s = 3;). Napiš typ výslovně: S s(3); nebo S{3}.",
+      "codex": "constructors",
+      "title_en": "The constructor is explicit",
+      "how_en": "An explicit constructor is not used for hidden conversions. Write the type: S s(3); or S{3}."
+    },
+    "deleted_function": {
+      "title_cs": "Smazaná funkce",
+      "how_cs": "Funkce nebo konstruktor je označený = delete – autor třídy ho zakázal.",
+      "codex": "constructors",
+      "title_en": "Deleted function",
+      "how_en": "The function or constructor is marked = delete – the class author forbade it."
+    },
+    "init_order": {
+      "title_cs": "Jiné pořadí inicializace",
+      "how_cs": "Členy se inicializují v pořadí, v jakém jsou deklarované ve třídě, ne podle pořadí v seznamu za dvojtečkou.",
+      "codex": "constructors",
+      "title_en": "Different initialization order",
+      "how_en": "Members are initialized in declaration order, not in the order of the initializer list."
+    },
+    "duplicate_init": {
+      "title_cs": "Člen inicializovaný dvakrát",
+      "how_cs": "Každý člen smí být v inicializačním seznamu jen jednou.",
+      "codex": "constructors",
+      "title_en": "Member initialized twice",
+      "how_en": "Each member may appear in the initializer list only once."
+    },
+    "delegating_with_others": {
+      "title_cs": "Delegace a členy najednou",
+      "how_cs": "Konstruktor, který volá jiný konstruktor (S() : S(0)), už nesmí inicializovat členy.",
+      "codex": "constructors",
+      "title_en": "Delegation plus members",
+      "how_en": "A constructor that delegates (S() : S(0)) cannot also initialize members."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

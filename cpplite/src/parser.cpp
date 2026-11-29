@@ -326,6 +326,7 @@ private:
     // ------------------------------------------------------------ deklarace
     void parseTopLevel(TranslationUnit& unit);
     std::unique_ptr<FunctionDecl> parseFunctionRest(TypeSpec ret, std::string name, SourceLoc nameLoc, bool keepDeclaration = false);
+    void parseCtorTail(FunctionDecl& fn);
     void parseParams(FunctionDecl& fn);
     std::unique_ptr<DeclStmt> parseDeclRest(TypeSpec base, Declarator first);
     Declarator parseDeclaratorHead();
@@ -465,13 +466,35 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
         }
     } guard{*this, !templateParams.empty()};
 
-    if (!definitelyTypeAhead() && !(check(TokenKind::Identifier) && peekTok().is(TokenKind::Identifier)) &&
+    const bool outOfClassCtor = check(TokenKind::Identifier) && peekTok().is(TokenKind::ColonColon) &&
+        ((peekTok(2).is(TokenKind::Identifier) && peekTok(2).text == cur().text && peekTok(3).is(TokenKind::LParen)) ||
+         (peekTok(2).is(TokenKind::Tilde) && peekTok(3).text == cur().text));
+    if (!outOfClassCtor && !definitelyTypeAhead() && !(check(TokenKind::Identifier) && peekTok().is(TokenKind::Identifier)) &&
         !(check(TokenKind::Identifier) && (peekTok().is(TokenKind::Star) || peekTok().is(TokenKind::Amp)))) {
         fail(cur().loc(), "expected_declaration",
              {"tady se čeká deklarace funkce nebo proměnné, nalezeno " + describeCurrent(),
               "expected a function or variable declaration, found " + describeCurrent()},
              {"Příkazy musí být uvnitř funkce, např. void cast(Mage& me, World& world) { ... }",
               "Statements must be inside a function, e.g. void cast(Mage& me, World& world) { ... }"});
+    }
+    if (outOfClassCtor) {
+        // konstruktor / destruktor definovaný mimo třídu: S::S(…) : … { … }, S::~S() { … }
+        auto fn = std::make_unique<FunctionDecl>();
+        std::string owner = advance().text;
+        advance();   // ::
+        bool isDtor = match(TokenKind::Tilde);
+        fn->loc = cur().loc();
+        fn->name = advance().text;
+        fn->returnSpec.name = "void";
+        fn->isConstructor = !isDtor;
+        fn->isDestructor = isDtor;
+        fn->definedOutside = owner;
+        parseParams(*fn);
+        parseCtorTail(*fn);
+        if (!fn->body)
+            fail(fn->loc, "expected_token", {"definice mimo třídu potřebuje tělo { … }", "a definition outside the class needs a body { … }"});
+        unit.outOfClassMethods.push_back(std::move(fn));
+        return;
     }
     TypeSpec base = parseBaseType();
     Declarator head = parseDeclaratorHead();
@@ -495,7 +518,14 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
         }
         return;
     }
-    if (check(TokenKind::LParen)) {
+    // S g(9); – globální objekt s argumenty konstruktoru, ne deklarace funkce
+    const Token& afterParen = peekTok();
+    const bool paramsAhead = afterParen.is(TokenKind::RParen) || isTypeKeyword(afterParen.kind) ||
+                             afterParen.is(TokenKind::KwConst) ||
+                             (afterParen.is(TokenKind::Identifier) &&
+                              (isKnownType(afterParen.text) || afterParen.text == "std" ||
+                               (usingStd_ && isStdTypeName(afterParen.text))));
+    if (check(TokenKind::LParen) && paramsAhead) {
         TypeSpec ret = base;
         ret.pointerDepth = head.pointerDepth;
         ret.constPointer = head.constPointer;
@@ -520,6 +550,13 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
     parseParams(*fn);
     if (match(TokenKind::KwConst)) fn->isConstMethod = true;
     fn->isOverride = match(TokenKind::KwOverride);
+    if (check(TokenKind::Assign) && (peekTok().is(TokenKind::KwDelete) || peekTok().is(TokenKind::KwDefault))) {
+        advance();
+        fn->isDeleted = advance().is(TokenKind::KwDelete);
+        fn->isDefaulted = !fn->isDeleted;
+        expectSemicolon();
+        return fn;
+    }
     if (match(TokenKind::Semicolon)) {
         if (keepDeclaration) return fn;
         return nullptr;   // prototyp volné funkce – pořadí funkcí nevadí
@@ -530,6 +567,30 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
               "expected '{' (function body), found " + describeCurrent()});
     fn->body = parseBlock();
     return fn;
+}
+
+// Konstruktor za parametry: [: inicializační seznam] { tělo } | ; | = default; | = delete;
+void Parser::parseCtorTail(FunctionDecl& fn) {
+    if (check(TokenKind::Assign) && (peekTok().is(TokenKind::KwDelete) || peekTok().is(TokenKind::KwDefault))) {
+        advance();
+        fn.isDeleted = advance().is(TokenKind::KwDelete);
+        fn.isDefaulted = !fn.isDeleted;
+        expectSemicolon();
+        return;
+    }
+    if (match(TokenKind::Colon)) {
+        do {
+            FunctionDecl::MemberInit mi;
+            mi.loc = cur().loc();
+            mi.name = expectIdentifier("jméno členu", "member name");
+            mi.brace = check(TokenKind::LBrace);
+            if (!mi.brace) expect(TokenKind::LParen);
+            else advance();
+            mi.args = parseArgs(mi.brace ? TokenKind::RBrace : TokenKind::RParen);
+            fn.memberInits.push_back(std::move(mi));
+        } while (match(TokenKind::Comma));
+    }
+    if (!match(TokenKind::Semicolon)) fn.body = parseBlock();
 }
 
 void Parser::parseParams(FunctionDecl& fn) {
@@ -643,6 +704,7 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 continue;
             }
             if (match(TokenKind::Semicolon)) continue;
+            bool isExplicit = match(TokenKind::KwExplicit);
             bool isVirtual = match(TokenKind::KwVirtual);
             // konstruktor / destruktor
             bool isDtor = false;
@@ -658,24 +720,14 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 fn->isConstructor = !isDtor;
                 fn->isDestructor = isDtor;
                 fn->isVirtual = isVirtual;
+                fn->isExplicit = isExplicit;
                 fn->isPublic = isPublic;
                 parseParams(*fn);
-                if (match(TokenKind::Colon)) {
-                    do {
-                        FunctionDecl::MemberInit mi;
-                        mi.loc = cur().loc();
-                        mi.name = expectIdentifier("jméno členu", "member name");
-                        bool brace = check(TokenKind::LBrace);
-                        if (!brace) expect(TokenKind::LParen);
-                        else advance();
-                        mi.args = parseArgs(brace ? TokenKind::RBrace : TokenKind::RParen);
-                        fn->memberInits.push_back(std::move(mi));
-                    } while (match(TokenKind::Comma));
-                }
-                if (!match(TokenKind::Semicolon)) fn->body = parseBlock();
+                parseCtorTail(*fn);
                 s->methods.push_back(std::move(fn));
                 continue;
             }
+            if (isExplicit) fail(prev().loc(), "explicit_ctor", {"explicit patří jen ke konstruktoru", "explicit only applies to constructors"});
             if (isDtor) fail(prev().loc(), "expected_identifier", {"očekáván destruktor ~" + s->name + "()",
                                                                    "expected destructor ~" + s->name + "()"});
             TypeSpec base = parseBaseType();
@@ -685,6 +737,7 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 ret.pointerDepth = head.pointerDepth;
                 ret.isRef = head.isRefDecl;
                 auto fn = parseFunctionRest(std::move(ret), head.name, head.loc, true);
+                if (!fn) continue;
                 fn->isVirtual = isVirtual;
                 fn->isPublic = isPublic;
                 s->methods.push_back(std::move(fn));

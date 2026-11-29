@@ -414,7 +414,19 @@ private:
     Value evalIndex(const IndexExpr& e);
     Value evalMethod(const CallExpr& c);
     Value evalBuiltin(const CallExpr& c);
-    Value construct(const TypeRef& type, const std::vector<ExprPtr>& args);
+    Value construct(const TypeRef& type, const std::vector<ExprPtr>& args, const CtorBinding* binding = nullptr);
+    // konstruktory (M7b): objekt na adrese self už existuje (zástupná hodnota), konstruktor ho naplní
+    void runCtorAt(const Address& self, const TypeRef& type, const std::vector<ExprPtr>& args, const CtorBinding& b, SourceLoc loc);
+    void defaultConstructAt(const Address& self, const TypeRef& type, SourceLoc loc);
+    void initMembers(const FunctionDecl& ctor);
+    void evalMemberDefault(const Address& obj, const FieldInfo& f, const Address& fa);
+    static bool hasRunnableDefault(const TypeRef& t) {
+        TypeRef in = t;
+        while (in && in->kind == Type::Kind::Array) in = in->elem;
+        return in && in->kind == Type::Kind::Struct && in->structInfo->defaultCtor && !in->structInfo->defaultCtor->isDefaulted;
+    }
+    Value convertByCtor(const Expr& e);
+    Value evalNoConvert(const Expr& e);
     // nový objekt včetně výchozích inicializátorů členů (int y = x + 1;) – ty se počítají za běhu
     static bool needsRuntimeInit(const TypeRef& t) {
         TypeRef in = t;
@@ -528,6 +540,31 @@ void Interpreter::execDecl(const DeclStmt& d, bool global) {
             else aliasSlot(dec.slot, a);
             continue;
         }
+        // objekt s konstruktorem vzniká přímo na svém místě (this ukazuje na proměnnou)
+        const CtorBinding* binding = nullptr;
+        const std::vector<ExprPtr>* ctorArgs = nullptr;
+        static const std::vector<ExprPtr> noArgs;
+        if (dec.hasCtorArgs && dec.ctorBinding.ctor) { binding = &dec.ctorBinding; ctorArgs = &dec.ctorArgs; }
+        else if (dec.init && dec.init->kind == ExprKind::InitList &&
+                 static_cast<const InitListExpr&>(*dec.init).ctorBinding.ctor) {
+            const auto& list = static_cast<const InitListExpr&>(*dec.init);
+            binding = &list.ctorBinding;
+            ctorArgs = &list.elements;
+        }
+        bool defaultCtor = !binding && !dec.init && (!dec.hasCtorArgs || dec.ctorArgs.empty()) && hasRunnableDefault(dec.type);
+        if (binding || defaultCtor) {
+            Address a;
+            if (global) a = globals_[static_cast<size_t>(dec.slot)] = memory_.allocate(initializeValue(dec.type, false), false, dec.loc);
+            else {
+                declareSlot(dec.slot, initializeValue(dec.type, false), dec.loc);
+                a = frame().slots[static_cast<size_t>(dec.slot)];
+            }
+            if (binding) runCtorAt(a, dec.type, *ctorArgs, *binding, dec.loc);
+            else defaultConstructAt(a, dec.type, dec.loc);
+            (void)noArgs;
+            record(dec.loc, dec.name, dec.type, load(a, dec.loc), true);
+            continue;
+        }
         Value v = initialValue(dec);
         record(dec.loc, dec.name, dec.type, v, true);
         if (global) globals_[static_cast<size_t>(dec.slot)] = memory_.allocate(std::move(v), false, dec.loc);
@@ -629,7 +666,7 @@ Value Interpreter::evalInit(const Expr& e, const TypeRef& target) {
 
 Value Interpreter::evalInitList(const InitListExpr& list, const TypeRef& target) {
     tick(list.loc);
-    if (target->kind == Type::Kind::Struct) return construct(target, list.elements);
+    if (target->kind == Type::Kind::Struct) return construct(target, list.elements, &list.ctorBinding);
     if (target->kind == Type::Kind::Array) {
         Value v = defaultValue(target);   // zbytek pole se doplní nulami (agregátní inicializace C++)
         for (size_t i = 0; i < list.elements.size(); ++i)
@@ -705,6 +742,24 @@ Address Interpreter::addressOf(const Expr& e) {
 }
 
 Value Interpreter::eval(const Expr& e) {
+    if (e.convertCtor) return convertByCtor(e);
+    return evalNoConvert(e);
+}
+
+// S s = 3; – hodnota výrazu se předá konvertujícímu konstruktoru dočasného objektu
+Value Interpreter::convertByCtor(const Expr& e) {
+    const FunctionDecl& ctor = *e.convertCtor;
+    Value raw = evalNoConvert(e);
+    std::vector<Value> values(ctor.params.size());
+    std::vector<Address> refs(ctor.params.size());
+    values[0] = convertValue(raw, ctor.params[0].type);
+    for (size_t i = 1; i < ctor.params.size(); ++i) values[i] = evalInit(*ctor.params[i].defaultValue, ctor.params[i].type);
+    Address a = memory_.allocate(initializeValue(e.convertTo, false), false, e.loc);
+    callUser(ctor, std::move(values), std::move(refs), e.loc, &a);
+    return takeTemporary(a, e.loc);
+}
+
+Value Interpreter::evalNoConvert(const Expr& e) {
     tick(e.loc);
     if (e.decay) {   // pole → ukazatel na první prvek
         Address a = addressOf(e);
@@ -771,7 +826,7 @@ Value Interpreter::evalValue(const Expr& e) {
     case ExprKind::BraceInit: {
         const auto& b = static_cast<const BraceInitExpr&>(e);
         if (b.listInit) return evalInitList(static_cast<const InitListExpr&>(*b.listInit), e.type);
-        return construct(e.type, b.args);
+        return construct(e.type, b.args, &b.ctorBinding);
     }
     case ExprKind::New: return evalNew(static_cast<const NewExpr&>(e));
     case ExprKind::Delete: evalDelete(static_cast<const DeleteExpr&>(e)); return {};
@@ -1171,9 +1226,17 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
     return v;
 }
 
-Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& args) {
+Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& args, const CtorBinding* binding) {
     if (type->kind == Type::Kind::Struct && !type->structInfo->builtin && args.size() == 1 && args.front()->type == type)
         return eval(*args.front());   // implicitní kopírovací konstruktor
+    if ((binding && binding->ctor) || (args.empty() && hasRunnableDefault(type))) {
+        // dočasný objekt s konstruktorem: vznikne v pomocném bloku a přesune se dál
+        SourceLoc loc = args.empty() ? SourceLoc{} : args.front()->loc;
+        Address a = memory_.allocate(initializeValue(type, false), false, loc);
+        if (binding && binding->ctor) runCtorAt(a, type, args, *binding, loc);
+        else defaultConstructAt(a, type, loc);
+        return takeTemporary(a, loc);
+    }
     if (type->kind == Type::Kind::Struct && type->structInfo->runtimeInit) {
         // agregát: zadané členy v pořadí, zbytek podle výchozích inicializátorů (nebo nula)
         SourceLoc loc = args.empty() ? SourceLoc{} : args.front()->loc;
@@ -1212,7 +1275,8 @@ Value Interpreter::construct(const TypeRef& type, const std::vector<ExprPtr>& ar
 Value Interpreter::freshObject(const TypeRef& type, bool valueInit, SourceLoc loc) {
     if (!needsRuntimeInit(type)) return initializeValue(type, valueInit);
     Address a = memory_.allocate(initializeValue(type, valueInit), false, loc);
-    runMemberInits(a, type, 0, loc, valueInit ? InitMode::Value : InitMode::Default);
+    if (hasRunnableDefault(type)) defaultConstructAt(a, type, loc);
+    else runMemberInits(a, type, 0, loc, valueInit ? InitMode::Value : InitMode::Default);
     return takeTemporary(a, loc);
 }
 
@@ -1236,6 +1300,11 @@ void Interpreter::runMemberInits(const Address& obj, const TypeRef& type, size_t
         if (mode == InitMode::Aggregate) store(obj, initializeValue(type, true), loc);
         return;
     }
+    if (hasRunnableDefault(type)) {   // objekt s výchozím konstruktorem: postará se o členy sám
+        store(obj, initializeValue(type, false), loc);
+        defaultConstructAt(obj, type, loc);
+        return;
+    }
     const auto& fields = type->structInfo->fields;
     // dokud člen nedostal hodnotu, je neinicializovaný (nebo nulový u hodnotové inicializace)
     for (size_t i = firstField; i < fields.size(); ++i) {
@@ -1254,19 +1323,115 @@ void Interpreter::runMemberInits(const Address& obj, const TypeRef& type, size_t
             else runMemberInits(fa, f.type, 0, loc, mode);
             continue;
         }
-        if (static_cast<int>(frames_.size()) >= limits_.maxDepth)
-            fail(RuntimeErrorKind::DepthLimit, f.initExpr->loc,
-                 {"Přetečení zásobníku – inicializace členů se zacyklila", "Stack overflow – member initialization recursed too deep"});
-        frames_.emplace_back();
-        Frame& fr = frame();
-        fr.fn = f.initFn;
-        fr.self = obj;
-        fr.slots.resize(static_cast<size_t>(f.initFn ? f.initFn->frameSize : 0));
-        fr.owned.assign(fr.slots.size(), 0);
-        Value v = evalInit(*f.initExpr, f.type);
-        for (size_t k = 0; k < frame().slots.size(); ++k) releaseSlot(static_cast<int>(k));
-        frames_.pop_back();
-        store(fa, std::move(v), f.initExpr->loc);
+        evalMemberDefault(obj, f, fa);
+    }
+}
+
+// Výchozí inicializátor členu (int y = x + 1;) se vyhodnotí ve vlastním rámci s this = obj.
+void Interpreter::evalMemberDefault(const Address& obj, const FieldInfo& f, const Address& fa) {
+    if (!f.initExpr) {
+        if (!f.initialValue.isVoid()) store(fa, f.initialValue, SourceLoc{});
+        return;
+    }
+    if (static_cast<int>(frames_.size()) >= limits_.maxDepth)
+        fail(RuntimeErrorKind::DepthLimit, f.initExpr->loc,
+             {"Přetečení zásobníku – inicializace členů se zacyklila", "Stack overflow – member initialization recursed too deep"});
+    frames_.emplace_back();
+    Frame& fr = frame();
+    fr.fn = f.initFn;
+    fr.self = obj;
+    fr.slots.resize(static_cast<size_t>(f.initFn ? f.initFn->frameSize : 0));
+    fr.owned.assign(fr.slots.size(), 0);
+    Value v = evalInit(*f.initExpr, f.type);
+    for (size_t k = 0; k < frame().slots.size(); ++k) releaseSlot(static_cast<int>(k));
+    frames_.pop_back();
+    store(fa, std::move(v), f.initExpr->loc);
+}
+
+// Zavolá vybraný konstruktor nad objektem na adrese self (argumenty se vyhodnotí v aktuálním rámci).
+void Interpreter::runCtorAt(const Address& self, const TypeRef& type, const std::vector<ExprPtr>& args, const CtorBinding& b,
+                            SourceLoc loc) {
+    if (!b.ctor) {
+        if (args.empty()) defaultConstructAt(self, type, loc);
+        else store(self, construct(type, args), loc);
+        return;
+    }
+    const FunctionDecl& fn = *b.ctor;
+    std::vector<Value> values(fn.params.size());
+    std::vector<Address> refs(fn.params.size());
+    for (size_t i = 0; i < fn.params.size(); ++i) {
+        const Param& p = fn.params[i];
+        if (i >= args.size()) values[i] = evalInit(*p.defaultValue, p.type);
+        else if (i < b.byRef.size() && b.byRef[i]) refs[i] = addressOf(*args[i]);
+        else values[i] = evalInit(*args[i], p.type);
+    }
+    callUser(fn, std::move(values), std::move(refs), loc, &self);
+}
+
+// T x; / prvek vector<T>(n): výchozí konstruktor (nebo implicitní výchozí inicializace členů).
+void Interpreter::defaultConstructAt(const Address& self, const TypeRef& type, SourceLoc loc) {
+    if (type->kind == Type::Kind::Array) {
+        for (int i = 0; i < type->arraySize; ++i) {
+            Address e = self;
+            e.path.push_back(i);
+            defaultConstructAt(e, type->elem, loc);
+        }
+        return;
+    }
+    if (type->kind != Type::Kind::Struct) return;
+    const StructInfo& s = *type->structInfo;
+    if (s.defaultCtor && !s.defaultCtor->isDefaulted) {
+        static const std::vector<ExprPtr> none;
+        CtorBinding b;
+        b.ctor = s.defaultCtor;
+        runCtorAt(self, type, none, b, loc);
+        return;
+    }
+    if (s.runtimeInit) runMemberInits(self, type, 0, loc, InitMode::Default);
+}
+
+// Před tělem konstruktoru: delegace, nebo členy v pořadí deklarace (seznam → výchozí hodnota → výchozí inicializace).
+void Interpreter::initMembers(const FunctionDecl& ctor) {
+    const Address self = frame().self;
+    if (!ctor.memberInits.empty() && ctor.memberInits.front().isDelegate) {
+        const auto& mi = ctor.memberInits.front();
+        TypeRef type = mi.ctorBinding.ctor ? nullptr : nullptr;
+        (void)type;
+        CtorBinding b = mi.ctorBinding;
+        const FunctionDecl& target = *b.ctor;
+        std::vector<Value> values(target.params.size());
+        std::vector<Address> refs(target.params.size());
+        for (size_t i = 0; i < target.params.size(); ++i) {
+            const Param& p = target.params[i];
+            if (i >= mi.args.size()) values[i] = evalInit(*p.defaultValue, p.type);
+            else if (i < b.byRef.size() && b.byRef[i]) refs[i] = addressOf(*mi.args[i]);
+            else values[i] = evalInit(*mi.args[i], p.type);
+        }
+        callUser(target, std::move(values), std::move(refs), mi.loc, &self);
+        return;
+    }
+    const auto& fields = ctor.owner->fields;
+    std::vector<const FunctionDecl::MemberInit*> byField(fields.size(), nullptr);
+    for (const auto& mi : ctor.memberInits)
+        if (mi.fieldIndex >= 0) byField[static_cast<size_t>(mi.fieldIndex)] = &mi;
+    for (size_t i = 0; i < fields.size(); ++i) {
+        const FieldInfo& f = fields[i];
+        Address fa = self;
+        fa.path.push_back(static_cast<int>(i));
+        if (const auto* mi = byField[i]) {
+            tick(mi->loc);
+            if (mi->listInit) store(fa, evalInitList(static_cast<const InitListExpr&>(*mi->listInit), f.type), mi->loc);
+            else if (mi->ctorBinding.ctor) runCtorAt(fa, f.type, mi->args, mi->ctorBinding, mi->loc);
+            else if (mi->args.empty()) store(fa, freshObject(f.type, true, mi->loc), mi->loc);   // člen() = hodnotová inicializace
+            else store(fa, construct(f.type, mi->args), mi->loc);
+            if (!mi->listInit && !mi->ctorBinding.ctor) record(mi->loc, f.name, f.type, load(fa, mi->loc), false);
+            continue;
+        }
+        if (f.initExpr || !f.initialValue.isVoid()) {
+            evalMemberDefault(self, f, fa);
+            continue;
+        }
+        if (needsRuntimeInit(f.type) || hasRunnableDefault(f.type)) defaultConstructAt(fa, f.type, ctor.loc);
     }
 }
 
@@ -1305,6 +1470,7 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
             declareSlot(fn.params[i].slot, std::move(values[i]), fn.params[i].loc);
         }
     }
+    if (fn.isConstructor) initMembers(fn);
     Flow flow = execBlock(*fn.body);
     Value result = std::move(frame().returnValue);
     Address returnRef = frame().returnRef;
@@ -1358,7 +1524,7 @@ Value Interpreter::evalCall(const CallExpr& c) {
     case CallTarget::Builtin:
     case CallTarget::HostFunction: return evalBuiltin(c);
     case CallTarget::Method: return evalMethod(c);
-    case CallTarget::Construct: return construct(c.constructType, c.args);
+    case CallTarget::Construct: return construct(c.constructType, c.args, &c.ctorBinding);
     case CallTarget::MakeSmart: return evalMakeSmart(c);
     case CallTarget::Move: return evalMove(c);
     default: break;
@@ -1406,8 +1572,15 @@ Address Interpreter::methodAddress(const MemberExpr& member) {
 
 Value Interpreter::evalMakeSmart(const CallExpr& c) {
     // std::make_unique<T>(…) / std::make_shared<T>(…) – blok na haldě patří chytrému ukazateli
-    Value v = c.args.empty() ? freshObject(c.constructType, true, c.loc) : construct(c.constructType, c.args);
-    Address a = memory_.allocate(std::move(v), true, c.loc);
+    Address a;
+    if (c.ctorBinding.ctor || (c.args.empty() && hasRunnableDefault(c.constructType))) {
+        a = memory_.allocate(initializeValue(c.constructType, false), true, c.loc);
+        if (c.ctorBinding.ctor) runCtorAt(a, c.constructType, c.args, c.ctorBinding, c.loc);
+        else defaultConstructAt(a, c.constructType, c.loc);
+    } else {
+        Value v = c.args.empty() ? freshObject(c.constructType, true, c.loc) : construct(c.constructType, c.args);
+        a = memory_.allocate(std::move(v), true, c.loc);
+    }
     memory_.block(a.block).smart = true;
     Value p = Value::smartPointer(a, c.constructType->name, c.type->sharedPtr ? 2 : 1);
     addToken(p, frames_.size());
@@ -1608,6 +1781,13 @@ Value Interpreter::evalNew(const NewExpr& n) {
         Address a = memory_.allocate(Value::aggregate(t->name + "[]", std::move(elems)), true, n.loc);
         memory_.setArrayAlloc(a.block, true);
         a.path.push_back(0);
+        return Value::pointer(a, t->name);
+    }
+    if (n.ctorBinding.ctor || (n.args.empty() && hasRunnableDefault(t))) {
+        Address a = memory_.allocate(initializeValue(t, false), true, n.loc);
+        memory_.setArrayAlloc(a.block, false);
+        if (n.ctorBinding.ctor) runCtorAt(a, t, n.args, n.ctorBinding, n.loc);
+        else defaultConstructAt(a, t, n.loc);
         return Value::pointer(a, t->name);
     }
     Value v;

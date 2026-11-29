@@ -184,6 +184,15 @@
       "quests": []
     },
     {
+      "id": "constructors",
+      "title_key": "codex.constructors.title",
+      "text_key": "codex.constructors.text",
+      "example": "class Bod {\n    int x_, y_;\npublic:\n    Bod() : Bod(0, 0) {}\n    Bod(int x, int y) : x_(x), y_(y) {}\n};\nBod a;        // 0, 0\nBod b(1, 2);\nBod c{3, 4};",
+      "mistake_key": "codex.constructors.mistake",
+      "quests": [],
+      "note_key": "codex.constructors.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

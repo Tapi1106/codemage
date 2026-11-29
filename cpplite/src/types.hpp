@@ -118,6 +118,10 @@ struct StructInfo {
     bool runtimeInit = false;       // některý člen (i vnořený) má inicializátor počítaný za běhu
     bool hasConstMember = false;    // const člen (i vnořený) → přiřazení objektu je zakázané
     bool constNeedsInit = false;    // const člen bez výchozího inicializátoru → T x; nejde
+    bool hasUserCtor = false;       // uživatelský (ne = default) nebo explicit konstruktor → není agregát (C++17)
+    FunctionDecl* defaultCtor = nullptr;   // konstruktor volatelný bez argumentů
+    bool noDefault = false;         // objekt nejde vytvořit bez argumentů (T x; / vector<T>(n))
+    std::vector<TypeRef> convertingFrom;   // parametry ne-explicit konstruktorů s jedním argumentem
     std::shared_ptr<const std::vector<std::string>> fieldNames;
 
     int findField(const std::string& n) const {

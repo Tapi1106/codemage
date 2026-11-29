@@ -429,3 +429,13 @@ PLAN §3 přepsán.
 - CI: kontrola „Windows setup check“ stahuje GDExtension z právě běžícího buildu (`CODEMAGE_RUN_ID`, `needs: build-extension`) místo posledního úspěšného běhu – po smazání starých běhů neměla odkud stahovat.
 - Kodex: nové záznamy „const u ukazatelů a vracení referencí“ a „sizeof“, aktualizované poznámky u vlastních typů a metod, odchylky v „Co je herní a co skutečné C++“.
 
+## D-052 – M7b: konstruktory a inicializační seznamy · 2026-11-30 · přijato
+- Konstruktory (i mimo třídu `S::S(…) : … {}`), inicializační seznam `člen(…)` / `člen{…}`, delegující konstruktory `S() : S(0) {}`, `explicit`, `= default`, `= delete`. Výběr konstruktoru přetěžováním jako u metod; ve `{…}` platí kontrola zúžení, při kopírovací inicializaci (`S s = 3;`, `S s = {1, 2};`, argument, return) se explicit nepoužije (`explicit_ctor`).
+- Pořadí jako v C++: členy v pořadí deklarace (inicializační seznam → výchozí hodnota členu → výchozí inicializace), pak tělo. Jiné pořadí v seznamu je upozornění `init_order`. Člen bez inicializace v konstruktoru zůstane neinicializovaný; `S s{}` s uživatelským konstruktorem objekt nenuluje.
+- Agregát podle C++17: třída přestane být agregátem s uživatelským (ne `= default`) nebo explicit konstruktorem. Konstruktor s parametry potlačí implicitní výchozí (`no_default_ctor` u `S s;`, `S s{}`, `std::vector<S>(n)`, `new S`, člen bez inicializace).
+- Konvertující konstruktor (ne-explicit, jeden argument) dělá uživatelský převod: `S s = 3;`, `f(3)` pro `f(S)`, `f(const S&)`; v přetěžování má nižší prioritu než standardní převody.
+- Objekt deklarovaný jako proměnná (i globální), přes `new` a `std::make_unique/shared` vzniká přímo na svém místě, takže `this` uložený v konstruktoru ukazuje na hotový objekt. Dočasné objekty (`S(1)` ve výrazu, `push_back(S(1))`, návrat z funkce) vznikají v pomocném bloku a přesunou se – rozhodnuto bez Daniela – ke kontrole (C++17 by u `S s = S(1);` vynechal kopii, `this` uložený z takového konstruktoru je ve hře zaniklý).
+- Globální `S g(9);` se čte jako objekt (ne deklarace funkce), pokud za `(` nenásleduje typ.
+- Vlastní kopírovací konstruktor je zatím `not_implemented` (přijde s pravidlem 0/3/5 spolu s destruktory); `S(const S&) = default` je totéž jako implicitní kopie. Destruktory zatím `not_implemented`.
+- Kodex: nový záznam „Konstruktory a inicializační seznam“, tooltip `explicit`, vysvětlení 7 nových chyb.
+
