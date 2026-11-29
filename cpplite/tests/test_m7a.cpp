@@ -130,10 +130,19 @@ TEST_CASE("errors: duplicate value, clash with a game type, unknown value") {
     CHECK(hasCode(compileErrors(std::string(kBarva) + "int test() { Barva b = Barva::Zluta; return 0; }"), "unknown_enum_value"));
 }
 
-TEST_CASE("plain enum is reported (the game teaches enum class)") {
-    auto e = compileErrors("enum Smer { Sever, Jih }; int test() { return 0; }");
-    REQUIRE(!e.empty());
-    CHECK(e[0].code == "unscoped_enum");
+TEST_CASE("plain enum works like C++ but warns (enum class is safer)") {
+    const char* src = "enum Smer { Sever, Jih, Vychod };\n"
+                      "int test() { Smer s = Jih; int n = s; Smer t = Smer::Vychod; return n * 10 + t + (s == Jih ? 100 : 0); }";
+    auto w = compileWarnings(src);
+    REQUIRE(hasCode(w, "unscoped_enum"));
+    for (const auto& d : w)
+        if (d.code == "unscoped_enum") CHECK(d.hint.find("enum class") != std::string::npos);
+    CHECK(runOk(src).returnValue.asInt() == 112);
+}
+
+TEST_CASE("plain enum: int does not convert back implicitly, cout prints the number") {
+    CHECK(hasCode(compileErrors("enum Smer { Sever, Jih }; int test() { Smer s = 1; return 0; }"), "type_mismatch"));
+    CHECK(runOk("enum Smer { Sever, Jih };\nint main() { std::cout << Jih; }", "main").output == "1");
 }
 
 TEST_CASE("enum class needs phase 2") {

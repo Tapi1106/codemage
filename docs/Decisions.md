@@ -330,8 +330,8 @@ PLAN §3 přepsán.
 ## D-037 – M7a část 2: vlastní enum class · 2026-11-29 · přijato
 - `enum class Jmeno { A, B };` od fáze 2 (Region 2, §14.2). Hodnoty se nepřevádějí na int implicitně (`static_cast<int>` ano),
   fungují ve `switch`, porovnání a `print` (`Barva::Zelena`).
-- **Záměrná odchylka:** starý `enum` bez `class` hra hlásí chybou `unscoped_enum` (skutečné C++ ho přeloží).
-  Důvod: hra učí bezpečnější moderní variantu a stará se plete s čísly. Uvedeno v Kodexu „Co je herní a co skutečné C++“.
+- Starý `enum` bez `class` se chová jako v C++ (hodnoty bez předpony i s ní, implicitní převod na int, `cout` vypíše číslo),
+  jen s **upozorněním** `unscoped_enum`, proč je `enum class` lepší (změna na přání uživatele: hráč ho potká v cizím kódu).
 - Explicitní hodnoty (`A = 5`) a podkladový typ (`enum class X : char`) zatím nejsou – v Kodexu až s M7b.
 
 ## D-038 – M7a část 3: vlastní namespace · 2026-11-29 · přijato

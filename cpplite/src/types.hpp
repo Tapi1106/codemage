@@ -66,6 +66,7 @@ struct Type {
 struct EnumInfo {
     std::string name;
     std::vector<std::string> values;
+    bool scoped = true;   // false = starý enum bez class (hodnoty bez předpony, převod na int)
     int find(const std::string& v) const {
         for (size_t i = 0; i < values.size(); ++i)
             if (values[i] == v) return static_cast<int>(i);

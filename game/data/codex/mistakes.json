@@ -182,6 +182,13 @@
       "title_en": "Tohle se naučíš později",
       "how_en": "Tuhle část jazyka hra odemkne v dalším regionu. Zkus to zatím bez ní."
     },
+    "unscoped_enum": {
+      "title_cs": "Starý enum",
+      "how_cs": "Funguje, ale ve vlastním kódu piš enum class – hodnoty pak potřebují předponu a nepletou se s čísly.",
+      "codex": "enum_class",
+      "title_en": "Starý enum",
+      "how_en": "Funguje, ale ve vlastním kódu piš enum class – hodnoty pak potřebují předponu a nepletou se s čísly."
+    },
     "missing_entry": {
       "title_cs": "Chybí hlavní funkce",
       "how_cs": "Kouzlo potřebuje funkci se správným jménem (např. void cast(Mage& me, World& world)).",

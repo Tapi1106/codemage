@@ -164,6 +164,7 @@ MISTAKES = {
     "assign_const": mis("Konstanta se nemění", "Hodnota označená const je pevná. Použij jinou proměnnou, nebo smaž const.", "const"),
     "scroll_locked": mis("Svitek ještě nemáš", "Tuhle funkci herního API odemkne až svitek z dalších regionů.", "game_vs_cpp"),
     "feature_locked": mis("Tohle se naučíš později", "Tuhle část jazyka hra odemkne v dalším regionu. Zkus to zatím bez ní.", ""),
+    "unscoped_enum": mis("Starý enum", "Funguje, ale ve vlastním kódu piš enum class – hodnoty pak potřebují předponu a nepletou se s čísly.", "enum_class"),
     "missing_entry": mis("Chybí hlavní funkce", "Kouzlo potřebuje funkci se správným jménem (např. void cast(Mage& me, World& world)).", "functions_basics"),
     "missing_cast": mis("Chybí funkce cast", "Kouzlo musí být funkce void cast(Mage& me, World& world) { … }.", "functions_basics"),
     "unknown_enum_value": mis("Neznámý element", "Vyber z nabídky: Element::Fire, Ice, Lightning, Earth nebo Arcane.", "elements"),

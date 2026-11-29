@@ -427,19 +427,21 @@ void Analyzer::run() {
     // vlastní výčty: enum class (M7a, Region 2)
     for (auto& e : prog_.unit->enums) {
         if (!require(Feature::Conditions, e->loc)) continue;
-        if (!e->scoped) {
-            error(e->loc, "unscoped_enum", {"hra používá jen enum class (moderní C++): napiš enum class " + e->name,
-                                            "the game only supports enum class (modern C++): write enum class " + e->name},
-                  {"Starý enum bez class se ve skutečném C++ přeloží, ale jeho hodnoty se pletou s čísly a jinými jmény.",
-                   "A plain enum compiles in real C++, but its values mix with numbers and other names."});
-            continue;
-        }
+        if (!e->scoped)
+            warning(e->loc, "unscoped_enum", {"starý enum bez class – funguje, ale enum class je bezpečnější",
+                                              "a plain enum without class – it works, but enum class is safer"},
+                    {"Hodnoty starého enum jsou vidět bez předpony (Jih místo " + e->name + "::Jih), takže se snadno pletou s jinými "
+                     "jmény, a tiše se mění na čísla (int n = Jih;). Ve vlastním kódu piš enum class " + e->name +
+                     " – v cizím kódu starý enum ale ještě často potkáš.",
+                     "Plain enum values are visible without a prefix and silently turn into numbers. Prefer enum class " + e->name +
+                     " in your own code – you will still meet plain enums in other people's code."});
         if (t_.findNamed(e->name)) {
             error(e->loc, "redeclared_type", {"typ " + q(e->name) + " už existuje", "type " + q(e->name) + " already exists"});
             continue;
         }
         auto info = std::make_unique<EnumInfo>();
         info->name = e->name;
+        info->scoped = e->scoped;
         bool ok = true;
         for (size_t i = 0; i < e->values.size(); ++i) {
             if (info->find(e->values[i]) >= 0) {
@@ -1109,6 +1111,17 @@ TypeRef Analyzer::checkName(NameExpr& n) {
             if (require(Feature::Lambdas, n.loc)) notImplemented(n.loc, "ukazatel na funkci");
             return t_.error();
         }
+        for (const auto& en : prog_.unit->enums) {
+            if (en->scoped) continue;
+            TypeRef et = t_.findNamed(en->name);
+            if (!et || et->kind != Type::Kind::Enum) continue;
+            int idx = et->enumInfo->find(n.parts[0]);
+            if (idx >= 0) {
+                n.resolved = NameKind::Constant;
+                n.constant = Value::enumValue(et->name, idx);
+                return et;
+            }
+        }
         if (t_.findNamed(n.parts[0])) {
             error(n.loc, "type_as_value", {q(n.parts[0]) + " je typ, ne hodnota", q(n.parts[0]) + " is a type, not a value"});
             return t_.error();
@@ -1153,6 +1166,7 @@ TypeRef Analyzer::checkName(NameExpr& n) {
 
 TypeRef Analyzer::checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r) {
     if (l == t_.ostreamType() && b.op == Op::Shl) {
+        if (r->kind == Type::Kind::Enum && !r->enumInfo->scoped) return l;   // starý enum vypíše číslo
         if (r->kind == Type::Kind::Enum) {
             error(b.rhs->loc, "bad_operands", {"enum class nejde přímo vypsat přes cout", "an enum class cannot be printed with cout"},
                   {"Převeď ho na číslo: static_cast<int>(hodnota).", "Convert it: static_cast<int>(value)."});
@@ -1352,8 +1366,14 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
     }
 }
 
-TypeRef Analyzer::binaryResult(Op op, const TypeRef& l, const TypeRef& r, SourceLoc loc, bool report) {
+TypeRef Analyzer::binaryResult(Op op, const TypeRef& lIn, const TypeRef& rIn, SourceLoc loc, bool report) {
     using K = Type::Kind;
+    // starý enum (bez class) se v aritmetice a při porovnání s číslem chová jako int
+    auto plain = [](const TypeRef& t) { return t->kind == K::Enum && t->enumInfo && !t->enumInfo->scoped; };
+    const bool mixPlain = (plain(lIn) && rIn != lIn) || (plain(rIn) && rIn != lIn) ||
+                          (plain(lIn) && op != Op::Eq && op != Op::Ne && op != Op::Lt && op != Op::Gt && op != Op::Le && op != Op::Ge);
+    const TypeRef& l = mixPlain && plain(lIn) ? t_.intType() : lIn;
+    const TypeRef& r = mixPlain && plain(rIn) ? t_.intType() : rIn;
     auto bad = [&]() {
         if (report) {
             Text hint;

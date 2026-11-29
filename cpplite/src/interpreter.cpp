@@ -692,6 +692,8 @@ bool Interpreter::equal(const Value& l, const Value& r) const {
     if (l.kind() == K::Object && r.kind() == K::Pointer) return r.address().isNull() && l.handle() == 0;
     if (r.kind() == K::Object && l.kind() == K::Pointer) return l.address().isNull() && r.handle() == 0;
     if (l.kind() == K::Object && r.kind() == K::Object) return l.handle() == r.handle();
+    if ((l.kind() == K::Enum && r.isNumeric()) || (r.kind() == K::Enum && l.isNumeric()))   // starý enum vs. číslo
+        return l.asInt64() == r.asInt64();
     if (l.isNumeric() && r.isNumeric()) {
         if (l.kind() == K::Double || r.kind() == K::Double) return l.asDouble() == r.asDouble();
         if (l.kind() == K::Int64 || r.kind() == K::Int64) return l.asInt64() == r.asInt64();
@@ -873,6 +875,7 @@ Value Interpreter::evalStream(const BinaryExpr& b) {
         Value v = eval(*b.rhs);
         switch (v.kind()) {
         case Value::Kind::Bool: output_ += v.asBool() ? "1" : "0"; break;   // jako C++ (print vypisuje true/false)
+        case Value::Kind::Enum: output_ += std::to_string(v.enumOrdinal()); break;   // starý enum: číslo
         default: output_ += v.toString(); break;
         }
         return stream;

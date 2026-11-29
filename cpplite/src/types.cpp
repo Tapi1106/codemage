@@ -123,6 +123,8 @@ int conversionCost(const TypeRef& from, const TypeRef& to) {
     if (from == to) return 0;
     if (from->isError() || to->isError()) return 0;
     using K = Type::Kind;
+    // starý enum (bez class) se implicitně převádí na celé číslo, opačně ne – jako v C++
+    if (from->kind == K::Enum && from->enumInfo && !from->enumInfo->scoped && to->isArithmetic() && to->kind != K::Bool) return 2;
     if (from->isArithmetic() && to->isArithmetic()) {
         // int -> double je „povýšení“, double -> int zužující konverze.
         if (from->kind == K::Double && to->kind != K::Double) return 3;
