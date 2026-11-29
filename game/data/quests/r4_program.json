@@ -1,0 +1,50 @@
+{
+  "id": "r4_program",
+  "region": 4,
+  "phase": 4,
+  "type": "program",
+  "entry": "main",
+  "signature": "int main()",
+  "concepts": [
+    "main_cout"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    int radky = 0;\n    int sloupce = 0;\n    std::cin >> radky >> sloupce;\n    // Vypiš počet polí a ukonči řádek.\n}\n",
+  "solution": "#include <iostream>\n\nint main() {\n    int radky = 0;\n    int sloupce = 0;\n    std::cin >> radky >> sloupce;\n    std::cout << radky * sloupce << std::endl;\n}\n",
+  "tests": [
+    {
+      "input": "3 4",
+      "expect_output": "12\n"
+    },
+    {
+      "input": "2\n7",
+      "expect_output": "14\n",
+      "visible": false,
+      "category": "vstup na dvou řádcích"
+    },
+    {
+      "input": "1 9",
+      "expect_output": "9\n",
+      "visible": false
+    }
+  ],
+  "rewards": {
+    "xp": 25,
+    "gold": 10,
+    "unlocks": [
+      "codex:main_cout"
+    ]
+  },
+  "title_key": "quest.r4_program.title",
+  "story_key": "quest.r4_program.story",
+  "hints": [
+    "hint.r4_program.1",
+    "hint.r4_program.2"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

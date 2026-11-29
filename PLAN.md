@@ -521,6 +521,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
   Strom Znalostí + nástěnka, Kodex „Ve skutečném světě“ + export grimoáru, věrnost interpretu.
 
 ### M7a – Interpret: věrnost, program a data (DESIGN_ONBOARDING §14.2)
+- Dokončeno (D-036–D-042, D-044). „Kouzlo bez magie“ je připravené pro Region 4, jehož mapa patří do M8.
 - `long long`, `std::cout`/`std::cin`/`std::endl`, `int main()` (quest „Kouzlo bez magie“, R4), vlastní `namespace`,
   vlastní `enum class` (herní `Element` jako `enum class`).
 - `std::array`, `std::vector` (`push_back`, `size`, `erase`, `begin`/`end`), metody `std::string`, iterátory, range-for, 2D pole.

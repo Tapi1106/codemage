@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Obsah Regionu 1 podle DESIGN_QUESTS_SPELLS.md §5: questy (JSON), Kodex, dialogy a texty (CSV cs/en).
+"""Questy Regionu 1 a „Kouzlo bez magie“ pro Region 4, Kodex, dialogy a texty (CSV cs/en).
 
-Spuštění: python tools/data/region1_content.py  → přepíše game/data/quests/r1_*.json, data/codex/region1.json,
+Spuštění: python tools/data/region1_content.py  → přepíše game/data/quests/r1_*.json a r4_program.json, data/codex/region1.json,
 data/dialogs/region1.json, data/translations/quests.csv a codex.csv. Texty jsou tady, aby šly snadno upravovat.
 """
 from __future__ import annotations
@@ -446,11 +446,52 @@ for _q in QUESTS:
         _q["similar"] = {"title": _t, "code": _code, "explain": _e}
 
 
+# ---------------------------------------------------------------- První samostatný program (DESIGN_ONBOARDING §8)
+PROGRAM_STARTER = """#include <iostream>
+
+int main() {
+    int radky = 0;
+    int sloupce = 0;
+    std::cin >> radky >> sloupce;
+    // Vypiš počet polí a ukonči řádek.
+}
+"""
+PROGRAM_SOLUTION = PROGRAM_STARTER.replace(
+    "    // Vypiš počet polí a ukonči řádek.",
+    "    std::cout << radky * sloupce << std::endl;",
+)
+QUESTS.append(quest({
+    "id": "r4_program", "region": 4, "phase": 4, "type": "program",
+    "entry": "main", "signature": "int main()", "concepts": ["main_cout"],
+    "starter_code": PROGRAM_STARTER, "solution": PROGRAM_SOLUTION,
+    "tests": [
+        {"input": "3 4", "expect_output": "12\n"},
+        {"input": "2\n7", "expect_output": "14\n", "visible": False, "category": "vstup na dvou řádcích"},
+        {"input": "1 9", "expect_output": "9\n", "visible": False},
+    ],
+    "rewards": {"xp": 25, "gold": 10, "unlocks": ["codex:main_cout"]},
+}, ("Kouzlo bez magie", "A Spell Without Magic"),
+   ("Rozkresli dlažbu v sále funkcí. Program načte počet řádků a sloupců. Vypiš jen počet polí, potom nový řádek. Zkus do konzole zadat 3 4.",
+    "Plan the tiles in the hall of functions. The program reads the row and column counts. Print only the number of tiles, then a newline. Try entering 3 4 in the console."),
+   [("Začni v main(). Vstup přečte std::cin a výstup zapíše std::cout.",
+     "Start in main(). std::cin reads input and std::cout writes output."),
+    ("Počet polí je počet řádků krát počet sloupců. Za výsledkem použij std::endl.",
+     "Multiply the number of rows by the number of columns. Follow the result with std::endl.")]))
+
 # ---------------------------------------------------------------- Kodex k výuce začátečníků (DESIGN_ONBOARDING §5, §8)
 # real_world = „Ve skutečném světě“: totéž v normálním C++ programu; note = kde se hra záměrně liší od C++.
 RW_HEAD = "#include <iostream>\n\n"
 
 EXTRA_CODEX = [
+    {"id": "main_cout", "title": ("První program: main, cin a cout", "First program: main, cin and cout"),
+     "text": ("Program začíná v int main(). std::cin >> promenna načte hodnotu ze vstupu, std::cout << hodnota ji vypíše a std::endl ukončí řádek. Více vstupů odděl mezerou nebo novým řádkem.",
+              "A program starts in int main(). std::cin >> variable reads a value, std::cout << value prints it, and std::endl ends the line. Separate input values with spaces or newlines."),
+     "example": "int main() {\n    int n;\n    std::cin >> n;\n    std::cout << n + 1 << std::endl;\n}",
+     "mistake": ("Šipky míří od zdroje k cíli: vstup >> proměnná, výstup << hodnota. Testy porovnávají i nový řádek.",
+                 "The arrows point from source to destination: input >> variable, output << value. Tests also compare newlines."),
+     "real_world": RW_HEAD + "int main() {\n    int n;\n    if (std::cin >> n) {\n        std::cout << n + 1 << std::endl;\n    }\n}",
+     "note": ("Herní interpret předem dostane celý vstup z políčka konzole, zpracování #include přeskočí a nepodporuje kontrolu stavu proudu. Skutečný C++ program potřebuje <iostream> a při ručním zadávání může na vstup čekat.",
+              "The game interpreter receives all input up front, skips #include processing, and does not support checking the stream state. Real C++ requires <iostream> and can wait for interactive input.")},
     {"id": "functions_basics", "title": ("Svitek = funkce", "Scroll = function"),
      "text": ("Kouzlo je funkce: hlavička (návratový typ, jméno, parametry v závorce) a tělo ve složených závorkách. Hra zavolá funkci cast, když kouzlo sešleš. Tečka (me.shoot) znamená „použij schopnost objektu“.",
               "A spell is a function: a header (return type, name, parameters) and a body in braces. The game calls cast when you cast."),

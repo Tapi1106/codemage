@@ -139,6 +139,7 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
     if (limits.has("seed")) lim.seed = static_cast<uint64_t>(static_cast<int64_t>(limits["seed"]));
     if (limits.has("trace")) lim.trace = limits["trace"];
     if (limits.has("max_trace")) lim.maxTrace = limits["max_trace"];
+    if (limits.has("input")) lim.input = toStd(limits["input"]);
 
     std::vector<cpplite::Value> values;
     for (int64_t i = 0; i < args.size(); ++i) values.push_back(fromVariant(args[i]));

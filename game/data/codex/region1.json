@@ -158,6 +158,18 @@
       "quests": []
     },
     {
+      "id": "main_cout",
+      "title_key": "codex.main_cout.title",
+      "text_key": "codex.main_cout.text",
+      "example": "int main() {\n    int n;\n    std::cin >> n;\n    std::cout << n + 1 << std::endl;\n}",
+      "mistake_key": "codex.main_cout.mistake",
+      "quests": [
+        "r4_program"
+      ],
+      "real_world": "#include <iostream>\n\nint main() {\n    int n;\n    if (std::cin >> n) {\n        std::cout << n + 1 << std::endl;\n    }\n}",
+      "note_key": "codex.main_cout.note"
+    },
+    {
       "id": "functions_basics",
       "title_key": "codex.functions_basics.title",
       "text_key": "codex.functions_basics.text",

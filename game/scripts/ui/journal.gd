@@ -54,7 +54,7 @@ func _init() -> void:
 	_open_btn = Button.new()
 	_open_btn.text = "Otevřít úkol" if Loc.language == "cs" else "Open task"
 	_open_btn.visible = false
-	_open_btn.pressed.connect(func(): close(); Quests.request_ui.emit("open_quest", _selected))
+	_open_btn.pressed.connect(_open_selected)
 	right.add_child(_open_btn)
 
 
@@ -118,4 +118,15 @@ func show_quest(id: String) -> void:
 		extra = "\n\nSplněno %d / %d úkolů." % [done, q.get("requires", []).size()]
 	var stars := "  " + "★".repeat(int(GameState.stars.get(id, 0))) if Quests.state(id) == "done" else ""
 	_detail.text = "[font_size=40][b]%s[/b][/font_size]%s\n\n%s%s" % [Quests.title(id), stars, Quests.story(id), extra]
-	_open_btn.visible = Quests.is_code_quest(id) and Quests.state(id) == "active"
+	var can_start: bool = q.type == "program" and Quests.available(id)
+	_open_btn.text = ("Začít úkol" if Loc.language == "cs" else "Start task") if can_start else ("Otevřít úkol" if Loc.language == "cs" else "Open task")
+	_open_btn.visible = Quests.is_code_quest(id) and (Quests.state(id) == "active" or can_start)
+
+
+func _open_selected() -> void:
+	if Quests.state(_selected) == "inactive":
+		if not Quests.available(_selected):
+			return
+		Quests.start(_selected)
+	close()
+	Quests.request_ui.emit("open_quest", _selected)

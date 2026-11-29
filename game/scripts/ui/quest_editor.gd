@@ -15,6 +15,10 @@ var _code_view: CodeEdit
 var _turn_in: Button
 var _hint_btn: Button
 var _run_btn: Button
+var _program_console: VBoxContainer
+var _program_input: TextEdit
+var _program_output: TextEdit
+var _program_status: Label
 var _parsons: ParsonsPanel
 var _choices_box: VBoxContainer
 var _choice := -1
@@ -77,6 +81,7 @@ func _init() -> void:
 	_results.add_theme_stylebox_override("normal", UiTheme.parchment_style())
 	_results.add_theme_color_override("default_color", UiTheme.INK)
 	right.add_child(_results)
+	_add_program_console(right)
 	_hints = RichTextLabel.new()
 	_hints.bbcode_enabled = true
 	_hints.fit_content = true
@@ -115,6 +120,53 @@ func _init() -> void:
 	buttons.add_child(_hint_btn)
 
 
+func _add_program_console(parent: VBoxContainer) -> void:
+	var cs := Loc.language == "cs"
+	_program_console = VBoxContainer.new()
+	_program_console.visible = false
+	resized.connect(_resize_quest_panel)
+	parent.add_child(_program_console)
+	_program_console.add_child(label("Vstup (stdin)" if cs else "Input (stdin)"))
+	_program_input = TextEdit.new()
+	_program_input.placeholder_text = "Např. 3 4" if cs else "E.g. 3 4"
+	_program_input.custom_minimum_size.y = 70
+	_program_console.add_child(_program_input)
+	var run := Button.new()
+	run.text = "Spustit program" if cs else "Run program"
+	run.pressed.connect(run_program)
+	_program_console.add_child(run)
+	_program_console.add_child(label("Výstup (stdout)" if cs else "Output (stdout)"))
+	_program_output = TextEdit.new()
+	_program_output.editable = false
+	_program_output.add_theme_font_override("font", UiTheme.font())
+	_program_output.add_theme_color_override("font_readonly_color", UiTheme.TEXT)
+	_program_output.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_program_output.custom_minimum_size.y = 96
+	_program_console.add_child(_program_output)
+	_program_status = label("")
+	_program_console.add_child(_program_status)
+
+
+func run_program() -> Dictionary:
+	if qdef.get("type") != "program":
+		return {}
+	var rt := CppLiteRuntime.new()
+	var c := rt.compile(current_code(), Quests.flags_for(qdef), GameState.language)
+	_program_output.text = ""
+	_program_status.text = ""
+	if not c.ok:
+		for d in c.diagnostics:
+			if d.severity == "error":
+				_program_status.text = "%d:%d  %s" % [d.line, d.col, d.message]
+				break
+		return {"ok": false}
+	var r := Quests.run_program(qdef, rt, _program_input.text)
+	_program_output.text = r.output
+	if not r.ok:
+		_program_status.text = Quests.program_error(r)
+	return r
+
+
 func open_quest(id: String) -> void:
 	quest_id = id
 	var q: Dictionary = Quests.defs[id]
@@ -147,6 +199,11 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	code_panel.visible = not predict and not parsons
 	_parsons.visible = parsons
 	_answer_box.visible = predict
+	_program_console.visible = q.type == "program"
+	_resize_quest_panel()
+	_program_input.text = ""
+	_program_output.text = ""
+	_program_status.text = ""
 	_run_btn.text = ("Spustit ukázku" if Loc.language == "cs" else "Run the demo") if q.type == "demo" else Loc.t("ui.run_tests")
 	_adaptive.visible = false
 	code_panel.original_code = str(q.get("starter_code", "")) if q.type in ["fix_bug", "modify", "hack"] else ""
@@ -183,7 +240,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 				if not lines[i].contains("[EDIT]"):
 					code_panel.locked_lines.append(i)
 		code_panel.set_code(code)
-		code_panel.set_variables_visible(q.type != "hack")
+		code_panel.set_variables_visible(q.type not in ["hack", "program"])
 		code_panel.refresh_palette()
 	_results.text = "[color=#6b3a2e]%s[/color]" % ("Spusť testy – každý řádek je jeden testovací případ. Skryté testy uvidíš jen jako číslo." if Loc.language == "cs" else "Run the tests – each row is one test case. Hidden tests show only as a number.")
 	_turn_in.disabled = true
@@ -195,11 +252,19 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		code_panel.editor.grab_focus()
 
 
+func _resize_quest_panel() -> void:
+	var target := win_size
+	if qdef.get("type") == "program":
+		var available_size := get_viewport_rect().size - Vector2(36, 36)
+		target = target.min(available_size)
+	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
+
+
 func _meta_line(q: Dictionary) -> String:
 	var parts: Array = []
 	var type_names := {"write_function": "Napiš funkci", "fix_bug": "Oprav chybu", "fill_blanks": "Doplň kód",
 		"predict_output": "Předpověz výstup", "puzzle": "Puzzle", "hack": "Hack", "combat": "Bojová výzva",
-		"parsons": "Seřaď řádky", "demo": "Ukázka", "modify": "Uprav kód"}
+		"parsons": "Seřaď řádky", "demo": "Ukázka", "modify": "Uprav kód", "program": "Napiš program" if Loc.language == "cs" else "Write a program"}
 	parts.append(type_names.get(q.type, q.type))
 	if q.has("signature"):
 		parts.append(q.signature)
@@ -324,6 +389,13 @@ func format_results(r: Dictionary) -> String:
 			lines.append("%s tvoje odpověď: „%s“%s" % [mark, t.actual, "" if ok else "  – zkus kód projít řádek po řádku"])
 		elif qdef.type == "hack":
 			lines.append("%s %s  (cíl: %s)" % [mark, t.actual, t.expect])
+		elif t.visible and qdef.type == "program":
+			lines.append("%s stdin: [code]%s[/code]\nstdout: [code]%s[/code]" % [
+				mark, str(t.input).c_escape().replace("[", "[lb]"), str(t.actual).c_escape().replace("[", "[lb]")])
+			if not ok:
+				lines.append(("Očekáváno: " if Loc.language == "cs" else "Expected: ") + "[code]%s[/code]" % str(t.expect).c_escape().replace("[", "[lb]"))
+				if not t.message.is_empty():
+					lines.append(str(t.message).replace("[", "[lb]"))
 		elif t.visible:
 			var call := "%s(%s)" % [entry, ", ".join(t.args.map(func(a): return _fmt(a)))]
 			if ok:
@@ -336,7 +408,7 @@ func format_results(r: Dictionary) -> String:
 			else:
 				var cat: String = t.category if bool(Settings.mode().get("hidden_test_categories", true)) else ""
 				lines.append("%s skrytý test č. %d selhal%s" % [mark, t.index, (" (%s)" % cat) if cat != "" else ""])
-	if not r.passed and qdef.type not in ["predict_output", "hack", "demo"]:
+	if not r.passed and qdef.type not in ["predict_output", "hack", "demo", "program"]:
 		for m in EditorHelp.test_mistakes(current_code(), r):
 			lines.append("[color=#1d3b2a]Tip: %s[/color]" % m)
 	if r.has("statements") and int(r.statements) > 0:

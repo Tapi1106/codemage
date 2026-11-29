@@ -381,3 +381,8 @@ PLAN §3 přepsán.
 ## D-043 – Stažení GDExtension ve Windows PowerShellu 5.1 · 2026-11-29 · přijato
 - `tools/fetch_gdextension.ps1` se ukládá jako UTF-8 s BOM kvůli českým textům ve Windows PowerShellu 5.1. Ověřeno stažení debug i release DLL.
 - Pro místní testy cpplite lze využít GCC/MSYS2. Windows CI dál ověřuje MSVC.
+
+## D-044 – M7a: vedlejší quest „Kouzlo bez magie“ · 2026-11-29 · přijato
+- `CppLiteRuntime.run` přijímá v `limits.input` celý stdin pro jeden běh. Kniha úkolu spouští `main()` bez herního hostu a se stejným limitem kroků pro vlastní vstup i pro testy.
+- Typ questu `program` porovnává přesný stdout včetně nových řádků. Testovací případy mají vlastní vstup. Skryté případy hráči ukazují stav a případnou kategorii podle obtížnosti. Vlastní běh z konzole neovlivní průchod testy ani odměny.
+- Quest je dostupný z deníku v Regionu 4 od fáze 4. Data a Kodex generuje `tools/data/region1_content.py`. Mapa Regionu 4 je plánovaná v M8.

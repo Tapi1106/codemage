@@ -64,7 +64,7 @@ func story(id: String) -> String:
 
 
 func is_code_quest(id: String) -> bool:
-	return defs[id].type in ["write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack", "parsons", "demo", "modify"]
+	return defs[id].type in ["write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack", "parsons", "demo", "modify", "program"]
 
 
 func prerequisites_met(id: String) -> bool:
@@ -78,6 +78,9 @@ func prerequisites_met(id: String) -> bool:
 func available(id: String) -> bool:
 	if state(id) != "inactive" or not prerequisites_met(id) or defs[id].get("main", false):
 		return false
+	var region := int(defs[id].get("region", 1))
+	if region != 1:
+		return GameState.region == region and GameState.language_phase >= int(defs[id].get("phase", 1))
 	return state("r1_main") != "inactive"
 
 
@@ -138,6 +141,8 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 	if not rt.has_function(q.entry):
 		out.violations.append("chybí funkce %s" % q.get("signature", q.entry))
 		return out
+	if q.type == "program":
+		return _evaluate_program(q, rt, out)
 	var cons: Dictionary = q.get("constraints", {})
 	if cons.has("max_changes"):
 		out.changes = CppLiteRuntime.token_diff(q.starter_code, code)
@@ -155,6 +160,33 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 			"category": tr.category, "output": tr.actual_output})
 	out.passed = r.passed and out.violations.is_empty()
 	return out
+
+
+## Program: každý případ má vlastní stdin a srovnává přesný stdout včetně konců řádků.
+func _evaluate_program(q: Dictionary, rt: CppLiteRuntime, out: Dictionary) -> Dictionary:
+	out.statements = rt.count_statements()
+	var tests: Array = q.get("tests", [])
+	out.passed = not tests.is_empty()
+	for i in tests.size():
+		var t: Dictionary = tests[i]
+		var r := run_program(q, rt, t.input)
+		var passed: bool = r.ok and r.output == t.expect_output
+		out.results.append({"passed": passed, "visible": t.get("visible", true), "index": i + 1,
+			"args": [], "input": t.input, "expect": t.expect_output, "actual": r.output,
+			"output": r.output, "category": t.get("category", ""), "message": program_error(r)})
+		out.passed = out.passed and passed
+	return out
+
+
+## Běh terminálu bez přístupu k hernímu hostu. Používá se pro náhled i testy.
+func run_program(q: Dictionary, rt: CppLiteRuntime, input: String) -> Dictionary:
+	return rt.run("main", [], {"input": input, "max_steps": int(q.get("constraints", {}).get("max_steps", 10000))})
+
+
+func program_error(r: Dictionary) -> String:
+	if r.ok:
+		return ""
+	return r.errors[0].message if not r.errors.is_empty() else r.error_kind
 
 
 ## Ukázka (žebřík §4, krok 1): hotový kód se jen spustí a hráč vidí výstup.

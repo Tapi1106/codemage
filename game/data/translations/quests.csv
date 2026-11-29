@@ -82,3 +82,7 @@ quest.r1_c1.story,"Pekař píše na pytle písmena. Co vypíše jeho kouzlo? cha
 hint.r1_c1.1,Kodex: char a const.,Codex: char and const.
 hint.r1_c1.2,Znak je uvnitř malé číslo – c++ ho posune na další písmeno.,A char is a small number inside.
 hint.r1_c1.3,Po 'A' následuje 'B'.,'B' follows 'A'.
+quest.r4_program.title,Kouzlo bez magie,A Spell Without Magic
+quest.r4_program.story,"Rozkresli dlažbu v sále funkcí. Program načte počet řádků a sloupců. Vypiš jen počet polí, potom nový řádek. Zkus do konzole zadat 3 4.","Plan the tiles in the hall of functions. The program reads the row and column counts. Print only the number of tiles, then a newline. Try entering 3 4 in the console."
+hint.r4_program.1,Začni v main(). Vstup přečte std::cin a výstup zapíše std::cout.,Start in main(). std::cin reads input and std::cout writes output.
+hint.r4_program.2,Počet polí je počet řádků krát počet sloupců. Za výsledkem použij std::endl.,Multiply the number of rows by the number of columns. Follow the result with std::endl.
