@@ -1,0 +1,41 @@
+# CodeMage
+
+2.5D pixel-art open-world RPG, ve kterém se učíš C++. Kouzla, brnění a hůlky jsou
+**funkce, které si napíšeš sám** – spouští je bezpečný interpret podmnožiny C++ (`cpplite`).
+
+Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](docs/CurrentState.md).
+
+## Struktura
+
+| Složka | Obsah |
+|---|---|
+| `cpplite/` | samostatná C++17 knihovna – interpret (CMake + doctest) |
+| `gdextension/` | GDExtension wrapper `CppLiteRuntime` (godot-cpp 10, API 4.7) |
+| `game/` | Godot 4.7 projekt |
+| `tools/art/` | generátory všech assetů (grafika, modely, zvuk) |
+| `docs/` | dokumentace vývoje |
+
+## Požadavky
+
+- Godot **4.7.2**
+- CMake ≥ 3.20, kompilátor C++17 (GCC/Clang na Linuxu, MSVC na Windows)
+- Python ≥ 3.10 + Pillow (`pip install -r tools/art/requirements.txt`)
+
+## Build
+
+```sh
+git submodule update --init
+
+# interpret + testy
+cmake -S cpplite -B cpplite/build && cmake --build cpplite/build && ctest --test-dir cpplite/build
+
+# GDExtension (výsledek v game/bin/)
+cmake -S gdextension -B gdextension/build -DCMAKE_BUILD_TYPE=Release
+cmake --build gdextension/build --config Release
+
+# assety
+python tools/art/build_all.py
+
+# hra
+godot --path game
+```

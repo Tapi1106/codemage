@@ -1,0 +1,18 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="CodeMage"
+config/description="2.5D pixel-art RPG, ve kterém kouzla píšeš v C++."
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="disabled"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0

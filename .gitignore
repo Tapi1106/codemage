@@ -1,0 +1,30 @@
+# Godot
+.godot/
+*.import.tmp
+game/export/
+game/bin/*.so
+game/bin/*.dll
+game/bin/*.lib
+game/bin/*.exp
+game/bin/*.pdb
+export_presets.cfg.local
+
+# CMake / build
+build/
+build-*/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

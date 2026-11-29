@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.20)
+project(cpplite VERSION 0.1.0 LANGUAGES CXX)
+
+option(CPPLITE_BUILD_TESTS "Build cpplite unit tests" ON)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+file(GLOB CPPLITE_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+add_library(cpplite STATIC ${CPPLITE_SOURCES})
+target_include_directories(cpplite PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+if(MSVC)
+    target_compile_options(cpplite PRIVATE /W4 /permissive- /utf-8)
+else()
+    target_compile_options(cpplite PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(CPPLITE_BUILD_TESTS AND PROJECT_IS_TOP_LEVEL)
+    enable_testing()
+    file(GLOB CPPLITE_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp)
+    add_executable(cpplite_tests ${CPPLITE_TEST_SOURCES})
+    target_link_libraries(cpplite_tests PRIVATE cpplite)
+    target_include_directories(cpplite_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests/third_party)
+    if(MSVC)
+        target_compile_options(cpplite_tests PRIVATE /utf-8)
+    endif()
+    add_test(NAME cpplite_tests COMMAND cpplite_tests)
+endif()
