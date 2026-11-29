@@ -69,3 +69,18 @@ slouží jen k lokálnímu porovnání stylu.
 Starý průhled řezal vše v okruhu 5 m od kamery a 50% ditheringem → střecha domu v popředí byla napůl
 průhledná a „přes“ ni byl mág vidět jen napůl. Nový průhled = výřez kolem hráče na obrazovce, jen pro
 objekty blíž ke kameře než hráč. Uniformy `player_screen`/`player_depth` posílá `FollowCamera`.
+
+## Screenshoty oken M6 oříznuté na 1280×720 (2026-11-29)
+- Příčina: projekt má okno 1280×720 bez stretch; okna UI jsou navržená pro 1920×1080.
+- Řešení: nástroje screenshotů spouštět s `--resolution 1920x1080`.
+
+## Ve fontu chyběly znaky ★ ⚠ ✗ „ “ (zobrazovaly se jako čtverečky)
+- Vlastní pixelový font obsahuje jen definované glyfy. Doplněny do `tools/art/font.py` (★ ☆ ✗ ⚠ „ “ ‚ ‘ ≤ ≥).
+  Při použití nového symbolu v UI ho přidat do `font.py` a spustit `python tools/art/font.py`.
+
+## Lambda s odkazem na uvolněný uzel („Lambda capture at index 0 was freed“)
+- Znovuoživení panáka přes `create_timer().timeout` s lambdou zachytilo rodiče; po odchodu ze scény Godot hlásil chybu.
+- Řešení: `Timer` jako dítě rodiče + statická metoda s `bind` – timer zanikne se scénou.
+
+## Svitky blokují kód vybavení ve starých testech
+- `me.heal` je svitek Regionu 2; ve fázi 1 se prsten s léčením nezkompiluje (`scroll_locked`). Je to záměr (D-026).

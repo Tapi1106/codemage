@@ -29,3 +29,8 @@
 - M6: Loc/Equipment/Quests/Settings, ItemData, LootSystem, Chest, Portal, GameWindow + DialogBox, QuestEditor,
   Journal, InventoryUI, SmithyUI, PauseMenu, SettingsPanel, MainMenu; data questů/dialogů/Kodexu/lootu;
   GUT 92/92 včetně průchodu Regionem 1 se save/load.
+- DESIGN_QUESTS_SPELLS.md: shrnutí + 12 návrhů, uživatel potvrdil s doplňky (přetečení = UB, viditelné omráčení).
+  cpplite test-first (`test_design_m6.cpp`, 26 nových testů): TestRunner, RunStats, svitky, UB přetečení, unsigned.
+  Hra: `Balance` + `data/balance/`, `SpellRules`, `BuildSystem`, `BalanceSim`, `Codex`, nový `Quests`, `QuestEditor`,
+  `BuildEditor`, `InteractPoint`; generátor obsahu `tools/data/region1_content.py`; assety: pekař, učitel, panák,
+  Oltář Sebe, zvuky `shatter`/`level_up`, glyfy ★☆✗⚠„“≤≥ ve fontu. GUT 133/133.

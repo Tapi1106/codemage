@@ -192,3 +192,74 @@ PLAN §3 přepsán.
   inventář/vybavení s editorem kódu, kovárna (vylepšení za rudu + výzva ověřená testy), pauza (save/load,
   nastavení), hlavní menu, nápověda k interakci „[E] …“.
 - **Regiony:** brána pevnosti (`P`) do arény bosse je zamčená do zadání úkolu, cesta do lesa do jeho splnění.
+
+## D-025 – DESIGN_QUESTS_SPELLS.md jako zdroj pravdy pro questy a kouzla · 2026-11-29 · přijato
+- `DESIGN_QUESTS_SPELLS.md` má přednost před PLAN.md tam, kde se liší (pokyn uživatele). Zapracováno do M6
+  podle §7 (kroky 1–4). Potvrzené body 1–12 návrhu níže (D-026 až D-030).
+- Všechna čísla vyvážení jsou v `res://data/balance/*.json` (`spells`, `build`, `magic`, `levels`, `boss`,
+  `elements`, `scrolls`), čte je autoload `Balance`; v kódu nejsou natvrdo.
+
+## D-026 – cpplite: TestRunner, statistiky běhu, svitky, přetečení jako UB · 2026-11-29 · přijato
+- **TestRunner** (`runTests`): viditelné/skryté testy s kategorií, porovnání návratové hodnoty (double s tolerancí)
+  nebo výstupu `print`, omezení `max_statements` (z AST), `max_steps`, `must_use` / `forbidden`
+  (`usedConstructs` z AST; skupiny `loops`, `conditions`). GDExtension: `run_tests`, `used_constructs`.
+- **Přetečení signed int = nedefinované chování** (doplněk uživatele): interpret ho hlásí jako běhovou chybu
+  `Overflow` „Přetečení – nedefinované chování“ (+, −, ×, ÷, unární −, ++/−−, složené přiřazení, posuny, abs).
+  **`unsigned`** (typ i literál `u`) se přetáčí modulo 2³² podle definice. Kodex `overflow` a nápověda kouzla
+  „Obr“ vysvětlují rozdíl.
+- **Statistiky běhu** (`RunStats`) pro typ kouzla: akce = volání hostitelské funkce s návratem `void`
+  kromě `wait`/`print`; *produktivní iterace* = iterace cyklu, ve které proběhla aspoň jedna akce;
+  vnoření se počítá jen u produktivních cyklů; hloubka rekurze a akce uvnitř rekurze.
+  Prázdný cyklus ani cyklus s akcí v jediné iteraci tedy nevytvoří Rituál.
+- **Svitky API:** `FeatureFlags.allowedApi` – volání neodemčené funkce/metody herního API je chyba
+  `scroll_locked` „Tenhle svitek ještě nemáš“. Prázdný seznam = vše povoleno; `std::` a nativní metody
+  `Vec2` jsou vždy povolené. Platí pro kouzla, vybavení i `build()`; kód bossů a questů má vlastní seznam.
+  `Mage.facing` je v Regionu 1 navíc (míření bez nepřítele).
+- Nové: `Stats` (hp, speed, magic, mana, regen), `level()`, `Vec2::rotate(stupně)`,
+  `enum Element { Arcane, Fire, Ice, Lightning, Earth }` (léčení a hack jsou jen vizuál).
+
+## D-027 – Typy kouzel, mana, cooldown, typované sloty · 2026-11-29 · přijato
+- Typ se určí **z chování za běhu** (`SpellRules.classify`): Prastaré (rekurze ≥ 3 s akcemi) > Velký rituál
+  (vnořené produktivní cykly; odemyká příznak `grand_ritual`) > Rituál (≥ 2 produktivní iterace) > Reflex.
+  Typ nad fází jazyka se sníží (cykly fáze 3, rekurze fáze 4).
+- **Ochrana proti ručnímu rozbalení:** překročení `max_actions` typu (Reflex 3) = kouzlo neplatné, nejde seslat.
+- Mana = Σ akcí (shoot 2 + síla, heal síla/2, shield síla·s/2, dash 5) + ceil(kroky/100). Cooldown = základ typu
+  + délka ActionQueue + 0,1 s / 100 kroků. Rituály mají čas sesílání (hráč stojí), Prastaré max. 2× za souboj.
+  Max. délka kouzla 3 s.
+- Grimoár má **typované sloty podle hůlky** (`slots_by_wand`); do slotu vyššího typu jde slabší kouzlo.
+  Editor kouzla ukazuje živý řádek „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown … | Mana … | Řádky …“
+  ze suchého běhu nad fantomovým nepřítelem; vysvětlení typu a vliv magie jsou v tooltipu.
+- Elementy: oheň hoří (DoT), led zpomaluje, blesk přeskočí na 2 další, země odhazuje, Arcane ignoruje štíty;
+  slabina ×2, odolnost ×0,5 (`elements.json`).
+
+## D-028 – Programovatelná postava `build()` a Oltář Sebe · 2026-11-29 · přijato
+- `Stats build()` rozdělí body (10 + 3 za úroveň) do vlastností; cena bodu do jedné vlastnosti 1/2/3/4
+  po pětici; stropy podle tabulky DESIGN 3.8. Smí volat jen `level()`, limit 500 kroků, žádné záporné hodnoty.
+- Spouští se na začátku hry, při level-upu a na **Oltáři Sebe** (vesnice, znak mapy `!`, vlastní model
+  `altar_self`), editor ukazuje body, ceny, výsledné vlastnosti a stropy; vzory tank / běžec / mág.
+- Magie: efekty kouzel a vybavení ×(1 + 0,04·magie), +1 řádek vybavení za 6 magie (max. +5),
+  strop snížení brnění zůstává. Úrovně: `levels.json` (100 XP, pak ×1,5).
+- Simulace (GUT): tank / běžec / mág porazí Strážce za 44 / 38 / 40 s (limit 240 s, poměr < 1,8).
+
+## D-029 – QuestSystem podle DESIGN 2 a Region 1 podle §5 · 2026-11-29 · přijato
+- Questy: jeden JSON na quest (`data/quests/r1_*.json`) podle schématu 2.2; texty přes klíče
+  (`data/translations/quests.csv`, `codex.csv`), generované z `tools/data/region1_content.py`.
+- Typy: napiš funkci, oprav chybu (max. úprav = token diff), doplň `____`, předpověz výstup, puzzle (studna),
+  bojová výzva (tři panáci jedním kouzlem do 3 příkazů – blesk přeskakuje), hack (cvičné kouzlo učitele,
+  bonus: odraz na učitele). Každý quest má `solution` ověřené testem (`test_design_quests.gd`).
+- `r1_q03` dočasně odemyká podmínky (`features_required`). Hvězdy: 1★ splněno, +1★ bez nápovědy nebo na první
+  pokus, +1★ při ≤ `statements_le` příkazech; `statements_le` u `vetsi` je 3, protože počítáme i příkazy uvnitř `if`.
+- Nápovědy: 1. zdarma (Kodex), 2. 1 runa, 3. 2 runy a ruší 2★/3★. Runy za 3★. Odměny: XP s bonusem za hvězdy, zlato,
+  předměty, odemčení (Kodex, příznaky, fáze).
+- Dialogy NPC se generují z questů (nabídka / rozpracovaný úkol), data drží jen úvod a předání bosse.
+  Noví NPC: pekař, učitel (tréninkový dvůr s panáky, kteří se po 3 s znovu postaví).
+- Kodex: vysvětlení, příklad, častá chyba, odkazy na questy (`data/codex/region1.json`).
+- Staré questy (`r1_double`, `r1_average`, `r1_smith`, `r1_slimes`) a kouzla bosse (`r1_int_strike`,
+  `r1_divide`, `r1_self_heal`) nahrazeny podle bodu 12.
+
+## D-030 – Strážce Typů: rozbité kouzlo → omráčení · 2026-11-29 · přijato
+- Kouzla `tlak` (celočíselné dělení `100 / stit`), `obr` (síla těsně pod hranou intu – větší `rana` přeteče),
+  `presnost` (`s.hit = vzdalenost < 5`). Podpis `Spell x(Target& t)`, původní kouzla běží bez UB.
+- Kouzlo je **rozbité**, když hack vede k běhové chybě (přetečení, dělení nulou), poškození ≤ 0 nebo `hit == false`.
+  Boss je pak 3,5 s omráčený (`boss.json`): tříštivý zvuk, jiskry a hvězdy nad hlavou, nápis „Kouzlo rozbito!“;
+  jen během omráčení ho zraní kouzla hráče, jinak je imunní (Typový štít).
