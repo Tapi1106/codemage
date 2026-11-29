@@ -51,6 +51,7 @@ const char* errorKindName(cpplite::RuntimeErrorKind k) {
     case K::HostFailure: return "host_failure";
     case K::BadEntry: return "bad_entry";
     case K::InvalidProgram: return "invalid_program";
+    case K::Overflow: return "overflow";
     }
     return "unknown";
 }
@@ -71,6 +72,10 @@ cpplite::FeatureFlags parseFlags(const Dictionary& d) {
     read("classes", f.classes);
     read("templates", f.templates);
     read("lambdas", f.lambdas);
+    if (d.has("api")) {
+        Array api = d["api"];
+        for (int64_t i = 0; i < api.size(); ++i) f.allowedApi.push_back(toStd(api[i]));
+    }
     return f;
 }
 
@@ -101,6 +106,8 @@ void CppLiteRuntime::_bind_methods() {
     ClassDB::bind_method(D_METHOD("is_compiled"), &CppLiteRuntime::is_compiled);
     ClassDB::bind_method(D_METHOD("has_function", "name"), &CppLiteRuntime::has_function);
     ClassDB::bind_method(D_METHOD("count_statements", "function"), &CppLiteRuntime::count_statements, DEFVAL(""));
+    ClassDB::bind_method(D_METHOD("used_constructs"), &CppLiteRuntime::used_constructs);
+    ClassDB::bind_method(D_METHOD("run_tests", "entry", "tests", "constraints"), &CppLiteRuntime::run_tests, DEFVAL(Dictionary()));
     ClassDB::bind_static_method("CppLiteRuntime", D_METHOD("token_diff", "before", "after"), &CppLiteRuntime::token_diff);
     ClassDB::bind_static_method("CppLiteRuntime", D_METHOD("make_struct", "type"), &CppLiteRuntime::make_struct);
     ClassDB::bind_static_method("CppLiteRuntime", D_METHOD("flags_for_phase", "phase"), &CppLiteRuntime::flags_for_phase);
@@ -148,6 +155,13 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
     result["output"] = toGodot(r.output);
     result["ref_args"] = refs;
     result["leaked_blocks"] = r.leakedBlocks;
+    Dictionary stats;
+    stats["actions"] = r.stats.actions;
+    stats["loop_iterations"] = r.stats.maxProductiveIterations;
+    stats["nested_loops"] = r.stats.nestedProductiveLoops;
+    stats["recursion_depth"] = r.stats.maxRecursionDepth;
+    stats["recursive_actions"] = r.stats.recursiveActions;
+    result["stats"] = stats;
     return result;
 }
 
@@ -158,6 +172,79 @@ bool CppLiteRuntime::has_function(const String& name) const { return compiled_ &
 int CppLiteRuntime::count_statements(const String& function) const {
     if (!compiled_) return 0;
     return function.is_empty() ? cpplite::countStatements(program_) : cpplite::countStatements(program_, toStd(function));
+}
+
+Array CppLiteRuntime::used_constructs() const {
+    Array out;
+    if (!compiled_) return out;
+    for (const auto& c : cpplite::usedConstructs(program_)) out.push_back(toGodot(c));
+    return out;
+}
+
+// Testy úkolu. tests = [{args, expect?, expect_output?, visible?, category?}], constraints = {max_statements,
+// max_steps, must_use, forbidden}. Očekávaná struktura (Dictionary) se porovná jen v uvedených polích.
+Dictionary CppLiteRuntime::run_tests(const String& entry, const Array& tests, const Dictionary& constraints) {
+    std::vector<cpplite::TestCase> cases;
+    std::vector<Dictionary> partial(static_cast<size_t>(tests.size()));
+    for (int64_t i = 0; i < tests.size(); ++i) {
+        Dictionary t = tests[i];
+        cpplite::TestCase tc;
+        Array args = t.get("args", Array());
+        for (int64_t k = 0; k < args.size(); ++k) tc.args.push_back(fromVariant(args[k]));
+        if (t.has("expect")) {
+            Variant e = t["expect"];
+            if (e.get_type() == Variant::DICTIONARY) partial[static_cast<size_t>(i)] = e;
+            else tc.expect = fromVariant(e);
+        }
+        if (t.has("expect_output")) tc.expectOutput = toStd(t["expect_output"]);
+        tc.visible = t.get("visible", true);
+        tc.category = toStd(t.get("category", ""));
+        cases.push_back(std::move(tc));
+    }
+    cpplite::TestConstraints c;
+    c.maxStatements = constraints.get("max_statements", -1);
+    c.maxSteps = constraints.get("max_steps", 100000);
+    Array must = constraints.get("must_use", Array());
+    for (int64_t i = 0; i < must.size(); ++i) c.mustUse.push_back(toStd(must[i]));
+    Array forb = constraints.get("forbidden", Array());
+    for (int64_t i = 0; i < forb.size(); ++i) c.forbidden.push_back(toStd(forb[i]));
+
+    CallableHost host(host_);
+    cpplite::TestRunResult r = cpplite::runTests(program_, toStd(entry), cases, c, host);
+    Dictionary out;
+    Array results;
+    bool all = r.constraintViolations.empty();
+    for (size_t i = 0; i < r.results.size(); ++i) {
+        const auto& tr = r.results[i];
+        Dictionary d;
+        bool passed = tr.passed;
+        Variant actual = toVariant(tr.actual);
+        if (!partial[i].is_empty()) {
+            passed = tr.error == cpplite::RuntimeErrorKind::None && actual.get_type() == Variant::DICTIONARY;
+            if (passed) {
+                Dictionary a = actual;
+                Array keys = partial[i].keys();
+                for (int64_t k = 0; k < keys.size(); ++k)
+                    if (keys[k] != Variant("_type") && String(a.get(keys[k], Variant())) != String(partial[i][keys[k]])) passed = false;
+            }
+        }
+        all = all && passed;
+        d["passed"] = passed;
+        d["visible"] = tr.visible;
+        d["category"] = toGodot(tr.category);
+        d["actual"] = actual;
+        d["actual_output"] = toGodot(tr.actualOutput);
+        d["error_kind"] = errorKindName(tr.error);
+        d["message"] = toGodot(tr.message);
+        results.push_back(d);
+    }
+    Array violations;
+    for (const auto& v : r.constraintViolations) violations.push_back(toGodot(v));
+    out["passed"] = all;
+    out["results"] = results;
+    out["violations"] = violations;
+    out["statements"] = r.statements;
+    return out;
 }
 
 int CppLiteRuntime::token_diff(const String& before, const String& after) {
