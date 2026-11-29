@@ -51,3 +51,5 @@
   Při testech std::array nalezena a opravena chyba parseru u `c ? a = 1 : b = 2`.
 - `AGENTS.md` (pravidla pro libovolného AI agenta) + `CLAUDE.md` odkazující na něj.
 - Předání projektu dalšímu agentovi (Windows): CurrentState doplněn o přesný další krok, strom čistý, vše na GitHubu.
+- Windows 11: Godot 4.7.2 spuštěn graficky s DLL z CI; GUT 153/153, cpplite 327/327 (GCC 15.2, MSYS2 UCRT64).
+  Ověřeno ID Build Tools ve WinGetu a existující Claude Code. Instalaci Build Tools uživatel zrušil. Opraveno kódování stahovacího skriptu (D-043) a doplněn instalační návod.

@@ -1,4 +1,4 @@
-# Stáhne zkompilované GDExtension (cpplite) z posledního úspěšného CI běhu na větvi main do game\bin\,
+﻿# Stáhne zkompilované GDExtension (cpplite) z posledního úspěšného CI běhu na větvi main do game\bin\,
 # takže hru jde na Windows spustit bez kompilace C++. Vyžaduje GitHub CLI (gh) přihlášené přes `gh auth login`.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\fetch_gdextension.ps1            # Windows (výchozí)

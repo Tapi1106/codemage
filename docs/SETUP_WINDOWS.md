@@ -34,9 +34,9 @@ V `%LOCALAPPDATA%\Programs\Godot` jsou dva soubory:
 
 Ověření (v novém terminálu): `Godot_v4.7.2-stable_win64_console.exe --version` → `4.7.2.stable.official…`
 
-### Kompilátor C++ (jen když budeš kompilovat GDExtension nebo cpplite)
+### MSVC (volitelné, pro lokální kompilaci)
 
-CI na Windows kompiluje **MSVC** (Visual Studio 2022 Build Tools) – doporučená varianta, je ověřená:
+CI na Windows používá **MSVC**. Pro stejný kompilátor lokálně stačí Visual Studio 2022 Build Tools s workloadem C++. VS Code je editor a MSVC neobsahuje. Příkaz otevře Visual Studio Installer a stáhne kompilátor a Windows SDK:
 
 ```powershell
 winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
@@ -53,16 +53,16 @@ python -m pip install -r tools\art\requirements.txt    # až po naklonování (k
 
 ---
 
-## 2. Claude Code
+## 2. Claude Code (volitelné)
 
-Claude Code na Windows potřebuje Git for Windows (máš z kroku 1). Instalace nativním instalátorem:
+Pokud používáš Codex, tento krok přeskoč. Existující instalaci Claude Code ověř příkazem `claude --version`. Pro novou instalaci použij:
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 ```
 
 Pak v novém terminálu `claude --version` a ve složce projektu `claude` (při prvním spuštění se přihlásíš).
-Alternativa: `npm install -g @anthropic-ai/claude-code` (vyžaduje Node.js 18+).
+Alternativa: `winget install --id Anthropic.ClaudeCode -e --source winget`.
 
 ---
 
@@ -112,6 +112,14 @@ ctest --test-dir cpplite\build -C Release --output-on-failure
 ```
 
 ---
+
+Pokud už máš GCC z MSYS2 UCRT64 a Ninja v PATH, lokální testy interpretu můžeš spustit také takto:
+
+```powershell
+cmake -S cpplite -B cpplite/build-mingw -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release
+cmake --build cpplite/build-mingw --parallel 4
+ctest --test-dir cpplite/build-mingw --output-on-failure
+```
 
 ## 5. Spuštění hry a testů
 
@@ -164,6 +172,7 @@ python tools\maps\build_maps.py         # mapy
 | `winget` / `gh` / `cmake` „není rozpoznán“ | Zavři a otevři terminál (nová `PATH`). U Godotu zkontroluj krok 1 (PATH uživatele). |
 | Godot: *Can't open dynamic library* / `CppLiteRuntime` neexistuje | Chybí `.dll` v `game\bin\` – krok 4. Název musí být `libcpplite.windows.template_debug.x86_64.dll`. |
 | Godot hlásí chyby `class_name … not found` po pullu | Spusť import: `… --headless --editor --path game --quit`. |
+| Skript hlásí `Unexpected token '}'` ve Windows PowerShellu 5.1 | Použij aktuální `tools/fetch_gdextension.ps1` z gitu. Skript je uložený jako UTF-8 s BOM, aby PowerShell 5.1 načetl české texty. |
 | Skript `.ps1` nejde spustit (ExecutionPolicy) | Spouštěj přes `powershell -ExecutionPolicy Bypass -File …`, nebo jednou `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
 | `gh run download`: *no artifact* / 404 | `gh auth status` (přihlášení), artefakty CI vyprší po 90 dnech – spusť CI znovu: `gh workflow run build`. |
 | Git ukazuje změněné všechny soubory | Konce řádků: `git config core.autocrlf false`, pak `git add --renormalize .` (nemá nic změnit). |

@@ -377,3 +377,7 @@ PLAN §3 přepsán.
   přes `const std::unique_ptr<T>&` jde jen číst, moved-from ukazatel je `nullptr` (dereference = segfault),
   `delete` na paměti chytrého ukazatele je chyba (dvojité uvolnění). `std::move` vektoru ho ve hře vyprázdní (v C++ „platný, nespecifikovaný stav“).
 - Zatím bez `->` na chytrém ukazateli (vlastní struktury přijdou v M7b), bez `weak_ptr`, `make_unique<T[]>` a vlastních deleterů.
+
+## D-043 – Stažení GDExtension ve Windows PowerShellu 5.1 · 2026-11-29 · přijato
+- `tools/fetch_gdextension.ps1` se ukládá jako UTF-8 s BOM kvůli českým textům ve Windows PowerShellu 5.1. Ověřeno stažení debug i release DLL.
+- Pro místní testy cpplite lze využít GCC/MSYS2. Windows CI dál ověřuje MSVC.

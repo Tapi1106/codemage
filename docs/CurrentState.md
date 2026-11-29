@@ -6,7 +6,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 ## Předání (2026-11-29) – stav pro dalšího agenta
 - **Hotovo a ověřené:** M0–M6, M6b (1. dějství podle DESIGN_ONBOARDING), M7a části 1–7 (D-036–D-042).
   Testy: cpplite 327/327 (GCC, Clang+ASan/UBSan, MSVC v CI), GUT 153/153, CI zelené na Linuxu i Windows (commit dbd05e1).
-- **Rozdělané:** nic – pracovní strom je čistý.
+- **Windows 11 ověřeno:** Godot 4.7.2 otevřel grafické okno s DLL z CI. Místní testy cpplite 327/327 (GCC/MSYS2) a GUT 153/153. Stažení obou DLL funguje ve Windows PowerShellu 5.1 (D-043).
 - **Přesný další krok (dokončení M7a):** quest „Kouzlo bez magie“ (Region 4, DESIGN_ONBOARDING §8):
   1. v `game/scripts/ui/` terminálová konzole (`CodePanel` + výstupní pole + pole pro stdin → `RunLimits.input`
      přes nový klíč `input` v `CppLiteRuntime.run(..., limits)` v `gdextension/src/cpplite_runtime.cpp`),
@@ -58,4 +58,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Přemapování kláves v UI (akce jsou v `Controls`, uživatelské přemapování zatím ne), kontrastní téma (jen přepínač)
 - Helma `onSpellIncoming`, sety předmětů, minimapa/mapa regionů (PLAN §8)
-- Windows/CI (repo není na GitHubu), gamepad
+- Gamepad
