@@ -10,6 +10,7 @@ TypeTable::TypeTable() {
     error_ = make(Type::Kind::Error, "<chyba>");
     void_ = make(Type::Kind::Void, "void");
     int_ = make(Type::Kind::Int, "int");
+    uint_ = make(Type::Kind::UInt, "unsigned int");
     double_ = make(Type::Kind::Double, "double");
     bool_ = make(Type::Kind::Bool, "bool");
     char_ = make(Type::Kind::Char, "char");

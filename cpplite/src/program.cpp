@@ -6,6 +6,8 @@
 #include "sema.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <map>
 
 namespace cpplite {
 
@@ -257,3 +259,202 @@ std::string CompiledProgram::enumName(const std::string& type, int ordinal) cons
 }
 
 } // namespace cpplite::detail
+
+namespace cpplite {
+
+// ---------------------------------------------------------------- použité konstrukce
+
+namespace {
+
+void walkExpr(const detail::Expr* e, std::set<std::string>& out);
+
+void walkStmt(const detail::Stmt* s, std::set<std::string>& out) {
+    using namespace detail;
+    if (!s) return;
+    switch (s->kind) {
+    case StmtKind::Block:
+        for (const auto& st : static_cast<const BlockStmt*>(s)->body) walkStmt(st.get(), out);
+        break;
+    case StmtKind::Expr: walkExpr(static_cast<const ExprStmt*>(s)->expr.get(), out); break;
+    case StmtKind::Decl:
+        for (const auto& d : static_cast<const DeclStmt*>(s)->declarators) {
+            walkExpr(d.init.get(), out);
+            for (const auto& a : d.ctorArgs) walkExpr(a.get(), out);
+            if (!d.arrayDims.empty() || d.arrayDimOmitted) out.insert("array");
+            if (d.pointerDepth > 0) out.insert("pointer");
+            if (d.isRefDecl) out.insert("reference");
+        }
+        break;
+    case StmtKind::Return:
+        out.insert("return");
+        walkExpr(static_cast<const ReturnStmt*>(s)->value.get(), out);
+        break;
+    case StmtKind::If: {
+        out.insert("if");
+        const auto* i = static_cast<const IfStmt*>(s);
+        walkExpr(i->cond.get(), out);
+        walkStmt(i->then.get(), out);
+        walkStmt(i->otherwise.get(), out);
+        break;
+    }
+    case StmtKind::Switch:
+        out.insert("switch");
+        walkExpr(static_cast<const SwitchStmt*>(s)->cond.get(), out);
+        walkStmt(static_cast<const SwitchStmt*>(s)->body.get(), out);
+        break;
+    case StmtKind::While:
+    case StmtKind::DoWhile: {
+        out.insert(s->kind == StmtKind::While ? "while" : "do");
+        const auto* w = static_cast<const WhileStmt*>(s);
+        walkExpr(w->cond.get(), out);
+        walkStmt(w->body.get(), out);
+        break;
+    }
+    case StmtKind::For: {
+        out.insert("for");
+        const auto* f = static_cast<const ForStmt*>(s);
+        walkStmt(f->init.get(), out);
+        walkExpr(f->cond.get(), out);
+        walkExpr(f->step.get(), out);
+        walkStmt(f->body.get(), out);
+        break;
+    }
+    case StmtKind::RangeFor:
+        out.insert("range_for");
+        walkExpr(static_cast<const RangeForStmt*>(s)->range.get(), out);
+        walkStmt(static_cast<const RangeForStmt*>(s)->body.get(), out);
+        break;
+    case StmtKind::Break: out.insert("break"); break;
+    case StmtKind::Continue: out.insert("continue"); break;
+    default: break;
+    }
+}
+
+void walkExpr(const detail::Expr* e, std::set<std::string>& out) {
+    using namespace detail;
+    if (!e) return;
+    switch (e->kind) {
+    case ExprKind::Unary:
+    case ExprKind::Postfix: {
+        const auto* u = static_cast<const UnaryExpr*>(e);
+        if (u->op == Op::Deref || u->op == Op::AddressOf) out.insert("pointer");
+        walkExpr(u->operand.get(), out);
+        break;
+    }
+    case ExprKind::Binary:
+        walkExpr(static_cast<const BinaryExpr*>(e)->lhs.get(), out);
+        walkExpr(static_cast<const BinaryExpr*>(e)->rhs.get(), out);
+        break;
+    case ExprKind::Assign:
+        walkExpr(static_cast<const AssignExpr*>(e)->target.get(), out);
+        walkExpr(static_cast<const AssignExpr*>(e)->value.get(), out);
+        break;
+    case ExprKind::Conditional: {
+        out.insert("ternary");
+        const auto* c = static_cast<const ConditionalExpr*>(e);
+        walkExpr(c->cond.get(), out);
+        walkExpr(c->then.get(), out);
+        walkExpr(c->otherwise.get(), out);
+        break;
+    }
+    case ExprKind::Call: {
+        const auto* c = static_cast<const CallExpr*>(e);
+        if (c->target == CallTarget::User) out.insert("call");
+        walkExpr(c->callee.get(), out);
+        for (const auto& a : c->args) walkExpr(a.get(), out);
+        break;
+    }
+    case ExprKind::Member: walkExpr(static_cast<const MemberExpr*>(e)->object.get(), out); break;
+    case ExprKind::Index:
+        out.insert("array");
+        walkExpr(static_cast<const IndexExpr*>(e)->object.get(), out);
+        walkExpr(static_cast<const IndexExpr*>(e)->index.get(), out);
+        break;
+    case ExprKind::Cast:
+        out.insert("cast");
+        walkExpr(static_cast<const CastExpr*>(e)->operand.get(), out);
+        break;
+    case ExprKind::Lambda: out.insert("lambda"); break;
+    case ExprKind::New: out.insert("new"); break;
+    case ExprKind::Delete: out.insert("delete"); break;
+    default: break;
+    }
+}
+
+bool hasConstruct(const std::set<std::string>& used, const std::string& name) {
+    if (name == "loops") return used.count("for") || used.count("while") || used.count("do") || used.count("range_for");
+    if (name == "conditions") return used.count("if") || used.count("switch") || used.count("ternary");
+    return used.count(name) > 0;
+}
+
+std::string constructName(const std::string& n) {
+    static const std::map<std::string, std::string> cs = {
+        {"loops", "cyklus"}, {"conditions", "podmínku"}, {"for", "cyklus for"}, {"while", "cyklus while"},
+        {"if", "podmínku if"}, {"switch", "switch"}, {"ternary", "ternární operátor ?:"}, {"call", "volání funkce"}};
+    auto it = cs.find(n);
+    return it != cs.end() ? it->second : n;
+}
+
+} // namespace
+
+std::set<std::string> usedConstructs(const Program& program) {
+    std::set<std::string> out;
+    if (!program.impl() || !program.impl()->unit) return out;
+    const auto& unit = *program.impl()->unit;
+    for (const auto& g : unit.globals) walkStmt(g.get(), out);
+    for (const auto& f : unit.functions) walkStmt(f->body.get(), out);
+    if (!unit.structs.empty()) out.insert("class");
+    return out;
+}
+
+// ---------------------------------------------------------------- TestRunner
+
+TestRunResult runTests(const Program& program, const std::string& entry, const std::vector<TestCase>& tests,
+                       const TestConstraints& constraints, HostApi& host) {
+    TestRunResult out;
+    out.statements = countStatements(program);
+    if (!program.ok()) {
+        out.constraintViolations.push_back("kód se nezkompiloval");
+        return out;
+    }
+    if (constraints.maxStatements >= 0 && out.statements > constraints.maxStatements)
+        out.constraintViolations.push_back("příliš mnoho příkazů: " + std::to_string(out.statements) + " / " +
+                                           std::to_string(constraints.maxStatements));
+    auto used = usedConstructs(program);
+    for (const auto& m : constraints.mustUse)
+        if (!hasConstruct(used, m)) out.constraintViolations.push_back("kód musí použít " + constructName(m));
+    for (const auto& f : constraints.forbidden)
+        if (hasConstruct(used, f)) out.constraintViolations.push_back("kód nesmí použít " + constructName(f));
+
+    bool all = true;
+    RunLimits limits;
+    limits.maxSteps = constraints.maxSteps;
+    for (const auto& t : tests) {
+        TestResult tr;
+        tr.visible = t.visible;
+        tr.category = t.category;
+        RunResult r = run(program, entry, t.args, host, limits);
+        tr.actual = r.returnValue;
+        tr.actualOutput = r.output;
+        tr.error = r.error;
+        if (!r.ok()) {
+            tr.message = r.errors.empty() ? "chyba" : r.errors[0].message;
+        } else {
+            bool ok = true;
+            if (!t.expect.isVoid()) {
+                if (t.expect.isNumeric() && r.returnValue.isNumeric())
+                    ok = std::abs(t.expect.asDouble() - r.returnValue.asDouble()) < 1e-6;
+                else
+                    ok = t.expect == r.returnValue;
+            }
+            if (!t.expectOutput.empty()) ok = ok && r.output == t.expectOutput;
+            tr.passed = ok;
+        }
+        all = all && tr.passed;
+        out.results.push_back(std::move(tr));
+    }
+    out.passed = all && out.constraintViolations.empty();
+    return out;
+}
+
+} // namespace cpplite

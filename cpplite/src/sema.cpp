@@ -190,10 +190,25 @@ private:
         return t->kind == Type::Kind::HostClass || (t->kind == Type::Kind::Struct && t->structInfo->builtin);
     }
     TypeRef promote(const TypeRef& a) const {
-        return a->kind == Type::Kind::Double ? t_.doubleType() : t_.intType();
+        if (a->kind == Type::Kind::Double) return t_.doubleType();
+        return a->kind == Type::Kind::UInt ? t_.uintType() : t_.intType();
     }
     TypeRef common(const TypeRef& a, const TypeRef& b) const {
-        return (a->kind == Type::Kind::Double || b->kind == Type::Kind::Double) ? t_.doubleType() : t_.intType();
+        if (a->kind == Type::Kind::Double || b->kind == Type::Kind::Double) return t_.doubleType();
+        if (a->kind == Type::Kind::UInt || b->kind == Type::Kind::UInt) return t_.uintType();
+        return t_.intType();
+    }
+    // Svitky: je funkce herního API odemčená?
+    bool apiAllowed(const std::string& name) const {
+        if (flags_.allowedApi.empty()) return true;
+        for (const auto& a : flags_.allowedApi)
+            if (a == name) return true;
+        return false;
+    }
+    void requireScroll(const std::string& name, SourceLoc loc) {
+        if (apiAllowed(name)) return;
+        error(loc, "scroll_locked", {"Tenhle svitek ještě nemáš: " + name, "You don't have this scroll yet: " + name},
+              {"Svitky s novými kouzly získáš od mistrů, za úkoly a od bossů.", "Scrolls are earned from masters, quests and bosses."});
     }
     bool isVec2(const TypeRef& t) const { return t == api_.vec2; }
 
@@ -256,6 +271,7 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
     const std::string& n = spec.name;
     bool usingStd = prog_.unit->usingNamespaceStd;
     if (n == "int") base = t_.intType();
+    else if (n == "unsigned") base = t_.uintType();
     else if (n == "double") base = t_.doubleType();
     else if (n == "bool") base = t_.boolType();
     else if (n == "void") base = t_.voidType();
@@ -811,7 +827,9 @@ std::optional<Value> Analyzer::constEval(const Expr& e) const {
 TypeRef Analyzer::check(Expr& e) {
     TypeRef t;
     switch (e.kind) {
-    case ExprKind::IntLit: t = t_.intType(); break;
+    case ExprKind::IntLit:
+        t = static_cast<LiteralExpr&>(e).value.kind() == Value::Kind::UInt ? t_.uintType() : t_.intType();
+        break;
     case ExprKind::DoubleLit: t = t_.doubleType(); break;
     case ExprKind::BoolLit: t = t_.boolType(); break;
     case ExprKind::CharLit:
@@ -1373,6 +1391,7 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
                 return t_.error();
             }
             if (best->needsStrings) require(Feature::Strings, c.loc);
+            if (best->name.rfind("std::", 0) != 0) requireScroll(best->name, c.loc);
             if (best->variadic) {
                 for (auto& a : c.args)
                     if (a->type && a->type->kind == Type::Kind::Void)
@@ -1454,6 +1473,7 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
     for (const NativeMethod& nm : *methods) {
         if (nm.name != m.name) continue;
         checkArgsAgainst(c.args, nm.params, exprText(*m.object) + "." + m.name, c.loc);
+        if (base->kind == Type::Kind::HostClass) requireScroll(base->name + "." + m.name, m.loc);
         c.target = CallTarget::Method;
         c.method = &nm;
         m.type = nm.ret;

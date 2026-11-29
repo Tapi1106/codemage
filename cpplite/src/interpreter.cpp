@@ -1,6 +1,7 @@
 #include "interpreter.hpp"
 
 #include <algorithm>
+#include <map>
 #include <cmath>
 
 namespace cpplite::detail {
@@ -8,11 +9,14 @@ namespace cpplite::detail {
 namespace {
 
 std::int32_t wrapInt(std::int64_t v) {
-    // Přetečení int se chová jako na 32bitovém hardwaru (v C++ je to UB, tady definované).
+    // Bitové operace: výsledek se vždy vejde (zbytek kódu kontroluje přetečení přes checkedInt).
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(v)));
 }
 
 std::string q(const std::string& s) { return "'" + s + "'"; }
+
+// Přetečení signed int je v C++ nedefinované chování – interpret ho hlásí jako běhovou chybu.
+[[noreturn]] void failOverflow(SourceLoc loc);
 
 struct RuntimeError {
     RuntimeErrorKind kind;
@@ -24,6 +28,22 @@ struct RuntimeError {
 [[noreturn]] void fail(RuntimeErrorKind kind, SourceLoc loc, Text message, Text hint = {}) {
     throw RuntimeError{kind, loc, std::move(message), std::move(hint)};
 }
+
+[[noreturn]] void failOverflow(SourceLoc loc) {
+    fail(RuntimeErrorKind::Overflow, loc,
+         {"Přetečení – nedefinované chování: výsledek se nevejde do int", "Overflow – undefined behaviour: the result does not fit into int"},
+         {"Rozsah int je -2147483648 až 2147483647. V C++ je přetečení signed int nedefinované chování (UB); "
+          "unsigned typy se naopak přetáčejí podle definice.",
+          "int ranges from -2147483648 to 2147483647. In C++ signed overflow is undefined behaviour (UB); "
+          "unsigned types wrap around by definition."});
+}
+
+Value checkedInt(std::int64_t v, SourceLoc loc) {
+    if (v > 2147483647LL || v < -2147483648LL) failOverflow(loc);
+    return Value::fromInt(static_cast<std::int32_t>(v));
+}
+
+Value fromU(std::uint64_t v) { return Value::fromUInt(static_cast<std::uint32_t>(v & 0xFFFFFFFFull)); }
 
 // ================================================================ simulovaná paměť
 
@@ -208,6 +228,33 @@ private:
     std::vector<Frame> frames_;
     std::vector<Address> globals_;
     int steps_ = 0;
+    // --- statistiky pro typ kouzla (DESIGN 3.10)
+    struct LoopFrame {
+        int productive = 0;
+        bool childMulti = false;
+    };
+    RunStats stats_;
+    std::vector<LoopFrame> loops_;
+    std::map<const FunctionDecl*, int> active_;
+    int recursionNest_ = 0;
+    void loopBegin() { loops_.push_back({}); }
+    void iterEnd(int actionsBefore) {
+        if (stats_.actions > actionsBefore) loops_.back().productive++;
+    }
+    void loopEnd() {
+        LoopFrame f = loops_.back();
+        loops_.pop_back();
+        stats_.maxProductiveIterations = std::max(stats_.maxProductiveIterations, f.productive);
+        if (f.productive >= 2) {
+            if (f.childMulti) stats_.nestedProductiveLoops = true;
+            if (!loops_.empty()) loops_.back().childMulti = true;
+        }
+    }
+    struct LoopGuard {
+        Interpreter& in;
+        explicit LoopGuard(Interpreter& i) : in(i) { in.loopBegin(); }
+        ~LoopGuard() { in.loopEnd(); }
+    };
     std::string output_;
 };
 
@@ -295,8 +342,11 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     case StmtKind::Switch: return execSwitch(static_cast<const SwitchStmt&>(s));
     case StmtKind::While: {
         const auto& w = static_cast<const WhileStmt&>(s);
+        LoopGuard guard(*this);
         while (eval(*w.cond).asBool()) {
+            int before = stats_.actions;
             Flow f = exec(*w.body);
+            iterEnd(before);
             if (f == Flow::Break) break;
             if (f == Flow::Return) return f;
             tick(s.loc);
@@ -305,8 +355,11 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     }
     case StmtKind::DoWhile: {
         const auto& w = static_cast<const WhileStmt&>(s);
+        LoopGuard guard(*this);
         do {
+            int before = stats_.actions;
             Flow f = exec(*w.body);
+            iterEnd(before);
             if (f == Flow::Break) break;
             if (f == Flow::Return) return f;
             tick(s.loc);
@@ -317,8 +370,11 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
         const auto& f = static_cast<const ForStmt&>(s);
         Flow result = Flow::Normal;
         if (f.init) exec(*f.init);
+        LoopGuard guard(*this);
         while (!f.cond || eval(*f.cond).asBool()) {
+            int before = stats_.actions;
             Flow fl = exec(*f.body);
+            iterEnd(before);
             if (fl == Flow::Break) break;
             if (fl == Flow::Return) {
                 result = fl;
@@ -449,7 +505,8 @@ Value Interpreter::evalUnary(const UnaryExpr& u) {
         if (v.kind() == Value::Kind::Double) return Value::fromDouble(-v.asDouble());
         if (v.kind() == Value::Kind::Aggregate)
             return Value::vec2(-v.elements()[0].asDouble(), -v.elements()[1].asDouble());
-        return Value::fromInt(wrapInt(-static_cast<std::int64_t>(v.asInt())));
+        if (v.kind() == Value::Kind::UInt) return fromU(0ull - v.asUInt());
+        return checkedInt(-static_cast<std::int64_t>(v.asInt()), u.loc);
     }
     case Op::Plus: {
         Value v = eval(*u.operand);
@@ -475,7 +532,8 @@ Value Interpreter::evalUnary(const UnaryExpr& u) {
             slot = Value::pointer(p, old.typeName());
             break;
         }
-        default: slot = Value::fromInt(wrapInt(static_cast<std::int64_t>(old.asInt()) + delta)); break;
+        case Value::Kind::UInt: slot = fromU(static_cast<std::uint64_t>(old.asUInt()) + static_cast<std::uint64_t>(static_cast<std::int64_t>(delta))); break;
+        default: slot = checkedInt(static_cast<std::int64_t>(old.asInt()) + delta, u.loc); break;
         }
         return (u.op == Op::PostInc || u.op == Op::PostDec) ? old : slot;
     }
@@ -587,26 +645,51 @@ Value Interpreter::arith(Op op, const Value& l, const Value& r, SourceLoc loc) {
         default: break;
         }
     }
-    std::int64_t a = l.asInt(), b = r.asInt();
     auto divZero = [&]() {
         fail(RuntimeErrorKind::DivisionByZero, loc, {"dělení nulou", "division by zero"},
              {"Celé číslo nejde dělit nulou – zkontroluj dělitele před dělením.",
               "An integer cannot be divided by zero – check the divisor first."});
     };
+    if (l.kind() == K::UInt || r.kind() == K::UInt) {
+        // unsigned: aritmetika modulo 2^32 (podle definice C++)
+        std::uint64_t ua = l.asUInt(), ub = r.asUInt();
+        switch (op) {
+        case Op::Add: return fromU(ua + ub);
+        case Op::Sub: return fromU(ua - ub);
+        case Op::Mul: return fromU(ua * ub);
+        case Op::Div:
+            if (ub == 0) divZero();
+            return fromU(ua / ub);
+        case Op::Mod:
+            if (ub == 0) divZero();
+            return fromU(ua % ub);
+        case Op::BitAnd: return fromU(ua & ub);
+        case Op::BitOr: return fromU(ua | ub);
+        case Op::BitXor: return fromU(ua ^ ub);
+        case Op::Shl: return fromU(ua << (ub & 31));
+        case Op::Shr: return fromU(ua >> (ub & 31));
+        case Op::Lt: return Value::fromBool(ua < ub);
+        case Op::Gt: return Value::fromBool(ua > ub);
+        case Op::Le: return Value::fromBool(ua <= ub);
+        case Op::Ge: return Value::fromBool(ua >= ub);
+        default: break;
+        }
+    }
+    std::int64_t a = l.asInt(), b = r.asInt();
     switch (op) {
-    case Op::Add: return Value::fromInt(wrapInt(a + b));
-    case Op::Sub: return Value::fromInt(wrapInt(a - b));
-    case Op::Mul: return Value::fromInt(wrapInt(a * b));
+    case Op::Add: return checkedInt(a + b, loc);
+    case Op::Sub: return checkedInt(a - b, loc);
+    case Op::Mul: return checkedInt(a * b, loc);
     case Op::Div:
         if (b == 0) divZero();
-        return Value::fromInt(wrapInt(a / b));
+        return checkedInt(a / b, loc);
     case Op::Mod:
         if (b == 0) divZero();
         return Value::fromInt(wrapInt(a % b));
     case Op::BitAnd: return Value::fromInt(wrapInt(a & b));
     case Op::BitOr: return Value::fromInt(wrapInt(a | b));
     case Op::BitXor: return Value::fromInt(wrapInt(a ^ b));
-    case Op::Shl: return Value::fromInt(wrapInt(static_cast<std::int64_t>(static_cast<std::uint64_t>(a) << (b & 31))));
+    case Op::Shl: return checkedInt(a * (std::int64_t{1} << (b & 31)), loc);
     case Op::Shr: return Value::fromInt(wrapInt(a >> (b & 31)));
     case Op::Lt: return Value::fromBool(a < b);
     case Op::Gt: return Value::fromBool(a > b);
@@ -677,6 +760,10 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
     f.slots.resize(static_cast<size_t>(std::max(fn.frameSize, static_cast<int>(fn.params.size()))));
     f.owned.assign(f.slots.size(), 0);
     frames_.push_back(std::move(f));
+    int& calls = active_[&fn];
+    ++calls;
+    if (calls >= 2) ++recursionNest_;
+    stats_.maxRecursionDepth = std::max(stats_.maxRecursionDepth, calls);
     for (size_t i = 0; i < fn.params.size(); ++i) {
         if (i < refs.size() && !refs[i].isNull()) aliasSlot(fn.params[i].slot, refs[i]);
         else declareSlot(fn.params[i].slot, std::move(values[i]), fn.params[i].loc);
@@ -685,6 +772,8 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
     Value result = std::move(frame().returnValue);
     for (size_t i = 0; i < frame().slots.size(); ++i) releaseSlot(static_cast<int>(i));
     frames_.pop_back();
+    if (calls >= 2) --recursionNest_;
+    --calls;
     if (fn.returnType && fn.returnType->kind != Type::Kind::Void) {
         if (flow != Flow::Return)
             fail(RuntimeErrorKind::MissingReturn, fn.loc,
@@ -698,6 +787,10 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
 
 Value Interpreter::callHost(const std::string& name, std::vector<Value> args, const TypeRef& ret, SourceLoc loc) {
     Value result;
+    if ((!ret || ret->kind == Type::Kind::Void) && name != "wait" && name != "print") {
+        ++stats_.actions;
+        if (recursionNest_ > 0) ++stats_.recursiveActions;
+    }
     try {
         result = host_.call(name, args);
     } catch (const HostError& e) {
@@ -765,6 +858,11 @@ Value Interpreter::evalMethod(const CallExpr& c) {
         case NativeId::Vec2Dot:
             return Value::fromDouble(obj.elements()[0].asDouble() * args[0].elements()[0].asDouble() +
                                      obj.elements()[1].asDouble() * args[0].elements()[1].asDouble());
+        case NativeId::Vec2Rotate: {
+            double a = args[0].asDouble() * 3.14159265358979323846 / 180.0;
+            double x = obj.elements()[0].asDouble(), y = obj.elements()[1].asDouble();
+            return Value::vec2(x * std::cos(a) - y * std::sin(a), x * std::sin(a) + y * std::cos(a));
+        }
         case NativeId::WorldDistance:
             return Value::fromDouble(std::hypot(args[0].elements()[0].asDouble() - args[1].elements()[0].asDouble(),
                                                 args[0].elements()[1].asDouble() - args[1].elements()[1].asDouble()));
@@ -812,7 +910,7 @@ Value Interpreter::evalBuiltin(const CallExpr& c) {
         auto range = static_cast<std::uint64_t>(hi - lo + 1);
         return Value::fromInt(static_cast<std::int32_t>(lo + static_cast<std::int64_t>(rng_.next() % range)));
     }
-    case BuiltinId::AbsInt: return Value::fromInt(wrapInt(std::llabs(args[0].asInt())));
+    case BuiltinId::AbsInt: return checkedInt(std::llabs(static_cast<std::int64_t>(args[0].asInt())), c.loc);
     case BuiltinId::AbsDouble: return Value::fromDouble(std::fabs(args[0].asDouble()));
     case BuiltinId::MinInt: return Value::fromInt(std::min(args[0].asInt(), args[1].asInt()));
     case BuiltinId::MinDouble: return Value::fromDouble(std::min(args[0].asDouble(), args[1].asDouble()));
@@ -882,6 +980,7 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
         addError(e.kind, e.loc, e.message, e.hint);
     }
     result.stepsUsed = steps_;
+    result.stats = stats_;
     result.output = output_;
     result.leakedBlocks = memory_.liveHeapBlocks();
     return result;
@@ -895,6 +994,7 @@ Value defaultValue(const TypeRef& type) {
     if (!type) return Value();
     switch (type->kind) {
     case Type::Kind::Int: return Value::fromInt(0);
+    case Type::Kind::UInt: return Value::fromUInt(0);
     case Type::Kind::Double: return Value::fromDouble(0.0);
     case Type::Kind::Bool: return Value::fromBool(false);
     case Type::Kind::Char: return Value::fromChar('\0');
@@ -925,6 +1025,7 @@ Value convertValue(const Value& v, const TypeRef& to) {
     using K = Type::Kind;
     switch (to->kind) {
     case K::Int: return v.isNumeric() || v.kind() == Value::Kind::Enum ? Value::fromInt(v.asInt()) : v;
+    case K::UInt: return v.isNumeric() ? Value::fromUInt(v.asUInt()) : v;
     case K::Double: return v.isNumeric() || v.kind() == Value::Kind::Enum ? Value::fromDouble(v.asDouble()) : v;
     case K::Bool: return Value::fromBool(v.asBool());
     case K::Char: return v.isNumeric() ? Value::fromChar(v.asChar()) : v;

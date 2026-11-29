@@ -27,6 +27,7 @@ enum class NativeId {
     Vec2Length = 0,
     Vec2Normalized,
     Vec2Dot,
+    Vec2Rotate,
     WorldDistance,
 };
 
@@ -42,7 +43,7 @@ struct BuiltinFunction {
 
 struct StandardApi {
     std::vector<BuiltinFunction> functions;
-    TypeRef vec2, spell, damage, element, event, mage, world, enemy, target;
+    TypeRef vec2, spell, damage, element, event, mage, world, enemy, target, stats;
 };
 
 // Zaregistruje vestavěné typy do tabulky typů a vrátí popis API.

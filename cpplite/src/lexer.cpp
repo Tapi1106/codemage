@@ -219,6 +219,11 @@ Token Lexer::lexNumber() {
         while (isDigit(peek())) advance();
     }
     std::string text = src_.substr(start, pos_ - start);
+    bool isUnsigned = false;
+    if (!isDouble && (peek() == 'u' || peek() == 'U')) {
+        isUnsigned = true;
+        advance();
+    }
     if (peek() == 'f' || peek() == 'F') {
         isDouble = true;
         advance();
@@ -230,9 +235,11 @@ Token Lexer::lexNumber() {
         // Ruční převod, aby šlo spolehlivě poznat přetečení na všech platformách.
         std::int64_t value = 0;
         bool overflow = false;
+        const std::int64_t limit = isUnsigned ? 4294967295LL : std::numeric_limits<std::int32_t>::max();
+        t.isUnsigned = isUnsigned;
         for (char d : text) {
             value = value * 10 + (d - '0');
-            if (value > std::numeric_limits<std::int32_t>::max()) {
+            if (value > limit) {
                 overflow = true;
                 break;
             }

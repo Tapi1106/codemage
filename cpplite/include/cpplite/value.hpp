@@ -26,6 +26,7 @@ public:
     enum class Kind : std::uint8_t {
         Void,       // žádná hodnota
         Int,        // int (32 bitů)
+        UInt,       // unsigned int (32 bitů, přetáčí se podle definice)
         Double,     // double
         Bool,       // bool
         Char,       // char
@@ -40,6 +41,7 @@ public:
     Value() = default;
 
     static Value fromInt(std::int32_t v);
+    static Value fromUInt(std::uint32_t v);
     static Value fromDouble(double v);
     static Value fromBool(bool v);
     static Value fromChar(char v);
@@ -58,6 +60,7 @@ public:
     bool isNumeric() const;
 
     std::int32_t asInt() const;     // převede i z double/bool/char
+    std::uint32_t asUInt() const;   // převod na unsigned (C++: modulo 2^32)
     double asDouble() const;        // převede i z int/bool/char
     bool asBool() const;            // převede čísla i ukazatele (C++ pravidla)
     char asChar() const;

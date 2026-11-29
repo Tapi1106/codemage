@@ -5,7 +5,7 @@
 namespace cpplite::detail {
 
 const std::set<std::string>& standardTypeNames() {
-    static const std::set<std::string> names = {"Vec2",  "Spell", "Damage", "Element", "Event",
+    static const std::set<std::string> names = {"Vec2",  "Spell", "Damage", "Element", "Event", "Stats",
                                                 "Mage",  "World", "Enemy",  "Target"};
     return names;
 }
@@ -27,7 +27,7 @@ StandardApi installStandardApi(TypeTable& t) {
     {
         auto e = std::make_unique<EnumInfo>();
         e->name = "Element";
-        e->values = {"Neutral", "Fire", "Water", "Lightning", "Earth", "Heal", "Hack"};
+        e->values = {"Arcane", "Fire", "Ice", "Lightning", "Earth"};   // DESIGN 3.3
         api.element = t.addEnum(std::move(e));
     }
     {
@@ -69,6 +69,7 @@ StandardApi installStandardApi(TypeTable& t) {
             {"length", t.doubleType(), {}, "", static_cast<int>(NativeId::Vec2Length)},
             {"normalized", api.vec2, {}, "", static_cast<int>(NativeId::Vec2Normalized)},
             {"dot", t.doubleType(), {api.vec2}, "", static_cast<int>(NativeId::Vec2Dot)},
+            {"rotate", api.vec2, {t.doubleType()}, "", static_cast<int>(NativeId::Vec2Rotate)},
         };
     }
     // --- Spell: kouzlo (bossovo i hráčovo)
@@ -92,6 +93,17 @@ StandardApi installStandardApi(TypeTable& t) {
                      {"pierce", t.intType()}};
         s->fieldNames = namesOf(*s);
         api.damage = t.addStruct(std::move(s));
+    }
+
+    // --- Stats: programovatelná postava (DESIGN 3.8) – body do vlastností
+    {
+        auto s = std::make_unique<StructInfo>();
+        s->name = "Stats";
+        s->builtin = true;
+        s->fields = {{"hp", t.intType()}, {"speed", t.intType()}, {"magic", t.intType()},
+                     {"mana", t.intType()}, {"regen", t.intType()}};
+        s->fieldNames = namesOf(*s);
+        api.stats = t.addStruct(std::move(s));
     }
 
     TypeRef enemyPtr = t.pointerTo(api.enemy);
@@ -158,6 +170,14 @@ StandardApi installStandardApi(TypeTable& t) {
         api.functions.push_back(w);
     }
     fn("rand", i, {i, i}, BuiltinId::Rand);
+    {
+        BuiltinFunction lv;
+        lv.name = "level";
+        lv.ret = i;
+        lv.id = BuiltinId::Host;
+        lv.hostName = "level";
+        api.functions.push_back(lv);
+    }
     fn("std::abs", i, {i}, BuiltinId::AbsInt);
     fn("std::abs", d, {d}, BuiltinId::AbsDouble);
     fn("std::min", i, {i, i}, BuiltinId::MinInt);

@@ -21,6 +21,7 @@ struct Type {
         Error,      // typ po chybě – potlačuje navazující chyby
         Void,
         Int,
+        UInt,       // unsigned int
         Double,
         Bool,
         Char,
@@ -49,9 +50,9 @@ struct Type {
     bool is(Kind k) const { return kind == k; }
     bool isError() const { return kind == Kind::Error; }
     bool isArithmetic() const {
-        return kind == Kind::Int || kind == Kind::Double || kind == Kind::Bool || kind == Kind::Char;
+        return kind == Kind::Int || kind == Kind::UInt || kind == Kind::Double || kind == Kind::Bool || kind == Kind::Char;
     }
-    bool isIntegral() const { return kind == Kind::Int || kind == Kind::Bool || kind == Kind::Char; }
+    bool isIntegral() const { return kind == Kind::Int || kind == Kind::UInt || kind == Kind::Bool || kind == Kind::Char; }
     bool isPointerLike() const { return kind == Kind::Pointer || kind == Kind::Null; }
     bool isHostPointer() const;   // Enemy*, Target* – neprůhledný handle herního objektu
     bool isScalar() const { return isArithmetic() || kind == Kind::Enum || isPointerLike(); }
@@ -123,6 +124,7 @@ public:
     TypeRef error() const { return error_; }
     TypeRef voidType() const { return void_; }
     TypeRef intType() const { return int_; }
+    TypeRef uintType() const { return uint_; }
     TypeRef doubleType() const { return double_; }
     TypeRef boolType() const { return bool_; }
     TypeRef charType() const { return char_; }
@@ -146,7 +148,7 @@ private:
     TypeRef make(Type::Kind kind, std::string name);
     TypeRef intern(Type t);
 
-    TypeRef error_, void_, int_, double_, bool_, char_, string_, null_;
+    TypeRef error_, void_, int_, uint_, double_, bool_, char_, string_, null_;
     std::map<std::string, TypeRef> derived_;   // klíč = zobrazované jméno
     std::map<std::string, TypeRef> named_;
     std::vector<std::unique_ptr<EnumInfo>> enums_;

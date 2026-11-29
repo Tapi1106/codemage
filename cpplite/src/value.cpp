@@ -13,6 +13,22 @@ Value Value::fromInt(std::int32_t v) {
     return r;
 }
 
+Value Value::fromUInt(std::uint32_t v) {
+    Value r;
+    r.kind_ = Kind::UInt;
+    r.integer_ = v;
+    return r;
+}
+
+std::uint32_t Value::asUInt() const {
+    if (kind_ == Kind::Double) {
+        if (std::isnan(real_) || real_ <= 0.0) return 0;
+        if (real_ >= 4294967295.0) return 4294967295u;
+        return static_cast<std::uint32_t>(real_);
+    }
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(integer_));
+}
+
 Value Value::fromDouble(double v) {
     Value r;
     r.kind_ = Kind::Double;
@@ -92,7 +108,7 @@ Value Value::function(int id, std::shared_ptr<const std::vector<Value>> captures
 }
 
 bool Value::isNumeric() const {
-    return kind_ == Kind::Int || kind_ == Kind::Double || kind_ == Kind::Bool || kind_ == Kind::Char;
+    return kind_ == Kind::Int || kind_ == Kind::UInt || kind_ == Kind::Double || kind_ == Kind::Bool || kind_ == Kind::Char;
 }
 
 std::int32_t Value::asInt() const {
@@ -104,6 +120,7 @@ std::int32_t Value::asInt() const {
         if (d <= -2147483648.0) return -2147483647 - 1;
         return static_cast<std::int32_t>(d);
     }
+    case Kind::UInt: return static_cast<std::int32_t>(static_cast<std::uint32_t>(integer_));
     case Kind::Enum:
     case Kind::Int:
     case Kind::Bool:
@@ -114,6 +131,7 @@ std::int32_t Value::asInt() const {
 
 double Value::asDouble() const {
     if (kind_ == Kind::Double) return real_;
+    if (kind_ == Kind::UInt) return static_cast<double>(static_cast<std::uint32_t>(integer_));
     return static_cast<double>(asInt());
 }
 
@@ -163,6 +181,7 @@ std::string Value::toString() const {
     switch (kind_) {
     case Kind::Void: return "void";
     case Kind::Int: return std::to_string(integer_);
+    case Kind::UInt: return std::to_string(static_cast<std::uint32_t>(integer_));
     case Kind::Double: return formatDouble(real_);
     case Kind::Bool: return integer_ ? "true" : "false";
     case Kind::Char: return std::string(1, static_cast<char>(integer_));

@@ -10,6 +10,7 @@
 #include "cpplite/version.hpp"
 
 #include <memory>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -43,6 +44,9 @@ struct FeatureFlags {
     bool classes = false;     // fáze 7: struct, class, metody, dědičnost, virtual
     bool templates = false;   // fáze 8: šablony funkcí
     bool lambdas = false;     // fáze 8: lambdy, algoritmy (std::sort, std::find, std::count_if)
+    // Svitky (DESIGN 3.4): povolené funkce herního API ("Mage.shoot", "wait", "print", "level", ...).
+    // Prázdný seznam = vše povoleno. Matematika (std::…) a nativní metody Vec2 jsou povolené vždy.
+    std::vector<std::string> allowedApi;
 
     static FeatureFlags none() { return {}; }
     static FeatureFlags all();
@@ -102,6 +106,16 @@ enum class RuntimeErrorKind {
     HostFailure,
     BadEntry,         // vstupní funkce neexistuje / špatné argumenty
     InvalidProgram,   // program se nezkompiloval
+    Overflow,         // přetečení signed int – v C++ nedefinované chování
+};
+
+// Statistiky běhu pro klasifikaci kouzel (DESIGN 3.10): typ se určuje z chování, ne z textu.
+struct RunStats {
+    int actions = 0;                   // volání herních akcí (void metody/funkce kromě wait/print)
+    int maxProductiveIterations = 0;   // nejvíc iterací jednoho cyklu, ve kterých proběhla akce
+    bool nestedProductiveLoops = false;// vnořený cyklus s ≥2 produktivními iteracemi uvnitř takového cyklu
+    int maxRecursionDepth = 0;         // nejvíc současných volání téže funkce
+    int recursiveActions = 0;          // akce provedené uvnitř rekurze (hloubka ≥ 2)
 };
 
 struct RunResult {
@@ -112,6 +126,7 @@ struct RunResult {
     std::vector<Value> refArgs;   // konečné hodnoty argumentů předaných referencí (např. Spell&)
     std::string output;           // výstup print()
     int leakedBlocks = 0;         // bloky na haldě, které nikdo neuvolnil (memory leak)
+    RunStats stats;
 
     bool ok() const { return error == RuntimeErrorKind::None; }
 };
@@ -126,5 +141,46 @@ int countStatements(const Program& program, const std::string& function);
 
 // Počet změněných tokenů mezi dvěma verzemi kódu (Hack Points při hackování kouzel bossů).
 int tokenDiff(const std::string& before, const std::string& after);
+
+// ---------------------------------------------------------------- TestRunner (DESIGN 2.3)
+
+struct TestCase {
+    std::vector<Value> args;
+    Value expect;                 // Void = neporovnávat návratovou hodnotu
+    std::string expectOutput;     // prázdné = neporovnávat výstup print
+    bool visible = true;
+    std::string category;         // u skrytých testů nápověda, o jaký vstup jde („záporná čísla“)
+};
+
+struct TestConstraints {
+    int maxStatements = -1;       // -1 = bez limitu
+    int maxSteps = 100000;        // na jeden test
+    std::vector<std::string> mustUse;    // konstrukce, které kód musí obsahovat („for“, „if“, …)
+    std::vector<std::string> forbidden;  // konstrukce, které kód nesmí obsahovat
+};
+
+struct TestResult {
+    bool passed = false;
+    bool visible = true;
+    std::string category;
+    Value actual;
+    std::string actualOutput;
+    RuntimeErrorKind error = RuntimeErrorKind::None;
+    std::string message;
+};
+
+struct TestRunResult {
+    bool passed = false;
+    std::vector<TestResult> results;
+    std::vector<std::string> constraintViolations;
+    int statements = 0;
+};
+
+TestRunResult runTests(const Program& program, const std::string& entry, const std::vector<TestCase>& tests,
+                       const TestConstraints& constraints, HostApi& host);
+
+// Konstrukce použité v kódu: if, switch, ternary, for, while, do, break, continue, return, call,
+// recursion-capable (vlastní funkce), pointer, new, delete, array, lambda, class, cast.
+std::set<std::string> usedConstructs(const Program& program);
 
 } // namespace cpplite

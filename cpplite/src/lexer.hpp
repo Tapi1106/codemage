@@ -43,6 +43,7 @@ struct Token {
     int length = 1;        // ve znacích
     std::int64_t intValue = 0;
     double doubleValue = 0.0;
+    bool isUnsigned = false;   // literál se sufixem u (unsigned)
 
     SourceLoc loc() const { return {line, col, length}; }
     bool is(TokenKind k) const { return kind == k; }

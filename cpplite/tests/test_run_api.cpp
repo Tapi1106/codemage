@@ -27,7 +27,7 @@ TEST_CASE("plan example: loop shoots 5 times at nearest enemy") {
             break;
         }
     CHECK(first->args[0].handle() == 1);                 // me
-    CHECK(first->args[1].enumOrdinal() == 2);            // Element::Water
+    CHECK(first->args[1].enumOrdinal() == 2);            // Element::Ice
     CHECK(first->args[2].field("x").asDouble() == doctest::Approx(3));   // (4,5) - (1,1)
     CHECK(first->args[2].field("y").asDouble() == doctest::Approx(4));
     CHECK(first->args[3].asInt() == 8);
@@ -174,7 +174,7 @@ TEST_CASE("makeStruct gives zeroed builtin structs") {
 }
 
 TEST_CASE("rand is deterministic for a seed and stays in range") {
-    const char* src = "int test() { int s = 0; for (int i = 0; i < 50; i++) { int r = rand(1, 6); if (r < 1 || r > 6) return -1; s = s * 7 + r; } return s; }";
+    const char* src = "int test() { int s = 0; for (int i = 0; i < 50; i++) { int r = rand(1, 6); if (r < 1 || r > 6) return -1; s = (s * 7 + r) % 1000003; } return s; }";
     RunLimits a;
     a.seed = 42;
     RunLimits b;
@@ -197,7 +197,7 @@ TEST_CASE("wait advances the host timeline") {
 
 TEST_CASE("enemy weakness used as element") {
     MockHost host;
-    auto r = runOk("bool cast(World& world) { Enemy* e = world.nearestEnemy(); return e->weakness() == Element::Water; }",
+    auto r = runOk("bool cast(World& world) { Enemy* e = world.nearestEnemy(); return e->weakness() == Element::Ice; }",
                    "cast", {world()}, &host);
     CHECK(r.returnValue.asBool());
 }

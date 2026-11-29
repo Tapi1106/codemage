@@ -12,7 +12,7 @@ TEST_CASE("negative integer division truncates toward zero") { CHECK(evalInt("-7
 TEST_CASE("modulo keeps sign of dividend") { CHECK(evalInt("-7 % 3") == -1); }
 TEST_CASE("double division") { CHECK(evalDouble("7.0 / 2") == doctest::Approx(3.5)); }
 TEST_CASE("mixed int and double promotes to double") { CHECK(evalDouble("1 + 0.5") == doctest::Approx(1.5)); }
-TEST_CASE("int overflow wraps around like 32-bit hardware") { CHECK(evalInt("2147483647 + 1") == -2147483647 - 1); }
+TEST_CASE("int overflow is undefined behaviour (runtime error)") { CHECK(runAny("int test() { return 2147483647 + 1; }").error == RuntimeErrorKind::Overflow); }
 TEST_CASE("unary minus and plus") { CHECK(evalInt("-(3) + +2") == -1); }
 
 TEST_CASE("comparisons") {

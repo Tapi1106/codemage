@@ -55,10 +55,10 @@ TEST_CASE("switch with break and fallthrough") {
 TEST_CASE("switch on enum") {
     const char* src = R"(
         int test() {
-            Element e = Element::Water;
+            Element e = Element::Ice;
             switch (e) {
                 case Element::Fire: return 1;
-                case Element::Water: return 2;
+                case Element::Ice: return 2;
                 default: return 0;
             }
         })";
@@ -72,7 +72,7 @@ TEST_CASE("ternary operator") {
 
 TEST_CASE("enum comparison") {
     CHECK(evalBool("Element::Fire == Element::Fire"));
-    CHECK(evalBool("Element::Fire != Element::Water"));
+    CHECK(evalBool("Element::Fire != Element::Ice"));
 }
 
 } // TEST_SUITE
