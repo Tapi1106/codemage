@@ -26,8 +26,14 @@ Get-ChildItem game\bin
 
 $head = git rev-parse HEAD
 if ($head -ne $sha) {
-    git diff --quiet $sha HEAD -- cpplite gdextension
+    git cat-file -e "$sha^{commit}" 2>$null
     if ($LASTEXITCODE -ne 0) {
-        Write-Warning "cpplite/gdextension se od commitu $($sha.Substring(0,7)) změnily – knihovna může být starší než kód. Počkej na CI nebo zkompiluj lokálně."
+        Write-Warning "Commit $($sha.Substring(0,7)) z CI není v lokální historii (git fetch) – nejde ověřit, jestli je knihovna aktuální."
+    } else {
+        git diff --quiet $sha HEAD -- cpplite gdextension
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "cpplite/gdextension se od commitu $($sha.Substring(0,7)) změnily – knihovna může být starší než kód. Počkej na CI nebo zkompiluj lokálně."
+        }
     }
 }
+exit 0

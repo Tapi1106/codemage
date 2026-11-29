@@ -11,11 +11,15 @@ TypeTable::TypeTable() {
     void_ = make(Type::Kind::Void, "void");
     int_ = make(Type::Kind::Int, "int");
     uint_ = make(Type::Kind::UInt, "unsigned int");
+    llong_ = make(Type::Kind::LongLong, "long long");
     double_ = make(Type::Kind::Double, "double");
     bool_ = make(Type::Kind::Bool, "bool");
     char_ = make(Type::Kind::Char, "char");
     string_ = make(Type::Kind::String, "std::string");
     null_ = make(Type::Kind::Null, "nullptr_t");
+    ostream_ = make(Type::Kind::Stream, "std::ostream");
+    istream_ = make(Type::Kind::Stream, "std::istream");
+    endl_ = make(Type::Kind::Stream, "std::endl");
 }
 
 TypeRef TypeTable::make(Type::Kind kind, std::string name) {

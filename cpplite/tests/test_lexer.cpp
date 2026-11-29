@@ -120,7 +120,7 @@ TEST_CASE("unknown character is reported with position") {
 
 TEST_CASE("integer literal overflow") {
     std::vector<Diagnostic> d;
-    lex("int a = 99999999999;", &d);
+    lex("int a = 99999999999999999999;", &d);   // víc než long long (menší čísla jsou long long, M7a)
     REQUIRE(d.size() == 1);
     CHECK(d[0].code == "int_overflow");
 }

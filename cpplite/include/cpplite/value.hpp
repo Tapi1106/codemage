@@ -27,6 +27,7 @@ public:
         Void,       // žádná hodnota
         Int,        // int (32 bitů)
         UInt,       // unsigned int (32 bitů, přetáčí se podle definice)
+        Int64,      // long long (64 bitů)
         Double,     // double
         Bool,       // bool
         Char,       // char
@@ -42,6 +43,7 @@ public:
 
     static Value fromInt(std::int32_t v);
     static Value fromUInt(std::uint32_t v);
+    static Value fromInt64(std::int64_t v);
     static Value fromDouble(double v);
     static Value fromBool(bool v);
     static Value fromChar(char v);
@@ -61,6 +63,7 @@ public:
 
     std::int32_t asInt() const;     // převede i z double/bool/char
     std::uint32_t asUInt() const;   // převod na unsigned (C++: modulo 2^32)
+    std::int64_t asInt64() const;   // převod na long long
     double asDouble() const;        // převede i z int/bool/char
     bool asBool() const;            // převede čísla i ukazatele (C++ pravidla)
     char asChar() const;

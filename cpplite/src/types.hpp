@@ -22,6 +22,7 @@ struct Type {
         Void,
         Int,
         UInt,       // unsigned int
+        LongLong,   // long long (64 bitů)
         Double,
         Bool,
         Char,
@@ -35,6 +36,7 @@ struct Type {
         Null,       // typ literálu nullptr
         Function,   // lambda / funkce
         TypeParam,  // parametr šablony (před instanciací)
+        Stream,     // std::ostream / std::istream / manipulátor std::endl (M7a)
     };
 
     Kind kind = Kind::Error;
@@ -50,9 +52,12 @@ struct Type {
     bool is(Kind k) const { return kind == k; }
     bool isError() const { return kind == Kind::Error; }
     bool isArithmetic() const {
-        return kind == Kind::Int || kind == Kind::UInt || kind == Kind::Double || kind == Kind::Bool || kind == Kind::Char;
+        return kind == Kind::Int || kind == Kind::UInt || kind == Kind::LongLong || kind == Kind::Double || kind == Kind::Bool ||
+               kind == Kind::Char;
     }
-    bool isIntegral() const { return kind == Kind::Int || kind == Kind::UInt || kind == Kind::Bool || kind == Kind::Char; }
+    bool isIntegral() const {
+        return kind == Kind::Int || kind == Kind::UInt || kind == Kind::LongLong || kind == Kind::Bool || kind == Kind::Char;
+    }
     bool isPointerLike() const { return kind == Kind::Pointer || kind == Kind::Null; }
     bool isHostPointer() const;   // Enemy*, Target* – neprůhledný handle herního objektu
     bool isScalar() const { return isArithmetic() || kind == Kind::Enum || isPointerLike(); }
@@ -125,6 +130,10 @@ public:
     TypeRef voidType() const { return void_; }
     TypeRef intType() const { return int_; }
     TypeRef uintType() const { return uint_; }
+    TypeRef longLongType() const { return llong_; }
+    TypeRef ostreamType() const { return ostream_; }
+    TypeRef istreamType() const { return istream_; }
+    TypeRef endlType() const { return endl_; }
     TypeRef doubleType() const { return double_; }
     TypeRef boolType() const { return bool_; }
     TypeRef charType() const { return char_; }
@@ -148,7 +157,7 @@ private:
     TypeRef make(Type::Kind kind, std::string name);
     TypeRef intern(Type t);
 
-    TypeRef error_, void_, int_, uint_, double_, bool_, char_, string_, null_;
+    TypeRef error_, void_, int_, uint_, llong_, double_, bool_, char_, string_, null_, ostream_, istream_, endl_;
     std::map<std::string, TypeRef> derived_;   // klíč = zobrazované jméno
     std::map<std::string, TypeRef> named_;
     std::vector<std::unique_ptr<EnumInfo>> enums_;

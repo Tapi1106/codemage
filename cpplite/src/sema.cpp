@@ -191,10 +191,13 @@ private:
     }
     TypeRef promote(const TypeRef& a) const {
         if (a->kind == Type::Kind::Double) return t_.doubleType();
+        if (a->kind == Type::Kind::LongLong) return t_.longLongType();
         return a->kind == Type::Kind::UInt ? t_.uintType() : t_.intType();
     }
+    // Obvyklé aritmetické konverze C++: double > long long > unsigned int > int.
     TypeRef common(const TypeRef& a, const TypeRef& b) const {
         if (a->kind == Type::Kind::Double || b->kind == Type::Kind::Double) return t_.doubleType();
+        if (a->kind == Type::Kind::LongLong || b->kind == Type::Kind::LongLong) return t_.longLongType();
         if (a->kind == Type::Kind::UInt || b->kind == Type::Kind::UInt) return t_.uintType();
         return t_.intType();
     }
@@ -234,6 +237,7 @@ private:
     void checkConversion(Expr& e, const TypeRef& to, SourceLoc loc);
     void checkCondition(Expr& e);
     void checkUnsequenced(const BinaryExpr& b);
+    TypeRef checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r);
     void checkBraces(const BlockStmt& b);
     void emptyLoopWarning(const Stmt& body) {
         warning(body.loc, "empty_loop", {"středník hned za hlavičkou cyklu – cyklus opakuje prázdný příkaz",
@@ -279,6 +283,7 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
     bool usingStd = prog_.unit->usingNamespaceStd;
     if (n == "int") base = t_.intType();
     else if (n == "unsigned") base = t_.uintType();
+    else if (n == "long long") base = t_.longLongType();
     else if (n == "double") base = t_.doubleType();
     else if (n == "bool") base = t_.boolType();
     else if (n == "void") base = t_.voidType();
@@ -435,7 +440,7 @@ void Analyzer::checkFunctionBody(FunctionDecl& fn) {
     if (ctx.deduceReturn && !ctx.returnType) ctx.returnType = t_.voidType();
     fn.returnType = ctx.returnType;
     fn.frameSize = ctx.maxSlot;
-    if (fn.returnType && fn.returnType->kind != Type::Kind::Void && !fn.returnType->isError() &&
+    if (!(fn.name == "main" && !fn.owner) && fn.returnType && fn.returnType->kind != Type::Kind::Void && !fn.returnType->isError() &&
         canFallThrough(*fn.body)) {
         SourceLoc end = fn.loc;
         warning(end, "missing_return",
@@ -754,7 +759,10 @@ void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
               hint);
         return;
     }
-    if (from->kind == Type::Kind::Double && (to->kind == Type::Kind::Int || to->kind == Type::Kind::Char))
+    if (from->kind == Type::Kind::LongLong && (to->kind == Type::Kind::Int || to->kind == Type::Kind::UInt || to->kind == Type::Kind::Char))
+        warning(loc, "narrowing", {"převod long long na " + to->name + " může ztratit horní bity", "converting long long to " + to->name + " may lose high bits"},
+                {"int má jen 32 bitů. Pokud je to záměr, napiš static_cast<int>(…).", "int has only 32 bits; use static_cast if intended."});
+    if (from->kind == Type::Kind::Double && (to->kind == Type::Kind::Int || to->kind == Type::Kind::Char || to->kind == Type::Kind::LongLong))
         warning(loc, "narrowing", {"převod double na int zahodí desetinnou část", "converting double to int drops the fraction"},
                 {"Pokud je to záměr, napiš static_cast<int>(…).", "If that is intended, write static_cast<int>(…)."});
     if (to->kind == Type::Kind::Double && e.kind == ExprKind::Binary) {
@@ -872,7 +880,9 @@ TypeRef Analyzer::check(Expr& e) {
     TypeRef t;
     switch (e.kind) {
     case ExprKind::IntLit:
-        t = static_cast<LiteralExpr&>(e).value.kind() == Value::Kind::UInt ? t_.uintType() : t_.intType();
+        t = static_cast<LiteralExpr&>(e).value.kind() == Value::Kind::UInt    ? t_.uintType()
+            : static_cast<LiteralExpr&>(e).value.kind() == Value::Kind::Int64 ? t_.longLongType()
+                                                                              : t_.intType();
         break;
     case ExprKind::DoubleLit: t = t_.doubleType(); break;
     case ExprKind::BoolLit: t = t_.boolType(); break;
@@ -934,8 +944,8 @@ void Analyzer::reportUndeclared(const NameExpr& n, bool asFunction) {
     Text hint;
     if (name == "cout" || name == "cin" || name == "endl" || name == "std::cout" || name == "std::cin" ||
         name == "std::endl" || name == "printf") {
-        hint = {"V CodeMage se vypisuje funkcí print(…), např. print(\"hp: \", me.hp());",
-                "In CodeMage use print(…), e.g. print(\"hp: \", me.hp());"};
+        hint = {"Ve skutečném C++ se píše std::cout << x; (nebo nejdřív using namespace std;). V kouzlech stačí print(…).",
+                "Real C++ writes std::cout << x; (or using namespace std; first). In spells print(…) is enough."};
     } else if (n.parts.size() == 1) {
         for (const auto& f : api_.functions)
             if (f.name == "std::" + name) {
@@ -1009,7 +1019,47 @@ TypeRef Analyzer::checkName(NameExpr& n) {
             return t;
         }
     }
+    // std::cout / std::cin / std::endl (M7a, Region 4 „Kouzlo bez magie“)
+    {
+        const std::string full = n.full();
+        const bool viaUsing = n.parts.size() == 1 && prog_.unit->usingNamespaceStd;
+        TypeRef stream;
+        if (full == "std::cout" || (viaUsing && full == "cout")) stream = t_.ostreamType();
+        else if (full == "std::cin" || (viaUsing && full == "cin")) stream = t_.istreamType();
+        else if (full == "std::endl" || (viaUsing && full == "endl")) stream = t_.endlType();
+        if (stream) {
+            if (!require(Feature::Functions, n.loc)) return t_.error();
+            n.resolved = NameKind::Constant;
+            n.constant = Value::object(stream->name, 1);
+            return stream;
+        }
+    }
     reportUndeclared(n, false);
+    return t_.error();
+}
+
+TypeRef Analyzer::checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r) {
+    if (l == t_.ostreamType() && b.op == Op::Shl) {
+        if (r->kind == Type::Kind::Enum) {
+            error(b.rhs->loc, "bad_operands", {"enum class nejde přímo vypsat přes cout", "an enum class cannot be printed with cout"},
+                  {"Převeď ho na číslo: static_cast<int>(hodnota).", "Convert it: static_cast<int>(value)."});
+            return t_.error();
+        }
+        if (r->isArithmetic() || r->kind == Type::Kind::String || r == t_.endlType()) return l;
+        error(b.rhs->loc, "bad_operands", {"přes cout nejde vypsat " + q(r->name), "cannot print " + q(r->name) + " with cout"});
+        return t_.error();
+    }
+    if (l == t_.istreamType() && b.op == Op::Shr) {
+        if (!(r->isArithmetic() || r->kind == Type::Kind::String)) {
+            error(b.rhs->loc, "bad_operands", {"cin umí načíst jen čísla, znaky a text, ne " + q(r->name),
+                                               "cin can only read numbers, characters and text, not " + q(r->name)});
+            return t_.error();
+        }
+        requireLValue(*b.rhs, b.rhs->loc);
+        return l;
+    }
+    error(b.loc, "bad_operands", {"s " + q(l->name) + " jde jen " + (l == t_.istreamType() ? std::string("cin >> proměnná") : std::string("cout << hodnota")),
+                                  "with " + q(l->name) + " only " + (l == t_.istreamType() ? std::string("cin >> variable") : std::string("cout << value"))});
     return t_.error();
 }
 
@@ -1031,7 +1081,7 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
         if (t->isScalar() || t->kind == Type::Kind::HostClass) return t_.boolType();
         return bad();
     case Op::BitNot:
-        if (t->isIntegral()) return t_.intType();
+        if (t->isIntegral()) return promote(t);
         return bad();
     case Op::PreInc:
     case Op::PreDec:
@@ -1105,7 +1155,7 @@ TypeRef Analyzer::binaryResult(Op op, const TypeRef& l, const TypeRef& r, Source
     case Op::BitXor:
     case Op::Shl:
     case Op::Shr:
-        if (l->isIntegral() && r->isIntegral()) return t_.intType();
+        if (l->isIntegral() && r->isIntegral()) return (op == Op::Shl || op == Op::Shr) ? promote(l) : common(l, r);
         return bad();
     case Op::And:
     case Op::Or:
@@ -1263,6 +1313,13 @@ TypeRef Analyzer::checkBinary(BinaryExpr& b) {
     TypeRef l = check(*b.lhs);
     TypeRef r = check(*b.rhs);
     if (l->isError() || r->isError()) return t_.error();
+    if (l->kind == Type::Kind::Stream || r->kind == Type::Kind::Stream) {
+        if (l->kind != Type::Kind::Stream || l == t_.endlType()) {
+            error(b.loc, "bad_operands", {"std::endl a proudy jde použít jen za cout <<", "std::endl and streams can only follow cout <<"});
+            return t_.error();
+        }
+        return checkStream(b, l, r);
+    }
     checkUnsequenced(b);
     return binaryResult(b.op, l, r, b.loc, true);
 }

@@ -28,6 +28,10 @@ for target in template_debug template_release; do
 done
 rm -rf .ci-artifacts
 ls -l game/bin/
-if [ "$(git rev-parse HEAD 2>/dev/null)" != "$sha" ] && ! git diff --quiet "$sha" HEAD -- cpplite gdextension 2>/dev/null; then
-  echo "POZOR: cpplite/gdextension se od commitu ${sha:0:7} změnily – knihovna může být starší než kód. Počkej na CI nebo zkompiluj lokálně." >&2
+if [ "$(git rev-parse HEAD 2>/dev/null)" != "$sha" ]; then
+  if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then
+    echo "POZOR: commit ${sha:0:7} z CI není v lokální historii (git fetch) – nejde ověřit, jestli je knihovna aktuální." >&2
+  elif ! git diff --quiet "$sha" HEAD -- cpplite gdextension; then
+    echo "POZOR: cpplite/gdextension se od commitu ${sha:0:7} změnily – knihovna může být starší než kód. Počkej na CI nebo zkompiluj lokálně." >&2
+  fi
 fi

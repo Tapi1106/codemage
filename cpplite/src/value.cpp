@@ -20,6 +20,32 @@ Value Value::fromUInt(std::uint32_t v) {
     return r;
 }
 
+Value Value::fromInt64(std::int64_t v) {
+    Value r;
+    r.kind_ = Kind::Int64;
+    r.integer_ = v;
+    return r;
+}
+
+std::int64_t Value::asInt64() const {
+    switch (kind_) {
+    case Kind::Double: {
+        double d = real_;
+        if (std::isnan(d)) return 0;
+        if (d >= 9.2233720368547758e18) return INT64_MAX;
+        if (d <= -9.2233720368547758e18) return INT64_MIN;
+        return static_cast<std::int64_t>(d);
+    }
+    case Kind::UInt: return static_cast<std::int64_t>(static_cast<std::uint32_t>(integer_));
+    case Kind::Int64:
+    case Kind::Enum:
+    case Kind::Int:
+    case Kind::Bool:
+    case Kind::Char: return integer_;
+    default: return 0;
+    }
+}
+
 std::uint32_t Value::asUInt() const {
     if (kind_ == Kind::Double) {
         if (std::isnan(real_) || real_ <= 0.0) return 0;
@@ -108,7 +134,8 @@ Value Value::function(int id, std::shared_ptr<const std::vector<Value>> captures
 }
 
 bool Value::isNumeric() const {
-    return kind_ == Kind::Int || kind_ == Kind::UInt || kind_ == Kind::Double || kind_ == Kind::Bool || kind_ == Kind::Char;
+    return kind_ == Kind::Int || kind_ == Kind::UInt || kind_ == Kind::Int64 || kind_ == Kind::Double || kind_ == Kind::Bool ||
+           kind_ == Kind::Char;
 }
 
 std::int32_t Value::asInt() const {
@@ -121,6 +148,7 @@ std::int32_t Value::asInt() const {
         return static_cast<std::int32_t>(d);
     }
     case Kind::UInt: return static_cast<std::int32_t>(static_cast<std::uint32_t>(integer_));
+    case Kind::Int64: return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(integer_)));
     case Kind::Enum:
     case Kind::Int:
     case Kind::Bool:
@@ -132,6 +160,7 @@ std::int32_t Value::asInt() const {
 double Value::asDouble() const {
     if (kind_ == Kind::Double) return real_;
     if (kind_ == Kind::UInt) return static_cast<double>(static_cast<std::uint32_t>(integer_));
+    if (kind_ == Kind::Int64) return static_cast<double>(integer_);
     return static_cast<double>(asInt());
 }
 
@@ -182,6 +211,7 @@ std::string Value::toString() const {
     case Kind::Void: return "void";
     case Kind::Int: return std::to_string(integer_);
     case Kind::UInt: return std::to_string(static_cast<std::uint32_t>(integer_));
+    case Kind::Int64: return std::to_string(integer_);
     case Kind::Double: return formatDouble(real_);
     case Kind::Bool: return integer_ ? "true" : "false";
     case Kind::Char: return std::string(1, static_cast<char>(integer_));
@@ -206,7 +236,10 @@ std::string Value::toString() const {
 
 bool Value::operator==(const Value& o) const {
     if (kind_ != o.kind_) {
-        if (isNumeric() && o.isNumeric()) return asDouble() == o.asDouble();
+        if (isNumeric() && o.isNumeric()) {
+            if (kind_ != Kind::Double && o.kind_ != Kind::Double) return asInt64() == o.asInt64();
+            return asDouble() == o.asDouble();
+        }
         return false;
     }
     switch (kind_) {

@@ -314,3 +314,15 @@ PLAN §3 přepsán.
   kompilátoru se knihovna stáhne z posledního úspěšného CI běhu (`tools/fetch_gdextension.{sh,ps1}`).
 - `.gitattributes`: LF pro zdrojáky, skripty a data, CRLF jen pro `.ps1/.bat/.cmd`, binární soubory jako `binary`.
 - Postup pro Windows 11: `docs/SETUP_WINDOWS.md`. Zdroj pravdy je `docs/` v repozitáři, Obsidian je kopie.
+
+## D-036 – M7a část 1: main, iostream, long long · 2026-11-29 · přijato
+- `int main()`: doběhnutí na konec vrací 0 (pravidlo C++), jiné funkce dál hlásí chybějící `return`.
+- `std::cout << …` / `std::cin >> …` / `std::endl` (s `using namespace std;` i bez `std::`), dostupné od fáze 4
+  (Region 4, „Kouzlo bez magie“). `cout` vypisuje bool jako `1/0` jako C++ (herní `print` dál `true/false`),
+  `enum class` přes `cout` vypsat nejde (jako v C++ – je potřeba `static_cast<int>`). Výstup jde do stejné konzole jako `print`.
+- `std::cin` čte slova oddělená bílými znaky z `RunLimits.input`; když vstup dojde nebo slovo není číslo, uloží 0
+  (chování C++11 při failbit). Stav proudu (`if (cin >> x)`) zatím neexistuje – M7a později / 2. dějství.
+- `long long` (64 bitů, `Value::Kind::Int64`): přetečení je UB → běhová chyba; obvyklé aritmetické konverze
+  double > long long > unsigned > int. Celočíselný literál bez sufixu dostane první typ, do kterého se vejde
+  (int → long long, protože `long` má ve hře 32 bitů), sufix `LL` vynutí long long. Zúžení long long → int je varování.
+  Implementace kontroly přetečení bez `__builtin_*` (MSVC).

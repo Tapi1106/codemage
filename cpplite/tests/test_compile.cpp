@@ -148,8 +148,8 @@ TEST_CASE("abs without std hints the namespace") {
     CHECK(e[0].hint.find("std::abs") != std::string::npos);
 }
 
-TEST_CASE("cout hints print") {
-    auto e = compileErrors("void cast() { std::cout << 1; }");
+TEST_CASE("cout without std:: hints std::cout and print") {
+    auto e = compileErrors("void cast() { cout << 1; }");
     REQUIRE(!e.empty());
     CHECK(e[0].hint.find("print") != std::string::npos);
 }

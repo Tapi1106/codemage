@@ -220,9 +220,18 @@ Token Lexer::lexNumber() {
     }
     std::string text = src_.substr(start, pos_ - start);
     bool isUnsigned = false;
+    bool longSuffix = false;
     if (!isDouble && (peek() == 'u' || peek() == 'U')) {
         isUnsigned = true;
         advance();
+    }
+    if (!isDouble && (peek() == 'l' || peek() == 'L')) {
+        // L = long (ve hře 32 bitů jako int), LL = long long (64 bitů)
+        advance();
+        if (peek() == 'l' || peek() == 'L') {
+            advance();
+            longSuffix = true;
+        }
     }
     if (peek() == 'f' || peek() == 'F') {
         isDouble = true;
@@ -235,19 +244,24 @@ Token Lexer::lexNumber() {
         // Ruční převod, aby šlo spolehlivě poznat přetečení na všech platformách.
         std::int64_t value = 0;
         bool overflow = false;
-        const std::int64_t limit = isUnsigned ? 4294967295LL : std::numeric_limits<std::int32_t>::max();
+        const std::int64_t limit = isUnsigned ? 4294967295LL : std::numeric_limits<std::int64_t>::max();
         t.isUnsigned = isUnsigned;
         for (char d : text) {
-            value = value * 10 + (d - '0');
-            if (value > limit) {
+            int digit = d - '0';
+            if (value > (limit - digit) / 10) {
                 overflow = true;
                 break;
             }
+            value = value * 10 + digit;
         }
         if (overflow)
             error(line, col, t.length, "int_overflow",
-                  {"číslo " + text + " je pro typ int příliš velké (max. 2147483647)",
-                   "number " + text + " is too large for int (max 2147483647)"});
+                  isUnsigned ? Text{"číslo " + text + " je pro typ unsigned příliš velké (max. 4294967295)",
+                                    "number " + text + " is too large for unsigned (max 4294967295)"}
+                             : Text{"číslo " + text + " je příliš velké i pro long long (max. 9223372036854775807)",
+                                    "number " + text + " is too large even for long long"});
+        // C++: literál bez sufixu má první typ, do kterého se vejde (int → long → long long; long má ve hře 32 bitů)
+        t.isLongLong = !isUnsigned && (longSuffix || value > std::numeric_limits<std::int32_t>::max());
         t.intValue = overflow ? 0 : value;
     }
     return t;

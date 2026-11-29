@@ -60,6 +60,7 @@ struct RunLimits {
     std::uint64_t seed = 1;     // seed pro rand()
     bool trace = false;         // zaznamenávat hodnoty proměnných (panel proměnných v editoru)
     int maxTrace = 500;         // max. počet záznamů
+    std::string input;          // standardní vstup pro std::cin (čísla a slova oddělená mezerami)
 };
 
 // Herní API – implementuje ho hostitel (Godot strana nebo testy).

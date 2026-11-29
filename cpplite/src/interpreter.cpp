@@ -1,8 +1,11 @@
 #include "interpreter.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <map>
+#include <cctype>
 #include <cmath>
+#include <cstdlib>
 
 namespace cpplite::detail {
 
@@ -52,6 +55,33 @@ Value checkedInt(std::int64_t v, SourceLoc loc) {
 }
 
 Value fromU(std::uint64_t v) { return Value::fromUInt(static_cast<std::uint32_t>(v & 0xFFFFFFFFull)); }
+
+[[noreturn]] void failOverflow64(SourceLoc loc) {
+    fail(RuntimeErrorKind::Overflow, loc,
+         {"Přetečení – nedefinované chování: výsledek se nevejde do long long",
+          "Overflow – undefined behaviour: the result does not fit into long long"},
+         {"Rozsah long long je zhruba ±9,2 × 10^18. Přetečení signed typu je v C++ nedefinované chování.",
+          "long long ranges about ±9.2e18. Signed overflow is undefined behaviour in C++."});
+}
+
+// 64bitová aritmetika s kontrolou přetečení – bez __builtin (MSVC), přenositelně.
+constexpr std::int64_t kMax64 = std::numeric_limits<std::int64_t>::max();
+constexpr std::int64_t kMin64 = std::numeric_limits<std::int64_t>::min();
+
+std::int64_t add64(std::int64_t a, std::int64_t b, SourceLoc loc) {
+    if ((b > 0 && a > kMax64 - b) || (b < 0 && a < kMin64 - b)) failOverflow64(loc);
+    return a + b;
+}
+std::int64_t sub64(std::int64_t a, std::int64_t b, SourceLoc loc) {
+    if ((b < 0 && a > kMax64 + b) || (b > 0 && a < kMin64 + b)) failOverflow64(loc);
+    return a - b;
+}
+std::int64_t mul64(std::int64_t a, std::int64_t b, SourceLoc loc) {
+    if (a == 0 || b == 0) return 0;
+    bool over = a > 0 ? (b > 0 ? a > kMax64 / b : b < kMin64 / a) : (b > 0 ? a < kMin64 / b : b < kMax64 / a);
+    if (over) failOverflow64(loc);
+    return a * b;
+}
 
 // ================================================================ simulovaná paměť
 
@@ -254,6 +284,7 @@ private:
     Address addressOf(const Expr& e);
     Value evalUnary(const UnaryExpr& u);
     Value evalBinary(const BinaryExpr& b);
+    Value evalStream(const BinaryExpr& b);
     Value evalAssign(const AssignExpr& a);
     Value evalCall(const CallExpr& c);
     Value evalMethod(const CallExpr& c);
@@ -303,6 +334,7 @@ private:
     std::string output_;
     std::vector<TraceEntry> trace_;
     bool traceTruncated_ = false;
+    size_t inputPos_ = 0;   // pozice ve standardním vstupu (std::cin)
 };
 
 // ================================================================ příkazy
@@ -556,14 +588,21 @@ Value Interpreter::evalUnary(const UnaryExpr& u) {
         if (v.kind() == Value::Kind::Aggregate)
             return Value::vec2(-v.elements()[0].asDouble(), -v.elements()[1].asDouble());
         if (v.kind() == Value::Kind::UInt) return fromU(0ull - v.asUInt());
+        if (v.kind() == Value::Kind::Int64) return Value::fromInt64(sub64(0, v.asInt64(), u.loc));
         return checkedInt(-static_cast<std::int64_t>(v.asInt()), u.loc);
     }
     case Op::Plus: {
         Value v = eval(*u.operand);
-        return v.kind() == Value::Kind::Double ? v : Value::fromInt(v.asInt());
+        if (v.kind() == Value::Kind::Double || v.kind() == Value::Kind::Int64 || v.kind() == Value::Kind::UInt) return v;
+        return Value::fromInt(v.asInt());
     }
     case Op::Not: return Value::fromBool(!eval(*u.operand).asBool());
-    case Op::BitNot: return Value::fromInt(~eval(*u.operand).asInt());
+    case Op::BitNot: {
+        Value v = eval(*u.operand);
+        if (v.kind() == Value::Kind::Int64) return Value::fromInt64(~v.asInt64());
+        if (v.kind() == Value::Kind::UInt) return Value::fromUInt(~v.asUInt());
+        return Value::fromInt(~v.asInt());
+    }
     case Op::PreInc:
     case Op::PreDec:
     case Op::PostInc:
@@ -584,6 +623,7 @@ Value Interpreter::evalUnary(const UnaryExpr& u) {
             break;
         }
         case Value::Kind::UInt: slot = fromU(static_cast<std::uint64_t>(old.asUInt()) + static_cast<std::uint64_t>(static_cast<std::int64_t>(delta))); break;
+        case Value::Kind::Int64: slot = Value::fromInt64(add64(old.asInt64(), delta, u.loc)); break;
         default: slot = checkedInt(static_cast<std::int64_t>(old.asInt()) + delta, u.loc); break;
         }
         Value now = slot;
@@ -613,6 +653,7 @@ bool Interpreter::equal(const Value& l, const Value& r) const {
     if (l.kind() == K::Object && r.kind() == K::Object) return l.handle() == r.handle();
     if (l.isNumeric() && r.isNumeric()) {
         if (l.kind() == K::Double || r.kind() == K::Double) return l.asDouble() == r.asDouble();
+        if (l.kind() == K::Int64 || r.kind() == K::Int64) return l.asInt64() == r.asInt64();
         return l.asInt() == r.asInt();
     }
     return l == r;
@@ -703,6 +744,33 @@ Value Interpreter::arith(Op op, const Value& l, const Value& r, SourceLoc loc) {
              {"Celé číslo nejde dělit nulou – zkontroluj dělitele před dělením.",
               "An integer cannot be divided by zero – check the divisor first."});
     };
+    if (l.kind() == K::Int64 || r.kind() == K::Int64) {
+        // long long (unsigned int se do něj vejde celý → výsledek je long long, jako v C++)
+        std::int64_t a = l.asInt64(), b = r.asInt64();
+        switch (op) {
+        case Op::Add: return Value::fromInt64(add64(a, b, loc));
+        case Op::Sub: return Value::fromInt64(sub64(a, b, loc));
+        case Op::Mul: return Value::fromInt64(mul64(a, b, loc));
+        case Op::Div:
+            if (b == 0) divZero();
+            if (a == kMin64 && b == -1) failOverflow64(loc);
+            return Value::fromInt64(a / b);
+        case Op::Mod:
+            if (b == 0) divZero();
+            if (a == kMin64 && b == -1) failOverflow64(loc);
+            return Value::fromInt64(a % b);
+        case Op::BitAnd: return Value::fromInt64(a & b);
+        case Op::BitOr: return Value::fromInt64(a | b);
+        case Op::BitXor: return Value::fromInt64(a ^ b);
+        case Op::Shl: return Value::fromInt64(static_cast<std::int64_t>(static_cast<std::uint64_t>(a) << (b & 63)));
+        case Op::Shr: return Value::fromInt64(a >> (b & 63));
+        case Op::Lt: return Value::fromBool(a < b);
+        case Op::Gt: return Value::fromBool(a > b);
+        case Op::Le: return Value::fromBool(a <= b);
+        case Op::Ge: return Value::fromBool(a >= b);
+        default: break;
+        }
+    }
     if (l.kind() == K::UInt || r.kind() == K::UInt) {
         // unsigned: aritmetika modulo 2^32 (podle definice C++)
         std::uint64_t ua = l.asUInt(), ub = r.asUInt();
@@ -753,7 +821,51 @@ Value Interpreter::arith(Op op, const Value& l, const Value& r, SourceLoc loc) {
     fail(RuntimeErrorKind::InvalidProgram, loc, {"neznámý operátor", "unknown operator"});
 }
 
+// std::cout << x  /  std::cin >> x  (M7a)
+Value Interpreter::evalStream(const BinaryExpr& b) {
+    Value stream = eval(*b.lhs);
+    if (b.op == Op::Shl) {
+        if (b.rhs->type && b.rhs->type->name == "std::endl") {
+            output_ += "\n";
+            return stream;
+        }
+        Value v = eval(*b.rhs);
+        switch (v.kind()) {
+        case Value::Kind::Bool: output_ += v.asBool() ? "1" : "0"; break;   // jako C++ (print vypisuje true/false)
+        default: output_ += v.toString(); break;
+        }
+        return stream;
+    }
+    // cin >> proměnná: čte slovo oddělené bílými znaky; když vstup dojde, uloží 0 (C++11 failbit)
+    Address a = addressOf(*b.rhs);
+    while (inputPos_ < limits_.input.size() && std::isspace(static_cast<unsigned char>(limits_.input[inputPos_]))) ++inputPos_;
+    const TypeRef& t = b.rhs->type;
+    std::string word;
+    if (t->kind == Type::Kind::Char) {
+        if (inputPos_ < limits_.input.size()) word = limits_.input.substr(inputPos_++, 1);
+    } else {
+        while (inputPos_ < limits_.input.size() && !std::isspace(static_cast<unsigned char>(limits_.input[inputPos_])))
+            word += limits_.input[inputPos_++];
+    }
+    Value v;
+    switch (t->kind) {
+    case Type::Kind::String: v = Value::fromString(word); break;
+    case Type::Kind::Char: v = Value::fromChar(word.empty() ? '\0' : word[0]); break;
+    case Type::Kind::Double: v = Value::fromDouble(word.empty() ? 0.0 : std::strtod(word.c_str(), nullptr)); break;
+    case Type::Kind::Bool: v = Value::fromBool(word == "1"); break;
+    default: {
+        long long n = word.empty() ? 0 : std::strtoll(word.c_str(), nullptr, 10);
+        v = convertValue(Value::fromInt64(n), t);
+        break;
+    }
+    }
+    store(a, v, b.loc);
+    record(b.loc, traceName(*b.rhs), t, v, false);
+    return stream;
+}
+
 Value Interpreter::evalBinary(const BinaryExpr& b) {
+    if (b.lhs->type && b.lhs->type->kind == Type::Kind::Stream) return evalStream(b);
     if (b.op == Op::And) return Value::fromBool(eval(*b.lhs).asBool() && eval(*b.rhs).asBool());
     if (b.op == Op::Or) return Value::fromBool(eval(*b.lhs).asBool() || eval(*b.rhs).asBool());
     Value l = eval(*b.lhs);
@@ -835,6 +947,8 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
     if (calls >= 2) --recursionNest_;
     --calls;
     if (fn.returnType && fn.returnType->kind != Type::Kind::Void) {
+        // C++: doběhnutí na konec main() je totéž jako return 0;
+        if (flow != Flow::Return && fn.name == "main" && !fn.owner) return Value::fromInt(0);
         if (flow != Flow::Return)
             fail(RuntimeErrorKind::MissingReturn, fn.loc,
                  {"funkce " + q(fn.name) + " skončila bez return", "function " + q(fn.name) + " ended without return"},
@@ -1057,6 +1171,7 @@ Value defaultValue(const TypeRef& type) {
     switch (type->kind) {
     case Type::Kind::Int: return Value::fromInt(0);
     case Type::Kind::UInt: return Value::fromUInt(0);
+    case Type::Kind::LongLong: return Value::fromInt64(0);
     case Type::Kind::Double: return Value::fromDouble(0.0);
     case Type::Kind::Bool: return Value::fromBool(false);
     case Type::Kind::Char: return Value::fromChar('\0');
@@ -1088,6 +1203,7 @@ Value convertValue(const Value& v, const TypeRef& to) {
     switch (to->kind) {
     case K::Int: return v.isNumeric() || v.kind() == Value::Kind::Enum ? Value::fromInt(v.asInt()) : v;
     case K::UInt: return v.isNumeric() ? Value::fromUInt(v.asUInt()) : v;
+    case K::LongLong: return v.isNumeric() || v.kind() == Value::Kind::Enum ? Value::fromInt64(v.asInt64()) : v;
     case K::Double: return v.isNumeric() || v.kind() == Value::Kind::Enum ? Value::fromDouble(v.asDouble()) : v;
     case K::Bool: return Value::fromBool(v.asBool());
     case K::Char: return v.isNumeric() ? Value::fromChar(v.asChar()) : v;

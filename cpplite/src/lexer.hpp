@@ -44,6 +44,7 @@ struct Token {
     std::int64_t intValue = 0;
     double doubleValue = 0.0;
     bool isUnsigned = false;   // literál se sufixem u (unsigned)
+    bool isLongLong = false;   // literál se sufixem LL nebo větší než int (C++: první typ, do kterého se vejde)
 
     SourceLoc loc() const { return {line, col, length}; }
     bool is(TokenKind k) const { return kind == k; }

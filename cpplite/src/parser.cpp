@@ -205,13 +205,15 @@ private:
         if (isTypeKeyword(cur().kind)) {
             bool sawInt = false;
             bool sawUnsigned = false;
+            int longs = 0;
             std::string name;
             while (isTypeKeyword(cur().kind)) {
                 TokenKind k = advance().kind;
                 switch (k) {
                 case TokenKind::KwInt: sawInt = true; break;
                 case TokenKind::KwUnsigned: sawInt = true; sawUnsigned = true; break;
-                case TokenKind::KwLong: case TokenKind::KwShort:
+                case TokenKind::KwLong: sawInt = true; ++longs; break;
+                case TokenKind::KwShort:
                 case TokenKind::KwSigned:
                     sawInt = true; break;
                 case TokenKind::KwFloat: case TokenKind::KwDouble: name = "double"; break;
@@ -223,7 +225,10 @@ private:
                 }
                 if (!name.empty()) break;
             }
-            t.name = name.empty() && sawInt ? (sawUnsigned ? "unsigned" : "int") : name;
+            // long má ve hře 32 bitů (jako int na Windows), long long 64 bitů – viz Kodex „Co je herní a co skutečné C++“
+            if (name.empty() && sawInt)
+                name = longs >= 2 ? (sawUnsigned ? "unsigned long long" : "long long") : (sawUnsigned ? "unsigned" : "int");
+            t.name = name;
         } else if (check(TokenKind::Identifier)) {
             t.name = advance().text;
             while (check(TokenKind::ColonColon) && peekTok().is(TokenKind::Identifier)) {
@@ -1031,8 +1036,9 @@ ExprPtr Parser::parsePrimary() {
     switch (t.kind) {
     case TokenKind::IntLiteral: {
         auto e = std::make_unique<LiteralExpr>(ExprKind::IntLit, loc);
-        e->value = t.isUnsigned ? Value::fromUInt(static_cast<std::uint32_t>(t.intValue))
-                                : Value::fromInt(static_cast<std::int32_t>(t.intValue));
+        e->value = t.isUnsigned   ? Value::fromUInt(static_cast<std::uint32_t>(t.intValue))
+                   : t.isLongLong ? Value::fromInt64(t.intValue)
+                                  : Value::fromInt(static_cast<std::int32_t>(t.intValue));
         advance();
         return e;
     }

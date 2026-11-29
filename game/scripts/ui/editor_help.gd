@@ -3,7 +3,7 @@ extends RefCounted
 ## Pomůcky editoru pro začátečníky (DESIGN_ONBOARDING §5): tooltip na každém slově
 ## (res://data/codex/tokens.json) a přátelské vysvětlení chyb (res://data/codex/mistakes.json).
 
-const TWO_CHAR_OPS := ["==", "!=", "<=", ">=", "++", "--", "+=", "-=", "*=", "/=", "%=", "&&", "||", "->", "::", "//"]
+const TWO_CHAR_OPS := ["==", "!=", "<=", ">=", "++", "--", "+=", "-=", "*=", "/=", "%=", "&&", "||", "->", "::", "//", "<<", ">>"]
 
 static var _tokens: Dictionary = {}
 static var _mistakes: Dictionary = {}

@@ -15,6 +15,8 @@ Variant toVariant(const cpplite::Value& v) {
     switch (v.kind()) {
     case K::Void: return Variant();
     case K::Int: return static_cast<int64_t>(v.asInt());
+    case K::UInt: return static_cast<int64_t>(v.asUInt());
+    case K::Int64: return static_cast<int64_t>(v.asInt64());
     case K::Double: return v.asDouble();
     case K::Bool: return v.asBool();
     case K::Char: return toGodot(std::string(1, v.asChar()));
