@@ -23,6 +23,8 @@ struct TypeSpec {
     int pointerDepth = 0;
     bool isConst = false;
     bool isRef = false;
+    int arrayLen = -1;            // std::array<T, N>: N jako číslo …
+    std::string arrayLenName;     // … nebo jméno konstanty
 
     bool isAuto() const { return name == "auto" && pointerDepth == 0; }
 };

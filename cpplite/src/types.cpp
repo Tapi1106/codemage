@@ -54,6 +54,24 @@ TypeRef TypeTable::arrayOf(const TypeRef& elem, int size) {
     return intern(std::move(t));
 }
 
+TypeRef TypeTable::stdArrayOf(const TypeRef& elem, int size) {
+    Type t;
+    t.kind = Type::Kind::Array;
+    t.name = "std::array<" + elem->name + ", " + std::to_string(size) + ">";
+    t.elem = elem;
+    t.arraySize = size;
+    t.stdArray = true;
+    return intern(std::move(t));
+}
+
+TypeRef TypeTable::iteratorOf(const TypeRef& elem) {
+    Type t;
+    t.kind = Type::Kind::Iterator;
+    t.name = "iterator<" + elem->name + ">";
+    t.elem = elem;
+    return intern(std::move(t));
+}
+
 TypeRef TypeTable::vectorOf(const TypeRef& elem) {
     Type t;
     t.kind = Type::Kind::Vector;

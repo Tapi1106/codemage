@@ -37,12 +37,14 @@ struct Type {
         Function,   // lambda / funkce
         TypeParam,  // parametr šablony (před instanciací)
         Stream,     // std::ostream / std::istream / manipulátor std::endl (M7a)
+        Iterator,   // iterátor vectoru / std::array (elem = typ prvku); za běhu stejný jako ukazatel
     };
 
     Kind kind = Kind::Error;
     std::string name;          // zobrazované jméno, např. "int", "Enemy*", "std::vector<int>"
     TypeRef elem;              // Pointer/Array/Vector: typ prvku
     int arraySize = 0;         // Array
+    bool stdArray = false;     // Array: std::array<T, N> (má metody, kopíruje se hodnotou)
     const EnumInfo* enumInfo = nullptr;
     StructInfo* structInfo = nullptr;
     const HostClassInfo* hostInfo = nullptr;
@@ -144,6 +146,8 @@ public:
     TypeRef pointerTo(const TypeRef& elem);
     TypeRef arrayOf(const TypeRef& elem, int size);
     TypeRef vectorOf(const TypeRef& elem);
+    TypeRef stdArrayOf(const TypeRef& elem, int size);
+    TypeRef iteratorOf(const TypeRef& elem);
     TypeRef functionType(const TypeRef& ret, const std::vector<TypeRef>& params);
     TypeRef typeParam(const std::string& name);
 

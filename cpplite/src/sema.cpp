@@ -337,6 +337,22 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
         TypeRef elem = resolveType(spec.templateArgs[0]);
         if (!elem || elem->isError()) return t_.error();
         base = t_.vectorOf(elem);
+    } else if (n == "std::array") {
+        require(Feature::Arrays, spec.loc);
+        if (spec.templateArgs.size() != 1) return t_.error();
+        TypeRef elem = resolveType(spec.templateArgs[0]);
+        if (!elem || elem->isError()) return t_.error();
+        int len = spec.arrayLen;
+        if (len < 0 && !spec.arrayLenName.empty()) {
+            const Symbol* s = lookupQualified(spec.arrayLenName);
+            if (s && s->isConst && s->constant.isNumeric()) len = s->constant.asInt();
+        }
+        if (len <= 0) {
+            error(spec.loc, "array_size", {"velikost std::array musí být kladná konstanta", "the size of std::array must be a positive constant"},
+                  {"Když velikost znáš až za běhu, použij std::vector.", "If the size is only known at run time, use std::vector."});
+            return t_.error();
+        }
+        base = t_.stdArrayOf(elem, len);
     } else if (n == "std::function" || (n == "function" && usingStd)) {
         require(Feature::Lambdas, spec.loc);
         if (spec.templateArgs.empty()) return t_.error();
@@ -1150,6 +1166,12 @@ TypeRef Analyzer::checkName(NameExpr& n) {
         const std::string full = n.full();
         const bool viaUsing = n.parts.size() == 1 && prog_.unit->usingNamespaceStd;
         TypeRef stream;
+        if (full == "std::string::npos" || (prog_.unit->usingNamespaceStd && full == "string::npos")) {
+            require(Feature::Strings, n.loc);
+            n.resolved = NameKind::Constant;
+            n.constant = Value::fromInt(-1);   // ve hře -1 (v C++ největší size_t), viz Kodex
+            return t_.intType();
+        }
         if (full == "std::cout" || (viaUsing && full == "cout")) stream = t_.ostreamType();
         else if (full == "std::cin" || (viaUsing && full == "cin")) stream = t_.istreamType();
         else if (full == "std::endl" || (viaUsing && full == "endl")) stream = t_.endlType();
@@ -1264,19 +1286,31 @@ void Analyzer::checkRangeFor(RangeForStmt& r) {
 }
 
 TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& base) {
-    struct Entry { const char* name; ContainerOp op; int args; bool mutates; bool vectorOnly; };
+    // kind: 0 = vector i string, 1 = jen vector, 2 = jen string; minArgs..args = počet argumentů
+    struct Entry { const char* name; ContainerOp op; int args; bool mutates; int kind; int minArgs = -1; };
     static const Entry table[] = {
-        {"size", ContainerOp::Size, 0, false, false},       {"length", ContainerOp::Size, 0, false, false},
-        {"empty", ContainerOp::Empty, 0, false, false},     {"push_back", ContainerOp::PushBack, 1, true, false},
-        {"pop_back", ContainerOp::PopBack, 0, true, false}, {"back", ContainerOp::Back, 0, false, false},
-        {"front", ContainerOp::Front, 0, false, false},     {"clear", ContainerOp::Clear, 0, true, false},
-        {"at", ContainerOp::At, 1, false, false},           {"resize", ContainerOp::Resize, 1, true, true},
+        {"substr", ContainerOp::Substr, 2, false, 2, 1},    {"find", ContainerOp::Find, 1, false, 2},
+        {"begin", ContainerOp::Begin, 0, false, 1},         {"end", ContainerOp::End, 0, false, 1},
+        {"erase", ContainerOp::Erase, 1, true, 1},          {"insert", ContainerOp::Insert, 2, true, 1},
+        {"size", ContainerOp::Size, 0, false, 0},           {"length", ContainerOp::Size, 0, false, 2},
+        {"empty", ContainerOp::Empty, 0, false, 0},         {"push_back", ContainerOp::PushBack, 1, true, 0},
+        {"pop_back", ContainerOp::PopBack, 0, true, 0},     {"back", ContainerOp::Back, 0, false, 0},
+        {"front", ContainerOp::Front, 0, false, 0},         {"clear", ContainerOp::Clear, 0, true, 0},
+        {"at", ContainerOp::At, 1, false, 0},               {"resize", ContainerOp::Resize, 1, true, 1},
     };
     const bool isString = base->kind == Type::Kind::String;
+    const bool isStdArray = base->kind == Type::Kind::Array;   // std::array: pevná velikost
     TypeRef elem = isString ? t_.charType() : base->elem;
+    auto available = [&](const Entry& en) {
+        if (isStdArray)
+            return en.op == ContainerOp::Size || en.op == ContainerOp::Empty || en.op == ContainerOp::At || en.op == ContainerOp::Back ||
+                   en.op == ContainerOp::Front || en.op == ContainerOp::Begin || en.op == ContainerOp::End;
+        return en.kind == 0 || (en.kind == 1 && !isString) || (en.kind == 2 && isString);
+    };
     for (const Entry& en : table) {
-        if (m.name != en.name || (en.vectorOnly && isString) || (std::string(en.name) == "length" && !isString)) continue;
-        if (static_cast<int>(c.args.size()) != en.args) {
+        if (m.name != en.name || !available(en)) continue;
+        const int minArgs = en.minArgs >= 0 ? en.minArgs : en.args;
+        if (static_cast<int>(c.args.size()) < minArgs || static_cast<int>(c.args.size()) > en.args) {
             error(c.loc, "arg_count", {m.name + "() potřebuje " + std::to_string(en.args) + " argument(y)",
                                        m.name + "() takes " + std::to_string(en.args) + " argument(s)"});
             return t_.error();
@@ -1300,12 +1334,28 @@ TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& 
         case ContainerOp::Resize: checkInit(c.args[0], t_.intType(), c.args[0]->loc); return en.op == ContainerOp::At ? elem : t_.voidType();
         case ContainerOp::Back:
         case ContainerOp::Front: return elem;
+        case ContainerOp::Substr:
+            for (auto& a : c.args) checkInit(a, t_.intType(), a->loc);
+            return t_.stringType();
+        case ContainerOp::Find:
+            if (!(c.args[0]->type && (c.args[0]->type->kind == Type::Kind::Char)))
+                checkInit(c.args[0], t_.stringType(), c.args[0]->loc);
+            return t_.intType();   // -1 = nenalezeno (std::string::npos), viz Kodex
+        case ContainerOp::Begin:
+        case ContainerOp::End: return t_.iteratorOf(elem);
+        case ContainerOp::Erase:
+            checkInit(c.args[0], t_.iteratorOf(elem), c.args[0]->loc);
+            return t_.iteratorOf(elem);
+        case ContainerOp::Insert:
+            checkInit(c.args[0], t_.iteratorOf(elem), c.args[0]->loc);
+            checkInit(c.args[1], elem, c.args[1]->loc);
+            return t_.iteratorOf(elem);
         default: return t_.voidType();
         }
     }
     std::string all;
     for (const Entry& en : table)
-        if (!(en.vectorOnly && isString) && !(std::string(en.name) == "length" && !isString)) all += (all.empty() ? "" : ", ") + std::string(en.name) + "()";
+        if (available(en)) all += (all.empty() ? "" : ", ") + std::string(en.name) + "()";
     error(m.loc, "unknown_member", {q(base->name) + " nemá metodu " + q(m.name), q(base->name) + " has no method " + q(m.name)},
           {"Dostupné metody: " + all, "Available methods: " + all});
     return t_.error();
@@ -1335,7 +1385,7 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
     case Op::PreDec:
     case Op::PostInc:
     case Op::PostDec:
-        if (!t->isArithmetic() && !(t->kind == Type::Kind::Pointer && !t->isHostPointer())) return bad();
+        if (!t->isArithmetic() && !(t->kind == Type::Kind::Pointer && !t->isHostPointer()) && t->kind != Type::Kind::Iterator) return bad();
         if (t->kind == Type::Kind::Bool) return bad();
         requireLValue(*u.operand, u.loc);
         if (u.op == Op::PreInc || u.op == Op::PreDec) {
@@ -1343,6 +1393,10 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
         }
         return t;
     case Op::Deref:
+        if (t->kind == Type::Kind::Iterator) {   // *it
+            u.lvalue = true;
+            return t->elem;
+        }
         if (t->kind != Type::Kind::Pointer) {
             error(u.loc, "deref_non_pointer", {"'*' jde použít jen na ukazatel, ne na " + q(t->name),
                                                "'*' can only be applied to a pointer, not " + q(t->name)});
@@ -1401,6 +1455,8 @@ TypeRef Analyzer::binaryResult(Op op, const TypeRef& lIn, const TypeRef& rIn, So
             return t_.stringType();
         }
         if (l->kind == K::Pointer && !l->isHostPointer() && r->isIntegral() && (op == Op::Add || op == Op::Sub)) return l;
+        if (l->kind == K::Iterator && r->isIntegral() && (op == Op::Add || op == Op::Sub)) return l;
+        if (l->kind == K::Iterator && l == r && op == Op::Sub) return t_.intType();
         if (l->kind == K::Pointer && l == r && op == Op::Sub) return t_.intType();
         return bad();
     case Op::Mod:
@@ -1423,6 +1479,7 @@ TypeRef Analyzer::binaryResult(Op op, const TypeRef& lIn, const TypeRef& rIn, So
         if (l->kind == K::Enum && l == r) return t_.boolType();
         if (l->kind == K::String && r->kind == K::String) return t_.boolType();
         if (l->kind == K::Pointer && l == r) return t_.boolType();
+        if (l->kind == K::Iterator && l == r) return t_.boolType();
         return bad();
     case Op::Eq:
     case Op::Ne:
@@ -1433,6 +1490,7 @@ TypeRef Analyzer::binaryResult(Op op, const TypeRef& lIn, const TypeRef& rIn, So
             (l->kind == K::Null || r->kind == K::Null || l == r || conversionCost(l, r) >= 0 || conversionCost(r, l) >= 0))
             return t_.boolType();
         if (l->kind == K::HostClass && l == r) return t_.boolType();
+        if (l->kind == K::Iterator && l == r) return t_.boolType();
         if (isVec2(l) && isVec2(r)) return t_.boolType();
         if (l->kind == K::Enum && r->isArithmetic()) {
             if (report)
@@ -1948,7 +2006,8 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
     if (base->kind == Type::Kind::HostClass) methods = &base->hostInfo->methods;
     else if (base->kind == Type::Kind::Struct) methods = &base->structInfo->nativeMethods;
     if (!methods) {
-        if (base->kind == Type::Kind::Vector || base->kind == Type::Kind::String) return checkContainerCall(c, m, base);
+        if (base->kind == Type::Kind::Vector || base->kind == Type::Kind::String || (base->kind == Type::Kind::Array && base->stdArray))
+            return checkContainerCall(c, m, base);
         error(m.loc, "no_methods", {"typ " + q(base->name) + " nemá metody", "type " + q(base->name) + " has no methods"});
         return t_.error();
     }

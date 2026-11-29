@@ -349,3 +349,13 @@ PLAN §3 přepsán.
 - **Záměrné odchylky (v Kodexu):** `size()` vrací `int` (C++: `size_t`); přístup mimo rozsah přes `[]` (v C++ UB) i `at()`
   (v C++ výjimka `std::out_of_range`, výjimky přijdou v Jádru) hra zastaví běhovou chybou. Max. 100 000 prvků v kontejneru.
 - Zbývá z M7a: `std::array`, iterátory `begin/end` a `erase/insert`, další metody `std::string` (`substr`, `find`, `+=`…), ukazatele a halda, smart pointery.
+
+## D-040 – M7a část 5: metody std::string, iterátory, std::array; oprava ?: · 2026-11-29 · přijato
+- `std::string`: `+=`, `substr(pos[, len])`, `find(text|znak)`, `std::string::npos`, `std::to_string`. Odchylka: `find`
+  vrací `int` a `npos` je ve hře −1 (v C++ největší `size_t`); `substr` za koncem zastaví hru (v C++ výjimka).
+- Iterátory `begin()/end()` vectoru a `std::array`: `*it`, `++/--`, `it + n`, `it2 - it1`, porovnání, `erase(it)`, `insert(it, x)`;
+  za běhu jsou to adresy do simulované paměti, takže `*v.end()` je chyba (UB). Odchylka: iterátor zůstává platný i po
+  `push_back/erase` (v C++ může přestat platit) – v Kodexu jako „nespoléhej na to“. Typ se píše přes `auto`.
+- `std::array<T, N>` (N číslo nebo `const`): pevná velikost, `size/at/front/back/begin/end`, kopíruje se hodnotou.
+- **Oprava věrnosti parseru:** `c ? a = 1 : b = 2` se teď čte jako v C++ (`c ? (a = 1) : (b = 2)`), dřív jako `(c ? a = 1 : b) = 2`.
+- Starý `enum` bez `class` už není chyba, jen upozornění (D-037 upraveno).

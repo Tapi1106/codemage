@@ -126,3 +126,96 @@ TEST_CASE("size, index and range-for over characters") {
 }
 
 } // TEST_SUITE
+
+TEST_SUITE("M7a: std::string methods") {
+
+TEST_CASE("+=, +, substr, find, npos") {
+    const char* src = R"(
+        int test() {
+            std::string s = "kouzlo";
+            s += " ohne";
+            s += 'm';
+            std::string t = s.substr(0, 6) + "!";
+            int a = s.find("ohne");
+            int b = s.find("led") == std::string::npos ? 1 : 0;
+            print(s);
+            print(t);
+            return a * 10 + b;
+        })";
+    auto r = runOk(src);
+    CHECK(r.output == "kouzlo ohnem\nkouzlo!\n");
+    CHECK(r.returnValue.asInt() == 71);
+}
+
+TEST_CASE("substr past the end is an error (C++ throws out_of_range)") {
+    CHECK(runAny("int test() { std::string s = \"ab\"; std::string t = s.substr(5); return 0; }").error == RuntimeErrorKind::Segfault);
+    CHECK(runOk("int test() { std::string s = \"abc\"; return s.substr(1).size(); }").returnValue.asInt() == 2);
+}
+
+TEST_CASE("std::to_string and comparison") {
+    CHECK(runOk("bool test() { std::string s = \"hp: \" + std::to_string(42); return s == \"hp: 42\"; }").returnValue.asBool());
+}
+
+} // TEST_SUITE
+
+TEST_SUITE("M7a: iterators") {
+
+TEST_CASE("begin/end loop with dereference") {
+    CHECK(runOk("int test() { std::vector<int> v = {1, 2, 3}; int s = 0; for (auto it = v.begin(); it != v.end(); ++it) s += *it; return s; }")
+              .returnValue.asInt() == 6);
+}
+
+TEST_CASE("write through an iterator, distance") {
+    CHECK(runOk("int test() { std::vector<int> v = {1, 2, 3}; auto it = v.begin() + 1; *it = 20; return v[1] + (v.end() - v.begin()); }")
+              .returnValue.asInt() == 23);
+}
+
+TEST_CASE("erase and insert") {
+    const char* src = R"(
+        int test() {
+            std::vector<int> v = {1, 2, 3, 4};
+            v.erase(v.begin() + 1);          // 1 3 4
+            v.insert(v.begin(), 9);          // 9 1 3 4
+            v.insert(v.end(), 5);            // 9 1 3 4 5
+            int s = 0;
+            for (int x : v) s = s * 10 + x;
+            return s;
+        })";
+    CHECK(runOk(src).returnValue.asInt() == 91345);
+}
+
+TEST_CASE("dereferencing end() is undefined behaviour") {
+    CHECK(runAny("int test() { std::vector<int> v = {1}; return *v.end(); }").error == RuntimeErrorKind::Segfault);
+}
+
+TEST_CASE("iterators need phase 5, not pointers") {
+    std::vector<Diagnostic> d;
+    CHECK(Program::compile("int test() { std::vector<int> v = {1}; return *v.begin(); }", FeatureFlags::forPhase(5), d).ok());
+}
+
+} // TEST_SUITE
+
+TEST_SUITE("M7a: std::array") {
+
+TEST_CASE("fixed size, size(), at(), range-for, copy by value") {
+    const char* src = R"(
+        int soucet(std::array<int, 3> a) { int s = 0; for (int x : a) s += x; a[0] = 100; return s; }
+        int test() {
+            std::array<int, 3> a = {1, 2, 3};
+            a.at(2) == 3 ? a[2] = 30 : a[2] = 0;
+            return soucet(a) * 10 + a.size() + a[0];
+        })";
+    CHECK(runOk(src).returnValue.asInt() == 334);
+}
+
+TEST_CASE("std::array cannot grow") {
+    auto e = compileErrors("int test() { std::array<int, 2> a = {1, 2}; a.push_back(3); return 0; }");
+    REQUIRE(!e.empty());
+    CHECK(e[0].code == "unknown_member");
+}
+
+TEST_CASE("std::array size must be a constant") {
+    CHECK(!compileErrors("int test() { int n = 2; std::array<int, n> a; return 0; }").empty());
+}
+
+} // TEST_SUITE

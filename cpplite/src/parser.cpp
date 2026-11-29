@@ -168,7 +168,7 @@ private:
         }
     }
 
-    static bool isStdTypeName(const std::string& n) { return n == "string" || n == "vector" || n == "function"; }
+    static bool isStdTypeName(const std::string& n) { return n == "string" || n == "vector" || n == "function" || n == "array"; }
 
     bool isStdTypeAhead() const {
         // po „using namespace std;“ i bez předpony: vector<int>, string
@@ -178,7 +178,7 @@ private:
         if (!(check(TokenKind::Identifier) && cur().text == "std" && peekTok().is(TokenKind::ColonColon)))
             return false;
         const std::string& n = peekTok(2).text;
-        return n == "string" || n == "vector" || n == "function";
+        return n == "string" || n == "vector" || n == "function" || n == "array";
     }
 
     // Začíná na aktuální pozici jednoznačně typ? (klíčové slovo, std:: typ, známé jméno typu)
@@ -242,7 +242,15 @@ private:
                 t.name += "::" + advance().text;
             }
             if (usingStd_ && isStdTypeName(t.name)) t.name = "std::" + t.name;
-            if ((t.name == "std::vector" || t.name == "std::function") && check(TokenKind::Less)) {
+            if (t.name == "std::array" && check(TokenKind::Less)) {
+                // std::array<T, N> – N je číslo nebo jméno konstanty
+                advance();
+                t.templateArgs.push_back(parseFullType());
+                expect(TokenKind::Comma);
+                if (check(TokenKind::IntLiteral)) t.arrayLen = static_cast<int>(advance().intValue);
+                else t.arrayLenName = expectIdentifier("velikost pole", "array size");
+                closeTemplateAngle();
+            } else if ((t.name == "std::vector" || t.name == "std::function") && check(TokenKind::Less)) {
                 advance();
                 if (t.name == "std::function") {
                     t.isFunctionSig = true;
@@ -933,7 +941,7 @@ ExprPtr Parser::parseConditional() {
         advance();
         ExprPtr a = parseAssignment();
         expect(TokenKind::Colon);
-        ExprPtr b = parseConditional();
+        ExprPtr b = parseAssignment();   // C++: za : stojí assignment-expression (c ? a = 1 : b = 2)
         return std::make_unique<ConditionalExpr>(loc, std::move(cond), std::move(a), std::move(b));
     }
     return cond;

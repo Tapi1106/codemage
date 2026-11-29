@@ -189,3 +189,16 @@ TEST_CASE("namespace needs phase 4") {
 }
 
 } // TEST_SUITE
+
+TEST_SUITE("parser fidelity") {
+
+TEST_CASE("assignment in both branches of ?: (C++ grammar)") {
+    CHECK(runOk("int test() { int a = 0; int b = 0; true ? a = 1 : b = 2; false ? a = 5 : b = 7; return a * 10 + b; }")
+              .returnValue.asInt() == 17);
+}
+
+TEST_CASE("nested conditional is right-associative") {
+    CHECK(runOk("int test() { int x = 5; return x < 0 ? -1 : x == 0 ? 0 : 1; }").returnValue.asInt() == 1);
+}
+
+} // TEST_SUITE

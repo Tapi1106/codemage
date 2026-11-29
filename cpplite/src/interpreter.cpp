@@ -1095,7 +1095,34 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     const auto& m = static_cast<const MemberExpr&>(*c.callee);
     const auto op = static_cast<ContainerOp>(c.containerOp);
     const bool isString = m.object->type && m.object->type->kind == Type::Kind::String;
-    const bool mutates = op == ContainerOp::PushBack || op == ContainerOp::PopBack || op == ContainerOp::Clear || op == ContainerOp::Resize;
+    const bool mutates = op == ContainerOp::PushBack || op == ContainerOp::PopBack || op == ContainerOp::Clear ||
+                         op == ContainerOp::Resize || op == ContainerOp::Erase || op == ContainerOp::Insert;
+    if (op == ContainerOp::Begin || op == ContainerOp::End) {
+        Address a = addressOf(*m.object);
+        const Value& cont = memory_.resolve(a, m.loc);
+        a.path.push_back(op == ContainerOp::Begin ? 0 : static_cast<int>(cont.elements().size()));
+        return Value::pointer(a, m.object->type->elem->name);
+    }
+    if (op == ContainerOp::Erase || op == ContainerOp::Insert) {
+        Address ca = addressOf(*m.object);
+        Value it = eval(*c.args[0]);
+        Value ins = op == ContainerOp::Insert ? evalInit(*c.args[1], m.object->type->elem) : Value();
+        Address ia = it.address();
+        int idx = ia.path.empty() ? -1 : ia.path.back();
+        if (!ia.path.empty()) ia.path.pop_back();
+        if (!(ia == ca))
+            fail(RuntimeErrorKind::Segfault, c.loc, {"iterátor nepatří k tomuto kontejneru – nedefinované chování",
+                                                     "the iterator does not belong to this container – undefined behaviour"});
+        Value& cont = memory_.resolve(ca, m.loc);
+        auto& el = cont.elements();
+        size_t limit = op == ContainerOp::Erase ? el.size() : el.size() + 1;
+        if (idx < 0 || static_cast<size_t>(idx) >= limit) failIndex(c.loc, idx, el.size(), op == ContainerOp::Erase ? " (erase)" : " (insert)");
+        if (op == ContainerOp::Erase) el.erase(el.begin() + idx);
+        else el.insert(el.begin() + idx, std::move(ins));
+        Address r = ca;
+        r.path.push_back(idx);
+        return Value::pointer(r, m.object->type->elem->name);
+    }
     Value temp;
     Value* obj = nullptr;
     if (mutates || m.object->lvalue) {
@@ -1141,6 +1168,27 @@ Value Interpreter::evalContainer(const CallExpr& c) {
                   "at(" + std::to_string(idx) + ") is out of range (size " + std::to_string(size) + ") – in C++ at() throws std::out_of_range"});
         return element(static_cast<size_t>(idx));
     }
+    case ContainerOp::Substr: {
+        const std::string& s = obj->asString();
+        std::int64_t pos = eval(*c.args[0]).asInt64();
+        std::int64_t len = c.args.size() > 1 ? eval(*c.args[1]).asInt64() : static_cast<std::int64_t>(s.size());
+        if (pos < 0 || static_cast<std::uint64_t>(pos) > s.size())
+            fail(RuntimeErrorKind::Segfault, c.loc,
+                 {"substr(" + std::to_string(pos) + ") je za koncem řetězce (délka " + std::to_string(s.size()) + ") – v C++ by vyhodilo std::out_of_range",
+                  "substr(" + std::to_string(pos) + ") is past the end (length " + std::to_string(s.size()) + ") – C++ throws std::out_of_range"});
+        if (len < 0) len = static_cast<std::int64_t>(s.size());
+        return Value::fromString(s.substr(static_cast<size_t>(pos), static_cast<size_t>(len)));
+    }
+    case ContainerOp::Find: {
+        Value what = eval(*c.args[0]);
+        const std::string& s = obj->asString();
+        size_t p = what.kind() == Value::Kind::Char ? s.find(what.asChar()) : s.find(what.asString());
+        return Value::fromInt(p == std::string::npos ? -1 : static_cast<std::int32_t>(p));
+    }
+    case ContainerOp::Begin:
+    case ContainerOp::End:
+    case ContainerOp::Erase:
+    case ContainerOp::Insert: return {};
     case ContainerOp::Resize: {
         int n = eval(*c.args[0]).asInt();
         if (n < 0 || n > 100000)
