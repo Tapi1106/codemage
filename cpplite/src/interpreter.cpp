@@ -99,6 +99,7 @@ struct Block {
     std::uint32_t generation = 0;
     bool alive = false;
     bool heap = false;
+    bool arrayAlloc = false;   // new T[n] → smí se uvolnit jen delete[]
 };
 
 class Memory {
@@ -164,6 +165,8 @@ public:
     }
 
     bool isHeap(int id) const { return blocks_[static_cast<size_t>(id)].heap; }
+    bool isArrayAlloc(int id) const { return blocks_[static_cast<size_t>(id)].arrayAlloc; }
+    void setArrayAlloc(int id, bool v) { blocks_[static_cast<size_t>(id)].arrayAlloc = v; }
     int liveHeapBlocks() const { return heapLive_; }
 
 private:
@@ -286,6 +289,8 @@ private:
     Flow execSwitch(const SwitchStmt& s);
     Flow execRangeFor(const RangeForStmt& r);
     Value evalContainer(const CallExpr& c);
+    Value evalNew(const NewExpr& n);
+    void evalDelete(const DeleteExpr& d);
     Address indexAddress(const IndexExpr& e);
     [[noreturn]] void failIndex(SourceLoc loc, std::int64_t idx, size_t size, const char* how);
     void execDecl(const DeclStmt& d, bool global);
@@ -599,9 +604,12 @@ Value Interpreter::eval(const Expr& e) {
         const auto& b = static_cast<const BraceInitExpr&>(e);
         return construct(e.type, b.args);
     }
+    case ExprKind::New: return evalNew(static_cast<const NewExpr&>(e));
+    case ExprKind::Delete: evalDelete(static_cast<const DeleteExpr&>(e)); return {};
     case ExprKind::InitList: return evalInit(e, e.type);
     case ExprKind::Index: {
         const auto& ix = static_cast<const IndexExpr&>(e);
+        if (ix.object->type && ix.object->type->kind == Type::Kind::Pointer) return load(indexAddress(ix), e.loc);
         if (ix.object->type && ix.object->type->kind == Type::Kind::String) {
             Value s = eval(*ix.object);
             std::int64_t idx = eval(*ix.index).asInt64();
@@ -929,6 +937,15 @@ void Interpreter::failIndex(SourceLoc loc, std::int64_t idx, size_t size, const 
 }
 
 Address Interpreter::indexAddress(const IndexExpr& e) {
+    if (e.object->type && e.object->type->kind == Type::Kind::Pointer) {   // p[i] == *(p + i)
+        Value p = eval(*e.object);
+        Address a = p.address();
+        std::int64_t idx = eval(*e.index).asInt64();
+        if (a.isNull()) memory_.resolve(a, e.loc);   // hláška o nullptr
+        if (a.path.empty()) a.path.push_back(static_cast<int>(idx));
+        else a.path.back() += static_cast<int>(idx);
+        return a;
+    }
     if (e.object->type && e.object->type->kind == Type::Kind::String)
         fail(RuntimeErrorKind::InvalidProgram, e.loc, {"na znak v řetězci jde jen číst nebo do něj přiřadit (s[i] = 'x')",
                                                        "a character in a string can only be read or assigned (s[i] = 'x')"});
@@ -1199,6 +1216,52 @@ Value Interpreter::evalContainer(const CallExpr& c) {
     }
     }
     return {};
+}
+
+// new T / new T(…) / new T[n] – blok na simulované haldě (počítá se do úniků paměti)
+Value Interpreter::evalNew(const NewExpr& n) {
+    const TypeRef& t = n.allocType;
+    if (n.arraySize) {
+        std::int64_t count = eval(*n.arraySize).asInt64();
+        if (count < 0 || count > 100000)
+            fail(RuntimeErrorKind::HeapLimit, n.loc, {"neplatná velikost new[] " + std::to_string(count), "invalid new[] size " + std::to_string(count)});
+        Value elem = t->isScalar() ? Value() : defaultValue(t);   // new int[n] – prvky neinicializované
+        Address a = memory_.allocate(Value::aggregate(t->name + "[]", std::vector<Value>(static_cast<size_t>(count), elem)), true, n.loc);
+        memory_.setArrayAlloc(a.block, true);
+        a.path.push_back(0);
+        return Value::pointer(a, t->name);
+    }
+    Value v;
+    if (n.valueInit) v = construct(t, n.args);
+    else v = t->isScalar() ? Value() : defaultValue(t);   // new int – neinicializovaná hodnota
+    Address a = memory_.allocate(std::move(v), true, n.loc);
+    memory_.setArrayAlloc(a.block, false);
+    return Value::pointer(a, t->name);
+}
+
+void Interpreter::evalDelete(const DeleteExpr& d) {
+    Value p = eval(*d.operand);
+    const Address& a = p.address();
+    if (a.isNull()) return;   // delete nullptr nic nedělá
+    if (!memory_.isLive(a))
+        fail(RuntimeErrorKind::Segfault, d.loc, {"Segfault! delete už uvolněné paměti (dvojité delete / dangling pointer)",
+                                                 "Segfault! delete of already freed memory (double delete / dangling pointer)"},
+             {"Po delete nastav ukazatel na nullptr, ať ho omylem nepoužiješ znovu.", "Set the pointer to nullptr after delete."});
+    if (!memory_.isHeap(a.block))
+        fail(RuntimeErrorKind::Segfault, d.loc, {"Segfault! delete adresy, která nepochází z new (proměnná na zásobníku)",
+                                                 "Segfault! delete of an address that did not come from new"},
+             {"delete patří jen k paměti vytvořené přes new.", "delete only belongs to memory created with new."});
+    bool arr = memory_.isArrayAlloc(a.block);
+    if (arr != d.isArray)
+        fail(RuntimeErrorKind::Segfault, d.loc,
+             {arr ? "pole z new[] se uvolňuje delete[] – nesoulad je nedefinované chování" : "delete[] patří jen k new[] – nesoulad je nedefinované chování",
+              arr ? "an array from new[] must be freed with delete[] – mismatch is undefined behaviour"
+                  : "delete[] only matches new[] – mismatch is undefined behaviour"});
+    bool start = arr ? (a.path.size() == 1 && a.path[0] == 0) : a.path.empty();
+    if (!start)
+        fail(RuntimeErrorKind::Segfault, d.loc, {"delete musí dostat přesně ukazatel vrácený z new (ne posunutý)",
+                                                 "delete needs exactly the pointer returned by new (not an offset one)"});
+    memory_.release(a.block);
 }
 
 Interpreter::Flow Interpreter::execRangeFor(const RangeForStmt& r) {

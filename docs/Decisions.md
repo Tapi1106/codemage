@@ -359,3 +359,10 @@ PLAN §3 přepsán.
 - `std::array<T, N>` (N číslo nebo `const`): pevná velikost, `size/at/front/back/begin/end`, kopíruje se hodnotou.
 - **Oprava věrnosti parseru:** `c ? a = 1 : b = 2` se teď čte jako v C++ (`c ? (a = 1) : (b = 2)`), dřív jako `(c ? a = 1 : b) = 2`.
 - Starý `enum` bez `class` už není chyba, jen upozornění (D-037 upraveno).
+
+## D-041 – M7a část 6: halda new/delete · 2026-11-29 · přijato
+- `new T`, `new T(…)`, `new T()`, `new T[n]`, `delete`, `delete[]`, indexování přes ukazatel `p[i]`. Bloky na simulované haldě
+  se počítají do úniků paměti (`leakedBlocks`, max. 1024 živých bloků).
+- Jako C++: `new int` bez závorek a prvky `new int[n]` jsou neinicializované (čtení = UB → chyba), `new int()` je 0,
+  `delete nullptr` nic nedělá. Hra zastaví (místo UB): dvojité `delete`, použití po `delete`, `delete` adresy ze zásobníku,
+  nesoulad `delete`/`delete[]`, `delete` posunutého ukazatele, přístup mimo pole přes ukazatel, ukazatel na zaniklou lokální proměnnou.

@@ -1042,11 +1042,49 @@ TypeRef Analyzer::check(Expr& e) {
         if (require(Feature::Lambdas, e.loc)) notImplemented(e.loc, "lambda");
         t = t_.error();
         break;
-    case ExprKind::New:
-    case ExprKind::Delete:
-        if (require(Feature::Pointers, e.loc)) notImplemented(e.loc, e.kind == ExprKind::New ? "new" : "delete");
-        t = t_.error();
+    case ExprKind::New: {
+        auto& n = static_cast<NewExpr&>(e);
+        if (!require(Feature::Pointers, e.loc)) {
+            t = t_.error();
+            break;
+        }
+        TypeRef at = resolveType(n.typeSpec);
+        if (!at || at->isError()) {
+            t = t_.error();
+            break;
+        }
+        if (at->kind == Type::Kind::HostClass || at->kind == Type::Kind::Void) {
+            error(e.loc, "bad_new", {"new nejde použít na " + q(at->name), "cannot use new with " + q(at->name)});
+            t = t_.error();
+            break;
+        }
+        n.allocType = at;
+        if (n.arraySize) {
+            TypeRef st = check(*n.arraySize);
+            if (!st->isError() && (!st->isIntegral() || st->kind == Type::Kind::Bool))
+                error(n.arraySize->loc, "bad_index", {"velikost pole musí být celé číslo", "the array size must be an integer"});
+        } else {
+            checkConstruct(at, n.args, e.loc);
+        }
+        t = t_.pointerTo(at);
         break;
+    }
+    case ExprKind::Delete: {
+        auto& d = static_cast<DeleteExpr&>(e);
+        TypeRef ot = check(*d.operand);
+        if (!require(Feature::Pointers, e.loc) || ot->isError()) {
+            t = t_.error();
+            break;
+        }
+        if (ot->kind != Type::Kind::Pointer || ot->isHostPointer()) {
+            error(e.loc, "bad_delete", {"delete jde použít jen na ukazatel z new, ne na " + q(ot->name),
+                                        "delete only works on a pointer from new, not " + q(ot->name)});
+            t = t_.error();
+            break;
+        }
+        t = t_.voidType();
+        break;
+    }
     case ExprKind::This:
         if (require(Feature::Classes, e.loc)) notImplemented(e.loc, "this");
         t = t_.error();
@@ -1225,7 +1263,11 @@ TypeRef Analyzer::checkIndex(IndexExpr& e) {
     TypeRef elem;
     if (ot->kind == Type::Kind::Array || ot->kind == Type::Kind::Vector) elem = ot->elem;
     else if (ot->kind == Type::Kind::String) elem = t_.charType();
-    else {
+    else if (ot->kind == Type::Kind::Pointer && !ot->isHostPointer()) {   // p[i] == *(p + i)
+        e.lvalue = true;
+        e.isConst = false;
+        return ot->elem;
+    } else {
         error(e.loc, "bad_index", {q(ot->name) + " nejde indexovat [ ]", q(ot->name) + " cannot be indexed with [ ]"});
         return t_.error();
     }

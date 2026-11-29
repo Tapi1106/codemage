@@ -985,8 +985,10 @@ ExprPtr Parser::parseUnary() {
             expect(TokenKind::RBracket);
         } else if (match(TokenKind::LParen)) {
             n->args = parseArgs(TokenKind::RParen);
+            n->valueInit = true;
         } else if (match(TokenKind::LBrace)) {
             n->args = parseArgs(TokenKind::RBrace);
+            n->valueInit = true;
         }
         n->loc = spanFrom(loc);
         return n;

@@ -1,10 +1,10 @@
 # CurrentState
 
-**Milník:** M7a rozpracováno – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for) a 5 (D-040: metody `std::string`, iterátory, `std::array`).
+**Milník:** M7a rozpracováno – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`) a 6 (D-041: `new/delete`).
 Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. dějství je naplánované (PLAN M10–M12).
 
 ## M7a – zbývá
-- ukazatele + základní aritmetika, `nullptr`, halda `new/delete`, životnost, RAII, `std::unique_ptr`, `std::shared_ptr`
+- RAII a chytré ukazatele `std::unique_ptr`, `std::shared_ptr`, `std::move`
 - quest „Kouzlo bez magie“ (R4) s terminálovou konzolí a vstupem pro `std::cin`
 
 ## Hotovo
