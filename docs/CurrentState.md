@@ -1,8 +1,24 @@
 # CurrentState
 
-**Milník:** M6 + DESIGN_QUESTS_SPELLS (D-025–D-030) hotovo, automaticky ověřeno → čeká na „pokračuj“ (M7)
+**Milník:** 1. dějství podle DESIGN_ONBOARDING (M6b, D-031–D-034) hotovo, automaticky ověřeno → čeká na „pokračuj“ (M7a).
+2. dějství je naplánované (PLAN M10–M12), neimplementované.
 
 ## Hotovo
+- **DESIGN_ONBOARDING (§13 kroky 1–6):**
+  - cpplite: neinicializovaná proměnná a `x++ + ++x` jako UB, varování `empty_if`/`empty_loop`/`missing_braces`,
+    trace proměnných, `explainLine`, `char` od fáze 1
+  - editor: tooltip na každém slově (`data/codex/tokens.json`), panel krabiček s historií hodnot, Vysvětli řádek,
+    paleta dílků podle fáze, přátelské chyby s „Jak opravit“ a Kodexem (`mistakes.json`), zamčený kód s okénky,
+    zvýraznění změn, historie pokusů, doplňování s popisem
+  - prolog: mapa s Adinou věží, mistryně Ada, kroky 0–12 (`data/tutorial/prologue.json`), pomoc po 90 s,
+    přeskočení testem 3 otázek, cvičný hack se zastaveným časem
+  - questy `parsons`, `demo`, `modify`, Předpověz s možnostmi; žebřík R1 = 8 nových questů (strážný, učitel, pekař)
+  - režimy Učeň / Kouzelník / Arcimág (`difficulty.json`), adaptivní pomoc (3 → nápověda zdarma, 5 → podobný příklad)
+  - Strom Znalostí (K, 78 pojmů obou dějství), brána bosse R1, nástěnka ve vesnici (6 šablon výzev)
+  - Kodex „Ve skutečném světě“ + „Co je herní a co skutečné C++“, export grimoáru do `user://export/`
+- Testy: cpplite 248 (GCC i Clang+ASan/UBSan), GUT po souborech všechny zelené vč. `test_prologue.gd`
+  (skriptovaný hráč projde všech 13 kroků) a `test_onboarding.gd`
+- Screenshoty: `docs/screenshots/onboarding/`
 - M0–M5, styl D-021/D-023, středověk D-022, M6 (D-024)
 - **DESIGN_QUESTS_SPELLS.md §7 kroky 1–4:**
   - cpplite: TestRunner + omezení + `usedConstructs`, statistiky běhu pro typ kouzla, svitky API,
@@ -21,6 +37,10 @@
 - Screenshoty: `docs/screenshots/m6_design/`, přehled `docs/screenshots/m6_design_overview.png`
 
 ## Neověřeno / chybí
+- Playtest prologu a R1 s 3–5 neprogramátory (DESIGN_ONBOARDING §12) – ručně
+- Přístupnost §10 kromě velikosti písma (font pro dyslexii, barvy pro barvoslepé, rychlost dialogů) – M9
+- Krokování kódu (od Regionu 3) – M8; „Kouzlo bez magie“ (std::cout) – M7a
+- Celý běh GUT najednou trvá dlouho (prolog + region); spouštět po souborech s `-gconfig=` (Troubleshooting)
 - Ruční playtest DESIGN změn (vyvážení je ověřené jen simulací), krokování kódu (režim ladění) – M8
 - Velký rituál zatím nemá v Regionu 1 jak se odemknout (příznak `grand_ritual` dá až pozdější region)
 - Ruční odehrání člověkem (playtest), poslech hudby

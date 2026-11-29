@@ -516,12 +516,48 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Loot systém: bedny (včetně zámků s kódem), tabulky šancí, pity systém, seedovaný RNG.
 - **Hotovo když:** jde odehrát celý Region 1 od začátku po bosse, uložit, vypnout a načíst; brnění s vlastním `onHit` funguje a limit řádků nejde obejít.
 
-### M7 – Interpret fáze 5–8
-- Pole, vector, string, ukazatele + simulovaná halda, třídy, šablony, lambdy.
-- **Hotovo když:** testy pokrývají každý prvek; segfault/leak jako herní mechaniky fungují.
+### M6b – 1. dějství podle DESIGN_ONBOARDING (hotovo, D-031–D-033)
+- Pomůcky editoru, TutorialSystem + prolog, Parsons a žebřík R1, režimy obtížnosti + adaptivní pomoc,
+  Strom Znalostí + nástěnka, Kodex „Ve skutečném světě“ + export grimoáru, věrnost interpretu.
+
+### M7a – Interpret: věrnost, program a data (DESIGN_ONBOARDING §14.2)
+- `long long`, `std::cout`/`std::cin`/`std::endl`, `int main()` (quest „Kouzlo bez magie“, R4), vlastní `namespace`,
+  vlastní `enum class` (herní `Element` jako `enum class`).
+- `std::array`, `std::vector` (`push_back`, `size`, `erase`, `begin`/`end`), metody `std::string`, iterátory, range-for, 2D pole.
+- Ukazatele a základní ukazatelová aritmetika, `nullptr`, simulovaná halda, životnost, RAII, `std::unique_ptr`, `std::shared_ptr`.
+- **Hotovo když:** testy pokrývají každý prvek; segfault/leak jako herní mechaniky fungují; chování odpovídá C++.
+
+### M7b – Interpret: OOP, šablony, STL
+- Třídy, konstruktory/destruktory, inicializační seznam, `private`/`public`, dědičnost, `virtual`/`override`,
+  abstraktní třídy, kopírovací konstruktor a přiřazení (pravidlo 0/3/5), přetěžování operátorů.
+- Šablony funkcí i tříd, lambdy se zachytáváním, `std::map`, `std::set`, `std::unordered_map`,
+  `<algorithm>` (`sort`, `find_if`, `transform`, `accumulate`), `std::optional`, výjimky `try`/`catch`/`throw` (Jádro).
+- **Hotovo když:** testy pokrývají každý prvek a Kodex popisuje každou záměrnou odchylku od C++.
 
 ### M8 – Obsah regionů 2–8 + finále
 - Region po regionu: mapa, questy, nepřátelé, boss, kouzla bossů, Kodex záznamy.
+
+### M10 – 2. dějství: infrastruktura skutečného kompilátoru + Region 9 „Brána Překladače“
+- `CompilerBackend` (D-034): detekce g++/clang++ na Linuxu (podle distribuce ukáže příkaz pro balíčkovač),
+  na Windows výchozí MinGW-w64 (průvodce winget / MSYS2 krok za krokem), MSVC volitelně; quest „Kovárna Překladače“ ověří instalaci.
+- Projekty v `user://projects/<quest>/`, editor více souborů, překlad `-std=c++20 -Wall -Wextra` (MSVC `/std:c++20 /W4`),
+  spuštění s časovým limitem a omezeným výstupem, testy stdin → stdout + návratový kód.
+- Parser chyb g++/clang/MSVC: originální hláška + české vysvětlení nejčastějších chyb.
+- Obsah Regionu 9: `main`, `#include`, `cout`/`cin`, chyby kompilátoru vs. linkeru; přenos kouzel z exportu grimoáru.
+- CI: integrační testy s g++ a clang (Linux), MinGW a MSVC (Windows).
+- **Hotovo když:** hráč na obou OS přeloží program, který načte vstup a spočítá výsledek, a hra ho ověří testy.
+
+### M11 – Regiony 10–12
+- Město Hlaviček (více souborů, `.h`/`.cpp`, include guards, linkování), Sklady STL (kontejnery, algoritmy,
+  složitost – výkonový test relativně k referenčnímu řešení na stejném stroji), Kovárna Paměti (RAII, smart pointery,
+  move sémantika – kontrola úniků sanitizerem, pokud je dostupný).
+- **Hotovo když:** projekt ze 3 souborů, výkonový test a program bez úniků projdou na Linuxu i Windows.
+
+### M12 – Regiony 13–15 + Finále 2
+- Soud Výjimek (výjimky, `optional`, `noexcept`), Dílna Nástrojů (debugger – úlohy s odpovědí zjištěnou v debuggeru,
+  CMake, unit testy s přibaleným doctestem), Akademie Moderního C++, Mistrovské dílo (sada testů + kontrola kvality:
+  bez varování s `-Werror`, sanitizery, clang-tidy jen pokud je k dispozici). Titul „Arcimág C++“, Režim Mistra.
+- **Hotovo když:** jde splnit závěrečná kontrola DESIGN_ONBOARDING §14.4.
 
 ### M9 – Polish a vydání
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.

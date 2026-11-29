@@ -46,6 +46,7 @@ func _ready() -> void:
 	_points = Label.new()
 	v.add_child(_points)
 	code_panel = CodePanel.new()
+	code_panel.palette_enabled = false
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.compiled.connect(_on_compiled)
 	v.add_child(code_panel)

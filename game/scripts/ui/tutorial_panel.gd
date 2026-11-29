@@ -44,9 +44,11 @@ func _ready() -> void:
 	row.add_child(portrait)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.custom_minimum_size = Vector2(520, 0)
 	col.add_theme_constant_override("separation", 6)
 	row.add_child(col)
 	_title = Label.new()
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.add_theme_color_override("font_color", Color("#7a1f2b"))
 	_title.add_theme_font_size_override("font_size", 24)
 	col.add_child(_title)
@@ -93,7 +95,7 @@ func _ready() -> void:
 
 
 func show_step(index: int, total: int, title: String, ada: String, goal: String) -> void:
-	_title.text = "Mistryně Ada  ·  krok %d/%d: %s" % [index, total - 1, title]
+	_title.text = "Mistryně Ada · krok %d/%d: %s" % [index, total - 1, title]
 	_text.text = ada
 	_goal.text = ("Cíl: " if Loc.language == "cs" else "Goal: ") + goal
 	_continue.visible = false

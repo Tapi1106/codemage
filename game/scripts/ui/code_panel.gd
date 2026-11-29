@@ -24,6 +24,7 @@ var locked_lines: Array = []       ## pro hackování: řádky, které nejde upr
 var trace_provider: Callable
 var original_code := ""            ## zvýraznění změn (oprava cizího kódu, hack)
 var history: Array[String] = []    ## historie pokusů (nejstarší první)
+var palette_enabled := true        ## paleta dílků (při hackování vypnutá – měnit jde jen pár řádků)
 var _diags: Array = []
 var _overlay: Control
 var _timer: Timer
@@ -569,7 +570,7 @@ func refresh_palette() -> void:
 		return
 	for c in _palette.get_children():
 		c.queue_free()
-	if has_template():
+	if has_template() or not palette_enabled:
 		return
 	var phase := int(flags.get("phase", 8))
 	for s in SNIPPETS:

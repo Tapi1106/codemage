@@ -13,6 +13,7 @@ var _info: Label
 var _save_button: Button
 var _summary: Label              ## „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“
 var _preview := SpellData.new()
+var _help: RichTextLabel         ## nápověda API – v prologu skrytá (princip 1: neukazuj, co hráč nezná)
 
 
 func _ready() -> void:
@@ -98,6 +99,7 @@ func _ready() -> void:
 	buttons.add_child(_info)
 
 	var help := RichTextLabel.new()
+	_help = help
 	help.custom_minimum_size = Vector2(400, 0)
 	help.bbcode_enabled = true
 	help.add_theme_stylebox_override("normal", UiTheme.parchment_style())
@@ -150,6 +152,7 @@ func open(slot := -1) -> void:
 	code_panel.language = GameState.language
 	code_panel.statement_limit = GameState.wand_statement_limit()
 	code_panel.refresh_palette()
+	_help.visible = not Tutorial.active
 	select_slot(_slot)
 	code_panel.editor.grab_focus()
 

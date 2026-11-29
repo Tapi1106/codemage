@@ -84,3 +84,10 @@ objekty blíž ke kameře než hráč. Uniformy `player_screen`/`player_depth` p
 
 ## Svitky blokují kód vybavení ve starých testech
 - `me.heal` je svitek Regionu 2; ve fázi 1 se prsten s léčením nezkompiluje (`scroll_locked`). Je to záměr (D-026).
+
+## GUT test „visí“ (prolog, hack)
+- Okna (grimoár, Předpověz) pozastavují strom a cvičný hack nastaví `Engine.time_scale = 0`. `wait_seconds`
+  pak nikdy neskončí. Řešení: v testu `process_mode = PROCESS_MODE_ALWAYS` (i pro `gut`) a `wait_physics_frames`.
+- Jednotlivý soubor: `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/x.gd -gexit`
+  (bez `-gconfig=` se načte `.gutconfig.json` a spustí všechno).
+- Výchozí obtížnost je Učeň (hack se zastaveným časem) – testy pravidel nastavují `Settings.difficulty = "kouzelnik"`.

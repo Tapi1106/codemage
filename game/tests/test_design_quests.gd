@@ -44,7 +44,7 @@ func test_every_code_quest_reference_solution_passes() -> void:
 
 func test_starter_code_does_not_pass() -> void:
 	for id in Quests.defs:
-		if not Quests.is_code_quest(id) or Quests.defs[id].type == "predict_output":
+		if not Quests.is_code_quest(id) or Quests.defs[id].type in ["predict_output", "demo", "parsons"]:
 			continue
 		var r := Quests.evaluate_def(Quests.defs[id], Quests.defs[id].starter_code)
 		assert_false(r.passed, id + ": výchozí kód nesmí projít")

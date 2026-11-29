@@ -34,3 +34,11 @@
   Hra: `Balance` + `data/balance/`, `SpellRules`, `BuildSystem`, `BalanceSim`, `Codex`, nový `Quests`, `QuestEditor`,
   `BuildEditor`, `InteractPoint`; generátor obsahu `tools/data/region1_content.py`; assety: pekař, učitel, panák,
   Oltář Sebe, zvuky `shatter`/`level_up`, glyfy ★☆✗⚠„“≤≥ ve fontu. GUT 133/133.
+
+## 2026-11-29 (DESIGN_ONBOARDING)
+- GitHub repo `Tapi1106/codemage` (soukromé), CI zelené na Linuxu i Windows (OOM fix `--parallel 4`).
+- Rozbor DESIGN_ONBOARDING.md, 14 nejasností s návrhy; uživatel potvrdil s úpravami (long, x++ + ++x, MinGW-w64).
+- cpplite test-first: UB neinicializované proměnné a nesekvencovaných změn, detekce častých chyb, trace, explainLine.
+- Editor pro začátečníky, TutorialSystem + prolog, Parsons, obtížnost, Strom Znalostí, nástěnka, export grimoáru.
+- Ladění testů: GUT čekání se zastaví při pozastaveném stromu a `time_scale = 0` → test s `process_mode = ALWAYS`
+  a čekání na fyzikální snímky místo sekund. Ve testech pravidel nastavena obtížnost Kouzelník.

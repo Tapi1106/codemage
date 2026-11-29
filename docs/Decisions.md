@@ -263,3 +263,41 @@ PLAN §3 přepsán.
 - Kouzlo je **rozbité**, když hack vede k běhové chybě (přetečení, dělení nulou), poškození ≤ 0 nebo `hit == false`.
   Boss je pak 3,5 s omráčený (`boss.json`): tříštivý zvuk, jiskry a hvězdy nad hlavou, nápis „Kouzlo rozbito!“;
   jen během omráčení ho zraní kouzla hráče, jinak je imunní (Typový štít).
+
+## D-031 – DESIGN_ONBOARDING: výuka začátečníků a dvě dějství · 2026-11-29 · přijato
+- DESIGN_ONBOARDING.md má přednost před PLAN.md a DESIGN_QUESTS_SPELLS.md. Uživatel potvrdil body 1–14
+  z rozboru (prolog na vlastní mapě u Adiny věže, krok 1 s `me.facing()` místo nevysvětleného `smer`,
+  Předpověz s výběrem i volným textem, plný žebřík jen pro hlavní pojmy R1, `if` v r1_q03 jako „seznámen“,
+  boss R1 hlídá zvládnutí proměnných, výrazů a celočíselného dělení, Arcimág −1 Hack Point a limit ×0,6,
+  pole `similar`, výzvy na nástěnce se obnovují při každém návratu do vesnice, export s `codemage_api.hpp`).
+- Přístupnost (§10) mimo velikost písma editoru → M9; lokální log playtestu je volba `Settings.playtest_log`.
+
+## D-032 – Věrnost interpretu skutečnému C++ · 2026-11-29 · přijato
+- Čtení neinicializované lokální proměnné = běhová chyba `Uninitialized` („nedefinované chování“); globální
+  proměnné jsou jako v C++ nulové. Varování při deklaraci zůstává.
+- Změna a čtení téže proměnné v jednom výrazu (`x++ + ++x`, `x + x++`) = chyba překladu `unsequenced`.
+  Kodex výslovně říká, že skutečné kompilátory to obvykle přeloží jen s varováním a výsledek je UB.
+  `&&` a `||` (pevné pořadí) se nehlásí; argumenty funkcí také ne (v C++17 jen nespecifikované pořadí).
+- `long` má ve hře 32 bitů; Kodex „Co je herní a co skutečné C++“ uvádí, že ve skutečném C++ závisí na
+  platformě (Windows 32 bitů, Linux/macOS 64 bitů). `long long` (64 bitů) přijde v M7a.
+- `print` je herní API (bool vypíše `true`), `std::cout` v M7a se bude chovat jako v C++ (`1`).
+- `char` je dostupný od fáze 1 (§14.2), `std::string` dál až od fáze 5.
+- Nová upozornění (detekce častých chyb): `empty_if`, `empty_loop`, `missing_braces` (odsazení bez `{}`).
+
+## D-033 – TutorialSystem, editor pro začátečníky a Strom Znalostí · 2026-11-29 · přijato
+- Prolog řídí autoload `Tutorial` z `data/tutorial/prologue.json` (generuje `tools/data/onboarding_content.py`);
+  každý krok má setup, trigger, repliky, nápovědu ve 2 úrovních a referenční řešení. Test `test_prologue.gd`
+  ho projde skriptovaným hráčem stejnými cestami jako člověk.
+- Zamčený kód s „okénky“ `[[…]]`: text musí odpovídat regexu z pevných úseků, jinak se změna vrátí.
+- Panel proměnných používá `RunLimits.trace` z cpplite; „Vysvětli řádek“ je `cpplite::explainLine` (šablony nad AST).
+- Pomoc po 90 s v prologu vždy, mimo prolog jen v režimu Učeň. Výchozí režim nové instalace = Učeň.
+- `KnowledgeSystem`: zvládnuto = 3 úlohy (questy nebo výzvy) s pojmem bez nápovědy 3. úrovně; Ukázka (demo) dává jen „seznámen“.
+  Strom obsahuje všech 78 pojmů obou dějství; titul „Arcimág C++“ = celý strom zvládnutý.
+
+## D-034 – 2. dějství: výjimka z „žádné platformní API“ pro CompilerBackend · 2026-11-29 · přijato (plán)
+- Jediná povolená výjimka z pravidla „jen res:// a user://, žádné platformně specifické API“: `CompilerBackend`
+  s větvemi pro OS (detekce `g++`/`clang++`, na Windows MinGW-w64 a volitelně MSVC přes vswhere), spouštění
+  přes `OS.execute_with_pipe` s časovým limitem a ukončením procesu. Vše ostatní zůstává multiplatformní.
+- Windows: začátečníkům doporučit **MinGW-w64** (instalace přes winget nebo MSYS2, průvodce krok za krokem),
+  MSVC jako volitelnou možnost. Linux: g++ z balíčkovače – hra detekuje distribuci (`/etc/os-release`)
+  a ukáže správný příkaz (apt / dnf / pacman / zypper).
