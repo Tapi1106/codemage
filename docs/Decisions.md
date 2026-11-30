@@ -456,3 +456,9 @@ PLAN §3 přepsán.
 - Rozhodnuto bez Daniela – ke kontrole: třída s předkem není ve hře agregát (C++17 dovoluje `D d{{…}, …}`), neveřejná, vícenásobná a virtuální dědičnost nejsou podporované (`not_implemented` / `unsupported`), virtuální volání z metody volané nepřímo z konstruktoru předka se rozhodne podle hotového typu.
 - Kodex: „Dědičnost a virtuální metody“, tooltipy virtual/override/protected, 4 nová vysvětlení chyb.
 
+## D-055 – M7b: přetěžování operátorů · 2026-11-30 · přijato
+- Členské i volné operátory: aritmetické, porovnávací, unární (`-`, `!`, `~`), `++`/`--` (prefix, postfix `operator++(int)`), složené přiřazení (`+=` …, jen členské), `operator[]` (jen členský), `operator=` (D-053) a `std::ostream& operator<<(std::ostream&, const T&)` pro `std::cout`. Operátor vracející referenci je lvalue (`a[1] = 9`, `++++p`). Virtuální členský operátor se rozhodne podle skutečného typu.
+- Rozhodnuto bez Daniela – ke kontrole: hra zkouší nejdřív členský operátor levého operandu a teprve když žádný nesedí, volné funkce (C++ porovnává obě skupiny najednou – rozdíl jen u nejednoznačných kombinací). `std::ostream` je jediný globální proud, do funkcí se předává hodnotou a `std::ostream&` návrat se vrací hodnotou (pro cout se chová stejně). `operator()`, `operator->` a operátory pro `std::istream` zatím nejsou (přijdou s lambdami / podle potřeby).
+- Členský operátor s více parametry je chyba `bad_operator`; chybějící operátor je `bad_operands` s nápovědou, jak ho napsat.
+- Kodex: „Přetěžování operátorů“, tooltip `operator`.
+

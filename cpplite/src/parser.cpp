@@ -169,7 +169,7 @@ private:
     }
 
     static bool isStdTypeName(const std::string& n) {
-        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr";
+        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream";
     }
 
     bool isStdTypeAhead() const {
@@ -180,7 +180,7 @@ private:
         if (!(check(TokenKind::Identifier) && cur().text == "std" && peekTok().is(TokenKind::ColonColon)))
             return false;
         const std::string& n = peekTok(2).text;
-        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr";
+        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream";
     }
 
     // Začíná na aktuální pozici jednoznačně typ? (klíčové slovo, std:: typ, známé jméno typu)

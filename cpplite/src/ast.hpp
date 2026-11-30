@@ -74,6 +74,14 @@ struct LiteralExpr : Expr {
 struct FunctionDecl;
 struct LambdaExpr;
 
+// Přetížený operátor (anotace): členská metoda operatorX nebo volná funkce operatorX.
+struct OperatorBinding {
+    FunctionDecl* fn = nullptr;
+    bool member = false;
+    std::vector<bool> byRef;   // pro členský operátor jen argumenty za objektem
+    bool postfix = false;      // a++ / a-- (skrytý argument int)
+};
+
 // Vybraný konstruktor pro inicializaci objektu (anotace). ctor == nullptr: agregát / implicitní kopie.
 struct CtorBinding {
     FunctionDecl* ctor = nullptr;
@@ -105,6 +113,7 @@ struct UnaryExpr : Expr {
     UnaryExpr(ExprKind k, SourceLoc l, Op o, ExprPtr e) : Expr(k, l), op(o), operand(std::move(e)) {}
     Op op;
     ExprPtr operand;
+    OperatorBinding opBinding;   // anotace: přetížený operátor
 };
 
 struct BinaryExpr : Expr {
@@ -112,7 +121,7 @@ struct BinaryExpr : Expr {
         : Expr(ExprKind::Binary, l), op(o), lhs(std::move(a)), rhs(std::move(b)) {}
     Op op;
     ExprPtr lhs, rhs;
-    // anotace: přetížený operátor (vlastní struktura) – zatím nepoužito
+    OperatorBinding opBinding;   // anotace: přetížený operátor (vlastní struktura)
 };
 
 struct AssignExpr : Expr {
@@ -176,6 +185,7 @@ struct IndexExpr : Expr {
     IndexExpr(SourceLoc l, ExprPtr o, ExprPtr i)
         : Expr(ExprKind::Index, l), object(std::move(o)), index(std::move(i)) {}
     ExprPtr object, index;
+    OperatorBinding opBinding;   // anotace: operator[] vlastní třídy
 };
 
 // sizeof(T) / sizeof výraz – velikost v bajtech na typické 64bitové platformě

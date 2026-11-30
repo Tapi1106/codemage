@@ -273,6 +273,13 @@
       "title_en": "= 0 without virtual",
       "how_en": "A pure virtual method must be virtual: virtual void f() = 0;"
     },
+    "bad_operator": {
+      "title_cs": "Špatný počet parametrů operátoru",
+      "how_cs": "Členský operátor má o jeden parametr méně – levým operandem je objekt sám. Operátor se dvěma parametry napiš jako volnou funkci.",
+      "codex": "operators",
+      "title_en": "Wrong number of operator parameters",
+      "how_en": "A member operator has one parameter fewer – the left operand is the object itself."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

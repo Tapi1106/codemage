@@ -69,6 +69,7 @@ TOKENS = {
     "virtual": tok("metodu přepisuje potomek; volání přes ukazatel či referenci zavolá verzi podle skutečného objektu.", "a method derived classes override; calls through a pointer or reference use the real object's version.", "inheritance"),
     "override": tok("tahle metoda přepisuje virtuální metodu předka (překladač to ohlídá).", "this method overrides a virtual base method (the compiler checks it).", "inheritance"),
     "protected": tok("člen vidí třída a její potomci, zvenku ne.", "the member is visible to the class and its descendants, not outside.", "inheritance"),
+    "operator": tok("přetížení operátoru: a + b pro vlastní typ zavolá funkci operator+.", "operator overloading: a + b on a user type calls operator+.", "operators"),
     "private": tok("omezí přístup k následujícím členům na samotnou třídu.", "limits access to the following members to the class itself.", "classes"),
     "this": tok("ukazatel na objekt, na kterém právě běží metoda.", "a pointer to the object this method is running on.", "encapsulation"),
     # herní API
@@ -210,6 +211,8 @@ MISTAKES = {
                             "Base member in the derived list", "Base members are set by the base constructor: Derived(…) : Base(…), member(…) {}"),
     "pure_not_virtual": mis("= 0 bez virtual", "Čistě virtuální metoda musí být virtual: virtual void f() = 0;", "inheritance",
                             "= 0 without virtual", "A pure virtual method must be virtual: virtual void f() = 0;"),
+    "bad_operator": mis("Špatný počet parametrů operátoru", "Členský operátor má o jeden parametr méně – levým operandem je objekt sám. Operátor se dvěma parametry napiš jako volnou funkci.", "operators",
+                        "Wrong number of operator parameters", "A member operator has one parameter fewer – the left operand is the object itself."),
     "assign_in_condition": mis("= místo ==", "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.", "comparison"),
     "empty_if": mis("Středník za if", "Smaž středník hned za if (…) – jinak podmínka neovládá nic.", "conditions"),
     "empty_loop": mis("Středník za cyklem", "Smaž středník hned za hlavičkou cyklu.", "blocks"),

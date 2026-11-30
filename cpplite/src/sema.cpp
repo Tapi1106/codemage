@@ -268,6 +268,9 @@ private:
                          CtorBinding* out = nullptr, bool copyInit = false);
     bool resolveCtor(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces, bool copyInit,
                      CtorBinding& out);
+    TypeRef resolveOperator(const std::string& sym, std::vector<ExprPtr*> operands, SourceLoc loc, OperatorBinding& out,
+                            bool memberOnly = false);
+    static bool isUserRecord(const TypeRef& t) { return t && t->kind == Type::Kind::Struct && !t->structInfo->builtin; }
     void requireDefault(const TypeRef& type, SourceLoc loc);
     bool requireConcrete(const TypeRef& type, SourceLoc loc) {
         TypeRef t = type;
@@ -399,6 +402,10 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
     else if (n == "auto") return nullptr;   // dedukuje se z inicializátoru
     else if (n == "char") {
         base = t_.charType();   // DESIGN_ONBOARDING §14.2: char už v Regionu 1
+    } else if (n == "std::ostream" || (n == "ostream" && usingStd)) {
+        base = t_.ostreamType();
+    } else if (n == "std::istream" || (n == "istream" && usingStd)) {
+        base = t_.istreamType();
     } else if (n == "std::string" || (n == "string" && usingStd)) {
         require(Feature::Strings, spec.loc);
         base = t_.stringType();
@@ -483,6 +490,8 @@ void Analyzer::registerSignature(FunctionDecl& fn) {
     } else {
         fn.returnType = resolveType(fn.returnSpec);
     }
+    // std::ostream& operator<<(…): proud je ve hře jediný globální objekt, vrací se hodnotou
+    if (fn.returnsRef && fn.returnType && fn.returnType->kind == Type::Kind::Stream) fn.returnsRef = fn.returnsConstRef = false;
     for (auto& p : fn.params) {
         p.type = resolveType(p.typeSpec, true);
         if (!p.type) {
@@ -906,6 +915,13 @@ void Analyzer::registerMethods(StructDecl& decl) {
         }
         fn.id = static_cast<int>(prog_.functionsById.size());
         prog_.functionsById.push_back(&fn);
+        if (fn.name.rfind("operator", 0) == 0 && fn.name != "operator()" && fn.params.size() > 1 &&
+            !(fn.name == "operator++" || fn.name == "operator--")) {
+            error(fn.loc, "bad_operator", {"členský " + fn.name + " má nejvýš jeden parametr – druhý operand je objekt sám (this)",
+                                           "a member " + fn.name + " has at most one parameter – the other operand is the object itself"},
+                  {"Pro dva parametry napiš volnou funkci mimo třídu.", "For two parameters, write a free function outside the class."});
+            continue;
+        }
         decl.info->methods.push_back(&fn);
         // virtuální metody: přepis metody předka se stejnou hlavičkou je také virtuální
         if (fn.isPure && !fn.isVirtual)
@@ -1013,7 +1029,7 @@ void Analyzer::checkFunctionBody(FunctionDecl& fn) {
     for (auto& p : fn.params) {
         Symbol s;
         s.type = p.type;
-        s.isRef = p.isRef && p.type->kind != Type::Kind::HostClass;
+        s.isRef = p.isRef && p.type->kind != Type::Kind::HostClass && p.type->kind != Type::Kind::Stream;
         s.isConst = p.isConst;
         if (p.name.empty()) {
             p.slot = ctx.nextSlot++;
@@ -1901,7 +1917,11 @@ TypeRef Analyzer::checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r)
             return t_.error();
         }
         if (r->isArithmetic() || r->kind == Type::Kind::String || r == t_.endlType()) return l;
-        error(b.rhs->loc, "bad_operands", {"přes cout nejde vypsat " + q(r->name), "cannot print " + q(r->name) + " with cout"});
+        if (isUserRecord(r))
+            if (TypeRef res = resolveOperator("<<", {&b.lhs, &b.rhs}, b.loc, b.opBinding)) return res;
+        error(b.rhs->loc, "bad_operands", {"přes cout nejde vypsat " + q(r->name), "cannot print " + q(r->name) + " with cout"},
+              isUserRecord(r) ? Text{"Napiš std::ostream& operator<<(std::ostream& os, const " + r->name + "& x) { return os << …; }",
+                                     "Write std::ostream& operator<<(std::ostream& os, const " + r->name + "& x)."} : Text{});
         return t_.error();
     }
     if (l == t_.istreamType() && b.op == Op::Shr) {
@@ -1923,6 +1943,15 @@ TypeRef Analyzer::checkIndex(IndexExpr& e) {
     TypeRef ot = check(*e.object);
     TypeRef it = check(*e.index);
     if (ot->isError() || it->isError()) return t_.error();
+    if (isUserRecord(ot)) {
+        if (TypeRef res = resolveOperator("[]", {&e.object, &e.index}, e.loc, e.opBinding, true)) {
+            e.lvalue = e.opBinding.fn->returnsRef;
+            e.isConst = e.opBinding.fn->returnsConstRef;
+            return res;
+        }
+        error(e.loc, "bad_index", {q(ot->name) + " nemá operator[] pro tento index", q(ot->name) + " has no operator[] for this index"});
+        return t_.error();
+    }
     if (!require(Feature::Arrays, e.loc)) return t_.error();
     if (!it->isIntegral() || it->kind == Type::Kind::Bool) {
         error(e.index->loc, "bad_index", {"index musí být celé číslo, ne " + q(it->name), "an index must be an integer, not " + q(it->name)});
@@ -2121,6 +2150,26 @@ TypeRef Analyzer::checkContainerCall(CallExpr& c, MemberExpr& m, const TypeRef& 
 TypeRef Analyzer::checkUnary(UnaryExpr& u) {
     TypeRef t = check(*u.operand);
     if (t->isError()) return t_.error();
+    if (isUserRecord(t) && u.op != Op::AddressOf) {
+        TypeRef res;
+        if (u.op == Op::PostInc || u.op == Op::PostDec) {   // a++ = operator++(int)
+            ExprPtr dummy = std::make_unique<LiteralExpr>(ExprKind::IntLit, u.loc);
+            static_cast<LiteralExpr&>(*dummy).value = Value::fromInt(0);
+            dummy->type = t_.intType();
+            res = resolveOperator(opSpelling(u.op), {&u.operand, &dummy}, u.loc, u.opBinding);
+            u.opBinding.postfix = true;
+        } else {
+            res = resolveOperator(opSpelling(u.op), {&u.operand}, u.loc, u.opBinding);
+        }
+        if (res) {
+            u.lvalue = u.opBinding.fn->returnsRef;
+            u.isConst = u.opBinding.fn->returnsConstRef;
+            return res;
+        }
+        error(u.loc, "bad_operand", {"pro " + q(t->name) + " není operátor " + q(std::string("operator") + opSpelling(u.op)),
+                                     "no " + q(std::string("operator") + opSpelling(u.op)) + " for " + q(t->name)});
+        return t_.error();
+    }
     auto bad = [&]() {
         error(u.loc, "bad_operand", {"operátor " + q(opSpelling(u.op)) + " nejde použít na " + q(t->name),
                                      "operator " + q(opSpelling(u.op)) + " cannot be applied to " + q(t->name)});
@@ -2392,6 +2441,20 @@ TypeRef Analyzer::checkBinary(BinaryExpr& b) {
         }
         return checkStream(b, l, r);
     }
+    if (isUserRecord(l) || isUserRecord(r)) {
+        if (TypeRef res = resolveOperator(opSpelling(b.op), {&b.lhs, &b.rhs}, b.loc, b.opBinding)) {
+            b.lvalue = b.opBinding.fn->returnsRef;
+            b.isConst = b.opBinding.fn->returnsConstRef;
+            return res;
+        }
+        std::string sym = opSpelling(b.op);
+        error(b.loc, "bad_operands", {"pro " + q(l->name) + " " + sym + " " + q(r->name) + " není operátor " + q("operator" + sym),
+                                      "no " + q("operator" + sym) + " for " + q(l->name) + " " + sym + " " + q(r->name)},
+              {"Napiš ho jako metodu (" + l->name + " operator" + sym + "(const " + r->name + "& o) const) nebo volnou funkci. "
+               "U const objektu musí být metoda const.",
+               "Write it as a member function or a free function. On a const object the method must be const."});
+        return t_.error();
+    }
     checkUnsequenced(b);
     return binaryResult(b.op, l, r, b.loc, true);
 }
@@ -2426,6 +2489,19 @@ TypeRef Analyzer::checkAssign(AssignExpr& a) {
         }
         a.lvalue = true;
         return target;
+    }
+    if (a.op != Op::Assign && isUserRecord(target)) {   // a += b – členský operator+=
+        OperatorBinding ob;
+        if (a.value->kind != ExprKind::InitList) check(*a.value);
+        if (TypeRef res = resolveOperator(opSpelling(a.op), {&a.target, &a.value}, a.loc, ob, true)) {
+            a.opFn = ob.fn;
+            a.argByRef = !ob.byRef.empty() && ob.byRef[0];
+            a.lvalue = ob.fn->returnsRef;
+            return res;
+        }
+        error(a.loc, "bad_operands", {q(target->name) + " nemá " + q(std::string("operator") + opSpelling(a.op)),
+                                      q(target->name) + " has no " + q(std::string("operator") + opSpelling(a.op))});
+        return t_.error();
     }
     if (a.op == Op::Assign && target->kind == Type::Kind::Struct && !target->structInfo->builtin &&
         target->structInfo->copyAssignDeleted && !target->structInfo->hasConstMember) {
@@ -2635,6 +2711,51 @@ bool Analyzer::resolveCtor(const TypeRef& type, std::vector<ExprPtr>& args, Sour
     out.ctor = ctor;
     out.byRef = call.argByRef;
     return true;
+}
+
+
+// Přetížený operátor: nejdřív členská metoda levého operandu (a.operator+(b)), pak volná funkce operator+(a, b).
+// Vrací typ výsledku, nebo nullptr, když žádná verze neexistuje / nesedí (chybu pak ohlásí volající).
+TypeRef Analyzer::resolveOperator(const std::string& sym, std::vector<ExprPtr*> operands, SourceLoc loc, OperatorBinding& out,
+                                  bool memberOnly) {
+    const std::string name = "operator" + sym;
+    Expr& first = **operands[0];
+    auto attempt = [&](std::vector<FunctionDecl*> cands, bool member) -> TypeRef {
+        if (cands.empty()) return nullptr;
+        CallExpr call(loc, nullptr);
+        for (size_t i = member ? 1 : 0; i < operands.size(); ++i) call.args.push_back(std::move(*operands[i]));
+        size_t diagBefore = diags_.size();
+        int errBefore = errors_;
+        TypeRef r = checkUserCall(call, name, cands, member ? CallTarget::UserMethod : CallTarget::User, member && first.isConst);
+        for (size_t i = member ? 1 : 0, k = 0; i < operands.size(); ++i, ++k) *operands[i] = std::move(call.args[k]);
+        if (r->isError() || !call.function) {
+            diags_.resize(diagBefore);
+            errors_ = errBefore;
+            return nullptr;
+        }
+        out.fn = call.function;
+        out.member = member;
+        out.byRef = call.argByRef;
+        return r;
+    };
+    if (isUserRecord(first.type)) {
+        std::vector<FunctionDecl*> cands;
+        bool exists = false;
+        for (const StructInfo* level = first.type->structInfo; level && !exists; level = level->base)
+            for (FunctionDecl* m : level->methods)
+                if (m->name == name && m->params.size() + 1 == operands.size()) {
+                    exists = true;
+                    if (!first.isConst || m->isConstMethod) cands.push_back(m);
+                }
+        if (TypeRef r = attempt(cands, true)) return r;
+    }
+    if (memberOnly) return nullptr;
+    std::vector<FunctionDecl*> free;
+    auto it = prog_.functionsByName.find(name);
+    if (it != prog_.functionsByName.end())
+        for (FunctionDecl* f : it->second)
+            if (!f->owner && f->params.size() == operands.size()) free.push_back(f);
+    return attempt(free, false);
 }
 
 // Inicializační seznam konstruktoru: členy (v pořadí deklarace), nebo delegace na jiný konstruktor.
@@ -3005,7 +3126,7 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
         const Param& p = best->params[i];
         if (c.args[i]->kind == ExprKind::InitList)
             checkInitList(static_cast<InitListExpr&>(*c.args[i]), p.type);
-        bool byRef = p.isRef && p.type->kind != Type::Kind::HostClass;
+        bool byRef = p.isRef && p.type->kind != Type::Kind::HostClass && p.type->kind != Type::Kind::Stream;
         if (p.isRvalueRef) {
             // T&&: jen dočasná hodnota nebo std::move(x); std::move předá adresu původního objektu
             if (c.args[i]->lvalue) {

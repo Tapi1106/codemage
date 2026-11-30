@@ -414,6 +414,7 @@ private:
     Flow execRangeFor(const RangeForStmt& r);
     Value evalContainer(const CallExpr& c);
     Address callForReference(const CallExpr& call);
+    Value callOperator(const OperatorBinding& ob, const std::vector<const Expr*>& operands, SourceLoc loc);
     Address lastRefReturn_;   // adresa z posledního return ve funkci vracející referenci
     Value evalNew(const NewExpr& n);
     void evalDelete(const DeleteExpr& d);
@@ -765,8 +766,14 @@ Address Interpreter::addressOf(const Expr& e) {
         a.path.push_back(m.fieldIndex);
         return a;
     }
-    case ExprKind::Unary: {
+    case ExprKind::Unary:
+    case ExprKind::Postfix: {
         const auto& u = static_cast<const UnaryExpr&>(e);
+        if (u.opBinding.fn && u.opBinding.fn->returnsRef) {
+            callOperator(u.opBinding, {u.operand.get()}, u.loc);
+            return lastRefReturn_;
+        }
+        if (u.opBinding.fn) break;
         if (u.op == Op::Deref) {
             Value p = eval(*u.operand);
             memory_.resolve(p.address(), u.loc);
@@ -790,7 +797,23 @@ Address Interpreter::addressOf(const Expr& e) {
         if (c.target == CallTarget::Move) return addressOf(*c.args[0]);   // std::move(x) – x jako xvalue
         break;
     }
-    case ExprKind::Index: return indexAddress(static_cast<const IndexExpr&>(e));
+    case ExprKind::Index: {
+        const auto& ix = static_cast<const IndexExpr&>(e);
+        if (ix.opBinding.fn && ix.opBinding.fn->returnsRef) {
+            callOperator(ix.opBinding, {ix.object.get(), ix.index.get()}, ix.loc);
+            return lastRefReturn_;
+        }
+        if (ix.opBinding.fn) break;
+        return indexAddress(ix);
+    }
+    case ExprKind::Binary: {
+        const auto& b = static_cast<const BinaryExpr&>(e);
+        if (b.opBinding.fn && b.opBinding.fn->returnsRef) {
+            callOperator(b.opBinding, {b.lhs.get(), b.rhs.get()}, b.loc);
+            return lastRefReturn_;
+        }
+        break;
+    }
     default: break;
     }
     // Dočasná hodnota (např. const int& x = 5) – uloží se do nového bloku.
@@ -834,6 +857,37 @@ Value Interpreter::evalNoConvert(const Expr& e) {
     if (call.target == CallTarget::User) return invokeUser(call);
     if (call.target == CallTarget::UserMethod) return evalUserMethod(call);
     return evalCall(call);
+}
+
+// Přetížený operátor: členský (objekt = první operand) nebo volná funkce. Operátor vracející referenci
+// nechá adresu v lastRefReturn_ (volající si hodnotu načte, nebo ji použije jako lvalue).
+Value Interpreter::callOperator(const OperatorBinding& ob, const std::vector<const Expr*>& operands, SourceLoc loc) {
+    const FunctionDecl& fn = *ob.fn;
+    std::vector<Value> values(fn.params.size());
+    std::vector<Address> refs(fn.params.size());
+    size_t first = ob.member ? 1 : 0;
+    for (size_t i = 0; i < fn.params.size(); ++i) {
+        size_t opIdx = i + first;
+        if (ob.postfix && opIdx >= operands.size()) { values[i] = Value::fromInt(0); continue; }   // a++ → operator++(int)
+        const Expr& arg = *operands[opIdx];
+        if (i < ob.byRef.size() && ob.byRef[i]) refs[i] = addressOf(arg);
+        else values[i] = evalInit(arg, fn.params[i].type);
+    }
+    if (!ob.member) return callUser(fn, std::move(values), std::move(refs), loc, nullptr);
+    const Expr& obj = *operands[0];
+    if (obj.lvalue) {
+        Address self = addressOf(obj);
+        const FunctionDecl* target = fn.isVirtual ? finalOverrider(fn, self, loc) : &fn;
+        return callUser(*target, std::move(values), std::move(refs), loc, &self);
+    }
+    // dočasný objekt (a + b + c): žije jen po dobu volání
+    Address self = memory_.allocate(eval(obj), false, loc);
+    Value r = callUser(fn, std::move(values), std::move(refs), loc, &self);
+    destroyAt(self, loc);
+    Value gone = memory_.resolve(self, loc);
+    memory_.release(self.block);
+    releaseValue(gone);
+    return r;
 }
 
 // Volání funkce, která vrací referenci: výsledkem je adresa (lvalue).
@@ -894,6 +948,10 @@ Value Interpreter::evalValue(const Expr& e) {
 }
 
 Value Interpreter::evalIndex(const IndexExpr& ix) {
+    if (ix.opBinding.fn) {
+        Value r = callOperator(ix.opBinding, {ix.object.get(), ix.index.get()}, ix.loc);
+        return ix.opBinding.fn->returnsRef ? load(lastRefReturn_, ix.loc) : r;
+    }
     if (ix.object->type && ix.object->type->kind == Type::Kind::Pointer) return load(indexAddress(ix), ix.loc);
     if (ix.object->type && ix.object->type->kind == Type::Kind::String) {
         Value s = eval(*ix.object);
@@ -911,6 +969,10 @@ Value Interpreter::evalIndex(const IndexExpr& ix) {
 }
 
 Value Interpreter::evalUnary(const UnaryExpr& u) {
+    if (u.opBinding.fn) {
+        Value r = callOperator(u.opBinding, {u.operand.get()}, u.loc);
+        return u.opBinding.fn->returnsRef ? load(lastRefReturn_, u.loc) : r;
+    }
     switch (u.op) {
     case Op::Neg: {
         Value v = eval(*u.operand);
@@ -1198,6 +1260,10 @@ Value Interpreter::evalStream(const BinaryExpr& b) {
 }
 
 Value Interpreter::evalBinary(const BinaryExpr& b) {
+    if (b.opBinding.fn) {
+        Value r = callOperator(b.opBinding, {b.lhs.get(), b.rhs.get()}, b.loc);
+        return b.opBinding.fn->returnsRef ? load(lastRefReturn_, b.loc) : r;
+    }
     if (b.lhs->type && b.lhs->type->kind == Type::Kind::Stream) return evalStream(b);
     if (b.op == Op::And) return Value::fromBool(eval(*b.lhs).asBool() && eval(*b.rhs).asBool());
     if (b.op == Op::Or) return Value::fromBool(eval(*b.lhs).asBool() || eval(*b.rhs).asBool());
@@ -1252,7 +1318,7 @@ Value Interpreter::evalAssign(const AssignExpr& a) {
             return ch;
         }
     }
-    if (a.op == Op::Assign && a.opFn) {   // uživatelský operator=
+    if (a.opFn) {   // uživatelský operator= / operator+= …
         Address self = addressOf(*a.target);
         std::vector<Value> values(1);
         std::vector<Address> refs(1);

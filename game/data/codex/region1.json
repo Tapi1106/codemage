@@ -211,6 +211,15 @@
       "note_key": "codex.inheritance.note"
     },
     {
+      "id": "operators",
+      "title_key": "codex.operators.title",
+      "text_key": "codex.operators.text",
+      "example": "struct V {\n    int x, y;\n    V operator+(const V& o) const { return {x + o.x, y + o.y}; }\n    bool operator==(const V& o) const { return x == o.x && y == o.y; }\n};\nstd::ostream& operator<<(std::ostream& os, const V& v) {\n    return os << \"(\" << v.x << \", \" << v.y << \")\";\n}",
+      "mistake_key": "codex.operators.mistake",
+      "quests": [],
+      "note_key": "codex.operators.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

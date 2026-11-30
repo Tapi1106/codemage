@@ -18,7 +18,9 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-052:** konstruktory, inicializační seznamy, delegace, explicit, = default/= delete. Testy cpplite 365/365, GUT 160/160.
 - **D-053:** destruktory, kopírovací a přesouvací konstruktor a operator= (pravidlo 0/3/5), T&&, emplace_back. Testy cpplite 371/371, GUT 160/160.
 - **D-054:** dědičnost, virtual/override, abstraktní třídy, virtuální destruktor. Testy cpplite 377/377, GUT 160/160.
-- **Další krok M7b:** přetěžování operátorů, šablony, lambdy, STL a výjimky podle plánu.
+- **D-055:** přetěžování operátorů (členské i volné, operator<<, [], ++/--). Testy cpplite 381/381, GUT 160/160.
+- **Otevřené (ráno):** commity od D-054 nejsou pushnuté (vypršelo oprávnění spouštět skript na Windows) – pushni `git push` v E:\codemage a zkontroluj CI; CI pro D-053 doběhlo jen zčásti (bylo zelené D-052).
+- **Další krok M7b:** šablony, lambdy, STL a výjimky podle plánu.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo
