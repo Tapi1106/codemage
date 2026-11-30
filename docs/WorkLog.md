@@ -138,3 +138,5 @@
 - D-098 (M9): grafický průchod krokováním v Regionu 3 odhalil oříznuté ovládání úkolu v okně 1280 × 720. Po opravě je vidět zadání, editor, krokování, výsledky i tlačítka. Cílené GUT testy regionu, nativních úloh a kouzel 29/29.
 
 - D-099 (M9): generátor aplikoval vyhlazení okrajů i na tři starší skladby. Ověřeno šest hudebních WAVů, bez přebuzených vzorků a bez skoku na hranici smyčky. Měření Golemovy arény při 1280 × 720, RX 7800 XT, Vulkan bez VSync, 8 608 snímků a 14 seslání za 6 s: p95 0,85 ms, p99 1,05 ms.
+
+- Souhrnná kontrola M9 po D-097 na Windows: cpplite 411/411, GUT 258 úspěšných a jeden přeskočený kvůli nedostupnému nativnímu sanitizeru. Po úpravě rozložení prošlo dalších 29 cílených testů. Linkování GDExtension na Windows proběhlo po skončení běžícího GUT, postup je v Troubleshooting.

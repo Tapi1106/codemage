@@ -95,3 +95,7 @@ objekty blíž ke kameře než hráč. Uniformy `player_screen`/`player_depth` p
 ## MSVC narazí na nativní zásobník při testu hluboké rekurze
 - V M7b po přidání metod selhal test nekonečné rekurze v MSVC dřív, než interpret dosáhl vlastního limitu.
 - Stav a dočasné hodnoty různých variant volání patří do jejich pomocných funkcí, aby společná větev opakovaná při rekurzi měla malý zásobník. Po změně vyhodnocování vždy ověř testy nekonečné rekurze volné funkce i metody ve Windows CI (D-047).
+
+## Windows hlásí při linkování GDExtension `Permission denied`
+
+Pokud chyba ukazuje na `game/bin/libcpplite.windows.template_debug.x86_64.dll`, běžící Godot může mít tuto DLL načtenou. Počkej na konec GUT nebo zavři hru a editor Godotu. Potom zopakuj sestavení GDExtension. Ověřeno při souběhu lokálního GUT a kompilace přes MinGW.

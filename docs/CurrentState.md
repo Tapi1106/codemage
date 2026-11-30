@@ -62,6 +62,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-097:** cpplite vytváří `std::set` a `std::map` z rozsahu iterátorů nebo ukazatelů na prvky téhož typu. Doplněn příklad v Kodexu.
 - **D-098:** Okno úkolu se přizpůsobí velikosti okna. Prázdná diagnostika nezabírá místo v editoru. Krokování ověřeno graficky při 1280 × 720.
 - **D-099:** Hudební smyčky začínají a končí nulovým vzorkem. Orientační měření arény Lavinového Golema při 1280 × 720 má na místním RX 7800 XT p95 pod 1 ms.
+- **Testy M9:** cpplite 411/411 na Windows. Sada GUT po D-097 má 258 úspěšných testů a jeden přeskočený test nativního sanitizeru, který místní MinGW nepodporuje. D-098 ověřeno graficky a cílenými testy, D-099 kontrolou zvukových dat.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -101,7 +102,6 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 ## Neověřeno / chybí
 - Playtest prologu a R1 s 3–5 neprogramátory (DESIGN_ONBOARDING §12) – ručně
 - Ruční ověření přístupnosti s hráči – M9.
-- Celý běh GUT najednou trvá dlouho (prolog + region); spouštět po souborech s `-gconfig=` (Troubleshooting)
 - Ruční playtest DESIGN změn (vyvážení je ověřené simulací) včetně krokování kódu.
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Ruční ověření fyzického gamepadu

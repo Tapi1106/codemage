@@ -702,4 +702,5 @@ PLAN §3 přepsán.
 
 ## D-099 – M9: konce hudebních smyček a měření arény · 2026-11-30 · přijato
 - Každá hudební stopa má na začátku a konci 12ms náběh nebo doběh, aby na hranici smyčky nevznikl skok mezi vzorky.
+- Vyhodnocení poslechem je součástí ručního playtestu.
 - Měření zatížení používá vykreslené snímky v aréně Lavinového Golema se stejným nastavením jako předchozí měření, tentokrát při opakovaném sesílání. Výsledek platí pro místní hardware.
