@@ -97,7 +97,7 @@ static func _version_of(c: Dictionary) -> String:
 	var out: Array = []
 	if OS.execute(c.path, ["--version"], out, true) != 0 or out.is_empty():
 		return ""
-	return str(out[0]).strip_edges().split("\n")[0]
+	return str(out[0]).strip_edges().split("\n")[0].strip_edges()   # Windows: konec řádku \r\n
 
 
 ## Zkušební překlad programu s <iostream>: kompilátor opravdu funguje včetně standardní knihovny.

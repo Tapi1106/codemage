@@ -71,6 +71,7 @@ func test_quest_editor_file_tabs() -> void:
 	q.starter_code = CompilerBackend.join_files({"main.cpp": "int main() {}\n", "soucet.h": "int soucet(int a, int b);\n"})
 	ed._open(q, "Test", "", q.starter_code)
 	assert_true(ed.code_panel.native)
+	assert_false(ed.code_panel.palette_enabled, "dílky 1. dějství (print, výstřel) se u skutečného C++ nenabízejí")
 	assert_eq(ed.code_panel.get_code(), "int main() {}\n")
 	assert_true(ed.select_file("soucet.h"))
 	assert_eq(ed.code_panel.get_code(), "int soucet(int a, int b);\n")

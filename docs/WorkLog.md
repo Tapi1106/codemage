@@ -98,3 +98,4 @@
 - D-073: M10 část 2 – rozbor chyb g++/clang/MSVC s českým vysvětlením, quest typu `native` (projekt z více souborů, záložky, konzole). CI D-072: Linux zelený, na Windows selhal MSVC (přepínače) a starý clang s novým VS – opraveno. GUT 207/207.
 - D-074: Brána Překladače (11 questů typu native, 5 postav, zkouška programem), opravy záložek, dialogu, uvozovek g++ a duplicit v Kodexu. CI D-073: Windows zelené (MSVC opraven), Linux selhal na uvozovkách ‘’ – opraveno. GUT 212/212.
 - D-075: výběr kompilátoru v nastavení, překlad ve vlákně, odevzdání bez druhého překladu. **M10 dokončeno.** GUT 214/214. CI D-074 zelené na Linuxu i Windows.
+- D-076: ruční kontrola M10 na Danielově PC – MSYS2 g++ 15.2 nalezen, 26/26 testů M10 prošlo, screenshoty okna questu; opravy palety dílků, nadpisu chyby linkeru a verze s \r.

@@ -589,3 +589,8 @@ PLAN §3 přepsán.
 - Okno questu typu `native` překládá a testuje ve vlákně (`run_tests_async`, stav „Překládám a spouštím testy…“, tlačítka se zatím zablokují) – hra nezamrzne. Odevzdání kódu, který právě prošel testy, už znovu nepřekládá (`Quests.submit_result`).
 - CI D-074 celé zelené, GUT na Windows po úklidu vctip.exe trvá zase ~11 minut. **M10 dokončeno** (akceptační kritérium: program se vstupem přeložený a ověřený testy na Linuxu i Windows – v CI s g++, clang++, MinGW a MSVC).
 
+## D-076 – M10: ruční kontrola na Danielově PC (Windows) · 2026-11-30 · přijato
+- Na Danielově PC (Windows, Godot 4.7.2, GDExtension z CI) hra našla MSYS2 g++ 15.2 (`C:\msys64\ucrt64\bin\g++.exe`) a všech 26 testů M10 prošlo včetně celého průchodu Bránou Překladače se skutečným překladem. Visual Studio ani clang tam nejsou.
+- Screenshoty okna questu (nástroj `game/tools/m10_shots.gd`, v CI se nespouští – otevírá okno hry): záložky souborů, hláška linkeru s českým vysvětlením a úspěšné testy fungují. Nalezeno a opraveno: v editoru skutečného C++ se nabízely dílky 1. dějství (`print`, `výstřel`), které do C++ nepatří – u questů `native` je paleta vypnutá; u chyb jen z linkeru nadpis říká „Překlad prošel, ale linker nesestavil program“ místo „Kód se nezkompiloval“; verze kompilátoru na Windows měla na konci `\r`.
+- Poznámka pro příští kontroly: screenshoty otevírají okno hry na ploše – spouštět jen po domluvě s Danielem, ne během jeho práce.
+

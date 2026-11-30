@@ -276,6 +276,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 				if not lines[i].contains("[EDIT]"):
 					code_panel.locked_lines.append(i)
 		code_panel.native = q.type == "native"
+		code_panel.palette_enabled = not code_panel.native   # dílky 1. dějství (print, výstřel) do skutečného C++ nepatří
 		_file_tabs.visible = code_panel.native
 		if code_panel.native:
 			_open_native_files(code)
@@ -493,7 +494,8 @@ func _offer_timed_help() -> void:
 func format_results(r: Dictionary) -> String:
 	var lines: Array[String] = []
 	if not r.compile_errors.is_empty():
-		lines.append("[color=#7a1f2b][b]Kód se nezkompiloval:[/b][/color]")
+		var linker_only: bool = r.compile_errors.all(func(d): return d.get("stage", "") == "linker")
+		lines.append("[color=#7a1f2b][b]%s[/b][/color]" % ("Překlad prošel, ale linker nesestavil program:" if linker_only else "Kód se nezkompiloval:"))
 		for d in r.compile_errors:
 			lines.append(_diag_line(d))
 	if not r.get("warnings", []).is_empty():
