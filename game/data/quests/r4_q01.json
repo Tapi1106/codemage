@@ -1,0 +1,52 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q01",
+  "type": "predict_output",
+  "giver": "librarian",
+  "features_required": [
+    "references"
+  ],
+  "concepts": [
+    "references",
+    "functions"
+  ],
+  "code": "void zdvoj(int x) {\n    x *= 2;\n}\n\nvoid zdvojRef(int& x) {\n    x *= 2;\n}\n\nvoid hadej() {\n    int a = 3;\n    zdvoj(a);\n    print(a);\n    zdvojRef(a);\n    print(a);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "6\n12",
+    "3\n6",
+    "3\n3",
+    "6\n6"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "3\n6\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:references"
+    ]
+  },
+  "prerequisites": [
+    "r4_d1"
+  ],
+  "solution": "3\n6",
+  "title_key": "quest.r4_q01.title",
+  "story_key": "quest.r4_q01.story",
+  "hints": [
+    "hint.r4_q01.1",
+    "hint.r4_q01.2",
+    "hint.r4_q01.3"
+  ],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

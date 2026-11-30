@@ -1,0 +1,19 @@
+{
+  "id": "r4_odkaz",
+  "name": "Kopie kletby",
+  "source": "r4_odkaz.cpp",
+  "entry": "odkaz",
+  "phase": 4,
+  "features": [
+    "references"
+  ],
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.2,
+    "element": 1,
+    "scale": 1.6
+  },
+  "hint": "oslab má poškození vynulovat, ale dostane jen kopii. Co když parametr předáš referencí (&)?",
+  "codex": "references"
+}

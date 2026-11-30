@@ -1,0 +1,45 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q05",
+  "type": "fill_blanks",
+  "giver": "scribe",
+  "concepts": [
+    "namespace",
+    "scope"
+  ],
+  "signature": "int sbirka()",
+  "entry": "sbirka",
+  "starter_code": "namespace archiv {\n    int svazky() { return 40; }\n}\n\nnamespace sklad {\n    int svazky() { return 2; }\n}\n\nint sbirka() {\n    return ____::svazky() + ____::svazky();\n}\n",
+  "tests": [
+    {
+      "args": [],
+      "expect": 42,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15,
+    "unlocks": [
+      "codex:namespace"
+    ]
+  },
+  "prerequisites": [
+    "r4_q04"
+  ],
+  "solution": "namespace archiv {\n    int svazky() { return 40; }\n}\n\nnamespace sklad {\n    int svazky() { return 2; }\n}\n\nint sbirka() {\n    return archiv::svazky() + sklad::svazky();\n}\n",
+  "title_key": "quest.r4_q05.title",
+  "story_key": "quest.r4_q05.story",
+  "hints": [
+    "hint.r4_q05.1",
+    "hint.r4_q05.2",
+    "hint.r4_q05.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

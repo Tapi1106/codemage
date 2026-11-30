@@ -1,0 +1,67 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q03",
+  "type": "fix_bug",
+  "giver": "scribe",
+  "features_required": [
+    "references"
+  ],
+  "concepts": [
+    "references",
+    "functions"
+  ],
+  "signature": "int zkouska(int x, int y)",
+  "entry": "zkouska",
+  "starter_code": "void vymen(int a, int b) {\n    int pom = a;\n    a = b;\n    b = pom;\n}\n\nint zkouska(int x, int y) {\n    vymen(x, y);\n    return x * 10 + y;\n}\n",
+  "constraints": {
+    "max_changes": 2,
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        1,
+        2
+      ],
+      "expect": 21,
+      "visible": true
+    },
+    {
+      "args": [
+        7,
+        3
+      ],
+      "expect": 37,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        5
+      ],
+      "expect": 55,
+      "visible": false,
+      "category": "stejné hodnoty"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r4_q01"
+  ],
+  "solution": "void vymen(int& a, int& b) {\n    int pom = a;\n    a = b;\n    b = pom;\n}\n\nint zkouska(int x, int y) {\n    vymen(x, y);\n    return x * 10 + y;\n}\n",
+  "title_key": "quest.r4_q03.title",
+  "story_key": "quest.r4_q03.story",
+  "hints": [
+    "hint.r4_q03.1",
+    "hint.r4_q03.2",
+    "hint.r4_q03.3"
+  ],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

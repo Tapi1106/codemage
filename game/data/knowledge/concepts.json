@@ -104,6 +104,11 @@
       "loops",
       "nested_loops",
       "algorithms_basic"
+    ],
+    "r4_boss": [
+      "functions",
+      "references",
+      "recursion"
     ]
   },
   "concepts": [

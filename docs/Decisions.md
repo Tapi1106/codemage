@@ -519,3 +519,10 @@ PLAN §3 přepsán.
 - Boss **Lavinový Golem**: `r3_lavina` (cyklus, který neproběhne), `r3_valouny` (nekonečná smyčka – hra ji zastaví limitem kroků a kouzlo se rozpadne), `r3_otresy` (vnořený cyklus); porážka odemkne fázi 4.
 - Oprava: hack questy se překládají s fází questu (`flags_for`), ne jen s fází hráče – jinak cvičný hack s cyklem nešel ověřit.
 - Rozhodnuto bez Daniela – ke kontrole: Golem používá sprite běžného golema zvětšený 1,6×; postavy sdílejí sprity; hudba lesa (vlastní horská hudba patří do M9).
+
+## D-066 – M8: Region 4 „Město Funkcí“ · 2026-11-30 · přijato
+- `tools/data/region4_content.py`: 15 questů pro vlastní funkce, parametry hodnotou a referencí, výchozí parametry, přetěžování, scope, namespace a rekurzi (faktoriál, chybějící základní případ, Hanojská věž); hlavní quest `r4_main` (knihovnice Lexa), boss `r4_boss`. Kodex: funkce, reference, výchozí parametry, přetěžování, scope, namespace, rekurze. Deníkový quest „Kouzlo bez magie“ (r4_program) zůstává bez zadavatele.
+- Mapa `city.txt` z generátoru (hradby, ulice, náměstí se studnou, cechy, Velká knihovna), postavy knihovnice, písař, alchymistka, posel, architekt (znaky mapy: pomlčka, lomítko, hranatá závorka, zpětné lomítko, obrácený apostrof). Z hor vede cesta do města až po porážce Golema. Aréna `boss_r4.tscn` (síň s pilíři).
+- Boss **Archivář**: `r4_katalog` (rekurze – menší argument), `r4_odkaz` (kopie místo reference – přidej &), `r4_pretizeni` (přetížení – zavolej verzi s double); porážka odemkne fázi 5.
+- Věrnost C++: char/bool → int je teď integrální povýšení a vyhrává nad převodem na double (`vaz('a')` volá `vaz(int)`, ověřeno g++; dřív hra volala double). Nový test v cpplite.
+- Rozhodnuto bez Daniela – ke kontrole: vlastní reference (`int&`) jsou podle plánu až fáze 6, ale Region 4 je učí u parametrů – questy a kouzlo bosse si je zapínají přes `features_required` / `features` (stejně jako r1_q03 podmínky). Archivář zatím používá sprite Strážce Typů; hudba vesnice.

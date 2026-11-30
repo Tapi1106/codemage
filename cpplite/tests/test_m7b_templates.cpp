@@ -120,4 +120,9 @@ TEST_CASE("scalar brace initialization T{} and T{x}") {
     CHECK(hasCode(compileErrors("int test() { return int{2.5}; }"), "narrowing_braces"));
 }
 
+TEST_CASE("char argument prefers int overload over double (integral promotion)") {
+    CHECK(runOk("int vaz(int x) { return 1; } int vaz(double x) { return 2; } int test() { return vaz('a') * 100 + vaz(3) * 10 + vaz(3.0); }")
+              .returnValue.asInt() == 112);
+}
+
 } // TEST_SUITE

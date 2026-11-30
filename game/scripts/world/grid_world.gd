@@ -53,7 +53,9 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# Region 2 (Les Podmínek): postava|klíč dialogu
 	"i": "npc_knight|ranger", "(": "npc_monk|hermit", ")": "npc_smith|woodcutter", "{": "npc_villager|herbalist", "}": "npc_guard|scout",
 	# Region 3 (Smyčkové hory)
-	"?": "npc_monk|sage", "<": "npc_smith|miner", ">": "npc_villager|shepherd", ";": "npc_knight|builder", ":": "npc_guard|pass_guard"}
+	"?": "npc_monk|sage", "<": "npc_smith|miner", ">": "npc_villager|shepherd", ";": "npc_knight|builder", ":": "npc_guard|pass_guard",
+	# Region 4 (Město Funkcí)
+	"-": "npc_teacher|librarian", "/": "npc_monk|scribe", "[": "npc_baker|alchemist", "\\": "npc_guard|messenger", "`": "npc_smith|architect"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO

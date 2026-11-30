@@ -1,0 +1,78 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q09",
+  "type": "write_function",
+  "giver": "messenger",
+  "concepts": [
+    "recursion",
+    "functions"
+  ],
+  "signature": "int faktorial(int n)",
+  "entry": "faktorial",
+  "starter_code": "int faktorial(int n) {\n    // n! = n · (n-1) · … · 1,  0! = 1 – napiš ho rekurzí (funkce volá sama sebe)\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 120,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "0! = 1"
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "1! = 1"
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 3628800,
+      "visible": false,
+      "category": "velké číslo"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25
+  },
+  "stars": {
+    "statements_le": 3,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r4_q02"
+  ],
+  "solution": "int faktorial(int n) {\n    if (n <= 1) return 1;\n    return n * faktorial(n - 1);\n}\n",
+  "title_key": "quest.r4_q09.title",
+  "story_key": "quest.r4_q09.story",
+  "hints": [
+    "hint.r4_q09.1",
+    "hint.r4_q09.2",
+    "hint.r4_q09.3"
+  ],
+  "features_required": []
+}

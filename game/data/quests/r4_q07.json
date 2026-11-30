@@ -1,0 +1,70 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q07",
+  "type": "write_function",
+  "giver": "alchemist",
+  "concepts": [
+    "overloading",
+    "functions"
+  ],
+  "signature": "double recept(double r, int a, int b)",
+  "entry": "recept",
+  "starter_code": "// napiš dvě funkce stejného jména objem:\n//   double objem(double r)   – kulatá baňka: 3 * r * r\n//   int objem(int a, int b)  – hranatá lahev: a * b\n\ndouble recept(double r, int a, int b) {\n    return objem(r) + objem(a, b);\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        1.0,
+        2,
+        3
+      ],
+      "expect": 9.0,
+      "visible": true
+    },
+    {
+      "args": [
+        2.0,
+        1,
+        1
+      ],
+      "expect": 13.0,
+      "visible": true
+    },
+    {
+      "args": [
+        0.5,
+        4,
+        5
+      ],
+      "expect": 20.75,
+      "visible": false,
+      "category": "malá baňka"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:overloading"
+    ]
+  },
+  "prerequisites": [
+    "r4_q06"
+  ],
+  "solution": "double objem(double r) {\n    return 3 * r * r;\n}\n\nint objem(int a, int b) {\n    return a * b;\n}\n\ndouble recept(double r, int a, int b) {\n    return objem(r) + objem(a, b);\n}\n",
+  "title_key": "quest.r4_q07.title",
+  "story_key": "quest.r4_q07.story",
+  "hints": [
+    "hint.r4_q07.1",
+    "hint.r4_q07.2",
+    "hint.r4_q07.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

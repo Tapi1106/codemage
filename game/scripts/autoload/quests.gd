@@ -85,7 +85,7 @@ func available(id: String) -> bool:
 		return false
 	var region := int(defs[id].get("region", 1))
 	var main_id := "r%d_main" % region
-	if region != 1 and not defs.has(main_id):
+	if region != 1 and (not defs.has(main_id) or not defs[id].has("giver")):   # deníkové questy (r4_program)
 		return GameState.region == region and GameState.language_phase >= int(defs[id].get("phase", 1))
 	return state(main_id) != "inactive"
 

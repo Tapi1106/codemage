@@ -1,0 +1,49 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q04",
+  "type": "predict_output",
+  "giver": "scribe",
+  "concepts": [
+    "scope"
+  ],
+  "code": "void inkoust() {\n    int kapky = 5;\n    {\n        int kapky = 2;\n        kapky++;\n        print(kapky);\n    }\n    print(kapky);\n}\n",
+  "entry": "inkoust",
+  "choices": [
+    "3\n3",
+    "3\n5",
+    "6\n5",
+    "3\n6"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "3\n5\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:scope"
+    ]
+  },
+  "prerequisites": [
+    "r4_q03"
+  ],
+  "solution": "3\n5",
+  "title_key": "quest.r4_q04.title",
+  "story_key": "quest.r4_q04.story",
+  "hints": [
+    "hint.r4_q04.1",
+    "hint.r4_q04.2",
+    "hint.r4_q04.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

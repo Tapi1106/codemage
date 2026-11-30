@@ -157,9 +157,12 @@ int conversionCost(const TypeRef& from, const TypeRef& to) {
     // starý enum (bez class) se implicitně převádí na celé číslo, opačně ne – jako v C++
     if (from->kind == K::Enum && from->enumInfo && !from->enumInfo->scoped && to->isArithmetic() && to->kind != K::Bool) return 2;
     if (from->isArithmetic() && to->isArithmetic()) {
+        // char/bool -> int je integrální povýšení (C++ [conv.prom]) – vyhrává nad převodem na double: f('a') zavolá f(int)
+        bool smallInt = from->kind == K::Char || from->kind == K::Bool;
+        if (smallInt && to->kind == K::Int) return 1;
         // int -> double je „povýšení“, double -> int zužující konverze.
         if (from->kind == K::Double && to->kind != K::Double) return 3;
-        if (to->kind == K::Double) return 1;
+        if (to->kind == K::Double) return smallInt ? 2 : 1;
         return 2;
     }
     if (from->kind == K::Null && to->kind == K::Pointer) return 1;

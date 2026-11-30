@@ -220,3 +220,74 @@ hint.r3_q12.2,"Cyklus neproběhne, když podmínka neplatí hned na začátku.",
 hint.r3_q12.3,for (int i = 0; i < 0; i++),for (int i = 0; i < 0; i++)
 quest.r3_boss.title,Zkouška: Lavinový Golem,Trial: The Avalanche Golem
 quest.r3_boss.story,"Golem valí kameny v cyklech. Rozbij jeho kouzla (F): ať cyklus neproběhne, nebo ho zacykli donekonečna – hra nekonečnou smyčku zastaví a kouzlo se rozpadne.","The Golem rolls stones in loops. Break its spells (F): make a loop not run at all, or make it endless – the game stops an infinite loop and the spell falls apart."
+quest.r4_main.title,Archivář,The Archivist
+quest.r4_main.story,Knihovnice Lexa spravuje Velkou knihovnu Města Funkcí. Archivář v ní uzavřel všechna kouzla do nekonečných katalogů. Nauč se skládat kouzla z menších kouzel – funkcí – a pomoz cechům města.,Librarian Lexa keeps the Great Library of the City of Functions. The Archivist has locked every spell in endless catalogues. Learn to build spells from smaller spells – functions – and help the city's guilds.
+quest.r4_d1.title,Ukázka: vlastní funkce,Demo: your own functions
+quest.r4_d1.story,"Lexa ti ukáže, jak se kouzlo skládá z menších kouzel. Spusť ukázku a v panelu proměnných sleduj, jak každé volání dostane vlastní x.",Lexa shows how a spell is built from smaller spells. Run the demo and watch each call get its own x.
+quest.r4_q01.title,"Předpověz: kopie, nebo originál?",Predict: copy or original?
+quest.r4_q01.story,"Dvě skoro stejná kouzla – jedno dostane kopii čísla, druhé odkaz (&) na originál. Co se vypíše?","Two almost identical spells – one gets a copy, the other a reference (&) to the original. What is printed?"
+hint.r4_q01.1,Kodex: Parametry hodnotou a referencí.,Codex: Parameters by value and by reference.
+hint.r4_q01.2,int x dostane kopii – změna kopie originál nezmění.,int x gets a copy – changing it leaves the original.
+hint.r4_q01.3,int& x je jiné jméno pro a.,int& x is another name for a.
+quest.r4_q02.title,Napiš: nejtlustší svazek,Write: the thickest volume
+quest.r4_q02.story,"Lexa hledá nejtlustší ze tří svazků. Funkce vetsi už existuje – použij ji, není třeba psát další if.","Lexa looks for the thickest of three volumes. The function vetsi exists – use it, no extra if needed."
+hint.r4_q02.1,Kodex: Funkce.,Codex: Functions.
+hint.r4_q02.2,Větší z a a b porovnej s c.,Compare the larger of a and b with c.
+hint.r4_q02.3,"return vetsi(vetsi(a, b), c);","return vetsi(vetsi(a, b), c);"
+quest.r4_q03.title,Oprav: přehozené stránky,Fix: swapped pages
+quest.r4_q03.story,"Písař má prohodit dvě stránky, ale funkce vymen nic neprohodí – po návratu je všechno při starém. Proč? Oprav jen hlavičku funkce.","The scribe must swap two pages, but vymen swaps nothing. Why? Fix only the function header."
+hint.r4_q03.1,Kodex: Parametry referencí.,Codex: Reference parameters.
+hint.r4_q03.2,vymen dostane kopie x a y a prohodí jen ty kopie.,vymen gets copies of x and y and swaps only the copies.
+hint.r4_q03.3,"void vymen(int& a, int& b)","void vymen(int& a, int& b)"
+quest.r4_q04.title,Předpověz: dva kalamáře,Predict: two inkwells
+quest.r4_q04.story,Uvnitř bloku { } vznikne nová proměnná se stejným jménem. Co se vypíše?,A new variable with the same name appears inside the block { }. What is printed?
+hint.r4_q04.1,Kodex: Rozsah platnosti.,Codex: Scope.
+hint.r4_q04.2,Vnitřní kapky zakryje vnější jen do konce bloku.,The inner kapky hides the outer one only until the block ends.
+hint.r4_q04.3,Za } už platí původní kapky = 5.,After } the original kapky = 5 is back.
+quest.r4_q05.title,Doplň: dva katalogy,Fill in: two catalogues
+quest.r4_q05.story,Archiv i sklad mají funkci svazky(). Spočítej svazky v obou – doplň jména jmenných prostorů.,Both the archive and the storeroom have a function svazky(). Count both – fill in the namespace names.
+hint.r4_q05.1,Kodex: namespace.,Codex: namespace.
+hint.r4_q05.2,"Stejně jako std::cout – jmenný prostor, dvě dvojtečky, jméno.","Like std::cout – namespace, two colons, name."
+hint.r4_q05.3,archiv::svazky() + sklad::svazky(),archiv::svazky() + sklad::svazky()
+quest.r4_q06.title,Doplň: sleva navíc,Fill in: an optional discount
+quest.r4_q06.story,"Alchymistka většinou slevu nedává. Doplň výchozí hodnotu parametru sleva, aby šlo volat cena(3) i cena(2, 5).","The alchemist usually gives no discount. Give sleva a default value so both cena(3) and cena(2, 5) work."
+hint.r4_q06.1,Kodex: Výchozí parametry.,Codex: Default parameters.
+hint.r4_q06.2,"Když argument chybí, použije se hodnota za = v hlavičce.","If the argument is missing, the value after = is used."
+hint.r4_q06.3,int sleva = 0,int sleva = 0
+quest.r4_q07.title,Napiš: baňky a lahve,Write: flasks and bottles
+quest.r4_q07.story,"Kulatá baňka má objem 3·r·r, hranatá lahev a·b. Napiš dvě funkce se stejným jménem objem – překladač podle argumentů pozná, kterou zavolat.","A round flask holds 3·r·r, a square bottle a·b. Write two functions both named objem – the compiler picks by the arguments."
+hint.r4_q07.1,Kodex: Přetěžování funkcí.,Codex: Function overloading.
+hint.r4_q07.2,"Stejné jméno, jiné parametry: (double r) a (int a, int b).","Same name, different parameters."
+hint.r4_q07.3,double objem(double r) { return 3 * r * r; },double objem(double r) { return 3 * r * r; }
+quest.r4_q08.title,Předpověz: která váha?,Predict: which scale?
+quest.r4_q08.story,"Alchymistka má dvě váhy – pro celá a pro desetinná čísla. Kterou použije pro 3, 3.0 a znak 'a'?","The alchemist has two scales – for whole and decimal numbers. Which one for 3, 3.0 and 'a'?"
+hint.r4_q08.1,Kodex: Přetěžování funkcí.,Codex: Function overloading.
+hint.r4_q08.2,Vybere se nejbližší typ. 3.0 je double.,The closest type wins. 3.0 is a double.
+hint.r4_q08.3,char se snadno povýší na int.,A char promotes to int easily.
+quest.r4_q09.title,Napiš: poselská štafeta,Write: the messenger relay
+quest.r4_q09.story,"Posel předává zprávu: každý posel ji pošle dalšímu, až poslední odpoví. Faktoriál funguje stejně – n! = n · (n-1)!. Napiš ho tak, aby funkce volala sama sebe.",Each messenger passes the message on until the last one answers. Factorial works the same: n! = n · (n-1)!. Make the function call itself.
+hint.r4_q09.1,Kodex: Rekurze.,Codex: Recursion.
+hint.r4_q09.2,Rekurze potřebuje konec (základní případ) a krok blíž ke konci.,Recursion needs an end (base case) and a step towards it.
+hint.r4_q09.3,if (n <= 1) return 1;  return n * faktorial(n - 1);,if (n <= 1) return 1;  return n * faktorial(n - 1);
+quest.r4_q10.title,"Oprav: posel, který nepřestane",Fix: the messenger who never stops
+quest.r4_q10.story,Posílání zpráv nikdy neskončí – kouzlo spadne na příliš hlubokou rekurzi. Co rekurzi chybí?,The relay never ends – the spell crashes with too deep recursion. What is the recursion missing?
+hint.r4_q10.1,Kodex: Rekurze.,Codex: Recursion.
+hint.r4_q10.2,Bez základního případu volá funkce sama sebe donekonečna.,Without a base case the function calls itself forever.
+hint.r4_q10.3,if (n <= 0) return 0;,if (n <= 0) return 0;
+quest.r4_q11.title,Napiš: Hanojská věž,Write: the Tower of Hanoi
+quest.r4_q11.story,Architekt přestavuje věž z n kamenů na jiné místo – vždy jen jeden kámen a nikdy větší na menší. Kolik přesunů to dá? Rozděl úlohu na menší stejnou úlohu.,"The architect moves a tower of n stones – one at a time, never larger on smaller. How many moves? Split the task into a smaller identical task."
+hint.r4_q11.1,Kodex: Rekurze.,Codex: Recursion.
+hint.r4_q11.2,"Přesunout n kamenů = přesunout n-1, pak 1, pak zase n-1 – dvakrát stejná menší úloha.","Moving n = moving n-1, then 1, then n-1 again – the same smaller task twice."
+hint.r4_q11.3,return 2 * hanoj(n - 1) + 1;,return 2 * hanoj(n - 1) + 1;
+quest.r4_q12.title,Uprav: ubývající cihly,Modify: dwindling bricks
+quest.r4_q12.story,"Architekt staví a cihly ubývají – jenže podle kouzla mu jich pořád zbývá stejně. Uprav funkci pouzij, ať mění skutečnou zásobu.",The architect builds and bricks run out – but the spell says he still has all of them. Make pouzij change the real stock.
+hint.r4_q12.1,Kodex: Parametry referencí.,Codex: Reference parameters.
+hint.r4_q12.2,"Která proměnná se má změnit – kopie, nebo cihly ve stavba?",Which variable should change – a copy or cihly in stavba?
+hint.r4_q12.3,"void pouzij(int& zasoba, int kolik)","void pouzij(int& zasoba, int kolik)"
+quest.r4_q13.title,Cvičný hack: padající regál,Practice hack: a falling shelf
+quest.r4_q13.story,"Lexa na tebe shodí regál – každé patro přidá 5 knih. Změň jen volání v kouzle, ať nespadne nic (max. 2 Hack Points). Archivář bojuje rekurzí.",Lexa drops a shelf on you – each floor adds 5 books. Change only the call so nothing falls (max 2 Hack Points). The Archivist fights with recursion.
+hint.r4_q13.1,"Kodex: Hackování kouzel, rekurze.","Codex: Hacking spells, recursion."
+hint.r4_q13.2,Kolik vrátí knihy(0)?,What does knihy(0) return?
+hint.r4_q13.3,s.damage = knihy(0);,s.damage = knihy(0);
+quest.r4_boss.title,Zkouška: Archivář,Trial: The Archivist
+quest.r4_boss.story,"Archivář útočí funkcemi: rekurzivními katalogy, kopiemi místo originálů a přetíženými kletbami. Rozbij jeho kouzla (F) – změň argument, předej odkaz, nebo zavolej jinou verzi funkce.","The Archivist attacks with functions: recursive catalogues, copies instead of originals, overloaded curses. Break them (F) – change an argument, pass a reference or call another overload."

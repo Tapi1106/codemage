@@ -583,7 +583,8 @@ KNOWLEDGE = {
     "region_order": REGION_ORDER,
     "boss_requires": {"r1_boss": ["variables", "expressions", "integer_division"],
                       "r2_boss": ["conditions", "short_circuit", "switch"],
-                      "r3_boss": ["loops", "nested_loops", "algorithms_basic"]},
+                      "r3_boss": ["loops", "nested_loops", "algorithms_basic"],
+                      "r4_boss": ["functions", "references", "recursion"]},
     "concepts": CONCEPTS,
 }
 

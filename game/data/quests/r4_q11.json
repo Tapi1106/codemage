@@ -1,0 +1,74 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q11",
+  "type": "write_function",
+  "giver": "architect",
+  "concepts": [
+    "recursion"
+  ],
+  "signature": "int hanoj(int n)",
+  "entry": "hanoj",
+  "starter_code": "int hanoj(int n) {\n    // kolik přesunů potřebuje věž z n kamenů?\n    // přesuň n-1 kamenů stranou, přesuň největší, přesuň n-1 kamenů zpět na něj\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 5000
+  },
+  "tests": [
+    {
+      "args": [
+        1
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        3
+      ],
+      "expect": 7,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádný kámen"
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 1023,
+      "visible": false,
+      "category": "vysoká věž"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 30,
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r4_q10"
+  ],
+  "solution": "int hanoj(int n) {\n    if (n == 0) return 0;\n    return 2 * hanoj(n - 1) + 1;\n}\n",
+  "title_key": "quest.r4_q11.title",
+  "story_key": "quest.r4_q11.story",
+  "hints": [
+    "hint.r4_q11.1",
+    "hint.r4_q11.2",
+    "hint.r4_q11.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

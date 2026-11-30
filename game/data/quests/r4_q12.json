@@ -1,0 +1,64 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q12",
+  "type": "modify",
+  "giver": "architect",
+  "features_required": [
+    "references"
+  ],
+  "concepts": [
+    "references",
+    "functions"
+  ],
+  "signature": "int stavba(int cihly)",
+  "entry": "stavba",
+  "starter_code": "void pouzij(int zasoba, int kolik) {\n    zasoba -= kolik;\n}\n\nint stavba(int cihly) {\n    pouzij(cihly, 10);\n    pouzij(cihly, 5);\n    return cihly;   // kolik cihel zbylo\n}\n",
+  "constraints": {
+    "max_changes": 2,
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        100
+      ],
+      "expect": 85,
+      "visible": true
+    },
+    {
+      "args": [
+        15
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        40
+      ],
+      "expect": 25,
+      "visible": false,
+      "category": "čtyřicet cihel"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r4_q03"
+  ],
+  "solution": "void pouzij(int& zasoba, int kolik) {\n    zasoba -= kolik;\n}\n\nint stavba(int cihly) {\n    pouzij(cihly, 10);\n    pouzij(cihly, 5);\n    return cihly;   // kolik cihel zbylo\n}\n",
+  "title_key": "quest.r4_q12.title",
+  "story_key": "quest.r4_q12.story",
+  "hints": [
+    "hint.r4_q12.1",
+    "hint.r4_q12.2",
+    "hint.r4_q12.3"
+  ],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

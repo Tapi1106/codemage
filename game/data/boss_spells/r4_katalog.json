@@ -1,0 +1,16 @@
+{
+  "id": "r4_katalog",
+  "name": "Nekonečný katalog",
+  "source": "r4_katalog.cpp",
+  "entry": "katalog",
+  "phase": 4,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.0,
+    "element": 5,
+    "scale": 1.8
+  },
+  "hint": "Každá police přidá 4. Kolik vrátí svazky(0)? A co svazky(-1) – dojde rekurze někdy k nule?",
+  "codex": "recursion"
+}

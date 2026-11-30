@@ -1,0 +1,77 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q02",
+  "type": "write_function",
+  "giver": "librarian",
+  "concepts": [
+    "functions"
+  ],
+  "signature": "int nejvetsi(int a, int b, int c)",
+  "entry": "nejvetsi",
+  "starter_code": "int vetsi(int a, int b) {\n    if (a > b) return a;\n    return b;\n}\n\nint nejvetsi(int a, int b, int c) {\n    // použij funkci vetsi\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        1,
+        5,
+        3
+      ],
+      "expect": 5,
+      "visible": true
+    },
+    {
+      "args": [
+        9,
+        2,
+        4
+      ],
+      "expect": 9,
+      "visible": true
+    },
+    {
+      "args": [
+        1,
+        2,
+        7
+      ],
+      "expect": 7,
+      "visible": false,
+      "category": "největší na konci"
+    },
+    {
+      "args": [
+        -4,
+        -9,
+        -2
+      ],
+      "expect": -2,
+      "visible": false,
+      "category": "záporná čísla"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15
+  },
+  "stars": {
+    "statements_le": 6,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r4_q01"
+  ],
+  "solution": "int vetsi(int a, int b) {\n    if (a > b) return a;\n    return b;\n}\n\nint nejvetsi(int a, int b, int c) {\n    return vetsi(vetsi(a, b), c);\n}\n",
+  "title_key": "quest.r4_q02.title",
+  "story_key": "quest.r4_q02.story",
+  "hints": [
+    "hint.r4_q02.1",
+    "hint.r4_q02.2",
+    "hint.r4_q02.3"
+  ],
+  "features_required": []
+}

@@ -1,0 +1,38 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q13",
+  "type": "hack",
+  "giver": "librarian",
+  "concepts": [
+    "hacking",
+    "recursion"
+  ],
+  "entry": "regal",
+  "starter_code": "// Lexin cvičný padající regál\nint knihy(int patro) {\n    if (patro == 0) return 0;\n    return 5 + knihy(patro - 1);\n}\n\nSpell regal(Target& t, Target& knihovnice) {\n    Spell s;\n    s.hit = true;\n    s.damage = knihy(4);   // [EDIT]\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 2,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r4_q09"
+  ],
+  "solution": "// Lexin cvičný padající regál\nint knihy(int patro) {\n    if (patro == 0) return 0;\n    return 5 + knihy(patro - 1);\n}\n\nSpell regal(Target& t, Target& knihovnice) {\n    Spell s;\n    s.hit = true;\n    s.damage = knihy(0);   // [EDIT]\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r4_q13.title",
+  "story_key": "quest.r4_q13.story",
+  "hints": [
+    "hint.r4_q13.1",
+    "hint.r4_q13.2",
+    "hint.r4_q13.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}

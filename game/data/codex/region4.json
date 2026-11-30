@@ -1,0 +1,89 @@
+{
+  "entries": [
+    {
+      "id": "functions",
+      "title_key": "codex.functions.title",
+      "text_key": "codex.functions.text",
+      "example": "int dvakrat(int x) {\n    return x * 2;\n}\n\nint a = dvakrat(21);   // 42",
+      "mistake_key": "codex.functions.mistake",
+      "quests": [
+        "r4_d1",
+        "r4_q01",
+        "r4_q02",
+        "r4_q03",
+        "r4_q06",
+        "r4_q07",
+        "r4_q09",
+        "r4_q12"
+      ]
+    },
+    {
+      "id": "references",
+      "title_key": "codex.references.title",
+      "text_key": "codex.references.text",
+      "example": "void vymen(int& a, int& b) {\n    int pom = a;\n    a = b;\n    b = pom;\n}",
+      "mistake_key": "codex.references.mistake",
+      "quests": [
+        "r4_q01",
+        "r4_q03",
+        "r4_q12"
+      ]
+    },
+    {
+      "id": "default_params",
+      "title_key": "codex.default_params.title",
+      "text_key": "codex.default_params.text",
+      "example": "cena(3);      // sleva = 0\ncena(2, 5);   // sleva = 5",
+      "mistake_key": "codex.default_params.mistake",
+      "quests": [
+        "r4_q06"
+      ]
+    },
+    {
+      "id": "overloading",
+      "title_key": "codex.overloading.title",
+      "text_key": "codex.overloading.text",
+      "example": "double objem(double r)   { return 3 * r * r; }\nint    objem(int a, int b) { return a * b; }",
+      "mistake_key": "codex.overloading.mistake",
+      "quests": [
+        "r4_q07",
+        "r4_q08"
+      ]
+    },
+    {
+      "id": "scope",
+      "title_key": "codex.scope.title",
+      "text_key": "codex.scope.text",
+      "example": "int kapky = 5;\n{\n    int kapky = 2;   // jiná proměnná\n}\n// tady je kapky zase 5",
+      "mistake_key": "codex.scope.mistake",
+      "quests": [
+        "r4_q04",
+        "r4_q05"
+      ]
+    },
+    {
+      "id": "namespace",
+      "title_key": "codex.namespace.title",
+      "text_key": "codex.namespace.text",
+      "example": "namespace archiv {\n    int svazky() { return 40; }\n}\nint n = archiv::svazky();",
+      "mistake_key": "codex.namespace.mistake",
+      "quests": [
+        "r4_q05"
+      ]
+    },
+    {
+      "id": "recursion",
+      "title_key": "codex.recursion.title",
+      "text_key": "codex.recursion.text",
+      "example": "int faktorial(int n) {\n    if (n <= 1) return 1;          // základní případ\n    return n * faktorial(n - 1);   // menší úloha\n}",
+      "mistake_key": "codex.recursion.mistake",
+      "quests": [
+        "r4_q09",
+        "r4_q10",
+        "r4_q11",
+        "r4_q13"
+      ],
+      "note_key": "codex.recursion.note"
+    }
+  ]
+}

@@ -15,8 +15,8 @@ RY,,b,.,,rRRrR,RN,Rr,Y,,~~~B~~~,rccr,,Y,
 ,,R.,Nr,,,,,R.j.,rrr,R,,~~~~~~~r.cc,.r.R
 R,,$,R,,.,RRr,,,.,,,,.,R~~~~~~~,rcc,,,,Y
 ,RrRY.,L.rr,.R,,r,rR.,,,R,,r,,.,.cc.R,r,
-,RRR,RcccccccccccccccccccccccccccccRRY,.
-,RR,,,cccccccccccccccccccccccccccccr,,R,
+,RRR,RcccccccccccccccccccccccccccccccccP
+,RR,,,cccccccccccccccccccccccccccccccccc
 .,.Y.rccY..,,r.............,rR,RR,R,..,.
 R,.,,.ccRr,r,,....>.........,YYY.,Yj,R,,
 ,.NR,Ycc,b.,,r.............,,,.Y,.,r,Y,.

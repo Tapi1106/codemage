@@ -1,0 +1,46 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q08",
+  "type": "predict_output",
+  "giver": "alchemist",
+  "concepts": [
+    "overloading"
+  ],
+  "code": "void vaz(int x) {\n    print(1);\n}\n\nvoid vaz(double x) {\n    print(2);\n}\n\nvoid hadej() {\n    vaz(3);\n    vaz(3.0);\n    vaz('a');\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "1\n2\n1",
+    "1\n2\n2",
+    "1\n1\n1",
+    "2\n2\n1"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "1\n2\n1\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r4_q07"
+  ],
+  "solution": "1\n2\n1",
+  "title_key": "quest.r4_q08.title",
+  "story_key": "quest.r4_q08.story",
+  "hints": [
+    "hint.r4_q08.1",
+    "hint.r4_q08.2",
+    "hint.r4_q08.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

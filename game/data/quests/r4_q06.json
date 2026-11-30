@@ -1,0 +1,45 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_q06",
+  "type": "fill_blanks",
+  "giver": "alchemist",
+  "concepts": [
+    "default_params",
+    "functions"
+  ],
+  "signature": "int objednavka()",
+  "entry": "objednavka",
+  "starter_code": "int cena(int lahvicky, int sleva ____) {\n    return lahvicky * 10 - sleva;\n}\n\nint objednavka() {\n    return cena(3) + cena(2, 5) * 100;   // bez slevy, se slevou 5\n}\n",
+  "tests": [
+    {
+      "args": [],
+      "expect": 1530,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15,
+    "unlocks": [
+      "codex:default_params"
+    ]
+  },
+  "prerequisites": [
+    "r4_q02"
+  ],
+  "solution": "int cena(int lahvicky, int sleva = 0) {\n    return lahvicky * 10 - sleva;\n}\n\nint objednavka() {\n    return cena(3) + cena(2, 5) * 100;   // bez slevy, se slevou 5\n}\n",
+  "title_key": "quest.r4_q06.title",
+  "story_key": "quest.r4_q06.story",
+  "hints": [
+    "hint.r4_q06.1",
+    "hint.r4_q06.2",
+    "hint.r4_q06.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "phase": 4,
+  "region": 4,
+  "id": "r4_d1",
+  "type": "demo",
+  "giver": "librarian",
+  "concepts": [
+    "functions"
+  ],
+  "entry": "ukazka",
+  "starter_code": "int dvakrat(int x) {\n    return x * 2;\n}\n\nvoid hlaseni(int svazky) {\n    print(svazky);         // void funkce nic nevrací, jen něco udělá\n}\n\nvoid ukazka() {\n    print(dvakrat(21));        // volání funkce s argumentem\n    hlaseni(7);\n    int a = dvakrat(dvakrat(3)); // výsledek jedné funkce jde do druhé\n    print(a);\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:functions"
+    ]
+  },
+  "stars": {},
+  "solution": "int dvakrat(int x) {\n    return x * 2;\n}\n\nvoid hlaseni(int svazky) {\n    print(svazky);         // void funkce nic nevrací, jen něco udělá\n}\n\nvoid ukazka() {\n    print(dvakrat(21));        // volání funkce s argumentem\n    hlaseni(7);\n    int a = dvakrat(dvakrat(3)); // výsledek jedné funkce jde do druhé\n    print(a);\n}\n",
+  "title_key": "quest.r4_d1.title",
+  "story_key": "quest.r4_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

@@ -298,6 +298,8 @@ def mountains() -> None:
     g.set(20, 26, "@")
     g.set(20, 29, "P")                                                 # zpět do lesa
     g.set(30, 0, "P")                                                  # aréna Lavinového Golema
+    g.line(33, 17, 38, 17, "c", 2)
+    g.set(39, 17, "P")                                                 # do Města Funkcí (Region 4, po Golemovi)
     for (x, z, ch) in [(22, 25, "?"), (5, 8, "<"), (18, 20, ">"), (12, 9, ";"), (28, 3, ":")]:
         g.set(x, z, ch)                         # mudrc, horník, pastevkyně, stavitel mostu, strážce průsmyku
     for (x, z, ch) in [(3, 15, "$"), (36, 6, "%"), (15, 2, "^")]:
@@ -316,6 +318,56 @@ def boss_arena_mountain() -> None:
     (OUT / "boss_r3.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def city() -> None:
+    """Region 4 – Město Funkcí: dlážděné ulice, cechy (každý dům = funkce), náměstí se studnou, Velká knihovna."""
+    rnd = random.Random(4)
+    g = Grid(40, 30, ".")
+    for z in range(g.h):
+        for x in range(g.w):
+            if rnd.random() < 0.2:
+                g.set(x, z, ",")
+    for x in range(g.w):
+        g.set(x, 0, "#"); g.set(x, 1, "#")
+        g.set(x, g.h - 1, "w")
+    for z in range(g.h):
+        g.set(0, z, "#"); g.set(g.w - 1, z, "#")
+    # ulice: hlavní třída sever–jih, příčné ulice
+    g.line(20, 2, 20, 28, "c", 2)
+    g.line(2, 14, 37, 14, "c", 2)
+    g.line(2, 22, 37, 22, "c", 2)
+    g.rect(15, 10, 26, 18, "s")                 # náměstí
+    g.set(20, 14, "O")
+    # Velká knihovna na severu (aréna Archiváře je uvnitř)
+    g.building(20, 5, "K", 5)
+    g.set(20, 2, "P")
+    for (x, z) in [(17, 8), (23, 8)]:
+        g.set(x, z, "I")
+    # cechy
+    for (x, z, ch) in [(8, 7, "J"), (32, 7, "H"), (8, 18, "V"), (32, 18, "F"), (8, 26, "H"), (32, 26, "J"), (14, 26, "J"), (26, 26, "H")]:
+        g.building(x, z, ch)
+    for (x, z, ch) in [(16, 11, "M"), (24, 11, "M"), (16, 17, "l"), (25, 17, "l"), (12, 13, "u"), (28, 15, "x"), (17, 21, "n"), (23, 23, "n")]:
+        g.set(x, z, ch)
+    g.scatter("A", 10, rnd, ".,", (2, 2, 37, 27))
+    g.scatter("k", 10, rnd, ".,", (2, 2, 37, 27))
+    g.set(20, 27, "@")
+    g.set(20, 29, "P")                                                 # zpět do hor
+    # knihovnice, písař, alchymistka, posel, architekt (znaky - / [ \\ `)
+    for (x, z, ch) in [(22, 12, "-"), (11, 15, "/"), (29, 13, "["), (18, 24, "\\"), (27, 21, "`")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(4, 4, "$"), (36, 4, "%"), (3, 27, "^")]:
+        g.set(x, z, ch)
+    for (x, z) in [(5, 11), (35, 11), (12, 24)]:
+        g.set(x, z, "e")
+    g.save("city.txt")
+
+
+def boss_arena_library() -> None:
+    """Síň Archiváře (Region 4): rozložení arény Strážce, místo věží regály (pilíře) a runové kameny."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"Q": "I", "h": "s", "W": "q"}
+    (OUT / "boss_r4.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -326,3 +378,5 @@ if __name__ == "__main__":
     boss_arena_forest()
     mountains()
     boss_arena_mountain()
+    city()
+    boss_arena_library()

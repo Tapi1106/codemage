@@ -1,0 +1,108 @@
+{
+  "librarian": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r4_main",
+      "cs": "Vítej ve Městě Funkcí. Jsem Lexa, knihovnice. Archivář zamkl naše kouzla do nekonečných katalogů – a kdo neumí skládat kouzla z menších kouzel, ten ho nepřemůže. Naučíš se to?",
+      "en": "Welcome to the City of Functions. I am Lexa, the librarian. The Archivist has locked our spells in endless catalogues – only those who build spells from smaller spells can beat him. Will you learn?",
+      "choices": [
+        {
+          "cs": "Naučím.",
+          "en": "I will.",
+          "action": "start_quest:r4_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Ukážu ti vlastní funkce. Pak pomoz písaři, alchymistce, poslovi a architektovi. Úkoly máš v deníku (J).",
+      "en": "I'll show you your own functions. Then help the scribe, the alchemist, the messenger and the architect. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r4_d1;open_quest:r4_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r4_main&!boss_ready:r4_boss",
+      "boss": "r4_boss",
+      "cs": "Cechy ti děkují. Ale Archivář tě rozdrtí katalogy, dokud neovládneš: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The guilds thank you. But the Archivist will crush you until you master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r4_main",
+      "cs": "Jsi připraven. Archivář sídlí ve Velké knihovně na severu. Jeho kouzla jsou funkce – změň argument, předej odkaz nebo zavolej jinou verzi (F).",
+      "en": "You are ready. The Archivist dwells in the Great Library to the north. His spells are functions – change an argument, pass a reference or call another overload (F).",
+      "choices": [
+        {
+          "cs": "Vyrazím.",
+          "en": "I'll go.",
+          "action": "complete_quest:r4_main;start_quest:r4_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r4_main",
+      "cs": "Cechy ještě čekají na tvá kouzla. Podívej se do deníku (J).",
+      "en": "The guilds still wait for your spells. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r4_boss",
+      "cs": "Velká knihovna je na severu, za náměstím. Rekurze bez konce je i jeho slabina.",
+      "en": "The Great Library is north, past the square. Endless recursion is his weakness too."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r4_boss",
+      "cs": "Katalogy jsou volné. Za městem leží Bažina Polí – tam se kouzla učí pracovat s celými řadami hodnot.",
+      "en": "The catalogues are free. Beyond the city lies the Swamp of Arrays – there spells learn to work with whole rows of values."
+    }
+  ],
+  "scribe": [
+    {
+      "id": "idle",
+      "if": "quest_done:r4_q05",
+      "cs": "Stránky jsou prohozené a katalogy rozlišené.",
+      "en": "The pages are swapped and the catalogues told apart."
+    }
+  ],
+  "alchemist": [
+    {
+      "id": "idle",
+      "if": "quest_done:r4_q08",
+      "cs": "Baňky i lahve mají správný objem.",
+      "en": "Flasks and bottles have the right volume."
+    }
+  ],
+  "messenger": [
+    {
+      "id": "idle",
+      "if": "quest_done:r4_q10",
+      "cs": "Štafeta doběhne vždycky – i když poslů je deset.",
+      "en": "The relay always finishes – even with ten messengers."
+    }
+  ],
+  "architect": [
+    {
+      "id": "idle",
+      "if": "quest_done:r4_q12",
+      "cs": "Věž stojí a cihly sedí do posledního kusu.",
+      "en": "The tower stands and the bricks add up to the last one."
+    }
+  ]
+}

@@ -39,7 +39,10 @@ func locked_lines() -> Array[int]:
 
 
 func flags() -> Dictionary:
-	return {"phase": int(meta.get("phase", 1))}   # kód bosse: vlastní povolené API (bez svitků hráče)
+	var f := {"phase": int(meta.get("phase", 1))}   # kód bosse: vlastní povolené API (bez svitků hráče)
+	for feat in meta.get("features", []):          # např. reference v Regionu 4 (dřív než ve fázi 6)
+		f[feat] = true
+	return f
 
 
 ## Změnil hráč jen povolené řádky? (počet řádků musí sedět, zamčené beze změny)

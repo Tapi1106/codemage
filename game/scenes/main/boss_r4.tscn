@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
+
+[node name="BossArenaR4" type="Node"]
+script = ExtResource("1_game")
+map_path = "res://data/maps/boss_r4.txt"
+music = "boss"
+region = 4
+boss_config = {"boss_id": "archivist", "display_name": "Archivář", "sprite_name": "type_guardian", "max_hp": 360, "sprite_scale": 1.0, "phases": [[1.0, ["r4_katalog"], 4.4], [0.66, ["r4_katalog", "r4_odkaz"], 4.0], [0.33, ["r4_katalog", "r4_odkaz", "r4_pretizeni"], 3.6]]}
+portals = [{"scene": "res://scenes/main/city.tscn", "spawn": Vector3(20.5, 0, 3.5), "requires": ""}]
+ambient_energy = 0.32
+ambient_color = Color(0.55, 0.38, 0.33, 1)
+sun_energy = 0.85
+sun_color = Color(1, 0.6, 0.35, 1)
+fog_color = Color(0.45, 0.22, 0.14, 1)
+fog_density = 0.022
+sun_angle = Vector3(-18, -60, 0)
+torch_energy = 2.4
