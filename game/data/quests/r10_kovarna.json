@@ -1,0 +1,41 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_kovarna",
+  "giver": "forgemaster",
+  "concepts": [
+    "compiler"
+  ],
+  "starter_passes": true,
+  "starter_code": "#include <iostream>\n\nint main() {\n    std::cout << \"Ahoj, světe!\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "",
+      "expect_output": "Ahoj, světe!\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 30,
+    "unlocks": [
+      "codex:compiler"
+    ]
+  },
+  "solution": "#include <iostream>\n\nint main() {\n    std::cout << \"Ahoj, světe!\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_kovarna.title",
+  "story_key": "quest.r10_kovarna.story",
+  "hints": [
+    "hint.r10_kovarna.1",
+    "hint.r10_kovarna.2",
+    "hint.r10_kovarna.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

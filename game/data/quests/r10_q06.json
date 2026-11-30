@@ -1,0 +1,45 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q06",
+  "giver": "linker",
+  "concepts": [
+    "compiler_errors"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"kouzla.h\"\n\nint main() {\n    int u;\n    std::cin >> u;\n    std::cout << sila(u) << \"\\n\";\n}\n// ===== soubor: kouzla.h =====\n#pragma once\n\nint sila(int uroven);\n// ===== soubor: kouzla.cpp =====\n#include \"kouzla.h\"\n\nint sila(double uroven) {\n    return static_cast<int>(uroven * 3);\n}\n",
+  "tests": [
+    {
+      "input": "4\n",
+      "expect_output": "12\n",
+      "visible": true
+    },
+    {
+      "input": "0\n",
+      "expect_output": "0\n",
+      "visible": false,
+      "category": "nula"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r10_q05"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"kouzla.h\"\n\nint main() {\n    int u;\n    std::cin >> u;\n    std::cout << sila(u) << \"\\n\";\n}\n// ===== soubor: kouzla.h =====\n#pragma once\n\nint sila(int uroven);\n// ===== soubor: kouzla.cpp =====\n#include \"kouzla.h\"\n\nint sila(int uroven) {\n    return uroven * 3;\n}\n",
+  "title_key": "quest.r10_q06.title",
+  "story_key": "quest.r10_q06.story",
+  "hints": [
+    "hint.r10_q06.1",
+    "hint.r10_q06.2",
+    "hint.r10_q06.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

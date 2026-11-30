@@ -1,0 +1,51 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q03",
+  "giver": "translator",
+  "concepts": [
+    "cin",
+    "string"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n\nint main() {\n    // 1. řádek: celé jméno (může mít mezery), 2. řádek: věk\n    // vypiš: Vítej, <jméno>! Za rok ti bude <věk + 1>.\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "Ada Lovelace\n36\n",
+      "expect_output": "Vítej, Ada Lovelace! Za rok ti bude 37.\n",
+      "visible": true
+    },
+    {
+      "input": "Linus\n20\n",
+      "expect_output": "Vítej, Linus! Za rok ti bude 21.\n",
+      "visible": true
+    },
+    {
+      "input": "Bjarne Stroustrup ml.\n0\n",
+      "expect_output": "Vítej, Bjarne Stroustrup ml.! Za rok ti bude 1.\n",
+      "visible": false,
+      "category": "tři slova"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r10_q02"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string jmeno;\n    std::getline(std::cin, jmeno);\n    int vek;\n    std::cin >> vek;\n    std::cout << \"Vítej, \" << jmeno << \"! Za rok ti bude \" << vek + 1 << \".\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_q03.title",
+  "story_key": "quest.r10_q03.story",
+  "hints": [
+    "hint.r10_q03.1",
+    "hint.r10_q03.2",
+    "hint.r10_q03.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

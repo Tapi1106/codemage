@@ -163,7 +163,15 @@
       "text_key": "codex.classes.text",
       "example": "struct Bod { int x; int y = 5; };\nBod a{2};  // x = 2, y = 5\nBod b = a;\nb.x = 4;   // a.x zůstává 2",
       "mistake_key": "codex.classes.mistake",
-      "quests": [],
+      "quests": [
+        "r7_d1",
+        "r7_q01",
+        "r7_q02",
+        "r7_q03",
+        "r7_q04",
+        "r7_q06",
+        "r7_q10"
+      ],
       "note_key": "codex.classes.note"
     },
     {
@@ -172,7 +180,10 @@
       "text_key": "codex.encapsulation.text",
       "example": "class Pocitadlo {\n    int stav = 0;\npublic:\n    void pridej(int stav) { this->stav += stav; }\n    int hodnota() const { return stav; }\n};",
       "mistake_key": "codex.encapsulation.mistake",
-      "quests": [],
+      "quests": [
+        "r7_q04",
+        "r7_q06"
+      ],
       "note_key": "codex.encapsulation.note"
     },
     {
@@ -189,7 +200,11 @@
       "text_key": "codex.constructors.text",
       "example": "class Bod {\n    int x_, y_;\npublic:\n    Bod() : Bod(0, 0) {}\n    Bod(int x, int y) : x_(x), y_(y) {}\n};\nBod a;        // 0, 0\nBod b(1, 2);\nBod c{3, 4};",
       "mistake_key": "codex.constructors.mistake",
-      "quests": [],
+      "quests": [
+        "r7_q03",
+        "r7_q05",
+        "r7_q11"
+      ],
       "note_key": "codex.constructors.note"
     },
     {
@@ -207,7 +222,11 @@
       "text_key": "codex.inheritance.text",
       "example": "struct Zvire {\n    virtual ~Zvire() = default;\n    virtual int zvuk() const = 0;\n};\nstruct Pes : Zvire {\n    int zvuk() const override { return 1; }\n};\nstd::unique_ptr<Zvire> z = std::make_unique<Pes>();\nz->zvuk();   // 1 – podle skutečného objektu",
       "mistake_key": "codex.inheritance.mistake",
-      "quests": [],
+      "quests": [
+        "r7_q07",
+        "r7_q08",
+        "r7_q09"
+      ],
       "note_key": "codex.inheritance.note"
     },
     {
@@ -225,7 +244,12 @@
       "text_key": "codex.templates.text",
       "example": "template<typename T>\nT vetsi(T a, T b) { return a > b ? a : b; }\n\ntemplate<typename T>\nclass Zasobnik {\n    std::vector<T> data;\npublic:\n    void vloz(const T& x) { data.push_back(x); }\n    T vyjmi() { T x = data.back(); data.pop_back(); return x; }\n};\n\nZasobnik<int> z;\nz.vloz(vetsi(3, 7));",
       "mistake_key": "codex.templates.mistake",
-      "quests": [],
+      "quests": [
+        "r8_d1",
+        "r8_q01",
+        "r8_q02",
+        "r8_q03"
+      ],
       "note_key": "codex.templates.note"
     },
     {
@@ -234,7 +258,13 @@
       "text_key": "codex.lambdas.text",
       "example": "int soucet = 0;\nint k = 3;\nauto pridej = [&soucet, k](int x) { soucet += x * k; };\npridej(1);\npridej(2);   // soucet je 9\n\nstd::function<int(int)> dvakrat = [](int x) { return 2 * x; };",
       "mistake_key": "codex.lambdas.mistake",
-      "quests": [],
+      "quests": [
+        "r8_q04",
+        "r8_q05",
+        "r8_q06",
+        "r8_q11",
+        "r8_q12"
+      ],
       "note_key": "codex.lambdas.note"
     },
     {
@@ -243,7 +273,11 @@
       "text_key": "codex.stl_algorithms.text",
       "example": "std::vector<int> v{5, 3, 9, 1};\nstd::sort(v.begin(), v.end());                       // 1 3 5 9\nint sude = std::count_if(v.begin(), v.end(), [](int x) { return x % 2 == 0; });\nint soucet = std::accumulate(v.begin(), v.end(), 0);  // 18\nauto it = std::find(v.begin(), v.end(), 5);\nif (it != v.end()) { /* našel */ }",
       "mistake_key": "codex.stl_algorithms.mistake",
-      "quests": [],
+      "quests": [
+        "r8_q05",
+        "r8_q06",
+        "r8_q11"
+      ],
       "note_key": "codex.stl_algorithms.note"
     },
     {
@@ -252,7 +286,20 @@
       "text_key": "codex.exceptions.text",
       "example": "struct MaloMany : std::runtime_error {\n    MaloMany() : std::runtime_error(\"málo many\") {}\n};\n\nint sesli(int mana) {\n    if (mana < 10) throw MaloMany();\n    return mana * 2;\n}\n\ntry {\n    sesli(3);\n} catch (const std::exception& e) {\n    std::cout << e.what();   // málo many\n}",
       "mistake_key": "codex.exceptions.mistake",
-      "quests": [],
+      "quests": [
+        "r9_d1",
+        "r9_q01",
+        "r9_q02",
+        "r9_q03",
+        "r9_q04",
+        "r9_q05",
+        "r9_q06",
+        "r9_q07",
+        "r9_q08",
+        "r9_q09",
+        "r9_q10",
+        "r9_q11"
+      ],
       "note_key": "codex.exceptions.note"
     },
     {
@@ -261,7 +308,11 @@
       "text_key": "codex.containers.text",
       "example": "std::map<std::string, int> sklad;\nsklad[\"meč\"] = 3;\nsklad[\"lektvar\"] += 2;\nfor (const auto& [jmeno, pocet] : sklad)\n    std::cout << jmeno << \": \" << pocet << \"\\n\";   // lektvar: 2, meč: 3\n\nstd::set<int> videno{3, 1, 3};   // 1 3",
       "mistake_key": "codex.containers.mistake",
-      "quests": [],
+      "quests": [
+        "r8_q07",
+        "r8_q08",
+        "r8_q09"
+      ],
       "note_key": "codex.containers.note"
     },
     {
@@ -270,7 +321,9 @@
       "text_key": "codex.optional.text",
       "example": "std::optional<int> najdi(const std::vector<int>& v, int x) {\n    for (int i = 0; i < static_cast<int>(v.size()); ++i)\n        if (v[i] == x) return i;\n    return std::nullopt;\n}\n\nauto kde = najdi(v, 8);\nif (kde) std::cout << *kde;\nint i = najdi(v, 99).value_or(-1);",
       "mistake_key": "codex.optional.mistake",
-      "quests": [],
+      "quests": [
+        "r8_q10"
+      ],
       "note_key": "codex.optional.note"
     },
     {

@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "id": "compiler",
+      "title_key": "codex.compiler.title",
+      "text_key": "codex.compiler.text",
+      "example": "#include <iostream>\n\nint main() {\n    std::cout << \"Ahoj, světe!\\n\";\n    return 0;\n}",
+      "mistake_key": "codex.compiler.mistake",
+      "quests": [
+        "r10_kovarna",
+        "r10_q01",
+        "r10_q07",
+        "r10_q08",
+        "r10_boss"
+      ],
+      "note_key": "codex.compiler.note"
+    },
+    {
+      "id": "compiler_errors",
+      "title_key": "codex.compiler_errors.title",
+      "text_key": "codex.compiler_errors.text",
+      "example": "main.cpp:5:5: error: expected ';' before 'return'\n/usr/bin/ld: main.o: undefined reference to `sila(int)'",
+      "mistake_key": "codex.compiler_errors.mistake",
+      "quests": [
+        "r10_q05",
+        "r10_q06"
+      ]
+    },
+    {
+      "id": "cin",
+      "title_key": "codex.cin.title",
+      "text_key": "codex.cin.text",
+      "example": "int x, soucet = 0;\nwhile (std::cin >> x) {\n    soucet += x;\n}\nstd::cout << soucet << \"\\n\";",
+      "mistake_key": "codex.cin.mistake",
+      "quests": [
+        "r10_q02",
+        "r10_q03",
+        "r10_q04",
+        "r10_q08",
+        "r10_boss"
+      ]
+    }
+  ]
+}

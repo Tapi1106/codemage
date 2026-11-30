@@ -24,6 +24,8 @@ static func parse(output: String) -> Array:
 	var msvc := RegEx.create_from_string("^(.*?)\\((\\d+)(?:,(\\d+))?\\)\\s*: (fatal error|error|warning|note) ([A-Z]+\\d+): (.*)$")
 	var msvc_link := RegEx.create_from_string("^(.*?) : (fatal error|error|warning) (LNK\\d+): (.*)$")
 	var gnu_link := RegEx.create_from_string("(undefined reference to `[^']+'|multiple definition of `[^']+'.*)$")
+	# kdyby přesto přišly typografické uvozovky (‘x’, „x“), převeď je na obyčejné
+	output = output.replace("‘", "'").replace("’", "'").replace("„", "'").replace("“", "'")
 	for raw in output.replace("\r\n", "\n").split("\n"):
 		var line := str(raw).rstrip(" ")
 		var m := msvc.search(line)

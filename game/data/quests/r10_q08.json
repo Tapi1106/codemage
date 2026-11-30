@@ -1,0 +1,52 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q08",
+  "giver": "courier",
+  "concepts": [
+    "compiler",
+    "cin"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    int zasilky;\n    std::cin >> zasilky;\n    // záporný počet: vypiš chybu na std::cerr a vrať 1\n    // jinak vypiš na std::cout: Doručeno: <počet>\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "3\n",
+      "expect_output": "Doručeno: 3\n",
+      "visible": true
+    },
+    {
+      "input": "-1\n",
+      "expect_output": "",
+      "expect_exit": 1,
+      "visible": true
+    },
+    {
+      "input": "0\n",
+      "expect_output": "Doručeno: 0\n",
+      "visible": false,
+      "category": "nula zásilek"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r10_q07"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int zasilky;\n    std::cin >> zasilky;\n    if (zasilky < 0) {\n        std::cerr << \"Chyba: záporný počet zásilek\\n\";\n        return 1;\n    }\n    std::cout << \"Doručeno: \" << zasilky << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_q08.title",
+  "story_key": "quest.r10_q08.story",
+  "hints": [
+    "hint.r10_q08.1",
+    "hint.r10_q08.2",
+    "hint.r10_q08.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

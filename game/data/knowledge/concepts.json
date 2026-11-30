@@ -132,6 +132,10 @@
     ],
     "r9_boss": [
       "exceptions"
+    ],
+    "r10_boss": [
+      "compiler",
+      "cin"
     ]
   },
   "concepts": [

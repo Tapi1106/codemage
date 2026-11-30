@@ -96,3 +96,4 @@
 - D-071: Jádro – 12 questů, 5 postav, Undefined Behavior, mapa a scény, GUT `test_m8_core.gd`. **M8 dokončeno.** cpplite 408/408, GUT 188/188. CI D-070 zelené.
 - D-072: M10 část 1 – `CompilerBackend` (detekce g++/clang++/MinGW/MSVC, překlad, běh s limitem, projekty, testy stdin→stdout). GUT test 8/8 s g++ i clang++. CI D-071 zelené.
 - D-073: M10 část 2 – rozbor chyb g++/clang/MSVC s českým vysvětlením, quest typu `native` (projekt z více souborů, záložky, konzole). CI D-072: Linux zelený, na Windows selhal MSVC (přepínače) a starý clang s novým VS – opraveno. GUT 207/207.
+- D-074: Brána Překladače (11 questů typu native, 5 postav, zkouška programem), opravy záložek, dialogu, uvozovek g++ a duplicit v Kodexu. CI D-073: Windows zelené (MSVC opraven), Linux selhal na uvozovkách ‘’ – opraveno. GUT 212/212.

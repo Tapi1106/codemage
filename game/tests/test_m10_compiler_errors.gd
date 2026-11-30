@@ -79,3 +79,16 @@ func test_real_compiler_output_is_explained() -> void:
 		r = CompilerBackend.run_tests(c, "test_m10_link_" + str(c.id), {"main.cpp": "int dvakrat(int x);\nint main() { return dvakrat(2); }\n"}, [{}])
 		d = CompilerErrors.parse(r.compile_output)
 		assert_true(CompilerErrors.summary(d).linker, str(c.id) + ": " + r.compile_output)
+
+
+## CI na Windows: cl.exe po sobě nechá běžet pomocné procesy (vctip.exe – telemetrie VS, mspdbsrv.exe), které drží
+## zděděný výstup kroku a krok pak čeká desítky minut. Hra sama je nezabíjí (mohly by patřit hráčovu Visual Studiu).
+func after_all() -> void:
+	CompilerBackend.ci_cleanup()
+
+
+
+func test_typographic_quotes_from_utf8_locale() -> void:
+	var d := CompilerErrors.parse("main.cpp:4:5: error: expected ‘,’ or ‘;’ before ‘std’\nmain.cpp:9:10: error: ‘vector’ is not a member of ‘std’\n")
+	assert_eq(d.map(func(x): return x.rule), ["missing_semicolon", "missing_std_header"])
+	assert_string_contains(d[1].explanation_cs, "std::vector")

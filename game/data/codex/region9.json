@@ -1,26 +1,3 @@
 {
-  "entries": [
-    {
-      "id": "exceptions",
-      "title_key": "codex.exceptions.title",
-      "text_key": "codex.exceptions.text",
-      "example": "try {\n    print(deli(1, 0));\n} catch (const std::invalid_argument& e) {\n    print(e.what());\n}",
-      "mistake_key": "codex.exceptions.mistake",
-      "quests": [
-        "r9_d1",
-        "r9_q01",
-        "r9_q02",
-        "r9_q03",
-        "r9_q04",
-        "r9_q05",
-        "r9_q06",
-        "r9_q07",
-        "r9_q08",
-        "r9_q09",
-        "r9_q10",
-        "r9_q11"
-      ],
-      "note_key": "codex.exceptions.note"
-    }
-  ]
+  "entries": []
 }

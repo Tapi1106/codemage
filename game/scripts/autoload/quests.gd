@@ -69,7 +69,7 @@ func story(id: String) -> String:
 
 
 func is_code_quest(id: String) -> bool:
-	return defs[id].type in ["write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack", "parsons", "demo", "modify", "program"]
+	return defs[id].type in ["write_function", "fix_bug", "fill_blanks", "puzzle", "predict_output", "hack", "parsons", "demo", "modify", "program", "native"]
 
 
 func prerequisites_met(id: String) -> bool:

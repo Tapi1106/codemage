@@ -35,6 +35,8 @@ func test_every_code_quest_reference_solution_passes() -> void:
 		if not Quests.is_code_quest(id):
 			continue
 		var q: Dictionary = Quests.defs[id]
+		if q.type == "native" and Quests.native_compiler().is_empty():
+			continue   # 2. dějství: bez kompilátoru v počítači nejde ověřit (CI kompilátor má)
 		assert_true(q.has("solution"), id + " má solution")
 		var r := Quests.evaluate_def(q, q.solution)
 		assert_true(r.passed, "%s: referenční řešení projde (%s %s)" % [id, str(r.violations), str(r.compile_errors)])
@@ -45,6 +47,10 @@ func test_every_code_quest_reference_solution_passes() -> void:
 func test_starter_code_does_not_pass() -> void:
 	for id in Quests.defs:
 		if not Quests.is_code_quest(id) or Quests.defs[id].type in ["predict_output", "demo", "parsons"]:
+			continue
+		if Quests.defs[id].get("starter_passes", false):   # Kovárna Překladače: hotový program, ověřuje se kompilátor
+			continue
+		if Quests.defs[id].type == "native" and Quests.native_compiler().is_empty():
 			continue
 		var r := Quests.evaluate_def(Quests.defs[id], Quests.defs[id].starter_code)
 		assert_false(r.passed, id + ": výchozí kód nesmí projít")

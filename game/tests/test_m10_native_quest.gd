@@ -78,3 +78,7 @@ func test_quest_editor_file_tabs() -> void:
 	ed.select_file("main.cpp")
 	assert_string_contains(ed.current_code(), "int rozdil(int a, int b);")
 	assert_true(ed.code_panel.compile_now().ok, "herní interpret skutečné C++ nekontroluje")
+
+
+func after_all() -> void:
+	CompilerBackend.ci_cleanup()   # viz test_m10_compiler.gd

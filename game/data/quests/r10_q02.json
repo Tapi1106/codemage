@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q02",
+  "giver": "translator",
+  "concepts": [
+    "cin"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    // načti dvě celá čísla a vypiš na jeden řádek jejich součet a součin oddělené mezerou\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "3 4\n",
+      "expect_output": "7 12\n",
+      "visible": true
+    },
+    {
+      "input": "10\n-2\n",
+      "expect_output": "8 -20\n",
+      "visible": true
+    },
+    {
+      "input": "0 0\n",
+      "expect_output": "0 0\n",
+      "visible": false,
+      "category": "nuly"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20,
+    "unlocks": [
+      "codex:cin"
+    ]
+  },
+  "prerequisites": [
+    "r10_q01"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    std::cout << a + b << \" \" << a * b << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_q02.title",
+  "story_key": "quest.r10_q02.story",
+  "hints": [
+    "hint.r10_q02.1",
+    "hint.r10_q02.2",
+    "hint.r10_q02.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

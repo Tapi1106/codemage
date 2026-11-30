@@ -91,3 +91,10 @@ func test_infinite_loop_times_out_and_output_is_limited() -> void:
 	assert_true(r.truncated)
 	assert_true(r.stdout.length() <= 4096)
 	assert_lt(Time.get_ticks_msec() - t0, 5000)
+
+
+## CI na Windows: cl.exe po sobě nechá běžet pomocné procesy (vctip.exe – telemetrie VS, mspdbsrv.exe), které drží
+## zděděný výstup kroku a krok pak čeká desítky minut. Hra sama je nezabíjí (mohly by patřit hráčovu Visual Studiu).
+func after_all() -> void:
+	CompilerBackend.ci_cleanup()
+

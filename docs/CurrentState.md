@@ -36,7 +36,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-071:** Jádro (finále 1. dějství) – 12 questů, 5 postav, boss Undefined Behavior. **M8 dokončeno.** Testy cpplite 408/408, GUT 188/188.
 - **D-072:** M10 část 1 – `CompilerBackend`: detekce kompilátorů, překlad a spuštění s limity, projekty v `user://projects/`, testy stdin → stdout.
 - **D-073:** M10 část 2 – chyby kompilátoru s českým vysvětlením, quest typu `native` (více souborů, testy stdin → stdout + návratový kód).
-- **Další krok:** M10 část 3 – Kovárna Překladače (průvodce instalací kompilátoru pro Linux/Windows, výběr kompilátoru v nastavení, překlad ve vlákně) a obsah regionu „Brána Překladače“ (ve hře region 10: main, #include, cout/cin, chyby kompilátoru vs. linkeru, přenos kouzel z grimoáru). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite.
+- **D-074:** Brána Překladače (2. dějství, ve hře region 10) – 11 questů se skutečným kompilátorem, zkouška programem. GUT 212/212.
+- **Další krok:** M10 dokončení – v nastavení výběr kompilátoru a nové hledání bez restartu, překlad ve vlákně s ukazatelem průběhu, ověřit „Hotovo když“ (hráč na Linuxu i Windows přeloží program se vstupem – CI ověřuje g++/clang++ a MinGW/MSVC). Pak M11 (Město Hlaviček, Sklady STL, Kovárna Paměti). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

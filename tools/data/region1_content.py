@@ -717,8 +717,8 @@ DIALOGS = {
 
 
 def main() -> None:
-    import region2_content, region3_content, region4_content, region5_content, region6_content, region7_content, region8_content, region9_content   # regiony M8; sdílí quest() a tr()
-    regions = [(2, region2_content), (3, region3_content), (4, region4_content), (5, region5_content), (6, region6_content), (7, region7_content), (8, region8_content), (9, region9_content)]
+    import region2_content, region3_content, region4_content, region5_content, region6_content, region7_content, region8_content, region9_content, region10_content   # regiony M8; sdílí quest() a tr()
+    regions = [(2, region2_content), (3, region3_content), (4, region4_content), (5, region5_content), (6, region6_content), (7, region7_content), (8, region8_content), (9, region9_content), (10, region10_content)]
     built = {n: mod.build(quest, tr) for n, mod in regions}
     extra_quests = [q for n, _ in regions for q in built[n]["quests"]]
     qdir = GAME / "data" / "quests"
@@ -745,23 +745,31 @@ def main() -> None:
     cdir = GAME / "data" / "codex"
     bdir = GAME / "data" / "boss_spells"
     extra_entries = 0
+    region_entries = {}
+    by_id = {d["id"]: d for d in entries}   # záznam se stejným id jen jednou (první vyhrává), questy se připojí
     for n, mod in regions:
         region = built[n]
         entries_n = []
         for e in region["codex"]:
             cid = e["id"]
+            if cid in by_id:
+                by_id[cid]["quests"] += [q["id"] for q in region["quests"] if cid in q.get("concepts", []) and q["id"] not in by_id[cid]["quests"]]
+                continue
             d = {"id": cid, "title_key": tr(f"codex.{cid}.title", *e["title"]), "text_key": tr(f"codex.{cid}.text", *e["text"]),
                  "example": e["example"], "mistake_key": tr(f"codex.{cid}.mistake", *e["mistake"]),
                  "quests": [q["id"] for q in region["quests"] if cid in q.get("concepts", [])]}
             if e.get("note") and e["note"][0]:
                 d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
             entries_n.append(d)
+            by_id[cid] = d
         extra_entries += len(entries_n)
-        (cdir / f"region{n}.json").write_text(json.dumps({"entries": entries_n}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        region_entries[n] = entries_n
         (GAME / "data" / "dialogs" / f"region{n}.json").write_text(json.dumps(region["dialogs"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         for sid, spell in mod.BOSS_SPELLS.items():
             (bdir / f"{sid}.cpp").write_text(spell["cpp"], encoding="utf-8", newline="\n")
             (bdir / f"{sid}.json").write_text(json.dumps(spell["json"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    for n, entries_n in region_entries.items():   # až po všech regionech – pozdější questy se připojují k dřívějším záznamům
+        (cdir / f"region{n}.json").write_text(json.dumps({"entries": entries_n}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name, prefix in (("quests.csv", ("quest.", "hint.")), ("codex.csv", ("codex.",))):

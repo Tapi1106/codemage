@@ -1,0 +1,42 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q05",
+  "giver": "linker",
+  "concepts": [
+    "compiler_errors"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    string runa = \"ohen\";\n    std::cout << runa.size() << \"\\n\"\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "",
+      "expect_output": "4\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20,
+    "unlocks": [
+      "codex:compiler_errors"
+    ]
+  },
+  "prerequisites": [
+    "r10_q01"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string runa = \"ohen\";\n    std::cout << runa.size() << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_q05.title",
+  "story_key": "quest.r10_q05.story",
+  "hints": [
+    "hint.r10_q05.1",
+    "hint.r10_q05.2",
+    "hint.r10_q05.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

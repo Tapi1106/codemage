@@ -1,0 +1,57 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q07",
+  "giver": "courier",
+  "concepts": [
+    "compiler",
+    "functions"
+  ],
+  "starter_code": "#include <iostream>\n\n// Kouzlo z grimoáru 1. dějství – tady je to obyčejná funkce C++.\nint ohnivaKoule(int uroven) {\n    int poskozeni = 10;\n    for (int i = 1; i < uroven; i++) {\n        poskozeni += poskozeni / 2;\n    }\n    return poskozeni;\n}\n\nint main() {\n    // načti počet úrovní N a pak vypiš poškození pro úrovně 1 až N, každé na řádek\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "3\n",
+      "expect_output": "10\n15\n22\n",
+      "visible": true
+    },
+    {
+      "input": "1\n",
+      "expect_output": "10\n",
+      "visible": true
+    },
+    {
+      "input": "5\n",
+      "expect_output": "10\n15\n22\n33\n49\n",
+      "visible": false,
+      "category": "pět úrovní"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "rare"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r10_q04"
+  ],
+  "solution": "#include <iostream>\n\n// Kouzlo z grimoáru 1. dějství – tady je to obyčejná funkce C++.\nint ohnivaKoule(int uroven) {\n    int poskozeni = 10;\n    for (int i = 1; i < uroven; i++) {\n        poskozeni += poskozeni / 2;\n    }\n    return poskozeni;\n}\n\nint main() {\n    int n;\n    std::cin >> n;\n    for (int u = 1; u <= n; u++) {\n        std::cout << ohnivaKoule(u) << \"\\n\";\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r10_q07.title",
+  "story_key": "quest.r10_q07.story",
+  "hints": [
+    "hint.r10_q07.1",
+    "hint.r10_q07.2",
+    "hint.r10_q07.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

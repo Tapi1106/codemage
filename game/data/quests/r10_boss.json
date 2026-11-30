@@ -1,0 +1,62 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_boss",
+  "giver": "gatekeeper",
+  "main": true,
+  "concepts": [
+    "cin",
+    "compiler"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    // 1. řádek: počet hodnot N (N >= 1), pak N celých čísel\n    // vypiš na tři řádky: nejmenší, největší a součet\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "3\n4 -1 7\n",
+      "expect_output": "-1\n7\n10\n",
+      "visible": true
+    },
+    {
+      "input": "1\n5\n",
+      "expect_output": "5\n5\n5\n",
+      "visible": false,
+      "category": "jedna hodnota"
+    },
+    {
+      "input": "4\n-3 -8 -1 -5\n",
+      "expect_output": "-8\n-1\n-17\n",
+      "visible": false,
+      "category": "samé záporné"
+    },
+    {
+      "input": "5\n1000000 2000000 3 4 5\n",
+      "expect_output": "3\n2000000\n3000012\n",
+      "visible": false,
+      "category": "velká čísla"
+    }
+  ],
+  "rewards": {
+    "xp": 400,
+    "gold": 200,
+    "unlocks": [
+      "flag:compiler_gate_open"
+    ],
+    "items": [
+      {
+        "slot": "wand",
+        "tier": "epic"
+      }
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "solution": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    int x;\n    std::cin >> x;\n    int nejmensi = x, nejvetsi = x;\n    long long soucet = x;\n    for (int i = 1; i < n; i++) {\n        std::cin >> x;\n        if (x < nejmensi) nejmensi = x;\n        if (x > nejvetsi) nejvetsi = x;\n        soucet += x;\n    }\n    std::cout << nejmensi << \"\\n\" << nejvetsi << \"\\n\" << soucet << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_boss.title",
+  "story_key": "quest.r10_boss.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

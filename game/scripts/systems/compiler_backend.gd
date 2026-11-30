@@ -20,6 +20,14 @@ static func is_windows() -> bool:
 	return OS.get_name() == "Windows"
 
 
+## Jen pro CI na Windows: cl.exe nechá běžet pomocné procesy (vctip.exe, mspdbsrv.exe), které drží zděděný výstup
+## kroku. Ve hře se nevolá – procesy mohou patřit hráčovu Visual Studiu.
+static func ci_cleanup() -> void:
+	if is_windows() and OS.has_environment("CI"):
+		for exe in ["vctip.exe", "mspdbsrv.exe"]:
+			OS.execute("taskkill", ["/F", "/IM", exe], [], true)
+
+
 # ---------------------------------------------------------------- detekce
 
 ## Najde nainstalované kompilátory. Každý: {id, kind ("gnu"/"msvc"), path, version, vcvars (jen MSVC)}.
@@ -148,6 +156,7 @@ static func compile_args(c: Dictionary, files: Array, exe: String) -> Array:
 
 ## Přeloží soubory projektu. Vrátí {ok, exit_code, output, timed_out, exe}.
 static func compile(c: Dictionary, files: Array, exe: String) -> Dictionary:
+	_english_messages()
 	var dir := exe.get_base_dir()
 	DirAccess.make_dir_recursive_absolute(dir)
 	if FileAccess.file_exists(exe):
@@ -162,6 +171,15 @@ static func compile(c: Dictionary, files: Array, exe: String) -> Dictionary:
 	var output := (str(r.stdout) + str(r.stderr)).strip_edges()
 	return {"ok": not r.timed_out and int(r.exit_code) == 0 and FileAccess.file_exists(exe), "exit_code": r.exit_code,
 		"output": output, "timed_out": r.timed_out, "exe": exe}
+
+
+## Hlášky kompilátoru vždy anglicky a s obyčejnými apostrofy: g++ v českém/UTF-8 prostředí píše ‘…’ nebo překládá,
+## MSVC s jazykovou sadou píše česky – rozbor chyb (CompilerErrors) a české vysvětlení počítají s angličtinou.
+static func _english_messages() -> void:
+	OS.set_environment("LC_ALL", "C")
+	OS.set_environment("LANG", "C")
+	if is_windows():
+		OS.set_environment("VSLANG", "1033")
 
 
 # ---------------------------------------------------------------- spuštění

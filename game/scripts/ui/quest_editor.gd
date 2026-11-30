@@ -292,17 +292,21 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 
 ## 2. dějství: projekt z více souborů – záložka na soubor, editor ukazuje vybraný soubor.
 func _open_native_files(code: String) -> void:
-	_native_files = CompilerBackend.split_files(code)
+	_native_files = {}   # přidání záložek vyvolá tab_changed – bez souborů ho _on_file_tab ignoruje
 	_file_tabs.clear_tabs()
-	for name in _native_files:
+	var files := CompilerBackend.split_files(code)
+	for name in files:
 		_file_tabs.add_tab(str(name))
-	_native_current = str(_native_files.keys()[0])
+	_native_files = files
+	_native_current = str(files.keys()[0])
 	_file_tabs.current_tab = 0
 	code_panel.set_code(str(_native_files[_native_current]))
 
 
 func _on_file_tab(index: int) -> void:
 	if not code_panel.native or index < 0 or index >= _native_files.size():
+		return
+	if str(_native_files.keys()[index]) == _native_current:
 		return
 	_native_files[_native_current] = code_panel.get_code()
 	_native_current = str(_native_files.keys()[index])

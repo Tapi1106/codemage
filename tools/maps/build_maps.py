@@ -560,6 +560,7 @@ def core() -> None:
     g.set(20, 0, "P")                           # zpět k Věži Šablon
     g.set(20, 2, "@")
     g.set(20, 29, "P"); g.set(20, 28, "c")      # Jádro (aréna Undefined Behavior)
+    g.set(37, 16, "P"); g.set(36, 16, "c")      # k Bráně Překladače (2. dějství, po Undefined Behavior)
     # vnitřní zdi dělí chrám na síně (výjimky letí ze síně do síně)
     for x in range(3, 37):
         if x not in (9, 10, 19, 20, 21, 29, 30):
@@ -594,6 +595,37 @@ def boss_arena_core() -> None:
     (OUT / "boss_r9.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def compiler_gate() -> None:
+    """2. dějství – Brána Překladače: obří brána v hradbách, Kovárna Překladače, nádvoří s věží spojovače."""
+    rnd = random.Random(10)
+    g = Grid(40, 30, ".")
+    g.scatter(",", 110, rnd, ".")
+    g.scatter("R", 16, rnd, ".,", (0, 0, 39, 29))
+    g.rect(3, 4, 36, 25, "c")                   # nádvoří
+    for x in range(3, 37):
+        g.set(x, 3, "#")
+    g.set(19, 3, "E"); g.set(20, 3, "E"); g.set(21, 3, "E")   # Brána (dál do Města Hlaviček)
+    for (x, z) in [(18, 3), (22, 3), (3, 3), (36, 3)]:
+        g.set(x, z, "Q")
+    g.line(0, 16, 3, 16, "c", 1)
+    g.set(0, 16, "P")                           # zpět do Jádra
+    g.set(2, 16, "@")
+    g.building(9, 9, "F", 4)                    # Kovárna Překladače
+    g.building(31, 9, "K")                      # věž spojovače
+    g.building(9, 21, "H")                      # tlumočnice
+    g.building(31, 21, "J")                     # kurýrní stanice
+    g.set(20, 14, "O")                          # studna uprostřed nádvoří
+    for (x, z) in [(14, 7), (26, 7), (14, 19), (26, 19), (5, 5), (34, 5)]:
+        g.set(x, z, "t")
+    g.scatter("k", 8, rnd, "c", (3, 4, 36, 25))
+    # strážkyně brány, kovář překladače, tlumočnice, spojovač, kurýr (znaky ä ö ü ë ï)
+    for (x, z, ch) in [(20, 5, "ä"), (12, 12, "ö"), (12, 18, "ü"), (28, 12, "ë"), (28, 18, "ï")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(35, 24, "$"), (4, 24, "%")]:
+        g.set(x, z, ch)
+    g.save("compiler_gate.txt")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -616,3 +648,4 @@ if __name__ == "__main__":
     boss_arena_tower()
     core()
     boss_arena_core()
+    compiler_gate()

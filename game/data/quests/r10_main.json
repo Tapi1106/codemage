@@ -1,0 +1,33 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "talk",
+  "id": "r10_main",
+  "giver": "gatekeeper",
+  "main": true,
+  "requires": [
+    "r10_kovarna",
+    "r10_q01",
+    "r10_q02",
+    "r10_q03",
+    "r10_q04",
+    "r10_q05",
+    "r10_q06",
+    "r10_q07",
+    "r10_q08"
+  ],
+  "rewards": {
+    "xp": 260,
+    "gold": 120
+  },
+  "title_key": "quest.r10_main.title",
+  "story_key": "quest.r10_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -621,3 +621,52 @@ hint.r9_q11.2,"Když výjimka vyletí, zbytek bloku try se přeskočí.","When t
 hint.r9_q11.3,if (true) throw …,if (true) throw …
 quest.r9_boss.title,Finále: Undefined Behavior,Finale: Undefined Behavior
 quest.r9_boss.story,"V Jádru čeká Undefined Behavior. Jeho kouzla stojí na tom, co jazyk nezaručuje – a na výjimkách. Rozbij je (F): nech proměnnou bez hodnoty, vyhoď výjimku do catch, nebo sáhni za konec pole.","Undefined Behavior waits in the Core. Its spells rest on what the language doesn't guarantee – and on exceptions. Break them (F): leave a variable without a value, throw into the catch or reach past the end of an array."
+quest.r10_main.title,Brána Překladače,The Compiler Gate
+quest.r10_main.story,"Za Jádrem stojí Brána Překladače. Za ní už kouzla nepočítá herní svět, ale skutečný kompilátor ve tvém počítači – a skutečné programy čtou vstup a píšou výstup. Strážkyně Brány tě pustí dál, až to zvládneš.",Beyond the Core stands the Compiler Gate. Past it spells are no longer computed by the game world but by a real compiler on your computer – and real programs read input and write output. The Gatekeeper lets you through once you can do it.
+quest.r10_kovarna.title,Kovárna Překladače,The Compiler Forge
+quest.r10_kovarna.story,"Kovář Překladače ti ukáže, kde se kouzla mění ve stroje: nainstaluj si kompilátor C++. Linux: g++ z balíčkovače (např. sudo apt install g++, sudo pacman -S gcc, sudo dnf install gcc-c++). Windows: MinGW-w64 jedním příkazem winget install BrechtSanders.WinLibs.POSIX.UCRT (nebo Visual Studio s C++). Pak hru restartuj a spusť testy – program je hotový, ověřuješ jen, že kompilátor funguje. Hra spouští jen kód, který napíšeš sám, ve tvém počítači a s časovým limitem.","The Forgemaster shows where spells become machines: install a C++ compiler. Linux: g++ from your package manager (e.g. sudo apt install g++, sudo pacman -S gcc, sudo dnf install gcc-c++). Windows: MinGW-w64 with one command, winget install BrechtSanders.WinLibs.POSIX.UCRT (or Visual Studio with C++). Then restart the game and run the tests – the program is ready, you only check the compiler works. The game only runs code you write yourself, on your computer, with a time limit."
+hint.r10_kovarna.1,Kodex: Překlad a spuštění.,Codex: Compiling and running.
+hint.r10_kovarna.2,"Když hra hlásí, že chybí kompilátor, napíše ti i příkaz k instalaci pro tvůj systém.","If the game reports a missing compiler, it also shows the install command for your system."
+hint.r10_kovarna.3,Po instalaci hru zavři a znovu otevři – kompilátor se hledá při spuštění.,"After installing, close and reopen the game – the compiler is detected at startup."
+quest.r10_q01.title,Napiš: první skutečný program,Write: your first real program
+quest.r10_q01.story,"V 1. dějství kouzla vypisovala přes print(). Skutečný program má funkci main a píše na standardní výstup přes std::cout. Vypiš tři runy, každou na vlastní řádek.","In Act 1 spells printed with print(). A real program has main and writes to standard output with std::cout. Print three runes, each on its own line."
+hint.r10_q01.1,Kodex: Překlad a spuštění.,Codex: Compiling and running.
+hint.r10_q01.2,"std::cout << ""text""; vypíše text, ""\n"" je konec řádku.","std::cout << ""text""; prints text, ""\n"" ends the line."
+hint.r10_q01.3,"std::cout << ""OHEN\n""; a stejně LED a BLESK","std::cout << ""OHEN\n""; and the same for LED and BLESK"
+quest.r10_q02.title,Napiš: tlumočení čísel,Write: translating numbers
+quest.r10_q02.story,"Tlumočnice dostává zprávy na standardním vstupu. Načti dvě čísla přes std::cin a vypiš jejich součet a součin. Je jedno, jestli jsou na jednom řádku, nebo na dvou – >> přeskočí mezery i konce řádků.",The translator receives messages on standard input. Read two numbers with std::cin and print their sum and product. One line or two doesn't matter – >> skips spaces and newlines.
+hint.r10_q02.1,Kodex: std::cin – vstup.,Codex: std::cin – input.
+hint.r10_q02.2,"int a, b; std::cin >> a >> b;","int a, b; std::cin >> a >> b;"
+hint.r10_q02.3,"std::cout << a + b << "" "" << a * b << ""\n"";","std::cout << a + b << "" "" << a * b << ""\n"";"
+quest.r10_q03.title,Napiš: jméno s mezerami,Write: a name with spaces
+quest.r10_q03.story,"Poutníci u brány mají jména s mezerami. std::cin >> jmeno přečte jen první slovo – celý řádek načte std::getline(std::cin, jmeno).","Travellers at the gate have names with spaces. std::cin >> jmeno reads only the first word – std::getline(std::cin, jmeno) reads the whole line."
+hint.r10_q03.1,Kodex: std::cin – vstup.,Codex: std::cin – input.
+hint.r10_q03.2,"std::string jmeno; std::getline(std::cin, jmeno);","std::string jmeno; std::getline(std::cin, jmeno);"
+hint.r10_q03.3,Věk pak klidně načti přes >>.,Then read the age with >>.
+quest.r10_q04.title,Napiš: až do konce svitku,Write: to the end of the scroll
+quest.r10_q04.story,"Kolik čísel přijde, se předem neví. while (std::cin >> x) čte, dokud vstup nedojde – výraz je nepravdivý, když už číslo přečíst nejde.",Nobody knows in advance how many numbers come. while (std::cin >> x) reads until input runs out – the expression is false once no number can be read.
+hint.r10_q04.1,Kodex: std::cin – vstup.,Codex: std::cin – input.
+hint.r10_q04.2,while (std::cin >> x) { … },while (std::cin >> x) { … }
+hint.r10_q04.3,Počítadlo i součet inicializuj na 0 – prázdný vstup je taky vstup.,Initialise the counter and the sum to 0 – empty input is input too.
+quest.r10_q05.title,Oprav: hlášky kompilátoru,Fix: compiler messages
+quest.r10_q05.story,"Spojovač ti podá program se dvěma chybami. Spusť testy a přečti si, co hlásí kompilátor – originál i vysvětlení. Oprav první chybu, spusť znovu, pak druhou. Zbytek hlášek bývá jen následek první.","The Linker hands you a program with two errors. Run the tests and read what the compiler says – the original and the explanation. Fix the first error, run again, then the second. Later messages are often just follow-ups of the first."
+hint.r10_q05.1,Kodex: Chyby kompilátoru vs. linkeru.,Codex: Compiler vs linker errors.
+hint.r10_q05.2,string patří do std – a potřebuje #include <string>.,string lives in std – and needs #include <string>.
+hint.r10_q05.3,Chybějící středník kompilátor hlásí až na dalším řádku.,The compiler reports a missing semicolon on the next line.
+quest.r10_q06.title,Oprav: chyba linkeru,Fix: a linker error
+quest.r10_q06.story,"Tři soubory: main.cpp, kouzla.h a kouzla.cpp. Kompilátor je s každým souborem spokojený – a přesto program nevznikne. Linker hlásí undefined reference: deklarace v hlavičce a definice v kouzla.cpp nesedí. Přepínej soubory záložkami nad editorem.","Three files: main.cpp, kouzla.h and kouzla.cpp. The compiler is happy with each – and still no program. The linker reports an undefined reference: the declaration in the header and the definition in kouzla.cpp don't match. Switch files with the tabs above the editor."
+hint.r10_q06.1,Kodex: Chyby kompilátoru vs. linkeru.,Codex: Compiler vs linker errors.
+hint.r10_q06.2,sila(int) a sila(double) jsou pro C++ dvě různé funkce (přetížení).,sila(int) and sila(double) are two different functions in C++ (overloads).
+hint.r10_q06.3,V kouzla.cpp: int sila(int uroven) { return uroven * 3; },In kouzla.cpp: int sila(int uroven) { return uroven * 3; }
+quest.r10_q07.title,Napiš: kouzlo z grimoáru,Write: a spell from the grimoire
+quest.r10_q07.story,"Kurýr nese tvé kouzlo z grimoáru (Export grimoáru ho umí uložit jako .cpp). Ve skutečném programu je to obyčejná funkce – chybí jen main, který načte vstup a kouzlo zavolá.","The courier carries your spell from the grimoire (Grimoire export can save it as .cpp). In a real program it's an ordinary function – only main is missing, to read input and call it."
+hint.r10_q07.1,Kodex: Překlad a spuštění.,Codex: Compiling and running.
+hint.r10_q07.2,"Načti n přes std::cin, pak for (int u = 1; u <= n; u++).","Read n with std::cin, then for (int u = 1; u <= n; u++)."
+hint.r10_q07.3,"std::cout << ohnivaKoule(u) << ""\n"";","std::cout << ohnivaKoule(u) << ""\n"";"
+quest.r10_q08.title,Napiš: chybová hlášení,Write: error reports
+quest.r10_q08.story,"Program hlásí chybu dvěma cestami: zprávu pro člověka na std::cerr (chybový výstup, do testu stdout se nepočítá) a kód pro ostatní programy – návratovou hodnotu main. 0 = v pořádku, cokoli jiného = chyba.","A program reports errors two ways: a message for humans on std::cerr (error output, not part of stdout) and a code for other programs – main's return value. 0 = fine, anything else = error."
+hint.r10_q08.1,Kodex: Překlad a spuštění.,Codex: Compiling and running.
+hint.r10_q08.2,"if (zasilky < 0) { std::cerr << ""…""; return 1; }","if (zasilky < 0) { std::cerr << ""…""; return 1; }"
+hint.r10_q08.3,Na std::cout v chybovém případě nic nepiš.,Print nothing to std::cout in the error case.
+quest.r10_boss.title,Zkouška: Brána Překladače,Trial: The Compiler Gate
+quest.r10_boss.story,"Strážkyně tě pustí, až napíšeš skutečný program, který načte vstup a spočítá výsledek: N čísel → nejmenší, největší a součet. Testy jsou většinou skryté – mysli na krajní případy.","The Gatekeeper lets you through once you write a real program that reads input and computes a result: N numbers → smallest, largest and sum. Most tests are hidden – think about edge cases."

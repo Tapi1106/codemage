@@ -1,0 +1,40 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q01",
+  "giver": "forgemaster",
+  "concepts": [
+    "compiler",
+    "main_cout"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    // vypiš tři runy, každou na vlastní řádek: OHEN, LED, BLESK\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "",
+      "expect_output": "OHEN\nLED\nBLESK\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r10_kovarna"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    std::cout << \"OHEN\\n\";\n    std::cout << \"LED\\n\";\n    std::cout << \"BLESK\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_q01.title",
+  "story_key": "quest.r10_q01.story",
+  "hints": [
+    "hint.r10_q01.1",
+    "hint.r10_q01.2",
+    "hint.r10_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

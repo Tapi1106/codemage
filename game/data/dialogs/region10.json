@@ -1,0 +1,94 @@
+{
+  "gatekeeper": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r10_main",
+      "cs": "Stůj, kouzelníku. Za touto branou už kouzla nepočítá svět – počítá je skutečný stroj ve tvém počítači. Než projdeš, musíš umět napsat opravdový program. Začni v Kovárně Překladače.",
+      "en": "Halt, mage. Beyond this gate spells are no longer computed by the world – a real machine on your computer computes them. Before you pass, you must write a real program. Start at the Compiler Forge.",
+      "choices": [
+        {
+          "cs": "Jsem připraven.",
+          "en": "I'm ready.",
+          "action": "start_quest:r10_main",
+          "next": ""
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r10_main&!boss_ready:r10_boss",
+      "boss": "r10_boss",
+      "cs": "Ještě ne. Brána tě nepustí, dokud neovládneš: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "Not yet. The gate won't let you through until you master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r10_main",
+      "cs": "Umíš přeložit program, číst vstup a rozumíš hláškám kompilátoru. Teď zkouška: program, který načte vstup a spočítá výsledek.",
+      "en": "You can build a program, read input and understand compiler messages. Now the trial: a program that reads input and computes a result.",
+      "choices": [
+        {
+          "cs": "Ukaž zadání.",
+          "en": "Show the task.",
+          "action": "complete_quest:r10_main;start_quest:r10_boss;open_quest:r10_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r10_main",
+      "cs": "Kovář, tlumočnice, spojovač a kurýr tě čekají. Podívej se do deníku (J).",
+      "en": "The forgemaster, translator, linker and courier are waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r10_boss",
+      "cs": "Zkouška čeká v deníku (J). Mysli na jednu hodnotu, samá záporná čísla a velké součty.",
+      "en": "The trial is in your journal (J). Think of a single value, all negatives and large sums."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r10_boss",
+      "cs": "Brána je otevřená. Za ní leží Město Hlaviček – kde se programy skládají z mnoha souborů.",
+      "en": "The gate is open. Beyond lies the City of Headers – where programs are built from many files."
+    }
+  ],
+  "forgemaster": [
+    {
+      "id": "idle",
+      "if": "quest_done:r10_q01",
+      "cs": "Výheň hoří a tvůj kompilátor kuje programy.",
+      "en": "The forge burns and your compiler forges programs."
+    }
+  ],
+  "translator": [
+    {
+      "id": "idle",
+      "if": "quest_done:r10_q04",
+      "cs": "Každá zpráva na vstupu je přeložená až do konce.",
+      "en": "Every message on the input is translated to the end."
+    }
+  ],
+  "linker": [
+    {
+      "id": "idle",
+      "if": "quest_done:r10_q06",
+      "cs": "Deklarace a definice konečně sedí – spojil jsem je.",
+      "en": "Declarations and definitions finally match – I linked them."
+    }
+  ],
+  "courier": [
+    {
+      "id": "idle",
+      "if": "quest_done:r10_q08",
+      "cs": "Kouzla z grimoáru teď běží jako skutečné programy.",
+      "en": "Grimoire spells now run as real programs."
+    }
+  ]
+}

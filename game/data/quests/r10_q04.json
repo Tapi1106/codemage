@@ -1,0 +1,51 @@
+{
+  "phase": 8,
+  "region": 10,
+  "type": "native",
+  "id": "r10_q04",
+  "giver": "translator",
+  "concepts": [
+    "cin",
+    "loops"
+  ],
+  "starter_code": "#include <iostream>\n\nint main() {\n    // čti čísla až do konce vstupu; vypiš jejich počet a součet: \"pocet soucet\"\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "1 2 3 4\n",
+      "expect_output": "4 10\n",
+      "visible": true
+    },
+    {
+      "input": "5\n6\n7\n",
+      "expect_output": "3 18\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "0 0\n",
+      "visible": false,
+      "category": "prázdný vstup"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r10_q02"
+  ],
+  "solution": "#include <iostream>\n\nint main() {\n    int x, pocet = 0, soucet = 0;\n    while (std::cin >> x) {\n        pocet++;\n        soucet += x;\n    }\n    std::cout << pocet << \" \" << soucet << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r10_q04.title",
+  "story_key": "quest.r10_q04.story",
+  "hints": [
+    "hint.r10_q04.1",
+    "hint.r10_q04.2",
+    "hint.r10_q04.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
