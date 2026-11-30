@@ -674,3 +674,6 @@ PLAN §3 přepsán.
 
 ## D-091 – M9: přidávání souborů v nativním editoru · 2026-11-30 · přijato
 - Editor druhého dějství dovoluje v projektu přidat soubory `.cpp`, `.h` a `.hpp`. Používá se stávající formát projektu. Zadání vyžaduje jedinečný název použitelný na Windows i Linuxu a chrání názvy souborů dodávaných zadáním.
+
+## D-092 – M9: odemčení Velkého rituálu ve Smyčkových horách · 2026-11-30 · přijato
+- Podle návrhu §4 odemyká Velký rituál vedlejší úkol v Regionu 3. Strážce jej nabídne po dokončení úkolu s `do-while`. Odměna nastaví existující `grand_ritual` a úkol není podmínkou souboje s Golemem.

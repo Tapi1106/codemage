@@ -120,3 +120,5 @@
 - D-090 (M9): doplněny sprity osmi bossů a tři hudební smyčky. GUT ověřuje animace všech devíti bossů a přítomnost skladeb při načtení příslušných scén (7/7 testů celého souboru). V grafickém běhu zkontrolován Vlk, Golem a Hydra při 1280×720. Orientační měření 240 klidových snímků ve čtyřech mapách na místním RX 7800 XT mělo p95 do 1,3 ms bez VSync. Poslech a měření při náročném hraní zůstávají otevřené.
 
 - D-091 (M9): přidávání souborů přes záložky nativního editoru. Test ověřuje nové zdrojové a hlavičkové soubory, zachování úprav při přepnutí a znovuotevření projektu i odmítnutí duplicitních a neplatných názvů. GUT pro nativní questy 9/9.
+
+- D-092 (M9): strážce průsmyku nabízí vedlejší úkol s počítáním run v kruzích. Doplněny viditelné a skryté testy úlohy i české a anglické texty. GUT 3/3 pro Region 3, včetně odemčení Velkého rituálu přes dialog a následné porážky bosse.

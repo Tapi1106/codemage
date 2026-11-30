@@ -65,6 +65,9 @@ func test_region3_full_playthrough() -> void:
 			["pass_guard", "r3_q10"], ["pass_guard", "r3_q11"], ["sage", "r3_q12"]]:
 		_solve_via_dialog(m, pair[0], pair[1])
 	assert_eq(Quests.state("r3_main"), "ready")
+	assert_false("grand_ritual" in GameState.flags, "vedlejší úkol není podmínkou hlavního")
+	_solve_via_dialog(m, "pass_guard", "r3_grand_ritual")
+	assert_has(GameState.flags, "grand_ritual")
 	assert_true(Knowledge.boss_ready("r3_boss").ok, "cykly, vnořené cykly a algoritmy jsou zvládnuté")
 	m.dialog.start("sage", "npc_monk")
 	m.dialog.choose(0)

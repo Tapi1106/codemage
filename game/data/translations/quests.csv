@@ -213,6 +213,10 @@ quest.r3_q11.story,Podmínka pokusy > 5 hned na začátku neplatí. Kolikrát se
 hint.r3_q11.1,Kodex: do-while.,Codex: do-while.
 hint.r3_q11.2,do-while kontroluje podmínku až na konci kola.,do-while checks the condition at the end of the round.
 hint.r3_q11.3,Tělo proběhne aspoň jednou.,The body runs at least once.
+quest.r3_grand_ritual.title,Velký rituál: kruhy z run,Grand Ritual: circles of runes
+quest.r3_grand_ritual.story,"Vedlejší úkol. V prvním kruhu je runy_v_kruhu run, v každém dalším o jednu víc. Spočítej je všechny. Odměnou se odemknou Velké rituály, kouzla se dvěma vnořenými cykly.","Optional quest. The first circle has runy_v_kruhu runes, and every circle after it has one more. Count them all. Completing the quest unlocks Grand Rituals, spells with two nested loops."
+hint.r3_grand_ritual.1,"Vnější cyklus prochází kruhy, vnitřní prochází runy.",The outer loop visits circles; the inner loop visits runes.
+hint.r3_grand_ritual.2,"Když kruhy čísluješ od nuly, ke vstupnímu počtu run přičti číslo kruhu.","When counting circles from zero, add the circle number to the starting rune count."
 quest.r3_q12.title,Cvičný hack: lavinka,Practice hack: a small avalanche
 quest.r3_q12.story,"Mudrc na tebe pustí lavinku: každé kolo cyklu přidá 5 poškození. Uprav jen hlavičku cyklu, ať neproběhne ani jednou (max. 2 Hack Points). Tak se zastavuje Lavinový Golem.",The sage sends a small avalanche: each loop round adds 5 damage. Edit only the loop header so it never runs (max 2 Hack Points). That is how you stop the Avalanche Golem.
 hint.r3_q12.1,"Kodex: Hackování kouzel, cykly.","Codex: Hacking spells, loops."

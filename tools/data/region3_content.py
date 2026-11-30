@@ -237,6 +237,25 @@ def build(quest, tr) -> dict:
              ("Tělo proběhne aspoň jednou.", "The body runs at least once.")]),
         # ---------------------------------------------------------------- Mudrc: cvičný hack
         q3({
+            "id": "r3_grand_ritual", "type": "write_function", "giver": "pass_guard", "concepts": ["nested_loops"],
+            "signature": "int runy(int kruhy, int runy_v_kruhu)", "entry": "runy",
+            "starter_code": "int runy(int kruhy, int runy_v_kruhu) {\n    // kazdy dalsi kruh ma o jednu runu vic\n    return 0;\n}\n",
+            "constraints": {"max_steps": 5000},
+            "prerequisites": ["r3_q11"],
+            "tests": [
+                {"args": [3, 2], "expect": 9, "visible": True},
+                {"args": [2, 5], "expect": 11, "visible": True},
+                {"args": [0, 3], "expect": 0, "visible": False, "category": "žádný kruh"},
+                {"args": [4, 1], "expect": 10, "visible": False, "category": "čtyři kruhy"},
+            ],
+            "rewards": {"xp": 35, "unlocks": ["flag:grand_ritual"]},
+            "solution": "int runy(int kruhy, int runy_v_kruhu) {\n    int pocet = 0;\n    for (int k = 0; k < kruhy; k++) {\n        for (int r = 0; r < runy_v_kruhu + k; r++) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+        }, ("Velký rituál: kruhy z run", "Grand Ritual: circles of runes"),
+            ("Vedlejší úkol. V prvním kruhu je runy_v_kruhu run, v každém dalším o jednu víc. Spočítej je všechny. Odměnou se odemknou Velké rituály, kouzla se dvěma vnořenými cykly.",
+             "Optional quest. The first circle has runy_v_kruhu runes, and every circle after it has one more. Count them all. Completing the quest unlocks Grand Rituals, spells with two nested loops."),
+            [("Vnější cyklus prochází kruhy, vnitřní prochází runy.", "The outer loop visits circles; the inner loop visits runes."),
+             ("Když kruhy čísluješ od nuly, ke vstupnímu počtu run přičti číslo kruhu.", "When counting circles from zero, add the circle number to the starting rune count.")]),
+        q3({
             "id": "r3_q12", "type": "hack", "giver": "sage", "concepts": ["hacking", "loops"],
             "entry": "lavinka",
             "starter_code": "// Mudrcova cvičná lavinka\nSpell lavinka(Target& t, Target& mudrc) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 4; i++) {   // [EDIT]\n        s.damage += 5;\n    }\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",

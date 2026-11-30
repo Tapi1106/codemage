@@ -54,6 +54,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-089:** hlavní klávesy lze měnit v menu i pauze. Prolog a HUD používají aktuální klávesy. Gamepad má přístup k inventáři a znalostem a lze jím zavřít běžná herní okna. Ověřeno simulovaným vstupem.
 - **D-090:** Všech devět bossů prvního dějství má vlastní animované sprity. Nové hudební smyčky pro hory, kovárnu s dílnou a síň rady.
 - **D-091:** Nativní editor umožňuje přidat `.cpp`, `.h` a `.hpp`, přepínat záložky a znovu otevřít přidané soubory společně s projektem.
+- **D-092:** Vedlejší úloha od strážce průsmyku v Regionu 3 odemyká Velký rituál za procvičení vnořených cyklů.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -96,7 +97,6 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Krokování kódu (od Regionu 3) a mapa Regionu 4 – M8.
 - Celý běh GUT najednou trvá dlouho (prolog + region); spouštět po souborech s `-gconfig=` (Troubleshooting)
 - Ruční playtest DESIGN změn (vyvážení je ověřené jen simulací), krokování kódu (režim ladění) – M8
-- Velký rituál zatím nemá v Regionu 1 jak se odemknout (příznak `grand_ritual` dá až pozdější region)
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Helma `onSpellIncoming`, sety předmětů, minimapa/mapa regionů (PLAN §8)
 - Ruční ověření fyzického gamepadu

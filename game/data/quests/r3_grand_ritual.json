@@ -1,0 +1,73 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_grand_ritual",
+  "type": "write_function",
+  "giver": "pass_guard",
+  "concepts": [
+    "nested_loops"
+  ],
+  "signature": "int runy(int kruhy, int runy_v_kruhu)",
+  "entry": "runy",
+  "starter_code": "int runy(int kruhy, int runy_v_kruhu) {\n    // kazdy dalsi kruh ma o jednu runu vic\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 5000
+  },
+  "prerequisites": [
+    "r3_q11"
+  ],
+  "tests": [
+    {
+      "args": [
+        3,
+        2
+      ],
+      "expect": 9,
+      "visible": true
+    },
+    {
+      "args": [
+        2,
+        5
+      ],
+      "expect": 11,
+      "visible": true
+    },
+    {
+      "args": [
+        0,
+        3
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádný kruh"
+    },
+    {
+      "args": [
+        4,
+        1
+      ],
+      "expect": 10,
+      "visible": false,
+      "category": "čtyři kruhy"
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "unlocks": [
+      "flag:grand_ritual"
+    ]
+  },
+  "solution": "int runy(int kruhy, int runy_v_kruhu) {\n    int pocet = 0;\n    for (int k = 0; k < kruhy; k++) {\n        for (int r = 0; r < runy_v_kruhu + k; r++) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+  "title_key": "quest.r3_grand_ritual.title",
+  "story_key": "quest.r3_grand_ritual.story",
+  "hints": [
+    "hint.r3_grand_ritual.1",
+    "hint.r3_grand_ritual.2"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
