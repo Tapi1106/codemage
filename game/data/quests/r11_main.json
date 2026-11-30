@@ -1,0 +1,31 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "talk",
+  "id": "r11_main",
+  "giver": "mayor",
+  "main": true,
+  "requires": [
+    "r11_q01",
+    "r11_q02",
+    "r11_q03",
+    "r11_q04",
+    "r11_q05",
+    "r11_q06",
+    "r11_q07"
+  ],
+  "rewards": {
+    "xp": 280,
+    "gold": 140
+  },
+  "title_key": "quest.r11_main.title",
+  "story_key": "quest.r11_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

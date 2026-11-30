@@ -1,0 +1,94 @@
+{
+  "mayor": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r11_main",
+      "cs": "Vítej v Městě Hlaviček! Jsem starostka Ota. Každá čtvrť je jeden soubor a ulice mezi nimi jsou #include. Pomůžeš nám, aby si čtvrti rozuměly?",
+      "en": "Welcome to the City of Headers! I'm Mayor Ota. Each district is one file and the streets between them are #includes. Will you help the districts understand each other?",
+      "choices": [
+        {
+          "cs": "Pomůžu.",
+          "en": "I will.",
+          "action": "start_quest:r11_main",
+          "next": ""
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r11_main&!boss_ready:r11_boss",
+      "boss": "r11_boss",
+      "cs": "Město děkuje. Na zkoušku ale ještě potřebuješ ovládat: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The city thanks you. For the trial you still need to master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r11_main",
+      "cs": "Čtvrti spolu mluví a linker je spojí. Teď zkouška: městská statistika jako projekt ze tří souborů.",
+      "en": "The districts talk and the linker joins them. Now the trial: city statistics as a three-file project.",
+      "choices": [
+        {
+          "cs": "Ukaž zadání.",
+          "en": "Show the task.",
+          "action": "complete_quest:r11_main;start_quest:r11_boss;open_quest:r11_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r11_main",
+      "cs": "Notářka, strážný, mostař a zeměměřička tě čekají. Podívej se do deníku (J).",
+      "en": "The notary, watchman, bridgekeeper and surveyor are waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r11_boss",
+      "cs": "Zkouška čeká v deníku (J). main.cpp nech, jak je – piš hlavičku a .cpp.",
+      "en": "The trial is in your journal (J). Leave main.cpp as is – write the header and the .cpp."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r11_boss",
+      "cs": "Město má svou knihovnu. Za branou na východě začínají Sklady STL – tam se počítá, jak rychle co najdeš.",
+      "en": "The city has its library. Beyond the east gate begin the STL Warehouses – there it counts how fast you find things."
+    }
+  ],
+  "notary": [
+    {
+      "id": "idle",
+      "if": "quest_done:r11_q03",
+      "cs": "Deklarace v hlavičkách, definice v .cpp – a každá jen jednou.",
+      "en": "Declarations in headers, definitions in .cpp – each only once."
+    }
+  ],
+  "watchman": [
+    {
+      "id": "idle",
+      "if": "quest_done:r11_q02",
+      "cs": "Brána se staví jen jednou. #pragma once hlídá.",
+      "en": "The gate is built only once. #pragma once keeps watch."
+    }
+  ],
+  "bridgekeeper": [
+    {
+      "id": "idle",
+      "if": "quest_done:r11_q06",
+      "cs": "Most drží a cechovní tajemství zůstala v cechách.",
+      "en": "The bridge holds and guild secrets stayed in the guilds."
+    }
+  ],
+  "surveyor": [
+    {
+      "id": "idle",
+      "if": "quest_done:r11_q07",
+      "cs": "Sever, jih i sklad mají své místo na mapě.",
+      "en": "North, south and the store each have their place on the map."
+    }
+  ]
+}

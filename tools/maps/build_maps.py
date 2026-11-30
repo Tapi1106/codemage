@@ -605,6 +605,7 @@ def compiler_gate() -> None:
     for x in range(3, 37):
         g.set(x, 3, "#")
     g.set(19, 3, "E"); g.set(20, 3, "E"); g.set(21, 3, "E")   # Brána (dál do Města Hlaviček)
+    g.set(20, 2, "c"); g.set(20, 1, "c"); g.set(20, 0, "P")   # do Města Hlaviček (po zkoušce Brány)
     for (x, z) in [(18, 3), (22, 3), (3, 3), (36, 3)]:
         g.set(x, z, "Q")
     g.line(0, 16, 3, 16, "c", 1)
@@ -624,6 +625,35 @@ def compiler_gate() -> None:
     for (x, z, ch) in [(35, 24, "$"), (4, 24, "%")]:
         g.set(x, z, ch)
     g.save("compiler_gate.txt")
+
+
+def headers_city() -> None:
+    """2. dějství – Město Hlaviček: čtvrti jako soubory (bloky domů), mezi nimi ulice (#include), most přes řeku."""
+    rnd = random.Random(11)
+    g = Grid(40, 30, "g")
+    g.scatter(",", 90, rnd, "g")
+    g.rect(0, 13, 39, 15, "c")                  # hlavní třída
+    g.rect(18, 0, 21, 29, "c")                  # příčná ulice
+    for x in range(0, 40):
+        g.set(x, 21, "~")                       # řeka
+    g.rect(18, 21, 21, 21, "=")                 # most
+    g.set(20, 29, "P")                          # zpět k Bráně Překladače
+    g.set(20, 27, "@")
+    # čtvrti (soubory): bloky domů
+    for (x, z, kind) in [(5, 4, "H"), (11, 4, "H"), (28, 4, "J"), (34, 4, "H"), (5, 9, "J"), (34, 9, "H"),
+                         (5, 18, "H"), (11, 18, "J"), (28, 18, "H"), (34, 18, "J"), (8, 25, "H"), (31, 25, "J")]:
+        g.building(x, z, kind)
+    g.building(26, 9, "K")                      # radnice
+    g.set(14, 14, "O")
+    for (x, z) in [(17, 12), (22, 12), (17, 16), (22, 16), (2, 12), (37, 16)]:
+        g.set(x, z, "t")
+    g.scatter("T", 10, rnd, "g,", (0, 22, 39, 29))
+    # starostka, notářka, strážný, mostař, zeměměřička (znaky ç ñ ł ő ű)
+    for (x, z, ch) in [(23, 11, "ç"), (8, 12, "ñ"), (16, 6, "ł"), (22, 19, "ő"), (32, 15, "ű")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(2, 16, "$"), (37, 12, "%")]:
+        g.set(x, z, ch)
+    g.save("headers_city.txt")
 
 
 if __name__ == "__main__":
@@ -649,3 +679,4 @@ if __name__ == "__main__":
     core()
     boss_arena_core()
     compiler_gate()
+    headers_city()

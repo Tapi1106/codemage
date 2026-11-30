@@ -590,7 +590,8 @@ KNOWLEDGE = {
                       "r7_boss": ["classes", "inheritance", "virtual"],
                       "r8_boss": ["templates", "lambdas", "stl_algorithms"],
                       "r9_boss": ["exceptions"],
-                      "r10_boss": ["compiler", "cin"]},
+                      "r10_boss": ["compiler", "cin"],
+                      "r11_boss": ["multi_file", "linking", "include_guards"]},
     "concepts": CONCEPTS,
 }
 

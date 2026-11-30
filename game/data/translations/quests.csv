@@ -670,3 +670,42 @@ hint.r10_q08.2,"if (zasilky < 0) { std::cerr << ""…""; return 1; }","if (zasil
 hint.r10_q08.3,Na std::cout v chybovém případě nic nepiš.,Print nothing to std::cout in the error case.
 quest.r10_boss.title,Zkouška: Brána Překladače,Trial: The Compiler Gate
 quest.r10_boss.story,"Strážkyně tě pustí, až napíšeš skutečný program, který načte vstup a spočítá výsledek: N čísel → nejmenší, největší a součet. Testy jsou většinou skryté – mysli na krajní případy.","The Gatekeeper lets you through once you write a real program that reads input and computes a result: N numbers → smallest, largest and sum. Most tests are hidden – think about edge cases."
+quest.r11_main.title,Město Hlaviček,The City of Headers
+quest.r11_main.story,"Za Branou Překladače leží Město Hlaviček. Každá čtvrť je jeden soubor a ulice mezi nimi jsou #include. Starostka Ota potřebuje, aby čtvrti spolu mluvily přes hlavičky – a aby je linker uměl spojit dohromady.",Beyond the Compiler Gate lies the City of Headers. Each district is one file and the streets between them are #includes. Mayor Ota needs the districts to talk through headers – and the linker to join them together.
+quest.r11_q01.title,Rozděl: daně do vlastní čtvrti,Split: taxes into their own district
+quest.r11_q01.story,"Notářka chce mít výpočet daní ve vlastní čtvrti. Přesuň deklaraci funkce dane do mesto.h, tělo do mesto.cpp a v main.cpp ji jen použij přes #include ""mesto.h"". Hra překládá všechny .cpp soubory projektu.","The notary wants the tax computation in its own district. Move the declaration of dane to mesto.h, the body to mesto.cpp, and in main.cpp just use it via #include ""mesto.h"". The game compiles every .cpp in the project."
+hint.r11_q01.1,"Kodex: Více souborů, .h/.cpp.",Codex: Multiple files.
+hint.r11_q01.2,"Hlavička = deklarace (podpis se středníkem), .cpp = definice (podpis s tělem).","Header = declaration (signature with ;), .cpp = definition (signature with body)."
+hint.r11_q01.3,"mesto.h: #pragma once a int dane(int prijem);  mesto.cpp: #include ""mesto.h"" a celá funkce","mesto.h: #pragma once and int dane(int prijem);  mesto.cpp: #include ""mesto.h"" and the whole function"
+quest.r11_q02.title,Oprav: brána postavená dvakrát,Fix: a gate built twice
+quest.r11_q02.story,"main.cpp vkládá brana.h a hradby.h – a hradby.h vkládá brana.h znovu. Struktura Brana je tak v jednom souboru definovaná dvakrát (redefinition). Strážný ví, co s tím: hlavička se má vložit jen jednou.",main.cpp includes brana.h and hradby.h – and hradby.h includes brana.h again. So struct Brana is defined twice in one file (redefinition). The watchman knows the fix: a header should be included only once.
+hint.r11_q02.1,"Kodex: Include guards, #pragma once.",Codex: Include guards.
+hint.r11_q02.2,"Podívej se, čím začíná hradby.h – a čím ne brana.h.",See how hradby.h starts – and how brana.h doesn't.
+hint.r11_q02.3,Na první řádek brana.h dej #pragma once.,Put #pragma once on the first line of brana.h.
+quest.r11_q03.title,Oprav: clo vybírané dvakrát,Fix: a toll collected twice
+quest.r11_q03.story,"Tentokrát #pragma once nepomůže: clo.h obsahuje celou definici funkce a vkládá ho main.cpp i trh.cpp. Každý .cpp se překládá zvlášť, takže funkce vznikne dvakrát – a linker hlásí multiple definition. Oprav to jedním slovem, nebo přesunem těla do .cpp.","This time #pragma once won't help: clo.h holds the whole function definition and both main.cpp and trh.cpp include it. Each .cpp compiles separately, so the function exists twice – the linker reports multiple definition. Fix it with one word or by moving the body into a .cpp."
+hint.r11_q03.1,"Kodex: Deklarace vs. definice, linkování.",Codex: Declarations and linking.
+hint.r11_q03.2,"#pragma once chrání jeden soubor .cpp, ne celý program.","#pragma once protects one .cpp, not the whole program."
+hint.r11_q03.3,inline int clo(int zbozi) { … } – inline smí být definovaná ve více souborech.,inline int clo(int zbozi) { … } – inline may be defined in several files.
+quest.r11_q04.title,Napiš: chybějící pilíř,Write: the missing pillar
+quest.r11_q04.story,"Mostař slíbil v most.h dvě funkce, ale v most.cpp postavil jen jednu. Překlad projde, linker ne: undefined reference to kapacita(int). Dopiš definici.","The bridgekeeper promised two functions in most.h but built only one in most.cpp. Compiling passes, linking doesn't: undefined reference to kapacita(int). Write the definition."
+hint.r11_q04.1,"Kodex: Deklarace vs. definice, linkování.",Codex: Declarations and linking.
+hint.r11_q04.2,"Deklarace slibuje, definice plní. Linker hledá definici ve všech přeložených souborech.","A declaration promises, a definition delivers. The linker looks in all compiled files."
+hint.r11_q04.3,int kapacita(int pilire) { return pilire * 4; },int kapacita(int pilire) { return pilire * 4; }
+quest.r11_q05.title,Oprav: dvě daně jednoho jména,Fix: two taxes with one name
+quest.r11_q05.story,"Severní i jižní čtvrť má svou funkci dan – a obě se jmenují stejně. Linker je nerozezná (multiple definition) a main neví, kterou volá. Dej každou do vlastního jmenného prostoru (namespace sever, namespace jih) a v main volej sever::dan a jih::dan.",Both the north and south districts have a function dan – with the same name. The linker can't tell them apart and main doesn't know which one it calls. Put each into its own namespace and call sever::dan and jih::dan.
+hint.r11_q05.1,Kodex: namespace.,Codex: namespace.
+hint.r11_q05.2,namespace sever { int dan(int domy); } – v .h i kolem definice v .cpp.,namespace sever { int dan(int domy); } – in the .h and around the definition in the .cpp.
+hint.r11_q05.3,V main: sever::dan(d) a jih::dan(d).,In main: sever::dan(d) and jih::dan(d).
+quest.r11_q06.title,Oprav: cechovní tajemství,Fix: guild secrets
+quest.r11_q06.story,"Pekaři i kováři mají svou pomocnou funkci zaokrouhli – každý jinou a nikomu jinému do ní nic není. Linker ale vidí dvě funkce stejného jména. Schovej každou do jejího souboru (static, nebo anonymní namespace).","Bakers and smiths each have a helper zaokrouhli – a different one, nobody else's business. The linker sees two functions of the same name. Hide each inside its own file (static or an anonymous namespace)."
+hint.r11_q06.1,"Kodex: Deklarace vs. definice, linkování.",Codex: Declarations and linking.
+hint.r11_q06.2,static u funkce mimo třídu = viditelná jen v tomto .cpp souboru.,static on a non-member function = visible only in this .cpp.
+hint.r11_q06.3,static int zaokrouhli(int x) v obou souborech,static int zaokrouhli(int x) in both files
+quest.r11_q07.title,Napiš: městský sklad,Write: the city store
+quest.r11_q07.story,"Třída Sklad je deklarovaná v sklad.h – metody v ní mají jen podpisy. Těla napiš do sklad.cpp s plným jménem Sklad::pridej, Sklad::celkem a Sklad::druhu. Stejné zboží se sčítá do jednoho druhu.","Class Sklad is declared in sklad.h – its methods have only signatures. Write the bodies in sklad.cpp with full names Sklad::pridej, Sklad::celkem and Sklad::druhu. The same goods add up into one kind."
+hint.r11_q07.1,"Kodex: Více souborů, .h/.cpp.",Codex: Multiple files.
+hint.r11_q07.2,"void Sklad::pridej(const std::string& zbozi, int kusy) { … } – const u celkem() a druhu() nezapomeň.",void Sklad::pridej(…) { … } – don't forget const on celkem() and druhu().
+hint.r11_q07.3,"pridej: projdi nazvy_; když zboží najdeš, přičti kusy, jinak přidej nový záznam.","pridej: scan nazvy_; if found, add the pieces, otherwise push a new entry."
+quest.r11_boss.title,Zkouška: projekt ze tří souborů,Trial: a three-file project
+quest.r11_boss.story,"Starostka chce městskou statistiku jako samostatnou knihovnu: statistika.h (deklarace v namespace stat, #pragma once) a statistika.cpp (definice). main.cpp je hotový a nic v něm neměň. Funkce: soucet, maximum a nad_prumerem – kolik čísel je ostře větších než průměr.","The mayor wants city statistics as a separate library: statistika.h (declarations in namespace stat, #pragma once) and statistika.cpp (definitions). main.cpp is done – don't change it. Functions: soucet, maximum and nad_prumerem – how many numbers are strictly greater than the average."

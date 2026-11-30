@@ -242,7 +242,9 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 	for t in q.get("tests", []):
 		tests.append({"stdin": t.get("input", ""), "expect_stdout": t.get("expect_output", ""), "expect_exit": int(t.get("expect_exit", 0))})
 	var limit := int(q.get("constraints", {}).get("timeout_ms", CompilerBackend.RUN_TIMEOUT_MS))
-	var r := CompilerBackend.run_tests(c, str(q.id), CompilerBackend.split_files(code), tests, limit)
+	var files := CompilerBackend.split_files(code)
+	out.violations.append_array(file_rule_violations(q, files))
+	var r := CompilerBackend.run_tests(c, str(q.id), files, tests, limit)
 	for d in CompilerErrors.parse(r.compile_output):
 		(out.compile_errors if d.severity == "error" else out.warnings).append(d)
 	if not r.compiled:
@@ -263,6 +265,24 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 			"input": src.get("input", ""), "expect": src.get("expect_output", ""), "actual": t.actual, "output": t.actual,
 			"category": src.get("category", ""), "message": msg})
 		out.passed = out.passed and t.passed
+	out.passed = out.passed and out.violations.is_empty()
+	return out
+
+
+## Pravidla pro soubory projektu (Město Hlaviček): constraints.files = [{file, contains_any: [...], forbid: [...], message}].
+## Testy ověří chování, pravidla ověří, že je kód rozdělený tak, jak quest chce (deklarace v .h, definice v .cpp …).
+func file_rule_violations(q: Dictionary, files: Dictionary) -> Array:
+	var out: Array = []
+	for rule in q.get("constraints", {}).get("files", []):
+		var name := str(rule.file)
+		var text := str(files.get(name, ""))
+		var ok := files.has(name)
+		if ok and rule.has("contains_any"):
+			ok = Array(rule.contains_any).any(func(x): return text.contains(str(x)))
+		if ok and rule.has("forbid"):
+			ok = not Array(rule.forbid).any(func(x): return text.contains(str(x)))
+		if not ok:
+			out.append("%s: %s" % [name, str(rule.get("message", "soubor neodpovídá zadání"))])
 	return out
 
 

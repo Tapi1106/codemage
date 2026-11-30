@@ -1,0 +1,79 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "id": "r11_q01",
+  "giver": "notary",
+  "concepts": [
+    "multi_file",
+    "include_guards"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n\nint dane(int prijem) {\n    if (prijem <= 100) return 0;\n    return (prijem - 100) / 10;\n}\n\nint main() {\n    int p;\n    std::cin >> p;\n    std::cout << dane(p) << \"\\n\";\n}\n// ===== soubor: mesto.h =====\n// sem deklarace funkce dane\n// ===== soubor: mesto.cpp =====\n// sem definice funkce dane\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "mesto.h",
+        "contains_any": [
+          "int dane(int"
+        ],
+        "message": "hlavička má obsahovat deklaraci int dane(int …);"
+      },
+      {
+        "file": "mesto.cpp",
+        "contains_any": [
+          "int dane(int"
+        ],
+        "message": "definice (tělo) funkce dane patří do mesto.cpp"
+      },
+      {
+        "file": "main.cpp",
+        "contains_any": [
+          "#include \"mesto.h\""
+        ],
+        "forbid": [
+          "int dane(int"
+        ],
+        "message": "main.cpp má funkci jen používat přes #include \"mesto.h\""
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "250\n",
+      "expect_output": "15\n",
+      "visible": true
+    },
+    {
+      "input": "80\n",
+      "expect_output": "0\n",
+      "visible": true
+    },
+    {
+      "input": "100\n",
+      "expect_output": "0\n",
+      "visible": false,
+      "category": "přesně hranice"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:multi_file"
+    ]
+  },
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"mesto.h\"\n\nint main() {\n    int p;\n    std::cin >> p;\n    std::cout << dane(p) << \"\\n\";\n}\n// ===== soubor: mesto.h =====\n#pragma once\n\nint dane(int prijem);\n// ===== soubor: mesto.cpp =====\n#include \"mesto.h\"\n\nint dane(int prijem) {\n    if (prijem <= 100) return 0;\n    return (prijem - 100) / 10;\n}\n",
+  "title_key": "quest.r11_q01.title",
+  "story_key": "quest.r11_q01.story",
+  "hints": [
+    "hint.r11_q01.1",
+    "hint.r11_q01.2",
+    "hint.r11_q01.3"
+  ],
+  "features_required": [],
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

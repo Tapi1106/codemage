@@ -1,0 +1,50 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "id": "r11_q03",
+  "giver": "notary",
+  "concepts": [
+    "linking",
+    "multi_file",
+    "include_guards"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"clo.h\"\n#include \"trh.h\"\n\nint main() {\n    int z;\n    std::cin >> z;\n    std::cout << clo(z) << \" \" << vyber_trhu(z) << \"\\n\";\n}\n// ===== soubor: clo.h =====\n#pragma once\n\nint clo(int zbozi) {\n    return zbozi / 5;\n}\n// ===== soubor: trh.h =====\n#pragma once\n\nint vyber_trhu(int zbozi);\n// ===== soubor: trh.cpp =====\n#include \"trh.h\"\n#include \"clo.h\"\n\nint vyber_trhu(int zbozi) {\n    return clo(zbozi) * 2;\n}\n",
+  "tests": [
+    {
+      "input": "50\n",
+      "expect_output": "10 20\n",
+      "visible": true
+    },
+    {
+      "input": "4\n",
+      "expect_output": "0 0\n",
+      "visible": false,
+      "category": "malé zboží"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:linking"
+    ]
+  },
+  "prerequisites": [
+    "r11_q02"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"clo.h\"\n#include \"trh.h\"\n\nint main() {\n    int z;\n    std::cin >> z;\n    std::cout << clo(z) << \" \" << vyber_trhu(z) << \"\\n\";\n}\n// ===== soubor: clo.h =====\n#pragma once\n\ninline int clo(int zbozi) {\n    return zbozi / 5;\n}\n// ===== soubor: trh.h =====\n#pragma once\n\nint vyber_trhu(int zbozi);\n// ===== soubor: trh.cpp =====\n#include \"trh.h\"\n#include \"clo.h\"\n\nint vyber_trhu(int zbozi) {\n    return clo(zbozi) * 2;\n}\n",
+  "title_key": "quest.r11_q03.title",
+  "story_key": "quest.r11_q03.story",
+  "hints": [
+    "hint.r11_q03.1",
+    "hint.r11_q03.2",
+    "hint.r11_q03.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

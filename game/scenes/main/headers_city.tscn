@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
+
+[node name="HeadersCity" type="Node"]
+script = ExtResource("1_game")
+map_path = "res://data/maps/headers_city.txt"
+music = "village"
+region = 11
+portals = [{"scene": "res://scenes/main/compiler_gate.tscn", "spawn": Vector3(20.5, 0, 2.5), "requires": ""}]
+ambient_energy = 0.45
+ambient_color = Color(0.55, 0.52, 0.5, 1)
+sun_energy = 1.1
+sun_color = Color(1, 0.9, 0.75, 1)
+fog_color = Color(0.6, 0.6, 0.65, 1)
+fog_density = 0.012
+sun_angle = Vector3(-45, -30, 0)

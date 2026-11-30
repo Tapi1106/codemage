@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "id": "multi_file",
+      "title_key": "codex.multi_file.title",
+      "text_key": "codex.multi_file.text",
+      "example": "// mesto.h\n#pragma once\nint dane(int prijem);\n\n// mesto.cpp\n#include \"mesto.h\"\nint dane(int prijem) { return prijem / 10; }",
+      "mistake_key": "codex.multi_file.mistake",
+      "quests": [
+        "r11_q01",
+        "r11_q02",
+        "r11_q03",
+        "r11_q07",
+        "r11_boss"
+      ]
+    },
+    {
+      "id": "include_guards",
+      "title_key": "codex.include_guards.title",
+      "text_key": "codex.include_guards.text",
+      "example": "#ifndef BRANA_H\n#define BRANA_H\nstruct Brana { int sirka; int vyska; };\n#endif",
+      "mistake_key": "codex.include_guards.mistake",
+      "quests": [
+        "r11_q01",
+        "r11_q02",
+        "r11_q03",
+        "r11_boss"
+      ]
+    },
+    {
+      "id": "linking",
+      "title_key": "codex.linking.title",
+      "text_key": "codex.linking.text",
+      "example": "// pekari.cpp\nstatic int zaokrouhli(int x) {   // jen pro tento soubor\n    return (x + 9) / 10 * 10;\n}",
+      "mistake_key": "codex.linking.mistake",
+      "quests": [
+        "r11_q03",
+        "r11_q04",
+        "r11_q05",
+        "r11_q06",
+        "r11_boss"
+      ]
+    }
+  ]
+}

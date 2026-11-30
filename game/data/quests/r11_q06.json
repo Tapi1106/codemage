@@ -1,0 +1,70 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "id": "r11_q06",
+  "giver": "bridgekeeper",
+  "concepts": [
+    "linking"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"pekari.h\"\n#include \"kovari.h\"\n\nint main() {\n    int m, z;\n    std::cin >> m >> z;\n    std::cout << chleby(m) << \" \" << podkovy(z) << \"\\n\";\n}\n// ===== soubor: pekari.h =====\n#pragma once\n\nint chleby(int mouka);\n// ===== soubor: kovari.h =====\n#pragma once\n\nint podkovy(int zelezo);\n// ===== soubor: pekari.cpp =====\n#include \"pekari.h\"\n\nint zaokrouhli(int x) {\n    return (x + 9) / 10 * 10;\n}\n\nint chleby(int mouka) {\n    return zaokrouhli(mouka / 2);\n}\n// ===== soubor: kovari.cpp =====\n#include \"kovari.h\"\n\nint zaokrouhli(int x) {\n    return x / 10 * 10;\n}\n\nint podkovy(int zelezo) {\n    return zaokrouhli(zelezo * 3);\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "pekari.cpp",
+        "contains_any": [
+          "static int zaokrouhli",
+          "namespace {"
+        ],
+        "message": "pomocná funkce pekařů má zůstat jen v pekari.cpp"
+      },
+      {
+        "file": "kovari.cpp",
+        "contains_any": [
+          "static int zaokrouhli",
+          "namespace {"
+        ],
+        "message": "pomocná funkce kovářů má zůstat jen v kovari.cpp"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "45 7\n",
+      "expect_output": "30 20\n",
+      "visible": true
+    },
+    {
+      "input": "0 3\n",
+      "expect_output": "0 0\n",
+      "visible": false,
+      "category": "nic"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "amulet",
+        "tier": "rare"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r11_q04"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"pekari.h\"\n#include \"kovari.h\"\n\nint main() {\n    int m, z;\n    std::cin >> m >> z;\n    std::cout << chleby(m) << \" \" << podkovy(z) << \"\\n\";\n}\n// ===== soubor: pekari.h =====\n#pragma once\n\nint chleby(int mouka);\n// ===== soubor: kovari.h =====\n#pragma once\n\nint podkovy(int zelezo);\n// ===== soubor: pekari.cpp =====\n#include \"pekari.h\"\n\nstatic int zaokrouhli(int x) {\n    return (x + 9) / 10 * 10;\n}\n\nint chleby(int mouka) {\n    return zaokrouhli(mouka / 2);\n}\n// ===== soubor: kovari.cpp =====\n#include \"kovari.h\"\n\nstatic int zaokrouhli(int x) {\n    return x / 10 * 10;\n}\n\nint podkovy(int zelezo) {\n    return zaokrouhli(zelezo * 3);\n}\n",
+  "title_key": "quest.r11_q06.title",
+  "story_key": "quest.r11_q06.story",
+  "hints": [
+    "hint.r11_q06.1",
+    "hint.r11_q06.2",
+    "hint.r11_q06.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "id": "r11_q07",
+  "giver": "surveyor",
+  "concepts": [
+    "multi_file",
+    "classes"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"sklad.h\"\n\nint main() {\n    Sklad s;\n    std::string nazev;\n    int kusy;\n    while (std::cin >> nazev >> kusy) {\n        s.pridej(nazev, kusy);\n    }\n    std::cout << s.druhu() << \" \" << s.celkem() << \"\\n\";\n}\n// ===== soubor: sklad.h =====\n#pragma once\n#include <string>\n#include <vector>\n\nclass Sklad {\npublic:\n    void pridej(const std::string& zbozi, int kusy);\n    int celkem() const;\n    int druhu() const;\nprivate:\n    std::vector<std::string> nazvy_;\n    std::vector<int> kusy_;\n};\n// ===== soubor: sklad.cpp =====\n#include \"sklad.h\"\n\n// sem napiš definice metod: void Sklad::pridej(...), int Sklad::celkem() const, int Sklad::druhu() const\n",
+  "tests": [
+    {
+      "input": "chleba 3\nsul 2\nchleba 4\n",
+      "expect_output": "2 9\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "0 0\n",
+      "visible": false,
+      "category": "prázdný sklad"
+    },
+    {
+      "input": "a 1\nb 1\nc 1\na 1\n",
+      "expect_output": "3 4\n",
+      "visible": false,
+      "category": "opakované zboží"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 30
+  },
+  "prerequisites": [
+    "r11_q05"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"sklad.h\"\n\nint main() {\n    Sklad s;\n    std::string nazev;\n    int kusy;\n    while (std::cin >> nazev >> kusy) {\n        s.pridej(nazev, kusy);\n    }\n    std::cout << s.druhu() << \" \" << s.celkem() << \"\\n\";\n}\n// ===== soubor: sklad.h =====\n#pragma once\n#include <string>\n#include <vector>\n\nclass Sklad {\npublic:\n    void pridej(const std::string& zbozi, int kusy);\n    int celkem() const;\n    int druhu() const;\nprivate:\n    std::vector<std::string> nazvy_;\n    std::vector<int> kusy_;\n};\n// ===== soubor: sklad.cpp =====\n#include \"sklad.h\"\n\nvoid Sklad::pridej(const std::string& zbozi, int kusy) {\n    for (std::size_t i = 0; i < nazvy_.size(); i++) {\n        if (nazvy_[i] == zbozi) {\n            kusy_[i] += kusy;\n            return;\n        }\n    }\n    nazvy_.push_back(zbozi);\n    kusy_.push_back(kusy);\n}\n\nint Sklad::celkem() const {\n    int s = 0;\n    for (int k : kusy_) s += k;\n    return s;\n}\n\nint Sklad::druhu() const {\n    return static_cast<int>(nazvy_.size());\n}\n",
+  "title_key": "quest.r11_q07.title",
+  "story_key": "quest.r11_q07.story",
+  "hints": [
+    "hint.r11_q07.1",
+    "hint.r11_q07.2",
+    "hint.r11_q07.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

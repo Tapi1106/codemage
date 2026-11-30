@@ -67,7 +67,9 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# Jádro (finále 1. dějství)
 	"ô": "npc_elder|keeper", "â": "npc_villager|pilgrim", "ê": "npc_teacher|debugger", "î": "npc_monk|chronicler", "û": "npc_knight|sentinel",
 	# 2. dějství – Brána Překladače
-	"ä": "npc_knight|gatekeeper", "ö": "npc_smith|forgemaster", "ü": "npc_ada|translator", "ë": "npc_monk|linker", "ï": "npc_villager|courier"}
+	"ä": "npc_knight|gatekeeper", "ö": "npc_smith|forgemaster", "ü": "npc_ada|translator", "ë": "npc_monk|linker", "ï": "npc_villager|courier",
+	# 2. dějství – Město Hlaviček
+	"ç": "npc_elder|mayor", "ñ": "npc_ada|notary", "ł": "npc_guard|watchman", "ő": "npc_smith|bridgekeeper", "ű": "npc_teacher|surveyor"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO

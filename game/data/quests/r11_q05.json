@@ -1,0 +1,63 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "id": "r11_q05",
+  "giver": "surveyor",
+  "concepts": [
+    "namespace",
+    "linking"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"sever.h\"\n#include \"jih.h\"\n\nint main() {\n    int d;\n    std::cin >> d;\n    // sever bere 2 zlaťáky za dům, jih 3\n    std::cout << dan(d) << \" \" << dan(d) << \"\\n\";\n}\n// ===== soubor: sever.h =====\n#pragma once\n\nint dan(int domy);\n// ===== soubor: jih.h =====\n#pragma once\n\nint dan(int domy);\n// ===== soubor: sever.cpp =====\n#include \"sever.h\"\n\nint dan(int domy) {\n    return domy * 2;\n}\n// ===== soubor: jih.cpp =====\n#include \"jih.h\"\n\nint dan(int domy) {\n    return domy * 3;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "sever.h",
+        "contains_any": [
+          "namespace sever"
+        ],
+        "message": "funkce severu patří do namespace sever"
+      },
+      {
+        "file": "jih.h",
+        "contains_any": [
+          "namespace jih"
+        ],
+        "message": "funkce jihu patří do namespace jih"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "4\n",
+      "expect_output": "8 12\n",
+      "visible": true
+    },
+    {
+      "input": "0\n",
+      "expect_output": "0 0\n",
+      "visible": false,
+      "category": "žádné domy"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r11_q03"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"sever.h\"\n#include \"jih.h\"\n\nint main() {\n    int d;\n    std::cin >> d;\n    // sever bere 2 zlaťáky za dům, jih 3\n    std::cout << sever::dan(d) << \" \" << jih::dan(d) << \"\\n\";\n}\n// ===== soubor: sever.h =====\n#pragma once\n\nnamespace sever {\nint dan(int domy);\n}\n// ===== soubor: jih.h =====\n#pragma once\n\nnamespace jih {\nint dan(int domy);\n}\n// ===== soubor: sever.cpp =====\n#include \"sever.h\"\n\nnamespace sever {\nint dan(int domy) {\n    return domy * 2;\n}\n}\n// ===== soubor: jih.cpp =====\n#include \"jih.h\"\n\nnamespace jih {\nint dan(int domy) {\n    return domy * 3;\n}\n}\n",
+  "title_key": "quest.r11_q05.title",
+  "story_key": "quest.r11_q05.story",
+  "hints": [
+    "hint.r11_q05.1",
+    "hint.r11_q05.2",
+    "hint.r11_q05.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

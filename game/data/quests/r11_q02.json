@@ -1,0 +1,49 @@
+{
+  "phase": 8,
+  "region": 11,
+  "type": "native",
+  "id": "r11_q02",
+  "giver": "watchman",
+  "concepts": [
+    "include_guards",
+    "multi_file"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"brana.h\"\n#include \"hradby.h\"\n\nint main() {\n    Brana b;\n    int delka;\n    std::cin >> b.sirka >> b.vyska >> delka;\n    std::cout << plocha(b) << \" \" << obvod_hradeb(b, delka) << \"\\n\";\n}\n// ===== soubor: brana.h =====\nstruct Brana {\n    int sirka;\n    int vyska;\n};\n\nint plocha(const Brana& b);\n// ===== soubor: hradby.h =====\n#pragma once\n#include \"brana.h\"\n\nint obvod_hradeb(const Brana& b, int delka);\n// ===== soubor: brana.cpp =====\n#include \"brana.h\"\n\nint plocha(const Brana& b) {\n    return b.sirka * b.vyska;\n}\n// ===== soubor: hradby.cpp =====\n#include \"hradby.h\"\n\nint obvod_hradeb(const Brana& b, int delka) {\n    return 2 * delka - b.sirka;\n}\n",
+  "tests": [
+    {
+      "input": "3 4 20\n",
+      "expect_output": "12 37\n",
+      "visible": true
+    },
+    {
+      "input": "1 1 1\n",
+      "expect_output": "1 1\n",
+      "visible": false,
+      "category": "malá brána"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:include_guards"
+    ]
+  },
+  "prerequisites": [
+    "r11_q01"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"brana.h\"\n#include \"hradby.h\"\n\nint main() {\n    Brana b;\n    int delka;\n    std::cin >> b.sirka >> b.vyska >> delka;\n    std::cout << plocha(b) << \" \" << obvod_hradeb(b, delka) << \"\\n\";\n}\n// ===== soubor: brana.h =====\n#pragma once\n\nstruct Brana {\n    int sirka;\n    int vyska;\n};\n\nint plocha(const Brana& b);\n// ===== soubor: hradby.h =====\n#pragma once\n#include \"brana.h\"\n\nint obvod_hradeb(const Brana& b, int delka);\n// ===== soubor: brana.cpp =====\n#include \"brana.h\"\n\nint plocha(const Brana& b) {\n    return b.sirka * b.vyska;\n}\n// ===== soubor: hradby.cpp =====\n#include \"hradby.h\"\n\nint obvod_hradeb(const Brana& b, int delka) {\n    return 2 * delka - b.sirka;\n}\n",
+  "title_key": "quest.r11_q02.title",
+  "story_key": "quest.r11_q02.story",
+  "hints": [
+    "hint.r11_q02.1",
+    "hint.r11_q02.2",
+    "hint.r11_q02.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
