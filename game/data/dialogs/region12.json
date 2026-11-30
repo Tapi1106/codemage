@@ -1,0 +1,86 @@
+{
+  "quartermaster": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r12_main",
+      "cs": "Ve Skladech STL nikdo nečeká. Jsem Mira, správkyně skladů. Ukážu ti, že správný kontejner je rozdíl mezi zlomkem sekundy a hodinou. Jdeš do toho?",
+      "en": "Nobody waits in the STL Warehouses. I'm Mira, the quartermaster. I'll show you the right container is the difference between a split second and an hour. In?",
+      "choices": [
+        {
+          "cs": "Jdu.",
+          "en": "I'm in.",
+          "action": "start_quest:r12_main",
+          "next": ""
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r12_main&!boss_ready:r12_boss",
+      "boss": "r12_boss",
+      "cs": "Sklady děkují. Na zkoušku ještě potřebuješ ovládat: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The warehouses thank you. For the trial you still need to master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r12_main",
+      "cs": "Víš, kdy který kontejner. Teď zkouška: rychlý ceník pro sto tisíc položek.",
+      "en": "You know which container when. Now the trial: a fast price list for a hundred thousand items.",
+      "choices": [
+        {
+          "cs": "Ukaž zadání.",
+          "en": "Show the task.",
+          "action": "complete_quest:r12_main;start_quest:r12_boss;open_quest:r12_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r12_main",
+      "cs": "Písař, výdejčí a účetní tě čekají. Podívej se do deníku (J).",
+      "en": "The clerk, dispatcher and accountant are waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r12_boss",
+      "cs": "Zkouška čeká v deníku (J). Hledání podle názvu ať je O(1) a tři nejdražší nemusíš řadit celé.",
+      "en": "The trial is in your journal (J). Make name lookup O(1) – and you don't need to sort everything for the top three."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r12_boss",
+      "cs": "Sklady jsou rychlé jako nikdy. Na jihu dýmá Kovárna Paměti – tam se učí, kdy kopírovat a kdy přesouvat.",
+      "en": "The warehouses are faster than ever. To the south smokes the Memory Forge – where you learn when to copy and when to move."
+    }
+  ],
+  "clerk": [
+    {
+      "id": "idle",
+      "if": "quest_done:r12_q02",
+      "cs": "Různé zboží spočítané za mžik, nejžádanější taky.",
+      "en": "Distinct goods counted in a blink, the most wanted too."
+    }
+  ],
+  "dispatcher": [
+    {
+      "id": "idle",
+      "if": "quest_done:r12_q03",
+      "cs": "Fronta odsýpá – deque ubírá zepředu bez posouvání.",
+      "en": "The queue flows – deque removes from the front without shifting."
+    }
+  ],
+  "accountant": [
+    {
+      "id": "idle",
+      "if": "quest_done:r12_q05",
+      "cs": "Prefixové součty a binární hledání – knihy jsou v pořádku.",
+      "en": "Prefix sums and binary search – the books are in order."
+    }
+  ]
+}

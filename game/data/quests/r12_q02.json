@@ -1,0 +1,54 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "id": "r12_q02",
+  "giver": "clerk",
+  "concepts": [
+    "complexity",
+    "container_choice",
+    "containers"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n\nint main() {\n    // čti slova do konce vstupu; vypiš nejčastější slovo a jeho počet\n    // (při shodě abecedně první)\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "sul chleba sul med chleba sul\n",
+      "expect_output": "sul 3\n",
+      "visible": true
+    },
+    {
+      "input": "med vino\n",
+      "expect_output": "med 1\n",
+      "visible": false,
+      "category": "shoda – abecedně první"
+    },
+    {
+      "perf": true,
+      "generator": "#include <cstdio>\n#include <random>\n\nint main() {\n    std::mt19937 rng(12345);\n    for (int i = 0; i < 200000; i++) {\n        unsigned k = rng() % 20000;\n        std::printf(\"z%u \", k * k % 20011);\n    }\n    std::printf(\"\\n\");\n}\n",
+      "factor": 5,
+      "visible": false,
+      "category": "výkon: 200 000 slov"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r12_q01"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> pocty;\n    std::string slovo;\n    while (std::cin >> slovo) pocty[slovo]++;\n    std::string nej;\n    int max = 0;\n    for (const auto& [s, k] : pocty) {\n        if (k > max) {   // map je seřazená – při shodě zůstane abecedně první\n            max = k;\n            nej = s;\n        }\n    }\n    std::cout << nej << \" \" << max << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r12_q02.title",
+  "story_key": "quest.r12_q02.story",
+  "hints": [
+    "hint.r12_q02.1",
+    "hint.r12_q02.2",
+    "hint.r12_q02.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

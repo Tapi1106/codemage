@@ -1,0 +1,59 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "id": "r12_q05",
+  "giver": "accountant",
+  "concepts": [
+    "complexity",
+    "stl_algorithms"
+  ],
+  "starter_code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, q;\n    std::cin >> n >> q;\n    std::vector<int> ceny(n);\n    for (auto& c : ceny) std::cin >> c;\n    long long celkem = 0;\n    // pro každý dotaz x: kolik cen je <= x? Vypiš součet odpovědí.\n    for (int i = 0; i < q; i++) {\n        int x;\n        std::cin >> x;\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "4 3\n10 5 20 5\n5 15 1\n",
+      "expect_output": "5\n",
+      "visible": true
+    },
+    {
+      "input": "2 2\n3 3\n3 2\n",
+      "expect_output": "2\n",
+      "visible": false,
+      "category": "stejné ceny"
+    },
+    {
+      "perf": true,
+      "generator": "#include <cstdio>\n#include <random>\n\nint main() {\n    std::mt19937 rng(12345);\n    const int n = 100000, q = 100000;\n    std::printf(\"%d %d\\n\", n, q);\n    for (int i = 0; i < n; i++) std::printf(\"%u \", static_cast<unsigned>(rng() % 1000000));\n    std::printf(\"\\n\");\n    for (int i = 0; i < q; i++) std::printf(\"%u \", static_cast<unsigned>(rng() % 1000000));\n    std::printf(\"\\n\");\n}\n",
+      "factor": 5,
+      "visible": false,
+      "category": "výkon: 100 000 dotazů"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 30,
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "epic"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r12_q04"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    int n, q;\n    std::cin >> n >> q;\n    std::vector<int> ceny(n);\n    for (auto& c : ceny) std::cin >> c;\n    std::sort(ceny.begin(), ceny.end());\n    long long celkem = 0;\n    for (int i = 0; i < q; i++) {\n        int x;\n        std::cin >> x;\n        celkem += std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin();\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r12_q05.title",
+  "story_key": "quest.r12_q05.story",
+  "hints": [
+    "hint.r12_q05.1",
+    "hint.r12_q05.2",
+    "hint.r12_q05.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -240,7 +240,14 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 		return out
 	var tests: Array = []
 	for t in q.get("tests", []):
-		tests.append({"stdin": t.get("input", ""), "expect_stdout": t.get("expect_output", ""), "expect_exit": int(t.get("expect_exit", 0))})
+		if t.get("perf", false):
+			var p := _prepare_perf_test(c, q, t)
+			if p.has("error"):
+				out.violations.append(p.error)
+				return out
+			tests.append(p)
+		else:
+			tests.append({"stdin": t.get("input", ""), "expect_stdout": t.get("expect_output", ""), "expect_exit": int(t.get("expect_exit", 0))})
 	var limit := int(q.get("constraints", {}).get("timeout_ms", CompilerBackend.RUN_TIMEOUT_MS))
 	var files := CompilerBackend.split_files(code)
 	out.violations.append_array(file_rule_violations(q, files))
@@ -257,16 +264,41 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 		var t: Dictionary = r.results[i]
 		var src: Dictionary = q.tests[i]
 		var msg := ""
-		if t.timed_out:
+		if t.timed_out and src.get("perf", false):
+			msg = "Výkonový test: program byl pomalejší než %d ms (%d× referenční řešení na tvém počítači). Zkus vhodnější kontejner nebo algoritmus." % [int(tests[i].timeout_ms), int(src.get("factor", 5))]
+		elif t.timed_out:
 			msg = "Program běžel déle než %d ms – nekonečný cyklus, nebo čeká na vstup, který nepřišel?" % limit
 		elif int(t.exit_code) != int(src.get("expect_exit", 0)):
 			msg = "Návratový kód %d, čekáno %d (main vrací 0, když je vše v pořádku)." % [int(t.exit_code), int(src.get("expect_exit", 0))]
+		var shown_input: String = str(src.get("input", "")) if not src.get("perf", false) else "(velký vygenerovaný vstup)"
 		out.results.append({"passed": t.passed, "visible": src.get("visible", true), "index": i + 1, "args": [],
-			"input": src.get("input", ""), "expect": src.get("expect_output", ""), "actual": t.actual, "output": t.actual,
+			"input": shown_input, "expect": tests[i].expect_stdout, "actual": t.actual, "output": t.actual,
 			"category": src.get("category", ""), "message": msg})
 		out.passed = out.passed and t.passed
 	out.passed = out.passed and out.violations.is_empty()
 	return out
+
+
+## Výkonový test (Sklady STL, DESIGN_ONBOARDING §14.3): velký vstup vyrobí generátor (C++ v questu), očekávaný výstup
+## a čas spočítá referenční řešení přeložené stejným kompilátorem na stejném počítači. Limit = factor × čas reference
+## + rezerva, takže test nezávisí na rychlosti počítače. Test: {perf: true, generator: "<C++>", factor: 5, category}.
+func _prepare_perf_test(c: Dictionary, q: Dictionary, t: Dictionary) -> Dictionary:
+	var gen := CompilerBackend.cached_build(c, {"main.cpp": str(t.generator)})
+	if not gen.ok:
+		return {"error": "generátor výkonového testu nejde přeložit: " + str(gen.output).left(200)}
+	var input := CompilerBackend.run(gen.exe, "", 20000, 64 * 1024 * 1024)
+	var ref := CompilerBackend.cached_build(c, CompilerBackend.split_files(str(q.solution)))
+	if not ref.ok:
+		return {"error": "referenční řešení nejde přeložit: " + str(ref.output).left(200)}
+	var best := 1 << 30
+	var expected := ""
+	for i in 2:   # lepší ze dvou běhů – první bývá zpomalený studenou cache
+		var t0 := Time.get_ticks_msec()
+		var r := CompilerBackend.run(ref.exe, input.stdout, 20000)
+		best = mini(best, Time.get_ticks_msec() - t0)
+		expected = r.stdout
+	var factor := float(t.get("factor", 5))
+	return {"stdin": input.stdout, "expect_stdout": expected, "expect_exit": 0, "timeout_ms": int(best * factor) + 500}
 
 
 ## Pravidla pro soubory projektu (Město Hlaviček): constraints.files = [{file, contains_any: [...], forbid: [...], message}].

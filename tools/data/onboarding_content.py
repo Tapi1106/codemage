@@ -591,7 +591,8 @@ KNOWLEDGE = {
                       "r8_boss": ["templates", "lambdas", "stl_algorithms"],
                       "r9_boss": ["exceptions"],
                       "r10_boss": ["compiler", "cin"],
-                      "r11_boss": ["multi_file", "linking", "include_guards"]},
+                      "r11_boss": ["multi_file", "linking", "include_guards"],
+                      "r12_boss": ["complexity", "container_choice"]},
     "concepts": CONCEPTS,
 }
 

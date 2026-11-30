@@ -638,6 +638,7 @@ def headers_city() -> None:
         g.set(x, 21, "~")                       # řeka
     g.rect(18, 21, 21, 21, "=")                 # most
     g.set(20, 29, "P")                          # zpět k Bráně Překladače
+    g.set(39, 14, "P")                          # do Skladů STL (po zkoušce města)
     g.set(20, 27, "@")
     # čtvrti (soubory): bloky domů
     for (x, z, kind) in [(5, 4, "H"), (11, 4, "H"), (28, 4, "J"), (34, 4, "H"), (5, 9, "J"), (34, 9, "H"),
@@ -654,6 +655,28 @@ def headers_city() -> None:
     for (x, z, ch) in [(2, 16, "$"), (37, 12, "%")]:
         g.set(x, z, ch)
     g.save("headers_city.txt")
+
+
+def warehouses() -> None:
+    """2. dějství – Sklady STL: řady skladišť (kontejnery) kolem dlážděného dvora, bedny, sudy a vozíky."""
+    rnd = random.Random(12)
+    g = Grid(40, 30, "d")
+    g.rect(0, 13, 39, 15, "c")                  # hlavní cesta od Města Hlaviček
+    g.set(0, 14, "P")                           # zpět do Města Hlaviček
+    g.set(2, 14, "@")
+    for z in (3, 9, 19, 25):
+        for x in (6, 13, 26, 33):
+            g.building(x, z, "J" if (x + z) % 2 else "H")
+    g.rect(17, 4, 22, 26, "c")                  # dvůr výdejny
+    g.scatter("$", 6, rnd, "d", (2, 2, 37, 27))
+    g.scatter("%", 4, rnd, "d", (2, 2, 37, 27))
+    for (x, z) in [(16, 12), (23, 12), (16, 16), (23, 16), (3, 3), (36, 26)]:
+        g.set(x, z, "t")
+    g.set(20, 8, "O")
+    # správkyně, písař, výdejčí, účetní (znaky ğ ş ţ ŕ)
+    for (x, z, ch) in [(20, 11, "ğ"), (10, 16, "ş"), (21, 21, "ţ"), (30, 12, "ŕ")]:
+        g.set(x, z, ch)
+    g.save("warehouses.txt")
 
 
 if __name__ == "__main__":
@@ -680,3 +703,4 @@ if __name__ == "__main__":
     boss_arena_core()
     compiler_gate()
     headers_city()
+    warehouses()

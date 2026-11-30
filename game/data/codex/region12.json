@@ -1,0 +1,33 @@
+{
+  "entries": [
+    {
+      "id": "complexity",
+      "title_key": "codex.complexity.title",
+      "text_key": "codex.complexity.text",
+      "example": "// O(n²): pro každý prvek projdi všechny\n// O(n log n): std::sort a pak jeden průchod\n// O(1) průměrně: std::unordered_set::count",
+      "mistake_key": "codex.complexity.mistake",
+      "quests": [
+        "r12_q01",
+        "r12_q02",
+        "r12_q03",
+        "r12_q04",
+        "r12_q05",
+        "r12_boss"
+      ],
+      "note_key": "codex.complexity.note"
+    },
+    {
+      "id": "container_choice",
+      "title_key": "codex.container_choice.title",
+      "text_key": "codex.container_choice.text",
+      "example": "std::deque<int> fronta;\nfronta.push_back(5);\nint prvni = fronta.front();\nfronta.pop_front();   // O(1), vector.erase(begin()) je O(n)",
+      "mistake_key": "codex.container_choice.mistake",
+      "quests": [
+        "r12_q01",
+        "r12_q02",
+        "r12_q03",
+        "r12_boss"
+      ]
+    }
+  ]
+}

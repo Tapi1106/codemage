@@ -1,0 +1,29 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "talk",
+  "id": "r12_main",
+  "giver": "quartermaster",
+  "main": true,
+  "requires": [
+    "r12_q01",
+    "r12_q02",
+    "r12_q03",
+    "r12_q04",
+    "r12_q05"
+  ],
+  "rewards": {
+    "xp": 300,
+    "gold": 150
+  },
+  "title_key": "quest.r12_main.title",
+  "story_key": "quest.r12_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

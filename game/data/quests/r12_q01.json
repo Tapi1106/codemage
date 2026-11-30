@@ -1,0 +1,55 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "id": "r12_q01",
+  "giver": "clerk",
+  "concepts": [
+    "complexity",
+    "container_choice",
+    "containers"
+  ],
+  "starter_code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    std::cin >> n;\n    // načti n kódů zboží a vypiš, kolik je různých\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "5\n3 1 3 7 1\n",
+      "expect_output": "3\n",
+      "visible": true
+    },
+    {
+      "input": "1\n42\n",
+      "expect_output": "1\n",
+      "visible": false,
+      "category": "jedno zboží"
+    },
+    {
+      "perf": true,
+      "generator": "#include <cstdio>\n#include <random>\n\nint main() {\n    std::mt19937 rng(12345);\n    const int n = 200000;\n    std::printf(\"%d\\n\", n);\n    for (int i = 0; i < n; i++) std::printf(\"%u \", static_cast<unsigned>(rng() % 1000000));\n    std::printf(\"\\n\");\n}\n",
+      "factor": 5,
+      "visible": false,
+      "category": "výkon: 200 000 kódů"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "unlocks": [
+      "codex:complexity"
+    ]
+  },
+  "solution": "#include <iostream>\n#include <unordered_set>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::unordered_set<int> kody;\n    for (int i = 0; i < n; i++) {\n        int x;\n        std::cin >> x;\n        kody.insert(x);\n    }\n    std::cout << kody.size() << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r12_q01.title",
+  "story_key": "quest.r12_q01.story",
+  "hints": [
+    "hint.r12_q01.1",
+    "hint.r12_q01.2",
+    "hint.r12_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

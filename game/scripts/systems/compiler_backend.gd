@@ -331,6 +331,16 @@ static func write_project(quest_id: String, files: Dictionary) -> Array:
 	return sources
 
 
+## Přeloží zdroják jednou a výsledek si pamatuje podle obsahu (generátor vstupu, referenční řešení výkonových testů).
+static func cached_build(c: Dictionary, files: Dictionary) -> Dictionary:
+	var key := str(c.path).md5_text().left(8) + "_" + JSON.stringify(files).md5_text()
+	var id := "_cache/" + key
+	var exe := exe_path(id)
+	if FileAccess.file_exists(exe):
+		return {"ok": true, "exe": exe, "output": ""}
+	return compile(c, write_project(id, files), exe)
+
+
 static func exe_path(quest_id: String) -> String:
 	return project_dir(quest_id).path_join("build").path_join("program" + (".exe" if is_windows() else ""))
 
@@ -355,7 +365,7 @@ static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests:
 		return out
 	var all := true
 	for t in tests:
-		var r := run(comp.exe, str(t.get("stdin", "")), timeout_ms)
+		var r := run(comp.exe, str(t.get("stdin", "")), int(t.get("timeout_ms", timeout_ms)))
 		var ok: bool = not r.timed_out and int(r.exit_code) == int(t.get("expect_exit", 0))
 		if t.has("expect_stdout"):
 			ok = ok and normalize_output(r.stdout) == normalize_output(str(t.expect_stdout))

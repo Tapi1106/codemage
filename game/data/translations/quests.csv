@@ -709,3 +709,32 @@ hint.r11_q07.2,"void Sklad::pridej(const std::string& zbozi, int kusy) { … } �
 hint.r11_q07.3,"pridej: projdi nazvy_; když zboží najdeš, přičti kusy, jinak přidej nový záznam.","pridej: scan nazvy_; if found, add the pieces, otherwise push a new entry."
 quest.r11_boss.title,Zkouška: projekt ze tří souborů,Trial: a three-file project
 quest.r11_boss.story,"Starostka chce městskou statistiku jako samostatnou knihovnu: statistika.h (deklarace v namespace stat, #pragma once) a statistika.cpp (definice). main.cpp je hotový a nic v něm neměň. Funkce: soucet, maximum a nad_prumerem – kolik čísel je ostře větších než průměr.","The mayor wants city statistics as a separate library: statistika.h (declarations in namespace stat, #pragma once) and statistika.cpp (definitions). main.cpp is done – don't change it. Functions: soucet, maximum and nad_prumerem – how many numbers are strictly greater than the average."
+quest.r12_main.title,Sklady STL,The STL Warehouses
+quest.r12_main.story,"Ve Skladech STL je zboží tolik, že na pomalé hledání nikdo nečeká. Správkyně skladů Mira ti ukáže, že správný kontejner je rozdíl mezi zlomkem sekundy a hodinou. Každý úkol má i výkonový test s obřím vstupem: tvůj program musí být nejvýš pětkrát pomalejší než referenční řešení na tvém počítači.",The STL Warehouses hold so much that nobody waits for slow searches. Quartermaster Mira shows you that the right container is the difference between a split second and an hour. Each task has a performance test with a huge input: your program may be at most five times slower than the reference solution on your computer.
+quest.r12_q01.title,Napiš: různé zboží,Write: distinct goods
+quest.r12_q01.story,"Písař dostal seznam 200 000 kódů zboží a má říct, kolik je různých. Kontrola „už jsem ho viděl?“ v obyčejném vectoru projde pro každý kód celý seznam – n² kroků. std::unordered_set se zeptá v průměru v konstantním čase.","The clerk got 200,000 goods codes and must say how many are distinct. Checking 'seen it?' in a plain vector scans the whole list for each code – n² steps. std::unordered_set answers in constant time on average."
+hint.r12_q01.1,Kodex: Složitost (Big-O).,Codex: Complexity.
+hint.r12_q01.2,O(n²) pro 200 000 čísel = 40 miliard kroků. O(n) = 200 tisíc.,"O(n²) for 200,000 numbers = 40 billion steps. O(n) = 200 thousand."
+hint.r12_q01.3,std::unordered_set<int> kody; kody.insert(x); … kody.size(),std::unordered_set<int> kody; kody.insert(x); … kody.size()
+quest.r12_q02.title,Napiš: nejžádanější zboží,Write: the most wanted goods
+quest.r12_q02.story,"Ze záznamů výdeje zjisti nejčastější zboží. std::map<std::string, int> spočítá každé slovo a drží klíče seřazené – při shodě pak snadno vybereš abecedně první.","Find the most frequent goods in the issue log. std::map<std::string, int> counts every word and keeps keys sorted – on a tie, the alphabetically first is easy to pick."
+hint.r12_q02.1,Kodex: Výběr kontejneru.,Codex: Choosing a container.
+hint.r12_q02.2,while (std::cin >> slovo) pocty[slovo]++;,while (std::cin >> slovo) pocty[slovo]++;
+hint.r12_q02.3,"Projdi mapu a pamatuj si první slovo s největším počtem (k > max, ne >=).","Walk the map and keep the first word with the highest count (k > max, not >=)."
+quest.r12_q03.title,Uprav: fronta u výdejny,Modify: the counter queue
+quest.r12_q03.story,"Výdejna funguje, ale u velké fronty se zasekne: vector.erase(begin()) posune všechny ostatní prvky o místo dopředu – při 200 000 čekajících je to pomalé. Kontejner, který umí rychle ubírat zepředu, je std::deque (nebo std::queue).","The counter works but chokes on a big queue: vector.erase(begin()) shifts all other elements forward – slow with 200,000 waiting. A container that removes from the front quickly is std::deque (or std::queue)."
+hint.r12_q03.1,Kodex: Výběr kontejneru.,Codex: Choosing a container.
+hint.r12_q03.2,"vector je rychlý na konci, pomalý na začátku.","vector is fast at the back, slow at the front."
+hint.r12_q03.3,std::deque<int> fronta; … fronta.pop_front();,std::deque<int> fronta; … fronta.pop_front();
+quest.r12_q04.title,Uprav: účetní knihy,Modify: the ledgers
+quest.r12_q04.story,"Účetní sčítá úseky knihy: pro každý dotaz l, r znovu projde všechna čísla mezi nimi. Se 100 000 dotazy na 100 000 čísel je to miliarda kroků. Prefixové součty (pre[i] = součet prvních i čísel) odpoví na každý dotaz jedním odečtením.","The accountant sums ranges of the ledger: for each query l, r he walks all numbers in between. With 100,000 queries on 100,000 numbers that's a billion steps. Prefix sums (pre[i] = sum of the first i numbers) answer each query with one subtraction."
+hint.r12_q04.1,Kodex: Složitost (Big-O).,Codex: Complexity.
+hint.r12_q04.2,Součet úseku l..r = pre[r] − pre[l − 1].,Range sum l..r = pre[r] − pre[l − 1].
+hint.r12_q04.3,"std::vector<long long> pre(n + 1, 0); pre[i] = pre[i − 1] + x;","std::vector<long long> pre(n + 1, 0); pre[i] = pre[i − 1] + x;"
+quest.r12_q05.title,Napiš: kolik si můžu dovolit,Write: how much can I afford
+quest.r12_q05.story,"Zákazníci se ptají: „Kolik zboží stojí nejvýš x?“ Projít pro každý dotaz celý ceník je pomalé. Seřaď ceny jednou (std::sort, n·log n) a pak na každý dotaz odpověz binárním hledáním std::upper_bound (log n).","Customers ask: 'How many goods cost at most x?' Scanning the whole price list per query is slow. Sort once (std::sort, n·log n) and answer each query with a binary search, std::upper_bound (log n)."
+hint.r12_q05.1,Kodex: Složitost (Big-O).,Codex: Complexity.
+hint.r12_q05.2,upper_bound vrátí první prvek větší než x – počet menších nebo rovných je jeho pozice.,upper_bound returns the first element greater than x – its position is the count of ≤ x.
+hint.r12_q05.3,"std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()","std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()"
+quest.r12_boss.title,Zkouška: ceník skladů,Trial: the warehouse price list
+quest.r12_boss.story,"Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů.","Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries."

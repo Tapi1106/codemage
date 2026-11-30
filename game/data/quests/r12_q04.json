@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "id": "r12_q04",
+  "giver": "accountant",
+  "concepts": [
+    "complexity",
+    "vector"
+  ],
+  "starter_code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, q;\n    std::cin >> n >> q;\n    std::vector<long long> a(n);\n    for (auto& x : a) std::cin >> x;\n    long long celkem = 0;\n    for (int i = 0; i < q; i++) {\n        int l, r;   // 1 až n, včetně obou\n        std::cin >> l >> r;\n        for (int j = l - 1; j < r; j++) celkem += a[j];\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "5 2\n1 2 3 4 5\n2 4\n1 5\n",
+      "expect_output": "24\n",
+      "visible": true
+    },
+    {
+      "input": "1 1\n7\n1 1\n",
+      "expect_output": "7\n",
+      "visible": false,
+      "category": "jeden prvek"
+    },
+    {
+      "perf": true,
+      "generator": "#include <cstdio>\n#include <random>\n\nint main() {\n    std::mt19937 rng(12345);\n    const int n = 100000, q = 100000;\n    std::printf(\"%d %d\\n\", n, q);\n    for (int i = 0; i < n; i++) std::printf(\"%u \", static_cast<unsigned>(rng() % 1000));\n    std::printf(\"\\n\");\n    for (int i = 0; i < q; i++) {\n        int l = static_cast<int>(rng() % n) + 1, r = static_cast<int>(rng() % n) + 1;\n        if (l > r) { int t = l; l = r; r = t; }\n        std::printf(\"%d %d\\n\", l, r);\n    }\n}\n",
+      "factor": 5,
+      "visible": false,
+      "category": "výkon: 100 000 dotazů"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 30
+  },
+  "prerequisites": [
+    "r12_q02"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, q;\n    std::cin >> n >> q;\n    std::vector<long long> pre(n + 1, 0);   // pre[i] = součet prvních i čísel\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        std::cin >> x;\n        pre[i] = pre[i - 1] + x;\n    }\n    long long celkem = 0;\n    for (int i = 0; i < q; i++) {\n        int l, r;\n        std::cin >> l >> r;\n        celkem += pre[r] - pre[l - 1];\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r12_q04.title",
+  "story_key": "quest.r12_q04.story",
+  "hints": [
+    "hint.r12_q04.1",
+    "hint.r12_q04.2",
+    "hint.r12_q04.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

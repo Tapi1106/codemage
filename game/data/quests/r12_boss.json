@@ -1,0 +1,59 @@
+{
+  "phase": 8,
+  "region": 12,
+  "type": "native",
+  "id": "r12_boss",
+  "giver": "quartermaster",
+  "main": true,
+  "concepts": [
+    "container_choice",
+    "complexity"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n\nint main() {\n    // 1. řádek: n q\n    // n řádků: název cena (názvy jsou různé)\n    // q řádků: název, na který se zákazník ptá\n    // výstup: součet cen nalezeného zboží, počet nenalezených\n    //         a na dalším řádku 3 nejdražší názvy (při stejné ceně abecedně), oddělené mezerou\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "4 3\nsul 5\nmed 9\nvino 9\nchleba 2\nmed\nryby\nsul\n",
+      "expect_output": "14 1\nmed vino sul\n",
+      "visible": true
+    },
+    {
+      "input": "1 1\nx 3\ny\n",
+      "expect_output": "0 1\nx\n",
+      "visible": false,
+      "category": "jedno zboží"
+    },
+    {
+      "perf": true,
+      "generator": "#include <cstdio>\n#include <random>\n\nint main() {\n    std::mt19937 rng(12345);\n    const int n = 100000, q = 100000;\n    std::printf(\"%d %d\\n\", n, q);\n    for (int i = 0; i < n; i++) std::printf(\"zbozi%d %u\\n\", i, static_cast<unsigned>(rng() % 1000000));\n    for (int i = 0; i < q; i++) std::printf(\"zbozi%u\\n\", static_cast<unsigned>(rng() % 150000));\n}\n",
+      "factor": 5,
+      "visible": false,
+      "category": "výkon: 100 000 položek a dotazů"
+    }
+  ],
+  "rewards": {
+    "xp": 500,
+    "gold": 250,
+    "unlocks": [
+      "flag:stl_warehouses_done"
+    ],
+    "items": [
+      {
+        "slot": "armor",
+        "tier": "epic"
+      }
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r12_q05"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <unordered_map>\n#include <utility>\n#include <vector>\n\nint main() {\n    int n, q;\n    std::cin >> n >> q;\n    std::unordered_map<std::string, long long> cenik;\n    std::vector<std::pair<long long, std::string>> zbozi;\n    for (int i = 0; i < n; i++) {\n        std::string nazev;\n        long long cena;\n        std::cin >> nazev >> cena;\n        cenik[nazev] = cena;\n        zbozi.push_back({-cena, nazev});   // záporná cena: řazení od nejdražšího, při shodě abecedně\n    }\n    long long soucet = 0;\n    int chybi = 0;\n    for (int i = 0; i < q; i++) {\n        std::string nazev;\n        std::cin >> nazev;\n        auto it = cenik.find(nazev);\n        if (it == cenik.end()) chybi++;\n        else soucet += it->second;\n    }\n    std::cout << soucet << \" \" << chybi << \"\\n\";\n    int k = std::min(3, n);\n    std::partial_sort(zbozi.begin(), zbozi.begin() + k, zbozi.end());\n    for (int i = 0; i < k; i++) {\n        std::cout << zbozi[i].second << (i + 1 < k ? \" \" : \"\\n\");\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r12_boss.title",
+  "story_key": "quest.r12_boss.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {}
+}

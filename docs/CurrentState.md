@@ -40,7 +40,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-075:** výběr kompilátoru v nastavení (hledání bez restartu), překlad ve vlákně. **M10 dokončeno.** GUT 214/214.
 - **D-076:** M10 ověřeno ručně na Danielově PC (Windows, MSYS2 g++ 15.2): testy i okno questu fungují; drobné opravy UI.
 - **D-077:** Město Hlaviček (2. dějství, ve hře region 11) – více souborů, include guards, linkování, namespace; zkouška projektem ze 3 souborů.
-- **Další krok:** M11 – Sklady STL (výkonové testy) a Kovárna Paměti (move sémantika, kontrola úniků sanitizerem). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite, přidávání souborů v editoru.
+- **D-078:** Sklady STL (2. dějství, ve hře region 12) – výkonové testy relativně k referenci na stejném počítači; složitost a výběr kontejneru.
+- **Další krok:** M11 část 3 – Kovárna Paměti (RAII, move sémantika, kopie vs. přesun, kontrola úniků sanitizerem, je-li dostupný). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite, přidávání souborů v editoru.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo
