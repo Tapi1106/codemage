@@ -156,6 +156,9 @@
     "r15_boss": [
       "debugger",
       "cmake"
+    ],
+    "r16_boss": [
+      "ranges"
     ]
   },
   "concepts": [

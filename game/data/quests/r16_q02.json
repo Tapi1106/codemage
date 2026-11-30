@@ -1,0 +1,61 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "id": "r16_q02",
+  "giver": "lecturer",
+  "concepts": [
+    "structured_bindings",
+    "containers"
+  ],
+  "starter_code": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> body;\n    std::string jmeno;\n    int b;\n    while (std::cin >> jmeno >> b) {\n        body[jmeno] += b;\n    }\n    for (const auto& par : body) {\n        std::cout << par.first << \": \" << par.second << \"\\n\";\n    }\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "message": "rozbal dvojici: for (const auto& [jmeno, soucet] : body) – bez .first a .second",
+        "matches": "for\\s*\\(\\s*const\\s+auto\\s*&\\s*\\[",
+        "forbid": [
+          ".first",
+          ".second"
+        ]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "ada 3\nbob 2\nada 4\n",
+      "expect_output": "ada: 7\nbob: 2\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "",
+      "visible": false,
+      "category": "prázdný vstup"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "unlocks": [
+      "codex:structured_bindings"
+    ]
+  },
+  "prerequisites": [
+    "r16_q01"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> body;\n    std::string jmeno;\n    int b;\n    while (std::cin >> jmeno >> b) {\n        body[jmeno] += b;\n    }\n    for (const auto& [student, soucet] : body) {\n        std::cout << student << \": \" << soucet << \"\\n\";\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r16_q02.title",
+  "story_key": "quest.r16_q02.story",
+  "hints": [
+    "hint.r16_q02.1",
+    "hint.r16_q02.2",
+    "hint.r16_q02.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

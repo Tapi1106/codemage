@@ -754,6 +754,8 @@ def tool_workshop() -> None:
     g.scatter("s", 120, rnd, "c")
     g.set(0, 14, "P")                           # zpět k Soudu Výjimek
     g.set(2, 14, "@")
+    g.rect(37, 13, 38, 15, "c")
+    g.set(39, 14, "P")                          # do Akademie Moderního C++ (po zkoušce Dílny)
     for (x, z, kind) in [(7, 5, "F"), (19, 5, "F"), (31, 5, "J"), (7, 24, "H"), (31, 24, "F")]:
         g.building(x, z, kind)
     g.building(20, 23, "K", 5)                  # hlavní dílna mistryně
@@ -773,6 +775,38 @@ def tool_workshop() -> None:
     for (x, z, ch) in [(37, 2, "$"), (2, 27, "%")]:
         g.set(x, z, ch)
     g.save("tool_workshop.txt")
+
+
+def academy() -> None:
+    """2. dějství – Akademie Moderního C++: zahrady s alejemi, hlavní budova (keep), věže kateder, knihovní pavilony."""
+    rnd = random.Random(16)
+    g = Grid(40, 30, ".")
+    g.scatter(",", 90, rnd, ".")
+    g.rect(0, 13, 39, 15, "s")                  # hlavní alej
+    g.rect(18, 4, 21, 13, "s")
+    g.set(0, 14, "P")                           # zpět do Dílny Nástrojů
+    g.set(2, 14, "@")
+    g.building(20, 4, "K", 5)                   # hlavní budova Akademie
+    for (x, z) in [(6, 6), (33, 6), (6, 23), (33, 23)]:
+        g.building(x, z, "Q", 3)                # věže kateder
+    for (x, z, kind) in [(13, 22, "J"), (26, 22, "J")]:
+        g.building(x, z, kind)
+    for x in range(4, 37, 4):
+        if x != 20:
+            g.set(x, 12, "T")
+        g.set(x, 16, "T")
+    for (x, z) in [(17, 10), (22, 10)]:
+        g.set(x, z, "f")
+    g.set(20, 18, "O")
+    for (x, z) in [(16, 18), (24, 18)]:
+        g.set(x, z, "n")
+    g.set(23, 11, "]")
+    # děkanka, docent, studentka, zkoušející (znaky ǎ ǐ ǒ ǔ)
+    for (x, z, ch) in [(20, 8, "ǎ"), (10, 14, "ǐ"), (15, 19, "ǒ"), (29, 14, "ǔ")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(37, 2, "$"), (2, 27, "^")]:
+        g.set(x, z, ch)
+    g.save("academy.txt")
 
 
 if __name__ == "__main__":
@@ -803,3 +837,4 @@ if __name__ == "__main__":
     memory_forge()
     court()
     tool_workshop()
+    academy()

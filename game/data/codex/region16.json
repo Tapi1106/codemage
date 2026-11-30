@@ -1,0 +1,53 @@
+{
+  "entries": [
+    {
+      "id": "constexpr",
+      "title_key": "codex.constexpr.title",
+      "text_key": "codex.constexpr.text",
+      "example": "constexpr long long mocnina(long long z, int e) {\n    long long v = 1;\n    for (int i = 0; i < e; i++) v *= z;\n    return v;\n}\nstatic_assert(mocnina(2, 10) == 1024);\nconstexpr int LIMIT = 100;",
+      "mistake_key": "codex.constexpr.mistake",
+      "quests": [
+        "r16_q01",
+        "r16_q06",
+        "r16_boss"
+      ]
+    },
+    {
+      "id": "structured_bindings",
+      "title_key": "codex.structured_bindings.title",
+      "text_key": "codex.structured_bindings.text",
+      "example": "std::map<std::string, int> body;\nfor (const auto& [student, soucet] : body) {\n    std::cout << student << \": \" << soucet << \"\\n\";\n}\nauto [podil, zbytek] = std::pair{17 / 5, 17 % 5};",
+      "mistake_key": "codex.structured_bindings.mistake",
+      "quests": [
+        "r16_q02",
+        "r16_q06",
+        "r16_boss"
+      ]
+    },
+    {
+      "id": "string_view_span",
+      "title_key": "codex.string_view_span.title",
+      "text_key": "codex.string_view_span.text",
+      "example": "bool je_zaklinadlo(std::string_view radek) {\n    return radek.starts_with(\"abra\");\n}\nint nejsilnejsi(std::span<const int> sily) {\n    return std::ranges::max(sily);\n}",
+      "mistake_key": "codex.string_view_span.mistake",
+      "quests": [
+        "r16_q03",
+        "r16_q04",
+        "r16_boss"
+      ]
+    },
+    {
+      "id": "ranges",
+      "title_key": "codex.ranges.title",
+      "text_key": "codex.ranges.text",
+      "example": "auto sude = v | std::views::filter([](int n) { return n % 2 == 0; })\n             | std::views::transform([](int n) { return n * n; });\nstd::ranges::sort(kniha, {}, &Kouzlo::sila);   // projekce: řaď podle síly\nauto pocet = std::ranges::count_if(v, [](int n) { return n > 0; });",
+      "mistake_key": "codex.ranges.mistake",
+      "quests": [
+        "r16_q04",
+        "r16_q05",
+        "r16_q06",
+        "r16_boss"
+      ]
+    }
+  ]
+}

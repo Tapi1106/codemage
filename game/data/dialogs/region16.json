@@ -1,0 +1,86 @@
+{
+  "dean": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r16_main",
+      "cs": "Vítej v Akademii Moderního C++. Jsem děkanka Moderna. Starý kód tu nezahazujeme – přepisujeme ho, aby se dal číst. Chceš se přidat?",
+      "en": "Welcome to the Academy of Modern C++. I'm Dean Moderna. We don't throw old code away – we rewrite it so it can be read. Will you join?",
+      "choices": [
+        {
+          "cs": "Přidám se.",
+          "en": "I'll join.",
+          "action": "start_quest:r16_main",
+          "next": ""
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r16_main&!boss_ready:r16_boss",
+      "boss": "r16_boss",
+      "cs": "Akademie děkuje. Ke zkoušce ještě potřebuješ ovládat: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The Academy thanks you. For the trial you still need to master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r16_main",
+      "cs": "Mluvíš moderním C++. Zkouška: starý svitek z knihovny, přepsaný tak, aby dělal přesně totéž.",
+      "en": "You speak modern C++. The trial: an old library scroll, rewritten to do exactly the same.",
+      "choices": [
+        {
+          "cs": "Ukaž svitek.",
+          "en": "Show the scroll.",
+          "action": "complete_quest:r16_main;start_quest:r16_boss;open_quest:r16_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r16_main",
+      "cs": "Docent, studentka a zkoušející tě čekají. Podívej se do deníku (J).",
+      "en": "The lecturer, the student and the examiner are waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r16_boss",
+      "cs": "Svitek čeká v deníku (J). Chování se nesmí změnit – jen zápis.",
+      "en": "The scroll is in your journal (J). Behaviour must not change – only the code."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r16_boss",
+      "cs": "Svitek je jako nový. Zbývá poslední zkouška: Mistrovské dílo. Až budeš připraven, Rada mágů tě čeká.",
+      "en": "The scroll is as good as new. One trial remains: the Masterwork. When you're ready, the Council of Mages awaits."
+    }
+  ],
+  "lecturer": [
+    {
+      "id": "idle",
+      "if": "quest_done:r16_q02",
+      "cs": "Co jde spočítat při překladu, nemusí program počítat znovu.",
+      "en": "What can be computed while compiling needn't be computed again."
+    }
+  ],
+  "student": [
+    {
+      "id": "idle",
+      "if": "quest_done:r16_q04",
+      "cs": "Pohledy jsou úžasné – nic nekopírují!",
+      "en": "Views are amazing – they copy nothing!"
+    }
+  ],
+  "examiner": [
+    {
+      "id": "idle",
+      "if": "quest_done:r16_q06",
+      "cs": "Čistý, moderní zápis. Takhle se to dělá.",
+      "en": "Clean, modern code. That's how it's done."
+    }
+  ]
+}

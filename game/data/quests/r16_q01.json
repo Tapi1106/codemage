@@ -1,0 +1,46 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "id": "r16_q01",
+  "giver": "lecturer",
+  "concepts": [
+    "constexpr"
+  ],
+  "starter_code": "#include <iostream>\n\n// Akademie si spočítá tabulku mocnin už při překladu. static_assert kontroluje výsledek dřív, než program vůbec běží.\nlong long mocnina(long long zaklad, int exponent) {\n    long long v = 1;\n    for (int i = 0; i < exponent; i++) {\n        v *= zaklad;\n    }\n    return v;\n}\n\nstatic_assert(mocnina(2, 10) == 1024, \"2^10 musi byt 1024\");\nconst long long MILION = mocnina(10, 6);\n\nint main() {\n    long long z;\n    int e;\n    std::cin >> z >> e;\n    std::cout << mocnina(z, e) << \" \" << MILION << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "3 4\n",
+      "expect_output": "81 1000000\n",
+      "visible": true
+    },
+    {
+      "input": "2 0\n",
+      "expect_output": "1 1000000\n",
+      "visible": false,
+      "category": "nultá mocnina"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28,
+    "unlocks": [
+      "codex:constexpr"
+    ]
+  },
+  "solution": "#include <iostream>\n\n// Akademie si spočítá tabulku mocnin už při překladu. static_assert kontroluje výsledek dřív, než program vůbec běží.\nconstexpr long long mocnina(long long zaklad, int exponent) {\n    long long v = 1;\n    for (int i = 0; i < exponent; i++) {\n        v *= zaklad;\n    }\n    return v;\n}\n\nstatic_assert(mocnina(2, 10) == 1024, \"2^10 musi byt 1024\");\nconstexpr long long MILION = mocnina(10, 6);\n\nint main() {\n    long long z;\n    int e;\n    std::cin >> z >> e;\n    std::cout << mocnina(z, e) << \" \" << MILION << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_q01.title",
+  "story_key": "quest.r16_q01.story",
+  "hints": [
+    "hint.r16_q01.1",
+    "hint.r16_q01.2",
+    "hint.r16_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

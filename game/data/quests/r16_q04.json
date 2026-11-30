@@ -1,0 +1,62 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "id": "r16_q04",
+  "giver": "student",
+  "concepts": [
+    "string_view_span",
+    "ranges"
+  ],
+  "starter_code": "#include <iostream>\n#include <vector>\n\n// Dvě skoro stejné funkce: jedna pro pole, druhá pro vector.\nint nejsilnejsi(const int* sily, int n) {\n    int m = sily[0];\n    for (int i = 1; i < n; i++) {\n        if (sily[i] > m) m = sily[i];\n    }\n    return m;\n}\n\nint nejsilnejsi(const std::vector<int>& sily) {\n    return nejsilnejsi(sily.data(), static_cast<int>(sily.size()));\n}\n\nint main() {\n    const int zakladni[] = {4, 9, 2};\n    std::vector<int> nove;\n    int x;\n    while (std::cin >> x) nove.push_back(x);\n    std::cout << nejsilnejsi(zakladni, 3) << \" \" << (nove.empty() ? 0 : nejsilnejsi(nove)) << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "message": "jedna funkce nejsilnejsi(std::span<const int> sily) místo dvou",
+        "matches": "nejsilnejsi\\s*\\(\\s*std::span\\s*<\\s*const\\s+int\\s*>",
+        "forbid": [
+          "const int*"
+        ]
+      },
+      {
+        "file": "main.cpp",
+        "message": "největší prvek najdi přes std::ranges::max",
+        "matches": "ranges::max"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "1 15 3\n",
+      "expect_output": "9 15\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "9 0\n",
+      "visible": false,
+      "category": "žádné nové síly"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28
+  },
+  "prerequisites": [
+    "r16_q03"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <span>\n#include <vector>\n\n// Jedna funkce pro pole, vector i std::array: span je pohled na souvislou řadu prvků.\nint nejsilnejsi(std::span<const int> sily) {\n    return std::ranges::max(sily);\n}\n\nint main() {\n    const int zakladni[] = {4, 9, 2};\n    std::vector<int> nove;\n    int x;\n    while (std::cin >> x) nove.push_back(x);\n    std::cout << nejsilnejsi(zakladni) << \" \" << (nove.empty() ? 0 : nejsilnejsi(nove)) << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_q04.title",
+  "story_key": "quest.r16_q04.story",
+  "hints": [
+    "hint.r16_q04.1",
+    "hint.r16_q04.2",
+    "hint.r16_q04.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

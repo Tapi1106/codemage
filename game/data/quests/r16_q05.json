@@ -1,0 +1,67 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "id": "r16_q05",
+  "giver": "examiner",
+  "concepts": [
+    "ranges",
+    "lambdas"
+  ],
+  "starter_code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\n// Vypiš druhé mocniny sudých čísel, seřazené od nejmenší.\nint main() {\n    std::vector<int> v;\n    int x;\n    while (std::cin >> x) v.push_back(x);\n    std::vector<int> vysledek;\n    for (std::size_t i = 0; i < v.size(); i++) {\n        if (v[i] % 2 == 0) {\n            vysledek.push_back(v[i] * v[i]);\n        }\n    }\n    std::sort(vysledek.begin(), vysledek.end());\n    for (std::size_t i = 0; i < vysledek.size(); i++) {\n        std::cout << vysledek[i] << \" \";\n    }\n    std::cout << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "message": "vyber sudá čísla přes std::views::filter",
+        "matches": "views::filter"
+      },
+      {
+        "file": "main.cpp",
+        "message": "druhé mocniny spočítej přes std::views::transform",
+        "matches": "views::transform"
+      },
+      {
+        "file": "main.cpp",
+        "message": "řaď přes std::ranges::sort",
+        "matches": "ranges::sort"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "5 2 3 -4 6\n",
+      "expect_output": "4 16 36\n",
+      "visible": true
+    },
+    {
+      "input": "1 3\n",
+      "expect_output": "\n",
+      "visible": false,
+      "category": "žádné sudé"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28,
+    "unlocks": [
+      "codex:ranges"
+    ]
+  },
+  "prerequisites": [
+    "r16_q02"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <ranges>\n#include <vector>\n\n// Vypiš druhé mocniny sudých čísel, seřazené od nejmenší.\nint main() {\n    std::vector<int> v;\n    int x;\n    while (std::cin >> x) v.push_back(x);\n    auto sude_na_druhou = v | std::views::filter([](int n) { return n % 2 == 0; })\n                            | std::views::transform([](int n) { return n * n; });\n    std::vector<int> vysledek;\n    for (int n : sude_na_druhou) vysledek.push_back(n);\n    std::ranges::sort(vysledek);\n    for (int n : vysledek) std::cout << n << \" \";\n    std::cout << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_q05.title",
+  "story_key": "quest.r16_q05.story",
+  "hints": [
+    "hint.r16_q05.1",
+    "hint.r16_q05.2",
+    "hint.r16_q05.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

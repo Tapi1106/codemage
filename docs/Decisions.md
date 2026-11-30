@@ -624,3 +624,9 @@ PLAN §3 přepsán.
 - doctest 2.4.11 (MIT, jeden hlavičkový soubor) přibalen v `game/data/compiler/doctest.h`, uvedeno v CREDITS.md.
 - Rozhodnuto bez Daniela – ke kontrole: hra neověřuje, že hráč opravdu použil debugger (nejde to); úloha je postavená tak, že hodnotu zjistí debuggerem nebo dočasným výpisem. CMake se nespouští – CMakeLists.txt se kontroluje pravidly a hra překládá sama (CMake nemusí být nainstalovaný a na Windows by volil jiný kompilátor). Při exportu hry (M9) přidat do filtru exportu `data/compiler/doctest.h` (není to Godot resource).
 
+## D-082 – M12 část 3: Akademie Moderního C++ · 2026-11-30 · přijato
+- `tools/data/region16_content.py` (ve Stromu Znalostí „15“, ve hře region 16): constexpr a static_assert (starý kód se nepřeloží), structured bindings při průchodu mapou, `std::string_view` + `starts_with`, `std::span<const int>` + `std::ranges::max` místo dvou přetížení, `views::filter | views::transform` + `ranges::sort`, pokladna s `constexpr`, `ranges::count_if`, `ranges::max_element` s projekcí a rozbalením. Zkouška: refaktor kódu ve stylu C (char pole, new[]/delete[], #define, qsort, strcpy/strcmp, scanf/printf) na moderní C++ se stejným chováním.
+- Úlohy „Uprav“ a zkouška: starý kód projde testy, pravidla souborů (`forbid`, `matches`) vyžadují moderní zápis – hráč vidí, že refaktor nemění chování. Boss vyžaduje pojem `ranges` (3 questy).
+- Mapa `academy.txt` (alej, hlavní budova, věže kateder), postavy děkanka Moderna, docent, studentka, zkoušející (znaky ǎ ǐ ǒ ǔ); cesta z Dílny Nástrojů po její zkoušce; příznak `academy_done`.
+- Rozhodnuto bez Daniela – ke kontrole: ranges vyžadují GCC 10+/Clang 16+/MSVC 2019 16.10+ – stejné minimum jako `-std=c++20`, které hra už používá; `std::print`/`std::expected` (C++23) se ve hře nepoužívají.
+

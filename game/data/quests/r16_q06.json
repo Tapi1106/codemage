@@ -1,0 +1,76 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "id": "r16_q06",
+  "giver": "examiner",
+  "concepts": [
+    "ranges",
+    "structured_bindings",
+    "constexpr"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\n// Pokladna Akademie: kolik nákupů stálo aspoň 100 zlatých a který byl nejdražší?\nint main() {\n    std::vector<std::pair<std::string, int>> nakupy;\n    std::string co;\n    int cena;\n    while (std::cin >> co >> cena) nakupy.push_back(std::make_pair(co, cena));\n    int drahych = 0;\n    for (std::size_t i = 0; i < nakupy.size(); i++) {\n        if (nakupy[i].second >= 100) drahych++;\n    }\n    std::pair<std::string, int> nej = nakupy[0];\n    for (std::size_t i = 1; i < nakupy.size(); i++) {\n        if (nakupy[i].second > nej.second) nej = nakupy[i];\n    }\n    std::cout << drahych << \" \" << nej.first << \" \" << nej.second << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "message": "hranici 100 dej do constexpr int LIMIT = 100;",
+        "matches": "constexpr\\s+int\\s+LIMIT\\s*=\\s*100"
+      },
+      {
+        "file": "main.cpp",
+        "message": "drahé nákupy spočítej přes std::ranges::count_if",
+        "matches": "ranges::count_if"
+      },
+      {
+        "file": "main.cpp",
+        "message": "nejdražší nákup rozbal: const auto& [nazev, cena] = …",
+        "matches": "auto\\s*&?\\s*\\[",
+        "forbid": [
+          "nej.first",
+          "nej.second"
+        ]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "lektvar 30\nsvitek 120\nhulka 250\n",
+      "expect_output": "2 hulka 250\n",
+      "visible": true
+    },
+    {
+      "input": "pero 5\n",
+      "expect_output": "0 pero 5\n",
+      "visible": false,
+      "category": "jediný nákup"
+    }
+  ],
+  "rewards": {
+    "xp": 65,
+    "gold": 30,
+    "items": [
+      {
+        "slot": "amulet",
+        "tier": "epic"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r16_q04",
+    "r16_q05"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nconstexpr int LIMIT = 100;\n\n// Pokladna Akademie: kolik nákupů stálo aspoň LIMIT zlatých a který byl nejdražší?\nint main() {\n    std::vector<std::pair<std::string, int>> nakupy;\n    std::string co;\n    int cena;\n    while (std::cin >> co >> cena) nakupy.emplace_back(co, cena);\n    auto drahych = std::ranges::count_if(nakupy, [](const auto& n) { return n.second >= LIMIT; });\n    const auto& [nazev, nejvyssi] = *std::ranges::max_element(nakupy, {}, [](const auto& n) { return n.second; });\n    std::cout << drahych << \" \" << nazev << \" \" << nejvyssi << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_q06.title",
+  "story_key": "quest.r16_q06.story",
+  "hints": [
+    "hint.r16_q06.1",
+    "hint.r16_q06.2",
+    "hint.r16_q06.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

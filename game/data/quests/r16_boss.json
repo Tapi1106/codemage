@@ -1,0 +1,106 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "id": "r16_boss",
+  "giver": "dean",
+  "main": true,
+  "concepts": [
+    "ranges",
+    "string_view_span",
+    "structured_bindings",
+    "constexpr"
+  ],
+  "starter_code": "#include <cstdio>\n#include <cstdlib>\n#include <cstring>\n\n// Starý kód z knihovny Akademie (psaný „jako v C“). Funguje – ale je plný pastí.\n#define MAX 100\n\nstruct Kouzlo {\n    char jmeno[32];\n    int sila;\n};\n\nint porovnej(const void* a, const void* b) {\n    const Kouzlo* x = (const Kouzlo*)a;\n    const Kouzlo* y = (const Kouzlo*)b;\n    if (x->sila != y->sila) return y->sila - x->sila;\n    return strcmp(x->jmeno, y->jmeno);\n}\n\nint main() {\n    Kouzlo* kniha = new Kouzlo[MAX];\n    int n = 0;\n    char jmeno[32];\n    int sila;\n    while (n < MAX && scanf(\"%31s %d\", jmeno, &sila) == 2) {\n        strcpy(kniha[n].jmeno, jmeno);\n        kniha[n].sila = sila;\n        n++;\n    }\n    qsort(kniha, n, sizeof(Kouzlo), porovnej);\n    int ohnive = 0;\n    for (int i = 0; i < n; i++) {\n        if (strncmp(kniha[i].jmeno, \"ohn\", 3) == 0) ohnive += kniha[i].sila;\n    }\n    for (int i = 0; i < n && i < 3; i++) {\n        printf(\"%s %d\\n\", kniha[i].jmeno, kniha[i].sila);\n    }\n    printf(\"ohnive: %d\\n\", ohnive);\n    delete[] kniha;\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "message": "bez pastí starého C: žádné new/delete, #define, qsort, strcpy/strcmp, scanf/printf, char pole ani NULL",
+        "forbid": [
+          "new ",
+          "delete",
+          "#define",
+          "qsort",
+          "strcpy",
+          "strcmp",
+          "strncmp",
+          "scanf",
+          "printf",
+          "char jmeno",
+          "malloc",
+          "NULL"
+        ]
+      },
+      {
+        "file": "main.cpp",
+        "message": "kouzla ulož do std::vector<Kouzlo>",
+        "matches": "std::vector\\s*<\\s*Kouzlo\\s*>"
+      },
+      {
+        "file": "main.cpp",
+        "message": "jméno kouzla jako std::string jmeno",
+        "matches": "std::string\\s+jmeno"
+      },
+      {
+        "file": "main.cpp",
+        "message": "řaď přes std::ranges::sort",
+        "matches": "std::ranges::sort"
+      },
+      {
+        "file": "main.cpp",
+        "message": "test „ohnivého“ jména dělej přes std::string_view (starts_with)",
+        "matches": "std::string_view"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "ohnivak 50\nmrazik 70\nohnostroj 20\nblesk 90\n",
+      "expect_output": "blesk 90\nmrazik 70\nohnivak 50\nohnive: 70\n",
+      "visible": true
+    },
+    {
+      "input": "voda 10\nvitr 10\noblak 5\n",
+      "expect_output": "vitr 10\nvoda 10\noblak 5\nohnive: 0\n",
+      "visible": true
+    },
+    {
+      "input": "ohen 7\n",
+      "expect_output": "ohen 7\nohnive: 0\n",
+      "visible": false,
+      "category": "jediné kouzlo"
+    },
+    {
+      "input": "",
+      "expect_output": "ohnive: 0\n",
+      "visible": false,
+      "category": "prázdná kniha"
+    }
+  ],
+  "rewards": {
+    "xp": 580,
+    "gold": 295,
+    "unlocks": [
+      "flag:academy_done"
+    ],
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "legendary"
+      }
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r16_q06"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <ranges>\n#include <string>\n#include <string_view>\n#include <vector>\n\nconstexpr int NEJLEPSICH = 3;\n\nstruct Kouzlo {\n    std::string jmeno;\n    int sila = 0;\n};\n\nbool je_ohnive(std::string_view jmeno) {\n    return jmeno.starts_with(\"ohn\");\n}\n\nint main() {\n    std::vector<Kouzlo> kniha;\n    Kouzlo k;\n    while (std::cin >> k.jmeno >> k.sila) kniha.push_back(k);\n    std::ranges::sort(kniha, [](const Kouzlo& a, const Kouzlo& b) {\n        return a.sila != b.sila ? a.sila > b.sila : a.jmeno < b.jmeno;\n    });\n    int ohnive = 0;\n    for (const auto& [jmeno, sila] : kniha | std::views::filter([](const Kouzlo& x) { return je_ohnive(x.jmeno); })) {\n        ohnive += sila;\n    }\n    for (const auto& [jmeno, sila] : kniha | std::views::take(NEJLEPSICH)) {\n        std::cout << jmeno << \" \" << sila << \"\\n\";\n    }\n    std::cout << \"ohnive: \" << ohnive << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_boss.title",
+  "story_key": "quest.r16_boss.story",
+  "hints": [],
+  "features_required": []
+}

@@ -104,3 +104,4 @@
 - D-079: Kovárna Paměti – 5 questů + zkouška, kontrola paměti sanitizerem (g++ na Linuxu), oprava výkonového questu r12_q03 (CI D-078 selhalo: fronta intů byla i s erase(begin) dost rychlá). GUT 226/226. **M11 dokončeno.**
 - D-080: Soud Výjimek – 5 questů + zkouška „kniha, která nespadne“, Kodex chybových stavů, mapa a scéna, GUT `test_m12_court.gd`. GUT 230/230.
 - D-081: Dílna Nástrojů – 7 questů + zkouška (debugger, -Werror, CMake, doctest, mutační testy), nové možnosti questů native, pravidlo chyby „přiřazení v podmínce“. GUT 235/235.
+- D-082: Akademie Moderního C++ – 6 questů + zkouška „refaktor starého svitku“, Kodex constexpr/structured bindings/string_view a span/ranges, mapa a scéna, GUT `test_m12_academy.gd`. GUT 238/238.

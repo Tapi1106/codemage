@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
+
+[node name="Academy" type="Node"]
+script = ExtResource("1_game")
+map_path = "res://data/maps/academy.txt"
+music = "village"
+region = 16
+portals = [{"scene": "res://scenes/main/tool_workshop.tscn", "spawn": Vector3(37.5, 0, 14.5), "requires": ""}]
+ambient_energy = 0.55
+ambient_color = Color(0.58, 0.6, 0.72, 1)
+sun_energy = 1.2
+sun_color = Color(1, 0.96, 0.88, 1)
+fog_color = Color(0.62, 0.66, 0.78, 1)
+fog_density = 0.007
+sun_angle = Vector3(-50, -25, 0)

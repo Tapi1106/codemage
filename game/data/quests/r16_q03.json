@@ -1,0 +1,59 @@
+{
+  "phase": 8,
+  "region": 16,
+  "type": "native",
+  "id": "r16_q03",
+  "giver": "student",
+  "concepts": [
+    "string_view_span"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n\n// Kolik řádků svitku začíná zaklínadlem \"abra\"? Funkce dostává kopii celého řádku a pak si vyrobí ještě jednu.\nbool je_zaklinadlo(std::string radek) {\n    return radek.substr(0, 4) == \"abra\";\n}\n\nint main() {\n    std::string radek;\n    int pocet = 0;\n    while (std::getline(std::cin, radek)) {\n        if (je_zaklinadlo(radek)) pocet++;\n    }\n    std::cout << pocet << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "message": "je_zaklinadlo má brát std::string_view a místo substr použít starts_with",
+        "matches": "je_zaklinadlo\\s*\\(\\s*std::string_view",
+        "forbid": [
+          "substr"
+        ]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "abrakadabra\nabr\nkabra\nabra\n",
+      "expect_output": "2\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "0\n",
+      "visible": false,
+      "category": "prázdný svitek"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "unlocks": [
+      "codex:string_view_span"
+    ]
+  },
+  "prerequisites": [
+    "r16_q01"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <string_view>\n\n// Kolik řádků svitku začíná zaklínadlem \"abra\"? Funkce dostává kopii celého řádku a pak si vyrobí ještě jednu.\nbool je_zaklinadlo(std::string_view radek) {   // jen „pohled“ na cizí text – nic se nekopíruje\n    return radek.starts_with(\"abra\");\n}\n\nint main() {\n    std::string radek;\n    int pocet = 0;\n    while (std::getline(std::cin, radek)) {\n        if (je_zaklinadlo(radek)) pocet++;\n    }\n    std::cout << pocet << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r16_q03.title",
+  "story_key": "quest.r16_q03.story",
+  "hints": [
+    "hint.r16_q03.1",
+    "hint.r16_q03.2",
+    "hint.r16_q03.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
