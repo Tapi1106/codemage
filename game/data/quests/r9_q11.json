@@ -1,0 +1,38 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q11",
+  "type": "hack",
+  "giver": "keeper",
+  "concepts": [
+    "hacking",
+    "exceptions"
+  ],
+  "entry": "zkouska",
+  "starter_code": "// Zkouška Strážce Jádra\nSpell zkouska(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    try {\n        if (false) throw std::runtime_error(\"past\");   // [EDIT]\n        s.damage = 15;\n    } catch (const std::exception& e) {\n        s.damage = 0;\n    }\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 1,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r9_q02"
+  ],
+  "solution": "// Zkouška Strážce Jádra\nSpell zkouska(Target& t, Target& strazce) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    try {\n        if (true) throw std::runtime_error(\"past\");   // [EDIT]\n        s.damage = 15;\n    } catch (const std::exception& e) {\n        s.damage = 0;\n    }\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r9_q11.title",
+  "story_key": "quest.r9_q11.story",
+  "hints": [
+    "hint.r9_q11.1",
+    "hint.r9_q11.2",
+    "hint.r9_q11.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}

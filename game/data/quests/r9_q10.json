@@ -1,0 +1,79 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q10",
+  "type": "write_function",
+  "giver": "sentinel",
+  "concepts": [
+    "exceptions",
+    "vector"
+  ],
+  "signature": "int zaznam(std::vector<int> mereni)",
+  "entry": "zaznam",
+  "starter_code": "int prumer(std::vector<int> mereni) {\n    // průměr (celočíselně); prázdný vector: vyhoď std::invalid_argument\n    return 0;\n}\n\nint zaznam(std::vector<int> mereni) {\n    try {\n        return prumer(mereni);\n    } catch (const std::invalid_argument& e) {\n        return -1;\n    }\n}\n",
+  "constraints": {
+    "max_steps": 800
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          4,
+          6,
+          8
+        ]
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        []
+      ],
+      "expect": -1,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expect": 5,
+      "visible": false,
+      "category": "jedno měření"
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "celočíselné dělení"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r9_q09",
+    "r9_q03"
+  ],
+  "solution": "int prumer(std::vector<int> mereni) {\n    // průměr (celočíselně); prázdný vector: vyhoď std::invalid_argument\n    if (mereni.empty()) throw std::invalid_argument(\"žádná měření\");\n    int soucet = 0;\n    for (int m : mereni) soucet += m;\n    return soucet / static_cast<int>(mereni.size());\n}\n\nint zaznam(std::vector<int> mereni) {\n    try {\n        return prumer(mereni);\n    } catch (const std::invalid_argument& e) {\n        return -1;\n    }\n}\n",
+  "title_key": "quest.r9_q10.title",
+  "story_key": "quest.r9_q10.story",
+  "hints": [
+    "hint.r9_q10.1",
+    "hint.r9_q10.2",
+    "hint.r9_q10.3"
+  ],
+  "features_required": []
+}

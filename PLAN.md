@@ -540,6 +540,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 
 ### M8 – Obsah regionů 2–8 + finále
 - Region po regionu: mapa, questy, nepřátelé, boss, kouzla bossů, Kodex záznamy.
+- Dokončeno (D-064–D-071): regiony 2–8 a finále 1. dějství Jádro – mapy, 5 postav a 12–15 questů na region, bossové se 3 kouzly, Kodex, GUT průchod každým regionem. Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu.
 
 ### M10 – 2. dějství: infrastruktura skutečného kompilátoru + Region 9 „Brána Překladače“
 - `CompilerBackend` (D-034): detekce g++/clang++ na Linuxu (podle distribuce ukáže příkaz pro balíčkovač),

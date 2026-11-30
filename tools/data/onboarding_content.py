@@ -588,7 +588,8 @@ KNOWLEDGE = {
                       "r5_boss": ["arrays", "vector", "string"],
                       "r6_boss": ["pointers", "heap", "smart_pointers"],
                       "r7_boss": ["classes", "inheritance", "virtual"],
-                      "r8_boss": ["templates", "lambdas", "stl_algorithms"]},
+                      "r8_boss": ["templates", "lambdas", "stl_algorithms"],
+                      "r9_boss": ["exceptions"]},
     "concepts": CONCEPTS,
 }
 

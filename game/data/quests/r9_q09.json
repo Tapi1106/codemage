@@ -1,0 +1,61 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q09",
+  "type": "fix_bug",
+  "giver": "sentinel",
+  "concepts": [
+    "exceptions"
+  ],
+  "signature": "int hlidka(int pocet)",
+  "entry": "hlidka",
+  "starter_code": "int hlidka(int pocet) {\n    int kroky;\n    for (int i = 1; i <= pocet; i++) {\n        kroky += i;\n    }\n    return kroky;\n}\n",
+  "constraints": {
+    "max_changes": 2,
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádná obchůzka"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r9_q01"
+  ],
+  "solution": "int hlidka(int pocet) {\n    int kroky = 0;\n    for (int i = 1; i <= pocet; i++) {\n        kroky += i;\n    }\n    return kroky;\n}\n",
+  "title_key": "quest.r9_q09.title",
+  "story_key": "quest.r9_q09.story",
+  "hints": [
+    "hint.r9_q09.1",
+    "hint.r9_q09.2",
+    "hint.r9_q09.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

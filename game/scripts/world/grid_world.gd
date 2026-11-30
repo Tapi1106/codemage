@@ -63,7 +63,9 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# Region 7 (Citadela Tříd)
 	"ů": "npc_ada|castellan", "ý": "npc_villager|squire", "ť": "npc_smith|armorer", "ď": "npc_guard|herald", "ň": "npc_monk|scholar",
 	# Region 8 (Věž Šablon)
-	"à": "npc_elder|archmage", "è": "npc_villager|apprentice", "ì": "npc_ada|enchanter", "ò": "npc_smith|golemsmith", "ù": "npc_monk|oracle"}
+	"à": "npc_elder|archmage", "è": "npc_villager|apprentice", "ì": "npc_ada|enchanter", "ò": "npc_smith|golemsmith", "ù": "npc_monk|oracle",
+	# Jádro (finále 1. dějství)
+	"ô": "npc_elder|keeper", "â": "npc_villager|pilgrim", "ê": "npc_teacher|debugger", "î": "npc_monk|chronicler", "û": "npc_knight|sentinel"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO

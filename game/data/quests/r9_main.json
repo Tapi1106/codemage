@@ -1,0 +1,34 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_main",
+  "type": "talk",
+  "giver": "keeper",
+  "main": true,
+  "requires": [
+    "r9_q01",
+    "r9_q02",
+    "r9_q03",
+    "r9_q04",
+    "r9_q05",
+    "r9_q06",
+    "r9_q07",
+    "r9_q08",
+    "r9_q09",
+    "r9_q10"
+  ],
+  "rewards": {
+    "xp": 240,
+    "gold": 120
+  },
+  "title_key": "quest.r9_main.title",
+  "story_key": "quest.r9_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q02",
+  "type": "write_function",
+  "giver": "pilgrim",
+  "concepts": [
+    "exceptions"
+  ],
+  "signature": "int bezpecne(int a, int b)",
+  "entry": "bezpecne",
+  "starter_code": "int deli(int a, int b) {\n    if (b == 0) throw std::invalid_argument(\"dělení nulou\");\n    return a / b;\n}\n\nint bezpecne(int a, int b) {\n    // zavolej deli(a, b); když vyletí výjimka, vrať 0\n    return deli(a, b);\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        8,
+        2
+      ],
+      "expect": 4,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        0
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        -9,
+        3
+      ],
+      "expect": -3,
+      "visible": false,
+      "category": "záporné číslo"
+    },
+    {
+      "args": [
+        0,
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "nula lomeno nulou"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r9_q01"
+  ],
+  "solution": "int deli(int a, int b) {\n    if (b == 0) throw std::invalid_argument(\"dělení nulou\");\n    return a / b;\n}\n\nint bezpecne(int a, int b) {\n    // zavolej deli(a, b); když vyletí výjimka, vrať 0\n    try {\n        return deli(a, b);\n    } catch (const std::invalid_argument& e) {\n        return 0;\n    }\n}\n",
+  "title_key": "quest.r9_q02.title",
+  "story_key": "quest.r9_q02.story",
+  "hints": [
+    "hint.r9_q02.1",
+    "hint.r9_q02.2",
+    "hint.r9_q02.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

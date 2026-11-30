@@ -1,0 +1,32 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_boss",
+  "type": "boss",
+  "giver": "keeper",
+  "main": true,
+  "boss_id": "undefined_behavior",
+  "rewards": {
+    "xp": 600,
+    "gold": 300,
+    "unlocks": [
+      "flag:act1_done"
+    ],
+    "items": [
+      {
+        "slot": "wand",
+        "tier": "epic"
+      }
+    ]
+  },
+  "title_key": "quest.r9_boss.title",
+  "story_key": "quest.r9_boss.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

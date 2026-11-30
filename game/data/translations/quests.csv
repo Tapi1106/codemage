@@ -560,3 +560,64 @@ hint.r8_q12.2,Poškození je zesil(4) – co lambda s x udělá?,Damage is zesil
 hint.r8_q12.3,return x * 0;,return x * 0;
 quest.r8_boss.title,Zkouška: Generický Mág,Trial: The Generic Mage
 quest.r8_boss.story,"Generický Mág kouzlí šablonou pro jakýkoli typ, lambdou, která si půjčila proměnnou, a runami z mapy. Rozbij jeho kouzla (F) – vnuť šabloně jiný typ, změň půjčenou proměnnou, nebo hledej runu, která v mapě není.","The Generic Mage casts with a template for any type, a lambda that borrowed a variable and runes from a map. Break them (F) – force another type on the template, change the borrowed variable or look up a rune that isn't in the map."
+quest.r9_main.title,Jádro,The Core
+quest.r9_main.story,"Pod Věží Šablon leží prastarý chrám a v jeho nitru Jádro. Tam, kde přestávají platit pravidla jazyka, sídlí Undefined Behavior – nikdo neví, co udělá. Strážce Jádra tě naučí poslední zbraň 1. dějství: výjimky. A přezkouší všechno, co umíš.","Beneath the Tower of Templates lies an ancient temple, and at its heart the Core. Where the language's rules stop holding dwells Undefined Behavior – nobody knows what it will do. The Keeper teaches you the last weapon of Act 1: exceptions. And tests everything you know."
+quest.r9_d1.title,Ukázka: výjimka,Demo: an exception
+quest.r9_d1.story,"Strážce ti ukáže, jak chyba „vyletí“ z funkce (throw) a jak ji jinde chytíš (try/catch). Krokuj a sleduj, které řádky se přeskočí.",The Keeper shows how an error flies out of a function (throw) and how you catch it elsewhere (try/catch). Step through and see which lines are skipped.
+quest.r9_q01.title,Předpověz: kam výjimka doletí,Predict: where the exception lands
+quest.r9_q01.story,Výjimka přeruší blok try a skočí rovnou do odpovídajícího catch. Co se vypíše?,An exception interrupts the try block and jumps straight to the matching catch. What is printed?
+hint.r9_q01.1,Kodex: Výjimky.,Codex: Exceptions.
+hint.r9_q01.2,Po throw se zbytek bloku try přeskočí – print(99) se nevykoná.,After throw the rest of the try block is skipped.
+hint.r9_q01.3,Po catch program normálně pokračuje.,After the catch the program continues normally.
+quest.r9_q02.title,Napiš: bezpečný průchod,Write: a safe passage
+quest.r9_q02.story,"Poutnice dělí zásoby mezi poutníky. Když nikdo nepřijde (0), deli vyhodí výjimku – a ta by shodila celý chrám. Chyť ji a vrať 0.","The pilgrim splits supplies. When nobody comes (0), deli throws – and that would bring down the temple. Catch it and return 0."
+hint.r9_q02.1,Kodex: Výjimky.,Codex: Exceptions.
+hint.r9_q02.2,"Volání, které může vyhodit, dej do try { … }.",Put the call that may throw inside try { … }.
+hint.r9_q02.3,"try { return deli(a, b); } catch (const std::invalid_argument& e) { return 0; }","try { return deli(a, b); } catch (const std::invalid_argument& e) { return 0; }"
+quest.r9_q03.title,Napiš: kontrola u brány,Write: the gate check
+quest.r9_q03.story,U brány chrámu se zapisuje věk poutníků. Záporný věk je nesmysl – funkce zkontroluj ho má odmítnout výjimkou std::invalid_argument.,Pilgrims' ages are recorded at the gate. A negative age is nonsense – zkontroluj must reject it with std::invalid_argument.
+hint.r9_q03.1,Kodex: Výjimky.,Codex: Exceptions.
+hint.r9_q03.2,"throw std::invalid_argument(""…""); ukončí funkci okamžitě.","throw std::invalid_argument(""…""); ends the function at once."
+hint.r9_q03.3,"if (vek < 0) throw std::invalid_argument(""záporný věk"");","if (vek < 0) throw std::invalid_argument(""záporný věk"");"
+quest.r9_q04.title,Oprav: špatná síť,Fix: the wrong net
+quest.r9_q04.story,"Ladička chytá chyby do sítě – ale do sítě na špatný druh. at() mimo rozsah vyhodí std::out_of_range, jenže catch čeká invalid_argument, a tak výjimka proletí. Oprav typ.","The debugger catches errors in a net – one for the wrong kind. at() out of range throws std::out_of_range, but the catch expects invalid_argument, so it flies through. Fix the type."
+hint.r9_q04.1,Kodex: Výjimky.,Codex: Exceptions.
+hint.r9_q04.2,catch chytí jen svůj typ (a jeho potomky).,catch only catches its own type (and derived ones).
+hint.r9_q04.3,catch (const std::out_of_range& e),catch (const std::out_of_range& e)
+quest.r9_q05.title,Oprav: ozvěna z bažiny,Fix: an echo from the swamp
+quest.r9_q05.story,Stará chyba z Bažiny Polí – jenže tady at() místo tichého nedefinovaného chování hlasitě vyhodí výjimku std::out_of_range. Najdi jediný špatný znak.,An old bug from the Swamp of Arrays – but here at() throws std::out_of_range loudly instead of silent UB. Find the one wrong character.
+hint.r9_q05.1,"Kodex: Výjimky, přístup mimo rozsah.","Codex: Exceptions, out-of-range access."
+hint.r9_q05.2,at() kontroluje index – proto chyba vyletí jako výjimka.,at() checks the index – that's why the error is an exception.
+hint.r9_q05.3,i < kameny.size(),i < kameny.size()
+quest.r9_q06.title,Předpověz: svíce v průvanu,Predict: candles in a draught
+quest.r9_q06.story,Kronikář zapaluje svíce (konstruktor) a průvan (výjimka) je zhasíná (destruktor). V jakém pořadí?,The chronicler lights candles (constructor) and a draught (exception) blows them out (destructor). In which order?
+hint.r9_q06.1,"Kodex: Výjimky, RAII.","Codex: Exceptions, RAII."
+hint.r9_q06.2,"Při letu výjimky se zavolají destruktory všech objektů, které opouští.","As the exception flies, destructors of all objects it leaves run."
+hint.r9_q06.3,"Nejdřív zhasne svíce ve funkci obrad, pak v bloku try, a teprve pak běží catch.","First the candle in obrad, then in the try block, and only then the catch."
+quest.r9_q07.title,Doplň: vlastní výjimka,Fill in: a custom exception
+quest.r9_q07.story,"Kronikář si vytvořil vlastní výjimku ChybaRuny (dědí z std::runtime_error). Doplň, jak ji vyhodit a jak ji chytit.",The chronicler made his own exception ChybaRuny (derived from std::runtime_error). Fill in how to throw it and how to catch it.
+hint.r9_q07.1,Kodex: Výjimky.,Codex: Exceptions.
+hint.r9_q07.2,Výjimka je obyčejný objekt – vyhodíš ho slovem throw.,An exception is an ordinary object – thrown with throw.
+hint.r9_q07.3,throw ChybaRuny(…);  a  catch (const ChybaRuny& e),throw ChybaRuny(…);  and  catch (const ChybaRuny& e)
+quest.r9_q08.title,"Uprav: svíce, která nezhasla",Modify: the candle that never went out
+quest.r9_q08.story,"Když obřad selže výjimkou, delete se nikdy nezavolá a svíce na haldě uteče. Uprav kouzlo podle RAII, ať se svíce uvolní, i když výjimka vyletí.","When the ritual fails with an exception, delete is never reached and the heap candle leaks. Apply RAII so the candle is freed even when an exception flies."
+hint.r9_q08.1,"Kodex: RAII, výjimky.","Codex: RAII, exceptions."
+hint.r9_q08.2,Destruktor unique_ptr se zavolá i při odvíjení výjimkou.,unique_ptr's destructor runs during exception unwinding too.
+hint.r9_q08.3,std::unique_ptr<int> svice = std::make_unique<int>(k); a delete smaž,std::unique_ptr<int> svice = std::make_unique<int>(k); and remove delete
+quest.r9_q09.title,Oprav: náhodné kroky,Fix: random steps
+quest.r9_q09.story,"Hlídka počítá kroky na obchůzce, ale pokaždé vyjde něco jiného – počítadlo nikdo nevynuloval. To je nedefinované chování, oblíbená hračka Undefined Behavior. Na rozdíl od výjimky se nedá chytit – jde jen předejít.","The sentinel counts steps, but the result differs every time – nobody zeroed the counter. That's undefined behaviour, Undefined Behavior's favourite toy. Unlike an exception it can't be caught – only prevented."
+hint.r9_q09.1,"Kodex: Proměnné, nedefinované chování.","Codex: Variables, undefined behaviour."
+hint.r9_q09.2,"Lokální int bez hodnoty obsahuje cokoli, co v paměti zbylo.",A local int without a value holds whatever was left in memory.
+hint.r9_q09.3,int kroky = 0;,int kroky = 0;
+quest.r9_q10.title,Napiš: průměr hlídek,Write: the patrol average
+quest.r9_q10.story,"Hlídka chce průměr naměřených kroků. Když žádná měření nejsou, dělila by nulou – a dělení nulou je v C++ nedefinované chování. Ohlas to raději výjimkou.",The sentinel wants the average of the measurements. With none it would divide by zero – undefined behaviour in C++. Report it with an exception instead.
+hint.r9_q10.1,Kodex: Výjimky.,Codex: Exceptions.
+hint.r9_q10.2,Nejdřív kontrola: if (mereni.empty()) throw …,Check first: if (mereni.empty()) throw …
+hint.r9_q10.3,Pak sečti a vyděl počtem prvků.,Then sum and divide by the count.
+quest.r9_q11.title,Cvičný hack: past,Practice hack: the trap
+quest.r9_q11.story,"Strážce má v kouzle past, která se nikdy nespustí. Spusť ji – výjimka přeskočí řádek s poškozením (max. 1 Hack Point). Undefined Behavior kouzlí nepředvídatelně: neinicializovanými proměnnými, výjimkami a sahá mimo pole.","The Keeper's spell has a trap that never fires. Fire it – the exception skips the damage line (max 1 Hack Point). Undefined Behavior casts unpredictably: uninitialised variables, exceptions and reaching outside arrays."
+hint.r9_q11.1,"Kodex: Hackování kouzel, výjimky.","Codex: Hacking spells, exceptions."
+hint.r9_q11.2,"Když výjimka vyletí, zbytek bloku try se přeskočí.","When the exception flies, the rest of the try block is skipped."
+hint.r9_q11.3,if (true) throw …,if (true) throw …
+quest.r9_boss.title,Finále: Undefined Behavior,Finale: Undefined Behavior
+quest.r9_boss.story,"V Jádru čeká Undefined Behavior. Jeho kouzla stojí na tom, co jazyk nezaručuje – a na výjimkách. Rozbij je (F): nech proměnnou bez hodnoty, vyhoď výjimku do catch, nebo sáhni za konec pole.","Undefined Behavior waits in the Core. Its spells rest on what the language doesn't guarantee – and on exceptions. Break them (F): leave a variable without a value, throw into the catch or reach past the end of an array."

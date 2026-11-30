@@ -1,0 +1,68 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q05",
+  "type": "fix_bug",
+  "giver": "debugger",
+  "concepts": [
+    "exceptions",
+    "vector"
+  ],
+  "signature": "int soucet_brany(std::vector<int> kameny)",
+  "entry": "soucet_brany",
+  "starter_code": "int soucet_brany(std::vector<int> kameny) {\n    int soucet = 0;\n    for (int i = 0; i <= kameny.size(); i++) {\n        soucet += kameny.at(i);\n    }\n    return soucet;\n}\n",
+  "constraints": {
+    "max_changes": 1,
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          10
+        ]
+      ],
+      "expect": 10,
+      "visible": true
+    },
+    {
+      "args": [
+        []
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádné kameny"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r9_q04"
+  ],
+  "solution": "int soucet_brany(std::vector<int> kameny) {\n    int soucet = 0;\n    for (int i = 0; i < kameny.size(); i++) {\n        soucet += kameny.at(i);\n    }\n    return soucet;\n}\n",
+  "title_key": "quest.r9_q05.title",
+  "story_key": "quest.r9_q05.story",
+  "hints": [
+    "hint.r9_q05.1",
+    "hint.r9_q05.2",
+    "hint.r9_q05.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

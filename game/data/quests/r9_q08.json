@@ -1,0 +1,70 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q08",
+  "type": "modify",
+  "giver": "chronicler",
+  "concepts": [
+    "exceptions",
+    "raii",
+    "smart_pointers"
+  ],
+  "signature": "int obrad(int k)",
+  "entry": "obrad",
+  "starter_code": "int ritual(int k) {\n    int* svice = new int(k);\n    if (k < 0) {\n        throw std::invalid_argument(\"záporná svíce\");\n    }\n    int vysledek = *svice * 2;\n    delete svice;\n    return vysledek;\n}\n\nint obrad(int k) {\n    try {\n        return ritual(k);\n    } catch (const std::exception& e) {\n        return 0;\n    }\n}\n",
+  "constraints": {
+    "max_changes": 16,
+    "max_steps": 300,
+    "no_leaks": true
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        -1
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "nulová svíce"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "amulet",
+        "tier": "rare"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r9_q07"
+  ],
+  "solution": "int ritual(int k) {\n    std::unique_ptr<int> svice = std::make_unique<int>(k);\n    if (k < 0) {\n        throw std::invalid_argument(\"záporná svíce\");\n    }\n    int vysledek = *svice * 2;\n    return vysledek;\n}\n\nint obrad(int k) {\n    try {\n        return ritual(k);\n    } catch (const std::exception& e) {\n        return 0;\n    }\n}\n",
+  "title_key": "quest.r9_q08.title",
+  "story_key": "quest.r9_q08.story",
+  "hints": [
+    "hint.r9_q08.1",
+    "hint.r9_q08.2",
+    "hint.r9_q08.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

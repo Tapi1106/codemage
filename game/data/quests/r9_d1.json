@@ -1,0 +1,27 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_d1",
+  "type": "demo",
+  "giver": "keeper",
+  "concepts": [
+    "exceptions"
+  ],
+  "entry": "ukazka",
+  "starter_code": "int deli(int a, int b) {\n    if (b == 0) {\n        throw std::invalid_argument(\"dělení nulou\");   // vyhoď výjimku\n    }\n    return a / b;\n}\n\nvoid ukazka() {\n    try {\n        print(deli(10, 2));\n        print(deli(1, 0));           // tady výjimka vyletí …\n        print(999);                  // … a tohle se už nevykoná\n    } catch (const std::invalid_argument& e) {   // … a chytí se tady\n        print(e.what());\n    }\n    print(42);                       // program pokračuje dál\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:exceptions"
+    ]
+  },
+  "stars": {},
+  "solution": "int deli(int a, int b) {\n    if (b == 0) {\n        throw std::invalid_argument(\"dělení nulou\");   // vyhoď výjimku\n    }\n    return a / b;\n}\n\nvoid ukazka() {\n    try {\n        print(deli(10, 2));\n        print(deli(1, 0));           // tady výjimka vyletí …\n        print(999);                  // … a tohle se už nevykoná\n    } catch (const std::invalid_argument& e) {   // … a chytí se tady\n        print(e.what());\n    }\n    print(42);                       // program pokračuje dál\n}\n",
+  "title_key": "quest.r9_d1.title",
+  "story_key": "quest.r9_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

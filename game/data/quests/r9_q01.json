@@ -1,0 +1,46 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q01",
+  "type": "predict_output",
+  "giver": "keeper",
+  "concepts": [
+    "exceptions"
+  ],
+  "code": "int deli(int a, int b) {\n    if (b == 0) throw std::invalid_argument(\"nula\");\n    return a / b;\n}\n\nvoid hadej() {\n    try {\n        print(deli(8, 2));\n        print(deli(1, 0));\n        print(99);\n    } catch (const std::invalid_argument& e) {\n        print(e.what());\n    }\n    print(7);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "4\nnula\n7",
+    "4\n0\n99\n7",
+    "4\nnula\n99\n7",
+    "4\nnula"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "4\nnula\n7\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r9_d1"
+  ],
+  "solution": "4\nnula\n7",
+  "title_key": "quest.r9_q01.title",
+  "story_key": "quest.r9_q01.story",
+  "hints": [
+    "hint.r9_q01.1",
+    "hint.r9_q01.2",
+    "hint.r9_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

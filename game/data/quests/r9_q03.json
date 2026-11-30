@@ -1,0 +1,60 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q03",
+  "type": "write_function",
+  "giver": "pilgrim",
+  "concepts": [
+    "exceptions"
+  ],
+  "signature": "int brana(int vek)",
+  "entry": "brana",
+  "starter_code": "int zkontroluj(int vek) {\n    // záporný věk: vyhoď std::invalid_argument(\"záporný věk\")\n    return vek;\n}\n\nint brana(int vek) {\n    try {\n        return zkontroluj(vek);\n    } catch (const std::invalid_argument& e) {\n        return -1;\n    }\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        20
+      ],
+      "expect": 20,
+      "visible": true
+    },
+    {
+      "args": [
+        -3
+      ],
+      "expect": -1,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "novorozenec"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r9_q02"
+  ],
+  "solution": "int zkontroluj(int vek) {\n    // záporný věk: vyhoď std::invalid_argument(\"záporný věk\")\n    if (vek < 0) throw std::invalid_argument(\"záporný věk\");\n    return vek;\n}\n\nint brana(int vek) {\n    try {\n        return zkontroluj(vek);\n    } catch (const std::invalid_argument& e) {\n        return -1;\n    }\n}\n",
+  "title_key": "quest.r9_q03.title",
+  "story_key": "quest.r9_q03.story",
+  "hints": [
+    "hint.r9_q03.1",
+    "hint.r9_q03.2",
+    "hint.r9_q03.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

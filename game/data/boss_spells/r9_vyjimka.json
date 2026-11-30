@@ -1,0 +1,16 @@
+{
+  "id": "r9_vyjimka",
+  "name": "Odražená výjimka",
+  "source": "r9_vyjimka.cpp",
+  "entry": "vyjimka",
+  "phase": 8,
+  "time_limit": 18,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.6,
+    "element": 1,
+    "scale": 1.8
+  },
+  "hint": "utok vyhodí výjimku pro x > 10 – a catch pak poškození vynuluje.",
+  "codex": "exceptions"
+}

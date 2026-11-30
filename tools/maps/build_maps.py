@@ -521,6 +521,8 @@ def tower() -> None:
     g.building(20, 6, "K", 5)
     g.set(20, 2, "P")
     g.line(20, 3, 23, 3, "s", 1)
+    g.line(20, 26, 20, 28, "c", 1)
+    g.set(20, 29, "P")                          # sestup do Jádra (finále 1. dějství, po Mágovi)
     # kruhy runových kamenů – stejný tvar, jiný obsah (šablony)
     for (cx, cz) in [(10, 12), (30, 12), (10, 22), (30, 22)]:
         for (dx, dz) in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
@@ -548,6 +550,50 @@ def boss_arena_tower() -> None:
     (OUT / "boss_r8.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def core() -> None:
+    """Finále 1. dějství – Jádro: prastarý podzemní chrám, síně ze zdí kobky, sarkofágy, oltáře, runy a krystaly."""
+    rnd = random.Random(9)
+    g = Grid(40, 30, "D")
+    g.rect(16, 0, 24, 5, "s")                   # vstupní síň
+    g.rect(3, 6, 36, 23, "s")                   # hlavní chrám
+    g.rect(15, 24, 25, 29, "s")                 # předsíň Jádra
+    g.set(20, 0, "P")                           # zpět k Věži Šablon
+    g.set(20, 2, "@")
+    g.set(20, 29, "P"); g.set(20, 28, "c")      # Jádro (aréna Undefined Behavior)
+    # vnitřní zdi dělí chrám na síně (výjimky letí ze síně do síně)
+    for x in range(3, 37):
+        if x not in (9, 10, 19, 20, 21, 29, 30):
+            g.set(x, 14, "D")
+    for z in range(6, 24):
+        if z not in (10, 11, 18, 19):
+            g.set(12, z, "D"); g.set(27, z, "D")
+    for (x, z) in [(6, 8), (33, 8), (6, 20), (33, 20), (17, 9), (23, 9), (17, 19), (23, 19)]:
+        g.set(x, z, "I")
+    for (x, z) in [(5, 11), (34, 11), (5, 17), (34, 17)]:
+        g.set(x, z, "Z")
+    g.set(20, 11, "!")
+    for (x, z) in [(14, 7), (25, 7), (14, 21), (25, 21), (18, 2), (22, 2), (17, 26), (23, 26)]:
+        g.set(x, z, "t")
+    g.scatter("X", 6, rnd, "s", (3, 6, 36, 23))
+    g.scatter("W", 6, rnd, "s", (3, 6, 36, 23))
+    g.scatter("N", 4, rnd, "s", (3, 6, 36, 23))
+    # strážce Jádra, poutník, ladička, kronikář, hlídka (znaky ô â ê î û)
+    for (x, z, ch) in [(22, 4, "ô"), (7, 9, "â"), (31, 10, "ê"), (8, 18, "î"), (31, 19, "û")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(4, 7, "%"), (35, 22, "^"), (24, 27, "&")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(10, 8, "e"), (29, 8, "e"), (16, 16, "j"), (24, 17, "a"), (5, 22, "e"), (34, 15, "b")]:
+        g.set(x, z, ch)
+    g.save("core.txt")
+
+
+def boss_arena_core() -> None:
+    """Jádro (aréna Undefined Behavior): rozložení arény Strážce, zdi kobky, krystaly, runy a oltáře."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"#": "D", "w": "D", "Q": "X", "h": "~", "W": "N", "x": "t", "c": "s", "u": "Z"}
+    (OUT / "boss_r9.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -568,3 +614,5 @@ if __name__ == "__main__":
     boss_arena_citadel()
     tower()
     boss_arena_tower()
+    core()
+    boss_arena_core()

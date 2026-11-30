@@ -554,3 +554,10 @@ PLAN §3 přepsán.
 - Rozhodnuto bez Daniela – ke kontrole: porážka Mága už neodemyká další fázi jazyka (fáze 8 je poslední, kterou cpplite zná; výjimky jsou dostupné vždy). Jádro (finále 1. dějství, výjimky, boss Undefined Behavior) se otevře přes `quest_done:r8_boss`. Mág zatím používá sprite Strážce Typů (2×).
 - Známá mezera interpretu (otevřené): `std::set<int> s(v.begin(), v.end())` (konstrukce kontejneru z rozsahu) zatím nejde – Kodex na to upozorňuje, questy vkládají v cyklu. Doplnit v rámci věrnosti cpplite.
 
+## D-071 – M8: finále 1. dějství „Jádro“ · 2026-11-30 · přijato
+- `tools/data/region9_content.py`: 12 questů pro výjimky (throw/try/catch, tok programu po výjimce, vlastní kontrola vstupu, správný typ v catch, at() a std::out_of_range, odvíjení zásobníku s destruktory, vlastní výjimka z std::runtime_error, RAII při výjimce s `no_leaks`) a opakování nedefinovaného chování (neinicializované počítadlo, dělení nulou → výjimka); hlavní quest `r9_main` (Strážce Jádra), boss `r9_boss`. Kodex: výjimky (včetně rozdílu výjimka × nedefinované chování).
+- Mapa `core.txt` z generátoru (podzemní chrám ze zdí kobky, čtyři síně, sarkofágy, oltář, runy, krystaly), postavy Strážce, poutnice, ladička, kronikář, hlídka (znaky ô â ê î û). Od Věže Šablon vede jižní sestup do Jádra až po porážce Mága. Aréna `boss_r9.tscn`.
+- Boss **Undefined Behavior** (sprite brouka 2,6× – „bug“): `r9_nahoda` (neinicializovaná proměnná), `r9_vyjimka` (výjimka do catch vynuluje poškození), `r9_preteceni` (index za koncem pole). Porážka nastaví příznak `act1_done`. Boss vyžaduje pojem exceptions.
+- Rozhodnuto bez Daniela – ke kontrole: Jádro má ve hře interní číslo regionu 9 (questy `r9_*`, kvůli `available()` a kořistí); ve Stromu Znalostí zůstává sloupec „jadro“ a regiony 2. dějství mají v Kodexu klíče "9"–"15" – ve hře (scény) dostanou čísla 10+. Fáze jazyka zůstává 8.
+- **M8 dokončeno.** Další podle PLAN.md je M10 (2. dějství: skutečný kompilátor, Region „Brána Překladače“).
+

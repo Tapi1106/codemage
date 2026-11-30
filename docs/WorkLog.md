@@ -93,3 +93,4 @@
 - D-068: Region 6 „Propast Ukazatelů“ – 14 questů, 5 postav, Stín Dangling, mapa a scény, GUT `test_m8_region6.gd`; nové omezení testů `no_leaks` (únik paměti test neprojde). cpplite 408/408 (GCC, GCC+ASan/UBSan), GUT 176/176. CI D-067 zelené.
 - D-069: Region 7 „Citadela Tříd“ – 14 questů, 5 postav, Rytíř Dědičnosti, mapa a scény, GUT `test_m8_region7.gd`. cpplite 408/408, GUT 180/180. CI D-068 zelené.
 - D-070: Region 8 „Věž Šablon“ – 14 questů, 5 postav, Generický Mág, mapa a scény, GUT `test_m8_region8.gd`. Nalezeno: konstrukce std::set z rozsahu chybí (zapsáno jako otevřené). cpplite 408/408, GUT 184/184. CI D-069 zelené.
+- D-071: Jádro – 12 questů, 5 postav, Undefined Behavior, mapa a scény, GUT `test_m8_core.gd`. **M8 dokončeno.** cpplite 408/408, GUT 188/188. CI D-070 zelené.

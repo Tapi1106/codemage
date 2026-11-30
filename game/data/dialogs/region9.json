@@ -1,0 +1,108 @@
+{
+  "keeper": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r9_main",
+      "cs": "Došel jsi až do Jádra, kouzelníku. Jsem jeho Strážce. Za mnou sídlí Undefined Behavior – tvor, který dělá cokoli, když porušíš pravidla jazyka. Než k němu sestoupíš, nauč se poslední zbraň: výjimky.",
+      "en": "You reached the Core, mage. I am its Keeper. Behind me dwells Undefined Behavior – a creature that does anything once you break the language's rules. Before you descend, learn the last weapon: exceptions.",
+      "choices": [
+        {
+          "cs": "Jsem připraven učit se.",
+          "en": "I'm ready to learn.",
+          "action": "start_quest:r9_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Ukážu ti throw a catch. Pak pomoz poutnici, ladičce, kronikáři a hlídce. Úkoly máš v deníku (J).",
+      "en": "I'll show you throw and catch. Then help the pilgrim, the debugger, the chronicler and the sentinel. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r9_d1;open_quest:r9_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r9_main&!boss_ready:r9_boss",
+      "boss": "r9_boss",
+      "cs": "Chrám ti děkuje. Ale Undefined Behavior tě pohltí, dokud neovládneš: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The temple thanks you. But Undefined Behavior will swallow you until you master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r9_main",
+      "cs": "Jsi připraven. Jádro je na jihu, za předsíní. Jeho kouzla stojí na tom, co jazyk nezaručuje – použij to proti němu (F).",
+      "en": "You are ready. The Core is south, past the antechamber. Its spells rest on what the language doesn't guarantee – turn that against it (F).",
+      "choices": [
+        {
+          "cs": "Sestoupím do Jádra.",
+          "en": "I'll descend into the Core.",
+          "action": "complete_quest:r9_main;start_quest:r9_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r9_main",
+      "cs": "Lidé chrámu ještě čekají. Podívej se do deníku (J).",
+      "en": "The temple folk are still waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r9_boss",
+      "cs": "Jádro je na jihu. Pamatuj: proměnná bez hodnoty, index za koncem pole a výjimka, kterou nikdo nečeká – to jsou jeho slabiny.",
+      "en": "The Core is south. Remember: a variable without a value, an index past the end and an exception nobody expects – those are its weaknesses."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r9_boss",
+      "cs": "Undefined Behavior je spoután a 1. dějství je u konce. Umíš jazyk, kouzelníku. Za branou Překladače tě čeká skutečný C++ – ale to je jiný příběh.",
+      "en": "Undefined Behavior is bound and Act 1 is over. You know the language, mage. Beyond the Compiler Gate awaits real C++ – but that's another story."
+    }
+  ],
+  "pilgrim": [
+    {
+      "id": "idle",
+      "if": "quest_done:r9_q03",
+      "cs": "Zásoby se dělí poctivě a brána pozná nesmyslný věk.",
+      "en": "Supplies are shared fairly and the gate spots a nonsense age."
+    }
+  ],
+  "debugger": [
+    {
+      "id": "idle",
+      "if": "quest_done:r9_q05",
+      "cs": "Moje síť už chytá správný druh chyb.",
+      "en": "My net now catches the right kind of bugs."
+    }
+  ],
+  "chronicler": [
+    {
+      "id": "idle",
+      "if": "quest_done:r9_q08",
+      "cs": "Svíce zhasínají ve správném pořadí a žádná neuteče.",
+      "en": "Candles go out in the right order and none leaks."
+    }
+  ],
+  "sentinel": [
+    {
+      "id": "idle",
+      "if": "quest_done:r9_q10",
+      "cs": "Kroky sedí a prázdná hlídka se ohlásí výjimkou.",
+      "en": "Steps add up and an empty patrol reports an exception."
+    }
+  ]
+}

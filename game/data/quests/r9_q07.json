@@ -1,0 +1,51 @@
+{
+  "phase": 8,
+  "region": 9,
+  "id": "r9_q07",
+  "type": "fill_blanks",
+  "giver": "chronicler",
+  "concepts": [
+    "exceptions",
+    "inheritance"
+  ],
+  "signature": "int kronika(int strana)",
+  "entry": "kronika",
+  "starter_code": "class ChybaRuny : public std::runtime_error {\npublic:\n    ChybaRuny(std::string zprava) : std::runtime_error(zprava) {}\n};\n\nint precti(int strana) {\n    if (strana > 100) ____ ChybaRuny(\"stránka neexistuje\");\n    return strana * 2;\n}\n\nint kronika(int strana) {\n    try {\n        return precti(strana);\n    } catch (const ____& e) {\n        return -1;\n    }\n}\n",
+  "tests": [
+    {
+      "args": [
+        10
+      ],
+      "expect": 20,
+      "visible": true
+    },
+    {
+      "args": [
+        150
+      ],
+      "expect": -1,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r9_q06"
+  ],
+  "solution": "class ChybaRuny : public std::runtime_error {\npublic:\n    ChybaRuny(std::string zprava) : std::runtime_error(zprava) {}\n};\n\nint precti(int strana) {\n    if (strana > 100) throw ChybaRuny(\"stránka neexistuje\");\n    return strana * 2;\n}\n\nint kronika(int strana) {\n    try {\n        return precti(strana);\n    } catch (const ChybaRuny& e) {\n        return -1;\n    }\n}\n",
+  "title_key": "quest.r9_q07.title",
+  "story_key": "quest.r9_q07.story",
+  "hints": [
+    "hint.r9_q07.1",
+    "hint.r9_q07.2",
+    "hint.r9_q07.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

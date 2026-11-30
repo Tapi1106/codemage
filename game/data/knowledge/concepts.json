@@ -129,6 +129,9 @@
       "templates",
       "lambdas",
       "stl_algorithms"
+    ],
+    "r9_boss": [
+      "exceptions"
     ]
   },
   "concepts": [
