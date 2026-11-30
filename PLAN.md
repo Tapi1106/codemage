@@ -570,6 +570,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 ### M9 – Polish a vydání
 - Část 1 (D-086): velikost a rychlost textu dialogů, okamžité zobrazení a viditelný fokus tlačítek.
 - Část 2 (D-087): čitelné písmo, paleta syntaxe pro barvoslepé a kontrastní motiv.
+- Část 3 (D-088): ověřené vývojové exporty pro Windows a Linux, titulky a licenční oznámení.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

@@ -112,3 +112,5 @@
 - D-086 (M9): přístupnější dialogy s NPC, nastavení velikosti a rychlosti textu, tlačítko pro okamžité odhalení, viditelný fokus a rozložení menu při 1280×720. Přidán GUT test nastavení a přeskočení. cpplite 408/408. GUT 248 prošlo, jeden test nativního sanitizeru přeskočen (místní kompilátor ho nepodporuje).
 
 - D-087 (M9): alternativní písmo Atkinson Hyperlegible Mono, volitelná paleta syntaxe a kontrastní vzhled UI. Test GUT ověřuje změny bez opětovného otevření editoru. Ověřeno vykreslení nastavení při 1280×720. GUT: 249 úspěšných, jeden test nativního sanitizeru přeskočen.
+
+- D-088 (M9): vývojové exporty pro Windows i Linux a nabídka O hře. První export odhalil, že Godot převedl lokalizační CSV na vlastní zdroje. Nastaven režim Keep File a ověřena přítomnost CSV, hlavičky doctest i mistrovských výzev. Ověřen start Windows exportu a start Linux exportu v dočasném kontejneru. Přiloženy licence. GUT: 249 úspěšných, jeden test nativního sanitizeru přeskočen.

@@ -43,7 +43,10 @@ func _ready() -> void:
 		var b := _button(col, "%s %d" % [Loc.t("ui.load"), slot], func(): GameState.load_game(slot))
 		b.disabled = not GameState.has_save(slot)
 	_button(col, Loc.t("ui.settings"), func(): _settings.visible = not _settings.visible)
-	_button(col, Loc.t("ui.quit"), func(): get_tree().quit())
+	var footer := HBoxContainer.new()
+	col.add_child(footer)
+	_button(footer, Loc.t("ui.credits"), _show_credits).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(footer, Loc.t("ui.quit"), func(): get_tree().quit()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings = SettingsPanel.new()
 	_settings.visible = false
 	_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -100,6 +103,18 @@ func _submit_skip_test() -> void:
 	b.text = "Začít prologem" if Loc.language == "cs" else "Start the prologue"
 	b.pressed.connect(func(): Tutorial.start_new_game())
 	_skip.add_child(b)
+
+
+func _show_credits() -> void:
+	var credits := AcceptDialog.new()
+	credits.title = Loc.t("ui.credits")
+	credits.dialog_text = Loc.t("ui.credits_text").replace("\\n", "\n")
+	credits.ok_button_text = Loc.t("ui.credits_close")
+	credits.theme = UiTheme.get_theme()
+	credits.confirmed.connect(credits.queue_free)
+	credits.canceled.connect(credits.queue_free)
+	add_child(credits)
+	credits.popup_centered(Vector2i(610, 280))
 
 
 func _button(parent: Control, text: String, cb: Callable) -> Button:

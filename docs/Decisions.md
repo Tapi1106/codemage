@@ -657,3 +657,9 @@ PLAN §3 přepsán.
 ## D-087 – M9: alternativní písmo, paleta syntaxe a kontrast · 2026-11-30 · přijato
 - Nastavení vzhledu platí i pro otevřené UI. Čitelná varianta používá Atkinson Hyperlegible Mono Regular od Braille Institute s přiloženou licencí OFL. Písmo je monospace, aby v editoru drželo sloupce a odsazení. [Zdroj písma](https://github.com/googlefonts/atkinson-hyperlegible-next-mono/tree/154d50362016cc3e873eb21d242cd0772384c8f9).
 - Paleta syntaxe rozlišuje klíčová slova a typy oranžovou a modrou. Kontrastní téma mění texturovaná pozadí na jednolité plochy, zesvětluje čísla řádků a mění pozadí a výběr editoru.
+
+## D-088 – M9: ověřitelné exporty a titulky · 2026-11-30 · přijato
+- Exporty Windows a Linux x86_64 používají oficiální release šablony Godotu 4.7.2 a release GDExtension z CI. `tools/export_desktop.py` kontroluje výstupní binárku, PCK a nativní knihovnu. Testovací soubory a nástroje nejsou součástí balíku.
+- Lokalizační CSV jsou importované jako Keep File, protože je `Loc` čte přímo. Filter zahrnuje neimportovaná data, především mapy, projekty úkolů s `doctest.h` a mistrovské výzvy.
+- V hlavním menu je O hře. Ke složkám exportu se přikládají licence CodeMage, písma, Godotu a godot-cpp a oznámení o třetích stranách v enginu. [Licenční podklady Godotu](https://github.com/godotengine/godot/tree/ed1daf0bf).
+- Headless režim nepřehrává zvuk. Tím se odstraní ukončovací hlášky přehrávače při krátkých kontrolních bězích.

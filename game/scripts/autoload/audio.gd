@@ -38,6 +38,8 @@ func play_music(track: String) -> void:
 	if track == current_music or track == "":
 		return
 	current_music = track
+	if DisplayServer.get_name() == "headless":
+		return
 	_music.stream = _stream("music_" + track)
 	if _music.stream:
 		_music.play()
@@ -49,6 +51,8 @@ func stop_music() -> void:
 
 
 func play_sfx(sfx: String, volume_db := 0.0, pitch := 1.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var s := _stream("sfx_" + sfx) if not sfx.begins_with("step_") else _stream(sfx)
 	if s == null:
 		return

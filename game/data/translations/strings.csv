@@ -28,6 +28,9 @@ ui.font_size,Velikost písma editoru,Editor font size
 ui.contrast,Kontrastní téma,High contrast
 ui.readable_font,Čitelné písmo,Readable font
 ui.colorblind_syntax,Syntaxe pro barvoslepé,Colorblind syntax palette
+ui.credits,O hře,Credits
+ui.credits_close,Zavřít,Close
+ui.credits_text,"CodeMage — Tapi1106 a přispěvatelé\n\nGodot Engine • godot-cpp • doctest\nČitelné písmo: Atkinson Hyperlegible Mono\n\nLicence jsou přiložené k balíku hry.","CodeMage — Tapi1106 and contributors\n\nGodot Engine • godot-cpp • doctest\nReadable font: Atkinson Hyperlegible Mono\n\nLicense notices accompany the game package."
 ui.dialogue_font_size,Velikost textu dialogů,Dialogue text size
 ui.dialogue_speed,Rychlost textu dialogů,Dialogue text speed
 ui.dialogue_instant,Okamžitě,Instant
