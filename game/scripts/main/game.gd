@@ -40,6 +40,7 @@ var smithy: SmithyUI
 var build_editor: BuildEditor
 var knowledge_tree: KnowledgeTree
 var notice_board: NoticeBoardUI
+var master_mode_ui: MasterModeUI
 var pause_menu: PauseMenu
 var windows: Array = []
 
@@ -181,7 +182,9 @@ func _build_windows() -> void:
 	knowledge_tree = KnowledgeTree.new()
 	notice_board = NoticeBoardUI.new()
 	notice_board.quest_editor = quest_editor
-	for w in [quest_editor, journal, inventory, smithy, pause_menu, build_editor, knowledge_tree, notice_board]:
+	master_mode_ui = MasterModeUI.new()
+	master_mode_ui.quest_editor = quest_editor
+	for w in [quest_editor, journal, inventory, smithy, pause_menu, build_editor, knowledge_tree, notice_board, master_mode_ui]:
 		ui.add_child(w)
 		windows.append(w)
 	Quests.request_ui.connect(_on_request_ui)

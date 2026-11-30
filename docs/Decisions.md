@@ -636,3 +636,10 @@ PLAN §3 přepsán.
 - Titul „Arcimág C++“ už počítá `Knowledge.archmage()` (celý strom zvládnutý); pojmy, které questy nepokrývají třikrát, se dozvládají přes nástěnku výzev.
 - Rozhodnuto bez Daniela – ke kontrole: zadání díla je jedno pevné (správce inventáře), ne volba ze tří (DESIGN uvádí příklady) – jde automaticky a spravedlivě ověřit. Režim Mistra (generované výzvy se žebříčkem) jako další samostatná část.
 
+## D-084 – M12 část 5: Režim Mistra · 2026-11-30 · přijato
+- `MasterMode` (`game/scripts/systems/master_mode.gd`) a okno Tabule Mistrů (`MasterModeUI`) v Síni Mistrů (znak mapy `¶`, interakce `master`), odemčené příznakem `masterwork_done`. 8 algoritmických výzev v `game/data/master/challenges.json` (generuje `tools/data/master_content.py`, CI kontroluje shodu): prvočísla v intervalu (síto), nejdelší rostoucí úsek, závorky (zásobník), dvojice se součtem (hash), ostrovy (DFS), nejkratší cesta bludištěm (BFS), batoh (DP), nejdelší rostoucí podposloupnost (O(n log n)).
+- Kolo výzvy: generátor (C++, semínko na stdin) a referenční řešení se přeloží hráčovým kompilátorem (`cached_build`), 4 skryté testy z různých semínek, očekávané výstupy spočítá reference na stejném počítači – každé kolo je jiné a nezávisí na rychlosti počítače. Pomalé řešení neprojde limitem 3 s.
+- Body: 100 × obtížnost + až 100 za rychlost (klesá do 30 minut) − 10 za každý neúspěšný běh testů, nejméně polovina základu. Místní žebříček (5 nejlepších na výzvu) v `user://master_mode.json`; testy používají vlastní soubor, aby hráčův žebříček nesmazaly.
+- Rozhodnuto bez Daniela – ke kontrole: žebříček jen lokálně (DESIGN §14.5), bez jména hráče; výzvy jsou pevné šablony s generovanými vstupy, ne generované zadání.
+- M12 tím splňuje §14.4 obsahem (CMake a více souborů, STL, třídy, RAII a move, výjimky/optional, chyby kompilátoru a debugger, unit testy, UB). Zjištěno: titul „Arcimág C++“ (celý strom zvládnutý) je zatím prakticky nedosažitelný – 27 pojmů má méně než 3 questy a nástěnka má jen 6 šablon výzev. Další krok: doplnit šablony výzev nástěnky tak, aby každý pojem šel zvládnout.
+

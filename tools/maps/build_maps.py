@@ -827,7 +827,7 @@ def council_hall() -> None:
     for (x, z) in [(3, 3), (36, 3), (3, 26), (36, 26), (30, 10), (30, 18)]:
         g.set(x, z, "t")
     g.rect(34, 11, 36, 17, "s")
-    g.set(36, 14, "!")                          # oltář Rady
+    g.set(36, 14, "¶")                          # Tabule Mistrů (Režim Mistra po dohrání)
     for (x, z) in [(33, 11), (33, 17)]:
         g.set(x, z, "N")
     # velmistr Rady, mistrová Vela (znaky ȁ ȅ)

@@ -25,6 +25,7 @@ var _choice := -1
 var _adaptive: RichTextLabel
 var _help_timer: Timer
 var on_challenge: Callable
+var failed_runs := 0               ## Režim Mistra: neúspěšné běhy testů v tomto okně
 var quest_id := ""
 var qdef: Dictionary = {}
 var on_solved: Callable
@@ -224,8 +225,16 @@ func open_challenge(ch: Dictionary) -> void:
 	_open(ch, str(ch.title), str(ch.story), str(ch.starter_code))
 
 
+## Režim Mistra: vygenerované kolo výzvy (quest typu native bez id) – po vyřešení zavolá on_done.
+func open_master(q: Dictionary, on_done: Callable) -> void:
+	quest_id = ""
+	on_challenge = on_done
+	_open(q, str(q.title), str(q.story), str(q.starter_code))
+
+
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	qdef = q
+	failed_runs = 0
 	last_result = {}
 	title_label.text = title
 	_story.text = story
@@ -447,6 +456,8 @@ func run_tests() -> Dictionary:
 func _apply_result(r: Dictionary, code: String) -> Dictionary:
 	last_result = r
 	_tested_code = code
+	if not r.passed:
+		failed_runs += 1
 	if not r.passed and quest_id != "":
 		Quests.note_test_failure(quest_id)
 	_results.text = format_results(r)

@@ -565,6 +565,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
   CMake, unit testy s přibaleným doctestem), Akademie Moderního C++, Mistrovské dílo (sada testů + kontrola kvality:
   bez varování s `-Werror`, sanitizery, clang-tidy jen pokud je k dispozici). Titul „Arcimág C++“, Režim Mistra.
 - **Hotovo když:** jde splnit závěrečná kontrola DESIGN_ONBOARDING §14.4.
+- Dokončeno (D-080–D-084): Soud Výjimek, Dílna Nástrojů (debugger, -Werror, CMake, doctest, mutační testy), Akademie Moderního C++, Finále 2 „Mistrovské dílo“ (Síň Mistrů) a Režim Mistra (generované výzvy, místní žebříček).
 
 ### M9 – Polish a vydání
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.

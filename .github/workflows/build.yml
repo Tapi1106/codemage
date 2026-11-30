@@ -141,6 +141,7 @@ jobs:
           python tools/data/region1_content.py
           python tools/data/onboarding_content.py
           python tools/maps/build_maps.py
+          python tools/data/master_content.py
       - name: Generated text data identical to the repository
         shell: bash
         run: |

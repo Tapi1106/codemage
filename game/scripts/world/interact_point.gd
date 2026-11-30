@@ -26,6 +26,7 @@ func prompt() -> String:
 	match kind:
 		"altar": return "[E] Oltář Sebe – build()"
 		"board": return "[E] Nástěnka – výzvy (%d)" % Knowledge.board.size()
+		"master": return "[E] Tabule Mistrů – Režim Mistra" if MasterMode.unlocked() else "Tabule Mistrů (po Mistrovském díle)"
 		"well":
 			if "well_open" in GameState.flags:
 				return ""
@@ -39,6 +40,7 @@ func interact(game: Node) -> void:
 	match kind:
 		"altar": game.build_editor.open_altar()
 		"board": game.notice_board.open()
+		"master": game.master_mode_ui.open()
 		"well":
 			Quests.start("r1_q06")
 			game.quest_editor.open_quest("r1_q06")
