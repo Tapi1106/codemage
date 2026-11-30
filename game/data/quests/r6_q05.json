@@ -1,0 +1,73 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q05",
+  "type": "write_function",
+  "giver": "lamplighter",
+  "concepts": [
+    "nullptr",
+    "pointers"
+  ],
+  "signature": "int lampy(int a, int b)",
+  "entry": "lampy",
+  "starter_code": "int jas(int* lampa) {\n    // nullptr = zhasnutá lampa (jas 0), jinak vrať hodnotu, na kterou lampa ukazuje\n    return 0;\n}\n\nint lampy(int a, int b) {\n    int* prvni = nullptr;\n    if (a > 0) prvni = &a;\n    int* druha = nullptr;\n    if (b > 0) druha = &b;\n    return jas(prvni) + jas(druha);\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        3,
+        4
+      ],
+      "expect": 7,
+      "visible": true
+    },
+    {
+      "args": [
+        0,
+        5
+      ],
+      "expect": 5,
+      "visible": true
+    },
+    {
+      "args": [
+        -1,
+        -1
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "obě zhasnuté"
+    },
+    {
+      "args": [
+        2,
+        0
+      ],
+      "expect": 2,
+      "visible": false,
+      "category": "druhá zhasnutá"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r6_q04"
+  ],
+  "solution": "int jas(int* lampa) {\n    if (lampa == nullptr) return 0;\n    return *lampa;\n}\n\nint lampy(int a, int b) {\n    int* prvni = nullptr;\n    if (a > 0) prvni = &a;\n    int* druha = nullptr;\n    if (b > 0) druha = &b;\n    return jas(prvni) + jas(druha);\n}\n",
+  "title_key": "quest.r6_q05.title",
+  "story_key": "quest.r6_q05.story",
+  "hints": [
+    "hint.r6_q05.1",
+    "hint.r6_q05.2",
+    "hint.r6_q05.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q09",
+  "type": "modify",
+  "giver": "collector",
+  "concepts": [
+    "smart_pointers",
+    "heap"
+  ],
+  "signature": "int naklad(int k)",
+  "entry": "naklad",
+  "starter_code": "int naklad(int k) {\n    int* bedna = new int(k);\n    if (k > 10) {\n        return 0;           // příliš těžká bedna – odmítnuta\n    }\n    int vysledek = *bedna + 1;\n    delete bedna;\n    return vysledek;\n}\n",
+  "constraints": {
+    "max_changes": 16,
+    "max_steps": 300,
+    "no_leaks": true
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 4,
+      "visible": true
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 11,
+      "visible": true
+    },
+    {
+      "args": [
+        20
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "odmítnutá bedna"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r6_q08"
+  ],
+  "solution": "int naklad(int k) {\n    std::unique_ptr<int> bedna = std::make_unique<int>(k);\n    if (k > 10) {\n        return 0;           // příliš těžká bedna – odmítnuta\n    }\n    int vysledek = *bedna + 1;\n    return vysledek;\n}\n",
+  "title_key": "quest.r6_q09.title",
+  "story_key": "quest.r6_q09.story",
+  "hints": [
+    "hint.r6_q09.1",
+    "hint.r6_q09.2",
+    "hint.r6_q09.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

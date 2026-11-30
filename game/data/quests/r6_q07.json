@@ -1,0 +1,66 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q07",
+  "type": "fix_bug",
+  "giver": "forger",
+  "concepts": [
+    "heap",
+    "pointers"
+  ],
+  "signature": "int kovani(int n)",
+  "entry": "kovani",
+  "starter_code": "int kovani(int n) {\n    int* zelezo = new int(n);\n    delete zelezo;\n    int vysledek = *zelezo * 3;\n    return vysledek;\n}\n",
+  "constraints": {
+    "max_changes": 8,
+    "max_steps": 300,
+    "no_leaks": true
+  },
+  "tests": [
+    {
+      "args": [
+        2
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 15,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "nula"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:dangling"
+    ]
+  },
+  "prerequisites": [
+    "r6_q06"
+  ],
+  "solution": "int kovani(int n) {\n    int* zelezo = new int(n);\n    int vysledek = *zelezo * 3;\n    delete zelezo;\n    return vysledek;\n}\n",
+  "title_key": "quest.r6_q07.title",
+  "story_key": "quest.r6_q07.story",
+  "hints": [
+    "hint.r6_q07.1",
+    "hint.r6_q07.2",
+    "hint.r6_q07.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

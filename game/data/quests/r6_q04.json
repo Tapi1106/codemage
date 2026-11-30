@@ -1,0 +1,65 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q04",
+  "type": "fix_bug",
+  "giver": "lamplighter",
+  "concepts": [
+    "nullptr",
+    "pointers"
+  ],
+  "signature": "int zkouska(int k)",
+  "entry": "zkouska",
+  "starter_code": "int sila(int* plamen) {\n    return *plamen * 2;\n}\n\nint zkouska(int k) {\n    int ohen = k;\n    if (k <= 0) return sila(nullptr);   // zhasnutá lampa\n    return sila(&ohen);\n}\n",
+  "constraints": {
+    "max_changes": 9,
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        -2
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "záporný plamen"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20,
+    "unlocks": [
+      "codex:nullptr"
+    ]
+  },
+  "prerequisites": [
+    "r6_q01"
+  ],
+  "solution": "int sila(int* plamen) {\n    if (plamen == nullptr) return 0;\n    return *plamen * 2;\n}\n\nint zkouska(int k) {\n    int ohen = k;\n    if (k <= 0) return sila(nullptr);   // zhasnutá lampa\n    return sila(&ohen);\n}\n",
+  "title_key": "quest.r6_q04.title",
+  "story_key": "quest.r6_q04.story",
+  "hints": [
+    "hint.r6_q04.1",
+    "hint.r6_q04.2",
+    "hint.r6_q04.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

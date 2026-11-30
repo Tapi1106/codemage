@@ -362,3 +362,69 @@ hint.r5_q12.2,"Kolikrát proběhne cyklus, když podmínka i < 0 neplatí hned n
 hint.r5_q12.3,for (int i = 0; i < 0; i++),for (int i = 0; i < 0; i++)
 quest.r5_boss.title,Zkouška: Hydra,Trial: The Hydra
 quest.r5_boss.story,"Hydra útočí celými řadami: hlava za hlavou z pole, jedem z řetězce a útoky z vectoru. Rozbij její kouzla (F) – změň meze cyklu, vyprázdni řetězec, nebo nech kouzlo sáhnout mimo pole.","The Hydra attacks with whole rows: head after head from an array, poison from a string, attacks from a vector. Break its spells (F) – change loop bounds, empty the string, or make the spell reach outside the array."
+quest.r6_main.title,Stín v Propasti,The Shadow in the Abyss
+quest.r6_main.story,"Strážkyně Vesna hlídá římsy nad Propastí Ukazatelů. Dole čeká Stín Dangling – kouzla, která ukazují na paměť, jež už neexistuje. Nauč se ukazovat bezpečně a pomoz lidem z říms.",Warden Vesna guards the ledges above the Abyss of Pointers. Below waits the Dangling Shadow – spells pointing at memory that no longer exists. Learn to point safely and help the ledge folk.
+quest.r6_d1.title,Ukázka: ukazatel,Demo: a pointer
+quest.r6_d1.story,"Vesna ti ukáže, jak ukazatel drží adresu jiné proměnné. Spusť ukázku a v panelu proměnných sleduj, jak se změní zlato, i když přiřazuješ přes p.",Vesna shows how a pointer holds another variable's address. Run the demo and watch zlato change even though you assign through p.
+quest.r6_q01.title,Předpověz: kam ukazuje lano,Predict: where the rope points
+quest.r6_q01.story,"Vesna hodí lano (ukazatel) nejdřív k jedné římse, pak k druhé. Co se vypíše?","Vesna throws a rope (a pointer) first to one ledge, then to another. What is printed?"
+hint.r6_q01.1,Kodex: Ukazatele.,Codex: Pointers.
+hint.r6_q01.2,*p += 4 změní a. Pak p = &b – od té chvíle p ukazuje na b.,*p += 4 changes a. Then p = &b – from then on p points to b.
+hint.r6_q01.3,"a = 7, b = 1.","a = 7, b = 1."
+quest.r6_q02.title,Napiš: prohozené mapy,Write: swapped maps
+quest.r6_q02.story,"Kartograf má dvě mapy v nesprávném pořadí. Funkce vymen dostane jejich adresy – prohoď hodnoty, na které ukazují. Bez & a * to nepůjde.",The cartographer has two maps in the wrong order. vymen gets their addresses – swap the values they point to.
+hint.r6_q02.1,Kodex: Ukazatele.,Codex: Pointers.
+hint.r6_q02.2,Hodnota na adrese x je *x. Potřebuješ pomocnou proměnnou.,The value at address x is *x. You need a temporary.
+hint.r6_q02.3,int pom = *x; *x = *y; *y = pom;,int pom = *x; *x = *y; *y = pom;
+quest.r6_q03.title,Doplň: kotva,Fill in: the anchor
+quest.r6_q03.story,"Kartograf ukotvuje lano. Doplň, aby p ukazovalo na lano a aby se přes p lano prodloužilo na 9.",Make p point at lano and lengthen lano to 9 through p.
+hint.r6_q03.1,Kodex: Ukazatele.,Codex: Pointers.
+hint.r6_q03.2,"& dá adresu proměnné, * jde po adrese k hodnotě.","& gives an address, * follows it to the value."
+hint.r6_q03.3,int* p = &lano;  *p = 9;,int* p = &lano;  *p = 9;
+quest.r6_q04.title,Oprav: zhasnutá lampa,Fix: the dark lamp
+quest.r6_q04.story,"Lampář měří sílu plamene. Když lampa nehoří, dostane funkce nullptr – a kouzlo spadne (Segfault). Zhasnutá lampa má mít sílu 0.",The lamplighter measures flames. A dark lamp passes nullptr – and the spell crashes. A dark lamp should have strength 0.
+hint.r6_q04.1,Kodex: nullptr.,Codex: nullptr.
+hint.r6_q04.2,"*plamen u nullptr znamená jít na adresu, která neexistuje.",*plamen on nullptr follows an address that doesn't exist.
+hint.r6_q04.3,if (plamen == nullptr) return 0;,if (plamen == nullptr) return 0;
+quest.r6_q05.title,Napiš: jas lamp,Write: lamp brightness
+quest.r6_q05.story,"Na římse visí dvě lampy. Funkce jas dostane ukazatel na plamen, nebo nullptr, když lampa nesvítí. Napiš ji tak, aby nikdy nespadla.","Two lamps hang on the ledge. jas gets a pointer to the flame, or nullptr when the lamp is dark. Write it so it never crashes."
+hint.r6_q05.1,Kodex: nullptr.,Codex: nullptr.
+hint.r6_q05.2,"Nejdřív zkontroluj nullptr, teprve pak *lampa.","Check for nullptr first, only then *lampa."
+hint.r6_q05.3,if (lampa == nullptr) return 0; return *lampa;,if (lampa == nullptr) return 0; return *lampa;
+quest.r6_q06.title,Předpověz: ingot na haldě,Predict: an ingot on the heap
+quest.r6_q06.story,"Kovářka vykove ingot na haldě (new), upraví ho a pak ho vrátí (delete). Co se vypíše?","The smith forges an ingot on the heap (new), changes it and returns it (delete). What is printed?"
+hint.r6_q06.1,Kodex: Halda – new a delete.,Codex: The heap – new and delete.
+hint.r6_q06.2,new int(5) vytvoří číslo 5 na haldě a vrátí jeho adresu.,new int(5) creates 5 on the heap and returns its address.
+hint.r6_q06.3,Po delete ukazatel vynulujeme – porovnání s nullptr je pak pravda.,After delete we reset the pointer – comparing to nullptr is true.
+quest.r6_q07.title,"Oprav: železo, které už není",Fix: iron that is gone
+quest.r6_q07.story,"Kovářka vrátí železo do haldy a teprve potom z něj kuje – sahá na paměť, která už jí nepatří (dangling pointer). Oprav pořadí. Pozor: železo se nakonec vrátit musí, jinak paměť uteče.","The smith returns the iron to the heap and only then forges it – touching memory she no longer owns. Fix the order. The iron must still be returned, or memory leaks."
+hint.r6_q07.1,Kodex: Dangling pointer.,Codex: Dangling pointer.
+hint.r6_q07.2,Po delete ukazatel ukazuje do uvolněné paměti.,After delete the pointer points at freed memory.
+hint.r6_q07.3,"Nejdřív spočítej vysledek, pak delete zelezo.","Compute vysledek first, then delete zelezo."
+quest.r6_q08.title,Napiš: řada ingotů,Write: a row of ingots
+quest.r6_q08.story,"Kovářka potřebuje řadu ingotů, jejíž délku zná až při kování. Vytvoř pole na haldě, naplň ho čtverci 0, 1, 4, 9 … a sečti. Nakonec ho vrať – únik paměti test neprojde.","The smith needs a row of ingots whose length she learns only while forging. Create a heap array, fill it with squares 0, 1, 4, 9 … and sum it. Return it at the end – a leak fails the test."
+hint.r6_q08.1,Kodex: Halda – new a delete.,Codex: The heap – new and delete.
+hint.r6_q08.2,int* pole = new int[n]; … delete[] pole;,int* pole = new int[n]; … delete[] pole;
+hint.r6_q08.3,Pole z new[] se vrací delete[] (s hranatými závorkami).,An array from new[] is returned with delete[].
+quest.r6_q09.title,Uprav: ztracené bedny,Modify: lost crates
+quest.r6_q09.story,"Sběratel přijímá bedny. Těžkou bednu odmítne – jenže pak ji zapomene vrátit (delete) a paměť uteče. Uprav kouzlo tak, aby se bedna uvolnila vždycky – nejlépe ať se o to postará std::unique_ptr.",The collector rejects heavy crates – but then forgets to delete them and memory leaks. Make the crate always freed – best let std::unique_ptr do it.
+hint.r6_q09.1,"Kodex: RAII, chytré ukazatele.","Codex: RAII, smart pointers."
+hint.r6_q09.2,"unique_ptr uvolní paměť sám, ať funkce skončí kudykoli.","unique_ptr frees the memory itself, whichever way the function ends."
+hint.r6_q09.3,std::unique_ptr<int> bedna = std::make_unique<int>(k); a delete smaž,std::unique_ptr<int> bedna = std::make_unique<int>(k); and remove delete
+quest.r6_q10.title,Předpověz: poklad má jednoho majitele,Predict: a treasure has one owner
+quest.r6_q10.story,"unique_ptr je jediný majitel pokladu. Co se stane, když poklad přesune (std::move) do truhly?",unique_ptr is the sole owner of the treasure. What happens when it is moved (std::move) into the chest?
+hint.r6_q10.1,Kodex: Chytré ukazatele.,Codex: Smart pointers.
+hint.r6_q10.2,"unique_ptr nejde zkopírovat, jen přesunout.","unique_ptr cannot be copied, only moved."
+hint.r6_q10.3,"Po std::move je poklad prázdný (nullptr), truhla má 8.",After std::move poklad is empty (nullptr); truhla holds 8.
+quest.r6_q11.title,Doplň: sdílená mapa,Fill in: a shared map
+quest.r6_q11.story,"Sběratel a kartograf používají tutéž mapu. shared_ptr počítá majitele (use_count) a mapu uvolní, až odejde poslední. Doplň druhého majitele.",The collector and the cartographer share one map. shared_ptr counts owners (use_count) and frees the map when the last leaves. Add the second owner.
+hint.r6_q11.1,Kodex: Chytré ukazatele.,Codex: Smart pointers.
+hint.r6_q11.2,shared_ptr se kopíruje obyčejným přiřazením – oba pak ukazují na totéž.,shared_ptr copies by plain assignment – both point to the same value.
+hint.r6_q11.3,std::shared_ptr<int> kopie = mapa;,std::shared_ptr<int> kopie = mapa;
+quest.r6_q12.title,Cvičný hack: propad,Practice hack: the drop
+quest.r6_q12.story,"Vesna pod tebou otevře propad – kouzlo zraní tolik, kolik je hluboký. Přesměruj ukazatel jinam, ať nezraní nic (max. 2 Hack Points). Stín Dangling útočí ukazateli.",Vesna opens a drop beneath you – it hurts as deep as it is. Redirect the pointer so it hurts nothing (max 2 Hack Points). The Dangling Shadow attacks with pointers.
+hint.r6_q12.1,"Kodex: Hackování kouzel, ukazatele.","Codex: Hacking spells, pointers."
+hint.r6_q12.2,"Poškození je *p – hodnota tam, kam p ukazuje. Která proměnná má 0?",Damage is *p – the value p points to. Which variable is 0?
+hint.r6_q12.3,int* p = &klid;,int* p = &klid;
+quest.r6_boss.title,Zkouška: Stín Dangling,Trial: The Dangling Shadow
+quest.r6_boss.story,"Stín útočí ukazateli: na ránu přes adresu, na celé pole ran z haldy a na úder, který vlastní unique_ptr. Rozbij jeho kouzla (F) – přesměruj ukazatel, vyprázdni haldu, nebo přesuň vlastnictví jinam.","The Shadow attacks with pointers: a wound through an address, a heap array of wounds, a blow owned by a unique_ptr. Break them (F) – redirect the pointer, empty the heap or move the ownership away."

@@ -1,0 +1,76 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q08",
+  "type": "write_function",
+  "giver": "forger",
+  "concepts": [
+    "heap",
+    "pointers"
+  ],
+  "signature": "int ctverce(int n)",
+  "entry": "ctverce",
+  "starter_code": "int ctverce(int n) {\n    // na haldě vytvoř pole n čísel: new int[n]\n    // do prvku i ulož i * i, pak je všechna sečti\n    // a pole vrať haldě: delete[]\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 1000,
+    "no_leaks": true
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 5,
+      "visible": true
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 30,
+      "visible": false,
+      "category": "pět prvků"
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 285,
+      "visible": false,
+      "category": "deset prvků"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r6_q07"
+  ],
+  "solution": "int ctverce(int n) {\n    int* pole = new int[n];\n    for (int i = 0; i < n; i++) {\n        pole[i] = i * i;\n    }\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        soucet += pole[i];\n    }\n    delete[] pole;\n    return soucet;\n}\n",
+  "title_key": "quest.r6_q08.title",
+  "story_key": "quest.r6_q08.story",
+  "hints": [
+    "hint.r6_q08.1",
+    "hint.r6_q08.2",
+    "hint.r6_q08.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

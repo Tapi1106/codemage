@@ -1,0 +1,16 @@
+{
+  "id": "r6_halda",
+  "name": "Rány z haldy",
+  "source": "r6_halda.cpp",
+  "entry": "halda",
+  "phase": 6,
+  "time_limit": 20,
+  "hack_points": 3,
+  "projectile": {
+    "speed": 3.2,
+    "element": 1,
+    "scale": 1.6
+  },
+  "hint": "Stín si na haldě připraví tři rány a sečte je. Co když budou všechny nulové? A co když místo pole dostane nullptr?",
+  "codex": "heap"
+}

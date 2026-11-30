@@ -585,7 +585,8 @@ KNOWLEDGE = {
                       "r2_boss": ["conditions", "short_circuit", "switch"],
                       "r3_boss": ["loops", "nested_loops", "algorithms_basic"],
                       "r4_boss": ["functions", "references", "recursion"],
-                      "r5_boss": ["arrays", "vector", "string"]},
+                      "r5_boss": ["arrays", "vector", "string"],
+                      "r6_boss": ["pointers", "heap", "smart_pointers"]},
     "concepts": CONCEPTS,
 }
 

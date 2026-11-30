@@ -1,0 +1,108 @@
+{
+  "warden": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r6_main",
+      "cs": "Stůj na kraji, poutníku. Jsem Vesna a hlídám Propast Ukazatelů. Dole žije Stín Dangling – kouzla, která ukazují do prázdna. Naučíš se ukazovat bezpečně?",
+      "en": "Stay at the edge, traveller. I am Vesna, warden of the Abyss of Pointers. Below lives the Dangling Shadow – spells pointing into nothing. Will you learn to point safely?",
+      "choices": [
+        {
+          "cs": "Naučím.",
+          "en": "I will.",
+          "action": "start_quest:r6_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Ukážu ti ukazatel. Pak pomoz kartografovi, lampáři, kovářce haldy a sběrateli. Úkoly máš v deníku (J).",
+      "en": "I'll show you a pointer. Then help the cartographer, the lamplighter, the heap smith and the collector. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r6_d1;open_quest:r6_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r6_main&!boss_ready:r6_boss",
+      "boss": "r6_boss",
+      "cs": "Římsy ti děkují. Ale Stín tě stáhne do propasti, dokud neovládneš: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The ledges thank you. But the Shadow will drag you down until you master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r6_main",
+      "cs": "Jsi připraven. Síň Stínu je na dně, na jihu. Jeho kouzla jsou ukazatele – přesměruj je, vyprázdni haldu nebo jim vezmi vlastnictví (F).",
+      "en": "You are ready. The Shadow's hall is at the bottom, to the south. Its spells are pointers – redirect them, empty the heap or take their ownership (F).",
+      "choices": [
+        {
+          "cs": "Sestoupím.",
+          "en": "I'll descend.",
+          "action": "complete_quest:r6_main;start_quest:r6_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r6_main",
+      "cs": "Lidé z říms ještě čekají. Podívej se do deníku (J).",
+      "en": "The ledge folk are still waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r6_boss",
+      "cs": "Síň je na jihu, po lávce dolů. Ukazatel, který ukazuje nikam, nikoho nezraní – ale kouzlo, které po něm sáhne, spadne.",
+      "en": "The hall is south, down the walkway. A pointer to nowhere hurts no one – but a spell that follows it crashes."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r6_boss",
+      "cs": "Stín se rozplynul. Za propastí stojí Citadela Tříd – tam se kouzla učí stavět vlastní typy.",
+      "en": "The Shadow has faded. Beyond the abyss stands the Citadel of Classes – there spells learn to build their own types."
+    }
+  ],
+  "cartographer": [
+    {
+      "id": "idle",
+      "if": "quest_done:r6_q03",
+      "cs": "Mapy jsou na svém místě a lano drží.",
+      "en": "The maps are in place and the rope holds."
+    }
+  ],
+  "lamplighter": [
+    {
+      "id": "idle",
+      "if": "quest_done:r6_q05",
+      "cs": "Zhasnutá lampa už nikoho neshodí do propasti.",
+      "en": "A dark lamp no longer drops anyone into the abyss."
+    }
+  ],
+  "forger": [
+    {
+      "id": "idle",
+      "if": "quest_done:r6_q08",
+      "cs": "Každý ingot, který vykovu, haldě zase vrátím.",
+      "en": "Every ingot I forge goes back to the heap."
+    }
+  ],
+  "collector": [
+    {
+      "id": "idle",
+      "if": "quest_done:r6_q11",
+      "cs": "Bedny se vracejí samy a mapa má dva majitele.",
+      "en": "Crates return themselves and the map has two owners."
+    }
+  ]
+}

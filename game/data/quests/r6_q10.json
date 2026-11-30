@@ -1,0 +1,49 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q10",
+  "type": "predict_output",
+  "giver": "collector",
+  "concepts": [
+    "smart_pointers"
+  ],
+  "code": "void hadej() {\n    std::unique_ptr<int> poklad = std::make_unique<int>(7);\n    *poklad += 1;\n    print(*poklad);\n    std::unique_ptr<int> truhla = std::move(poklad);\n    print(poklad == nullptr);\n    print(*truhla);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "8\ntrue\n8",
+    "8\nfalse\n8",
+    "7\ntrue\n8",
+    "8\ntrue\n7"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "8\ntrue\n8\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:smart_pointers"
+    ]
+  },
+  "prerequisites": [
+    "r6_q09"
+  ],
+  "solution": "8\ntrue\n8",
+  "title_key": "quest.r6_q10.title",
+  "story_key": "quest.r6_q10.story",
+  "hints": [
+    "hint.r6_q10.1",
+    "hint.r6_q10.2",
+    "hint.r6_q10.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

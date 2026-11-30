@@ -112,6 +112,7 @@ enum class RuntimeErrorKind {
     Overflow,         // přetečení signed int – v C++ nedefinované chování
     Uninitialized,    // čtení neinicializované proměnné – v C++ nedefinované chování
     UncaughtException,   // výjimka, kterou nikdo nezachytil (v C++ std::terminate)
+    MemoryLeak,          // jen runTests s noLeaks: po návratu zůstala neuvolněná paměť na haldě
 };
 
 // Jeden záznam panelu proměnných: deklarace nebo přiřazení pojmenované proměnné.
@@ -180,6 +181,7 @@ struct TestConstraints {
     int maxSteps = 100000;        // na jeden test
     std::vector<std::string> mustUse;    // konstrukce, které kód musí obsahovat („for“, „if“, …)
     std::vector<std::string> forbidden;  // konstrukce, které kód nesmí obsahovat
+    bool noLeaks = false;         // test selže, když po návratu zůstane neuvolněná paměť (new bez delete)
 };
 
 struct TestResult {

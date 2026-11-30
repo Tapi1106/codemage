@@ -114,6 +114,11 @@
       "arrays",
       "vector",
       "string"
+    ],
+    "r6_boss": [
+      "pointers",
+      "heap",
+      "smart_pointers"
     ]
   },
   "concepts": [

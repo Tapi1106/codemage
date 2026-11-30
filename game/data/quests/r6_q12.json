@@ -1,0 +1,38 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q12",
+  "type": "hack",
+  "giver": "warden",
+  "concepts": [
+    "hacking",
+    "pointers"
+  ],
+  "entry": "propad",
+  "starter_code": "// Vesnin cvičný propad\nSpell propad(Target& t, Target& strazkyne) {\n    int klid = 0;\n    int hloubka = 12;\n    int* p = &hloubka;   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = *p;\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 2,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r6_q02"
+  ],
+  "solution": "// Vesnin cvičný propad\nSpell propad(Target& t, Target& strazkyne) {\n    int klid = 0;\n    int hloubka = 12;\n    int* p = &klid;   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = *p;\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r6_q12.title",
+  "story_key": "quest.r6_q12.story",
+  "hints": [
+    "hint.r6_q12.1",
+    "hint.r6_q12.2",
+    "hint.r6_q12.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}

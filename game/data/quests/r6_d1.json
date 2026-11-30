@@ -1,0 +1,27 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_d1",
+  "type": "demo",
+  "giver": "warden",
+  "concepts": [
+    "pointers"
+  ],
+  "entry": "ukazka",
+  "starter_code": "void ukazka() {\n    int zlato = 5;\n    int* p = &zlato;      // p ukazuje na zlato (drží jeho adresu)\n    print(*p);            // * = hodnota na adrese\n    *p = 8;               // změna přes ukazatel mění originál\n    print(zlato);\n\n    int* nikam = nullptr; // ukazatel, který neukazuje nikam\n    if (nikam == nullptr) {\n        print(0);\n    }\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:pointers"
+    ]
+  },
+  "stars": {},
+  "solution": "void ukazka() {\n    int zlato = 5;\n    int* p = &zlato;      // p ukazuje na zlato (drží jeho adresu)\n    print(*p);            // * = hodnota na adrese\n    *p = 8;               // změna přes ukazatel mění originál\n    print(zlato);\n\n    int* nikam = nullptr; // ukazatel, který neukazuje nikam\n    if (nikam == nullptr) {\n        print(0);\n    }\n}\n",
+  "title_key": "quest.r6_d1.title",
+  "story_key": "quest.r6_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

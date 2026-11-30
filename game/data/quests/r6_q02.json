@@ -1,0 +1,73 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q02",
+  "type": "write_function",
+  "giver": "cartographer",
+  "concepts": [
+    "pointers"
+  ],
+  "signature": "int presun(int a, int b)",
+  "entry": "presun",
+  "starter_code": "void vymen(int* x, int* y) {\n    // prohoď hodnoty, na které x a y ukazují\n}\n\nint presun(int a, int b) {\n    vymen(&a, &b);\n    return a * 10 + b;\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        1,
+        2
+      ],
+      "expect": 21,
+      "visible": true
+    },
+    {
+      "args": [
+        7,
+        3
+      ],
+      "expect": 37,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        5
+      ],
+      "expect": 55,
+      "visible": false,
+      "category": "stejné hodnoty"
+    },
+    {
+      "args": [
+        -1,
+        4
+      ],
+      "expect": 39,
+      "visible": false,
+      "category": "záporné číslo"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "stars": {
+    "statements_le": 5,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r6_q01"
+  ],
+  "solution": "void vymen(int* x, int* y) {\n    int pom = *x;\n    *x = *y;\n    *y = pom;\n}\n\nint presun(int a, int b) {\n    vymen(&a, &b);\n    return a * 10 + b;\n}\n",
+  "title_key": "quest.r6_q02.title",
+  "story_key": "quest.r6_q02.story",
+  "hints": [
+    "hint.r6_q02.1",
+    "hint.r6_q02.2",
+    "hint.r6_q02.3"
+  ],
+  "features_required": []
+}

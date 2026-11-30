@@ -54,6 +54,7 @@ const char* errorKindName(cpplite::RuntimeErrorKind k) {
     case K::Overflow: return "overflow";
     case K::Uninitialized: return "uninitialized";
     case K::UncaughtException: return "uncaught_exception";
+    case K::MemoryLeak: return "memory_leak";
     }
     return "unknown";
 }
@@ -236,6 +237,7 @@ Dictionary CppLiteRuntime::run_tests(const String& entry, const Array& tests, co
     for (int64_t i = 0; i < must.size(); ++i) c.mustUse.push_back(toStd(must[i]));
     Array forb = constraints.get("forbidden", Array());
     for (int64_t i = 0; i < forb.size(); ++i) c.forbidden.push_back(toStd(forb[i]));
+    c.noLeaks = constraints.get("no_leaks", false);
 
     CallableHost host(host_);
     cpplite::TestRunResult r = cpplite::runTests(program_, toStd(entry), cases, c, host);

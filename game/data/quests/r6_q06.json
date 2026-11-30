@@ -1,0 +1,50 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q06",
+  "type": "predict_output",
+  "giver": "forger",
+  "concepts": [
+    "heap",
+    "pointers"
+  ],
+  "code": "void hadej() {\n    int* ingot = new int(5);\n    *ingot += 1;\n    print(*ingot);\n    delete ingot;\n    ingot = nullptr;\n    print(ingot == nullptr);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "6\ntrue",
+    "5\ntrue",
+    "6\nfalse",
+    "6\n0"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "6\ntrue\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:heap"
+    ]
+  },
+  "prerequisites": [
+    "r6_q01"
+  ],
+  "solution": "6\ntrue",
+  "title_key": "quest.r6_q06.title",
+  "story_key": "quest.r6_q06.story",
+  "hints": [
+    "hint.r6_q06.1",
+    "hint.r6_q06.2",
+    "hint.r6_q06.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

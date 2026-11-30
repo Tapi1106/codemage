@@ -1,0 +1,77 @@
+{
+  "entries": [
+    {
+      "id": "pointers",
+      "title_key": "codex.pointers.title",
+      "text_key": "codex.pointers.text",
+      "example": "int zlato = 5;\nint* p = &zlato;\n*p = 8;          // zlato je teď 8",
+      "mistake_key": "codex.pointers.mistake",
+      "quests": [
+        "r6_d1",
+        "r6_q01",
+        "r6_q02",
+        "r6_q03",
+        "r6_q04",
+        "r6_q05",
+        "r6_q06",
+        "r6_q07",
+        "r6_q08",
+        "r6_q12"
+      ]
+    },
+    {
+      "id": "nullptr",
+      "title_key": "codex.nullptr.title",
+      "text_key": "codex.nullptr.text",
+      "example": "int jas(int* lampa) {\n    if (lampa == nullptr) return 0;\n    return *lampa;\n}",
+      "mistake_key": "codex.nullptr.mistake",
+      "quests": [
+        "r6_q04",
+        "r6_q05"
+      ]
+    },
+    {
+      "id": "heap",
+      "title_key": "codex.heap.title",
+      "text_key": "codex.heap.text",
+      "example": "int* pole = new int[n];\n// … práce s pole[i] …\ndelete[] pole;",
+      "mistake_key": "codex.heap.mistake",
+      "quests": [
+        "r6_q06",
+        "r6_q07",
+        "r6_q08",
+        "r6_q09"
+      ],
+      "note_key": "codex.heap.note"
+    },
+    {
+      "id": "dangling",
+      "title_key": "codex.dangling.title",
+      "text_key": "codex.dangling.text",
+      "example": "int* p = new int(4);\ndelete p;\n// *p tady už nesmíš číst\np = nullptr;",
+      "mistake_key": "codex.dangling.mistake",
+      "quests": [],
+      "note_key": "codex.dangling.note"
+    },
+    {
+      "id": "raii",
+      "title_key": "codex.raii.title",
+      "text_key": "codex.raii.text",
+      "example": "{\n    std::unique_ptr<int> bedna = std::make_unique<int>(3);\n    if (*bedna > 2) return 0;   // bedna se uvolní i tady\n}",
+      "mistake_key": "codex.raii.mistake",
+      "quests": []
+    },
+    {
+      "id": "smart_pointers",
+      "title_key": "codex.smart_pointers.title",
+      "text_key": "codex.smart_pointers.text",
+      "example": "std::unique_ptr<int> poklad = std::make_unique<int>(7);\nstd::unique_ptr<int> truhla = std::move(poklad);\n// poklad == nullptr, truhla má 7",
+      "mistake_key": "codex.smart_pointers.mistake",
+      "quests": [
+        "r6_q09",
+        "r6_q10",
+        "r6_q11"
+      ]
+    }
+  ]
+}

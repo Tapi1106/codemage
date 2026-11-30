@@ -30,7 +30,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-065:** Region 3 „Smyčkové hory“ – 14 questů, 5 postav, boss Lavinový Golem. Testy cpplite 404/404, GUT 166/166.
 - **D-066:** Region 4 „Město Funkcí“ – 15 questů, 5 postav, boss Archivář; oprava přetížení char→int. Testy cpplite 405/405, GUT 169/169.
 - **D-067:** Region 5 „Bažina Polí“ – 15 questů, 5 postav, boss Hydra; oprava čtení `s[s.size()]` u std::string. Testy cpplite 406/406, GUT 172/172.
-- **Další krok:** M8 Region 6 „Propast Ukazatelů“ (ukazatele, nullptr, new/delete, RAII, unique_ptr/shared_ptr; boss Stín Dangling) – nová mapa a scéna, brána z bažiny po r5_boss. Vzor: `tools/data/region5_content.py`.
+- **D-068:** Region 6 „Propast Ukazatelů“ – 14 questů, 5 postav, boss Stín Dangling; omezení testů `no_leaks`. Testy cpplite 408/408, GUT 176/176.
+- **Další krok:** M8 Region 7 „Citadela Tříd“ (struct/class, konstruktory a destruktory, zapouzdření, const metody, dědičnost, virtual; boss Rytíř Dědičnosti) – nová mapa a scéna, brána z propasti po r6_boss. Vzor: `tools/data/region6_content.py`.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

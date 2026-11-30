@@ -392,6 +392,8 @@ def swamp() -> None:
     g.set(38, 14, "@")
     g.set(39, 14, "P")                                                  # zpět do města
     g.set(20, 0, "P"); g.set(20, 1, "p"); g.set(20, 2, "p")             # tůň Hydry
+    g.line(20, 25, 20, 28, "p", 1)
+    g.set(20, 29, "P")                                                  # do Propasti Ukazatelů (Region 6, po Hydře)
     for (x, z, ch) in [(21, 5, "á"), (7, 12, "é"), (26, 16, "í"), (33, 24, "ó"), (13, 20, "ú")]:
         g.set(x, z, ch)                         # čarodějnice, rybář, obchodník, převozník, runař
     for (x, z, ch) in [(3, 6, "$"), (35, 4, "%"), (4, 27, "^")]:
@@ -410,6 +412,47 @@ def boss_arena_swamp() -> None:
     (OUT / "boss_r5.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def abyss() -> None:
+    """Region 6 – Propast Ukazatelů: kamenné římsy nad temnou propastí, lávky (ukazatele) přes prázdno, krystaly paměti."""
+    rnd = random.Random(6)
+    g = Grid(40, 30, "~")                       # propast (temná voda = prázdno)
+    # římsy: ostrovy kamenné podlahy
+    for (x0, z0, x1, z1) in [(14, 0, 26, 6), (2, 6, 13, 12), (26, 7, 37, 13), (3, 18, 15, 25), (25, 17, 37, 24), (15, 25, 25, 29), (16, 12, 24, 17)]:
+        g.rect(x0, z0, x1, z1, "s")
+    # lávky přes propast – každá „ukazuje“ na jinou římsu
+    for (x0, z0, x1, z1) in [(20, 6, 20, 12), (13, 9, 16, 14), (26, 10, 24, 14), (15, 21, 17, 16), (25, 20, 23, 16), (20, 17, 20, 25)]:
+        g.line(x0, z0, x1, z1, "p", 1)
+    # okraje říms: zdi, sloupy, pochodně, řetězy, pavučiny, krystaly
+    g.scatter("r", 10, rnd, "s")
+    g.scatter("X", 7, rnd, "s")
+    g.scatter("W", 5, rnd, "s")
+    for (x, z) in [(14, 1), (26, 1), (2, 7), (13, 7), (37, 8), (26, 13), (3, 24), (15, 19), (37, 23), (25, 18)]:
+        g.set(x, z, "I")
+    for (x, z) in [(16, 1), (24, 1), (5, 6), (33, 7), (6, 18), (34, 17), (17, 26), (23, 26)]:
+        g.set(x, z, "t")
+    for (x, z) in [(9, 12), (30, 13), (11, 25)]:
+        g.set(x, z, "q")
+    g.set(20, 0, "P")                                                   # zpět do bažiny
+    g.set(20, 2, "@")
+    g.set(20, 29, "P"); g.set(20, 28, "c")                              # síň Stínu Dangling
+    for (x, z, ch) in [(22, 4, "ě"), (7, 9, "š"), (31, 10, "č"), (9, 21, "ř"), (31, 20, "ž")]:
+        g.set(x, z, ch)                         # strážkyně, kartograf, kovářka, sběratel, lampář
+    for (x, z, ch) in [(3, 11, "$"), (36, 12, "%"), (4, 19, "^")]:
+        g.set(x, z, ch)
+    for (x, z) in [(11, 8), (33, 11), (6, 23), (29, 22), (18, 14)]:
+        g.set(x, z, "e")
+    for (x, z) in [(28, 19), (12, 20)]:
+        g.set(x, z, "b")
+    g.save("abyss.txt")
+
+
+def boss_arena_abyss() -> None:
+    """Síň Stínu Dangling (Region 6): rozložení arény Strážce, místo hradeb zdi kobky, uprostřed krystaly."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"#": "D", "w": "D", "h": "~", "Q": "I", "c": "s", "f": "W", "W": "q", "x": "X", "u": "r"}
+    (OUT / "boss_r6.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -424,3 +467,5 @@ if __name__ == "__main__":
     boss_arena_library()
     swamp()
     boss_arena_swamp()
+    abyss()
+    boss_arena_abyss()

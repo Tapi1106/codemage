@@ -1,0 +1,16 @@
+{
+  "id": "r6_stin",
+  "name": "Rána přes adresu",
+  "source": "r6_stin.cpp",
+  "entry": "stin",
+  "phase": 6,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.0,
+    "element": 5,
+    "scale": 1.8
+  },
+  "hint": "Poškození je *p. Kam ukazuje p? A co když neukazuje nikam (nullptr)?",
+  "codex": "pointers"
+}

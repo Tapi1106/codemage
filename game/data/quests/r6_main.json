@@ -1,0 +1,38 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_main",
+  "type": "talk",
+  "giver": "warden",
+  "main": true,
+  "requires": [
+    "r6_q01",
+    "r6_q02",
+    "r6_q03",
+    "r6_q04",
+    "r6_q05",
+    "r6_q06",
+    "r6_q07",
+    "r6_q08",
+    "r6_q09",
+    "r6_q10",
+    "r6_q11"
+  ],
+  "rewards": {
+    "xp": 160,
+    "gold": 80,
+    "unlocks": [
+      "codex:raii"
+    ]
+  },
+  "title_key": "quest.r6_main.title",
+  "story_key": "quest.r6_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

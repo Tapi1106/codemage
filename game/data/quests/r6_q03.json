@@ -1,0 +1,41 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q03",
+  "type": "fill_blanks",
+  "giver": "cartographer",
+  "concepts": [
+    "pointers"
+  ],
+  "signature": "int kotva()",
+  "entry": "kotva",
+  "starter_code": "int kotva() {\n    int lano = 4;\n    int* p = ____;     // p ukazuje na lano\n    ____ = 9;          // přes p změň lano na 9\n    return lano;\n}\n",
+  "tests": [
+    {
+      "args": [],
+      "expect": 9,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r6_q01"
+  ],
+  "solution": "int kotva() {\n    int lano = 4;\n    int* p = &lano;     // p ukazuje na lano\n    *p = 9;          // přes p změň lano na 9\n    return lano;\n}\n",
+  "title_key": "quest.r6_q03.title",
+  "story_key": "quest.r6_q03.story",
+  "hints": [
+    "hint.r6_q03.1",
+    "hint.r6_q03.2",
+    "hint.r6_q03.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

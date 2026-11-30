@@ -1,0 +1,46 @@
+{
+  "phase": 6,
+  "region": 6,
+  "id": "r6_q01",
+  "type": "predict_output",
+  "giver": "warden",
+  "concepts": [
+    "pointers"
+  ],
+  "code": "void hadej() {\n    int a = 3;\n    int* p = &a;\n    *p += 4;\n    print(a);\n    int b = 10;\n    p = &b;\n    *p = 1;\n    print(a + b);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "7\n8",
+    "3\n11",
+    "7\n17",
+    "7\n2"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "7\n8\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r6_d1"
+  ],
+  "solution": "7\n8",
+  "title_key": "quest.r6_q01.title",
+  "story_key": "quest.r6_q01.story",
+  "hints": [
+    "hint.r6_q01.1",
+    "hint.r6_q01.2",
+    "hint.r6_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

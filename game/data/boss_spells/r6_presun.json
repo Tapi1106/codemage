@@ -1,0 +1,16 @@
+{
+  "id": "r6_presun",
+  "name": "Vlastněný úder",
+  "source": "r6_presun.cpp",
+  "entry": "presun",
+  "phase": 6,
+  "time_limit": 18,
+  "hack_points": 8,
+  "projectile": {
+    "speed": 3.5,
+    "element": 3,
+    "scale": 2.0
+  },
+  "hint": "Úder vlastní unique_ptr uder. Co se s ním stane, když ho přesuneš (std::move) do zbytku?",
+  "codex": "smart_pointers"
+}

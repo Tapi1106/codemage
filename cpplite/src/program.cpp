@@ -454,6 +454,12 @@ TestRunResult runTests(const Program& program, const std::string& entry, const s
                     ok = t.expect == r.returnValue;
             }
             if (!t.expectOutput.empty()) ok = ok && r.output == t.expectOutput;
+            if (ok && constraints.noLeaks && r.leakedBlocks > 0) {
+                ok = false;
+                tr.error = RuntimeErrorKind::MemoryLeak;
+                tr.message = "únik paměti: " + std::to_string(r.leakedBlocks) +
+                             (r.leakedBlocks == 1 ? " blok new zůstal" : " bloky new zůstaly") + " bez delete";
+            }
             tr.passed = ok;
         }
         all = all && tr.passed;
