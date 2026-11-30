@@ -50,7 +50,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-085:** titul „Arcimág C++“ je dosažitelný – nástěnka má šablony výzev pro všechny pojmy, které questy nepokrývají třikrát (test pokrytí). GUT 248/248.
 - **D-086:** M9 zahájeno. Dialogy s NPC mají volbu velikosti písma, volitelné postupné odkrývání a přeskočení odkrývání. Tlačítka ukazují fokus klávesnice. Rozložení ověřeno při 1280×720.
 - **D-087:** Přístupnost editoru a UI: alternativní písmo Atkinson Hyperlegible Mono, paleta syntaxe pro barvoslepé a funkční kontrastní motiv. Nastavení se ihned projeví i v otevřeném editoru.
-- **D-088:** Vývojový export Windows a Linux x86_64, nabídka O hře a licence. Exporty obsahují CSV lokalizaci a data druhého dějství včetně `data/compiler/doctest.h` a `data/master`. Oba vývojové balíky znovu sestavené a spuštěné headless s nativními knihovnami z CI commitu `92bf397`.
+- **D-088:** Vývojový export Windows a Linux x86_64, nabídka O hře a licence. Exporty obsahují CSV lokalizaci a data druhého dějství včetně `data/compiler/doctest.h` a `data/master`. Oba vývojové balíky znovu sestavené a spuštěné headless s nativními knihovnami z CI commitu `243f9b7`. Linux ověřen v Ubuntu 24.04.
 - **D-089:** hlavní klávesy lze měnit v menu i pauze. Prolog a HUD používají aktuální klávesy. Gamepad má přístup k inventáři a znalostem a lze jím zavřít běžná herní okna. Ověřeno simulovaným vstupem.
 - **D-090:** Všech devět bossů prvního dějství má vlastní animované sprity. Nové hudební smyčky pro hory, kovárnu s dílnou a síň rady.
 - **D-091:** Nativní editor umožňuje přidat `.cpp`, `.h` a `.hpp`, přepínat záložky a znovu otevřít přidané soubory společně s projektem.
@@ -62,7 +62,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-097:** cpplite vytváří `std::set` a `std::map` z rozsahu iterátorů nebo ukazatelů na prvky téhož typu. Doplněn příklad v Kodexu.
 - **D-098:** Okno úkolu se přizpůsobí velikosti okna. Prázdná diagnostika nezabírá místo v editoru. Krokování ověřeno graficky při 1280 × 720.
 - **D-099:** Hudební smyčky začínají a končí nulovým vzorkem. Orientační měření arény Lavinového Golema při 1280 × 720 má na místním RX 7800 XT p95 pod 1 ms.
-- **Testy M9 na Windows:** cpplite 411/411, GUT 258 úspěšných a jeden přeskočený test nativního sanitizeru, který místní MinGW nepodporuje. Celý GUT zopakován po D-099. [CI pro `92bf397`](https://github.com/Tapi1106/codemage/actions/runs/46500759523) prošla na Linuxu i Windows.
+- **Testy M9 na Windows:** cpplite 414/414, GUT 259 úspěšných a jeden přeskočený test nativního sanitizeru, který místní MinGW nepodporuje. [CI pro `243f9b7`](https://github.com/Tapi1106/codemage/actions/runs/46508378530) prošla na Linuxu i Windows.
 - **D-100:** Citadela Tříd odemyká přivolávání pomocníků. Kód dědí z `Familiar`, hra volá virtuální `update(World&)` čtyřikrát za sekundu po dobu 15 s a každé volání pracuje se stavem téhož objektu. Vedlejší úkol od učence a Kodex ukazují, jak sova používá členskou proměnnou. Limit hůlky počítá příkazy z hráčova kódu.
 - **Další krok:** M9 uzavřít ručním playtestem výuky, přístupnosti, fyzického gamepadu, vyvážení a hudby. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
