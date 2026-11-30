@@ -1,0 +1,132 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_boss",
+  "giver": "toolmaster",
+  "main": true,
+  "concepts": [
+    "unit_tests",
+    "cmake",
+    "warnings"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: statistika.cpp =====\n#include \"statistika.h\"\n#include <algorithm>\n\ndouble prumer(const std::vector<int>& v) {\n    if (v.empty()) return 0;\n    int soucet = 0;\n    for (int i = 0; i < v.size(); i++) soucet += v[i];\n    return soucet / v.size();\n}\n\nint median(std::vector<int> v) {\n    if (v.empty()) return 0;\n    return v[(v.size() - 1) / 2];\n}\n// ===== soubor: statistika.h =====\n#pragma once\n#include <vector>\n\n// Průměr (desetinné číslo) – prázdný seznam má průměr 0.\ndouble prumer(const std::vector<int>& v);\n// Prostřední hodnota po seřazení; u sudého počtu menší ze dvou prostředních; prázdný seznam → 0.\nint median(std::vector<int> v);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"statistika.h\"\n\nTEST_CASE(\"průměr\") {\n    CHECK(prumer({}) == 0);\n    CHECK(prumer({2, 4}) == 3);\n    CHECK(prumer({1, 2}) == doctest::Approx(1.5));\n}\n\n// TODO: TEST_CASE(\"medián\") – aspoň tři CHECK, i pro neseřazený seznam\n// ===== soubor: main.cpp =====\n#include <iomanip>\n#include <iostream>\n#include <vector>\n#include \"statistika.h\"\n\nint main() {\n    std::vector<int> v;\n    int x;\n    while (std::cin >> x) v.push_back(x);\n    std::cout << std::fixed << std::setprecision(2) << prumer(v) << \" \" << median(v) << \"\\n\";\n    return 0;\n}\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Statistika CXX)\n\n# TODO: C++20, program statistika (main.cpp + statistika.cpp) a program testy (testy.cpp + statistika.cpp)\nadd_executable(statistika main.cpp)\n",
+  "constraints": {
+    "werror": true,
+    "files": [
+      {
+        "file": "CMakeLists.txt",
+        "matches": "add_executable\\s*\\(\\s*statistika[^)]*\\bstatistika\\.cpp\\b",
+        "message": "program statistika potřebuje main.cpp i statistika.cpp"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "add_executable\\s*\\(\\s*testy[^)]*\\btesty\\.cpp\\b[^)]*\\bstatistika\\.cpp\\b|add_executable\\s*\\(\\s*testy[^)]*\\bstatistika\\.cpp\\b[^)]*\\btesty\\.cpp\\b",
+        "message": "přidej program testy: add_executable(testy testy.cpp statistika.cpp)"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "(?i)(CMAKE_CXX_STANDARD\\s+20|cxx_std_20)",
+        "message": "požaduj C++20: set(CMAKE_CXX_STANDARD 20) nebo target_compile_features(… cxx_std_20)"
+      },
+      {
+        "file": "testy.cpp",
+        "matches": "TEST_CASE\\s*\\(\\s*\\\"medi",
+        "message": "přidej TEST_CASE(\"medián\")"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "sources": [
+        "testy.cpp",
+        "statistika.cpp"
+      ],
+      "visible": true,
+      "category": "unit testy (doctest)"
+    },
+    {
+      "input": "1 2\n",
+      "expect_output": "1.50 1\n",
+      "sources": [
+        "main.cpp",
+        "statistika.cpp"
+      ],
+      "visible": true
+    },
+    {
+      "input": "9 1 5 7\n",
+      "expect_output": "5.50 5\n",
+      "sources": [
+        "main.cpp",
+        "statistika.cpp"
+      ],
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "0.00 0\n",
+      "sources": [
+        "main.cpp",
+        "statistika.cpp"
+      ],
+      "visible": false,
+      "category": "prázdný vstup"
+    },
+    {
+      "input": "2000000000 2000000000\n",
+      "expect_output": "2000000000.00 2000000000\n",
+      "sources": [
+        "main.cpp",
+        "statistika.cpp"
+      ],
+      "visible": false,
+      "category": "velká čísla"
+    },
+    {
+      "input": "",
+      "mutant": {
+        "statistika.cpp": "#include \"statistika.h\"\n#include <algorithm>\n\ndouble prumer(const std::vector<int>& v) {\n    if (v.empty()) return 0;\n    long long soucet = 0;\n    for (std::size_t i = 0; i < v.size(); i++) soucet += v[i];\n    return static_cast<double>(soucet) / static_cast<double>(v.size());\n}\n\nint median(std::vector<int> v) {\n    if (v.empty()) return 0;\n    return v[(v.size() - 1) / 2];\n}\n"
+      },
+      "sources": [
+        "testy.cpp",
+        "statistika.cpp"
+      ],
+      "visible": true,
+      "category": "chyba: medián bez řazení",
+      "message": "Tvoje testy neodhalily medián, který zapomene seřadit čísla. Přidej CHECK s neseřazeným seznamem."
+    }
+  ],
+  "rewards": {
+    "xp": 570,
+    "gold": 290,
+    "unlocks": [
+      "flag:tool_workshop_done"
+    ],
+    "items": [
+      {
+        "slot": "wand",
+        "tier": "epic"
+      }
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r15_q07",
+    "r15_q04",
+    "r15_q03"
+  ],
+  "solution": "// ===== soubor: statistika.cpp =====\n#include \"statistika.h\"\n#include <algorithm>\n\ndouble prumer(const std::vector<int>& v) {\n    if (v.empty()) return 0;\n    long long soucet = 0;\n    for (std::size_t i = 0; i < v.size(); i++) soucet += v[i];\n    return static_cast<double>(soucet) / static_cast<double>(v.size());\n}\n\nint median(std::vector<int> v) {\n    if (v.empty()) return 0;\n    std::sort(v.begin(), v.end());\n    return v[(v.size() - 1) / 2];\n}\n// ===== soubor: statistika.h =====\n#pragma once\n#include <vector>\n\n// Průměr (desetinné číslo) – prázdný seznam má průměr 0.\ndouble prumer(const std::vector<int>& v);\n// Prostřední hodnota po seřazení; u sudého počtu menší ze dvou prostředních; prázdný seznam → 0.\nint median(std::vector<int> v);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"statistika.h\"\n\nTEST_CASE(\"průměr\") {\n    CHECK(prumer({}) == 0);\n    CHECK(prumer({2, 4}) == 3);\n    CHECK(prumer({1, 2}) == doctest::Approx(1.5));\n}\n\nTEST_CASE(\"medián\") {\n    CHECK(median({}) == 0);\n    CHECK(median({5}) == 5);\n    CHECK(median({9, 1, 5}) == 5);\n    CHECK(median({4, 1, 3, 2}) == 2);\n}\n// ===== soubor: main.cpp =====\n#include <iomanip>\n#include <iostream>\n#include <vector>\n#include \"statistika.h\"\n\nint main() {\n    std::vector<int> v;\n    int x;\n    while (std::cin >> x) v.push_back(x);\n    std::cout << std::fixed << std::setprecision(2) << prumer(v) << \" \" << median(v) << \"\\n\";\n    return 0;\n}\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Statistika CXX)\n\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\n\nadd_executable(statistika main.cpp statistika.cpp)\nadd_executable(testy testy.cpp statistika.cpp)\n\nenable_testing()\nadd_test(NAME testy COMMAND testy)\n",
+  "title_key": "quest.r15_boss.title",
+  "story_key": "quest.r15_boss.story",
+  "hints": [],
+  "features_required": []
+}

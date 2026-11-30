@@ -415,6 +415,10 @@ static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests:
 		var ok: bool = not r.timed_out and int(r.exit_code) == int(t.get("expect_exit", 0))
 		if t.has("expect_stdout"):
 			ok = ok and normalize_output(r.stdout) == normalize_output(str(t.expect_stdout))
+		if t.get("expect_fail", false):   # test, který má selhat (podvržená chybná verze – hráčovy testy ji musí chytit)
+			ok = not r.timed_out and int(r.exit_code) != 0
+		if t.has("expect_contains"):
+			ok = ok and normalize_output(r.stdout).contains(normalize_output(str(t.expect_contains)).strip_edges())
 		all = all and ok
 		out.results.append({"passed": ok, "stdin": t.get("stdin", ""), "expected": t.get("expect_stdout", ""), "actual": r.stdout,
 			"exit_code": r.exit_code, "stderr": r.stderr, "timed_out": r.timed_out, "truncated": r.truncated, "visible": t.get("visible", true)})

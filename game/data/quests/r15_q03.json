@@ -1,0 +1,45 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_q03",
+  "giver": "inspector",
+  "concepts": [
+    "debugger"
+  ],
+  "starter_code": "#include <iostream>\n\n// Měřič energie ukazuje u velkých hodnot nesmysly (záporná čísla!). Sleduj v debuggeru proměnnou celkem\n// (gdb: break main, run, watch celkem, continue …) a zjisti, kdy se pokazí.\nint main() {\n    int n;\n    std::cin >> n;\n    int celkem = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        std::cin >> x;\n        celkem += x;\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "2\n2000000000 2000000000\n",
+      "expect_output": "4000000000\n",
+      "visible": true
+    },
+    {
+      "input": "3\n5 -2 7\n",
+      "expect_output": "10\n",
+      "visible": false,
+      "category": "malá čísla"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r15_q01"
+  ],
+  "solution": "#include <iostream>\n\n// Měřič energie ukazuje u velkých hodnot nesmysly (záporná čísla!). Sleduj v debuggeru proměnnou celkem\n// (gdb: break main, run, watch celkem, continue …) a zjisti, kdy se pokazí.\nint main() {\n    int n;\n    std::cin >> n;\n    long long celkem = 0;   // int přetekl přes 2 147 483 647\n    for (int i = 0; i < n; i++) {\n        int x;\n        std::cin >> x;\n        celkem += x;\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r15_q03.title",
+  "story_key": "quest.r15_q03.story",
+  "hints": [
+    "hint.r15_q03.1",
+    "hint.r15_q03.2",
+    "hint.r15_q03.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

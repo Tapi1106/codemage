@@ -722,6 +722,8 @@ def court() -> None:
     g.rect(18, 0, 21, 22, "c")                  # cesta od Kovárny nahoru k soudu
     g.set(20, 0, "P")                           # zpět do Kovárny Paměti
     g.set(20, 2, "@")
+    g.rect(30, 14, 39, 14, "c")
+    g.set(39, 14, "P")                          # do Dílny Nástrojů (po zkoušce Soudu)
     g.rect(10, 12, 29, 21, "s")                 # nádvoří
     g.building(20, 24, "K", 5)                  # soudní budova
     for x in (11, 15, 24, 28):
@@ -743,6 +745,34 @@ def court() -> None:
     for (x, z, ch) in [(3, 15, "$"), (36, 15, "%")]:
         g.set(x, z, ch)
     g.save("court.txt")
+
+
+def tool_workshop() -> None:
+    """2. dějství – Dílna Nástrojů: dlážděný dvůr s dílnami (kovárna, stroje), vozíky, bedny a soudky, ponk s nástroji."""
+    rnd = random.Random(15)
+    g = Grid(40, 30, "c")
+    g.scatter("s", 120, rnd, "c")
+    g.set(0, 14, "P")                           # zpět k Soudu Výjimek
+    g.set(2, 14, "@")
+    for (x, z, kind) in [(7, 5, "F"), (19, 5, "F"), (31, 5, "J"), (7, 24, "H"), (31, 24, "F")]:
+        g.building(x, z, kind)
+    g.building(20, 23, "K", 5)                  # hlavní dílna mistryně
+    for (x, z) in [(12, 10), (13, 10), (26, 18), (27, 18), (4, 18), (35, 12)]:
+        g.set(x, z, "x")
+    for (x, z) in [(14, 10), (25, 18), (5, 18), (36, 12), (11, 17)]:
+        g.set(x, z, "u")
+    for (x, z) in [(16, 14), (24, 9)]:
+        g.set(x, z, "C")
+    for (x, z) in [(10, 13), (29, 13), (10, 20), (29, 20)]:
+        g.set(x, z, "l")
+    g.set(22, 14, "O")
+    g.set(18, 10, "]")
+    # mistryně, mechanik, kontrolor, zkoušečka (znaky ŝ ŵ ŷ ź)
+    for (x, z, ch) in [(20, 19, "ŝ"), (9, 9, "ŵ"), (30, 9, "ŷ"), (14, 20, "ź")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(37, 2, "$"), (2, 27, "%")]:
+        g.set(x, z, ch)
+    g.save("tool_workshop.txt")
 
 
 if __name__ == "__main__":
@@ -772,3 +802,4 @@ if __name__ == "__main__":
     warehouses()
     memory_forge()
     court()
+    tool_workshop()

@@ -189,7 +189,7 @@ func _run_native_program() -> Dictionary:
 		_program_status.text = "Chybí kompilátor C++: " + CompilerBackend.local_install_command()
 		return {"ok": false}
 	var id := str(qdef.get("id", "native"))
-	var comp := CompilerBackend.compile(c, CompilerBackend.write_project(id, CompilerBackend.split_files(current_code())), CompilerBackend.exe_path(id))
+	var comp := CompilerBackend.compile(c, CompilerBackend.write_project(id, Quests.native_files(qdef, current_code())), CompilerBackend.exe_path(id))
 	if not comp.ok:
 		var diags := CompilerErrors.parse(comp.output)
 		_program_status.text = (str(diags[0].message) if not diags.is_empty() else comp.output).left(300)

@@ -246,33 +246,68 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 				out.violations.append(p.error)
 				return out
 			tests.append(p)
+		elif t.has("mutant"):   # Dílna Nástrojů: hráčovy testy musí odhalit chybnou verzi souboru (doctest skončí s chybou)
+			tests.append({"stdin": t.get("input", ""), "expect_fail": true})
+		elif t.has("expect_contains"):   # např. výstup doctestu: stačí, že obsahuje „Status: SUCCESS!“
+			tests.append({"stdin": t.get("input", ""), "expect_contains": str(t.expect_contains), "expect_exit": int(t.get("expect_exit", 0))})
 		else:
 			tests.append({"stdin": t.get("input", ""), "expect_stdout": t.get("expect_output", ""), "expect_exit": int(t.get("expect_exit", 0))})
 	var limit := int(q.get("constraints", {}).get("timeout_ms", CompilerBackend.RUN_TIMEOUT_MS))
-	var files := CompilerBackend.split_files(code)
+	var files := native_files(q, code)
 	out.violations.append_array(file_rule_violations(q, files))
 	var sanitize: bool = bool(q.get("constraints", {}).get("sanitize", false))
 	var san_flags: Array = []
+	if bool(q.get("constraints", {}).get("werror", false)):   # Dílna Nástrojů: varování = chyba
+		san_flags = ["/WX"] if c.kind == "msvc" else ["-Werror"]
 	if sanitize:
 		if CompilerBackend.sanitizer_available(c):
-			san_flags = CompilerBackend.SANITIZE_FLAGS
+			san_flags = san_flags + CompilerBackend.SANITIZE_FLAGS
 			out.info = ["Kontrola paměti: program běží s AddressSanitizerem (úniky, použití uvolněné paměti, dvojí delete)."]
 		else:
 			out.info = ["Kontrola paměti (sanitizer) není s tímto kompilátorem dostupná – testy ověřily jen výstup. Na Linuxu s g++ ji hra zapne sama."]
-	var r := CompilerBackend.run_tests(c, str(q.id), files, tests, limit, san_flags)
-	for d in CompilerErrors.parse(r.compile_output):
-		(out.compile_errors if d.severity == "error" else out.warnings).append(d)
-	if not r.compiled:
-		if out.compile_errors.is_empty():
-			out.compile_errors.append({"line": 0, "col": 0, "file": "", "severity": "error", "stage": "compiler",
-				"message": r.compile_output if r.compile_output != "" else "překlad selhal", "explanation_cs": "", "explanation_en": "", "notes": []})
-		return out
+	# Testy se překládají po skupinách: test smí mít vlastní výběr .cpp souborů (sources – projekt se dvěma programy,
+	# např. aplikace a testy s doctestem) nebo podvržený soubor (mutant). Bez toho jedna skupina = celý projekt.
+	var groups: Array = []
+	var by_key := {}
+	for i in tests.size():
+		var src: Dictionary = q.tests[i]
+		var key := JSON.stringify(src.get("sources", [])) + JSON.stringify(src.get("mutant", {}))
+		if not by_key.has(key):
+			by_key[key] = groups.size()
+			groups.append({"files": _test_files(files, src), "tests": [], "idx": []})
+		groups[by_key[key]].tests.append(tests[i])
+		groups[by_key[key]].idx.append(i)
+	if groups.is_empty():
+		groups.append({"files": files, "tests": [], "idx": []})
+	var results: Array = []
+	results.resize(tests.size())
+	for gi in groups.size():
+		var g: Dictionary = groups[gi]
+		var r := CompilerBackend.run_tests(c, str(q.id) + ("" if gi == 0 else "_%d" % gi), g.files, g.tests, limit, san_flags)
+		var mutant: bool = not g.idx.is_empty() and q.tests[g.idx[0]].has("mutant")
+		if not r.compiled and mutant and out.compile_errors.is_empty():
+			for k in g.idx.size():   # podvržený soubor nejde s hráčovými testy přeložit – testy ho neodhalily správně
+				results[g.idx[k]] = {"passed": false, "actual": r.compile_output.left(300), "exit_code": -1, "timed_out": false}
+			continue
+		if gi == 0 or not r.compiled:
+			for d in CompilerErrors.parse(r.compile_output):
+				(out.compile_errors if d.severity == "error" else out.warnings).append(d)
+		if not r.compiled:
+			if out.compile_errors.is_empty():
+				out.compile_errors.append({"line": 0, "col": 0, "file": "", "severity": "error", "stage": "compiler",
+					"message": r.compile_output if r.compile_output != "" else "překlad selhal", "explanation_cs": "", "explanation_en": "", "notes": []})
+			return out
+		for k in g.idx.size():
+			results[g.idx[k]] = r.results[k]
 	out.passed = not tests.is_empty()
-	for i in r.results.size():
-		var t: Dictionary = r.results[i]
+	for i in results.size():
+		var t: Dictionary = results[i]
 		var src: Dictionary = q.tests[i]
 		var msg := ""
-		if not san_flags.is_empty() and int(t.exit_code) == CompilerBackend.SANITIZER_EXIT:
+		if src.has("mutant"):
+			if not t.passed:
+				msg = str(src.get("message", "Tvoje testy neodhalily chybnou verzi kódu – přidej test, který by ji chytil."))
+		elif not san_flags.is_empty() and int(t.exit_code) == CompilerBackend.SANITIZER_EXIT:
 			msg = CompilerBackend.sanitizer_message(str(t.get("stderr", "")))
 		elif t.timed_out and src.get("perf", false):
 			msg = "Výkonový test: program byl pomalejší než %d ms (%d× referenční řešení na tvém počítači). Zkus vhodnější kontejner nebo algoritmus." % [int(tests[i].timeout_ms), int(src.get("factor", 5))]
@@ -281,8 +316,12 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 		elif int(t.exit_code) != int(src.get("expect_exit", 0)):
 			msg = "Návratový kód %d, čekáno %d (main vrací 0, když je vše v pořádku)." % [int(t.exit_code), int(src.get("expect_exit", 0))]
 		var shown_input: String = str(src.get("input", "")) if not src.get("perf", false) else "(velký vygenerovaný vstup)"
+		var expect: String = str(tests[i].get("expect_stdout", "… " + str(tests[i].get("expect_contains", "")) + " …"))
+		if src.has("mutant"):
+			shown_input = "(testy proti chybné verzi: " + ", ".join(PackedStringArray(src.mutant.keys())) + ")"
+			expect = "testy selžou"
 		out.results.append({"passed": t.passed, "visible": src.get("visible", true), "index": i + 1, "args": [],
-			"input": shown_input, "expect": tests[i].expect_stdout, "actual": t.actual, "output": t.actual,
+			"input": shown_input, "expect": expect, "actual": str(t.get("actual", "")), "output": str(t.get("actual", "")),
 			"category": src.get("category", ""), "message": msg})
 		out.passed = out.passed and t.passed
 	out.passed = out.passed and out.violations.is_empty()
@@ -311,7 +350,32 @@ func _prepare_perf_test(c: Dictionary, q: Dictionary, t: Dictionary) -> Dictiona
 	return {"stdin": input.stdout, "expect_stdout": expected, "expect_exit": 0, "timeout_ms": int(best * factor) + 500}
 
 
-## Pravidla pro soubory projektu (Město Hlaviček): constraints.files = [{file, contains_any: [...], forbid: [...], message}].
+## Soubory pro jednu skupinu testů: test.sources = které .cpp se překládají (hlavičky a ostatní soubory zůstanou),
+## test.mutant = {soubor: obsah} podvrhne chybnou verzi souboru.
+func _test_files(files: Dictionary, src: Dictionary) -> Dictionary:
+	var out := {}
+	var only: Array = src.get("sources", [])
+	for name in files:
+		if not only.is_empty() and str(name).ends_with(".cpp") and not (name in only):
+			continue
+		out[name] = files[name]
+	for name in src.get("mutant", {}):
+		out[name] = src.mutant[name]
+	return out
+
+
+## Soubory projektu questu: soubory z editoru + přibalené soubory (q.bundled, např. doctest.h z data/compiler/),
+## které hráč v editoru nevidí, ale překlad je potřebuje.
+func native_files(q: Dictionary, code: String) -> Dictionary:
+	var files := CompilerBackend.split_files(code)
+	for b in q.get("bundled", []):
+		if not files.has(b):
+			files[b] = FileAccess.get_file_as_string("res://data/compiler/" + str(b))
+	return files
+
+
+## Pravidla pro soubory projektu (Město Hlaviček): constraints.files = [{file, contains_any: [...], forbid: [...],
+## matches: "regex", message}].
 ## Testy ověří chování, pravidla ověří, že je kód rozdělený tak, jak quest chce (deklarace v .h, definice v .cpp …).
 func file_rule_violations(q: Dictionary, files: Dictionary) -> Array:
 	var out: Array = []
@@ -323,6 +387,9 @@ func file_rule_violations(q: Dictionary, files: Dictionary) -> Array:
 			ok = Array(rule.contains_any).any(func(x): return text.contains(str(x)))
 		if ok and rule.has("forbid"):
 			ok = not Array(rule.forbid).any(func(x): return text.contains(str(x)))
+		if ok and rule.has("matches"):
+			var re := RegEx.create_from_string(str(rule.matches))
+			ok = re != null and re.search(text) != null
 		if not ok:
 			out.append("%s: %s" % [name, str(rule.get("message", "soubor neodpovídá zadání"))])
 	return out

@@ -1,0 +1,61 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_q06",
+  "giver": "tester",
+  "concepts": [
+    "unit_tests",
+    "cmake"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: hodiny.cpp =====\n#include \"hodiny.h\"\n\nint minuty_mezi(int h1, int m1, int h2, int m2) {\n    return (h2 * 60 + m2) - (h1 * 60 + m1);\n}\n// ===== soubor: hodiny.h =====\n#pragma once\n\n// Kolik minut uplyne od h1:m1 do h2:m2 (přes půlnoc dál, nikdy záporně).\nint minuty_mezi(int h1, int m1, int h2, int m2);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"hodiny.h\"\n\nTEST_CASE(\"během dne\") {\n    CHECK(minuty_mezi(8, 0, 9, 30) == 90);\n    CHECK(minuty_mezi(12, 15, 12, 15) == 0);\n}\n\nTEST_CASE(\"přes půlnoc\") {\n    CHECK(minuty_mezi(23, 30, 0, 15) == 45);\n    CHECK(minuty_mezi(22, 0, 6, 0) == 480);\n}\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"hodiny.h\"\n\nint main() {\n    int h1, m1, h2, m2;\n    std::cin >> h1 >> m1 >> h2 >> m2;\n    std::cout << minuty_mezi(h1, m1, h2, m2) << \"\\n\";\n    return 0;\n}\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Hodiny CXX)\nset(CMAKE_CXX_STANDARD 20)\n\nadd_executable(hodiny main.cpp hodiny.cpp)\nadd_executable(testy testy.cpp hodiny.cpp)   # druhý program: testy (doctest)\nenable_testing()\nadd_test(NAME testy COMMAND testy)\n",
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "sources": [
+        "testy.cpp",
+        "hodiny.cpp"
+      ],
+      "visible": true,
+      "category": "unit testy (doctest)"
+    },
+    {
+      "input": "23 50 0 10\n",
+      "expect_output": "20\n",
+      "sources": [
+        "main.cpp",
+        "hodiny.cpp"
+      ],
+      "visible": false,
+      "category": "program hodiny"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28,
+    "unlocks": [
+      "codex:unit_tests"
+    ]
+  },
+  "prerequisites": [
+    "r15_q05"
+  ],
+  "solution": "// ===== soubor: hodiny.cpp =====\n#include \"hodiny.h\"\n\nint minuty_mezi(int h1, int m1, int h2, int m2) {\n    int rozdil = (h2 * 60 + m2) - (h1 * 60 + m1);\n    return (rozdil % 1440 + 1440) % 1440;   // přes půlnoc\n}\n// ===== soubor: hodiny.h =====\n#pragma once\n\n// Kolik minut uplyne od h1:m1 do h2:m2 (přes půlnoc dál, nikdy záporně).\nint minuty_mezi(int h1, int m1, int h2, int m2);\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"hodiny.h\"\n\nTEST_CASE(\"během dne\") {\n    CHECK(minuty_mezi(8, 0, 9, 30) == 90);\n    CHECK(minuty_mezi(12, 15, 12, 15) == 0);\n}\n\nTEST_CASE(\"přes půlnoc\") {\n    CHECK(minuty_mezi(23, 30, 0, 15) == 45);\n    CHECK(minuty_mezi(22, 0, 6, 0) == 480);\n}\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"hodiny.h\"\n\nint main() {\n    int h1, m1, h2, m2;\n    std::cin >> h1 >> m1 >> h2 >> m2;\n    std::cout << minuty_mezi(h1, m1, h2, m2) << \"\\n\";\n    return 0;\n}\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Hodiny CXX)\nset(CMAKE_CXX_STANDARD 20)\n\nadd_executable(hodiny main.cpp hodiny.cpp)\nadd_executable(testy testy.cpp hodiny.cpp)   # druhý program: testy (doctest)\nenable_testing()\nadd_test(NAME testy COMMAND testy)\n",
+  "title_key": "quest.r15_q06.title",
+  "story_key": "quest.r15_q06.story",
+  "hints": [
+    "hint.r15_q06.1",
+    "hint.r15_q06.2",
+    "hint.r15_q06.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

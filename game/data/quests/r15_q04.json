@@ -1,0 +1,50 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_q04",
+  "giver": "inspector",
+  "concepts": [
+    "warnings"
+  ],
+  "starter_code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v;\n    int x;\n    int nepouzita = 42;\n    while (std::cin >> x) {\n        v.push_back(x);\n    }\n    int kladnych = 0;\n    for (int i = 0; i < v.size(); i++) {\n        if (v[i] > 0) kladnych++;\n    }\n    int rezim = 0;\n    if (rezim = 1) {\n        std::cout << \"kladnych: \" << kladnych << \"\\n\";\n    }\n    return 0;\n}\n",
+  "constraints": {
+    "werror": true
+  },
+  "tests": [
+    {
+      "input": "3 -1 4\n",
+      "expect_output": "kladnych: 2\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "kladnych: 0\n",
+      "visible": false,
+      "category": "prázdný vstup"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "unlocks": [
+      "codex:warnings"
+    ]
+  },
+  "prerequisites": [
+    "r15_q02"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v;\n    int x;\n    while (std::cin >> x) {\n        v.push_back(x);\n    }\n    int kladnych = 0;\n    for (std::size_t i = 0; i < v.size(); i++) {\n        if (v[i] > 0) kladnych++;\n    }\n    std::cout << \"kladnych: \" << kladnych << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r15_q04.title",
+  "story_key": "quest.r15_q04.story",
+  "hints": [
+    "hint.r15_q04.1",
+    "hint.r15_q04.2",
+    "hint.r15_q04.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

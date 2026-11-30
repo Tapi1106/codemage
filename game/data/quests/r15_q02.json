@@ -1,0 +1,45 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_q02",
+  "giver": "mechanic",
+  "concepts": [
+    "debugger"
+  ],
+  "starter_code": "#include <iostream>\n#include <vector>\n\n// Stroj padá s výjimkou std::out_of_range. Spusť ho v debuggeru: gdb ./stroj, pak  catch throw,  run,  bt\n// – výpis zásobníku (backtrace) ukáže funkci a řádek, kde výjimka vznikla.\nint soucet_ozubeni(const std::vector<int>& kola) {\n    int s = 0;\n    for (std::size_t i = 0; i <= kola.size(); i++) {\n        s += kola.at(i);\n    }\n    return s;\n}\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<int> kola(n);\n    for (int& k : kola) std::cin >> k;\n    std::cout << soucet_ozubeni(kola) << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "3\n1 2 3\n",
+      "expect_output": "6\n",
+      "visible": true
+    },
+    {
+      "input": "0\n",
+      "expect_output": "0\n",
+      "visible": false,
+      "category": "žádná kola"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r15_q01"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\n// Stroj padá s výjimkou std::out_of_range. Spusť ho v debuggeru: gdb ./stroj, pak  catch throw,  run,  bt\n// – výpis zásobníku (backtrace) ukáže funkci a řádek, kde výjimka vznikla.\nint soucet_ozubeni(const std::vector<int>& kola) {\n    int s = 0;\n    for (std::size_t i = 0; i < kola.size(); i++) {\n        s += kola.at(i);\n    }\n    return s;\n}\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<int> kola(n);\n    for (int& k : kola) std::cin >> k;\n    std::cout << soucet_ozubeni(kola) << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r15_q02.title",
+  "story_key": "quest.r15_q02.story",
+  "hints": [
+    "hint.r15_q02.1",
+    "hint.r15_q02.2",
+    "hint.r15_q02.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

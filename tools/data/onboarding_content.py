@@ -594,7 +594,8 @@ KNOWLEDGE = {
                       "r11_boss": ["multi_file", "linking", "include_guards"],
                       "r12_boss": ["complexity", "container_choice"],
                       "r13_boss": ["move", "sanitizers"],
-                      "r14_boss": ["error_handling"]},
+                      "r14_boss": ["error_handling"],
+                      "r15_boss": ["debugger", "cmake"]},
     "concepts": CONCEPTS,
 }
 

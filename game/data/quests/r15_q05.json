@@ -1,0 +1,62 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_q05",
+  "giver": "toolmaster",
+  "concepts": [
+    "cmake",
+    "multi_file"
+  ],
+  "starter_code": "// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Prevodovka CXX)\n\n# TODO: požaduj C++20 a přidej do programu i prevod.cpp – jinak linker zahlásí\n#       undefined reference to `otacky(int, int, int)'\nadd_executable(prevodovka main.cpp)\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"prevod.h\"\n\nint main() {\n    int a, b, v;\n    std::cin >> a >> b >> v;\n    std::cout << otacky(a, b, v) << \"\\n\";\n    return 0;\n}\n// ===== soubor: prevod.h =====\n#pragma once\n\nint otacky(int zuby_hnaci, int zuby_hnane, int vstup);\n// ===== soubor: prevod.cpp =====\n#include \"prevod.h\"\n\nint otacky(int zuby_hnaci, int zuby_hnane, int vstup) {\n    return vstup * zuby_hnaci / zuby_hnane;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "CMakeLists.txt",
+        "matches": "add_executable\\s*\\(\\s*prevodovka[^)]*\\bprevod\\.cpp\\b",
+        "message": "program prevodovka musí obsahovat i prevod.cpp: add_executable(prevodovka main.cpp prevod.cpp)"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "(?i)(CMAKE_CXX_STANDARD\\s+20|cxx_std_20)",
+        "message": "požaduj C++20: set(CMAKE_CXX_STANDARD 20) nebo target_compile_features(… cxx_std_20)"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "20 10 300\n",
+      "expect_output": "600\n",
+      "visible": true
+    },
+    {
+      "input": "12 36 90\n",
+      "expect_output": "30\n",
+      "visible": false,
+      "category": "zpomalení"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28,
+    "unlocks": [
+      "codex:cmake"
+    ]
+  },
+  "prerequisites": [
+    "r15_q01"
+  ],
+  "solution": "// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Prevodovka CXX)\n\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\n\nadd_executable(prevodovka main.cpp prevod.cpp)\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"prevod.h\"\n\nint main() {\n    int a, b, v;\n    std::cin >> a >> b >> v;\n    std::cout << otacky(a, b, v) << \"\\n\";\n    return 0;\n}\n// ===== soubor: prevod.h =====\n#pragma once\n\nint otacky(int zuby_hnaci, int zuby_hnane, int vstup);\n// ===== soubor: prevod.cpp =====\n#include \"prevod.h\"\n\nint otacky(int zuby_hnaci, int zuby_hnane, int vstup) {\n    return vstup * zuby_hnaci / zuby_hnane;\n}\n",
+  "title_key": "quest.r15_q05.title",
+  "story_key": "quest.r15_q05.story",
+  "hints": [
+    "hint.r15_q05.1",
+    "hint.r15_q05.2",
+    "hint.r15_q05.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

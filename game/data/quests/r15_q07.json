@@ -1,0 +1,76 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_q07",
+  "giver": "tester",
+  "concepts": [
+    "unit_tests",
+    "cmake"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"vaha.h\"\n\n// TODO: napiš TEST_CASE s aspoň třemi CHECK – hlavně hraniční případy (0, 5, 6 …)\n// ===== soubor: vaha.h =====\n#pragma once\n\n// Váha zásilky v kg zaokrouhlená nahoru na celé kusy po 5 kg (0 kg → 0, 1–5 kg → 5, 6 kg → 10 …).\nint zaokrouhli_na_5(int kg);\n// ===== soubor: vaha.cpp =====\n#include \"vaha.h\"\n\nint zaokrouhli_na_5(int kg) {\n    return (kg + 4) / 5 * 5;\n}\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Vaha CXX)\nset(CMAKE_CXX_STANDARD 20)\n\nadd_executable(testy testy.cpp vaha.cpp)\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "testy.cpp",
+        "matches": "TEST_CASE[\\s\\S]*(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)",
+        "message": "napiš TEST_CASE s aspoň třemi CHECK"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "visible": true,
+      "category": "tvoje testy na správném kódu"
+    },
+    {
+      "input": "",
+      "mutant": {
+        "vaha.cpp": "#include \"vaha.h\"\n\nint zaokrouhli_na_5(int kg) {\n    return kg / 5 * 5;\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: zaokrouhluje dolů",
+      "message": "Tvoje testy neodhalily verzi, která zaokrouhluje dolů (6 kg → 5). Přidej CHECK pro hodnotu mezi násobky 5."
+    },
+    {
+      "input": "",
+      "mutant": {
+        "vaha.cpp": "#include \"vaha.h\"\n\nint zaokrouhli_na_5(int kg) {\n    return (kg / 5 + 1) * 5;\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: násobky 5",
+      "message": "Tvoje testy neodhalily verzi, která 5 kg zaokrouhlí na 10 a 0 kg na 5. Otestuj hranice: 0 a přesné násobky 5."
+    }
+  ],
+  "rewards": {
+    "xp": 65,
+    "gold": 30,
+    "items": [
+      {
+        "slot": "gloves",
+        "tier": "epic"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r15_q06"
+  ],
+  "solution": "// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"vaha.h\"\n\nTEST_CASE(\"zaokrouhlení na 5 kg\") {\n    CHECK(zaokrouhli_na_5(0) == 0);\n    CHECK(zaokrouhli_na_5(1) == 5);\n    CHECK(zaokrouhli_na_5(5) == 5);\n    CHECK(zaokrouhli_na_5(6) == 10);\n    CHECK(zaokrouhli_na_5(12) == 15);\n}\n// ===== soubor: vaha.h =====\n#pragma once\n\n// Váha zásilky v kg zaokrouhlená nahoru na celé kusy po 5 kg (0 kg → 0, 1–5 kg → 5, 6 kg → 10 …).\nint zaokrouhli_na_5(int kg);\n// ===== soubor: vaha.cpp =====\n#include \"vaha.h\"\n\nint zaokrouhli_na_5(int kg) {\n    return (kg + 4) / 5 * 5;\n}\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(Vaha CXX)\nset(CMAKE_CXX_STANDARD 20)\n\nadd_executable(testy testy.cpp vaha.cpp)\n",
+  "title_key": "quest.r15_q07.title",
+  "story_key": "quest.r15_q07.story",
+  "hints": [
+    "hint.r15_q07.1",
+    "hint.r15_q07.2",
+    "hint.r15_q07.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

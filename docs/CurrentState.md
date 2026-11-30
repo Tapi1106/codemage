@@ -1,6 +1,6 @@
 # CurrentState
 
-**Milník:** M12 rozpracováno (Soud Výjimek hotový) (M8, M10, M11 hotové). Dříve: M8 rozpracováno – Regiony 2 „Les Podmínek“ (D-064), 3 „Smyčkové hory“ (D-065) a 4 „Město Funkcí“ (D-066) hotové. M7b dokončeno (D-045–D-062).
+**Milník:** M12 rozpracováno (Soud Výjimek a Dílna Nástrojů hotové) (M8, M10, M11 hotové). Dříve: M8 rozpracováno – Regiony 2 „Les Podmínek“ (D-064), 3 „Smyčkové hory“ (D-065) a 4 „Město Funkcí“ (D-066) hotové. M7b dokončeno (D-045–D-062).
 
 M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
@@ -43,7 +43,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-078:** Sklady STL (2. dějství, ve hře region 12) – výkonové testy relativně k referenci na stejném počítači; složitost a výběr kontejneru.
 - **D-079:** Kovárna Paměti (2. dějství, ve hře region 13) – RAII, smart pointery, move sémantika; kontrola úniků sanitizerem (g++ na Linuxu; na Windows jen testy + poznámka). Oprava výkonového questu r12_q03. **M11 dokončeno.** GUT 226/226.
 - **D-080:** Soud Výjimek (2. dějství, ve hře region 14) – výjimky, optional, RAII při výjimce, noexcept; zkouška: program, který nespadne na žádný vstup. GUT 230/230.
-- **Další krok:** M12 část 2 – Dílna Nástrojů (debugger, CMake, unit testy s doctestem, varování), pak Akademie Moderního C++ a Finále 2. Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru.
+- **D-081:** Dílna Nástrojů (2. dějství, ve hře region 15) – debugger, varování s -Werror, CMake, unit testy s doctestem a mutačními testy. GUT 235/235.
+- **Další krok:** M12 část 3 – Akademie Moderního C++ (constexpr, structured bindings, string_view, span, ranges; zkouška: refaktor starého kódu), pak Finále 2 (Mistrovské dílo) a titul „Arcimág C++“. Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru, export doctest.h (M9).
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

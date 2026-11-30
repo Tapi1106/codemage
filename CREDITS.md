@@ -19,6 +19,10 @@ Všechny jsou pod licencí [SIL Open Font License 1.1](game/addons/gut/fonts/OFL
 | Lobster Two | Pablo Impallari, Igino Marini | `game/addons/gut/fonts/LobsterTwo-*.ttf` |
 | Source Code Pro | Adobe | `game/addons/gut/source_code_pro.fnt` |
 
+## doctest
+`game/data/compiler/doctest.h` – [doctest](https://github.com/doctest/doctest) 2.4.11, © 2016–2023 Viktor Kirilov,
+licence MIT (text je v hlavičce souboru). Hra ho přibaluje do projektů questů Dílny Nástrojů (unit testy).
+
 ## Assety
 Veškerá grafika, modely, font a zvuky jsou generovány skripty v `tools/art/`
 (vlastní tvorba projektu, bez assetů třetích stran).

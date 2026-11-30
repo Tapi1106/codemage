@@ -1,0 +1,86 @@
+{
+  "toolmaster": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r15_main",
+      "cs": "Vítej v Dílně Nástrojů. Jsem Ida. Stroje se tu nespravují kladivem, ale nástroji: debugger, varování, CMake a testy. Kdo je umí, nehádá – ví. Začneme?",
+      "en": "Welcome to the Tool Workshop. I'm Ida. Machines here aren't fixed with a hammer but with tools: debugger, warnings, CMake and tests. Who knows them doesn't guess – they know. Shall we start?",
+      "choices": [
+        {
+          "cs": "Začneme.",
+          "en": "Let's start.",
+          "action": "start_quest:r15_main",
+          "next": ""
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r15_main&!boss_ready:r15_boss",
+      "boss": "r15_boss",
+      "cs": "Dílna děkuje. Na zkoušku ještě potřebuješ ovládat: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The workshop thanks you. For the trial you still need to master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r15_main",
+      "cs": "Umíš najít chybu, nechat kompilátor hlídat, postavit projekt i napsat testy. Zkouška: rozbitý stroj na statistiku.",
+      "en": "You can find bugs, let the compiler watch, build a project and write tests. The trial: a broken statistics machine.",
+      "choices": [
+        {
+          "cs": "Ukaž stroj.",
+          "en": "Show the machine.",
+          "action": "complete_quest:r15_main;start_quest:r15_boss;open_quest:r15_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r15_main",
+      "cs": "Mechanik, kontrolor a zkoušečka tě čekají – a převodovku ti dám já. Podívej se do deníku (J).",
+      "en": "The mechanic, inspector and tester are waiting – and the gearbox is mine to give. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r15_boss",
+      "cs": "Stroj čeká v deníku (J). Nejdřív testy, pak oprava – a varování jsou tu chyby.",
+      "en": "The machine is in your journal (J). Tests first, then the fix – and warnings count as errors here."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r15_boss",
+      "cs": "Stroj běží a testy ho hlídají. Za dílnou je Akademie Moderního C++ – tam tě naučí psát starý kód nově.",
+      "en": "The machine runs and the tests guard it. Beyond the workshop is the Academy of Modern C++ – where old code is written anew."
+    }
+  ],
+  "mechanic": [
+    {
+      "id": "idle",
+      "if": "quest_done:r15_q02",
+      "cs": "Zámek je otevřený a ozubení už nepadá. Debugger je nejlepší kamarád mechanika.",
+      "en": "The lock is open and the gears don't crash. A debugger is a mechanic's best friend."
+    }
+  ],
+  "inspector": [
+    {
+      "id": "idle",
+      "if": "quest_done:r15_q04",
+      "cs": "Žádné přetečení, žádné varování. Tak to má být.",
+      "en": "No overflow, no warnings. As it should be."
+    }
+  ],
+  "tester": [
+    {
+      "id": "idle",
+      "if": "quest_done:r15_q07",
+      "cs": "Tvoje testy by chytily i chybu, kterou ještě nikdo neudělal.",
+      "en": "Your tests would catch even a bug nobody has made yet."
+    }
+  ]
+}

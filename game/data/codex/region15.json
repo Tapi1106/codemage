@@ -1,0 +1,56 @@
+{
+  "entries": [
+    {
+      "id": "debugger",
+      "title_key": "codex.debugger.title",
+      "text_key": "codex.debugger.text",
+      "example": "g++ -std=c++20 -g -O0 main.cpp -o stroj\ngdb ./stroj\n(gdb) break tajny_kod\n(gdb) run\n(gdb) next\n(gdb) print kod\n(gdb) bt\n(gdb) catch throw      # zastav při vyhození výjimky\n(gdb) watch celkem    # zastav při změně proměnné",
+      "mistake_key": "codex.debugger.mistake",
+      "quests": [
+        "r15_q01",
+        "r15_q02",
+        "r15_q03"
+      ],
+      "note_key": "codex.debugger.note"
+    },
+    {
+      "id": "warnings",
+      "title_key": "codex.warnings.title",
+      "text_key": "codex.warnings.text",
+      "example": "g++ -std=c++20 -Wall -Wextra -Werror -g main.cpp -o program\n# MSVC:\ncl /std:c++20 /W4 /WX /EHsc main.cpp",
+      "mistake_key": "codex.warnings.mistake",
+      "quests": [
+        "r15_q04",
+        "r15_boss"
+      ],
+      "note_key": "codex.warnings.note"
+    },
+    {
+      "id": "cmake",
+      "title_key": "codex.cmake.title",
+      "text_key": "codex.cmake.text",
+      "example": "cmake_minimum_required(VERSION 3.20)\nproject(Stroj CXX)\nset(CMAKE_CXX_STANDARD 20)\n\nadd_library(jadro jadro.cpp)\nadd_executable(stroj main.cpp)\ntarget_link_libraries(stroj PRIVATE jadro)\n\nadd_executable(testy testy.cpp)\ntarget_link_libraries(testy PRIVATE jadro)\nenable_testing()\nadd_test(NAME testy COMMAND testy)",
+      "mistake_key": "codex.cmake.mistake",
+      "quests": [
+        "r15_q05",
+        "r15_q06",
+        "r15_q07",
+        "r15_boss"
+      ],
+      "note_key": "codex.cmake.note"
+    },
+    {
+      "id": "unit_tests",
+      "title_key": "codex.unit_tests.title",
+      "text_key": "codex.unit_tests.text",
+      "example": "#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"vaha.h\"\n\nTEST_CASE(\"zaokrouhlení\") {\n    CHECK(zaokrouhli_na_5(0) == 0);\n    CHECK(zaokrouhli_na_5(6) == 10);\n    CHECK(0.1 + 0.2 == doctest::Approx(0.3));\n}",
+      "mistake_key": "codex.unit_tests.mistake",
+      "quests": [
+        "r15_q06",
+        "r15_q07",
+        "r15_boss"
+      ],
+      "note_key": "codex.unit_tests.note"
+    }
+  ]
+}

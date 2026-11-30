@@ -1,0 +1,48 @@
+{
+  "phase": 8,
+  "region": 15,
+  "type": "native",
+  "id": "r15_q01",
+  "giver": "mechanic",
+  "concepts": [
+    "debugger"
+  ],
+  "starter_code": "#include <iostream>\n\n// Stroj spočítá tajný kód zámku, ale nikde ho nevypíše.\n// Zastav program v debuggeru na řádku „return kod;“ a podívej se, jakou hodnotu má proměnná kod.\n//   gdb:  g++ -g main.cpp -o stroj && gdb ./stroj   pak  break tajny_kod,  run,  finish  (ukáže vrácenou hodnotu)\n//   VS / VS Code: klikni vlevo od řádku (breakpoint), F5, najeď myší na kod\nconst long long ODPOVED = 0;   // TODO: sem napiš kód zjištěný v debuggeru (číslo)\n\nlong long tajny_kod() {\n    long long kod = 7;\n    for (int i = 1; i <= 25; i++) {\n        kod = (kod * 31 + i * i) % 1000003;\n    }\n    return kod;\n}\n\nint main() {\n    if (tajny_kod() == ODPOVED) {\n        std::cout << \"zamek otevren\\n\";\n    } else {\n        std::cout << \"zamek zavren\\n\";\n    }\n    return 0;\n}\n",
+  "constraints": {
+    "files": [
+      {
+        "file": "main.cpp",
+        "matches": "const long long ODPOVED = -?\\d+;",
+        "message": "ODPOVED musí být číslo zjištěné v debuggeru (const long long ODPOVED = …;)"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_output": "zamek otevren\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28,
+    "unlocks": [
+      "codex:debugger"
+    ]
+  },
+  "solution": "#include <iostream>\n\n// Stroj spočítá tajný kód zámku, ale nikde ho nevypíše.\n// Zastav program v debuggeru na řádku „return kod;“ a podívej se, jakou hodnotu má proměnná kod.\n//   gdb:  g++ -g main.cpp -o stroj && gdb ./stroj   pak  break tajny_kod,  run,  finish  (ukáže vrácenou hodnotu)\n//   VS / VS Code: klikni vlevo od řádku (breakpoint), F5, najeď myší na kod\nconst long long ODPOVED = 65263;   // zjištěno v debuggeru\n\nlong long tajny_kod() {\n    long long kod = 7;\n    for (int i = 1; i <= 25; i++) {\n        kod = (kod * 31 + i * i) % 1000003;\n    }\n    return kod;\n}\n\nint main() {\n    if (tajny_kod() == ODPOVED) {\n        std::cout << \"zamek otevren\\n\";\n    } else {\n        std::cout << \"zamek zavren\\n\";\n    }\n    return 0;\n}\n",
+  "title_key": "quest.r15_q01.title",
+  "story_key": "quest.r15_q01.story",
+  "hints": [
+    "hint.r15_q01.1",
+    "hint.r15_q01.2",
+    "hint.r15_q01.3"
+  ],
+  "features_required": [],
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

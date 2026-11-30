@@ -51,6 +51,9 @@
      "en": "Warning: variable {1} is never used. Remove it or use it – it often reveals a typo."},
     {"id": "sign_compare", "match": ["comparison of integer expressions of different signedness", "comparison of integers of different signs", "signed/unsigned mismatch", "C4018"],
      "cs": "Varování: porovnáváš int s neznaménkovým size_t (v.size()). Použij size_t i = 0, nebo range-based for.",
-     "en": "Warning: comparing int with unsigned size_t (v.size()). Use size_t i = 0, or a range-based for."}
+     "en": "Warning: comparing int with unsigned size_t (v.size()). Use size_t i = 0, or a range-based for."},
+    {"id": "assign_in_condition", "match": ["suggest parentheses around assignment used as truth value", "using the result of an assignment as a condition", "C4706"],
+     "cs": "V podmínce je přiřazení = místo porovnání ==. if (x = 1) do x zapíše 1 a podmínka pak platí vždy. Chtěl jsi ==?",
+     "en": "There's an assignment = in the condition instead of comparison ==. if (x = 1) stores 1 in x and is then always true. Did you mean ==?"}
   ]
 }

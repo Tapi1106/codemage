@@ -75,7 +75,9 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# 2. dějství – Kovárna Paměti
 	"ŧ": "npc_smith|memsmith", "ŋ": "npc_villager|melter", "đ": "npc_ada|jeweler", "ħ": "npc_monk|assayer",
 	# 2. dějství – Soud Výjimek
-	"ĉ": "npc_elder|judge", "ĝ": "npc_teacher|recorder", "ĥ": "npc_merchant|advocate", "ĵ": "npc_guard|bailiff"}
+	"ĉ": "npc_elder|judge", "ĝ": "npc_teacher|recorder", "ĥ": "npc_merchant|advocate", "ĵ": "npc_guard|bailiff",
+	# 2. dějství – Dílna Nástrojů
+	"ŝ": "npc_ada|toolmaster", "ŵ": "npc_smith|mechanic", "ŷ": "npc_knight|inspector", "ź": "npc_teacher|tester"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO
