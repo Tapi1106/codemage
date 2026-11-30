@@ -144,3 +144,4 @@
 - Závěrečné lokální ověření po D-099: GUT 258 úspěšných, jeden přeskočený. Vývojové balíky z `92bf397` se spustily na Windows a v kontejneru Ubuntu 24.04. V obou je lokalizace, doctest, data Mistra a quest Velkého rituálu. [CI](https://github.com/Tapi1106/codemage/actions/runs/46500759523) prošla na Linuxu i Windows včetně cpplite s Clang ASan/UBSan, GUT a kontroly nastavení Windows.
 
 - D-100 (M9): přivolaná sova uchovává C++ stav, běží v 60 aktualizacích se samostatným limitem kroků a nese vlastnictví objektu až k destruktoru. Doplněn úkol v Citadele, příklad v Kodexu a animovaný sprite. cpplite 414/414, cílený GUT 22/22. Sova ověřena graficky při 1280 × 720, export grimoáru se sovou přeložen a spuštěn přes g++ v režimu C++20.
+- Oprava k D-100: základní třída dodaná hrou neovlivní limit hůlky. Regresní test cpplite ověřuje přesný počet příkazů z hráčova zdroje.

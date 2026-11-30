@@ -13,6 +13,7 @@ public:
 };
 void cast(World& world) { world.summon(new Owl()); }
 )");
+    CHECK(countStatements(program) == 5);
     RunLimits limits;
     limits.keepFamiliar = true;
     MockHost host;

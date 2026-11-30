@@ -53,6 +53,7 @@ public:
 )", language, diags, standardTypeNames());
         if (!prelude->structs.empty()) {
             auto base = std::move(prelude->structs.front());
+            base->isLibrary = true;
             for (auto& m : base->methods) m->isLibrary = true;
             prog->unit->structs.insert(prog->unit->structs.begin(), std::move(base));
         }
@@ -233,6 +234,7 @@ int countStatements(const Program& program) {
     for (const auto& g : unit.globals) n += countDecl(*g);
     for (const auto& f : unit.functions) n += countFunction(*f);
     for (const auto& s : unit.structs) {
+        if (s->isLibrary) continue;
         n += static_cast<int>(s->fields.size());
         for (const auto& m : s->methods) n += countFunction(*m);
     }
@@ -427,7 +429,8 @@ std::set<std::string> usedConstructs(const Program& program) {
     const auto& unit = *program.impl()->unit;
     for (const auto& g : unit.globals) walkStmt(g.get(), out);
     for (const auto& f : unit.functions) walkStmt(f->body.get(), out);
-    if (!unit.structs.empty()) out.insert("class");
+    if (std::any_of(unit.structs.begin(), unit.structs.end(), [](const auto& record) { return !record->isLibrary; }))
+        out.insert("class");
     return out;
 }
 
