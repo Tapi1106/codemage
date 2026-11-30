@@ -32,6 +32,9 @@ var last_result: Dictionary = {}
 var _file_tabs: TabBar             ## 2. dějství: soubory projektu (main.cpp, .h, .cpp)
 var _native_files: Dictionary = {}
 var _native_current := ""
+var _build_thread: Thread          ## překlad skutečným kompilátorem běží mimo hlavní vlákno (hra nezamrzne)
+var _build_code := ""
+var _tested_code := ""             ## kód, pro který platí last_result (odevzdání ho nepřekládá znovu)
 
 
 func _init() -> void:
@@ -116,7 +119,7 @@ func _init() -> void:
 	body.add_child(buttons)
 	_run_btn = Button.new()
 	_run_btn.text = Loc.t("ui.run_tests")
-	_run_btn.pressed.connect(run_tests)
+	_run_btn.pressed.connect(_on_run_pressed)
 	buttons.add_child(_run_btn)
 	_turn_in = Button.new()
 	_turn_in.text = Loc.t("ui.turn_in")
@@ -394,11 +397,55 @@ func _quest_trace(rt: CppLiteRuntime) -> Dictionary:
 	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "max_trace": 200})
 
 
+func _on_run_pressed() -> void:
+	if qdef.get("type", "") == "native":
+		run_tests_async()
+	else:
+		run_tests()
+
+
+## 2. dějství: překlad a testy ve vlákně, okno mezitím ukazuje „Překládám…“.
+func run_tests_async() -> void:
+	if _build_thread != null:
+		return
+	code_panel.remember()
+	_build_code = current_code()
+	_run_btn.disabled = true
+	_turn_in.disabled = true
+	_results.text = "[color=#6b3a2e]%s[/color]" % ("Překládám a spouštím testy…" if Loc.language == "cs" else "Compiling and running tests…")
+	var q := qdef.duplicate(true)
+	var code := _build_code
+	_build_thread = Thread.new()
+	_build_thread.start(func(): return Quests.evaluate_def(q, code))
+
+
+func _process(_delta: float) -> void:
+	if _build_thread != null and not _build_thread.is_alive():
+		var r: Dictionary = _build_thread.wait_to_finish()
+		_build_thread = null
+		_run_btn.disabled = false
+		if quest_id != "":
+			Quests.solutions[quest_id] = _build_code
+		_apply_result(r, _build_code)
+
+
+func _exit_tree() -> void:
+	if _build_thread != null:
+		_build_thread.wait_to_finish()
+		_build_thread = null
+
+
 func run_tests() -> Dictionary:
 	if qdef.get("type", "") not in ["predict_output", "parsons"]:
 		code_panel.remember()
-	var r: Dictionary = Quests.evaluate(quest_id, current_code()) if quest_id != "" else Quests.evaluate_def(qdef, current_code())
+	var code := current_code()
+	var r: Dictionary = Quests.evaluate(quest_id, code) if quest_id != "" else Quests.evaluate_def(qdef, code)
+	return _apply_result(r, code)
+
+
+func _apply_result(r: Dictionary, code: String) -> Dictionary:
 	last_result = r
+	_tested_code = code
 	if not r.passed and quest_id != "":
 		Quests.note_test_failure(quest_id)
 	_results.text = format_results(r)
@@ -557,8 +604,13 @@ func _refresh_hints() -> void:
 
 
 func turn_in() -> bool:
+	if _build_thread != null:
+		return false
 	if quest_id != "":
-		var r := Quests.submit(quest_id, current_code())
+		var code := current_code()
+		# skutečný kompilátor: kód, který právě prošel testy, se znovu nepřekládá
+		var reuse: bool = qdef.get("type", "") == "native" and code == _tested_code and bool(last_result.get("passed", false))
+		var r := Quests.submit_result(quest_id, code, last_result) if reuse else Quests.submit(quest_id, code)
 		last_result = r
 		_results.text = format_results(r)
 		if not r.passed:

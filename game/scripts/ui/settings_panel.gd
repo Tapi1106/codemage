@@ -28,6 +28,57 @@ func _ready() -> void:
 	font.item_selected.connect(func(i): Settings.editor_font_size = [22, 33][i]; _apply())
 	_row("ui.font_size", font)
 	_check("ui.contrast", Settings.high_contrast, func(v): Settings.high_contrast = v)
+	_compiler_row()
+
+
+## 2. dějství: výběr kompilátoru C++. Hledání trvá pár sekund (MSVC), proto až na tlačítko.
+func _compiler_row() -> void:
+	var cs := Loc.language == "cs"
+	var box := HBoxContainer.new()
+	box.name = "CompilerRow"
+	var pick := OptionButton.new()
+	pick.name = "CompilerPick"
+	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pick.add_item("Automaticky" if cs else "Automatic")
+	if Settings.compiler_path != "":
+		pick.add_item(Settings.compiler_path)
+		pick.selected = 1
+	pick.item_selected.connect(func(i):
+		var meta: Variant = pick.get_item_metadata(i)
+		Settings.compiler_path = str(meta) if meta != null else ("" if i == 0 else pick.get_item_text(i))
+		Quests.select_compiler(Settings.compiler_path)
+		_apply())
+	box.add_child(pick)
+	var scan := Button.new()
+	scan.name = "CompilerScan"
+	scan.text = "Hledat" if cs else "Scan"
+	scan.pressed.connect(func(): fill_compilers(pick))
+	box.add_child(scan)
+	var l := Label.new()
+	l.text = "Kompilátor C++" if cs else "C++ compiler"
+	l.custom_minimum_size = Vector2(320, 0)
+	var h := HBoxContainer.new()
+	h.add_child(l)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(box)
+	add_child(h)
+
+
+## Najde kompilátory a nabídne je (název, cesta, verze). Bez kompilátoru ukáže příkaz k instalaci.
+func fill_compilers(pick: OptionButton) -> void:
+	var cs := Loc.language == "cs"
+	var found := Quests.rescan_compilers()
+	pick.clear()
+	pick.add_item("Automaticky" if cs else "Automatic")
+	pick.set_item_metadata(0, "")
+	for c in found:
+		pick.add_item("%s – %s" % [c.version, c.path])
+		pick.set_item_metadata(pick.item_count - 1, str(c.path))
+		if str(c.path) == Settings.compiler_path:
+			pick.selected = pick.item_count - 1
+	if found.is_empty():
+		pick.add_item(("Nenalezen – nainstaluj: " if cs else "Not found – install: ") + CompilerBackend.local_install_command())
+		pick.set_item_disabled(1, true)
 
 
 func _apply() -> void:

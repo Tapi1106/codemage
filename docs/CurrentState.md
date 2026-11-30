@@ -37,7 +37,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-072:** M10 část 1 – `CompilerBackend`: detekce kompilátorů, překlad a spuštění s limity, projekty v `user://projects/`, testy stdin → stdout.
 - **D-073:** M10 část 2 – chyby kompilátoru s českým vysvětlením, quest typu `native` (více souborů, testy stdin → stdout + návratový kód).
 - **D-074:** Brána Překladače (2. dějství, ve hře region 10) – 11 questů se skutečným kompilátorem, zkouška programem. GUT 212/212.
-- **Další krok:** M10 dokončení – v nastavení výběr kompilátoru a nové hledání bez restartu, překlad ve vlákně s ukazatelem průběhu, ověřit „Hotovo když“ (hráč na Linuxu i Windows přeloží program se vstupem – CI ověřuje g++/clang++ a MinGW/MSVC). Pak M11 (Město Hlaviček, Sklady STL, Kovárna Paměti). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite.
+- **D-075:** výběr kompilátoru v nastavení (hledání bez restartu), překlad ve vlákně. **M10 dokončeno.** GUT 214/214.
+- **Další krok:** M11 – Město Hlaviček (více souborů, .h/.cpp, include guards, deklarace vs. definice, namespace; zkouška projekt ze 3 souborů), Sklady STL (kontejnery, složitost, výkonový test relativně k referenčnímu řešení), Kovárna Paměti (RAII, move sémantika, kontrola úniků sanitizerem, je-li dostupný). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

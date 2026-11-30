@@ -584,3 +584,8 @@ PLAN §3 přepsán.
 - CI Windows: po testech s MSVC se v CI ukončí vctip.exe/mspdbsrv.exe (`CompilerBackend.ci_cleanup`, jen s proměnnou CI) – držely výstup kroku a GUT na Windows pak čekal ~14 minut.
 - Rozhodnuto bez Daniela – ke kontrole: zkouška Brány je program místo souboje v aréně (souboje s hackováním kouzel patří herní magii 1. dějství); test „výchozí kód nesmí projít“ má výjimku `starter_passes` pro Kovárnu. Hra zatím po instalaci kompilátoru vyžaduje restart (detekce jednou za běh).
 
+## D-075 – M10 dokončení: výběr kompilátoru, překlad ve vlákně · 2026-11-30 · přijato
+- Nastavení má řádek „Kompilátor C++“: tlačítko Hledat znovu vyhledá kompilátory (po instalaci bez restartu hry), výběr se uloží do `Settings.compiler_path` („Automaticky“ = první nalezený); bez kompilátoru ukáže příkaz k instalaci. `Quests.rescan_compilers()` / `select_compiler()`.
+- Okno questu typu `native` překládá a testuje ve vlákně (`run_tests_async`, stav „Překládám a spouštím testy…“, tlačítka se zatím zablokují) – hra nezamrzne. Odevzdání kódu, který právě prošel testy, už znovu nepřekládá (`Quests.submit_result`).
+- CI D-074 celé zelené, GUT na Windows po úklidu vctip.exe trvá zase ~11 minut. **M10 dokončeno** (akceptační kritérium: program se vstupem přeložený a ověřený testy na Linuxu i Windows – v CI s g++, clang++, MinGW a MSVC).
+

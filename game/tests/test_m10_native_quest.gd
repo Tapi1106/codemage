@@ -82,3 +82,47 @@ func test_quest_editor_file_tabs() -> void:
 
 func after_all() -> void:
 	CompilerBackend.ci_cleanup()   # viz test_m10_compiler.gd
+
+
+func test_settings_compiler_choice_and_rescan() -> void:
+	var panel := SettingsPanel.new()
+	add_child_autofree(panel)
+	await wait_process_frames(1)
+	var pick: OptionButton = panel.find_child("CompilerPick", true, false)
+	assert_not_null(pick, "v nastavení je výběr kompilátoru")
+	panel.fill_compilers(pick)
+	if Quests.native_compilers.is_empty():
+		assert_string_contains(pick.get_item_text(1), "nainstaluj")
+		return
+	var last: Dictionary = Quests.native_compilers.back()
+	pick.select(pick.item_count - 1)
+	pick.item_selected.emit(pick.item_count - 1)
+	assert_eq(Settings.compiler_path, str(last.path))
+	assert_eq(Quests.native_compiler().path, last.path, "zvolený kompilátor se použije")
+	pick.select(0)
+	pick.item_selected.emit(0)
+	assert_eq(Settings.compiler_path, "")
+	assert_eq(Quests.native_compiler().path, Quests.native_compilers[0].path)
+
+
+func test_compile_runs_in_background_thread() -> void:
+	if not _has_compiler:
+		pending("v počítači není kompilátor C++")
+		return
+	var ed := QuestEditor.new()
+	add_child_autofree(ed)
+	await wait_process_frames(1)
+	var q := QUEST.duplicate(true)
+	var good := "#include <iostream>\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    std::cout << a + b << \"\\n\";\n}\n"
+	q.starter_code = good
+	ed._open(q, "Test", "", good)
+	ed.run_tests_async()
+	assert_true(ed._run_btn.disabled, "během překladu nejde spustit znovu")
+	var frames := 0
+	while ed._build_thread != null and frames < 600:
+		await wait_process_frames(1)
+		frames += 1
+	assert_null(ed._build_thread, "překlad doběhl")
+	assert_true(ed.last_result.get("passed", false), str(ed.last_result))
+	assert_false(ed._turn_in.disabled)
+	assert_false(ed._run_btn.disabled)

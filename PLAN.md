@@ -551,6 +551,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Obsah Regionu 9: `main`, `#include`, `cout`/`cin`, chyby kompilátoru vs. linkeru; přenos kouzel z exportu grimoáru.
 - CI: integrační testy s g++ a clang (Linux), MinGW a MSVC (Windows).
 - **Hotovo když:** hráč na obou OS přeloží program, který načte vstup a spočítá výsledek, a hra ho ověří testy.
+- Dokončeno (D-072–D-075): `CompilerBackend` (g++/clang++/MinGW/MSVC), rozbor chyb s českým vysvětlením, quest typu `native` s editorem více souborů, překlad ve vlákně, výběr kompilátoru v nastavení, Brána Překladače (ve hře region 10). CI ověřuje překlad a testy s g++ a clang++ na Linuxu a MinGW a MSVC na Windows.
 
 ### M11 – Regiony 10–12
 - Město Hlaviček (více souborů, `.h`/`.cpp`, include guards, linkování), Sklady STL (kontejnery, algoritmy,

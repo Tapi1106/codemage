@@ -190,15 +190,39 @@ func _evaluate_program(q: Dictionary, rt: CppLiteRuntime, out: Dictionary) -> Di
 
 var _native_compiler := {}
 var _native_detected := false
+var native_compilers: Array = []   ## všechny nalezené (pro výběr v nastavení)
 
 
-## Kompilátor hráče (první nalezený; detekce jen jednou za běh hry). Prázdný slovník = žádný.
+## Kompilátor hráče: zvolený v nastavení (Settings.compiler_path), jinak první nalezený. Detekce jednou za běh
+## nebo po rescan_compilers(). Prázdný slovník = žádný.
 func native_compiler() -> Dictionary:
 	if not _native_detected:
-		_native_detected = true
-		var found := CompilerBackend.detect()
-		_native_compiler = found[0] if not found.is_empty() else {}
+		rescan_compilers()
 	return _native_compiler
+
+
+## Výběr z nastavení: cesta zvoleného kompilátoru ("" = první nalezený). Bez předchozího hledání nejdřív hledá.
+func select_compiler(path: String) -> void:
+	if native_compilers.is_empty():
+		rescan_compilers()
+		return
+	_native_compiler = native_compilers[0]
+	for c in native_compilers:
+		if path != "" and str(c.path) == path:
+			_native_compiler = c
+
+
+## Znovu vyhledá kompilátory (po instalaci bez restartu hry) a vybere podle nastavení.
+func rescan_compilers() -> Array:
+	_native_detected = true
+	native_compilers = CompilerBackend.detect()
+	_native_compiler = {}
+	for c in native_compilers:
+		if Settings.compiler_path != "" and str(c.path) == Settings.compiler_path:
+			_native_compiler = c
+	if _native_compiler.is_empty() and not native_compilers.is_empty():
+		_native_compiler = native_compilers[0]
+	return native_compilers
 
 
 func set_native_compiler(c: Dictionary) -> void:
@@ -325,7 +349,12 @@ func evaluate_hack(q: Dictionary, code: String) -> Dictionary:
 
 ## Odevzdání řešení. Vrací výsledek evaluate + stars. Neúspěch jen zvýší počet pokusů (bez trestu).
 func submit(id: String, code: String) -> Dictionary:
-	var r := evaluate(id, code)
+	return submit_result(id, code, evaluate(id, code))
+
+
+## Odevzdání s už spočítaným výsledkem testů (2. dějství – překlad je pomalý, okno ho nedělá dvakrát).
+func submit_result(id: String, code: String, r: Dictionary) -> Dictionary:
+	solutions[id] = code
 	if not r.passed:
 		record_failure(id)
 		return r

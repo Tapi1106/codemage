@@ -13,6 +13,7 @@ var editor_font_size := 22
 var high_contrast := false
 var difficulty := "ucen"       ## režim obtížnosti (data/balance/difficulty.json): ucen / kouzelnik / arcimag
 var playtest_log := false      ## lokální log pro playtest (DESIGN_ONBOARDING §12), nikam se neodesílá
+var compiler_path := ""        ## 2. dějství: zvolený kompilátor C++ (cesta); prázdné = první nalezený
 
 
 func _ready() -> void:
@@ -46,7 +47,7 @@ func hack_points(base: int) -> int:
 func to_dict() -> Dictionary:
 	return {"music": music, "sfx": sfx, "fullscreen": fullscreen, "vsync": vsync, "language": language,
 		"hack_time": hack_time, "editor_font_size": editor_font_size, "high_contrast": high_contrast,
-		"difficulty": difficulty, "playtest_log": playtest_log}
+		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path}
 
 
 func save_settings() -> void:
