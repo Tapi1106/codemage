@@ -403,6 +403,8 @@ private:
     // lambdy (D-057)
     std::vector<const std::vector<std::map<std::string, Symbol>>*> lambdaOuter_;
     TypeRef checkLambda(LambdaExpr& l);
+    void checkTry(TryStmt& t);
+    void registerStdExceptions();
     TypeRef checkAlgorithm(CallExpr& c, const std::string& name);
     ExprPtr makeDefaultLambda(const std::string& src, const TypeRef& e, const TypeRef& t, SourceLoc loc);
     void bindFunctionArgs(CallExpr& c, const TypeRef& t);
@@ -510,6 +512,8 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
         if (!base || base->isError()) return t_.error();
     } else if (TypeRef named = t_.findNamed(n)) {
         base = named;
+    } else if (TypeRef stdNamed = usingStd ? t_.findNamed("std::" + n) : nullptr) {   // runtime_error po using namespace std
+        base = stdNamed;
     } else {
         std::vector<std::string> candidates = {"int", "double", "bool", "void", "auto", "char", "std::string",
                                                "std::vector"};
@@ -1054,6 +1058,7 @@ void Analyzer::run() {
             funcTemplates_[f->name].push_back(f.get());
             funcTemplateNames_.insert(f->name);
         }
+    if (prog_.unit->usesExceptions) registerStdExceptions();
     for (auto& s : prog_.unit->structs) registerRecord(*s);
     attachOutOfClassMethods();
     for (auto& s : prog_.unit->structs) registerMethods(*s);
@@ -1131,6 +1136,14 @@ void Analyzer::checkFunctionBody(FunctionDecl& fn) {
 bool Analyzer::canFallThrough(const Stmt& s) const {
     switch (s.kind) {
     case StmtKind::Return: return false;
+    case StmtKind::Expr: return static_cast<const ExprStmt&>(s).expr->kind != ExprKind::Throw;
+    case StmtKind::Try: {
+        const auto& t = static_cast<const TryStmt&>(s);
+        if (canFallThrough(*t.body)) return true;
+        for (const auto& h : t.handlers)
+            if (canFallThrough(*h.body)) return true;
+        return false;
+    }
     case StmtKind::Block: {
         for (const auto& st : static_cast<const BlockStmt&>(s).body)
             if (!canFallThrough(*st)) return false;
@@ -1203,6 +1216,7 @@ void Analyzer::checkStmt(Stmt& s) {
     switch (s.kind) {
     case StmtKind::Block: checkBlock(static_cast<BlockStmt&>(s), true); break;
     case StmtKind::Expr: check(*static_cast<ExprStmt&>(s).expr); break;
+    case StmtKind::Try: checkTry(static_cast<TryStmt&>(s)); break;
     case StmtKind::Decl: checkDecl(static_cast<DeclStmt&>(s), false); break;
     case StmtKind::Empty: break;
     case StmtKind::Return: {
@@ -1788,6 +1802,18 @@ TypeRef Analyzer::check(Expr& e) {
         break;
     case ExprKind::Index: t = checkIndex(static_cast<IndexExpr&>(e)); break;
     case ExprKind::Lambda: t = checkLambda(static_cast<LambdaExpr&>(e)); break;
+    case ExprKind::Throw: {
+        auto& th = static_cast<ThrowExpr&>(e);
+        if (th.value) {
+            TypeRef vt = th.value->kind == ExprKind::InitList ? t_.error() : check(*th.value);
+            if (th.value->kind == ExprKind::InitList)
+                error(th.value->loc, "bad_throw", {"throw {…} nejde – napiš typ, např. throw Chyba{…}", "throw {…} is not allowed – write a type"});
+            else if (vt->kind == Type::Kind::Void)
+                error(th.value->loc, "bad_throw", {"tohle nic nevrací – nejde to vyhodit", "this returns nothing – cannot throw it"});
+        }
+        t = t_.voidType();
+        break;
+    }
     case ExprKind::New: {
         auto& n = static_cast<NewExpr&>(e);
         if (!require(Feature::Pointers, e.loc)) {
@@ -3482,10 +3508,18 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             return best->ret;
         }
         // konstrukce typu: Vec2(1, 2), Spell()
-        if (n.parts.size() == 1) {
+        if (name == "std::string" || (name == "string" && prog_.unit->usingNamespaceStd && !lookup(name))) {   // std::string("…")
+            if (!require(Feature::Strings, n.loc)) return t_.error();
+            c.target = CallTarget::Construct;
+            c.constructType = t_.stringType();
+            return checkConstruct(c.constructType, c.args, c.loc, false, &c.ctorBinding);
+        }
+        TypeRef stdRecord = n.parts.size() == 2 && n.parts[0] == "std" ? t_.findNamed(name) : nullptr;   // std::runtime_error("…")
+        if (!stdRecord && n.parts.size() == 1 && prog_.unit->usingNamespaceStd && !t_.findNamed(name)) stdRecord = t_.findNamed("std::" + name);
+        if (n.parts.size() == 1 || stdRecord) {
             TypeRef templ = structTemplates_.count(name) ? templateInstance(name, n.templateArgs, n.loc) : nullptr;
             if (templ && templ->isError()) return t_.error();
-            if (TypeRef t = templ ? templ : t_.findNamed(name)) {
+            if (TypeRef t = templ ? templ : (stdRecord ? stdRecord : t_.findNamed(name))) {
                 c.target = CallTarget::Construct;
                 c.constructType = t;
                 if (t->kind == Type::Kind::Struct && !t->structInfo->builtin)
@@ -3957,6 +3991,88 @@ FunctionDecl* Analyzer::deduceTemplate(FunctionDecl& tmpl, const std::vector<Typ
     return instantiateFunction(tmpl, ordered, loc);
 }
 
+
+// ================================================================ výjimky (D-059)
+
+// std::exception a odvozené třídy jako obyčejné třídy napsané v C++ (what() vrací ve hře std::string).
+void Analyzer::registerStdExceptions() {
+    struct Def { const char* name; const char* base; };
+    static const Def defs[] = {
+        {"std::exception", nullptr},           {"std::logic_error", "std::exception"},   {"std::runtime_error", "std::exception"},
+        {"std::out_of_range", "std::logic_error"}, {"std::invalid_argument", "std::logic_error"}, {"std::length_error", "std::logic_error"},
+        {"std::domain_error", "std::logic_error"}, {"std::overflow_error", "std::runtime_error"}, {"std::underflow_error", "std::runtime_error"},
+        {"std::range_error", "std::runtime_error"}};
+    SourceLoc loc{1, 1, 1};
+    for (const Def& d : defs) {
+        if (t_.findNamed(d.name)) continue;
+        std::string src;
+        if (!d.base)
+            src = "class EXC { public: EXC() {} virtual std::string what() const { return \"std::exception\"; } };";
+        else if (std::string(d.base) == "std::exception")
+            src = "class EXC : public BASE { std::string zprava_; public: explicit EXC(const std::string& m) : BASE(), zprava_(m) {} "
+                  "std::string what() const override { return zprava_; } };";
+        else
+            src = "class EXC : public BASE { public: explicit EXC(const std::string& m) : BASE(m) {} };";
+        std::vector<Diagnostic> sink;
+        Lexer lexer(src, lang_, sink);
+        std::vector<Token> tokens = lexer.tokenize();
+        for (Token& tok : tokens) {
+            tok.line = loc.line;
+            tok.col = loc.col;
+            if (tok.kind == TokenKind::Identifier && tok.text == "EXC") tok.text = d.name;
+            if (tok.kind == TokenKind::Identifier && tok.text == "BASE") tok.text = d.base;
+        }
+        auto unit = parseInstance(std::move(tokens), loc);
+        if (!unit || unit->structs.empty()) return;
+        StructDecl* decl = unit->structs.front().get();
+        prog_.unit->instantiatedStructs.push_back(std::move(unit->structs.front()));
+        registerRecord(*decl);
+        registerMethods(*decl);
+        finishRecordCtors(*decl);
+        pendingMemberInits_.push_back(decl);
+    }
+}
+
+void Analyzer::checkTry(TryStmt& t) {
+    checkBlock(*t.body, true);
+    for (size_t i = 0; i < t.handlers.size(); ++i) {
+        auto& h = t.handlers[i];
+        if (h.all) {
+            if (i + 1 != t.handlers.size())
+                error(h.loc, "catch_all_last", {"catch (...) musí být poslední – za ním by se žádný catch nedostal ke slovu",
+                                                "catch (...) must be the last handler"});
+        } else {
+            h.type = resolveType(h.typeSpec);
+            if (!h.type) {
+                error(h.typeSpec.loc, "auto_bad", {"catch (auto …) nejde – napiš typ výjimky", "catch (auto …) is not allowed – write the exception type"});
+                h.type = t_.error();
+            }
+            h.isRef = h.typeSpec.isRef;
+            if (!h.type->isError() && h.type->kind == Type::Kind::Struct && !h.isRef)
+                warning(h.typeSpec.loc, "catch_by_value",
+                        {"výjimku chytej referencí: catch (const " + h.type->name + "& e)", "catch exceptions by reference: catch (const " + h.type->name + "& e)"},
+                        {"Chycení hodnotou výjimku zkopíruje a z potomka zbude jen předek (slicing) – what() pak vrátí text předka.",
+                         "Catching by value copies the exception and slices a derived one – what() then returns the base text."});
+        }
+        pushScope();
+        int start = ctx_->nextSlot;
+        if (!h.all) {
+            Symbol s;
+            s.type = h.type;
+            s.isRef = h.isRef;
+            s.isConst = h.typeSpec.pointerDepth > 0 ? h.typeSpec.constPointer : h.typeSpec.isConst;
+            if (h.name.empty()) {
+                h.slot = ctx_->nextSlot++;
+                ctx_->maxSlot = std::max(ctx_->maxSlot, ctx_->nextSlot);
+            } else {
+                h.slot = declare(h.name, h.typeSpec.loc, s)->slot;
+            }
+        }
+        checkBlock(*h.body, false);
+        ctx_->nextSlot = start;
+        popScope();
+    }
+}
 
 // ================================================================ algoritmy (D-058)
 

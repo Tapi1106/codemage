@@ -350,6 +350,27 @@
       "title_en": "Wrong algorithm arguments",
       "how_en": "Pass iterators and values to the algorithm, not {…}."
     },
+    "catch_all_last": {
+      "title_cs": "catch (...) není poslední",
+      "how_cs": "catch (...) zachytí všechno, takže za ním už žádný catch nepřijde na řadu – dej ho na konec.",
+      "codex": "exceptions",
+      "title_en": "catch (...) is not last",
+      "how_en": "catch (...) catches everything, so put it last."
+    },
+    "catch_by_value": {
+      "title_cs": "Výjimka chycená hodnotou",
+      "how_cs": "Chytej referencí: catch (const std::exception& e) – kopie by z potomka nechala jen předka.",
+      "codex": "exceptions",
+      "title_en": "Exception caught by value",
+      "how_en": "Catch by reference: catch (const std::exception& e) – a copy would slice a derived exception."
+    },
+    "bad_throw": {
+      "title_cs": "Tohle nejde vyhodit",
+      "how_cs": "throw potřebuje hodnotu: throw std::runtime_error(\"…\"); nebo vlastní objekt.",
+      "codex": "exceptions",
+      "title_en": "Cannot throw this",
+      "how_en": "throw needs a value: throw std::runtime_error(\"…\"); or your own object."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

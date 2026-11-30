@@ -30,6 +30,13 @@ struct RuntimeError {
     Text hint;
 };
 
+// Vyhozená výjimka C++ programu (throw): objekt žije v simulované paměti, dokud ho handler nedokončí.
+struct ThrownException {
+    Address object;
+    TypeRef type;
+    SourceLoc loc;
+};
+
 [[noreturn]] void fail(RuntimeErrorKind kind, SourceLoc loc, Text message, Text hint = {}) {
     throw RuntimeError{kind, loc, std::move(message), std::move(hint)};
 }
@@ -436,6 +443,19 @@ private:
     Value evalCall(const CallExpr& c);
     Value invokeUser(const CallExpr& c, const Address* self = nullptr, const FunctionDecl* target = nullptr);
     Value evalLambda(const LambdaExpr& l);
+    // výjimky (D-059)
+    std::vector<ThrownException> handling_;   // právě zpracovávané výjimky (catch), pro throw;
+    [[noreturn]] void evalThrow(const ThrowExpr& t);
+    [[noreturn]] void throwStd(const std::string& type, const std::string& what, SourceLoc loc);
+    Flow execTry(const TryStmt& t);
+    Flow execBlockGuarded(const BlockStmt& b);
+    Flow runBody(const FunctionDecl& fn) {
+        if (fn.isConstructor) initMembers(fn);
+        return execBlock(*fn.body);
+    }
+    Flow runBodyGuarded(const FunctionDecl& fn, int& calls);
+    void destroyException(const ThrownException& ex);
+    std::string exceptionText(const ThrownException& ex);
     Value evalFunctionValue(const CallExpr& c);
     Value invokeFunctionValue(const Value& callee, std::vector<Value> values, std::vector<Address> refs, SourceLoc loc);
     Value callWith(const Value& callee, const std::vector<Address>& addrs, const std::vector<Value>& vals, SourceLoc loc);
@@ -528,6 +548,7 @@ private:
 // ================================================================ příkazy
 
 Interpreter::Flow Interpreter::execBlock(const BlockStmt& b) {
+    if (prog_.unit->usesExceptions) return execBlockGuarded(b);   // úklid při odvíjení jen u programů s výjimkami
     Flow flow = Flow::Normal;
     for (const auto& s : b.body) {
         flow = exec(*s);
@@ -629,6 +650,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     if (s.kind != StmtKind::Block && s.kind != StmtKind::Case && s.kind != StmtKind::Empty) tick(s.loc);
     switch (s.kind) {
     case StmtKind::Block: return execBlock(static_cast<const BlockStmt&>(s));
+    case StmtKind::Try: return execTry(static_cast<const TryStmt&>(s));
     case StmtKind::Expr: {
         const Expr& ex = *static_cast<const ExprStmt&>(s).expr;
         Value discarded = eval(ex);
@@ -930,6 +952,7 @@ Value Interpreter::evalValue(const Expr& e) {
     case ExprKind::Nullptr: return Value::null();
     case ExprKind::Sizeof: return Value::fromInt(static_cast<const SizeofExpr&>(e).bytes);
     case ExprKind::Lambda: return evalLambda(static_cast<const LambdaExpr&>(e));
+    case ExprKind::Throw: evalThrow(static_cast<const ThrowExpr&>(e));
     case ExprKind::This: return Value::pointer(frame().self, e.type->elem->name);
     case ExprKind::Name: {
         const auto& n = static_cast<const NameExpr&>(e);
@@ -1803,8 +1826,7 @@ Value Interpreter::callUser(const FunctionDecl& fn, std::vector<Value> values, s
             declareSlot(fn.params[i].slot, std::move(values[i]), fn.params[i].loc);
         }
     }
-    if (fn.isConstructor) initMembers(fn);
-    Flow flow = execBlock(*fn.body);
+    Flow flow = prog_.unit->usesExceptions ? runBodyGuarded(fn, calls) : runBody(fn);
     Value result = std::move(frame().returnValue);
     Address returnRef = frame().returnRef;
     for (size_t i = frame().slots.size(); i-- > 0;) releaseSlot(static_cast<int>(i));
@@ -1865,6 +1887,134 @@ Value Interpreter::evalCall(const CallExpr& c) {
     default: break;
     }
     fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
+}
+
+// ================================================================ výjimky (D-059)
+
+void Interpreter::evalThrow(const ThrowExpr& t) {
+    if (!t.value) {
+        if (handling_.empty())
+            fail(RuntimeErrorKind::UncaughtException, t.loc,
+                 {"throw; bez zpracovávané výjimky – program skončil (v C++ std::terminate)",
+                  "throw; with no exception being handled – the program ended (std::terminate in C++)"},
+                 {"Samotné throw; znovu vyhodí výjimku jen uvnitř catch.", "A bare throw; rethrows only inside catch."});
+        throw handling_.back();
+    }
+    Value v = evalInit(*t.value, t.value->type);
+    Address a = memory_.allocate(std::move(v), false, t.loc);
+    throw ThrownException{a, t.value->type, t.loc};
+}
+
+void Interpreter::throwStd(const std::string& type, const std::string& what, SourceLoc loc) {
+    TypeRef t = prog_.types.findNamed(type);
+    if (!t || t->kind != Type::Kind::Struct)   // program výjimky nepoužívá: rovnou nezachycená výjimka
+        fail(RuntimeErrorKind::UncaughtException, loc,
+             {"nezachycená výjimka " + type + ": " + what + " – program skončil (v C++ std::terminate)",
+              "uncaught exception " + type + ": " + what + " – the program ended (std::terminate in C++)"},
+             {"Index musí být menší než size(). Výjimku můžeš zachytit: try { … } catch (const std::out_of_range& e) { … }",
+              "The index must be less than size(). You can catch it: try { … } catch (const std::out_of_range& e) { … }"});
+    Value obj = initializeValue(t, true);
+    if (obj.hasField("zprava_")) obj.field("zprava_") = Value::fromString(what);
+    Address a = memory_.allocate(std::move(obj), false, loc);
+    throw ThrownException{a, t, loc};
+}
+
+void Interpreter::destroyException(const ThrownException& ex) {
+    if (!memory_.isLive(ex.object)) return;
+    if (lifecycle_) destroyAt(ex.object, ex.loc);
+    Value gone = memory_.resolve(ex.object, ex.loc);
+    memory_.release(ex.object.block);
+    releaseValue(gone);
+}
+
+std::string Interpreter::exceptionText(const ThrownException& ex) {
+    if (!memory_.isLive(ex.object)) return {};
+    Value v = memory_.resolve(ex.object, ex.loc);
+    if (ex.type && ex.type->kind == Type::Kind::Struct && ex.type->structInfo) {
+        for (const StructInfo* r = ex.type->structInfo; r; r = r->base)
+            for (const FunctionDecl* m : r->methods)
+                if (m->name == "what" && m->params.empty() && m->body) {
+                    size_t depth = frames_.size();
+                    frames_.emplace_back();   // po odvinutí už žádný rámec nemusí existovat
+                    std::string text;
+                    try {
+                        const FunctionDecl* target = m->isVirtual ? finalOverrider(*m, ex.object, ex.loc) : m;
+                        Value w = callUser(*target, {}, {}, ex.loc, &ex.object);
+                        text = w.kind() == Value::Kind::String ? w.asString() : w.toString();
+                    } catch (...) {
+                    }
+                    frames_.resize(depth);
+                    return text;
+                }
+        return {};
+    }
+    return v.kind() == Value::Kind::String ? "\"" + v.asString() + "\"" : v.toString();
+}
+
+Interpreter::Flow Interpreter::execBlockGuarded(const BlockStmt& b) {
+    Flow flow = Flow::Normal;
+    try {
+        for (const auto& s : b.body) {
+            flow = exec(*s);
+            if (flow != Flow::Normal) break;
+        }
+    } catch (const ThrownException&) {
+        releaseRange(b.firstSlot, b.endSlot);   // odvíjení: destruktory lokálních proměnných bloku
+        throw;
+    }
+    releaseRange(b.firstSlot, b.endSlot);
+    return flow;
+}
+
+Interpreter::Flow Interpreter::runBodyGuarded(const FunctionDecl& fn, int& calls) {
+    try {
+        return runBody(fn);
+    } catch (const ThrownException&) {
+        for (size_t i = frame().slots.size(); i-- > 0;) releaseSlot(static_cast<int>(i));
+        frames_.pop_back();
+        if (!tokens_.empty()) consumeTokens(frames_.size() + 1);
+        if (calls >= 2) --recursionNest_;
+        --calls;
+        throw;
+    }
+}
+
+Interpreter::Flow Interpreter::execTry(const TryStmt& t) {
+    size_t depth = frames_.size();
+    try {
+        return execBlock(*t.body);
+    } catch (const ThrownException& thrown) {
+        if (frames_.size() != depth) throw;   // nemá nastat: rámce se uklízejí při odvíjení
+        ThrownException ex = thrown;
+        const TryStmt::Handler* handler = nullptr;
+        for (const auto& h : t.handlers) {
+            if (h.all) { handler = &h; break; }
+            if (!h.type || !ex.type) continue;
+            bool match = h.type == ex.type ||
+                         (h.type->kind == Type::Kind::Struct && ex.type->kind == Type::Kind::Struct && ex.type->structInfo &&
+                          ex.type->structInfo->derivesFrom(h.type->structInfo));
+            if (match) { handler = &h; break; }
+        }
+        if (!handler) throw;
+        handling_.push_back(ex);
+        Flow flow = Flow::Normal;
+        try {
+            if (!handler->all) {
+                if (handler->isRef) aliasSlot(handler->slot, ex.object);
+                else declareSlot(handler->slot, convertValue(load(ex.object, ex.loc), handler->type), handler->loc);
+            }
+            flow = execBlock(*handler->body);
+        } catch (const ThrownException& inner) {
+            if (!handler->all) releaseSlot(handler->slot);
+            handling_.pop_back();
+            if (!(inner.object == ex.object)) destroyException(ex);   // throw; nese stejný objekt dál
+            throw;
+        }
+        if (!handler->all) releaseSlot(handler->slot);
+        handling_.pop_back();
+        destroyException(ex);
+        return flow;
+    }
 }
 
 // Lambda: hodnota = id funkce + zachycené proměnné (kopie, adresy, this)
@@ -2369,10 +2519,14 @@ Value Interpreter::evalContainer(const CallExpr& c) {
         return element(op == ContainerOp::Back ? size - 1 : 0);
     case ContainerOp::At: {
         std::int64_t idx = eval(*c.args[0]).asInt64();
-        if (idx < 0 || static_cast<std::uint64_t>(idx) >= size)
-            fail(RuntimeErrorKind::Segfault, c.loc,
-                 {"at(" + std::to_string(idx) + ") je mimo rozsah (velikost " + std::to_string(size) + ") – v C++ by at() vyhodilo výjimku std::out_of_range",
-                  "at(" + std::to_string(idx) + ") is out of range (size " + std::to_string(size) + ") – in C++ at() throws std::out_of_range"});
+        if (idx < 0 || static_cast<std::uint64_t>(idx) >= size) {
+            // C++: at() vyhodí std::out_of_range se zprávou jako v libstdc++
+            std::string n = std::to_string(static_cast<std::uint64_t>(idx)), sz = std::to_string(size);
+            std::string what = isString ? "basic_string::at: __n (which is " + n + ") >= this->size() (which is " + sz + ")"
+                               : (contType->kind == Type::Kind::Array ? "array::at: __n (which is " + n + ") >= _Nm (which is " + sz + ")"
+                                                                       : "vector::_M_range_check: __n (which is " + n + ") >= this->size() (which is " + sz + ")");
+            throwStd("std::out_of_range", what, c.loc);
+        }
         return element(static_cast<size_t>(idx));
     }
     case ContainerOp::Substr: {
@@ -2715,6 +2869,14 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
             if (memory_.isLive(g)) releaseValue(memory_.resolve(g, {}));
     } catch (const RuntimeError& e) {
         addError(e.kind, e.loc, e.message, e.hint);
+    } catch (const ThrownException& ex) {
+        std::string what = exceptionText(ex);
+        std::string type = ex.type ? ex.type->name : "?";
+        addError(RuntimeErrorKind::UncaughtException, ex.loc,
+                 {"nezachycená výjimka " + type + (what.empty() ? "" : ": " + what) + " – program skončil (v C++ std::terminate)",
+                  "uncaught exception " + type + (what.empty() ? "" : ": " + what) + " – the program ended (std::terminate in C++)"},
+                 {"Obal volání, které může selhat, do try { … } catch (const " + type + "& e) { … }.",
+                  "Wrap the call that can fail in try { … } catch (const " + type + "& e) { … }."});
     }
     result.stepsUsed = steps_;
     result.stats = stats_;

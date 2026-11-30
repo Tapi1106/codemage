@@ -38,7 +38,7 @@ struct TypeSpec {
 enum class ExprKind {
     IntLit, DoubleLit, BoolLit, CharLit, StringLit, Nullptr,
     Name, Unary, Postfix, Binary, Assign, Conditional, Call, Member, Index,
-    Cast, BraceInit, InitList, Lambda, New, Delete, This, Sizeof,
+    Cast, BraceInit, InitList, Lambda, New, Delete, This, Sizeof, Throw,
 };
 
 enum class Op {
@@ -181,6 +181,12 @@ struct CallExpr : Expr {
     CtorBinding ctorBinding;       // S(…) s konstruktorem
 };
 
+// throw x; / throw; (znovu vyhodí právě zpracovávanou výjimku)
+struct ThrowExpr : Expr {
+    ThrowExpr(SourceLoc l, ExprPtr v) : Expr(ExprKind::Throw, l), value(std::move(v)) {}
+    ExprPtr value;   // nullptr = throw;
+};
+
 struct MemberExpr : Expr {
     MemberExpr(SourceLoc l, ExprPtr o, std::string n, bool a)
         : Expr(ExprKind::Member, l), object(std::move(o)), name(std::move(n)), arrow(a) {}
@@ -258,7 +264,7 @@ struct ThisExpr : Expr {
 // ---------------------------------------------------------------- příkazy
 
 enum class StmtKind {
-    Block, Expr, Decl, Return, If, Switch, Case, While, DoWhile, For, RangeFor, Break, Continue, Empty,
+    Block, Expr, Decl, Return, If, Switch, Case, While, DoWhile, For, RangeFor, Break, Continue, Empty, Try,
 };
 
 struct Stmt {
@@ -306,6 +312,24 @@ struct DeclStmt : Stmt {
     DeclStmt(SourceLoc l, TypeSpec t) : Stmt(StmtKind::Decl, l), typeSpec(std::move(t)) {}
     TypeSpec typeSpec;
     std::vector<Declarator> declarators;
+};
+
+// try { … } catch (const T& e) { … } catch (...) { … }
+struct TryStmt : Stmt {
+    explicit TryStmt(SourceLoc l) : Stmt(StmtKind::Try, l) {}
+    struct Handler {
+        SourceLoc loc;
+        bool all = false;          // catch (...)
+        TypeSpec typeSpec;
+        std::string name;          // může chybět: catch (const std::exception&)
+        std::unique_ptr<BlockStmt> body;
+        // anotace
+        TypeRef type;
+        bool isRef = false;
+        int slot = -1;
+    };
+    std::unique_ptr<BlockStmt> body;
+    std::vector<Handler> handlers;
 };
 
 struct ReturnStmt : Stmt {
@@ -490,6 +514,7 @@ struct TranslationUnit {
     std::vector<std::unique_ptr<StructDecl>> structs;
     std::vector<std::unique_ptr<EnumDecl>> enums;
     bool usingNamespaceStd = false;
+    bool usesExceptions = false;   // try / throw / std výjimky – sémantika zaregistruje std::exception a spol.
     std::vector<std::string> usingNamespaces;   // using namespace X; (vlastní jmenné prostory)
     std::vector<SourceLoc> namespaceLocs;       // kde se deklaruje vlastní namespace (kvůli fázi jazyka)
 };

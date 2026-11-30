@@ -169,7 +169,11 @@ private:
     }
 
     static bool isStdTypeName(const std::string& n) {
-        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream";
+        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream" ||
+               isStdException(n);
+    }
+    static bool isStdException(const std::string& n) {
+        return n == "exception" || n == "runtime_error" || n == "logic_error" || n == "out_of_range" || n == "invalid_argument" || n == "length_error" || n == "domain_error" || n == "overflow_error" || n == "underflow_error" || n == "range_error";
     }
 
     bool isStdTypeAhead() const {
@@ -180,7 +184,8 @@ private:
         if (!(check(TokenKind::Identifier) && cur().text == "std" && peekTok().is(TokenKind::ColonColon)))
             return false;
         const std::string& n = peekTok(2).text;
-        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream";
+        return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream" ||
+               isStdException(n);
     }
 
     // Začíná na aktuální pozici jednoznačně typ? (klíčové slovo, std:: typ, známé jméno typu)
@@ -379,6 +384,7 @@ private:
     std::set<std::string> structNames_;
     std::set<std::string> structTemplateNames_;   // template<…> struct X → X<…> je typ
     std::set<std::string> funcTemplateNames_;     // template<…> T f(…) → f<…>(…)
+    bool usesExceptions_ = false;
 public:
     bool usingStdInitial = false;
     std::set<std::string> extraStructTemplates;   // instance šablon: jména šablon z původního kódu
@@ -431,6 +437,13 @@ std::unique_ptr<TranslationUnit> Parser::parseUnit() {
         }
     }
     if (usingStdInitial) usingStd_ = true;
+    for (size_t i = 0; i < tokens_.size(); ++i) {   // výjimky: sémantika připraví std::exception a spol.
+        TokenKind k = tokens_[i].kind;
+        if (k == TokenKind::KwTry || k == TokenKind::KwThrow || k == TokenKind::KwCatch ||
+            (k == TokenKind::Identifier && isStdException(tokens_[i].text) && i >= 2 && tokens_[i - 1].kind == TokenKind::ColonColon &&
+             tokens_[i - 2].text == "std"))
+            usesExceptions_ = true;
+    }
     structTemplateNames_.insert(extraStructTemplates.begin(), extraStructTemplates.end());
     funcTemplateNames_.insert(extraFuncTemplates.begin(), extraFuncTemplates.end());
     while (!atEnd() && errorCount_ < kMaxErrors) {
@@ -443,6 +456,7 @@ std::unique_ptr<TranslationUnit> Parser::parseUnit() {
         }
         if (pos_ == before) advance();   // pojistka proti zacyklení
     }
+    unit->usesExceptions = usesExceptions_;
     return unit;
 }
 
@@ -678,6 +692,7 @@ void Parser::parseCtorTail(FunctionDecl& fn) {
             FunctionDecl::MemberInit mi;
             mi.loc = cur().loc();
             mi.name = expectIdentifier("jméno členu", "member name");
+            while (match(TokenKind::ColonColon)) mi.name += "::" + expectIdentifier("jméno", "name");   // : std::runtime_error(…)
             mi.brace = check(TokenKind::LBrace);
             if (!mi.brace) expect(TokenKind::LParen);
             else advance();
@@ -816,6 +831,7 @@ void Parser::parseStruct(TranslationUnit& unit) {
         if (check(TokenKind::KwVirtual)) fail(cur().loc(), "unsupported", {"virtuální dědičnost hra nepodporuje", "virtual inheritance is not supported"});
         s->baseLoc = cur().loc();
         s->baseName = expectIdentifier("jméno předka", "base class name");
+        while (match(TokenKind::ColonColon)) s->baseName += "::" + expectIdentifier("jméno předka", "base class name");
     }
     expect(TokenKind::LBrace);
     if (check(TokenKind::Comma)) fail(cur().loc(), "unsupported", {"vícenásobnou dědičnost hra nepodporuje", "multiple inheritance is not supported"});
@@ -960,6 +976,28 @@ StmtPtr Parser::parseStatement() {
             value = check(TokenKind::LBrace) ? parseInitList() : parseExpression();
         expectSemicolon();
         return std::make_unique<ReturnStmt>(loc, std::move(value));
+    }
+    case TokenKind::KwTry: {
+        advance();
+        auto t = std::make_unique<TryStmt>(loc);
+        t->body = parseBlock();
+        if (!check(TokenKind::KwCatch)) expect(TokenKind::KwCatch);   // try bez catch: chyba expected_token
+        while (check(TokenKind::KwCatch)) {
+            TryStmt::Handler h;
+            h.loc = advance().loc();
+            expect(TokenKind::LParen);
+            if (check(TokenKind::Dot) && peekTok().is(TokenKind::Dot)) {   // catch (...)
+                advance(); advance(); expect(TokenKind::Dot);
+                h.all = true;
+            } else {
+                h.typeSpec = parseFullType();
+                if (check(TokenKind::Identifier)) h.name = advance().text;
+            }
+            expect(TokenKind::RParen);
+            h.body = parseBlock();
+            t->handlers.push_back(std::move(h));
+        }
+        return t;
     }
     case TokenKind::KwBreak:
     case TokenKind::KwContinue: {
@@ -1133,6 +1171,13 @@ std::optional<BinInfo> binaryInfo(TokenKind k) {
 } // namespace
 
 ExprPtr Parser::parseAssignment() {
+    if (check(TokenKind::KwThrow)) {   // throw je výraz s nejnižší prioritou
+        SourceLoc loc = advance().loc();
+        ExprPtr value;
+        if (!check(TokenKind::Semicolon) && !check(TokenKind::RParen) && !check(TokenKind::Comma) && !check(TokenKind::Colon))
+            value = parseAssignment();
+        return std::make_unique<ThrowExpr>(loc, std::move(value));
+    }
     ExprPtr lhs = parseConditional();
     if (auto op = assignOp(cur().kind)) {
         SourceLoc loc = cur().loc();

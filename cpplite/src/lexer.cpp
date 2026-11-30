@@ -39,6 +39,7 @@ const std::unordered_map<std::string, TokenKind>& keywords() {
         {"this", TokenKind::KwThis},       {"sizeof", TokenKind::KwSizeof},
         {"static", TokenKind::KwStatic},   {"enum", TokenKind::KwEnum},
         {"static_cast", TokenKind::KwStaticCast}, {"explicit", TokenKind::KwExplicit},
+        {"try", TokenKind::KwTry},         {"catch", TokenKind::KwCatch},   {"throw", TokenKind::KwThrow},
     };
     return table;
 }

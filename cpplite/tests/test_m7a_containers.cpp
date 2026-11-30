@@ -75,7 +75,7 @@ TEST_CASE("using namespace std and range-for by reference") {
 TEST_CASE("index out of range is UB, at() reports it clearly") {
     CHECK(runAny("int test() { std::vector<int> v = {1}; return v[5]; }").error == RuntimeErrorKind::Segfault);
     auto r = runAny("int test() { std::vector<int> v = {1}; return v.at(5); }");
-    CHECK(r.error == RuntimeErrorKind::Segfault);
+    CHECK(r.error == RuntimeErrorKind::UncaughtException);   // D-059: at() vyhodí std::out_of_range
     CHECK(r.errors[0].message.find("at") != std::string::npos);
     CHECK(runAny("int test() { std::vector<int> v; v.pop_back(); return 0; }").error == RuntimeErrorKind::Segfault);
 }

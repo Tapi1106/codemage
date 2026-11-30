@@ -21,7 +21,7 @@ enum class TokenKind {
     KwConst, KwIf, KwElse, KwSwitch, KwCase, KwDefault, KwFor, KwWhile, KwDo, KwBreak, KwContinue,
     KwReturn, KwTrue, KwFalse, KwNullptr, KwStruct, KwClass, KwPublic, KwPrivate, KwProtected,
     KwVirtual, KwOverride, KwNew, KwDelete, KwTemplate, KwTypename, KwUsing, KwNamespace,
-    KwOperator, KwThis, KwSizeof, KwStatic, KwEnum, KwStaticCast, KwExplicit,
+    KwOperator, KwThis, KwSizeof, KwStatic, KwEnum, KwStaticCast, KwExplicit, KwTry, KwCatch, KwThrow,
 
     // interpunkce a operátory
     LParen, RParen, LBrace, RBrace, LBracket, RBracket, Semicolon, Comma, Dot, Arrow,

@@ -111,6 +111,7 @@ enum class RuntimeErrorKind {
     InvalidProgram,   // program se nezkompiloval
     Overflow,         // přetečení signed int – v C++ nedefinované chování
     Uninitialized,    // čtení neinicializované proměnné – v C++ nedefinované chování
+    UncaughtException,   // výjimka, kterou nikdo nezachytil (v C++ std::terminate)
 };
 
 // Jeden záznam panelu proměnných: deklarace nebo přiřazení pojmenované proměnné.

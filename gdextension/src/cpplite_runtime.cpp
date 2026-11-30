@@ -53,6 +53,7 @@ const char* errorKindName(cpplite::RuntimeErrorKind k) {
     case K::InvalidProgram: return "invalid_program";
     case K::Overflow: return "overflow";
     case K::Uninitialized: return "uninitialized";
+    case K::UncaughtException: return "uncaught_exception";
     }
     return "unknown";
 }

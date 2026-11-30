@@ -247,6 +247,15 @@
       "note_key": "codex.stl_algorithms.note"
     },
     {
+      "id": "exceptions",
+      "title_key": "codex.exceptions.title",
+      "text_key": "codex.exceptions.text",
+      "example": "struct MaloMany : std::runtime_error {\n    MaloMany() : std::runtime_error(\"málo many\") {}\n};\n\nint sesli(int mana) {\n    if (mana < 10) throw MaloMany();\n    return mana * 2;\n}\n\ntry {\n    sesli(3);\n} catch (const std::exception& e) {\n    std::cout << e.what();   // málo many\n}",
+      "mistake_key": "codex.exceptions.mistake",
+      "quests": [],
+      "note_key": "codex.exceptions.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

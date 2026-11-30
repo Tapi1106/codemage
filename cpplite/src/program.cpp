@@ -163,6 +163,12 @@ int countStmt(const Stmt& s) {
     case StmtKind::Continue: return 1;
     case StmtKind::Empty:
     case StmtKind::Case: return 0;
+    case StmtKind::Try: {
+        const auto& t = static_cast<const TryStmt&>(s);
+        int n = 1 + countStmt(*t.body);
+        for (const auto& h : t.handlers) n += 1 + countStmt(*h.body);
+        return n;
+    }
     case StmtKind::If: {
         const auto& i = static_cast<const IfStmt&>(s);
         return 1 + countExpr(i.cond.get()) + countStmt(*i.then) + (i.otherwise ? countStmt(*i.otherwise) : 0);
