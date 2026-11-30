@@ -6,6 +6,8 @@ extends Node
 signal cast_result(slot: int, result: Dictionary)
 signal message(text: String, kind: String)
 
+const FamiliarActor = preload("res://scripts/systems/familiar_actor.gd")
+
 var player: Node3D
 var queue: ActionQueue
 var cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
@@ -14,6 +16,7 @@ var cast_counter := 0             ## id seslání (bojové výzvy: kolik zabilo 
 var _seed := 12345
 var _pending: Dictionary = {}     ## kouzlo čekající na dokončení času sesílání
 var _cast_timer := 0.0
+var _familiar: Node3D
 
 
 func _ready() -> void:
@@ -63,7 +66,7 @@ func cast_slot(slot: int) -> Dictionary:
 	var host := SpellHost.new(player)
 	spell.runtime.set_host(host.call_api)
 	_seed = (_seed * 1103515245 + 12345) % 2147483647
-	var run: Dictionary = spell.runtime.run("cast", [Entities.id_of(player), Entities.WORLD_ID], {"max_steps": 100000, "seed": _seed})
+	var run: Dictionary = spell.runtime.run("cast", [Entities.id_of(player), Entities.WORLD_ID], {"max_steps": 100000, "seed": _seed, "keep_familiar": true})
 	result.steps = run.steps
 	result.output = host.output
 	for line in host.output:
@@ -102,7 +105,15 @@ func cast_slot(slot: int) -> Dictionary:
 	result.cooldown = cooldowns[slot]
 	player.play_action("cast")
 	Audio.play_sfx("cast")
-	var pending := {"actions": host.actions, "mult": mult, "cast_id": cast_counter}
+	var queued := host.actions
+	if run.has("familiar"):
+		queued = queued.duplicate(true)
+		for action in queued:
+			if action.type == "summon":
+				action.session = run.familiar
+				action.multiplier = mult
+				action.cast_id = cast_counter
+	var pending := {"actions": queued, "mult": mult, "cast_id": cast_counter}
 	var cast_time := float(spec.cast_time)
 	if cast_time > 0.0:
 		player.stun(cast_time)          # rituál: hráč při sesílání stojí
@@ -123,6 +134,22 @@ func _release(p: Dictionary) -> void:
 	player.action_multiplier = p.mult
 	player.current_cast_id = p.cast_id
 	queue.start(p.actions)
+
+
+func summon_familiar(action: Dictionary) -> void:
+	var session: CppLiteRuntime = action.get("session")
+	if session == null or player.is_dead:
+		return
+	if is_instance_valid(_familiar):
+		_familiar.finish()
+	_familiar = FamiliarActor.new()
+	_familiar.session = session
+	_familiar.player = player
+	_familiar.multiplier = float(action.multiplier)
+	_familiar.cast_id = int(action.cast_id)
+	_familiar.position = player.global_position + Vector3(1.0, 0.6, 0.0)
+	_familiar.message.connect(func(line: String, kind: String): message.emit(line, kind))
+	add_child(_familiar)
 
 
 func _fail(result: Dictionary, reason: String, text: String) -> Dictionary:

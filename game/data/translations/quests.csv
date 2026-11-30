@@ -496,6 +496,10 @@ quest.r7_q12.story,"Ilsa útočí kopím přes referenci na obecnou zbraň. Změ
 hint.r7_q12.1,"Kodex: Hackování kouzel, virtual.","Codex: Hacking spells, virtual."
 hint.r7_q12.2,Virtuální volání zavolá metodu skutečného objektu. Jaký objekt vznikne na řádku [EDIT]?,A virtual call runs the real object's method. Which object is created on the [EDIT] line?
 hint.r7_q12.3,Zbran zbran;,Zbran zbran;
+quest.r7_familiar.title,"Sova, která si pamatuje",The owl that remembers
+quest.r7_familiar.story,Hra po přivolání volá update() nad stejnou sovou. Ukázka napodobí první tři volání pomocí metody zapis(). Co se vypíše?,"After summoning, the world calls update() on the same owl. This example imitates the first three calls with zapis(). What is printed?"
+hint.r7_familiar.1,volani je člen objektu. Výchozí hodnota 0 se nastaví při vytvoření sovy.,volani is an object member. Its initial value of 0 is set when the owl is created.
+hint.r7_familiar.2,++volani nejprve zvýší hodnotu o jedna a teprve potom se vypíše.,++volani adds one before the value is printed.
 quest.r7_boss.title,Zkouška: Rytíř Dědičnosti,Trial: The Knight of Inheritance
 quest.r7_boss.story,"Rytíř útočí zděděnými kouzly: úderem přes referenci na předka, pancířem z konstruktoru a ranou, kterou po předkovi přepsal. Rozbij je (F) – rozřízni objekt na předka, postav pancíř jinak, nebo změň přepsanou metodu.","The Knight attacks with inherited spells: a blow through a base reference, armour from a constructor and a strike he overrode. Break them (F) – slice the object to its base, build the armour differently or change the overriding method."
 quest.r8_main.title,Mág na vrcholu Věže,The Mage atop the Tower

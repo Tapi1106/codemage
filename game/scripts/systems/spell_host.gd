@@ -14,6 +14,7 @@ var caster: Node3D             ## hráč (Mage)
 var actions: Array = []        ## [{t, type, args}]
 var output: Array[String] = []
 var time := 0.0
+var familiar: Node3D
 var dry := false               ## suchý běh (odhad typu/many v editoru) – bez živého světa
 
 
@@ -51,6 +52,8 @@ func call_api(fn: String, args: Array) -> Variant:
 			output.append(str(args[0]))
 			return null
 		"wait":
+			if is_instance_valid(familiar):
+				return {"_error": "update() se volá pravidelně. Čas mezi voláními neřiď přes wait()."}
 			var s: float = args[0]
 			if s < 0.0:
 				return {"_error": "wait() nemůže čekat záporný čas"}
@@ -58,6 +61,19 @@ func call_api(fn: String, args: Array) -> Variant:
 			if time > float(Balance.spells.max_duration):
 				return {"_error": "kouzlo je příliš dlouhé (max. %s s)" % str(Balance.spells.max_duration)}
 			return null
+		"World.summon":
+			return _record("summon", [])
+		"Familiar.pos":
+			if is_instance_valid(familiar):
+				return to_vec2(familiar.global_position)
+			return to_vec2(caster.global_position) if is_instance_valid(caster) else Vector2.ZERO
+		"Familiar.shoot":
+			if not dry and not is_instance_valid(familiar):
+				return {"_error": "Pomocník může střílet až ve svém update()."}
+			var dir: Vector2 = args[1]
+			if dir.is_zero_approx():
+				dir = Vector2(0, 1)
+			return _record("familiar_shoot", [int(args[0]), dir.normalized(), clampi(int(args[2]), 0, MAX_POWER)])
 		# --- Mage
 		"Mage.shoot":
 			var power := clampi(int(args[3]), 0, MAX_POWER)
@@ -111,10 +127,11 @@ func call_api(fn: String, args: Array) -> Variant:
 
 
 func _enemies_by_distance() -> Array:
+	var origin: Vector3 = familiar.global_position if is_instance_valid(familiar) else caster.global_position
 	var list: Array = caster.get_tree().get_nodes_in_group("enemies").filter(
-		func(e): return e.is_alive() and e.global_position.distance_to(caster.global_position) < 20.0)
+		func(e): return e.is_alive() and e.global_position.distance_to(origin) < 20.0)
 	list.sort_custom(func(a, b):
-		return a.global_position.distance_squared_to(caster.global_position) < b.global_position.distance_squared_to(caster.global_position))
+		return a.global_position.distance_squared_to(origin) < b.global_position.distance_squared_to(origin))
 	return list
 
 

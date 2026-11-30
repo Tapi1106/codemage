@@ -58,10 +58,11 @@ static func mana_cost(actions: Array, steps: int) -> int:
 	var total := 0.0
 	for a in actions:
 		match a.type:
-			"shoot": total += float(c.shoot_base) + float(c.shoot_per_power) * float(a.args[2])
+			"shoot", "familiar_shoot": total += float(c.shoot_base) + float(c.shoot_per_power) * float(a.args[2])
 			"heal": total += float(a.args[0]) * float(c.heal_factor)
 			"shield": total += float(a.args[0]) * float(a.args[1]) * float(c.shield_factor)
 			"dash": total += float(c.dash)
+			"summon": total += float(c.summon)
 	return int(ceil(total)) + int(ceil(float(steps) / float(Balance.spells.steps_per_mana)))
 
 

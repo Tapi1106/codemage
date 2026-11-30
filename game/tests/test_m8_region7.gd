@@ -70,6 +70,8 @@ func test_region7_full_playthrough() -> void:
 			["castellan", "r7_q11"], ["castellan", "r7_q12"]]:
 		_solve_via_dialog(c, pair[0], pair[1])
 	assert_eq(Quests.state("r7_main"), "ready")
+	_solve_via_dialog(c, "scholar", "r7_familiar")
+	assert_has(GameState.codex, "familiar")
 	assert_true(Knowledge.boss_ready("r7_boss").ok, "třídy, dědičnost a virtual jsou zvládnuté")
 	c.dialog.start("castellan", "npc_ada")
 	c.dialog.choose(0)

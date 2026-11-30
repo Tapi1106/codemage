@@ -13,6 +13,23 @@ def build(quest, tr) -> dict:
     def q7(d: dict, *rest):
         return quest({**p7, **d}, *rest)
 
+    sova = """class Sova : public Familiar {
+    int volani = 0;
+public:
+    void update(World& world) override {
+        ++volani;
+        if (volani % 4 != 0) return;
+        Enemy* cil = world.nearestEnemy();
+        if (cil != nullptr)
+            shoot(Element::Arcane, cil->pos() - pos(), 5);
+    }
+};
+
+void cast(Mage& me, World& world) {
+    world.summon(new Sova());
+}
+"""
+
     demo = ("class Rytir {\npublic:\n    Rytir(std::string jmeno, int sila) : jmeno(jmeno), sila(sila) {}   // konstruktor\n"
             "    int utok() const {          // metoda; const = nemění rytíře\n        return sila * 2;\n    }\nprivate:                        // zvenku nepřístupné\n"
             "    std::string jmeno;\n    int sila;\n};\n\nvoid ukazka() {\n    Rytir bors(\"Bors\", 7);     // objekt třídy Rytir\n    Rytir gawain(\"Gawain\", 4);\n"
@@ -279,6 +296,34 @@ def build(quest, tr) -> dict:
              ("Virtuální volání zavolá metodu skutečného objektu. Jaký objekt vznikne na řádku [EDIT]?", "A virtual call runs the real object's method. Which object is created on the [EDIT] line?"),
              ("Zbran zbran;", "Zbran zbran;")]),
         q7({
+            "id": "r7_familiar", "type": "predict_output", "giver": "scholar", "concepts": ["virtual"],
+            "entry": "hadej",
+            "code": """class Sova : public Familiar {
+    int volani = 0;
+public:
+    void zapis() { print(++volani); }
+    void update(World& world) override { zapis(); }
+};
+
+void hadej() {
+    Sova sova;
+    sova.zapis();
+    sova.zapis();
+    sova.zapis();
+}
+""",
+            "choices": ["1\n2\n3", "1\n1\n1", "0\n1\n2", "3\n3\n3"],
+            "prerequisites": ["r7_q10"],
+            "solution": "1\n2\n3",
+            "rewards": {"xp": 35, "unlocks": ["codex:familiar"]},
+        }, ("Sova, která si pamatuje", "The owl that remembers"),
+            ("Hra po přivolání volá update() nad stejnou sovou. Ukázka napodobí první tři volání pomocí metody zapis(). Co se vypíše?",
+             "After summoning, the world calls update() on the same owl. This example imitates the first three calls with zapis(). What is printed?"),
+            [("volani je člen objektu. Výchozí hodnota 0 se nastaví při vytvoření sovy.",
+              "volani is an object member. Its initial value of 0 is set when the owl is created."),
+             ("++volani nejprve zvýší hodnotu o jedna a teprve potom se vypíše.",
+              "++volani adds one before the value is printed.")]),
+        q7({
             "id": "r7_boss", "type": "boss", "giver": "castellan", "main": True, "boss_id": "inheritance_knight",
             "rewards": {"xp": 420, "gold": 180, "unlocks": ["phase:8"], "items": [{"slot": "helmet", "tier": "rare"}]},
         }, ("Zkouška: Rytíř Dědičnosti", "Trial: The Knight of Inheritance"),
@@ -288,6 +333,15 @@ def build(quest, tr) -> dict:
     ]
 
     codex = [
+        {"id": "familiar", "title": ("Přivolaní pomocníci", "Summoned familiars"),
+         "text": ("Od Citadely Tříd můžeš odvodit vlastní třídu z Familiar. Přepiš void update(World& world) pomocí override. Hra za 15 sekund zavolá update() šedesátkrát nad stejným objektem, takže si jeho členy pamatují stav.",
+                  "From the Citadel of Classes you can derive a class from Familiar. Override void update(World& world). The game calls update() sixty times over 15 seconds on the same object, so its members retain state."),
+         "example": sova,
+         "mistake": ("Předat world.summon adresu lokální proměnné nebo pomocníka po přivolání smazat. Předej objekt vytvořený přes new a jeho úklid převezme svět.",
+                     "Passing the address of a local variable to world.summon or deleting the familiar after summoning. Pass an object made with new and the world takes ownership."),
+         "note": ("Další seslání nahradí předchozího pomocníka. Jeho akce spotřebovávají tvou manu. Celý příklad můžeš zkopírovat do slotu v grimoáru.",
+                  "A new summon replaces your previous familiar. Its actions consume your mana. Copy the full example into a grimoire slot to try it.")},
+
         {"id": "classes", "title": ("Třídy a objekty", "Classes and objects"),
          "text": ("Třída (class) nebo struktura (struct) je vlastní typ, který spojí data (členy) a chování (metody). Objekt je konkrétní hodnota toho typu: Rytir bors(\"Bors\", 7);. Metody se volají přes tečku: bors.utok(), uvnitř metody jsou členy vidět přímo. Rozdíl mezi struct a class je jen výchozí přístup: u struct je vše public, u class private. Přiřazení objektu (Kun b = a;) vytvoří samostatnou kopii.",
                   "A class or struct is your own type joining data (members) and behaviour (methods). An object is a concrete value of that type: Rytir bors(\"Bors\", 7);. Methods are called with a dot: bors.utok(); inside a method members are visible directly. struct vs class differs only in default access: struct is public, class private. Assigning an object (Kun b = a;) makes an independent copy."),

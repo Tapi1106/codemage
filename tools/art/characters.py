@@ -442,11 +442,37 @@ LOOKS: dict[str, Look] = {
 }
 
 
+def build_familiar() -> str:
+    frames = []
+    for wing_y, body_y in ((7, 0), (12, 1), (18, 2)):
+        img = blank(32, 32)
+        d = ImageDraw.Draw(img)
+        for side in (-1, 1):
+            d.polygon([(16, 13 + body_y), (16 + side * 13, wing_y),
+                       (16 + side * 10, wing_y + 7), (16 + side * 5, 23 + body_y)], fill=c("violet"))
+            d.line([(16 + side * 11, wing_y + 2), (16 + side * 5, 16 + body_y)], fill=c("orchid"), width=2)
+        d.polygon([(11, 19 + body_y), (20, 19 + body_y), (17, 26 + body_y),
+                   (14, 26 + body_y)], fill=c("plum"))
+        d.ellipse((9, 8 + body_y, 22, 23 + body_y), fill=c("dusk"))
+        d.polygon([(9, 12 + body_y), (9, 6 + body_y), (14, 10 + body_y)], fill=c("dusk"))
+        d.polygon([(22, 12 + body_y), (22, 6 + body_y), (17, 10 + body_y)], fill=c("dusk"))
+        d.ellipse((10, 11 + body_y, 16, 17 + body_y), fill=c("mist"))
+        d.ellipse((15, 11 + body_y, 21, 17 + body_y), fill=c("mist"))
+        d.rectangle((12, 13 + body_y, 13, 14 + body_y), fill=c("black"))
+        d.rectangle((18, 13 + body_y, 19, 14 + body_y), fill=c("black"))
+        d.polygon([(14, 16 + body_y), (17, 16 + body_y), (15, 20 + body_y)], fill=c("amber"))
+        frames.append(outline(img, "black"))
+    path = "sprites/characters/familiar_owl.png"
+    sheet([frames]).save(out(path))
+    return path
+
+
 def build_all() -> list[str]:
     built = []
     for name, look in LOOKS.items():
         build_character(name, look)
         built.append(f"sprites/characters/{name}.png")
+    built.append(build_familiar())
     return built
 
 

@@ -61,6 +61,7 @@ struct RunLimits {
     bool trace = false;         // zaznamenávat hodnoty proměnných (panel proměnných v editoru)
     int maxTrace = 500;         // max. počet záznamů
     std::string input;          // standardní vstup pro std::cin (čísla a slova oddělená mezerami)
+    bool keepFamiliar = false;  // živé seslání může převzít přivolaného pomocníka
     bool traceStatements = false;  // při trace zaznamená i vstup do prováděného příkazu
 };
 
@@ -138,6 +139,8 @@ struct RunStats {
     int recursiveActions = 0;          // akce provedené uvnitř rekurze (hloubka ≥ 2)
 };
 
+class FamiliarSession;
+
 struct RunResult {
     Value returnValue;
     std::vector<Diagnostic> errors;
@@ -149,8 +152,17 @@ struct RunResult {
     RunStats stats;
     std::vector<TraceEntry> trace;
     bool traceTruncated = false;
+    std::shared_ptr<FamiliarSession> familiar;
 
     bool ok() const { return error == RuntimeErrorKind::None; }
+};
+
+// Jeden pomocník a jeho paměť. Hostitel nastaví délku života a periodu volání.
+class FamiliarSession {
+public:
+    virtual ~FamiliarSession() = default;
+    virtual RunResult update(HostApi& host) = 0;
+    virtual RunResult finish(HostApi& host) = 0;
 };
 
 RunResult run(const Program& program, const std::string& entry, std::vector<Value> args,

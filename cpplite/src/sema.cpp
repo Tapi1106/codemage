@@ -1072,6 +1072,7 @@ void Analyzer::run() {
     if (prog_.unit->usesContainers) registerStdContainers();
     if (prog_.unit->usesExceptions) registerStdExceptions();
     for (auto& s : prog_.unit->structs) registerRecord(*s);
+    if (TypeRef familiar = t_.findNamed("Familiar")) installFamiliarApi(t_, prog_.api, familiar);
     attachOutOfClassMethods();
     for (auto& s : prog_.unit->structs) registerMethods(*s);
     for (auto& s : prog_.unit->structs) finishRecordCtors(*s);
@@ -3573,7 +3574,12 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
                 return t_.error();
             }
             if (best->needsStrings) require(Feature::Strings, c.loc);
-            if (best->name.rfind("std::", 0) != 0) requireScroll(best->name, c.loc);
+            if (best->libraryOnly) {
+                if (!ctx_ || !ctx_->fn || !ctx_->fn->isLibrary) {
+                    error(c.loc, "unknown_function", {"Neznámá funkce " + name, "Unknown function " + name});
+                    return t_.error();
+                }
+            } else if (best->name.rfind("std::", 0) != 0) requireScroll(best->name, c.loc);
             if (best->variadic) {
                 for (auto& a : c.args)
                     if (a->type && a->type->kind == Type::Kind::Void)

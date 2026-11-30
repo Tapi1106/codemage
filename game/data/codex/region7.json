@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "familiar",
+      "title_key": "codex.familiar.title",
+      "text_key": "codex.familiar.text",
+      "example": "class Sova : public Familiar {\n    int volani = 0;\npublic:\n    void update(World& world) override {\n        ++volani;\n        if (volani % 4 != 0) return;\n        Enemy* cil = world.nearestEnemy();\n        if (cil != nullptr)\n            shoot(Element::Arcane, cil->pos() - pos(), 5);\n    }\n};\n\nvoid cast(Mage& me, World& world) {\n    world.summon(new Sova());\n}\n",
+      "mistake_key": "codex.familiar.mistake",
+      "quests": [],
+      "note_key": "codex.familiar.note"
+    },
+    {
       "id": "virtual",
       "title_key": "codex.virtual.title",
       "text_key": "codex.virtual.text",
@@ -9,7 +18,8 @@
       "quests": [
         "r7_q08",
         "r7_q09",
-        "r7_q12"
+        "r7_q12",
+        "r7_familiar"
       ]
     },
     {

@@ -704,3 +704,8 @@ PLAN §3 přepsán.
 - Každá hudební stopa má na začátku a konci 12ms náběh nebo doběh, aby na hranici smyčky nevznikl skok mezi vzorky.
 - Spuštění balíků po úpravách ověřuje přiloženou release knihovnu a čtení zabalených dat. Vyhodnocení poslechem je součástí ručního playtestu.
 - Měření zatížení používá vykreslené snímky v aréně Lavinového Golema se stejným nastavením jako předchozí měření, tentokrát při opakovaném sesílání. Výsledek platí pro místní hardware.
+
+## D-100 – M9: familiárové v Citadele Tříd · 2026-11-30 · přijato
+- Od fáze 7 je přístupný `Familiar` s virtuálním `update(World&)`. `World.summon` přebírá jediný objekt z `new` v jednom seslání. Třída může používat vlastní pole a metody. Kompilátorem sestavený program a simulovaná paměť zůstávají u pomocníka, i když hráč zdroj kouzla mezitím změní.
+- Hráč má jednoho aktivního pomocníka s animovaným spritem sovy. Další přivolání ho nahradí. Pomocník zůstává poblíž místa přivolání a během 15 s má 60 aktualizací po 0,25 s herního času. Každá má limit 2 000 kroků. Při uplynutí času, nahrazení nebo opuštění scény se spustí destruktor. Běhová chyba pomocníka ukončí a uvolní paměť jeho interpretu.
+- Vyvolání stojí 10 many plus běžná cena kroků seslání. Akce pomocníka mají stejné ceny jako akce hráče. Čas aktualizací řídí hra, `wait()` v nich tedy vyvolá diagnostiku. Exportovaný C++ grimoár přebírá vlastnictví pomocí `std::unique_ptr` a vypíše přivolání do konzole.

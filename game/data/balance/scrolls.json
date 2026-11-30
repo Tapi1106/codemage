@@ -6,6 +6,6 @@
     "3": ["wait", "Mage.shield", "World.time"],
     "4": ["World.distance"],
     "5": ["World.enemies", "Mage.dash"],
-    "6": [], "7": [], "8": []
+    "6": [], "7": ["World.summon"], "8": []
   }
 }

@@ -3,7 +3,7 @@
   "max_duration": 3.0,
   "steps_per_mana": 100,
   "cooldown_per_100_steps": 0.1,
-  "costs": {"shoot_base": 2, "shoot_per_power": 1, "heal_factor": 0.5, "shield_factor": 0.5, "dash": 5},
+  "costs": {"shoot_base": 2, "shoot_per_power": 1, "heal_factor": 0.5, "shield_factor": 0.5, "dash": 5, "summon": 10},
   "type_rank": ["reflex", "ritual", "grand_ritual", "ancient"],
   "types": {
     "reflex":       {"mult": 1.0, "cooldown": 0.5,  "max_actions": 3,  "cast_time": 0.0, "per_fight": -1, "min_phase": 1, "name_cs": "Reflex", "name_en": "Reflex"},

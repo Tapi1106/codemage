@@ -11,6 +11,7 @@ const API_HEADER := """// codemage_api.hpp – náhrada herního API CodeMage pr
 #pragma once
 #include <cmath>
 #include <iostream>
+#include <memory>
 #include <random>
 #include <string>
 
@@ -52,8 +53,24 @@ struct Enemy {
     bool isBoss() const { return false; }
 };
 
+struct World;
+
+struct Familiar {
+    virtual ~Familiar() = default;
+    virtual void update(World& world) = 0;
+    Vec2 pos() const { return {1, 0}; }
+    void shoot(Element e, Vec2 dir, int power) {
+        std::cout << "familiar.shoot " << elementName(e) << " " << dir << " sila " << power << "\\n";
+    }
+};
+
 struct World {
     Enemy dummy;
+    std::unique_ptr<Familiar> familiar;
+    void summon(Familiar* helper) {
+        familiar.reset(helper);
+        std::cout << "summon\\n";
+    }
     Enemy* nearestEnemy() { return &dummy; }
     double distance(Vec2 a, Vec2 b) const { return (a - b).length(); }
     double time() const { return 0.0; }

@@ -22,6 +22,7 @@ class CppLiteRuntime : public godot::RefCounted {
 public:
     godot::Dictionary compile(const godot::String& source, const godot::Dictionary& flags, const godot::String& language);
     godot::Dictionary run(const godot::String& entry, const godot::Array& args, const godot::Dictionary& limits);
+    godot::Dictionary familiar_step(const godot::Callable& host, bool finish);
     void set_host(const godot::Callable& host);
     godot::Callable get_host() const { return host_; }
 
@@ -42,6 +43,7 @@ protected:
 
 private:
     cpplite::Program program_;
+    std::shared_ptr<cpplite::FamiliarSession> familiar_;
     bool compiled_ = false;
     godot::Callable host_;
 };

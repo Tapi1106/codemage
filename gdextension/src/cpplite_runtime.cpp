@@ -2,6 +2,7 @@
 
 #include "variant_convert.hpp"
 
+#include <godot_cpp/classes/ref.hpp>
 #include <godot_cpp/core/class_db.hpp>
 
 using namespace godot;
@@ -100,6 +101,7 @@ Dictionary flagsToDictionary(const cpplite::FeatureFlags& f) {
 } // namespace
 
 void CppLiteRuntime::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("familiar_step", "host", "finish"), &CppLiteRuntime::familiar_step);
     ClassDB::bind_method(D_METHOD("compile", "source", "flags", "language"), &CppLiteRuntime::compile,
                          DEFVAL(Dictionary()), DEFVAL("cs"));
     ClassDB::bind_method(D_METHOD("run", "entry", "args", "limits"), &CppLiteRuntime::run, DEFVAL(Array()),
@@ -141,6 +143,7 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
     if (limits.has("seed")) lim.seed = static_cast<uint64_t>(static_cast<int64_t>(limits["seed"]));
     if (limits.has("trace")) lim.trace = limits["trace"];
     if (limits.has("trace_statements")) lim.traceStatements = limits["trace_statements"];
+    if (limits.has("keep_familiar")) lim.keepFamiliar = limits["keep_familiar"];
     if (limits.has("max_trace")) lim.maxTrace = limits["max_trace"];
     if (limits.has("input")) lim.input = toStd(limits["input"]);
 
@@ -163,6 +166,12 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
     result["output"] = toGodot(r.output);
     result["ref_args"] = refs;
     result["leaked_blocks"] = r.leakedBlocks;
+    if (r.familiar) {
+        Ref<CppLiteRuntime> helper;
+        helper.instantiate();
+        helper->familiar_ = std::move(r.familiar);
+        result["familiar"] = helper;
+    }
     Dictionary stats;
     stats["actions"] = r.stats.actions;
     stats["loop_iterations"] = r.stats.maxProductiveIterations;
@@ -188,6 +197,23 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
         result["trace"] = trace;
         result["trace_truncated"] = r.traceTruncated;
     }
+    return result;
+}
+
+Dictionary CppLiteRuntime::familiar_step(const Callable& callback, bool finish) {
+    Dictionary result;
+    if (!familiar_) {
+        result["ok"] = false;
+        result["errors"] = Array();
+        return result;
+    }
+    CallableHost host(callback);
+    auto run = finish ? familiar_->finish(host) : familiar_->update(host);
+    if (finish || !run.ok()) familiar_.reset();
+    Array errors;
+    for (const auto& error : run.errors) errors.push_back(diagnosticToDictionary(error));
+    result["ok"] = run.ok();
+    result["errors"] = errors;
     return result;
 }
 

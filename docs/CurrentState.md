@@ -63,7 +63,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-098:** Okno úkolu se přizpůsobí velikosti okna. Prázdná diagnostika nezabírá místo v editoru. Krokování ověřeno graficky při 1280 × 720.
 - **D-099:** Hudební smyčky začínají a končí nulovým vzorkem. Orientační měření arény Lavinového Golema při 1280 × 720 má na místním RX 7800 XT p95 pod 1 ms.
 - **Testy M9 na Windows:** cpplite 411/411, GUT 258 úspěšných a jeden přeskočený test nativního sanitizeru, který místní MinGW nepodporuje. Celý GUT zopakován po D-099. [CI pro `92bf397`](https://github.com/Tapi1106/codemage/actions/runs/46500759523) prošla na Linuxu i Windows.
-- **Další krok:** dokončit familiáry po schválení změny životního cyklu interpretu. M9 uzavřít ručním playtestem výuky, přístupnosti, fyzického gamepadu, vyvážení a hudby. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
+- **D-100:** Citadela Tříd odemyká přivolávání pomocníků. Kód dědí z `Familiar`, hra volá virtuální `update(World&)` čtyřikrát za sekundu po dobu 15 s a každé volání pracuje se stavem téhož objektu. Vedlejší úkol od učence a Kodex ukazují, jak sova používá členskou proměnnou.
+- **Další krok:** M9 uzavřít ručním playtestem výuky, přístupnosti, fyzického gamepadu, vyvážení a hudby. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo
@@ -105,4 +106,3 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Ruční playtest DESIGN změn (vyvážení je ověřené simulací) včetně krokování kódu.
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Ruční ověření fyzického gamepadu
-- Familiárové (§3.6).

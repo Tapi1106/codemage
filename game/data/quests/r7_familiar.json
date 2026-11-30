@@ -1,0 +1,40 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_familiar",
+  "type": "predict_output",
+  "giver": "scholar",
+  "concepts": [
+    "virtual"
+  ],
+  "entry": "hadej",
+  "code": "class Sova : public Familiar {\n    int volani = 0;\npublic:\n    void zapis() { print(++volani); }\n    void update(World& world) override { zapis(); }\n};\n\nvoid hadej() {\n    Sova sova;\n    sova.zapis();\n    sova.zapis();\n    sova.zapis();\n}\n",
+  "choices": [
+    "1\n2\n3",
+    "1\n1\n1",
+    "0\n1\n2",
+    "3\n3\n3"
+  ],
+  "prerequisites": [
+    "r7_q10"
+  ],
+  "solution": "1\n2\n3",
+  "rewards": {
+    "xp": 35,
+    "unlocks": [
+      "codex:familiar"
+    ]
+  },
+  "title_key": "quest.r7_familiar.title",
+  "story_key": "quest.r7_familiar.story",
+  "hints": [
+    "hint.r7_familiar.1",
+    "hint.r7_familiar.2"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -316,6 +316,8 @@ func perform_action(a: Dictionary) -> void:
 	if is_dead:
 		return
 	match a.type:
+		"summon":
+			caster.summon_familiar(a)
 		"shoot":
 			var dir2: Vector2 = a.args[1]
 			var power := int(round(float(a.args[2]) * action_multiplier))

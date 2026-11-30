@@ -6,7 +6,7 @@ namespace cpplite::detail {
 
 const std::set<std::string>& standardTypeNames() {
     static const std::set<std::string> names = {"Vec2",  "Spell", "Damage", "Element", "Event", "Stats",
-                                                "Mage",  "World", "Enemy",  "Target"};
+                                                "Mage",  "World", "Enemy",  "Target", "Familiar"};
     return names;
 }
 
@@ -49,6 +49,7 @@ StandardApi installStandardApi(TypeTable& t) {
     auto target = hostClass("Target");
     HostClassInfo* mageInfo = mage.get();
     HostClassInfo* worldInfo = world.get();
+    api.worldInfo = worldInfo;
     HostClassInfo* enemyInfo = enemy.get();
     HostClassInfo* targetInfo = target.get();
     api.mage = t.addHostClass(std::move(mage));
@@ -206,6 +207,24 @@ StandardApi installStandardApi(TypeTable& t) {
         api.functions.push_back(ts);
     }
     return api;
+}
+
+void installFamiliarApi(TypeTable& types, StandardApi& api, const TypeRef& familiar) {
+    api.worldInfo->methods.push_back(NativeMethod{"summon", types.voidType(), {types.pointerTo(familiar)},
+                                         "World.summon", static_cast<int>(NativeId::WorldSummon)});
+    BuiltinFunction pos;
+    pos.name = "__codemage_familiar_pos";
+    pos.ret = api.vec2;
+    pos.hostName = "Familiar.pos";
+    pos.libraryOnly = true;
+    api.functions.push_back(std::move(pos));
+    BuiltinFunction shoot;
+    shoot.name = "__codemage_familiar_shoot";
+    shoot.ret = types.voidType();
+    shoot.params = {api.element, api.vec2, types.intType()};
+    shoot.hostName = "Familiar.shoot";
+    shoot.libraryOnly = true;
+    api.functions.push_back(std::move(shoot));
 }
 
 } // namespace cpplite::detail

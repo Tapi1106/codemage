@@ -53,6 +53,47 @@ func test_acceptance_loop_spell_kills_enemy() -> void:
 	assert_false(is_instance_valid(e) and e.is_alive(), "nepřítel zemřel (HP před: %d)" % hp_before)
 
 
+
+func test_familiar_lives_for_60_updates_and_fires_from_its_position() -> void:
+	GameState.language_phase = 7
+	GameState.wand_tier = "mythic"
+	GameState.set_spell(0, "Sova", """class Sova : public Familiar {
+    int volani = 0;
+public:
+    void update(World& world) override {
+        if (++volani == 2) shoot(Element::Arcane, Vec2(1, 0), 5);
+        if (volani == 60) print(60);
+    }
+    ~Sova() { print(99); }
+};
+void cast(Mage& me, World& world) { world.summon(new Sova()); }
+""")
+	assert_true(GameState.grimoire[0].ok, str(GameState.grimoire[0].diagnostics))
+	var result: Dictionary = game.player.caster.cast_slot(0)
+	assert_true(result.ok, str(result))
+	var helper: Node3D = game.player.caster._familiar
+	assert_not_null(helper)
+	if helper == null:
+		return
+	helper.set_process(false)
+	var messages: Array[String] = []
+	helper.message.connect(func(line: String, _kind: String): messages.append(line))
+	var mana: float = game.player.mana
+	helper._process(0.25)
+	assert_eq(game.player.mana, mana)
+	helper._process(0.25)
+	assert_eq(game.player.mana, mana - 7.0)
+	var shots: Array = game.root3d.get_children().filter(func(node): return node is Projectile)
+	assert_eq(shots.size(), 1)
+	if shots.size() == 1:
+		assert_eq(shots[0].global_position, helper.global_position)
+	assert_not_null(helper.session)
+	helper._process(14.5)
+	assert_eq(messages, ["60", "99"])
+	assert_null(helper.session)
+	assert_true(helper.is_queued_for_deletion())
+
+
 func test_mana_is_charged_for_actions_and_steps() -> void:
 	_near_first_enemy()
 	GameState.set_spell(2, "Salva", LOOP_SPELL)

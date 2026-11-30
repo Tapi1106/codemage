@@ -29,6 +29,7 @@ enum class NativeId {
     Vec2Dot,
     Vec2Rotate,
     WorldDistance,
+    WorldSummon,
 };
 
 struct BuiltinFunction {
@@ -38,16 +39,19 @@ struct BuiltinFunction {
     bool variadic = false;
     BuiltinId id = BuiltinId::Host;
     std::string hostName;       // pro BuiltinId::Host
+    bool libraryOnly = false;
     bool needsStrings = false;  // std::to_string
 };
 
 struct StandardApi {
     std::vector<BuiltinFunction> functions;
+    HostClassInfo* worldInfo = nullptr;
     TypeRef vec2, spell, damage, element, event, mage, world, enemy, target, stats;
 };
 
 // Zaregistruje vestavěné typy do tabulky typů a vrátí popis API.
 StandardApi installStandardApi(TypeTable& types);
+void installFamiliarApi(TypeTable& types, StandardApi& api, const TypeRef& familiar);
 
 // Jména typů z API – parser je potřebuje, aby poznal deklarace.
 const std::set<std::string>& standardTypeNames();

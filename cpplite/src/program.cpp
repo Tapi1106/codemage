@@ -39,6 +39,24 @@ Program Program::compile(const std::string& source, const FeatureFlags& flags, s
 
     std::vector<Diagnostic> diags;
     prog->unit = parseSource(source, language, diags, standardTypeNames());
+    if (flags.classes && (source.find("Familiar") != std::string::npos || source.find("summon") != std::string::npos)) {
+        auto prelude = parseSource(R"(
+class Familiar {
+public:
+    virtual ~Familiar() = default;
+    virtual void update(World& world) = 0;
+    Vec2 pos() const { return __codemage_familiar_pos(); }
+    void shoot(Element element, Vec2 direction, int power) {
+        __codemage_familiar_shoot(element, direction, power);
+    }
+};
+)", language, diags, standardTypeNames());
+        if (!prelude->structs.empty()) {
+            auto base = std::move(prelude->structs.front());
+            for (auto& m : base->methods) m->isLibrary = true;
+            prog->unit->structs.insert(prog->unit->structs.begin(), std::move(base));
+        }
+    }
     bool parseOk = std::none_of(diags.begin(), diags.end(), [](const Diagnostic& d) { return d.severity == Severity::Error; });
     if (parseOk) {
         analyze(*prog, diags);
@@ -83,7 +101,7 @@ RunResult run(const Program& program, const std::string& entry, std::vector<Valu
         r.errors.push_back(d);
         return r;
     }
-    return execute(*program.impl(), entry, std::move(args), host, limits);
+    return execute(program, entry, std::move(args), host, limits);
 }
 
 // ---------------------------------------------------------------- počítání příkazů

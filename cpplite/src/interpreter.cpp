@@ -224,12 +224,17 @@ private:
 
 // ================================================================ interpret
 
-class Interpreter {
+class Interpreter : public FamiliarSession {
 public:
-    Interpreter(const CompiledProgram& prog, HostApi& host, const RunLimits& limits)
-        : prog_(prog), host_(host), limits_(limits), memory_(limits.maxHeapBlocks), rng_(limits.seed) {}
+    Interpreter(const Program& program, HostApi& host, const RunLimits& limits)
+        : program_(program), prog_(*program_.impl()), host_(&host), limits_(limits),
+          memory_(limits.maxHeapBlocks), rng_(limits.seed) {}
 
     RunResult run(const std::string& entry, std::vector<Value> args);
+    RunResult update(HostApi& host) override { return invokeFamiliar(host, false); }
+    RunResult finish(HostApi& host) override { return invokeFamiliar(host, true); }
+    bool hasFamiliar() const { return !familiar_.isNull(); }
+    void detachHost() { host_ = nullptr; }
 
 private:
     enum class Flow { Normal, Break, Continue, Return };
@@ -519,8 +524,16 @@ private:
     Value callHost(const std::string& name, std::vector<Value> args, const TypeRef& ret, SourceLoc loc);
     std::string format(const Value& v) const;
 
+    Program program_;
     const CompiledProgram& prog_;
-    HostApi& host_;
+    HostApi* host_;
+    Address familiar_;
+    bool allowSummon_ = true;
+    Value familiarWorld_;
+    void summon(const Value& object, const Value& world, SourceLoc loc);
+    void destroyFamiliar(SourceLoc loc);
+    void destroyGlobals(SourceLoc loc);
+    RunResult invokeFamiliar(HostApi& host, bool finalize);
     RunLimits limits_;
     Memory memory_;
     Rng rng_;
@@ -1892,7 +1905,7 @@ Value Interpreter::callHost(const std::string& name, std::vector<Value> args, co
         if (recursionNest_ > 0) ++stats_.recursiveActions;
     }
     try {
-        result = host_.call(name, args);
+        result = host_->call(name, args);
     } catch (const HostError& e) {
         fail(RuntimeErrorKind::HostFailure, loc, {std::string("chyba hry: ") + e.what(), std::string("game error: ") + e.what()});
     } catch (const std::exception& e) {
@@ -2340,7 +2353,7 @@ Value Interpreter::evalUserMethod(const CallExpr& c) {
 const FunctionDecl* Interpreter::finalOverrider(const FunctionDecl& fn, const Address& self, SourceLoc loc) {
     const StructInfo* dyn = nullptr;
     if (!destroying_.empty() && destroying_.back().object == self) dyn = destroying_.back().cls;
-    else if (frame().fn && frame().fn->isConstructor && frame().self == self) dyn = frame().fn->owner;
+    else if (!frames_.empty() && frame().fn && frame().fn->isConstructor && frame().self == self) dyn = frame().fn->owner;
     else dyn = recordOf(memory_.resolve(self, loc));
     for (const StructInfo* level = dyn; level; level = level->base)
         for (const FunctionDecl* m : level->methods) {
@@ -2672,6 +2685,8 @@ void Interpreter::evalDelete(const DeleteExpr& d) {
         fail(RuntimeErrorKind::Segfault, d.loc, {"Segfault! delete už uvolněné paměti (dvojité delete / dangling pointer)",
                                                  "Segfault! delete of already freed memory (double delete / dangling pointer)"},
              {"Po delete nastav ukazatel na nullptr, ať ho omylem nepoužiješ znovu.", "Set the pointer to nullptr after delete."});
+    if (a.block == familiar_.block && a.generation == familiar_.generation)
+        fail(RuntimeErrorKind::Segfault, d.loc, {"Pomocníka už vlastní svět.", "The world already owns this familiar."});
     if (memory_.block(a.block).smart)
         fail(RuntimeErrorKind::Segfault, d.loc, {"tuhle paměť vlastní chytrý ukazatel – uvolní ji sám, delete je chyba (dvojité uvolnění)",
                                                  "this memory is owned by a smart pointer – it frees it itself, delete is a double free"},
@@ -2787,6 +2802,9 @@ Value Interpreter::evalMethod(const CallExpr& c) {
             double x = obj.elements()[0].asDouble(), y = obj.elements()[1].asDouble();
             return Value::vec2(x * std::cos(a) - y * std::sin(a), x * std::sin(a) + y * std::cos(a));
         }
+        case NativeId::WorldSummon:
+            summon(args[0], obj, c.loc);
+            return Value();
         case NativeId::WorldDistance:
             return Value::fromDouble(std::hypot(args[0].elements()[0].asDouble() - args[1].elements()[0].asDouble(),
                                                 args[0].elements()[1].asDouble() - args[1].elements()[1].asDouble()));
@@ -2859,6 +2877,95 @@ Value Interpreter::evalBuiltin(const CallExpr& c) {
     return Value();
 }
 
+void Interpreter::summon(const Value& object, const Value& world, SourceLoc loc) {
+    if (!allowSummon_ || hasFamiliar())
+        fail(RuntimeErrorKind::HostFailure, loc, {"Jedno seslání může přivolat jednoho pomocníka.", "One cast can summon one familiar."});
+    if (object.kind() != Value::Kind::Pointer || !memory_.isLive(object.address()) ||
+        !object.address().path.empty() || !memory_.isHeap(object.address().block) ||
+        memory_.isArrayAlloc(object.address().block) || memory_.block(object.address().block).smart)
+        fail(RuntimeErrorKind::HostFailure, loc,
+             {"Pomocník musí být samostatný objekt z new.", "A familiar must be an individual object allocated with new."});
+    const auto base = prog_.types.findNamed("Familiar");
+    const auto* type = recordOf(memory_.resolve(object.address(), loc));
+    while (type && type != base->structInfo) type = type->base;
+    if (!type)
+        fail(RuntimeErrorKind::HostFailure, loc,
+             {"Objekt musí dědit z Familiar.", "The object must derive from Familiar."});
+    familiar_ = object.address();
+    familiarWorld_ = world;
+    callHost("World.summon", {world}, nullptr, loc);
+}
+
+void Interpreter::destroyFamiliar(SourceLoc loc) {
+    if (!hasFamiliar()) return;
+    Address self = familiar_;
+    destroyAt(self, loc);
+    Value value = memory_.resolve(self, loc);
+    memory_.release(self.block);
+    releaseValue(value);
+    familiar_ = {};
+}
+
+void Interpreter::destroyGlobals(SourceLoc loc) {
+    if (lifecycle_) {
+        frames_.emplace_back();
+        for (size_t i = globals_.size(); i-- > 0;)
+            if (memory_.isLive(globals_[i])) destroyAt(globals_[i], loc);
+        frames_.pop_back();
+    }
+    for (const Address& address : globals_) {
+        if (!memory_.isLive(address)) continue;
+        Value value = memory_.resolve(address, loc);
+        memory_.release(address.block);
+        releaseValue(value);
+    }
+    globals_.clear();
+}
+
+RunResult Interpreter::invokeFamiliar(HostApi& host, bool finalize) {
+    RunResult result;
+    if (!hasFamiliar()) {
+        result.error = RuntimeErrorKind::BadEntry;
+        return result;
+    }
+    const SourceLoc loc{1, 1, 1};
+    host_ = &host;
+    steps_ = 0;
+    stats_ = {};
+    limits_.maxSteps = 2000;
+    limits_.trace = false;
+    output_.clear();
+    try {
+        if (finalize) {
+            destroyFamiliar(loc);
+            destroyGlobals(loc);
+        } else {
+            const auto base = prog_.types.findNamed("Familiar");
+            for (const auto* method : base->structInfo->methods) {
+                if (method->name != "update") continue;
+                callUser(*finalOverrider(*method, familiar_, loc), {familiarWorld_}, {}, loc, &familiar_);
+                break;
+            }
+        }
+        consumeTokens(0);
+    } catch (const RuntimeError& e) {
+        result.error = e.kind;
+        result.errors.push_back(makeDiagnostic(prog_.language, e.loc, "runtime", e.message, e.hint));
+        familiar_ = {};
+    } catch (const ThrownException& e) {
+        result.error = RuntimeErrorKind::UncaughtException;
+        result.errors.push_back(makeDiagnostic(prog_.language, e.loc, "runtime",
+            {"Nezachycená výjimka pomocníka.", "Uncaught exception in familiar."}, {}));
+        familiar_ = {};
+    }
+    detachHost();
+    result.stepsUsed = steps_;
+    result.stats = stats_;
+    result.output = output_;
+    result.leakedBlocks = memory_.liveHeapBlocks();
+    return result;
+}
+
 // ================================================================ vstup
 
 RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
@@ -2907,15 +3014,14 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
         result.refArgs.resize(fn->params.size());
         for (size_t i = 0; i < fn->params.size(); ++i)
             result.refArgs[i] = refs[i].isNull() ? values[i] : load(refs[i], fn->loc);
-        // konec programu: dočasné hodnoty a globální proměnné zanikají (destruktory chytrých ukazatelů)
+        allowSummon_ = false;
         consumeTokens(0);
-        if (lifecycle_) {   // globální objekty zanikají v opačném pořadí, než vznikly
-            frames_.emplace_back();
-            for (size_t i = globals_.size(); i-- > 0;) destroyAt(globals_[i], fn->loc);
-            frames_.pop_back();
+        for (const Address& ref : refs)
+            if (memory_.isLive(ref)) memory_.release(ref.block);
+        if (!limits_.keepFamiliar || !hasFamiliar()) {
+            destroyFamiliar(fn->loc);
+            destroyGlobals(fn->loc);
         }
-        for (const Address& g : globals_)
-            if (memory_.isLive(g)) releaseValue(memory_.resolve(g, {}));
     } catch (const RuntimeError& e) {
         addError(e.kind, e.loc, e.message, e.hint);
     } catch (const ThrownException& ex) {
@@ -3014,10 +3120,17 @@ Value convertValue(const Value& v, const TypeRef& to) {
     }
 }
 
-RunResult execute(const CompiledProgram& program, const std::string& entry, std::vector<Value> args, HostApi& host,
+RunResult execute(const Program& program, const std::string& entry, std::vector<Value> args, HostApi& host,
                   const RunLimits& limits) {
-    Interpreter interp(program, host, limits);
-    return interp.run(entry, std::move(args));
+    if (!limits.keepFamiliar || !program.impl()->types.findNamed("Familiar")) {
+        Interpreter interp(program, host, limits);
+        return interp.run(entry, std::move(args));
+    }
+    auto session = std::make_shared<Interpreter>(program, host, limits);
+    auto result = session->run(entry, std::move(args));
+    session->detachHost();
+    if (result.ok() && session->hasFamiliar()) result.familiar = std::move(session);
+    return result;
 }
 
 } // namespace cpplite::detail

@@ -540,7 +540,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 
 ### M8 – Obsah regionů 2–8 + finále
 - Region po regionu: mapa, questy, nepřátelé, boss, kouzla bossů, Kodex záznamy.
-- Dokončeno (D-064–D-071): regiony 2–8 a finále 1. dějství Jádro – mapy, 5 postav a 12–15 questů na region, bossové se 3 kouzly, Kodex, GUT průchod každým regionem. Otevřené: familiárové (§3.6).
+- Dokončeno (D-064–D-071): regiony 2–8 a finále 1. dějství Jádro – mapy, 5 postav a 12–15 questů na region, bossové se 3 kouzly, Kodex, GUT průchod každým regionem. Familiárové (§3.6) doplněni v D-100.
 
 ### M10 – 2. dějství: infrastruktura skutečného kompilátoru + Region 9 „Brána Překladače“
 - `CompilerBackend` (D-034): detekce g++/clang++ na Linuxu (podle distribuce ukáže příkaz pro balíčkovač),
@@ -582,6 +582,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 12 (D-097): konstrukce `std::set` a `std::map` z rozsahu ve fázi šablon.
 - Část 13 (D-098): okno úkolu a krokování se vejdou do 1280 × 720.
 - Část 14 (D-099): sjednocené konce hudebních smyček a orientační měření výkonu v aréně.
+- Část 15 (D-100): familiárové s vlastním C++ stavem, kouzlo `World.summon` a úloha v Citadele Tříd.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 
