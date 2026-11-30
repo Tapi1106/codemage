@@ -561,3 +561,13 @@ PLAN §3 přepsán.
 - Rozhodnuto bez Daniela – ke kontrole: Jádro má ve hře interní číslo regionu 9 (questy `r9_*`, kvůli `available()` a kořistí); ve Stromu Znalostí zůstává sloupec „jadro“ a regiony 2. dějství mají v Kodexu klíče "9"–"15" – ve hře (scény) dostanou čísla 10+. Fáze jazyka zůstává 8.
 - **M8 dokončeno.** Další podle PLAN.md je M10 (2. dějství: skutečný kompilátor, Region „Brána Překladače“).
 
+## D-072 – M10 část 1: CompilerBackend · 2026-11-30 · přijato
+- `game/scripts/systems/compiler_backend.gd` (třída `CompilerBackend`, jediné místo s platformním kódem podle D-034):
+  - detekce: Linux `g++`/`clang++` přes `command -v`; Windows `where g++/clang++`, obvyklé složky MSYS2/WinLibs/MinGW a MSVC přes `vswhere` → `vcvars64.bat`; verze z `--version` (MSVC z banneru `cl`).
+  - nápověda k instalaci: distribuce z `/etc/os-release` (ID/ID_LIKE → apt/dnf/pacman/zypper), Windows `winget install BrechtSanders.WinLibs.POSIX.UCRT`.
+  - překlad: g++/clang++ `-std=c++20 -Wall -Wextra -O0 -g`, MSVC `/nologo /std:c++20 /W4 /EHsc /utf-8` (přes dávku s vcvars), limit 60 s.
+  - spuštění: stdin ze souboru (program čtoucí do EOF se ho dočká; Linux `sh -c 'exec …'`, aby se při limitu ukončil přímo program; Windows dávka + `taskkill /T`), limit 3 s, výstup max. 64 KiB (čtou ho vlákna, aby se roura nezaplnila), UTF-8.
+  - projekty: `user://projects/<quest>/` jako běžné složky, překládají se všechny `.cpp`; testy stdin → stdout (porovnání bez koncových mezer a prázdných řádků) + návratový kód.
+- Testy `test_m10_compiler.gd`: čisté funkce vždy; integrační (stdin, čtení do EOF, projekt ze 3 souborů, chyba překladu, nekonečný cyklus s limitem a ořezem výstupu) pro každý nalezený kompilátor, bez kompilátoru „pending“. Ověřeno lokálně s g++ 13 a clang++ 18.
+- Rozhodnuto bez Daniela – ke kontrole: doporučený balík pro Windows je WinLibs (UCRT, POSIX vlákna) přes winget – jeden příkaz bez MSYS2; MSYS2 a MSVC zůstávají podporované. Ověření na Windows obstará CI (GUT na windows-latest).
+

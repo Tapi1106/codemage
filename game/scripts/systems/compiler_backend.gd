@@ -1,0 +1,303 @@
+class_name CompilerBackend
+extends RefCounted
+## 2. dějství (M10, D-034, D-072): skutečný kompilátor v počítači hráče.
+## Jediné místo ve hře s platformním kódem: detekce g++ / clang++ / MinGW / MSVC, překlad a spuštění programu
+## s časovým limitem a omezeným výstupem. Spouští se jen kód, který hráč sám napsal, na jeho počítači.
+
+const GNU_FLAGS := ["-std=c++20", "-Wall", "-Wextra", "-O0", "-g"]
+const MSVC_FLAGS := ["/nologo", "/std:c++20", "/W4", "/EHsc", "/utf-8"]
+const COMPILE_TIMEOUT_MS := 60000
+const RUN_TIMEOUT_MS := 3000
+const MAX_OUTPUT := 65536
+
+## Kandidáti na Windows mimo PATH (MSYS2, WinLibs v obvyklých složkách).
+const WINDOWS_GNU_PATHS := ["C:/msys64/ucrt64/bin/g++.exe", "C:/msys64/mingw64/bin/g++.exe", "C:/msys64/clang64/bin/clang++.exe",
+	"C:/mingw64/bin/g++.exe", "C:/winlibs/mingw64/bin/g++.exe", "C:/ProgramData/mingw64/mingw64/bin/g++.exe"]
+const VSWHERE := "C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+
+
+static func is_windows() -> bool:
+	return OS.get_name() == "Windows"
+
+
+# ---------------------------------------------------------------- detekce
+
+## Najde nainstalované kompilátory. Každý: {id, kind ("gnu"/"msvc"), path, version, vcvars (jen MSVC)}.
+static func detect() -> Array:
+	var found: Array = []
+	var seen := {}
+	var add := func(id: String, kind: String, path: String, extra := {}) -> void:
+		var key := path.to_lower().replace("\\", "/")
+		if path == "" or seen.has(key):
+			return
+		seen[key] = true
+		var c := {"id": id, "kind": kind, "path": path, "version": ""}
+		c.merge(extra)
+		c.version = _version_of(c)
+		if c.version != "":
+			found.append(c)
+	if is_windows():
+		for name in ["g++", "clang++"]:
+			for p in _where(name):
+				add.call("mingw" if name == "g++" else "clang", "gnu", p)
+		for p in WINDOWS_GNU_PATHS:
+			if FileAccess.file_exists(p):
+				add.call("mingw" if p.ends_with("g++.exe") else "clang", "gnu", p)
+		var vc := _find_vcvars()
+		if vc != "":
+			add.call("msvc", "msvc", "cl.exe", {"vcvars": vc})
+	else:
+		for name in ["g++", "clang++"]:
+			var p := _which(name)
+			if p != "":
+				add.call("gpp" if name == "g++" else "clang", "gnu", p)
+	return found
+
+
+static func _which(name: String) -> String:
+	var out: Array = []
+	if OS.execute("/bin/sh", ["-c", "command -v " + name], out, true) != 0 or out.is_empty():
+		return ""
+	return str(out[0]).strip_edges()
+
+
+static func _where(name: String) -> Array:
+	var out: Array = []
+	if OS.execute("where", [name], out, true) != 0 or out.is_empty():
+		return []
+	return Array(str(out[0]).strip_edges().split("\n", false)).map(func(s): return str(s).strip_edges())
+
+
+static func _find_vcvars() -> String:
+	if not FileAccess.file_exists(VSWHERE):
+		return ""
+	var out: Array = []
+	var args := ["-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"]
+	if OS.execute(VSWHERE, args, out, true) != 0 or out.is_empty():
+		return ""
+	var root := str(out[0]).strip_edges()
+	var bat := root.path_join("VC/Auxiliary/Build/vcvars64.bat")
+	return bat if root != "" and FileAccess.file_exists(bat) else ""
+
+
+static func _version_of(c: Dictionary) -> String:
+	if c.kind == "msvc":
+		var r := _run_script(_tmp_dir(), "@call \"%s\" >nul\r\n@cl.exe 2>&1\r\n" % c.vcvars.replace("/", "\\"), "", 30000, 4096)
+		var first := str(r.stdout).strip_edges().split("\n")[0] if r.stdout != "" else ""
+		return first.strip_edges() if first.contains("Microsoft") else ""
+	var out: Array = []
+	if OS.execute(c.path, ["--version"], out, true) != 0 or out.is_empty():
+		return ""
+	return str(out[0]).strip_edges().split("\n")[0]
+
+
+# ---------------------------------------------------------------- nápověda k instalaci
+
+## Rozpozná distribuci Linuxu z obsahu /etc/os-release (čistá funkce – testuje se s textem).
+static func distro_family(os_release: String) -> String:
+	var ids: Array = []
+	for line in os_release.split("\n"):
+		var kv := line.strip_edges().split("=", true, 1)
+		if kv.size() == 2 and kv[0] in ["ID", "ID_LIKE"]:
+			for word in kv[1].replace("\"", "").split(" ", false):
+				ids.append(word.to_lower())
+	for pair in [["arch", "pacman"], ["debian", "apt"], ["ubuntu", "apt"], ["fedora", "dnf"], ["rhel", "dnf"],
+			["suse", "zypper"], ["opensuse", "zypper"]]:
+		if pair[0] in ids:
+			return pair[1]
+	return ""
+
+
+## Příkaz, kterým si hráč nainstaluje kompilátor (Linux podle balíčkovače, Windows MinGW-w64 přes winget).
+static func install_command(family: String) -> String:
+	match family:
+		"apt": return "sudo apt install g++"
+		"dnf": return "sudo dnf install gcc-c++"
+		"pacman": return "sudo pacman -S gcc"
+		"zypper": return "sudo zypper install gcc-c++"
+		"windows": return "winget install BrechtSanders.WinLibs.POSIX.UCRT"
+	return ""
+
+
+static func local_install_command() -> String:
+	if is_windows():
+		return install_command("windows")
+	return install_command(distro_family(FileAccess.get_file_as_string("/etc/os-release")))
+
+
+# ---------------------------------------------------------------- překlad
+
+## Argumenty pro překlad (čistá funkce). files a exe jsou absolutní cesty.
+static func compile_args(c: Dictionary, files: Array, exe: String) -> Array:
+	if c.kind == "msvc":
+		return MSVC_FLAGS + files + ["/Fe:" + exe]
+	return GNU_FLAGS + files + ["-o", exe]
+
+
+## Přeloží soubory projektu. Vrátí {ok, exit_code, output, timed_out, exe}.
+static func compile(c: Dictionary, files: Array, exe: String) -> Dictionary:
+	var dir := exe.get_base_dir()
+	DirAccess.make_dir_recursive_absolute(dir)
+	if FileAccess.file_exists(exe):
+		DirAccess.remove_absolute(exe)
+	var r: Dictionary
+	if c.kind == "msvc":
+		var args := " ".join(compile_args(c, files, exe).map(func(a): return _quote_cmd(str(a))))
+		r = _run_script(dir, "@call \"%s\" >nul\r\n@cl.exe %s 2>&1\r\n@exit /b %%errorlevel%%\r\n" % [c.vcvars.replace("/", "\\"), args],
+			"", COMPILE_TIMEOUT_MS, MAX_OUTPUT)
+	else:
+		r = _run_process(c.path, compile_args(c, files, exe), COMPILE_TIMEOUT_MS, MAX_OUTPUT)
+	var output := (str(r.stdout) + str(r.stderr)).strip_edges()
+	return {"ok": not r.timed_out and int(r.exit_code) == 0 and FileAccess.file_exists(exe), "exit_code": r.exit_code,
+		"output": output, "timed_out": r.timed_out, "exe": exe}
+
+
+# ---------------------------------------------------------------- spuštění
+
+## Spustí přeložený program se vstupem stdin_text. Vrátí {exit_code, stdout, stderr, timed_out, truncated}.
+## stdin jde ze souboru (program, který čte do konce vstupu, se tak dočká EOF).
+static func run(exe: String, stdin_text := "", timeout_ms := RUN_TIMEOUT_MS, max_output := MAX_OUTPUT) -> Dictionary:
+	var dir := exe.get_base_dir()
+	var input := dir.path_join("stdin.txt")
+	var f := FileAccess.open(input, FileAccess.WRITE)
+	f.store_string(stdin_text)
+	f.close()
+	if is_windows():
+		return _run_script(dir, "@\"%s\" < \"%s\"\r\n@exit /b %%errorlevel%%\r\n" % [exe.replace("/", "\\"), input.replace("/", "\\")],
+			"", timeout_ms, max_output)
+	return _run_process("/bin/sh", ["-c", "exec \"$0\" < \"$1\"", exe, input], timeout_ms, max_output)
+
+
+static func _quote_cmd(a: String) -> String:
+	return "\"%s\"" % a.replace("/", "\\") if a.contains(" ") or a.contains("/") else a
+
+
+static func _tmp_dir() -> String:
+	var d := ProjectSettings.globalize_path("user://projects/_tmp")
+	DirAccess.make_dir_recursive_absolute(d)
+	return d
+
+
+## Windows: příkazy v dávce (vcvars, přesměrování stdin) – cmd.exe /c soubor.bat.
+static func _run_script(dir: String, script: String, _stdin: String, timeout_ms: int, max_output: int) -> Dictionary:
+	var bat := dir.path_join("codemage_run.bat")
+	var f := FileAccess.open(bat, FileAccess.WRITE)
+	f.store_string(script)
+	f.close()
+	return _run_process("cmd.exe", ["/c", bat.replace("/", "\\")], timeout_ms, max_output)
+
+
+## Spuštění procesu s rourami: výstup čtou vlákna (aby se roura nezaplnila), po limitu se proces ukončí.
+static func _run_process(path: String, args: Array, timeout_ms: int, max_output: int) -> Dictionary:
+	var res := {"exit_code": -1, "stdout": "", "stderr": "", "timed_out": false, "truncated": false}
+	var p: Dictionary = OS.execute_with_pipe(path, PackedStringArray(args), false)
+	if p.is_empty():
+		res.stderr = "nepodařilo se spustit: " + path
+		return res
+	var state := {"done": false}
+	var out := {"data": PackedByteArray(), "truncated": false}
+	var err := {"data": PackedByteArray(), "truncated": false}
+	var t_out := Thread.new()
+	var t_err := Thread.new()
+	t_out.start(_drain.bind(p.stdio, out, state, max_output))
+	t_err.start(_drain.bind(p.stderr, err, state, max_output))
+	var start := Time.get_ticks_msec()
+	while OS.is_process_running(p.pid) and Time.get_ticks_msec() - start < timeout_ms:
+		OS.delay_msec(5)
+	if OS.is_process_running(p.pid):
+		res.timed_out = true
+		if is_windows():
+			OS.execute("taskkill", ["/F", "/T", "/PID", str(p.pid)], [], true)
+		else:
+			OS.kill(p.pid)
+	else:
+		res.exit_code = OS.get_process_exit_code(p.pid)
+	state.done = true
+	t_out.wait_to_finish()
+	t_err.wait_to_finish()
+	res.stdout = (out.data as PackedByteArray).get_string_from_utf8().replace("\r\n", "\n")
+	res.stderr = (err.data as PackedByteArray).get_string_from_utf8().replace("\r\n", "\n")
+	res.truncated = out.truncated or err.truncated
+	return res
+
+
+static func _drain(f: FileAccess, sink: Dictionary, state: Dictionary, max_output: int) -> void:
+	var idle := 0
+	while true:
+		var b := f.get_buffer(65536)
+		if b.is_empty():
+			if state.done:
+				idle += 1
+				if idle > 3:
+					break
+			OS.delay_msec(2)
+			continue
+		idle = 0
+		var room: int = max_output - (sink.data as PackedByteArray).size()
+		if room <= 0:
+			sink.truncated = true
+		elif b.size() > room:
+			sink.data.append_array(b.slice(0, room))
+			sink.truncated = true
+		else:
+			sink.data.append_array(b)
+
+
+# ---------------------------------------------------------------- projekty a testy
+
+## Složka projektu questu (normální složka – jde otevřít i ve VS Code).
+static func project_dir(quest_id: String) -> String:
+	var d := ProjectSettings.globalize_path("user://projects/" + quest_id)
+	DirAccess.make_dir_recursive_absolute(d)
+	return d
+
+
+## Zapíše soubory projektu {jméno: obsah} a vrátí absolutní cesty .cpp souborů (ty se překládají).
+static func write_project(quest_id: String, files: Dictionary) -> Array:
+	var dir := project_dir(quest_id)
+	var sources: Array = []
+	for name in files:
+		var path := dir.path_join(str(name))
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(str(files[name]))
+		f.close()
+		if str(name).ends_with(".cpp"):
+			sources.append(path)
+	sources.sort()
+	return sources
+
+
+static func exe_path(quest_id: String) -> String:
+	return project_dir(quest_id).path_join("build").path_join("program" + (".exe" if is_windows() else ""))
+
+
+## Porovnání výstupu: konce řádků a mezery na konci řádků nehrají roli.
+static func normalize_output(s: String) -> String:
+	var lines: Array = []
+	for line in s.replace("\r\n", "\n").split("\n"):
+		lines.append(line.strip_edges(false, true))
+	while not lines.is_empty() and lines.back() == "":
+		lines.pop_back()
+	return "\n".join(lines)
+
+
+## Přeloží projekt a spustí testy [{stdin, expect_stdout, expect_exit (výchozí 0), visible}].
+## Vrátí {compiled, compile_output, passed, results: [{passed, stdin, expected, actual, exit_code, timed_out, visible}]}.
+static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests: Array, timeout_ms := RUN_TIMEOUT_MS) -> Dictionary:
+	var sources := write_project(quest_id, files)
+	var comp := compile(c, sources, exe_path(quest_id))
+	var out := {"compiled": comp.ok, "compile_output": comp.output, "passed": false, "results": []}
+	if not comp.ok:
+		return out
+	var all := true
+	for t in tests:
+		var r := run(comp.exe, str(t.get("stdin", "")), timeout_ms)
+		var ok: bool = not r.timed_out and int(r.exit_code) == int(t.get("expect_exit", 0))
+		if t.has("expect_stdout"):
+			ok = ok and normalize_output(r.stdout) == normalize_output(str(t.expect_stdout))
+		all = all and ok
+		out.results.append({"passed": ok, "stdin": t.get("stdin", ""), "expected": t.get("expect_stdout", ""), "actual": r.stdout,
+			"exit_code": r.exit_code, "timed_out": r.timed_out, "truncated": r.truncated, "visible": t.get("visible", true)})
+	out.passed = all
+	return out

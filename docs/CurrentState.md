@@ -34,7 +34,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-069:** Region 7 „Citadela Tříd“ – 14 questů, 5 postav, boss Rytíř Dědičnosti. Testy cpplite 408/408, GUT 180/180.
 - **D-070:** Region 8 „Věž Šablon“ – 14 questů, 5 postav, boss Generický Mág. Testy cpplite 408/408, GUT 184/184.
 - **D-071:** Jádro (finále 1. dějství) – 12 questů, 5 postav, boss Undefined Behavior. **M8 dokončeno.** Testy cpplite 408/408, GUT 188/188.
-- **Další krok:** M10 – 2. dějství: `CompilerBackend` (detekce g++/clang++/MinGW/MSVC), projekty v `user://projects/`, překlad a spuštění s limity, parser chyb kompilátoru, obsah regionu „Brána Překladače“ (ve hře region 10). Otevřené: familiárové (§3.6), vlastní sprity bossů (Archivář, Stín, Rytíř a Mág zatím používají Strážce Typů), `std::set/map` z rozsahu v cpplite (chybí členské šablony).
+- **D-072:** M10 část 1 – `CompilerBackend`: detekce kompilátorů, překlad a spuštění s limity, projekty v `user://projects/`, testy stdin → stdout.
+- **Další krok:** M10 část 2 – parser chyb g++/clang/MSVC s českým vysvětlením; pak typ questu `native` (testy přes CompilerBackend), editor více souborů, quest „Kovárna Překladače“ a obsah regionu „Brána Překladače“ (ve hře region 10). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo
