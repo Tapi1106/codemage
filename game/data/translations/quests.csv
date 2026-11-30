@@ -722,10 +722,10 @@ hint.r12_q02.1,Kodex: Výběr kontejneru.,Codex: Choosing a container.
 hint.r12_q02.2,while (std::cin >> slovo) pocty[slovo]++;,while (std::cin >> slovo) pocty[slovo]++;
 hint.r12_q02.3,"Projdi mapu a pamatuj si první slovo s největším počtem (k > max, ne >=).","Walk the map and keep the first word with the highest count (k > max, not >=)."
 quest.r12_q03.title,Uprav: fronta u výdejny,Modify: the counter queue
-quest.r12_q03.story,"Výdejna funguje, ale u velké fronty se zasekne: vector.erase(begin()) posune všechny ostatní prvky o místo dopředu – při 200 000 čekajících je to pomalé. Kontejner, který umí rychle ubírat zepředu, je std::deque (nebo std::queue).","The counter works but chokes on a big queue: vector.erase(begin()) shifts all other elements forward – slow with 200,000 waiting. A container that removes from the front quickly is std::deque (or std::queue)."
+quest.r12_q03.story,"Výdejna funguje, ale u velké fronty se zasekne: vector.erase(begin()) posune všechna ostatní jména o místo dopředu – při 100 000 čekajících je to pomalé. Kontejner, který umí rychle ubírat zepředu, je std::deque (nebo std::queue).","The counter works but chokes on a big queue: vector.erase(begin()) shifts all other names forward – slow with 100,000 waiting. A container that removes from the front quickly is std::deque (or std::queue)."
 hint.r12_q03.1,Kodex: Výběr kontejneru.,Codex: Choosing a container.
 hint.r12_q03.2,"vector je rychlý na konci, pomalý na začátku.","vector is fast at the back, slow at the front."
-hint.r12_q03.3,std::deque<int> fronta; … fronta.pop_front();,std::deque<int> fronta; … fronta.pop_front();
+hint.r12_q03.3,std::deque<std::string> fronta; … fronta.pop_front();,std::deque<std::string> fronta; … fronta.pop_front();
 quest.r12_q04.title,Uprav: účetní knihy,Modify: the ledgers
 quest.r12_q04.story,"Účetní sčítá úseky knihy: pro každý dotaz l, r znovu projde všechna čísla mezi nimi. Se 100 000 dotazy na 100 000 čísel je to miliarda kroků. Prefixové součty (pre[i] = součet prvních i čísel) odpoví na každý dotaz jedním odečtením.","The accountant sums ranges of the ledger: for each query l, r he walks all numbers in between. With 100,000 queries on 100,000 numbers that's a billion steps. Prefix sums (pre[i] = sum of the first i numbers) answer each query with one subtraction."
 hint.r12_q04.1,Kodex: Složitost (Big-O).,Codex: Complexity.
@@ -738,3 +738,32 @@ hint.r12_q05.2,upper_bound vrátí první prvek větší než x – počet menš
 hint.r12_q05.3,"std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()","std::upper_bound(ceny.begin(), ceny.end(), x) - ceny.begin()"
 quest.r12_boss.title,Zkouška: ceník skladů,Trial: the warehouse price list
 quest.r12_boss.story,"Mira chce rychlý ceník: n položek (název cena), pak q dotazů na názvy. Vypiš součet cen nalezeného zboží a počet nenalezených, na dalším řádku tři nejdražší názvy (při stejné ceně abecedně). Výkonový test má 100 000 položek i dotazů.","Mira wants a fast price list: n items (name price), then q name queries. Print the sum of found prices and the number not found, then the three most expensive names (alphabetically on ties). The performance test has 100,000 items and queries."
+quest.r13_main.title,Kovárna Paměti,The Memory Forge
+quest.r13_main.story,"V Kovárně Paměti se nic neztrácí a nic se nekove dvakrát. Mistr kovář Brok ti ukáže rozdíl mezi kopií a přesunem a naučí tě programy, ze kterých neuteče ani bajt. Kde to tvůj kompilátor umí, hlídá každý test AddressSanitizer.","In the Memory Forge nothing is lost and nothing is forged twice. Master smith Brok shows you the difference between a copy and a move and teaches you programs that don't leak a byte. Where your compiler supports it, AddressSanitizer watches every test."
+quest.r13_q01.title,Oprav: tekoucí zbroj,Fix: leaking armour
+quest.r13_q01.story,"Tavič kuje zbroje na haldě a žádnou nevrací – výpočet je správně, ale paměť uteče. LeakSanitizer to při testu ohlásí. Nech zbroj spravovat std::unique_ptr (nebo ji vůbec nedávej na haldu).",The melter forges armour on the heap and never returns it – the result is right but memory leaks. LeakSanitizer reports it in the test. Let std::unique_ptr manage the armour (or don't put it on the heap at all).
+hint.r13_q01.1,"Kodex: Sanitizery, úniky paměti.",Codex: Sanitizers.
+hint.r13_q01.2,Každé new bez delete je únik – a ruční delete se snadno zapomene.,Every new without delete is a leak – and manual delete is easy to forget.
+hint.r13_q01.3,auto z = std::make_unique<Zbroj>(Zbroj{i * 10});,auto z = std::make_unique<Zbroj>(Zbroj{i * 10});
+quest.r13_q02.title,"Oprav: výheň, která se přestěhovala",Fix: a furnace that moved
+quest.r13_q02.story,"Reference prvni ukazuje do vectoru. Když vector roste, přestěhuje prvky jinam a stará paměť se uvolní – reference pak ukazuje do prázdna (heap-use-after-free). Často to „funguje“, ale sanitizer to odhalí. Oprav to.","The reference prvni points into the vector. When the vector grows it moves its elements and frees the old memory – the reference then points into nothing (heap-use-after-free). It often 'works', but the sanitizer catches it. Fix it."
+hint.r13_q02.1,"Kodex: Sanitizery, úniky paměti.",Codex: Sanitizers.
+hint.r13_q02.2,"push_back může zneplatnit všechny reference, ukazatele a iterátory do vectoru.","push_back may invalidate all references, pointers and iterators into the vector."
+hint.r13_q02.3,"int prvni = vyhne[0]; – zkopíruj hodnotu, dokud je platná.",int prvni = vyhne[0]; – copy the value while it's valid.
+quest.r13_q03.title,"Uprav: přetav, nekopíruj","Modify: melt, don't copy"
+quest.r13_q03.story,"Klenotnice počítá kopie a přesuny. Surový ingot po vložení do skladu už nepotřebuješ – tak ho nekopíruj, ale přesuň: std::move(surovy) řekne „tohle si vezmi celé“. Cíl: 0 kopií.","The jeweler counts copies and moves. You don't need the raw ingot after storing it – so don't copy it, move it: std::move(surovy) says 'take all of this'. Goal: 0 copies."
+hint.r13_q03.1,"Kodex: Move sémantika, std::move.",Codex: Move semantics.
+hint.r13_q03.2,std::move nic nepřesouvá – jen dovolí zavolat přesouvací verzi.,std::move moves nothing itself – it allows the move version to be called.
+hint.r13_q03.3,sklad.push_back(std::move(surovy));,sklad.push_back(std::move(surovy));
+quest.r13_q04.title,Napiš: přesouvání mečů,Write: moving swords
+quest.r13_q04.story,Meč drží čepel na haldě. Má kopírovací konstruktor i přiřazení – každá kopie alokuje novou čepel. Přesouvat ale umí jen kopírováním. Dopiš přesouvací konstruktor a přesouvací přiřazení: převezmou ukazatel na čepel a původní meč nechají prázdný (nullptr). Pak se kovají jen 2 čepele.,The sword keeps its blade on the heap. It has a copy constructor and assignment – each copy allocates a new blade. But it can only 'move' by copying. Write the move constructor and move assignment: take over the blade pointer and leave the old sword empty (nullptr). Then only 2 blades get forged.
+hint.r13_q04.1,"Kodex: Move sémantika, pravidlo 0/3/5.","Codex: Move semantics, rule of 0/3/5."
+hint.r13_q04.2,"Mec(Mec&& o) noexcept : delka_(o.delka_), cepel_(o.cepel_) { o.cepel_ = nullptr; o.delka_ = 0; }",Mec(Mec&& o) noexcept : … { o.cepel_ = nullptr; … }
+hint.r13_q04.3,"V přesouvacím přiřazení nejdřív delete[] vlastní čepel, pak převezmi cizí.","In move assignment first delete[] your own blade, then take over the other one."
+quest.r13_q05.title,Napiš: truhla na ingoty,Write: an ingot chest
+quest.r13_q05.story,"Zkoušeč chce metodu vloz(Ingot&& g), která vezme dočasný ingot a přesune ho do truhly. Pozor na past: uvnitř funkce má parametr g jméno, takže je to zase l-hodnota – push_back(g) by kopíroval.","The assayer wants vloz(Ingot&& g), taking a temporary ingot and moving it into the chest. Mind the trap: inside the function g has a name, so it's an lvalue again – push_back(g) would copy."
+hint.r13_q05.1,"Kodex: Move sémantika, std::move.",Codex: Move semantics.
+hint.r13_q05.2,Ingot&& je rvalue reference – váže se na dočasné hodnoty.,Ingot&& is an rvalue reference – it binds to temporaries.
+hint.r13_q05.3,void vloz(Ingot&& g) { obsah_.push_back(std::move(g)); },void vloz(Ingot&& g) { obsah_.push_back(std::move(g)); }
+quest.r13_boss.title,Zkouška: program bez úniků,Trial: a leak-free program
+quest.r13_boss.story,"Brok tě nechá vést dílnu a pokladnici: artefakty se kovou, předávají (přesun vlastnictví, ne kopie) a tají. Na konci vypiš počty a sílu v pokladnici – a žádná paměť nesmí uniknout ani se uvolnit dvakrát. Nový artefakt se stejným id nahradí starý.","Brok lets you run the workshop and treasury: artefacts are forged, handed over (ownership moves, no copies) and melted. Print the counts and the treasury's power at the end – and no memory may leak or be freed twice. A new artefact with the same id replaces the old one."

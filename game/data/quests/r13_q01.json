@@ -1,0 +1,50 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "id": "r13_q01",
+  "giver": "melter",
+  "concepts": [
+    "sanitizers",
+    "smart_pointers",
+    "raii"
+  ],
+  "starter_code": "#include <iostream>\n\nstruct Zbroj {\n    int odolnost;\n};\n\nint main() {\n    int n;\n    std::cin >> n;\n    int celkem = 0;\n    for (int i = 1; i <= n; i++) {\n        Zbroj* z = new Zbroj{i * 10};\n        celkem += z->odolnost;\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "starter_needs_sanitizer": true,
+  "tests": [
+    {
+      "input": "3\n",
+      "expect_output": "60\n",
+      "visible": true
+    },
+    {
+      "input": "100\n",
+      "expect_output": "50500\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "unlocks": [
+      "codex:sanitizers"
+    ]
+  },
+  "solution": "#include <iostream>\n#include <memory>\n\nstruct Zbroj {\n    int odolnost;\n};\n\nint main() {\n    int n;\n    std::cin >> n;\n    int celkem = 0;\n    for (int i = 1; i <= n; i++) {\n        auto z = std::make_unique<Zbroj>(Zbroj{i * 10});\n        celkem += z->odolnost;\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_q01.title",
+  "story_key": "quest.r13_q01.story",
+  "hints": [
+    "hint.r13_q01.1",
+    "hint.r13_q01.2",
+    "hint.r13_q01.3"
+  ],
+  "features_required": [],
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

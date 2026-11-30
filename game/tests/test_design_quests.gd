@@ -52,6 +52,8 @@ func test_starter_code_does_not_pass() -> void:
 			continue
 		if Quests.defs[id].type == "native" and Quests.native_compiler().is_empty():
 			continue
+		if Quests.defs[id].get("starter_needs_sanitizer", false) and not CompilerBackend.sanitizer_available(Quests.native_compiler()):
+			continue   # chyba paměti bez sanitizeru často „projde“ – to je přesně lekce Kovárny Paměti
 		var r := Quests.evaluate_def(Quests.defs[id], Quests.defs[id].starter_code)
 		assert_false(r.passed, id + ": výchozí kód nesmí projít")
 

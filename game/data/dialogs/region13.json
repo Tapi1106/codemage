@@ -1,0 +1,86 @@
+{
+  "memsmith": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r13_main",
+      "cs": "Vítej v Kovárně Paměti. Jsem Brok. Tady se nic neztrácí a nic se nekove dvakrát – kopie stojí železo, přesun ne. Naučíš se to?",
+      "en": "Welcome to the Memory Forge. I'm Brok. Here nothing is lost and nothing is forged twice – a copy costs iron, a move doesn't. Will you learn?",
+      "choices": [
+        {
+          "cs": "Naučím.",
+          "en": "I will.",
+          "action": "start_quest:r13_main",
+          "next": ""
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r13_main&!boss_ready:r13_boss",
+      "boss": "r13_boss",
+      "cs": "Kovárna děkuje. Na zkoušku ještě potřebuješ ovládat: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The forge thanks you. For the trial you still need to master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r13_main",
+      "cs": "Víš, kdy kopírovat a kdy přesouvat. Teď zkouška: dílna a pokladnice bez jediného uniklého bajtu.",
+      "en": "You know when to copy and when to move. Now the trial: a workshop and treasury without a single leaked byte.",
+      "choices": [
+        {
+          "cs": "Ukaž zadání.",
+          "en": "Show the task.",
+          "action": "complete_quest:r13_main;start_quest:r13_boss;open_quest:r13_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r13_main",
+      "cs": "Tavič, klenotnice a zkoušeč tě čekají. Podívej se do deníku (J).",
+      "en": "The melter, jeweler and assayer are waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r13_boss",
+      "cs": "Zkouška čeká v deníku (J). unique_ptr se nekopíruje – předává se přes std::move.",
+      "en": "The trial is in your journal (J). unique_ptr doesn't copy – hand it over with std::move."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r13_boss",
+      "cs": "Výheň chladne a nic neuteklo. Na kopci nad kovárnou zasedá Soud Výjimek – tam se rozhoduje, co dělat, když se něco pokazí.",
+      "en": "The furnace cools and nothing leaked. On the hill above sits the Court of Exceptions – where it's decided what to do when things go wrong."
+    }
+  ],
+  "melter": [
+    {
+      "id": "idle",
+      "if": "quest_done:r13_q02",
+      "cs": "Zbroj se vrací do haldy a výheň je tam, kde má být.",
+      "en": "Armour returns to the heap and the furnace is where it should be."
+    }
+  ],
+  "jeweler": [
+    {
+      "id": "idle",
+      "if": "quest_done:r13_q04",
+      "cs": "Ingoty i meče se přesouvají – kopie jen tam, kde je opravdu chceš.",
+      "en": "Ingots and swords move – copies only where you really want them."
+    }
+  ],
+  "assayer": [
+    {
+      "id": "idle",
+      "if": "quest_done:r13_q05",
+      "cs": "Truhla bere ingoty bez jediné kopie.",
+      "en": "The chest takes ingots without a single copy."
+    }
+  ]
+}

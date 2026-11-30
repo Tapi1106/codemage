@@ -663,6 +663,8 @@ def warehouses() -> None:
     g = Grid(40, 30, "d")
     g.rect(0, 13, 39, 15, "c")                  # hlavní cesta od Města Hlaviček
     g.set(0, 14, "P")                           # zpět do Města Hlaviček
+    g.line(20, 27, 20, 28, "c", 1)
+    g.set(20, 29, "P")                          # do Kovárny Paměti (po zkoušce Skladů)
     g.set(2, 14, "@")
     for z in (3, 9, 19, 25):
         for x in (6, 13, 26, 33):
@@ -677,6 +679,36 @@ def warehouses() -> None:
     for (x, z, ch) in [(20, 11, "ğ"), (10, 16, "ş"), (21, 21, "ţ"), (30, 12, "ŕ")]:
         g.set(x, z, ch)
     g.save("warehouses.txt")
+
+
+def memory_forge() -> None:
+    """2. dějství – Kovárna Paměti: kamenná plošina mezi proudy lávy (voda ~ v rudém světle), výhně, kovadliny, sklady rudy."""
+    rnd = random.Random(13)
+    g = Grid(40, 30, "s")
+    for z in range(30):
+        for x in (0, 1, 38, 39):
+            g.set(x, z, "~")
+    for x in range(2, 38):
+        if x not in (19, 20, 21):
+            g.set(x, 16, "~")                   # lávový kanál, přes něj most
+    g.rect(19, 16, 21, 16, "=")
+    g.set(20, 0, "P")                           # zpět do Skladů STL
+    g.set(20, 2, "@")
+    for (x, z, kind) in [(8, 6, "F"), (31, 6, "F"), (8, 23, "J"), (31, 23, "H")]:
+        g.building(x, z, kind)
+    g.building(20, 24, "K", 4)                  # dílna mistra
+    g.scatter("r", 14, rnd, "s", (2, 2, 37, 28))
+    g.scatter("X", 6, rnd, "s", (2, 2, 37, 28))
+    for (x, z) in [(14, 4), (25, 4), (14, 12), (25, 12), (14, 20), (25, 20)]:
+        g.set(x, z, "t")
+    # mistr kovář, tavič, klenotnice, zkoušeč (znaky ŧ ŋ đ ħ)
+    for (x, z, ch) in [(20, 19, "ŧ"), (12, 9, "ŋ"), (28, 10, "đ"), (13, 21, "ħ")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(35, 3, "$"), (4, 27, "%")]:
+        g.set(x, z, ch)
+    for (x, z) in [(30, 13), (9, 13)]:
+        g.set(x, z, "j")
+    g.save("memory_forge.txt")
 
 
 if __name__ == "__main__":
@@ -704,3 +736,4 @@ if __name__ == "__main__":
     compiler_gate()
     headers_city()
     warehouses()
+    memory_forge()

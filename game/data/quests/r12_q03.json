@@ -8,19 +8,19 @@
     "complexity",
     "container_choice"
   ],
-  "starter_code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> fronta;\n    char op;\n    long long soucet = 0;\n    int vydano = 0;\n    while (std::cin >> op) {\n        if (op == '+') {\n            int x;\n            std::cin >> x;\n            fronta.push_back(x);\n        } else if (!fronta.empty()) {\n            soucet += fronta.front();\n            fronta.erase(fronta.begin());   // pomalé: posune všechny ostatní\n            vydano++;\n        }\n    }\n    std::cout << vydano << \" \" << soucet << \"\\n\";\n    return 0;\n}\n",
+  "starter_code": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> fronta;\n    std::string op;\n    long long znaku = 0;\n    int vydano = 0;\n    while (std::cin >> op) {\n        if (op == \"+\") {\n            std::string jmeno;\n            std::cin >> jmeno;\n            fronta.push_back(jmeno);\n        } else if (!fronta.empty()) {\n            znaku += fronta.front().size();\n            fronta.erase(fronta.begin());   // pomalé: posune všechny ostatní\n            vydano++;\n        }\n    }\n    std::cout << vydano << \" \" << znaku << \"\\n\";\n    return 0;\n}\n",
   "tests": [
     {
-      "input": "+ 5\n+ 7\n-\n+ 1\n-\n-\n-\n",
-      "expect_output": "3 13\n",
+      "input": "+ Ada\n+ Linus\n-\n+ Bo\n-\n-\n-\n",
+      "expect_output": "3 10\n",
       "visible": true
     },
     {
       "perf": true,
-      "generator": "#include <cstdio>\n#include <random>\n\nint main() {\n    std::mt19937 rng(12345);\n    for (int i = 0; i < 200000; i++) std::printf(\"+ %u\\n\", static_cast<unsigned>(rng() % 1000));\n    for (int i = 0; i < 200000; i++) std::printf(\"-\\n\");\n}\n",
+      "generator": "#include <cstdio>\n#include <random>\n\nint main() {\n    std::mt19937 rng(12345);\n    for (int i = 0; i < 100000; i++) std::printf(\"+ zakaznik%u\\n\", static_cast<unsigned>(rng() % 100000));\n    for (int i = 0; i < 100000; i++) std::printf(\"-\\n\");\n}\n",
       "factor": 5,
       "visible": false,
-      "category": "výkon: 400 000 operací"
+      "category": "výkon: 200 000 operací"
     }
   ],
   "rewards": {
@@ -33,7 +33,7 @@
   "prerequisites": [
     "r12_q01"
   ],
-  "solution": "#include <iostream>\n#include <deque>\n\nint main() {\n    std::deque<int> fronta;\n    char op;\n    long long soucet = 0;\n    int vydano = 0;\n    while (std::cin >> op) {\n        if (op == '+') {\n            int x;\n            std::cin >> x;\n            fronta.push_back(x);\n        } else if (!fronta.empty()) {\n            soucet += fronta.front();\n            fronta.pop_front();\n            vydano++;\n        }\n    }\n    std::cout << vydano << \" \" << soucet << \"\\n\";\n    return 0;\n}\n",
+  "solution": "#include <iostream>\n#include <string>\n#include <deque>\n\nint main() {\n    std::deque<std::string> fronta;\n    std::string op;\n    long long znaku = 0;\n    int vydano = 0;\n    while (std::cin >> op) {\n        if (op == \"+\") {\n            std::string jmeno;\n            std::cin >> jmeno;\n            fronta.push_back(jmeno);\n        } else if (!fronta.empty()) {\n            znaku += fronta.front().size();\n            fronta.pop_front();\n            vydano++;\n        }\n    }\n    std::cout << vydano << \" \" << znaku << \"\\n\";\n    return 0;\n}\n",
   "title_key": "quest.r12_q03.title",
   "story_key": "quest.r12_q03.story",
   "hints": [

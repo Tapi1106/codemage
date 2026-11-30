@@ -28,14 +28,15 @@ def build(quest, tr) -> dict:
                 "        if (k > max) {   // map je seřazená – při shodě zůstane abecedně první\n            max = k;\n            nej = s;\n        }\n    }\n"
                 "    std::cout << nej << \" \" << max << \"\\n\";\n    return 0;\n}\n")
     words_gen = gen("    for (int i = 0; i < 200000; i++) {\n        unsigned k = rng() % 20000;\n        std::printf(\"z%u \", k * k % 20011);\n    }\n    std::printf(\"\\n\");\n")
-    queue_start = ("#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> fronta;\n    char op;\n    long long soucet = 0;\n    int vydano = 0;\n"
-                   "    while (std::cin >> op) {\n        if (op == '+') {\n            int x;\n            std::cin >> x;\n            fronta.push_back(x);\n"
-                   "        } else if (!fronta.empty()) {\n            soucet += fronta.front();\n            fronta.erase(fronta.begin());   // pomalé: posune všechny ostatní\n            vydano++;\n        }\n    }\n"
-                   "    std::cout << vydano << \" \" << soucet << \"\\n\";\n    return 0;\n}\n")
-    queue_ok = queue_start.replace("#include <vector>", "#include <deque>").replace("std::vector<int> fronta;", "std::deque<int> fronta;") \
+    queue_start = ("#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> fronta;\n    std::string op;\n"
+                   "    long long znaku = 0;\n    int vydano = 0;\n    while (std::cin >> op) {\n        if (op == \"+\") {\n            std::string jmeno;\n            std::cin >> jmeno;\n"
+                   "            fronta.push_back(jmeno);\n        } else if (!fronta.empty()) {\n            znaku += fronta.front().size();\n"
+                   "            fronta.erase(fronta.begin());   // pomalé: posune všechny ostatní\n            vydano++;\n        }\n    }\n"
+                   "    std::cout << vydano << \" \" << znaku << \"\\n\";\n    return 0;\n}\n")
+    queue_ok = queue_start.replace("#include <vector>", "#include <deque>").replace("std::vector<std::string> fronta;", "std::deque<std::string> fronta;") \
         .replace("            fronta.erase(fronta.begin());   // pomalé: posune všechny ostatní\n", "            fronta.pop_front();\n")
-    queue_gen = gen("    for (int i = 0; i < 200000; i++) std::printf(\"+ %u\\n\", static_cast<unsigned>(rng() % 1000));\n"
-                    "    for (int i = 0; i < 200000; i++) std::printf(\"-\\n\");\n")
+    queue_gen = gen("    for (int i = 0; i < 100000; i++) std::printf(\"+ zakaznik%u\\n\", static_cast<unsigned>(rng() % 100000));\n"
+                    "    for (int i = 0; i < 100000; i++) std::printf(\"-\\n\");\n")
     ranges_start = ("#include <iostream>\n#include <vector>\n\nint main() {\n    int n, q;\n    std::cin >> n >> q;\n    std::vector<long long> a(n);\n"
                     "    for (auto& x : a) std::cin >> x;\n    long long celkem = 0;\n    for (int i = 0; i < q; i++) {\n        int l, r;   // 1 až n, včetně obou\n"
                     "        std::cin >> l >> r;\n        for (int j = l - 1; j < r; j++) celkem += a[j];\n    }\n    std::cout << celkem << \"\\n\";\n    return 0;\n}\n")
@@ -113,18 +114,18 @@ def build(quest, tr) -> dict:
             "id": "r12_q03", "giver": "dispatcher", "concepts": ["complexity", "container_choice"],
             "starter_code": queue_start,
             "tests": [
-                {"input": "+ 5\n+ 7\n-\n+ 1\n-\n-\n-\n", "expect_output": "3 13\n", "visible": True},
-                {"perf": True, "generator": queue_gen, "factor": 5, "visible": False, "category": "výkon: 400 000 operací"},
+                {"input": "+ Ada\n+ Linus\n-\n+ Bo\n-\n-\n-\n", "expect_output": "3 10\n", "visible": True},
+                {"perf": True, "generator": queue_gen, "factor": 5, "visible": False, "category": "výkon: 200 000 operací"},
             ],
             "rewards": {"xp": 55, "gold": 25, "unlocks": ["codex:container_choice"]},
             "prerequisites": ["r12_q01"],
             "solution": queue_ok,
         }, ("Uprav: fronta u výdejny", "Modify: the counter queue"),
-            ("Výdejna funguje, ale u velké fronty se zasekne: vector.erase(begin()) posune všechny ostatní prvky o místo dopředu – při 200 000 čekajících je to pomalé. Kontejner, který umí rychle ubírat zepředu, je std::deque (nebo std::queue).",
-             "The counter works but chokes on a big queue: vector.erase(begin()) shifts all other elements forward – slow with 200,000 waiting. A container that removes from the front quickly is std::deque (or std::queue)."),
+            ("Výdejna funguje, ale u velké fronty se zasekne: vector.erase(begin()) posune všechna ostatní jména o místo dopředu – při 100 000 čekajících je to pomalé. Kontejner, který umí rychle ubírat zepředu, je std::deque (nebo std::queue).",
+             "The counter works but chokes on a big queue: vector.erase(begin()) shifts all other names forward – slow with 100,000 waiting. A container that removes from the front quickly is std::deque (or std::queue)."),
             [("Kodex: Výběr kontejneru.", "Codex: Choosing a container."),
              ("vector je rychlý na konci, pomalý na začátku.", "vector is fast at the back, slow at the front."),
-             ("std::deque<int> fronta; … fronta.pop_front();", "std::deque<int> fronta; … fronta.pop_front();")]),
+             ("std::deque<std::string> fronta; … fronta.pop_front();", "std::deque<std::string> fronta; … fronta.pop_front();")]),
         q12({
             "id": "r12_q04", "giver": "accountant", "concepts": ["complexity", "vector"],
             "starter_code": ranges_start,

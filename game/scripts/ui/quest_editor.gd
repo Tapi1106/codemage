@@ -504,6 +504,8 @@ func format_results(r: Dictionary) -> String:
 			lines.append(_diag_line(d))
 	for v in r.violations:
 		lines.append("[color=#7a1f2b]⚠ %s[/color]" % v)
+	for note in r.get("info", []):
+		lines.append("[color=#1d3b2a]ℹ %s[/color]" % str(note).replace("[", "[lb]"))
 	if qdef.type == "demo":
 		for t in r.results:
 			lines.append("[b]Výstup:[/b]\n[code]%s[/code]" % str(t.actual).replace("[", "[lb]"))

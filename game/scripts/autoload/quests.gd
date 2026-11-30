@@ -251,7 +251,15 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 	var limit := int(q.get("constraints", {}).get("timeout_ms", CompilerBackend.RUN_TIMEOUT_MS))
 	var files := CompilerBackend.split_files(code)
 	out.violations.append_array(file_rule_violations(q, files))
-	var r := CompilerBackend.run_tests(c, str(q.id), files, tests, limit)
+	var sanitize: bool = bool(q.get("constraints", {}).get("sanitize", false))
+	var san_flags: Array = []
+	if sanitize:
+		if CompilerBackend.sanitizer_available(c):
+			san_flags = CompilerBackend.SANITIZE_FLAGS
+			out.info = ["Kontrola paměti: program běží s AddressSanitizerem (úniky, použití uvolněné paměti, dvojí delete)."]
+		else:
+			out.info = ["Kontrola paměti (sanitizer) není s tímto kompilátorem dostupná – testy ověřily jen výstup. Na Linuxu s g++ ji hra zapne sama."]
+	var r := CompilerBackend.run_tests(c, str(q.id), files, tests, limit, san_flags)
 	for d in CompilerErrors.parse(r.compile_output):
 		(out.compile_errors if d.severity == "error" else out.warnings).append(d)
 	if not r.compiled:
@@ -264,7 +272,9 @@ func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 		var t: Dictionary = r.results[i]
 		var src: Dictionary = q.tests[i]
 		var msg := ""
-		if t.timed_out and src.get("perf", false):
+		if not san_flags.is_empty() and int(t.exit_code) == CompilerBackend.SANITIZER_EXIT:
+			msg = CompilerBackend.sanitizer_message(str(t.get("stderr", "")))
+		elif t.timed_out and src.get("perf", false):
 			msg = "Výkonový test: program byl pomalejší než %d ms (%d× referenční řešení na tvém počítači). Zkus vhodnější kontejner nebo algoritmus." % [int(tests[i].timeout_ms), int(src.get("factor", 5))]
 		elif t.timed_out:
 			msg = "Program běžel déle než %d ms – nekonečný cyklus, nebo čeká na vstup, který nepřišel?" % limit

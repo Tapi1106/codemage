@@ -558,6 +558,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
   složitost – výkonový test relativně k referenčnímu řešení na stejném stroji), Kovárna Paměti (RAII, smart pointery,
   move sémantika – kontrola úniků sanitizerem, pokud je dostupný).
 - **Hotovo když:** projekt ze 3 souborů, výkonový test a program bez úniků projdou na Linuxu i Windows.
+- Dokončeno (D-077–D-079): Město Hlaviček (pravidla `constraints.files`), Sklady STL (výkonové testy relativně k referenci), Kovárna Paměti (sanitizer, kde je dostupný).
 
 ### M12 – Regiony 13–15 + Finále 2
 - Soud Výjimek (výjimky, `optional`, `noexcept`), Dílna Nástrojů (debugger – úlohy s odpovědí zjištěnou v debuggeru,

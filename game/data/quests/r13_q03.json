@@ -1,0 +1,50 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "id": "r13_q03",
+  "giver": "jeweler",
+  "concepts": [
+    "move"
+  ],
+  "starter_code": "#include <iostream>\n#include <utility>\n#include <vector>\n\nint kopii = 0, presunu = 0;\n\nstruct Ingot {\n    int vaha;\n    explicit Ingot(int v) : vaha(v) {}\n    Ingot(const Ingot& o) : vaha(o.vaha) { kopii++; }\n    Ingot(Ingot&& o) noexcept : vaha(o.vaha) { o.vaha = 0; presunu++; }\n    Ingot& operator=(const Ingot& o) { vaha = o.vaha; kopii++; return *this; }\n    Ingot& operator=(Ingot&& o) noexcept { vaha = o.vaha; o.vaha = 0; presunu++; return *this; }\n};\n\nint main() {\n    std::vector<Ingot> sklad;\n    sklad.reserve(10);\n    int n;\n    std::cin >> n;\n    for (int i = 1; i <= n; i++) {\n        Ingot surovy(i * 5);\n        sklad.push_back(surovy);   // kopie: kovář má pak ingot dvakrát\n    }\n    int vaha = 0;\n    for (const Ingot& g : sklad) vaha += g.vaha;\n    std::cout << vaha << \" kopii:\" << kopii << \" presunu:\" << presunu << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "tests": [
+    {
+      "input": "3\n",
+      "expect_output": "30 kopii:0 presunu:3\n",
+      "visible": true
+    },
+    {
+      "input": "1\n",
+      "expect_output": "5 kopii:0 presunu:1\n",
+      "visible": false,
+      "category": "jeden ingot"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "unlocks": [
+      "codex:move"
+    ]
+  },
+  "prerequisites": [
+    "r13_q01"
+  ],
+  "solution": "#include <iostream>\n#include <utility>\n#include <vector>\n\nint kopii = 0, presunu = 0;\n\nstruct Ingot {\n    int vaha;\n    explicit Ingot(int v) : vaha(v) {}\n    Ingot(const Ingot& o) : vaha(o.vaha) { kopii++; }\n    Ingot(Ingot&& o) noexcept : vaha(o.vaha) { o.vaha = 0; presunu++; }\n    Ingot& operator=(const Ingot& o) { vaha = o.vaha; kopii++; return *this; }\n    Ingot& operator=(Ingot&& o) noexcept { vaha = o.vaha; o.vaha = 0; presunu++; return *this; }\n};\n\nint main() {\n    std::vector<Ingot> sklad;\n    sklad.reserve(10);\n    int n;\n    std::cin >> n;\n    for (int i = 1; i <= n; i++) {\n        Ingot surovy(i * 5);\n        sklad.push_back(std::move(surovy));   // přesun: surový ingot se přetaví do skladu\n    }\n    int vaha = 0;\n    for (const Ingot& g : sklad) vaha += g.vaha;\n    std::cout << vaha << \" kopii:\" << kopii << \" presunu:\" << presunu << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_q03.title",
+  "story_key": "quest.r13_q03.story",
+  "hints": [
+    "hint.r13_q03.1",
+    "hint.r13_q03.2",
+    "hint.r13_q03.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

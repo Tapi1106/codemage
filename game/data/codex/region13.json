@@ -1,0 +1,31 @@
+{
+  "entries": [
+    {
+      "id": "move",
+      "title_key": "codex.move.title",
+      "text_key": "codex.move.text",
+      "example": "std::vector<Ingot> sklad;\nIngot surovy(5);\nsklad.push_back(std::move(surovy));   // přesun, ne kopie\n// surovy je teď prázdný",
+      "mistake_key": "codex.move.mistake",
+      "quests": [
+        "r13_q03",
+        "r13_q04",
+        "r13_q05",
+        "r13_boss"
+      ]
+    },
+    {
+      "id": "sanitizers",
+      "title_key": "codex.sanitizers.title",
+      "text_key": "codex.sanitizers.text",
+      "example": "g++ -std=c++20 -g -fsanitize=address,undefined main.cpp -o program\n./program",
+      "mistake_key": "codex.sanitizers.mistake",
+      "quests": [
+        "r13_q01",
+        "r13_q02",
+        "r13_q04",
+        "r13_boss"
+      ],
+      "note_key": "codex.sanitizers.note"
+    }
+  ]
+}

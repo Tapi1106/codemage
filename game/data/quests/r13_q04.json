@@ -1,0 +1,55 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "id": "r13_q04",
+  "giver": "jeweler",
+  "concepts": [
+    "move",
+    "rule_of_five",
+    "sanitizers"
+  ],
+  "starter_code": "#include <algorithm>\n#include <iostream>\n#include <utility>\n\nint alokaci = 0;\n\nclass Mec {\npublic:\n    explicit Mec(int delka) : delka_(delka), cepel_(new int[delka]) {\n        alokaci++;\n        for (int i = 0; i < delka_; i++) cepel_[i] = i;\n    }\n    ~Mec() { delete[] cepel_; }\n    Mec(const Mec& o) : delka_(o.delka_), cepel_(new int[o.delka_]) {\n        alokaci++;\n        std::copy(o.cepel_, o.cepel_ + delka_, cepel_);\n    }\n    Mec& operator=(const Mec& o) {\n        if (this != &o) {\n            Mec kopie(o);\n            std::swap(delka_, kopie.delka_);\n            std::swap(cepel_, kopie.cepel_);\n        }\n        return *this;\n    }\n    // TODO: přesouvací konstruktor Mec(Mec&& o) noexcept a přesouvací přiřazení – převezmou čepel bez alokace\n    int delka() const { return delka_; }\nprivate:\n    int delka_;\n    int* cepel_;\n};\n\nMec vykovej(int delka) {\n    Mec m(delka);\n    return m;\n}\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    Mec prvni = vykovej(a);\n    Mec druhy(b);\n    Mec predany = std::move(prvni);\n    druhy = std::move(predany);\n    std::cout << druhy.delka() << \" alokaci:\" << alokaci << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "tests": [
+    {
+      "input": "5 3\n",
+      "expect_output": "5 alokaci:2\n",
+      "visible": true
+    },
+    {
+      "input": "1 1\n",
+      "expect_output": "1 alokaci:2\n",
+      "visible": false,
+      "category": "krátké meče"
+    }
+  ],
+  "rewards": {
+    "xp": 65,
+    "gold": 30,
+    "items": [
+      {
+        "slot": "gloves",
+        "tier": "epic"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r13_q03"
+  ],
+  "solution": "#include <algorithm>\n#include <iostream>\n#include <utility>\n\nint alokaci = 0;\n\nclass Mec {\npublic:\n    explicit Mec(int delka) : delka_(delka), cepel_(new int[delka]) {\n        alokaci++;\n        for (int i = 0; i < delka_; i++) cepel_[i] = i;\n    }\n    ~Mec() { delete[] cepel_; }\n    Mec(const Mec& o) : delka_(o.delka_), cepel_(new int[o.delka_]) {\n        alokaci++;\n        std::copy(o.cepel_, o.cepel_ + delka_, cepel_);\n    }\n    Mec& operator=(const Mec& o) {\n        if (this != &o) {\n            Mec kopie(o);\n            std::swap(delka_, kopie.delka_);\n            std::swap(cepel_, kopie.cepel_);\n        }\n        return *this;\n    }\n    Mec(Mec&& o) noexcept : delka_(o.delka_), cepel_(o.cepel_) {\n        o.delka_ = 0;\n        o.cepel_ = nullptr;\n    }\n    Mec& operator=(Mec&& o) noexcept {\n        if (this != &o) {\n            delete[] cepel_;\n            delka_ = o.delka_;\n            cepel_ = o.cepel_;\n            o.delka_ = 0;\n            o.cepel_ = nullptr;\n        }\n        return *this;\n    }\n    int delka() const { return delka_; }\nprivate:\n    int delka_;\n    int* cepel_;\n};\n\nMec vykovej(int delka) {\n    Mec m(delka);\n    return m;\n}\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    Mec prvni = vykovej(a);\n    Mec druhy(b);\n    Mec predany = std::move(prvni);\n    druhy = std::move(predany);\n    std::cout << druhy.delka() << \" alokaci:\" << alokaci << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_q04.title",
+  "story_key": "quest.r13_q04.story",
+  "hints": [
+    "hint.r13_q04.1",
+    "hint.r13_q04.2",
+    "hint.r13_q04.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

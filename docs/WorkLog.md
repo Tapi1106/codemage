@@ -101,3 +101,4 @@
 - D-076: ruční kontrola M10 na Danielově PC – MSYS2 g++ 15.2 nalezen, 26/26 testů M10 prošlo, screenshoty okna questu; opravy palety dílků, nadpisu chyby linkeru a verze s \r.
 - D-077: Město Hlaviček – 8 questů s projekty z více souborů, pravidla `constraints.files`, zkouška projektem ze 3 souborů. GUT 218/218. CI D-076 zelené.
 - D-078: Sklady STL – výkonové testy relativně k referenčnímu řešení, 6 questů, zkouška ceníkem. GUT 221/221.
+- D-079: Kovárna Paměti – 5 questů + zkouška, kontrola paměti sanitizerem (g++ na Linuxu), oprava výkonového questu r12_q03 (CI D-078 selhalo: fronta intů byla i s erase(begin) dost rychlá). GUT 226/226. **M11 dokončeno.**

@@ -1,6 +1,6 @@
 # CurrentState
 
-**Milník:** M8 rozpracováno – Regiony 2 „Les Podmínek“ (D-064), 3 „Smyčkové hory“ (D-065) a 4 „Město Funkcí“ (D-066) hotové. M7b dokončeno (D-045–D-062).
+**Milník:** M12 na řadě (M8, M10, M11 hotové). Dříve: M8 rozpracováno – Regiony 2 „Les Podmínek“ (D-064), 3 „Smyčkové hory“ (D-065) a 4 „Město Funkcí“ (D-066) hotové. M7b dokončeno (D-045–D-062).
 
 M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
@@ -41,7 +41,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-076:** M10 ověřeno ručně na Danielově PC (Windows, MSYS2 g++ 15.2): testy i okno questu fungují; drobné opravy UI.
 - **D-077:** Město Hlaviček (2. dějství, ve hře region 11) – více souborů, include guards, linkování, namespace; zkouška projektem ze 3 souborů.
 - **D-078:** Sklady STL (2. dějství, ve hře region 12) – výkonové testy relativně k referenci na stejném počítači; složitost a výběr kontejneru.
-- **Další krok:** M11 část 3 – Kovárna Paměti (RAII, move sémantika, kopie vs. přesun, kontrola úniků sanitizerem, je-li dostupný). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite, přidávání souborů v editoru.
+- **D-079:** Kovárna Paměti (2. dějství, ve hře region 13) – RAII, smart pointery, move sémantika; kontrola úniků sanitizerem (g++ na Linuxu; na Windows jen testy + poznámka). Oprava výkonového questu r12_q03. **M11 dokončeno.** GUT 226/226.
+- **Další krok:** M12 – Soud Výjimek (výjimky, optional, noexcept), Dílna Nástrojů, Akademie Moderního C++, Finále 2. Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

@@ -1,0 +1,48 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "id": "r13_q02",
+  "giver": "melter",
+  "concepts": [
+    "sanitizers",
+    "vector"
+  ],
+  "starter_code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> vyhne = {100};\n    int& prvni = vyhne[0];   // reference do vectoru\n    int n;\n    std::cin >> n;\n    for (int i = 0; i < n; i++) {\n        vyhne.push_back(i);   // vector může přesunout prvky jinam\n    }\n    std::cout << prvni + vyhne.size() << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "starter_needs_sanitizer": true,
+  "tests": [
+    {
+      "input": "1000\n",
+      "expect_output": "1101\n",
+      "visible": true
+    },
+    {
+      "input": "0\n",
+      "expect_output": "101\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r13_q01"
+  ],
+  "solution": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> vyhne = {100};\n    int prvni = vyhne[0];   // kopie hodnoty – po push_back zůstane platná\n    int n;\n    std::cin >> n;\n    for (int i = 0; i < n; i++) {\n        vyhne.push_back(i);   // vector může přesunout prvky jinam\n    }\n    std::cout << prvni + vyhne.size() << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_q02.title",
+  "story_key": "quest.r13_q02.story",
+  "hints": [
+    "hint.r13_q02.1",
+    "hint.r13_q02.2",
+    "hint.r13_q02.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -71,7 +71,9 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# 2. dějství – Město Hlaviček
 	"ç": "npc_elder|mayor", "ñ": "npc_ada|notary", "ł": "npc_guard|watchman", "ő": "npc_smith|bridgekeeper", "ű": "npc_teacher|surveyor",
 	# 2. dějství – Sklady STL
-	"ğ": "npc_ada|quartermaster", "ş": "npc_villager|clerk", "ţ": "npc_guard|dispatcher", "ŕ": "npc_merchant|accountant"}
+	"ğ": "npc_ada|quartermaster", "ş": "npc_villager|clerk", "ţ": "npc_guard|dispatcher", "ŕ": "npc_merchant|accountant",
+	# 2. dějství – Kovárna Paměti
+	"ŧ": "npc_smith|memsmith", "ŋ": "npc_villager|melter", "đ": "npc_ada|jeweler", "ħ": "npc_monk|assayer"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO

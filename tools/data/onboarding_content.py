@@ -592,7 +592,8 @@ KNOWLEDGE = {
                       "r9_boss": ["exceptions"],
                       "r10_boss": ["compiler", "cin"],
                       "r11_boss": ["multi_file", "linking", "include_guards"],
-                      "r12_boss": ["complexity", "container_choice"]},
+                      "r12_boss": ["complexity", "container_choice"],
+                      "r13_boss": ["move", "sanitizers"]},
     "concepts": CONCEPTS,
 }
 

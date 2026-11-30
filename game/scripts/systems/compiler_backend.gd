@@ -9,6 +9,11 @@ const MSVC_FLAGS := ["/nologo", "/std:c++20", "/W4", "/EHsc", "/utf-8"]
 const COMPILE_TIMEOUT_MS := 60000
 const RUN_TIMEOUT_MS := 3000
 const MAX_OUTPUT := 65536
+## Kovárna Paměti: kontrola úniků a chyb paměti (AddressSanitizer + LeakSanitizer + UBSan), jen kde je k dispozici.
+const SANITIZE_FLAGS := ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
+const SANITIZER_EXIT := 86
+
+static var _sanitizer_cache := {}
 
 ## Kandidáti na Windows mimo PATH (MSYS2, WinLibs v obvyklých složkách).
 const WINDOWS_GNU_PATHS := ["C:/msys64/ucrt64/bin/g++.exe", "C:/msys64/mingw64/bin/g++.exe", "C:/msys64/clang64/bin/clang++.exe",
@@ -147,15 +152,54 @@ static func local_install_command() -> String:
 
 # ---------------------------------------------------------------- překlad
 
-## Argumenty pro překlad (čistá funkce). files a exe jsou absolutní cesty.
-static func compile_args(c: Dictionary, files: Array, exe: String) -> Array:
+## Argumenty pro překlad (čistá funkce). files a exe jsou absolutní cesty, extra = přepínače navíc (sanitizer).
+static func compile_args(c: Dictionary, files: Array, exe: String, extra: Array = []) -> Array:
 	if c.kind == "msvc":
-		return MSVC_FLAGS + files + ["/Fe:" + exe]
-	return GNU_FLAGS + files + ["-o", exe]
+		return MSVC_FLAGS + extra + files + ["/Fe:" + exe]
+	return GNU_FLAGS + extra + files + ["-o", exe]
+
+
+## Umí kompilátor AddressSanitizer? Linux g++/clang++ s runtime knihovnou ano; MinGW ne; MSVC zatím nepoužíváme.
+## Výsledek zkušebního překladu se pamatuje.
+static func sanitizer_available(c: Dictionary) -> bool:
+	if c.is_empty() or c.kind != "gnu" or is_windows():
+		return false
+	var key := str(c.path)
+	if not _sanitizer_cache.has(key):
+		var dir := _tmp_dir().path_join("probe_asan_" + str(c.id))
+		DirAccess.make_dir_recursive_absolute(dir)
+		var src := dir.path_join("probe.cpp")
+		var f := FileAccess.open(src, FileAccess.WRITE)
+		f.store_string("#include <vector>\nint main() { std::vector<int> v(3); return v[1]; }\n")
+		f.close()
+		var r := compile(c, [src], dir.path_join("probe"), SANITIZE_FLAGS)
+		_sanitizer_cache[key] = r.ok and int(run(r.exe, "", 5000).exit_code) == 0
+	return _sanitizer_cache[key]
+
+
+## Shrnutí hlášky sanitizeru pro hráče (česky) z chybového výstupu programu.
+static func sanitizer_message(stderr_text: String) -> String:
+	var summary := ""
+	for line in stderr_text.split("\n"):
+		if line.begins_with("SUMMARY:"):
+			summary = line.substr(8).strip_edges()
+			break
+	if stderr_text.contains("LeakSanitizer: detected memory leaks"):
+		return "Únik paměti – něco z new se nikdy neuvolnilo (LeakSanitizer: %s)." % summary
+	if stderr_text.contains("heap-use-after-free"):
+		return "Použití uvolněné paměti – program sáhl na paměť po delete nebo po přesunutí vectoru (AddressSanitizer: %s)." % summary
+	if stderr_text.contains("attempting double-free"):
+		return "Dvojí uvolnění – stejná paměť smazaná dvakrát (AddressSanitizer: %s)." % summary
+	if stderr_text.contains("heap-buffer-overflow") or stderr_text.contains("stack-buffer-overflow"):
+		return "Zápis nebo čtení mimo pole (AddressSanitizer: %s)." % summary
+	if stderr_text.contains("runtime error:"):
+		var i := stderr_text.find("runtime error:")
+		return "Nedefinované chování (UBSan): " + stderr_text.substr(i + 14, stderr_text.find("\n", i) - i - 14).strip_edges()
+	return "Sanitizer našel chybu paměti: " + summary
 
 
 ## Přeloží soubory projektu. Vrátí {ok, exit_code, output, timed_out, exe}.
-static func compile(c: Dictionary, files: Array, exe: String) -> Dictionary:
+static func compile(c: Dictionary, files: Array, exe: String, extra: Array = []) -> Dictionary:
 	_english_messages()
 	var dir := exe.get_base_dir()
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -163,11 +207,11 @@ static func compile(c: Dictionary, files: Array, exe: String) -> Dictionary:
 		DirAccess.remove_absolute(exe)
 	var r: Dictionary
 	if c.kind == "msvc":
-		var args := " ".join(compile_args(c, files, exe).map(func(a): return _msvc_arg(str(a))))
+		var args := " ".join(compile_args(c, files, exe, extra).map(func(a): return _msvc_arg(str(a))))
 		r = _run_script(dir, "@call \"%s\" >nul\r\n@cd /d \"%s\"\r\n@cl.exe %s 2>&1\r\n@exit /b %%errorlevel%%\r\n" % [c.vcvars.replace("/", "\\"), dir.replace("/", "\\"), args],
 			"", COMPILE_TIMEOUT_MS, MAX_OUTPUT)
 	else:
-		r = _run_process(c.path, compile_args(c, files, exe), COMPILE_TIMEOUT_MS, MAX_OUTPUT)
+		r = _run_process(c.path, compile_args(c, files, exe, extra), COMPILE_TIMEOUT_MS, MAX_OUTPUT)
 	var output := (str(r.stdout) + str(r.stderr)).strip_edges()
 	return {"ok": not r.timed_out and int(r.exit_code) == 0 and FileAccess.file_exists(exe), "exit_code": r.exit_code,
 		"output": output, "timed_out": r.timed_out, "exe": exe}
@@ -187,6 +231,8 @@ static func _english_messages() -> void:
 ## Spustí přeložený program se vstupem stdin_text. Vrátí {exit_code, stdout, stderr, timed_out, truncated}.
 ## stdin jde ze souboru (program, který čte do konce vstupu, se tak dočká EOF).
 static func run(exe: String, stdin_text := "", timeout_ms := RUN_TIMEOUT_MS, max_output := MAX_OUTPUT) -> Dictionary:
+	OS.set_environment("ASAN_OPTIONS", "exitcode=%d:detect_leaks=1" % SANITIZER_EXIT)
+	OS.set_environment("UBSAN_OPTIONS", "halt_on_error=1:exitcode=%d:print_stacktrace=1" % SANITIZER_EXIT)
 	var dir := exe.get_base_dir()
 	var input := dir.path_join("stdin.txt")
 	var f := FileAccess.open(input, FileAccess.WRITE)
@@ -357,9 +403,9 @@ static func normalize_output(s: String) -> String:
 
 ## Přeloží projekt a spustí testy [{stdin, expect_stdout, expect_exit (výchozí 0), visible}].
 ## Vrátí {compiled, compile_output, passed, results: [{passed, stdin, expected, actual, exit_code, timed_out, visible}]}.
-static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests: Array, timeout_ms := RUN_TIMEOUT_MS) -> Dictionary:
+static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests: Array, timeout_ms := RUN_TIMEOUT_MS, extra_flags: Array = []) -> Dictionary:
 	var sources := write_project(quest_id, files)
-	var comp := compile(c, sources, exe_path(quest_id))
+	var comp := compile(c, sources, exe_path(quest_id), extra_flags)
 	var out := {"compiled": comp.ok, "compile_output": comp.output, "passed": false, "results": []}
 	if not comp.ok:
 		return out
@@ -371,6 +417,6 @@ static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests:
 			ok = ok and normalize_output(r.stdout) == normalize_output(str(t.expect_stdout))
 		all = all and ok
 		out.results.append({"passed": ok, "stdin": t.get("stdin", ""), "expected": t.get("expect_stdout", ""), "actual": r.stdout,
-			"exit_code": r.exit_code, "timed_out": r.timed_out, "truncated": r.truncated, "visible": t.get("visible", true)})
+			"exit_code": r.exit_code, "stderr": r.stderr, "timed_out": r.timed_out, "truncated": r.truncated, "visible": t.get("visible", true)})
 	out.passed = all
 	return out

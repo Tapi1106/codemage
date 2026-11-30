@@ -1,0 +1,47 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "id": "r13_q05",
+  "giver": "assayer",
+  "concepts": [
+    "move"
+  ],
+  "starter_code": "#include <iostream>\n#include <utility>\n#include <vector>\n\nint kopii = 0, presunu = 0;\n\nstruct Ingot {\n    int vaha;\n    explicit Ingot(int v) : vaha(v) {}\n    Ingot(const Ingot& o) : vaha(o.vaha) { kopii++; }\n    Ingot(Ingot&& o) noexcept : vaha(o.vaha) { o.vaha = 0; presunu++; }\n    Ingot& operator=(const Ingot& o) { vaha = o.vaha; kopii++; return *this; }\n    Ingot& operator=(Ingot&& o) noexcept { vaha = o.vaha; o.vaha = 0; presunu++; return *this; }\n};\n\nclass Truhla {\npublic:\n    // TODO: void vloz(Ingot&& g) – přesune ingot do obsahu (žádná kopie)\n    int vaha() const {\n        int s = 0;\n        for (const Ingot& g : obsah_) s += g.vaha;\n        return s;\n    }\nprivate:\n    std::vector<Ingot> obsah_;\n};\n\nint main() {\n    Truhla t;\n    int x;\n    while (std::cin >> x) {\n        t.vloz(Ingot(x));\n    }\n    std::cout << t.vaha() << \" kopii:\" << kopii << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "tests": [
+    {
+      "input": "4 6 10\n",
+      "expect_output": "20 kopii:0\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "0 kopii:0\n",
+      "visible": false,
+      "category": "prázdná truhla"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r13_q03"
+  ],
+  "solution": "#include <iostream>\n#include <utility>\n#include <vector>\n\nint kopii = 0, presunu = 0;\n\nstruct Ingot {\n    int vaha;\n    explicit Ingot(int v) : vaha(v) {}\n    Ingot(const Ingot& o) : vaha(o.vaha) { kopii++; }\n    Ingot(Ingot&& o) noexcept : vaha(o.vaha) { o.vaha = 0; presunu++; }\n    Ingot& operator=(const Ingot& o) { vaha = o.vaha; kopii++; return *this; }\n    Ingot& operator=(Ingot&& o) noexcept { vaha = o.vaha; o.vaha = 0; presunu++; return *this; }\n};\n\nclass Truhla {\npublic:\n    void vloz(Ingot&& g) {\n        obsah_.push_back(std::move(g));   // g má jméno, takže je to l-hodnota – bez std::move by se kopíroval\n    }\n    int vaha() const {\n        int s = 0;\n        for (const Ingot& g : obsah_) s += g.vaha;\n        return s;\n    }\nprivate:\n    std::vector<Ingot> obsah_;\n};\n\nint main() {\n    Truhla t;\n    int x;\n    while (std::cin >> x) {\n        t.vloz(Ingot(x));\n    }\n    std::cout << t.vaha() << \" kopii:\" << kopii << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_q05.title",
+  "story_key": "quest.r13_q05.story",
+  "hints": [
+    "hint.r13_q05.1",
+    "hint.r13_q05.2",
+    "hint.r13_q05.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

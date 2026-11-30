@@ -1,0 +1,64 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "native",
+  "id": "r13_boss",
+  "giver": "memsmith",
+  "main": true,
+  "concepts": [
+    "move",
+    "sanitizers",
+    "smart_pointers"
+  ],
+  "starter_code": "#include <iostream>\n#include <map>\n#include <memory>\n#include <string>\n\nstruct Artefakt {\n    std::string jmeno;\n    int sila;\n};\n\n// Příkazy (do konce vstupu):\n//   new <id> <jmeno> <sila>   – vykovej artefakt do dílny\n//   give <id>                 – přesuň artefakt z dílny do pokladnice\n//   melt <id>                 – přetav (zniči) artefakt v dílně\n// Na konci vypiš: <počet v dílně> <počet v pokladnici> <součet síly v pokladnici>\n// Neexistující id ignoruj. Žádná paměť nesmí uniknout.\n\nint main() {\n    return 0;\n}\n",
+  "constraints": {
+    "sanitize": true
+  },
+  "tests": [
+    {
+      "input": "new 1 mec 10\nnew 2 stit 7\ngive 1\nmelt 2\n",
+      "expect_output": "0 1 10\n",
+      "visible": true
+    },
+    {
+      "input": "new 5 hul 3\ngive 9\nmelt 9\n",
+      "expect_output": "1 0 0\n",
+      "visible": true
+    },
+    {
+      "input": "new 1 a 1\nnew 2 b 2\nnew 3 c 3\ngive 1\ngive 3\ngive 1\nnew 4 d 4\nmelt 4\n",
+      "expect_output": "1 2 4\n",
+      "visible": true
+    },
+    {
+      "input": "new 7 x 5\nnew 7 y 9\ngive 7\n",
+      "expect_output": "0 1 9\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 550,
+    "gold": 280,
+    "unlocks": [
+      "flag:memory_forge_done"
+    ],
+    "items": [
+      {
+        "slot": "helmet",
+        "tier": "epic"
+      }
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r13_q05"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <memory>\n#include <string>\n\nstruct Artefakt {\n    std::string jmeno;\n    int sila;\n};\n\nint main() {\n    std::map<int, std::unique_ptr<Artefakt>> dilna, pokladnice;\n    std::string prikaz;\n    while (std::cin >> prikaz) {\n        int id;\n        std::cin >> id;\n        if (prikaz == \"new\") {\n            std::string jmeno;\n            int sila;\n            std::cin >> jmeno >> sila;\n            dilna[id] = std::make_unique<Artefakt>(Artefakt{jmeno, sila});\n        } else if (prikaz == \"give\") {\n            auto it = dilna.find(id);\n            if (it != dilna.end()) {\n                pokladnice[id] = std::move(it->second);\n                dilna.erase(it);\n            }\n        } else if (prikaz == \"melt\") {\n            dilna.erase(id);\n        }\n    }\n    int sila = 0;\n    for (const auto& [id, a] : pokladnice) sila += a->sila;\n    std::cout << dilna.size() << \" \" << pokladnice.size() << \" \" << sila << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r13_boss.title",
+  "story_key": "quest.r13_boss.story",
+  "hints": [],
+  "features_required": []
+}

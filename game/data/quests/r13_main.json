@@ -1,0 +1,29 @@
+{
+  "phase": 8,
+  "region": 13,
+  "type": "talk",
+  "id": "r13_main",
+  "giver": "memsmith",
+  "main": true,
+  "requires": [
+    "r13_q01",
+    "r13_q02",
+    "r13_q03",
+    "r13_q04",
+    "r13_q05"
+  ],
+  "rewards": {
+    "xp": 320,
+    "gold": 160
+  },
+  "title_key": "quest.r13_main.title",
+  "story_key": "quest.r13_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
