@@ -265,6 +265,15 @@
       "note_key": "codex.containers.note"
     },
     {
+      "id": "optional",
+      "title_key": "codex.optional.title",
+      "text_key": "codex.optional.text",
+      "example": "std::optional<int> najdi(const std::vector<int>& v, int x) {\n    for (int i = 0; i < static_cast<int>(v.size()); ++i)\n        if (v[i] == x) return i;\n    return std::nullopt;\n}\n\nauto kde = najdi(v, 8);\nif (kde) std::cout << *kde;\nint i = najdi(v, 99).value_or(-1);",
+      "mistake_key": "codex.optional.mistake",
+      "quests": [],
+      "note_key": "codex.optional.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

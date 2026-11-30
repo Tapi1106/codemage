@@ -65,6 +65,7 @@ struct Expr {
     bool capturedCopy = false;   // jméno je kopie zachycená lambdou hodnotou
     bool decay = false;     // pole se tu převádí na ukazatel na první prvek (int* p = a;)
     FunctionDecl* convertCtor = nullptr;   // implicitní převod konvertujícím konstruktorem (S s = 3;)
+    FunctionDecl* convertOp = nullptr;     // podmínka if (opt): převod operátorem bool (explicit operator bool)
     TypeRef convertTo;                     // cílový typ převodu konstruktorem
 };
 using ExprPtr = std::unique_ptr<Expr>;

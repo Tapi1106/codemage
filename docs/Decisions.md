@@ -493,3 +493,9 @@ PLAN §3 přepsán.
 - Implementace: kontejnery jsou knihovní šablony napsané v C++ (seřazený `std::vector` + hledání půlením) a překládají se stejně jako šablony hráče; jejich vnitřní proměnné se nezapisují do panelu proměnných.
 - Rozhodnuto bez Daniela – ke kontrole: `unordered_*` prochází seřazeně (v C++ nedefinované pořadí) a místo hashe potřebuje `<`; iterátor se po vložení může posunout (v C++ u map zůstává platný); klíč páru jde změnit (v C++ `const K`); `insert` vrací `void`; typ `std::map<…>::iterator` nejde napsat (použij `auto`). Chybí `multimap`, `lower_bound`, vlastní porovnání a `std::optional` (další krok).
 - Chyba `structured_binding`; Kodex „std::map, std::set a std::pair“, tooltipy `map`, `set`, `pair`.
+
+## D-061 – M7b: std::optional, explicit operator bool · 2026-11-30 · přijato
+- `std::optional<T>` (knihovní šablona jako D-060): `has_value`, `if (o)`, `!o`, `*o`, `value()` s výjimkou `std::bad_optional_access`, `value_or`, `reset`, přiřazení hodnoty, `return i;` / `return std::nullopt;` / `return {};`.
+- Obecně: převodní funkce `explicit operator bool() const` u vlastních tříd funguje v podmínkách (`if`, `while`, `?:`, `!`, `&&`, `||`), ne v `bool b = x;` (jako v C++). Konvertující konstruktor teď přijme i jiný struct (`Optional(std::nullopt_t)`), dřív jen základní typy. `int()` = 0 (inicializace hodnotou).
+- Rozhodnuto bez Daniela – ke kontrole: T musí mít výchozí konstruktor; chybí `operator->`, porovnání `o == x`, `emplace`, implicitní (ne-explicit) převodní operátory; `*o` u prázdného optional nehlásí chybu (v C++ UB).
+- Tím je M7b podle PLAN.md hotové (třídy, OOP, šablony, lambdy, STL kontejnery a algoritmy, optional, výjimky). Kodex „std::optional“, tooltipy `optional`, `nullopt`.

@@ -173,7 +173,8 @@ private:
                isStdException(n) || isStdContainer(n);
     }
     static bool isStdContainer(const std::string& n) {
-        return n == "map" || n == "set" || n == "unordered_map" || n == "unordered_set" || n == "pair" || n == "initializer_list";
+        return n == "map" || n == "set" || n == "unordered_map" || n == "unordered_set" || n == "pair" || n == "initializer_list" ||
+               n == "optional" || n == "nullopt_t";
     }
     static bool isStdException(const std::string& n) {
         return n == "exception" || n == "runtime_error" || n == "logic_error" || n == "out_of_range" || n == "invalid_argument" || n == "length_error" || n == "domain_error" || n == "overflow_error" || n == "underflow_error" || n == "range_error";
@@ -452,7 +453,7 @@ std::unique_ptr<TranslationUnit> Parser::parseUnit() {
             (k == TokenKind::Identifier && isStdException(tokens_[i].text) && i >= 2 && tokens_[i - 1].kind == TokenKind::ColonColon &&
              tokens_[i - 2].text == "std"))
             usesExceptions_ = true;
-        if (k == TokenKind::Identifier && (isStdContainer(tokens_[i].text) || tokens_[i].text == "make_pair") && i >= 2 &&
+        if (k == TokenKind::Identifier && (isStdContainer(tokens_[i].text) || tokens_[i].text == "make_pair" || tokens_[i].text == "nullopt") && i >= 2 &&
             tokens_[i - 1].kind == TokenKind::ColonColon && tokens_[i - 2].text == "std")
             usesContainers_ = true;
         if (k == TokenKind::KwUsing && i + 2 < tokens_.size() && tokens_[i + 1].kind == TokenKind::KwNamespace && tokens_[i + 2].text == "std")
@@ -464,7 +465,7 @@ std::unique_ptr<TranslationUnit> Parser::parseUnit() {
             (tokens_[i + 1].kind == TokenKind::Less || tokens_[i + 1].kind == TokenKind::LParen))
             usesContainers_ = true;
     if (usesContainers_) {   // std::map<…> a spol. jsou šablony tříd z knihovny (sémantika je doplní)
-        for (const char* n : {"map", "set", "unordered_map", "unordered_set", "pair"}) {
+        for (const char* n : {"map", "set", "unordered_map", "unordered_set", "pair", "optional"}) {
             structTemplateNames_.insert(std::string("std::") + n);
             if (usingStdSeen) structTemplateNames_.insert(n);
         }
@@ -895,6 +896,18 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 fn->isProtected = isProtected;
                 parseParams(*fn);
                 parseCtorTail(*fn);
+                s->methods.push_back(std::move(fn));
+                continue;
+            }
+            if (check(TokenKind::KwOperator) && isTypeKeyword(peekTok().kind)) {   // explicit operator bool() const
+                SourceLoc l = advance().loc();
+                TypeSpec ret = parseBaseType();
+                auto fn = parseFunctionRest(ret, "operator " + ret.name, l, true);
+                if (!fn) continue;
+                fn->isExplicit = isExplicit;
+                fn->isVirtual = isVirtual;
+                fn->isPublic = isPublic;
+                fn->isProtected = isProtected;
                 s->methods.push_back(std::move(fn));
                 continue;
             }
@@ -1572,6 +1585,11 @@ ExprPtr Parser::parsePrimary() {
     if (isTypeKeyword(t.kind)) {
         // funkční přetypování: int(x), double(y)
         TypeSpec target = parseBaseType();
+        if (check(TokenKind::LParen) && peekTok().is(TokenKind::RParen)) {   // int() = 0 (inicializace hodnotou)
+            advance();
+            advance();
+            return std::make_unique<BraceInitExpr>(loc, std::move(target));
+        }
         if (match(TokenKind::LParen)) {
             ExprPtr operand = parseExpression();
             expect(TokenKind::RParen);

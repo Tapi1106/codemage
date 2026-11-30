@@ -83,6 +83,8 @@ TOKENS = {
     "map": tok("std::map<Klic, Hodnota> – slovník: m[klic] vrátí hodnotu (a chybějící klíč vytvoří), prvky jsou seřazené podle klíče.", "std::map<Key, Value> – a dictionary: m[key] returns the value (and creates a missing key); elements are sorted by key.", "containers"),
     "set": tok("std::set<T> – množina: každý prvek nejvýš jednou, seřazené.", "std::set<T> – a set: each element at most once, sorted.", "containers"),
     "pair": tok("std::pair<A, B> – dvojice hodnot .first a .second (prvek std::map).", "std::pair<A, B> – a pair .first and .second (an element of std::map).", "containers"),
+    "optional": tok("std::optional<T> – buď hodnota typu T, nebo nic (std::nullopt). if (o) zjistí, jestli tam je; *o nebo o.value() ji vrátí.", "std::optional<T> – either a T or nothing (std::nullopt). if (o) checks; *o or o.value() returns it.", "optional"),
+    "nullopt": tok("std::nullopt – „žádná hodnota“ pro std::optional (return std::nullopt;).", "std::nullopt – 'no value' for std::optional (return std::nullopt;).", "optional"),
     "operator": tok("přetížení operátoru: a + b pro vlastní typ zavolá funkci operator+.", "operator overloading: a + b on a user type calls operator+.", "operators"),
     "private": tok("omezí přístup k následujícím členům na samotnou třídu.", "limits access to the following members to the class itself.", "classes"),
     "this": tok("ukazatel na objekt, na kterém právě běží metoda.", "a pointer to the object this method is running on.", "encapsulation"),

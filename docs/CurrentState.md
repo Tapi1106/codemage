@@ -1,6 +1,6 @@
 # CurrentState
 
-**Milník:** M7b rozpracováno. První dvě části přidávají vlastní datové typy `struct` a `class` a nevirtuální metody (D-045 a D-046).
+**Milník:** M7b dokončeno (D-045–D-061): třídy a OOP, šablony, lambdy, STL kontejnery a algoritmy, std::optional, výjimky. Další je M8.
 
 M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
@@ -24,8 +24,9 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-058:** algoritmy (sort, find_if, count_if, accumulate, transform, min/max_element …). Testy cpplite 395/395, GUT 160/160.
 - **D-059:** výjimky try/catch/throw, std::exception a potomci, at() → std::out_of_range. Testy cpplite 399/399, GUT 160/160.
 - **D-060:** std::map, std::set, std::unordered_map/set, std::pair, structured bindings. Testy cpplite 402/402, GUT 160/160.
-- **Otevřené (ráno):** commity od D-054 nejsou pushnuté (vypršelo oprávnění spouštět skript na Windows) – pushni `git push` v E:\codemage a zkontroluj CI; CI pro D-053 doběhlo jen zčásti (bylo zelené D-052).
-- **Další krok M7b:** std::optional (poslední část M7b; potřebuje explicit operator bool a std::nullopt), pak M8 podle PLAN.md.
+- **D-061:** std::optional, explicit operator bool. Testy cpplite 404/404, GUT 160/160. **M7b je hotové.**
+- **Otevřené (ráno):** commity D-054–D-061 nejsou pushnuté (vypršelo oprávnění spouštět skript na Windows) – pushni `git push` v E:\codemage a zkontroluj CI; CI pro D-053 doběhlo jen zčásti (bylo zelené D-052).
+- **Další krok:** M8 podle PLAN.md (obsah regionů 2–8: mapy, questy, nepřátelé, bossové, Kodex). Nejdřív push D-054–D-061 a kontrola CI na Linuxu i Windows.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

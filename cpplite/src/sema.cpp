@@ -306,6 +306,7 @@ private:
     }
     void checkConversion(Expr& e, const TypeRef& to, SourceLoc loc);
     void checkCondition(Expr& e);
+    bool contextualBool(Expr& e);
     void checkUnsequenced(const BinaryExpr& b);
     TypeRef checkStream(BinaryExpr& b, const TypeRef& l, const TypeRef& r);
     TypeRef checkIndex(IndexExpr& e);
@@ -1535,7 +1536,7 @@ void Analyzer::checkConversion(Expr& e, const TypeRef& to, SourceLoc loc) {
         return;
     }
     if (to->kind == Type::Kind::Struct && !to->structInfo->builtin && to->structInfo->hasUserCtor && from != to &&
-        from->kind != Type::Kind::Struct) {
+        (from->kind != Type::Kind::Struct || !from->structInfo || !from->structInfo->derivesFrom(to->structInfo))) {
         // S s = 3; f(3) pro f(S) – implicitní převod ne-explicit konstruktorem s jedním argumentem
         FunctionDecl* best = nullptr;
         int bestCost = 1 << 30;
@@ -1699,9 +1700,23 @@ void Analyzer::checkNarrowing(const Expr& e, const TypeRef& to) {
            "Brace initialization forbids losing precision. If you mean it, write static_cast<" + to->name + ">(…)."});
 }
 
+bool Analyzer::contextualBool(Expr& e) {
+    const TypeRef& t = e.type;
+    if (!t || t->kind != Type::Kind::Struct || !t->structInfo || t->structInfo->builtin) return false;
+    for (const StructInfo* r = t->structInfo; r; r = r->base)
+        for (FunctionDecl* m : r->methods)
+            if (m->name == "operator bool" && m->params.empty()) {
+                if (e.isConst && !m->isConstMethod) return false;
+                e.convertOp = m;
+                return true;
+            }
+    return false;
+}
+
 void Analyzer::checkCondition(Expr& e) {
     TypeRef t = check(e);
     if (t->isError()) return;
+    if (contextualBool(e)) return;   // if (opt): explicit operator bool
     if (!t->isScalar() && t->kind != Type::Kind::HostClass && t->kind != Type::Kind::SmartPtr)
         error(e.loc, "bad_condition", {"podmínka musí být pravda/nepravda, ne " + q(t->name),
                                        "a condition must be true/false, not " + q(t->name)});
@@ -1940,6 +1955,12 @@ void Analyzer::reportUndeclared(const NameExpr& n, bool asFunction) {
 }
 
 TypeRef Analyzer::checkName(NameExpr& n) {
+    if ((n.full() == "std::nullopt" || (n.full() == "nullopt" && prog_.unit->usingNamespaceStd && !lookup("nullopt"))))
+        if (TypeRef nt = t_.findNamed("std::nullopt_t")) {
+            n.resolved = NameKind::Constant;
+            n.constant = Value::aggregate("std::nullopt_t", {Value::fromInt(0)}, std::make_shared<std::vector<std::string>>(std::vector<std::string>{"x_"}));
+            return nt;
+        }
     if (n.parts.size() > 1 && !(n.parts.size() == 2 && t_.findNamed(n.parts[0]))) {
         // proměnná z jmenného prostoru: magie::sila
         if (const Symbol* s = lookupQualified(n.full())) {
@@ -2327,6 +2348,7 @@ TypeRef Analyzer::checkUnary(UnaryExpr& u) {
             u.isConst = u.opBinding.fn->returnsConstRef;
             return res;
         }
+        if (u.op == Op::Not && contextualBool(*u.operand)) return t_.boolType();   // !opt
         error(u.loc, "bad_operand", {"pro " + q(t->name) + " není operátor " + q(std::string("operator") + opSpelling(u.op)),
                                      "no " + q(std::string("operator") + opSpelling(u.op)) + " for " + q(t->name)});
         return t_.error();
@@ -2601,6 +2623,11 @@ TypeRef Analyzer::checkBinary(BinaryExpr& b) {
             return t_.error();
         }
         return checkStream(b, l, r);
+    }
+    if ((b.op == Op::And || b.op == Op::Or) && (isUserRecord(l) || isUserRecord(r))) {   // opt && x: explicit operator bool
+        bool okL = isUserRecord(l) ? contextualBool(*b.lhs) : (l->isScalar() || l->kind == Type::Kind::SmartPtr);
+        bool okR = isUserRecord(r) ? contextualBool(*b.rhs) : (r->isScalar() || r->kind == Type::Kind::SmartPtr);
+        if (okL && okR) return t_.boolType();
     }
     if (isUserRecord(l) || isUserRecord(r)) {
         if (TypeRef res = resolveOperator(opSpelling(b.op), {&b.lhs, &b.rhs}, b.loc, b.opBinding)) {
@@ -4051,7 +4078,7 @@ FunctionDecl* Analyzer::deduceTemplate(FunctionDecl& tmpl, const std::vector<Typ
 // varianta (pořadí průchodu v C++ není určené).
 
 void Analyzer::registerStdContainers() {
-    static const std::string kPrelude = "template<typename A, typename B> struct PAIR { A first; B second; };\ntemplate<typename A, typename B> PAIR<A, B> MKPAIR(A a, B b) { PAIR<A, B> p{a, b}; return p; }\ntemplate<typename K, typename V> class MAP {\npublic:\n    std::vector<PAIR<K, V>> d_;\nprivate:\n    int najdi_(const K& k) const { int lo = 0; int hi = d_.size(); while (lo < hi) { int s = (lo + hi) / 2; if (d_[s].first < k) lo = s + 1; else hi = s; } return lo; }\n    bool je_(int i, const K& k) const { return i < d_.size() && !(k < d_[i].first); }\npublic:\n    MAP() {}\n    MAP(std::initializer_list<PAIR<K, V>> s) { for (const PAIR<K, V>& p : s) insert(p); }\n    V& operator[](const K& k) { int i = najdi_(k); if (!je_(i, k)) { V h{}; PAIR<K, V> p{k, h}; d_.insert(d_.begin() + i, p); } return d_[i].second; }\n    V& at(const K& k) { int i = najdi_(k); if (!je_(i, k)) throw std::out_of_range(\"map::at\"); return d_[i].second; }\n    const V& at(const K& k) const { int i = najdi_(k); if (!je_(i, k)) throw std::out_of_range(\"map::at\"); return d_[i].second; }\n    int count(const K& k) const { return je_(najdi_(k), k) ? 1 : 0; }\n    int size() const { return d_.size(); }\n    bool empty() const { return d_.empty(); }\n    void clear() { d_.clear(); }\n    int erase(const K& k) { int i = najdi_(k); if (!je_(i, k)) return 0; d_.erase(d_.begin() + i); return 1; }\n    void insert(const PAIR<K, V>& p) { int i = najdi_(p.first); if (!je_(i, p.first)) d_.insert(d_.begin() + i, p); }\n    void emplace(const K& k, const V& v) { PAIR<K, V> p{k, v}; insert(p); }\n    auto begin() { return d_.begin(); }\n    auto end() { return d_.end(); }\n    auto find(const K& k) { int i = najdi_(k); if (je_(i, k)) return d_.begin() + i; return d_.end(); }\n};\ntemplate<typename T> class SET {\npublic:\n    std::vector<T> d_;\nprivate:\n    int najdi_(const T& k) const { int lo = 0; int hi = d_.size(); while (lo < hi) { int s = (lo + hi) / 2; if (d_[s] < k) lo = s + 1; else hi = s; } return lo; }\n    bool je_(int i, const T& k) const { return i < d_.size() && !(k < d_[i]); }\npublic:\n    SET() {}\n    SET(std::initializer_list<T> s) { for (const T& x : s) insert(x); }\n    void insert(const T& x) { int i = najdi_(x); if (!je_(i, x)) d_.insert(d_.begin() + i, x); }\n    int count(const T& k) const { return je_(najdi_(k), k) ? 1 : 0; }\n    int size() const { return d_.size(); }\n    bool empty() const { return d_.empty(); }\n    void clear() { d_.clear(); }\n    int erase(const T& k) { int i = najdi_(k); if (!je_(i, k)) return 0; d_.erase(d_.begin() + i); return 1; }\n    auto begin() { return d_.begin(); }\n    auto end() { return d_.end(); }\n    auto find(const T& k) { int i = najdi_(k); if (je_(i, k)) return d_.begin() + i; return d_.end(); }\n};\n";
+    static const std::string kPrelude = "template<typename A, typename B> struct PAIR { A first; B second; };\ntemplate<typename A, typename B> PAIR<A, B> MKPAIR(A a, B b) { PAIR<A, B> p{a, b}; return p; }\nstruct NULLOPT_T { int x_; };\ntemplate<typename T> class OPT {\n    bool ma_;\n    T h_;\npublic:\n    OPT() : ma_(false), h_() {}\n    OPT(NULLOPT_T n) : ma_(false), h_() {}\n    OPT(const T& v) : ma_(true), h_(v) {}\n    bool has_value() const { return ma_; }\n    explicit operator bool() const { return ma_; }\n    T& value() { if (!ma_) throw std::bad_optional_access(); return h_; }\n    const T& value() const { if (!ma_) throw std::bad_optional_access(); return h_; }\n    T value_or(const T& d) const { if (ma_) return h_; return d; }\n    T& operator*() { return h_; }\n    const T& operator*() const { return h_; }\n    void reset() { ma_ = false; h_ = T(); }\n};\ntemplate<typename K, typename V> class MAP {\npublic:\n    std::vector<PAIR<K, V>> d_;\nprivate:\n    int najdi_(const K& k) const { int lo = 0; int hi = d_.size(); while (lo < hi) { int s = (lo + hi) / 2; if (d_[s].first < k) lo = s + 1; else hi = s; } return lo; }\n    bool je_(int i, const K& k) const { return i < d_.size() && !(k < d_[i].first); }\npublic:\n    MAP() {}\n    MAP(std::initializer_list<PAIR<K, V>> s) { for (const PAIR<K, V>& p : s) insert(p); }\n    V& operator[](const K& k) { int i = najdi_(k); if (!je_(i, k)) { V h{}; PAIR<K, V> p{k, h}; d_.insert(d_.begin() + i, p); } return d_[i].second; }\n    V& at(const K& k) { int i = najdi_(k); if (!je_(i, k)) throw std::out_of_range(\"map::at\"); return d_[i].second; }\n    const V& at(const K& k) const { int i = najdi_(k); if (!je_(i, k)) throw std::out_of_range(\"map::at\"); return d_[i].second; }\n    int count(const K& k) const { return je_(najdi_(k), k) ? 1 : 0; }\n    int size() const { return d_.size(); }\n    bool empty() const { return d_.empty(); }\n    void clear() { d_.clear(); }\n    int erase(const K& k) { int i = najdi_(k); if (!je_(i, k)) return 0; d_.erase(d_.begin() + i); return 1; }\n    void insert(const PAIR<K, V>& p) { int i = najdi_(p.first); if (!je_(i, p.first)) d_.insert(d_.begin() + i, p); }\n    void emplace(const K& k, const V& v) { PAIR<K, V> p{k, v}; insert(p); }\n    auto begin() { return d_.begin(); }\n    auto end() { return d_.end(); }\n    auto find(const K& k) { int i = najdi_(k); if (je_(i, k)) return d_.begin() + i; return d_.end(); }\n};\ntemplate<typename T> class SET {\npublic:\n    std::vector<T> d_;\nprivate:\n    int najdi_(const T& k) const { int lo = 0; int hi = d_.size(); while (lo < hi) { int s = (lo + hi) / 2; if (d_[s] < k) lo = s + 1; else hi = s; } return lo; }\n    bool je_(int i, const T& k) const { return i < d_.size() && !(k < d_[i]); }\npublic:\n    SET() {}\n    SET(std::initializer_list<T> s) { for (const T& x : s) insert(x); }\n    void insert(const T& x) { int i = najdi_(x); if (!je_(i, x)) d_.insert(d_.begin() + i, x); }\n    int count(const T& k) const { return je_(najdi_(k), k) ? 1 : 0; }\n    int size() const { return d_.size(); }\n    bool empty() const { return d_.empty(); }\n    void clear() { d_.clear(); }\n    int erase(const T& k) { int i = najdi_(k); if (!je_(i, k)) return 0; d_.erase(d_.begin() + i); return 1; }\n    auto begin() { return d_.begin(); }\n    auto end() { return d_.end(); }\n    auto find(const T& k) { int i = najdi_(k); if (je_(i, k)) return d_.begin() + i; return d_.end(); }\n};\n";
     std::string src = kPrelude;
     // unordered_map / unordered_set: stejný kód s jiným jménem
     auto mapStart = src.find("template<typename K, typename V> class MAP {");
@@ -4064,7 +4091,8 @@ void Analyzer::registerStdContainers() {
     };
     src += rename(umap, "MAP", "UMAP") + rename(uset, "SET", "USET");
     static const std::map<std::string, std::string> names = {{"PAIR", "std::pair"}, {"MKPAIR", "std::make_pair"}, {"MAP", "std::map"},
-                                                             {"SET", "std::set"},   {"UMAP", "std::unordered_map"}, {"USET", "std::unordered_set"}};
+                                                             {"SET", "std::set"},   {"UMAP", "std::unordered_map"}, {"USET", "std::unordered_set"},
+                                                             {"OPT", "std::optional"}, {"NULLOPT_T", "std::nullopt_t"}};
     std::vector<Diagnostic> sink;
     Lexer lexer(src, lang_, sink);
     std::vector<Token> tokens = lexer.tokenize();
@@ -4074,7 +4102,7 @@ void Analyzer::registerStdContainers() {
         if (tok.kind == TokenKind::Identifier)
             if (auto f = names.find(tok.text); f != names.end()) tok.text = f->second;
     }
-    std::set<std::string> st = {"std::pair", "std::map", "std::set", "std::unordered_map", "std::unordered_set"};
+    std::set<std::string> st = {"std::pair", "std::map", "std::set", "std::unordered_map", "std::unordered_set", "std::optional"};
     std::set<std::string> ft = {"std::make_pair"};
     std::vector<Diagnostic> parseDiags;
     auto unit = parseTokens(std::move(tokens), lang_, parseDiags, knownTypeNames(), false, st, ft);
@@ -4093,6 +4121,14 @@ void Analyzer::registerStdContainers() {
             structTemplateNames_.insert(s->name.substr(5));
         }
         prog_.unit->structTemplates.push_back(std::move(s));
+    }
+    for (auto& st : unit->structs) {   // obyčejné knihovní třídy (std::nullopt_t)
+        StructDecl* decl = st.get();
+        prog_.unit->instantiatedStructs.push_back(std::move(st));
+        registerRecord(*decl);
+        registerMethods(*decl);
+        finishRecordCtors(*decl);
+        pendingMemberInits_.push_back(decl);
     }
     for (auto& f : unit->functions) {
         if (f->templateParams.empty()) continue;
@@ -4115,13 +4151,15 @@ void Analyzer::registerStdExceptions() {
         {"std::exception", nullptr},           {"std::logic_error", "std::exception"},   {"std::runtime_error", "std::exception"},
         {"std::out_of_range", "std::logic_error"}, {"std::invalid_argument", "std::logic_error"}, {"std::length_error", "std::logic_error"},
         {"std::domain_error", "std::logic_error"}, {"std::overflow_error", "std::runtime_error"}, {"std::underflow_error", "std::runtime_error"},
-        {"std::range_error", "std::runtime_error"}};
+        {"std::range_error", "std::runtime_error"}, {"std::bad_optional_access", "std::exception"}};
     SourceLoc loc{1, 1, 1};
     for (const Def& d : defs) {
         if (t_.findNamed(d.name)) continue;
         std::string src;
         if (!d.base)
             src = "class EXC { public: EXC() {} virtual std::string what() const { return \"std::exception\"; } };";
+        else if (std::string(d.name) == "std::bad_optional_access")
+            src = "class EXC : public BASE { public: EXC() : BASE() {} std::string what() const override { return \"bad optional access\"; } };";
         else if (std::string(d.base) == "std::exception")
             src = "class EXC : public BASE { std::string zprava_; public: explicit EXC(const std::string& m) : BASE(), zprava_(m) {} "
                   "std::string what() const override { return zprava_; } };";

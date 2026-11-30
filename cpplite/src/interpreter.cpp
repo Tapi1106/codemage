@@ -875,6 +875,19 @@ Address Interpreter::addressOf(const Expr& e) {
 
 Value Interpreter::eval(const Expr& e) {
     if (e.convertCtor) return convertByCtor(e);
+    if (e.convertOp) {   // if (opt): explicit operator bool
+        if (e.lvalue) {
+            Address self = addressOf(e);
+            return callUser(*e.convertOp, {}, {}, e.loc, &self);
+        }
+        Address self = memory_.allocate(evalNoConvert(e), false, e.loc);
+        Value r = callUser(*e.convertOp, {}, {}, e.loc, &self);
+        destroyAt(self, e.loc);
+        Value gone = memory_.resolve(self, e.loc);
+        memory_.release(self.block);
+        releaseValue(gone);
+        return r;
+    }
     return evalNoConvert(e);
 }
 
