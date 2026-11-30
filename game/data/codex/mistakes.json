@@ -371,6 +371,13 @@
       "title_en": "Cannot throw this",
       "how_en": "throw needs a value: throw std::runtime_error(\"…\"); or your own object."
     },
+    "structured_binding": {
+      "title_cs": "Špatný počet jmen v [ ]",
+      "how_cs": "auto [a, b] = x; rozbalí členy x do jmen – jmen musí být přesně tolik, kolik má typ členů.",
+      "codex": "containers",
+      "title_en": "Wrong number of names in [ ]",
+      "how_en": "auto [a, b] = x; unpacks the members of x – there must be exactly as many names as members."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

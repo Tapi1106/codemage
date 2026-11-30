@@ -405,6 +405,7 @@ private:
     TypeRef checkLambda(LambdaExpr& l);
     void checkTry(TryStmt& t);
     void registerStdExceptions();
+    void registerStdContainers();
     TypeRef checkAlgorithm(CallExpr& c, const std::string& name);
     ExprPtr makeDefaultLambda(const std::string& src, const TypeRef& e, const TypeRef& t, SourceLoc loc);
     void bindFunctionArgs(CallExpr& c, const TypeRef& t);
@@ -461,6 +462,11 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
     } else if (n == "std::string" || (n == "string" && usingStd)) {
         require(Feature::Strings, spec.loc);
         base = t_.stringType();
+    } else if (n == "std::initializer_list" || (n == "initializer_list" && usingStd)) {   // ve hře jako std::vector
+        if (spec.templateArgs.size() != 1) return t_.error();
+        TypeRef elem = resolveType(spec.templateArgs[0]);
+        if (!elem || elem->isError()) return t_.error();
+        base = t_.vectorOf(elem);
     } else if (n == "std::vector" || (n == "vector" && usingStd)) {
         require(Feature::Arrays, spec.loc);
         if (spec.templateArgs.size() != 1) {
@@ -1058,6 +1064,7 @@ void Analyzer::run() {
             funcTemplates_[f->name].push_back(f.get());
             funcTemplateNames_.insert(f->name);
         }
+    if (prog_.unit->usesContainers) registerStdContainers();
     if (prog_.unit->usesExceptions) registerStdExceptions();
     for (auto& s : prog_.unit->structs) registerRecord(*s);
     attachOutOfClassMethods();
@@ -1169,6 +1176,11 @@ bool Analyzer::canFallThrough(const Stmt& s) const {
 // ================================================================ příkazy
 
 void Analyzer::checkBlock(BlockStmt& b, bool newScope) {
+    if (b.transparent) {   // auto [a, b] = …: deklarace patří do okolního bloku
+        for (auto& s : b.body) checkStmt(*s);
+        b.firstSlot = b.endSlot = 0;
+        return;
+    }
     if (newScope) pushScope();
     int start = ctx_->nextSlot;
     b.firstSlot = start;
@@ -1490,6 +1502,12 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
         dec.isConst = isConst;
         dec.isGlobal = global;
         dec.slot = s->slot;
+        if (dec.bindingCount > 0 && !type->isError() &&
+            !(type->kind == Type::Kind::Struct && type->structInfo && type->structInfo->fields.size() == static_cast<size_t>(dec.bindingCount)))
+            error(dec.loc, "structured_binding",
+                  {"počet jmen v [ ] neodpovídá počtu členů typu " + q(type->name), "the number of names in [ ] does not match the members of " + q(type->name)},
+                  {"auto [a, b] = x; potřebuje typ s přesně tolika veřejnými členy, kolik je jmen.",
+                   "auto [a, b] = x; needs a type with exactly as many public members as names."});
     }
 }
 
@@ -2107,6 +2125,14 @@ TypeRef Analyzer::checkIndex(IndexExpr& e) {
 // for (T x : kontejner) – pole, std::vector, std::string
 void Analyzer::checkRangeFor(RangeForStmt& r) {
     TypeRef rt = check(*r.range);
+    if (rt->kind == Type::Kind::Struct && rt->structInfo &&
+        (rt->name.rfind("std::map<", 0) == 0 || rt->name.rfind("std::set<", 0) == 0 || rt->name.rfind("std::unordered_map<", 0) == 0 ||
+         rt->name.rfind("std::unordered_set<", 0) == 0)) {
+        // průchod knihovním kontejnerem = průchod jeho seřazeným vectorem prvků
+        SourceLoc l = r.range->loc;
+        r.range = std::make_unique<MemberExpr>(l, std::move(r.range), "d_", false);
+        rt = check(*r.range);
+    }
     pushScope();
     int start = ctx_->nextSlot;
     r.firstSlot = start;
@@ -2139,6 +2165,10 @@ void Analyzer::checkRangeFor(RangeForStmt& r) {
                                           "cannot convert " + q(elem->name) + " to " + q(vt->name)});
     }
     r.elemType = vt;
+    if (r.bindingCount > 0 && !vt->isError() &&
+        !(vt->kind == Type::Kind::Struct && vt->structInfo && vt->structInfo->fields.size() == static_cast<size_t>(r.bindingCount)))
+        error(r.varLoc, "structured_binding",
+              {"počet jmen v [ ] neodpovídá počtu členů typu " + q(vt->name), "the number of names in [ ] does not match the members of " + q(vt->name)});
     // skrytý slot pro adresu kontejneru, pak proměnná cyklu
     r.rangeSlot = ctx_->nextSlot++;
     Symbol sym;
@@ -2805,6 +2835,23 @@ void Analyzer::requireDefault(const TypeRef& type, SourceLoc loc) {
 bool Analyzer::resolveCtor(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces, bool copyInit,
                            CtorBinding& out) {
     StructInfo& s = *type->structInfo;
+    // T{a, b, c} s konstruktorem T(std::initializer_list<E>): všechny hodnoty jdou do seznamu (C++ ho upřednostní)
+    if (braces && !args.empty()) {
+        bool listCtor = false;
+        for (const FunctionDecl* m : s.constructors)
+            if (m->params.size() == 1 &&
+                (m->params[0].typeSpec.name == "std::initializer_list" || m->params[0].typeSpec.name == "initializer_list"))
+                listCtor = true;
+        bool copy = args.size() == 1 && args[0]->kind != ExprKind::InitList && args[0]->type == type;
+        bool alreadyList = args.size() == 1 && args[0]->kind == ExprKind::InitList;
+        if (listCtor && alreadyList) static_cast<InitListExpr&>(*args[0]).fromListCtor = true;
+        if (listCtor && !copy && !alreadyList) {
+            ExprPtr list = makeInitList(args, loc);
+            static_cast<InitListExpr&>(*list).fromListCtor = true;
+            args.clear();
+            args.push_back(std::move(list));
+        }
+    }
     for (auto& a : args)
         if (a->kind != ExprKind::InitList && !a->type) check(*a);
     if (args.size() == 1 && args.front()->kind != ExprKind::InitList && args.front()->type &&
@@ -3442,7 +3489,7 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             if (uf != prog_.functionsByName.end()) break;
         }
         // šablony funkcí: dedukce typových parametrů z argumentů (nebo vetsi<int>(…))
-        if (auto ft = funcTemplates_.find(name); n.parts.size() == 1 && ft != funcTemplates_.end()) {
+        if (auto ft = funcTemplates_.find(name); ft != funcTemplates_.end()) {
             for (auto& a : c.args)
                 if (a->kind != ExprKind::InitList && a->type && a->type->isError()) return t_.error();
             std::vector<FunctionDecl*> cands;
@@ -3704,6 +3751,11 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
 TypeRef Analyzer::checkMember(MemberExpr& m) {
     TypeRef objType = checkMemberObject(m);
     if (objType->isError()) return t_.error();
+    if (!m.name.empty() && m.name[0] == '#') {   // structured binding: i-tý člen
+        size_t idx = static_cast<size_t>(std::stoi(m.name.substr(1)));
+        if (objType->kind != Type::Kind::Struct || !objType->structInfo || idx >= objType->structInfo->fields.size()) return t_.error();
+        m.name = objType->structInfo->fields[idx].name;
+    }
     TypeRef base = objType;
     if (m.arrow) {
         if (objType->kind != Type::Kind::Pointer && objType->kind != Type::Kind::SmartPtr && objType->kind != Type::Kind::Iterator) {
@@ -3879,6 +3931,8 @@ TypeRef Analyzer::instantiateStruct(StructDecl& tmpl, const std::vector<TypeRef>
     ++instantiationDepth_;
     StructDecl* decl = unit->structs.front().get();
     prog_.unit->instantiatedStructs.push_back(std::move(unit->structs.front()));
+    if (tmpl.isLibrary)
+        for (auto& m : decl->methods) m->isLibrary = true;
     int before = errors_;
     registerRecord(*decl);
     registerMethods(*decl);
@@ -3991,6 +4045,66 @@ FunctionDecl* Analyzer::deduceTemplate(FunctionDecl& tmpl, const std::vector<Typ
     return instantiateFunction(tmpl, ordered, loc);
 }
 
+
+// ================================================================ kontejnery std::map / std::set / std::pair (D-060)
+// Knihovní šablony napsané v C++ a přeložené stejně jako šablony hráče. std::unordered_* je ve hře seřazená
+// varianta (pořadí průchodu v C++ není určené).
+
+void Analyzer::registerStdContainers() {
+    static const std::string kPrelude = "template<typename A, typename B> struct PAIR { A first; B second; };\ntemplate<typename A, typename B> PAIR<A, B> MKPAIR(A a, B b) { PAIR<A, B> p{a, b}; return p; }\ntemplate<typename K, typename V> class MAP {\npublic:\n    std::vector<PAIR<K, V>> d_;\nprivate:\n    int najdi_(const K& k) const { int lo = 0; int hi = d_.size(); while (lo < hi) { int s = (lo + hi) / 2; if (d_[s].first < k) lo = s + 1; else hi = s; } return lo; }\n    bool je_(int i, const K& k) const { return i < d_.size() && !(k < d_[i].first); }\npublic:\n    MAP() {}\n    MAP(std::initializer_list<PAIR<K, V>> s) { for (const PAIR<K, V>& p : s) insert(p); }\n    V& operator[](const K& k) { int i = najdi_(k); if (!je_(i, k)) { V h{}; PAIR<K, V> p{k, h}; d_.insert(d_.begin() + i, p); } return d_[i].second; }\n    V& at(const K& k) { int i = najdi_(k); if (!je_(i, k)) throw std::out_of_range(\"map::at\"); return d_[i].second; }\n    const V& at(const K& k) const { int i = najdi_(k); if (!je_(i, k)) throw std::out_of_range(\"map::at\"); return d_[i].second; }\n    int count(const K& k) const { return je_(najdi_(k), k) ? 1 : 0; }\n    int size() const { return d_.size(); }\n    bool empty() const { return d_.empty(); }\n    void clear() { d_.clear(); }\n    int erase(const K& k) { int i = najdi_(k); if (!je_(i, k)) return 0; d_.erase(d_.begin() + i); return 1; }\n    void insert(const PAIR<K, V>& p) { int i = najdi_(p.first); if (!je_(i, p.first)) d_.insert(d_.begin() + i, p); }\n    void emplace(const K& k, const V& v) { PAIR<K, V> p{k, v}; insert(p); }\n    auto begin() { return d_.begin(); }\n    auto end() { return d_.end(); }\n    auto find(const K& k) { int i = najdi_(k); if (je_(i, k)) return d_.begin() + i; return d_.end(); }\n};\ntemplate<typename T> class SET {\npublic:\n    std::vector<T> d_;\nprivate:\n    int najdi_(const T& k) const { int lo = 0; int hi = d_.size(); while (lo < hi) { int s = (lo + hi) / 2; if (d_[s] < k) lo = s + 1; else hi = s; } return lo; }\n    bool je_(int i, const T& k) const { return i < d_.size() && !(k < d_[i]); }\npublic:\n    SET() {}\n    SET(std::initializer_list<T> s) { for (const T& x : s) insert(x); }\n    void insert(const T& x) { int i = najdi_(x); if (!je_(i, x)) d_.insert(d_.begin() + i, x); }\n    int count(const T& k) const { return je_(najdi_(k), k) ? 1 : 0; }\n    int size() const { return d_.size(); }\n    bool empty() const { return d_.empty(); }\n    void clear() { d_.clear(); }\n    int erase(const T& k) { int i = najdi_(k); if (!je_(i, k)) return 0; d_.erase(d_.begin() + i); return 1; }\n    auto begin() { return d_.begin(); }\n    auto end() { return d_.end(); }\n    auto find(const T& k) { int i = najdi_(k); if (je_(i, k)) return d_.begin() + i; return d_.end(); }\n};\n";
+    std::string src = kPrelude;
+    // unordered_map / unordered_set: stejný kód s jiným jménem
+    auto mapStart = src.find("template<typename K, typename V> class MAP {");
+    auto setStart = src.find("template<typename T> class SET {");
+    std::string umap = src.substr(mapStart, setStart - mapStart);
+    std::string uset = src.substr(setStart);
+    auto rename = [](std::string s, const std::string& from, const std::string& to) {
+        for (size_t p = s.find(from); p != std::string::npos; p = s.find(from, p + to.size())) s.replace(p, from.size(), to);
+        return s;
+    };
+    src += rename(umap, "MAP", "UMAP") + rename(uset, "SET", "USET");
+    static const std::map<std::string, std::string> names = {{"PAIR", "std::pair"}, {"MKPAIR", "std::make_pair"}, {"MAP", "std::map"},
+                                                             {"SET", "std::set"},   {"UMAP", "std::unordered_map"}, {"USET", "std::unordered_set"}};
+    std::vector<Diagnostic> sink;
+    Lexer lexer(src, lang_, sink);
+    std::vector<Token> tokens = lexer.tokenize();
+    for (Token& tok : tokens) {
+        tok.line = 1;
+        tok.col = 1;
+        if (tok.kind == TokenKind::Identifier)
+            if (auto f = names.find(tok.text); f != names.end()) tok.text = f->second;
+    }
+    std::set<std::string> st = {"std::pair", "std::map", "std::set", "std::unordered_map", "std::unordered_set"};
+    std::set<std::string> ft = {"std::make_pair"};
+    std::vector<Diagnostic> parseDiags;
+    auto unit = parseTokens(std::move(tokens), lang_, parseDiags, knownTypeNames(), false, st, ft);
+    for (auto& d : parseDiags)
+        if (d.severity == Severity::Error) {
+            error({1, 1, 1}, "internal", {"knihovna kontejnerů se nepřeložila: " + d.message, "container library failed: " + d.message});
+            return;
+        }
+    bool usingStd = prog_.unit->usingNamespaceStd;
+    for (auto& s : unit->structTemplates) {
+        s->isLibrary = true;
+        structTemplates_[s->name] = s.get();
+        structTemplateNames_.insert(s->name);
+        if (usingStd) {
+            structTemplates_[s->name.substr(5)] = s.get();
+            structTemplateNames_.insert(s->name.substr(5));
+        }
+        prog_.unit->structTemplates.push_back(std::move(s));
+    }
+    for (auto& f : unit->functions) {
+        if (f->templateParams.empty()) continue;
+        funcTemplates_[f->name].push_back(f.get());
+        funcTemplateNames_.insert(f->name);
+        if (usingStd) {
+            funcTemplates_[f->name.substr(5)].push_back(f.get());
+            funcTemplateNames_.insert(f->name.substr(5));
+        }
+        prog_.unit->instantiatedFunctions.push_back(std::move(f));
+    }
+}
 
 // ================================================================ výjimky (D-059)
 

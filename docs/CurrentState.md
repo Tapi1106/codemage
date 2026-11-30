@@ -23,8 +23,9 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-057:** lambdy ([x], [&x], [=], [&], [this]) a std::function. Testy cpplite 391/391, GUT 160/160.
 - **D-058:** algoritmy (sort, find_if, count_if, accumulate, transform, min/max_element …). Testy cpplite 395/395, GUT 160/160.
 - **D-059:** výjimky try/catch/throw, std::exception a potomci, at() → std::out_of_range. Testy cpplite 399/399, GUT 160/160.
+- **D-060:** std::map, std::set, std::unordered_map/set, std::pair, structured bindings. Testy cpplite 402/402, GUT 160/160.
 - **Otevřené (ráno):** commity od D-054 nejsou pushnuté (vypršelo oprávnění spouštět skript na Windows) – pushni `git push` v E:\codemage a zkontroluj CI; CI pro D-053 doběhlo jen zčásti (bylo zelené D-052).
-- **Další krok M7b:** STL kontejnery (std::map, std::set, std::unordered_map) a std::optional – poslední části M7b.
+- **Další krok M7b:** std::optional (poslední část M7b; potřebuje explicit operator bool a std::nullopt), pak M8 podle PLAN.md.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

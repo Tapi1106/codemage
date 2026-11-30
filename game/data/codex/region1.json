@@ -256,6 +256,15 @@
       "note_key": "codex.exceptions.note"
     },
     {
+      "id": "containers",
+      "title_key": "codex.containers.title",
+      "text_key": "codex.containers.text",
+      "example": "std::map<std::string, int> sklad;\nsklad[\"meč\"] = 3;\nsklad[\"lektvar\"] += 2;\nfor (const auto& [jmeno, pocet] : sklad)\n    std::cout << jmeno << \": \" << pocet << \"\\n\";   // lektvar: 2, meč: 3\n\nstd::set<int> videno{3, 1, 3};   // 1 3",
+      "mistake_key": "codex.containers.mistake",
+      "quests": [],
+      "note_key": "codex.containers.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

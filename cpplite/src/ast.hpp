@@ -233,6 +233,7 @@ struct BraceInitExpr : Expr {
 // {1, 2, 3} bez typu – typ se odvodí z kontextu (deklarace)
 struct InitListExpr : Expr {
     explicit InitListExpr(SourceLoc l) : Expr(ExprKind::InitList, l) {}
+    bool fromListCtor = false;   // anotace: prvky pro konstruktor s std::initializer_list
     std::vector<ExprPtr> elements;
     CtorBinding ctorBinding;   // anotace: S s = {…} s konstruktorem
 };
@@ -279,6 +280,7 @@ struct BlockStmt : Stmt {
     explicit BlockStmt(SourceLoc l) : Stmt(StmtKind::Block, l) {}
     std::vector<StmtPtr> body;
     int firstSlot = 0, endSlot = 0;   // anotace: sloty proměnných deklarovaných v bloku
+    bool transparent = false;         // auto [a, b] = …;: příkazy patří do okolního bloku (bez vlastního rozsahu)
 };
 
 struct ExprStmt : Stmt {
@@ -298,6 +300,7 @@ struct Declarator {
     int pointerDepth = 0;             // int *p – ukazatel patří k deklarátoru
     bool constPointer = false;        // int* const p
     bool isRefDecl = false;           // int &r
+    int bindingCount = 0;             // skrytá proměnná auto [a, b] = …: počet jmen
     // anotace
     CtorBinding ctorBinding;
     TypeRef type;
@@ -381,6 +384,7 @@ struct RangeForStmt : Stmt {
     bool varIsRef = false;
     int varSlot = -1, rangeSlot = -1;
     int firstSlot = 0, endSlot = 0;
+    int bindingCount = 0;   // for (auto& [k, v] : m): proměnná cyklu je skrytá, jména jsou reference na členy
 };
 
 struct SimpleStmt : Stmt {   // break, continue, ;
@@ -420,7 +424,8 @@ struct FunctionDecl {
     bool isPublic = true;
     std::string definedOutside;     // void S::f() { … } – jméno třídy u definice mimo třídu
     std::vector<Token> templateTokens;   // šablona funkce: tokeny definice (pro instanciaci)
-    bool isTemplateInstance = false;     // vetsi<int> vytvořená ze šablony (při shodě prohrává s obyčejnou funkcí)
+    bool isTemplateInstance = false;
+    bool isLibrary = false;              // metoda knihovní třídy (std::map …) – nezapisuje se do panelu proměnných     // vetsi<int> vytvořená ze šablony (při shodě prohrává s obyčejnou funkcí)
     bool returnsRef = false;        // anotace: T& f() / const T& f()
     bool returnsConstRef = false;
     struct MemberInit {
@@ -493,6 +498,7 @@ struct StructDecl {
     StructInfo* info = nullptr;   // anotace
     std::vector<std::string> templateParams;   // template<typename T> struct …
     std::vector<Token> templateTokens;         // tokeny definice (pro instanciaci)
+    bool isLibrary = false;                    // šablona z knihovny (std::map …)
     std::unique_ptr<FunctionDecl> memberInitFn;   // anotace: kontext výchozích inicializátorů členů
 };
 
@@ -515,6 +521,7 @@ struct TranslationUnit {
     std::vector<std::unique_ptr<EnumDecl>> enums;
     bool usingNamespaceStd = false;
     bool usesExceptions = false;   // try / throw / std výjimky – sémantika zaregistruje std::exception a spol.
+    bool usesContainers = false;   // std::map, std::set, std::pair … – sémantika doplní šablony z knihovny
     std::vector<std::string> usingNamespaces;   // using namespace X; (vlastní jmenné prostory)
     std::vector<SourceLoc> namespaceLocs;       // kde se deklaruje vlastní namespace (kvůli fázi jazyka)
 };

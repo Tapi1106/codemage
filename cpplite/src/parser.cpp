@@ -170,7 +170,10 @@ private:
 
     static bool isStdTypeName(const std::string& n) {
         return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream" ||
-               isStdException(n);
+               isStdException(n) || isStdContainer(n);
+    }
+    static bool isStdContainer(const std::string& n) {
+        return n == "map" || n == "set" || n == "unordered_map" || n == "unordered_set" || n == "pair" || n == "initializer_list";
     }
     static bool isStdException(const std::string& n) {
         return n == "exception" || n == "runtime_error" || n == "logic_error" || n == "out_of_range" || n == "invalid_argument" || n == "length_error" || n == "domain_error" || n == "overflow_error" || n == "underflow_error" || n == "range_error";
@@ -185,7 +188,7 @@ private:
             return false;
         const std::string& n = peekTok(2).text;
         return n == "string" || n == "vector" || n == "function" || n == "array" || n == "unique_ptr" || n == "shared_ptr" || n == "ostream" || n == "istream" ||
-               isStdException(n);
+               isStdException(n) || isStdContainer(n);
     }
 
     // Začíná na aktuální pozici jednoznačně typ? (klíčové slovo, std:: typ, známé jméno typu)
@@ -269,7 +272,7 @@ private:
                 while (match(TokenKind::Comma));
                 closeTemplateAngle();
             } else if ((t.name == "std::vector" || t.name == "std::function" || t.name == "std::unique_ptr" ||
-                        t.name == "std::shared_ptr") && check(TokenKind::Less)) {
+                        t.name == "std::shared_ptr" || t.name == "std::initializer_list") && check(TokenKind::Less)) {
                 advance();
                 if (t.name == "std::function") {
                     t.isFunctionSig = true;
@@ -372,6 +375,10 @@ private:
     ExprPtr parsePostfix(ExprPtr e);
     ExprPtr parsePrimary();
     ExprPtr parseLambda();
+    std::vector<std::pair<std::string, SourceLoc>> parseBindingNames();
+    StmtPtr makeBindings(const std::vector<std::pair<std::string, SourceLoc>>& names, const std::string& hidden, bool isConst);
+    StmtPtr parseBindingDecl();
+    int bindingCounter_ = 0;
     ExprPtr parseInitList();
     std::vector<ExprPtr> parseArgs(TokenKind close);
 
@@ -385,6 +392,8 @@ private:
     std::set<std::string> structTemplateNames_;   // template<…> struct X → X<…> je typ
     std::set<std::string> funcTemplateNames_;     // template<…> T f(…) → f<…>(…)
     bool usesExceptions_ = false;
+    bool usesContainers_ = false;
+    bool usingStdSeen = false;
 public:
     bool usingStdInitial = false;
     std::set<std::string> extraStructTemplates;   // instance šablon: jména šablon z původního kódu
@@ -443,6 +452,24 @@ std::unique_ptr<TranslationUnit> Parser::parseUnit() {
             (k == TokenKind::Identifier && isStdException(tokens_[i].text) && i >= 2 && tokens_[i - 1].kind == TokenKind::ColonColon &&
              tokens_[i - 2].text == "std"))
             usesExceptions_ = true;
+        if (k == TokenKind::Identifier && (isStdContainer(tokens_[i].text) || tokens_[i].text == "make_pair") && i >= 2 &&
+            tokens_[i - 1].kind == TokenKind::ColonColon && tokens_[i - 2].text == "std")
+            usesContainers_ = true;
+        if (k == TokenKind::KwUsing && i + 2 < tokens_.size() && tokens_[i + 1].kind == TokenKind::KwNamespace && tokens_[i + 2].text == "std")
+            usingStdSeen = true;
+    }
+    for (size_t i = 0; usingStdSeen && i < tokens_.size(); ++i)
+        if (tokens_[i].kind == TokenKind::Identifier && (isStdContainer(tokens_[i].text) || tokens_[i].text == "make_pair") &&
+            (i == 0 || tokens_[i - 1].kind != TokenKind::ColonColon) && i + 1 < tokens_.size() &&
+            (tokens_[i + 1].kind == TokenKind::Less || tokens_[i + 1].kind == TokenKind::LParen))
+            usesContainers_ = true;
+    if (usesContainers_) {   // std::map<…> a spol. jsou šablony tříd z knihovny (sémantika je doplní)
+        for (const char* n : {"map", "set", "unordered_map", "unordered_set", "pair"}) {
+            structTemplateNames_.insert(std::string("std::") + n);
+            if (usingStdSeen) structTemplateNames_.insert(n);
+        }
+        funcTemplateNames_.insert("std::make_pair");
+        if (usingStdSeen) funcTemplateNames_.insert("make_pair");
     }
     structTemplateNames_.insert(extraStructTemplates.begin(), extraStructTemplates.end());
     funcTemplateNames_.insert(extraFuncTemplates.begin(), extraFuncTemplates.end());
@@ -456,7 +483,8 @@ std::unique_ptr<TranslationUnit> Parser::parseUnit() {
         }
         if (pos_ == before) advance();   // pojistka proti zacyklení
     }
-    unit->usesExceptions = usesExceptions_;
+    unit->usesExceptions = usesExceptions_ || usesContainers_;   // map::at vyhazuje std::out_of_range
+    unit->usesContainers = usesContainers_;
     return unit;
 }
 
@@ -943,6 +971,15 @@ StmtPtr Parser::parseDeclarationStatement() {
 
 StmtPtr Parser::parseStatement() {
     SourceLoc loc = cur().loc();
+    {   // auto [a, b] = výraz;  (C++17 structured binding)
+        size_t k = pos_;
+        if (tokens_[k].is(TokenKind::KwConst)) ++k;
+        if (tokens_[k].is(TokenKind::KwAuto)) {
+            ++k;
+            if (tokens_[k].is(TokenKind::Amp)) ++k;
+            if (tokens_[k].is(TokenKind::LBracket)) return parseBindingDecl();
+        }
+    }
     switch (cur().kind) {
     case TokenKind::LBrace: return parseBlock();
     case TokenKind::Semicolon: advance(); return std::make_unique<SimpleStmt>(StmtKind::Empty, loc);
@@ -1054,6 +1091,66 @@ StmtPtr Parser::parseSwitch() {
     return s;
 }
 
+std::vector<std::pair<std::string, SourceLoc>> Parser::parseBindingNames() {
+    expect(TokenKind::LBracket);
+    std::vector<std::pair<std::string, SourceLoc>> names;
+    do {
+        SourceLoc l = cur().loc();
+        names.emplace_back(expectIdentifier("jméno", "name"), l);
+    } while (match(TokenKind::Comma));
+    expect(TokenKind::RBracket);
+    return names;
+}
+
+// auto& a = skryta.#0; auto& b = skryta.#1; … (#i = i-tý člen, sémantika doplní jméno)
+StmtPtr Parser::makeBindings(const std::vector<std::pair<std::string, SourceLoc>>& names, const std::string& hidden, bool isConst) {
+    auto block = std::make_unique<BlockStmt>(names.front().second);
+    block->transparent = true;
+    for (size_t i = 0; i < names.size(); ++i) {
+        TypeSpec t;
+        t.name = "auto";
+        t.loc = names[i].second;
+        t.isConst = isConst;
+        t.isRef = true;
+        auto d = std::make_unique<DeclStmt>(names[i].second, t);
+        Declarator dec;
+        dec.loc = names[i].second;
+        dec.name = names[i].first;
+        dec.isRefDecl = true;
+        auto obj = std::make_unique<NameExpr>(names[i].second, std::vector<std::string>{hidden});
+        dec.init = std::make_unique<MemberExpr>(names[i].second, std::move(obj), "#" + std::to_string(i), false);
+        d->declarators.push_back(std::move(dec));
+        block->body.push_back(std::move(d));
+    }
+    return block;
+}
+
+StmtPtr Parser::parseBindingDecl() {
+    SourceLoc loc = cur().loc();
+    TypeSpec base = parseBaseType();   // [const] auto
+    bool isRef = match(TokenKind::Amp);
+    auto names = parseBindingNames();
+    std::string hidden = "__sb" + std::to_string(++bindingCounter_);
+    TypeSpec ht = base;
+    ht.isRef = isRef;
+    auto d = std::make_unique<DeclStmt>(loc, ht);
+    Declarator dec;
+    dec.loc = loc;
+    dec.name = hidden;
+    dec.isRefDecl = isRef;
+    dec.bindingCount = static_cast<int>(names.size());
+    if (match(TokenKind::Assign)) dec.init = check(TokenKind::LBrace) ? parseInitList() : parseExpression();
+    else if (check(TokenKind::LBrace)) dec.init = parseInitList();
+    else fail(cur().loc(), "expected_token", {"očekáváno '=' za auto [ … ]", "expected '=' after auto [ … ]"});
+    expectSemicolon();
+    d->declarators.push_back(std::move(dec));
+    auto block = std::make_unique<BlockStmt>(loc);
+    block->transparent = true;
+    block->body.push_back(std::move(d));
+    block->body.push_back(makeBindings(names, hidden, base.isConst));
+    return block;
+}
+
 StmtPtr Parser::parseFor() {
     SourceLoc loc = cur().loc();
     advance();
@@ -1062,6 +1159,25 @@ StmtPtr Parser::parseFor() {
     if (isDeclarationStart()) {
         size_t save = pos_;
         TypeSpec base = parseBaseType();
+        if (base.isAuto() && (check(TokenKind::LBracket) || (check(TokenKind::Amp) && peekTok().is(TokenKind::LBracket)))) {
+            // for (auto& [k, v] : m) → for (auto& skryta : m) { auto& k = skryta.#0; auto& v = skryta.#1; … }
+            auto r = std::make_unique<RangeForStmt>(loc);
+            r->varType = base;
+            r->varType.isRef = match(TokenKind::Amp);
+            r->varLoc = cur().loc();
+            auto names = parseBindingNames();
+            r->varName = "__sb" + std::to_string(++bindingCounter_);
+            r->bindingCount = static_cast<int>(names.size());
+            expect(TokenKind::Colon);
+            r->range = parseExpression();
+            expect(TokenKind::RParen);
+            StmtPtr body = parseStatement();
+            auto block = std::make_unique<BlockStmt>(body->loc);
+            block->body.push_back(makeBindings(names, r->varName, base.isConst));
+            block->body.push_back(std::move(body));
+            r->body = std::move(block);
+            return r;
+        }
         Declarator head = parseDeclaratorHead();
         if (match(TokenKind::Colon)) {
             auto r = std::make_unique<RangeForStmt>(loc);

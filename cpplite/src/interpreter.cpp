@@ -377,7 +377,8 @@ private:
 
     // --- panel proměnných
     void record(SourceLoc loc, std::string name, const TypeRef& type, const Value& v, bool declaration) {
-        if (!limits_.trace || name.empty()) return;
+        if (!limits_.trace || name.empty() || name.rfind("__sb", 0) == 0) return;
+        if (!frames_.empty() && frame().fn && frame().fn->isLibrary) return;   // vnitřek std::map apod. do panelu nepatří
         if (static_cast<int>(trace_.size()) >= limits_.maxTrace) {
             traceTruncated_ = true;
             return;
@@ -548,6 +549,13 @@ private:
 // ================================================================ příkazy
 
 Interpreter::Flow Interpreter::execBlock(const BlockStmt& b) {
+    if (b.transparent) {   // auto [a, b] = …: proměnné uklidí okolní blok
+        for (const auto& s : b.body) {
+            Flow flow = exec(*s);
+            if (flow != Flow::Normal) return flow;
+        }
+        return Flow::Normal;
+    }
     if (prog_.unit->usesExceptions) return execBlockGuarded(b);   // úklid při odvíjení jen u programů s výjimkami
     Flow flow = Flow::Normal;
     for (const auto& s : b.body) {
