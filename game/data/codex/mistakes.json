@@ -245,6 +245,34 @@
       "title_en": "&& needs a temporary",
       "how_en": "A T&& parameter only takes a temporary or std::move(variable)."
     },
+    "abstract_class": {
+      "title_cs": "Abstraktní třída",
+      "how_cs": "Třída s metodou = 0 je jen „šablona“ pro potomky – objekt z ní nevytvoříš. Vytvoř potomka, který všechny = 0 metody implementuje.",
+      "codex": "inheritance",
+      "title_en": "Abstract class",
+      "how_en": "A class with a = 0 method is only a blueprint – create a derived class that implements them all."
+    },
+    "override_nothing": {
+      "title_cs": "override nic nepřepisuje",
+      "how_cs": "Metoda s override musí přesně odpovídat virtuální metodě předka – jméno, parametry i const.",
+      "codex": "inheritance",
+      "title_en": "override overrides nothing",
+      "how_en": "A method marked override must exactly match a virtual base method – name, parameters and const."
+    },
+    "base_member_init": {
+      "title_cs": "Člen předka v seznamu potomka",
+      "how_cs": "Členy předka nastavuje konstruktor předka: Potomek(…) : Predek(…), vlastniClen(…) {}",
+      "codex": "inheritance",
+      "title_en": "Base member in the derived list",
+      "how_en": "Base members are set by the base constructor: Derived(…) : Base(…), member(…) {}"
+    },
+    "pure_not_virtual": {
+      "title_cs": "= 0 bez virtual",
+      "how_cs": "Čistě virtuální metoda musí být virtual: virtual void f() = 0;",
+      "codex": "inheritance",
+      "title_en": "= 0 without virtual",
+      "how_en": "A pure virtual method must be virtual: virtual void f() = 0;"
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

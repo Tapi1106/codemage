@@ -243,6 +243,20 @@ private:
     TypeRef checkMemberObject(MemberExpr& m);
     TypeRef checkThis(Expr& expr, bool receiver);
     StructInfo* currentRecord() const { return ctx_ && ctx_->allowObject ? ctx_->fn->owner : nullptr; }
+    // přístup ke členu: public všude, protected ve třídě a potomcích, private jen ve třídě, která ho deklaruje
+    bool canAccess(bool isPublic, bool isProtected, const StructInfo* owner) const {
+        if (isPublic || !owner) return true;
+        const StructInfo* cur = currentRecord();
+        if (!cur) return false;
+        if (cur == owner) return true;
+        return isProtected && cur->derivesFrom(owner);
+    }
+    void reportAccess(SourceLoc loc, const std::string& name, const std::string& typeName, bool isProtected) {
+        error(loc, "private_member", {q(name) + (isProtected ? " je chráněný (protected) člen typu " : " je neveřejný člen typu ") + q(typeName),
+                                      q(name) + (isProtected ? " is a protected member of " : " is a non-public member of ") + q(typeName)},
+              {isProtected ? Text{"protected člen může používat jen třída a její potomci.", "A protected member is only usable in the class and its descendants."}
+                           : Text{"private člen může používat jen sama třída – ani potomek ne.", "A private member is only usable in its own class – not even descendants."}});
+    }
     TypeRef checkUserCall(CallExpr& c, const std::string& name, const std::vector<FunctionDecl*>& overloads,
                           CallTarget target = CallTarget::User, bool constReceiver = false);
     TypeRef checkRecordCall(CallExpr& c, const StructInfo& record, const std::string& name, bool constReceiver);
@@ -255,6 +269,16 @@ private:
     bool resolveCtor(const TypeRef& type, std::vector<ExprPtr>& args, SourceLoc loc, bool braces, bool copyInit,
                      CtorBinding& out);
     void requireDefault(const TypeRef& type, SourceLoc loc);
+    bool requireConcrete(const TypeRef& type, SourceLoc loc) {
+        TypeRef t = type;
+        while (t && (t->kind == Type::Kind::Array || t->kind == Type::Kind::Vector)) t = t->elem;
+        if (!t || t->kind != Type::Kind::Struct || t->structInfo->builtin || !t->structInfo->isAbstract) return true;
+        error(loc, "abstract_class", {q(t->name) + " je abstraktní třída (má čistě virtuální metodu = 0) – objekt z ní nejde vytvořit",
+                                      q(t->name) + " is an abstract class (it has a pure virtual method = 0) – no object can be created"},
+              {"Vytvoř objekt potomka, který všechny metody = 0 implementuje, a pracuj s ním přes " + t->name + "& nebo " + t->name + "*.",
+               "Create an object of a derived class that implements every = 0 method and use it through " + t->name + "& or " + t->name + "*."});
+        return false;
+    }
     void finishRecordCtors(StructDecl& decl);
     void checkMemberInitList(FunctionDecl& fn);
     void checkArgsAgainst(std::vector<ExprPtr>& args, const std::vector<TypeRef>& params, const std::string& fnName,
@@ -471,6 +495,7 @@ void Analyzer::registerSignature(FunctionDecl& fn) {
         }
         p.isConst = p.typeSpec.pointerDepth > 0 ? p.typeSpec.constPointer : p.typeSpec.isConst;
         p.isRef = p.typeSpec.isRef;
+        if (!p.isRef && p.type && !p.type->isError() && p.typeSpec.pointerDepth == 0) requireConcrete(p.type, p.typeSpec.loc);
         p.isRvalueRef = p.typeSpec.isRvalueRef;
     }
 }
@@ -510,9 +535,20 @@ void Analyzer::registerRecord(StructDecl& decl) {
         error(decl.loc, "redeclared_type", {"typ " + q(decl.name) + " už existuje", "type " + q(decl.name) + " already exists"});
         return;
     }
+    StructInfo* baseInfo = nullptr;
     if (!decl.baseName.empty()) {
-        notImplemented(decl.loc, "dědičnost");
-        return;
+        TypeRef bt = t_.findNamed(decl.baseName);
+        if (!bt || bt->kind != Type::Kind::Struct || bt->structInfo->builtin) {
+            error(decl.baseLoc, "unknown_type", {"předek " + q(decl.baseName) + " není známá třída (musí být definovaná dřív)",
+                                                 "base " + q(decl.baseName) + " is not a known class (it must be defined earlier)"});
+            return;
+        }
+        if (decl.baseAccess != 0) {
+            notImplemented(decl.baseLoc, decl.isClass ? "neveřejná dědičnost (class dědí implicitně private – napiš : public Predek)"
+                                                      : "neveřejná dědičnost");
+            return;
+        }
+        baseInfo = bt->structInfo;
     }
 
     auto info = std::make_unique<StructInfo>();
@@ -521,9 +557,21 @@ void Analyzer::registerRecord(StructDecl& decl) {
     decl.info = info.get();
     t_.addStruct(std::move(info));  // člen smí být ukazatel na právě definovaný typ
     auto names = std::make_shared<std::vector<std::string>>();
+    if (baseInfo) {
+        // členy předka jsou na začátku objektu (Derived* jde použít jako Base*)
+        decl.info->base = baseInfo;
+        decl.info->baseFieldCount = baseInfo->fields.size();
+        for (const FieldInfo& f : baseInfo->fields) {
+            decl.info->fields.push_back(f);
+            names->push_back(f.name);
+        }
+        decl.info->hasConstMember = baseInfo->hasConstMember;
+        decl.info->constNeedsInit = baseInfo->constNeedsInit;
+    }
     for (auto& field : decl.fields) {
         const Declarator& member = field.decl;
-        if (decl.info->findField(member.name) >= 0) {
+        int existing = decl.info->findField(member.name);
+        if (existing >= static_cast<int>(decl.info->baseFieldCount)) {
             error(member.loc, "redeclared_member", {"člen " + q(member.name) + " už existuje", "member " + q(member.name) + " already exists"});
             continue;
         }
@@ -556,6 +604,8 @@ void Analyzer::registerRecord(StructDecl& decl) {
             continue;
         }
         FieldInfo entry{member.name, type, field.isPublic};
+        entry.isProtected = field.isProtected;
+        entry.owner = decl.info;
         entry.isConst = isConst;
         const StructInfo* inner = nullptr;
         for (TypeRef t = type; t; t = t->kind == Type::Kind::Array ? t->elem : nullptr)
@@ -667,6 +717,13 @@ void Analyzer::checkMemberInits(StructDecl& decl) {
     }
     ctxFn.frameSize = ctx.maxSlot;
     ctx_ = saved;
+    if (info->base)
+        for (size_t i = 0; i < info->baseFieldCount; ++i) {
+            info->fields[i].initExpr = info->base->fields[i].initExpr;
+            info->fields[i].initFn = info->base->fields[i].initFn;
+            info->fields[i].initialValue = info->base->fields[i].initialValue;
+        }
+    if (info->base && info->base->runtimeInit) info->runtimeInit = true;
     // souhrnné příznaky (vnořené typy jsou registrované dřív, jejich příznaky už platí)
     auto innerRecord = [](TypeRef t) -> const StructInfo* {
         while (t && t->kind == Type::Kind::Array) t = t->elem;
@@ -797,7 +854,7 @@ void Analyzer::registerMethods(StructDecl& decl) {
             decl.info->constructors.push_back(&fn);
             continue;
         }
-        if (fn.isDestructor && !fn.isVirtual) {
+        if (fn.isDestructor) {
             fn.owner = decl.info;
             registerSignature(fn);
             if (!fn.params.empty()) {
@@ -812,14 +869,19 @@ void Analyzer::registerMethods(StructDecl& decl) {
                 notImplemented(fn.loc, "smazaný destruktor");
                 continue;
             }
+            bool baseVirtual = decl.info->base && decl.info->base->virtualDtor;
+            if (fn.isVirtual || baseVirtual) decl.info->virtualDtor = true;
+            if (fn.isOverride && !baseVirtual)
+                error(fn.loc, "override_nothing", {"destruktor je označený override, ale předek nemá virtuální destruktor",
+                                                   "the destructor is marked override, but the base has no virtual destructor"});
             if (fn.isDefaulted) continue;
             decl.info->destructor = &fn;
             fn.id = static_cast<int>(prog_.functionsById.size());
             prog_.functionsById.push_back(&fn);
             continue;
         }
-        if (fn.isConstructor || fn.isDestructor || fn.isVirtual || fn.isOverride) {
-            notImplemented(fn.loc, "deklarace této metody, konstruktoru nebo destruktoru");
+        if (fn.isConstructor && fn.isVirtual) {
+            error(fn.loc, "bad_virtual", {"konstruktor nemůže být virtuální", "a constructor cannot be virtual"});
             continue;
         }
         if (decl.info->findField(fn.name) >= 0) {
@@ -845,6 +907,29 @@ void Analyzer::registerMethods(StructDecl& decl) {
         fn.id = static_cast<int>(prog_.functionsById.size());
         prog_.functionsById.push_back(&fn);
         decl.info->methods.push_back(&fn);
+        // virtuální metody: přepis metody předka se stejnou hlavičkou je také virtuální
+        if (fn.isPure && !fn.isVirtual)
+            error(fn.loc, "pure_not_virtual", {"= 0 jde jen u virtuální metody (virtual … = 0;)", "= 0 only works on a virtual method"});
+        for (const StructInfo* b = decl.info->base; b && !fn.overrides; b = b->base)
+            for (FunctionDecl* bm : b->methods) {
+                if (bm->name != fn.name || bm->isConstMethod != fn.isConstMethod || bm->params.size() != fn.params.size()) continue;
+                bool same = true;
+                for (size_t i = 0; same && i < fn.params.size(); ++i)
+                    same = bm->params[i].type == fn.params[i].type && bm->params[i].isRef == fn.params[i].isRef;
+                if (same && bm->isVirtual) {
+                    fn.overrides = bm;
+                    fn.isVirtual = true;
+                    if (fn.returnType != bm->returnType && !fn.returnType->isError())
+                        error(fn.loc, "override_return", {"přepisující metoda musí mít stejný návratový typ jako " + q(b->name + "::" + bm->name),
+                                                          "the overriding method must have the same return type as " + q(b->name + "::" + bm->name)});
+                    break;
+                }
+            }
+        if (fn.isOverride && !fn.overrides)
+            error(fn.loc, "override_nothing", {q(fn.name) + " je označená override, ale v předkovi není virtuální metoda se stejnou hlavičkou",
+                                               q(fn.name) + " is marked override, but no base has a virtual method with the same signature"},
+                  {"Zkontroluj jméno, typy parametrů i const – musí přesně sedět. A metoda předka musí být virtual.",
+                   "Check the name, parameter types and const – they must match exactly. The base method must be virtual."});
         if (fn.name == "operator=" && fn.params.size() == 1 && fn.params[0].type && fn.params[0].type->structInfo == decl.info) {
             if (fn.params[0].isRvalueRef) decl.info->moveAssign = &fn;
             else {
@@ -1205,6 +1290,7 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
         TypeRef type = spec.isAuto() ? nullptr : resolveType(spec);
         if (spec.isRef && type) { /* reference – feature zkontroloval resolveType */ }
         type = applyArrayDims(dec, type);
+        if (type && !spec.isRef && !type->isError()) requireConcrete(type, dec.loc);
         if (type && type->kind == Type::Kind::Void) {
             error(dec.loc, "void_variable", {"proměnná nemůže mít typ void", "a variable cannot have type void"});
             type = t_.error();
@@ -1234,7 +1320,9 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
                 else if (!isConst && dec.init->isConst)
                     error(dec.init->loc, "ref_to_const", {"konstantu nelze vázat na měnitelnou referenci",
                                                           "a const value cannot bind to a mutable reference"});
-                else if (!type->isError() && !dec.init->type->isError() && dec.init->type != type)
+                else if (!type->isError() && !dec.init->type->isError() && dec.init->type != type &&
+                         !(type->kind == Type::Kind::Struct && dec.init->type->kind == Type::Kind::Struct &&
+                           dec.init->type->structInfo->derivesFrom(type->structInfo)))   // Predek& r = potomek;
                     error(dec.init->loc, "type_mismatch", {"reference typu " + q(type->name) + " nemůže odkazovat na " +
                                                                q(dec.init->type->name),
                                                            "a reference of type " + q(type->name) + " cannot bind to " +
@@ -1609,6 +1697,7 @@ TypeRef Analyzer::check(Expr& e) {
             break;
         }
         n.allocType = at;
+        requireConcrete(at, e.loc);
         if (n.arraySize) {
             TypeRef st = check(*n.arraySize);
             if (!st->isError() && (!st->isIntegral() || st->kind == Type::Kind::Bool))
@@ -1718,6 +1807,11 @@ TypeRef Analyzer::checkName(NameExpr& n) {
             if (const StructInfo* record = currentRecord()) {
                 int idx = record->findField(n.parts[0]);
                 if (idx >= 0) {
+                    const FieldInfo& fi = record->fields[static_cast<size_t>(idx)];
+                    if (!canAccess(fi.isPublic, fi.isProtected, fi.owner)) {
+                        reportAccess(n.loc, n.parts[0], fi.owner ? fi.owner->name : record->name, fi.isProtected);
+                        return t_.error();
+                    }
                     n.resolved = NameKind::Field;
                     n.slot = idx;
                     n.lvalue = true;
@@ -2561,7 +2655,20 @@ void Analyzer::checkMemberInitList(FunctionDecl& fn) {
                 error(mi.loc, "delegate_self", {"konstruktor deleguje sám na sebe – nikdy by neskončil", "the constructor delegates to itself"});
             continue;
         }
+        if (record->base && mi.name == record->base->name) {   // Potomek(…) : Predek(…)
+            mi.isBase = true;
+            if (&mi != &fn.memberInits.front())
+                warning(mi.loc, "init_order", {"předek se inicializuje vždy jako první, ať je v seznamu kdekoli",
+                                               "the base is always initialized first, wherever it is in the list"});
+            resolveCtor(t_.findNamed(record->base->name), mi.args, mi.loc, mi.brace, false, mi.ctorBinding);
+            continue;
+        }
         int idx = record->findField(mi.name);
+        if (idx >= 0 && static_cast<size_t>(idx) < record->baseFieldCount) {
+            error(mi.loc, "base_member_init", {"člen předka " + q(mi.name) + " inicializuje konstruktor předka – napiš " + record->base->name + "(…)",
+                                               "a base member " + q(mi.name) + " is initialized by the base constructor – write " + record->base->name + "(…)"});
+            continue;
+        }
         if (idx < 0) {
             error(mi.loc, "unknown_member", {q(record->name) + " nemá člen " + q(mi.name), q(record->name) + " has no member " + q(mi.name)});
             for (auto& a : mi.args) if (a->kind != ExprKind::InitList) check(*a);
@@ -2591,7 +2698,11 @@ void Analyzer::checkMemberInitList(FunctionDecl& fn) {
     }
     bool delegating = !fn.memberInits.empty() && fn.memberInits.front().isDelegate;
     if (delegating) return;
-    for (size_t i = 0; i < record->fields.size(); ++i) {
+    if (record->base) {
+        bool baseListed = std::any_of(fn.memberInits.begin(), fn.memberInits.end(), [](const FunctionDecl::MemberInit& m) { return m.isBase; });
+        if (!baseListed) requireDefault(t_.findNamed(record->base->name), fn.loc);
+    }
+    for (size_t i = record->baseFieldCount; i < record->fields.size(); ++i) {
         const FieldInfo& f = record->fields[i];
         if (done[i] || f.initExpr || !f.initialValue.isVoid()) continue;
         if (f.isConst && f.type->isScalar())
@@ -2616,6 +2727,32 @@ void Analyzer::finishRecordCtors(StructDecl& decl) {
             info->convertingFrom.push_back(c->params[0].type);
     }
     bool implicitDefaultOk = !info->constNeedsInit;
+    if (info->base) {
+        if (info->base->noDefault) implicitDefaultOk = false;
+        info->hasUserCtor = true;   // třída s předkem se ve hře inicializuje konstruktorem (ne agregátně)
+        if (info->base->virtualDtor) info->virtualDtor = true;
+        if (info->base->runtimeInit || (info->base->defaultCtor && !info->base->defaultCtor->isDefaulted)) info->runtimeInit = true;
+    }
+    // abstraktní třída: některá čistě virtuální metoda nemá v této třídě (ani předcích) implementaci
+    {
+        std::vector<FunctionDecl*> chainMethods;
+        std::vector<const StructInfo*> chain;
+        for (const StructInfo* c = info; c; c = c->base) chain.insert(chain.begin(), c);
+        std::vector<FunctionDecl*> finalOverriders;
+        for (const StructInfo* c : chain)
+            for (FunctionDecl* m : c->methods) {
+                if (!m->isVirtual) continue;
+                bool replaced = false;
+                for (auto& fo : finalOverriders)
+                    if (m->overrides && (fo == m->overrides || fo->overrides == m->overrides || m->overrides == fo->overrides)) {
+                        fo = m;
+                        replaced = true;
+                    }
+                if (!replaced) finalOverriders.push_back(m);
+            }
+        for (FunctionDecl* fo : finalOverriders)
+            if (fo->isPure) info->isAbstract = true;
+    }
     for (const FieldInfo& f : info->fields) {
         TypeRef t = f.type;
         while (t && t->kind == Type::Kind::Array) t = t->elem;
@@ -2636,6 +2773,12 @@ void Analyzer::finishRecordCtors(StructDecl& decl) {
     if ((declMoveCtor || declMoveAssign) && !declCopyCtor) info->copyDeleted = true;
     if ((declMoveCtor || declMoveAssign) && !declCopyAssign) info->copyAssignDeleted = true;
     if (info->destructor) info->needsDtor = true;
+    if (info->base) {
+        if (info->base->needsDtor) info->needsDtor = true;
+        if (info->base->needsCopyCall) info->needsCopyCall = true;
+        if (info->base->copyDeleted) info->copyDeleted = true;
+        if (info->base->copyAssignDeleted) info->copyAssignDeleted = true;
+    }
     if (info->copyCtor || info->moveCtor || info->copyAssign || info->moveAssign) info->needsCopyCall = true;
     for (const FieldInfo& f : info->fields) {
         TypeRef t = f.type;
@@ -2669,6 +2812,7 @@ TypeRef Analyzer::checkConstruct(const TypeRef& type, std::vector<ExprPtr>& args
     if (type->kind == Type::Kind::Struct) {
         const StructInfo& s = *type->structInfo;
         if (!s.builtin) {
+            if (!requireConcrete(type, loc)) return type;
             checkRecordInit(type, args, loc, braces, out);
             return type;
         }
@@ -2850,7 +2994,7 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
               {"Přetypuj argumenty, aby byla jasná jediná verze.", "Cast the arguments so only one overload matches."});
         return t_.error();
     }
-    if (target == CallTarget::UserMethod && !best->isPublic && currentRecord() != best->owner) {
+    if (target == CallTarget::UserMethod && !canAccess(best->isPublic, best->isProtected, best->owner)) {
         error(c.loc, "private_member", {q(name) + " je neveřejná metoda", q(name) + " is a non-public method"});
         return t_.error();
     }
@@ -2890,7 +3034,9 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
                                                        "a constant cannot be passed as a non-const reference"});
                 continue;
             }
-            if (c.args[i]->type != p.type && !c.args[i]->type->isError()) {
+            bool derivedToBase = p.type->kind == Type::Kind::Struct && c.args[i]->type->kind == Type::Kind::Struct &&
+                                 c.args[i]->type->structInfo->derivesFrom(p.type->structInfo);
+            if (c.args[i]->type != p.type && !c.args[i]->type->isError() && !derivedToBase) {
                 error(c.args[i]->loc, "arg_type", {"reference typu " + q(p.type->name) + " nemůže odkazovat na " +
                                                        q(c.args[i]->type->name),
                                                    "a reference of type " + q(p.type->name) + " cannot bind to " +
@@ -2898,7 +3044,10 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
                 continue;
             }
         }
-        c.argByRef[i] = byRef && (!p.isConst || (c.args[i]->lvalue && c.args[i]->type == p.type));
+        bool sameOrDerived = c.args[i]->type == p.type ||
+                             (p.type->kind == Type::Kind::Struct && c.args[i]->type && c.args[i]->type->kind == Type::Kind::Struct &&
+                              c.args[i]->type->structInfo->derivesFrom(p.type->structInfo));
+        c.argByRef[i] = byRef && (!p.isConst || (c.args[i]->lvalue && sameOrDerived));
         refBinding_ = byRef;
         if (!c.argByRef[i] && c.args[i]->kind != ExprKind::InitList) checkConversion(*c.args[i], p.type, c.args[i]->loc);
         refBinding_ = false;
@@ -2914,7 +3063,7 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
         error(c.loc, "deleted_function", {q(name) + " je smazaná funkce (= delete)", q(name) + " is a deleted function (= delete)"});
         return t_.error();
     }
-    if (best->owner && !best->body && !best->lambda && !best->isDefaulted) {
+    if (best->owner && !best->body && !best->lambda && !best->isDefaulted && !best->isPure) {
         error(c.loc, "undefined_function",
               {"metoda " + q(name) + " je deklarovaná, ale nemá tělo (definici)", "method " + q(name) + " is declared but has no body (definition)"},
               {"Doplň tělo { … } ve třídě nebo definici " + best->owner->name + "::" + name + "(…) { … } mimo třídu.",
@@ -2930,11 +3079,13 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
 TypeRef Analyzer::checkRecordCall(CallExpr& c, const StructInfo& record, const std::string& name, bool constReceiver) {
     std::vector<FunctionDecl*> candidates;
     bool exists = false;
-    for (FunctionDecl* method : record.methods) {
-        if (method->name != name) continue;
-        exists = true;
-        if (!constReceiver || method->isConstMethod) candidates.push_back(method);
-    }
+    // metody se hledají od třídy objektu k předkům; jméno v potomkovi zakryje všechny stejnojmenné v předkovi
+    for (const StructInfo* level = &record; level && !exists; level = level->base)
+        for (FunctionDecl* method : level->methods) {
+            if (method->name != name) continue;
+            exists = true;
+            if (!constReceiver || method->isConstMethod) candidates.push_back(method);
+        }
     if (!candidates.empty()) return checkUserCall(c, name, candidates, CallTarget::UserMethod, constReceiver);
     if (exists)
         error(c.loc, "const_method", {"na const objektu lze volat pouze const metody",
@@ -2957,10 +3108,26 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
         // lokální proměnná typu funkce (lambda)
         const Symbol* symbol = n.parts.size() == 1 ? lookup(name) : nullptr;
         const StructInfo* record = n.parts.size() == 1 ? currentRecord() : nullptr;
-        if (record && (!symbol || symbol->global) && record->findField(name) < 0 &&
-            std::any_of(record->methods.begin(), record->methods.end(), [&](const FunctionDecl* f) { return f->name == name; })) {
+        auto hasMethod = [](const StructInfo* r, const std::string& mname) {
+            for (; r; r = r->base)
+                for (const FunctionDecl* f : r->methods)
+                    if (f->name == mname) return true;
+            return false;
+        };
+        if (record && (!symbol || symbol->global) && record->findField(name) < 0 && hasMethod(record, name)) {
             c.implicitObject = true;
-            return checkRecordCall(c, *record, name, ctx_->fn->isConstMethod);
+            TypeRef r = checkRecordCall(c, *record, name, ctx_->fn->isConstMethod);
+            c.virtualDispatch = c.function && c.function->isVirtual;
+            return r;
+        }
+        // Predek::metoda() uvnitř metody potomka – konkrétní verze předka nad tímto objektem
+        if (n.parts.size() == 2 && currentRecord()) {
+            TypeRef qt = t_.findNamed(n.parts[0]);
+            if (qt && qt->kind == Type::Kind::Struct && !qt->structInfo->builtin && currentRecord()->derivesFrom(qt->structInfo) &&
+                hasMethod(qt->structInfo, n.parts[1])) {
+                c.implicitObject = true;
+                return checkRecordCall(c, *qt->structInfo, n.parts[1], ctx_->fn->isConstMethod);
+            }
         }
         if (symbol || (record && record->findField(name) >= 0)) {
             TypeRef t = check(n);
@@ -3189,7 +3356,20 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
         return t_.error();
     }
     if (base->kind == Type::Kind::Struct && !base->structInfo->builtin)
-        return checkRecordCall(c, *base->structInfo, m.name, m.arrow ? objType->pointeeConst : m.object->isConst);
+    {
+        const StructInfo* recv = base->structInfo;
+        if (!m.qualifier.empty()) {   // p->Zaklad::metoda(): konkrétní verze předka, bez virtuálního rozhodnutí
+            TypeRef qt = t_.findNamed(m.qualifier);
+            if (!qt || qt->kind != Type::Kind::Struct || !base->structInfo->derivesFrom(qt->structInfo)) {
+                error(m.loc, "unknown_type", {q(m.qualifier) + " není předek typu " + q(base->name), q(m.qualifier) + " is not a base of " + q(base->name)});
+                return t_.error();
+            }
+            recv = qt->structInfo;
+        }
+        TypeRef r = checkRecordCall(c, *recv, m.name, m.arrow ? objType->pointeeConst : m.object->isConst);
+        c.virtualDispatch = c.function && c.function->isVirtual && m.qualifier.empty();
+        return r;
+    }
     const std::vector<NativeMethod>* methods = nullptr;
     if (base->kind == Type::Kind::HostClass) methods = &base->hostInfo->methods;
     else if (base->kind == Type::Kind::Struct) methods = &base->structInfo->nativeMethods;
@@ -3239,9 +3419,8 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
         int idx = base->structInfo->findField(m.name);
         if (idx >= 0) {
             const FieldInfo& field = base->structInfo->fields[static_cast<size_t>(idx)];
-            if (!field.isPublic && currentRecord() != base->structInfo) {
-                error(m.loc, "private_member", {q(m.name) + " je neveřejný člen typu " + q(base->name),
-                                                  q(m.name) + " is a non-public member of " + q(base->name)});
+            if (!canAccess(field.isPublic, field.isProtected, field.owner ? field.owner : base->structInfo)) {
+                reportAccess(m.loc, m.name, base->name, field.isProtected);
                 return t_.error();
             }
             m.fieldIndex = idx;

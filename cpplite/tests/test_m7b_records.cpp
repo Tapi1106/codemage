@@ -60,7 +60,7 @@ TEST_CASE("reject duplicate and unsupported declarations and phase lock") {
     CHECK(hasCode(compileErrors("struct S { int x; int x; }; int test() { return 0; }"), "redeclared_member"));
     CHECK(hasCode(compileErrors("struct S { S value; }; int test() { return 0; }"), "incomplete_member"));
     CHECK(hasCode(compileErrors("struct S { S(); }; int test() { S s; return 0; }"), "undefined_function"));
-    CHECK(hasCode(compileErrors("struct S { virtual int f(); }; int test() { return 0; }"), "not_implemented"));
+    CHECK(hasCode(compileErrors("struct S { virtual int f() = 0; }; int test() { S s; return 0; }"), "abstract_class"));
     CHECK(hasCode(compileErrors("struct Vec2 {}; int test() { return 0; }"), "redeclared_type"));
     CHECK(hasCode(compileErrors("struct S {}; struct S {}; int test() { return 0; }"), "redeclared_type"));
     CHECK(hasCode(compileErrors("struct S { int x; }; int test() { S s(4); return s.x; }"), "no_matching_constructor"));

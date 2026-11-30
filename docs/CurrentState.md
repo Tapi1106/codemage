@@ -17,7 +17,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-051:** vracení referencí, const ukazatele, převod pole na ukazatel, metody mimo třídu, sizeof, `->` u chytrých ukazatelů, Kodex. Testy cpplite 359/359, GUT 160/160.
 - **D-052:** konstruktory, inicializační seznamy, delegace, explicit, = default/= delete. Testy cpplite 365/365, GUT 160/160.
 - **D-053:** destruktory, kopírovací a přesouvací konstruktor a operator= (pravidlo 0/3/5), T&&, emplace_back. Testy cpplite 371/371, GUT 160/160.
-- **Další krok M7b:** dědičnost / virtuální metody a zbývající šablony, lambdy, STL a výjimky podle plánu.
+- **D-054:** dědičnost, virtual/override, abstraktní třídy, virtuální destruktor. Testy cpplite 377/377, GUT 160/160.
+- **Další krok M7b:** přetěžování operátorů, šablony, lambdy, STL a výjimky podle plánu.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

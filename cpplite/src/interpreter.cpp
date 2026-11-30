@@ -344,6 +344,8 @@ private:
 
     // --- životní cyklus objektů (destruktory, kopírování, přesun)
     bool lifecycle_ = false;   // program má třídu s destruktorem / vlastním kopírováním
+    struct Phase { Address object; const StructInfo* cls; };
+    std::vector<Phase> destroying_;   // objekt, jehož destruktor právě běží (virtuální volání → verze té třídy)
     const StructInfo* recordOf(const Value& v) const {
         if (v.kind() != Value::Kind::Aggregate || !v.fieldNames()) return nullptr;
         const TypeRef t = prog_.types.findNamed(v.typeName());
@@ -431,7 +433,8 @@ private:
     Value evalStream(const BinaryExpr& b);
     Value evalAssign(const AssignExpr& a);
     Value evalCall(const CallExpr& c);
-    Value invokeUser(const CallExpr& c, const Address* self = nullptr);
+    Value invokeUser(const CallExpr& c, const Address* self = nullptr, const FunctionDecl* target = nullptr);
+    const FunctionDecl* finalOverrider(const FunctionDecl& fn, const Address& self, SourceLoc loc);
     Value evalUserMethod(const CallExpr& c);
     Value evalTemporaryMethod(const CallExpr& c, const MemberExpr& member);
     Address methodAddress(const MemberExpr& member);
@@ -1385,6 +1388,12 @@ void Interpreter::runMemberInits(const Address& obj, const TypeRef& type, size_t
         return;
     }
     const auto& fields = type->structInfo->fields;
+    if (const StructInfo* base = type->structInfo->base; base && firstField < type->structInfo->baseFieldCount) {
+        TypeRef bt = prog_.types.findNamed(base->name);
+        if (hasRunnableDefault(bt)) defaultConstructAt(obj, bt, loc);
+        else runMemberInits(obj, bt, firstField, loc, mode);
+        firstField = type->structInfo->baseFieldCount;
+    }
     // dokud člen nedostal hodnotu, je neinicializovaný (nebo nulový u hodnotové inicializace)
     for (size_t i = firstField; i < fields.size(); ++i) {
         const FieldInfo& f = fields[i];
@@ -1490,10 +1499,18 @@ void Interpreter::initMembers(const FunctionDecl& ctor) {
         return;
     }
     const auto& fields = ctor.owner->fields;
+    if (const StructInfo* base = ctor.owner->base) {   // nejdřív předek
+        TypeRef bt = prog_.types.findNamed(base->name);
+        const FunctionDecl::MemberInit* bi = nullptr;
+        for (const auto& mi : ctor.memberInits)
+            if (mi.isBase) bi = &mi;
+        if (bi) runCtorAt(self, bt, bi->args, bi->ctorBinding, bi->loc);
+        else defaultConstructAt(self, bt, ctor.loc);
+    }
     std::vector<const FunctionDecl::MemberInit*> byField(fields.size(), nullptr);
     for (const auto& mi : ctor.memberInits)
         if (mi.fieldIndex >= 0) byField[static_cast<size_t>(mi.fieldIndex)] = &mi;
-    for (size_t i = 0; i < fields.size(); ++i) {
+    for (size_t i = ctor.owner->baseFieldCount; i < fields.size(); ++i) {
         const FieldInfo& f = fields[i];
         Address fa = self;
         fa.path.push_back(static_cast<int>(i));
@@ -1525,11 +1542,19 @@ void Interpreter::destroyAt(const Address& a, SourceLoc loc) {
     if (v->kind() != Value::Kind::Aggregate || v->isVoid()) return;
     if (const StructInfo* s = recordOf(*v)) {
         if (!s->needsDtor) return;
-        if (s->destructor) callUser(*s->destructor, {}, {}, loc, &a);
-        for (size_t i = s->fields.size(); i-- > 0;) {
-            Address f = a;
-            f.path.push_back(static_cast<int>(i));
-            destroyAt(f, loc);
+        // potomek: tělo destruktoru, vlastní členy; pak předek (jeho destruktor a členy)
+        for (const StructInfo* level = s; level; level = level->base) {
+            if (!level->needsDtor) break;
+            if (level->destructor) {
+                destroying_.push_back({a, level});
+                callUser(*level->destructor, {}, {}, loc, &a);
+                destroying_.pop_back();
+            }
+            for (size_t i = level->fields.size(); i-- > level->baseFieldCount;) {
+                Address f = a;
+                f.path.push_back(static_cast<int>(i));
+                destroyAt(f, loc);
+            }
         }
         return;
     }
@@ -1572,7 +1597,13 @@ Value Interpreter::copyFrom(const Address& src, const TypeRef& type, SourceLoc l
             return takeTemporary(a, loc);
         }
         Value out = initializeValue(type, false);
-        for (size_t i = 0; i < s.fields.size(); ++i) {
+        size_t first = 0;
+        if (s.base && s.base->needsCopyCall) {   // část předka kopíruje jeho (uživatelský) konstruktor
+            Value basePart = copyFrom(src, prog_.types.findNamed(s.base->name), loc, move);
+            for (size_t i = 0; i < s.baseFieldCount; ++i) out.elements()[i] = basePart.elements()[i];
+            first = s.baseFieldCount;
+        }
+        for (size_t i = first; i < s.fields.size(); ++i) {
             Address f = src;
             f.path.push_back(static_cast<int>(i));
             out.elements()[i] = copyFrom(f, s.fields[i].type, loc, move);
@@ -1611,7 +1642,12 @@ void Interpreter::assignRecord(const Address& dst, const Address& src, const Typ
             callUser(*op, std::move(values), std::move(refs), loc, &dst);
             return;
         }
-        for (size_t i = 0; i < s.fields.size(); ++i) {
+        size_t first = 0;
+        if (s.base && (s.base->copyAssign || s.base->moveAssign || s.base->needsCopyCall)) {
+            assignRecord(dst, src, prog_.types.findNamed(s.base->name), loc, move);
+            first = s.baseFieldCount;
+        }
+        for (size_t i = first; i < s.fields.size(); ++i) {
             Address d = dst, f = src;
             d.path.push_back(static_cast<int>(i));
             f.path.push_back(static_cast<int>(i));
@@ -1739,8 +1775,8 @@ Value Interpreter::evalCall(const CallExpr& c) {
     fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
 }
 
-Value Interpreter::invokeUser(const CallExpr& c, const Address* self) {
-    const FunctionDecl& fn = *c.function;
+Value Interpreter::invokeUser(const CallExpr& c, const Address* self, const FunctionDecl* target) {
+    const FunctionDecl& fn = target ? *target : *c.function;
     std::vector<Value> values(fn.params.size());
     std::vector<Address> refs(fn.params.size());
     for (size_t i = 0; i < fn.params.size(); ++i) {
@@ -1762,7 +1798,31 @@ Value Interpreter::evalUserMethod(const CallExpr& c) {
         self = methodAddress(member);
     }
     memory_.resolve(self, c.loc);   // nullptr nebo zaniklý objekt selže před voláním
+    if (c.virtualDispatch) return invokeUser(c, &self, finalOverrider(*c.function, self, c.loc));
     return invokeUser(c, &self);
+}
+
+// Virtuální volání: verze metody podle skutečného (dynamického) typu objektu. Během konstruktoru
+// a destruktoru předka je objekt ještě / už jen typu předka (jako v C++).
+const FunctionDecl* Interpreter::finalOverrider(const FunctionDecl& fn, const Address& self, SourceLoc loc) {
+    const StructInfo* dyn = nullptr;
+    if (!destroying_.empty() && destroying_.back().object == self) dyn = destroying_.back().cls;
+    else if (frame().fn && frame().fn->isConstructor && frame().self == self) dyn = frame().fn->owner;
+    else dyn = recordOf(memory_.resolve(self, loc));
+    for (const StructInfo* level = dyn; level; level = level->base)
+        for (const FunctionDecl* m : level->methods) {
+            if (m->name != fn.name || m->isConstMethod != fn.isConstMethod || m->params.size() != fn.params.size()) continue;
+            bool same = true;
+            for (size_t i = 0; same && i < m->params.size(); ++i)
+                same = m->params[i].type == fn.params[i].type && m->params[i].isRef == fn.params[i].isRef;
+            if (!same) continue;
+            if (m->isPure)
+                fail(RuntimeErrorKind::InvalidProgram, loc,
+                     {"volání čistě virtuální metody " + q(fn.name) + " – objekt ještě (nebo už) není potomkem, který ji implementuje",
+                      "call to pure virtual method " + q(fn.name)});
+            return m;
+        }
+    return &fn;
 }
 
 Value Interpreter::evalTemporaryMethod(const CallExpr& c, const MemberExpr& member) {
@@ -2096,6 +2156,15 @@ void Interpreter::evalDelete(const DeleteExpr& d) {
     Address root;
     root.block = a.block;
     root.generation = a.generation;
+    if (!arr && d.operand->type && d.operand->type->kind == Type::Kind::Pointer) {
+        const TypeRef& st = d.operand->type->elem;
+        const StructInfo* dyn = recordOf(memory_.resolve(root, d.loc));
+        if (st && st->kind == Type::Kind::Struct && dyn && dyn != st->structInfo && !st->structInfo->virtualDtor)
+            fail(RuntimeErrorKind::Segfault, d.loc,
+                 {"delete objektu " + q(dyn->name) + " přes ukazatel na předka " + q(st->name) + " bez virtuálního destruktoru – nedefinované chování",
+                  "deleting a " + q(dyn->name) + " through a pointer to base " + q(st->name) + " without a virtual destructor – undefined behaviour"},
+                 {"Dej předkovi virtual ~" + st->name + "() (stačí = default).", "Give the base virtual ~" + st->name + "() (= default is enough)."});
+    }
     destroyAt(root, d.loc);   // destruktor (u delete[] všech prvků od konce)
     Value gone = memory_.resolve(root, d.loc);
     memory_.release(a.block);
@@ -2370,6 +2439,14 @@ Value convertValue(const Value& v, const TypeRef& to) {
     case K::HostClass:
         if (v.kind() == Value::Kind::Pointer) return Value::object(to->name, 0);
         if (v.isNumeric()) return Value::object(to->name, v.asInt());
+        return v;
+    case K::Struct:
+        // Predek p = potomek; – kopie jen části předka (slicing)
+        if (v.kind() == Value::Kind::Aggregate && to->structInfo && !to->structInfo->builtin && v.fieldNames() &&
+            v.typeName() != to->name && v.elements().size() >= to->structInfo->fields.size()) {
+            std::vector<Value> part(v.elements().begin(), v.elements().begin() + static_cast<std::ptrdiff_t>(to->structInfo->fields.size()));
+            return Value::aggregate(to->name, std::move(part), to->structInfo->fieldNames);
+        }
         return v;
     case K::SmartPtr:
         if (v.kind() == Value::Kind::Pointer && v.smartKind() == 0 && v.address().isNull())   // = nullptr

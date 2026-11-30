@@ -566,6 +566,13 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
         expectSemicolon();
         return fn;
     }
+    if (check(TokenKind::Assign) && peekTok().is(TokenKind::IntLiteral) && peekTok().text == "0") {   // = 0 (čistě virtuální)
+        advance();
+        advance();
+        fn->isPure = true;
+        expectSemicolon();
+        return fn;
+    }
     if (match(TokenKind::Semicolon)) {
         if (keepDeclaration) return fn;
         return nullptr;   // prototyp volné funkce – pořadí funkcí nevadí
@@ -581,6 +588,7 @@ std::unique_ptr<FunctionDecl> Parser::parseFunctionRest(TypeSpec ret, std::strin
 // Konstruktor za parametry: [: inicializační seznam] { tělo } | ; | = default; | = delete;
 void Parser::parseCtorTail(FunctionDecl& fn) {
     skipNoexcept();
+    if (match(TokenKind::KwOverride)) fn.isOverride = true;
     if (check(TokenKind::Assign) && (peekTok().is(TokenKind::KwDelete) || peekTok().is(TokenKind::KwDefault))) {
         advance();
         fn.isDeleted = advance().is(TokenKind::KwDelete);
@@ -724,16 +732,23 @@ void Parser::parseStruct(TranslationUnit& unit) {
     s->loc = cur().loc();
     s->name = expectIdentifier("jméno struktury", "struct name");
     if (match(TokenKind::Colon)) {
-        match(TokenKind::KwPublic) || match(TokenKind::KwPrivate) || match(TokenKind::KwProtected);
+        s->baseAccess = isClass ? 2 : 0;   // class dědí implicitně private, struct public
+        if (match(TokenKind::KwPublic)) s->baseAccess = 0;
+        else if (match(TokenKind::KwProtected)) s->baseAccess = 1;
+        else if (match(TokenKind::KwPrivate)) s->baseAccess = 2;
+        if (check(TokenKind::KwVirtual)) fail(cur().loc(), "unsupported", {"virtuální dědičnost hra nepodporuje", "virtual inheritance is not supported"});
         s->baseLoc = cur().loc();
         s->baseName = expectIdentifier("jméno předka", "base class name");
     }
     expect(TokenKind::LBrace);
+    if (check(TokenKind::Comma)) fail(cur().loc(), "unsupported", {"vícenásobnou dědičnost hra nepodporuje", "multiple inheritance is not supported"});
     bool isPublic = !isClass;
+    bool isProtected = false;
     while (!check(TokenKind::RBrace) && !atEnd()) {
         try {
             if (match(TokenKind::KwPublic) || match(TokenKind::KwPrivate) || match(TokenKind::KwProtected)) {
                 isPublic = prev().is(TokenKind::KwPublic);
+                isProtected = prev().is(TokenKind::KwProtected);
                 expect(TokenKind::Colon);
                 continue;
             }
@@ -756,6 +771,7 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 fn->isVirtual = isVirtual;
                 fn->isExplicit = isExplicit;
                 fn->isPublic = isPublic;
+                fn->isProtected = isProtected;
                 parseParams(*fn);
                 parseCtorTail(*fn);
                 s->methods.push_back(std::move(fn));
@@ -774,6 +790,7 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 if (!fn) continue;
                 fn->isVirtual = isVirtual;
                 fn->isPublic = isPublic;
+                fn->isProtected = isProtected;
                 s->methods.push_back(std::move(fn));
                 continue;
             }
@@ -786,6 +803,7 @@ void Parser::parseStruct(TranslationUnit& unit) {
                 f.typeSpec = base;
                 f.decl = std::move(d);
                 f.isPublic = isPublic;
+                f.isProtected = isProtected;
                 s->fields.push_back(std::move(f));
             };
             addField(std::move(head));
@@ -1178,7 +1196,15 @@ ExprPtr Parser::parsePostfix(ExprPtr e) {
             bool arrow = advance().is(TokenKind::Arrow);
             SourceLoc nameLoc = cur().loc();
             std::string name = expectIdentifier("jméno členu", "member name");
-            e = std::make_unique<MemberExpr>(nameLoc, std::move(e), std::move(name), arrow);
+            std::string qualifier;
+            if (check(TokenKind::ColonColon) && peekTok().is(TokenKind::Identifier)) {   // p->Zaklad::metoda()
+                advance();
+                qualifier = name;
+                name = advance().text;
+            }
+            auto me = std::make_unique<MemberExpr>(nameLoc, std::move(e), std::move(name), arrow);
+            me->qualifier = std::move(qualifier);
+            e = std::move(me);
         } else if (match(TokenKind::LBracket)) {
             ExprPtr index = parseExpression();
             expect(TokenKind::RBracket);

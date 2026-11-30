@@ -168,6 +168,7 @@ struct MemberExpr : Expr {
     ExprPtr object;
     std::string name;
     bool arrow;
+    std::string qualifier;   // p->Zaklad::metoda() – volání konkrétní verze bez virtuálního rozhodnutí
     int fieldIndex = -1;   // anotace: index pole struktury
 };
 
@@ -388,6 +389,9 @@ struct FunctionDecl {
         ExprPtr listInit;          // anotace: člen-vector/pole inicializovaný {…}
     };
     bool isExplicit = false;
+    bool isProtected = false;
+    bool isPure = false;        // = 0 (čistě virtuální)
+    FunctionDecl* overrides = nullptr;   // anotace: přepisovaná virtuální metoda předka
     bool isDefaulted = false;   // = default
     bool isDeleted = false;     // = delete
     std::vector<MemberInit> memberInits;
@@ -424,10 +428,12 @@ struct StructDecl {
     bool isClass = false;
     std::string baseName;
     SourceLoc baseLoc;
+    int baseAccess = 0;   // 0 = public, 1 = protected, 2 = private (dědičnost)
     struct Field {
         TypeSpec typeSpec;
         Declarator decl;
         bool isPublic = true;
+        bool isProtected = false;
     };
     std::vector<Field> fields;
     std::vector<std::unique_ptr<FunctionDecl>> methods;

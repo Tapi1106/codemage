@@ -202,6 +202,15 @@
       "note_key": "codex.rule_of_three.note"
     },
     {
+      "id": "inheritance",
+      "title_key": "codex.inheritance.title",
+      "text_key": "codex.inheritance.text",
+      "example": "struct Zvire {\n    virtual ~Zvire() = default;\n    virtual int zvuk() const = 0;\n};\nstruct Pes : Zvire {\n    int zvuk() const override { return 1; }\n};\nstd::unique_ptr<Zvire> z = std::make_unique<Pes>();\nz->zvuk();   // 1 – podle skutečného objektu",
+      "mistake_key": "codex.inheritance.mistake",
+      "quests": [],
+      "note_key": "codex.inheritance.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

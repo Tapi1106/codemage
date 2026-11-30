@@ -448,3 +448,11 @@ PLAN §3 přepsán.
 - Diferenční sada s g++ pro destruktory a kopie (NRVO, předání const&, kopie vectoru, pořadí členů, delete, globální objekt, unique_ptr) beze rozdílů.
 - Kodex: záznam „Destruktor a pravidlo 0/3/5“, tooltip `noexcept`, vysvětlení `bad_destructor`, `bad_copy_ctor`, `rvalue_ref_needs_rvalue`.
 
+## D-054 – M7b: dědičnost, virtual/override, abstraktní třídy · 2026-11-30 · přijato
+- Jeden veřejný předek (`class D : public B`, `struct D : B`). Členy předka jsou na začátku objektu, takže `D*` → `B*`, `D&` → `B&` a `unique_ptr<D>` → `unique_ptr<B>` fungují bez úprav adresy. `protected` jako v C++ (třída a potomci), `private` člen předka potomek nevidí. Jméno v potomkovi zakryje stejnojmenné metody předka.
+- Konstruktor potomka nejdřív zavolá konstruktor předka (`D(…) : B(…)`, jinak výchozí), pak vlastní členy. Člen předka v seznamu potomka je chyba `base_member_init`. Destruktory: tělo potomka, jeho členy, pak předek.
+- `virtual` / `override` / `= 0`: volání přes ukazatel, referenci nebo implicitní `this` se rozhodne podle skutečného typu objektu, `obj.B::f()` / `B::f()` volá konkrétní verzi. `override` bez virtuální metody předka se stejnou hlavičkou je `override_nothing`, jiný návratový typ `override_return`. Třída s neimplementovanou `= 0` je abstraktní (`abstract_class` u proměnné, `new`, dočasného objektu i parametru hodnotou). V konstruktoru a destruktoru předka volá virtuální metoda verzi předka (přímé volání v těle).
+- Kopie potomka do proměnné předka ořízne objekt (slicing). `delete` přes ukazatel na předka bez virtuálního destruktoru, když objekt je potomek, je běhová chyba UB (jinak by se v C++ nezavolal destruktor potomka).
+- Rozhodnuto bez Daniela – ke kontrole: třída s předkem není ve hře agregát (C++17 dovoluje `D d{{…}, …}`), neveřejná, vícenásobná a virtuální dědičnost nejsou podporované (`not_implemented` / `unsupported`), virtuální volání z metody volané nepřímo z konstruktoru předka se rozhodne podle hotového typu.
+- Kodex: „Dědičnost a virtuální metody“, tooltipy virtual/override/protected, 4 nová vysvětlení chyb.
+

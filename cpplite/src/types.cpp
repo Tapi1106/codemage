@@ -163,6 +163,10 @@ int conversionCost(const TypeRef& from, const TypeRef& to) {
     // pole se převede na ukazatel na svůj první prvek (int a[3]; int* p = a;)
     if (from->kind == K::Array && !from->stdArray && to->kind == K::Pointer && from->elem == to->elem) return 1;
     if (from->kind == K::Null && to->kind == K::SmartPtr) return 1;
+    // unique_ptr<Potomek> -> unique_ptr<Predek> (stejně shared_ptr)
+    if (from->kind == K::SmartPtr && to->kind == K::SmartPtr && from->sharedPtr == to->sharedPtr && from->elem->structInfo &&
+        to->elem->structInfo && from->elem->structInfo->derivesFrom(to->elem->structInfo))
+        return 2;
     if (from->kind == K::Pointer && to->kind == K::Bool) return 3;
     if (from->kind == K::Pointer && to->kind == K::Pointer) {
         // přes ukazatel na const nejde získat ukazatel, kterým by šlo zapisovat

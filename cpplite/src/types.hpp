@@ -89,6 +89,8 @@ struct FieldInfo {
     std::string name;
     TypeRef type;
     bool isPublic = true;
+    bool isProtected = false;
+    const StructInfo* owner = nullptr;   // třída, která člen deklaruje (u zděděných předek)
     bool isConst = false;
     Value initialValue{};              // Void = v deklaraci není výchozí hodnota (nebo ji počítá initExpr)
     const Expr* initExpr = nullptr;    // výchozí inicializátor členu vyhodnocovaný pro každý objekt
@@ -135,10 +137,13 @@ struct StructInfo {
     std::shared_ptr<const std::vector<std::string>> fieldNames;
 
     int findField(const std::string& n) const {
-        for (size_t i = 0; i < fields.size(); ++i)
+        for (size_t i = fields.size(); i-- > 0;)   // člen potomka zakryje stejnojmenný člen předka
             if (fields[i].name == n) return static_cast<int>(i);
         return -1;
     }
+    size_t baseFieldCount = 0;      // prvních N členů patří předkovi
+    bool isAbstract = false;        // má neimplementovanou čistě virtuální metodu
+    bool virtualDtor = false;
     bool derivesFrom(const StructInfo* other) const {
         for (const StructInfo* s = this; s; s = s->base)
             if (s == other) return true;
