@@ -596,7 +596,8 @@ KNOWLEDGE = {
                       "r13_boss": ["move", "sanitizers"],
                       "r14_boss": ["error_handling"],
                       "r15_boss": ["debugger", "cmake"],
-                      "r16_boss": ["ranges"]},
+                      "r16_boss": ["ranges"],
+                      "r17_boss": ["unit_tests", "smart_pointers", "virtual"]},
     "concepts": CONCEPTS,
 }
 

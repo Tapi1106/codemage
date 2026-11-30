@@ -1,0 +1,178 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "native",
+  "id": "r17_boss",
+  "giver": "grandmaster",
+  "main": true,
+  "concepts": [
+    "masterwork",
+    "cmake",
+    "unit_tests",
+    "smart_pointers",
+    "error_handling"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"inventar.h\"\n\n// MISTROVSKÉ DÍLO – správce inventáře. Příkazy ze vstupu (jeden na řádek, prázdné řádky přeskoč):\n//   zbran <jmeno> <utok>     – přidá zbraň, cena = utok * 10, popis \"zbran <jmeno> (utok <utok>)\"\n//   lektvar <jmeno> <sila>   – přidá lektvar, cena = sila * 3 + 5, popis \"lektvar <jmeno> (sila <sila>)\"\n//   prodej <jmeno>           – prodá PRVNÍ předmět toho jména: \"prodano <jmeno> za <cena>\"\n//                              není-li v inventáři: \"chyba: <jmeno> neni v inventari\"\n//   seznam                   – popisy v pořadí přidání, každý na řádek; prázdný inventář: \"inventar je prazdny\"\n//   hodnota                  – \"hodnota: <součet cen>\"\n// Cokoli jiného (neznámý příkaz, chybějící nebo přebývající slovo, číslo mimo 1–1000, nečíslo):\n//   \"chyba: neplatny prikaz\". Program nesmí spadnout ani nic ztratit (paměť hlídá sanitizer, kde je).\n//\n// Kontrola kvality: překlad s -Werror, třídy Predmet/Zbran/Lektvar v predmet.h/.cpp, Inventar s\n// std::vector<std::unique_ptr<Predmet>> v inventar.h/.cpp, testy (doctest, aspoň 5 CHECK) v testy.cpp,\n// CMakeLists.txt se dvěma programy (aplikace s main.cpp a testy s testy.cpp), C++20. Žádné new/delete.\n\nint main() {\n    return 0;\n}\n// ===== soubor: inventar.h =====\n#pragma once\n#include \"predmet.h\"\n\n// TODO: class Inventar – předměty ve std::vector<std::unique_ptr<Predmet>>\n// ===== soubor: inventar.cpp =====\n#include \"inventar.h\"\n\n// TODO: metody inventáře\n// ===== soubor: predmet.h =====\n#pragma once\n#include <string>\n#include <utility>\n\nclass Predmet {\npublic:\n    explicit Predmet(std::string jmeno) : jmeno_(std::move(jmeno)) {}\n    virtual ~Predmet() = default;\n    const std::string& jmeno() const { return jmeno_; }\n    virtual int cena() const = 0;\n    virtual std::string popis() const = 0;\n\nprivate:\n    std::string jmeno_;\n};\n\nclass Zbran : public Predmet {\npublic:\n    Zbran(std::string jmeno, int utok);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int utok_;\n};\n\nclass Lektvar : public Predmet {\npublic:\n    Lektvar(std::string jmeno, int sila);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int sila_;\n};\n// ===== soubor: predmet.cpp =====\n#include \"predmet.h\"\n\nZbran::Zbran(std::string jmeno, int utok) : Predmet(std::move(jmeno)), utok_(utok) {}\n\nint Zbran::cena() const {\n    return utok_ * 10;\n}\n\nstd::string Zbran::popis() const {\n    return \"zbran \" + jmeno() + \" (utok \" + std::to_string(utok_) + \")\";\n}\n\nLektvar::Lektvar(std::string jmeno, int sila) : Predmet(std::move(jmeno)), sila_(sila) {}\n\nint Lektvar::cena() const {\n    return sila_ * 3 + 5;\n}\n\nstd::string Lektvar::popis() const {\n    return \"lektvar \" + jmeno() + \" (sila \" + std::to_string(sila_) + \")\";\n}\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include \"inventar.h\"\n\n// TODO: aspoň 5 CHECK\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(MistrovskeDilo CXX)\n\n# TODO: C++20, program s main.cpp a program testy s testy.cpp (oba potřebují predmet.cpp a inventar.cpp)\n",
+  "constraints": {
+    "werror": true,
+    "sanitize": true,
+    "files": [
+      {
+        "file": "predmet.h",
+        "matches": "virtual\\s+~\\s*Predmet",
+        "message": "Predmet potřebuje virtuální destruktor (mažou se přes ukazatel na předka)"
+      },
+      {
+        "file": "predmet.h",
+        "matches": "virtual\\s+int\\s+cena\\s*\\(\\s*\\)\\s*const\\s*=\\s*0",
+        "message": "cena() má být čistě virtuální: virtual int cena() const = 0;"
+      },
+      {
+        "file": "predmet.h",
+        "matches": "class\\s+Zbran\\s*(final\\s*)?:\\s*public\\s+Predmet",
+        "message": "Zbran dědí veřejně z Predmet"
+      },
+      {
+        "file": "predmet.h",
+        "matches": "class\\s+Lektvar\\s*(final\\s*)?:\\s*public\\s+Predmet",
+        "message": "Lektvar dědí veřejně z Predmet"
+      },
+      {
+        "file": "inventar.h",
+        "matches": "std::vector\\s*<\\s*std::unique_ptr\\s*<\\s*Predmet\\s*>\\s*>",
+        "message": "Inventar drží předměty ve std::vector<std::unique_ptr<Predmet>>"
+      },
+      {
+        "file": "inventar.cpp",
+        "forbid": [
+          "new ",
+          "delete "
+        ],
+        "message": "žádné new/delete – vlastnictví řeší unique_ptr"
+      },
+      {
+        "file": "main.cpp",
+        "forbid": [
+          "new ",
+          "delete "
+        ],
+        "message": "žádné new/delete – použij std::make_unique"
+      },
+      {
+        "file": "testy.cpp",
+        "matches": "(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)",
+        "message": "testy potřebují aspoň 5 kontrol (CHECK)"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "add_executable\\s*\\([^)]*\\bmain\\.cpp\\b",
+        "message": "CMakeLists.txt: program z main.cpp"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "add_executable\\s*\\([^)]*\\btesty\\.cpp\\b",
+        "message": "CMakeLists.txt: program testy z testy.cpp"
+      },
+      {
+        "file": "CMakeLists.txt",
+        "matches": "(?i)(CMAKE_CXX_STANDARD\\s+20|cxx_std_20)",
+        "message": "CMakeLists.txt: C++20"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "zbran mec 7\nlektvar elixir 4\nseznam\nhodnota\nprodej mec\nhodnota\nseznam\n",
+      "expect_output": "zbran mec (utok 7)\nlektvar elixir (sila 4)\nhodnota: 87\nprodano mec za 70\nhodnota: 17\nlektvar elixir (sila 4)\n",
+      "sources": [
+        "main.cpp",
+        "predmet.cpp",
+        "inventar.cpp"
+      ],
+      "visible": true
+    },
+    {
+      "input": "seznam\nprodej stit\nkouzlo x 5\nzbran luk\nzbran luk 0\nzbran luk 1001\nzbran luk abc\nzbran luk 5 navic\nprodej\nseznam x\nhodnota\n",
+      "expect_output": "inventar je prazdny\nchyba: stit neni v inventari\nchyba: neplatny prikaz\nchyba: neplatny prikaz\nchyba: neplatny prikaz\nchyba: neplatny prikaz\nchyba: neplatny prikaz\nchyba: neplatny prikaz\nchyba: neplatny prikaz\nchyba: neplatny prikaz\nhodnota: 0\n",
+      "sources": [
+        "main.cpp",
+        "predmet.cpp",
+        "inventar.cpp"
+      ],
+      "visible": true
+    },
+    {
+      "input": "lektvar voda 1\nlektvar voda 2\nprodej voda\nseznam\n",
+      "expect_output": "prodano voda za 8\nlektvar voda (sila 2)\n",
+      "sources": [
+        "main.cpp",
+        "predmet.cpp",
+        "inventar.cpp"
+      ],
+      "visible": false,
+      "category": "stejná jména"
+    },
+    {
+      "input": "\n\n   \nhodnota\n",
+      "expect_output": "hodnota: 0\n",
+      "sources": [
+        "main.cpp",
+        "predmet.cpp",
+        "inventar.cpp"
+      ],
+      "visible": false,
+      "category": "prázdné řádky"
+    },
+    {
+      "input": "zbran a 1000\nzbran b 1000\nprodej b\nprodej a\nprodej a\nseznam\n",
+      "expect_output": "prodano b za 10000\nprodano a za 10000\nchyba: a neni v inventari\ninventar je prazdny\n",
+      "sources": [
+        "main.cpp",
+        "predmet.cpp",
+        "inventar.cpp"
+      ],
+      "visible": false,
+      "category": "hranice a vyprodání"
+    },
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "sources": [
+        "testy.cpp",
+        "predmet.cpp",
+        "inventar.cpp"
+      ],
+      "visible": true,
+      "category": "tvoje unit testy (doctest)"
+    }
+  ],
+  "rewards": {
+    "xp": 1000,
+    "gold": 500,
+    "unlocks": [
+      "flag:masterwork_done",
+      "flag:act2_done"
+    ],
+    "items": [
+      {
+        "slot": "amulet",
+        "tier": "legendary"
+      }
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r17_q02"
+  ],
+  "solution": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include <memory>\n#include <optional>\n#include <sstream>\n#include <string>\n#include \"inventar.h\"\n\nstd::optional<int> cislo(const std::string& s) {\n    try {\n        std::size_t pouzito = 0;\n        int v = std::stoi(s, &pouzito);\n        if (pouzito != s.size() || v < 1 || v > 1000) return std::nullopt;\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nint main() {\n    Inventar inv;\n    std::string radek;\n    while (std::getline(std::cin, radek)) {\n        std::istringstream in(radek);\n        std::string prikaz, jmeno, hodnota, navic;\n        if (!(in >> prikaz)) continue;\n        if (prikaz == \"zbran\" || prikaz == \"lektvar\") {\n            std::optional<int> h;\n            if (in >> jmeno >> hodnota && !(in >> navic)) h = cislo(hodnota);\n            if (!h) {\n                std::cout << \"chyba: neplatny prikaz\\n\";\n            } else if (prikaz == \"zbran\") {\n                inv.pridej(std::make_unique<Zbran>(jmeno, *h));\n            } else {\n                inv.pridej(std::make_unique<Lektvar>(jmeno, *h));\n            }\n        } else if (prikaz == \"prodej\" && in >> jmeno && !(in >> navic)) {\n            if (auto c = inv.prodej(jmeno)) {\n                std::cout << \"prodano \" << jmeno << \" za \" << *c << \"\\n\";\n            } else {\n                std::cout << \"chyba: \" << jmeno << \" neni v inventari\\n\";\n            }\n        } else if (prikaz == \"seznam\" && !(in >> navic)) {\n            if (inv.pocet() == 0) std::cout << \"inventar je prazdny\\n\";\n            for (const auto& p : inv.seznam()) std::cout << p << \"\\n\";\n        } else if (prikaz == \"hodnota\" && !(in >> navic)) {\n            std::cout << \"hodnota: \" << inv.hodnota() << \"\\n\";\n        } else {\n            std::cout << \"chyba: neplatny prikaz\\n\";\n        }\n    }\n    return 0;\n}\n// ===== soubor: inventar.h =====\n#pragma once\n#include <cstddef>\n#include <memory>\n#include <optional>\n#include <string>\n#include <string_view>\n#include <vector>\n#include \"predmet.h\"\n\nclass Inventar {\npublic:\n    void pridej(std::unique_ptr<Predmet> p);\n    // Prodá první předmět toho jména a vrátí jeho cenu; když tam není, vrátí std::nullopt.\n    std::optional<int> prodej(std::string_view jmeno);\n    int hodnota() const;\n    std::size_t pocet() const;\n    std::vector<std::string> seznam() const;   // popisy v pořadí přidání\n\nprivate:\n    std::vector<std::unique_ptr<Predmet>> predmety_;\n};\n// ===== soubor: inventar.cpp =====\n#include \"inventar.h\"\n#include <algorithm>\n\nvoid Inventar::pridej(std::unique_ptr<Predmet> p) {\n    predmety_.push_back(std::move(p));\n}\n\nstd::optional<int> Inventar::prodej(std::string_view jmeno) {\n    auto it = std::ranges::find_if(predmety_, [jmeno](const auto& p) { return p->jmeno() == jmeno; });\n    if (it == predmety_.end()) return std::nullopt;\n    int cena = (*it)->cena();\n    predmety_.erase(it);\n    return cena;\n}\n\nint Inventar::hodnota() const {\n    int soucet = 0;\n    for (const auto& p : predmety_) soucet += p->cena();\n    return soucet;\n}\n\nstd::size_t Inventar::pocet() const {\n    return predmety_.size();\n}\n\nstd::vector<std::string> Inventar::seznam() const {\n    std::vector<std::string> out;\n    for (const auto& p : predmety_) out.push_back(p->popis());\n    return out;\n}\n// ===== soubor: predmet.h =====\n#pragma once\n#include <string>\n#include <utility>\n\nclass Predmet {\npublic:\n    explicit Predmet(std::string jmeno) : jmeno_(std::move(jmeno)) {}\n    virtual ~Predmet() = default;\n    const std::string& jmeno() const { return jmeno_; }\n    virtual int cena() const = 0;\n    virtual std::string popis() const = 0;\n\nprivate:\n    std::string jmeno_;\n};\n\nclass Zbran : public Predmet {\npublic:\n    Zbran(std::string jmeno, int utok);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int utok_;\n};\n\nclass Lektvar : public Predmet {\npublic:\n    Lektvar(std::string jmeno, int sila);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int sila_;\n};\n// ===== soubor: predmet.cpp =====\n#include \"predmet.h\"\n\nZbran::Zbran(std::string jmeno, int utok) : Predmet(std::move(jmeno)), utok_(utok) {}\n\nint Zbran::cena() const {\n    return utok_ * 10;\n}\n\nstd::string Zbran::popis() const {\n    return \"zbran \" + jmeno() + \" (utok \" + std::to_string(utok_) + \")\";\n}\n\nLektvar::Lektvar(std::string jmeno, int sila) : Predmet(std::move(jmeno)), sila_(sila) {}\n\nint Lektvar::cena() const {\n    return sila_ * 3 + 5;\n}\n\nstd::string Lektvar::popis() const {\n    return \"lektvar \" + jmeno() + \" (sila \" + std::to_string(sila_) + \")\";\n}\n// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include <memory>\n#include \"inventar.h\"\n\nTEST_CASE(\"ceny předmětů\") {\n    CHECK(Zbran(\"mec\", 7).cena() == 70);\n    CHECK(Lektvar(\"elixir\", 4).cena() == 17);\n}\n\nTEST_CASE(\"prodej\") {\n    Inventar inv;\n    inv.pridej(std::make_unique<Zbran>(\"mec\", 7));\n    inv.pridej(std::make_unique<Lektvar>(\"voda\", 1));\n    CHECK(inv.hodnota() == 78);\n    CHECK(inv.prodej(\"mec\") == 70);\n    CHECK(inv.pocet() == 1u);\n    CHECK(inv.hodnota() == 8);\n    CHECK_FALSE(inv.prodej(\"stit\").has_value());\n}\n// ===== soubor: CMakeLists.txt =====\ncmake_minimum_required(VERSION 3.20)\nproject(MistrovskeDilo CXX)\n\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\n\nadd_library(dilo predmet.cpp inventar.cpp)\nadd_executable(inventar main.cpp)\ntarget_link_libraries(inventar PRIVATE dilo)\nadd_executable(testy testy.cpp)\ntarget_link_libraries(testy PRIVATE dilo)\n\nenable_testing()\nadd_test(NAME testy COMMAND testy)\n",
+  "title_key": "quest.r17_boss.title",
+  "story_key": "quest.r17_boss.story",
+  "hints": [],
+  "features_required": []
+}

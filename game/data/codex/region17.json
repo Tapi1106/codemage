@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "masterwork",
+      "title_key": "codex.masterwork.title",
+      "text_key": "codex.masterwork.text",
+      "example": "Inventar inv;\ninv.pridej(std::make_unique<Zbran>(\"mec\", 7));\nif (auto cena = inv.prodej(\"mec\")) {\n    std::cout << \"prodano za \" << *cena << \"\\n\";\n}",
+      "mistake_key": "codex.masterwork.mistake",
+      "quests": [
+        "r17_q01",
+        "r17_q02",
+        "r17_boss"
+      ],
+      "note_key": "codex.masterwork.note"
+    }
+  ]
+}

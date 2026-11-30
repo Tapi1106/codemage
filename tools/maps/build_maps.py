@@ -786,6 +786,7 @@ def academy() -> None:
     g.rect(18, 4, 21, 13, "s")
     g.set(0, 14, "P")                           # zpět do Dílny Nástrojů
     g.set(2, 14, "@")
+    g.set(39, 14, "P")                          # do Síně Mistrů (po zkoušce Akademie)
     g.building(20, 4, "K", 5)                   # hlavní budova Akademie
     for (x, z) in [(6, 6), (33, 6), (6, 23), (33, 23)]:
         g.building(x, z, "Q", 3)                # věže kateder
@@ -807,6 +808,33 @@ def academy() -> None:
     for (x, z, ch) in [(37, 2, "$"), (2, 27, "^")]:
         g.set(x, z, ch)
     g.save("academy.txt")
+
+
+def council_hall() -> None:
+    """2. dějství – Finále 2: Síň Mistrů. Velký sál se sloupořadím, koberec (cesta) k trůnu Rady, prapory a pochodně."""
+    g = Grid(40, 30, "D")
+    g.rect(2, 2, 37, 27, "s")                   # podlaha sálu
+    g.rect(0, 13, 2, 15, "s")
+    g.set(0, 14, "P")                           # zpět do Akademie
+    g.set(3, 14, "@")
+    g.rect(4, 14, 33, 14, "c")                  # koberec k Radě
+    for x in range(6, 33, 4):
+        g.set(x, 9, "I")
+        g.set(x, 19, "I")
+    for x in range(8, 33, 8):
+        g.set(x, 3, "f")
+        g.set(x, 26, "f")
+    for (x, z) in [(3, 3), (36, 3), (3, 26), (36, 26), (30, 10), (30, 18)]:
+        g.set(x, z, "t")
+    g.rect(34, 11, 36, 17, "s")
+    g.set(36, 14, "!")                          # oltář Rady
+    for (x, z) in [(33, 11), (33, 17)]:
+        g.set(x, z, "N")
+    # velmistr Rady, mistrová Vela (znaky ȁ ȅ)
+    for (x, z, ch) in [(33, 14, "ȁ"), (12, 17, "ȅ")]:
+        g.set(x, z, ch)
+    g.set(5, 25, "^")
+    g.save("council_hall.txt")
 
 
 if __name__ == "__main__":
@@ -838,3 +866,4 @@ if __name__ == "__main__":
     court()
     tool_workshop()
     academy()
+    council_hall()

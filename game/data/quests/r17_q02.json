@@ -1,0 +1,71 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "native",
+  "id": "r17_q02",
+  "giver": "artisan",
+  "concepts": [
+    "masterwork",
+    "unit_tests"
+  ],
+  "bundled": [
+    "doctest.h"
+  ],
+  "starter_code": "// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include <memory>\n#include \"inventar.h\"\n\n// TODO: testy – ceny předmětů, prodej (vrácená cena, počet a hodnota potom), prodej neexistujícího\n// ===== soubor: inventar.h =====\n#pragma once\n#include <cstddef>\n#include <memory>\n#include <optional>\n#include <string>\n#include <string_view>\n#include <vector>\n#include \"predmet.h\"\n\nclass Inventar {\npublic:\n    void pridej(std::unique_ptr<Predmet> p);\n    // Prodá první předmět toho jména a vrátí jeho cenu; když tam není, vrátí std::nullopt.\n    std::optional<int> prodej(std::string_view jmeno);\n    int hodnota() const;\n    std::size_t pocet() const;\n    std::vector<std::string> seznam() const;   // popisy v pořadí přidání\n\nprivate:\n    std::vector<std::unique_ptr<Predmet>> predmety_;\n};\n// ===== soubor: inventar.cpp =====\n#include \"inventar.h\"\n#include <algorithm>\n\nvoid Inventar::pridej(std::unique_ptr<Predmet> p) {\n    predmety_.push_back(std::move(p));\n}\n\nstd::optional<int> Inventar::prodej(std::string_view jmeno) {\n    auto it = std::ranges::find_if(predmety_, [jmeno](const auto& p) { return p->jmeno() == jmeno; });\n    if (it == predmety_.end()) return std::nullopt;\n    int cena = (*it)->cena();\n    predmety_.erase(it);\n    return cena;\n}\n\nint Inventar::hodnota() const {\n    int soucet = 0;\n    for (const auto& p : predmety_) soucet += p->cena();\n    return soucet;\n}\n\nstd::size_t Inventar::pocet() const {\n    return predmety_.size();\n}\n\nstd::vector<std::string> Inventar::seznam() const {\n    std::vector<std::string> out;\n    for (const auto& p : predmety_) out.push_back(p->popis());\n    return out;\n}\n// ===== soubor: predmet.h =====\n#pragma once\n#include <string>\n#include <utility>\n\nclass Predmet {\npublic:\n    explicit Predmet(std::string jmeno) : jmeno_(std::move(jmeno)) {}\n    virtual ~Predmet() = default;\n    const std::string& jmeno() const { return jmeno_; }\n    virtual int cena() const = 0;\n    virtual std::string popis() const = 0;\n\nprivate:\n    std::string jmeno_;\n};\n\nclass Zbran : public Predmet {\npublic:\n    Zbran(std::string jmeno, int utok);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int utok_;\n};\n\nclass Lektvar : public Predmet {\npublic:\n    Lektvar(std::string jmeno, int sila);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int sila_;\n};\n// ===== soubor: predmet.cpp =====\n#include \"predmet.h\"\n\nZbran::Zbran(std::string jmeno, int utok) : Predmet(std::move(jmeno)), utok_(utok) {}\n\nint Zbran::cena() const {\n    return utok_ * 10;\n}\n\nstd::string Zbran::popis() const {\n    return \"zbran \" + jmeno() + \" (utok \" + std::to_string(utok_) + \")\";\n}\n\nLektvar::Lektvar(std::string jmeno, int sila) : Predmet(std::move(jmeno)), sila_(sila) {}\n\nint Lektvar::cena() const {\n    return sila_ * 3 + 5;\n}\n\nstd::string Lektvar::popis() const {\n    return \"lektvar \" + jmeno() + \" (sila \" + std::to_string(sila_) + \")\";\n}\n",
+  "constraints": {
+    "werror": true,
+    "files": [
+      {
+        "file": "testy.cpp",
+        "matches": "(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)[\\s\\S]*(CHECK|REQUIRE)",
+        "message": "napiš aspoň 4 kontroly (CHECK)"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "",
+      "expect_contains": "Status: SUCCESS!",
+      "visible": true,
+      "category": "tvoje testy na správném inventáři"
+    },
+    {
+      "input": "",
+      "mutant": {
+        "predmet.cpp": "#include \"predmet.h\"\n\nZbran::Zbran(std::string jmeno, int utok) : Predmet(std::move(jmeno)), utok_(utok) {}\n\nint Zbran::cena() const {\n    return utok_ * 10;\n}\n\nstd::string Zbran::popis() const {\n    return \"zbran \" + jmeno() + \" (utok \" + std::to_string(utok_) + \")\";\n}\n\nLektvar::Lektvar(std::string jmeno, int sila) : Predmet(std::move(jmeno)), sila_(sila) {}\n\nint Lektvar::cena() const {\n    return sila_ * 3;\n}\n\nstd::string Lektvar::popis() const {\n    return \"lektvar \" + jmeno() + \" (sila \" + std::to_string(sila_) + \")\";\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: cena lektvaru",
+      "message": "Tvoje testy neodhalily lektvar, který zapomene +5 v ceně. Otestuj cenu lektvaru."
+    },
+    {
+      "input": "",
+      "mutant": {
+        "inventar.cpp": "#include \"inventar.h\"\n#include <algorithm>\n\nvoid Inventar::pridej(std::unique_ptr<Predmet> p) {\n    predmety_.push_back(std::move(p));\n}\n\nstd::optional<int> Inventar::prodej(std::string_view jmeno) {\n    auto it = std::ranges::find_if(predmety_, [jmeno](const auto& p) { return p->jmeno() == jmeno; });\n    if (it == predmety_.end()) return std::nullopt;\n    int cena = (*it)->cena();\n    return cena;\n}\n\nint Inventar::hodnota() const {\n    int soucet = 0;\n    for (const auto& p : predmety_) soucet += p->cena();\n    return soucet;\n}\n\nstd::size_t Inventar::pocet() const {\n    return predmety_.size();\n}\n\nstd::vector<std::string> Inventar::seznam() const {\n    std::vector<std::string> out;\n    for (const auto& p : predmety_) out.push_back(p->popis());\n    return out;\n}\n"
+      },
+      "visible": true,
+      "category": "chyba: prodej nic neodebere",
+      "message": "Tvoje testy neodhalily prodej, který předmět v inventáři nechá. Po prodeji zkontroluj pocet() nebo hodnota()."
+    }
+  ],
+  "rewards": {
+    "xp": 80,
+    "gold": 40
+  },
+  "prerequisites": [
+    "r17_q01"
+  ],
+  "solution": "// ===== soubor: testy.cpp =====\n#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include \"doctest.h\"\n#include <memory>\n#include \"inventar.h\"\n\nTEST_CASE(\"ceny předmětů\") {\n    CHECK(Zbran(\"mec\", 7).cena() == 70);\n    CHECK(Lektvar(\"elixir\", 4).cena() == 17);\n}\n\nTEST_CASE(\"prodej\") {\n    Inventar inv;\n    inv.pridej(std::make_unique<Zbran>(\"mec\", 7));\n    inv.pridej(std::make_unique<Lektvar>(\"voda\", 1));\n    CHECK(inv.hodnota() == 78);\n    CHECK(inv.prodej(\"mec\") == 70);\n    CHECK(inv.pocet() == 1u);\n    CHECK(inv.hodnota() == 8);\n    CHECK_FALSE(inv.prodej(\"stit\").has_value());\n}\n// ===== soubor: inventar.h =====\n#pragma once\n#include <cstddef>\n#include <memory>\n#include <optional>\n#include <string>\n#include <string_view>\n#include <vector>\n#include \"predmet.h\"\n\nclass Inventar {\npublic:\n    void pridej(std::unique_ptr<Predmet> p);\n    // Prodá první předmět toho jména a vrátí jeho cenu; když tam není, vrátí std::nullopt.\n    std::optional<int> prodej(std::string_view jmeno);\n    int hodnota() const;\n    std::size_t pocet() const;\n    std::vector<std::string> seznam() const;   // popisy v pořadí přidání\n\nprivate:\n    std::vector<std::unique_ptr<Predmet>> predmety_;\n};\n// ===== soubor: inventar.cpp =====\n#include \"inventar.h\"\n#include <algorithm>\n\nvoid Inventar::pridej(std::unique_ptr<Predmet> p) {\n    predmety_.push_back(std::move(p));\n}\n\nstd::optional<int> Inventar::prodej(std::string_view jmeno) {\n    auto it = std::ranges::find_if(predmety_, [jmeno](const auto& p) { return p->jmeno() == jmeno; });\n    if (it == predmety_.end()) return std::nullopt;\n    int cena = (*it)->cena();\n    predmety_.erase(it);\n    return cena;\n}\n\nint Inventar::hodnota() const {\n    int soucet = 0;\n    for (const auto& p : predmety_) soucet += p->cena();\n    return soucet;\n}\n\nstd::size_t Inventar::pocet() const {\n    return predmety_.size();\n}\n\nstd::vector<std::string> Inventar::seznam() const {\n    std::vector<std::string> out;\n    for (const auto& p : predmety_) out.push_back(p->popis());\n    return out;\n}\n// ===== soubor: predmet.h =====\n#pragma once\n#include <string>\n#include <utility>\n\nclass Predmet {\npublic:\n    explicit Predmet(std::string jmeno) : jmeno_(std::move(jmeno)) {}\n    virtual ~Predmet() = default;\n    const std::string& jmeno() const { return jmeno_; }\n    virtual int cena() const = 0;\n    virtual std::string popis() const = 0;\n\nprivate:\n    std::string jmeno_;\n};\n\nclass Zbran : public Predmet {\npublic:\n    Zbran(std::string jmeno, int utok);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int utok_;\n};\n\nclass Lektvar : public Predmet {\npublic:\n    Lektvar(std::string jmeno, int sila);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int sila_;\n};\n// ===== soubor: predmet.cpp =====\n#include \"predmet.h\"\n\nZbran::Zbran(std::string jmeno, int utok) : Predmet(std::move(jmeno)), utok_(utok) {}\n\nint Zbran::cena() const {\n    return utok_ * 10;\n}\n\nstd::string Zbran::popis() const {\n    return \"zbran \" + jmeno() + \" (utok \" + std::to_string(utok_) + \")\";\n}\n\nLektvar::Lektvar(std::string jmeno, int sila) : Predmet(std::move(jmeno)), sila_(sila) {}\n\nint Lektvar::cena() const {\n    return sila_ * 3 + 5;\n}\n\nstd::string Lektvar::popis() const {\n    return \"lektvar \" + jmeno() + \" (sila \" + std::to_string(sila_) + \")\";\n}\n",
+  "title_key": "quest.r17_q02.title",
+  "story_key": "quest.r17_q02.story",
+  "hints": [
+    "hint.r17_q02.1",
+    "hint.r17_q02.2",
+    "hint.r17_q02.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

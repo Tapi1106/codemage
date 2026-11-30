@@ -630,3 +630,9 @@ PLAN §3 přepsán.
 - Mapa `academy.txt` (alej, hlavní budova, věže kateder), postavy děkanka Moderna, docent, studentka, zkoušející (znaky ǎ ǐ ǒ ǔ); cesta z Dílny Nástrojů po její zkoušce; příznak `academy_done`.
 - Rozhodnuto bez Daniela – ke kontrole: ranges vyžadují GCC 10+/Clang 16+/MSVC 2019 16.10+ – stejné minimum jako `-std=c++20`, které hra už používá; `std::print`/`std::expected` (C++23) se ve hře nepoužívají.
 
+## D-083 – M12 část 4: Finále 2 „Mistrovské dílo“ · 2026-11-30 · přijato
+- `tools/data/region17_content.py` (ve Stromu Znalostí „finale2“, ve hře region 17, Síň Mistrů): dílo ve třech krocích, aby šel pojem `masterwork` zvládnout (3 questy): 1) předměty – abstraktní třída Predmet (čistě virtuální metody, virtuální destruktor), Zbran a Lektvar; main drží `vector<unique_ptr<Predmet>>`; 2) testy hotového inventáře ověřené dvěma mutanty; 3) celé dílo z kostry – správce inventáře podle zadání v main.cpp (příkazy, chybové stavy), Inventar s `vector<unique_ptr<Predmet>>`, unit testy (≥ 5 CHECK), CMakeLists.txt se dvěma programy, C++20, bez new/delete.
+- Kontrola kvality díla: testy chování (vlastní sada, i skryté), doctest, `-Werror` (MSVC `/WX`), sanitizer, kde je, a pravidla souborů. Boss vyžaduje zvládnuté `unit_tests`, `smart_pointers`, `virtual`. Odměna: příznaky `masterwork_done`, `act2_done`.
+- Titul „Arcimág C++“ už počítá `Knowledge.archmage()` (celý strom zvládnutý); pojmy, které questy nepokrývají třikrát, se dozvládají přes nástěnku výzev.
+- Rozhodnuto bez Daniela – ke kontrole: zadání díla je jedno pevné (správce inventáře), ne volba ze tří (DESIGN uvádí příklady) – jde automaticky a spravedlivě ověřit. Režim Mistra (generované výzvy se žebříčkem) jako další samostatná část.
+

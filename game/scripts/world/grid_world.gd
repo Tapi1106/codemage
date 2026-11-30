@@ -79,7 +79,9 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# 2. dějství – Dílna Nástrojů
 	"ŝ": "npc_ada|toolmaster", "ŵ": "npc_smith|mechanic", "ŷ": "npc_knight|inspector", "ź": "npc_teacher|tester",
 	# 2. dějství – Akademie Moderního C++
-	"ǎ": "npc_elder|dean", "ǐ": "npc_monk|lecturer", "ǒ": "npc_ada|student", "ǔ": "npc_knight|examiner"}
+	"ǎ": "npc_elder|dean", "ǐ": "npc_monk|lecturer", "ǒ": "npc_ada|student", "ǔ": "npc_knight|examiner",
+	# 2. dějství – Finále 2: Síň Mistrů
+	"ȁ": "npc_elder|grandmaster", "ȅ": "npc_ada|artisan"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO

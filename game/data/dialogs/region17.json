@@ -1,0 +1,70 @@
+{
+  "grandmaster": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r17_main",
+      "cs": "Došel jsi až do Síně Mistrů. Rada tě vyslechne – ale titul Arcimág C++ se nedává za slova. Předložíš Mistrovské dílo?",
+      "en": "You've reached the Hall of Masters. The Council will hear you – but the title Archmage of C++ isn't given for words. Will you present a Masterwork?",
+      "choices": [
+        {
+          "cs": "Předložím.",
+          "en": "I will.",
+          "action": "start_quest:r17_main",
+          "next": ""
+        },
+        {
+          "cs": "Ještě ne.",
+          "en": "Not yet.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r17_main&!boss_ready:r17_boss",
+      "boss": "r17_boss",
+      "cs": "Rada tě ještě nepřijme. Potřebuješ ovládat: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The Council won't receive you yet. You need to master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r17_main",
+      "cs": "Předměty i testy máš. Teď celé dílo – sám, od kostry po recept CMake.",
+      "en": "You have the items and the tests. Now the whole work – on your own, from skeleton to CMake recipe.",
+      "choices": [
+        {
+          "cs": "Začnu dílo.",
+          "en": "I'll begin the work.",
+          "action": "complete_quest:r17_main;start_quest:r17_boss;open_quest:r17_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r17_main",
+      "cs": "Mistrová Vela ti připravila první díly. Podívej se do deníku (J).",
+      "en": "Artisan Vela has the first pieces ready. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r17_boss",
+      "cs": "Dílo čeká v deníku (J). Malé kroky, časté překlady – a testy napřed.",
+      "en": "The work is in your journal (J). Small steps, frequent builds – and tests first."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r17_boss",
+      "cs": "Rada uznává tvé Mistrovské dílo. Až zvládneš celý Strom Znalostí, ponese tvé jméno titul Arcimág C++. A Režim Mistra ti nabídne nové výzvy.",
+      "en": "The Council recognises your Masterwork. Once you master the whole Tree of Knowledge, your name will carry the title Archmage of C++. And Master Mode offers new challenges."
+    }
+  ],
+  "artisan": [
+    {
+      "id": "idle",
+      "if": "quest_done:r17_q02",
+      "cs": "Předměty drží tvar a testy hlídají. Zbytek díla je tvůj.",
+      "en": "The items hold their shape and the tests stand guard. The rest of the work is yours."
+    }
+  ]
+}

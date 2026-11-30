@@ -1,0 +1,26 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "talk",
+  "id": "r17_main",
+  "giver": "grandmaster",
+  "main": true,
+  "requires": [
+    "r17_q01",
+    "r17_q02"
+  ],
+  "rewards": {
+    "xp": 400,
+    "gold": 200
+  },
+  "title_key": "quest.r17_main.title",
+  "story_key": "quest.r17_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

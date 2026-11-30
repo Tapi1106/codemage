@@ -1,0 +1,77 @@
+{
+  "phase": 8,
+  "region": 17,
+  "type": "native",
+  "id": "r17_q01",
+  "giver": "artisan",
+  "concepts": [
+    "masterwork",
+    "virtual",
+    "inheritance",
+    "smart_pointers"
+  ],
+  "starter_code": "// ===== soubor: predmet.h =====\n#pragma once\n#include <string>\n\n// TODO: abstraktní třída Predmet\n//   – konstruktor se jménem, const std::string& jmeno() const\n//   – virtual int cena() const = 0;  virtual std::string popis() const = 0;  virtuální destruktor\n// TODO: class Zbran : public Predmet   (utok;  cena = utok * 10;  popis \"zbran <jmeno> (utok <utok>)\")\n// TODO: class Lektvar : public Predmet (sila;  cena = sila * 3 + 5;  popis \"lektvar <jmeno> (sila <sila>)\")\n// ===== soubor: predmet.cpp =====\n#include \"predmet.h\"\n\n// TODO: definice metod Zbran a Lektvar\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n#include \"predmet.h\"\n\nint main() {\n    std::vector<std::unique_ptr<Predmet>> truhla;\n    std::string typ, jmeno;\n    int hodnota;\n    while (std::cin >> typ >> jmeno >> hodnota) {\n        if (typ == \"zbran\") {\n            truhla.push_back(std::make_unique<Zbran>(jmeno, hodnota));\n        } else {\n            truhla.push_back(std::make_unique<Lektvar>(jmeno, hodnota));\n        }\n    }\n    int celkem = 0;\n    for (const auto& p : truhla) {\n        std::cout << p->popis() << \" = \" << p->cena() << \"\\n\";   // virtuální volání: Zbran, nebo Lektvar?\n        celkem += p->cena();\n    }\n    std::cout << \"celkem: \" << celkem << \"\\n\";\n    return 0;\n}\n",
+  "constraints": {
+    "werror": true,
+    "sanitize": true,
+    "files": [
+      {
+        "file": "predmet.h",
+        "matches": "virtual\\s+~\\s*Predmet",
+        "message": "Predmet potřebuje virtuální destruktor (mažou se přes ukazatel na předka)"
+      },
+      {
+        "file": "predmet.h",
+        "matches": "virtual\\s+int\\s+cena\\s*\\(\\s*\\)\\s*const\\s*=\\s*0",
+        "message": "cena() má být čistě virtuální: virtual int cena() const = 0;"
+      },
+      {
+        "file": "predmet.h",
+        "matches": "class\\s+Zbran\\s*(final\\s*)?:\\s*public\\s+Predmet",
+        "message": "Zbran dědí veřejně z Predmet"
+      },
+      {
+        "file": "predmet.h",
+        "matches": "class\\s+Lektvar\\s*(final\\s*)?:\\s*public\\s+Predmet",
+        "message": "Lektvar dědí veřejně z Predmet"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "input": "zbran mec 7\nlektvar elixir 4\n",
+      "expect_output": "zbran mec (utok 7) = 70\nlektvar elixir (sila 4) = 17\ncelkem: 87\n",
+      "visible": true
+    },
+    {
+      "input": "",
+      "expect_output": "celkem: 0\n",
+      "visible": false,
+      "category": "prázdná truhla"
+    },
+    {
+      "input": "lektvar a 1\nlektvar b 2\nzbran c 3\n",
+      "expect_output": "lektvar a (sila 1) = 8\nlektvar b (sila 2) = 11\nzbran c (utok 3) = 30\ncelkem: 49\n",
+      "visible": false,
+      "category": "víc předmětů"
+    }
+  ],
+  "rewards": {
+    "xp": 80,
+    "gold": 40
+  },
+  "solution": "// ===== soubor: predmet.h =====\n#pragma once\n#include <string>\n#include <utility>\n\nclass Predmet {\npublic:\n    explicit Predmet(std::string jmeno) : jmeno_(std::move(jmeno)) {}\n    virtual ~Predmet() = default;\n    const std::string& jmeno() const { return jmeno_; }\n    virtual int cena() const = 0;\n    virtual std::string popis() const = 0;\n\nprivate:\n    std::string jmeno_;\n};\n\nclass Zbran : public Predmet {\npublic:\n    Zbran(std::string jmeno, int utok);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int utok_;\n};\n\nclass Lektvar : public Predmet {\npublic:\n    Lektvar(std::string jmeno, int sila);\n    int cena() const override;\n    std::string popis() const override;\n\nprivate:\n    int sila_;\n};\n// ===== soubor: predmet.cpp =====\n#include \"predmet.h\"\n\nZbran::Zbran(std::string jmeno, int utok) : Predmet(std::move(jmeno)), utok_(utok) {}\n\nint Zbran::cena() const {\n    return utok_ * 10;\n}\n\nstd::string Zbran::popis() const {\n    return \"zbran \" + jmeno() + \" (utok \" + std::to_string(utok_) + \")\";\n}\n\nLektvar::Lektvar(std::string jmeno, int sila) : Predmet(std::move(jmeno)), sila_(sila) {}\n\nint Lektvar::cena() const {\n    return sila_ * 3 + 5;\n}\n\nstd::string Lektvar::popis() const {\n    return \"lektvar \" + jmeno() + \" (sila \" + std::to_string(sila_) + \")\";\n}\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n#include \"predmet.h\"\n\nint main() {\n    std::vector<std::unique_ptr<Predmet>> truhla;\n    std::string typ, jmeno;\n    int hodnota;\n    while (std::cin >> typ >> jmeno >> hodnota) {\n        if (typ == \"zbran\") {\n            truhla.push_back(std::make_unique<Zbran>(jmeno, hodnota));\n        } else {\n            truhla.push_back(std::make_unique<Lektvar>(jmeno, hodnota));\n        }\n    }\n    int celkem = 0;\n    for (const auto& p : truhla) {\n        std::cout << p->popis() << \" = \" << p->cena() << \"\\n\";   // virtuální volání: Zbran, nebo Lektvar?\n        celkem += p->cena();\n    }\n    std::cout << \"celkem: \" << celkem << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r17_q01.title",
+  "story_key": "quest.r17_q01.story",
+  "hints": [
+    "hint.r17_q01.1",
+    "hint.r17_q01.2",
+    "hint.r17_q01.3"
+  ],
+  "features_required": [],
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

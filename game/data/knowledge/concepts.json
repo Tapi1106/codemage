@@ -159,6 +159,11 @@
     ],
     "r16_boss": [
       "ranges"
+    ],
+    "r17_boss": [
+      "unit_tests",
+      "smart_pointers",
+      "virtual"
     ]
   },
   "concepts": [
