@@ -1,0 +1,75 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q07",
+  "type": "fix_bug",
+  "giver": "scout",
+  "concepts": [
+    "conditions",
+    "short_circuit",
+    "bool"
+  ],
+  "signature": "bool pustit(int heslo, bool znak)",
+  "entry": "pustit",
+  "starter_code": "bool pustit(int heslo, bool znak) {\n    // pustit jen se správným heslem 42 A se znakem hraničářů\n    return heslo == 42 || znak;\n}\n",
+  "constraints": {
+    "max_changes": 1,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        42,
+        true
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        42,
+        false
+      ],
+      "expect": false,
+      "visible": true
+    },
+    {
+      "args": [
+        7,
+        true
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "špatné heslo se znakem"
+    },
+    {
+      "args": [
+        7,
+        false
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "nic"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r2_q02"
+  ],
+  "solution": "bool pustit(int heslo, bool znak) {\n    // pustit jen se správným heslem 42 A se znakem hraničářů\n    return heslo == 42 && znak;\n}\n",
+  "title_key": "quest.r2_q07.title",
+  "story_key": "quest.r2_q07.story",
+  "hints": [
+    "hint.r2_q07.1",
+    "hint.r2_q07.2",
+    "hint.r2_q07.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

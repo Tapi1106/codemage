@@ -1,0 +1,108 @@
+{
+  "ranger": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r2_main",
+      "cs": "Stůj, poutníku. Jsem Vela, hraničářka Lesa Podmínek. Tady kouzla nestačí jen spočítat – musí se umět rozhodnout. A na mýtině za brodem řádí Dvouhlavý Vlk. Pomůžeš?",
+      "en": "Halt, traveller. I am Vela, ranger of the Forest of Conditions. Here spells must not only compute – they must decide. And the Two-Headed Wolf roams the glade beyond the ford. Will you help?",
+      "choices": [
+        {
+          "cs": "Pomůžu.",
+          "en": "I will help.",
+          "action": "start_quest:r2_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Nejdřív ti ukážu, jak se kouzlo rozhoduje. Pak pomoz dřevorubci, bylinkářce, zvědovi u brodu a poustevníkovi. Úkoly najdeš v deníku (J).",
+      "en": "First I'll show you how a spell decides. Then help the woodcutter, the herbalist, the scout at the ford and the hermit. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r2_d1;open_quest:r2_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r2_main&!boss_ready:r2_boss",
+      "boss": "r2_boss",
+      "cs": "Les ti děkuje. Ale Vlk má dvě hlavy a každá myslí jinak – ještě si procvič: {missing}. Strom Znalostí (K) ti ukáže, co chybí.",
+      "en": "The forest thanks you. But the Wolf has two heads and each thinks differently – practise: {missing}. The Tree of Knowledge (K) shows what is missing."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r2_main",
+      "cs": "Jsi připraven. Vlk čeká na severovýchodní mýtině. Jeho hlavy útočí podle podmínek – otoč jejich logiku (F) a pak udeř.",
+      "en": "You are ready. The Wolf waits in the north-eastern glade. Its heads attack by conditions – flip their logic (F) and then strike.",
+      "choices": [
+        {
+          "cs": "Vyrazím.",
+          "en": "I'll go.",
+          "action": "complete_quest:r2_main;start_quest:r2_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r2_main",
+      "cs": "Lesní lidé ještě čekají na tvá kouzla. Podívej se do deníku (J).",
+      "en": "The forest folk still wait for your spells. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r2_boss",
+      "cs": "Mýtina je na severovýchodě, za stezkou. Pamatuj: && chce obojí, || stačí jedno a ! všechno otočí.",
+      "en": "The glade is north-east, past the path. Remember: && wants both, || needs one and ! flips everything."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r2_boss",
+      "cs": "Les je zase klidný. Dál na sever leží Smyčkové hory – tam se kouzla učí opakovat.",
+      "en": "The forest is calm again. Further north lie the Loop Mountains – there spells learn to repeat."
+    }
+  ],
+  "woodcutter": [
+    {
+      "id": "idle",
+      "if": "quest_done:r2_q04",
+      "cs": "Vozy jezdí, chráněné stromy stojí. Díky, mágu.",
+      "en": "The carts roll and protected trees stand. Thanks, mage."
+    }
+  ],
+  "herbalist": [
+    {
+      "id": "idle",
+      "if": "quest_done:r2_q06",
+      "cs": "Byliny jsou seřazené a lektvary mají správnou sílu.",
+      "en": "The herbs are sorted and the potions have the right strength."
+    }
+  ],
+  "scout": [
+    {
+      "id": "idle",
+      "if": "quest_done:r2_q09",
+      "cs": "Brod hlídám dál – ale teď už se nepletu.",
+      "en": "I keep watching the ford – but now I don't make mistakes."
+    }
+  ],
+  "hermit": [
+    {
+      "id": "idle",
+      "if": "quest_done:r2_q11",
+      "cs": "Klid… když nefouká a neprší. Konečně to kouzlo ví.",
+      "en": "Calm… when there is no wind and no rain. The spell finally knows."
+    }
+  ]
+}

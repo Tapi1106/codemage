@@ -1,0 +1,69 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q06",
+  "type": "fix_bug",
+  "giver": "herbalist",
+  "concepts": [
+    "switch"
+  ],
+  "signature": "int ucinek(int den)",
+  "entry": "ucinek",
+  "starter_code": "int ucinek(int den) {\n    int sila = 0;\n    switch (den) {\n        case 1: sila = 5;\n        case 2: sila = 8; break;\n        case 3: sila = 12; break;\n        default: sila = 1;\n    }\n    return sila;\n}\n",
+  "constraints": {
+    "max_changes": 2,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        1
+      ],
+      "expect": 5,
+      "visible": true
+    },
+    {
+      "args": [
+        2
+      ],
+      "expect": 8,
+      "visible": true
+    },
+    {
+      "args": [
+        3
+      ],
+      "expect": 12,
+      "visible": false,
+      "category": "třetí den"
+    },
+    {
+      "args": [
+        9
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "jiný den"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r2_q05"
+  ],
+  "solution": "int ucinek(int den) {\n    int sila = 0;\n    switch (den) {\n        case 1: sila = 5; break;\n        case 2: sila = 8; break;\n        case 3: sila = 12; break;\n        default: sila = 1;\n    }\n    return sila;\n}\n",
+  "title_key": "quest.r2_q06.title",
+  "story_key": "quest.r2_q06.story",
+  "hints": [
+    "hint.r2_q06.1",
+    "hint.r2_q06.2",
+    "hint.r2_q06.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

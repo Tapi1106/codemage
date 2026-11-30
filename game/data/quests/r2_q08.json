@@ -1,0 +1,50 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q08",
+  "type": "predict_output",
+  "giver": "scout",
+  "concepts": [
+    "short_circuit",
+    "bool"
+  ],
+  "code": "void hadej() {\n    int vlci = 0;\n    int kosti = 12;\n    if (vlci != 0 && kosti / vlci > 3) {\n        print(1);\n    } else {\n        print(2);\n    }\n    if (vlci == 0 || kosti / vlci > 1) {\n        print(3);\n    }\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "2\n3",
+    "1\n3",
+    "2",
+    "chyba: dělení nulou"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "2\n3\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15,
+    "unlocks": [
+      "codex:short_circuit"
+    ]
+  },
+  "prerequisites": [
+    "r2_q07"
+  ],
+  "solution": "2\n3",
+  "title_key": "quest.r2_q08.title",
+  "story_key": "quest.r2_q08.story",
+  "hints": [
+    "hint.r2_q08.1",
+    "hint.r2_q08.2",
+    "hint.r2_q08.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

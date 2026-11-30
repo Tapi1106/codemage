@@ -717,10 +717,12 @@ DIALOGS = {
 
 
 def main() -> None:
+    import region2_content as r2   # Region 2 – Les Podmínek (M8); sdílí quest() a tr()
+    region2 = r2.build(quest, tr)
     qdir = GAME / "data" / "quests"
     for old in qdir.glob("*.json"):
         old.unlink()
-    for q in QUESTS:
+    for q in QUESTS + region2["quests"]:
         (qdir / f"{q['id']}.json").write_text(json.dumps(q, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     entries = []
     for cid, title, text, example, mistake, quests in CODEX:
@@ -738,7 +740,22 @@ def main() -> None:
         if e.get("note") and e["note"][0]:
             d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
         entries.append(d)
+    entries2 = []
+    for e in region2["codex"]:
+        cid = e["id"]
+        d = {"id": cid, "title_key": tr(f"codex.{cid}.title", *e["title"]), "text_key": tr(f"codex.{cid}.text", *e["text"]),
+             "example": e["example"], "mistake_key": tr(f"codex.{cid}.mistake", *e["mistake"]),
+             "quests": [q["id"] for q in region2["quests"] if cid in q.get("concepts", [])]}
+        if e.get("note") and e["note"][0]:
+            d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
+        entries2.append(d)
     cdir = GAME / "data" / "codex"
+    (cdir / "region2.json").write_text(json.dumps({"entries": entries2}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (GAME / "data" / "dialogs" / "region2.json").write_text(json.dumps(region2["dialogs"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    bdir = GAME / "data" / "boss_spells"
+    for sid, spell in r2.BOSS_SPELLS.items():
+        (bdir / f"{sid}.cpp").write_text(spell["cpp"], encoding="utf-8", newline="\n")
+        (bdir / f"{sid}.json").write_text(json.dumps(spell["json"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name, prefix in (("quests.csv", ("quest.", "hint.")), ("codex.csv", ("codex.",))):
@@ -748,10 +765,11 @@ def main() -> None:
             for row in STRINGS:
                 if row[0].startswith(prefix):
                     w.writerow(row)
-    print(len(QUESTS), "questů,", len(entries), "záznamů Kodexu,", len(STRINGS), "textů")
+    print(len(QUESTS) + len(region2["quests"]), "questů,", len(entries) + len(entries2), "záznamů Kodexu,", len(STRINGS), "textů")
 
 
 if __name__ == "__main__":
     import sys as _sys
+    _sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
     main()

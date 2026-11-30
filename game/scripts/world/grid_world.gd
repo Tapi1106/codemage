@@ -49,7 +49,9 @@ const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed"}
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
 	"a": "bandit", "j": "golem", "+": "dummy"}
 const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
-	"6": "npc_knight", "7": "npc_guard", "8": "npc_baker", "9": "npc_teacher", "0": "npc_ada"}
+	"6": "npc_knight", "7": "npc_guard", "8": "npc_baker", "9": "npc_teacher", "0": "npc_ada",
+	# Region 2 (Les Podmínek): postava|klíč dialogu
+	"i": "npc_knight|ranger", "(": "npc_monk|hermit", ")": "npc_smith|woodcutter", "{": "npc_villager|herbalist", "}": "npc_guard|scout"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO
@@ -268,7 +270,8 @@ func _place(ch: String, x: int, z: int) -> void:
 	elif SPAWNS.has(ch):
 		spawns.append({"kind": SPAWNS[ch], "pos": center})
 	elif NPCS.has(ch):
-		npcs.append({"sprite": NPCS[ch], "pos": center})
+		var parts: PackedStringArray = str(NPCS[ch]).split("|")
+		npcs.append({"sprite": parts[0], "type": parts[1] if parts.size() > 1 else "", "pos": center})
 	elif CHESTS.has(ch):
 		chests.append({"kind": CHESTS[ch], "pos": center})
 	elif ch == "P":

@@ -25,7 +25,12 @@ var _cast_statements: Dictionary = {}
 
 func _ready() -> void:
 	load_defs()
-	_dialogs = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogs/region1.json"))
+	_dialogs = {}
+	for f in DirAccess.get_files_at("res://data/dialogs/"):   # region1.json, region2.json … (NPC mají různé klíče)
+		if f.ends_with(".json"):
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogs/" + f))
+			for npc in d:
+				_dialogs[npc] = _dialogs.get(npc, []) + d[npc]
 	reset()
 
 
@@ -79,9 +84,10 @@ func available(id: String) -> bool:
 	if state(id) != "inactive" or not prerequisites_met(id) or defs[id].get("main", false):
 		return false
 	var region := int(defs[id].get("region", 1))
-	if region != 1:
+	var main_id := "r%d_main" % region
+	if region != 1 and not defs.has(main_id):
 		return GameState.region == region and GameState.language_phase >= int(defs[id].get("phase", 1))
-	return state("r1_main") != "inactive"
+	return state(main_id) != "inactive"
 
 
 func start(id: String) -> void:
@@ -389,9 +395,11 @@ func on_spell_cast(cast_id: int, statements: int) -> void:
 	_cast_statements[cast_id] = statements
 
 
-func on_boss_defeated(_boss_id: String) -> void:
-	if state("r1_boss") == "active":
-		complete("r1_boss")
+func on_boss_defeated(boss_id: String) -> void:
+	for id in order:   # boss quest má boss_id (bez něj je to Strážce Typů z Regionu 1)
+		if defs[id].type == "boss" and defs[id].get("boss_id", "type_guardian") == boss_id and state(id) == "active":
+			complete(id)
+			return
 
 
 # ---------------------------------------------------------------- dokončení a odměny

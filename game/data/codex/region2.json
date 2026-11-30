@@ -1,0 +1,47 @@
+{
+  "entries": [
+    {
+      "id": "else_if",
+      "title_key": "codex.else_if.title",
+      "text_key": "codex.else_if.text",
+      "example": "if (polena == 0) return 0;\nelse if (polena <= 10) return 1;\nelse if (polena <= 25) return 2;\nelse return 3;",
+      "mistake_key": "codex.else_if.mistake",
+      "quests": []
+    },
+    {
+      "id": "switch",
+      "title_key": "codex.switch.title",
+      "text_key": "codex.switch.text",
+      "example": "switch (bylina) {\n    case 'h': cena = 2; break;\n    case 'm': cena = 3; break;\n    default:  cena = 0;\n}",
+      "mistake_key": "codex.switch.mistake",
+      "quests": [
+        "r2_s1",
+        "r2_s2",
+        "r2_q05",
+        "r2_q06"
+      ]
+    },
+    {
+      "id": "short_circuit",
+      "title_key": "codex.short_circuit.title",
+      "text_key": "codex.short_circuit.text",
+      "example": "bool smi = (voda <= 3 && naklad <= 20) || (kun && voda <= 5);\nif (i < v.size() && v[i] > 0) { /* v[i] se čte jen pro platný index */ }",
+      "mistake_key": "codex.short_circuit.mistake",
+      "quests": [
+        "r2_q07",
+        "r2_q08",
+        "r2_q09",
+        "r2_q10",
+        "r2_q11"
+      ]
+    },
+    {
+      "id": "de_morgan",
+      "title_key": "codex.de_morgan.title",
+      "text_key": "codex.de_morgan.text",
+      "example": "bool klid = !vitr && !dest;   // totéž: !(vitr || dest)",
+      "mistake_key": "codex.de_morgan.mistake",
+      "quests": []
+    }
+  ]
+}

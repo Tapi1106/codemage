@@ -1,0 +1,74 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q04",
+  "type": "modify",
+  "giver": "woodcutter",
+  "concepts": [
+    "conditions",
+    "bool"
+  ],
+  "signature": "bool kacet(int vyska, bool chraneny)",
+  "entry": "kacet",
+  "starter_code": "bool kacet(int vyska, bool chraneny) {\n    if (vyska > 8) {\n        return true;\n    }\n    return false;\n}\n",
+  "constraints": {
+    "max_changes": 8,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        10,
+        false
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        10,
+        true
+      ],
+      "expect": false,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        false
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "nízký strom"
+    },
+    {
+      "args": [
+        5,
+        true
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "nízký chráněný strom"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r2_q03"
+  ],
+  "solution": "bool kacet(int vyska, bool chraneny) {\n    if (vyska > 8 && !chraneny) {\n        return true;\n    }\n    return false;\n}\n",
+  "title_key": "quest.r2_q04.title",
+  "story_key": "quest.r2_q04.story",
+  "hints": [
+    "hint.r2_q04.1",
+    "hint.r2_q04.2",
+    "hint.r2_q04.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q09",
+  "type": "write_function",
+  "giver": "scout",
+  "concepts": [
+    "conditions",
+    "short_circuit",
+    "comparison"
+  ],
+  "signature": "bool brod(int voda, int naklad, bool kun)",
+  "entry": "brod",
+  "starter_code": "bool brod(int voda, int naklad, bool kun) {\n    // přejít smíš, když voda je nejvýš 3 a náklad nejvýš 20 –\n    // nebo když máš koně a voda je nejvýš 5\n    return false;\n}\n",
+  "constraints": {
+    "max_statements": 4,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        2,
+        10,
+        false
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        4,
+        10,
+        false
+      ],
+      "expect": false,
+      "visible": true
+    },
+    {
+      "args": [
+        4,
+        50,
+        true
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        3,
+        20,
+        false
+      ],
+      "expect": true,
+      "visible": false,
+      "category": "obě hranice"
+    },
+    {
+      "args": [
+        3,
+        21,
+        false
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "těžký náklad"
+    },
+    {
+      "args": [
+        6,
+        0,
+        true
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "moc vody i pro koně"
+    },
+    {
+      "args": [
+        5,
+        99,
+        true
+      ],
+      "expect": true,
+      "visible": false,
+      "category": "kůň na hranici"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "stars": {
+    "statements_le": 1,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r2_q08"
+  ],
+  "solution": "bool brod(int voda, int naklad, bool kun) {\n    return (voda <= 3 && naklad <= 20) || (kun && voda <= 5);\n}\n",
+  "title_key": "quest.r2_q09.title",
+  "story_key": "quest.r2_q09.story",
+  "hints": [
+    "hint.r2_q09.1",
+    "hint.r2_q09.2",
+    "hint.r2_q09.3"
+  ],
+  "features_required": []
+}

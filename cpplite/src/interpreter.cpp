@@ -2882,6 +2882,9 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
         std::vector<Value> values(fn->params.size());
         for (size_t i = 0; i < fn->params.size(); ++i) {
             const Param& p = fn->params[i];
+            // testy questů zadávají znak jako jednopísmenný řetězec ("h" → 'h')
+            if (p.type->kind == Type::Kind::Char && args[i].kind() == Value::Kind::String && args[i].asString().size() == 1)
+                args[i] = Value::fromChar(args[i].asString()[0]);
             Value v = convertValue(args[i], p.type);
             if (p.isRef && p.type->kind != Type::Kind::HostClass) refs[i] = memory_.allocate(v, false, p.loc);
             values[i] = std::move(v);

@@ -1,6 +1,6 @@
 # CurrentState
 
-**Milník:** M7b dokončeno (D-045–D-061): třídy a OOP, šablony, lambdy, STL kontejnery a algoritmy, std::optional, výjimky. Další je M8.
+**Milník:** M8 rozpracováno – Region 2 „Les Podmínek“ hotový (D-064). M7b dokončeno (D-045–D-062).
 
 M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
@@ -25,8 +25,9 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-059:** výjimky try/catch/throw, std::exception a potomci, at() → std::out_of_range. Testy cpplite 399/399, GUT 160/160.
 - **D-060:** std::map, std::set, std::unordered_map/set, std::pair, structured bindings. Testy cpplite 402/402, GUT 160/160.
 - **D-061:** std::optional, explicit operator bool. Testy cpplite 404/404, GUT 160/160. **M7b je hotové.**
-- **CI:** D-054–D-061 pushnuté; Windows cpplite padal na přetečení zásobníku → oprava D-062.
-- **Další krok:** M8 podle PLAN.md (obsah regionů 2–8: mapy, questy, nepřátelé, bossové, Kodex). Nejdřív push D-054–D-061 a kontrola CI na Linuxu i Windows.
+- **CI:** repo je veřejné (D-063), CI bez limitu minut; D-062 (oprava zásobníku na Windows) celé zelené.
+- **D-064:** Region 2 „Les Podmínek“ – 15 questů, 5 postav, boss Dvouhlavý Vlk. Testy cpplite 404/404, GUT 163/163.
+- **Další krok:** M8 Region 3 „Smyčkové hory“ (for, while, break/continue, off-by-one; boss Lavinový Golem) – nová mapa a scéna, brána z lesa po r2_boss. Vzor: `tools/data/region2_content.py`.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

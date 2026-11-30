@@ -1,0 +1,16 @@
+{
+  "id": "r2_vyti",
+  "name": "Vytí",
+  "source": "r2_vyti.cpp",
+  "entry": "vyti",
+  "phase": 2,
+  "time_limit": 20,
+  "hack_points": 3,
+  "projectile": {
+    "speed": 2.8,
+    "element": 2,
+    "scale": 1.9
+  },
+  "hint": "Za úplňku (case 2) chybí break, takže se přičte i default. Co když v case 2 nastavíš poškození tak, aby ani +5 nestačilo?",
+  "codex": "switch"
+}

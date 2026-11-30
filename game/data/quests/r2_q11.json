@@ -1,0 +1,39 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q11",
+  "type": "hack",
+  "giver": "hermit",
+  "concepts": [
+    "hacking",
+    "conditions",
+    "short_circuit"
+  ],
+  "entry": "osten",
+  "starter_code": "// Poustevníkův cvičný osten\nSpell osten(Target& t, Target& poustevnik) {\n    Spell s;\n    double vzdalenost = 6.0;\n    bool vidi = true;\n    s.hit = vidi || vzdalenost < 4;   // [EDIT]\n    s.damage = 15;\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 2,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r2_q10"
+  ],
+  "solution": "// Poustevníkův cvičný osten\nSpell osten(Target& t, Target& poustevnik) {\n    Spell s;\n    double vzdalenost = 6.0;\n    bool vidi = true;\n    s.hit = vidi && vzdalenost < 4;   // [EDIT]\n    s.damage = 15;\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r2_q11.title",
+  "story_key": "quest.r2_q11.story",
+  "hints": [
+    "hint.r2_q11.1",
+    "hint.r2_q11.2",
+    "hint.r2_q11.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}

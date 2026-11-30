@@ -1,0 +1,38 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_main",
+  "type": "talk",
+  "giver": "ranger",
+  "main": true,
+  "requires": [
+    "r2_q01",
+    "r2_q02",
+    "r2_q03",
+    "r2_q04",
+    "r2_s2",
+    "r2_q05",
+    "r2_q06",
+    "r2_q07",
+    "r2_q08",
+    "r2_q09",
+    "r2_q10"
+  ],
+  "rewards": {
+    "xp": 80,
+    "gold": 40,
+    "unlocks": [
+      "codex:short_circuit"
+    ]
+  },
+  "title_key": "quest.r2_main.title",
+  "story_key": "quest.r2_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

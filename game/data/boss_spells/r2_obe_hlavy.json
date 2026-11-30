@@ -1,0 +1,16 @@
+{
+  "id": "r2_obe_hlavy",
+  "name": "Dvojitý skok",
+  "source": "r2_obe_hlavy.cpp",
+  "entry": "skok",
+  "phase": 2,
+  "time_limit": 18,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.6,
+    "element": 3,
+    "scale": 2.1
+  },
+  "hint": "!(stit && blizko): závorka je false, takže ! z ní udělá true a skok zasáhne. Co když ! odstraníš – nebo otočíš && na ||?",
+  "codex": "de_morgan"
+}

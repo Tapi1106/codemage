@@ -581,7 +581,8 @@ KNOWLEDGE = {
     "mastery_quests": 3,
     "regions": REGION_NAMES,
     "region_order": REGION_ORDER,
-    "boss_requires": {"r1_boss": ["variables", "expressions", "integer_division"]},
+    "boss_requires": {"r1_boss": ["variables", "expressions", "integer_division"],
+                      "r2_boss": ["conditions", "short_circuit", "switch"]},
     "concepts": CONCEPTS,
 }
 

@@ -86,3 +86,71 @@ quest.r4_program.title,Kouzlo bez magie,A Spell Without Magic
 quest.r4_program.story,"Rozkresli dlažbu v sále funkcí. Program načte počet řádků a sloupců. Vypiš jen počet polí, potom nový řádek. Zkus do konzole zadat 3 4.","Plan the tiles in the hall of functions. The program reads the row and column counts. Print only the number of tiles, then a newline. Try entering 3 4 in the console."
 hint.r4_program.1,Začni v main(). Vstup přečte std::cin a výstup zapíše std::cout.,Start in main(). std::cin reads input and std::cout writes output.
 hint.r4_program.2,Počet polí je počet řádků krát počet sloupců. Za výsledkem použij std::endl.,Multiply the number of rows by the number of columns. Follow the result with std::endl.
+quest.r2_main.title,Dvouhlavý Vlk,The Two-Headed Wolf
+quest.r2_main.story,"Hraničářka Vela hlídá Les Podmínek. Lesní lidé potřebují kouzla, která se umí rozhodnout. Až jim pomůžeš, postav se Dvouhlavému Vlkovi na severovýchodní mýtině.","Ranger Vela guards the Forest of Conditions. The forest folk need spells that can decide. When you have helped them, face the Two-Headed Wolf in the north-eastern glade."
+quest.r2_d1.title,"Ukázka: kouzlo, které se rozhoduje",Demo: a spell that decides
+quest.r2_d1.story,"Vela ti ukáže, jak se kouzlo rozhodne: if (podmínka) { … } else { … }. Spusť ukázku, pak změň počet vlků a spusť znovu.","Vela shows how a spell decides: if (condition) { … } else { … }. Run the demo, change the number of wolves and run again."
+quest.r2_q01.title,Předpověz: čí je to stopa?,Predict: whose track is it?
+quest.r2_q01.story,Stopa v blátě je hluboká 4 prsty. Co řekne Velino stopovací kouzlo?,The track is 4 fingers deep. What does Vela's tracking spell say?
+hint.r2_q01.1,Kodex: if / else.,Codex: if / else.
+hint.r2_q01.2,"Podmínky se zkoušejí shora dolů a provede se jen první, která platí.",Conditions are tried top to bottom; only the first true one runs.
+hint.r2_q01.3,4 > 5 neplatí. Platí 4 > 2?,4 > 5 is false. Is 4 > 2?
+quest.r2_q02.title,Doplň: rozcestník,Fill in: the crossroads
+quest.r2_q02.story,"Na rozcestí stojí kouzelný ukazatel. Když jsou na stezce aspoň 3 vlci, pošle poutníka brodem (2), jinak lesní stezkou (1). Doplň operátor a slovo pro „jinak“.","A magic signpost: with at least 3 wolves on the path it sends travellers through the ford (2), otherwise along the path (1). Fill in the operator and the word for 'otherwise'."
+hint.r2_q02.1,"Kodex: if / else, porovnání.","Codex: if / else, comparison."
+hint.r2_q02.2,„aspoň 3“ znamená 3 a víc. Který operátor zahrne i trojku?,'at least 3' includes 3. Which operator includes it?
+hint.r2_q02.3,if (vlci >= 3) … else …,if (vlci >= 3) … else …
+quest.r2_q03.title,Kolik vozů?,How many carts?
+quest.r2_q03.story,"Dřevorubec vozí polena: do 10 polen stačí 1 vůz, do 25 polen 2 vozy, víc polen potřebuje 3 vozy. Když nemá nic, nejede žádný vůz.","The woodcutter hauls logs: up to 10 logs need 1 cart, up to 25 need 2 carts, more need 3. No logs – no cart."
+hint.r2_q03.1,Kodex: else if – řetěz podmínek.,Codex: else if – a chain of conditions.
+hint.r2_q03.2,Zkoušej podmínky od nejmenší hranice. Funkce skončí u prvního return.,Try conditions from the smallest limit. The function ends at the first return.
+hint.r2_q03.3,if (polena == 0) return 0;  if (polena <= 10) return 1; …,if (polena == 0) return 0;  if (polena <= 10) return 1; …
+quest.r2_q04.title,Uprav: chráněné stromy,Modify: protected trees
+quest.r2_q04.story,"Kouzlo pokácí každý strom vyšší než 8 sáhů – i ty chráněné hraničáři. Uprav podmínku: kácet jen vysoký strom, který NENÍ chráněný.",The spell fells every tree taller than 8 fathoms – even the protected ones. Fell only a tall tree that is NOT protected.
+hint.r2_q04.1,Kodex: && a !.,Codex: && and !.
+hint.r2_q04.2,Potřebuješ dvě věci zároveň: vysoký A NE chráněný. ! otočí true na false.,Two things at once: tall AND NOT protected. ! flips true to false.
+hint.r2_q04.3,if (vyska > 8 && !chraneny),if (vyska > 8 && !chraneny)
+quest.r2_s1.title,Ukázka: switch,Demo: switch
+quest.r2_s1.story,"Bylinkářka třídí byliny podle písmena: switch skočí na odpovídající case. Spusť ukázku, pak zkus bylina = 'p' – co udělá chybějící break?","The herbalist sorts herbs by letter: switch jumps to the matching case. Run it, then try bylina = 'p' – what does the missing break do?"
+quest.r2_s2.title,Předpověz: bylinkářčino počasí,Predict: the herbalist's weather
+quest.r2_s2.story,"Bylinkářka sbírá podle počasí. Co vypíše její kouzlo pro druhý den? Dívej se, kde je break.",The herbalist picks herbs by the weather. What does her spell print for day two? Watch for break.
+hint.r2_s2.1,Kodex: switch.,Codex: switch.
+hint.r2_s2.2,"switch skočí na case 2 a pokračuje dolů, dokud nenarazí na break.",switch jumps to case 2 and continues down until a break.
+hint.r2_s2.3,Po case 2 přijde case 3 a tam je break.,"After case 2 comes case 3, which has a break."
+quest.r2_q05.title,Seřaď: ceník bylin,Order: the herb price list
+quest.r2_q05.story,"Heřmánek ('h') stojí 2, máta ('m') 3, ostatní nic. Seřaď řádky – dva jsou falešné.","Chamomile ('h') costs 2, mint ('m') 3, others nothing. Two lines are fake."
+hint.r2_q05.1,Kodex: switch.,Codex: switch.
+hint.r2_q05.2,"Znak se píše v apostrofech: 'h'. return ukončí funkci, takže break není potřeba.","A char is written in quotes: 'h'. return ends the function, so no break is needed."
+hint.r2_q05.3,switch (bylina) { case 'h': … default: … },switch (bylina) { case 'h': … default: … }
+quest.r2_q06.title,Oprav: lektvar prvního dne,Fix: the first-day potion
+quest.r2_q06.story,"První den má lektvar sílu 5, ale kouzlo vrací 8. Najdi chybu – stačí jedno slovo.","On day one the potion should have strength 5, but the spell returns 8. Find the bug – one word is enough."
+hint.r2_q06.1,Kodex: switch – propadnutí (fallthrough).,Codex: switch – fallthrough.
+hint.r2_q06.2,Bez break pokračuje switch do dalšího case.,"Without break, switch falls into the next case."
+hint.r2_q06.3,case 1: sila = 5; ____;,case 1: sila = 5; ____;
+quest.r2_q07.title,Oprav: stráž u brodu,Fix: the ford guard
+quest.r2_q07.story,"Zvěd má pustit přes brod jen toho, kdo zná heslo 42 A ukáže znak hraničářů. Jeho kouzlo ale pouští i zloděje se znakem. Oprav jedinou chybu.",The scout should let through only someone who knows password 42 AND shows the ranger badge. His spell also lets thieves with a badge through. Fix the one bug.
+hint.r2_q07.1,Kodex: && a ||.,Codex: && and ||.
+hint.r2_q07.2,|| znamená „nebo“ – stačí jedna věc. Má stačit jedna?,|| means 'or' – one thing is enough. Should one be enough?
+hint.r2_q07.3,return heslo == 42 __ znak;,return heslo == 42 __ znak;
+quest.r2_q08.title,Předpověz: líný zvěd,Predict: the lazy scout
+quest.r2_q08.story,"Zvěd počítá kosti na vlka. Vlci tu ale nejsou – dělit nulou je chyba. Co jeho kouzlo vypíše, nebo spadne?","The scout counts bones per wolf. But there are no wolves – dividing by zero is an error. What does the spell print, or does it crash?"
+hint.r2_q08.1,Kodex: Zkratové vyhodnocení.,Codex: Short-circuit evaluation.
+hint.r2_q08.2,"U && stačí, že levá strana je false – pravá se už nevolá. U || stačí true vlevo.","With &&, a false left side is enough – the right is not called. With ||, a true left is enough."
+hint.r2_q08.3,vlci != 0 je false → kosti / vlci se vůbec nepočítá.,vlci != 0 is false → kosti / vlci is never computed.
+quest.r2_q09.title,Napiš: smíš přes brod?,Write: may you cross the ford?
+quest.r2_q09.story,"Přes brod smíš, když voda je nejvýš 3 sáhy a náklad nejvýš 20 liber – nebo když máš koně a voda je nejvýš 5 sáhů. Napiš to jedním výrazem.",You may cross when the water is at most 3 and the load at most 20 – or when you have a horse and the water is at most 5. Write it as one expression.
+hint.r2_q09.1,Kodex: && a || – priorita a závorky.,Codex: && and || – precedence and parentheses.
+hint.r2_q09.2,Dvě skupiny podmínek spojené „nebo“. Každá skupina má uvnitř „a zároveň“.,Two groups joined by 'or'; each group has an 'and' inside.
+hint.r2_q09.3,return (voda <= 3 && …) || (kun && …);,return (voda <= 3 && …) || (kun && …);
+quest.r2_q10.title,Uprav: poustevníkův klid,Modify: the hermit's calm
+quest.r2_q10.story,"Poustevník chce meditovat, jen když nefouká vítr A ZÁROVEŇ neprší. Jeho kouzlo ale ohlásí klid i ve větru. Uprav podmínku.",The hermit meditates only when there is no wind AND no rain. His spell reports calm even in the wind. Fix the condition.
+hint.r2_q10.1,Kodex: De Morganova pravidla.,Codex: De Morgan's laws.
+hint.r2_q10.2,!(a && b) je totéž co !a || !b – stačí jedno ne. Ty chceš !a && !b.,!(a && b) equals !a || !b. You want !a && !b.
+hint.r2_q10.3,!a && !b je totéž co !(a || b).,!a && !b is the same as !(a || b).
+quest.r2_q11.title,Cvičný hack: obrácená logika,Practice hack: inverted logic
+quest.r2_q11.story,"Poustevník na tebe vrhne osten. Zasáhne, když tě vidí NEBO když jsi blíž než 4 sáhy – stojíš na 6. Změň jediný operátor, aby osten minul (max. 2 Hack Points). Přesně tak bojuje Dvouhlavý Vlk.",The hermit throws a thorn at you. It hits if he sees you OR you are closer than 4 – you stand at 6. Change one operator so it misses (max 2 Hack Points). This is how the Two-Headed Wolf fights.
+hint.r2_q11.1,"Kodex: Hackování kouzel, && a ||.","Codex: Hacking spells, && and ||."
+hint.r2_q11.2,"Osten mine, když s.hit je false. vidi je true – jak udělat, aby to samo nestačilo?",The thorn misses when s.hit is false. vidi is true – how can that alone not be enough?
+hint.r2_q11.3,s.hit = vidi && vzdalenost < 4;,s.hit = vidi && vzdalenost < 4;
+quest.r2_boss.title,Zkouška: Dvouhlavý Vlk,Trial: The Two-Headed Wolf
+quest.r2_boss.story,"Každá hlava Dvouhlavého Vlka sesílá kouzlo s jinou podmínkou. Rozbij je (F): otoč logiku &&/||, odstraň ! nebo oprav switch. Rozbité kouzlo vlka omráčí.","Each head of the Two-Headed Wolf casts a spell with a different condition. Break them (F): flip &&/||, remove ! or fix the switch. A broken spell stuns the wolf."

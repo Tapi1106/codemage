@@ -1,0 +1,47 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q01",
+  "type": "predict_output",
+  "giver": "ranger",
+  "concepts": [
+    "conditions",
+    "comparison"
+  ],
+  "code": "void stopa() {\n    int hloubka = 4;\n    if (hloubka > 5) {\n        print(\"medved\");\n    } else if (hloubka > 2) {\n        print(\"vlk\");\n    } else {\n        print(\"zajic\");\n    }\n}\n",
+  "entry": "stopa",
+  "choices": [
+    "medved",
+    "vlk",
+    "zajic",
+    "vlk\nzajic"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "vlk\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 25,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r2_d1"
+  ],
+  "solution": "vlk",
+  "title_key": "quest.r2_q01.title",
+  "story_key": "quest.r2_q01.story",
+  "hints": [
+    "hint.r2_q01.1",
+    "hint.r2_q01.2",
+    "hint.r2_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

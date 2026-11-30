@@ -94,6 +94,11 @@
       "variables",
       "expressions",
       "integer_division"
+    ],
+    "r2_boss": [
+      "conditions",
+      "short_circuit",
+      "switch"
     ]
   },
   "concepts": [

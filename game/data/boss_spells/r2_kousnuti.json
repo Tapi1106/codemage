@@ -1,0 +1,16 @@
+{
+  "id": "r2_kousnuti",
+  "name": "Kousnutí",
+  "source": "r2_kousnuti.cpp",
+  "entry": "kousnuti",
+  "phase": 2,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.2,
+    "element": 4,
+    "scale": 1.6
+  },
+  "hint": "Hlava kousne, když jsi blízko NEBO když máš málo životů. Stojíš na 6 sáhů – co když musí platit obojí?",
+  "codex": "short_circuit"
+}

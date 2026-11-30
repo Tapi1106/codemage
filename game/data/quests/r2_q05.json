@@ -1,0 +1,79 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q05",
+  "type": "parsons",
+  "giver": "herbalist",
+  "concepts": [
+    "switch"
+  ],
+  "signature": "int cena(char bylina)",
+  "entry": "cena",
+  "lines": [
+    "int cena(char bylina) {",
+    "switch (bylina) {",
+    "case 'h': return 2;",
+    "case 'm': return 3;",
+    "default: return 0;",
+    "}",
+    "}"
+  ],
+  "distractors": [
+    "case h: return 2;",
+    "switch bylina {"
+  ],
+  "solution_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "tests": [
+    {
+      "args": [
+        "h"
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        "m"
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        "x"
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "neznámá bylina"
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r2_s2"
+  ],
+  "solution": "int cena(char bylina) {\n    switch (bylina) {\n        case 'h': return 2;\n        case 'm': return 3;\n        default: return 0;\n    }\n}\n",
+  "title_key": "quest.r2_q05.title",
+  "story_key": "quest.r2_q05.story",
+  "hints": [
+    "hint.r2_q05.1",
+    "hint.r2_q05.2",
+    "hint.r2_q05.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -13,6 +13,7 @@ signal stunned(seconds: float, reason: String)
 @export var display_name := "Strážce Typů"
 @export var sprite_name := "type_guardian"
 @export var max_hp := 240
+@export var sprite_scale := 1.0    ## menší sprite (vlk) se zvětší
 ## fáze: [hranice HP v %, seznam kouzel, interval sesílání]
 @export var phases: Array = [
 	[1.00, ["r1_tlak"], 4.6],
@@ -52,6 +53,7 @@ func _ready() -> void:
 	sprite = AnimatedSprite3D.new()
 	sprite.sprite_frames = Enemy._load_frames(sprite_name)
 	Visual.setup_sprite(sprite, 96, 4, 1.0)
+	sprite.scale *= sprite_scale
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
 	sprite.play("idle_down")

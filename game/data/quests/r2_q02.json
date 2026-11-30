@@ -1,0 +1,67 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q02",
+  "type": "fill_blanks",
+  "giver": "ranger",
+  "concepts": [
+    "conditions",
+    "comparison"
+  ],
+  "signature": "int cesta(int vlci)",
+  "entry": "cesta",
+  "starter_code": "int cesta(int vlci) {\n    // 1 = lesní stezka, 2 = brod\n    if (vlci ____ 3) {\n        return 2;\n    }\n    ____ {\n        return 1;\n    }\n}\n",
+  "tests": [
+    {
+      "args": [
+        0
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        3
+      ],
+      "expect": 2,
+      "visible": false,
+      "category": "přesně 3 vlci"
+    },
+    {
+      "args": [
+        2
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "těsně pod hranicí"
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r2_q01"
+  ],
+  "solution": "int cesta(int vlci) {\n    // 1 = lesní stezka, 2 = brod\n    if (vlci >= 3) {\n        return 2;\n    }\n    else {\n        return 1;\n    }\n}\n",
+  "title_key": "quest.r2_q02.title",
+  "story_key": "quest.r2_q02.story",
+  "hints": [
+    "hint.r2_q02.1",
+    "hint.r2_q02.2",
+    "hint.r2_q02.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

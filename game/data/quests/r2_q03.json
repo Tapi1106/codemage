@@ -1,0 +1,96 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q03",
+  "type": "write_function",
+  "giver": "woodcutter",
+  "concepts": [
+    "conditions",
+    "comparison"
+  ],
+  "signature": "int naklad(int polena)",
+  "entry": "naklad",
+  "starter_code": "int naklad(int polena) {\n    // do 10 polen: 1 vůz, do 25: 2 vozy, víc: 3 vozy, žádná polena: 0\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        7
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        20
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        40
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádná polena"
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "hranice 10"
+    },
+    {
+      "args": [
+        25
+      ],
+      "expect": 2,
+      "visible": false,
+      "category": "hranice 25"
+    },
+    {
+      "args": [
+        26
+      ],
+      "expect": 3,
+      "visible": false,
+      "category": "těsně nad 25"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20,
+    "unlocks": [
+      "codex:else_if"
+    ]
+  },
+  "stars": {
+    "statements_le": 8,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r2_q02"
+  ],
+  "solution": "int naklad(int polena) {\n    if (polena == 0) return 0;\n    if (polena <= 10) return 1;\n    if (polena <= 25) return 2;\n    return 3;\n}\n",
+  "title_key": "quest.r2_q03.title",
+  "story_key": "quest.r2_q03.story",
+  "hints": [
+    "hint.r2_q03.1",
+    "hint.r2_q03.2",
+    "hint.r2_q03.3"
+  ],
+  "features_required": []
+}

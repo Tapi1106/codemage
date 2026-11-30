@@ -1,0 +1,29 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_s1",
+  "type": "demo",
+  "giver": "herbalist",
+  "concepts": [
+    "switch"
+  ],
+  "entry": "ukazka",
+  "starter_code": "void ukazka() {\n    char bylina = 'm';\n    switch (bylina) {\n        case 'h': print(\"heřmánek\"); break;\n        case 'm': print(\"máta\"); break;\n        case 'p': print(\"pelyněk\");   // chybí break: propadne dál!\n        default: print(\"neznám\");\n    }\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:switch"
+    ]
+  },
+  "stars": {},
+  "prerequisites": [
+    "r2_q01"
+  ],
+  "solution": "void ukazka() {\n    char bylina = 'm';\n    switch (bylina) {\n        case 'h': print(\"heřmánek\"); break;\n        case 'm': print(\"máta\"); break;\n        case 'p': print(\"pelyněk\");   // chybí break: propadne dál!\n        default: print(\"neznám\");\n    }\n}\n",
+  "title_key": "quest.r2_s1.title",
+  "story_key": "quest.r2_s1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {}
+}

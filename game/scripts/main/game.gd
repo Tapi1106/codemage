@@ -13,6 +13,8 @@ extends Node
 @export var sun_angle := Vector3(-32, -48, 0)
 @export var torch_energy := 0.0    ## 0 = podle denní doby
 @export var region := 1
+## Boss arény: {boss_id, display_name, sprite_name, max_hp, phases, scale} – prázdné = Strážce Typů (Region 1)
+@export var boss_config: Dictionary = {}
 ## Brány v pořadí, v jakém jsou na mapě (řádek po řádku): {scene, spawn, requires}
 @export var portals: Array = []
 ## Prolog: "prologue" = scénu řídí TutorialSystem (DESIGN_ONBOARDING §3).
@@ -86,6 +88,7 @@ func _ready() -> void:
 	for n in world.npcs:
 		var npc := NpcFigure.new()
 		npc.sprite_name = n.sprite
+		npc.npc_type = n.get("type", "")
 		npc.position = n.pos
 		root3d.add_child(npc)
 	for c in world.chests:
@@ -107,6 +110,9 @@ func _ready() -> void:
 		boss = Boss.new()
 		boss.name = "Boss"
 		boss.position = world.boss_spawn + Vector3(0, 0.05, 0)
+		for key in ["boss_id", "display_name", "sprite_name", "max_hp", "phases", "sprite_scale"]:
+			if boss_config.has(key):
+				boss.set(key, boss_config[key])
 		root3d.add_child(boss)
 
 	var vignette_layer := CanvasLayer.new()

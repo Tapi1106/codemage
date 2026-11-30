@@ -1,0 +1,32 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_boss",
+  "type": "boss",
+  "giver": "ranger",
+  "main": true,
+  "boss_id": "two_headed_wolf",
+  "rewards": {
+    "xp": 200,
+    "gold": 80,
+    "unlocks": [
+      "phase:3"
+    ],
+    "items": [
+      {
+        "slot": "wand",
+        "tier": "rare"
+      }
+    ]
+  },
+  "title_key": "quest.r2_boss.title",
+  "story_key": "quest.r2_boss.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

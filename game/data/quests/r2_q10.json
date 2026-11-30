@@ -1,0 +1,78 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_q10",
+  "type": "modify",
+  "giver": "hermit",
+  "concepts": [
+    "short_circuit",
+    "conditions",
+    "bool"
+  ],
+  "signature": "bool klid(bool vitr, bool dest)",
+  "entry": "klid",
+  "starter_code": "bool klid(bool vitr, bool dest) {\n    // klid je, když nefouká vítr a neprší\n    return !(vitr && dest);\n}\n",
+  "constraints": {
+    "max_changes": 4,
+    "max_steps": 200
+  },
+  "tests": [
+    {
+      "args": [
+        false,
+        false
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        true,
+        false
+      ],
+      "expect": false,
+      "visible": true
+    },
+    {
+      "args": [
+        false,
+        true
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "jen déšť"
+    },
+    {
+      "args": [
+        true,
+        true
+      ],
+      "expect": false,
+      "visible": false,
+      "category": "vítr i déšť"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20,
+    "unlocks": [
+      "codex:de_morgan"
+    ]
+  },
+  "prerequisites": [
+    "r2_q04"
+  ],
+  "solution": "bool klid(bool vitr, bool dest) {\n    // klid je, když nefouká vítr a neprší\n    return !(vitr || dest);\n}\n",
+  "title_key": "quest.r2_q10.title",
+  "story_key": "quest.r2_q10.story",
+  "hints": [
+    "hint.r2_q10.1",
+    "hint.r2_q10.2",
+    "hint.r2_q10.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

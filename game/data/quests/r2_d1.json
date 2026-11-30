@@ -1,0 +1,27 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_d1",
+  "type": "demo",
+  "giver": "ranger",
+  "concepts": [
+    "conditions"
+  ],
+  "entry": "ukazka",
+  "starter_code": "void ukazka() {\n    int vlci = 3;\n    if (vlci > 2) {\n        print(\"utec\");\n    } else {\n        print(\"pokracuj\");\n    }\n    if (vlci == 0) print(\"klid\");   // tělo bez { } je jeden příkaz\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:conditions"
+    ]
+  },
+  "stars": {},
+  "solution": "void ukazka() {\n    int vlci = 3;\n    if (vlci > 2) {\n        print(\"utec\");\n    } else {\n        print(\"pokracuj\");\n    }\n    if (vlci == 0) print(\"klid\");   // tělo bez { } je jeden příkaz\n}\n",
+  "title_key": "quest.r2_d1.title",
+  "story_key": "quest.r2_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

@@ -1,0 +1,46 @@
+{
+  "phase": 2,
+  "region": 2,
+  "id": "r2_s2",
+  "type": "predict_output",
+  "giver": "herbalist",
+  "concepts": [
+    "switch"
+  ],
+  "code": "void pocasi() {\n    int den = 2;\n    switch (den) {\n        case 1: print(\"rosa\");\n        case 2: print(\"slunce\");\n        case 3: print(\"dest\"); break;\n        default: print(\"mlha\");\n    }\n}\n",
+  "entry": "pocasi",
+  "choices": [
+    "slunce",
+    "slunce\ndest",
+    "rosa\nslunce\ndest",
+    "slunce\ndest\nmlha"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "slunce\ndest\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r2_s1"
+  ],
+  "solution": "slunce\ndest",
+  "title_key": "quest.r2_s2.title",
+  "story_key": "quest.r2_s2.story",
+  "hints": [
+    "hint.r2_s2.1",
+    "hint.r2_s2.2",
+    "hint.r2_s2.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
