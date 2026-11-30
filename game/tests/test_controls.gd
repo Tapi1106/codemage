@@ -28,3 +28,28 @@ func test_gamepad_can_close_pause_window() -> void:
 	window._input(start)
 	assert_false(window.visible)
 	assert_false(get_tree().paused)
+
+
+func test_map_opens_and_closes_with_bound_action() -> void:
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(1)
+	assert_not_null(game.region_map)
+	assert_true(game._minimap.visible)
+	var key := InputEventAction.new()
+	key.action = "toggle_map"
+	key.pressed = true
+	Input.parse_input_event(key.duplicate())
+	await wait_process_frames(1)
+	assert_true(game.region_map.visible)
+	assert_true(get_tree().paused)
+	assert_false(game._minimap.visible)
+	key.pressed = false
+	Input.parse_input_event(key.duplicate())
+	key.pressed = true
+	Input.parse_input_event(key.duplicate())
+	await wait_process_frames(1)
+	assert_false(game.region_map.visible)
+	assert_false(get_tree().paused)
+	key.pressed = false
+	Input.parse_input_event(key.duplicate())

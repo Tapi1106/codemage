@@ -21,6 +21,7 @@ const LABELS := {
 	"quest_log": ["Deník", "Journal"],
 	"inventory": ["Inventář", "Inventory"],
 	"knowledge": ["Strom Znalostí", "Knowledge tree"],
+	"toggle_map": ["Mapa", "Map"],
 }
 
 var _buttons: Dictionary = {}

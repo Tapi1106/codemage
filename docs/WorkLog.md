@@ -122,3 +122,5 @@
 - D-091 (M9): přidávání souborů přes záložky nativního editoru. Test ověřuje nové zdrojové a hlavičkové soubory, zachování úprav při přepnutí a znovuotevření projektu i odmítnutí duplicitních a neplatných názvů. GUT pro nativní questy 9/9.
 
 - D-092 (M9): strážce průsmyku nabízí vedlejší úkol s počítáním run v kruzích. Doplněny viditelné a skryté testy úlohy i české a anglické texty. GUT 3/3 pro Region 3, včetně odemčení Velkého rituálu přes dialog a následné porážky bosse.
+
+- D-093 (M9): minimapa, zvětšená mapa okolí a přehled regionů. Ověřeno vykreslení ve Smyčkových horách při 1280×720. GUT 3/3 pro ovládání včetně otevření a zavření mapy. Čísla slotů a nápověda HUD zobrazují aktuální klávesu.

@@ -21,6 +21,9 @@ extends Node
 @export var tutorial := ""
 
 var root3d: Node3D
+const LocalMap = preload("res://scripts/ui/local_map.gd")
+const RegionMap = preload("res://scripts/ui/region_map.gd")
+
 var world: GridWorld
 var player: Player
 var camera: FollowCamera
@@ -43,6 +46,8 @@ var notice_board: NoticeBoardUI
 var master_mode_ui: MasterModeUI
 var pause_menu: PauseMenu
 var windows: Array = []
+var _minimap: Control
+var region_map: GameWindow
 
 
 func _ready() -> void:
@@ -133,6 +138,7 @@ func _ready() -> void:
 	add_child(ui)
 	hud = Hud.new()
 	hud.name = "Hud"
+	hud.map_available = tutorial.is_empty()
 	ui.add_child(hud)
 	hud.bind_player(player)
 	spell_editor = SpellEditor.new()
@@ -152,6 +158,17 @@ func _ready() -> void:
 	hack_system.session_ended.connect(func(r): if r.has("message") and r.get("outcome", "") != "broken": hud.log_message(str(r.message), "warning"))
 	hack_system.difficulty_time_scale = Settings.hack_time
 	_build_windows()
+	if hud.map_available:
+		region_map = RegionMap.new(world, player, region)
+		ui.add_child(region_map)
+		windows.append(region_map)
+		var mini := LocalMap.new()
+		hud.add_child(mini)
+		Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-206, 166), Vector2(192, 132))
+		mini.bind(world, player)
+		_minimap = mini
+		for window in windows + [dialog, spell_editor, hack_editor]:
+			window.visibility_changed.connect(func(): mini.visible = not any_window_open())
 	if boss:
 		boss.announce.connect(hud.log_message)
 		boss.stunned.connect(func(_s, _r): hud.show_banner("Kouzlo rozbito!", Color("#ffd15c")))
@@ -260,6 +277,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		inventory.open()
 	elif event.is_action_pressed("knowledge"):
 		knowledge_tree.open()
+	elif region_map and event.is_action_pressed("toggle_map") and not event.is_echo():
+		region_map.open()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pause"):
 		pause_menu.open()
 

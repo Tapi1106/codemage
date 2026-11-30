@@ -55,6 +55,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-090:** Všech devět bossů prvního dějství má vlastní animované sprity. Nové hudební smyčky pro hory, kovárnu s dílnou a síň rady.
 - **D-091:** Nativní editor umožňuje přidat `.cpp`, `.h` a `.hpp`, přepínat záložky a znovu otevřít přidané soubory společně s projektem.
 - **D-092:** Vedlejší úloha od strážce průsmyku v Regionu 3 odemyká Velký rituál za procvičení vnořených cyklů.
+- **D-093:** Po prologu je v HUDu minimapa s polohou hráče a branami. `M` nebo šipka nahoru na gamepadu otevře podrobnější mapu okolí a přehled regionů.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -98,6 +99,6 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Celý běh GUT najednou trvá dlouho (prolog + region); spouštět po souborech s `-gconfig=` (Troubleshooting)
 - Ruční playtest DESIGN změn (vyvážení je ověřené jen simulací), krokování kódu (režim ladění) – M8
 - Ruční odehrání člověkem (playtest), poslech hudby
-- Helma `onSpellIncoming`, sety předmětů, minimapa/mapa regionů (PLAN §8)
+- Helma `onSpellIncoming`, sety předmětů (PLAN §5.5)
 - Ruční ověření fyzického gamepadu
 - Familiárové (§3.6), `std::set/map` z rozsahu v cpplite (členské šablony).

@@ -3,6 +3,7 @@ extends Control
 ## HUD: HP, mana, rychlé sloty kouzel, herní konzole (print + chyby).
 
 var player: Player
+var map_available := false
 var _hp_bar: ProgressBar
 var _mana_bar: ProgressBar
 var _hp_label: Label
@@ -73,7 +74,10 @@ func _ready() -> void:
 		icon.custom_minimum_size = Vector2(32, 32)
 		head.add_child(icon)
 		var key := Label.new()
-		key.text = " %d" % (i + 1)
+		var action := "cast_%d" % (i + 1)
+		var refresh_key := func(): key.text = " " + Controls.key_caption(action)
+		Controls.keyboard_changed.connect(refresh_key)
+		refresh_key.call()
 		key.add_theme_color_override("font_color", UiTheme.ACCENT)
 		head.add_child(key)
 		var title := Label.new()
@@ -99,7 +103,9 @@ func _ready() -> void:
 	var refresh_hint := func(): hint.text = _keyboard_hint()
 	refresh_hint.call()
 	Controls.keyboard_changed.connect(refresh_hint)
-	hint.add_theme_color_override("font_color", UiTheme.DIM)
+	hint.add_theme_color_override("font_color", UiTheme.TEXT)
+	hint.add_theme_color_override("font_outline_color", Color("#161720"))
+	hint.add_theme_constant_override("outline_size", 5)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(hint)
@@ -117,8 +123,11 @@ func _keyboard_hint() -> String:
 	for i in range(1, 5):
 		spell_keys.append(Controls.key_caption("cast_%d" % i))
 	var labels := "%s grimoár  %s kouzla  %s úskok  %s hack  %s/%s kamera" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s hack  %s/%s camera"
-	return labels % [Controls.key_caption("open_editor"), "/".join(spell_keys), Controls.key_caption("dash"),
+	var hint := labels % [Controls.key_caption("open_editor"), "/".join(spell_keys), Controls.key_caption("dash"),
 		Controls.key_caption("hack"), Controls.key_caption("camera_left"), Controls.key_caption("camera_right")]
+	if map_available:
+		hint += "  %s %s" % [Controls.key_caption("toggle_map"), "mapa" if Loc.language == "cs" else "map"]
+	return hint
 
 
 ## Umístí prvek ke kotvě (offsety relativně ke kotvě).

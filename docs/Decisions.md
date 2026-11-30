@@ -677,3 +677,7 @@ PLAN §3 přepsán.
 
 ## D-092 – M9: odemčení Velkého rituálu ve Smyčkových horách · 2026-11-30 · přijato
 - Podle návrhu §4 odemyká Velký rituál vedlejší úkol v Regionu 3. Strážce jej nabídne po dokončení úkolu s `do-while`. Odměna nastaví existující `grand_ritual` a úkol není podmínkou souboje s Golemem.
+
+## D-093 – M9: minimapa a přehled regionů · 2026-11-30 · přijato
+- Minimapa a mapa okolí vycházejí z mřížky aktuální scény. Zobrazují hráče a brány. Přehled regionů čte pořadí a názvy ze Stromu Znalostí a zvýrazňuje aktuální region. Prolog zůstává bez mapy.
+- Akce mapy používá stávající `M` a směrovou šipku nahoru na gamepadu a je součástí přemapování kláves.
