@@ -5,7 +5,7 @@
 [node name="Mountains" type="Node"]
 script = ExtResource("1_game")
 map_path = "res://data/maps/mountains.txt"
-music = "forest"
+music = "mountains"
 region = 3
 portals = [{"scene": "res://scenes/main/boss_r3.tscn", "spawn": Vector3(10.5, 0, 12.5), "requires": "quest_active:r3_boss"}, {"scene": "res://scenes/main/city.tscn", "spawn": Vector3(20.5, 0, 27.5), "requires": "quest_done:r3_boss"}, {"scene": "res://scenes/main/forest.tscn", "spawn": Vector3(3.5, 0, 5.5), "requires": ""}]
 ambient_energy = 0.34

@@ -155,6 +155,51 @@ def boss_theme() -> np.ndarray:
     return compose(mel * 3, chords, 0.24, 16, 4, 37, with_drum=True, arp_pattern=(0, 1, 2, 1))
 
 
+def softened_loop(track: np.ndarray) -> np.ndarray:
+    """Jemné okraje omezí lupnutí při přechodu na první vzorek smyčky."""
+    count = int(0.012 * SR)
+    ramp = np.linspace(0, 1, count)
+    track[:count] *= ramp
+    track[-count:] *= ramp[::-1]
+    return track
+
+
+def mountains_theme() -> np.ndarray:
+    """Pomalé ozvěny flétny a otevřené kvinty v horách."""
+    chords = [["D3", "A3", "D4"], ["G2", "D3", "A3"], ["F3", "C4", "G4"], ["A2", "E3", "D4"]]
+    melody = [
+        ("A4", 2), ("D5", 2), ("F5", 1), ("E5", 2), ("D5", 1),
+        ("C5", 2), ("A4", 2), ("G4", 1), ("A4", 2), ("-", 1),
+        ("D5", 2), ("E5", 1), ("F5", 1), ("A5", 2), ("F5", 2),
+        ("E5", 2), ("C5", 2), ("D5", 3), ("-", 1),
+    ]
+    return softened_loop(compose(melody * 2, chords, 0.63, 16, 4, 53, arp_pattern=(0, 2, 1, 2)))
+
+
+def workshop_theme() -> np.ndarray:
+    """Krok loutny a bubnu pro dílny druhého dějství."""
+    chords = [["G2", "D3", "G3"], ["C3", "G3", "E4"], ["E3", "B3", "G4"], ["D3", "A3", "F#4"]]
+    melody = [
+        ("G4", 1), ("B4", 0.5), ("D5", 0.5), ("B4", 1), ("G4", 1),
+        ("A4", 1), ("C5", 1), ("E5", 1), ("C5", 1),
+        ("B4", 1), ("D5", 1), ("G5", 1), ("D5", 1),
+        ("F#5", 1), ("E5", 0.5), ("D5", 0.5), ("A4", 1), ("-", 1),
+    ]
+    return softened_loop(compose(melody * 4, chords, 0.4, 16, 4, 71, with_drum=True))
+
+
+def council_theme() -> np.ndarray:
+    """Slavnostní varianta pro Síň Mistrů."""
+    chords = [["C3", "G3", "C4"], ["A2", "E3", "C4"], ["F3", "C4", "A4"], ["G2", "D3", "B3"]]
+    melody = [
+        ("C5", 1.5), ("E5", 0.5), ("G5", 2), ("A5", 1), ("G5", 1), ("E5", 2),
+        ("F5", 1), ("A5", 1), ("G5", 2), ("D5", 1), ("B4", 1), ("C5", 2),
+        ("E5", 1), ("G5", 1), ("C6", 2), ("A5", 1), ("G5", 1), ("E5", 2),
+        ("F5", 1), ("E5", 1), ("D5", 2), ("B4", 1), ("D5", 1), ("C5", 2),
+    ]
+    return softened_loop(compose(melody * 2, chords, 0.46, 16, 4, 97, arp_pattern=(0, 1, 2, 2)))
+
+
 # ---------------------------------------------------------------- SFX
 
 def noise(n: int, seed: int) -> np.ndarray:
@@ -240,6 +285,9 @@ def build_all() -> list[str]:
         write_wav("audio/music_village.wav", village_theme()),
         write_wav("audio/music_forest.wav", forest_theme()),
         write_wav("audio/music_boss.wav", boss_theme()),
+        write_wav("audio/music_mountains.wav", mountains_theme()),
+        write_wav("audio/music_workshop.wav", workshop_theme()),
+        write_wav("audio/music_council.wav", council_theme()),
         write_wav("audio/sfx_cast.wav", sfx_cast()),
         write_wav("audio/sfx_fire.wav", sfx_fire()),
         write_wav("audio/sfx_hit.wav", sfx_hit()),

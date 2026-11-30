@@ -5,7 +5,7 @@
 [node name="MemoryForge" type="Node"]
 script = ExtResource("1_game")
 map_path = "res://data/maps/memory_forge.txt"
-music = "boss"
+music = "workshop"
 region = 13
 portals = [{"scene": "res://scenes/main/warehouses.tscn", "spawn": Vector3(20.5, 0, 27.5), "requires": ""}, {"scene": "res://scenes/main/court.tscn", "spawn": Vector3(20.5, 0, 2.5), "requires": "quest_done:r13_boss"}]
 ambient_energy = 0.45

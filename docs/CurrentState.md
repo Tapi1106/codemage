@@ -1,6 +1,6 @@
 # CurrentState
 
-**Milník:** M12 dokončeno (2. dějství kompletní: regiony 9–15, Finále 2, Režim Mistra); další M9 (M8, M10, M11 hotové). Dříve: M8 rozpracováno – Regiony 2 „Les Podmínek“ (D-064), 3 „Smyčkové hory“ (D-065) a 4 „Město Funkcí“ (D-066) hotové. M7b dokončeno (D-045–D-062).
+**Milník:** M12 dokončeno (2. dějství kompletní: regiony 9–15, Finále 2, Režim Mistra); M9 rozpracováno (M8, M10, M11 hotové). Dříve: M8 rozpracováno – Regiony 2 „Les Podmínek“ (D-064), 3 „Smyčkové hory“ (D-065) a 4 „Město Funkcí“ (D-066) hotové. M7b dokončeno (D-045–D-062).
 
 M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
@@ -52,7 +52,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-087:** Přístupnost editoru a UI: alternativní písmo Atkinson Hyperlegible Mono, paleta syntaxe pro barvoslepé a funkční kontrastní motiv. Nastavení se ihned projeví i v otevřeném editoru.
 - **D-088:** Vývojový export Windows a Linux x86_64, nabídka O hře a licence. Exporty obsahují CSV lokalizaci a data druhého dějství včetně `data/compiler/doctest.h` a `data/master`. Oba systémy ověřeny headless.
 - **D-089:** hlavní klávesy lze měnit v menu i pauze. Prolog a HUD používají aktuální klávesy. Gamepad má přístup k inventáři a znalostem a lze jím zavřít běžná herní okna. Ověřeno simulovaným vstupem.
-- **Další krok:** M9 – vyladit zvuk/hudbu, vyvážení a výkon. Zbývá ruční playtest, finální balení pro hráče, návod a vydání. Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru.
+- **D-090:** Všech devět bossů prvního dějství má vlastní animované sprity. Nové hudební smyčky pro hory, kovárnu s dílnou a síň rady.
+- **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo
@@ -98,3 +99,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Helma `onSpellIncoming`, sety předmětů, minimapa/mapa regionů (PLAN §8)
 - Ruční ověření fyzického gamepadu
+- Familiárové (§3.6), `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v nativním editoru.

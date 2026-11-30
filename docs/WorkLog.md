@@ -116,3 +116,5 @@
 - D-088 (M9): vývojové exporty pro Windows i Linux a nabídka O hře. První export odhalil, že Godot převedl lokalizační CSV na vlastní zdroje. Nastaven režim Keep File a ověřena přítomnost CSV, hlavičky doctest i mistrovských výzev. Ověřen start Windows exportu a start Linux exportu v dočasném kontejneru. Přiloženy licence. GUT: 249 úspěšných, jeden test nativního sanitizeru přeskočen.
 
 - D-089 (M9): přemapování kláves, podpora Start při zavírání oken a aktuální klávesy v HUD a prologu. Ověřeno zadání nové klávesy v grafickém okně 1280×720 a dva cílené GUT testy včetně simulovaného tlačítka Start.
+
+- D-090 (M9): doplněny sprity osmi bossů a tři hudební smyčky. GUT ověřuje animace všech devíti bossů a přítomnost skladeb při načtení příslušných scén (7/7 testů celého souboru). V grafickém běhu zkontrolován Vlk, Golem a Hydra při 1280×720. Orientační měření 240 klidových snímků ve čtyřech mapách na místním RX 7800 XT mělo p95 do 1,3 ms bez VSync. Poslech a měření při náročném hraní zůstávají otevřené.

@@ -64,5 +64,19 @@ func test_humanoid_enemies_use_directional_sprites() -> void:
 
 
 func test_all_audio_assets_exist() -> void:
-	for n in ["music_village", "music_forest", "music_boss", "sfx_cast", "sfx_hit", "step_grass_0", "step_stone_1", "step_wood_2", "step_dirt_0"]:
+	for n in ["music_village", "music_forest", "music_boss", "music_mountains", "music_workshop", "music_council", "sfx_cast", "sfx_hit", "step_grass_0", "step_stone_1", "step_wood_2", "step_dirt_0"]:
 		assert_true(ResourceLoader.exists("res://assets/audio/%s.wav" % n), n)
+
+
+func test_bosses_have_distinct_animated_sprites() -> void:
+	var names: Dictionary = {}
+	for region in range(1, 10):
+		var scene := load("res://scenes/main/boss_r%d.tscn" % region) as PackedScene
+		var arena = scene.instantiate()
+		var sprite_name: String = arena.boss_config.get("sprite_name", "type_guardian")
+		arena.free()
+		assert_false(names.has(sprite_name), sprite_name)
+		names[sprite_name] = true
+		var frames := Enemy._load_frames(sprite_name)
+		for animation in ["idle_down", "attack_down", "hit_down", "death_down"]:
+			assert_true(frames.has_animation(animation), sprite_name + ": " + animation)

@@ -667,3 +667,7 @@ PLAN §3 přepsán.
 ## D-089 – M9: přemapování hlavních kláves a gamepad · 2026-11-30 · přijato
 - Ovládání v hlavním menu a pauze mění první klávesu aktivních akcí. Nastavení je v `user://settings.json` a lze ho vrátit k výchozímu. Alternativní klávesy a mapování gamepadu zůstávají. Rozhraní upozorní na konflikt a Escape zůstává pro zavírání.
 - HUD a prolog zobrazují aktuální klávesu. Tlačítka páček gamepadu otevírají inventář a Strom Znalostí. Start ovládá pauzu a zavírání běžných herních oken. Fyzický gamepad čeká na ruční ověření.
+
+## D-090 – M9: vizuální rozlišení bossů a hudba lokací · 2026-11-30 · přijato
+- První boss si ponechává vzhled Strážce. Ostatních osm bossů prvního dějství dostává vlastní animovaný sprite odvozený od námětu souboje, generovaný v původním pixelovém stylu hry.
+- Hory a síň rady mají vlastní hudební smyčku. Kovárna Paměti a Dílna Nástrojů sdílejí motiv dílny. Všechny smyčky jsou generované stávajícím nástrojem projektu.

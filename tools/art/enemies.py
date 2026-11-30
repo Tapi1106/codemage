@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+from functools import partial
 
 from PIL import Image, ImageDraw
 
@@ -50,18 +51,19 @@ def slime(squash: float = 0.0, look: str = "lime", eyes: bool = True, mouth: boo
         for ex in (-4, 3):
             d.rectangle([cx + int(ex * k), ey, cx + int(ex * k) + int(1 * k), ey + int(2 * k)], fill=c("black"))
             img.putpixel((cx + int(ex * k), ey), c("white"))
-    if mouth:
+    if mouth and eyes:
         my = top + max(5, h // 2 + 2)
         d.rectangle([cx - int(3 * k), my, cx + int(2 * k), my + int(2 * k)], fill=c("black"))
         d.line([(cx - int(2 * k), my), (cx + int(1 * k), my)], fill=c("white"))
     return outline(img, "black")
 
 
-def slime_frames(look: str) -> list[list[Image.Image]]:
-    idle = [slime(0.0, look), slime(0.15, look)]
-    move = [slime(-0.2, look), slime(0.0, look), slime(0.3, look), slime(0.1, look)]
-    attack = [slime(0.4, look), slime(-0.4, look, mouth=True), slime(0.0, look, mouth=True)]
-    base = slime(0.0, look)
+def slime_frames(look: str, body_only: bool = False) -> list[list[Image.Image]]:
+    draw = partial(slime, eyes=not body_only)
+    idle = [draw(0.0, look), draw(0.15, look)]
+    move = [draw(-0.2, look), draw(0.0, look), draw(0.3, look), draw(0.1, look)]
+    attack = [draw(0.4, look), draw(-0.4, look, mouth=True), draw(0.0, look, mouth=True)]
+    base = draw(0.0, look)
     hit = [flash(base), recolor(base, {"lime": "red", "leaf": "wine", "cyan": "red", "sky": "wine", "orchid": "red", "violet": "wine"})]
     death = [slime(0.6, look, eyes=False), slime(1.0, look, eyes=False), slime(1.4, look, eyes=False), _pixels_burst(look)]
     return [idle, move, attack, hit, death]
@@ -188,7 +190,7 @@ def guardian_frames() -> list[list[Image.Image]]:
 
 
 # ---------------------------------------------------------------- vlk (z boku, 48×48)
-def wolf(step: int = 0, bite: bool = False, crouch: int = 0) -> Image.Image:
+def wolf(step: int = 0, bite: bool = False, crouch: int = 0, two_heads: bool = False) -> Image.Image:
     img = blank(64, 64)
     d = ScaledDraw(img, 4 / 3)
     fur, shade, light = "dusk", "slate", "ash"
@@ -202,6 +204,16 @@ def wolf(step: int = 0, bite: bool = False, crouch: int = 0) -> Image.Image:
     d.ellipse([9, y - 2, 38, y + 12], fill=c(fur))
     d.ellipse([12, y + 4, 36, y + 12], fill=c(light))
     d.polygon([(9, y + 2), (2, y - 4 + (step % 2)), (4, y + 6)], fill=c(fur))           # ocas
+    if two_heads:
+        # Zadní hlava je výš a má jantarové oko, aby oba profily zůstaly zřetelné.
+        d.polygon([(23, y - 3), (25, y - 13), (31, y - 17), (39, y - 15),
+                   (43, y - 10), (37, y - 7), (32, y + 2)], fill=c(shade))
+        d.polygon([(26, y - 12), (26, y - 21), (31, y - 16)], fill=c(fur))
+        d.polygon([(34, y - 16), (35, y - 22), (38, y - 16)], fill=c(shade))
+        d.polygon([(37, y - 12), (44, y - 11 + int(bite)), (38, y - 8)], fill=c(light))
+        d.rectangle([34, y - 13, 35, y - 12], fill=c("amber"))
+        if bite:
+            d.point((41, y - 10), fill=c("white"))
     # hlava
     hx = 36
     d.polygon([(hx - 4, y - 6), (hx + 6, y - 8), (hx + 10, y + 1), (hx + 2, y + 6), (hx - 4, y + 4)], fill=c(fur))
@@ -216,11 +228,12 @@ def wolf(step: int = 0, bite: bool = False, crouch: int = 0) -> Image.Image:
     return outline(img, "black")
 
 
-def wolf_frames() -> list[list[Image.Image]]:
-    base = wolf()
-    idle = [wolf(-1), wolf(-1, crouch=1)]
-    move = [wolf(0), wolf(1), wolf(0, crouch=1), wolf(1, crouch=1)]
-    attack = [wolf(-1, crouch=2), wolf(0, bite=True, crouch=-2), wolf(-1, bite=True)]
+def wolf_frames(two_heads: bool = False) -> list[list[Image.Image]]:
+    draw = partial(wolf, two_heads=two_heads)
+    base = draw()
+    idle = [draw(-1), draw(-1, crouch=1)]
+    move = [draw(0), draw(1), draw(0, crouch=1), draw(1, crouch=1)]
+    attack = [draw(-1, crouch=2), draw(0, bite=True, crouch=-2), draw(-1, bite=True)]
     hit = [flash(base), recolor(base, {"dusk": "red", "slate": "wine"})]
     death = []
     for k in range(3):
@@ -250,6 +263,69 @@ def golem_frames() -> list[list[Image.Image]]:
             new.append(g)
         out_rows.append(new)
     return out_rows
+
+
+GUARDIAN_VARIANTS = {
+    "avalanche_golem": ({"ash": "cyan", "dusk": "ocean", "mist": "ice", "amber": "white"}, "ice"),
+    "archivist": ({"ash": "bark", "dusk": "umber", "mist": "tan", "cyan": "cream", "amber": "gold"}, "paper"),
+    "dangling_shadow": ({"ash": "violet", "dusk": "plum", "mist": "orchid", "cyan": "pink", "amber": "cyan"}, "chain"),
+    "inheritance_knight": ({"ash": "denim", "dusk": "navy", "mist": "mist", "cyan": "white", "amber": "gold"}, "shield"),
+    "generic_mage": ({"ash": "orchid", "dusk": "violet", "mist": "pink", "cyan": "ice", "amber": "mint"}, "rune"),
+}
+
+
+def guardian_variant(name: str) -> list[list[Image.Image]]:
+    colors, emblem = GUARDIAN_VARIANTS[name]
+    rows = [[recolor(frame, colors) for frame in row] for row in guardian_frames()]
+    for row in rows[:3]:
+        for frame in row:
+            draw = ScaledDraw(frame, 1.5)
+            if emblem == "ice":
+                for x, height in ((18, 0), (24, 3), (43, 1)):
+                    draw.polygon([(x - 4, 11), (x, height), (x + 5, 11)], fill=c("ice"))
+                    draw.line([(x, height), (x + 2, 10)], fill=c("sky"))
+            elif emblem == "paper":
+                draw.rectangle([23, 33, 42, 48], fill=c("cream"))
+                for y in (36, 40, 44):
+                    draw.line([(26, y), (39, y)], fill=c("bark"))
+            elif emblem == "chain":
+                for i in range(5):
+                    x, y = 23 + i * 4, 46 - i * 3
+                    draw.rectangle([x, y, x + 4, y + 3], fill=c("cyan" if i != 2 else "night"))
+            elif emblem == "shield":
+                draw.polygon([(22, 32), (43, 32), (43, 45), (33, 52), (22, 45)], fill=c("gold"))
+                draw.polygon([(25, 35), (40, 35), (40, 43), (33, 48), (25, 43)], fill=c("navy"))
+                draw.line([(33, 38), (33, 45)], fill=c("white"))
+            else:
+                draw.polygon([(33, 29), (43, 40), (33, 51), (23, 40)], fill=c("plum"))
+                draw.line([(33, 32), (40, 40), (33, 48), (26, 40), (33, 32)], fill=c("mint"))
+                draw.rectangle([31, 38, 35, 42], fill=c("ice"))
+    return rows
+
+
+def hydra_frames() -> list[list[Image.Image]]:
+    rows = slime_frames("cyan", body_only=True)
+    heads = [slime(-0.1, look, mouth=True, size=16) for look in ("orchid", "cyan", "lime")]
+    for row in rows[:3]:
+        for index, frame in enumerate(row):
+            draw = ImageDraw.Draw(frame)
+            for i, head in enumerate(heads):
+                x = 3 + i * 13
+                y = 4 + (4 if i != 1 else 0) + (index % 2)
+                draw.polygon([(x + 5, y + 8), (x + 11, y + 8), (25 + i * 3, 31),
+                              (18 + i * 3, 31)], fill=c("teal"))
+                frame.alpha_composite(head, (x, y))
+    return rows
+
+
+def undefined_behavior_frames() -> list[list[Image.Image]]:
+    rows = [[recolor(frame, {"wine": "plum", "red": "violet", "yellow": "cyan"}) for frame in row] for row in bug_frames()]
+    for row in rows[:3]:
+        for index, frame in enumerate(row):
+            draw = ImageDraw.Draw(frame)
+            for x, y, width in [(4, 18, 7), (30, 25, 10), (7, 34, 9), (23, 15, 6)]:
+                draw.rectangle([x, y + index, x + width, y + index + 1], fill=c("pink" if index % 2 else "cyan"))
+    return rows
 
 
 def dummy(tilt: int = 0, hit: bool = False, fall: int = 0) -> Image.Image:
@@ -315,7 +391,14 @@ def build_all() -> list[str]:
     _write("wolf", wolf_frames(), 64)
     _write("golem", golem_frames(), 96)
     _write("dummy", dummy_frames(), 48)
-    return [f"sprites/enemies/{n}.png" for n in ("slime", "slime_blue", "bug", "type_guardian", "wolf", "golem", "dummy")]
+    _write("two_headed_wolf", wolf_frames(two_heads=True), 64)
+    _write("hydra", hydra_frames(), 48)
+    _write("undefined_behavior", undefined_behavior_frames(), 48)
+    for name in GUARDIAN_VARIANTS:
+        _write(name, guardian_variant(name), 96)
+    names = ("slime", "slime_blue", "bug", "type_guardian", "wolf", "golem", "dummy",
+             "two_headed_wolf", "hydra", "undefined_behavior", *GUARDIAN_VARIANTS)
+    return [f"sprites/enemies/{name}.png" for name in names]
 
 
 if __name__ == "__main__":
