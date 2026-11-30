@@ -149,6 +149,9 @@
     "r13_boss": [
       "move",
       "sanitizers"
+    ],
+    "r14_boss": [
+      "error_handling"
     ]
   },
   "concepts": [

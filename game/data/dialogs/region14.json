@@ -1,0 +1,86 @@
+{
+  "judge": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r14_main",
+      "cs": "Ticho v soudní síni. Jsem soudkyně Lex. Tady se nerozhoduje, jestli se něco pokazí – ale co se stane potom. Program, který na špatný vstup spadne, u mě neobstojí. Chceš se to naučit?",
+      "en": "Silence in court. I'm Judge Lex. Here we don't decide whether something goes wrong – but what happens next. A program that crashes on bad input doesn't stand before me. Will you learn?",
+      "choices": [
+        {
+          "cs": "Chci.",
+          "en": "I will.",
+          "action": "start_quest:r14_main",
+          "next": ""
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r14_main&!boss_ready:r14_boss",
+      "boss": "r14_boss",
+      "cs": "Soud ti děkuje. Ke zkoušce ještě potřebuješ ovládat: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The court thanks you. For the trial you still need to master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r14_main",
+      "cs": "Umíš chybu chytit, odmítnout i uklidit po ní. Teď zkouška: soudní kniha plná lidských chyb.",
+      "en": "You can catch an error, reject it and clean up after it. Now the trial: a court ledger full of human mistakes.",
+      "choices": [
+        {
+          "cs": "Ukaž knihu.",
+          "en": "Show the ledger.",
+          "action": "complete_quest:r14_main;start_quest:r14_boss;open_quest:r14_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r14_main",
+      "cs": "Zapisovatel, advokát a soudní sluha tě čekají. Podívej se do deníku (J).",
+      "en": "The recorder, advocate and bailiff are waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r14_boss",
+      "cs": "Kniha čeká v deníku (J). Každý řádek prověř – i ten prázdný.",
+      "en": "The ledger is in your journal (J). Check every line – even the empty one."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r14_boss",
+      "cs": "Rozsudek: tvůj program obstál. Za soudem je Dílna Nástrojů – tam tě naučí debugger, CMake a testy.",
+      "en": "Verdict: your program stands. Beyond the court lies the Tool Workshop – debugger, CMake and tests."
+    }
+  ],
+  "recorder": [
+    {
+      "id": "idle",
+      "if": "quest_done:r14_q03",
+      "cs": "Špatný zápis už mě neporazí – zapíšu „nic“ a jedu dál.",
+      "en": "A bad record no longer knocks me out – I write 'nothing' and carry on."
+    }
+  ],
+  "advocate": [
+    {
+      "id": "idle",
+      "if": "quest_done:r14_q02",
+      "cs": "Námitka zapsána – vlastním typem výjimky.",
+      "en": "Objection recorded – with its own exception type."
+    }
+  ],
+  "bailiff": [
+    {
+      "id": "idle",
+      "if": "quest_done:r14_q05",
+      "cs": "Spisy se zavírají samy a archiv se stěhuje bez kopií.",
+      "en": "Files close themselves and the archive moves without copies."
+    }
+  ]
+}

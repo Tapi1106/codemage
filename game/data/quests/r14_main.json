@@ -1,0 +1,29 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "talk",
+  "id": "r14_main",
+  "giver": "judge",
+  "main": true,
+  "requires": [
+    "r14_q01",
+    "r14_q02",
+    "r14_q03",
+    "r14_q04",
+    "r14_q05"
+  ],
+  "rewards": {
+    "xp": 330,
+    "gold": 165
+  },
+  "title_key": "quest.r14_main.title",
+  "story_key": "quest.r14_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

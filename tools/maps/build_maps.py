@@ -697,6 +697,9 @@ def memory_forge() -> None:
     for (x, z, kind) in [(8, 6, "F"), (31, 6, "F"), (8, 23, "J"), (31, 23, "H")]:
         g.building(x, z, kind)
     g.building(20, 24, "K", 4)                  # dílna mistra
+    g.line(23, 27, 37, 27, "c", 1)
+    g.set(37, 28, "c")
+    g.set(37, 29, "P")                          # na Soud Výjimek (po zkoušce Kovárny)
     g.scatter("r", 14, rnd, "s", (2, 2, 37, 28))
     g.scatter("X", 6, rnd, "s", (2, 2, 37, 28))
     for (x, z) in [(14, 4), (25, 4), (14, 12), (25, 12), (14, 20), (25, 20)]:
@@ -709,6 +712,37 @@ def memory_forge() -> None:
     for (x, z) in [(30, 13), (9, 13)]:
         g.set(x, z, "j")
     g.save("memory_forge.txt")
+
+
+def court() -> None:
+    """2. dějství – Soud Výjimek: soudní budova (keep) na kopci, nádvoří se sloupy, lavice pro svědky, prapory."""
+    rnd = random.Random(14)
+    g = Grid(40, 30, ".")
+    g.scatter(",", 80, rnd, ".")
+    g.rect(18, 0, 21, 22, "c")                  # cesta od Kovárny nahoru k soudu
+    g.set(20, 0, "P")                           # zpět do Kovárny Paměti
+    g.set(20, 2, "@")
+    g.rect(10, 12, 29, 21, "s")                 # nádvoří
+    g.building(20, 24, "K", 5)                  # soudní budova
+    for x in (11, 15, 24, 28):
+        for z in (13, 20):
+            g.set(x, z, "I")
+    for (x, z) in [(13, 16), (14, 16), (25, 16), (26, 16)]:
+        g.set(x, z, "n")
+    for (x, z) in [(17, 12), (22, 12), (17, 21), (22, 21)]:
+        g.set(x, z, "f")
+    g.set(23, 10, "]")
+    for (x, z, kind) in [(5, 6, "H"), (34, 6, "J"), (5, 25, "J"), (34, 25, "H")]:
+        g.building(x, z, kind)
+    g.scatter("T", 14, rnd, ".,", (0, 0, 39, 29))
+    for (x, z) in [(17, 4), (22, 4), (17, 9), (22, 9)]:
+        g.set(x, z, "l")
+    # soudkyně, zapisovatel, advokát, soudní sluha (znaky ĉ ĝ ĥ ĵ)
+    for (x, z, ch) in [(20, 19, "ĉ"), (13, 14, "ĝ"), (26, 14, "ĥ"), (16, 18, "ĵ")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(3, 15, "$"), (36, 15, "%")]:
+        g.set(x, z, ch)
+    g.save("court.txt")
 
 
 if __name__ == "__main__":
@@ -737,3 +771,4 @@ if __name__ == "__main__":
     headers_city()
     warehouses()
     memory_forge()
+    court()

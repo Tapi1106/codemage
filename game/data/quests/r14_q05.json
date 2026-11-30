@@ -1,0 +1,46 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "id": "r14_q05",
+  "giver": "bailiff",
+  "concepts": [
+    "error_handling",
+    "move"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nint kopii = 0;\n\nstruct Spis {\n    std::string text;\n    explicit Spis(std::string t) : text(std::move(t)) {}\n    Spis(const Spis& o) : text(o.text) { kopii++; }\n    Spis(Spis&& o) : text(std::move(o.text)) {}   // přesun – ale bez slibu noexcept\n    Spis& operator=(const Spis& o) { text = o.text; kopii++; return *this; }\n    Spis& operator=(Spis&& o) { text = std::move(o.text); return *this; }\n};\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<Spis> archiv;\n    for (int i = 0; i < n; i++) {\n        archiv.emplace_back(\"spis\" + std::to_string(i));\n    }\n    std::size_t znaku = 0;\n    for (const Spis& s : archiv) znaku += s.text.size();\n    std::cout << archiv.size() << \" \" << znaku << \" kopii:\" << kopii << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "10\n",
+      "expect_output": "10 50 kopii:0\n",
+      "visible": true
+    },
+    {
+      "input": "1000\n",
+      "expect_output": "1000 6890 kopii:0\n",
+      "visible": false,
+      "category": "velký archiv"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28
+  },
+  "prerequisites": [
+    "r14_q04"
+  ],
+  "solution": "#include <iostream>\n#include <string>\n#include <utility>\n#include <vector>\n\nint kopii = 0;\n\nstruct Spis {\n    std::string text;\n    explicit Spis(std::string t) : text(std::move(t)) {}\n    Spis(const Spis& o) : text(o.text) { kopii++; }\n    Spis(Spis&& o) noexcept : text(std::move(o.text)) {}   // noexcept: vector smí při růstu přesouvat\n    Spis& operator=(const Spis& o) { text = o.text; kopii++; return *this; }\n    Spis& operator=(Spis&& o) noexcept { text = std::move(o.text); return *this; }\n};\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<Spis> archiv;\n    for (int i = 0; i < n; i++) {\n        archiv.emplace_back(\"spis\" + std::to_string(i));\n    }\n    std::size_t znaku = 0;\n    for (const Spis& s : archiv) znaku += s.text.size();\n    std::cout << archiv.size() << \" \" << znaku << \" kopii:\" << kopii << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r14_q05.title",
+  "story_key": "quest.r14_q05.story",
+  "hints": [
+    "hint.r14_q05.1",
+    "hint.r14_q05.2",
+    "hint.r14_q05.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

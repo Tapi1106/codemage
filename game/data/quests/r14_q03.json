@@ -1,0 +1,52 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "id": "r14_q03",
+  "giver": "recorder",
+  "concepts": [
+    "optional",
+    "error_handling"
+  ],
+  "starter_code": "#include <iostream>\n#include <optional>\n#include <string>\n\n// Vrať číslo, nebo std::nullopt, když s není celé číslo (ani \"4x\", ani \"abc\").\nstd::optional<int> precti(const std::string& s) {\n    return std::stoi(s);   // TODO: tohle u \"abc\" vyhodí výjimku a \"4x\" přečte jako 4\n}\n\nint main() {\n    std::string s;\n    int soucet = 0;\n    int spatnych = 0;\n    while (std::cin >> s) {\n        std::optional<int> v = precti(s);\n        if (v) {\n            soucet += *v;\n        } else {\n            spatnych++;\n        }\n    }\n    std::cout << soucet << \" \" << spatnych << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "12 abc 30 4x -5\n",
+      "expect_output": "37 2\n",
+      "visible": true
+    },
+    {
+      "input": "1e3 99999999999 +\n",
+      "expect_output": "0 3\n",
+      "visible": false,
+      "category": "záludné zápisy"
+    },
+    {
+      "input": "",
+      "expect_output": "0 0\n",
+      "visible": false,
+      "category": "prázdný vstup"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 28
+  },
+  "prerequisites": [
+    "r14_q01"
+  ],
+  "solution": "#include <iostream>\n#include <optional>\n#include <string>\n\n// Vrať číslo, nebo std::nullopt, když s není celé číslo (ani \"4x\", ani \"abc\").\nstd::optional<int> precti(const std::string& s) {\n    try {\n        std::size_t pouzito = 0;\n        int v = std::stoi(s, &pouzito);\n        if (pouzito != s.size()) return std::nullopt;   // za číslem něco zbylo\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nint main() {\n    std::string s;\n    int soucet = 0;\n    int spatnych = 0;\n    while (std::cin >> s) {\n        std::optional<int> v = precti(s);\n        if (v) {\n            soucet += *v;\n        } else {\n            spatnych++;\n        }\n    }\n    std::cout << soucet << \" \" << spatnych << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r14_q03.title",
+  "story_key": "quest.r14_q03.story",
+  "hints": [
+    "hint.r14_q03.1",
+    "hint.r14_q03.2",
+    "hint.r14_q03.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

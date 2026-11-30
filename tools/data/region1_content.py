@@ -717,8 +717,8 @@ DIALOGS = {
 
 
 def main() -> None:
-    import region2_content, region3_content, region4_content, region5_content, region6_content, region7_content, region8_content, region9_content, region10_content, region11_content, region12_content, region13_content   # regiony M8; sdílí quest() a tr()
-    regions = [(2, region2_content), (3, region3_content), (4, region4_content), (5, region5_content), (6, region6_content), (7, region7_content), (8, region8_content), (9, region9_content), (10, region10_content), (11, region11_content), (12, region12_content), (13, region13_content)]
+    import region2_content, region3_content, region4_content, region5_content, region6_content, region7_content, region8_content, region9_content, region10_content, region11_content, region12_content, region13_content, region14_content   # regiony M8; sdílí quest() a tr()
+    regions = [(2, region2_content), (3, region3_content), (4, region4_content), (5, region5_content), (6, region6_content), (7, region7_content), (8, region8_content), (9, region9_content), (10, region10_content), (11, region11_content), (12, region12_content), (13, region13_content), (14, region14_content)]
     built = {n: mod.build(quest, tr) for n, mod in regions}
     extra_quests = [q for n, _ in regions for q in built[n]["quests"]]
     qdir = GAME / "data" / "quests"

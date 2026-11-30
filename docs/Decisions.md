@@ -611,3 +611,10 @@ PLAN §3 přepsán.
 - `tools/data/region13_content.py` (ve Stromu Znalostí „12“, ve hře region 13): RAII, unique_ptr, shared_ptr/weak_ptr, pravidlo 0/3/5, move sémantika; zkouška: správa zdrojů bez úniku. Mapa `memory_forge.txt`, postavy ŧ ŋ đ ħ, cesta ze Skladů STL po jejich zkoušce.
 - Oprava D-078 (CI selhalo na Linuxu i Windows): fronta v r12_q03 držela `int` a `vector::erase(begin())` je jen memmove, takže pomalé řešení prošlo výkonovým testem. Nově fronta jmen (`std::string`), 100 000 příchodů a 100 000 výdejů – pomalé řešení trvá desítky sekund, `deque` setiny.
 - Rozhodnuto bez Daniela – ke kontrole: sanitizer jen jako doplněk (na Windows se nevyžaduje), aby šlo hru dohrát na obou OS; akceptační „program bez úniků“ na Windows ověřují testy výstupu a omezení kódu.
+
+## D-080 – M12 část 1: Soud Výjimek · 2026-11-30 · přijato
+- `tools/data/region14_content.py` (ve Stromu Znalostí „13“, ve hře region 14), questy typu `native`: nezachycená výjimka z `std::stoi` ukončí program (zachyť `invalid_argument` i `out_of_range`), vlastní výjimka z `std::runtime_error`, `std::optional` místo výjimky (včetně pasti `stoi("4x") == 4` → kontrola počtu přečtených znaků), RAII při výjimce (počítadlo otevřených spisů), `noexcept` u přesunu (bez něj `std::vector` při růstu kopíruje – počítadlo kopií). Zkouška: soudní kniha, která nespadne na žádný vstup (překlepy, chybějící slova, obří i záporná čísla, prázdné řádky).
+- Kodex `error_handling` (výjimky vs. optional, `std::expected` z C++23 jen zmínka, noexcept). Boss vyžaduje pojem `error_handling` (4 questy).
+- Mapa `court.txt` (soudní budova na kopci, nádvoří se sloupy a lavicemi), postavy soudkyně Lex, zapisovatel, advokát, soudní sluha (znaky ĉ ĝ ĥ ĵ). Z Kovárny Paměti vede cesta po její zkoušce; příznak `court_done`.
+- Rozhodnuto bez Daniela – ke kontrole: `std::expected` jen v Kodexu (GCC 12+/MSVC 2022 ho mají, ale starší MinGW ne – hra nesmí vyžadovat C++23); výstupy questů nezávisí na strategii růstu vectoru (vypisuje se jen počet kopií, který je s noexcept vždy 0).
+

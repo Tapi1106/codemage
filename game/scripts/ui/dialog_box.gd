@@ -28,7 +28,8 @@ const NPC_NAMES := {"elder": ["Stařešina", "Elder"], "villager": ["Vesničanka
 	"bridgekeeper": ["Mostař", "Bridgekeeper"], "surveyor": ["Zeměměřička", "Surveyor"],
 	"quartermaster": ["Správkyně skladů Mira", "Quartermaster Mira"], "clerk": ["Písař skladu", "Clerk"], "dispatcher": ["Výdejčí", "Dispatcher"],
 	"accountant": ["Účetní", "Accountant"],
-	"memsmith": ["Mistr kovář Brok", "Master smith Brok"], "melter": ["Tavič", "Melter"], "jeweler": ["Klenotnice", "Jeweler"], "assayer": ["Zkoušeč", "Assayer"]}
+	"memsmith": ["Mistr kovář Brok", "Master smith Brok"], "melter": ["Tavič", "Melter"], "jeweler": ["Klenotnice", "Jeweler"], "assayer": ["Zkoušeč", "Assayer"],
+	"judge": ["Soudkyně Lex", "Judge Lex"], "recorder": ["Zapisovatel", "Recorder"], "advocate": ["Advokát", "Advocate"], "bailiff": ["Soudní sluha", "Bailiff"]}
 
 var npc := ""
 var sprite_name := ""

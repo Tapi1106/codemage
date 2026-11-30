@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "id": "r14_q04",
+  "giver": "bailiff",
+  "concepts": [
+    "raii",
+    "error_handling",
+    "exceptions"
+  ],
+  "starter_code": "#include <iostream>\n#include <stdexcept>\n\nint otevrenych = 0;   // kolik spisů je právě otevřených\n\nvoid otevri() { otevrenych++; }\nvoid zavri() { otevrenych--; }\n\nint zpracuj(int spis) {\n    otevri();\n    if (spis < 0) throw std::invalid_argument(\"zaporny spis\");   // zavri() se pak nezavolá!\n    int vysledek = spis * 2;\n    zavri();\n    return vysledek;\n}\n\nint main() {\n    int x;\n    int soucet = 0;\n    int chyb = 0;\n    while (std::cin >> x) {\n        try {\n            soucet += zpracuj(x);\n        } catch (const std::invalid_argument&) {\n            chyb++;\n        }\n    }\n    std::cout << soucet << \" \" << chyb << \" otevreno:\" << otevrenych << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "1 -2 3 -4\n",
+      "expect_output": "8 2 otevreno:0\n",
+      "visible": true
+    },
+    {
+      "input": "-1 -1 -1\n",
+      "expect_output": "0 3 otevreno:0\n",
+      "visible": false,
+      "category": "samé chyby"
+    }
+  ],
+  "rewards": {
+    "xp": 65,
+    "gold": 30,
+    "items": [
+      {
+        "slot": "boots",
+        "tier": "epic"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r14_q02"
+  ],
+  "solution": "#include <iostream>\n#include <stdexcept>\n\nint otevrenych = 0;   // kolik spisů je právě otevřených\n\nclass OtevrenySpis {   // RAII: konstruktor otevře, destruktor zavře – i když letí výjimka\npublic:\n    OtevrenySpis() { otevrenych++; }\n    ~OtevrenySpis() { otevrenych--; }\n    OtevrenySpis(const OtevrenySpis&) = delete;\n    OtevrenySpis& operator=(const OtevrenySpis&) = delete;\n};\n\nint zpracuj(int spis) {\n    OtevrenySpis s;\n    if (spis < 0) throw std::invalid_argument(\"zaporny spis\");\n    return spis * 2;\n}\n\nint main() {\n    int x;\n    int soucet = 0;\n    int chyb = 0;\n    while (std::cin >> x) {\n        try {\n            soucet += zpracuj(x);\n        } catch (const std::invalid_argument&) {\n            chyb++;\n        }\n    }\n    std::cout << soucet << \" \" << chyb << \" otevreno:\" << otevrenych << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r14_q04.title",
+  "story_key": "quest.r14_q04.story",
+  "hints": [
+    "hint.r14_q04.1",
+    "hint.r14_q04.2",
+    "hint.r14_q04.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

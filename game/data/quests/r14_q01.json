@@ -1,0 +1,53 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "id": "r14_q01",
+  "giver": "recorder",
+  "concepts": [
+    "exceptions",
+    "error_handling"
+  ],
+  "starter_code": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string radek;\n    int soucet = 0;\n    int zamitnuto = 0;\n    while (std::getline(std::cin, radek)) {\n        soucet += std::stoi(radek);   // \"abc\" vyhodí std::invalid_argument – a program spadne\n    }\n    std::cout << soucet << \" \" << zamitnuto << \"\\n\";\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "10\n20\nabc\n5\n",
+      "expect_output": "35 1\n",
+      "visible": true
+    },
+    {
+      "input": "99999999999\n1\n",
+      "expect_output": "1 1\n",
+      "visible": false,
+      "category": "obří číslo (out_of_range)"
+    },
+    {
+      "input": "7\n",
+      "expect_output": "7 0\n",
+      "visible": false,
+      "category": "bez chyb"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "unlocks": [
+      "codex:error_handling"
+    ]
+  },
+  "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string radek;\n    int soucet = 0;\n    int zamitnuto = 0;\n    while (std::getline(std::cin, radek)) {\n        try {\n            soucet += std::stoi(radek);\n        } catch (const std::exception&) {   // invalid_argument i out_of_range\n            zamitnuto++;\n        }\n    }\n    std::cout << soucet << \" \" << zamitnuto << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r14_q01.title",
+  "story_key": "quest.r14_q01.story",
+  "hints": [
+    "hint.r14_q01.1",
+    "hint.r14_q01.2",
+    "hint.r14_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

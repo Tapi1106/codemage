@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "error_handling",
+      "title_key": "codex.error_handling.title",
+      "text_key": "codex.error_handling.text",
+      "example": "std::optional<int> precti(const std::string& s) {\n    try {\n        std::size_t pouzito = 0;\n        int v = std::stoi(s, &pouzito);\n        if (pouzito != s.size()) return std::nullopt;\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}",
+      "mistake_key": "codex.error_handling.mistake",
+      "quests": [
+        "r14_q01",
+        "r14_q03",
+        "r14_q04",
+        "r14_q05",
+        "r14_boss"
+      ],
+      "note_key": "codex.error_handling.note"
+    }
+  ]
+}

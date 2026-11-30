@@ -1,0 +1,70 @@
+{
+  "phase": 8,
+  "region": 14,
+  "type": "native",
+  "id": "r14_boss",
+  "giver": "judge",
+  "main": true,
+  "concepts": [
+    "error_handling",
+    "optional",
+    "exceptions"
+  ],
+  "starter_code": "#include <iostream>\n#include <map>\n#include <sstream>\n#include <string>\n\n// Soudní kniha – každý řádek vstupu je jeden zápis:\n//   pokuta <jmeno> <castka>   – jmeno dluží o castka víc\n//   platba <jmeno> <castka>   – jmeno zaplatil castka\n// castka je celé číslo 1 až 1000000 (nic za ním, žádné \"12abc\", \"1e5\" ani obří čísla).\n// Cokoli jiného (neznámý příkaz, chybějící nebo přebývající slovo, špatná částka) zamítni a počítej.\n// Prázdné řádky přeskoč. Program nesmí spadnout na žádný vstup.\n// Výstup: pro každé jméno z platných zápisů (abecedně) \"<jmeno> <dluh>\", nakonec \"zamitnuto: <N>\".\n\nint main() {\n    return 0;\n}\n",
+  "tests": [
+    {
+      "input": "pokuta ada 100\nplatba ada 30\npokuta bob 5\n",
+      "expect_output": "ada 70\nbob 5\nzamitnuto: 0\n",
+      "visible": true
+    },
+    {
+      "input": "pokuta ada abc\nplatba bob\nzaloba cyril 10\npokuta dan 12abc\npokuta eva 3 navic\npokuta fik 1e5\n",
+      "expect_output": "zamitnuto: 6\n",
+      "visible": true
+    },
+    {
+      "input": "pokuta ada 0\npokuta ada 1000001\npokuta ada 99999999999999999999\npokuta ada -5\npokuta ada 1000000\n",
+      "expect_output": "ada 1000000\nzamitnuto: 4\n",
+      "visible": true
+    },
+    {
+      "input": "\nplatba zoe 10\n\n   \npokuta adam 2\n",
+      "expect_output": "adam 2\nzoe -10\nzamitnuto: 0\n",
+      "visible": false,
+      "category": "prázdné řádky a přeplatek"
+    },
+    {
+      "input": "",
+      "expect_output": "zamitnuto: 0\n",
+      "visible": false,
+      "category": "prázdná kniha"
+    }
+  ],
+  "rewards": {
+    "xp": 560,
+    "gold": 285,
+    "unlocks": [
+      "flag:court_done"
+    ],
+    "items": [
+      {
+        "slot": "armor",
+        "tier": "epic"
+      }
+    ]
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r14_q05",
+    "r14_q03"
+  ],
+  "solution": "#include <iostream>\n#include <map>\n#include <optional>\n#include <sstream>\n#include <string>\n\nstd::optional<long long> castka(const std::string& s) {\n    try {\n        std::size_t pouzito = 0;\n        long long v = std::stoll(s, &pouzito);\n        if (pouzito != s.size() || v < 1 || v > 1000000) return std::nullopt;\n        return v;\n    } catch (const std::exception&) {\n        return std::nullopt;\n    }\n}\n\nint main() {\n    std::map<std::string, long long> dluh;\n    int zamitnuto = 0;\n    std::string radek;\n    while (std::getline(std::cin, radek)) {\n        std::istringstream in(radek);\n        std::string prikaz, jmeno, cislo, navic;\n        if (!(in >> prikaz)) continue;   // prázdný řádek\n        if (!(in >> jmeno >> cislo) || (in >> navic)) {\n            zamitnuto++;\n            continue;\n        }\n        std::optional<long long> c = castka(cislo);\n        if (!c || (prikaz != \"pokuta\" && prikaz != \"platba\")) {\n            zamitnuto++;\n            continue;\n        }\n        dluh[jmeno] += prikaz == \"pokuta\" ? *c : -*c;\n    }\n    for (const auto& [jmeno, d] : dluh) std::cout << jmeno << \" \" << d << \"\\n\";\n    std::cout << \"zamitnuto: \" << zamitnuto << \"\\n\";\n    return 0;\n}\n",
+  "title_key": "quest.r14_boss.title",
+  "story_key": "quest.r14_boss.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {}
+}
