@@ -1,0 +1,75 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q09",
+  "type": "write_function",
+  "giver": "pass_guard",
+  "concepts": [
+    "nested_loops",
+    "algorithms_basic"
+  ],
+  "signature": "int schody(int n)",
+  "entry": "schody",
+  "starter_code": "int schody(int n) {\n    // schodiště: 1. řada má 1 kámen, 2. řada 2 kameny, … n-tá řada n kamenů\n    // spočítej kameny dvěma vnořenými cykly (řada, kámen v řadě)\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 5000
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 15,
+      "visible": false,
+      "category": "pět řad"
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádné schody"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r3_q08"
+  ],
+  "solution": "int schody(int n) {\n    int kameny = 0;\n    for (int rada = 1; rada <= n; rada++) {\n        for (int k = 1; k <= rada; k++) {\n            kameny++;\n        }\n    }\n    return kameny;\n}\n",
+  "title_key": "quest.r3_q09.title",
+  "story_key": "quest.r3_q09.story",
+  "hints": [
+    "hint.r3_q09.1",
+    "hint.r3_q09.2",
+    "hint.r3_q09.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

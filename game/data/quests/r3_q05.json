@@ -1,0 +1,78 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q05",
+  "type": "write_function",
+  "giver": "shepherd",
+  "concepts": [
+    "loops",
+    "algorithms_basic"
+  ],
+  "signature": "int zimy(int ovce)",
+  "entry": "zimy",
+  "starter_code": "int zimy(int ovce) {\n    // každou zimu se stádo zdvojnásobí; za kolik zim bude aspoň 100 ovcí?\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 2000
+  },
+  "tests": [
+    {
+      "args": [
+        25
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        60
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        100
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "už je jich 100"
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 7,
+      "visible": false,
+      "category": "jediná ovce"
+    },
+    {
+      "args": [
+        99
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "těsně pod"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25
+  },
+  "stars": {
+    "statements_le": 6,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r3_q04"
+  ],
+  "solution": "int zimy(int ovce) {\n    int zim = 0;\n    while (ovce < 100) {\n        ovce *= 2;\n        zim++;\n    }\n    return zim;\n}\n",
+  "title_key": "quest.r3_q05.title",
+  "story_key": "quest.r3_q05.story",
+  "hints": [
+    "hint.r3_q05.1",
+    "hint.r3_q05.2",
+    "hint.r3_q05.3"
+  ],
+  "features_required": []
+}

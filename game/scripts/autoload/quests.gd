@@ -240,7 +240,7 @@ func evaluate_hack(q: Dictionary, code: String) -> Dictionary:
 	if out.changes > int(q.hack_points):
 		out.violations.append("moc úprav: %d / %d Hack Points" % [out.changes, int(q.hack_points)])
 	var rt := CppLiteRuntime.new()
-	var c: Dictionary = rt.compile(code, {"phase": GameState.language_phase}, GameState.language)
+	var c: Dictionary = rt.compile(code, flags_for(q), GameState.language)   # fáze questu (r3: cykly)
 	out.compile_errors = c.diagnostics.filter(func(d): return d.severity == "error")
 	if not c.ok:
 		return out

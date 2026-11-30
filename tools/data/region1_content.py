@@ -717,12 +717,14 @@ DIALOGS = {
 
 
 def main() -> None:
-    import region2_content as r2   # Region 2 – Les Podmínek (M8); sdílí quest() a tr()
-    region2 = r2.build(quest, tr)
+    import region2_content, region3_content   # regiony M8; sdílí quest() a tr()
+    regions = [(2, region2_content), (3, region3_content)]
+    built = {n: mod.build(quest, tr) for n, mod in regions}
+    extra_quests = [q for n, _ in regions for q in built[n]["quests"]]
     qdir = GAME / "data" / "quests"
     for old in qdir.glob("*.json"):
         old.unlink()
-    for q in QUESTS + region2["quests"]:
+    for q in QUESTS + extra_quests:
         (qdir / f"{q['id']}.json").write_text(json.dumps(q, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     entries = []
     for cid, title, text, example, mistake, quests in CODEX:
@@ -740,22 +742,26 @@ def main() -> None:
         if e.get("note") and e["note"][0]:
             d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
         entries.append(d)
-    entries2 = []
-    for e in region2["codex"]:
-        cid = e["id"]
-        d = {"id": cid, "title_key": tr(f"codex.{cid}.title", *e["title"]), "text_key": tr(f"codex.{cid}.text", *e["text"]),
-             "example": e["example"], "mistake_key": tr(f"codex.{cid}.mistake", *e["mistake"]),
-             "quests": [q["id"] for q in region2["quests"] if cid in q.get("concepts", [])]}
-        if e.get("note") and e["note"][0]:
-            d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
-        entries2.append(d)
     cdir = GAME / "data" / "codex"
-    (cdir / "region2.json").write_text(json.dumps({"entries": entries2}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    (GAME / "data" / "dialogs" / "region2.json").write_text(json.dumps(region2["dialogs"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     bdir = GAME / "data" / "boss_spells"
-    for sid, spell in r2.BOSS_SPELLS.items():
-        (bdir / f"{sid}.cpp").write_text(spell["cpp"], encoding="utf-8", newline="\n")
-        (bdir / f"{sid}.json").write_text(json.dumps(spell["json"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    extra_entries = 0
+    for n, mod in regions:
+        region = built[n]
+        entries_n = []
+        for e in region["codex"]:
+            cid = e["id"]
+            d = {"id": cid, "title_key": tr(f"codex.{cid}.title", *e["title"]), "text_key": tr(f"codex.{cid}.text", *e["text"]),
+                 "example": e["example"], "mistake_key": tr(f"codex.{cid}.mistake", *e["mistake"]),
+                 "quests": [q["id"] for q in region["quests"] if cid in q.get("concepts", [])]}
+            if e.get("note") and e["note"][0]:
+                d["note_key"] = tr(f"codex.{cid}.note", *e["note"])
+            entries_n.append(d)
+        extra_entries += len(entries_n)
+        (cdir / f"region{n}.json").write_text(json.dumps({"entries": entries_n}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        (GAME / "data" / "dialogs" / f"region{n}.json").write_text(json.dumps(region["dialogs"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        for sid, spell in mod.BOSS_SPELLS.items():
+            (bdir / f"{sid}.cpp").write_text(spell["cpp"], encoding="utf-8", newline="\n")
+            (bdir / f"{sid}.json").write_text(json.dumps(spell["json"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (cdir / "region1.json").write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (GAME / "data" / "dialogs" / "region1.json").write_text(json.dumps(DIALOGS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     for name, prefix in (("quests.csv", ("quest.", "hint.")), ("codex.csv", ("codex.",))):
@@ -765,7 +771,7 @@ def main() -> None:
             for row in STRINGS:
                 if row[0].startswith(prefix):
                     w.writerow(row)
-    print(len(QUESTS) + len(region2["quests"]), "questů,", len(entries) + len(entries2), "záznamů Kodexu,", len(STRINGS), "textů")
+    print(len(QUESTS) + len(extra_quests), "questů,", len(entries) + extra_entries, "záznamů Kodexu,", len(STRINGS), "textů")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,108 @@
+{
+  "sage": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r3_main",
+      "cs": "Vítej ve Smyčkových horách. Jsem Orm. Tady se kouzla učí opakovat – a kdo se v opakování splete, toho zasype Lavinový Golem. Chceš se to naučit?",
+      "en": "Welcome to the Loop Mountains. I am Orm. Here spells learn to repeat – and whoever gets repetition wrong is buried by the Avalanche Golem. Do you want to learn?",
+      "choices": [
+        {
+          "cs": "Chci.",
+          "en": "I do.",
+          "action": "start_quest:r3_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Ukážu ti for a while. Pak pomoz horníkovi u dolu, pastevkyni v táboře, staviteli mostů a strážci průsmyku nahoře. Úkoly máš v deníku (J).",
+      "en": "I'll show you for and while. Then help the miner, the shepherdess, the bridge builder and the pass guard. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r3_d1;open_quest:r3_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r3_main&!boss_ready:r3_boss",
+      "boss": "r3_boss",
+      "cs": "Hory ti děkují. Golem ale nečeká na ty, kdo počítají o jedno kolo vedle. Procvič si ještě: {missing}. Strom Znalostí (K) ti ukáže víc.",
+      "en": "The mountains thank you. But the Golem won't wait for those who are one round off. Practise: {missing}. The Tree of Knowledge (K) shows more."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r3_main",
+      "cs": "Jsi připraven. Golem čeká na vrcholu nad průsmykem. Jeho laviny jsou cykly – zastav je, nebo je zacykli (F), a pak udeř.",
+      "en": "You are ready. The Golem waits on the summit above the pass. Its avalanches are loops – stop them or make them endless (F), then strike.",
+      "choices": [
+        {
+          "cs": "Vyrazím.",
+          "en": "I'll go.",
+          "action": "complete_quest:r3_main;start_quest:r3_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r3_main",
+      "cs": "Lidé v horách ještě čekají. Podívej se do deníku (J).",
+      "en": "The mountain folk are still waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r3_boss",
+      "cs": "Vrchol je nahoře nad průsmykem. Cyklus, který neproběhne, nikoho nezraní.",
+      "en": "The summit is above the pass. A loop that never runs hurts nobody."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r3_boss",
+      "cs": "Hory jsou klidné. Za nimi leží Město Funkcí – tam se kouzla učí skládat z menších kouzel.",
+      "en": "The mountains are calm. Beyond lies the City of Functions – there spells are built from smaller spells."
+    }
+  ],
+  "miner": [
+    {
+      "id": "idle",
+      "if": "quest_done:r3_q03",
+      "cs": "Štola drží a vozík je spočítaný. Zdar, mágu!",
+      "en": "The tunnel holds and the cart is counted. Good luck, mage!"
+    }
+  ],
+  "shepherd": [
+    {
+      "id": "idle",
+      "if": "quest_done:r3_q05",
+      "cs": "Stádo došlo do údolí a na jaře ho bude dvakrát tolik.",
+      "en": "The herd reached the valley, and in spring there will be twice as many."
+    }
+  ],
+  "builder": [
+    {
+      "id": "idle",
+      "if": "quest_done:r3_q07",
+      "cs": "Most stojí a prasklá prkna jsem vyhodil.",
+      "en": "The bridge stands and I threw out the cracked planks."
+    }
+  ],
+  "pass_guard": [
+    {
+      "id": "idle",
+      "if": "quest_done:r3_q11",
+      "cs": "Schody jsou hotové a mapa sedí. Průsmyk je volný.",
+      "en": "The stairs are built and the map fits. The pass is open."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r3_otresy",
+  "name": "Otřesy",
+  "source": "r3_otresy.cpp",
+  "entry": "otresy",
+  "phase": 3,
+  "time_limit": 18,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.4,
+    "element": 3,
+    "scale": 2.2
+  },
+  "hint": "3 × 3 kola po 3 poškození. Vnitřní cyklus můžeš změnit – co když nikdy neproběhne?",
+  "codex": "nested_loops"
+}

@@ -1,0 +1,50 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q08",
+  "type": "predict_output",
+  "giver": "pass_guard",
+  "concepts": [
+    "nested_loops",
+    "loops"
+  ],
+  "code": "void hlidky() {\n    int pocet = 0;\n    for (int vez = 0; vez < 3; vez++) {\n        for (int straz = 0; straz < 2; straz++) {\n            pocet++;\n        }\n    }\n    print(pocet);\n}\n",
+  "entry": "hlidky",
+  "choices": [
+    "5",
+    "6",
+    "3",
+    "2"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "6\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:nested_loops"
+    ]
+  },
+  "prerequisites": [
+    "r3_q01"
+  ],
+  "solution": "6",
+  "title_key": "quest.r3_q08.title",
+  "story_key": "quest.r3_q08.story",
+  "hints": [
+    "hint.r3_q08.1",
+    "hint.r3_q08.2",
+    "hint.r3_q08.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,6 +1,6 @@
 # CurrentState
 
-**Milník:** M8 rozpracováno – Region 2 „Les Podmínek“ hotový (D-064). M7b dokončeno (D-045–D-062).
+**Milník:** M8 rozpracováno – Region 2 „Les Podmínek“ (D-064) a Region 3 „Smyčkové hory“ (D-065) hotové. M7b dokončeno (D-045–D-062).
 
 M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std::cout/cin/endl`, `long long`) , 2 (D-037: vlastní `enum class`), 3 (D-038: vlastní `namespace`), 4 (D-039: pole, `std::vector`, range-for), 5 (D-040: metody `std::string`, iterátory, `std::array`), 6 (D-041: `new/delete`) a 7 (D-042: chytré ukazatele, RAII).
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
@@ -27,7 +27,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-061:** std::optional, explicit operator bool. Testy cpplite 404/404, GUT 160/160. **M7b je hotové.**
 - **CI:** repo je veřejné (D-063), CI bez limitu minut; D-062 (oprava zásobníku na Windows) celé zelené.
 - **D-064:** Region 2 „Les Podmínek“ – 15 questů, 5 postav, boss Dvouhlavý Vlk. Testy cpplite 404/404, GUT 163/163.
-- **Další krok:** M8 Region 3 „Smyčkové hory“ (for, while, break/continue, off-by-one; boss Lavinový Golem) – nová mapa a scéna, brána z lesa po r2_boss. Vzor: `tools/data/region2_content.py`.
+- **D-065:** Region 3 „Smyčkové hory“ – 14 questů, 5 postav, boss Lavinový Golem. Testy cpplite 404/404, GUT 166/166.
+- **Další krok:** M8 Region 4 „Knihovna Funkcí“ (funkce, parametry, reference, přetěžování, rekurze, const; boss Archivář) – nová mapa a scéna, brána z hor po r3_boss. Vzor: `tools/data/region3_content.py`. Pozn.: „Kouzlo bez magie“ (r4_program) už existuje.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

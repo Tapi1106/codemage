@@ -1,0 +1,39 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_main",
+  "type": "talk",
+  "giver": "sage",
+  "main": true,
+  "requires": [
+    "r3_q01",
+    "r3_q02",
+    "r3_q03",
+    "r3_q04",
+    "r3_q05",
+    "r3_q06",
+    "r3_q07",
+    "r3_q08",
+    "r3_q09",
+    "r3_q10",
+    "r3_q11",
+    "r3_q12"
+  ],
+  "rewards": {
+    "xp": 100,
+    "gold": 50,
+    "unlocks": [
+      "codex:off_by_one"
+    ]
+  },
+  "title_key": "quest.r3_main.title",
+  "story_key": "quest.r3_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

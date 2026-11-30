@@ -1,0 +1,32 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_boss",
+  "type": "boss",
+  "giver": "sage",
+  "main": true,
+  "boss_id": "avalanche_golem",
+  "rewards": {
+    "xp": 250,
+    "gold": 100,
+    "unlocks": [
+      "phase:4"
+    ],
+    "items": [
+      {
+        "slot": "wand",
+        "tier": "rare"
+      }
+    ]
+  },
+  "title_key": "quest.r3_boss.title",
+  "story_key": "quest.r3_boss.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

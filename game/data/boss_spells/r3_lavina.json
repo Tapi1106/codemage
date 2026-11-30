@@ -1,0 +1,16 @@
+{
+  "id": "r3_lavina",
+  "name": "Lavina",
+  "source": "r3_lavina.cpp",
+  "entry": "lavina",
+  "phase": 3,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 2.8,
+    "element": 4,
+    "scale": 2.0
+  },
+  "hint": "Každé kolo cyklu přidá 6 poškození. Kolik kol proběhne? Co když podmínka neplatí hned na začátku?",
+  "codex": "loops"
+}

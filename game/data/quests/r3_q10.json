@@ -1,0 +1,73 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q10",
+  "type": "fix_bug",
+  "giver": "pass_guard",
+  "concepts": [
+    "nested_loops"
+  ],
+  "signature": "int policka(int radky, int sloupce)",
+  "entry": "policka",
+  "starter_code": "int policka(int radky, int sloupce) {\n    int pocet = 0;\n    for (int r = 0; r < radky; r++) {\n        for (int s = 0; s < sloupce; r++) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+  "constraints": {
+    "max_changes": 1,
+    "max_steps": 5000
+  },
+  "tests": [
+    {
+      "args": [
+        2,
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        4,
+        1
+      ],
+      "expect": 4,
+      "visible": true
+    },
+    {
+      "args": [
+        3,
+        3
+      ],
+      "expect": 9,
+      "visible": false,
+      "category": "čtverec"
+    },
+    {
+      "args": [
+        0,
+        5
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádné řádky"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r3_q09"
+  ],
+  "solution": "int policka(int radky, int sloupce) {\n    int pocet = 0;\n    for (int r = 0; r < radky; r++) {\n        for (int s = 0; s < sloupce; s++) {\n            pocet++;\n        }\n    }\n    return pocet;\n}\n",
+  "title_key": "quest.r3_q10.title",
+  "story_key": "quest.r3_q10.story",
+  "hints": [
+    "hint.r3_q10.1",
+    "hint.r3_q10.2",
+    "hint.r3_q10.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

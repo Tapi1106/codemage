@@ -1,0 +1,69 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q07",
+  "type": "modify",
+  "giver": "builder",
+  "concepts": [
+    "loops"
+  ],
+  "signature": "int pevna(int prkna)",
+  "entry": "pevna",
+  "starter_code": "int pevna(int prkna) {\n    // každé třetí prkno (3, 6, 9, …) je prasklé – to se nepočítá\n    int dobrych = 0;\n    for (int i = 1; i <= prkna; i++) {\n        dobrych++;\n    }\n    return dobrych;\n}\n",
+  "constraints": {
+    "max_changes": 10,
+    "max_steps": 2000
+  },
+  "tests": [
+    {
+      "args": [
+        6
+      ],
+      "expect": 4,
+      "visible": true
+    },
+    {
+      "args": [
+        2
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        9
+      ],
+      "expect": 6,
+      "visible": false,
+      "category": "tři prasklá"
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 7,
+      "visible": false,
+      "category": "deset prken"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r3_q06"
+  ],
+  "solution": "int pevna(int prkna) {\n    // každé třetí prkno (3, 6, 9, …) je prasklé – to se nepočítá\n    int dobrych = 0;\n    for (int i = 1; i <= prkna; i++) {\n        if (i % 3 == 0) continue;\n        dobrych++;\n    }\n    return dobrych;\n}\n",
+  "title_key": "quest.r3_q07.title",
+  "story_key": "quest.r3_q07.story",
+  "hints": [
+    "hint.r3_q07.1",
+    "hint.r3_q07.2",
+    "hint.r3_q07.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

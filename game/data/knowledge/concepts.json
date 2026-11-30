@@ -99,6 +99,11 @@
       "conditions",
       "short_circuit",
       "switch"
+    ],
+    "r3_boss": [
+      "loops",
+      "nested_loops",
+      "algorithms_basic"
     ]
   },
   "concepts": [

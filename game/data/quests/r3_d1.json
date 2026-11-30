@@ -1,0 +1,27 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_d1",
+  "type": "demo",
+  "giver": "sage",
+  "concepts": [
+    "loops"
+  ],
+  "entry": "ukazka",
+  "starter_code": "void ukazka() {\n    for (int i = 1; i <= 3; i++) {\n        print(i);          // 1, 2, 3\n    }\n    int kroky = 3;\n    while (kroky > 0) {\n        print(kroky * 10); // 30, 20, 10\n        kroky--;\n    }\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:loops"
+    ]
+  },
+  "stars": {},
+  "solution": "void ukazka() {\n    for (int i = 1; i <= 3; i++) {\n        print(i);          // 1, 2, 3\n    }\n    int kroky = 3;\n    while (kroky > 0) {\n        print(kroky * 10); // 30, 20, 10\n        kroky--;\n    }\n}\n",
+  "title_key": "quest.r3_d1.title",
+  "story_key": "quest.r3_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

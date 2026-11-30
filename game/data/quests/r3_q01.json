@@ -1,0 +1,46 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q01",
+  "type": "predict_output",
+  "giver": "sage",
+  "concepts": [
+    "loops"
+  ],
+  "code": "void stoupani() {\n    int vyska = 0;\n    for (int i = 0; i < 4; i++) {\n        vyska += 2;\n    }\n    print(vyska);\n}\n",
+  "entry": "stoupani",
+  "choices": [
+    "6",
+    "8",
+    "10",
+    "2"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "8\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 25,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r3_d1"
+  ],
+  "solution": "8",
+  "title_key": "quest.r3_q01.title",
+  "story_key": "quest.r3_q01.story",
+  "hints": [
+    "hint.r3_q01.1",
+    "hint.r3_q01.2",
+    "hint.r3_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

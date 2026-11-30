@@ -1,0 +1,71 @@
+{
+  "entries": [
+    {
+      "id": "loops",
+      "title_key": "codex.loops.title",
+      "text_key": "codex.loops.text",
+      "example": "int soucet = 0;\nfor (int i = 1; i <= 5; i++) {\n    soucet += i;          // 1 + 2 + 3 + 4 + 5\n}\n\nint ovce = 25, zim = 0;\nwhile (ovce < 100) {\n    ovce *= 2;\n    zim++;\n}",
+      "mistake_key": "codex.loops.mistake",
+      "quests": [
+        "r3_d1",
+        "r3_q01",
+        "r3_q02",
+        "r3_q03",
+        "r3_q04",
+        "r3_q05",
+        "r3_q06",
+        "r3_q07",
+        "r3_q08",
+        "r3_q11",
+        "r3_q12"
+      ]
+    },
+    {
+      "id": "off_by_one",
+      "title_key": "codex.off_by_one.title",
+      "text_key": "codex.off_by_one.text",
+      "example": "for (int m = 0; m <= delka; m++)   // metry 0 … delka včetně: delka + 1 kol",
+      "mistake_key": "codex.off_by_one.mistake",
+      "quests": []
+    },
+    {
+      "id": "infinite_loop",
+      "title_key": "codex.infinite_loop.title",
+      "text_key": "codex.infinite_loop.text",
+      "example": "while (vyska > 0) {\n    kroky++;\n    vyska -= 3;     // bez tohohle by cyklus nikdy neskončil\n}",
+      "mistake_key": "codex.infinite_loop.mistake",
+      "quests": [],
+      "note_key": "codex.infinite_loop.note"
+    },
+    {
+      "id": "break_continue",
+      "title_key": "codex.break_continue.title",
+      "text_key": "codex.break_continue.text",
+      "example": "for (int i = 1; i <= prkna; i++) {\n    if (i % 3 == 0) continue;   // prasklé prkno přeskoč\n    if (delka + i > 20) break;  // most by přečníval – konec\n    delka += i;\n}",
+      "mistake_key": "codex.break_continue.mistake",
+      "quests": []
+    },
+    {
+      "id": "nested_loops",
+      "title_key": "codex.nested_loops.title",
+      "text_key": "codex.nested_loops.text",
+      "example": "for (int r = 0; r < radky; r++)\n    for (int s = 0; s < sloupce; s++)\n        pocet++;",
+      "mistake_key": "codex.nested_loops.mistake",
+      "quests": [
+        "r3_q08",
+        "r3_q09",
+        "r3_q10"
+      ]
+    },
+    {
+      "id": "do_while",
+      "title_key": "codex.do_while.title",
+      "text_key": "codex.do_while.text",
+      "example": "do {\n    pokusy++;\n} while (pokusy < 3);",
+      "mistake_key": "codex.do_while.mistake",
+      "quests": [
+        "r3_q11"
+      ]
+    }
+  ]
+}

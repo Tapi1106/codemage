@@ -1,0 +1,38 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q12",
+  "type": "hack",
+  "giver": "sage",
+  "concepts": [
+    "hacking",
+    "loops"
+  ],
+  "entry": "lavinka",
+  "starter_code": "// Mudrcova cvičná lavinka\nSpell lavinka(Target& t, Target& mudrc) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 4; i++) {   // [EDIT]\n        s.damage += 5;\n    }\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 2,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r3_q05"
+  ],
+  "solution": "// Mudrcova cvičná lavinka\nSpell lavinka(Target& t, Target& mudrc) {\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 0; i++) {   // [EDIT]\n        s.damage += 5;\n    }\n    s.element = Element::Earth;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r3_q12.title",
+  "story_key": "quest.r3_q12.story",
+  "hints": [
+    "hint.r3_q12.1",
+    "hint.r3_q12.2",
+    "hint.r3_q12.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}

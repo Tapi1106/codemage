@@ -1,0 +1,16 @@
+{
+  "id": "r3_valouny",
+  "name": "Valouny",
+  "source": "r3_valouny.cpp",
+  "entry": "valouny",
+  "phase": 3,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.0,
+    "element": 4,
+    "scale": 1.7
+  },
+  "hint": "Cyklus skončí, až vyska klesne na 0. Co když bude vyska místo klesání růst? Nekonečnou smyčku hra zastaví a kouzlo se rozpadne.",
+  "codex": "infinite_loop"
+}

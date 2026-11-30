@@ -1,0 +1,67 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q02",
+  "type": "fill_blanks",
+  "giver": "miner",
+  "concepts": [
+    "loops",
+    "algorithms_basic"
+  ],
+  "signature": "int vozik(int n)",
+  "entry": "vozik",
+  "starter_code": "int vozik(int n) {\n    // naloží kameny 1, 2, …, n – kolik jich je dohromady?\n    int soucet = 0;\n    for (int i = 1; i ____ n; i++) {\n        soucet ____ i;\n    }\n    return soucet;\n}\n",
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 15,
+      "visible": true
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "jeden kámen"
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádný kámen"
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r3_q01"
+  ],
+  "solution": "int vozik(int n) {\n    // naloží kameny 1, 2, …, n – kolik jich je dohromady?\n    int soucet = 0;\n    for (int i = 1; i <= n; i++) {\n        soucet += i;\n    }\n    return soucet;\n}\n",
+  "title_key": "quest.r3_q02.title",
+  "story_key": "quest.r3_q02.story",
+  "hints": [
+    "hint.r3_q02.1",
+    "hint.r3_q02.2",
+    "hint.r3_q02.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

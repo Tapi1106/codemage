@@ -1,0 +1,50 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q11",
+  "type": "predict_output",
+  "giver": "pass_guard",
+  "concepts": [
+    "do_while",
+    "loops"
+  ],
+  "code": "void branka() {\n    int pokusy = 0;\n    do {\n        pokusy++;\n    } while (pokusy > 5);\n    print(pokusy);\n}\n",
+  "entry": "branka",
+  "choices": [
+    "0",
+    "1",
+    "5",
+    "6"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "1\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:do_while"
+    ]
+  },
+  "prerequisites": [
+    "r3_q08"
+  ],
+  "solution": "1",
+  "title_key": "quest.r3_q11.title",
+  "story_key": "quest.r3_q11.story",
+  "hints": [
+    "hint.r3_q11.1",
+    "hint.r3_q11.2",
+    "hint.r3_q11.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

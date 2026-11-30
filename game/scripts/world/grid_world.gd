@@ -51,7 +51,9 @@ const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": 
 const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
 	"6": "npc_knight", "7": "npc_guard", "8": "npc_baker", "9": "npc_teacher", "0": "npc_ada",
 	# Region 2 (Les Podmínek): postava|klíč dialogu
-	"i": "npc_knight|ranger", "(": "npc_monk|hermit", ")": "npc_smith|woodcutter", "{": "npc_villager|herbalist", "}": "npc_guard|scout"}
+	"i": "npc_knight|ranger", "(": "npc_monk|hermit", ")": "npc_smith|woodcutter", "{": "npc_villager|herbalist", "}": "npc_guard|scout",
+	# Region 3 (Smyčkové hory)
+	"?": "npc_monk|sage", "<": "npc_smith|miner", ">": "npc_villager|shepherd", ";": "npc_knight|builder", ":": "npc_guard|pass_guard"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO

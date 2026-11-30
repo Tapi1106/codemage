@@ -1,0 +1,72 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q04",
+  "type": "fix_bug",
+  "giver": "shepherd",
+  "concepts": [
+    "loops"
+  ],
+  "signature": "int sestup(int vyska)",
+  "entry": "sestup",
+  "starter_code": "int sestup(int vyska) {\n    // stádo sestupuje po 3 sázích; kolik kroků do údolí (vyska <= 0)?\n    int kroky = 0;\n    while (vyska > 0) {\n        kroky++;\n    }\n    return kroky;\n}\n",
+  "constraints": {
+    "max_changes": 4,
+    "max_steps": 2000
+  },
+  "tests": [
+    {
+      "args": [
+        9
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 4,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "už v údolí"
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "kousek nad údolím"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20,
+    "unlocks": [
+      "codex:infinite_loop"
+    ]
+  },
+  "prerequisites": [
+    "r3_q01"
+  ],
+  "solution": "int sestup(int vyska) {\n    // stádo sestupuje po 3 sázích; kolik kroků do údolí (vyska <= 0)?\n    int kroky = 0;\n    while (vyska > 0) {\n        kroky++;\n        vyska -= 3;\n    }\n    return kroky;\n}\n",
+  "title_key": "quest.r3_q04.title",
+  "story_key": "quest.r3_q04.story",
+  "hints": [
+    "hint.r3_q04.1",
+    "hint.r3_q04.2",
+    "hint.r3_q04.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q06",
+  "type": "parsons",
+  "giver": "builder",
+  "concepts": [
+    "loops",
+    "algorithms_basic"
+  ],
+  "signature": "int most(int prkna)",
+  "entry": "most",
+  "lines": [
+    "int most(int prkna) {",
+    "int delka = 0;",
+    "for (int i = 1; i <= prkna; i++) {",
+    "if (delka + i > 20) break;",
+    "delka += i;",
+    "}",
+    "return delka;",
+    "}"
+  ],
+  "distractors": [
+    "if (delka + i > 20) continue;",
+    "delka = i;"
+  ],
+  "solution_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 15,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 15,
+      "visible": false,
+      "category": "přesně 15"
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádná prkna"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20,
+    "unlocks": [
+      "codex:break_continue"
+    ]
+  },
+  "prerequisites": [
+    "r3_q02"
+  ],
+  "solution": "int most(int prkna) {\n    int delka = 0;\n    for (int i = 1; i <= prkna; i++) {\n        if (delka + i > 20) break;\n        delka += i;\n    }\n    return delka;\n}\n",
+  "title_key": "quest.r3_q06.title",
+  "story_key": "quest.r3_q06.story",
+  "hints": [
+    "hint.r3_q06.1",
+    "hint.r3_q06.2",
+    "hint.r3_q06.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

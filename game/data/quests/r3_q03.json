@@ -1,0 +1,73 @@
+{
+  "phase": 3,
+  "region": 3,
+  "id": "r3_q03",
+  "type": "fix_bug",
+  "giver": "miner",
+  "concepts": [
+    "loops",
+    "algorithms_basic"
+  ],
+  "signature": "int sloupy(int delka)",
+  "entry": "sloupy",
+  "starter_code": "int sloupy(int delka) {\n    // podpěra na každém metru: 0, 1, …, delka (včetně obou konců)\n    int pocet = 0;\n    for (int m = 0; m < delka; m++) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "constraints": {
+    "max_changes": 1,
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        4
+      ],
+      "expect": 5,
+      "visible": true
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 11,
+      "visible": false,
+      "category": "dlouhá štola"
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "nulová délka"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20,
+    "unlocks": [
+      "codex:off_by_one"
+    ]
+  },
+  "prerequisites": [
+    "r3_q02"
+  ],
+  "solution": "int sloupy(int delka) {\n    // podpěra na každém metru: 0, 1, …, delka (včetně obou konců)\n    int pocet = 0;\n    for (int m = 0; m <= delka; m++) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+  "title_key": "quest.r3_q03.title",
+  "story_key": "quest.r3_q03.story",
+  "hints": [
+    "hint.r3_q03.1",
+    "hint.r3_q03.2",
+    "hint.r3_q03.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

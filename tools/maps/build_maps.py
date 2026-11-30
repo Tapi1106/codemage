@@ -189,6 +189,7 @@ def forest() -> None:
     # Region 2 (M8, D-064): hraničářka, zvěd, dřevorubec, bylinkářka, poustevník a brána na mýtinu s Vlkem
     for (x, z, ch) in [(23, 26, "i"), (23, 21, "}"), (17, 17, ")"), (21, 12, "{"), (19, 10, "("), (38, 3, "P")]:
         g.set(x, z, ch)
+    g.set(3, 4, "P")                                                   # do Smyčkových hor (Region 3, po Vlkovi)
     g.save("forest.txt")
 
 
@@ -272,6 +273,49 @@ def boss_arena_forest() -> None:
     (OUT / "boss_r2.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def mountains() -> None:
+    """Region 3 – Smyčkové hory: kamenité svahy, serpentina vzhůru, horské jezero, důl, golemové."""
+    rnd = random.Random(3)
+    g = Grid(40, 30, ",")
+    for z in range(g.h):
+        for x in range(g.w):
+            r = rnd.random()
+            if r < 0.22 + 0.012 * (g.h - z):      # nahoře víc skal
+                g.set(x, z, rnd.choice("RRrrY"))
+            elif r < 0.5:
+                g.set(x, z, ".")
+    # serpentina: cesta se klikatí zdola nahoru (smyčka!)
+    for (x0, z0, x1, z1) in [(20, 28, 20, 24), (20, 24, 6, 24), (6, 24, 6, 17), (6, 17, 33, 17), (33, 17, 33, 10),
+                             (33, 10, 10, 10), (10, 10, 10, 4), (10, 4, 30, 4), (30, 4, 30, 1)]:
+        g.line(x0, z0, x1, z1, "c", 2)
+    g.rect(14, 19, 26, 22, ".")                 # tábořiště pastevce
+    g.rect(2, 6, 7, 9, "_")                     # vchod do dolu (písek, suť)
+    g.rect(24, 12, 30, 15, "~")                 # horské jezero
+    g.set(27, 12, "B"); g.set(27, 13, "B")
+    g.scatter("N", 4, rnd, ".,", (2, 2, 37, 27))
+    g.scatter("X", 4, rnd, ".,", (2, 2, 37, 27))
+    g.scatter("L", 5, rnd, ".,")
+    g.set(20, 26, "@")
+    g.set(20, 29, "P")                                                 # zpět do lesa
+    g.set(30, 0, "P")                                                  # aréna Lavinového Golema
+    for (x, z, ch) in [(22, 25, "?"), (5, 8, "<"), (18, 20, ">"), (12, 9, ";"), (28, 3, ":")]:
+        g.set(x, z, ch)                         # mudrc, horník, pastevkyně, stavitel mostu, strážce průsmyku
+    for (x, z, ch) in [(3, 15, "$"), (36, 6, "%"), (15, 2, "^")]:
+        g.set(x, z, ch)
+    for (x, z) in [(14, 14), (35, 20), (25, 7)]:
+        g.set(x, z, "j")
+    for (x, z) in [(9, 21), (30, 22), (4, 12), (22, 8)]:
+        g.set(x, z, "b")
+    g.save("mountains.txt")
+
+
+def boss_arena_mountain() -> None:
+    """Svah Lavinového Golema (Region 3): rozložení arény Strážce, místo hradeb skály."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"#": "R", "w": "R", "h": "r", "Q": "R", "s": ",", "c": "c", "I": "R", "f": "r", "t": "L", "W": "r", "x": "r", "u": "r", "N": "X"}
+    (OUT / "boss_r3.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -280,3 +324,5 @@ if __name__ == "__main__":
     forest()
     boss_arena()
     boss_arena_forest()
+    mountains()
+    boss_arena_mountain()

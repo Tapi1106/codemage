@@ -154,3 +154,69 @@ hint.r2_q11.2,"Osten mine, když s.hit je false. vidi je true – jak udělat, a
 hint.r2_q11.3,s.hit = vidi && vzdalenost < 4;,s.hit = vidi && vzdalenost < 4;
 quest.r2_boss.title,Zkouška: Dvouhlavý Vlk,Trial: The Two-Headed Wolf
 quest.r2_boss.story,"Každá hlava Dvouhlavého Vlka sesílá kouzlo s jinou podmínkou. Rozbij je (F): otoč logiku &&/||, odstraň ! nebo oprav switch. Rozbité kouzlo vlka omráčí.","Each head of the Two-Headed Wolf casts a spell with a different condition. Break them (F): flip &&/||, remove ! or fix the switch. A broken spell stuns the wolf."
+quest.r3_main.title,Lavinový Golem,The Avalanche Golem
+quest.r3_main.story,"Horský mudrc Orm tě naučí kouzla, která se opakují. Pomoz horníkovi, pastevkyni, staviteli mostů a strážci průsmyku. Pak se postav Lavinovému Golemovi na vrcholu.","Mountain sage Orm teaches you spells that repeat. Help the miner, the shepherdess, the bridge builder and the pass guard. Then face the Avalanche Golem at the summit."
+quest.r3_d1.title,"Ukázka: kouzlo, které se opakuje",Demo: a spell that repeats
+quest.r3_d1.story,Orm ti ukáže for a while. Spusť ukázku a sleduj panel proměnných – i a kroky se mění v každém kole. Zkus změnit 3 na 5.,Orm shows you for and while. Run the demo and watch the variable panel – i and kroky change every round. Try changing 3 to 5.
+quest.r3_q01.title,Předpověz: stoupání,Predict: the climb
+quest.r3_q01.story,Každé kolo vystoupáš o 2 sáhy. Kolikrát se kolo zopakuje a jak vysoko budeš?,"Each round you climb 2 fathoms. How many rounds, and how high are you?"
+hint.r3_q01.1,Kodex: Cykly for.,Codex: for loops.
+hint.r3_q01.2,"i jde 0, 1, 2, 3 – při i == 4 už podmínka i < 4 neplatí.","i goes 0, 1, 2, 3 – at i == 4 the condition i < 4 fails."
+hint.r3_q01.3,4 kola × 2 sáhy.,4 rounds × 2 fathoms.
+quest.r3_q02.title,Doplň: vozík s kameny,Fill in: the stone cart
+quest.r3_q02.story,"Horník nakládá kameny: první váží 1, druhý 2, … n-tý váží n. Doplň podmínku cyklu a přičtení, ať kouzlo spočítá celkovou váhu.","The miner loads stones weighing 1, 2, … n. Fill in the loop condition and the addition so the spell computes the total."
+hint.r3_q02.1,"Kodex: Cykly for, součet.","Codex: for loops, sums."
+hint.r3_q02.2,Má se započítat i n-tý kámen. Který operátor pustí i == n?,The n-th stone counts too. Which operator lets i == n through?
+hint.r3_q02.3,i <= n   …   soucet += i,i <= n   …   soucet += i
+quest.r3_q03.title,Oprav: podpěry ve štole,Fix: the tunnel props
+quest.r3_q03.story,"Štola dlouhá 4 metry potřebuje 5 podpěr – na metru 0, 1, 2, 3 a 4. Kouzlo jich ale postaví jen 4 a strop se hroutí. Oprav jedinou věc.",A 4-metre tunnel needs 5 props – at metres 0 to 4. The spell builds only 4. Fix one thing.
+hint.r3_q03.1,Kodex: Chyba o jedna (off-by-one).,Codex: Off-by-one error.
+hint.r3_q03.2,Plot o 4 polích má 5 kůlů. Platí poslední metr m == delka?,A fence with 4 sections has 5 posts. Does the last metre m == delka run?
+hint.r3_q03.3,m <= delka,m <= delka
+quest.r3_q04.title,"Oprav: stádo, které nedojde",Fix: the herd that never arrives
+quest.r3_q04.story,"Pastevkyně počítá, kolik kroků po 3 sázích potřebuje stádo do údolí. Kouzlo ale počítá donekonečna – hra ho zastaví. Co v cyklu chybí?",The shepherdess counts steps of 3 fathoms down to the valley. The spell counts forever – the game stops it. What is missing?
+hint.r3_q04.1,Kodex: Nekonečná smyčka.,Codex: Infinite loop.
+hint.r3_q04.2,Podmínka vyska > 0 se musí jednou stát nepravdivou. Mění se vyska v cyklu?,The condition must become false eventually. Does vyska change inside the loop?
+hint.r3_q04.3,vyska -= 3;,vyska -= 3;
+quest.r3_q05.title,Napiš: kolik zim?,Write: how many winters?
+quest.r3_q05.story,"Stádo se každou zimu zdvojnásobí. Napiš kouzlo, které spočítá, za kolik zim bude mít pastevkyně aspoň 100 ovcí. Kolikrát se cyklus zopakuje, dopředu nevíš – na to je while.",The herd doubles every winter. Count how many winters until there are at least 100 sheep. You don't know the number of rounds in advance – that's what while is for.
+hint.r3_q05.1,Kodex: Cykly while.,Codex: while loops.
+hint.r3_q05.2,"Opakuj, dokud je ovcí méně než 100: zdvojnásob a připočti zimu.",Repeat while fewer than 100: double and count a winter.
+hint.r3_q05.3,while (ovce < 100) { ovce *= 2; zim++; },while (ovce < 100) { ovce *= 2; zim++; }
+quest.r3_q06.title,Seřaď: most přes rokli,Order: the bridge over the gorge
+quest.r3_q06.story,"Stavitel klade prkna délky 1, 2, 3, … Most smí mít nejvýš 20 sáhů – jakmile by další prkno přečnívalo, přestane. Seřaď řádky (dva jsou navíc).","The builder lays planks of length 1, 2, 3, … The bridge may be at most 20 – once the next plank would overhang, he stops. Two lines are extra."
+hint.r3_q06.1,Kodex: break a continue.,Codex: break and continue.
+hint.r3_q06.2,"break ukončí celý cyklus, continue jen přeskočí zbytek jednoho kola.",break ends the whole loop; continue skips the rest of one round.
+hint.r3_q06.3,"Nejdřív kontrola, pak přidat prkno.","Check first, then add the plank."
+quest.r3_q07.title,Uprav: prasklá prkna,Modify: cracked planks
+quest.r3_q07.story,"Každé třetí prkno je prasklé. Uprav kouzlo, ať je přeskočí pomocí continue a počítá jen pevná.",Every third plank is cracked. Modify the spell to skip them with continue and count only sound ones.
+hint.r3_q07.1,Kodex: break a continue.,Codex: break and continue.
+hint.r3_q07.2,"Prasklé je prkno, jehož číslo je dělitelné 3 – zbytek po dělení je 0.",A cracked plank's number is divisible by 3.
+hint.r3_q07.3,if (i % 3 == 0) continue;,if (i % 3 == 0) continue;
+quest.r3_q08.title,Předpověz: hlídky na věžích,Predict: watch on the towers
+quest.r3_q08.story,Na každé ze 3 věží stojí 2 stráže. Kolik hlídek kouzlo napočítá?,Each of 3 towers has 2 guards. How many watches does the spell count?
+hint.r3_q08.1,Kodex: Vnořené cykly.,Codex: Nested loops.
+hint.r3_q08.2,Vnitřní cyklus proběhne celý při každém kole vnějšího.,The inner loop runs fully on every round of the outer one.
+hint.r3_q08.3,3 věže × 2 stráže.,3 towers × 2 guards.
+quest.r3_q09.title,Napiš: kamenné schody,Write: stone stairs
+quest.r3_q09.story,"Strážce staví schody do průsmyku: první řada má 1 kámen, druhá 2, … n-tá n kamenů. Spočítej kameny dvěma vnořenými cykly – vnitřní cyklus běží tolikrát, kolikátá je řada.","The guard builds stairs: row 1 has 1 stone, row 2 has 2, … row n has n. Count the stones with two nested loops – the inner loop runs as many times as the row number."
+hint.r3_q09.1,Kodex: Vnořené cykly.,Codex: Nested loops.
+hint.r3_q09.2,Vnější cyklus: řada od 1 do n. Vnitřní: kámen od 1 do čísla řady.,Outer: row 1..n. Inner: stone 1..row.
+hint.r3_q09.3,for (int k = 1; k <= rada; k++) kameny++;,for (int k = 1; k <= rada; k++) kameny++;
+quest.r3_q10.title,Oprav: mapa průsmyku,Fix: the pass map
+quest.r3_q10.story,"Strážce kreslí mapu z políček (řádky × sloupce), ale kouzlo se zacyklí nebo počítá nesmysly. Ve vnitřním cyklu je překlep – najdi ho.","The guard draws a map of cells (rows × columns), but the spell loops forever or counts nonsense. There is a typo in the inner loop."
+hint.r3_q10.1,Kodex: Vnořené cykly.,Codex: Nested loops.
+hint.r3_q10.2,Každý cyklus musí zvyšovat svou vlastní proměnnou.,Each loop must increase its own variable.
+hint.r3_q10.3,for (int s = 0; s < sloupce; s++),for (int s = 0; s < sloupce; s++)
+quest.r3_q11.title,Předpověz: branka do-while,Predict: the do-while gate
+quest.r3_q11.story,Podmínka pokusy > 5 hned na začátku neplatí. Kolikrát se tělo do-while přesto provede?,The condition pokusy > 5 is false right away. How many times does the do-while body still run?
+hint.r3_q11.1,Kodex: do-while.,Codex: do-while.
+hint.r3_q11.2,do-while kontroluje podmínku až na konci kola.,do-while checks the condition at the end of the round.
+hint.r3_q11.3,Tělo proběhne aspoň jednou.,The body runs at least once.
+quest.r3_q12.title,Cvičný hack: lavinka,Practice hack: a small avalanche
+quest.r3_q12.story,"Mudrc na tebe pustí lavinku: každé kolo cyklu přidá 5 poškození. Uprav jen hlavičku cyklu, ať neproběhne ani jednou (max. 2 Hack Points). Tak se zastavuje Lavinový Golem.",The sage sends a small avalanche: each loop round adds 5 damage. Edit only the loop header so it never runs (max 2 Hack Points). That is how you stop the Avalanche Golem.
+hint.r3_q12.1,"Kodex: Hackování kouzel, cykly.","Codex: Hacking spells, loops."
+hint.r3_q12.2,"Cyklus neproběhne, když podmínka neplatí hned na začátku.",The loop does not run if the condition is false from the start.
+hint.r3_q12.3,for (int i = 0; i < 0; i++),for (int i = 0; i < 0; i++)
+quest.r3_boss.title,Zkouška: Lavinový Golem,Trial: The Avalanche Golem
+quest.r3_boss.story,"Golem valí kameny v cyklech. Rozbij jeho kouzla (F): ať cyklus neproběhne, nebo ho zacykli donekonečna – hra nekonečnou smyčku zastaví a kouzlo se rozpadne.","The Golem rolls stones in loops. Break its spells (F): make a loop not run at all, or make it endless – the game stops an infinite loop and the spell falls apart."

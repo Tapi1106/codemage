@@ -1,0 +1,16 @@
+RRRRRRRRRRRRRRRRRRRRR
+RrrrRRRRRRPRRRRRRrrrR
+RrRr,c,,,,,,c,,,,rRrR
+Rrrrc,,L,,,c,L,,,rrrR
+R,,c,r,,r,c,,,,r,c,,R
+R,c,R,,,,cG,,,,,R,,,R
+Rc,,,,,,c,,,,,,c,,,,R
+R,,X,,,c,,,,,,c,,X,,R
+R,L,,,c,,,,,,c,,,,L,R
+R,,,,c,,,,,,c,,,,,,cR
+Rr,,c,,,,,,c,,,,,,crR
+R,,cR,,,,,c,,,,,Rc,,R
+R,c,,,,,,c@,r,,,c,,,R
+RcL,,,r,c,,,,,rc,,L,R
+R,,,,,,c,,,,,,c,,,,,R
+RRRRRRRRRRRRRRRRRRRRR
