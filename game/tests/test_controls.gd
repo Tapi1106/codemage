@@ -30,6 +30,17 @@ func test_gamepad_can_close_pause_window() -> void:
 	assert_false(get_tree().paused)
 
 
+func test_shortcuts_refresh_after_a_hud_is_freed() -> void:
+	var old_hud := Hud.new()
+	add_child(old_hud)
+	old_hud.free()
+	var hud := Hud.new()
+	add_child_autofree(hud)
+	Controls.apply_keyboard_overrides({"cast_1": KEY_U})
+	assert_eq(hud._slots[0].key.text.strip_edges(), Controls.key_caption("cast_1"))
+	Settings.apply()
+
+
 func test_map_opens_and_closes_with_bound_action() -> void:
 	var game := preload("res://scenes/main/village.tscn").instantiate()
 	add_child_autofree(game)

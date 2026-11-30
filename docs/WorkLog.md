@@ -126,3 +126,5 @@
 - D-093 (M9): minimapa, zvětšená mapa okolí a přehled regionů. Ověřeno vykreslení ve Smyčkových horách při 1280×720. GUT 3/3 pro ovládání včetně otevření a zavření mapy. Čísla slotů a nápověda HUD zobrazují aktuální klávesu.
 
 - D-094 (M9): helma ovlivňuje poškození od bosse podle kódu hráče a kvality výbavy. Cílený GUT test ověřil skutečný dopad kouzla se základním poškozením 33 a snížení nejvýš o 20 %.
+
+- Oprava k D-093: celý běh GUT zachytil chybu při změně kláves po zavření mapy a zániku předchozího HUDu. Přidán regresní test přemapování po uvolnění HUDu. Cílené testy ovládání 4/4.

@@ -680,7 +680,7 @@ PLAN §3 přepsán.
 
 ## D-093 – M9: minimapa a přehled regionů · 2026-11-30 · přijato
 - Minimapa a mapa okolí vycházejí z mřížky aktuální scény. Zobrazují hráče a brány. Přehled regionů čte pořadí a názvy ze Stromu Znalostí a zvýrazňuje aktuální region. Prolog zůstává bez mapy.
-- Akce mapy používá stávající `M` a směrovou šipku nahoru na gamepadu a je součástí přemapování kláves.
+- Akce mapy používá stávající `M` a směrovou šipku nahoru na gamepadu a je součástí přemapování kláves. Signál změny ovládání přijímá přímo běžící HUD, aby připojení zaniklo společně se scénou.
 
 ## D-094 – M9: kód helmy při zásahu kouzlem bosse · 2026-11-30 · přijato
 - Kód `onSpellIncoming` se volá u zásahu zranitelného hráče. Z upraveného `Spell&` se použije poškození, které podléhá stávajícímu stropu výbavy. Identita cíle a úspěch zásahu zůstávají součástí logiky projektilu a hackování. Brnění a štít se počítají po helmě.

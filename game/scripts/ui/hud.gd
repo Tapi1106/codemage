@@ -9,6 +9,7 @@ var _mana_bar: ProgressBar
 var _hp_label: Label
 var _mana_label: Label
 var _slots: Array = []
+var _hint: Label
 var _log: RichTextLabel
 var _log_lines: Array[String] = []
 const MAX_LOG := 7
@@ -74,10 +75,6 @@ func _ready() -> void:
 		icon.custom_minimum_size = Vector2(32, 32)
 		head.add_child(icon)
 		var key := Label.new()
-		var action := "cast_%d" % (i + 1)
-		var refresh_key := func(): key.text = " " + Controls.key_caption(action)
-		Controls.keyboard_changed.connect(refresh_key)
-		refresh_key.call()
 		key.add_theme_color_override("font_color", UiTheme.ACCENT)
 		head.add_child(key)
 		var title := Label.new()
@@ -99,23 +96,28 @@ func _ready() -> void:
 	_log.visible = false
 	add_child(_log)
 
-	var hint := Label.new()
-	var refresh_hint := func(): hint.text = _keyboard_hint()
-	refresh_hint.call()
-	Controls.keyboard_changed.connect(refresh_hint)
-	hint.add_theme_color_override("font_color", UiTheme.TEXT)
-	hint.add_theme_color_override("font_outline_color", Color("#161720"))
-	hint.add_theme_constant_override("outline_size", 5)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(hint)
+	_hint = Label.new()
+	_hint.add_theme_color_override("font_color", UiTheme.TEXT)
+	_hint.add_theme_color_override("font_outline_color", Color("#161720"))
+	_hint.add_theme_constant_override("outline_size", 5)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_hint)
+	Controls.keyboard_changed.connect(_refresh_shortcuts)
+	_refresh_shortcuts()
 	var fit_hint := func():
 		var width := minf(900.0, get_viewport_rect().size.x - 28.0)
-		place(hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, 108), Vector2(width, 26))
+		place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, 108), Vector2(width, 26))
 	resized.connect(fit_hint)
 	fit_hint.call()
 	GameState.grimoire_changed.connect(func(_s): _refresh_slots())
 	_refresh_slots()
+
+
+func _refresh_shortcuts() -> void:
+	_hint.text = _keyboard_hint()
+	for i in _slots.size():
+		_slots[i].key.text = " " + Controls.key_caption("cast_%d" % (i + 1))
 
 
 func _keyboard_hint() -> String:
