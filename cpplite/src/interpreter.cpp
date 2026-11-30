@@ -30,6 +30,14 @@ struct RuntimeError {
     Text hint;
 };
 
+// Pomocné funkce mimo hlavní cestu rekurze se nesmí vkládat do eval/exec – jinak roste nativní zásobník na jedno
+// volání interpretu (MSVC: přetečení při limitu 256 volání, D-047, D-062).
+#if defined(_MSC_VER)
+#define CPPLITE_NOINLINE __declspec(noinline)
+#else
+#define CPPLITE_NOINLINE __attribute__((noinline))
+#endif
+
 // Vyhozená výjimka C++ programu (throw): objekt žije v simulované paměti, dokud ho handler nedokončí.
 struct ThrownException {
     Address object;
@@ -422,10 +430,10 @@ private:
     Flow execRangeFor(const RangeForStmt& r);
     Value evalContainer(const CallExpr& c);
     Address callForReference(const CallExpr& call);
-    Value callOperator(const OperatorBinding& ob, const std::vector<const Expr*>& operands, SourceLoc loc);
+    CPPLITE_NOINLINE Value callOperator(const OperatorBinding& ob, const std::vector<const Expr*>& operands, SourceLoc loc);
     Address lastRefReturn_;   // adresa z posledního return ve funkci vracející referenci
-    Value evalNew(const NewExpr& n);
-    void evalDelete(const DeleteExpr& d);
+    CPPLITE_NOINLINE Value evalNew(const NewExpr& n);
+    CPPLITE_NOINLINE void evalDelete(const DeleteExpr& d);
     Address indexAddress(const IndexExpr& e);
     [[noreturn]] void failIndex(SourceLoc loc, std::int64_t idx, size_t size, const char* how);
     void execDecl(const DeclStmt& d, bool global);
@@ -437,44 +445,45 @@ private:
     Value evalInit(const Expr& e, const TypeRef& target);
     Value evalInitList(const InitListExpr& list, const TypeRef& target);
     Address addressOf(const Expr& e);
-    Value evalUnary(const UnaryExpr& u);
-    Value evalBinary(const BinaryExpr& b);
+    CPPLITE_NOINLINE Value evalUnary(const UnaryExpr& u);
+    CPPLITE_NOINLINE Value evalBinary(const BinaryExpr& b);
     Value evalStream(const BinaryExpr& b);
-    Value evalAssign(const AssignExpr& a);
+    CPPLITE_NOINLINE Value evalAssign(const AssignExpr& a);
     Value evalCall(const CallExpr& c);
     Value invokeUser(const CallExpr& c, const Address* self = nullptr, const FunctionDecl* target = nullptr);
-    Value evalLambda(const LambdaExpr& l);
+    CPPLITE_NOINLINE Value evalLambda(const LambdaExpr& l);
+    CPPLITE_NOINLINE Value convertByOp(const Expr& e);
     // výjimky (D-059)
     std::vector<ThrownException> handling_;   // právě zpracovávané výjimky (catch), pro throw;
-    [[noreturn]] void evalThrow(const ThrowExpr& t);
-    [[noreturn]] void throwStd(const std::string& type, const std::string& what, SourceLoc loc);
-    Flow execTry(const TryStmt& t);
-    Flow execBlockGuarded(const BlockStmt& b);
+    [[noreturn]] CPPLITE_NOINLINE void evalThrow(const ThrowExpr& t);
+    [[noreturn]] CPPLITE_NOINLINE void throwStd(const std::string& type, const std::string& what, SourceLoc loc);
+    CPPLITE_NOINLINE Flow execTry(const TryStmt& t);
+    CPPLITE_NOINLINE Flow execBlockGuarded(const BlockStmt& b);
     Flow runBody(const FunctionDecl& fn) {
         if (fn.isConstructor) initMembers(fn);
         return execBlock(*fn.body);
     }
-    Flow runBodyGuarded(const FunctionDecl& fn, int& calls);
+    CPPLITE_NOINLINE Flow runBodyGuarded(const FunctionDecl& fn, int& calls);
     void destroyException(const ThrownException& ex);
-    std::string exceptionText(const ThrownException& ex);
-    Value evalFunctionValue(const CallExpr& c);
-    Value invokeFunctionValue(const Value& callee, std::vector<Value> values, std::vector<Address> refs, SourceLoc loc);
-    Value callWith(const Value& callee, const std::vector<Address>& addrs, const std::vector<Value>& vals, SourceLoc loc);
+    CPPLITE_NOINLINE std::string exceptionText(const ThrownException& ex);
+    CPPLITE_NOINLINE Value evalFunctionValue(const CallExpr& c);
+    CPPLITE_NOINLINE Value invokeFunctionValue(const Value& callee, std::vector<Value> values, std::vector<Address> refs, SourceLoc loc);
+    CPPLITE_NOINLINE Value callWith(const Value& callee, const std::vector<Address>& addrs, const std::vector<Value>& vals, SourceLoc loc);
     struct IterRange {
         Address base;
         int first = 0, last = 0;
     };
     IterRange iterRange(const Value& first, const Value& last, SourceLoc loc);
-    Value evalAlgorithm(const CallExpr& c);
+    CPPLITE_NOINLINE Value evalAlgorithm(const CallExpr& c);
     const FunctionDecl* finalOverrider(const FunctionDecl& fn, const Address& self, SourceLoc loc);
     Value evalUserMethod(const CallExpr& c);
     Value evalTemporaryMethod(const CallExpr& c, const MemberExpr& member);
     Address methodAddress(const MemberExpr& member);
-    Value evalMakeSmart(const CallExpr& c);
-    Value evalMove(const CallExpr& c);
-    Value evalIndex(const IndexExpr& e);
-    Value evalMethod(const CallExpr& c);
-    Value evalBuiltin(const CallExpr& c);
+    CPPLITE_NOINLINE Value evalMakeSmart(const CallExpr& c);
+    CPPLITE_NOINLINE Value evalMove(const CallExpr& c);
+    CPPLITE_NOINLINE Value evalIndex(const IndexExpr& e);
+    CPPLITE_NOINLINE Value evalMethod(const CallExpr& c);
+    CPPLITE_NOINLINE Value evalBuiltin(const CallExpr& c);
     Value construct(const TypeRef& type, const std::vector<ExprPtr>& args, const CtorBinding* binding = nullptr);
     // konstruktory (M7b): objekt na adrese self už existuje (zástupná hodnota), konstruktor ho naplní
     void runCtorAt(const Address& self, const TypeRef& type, const std::vector<ExprPtr>& args, const CtorBinding& b, SourceLoc loc);
@@ -875,19 +884,7 @@ Address Interpreter::addressOf(const Expr& e) {
 
 Value Interpreter::eval(const Expr& e) {
     if (e.convertCtor) return convertByCtor(e);
-    if (e.convertOp) {   // if (opt): explicit operator bool
-        if (e.lvalue) {
-            Address self = addressOf(e);
-            return callUser(*e.convertOp, {}, {}, e.loc, &self);
-        }
-        Address self = memory_.allocate(evalNoConvert(e), false, e.loc);
-        Value r = callUser(*e.convertOp, {}, {}, e.loc, &self);
-        destroyAt(self, e.loc);
-        Value gone = memory_.resolve(self, e.loc);
-        memory_.release(self.block);
-        releaseValue(gone);
-        return r;
-    }
+    if (e.convertOp) return convertByOp(e);   // if (opt): explicit operator bool
     return evalNoConvert(e);
 }
 
@@ -2039,6 +2036,20 @@ Interpreter::Flow Interpreter::execTry(const TryStmt& t) {
 }
 
 // Lambda: hodnota = id funkce + zachycené proměnné (kopie, adresy, this)
+Value Interpreter::convertByOp(const Expr& e) {
+    if (e.lvalue) {
+        Address self = addressOf(e);
+        return callUser(*e.convertOp, {}, {}, e.loc, &self);
+    }
+    Address self = memory_.allocate(evalNoConvert(e), false, e.loc);
+    Value r = callUser(*e.convertOp, {}, {}, e.loc, &self);
+    destroyAt(self, e.loc);
+    Value gone = memory_.resolve(self, e.loc);
+    memory_.release(self.block);
+    releaseValue(gone);
+    return r;
+}
+
 Value Interpreter::evalLambda(const LambdaExpr& l) {
     auto caps = std::make_shared<std::vector<Value>>();
     for (const auto& c : l.captures) {

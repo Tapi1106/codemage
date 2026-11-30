@@ -499,3 +499,7 @@ PLAN §3 přepsán.
 - Obecně: převodní funkce `explicit operator bool() const` u vlastních tříd funguje v podmínkách (`if`, `while`, `?:`, `!`, `&&`, `||`), ne v `bool b = x;` (jako v C++). Konvertující konstruktor teď přijme i jiný struct (`Optional(std::nullopt_t)`), dřív jen základní typy. `int()` = 0 (inicializace hodnotou).
 - Rozhodnuto bez Daniela – ke kontrole: T musí mít výchozí konstruktor; chybí `operator->`, porovnání `o == x`, `emplace`, implicitní (ne-explicit) převodní operátory; `*o` u prázdného optional nehlásí chybu (v C++ UB).
 - Tím je M7b podle PLAN.md hotové (třídy, OOP, šablony, lambdy, STL kontejnery a algoritmy, optional, výjimky). Kodex „std::optional“, tooltipy `optional`, `nullopt`.
+
+## D-062 – Oprava: přetečení nativního zásobníku na Windows (MSVC) · 2026-11-30 · přijato
+- CI po D-054–D-061 selhalo jen v `cpplite tests (windows-latest)`: test nekonečné rekurze metody (limit 256 volání, D-047) spadl na Stack overflow. Příčina: kompilátor vložil nové pomocné funkce (operátory, lambdy, výjimky, algoritmy, převod `operator bool`) do `eval`/`evalValue`/`evalCall`, takže každé volání interpretu bralo víc nativního zásobníku.
+- Oprava: makro `CPPLITE_NOINLINE` na pomocných funkcích mimo hlavní cestu rekurze; převod `operator bool` přesunut z `eval` do samostatné funkce. Měřeno GCC `-fstack-usage` (součet rámců na cestě rekurze): D-053 4592 B, D-061 5520 B, po opravě 2496 B. Pravidlo do budoucna: nové větve v `eval`/`exec` volat přes funkci s `CPPLITE_NOINLINE`.

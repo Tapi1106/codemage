@@ -25,7 +25,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-059:** výjimky try/catch/throw, std::exception a potomci, at() → std::out_of_range. Testy cpplite 399/399, GUT 160/160.
 - **D-060:** std::map, std::set, std::unordered_map/set, std::pair, structured bindings. Testy cpplite 402/402, GUT 160/160.
 - **D-061:** std::optional, explicit operator bool. Testy cpplite 404/404, GUT 160/160. **M7b je hotové.**
-- **Otevřené (ráno):** commity D-054–D-061 nejsou pushnuté (vypršelo oprávnění spouštět skript na Windows) – pushni `git push` v E:\codemage a zkontroluj CI; CI pro D-053 doběhlo jen zčásti (bylo zelené D-052).
+- **CI:** D-054–D-061 pushnuté; Windows cpplite padal na přetečení zásobníku → oprava D-062.
 - **Další krok:** M8 podle PLAN.md (obsah regionů 2–8: mapy, questy, nepřátelé, bossové, Kodex). Nejdřív push D-054–D-061 a kontrola CI na Linuxu i Windows.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
