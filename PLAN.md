@@ -583,6 +583,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 13 (D-098): okno úkolu a krokování se vejdou do 1280 × 720.
 - Část 14 (D-099): sjednocené konce hudebních smyček a orientační měření výkonu v aréně.
 - Část 15 (D-100): familiárové s vlastním C++ stavem, kouzlo `World.summon` a úloha v Citadele Tříd.
+- Část 16 (D-101): přenosné balíčky pro Windows a Linux a návod pro hráče u veřejného playtestu.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

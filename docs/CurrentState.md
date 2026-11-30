@@ -64,7 +64,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-099:** Hudební smyčky začínají a končí nulovým vzorkem. Orientační měření arény Lavinového Golema při 1280 × 720 má na místním RX 7800 XT p95 pod 1 ms.
 - **Testy M9 na Windows:** cpplite 414/414, GUT 259 úspěšných a jeden přeskočený test nativního sanitizeru, který místní MinGW nepodporuje. [CI pro `243f9b7`](https://github.com/Tapi1106/codemage/actions/runs/46508378530) prošla na Linuxu i Windows.
 - **D-100:** Citadela Tříd odemyká přivolávání pomocníků. Kód dědí z `Familiar`, hra volá virtuální `update(World&)` čtyřikrát za sekundu po dobu 15 s a každé volání pracuje se stavem téhož objektu. Vedlejší úkol od učence a Kodex ukazují, jak sova používá členskou proměnnou. Limit hůlky počítá příkazy z hráčova kódu.
-- **Další krok:** M9 uzavřít ručním playtestem výuky, přístupnosti, fyzického gamepadu, vyvážení a hudby. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
+- **D-101:** Veřejný playtest `v0.1.0-playtest` s přenosnými balíčky pro Windows a Linux x86-64. [Návod pro hráče](HRANI.md) vysvětluje spuštění i požadavek na kompilátor C++20 od druhého dějství.
+- **Další krok:** M9 uzavřít ručním playtestem výuky, přístupnosti, fyzického gamepadu, vyvážení a hudby.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

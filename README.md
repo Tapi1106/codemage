@@ -3,6 +3,10 @@
 2.5D pixel-art open-world RPG, ve kterém se učíš C++. Kouzla, brnění a hůlky jsou
 **funkce, které si napíšeš sám** – spouští je bezpečný interpret podmnožiny C++ (`cpplite`).
 
+## Stáhnout a hrát
+
+Stáhni si [CodeMage pro Windows nebo Linux](https://github.com/Tapi1106/codemage/releases), rozbal archiv a spusť hru podle [krátkého návodu](docs/HRANI.md). V balíčku je vše pro první dějství. Kompilátor C++20 je potřeba až ve druhém dějství a hra tě provede jeho výběrem.
+
 Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](docs/CurrentState.md).
 
 ## Struktura
@@ -17,7 +21,7 @@ Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](do
 
 > AI agenti (Claude Code, OpenAI Codex, …): začněte souborem [AGENTS.md](AGENTS.md).
 
-## Požadavky
+## Požadavky pro vývoj ze zdrojového kódu
 
 > Windows 11 od nuly: [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md). Hotovou knihovnu interpretu z CI stáhne
 > `tools/fetch_gdextension.sh` / `tools/fetch_gdextension.ps1` (bez kompilace C++).

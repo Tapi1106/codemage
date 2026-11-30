@@ -709,3 +709,7 @@ PLAN §3 přepsán.
 - Od fáze 7 je přístupný `Familiar` s virtuálním `update(World&)`. `World.summon` přebírá jediný objekt z `new` v jednom seslání. Třída může používat vlastní pole a metody. Kompilátorem sestavený program a simulovaná paměť zůstávají u pomocníka, i když hráč zdroj kouzla mezitím změní. Vestavěná základní třída se nepočítá do limitu příkazů ani do požadovaných konstrukcí úkolu.
 - Hráč má jednoho aktivního pomocníka s animovaným spritem sovy. Další přivolání ho nahradí. Pomocník zůstává poblíž místa přivolání a během 15 s má 60 aktualizací po 0,25 s herního času. Každá má limit 2 000 kroků. Při uplynutí času, nahrazení nebo opuštění scény se spustí destruktor. Běhová chyba pomocníka ukončí a uvolní paměť jeho interpretu.
 - Vyvolání stojí 10 many plus běžná cena kroků seslání. Akce pomocníka mají stejné ceny jako akce hráče. Čas aktualizací řídí hra, `wait()` v nich tedy vyvolá diagnostiku. Exportovaný C++ grimoár přebírá vlastnictví pomocí `std::unique_ptr` a vypíše přivolání do konzole.
+
+## D-101 – M9: přenosné balíčky pro veřejný playtest · 2026-11-30 · přijato
+- GitHub Releases distribuuje ZIP pro Windows a TAR.GZ pro Linux x86-64 včetně přibaleného Godotu, interpretu a dat hry. Linuxový archiv zachovává právo spuštění.
+- Verze v0.1.0-playtest je označena jako předběžná. Pro spuštění a první dějství stačí rozbalit archiv. Ve druhém dějství Brána Překladače provede hráče volbou samostatného kompilátoru C++20.

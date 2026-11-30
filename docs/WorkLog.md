@@ -146,3 +146,5 @@
 - D-100 (M9): přivolaná sova uchovává C++ stav, běží v 60 aktualizacích se samostatným limitem kroků a nese vlastnictví objektu až k destruktoru. Doplněn úkol v Citadele, příklad v Kodexu a animovaný sprite. cpplite 414/414, cílený GUT 22/22. Sova ověřena graficky při 1280 × 720, export grimoáru se sovou přeložen a spuštěn přes g++ v režimu C++20.
 - Oprava k D-100: základní třída dodaná hrou neovlivní limit hůlky. Regresní test cpplite ověřuje přesný počet příkazů z hráčova zdroje.
 - Závěrečné lokální ověření D-100: GUT 259 úspěšných, jeden přeskočený kvůli nedostupnému nativnímu sanitizeru. Ve vývojových balících z `243f9b7` jsou úkol a sprite sovy, lokalizace i doctest. Oba se spustily headless, linuxový v Ubuntu 24.04. [CI](https://github.com/Tapi1106/codemage/actions/runs/46508378530) prošla na obou systémech včetně sestavení, GUT a cpplite s Clang ASan/UBSan.
+
+- D-101 (M9): z exportů ověřeného commitu 243f9b7 sestaven ZIP pro Windows a TAR.GZ pro Linux. Přiložen návod pro hráče a licence. Vydání je označeno jako playtest.
