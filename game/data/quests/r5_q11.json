@@ -1,0 +1,71 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q11",
+  "type": "modify",
+  "giver": "ferryman",
+  "concepts": [
+    "vector"
+  ],
+  "signature": "int naklad(std::vector<int> bedny)",
+  "entry": "naklad",
+  "starter_code": "int naklad(std::vector<int> bedny) {\n    int celkem = 0;\n    for (int b : bedny) {\n        celkem += b;\n    }\n    return celkem;\n}\n",
+  "constraints": {
+    "max_changes": 8,
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          3,
+          -2,
+          5
+        ]
+      ],
+      "expect": 8,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          -1,
+          -5
+        ]
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "samé díry"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r5_q02"
+  ],
+  "solution": "int naklad(std::vector<int> bedny) {\n    int celkem = 0;\n    for (int b : bedny) {\n        if (b < 0) continue;\n        celkem += b;\n    }\n    return celkem;\n}\n",
+  "title_key": "quest.r5_q11.title",
+  "story_key": "quest.r5_q11.story",
+  "hints": [
+    "hint.r5_q11.1",
+    "hint.r5_q11.2",
+    "hint.r5_q11.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

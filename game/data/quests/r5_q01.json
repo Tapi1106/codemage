@@ -1,0 +1,46 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q01",
+  "type": "predict_output",
+  "giver": "witch",
+  "concepts": [
+    "arrays"
+  ],
+  "code": "void hadej() {\n    int lekvar[4] = {3, 1, 4, 1};\n    print(lekvar[1] + lekvar[3]);\n    lekvar[0] = lekvar[2];\n    print(lekvar[0]);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "2\n4",
+    "4\n3",
+    "5\n4",
+    "2\n3"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "2\n4\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r5_d1"
+  ],
+  "solution": "2\n4",
+  "title_key": "quest.r5_q01.title",
+  "story_key": "quest.r5_q01.story",
+  "hints": [
+    "hint.r5_q01.1",
+    "hint.r5_q01.2",
+    "hint.r5_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

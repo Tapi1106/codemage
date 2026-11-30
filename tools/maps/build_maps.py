@@ -351,6 +351,7 @@ def city() -> None:
     g.scatter("k", 10, rnd, ".,", (2, 2, 37, 27))
     g.set(20, 27, "@")
     g.set(20, 29, "P")                                                 # zpět do hor
+    g.set(0, 14, "P"); g.set(1, 14, "c")                               # do Bažiny Polí (Region 5, po Archiváři)
     # knihovnice, písař, alchymistka, posel, architekt (znaky - / [ \\ `)
     for (x, z, ch) in [(22, 12, "-"), (11, 15, "/"), (29, 13, "["), (18, 24, "\\"), (27, 21, "`")]:
         g.set(x, z, ch)
@@ -368,6 +369,47 @@ def boss_arena_library() -> None:
     (OUT / "boss_r4.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def swamp() -> None:
+    """Region 5 – Bažina Polí: bláto a tůně, dřevěné lávky v řadách (pole!), mrtvé stromy, rákosí, slizové."""
+    rnd = random.Random(5)
+    g = Grid(40, 30, "m")
+    for z in range(g.h):
+        for x in range(g.w):
+            r = rnd.random()
+            if r < 0.18:
+                g.set(x, z, "~")
+            elif r < 0.30:
+                g.set(x, z, rnd.choice("kkA"))
+            elif r < 0.45:
+                g.set(x, z, "d")
+    # lávky: hlavní řada a „indexované“ odbočky
+    g.line(39, 14, 2, 14, "p", 2)
+    for x in (6, 13, 20, 27, 34):
+        g.line(x, 14, x, 4, "p", 1)
+        g.line(x, 15, x, 25, "p", 1)
+    g.rect(16, 3, 24, 6, "d")                    # ostrůvek čarodějnice
+    g.rect(28, 22, 36, 26, "d")                  # přístaviště převozníka
+    g.set(38, 14, "@")
+    g.set(39, 14, "P")                                                  # zpět do města
+    g.set(20, 0, "P"); g.set(20, 1, "p"); g.set(20, 2, "p")             # tůň Hydry
+    for (x, z, ch) in [(21, 5, "á"), (7, 12, "é"), (26, 16, "í"), (33, 24, "ó"), (13, 20, "ú")]:
+        g.set(x, z, ch)                         # čarodějnice, rybář, obchodník, převozník, runař
+    for (x, z, ch) in [(3, 6, "$"), (35, 4, "%"), (4, 27, "^")]:
+        g.set(x, z, ch)
+    for (x, z) in [(10, 8), (30, 9), (17, 22), (24, 18)]:
+        g.set(x, z, "S")
+    for (x, z) in [(5, 20), (37, 10)]:
+        g.set(x, z, "U")
+    g.save("swamp.txt")
+
+
+def boss_arena_swamp() -> None:
+    """Tůň Hydry (Region 5): rozložení arény Strážce, místo hradeb bláto a rákosí."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"#": "k", "w": "k", "h": "~", "Q": "A", "s": "m", "c": "p", "I": "A", "f": "k", "t": "L", "W": "k", "x": "r", "u": "r", "N": "X"}
+    (OUT / "boss_r5.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -380,3 +422,5 @@ if __name__ == "__main__":
     boss_arena_mountain()
     city()
     boss_arena_library()
+    swamp()
+    boss_arena_swamp()

@@ -18,12 +18,12 @@
       "en": "City of Functions"
     },
     "5": {
-      "cs": "Knihovna Polí",
-      "en": "Library of Arrays"
+      "cs": "Bažina Polí",
+      "en": "Swamp of Arrays"
     },
     "6": {
-      "cs": "Ukazatelové bažiny",
-      "en": "Pointer Swamps"
+      "cs": "Propast Ukazatelů",
+      "en": "Abyss of Pointers"
     },
     "7": {
       "cs": "Akademie Tříd",
@@ -109,6 +109,11 @@
       "functions",
       "references",
       "recursion"
+    ],
+    "r5_boss": [
+      "arrays",
+      "vector",
+      "string"
     ]
   },
   "concepts": [

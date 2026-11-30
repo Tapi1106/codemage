@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
+
+[node name="BossArenaR5" type="Node"]
+script = ExtResource("1_game")
+map_path = "res://data/maps/boss_r5.txt"
+music = "boss"
+region = 5
+boss_config = {"boss_id": "hydra", "display_name": "Hydra", "sprite_name": "slime_blue", "max_hp": 400, "sprite_scale": 2.2, "phases": [[1.0, ["r5_hlavy"], 4.2], [0.66, ["r5_hlavy", "r5_jed"], 3.9], [0.33, ["r5_hlavy", "r5_jed", "r5_utoky"], 3.5]]}
+portals = [{"scene": "res://scenes/main/swamp.tscn", "spawn": Vector3(20.5, 0, 2.5), "requires": ""}]
+ambient_energy = 0.32
+ambient_color = Color(0.32, 0.42, 0.36, 1)
+sun_energy = 0.85
+sun_color = Color(1, 0.6, 0.35, 1)
+fog_color = Color(0.24, 0.32, 0.24, 1)
+fog_density = 0.022
+sun_angle = Vector3(-18, -60, 0)
+torch_energy = 2.4

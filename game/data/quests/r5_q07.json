@@ -1,0 +1,68 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q07",
+  "type": "write_function",
+  "giver": "runesmith",
+  "concepts": [
+    "string"
+  ],
+  "signature": "std::string zrcadlo(std::string s)",
+  "entry": "zrcadlo",
+  "starter_code": "std::string zrcadlo(std::string s) {\n    // vrať runu pozpátku: \"abc\" → \"cba\"\n    return s;\n}\n",
+  "constraints": {
+    "max_steps": 800
+  },
+  "tests": [
+    {
+      "args": [
+        "abc"
+      ],
+      "expect": "cba",
+      "visible": true
+    },
+    {
+      "args": [
+        "runa"
+      ],
+      "expect": "anur",
+      "visible": true
+    },
+    {
+      "args": [
+        ""
+      ],
+      "expect": "",
+      "visible": false,
+      "category": "prázdná runa"
+    },
+    {
+      "args": [
+        "x"
+      ],
+      "expect": "x",
+      "visible": false,
+      "category": "jedno písmeno"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r5_q06"
+  ],
+  "solution": "std::string zrcadlo(std::string s) {\n    std::string vysledek = \"\";\n    for (int i = s.size() - 1; i >= 0; i--) {\n        vysledek += s[i];\n    }\n    return vysledek;\n}\n",
+  "title_key": "quest.r5_q07.title",
+  "story_key": "quest.r5_q07.story",
+  "hints": [
+    "hint.r5_q07.1",
+    "hint.r5_q07.2",
+    "hint.r5_q07.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

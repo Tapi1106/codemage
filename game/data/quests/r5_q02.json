@@ -1,0 +1,84 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q02",
+  "type": "write_function",
+  "giver": "fisher",
+  "concepts": [
+    "vector",
+    "arrays"
+  ],
+  "signature": "int ulovek(std::vector<int> ryby)",
+  "entry": "ulovek",
+  "starter_code": "int ulovek(std::vector<int> ryby) {\n    // sečti váhu všech ryb v síti\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          5,
+          7
+        ]
+      ],
+      "expect": 14,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          10,
+          20,
+          30,
+          40
+        ]
+      ],
+      "expect": 100,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          6
+        ]
+      ],
+      "expect": 6,
+      "visible": false,
+      "category": "jedna ryba"
+    },
+    {
+      "args": [
+        []
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "prázdná síť"
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 15,
+    "unlocks": [
+      "codex:vector"
+    ]
+  },
+  "stars": {
+    "statements_le": 4,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r5_q01"
+  ],
+  "solution": "int ulovek(std::vector<int> ryby) {\n    int soucet = 0;\n    for (int r : ryby) {\n        soucet += r;\n    }\n    return soucet;\n}\n",
+  "title_key": "quest.r5_q02.title",
+  "story_key": "quest.r5_q02.story",
+  "hints": [
+    "hint.r5_q02.1",
+    "hint.r5_q02.2",
+    "hint.r5_q02.3"
+  ],
+  "features_required": []
+}

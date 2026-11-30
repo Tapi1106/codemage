@@ -1,0 +1,85 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q03",
+  "type": "write_function",
+  "giver": "fisher",
+  "concepts": [
+    "vector"
+  ],
+  "signature": "int nejvetsi(std::vector<int> ryby)",
+  "entry": "nejvetsi",
+  "starter_code": "int nejvetsi(std::vector<int> ryby) {\n    // vrať váhu největší ryby (síť není prázdná)\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          2,
+          9,
+          4
+        ]
+      ],
+      "expect": 9,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          1,
+          3,
+          8
+        ]
+      ],
+      "expect": 8,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          7,
+          1,
+          2
+        ]
+      ],
+      "expect": 7,
+      "visible": false,
+      "category": "největší na začátku"
+    },
+    {
+      "args": [
+        [
+          -5,
+          -2,
+          -9
+        ]
+      ],
+      "expect": -2,
+      "visible": false,
+      "category": "záporné hodnoty"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "stars": {
+    "statements_le": 5,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r5_q02"
+  ],
+  "solution": "int nejvetsi(std::vector<int> ryby) {\n    int max = ryby[0];\n    for (int r : ryby) {\n        if (r > max) max = r;\n    }\n    return max;\n}\n",
+  "title_key": "quest.r5_q03.title",
+  "story_key": "quest.r5_q03.story",
+  "hints": [
+    "hint.r5_q03.1",
+    "hint.r5_q03.2",
+    "hint.r5_q03.3"
+  ],
+  "features_required": []
+}

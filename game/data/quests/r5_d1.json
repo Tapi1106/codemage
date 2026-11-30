@@ -1,0 +1,27 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_d1",
+  "type": "demo",
+  "giver": "witch",
+  "concepts": [
+    "arrays"
+  ],
+  "entry": "ukazka",
+  "starter_code": "void ukazka() {\n    int zaby[3] = {4, 7, 2};        // pole: pevně 3 prvky, indexy 0, 1, 2\n    print(zaby[0] + zaby[2]);\n\n    std::vector<int> ryby = {5, 1};  // vector umí růst\n    ryby.push_back(9);\n    print(ryby.size());\n\n    int soucet = 0;\n    for (int r : ryby) {            // range-based for: projde všechny prvky\n        soucet += r;\n    }\n    print(soucet);\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:arrays"
+    ]
+  },
+  "stars": {},
+  "solution": "void ukazka() {\n    int zaby[3] = {4, 7, 2};        // pole: pevně 3 prvky, indexy 0, 1, 2\n    print(zaby[0] + zaby[2]);\n\n    std::vector<int> ryby = {5, 1};  // vector umí růst\n    ryby.push_back(9);\n    print(ryby.size());\n\n    int soucet = 0;\n    for (int r : ryby) {            // range-based for: projde všechny prvky\n        soucet += r;\n    }\n    print(soucet);\n}\n",
+  "title_key": "quest.r5_d1.title",
+  "story_key": "quest.r5_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

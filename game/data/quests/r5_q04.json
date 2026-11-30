@@ -1,0 +1,73 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q04",
+  "type": "fix_bug",
+  "giver": "trader",
+  "concepts": [
+    "vector",
+    "arrays"
+  ],
+  "signature": "int pytle(std::vector<int> vahy)",
+  "entry": "pytle",
+  "starter_code": "int pytle(std::vector<int> vahy) {\n    int celkem = 0;\n    for (int i = 0; i <= vahy.size(); i++) {\n        celkem += vahy[i];\n    }\n    return celkem;\n}\n",
+  "constraints": {
+    "max_changes": 1,
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          10
+        ]
+      ],
+      "expect": 10,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          4,
+          4,
+          4,
+          4
+        ]
+      ],
+      "expect": 16,
+      "visible": false,
+      "category": "čtyři pytle"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r5_q01"
+  ],
+  "solution": "int pytle(std::vector<int> vahy) {\n    int celkem = 0;\n    for (int i = 0; i < vahy.size(); i++) {\n        celkem += vahy[i];\n    }\n    return celkem;\n}\n",
+  "title_key": "quest.r5_q04.title",
+  "story_key": "quest.r5_q04.story",
+  "hints": [
+    "hint.r5_q04.1",
+    "hint.r5_q04.2",
+    "hint.r5_q04.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

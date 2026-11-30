@@ -1,0 +1,16 @@
+{
+  "id": "r5_utoky",
+  "name": "Dvojitý úder",
+  "source": "r5_utoky.cpp",
+  "entry": "utoky",
+  "phase": 5,
+  "time_limit": 18,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.5,
+    "element": 3,
+    "scale": 2.0
+  },
+  "hint": "Kouzlo sčítá udery[0] a udery[1]. Co když druhý úder zeslabíš – nebo ho do vectoru vůbec nepřidáš?",
+  "codex": "out_of_bounds"
+}

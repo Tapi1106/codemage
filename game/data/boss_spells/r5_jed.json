@@ -1,0 +1,16 @@
+{
+  "id": "r5_jed",
+  "name": "Jedovatý dech",
+  "source": "r5_jed.cpp",
+  "entry": "jed",
+  "phase": 5,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.2,
+    "element": 4,
+    "scale": 1.6
+  },
+  "hint": "Poškození je délka řetězce krát 5. Jakou délku má prázdný řetězec \"\"?",
+  "codex": "string"
+}

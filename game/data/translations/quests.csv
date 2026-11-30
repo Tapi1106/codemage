@@ -291,3 +291,74 @@ hint.r4_q13.2,Kolik vrátí knihy(0)?,What does knihy(0) return?
 hint.r4_q13.3,s.damage = knihy(0);,s.damage = knihy(0);
 quest.r4_boss.title,Zkouška: Archivář,Trial: The Archivist
 quest.r4_boss.story,"Archivář útočí funkcemi: rekurzivními katalogy, kopiemi místo originálů a přetíženými kletbami. Rozbij jeho kouzla (F) – změň argument, předej odkaz, nebo zavolej jinou verzi funkce.","The Archivist attacks with functions: recursive catalogues, copies instead of originals, overloaded curses. Break them (F) – change an argument, pass a reference or call another overload."
+quest.r5_main.title,Hydra z Bažiny,The Hydra of the Swamp
+quest.r5_main.story,"Čarodějnice Runa žije uprostřed Bažiny Polí. Hydra, která v tůni sídlí, má hlav celou řadu – a za každou useknutou jí naroste další. Nauč se pracovat s celými řadami hodnot a pomoz lidem z bažiny.",Witch Runa lives in the middle of the Swamp of Arrays. The Hydra in the pool has a whole row of heads – and grows another for each one cut off. Learn to work with whole rows of values and help the swamp folk.
+quest.r5_d1.title,Ukázka: řady hodnot,Demo: rows of values
+quest.r5_d1.story,Runa ti ukáže pole a vector – mnoho hodnot pod jedním jménem. Spusť ukázku a v panelu proměnných sleduj jednotlivé prvky.,Runa shows you arrays and vectors – many values under one name. Run the demo and watch the elements in the variables panel.
+quest.r5_q01.title,Předpověz: čtyři lahvičky,Predict: four vials
+quest.r5_q01.story,Runa má na polici čtyři lahvičky lektvaru. Pozor – první z nich má index 0. Co se vypíše?,Runa has four vials on a shelf. Careful – the first one has index 0. What is printed?
+hint.r5_q01.1,Kodex: Pole.,Codex: Arrays.
+hint.r5_q01.2,lekvar[1] je DRUHÁ lahvička.,lekvar[1] is the SECOND vial.
+hint.r5_q01.3,"Indexy 0, 1, 2, 3 → hodnoty 3, 1, 4, 1.","Indexes 0, 1, 2, 3 → values 3, 1, 4, 1."
+quest.r5_q02.title,Napiš: váha úlovku,Write: the weight of the catch
+quest.r5_q02.story,"Rybář vytáhl síť plnou ryb – ale kolik jich je, se pokaždé liší. Sečti jejich váhu. Pozor, síť může být i prázdná.","The fisher pulled up a net of fish – how many differs every time. Sum their weight. Careful, the net can be empty."
+hint.r5_q02.1,"Kodex: std::vector, range-based for.","Codex: std::vector, range-based for."
+hint.r5_q02.2,"for (int r : ryby) projde všechny ryby, ať je jich kolik chce.",for (int r : ryby) visits every fish.
+hint.r5_q02.3,int soucet = 0; for (int r : ryby) soucet += r; return soucet;,int soucet = 0; for (int r : ryby) soucet += r; return soucet;
+quest.r5_q03.title,Napiš: největší ryba,Write: the biggest fish
+quest.r5_q03.story,"Rybář chce znát svou největší rybu. Pozor – v zimě váží ryby záporně (je to bažina, nediv se). Začni první rybou, ne nulou.","The fisher wants his biggest fish. Careful – in winter fish weigh less than zero (it's a swamp). Start with the first fish, not zero."
+hint.r5_q03.1,Kodex: std::vector.,Codex: std::vector.
+hint.r5_q03.2,"Kdybys začal max = 0, záporné ryby by nikdy nevyhrály.","Starting with max = 0, negative fish never win."
+hint.r5_q03.3,int max = ryby[0]; pak for (int r : ryby) if (r > max) max = r;,int max = ryby[0]; then for (int r : ryby) if (r > max) max = r;
+quest.r5_q04.title,Oprav: pytel navíc,Fix: one sack too many
+quest.r5_q04.story,"Obchodník váží pytle bylin, ale kouzlo sáhne pro pytel, který neexistuje – a bažina ho spolkne (Segfault). Najdi jediný špatný znak.","The trader weighs sacks of herbs, but the spell reaches for a sack that does not exist (Segfault). Find the one wrong character."
+hint.r5_q04.1,Kodex: Přístup mimo rozsah.,Codex: Out-of-range access.
+hint.r5_q04.2,"Vector se 3 prvky má indexy 0, 1, 2. Co je vahy[3]?","A vector of 3 has indexes 0, 1, 2. What is vahy[3]?"
+hint.r5_q04.3,i < vahy.size(),i < vahy.size()
+quest.r5_q05.title,Napiš: bylinkový katalog,Write: the herb catalogue
+quest.r5_q05.story,"Obchodník má seznam bylin a chce vědět, kolik z nich začíná určitým písmenem. Jeden štítek je ale prázdný – na ten pozor.",The trader has a list of herbs and wants to know how many start with a given letter. One label is empty – watch out.
+hint.r5_q05.1,Kodex: std::string.,Codex: std::string.
+hint.r5_q05.2,První znak řetězce je j[0] – ale jen když řetězec není prázdný.,The first character is j[0] – only if the string isn't empty.
+hint.r5_q05.3,if (j.size() > 0 && j[0] == pismeno) pocet++;,if (j.size() > 0 && j[0] == pismeno) pocet++;
+quest.r5_q06.title,Předpověz: runa kosti,Predict: the bone rune
+quest.r5_q06.story,Runař vyrývá do kamene slovo a pak připíše ještě jedno písmeno. Co se vypíše?,The runesmith carves a word and then appends one more letter. What is printed?
+hint.r5_q06.1,Kodex: std::string.,Codex: std::string.
+hint.r5_q06.2,+= připojí znak na konec.,+= appends a character to the end.
+hint.r5_q06.3,runa[0] je první písmeno.,runa[0] is the first letter.
+quest.r5_q07.title,Napiš: zrcadlová runa,Write: the mirror rune
+quest.r5_q07.story,"Runy na hladině bažiny se zrcadlí. Napiš funkci, která vrátí slovo pozpátku.",Runes on the swamp's surface are mirrored. Write a function that returns the word backwards.
+hint.r5_q07.1,Kodex: std::string.,Codex: std::string.
+hint.r5_q07.2,Projdi s od posledního indexu s.size() - 1 dolů k 0 a znaky připojuj.,Walk s from the last index s.size() - 1 down to 0 and append.
+hint.r5_q07.3,for (int i = s.size() - 1; i >= 0; i--) vysledek += s[i];,for (int i = s.size() - 1; i >= 0; i--) vysledek += s[i];
+quest.r5_q08.title,Oprav: runa tam i zpátky,Fix: a rune both ways
+quest.r5_q08.story,"Runař pozná kouzelná slova – čtou se stejně zepředu i zezadu (oko, anna). Jenže jeho kouzlo neuzná ani „oko“. Kde se o jedno spletl?","The runesmith knows magic words read the same both ways (oko, anna). But his spell rejects even „oko“. Where is he off by one?"
+hint.r5_q08.1,"Kodex: std::string, přístup mimo rozsah.","Codex: std::string, out-of-range access."
+hint.r5_q08.2,Pro i = 0 má porovnat s posledním znakem. Jaký index má poslední znak?,For i = 0 it should compare with the last character. What index is it?
+hint.r5_q08.3,s[s.size() - 1 - i],s[s.size() - 1 - i]
+quest.r5_q13.title,Předpověz: mapa brodu,Predict: the ford map
+quest.r5_q13.story,Převozník má mapu brodu jako tabulku: řádky a sloupce. Co se vypíše?,The ferryman keeps the ford map as a table of rows and columns. What is printed?
+hint.r5_q13.1,Kodex: 2D pole.,Codex: 2D arrays.
+hint.r5_q13.2,"brod[r][s]: první index je řádek, druhý sloupec.","brod[r][s]: first index is the row, second the column."
+hint.r5_q13.3,"brod[1] je druhý řádek {4, 5, 6}.","brod[1] is the second row {4, 5, 6}."
+quest.r5_q09.title,Seřaď: hluboká místa,Order: deep spots
+quest.r5_q09.story,Převozník má hloubky řeky v tabulce 3 × 4. Kolik míst je hlubších než prah? Seřaď řádky (dva jsou navíc).,The ferryman has river depths in a 3 × 4 table. How many spots are deeper than the threshold? Two lines are extra.
+hint.r5_q09.1,"Kodex: 2D pole, vnořené cykly.","Codex: 2D arrays, nested loops."
+hint.r5_q09.2,"Vnější cyklus jde přes 3 řádky, vnitřní přes 4 sloupce.","The outer loop goes over 3 rows, the inner over 4 columns."
+hint.r5_q09.3,"reka[r][s] – řádek, pak sloupec.","reka[r][s] – row, then column."
+quest.r5_q10.title,Napiš: kolik je vody,Write: how much water
+quest.r5_q10.story,"Převozník kreslí mapu bažiny po řádcích: '~' je voda, '.' pevná zem. Spočítej všechna vodní pole – řádky nemusí být stejně dlouhé.","The ferryman draws the swamp row by row: '~' is water, '.' is land. Count all water tiles – rows may differ in length."
+hint.r5_q10.1,"Kodex: std::vector, std::string.","Codex: std::vector, std::string."
+hint.r5_q10.2,"Vector řádků, každý řádek je řetězec znaků – dva vnořené cykly.","A vector of rows, each row a string – two nested loops."
+hint.r5_q10.3,for (std::string radek : mapa) for (char z : radek) if (z == '~') voda++;,for (std::string radek : mapa) for (char z : radek) if (z == '~') voda++;
+quest.r5_q11.title,Uprav: děravé bedny,Modify: leaky crates
+quest.r5_q11.story,"Převozník sčítá náklad na pramici. Záporné číslo znamená děravou bednu – ta se nenaloží. Uprav kouzlo, ať díry přeskočí.",The ferryman sums the cargo. A negative number means a leaky crate – it is not loaded. Make the spell skip them.
+hint.r5_q11.1,"Kodex: std::vector, break a continue.","Codex: std::vector, break and continue."
+hint.r5_q11.2,continue přeskočí zbytek jednoho kola cyklu.,continue skips the rest of one round.
+hint.r5_q11.3,if (b < 0) continue;,if (b < 0) continue;
+quest.r5_q12.title,Cvičný hack: hejno komárů,Practice hack: a swarm of mosquitoes
+quest.r5_q12.story,"Runa na tebe pošle hejno – každý komár v poli kousne. Změň jen hlavičku cyklu, ať nekousne žádný (max. 2 Hack Points). Hydra útočí stejně: hlava za hlavou z pole.",Runa sends a swarm – each mosquito in the array bites. Change only the loop header so none bites (max 2 Hack Points). The Hydra attacks the same way: head after head from an array.
+hint.r5_q12.1,"Kodex: Hackování kouzel, pole.","Codex: Hacking spells, arrays."
+hint.r5_q12.2,"Kolikrát proběhne cyklus, když podmínka i < 0 neplatí hned na začátku?",How many rounds if i < 0 is false right away?
+hint.r5_q12.3,for (int i = 0; i < 0; i++),for (int i = 0; i < 0; i++)
+quest.r5_boss.title,Zkouška: Hydra,Trial: The Hydra
+quest.r5_boss.story,"Hydra útočí celými řadami: hlava za hlavou z pole, jedem z řetězce a útoky z vectoru. Rozbij její kouzla (F) – změň meze cyklu, vyprázdni řetězec, nebo nech kouzlo sáhnout mimo pole.","The Hydra attacks with whole rows: head after head from an array, poison from a string, attacks from a vector. Break its spells (F) – change loop bounds, empty the string, or make the spell reach outside the array."

@@ -1,0 +1,39 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_main",
+  "type": "talk",
+  "giver": "witch",
+  "main": true,
+  "requires": [
+    "r5_q01",
+    "r5_q02",
+    "r5_q03",
+    "r5_q04",
+    "r5_q05",
+    "r5_q06",
+    "r5_q07",
+    "r5_q08",
+    "r5_q09",
+    "r5_q10",
+    "r5_q11",
+    "r5_q13"
+  ],
+  "rewards": {
+    "xp": 140,
+    "gold": 70,
+    "unlocks": [
+      "codex:out_of_bounds"
+    ]
+  },
+  "title_key": "quest.r5_main.title",
+  "story_key": "quest.r5_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

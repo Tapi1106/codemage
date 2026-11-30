@@ -526,3 +526,10 @@ PLAN §3 přepsán.
 - Boss **Archivář**: `r4_katalog` (rekurze – menší argument), `r4_odkaz` (kopie místo reference – přidej &), `r4_pretizeni` (přetížení – zavolej verzi s double); porážka odemkne fázi 5.
 - Věrnost C++: char/bool → int je teď integrální povýšení a vyhrává nad převodem na double (`vaz('a')` volá `vaz(int)`, ověřeno g++; dřív hra volala double). Nový test v cpplite.
 - Rozhodnuto bez Daniela – ke kontrole: vlastní reference (`int&`) jsou podle plánu až fáze 6, ale Region 4 je učí u parametrů – questy a kouzlo bosse si je zapínají přes `features_required` / `features` (stejně jako r1_q03 podmínky). Archivář zatím používá sprite Strážce Typů; hudba vesnice.
+
+## D-067 – M8: Region 5 „Bažina Polí“ · 2026-11-30 · přijato
+- `tools/data/region5_content.py`: 15 questů pro pole, std::vector, range-based for, std::string, přístup mimo rozsah a 2D pole (součet a maximum ve vectoru, `i <= v.size()`, byliny podle prvního písmene s prázdným jménem, obrácení řetězce, palindrom, hloubky řeky v 2D poli, vodní pole ve `vector<string>`, přeskočení záporných hodnot); hlavní quest `r5_main` (čarodějnice Runa), boss `r5_boss`. Kodex: pole, vector a range-for, string, přístup mimo rozsah, 2D pole.
+- Mapa `swamp.txt` z generátoru (bažina s vodou, ostrůvky, chatrče), postavy čarodějnice, rybář, obchodník, převozník, runař (znaky mapy á é í ó ú). Z města (západní brána) vede cesta do bažiny až po porážce Archiváře. Aréna `boss_r5.tscn` (tůň).
+- Boss **Hydra**: `r5_hlavy` (cyklus přes pole hlav – změň mez, i mimo pole), `r5_jed` (délka řetězce – prázdný řetězec), `r5_utoky` (vector – zeslab nebo vynech druhý úder); porážka odemkne fázi 6. Boss vyžaduje pojmy arrays, vector, string.
+- Věrnost C++: čtení `s[s.size()]` u std::string je od C++11 platné a vrátí `'\0'` (dřív hra hlásila Segfault); `s[s.size() + 1]` zůstává UB. Nový test v cpplite.
+- Rozhodnuto bez Daniela – ke kontrole: názvy regionů ve Stromu Znalostí upraveny podle PLAN (5 „Bažina Polí“ místo „Knihovna Polí“, 6 „Propast Ukazatelů“ místo „Ukazatelové bažiny“). Hydra používá sprite modrého slizu (zvětšený 2,2×), hudbu lesa.

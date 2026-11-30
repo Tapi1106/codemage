@@ -1,0 +1,72 @@
+{
+  "entries": [
+    {
+      "id": "arrays",
+      "title_key": "codex.arrays.title",
+      "text_key": "codex.arrays.text",
+      "example": "int zaby[3] = {4, 7, 2};\nprint(zaby[0]);   // 4 – první prvek\nzaby[2] = 9;      // změna posledního",
+      "mistake_key": "codex.arrays.mistake",
+      "quests": [
+        "r5_d1",
+        "r5_q01",
+        "r5_q02",
+        "r5_q04",
+        "r5_q08",
+        "r5_q13",
+        "r5_q09",
+        "r5_q12"
+      ]
+    },
+    {
+      "id": "vector",
+      "title_key": "codex.vector.title",
+      "text_key": "codex.vector.text",
+      "example": "std::vector<int> ryby = {5, 1};\nryby.push_back(9);       // {5, 1, 9}\nfor (int r : ryby) {\n    print(r);\n}",
+      "mistake_key": "codex.vector.mistake",
+      "quests": [
+        "r5_q02",
+        "r5_q03",
+        "r5_q04",
+        "r5_q05",
+        "r5_q10",
+        "r5_q11"
+      ],
+      "note_key": "codex.vector.note"
+    },
+    {
+      "id": "string",
+      "title_key": "codex.string.title",
+      "text_key": "codex.string.text",
+      "example": "std::string runa = \"kost\";\nruna += 's';           // \"kosts\"\nprint(runa.size());    // 5\nprint(runa[0]);        // k",
+      "mistake_key": "codex.string.mistake",
+      "quests": [
+        "r5_q05",
+        "r5_q06",
+        "r5_q07",
+        "r5_q08",
+        "r5_q10"
+      ],
+      "note_key": "codex.string.note"
+    },
+    {
+      "id": "out_of_bounds",
+      "title_key": "codex.out_of_bounds.title",
+      "text_key": "codex.out_of_bounds.text",
+      "example": "std::vector<int> v = {1, 2, 3};\nfor (int i = 0; i < v.size(); i++) {   // ne <=\n    print(v[i]);\n}",
+      "mistake_key": "codex.out_of_bounds.mistake",
+      "quests": [],
+      "note_key": "codex.out_of_bounds.note"
+    },
+    {
+      "id": "arrays_2d",
+      "title_key": "codex.arrays_2d.title",
+      "text_key": "codex.arrays_2d.text",
+      "example": "int brod[2][3] = {{1, 2, 3},\n                  {4, 5, 6}};\nprint(brod[1][2]);   // 6 – druhý řádek, třetí sloupec",
+      "mistake_key": "codex.arrays_2d.mistake",
+      "quests": [
+        "r5_q13",
+        "r5_q09"
+      ]
+    }
+  ]
+}

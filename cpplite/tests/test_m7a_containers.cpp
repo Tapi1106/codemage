@@ -219,3 +219,9 @@ TEST_CASE("std::array size must be a constant") {
 }
 
 } // TEST_SUITE
+
+TEST_CASE("string s[s.size()] reads the terminating '\\0' (C++11), one further is UB") {
+    CHECK(runAny("int test() { std::string s = \"oko\"; return s[s.size()] == '\\0' ? 1 : 0; }").returnValue.asInt() == 1);
+    CHECK(runAny("int test() { std::string s = \"\"; return s[0] == '\\0' ? 7 : 0; }").returnValue.asInt() == 7);
+    CHECK(runAny("int test() { std::string s = \"oko\"; return s[4]; }").error == RuntimeErrorKind::Segfault);
+}

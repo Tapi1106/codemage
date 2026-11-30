@@ -1,0 +1,76 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q08",
+  "type": "fix_bug",
+  "giver": "runesmith",
+  "concepts": [
+    "string",
+    "arrays"
+  ],
+  "signature": "bool palindrom(std::string s)",
+  "entry": "palindrom",
+  "starter_code": "bool palindrom(std::string s) {\n    for (int i = 0; i < s.size(); i++) {\n        if (s[i] != s[s.size() - i]) return false;\n    }\n    return true;\n}\n",
+  "constraints": {
+    "max_changes": 2,
+    "max_steps": 800
+  },
+  "tests": [
+    {
+      "args": [
+        "oko"
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        "runa"
+      ],
+      "expect": false,
+      "visible": true
+    },
+    {
+      "args": [
+        "anna"
+      ],
+      "expect": true,
+      "visible": false,
+      "category": "sudá délka"
+    },
+    {
+      "args": [
+        "a"
+      ],
+      "expect": true,
+      "visible": false,
+      "category": "jedno písmeno"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "ring",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r5_q07"
+  ],
+  "solution": "bool palindrom(std::string s) {\n    for (int i = 0; i < s.size(); i++) {\n        if (s[i] != s[s.size() - 1 - i]) return false;\n    }\n    return true;\n}\n",
+  "title_key": "quest.r5_q08.title",
+  "story_key": "quest.r5_q08.story",
+  "hints": [
+    "hint.r5_q08.1",
+    "hint.r5_q08.2",
+    "hint.r5_q08.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

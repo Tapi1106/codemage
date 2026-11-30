@@ -1,0 +1,89 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q05",
+  "type": "write_function",
+  "giver": "trader",
+  "concepts": [
+    "string",
+    "vector"
+  ],
+  "signature": "int bylinky(std::vector<std::string> jmena, char pismeno)",
+  "entry": "bylinky",
+  "starter_code": "int bylinky(std::vector<std::string> jmena, char pismeno) {\n    // kolik bylin začíná daným písmenem?\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 800
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          "mata",
+          "mech",
+          "kopriva"
+        ],
+        "m"
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          "salvej",
+          "rozmaryn"
+        ],
+        "k"
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          "",
+          "mata"
+        ],
+        "m"
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "prázdné jméno"
+    },
+    {
+      "args": [
+        [
+          "a",
+          "aa",
+          "ba",
+          "ab"
+        ],
+        "a"
+      ],
+      "expect": 3,
+      "visible": false,
+      "category": "krátká jména"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r5_q04",
+    "r5_q06"
+  ],
+  "solution": "int bylinky(std::vector<std::string> jmena, char pismeno) {\n    int pocet = 0;\n    for (std::string j : jmena) {\n        if (j.size() > 0 && j[0] == pismeno) pocet++;\n    }\n    return pocet;\n}\n",
+  "title_key": "quest.r5_q05.title",
+  "story_key": "quest.r5_q05.story",
+  "hints": [
+    "hint.r5_q05.1",
+    "hint.r5_q05.2",
+    "hint.r5_q05.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

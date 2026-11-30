@@ -1021,7 +1021,9 @@ Value Interpreter::evalIndex(const IndexExpr& ix) {
     if (ix.object->type && ix.object->type->kind == Type::Kind::String) {
         Value s = eval(*ix.object);
         std::int64_t idx = eval(*ix.index).asInt64();
-        if (idx < 0 || static_cast<std::uint64_t>(idx) >= s.asString().size()) failIndex(ix.loc, idx, s.asString().size(), " (řetězec)");
+        // C++11: s[s.size()] je platné čtení a vrátí '\0' (zápis jiného znaku tam je UB – viz evalAssign).
+        if (idx < 0 || static_cast<std::uint64_t>(idx) > s.asString().size()) failIndex(ix.loc, idx, s.asString().size(), " (řetězec)");
+        if (static_cast<std::uint64_t>(idx) == s.asString().size()) return Value::fromChar('\0');
         return Value::fromChar(s.asString()[static_cast<size_t>(idx)]);
     }
     if (!ix.object->lvalue) {   // dočasný kontejner (např. návratová hodnota funkce)

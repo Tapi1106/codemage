@@ -1,0 +1,72 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q10",
+  "type": "write_function",
+  "giver": "ferryman",
+  "concepts": [
+    "vector",
+    "string"
+  ],
+  "signature": "int vodni_pole(std::vector<std::string> mapa)",
+  "entry": "vodni_pole",
+  "starter_code": "int vodni_pole(std::vector<std::string> mapa) {\n    // každý řádek mapy je řetězec; voda je znak '~'\n    // spočítej všechna vodní pole\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 1500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          "~~.",
+          ".~."
+        ]
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          "...",
+          "..."
+        ]
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          "~~~~",
+          "~",
+          ""
+        ]
+      ],
+      "expect": 5,
+      "visible": false,
+      "category": "různě dlouhé řádky"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "stars": {
+    "statements_le": 6,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r5_q09"
+  ],
+  "solution": "int vodni_pole(std::vector<std::string> mapa) {\n    int voda = 0;\n    for (std::string radek : mapa) {\n        for (char z : radek) {\n            if (z == '~') voda++;\n        }\n    }\n    return voda;\n}\n",
+  "title_key": "quest.r5_q10.title",
+  "story_key": "quest.r5_q10.story",
+  "hints": [
+    "hint.r5_q10.1",
+    "hint.r5_q10.2",
+    "hint.r5_q10.3"
+  ],
+  "features_required": []
+}

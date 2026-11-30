@@ -1,0 +1,108 @@
+{
+  "witch": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r5_main",
+      "cs": "Kdo se brodí mou bažinou? Jsem Runa. Hydra v tůni má hlav celou řadu – a kdo neumí pracovat s řadami hodnot, toho spolkne. Chceš se to naučit?",
+      "en": "Who wades through my swamp? I am Runa. The Hydra in the pool has a whole row of heads – those who can't handle rows of values get swallowed. Want to learn?",
+      "choices": [
+        {
+          "cs": "Chci.",
+          "en": "I do.",
+          "action": "start_quest:r5_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Ukážu ti pole a vector. Pak pomoz rybáři, obchodníkovi, runaři a převozníkovi. Úkoly máš v deníku (J).",
+      "en": "I'll show you arrays and vectors. Then help the fisher, the trader, the runesmith and the ferryman. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r5_d1;open_quest:r5_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r5_main&!boss_ready:r5_boss",
+      "boss": "r5_boss",
+      "cs": "Bažina ti děkuje. Ale Hydra tě spolkne, dokud neovládneš: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The swamp thanks you. But the Hydra will swallow you until you master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r5_main",
+      "cs": "Jsi připraven. Hydra číhá v tůni na severu. Její kouzla procházejí pole – změň meze, vyprázdni řetězec nebo nech kouzlo sáhnout mimo (F).",
+      "en": "You are ready. The Hydra lurks in the pool to the north. Its spells walk arrays – change the bounds, empty the string or make it reach outside (F).",
+      "choices": [
+        {
+          "cs": "Vyrazím.",
+          "en": "I'll go.",
+          "action": "complete_quest:r5_main;start_quest:r5_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r5_main",
+      "cs": "Lidé z bažiny ještě čekají. Podívej se do deníku (J).",
+      "en": "The swamp folk are still waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r5_boss",
+      "cs": "Tůň je na severu. Pamatuj: hlava, která neexistuje, nekousne – ale kouzlo, které po ní sáhne, spadne.",
+      "en": "The pool is north. Remember: a head that doesn't exist can't bite – but a spell reaching for it crashes."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r5_boss",
+      "cs": "Hydra je pryč a bažina dýchá. Dál na jihu se otevírá Propast Ukazatelů – tam se kouzla učí ukazovat přímo do paměti.",
+      "en": "The Hydra is gone and the swamp breathes. Further south opens the Abyss of Pointers – there spells learn to point straight into memory."
+    }
+  ],
+  "fisher": [
+    {
+      "id": "idle",
+      "if": "quest_done:r5_q03",
+      "cs": "Síť je zvážená a největší ryba změřená.",
+      "en": "The net is weighed and the biggest fish measured."
+    }
+  ],
+  "trader": [
+    {
+      "id": "idle",
+      "if": "quest_done:r5_q05",
+      "cs": "Pytle sedí a katalog bylin taky.",
+      "en": "The sacks add up and so does the herb catalogue."
+    }
+  ],
+  "runesmith": [
+    {
+      "id": "idle",
+      "if": "quest_done:r5_q08",
+      "cs": "Runy se čtou tam i zpátky.",
+      "en": "The runes read both ways."
+    }
+  ],
+  "ferryman": [
+    {
+      "id": "idle",
+      "if": "quest_done:r5_q11",
+      "cs": "Brod je zmapovaný a pramice nese jen celé bedny.",
+      "en": "The ford is mapped and the boat carries only sound crates."
+    }
+  ]
+}

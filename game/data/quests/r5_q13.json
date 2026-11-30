@@ -1,0 +1,50 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q13",
+  "type": "predict_output",
+  "giver": "ferryman",
+  "concepts": [
+    "arrays_2d",
+    "arrays"
+  ],
+  "code": "void hadej() {\n    int brod[2][3] = {{1, 2, 3},\n                      {4, 5, 6}};\n    print(brod[1][2]);\n    print(brod[1][0]);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "6\n4",
+    "5\n2",
+    "3\n4",
+    "6\n2"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "6\n4\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:arrays_2d"
+    ]
+  },
+  "prerequisites": [
+    "r5_q01"
+  ],
+  "solution": "6\n4",
+  "title_key": "quest.r5_q13.title",
+  "story_key": "quest.r5_q13.story",
+  "hints": [
+    "hint.r5_q13.1",
+    "hint.r5_q13.2",
+    "hint.r5_q13.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

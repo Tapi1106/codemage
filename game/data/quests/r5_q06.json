@@ -1,0 +1,49 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q06",
+  "type": "predict_output",
+  "giver": "runesmith",
+  "concepts": [
+    "string"
+  ],
+  "code": "void hadej() {\n    std::string runa = \"kost\";\n    runa += 's';\n    print(runa.size());\n    print(runa[0]);\n    print(runa);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "5\nk\nkosts",
+    "4\nk\nkost",
+    "5\no\nkosts",
+    "5\nk\nskost"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "5\nk\nkosts\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:string"
+    ]
+  },
+  "prerequisites": [
+    "r5_q01"
+  ],
+  "solution": "5\nk\nkosts",
+  "title_key": "quest.r5_q06.title",
+  "story_key": "quest.r5_q06.story",
+  "hints": [
+    "hint.r5_q06.1",
+    "hint.r5_q06.2",
+    "hint.r5_q06.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

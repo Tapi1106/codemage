@@ -1,0 +1,16 @@
+{
+  "id": "r5_hlavy",
+  "name": "Útok všech hlav",
+  "source": "r5_hlavy.cpp",
+  "entry": "hlavy",
+  "phase": 5,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.0,
+    "element": 2,
+    "scale": 1.8
+  },
+  "hint": "Každá hlava z pole kousne. Kolik kol proběhne s jinou mezí? A co hlava kousnuti[3], která neexistuje?",
+  "codex": "arrays"
+}

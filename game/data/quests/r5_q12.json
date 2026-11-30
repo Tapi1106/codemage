@@ -1,0 +1,38 @@
+{
+  "phase": 5,
+  "region": 5,
+  "id": "r5_q12",
+  "type": "hack",
+  "giver": "witch",
+  "concepts": [
+    "hacking",
+    "arrays"
+  ],
+  "entry": "hejno",
+  "starter_code": "// Runino cvičné hejno komárů\nSpell hejno(Target& t, Target& carodejnice) {\n    int komari[4] = {2, 3, 4, 5};\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 4; i++) {   // [EDIT]\n        s.damage += komari[i];\n    }\n    s.element = Element::Ice;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 2,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r5_q03"
+  ],
+  "solution": "// Runino cvičné hejno komárů\nSpell hejno(Target& t, Target& carodejnice) {\n    int komari[4] = {2, 3, 4, 5};\n    Spell s;\n    s.hit = true;\n    s.damage = 0;\n    for (int i = 0; i < 0; i++) {   // [EDIT]\n        s.damage += komari[i];\n    }\n    s.element = Element::Ice;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r5_q12.title",
+  "story_key": "quest.r5_q12.story",
+  "hints": [
+    "hint.r5_q12.1",
+    "hint.r5_q12.2",
+    "hint.r5_q12.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}
