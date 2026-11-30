@@ -18,4 +18,4 @@ Linuxový balíček byl ověřen na Ubuntu 24.04 v režimu bez grafiky. Pro bě�
 
 Balíček obsahuje hru, Godot i vestavěný interpret C++. Prolog a celé první dějství spustíš přímo z balíčku. Godot, Visual Studio, VS Code, Python ani Docker kvůli tomu instalovat nemusíš.
 
-Ve druhém dějství hra překládá tvé programy skutečným kompilátorem C++20. Pokud už vhodný kompilátor máš, hra ho umí najít. Jinak ti **Brána Překladače** ukáže postup pro tvůj systém. Na Windows můžeš použít GCC z MSYS2. Na Linuxu hra nabídne pokyny pro GCC nebo Clang podle toho, co systém podporuje.
+Ve druhém dějství hra překládá tvé programy skutečným kompilátorem C++20. Pokud už vhodný kompilátor máš, hra ho umí najít. Jinak ti **Brána Překladače** ukáže postup pro tvůj systém. Na Windows nabízí instalaci WinLibs a umí najít i GCC z MSYS2. Na podporovaných linuxových distribucích ukáže příkaz k instalaci GCC. Hra umí použít také již nainstalovaný Clang.
