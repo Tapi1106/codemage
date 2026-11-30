@@ -140,3 +140,5 @@
 - D-099 (M9): generátor aplikoval vyhlazení okrajů i na tři starší skladby. Ověřeno šest hudebních WAVů, bez přebuzených vzorků a bez skoku na hranici smyčky. Měření Golemovy arény při 1280 × 720, RX 7800 XT, Vulkan bez VSync, 8 608 snímků a 14 seslání za 6 s: p95 0,85 ms, p99 1,05 ms.
 
 - Souhrnná kontrola M9 po D-097 na Windows: cpplite 411/411, GUT 258 úspěšných a jeden přeskočený kvůli nedostupnému nativnímu sanitizeru. Po úpravě rozložení prošlo dalších 29 cílených testů. Linkování GDExtension na Windows proběhlo po skončení běžícího GUT, postup je v Troubleshooting.
+
+- Závěrečné lokální ověření po D-099: GUT 258 úspěšných, jeden přeskočený. Vývojové balíky z `92bf397` se spustily na Windows a v kontejneru Ubuntu 24.04. V obou je lokalizace, doctest, data Mistra a quest Velkého rituálu. [CI](https://github.com/Tapi1106/codemage/actions/runs/46500759523) prošla na Linuxu i Windows včetně cpplite s Clang ASan/UBSan, GUT a kontroly nastavení Windows.
