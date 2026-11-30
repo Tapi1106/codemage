@@ -59,6 +59,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-094:** Kód helmy `onSpellIncoming` se spouští před zásahem hráče kouzlem bosse. Snížení poškození má strop podle kvality předmětu.
 - **D-095:** Dva nasazené předměty ze stejného regionu aktivují bonus +2 příkazy na kus výbavy s kódem. Původ a aktivní bonus ukazuje inventář.
 - **D-096:** Krokování od Regionu 3 ukazuje řádek příštího vykonaného příkazu a hodnoty proměnných ze zkušebního běhu.
+- **D-097:** cpplite vytváří `std::set` a `std::map` z rozsahu iterátorů nebo ukazatelů na prvky téhož typu. Doplněn příklad v Kodexu.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -102,4 +103,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Ruční playtest DESIGN změn (vyvážení je ověřené simulací) včetně krokování kódu.
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Ruční ověření fyzického gamepadu
-- Familiárové (§3.6), `std::set/map` z rozsahu v cpplite (členské šablony).
+- Familiárové (§3.6).

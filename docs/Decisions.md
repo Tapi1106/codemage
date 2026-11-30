@@ -692,3 +692,7 @@ PLAN §3 přepsán.
 ## D-096 – M9: krokování vykonaného kódu · 2026-11-30 · přijato
 - Editor od Regionu 3 nabízí záznam zkušebního běhu interpretu. Ukazuje příští vykonaný příkaz a historii zachycených hodnot před jeho vykonáním. Záznam přeskakuje nevykonané větve, respektuje existující strop kroků i délky záznamu a neposílá akce do hry.
 - Stávající panel historie proměnných používá původní záznam beze značek příkazů. Kód druhého dějství používá vlastní kompilátor a jeho ladění.
+
+## D-097 – M9: kontejnery z rozsahu · 2026-11-30 · přijato
+- Knihovní implementace `std::set`, `std::map` i jejich varianty `unordered` přijímá rozsah `[first, last)` z iterátorů cpplite nebo ukazatelů na prvky shodného typu. Existující `insert` řeší duplicity a uspořádání.
+- Podporovanou podmnožinu popisuje Kodex. Obecné členské šablony a automatické převody mezi různými typy prvků v rozsahu tímto nejsou přidány.

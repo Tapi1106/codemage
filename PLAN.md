@@ -540,7 +540,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 
 ### M8 – Obsah regionů 2–8 + finále
 - Region po regionu: mapa, questy, nepřátelé, boss, kouzla bossů, Kodex záznamy.
-- Dokončeno (D-064–D-071): regiony 2–8 a finále 1. dějství Jádro – mapy, 5 postav a 12–15 questů na region, bossové se 3 kouzly, Kodex, GUT průchod každým regionem. Otevřené: familiárové (§3.6), `std::set/map` z rozsahu.
+- Dokončeno (D-064–D-071): regiony 2–8 a finále 1. dějství Jádro – mapy, 5 postav a 12–15 questů na region, bossové se 3 kouzly, Kodex, GUT průchod každým regionem. Otevřené: familiárové (§3.6).
 
 ### M10 – 2. dějství: infrastruktura skutečného kompilátoru + Region 9 „Brána Překladače“
 - `CompilerBackend` (D-034): detekce g++/clang++ na Linuxu (podle distribuce ukáže příkaz pro balíčkovač),
@@ -579,6 +579,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 9 (D-094): programovatelná helma mění poškození při dopadu kouzla bosse.
 - Část 10 (D-095): soupravy regionální výbavy přidávají dva příkazy k limitu kódu předmětů.
 - Část 11 (D-096): krokování vykonaných příkazů v editoru od Regionu 3.
+- Část 12 (D-097): konstrukce `std::set` a `std::map` z rozsahu ve fázi šablon.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

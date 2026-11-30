@@ -46,6 +46,34 @@ int t2() {
 }
 )CPP";
 
+TEST_CASE("set and map accept half-open iterator ranges") {
+    const char* source = R"(
+int test() {
+    std::vector<int> values{9, 3, 5, 3, 1};
+    std::set<int> unique(values.begin() + 1, values.end() - 1);
+    std::vector<std::pair<int, int>> entries{{2, 4}, {1, 5}, {2, 8}};
+    std::map<int, int> map(entries.begin(), entries.end());
+    std::set<int> empty(values.end(), values.end());
+    return unique.size() == 2 && unique.count(3) && unique.count(5) &&
+           map.size() == 2 && map.at(1) == 5 && map.at(2) == 4 && empty.empty();
+}
+)";
+    CHECK(runOk(source).returnValue.asInt() == 1);
+}
+
+TEST_CASE("set and map accept pointer ranges over arrays") {
+    const char* source = R"(
+int test() {
+    int values[] = {7, 5, 7};
+    std::set<int> unique(values, values + 3);
+    std::pair<int, int> entries[] = {{2, 4}, {1, 5}};
+    std::map<int, int> map(entries, entries + 2);
+    return unique.size() == 2 && unique.count(7) && map.size() == 2 && map.at(1) == 5;
+}
+)";
+    CHECK(runOk(source).returnValue.asInt() == 1);
+}
+
 TEST_CASE("std::map: [], insert, find, count, at, erase and ordered iteration") { CHECK(runOk(kKont, "t1").returnValue.asInt() == 201853110); }
 
 TEST_CASE("std::set, unordered_map, make_pair and structured bindings") { CHECK(runOk(kKont, "t2").returnValue.asInt() == 247553310); }
