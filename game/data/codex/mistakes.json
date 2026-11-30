@@ -280,6 +280,34 @@
       "title_en": "Wrong number of operator parameters",
       "how_en": "A member operator has one parameter fewer – the left operand is the object itself."
     },
+    "template_args": {
+      "title_cs": "Šabloně chybí typ",
+      "how_cs": "Šablona sama není typ – dosaď typy do špičatých závorek: Zasobnik<int> z;",
+      "codex": "templates",
+      "title_en": "Template without a type",
+      "how_en": "A template alone is not a type – fill in the types in angle brackets: Stack<int> s;"
+    },
+    "template_deduction": {
+      "title_cs": "Typ šablony nejde odvodit",
+      "how_cs": "Všechny argumenty pro stejné T musí mít stejný typ. Napiš typ výslovně (vetsi<double>(1, 2.5)) nebo argument převeď.",
+      "codex": "templates",
+      "title_en": "Template type cannot be deduced",
+      "how_en": "All arguments for the same T must have the same type. Spell the type (max<double>(1, 2.5)) or convert the argument."
+    },
+    "template_instance": {
+      "title_cs": "Šablonu nejde vytvořit",
+      "how_cs": "Po dosazení typu nedává kód šablony smysl. Zkontroluj, co šablona s typem dělá.",
+      "codex": "templates",
+      "title_en": "Template cannot be instantiated",
+      "how_en": "With the type filled in, the template code does not make sense."
+    },
+    "template_instance_note": {
+      "title_cs": "Chyba uvnitř šablony",
+      "how_cs": "Chyba je v těle šablony, ale způsobil ji typ z tohoto volání – typ nemá vše, co šablona používá (operátor, metodu…).",
+      "codex": "templates",
+      "title_en": "Error inside a template",
+      "how_en": "The error is in the template body, caused by the type from this call – it lacks something the template uses."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

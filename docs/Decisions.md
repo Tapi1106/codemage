@@ -462,3 +462,10 @@ PLAN §3 přepsán.
 - Členský operátor s více parametry je chyba `bad_operator`; chybějící operátor je `bad_operands` s nápovědou, jak ho napsat.
 - Kodex: „Přetěžování operátorů“, tooltip `operator`.
 
+## D-056 – M7b: šablony funkcí a tříd · 2026-11-30 · přijato
+- `template<typename T>` / `template<class T>` pro funkce i třídy, více parametrů (`Par<K, V>`), dedukce z argumentů (`T`, `const T&`, `T*`, `std::vector<T>`, `Box<T>`), výslovné argumenty (`vetsi<double>(1, 2.5)`, `f<int>()`), vnořené instance (`Box<Box<int>>`, `std::vector<Box<std::string>>`), jméno šablony uvnitř její definice = tato instance (`Box(v + v)`), `Box<int>(3)` ve výrazu.
+- Implementace: parser uloží tokeny definice, sémantika při prvním použití dosadí typy do tokenů a instanci rozparsuje a zkontroluje jako samostatnou třídu/funkci (jako v C++; tělo šablony se kontroluje až s typem). Chyby v těle ukazují na řádek šablony, poznámka `template_instance_note` na místo volání.
+- Při shodě vyhrává obyčejná funkce nad instancí šablony (C++ [over.match.best]).
+- Opravy nalezené při testech: `>>` v `Box<Box<int>>` se při zkušebním parsování rozdělil jen jednou (teď se vloží druhý token), skalární `int{}` / `double{x}` (s kontrolou zúžení), tělo funkce kontrolované zevnitř jiné funkce (auto návrat, instance) vidí jen globální jména.
+- Rozhodnuto bez Daniela – ke kontrole: nepodporováno – netypové parametry (`template<int N>`), výchozí argumenty šablon, specializace, variadické šablony, metody šablony mimo třídu. Jména v těle šablony se hledají až při dosazení (C++ hledá nezávislá jména už v místě definice – rozdíl jen když se obyčejné přetížení deklaruje až za šablonou). Chyby `template_args`, `template_deduction`, `template_instance`.
+- Kodex „Šablony“ s odchylkami, tooltipy `template`, `typename`, vysvětlení chyb v `mistakes.json`.

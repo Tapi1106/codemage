@@ -2413,6 +2413,8 @@ RunResult Interpreter::run(const std::string& entry, std::vector<Value> args) {
         globals_.assign(static_cast<size_t>(prog_.globalCount), Address{});
         for (const auto& st : prog_.unit->structs)
             if (st->info && (st->info->needsDtor || st->info->needsCopyCall)) lifecycle_ = true;
+        for (const auto& st : prog_.unit->instantiatedStructs)
+            if (st->info && (st->info->needsDtor || st->info->needsCopyCall)) lifecycle_ = true;
         Frame globalFrame;
         frames_.push_back(std::move(globalFrame));
         for (const auto& g : prog_.unit->globals) execDecl(*g, true);

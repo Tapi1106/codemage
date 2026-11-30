@@ -220,6 +220,15 @@
       "note_key": "codex.operators.note"
     },
     {
+      "id": "templates",
+      "title_key": "codex.templates.title",
+      "text_key": "codex.templates.text",
+      "example": "template<typename T>\nT vetsi(T a, T b) { return a > b ? a : b; }\n\ntemplate<typename T>\nclass Zasobnik {\n    std::vector<T> data;\npublic:\n    void vloz(const T& x) { data.push_back(x); }\n    T vyjmi() { T x = data.back(); data.pop_back(); return x; }\n};\n\nZasobnik<int> z;\nz.vloz(vetsi(3, 7));",
+      "mistake_key": "codex.templates.mistake",
+      "quests": [],
+      "note_key": "codex.templates.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

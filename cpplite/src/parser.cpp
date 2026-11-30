@@ -151,7 +151,7 @@ private:
 
     // ------------------------------------------------------------ typy
     bool isKnownType(const std::string& name) const {
-        if (knownTypes_.count(name) || structNames_.count(name)) return true;
+        if (knownTypes_.count(name) || structNames_.count(name) || structTemplateNames_.count(name)) return true;
         for (const auto& scope : templateScopes_)
             if (scope.count(name)) return true;
         return false;
@@ -193,11 +193,17 @@ private:
     void closeTemplateAngle() {
         if (check(TokenKind::GreaterGreater)) {
             // `>>` v `vector<vector<int>>` – rozdělit na dva tokeny `>`
-            Token& t = tokens_[pos_];
-            t.kind = TokenKind::Greater;
-            t.text = ">";
-            t.col += 1;
-            t.length = 1;
+            // (vložením druhého tokenu – rozdělení přežije i návrat při zkušebním parsování)
+            Token second = tokens_[pos_];
+            second.kind = TokenKind::Greater;
+            second.text = ">";
+            second.col += 1;
+            second.length = 1;
+            tokens_[pos_].kind = TokenKind::Greater;
+            tokens_[pos_].text = ">";
+            tokens_[pos_].length = 1;
+            tokens_.insert(tokens_.begin() + static_cast<std::ptrdiff_t>(pos_) + 1, second);
+            advance();
             return;
         }
         expect(TokenKind::Greater);
@@ -251,6 +257,11 @@ private:
                 expect(TokenKind::Comma);
                 if (check(TokenKind::IntLiteral)) t.arrayLen = static_cast<int>(advance().intValue);
                 else t.arrayLenName = expectIdentifier("velikost pole", "array size");
+                closeTemplateAngle();
+            } else if (structTemplateNames_.count(t.name) && check(TokenKind::Less)) {
+                advance();   // Box<int, std::string>
+                do t.templateArgs.push_back(parseFullType());
+                while (match(TokenKind::Comma));
                 closeTemplateAngle();
             } else if ((t.name == "std::vector" || t.name == "std::function" || t.name == "std::unique_ptr" ||
                         t.name == "std::shared_ptr") && check(TokenKind::Less)) {
@@ -366,6 +377,13 @@ private:
     const std::set<std::string>& knownTypes_;
     bool usingStd_ = false;   // viděli jsme „using namespace std;“
     std::set<std::string> structNames_;
+    std::set<std::string> structTemplateNames_;   // template<…> struct X → X<…> je typ
+    std::set<std::string> funcTemplateNames_;     // template<…> T f(…) → f<…>(…)
+public:
+    bool usingStdInitial = false;
+    std::set<std::string> extraStructTemplates;   // instance šablon: jména šablon z původního kódu
+    std::set<std::string> extraFuncTemplates;
+private:
     std::vector<std::set<std::string>> templateScopes_;
     int speculating_ = 0;
     int errorCount_ = 0;
@@ -375,6 +393,12 @@ private:
 // ================================================================ deklarace
 
 std::unique_ptr<TranslationUnit> Parser::parseUnit() {
+    {   // rozdělení `>>` vkládá tokeny – rezerva, aby se vektor nepřesouval (odkazy na tokeny zůstanou platné)
+        size_t shifts = 0;
+        for (const Token& t : tokens_)
+            if (t.kind == TokenKind::GreaterGreater) ++shifts;
+        tokens_.reserve(tokens_.size() + shifts + 1);
+    }
     auto unit = std::make_unique<TranslationUnit>();
     unit_ = unit.get();
     // Předběžně najdi jména struktur/tříd/enumů, aby šly použít i před definicí.
@@ -385,7 +409,30 @@ std::unique_ptr<TranslationUnit> Parser::parseUnit() {
             structNames_.insert(tokens_[i + 1].text);
         if (k == TokenKind::KwEnum && tokens_[i + 1].kind == TokenKind::KwClass && i + 2 < tokens_.size())
             structNames_.insert(tokens_[i + 2].text);
+        if (k == TokenKind::KwTemplate && tokens_[i + 1].kind == TokenKind::Less) {
+            size_t j = i + 2;
+            int depth = 1;
+            for (; j < tokens_.size() && depth > 0; ++j) {
+                if (tokens_[j].kind == TokenKind::Less) ++depth;
+                else if (tokens_[j].kind == TokenKind::Greater) --depth;
+            }
+            if (j + 1 < tokens_.size() && (tokens_[j].kind == TokenKind::KwStruct || tokens_[j].kind == TokenKind::KwClass) &&
+                tokens_[j + 1].kind == TokenKind::Identifier) {
+                structTemplateNames_.insert(tokens_[j + 1].text);
+            } else {
+                for (size_t k2 = j; k2 + 1 < tokens_.size(); ++k2) {
+                    if (tokens_[k2].kind == TokenKind::LBrace || tokens_[k2].kind == TokenKind::Semicolon) break;
+                    if (tokens_[k2].kind == TokenKind::Identifier && tokens_[k2 + 1].kind == TokenKind::LParen) {
+                        funcTemplateNames_.insert(tokens_[k2].text);
+                        break;
+                    }
+                }
+            }
+        }
     }
+    if (usingStdInitial) usingStd_ = true;
+    structTemplateNames_.insert(extraStructTemplates.begin(), extraStructTemplates.end());
+    funcTemplateNames_.insert(extraFuncTemplates.begin(), extraFuncTemplates.end());
     while (!atEnd() && errorCount_ < kMaxErrors) {
         size_t before = pos_;
         try {
@@ -462,7 +509,31 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
         } while (match(TokenKind::Comma));
         expect(TokenKind::Greater);
         templateScopes_.emplace_back(templateParams.begin(), templateParams.end());
+        if (check(TokenKind::KwStruct) || check(TokenKind::KwClass)) {
+            // šablona třídy: uloží se tokeny definice, instance vytvoří sémantika (Box<int>)
+            size_t start = pos_;
+            size_t before = unit.structs.size();
+            try {
+                parseStruct(unit);
+            } catch (...) {
+                templateScopes_.pop_back();
+                throw;
+            }
+            templateScopes_.pop_back();
+            if (unit.structs.size() > before) {
+                auto decl = std::move(unit.structs.back());
+                unit.structs.pop_back();
+                decl->templateParams = templateParams;
+                decl->templateTokens.assign(tokens_.begin() + static_cast<std::ptrdiff_t>(start), tokens_.begin() + static_cast<std::ptrdiff_t>(pos_));
+                Token end;
+                end.kind = TokenKind::End;
+                decl->templateTokens.push_back(end);
+                unit.structTemplates.push_back(std::move(decl));
+            }
+            return;
+        }
     }
+    const size_t declStart = pos_;
     struct ScopeGuard {
         Parser& p;
         bool active;
@@ -540,6 +611,12 @@ void Parser::parseTopLevel(TranslationUnit& unit) {
         ret.isRef = head.isRefDecl;
         auto fn = parseFunctionRest(std::move(ret), head.name, head.loc);
         if (fn) {
+            if (!templateParams.empty()) {
+                fn->templateTokens.assign(tokens_.begin() + static_cast<std::ptrdiff_t>(declStart), tokens_.begin() + static_cast<std::ptrdiff_t>(pos_));
+                Token end;
+                end.kind = TokenKind::End;
+                fn->templateTokens.push_back(end);
+            }
             fn->templateParams = std::move(templateParams);
             unit.functions.push_back(std::move(fn));
         }
@@ -1324,6 +1401,11 @@ ExprPtr Parser::parsePrimary() {
             expect(TokenKind::RParen);
             return std::make_unique<CastExpr>(loc, std::move(target), std::move(operand));
         }
+        if (match(TokenKind::LBrace)) {   // int{}, double{x} – inicializace seznamem (bez zužování)
+            auto b = std::make_unique<BraceInitExpr>(loc, std::move(target));
+            b->args = parseArgs(TokenKind::RBrace);
+            return b;
+        }
         fail(cur().loc(), "expected_token",
              {"očekáváno '(' za jménem typu '" + target.name + "'", "expected '(' after type name '" + target.name + "'"});
     }
@@ -1354,7 +1436,12 @@ ExprPtr Parser::parsePrimary() {
         {
             std::string full = name->full();
             if (usingStd_ && (full == "make_unique" || full == "make_shared")) full = "std::" + full;
-            if ((full == "std::make_unique" || full == "std::make_shared") && check(TokenKind::Less)) {
+            if ((funcTemplateNames_.count(full) || structTemplateNames_.count(full)) && check(TokenKind::Less)) {   // vetsi<int>(…), Box<int>(…)
+                advance();
+                do name->templateArgs.push_back(parseFullType());
+                while (match(TokenKind::Comma));
+                closeTemplateAngle();
+            } else if ((full == "std::make_unique" || full == "std::make_shared") && check(TokenKind::Less)) {
                 advance();
                 name->templateArg = parseFullType();
                 name->hasTemplateArg = true;
@@ -1416,6 +1503,16 @@ const char* opSpelling(Op op) {
     case Op::ShrAssign: return ">>=";
     }
     return "?";
+}
+
+std::unique_ptr<TranslationUnit> parseTokens(std::vector<Token> tokens, Language language, std::vector<Diagnostic>& diagnostics,
+                                             const std::set<std::string>& knownTypes, bool usingStd,
+                                             const std::set<std::string>& structTemplates, const std::set<std::string>& funcTemplates) {
+    Parser parser(std::move(tokens), language, diagnostics, knownTypes);
+    parser.usingStdInitial = usingStd;
+    parser.extraStructTemplates = structTemplates;
+    parser.extraFuncTemplates = funcTemplates;
+    return parser.parseUnit();
 }
 
 std::unique_ptr<TranslationUnit> parseSource(const std::string& source, Language language,

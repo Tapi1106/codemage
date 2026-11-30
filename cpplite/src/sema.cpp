@@ -1,6 +1,8 @@
 #include "sema.hpp"
 
 #include "interpreter.hpp"
+#include "lexer.hpp"
+#include "parser.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -385,6 +387,47 @@ private:
     FnCtx* ctx_ = nullptr;
     bool assignContext_ = false;
     int errors_ = 0;
+
+    // ------------------------------------------------------------ šablony (D-056)
+    std::map<std::string, StructDecl*> structTemplates_;
+    std::map<std::string, std::vector<FunctionDecl*>> funcTemplates_;
+    std::map<std::string, std::pair<StructDecl*, std::vector<TypeRef>>> instanceArgs_;   // "Box<int>" → (šablona, argumenty)
+    std::map<std::string, FunctionDecl*> funcInstances_;
+    std::set<std::string> structTemplateNames_, funcTemplateNames_;
+    bool memberInitsReady_ = false;
+    std::vector<StructDecl*> pendingMemberInits_;
+    int instantiationDepth_ = 0;
+
+    std::set<std::string> knownTypeNames() const;
+    void instanceNote(SourceLoc loc, const std::string& instance) {
+        diags_.push_back(makeDiagnostic(lang_, loc, "template_instance_note",
+                                        {"chyba výše vznikla při vytváření " + q(instance) + " odsud",
+                                         "the error above happened while creating " + q(instance) + " from here"},
+                                        {"Šablona se kontroluje až s dosazeným typem – tento typ nemá všechno, co šablona používá.",
+                                         "A template is checked only with the type filled in – this type lacks something the template uses."},
+                                        Severity::Note));
+    }
+    std::vector<Token> typeTokens(const TypeRef& t, const Token& at, std::vector<Diagnostic>& sink) const;
+    std::vector<Token> substitute(const std::vector<Token>& src, const std::vector<std::string>& params,
+                                  const std::vector<TypeRef>& args, const std::string& selfName, const std::string& mangled);
+    std::unique_ptr<TranslationUnit> parseInstance(std::vector<Token> tokens, SourceLoc loc);
+    TypeRef templateInstance(const std::string& name, const std::vector<TypeSpec>& args, SourceLoc loc);
+    TypeRef instantiateStruct(StructDecl& tmpl, const std::vector<TypeRef>& args, SourceLoc loc);
+    FunctionDecl* instantiateFunction(FunctionDecl& tmpl, const std::vector<TypeRef>& args, SourceLoc loc);
+    bool unify(const TypeSpec& spec, TypeRef type, const std::vector<std::string>& params, std::map<std::string, TypeRef>& bound);
+    FunctionDecl* deduceTemplate(FunctionDecl& tmpl, const std::vector<TypeSpec>& explicitArgs, const std::vector<ExprPtr>& args,
+                                 SourceLoc loc);
+    template <typename F>
+    void withGlobalScope(F&& f) {
+        auto saved = std::move(scopes_);
+        scopes_.clear();
+        if (!saved.empty()) scopes_.push_back(saved.front());
+        FnCtx* savedCtx = ctx_;
+        f();
+        if (!saved.empty() && !scopes_.empty()) saved.front() = std::move(scopes_.front());
+        scopes_ = std::move(saved);
+        ctx_ = savedCtx;
+    }
 };
 
 // ================================================================ typy
@@ -451,6 +494,9 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
         for (auto& p : params)
             if (!p) return t_.error();
         base = t_.functionType(ret, params);
+    } else if (structTemplates_.count(n)) {
+        base = templateInstance(n, spec.templateArgs, spec.loc);
+        if (!base || base->isError()) return t_.error();
     } else if (TypeRef named = t_.findNamed(n)) {
         base = named;
     } else {
@@ -513,10 +559,7 @@ void Analyzer::registerFunctions() {
     int nonTemplate = 0;
     for (auto& fnPtr : prog_.unit->functions) {
         FunctionDecl& fn = *fnPtr;
-        if (!fn.templateParams.empty()) {
-            if (require(Feature::Templates, fn.loc)) notImplemented(fn.loc, "template");
-            continue;
-        }
+        if (!fn.templateParams.empty()) continue;   // šablona: instance vznikají při volání (instantiateFunction)
         ++nonTemplate;
         if (nonTemplate > 1) require(Feature::Functions, fn.loc);
         registerSignature(fn);
@@ -990,6 +1033,16 @@ void Analyzer::run() {
         }
         if (ok) t_.addEnum(std::move(info));
     }
+    for (auto& s : prog_.unit->structTemplates) {
+        if (!require(Feature::Templates, s->loc)) continue;
+        structTemplates_[s->name] = s.get();
+        structTemplateNames_.insert(s->name);
+    }
+    for (auto& f : prog_.unit->functions)
+        if (!f->templateParams.empty() && require(Feature::Templates, f->loc)) {
+            funcTemplates_[f->name].push_back(f.get());
+            funcTemplateNames_.insert(f->name);
+        }
     for (auto& s : prog_.unit->structs) registerRecord(*s);
     attachOutOfClassMethods();
     for (auto& s : prog_.unit->structs) registerMethods(*s);
@@ -1003,8 +1056,12 @@ void Analyzer::run() {
     for (auto& g : prog_.unit->globals) checkDecl(*g, true);
     ctx_ = nullptr;
     for (auto& st : prog_.unit->structs) checkMemberInits(*st);
+    memberInitsReady_ = true;
+    for (size_t i = 0; i < pendingMemberInits_.size(); ++i) checkMemberInits(*pendingMemberInits_[i]);
+    pendingMemberInits_.clear();
 
-    for (FunctionDecl* fn : std::vector<FunctionDecl*>(prog_.functionsById)) checkFunctionBody(*fn);
+    // index: instance šablon přidávají během kontroly další funkce
+    for (size_t i = 0; i < prog_.functionsById.size(); ++i) checkFunctionBody(*prog_.functionsById[i]);
     popScope();
 
     std::stable_sort(diags_.begin(), diags_.end(), [](const Diagnostic& a, const Diagnostic& b) {
@@ -1015,6 +1072,10 @@ void Analyzer::run() {
 
 void Analyzer::checkFunctionBody(FunctionDecl& fn) {
     if (fn.analyzed || !fn.body) return;
+    if (scopes_.size() > 1) {   // volá se zevnitř jiné funkce (auto, instance šablony): vidí jen globální jména
+        withGlobalScope([&] { checkFunctionBody(fn); });
+        return;
+    }
     fn.analyzed = true;
     FnCtx ctx;
     ctx.fn = &fn;
@@ -3023,6 +3084,7 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
         std::vector<int> ranks;   // implicitní objekt následovaný výslovnými argumenty
     };
     std::vector<Candidate> methods;
+    std::vector<FunctionDecl*> tied;
     for (FunctionDecl* f : overloads) {
         size_t required = 0;
         for (const auto& p : f->params)
@@ -3053,8 +3115,19 @@ TypeRef Analyzer::checkUserCall(CallExpr& c, const std::string& name, const std:
             best = f;
             bestCost = cost;
             ambiguous = false;
+            tied = {f};
         } else if (cost == bestCost) {
             ambiguous = true;
+            tied.push_back(f);
+        }
+    }
+    if (ambiguous) {   // při shodě vyhrává obyčejná funkce nad instancí šablony
+        std::vector<FunctionDecl*> plain;
+        for (FunctionDecl* f : tied)
+            if (!f->isTemplateInstance) plain.push_back(f);
+        if (plain.size() == 1) {
+            best = plain[0];
+            ambiguous = false;
         }
     }
     for (const Candidate& candidate : methods) {
@@ -3289,6 +3362,24 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             uf = prog_.functionsByName.find(cand);
             if (uf != prog_.functionsByName.end()) break;
         }
+        // šablony funkcí: dedukce typových parametrů z argumentů (nebo vetsi<int>(…))
+        if (auto ft = funcTemplates_.find(name); n.parts.size() == 1 && ft != funcTemplates_.end()) {
+            for (auto& a : c.args)
+                if (a->kind != ExprKind::InitList && a->type && a->type->isError()) return t_.error();
+            std::vector<FunctionDecl*> cands;
+            if (uf != prog_.functionsByName.end() && n.templateArgs.empty()) cands = uf->second;
+            for (FunctionDecl* tmpl : ft->second)
+                if (FunctionDecl* inst = deduceTemplate(*tmpl, n.templateArgs, c.args, c.loc)) cands.push_back(inst);
+            if (cands.empty()) {
+                error(c.loc, "template_deduction",
+                      {"z argumentů nejde odvodit typ šablony " + q(name), "cannot deduce the template type of " + q(name) + " from the arguments"},
+                      {"Každý parametr typu T musí dostat stejný typ (vetsi(1, 2.5) dává T = int i double). Napiš typ výslovně: " + name +
+                           "<double>(…), nebo převeď argument.",
+                       "Every parameter of type T must get the same type. Spell the type explicitly: " + name + "<double>(…)."});
+                return t_.error();
+            }
+            return checkUserCall(c, name, cands);
+        }
         if (uf != prog_.functionsByName.end()) {
             require(Feature::Functions, n.loc);
             return checkUserCall(c, name, uf->second);
@@ -3339,7 +3430,9 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
         }
         // konstrukce typu: Vec2(1, 2), Spell()
         if (n.parts.size() == 1) {
-            if (TypeRef t = t_.findNamed(name)) {
+            TypeRef templ = structTemplates_.count(name) ? templateInstance(name, n.templateArgs, n.loc) : nullptr;
+            if (templ && templ->isError()) return t_.error();
+            if (TypeRef t = templ ? templ : t_.findNamed(name)) {
                 c.target = CallTarget::Construct;
                 c.constructType = t;
                 if (t->kind == Type::Kind::Struct && !t->structInfo->builtin)
@@ -3584,6 +3677,230 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
 }
 
 } // namespace
+
+
+// ================================================================ šablony (D-056)
+// Instance vzniká dosazením typů do tokenů definice a novým rozparsováním – stejně jako v C++ je každá
+// instance samostatná třída/funkce (Box<int> a Box<double> nemají nic společného).
+
+std::set<std::string> Analyzer::knownTypeNames() const {
+    std::set<std::string> names = standardTypeNames();
+    for (const auto& s : prog_.unit->structs) names.insert(s->name);
+    for (const auto& s : prog_.unit->instantiatedStructs) names.insert(s->name);
+    for (const auto& e : prog_.unit->enums) names.insert(e->name);
+    return names;
+}
+
+std::vector<Token> Analyzer::typeTokens(const TypeRef& t, const Token& at, std::vector<Diagnostic>& sink) const {
+    Lexer lexer(t->name, lang_, sink);
+    std::vector<Token> out = lexer.tokenize();
+    if (!out.empty() && out.back().kind == TokenKind::End) out.pop_back();
+    if (instanceArgs_.count(t->name)) {   // Box<int> jako argument: jedno jméno (je to už hotová třída)
+        out.clear();
+        Token id;
+        id.kind = TokenKind::Identifier;
+        id.text = t->name;
+        out.push_back(id);
+    }
+    for (Token& tok : out) {
+        tok.line = at.line;
+        tok.col = at.col;
+        tok.length = at.length;
+    }
+    return out;
+}
+
+std::vector<Token> Analyzer::substitute(const std::vector<Token>& src, const std::vector<std::string>& params,
+                                        const std::vector<TypeRef>& args, const std::string& selfName, const std::string& mangled) {
+    std::vector<Token> out;
+    std::vector<Diagnostic> sink;
+    for (size_t i = 0; i < src.size(); ++i) {
+        const Token& tok = src[i];
+        bool afterMember = i > 0 && (src[i - 1].kind == TokenKind::Dot || src[i - 1].kind == TokenKind::Arrow);
+        if (tok.kind == TokenKind::Identifier && !afterMember) {
+            auto p = std::find(params.begin(), params.end(), tok.text);
+            if (p != params.end()) {
+                auto tt = typeTokens(args[static_cast<size_t>(p - params.begin())], tok, sink);
+                out.insert(out.end(), tt.begin(), tt.end());
+                continue;
+            }
+            // jméno šablony třídy bez <…> uvnitř její definice znamená tuto instanci (injected-class-name)
+            if (!selfName.empty() && tok.text == selfName && !(i + 1 < src.size() && src[i + 1].kind == TokenKind::Less)) {
+                Token id = tok;
+                id.text = mangled;
+                out.push_back(id);
+                continue;
+            }
+        }
+        out.push_back(tok);
+    }
+    return out;
+}
+
+std::unique_ptr<TranslationUnit> Analyzer::parseInstance(std::vector<Token> tokens, SourceLoc loc) {
+    std::vector<Diagnostic> parseDiags;
+    std::set<std::string> known = knownTypeNames();
+    for (const auto& [name, inst] : instanceArgs_) known.insert(name);
+    auto unit = parseTokens(std::move(tokens), lang_, parseDiags, known, prog_.unit->usingNamespaceStd, structTemplateNames_,
+                            funcTemplateNames_);
+    bool failed = false;
+    for (auto& d : parseDiags)
+        if (d.severity == Severity::Error) failed = true;
+    if (failed) {
+        error(loc, "template_instance", {"šablonu pro tyto typy nejde vytvořit", "the template cannot be instantiated for these types"});
+        return nullptr;
+    }
+    return unit;
+}
+
+TypeRef Analyzer::templateInstance(const std::string& name, const std::vector<TypeSpec>& args, SourceLoc loc) {
+    StructDecl& tmpl = *structTemplates_.at(name);
+    if (args.size() != tmpl.templateParams.size()) {
+        std::string example = name + "<";
+        for (size_t i = 0; i < tmpl.templateParams.size(); ++i) example += i ? ", int" : "int";
+        example += ">";
+        error(loc, "template_args",
+              {"šablona " + q(name) + " potřebuje " + std::to_string(tmpl.templateParams.size()) + " typový argument(y), např. " + q(example),
+               "template " + q(name) + " needs " + std::to_string(tmpl.templateParams.size()) + " type argument(s), e.g. " + q(example)},
+              {"Šablona sama o sobě není typ – typ vznikne až dosazením: " + example + ".",
+               "A template alone is not a type – the type appears once you fill in the arguments: " + example + "."});
+        return t_.error();
+    }
+    std::vector<TypeRef> resolved;
+    for (const auto& a : args) {
+        TypeRef t = resolveType(a);
+        if (!t || t->isError()) return t_.error();
+        resolved.push_back(t);
+    }
+    return instantiateStruct(tmpl, resolved, loc);
+}
+
+TypeRef Analyzer::instantiateStruct(StructDecl& tmpl, const std::vector<TypeRef>& args, SourceLoc loc) {
+    std::string mangled = tmpl.name + "<";
+    for (size_t i = 0; i < args.size(); ++i) mangled += (i ? ", " : "") + args[i]->name;
+    mangled += ">";
+    if (TypeRef t = t_.findNamed(mangled)) return t;
+    if (instantiationDepth_ > 32) {
+        error(loc, "template_instance", {"příliš hluboké vnoření šablon", "templates nested too deeply"});
+        return t_.error();
+    }
+    instanceArgs_[mangled] = {&tmpl, args};
+    auto unit = parseInstance(substitute(tmpl.templateTokens, tmpl.templateParams, args, tmpl.name, mangled), loc);
+    if (!unit || unit->structs.empty()) return t_.error();
+    ++instantiationDepth_;
+    StructDecl* decl = unit->structs.front().get();
+    prog_.unit->instantiatedStructs.push_back(std::move(unit->structs.front()));
+    int before = errors_;
+    registerRecord(*decl);
+    registerMethods(*decl);
+    finishRecordCtors(*decl);
+    if (memberInitsReady_) withGlobalScope([&] { checkMemberInits(*decl); });
+    else pendingMemberInits_.push_back(decl);
+    --instantiationDepth_;
+    if (errors_ > before) instanceNote(loc, mangled);
+    TypeRef t = t_.findNamed(mangled);
+    return t ? t : t_.error();
+}
+
+FunctionDecl* Analyzer::instantiateFunction(FunctionDecl& tmpl, const std::vector<TypeRef>& args, SourceLoc loc) {
+    std::string mangled = tmpl.name + "<";
+    for (size_t i = 0; i < args.size(); ++i) mangled += (i ? ", " : "") + args[i]->name;
+    mangled += ">";
+    // přetížené šablony stejného jména se liší počtem parametrů
+    std::string key = mangled + "#" + std::to_string(tmpl.params.size()) + "@" + std::to_string(tmpl.loc.line);
+    if (auto f = funcInstances_.find(key); f != funcInstances_.end()) return f->second;
+    if (instantiationDepth_ > 32) {
+        error(loc, "template_instance", {"příliš hluboké vnoření šablon", "templates nested too deeply"});
+        return nullptr;
+    }
+    auto unit = parseInstance(substitute(tmpl.templateTokens, tmpl.templateParams, args, "", ""), loc);
+    if (!unit || unit->functions.empty()) return nullptr;
+    ++instantiationDepth_;
+    FunctionDecl* fn = unit->functions.front().get();
+    prog_.unit->instantiatedFunctions.push_back(std::move(unit->functions.front()));
+    fn->name = mangled;
+    fn->templateParams.clear();
+    fn->isTemplateInstance = true;
+    funcInstances_[key] = fn;
+    int before = errors_;
+    registerSignature(*fn);
+    fn->id = static_cast<int>(prog_.functionsById.size());
+    prog_.functionsById.push_back(fn);
+    checkFunctionBody(*fn);
+    --instantiationDepth_;
+    if (errors_ > before) instanceNote(loc, mangled);
+    return fn;
+}
+
+bool Analyzer::unify(const TypeSpec& spec, TypeRef type, const std::vector<std::string>& params, std::map<std::string, TypeRef>& bound) {
+    if (!type || type->isError()) return false;
+    for (int d = 0; d < spec.pointerDepth; ++d) {
+        if (type->kind != Type::Kind::Pointer) {
+            bool dependent = std::find(params.begin(), params.end(), spec.name) != params.end();
+            return !dependent;
+        }
+        type = type->elem;
+    }
+    if (std::find(params.begin(), params.end(), spec.name) != params.end() && spec.templateArgs.empty()) {
+        auto b = bound.find(spec.name);
+        if (b == bound.end()) {
+            bound[spec.name] = type;
+            return true;
+        }
+        return b->second == type;
+    }
+    if (spec.templateArgs.empty()) return true;   // nezávislý typ – kontrola převodu až při volání
+    bool isVector = spec.name == "std::vector" || (spec.name == "vector" && prog_.unit->usingNamespaceStd);
+    if (isVector && spec.templateArgs.size() == 1) {
+        if (type->kind != Type::Kind::Vector) return true;
+        return unify(spec.templateArgs[0], type->elem, params, bound);
+    }
+    if (structTemplates_.count(spec.name)) {
+        auto inst = instanceArgs_.find(type->name);
+        if (inst == instanceArgs_.end() || inst->second.first->name != spec.name) return true;
+        for (size_t i = 0; i < spec.templateArgs.size() && i < inst->second.second.size(); ++i)
+            if (!unify(spec.templateArgs[i], inst->second.second[i], params, bound)) return false;
+    }
+    return true;
+}
+
+FunctionDecl* Analyzer::deduceTemplate(FunctionDecl& tmpl, const std::vector<TypeSpec>& explicitArgs, const std::vector<ExprPtr>& args,
+                                       SourceLoc loc) {
+    if (explicitArgs.size() > tmpl.templateParams.size()) return nullptr;
+    size_t required = 0;
+    for (const auto& p : tmpl.params)
+        if (!p.defaultValue) ++required;
+    if (args.size() < required || args.size() > tmpl.params.size()) return nullptr;
+    std::map<std::string, TypeRef> bound;
+    for (size_t i = 0; i < explicitArgs.size(); ++i) {
+        TypeRef t = resolveType(explicitArgs[i]);
+        if (!t || t->isError()) return nullptr;
+        bound[tmpl.templateParams[i]] = t;
+    }
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (args[i]->kind == ExprKind::InitList || !args[i]->type) continue;
+        TypeRef at = args[i]->type;
+        // T x z pole: rozpad na ukazatel; reference T& drží celé pole
+        if (at->kind == Type::Kind::Array && !at->stdArray && !tmpl.params[i].typeSpec.isRef) at = t_.pointerTo(at->elem);
+        std::map<std::string, TypeRef> trial = bound;
+        if (!unify(tmpl.params[i].typeSpec, at, tmpl.templateParams, trial)) {
+            // výslovně zadaný parametr se nededukuje – argument se jen převede
+            bool explicitParam = false;
+            for (size_t k = 0; k < explicitArgs.size(); ++k)
+                if (tmpl.params[i].typeSpec.name == tmpl.templateParams[k]) explicitParam = true;
+            if (!explicitParam) return nullptr;
+            continue;
+        }
+        bound = std::move(trial);
+    }
+    std::vector<TypeRef> ordered;
+    for (const auto& p : tmpl.templateParams) {
+        auto b = bound.find(p);
+        if (b == bound.end()) return nullptr;
+        ordered.push_back(b->second);
+    }
+    return instantiateFunction(tmpl, ordered, loc);
+}
 
 void analyze(CompiledProgram& program, std::vector<Diagnostic>& diagnostics) {
     Analyzer analyzer(program, diagnostics);

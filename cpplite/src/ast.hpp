@@ -2,6 +2,7 @@
 
 #include "cpplite/value.hpp"
 #include "diag.hpp"
+#include "lexer.hpp"
 #include "types.hpp"
 
 #include <memory>
@@ -107,6 +108,7 @@ struct NameExpr : Expr {
     bool namesType = false;        // sizeof(S) – jméno je typ (anotace)
     TypeSpec templateArg;          // std::make_unique<T>
     bool hasTemplateArg = false;
+    std::vector<TypeSpec> templateArgs;   // vetsi<int>(…) – explicitní argumenty šablony funkce
 };
 
 struct UnaryExpr : Expr {
@@ -384,6 +386,8 @@ struct FunctionDecl {
     bool isConstMethod = false;
     bool isPublic = true;
     std::string definedOutside;     // void S::f() { … } – jméno třídy u definice mimo třídu
+    std::vector<Token> templateTokens;   // šablona funkce: tokeny definice (pro instanciaci)
+    bool isTemplateInstance = false;     // vetsi<int> vytvořená ze šablony (při shodě prohrává s obyčejnou funkcí)
     bool returnsRef = false;        // anotace: T& f() / const T& f()
     bool returnsConstRef = false;
     struct MemberInit {
@@ -448,6 +452,8 @@ struct StructDecl {
     std::vector<Field> fields;
     std::vector<std::unique_ptr<FunctionDecl>> methods;
     StructInfo* info = nullptr;   // anotace
+    std::vector<std::string> templateParams;   // template<typename T> struct …
+    std::vector<Token> templateTokens;         // tokeny definice (pro instanciaci)
     std::unique_ptr<FunctionDecl> memberInitFn;   // anotace: kontext výchozích inicializátorů členů
 };
 
@@ -462,6 +468,9 @@ struct EnumDecl {
 struct TranslationUnit {
     std::vector<std::unique_ptr<FunctionDecl>> functions;
     std::vector<std::unique_ptr<FunctionDecl>> outOfClassMethods;   // void S::f() { … }
+    std::vector<std::unique_ptr<StructDecl>> structTemplates;        // template<typename T> struct …
+    std::vector<std::unique_ptr<StructDecl>> instantiatedStructs;    // Box<int> … (vytváří sémantika)
+    std::vector<std::unique_ptr<FunctionDecl>> instantiatedFunctions; // vetsi<int> …
     std::vector<std::unique_ptr<DeclStmt>> globals;
     std::vector<std::unique_ptr<StructDecl>> structs;
     std::vector<std::unique_ptr<EnumDecl>> enums;

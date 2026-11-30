@@ -15,4 +15,9 @@ std::unique_ptr<TranslationUnit> parseSource(const std::string& source, Language
                                              std::vector<Diagnostic>& diagnostics,
                                              const std::set<std::string>& knownTypes);
 
+// Rozparsuje už rozdělené tokeny (instance šablon – tokeny definice s dosazenými typy).
+std::unique_ptr<TranslationUnit> parseTokens(std::vector<Token> tokens, Language language, std::vector<Diagnostic>& diagnostics,
+                                             const std::set<std::string>& knownTypes, bool usingStd,
+                                             const std::set<std::string>& structTemplates, const std::set<std::string>& funcTemplates);
+
 } // namespace cpplite::detail
