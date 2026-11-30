@@ -149,7 +149,7 @@ def build(quest, tr) -> dict:
              ("#pragma once chrání jeden soubor .cpp, ne celý program.", "#pragma once protects one .cpp, not the whole program."),
              ("inline int clo(int zbozi) { … } – inline smí být definovaná ve více souborech.", "inline int clo(int zbozi) { … } – inline may be defined in several files.")]),
         q11({
-            "id": "r11_q04", "giver": "bridgekeeper", "concepts": ["linking"],
+            "id": "r11_q04", "giver": "bridgekeeper", "concepts": ["linking", "compiler_errors"],
             "starter_code": files(main_cpp=most_main, most_h=most_h, most_cpp=most_cpp_start),
             "tests": [
                 {"input": "5 2\n", "expect_output": "15\n", "visible": True},

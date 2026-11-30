@@ -5,7 +5,8 @@
   "id": "r11_q04",
   "giver": "bridgekeeper",
   "concepts": [
-    "linking"
+    "linking",
+    "compiler_errors"
   ],
   "starter_code": "// ===== soubor: main.cpp =====\n#include <iostream>\n#include \"most.h\"\n\nint main() {\n    int vozy, pilire;\n    std::cin >> vozy >> pilire;\n    if (vozy > kapacita(pilire)) {\n        std::cout << \"most nevydrzi\\n\";\n        return 1;\n    }\n    std::cout << mytne(vozy) << \"\\n\";\n}\n// ===== soubor: most.h =====\n#pragma once\n\nint mytne(int vozy);\nint kapacita(int pilire);\n// ===== soubor: most.cpp =====\n#include \"most.h\"\n\nint mytne(int vozy) {\n    return vozy * 3;\n}\n\n// kapacita(pilire): každý pilíř unese 4 vozy\n",
   "tests": [

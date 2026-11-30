@@ -8,7 +8,8 @@
     "masterwork",
     "virtual",
     "inheritance",
-    "smart_pointers"
+    "smart_pointers",
+    "warnings"
   ],
   "starter_code": "// ===== soubor: predmet.h =====\n#pragma once\n#include <string>\n\n// TODO: abstraktní třída Predmet\n//   – konstruktor se jménem, const std::string& jmeno() const\n//   – virtual int cena() const = 0;  virtual std::string popis() const = 0;  virtuální destruktor\n// TODO: class Zbran : public Predmet   (utok;  cena = utok * 10;  popis \"zbran <jmeno> (utok <utok>)\")\n// TODO: class Lektvar : public Predmet (sila;  cena = sila * 3 + 5;  popis \"lektvar <jmeno> (sila <sila>)\")\n// ===== soubor: predmet.cpp =====\n#include \"predmet.h\"\n\n// TODO: definice metod Zbran a Lektvar\n// ===== soubor: main.cpp =====\n#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n#include \"predmet.h\"\n\nint main() {\n    std::vector<std::unique_ptr<Predmet>> truhla;\n    std::string typ, jmeno;\n    int hodnota;\n    while (std::cin >> typ >> jmeno >> hodnota) {\n        if (typ == \"zbran\") {\n            truhla.push_back(std::make_unique<Zbran>(jmeno, hodnota));\n        } else {\n            truhla.push_back(std::make_unique<Lektvar>(jmeno, hodnota));\n        }\n    }\n    int celkem = 0;\n    for (const auto& p : truhla) {\n        std::cout << p->popis() << \" = \" << p->cena() << \"\\n\";   // virtuální volání: Zbran, nebo Lektvar?\n        celkem += p->cena();\n    }\n    std::cout << \"celkem: \" << celkem << \"\\n\";\n    return 0;\n}\n",
   "constraints": {

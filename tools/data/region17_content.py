@@ -320,7 +320,7 @@ int main() {
              "The Council of Mages sits in the Hall of Masters. Whoever seeks the title Archmage of C++ presents a Masterwork: a whole program from class design to tests and a CMake recipe, passing a strict quality check. Artisan Vela helps with the first pieces – the rest is yours."),
             []),
         q17({
-            "id": "r17_q01", "giver": "artisan", "concepts": ["masterwork", "virtual", "inheritance", "smart_pointers"],
+            "id": "r17_q01", "giver": "artisan", "concepts": ["masterwork", "virtual", "inheritance", "smart_pointers", "warnings"],
             "starter_code": files(("predmet.h", items_h_start), ("predmet.cpp", items_cpp_start), ("main.cpp", items_main)),
             "constraints": {"werror": True, "sanitize": True, "files": pred_rules},
             "tests": [

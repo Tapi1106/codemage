@@ -5,7 +5,8 @@
   "id": "r10_q02",
   "giver": "translator",
   "concepts": [
-    "cin"
+    "cin",
+    "main_cout"
   ],
   "starter_code": "#include <iostream>\n\nint main() {\n    // načti dvě celá čísla a vypiš na jeden řádek jejich součet a součin oddělené mezerou\n    return 0;\n}\n",
   "tests": [

@@ -47,7 +47,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-082:** Akademie Moderního C++ (2. dějství, ve hře region 16) – constexpr, structured bindings, string_view, span, ranges; zkouška: refaktor kódu ve stylu C. GUT 238/238.
 - **D-083:** Finále 2 „Mistrovské dílo“ (Síň Mistrů, ve hře region 17) – hierarchie předmětů, testy ověřené mutanty, celé dílo s CMake, doctestem, -Werror a sanitizerem. GUT 241/241.
 - **D-084:** Režim Mistra – Tabule Mistrů v Síni Mistrů, 8 algoritmických výzev s generovanými skrytými testy a místním žebříčkem. **M12 dokončeno.** GUT 246/246.
-- **Další krok:** doplnit šablony výzev nástěnky, aby šel zvládnout každý pojem Stromu Znalostí (titul „Arcimág C++“ je teď prakticky nedosažitelný – 27 pojmů má méně než 3 questy, nástěnka má 6 šablon); pak M9 (polish a vydání). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru, export doctest.h a data/master (M9).
+- **D-085:** titul „Arcimág C++“ je dosažitelný – nástěnka má šablony výzev pro všechny pojmy, které questy nepokrývají třikrát (test pokrytí). GUT 248/248.
+- **Další krok:** M9 – polish a vydání (zvuk/hudba, vyvážení, výkon, přístupnost §10, export Linux + Windows včetně `data/compiler/doctest.h` a `data/master`, ruční testy, release). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

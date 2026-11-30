@@ -107,3 +107,4 @@
 - D-082: Akademie Moderního C++ – 6 questů + zkouška „refaktor starého svitku“, Kodex constexpr/structured bindings/string_view a span/ranges, mapa a scéna, GUT `test_m12_academy.gd`. GUT 238/238.
 - D-083: Finále 2 „Mistrovské dílo“ – předměty, testy inventáře, celé dílo (program, testy, CMake, -Werror, sanitizer), Síň Mistrů, GUT `test_m12_masterwork.gd`. GUT 241/241.
 - D-084: Režim Mistra – 8 generovaných algoritmických výzev, místní žebříček, Tabule Mistrů v Síni Mistrů, GUT `test_m12_master_mode.gd`. **M12 dokončeno.** GUT 246/246.
+- D-085: titul Arcimág C++ dosažitelný – 19 nových šablon výzev nástěnky, doplněné pojmy u questů 2. dějství, test pokrytí Stromu Znalostí. GUT 248/248.

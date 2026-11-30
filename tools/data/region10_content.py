@@ -67,7 +67,7 @@ def build(quest, tr) -> dict:
              ("std::cout << \"OHEN\\n\"; a stejně LED a BLESK", "std::cout << \"OHEN\\n\"; and the same for LED and BLESK")]),
         # ---------------------------------------------------------------- Tlumočnice: std::cin
         q10({
-            "id": "r10_q02", "giver": "translator", "concepts": ["cin"],
+            "id": "r10_q02", "giver": "translator", "concepts": ["cin", "main_cout"],
             "starter_code": "#include <iostream>\n\nint main() {\n    // načti dvě celá čísla a vypiš na jeden řádek jejich součet a součin oddělené mezerou\n    return 0;\n}\n",
             "tests": [
                 {"input": "3 4\n", "expect_output": "7 12\n", "visible": True},

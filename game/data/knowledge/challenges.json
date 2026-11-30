@@ -257,6 +257,743 @@
           "category": "hodně many"
         }
       ]
+    },
+    {
+      "id": "ch_function",
+      "concepts": [
+        "functions_basics",
+        "return"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Dvojitá dávka",
+        "en": "Double dose"
+      },
+      "story": {
+        "cs": "Funkce dostane počet lektvarů a vrátí dvojnásobek plus {a} do zásoby.",
+        "en": "Return twice the count plus {a}."
+      },
+      "signature": "int davka(int pocet)",
+      "entry": "davka",
+      "params": {
+        "a": [
+          1,
+          9
+        ]
+      },
+      "starter_code": "int davka(int pocet) {\n    return pocet;\n}\n",
+      "solution": "int davka(int pocet) {\n    return pocet * 2 + {a};\n}\n",
+      "tests": [
+        {
+          "args": [
+            4
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "nula"
+        }
+      ]
+    },
+    {
+      "id": "ch_semicolon",
+      "concepts": [
+        "semicolon",
+        "variables"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Chybějící středníky",
+        "en": "Missing semicolons"
+      },
+      "story": {
+        "cs": "Písař zapomněl středníky. Doplň je – každý příkaz končí ;.",
+        "en": "Add the missing semicolons."
+      },
+      "signature": "int zasoby()",
+      "entry": "zasoby",
+      "params": {
+        "a": [
+          2,
+          30
+        ],
+        "b": [
+          2,
+          30
+        ]
+      },
+      "starter_code": "int zasoby() {\n    int chleba = {a}\n    int syr = {b}\n    return chleba + syr\n}\n",
+      "solution": "int zasoby() {\n    int chleba = {a};\n    int syr = {b};\n    return chleba + syr;\n}\n",
+      "tests": [
+        {
+          "args": []
+        }
+      ]
+    },
+    {
+      "id": "ch_char",
+      "concepts": [
+        "char",
+        "expressions"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Pořadí runy",
+        "en": "Rune position"
+      },
+      "story": {
+        "cs": "Runa je písmeno 'a' + {a}. Vrať její pořadí v abecedě (a = 1, b = 2 …). Znak je malé číslo – dá se od něj odečítat.",
+        "en": "Return the letter's position (a = 1)."
+      },
+      "signature": "int poradi()",
+      "entry": "poradi",
+      "params": {
+        "a": [
+          0,
+          25
+        ]
+      },
+      "starter_code": "int poradi() {\n    char runa = 'a' + {a};\n    return 0;\n}\n",
+      "solution": "int poradi() {\n    char runa = 'a' + {a};\n    return runa - 'a' + 1;\n}\n",
+      "tests": [
+        {
+          "args": []
+        }
+      ]
+    },
+    {
+      "id": "ch_auto",
+      "concepts": [
+        "auto",
+        "types"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Ať si typ domyslí",
+        "en": "Let it deduce the type"
+      },
+      "story": {
+        "cs": "auto vezme typ z hodnoty. Spočítej cenu {a} svitků po 2,5 zlaťáku a vrať ji zaokrouhlenou dolů na celé zlaťáky.",
+        "en": "Compute the price and return it rounded down."
+      },
+      "signature": "int cena()",
+      "entry": "cena",
+      "params": {
+        "a": [
+          2,
+          40
+        ]
+      },
+      "starter_code": "int cena() {\n    auto pocet = {a};\n    auto za_kus = 2.5;\n    return 0;\n}\n",
+      "solution": "int cena() {\n    auto pocet = {a};\n    auto za_kus = 2.5;\n    auto celkem = pocet * za_kus;\n    return static_cast<int>(celkem);\n}\n",
+      "tests": [
+        {
+          "args": []
+        }
+      ]
+    },
+    {
+      "id": "ch_static_cast",
+      "concepts": [
+        "static_cast",
+        "integer_division"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Průměr hodu",
+        "en": "Average roll"
+      },
+      "story": {
+        "cs": "Vrať průměr dvou hodů jako desetinné číslo – int / int by desetiny zahodilo.",
+        "en": "Return the average as a double."
+      },
+      "signature": "double prumer(int a, int b)",
+      "entry": "prumer",
+      "params": {
+        "a": [
+          1,
+          6
+        ],
+        "b": [
+          1,
+          6
+        ]
+      },
+      "starter_code": "double prumer(int a, int b) {\n    return (a + b) / 2;\n}\n",
+      "solution": "double prumer(int a, int b) {\n    return static_cast<double>(a + b) / 2;\n}\n",
+      "tests": [
+        {
+          "args": [
+            "{a}",
+            "{b}"
+          ]
+        },
+        {
+          "args": [
+            3,
+            4
+          ],
+          "visible": false,
+          "category": "lichý součet"
+        }
+      ]
+    },
+    {
+      "id": "ch_blocks",
+      "concepts": [
+        "blocks",
+        "scope"
+      ],
+      "phase": 2,
+      "title": {
+        "cs": "Odměna za body",
+        "en": "Reward for points"
+      },
+      "story": {
+        "cs": "Nad {a} bodů má být odměna 10 zlaťáků. Ale proměnná zlato uvnitř bloku { } je jiná než ta venku – oprav to.",
+        "en": "The inner variable shadows the outer one – fix it."
+      },
+      "signature": "int odmena(int body)",
+      "entry": "odmena",
+      "params": {
+        "a": [
+          5,
+          50
+        ]
+      },
+      "starter_code": "int odmena(int body) {\n    int zlato = 0;\n    if (body > {a}) {\n        int zlato = 10;\n    }\n    return zlato;\n}\n",
+      "solution": "int odmena(int body) {\n    int zlato = 0;\n    if (body > {a}) {\n        zlato = 10;\n    }\n    return zlato;\n}\n",
+      "tests": [
+        {
+          "args": [
+            99
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "málo bodů"
+        }
+      ]
+    },
+    {
+      "id": "ch_elements",
+      "concepts": [
+        "elements",
+        "comparison"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Ohnivá runa?",
+        "en": "A fire rune?"
+      },
+      "story": {
+        "cs": "Runa nese číslo elementu. Převeď ho na Element (static_cast<Element>) a vrať true, když je to Element::Fire.",
+        "en": "Return true for Element::Fire."
+      },
+      "signature": "bool je_ohen(int kod)",
+      "entry": "je_ohen",
+      "starter_code": "bool je_ohen(int kod) {\n    Element e = static_cast<Element>(kod);\n    return false;\n}\n",
+      "solution": "bool je_ohen(int kod) {\n    Element e = static_cast<Element>(kod);\n    return e == Element::Fire;\n}\n",
+      "tests": [
+        {
+          "args": [
+            0
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "visible": false,
+          "category": "jiný element"
+        },
+        {
+          "args": [
+            2
+          ],
+          "visible": false,
+          "category": "jiný element"
+        },
+        {
+          "args": [
+            3
+          ],
+          "visible": false,
+          "category": "jiný element"
+        }
+      ]
+    },
+    {
+      "id": "ch_ub",
+      "concepts": [
+        "ub",
+        "variables"
+      ],
+      "phase": 1,
+      "title": {
+        "cs": "Proměnná bez hodnoty",
+        "en": "A variable without a value"
+      },
+      "story": {
+        "cs": "Číst proměnnou, do které nikdo nic nezapsal, je nedefinované chování. Dej součtu počáteční hodnotu a vrať {a} + {b}.",
+        "en": "Initialise the variable first."
+      },
+      "signature": "int soucet()",
+      "entry": "soucet",
+      "params": {
+        "a": [
+          1,
+          20
+        ],
+        "b": [
+          1,
+          20
+        ]
+      },
+      "starter_code": "int soucet() {\n    int s;\n    s += {a};\n    s += {b};\n    return s;\n}\n",
+      "solution": "int soucet() {\n    int s = 0;\n    s += {a};\n    s += {b};\n    return s;\n}\n",
+      "tests": [
+        {
+          "args": []
+        }
+      ]
+    },
+    {
+      "id": "ch_enum",
+      "concepts": [
+        "enum_class",
+        "conditions"
+      ],
+      "phase": 2,
+      "title": {
+        "cs": "Počasí na cestu",
+        "en": "Weather for the road"
+      },
+      "story": {
+        "cs": "Vrať, kolik vrstev oblečení vzít: Slunce 1, Dest 2, Snih 3. Kód počasí převeď na enum class pomocí static_cast.",
+        "en": "Slunce 1, Dest 2, Snih 3."
+      },
+      "signature": "int vrstvy(int kod)",
+      "entry": "vrstvy",
+      "starter_code": "enum class Pocasi { Slunce, Dest, Snih };\n\nint vrstvy(int kod) {\n    Pocasi p = static_cast<Pocasi>(kod);\n    return 0;\n}\n",
+      "solution": "enum class Pocasi { Slunce, Dest, Snih };\n\nint vrstvy(int kod) {\n    Pocasi p = static_cast<Pocasi>(kod);\n    if (p == Pocasi::Slunce) return 1;\n    if (p == Pocasi::Dest) return 2;\n    return 3;\n}\n",
+      "tests": [
+        {
+          "args": [
+            0
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "visible": false,
+          "category": "déšť"
+        },
+        {
+          "args": [
+            2
+          ],
+          "visible": false,
+          "category": "sníh"
+        }
+      ]
+    },
+    {
+      "id": "ch_do_while",
+      "concepts": [
+        "do_while",
+        "loops"
+      ],
+      "phase": 3,
+      "title": {
+        "cs": "Aspoň jeden pokus",
+        "en": "At least one try"
+      },
+      "story": {
+        "cs": "Alchymista míchá: hodnota = hodnota * 3 % 17, dokud nedostane 1 – ale vždy zamíchá aspoň jednou. Vrať počet míchání (i když začíná na 1!).",
+        "en": "Always stir at least once – do-while."
+      },
+      "signature": "int michani(int start)",
+      "entry": "michani",
+      "params": {
+        "a": [
+          2,
+          16
+        ]
+      },
+      "starter_code": "int michani(int start) {\n    int hodnota = start;\n    int pocet = 0;\n    while (hodnota != 1) {\n        hodnota = hodnota * 3 % 17;\n        pocet++;\n    }\n    return pocet;\n}\n",
+      "solution": "int michani(int start) {\n    int hodnota = start;\n    int pocet = 0;\n    do {\n        hodnota = hodnota * 3 % 17;\n        pocet++;\n    } while (hodnota != 1);\n    return pocet;\n}\n",
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "visible": false,
+          "category": "začíná na 1"
+        }
+      ]
+    },
+    {
+      "id": "ch_default_params",
+      "concepts": [
+        "default_params",
+        "functions"
+      ],
+      "phase": 4,
+      "title": {
+        "cs": "Výchozí násobek",
+        "en": "Default multiplier"
+      },
+      "story": {
+        "cs": "poskozeni(sila) má počítat s násobkem 2, když ho nikdo neuvede. Doplň výchozí hodnotu parametru.",
+        "en": "Give the parameter a default value of 2."
+      },
+      "signature": "int boj(int sila)",
+      "entry": "boj",
+      "starter_code": "int poskozeni(int sila, int nasobek) {\n    return sila * nasobek;\n}\n\nint boj(int sila) {\n    return poskozeni(sila) + poskozeni(sila, 3);\n}\n",
+      "solution": "int poskozeni(int sila, int nasobek = 2) {\n    return sila * nasobek;\n}\n\nint boj(int sila) {\n    return poskozeni(sila) + poskozeni(sila, 3);\n}\n",
+      "tests": [
+        {
+          "args": [
+            4
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "nula"
+        }
+      ]
+    },
+    {
+      "id": "ch_overloading",
+      "concepts": [
+        "overloading",
+        "functions"
+      ],
+      "phase": 4,
+      "title": {
+        "cs": "Dvě verze kouzla",
+        "en": "Two versions of a spell"
+      },
+      "story": {
+        "cs": "zesil(int) přidá 1, zesil(double) vynásobí 1,5. Dopiš verzi pro double – jinak se 2,0 převede na int.",
+        "en": "Add the double overload."
+      },
+      "signature": "int test(int x)",
+      "entry": "test",
+      "starter_code": "int zesil(int x) {\n    return x + 1;\n}\n\nint test(int x) {\n    double d = x;\n    return zesil(x) + static_cast<int>(zesil(d) * 10);\n}\n",
+      "solution": "int zesil(int x) {\n    return x + 1;\n}\n\ndouble zesil(double x) {\n    return x * 1.5;\n}\n\nint test(int x) {\n    double d = x;\n    return zesil(x) + static_cast<int>(zesil(d) * 10);\n}\n",
+      "tests": [
+        {
+          "args": [
+            4
+          ]
+        },
+        {
+          "args": [
+            3
+          ],
+          "visible": false,
+          "category": "liché"
+        }
+      ]
+    },
+    {
+      "id": "ch_namespace",
+      "concepts": [
+        "namespace",
+        "scope"
+      ],
+      "phase": 4,
+      "title": {
+        "cs": "Dvě školy magie",
+        "en": "Two schools of magic"
+      },
+      "story": {
+        "cs": "Ohnivá škola má sila(x) = 2·x. Dopiš ledovou školu: namespace led se sila(x) = x + {a}.",
+        "en": "Add namespace led with sila(x) = x + {a}."
+      },
+      "signature": "int kombinace(int x)",
+      "entry": "kombinace",
+      "params": {
+        "a": [
+          1,
+          9
+        ]
+      },
+      "starter_code": "namespace ohen {\nint sila(int x) {\n    return 2 * x;\n}\n}\n\nint kombinace(int x) {\n    return ohen::sila(x) + led::sila(x);\n}\n",
+      "solution": "namespace ohen {\nint sila(int x) {\n    return 2 * x;\n}\n}\n\nnamespace led {\nint sila(int x) {\n    return x + {a};\n}\n}\n\nint kombinace(int x) {\n    return ohen::sila(x) + led::sila(x);\n}\n",
+      "tests": [
+        {
+          "args": [
+            5
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "nula"
+        }
+      ]
+    },
+    {
+      "id": "ch_iterators",
+      "concepts": [
+        "iterators",
+        "vector"
+      ],
+      "phase": 5,
+      "title": {
+        "cs": "Průchod iterátorem",
+        "en": "Walking with an iterator"
+      },
+      "story": {
+        "cs": "Projdi sklad iterátorem (it = v.begin(); it != v.end(); ++it) a vrať, kolik zásob je větších než hranice.",
+        "en": "Count elements greater than the limit."
+      },
+      "signature": "int vetsi(int hranice)",
+      "entry": "vetsi",
+      "params": {
+        "a": [
+          1,
+          9
+        ],
+        "b": [
+          1,
+          9
+        ],
+        "c": [
+          1,
+          9
+        ]
+      },
+      "starter_code": "#include <vector>\n\nint vetsi(int hranice) {\n    std::vector<int> v = {{a}, {b}, {c}, 5};\n    int pocet = 0;\n    return pocet;\n}\n",
+      "solution": "#include <vector>\n\nint vetsi(int hranice) {\n    std::vector<int> v = {{a}, {b}, {c}, 5};\n    int pocet = 0;\n    for (auto it = v.begin(); it != v.end(); ++it) {\n        if (*it > hranice) pocet++;\n    }\n    return pocet;\n}\n",
+      "tests": [
+        {
+          "args": [
+            4
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "všechny"
+        },
+        {
+          "args": [
+            9
+          ],
+          "visible": false,
+          "category": "žádná"
+        }
+      ]
+    },
+    {
+      "id": "ch_arrays_2d",
+      "concepts": [
+        "arrays_2d",
+        "loops"
+      ],
+      "phase": 5,
+      "title": {
+        "cs": "Úhlopříčka pole",
+        "en": "The diagonal"
+      },
+      "story": {
+        "cs": "Pole 3 × 3 je mapa pokladů. Vrať součet na úhlopříčce (m[0][0] + m[1][1] + m[2][2]).",
+        "en": "Sum the diagonal."
+      },
+      "signature": "int diagonala()",
+      "entry": "diagonala",
+      "params": {
+        "a": [
+          1,
+          9
+        ],
+        "b": [
+          1,
+          9
+        ],
+        "c": [
+          1,
+          9
+        ]
+      },
+      "starter_code": "int diagonala() {\n    int m[3][3] = {{{a}, 1, 2}, {3, {b}, 4}, {5, 6, {c}}};\n    return 0;\n}\n",
+      "solution": "int diagonala() {\n    int m[3][3] = {{{a}, 1, 2}, {3, {b}, 4}, {5, 6, {c}}};\n    int s = 0;\n    for (int i = 0; i < 3; i++) {\n        s += m[i][i];\n    }\n    return s;\n}\n",
+      "tests": [
+        {
+          "args": []
+        }
+      ]
+    },
+    {
+      "id": "ch_nullptr",
+      "concepts": [
+        "nullptr",
+        "pointers"
+      ],
+      "phase": 6,
+      "title": {
+        "cs": "Prázdná truhla",
+        "en": "An empty chest"
+      },
+      "story": {
+        "cs": "Ukazatel na truhlu může být nullptr. Než ho dereferencuješ, zkontroluj ho – prázdná truhla vrátí -1.",
+        "en": "Check for nullptr before dereferencing."
+      },
+      "signature": "int obsah(int zlato)",
+      "entry": "obsah",
+      "starter_code": "int obsah(int zlato) {\n    int* truhla = nullptr;\n    if (zlato > 0) truhla = &zlato;\n    return *truhla;\n}\n",
+      "solution": "int obsah(int zlato) {\n    int* truhla = nullptr;\n    if (zlato > 0) truhla = &zlato;\n    if (truhla == nullptr) return -1;\n    return *truhla;\n}\n",
+      "tests": [
+        {
+          "args": [
+            7
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "prázdná truhla"
+        }
+      ]
+    },
+    {
+      "id": "ch_encapsulation",
+      "concepts": [
+        "encapsulation",
+        "classes"
+      ],
+      "phase": 7,
+      "title": {
+        "cs": "Hlídaný měšec",
+        "en": "A guarded purse"
+      },
+      "story": {
+        "cs": "Měšec má soukromý zůstatek. vyber(x) smí vybrat jen tolik, kolik v něm je – jinak nevybere nic. Dopiš metodu vyber.",
+        "en": "Write vyber – no overdraw."
+      },
+      "signature": "int simulace(int vlozit, int vybrat)",
+      "entry": "simulace",
+      "starter_code": "class Mesec {\npublic:\n    void vloz(int x) { zustatek_ += x; }\n    void vyber(int x) {\n    }\n    int zustatek() const { return zustatek_; }\nprivate:\n    int zustatek_ = 0;\n};\n\nint simulace(int vlozit, int vybrat) {\n    Mesec m;\n    m.vloz(vlozit);\n    m.vyber(vybrat);\n    return m.zustatek();\n}\n",
+      "solution": "class Mesec {\npublic:\n    void vloz(int x) { zustatek_ += x; }\n    void vyber(int x) {\n        if (x <= zustatek_) zustatek_ -= x;\n    }\n    int zustatek() const { return zustatek_; }\nprivate:\n    int zustatek_ = 0;\n};\n\nint simulace(int vlozit, int vybrat) {\n    Mesec m;\n    m.vloz(vlozit);\n    m.vyber(vybrat);\n    return m.zustatek();\n}\n",
+      "tests": [
+        {
+          "args": [
+            10,
+            4
+          ]
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "visible": false,
+          "category": "málo peněz"
+        }
+      ]
+    },
+    {
+      "id": "ch_rule_of_five",
+      "concepts": [
+        "rule_of_five",
+        "heap"
+      ],
+      "phase": 7,
+      "title": {
+        "cs": "Kopie truhly",
+        "en": "Copying a chest"
+      },
+      "story": {
+        "cs": "Truhla vlastní zlato na haldě. Výchozí kopie zkopíruje jen ukazatel – obě truhly by sdílely zlato a delete by proběhl dvakrát. Napiš kopírovací konstruktor, který vytvoří vlastní zlato.",
+        "en": "Write a deep copy constructor."
+      },
+      "signature": "int test(int x)",
+      "entry": "test",
+      "starter_code": "class Truhla {\npublic:\n    explicit Truhla(int z) : zlato_(new int(z)) {}\n    ~Truhla() { delete zlato_; }\n    Truhla& operator=(const Truhla&) = delete;\n    void nastav(int z) { *zlato_ = z; }\n    int zlato() const { return *zlato_; }\nprivate:\n    int* zlato_;\n};\n\nint test(int x) {\n    Truhla a(x);\n    Truhla b = a;\n    b.nastav(1);\n    return a.zlato() * 10 + b.zlato();\n}\n",
+      "solution": "class Truhla {\npublic:\n    explicit Truhla(int z) : zlato_(new int(z)) {}\n    Truhla(const Truhla& o) : zlato_(new int(*o.zlato_)) {}\n    ~Truhla() { delete zlato_; }\n    Truhla& operator=(const Truhla&) = delete;\n    void nastav(int z) { *zlato_ = z; }\n    int zlato() const { return *zlato_; }\nprivate:\n    int* zlato_;\n};\n\nint test(int x) {\n    Truhla a(x);\n    Truhla b = a;\n    b.nastav(1);\n    return a.zlato() * 10 + b.zlato();\n}\n",
+      "tests": [
+        {
+          "args": [
+            5
+          ]
+        },
+        {
+          "args": [
+            9
+          ],
+          "visible": false,
+          "category": "jiná truhla"
+        }
+      ]
+    },
+    {
+      "id": "ch_operator",
+      "concepts": [
+        "operator_overloading",
+        "classes"
+      ],
+      "phase": 7,
+      "title": {
+        "cs": "Sčítání směrů",
+        "en": "Adding directions"
+      },
+      "story": {
+        "cs": "Dopiš operator+ pro Smer, aby šlo psát a + b (sčítá x a y zvlášť).",
+        "en": "Write operator+ for Smer."
+      },
+      "signature": "int test(int x)",
+      "entry": "test",
+      "params": {
+        "a": [
+          1,
+          5
+        ],
+        "b": [
+          1,
+          5
+        ]
+      },
+      "starter_code": "struct Smer {\n    int x;\n    int y;\n};\n\nint test(int x) {\n    Smer a{x, {a}};\n    Smer b{{b}, 2};\n    Smer c = a + b;\n    return c.x * 100 + c.y;\n}\n",
+      "solution": "struct Smer {\n    int x;\n    int y;\n};\n\nSmer operator+(Smer a, Smer b) {\n    return Smer{a.x + b.x, a.y + b.y};\n}\n\nint test(int x) {\n    Smer a{x, {a}};\n    Smer b{{b}, 2};\n    Smer c = a + b;\n    return c.x * 100 + c.y;\n}\n",
+      "tests": [
+        {
+          "args": [
+            3
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "visible": false,
+          "category": "nula"
+        }
+      ]
     }
   ]
 }

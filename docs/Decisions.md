@@ -643,3 +643,9 @@ PLAN §3 přepsán.
 - Rozhodnuto bez Daniela – ke kontrole: žebříček jen lokálně (DESIGN §14.5), bez jména hráče; výzvy jsou pevné šablony s generovanými vstupy, ne generované zadání.
 - M12 tím splňuje §14.4 obsahem (CMake a více souborů, STL, třídy, RAII a move, výjimky/optional, chyby kompilátoru a debugger, unit testy, UB). Zjištěno: titul „Arcimág C++“ (celý strom zvládnutý) je zatím prakticky nedosažitelný – 27 pojmů má méně než 3 questy a nástěnka má jen 6 šablon výzev. Další krok: doplnit šablony výzev nástěnky tak, aby každý pojem šel zvládnout.
 
+## D-085 – Titul „Arcimág C++“ dosažitelný: výzvy nástěnky pro všechny pojmy · 2026-11-30 · přijato
+- Nástěnka měla 6 šablon výzev a 27 pojmů mělo méně než 3 questy – celý Strom Znalostí (a tím titul) nešel zvládnout. Přidáno 19 šablon (funkce, středníky, char, auto, static_cast, bloky a rozsah, Element, UB – neinicializovaná proměnná, enum class, do-while, výchozí parametry, přetěžování, namespace, iterátory, 2D pole, nullptr, zapouzdření, pravidlo 0/3/5 – hluboká kopie, přetěžování operátorů); výzvy se opakují a každá splněná se počítá.
+- Pojmy 2. dějství doplněny přímo u questů, které je opravdu procvičují: `main_cout` (r10_q02), `compiler_errors` (r11_q04 – oprava chyby linkeru), `warnings` (r17_q01 – překlad s -Werror).
+- Nový GUT test `test_knowledge_coverage.gd`: každý pojem má ≥ 3 questy nebo šablonu výzvy; každá šablona má funkční řešení a kostra neprojde.
+- Rozhodnuto bez Daniela – ke kontrole: výzvy na nástěnce jsou jen pro interpret (1. dějství); pojmy 2. dějství se zvládají questy.
+- Oprava CI D-084: `master_content.py` padal ve „Windows setup check“ na výpisu „→“ do konzole cp1252 – výstup přepnut na UTF-8 jako u `build_maps.py`.
