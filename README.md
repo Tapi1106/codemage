@@ -5,7 +5,7 @@
 
 ## Stáhnout a hrát
 
-Stáhni si [CodeMage pro Windows nebo Linux](https://github.com/Tapi1106/codemage/releases), rozbal archiv a spusť hru podle [krátkého návodu](docs/HRANI.md). V balíčku je vše pro první dějství. Kompilátor C++20 je potřeba až ve druhém dějství a hra tě provede jeho výběrem.
+Stáhni si [CodeMage pro Windows nebo Linux](https://github.com/Tapi1106/codemage/releases), rozbal archiv a spusť hru podle [krátkého návodu](docs/HRANI.md). Na Windows stačí spustit `Install-CodeMage.cmd` z Releases – nainstaluje hru i kompilátor C++20 a přidá zástupce do nabídky Start. V balíčku je vše pro první dějství. Kompilátor C++20 je potřeba až ve druhém dějství a hra tě provede jeho výběrem.
 
 Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](docs/CurrentState.md).
 

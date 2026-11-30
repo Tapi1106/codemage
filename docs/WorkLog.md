@@ -148,3 +148,4 @@
 - Závěrečné lokální ověření D-100: GUT 259 úspěšných, jeden přeskočený kvůli nedostupnému nativnímu sanitizeru. Ve vývojových balících z `243f9b7` jsou úkol a sprite sovy, lokalizace i doctest. Oba se spustily headless, linuxový v Ubuntu 24.04. [CI](https://github.com/Tapi1106/codemage/actions/runs/46508378530) prošla na obou systémech včetně sestavení, GUT a cpplite s Clang ASan/UBSan.
 
 - D-101 (M9): z exportů ověřeného commitu 243f9b7 sestaven ZIP pro Windows a TAR.GZ pro Linux. Přiložen návod pro hráče a licence. Vydání je označeno jako playtest.
+- 2026-11-30: instalátor pro Windows (`tools/install/Install-CodeMage.cmd` + `.ps1`) – stáhne hru i WinLibs GCC, ověří SHA-256 a překlad C++20, vytvoří zástupce ve Startu; přidán k release v0.1.0-playtest, návod v `docs/HRANI.md` a README.
