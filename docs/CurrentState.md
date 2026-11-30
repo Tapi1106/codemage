@@ -58,6 +58,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-093:** Po prologu je v HUDu minimapa s polohou hráče a branami. `M` nebo šipka nahoru na gamepadu otevře podrobnější mapu okolí a přehled regionů. Aktualizaci zkratek v HUDu pokrývá regresní test po výměně scény.
 - **D-094:** Kód helmy `onSpellIncoming` se spouští před zásahem hráče kouzlem bosse. Snížení poškození má strop podle kvality předmětu.
 - **D-095:** Dva nasazené předměty ze stejného regionu aktivují bonus +2 příkazy na kus výbavy s kódem. Původ a aktivní bonus ukazuje inventář.
+- **D-096:** Krokování od Regionu 3 ukazuje řádek příštího vykonaného příkazu a hodnoty proměnných ze zkušebního běhu.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -97,9 +98,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 ## Neověřeno / chybí
 - Playtest prologu a R1 s 3–5 neprogramátory (DESIGN_ONBOARDING §12) – ručně
 - Ruční ověření přístupnosti s hráči – M9.
-- Krokování kódu (od Regionu 3) a mapa Regionu 4 – M8.
 - Celý běh GUT najednou trvá dlouho (prolog + region); spouštět po souborech s `-gconfig=` (Troubleshooting)
-- Ruční playtest DESIGN změn (vyvážení je ověřené jen simulací), krokování kódu (režim ladění) – M8
+- Ruční playtest DESIGN změn (vyvážení je ověřené simulací) včetně krokování kódu.
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Ruční ověření fyzického gamepadu
 - Familiárové (§3.6), `std::set/map` z rozsahu v cpplite (členské šablony).

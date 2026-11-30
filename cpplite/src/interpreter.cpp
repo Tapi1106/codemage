@@ -384,8 +384,9 @@ private:
     }
 
     // --- panel proměnných
-    void record(SourceLoc loc, std::string name, const TypeRef& type, const Value& v, bool declaration) {
-        if (!limits_.trace || name.empty() || name.rfind("__sb", 0) == 0) return;
+    void record(SourceLoc loc, std::string name, const TypeRef& type, const Value& v, bool declaration,
+                bool statement = false) {
+        if (!limits_.trace || (!statement && (name.empty() || name.rfind("__sb", 0) == 0))) return;
         if (!frames_.empty() && frame().fn && frame().fn->isLibrary) return;   // vnitřek std::map apod. do panelu nepatří
         if (static_cast<int>(trace_.size()) >= limits_.maxTrace) {
             traceTruncated_ = true;
@@ -398,9 +399,13 @@ private:
         if (!frames_.empty() && frame().fn) t.function = frame().fn->name;
         t.name = std::move(name);
         t.type = type ? type->name : std::string();
-        t.value = v.isVoid() ? "?" : format(v);
+        if (!statement) t.value = v.isVoid() ? "?" : format(v);
         t.declaration = declaration;
+        t.statement = statement;
         trace_.push_back(std::move(t));
+    }
+    void recordStatement(SourceLoc loc) {
+        if (limits_.traceStatements) record(loc, {}, nullptr, Value(), false, true);
     }
     static std::string traceName(const Expr& e) {
         if (e.kind == ExprKind::Name) return static_cast<const NameExpr&>(e).full();
@@ -664,7 +669,10 @@ void Interpreter::execDecl(const DeclStmt& d, bool global) {
 }
 
 Interpreter::Flow Interpreter::exec(const Stmt& s) {
-    if (s.kind != StmtKind::Block && s.kind != StmtKind::Case && s.kind != StmtKind::Empty) tick(s.loc);
+    if (s.kind != StmtKind::Block && s.kind != StmtKind::Case && s.kind != StmtKind::Empty) {
+        tick(s.loc);
+        recordStatement(s.loc);
+    }
     switch (s.kind) {
     case StmtKind::Block: return execBlock(static_cast<const BlockStmt&>(s));
     case StmtKind::Try: return execTry(static_cast<const TryStmt&>(s));
@@ -724,6 +732,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
             if (f == Flow::Break) break;
             if (f == Flow::Return) return f;
             tick(s.loc);
+            recordStatement(s.loc);
         }
         return Flow::Normal;
     }
@@ -737,6 +746,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
             if (f == Flow::Break) break;
             if (f == Flow::Return) return f;
             tick(s.loc);
+            recordStatement(s.loc);
         } while (eval(*w.cond).asBool());
         return Flow::Normal;
     }
@@ -756,6 +766,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
             }
             if (f.step) eval(*f.step);
             tick(s.loc);
+            recordStatement(s.loc);
         }
         releaseRange(f.firstSlot, f.endSlot);
         return result;
@@ -2735,6 +2746,7 @@ Interpreter::Flow Interpreter::execRangeFor(const RangeForStmt& r) {
             break;
         }
         tick(r.loc);
+        recordStatement(r.loc);
     }
     releaseRange(r.firstSlot, r.endSlot);
     return result;

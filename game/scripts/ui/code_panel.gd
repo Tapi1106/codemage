@@ -20,7 +20,7 @@ var statement_limit := -1          ## -1 = bez limitu
 var entry_function := ""           ## kontrola existence funkce (např. "cast")
 var last_result: Dictionary = {}
 var locked_lines: Array = []       ## pro hackování: řádky, které nejde upravit
-## Panel proměnných: Callable(runtime: CppLiteRuntime) -> Dictionary (výsledek run s limits.trace).
+## Panel proměnných: Callable(runtime: CppLiteRuntime, statements: bool) -> Dictionary.
 var trace_provider: Callable
 var original_code := ""            ## zvýraznění změn (oprava cizího kódu, hack)
 var history: Array[String] = []    ## historie pokusů (nejstarší první)
@@ -35,6 +35,15 @@ var _explain: Label
 var _palette: HBoxContainer
 var _tools: HBoxContainer
 var _history_btn: Button
+var _debug_bar: HBoxContainer
+var _debug_step: Button
+var _debug_stop: Button
+var _debug_status: Label
+var _debug_events: Array = []
+var _debug_values: Array = []
+var _debug_cursor := 0
+var _debug_line := -1
+var _debug_end := ""
 # zamčený kód s okénky: pevné úseky a okénka (index i = okénko mezi segments[i] a segments[i+1])
 var _segments: PackedStringArray = []
 var _holes_re: RegEx
@@ -131,6 +140,7 @@ func _ready() -> void:
 	variables.name = "Variables"
 	variables.visible = false
 	add_child(variables)
+	_build_debug_bar()
 
 	status = Label.new()
 	status.name = "Status"
@@ -186,6 +196,9 @@ func _tool_button(text: String, cb: Callable) -> Button:
 # ---------------------------------------------------------------- kód
 
 func set_code(code: String) -> void:
+	if _debug_line >= 0:
+		_stop_debugging(false)
+	_debug_status.text = ""
 	_segments = []
 	_holes_re = null
 	_reverting = true
@@ -202,6 +215,9 @@ func get_code() -> String:
 ## Zamčený kód s okénky: v šabloně jsou upravitelná místa v [[…]], vše ostatní je zamčené.
 ## „[[3]]“ = okénko s počáteční hodnotou 3. Okénko nesmí obsahovat konec řádku.
 func set_template(template: String) -> void:
+	if _debug_line >= 0:
+		_stop_debugging(false)
+	_debug_status.text = ""
 	var re := RegEx.create_from_string("\\[\\[(.*?)\\]\\]")
 	_segments = []
 	var text := ""
@@ -286,6 +302,9 @@ func _on_text_changed() -> void:
 		editor.set_caret_column(col)
 		_overlay.queue_redraw()
 		return
+	if _debug_line >= 0:
+		_stop_debugging(false)
+	_debug_status.text = ""
 	_last_valid = editor.text
 	_timer.start()
 	_overlay.queue_redraw()
@@ -384,6 +403,8 @@ func _mark_lines() -> void:
 		if i in changed:
 			c = Color(0.3, 0.7, 0.35, 0.2)
 		editor.set_line_background_color(i, c)
+	if _debug_line >= 0 and _debug_line < editor.get_line_count():
+		editor.set_line_background_color(_debug_line, Color(0.16, 0.62, 0.85, 0.34))
 	for d in _diags:
 		if d.severity == "error" and d.line - 1 < editor.get_line_count():
 			editor.set_line_background_color(d.line - 1, Color(0.76, 0.21, 0.25, 0.18))
@@ -528,31 +549,99 @@ func _is_edit_key(e: InputEventKey) -> bool:
 
 # ---------------------------------------------------------------- panel proměnných, Vysvětli řádek
 
+func _build_debug_bar() -> void:
+	_debug_bar = HBoxContainer.new()
+	_debug_bar.hide()
+	add_child(_debug_bar)
+	_debug_step = Button.new()
+	_debug_step.text = "Krokovat" if Loc.language == "cs" else "Step through"
+	_debug_step.pressed.connect(_step_debugger)
+	_debug_bar.add_child(_debug_step)
+	_debug_stop = Button.new()
+	_debug_stop.text = "Ukončit" if Loc.language == "cs" else "Stop"
+	_debug_stop.hide()
+	_debug_stop.pressed.connect(_stop_debugging)
+	_debug_bar.add_child(_debug_stop)
+	_debug_status = Label.new()
+	_debug_bar.add_child(_debug_status)
+
+
 func set_variables_visible(on: bool) -> void:
 	variables.visible = on
+	if _debug_line >= 0:
+		_stop_debugging(false)
+	_debug_bar.visible = on and not native and GameState.language_phase >= 3 and trace_provider.is_valid()
 	_refresh_variables()
 
 
+func _step_debugger() -> void:
+	if _debug_line < 0:
+		if not compile_now().get("ok", false):
+			return
+		var result: Dictionary = trace_provider.call(runtime, true)
+		_debug_events = result.get("trace", [])
+		_debug_values = []
+		_debug_cursor = 0
+		_debug_end = "Konec běhu" if Loc.language == "cs" else "End of run"
+		if result.get("trace_truncated", false):
+			_debug_end = "Dosažen limit záznamu" if Loc.language == "cs" else "Trace limit reached"
+		elif not result.get("ok", false) and not result.get("errors", []).is_empty():
+			_debug_end = str(result.errors[0].message)
+		if _debug_events.is_empty():
+			_debug_status.text = _debug_end
+			return
+		_debug_step.text = "Další krok" if Loc.language == "cs" else "Next step"
+		_debug_stop.show()
+	while _debug_cursor < _debug_events.size():
+		var entry: Dictionary = _debug_events[_debug_cursor]
+		_debug_cursor += 1
+		if entry.get("statement", false):
+			_debug_line = int(entry.line) - 1
+			_debug_status.text = ("Řádek %d" if Loc.language == "cs" else "Line %d") % int(entry.line)
+			variables.set_trace(_debug_values, "Před vykonáním řádku." if Loc.language == "cs" else "Before this line runs.")
+			_mark_lines()
+			if _debug_line >= 0 and _debug_line < editor.get_line_count():
+				editor.set_caret_line(_debug_line)
+				editor.center_viewport_to_caret()
+			return
+		_debug_values.append(entry)
+	variables.set_trace(_debug_values)
+	_stop_debugging(false)
+	_debug_status.text = _debug_end
+
+
+func _stop_debugging(refresh := true) -> void:
+	_debug_line = -1
+	_debug_events = []
+	_debug_values = []
+	_debug_step.text = "Krokovat" if Loc.language == "cs" else "Step through"
+	_debug_stop.hide()
+	_debug_status.text = ""
+	_mark_lines()
+	if refresh:
+		_refresh_variables()
+
+
 func _refresh_variables() -> void:
-	if variables == null or not variables.visible:
+	if variables == null or not variables.visible or _debug_line >= 0:
 		return
 	if not last_result.get("ok", false):
 		variables.clear_boxes("Krabičky se ukážou, až půjde kód přeložit." if Loc.language == "cs" else "Boxes appear once the code compiles.")
 		return
 	if not trace_provider.is_valid():
 		return
-	var r: Dictionary = trace_provider.call(runtime)
+	var r: Dictionary = trace_provider.call(runtime, false)
 	if r.is_empty():
 		return
 	variables.set_trace(r.get("trace", []))
 
 
 ## Výchozí trace pro kouzla: suchý běh cast() nad fantomovým nepřítelem.
-static func spell_trace(rt: CppLiteRuntime) -> Dictionary:
+static func spell_trace(rt: CppLiteRuntime, statements := false) -> Dictionary:
 	var host := SpellHost.new(null)
 	host.dry = true
 	rt.set_host(host.call_api)
-	return rt.run("cast", [1, Entities.WORLD_ID], {"max_steps": 20000, "seed": 1, "trace": true, "max_trace": 200})
+	return rt.run("cast", [1, Entities.WORLD_ID], {"max_steps": 20000, "seed": 1, "trace": true, "trace_statements": statements, "max_trace": 200})
 
 
 func explain_current_line() -> String:

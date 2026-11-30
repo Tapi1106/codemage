@@ -29,11 +29,36 @@ func test_token_tooltips() -> void:
 func test_variables_panel_shows_loop_history() -> void:
 	var cp := _panel()
 	cp.flags = CppLiteRuntime.flags_for_phase(8)
-	cp.trace_provider = func(rt): rt.set_host(func(_f, _a): return null); return rt.run("test", [], {"trace": true})
+	cp.trace_provider = func(rt, _statements): rt.set_host(func(_f, _a): return null); return rt.run("test", [], {"trace": true})
 	cp.set_variables_visible(true)
 	cp.set_code("int test() {\n    int s = 0;\n    for (int i = 1; i <= 3; i++) s += i;\n    return s;\n}\n")
 	assert_eq(cp.variables.value_of("s"), "6")
 	assert_eq(cp.variables.history_of("s"), ["0", "1", "3", "6"])
+
+
+
+func test_debugger_steps_over_executed_lines_and_shows_values() -> void:
+	var cp := _panel()
+	cp.trace_provider = func(rt, statements): return rt.run("test", [], {"trace": true, "trace_statements": statements})
+	cp.set_variables_visible(true)
+	assert_false(cp._debug_bar.visible, "krokování se otevře až se Smyčkovými horami")
+	GameState.set_phase(3)
+	cp.set_variables_visible(true)
+	assert_true(cp._debug_bar.visible)
+	cp.set_code("int test() {\n    int n = 1;\n    if (n == 0) n = 3;\n    n += 2;\n    return n;\n}\n")
+	cp._step_debugger()
+	assert_eq(cp._debug_line, 1)
+	assert_eq(cp.variables.value_of("n"), "")
+	cp._step_debugger()
+	assert_eq(cp._debug_line, 2)
+	assert_eq(cp.variables.value_of("n"), "1")
+	cp._step_debugger()
+	assert_eq(cp._debug_line, 3)
+	cp._step_debugger()
+	assert_eq(cp._debug_line, 4)
+	assert_eq(cp.variables.value_of("n"), "3")
+	cp._step_debugger()
+	assert_eq(cp._debug_line, -1)
 
 
 func test_explain_line_and_friendly_errors() -> void:

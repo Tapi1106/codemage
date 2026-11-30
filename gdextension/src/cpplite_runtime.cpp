@@ -140,6 +140,7 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
     if (limits.has("max_heap_blocks")) lim.maxHeapBlocks = limits["max_heap_blocks"];
     if (limits.has("seed")) lim.seed = static_cast<uint64_t>(static_cast<int64_t>(limits["seed"]));
     if (limits.has("trace")) lim.trace = limits["trace"];
+    if (limits.has("trace_statements")) lim.traceStatements = limits["trace_statements"];
     if (limits.has("max_trace")) lim.maxTrace = limits["max_trace"];
     if (limits.has("input")) lim.input = toStd(limits["input"]);
 
@@ -181,6 +182,7 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
             e["type"] = toGodot(t.type);
             e["value"] = toGodot(t.value);
             e["declaration"] = t.declaration;
+            e["statement"] = t.statement;
             trace.push_back(e);
         }
         result["trace"] = trace;

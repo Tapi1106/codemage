@@ -438,7 +438,7 @@ func parsons_panel() -> ParsonsPanel:
 
 
 ## Panel proměnných v knize úkolu: běh s argumenty prvního viditelného testu.
-func _quest_trace(rt: CppLiteRuntime) -> Dictionary:
+func _quest_trace(rt: CppLiteRuntime, statements: bool) -> Dictionary:
 	if qdef.is_empty() or not qdef.has("entry"):
 		return {}
 	var args: Array = []
@@ -447,7 +447,7 @@ func _quest_trace(rt: CppLiteRuntime) -> Dictionary:
 			args = t.get("args", [])
 			break
 	rt.set_host(func(_fn, _a): return null)
-	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "max_trace": 200})
+	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "trace_statements": statements, "max_trace": 200})
 
 
 func _on_run_pressed() -> void:

@@ -130,3 +130,5 @@
 - Oprava k D-093: celý běh GUT zachytil chybu při změně kláves po zavření mapy a zániku předchozího HUDu. Přidán regresní test přemapování po uvolnění HUDu. Cílené testy ovládání 4/4.
 
 - D-095 (M9): soupravy mají region původu, bonus při nasazení a informace v inventáři. GUT 15/15 pro herní systémy. Nový test ověřil vznik bonusu, různé regiony, opětovné načtení, ztrátu bonusu a zachování kódu i starý formát savu.
+
+- D-096 (M9): volitelné krokování ve zkušebním běhu herního interpretu od Regionu 3. Test cpplite ověřuje i příkazy beze změny hodnot. Cílený GUT test ověřil odemčení ve fázi 3, zvýraznění řádků a stav proměnné před provedením. Windows GDExtension sestaven.

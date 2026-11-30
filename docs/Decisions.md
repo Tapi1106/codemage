@@ -688,3 +688,7 @@ PLAN §3 přepsán.
 ## D-095 – M9: soupravy regionální výbavy · 2026-11-30 · přijato
 - U kořisti a odměn se do uložené hry přidává region původu. Po nasazení alespoň dvou předmětů stejného původu dostává každý z nich s vlastním kódem +2 povolené příkazy. Hůlka může tvořit soupravu, její limity grimoáru se řídí kvalitou.
 - Po změně vybavení se limity přepočítají. Kód přes snížený limit zůstane uložený a znovu se aktivuje po obnovení soupravy nebo úpravě kódu. Předměty ze starších savů nemají známý původ.
+
+## D-096 – M9: krokování vykonaného kódu · 2026-11-30 · přijato
+- Editor od Regionu 3 nabízí záznam zkušebního běhu interpretu. Ukazuje příští vykonaný příkaz a historii zachycených hodnot před jeho vykonáním. Záznam přeskakuje nevykonané větve, respektuje existující strop kroků i délky záznamu a neposílá akce do hry.
+- Stávající panel historie proměnných používá původní záznam beze značek příkazů. Kód druhého dějství používá vlastní kompilátor a jeho ladění.

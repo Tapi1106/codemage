@@ -106,6 +106,17 @@ TEST_CASE("braced blocks are fine") {
 
 TEST_SUITE("variable trace (variables panel)") {
 
+TEST_CASE("debug trace includes executed statements without variable writes") {
+    RunLimits limits;
+    limits.trace = true;
+    limits.traceStatements = true;
+    auto r = runOk("int test() {\n  int x = 1;\n  if (x != 0) {\n    print(x);\n  }\n  return x;\n}\n", "test", {}, nullptr, limits);
+    std::vector<int> lines;
+    for (const auto& entry : r.trace)
+        if (entry.statement) lines.push_back(entry.line);
+    CHECK(lines == std::vector<int>{2, 3, 4, 6});
+}
+
 TEST_CASE("trace is off by default") {
     CHECK(runOk("int test() { int a = 5; return a; }").trace.empty());
 }

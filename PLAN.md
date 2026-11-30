@@ -578,6 +578,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 8 (D-093): minimapa a přehled regionů s polohou hráče a branami.
 - Část 9 (D-094): programovatelná helma mění poškození při dopadu kouzla bosse.
 - Část 10 (D-095): soupravy regionální výbavy přidávají dva příkazy k limitu kódu předmětů.
+- Část 11 (D-096): krokování vykonaných příkazů v editoru od Regionu 3.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

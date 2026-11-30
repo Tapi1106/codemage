@@ -61,6 +61,7 @@ struct RunLimits {
     bool trace = false;         // zaznamenávat hodnoty proměnných (panel proměnných v editoru)
     int maxTrace = 500;         // max. počet záznamů
     std::string input;          // standardní vstup pro std::cin (čísla a slova oddělená mezerami)
+    bool traceStatements = false;  // při trace zaznamená i vstup do prováděného příkazu
 };
 
 // Herní API – implementuje ho hostitel (Godot strana nebo testy).
@@ -125,6 +126,7 @@ struct TraceEntry {
     std::string type;      // "int", "double", ...
     std::string value;     // textová podoba ("?" = neinicializovaná)
     bool declaration = false;
+    bool statement = false;  // začátek příkazu bez vlastního záznamu proměnné
 };
 
 // Statistiky běhu pro klasifikaci kouzel (DESIGN 3.10): typ se určuje z chování, ne z textu.
