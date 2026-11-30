@@ -1,0 +1,16 @@
+{
+  "id": "r7_uder",
+  "name": "Zděděný úder",
+  "source": "r7_uder.cpp",
+  "entry": "uder",
+  "phase": 7,
+  "time_limit": 20,
+  "hack_points": 3,
+  "projectile": {
+    "speed": 3.2,
+    "element": 3,
+    "scale": 1.8
+  },
+  "hint": "u je reference na předka, ale ukazuje na kopí – virtuální volání najde kopí. Co když u nebude reference, ale kopie typu Utok?",
+  "codex": "virtual"
+}

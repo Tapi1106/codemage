@@ -1,0 +1,16 @@
+{
+  "id": "r7_pancir",
+  "name": "Pancéřový náraz",
+  "source": "r7_pancir.cpp",
+  "entry": "pancir",
+  "phase": 7,
+  "time_limit": 20,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.0,
+    "element": 4,
+    "scale": 2.0
+  },
+  "hint": "Síla nárazu vzniká v konstruktoru Pancíře. S kolika pláty ho postavíš?",
+  "codex": "constructors"
+}

@@ -1,0 +1,87 @@
+{
+  "entries": [
+    {
+      "id": "classes",
+      "title_key": "codex.classes.title",
+      "text_key": "codex.classes.text",
+      "example": "struct Kun {\n    int rychlost;\n};\nKun hneda{5};\nprint(hneda.rychlost);",
+      "mistake_key": "codex.classes.mistake",
+      "quests": [
+        "r7_d1",
+        "r7_q01",
+        "r7_q02",
+        "r7_q03",
+        "r7_q04",
+        "r7_q06",
+        "r7_q10"
+      ]
+    },
+    {
+      "id": "constructors",
+      "title_key": "codex.constructors.title",
+      "text_key": "codex.constructors.text",
+      "example": "class Pochoden {\npublic:\n    Pochoden(int n) : n(n) { print(n); }\n    ~Pochoden() { print(-n); }\nprivate:\n    int n;\n};",
+      "mistake_key": "codex.constructors.mistake",
+      "quests": [
+        "r7_q03",
+        "r7_q05",
+        "r7_q11"
+      ]
+    },
+    {
+      "id": "encapsulation",
+      "title_key": "codex.encapsulation.title",
+      "text_key": "codex.encapsulation.text",
+      "example": "class Pokladna {\npublic:\n    int stav() const { return zlato; }\nprivate:\n    int zlato = 0;\n};",
+      "mistake_key": "codex.encapsulation.mistake",
+      "quests": [
+        "r7_q04",
+        "r7_q06"
+      ]
+    },
+    {
+      "id": "inheritance",
+      "title_key": "codex.inheritance.title",
+      "text_key": "codex.inheritance.text",
+      "example": "class Bojovnik {\npublic:\n    int zivoty() const { return 10; }\n};\nclass Lucisnik : public Bojovnik {\npublic:\n    int dostrel() const { return 7; }\n};",
+      "mistake_key": "codex.inheritance.mistake",
+      "quests": [
+        "r7_q07",
+        "r7_q08",
+        "r7_q09"
+      ]
+    },
+    {
+      "id": "virtual",
+      "title_key": "codex.virtual.title",
+      "text_key": "codex.virtual.text",
+      "example": "class Jednotka {\npublic:\n    virtual int utok() const { return 1; }\n    virtual ~Jednotka() = default;\n};\nclass Rytir : public Jednotka {\npublic:\n    int utok() const override { return 8; }\n};",
+      "mistake_key": "codex.virtual.mistake",
+      "quests": [
+        "r7_q08",
+        "r7_q09",
+        "r7_q12"
+      ]
+    },
+    {
+      "id": "rule_of_five",
+      "title_key": "codex.rule_of_five.title",
+      "text_key": "codex.rule_of_five.text",
+      "example": "class Prapor {\npublic:\n    Prapor(int b) : barva(b) {}\nprivate:\n    int barva;   // žádné new, žádný destruktor\n};",
+      "mistake_key": "codex.rule_of_five.mistake",
+      "quests": [
+        "r7_q11"
+      ]
+    },
+    {
+      "id": "operator_overloading",
+      "title_key": "codex.operator_overloading.title",
+      "text_key": "codex.operator_overloading.text",
+      "example": "struct Mince {\n    int hodnota;\n};\nMince operator+(Mince x, Mince y) {\n    return Mince{x.hodnota + y.hodnota};\n}",
+      "mistake_key": "codex.operator_overloading.mistake",
+      "quests": [
+        "r7_q10"
+      ]
+    }
+  ]
+}

@@ -570,7 +570,7 @@ CONCEPTS = [
 REGION_NAMES = {"1": t("Vesnice Proměnných", "Village of Variables"), "2": t("Les Podmínek", "Forest of Conditions"),
                 "3": t("Smyčkové hory", "Loop Mountains"), "4": t("Město Funkcí", "City of Functions"),
                 "5": t("Bažina Polí", "Swamp of Arrays"), "6": t("Propast Ukazatelů", "Abyss of Pointers"),
-                "7": t("Akademie Tříd", "Academy of Classes"), "8": t("Věž Šablon", "Tower of Templates"),
+                "7": t("Citadela Tříd", "Citadel of Classes"), "8": t("Věž Šablon", "Tower of Templates"),
                 "jadro": t("Jádro", "The Core"), "9": t("Brána Překladače", "Compiler Gate"), "10": t("Město Hlaviček", "City of Headers"),
                 "11": t("Sklady STL", "STL Warehouses"), "12": t("Kovárna Paměti", "Memory Forge"), "13": t("Soud Výjimek", "Court of Exceptions"),
                 "14": t("Dílna Nástrojů", "Tool Workshop"), "15": t("Akademie Moderního C++", "Academy of Modern C++"),
@@ -586,7 +586,8 @@ KNOWLEDGE = {
                       "r3_boss": ["loops", "nested_loops", "algorithms_basic"],
                       "r4_boss": ["functions", "references", "recursion"],
                       "r5_boss": ["arrays", "vector", "string"],
-                      "r6_boss": ["pointers", "heap", "smart_pointers"]},
+                      "r6_boss": ["pointers", "heap", "smart_pointers"],
+                      "r7_boss": ["classes", "inheritance", "virtual"]},
     "concepts": CONCEPTS,
 }
 

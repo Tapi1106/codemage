@@ -435,6 +435,7 @@ def abyss() -> None:
     g.set(20, 0, "P")                                                   # zpět do bažiny
     g.set(20, 2, "@")
     g.set(20, 29, "P"); g.set(20, 28, "c")                              # síň Stínu Dangling
+    g.set(38, 10, "p"); g.set(39, 10, "P")                              # do Citadely Tříd (Region 7, po Stínu)
     for (x, z, ch) in [(22, 4, "ě"), (7, 9, "š"), (31, 10, "č"), (9, 21, "ř"), (31, 20, "ž")]:
         g.set(x, z, ch)                         # strážkyně, kartograf, kovářka, sběratel, lampář
     for (x, z, ch) in [(3, 11, "$"), (36, 12, "%"), (4, 19, "^")]:
@@ -453,6 +454,58 @@ def boss_arena_abyss() -> None:
     (OUT / "boss_r6.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def citadel() -> None:
+    """Region 7 – Citadela Tříd: hradby, nádvoří, cvičiště s figurínami, zbrojnice, kaple a donjon s trůnním sálem."""
+    rnd = random.Random(7)
+    g = Grid(40, 30, "g")
+    g.scatter(",", 140, rnd, "g")
+    g.scatter("T", 14, rnd, "g,", (0, 0, 39, 29))
+    # hradby
+    for x in range(5, 39):
+        g.set(x, 2, "#"); g.set(x, 28, "#")
+    for z in range(2, 29):
+        g.set(5, z, "#"); g.set(38, z, "#")
+    for (x, z) in [(5, 2), (38, 2), (5, 28), (38, 28)]:
+        g.set(x, z, "Q")
+    g.rect(6, 3, 37, 27, "c")                   # nádvoří
+    g.line(0, 15, 5, 15, "c", 1)
+    g.set(5, 15, "E")                           # brána na západě
+    g.set(0, 15, "P")                           # zpět do Propasti
+    g.set(2, 15, "@")
+    # donjon s trůnním sálem (aréna Rytíře Dědičnosti)
+    g.building(21, 6, "K", 4)
+    g.set(21, 3, "P")
+    g.line(21, 4, 21, 9, "c", 1)
+    for (x, z) in [(18, 10), (24, 10)]:
+        g.set(x, z, "f")
+    # cvičiště, zbrojnice, kaple, stáje
+    g.rect(8, 18, 16, 25, "_")
+    for (x, z) in [(10, 20), (13, 20), (10, 23), (13, 23)]:
+        g.set(x, z, "+")
+    g.building(31, 7, "F")
+    g.building(32, 22, "J")
+    g.building(10, 7, "H")
+    g.set(26, 16, "O")
+    for (x, z) in [(7, 4), (36, 4), (7, 26), (36, 26), (15, 15), (28, 13)]:
+        g.set(x, z, "t")
+    g.scatter("k", 8, rnd, "c", (6, 3, 37, 27))
+    # kastelánka, panoš, zbrojíř, hlasatel, učenec (znaky ů ý ť ď ň)
+    for (x, z, ch) in [(23, 12, "ů"), (12, 17, "ý"), (30, 11, "ť"), (20, 21, "ď"), (31, 19, "ň")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(36, 14, "$"), (7, 10, "%"), (36, 27, "^")]:
+        g.set(x, z, ch)
+    for (x, z) in [(3, 5), (2, 25), (35, 24)]:
+        g.set(x, z, "a")
+    g.save("citadel.txt")
+
+
+def boss_arena_citadel() -> None:
+    """Trůnní sál Rytíře Dědičnosti (Region 7): rozložení arény Strážce, prapory místo pavučin, sloupy místo věží."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"Q": "I", "h": "s", "W": "f", "x": "t"}
+    (OUT / "boss_r7.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -469,3 +522,5 @@ if __name__ == "__main__":
     boss_arena_swamp()
     abyss()
     boss_arena_abyss()
+    citadel()
+    boss_arena_citadel()

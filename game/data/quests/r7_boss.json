@@ -1,0 +1,32 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_boss",
+  "type": "boss",
+  "giver": "castellan",
+  "main": true,
+  "boss_id": "inheritance_knight",
+  "rewards": {
+    "xp": 420,
+    "gold": 180,
+    "unlocks": [
+      "phase:8"
+    ],
+    "items": [
+      {
+        "slot": "helmet",
+        "tier": "rare"
+      }
+    ]
+  },
+  "title_key": "quest.r7_boss.title",
+  "story_key": "quest.r7_boss.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

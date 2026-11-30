@@ -1,0 +1,63 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q11",
+  "type": "modify",
+  "giver": "castellan",
+  "concepts": [
+    "rule_of_five",
+    "constructors"
+  ],
+  "signature": "int vlajky(int barva)",
+  "entry": "vlajky",
+  "starter_code": "class Prapor {\npublic:\n    Prapor(int barva) : barva(new int(barva)) {}\n    ~Prapor() { delete barva; }\n    int odstin() const { return *barva; }\nprivate:\n    int* barva;\n};\n\nint vlajky(int barva) {\n    Prapor p(barva);\n    Prapor kopie = p;      // kopie praporu pro druhou věž\n    return p.odstin() + kopie.odstin();\n}\n",
+  "constraints": {
+    "max_changes": 20,
+    "max_steps": 300,
+    "no_leaks": true
+  },
+  "tests": [
+    {
+      "args": [
+        4
+      ],
+      "expect": 8,
+      "visible": true
+    },
+    {
+      "args": [
+        1
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "bezbarvý prapor"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r7_q06"
+  ],
+  "solution": "class Prapor {\npublic:\n    Prapor(int barva) : barva(barva) {}\n    int odstin() const { return barva; }\nprivate:\n    int barva;\n};\n\nint vlajky(int barva) {\n    Prapor p(barva);\n    Prapor kopie = p;      // kopie praporu pro druhou věž\n    return p.odstin() + kopie.odstin();\n}\n",
+  "title_key": "quest.r7_q11.title",
+  "story_key": "quest.r7_q11.story",
+  "hints": [
+    "hint.r7_q11.1",
+    "hint.r7_q11.2",
+    "hint.r7_q11.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

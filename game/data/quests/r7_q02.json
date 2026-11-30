@@ -1,0 +1,73 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q02",
+  "type": "write_function",
+  "giver": "squire",
+  "concepts": [
+    "classes"
+  ],
+  "signature": "int zasah(int odolnost, int uder)",
+  "entry": "zasah",
+  "starter_code": "class Stit {\npublic:\n    Stit(int odolnost) : odolnost(odolnost) {}\n    int pohlt(int uder) const {\n        // vrať, kolik úderu projde štítem (nikdy méně než 0)\n        return uder;\n    }\nprivate:\n    int odolnost;\n};\n\nint zasah(int odolnost, int uder) {\n    Stit s(odolnost);\n    return s.pohlt(uder);\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        3,
+        10
+      ],
+      "expect": 7,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        2
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        0,
+        4
+      ],
+      "expect": 4,
+      "visible": false,
+      "category": "štít bez odolnosti"
+    },
+    {
+      "args": [
+        6,
+        6
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "úder stejně silný jako štít"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "stars": {
+    "statements_le": 6,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r7_q01"
+  ],
+  "solution": "class Stit {\npublic:\n    Stit(int odolnost) : odolnost(odolnost) {}\n    int pohlt(int uder) const {\n        // vrať, kolik úderu projde štítem (nikdy méně než 0)\n        if (uder < odolnost) return 0;\n        return uder - odolnost;\n    }\nprivate:\n    int odolnost;\n};\n\nint zasah(int odolnost, int uder) {\n    Stit s(odolnost);\n    return s.pohlt(uder);\n}\n",
+  "title_key": "quest.r7_q02.title",
+  "story_key": "quest.r7_q02.story",
+  "hints": [
+    "hint.r7_q02.1",
+    "hint.r7_q02.2",
+    "hint.r7_q02.3"
+  ],
+  "features_required": []
+}

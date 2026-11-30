@@ -1,0 +1,65 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q08",
+  "type": "fix_bug",
+  "giver": "herald",
+  "concepts": [
+    "virtual",
+    "inheritance"
+  ],
+  "signature": "int turnaj(int kolo)",
+  "entry": "turnaj",
+  "starter_code": "class Jednotka {\npublic:\n    int utok() const { return 1; }\n    virtual ~Jednotka() = default;\n};\n\nclass Rytir : public Jednotka {\npublic:\n    int utok() const { return 8; }\n};\n\nint bitva(const Jednotka& j) {\n    return j.utok();\n}\n\nint turnaj(int kolo) {\n    Rytir lancelot;\n    Jednotka pesak;\n    return kolo * bitva(lancelot) + bitva(pesak);\n}\n",
+  "constraints": {
+    "max_changes": 2,
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        1
+      ],
+      "expect": 9,
+      "visible": true
+    },
+    {
+      "args": [
+        3
+      ],
+      "expect": 25,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "nulté kolo"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:virtual"
+    ]
+  },
+  "prerequisites": [
+    "r7_q07"
+  ],
+  "solution": "class Jednotka {\npublic:\n    virtual int utok() const { return 1; }\n    virtual ~Jednotka() = default;\n};\n\nclass Rytir : public Jednotka {\npublic:\n    int utok() const override { return 8; }\n};\n\nint bitva(const Jednotka& j) {\n    return j.utok();\n}\n\nint turnaj(int kolo) {\n    Rytir lancelot;\n    Jednotka pesak;\n    return kolo * bitva(lancelot) + bitva(pesak);\n}\n",
+  "title_key": "quest.r7_q08.title",
+  "story_key": "quest.r7_q08.story",
+  "hints": [
+    "hint.r7_q08.1",
+    "hint.r7_q08.2",
+    "hint.r7_q08.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

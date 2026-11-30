@@ -1,0 +1,16 @@
+{
+  "id": "r7_dedictvi",
+  "name": "Odkaz předků",
+  "source": "r7_dedictvi.cpp",
+  "entry": "dedictvi",
+  "phase": 7,
+  "time_limit": 18,
+  "hack_points": 2,
+  "projectile": {
+    "speed": 3.6,
+    "element": 1,
+    "scale": 1.9
+  },
+  "hint": "Dědic přepsal ránu: vezme předkovu a ztrojnásobí ji. Co když ji vynásobí něčím menším?",
+  "codex": "inheritance"
+}

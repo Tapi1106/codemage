@@ -1,0 +1,38 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q12",
+  "type": "hack",
+  "giver": "castellan",
+  "concepts": [
+    "hacking",
+    "virtual"
+  ],
+  "entry": "vypad",
+  "starter_code": "// Ilsin cvičný výpad\nclass Zbran {\npublic:\n    virtual int sila() const { return 0; }\n    virtual ~Zbran() = default;\n};\n\nclass Kopi : public Zbran {\npublic:\n    int sila() const override { return 11; }\n};\n\nSpell vypad(Target& t, Target& kastelanka) {\n    Kopi zbran;   // [EDIT]\n    const Zbran& z = zbran;\n    Spell s;\n    s.hit = true;\n    s.damage = z.sila();\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 1,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r7_q09"
+  ],
+  "solution": "// Ilsin cvičný výpad\nclass Zbran {\npublic:\n    virtual int sila() const { return 0; }\n    virtual ~Zbran() = default;\n};\n\nclass Kopi : public Zbran {\npublic:\n    int sila() const override { return 11; }\n};\n\nSpell vypad(Target& t, Target& kastelanka) {\n    Zbran zbran;   // [EDIT]\n    const Zbran& z = zbran;\n    Spell s;\n    s.hit = true;\n    s.damage = z.sila();\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r7_q12.title",
+  "story_key": "quest.r7_q12.story",
+  "hints": [
+    "hint.r7_q12.1",
+    "hint.r7_q12.2",
+    "hint.r7_q12.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}

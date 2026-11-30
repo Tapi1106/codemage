@@ -15,7 +15,9 @@ const NPC_NAMES := {"elder": ["Stařešina", "Elder"], "villager": ["Vesničanka
 	"witch": ["Čarodějnice Runa", "Witch Runa"], "fisher": ["Rybář", "Fisher"], "trader": ["Obchodník s bylinami", "Herb trader"],
 	"ferryman": ["Převozník", "Ferryman"], "runesmith": ["Runař", "Runesmith"],
 	"warden": ["Strážkyně Vesna", "Warden Vesna"], "cartographer": ["Kartograf", "Cartographer"], "forger": ["Kovářka haldy", "Heap smith"],
-	"collector": ["Sběratel", "Collector"], "lamplighter": ["Lampář", "Lamplighter"]}
+	"collector": ["Sběratel", "Collector"], "lamplighter": ["Lampář", "Lamplighter"],
+	"castellan": ["Kastelánka Ilsa", "Castellan Ilsa"], "squire": ["Panoš", "Squire"], "armorer": ["Zbrojíř", "Armorer"],
+	"herald": ["Hlasatel", "Herald"], "scholar": ["Učenec", "Scholar"]}
 
 var npc := ""
 var sprite_name := ""

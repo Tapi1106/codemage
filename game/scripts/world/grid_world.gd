@@ -59,7 +59,9 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# Region 5 (Bažina Polí)
 	"á": "npc_elder|witch", "é": "npc_villager|fisher", "í": "npc_merchant|trader", "ó": "npc_guard|ferryman", "ú": "npc_teacher|runesmith",
 	# Region 6 (Propast Ukazatelů)
-	"ě": "npc_knight|warden", "š": "npc_monk|cartographer", "č": "npc_smith|forger", "ř": "npc_merchant|collector", "ž": "npc_villager|lamplighter"}
+	"ě": "npc_knight|warden", "š": "npc_monk|cartographer", "č": "npc_smith|forger", "ř": "npc_merchant|collector", "ž": "npc_villager|lamplighter",
+	# Region 7 (Citadela Tříd)
+	"ů": "npc_ada|castellan", "ý": "npc_villager|squire", "ť": "npc_smith|armorer", "ď": "npc_guard|herald", "ň": "npc_monk|scholar"}
 const WATER_DEPTH := 0.35
 
 var player_start := Vector3.ZERO

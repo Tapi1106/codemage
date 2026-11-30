@@ -1,0 +1,46 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q05",
+  "type": "predict_output",
+  "giver": "armorer",
+  "concepts": [
+    "constructors"
+  ],
+  "code": "class Pochoden {\npublic:\n    Pochoden(int n) : n(n) { print(n); }\n    ~Pochoden() { print(-n); }\nprivate:\n    int n;\n};\n\nvoid hadej() {\n    Pochoden a(1);\n    {\n        Pochoden b(2);\n    }\n    Pochoden c(3);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "1\n2\n-2\n3\n-3\n-1",
+    "1\n2\n3\n-1\n-2\n-3",
+    "1\n2\n-2\n3\n-1\n-3",
+    "1\n2\n3\n-3\n-2\n-1"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "1\n2\n-2\n3\n-3\n-1\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15
+  },
+  "prerequisites": [
+    "r7_q04"
+  ],
+  "solution": "1\n2\n-2\n3\n-3\n-1",
+  "title_key": "quest.r7_q05.title",
+  "story_key": "quest.r7_q05.story",
+  "hints": [
+    "hint.r7_q05.1",
+    "hint.r7_q05.2",
+    "hint.r7_q05.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

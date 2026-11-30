@@ -428,3 +428,69 @@ hint.r6_q12.2,"Poškození je *p – hodnota tam, kam p ukazuje. Která proměnn
 hint.r6_q12.3,int* p = &klid;,int* p = &klid;
 quest.r6_boss.title,Zkouška: Stín Dangling,Trial: The Dangling Shadow
 quest.r6_boss.story,"Stín útočí ukazateli: na ránu přes adresu, na celé pole ran z haldy a na úder, který vlastní unique_ptr. Rozbij jeho kouzla (F) – přesměruj ukazatel, vyprázdni haldu, nebo přesuň vlastnictví jinam.","The Shadow attacks with pointers: a wound through an address, a heap array of wounds, a blow owned by a unique_ptr. Break them (F) – redirect the pointer, empty the heap or move the ownership away."
+quest.r7_main.title,Turnaj v Citadele,The Citadel Tournament
+quest.r7_main.story,"Kastelánka Ilsa vede Citadelu Tříd, kde si každý rytíř staví svůj vlastní typ. V trůnním sále čeká Rytíř Dědičnosti – zdědil všechna kouzla svých předků a každé po svém přepsal. Nauč se stavět třídy a pomoz obyvatelům hradu.","Castellan Ilsa runs the Citadel of Classes, where every knight builds a type of their own. In the throne hall waits the Knight of Inheritance – he inherited all his ancestors' spells and overrode each one. Learn to build classes and help the castle folk."
+quest.r7_d1.title,Ukázka: třída Rytíř,Demo: the Knight class
+quest.r7_d1.story,"Ilsa ti ukáže třídu – vlastní typ, který spojí data (jméno, síla) a chování (útok). Spusť ukázku a sleduj dva různé objekty téže třídy.","Ilsa shows a class – your own type joining data (name, strength) and behaviour (attack). Run the demo and watch two objects of one class."
+quest.r7_q01.title,Předpověz: dva koně,Predict: two horses
+quest.r7_q01.story,Ve stájích stojí hnědka. Vraník je její kopie – a pak mu podkovář zrychlí krok. Co se vypíše?,The bay mare stands in the stable. The black horse is her copy – then the farrier speeds him up. What is printed?
+hint.r7_q01.1,Kodex: Třídy a objekty.,Codex: Classes and objects.
+hint.r7_q01.2,Kun vranik = hneda; vytvoří samostatnou kopii.,Kun vranik = hneda; makes an independent copy.
+hint.r7_q01.3,Změna vranika hnědku nezmění.,Changing the black horse doesn't change the mare.
+quest.r7_q02.title,Napiš: metoda štítu,Write: the shield's method
+quest.r7_q02.story,"Panoš leští štít. Dopiš metodu pohlt: štít pohltí tolik úderu, kolik má odolnosti, zbytek projde. Slabší úder neprojde vůbec.","The squire polishes a shield. Finish pohlt: the shield absorbs as much as its toughness, the rest gets through. A weaker blow doesn't get through at all."
+hint.r7_q02.1,Kodex: Třídy a objekty.,Codex: Classes and objects.
+hint.r7_q02.2,Metoda vidí člen odolnost přímo – je to data téhož objektu.,The method sees the member odolnost directly.
+hint.r7_q02.3,if (uder < odolnost) return 0; return uder - odolnost;,if (uder < odolnost) return 0; return uder - odolnost;
+quest.r7_q03.title,Oprav: panoš bez síly,Fix: a squire without strength
+quest.r7_q03.story,"Panoš se zapisuje do výcviku, ale jeho síla se nikam neuloží – a čtení neinicializovaného členu je nedefinované chování. Parametr se jmenuje stejně jako člen. Oprav konstruktor.","The squire enrolls, but his strength is stored nowhere – reading an uninitialised member is undefined behaviour. The parameter has the member's name. Fix the constructor."
+hint.r7_q03.1,Kodex: Konstruktory a destruktory.,Codex: Constructors and destructors.
+hint.r7_q03.2,sila = sila; přiřadí parametr sám sobě – člen zůstane prázdný.,sila = sila; assigns the parameter to itself – the member stays empty.
+hint.r7_q03.3,this->sila = sila; (nebo inicializační seznam : sila(sila)),this->sila = sila; (or the initializer list : sila(sila))
+quest.r7_q04.title,Doplň: zamčená pokladna,Fill in: a locked till
+quest.r7_q04.story,"Zbrojíř chce pokladnu, do které jde jen vkládat přes vloz – nikdo nesmí zlato přepsat zvenku. A stav() má slíbit, že nic nezmění.",The armorer wants a till you can only deposit into via vloz – nobody may overwrite the gold from outside. And stav() must promise to change nothing.
+hint.r7_q04.1,Kodex: Zapouzdření.,Codex: Encapsulation.
+hint.r7_q04.2,Členy pod private: vidí jen metody třídy.,Members under private: are visible only to the class's methods.
+hint.r7_q04.3,int stav() const …  a  private:,int stav() const …  and  private:
+quest.r7_q05.title,Předpověz: pochodně ve zbrojnici,Predict: torches in the armoury
+quest.r7_q05.story,Zbrojíř zapaluje pochodně (konstruktor vypíše číslo) a zhášejí se samy (destruktor vypíše záporné). V jakém pořadí?,The armorer lights torches (constructor prints the number) and they go out by themselves (destructor prints it negative). In which order?
+hint.r7_q05.1,Kodex: Konstruktory a destruktory.,Codex: Constructors and destructors.
+hint.r7_q05.2,Objekt zaniká na konci svého bloku { }.,An object dies at the end of its block { }.
+hint.r7_q05.3,"Ve stejném bloku zanikají v opačném pořadí, než vznikly.",In one block they die in reverse order of creation.
+quest.r7_q06.title,Napiš: poctivý měšec,Write: an honest purse
+quest.r7_q06.story,"Měšec nesmí jít do mínusu. Dopiš metodu zaplat: když je zlata dost, odečti cenu a vrať true; když ne, nic neměň a vrať false.",A purse must never go negative. Finish zaplat: with enough gold subtract the price and return true; otherwise change nothing and return false.
+hint.r7_q06.1,Kodex: Zapouzdření.,Codex: Encapsulation.
+hint.r7_q06.2,Pravidlo „nikdy do mínusu“ hlídá třída sama – proto je zlato private.,The class itself guards 'never negative' – that's why zlato is private.
+hint.r7_q06.3,if (cena > zlato) return false; zlato -= cena; return true;,if (cena > zlato) return false; zlato -= cena; return true;
+quest.r7_q07.title,Předpověz: lučištník je bojovník,Predict: an archer is a warrior
+quest.r7_q07.story,Hlasatel ohlašuje účastníky turnaje. Lučištník dědí z bojovníka – co všechno umí?,The herald announces the contestants. The archer inherits from the warrior – what can he do?
+hint.r7_q07.1,Kodex: Dědičnost.,Codex: Inheritance.
+hint.r7_q07.2,Odvozená třída má všechny veřejné metody předka.,A derived class has all the base's public methods.
+hint.r7_q07.3,"robin.zivoty() je 10, dostrel() 7.","robin.zivoty() is 10, dostrel() 7."
+quest.r7_q08.title,Oprav: Lancelot bojuje jako pěšák,Fix: Lancelot fights like a footman
+quest.r7_q08.story,"Funkce bitva dostane jakoukoli jednotku přes referenci na předka. Jenže i Lancelot v ní útočí jen za 1 – volá se metoda předka. Oprav to, ať se zavolá rytířova verze.",bitva takes any unit through a reference to the base. But even Lancelot attacks for 1 – the base method is called. Make the knight's version run.
+hint.r7_q08.1,Kodex: virtual a override.,Codex: virtual and override.
+hint.r7_q08.2,"Bez virtual rozhoduje typ reference (Jednotka), ne skutečný objekt.","Without virtual the reference type decides, not the real object."
+hint.r7_q08.3,virtual int utok() const …  (u rytíře pak můžeš psát override),virtual int utok() const …  (then override in Rytir)
+quest.r7_q09.title,Napiš: kouzlo Led,Write: the Ice spell
+quest.r7_q09.story,"Učenec drží abstraktní třídu Kouzlo – samo o sobě kouzlit neumí, jen předepisuje sila(). Oheň už má. Napiš třídu Led, která z Kouzla dědí: síla je úroveň + 5.","The scholar keeps the abstract class Kouzlo – it can't cast by itself, it only prescribes sila(). Fire exists. Write Led, derived from Kouzlo: strength is level + 5."
+hint.r7_q09.1,Kodex: virtual a override.,Codex: virtual and override.
+hint.r7_q09.2,"Podle třídy Ohen: dědění, konstruktor, private člen, sila() s override.","Follow Ohen: inheritance, constructor, private member, sila() with override."
+hint.r7_q09.3,class Led : public Kouzlo { public: Led(int uroven) : uroven(uroven) {} int sila() const override { return uroven + 5; } private: int uroven; };,class Led : public Kouzlo { public: Led(int uroven) : uroven(uroven) {} int sila() const override { return uroven + 5; } private: int uroven; };
+quest.r7_q10.title,Seřaď: sčítání mincí,Order: adding coins
+quest.r7_q10.story,"Učenec chce sčítat mince stejně jako čísla: Mince{2} + Mince{3}. Seřaď řádky – struktura, operátor +, a funkce, která ho použije (dva řádky jsou navíc).","The scholar wants to add coins like numbers: Mince{2} + Mince{3}. Order the lines – the struct, operator +, and a function using it (two lines are extra)."
+hint.r7_q10.1,Kodex: Přetěžování operátorů.,Codex: Operator overloading.
+hint.r7_q10.2,operator+ je obyčejná funkce se dvěma parametry a zvláštním jménem.,operator+ is an ordinary function with two parameters and a special name.
+hint.r7_q10.3,"Struktura musí být definovaná dřív, než ji operátor použije.",The struct must be defined before the operator uses it.
+quest.r7_q11.title,Uprav: dvojitý prapor,Modify: the double banner
+quest.r7_q11.story,"Prapor drží barvu na haldě a v destruktoru ji maže. Jenže když ho zkopíruješ, obě kopie ukazují na stejnou barvu – a na konci ji smažou dvakrát. Uprav třídu podle pravidla nuly: ať barvu drží přímo, bez new a delete.","The banner keeps its colour on the heap and deletes it in the destructor. Copy it and both copies point to the same colour – deleted twice at the end. Apply the rule of zero: hold the colour directly, without new and delete."
+hint.r7_q11.1,Kodex: Pravidlo 0/3/5.,Codex: Rule of 0/3/5.
+hint.r7_q11.2,"Výchozí kopie zkopíruje ukazatel, ne hodnotu, na kterou ukazuje.","The default copy copies the pointer, not the value it points to."
+hint.r7_q11.3,"int barva; konstruktor : barva(barva) {}, žádný destruktor, odstin() vrací barva","int barva; constructor : barva(barva) {}, no destructor, odstin() returns barva"
+quest.r7_q12.title,Cvičný hack: výpad kopím,Practice hack: a lance thrust
+quest.r7_q12.story,"Ilsa útočí kopím přes referenci na obecnou zbraň. Změň jediné slovo, ať v ruce nemá kopí, ale obecnou zbraň bez síly (max. 1 Hack Point). Rytíř Dědičnosti bojuje stejně – virtuálními metodami.",Ilsa thrusts a lance through a reference to a generic weapon. Change one word so she holds a plain weapon with no strength (max 1 Hack Point). The Knight of Inheritance fights the same way – with virtual methods.
+hint.r7_q12.1,"Kodex: Hackování kouzel, virtual.","Codex: Hacking spells, virtual."
+hint.r7_q12.2,Virtuální volání zavolá metodu skutečného objektu. Jaký objekt vznikne na řádku [EDIT]?,A virtual call runs the real object's method. Which object is created on the [EDIT] line?
+hint.r7_q12.3,Zbran zbran;,Zbran zbran;
+quest.r7_boss.title,Zkouška: Rytíř Dědičnosti,Trial: The Knight of Inheritance
+quest.r7_boss.story,"Rytíř útočí zděděnými kouzly: úderem přes referenci na předka, pancířem z konstruktoru a ranou, kterou po předkovi přepsal. Rozbij je (F) – rozřízni objekt na předka, postav pancíř jinak, nebo změň přepsanou metodu.","The Knight attacks with inherited spells: a blow through a base reference, armour from a constructor and a strike he overrode. Break them (F) – slice the object to its base, build the armour differently or change the overriding method."

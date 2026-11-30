@@ -1,0 +1,56 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q04",
+  "type": "fill_blanks",
+  "giver": "armorer",
+  "concepts": [
+    "encapsulation",
+    "classes"
+  ],
+  "signature": "int obchod(int a, int b)",
+  "entry": "obchod",
+  "starter_code": "class Pokladna {\npublic:\n    void vloz(int z) {\n        if (z > 0) zlato += z;     // záporné vklady pokladna odmítne\n    }\n    int stav() ____ {             // metoda, která nic nemění\n        return zlato;\n    }\n____:                             // zlato nesmí nikdo měnit zvenku\n    int zlato = 0;\n};\n\nint obchod(int a, int b) {\n    Pokladna p;\n    p.vloz(a);\n    p.vloz(b);\n    return p.stav();\n}\n",
+  "tests": [
+    {
+      "args": [
+        5,
+        3
+      ],
+      "expect": 8,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        -3
+      ],
+      "expect": 5,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20,
+    "unlocks": [
+      "codex:encapsulation"
+    ]
+  },
+  "prerequisites": [
+    "r7_q01"
+  ],
+  "solution": "class Pokladna {\npublic:\n    void vloz(int z) {\n        if (z > 0) zlato += z;     // záporné vklady pokladna odmítne\n    }\n    int stav() const {             // metoda, která nic nemění\n        return zlato;\n    }\nprivate:                             // zlato nesmí nikdo měnit zvenku\n    int zlato = 0;\n};\n\nint obchod(int a, int b) {\n    Pokladna p;\n    p.vloz(a);\n    p.vloz(b);\n    return p.stav();\n}\n",
+  "title_key": "quest.r7_q04.title",
+  "story_key": "quest.r7_q04.story",
+  "hints": [
+    "hint.r7_q04.1",
+    "hint.r7_q04.2",
+    "hint.r7_q04.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

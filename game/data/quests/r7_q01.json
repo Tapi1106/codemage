@@ -1,0 +1,46 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q01",
+  "type": "predict_output",
+  "giver": "castellan",
+  "concepts": [
+    "classes"
+  ],
+  "code": "struct Kun {\n    int rychlost;\n    int vytrvalost;\n};\n\nvoid hadej() {\n    Kun hneda{5, 3};\n    Kun vranik = hneda;\n    vranik.rychlost = 9;\n    print(hneda.rychlost);\n    print(vranik.rychlost + vranik.vytrvalost);\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "5\n12",
+    "9\n12",
+    "5\n8",
+    "9\n8"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "5\n12\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r7_d1"
+  ],
+  "solution": "5\n12",
+  "title_key": "quest.r7_q01.title",
+  "story_key": "quest.r7_q01.story",
+  "hints": [
+    "hint.r7_q01.1",
+    "hint.r7_q01.2",
+    "hint.r7_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

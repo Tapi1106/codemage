@@ -1,0 +1,69 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q09",
+  "type": "write_function",
+  "giver": "scholar",
+  "concepts": [
+    "virtual",
+    "inheritance"
+  ],
+  "signature": "int souboj(int uroven)",
+  "entry": "souboj",
+  "starter_code": "class Kouzlo {\npublic:\n    virtual int sila() const = 0;     // čistě virtuální – Kouzlo je abstraktní\n    virtual ~Kouzlo() = default;\n};\n\nclass Ohen : public Kouzlo {\npublic:\n    Ohen(int uroven) : uroven(uroven) {}\n    int sila() const override { return uroven * 3; }\nprivate:\n    int uroven;\n};\n\n// sem napiš třídu Led: dědí z Kouzlo, konstruktor dostane úroveň, sila() vrací uroven + 5\n\nint souboj(int uroven) {\n    Ohen o(uroven);\n    Led l(uroven);\n    const Kouzlo& a = o;\n    const Kouzlo& b = l;\n    return a.sila() * 10 + b.sila();\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        1
+      ],
+      "expect": 36,
+      "visible": true
+    },
+    {
+      "args": [
+        2
+      ],
+      "expect": 67,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 5,
+      "visible": false,
+      "category": "nultá úroveň"
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 315,
+      "visible": false,
+      "category": "mistr"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "prerequisites": [
+    "r7_q08"
+  ],
+  "solution": "class Kouzlo {\npublic:\n    virtual int sila() const = 0;     // čistě virtuální – Kouzlo je abstraktní\n    virtual ~Kouzlo() = default;\n};\n\nclass Ohen : public Kouzlo {\npublic:\n    Ohen(int uroven) : uroven(uroven) {}\n    int sila() const override { return uroven * 3; }\nprivate:\n    int uroven;\n};\n\nclass Led : public Kouzlo {\npublic:\n    Led(int uroven) : uroven(uroven) {}\n    int sila() const override { return uroven + 5; }\nprivate:\n    int uroven;\n};\n\nint souboj(int uroven) {\n    Ohen o(uroven);\n    Led l(uroven);\n    const Kouzlo& a = o;\n    const Kouzlo& b = l;\n    return a.sila() * 10 + b.sila();\n}\n",
+  "title_key": "quest.r7_q09.title",
+  "story_key": "quest.r7_q09.story",
+  "hints": [
+    "hint.r7_q09.1",
+    "hint.r7_q09.2",
+    "hint.r7_q09.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

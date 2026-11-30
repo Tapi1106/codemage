@@ -26,8 +26,8 @@
       "en": "Abyss of Pointers"
     },
     "7": {
-      "cs": "Akademie Tříd",
-      "en": "Academy of Classes"
+      "cs": "Citadela Tříd",
+      "en": "Citadel of Classes"
     },
     "8": {
       "cs": "Věž Šablon",
@@ -119,6 +119,11 @@
       "pointers",
       "heap",
       "smart_pointers"
+    ],
+    "r7_boss": [
+      "classes",
+      "inheritance",
+      "virtual"
     ]
   },
   "concepts": [

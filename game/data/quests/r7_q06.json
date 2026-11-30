@@ -1,0 +1,84 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q06",
+  "type": "write_function",
+  "giver": "armorer",
+  "concepts": [
+    "encapsulation",
+    "classes"
+  ],
+  "signature": "int nakup(int zlato, int cena1, int cena2)",
+  "entry": "nakup",
+  "starter_code": "class Mesec {\npublic:\n    Mesec(int zlato) : zlato(zlato) {}\n    bool zaplat(int cena) {\n        // když je zlata dost, odečti cenu a vrať true; jinak nic neměň a vrať false\n        return false;\n    }\n    int zbyva() const {\n        return zlato;\n    }\nprivate:\n    int zlato;\n};\n\nint nakup(int zlato, int cena1, int cena2) {\n    Mesec m(zlato);\n    m.zaplat(cena1);\n    m.zaplat(cena2);\n    return m.zbyva();\n}\n",
+  "constraints": {
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        10,
+        3,
+        4
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        6,
+        2
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        5,
+        1
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "přesně do nuly"
+    },
+    {
+      "args": [
+        0,
+        1,
+        1
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "prázdný měšec"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "gloves",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "stars": {
+    "statements_le": 11,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r7_q05"
+  ],
+  "solution": "class Mesec {\npublic:\n    Mesec(int zlato) : zlato(zlato) {}\n    bool zaplat(int cena) {\n        // když je zlata dost, odečti cenu a vrať true; jinak nic neměň a vrať false\n        if (cena > zlato) return false;\n        zlato -= cena;\n        return true;\n    }\n    int zbyva() const {\n        return zlato;\n    }\nprivate:\n    int zlato;\n};\n\nint nakup(int zlato, int cena1, int cena2) {\n    Mesec m(zlato);\n    m.zaplat(cena1);\n    m.zaplat(cena2);\n    return m.zbyva();\n}\n",
+  "title_key": "quest.r7_q06.title",
+  "story_key": "quest.r7_q06.story",
+  "hints": [
+    "hint.r7_q06.1",
+    "hint.r7_q06.2",
+    "hint.r7_q06.3"
+  ],
+  "features_required": []
+}

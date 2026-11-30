@@ -31,7 +31,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-066:** Region 4 „Město Funkcí“ – 15 questů, 5 postav, boss Archivář; oprava přetížení char→int. Testy cpplite 405/405, GUT 169/169.
 - **D-067:** Region 5 „Bažina Polí“ – 15 questů, 5 postav, boss Hydra; oprava čtení `s[s.size()]` u std::string. Testy cpplite 406/406, GUT 172/172.
 - **D-068:** Region 6 „Propast Ukazatelů“ – 14 questů, 5 postav, boss Stín Dangling; omezení testů `no_leaks`. Testy cpplite 408/408, GUT 176/176.
-- **Další krok:** M8 Region 7 „Citadela Tříd“ (struct/class, konstruktory a destruktory, zapouzdření, const metody, dědičnost, virtual; boss Rytíř Dědičnosti) – nová mapa a scéna, brána z propasti po r6_boss. Vzor: `tools/data/region6_content.py`.
+- **D-069:** Region 7 „Citadela Tříd“ – 14 questů, 5 postav, boss Rytíř Dědičnosti. Testy cpplite 408/408, GUT 180/180.
+- **Další krok:** M8 Region 8 „Věž Šablon“ (šablony, lambdy, map/set, STL algoritmy, std::optional; boss Generický Mág) – nová mapa a scéna, brána z citadely po r7_boss. Vzor: `tools/data/region7_content.py`. Otevřené: familiárové (§3.6) do pozdějšího milníku.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo

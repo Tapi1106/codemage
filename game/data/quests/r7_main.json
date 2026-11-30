@@ -1,0 +1,38 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_main",
+  "type": "talk",
+  "giver": "castellan",
+  "main": true,
+  "requires": [
+    "r7_q01",
+    "r7_q02",
+    "r7_q03",
+    "r7_q04",
+    "r7_q05",
+    "r7_q06",
+    "r7_q07",
+    "r7_q08",
+    "r7_q09",
+    "r7_q10",
+    "r7_q11"
+  ],
+  "rewards": {
+    "xp": 180,
+    "gold": 90,
+    "unlocks": [
+      "codex:rule_of_five"
+    ]
+  },
+  "title_key": "quest.r7_main.title",
+  "story_key": "quest.r7_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

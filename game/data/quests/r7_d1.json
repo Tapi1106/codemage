@@ -1,0 +1,27 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_d1",
+  "type": "demo",
+  "giver": "castellan",
+  "concepts": [
+    "classes"
+  ],
+  "entry": "ukazka",
+  "starter_code": "class Rytir {\npublic:\n    Rytir(std::string jmeno, int sila) : jmeno(jmeno), sila(sila) {}   // konstruktor\n    int utok() const {          // metoda; const = nemění rytíře\n        return sila * 2;\n    }\nprivate:                        // zvenku nepřístupné\n    std::string jmeno;\n    int sila;\n};\n\nvoid ukazka() {\n    Rytir bors(\"Bors\", 7);     // objekt třídy Rytir\n    Rytir gawain(\"Gawain\", 4);\n    print(bors.utok());\n    print(gawain.utok());\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:classes"
+    ]
+  },
+  "stars": {},
+  "solution": "class Rytir {\npublic:\n    Rytir(std::string jmeno, int sila) : jmeno(jmeno), sila(sila) {}   // konstruktor\n    int utok() const {          // metoda; const = nemění rytíře\n        return sila * 2;\n    }\nprivate:                        // zvenku nepřístupné\n    std::string jmeno;\n    int sila;\n};\n\nvoid ukazka() {\n    Rytir bors(\"Bors\", 7);     // objekt třídy Rytir\n    Rytir gawain(\"Gawain\", 4);\n    print(bors.utok());\n    print(gawain.utok());\n}\n",
+  "title_key": "quest.r7_d1.title",
+  "story_key": "quest.r7_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

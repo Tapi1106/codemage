@@ -1,0 +1,65 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q03",
+  "type": "fix_bug",
+  "giver": "squire",
+  "concepts": [
+    "constructors",
+    "classes"
+  ],
+  "signature": "int vycvik(int sila)",
+  "entry": "vycvik",
+  "starter_code": "class Panos {\npublic:\n    Panos(int sila) {\n        sila = sila;\n    }\n    int utok() const {\n        return sila + 1;\n    }\nprivate:\n    int sila;\n};\n\nint vycvik(int sila) {\n    Panos p(sila);\n    return p.utok();\n}\n",
+  "constraints": {
+    "max_changes": 4,
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 4,
+      "visible": true
+    },
+    {
+      "args": [
+        10
+      ],
+      "expect": 11,
+      "visible": true
+    },
+    {
+      "args": [
+        0
+      ],
+      "expect": 1,
+      "visible": false,
+      "category": "nový panoš"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20,
+    "unlocks": [
+      "codex:constructors"
+    ]
+  },
+  "prerequisites": [
+    "r7_q02"
+  ],
+  "solution": "class Panos {\npublic:\n    Panos(int sila) {\n        this->sila = sila;\n    }\n    int utok() const {\n        return sila + 1;\n    }\nprivate:\n    int sila;\n};\n\nint vycvik(int sila) {\n    Panos p(sila);\n    return p.utok();\n}\n",
+  "title_key": "quest.r7_q03.title",
+  "story_key": "quest.r7_q03.story",
+  "hints": [
+    "hint.r7_q03.1",
+    "hint.r7_q03.2",
+    "hint.r7_q03.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "phase": 7,
+  "region": 7,
+  "id": "r7_q07",
+  "type": "predict_output",
+  "giver": "herald",
+  "concepts": [
+    "inheritance"
+  ],
+  "code": "class Bojovnik {\npublic:\n    int zivoty() const { return 10; }\n};\n\nclass Lucisnik : public Bojovnik {\npublic:\n    int dostrel() const { return 7; }\n};\n\nvoid hadej() {\n    Lucisnik robin;\n    print(robin.zivoty() + robin.dostrel());\n    print(robin.zivoty());\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "17\n10",
+    "7\n10",
+    "17\n0",
+    "10\n7"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "17\n10\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10,
+    "unlocks": [
+      "codex:inheritance"
+    ]
+  },
+  "prerequisites": [
+    "r7_q01"
+  ],
+  "solution": "17\n10",
+  "title_key": "quest.r7_q07.title",
+  "story_key": "quest.r7_q07.story",
+  "hints": [
+    "hint.r7_q07.1",
+    "hint.r7_q07.2",
+    "hint.r7_q07.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "castellan": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r7_main",
+      "cs": "Vítej v Citadele Tříd. Jsem Ilsa, kastelánka. Každý tady staví svůj vlastní typ – a v trůnním sále čeká Rytíř Dědičnosti, který zdědil všechna kouzla předků. Naučíš se stavět třídy?",
+      "en": "Welcome to the Citadel of Classes. I am Ilsa, the castellan. Everyone here builds a type of their own – and in the throne hall waits the Knight of Inheritance, heir to all his ancestors' spells. Will you learn to build classes?",
+      "choices": [
+        {
+          "cs": "Naučím.",
+          "en": "I will.",
+          "action": "start_quest:r7_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Ukážu ti třídu Rytíř. Pak pomoz panošovi, zbrojíři, hlasateli a učenci. Úkoly máš v deníku (J).",
+      "en": "I'll show you the Knight class. Then help the squire, the armorer, the herald and the scholar. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r7_d1;open_quest:r7_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r7_main&!boss_ready:r7_boss",
+      "boss": "r7_boss",
+      "cs": "Hrad ti děkuje. Ale Rytíř tě vyřadí z turnaje, dokud neovládneš: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The castle thanks you. But the Knight will unhorse you until you master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r7_main",
+      "cs": "Jsi připraven. Trůnní sál je v donjonu na severu. Jeho kouzla jsou třídy – rozřízni je na předka, postav jinak, nebo změň přepsanou metodu (F).",
+      "en": "You are ready. The throne hall is in the keep to the north. His spells are classes – slice them to the base, build them differently or change the overriding method (F).",
+      "choices": [
+        {
+          "cs": "Do sálu.",
+          "en": "To the hall.",
+          "action": "complete_quest:r7_main;start_quest:r7_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r7_main",
+      "cs": "Obyvatelé hradu ještě čekají. Podívej se do deníku (J).",
+      "en": "The castle folk are still waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r7_boss",
+      "cs": "Trůnní sál je v donjonu na severu. Pamatuj: virtuální metoda patří skutečnému objektu – a kopie do předka si z potomka nic nevezme.",
+      "en": "The throne hall is in the keep to the north. Remember: a virtual method belongs to the real object – and a copy into the base takes nothing from the derived."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r7_boss",
+      "cs": "Rytíř padl a turnaj je tvůj. Na obzoru se tyčí Věž Šablon – tam se kouzla učí pracovat s jakýmkoli typem.",
+      "en": "The Knight has fallen and the tournament is yours. On the horizon rises the Tower of Templates – there spells learn to work with any type."
+    }
+  ],
+  "squire": [
+    {
+      "id": "idle",
+      "if": "quest_done:r7_q03",
+      "cs": "Štít drží a moje síla se konečně počítá!",
+      "en": "The shield holds and my strength finally counts!"
+    }
+  ],
+  "armorer": [
+    {
+      "id": "idle",
+      "if": "quest_done:r7_q06",
+      "cs": "Pokladna je zamčená a měšec poctivý.",
+      "en": "The till is locked and the purse honest."
+    }
+  ],
+  "herald": [
+    {
+      "id": "idle",
+      "if": "quest_done:r7_q08",
+      "cs": "Lancelot konečně bojuje jako rytíř!",
+      "en": "Lancelot finally fights like a knight!"
+    }
+  ],
+  "scholar": [
+    {
+      "id": "idle",
+      "if": "quest_done:r7_q10",
+      "cs": "Led i oheň mají své místo a mince se sčítají samy.",
+      "en": "Ice and fire have their place and coins add up by themselves."
+    }
+  ]
+}
