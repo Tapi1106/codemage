@@ -1,0 +1,49 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q07",
+  "type": "predict_output",
+  "giver": "golemsmith",
+  "concepts": [
+    "containers"
+  ],
+  "code": "void hadej() {\n    std::map<std::string, int> sklad;\n    sklad[\"kamen\"] += 3;\n    sklad[\"hlina\"] = 2;\n    sklad[\"kamen\"] += 1;\n    print(sklad[\"kamen\"]);\n    print(sklad.size());\n    for (auto& [nazev, pocet] : sklad) {\n        print(nazev);\n    }\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "4\n2\nhlina\nkamen",
+    "4\n3\nkamen\nhlina",
+    "1\n2\nhlina\nkamen",
+    "4\n2\nkamen\nhlina"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "4\n2\nhlina\nkamen\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15,
+    "unlocks": [
+      "codex:containers"
+    ]
+  },
+  "prerequisites": [
+    "r8_q01"
+  ],
+  "solution": "4\n2\nhlina\nkamen",
+  "title_key": "quest.r8_q07.title",
+  "story_key": "quest.r8_q07.story",
+  "hints": [
+    "hint.r8_q07.1",
+    "hint.r8_q07.2",
+    "hint.r8_q07.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

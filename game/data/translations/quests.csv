@@ -494,3 +494,69 @@ hint.r7_q12.2,Virtuální volání zavolá metodu skutečného objektu. Jaký ob
 hint.r7_q12.3,Zbran zbran;,Zbran zbran;
 quest.r7_boss.title,Zkouška: Rytíř Dědičnosti,Trial: The Knight of Inheritance
 quest.r7_boss.story,"Rytíř útočí zděděnými kouzly: úderem přes referenci na předka, pancířem z konstruktoru a ranou, kterou po předkovi přepsal. Rozbij je (F) – rozřízni objekt na předka, postav pancíř jinak, nebo změň přepsanou metodu.","The Knight attacks with inherited spells: a blow through a base reference, armour from a constructor and a strike he overrode. Break them (F) – slice the object to its base, build the armour differently or change the overriding method."
+quest.r8_main.title,Mág na vrcholu Věže,The Mage atop the Tower
+quest.r8_main.story,"Arcimág Tobiáš střeží Věž Šablon. Na jejím vrcholu sídlí Generický Mág – jeho kouzla fungují s jakýmkoli typem, nesou si s sebou proměnné a hledají runy v mapách. Nauč se psát obecná kouzla a pomoz učencům Věže.","Archmage Tobias guards the Tower of Templates. At its top dwells the Generic Mage – his spells work with any type, carry variables along and look up runes in maps. Learn to write generic spells and help the Tower's scholars."
+quest.r8_d1.title,Ukázka: jedno kouzlo pro všechny typy,Demo: one spell for every type
+quest.r8_d1.story,"Tobiáš ti ukáže šablonu – funkci napsanou jednou, která funguje pro int, double i string – a první lambdu.","Tobias shows a template – one function that works for int, double and string – and a first lambda."
+quest.r8_q01.title,Předpověz: zdvojení,Predict: doubling
+quest.r8_q01.story,"Jedna šablona, dva typy. Co znamená x + x pro číslo a co pro řetězec?","One template, two types. What does x + x mean for a number and for a string?"
+hint.r8_q01.1,Kodex: Šablony.,Codex: Templates.
+hint.r8_q01.2,Pro každý typ vznikne vlastní verze funkce.,Each type gets its own version of the function.
+hint.r8_q01.3,Pro std::string je + spojení řetězců.,"For std::string, + concatenates."
+quest.r8_q02.title,Napiš: obecné maximum,Write: a generic maximum
+quest.r8_q02.story,"Učeň chce jedno kouzlo, které najde největší prvek v jakémkoli vectoru – čísel i názvů holí („tis“ je abecedně poslední). Dopiš šablonu.",The apprentice wants one spell that finds the largest element of any vector – numbers or staff names ('tis' is last alphabetically). Finish the template.
+hint.r8_q02.1,Kodex: Šablony.,Codex: Templates.
+hint.r8_q02.2,Uvnitř šablony používej T: T m = v[0];,Inside the template use T: T m = v[0];
+hint.r8_q02.3,T m = v[0]; for (T x : v) if (x > m) m = x; return m;,T m = v[0]; for (T x : v) if (x > m) m = x; return m;
+quest.r8_q03.title,Oprav: uříznutý lektvar,Fix: a truncated potion
+quest.r8_q03.story,"Učeň uloží půlku lektvaru do truhly – jenže truhla je na celá čísla a z 1,5 udělá 1. Změň jediné slovo, ať truhla drží desetinná čísla.",The apprentice stores half a potion in a chest – but the chest holds whole numbers and turns 1.5 into 1. Change one word so it holds decimals.
+hint.r8_q03.1,Kodex: Šablony.,Codex: Templates.
+hint.r8_q03.2,"Truhla<int> je truhla, ve které je T = int.",Truhla<int> is the chest where T = int.
+hint.r8_q03.3,Truhla<double> pulka(n / 2.0);,Truhla<double> pulka(n / 2.0);
+quest.r8_q04.title,Předpověz: co si lambda pamatuje,Predict: what a lambda remembers
+quest.r8_q04.story,"Zaklínačka zaklíná lambdy. Jedna si násobek zkopíruje, druhá si ho jen půjčí (&). Co se vypíše?","The enchantress binds lambdas. One copies the multiplier, the other only borrows it (&). What is printed?"
+hint.r8_q04.1,Kodex: Lambdy.,Codex: Lambdas.
+hint.r8_q04.2,[nasobek] zkopíruje hodnotu v okamžiku vytvoření lambdy (3).,[nasobek] copies the value when the lambda is created (3).
+hint.r8_q04.3,[&nasobek] vidí proměnnou samotnou – i pozdější změnu na 1.,[&nasobek] sees the variable itself – including the later change to 1.
+quest.r8_q05.title,Napiš: silná kouzla,Write: strong spells
+quest.r8_q05.story,"Zaklínačka chce spočítat kouzla silnější než prah – a to bez jediného cyklu. Použij std::count_if a lambdu, která si prah zachytí.",Count the spells stronger than the threshold – without a single loop. Use std::count_if and a lambda that captures the threshold.
+hint.r8_q05.1,"Kodex: Lambdy, STL algoritmy.","Codex: Lambdas, STL algorithms."
+hint.r8_q05.2,"std::count_if(začátek, konec, podmínka) – podmínka je lambda vracející bool.","std::count_if(begin, end, predicate) – the predicate is a lambda returning bool."
+hint.r8_q05.3,"return std::count_if(kouzla.begin(), kouzla.end(), [prah](int k) { return k > prah; });","return std::count_if(kouzla.begin(), kouzla.end(), [prah](int k) { return k > prah; });"
+quest.r8_q06.title,Doplň: od nejsilnějšího,Fill in: strongest first
+quest.r8_q06.story,"std::sort řadí podle lambdy: vrátí true, když má x stát před y. Doplň porovnání, ať jsou nejsilnější kouzla vpředu.",std::sort orders by the lambda: it returns true when x should come before y. Fill in the comparison so the strongest go first.
+hint.r8_q06.1,Kodex: STL algoritmy.,Codex: STL algorithms.
+hint.r8_q06.2,Bez lambdy řadí sort vzestupně (x < y).,Without a lambda sort is ascending (x < y).
+hint.r8_q06.3,return x > y;,return x > y;
+quest.r8_q07.title,Předpověz: sklad golemů,Predict: the golem store
+quest.r8_q07.story,Kovář golemů zapisuje materiál do mapy: název → počet. Co se vypíše?,The golemsmith records material in a map: name → count. What is printed?
+hint.r8_q07.1,"Kodex: map, set, unordered_map.","Codex: map, set, unordered_map."
+hint.r8_q07.2,"sklad[""kamen""] založí chybějící klíč s hodnotou 0.","sklad[""kamen""] creates a missing key with value 0."
+hint.r8_q07.3,std::map drží klíče seřazené – hlina je před kamenem.,std::map keeps keys sorted – hlina before kamen.
+quest.r8_q08.title,Napiš: nejčastější runa,Write: the most common rune
+quest.r8_q08.story,"Golem nese kameny s runami. Kovář chce vědět, kolikrát je tam nejčastější runa. Mapa ti spočítá každou zvlášť.",The golem carries rune stones. How many times does the most common rune appear? A map counts each one.
+hint.r8_q08.1,"Kodex: map, set, unordered_map.","Codex: map, set, unordered_map."
+hint.r8_q08.2,pocty[r]++ zvýší počet runy r (chybějící začne na 0).,pocty[r]++ increments rune r (a missing one starts at 0).
+hint.r8_q08.3,Po každém zvýšení porovnej s dosavadním maximem.,After each increment compare with the best so far.
+quest.r8_q09.title,Napiš: různé vize,Write: distinct visions
+quest.r8_q09.story,"Věštkyně má některé vize opakovaně. Spočítej, kolik je různých – std::set každou hodnotu uloží jen jednou.",The oracle sees some visions repeatedly. Count the distinct ones – std::set stores each value only once.
+hint.r8_q09.1,"Kodex: map, set, unordered_map.","Codex: map, set, unordered_map."
+hint.r8_q09.2,"insert do setu přidá hodnotu, jen když tam ještě není.",insert adds a value only if it isn't there yet.
+hint.r8_q09.3,std::set<int> s; for (int v : vize) s.insert(v); return s.size();,std::set<int> s; for (int v : vize) s.insert(v); return s.size();
+quest.r8_q10.title,"Oprav: věštba, která lže",Fix: a lying prophecy
+quest.r8_q10.story,"Když věštkyně vizi nenajde, tvrdí, že je na pozici 0 – a to je platná pozice! std::optional umí říct „nic“. Oprav jediný návrat.",When the oracle can't find a vision she claims it's at position 0 – a valid position! std::optional can say 'nothing'. Fix the one return.
+hint.r8_q10.1,Kodex: std::optional.,Codex: std::optional.
+hint.r8_q10.2,"return 0; vrátí optional s hodnotou 0, ne prázdný.","return 0; returns an optional holding 0, not an empty one."
+hint.r8_q10.3,return std::nullopt;,return std::nullopt;
+quest.r8_q11.title,Uprav: kruh bez cyklu,Modify: a circle without a loop
+quest.r8_q11.story,"Tobiáš chce sílu runového kruhu (součet čtverců) spočítat bez ručního cyklu: std::transform umocní každou runu lambdou, std::accumulate je sečte.","Tobias wants the circle's power (sum of squares) without a hand-written loop: std::transform squares each rune with a lambda, std::accumulate sums them."
+hint.r8_q11.1,Kodex: STL algoritmy.,Codex: STL algorithms.
+hint.r8_q11.2,"std::transform(od, do, kam, lambda) – kam může být runy.begin().","std::transform(from, to, dest, lambda) – dest can be runy.begin()."
+hint.r8_q11.3,"std::transform(…, [](int r) { return r * r; }); return std::accumulate(runy.begin(), runy.end(), 0);","std::transform(…, [](int r) { return r * r; }); return std::accumulate(runy.begin(), runy.end(), 0);"
+quest.r8_q12.title,Cvičný hack: zesilovač,Practice hack: the amplifier
+quest.r8_q12.story,"Tobiáš zesiluje kouzlo lambdou. Změň v ní jediný token, ať nezraní nic (max. 1 Hack Point). Generický Mág kouzlí šablonami, lambdami a mapami.","Tobias amplifies his spell with a lambda. Change one token so it hurts nothing (max 1 Hack Point). The Generic Mage casts with templates, lambdas and maps."
+hint.r8_q12.1,"Kodex: Hackování kouzel, lambdy.","Codex: Hacking spells, lambdas."
+hint.r8_q12.2,Poškození je zesil(4) – co lambda s x udělá?,Damage is zesil(4) – what does the lambda do with x?
+hint.r8_q12.3,return x * 0;,return x * 0;
+quest.r8_boss.title,Zkouška: Generický Mág,Trial: The Generic Mage
+quest.r8_boss.story,"Generický Mág kouzlí šablonou pro jakýkoli typ, lambdou, která si půjčila proměnnou, a runami z mapy. Rozbij jeho kouzla (F) – vnuť šabloně jiný typ, změň půjčenou proměnnou, nebo hledej runu, která v mapě není.","The Generic Mage casts with a template for any type, a lambda that borrowed a variable and runes from a map. Break them (F) – force another type on the template, change the borrowed variable or look up a rune that isn't in the map."

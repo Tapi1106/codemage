@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
+
+[node name="Tower" type="Node"]
+script = ExtResource("1_game")
+map_path = "res://data/maps/tower.txt"
+music = "forest"
+region = 8
+portals = [{"scene": "res://scenes/main/boss_r8.tscn", "spawn": Vector3(10.5, 0, 12.5), "requires": "quest_active:r8_boss"}, {"scene": "res://scenes/main/citadel.tscn", "spawn": Vector3(37.5, 0, 22.5), "requires": ""}]
+ambient_energy = 0.4
+ambient_color = Color(0.45, 0.42, 0.6, 1)
+sun_energy = 1.0
+sun_color = Color(1, 0.92, 0.8, 1)
+fog_color = Color(0.4, 0.35, 0.55, 1)
+fog_density = 0.015
+sun_angle = Vector3(-40, -35, 0)

@@ -124,6 +124,11 @@
       "classes",
       "inheritance",
       "virtual"
+    ],
+    "r8_boss": [
+      "templates",
+      "lambdas",
+      "stl_algorithms"
     ]
   },
   "concepts": [

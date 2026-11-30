@@ -1,0 +1,62 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q03",
+  "type": "fix_bug",
+  "giver": "apprentice",
+  "concepts": [
+    "templates",
+    "classes"
+  ],
+  "signature": "int lektvar(int n)",
+  "entry": "lektvar",
+  "starter_code": "template<typename T>\nclass Truhla {\npublic:\n    Truhla(T obsah) : obsah(obsah) {}\n    T vyndej() const { return obsah; }\nprivate:\n    T obsah;\n};\n\nint lektvar(int n) {\n    Truhla<int> pulka(n / 2.0);     // polovina lektvaru\n    return pulka.vyndej() * 4;\n}\n",
+  "constraints": {
+    "max_changes": 1,
+    "max_steps": 300
+  },
+  "tests": [
+    {
+      "args": [
+        3
+      ],
+      "expect": 6,
+      "visible": true
+    },
+    {
+      "args": [
+        4
+      ],
+      "expect": 8,
+      "visible": true
+    },
+    {
+      "args": [
+        5
+      ],
+      "expect": 10,
+      "visible": false,
+      "category": "liché množství"
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r8_q02"
+  ],
+  "solution": "template<typename T>\nclass Truhla {\npublic:\n    Truhla(T obsah) : obsah(obsah) {}\n    T vyndej() const { return obsah; }\nprivate:\n    T obsah;\n};\n\nint lektvar(int n) {\n    Truhla<double> pulka(n / 2.0);     // polovina lektvaru\n    return pulka.vyndej() * 4;\n}\n",
+  "title_key": "quest.r8_q03.title",
+  "story_key": "quest.r8_q03.story",
+  "hints": [
+    "hint.r8_q03.1",
+    "hint.r8_q03.2",
+    "hint.r8_q03.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q11",
+  "type": "modify",
+  "giver": "archmage",
+  "concepts": [
+    "stl_algorithms",
+    "lambdas"
+  ],
+  "signature": "int sila_kruhu(std::vector<int> runy)",
+  "entry": "sila_kruhu",
+  "starter_code": "int sila_kruhu(std::vector<int> runy) {\n    int soucet = 0;\n    for (int r : runy) {\n        soucet += r * r;\n    }\n    return soucet;\n}\n",
+  "constraints": {
+    "max_changes": 60,
+    "max_steps": 800,
+    "forbidden": [
+      "loops"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expect": 14,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          4
+        ]
+      ],
+      "expect": 16,
+      "visible": true
+    },
+    {
+      "args": [
+        []
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "prázdný kruh"
+    },
+    {
+      "args": [
+        [
+          -2,
+          2
+        ]
+      ],
+      "expect": 8,
+      "visible": false,
+      "category": "záporné runy"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 30
+  },
+  "prerequisites": [
+    "r8_q05"
+  ],
+  "solution": "int sila_kruhu(std::vector<int> runy) {\n    std::transform(runy.begin(), runy.end(), runy.begin(), [](int r) { return r * r; });\n    return std::accumulate(runy.begin(), runy.end(), 0);\n}\n",
+  "title_key": "quest.r8_q11.title",
+  "story_key": "quest.r8_q11.story",
+  "hints": [
+    "hint.r8_q11.1",
+    "hint.r8_q11.2",
+    "hint.r8_q11.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

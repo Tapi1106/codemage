@@ -1,0 +1,35 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_main",
+  "type": "talk",
+  "giver": "archmage",
+  "main": true,
+  "requires": [
+    "r8_q01",
+    "r8_q02",
+    "r8_q03",
+    "r8_q04",
+    "r8_q05",
+    "r8_q06",
+    "r8_q07",
+    "r8_q08",
+    "r8_q09",
+    "r8_q10",
+    "r8_q11"
+  ],
+  "rewards": {
+    "xp": 200,
+    "gold": 100
+  },
+  "title_key": "quest.r8_main.title",
+  "story_key": "quest.r8_main.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

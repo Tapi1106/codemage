@@ -1,0 +1,77 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q10",
+  "type": "fix_bug",
+  "giver": "oracle",
+  "concepts": [
+    "optional"
+  ],
+  "signature": "int vestba(std::vector<int> vize, int hledana)",
+  "entry": "vestba",
+  "starter_code": "std::optional<int> najdi(std::vector<int> vize, int hledana) {\n    for (int i = 0; i < vize.size(); i++) {\n        if (vize[i] == hledana) return i;\n    }\n    return 0;\n}\n\nint vestba(std::vector<int> vize, int hledana) {\n    std::optional<int> kde = najdi(vize, hledana);\n    if (!kde) return -1;          // vize se nenašla\n    return *kde;\n}\n",
+  "constraints": {
+    "max_changes": 3,
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          4,
+          7,
+          9
+        ],
+        7
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          4,
+          7,
+          9
+        ],
+        5
+      ],
+      "expect": -1,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          5
+        ],
+        5
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "na první pozici"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:optional"
+    ]
+  },
+  "prerequisites": [
+    "r8_q09"
+  ],
+  "solution": "std::optional<int> najdi(std::vector<int> vize, int hledana) {\n    for (int i = 0; i < vize.size(); i++) {\n        if (vize[i] == hledana) return i;\n    }\n    return std::nullopt;\n}\n\nint vestba(std::vector<int> vize, int hledana) {\n    std::optional<int> kde = najdi(vize, hledana);\n    if (!kde) return -1;          // vize se nenašla\n    return *kde;\n}\n",
+  "title_key": "quest.r8_q10.title",
+  "story_key": "quest.r8_q10.story",
+  "hints": [
+    "hint.r8_q10.1",
+    "hint.r8_q10.2",
+    "hint.r8_q10.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

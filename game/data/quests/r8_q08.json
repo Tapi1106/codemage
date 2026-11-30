@@ -1,0 +1,87 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q08",
+  "type": "write_function",
+  "giver": "golemsmith",
+  "concepts": [
+    "containers",
+    "string"
+  ],
+  "signature": "int nejcastejsi(std::vector<std::string> runy)",
+  "entry": "nejcastejsi",
+  "starter_code": "int nejcastejsi(std::vector<std::string> runy) {\n    // kolikrát se opakuje nejčastější runa?\n    // tip: std::map<std::string, int> pocty;\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 1500
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          "ohen",
+          "led",
+          "ohen"
+        ]
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          "zeme"
+        ]
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        []
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádné runy"
+    },
+    {
+      "args": [
+        [
+          "a",
+          "b",
+          "b",
+          "a",
+          "b"
+        ]
+      ],
+      "expect": 3,
+      "visible": false,
+      "category": "střídání"
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25,
+    "items": [
+      {
+        "slot": "boots",
+        "tier": "uncommon"
+      }
+    ]
+  },
+  "prerequisites": [
+    "r8_q07"
+  ],
+  "solution": "int nejcastejsi(std::vector<std::string> runy) {\n    std::map<std::string, int> pocty;\n    int nej = 0;\n    for (std::string r : runy) {\n        pocty[r]++;\n        if (pocty[r] > nej) nej = pocty[r];\n    }\n    return nej;\n}\n",
+  "title_key": "quest.r8_q08.title",
+  "story_key": "quest.r8_q08.story",
+  "hints": [
+    "hint.r8_q08.1",
+    "hint.r8_q08.2",
+    "hint.r8_q08.3"
+  ],
+  "features_required": [],
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

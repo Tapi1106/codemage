@@ -20,7 +20,7 @@ ggggg#ccccccýccccccccccccccccccccccccc#g
 ggg,g#cc_________ccccccccccccccňcccccc#g
 ggggg#cc__+__+___ccccccccccccccccccccc#g
 gg,gg#cc_________cccďcccccccccchhhcccc#g
-ggggg#cc_________cccccccccccccchJhcccc#g
+ggggg#cc_________cccccccccccccchJhccccEP
 ggggg#cc__+__+___cccccccccccccchhhckcc#g
 g,gg,#cc_________ccccccccccccccccccakc#g
 ggagg#cc_________ccccccccccccccccccccc#g

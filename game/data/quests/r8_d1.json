@@ -1,0 +1,27 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_d1",
+  "type": "demo",
+  "giver": "archmage",
+  "concepts": [
+    "templates"
+  ],
+  "entry": "ukazka",
+  "starter_code": "template<typename T>\nT vetsi(T a, T b) {          // T je „jakýkoli typ“ – doplní ho překladač\n    return a > b ? a : b;\n}\n\nvoid ukazka() {\n    print(vetsi(3, 7));             // T = int\n    print(vetsi(2.5, 1.5));         // T = double\n    print(vetsi(std::string(\"hul\"), std::string(\"luk\")));   // T = std::string\n\n    auto dvakrat = [](int x) { return x * 2; };   // lambda: funkce bez jména\n    print(dvakrat(21));\n}\n",
+  "tests": [],
+  "rewards": {
+    "xp": 15,
+    "unlocks": [
+      "codex:templates"
+    ]
+  },
+  "stars": {},
+  "solution": "template<typename T>\nT vetsi(T a, T b) {          // T je „jakýkoli typ“ – doplní ho překladač\n    return a > b ? a : b;\n}\n\nvoid ukazka() {\n    print(vetsi(3, 7));             // T = int\n    print(vetsi(2.5, 1.5));         // T = double\n    print(vetsi(std::string(\"hul\"), std::string(\"luk\")));   // T = std::string\n\n    auto dvakrat = [](int x) { return x * 2; };   // lambda: funkce bez jména\n    print(dvakrat(21));\n}\n",
+  "title_key": "quest.r8_d1.title",
+  "story_key": "quest.r8_d1.story",
+  "hints": [],
+  "features_required": [],
+  "constraints": {},
+  "prerequisites": []
+}

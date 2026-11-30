@@ -471,6 +471,7 @@ def citadel() -> None:
     g.line(0, 15, 5, 15, "c", 1)
     g.set(5, 15, "E")                           # brána na západě
     g.set(0, 15, "P")                           # zpět do Propasti
+    g.set(38, 22, "E"); g.set(39, 22, "P")      # východní branka do Věže Šablon (Region 8, po Rytíři)
     g.set(2, 15, "@")
     # donjon s trůnním sálem (aréna Rytíře Dědičnosti)
     g.building(21, 6, "K", 4)
@@ -506,6 +507,47 @@ def boss_arena_citadel() -> None:
     (OUT / "boss_r7.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
 
 
+def tower() -> None:
+    """Region 8 – Věž Šablon: kamenné prostranství kolem věže, kruhy runových kamenů (šablony), krystaly, sloupy."""
+    rnd = random.Random(8)
+    g = Grid(40, 30, ".")
+    g.scatter(",", 120, rnd, ".")
+    g.scatter("Y", 18, rnd, ".,", (0, 0, 39, 29))
+    g.rect(4, 3, 35, 26, "s")                   # prostranství
+    g.line(0, 15, 4, 15, "c", 1)
+    g.set(0, 15, "P")                           # zpět do Citadely
+    g.set(2, 15, "@")
+    # věž uprostřed severu, vstup na vrchol (aréna Generického Mága)
+    g.building(20, 6, "K", 5)
+    g.set(20, 2, "P")
+    g.line(20, 3, 23, 3, "s", 1)
+    # kruhy runových kamenů – stejný tvar, jiný obsah (šablony)
+    for (cx, cz) in [(10, 12), (30, 12), (10, 22), (30, 22)]:
+        for (dx, dz) in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            g.set(cx + dx, cz + dz, "N")
+        g.set(cx, cz, "X")
+    for (x, z) in [(15, 9), (25, 9), (15, 18), (25, 18), (6, 5), (33, 5), (6, 25), (33, 25)]:
+        g.set(x, z, "I")
+    for (x, z) in [(17, 10), (23, 10), (5, 15), (34, 15)]:
+        g.set(x, z, "t")
+    g.scatter("k", 8, rnd, "s", (4, 3, 35, 26))
+    # arcimág, učeň, zaklínačka, kovář golemů, věštkyně (znaky à è ì ò ù)
+    for (x, z, ch) in [(22, 11, "à"), (13, 14, "è"), (27, 15, "ì"), (13, 24, "ò"), (27, 24, "ù")]:
+        g.set(x, z, ch)
+    for (x, z, ch) in [(34, 4, "$"), (5, 25, "%"), (34, 25, "^")]:
+        g.set(x, z, ch)
+    for (x, z) in [(8, 4), (31, 8), (20, 21)]:
+        g.set(x, z, "j")
+    g.save("tower.txt")
+
+
+def boss_arena_tower() -> None:
+    """Vrchol Věže Šablon (Region 8): rozložení arény Strážce, krystaly a runové kameny."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"Q": "X", "h": "s", "W": "N", "x": "t"}
+    (OUT / "boss_r8.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -524,3 +566,5 @@ if __name__ == "__main__":
     boss_arena_abyss()
     citadel()
     boss_arena_citadel()
+    tower()
+    boss_arena_tower()

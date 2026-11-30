@@ -1,0 +1,55 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q06",
+  "type": "fill_blanks",
+  "giver": "enchanter",
+  "concepts": [
+    "lambdas",
+    "stl_algorithms"
+  ],
+  "signature": "int seradit(int a, int b, int c)",
+  "entry": "seradit",
+  "starter_code": "int seradit(int a, int b, int c) {\n    std::vector<int> v = {a, b, c};\n    // seřaď od nejsilnějšího\n    std::sort(v.begin(), v.end(), [](int x, int y) { return x ____ y; });\n    return v[0] * 100 + v[1] * 10 + v[2];\n}\n",
+  "tests": [
+    {
+      "args": [
+        1,
+        3,
+        2
+      ],
+      "expect": 321,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        9,
+        7
+      ],
+      "expect": 975,
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "gold": 20
+  },
+  "prerequisites": [
+    "r8_q04"
+  ],
+  "solution": "int seradit(int a, int b, int c) {\n    std::vector<int> v = {a, b, c};\n    // seřaď od nejsilnějšího\n    std::sort(v.begin(), v.end(), [](int x, int y) { return x > y; });\n    return v[0] * 100 + v[1] * 10 + v[2];\n}\n",
+  "title_key": "quest.r8_q06.title",
+  "story_key": "quest.r8_q06.story",
+  "hints": [
+    "hint.r8_q06.1",
+    "hint.r8_q06.2",
+    "hint.r8_q06.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

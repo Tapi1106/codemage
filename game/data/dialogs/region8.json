@@ -1,0 +1,108 @@
+{
+  "archmage": [
+    {
+      "id": "start",
+      "if_not": "quest_started:r8_main",
+      "cs": "Vítej ve Věži Šablon. Jsem Tobiáš. Na vrcholu sídlí Generický Mág – jeho kouzla fungují s jakýmkoli typem. Chceš se naučit psát kouzla obecně?",
+      "en": "Welcome to the Tower of Templates. I am Tobias. At the top dwells the Generic Mage – his spells work with any type. Want to learn to write spells generically?",
+      "choices": [
+        {
+          "cs": "Chci.",
+          "en": "I do.",
+          "action": "start_quest:r8_main",
+          "next": "help"
+        },
+        {
+          "cs": "Později.",
+          "en": "Later.",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "only_next": true,
+      "cs": "Ukážu ti šablonu a lambdu. Pak pomoz učni, zaklínačce, kováři golemů a věštkyni. Úkoly máš v deníku (J).",
+      "en": "I'll show you a template and a lambda. Then help the apprentice, the enchantress, the golemsmith and the oracle. See your journal (J).",
+      "choices": [
+        {
+          "cs": "Ukaž mi to.",
+          "en": "Show me.",
+          "action": "start_quest:r8_d1;open_quest:r8_d1",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "not_ready",
+      "if": "quest_ready:r8_main&!boss_ready:r8_boss",
+      "boss": "r8_boss",
+      "cs": "Věž ti děkuje. Ale Mág tě shodí z vrcholu, dokud neovládneš: {missing}. Strom Znalostí (K) ti poradí.",
+      "en": "The Tower thanks you. But the Mage will throw you off the top until you master: {missing}. The Tree of Knowledge (K) will help."
+    },
+    {
+      "id": "ready",
+      "if": "quest_ready:r8_main",
+      "cs": "Jsi připraven. Schody na vrchol jsou na severu. Jeho kouzla jsou obecná – vnuť jim jiný typ, změň půjčenou proměnnou nebo hledej runu, která neexistuje (F).",
+      "en": "You are ready. The stairs to the top are north. His spells are generic – force another type, change the borrowed variable or look for a rune that doesn't exist (F).",
+      "choices": [
+        {
+          "cs": "Na vrchol.",
+          "en": "To the top.",
+          "action": "complete_quest:r8_main;start_quest:r8_boss",
+          "next": ""
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "if": "quest_active:r8_main",
+      "cs": "Učenci Věže ještě čekají. Podívej se do deníku (J).",
+      "en": "The Tower's scholars are still waiting. Check your journal (J)."
+    },
+    {
+      "id": "boss",
+      "if": "quest_active:r8_boss",
+      "cs": "Vrchol je na severu. Pamatuj: lambda s & vidí každou změnu – a at() u chybějícího klíče hodí výjimku.",
+      "en": "The top is north. Remember: a lambda with & sees every change – and at() throws on a missing key."
+    },
+    {
+      "id": "done",
+      "if": "quest_done:r8_boss",
+      "cs": "Mág padl a Věž je volná. Teď zbývá jen Jádro – tam, kde pravidla přestávají platit, čeká Undefined Behavior.",
+      "en": "The Mage has fallen and the Tower is free. Only the Core remains – where rules stop holding, Undefined Behavior waits."
+    }
+  ],
+  "apprentice": [
+    {
+      "id": "idle",
+      "if": "quest_done:r8_q03",
+      "cs": "Moje šablony fungují pro čísla i hole – a lektvar už se neuřízne.",
+      "en": "My templates work for numbers and staffs – and the potion no longer gets cut."
+    }
+  ],
+  "enchanter": [
+    {
+      "id": "idle",
+      "if": "quest_done:r8_q06",
+      "cs": "Lambdy poslouchají a kouzla stojí v řadě od nejsilnějšího.",
+      "en": "The lambdas obey and spells line up strongest first."
+    }
+  ],
+  "golemsmith": [
+    {
+      "id": "idle",
+      "if": "quest_done:r8_q08",
+      "cs": "Sklad sedí a vím, které runy mám nejvíc.",
+      "en": "The store adds up and I know my most common rune."
+    }
+  ],
+  "oracle": [
+    {
+      "id": "idle",
+      "if": "quest_done:r8_q10",
+      "cs": "Teď umím říct i „nevím“ – a to je poctivá věštba.",
+      "en": "Now I can say 'I don't know' – that's an honest prophecy."
+    }
+  ]
+}

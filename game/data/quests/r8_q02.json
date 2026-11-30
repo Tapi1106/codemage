@@ -1,0 +1,78 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q02",
+  "type": "write_function",
+  "giver": "apprentice",
+  "concepts": [
+    "templates",
+    "vector"
+  ],
+  "signature": "int zkouska(int a, int b, int c)",
+  "entry": "zkouska",
+  "starter_code": "template<typename T>\nT nejvetsi(std::vector<T> v) {\n    // vrať největší prvek (v není prázdný) – pro čísla i pro řetězce\n    return v[0];\n}\n\nint zkouska(int a, int b, int c) {\n    std::vector<int> cisla = {a, b, c};\n    std::vector<std::string> hole = {\"jilm\", \"dub\", \"tis\"};\n    return nejvetsi(cisla) * 10 + nejvetsi(hole).size();\n}\n",
+  "constraints": {
+    "max_steps": 500
+  },
+  "tests": [
+    {
+      "args": [
+        1,
+        5,
+        2
+      ],
+      "expect": 53,
+      "visible": true
+    },
+    {
+      "args": [
+        9,
+        3,
+        4
+      ],
+      "expect": 93,
+      "visible": true
+    },
+    {
+      "args": [
+        -4,
+        -2,
+        -8
+      ],
+      "expect": -17,
+      "visible": false,
+      "category": "záporná čísla"
+    },
+    {
+      "args": [
+        6,
+        6,
+        6
+      ],
+      "expect": 63,
+      "visible": false,
+      "category": "všechna stejná"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 20
+  },
+  "stars": {
+    "statements_le": 10,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r8_q01"
+  ],
+  "solution": "template<typename T>\nT nejvetsi(std::vector<T> v) {\n    // vrať největší prvek (v není prázdný) – pro čísla i pro řetězce\n    T m = v[0];\n    for (T x : v) {\n        if (x > m) m = x;\n    }\n    return m;\n}\n\nint zkouska(int a, int b, int c) {\n    std::vector<int> cisla = {a, b, c};\n    std::vector<std::string> hole = {\"jilm\", \"dub\", \"tis\"};\n    return nejvetsi(cisla) * 10 + nejvetsi(hole).size();\n}\n",
+  "title_key": "quest.r8_q02.title",
+  "story_key": "quest.r8_q02.story",
+  "hints": [
+    "hint.r8_q02.1",
+    "hint.r8_q02.2",
+    "hint.r8_q02.3"
+  ],
+  "features_required": []
+}

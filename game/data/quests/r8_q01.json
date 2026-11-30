@@ -1,0 +1,46 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q01",
+  "type": "predict_output",
+  "giver": "archmage",
+  "concepts": [
+    "templates"
+  ],
+  "code": "template<typename T>\nT dvakrat(T x) {\n    return x + x;\n}\n\nvoid hadej() {\n    print(dvakrat(4));\n    print(dvakrat(std::string(\"ab\")));\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "8\nabab",
+    "8\nab2",
+    "44\nabab",
+    "8\nchyba"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "8\nabab\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 30,
+    "gold": 10
+  },
+  "prerequisites": [
+    "r8_d1"
+  ],
+  "solution": "8\nabab",
+  "title_key": "quest.r8_q01.title",
+  "story_key": "quest.r8_q01.story",
+  "hints": [
+    "hint.r8_q01.1",
+    "hint.r8_q01.2",
+    "hint.r8_q01.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

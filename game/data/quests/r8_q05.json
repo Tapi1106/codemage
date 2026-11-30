@@ -1,0 +1,92 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q05",
+  "type": "write_function",
+  "giver": "enchanter",
+  "concepts": [
+    "lambdas",
+    "stl_algorithms"
+  ],
+  "signature": "int silna(std::vector<int> kouzla, int prah)",
+  "entry": "silna",
+  "starter_code": "int silna(std::vector<int> kouzla, int prah) {\n    // kolik kouzel je silnějších než prah? bez cyklu – std::count_if a lambda\n    return 0;\n}\n",
+  "constraints": {
+    "max_steps": 800,
+    "forbidden": [
+      "loops"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        [
+          5,
+          1,
+          8,
+          3
+        ],
+        3
+      ],
+      "expect": 2,
+      "visible": true
+    },
+    {
+      "args": [
+        [
+          2,
+          2,
+          2
+        ],
+        1
+      ],
+      "expect": 3,
+      "visible": true
+    },
+    {
+      "args": [
+        [],
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "žádná kouzla"
+    },
+    {
+      "args": [
+        [
+          4,
+          9
+        ],
+        9
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "rovno prahu"
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "gold": 25,
+    "unlocks": [
+      "codex:stl_algorithms"
+    ]
+  },
+  "stars": {
+    "statements_le": 2,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r8_q04"
+  ],
+  "solution": "int silna(std::vector<int> kouzla, int prah) {\n    return std::count_if(kouzla.begin(), kouzla.end(), [prah](int k) { return k > prah; });\n}\n",
+  "title_key": "quest.r8_q05.title",
+  "story_key": "quest.r8_q05.story",
+  "hints": [
+    "hint.r8_q05.1",
+    "hint.r8_q05.2",
+    "hint.r8_q05.3"
+  ],
+  "features_required": []
+}

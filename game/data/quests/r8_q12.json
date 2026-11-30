@@ -1,0 +1,38 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q12",
+  "type": "hack",
+  "giver": "archmage",
+  "concepts": [
+    "hacking",
+    "lambdas"
+  ],
+  "entry": "zkouska",
+  "starter_code": "// Tobiášova cvičná zkouška\nSpell zkouska(Target& t, Target& arcimag) {\n    auto zesil = [](int x) { return x * 3; };   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = zesil(4);\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "hack_points": 1,
+  "goal": {
+    "max_damage": 0
+  },
+  "rewards": {
+    "xp": 60,
+    "gold": 25
+  },
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r8_q06"
+  ],
+  "solution": "// Tobiášova cvičná zkouška\nSpell zkouska(Target& t, Target& arcimag) {\n    auto zesil = [](int x) { return x * 0; };   // [EDIT]\n    Spell s;\n    s.hit = true;\n    s.damage = zesil(4);\n    s.element = Element::Arcane;\n    s.target = t;\n    return s;\n}\n",
+  "title_key": "quest.r8_q12.title",
+  "story_key": "quest.r8_q12.story",
+  "hints": [
+    "hint.r8_q12.1",
+    "hint.r8_q12.2",
+    "hint.r8_q12.3"
+  ],
+  "features_required": [],
+  "constraints": {}
+}

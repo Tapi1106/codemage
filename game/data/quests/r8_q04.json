@@ -1,0 +1,49 @@
+{
+  "phase": 8,
+  "region": 8,
+  "id": "r8_q04",
+  "type": "predict_output",
+  "giver": "enchanter",
+  "concepts": [
+    "lambdas"
+  ],
+  "code": "void hadej() {\n    int nasobek = 3;\n    auto krat = [nasobek](int x) { return x * nasobek; };\n    nasobek = 10;\n    print(krat(2));\n\n    auto pricti = [&nasobek](int x) { return x + nasobek; };\n    nasobek = 1;\n    print(pricti(5));\n}\n",
+  "entry": "hadej",
+  "choices": [
+    "6\n6",
+    "20\n6",
+    "6\n15",
+    "20\n15"
+  ],
+  "tests": [
+    {
+      "args": [],
+      "expect_output": "6\n6\n",
+      "visible": true
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "gold": 15,
+    "unlocks": [
+      "codex:lambdas"
+    ]
+  },
+  "prerequisites": [
+    "r8_q01"
+  ],
+  "solution": "6\n6",
+  "title_key": "quest.r8_q04.title",
+  "story_key": "quest.r8_q04.story",
+  "hints": [
+    "hint.r8_q04.1",
+    "hint.r8_q04.2",
+    "hint.r8_q04.3"
+  ],
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}
