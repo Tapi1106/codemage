@@ -229,6 +229,15 @@
       "note_key": "codex.templates.note"
     },
     {
+      "id": "lambdas",
+      "title_key": "codex.lambdas.title",
+      "text_key": "codex.lambdas.text",
+      "example": "int soucet = 0;\nint k = 3;\nauto pridej = [&soucet, k](int x) { soucet += x * k; };\npridej(1);\npridej(2);   // soucet je 9\n\nstd::function<int(int)> dvakrat = [](int x) { return 2 * x; };",
+      "mistake_key": "codex.lambdas.mistake",
+      "quests": [],
+      "note_key": "codex.lambdas.note"
+    },
+    {
       "id": "sizeof",
       "title_key": "codex.sizeof.title",
       "text_key": "codex.sizeof.text",

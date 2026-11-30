@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <string>
+#include <set>
 #include <vector>
 
 namespace cpplite::detail {
@@ -61,6 +62,7 @@ struct Expr {
     TypeRef type;
     bool lvalue = false;
     bool isConst = false;
+    bool capturedCopy = false;   // jméno je kopie zachycená lambdou hodnotou
     bool decay = false;     // pole se tu převádí na ukazatel na první prvek (int* p = a;)
     FunctionDecl* convertCtor = nullptr;   // implicitní převod konvertujícím konstruktorem (S s = 3;)
     TypeRef convertTo;                     // cílový typ převodu konstruktorem
@@ -367,6 +369,7 @@ struct Param {
     bool isRef = false;
     bool isRvalueRef = false;
     bool isConst = false;
+    bool capturedCopy = false;   // skrytý parametr lambdy: kopie zachycené proměnné (bez mutable jen pro čtení)
     int slot = -1;
 };
 
@@ -429,10 +432,16 @@ struct LambdaExpr : Expr {
         SourceLoc loc;
         int outerSlot = -1;       // anotace
         bool outerIsGlobal = false;
+        bool isThis = false;      // [this]
+        ExprPtr outer;            // anotace: proměnná v okolní funkci (čte se při vytvoření lambdy)
     };
-    std::vector<Capture> captures;
+    std::vector<Capture> captures;   // po sémantice i implicitní ([=], [&]) v pořadí skrytých parametrů
     bool captureAllByValue = false;
     bool captureAllByRef = false;
+    bool isMutable = false;
+    bool usesThis = false;              // v těle je this
+    std::set<std::string> bodyNames;    // identifikátory v těle (kandidáti na zachycení)
+    size_t explicitParams = 0;          // anotace: parametry lambdy; za nimi skryté parametry zachycených proměnných
     std::unique_ptr<FunctionDecl> function;
 };
 

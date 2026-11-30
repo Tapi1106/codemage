@@ -1304,6 +1304,12 @@ ExprPtr Parser::parseLambda() {
         } else if (check(TokenKind::Amp) && !peekTok().is(TokenKind::Identifier)) {
             advance();
             lambda->captureAllByRef = true;
+        } else if (check(TokenKind::KwThis)) {
+            LambdaExpr::Capture c;
+            c.loc = advance().loc();
+            c.isThis = true;
+            c.name = "this";
+            lambda->captures.push_back(std::move(c));
         } else {
             LambdaExpr::Capture c;
             c.byRef = match(TokenKind::Amp);
@@ -1318,9 +1324,18 @@ ExprPtr Parser::parseLambda() {
     fn->loc = lambda->loc;
     fn->name = "<lambda>";
     if (check(TokenKind::LParen)) parseParams(*fn);
+    if (check(TokenKind::Identifier) && cur().text == "mutable") {
+        advance();
+        lambda->isMutable = true;
+    }
     if (match(TokenKind::Arrow)) fn->returnSpec = parseFullType();
     else fn->returnSpec.name = "auto";
+    size_t bodyStart = pos_;
     fn->body = parseBlock();
+    for (size_t i = bodyStart; i < pos_; ++i) {   // kandidáti pro [=] / [&]
+        if (tokens_[i].kind == TokenKind::Identifier) lambda->bodyNames.insert(tokens_[i].text);
+        else if (tokens_[i].kind == TokenKind::KwThis) lambda->usesThis = true;
+    }
     fn->lambda = lambda.get();
     lambda->function = std::move(fn);
     return lambda;

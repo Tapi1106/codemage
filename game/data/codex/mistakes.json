@@ -308,6 +308,27 @@
       "title_en": "Error inside a template",
       "how_en": "The error is in the template body, caused by the type from this call – it lacks something the template uses."
     },
+    "lambda_capture": {
+      "title_cs": "Lambda nezachytila proměnnou",
+      "how_cs": "Lambda vidí jen to, co je v [ ]: [x] kopie, [&x] reference, [=] nebo [&] všechno použité.",
+      "codex": "lambdas",
+      "title_en": "Variable not captured",
+      "how_en": "A lambda only sees what is in [ ]: [x] copy, [&x] reference, [=] or [&] everything used."
+    },
+    "lambda_capture_const": {
+      "title_cs": "Změna zachycené kopie",
+      "how_cs": "[x] zachytí kopii jen pro čtení. Chceš-li měnit původní proměnnou, napiš [&x].",
+      "codex": "lambdas",
+      "title_en": "Changing a captured copy",
+      "how_en": "[x] captures a read-only copy. To change the original, write [&x]."
+    },
+    "lambda_capture_global": {
+      "title_cs": "Zbytečné zachycení",
+      "how_cs": "Globální proměnnou lambda vidí i bez zachycení – smaž ji z [ ].",
+      "codex": "lambdas",
+      "title_en": "Needless capture",
+      "how_en": "A lambda sees globals without capturing – remove it from [ ]."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

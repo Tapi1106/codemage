@@ -435,6 +435,8 @@ private:
     Value evalAssign(const AssignExpr& a);
     Value evalCall(const CallExpr& c);
     Value invokeUser(const CallExpr& c, const Address* self = nullptr, const FunctionDecl* target = nullptr);
+    Value evalLambda(const LambdaExpr& l);
+    Value evalFunctionValue(const CallExpr& c);
     const FunctionDecl* finalOverrider(const FunctionDecl& fn, const Address& self, SourceLoc loc);
     Value evalUserMethod(const CallExpr& c);
     Value evalTemporaryMethod(const CallExpr& c, const MemberExpr& member);
@@ -593,6 +595,19 @@ void Interpreter::execDecl(const DeclStmt& d, bool global) {
             else defaultConstructAt(a, dec.type, dec.loc);
             (void)noArgs;
             record(dec.loc, dec.name, dec.type, load(a, dec.loc), true);
+            continue;
+        }
+        if (dec.type && dec.type->kind == Type::Kind::Function && dec.init) {
+            // std::function f = [&f](…){…}: proměnná existuje (a má adresu) už během inicializace
+            Address a;
+            if (global) a = globals_[static_cast<size_t>(dec.slot)] = memory_.allocate(Value::function(-1), false, dec.loc);
+            else {
+                declareSlot(dec.slot, Value::function(-1), dec.loc);
+                a = frame().slots[static_cast<size_t>(dec.slot)];
+            }
+            Value v = initialValue(dec);
+            record(dec.loc, dec.name, dec.type, v, true);
+            store(a, std::move(v), dec.loc);
             continue;
         }
         Value v = initialValue(dec);
@@ -906,6 +921,7 @@ Value Interpreter::evalValue(const Expr& e) {
     case ExprKind::StringLit: return static_cast<const LiteralExpr&>(e).value;
     case ExprKind::Nullptr: return Value::null();
     case ExprKind::Sizeof: return Value::fromInt(static_cast<const SizeofExpr&>(e).bytes);
+    case ExprKind::Lambda: return evalLambda(static_cast<const LambdaExpr&>(e));
     case ExprKind::This: return Value::pointer(frame().self, e.type->elem->name);
     case ExprKind::Name: {
         const auto& n = static_cast<const NameExpr&>(e);
@@ -1836,9 +1852,54 @@ Value Interpreter::evalCall(const CallExpr& c) {
     case CallTarget::Construct: return construct(c.constructType, c.args, &c.ctorBinding);
     case CallTarget::MakeSmart: return evalMakeSmart(c);
     case CallTarget::Move: return evalMove(c);
+    case CallTarget::FunctionValue: return evalFunctionValue(c);
     default: break;
     }
     fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
+}
+
+// Lambda: hodnota = id funkce + zachycené proměnné (kopie, adresy, this)
+Value Interpreter::evalLambda(const LambdaExpr& l) {
+    auto caps = std::make_shared<std::vector<Value>>();
+    for (const auto& c : l.captures) {
+        if (c.isThis) caps->push_back(Value::pointer(frame().self));
+        else if (c.byRef) caps->push_back(Value::pointer(addressOf(*c.outer)));
+        else caps->push_back(evalInit(*c.outer, c.outer->type));
+    }
+    return Value::function(l.function->id, std::move(caps));
+}
+
+Value Interpreter::evalFunctionValue(const CallExpr& c) {
+    Value callee = eval(*c.callee);
+    if (callee.functionId() < 0 || callee.functionId() >= static_cast<int>(prog_.functionsById.size()))
+        fail(RuntimeErrorKind::InvalidProgram, c.loc,
+             {"volání prázdné std::function – nebyla do ní přiřazena žádná funkce (v C++ výjimka std::bad_function_call)",
+              "calling an empty std::function (in C++ std::bad_function_call)"});
+    const FunctionDecl& fn = *prog_.functionsById[static_cast<size_t>(callee.functionId())];
+    std::vector<Value> values(fn.params.size());
+    std::vector<Address> refs(fn.params.size());
+    for (size_t i = 0; i < c.args.size() && i < fn.params.size(); ++i) {
+        if (i < c.argByRef.size() && c.argByRef[i]) refs[i] = addressOf(*c.args[i]);
+        else values[i] = evalInit(*c.args[i], fn.params[i].type);
+    }
+    Address self;
+    bool hasSelf = false;
+    if (fn.lambda && callee.captures()) {
+        size_t slot = fn.lambda->explicitParams;
+        const auto& caps = *callee.captures();
+        for (size_t k = 0; k < fn.lambda->captures.size() && k < caps.size(); ++k) {
+            const auto& cap = fn.lambda->captures[k];
+            if (cap.isThis) {
+                self = caps[k].address();
+                hasSelf = true;
+                continue;
+            }
+            if (cap.byRef) refs[slot] = caps[k].address();
+            else values[slot] = caps[k];
+            ++slot;
+        }
+    }
+    return callUser(fn, std::move(values), std::move(refs), c.loc, hasSelf ? &self : nullptr);
 }
 
 Value Interpreter::invokeUser(const CallExpr& c, const Address* self, const FunctionDecl* target) {

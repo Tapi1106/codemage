@@ -120,6 +120,7 @@ struct Symbol {
     bool global = false;
     bool isRef = false;
     bool isConst = false;
+    bool capturedCopy = false;   // lambda: kopie zachycené proměnné
     Value constant;      // Void = není konstanta
 };
 
@@ -399,6 +400,10 @@ private:
     int instantiationDepth_ = 0;
 
     std::set<std::string> knownTypeNames() const;
+    // lambdy (D-057)
+    std::vector<const std::vector<std::map<std::string, Symbol>>*> lambdaOuter_;
+    TypeRef checkLambda(LambdaExpr& l);
+    void bindFunctionArgs(CallExpr& c, const TypeRef& t);
     void instanceNote(SourceLoc loc, const std::string& instance) {
         diags_.push_back(makeDiagnostic(lang_, loc, "template_instance_note",
                                         {"chyba výše vznikla při vytváření " + q(instance) + " odsud",
@@ -489,11 +494,15 @@ TypeRef Analyzer::resolveType(const TypeSpec& spec, bool isParam) {
         if (spec.templateArgs.empty()) return t_.error();
         TypeRef ret = resolveType(spec.templateArgs[0]);
         std::vector<TypeRef> params;
-        for (const auto& p : spec.funcParams) params.push_back(resolveType(p, true));
+        std::vector<bool> refs;
+        for (const auto& p : spec.funcParams) {
+            params.push_back(resolveType(p, true));
+            refs.push_back(p.isRef && !p.isConst && p.pointerDepth == 0);
+        }
         if (!ret) return t_.error();
         for (auto& p : params)
             if (!p) return t_.error();
-        base = t_.functionType(ret, params);
+        base = t_.functionType(ret, params, refs);
     } else if (structTemplates_.count(n)) {
         base = templateInstance(n, spec.templateArgs, spec.loc);
         if (!base || base->isError()) return t_.error();
@@ -1092,6 +1101,7 @@ void Analyzer::checkFunctionBody(FunctionDecl& fn) {
         s.type = p.type;
         s.isRef = p.isRef && p.type->kind != Type::Kind::HostClass && p.type->kind != Type::Kind::Stream;
         s.isConst = p.isConst;
+        s.capturedCopy = p.capturedCopy;
         if (p.name.empty()) {
             p.slot = ctx.nextSlot++;
             ctx.maxSlot = ctx.nextSlot;
@@ -1359,6 +1369,7 @@ void Analyzer::checkStmt(Stmt& s) {
 
 void Analyzer::checkDecl(DeclStmt& d, bool global) {
     for (auto& dec : d.declarators) {
+        Symbol* preDeclared = nullptr;
         TypeSpec spec = d.typeSpec;
         spec.pointerDepth += dec.pointerDepth;
         if (dec.pointerDepth > 0) spec.constPointer = dec.constPointer;
@@ -1389,6 +1400,13 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
                 }
             }
         } else if (dec.init) {
+            // C++: proměnná existuje už ve svém inicializátoru – std::function<…> f = [&f](…) { … f(…) … };
+            if (type->kind == Type::Kind::Function && !spec.isRef && !scopes_.back().count(dec.name)) {
+                Symbol early;
+                early.type = type;
+                early.global = global;
+                preDeclared = declare(dec.name, dec.loc, std::move(early));
+            }
             if (spec.isRef) {
                 check(*dec.init);
                 if (!dec.init->lvalue && !isConst)
@@ -1443,7 +1461,14 @@ void Analyzer::checkDecl(DeclStmt& d, bool global) {
         sym.isConst = isConst;
         if (isConst && dec.init && type->isArithmetic())
             if (auto v = constEval(*dec.init)) sym.constant = *v;
-        Symbol* s = declare(dec.name, dec.loc, std::move(sym));
+        Symbol* s = nullptr;
+        if (preDeclared) {
+            sym.slot = preDeclared->slot;
+            *preDeclared = std::move(sym);
+            s = preDeclared;
+        } else {
+            s = declare(dec.name, dec.loc, std::move(sym));
+        }
         dec.type = type;
         dec.isRef = spec.isRef;
         dec.isConst = isConst;
@@ -1657,6 +1682,13 @@ bool Analyzer::requireLValue(Expr& e, SourceLoc loc) {
         error(loc, "not_lvalue", {"sem nejde přiřadit – vlevo musí být proměnná", "cannot assign here – the left side must be a variable"});
         return false;
     }
+    if (e.capturedCopy) {
+        error(loc, "lambda_capture_const",
+              {"kopii zachycenou lambdou nejde měnit: " + q(exprText(e)), "a copy captured by the lambda cannot change: " + q(exprText(e))},
+              {"[x] zachytí kopii jen pro čtení. Chceš-li měnit původní proměnnou, zachyť ji referencí: [&x].",
+               "[x] captures a read-only copy. To change the original variable, capture it by reference: [&x]."});
+        return false;
+    }
     if (e.isConst) {
         error(loc, "assign_const", {"nelze měnit konstantu " + q(exprText(e)), "cannot modify constant " + q(exprText(e))},
               {"Hodnota označená const se po vytvoření nedá změnit.", "A value marked const cannot change after creation."});
@@ -1753,10 +1785,7 @@ TypeRef Analyzer::check(Expr& e) {
         t = t_.error();
         break;
     case ExprKind::Index: t = checkIndex(static_cast<IndexExpr&>(e)); break;
-    case ExprKind::Lambda:
-        if (require(Feature::Lambdas, e.loc)) notImplemented(e.loc, "lambda");
-        t = t_.error();
-        break;
+    case ExprKind::Lambda: t = checkLambda(static_cast<LambdaExpr&>(e)); break;
     case ExprKind::New: {
         auto& n = static_cast<NewExpr&>(e);
         if (!require(Feature::Pointers, e.loc)) {
@@ -1904,7 +1933,20 @@ TypeRef Analyzer::checkName(NameExpr& n) {
             n.constant = s->constant;
             n.lvalue = true;
             n.isConst = s->isConst;
+            n.capturedCopy = s->capturedCopy;
             return s->type ? s->type : t_.error();
+        }
+        if (!lambdaOuter_.empty()) {   // proměnná okolní funkce, kterou lambda nezachytila
+            for (const auto& scope : *lambdaOuter_.back())
+                if (auto f = scope.find(n.parts[0]); f != scope.end() && !f->second.global) {
+                    error(n.loc, "lambda_capture",
+                          {"lambda nezachytila proměnnou " + q(n.parts[0]), "the lambda did not capture " + q(n.parts[0])},
+                          {"Lambda vidí jen to, co zachytí v [ ]: [" + n.parts[0] + "] zkopíruje hodnotu, [&" + n.parts[0] +
+                               "] dovolí ji měnit, [=] / [&] zachytí vše použité.",
+                           "A lambda only sees what it captures in [ ]: [" + n.parts[0] + "] copies, [&" + n.parts[0] +
+                               "] refers, [=] / [&] capture everything used."});
+                    return t_.error();
+                }
         }
         if (prog_.functionsByName.count(n.parts[0])) {
             if (require(Feature::Lambdas, n.loc)) notImplemented(n.loc, "ukazatel na funkci");
@@ -3328,6 +3370,7 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             if (t->kind == Type::Kind::Function) {
                 c.target = CallTarget::FunctionValue;
                 checkArgsAgainst(c.args, t->params, name, c.loc);
+                bindFunctionArgs(c, t);
                 return t->ret;
             }
             if (!t->isError())
@@ -3462,6 +3505,7 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
     if (t->kind == Type::Kind::Function) {
         c.target = CallTarget::FunctionValue;
         checkArgsAgainst(c.args, t->params, "lambda", c.loc);
+        bindFunctionArgs(c, t);
         return t->ret;
     }
     if (!t->isError()) error(c.loc, "not_callable", {"tohle se nedá zavolat", "this is not callable"});
@@ -3900,6 +3944,148 @@ FunctionDecl* Analyzer::deduceTemplate(FunctionDecl& tmpl, const std::vector<Typ
         ordered.push_back(b->second);
     }
     return instantiateFunction(tmpl, ordered, loc);
+}
+
+
+// ================================================================ lambdy (D-057)
+// Lambda = funkce se skrytými parametry: zachycené proměnné. [x] předá kopii (jen pro čtení), [&x] adresu,
+// [this] objekt metody. Typ lambdy je ve hře std::function<R(A…)> (v C++ má každá lambda vlastní typ).
+
+void Analyzer::bindFunctionArgs(CallExpr& c, const TypeRef& t) {
+    c.argByRef.assign(c.args.size(), false);
+    for (size_t i = 0; i < c.args.size() && i < t->paramRefs.size(); ++i) {
+        if (!t->paramRefs[i] || c.args[i]->kind == ExprKind::InitList) continue;
+        Expr& a = *c.args[i];
+        if (!a.type || a.type->isError()) continue;
+        if (!requireLValue(a, a.loc)) continue;
+        if (a.type != t->params[i]) {
+            error(a.loc, "arg_type", {"reference typu " + q(t->params[i]->name) + " nemůže odkazovat na " + q(a.type->name),
+                                      "a reference of type " + q(t->params[i]->name) + " cannot bind to " + q(a.type->name)});
+            continue;
+        }
+        c.argByRef[i] = true;
+    }
+}
+
+TypeRef Analyzer::checkLambda(LambdaExpr& l) {
+    if (!require(Feature::Lambdas, l.loc)) return t_.error();
+    FunctionDecl& fn = *l.function;
+    if (l.isMutable) {
+        notImplemented(l.loc, "mutable lambda (zachyť proměnnou referencí [&x])");
+        return t_.error();
+    }
+    if (fn.id >= 0) return l.type;
+    const StructInfo* record = currentRecord();
+    // 1) seznam zachycení: výslovná + implicitní pro [=] / [&]
+    std::vector<LambdaExpr::Capture> caps;
+    bool thisCaptured = false;
+    std::set<std::string> listed;
+    for (auto& c : l.captures) {
+        if (c.isThis) {
+            if (!record) {
+                error(c.loc, "lambda_capture", {"this jde zachytit jen v metodě", "this can only be captured in a method"});
+                continue;
+            }
+            thisCaptured = true;
+            continue;
+        }
+        listed.insert(c.name);
+        const Symbol* s = lookup(c.name);
+        if (!s || s->global) {
+            if (!s && !lookupQualified(c.name)) {
+                error(c.loc, "undeclared", {"zachycená proměnná " + q(c.name) + " neexistuje", "captured variable " + q(c.name) + " does not exist"});
+                continue;
+            }
+            warning(c.loc, "lambda_capture_global",
+                    {"globální proměnnou " + q(c.name) + " lambda nemusí zachytávat – vidí ji vždy",
+                     "a lambda does not need to capture the global " + q(c.name) + " – it always sees it"});
+            continue;
+        }
+        caps.push_back(std::move(c));
+    }
+    if (l.captureAllByValue || l.captureAllByRef) {
+        for (const std::string& name : l.bodyNames) {
+            if (listed.count(name)) continue;
+            const Symbol* s = lookup(name);
+            if (!s || s->global || !s->type) continue;
+            LambdaExpr::Capture c;
+            c.name = name;
+            c.byRef = l.captureAllByRef;
+            c.loc = l.loc;
+            caps.push_back(std::move(c));
+        }
+        if (record && !thisCaptured) {
+            bool usesMember = l.usesThis;
+            for (const std::string& name : l.bodyNames) {
+                if (lookup(name) && !lookup(name)->global) continue;
+                if (record->findField(name) >= 0) usesMember = true;
+                for (const StructInfo* r = record; r && !usesMember; r = r->base)
+                    for (const FunctionDecl* m : r->methods)
+                        if (m->name == name) usesMember = true;
+            }
+            thisCaptured = usesMember;
+        }
+    }
+    // 2) výraz pro čtení zachycené proměnné v okolní funkci
+    l.explicitParams = fn.params.size();
+    registerSignature(fn);
+    std::vector<Param> hidden;
+    std::vector<LambdaExpr::Capture> kept;
+    for (auto& c : caps) {
+        auto ref = std::make_unique<NameExpr>(c.loc, std::vector<std::string>{c.name});
+        TypeRef t = check(*ref);
+        if (!t || t->isError()) continue;
+        if (!c.byRef) {
+            bool lifecycle = (t->kind == Type::Kind::Struct && t->structInfo && (t->structInfo->needsDtor || t->structInfo->copyDeleted)) ||
+                             (t->kind == Type::Kind::SmartPtr);
+            if (lifecycle) {
+                if (std::find(listed.begin(), listed.end(), c.name) == listed.end()) continue;   // [=] nekopíruje, co nejde
+                notImplemented(c.loc, "zachycení objektu s destruktorem nebo chytrého ukazatele hodnotou (zachyť ho referencí [&x])");
+                continue;
+            }
+            if (t->kind == Type::Kind::Array && !t->stdArray) {
+                notImplemented(c.loc, "zachycení C pole hodnotou (použij std::array nebo [&pole])");
+                continue;
+            }
+        }
+        Param p;
+        p.name = c.name;
+        p.loc = c.loc;
+        p.type = t;
+        p.isRef = c.byRef;
+        p.isConst = c.byRef ? ref->isConst : true;
+        p.capturedCopy = !c.byRef;
+        hidden.push_back(std::move(p));
+        c.outer = std::move(ref);
+        kept.push_back(std::move(c));
+    }
+    if (thisCaptured) {
+        LambdaExpr::Capture c;
+        c.isThis = true;
+        c.name = "this";
+        c.loc = l.loc;
+        kept.push_back(std::move(c));
+        fn.owner = const_cast<StructInfo*>(record);
+        fn.isConstMethod = ctx_->fn->isConstMethod;
+    }
+    l.captures = std::move(kept);
+    for (auto& p : hidden) fn.params.push_back(std::move(p));
+    // 3) tělo: vidí globální jména, parametry a zachycené proměnné
+    fn.id = static_cast<int>(prog_.functionsById.size());
+    prog_.functionsById.push_back(&fn);
+    auto outer = scopes_;
+    lambdaOuter_.push_back(&outer);
+    withGlobalScope([&] { checkFunctionBody(fn); });
+    lambdaOuter_.pop_back();
+    std::vector<TypeRef> params;
+    std::vector<bool> refs;
+    for (size_t i = 0; i < l.explicitParams; ++i) {
+        params.push_back(fn.params[i].type);
+        refs.push_back(fn.params[i].isRef && !fn.params[i].isConst);
+    }
+    TypeRef ret = fn.returnType ? fn.returnType : t_.voidType();
+    l.type = t_.functionType(ret, params, refs);
+    return l.type;
 }
 
 void analyze(CompiledProgram& program, std::vector<Diagnostic>& diagnostics) {

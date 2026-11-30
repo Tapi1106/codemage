@@ -90,17 +90,20 @@ TypeRef TypeTable::vectorOf(const TypeRef& elem) {
     return intern(std::move(t));
 }
 
-TypeRef TypeTable::functionType(const TypeRef& ret, const std::vector<TypeRef>& params) {
+TypeRef TypeTable::functionType(const TypeRef& ret, const std::vector<TypeRef>& params, const std::vector<bool>& refs) {
     Type t;
     t.kind = Type::Kind::Function;
     t.name = "std::function<" + ret->name + "(";
     for (size_t i = 0; i < params.size(); ++i) {
         if (i) t.name += ", ";
         t.name += params[i]->name;
+        if (i < refs.size() && refs[i]) t.name += "&";
     }
     t.name += ")>";
     t.ret = ret;
     t.params = params;
+    t.paramRefs = refs;
+    t.paramRefs.resize(params.size(), false);
     return intern(std::move(t));
 }
 

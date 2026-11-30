@@ -57,6 +57,7 @@ struct Type {
     const HostClassInfo* hostInfo = nullptr;
     TypeRef ret;               // Function
     std::vector<TypeRef> params;
+    std::vector<bool> paramRefs;   // Function: parametr je T& (předává se adresa)
 
     bool is(Kind k) const { return kind == k; }
     bool isError() const { return kind == Kind::Error; }
@@ -180,7 +181,7 @@ public:
     TypeRef stdArrayOf(const TypeRef& elem, int size);
     TypeRef iteratorOf(const TypeRef& elem);
     TypeRef smartOf(const TypeRef& elem, bool shared);
-    TypeRef functionType(const TypeRef& ret, const std::vector<TypeRef>& params);
+    TypeRef functionType(const TypeRef& ret, const std::vector<TypeRef>& params, const std::vector<bool>& refs = {});
     TypeRef typeParam(const std::string& name);
 
     TypeRef addEnum(std::unique_ptr<EnumInfo> info);
