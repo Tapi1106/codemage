@@ -580,6 +580,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 10 (D-095): soupravy regionální výbavy přidávají dva příkazy k limitu kódu předmětů.
 - Část 11 (D-096): krokování vykonaných příkazů v editoru od Regionu 3.
 - Část 12 (D-097): konstrukce `std::set` a `std::map` z rozsahu ve fázi šablon.
+- Část 13 (D-098): okno úkolu a krokování se vejdou do 1280 × 720.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

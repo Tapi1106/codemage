@@ -134,3 +134,5 @@
 - D-096 (M9): volitelné krokování ve zkušebním běhu herního interpretu od Regionu 3. Test cpplite ověřuje i příkazy beze změny hodnot. Cílený GUT test ověřil odemčení ve fázi 3, zvýraznění řádků a stav proměnné před provedením. Windows GDExtension sestaven.
 
 - D-097 (M9): konstrukce `std::set` a `std::map` z rozsahu včetně prázdného a částečného rozsahu, duplicit a běžných polí. cpplite 411/411. Aktualizován příklad v českém a anglickém Kodexu.
+
+- D-098 (M9): grafický průchod krokováním v Regionu 3 odhalil oříznuté ovládání úkolu v okně 1280 × 720. Po opravě je vidět zadání, editor, krokování, výsledky i tlačítka. Cílené GUT testy regionu, nativních úloh a kouzel 29/29.

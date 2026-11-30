@@ -8,6 +8,7 @@ var code_panel: CodePanel
 var _story: Label
 var _meta: Label
 var _results: RichTextLabel
+var _results_column: VBoxContainer
 var _hints: RichTextLabel
 var _answer: LineEdit
 var _answer_box: VBoxContainer
@@ -106,7 +107,7 @@ func _init() -> void:
 	_choices_box = VBoxContainer.new()
 	_answer_box.add_child(_choices_box)
 	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(520, 0)
+	_results_column = right
 	split.add_child(right)
 	_results = RichTextLabel.new()
 	_results.bbcode_enabled = true
@@ -151,13 +152,13 @@ func _init() -> void:
 	_hint_btn = Button.new()
 	_hint_btn.pressed.connect(take_hint)
 	buttons.add_child(_hint_btn)
+	resized.connect(_resize_quest_panel)
 
 
 func _add_program_console(parent: VBoxContainer) -> void:
 	var cs := Loc.language == "cs"
 	_program_console = VBoxContainer.new()
 	_program_console.visible = false
-	resized.connect(_resize_quest_panel)
 	parent.add_child(_program_console)
 	_program_console.add_child(label("Vstup (stdin)" if cs else "Input (stdin)"))
 	_program_input = TextEdit.new()
@@ -380,10 +381,9 @@ func select_file(name: String) -> bool:
 
 
 func _resize_quest_panel() -> void:
-	var target := win_size
-	if qdef.get("type") in ["program", "native"]:
-		var available_size := get_viewport_rect().size - Vector2(36, 36)
-		target = target.min(available_size)
+	var available_size := get_viewport_rect().size - Vector2(36, 36)
+	var target := win_size.min(available_size)
+	_results_column.custom_minimum_size.x = minf(520.0, target.x * 0.32)
 	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
 
 

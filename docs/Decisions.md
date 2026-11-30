@@ -696,3 +696,6 @@ PLAN §3 přepsán.
 ## D-097 – M9: kontejnery z rozsahu · 2026-11-30 · přijato
 - Knihovní implementace `std::set`, `std::map` i jejich varianty `unordered` přijímá rozsah `[first, last)` z iterátorů cpplite nebo ukazatelů na prvky shodného typu. Existující `insert` řeší duplicity a uspořádání.
 - Podporovanou podmnožinu popisuje Kodex. Obecné členské šablony a automatické převody mezi různými typy prvků v rozsahu tímto nejsou přidány.
+
+## D-098 – M9: rozložení okna úkolu při 1280 × 720 · 2026-11-30 · přijato
+- Okno úkolu přizpůsobuje oba rozměry dostupnému prostoru u všech typů úloh. Panel výsledků zachovává poměr prostoru a editor nezobrazuje prázdný panel diagnostiky.

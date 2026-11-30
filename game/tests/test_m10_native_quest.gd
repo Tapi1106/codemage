@@ -79,6 +79,7 @@ func test_quest_editor_file_tabs() -> void:
 	ed.select_file("main.cpp")
 	assert_string_contains(ed.current_code(), "int rozdil(int a, int b);")
 	assert_true(ed.code_panel.compile_now().ok, "herní interpret skutečné C++ nekontroluje")
+	ed.close()
 
 
 func test_quest_editor_adds_native_files() -> void:
@@ -101,6 +102,7 @@ func test_quest_editor_adds_native_files() -> void:
 	ed._open(q, "Test", "", ed.current_code())
 	assert_true(ed.select_file("part.cpp"))
 	assert_eq(ed.code_panel.get_code(), "int part() { return 42; }\n")
+	ed.close()
 
 
 func after_all() -> void:
@@ -149,3 +151,4 @@ func test_compile_runs_in_background_thread() -> void:
 	assert_true(ed.last_result.get("passed", false), str(ed.last_result))
 	assert_false(ed._turn_in.disabled)
 	assert_false(ed._run_btn.disabled)
+	ed.close()

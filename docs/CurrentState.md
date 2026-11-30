@@ -60,6 +60,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-095:** Dva nasazené předměty ze stejného regionu aktivují bonus +2 příkazy na kus výbavy s kódem. Původ a aktivní bonus ukazuje inventář.
 - **D-096:** Krokování od Regionu 3 ukazuje řádek příštího vykonaného příkazu a hodnoty proměnných ze zkušebního běhu.
 - **D-097:** cpplite vytváří `std::set` a `std::map` z rozsahu iterátorů nebo ukazatelů na prvky téhož typu. Doplněn příklad v Kodexu.
+- **D-098:** Okno úkolu se přizpůsobí velikosti okna. Prázdná diagnostika nezabírá místo v editoru. Krokování ověřeno graficky při 1280 × 720.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 

@@ -362,6 +362,7 @@ func _refresh_diagnostics() -> void:
 		lines.append("[color=#ff6b6b]Kód má víc příkazů, než předmět unese (%d > %d). Zkrať ho.[/color]" % [last_result.statements, statement_limit])
 	for d in _diags:
 		lines.append(format_diagnostic(d))
+	diagnostics_view.visible = not lines.is_empty()
 	diagnostics_view.append_text("\n".join(lines))
 
 
