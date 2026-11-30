@@ -684,3 +684,7 @@ PLAN §3 přepsán.
 
 ## D-094 – M9: kód helmy při zásahu kouzlem bosse · 2026-11-30 · přijato
 - Kód `onSpellIncoming` se volá u zásahu zranitelného hráče. Z upraveného `Spell&` se použije poškození, které podléhá stávajícímu stropu výbavy. Identita cíle a úspěch zásahu zůstávají součástí logiky projektilu a hackování. Brnění a štít se počítají po helmě.
+
+## D-095 – M9: soupravy regionální výbavy · 2026-11-30 · přijato
+- U kořisti a odměn se do uložené hry přidává region původu. Po nasazení alespoň dvou předmětů stejného původu dostává každý z nich s vlastním kódem +2 povolené příkazy. Hůlka může tvořit soupravu, její limity grimoáru se řídí kvalitou.
+- Po změně vybavení se limity přepočítají. Kód přes snížený limit zůstane uložený a znovu se aktivuje po obnovení soupravy nebo úpravě kódu. Předměty ze starších savů nemají známý původ.

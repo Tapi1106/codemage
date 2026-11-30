@@ -68,4 +68,4 @@ static func roll(source: String, region: int, state: Dictionary) -> ItemData:
 	var slots: Dictionary = tables().slots
 	var slot_names := slots.keys()
 	var slot_idx := _pick(slot_names.map(func(k): return slots[k]), _rand(state))
-	return ItemData.create(slot_names[slot_idx], order[idx])
+	return ItemData.create(slot_names[slot_idx], order[idx], true, region)

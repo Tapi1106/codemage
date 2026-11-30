@@ -643,7 +643,7 @@ func _give_rewards(q: Dictionary, stars: int) -> void:
 	GameState.hint_runes += 1 if stars >= 3 else 0
 	GameState.add_xp(int(round(float(r.get("xp", 0)) * (1.0 + 0.25 * (stars - 1)))))
 	for it in r.get("items", []):
-		var item := ItemData.create(it.slot, it.tier)
+		var item := ItemData.create(it.slot, it.tier, true, int(q.get("region", GameState.region)))
 		GameState.inventory.append(item)
 		reward_message.emit("%s: %s" % [Loc.t("ui.new_item"), item.display_name])
 	for u in r.get("unlocks", []):

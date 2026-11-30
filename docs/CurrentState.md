@@ -57,6 +57,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-092:** Vedlejší úloha od strážce průsmyku v Regionu 3 odemyká Velký rituál za procvičení vnořených cyklů.
 - **D-093:** Po prologu je v HUDu minimapa s polohou hráče a branami. `M` nebo šipka nahoru na gamepadu otevře podrobnější mapu okolí a přehled regionů. Aktualizaci zkratek v HUDu pokrývá regresní test po výměně scény.
 - **D-094:** Kód helmy `onSpellIncoming` se spouští před zásahem hráče kouzlem bosse. Snížení poškození má strop podle kvality předmětu.
+- **D-095:** Dva nasazené předměty ze stejného regionu aktivují bonus +2 příkazy na kus výbavy s kódem. Původ a aktivní bonus ukazuje inventář.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -100,6 +101,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Celý běh GUT najednou trvá dlouho (prolog + region); spouštět po souborech s `-gconfig=` (Troubleshooting)
 - Ruční playtest DESIGN změn (vyvážení je ověřené jen simulací), krokování kódu (režim ladění) – M8
 - Ruční odehrání člověkem (playtest), poslech hudby
-- Sety předmětů (PLAN §5.5)
 - Ruční ověření fyzického gamepadu
 - Familiárové (§3.6), `std::set/map` z rozsahu v cpplite (členské šablony).

@@ -7,6 +7,7 @@ const SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring", "wand"]
 @export var id := ""
 @export var slot := "armor"
 @export var tier := "common"
+@export var origin_region := 0
 @export var display_name := ""
 @export var code := ""
 
@@ -25,10 +26,11 @@ static func templates() -> Dictionary:
 	return _templates
 
 
-static func create(p_slot: String, p_tier: String, with_sample := true) -> ItemData:
+static func create(p_slot: String, p_tier: String, with_sample := true, p_origin_region := 0) -> ItemData:
 	var it := ItemData.new()
 	it.slot = p_slot
 	it.tier = p_tier
+	it.origin_region = p_origin_region
 	it.id = "%s_%s_%d" % [p_slot, p_tier, Time.get_ticks_usec() % 1000000]
 	var t: Dictionary = templates().slots[p_slot]
 	it.display_name = "%s (%s)" % [Loc.pick(t, "name"), Loc.pick(GameState.tier_info(p_tier), "name")]
@@ -50,7 +52,7 @@ func info() -> Dictionary:
 
 
 func max_statements() -> int:
-	return int(info().max_statements) + Balance.extra_item_lines(GameState.magic())
+	return int(info().max_statements) + Balance.extra_item_lines(GameState.magic()) + Equipment.set_bonus(self)
 
 
 func max_steps() -> int:
@@ -89,7 +91,7 @@ func compile() -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"id": id, "slot": slot, "tier": tier, "name": display_name, "code": code}
+	return {"id": id, "slot": slot, "tier": tier, "name": display_name, "code": code, "origin_region": origin_region}
 
 
 static func from_dict(d: Dictionary) -> ItemData:
@@ -97,6 +99,7 @@ static func from_dict(d: Dictionary) -> ItemData:
 	it.id = d.get("id", "")
 	it.slot = d.get("slot", "armor")
 	it.tier = d.get("tier", "common")
+	it.origin_region = int(d.get("origin_region", 0))
 	it.display_name = d.get("name", "")
 	it.code = d.get("code", "")
 	it.compile()

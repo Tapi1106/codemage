@@ -102,12 +102,18 @@ func select(it: ItemData) -> void:
 		code_panel.set_code("")
 		return
 	_equip_btn.text = Loc.t("ui.unequip") if is_equipped(it) else Loc.t("ui.equip")
+	var origin := ""
+	if it.origin_region > 0 and it.origin_region <= Knowledge.region_order.size():
+		var key: String = Knowledge.region_order[it.origin_region - 1]
+		origin = "\n" + Tutorial.txt(Knowledge.region_names[key])
+		if Equipment.set_bonus(it) > 0:
+			origin += " · Souprava: +2 příkazy" if Loc.language == "cs" else " · Set: +2 statements"
 	if it.slot == "wand":
-		_info.text = "%s – hůlka: kouzla max. %d příkazů, %d sloty" % [it.display_name, int(it.info().wand_statements), int(it.info().wand_slots)]
+		_info.text = "%s – hůlka: kouzla max. %d příkazů, %d sloty" % [it.display_name, int(it.info().wand_statements), int(it.info().wand_slots)] + origin
 		code_panel.set_code("// Hůlka nemá vlastní kód – určuje limity kouzel v grimoáru.")
 		return
 	_info.text = "%s\n%s · max. %d příkazů · %d kroků · strop snížení %d %%" % [it.display_name, it.signature(),
-		it.max_statements(), it.max_steps(), int(it.reduction_cap() * 100)]
+		it.max_statements(), it.max_steps(), int(it.reduction_cap() * 100)] + origin
 	code_panel.flags = GameState.feature_flags()
 	code_panel.entry_function = it.entry()
 	code_panel.statement_limit = it.max_statements()

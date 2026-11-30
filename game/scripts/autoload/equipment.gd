@@ -42,6 +42,7 @@ func equip(item: ItemData, equip_slot := "") -> String:
 	equipped[equip_slot] = item
 	if item.slot == "wand":
 		GameState.wand_tier = item.tier
+	_refresh_set_limits(old)
 	changed.emit()
 	return equip_slot
 
@@ -54,7 +55,25 @@ func unequip(equip_slot: String) -> void:
 	GameState.inventory.append(it)
 	if equip_slot == "wand":
 		GameState.wand_tier = "common"
+	_refresh_set_limits(it)
 	changed.emit()
+
+
+func set_bonus(item: ItemData) -> int:
+	if item.origin_region <= 0 or item.slot == "wand" or item not in equipped.values():
+		return 0
+	for other: ItemData in equipped.values():
+		if other != null and other != item and other.origin_region == item.origin_region:
+			return 2
+	return 0
+
+
+func _refresh_set_limits(removed: ItemData = null) -> void:
+	if removed and removed.origin_region > 0 and removed.slot != "wand":
+		removed.compile()
+	for item: ItemData in equipped.values():
+		if item and item.origin_region > 0 and item.slot != "wand":
+			item.compile()
 
 
 func _process(delta: float) -> void:
@@ -181,4 +200,5 @@ func from_dict(d: Dictionary) -> void:
 		if d[s] != null and equipped.has(s):
 			equipped[s] = ItemData.from_dict(d[s])
 	GameState.wand_tier = equipped.wand.tier if equipped.wand else "common"
+	_refresh_set_limits()
 	changed.emit()

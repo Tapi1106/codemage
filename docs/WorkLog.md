@@ -128,3 +128,5 @@
 - D-094 (M9): helma ovlivňuje poškození od bosse podle kódu hráče a kvality výbavy. Cílený GUT test ověřil skutečný dopad kouzla se základním poškozením 33 a snížení nejvýš o 20 %.
 
 - Oprava k D-093: celý běh GUT zachytil chybu při změně kláves po zavření mapy a zániku předchozího HUDu. Přidán regresní test přemapování po uvolnění HUDu. Cílené testy ovládání 4/4.
+
+- D-095 (M9): soupravy mají region původu, bonus při nasazení a informace v inventáři. GUT 15/15 pro herní systémy. Nový test ověřil vznik bonusu, různé regiony, opětovné načtení, ztrátu bonusu a zachování kódu i starý formát savu.

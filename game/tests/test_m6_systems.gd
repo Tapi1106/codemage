@@ -79,6 +79,30 @@ func test_armor_onhit_with_own_code_works() -> void:
 	assert_eq(v.player.hp, 100 - 24)
 
 
+
+func test_regional_set_increases_limit_and_survives_reload() -> void:
+	var armor := ItemData.create("armor", "common", false, 3)
+	var helmet := ItemData.create("helmet", "common", true, 3)
+	var gloves := ItemData.create("gloves", "common", true, 2)
+	armor.code = "Damage onHit(Damage d, Mage& me) { d.amount -= 1; d.amount -= 1; d.amount -= 1; return d; }"
+	assert_false(armor.compile())
+	Equipment.equip(armor)
+	Equipment.equip(gloves)
+	assert_eq(Equipment.set_bonus(armor), 0)
+	Equipment.equip(helmet)
+	assert_eq(Equipment.set_bonus(armor), 2)
+	assert_true(armor.compiled_ok)
+	var saved := Equipment.to_dict()
+	Equipment.from_dict(saved)
+	armor = Equipment.equipped.armor
+	assert_eq(armor.origin_region, 3)
+	assert_true(armor.compiled_ok)
+	Equipment.unequip("helmet")
+	assert_false(armor.compiled_ok)
+	assert_true(armor.code.contains("return d"))
+	assert_eq(ItemData.from_dict({"tier": "common"}).origin_region, 0)
+
+
 func test_armor_cannot_make_player_immortal() -> void:
 	var v = await _player_scene()
 	var armor := ItemData.create("armor", "common")
