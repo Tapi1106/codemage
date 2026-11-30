@@ -186,6 +186,9 @@ def forest() -> None:
         g.set(x, z, "v")
     for (x, z) in [(26, 12), (13, 20)]:
         g.set(x, z, "g")
+    # Region 2 (M8, D-064): hraničářka, zvěd, dřevorubec, bylinkářka, poustevník a brána na mýtinu s Vlkem
+    for (x, z, ch) in [(23, 26, "i"), (23, 21, "}"), (17, 17, ")"), (21, 12, "{"), (19, 10, "("), (38, 3, "P")]:
+        g.set(x, z, ch)
     g.save("forest.txt")
 
 
@@ -262,6 +265,13 @@ def prologue() -> None:
     g.save("prologue.txt")
 
 
+def boss_arena_forest() -> None:
+    """Mýtina Dvouhlavého Vlka (Region 2): rozložení arény Strážce, ale místo hradeb les a kameny."""
+    text = (OUT / "boss_r1.txt").read_text(encoding="utf-8")
+    swap = {"#": "Y", "w": "Y", "h": "d", "Q": "T", "s": ".", "c": "=", "I": "R", "f": "k", "t": "L", "W": "k", "x": "r", "u": "r"}
+    (OUT / "boss_r2.txt").write_text("".join(swap.get(ch, ch) for ch in text), encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -269,3 +279,4 @@ if __name__ == "__main__":
     village()
     forest()
     boss_arena()
+    boss_arena_forest()
