@@ -29,6 +29,9 @@ var quest_id := ""
 var qdef: Dictionary = {}
 var on_solved: Callable
 var last_result: Dictionary = {}
+var _file_tabs: TabBar             ## 2. dějství: soubory projektu (main.cpp, .h, .cpp)
+var _native_files: Dictionary = {}
+var _native_current := ""
 
 
 func _init() -> void:
@@ -46,6 +49,11 @@ func _init() -> void:
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(left)
+	_file_tabs = TabBar.new()
+	_file_tabs.name = "FileTabs"
+	_file_tabs.visible = false
+	_file_tabs.tab_changed.connect(_on_file_tab)
+	left.add_child(_file_tabs)
 	code_panel = CodePanel.new()
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.trace_provider = _quest_trace
@@ -148,6 +156,8 @@ func _add_program_console(parent: VBoxContainer) -> void:
 
 
 func run_program() -> Dictionary:
+	if qdef.get("type") == "native":
+		return _run_native_program()
 	if qdef.get("type") != "program":
 		return {}
 	var rt := CppLiteRuntime.new()
@@ -165,6 +175,29 @@ func run_program() -> Dictionary:
 	if not r.ok:
 		_program_status.text = Quests.program_error(r)
 	return r
+
+
+## 2. dějství: přelož projekt skutečným kompilátorem a spusť ho s vlastním vstupem.
+func _run_native_program() -> Dictionary:
+	_program_output.text = ""
+	_program_status.text = ""
+	var c := Quests.native_compiler()
+	if c.is_empty():
+		_program_status.text = "Chybí kompilátor C++: " + CompilerBackend.local_install_command()
+		return {"ok": false}
+	var id := str(qdef.get("id", "native"))
+	var comp := CompilerBackend.compile(c, CompilerBackend.write_project(id, CompilerBackend.split_files(current_code())), CompilerBackend.exe_path(id))
+	if not comp.ok:
+		var diags := CompilerErrors.parse(comp.output)
+		_program_status.text = (str(diags[0].message) if not diags.is_empty() else comp.output).left(300)
+		return {"ok": false, "diagnostics": diags}
+	var r := CompilerBackend.run(comp.exe, _program_input.text)
+	_program_output.text = r.stdout
+	if r.timed_out:
+		_program_status.text = "Program běžel moc dlouho a byl ukončen." if Loc.language == "cs" else "The program ran too long and was stopped."
+	elif int(r.exit_code) != 0:
+		_program_status.text = "Návratový kód %d" % int(r.exit_code)
+	return {"ok": not r.timed_out, "output": r.stdout, "exit_code": r.exit_code}
 
 
 func open_quest(id: String) -> void:
@@ -199,7 +232,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	code_panel.visible = not predict and not parsons
 	_parsons.visible = parsons
 	_answer_box.visible = predict
-	_program_console.visible = q.type == "program"
+	_program_console.visible = q.type in ["program", "native"]
 	_resize_quest_panel()
 	_program_input.text = ""
 	_program_output.text = ""
@@ -231,7 +264,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 				_choices_box.add_child(b)
 	else:
 		code_panel.flags = Quests.flags_for(q)
-		code_panel.entry_function = q.entry
+		code_panel.entry_function = str(q.get("entry", ""))
 		code_panel.statement_limit = int(q.get("constraints", {}).get("max_statements", -1))
 		code_panel.locked_lines = []
 		if q.type == "hack":
@@ -239,8 +272,13 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 			for i in lines.size():
 				if not lines[i].contains("[EDIT]"):
 					code_panel.locked_lines.append(i)
-		code_panel.set_code(code)
-		code_panel.set_variables_visible(q.type not in ["hack", "program"])
+		code_panel.native = q.type == "native"
+		_file_tabs.visible = code_panel.native
+		if code_panel.native:
+			_open_native_files(code)
+		else:
+			code_panel.set_code(code)
+		code_panel.set_variables_visible(q.type not in ["hack", "program", "native"])
 		code_panel.refresh_palette()
 	_results.text = "[color=#6b3a2e]%s[/color]" % ("Spusť testy – každý řádek je jeden testovací případ. Skryté testy uvidíš jen jako číslo." if Loc.language == "cs" else "Run the tests – each row is one test case. Hidden tests show only as a number.")
 	_turn_in.disabled = true
@@ -252,9 +290,38 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		code_panel.editor.grab_focus()
 
 
+## 2. dějství: projekt z více souborů – záložka na soubor, editor ukazuje vybraný soubor.
+func _open_native_files(code: String) -> void:
+	_native_files = CompilerBackend.split_files(code)
+	_file_tabs.clear_tabs()
+	for name in _native_files:
+		_file_tabs.add_tab(str(name))
+	_native_current = str(_native_files.keys()[0])
+	_file_tabs.current_tab = 0
+	code_panel.set_code(str(_native_files[_native_current]))
+
+
+func _on_file_tab(index: int) -> void:
+	if not code_panel.native or index < 0 or index >= _native_files.size():
+		return
+	_native_files[_native_current] = code_panel.get_code()
+	_native_current = str(_native_files.keys()[index])
+	code_panel.set_code(str(_native_files[_native_current]))
+
+
+## Testy / skriptovaný hráč: přepni na soubor podle jména.
+func select_file(name: String) -> bool:
+	var i := _native_files.keys().find(name)
+	if i < 0:
+		return false
+	_file_tabs.current_tab = i
+	_on_file_tab(i)
+	return true
+
+
 func _resize_quest_panel() -> void:
 	var target := win_size
-	if qdef.get("type") == "program":
+	if qdef.get("type") in ["program", "native"]:
 		var available_size := get_viewport_rect().size - Vector2(36, 36)
 		target = target.min(available_size)
 	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
@@ -264,7 +331,8 @@ func _meta_line(q: Dictionary) -> String:
 	var parts: Array = []
 	var type_names := {"write_function": "Napiš funkci", "fix_bug": "Oprav chybu", "fill_blanks": "Doplň kód",
 		"predict_output": "Předpověz výstup", "puzzle": "Puzzle", "hack": "Hack", "combat": "Bojová výzva",
-		"parsons": "Seřaď řádky", "demo": "Ukázka", "modify": "Uprav kód", "program": "Napiš program" if Loc.language == "cs" else "Write a program"}
+		"parsons": "Seřaď řádky", "demo": "Ukázka", "modify": "Uprav kód", "program": "Napiš program" if Loc.language == "cs" else "Write a program",
+		"native": "Skutečný program – přeloží ho tvůj kompilátor" if Loc.language == "cs" else "Real program – your compiler builds it"}
 	parts.append(type_names.get(q.type, q.type))
 	if q.has("signature"):
 		parts.append(q.signature)
@@ -291,6 +359,9 @@ func current_code() -> String:
 				return str(qdef.choices[_choice]).replace("\\n", "\n") if _choice >= 0 else ""
 			return _answer.text
 		"parsons": return _parsons.code()
+		"native":
+			_native_files[_native_current] = code_panel.get_code()
+			return CompilerBackend.join_files(_native_files)
 	return code_panel.get_code()
 
 
@@ -373,7 +444,11 @@ func format_results(r: Dictionary) -> String:
 	if not r.compile_errors.is_empty():
 		lines.append("[color=#7a1f2b][b]Kód se nezkompiloval:[/b][/color]")
 		for d in r.compile_errors:
-			lines.append("řádek %d: %s" % [d.line, str(d.message).replace("[", "[lb]")])
+			lines.append(_diag_line(d))
+	if not r.get("warnings", []).is_empty():
+		lines.append("[color=#8a5a00][b]Varování kompilátoru:[/b][/color]")
+		for d in r.warnings:
+			lines.append(_diag_line(d))
 	for v in r.violations:
 		lines.append("[color=#7a1f2b]⚠ %s[/color]" % v)
 	if qdef.type == "demo":
@@ -389,7 +464,7 @@ func format_results(r: Dictionary) -> String:
 			lines.append("%s tvoje odpověď: „%s“%s" % [mark, t.actual, "" if ok else "  – zkus kód projít řádek po řádku"])
 		elif qdef.type == "hack":
 			lines.append("%s %s  (cíl: %s)" % [mark, t.actual, t.expect])
-		elif t.visible and qdef.type == "program":
+		elif t.visible and qdef.type in ["program", "native"]:
 			lines.append("%s stdin: [code]%s[/code]\nstdout: [code]%s[/code]" % [
 				mark, str(t.input).c_escape().replace("[", "[lb]"), str(t.actual).c_escape().replace("[", "[lb]")])
 			if not ok:
@@ -408,7 +483,7 @@ func format_results(r: Dictionary) -> String:
 			else:
 				var cat: String = t.category if bool(Settings.mode().get("hidden_test_categories", true)) else ""
 				lines.append("%s skrytý test č. %d selhal%s" % [mark, t.index, (" (%s)" % cat) if cat != "" else ""])
-	if not r.passed and qdef.type not in ["predict_output", "hack", "demo", "program"]:
+	if not r.passed and qdef.type not in ["predict_output", "hack", "demo", "program", "native"]:
 		for m in EditorHelp.test_mistakes(current_code(), r):
 			lines.append("[color=#1d3b2a]Tip: %s[/color]" % m)
 	if r.has("statements") and int(r.statements) > 0:
@@ -417,6 +492,18 @@ func format_results(r: Dictionary) -> String:
 		var preview := Quests.compute_stars(quest_id, r) if quest_id != "" else 1
 		lines.append("\n[color=#2f6b3a][b]Všechny testy prošly![/b][/color]  %s" % ("★".repeat(preview) + "☆".repeat(3 - preview)))
 	return "\n".join(lines)
+
+
+## Hláška kompilátoru: skutečný kompilátor (soubor:řádek, originální text, české vysvětlení), herní interpret jen řádek.
+static func _diag_line(d: Dictionary) -> String:
+	if not d.has("explanation_cs"):
+		return "řádek %d: %s" % [d.line, str(d.message).replace("[", "[lb]")]
+	var where := ("linker" if d.get("stage", "") == "linker" else "%s:%d" % [d.get("file", ""), int(d.line)])
+	var s := "[code]%s: %s[/code]" % [where, str(d.message).replace("[", "[lb]")]
+	var ex: String = d.explanation_cs if Loc.language == "cs" else d.explanation_en
+	if ex != "":
+		s += "\n   → " + ex.replace("[", "[lb]")
+	return s
 
 
 ## Čísla z JSONu jsou float – celá čísla vypisuj bez „.0“.

@@ -34,7 +34,8 @@ static func detect() -> Array:
 		var c := {"id": id, "kind": kind, "path": path, "version": ""}
 		c.merge(extra)
 		c.version = _version_of(c)
-		if c.version != "":
+		# clang++ na Windows používá hlavičky MSVC – starší clang s novým Visual Studiem nepřeloží ani <iostream>
+		if c.version != "" and (not (is_windows() and id == "clang") or probe(c)):
 			found.append(c)
 	if is_windows():
 		for name in ["g++", "clang++"]:
@@ -91,6 +92,17 @@ static func _version_of(c: Dictionary) -> String:
 	return str(out[0]).strip_edges().split("\n")[0]
 
 
+## Zkušební překlad programu s <iostream>: kompilátor opravdu funguje včetně standardní knihovny.
+static func probe(c: Dictionary) -> bool:
+	var dir := _tmp_dir().path_join("probe_" + str(c.id))
+	DirAccess.make_dir_recursive_absolute(dir)
+	var src := dir.path_join("probe.cpp")
+	var f := FileAccess.open(src, FileAccess.WRITE)
+	f.store_string("#include <iostream>\n#include <string>\nint main() { std::string s = \"ok\"; std::cout << s << \"\\n\"; }\n")
+	f.close()
+	return compile(c, [src], dir.path_join("probe" + (".exe" if is_windows() else ""))).ok
+
+
 # ---------------------------------------------------------------- nápověda k instalaci
 
 ## Rozpozná distribuci Linuxu z obsahu /etc/os-release (čistá funkce – testuje se s textem).
@@ -142,8 +154,8 @@ static func compile(c: Dictionary, files: Array, exe: String) -> Dictionary:
 		DirAccess.remove_absolute(exe)
 	var r: Dictionary
 	if c.kind == "msvc":
-		var args := " ".join(compile_args(c, files, exe).map(func(a): return _quote_cmd(str(a))))
-		r = _run_script(dir, "@call \"%s\" >nul\r\n@cl.exe %s 2>&1\r\n@exit /b %%errorlevel%%\r\n" % [c.vcvars.replace("/", "\\"), args],
+		var args := " ".join(compile_args(c, files, exe).map(func(a): return _msvc_arg(str(a))))
+		r = _run_script(dir, "@call \"%s\" >nul\r\n@cd /d \"%s\"\r\n@cl.exe %s 2>&1\r\n@exit /b %%errorlevel%%\r\n" % [c.vcvars.replace("/", "\\"), dir.replace("/", "\\"), args],
 			"", COMPILE_TIMEOUT_MS, MAX_OUTPUT)
 	else:
 		r = _run_process(c.path, compile_args(c, files, exe), COMPILE_TIMEOUT_MS, MAX_OUTPUT)
@@ -168,8 +180,13 @@ static func run(exe: String, stdin_text := "", timeout_ms := RUN_TIMEOUT_MS, max
 	return _run_process("/bin/sh", ["-c", "exec \"$0\" < \"$1\"", exe, input], timeout_ms, max_output)
 
 
-static func _quote_cmd(a: String) -> String:
-	return "\"%s\"" % a.replace("/", "\\") if a.contains(" ") or a.contains("/") else a
+## Argument pro cl.exe v dávce: přepínače (/W4, /Fe:cesta) zůstanou, cesty dostanou zpětná lomítka a uvozovky.
+static func _msvc_arg(a: String) -> String:
+	if a.begins_with("/Fe:"):
+		return "/Fe:\"%s\"" % a.substr(4).replace("/", "\\")
+	if a.begins_with("/"):
+		return a
+	return "\"%s\"" % a.replace("/", "\\")
 
 
 static func _tmp_dir() -> String:
@@ -244,6 +261,34 @@ static func _drain(f: FileAccess, sink: Dictionary, state: Dictionary, max_outpu
 
 
 # ---------------------------------------------------------------- projekty a testy
+
+const FILE_MARK := "// ===== soubor: %s ====="
+
+
+## Projekt jako jeden text (řešení questu se ukládá jako řetězec): soubory oddělené řádkem FILE_MARK.
+## Text bez značek je jediný soubor main.cpp.
+static func split_files(code: String) -> Dictionary:
+	var files := {}
+	var re := RegEx.create_from_string("(?m)^// ===== soubor: (.+?) =====$")
+	var marks := re.search_all(code)
+	if marks.is_empty():
+		files["main.cpp"] = code
+		return files
+	for i in marks.size():
+		var start: int = marks[i].get_end() + 1
+		var end: int = marks[i + 1].get_start() if i + 1 < marks.size() else code.length()
+		files[marks[i].get_string(1)] = code.substr(start, maxi(0, end - start))
+	return files
+
+
+static func join_files(files: Dictionary) -> String:
+	if files.size() == 1 and files.has("main.cpp"):
+		return str(files["main.cpp"])
+	var parts: Array = []
+	for name in files:
+		var body := str(files[name])
+		parts.append((FILE_MARK % name) + "\n" + body + ("" if body.ends_with("\n") or body == "" else "\n"))
+	return "".join(parts)
 
 ## Složka projektu questu (normální složka – jde otevřít i ve VS Code).
 static func project_dir(quest_id: String) -> String:

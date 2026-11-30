@@ -137,6 +137,8 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 		return evaluate_hack(q, code)
 	if q.type == "demo":
 		return _evaluate_demo(q, code, out)
+	if q.type == "native":
+		return _evaluate_native(q, code, out)
 	if q.type == "fill_blanks" and code.contains(BLANK):
 		out.violations.append("doplň všechna místa ____")
 	var rt := CppLiteRuntime.new()
@@ -181,6 +183,62 @@ func _evaluate_program(q: Dictionary, rt: CppLiteRuntime, out: Dictionary) -> Di
 			"args": [], "input": t.input, "expect": t.expect_output, "actual": r.output,
 			"output": r.output, "category": t.get("category", ""), "message": program_error(r)})
 		out.passed = out.passed and passed
+	return out
+
+
+# ---------------------------------------------------------------- 2. dějství: skutečný kompilátor (M10)
+
+var _native_compiler := {}
+var _native_detected := false
+
+
+## Kompilátor hráče (první nalezený; detekce jen jednou za běh hry). Prázdný slovník = žádný.
+func native_compiler() -> Dictionary:
+	if not _native_detected:
+		_native_detected = true
+		var found := CompilerBackend.detect()
+		_native_compiler = found[0] if not found.is_empty() else {}
+	return _native_compiler
+
+
+func set_native_compiler(c: Dictionary) -> void:
+	_native_compiler = c
+	_native_detected = true
+
+
+## Quest „native“: soubory projektu (řešení = text se značkami souborů) přeloží skutečný kompilátor
+## a testy pošlou vstup na stdin a porovnají stdout a návratový kód.
+func _evaluate_native(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
+	out.warnings = []
+	var c := native_compiler()
+	if c.is_empty():
+		out.violations.append("V počítači chybí kompilátor C++ – nainstaluj ho (Kovárna Překladače): " + CompilerBackend.local_install_command())
+		return out
+	var tests: Array = []
+	for t in q.get("tests", []):
+		tests.append({"stdin": t.get("input", ""), "expect_stdout": t.get("expect_output", ""), "expect_exit": int(t.get("expect_exit", 0))})
+	var limit := int(q.get("constraints", {}).get("timeout_ms", CompilerBackend.RUN_TIMEOUT_MS))
+	var r := CompilerBackend.run_tests(c, str(q.id), CompilerBackend.split_files(code), tests, limit)
+	for d in CompilerErrors.parse(r.compile_output):
+		(out.compile_errors if d.severity == "error" else out.warnings).append(d)
+	if not r.compiled:
+		if out.compile_errors.is_empty():
+			out.compile_errors.append({"line": 0, "col": 0, "file": "", "severity": "error", "stage": "compiler",
+				"message": r.compile_output if r.compile_output != "" else "překlad selhal", "explanation_cs": "", "explanation_en": "", "notes": []})
+		return out
+	out.passed = not tests.is_empty()
+	for i in r.results.size():
+		var t: Dictionary = r.results[i]
+		var src: Dictionary = q.tests[i]
+		var msg := ""
+		if t.timed_out:
+			msg = "Program běžel déle než %d ms – nekonečný cyklus, nebo čeká na vstup, který nepřišel?" % limit
+		elif int(t.exit_code) != int(src.get("expect_exit", 0)):
+			msg = "Návratový kód %d, čekáno %d (main vrací 0, když je vše v pořádku)." % [int(t.exit_code), int(src.get("expect_exit", 0))]
+		out.results.append({"passed": t.passed, "visible": src.get("visible", true), "index": i + 1, "args": [],
+			"input": src.get("input", ""), "expect": src.get("expect_output", ""), "actual": t.actual, "output": t.actual,
+			"category": src.get("category", ""), "message": msg})
+		out.passed = out.passed and t.passed
 	return out
 
 

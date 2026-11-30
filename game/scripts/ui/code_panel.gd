@@ -25,6 +25,7 @@ var trace_provider: Callable
 var original_code := ""            ## zvýraznění změn (oprava cizího kódu, hack)
 var history: Array[String] = []    ## historie pokusů (nejstarší první)
 var palette_enabled := true        ## paleta dílků (při hackování vypnutá – měnit jde jen pár řádků)
+var native := false                ## 2. dějství: skutečné C++ – kontroluje ho kompilátor hráče, ne herní interpret
 var _diags: Array = []
 var _overlay: Control
 var _timer: Timer
@@ -293,6 +294,14 @@ func _on_text_changed() -> void:
 
 ## Zkompiluje aktuální text a obnoví podtržení, stav a seznam chyb.
 func compile_now() -> Dictionary:
+	if native:   # 2. dějství: herní interpret skutečné C++ (#include, std::cout) nekontroluje
+		last_result = {"ok": true, "diagnostics": [], "statements": 0, "native": true}
+		_diags = []
+		status.text = "Skutečné C++ – zkontroluje ho tvůj kompilátor při spuštění testů." if Loc.language == "cs" else "Real C++ – your compiler checks it when you run the tests."
+		_refresh_diagnostics()
+		_overlay.queue_redraw()
+		compiled.emit(last_result)
+		return last_result
 	if editor.text.strip_edges() == "":
 		last_result = {"ok": false, "diagnostics": [], "statements": 0, "empty": true}
 		_diags = []
