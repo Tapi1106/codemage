@@ -101,7 +101,9 @@ static func get_theme() -> Theme:
 		b.content_margin_left = 16
 		b.content_margin_right = 16
 		t.set_stylebox(state, "Button", b)
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	var focus := panel_style(Color.TRANSPARENT, ACCENT, 3)
+	focus.set_content_margin_all(0)
+	t.set_stylebox("focus", "Button", focus)
 	t.set_color("font_color", "Button", TEXT)
 	t.set_color("font_hover_color", "Button", ACCENT)
 	t.set_color("font_pressed_color", "Button", ACCENT)

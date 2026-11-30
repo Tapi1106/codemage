@@ -27,6 +27,18 @@ func _ready() -> void:
 	font.selected = 0 if Settings.editor_font_size <= 22 else 1
 	font.item_selected.connect(func(i): Settings.editor_font_size = [22, 33][i]; _apply())
 	_row("ui.font_size", font)
+	var dialogue_font := OptionButton.new()
+	for sz in [22, 33]:
+		dialogue_font.add_item("%d px" % sz, sz)
+	dialogue_font.select(0 if Settings.dialogue_font_size <= 22 else 1)
+	dialogue_font.item_selected.connect(func(i): Settings.dialogue_font_size = dialogue_font.get_item_id(i); _apply())
+	_row("ui.dialogue_font_size", dialogue_font)
+	var speed := OptionButton.new()
+	for i in [0, 30, 60]:
+		speed.add_item(Loc.t("ui.dialogue_instant") if i == 0 else Loc.t("ui.dialogue_rate") % i, i)
+	speed.select(maxi(0, speed.get_item_index(Settings.dialogue_speed)))
+	speed.item_selected.connect(func(i): Settings.dialogue_speed = speed.get_item_id(i); _apply())
+	_row("ui.dialogue_speed", speed)
 	_check("ui.contrast", Settings.high_contrast, func(v): Settings.high_contrast = v)
 	_compiler_row()
 

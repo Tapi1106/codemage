@@ -13,8 +13,12 @@ func _ready() -> void:
 	add_child(bg)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UiTheme.book_style())
-	Hud.place(panel, Control.PRESET_CENTER, Vector2(-560, -420), Vector2(1120, 840))
 	add_child(panel)
+	var fit_panel := func():
+		var size := Vector2(1120, 840).min(get_viewport_rect().size - Vector2(36, 36))
+		Hud.place(panel, Control.PRESET_CENTER, -size / 2.0, size)
+	resized.connect(fit_panel)
+	fit_panel.call()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 30)
 	panel.add_child(row)

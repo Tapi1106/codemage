@@ -48,6 +48,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-083:** Finále 2 „Mistrovské dílo“ (Síň Mistrů, ve hře region 17) – hierarchie předmětů, testy ověřené mutanty, celé dílo s CMake, doctestem, -Werror a sanitizerem. GUT 241/241.
 - **D-084:** Režim Mistra – Tabule Mistrů v Síni Mistrů, 8 algoritmických výzev s generovanými skrytými testy a místním žebříčkem. **M12 dokončeno.** GUT 246/246.
 - **D-085:** titul „Arcimág C++“ je dosažitelný – nástěnka má šablony výzev pro všechny pojmy, které questy nepokrývají třikrát (test pokrytí). GUT 248/248.
+- **D-086:** M9 zahájeno. Dialogy s NPC mají volbu velikosti písma, volitelné postupné odkrývání a přeskočení odkrývání. Tlačítka ukazují fokus klávesnice. Rozložení ověřeno při 1280×720.
 - **Další krok:** M9 – polish a vydání (zvuk/hudba, vyvážení, výkon, přístupnost §10, export Linux + Windows včetně `data/compiler/doctest.h` a `data/master`, ruční testy, release). Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -86,7 +87,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 
 ## Neověřeno / chybí
 - Playtest prologu a R1 s 3–5 neprogramátory (DESIGN_ONBOARDING §12) – ručně
-- Přístupnost §10 kromě velikosti písma (font pro dyslexii, barvy pro barvoslepé, rychlost dialogů) – M9
+- Zbývající přístupnost §10 (alternativní font, barvy syntaxe pro barvoslepé a kontrastní téma) – M9.
 - Krokování kódu (od Regionu 3) a mapa Regionu 4 – M8.
 - Celý běh GUT najednou trvá dlouho (prolog + region); spouštět po souborech s `-gconfig=` (Troubleshooting)
 - Ruční playtest DESIGN změn (vyvážení je ověřené jen simulací), krokování kódu (režim ladění) – M8

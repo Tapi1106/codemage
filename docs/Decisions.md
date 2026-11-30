@@ -649,3 +649,7 @@ PLAN §3 přepsán.
 - Nový GUT test `test_knowledge_coverage.gd`: každý pojem má ≥ 3 questy nebo šablonu výzvy; každá šablona má funkční řešení a kostra neprojde.
 - Rozhodnuto bez Daniela – ke kontrole: výzvy na nástěnce jsou jen pro interpret (1. dějství); pojmy 2. dějství se zvládají questy.
 - Oprava CI D-084: `master_content.py` padal ve „Windows setup check“ na výpisu „→“ do konzole cp1252 – výstup přepnut na UTF-8 jako u `build_maps.py`.
+
+## D-086 – M9 část 1: velikost a rychlost textu dialogů · 2026-11-30 · přijato
+- Dialogy s NPC mají velikost písma 22 nebo 33 px a rychlost okamžitě, 30 nebo 60 znaků za sekundu. Výchozí je stávající okamžité zobrazení. Nastavení se ukládá do `user://settings.json`.
+- Odkrývání lze dokončit tlačítkem „Zobrazit celý text“, na něž při postupném zobrazení míří počáteční fokus. Dlouhé repliky lze posouvat. Tlačítka mají viditelný fokus a rozložení dialogu a menu se přizpůsobuje výchozímu oknu 1280×720.

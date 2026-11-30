@@ -40,6 +40,11 @@ var _text: Label
 var _name: Label
 var _portrait: TextureRect
 var _choices: VBoxContainer
+var _first_choice: Button
+var _panel: PanelContainer
+var _scroll: ScrollContainer
+var _reveal: Button
+var _revealed := 0.0
 
 
 func _ready() -> void:
@@ -48,13 +53,14 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.parchment_style())
-	Hud.place(panel, Control.PRESET_CENTER_BOTTOM, Vector2(-760, -330), Vector2(1520, 210))
-	add_child(panel)
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", UiTheme.parchment_style())
+	add_child(_panel)
+	resized.connect(_place_panel)
+	_place_panel()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
-	panel.add_child(row)
+	_panel.add_child(row)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(140, 140)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -66,14 +72,55 @@ func _ready() -> void:
 	_name = Label.new()
 	_name.add_theme_color_override("font_color", Color("#7a1f2b"))
 	col.add_child(_name)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.custom_minimum_size.y = 132
+	_scroll.get_v_scroll_bar().focus_mode = Control.FOCUS_ALL
+	col.add_child(_scroll)
 	_text = Label.new()
+	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_text.add_theme_color_override("font_color", UiTheme.INK)
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(_text)
+	_scroll.add_child(_text)
 	_choices = VBoxContainer.new()
 	_choices.custom_minimum_size = Vector2(380, 0)
 	row.add_child(_choices)
+	_reveal = Button.new()
+	_reveal.pressed.connect(_finish_reveal)
+	col.add_child(_reveal)
+	set_process(false)
+
+
+func _place_panel() -> void:
+	var width := minf(1520.0, get_viewport_rect().size.x - 36.0)
+	Hud.place(_panel, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -318), Vector2(width, 268))
+
+
+func _process(delta: float) -> void:
+	_revealed += delta * Settings.dialogue_speed
+	_text.visible_characters = int(_revealed)
+	if _revealed >= _text.get_total_character_count() or Settings.dialogue_speed <= 0:
+		_finish_reveal()
+
+
+func _finish_reveal() -> void:
+	var move_focus := _reveal.has_focus()
+	_text.visible_characters = -1
+	_reveal.hide()
+	set_process(false)
+	if move_focus:
+		_focus_dialog()
+
+
+func _focus_dialog() -> void:
+	if not is_inside_tree() or not visible:
+		return
+	var target := _reveal if _reveal.visible else _first_choice
+	if is_instance_valid(target):
+		target.grab_focus()
 
 
 func start(p_npc: String, p_sprite: String) -> void:
@@ -97,8 +144,18 @@ func show_node(node: Dictionary) -> void:
 	var text := str(node.get(Loc.language, node.get("cs", "")))
 	if text.contains("{missing}"):
 		text = text.replace("{missing}", Knowledge.missing_text(Knowledge.boss_ready(str(node.get("boss", "r1_boss"))).missing))
+	_text.add_theme_font_size_override("font_size", Settings.dialogue_font_size)
 	_text.text = text
+	_scroll.scroll_vertical = 0
+	_revealed = 0.0
+	var animate := Settings.dialogue_speed > 0 and not text.is_empty()
+	_text.visible_characters = 0 if animate else -1
+	_reveal.text = Loc.t("ui.dialogue_reveal")
+	_reveal.visible = animate
+	set_process(animate)
+	_first_choice = null
 	for c in _choices.get_children():
+		c.hide()
 		c.queue_free()
 	var choices: Array = node.get("choices", [])
 	if choices.is_empty():
@@ -108,7 +165,9 @@ func show_node(node: Dictionary) -> void:
 		b.text = str(ch.get(Loc.language, ch.get("cs", "")))
 		b.pressed.connect(_choose.bind(ch))
 		_choices.add_child(b)
-	_choices.get_child(0).grab_focus.call_deferred()
+		if _first_choice == null:
+			_first_choice = b
+	_focus_dialog.call_deferred()
 
 
 func choose(index: int) -> void:
@@ -129,6 +188,7 @@ func _choose(ch: Dictionary) -> void:
 func close() -> void:
 	if visible:
 		visible = false
+		set_process(false)
 		get_tree().paused = false
 
 

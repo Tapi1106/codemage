@@ -32,6 +32,17 @@ func _init() -> void:
 	row.add_child(settings_panel)
 
 
+func _ready() -> void:
+	super()
+	resized.connect(_fit_panel)
+	_fit_panel()
+
+
+func _fit_panel() -> void:
+	var target := win_size.min(get_viewport_rect().size - Vector2(36, 36))
+	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
+
+
 func _on_open() -> void:
 	for c in _slots_box.get_children():
 		c.queue_free()

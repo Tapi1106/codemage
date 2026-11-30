@@ -26,6 +26,11 @@ ui.vsync,VSync,VSync
 ui.hack_time,Čas na hack,Hack time
 ui.font_size,Velikost písma editoru,Editor font size
 ui.contrast,Kontrastní téma,High contrast
+ui.dialogue_font_size,Velikost textu dialogů,Dialogue text size
+ui.dialogue_speed,Rychlost textu dialogů,Dialogue text speed
+ui.dialogue_instant,Okamžitě,Instant
+ui.dialogue_rate,%d znaků za sekundu,%d characters per second
+ui.dialogue_reveal,Zobrazit celý text,Show full text
 ui.interact_talk,[E] Mluvit,[E] Talk
 ui.interact_open,[E] Otevřít,[E] Open
 ui.interact_enter,[E] Vstoupit,[E] Enter

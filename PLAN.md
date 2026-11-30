@@ -568,6 +568,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Dokončeno (D-080–D-084): Soud Výjimek, Dílna Nástrojů (debugger, -Werror, CMake, doctest, mutační testy), Akademie Moderního C++, Finále 2 „Mistrovské dílo“ (Síň Mistrů) a Režim Mistra (generované výzvy, místní žebříček).
 
 ### M9 – Polish a vydání
+- Část 1 (D-086): velikost a rychlost textu dialogů, okamžité zobrazení a viditelný fokus tlačítek.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

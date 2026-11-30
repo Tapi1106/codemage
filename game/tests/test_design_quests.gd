@@ -190,3 +190,29 @@ func test_codex_entries_have_design_format() -> void:
 		assert_ne(str(e.example), "", e.id + " má příklad")
 	assert_string_contains(Loc.t(Codex.entry("overflow").text_key), "nedefinované chování")
 	assert_string_contains(Loc.t(Codex.entry("overflow").text_key), "unsigned")
+
+
+func test_dialogue_accessibility_options_and_skip() -> void:
+	var previous_speed := Settings.dialogue_speed
+	var previous_font := Settings.dialogue_font_size
+	Settings.dialogue_speed = 30
+	Settings.dialogue_font_size = 33
+	var dialog := DialogBox.new()
+	add_child_autofree(dialog)
+	dialog.show_node({"cs": "Příliš žluťoučký kůň", "en": "A line of dialogue"})
+	assert_eq(dialog._text.get_theme_font_size("font_size"), 33)
+	assert_eq(dialog._text.visible_characters, 0)
+	assert_true(dialog._reveal.visible)
+	dialog._process(0.1)
+	assert_eq(dialog._text.visible_characters, 3)
+	dialog._reveal.pressed.emit()
+	assert_eq(dialog._text.visible_characters, -1)
+	assert_false(dialog._reveal.visible)
+	Settings.dialogue_speed = 0
+	dialog.show_node({"cs": "Další replika", "en": "Another line"})
+	assert_eq(dialog._text.visible_characters, -1)
+	assert_eq(dialog._choices.get_children().filter(func(choice): return choice.visible).size(), 1)
+	dialog.close()
+	Settings.dialogue_speed = previous_speed
+	Settings.dialogue_font_size = previous_font
+	await get_tree().process_frame

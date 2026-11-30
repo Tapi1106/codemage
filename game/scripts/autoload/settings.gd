@@ -10,6 +10,8 @@ var vsync := true
 var language := "cs"
 var hack_time := 1.0          ## násobitel časového limitu hackování (0 = bez limitu)
 var editor_font_size := 22
+var dialogue_font_size := 22
+var dialogue_speed := 0       ## znaků za sekundu, 0 = okamžitě
 var high_contrast := false
 var difficulty := "ucen"       ## režim obtížnosti (data/balance/difficulty.json): ucen / kouzelnik / arcimag
 var playtest_log := false      ## lokální log pro playtest (DESIGN_ONBOARDING §12), nikam se neodesílá
@@ -47,6 +49,7 @@ func hack_points(base: int) -> int:
 func to_dict() -> Dictionary:
 	return {"music": music, "sfx": sfx, "fullscreen": fullscreen, "vsync": vsync, "language": language,
 		"hack_time": hack_time, "editor_font_size": editor_font_size, "high_contrast": high_contrast,
+		"dialogue_font_size": dialogue_font_size, "dialogue_speed": dialogue_speed,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path}
 
 
