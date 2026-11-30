@@ -110,3 +110,5 @@
 - D-085: titul Arcimág C++ dosažitelný – 19 nových šablon výzev nástěnky, doplněné pojmy u questů 2. dějství, test pokrytí Stromu Znalostí. GUT 248/248.
 
 - D-086 (M9): přístupnější dialogy s NPC, nastavení velikosti a rychlosti textu, tlačítko pro okamžité odhalení, viditelný fokus a rozložení menu při 1280×720. Přidán GUT test nastavení a přeskočení. cpplite 408/408. GUT 248 prošlo, jeden test nativního sanitizeru přeskočen (místní kompilátor ho nepodporuje).
+
+- D-087 (M9): alternativní písmo Atkinson Hyperlegible Mono, volitelná paleta syntaxe a kontrastní vzhled UI. Test GUT ověřuje změny bez opětovného otevření editoru. Ověřeno vykreslení nastavení při 1280×720. GUT: 249 úspěšných, jeden test nativního sanitizeru přeskočen.

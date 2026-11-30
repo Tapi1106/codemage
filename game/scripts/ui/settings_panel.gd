@@ -39,6 +39,8 @@ func _ready() -> void:
 	speed.select(maxi(0, speed.get_item_index(Settings.dialogue_speed)))
 	speed.item_selected.connect(func(i): Settings.dialogue_speed = speed.get_item_id(i); _apply())
 	_row("ui.dialogue_speed", speed)
+	_check("ui.readable_font", Settings.readable_font, func(v): Settings.readable_font = v)
+	_check("ui.colorblind_syntax", Settings.colorblind_syntax, func(v): Settings.colorblind_syntax = v)
 	_check("ui.contrast", Settings.high_contrast, func(v): Settings.high_contrast = v)
 	_compiler_row()
 

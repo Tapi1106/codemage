@@ -150,7 +150,6 @@ func _add_program_console(parent: VBoxContainer) -> void:
 	_program_console.add_child(label("Výstup (stdout)" if cs else "Output (stdout)"))
 	_program_output = TextEdit.new()
 	_program_output.editable = false
-	_program_output.add_theme_font_override("font", UiTheme.font())
 	_program_output.add_theme_color_override("font_readonly_color", UiTheme.TEXT)
 	_program_output.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_program_output.custom_minimum_size.y = 96

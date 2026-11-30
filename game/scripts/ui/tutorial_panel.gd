@@ -181,7 +181,6 @@ func show_predict(p: Dictionary) -> void:
 			code.text = str(o.code)
 			code.syntax_highlighter = CppHighlighter.new()
 			code.custom_minimum_size = Vector2(0, 120)
-			code.add_theme_font_override("font", UiTheme.font())
 			code.add_theme_font_size_override("font_size", 24)
 			v.add_child(code)
 		var b := Button.new()

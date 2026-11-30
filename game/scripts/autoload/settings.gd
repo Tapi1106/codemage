@@ -1,6 +1,8 @@
 extends Node
 ## Nastavení (user://settings.json): hlasitost, okno, jazyk, obtížnost hackování, přístupnost.
 
+signal appearance_changed
+
 const PATH := "user://settings.json"
 
 var music := 0.8
@@ -13,6 +15,9 @@ var editor_font_size := 22
 var dialogue_font_size := 22
 var dialogue_speed := 0       ## znaků za sekundu, 0 = okamžitě
 var high_contrast := false
+var readable_font := false
+var colorblind_syntax := false
+var _last_appearance: Array = []
 var difficulty := "ucen"       ## režim obtížnosti (data/balance/difficulty.json): ucen / kouzelnik / arcimag
 var playtest_log := false      ## lokální log pro playtest (DESIGN_ONBOARDING §12), nikam se neodesílá
 var compiler_path := ""        ## 2. dějství: zvolený kompilátor C++ (cesta); prázdné = první nalezený
@@ -33,6 +38,11 @@ func apply() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	if Loc.language != language:
 		Loc.set_language(language)
+	var appearance := [readable_font, colorblind_syntax, high_contrast, editor_font_size]
+	if appearance != _last_appearance:
+		_last_appearance = appearance
+		UiTheme.refresh_appearance()
+		appearance_changed.emit()
 
 
 ## Aktuální režim obtížnosti (DESIGN_ONBOARDING §6).
@@ -50,6 +60,7 @@ func to_dict() -> Dictionary:
 	return {"music": music, "sfx": sfx, "fullscreen": fullscreen, "vsync": vsync, "language": language,
 		"hack_time": hack_time, "editor_font_size": editor_font_size, "high_contrast": high_contrast,
 		"dialogue_font_size": dialogue_font_size, "dialogue_speed": dialogue_speed,
+		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path}
 
 

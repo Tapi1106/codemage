@@ -82,6 +82,7 @@ const GLOBAL_COMPLETIONS := [["wait(0.2)", "počkej (sekundy)", 1], ["rand(1, 6)
 
 
 func _ready() -> void:
+	theme = UiTheme.get_theme()
 	add_theme_constant_override("separation", 6)
 	_tools = HBoxContainer.new()
 	_tools.add_theme_constant_override("separation", 8)
@@ -114,8 +115,6 @@ func _ready() -> void:
 	editor.code_completion_prefixes = [".", ">", ":"]
 	editor.caret_blink = true
 	editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	editor.add_theme_font_override("font", UiTheme.font())
-	editor.add_theme_font_size_override("font_size", Settings.editor_font_size)
 	editor.text_changed.connect(_on_text_changed)
 	editor.code_completion_requested.connect(_on_completion_requested)
 	editor.gui_input.connect(_on_editor_input)

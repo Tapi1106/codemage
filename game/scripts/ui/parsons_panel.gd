@@ -136,7 +136,6 @@ func _line_button(text: String, in_answer: bool, index: int) -> Button:
 	b.in_answer = in_answer
 	b.owner_panel = self
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override("font", UiTheme.font())
 	b.add_theme_font_size_override("font_size", 22)
 	b.focus_mode = Control.FOCUS_NONE
 	if in_answer:

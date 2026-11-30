@@ -57,7 +57,6 @@ func _build_ui() -> void:
 	_editor.name = "Editor"
 	_editor.text = DEFAULT_CODE
 	_editor.syntax_highlighter = CppHighlighter.new()
-	_editor.add_theme_font_override("font", UiTheme.font())
 	_editor.add_theme_font_size_override("font_size", UiTheme.CODE_FONT_SIZE)
 	_editor.gutters_draw_line_numbers = true
 	_editor.indent_automatic = true

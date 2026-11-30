@@ -22,9 +22,14 @@ const CODE_FONT_SIZE := 22
 
 static var _theme: Theme
 static var _textures: Dictionary = {}
+static var _contrast_textures: Dictionary = {}
+static var _style_sources: Array[Array] = []
+static var _contrast_active := false
 
 
 static func font() -> Font:
+	if Settings.readable_font:
+		return load("res://assets/fonts/AtkinsonHyperlegibleMono.ttf")
 	var path := "res://assets/fonts/codemage_pixel.fnt"
 	if ResourceLoader.exists(path):
 		var f: FontFile = load(path)
@@ -48,7 +53,11 @@ static func ui_texture(texture_name: String, scale := PIXEL_SCALE) -> Texture2D:
 
 static func nine(texture_name: String, content := 14, margin := 12) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
-	s.texture = ui_texture(texture_name)
+	var original := ui_texture(texture_name)
+	s.texture = _contrast_texture(texture_name, original) if Settings.high_contrast else original
+	if _style_sources.size() % 128 == 127:
+		_style_sources = _style_sources.filter(func(source): return source[0].get_ref() != null)
+	_style_sources.append([weakref(s), texture_name, original])
 	var m := margin * PIXEL_SCALE
 	s.texture_margin_left = m
 	s.texture_margin_top = m
@@ -58,6 +67,47 @@ static func nine(texture_name: String, content := 14, margin := 12) -> StyleBoxT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(content)
 	return s
+
+
+static func _contrast_texture(key: String, original: Texture2D) -> Texture2D:
+	if not _contrast_textures.has(key):
+		var paper := key == "parchment"
+		var fill := Color("#fff7df") if paper else Color("#111111")
+		if key == "button_hover" or key == "button_pressed":
+			fill = Color("#383838")
+		if key == "button_disabled":
+			fill = Color("#252525")
+		var image := Image.create(original.get_width(), original.get_height(), false, Image.FORMAT_RGBA8)
+		image.fill(Color("#332416") if paper else Color("#ececec"))
+		image.fill_rect(Rect2i(3, 3, image.get_width() - 6, image.get_height() - 6), fill)
+		_contrast_textures[key] = ImageTexture.create_from_image(image)
+	return _contrast_textures[key]
+
+
+static func refresh_appearance() -> void:
+	if _theme:
+		var family := font()
+		_theme.default_font = family
+		_theme.set_font("font", "CodeEdit", family)
+		_theme.set_font("normal_font", "RichTextLabel", family)
+		_theme.set_font_size("font_size", "CodeEdit", Settings.editor_font_size)
+		var contrast := Settings.high_contrast
+		_theme.set_color("font_color", "CodeEdit", Color.WHITE if contrast else Color("#e8e2d0"))
+		_theme.set_color("line_number_color", "CodeEdit", Color("#bcbcbc") if contrast else Color("#6a5f78"))
+		_theme.set_color("selection_color", "CodeEdit", Color("#274673") if contrast else Color("#4a3a5a"))
+		if _contrast_active != contrast:
+			var page := _theme.get_stylebox("normal", "CodeEdit") as StyleBoxFlat
+			page.bg_color = Color.BLACK if contrast else Color("#14111c")
+			page.border_color = Color.WHITE if contrast else Color("#2a2233")
+	var live_styles: Array[Array] = []
+	for source in _style_sources:
+		var box := (source[0] as WeakRef).get_ref() as StyleBoxTexture
+		if box:
+			live_styles.append(source)
+			if _contrast_active != Settings.high_contrast:
+				box.texture = _contrast_texture(source[1], source[2]) if Settings.high_contrast else source[2]
+	_style_sources = live_styles
+	_contrast_active = Settings.high_contrast
 
 
 static func parchment_style() -> StyleBoxTexture:
@@ -134,6 +184,8 @@ static func get_theme() -> Theme:
 	bar_bg.set_content_margin_all(0)
 	t.set_stylebox("background", "ProgressBar", bar_bg)
 	_theme = t
+	_contrast_active = not Settings.high_contrast
+	refresh_appearance()
 	return t
 
 

@@ -653,3 +653,7 @@ PLAN §3 přepsán.
 ## D-086 – M9 část 1: velikost a rychlost textu dialogů · 2026-11-30 · přijato
 - Dialogy s NPC mají velikost písma 22 nebo 33 px a rychlost okamžitě, 30 nebo 60 znaků za sekundu. Výchozí je stávající okamžité zobrazení. Nastavení se ukládá do `user://settings.json`.
 - Odkrývání lze dokončit tlačítkem „Zobrazit celý text“, na něž při postupném zobrazení míří počáteční fokus. Dlouhé repliky lze posouvat. Tlačítka mají viditelný fokus a rozložení dialogu a menu se přizpůsobuje výchozímu oknu 1280×720.
+
+## D-087 – M9: alternativní písmo, paleta syntaxe a kontrast · 2026-11-30 · přijato
+- Nastavení vzhledu platí i pro otevřené UI. Čitelná varianta používá Atkinson Hyperlegible Mono Regular od Braille Institute s přiloženou licencí OFL. Písmo je monospace, aby v editoru drželo sloupce a odsazení. [Zdroj písma](https://github.com/googlefonts/atkinson-hyperlegible-next-mono/tree/154d50362016cc3e873eb21d242cd0772384c8f9).
+- Paleta syntaxe rozlišuje klíčová slova a typy oranžovou a modrou. Kontrastní téma mění texturovaná pozadí na jednolité plochy, zesvětluje čísla řádků a mění pozadí a výběr editoru.

@@ -169,3 +169,28 @@ func test_grimoire_export() -> void:
 	var path := GrimoireExport.export_files()
 	assert_ne(path, "")
 	assert_true(FileAccess.file_exists("user://export/codemage_api.hpp"))
+
+
+func test_appearance_settings_update_open_editor() -> void:
+	var previous := Settings.to_dict()
+	var editor := CodePanel.new()
+	add_child_autofree(editor)
+	var syntax := editor.editor.syntax_highlighter as CppHighlighter
+	var parchment := UiTheme.parchment_style()
+	var original := parchment.texture
+	Settings.readable_font = true
+	Settings.colorblind_syntax = true
+	Settings.high_contrast = true
+	Settings.editor_font_size = 33
+	Settings.apply()
+	await get_tree().process_frame
+	assert_eq(editor.editor.get_theme_font("font").get_font_name(), "Atkinson Hyperlegible Mono")
+	assert_eq(editor.editor.get_theme_font_size("font_size"), 33)
+	assert_eq(syntax.get_keyword_color("return"), Color("#ffb55a"))
+	assert_eq(syntax.get_keyword_color("int"), Color("#78c8ff"))
+	assert_eq(editor.editor.get_theme_color("font_color"), Color.WHITE)
+	assert_ne(parchment.texture, original)
+	for key in ["readable_font", "colorblind_syntax", "high_contrast", "editor_font_size"]:
+		Settings.set(key, previous[key])
+	Settings.apply()
+	assert_eq(parchment.texture, original)
