@@ -19,15 +19,15 @@
         "en": "Waking up in the tower"
       },
       "ada": {
-        "cs": "Konečně ses probral, učni! Já jsem Ada a naučím tě Jazyk Stvoření. Pojď ke mně před dveře věže – chodíš klávesami W A S D.",
-        "en": "Finally awake, apprentice! I am Ada and I will teach you the Language of Creation. Come to me in front of the tower door – walk with W A S D."
+        "cs": "Konečně ses probral, učni! Já jsem Ada a naučím tě Jazyk Stvoření. Pojď ke mně před dveře věže – chodíš klávesami {key:move_up} {key:move_left} {key:move_down} {key:move_right}.",
+        "en": "Finally awake, apprentice! I am Ada and I will teach you the Language of Creation. Come to me in front of the tower door – walk with {key:move_up} {key:move_left} {key:move_down} {key:move_right}."
       },
       "goal": {
-        "cs": "Dojdi k mistryni Adě (W A S D).",
-        "en": "Walk to mistress Ada (W A S D)."
+        "cs": "Dojdi k mistryni Adě ({key:move_up} {key:move_left} {key:move_down} {key:move_right}).",
+        "en": "Walk to mistress Ada ({key:move_up} {key:move_left} {key:move_down} {key:move_right})."
       },
       "help": {
-        "cs": "Ada stojí přímo před dveřmi věže, pod zlatým světlem. Drž S a pak D.",
+        "cs": "Ada stojí přímo před dveřmi věže, pod zlatým světlem. Drž {key:move_down} a pak {key:move_right}.",
         "en": "Ada stands right in front of the tower door, under the golden light."
       },
       "done": {
@@ -60,16 +60,16 @@
         "en": "The first scroll"
       },
       "ada": {
-        "cs": "Tohle je kouzlo. Je to jen text – návod, co má magie udělat. Postav se na zlatou značku čelem k terči a stiskni 1.",
-        "en": "This is a spell. It is just text – instructions for the magic. Stand on the golden mark facing the target and press 1."
+        "cs": "Tohle je kouzlo. Je to jen text – návod, co má magie udělat. Postav se na zlatou značku čelem k terči a stiskni {key:cast_1}.",
+        "en": "This is a spell. It is just text – instructions for the magic. Stand on the golden mark facing the target and press {key:cast_1}."
       },
       "goal": {
-        "cs": "Zasáhni terč kouzlem (klávesa 1).",
-        "en": "Hit the target with the spell (key 1)."
+        "cs": "Zasáhni terč kouzlem (klávesa {key:cast_1}).",
+        "en": "Hit the target with the spell (key {key:cast_1})."
       },
       "help": {
-        "cs": "Stoupni si na zlatou značku a dívej se dolů na terč (klávesa S). Pak stiskni 1.",
-        "en": "Stand on the golden mark, face the target (S), press 1."
+        "cs": "Stoupni si na zlatou značku a dívej se dolů na terč (klávesa {key:move_down}). Pak stiskni {key:cast_1}.",
+        "en": "Stand on the golden mark, face the target ({key:move_down}), press {key:cast_1}."
       },
       "done": {
         "cs": "Zásah! Kouzlo udělalo přesně to, co je v něm napsané.",
@@ -113,15 +113,15 @@
         "en": "What if you change the number?"
       },
       "ada": {
-        "cs": "Otevřela jsem ti grimoár (Tab). Číslo 3 je síla kouzla – v zlatém okénku ho přepiš na 10. Pak ulož (Ctrl+S), zavři (Esc) a sešli.",
-        "en": "I opened your grimoire (Tab). The number 3 is the power – change it to 10 in the golden box. Save (Ctrl+S), close (Esc) and cast."
+        "cs": "Otevřela jsem ti grimoár ({key:open_editor}). Číslo 3 je síla kouzla – v zlatém okénku ho přepiš na 10. Pak ulož (Ctrl+S), zavři (Esc) a sešli.",
+        "en": "I opened your grimoire ({key:open_editor}). The number 3 is the power – change it to 10 in the golden box. Save (Ctrl+S), close (Esc) and cast."
       },
       "goal": {
         "cs": "Sešli kouzlo se silou aspoň 8.",
         "en": "Cast the spell with power at least 8."
       },
       "help": {
-        "cs": "V grimoáru jde upravit jen číslo v zlatém rámečku. Smaž 3, napiš 10, Ctrl+S, Esc, pak 1.",
+        "cs": "V grimoáru jde upravit jen číslo v zlatém rámečku. Smaž 3, napiš 10, Ctrl+S, Esc, pak {key:cast_1}.",
         "en": "Only the number in the golden box can be edited."
       },
       "show": {
@@ -501,12 +501,12 @@
         "en": "Three slimes appeared by the stream! Your spell is in slot 1. Use it."
       },
       "goal": {
-        "cs": "Poraz tři slizy u potoka (klávesa 1).",
-        "en": "Defeat the three slimes by the stream (key 1)."
+        "cs": "Poraz tři slizy u potoka (klávesa {key:cast_1}).",
+        "en": "Defeat the three slimes by the stream (key {key:cast_1})."
       },
       "help": {
-        "cs": "Otoč se ke slizovi a stiskni 1. Kouzlo letí tam, kam se díváš. Když dojde mana, chvíli počkej.",
-        "en": "Face a slime and press 1. Wait for mana if you run out."
+        "cs": "Otoč se ke slizovi a stiskni {key:cast_1}. Kouzlo letí tam, kam se díváš. Když dojde mana, chvíli počkej.",
+        "en": "Face a slime and press {key:cast_1}. Wait for mana if you run out."
       },
       "done": {
         "cs": "Vyhrál jsi svůj první souboj. Kód, který jsi napsal, tě ochránil.",
@@ -605,8 +605,8 @@
         "en": "At the Altar of Self you decide what kind of mage you'll be. Split your first 10 points – just assign numbers."
       },
       "goal": {
-        "cs": "U Oltáře Sebe (E) ulož svůj build.",
-        "en": "Save your build at the Altar of Self (E)."
+        "cs": "U Oltáře Sebe ({key:interact}) ulož svůj build.",
+        "en": "Save your build at the Altar of Self ({key:interact})."
       },
       "help": {
         "cs": "Oltář je vpravo od věže, svítí fialově. Změň čísla u s.hp, s.speed… a klikni „Vtělit build“.",
@@ -648,8 +648,8 @@
         "en": "Follow the road south to the Village of Variables."
       },
       "help": {
-        "cs": "Cesta vede přes most dolů k bráně. Stiskni E u brány.",
-        "en": "The road leads over the bridge to the gate. Press E."
+        "cs": "Cesta vede přes most dolů k bráně. Stiskni {key:interact} u brány.",
+        "en": "The road leads over the bridge to the gate. Press {key:interact}."
       },
       "done": {
         "cs": "Hodně štěstí, učni.",

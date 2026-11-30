@@ -17,6 +17,7 @@ var dialogue_speed := 0       ## znaků za sekundu, 0 = okamžitě
 var high_contrast := false
 var readable_font := false
 var colorblind_syntax := false
+var keyboard_overrides: Dictionary = {}
 var _last_appearance: Array = []
 var difficulty := "ucen"       ## režim obtížnosti (data/balance/difficulty.json): ucen / kouzelnik / arcimag
 var playtest_log := false      ## lokální log pro playtest (DESIGN_ONBOARDING §12), nikam se neodesílá
@@ -36,6 +37,7 @@ func apply() -> void:
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	Controls.apply_keyboard_overrides(keyboard_overrides)
 	if Loc.language != language:
 		Loc.set_language(language)
 	var appearance := [readable_font, colorblind_syntax, high_contrast, editor_font_size]
@@ -60,7 +62,7 @@ func to_dict() -> Dictionary:
 	return {"music": music, "sfx": sfx, "fullscreen": fullscreen, "vsync": vsync, "language": language,
 		"hack_time": hack_time, "editor_font_size": editor_font_size, "high_contrast": high_contrast,
 		"dialogue_font_size": dialogue_font_size, "dialogue_speed": dialogue_speed,
-		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax,
+		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax, "keyboard_overrides": keyboard_overrides,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path}
 
 
@@ -76,5 +78,5 @@ func load_settings() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for k in d:
-		if k in to_dict():
+		if k in to_dict() and (k != "keyboard_overrides" or d[k] is Dictionary):
 			set(k, d[k])

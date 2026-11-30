@@ -51,7 +51,8 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-086:** M9 zahájeno. Dialogy s NPC mají volbu velikosti písma, volitelné postupné odkrývání a přeskočení odkrývání. Tlačítka ukazují fokus klávesnice. Rozložení ověřeno při 1280×720.
 - **D-087:** Přístupnost editoru a UI: alternativní písmo Atkinson Hyperlegible Mono, paleta syntaxe pro barvoslepé a funkční kontrastní motiv. Nastavení se ihned projeví i v otevřeném editoru.
 - **D-088:** Vývojový export Windows a Linux x86_64, nabídka O hře a licence. Exporty obsahují CSV lokalizaci a data druhého dějství včetně `data/compiler/doctest.h` a `data/master`. Oba systémy ověřeny headless.
-- **Další krok:** M9 – vyladit zvuk/hudbu, vyvážení, výkon a ovládání. Zbývá ruční playtest, finální balení pro hráče, návod a vydání. Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru.
+- **D-089:** hlavní klávesy lze měnit v menu i pauze. Prolog a HUD používají aktuální klávesy. Gamepad má přístup k inventáři a znalostem a lze jím zavřít běžná herní okna. Ověřeno simulovaným vstupem.
+- **Další krok:** M9 – vyladit zvuk/hudbu, vyvážení a výkon. Zbývá ruční playtest, finální balení pro hráče, návod a vydání. Otevřené: familiárové (§3.6), sprity bossů, `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v editoru.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
 ## Hotovo
@@ -95,6 +96,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Ruční playtest DESIGN změn (vyvážení je ověřené jen simulací), krokování kódu (režim ladění) – M8
 - Velký rituál zatím nemá v Regionu 1 jak se odemknout (příznak `grand_ritual` dá až pozdější region)
 - Ruční odehrání člověkem (playtest), poslech hudby
-- Přemapování kláves v UI (akce jsou v `Controls`, uživatelské přemapování zatím ne), kontrastní téma (jen přepínač)
 - Helma `onSpellIncoming`, sety předmětů, minimapa/mapa regionů (PLAN §8)
-- Gamepad
+- Ruční ověření fyzického gamepadu

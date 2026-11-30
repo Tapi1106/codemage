@@ -1,6 +1,10 @@
 extends Node
 ## Registrace herních akcí (klávesnice + myš + gamepad). Přemapování se ukládá v nastavení (M6).
 
+signal keyboard_changed
+
+var _keyboard_overrides: Dictionary = {}
+
 const DEFAULT_BINDINGS := {
 	"move_left": [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
@@ -36,6 +40,8 @@ const PAD_BUTTONS := {
 	"pause": [JOY_BUTTON_START],
 	"toggle_map": [JOY_BUTTON_DPAD_UP],
 	"quest_log": [JOY_BUTTON_DPAD_DOWN],
+	"inventory": [JOY_BUTTON_LEFT_STICK],
+	"knowledge": [JOY_BUTTON_RIGHT_STICK],
 }
 
 const PAD_AXES := {
@@ -70,3 +76,55 @@ static func register_defaults() -> void:
 			jm.axis = PAD_AXES[action][0]
 			jm.axis_value = PAD_AXES[action][1]
 			InputMap.action_add_event(action, jm)
+
+
+## První klávesa je měnitelná, další výchozí klávesy slouží jako alternativy.
+func keyboard_keys(action: String) -> Array:
+	var defaults: Array = DEFAULT_BINDINGS.get(action, [])
+	if defaults.is_empty():
+		return []
+	var keys := [int(_keyboard_overrides.get(action, defaults[0]))]
+	for key in defaults.slice(1):
+		if key not in keys:
+			keys.append(key)
+	return keys
+
+
+func key_caption(action: String) -> String:
+	var keys := keyboard_keys(action)
+	if keys.is_empty():
+		return ""
+	var physical: int = keys[0]
+	var layout := physical
+	if DisplayServer.get_name() != "headless":
+		layout = DisplayServer.keyboard_get_keycode_from_physical(physical)
+	return OS.get_keycode_string(physical if layout == KEY_NONE else layout)
+
+
+func conflicting_action(action: String, key: int) -> String:
+	for other in DEFAULT_BINDINGS:
+		if other != action and key in keyboard_keys(other):
+			return other
+	return ""
+
+
+func apply_keyboard_overrides(values: Dictionary) -> void:
+	var cleaned := {}
+	for action in DEFAULT_BINDINGS:
+		var value = values.get(action)
+		if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or int(value) <= KEY_NONE or int(value) == KEY_ESCAPE:
+			continue
+		cleaned[action] = int(value)
+	if cleaned == _keyboard_overrides:
+		return
+	_keyboard_overrides = cleaned
+	for action in DEFAULT_BINDINGS:
+		Input.action_release(action)
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				InputMap.action_erase_event(action, event)
+		for key in keyboard_keys(action):
+			var event := InputEventKey.new()
+			event.physical_keycode = key
+			InputMap.action_add_event(action, event)
+	keyboard_changed.emit()

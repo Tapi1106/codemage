@@ -38,9 +38,13 @@ func _ready() -> void:
 
 
 func txt(d) -> String:
-	if typeof(d) == TYPE_DICTIONARY:
-		return str(d.get(Loc.language, d.get("cs", "")))
-	return str(d)
+	var text := str(d.get(Loc.language, d.get("cs", ""))) if d is Dictionary else str(d)
+	if "{key:" in text:
+		for action in Controls.DEFAULT_BINDINGS:
+			var placeholder := "{key:%s}" % action
+			if placeholder in text:
+				text = text.replace(placeholder, Controls.key_caption(action))
+	return text
 
 
 func current() -> Dictionary:

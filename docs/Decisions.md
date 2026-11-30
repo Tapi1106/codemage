@@ -663,3 +663,7 @@ PLAN §3 přepsán.
 - Lokalizační CSV jsou importované jako Keep File, protože je `Loc` čte přímo. Filter zahrnuje neimportovaná data, především mapy, projekty úkolů s `doctest.h` a mistrovské výzvy.
 - V hlavním menu je O hře. Ke složkám exportu se přikládají licence CodeMage, písma, Godotu a godot-cpp a oznámení o třetích stranách v enginu. [Licenční podklady Godotu](https://github.com/godotengine/godot/tree/ed1daf0bf).
 - Headless režim nepřehrává zvuk. Tím se odstraní ukončovací hlášky přehrávače při krátkých kontrolních bězích.
+
+## D-089 – M9: přemapování hlavních kláves a gamepad · 2026-11-30 · přijato
+- Ovládání v hlavním menu a pauze mění první klávesu aktivních akcí. Nastavení je v `user://settings.json` a lze ho vrátit k výchozímu. Alternativní klávesy a mapování gamepadu zůstávají. Rozhraní upozorní na konflikt a Escape zůstává pro zavírání.
+- HUD a prolog zobrazují aktuální klávesu. Tlačítka páček gamepadu otevírají inventář a Strom Znalostí. Start ovládá pauzu a zavírání běžných herních oken. Fyzický gamepad čeká na ruční ověření.

@@ -96,13 +96,29 @@ func _ready() -> void:
 	add_child(_log)
 
 	var hint := Label.new()
-	hint.text = "Tab grimoár  1-4 kouzla  Shift úskok  F hack  Q/R kamera"
+	var refresh_hint := func(): hint.text = _keyboard_hint()
+	refresh_hint.call()
+	Controls.keyboard_changed.connect(refresh_hint)
 	hint.add_theme_color_override("font_color", UiTheme.DIM)
-	place(hint, Control.PRESET_TOP_RIGHT, Vector2(-600, 108), Vector2(580, 26))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(hint)
+	var fit_hint := func():
+		var width := minf(900.0, get_viewport_rect().size.x - 28.0)
+		place(hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, 108), Vector2(width, 26))
+	resized.connect(fit_hint)
+	fit_hint.call()
 	GameState.grimoire_changed.connect(func(_s): _refresh_slots())
 	_refresh_slots()
+
+
+func _keyboard_hint() -> String:
+	var spell_keys: PackedStringArray = []
+	for i in range(1, 5):
+		spell_keys.append(Controls.key_caption("cast_%d" % i))
+	var labels := "%s grimoár  %s kouzla  %s úskok  %s hack  %s/%s kamera" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s hack  %s/%s camera"
+	return labels % [Controls.key_caption("open_editor"), "/".join(spell_keys), Controls.key_caption("dash"),
+		Controls.key_caption("hack"), Controls.key_caption("camera_left"), Controls.key_caption("camera_right")]
 
 
 ## Umístí prvek ke kotvě (offsety relativně ke kotvě).
@@ -216,7 +232,7 @@ func set_prompt(text: String) -> void:
 		_prompt.add_theme_font_size_override("font_size", 33)
 		place(_prompt, Control.PRESET_CENTER_BOTTOM, Vector2(-300, -260), Vector2(600, 40))
 		add_child(_prompt)
-	_prompt.text = text
+	_prompt.text = text.replace("[E]", "[%s]" % Controls.key_caption("interact"))
 
 
 func console_text() -> String:

@@ -17,6 +17,7 @@ func _init() -> void:
 	left.custom_minimum_size = Vector2(360, 0)
 	row.add_child(left)
 	for b in [["ui.resume", close], ["ui.settings", func(): settings_panel.visible = not settings_panel.visible],
+			["ui.keyboard", func(): KeyboardSettings.open_from(self)],
 			["ui.quit", func(): close(); get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")]]:
 		var btn := Button.new()
 		btn.text = Loc.t(b[0])

@@ -45,6 +45,7 @@ func _ready() -> void:
 	_button(col, Loc.t("ui.settings"), func(): _settings.visible = not _settings.visible)
 	var footer := HBoxContainer.new()
 	col.add_child(footer)
+	_button(footer, Loc.t("ui.keyboard"), func(): KeyboardSettings.open_from(self)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(footer, Loc.t("ui.credits"), _show_credits).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(footer, Loc.t("ui.quit"), func(): get_tree().quit()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings = SettingsPanel.new()

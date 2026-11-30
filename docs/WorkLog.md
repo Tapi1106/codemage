@@ -114,3 +114,5 @@
 - D-087 (M9): alternativní písmo Atkinson Hyperlegible Mono, volitelná paleta syntaxe a kontrastní vzhled UI. Test GUT ověřuje změny bez opětovného otevření editoru. Ověřeno vykreslení nastavení při 1280×720. GUT: 249 úspěšných, jeden test nativního sanitizeru přeskočen.
 
 - D-088 (M9): vývojové exporty pro Windows i Linux a nabídka O hře. První export odhalil, že Godot převedl lokalizační CSV na vlastní zdroje. Nastaven režim Keep File a ověřena přítomnost CSV, hlavičky doctest i mistrovských výzev. Ověřen start Windows exportu a start Linux exportu v dočasném kontejneru. Přiloženy licence. GUT: 249 úspěšných, jeden test nativního sanitizeru přeskočen.
+
+- D-089 (M9): přemapování kláves, podpora Start při zavírání oken a aktuální klávesy v HUD a prologu. Ověřeno zadání nové klávesy v grafickém okně 1280×720 a dva cílené GUT testy včetně simulovaného tlačítka Start.

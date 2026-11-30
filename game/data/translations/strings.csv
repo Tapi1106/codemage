@@ -28,6 +28,11 @@ ui.font_size,Velikost písma editoru,Editor font size
 ui.contrast,Kontrastní téma,High contrast
 ui.readable_font,Čitelné písmo,Readable font
 ui.colorblind_syntax,Syntaxe pro barvoslepé,Colorblind syntax palette
+ui.keyboard,Ovládání,Controls
+ui.keyboard_help,Vyber akci a stiskni novou klávesu. Esc zůstává pro zavírání.,Choose an action and press a new key. Esc still closes menus.
+ui.keyboard_press,Stiskni novou klávesu pro %s.,Press a new key for %s.
+ui.keyboard_conflict,Tato klávesa už ovládá %s.,This key already controls %s.
+ui.keyboard_reset,Obnovit výchozí klávesy,Reset keys
 ui.credits,O hře,Credits
 ui.credits_close,Zavřít,Close
 ui.credits_text,"CodeMage — Tapi1106 a přispěvatelé\n\nGodot Engine • godot-cpp • doctest\nČitelné písmo: Atkinson Hyperlegible Mono\n\nLicence jsou přiložené k balíku hry.","CodeMage — Tapi1106 and contributors\n\nGodot Engine • godot-cpp • doctest\nReadable font: Atkinson Hyperlegible Mono\n\nLicense notices accompany the game package."
