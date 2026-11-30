@@ -573,6 +573,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 3 (D-088): ověřené vývojové exporty pro Windows a Linux, titulky a licenční oznámení.
 - Část 4 (D-089): přemapování hlavních kláves, aktuální klávesy v HUD a prologu a doplnění akcí gamepadu.
 - Část 5 (D-090): vlastní vzhled všech bossů prvního dějství a nové hudební smyčky pro hory, kovárnu, dílnu a radu.
+- Část 6 (D-091): přidávání zdrojových a hlavičkových souborů v editoru druhého dějství.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

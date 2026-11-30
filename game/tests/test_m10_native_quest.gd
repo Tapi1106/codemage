@@ -81,6 +81,28 @@ func test_quest_editor_file_tabs() -> void:
 	assert_true(ed.code_panel.compile_now().ok, "herní interpret skutečné C++ nekontroluje")
 
 
+func test_quest_editor_adds_native_files() -> void:
+	var ed := QuestEditor.new()
+	add_child_autofree(ed)
+	await wait_process_frames(1)
+	var q := QUEST.duplicate(true)
+	q.bundled = ["doctest.h"]
+	ed._open(q, "Test", "", "int main() {}\n")
+	for name in ["MAIN.cpp", "doctest.h", "../part.cpp", "CON.h", "part.txt"]:
+		ed._submit_new_file(name)
+	assert_eq(CompilerBackend.split_files(ed.current_code()), {"main.cpp": "int main() {}\n"})
+	ed._submit_new_file("part.cpp")
+	ed.code_panel.set_code("int part() { return 42; }\n")
+	ed._submit_new_file("part.h")
+	ed.code_panel.set_code("int part();\n")
+	assert_eq(CompilerBackend.split_files(ed.current_code()), {
+		"main.cpp": "int main() {}\n", "part.cpp": "int part() { return 42; }\n", "part.h": "int part();\n",
+	})
+	ed._open(q, "Test", "", ed.current_code())
+	assert_true(ed.select_file("part.cpp"))
+	assert_eq(ed.code_panel.get_code(), "int part() { return 42; }\n")
+
+
 func after_all() -> void:
 	CompilerBackend.ci_cleanup()   # viz test_m10_compiler.gd
 

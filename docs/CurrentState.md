@@ -53,6 +53,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-088:** Vývojový export Windows a Linux x86_64, nabídka O hře a licence. Exporty obsahují CSV lokalizaci a data druhého dějství včetně `data/compiler/doctest.h` a `data/master`. Oba systémy ověřeny headless.
 - **D-089:** hlavní klávesy lze měnit v menu i pauze. Prolog a HUD používají aktuální klávesy. Gamepad má přístup k inventáři a znalostem a lze jím zavřít běžná herní okna. Ověřeno simulovaným vstupem.
 - **D-090:** Všech devět bossů prvního dějství má vlastní animované sprity. Nové hudební smyčky pro hory, kovárnu s dílnou a síň rady.
+- **D-091:** Nativní editor umožňuje přidat `.cpp`, `.h` a `.hpp`, přepínat záložky a znovu otevřít přidané soubory společně s projektem.
 - **Další krok:** M9 – ověřit hudbu, přístupnost, ovládání, obtížnost a výkon při hraní. Otevřené položky jsou níže. Finální balení pro hráče, návod a vydání navážou po dokončení hry.
 - Začni `AGENTS.md`; nastavení Windows v `docs/SETUP_WINDOWS.md` (knihovnu stáhne `tools/fetch_gdextension.ps1`).
 
@@ -99,4 +100,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Helma `onSpellIncoming`, sety předmětů, minimapa/mapa regionů (PLAN §8)
 - Ruční ověření fyzického gamepadu
-- Familiárové (§3.6), `std::set/map` z rozsahu v cpplite (členské šablony), přidávání souborů v nativním editoru.
+- Familiárové (§3.6), `std::set/map` z rozsahu v cpplite (členské šablony).

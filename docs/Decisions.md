@@ -671,3 +671,6 @@ PLAN §3 přepsán.
 ## D-090 – M9: vizuální rozlišení bossů a hudba lokací · 2026-11-30 · přijato
 - První boss si ponechává vzhled Strážce. Ostatních osm bossů prvního dějství dostává vlastní animovaný sprite odvozený od námětu souboje, generovaný v původním pixelovém stylu hry.
 - Hory a síň rady mají vlastní hudební smyčku. Kovárna Paměti a Dílna Nástrojů sdílejí motiv dílny. Všechny smyčky jsou generované stávajícím nástrojem projektu.
+
+## D-091 – M9: přidávání souborů v nativním editoru · 2026-11-30 · přijato
+- Editor druhého dějství dovoluje v projektu přidat soubory `.cpp`, `.h` a `.hpp`. Používá se stávající formát projektu. Zadání vyžaduje jedinečný název použitelný na Windows i Linuxu a chrání názvy souborů dodávaných zadáním.

@@ -31,6 +31,8 @@ var qdef: Dictionary = {}
 var on_solved: Callable
 var last_result: Dictionary = {}
 var _file_tabs: TabBar             ## 2. dějství: soubory projektu (main.cpp, .h, .cpp)
+var _native_file_row: HBoxContainer
+var _new_file_name: LineEdit
 var _native_files: Dictionary = {}
 var _native_current := ""
 var _build_thread: Thread          ## překlad skutečným kompilátorem běží mimo hlavní vlákno (hra nezamrzne)
@@ -53,11 +55,30 @@ func _init() -> void:
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(left)
+	_native_file_row = HBoxContainer.new()
+	_native_file_row.hide()
+	left.add_child(_native_file_row)
 	_file_tabs = TabBar.new()
+	_file_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_file_tabs.name = "FileTabs"
-	_file_tabs.visible = false
 	_file_tabs.tab_changed.connect(_on_file_tab)
-	left.add_child(_file_tabs)
+	_native_file_row.add_child(_file_tabs)
+	_new_file_name = LineEdit.new()
+	_new_file_name.placeholder_text = "dil.cpp"
+	_new_file_name.max_length = 64
+	_new_file_name.hide()
+	_new_file_name.text_submitted.connect(_submit_new_file)
+	_native_file_row.add_child(_new_file_name)
+	var add_file := Button.new()
+	add_file.text = "Přidat soubor" if Loc.language == "cs" else "Add file"
+	add_file.pressed.connect(func():
+		if _new_file_name.visible:
+			_submit_new_file(_new_file_name.text)
+		else:
+			_new_file_name.show()
+			_new_file_name.grab_focus()
+	)
+	_native_file_row.add_child(add_file)
 	code_panel = CodePanel.new()
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.trace_provider = _quest_trace
@@ -285,13 +306,13 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 					code_panel.locked_lines.append(i)
 		code_panel.native = q.type == "native"
 		code_panel.palette_enabled = not code_panel.native   # dílky 1. dějství (print, výstřel) do skutečného C++ nepatří
-		_file_tabs.visible = code_panel.native
 		if code_panel.native:
 			_open_native_files(code)
 		else:
 			code_panel.set_code(code)
 		code_panel.set_variables_visible(q.type not in ["hack", "program", "native"])
 		code_panel.refresh_palette()
+	_native_file_row.visible = q.type == "native"
 	_results.text = "[color=#6b3a2e]%s[/color]" % ("Spusť testy – každý řádek je jeden testovací případ. Skryté testy uvidíš jen jako číslo." if Loc.language == "cs" else "Run the tests – each row is one test case. Hidden tests show only as a number.")
 	_turn_in.disabled = true
 	_refresh_hints()
@@ -304,6 +325,10 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 
 ## 2. dějství: projekt z více souborů – záložka na soubor, editor ukazuje vybraný soubor.
 func _open_native_files(code: String) -> void:
+	_new_file_name.hide()
+	_new_file_name.clear()
+	_new_file_name.tooltip_text = ""
+	_new_file_name.placeholder_text = "dil.cpp" if Loc.language == "cs" else "part.cpp"
 	_native_files = {}   # přidání záložek vyvolá tab_changed – bez souborů ho _on_file_tab ignoruje
 	_file_tabs.clear_tabs()
 	var files := CompilerBackend.split_files(code)
@@ -313,6 +338,25 @@ func _open_native_files(code: String) -> void:
 	_native_current = str(files.keys()[0])
 	_file_tabs.current_tab = 0
 	code_panel.set_code(str(_native_files[_native_current]))
+
+
+func _submit_new_file(value: String) -> void:
+	var name := value.strip_edges()
+	var pattern := RegEx.create_from_string("^[A-Za-z_][A-Za-z0-9_-]*\\.(cpp|h|hpp)$")
+	var taken := _native_files.keys() + Array(qdef.get("bundled", []))
+	var reserved := RegEx.create_from_string("^(con|prn|aux|nul|com[1-9]|lpt[1-9])\\.")
+	if not pattern.search(name) or reserved.search(name.to_lower()) or taken.any(func(file): return str(file).to_lower() == name.to_lower()):
+		_new_file_name.tooltip_text = "Zadej jedinečný název, např. dil.cpp nebo dil.h." if Loc.language == "cs" else "Enter a unique name, such as part.cpp or part.h."
+		_new_file_name.placeholder_text = "Neplatný název" if Loc.language == "cs" else "Invalid name"
+		_new_file_name.clear()
+		_new_file_name.grab_focus()
+		return
+	_native_files[name] = ""
+	_file_tabs.add_tab(name)
+	select_file(name)
+	_new_file_name.clear()
+	_new_file_name.hide()
+	code_panel.editor.grab_focus()
 
 
 func _on_file_tab(index: int) -> void:
