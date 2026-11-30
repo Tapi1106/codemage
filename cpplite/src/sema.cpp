@@ -403,6 +403,8 @@ private:
     // lambdy (D-057)
     std::vector<const std::vector<std::map<std::string, Symbol>>*> lambdaOuter_;
     TypeRef checkLambda(LambdaExpr& l);
+    TypeRef checkAlgorithm(CallExpr& c, const std::string& name);
+    ExprPtr makeDefaultLambda(const std::string& src, const TypeRef& e, const TypeRef& t, SourceLoc loc);
     void bindFunctionArgs(CallExpr& c, const TypeRef& t);
     void instanceNote(SourceLoc loc, const std::string& instance) {
         diags_.push_back(makeDiagnostic(lang_, loc, "template_instance_note",
@@ -2559,6 +2561,12 @@ TypeRef Analyzer::checkBinary(BinaryExpr& b) {
         return t_.error();
     }
     checkUnsequenced(b);
+    // pole + n: pole se převede na ukazatel na první prvek (std::sort(a, a + 5))
+    if ((b.op == Op::Add || b.op == Op::Sub) && l->kind == Type::Kind::Array && !l->stdArray && r->isIntegral()) {
+        require(Feature::Pointers, b.loc);
+        b.lhs->decay = true;
+        l = b.lhs->type = t_.pointerTo(l->elem, b.lhs->isConst);
+    }
     return binaryResult(b.op, l, r, b.loc, true);
 }
 
@@ -3399,6 +3407,8 @@ TypeRef Analyzer::checkCall(CallExpr& c) {
             c.target = CallTarget::Move;
             return c.args[0]->type;
         }
+        if (n.parts.size() <= 2)
+            if (TypeRef r = checkAlgorithm(c, name)) return r;
         // uživatelské funkce
         auto uf = prog_.functionsByName.end();
         for (const std::string& cand : namespaceCandidates(name)) {
@@ -3600,7 +3610,7 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
     if (objType->isError()) return t_.error();
     TypeRef base = objType;
     if (m.arrow) {
-        if (objType->kind != Type::Kind::Pointer && objType->kind != Type::Kind::SmartPtr) {
+        if (objType->kind != Type::Kind::Pointer && objType->kind != Type::Kind::SmartPtr && objType->kind != Type::Kind::Iterator) {
             error(m.loc, "arrow_on_value", {q(exprText(*m.object)) + " není ukazatel – místo '->' použij '.'",
                                             q(exprText(*m.object)) + " is not a pointer – use '.' instead of '->'"},
                   {"Napiš " + exprText(*m.object) + "." + m.name + "(…)", "Write " + exprText(*m.object) + "." + m.name + "(…)"});
@@ -3662,7 +3672,7 @@ TypeRef Analyzer::checkMember(MemberExpr& m) {
     if (objType->isError()) return t_.error();
     TypeRef base = objType;
     if (m.arrow) {
-        if (objType->kind != Type::Kind::Pointer && objType->kind != Type::Kind::SmartPtr) {
+        if (objType->kind != Type::Kind::Pointer && objType->kind != Type::Kind::SmartPtr && objType->kind != Type::Kind::Iterator) {
             error(m.loc, "arrow_on_value", {q(exprText(*m.object)) + " není ukazatel – místo '->' použij '.'",
                                             q(exprText(*m.object)) + " is not a pointer – use '.' instead of '->'"});
             return t_.error();
@@ -3787,11 +3797,12 @@ std::unique_ptr<TranslationUnit> Analyzer::parseInstance(std::vector<Token> toke
     for (const auto& [name, inst] : instanceArgs_) known.insert(name);
     auto unit = parseTokens(std::move(tokens), lang_, parseDiags, known, prog_.unit->usingNamespaceStd, structTemplateNames_,
                             funcTemplateNames_);
-    bool failed = false;
+    const Diagnostic* failed = nullptr;
     for (auto& d : parseDiags)
-        if (d.severity == Severity::Error) failed = true;
+        if (d.severity == Severity::Error && !failed) failed = &d;
     if (failed) {
-        error(loc, "template_instance", {"šablonu pro tyto typy nejde vytvořit", "the template cannot be instantiated for these types"});
+        error(loc, "template_instance", {"šablonu pro tyto typy nejde vytvořit (" + failed->message + ")",
+                                         "the template cannot be instantiated for these types (" + failed->message + ")"});
         return nullptr;
     }
     return unit;
@@ -3946,6 +3957,169 @@ FunctionDecl* Analyzer::deduceTemplate(FunctionDecl& tmpl, const std::vector<Typ
     return instantiateFunction(tmpl, ordered, loc);
 }
 
+
+// ================================================================ algoritmy (D-058)
+
+ExprPtr Analyzer::makeDefaultLambda(const std::string& src, const TypeRef& e, const TypeRef& t, SourceLoc loc) {
+    std::vector<Diagnostic> sink;
+    const std::string text = "auto __f = " + src + ";";   // Lexer drží odkaz na zdroj
+    Lexer lexer(text, lang_, sink);
+    std::vector<Token> tokens = lexer.tokenize();
+    for (Token& tok : tokens) {
+        tok.line = loc.line;
+        tok.col = loc.col;
+        tok.length = loc.length;
+    }
+    std::vector<std::string> params{"E", "T"};
+    std::vector<TypeRef> args{e, t ? t : e};
+    auto unit = parseInstance(substitute(tokens, params, args, "", ""), loc);
+    if (!unit || unit->globals.empty() || unit->globals[0]->declarators.empty()) return nullptr;
+    return std::move(unit->globals[0]->declarators[0].init);
+}
+
+TypeRef Analyzer::checkAlgorithm(CallExpr& c, const std::string& rawName) {
+    std::string name = rawName;
+    if (name.rfind("std::", 0) == 0) name = name.substr(5);
+    else if (!prog_.unit->usingNamespaceStd) return nullptr;
+    static const std::map<std::string, Algo> algos = {
+        {"sort", Algo::Sort}, {"stable_sort", Algo::StableSort}, {"find", Algo::Find}, {"find_if", Algo::FindIf},
+        {"count", Algo::Count}, {"count_if", Algo::CountIf}, {"accumulate", Algo::Accumulate}, {"transform", Algo::Transform},
+        {"for_each", Algo::ForEach}, {"reverse", Algo::Reverse}, {"fill", Algo::Fill}, {"min_element", Algo::MinElement},
+        {"max_element", Algo::MaxElement}, {"any_of", Algo::AnyOf}, {"all_of", Algo::AllOf}, {"none_of", Algo::NoneOf},
+        {"iota", Algo::Iota}};
+    auto found = algos.find(name);
+    if (found == algos.end()) return nullptr;
+    if (prog_.functionsByName.count(rawName)) return nullptr;   // vlastní funkce stejného jména
+    const std::string full = "std::" + name;
+    if (!require(Feature::Lambdas, c.loc)) return t_.error();
+    Algo algo = found->second;
+    for (auto& a : c.args)
+        if (a->kind == ExprKind::InitList || !a->type || a->type->isError()) {
+            if (a->kind == ExprKind::InitList) error(a->loc, "algo_args", {"{…} tady nejde použít", "{…} cannot be used here"});
+            return t_.error();
+        }
+    auto isIter = [](const TypeRef& t) {
+        return t && (t->kind == Type::Kind::Iterator || (t->kind == Type::Kind::Pointer && !t->isHostPointer() && t->elem));
+    };
+    // počet argumentů: iterátory + hodnoty + volatelný argument (nepovinný = doplní se)
+    struct Shape { int values; bool callable; bool optional; };
+    Shape shape{0, false, false};
+    switch (algo) {
+    case Algo::Sort: case Algo::StableSort: case Algo::MinElement: case Algo::MaxElement: shape = {0, true, true}; break;
+    case Algo::Find: case Algo::Count: shape = {1, false, false}; break;
+    case Algo::FindIf: case Algo::CountIf: case Algo::ForEach: case Algo::AnyOf: case Algo::AllOf: case Algo::NoneOf: shape = {0, true, false}; break;
+    case Algo::Accumulate: shape = {1, true, true}; break;
+    case Algo::Transform: shape = {1, true, false}; break;
+    case Algo::Reverse: shape = {0, false, false}; break;
+    case Algo::Fill: case Algo::Iota: shape = {1, false, false}; break;
+    }
+    size_t minArgs = 2 + static_cast<size_t>(shape.values) + (shape.callable && !shape.optional ? 1 : 0);
+    size_t maxArgs = 2 + static_cast<size_t>(shape.values) + (shape.callable ? 1 : 0);
+    if (c.args.size() < minArgs || c.args.size() > maxArgs) {
+        error(c.loc, "arg_count", {q(full) + " čeká " + std::to_string(minArgs) + (minArgs != maxArgs ? "–" + std::to_string(maxArgs) : "") + " argumentů",
+                                   q(full) + " expects " + std::to_string(minArgs) + " argument(s)"});
+        return t_.error();
+    }
+    for (size_t i = 0; i < c.args.size() && i < (algo == Algo::Transform ? 3u : 2u); ++i) {   // C pole → ukazatel
+        Expr& a = *c.args[i];
+        if (a.type->kind == Type::Kind::Array && !a.type->stdArray) {
+            a.decay = true;
+            a.type = t_.pointerTo(a.type->elem, a.isConst);
+        }
+    }
+    TypeRef it = c.args[0]->type;
+    if (!isIter(it) || c.args[1]->type != it) {
+        error(c.args[0]->loc, "algo_iterators",
+              {q(full) + " čeká dva iterátory stejného kontejneru, např. v.begin(), v.end()",
+               q(full) + " expects two iterators of the same container, e.g. v.begin(), v.end()"},
+              {"Rozsah je [začátek, konec): první prvek a místo za posledním.", "A range is [first, last): the first element and one past the last."});
+        return t_.error();
+    }
+    TypeRef e = it->elem;
+    c.target = CallTarget::Algorithm;
+    c.builtinId = static_cast<int>(algo);
+    c.argByRef.assign(c.args.size(), false);
+    // výchozí volatelný argument
+    if (shape.callable && c.args.size() < maxArgs) {
+        ExprPtr def;
+        if (algo == Algo::Accumulate) def = makeDefaultLambda("[](T acc, const E& x) { T r = acc + x; return r; }", e, c.args[2]->type, c.loc);
+        else def = makeDefaultLambda("[](const E& a, const E& b) { return a < b; }", e, nullptr, c.loc);
+        if (!def) return t_.error();
+        c.args.push_back(std::move(def));   // nejdřív uložit: lambda se registruje mezi funkce programu
+        c.argByRef.push_back(false);
+        int before = errors_;
+        check(*c.args.back());
+        if (errors_ > before) return t_.error();
+    }
+    if (algo == Algo::Find || algo == Algo::Count) {   // porovnání ==
+        ExprPtr eq = makeDefaultLambda("[](const E& a, const T& b) { return a == b; }", e, c.args[2]->type, c.loc);
+        if (!eq) return t_.error();
+        c.args.push_back(std::move(eq));
+        c.argByRef.push_back(false);
+        int before = errors_;
+        check(*c.args.back());
+        if (errors_ > before) return t_.error();
+    }
+    if (algo == Algo::Fill || algo == Algo::Iota) checkConversion(*c.args[2], e, c.args[2]->loc);
+    // kontrola volatelného argumentu
+    auto checkCallable = [&](Expr& f, std::vector<TypeRef> args, bool predicate, TypeRef resultTo, const char* what) -> bool {
+        const TypeRef& ft = f.type;
+        bool ok = ft && ft->kind == Type::Kind::Function && ft->params.size() == args.size();
+        for (size_t i = 0; ok && i < args.size(); ++i) {
+            if (conversionCost(args[i], ft->params[i]) < 0) ok = false;
+            if (ft->paramRefs[i] && args[i] != ft->params[i]) ok = false;
+        }
+        if (ok && predicate && !(ft->ret->isScalar())) ok = false;
+        if (ok && resultTo && conversionCost(ft->ret, resultTo) < 0) ok = false;
+        if (ok) return true;
+        std::string sig;
+        for (size_t i = 0; i < args.size(); ++i) sig += (i ? ", " : "") + args[i]->name;
+        std::string ret = predicate ? "bool" : (resultTo ? resultTo->name : "cokoli");
+        error(f.loc, "algo_callable",
+              {q(full) + " potřebuje " + what + ": funkci (lambdu) s parametry (" + sig + ") vracející " + ret,
+               q(full) + " needs " + what + ": a function (lambda) taking (" + sig + ") returning " + ret},
+              {"Např. [](" + (args.empty() ? std::string() : "const " + args[0]->name + "& a") + (args.size() > 1 ? ", const " + args[1]->name + "& b" : "") +
+                   ") { return …; }",
+               "E.g. [](" + (args.empty() ? std::string() : "const " + args[0]->name + "& a") + (args.size() > 1 ? ", const " + args[1]->name + "& b" : "") +
+                   ") { return …; }"});
+        return false;
+    };
+    Expr& fn = *c.args.back();
+    switch (algo) {
+    case Algo::Sort: case Algo::StableSort: case Algo::MinElement: case Algo::MaxElement:
+        if (!checkCallable(fn, {e, e}, true, nullptr, "porovnání")) return t_.error();
+        return (algo == Algo::Sort || algo == Algo::StableSort) ? t_.voidType() : it;
+    case Algo::Find:
+        if (!checkCallable(fn, {e, c.args[2]->type}, true, nullptr, "porovnání ==")) return t_.error();
+        return it;
+    case Algo::Count:
+        if (!checkCallable(fn, {e, c.args[2]->type}, true, nullptr, "porovnání ==")) return t_.error();
+        return t_.intType();
+    case Algo::FindIf: case Algo::CountIf: case Algo::AnyOf: case Algo::AllOf: case Algo::NoneOf:
+        if (!checkCallable(fn, {e}, true, nullptr, "podmínku")) return t_.error();
+        if (algo == Algo::FindIf) return it;
+        if (algo == Algo::CountIf) return t_.intType();
+        return t_.boolType();
+    case Algo::ForEach:
+        if (!checkCallable(fn, {e}, false, nullptr, "funkci pro každý prvek")) return t_.error();
+        return fn.type;
+    case Algo::Accumulate:
+        if (!checkCallable(fn, {c.args[2]->type, e}, false, c.args[2]->type, "sčítání")) return t_.error();
+        return c.args[2]->type;
+    case Algo::Transform: {
+        TypeRef out = c.args[2]->type;
+        if (!isIter(out)) {
+            error(c.args[2]->loc, "algo_iterators", {"třetí argument std::transform je iterátor, kam se zapisuje (např. w.begin())",
+                                                     "the third argument of std::transform is the output iterator (e.g. w.begin())"});
+            return t_.error();
+        }
+        if (!checkCallable(fn, {e}, false, out->elem, "převod prvku")) return t_.error();
+        return out;
+    }
+    case Algo::Reverse: case Algo::Fill: case Algo::Iota: return t_.voidType();
+    }
+    return t_.error();
+}
 
 // ================================================================ lambdy (D-057)
 // Lambda = funkce se skrytými parametry: zachycené proměnné. [x] předá kopii (jen pro čtení), [&x] adresu,

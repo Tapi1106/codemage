@@ -145,6 +145,11 @@ struct ConditionalExpr : Expr {
     ExprPtr cond, then, otherwise;
 };
 
+// Algoritmy z <algorithm> / <numeric> (D-058). Volatelný argument je vždy poslední; když chybí (std::sort(f, l)),
+// sémantika doplní lambdu s operátorem < / == / +.
+enum class Algo { Sort, StableSort, Find, FindIf, Count, CountIf, Accumulate, Transform, ForEach, Reverse, Fill, MinElement,
+                  MaxElement, AnyOf, AllOf, NoneOf, Iota };
+
 enum class CallTarget {
     None,
     User,          // uživatelská funkce
@@ -154,6 +159,7 @@ enum class CallTarget {
     UserMethod,    // metoda vlastní třídy
     Construct,     // Vec2(1, 2), Spell(), vlastní konstruktor
     FunctionValue, // volání lambdy / std::function
+    Algorithm,     // std::sort, std::find_if, std::accumulate … (builtinId = Algo)
     MakeSmart,     // std::make_unique<T>(…) / std::make_shared<T>(…)
     Move,          // std::move(x)
 };

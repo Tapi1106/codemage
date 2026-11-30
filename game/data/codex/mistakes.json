@@ -329,6 +329,27 @@
       "title_en": "Needless capture",
       "how_en": "A lambda sees globals without capturing – remove it from [ ]."
     },
+    "algo_iterators": {
+      "title_cs": "Špatný rozsah",
+      "how_cs": "Algoritmy berou rozsah [začátek, konec) z jednoho kontejneru: std::sort(v.begin(), v.end()).",
+      "codex": "stl_algorithms",
+      "title_en": "Wrong range",
+      "how_en": "Algorithms take a range [first, last) from one container: std::sort(v.begin(), v.end())."
+    },
+    "algo_callable": {
+      "title_cs": "Špatná funkce pro algoritmus",
+      "how_cs": "Lambda musí brát tolik parametrů, kolik algoritmus předává (řazení 2 prvky, podmínka 1), a vracet správný typ.",
+      "codex": "stl_algorithms",
+      "title_en": "Wrong function for the algorithm",
+      "how_en": "The lambda must take as many parameters as the algorithm passes (sorting 2, a condition 1) and return the right type."
+    },
+    "algo_args": {
+      "title_cs": "Špatné argumenty algoritmu",
+      "how_cs": "Algoritmu předej iterátory a hodnoty, ne {…}.",
+      "codex": "stl_algorithms",
+      "title_en": "Wrong algorithm arguments",
+      "how_en": "Pass iterators and values to the algorithm, not {…}."
+    },
     "assign_in_condition": {
       "title_cs": "= místo ==",
       "how_cs": "Jedno = ukládá hodnotu, porovnání jsou dvě: ==.",

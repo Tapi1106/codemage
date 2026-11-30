@@ -437,6 +437,14 @@ private:
     Value invokeUser(const CallExpr& c, const Address* self = nullptr, const FunctionDecl* target = nullptr);
     Value evalLambda(const LambdaExpr& l);
     Value evalFunctionValue(const CallExpr& c);
+    Value invokeFunctionValue(const Value& callee, std::vector<Value> values, std::vector<Address> refs, SourceLoc loc);
+    Value callWith(const Value& callee, const std::vector<Address>& addrs, const std::vector<Value>& vals, SourceLoc loc);
+    struct IterRange {
+        Address base;
+        int first = 0, last = 0;
+    };
+    IterRange iterRange(const Value& first, const Value& last, SourceLoc loc);
+    Value evalAlgorithm(const CallExpr& c);
     const FunctionDecl* finalOverrider(const FunctionDecl& fn, const Address& self, SourceLoc loc);
     Value evalUserMethod(const CallExpr& c);
     Value evalTemporaryMethod(const CallExpr& c, const MemberExpr& member);
@@ -1853,6 +1861,7 @@ Value Interpreter::evalCall(const CallExpr& c) {
     case CallTarget::MakeSmart: return evalMakeSmart(c);
     case CallTarget::Move: return evalMove(c);
     case CallTarget::FunctionValue: return evalFunctionValue(c);
+    case CallTarget::Algorithm: return evalAlgorithm(c);
     default: break;
     }
     fail(RuntimeErrorKind::InvalidProgram, c.loc, {"nepodporované volání", "unsupported call"});
@@ -1882,6 +1891,17 @@ Value Interpreter::evalFunctionValue(const CallExpr& c) {
         if (i < c.argByRef.size() && c.argByRef[i]) refs[i] = addressOf(*c.args[i]);
         else values[i] = evalInit(*c.args[i], fn.params[i].type);
     }
+    return invokeFunctionValue(callee, std::move(values), std::move(refs), c.loc);
+}
+
+Value Interpreter::invokeFunctionValue(const Value& callee, std::vector<Value> values, std::vector<Address> refs, SourceLoc loc) {
+    if (callee.functionId() < 0 || callee.functionId() >= static_cast<int>(prog_.functionsById.size()))
+        fail(RuntimeErrorKind::InvalidProgram, loc,
+             {"volání prázdné std::function – nebyla do ní přiřazena žádná funkce (v C++ výjimka std::bad_function_call)",
+              "calling an empty std::function (in C++ std::bad_function_call)"});
+    const FunctionDecl& fn = *prog_.functionsById[static_cast<size_t>(callee.functionId())];
+    values.resize(fn.params.size());
+    refs.resize(fn.params.size());
     Address self;
     bool hasSelf = false;
     if (fn.lambda && callee.captures()) {
@@ -1899,7 +1919,198 @@ Value Interpreter::evalFunctionValue(const CallExpr& c) {
             ++slot;
         }
     }
-    return callUser(fn, std::move(values), std::move(refs), c.loc, hasSelf ? &self : nullptr);
+    return callUser(fn, std::move(values), std::move(refs), loc, hasSelf ? &self : nullptr);
+}
+
+// Zavolá lambdu / std::function s prvky kontejneru: parametr T& dostane adresu prvku, jinak kopii.
+Value Interpreter::callWith(const Value& callee, const std::vector<Address>& addrs, const std::vector<Value>& vals, SourceLoc loc) {
+    if (callee.functionId() < 0 || callee.functionId() >= static_cast<int>(prog_.functionsById.size()))
+        return invokeFunctionValue(callee, {}, {}, loc);   // prázdná std::function → běhová chyba
+    const FunctionDecl& fn = *prog_.functionsById[static_cast<size_t>(callee.functionId())];
+    size_t n = addrs.size();
+    std::vector<Value> values(n);
+    std::vector<Address> refs(n);
+    for (size_t i = 0; i < n && i < fn.params.size(); ++i) {
+        const Param& p = fn.params[i];
+        if (!addrs[i].isNull() && p.isRef && !p.isConst) refs[i] = addrs[i];
+        else values[i] = convertValue(addrs[i].isNull() ? vals[i] : load(addrs[i], loc), p.type);
+    }
+    return invokeFunctionValue(callee, std::move(values), std::move(refs), loc);
+}
+
+Interpreter::IterRange Interpreter::iterRange(const Value& first, const Value& last, SourceLoc loc) {
+    const Address& a = first.address();
+    const Address& b = last.address();
+    if (a.isNull() || b.isNull() || a.path.empty() || b.path.empty())
+        fail(RuntimeErrorKind::Segfault, loc, {"neplatný iterátor (nullptr) – nedefinované chování", "invalid iterator (nullptr) – undefined behaviour"});
+    IterRange r;
+    r.base = a;
+    r.base.path.pop_back();
+    Address bb = b;
+    bb.path.pop_back();
+    if (!(bb == r.base))
+        fail(RuntimeErrorKind::Segfault, loc,
+             {"začátek a konec rozsahu patří k různým kontejnerům – nedefinované chování",
+              "the first and last iterator belong to different containers – undefined behaviour"},
+             {"Rozsah musí být z jednoho kontejneru: v.begin(), v.end().", "A range must come from one container: v.begin(), v.end()."});
+    r.first = a.path.back();
+    r.last = b.path.back();
+    const Value& cont = memory_.resolve(r.base, loc);
+    int size = static_cast<int>(cont.elements().size());
+    if (r.first < 0 || r.last > size || r.first > r.last)
+        fail(RuntimeErrorKind::Segfault, loc, {"rozsah iterátorů je mimo kontejner nebo obrácený – nedefinované chování",
+                                               "the iterator range is outside the container or reversed – undefined behaviour"});
+    return r;
+}
+
+Value Interpreter::evalAlgorithm(const CallExpr& c) {
+    Algo algo = static_cast<Algo>(c.builtinId);
+    Value f = eval(*c.args[0]);
+    Value l = eval(*c.args[1]);
+    IterRange r = iterRange(f, l, c.loc);
+    auto at = [&](int i) {
+        Address a = r.base;
+        a.path.push_back(i);
+        return a;
+    };
+    auto iter = [&](int i) { return Value::pointer(at(i), c.args[0]->type->elem->name); };
+    std::vector<Value> extra;   // hodnoty mezi iterátory a volatelným argumentem
+    for (size_t i = 2; i + 1 < c.args.size(); ++i) extra.push_back(eval(*c.args[i]));
+    if (algo == Algo::Reverse || algo == Algo::Fill || algo == Algo::Iota) {
+        if (algo == Algo::Reverse) {
+            for (int i = r.first, j = r.last - 1; i < j; ++i, --j) {
+                Value a = load(at(i), c.loc), b = load(at(j), c.loc);
+                store(at(i), std::move(b), c.loc);
+                store(at(j), std::move(a), c.loc);
+            }
+        } else {
+            const TypeRef& et = c.args[0]->type->elem;
+            Value v = convertValue(eval(*c.args[2]), et);
+            for (int i = r.first; i < r.last; ++i) {
+                tick(c.loc);
+                store(at(i), v, c.loc);
+                if (algo == Algo::Iota) v = convertValue(Value::fromDouble(v.asDouble() + 1), et);
+            }
+        }
+        return Value();
+    }
+    Value fn = eval(*c.args.back());
+    auto pred = [&](int i) { return callWith(fn, {at(i)}, {Value()}, c.loc).asBool(); };
+    auto less = [&](const Value& a, const Value& b) { return callWith(fn, {Address{}, Address{}}, {a, b}, c.loc).asBool(); };
+    switch (algo) {
+    case Algo::Sort:
+    case Algo::StableSort: {
+        // stabilní řazení slučováním: bezpečné i pro špatné porovnání (C++: nedefinované chování)
+        std::vector<Value> items;
+        for (int i = r.first; i < r.last; ++i) items.push_back(load(at(i), c.loc));
+        std::vector<Value> tmp(items.size());
+        for (size_t width = 1; width < items.size(); width *= 2) {
+            for (size_t lo = 0; lo < items.size(); lo += 2 * width) {
+                size_t mid = std::min(lo + width, items.size()), hi = std::min(lo + 2 * width, items.size());
+                size_t i = lo, j = mid, k = lo;
+                while (i < mid && j < hi) {
+                    tick(c.loc);
+                    if (less(items[j], items[i])) tmp[k++] = items[j++];
+                    else tmp[k++] = items[i++];
+                }
+                while (i < mid) tmp[k++] = items[i++];
+                while (j < hi) tmp[k++] = items[j++];
+            }
+            items.swap(tmp);
+        }
+        for (size_t i = 0; i < items.size(); ++i) store(at(r.first + static_cast<int>(i)), std::move(items[i]), c.loc);
+        return Value();
+    }
+    case Algo::MinElement:
+    case Algo::MaxElement: {
+        if (r.first == r.last) return iter(r.last);
+        int best = r.first;
+        Value bv = load(at(best), c.loc);
+        for (int i = r.first + 1; i < r.last; ++i) {
+            Value v = load(at(i), c.loc);
+            bool better = algo == Algo::MinElement ? less(v, bv) : less(bv, v);
+            if (better) {
+                best = i;
+                bv = std::move(v);
+            }
+        }
+        return iter(best);
+    }
+    case Algo::Find:
+    case Algo::Count: {
+        int count = 0;
+        for (int i = r.first; i < r.last; ++i) {
+            tick(c.loc);
+            if (callWith(fn, {at(i), Address{}}, {Value(), extra[0]}, c.loc).asBool()) {
+                if (algo == Algo::Find) return iter(i);
+                ++count;
+            }
+        }
+        return algo == Algo::Find ? iter(r.last) : Value::fromInt(count);
+    }
+    case Algo::FindIf:
+    case Algo::CountIf:
+    case Algo::AnyOf:
+    case Algo::AllOf:
+    case Algo::NoneOf: {
+        int count = 0;
+        for (int i = r.first; i < r.last; ++i) {
+            tick(c.loc);
+            bool p = pred(i);
+            if (algo == Algo::FindIf && p) return iter(i);
+            if (algo == Algo::AnyOf && p) return Value::fromBool(true);
+            if (algo == Algo::NoneOf && p) return Value::fromBool(false);
+            if (algo == Algo::AllOf && !p) return Value::fromBool(false);
+            if (p) ++count;
+        }
+        if (algo == Algo::FindIf) return iter(r.last);
+        if (algo == Algo::CountIf) return Value::fromInt(count);
+        return Value::fromBool(algo != Algo::AnyOf);
+    }
+    case Algo::ForEach:
+        for (int i = r.first; i < r.last; ++i) {
+            tick(c.loc);
+            callWith(fn, {at(i)}, {Value()}, c.loc);
+        }
+        return fn;
+    case Algo::Accumulate: {
+        Value acc = convertValue(extra[0], c.args[2]->type);
+        for (int i = r.first; i < r.last; ++i) {
+            tick(c.loc);
+            acc = convertValue(callWith(fn, {Address{}, at(i)}, {acc, Value()}, c.loc), c.args[2]->type);
+        }
+        return acc;
+    }
+    case Algo::Transform: {
+        const Address& o = extra[0].address();
+        if (o.isNull() || o.path.empty())
+            fail(RuntimeErrorKind::Segfault, c.loc, {"neplatný výstupní iterátor", "invalid output iterator"});
+        Address ob = o;
+        ob.path.pop_back();
+        int start = o.path.back();
+        int n = r.last - r.first;
+        int outSize = static_cast<int>(memory_.resolve(ob, c.loc).elements().size());
+        if (start < 0 || start + n > outSize)
+            fail(RuntimeErrorKind::Segfault, c.loc,
+                 {"std::transform zapisuje za konec cílového kontejneru (má " + std::to_string(outSize - std::max(0, start)) + " místa, potřeba " +
+                      std::to_string(n) + ") – nedefinované chování",
+                  "std::transform writes past the end of the output container – undefined behaviour"},
+                 {"Cíl musí mít dost prvků předem: std::vector<int> w(v.size());", "The output needs enough elements first: std::vector<int> w(v.size());"});
+        const TypeRef& outElem = c.args[2]->type->elem;
+        for (int i = 0; i < n; ++i) {
+            tick(c.loc);
+            Value v = convertValue(callWith(fn, {at(r.first + i)}, {Value()}, c.loc), outElem);
+            Address d = ob;
+            d.path.push_back(start + i);
+            store(d, std::move(v), c.loc);
+        }
+        Address end = ob;
+        end.path.push_back(start + n);
+        return Value::pointer(end, outElem->name);
+    }
+    default: break;
+    }
+    return Value();
 }
 
 Value Interpreter::invokeUser(const CallExpr& c, const Address* self, const FunctionDecl* target) {
