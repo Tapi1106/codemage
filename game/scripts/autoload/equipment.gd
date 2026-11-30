@@ -119,7 +119,24 @@ func filter_incoming_damage(player: Node3D, amount: int, element: int, _source: 
 	var r := call_hook("armor", [dmg, Entities.id_of(player)], player)
 	if r.is_empty() or typeof(r.return_value) != TYPE_DICTIONARY:
 		return amount
-	var wanted := int(r.return_value.get("amount", amount))
+	return _bounded_damage(it, amount, int(r.return_value.get("amount", amount)))
+
+
+## Helma (onSpellIncoming): před zásahem hráče upraví poškození letícího kouzla.
+func filter_boss_spell(player: Node3D, incoming: Dictionary) -> int:
+	var amount := maxi(0, int(incoming.get("damage", 0)))
+	var it: ItemData = equipped.helmet
+	if it == null or amount == 0:
+		return amount
+	var spell := CppLiteRuntime.make_struct("Spell")
+	spell.merge(incoming, true)
+	var r := call_hook("helmet", [spell, Entities.id_of(player)], player)
+	if r.is_empty() or r.ref_args.is_empty():
+		return amount
+	return _bounded_damage(it, amount, int(r.ref_args[0].get("damage", amount)))
+
+
+func _bounded_damage(it: ItemData, amount: int, wanted: int) -> int:
 	# magie zesiluje efekt brnění, strop snížení podle úrovně ale platí dál (DESIGN 3.9)
 	var reduction := float(amount - wanted) * Balance.magic_scale(GameState.magic())
 	wanted = int(round(float(amount) - reduction))

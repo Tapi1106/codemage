@@ -284,9 +284,13 @@ func add_shield(strength: int, seconds: float) -> void:
 	stats_changed.emit()
 
 
+func can_take_damage() -> bool:
+	return not is_dead and _invuln <= 0.0
+
+
 ## Zásah hráče. element = pořadí enumu Element. Vrací skutečně utržené poškození.
 func take_damage(amount: int, element: int, source: Node) -> int:
-	if is_dead or _invuln > 0.0:
+	if not can_take_damage():
 		return 0
 	var dmg := amount
 	if has_node("/root/Equipment"):

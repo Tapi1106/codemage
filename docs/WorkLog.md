@@ -124,3 +124,5 @@
 - D-092 (M9): strážce průsmyku nabízí vedlejší úkol s počítáním run v kruzích. Doplněny viditelné a skryté testy úlohy i české a anglické texty. GUT 3/3 pro Region 3, včetně odemčení Velkého rituálu přes dialog a následné porážky bosse.
 
 - D-093 (M9): minimapa, zvětšená mapa okolí a přehled regionů. Ověřeno vykreslení ve Smyčkových horách při 1280×720. GUT 3/3 pro ovládání včetně otevření a zavření mapy. Čísla slotů a nápověda HUD zobrazují aktuální klávesu.
+
+- D-094 (M9): helma ovlivňuje poškození od bosse podle kódu hráče a kvality výbavy. Cílený GUT test ověřil skutečný dopad kouzla se základním poškozením 33 a snížení nejvýš o 20 %.

@@ -58,6 +58,17 @@ func test_unhacked_tlak_hits_player_for_33() -> void:
 	assert_eq(player.hp, player.max_hp - 33, "100 / 3 = 33 (celočíselné dělení)")
 
 
+func test_helmet_hook_filters_boss_spell_with_tier_cap() -> void:
+	var helmet := ItemData.create("helmet", "common")
+	helmet.code = "void onSpellIncoming(Spell& s, Mage& me) { s.damage = 0; }"
+	assert_true(helmet.compile())
+	Equipment.equip(helmet)
+	var p := _cast("r1_tlak")
+	p._land(player)
+	assert_eq(player.hp, player.max_hp - 27, "běžná helma sníží poškození nejvýše o 20 %")
+	Equipment.unequip("helmet")
+
+
 func test_hack_slows_time_and_restores_it() -> void:
 	var p := _cast("r1_tlak")
 	game.hack_system.start(p)

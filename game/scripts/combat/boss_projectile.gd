@@ -172,6 +172,8 @@ func _land(node: Node3D) -> void:
 		queue_free()
 		return
 	Fx.burst(get_parent(), global_position, Fx.vis(element), 30)
+	if node == player and node is Player and node.can_take_damage():
+		dmg = Equipment.filter_boss_spell(node, spell)
 	if node != boss and node.has_method("take_damage"):
 		node.take_damage(maxi(0, dmg), element, boss)
 	resolved.emit(self, outcome)

@@ -576,6 +576,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 6 (D-091): přidávání zdrojových a hlavičkových souborů v editoru druhého dějství.
 - Část 7 (D-092): Velký rituál se odemyká vedlejší úlohou ve Smyčkových horách.
 - Část 8 (D-093): minimapa a přehled regionů s polohou hráče a branami.
+- Část 9 (D-094): programovatelná helma mění poškození při dopadu kouzla bosse.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 
