@@ -581,6 +581,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 - Část 11 (D-096): krokování vykonaných příkazů v editoru od Regionu 3.
 - Část 12 (D-097): konstrukce `std::set` a `std::map` z rozsahu ve fázi šablon.
 - Část 13 (D-098): okno úkolu a krokování se vejdou do 1280 × 720.
+- Část 14 (D-099): sjednocené konce hudebních smyček a orientační měření výkonu v aréně.
 - Zvuk, hudba, efekty, vyvážení obtížnosti, výkon, přístupnost, credits.
 - Export Linux + Windows, ruční testy, release na GitHubu (případně itch.io).
 

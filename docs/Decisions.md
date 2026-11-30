@@ -699,3 +699,7 @@ PLAN §3 přepsán.
 
 ## D-098 – M9: rozložení okna úkolu při 1280 × 720 · 2026-11-30 · přijato
 - Okno úkolu přizpůsobuje oba rozměry dostupnému prostoru u všech typů úloh. Panel výsledků zachovává poměr prostoru a editor nezobrazuje prázdný panel diagnostiky.
+
+## D-099 – M9: konce hudebních smyček a měření arény · 2026-11-30 · přijato
+- Každá hudební stopa má na začátku a konci 12ms náběh nebo doběh, aby na hranici smyčky nevznikl skok mezi vzorky.
+- Měření zatížení používá vykreslené snímky v aréně Lavinového Golema se stejným nastavením jako předchozí měření, tentokrát při opakovaném sesílání. Výsledek platí pro místní hardware.

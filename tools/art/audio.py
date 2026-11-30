@@ -173,7 +173,7 @@ def mountains_theme() -> np.ndarray:
         ("D5", 2), ("E5", 1), ("F5", 1), ("A5", 2), ("F5", 2),
         ("E5", 2), ("C5", 2), ("D5", 3), ("-", 1),
     ]
-    return softened_loop(compose(melody * 2, chords, 0.63, 16, 4, 53, arp_pattern=(0, 2, 1, 2)))
+    return compose(melody * 2, chords, 0.63, 16, 4, 53, arp_pattern=(0, 2, 1, 2))
 
 
 def workshop_theme() -> np.ndarray:
@@ -185,7 +185,7 @@ def workshop_theme() -> np.ndarray:
         ("B4", 1), ("D5", 1), ("G5", 1), ("D5", 1),
         ("F#5", 1), ("E5", 0.5), ("D5", 0.5), ("A4", 1), ("-", 1),
     ]
-    return softened_loop(compose(melody * 4, chords, 0.4, 16, 4, 71, with_drum=True))
+    return compose(melody * 4, chords, 0.4, 16, 4, 71, with_drum=True)
 
 
 def council_theme() -> np.ndarray:
@@ -197,7 +197,7 @@ def council_theme() -> np.ndarray:
         ("E5", 1), ("G5", 1), ("C6", 2), ("A5", 1), ("G5", 1), ("E5", 2),
         ("F5", 1), ("E5", 1), ("D5", 2), ("B4", 1), ("D5", 1), ("C5", 2),
     ]
-    return softened_loop(compose(melody * 2, chords, 0.46, 16, 4, 97, arp_pattern=(0, 1, 2, 2)))
+    return compose(melody * 2, chords, 0.46, 16, 4, 97, arp_pattern=(0, 1, 2, 2))
 
 
 # ---------------------------------------------------------------- SFX
@@ -282,12 +282,12 @@ def sfx_level_up() -> np.ndarray:
 
 def build_all() -> list[str]:
     files = [
-        write_wav("audio/music_village.wav", village_theme()),
-        write_wav("audio/music_forest.wav", forest_theme()),
-        write_wav("audio/music_boss.wav", boss_theme()),
-        write_wav("audio/music_mountains.wav", mountains_theme()),
-        write_wav("audio/music_workshop.wav", workshop_theme()),
-        write_wav("audio/music_council.wav", council_theme()),
+        write_wav("audio/music_village.wav", softened_loop(village_theme())),
+        write_wav("audio/music_forest.wav", softened_loop(forest_theme())),
+        write_wav("audio/music_boss.wav", softened_loop(boss_theme())),
+        write_wav("audio/music_mountains.wav", softened_loop(mountains_theme())),
+        write_wav("audio/music_workshop.wav", softened_loop(workshop_theme())),
+        write_wav("audio/music_council.wav", softened_loop(council_theme())),
         write_wav("audio/sfx_cast.wav", sfx_cast()),
         write_wav("audio/sfx_fire.wav", sfx_fire()),
         write_wav("audio/sfx_hit.wav", sfx_hit()),
