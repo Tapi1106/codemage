@@ -127,3 +127,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Oprava rozložení prologu je ve veřejné verzi [v0.1.4-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.4-playtest).
 
 - **D-107:** Hlavní nabídka mění měřítko s velikostí okna. V prologu se svitek řadí pod skutečnou výšku nápovědy a spodní HUD se přizpůsobí šířce.
+
+- Přizpůsobivé menu a prolog jsou dostupné v [v0.1.5-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.5-playtest).
