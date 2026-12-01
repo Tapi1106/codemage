@@ -6,6 +6,7 @@ const PICKUP_RADIUS := 0.22
 
 var player: Player
 var experience := 0
+var gold := 0
 var item: ItemData
 var _pulling := false
 var _collected := false
@@ -14,11 +15,12 @@ var _bob_time := 0.0
 
 
 static func spawn(parent: Node, world_position: Vector3, target: Player,
-		xp := 0, equipment: ItemData = null) -> Node3D:
+		xp := 0, equipment: ItemData = null, coins := 0) -> Node3D:
 	var pickup = load("res://scripts/world/loot_pickup.gd").new()
 	pickup.name = "LootPickup"
 	pickup.player = target
 	pickup.experience = xp
+	pickup.gold = coins
 	pickup.item = equipment
 	parent.add_child(pickup)
 	pickup.global_position = world_position
@@ -75,4 +77,7 @@ func _collect() -> void:
 	if experience > 0:
 		GameState.add_xp(experience)
 		player.caster.message.emit("+%d XP" % experience, "print")
+	if gold > 0:
+		GameState.gold += gold
+		player.caster.message.emit(("+%d zl." if Loc.language == "cs" else "+%d gold") % gold, "print")
 	queue_free()

@@ -40,6 +40,7 @@ var dialog: DialogBox
 var quest_editor: QuestEditor
 var journal: Journal
 var guide_book: GuideBook
+var gear_shop: GearShop
 var inventory: InventoryUI
 var character_menu: GameWindow
 const LootPickup = preload("res://scripts/world/loot_pickup.gd")
@@ -270,6 +271,8 @@ func _build_windows() -> void:
 	quest_editor = QuestEditor.new()
 	journal = Journal.new()
 	guide_book = GuideBook.new()
+	gear_shop = GearShop.new()
+	dialog.shop_requested.connect(gear_shop.open_for)
 	inventory = InventoryUI.new(true)
 	smithy = SmithyUI.new()
 	pause_menu = PauseMenu.new()
@@ -281,7 +284,7 @@ func _build_windows() -> void:
 	notice_board.quest_editor = quest_editor
 	master_mode_ui = MasterModeUI.new()
 	master_mode_ui.quest_editor = quest_editor
-	for w in [quest_editor, journal, guide_book, character_menu, smithy, pause_menu, knowledge_tree, notice_board, master_mode_ui]:
+	for w in [quest_editor, journal, guide_book, gear_shop, character_menu, smithy, pause_menu, knowledge_tree, notice_board, master_mode_ui]:
 		ui.add_child(w)
 		windows.append(w)
 	Quests.request_ui.connect(_on_request_ui)
@@ -388,7 +391,7 @@ func spawn_chest(kind: String, pos: Vector3) -> Chest:
 func _on_boss_defeated(b: Boss) -> void:
 	Quests.on_boss_defeated(b.boss_id)
 	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
-	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6)
+	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3)
 
 
 func _build_boss_bar() -> void:

@@ -265,7 +265,8 @@ func _die() -> void:
 	if p and not config.get("no_loot", false):
 		var source: String = LootSystem.tables().monster_sources.get(kind, "enemy")
 		var position_on_ground := global_position + Vector3.UP * 0.44
-		LootPickup.spawn(get_parent(), position_on_ground, p, int(config.xp))
+		var coins: int = {"enemy": 2, "veteran": 5, "elite": 9}.get(source, 2)
+		LootPickup.spawn(get_parent(), position_on_ground, p, int(config.xp), null, coins)
 		var drop := LootSystem.roll(source, GameState.region, GameState.loot_state)
 		if drop:
 			LootPickup.spawn(get_parent(), position_on_ground + Vector3.UP * 0.32, p, 0, drop)

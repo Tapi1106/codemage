@@ -219,3 +219,5 @@
 - D-114: úplný GUT na Windows 277 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. V PCK ověřeno pět záložek a sedm obrázků výbavy. Ověřen start balíčku Windows, přepnutí spouštěče z v0.1.10 na v0.1.11 v izolované složce a SHA-256 všech čtyř souborů vydání.
 
 - D-114: [CI pro vydaný commit](https://github.com/Tapi1106/codemage/actions/runs/46704930723) prošla na Linuxu i Windows.
+
+- D-115: cpplite a cílené GUT 11/11 prošly. Ověřen sběr mincí spolu s XP, nedostatek zlata, nákup přes skutečnou volbu v dialogu a postup oběma nočními regiony. Graficky zkontrolovány obchod a oba noční regiony při 1280 × 720.

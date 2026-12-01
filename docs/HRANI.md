@@ -113,3 +113,7 @@ Po porážce nestvůry se přibliž k zelené kouli zkušeností a případnému
 ### Příručka mága
 
 Klávesa **B** nebo tlačítko **Příručka** v nabídce pauzy otevře knihu se záložkami **Postup**, **Výbava**, **Kouzlení**, **Elementy** a **Statistiky**. U výbavy najdeš obrázek každého typu a funkci, kterou hra volá. Hůlka určuje limity kouzel, vlastní kouzla píšeš v grimoáru. Zkratku příručky můžeš změnit v nabídce Ovládání.
+
+### Zlato, nákup výstroje a noční oblasti
+
+Zlato získáš z odměn za úkoly i sběrem kořisti po nestvůrách. Zůstatek ukazuje **Deník** a okno obchodu. U obchodníka ve Vesnici Proměnných nebo u obchodníka s bylinami v Bažině Polí vyber **Prohlédnout výstroj**. Nakoupené předměty přibudou do inventáře. V Bažině Polí a Propasti Ukazatelů je stálá noc.

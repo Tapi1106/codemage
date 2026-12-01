@@ -34,6 +34,8 @@ const NPC_NAMES := {"elder": ["Stařešina", "Elder"], "villager": ["Vesničanka
 	"dean": ["Děkanka Moderna", "Dean Moderna"], "lecturer": ["Docent", "Lecturer"], "student": ["Studentka", "Student"], "examiner": ["Zkoušející", "Examiner"],
 	"grandmaster": ["Velmistr Rady", "Grandmaster of the Council"], "artisan": ["Mistrová Vela", "Artisan Vela"]}
 
+signal shop_requested(vendor: String)
+
 var npc := ""
 var sprite_name := ""
 var _text: Label
@@ -140,7 +142,10 @@ func start(p_npc: String, p_sprite: String) -> void:
 	_portrait.texture = at
 	var names: Array = NPC_NAMES.get(npc, [npc, npc])
 	_name.text = names[0] if Loc.language == "cs" else names[1]
-	show_node(Quests.pick_node(npc))
+	var node := Quests.pick_node(npc)
+	if node.is_empty() and npc in GearShop.VENDORS:
+		node = {"cs": "Podívej se, jakou mám výstroj.", "en": "Have a look at my gear."}
+	show_node(node)
 
 
 func show_node(node: Dictionary) -> void:
@@ -175,6 +180,15 @@ func show_node(node: Dictionary) -> void:
 		_choices.add_child(b)
 		if _first_choice == null:
 			_first_choice = b
+	if npc in GearShop.VENDORS:
+		var shop := Button.new()
+		shop.text = "Prohlédnout výstroj" if Loc.language == "cs" else "Browse gear"
+		shop.pressed.connect(func():
+			close()
+			shop_requested.emit(npc))
+		_choices.add_child(shop)
+		if _first_choice == null:
+			_first_choice = shop
 	_focus_dialog.call_deferred()
 
 

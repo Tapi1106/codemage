@@ -781,3 +781,9 @@ PLAN §3 přepsán.
 - Příručka má pět záložek a je dostupná z pauzy a přes přemapovatelnou akci s výchozí klávesou B. Pokud starší nastavení B už používá, příručka vybere volnou alternativu F1–F3. Otevření pozastaví hru.
 - Podrobné účinky elementů jsou na kartě Elementy. Grimoár poskytuje příruční seznam funkcí herního API a odkaz na příručku. Kodex pojmů C++ zůstává v deníku.
 - Obrázky výbavy vycházejí ze stejných spritů jako vzhled postavy. Signatury v příručce používají stejná data jako editor výbavy. Česko-anglický obsah generuje `tools/data/guide_content.py`.
+
+## D-115 – Zlato, prodej výstroje a noční oblasti · 2026-12-01 · přijato
+
+- Zlato za úkoly zůstává součástí nastavených odměn. Do stejné přitahované kořisti jako XP přibývají 2, 5 nebo 9 zlatých podle typu nestvůry. Bossové dávají 12 + trojnásobek čísla regionu. Cvičné panáky se z odměn vylučují.
+- Obchodník ve Vesnici Proměnných nabízí neobvyklou výstroj a obchodník s bylinami v Bažině Polí vzácnou. Nabídka je dostupná volbou v rozhovoru. Úspěšný nákup odečte zlato, vloží předmět do inventáře a uloží stav.
+- Bažina Polí a Propast Ukazatelů používají stálou noc se studeným směrovým světlem a teplými pochodněmi. Příručka popisuje měnu, obchod i noční oblasti.

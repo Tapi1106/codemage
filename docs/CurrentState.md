@@ -155,3 +155,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-114:** Příručka mága se otevírá klávesou B nebo z pauzy. Pět záložek vysvětluje postup, výbavu a její programování, kouzlení, elementy a statistiky. Výbava má ilustrace ze skutečných spritů hry.
 
 - Příručka mága je ve verzi [v0.1.11-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.11-playtest).
+
+- **D-115:** nestvůry a bossové nechávají zlato ve sbírané XP kořisti. Obchodníci ve Vesnici Proměnných a v Bažině Polí prodávají výstroj. Bažina Polí a Propast Ukazatelů mají pevné noční osvětlení.
