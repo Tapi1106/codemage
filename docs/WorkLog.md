@@ -235,3 +235,5 @@
 - D-117: cílené GUT 22/22 a cpplite prošly. Ověřeny ikony a vlastnosti, otevření editoru F2 pro předmět pod kurzorem, návrat Esc a náhled výstroje při 800 × 600 a 1600 × 900. Generátor postav prošel kontrolou palety.
 
 - D-116: v místním úplném běhu před posledním doplněním náhledu prošlo 281 testů GUT a jeden byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydaného commitu](https://github.com/Tapi1106/codemage/actions/runs/46726680665) prošla na Linuxu i Windows.
+
+- D-117: v exportovaném PCK ověřeny atlas brašny a otevření editoru F2. Ověřeno stažení aktualizace z v0.1.13, start Windows balíčku a SHA-256 všech čtyř souborů vydání.
