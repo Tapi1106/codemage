@@ -253,3 +253,5 @@
 - D-124 (Claude): renderer sculpt.py, 9 nových bossů 128 px s animací nabíjení, nová monstra, útoky monster s nápřahem/výpadem/sekem, nabíjený útok s varováním, aurou, rázovou vlnou a otřesem kamery; nové zvuky. Snímky přes xvfb (llvmpipe) – v aréně byli velcí bossové useknutí nahoře → menší měřítka a kamera výš.
 
 - D-125: playtest 28 scén, prologu, chyb v grimoáru, odevzdávání úkolů a přeskoku do souboru nativního projektu. Local ctest prošel. Měření na Windows, rozsah ověření a nálezy jsou v [reportu](Playtest-2026-12-02.md).
+
+- D-125: cílené testy výuky, hranic map a kompilátoru 45/45, následně testy kouzel a hudby 23/23. Nová diagnostika používá velké Ř v odkazu na řádek, test ověřuje nový zobrazovaný text. Výchozí CI prošla na obou systémech.

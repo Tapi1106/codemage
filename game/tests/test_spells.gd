@@ -215,7 +215,7 @@ func test_editor_shows_errors_with_line() -> void:
 	ed.open(1)
 	ed.code_panel.set_code("void cast(Mage& me, World& world) {\n  me.heal(5)\n}")
 	assert_eq(ed.code_panel.error_count(), 1)
-	assert_string_contains(ed.code_panel.diagnostics_view.get_parsed_text(), "řádek 2")
+	assert_string_contains(ed.code_panel.diagnostics_view.get_parsed_text(), "Řádek 2")
 	ed.close()
 
 
