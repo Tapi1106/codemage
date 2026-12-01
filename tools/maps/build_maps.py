@@ -473,9 +473,9 @@ def boss_arena_abyss() -> None:
 def citadel() -> None:
     """Region 7 – Citadela Tříd: hradby, nádvoří, cvičiště s figurínami, zbrojnice, kaple a donjon s trůnním sálem."""
     rnd = random.Random(7)
-    g = Grid(40, 30, "g")
-    g.scatter(",", 140, rnd, "g")
-    g.scatter("T", 14, rnd, "g,", (0, 0, 39, 29))
+    g = Grid(40, 30, ".")
+    g.scatter(",", 140, rnd, ".")
+    g.scatter("T", 14, rnd, ".,", (0, 0, 39, 29))
     # hradby
     for x in range(5, 39):
         g.set(x, 2, "#"); g.set(x, 28, "#")
@@ -646,8 +646,8 @@ def compiler_gate() -> None:
 def headers_city() -> None:
     """2. dějství – Město Hlaviček: čtvrti jako soubory (bloky domů), mezi nimi ulice (#include), most přes řeku."""
     rnd = random.Random(11)
-    g = Grid(40, 30, "g")
-    g.scatter(",", 90, rnd, "g")
+    g = Grid(40, 30, ".")
+    g.scatter(",", 90, rnd, ".")
     g.rect(0, 13, 39, 15, "c")                  # hlavní třída
     g.rect(18, 0, 21, 29, "c")                  # příčná ulice
     for x in range(0, 40):
@@ -664,7 +664,7 @@ def headers_city() -> None:
     g.set(14, 14, "O")
     for (x, z) in [(17, 12), (22, 12), (17, 16), (22, 16), (2, 12), (37, 16)]:
         g.set(x, z, "t")
-    g.scatter("T", 10, rnd, "g,", (0, 22, 39, 29))
+    g.scatter("T", 10, rnd, ".,", (0, 22, 39, 29))
     # starostka, notářka, strážný, mostař, zeměměřička (znaky ç ñ ł ő ű)
     for (x, z, ch) in [(23, 11, "ç"), (8, 12, "ñ"), (16, 6, "ł"), (22, 19, "ő"), (32, 15, "ű")]:
         g.set(x, z, ch)
@@ -853,6 +853,298 @@ def council_hall() -> None:
     g.save("council_hall.txt")
 
 
+
+# ---------------------------------------------------------------- velké mapy (D-121, open world)
+# Ručně navržené jádro oblasti zůstane vlevo nahoře na stejných souřadnicích (portály, postavy, úkoly i testy
+# platí dál) a kolem něj se vygeneruje divočina – plocha mapy je zhruba 10× větší. Do divočiny vedou cesty
+# vyražené z pravého a dolního okraje jádra; v ní jsou tábory, ruiny, svatyně, jezera, bedny a nepřátelé.
+
+SCALE = 3.2                                       # strana × 3,2 → plocha ≈ 10×
+WALKABLE_GROUND = ".,*=csd_pm"
+BLOCKING_CH = set("]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!")
+
+BIOMES = {
+    # půda (vzory podle šumu), stromy/rostliny, kameny, voda, nepřátelé, hustota stromů
+    "meadow":   {"ground": ".,.,.,", "trees": "TTkTAk", "rocks": "rrR", "water": 0.07, "foes": "SSbav", "density": 0.16, "farms": True},
+    "forest":   {"ground": "dd.d,d", "trees": "YYTYkTA", "rocks": "rR", "water": 0.06, "foes": "vvgSb", "density": 0.42, "farms": False},
+    "swamp":    {"ground": "mmdm.m", "trees": "AkkAT", "rocks": "rL", "water": 0.16, "foes": "SUbSU", "density": 0.22, "farms": False},
+    "mountain": {"ground": ",,.,,_", "trees": "YYk", "rocks": "rRRrR", "water": 0.05, "foes": "jvgjv", "density": 0.14, "farms": False},
+    "rocky":    {"ground": "__c,_.", "trees": "kY", "rocks": "rRRX", "water": 0.03, "foes": "ejjea", "density": 0.10, "farms": False},
+}
+
+REGION_BIOME = {
+    "village": "meadow", "forest": "forest", "mountains": "mountain", "city": "meadow", "swamp": "swamp",
+    "abyss": "rocky", "citadel": "meadow", "tower": "meadow", "compiler_gate": "meadow", "headers_city": "meadow",
+    "warehouses": "forest", "memory_forge": "rocky", "court": "meadow", "tool_workshop": "rocky", "academy": "meadow",
+}
+
+
+def _noise(w: int, h: int, cell: int, rnd: random.Random):
+    """Hladký šum 0–1 (bilineární interpolace náhodné mřížky) – lesy, louky a jezera tvoří souvislé plochy."""
+    gw, gh = w // cell + 2, h // cell + 2
+    grid = [[rnd.random() for _ in range(gw)] for _ in range(gh)]
+
+    def at(x: int, z: int) -> float:
+        fx, fz = x / cell, z / cell
+        x0, z0 = int(fx), int(fz)
+        tx, tz = fx - x0, fz - z0
+        tx, tz = tx * tx * (3 - 2 * tx), tz * tz * (3 - 2 * tz)
+        a = grid[z0][x0] * (1 - tx) + grid[z0][x0 + 1] * tx
+        b = grid[z0 + 1][x0] * (1 - tx) + grid[z0 + 1][x0 + 1] * tx
+        return a * (1 - tz) + b * tz
+    return at
+
+
+def _walkable(ch: str) -> bool:
+    return ch != " " and ch not in BLOCKING_CH
+
+
+## Ve Vesnici (začátek hry) jen slabí nepřátelé – slizové a brouci.
+REGION_FOES = {"village": "SSbSU"}
+
+
+def expand(name: str, seed: int) -> None:
+    biome = dict(BIOMES[REGION_BIOME[name]])
+    biome["foes"] = REGION_FOES.get(name, biome["foes"])
+    rows = (OUT / name).with_suffix(".txt").read_text(encoding="utf-8").rstrip("\n").split("\n")
+    cw, ch_ = max(len(r) for r in rows), len(rows)
+    rnd = random.Random(seed)
+    w, h = round(cw * SCALE), round(ch_ * SCALE)
+    g = Grid(w, h, ".")
+    terrain = _noise(w, h, 9, rnd)
+    wood = _noise(w, h, 7, rnd)
+    wet = _noise(w, h, 13, rnd)
+    for z in range(h):
+        for x in range(w):
+            if x < cw and z < ch_:
+                continue
+            t = terrain(x, z)
+            ground = biome["ground"][min(len(biome["ground"]) - 1, int(t * len(biome["ground"])))]
+            c = ground
+            if wet(x, z) < biome["water"]:
+                c = "~"
+            elif wood(x, z) > 1.0 - biome["density"] * 1.4 and rnd.random() < 0.72:
+                c = rnd.choice(biome["trees"])
+            elif rnd.random() < 0.025:
+                c = rnd.choice(biome["rocks"])
+            elif rnd.random() < 0.012 and ground in ".,":
+                c = "*"
+            g.set(x, z, c)
+    for z, r in enumerate(rows):
+        for x, c in enumerate(r):
+            g.set(x, z, c)
+    # okrajový val (hustý les / skály), aby divočina měla přirozený konec
+    edge = biome["trees"][0] if REGION_BIOME[name] in ("forest", "meadow", "swamp") else "R"
+    for x in range(w):
+        for z in (h - 1, h - 2):
+            if x >= cw or z >= ch_:
+                g.set(x, z, edge)
+    for z in range(h):
+        for x in (w - 1, w - 2):
+            if x >= cw or z >= ch_:
+                g.set(x, z, edge)
+
+    def carve(x: int, z: int, road: str = "=", core_ok: bool = False) -> None:
+        if x < cw and z < ch_ and not core_ok:
+            return                                  # ručně navržené jádro se nemění (kromě průchodu)
+        c = g.get(x, z)
+        if core_ok and not (c in BLOCKING_CH or c in ".,*d_m"):
+            return                                  # postavy, bedny, portály a stavby v jádře nech být
+        if c == "~":
+            g.set(x, z, "B")
+        elif c in "BP@" or c in "hHJVFK":
+            return
+        elif not _walkable(c) or c in ".,*d_m":
+            g.set(x, z, road)
+
+    def road(x0: int, z0: int, x1: int, z1: int) -> None:
+        """Klikatá cesta: střídá kroky ve směru x a z s lehkým vychýlením."""
+        x, z = x0, z0
+        while (x, z) != (x1, z1):
+            carve(x, z)
+            if x != x1 and (z == z1 or rnd.random() < 0.55):
+                x += 1 if x1 > x else -1
+            else:
+                z += 1 if z1 > z else -1
+            if rnd.random() < 0.08:
+                carve(x, z + 1)
+        carve(x1, z1)
+
+    # průchody z jádra: na pravém a dolním okraji najdi řádek / sloupec s průchozí buňkou blízko okraje
+    gates = []
+    for axis in ("x", "z"):
+        span = ch_ if axis == "x" else cw
+        for target in (span // 3, 2 * span // 3):
+            done = False
+            for k in sorted(range(3, span - 3), key=lambda k: abs(k - target)):
+                for depth in range(1, 6):
+                    cx, cz = (cw - depth, k) if axis == "x" else (k, ch_ - depth)
+                    if _walkable(g.get(cx, cz)):
+                        if all(abs((cz if axis == "x" else cx) - (gz if a == "x" else gx)) > 3 for gx, gz, a in gates if a == axis):
+                            gates.append((cx, cz, axis))
+                            done = True
+                        break
+                if done:
+                    break
+    # průchody: z buňky u okraje jádra ven, cesty pak začínají až za jádrem
+    exits = []
+    for (cx, cz, axis) in gates:
+        if axis == "x":
+            for x in range(cx, cw + 1):
+                carve(x, cz, core_ok=True)
+            exits.append((cw, cz))
+        else:
+            for z in range(cz, ch_ + 1):
+                carve(cx, z, core_ok=True)
+            exits.append((cx, ch_))
+    # body zájmu v divočině (mimo jádro)
+    pois = []
+    def free_spot(margin: int):
+        for _ in range(400):
+            x, z = rnd.randint(4, w - 10), rnd.randint(4, h - 10)
+            if x < cw + margin and z < ch_ + margin:
+                continue
+            if all(abs(x - px) + abs(z - pz) > 22 for px, pz, _ in pois):
+                return x, z
+        return None
+    kinds = ["camp", "ruins", "shrine", "lake", "camp", "ruins", "grove", "farm" if biome["farms"] else "camp"]
+    for kind in kinds:
+        spot = free_spot(6)
+        if spot:
+            pois.append((spot[0], spot[1], kind))
+    for (px, pz, kind) in pois:
+        for z in range(pz - 4, pz + 5):
+            for x in range(px - 4, px + 5):
+                if g.get(x, z) not in " " and (x >= cw or z >= ch_):
+                    g.set(x, z, biome["ground"][0] if kind != "shrine" else "c")
+        foe = biome["foes"]
+        if kind == "camp":            # tábor lupičů / skřetů: ohniště z kamenů, vůz, bedny, sudy, stráž a bedna
+            for (dx, dz, c) in [(0, 0, "z"), (-2, -2, "C"), (2, -2, "x"), (2, 2, "u"), (-2, 2, "x"), (1, 0, "$")]:
+                g.set(px + dx, pz + dz, c)
+            for (dx, dz) in [(-3, 0), (3, 1), (0, 3)]:
+                g.set(px + dx, pz + dz, rnd.choice(biome["foes"] if name in REGION_FOES else ("ag" if REGION_BIOME[name] != "swamp" else "SU")))
+        elif kind == "ruins":         # ruiny: zbytky zdí, runový kámen, kostlivci, železná bedna
+            for d in range(-3, 4):
+                if rnd.random() < 0.7:
+                    g.set(px + d, pz - 3, "w")
+                if rnd.random() < 0.7:
+                    g.set(px - 3, pz + d, "w")
+            g.set(px, pz, "N")
+            g.set(px + 1, pz + 1, "%")
+            for (dx, dz) in [(2, -1), (-1, 2)]:
+                g.set(px + dx, pz + dz, rnd.choice(biome["foes"]) if name in REGION_FOES else "e")
+        elif kind == "shrine":        # svatyně: kruh krystalů kolem runového kamene, zlatá bedna, strážce
+            for (dx, dz) in [(-2, -2), (2, -2), (-2, 2), (2, 2)]:
+                g.set(px + dx, pz + dz, "X")
+            g.set(px, pz, "N")
+            g.set(px, pz + 1, "^")
+            g.set(px + 3, pz, "j" if REGION_BIOME[name] in ("mountain", "rocky") else rnd.choice(foe))
+        elif kind == "lake":          # jezero s mostkem a bednou na břehu
+            for z in range(pz - 3, pz + 4):
+                for x in range(px - 4, px + 5):
+                    if (x - px) ** 2 / 16 + (z - pz) ** 2 / 9 <= 1:
+                        g.set(x, z, "~")
+            for x in range(px - 4, px + 5):
+                g.set(x, pz, "B" if g.get(x, pz) == "~" else "=")
+            g.set(px + 5, pz + 1, "$")
+            g.set(px - 5, pz - 1, rnd.choice(foe))
+        elif kind == "grove":         # mýtina se studnou a lavičkami – klidné místo
+            g.set(px, pz, "O")
+            for (dx, dz) in [(-2, 0), (2, 0)]:
+                g.set(px + dx, pz + dz, "n")
+            g.set(px, pz + 2, "l")
+        elif kind == "farm":          # statek: dům, plot, kupky sena, sud
+            g.building(px, pz - 1, rnd.choice("HJ"))
+            for x in range(px - 4, px + 5):
+                g.set(x, pz + 3, "|")
+            for (dx, dz) in [(-3, 1), (3, 1), (-2, 2)]:
+                g.set(px + dx, pz + dz, "y")
+            g.set(px + 2, pz + 1, "u")
+    # cesty: z průchodů jádra k bodům zájmu a mezi nimi (vše propojené)
+    order = sorted(pois, key=lambda p: p[0] + p[1])
+    starts = exits or [(cw, ch_ // 2)]
+    for i, (px, pz, _) in enumerate(order):
+        sx, sz = starts[i % len(starts)] if i < len(starts) else (order[i - 1][0], order[i - 1][1])
+        road(sx, sz, px, pz + 4)
+    # nepřátelé po divočině (smečky po 1–3)
+    packs = (w * h - cw * ch_) // 520
+    for _ in range(packs):
+        for _try in range(60):
+            x, z = rnd.randint(3, w - 4), rnd.randint(3, h - 4)
+            if (x < cw + 4 and z < ch_ + 4) or g.get(x, z) not in biome["ground"] + "*":
+                continue
+            kind = rnd.choice(biome["foes"])
+            for k in range(rnd.randint(1, 3)):
+                if g.get(x + k, z) in biome["ground"]:
+                    g.set(x + k, z, kind)
+            break
+    # pár volných beden (dřevěné) a lucerny u cest
+    g.scatter("$", 6, rnd, biome["ground"], (cw, 0, w - 3, h - 3))
+    g.scatter("$", 4, rnd, biome["ground"], (0, ch_, cw, h - 3))
+    _ensure_reachable(g, rows)
+    g.save(name + ".txt")
+
+
+def _ensure_reachable(g: Grid, rows) -> None:
+    """Vše důležité (bedny, nepřátelé, postavy) musí jít dojít z hráčova startu – jinak k tomu prorazí cestu."""
+    start = None
+    for z in range(g.h):
+        for x in range(g.w):
+            if g.get(x, z) == "@":
+                start = (x, z)
+    if start is None:
+        return
+    seen = {start}
+    stack = [start]
+    while stack:
+        x, z = stack.pop()
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x + dx, z + dz)
+            c = g.get(*n)
+            if n not in seen and _walkable(c):
+                seen.add(n)
+                stack.append(n)
+    targets = [(x, z) for z in range(len(rows), g.h) for x in range(g.w) if g.get(x, z) in "$%^SUbvegaj"] + \
+              [(x, z) for z in range(min(len(rows), g.h)) for x in range(len(rows[0]) if rows else 0, g.w) if g.get(x, z) in "$%^SUbvegaj"]
+    for t in targets:
+        if t in seen:
+            continue
+        # nejbližší dosažitelná buňka a přímá cesta k ní (přes překážky)
+        best = min(seen, key=lambda s: abs(s[0] - t[0]) + abs(s[1] - t[1]))
+        x, z = t
+        path = []
+        while (x, z) != best:
+            if x != best[0]:
+                x += 1 if best[0] > x else -1
+            else:
+                z += 1 if best[1] > z else -1
+            path.append((x, z))
+        for (x, z) in path:
+            c = g.get(x, z)
+            if (x, z) in seen:
+                break
+            if z < len(rows) and x < len(rows[z]):
+                continue                     # jádro se nemění
+            if c == "~":
+                g.set(x, z, "B")
+            elif not _walkable(c):
+                g.set(x, z, "=")
+        # přepočti dosažitelnost od cíle
+        stack = [t]
+        seen.add(t)
+        while stack:
+            x, z = stack.pop()
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (x + dx, z + dz)
+                if n not in seen and _walkable(g.get(*n)):
+                    seen.add(n)
+                    stack.append(n)
+
+
+def expand_all() -> None:
+    for i, name in enumerate(REGION_BIOME):
+        expand(name, 1000 + i)
+
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # čeština i v konzoli Windows
@@ -883,3 +1175,4 @@ if __name__ == "__main__":
     tool_workshop()
     academy()
     council_hall()
+    expand_all()

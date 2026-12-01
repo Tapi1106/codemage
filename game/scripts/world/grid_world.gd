@@ -93,8 +93,14 @@ var interactables: Array = []   ## [{kind: "altar"|"well", pos}]
 var boss_spawn := Vector3.INF
 var torch_energy := 2.2
 var map_size := Vector2i.ZERO
+var tree_count := 0             ## stromy na mapě (kreslené dávkově přes MultiMesh)
 var _rows: PackedStringArray = []
 var _body: StaticBody3D
+## Příroda se kreslí dávkově (D-121, velké mapy): {model: {chunk: [Transform3D]}} → MultiMesh po blocích 24×24
+const BATCHED := ["tree", "autumn_tree", "conifer", "bush", "rock", "rock_big"]
+const CHUNK := 24
+var _batches: Dictionary = {}
+var _water_shapes: Dictionary = {}   ## buňka → kolize vody (most ji odstraní)
 
 
 func load_file(path: String) -> void:
@@ -110,6 +116,9 @@ func load_text(text: String) -> void:
 	portals.clear()
 	interactables.clear()
 	boss_spawn = Vector3.INF
+	tree_count = 0
+	_batches.clear()
+	_water_shapes.clear()
 	_rows = text.replace("\r", "").strip_edges(false, true).split("\n")
 	var width := 0
 	for r in _rows:
@@ -123,6 +132,7 @@ func load_text(text: String) -> void:
 	for z in _rows.size():
 		for x in _rows[z].length():
 			_place(_rows[z][x], x, z)
+	_build_batches()
 	_add_box_collider(Vector3(width / 2.0, -0.5, _rows.size() / 2.0), Vector3(width + 2, 1.0, _rows.size() + 2))
 	_build_boundaries()
 
@@ -345,11 +355,17 @@ func _place(ch: String, x: int, z: int) -> void:
 	elif ch == "¶":
 		interactables.append({"kind": "master", "pos": center})   # Tabule Mistrů (Režim Mistra)
 	if ch == "~":
-		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
+		_water_shapes[Vector2i(x, z)] = _add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):
 		return
 	var kind: String = OBJECTS[ch]
 	var seed_value := x * 31 + z * 17
+	if kind in BATCHED:
+		_batch(kind, x, z, seed_value)
+		if ch in BLOCKING:
+			var bsize: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
+			_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(bsize.x, 2.0, bsize.y))
+		return
 	var node: Node3D
 	match kind:
 		"tree": node = Visual.model("tree_%d" % (seed_value % 3))
@@ -378,9 +394,10 @@ func _place(ch: String, x: int, z: int) -> void:
 	_add_lights(kind, node)
 	if ch == "B":
 		# most: zrušit kolizi vody na tomto políčku (zůstane průchozí)
-		for c in _body.get_children():
-			if c is CollisionShape3D and c.position.is_equal_approx(center + Vector3(0, 1.0, 0)):
-				c.queue_free()
+		var water: Node = _water_shapes.get(Vector2i(x, z))
+		if water:
+			water.queue_free()
+			_water_shapes.erase(Vector2i(x, z))
 	if ch in BLOCKING:
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
@@ -440,10 +457,64 @@ func _torch() -> Node3D:
 	return t
 
 
-func _add_box_collider(pos: Vector3, size: Vector3) -> void:
+func _add_box_collider(pos: Vector3, size: Vector3) -> CollisionShape3D:
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = size
 	shape.shape = box
 	shape.position = pos
 	_body.add_child(shape)
+	return shape
+
+
+## Strom / keř / kámen do dávky: stejná varianta modelu, poloha, natočení a měřítko jako dřív u samostatných uzlů.
+func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
+	var model_name := kind
+	if kind in ["tree", "autumn_tree", "conifer"]:
+		model_name = "%s_%d" % [kind, seed_value % 3]
+		tree_count += 1
+	var sc := 0.72 + float(seed_value % 5) * 0.05
+	var basis := Basis(Vector3.UP, deg_to_rad(float(seed_value % 360))).scaled(Vector3(sc, sc, sc))
+	var xf := Transform3D(basis, Vector3(x + 0.5, 0.0, z + 0.5))
+	var chunk := Vector2i(x / CHUNK, z / CHUNK)
+	if not _batches.has(model_name):
+		_batches[model_name] = {}
+	if not _batches[model_name].has(chunk):
+		_batches[model_name][chunk] = []
+	_batches[model_name][chunk].append(xf)
+
+
+## Z dávek udělá MultiMeshInstance3D – jeden na (model, část modelu, blok mapy), aby se mimo kameru nekreslily.
+func _build_batches() -> void:
+	for model_name in _batches:
+		var proto := Visual.model(model_name)
+		var parts: Array = []
+		for mi in proto.find_children("*", "MeshInstance3D", true, false):
+			var local: Transform3D = proto.global_transform.affine_inverse() * mi.global_transform if proto.is_inside_tree() else _relative_transform(proto, mi)
+			parts.append([mi.mesh, local])
+		proto.free()
+		for chunk in _batches[model_name]:
+			var list: Array = _batches[model_name][chunk]
+			for part in parts:
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = part[0]
+				mm.instance_count = list.size()
+				for i in list.size():
+					mm.set_instance_transform(i, list[i] * part[1])
+				var mmi := MultiMeshInstance3D.new()
+				mmi.name = "Batch_%s_%d_%d" % [model_name, chunk.x, chunk.y]
+				mmi.multimesh = mm
+				mmi.material_override = Visual.world_material()
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				add_child(mmi)
+
+
+static func _relative_transform(root: Node3D, node: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = node
+	while n != null and n != root:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf

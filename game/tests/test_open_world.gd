@@ -1,0 +1,47 @@
+extends GutTest
+## D-121: velké oblasti – ručně navržené jádro vlevo nahoře a kolem divočina, plocha ≈ 10× větší.
+## Všechno v divočině (bedny, nepřátelé) musí jít dojít z místa, kde hráč začíná.
+
+const REGIONS := ["village", "forest", "mountains", "city", "swamp", "abyss", "citadel", "tower", "compiler_gate",
+	"headers_city", "warehouses", "memory_forge", "court", "tool_workshop", "academy"]
+
+
+func _reachable(map: GridWorld, start: Vector2i) -> Dictionary:
+	var seen := {start: true}
+	var stack: Array[Vector2i] = [start]
+	while not stack.is_empty():
+		var c: Vector2i = stack.pop_back()
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + d
+			if not seen.has(n) and map.is_walkable(n):
+				seen[n] = true
+				stack.append(n)
+	return seen
+
+
+func test_regions_are_large_and_everything_is_reachable() -> void:
+	for name in REGIONS:
+		var map := GridWorld.new()
+		map.load_text(FileAccess.get_file_as_string("res://data/maps/%s.txt" % name))
+		assert_gte(map.map_size.x * map.map_size.y, 40 * 30 * 10, name + ": aspoň 10× plocha původní oblasti")
+		var start := Vector2i(floori(map.player_start.x), floori(map.player_start.z))
+		var seen := _reachable(map, start)
+		var lost: Array = []
+		for item in map.chests + map.spawns:
+			var cell := Vector2i(floori(item.pos.x), floori(item.pos.z))
+			if not seen.has(cell):
+				lost.append([item.get("kind", ""), cell])
+		assert_eq(lost, [], name + ": nedosažitelné bedny / nepřátelé")
+		assert_gt(map.chests.size(), 8, name + ": v divočině jsou bedny")
+		map.free()
+
+
+func test_village_wilderness_has_only_weak_enemies() -> void:
+	var map := GridWorld.new()
+	map.load_text(FileAccess.get_file_as_string("res://data/maps/village.txt"))
+	var kinds := {}
+	for s in map.spawns:
+		kinds[s.kind] = true
+	for strong in ["wolf", "bandit", "golem", "skeleton"]:
+		assert_false(kinds.has(strong), "ve Vesnici není " + strong)
+	map.free()

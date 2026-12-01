@@ -52,7 +52,8 @@ func test_forest_has_wolves_conifers_and_music() -> void:
 	var f = await _load("res://scenes/main/forest.tscn")
 	var wolves: Array = f.enemies.filter(func(e): return e.kind == "wolf")
 	assert_gt(wolves.size(), 2)
-	assert_gt(get_tree().get_nodes_in_group("trees").size(), 50, "hustý les")
+	assert_gt(f.world.tree_count, 50, "hustý les")
+	assert_false(f.world.find_children("Batch_conifer_*", "MultiMeshInstance3D", false, false).is_empty(), "stromy se kreslí dávkově")
 	assert_eq(Audio.current_music, "forest")
 
 

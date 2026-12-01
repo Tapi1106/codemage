@@ -39,7 +39,7 @@ func test_camera_matches_reference_style() -> void:
 
 func test_world_is_low_poly_3d() -> void:
 	assert_true(game.world is Node3D)
-	assert_gt(get_tree().get_nodes_in_group("trees").size(), 5, "low-poly stromy")
+	assert_gt(game.world.tree_count, 5, "low-poly stromy")
 	assert_not_null(game.world.get_node_or_null("GrassTufts"), "trsy trávy")
 	assert_gt(game.world.find_children("*", "OmniLight3D", true, false).size(), 0, "pochodně svítí")
 	var env: Environment = game.root3d.find_children("*", "WorldEnvironment", true, false)[0].environment
