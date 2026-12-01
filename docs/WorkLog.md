@@ -217,3 +217,5 @@
 - D-114: přidána Příručka mága. Cílené GUT 13/13 a cpplite prošly. V grafickém běhu ověřeny ilustrace a rozložení příručky při 800 × 600 a 1600 × 900.
 
 - D-114: úplný GUT na Windows 277 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. V PCK ověřeno pět záložek a sedm obrázků výbavy. Ověřen start balíčku Windows, přepnutí spouštěče z v0.1.10 na v0.1.11 v izolované složce a SHA-256 všech čtyř souborů vydání.
+
+- D-114: [CI pro vydaný commit](https://github.com/Tapi1106/codemage/actions/runs/46704930723) prošla na Linuxu i Windows.
