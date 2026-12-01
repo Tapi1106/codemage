@@ -169,3 +169,5 @@
 - D-105: cpplite prošel, cílený GUT 33/33. V grafickém běhu ověřen svislý a vodorovný vstup myši i částečně svinutý a znovu rozvinutý svitek Ady.
 
 - D-105: ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.2 a spuštění exportu bez grafiky na Windows a Ubuntu 24.04.
+
+- D-105: animace se v testu krokovala nezávisle na hodinách hry. Úplný GUT na Windows 263 prošlo, jeden test čeká na dostupný nativní sanitizer. [CI](https://github.com/Tapi1106/codemage/actions/runs/46602435773) prošla na Linuxu i Windows.
