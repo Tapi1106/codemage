@@ -89,4 +89,6 @@ Ověření: `g++ --version` musí ukázat verzi **10 nebo novější**. Hra komp
 
 ## Kamera a kurzor
 
-Myš otáčí kamerou kolem postavy, W tě vede dopředu a A/D do stran. Drž Ctrl pro uvolnění kurzoru a kliknutí na svitky. Nastavení, editor a ostatní herní okna uvolní kurzor automaticky.
+Myš otáčí kamerou kolem postavy vodorovně. Její výšku nastavíš v menu. W tě vede dopředu a A/D do stran. Drž Ctrl pro uvolnění kurzoru a kliknutí na svitky. Nastavení, editor a ostatní herní okna uvolní kurzor automaticky.
+
+Na slabším počítači zvol **Nastavení → Kvalita grafiky → Výkon**. Tato volba sníží interní rozlišení 3D scény a vypne dynamické stíny. Text a rozhraní se vykreslují v plném rozlišení.

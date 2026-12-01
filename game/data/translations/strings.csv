@@ -24,6 +24,10 @@ ui.sfx,Zvuky,Sound
 ui.fullscreen,Celá obrazovka,Fullscreen
 ui.vsync,VSync,VSync
 ui.camera_distance,Vzdálenost kamery,Camera distance
+ui.graphics_quality,Kvalita grafiky,Graphics quality
+ui.graphics_performance,Výkon,Performance
+ui.graphics_balanced,Vyvážená,Balanced
+ui.graphics_high,Vysoká,High
 ui.camera_pitch,Výška pohledu kamery,Camera elevation
 ui.hack_time,Čas na hack,Hack time
 ui.font_size,Velikost písma editoru,Editor font size

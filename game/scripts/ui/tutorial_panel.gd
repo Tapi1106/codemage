@@ -5,10 +5,13 @@ extends Control
 
 signal help_pressed
 signal continue_pressed
+signal window_visibility_changed
+
+const RollingScroll = preload("res://scripts/ui/rolling_scroll.gd")
 
 
 func set_scroll_available(available: bool) -> void:
-	_scroll.visible = available and _scroll_expanded
+	_scroll_host.visible = available
 	_scroll_tab.visible = available
 
 var predict_answered := false
@@ -22,7 +25,8 @@ var _window: PanelContainer
 var _window_body: VBoxContainer
 var parsons: ParsonsPanel
 var _parsons_result: Label
-var _scroll: PanelContainer
+var _scroll_host: Control
+var _scroll: Control
 var _scroll_tab: Button
 var _scroll_expanded := true
 
@@ -33,11 +37,15 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UiTheme.get_theme()
 	var panel := PanelContainer.new()
-	_scroll = panel
 	panel.name = "AdaPanel"
 	panel.add_theme_stylebox_override("panel", UiTheme.parchment_style())
-	Hud.place(panel, Control.PRESET_TOP_RIGHT, Vector2(-548, 190), Vector2(530, 240))
-	add_child(panel)
+	_scroll_host = Control.new()
+	_scroll_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_scroll_host)
+	_scroll_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scroll = RollingScroll.new()
+	Hud.place(_scroll, Control.PRESET_TOP_RIGHT, Vector2(-548, 190), Vector2(530, 0))
+	_scroll_host.add_child(_scroll)
 	_scroll_tab = Button.new()
 	_scroll_tab.text = "Sbalit svitek Ady" if Loc.language == "cs" else "Roll up Ada's scroll"
 	Hud.place(_scroll_tab, Control.PRESET_TOP_RIGHT, Vector2(-246, 145), Vector2(228, 40))
@@ -45,7 +53,7 @@ func _ready() -> void:
 	_scroll_tab.pressed.connect(func():
 		_scroll_expanded = not _scroll_expanded
 		_scroll_tab.text = ("Sbalit svitek Ady" if _scroll_expanded else "Svitek Ady") if Loc.language == "cs" else ("Roll up Ada's scroll" if _scroll_expanded else "Ada's scroll")
-		set_scroll_available(true)
+		_scroll.roll(_scroll_expanded)
 	)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -100,12 +108,14 @@ func _ready() -> void:
 	_continue.visible = false
 	_continue.pressed.connect(func(): _hide_window(); continue_pressed.emit())
 	buttons.add_child(_continue)
+	_scroll.setup(panel, _scroll_expanded, 240.0)
 
 	_window = PanelContainer.new()
 	_window.name = "TutorialWindow"
 	_window.add_theme_stylebox_override("panel", UiTheme.book_style())
 	Hud.place(_window, Control.PRESET_CENTER, Vector2(-640, -330), Vector2(1280, 560))
 	_window.visible = false
+	_window.visibility_changed.connect(window_visibility_changed.emit)
 	add_child(_window)
 	_window_body = VBoxContainer.new()
 	_window_body.add_theme_constant_override("separation", 12)

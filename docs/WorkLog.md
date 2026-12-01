@@ -163,3 +163,7 @@
 - D-104: cpplite prošel, cílený GUT 25/25 včetně pohybu, prologu a hranic map. Graficky na Windows ověřen vstup myši i uvolnění kurzoru při pauze. Ověřena aktualizace na Windows i v Ubuntu 24.04 a start obou balíčků bez grafiky.
 
 - D-104: úplný GUT na Windows 262 prošlo, jeden test čeká na dostupný nativní sanitizer. [CI](https://github.com/Tapi1106/codemage/actions/runs/46597037772) prošla na Linuxu i Windows.
+
+- D-105: na RX 7800 XT v aréně Lavinového Golema při 1280 × 720, Vulkanu bez VSync, otáčení a opakovaném sesílání bylo p95 před změnou 0,75 ms, s Vyváženou 0,69 ms a s Výkonem 0,67 ms. Měření platí pro místní hardware.
+
+- D-105: cpplite prošel, cílený GUT 33/33. V grafickém běhu ověřen svislý a vodorovný vstup myši i částečně svinutý a znovu rozvinutý svitek Ady.

@@ -15,11 +15,11 @@ var secondary_target: Node3D
 
 var yaw_degrees := 0.0
 var _target_yaw := 0.0
-var _pitch_offset := 0.0
 const MOUSE_DEGREES_PER_PIXEL := 0.18
 var _focus := Vector3.ZERO
 var occlusion_uv := Vector2(0.5, 0.5)
 var occlusion_depth := 0.0
+var _occlusion_published := false
 
 
 func _ready() -> void:
@@ -36,14 +36,12 @@ func rotate_step(direction: int) -> void:
 	_target_yaw = wrapf(_target_yaw + 90.0 * direction, -180.0, 180.0)
 
 
-func look_with_mouse(delta: Vector2) -> void:
-	_target_yaw = wrapf(_target_yaw - delta.x * MOUSE_DEGREES_PER_PIXEL, -180.0, 180.0)
-	var pitch := clampf(Settings.camera_pitch - _pitch_offset, 12.0, 70.0)
-	pitch = clampf(pitch + delta.y * MOUSE_DEGREES_PER_PIXEL, 12.0, 70.0)
-	_pitch_offset = Settings.camera_pitch - pitch
-	# Pohled i směr kouzla použijí nový azimut už v tomto vstupu.
+func look_with_mouse(horizontal: float) -> void:
+	if is_zero_approx(horizontal):
+		return
+	_target_yaw = wrapf(_target_yaw - horizontal * MOUSE_DEGREES_PER_PIXEL, -180.0, 180.0)
+	# Pohyb a kouzla použijí nový směr hned, transformace se změní jednou za snímek.
 	yaw_degrees = _target_yaw
-	_update_transform(0.0)
 
 
 func billboard_y_scale() -> float:
@@ -73,11 +71,13 @@ func _update_transform(delta: float) -> void:
 				goal = goal.lerp(secondary_target.global_position, secondary_weight)
 		_focus = _focus.lerp(goal, clampf(delta * follow_speed, 0.0, 1.0))
 	var yaw := deg_to_rad(yaw_degrees)
-	var pitch := deg_to_rad(clampf(Settings.camera_pitch - _pitch_offset, 12.0, 70.0))
+	var pitch := deg_to_rad(Settings.camera_pitch)
 	var focus := _focus + Vector3(0, look_ahead, 0)
 	var zoom := distance * Settings.camera_distance / 11.0
 	var offset := (Vector3(sin(yaw), 0.0, cos(yaw)) * cos(pitch) + Vector3.UP * sin(pitch)) * zoom
-	global_transform = Transform3D(Basis.looking_at(-offset.normalized(), Vector3.UP), focus + offset)
+	var next_transform := Transform3D(Basis.from_euler(Vector3(-pitch, yaw, 0.0)), focus + offset)
+	if not global_transform.is_equal_approx(next_transform):
+		global_transform = next_transform
 	_publish_occlusion()
 
 
@@ -89,7 +89,10 @@ func _publish_occlusion() -> void:
 	var vp := get_viewport()
 	var size := Vector2(vp.get_visible_rect().size) if vp else Vector2(1920, 1080)
 	var uv := unproject_position(body) / size
-	var depth := -(global_transform.affine_inverse() * body).z
+	var depth := (global_position - body).dot(global_basis.z)
+	if _occlusion_published and occlusion_uv.is_equal_approx(uv) and is_equal_approx(occlusion_depth, depth):
+		return
+	_occlusion_published = true
 	RenderingServer.global_shader_parameter_set("player_screen", uv)
 	RenderingServer.global_shader_parameter_set("player_depth", depth)
 	occlusion_uv = uv

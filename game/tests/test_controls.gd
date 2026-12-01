@@ -22,7 +22,12 @@ func test_mouse_look_turns_the_camera_and_spell_direction() -> void:
 	await wait_process_frames(1)
 	game.player.mouse_look = true
 	var starting_yaw: float = game.camera.yaw_degrees
-	game.camera.look_with_mouse(Vector2(250, -20))
+	var initial_transform: Transform3D = game.camera.global_transform
+	game.camera.look_with_mouse(250.0)
+	assert_eq(game.camera.global_transform, initial_transform)
+	game.camera._process(0.0)
+	assert_almost_eq(game.camera.global_position.y, initial_transform.origin.y, 0.001)
+	assert_almost_eq(game.camera.global_basis.z.y, initial_transform.basis.z.y, 0.001)
 	assert_almost_eq(game.camera.yaw_degrees, starting_yaw - 45.0, 0.01)
 	assert_almost_eq(game.player.facing_vector(), Vector3(1, 0, -1).normalized(), Vector3.ONE * 0.001)
 	assert_eq(game.player.facing_vector(), game.player.screen_to_world(Vector2.UP))
@@ -33,7 +38,17 @@ func test_mouse_look_turns_the_camera_and_spell_direction() -> void:
 			assert_false(row.get_child(1).visible)
 		rows.get_child(0).get_child(0).set_pressed_no_signal(true)
 		rows.get_child(0).get_child(0).toggled.emit(true)
-		assert_true(rows.get_child(0).get_child(1).visible)
+		var first: Control = rows.get_child(0).get_child(1)
+		await wait_seconds(0.10)
+		assert_between(first._reveal, 0.01, 0.99)
+		await wait_seconds(0.25)
+		assert_true(first.visible)
+		assert_almost_eq(first._reveal, 1.0, 0.001)
+		rows.get_child(0).get_child(0).toggled.emit(false)
+		await wait_seconds(0.10)
+		assert_between(first._reveal, 0.01, 0.99)
+		await wait_seconds(0.25)
+		assert_false(first.visible)
 		assert_false(rows.get_child(1).get_child(1).visible)
 	game.pause_menu.open()
 	assert_false(game._quest_scrolls.visible)
@@ -105,3 +120,23 @@ func test_map_opens_and_closes_with_bound_action() -> void:
 	assert_false(get_tree().paused)
 	key.pressed = false
 	Input.parse_input_event(key.duplicate())
+
+
+func test_performance_profile_updates_world_and_viewport() -> void:
+	var initial := Settings.graphics_quality
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	Settings.graphics_quality = Settings.Graphics.PERFORMANCE
+	Settings.apply()
+	assert_eq(get_viewport().msaa_3d, Viewport.MSAA_DISABLED)
+	assert_almost_eq(get_viewport().scaling_3d_scale, 0.65, 0.001)
+	assert_false(game._sun.shadow_enabled)
+	assert_false(game._environment.glow_enabled)
+	Settings.graphics_quality = Settings.Graphics.HIGH
+	Settings.apply()
+	assert_eq(get_viewport().msaa_3d, Viewport.MSAA_4X)
+	assert_almost_eq(get_viewport().scaling_3d_scale, 1.0, 0.001)
+	assert_true(game._sun.shadow_enabled)
+	assert_true(game._environment.glow_enabled)
+	Settings.graphics_quality = initial
+	Settings.apply()

@@ -51,6 +51,8 @@ var _quest_scrolls: Control
 const QuestScrolls = preload("res://scripts/ui/quest_scrolls.gd")
 var region_map: GameWindow
 var _cursor_captured := false
+var _sun: DirectionalLight3D
+var _environment: Environment
 
 
 func _ready() -> void:
@@ -60,7 +62,6 @@ func _ready() -> void:
 	GameState.region = region
 	if scene_file_path != "":
 		GameState.region_scene = scene_file_path
-	get_viewport().msaa_3d = Viewport.MSAA_4X
 	root3d = Node3D.new()
 	root3d.name = "World3D"
 	add_child(root3d)
@@ -184,6 +185,8 @@ func _ready() -> void:
 		boss.defeated.connect(_on_boss_defeated)
 	if tutorial != "":
 		Tutorial.attach(self)
+		if Tutorial.panel and Tutorial.game == self:
+			Tutorial.panel.window_visibility_changed.connect(_refresh_hud_windows)
 	elif region == 1 and scene_file_path.ends_with("village.tscn"):
 		Knowledge.refresh_board()      # nové výzvy při každém návratu do vesnice (DESIGN_ONBOARDING §7)
 	for window in windows + [dialog, spell_editor, hack_editor]:
@@ -223,9 +226,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_CTRL:
 		_refresh_cursor()
 	if _cursor_captured and not any_window_open() and not get_tree().paused:
-		if event is InputEventMouseMotion and not event.screen_relative.is_zero_approx():
+		if event is InputEventMouseMotion and not is_zero_approx(event.screen_relative.x):
 			player.mouse_look = true
-			camera.look_with_mouse(event.screen_relative)
+			camera.look_with_mouse(event.screen_relative.x)
 		elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
 			player.mouse_look = false
 
@@ -280,6 +283,8 @@ func _on_request_ui(kind: String, arg: String) -> void:
 
 
 func any_window_open() -> bool:
+	if is_instance_valid(Tutorial.panel) and Tutorial.game == self and Tutorial.panel.window_visible():
+		return true
 	if dialog.visible or spell_editor.visible or hack_editor.is_open():
 		return true
 	for w in windows:
@@ -393,7 +398,6 @@ func _build_environment(parent: Node3D) -> void:
 	env.fog_light_color = fog_color
 	env.fog_density = fog_density
 	env.fog_sky_affect = 1.0
-	env.glow_enabled = true
 	env.glow_intensity = 0.2
 	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 1.6
@@ -409,9 +413,17 @@ func _build_environment(parent: Node3D) -> void:
 	sun.rotation_degrees = sun_angle
 	sun.light_color = sun_color
 	sun.light_energy = sun_energy
-	sun.shadow_enabled = true
 	sun.shadow_opacity = 0.85
 	sun.shadow_blur = 1.5
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 30.0
 	parent.add_child(sun)
+	_sun = sun
+	_environment = env
+	Settings.graphics_changed.connect(_apply_graphics)
+	_apply_graphics()
+
+
+func _apply_graphics() -> void:
+	_sun.shadow_enabled = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
+	_environment.glow_enabled = Settings.graphics_quality == Settings.Graphics.HIGH

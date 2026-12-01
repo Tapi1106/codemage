@@ -9,6 +9,12 @@ func _ready() -> void:
 	_slider("ui.sfx", Settings.sfx, func(v): Settings.sfx = v)
 	_check("ui.fullscreen", Settings.fullscreen, func(v): Settings.fullscreen = v)
 	_check("ui.vsync", Settings.vsync, func(v): Settings.vsync = v)
+	var graphics := OptionButton.new()
+	for choice in ["ui.graphics_performance", "ui.graphics_balanced", "ui.graphics_high"]:
+		graphics.add_item(Loc.t(choice))
+	graphics.select(Settings.graphics_quality)
+	graphics.item_selected.connect(func(i): Settings.graphics_quality = i; _apply())
+	_row("ui.graphics_quality", graphics)
 	_slider("ui.camera_distance", Settings.camera_distance, func(v): Settings.camera_distance = v, 6.0, 20.0, 0.5)
 	_slider("ui.camera_pitch", Settings.camera_pitch, func(v): Settings.camera_pitch = v, 22.0, 65.0, 1.0)
 	var lang := OptionButton.new()

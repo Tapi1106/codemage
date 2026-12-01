@@ -117,3 +117,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-104:** Kamera během hraní reaguje na relativní pohyb myši kolem hráče. Ctrl uvolňuje kurzor pro svitky, herní okna jej uvolňují automaticky.
 
 - Aktuální veřejný balíček s kamerou za postavou je [v0.1.2-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.2-playtest).
+
+- **D-105:** Myš otáčí kamerou pouze vodorovně, sklon zůstává nastavitelný v menu. Grafické předvolby odlehčují vykreslení a svitky Ady i aktivních úkolů se animovaně rolují.

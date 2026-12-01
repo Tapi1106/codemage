@@ -17,10 +17,10 @@ func after_each() -> void:
 		Input.action_release(a)
 
 
-func test_world_renders_at_native_resolution() -> void:
-	# D-021: žádný nízkorozlišovací SubViewport, 3D svět přímo v hlavním viewportu s MSAA
+func test_world_and_ui_share_the_main_viewport() -> void:
+	# D-105: interní měřítko se týká jen 3D vykreslení v hlavním viewportu.
 	assert_eq(game.root3d.get_parent(), game)
-	assert_ne(get_viewport().msaa_3d, Viewport.MSAA_DISABLED)
+	assert_eq(game.ui.get_viewport(), game.root3d.get_viewport())
 
 
 func test_map_loaded_with_player_start() -> void:

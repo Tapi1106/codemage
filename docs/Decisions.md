@@ -728,3 +728,9 @@ PLAN §3 přepsán.
 
 - Relativní pohyb myši otáčí kamerou a mění její sklon. Kamera zůstává za postavou, W jde dopředu ve směru pohledu a `me.facing()` vrací vodorovný směr kamery. Výchozí sklon a vzdálenost se nastavují v nastavení.
 - Kurzor se uvolní při otevření okna nebo podržení Ctrl, aby bylo možné kliknout na svitky. Po vstupu z gamepadu animace znovu sleduje směr pohybu.
+
+## D-105 – Pevný sklon pohledu, grafické předvolby a animace svitků · 2026-12-01 · přijato
+
+- Myš mění jen azimut a kamera zapisuje transformaci a informace pro shader nejvýše jednou za snímek. Sklon se mění v nastavení.
+- Výchozí předvolba Vyvážená kreslí 3D v měřítku 0,85 bez MSAA a bez záře. Výkon používá měřítko 0,65 a vypíná také dynamické stíny. Vysoká používá plné rozlišení, 4× MSAA, stíny a záři. Rozhraní má stále nativní rozlišení.
+- Svitek Ady a aktivní questy používají stejnou animaci maskovaného pergamenu s pohyblivým válečkem. Sousední svitky se posouvají podle odkryté výšky.

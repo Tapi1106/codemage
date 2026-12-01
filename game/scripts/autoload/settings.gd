@@ -2,6 +2,9 @@ extends Node
 ## Nastavení (user://settings.json): hlasitost, okno, jazyk, obtížnost hackování, přístupnost.
 
 signal appearance_changed
+signal graphics_changed
+
+enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
 const PATH := "user://settings.json"
 
@@ -9,6 +12,8 @@ var music := 0.8
 var sfx := 0.9
 var fullscreen := false
 var vsync := true
+var graphics_quality := Graphics.BALANCED
+var _last_graphics := -1
 var camera_distance := 11.0
 var camera_pitch := 45.0
 var language := "cs"
@@ -39,6 +44,12 @@ func apply() -> void:
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	if graphics_quality != _last_graphics:
+		_last_graphics = graphics_quality
+		var viewport := get_viewport()
+		viewport.msaa_3d = Viewport.MSAA_4X if graphics_quality == Graphics.HIGH else Viewport.MSAA_DISABLED
+		viewport.scaling_3d_scale = [0.65, 0.85, 1.0][graphics_quality]
+		graphics_changed.emit()
 	Controls.apply_keyboard_overrides(keyboard_overrides)
 	if Loc.language != language:
 		Loc.set_language(language)
@@ -66,7 +77,7 @@ func to_dict() -> Dictionary:
 		"dialogue_font_size": dialogue_font_size, "dialogue_speed": dialogue_speed,
 		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax, "keyboard_overrides": keyboard_overrides,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path,
-		"camera_distance": camera_distance, "camera_pitch": camera_pitch}
+		"graphics_quality": graphics_quality, "camera_distance": camera_distance, "camera_pitch": camera_pitch}
 
 
 func save_settings() -> void:
@@ -81,9 +92,10 @@ func load_settings() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for k in d:
-		if k in ["camera_distance", "camera_pitch"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
+		if k in ["graphics_quality", "camera_distance", "camera_pitch"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
 			continue
 		if k in to_dict() and (k != "keyboard_overrides" or d[k] is Dictionary):
 			set(k, d[k])
+	graphics_quality = clampi(graphics_quality, Graphics.PERFORMANCE, Graphics.HIGH) as Graphics
 	camera_distance = clampf(camera_distance, 6.0, 20.0)
 	camera_pitch = clampf(camera_pitch, 22.0, 65.0)
