@@ -12,10 +12,22 @@ Hra pro Windows a Linux (x86-64) obsahuje obě dějství. Instalátory stáhnou 
 
 [Vydání ke stažení](https://github.com/Tapi1106/codemage/releases) · [Podrobný návod](docs/HRANI.md)
 
-![Prolog s Adou](docs/screenshots/playtest/prolog.jpg)
-![Vesnice za branou](docs/screenshots/playtest/vesnice.jpg)
+## Co tě čeká ve hře
 
-Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](docs/CurrentState.md).
+- **První dějství** používá vestavěný interpret. Postupně se učíš psát kouzla, zkoušet je v soubojích a opravovat chyby v herním editoru.
+- **Druhé dějství** pracuje se skutečným kompilátorem C++20. Programy rozděluješ do souborů a spouštíš proti testům přímo ve hře.
+
+| Prolog s Adou | Lavinový Golem |
+| --- | --- |
+| ![Ada v prologu](docs/screenshots/playtest/prolog.jpg) | ![Souboj s Lavinovým Golemem](docs/screenshots/playtest/lavinovy-golem.jpg) |
+| **Citadela Tříd** | **Město Hlaviček · druhé dějství** |
+| ![Vyvolaná sova v Citadele Tříd](docs/screenshots/playtest/citadela-trid.jpg) | ![Herní editor s více zdrojovými soubory v Městě Hlaviček](docs/screenshots/playtest/mesto-hlavicek.png) |
+
+## Jak fungují aktualizace
+
+Spouštěj hru přes zástupce vytvořeného grafickým instalátorem. Na Linuxu můžeš použít i `./CodeMage.sh --play` v instalační složce. Spouštěč kontroluje [seznam verzí](tools/install/release.tsv) na GitHubu, ověří stažený balíček pro tvůj systém a přepne na novou verzi. Uložené pozice zůstávají. Přenosný ZIP nebo TAR.GZ aktualizuješ ručním stažením nového vydání.
+
+Aby se změna ze zdrojového kódu dostala k hráčům, nejdřív z ní exportuj hru, nahraj balíčky Windows a Linux pod novým tagem v GitHub Releases a potom přepni seznam verzí na tento tag s kontrolními součty SHA-256 obou balíčků. Samotný commit na GitHubu nainstalovanou hru neaktualizuje.
 
 ## Struktura
 
@@ -38,24 +50,33 @@ Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](do
 - CMake ≥ 3.20, kompilátor C++17 (GCC/Clang na Linuxu, MSVC na Windows)
 - Python ≥ 3.10 + Pillow (`pip install -r tools/art/requirements.txt`)
 
-## Build
+## Sestavení ze zdrojového kódu
+
+Tento postup je pro vývojáře, kteří chtějí upravovat hru nebo interpret a zkoušet změny lokálně. Ke hraní stačí instalátor nahoře.
+
+| Krok | Co dělá |
+| --- | --- |
+| Submoduly | Stáhne závislosti projektu včetně vazeb C++ pro Godot. |
+| cpplite a CTest | Sestaví samostatný interpret a spustí jeho jednotkové testy. |
+| GDExtension | Sestaví knihovnu interpretu, kterou Godot načte z `game/bin/`. |
+| Generátor assetů | Znovu vytvoří herní grafiku, modely a zvuky po změně generátorů. |
+| Godot | Otevře místní kopii hry se změnami, které právě vyvíjíš. |
 
 ```sh
-git submodule update --init
+git submodule update --init --recursive
 
-# interpret + testy
-cmake -S cpplite -B cpplite/build && cmake --build cpplite/build && ctest --test-dir cpplite/build
+cmake -S cpplite -B cpplite/build
+cmake --build cpplite/build --config Release
+ctest --test-dir cpplite/build -C Release --output-on-failure
 
-# GDExtension (výsledek v game/bin/)
-cmake -S gdextension -B gdextension/build -DCMAKE_BUILD_TYPE=Release
-cmake --build gdextension/build --config Release
+cmake -S gdextension -B gdextension/build -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=template_debug
+cmake --build gdextension/build --config Release --target cpplite_gdext
 
-# assety
 python tools/art/build_all.py
-
-# hra
 godot --path game
 ```
+
+[GitHub Actions – build](https://github.com/Tapi1106/codemage/actions/workflows/build.yml) sestavuje projekt a spouští testy interpretu a hry na Windows i Linuxu. Nové balíčky pro hráče se publikují přes [GitHub Releases](https://github.com/Tapi1106/codemage/releases). Plán a postup vývoje jsou v [PLAN.md](PLAN.md) a [docs/CurrentState.md](docs/CurrentState.md).
 
 ## Licence
 
