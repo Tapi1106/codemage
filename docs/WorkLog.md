@@ -229,3 +229,5 @@
 - D-115: v úplném místním běhu GUT prošlo 279 testů a jeden byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydaného commitu](https://github.com/Tapi1106/codemage/actions/runs/46716538780) prošla na Linuxu i Windows.
 
 - D-116: cpplite a cílené GUT 23/23 prošly. Ověřen odhad many 13 a 28, skutečný odpočet many, odmítnutí síly 1000 bez přepsání exportu a kontrola starého kouzla při výměně hůlky.
+
+- D-116: v grafickém běhu i v exportovaném PCK ověřeny náhled ceny many, zamítnutí síly 1000 a export při Ctrl+S. Ověřeno stažení aktualizace z v0.1.12, start Windows balíčku a SHA-256 všech čtyř souborů vydání.
