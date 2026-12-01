@@ -111,3 +111,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-102 (playtest):** bezpečný odchod z prologu i stěny na hranách map, míření a pohyb podle myši, nastavitelná kamera, přiřazení tlačítek myši ke kouzlům a sbalitelné svitky opraveny. Ověřen skutečný přechod do vesnice a hranice všech map.
 
 - **D-103 (playtest):** jeden grafický instalátor na platformu pro obě dějství, aktualizace při spuštění, ikona a návod v README. Přenosné balíčky zůstávají dostupné.
+
+- Aktuální veřejný balíček pro testování hry je [v0.1.1-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.1-playtest).
