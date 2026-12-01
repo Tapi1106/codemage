@@ -175,3 +175,5 @@
 - D-106: opraven překryv nápovědy a svitku podle snímku z Linuxu. Regresní test zkouší užší plochu a dlouhé popisky přemapovaných kláves.
 
 - D-106: cpplite a cílené GUT 14/14 prošly, rozestup zkontrolován na snímku při 900 × 600. Aktualizace a start balíčku bez grafiky ověřeny na Windows i v Ubuntu 24.04.
+
+- D-107: nápověda, svitek a hlavní nabídka ověřeny v grafickém běhu po změně velikosti okna na 640 × 480, 900 × 600, 1280 × 720, 1600 × 670 a 540 × 790. Přidán test velikosti nabídky a přepočtu odstupu svitku.

@@ -86,6 +86,18 @@ func _ready() -> void:
 		slot_row.add_child(p)
 		_slots.append({"panel": p, "title": title, "key": key})
 
+	var fit_bottom := func():
+		var slot_width := maxf(slot_row.get_combined_minimum_size().x, 840.0)
+		var width := get_viewport_rect().size.x
+		var factor := clampf((width - 52.0) / (422.0 + slot_width), 0.05, 1.0)
+		portrait_box.pivot_offset.y = portrait_box.size.y
+		portrait_box.scale = Vector2.ONE * factor
+		slot_row.pivot_offset = slot_row.size
+		slot_row.scale = Vector2.ONE * factor
+	resized.connect(fit_bottom)
+	slot_row.resized.connect(fit_bottom)
+	fit_bottom.call()
+
 	# --- herní konzole (výstup print a chyby) vlevo nad portrétem
 	_log = RichTextLabel.new()
 	_log.name = "Console"
@@ -107,6 +119,9 @@ func _ready() -> void:
 	var fit_hint := func():
 		var width := clampf(get_viewport_rect().size.x - 28.0, 1.0, 900.0 if map_available else 1040.0)
 		var top := 108.0 if map_available else 52.0
+		if not map_available:
+			top = clampf(get_viewport_rect().size.y * 0.075, 12.0, 52.0)
+			_hint.add_theme_font_size_override("font_size", clampi(roundi(width / 34.0), 12, 24))
 		place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, top), Vector2(width, 26))
 	resized.connect(fit_hint)
 	fit_hint.call()
@@ -132,6 +147,10 @@ func _keyboard_hint() -> String:
 	if map_available:
 		hint += "  %s %s" % [Controls.key_caption("toggle_map"), "mapa" if Loc.language == "cs" else "map"]
 	return hint
+
+
+func shortcut_hint() -> Label:
+	return _hint
 
 
 ## Umístí prvek ke kotvě (offsety relativně ke kotvě).

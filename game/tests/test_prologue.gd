@@ -261,10 +261,13 @@ func test_save_and_resume_mid_prologue() -> void:
 
 func test_wrapped_shortcuts_fit_above_ada_scroll() -> void:
 	await _start_prologue()
-	var hint: Label = game.hud._hint
+	var hint: Label = game.hud.shortcut_hint()
 	var tab: Button = Tutorial.panel._scroll_tab
+	await wait_process_frames(2)
+	var original_top := tab.position.y
 	hint.size.x = 590.0
-	hint.text = "Tab grimoár  Plus/Mouse 4/Mouse 5/Page Down kouzla  Shift úskok  F hack  ·  Myš pohled · Ctrl kurzor"
+	hint.text = "Tab grimoár  Plus/Mouse 4/Mouse 5/Page Down kouzla  Shift úskok  F hack  ·  Myš pohled · Ctrl kurzor\n".repeat(5)
 	await wait_process_frames(2)
 	assert_gt(hint.get_line_count(), 1)
-	assert_lt(hint.get_global_rect().end.y, tab.get_global_rect().position.y)
+	assert_ne(tab.position.y, original_top)
+	assert_gte(tab.get_global_rect().position.y - hint.get_global_rect().end.y, 12.0)

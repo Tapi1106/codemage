@@ -142,3 +142,24 @@ func test_performance_profile_updates_world_and_viewport() -> void:
 	assert_true(game._environment.glow_enabled)
 	Settings.graphics_quality = initial
 	Settings.apply()
+
+
+func test_main_menu_rescales_with_the_viewport() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(640, 480)
+	add_child_autofree(viewport)
+	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
+	viewport.add_child(menu)
+	await wait_process_frames(2)
+	var panel: Control = menu.get_node("MenuPanel")
+	var compact_scale := panel.scale.x
+	assert_true(menu._menu_row.vertical)
+	viewport.size = Vector2i(1600, 900)
+	await wait_process_frames(2)
+	assert_false(menu._menu_row.vertical)
+	assert_gt(panel.scale.x, compact_scale)
+	var bounds := panel.get_global_transform() * Rect2(Vector2.ZERO, panel.size)
+	assert_gte(bounds.position.x, 0.0)
+	assert_gte(bounds.position.y, 0.0)
+	assert_lte(bounds.end.x, float(viewport.size.x))
+	assert_lte(bounds.end.y, float(viewport.size.y))

@@ -738,3 +738,8 @@ PLAN §3 přepsán.
 ## D-106 – Odstup nápovědy od svitku Ady · 2026-12-01 · přijato
 
 - V prologu je nápověda výš a může využít větší šířku, aby se vešly přemapované klávesy. Výška popisku se přizpůsobí po zalomení textu.
+
+## D-107 – Rozložení podle velikosti okna · 2026-12-01 · přijato
+
+- Hlavní menu mění měřítko podle obou rozměrů okna. V úzkém okně se nastavení a vstupní test skládají pod hlavní tlačítka. Delší obsah je posuvný.
+- Tlačítko svitku Ady leží pod skutečnou výškou nápovědy. Dlouhý pergamen se posouvá ve vyhrazeném prostoru. Spodní ukazatele a sloty se v úzkém okně zmenší, aby se vešly vedle sebe.

@@ -2,6 +2,8 @@ extends Control
 ## Hlavní menu: nová hra, pokračovat (autosave), načíst slot, nastavení, konec.
 
 var _settings: SettingsPanel
+var _menu_scroll: ScrollContainer
+var _menu_row: BoxContainer
 
 
 func _ready() -> void:
@@ -14,14 +16,18 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UiTheme.book_style())
 	add_child(panel)
-	var fit_panel := func():
-		var size := Vector2(1120, 840).min(get_viewport_rect().size - Vector2(36, 36))
-		Hud.place(panel, Control.PRESET_CENTER, -size / 2.0, size)
-	resized.connect(fit_panel)
-	fit_panel.call()
-	var row := HBoxContainer.new()
+	panel.name = "MenuPanel"
+	var scroll := ScrollContainer.new()
+	_menu_scroll = scroll
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	panel.add_child(scroll)
+	var row := BoxContainer.new()
+	_menu_row = row
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_theme_constant_override("separation", 30)
-	panel.add_child(row)
+	scroll.add_child(row)
 	var col := VBoxContainer.new()
 	col.custom_minimum_size = Vector2(420, 0)
 	col.add_theme_constant_override("separation", 12)
@@ -42,7 +48,13 @@ func _ready() -> void:
 	for slot in [1, 2, 3]:
 		var b := _button(col, "%s %d" % [Loc.t("ui.load"), slot], func(): GameState.load_game(slot))
 		b.disabled = not GameState.has_save(slot)
-	_button(col, Loc.t("ui.settings"), func(): _settings.visible = not _settings.visible)
+	_button(col, Loc.t("ui.settings"), func():
+		if is_instance_valid(_skip):
+			_skip.hide()
+		_settings.visible = not _settings.visible
+		if _settings.visible:
+			_scroll_to_details(_settings)
+	)
 	var footer := HBoxContainer.new()
 	col.add_child(footer)
 	_button(footer, Loc.t("ui.keyboard"), func(): KeyboardSettings.open_from(self)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -52,6 +64,18 @@ func _ready() -> void:
 	_settings.visible = false
 	_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_settings)
+	var fit_panel := func():
+		var viewport_size := get_viewport_rect().size
+		var compact := viewport_size.x < 850.0 or viewport_size.aspect() < 1.25
+		row.vertical = compact
+		var design_size := Vector2(640, 630) if compact else Vector2(1120, 680)
+		var usable_size := (viewport_size - Vector2(36, 36)).max(Vector2.ONE)
+		var factor := minf(usable_size.x / design_size.x, usable_size.y / design_size.y)
+		panel.pivot_offset = design_size / 2.0
+		panel.scale = Vector2.ONE * factor
+		Hud.place(panel, Control.PRESET_CENTER, -design_size / 2.0, design_size)
+	resized.connect(fit_panel)
+	fit_panel.call()
 	Audio.play_music("village")
 
 
@@ -90,6 +114,15 @@ func _show_skip_test() -> void:
 	go.text = "Vyhodnotit" if Loc.language == "cs" else "Check"
 	go.pressed.connect(_submit_skip_test)
 	_skip.add_child(go)
+	_scroll_to_details(_skip)
+
+
+func _scroll_to_details(details: Control) -> void:
+	if not _menu_row.vertical:
+		return
+	await get_tree().process_frame
+	if is_instance_valid(details) and details.visible:
+		_menu_scroll.scroll_vertical = roundi(details.position.y)
 
 
 func _submit_skip_test() -> void:

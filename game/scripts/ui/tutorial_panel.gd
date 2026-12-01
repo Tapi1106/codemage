@@ -25,7 +25,9 @@ var _window: PanelContainer
 var _window_body: VBoxContainer
 var parsons: ParsonsPanel
 var _parsons_result: Label
-var _scroll_host: Control
+var _scroll_host: ScrollContainer
+var _portrait: TextureRect
+var _shortcut_hint: Label
 var _scroll: Control
 var _scroll_tab: Button
 var _scroll_expanded := true
@@ -39,16 +41,16 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "AdaPanel"
 	panel.add_theme_stylebox_override("panel", UiTheme.parchment_style())
-	_scroll_host = Control.new()
-	_scroll_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scroll_host = ScrollContainer.new()
+	_scroll_host.mouse_filter = Control.MOUSE_FILTER_PASS
+	_scroll_host.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll_host)
-	_scroll_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_scroll = RollingScroll.new()
-	Hud.place(_scroll, Control.PRESET_TOP_RIGHT, Vector2(-548, 190), Vector2(530, 0))
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_scroll_host.add_child(_scroll)
 	_scroll_tab = Button.new()
 	_scroll_tab.text = "Sbalit svitek Ady" if Loc.language == "cs" else "Roll up Ada's scroll"
-	Hud.place(_scroll_tab, Control.PRESET_TOP_RIGHT, Vector2(-246, 145), Vector2(228, 40))
 	add_child(_scroll_tab)
 	_scroll_tab.pressed.connect(func():
 		_scroll_expanded = not _scroll_expanded
@@ -59,6 +61,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
 	var portrait := TextureRect.new()
+	_portrait = portrait
 	var at := AtlasTexture.new()
 	at.atlas = load("res://assets/sprites/characters/npc_ada.png")
 	at.region = Rect2(13, 8, 38, 38)
@@ -70,7 +73,6 @@ func _ready() -> void:
 	row.add_child(portrait)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.custom_minimum_size = Vector2(350, 0)
 	col.add_theme_constant_override("separation", 6)
 	row.add_child(col)
 	_title = Label.new()
@@ -92,6 +94,7 @@ func _ready() -> void:
 	_goal.add_theme_font_size_override("font_size", 20)
 	col.add_child(_goal)
 	_offer = Label.new()
+	_offer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_offer.add_theme_color_override("font_color", Color("#7a1f2b"))
 	_offer.add_theme_font_size_override("font_size", 19)
 	_offer.visible = false
@@ -108,7 +111,9 @@ func _ready() -> void:
 	_continue.visible = false
 	_continue.pressed.connect(func(): _hide_window(); continue_pressed.emit())
 	buttons.add_child(_continue)
-	_scroll.setup(panel, _scroll_expanded, 240.0)
+	_scroll.setup(panel, _scroll_expanded)
+	resized.connect(_layout_roll)
+	_layout_roll()
 
 	_window = PanelContainer.new()
 	_window.name = "TutorialWindow"
@@ -120,6 +125,30 @@ func _ready() -> void:
 	_window_body = VBoxContainer.new()
 	_window_body.add_theme_constant_override("separation", 12)
 	_window.add_child(_window_body)
+
+
+func follow_shortcut_hint(hint: Label) -> void:
+	_shortcut_hint = hint
+	hint.resized.connect(_layout_roll)
+	_layout_roll()
+
+
+func _layout_roll() -> void:
+	var margin := minf(18.0, size.x * 0.035)
+	var available_width := maxf(1.0, size.x - 2.0 * margin)
+	var tab_width := minf(228.0, available_width)
+	var panel_width := minf(530.0, available_width)
+	var hint_bottom := _shortcut_hint.get_global_rect().end.y - global_position.y if is_instance_valid(_shortcut_hint) else 0.0
+	var tab_y := maxf(minf(145.0, size.y * 0.20), hint_bottom + 12.0)
+	var tab_height := maxf(40.0, _scroll_tab.get_combined_minimum_size().y)
+	Hud.place(_scroll_tab, Control.PRESET_TOP_RIGHT, Vector2(-tab_width - margin, tab_y), Vector2(tab_width, tab_height))
+	var panel_y := tab_y + tab_height + 5.0
+	var footer := minf(155.0, maxf(76.0, size.x * 0.12))
+	var available_height := maxf(0.0, size.y - panel_y - footer)
+	Hud.place(_scroll_host, Control.PRESET_TOP_RIGHT, Vector2(-panel_width - margin, panel_y), Vector2(panel_width, available_height))
+	_portrait.visible = panel_width >= 360.0
+	var portrait_size := minf(112.0, panel_width * 0.21)
+	_portrait.custom_minimum_size = Vector2(portrait_size, portrait_size)
 
 
 func show_step(index: int, total: int, title: String, ada: String, goal: String) -> void:
