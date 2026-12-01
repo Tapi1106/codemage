@@ -2,6 +2,7 @@ extends Control
 ## Půdorys aktuální scény ve světových souřadnicích X/Z.
 
 const TILE := 5
+const TERRAIN_META := &"local_map_terrain"
 const INK := Color("#121724")
 const BUILDINGS := "HJhVFKQDM"
 const TREES := "TYAk"
@@ -19,6 +20,14 @@ func bind(p_world: GridWorld, p_player: Player, p_navigation: RefCounted) -> voi
 	world = p_world
 	player = p_player
 	navigation = p_navigation
+	_terrain = world.get_meta(TERRAIN_META) if world.has_meta(TERRAIN_META) else _build_terrain()
+	world.set_meta(TERRAIN_META, _terrain)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mouse_filter = Control.MOUSE_FILTER_STOP if detailed else Control.MOUSE_FILTER_IGNORE
+	queue_redraw()
+
+
+func _build_terrain() -> ImageTexture:
 	var map_image := Image.create_empty(world.map_size.x * TILE, world.map_size.y * TILE, false, Image.FORMAT_RGBA8)
 	for z in world.map_size.y:
 		for x in world.map_size.x:
@@ -44,10 +53,7 @@ func bind(p_world: GridWorld, p_player: Player, p_navigation: RefCounted) -> voi
 				map_image.fill_rect(Rect2i(origin + Vector2i(0, 0), Vector2i(TILE, 3)), color.darkened(0.55))
 			else:
 				map_image.set_pixel(origin.x + (x + z) % 4, origin.y + (x * 3 + z) % 4, color.lightened(0.16))
-	_terrain = ImageTexture.create_from_image(map_image)
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	mouse_filter = Control.MOUSE_FILTER_STOP if detailed else Control.MOUSE_FILTER_IGNORE
-	queue_redraw()
+	return ImageTexture.create_from_image(map_image)
 
 
 func refresh() -> void:

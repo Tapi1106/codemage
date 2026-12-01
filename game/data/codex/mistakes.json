@@ -2,7 +2,7 @@
   "mistakes": {
     "missing_semicolon": {
       "title_cs": "Chybí středník",
-      "how_cs": "Dopiš ; na konec příkazu – na řádek, který editor podtrhl (někdy je to řádek nad ním).",
+      "how_cs": "Přidej ; na konec příkazu, například int sila = 5;. Pokud je podtržené }, zkontroluj příkaz nad ním.",
       "codex": "semicolon",
       "title_en": "Missing semicolon",
       "how_en": "Add ; at the end of the statement."
@@ -51,7 +51,7 @@
     },
     "undeclared": {
       "title_cs": "Neznámé jméno",
-      "how_cs": "Tohle jméno ještě neexistuje. Překlep? Nebo proměnnou nejdřív vytvoř: int jmeno = 0;",
+      "how_cs": "Porovnej podtržené jméno s tím, kde je vytvořené. C++ rozlišuje i velká a malá písmena. Pokud proměnná ještě neexistuje, vytvoř ji před použitím, například int sila = 5;.",
       "codex": "variables",
       "title_en": "Unknown name",
       "how_en": "Typo? Or declare the variable first."
@@ -65,10 +65,10 @@
     },
     "type_mismatch": {
       "title_cs": "Nesedí typ",
-      "how_cs": "Hodnota má jiný typ, než krabička čeká. Podívej se na typ vlevo a vpravo.",
+      "how_cs": "Porovnej druh hodnoty s tím, co se má uložit nebo vrátit. int je celé číslo, double desetinné číslo a bool jen true nebo false. Číslo v uvozovkách je text.",
       "codex": "types",
       "title_en": "Nesedí typ",
-      "how_en": "Hodnota má jiný typ, než krabička čeká. Podívej se na typ vlevo a vpravo."
+      "how_en": "Porovnej druh hodnoty s tím, co se má uložit nebo vrátit. int je celé číslo, double desetinné číslo a bool jen true nebo false. Číslo v uvozovkách je text."
     },
     "arg_count": {
       "title_cs": "Špatný počet argumentů",

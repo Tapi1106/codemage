@@ -25,7 +25,7 @@ licence MIT (text je v hlavičce souboru). Hra ho přibaluje do projektů quest�
 
 ## Assety
 Grafika, modely, font, zvuky a záložní hudba (`game/assets/audio/`) jsou generovány skripty v `tools/art/`
-(vlastní tvorba projektu). Hudba v `game/assets/music/` není pod licencí MIT a nesmí se používat mimo CodeMage.
+(vlastní tvorba projektu). Hudba v `game/assets/music/` se distribuuje pro CodeMage a je mimo licenci MIT projektu.
 
 ## Licence projektu
 Vlastní kód, data a assety CodeMage jsou pod licencí MIT – viz [LICENSE](LICENSE). Kód a fonty třetích

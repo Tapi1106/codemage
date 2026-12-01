@@ -2,9 +2,9 @@ extends Node
 ## Hudba a zvukové efekty (assety z tools/art/audio.py). Hudba se smyčkuje, SFX mají pool přehrávačů.
 
 const DIR := "res://assets/audio/"
-## Vlastní hudba jen pro tento počítač (není v gitu – licence nedovoluje šířit ji v open-source repu):
-## <stopa>.ogg / .mp3, např. village.ogg, boss.mp3. Když soubor chybí, hraje vestavěná hudba z assets/audio.
-const LOCAL_MUSIC_DIR := "res://assets/music_local/"   ## jen na PC, mimo git (boss – licence neznámá)
+## Místní náhrady skladeb pro tento počítač se do repozitáře ani exportu nepřidávají.
+## Pokud náhrada chybí, použije se hudba v repozitáři nebo vestavěná záloha.
+const LOCAL_MUSIC_DIR := "res://assets/music_local/"
 const MUSIC_DIR := "res://assets/music/"               ## hudba oblastí v repu
 const SFX_POOL := 10
 

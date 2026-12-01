@@ -100,7 +100,7 @@ var _body: StaticBody3D
 const BATCHED := ["tree", "autumn_tree", "conifer", "bush", "rock", "rock_big"]
 const CHUNK := 24
 var _batches: Dictionary = {}
-var _water_shapes: Dictionary = {}   ## buňka → kolize vody (most ji odstraní)
+var _collider_shapes: Dictionary = {}
 
 
 func load_file(path: String) -> void:
@@ -108,6 +108,8 @@ func load_file(path: String) -> void:
 
 
 func load_text(text: String) -> void:
+	if has_meta(&"local_map_terrain"):
+		remove_meta(&"local_map_terrain")
 	for c in get_children():
 		c.queue_free()
 	spawns.clear()
@@ -118,7 +120,7 @@ func load_text(text: String) -> void:
 	boss_spawn = Vector3.INF
 	tree_count = 0
 	_batches.clear()
-	_water_shapes.clear()
+	_collider_shapes.clear()
 	_rows = text.replace("\r", "").strip_edges(false, true).split("\n")
 	var width := 0
 	for r in _rows:
@@ -260,28 +262,36 @@ func _grass_tufts(rnd: RandomNumberGenerator) -> void:
 			st.set_normal(Vector3.UP)
 			st.add_vertex(v[0])
 	var mesh := st.commit()
-	var positions: Array[Transform3D] = []
+	var chunks := {}
 	for z in _rows.size():
 		for x in _rows[z].length():
-			var g := ground_char(x, z)
-			if g == " " or not GROUND[g][0] in ["grass", "forest"] or cell_char(x, z) != g:
+			var g := cell_char(x, z)
+			if not GROUND.has(g) or GROUND[g][0] not in ["grass", "forest"]:
 				continue
+			var key := Vector2i(x / CHUNK, z / CHUNK)
+			if not chunks.has(key):
+				chunks[key] = []
 			for j in rnd.randi_range(2, 5):
 				var t := Transform3D(Basis(Vector3.UP, rnd.randf() * TAU).scaled(Vector3.ONE * rnd.randf_range(0.7, 1.3)),
 					Vector3(x + rnd.randf(), 0.0, z + rnd.randf()))
-				positions.append(t)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = positions.size()
-	for i in positions.size():
-		mm.set_instance_transform(i, positions[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "GrassTufts"
-	mmi.multimesh = mm
-	mmi.material_override = Visual.world_material(0, 0.0)
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mmi)
+				chunks[key].append(t)
+	var grass := Node3D.new()
+	grass.name = "GrassTufts"
+	add_child(grass)
+	var material := Visual.world_material(0, 0.0)
+	for key in chunks:
+		var positions: Array = chunks[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = positions.size()
+		for i in positions.size():
+			mm.set_instance_transform(i, positions[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = material
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		grass.add_child(mmi)
 
 
 func _water_banks(tools: Dictionary, x: int, z: int, _rnd: RandomNumberGenerator) -> void:
@@ -355,7 +365,7 @@ func _place(ch: String, x: int, z: int) -> void:
 	elif ch == "¶":
 		interactables.append({"kind": "master", "pos": center})   # Tabule Mistrů (Režim Mistra)
 	if ch == "~":
-		_water_shapes[Vector2i(x, z)] = _add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
+		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):
 		return
 	var kind: String = OBJECTS[ch]
@@ -392,12 +402,6 @@ func _place(ch: String, x: int, z: int) -> void:
 		node.rotation_degrees.y = 90.0   # potok teče sever–jih → most vede západ–východ
 	add_child(node)
 	_add_lights(kind, node)
-	if ch == "B":
-		# most: zrušit kolizi vody na tomto políčku (zůstane průchozí)
-		var water: Node = _water_shapes.get(Vector2i(x, z))
-		if water:
-			water.queue_free()
-			_water_shapes.erase(Vector2i(x, z))
 	if ch in BLOCKING:
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
@@ -457,14 +461,15 @@ func _torch() -> Node3D:
 	return t
 
 
-func _add_box_collider(pos: Vector3, size: Vector3) -> CollisionShape3D:
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	shape.shape = box
-	shape.position = pos
-	_body.add_child(shape)
-	return shape
+func _add_box_collider(pos: Vector3, size: Vector3) -> void:
+	var box: BoxShape3D = _collider_shapes.get(size)
+	if box == null:
+		box = BoxShape3D.new()
+		box.size = size
+		_collider_shapes[size] = box
+	var owner := _body.create_shape_owner(_body)
+	_body.shape_owner_set_transform(owner, Transform3D(Basis.IDENTITY, pos))
+	_body.shape_owner_add_shape(owner, box)
 
 
 ## Strom / keř / kámen do dávky: stejná varianta modelu, poloha, natočení a měřítko jako dřív u samostatných uzlů.

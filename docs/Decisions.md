@@ -846,3 +846,9 @@ PLAN §3 přepsán.
 - Útok monster v kódu: nápřah (0,26–0,62 s podle druhu, nepřítel zčervená, na zemi varovný pruh), pak výpad, sek (svítící srpek) a zvuk švihu. Poškození jen když je hráč pořád v dosahu ×1,5 – útoku se dá uhnout; zásah během nápřahu ho přeruší.
 - Nabíjený útok bosse: animace charge, stoupající hučení, varovný pruh ke hráči, částice se stahují do bosse, světlo sílí, boss se třese a kamera se chvěje čím dál víc; výstřel = úder, zvuk exploze, rázová vlna, záblesk a otřes kamery. Nové zvuky `sfx_swing`, `sfx_charge`, `sfx_boom`, otřes kamery `FollowCamera.shake`.
 - Rozhodnuto bez Daniela – ke kontrole: měřítka bossů v arénách (1,0–1,3) a kamera v aréně posunutá o 0,6 m výš, aby byl velký boss celý v záběru; nabíjený útok zatím má jen Strážce (Dvojitý náboj) – ostatním bossům jsem nové nabíjené útoky nepřidával, protože by se změnila jejich hackovací mechanika. Vzhled ověřen snímky přes xvfb (`game/tools/d124_shots.gd`), ne hraním.
+
+## D-125 – Playtest výuky, výkon velkých map a boss hudba · 2026-12-02 · přijato
+
+- Chyby ukazují odkaz na řádek, stručnou diagnózu a konkrétní krok. Výsledky úkolů používají stejné vysvětlení. Výpis nativního kompilátoru může otevřít správný soubor a řádek. Editor s chybou vyhradí prostor pod kódem pro diagnostiku a HUD ustoupí.
+- Kolize terénu zachovávají tvary a masky. Jednotlivé tvary jsou přidány přímo ke statickému tělesu a kvádry stejné velikosti sdílejí zdroj. Trsy trávy používají dávky po prostorových blocích. Minimapa a velká mapa sdílejí texturu stejného terénu.
+- Správce potvrdil veřejné šíření dodané boss skladby. V repozitáři a exportu je úplná stopa v Ogg Vorbis. Veřejné hudební soubory mají očištěná metadata. Místní náhrady zůstávají mimo export.

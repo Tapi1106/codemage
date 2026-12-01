@@ -239,6 +239,7 @@ func _refresh_quest_map(id: String, state: String) -> void:
 
 func _refresh_hud_windows() -> void:
 	var clear_view := not any_window_open()
+	hud.visible = not (spell_editor.visible or quest_editor.visible or hack_editor.is_open())
 	_refresh_cursor()
 	if is_instance_valid(_minimap):
 		_minimap.visible = clear_view
@@ -380,8 +381,20 @@ func _respawn() -> void:
 
 
 func _open_codex(id: String) -> void:
+	if not journal.visible and get_tree().paused:
+		journal.closed.connect(_resume_codex_reader, CONNECT_ONE_SHOT)
 	journal.open()
 	journal.show_codex(id)
+
+
+func _resume_codex_reader() -> void:
+	if not any_window_open():
+		return
+	get_tree().paused = true
+	if spell_editor.visible:
+		spell_editor.code_panel.editor.grab_focus()
+	elif quest_editor.visible and quest_editor.code_panel.editor.is_visible_in_tree():
+		quest_editor.code_panel.editor.grab_focus()
 
 
 func _on_level_up(lv: int) -> void:

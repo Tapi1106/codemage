@@ -163,7 +163,7 @@ def mis(title_cs: str, how_cs: str, codex: str, title_en: str = "", how_en: str 
 
 
 MISTAKES = {
-    "missing_semicolon": mis("Chybí středník", "Dopiš ; na konec příkazu – na řádek, který editor podtrhl (někdy je to řádek nad ním).", "semicolon",
+    "missing_semicolon": mis("Chybí středník", "Přidej ; na konec příkazu, například int sila = 5;. Pokud je podtržené }, zkontroluj příkaz nad ním.", "semicolon",
                              "Missing semicolon", "Add ; at the end of the statement."),
     "expected_token": mis("Něco chybí nebo přebývá", "Zkontroluj závorky ( ) { } a čárky – ke každé otevírací patří zavírací.", "blocks"),
     "expected_expression": mis("Tady čekám hodnotu", "Za = nebo do závorky patří hodnota: číslo, proměnná nebo výpočet.", "expressions"),
@@ -171,10 +171,10 @@ MISTAKES = {
     "expected_declaration": mis("Tady čekám funkci nebo proměnnou", "Mimo funkci smí být jen definice funkcí a proměnných. Nemáš navíc } nebo chybějící {?", "blocks"),
     "expected_type": mis("Tady čekám typ", "Napiš typ, např. int nebo double.", "types"),
     "else_without_if": mis("else bez if", "else musí být hned za tělem if. Nemáš za if (…) navíc středník?", "conditions"),
-    "undeclared": mis("Neznámé jméno", "Tohle jméno ještě neexistuje. Překlep? Nebo proměnnou nejdřív vytvoř: int jmeno = 0;", "variables",
+    "undeclared": mis("Neznámé jméno", "Porovnej podtržené jméno s tím, kde je vytvořené. C++ rozlišuje i velká a malá písmena. Pokud proměnná ještě neexistuje, vytvoř ji před použitím, například int sila = 5;.", "variables",
                       "Unknown name", "Typo? Or declare the variable first."),
     "redeclared": mis("Dvakrát stejná krabička", "Proměnná už existuje – pro změnu hodnoty napiš jen jmeno = …; bez typu.", "variables"),
-    "type_mismatch": mis("Nesedí typ", "Hodnota má jiný typ, než krabička čeká. Podívej se na typ vlevo a vpravo.", "types"),
+    "type_mismatch": mis("Nesedí typ", "Porovnej druh hodnoty s tím, co se má uložit nebo vrátit. int je celé číslo, double desetinné číslo a bool jen true nebo false. Číslo v uvozovkách je text.", "types"),
     "arg_count": mis("Špatný počet argumentů", "Podívej se do nápovědy API, kolik hodnot funkce čeká (oddělují se čárkou).", "functions_basics"),
     "arg_type": mis("Argument má jiný typ", "Funkce čeká jiný typ hodnoty – podívej se na tooltip funkce.", "types"),
     "uninitialized": mis("Krabička bez hodnoty", "Dej proměnné počáteční hodnotu, např. = 0. Čtení prázdné krabičky je v C++ nedefinované chování.", "uninitialized"),

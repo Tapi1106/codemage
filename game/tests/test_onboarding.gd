@@ -72,6 +72,11 @@ func test_explain_line_and_friendly_errors() -> void:
 	assert_string_contains(text, "Chybí středník")
 	assert_string_contains(text, "Jak opravit")
 	assert_string_contains(text, "codex:semicolon")
+	assert_string_contains(text, "int sila = 5;")
+	assert_string_contains(text, "[url=line:")
+	cp._on_meta("line:3:5")
+	assert_eq(cp.editor.get_caret_line(), 2)
+	assert_eq(cp.editor.get_caret_column(), 4)
 
 
 func test_common_mistakes_detected() -> void:

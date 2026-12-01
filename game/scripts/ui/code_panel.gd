@@ -36,6 +36,7 @@ var _palette: HBoxContainer
 var _tools: HBoxContainer
 var _history_btn: Button
 var _debug_bar: HBoxContainer
+var _variables_requested := false
 var _debug_step: Button
 var _debug_stop: Button
 var _debug_status: Label
@@ -155,7 +156,7 @@ func _ready() -> void:
 	add_child(_explain)
 	diagnostics_view = RichTextLabel.new()
 	diagnostics_view.bbcode_enabled = true
-	diagnostics_view.custom_minimum_size = Vector2(0, 110)
+	diagnostics_view.custom_minimum_size = Vector2(0, 134)
 	diagnostics_view.add_theme_font_size_override("normal_font_size", 22)
 	diagnostics_view.meta_clicked.connect(_on_meta)
 	add_child(diagnostics_view)
@@ -367,29 +368,52 @@ func _refresh_diagnostics() -> void:
 	diagnostics_view.append_text("\n".join(lines))
 
 
-static func format_diagnostic(d: Dictionary) -> String:
-	var color := "#ff6b6b" if d.severity == "error" else "#f7a33b"
+static func format_diagnostic(d: Dictionary, on_paper := false) -> String:
+	var cs := Loc.language == "cs"
+	var severity := str(d.get("severity", "error"))
+	var color := ("#7a1f2b" if severity == "error" else "#865217") if on_paper else ("#ff8b88" if severity == "error" else "#f7a33b")
+	var body_color := "#302032" if on_paper else "#e1dac6"
+	var link_color := "#653900" if on_paper else "#ffd36e"
 	var f := EditorHelp.friendly(d)
-	var head := "řádek %d: " % int(d.line)
-	if not f.is_empty() and str(f.title) != "":
-		head += "[b]%s[/b] – " % str(f.title)
-	var t := "[color=%s]%s%s[/color]" % [color, head, str(d.message).replace("[", "[lb]")]
-	var how := str(d.hint)
-	if not f.is_empty() and str(f.how) != "":
-		how = (how + " " if how != "" else "") + str(f.how)
-	if how != "":
-		t += "\n   [color=#c9c2a6]Jak opravit: %s[/color]" % how.replace("[", "[lb]")
-	if not f.is_empty() and str(f.codex) != "" and Codex.has_entry(str(f.codex)):
-		t += "  [url=codex:%s][color=#e8b23a]Kodex ▸ %s[/color][/url]" % [f.codex, Codex.title(str(f.codex))]
+	var line := int(d.get("line", 0))
+	var col := maxi(1, int(d.get("col", 1)))
+	var short := str(f.get("title", ""))
+	var message := str(d.get("message", "")).replace("[", "[lb]")
+	var where := ""
+	if line > 0:
+		where = "[url=line:%d:%d]%s %d[/url] · " % [line, col, "Řádek" if cs else "Line", line]
+	var t := "[color=%s]%s[b]%s[/b][/color]" % [color, where, short if not short.is_empty() else message]
+	var how := str(f.get("how", ""))
+	if how.is_empty():
+		how = str(d.get("hint", ""))
+	if not how.is_empty():
+		t += "\n[color=%s]%s %s[/color]" % [body_color, "Jak opravit:" if cs else "Try:", how.replace("[", "[lb]")]
+	if not short.is_empty() and short != message and not message.is_empty():
+		t += "\n[color=%s]%s[/color]" % [body_color, message]
+	var codex := str(f.get("codex", ""))
+	if not codex.is_empty() and Codex.has_entry(codex):
+		t += "  [url=codex:%s][color=%s]Kodex ▸ %s[/color][/url]" % [codex, link_color, Codex.title(codex)]
 	return t
 
 
 func _on_meta(meta) -> void:
 	var s := str(meta)
-	if s.begins_with("codex:"):
+	if s.begins_with("line:"):
+		go_to_line(int(s.get_slice(":", 1)), int(s.get_slice(":", 2)))
+	elif s.begins_with("codex:"):
 		var id := s.substr(6)
 		codex_requested.emit(id)
 		Codex.request_open(id)
+
+
+func go_to_line(one_based_line: int, one_based_column := 1) -> void:
+	if not editor.is_visible_in_tree() or one_based_line < 1:
+		return
+	var line := mini(one_based_line - 1, editor.get_line_count() - 1)
+	editor.grab_focus()
+	editor.set_caret_line(line)
+	editor.set_caret_column(clampi(one_based_column - 1, 0, editor.get_line(line).length()))
+	editor.center_viewport_to_caret()
 
 
 func diagnostics() -> Array:
@@ -569,7 +593,7 @@ func _build_debug_bar() -> void:
 
 
 func set_variables_visible(on: bool) -> void:
-	variables.visible = on
+	_variables_requested = on
 	if _debug_line >= 0:
 		_stop_debugging(false)
 	_debug_bar.visible = on and not native and GameState.language_phase >= 3 and trace_provider.is_valid()
@@ -625,10 +649,10 @@ func _stop_debugging(refresh := true) -> void:
 
 
 func _refresh_variables() -> void:
-	if variables == null or not variables.visible or _debug_line >= 0:
+	if variables == null or _debug_line >= 0:
 		return
-	if not last_result.get("ok", false):
-		variables.clear_boxes("Krabičky se ukážou, až půjde kód přeložit." if Loc.language == "cs" else "Boxes appear once the code compiles.")
+	variables.visible = _variables_requested and not _diags.any(func(d): return d.severity == "error")
+	if not variables.visible or not last_result.get("ok", false):
 		return
 	if not trace_provider.is_valid():
 		return

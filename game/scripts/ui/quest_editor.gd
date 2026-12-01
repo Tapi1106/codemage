@@ -114,6 +114,7 @@ func _init() -> void:
 	_results.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_results.add_theme_stylebox_override("normal", UiTheme.parchment_style())
 	_results.add_theme_color_override("default_color", UiTheme.INK)
+	_results.meta_clicked.connect(_on_result_meta)
 	right.add_child(_results)
 	_add_program_console(right)
 	_hints = RichTextLabel.new()
@@ -609,13 +610,28 @@ func format_results(r: Dictionary) -> String:
 ## Hláška kompilátoru: skutečný kompilátor (soubor:řádek, originální text, české vysvětlení), herní interpret jen řádek.
 static func _diag_line(d: Dictionary) -> String:
 	if not d.has("explanation_cs"):
-		return "řádek %d: %s" % [d.line, str(d.message).replace("[", "[lb]")]
-	var where := ("linker" if d.get("stage", "") == "linker" else "%s:%d" % [d.get("file", ""), int(d.line)])
-	var s := "[code]%s: %s[/code]" % [where, str(d.message).replace("[", "[lb]")]
-	var ex: String = d.explanation_cs if Loc.language == "cs" else d.explanation_en
-	if ex != "":
-		s += "\n   → " + ex.replace("[", "[lb]")
-	return s
+		return CodePanel.format_diagnostic(d, true)
+	var line := int(d.get("line", 0))
+	var file := str(d.get("file", ""))
+	var where := "linker" if d.get("stage", "") == "linker" else ("%s:%d" % [file, line] if line > 0 else file)
+	where = where.replace("[", "[lb]")
+	if line > 0:
+		where = "[url=native:%d:%d:%s]%s[/url]" % [line, int(d.get("col", 1)), file.uri_encode(), where]
+	var detail := str(d.get("message", "")).replace("[", "[lb]")
+	var explanation: String = d.explanation_cs if Loc.language == "cs" else d.explanation_en
+	return "%s\n[b]%s[/b]\n[code]%s[/code]" % [where, explanation.replace("[", "[lb]"), detail] if not explanation.is_empty() else "%s\n[code]%s[/code]" % [where, detail]
+
+
+func _on_result_meta(meta: Variant) -> void:
+	var link := str(meta)
+	if not link.begins_with("native:"):
+		code_panel._on_meta(link)
+		return
+	var file := link.get_slice(":", 3).uri_decode().replace("\\", "/")
+	if qdef.type == "native":
+		if not select_file(file) and not select_file(file.get_file()):
+			return
+	code_panel.go_to_line(int(link.get_slice(":", 1)), int(link.get_slice(":", 2)))
 
 
 ## Čísla z JSONu jsou float – celá čísla vypisuj bez „.0“.
