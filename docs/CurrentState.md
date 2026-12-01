@@ -137,3 +137,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-109:** Q může sesílat i v lekci 3 → 10 a grimoár se otevírá Tabem. HUD ukazuje úroveň u many. Větší okna ovládání, dialogu a úkolu, hlavní zadání bez posuvníku a čísla řádků ve skládačce.
 
 - **D-110:** Statistiky se otevírají tlačítkem v HUDu nebo klávesou P odkudkoli. Za úroveň je nový přímý bod, grimoár má přehled pěti elementů.
+
+- Opravy z playtestu, statistiky a přehled kouzel jsou ve verzi [v0.1.7-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.7-playtest).
