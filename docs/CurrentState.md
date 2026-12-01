@@ -145,3 +145,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Detailní minimapa a navigace jsou dostupné v [v0.1.8-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.8-playtest).
 
 - **D-112:** nabídka Postava sdružuje vybavení, inventář a statistiky. Náhled, portrét a postava ve světě zobrazují nasazené předměty.
+
+- Společná nabídka postavy a viditelná výstroj jsou ve verzi [v0.1.9-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.9-playtest).
