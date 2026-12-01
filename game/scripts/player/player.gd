@@ -36,8 +36,7 @@ var camera: FollowCamera
 var sprite: AnimatedSprite3D
 var facing := "down"          ## down | up | side
 var facing_left := false
-var _mouse_aim := Vector3.ZERO
-var _aim_with_mouse := false
+var mouse_look := false
 var move_input := Vector2.ZERO
 var is_dead := false
 var _action_anim := ""        ## cast / hit / death – přebíjí chůzi, dokud nedohraje
@@ -119,11 +118,6 @@ func _physics_process(delta: float) -> void:
 	_tick_stats(delta)
 	move_input = read_input() if _stun_time <= 0.0 else Vector2.ZERO
 	var world_dir := screen_to_world(move_input)
-	if _aim_with_mouse and camera:
-		_refresh_mouse_aim(get_viewport().get_mouse_position())
-		if not _mouse_aim.is_zero_approx():
-			var right := _mouse_aim.cross(Vector3.UP)
-			world_dir = (right * move_input.x - _mouse_aim * move_input.y).limit_length()
 	_dash_cd = maxf(0.0, _dash_cd - delta)
 	if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0 and world_dir.length() > 0.1:
 		start_dash(world_dir)
@@ -142,8 +136,7 @@ func _physics_process(delta: float) -> void:
 		if camera:
 			camera.snap_to_target()
 	_footsteps(delta)
-	var aim := _mouse_aim.rotated(Vector3.UP, -deg_to_rad(camera.yaw_degrees)) if _aim_with_mouse and camera else Vector3.ZERO
-	_update_facing(Vector2(aim.x, aim.z) if not aim.is_zero_approx() else move_input)
+	_update_facing(Vector2.UP if mouse_look else move_input)
 	_update_animation()
 
 
@@ -270,32 +263,14 @@ func _tick_stats(delta: float) -> void:
 
 ## Jednotkový vektor směru pohledu ve světě (x, z).
 func facing_vector() -> Vector3:
-	if _aim_with_mouse and not _mouse_aim.is_zero_approx():
-		return _mouse_aim
+	if mouse_look:
+		return screen_to_world(Vector2.UP)
 	var v := Vector2.ZERO
 	match facing:
 		"down": v = Vector2(0, 1)
 		"up": v = Vector2(0, -1)
 		"side": v = Vector2(-1 if facing_left else 1, 0)
 	return screen_to_world(v)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and not event.relative.is_zero_approx():
-		_aim_with_mouse = true
-	elif event is InputEventJoypadMotion or event is InputEventJoypadButton:
-		_aim_with_mouse = false
-
-
-func _refresh_mouse_aim(pointer: Vector2) -> void:
-	var origin := camera.project_ray_origin(pointer)
-	var ray := camera.project_ray_normal(pointer)
-	var hit = Plane(Vector3.UP, global_position.y).intersects_ray(origin, ray)
-	if hit != null:
-		var direction: Vector3 = hit - global_position
-		direction.y = 0.0
-		if direction.length_squared() > 0.01:
-			_mouse_aim = direction.normalized()
 
 
 func is_stunned() -> bool:

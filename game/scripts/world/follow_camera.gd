@@ -1,7 +1,7 @@
 class_name FollowCamera
 extends Camera3D
 ## Kamera ve stylu D-021: perspektiva, střední FOV, šikmo shora (~45°), blízko hráče,
-## plynulé sledování a otáčení po 90° (Q/R). Svět se renderuje v nativním rozlišení.
+## Při hraní myš plynule otáčí pohledem kolem postavy.
 
 @export var target: Node3D
 @export var pitch_degrees := Visual.CAMERA_PITCH
@@ -15,6 +15,8 @@ var secondary_target: Node3D
 
 var yaw_degrees := 0.0
 var _target_yaw := 0.0
+var _pitch_offset := 0.0
+const MOUSE_DEGREES_PER_PIXEL := 0.18
 var _focus := Vector3.ZERO
 var occlusion_uv := Vector2(0.5, 0.5)
 var occlusion_depth := 0.0
@@ -32,6 +34,16 @@ func _ready() -> void:
 
 func rotate_step(direction: int) -> void:
 	_target_yaw = wrapf(_target_yaw + 90.0 * direction, -180.0, 180.0)
+
+
+func look_with_mouse(delta: Vector2) -> void:
+	_target_yaw = wrapf(_target_yaw - delta.x * MOUSE_DEGREES_PER_PIXEL, -180.0, 180.0)
+	var pitch := clampf(Settings.camera_pitch - _pitch_offset, 12.0, 70.0)
+	pitch = clampf(pitch + delta.y * MOUSE_DEGREES_PER_PIXEL, 12.0, 70.0)
+	_pitch_offset = Settings.camera_pitch - pitch
+	# Pohled i směr kouzla použijí nový azimut už v tomto vstupu.
+	yaw_degrees = _target_yaw
+	_update_transform(0.0)
 
 
 func billboard_y_scale() -> float:
@@ -61,7 +73,7 @@ func _update_transform(delta: float) -> void:
 				goal = goal.lerp(secondary_target.global_position, secondary_weight)
 		_focus = _focus.lerp(goal, clampf(delta * follow_speed, 0.0, 1.0))
 	var yaw := deg_to_rad(yaw_degrees)
-	var pitch := deg_to_rad(Settings.camera_pitch)
+	var pitch := deg_to_rad(clampf(Settings.camera_pitch - _pitch_offset, 12.0, 70.0))
 	var focus := _focus + Vector3(0, look_ahead, 0)
 	var zoom := distance * Settings.camera_distance / 11.0
 	var offset := (Vector3(sin(yaw), 0.0, cos(yaw)) * cos(pitch) + Vector3.UP * sin(pitch)) * zoom

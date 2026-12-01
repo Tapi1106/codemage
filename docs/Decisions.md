@@ -723,3 +723,8 @@ PLAN §3 přepsán.
 
 - Windows používá WinForms s volbou umístění a volitelným zástupcem na ploše. Windows instaluje ověřený WinLibs GCC do instalační složky a přidá ho do PATH procesu hry. Linux používá Zenity a nabídku aplikací, kompilátor případně zajistí správce balíčků. Oba instalátory ověřují skutečný překlad C++20.
 - Spouštěč při startu ověří hash balíčku podle manifestu z GitHubu, připraví novou verzi v instalační složce a poté přepne aktivní verzi. Při výpadku stažení spouští dostupnou verzi. Uložené pozice zůstávají v uživatelském adresáři Godotu.
+
+## D-104 – Myš ovládá kameru za postavou · 2026-12-01 · přijato
+
+- Relativní pohyb myši otáčí kamerou a mění její sklon. Kamera zůstává za postavou, W jde dopředu ve směru pohledu a `me.facing()` vrací vodorovný směr kamery. Výchozí sklon a vzdálenost se nastavují v nastavení.
+- Kurzor se uvolní při otevření okna nebo podržení Ctrl, aby bylo možné kliknout na svitky. Po vstupu z gamepadu animace znovu sleduje směr pohybu.

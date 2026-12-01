@@ -124,7 +124,7 @@ func _keyboard_hint() -> String:
 	var spell_keys: PackedStringArray = []
 	for i in range(1, 5):
 		spell_keys.append(Controls.key_caption("cast_%d" % i))
-	var labels := "%s grimoár  %s kouzla  %s úskok  %s hack  ·  Míření myší" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s hack  ·  Aim with mouse"
+	var labels := "%s grimoár  %s kouzla  %s úskok  %s hack  ·  Myš pohled · drž Ctrl pro kurzor" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s hack  ·  Mouse look · hold Ctrl for cursor"
 	var hint := labels % [Controls.key_caption("open_editor"), "/".join(spell_keys), Controls.key_caption("dash"),
 		Controls.key_caption("hack")]
 	if map_available:

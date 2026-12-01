@@ -157,3 +157,5 @@
 - Vydání v0.1.1-playtest má ověřené SHA-256 všech čtyř souborů. Na Windows a v čistém Ubuntu 24.04 ověřen C++20, přechod z v0.1.0-playtest na v0.1.1-playtest a spuštění aktualizovaného exportu bez grafiky. Aktualizační manifest přepnut po ověření nahraných balíčků.
 
 - Závěrečné ověření D-102 a D-103 na commitu 0d90a97: lokální cpplite prošel, úplný GUT na Windows 262 prošlo a jeden čeká na dostupný nativní sanitizer. [CI](https://github.com/Tapi1106/codemage/actions/runs/46549161553) prošla na Linuxu i Windows včetně GUT, cpplite, sestavení GDExtension, kontroly nastavení Windows a Linux Clang ASan/UBSan.
+
+- D-104 (2026-12-01): odezva kamery na relativní pohyb myší a sladění pohybu i kouzel se směrem pohledu. Test ovládání ověřuje natočení o 45 stupňů a odpovídající diagonální směr kouzla.

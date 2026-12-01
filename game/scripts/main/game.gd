@@ -50,6 +50,7 @@ var _minimap: Control
 var _quest_scrolls: Control
 const QuestScrolls = preload("res://scripts/ui/quest_scrolls.gd")
 var region_map: GameWindow
+var _cursor_captured := false
 
 
 func _ready() -> void:
@@ -191,6 +192,7 @@ func _ready() -> void:
 
 func _refresh_hud_windows() -> void:
 	var clear_view := not any_window_open()
+	_refresh_cursor()
 	if is_instance_valid(_minimap):
 		_minimap.visible = clear_view
 	if is_instance_valid(_quest_scrolls):
@@ -200,7 +202,32 @@ func _refresh_hud_windows() -> void:
 
 
 func _exit_tree() -> void:
+	if _cursor_captured:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Tutorial.detach(self)
+
+
+func _refresh_cursor() -> void:
+	if get_tree().current_scene != self or DisplayServer.get_name() == "headless":
+		return
+	var capture := get_window().has_focus() and not any_window_open() and not Input.is_key_pressed(KEY_CTRL)
+	if capture == _cursor_captured:
+		return
+	_cursor_captured = capture
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE
+	if capture:
+		player.mouse_look = true
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode == KEY_CTRL:
+		_refresh_cursor()
+	if _cursor_captured and not any_window_open() and not get_tree().paused:
+		if event is InputEventMouseMotion and not event.screen_relative.is_zero_approx():
+			player.mouse_look = true
+			camera.look_with_mouse(event.screen_relative)
+		elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
+			player.mouse_look = false
 
 
 func _build_windows() -> void:
@@ -275,6 +302,7 @@ func nearest_interactable() -> Node3D:
 
 
 func _process(_delta: float) -> void:
+	_refresh_cursor()
 	var n := nearest_interactable() if not any_window_open() else null
 	hud.set_prompt(n.prompt() if n else "")
 

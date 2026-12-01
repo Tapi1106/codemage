@@ -86,3 +86,7 @@ Ověření: `g++ --version` musí ukázat verzi **10 nebo novější**. Hra komp
 - **Instalátor hlásí „Kontrolní součet nesouhlasí“:** stažení se pokazilo – spusť ho znovu.
 - **Ve 2. dějství hra píše, že nenašla kompilátor:** nainstaluj ho podle návodu výše a v **Nastavení** klikni na **Hledat**. Na Windows po ruční instalaci restartuj hru.
 - **Chyba nebo nápad:** napiš do [Issues](https://github.com/Tapi1106/codemage/issues) – pomůže, když přidáš systém, verzi hry a co jsi zrovna dělal.
+
+## Kamera a kurzor
+
+Myš otáčí kamerou kolem postavy, W tě vede dopředu a A/D do stran. Drž Ctrl pro uvolnění kurzoru a kliknutí na svitky. Nastavení, editor a ostatní herní okna uvolní kurzor automaticky.

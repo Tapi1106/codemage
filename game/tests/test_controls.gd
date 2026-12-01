@@ -12,7 +12,7 @@ func test_side_mouse_button_can_cast_without_losing_keyboard() -> void:
 	Settings.apply()
 
 
-func test_mouse_aim_is_diagonal_and_quest_scrolls_open_independently() -> void:
+func test_mouse_look_turns_the_camera_and_spell_direction() -> void:
 	var saved := Quests.states.duplicate()
 	Quests.states.clear()
 	for id in ["r1_main", "r2_main"]:
@@ -20,10 +20,12 @@ func test_mouse_aim_is_diagonal_and_quest_scrolls_open_independently() -> void:
 	var game := preload("res://scenes/main/village.tscn").instantiate()
 	add_child_autofree(game)
 	await wait_process_frames(1)
-	var goal: Vector3 = game.player.global_position + Vector3(3.0, 0.0, -4.0)
-	game.player._aim_with_mouse = true
-	game.player._refresh_mouse_aim(game.camera.unproject_position(goal))
-	assert_almost_eq(game.player.facing_vector(), Vector3(0.6, 0.0, -0.8), Vector3.ONE * 0.001)
+	game.player.mouse_look = true
+	var starting_yaw: float = game.camera.yaw_degrees
+	game.camera.look_with_mouse(Vector2(250, -20))
+	assert_almost_eq(game.camera.yaw_degrees, starting_yaw - 45.0, 0.01)
+	assert_almost_eq(game.player.facing_vector(), Vector3(1, 0, -1).normalized(), Vector3.ONE * 0.001)
+	assert_eq(game.player.facing_vector(), game.player.screen_to_world(Vector2.UP))
 	var rows: VBoxContainer = game._quest_scrolls._rows
 	assert_eq(rows.get_child_count(), 2)
 	if rows.get_child_count() == 2:
