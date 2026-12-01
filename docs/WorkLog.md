@@ -221,3 +221,5 @@
 - D-114: [CI pro vydaný commit](https://github.com/Tapi1106/codemage/actions/runs/46704930723) prošla na Linuxu i Windows.
 
 - D-115: cpplite a cílené GUT 11/11 prošly. Ověřen sběr mincí spolu s XP, nedostatek zlata, nákup přes skutečnou volbu v dialogu a postup oběma nočními regiony. Graficky zkontrolovány obchod a oba noční regiony při 1280 × 720.
+
+- D-115: v Bažině doplněno šest pochodní u lávky a obchodníka. Po regeneraci map prošly testy průchodu regionem a okrajů map (4/4).

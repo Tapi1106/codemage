@@ -416,6 +416,8 @@ def swamp() -> None:
     g.set(30, 20, "¤")
     g.set(29, 19, "U")
     g.set(31, 21, "S")
+    for x, z in [(37, 16), (33, 13), (25, 16), (21, 13), (14, 16), (9, 13)]:
+        g.set(x, z, "t")                   # světla na okrajích hlavní lávky a u obchodníka
     g.save("swamp.txt")
 
 
