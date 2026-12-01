@@ -193,3 +193,5 @@
 - D-110: test ověřil otevření statistik v lese, přidělení jednoho bodu do životů, okamžitou změnu a načtení z autosavu. Graficky ověřeno 800 × 600, 1280 × 720 a 1920 × 1080.
 
 - D-109 a D-110: cpplite a cílené GUT 49/49 prošly, širší sada před druhým krokem 56/56. Ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.6 a start exportů bez grafiky na Windows a Ubuntu 24.04.
+
+- D-109 a D-110: úplný GUT na Windows 270 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46621318234) prošla na Linuxu i Windows.
