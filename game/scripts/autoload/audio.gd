@@ -2,6 +2,9 @@ extends Node
 ## Hudba a zvukové efekty (assety z tools/art/audio.py). Hudba se smyčkuje, SFX mají pool přehrávačů.
 
 const DIR := "res://assets/audio/"
+## Vlastní hudba jen pro tento počítač (není v gitu – licence nedovoluje šířit ji v open-source repu):
+## <stopa>.ogg / .mp3, např. village.ogg, boss.mp3. Když soubor chybí, hraje vestavěná hudba z assets/audio.
+const LOCAL_MUSIC_DIR := "res://assets/music_local/"
 const SFX_POOL := 10
 
 var music_volume_db := -8.0
@@ -34,13 +37,29 @@ func _stream(stream_name: String) -> AudioStream:
 	return _cache[stream_name]
 
 
+## Stream hudby: nejdřív vlastní soubor z LOCAL_MUSIC_DIR, jinak vestavěný music_<stopa>.wav.
+func music_stream(track: String) -> AudioStream:
+	var key := "local_" + track
+	if not _cache.has(key):
+		_cache[key] = null
+		for ext in [".ogg", ".mp3", ".wav"]:
+			var path: String = LOCAL_MUSIC_DIR + track + str(ext)
+			if ResourceLoader.exists(path):
+				var st: AudioStream = load(path)
+				if st is AudioStreamOggVorbis or st is AudioStreamMP3:
+					st.loop = true
+				_cache[key] = st
+				break
+	return _cache[key] if _cache[key] != null else _stream("music_" + track)
+
+
 func play_music(track: String) -> void:
 	if track == current_music or track == "":
 		return
 	current_music = track
 	if DisplayServer.get_name() == "headless":
 		return
-	_music.stream = _stream("music_" + track)
+	_music.stream = music_stream(track)
 	if _music.stream:
 		_music.play()
 

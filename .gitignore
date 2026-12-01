@@ -45,3 +45,5 @@ desktop.ini
 .ci-artifacts/
 # lokální nastavení Claude Code
 .claude/settings.local.json
+# vlastní hudba jen pro tento počítač (licence nedovoluje šíření v open-source repu)
+game/assets/music_local/
