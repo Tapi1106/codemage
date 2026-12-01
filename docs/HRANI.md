@@ -117,3 +117,7 @@ Klávesa **B** nebo tlačítko **Příručka** v nabídce pauzy otevře knihu se
 ### Zlato, nákup výstroje a noční oblasti
 
 Zlato získáš z odměn za úkoly i sběrem kořisti po nestvůrách. Zůstatek ukazuje **Deník** a okno obchodu. U obchodníka ve Vesnici Proměnných nebo u obchodníka s bylinami v Bažině Polí vyber **Prohlédnout výstroj**. Nakoupené předměty přibudou do inventáře. V Bažině Polí a Propasti Ukazatelů je stálá noc.
+
+### Síla střely, mana a export
+
+Limit základní síly střely najdeš v grimoáru a podrobnostech hůlky. Běžná hůlka unese 25, mýtická 100. Jedna střela stojí 2 many plus zadanou sílu a jednoduchý kód přidá 1 manu za kroky. Střela se silou 10 tedy běžně stojí 13 many. **Uložit** i **Ctrl+S** zároveň obnoví soubory `grimoar.cpp` a `codemage_api.hpp` v podsložce `export` uživatelských dat.

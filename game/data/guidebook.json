@@ -90,8 +90,8 @@
       {
         "heading_cs": "Hůlka",
         "heading_en": "Wand",
-        "text_cs": "Hůlka určuje počet dostupných slotů a limit příkazů v kouzle. Kód pro hůlku píšeš jako kouzlo v grimoáru. Samotná hůlka vlastní funkci nemá.",
-        "text_en": "The wand sets the number of unlocked spell slots and the statement limit per spell. Write spell code for it in the grimoire. The wand itself has no hook function.",
+        "text_cs": "Hůlka určuje počet slotů, limit příkazů a nejvyšší základní sílu střely. Kód pro hůlku píšeš jako kouzlo v grimoáru. Samotná hůlka vlastní funkci nemá.",
+        "text_en": "The wand sets the number of unlocked spell slots, the statement limit and the maximum base shot power. Write spell code for it in the grimoire. The wand itself has no hook function.",
         "slot": "wand"
       },
       {
@@ -109,15 +109,21 @@
       {
         "heading_cs": "Napiš první střelu",
         "heading_en": "Write your first shot",
-        "text_cs": "Otevři grimoár, vyber odemčený slot a napiš funkci cast. me.facing() míří směrem, kterým je postava otočená. Kouzlo ulož a sešli klávesou zobrazenou u slotu.",
-        "text_en": "Open the grimoire, choose an unlocked slot and write a cast function. me.facing() aims where your character is facing. Save the spell and cast it using the key shown on the slot.",
+        "text_cs": "Otevři grimoár, vyber odemčený slot a napiš funkci cast. me.facing() míří směrem, kterým je postava otočená. Kouzlo ulož a sešli klávesou zobrazenou u slotu. Uložení zároveň přepíše export grimoar.cpp a codemage_api.hpp.",
+        "text_en": "Open the grimoire, choose an unlocked slot and write a cast function. me.facing() aims where your character is facing. Save the spell and cast it using the key shown on the slot. Saving also refreshes the grimoar.cpp and codemage_api.hpp export.",
         "code": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Fire, me.facing(), 10);\n}"
       },
       {
         "heading_cs": "Síla, mana a typ kouzla",
         "heading_en": "Power, mana and spell type",
-        "text_cs": "Přehled v grimoáru ukazuje cenu many, typ kouzla, dobu obnovení a limit kódu. Základní síla jedné střely má strop 50. Začni Reflexem bez cyklu. Postupem odemykáš Rituál s cyklem, Velký rituál s vnořenými cykly a Prastaré kouzlo s rekurzí.",
-        "text_en": "The grimoire shows mana cost, spell type, cooldown and code limit. A shot’s base power is capped at 50. Start with a Reflex without loops. Progress unlocks looping Rituals, nested-loop Grand Rituals and recursive Ancient spells."
+        "text_cs": "Přehled v grimoáru ukazuje cenu many, typ kouzla, dobu obnovení a limit kódu. Strop základní síly střely závisí na hůlce. Grimoár ukáže aktuální limit a zablokuje uložení, pokud suchý běh odhalí překročení. Při seslání se síla znovu ověří. Začni Reflexem bez cyklu. Postupem odemykáš Rituál s cyklem, Velký rituál s vnořenými cykly a Prastaré kouzlo s rekurzí.",
+        "text_en": "The grimoire shows mana cost, spell type, cooldown and code limit. Your wand sets the base power limit per shot. The grimoire shows the limit and blocks saving if the preview detects excessive power. Power is checked again on cast. Start with a Reflex without loops. Progress unlocks looping Rituals, nested-loop Grand Rituals and recursive Ancient spells."
+      },
+      {
+        "heading_cs": "Výpočet many",
+        "heading_en": "Calculating mana",
+        "text_cs": "Jedna střela stojí 2 many + zadanou sílu. K součtu akcí přičti 1 manu za každých započatých 100 kroků kódu. Jednoduchá střela se silou 3 tedy stojí 6 many, se silou 10 stojí 13 a se silou 25 stojí 28. Každá další střela se přičte zvlášť. Grimoár ukazuje odhad ze zkušebního běhu. Pokud se v boji vykoná jiná větev nebo jiný počet opakování, cena se přepočítá. Při nedostatku many se kouzlo nesešle.",
+        "text_en": "One shot costs 2 mana plus its specified power. Add 1 mana per started block of 100 code steps to the total cost of the actions. A simple power-3 shot costs 6 mana, a power-10 shot costs 13, and a power-25 shot costs 28. Each extra shot adds its own cost. The grimoire estimates the cost from a preview run. A different branch or loop count changes the actual cost. If you lack mana, the spell does not cast."
       },
       {
         "heading_cs": "Boj s bossy",

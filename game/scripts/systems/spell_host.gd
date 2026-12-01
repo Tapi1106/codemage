@@ -8,9 +8,10 @@ extends RefCounted
 
 const PHANTOM_ID := 999999     ## „fantomový“ nepřítel pro suchý běh v editoru
 const MAX_ACTIONS := 64
-const MAX_POWER := 50
 
 var caster: Node3D             ## hráč (Mage)
+var power_limit: int
+var requested_power := 0
 var power_was_limited := false
 var actions: Array = []        ## [{t, type, args}]
 var output: Array[String] = []
@@ -21,6 +22,7 @@ var dry := false               ## suchý běh (odhad typu/many v editoru) – be
 
 func _init(p_caster: Node3D) -> void:
 	caster = p_caster
+	power_limit = GameState.wand_power_limit()
 
 
 static func to_vec2(v: Vector3) -> Vector2:
@@ -48,8 +50,14 @@ func timeline_length() -> float:
 
 
 func _limit_shot_power(requested: int) -> int:
-	power_was_limited = power_was_limited or requested > MAX_POWER
-	return clampi(requested, 0, MAX_POWER)
+	requested_power = maxi(requested_power, requested)
+	power_was_limited = requested_power > power_limit
+	return clampi(requested, 0, power_limit)
+
+
+func power_limit_message() -> String:
+	return ("Hůlka unese sílu střely nejvýše %d, kouzlo požaduje %d." if Loc.language == "cs"
+		else "Your wand allows shot power up to %d. This spell requests %d.") % [power_limit, requested_power]
 
 
 func call_api(fn: String, args: Array) -> Variant:

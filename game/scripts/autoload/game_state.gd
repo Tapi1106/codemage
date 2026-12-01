@@ -127,6 +127,10 @@ func wand_statement_limit() -> int:
 	return int(tier_info(wand_tier).wand_statements)
 
 
+func wand_power_limit() -> int:
+	return int(tier_info(wand_tier).wand_power)
+
+
 ## Počet slotů grimoáru = typované sloty hůlky (data/balance/spells.json).
 func wand_slot_count() -> int:
 	return SpellRules.slot_types(wand_tier).size()

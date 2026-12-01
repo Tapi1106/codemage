@@ -239,4 +239,42 @@ func test_requested_power_over_limit_is_visible_in_preview() -> void:
 	assert_true(spell.analysis.power_was_limited)
 	var host := SpellHost.new(null)
 	host.call_api("Mage.shoot", [1, 0, Vector2.UP, 100000])
-	assert_eq(host.actions[0].args[2], SpellHost.MAX_POWER)
+	assert_eq(host.actions[0].args[2], GameState.wand_power_limit())
+
+func test_grimoire_saves_and_exports_only_shots_within_wand_limit() -> void:
+	GameState.wand_tier = "common"
+	var editor: SpellEditor = game.spell_editor
+	editor.open(0)
+	var prefix := "void cast(Mage& me, World& world) { me.shoot(Element::Ice, me.facing(), %d); }"
+	editor.code_panel.set_code(prefix % 10)
+	assert_string_contains(editor.summary_text(), "Mana 13")
+	editor.code_panel.set_code(prefix % 25)
+	assert_string_contains(editor.summary_text(), "Mana 28")
+	assert_true(editor.save())
+	var path := GrimoireExport.DIR + "grimoar.cpp"
+	var saved_export := FileAccess.get_file_as_string(path)
+	assert_string_contains(saved_export, "me.facing(), 25")
+	editor.code_panel.set_code(prefix % 1000)
+	assert_false(editor.save())
+	assert_string_contains(editor.summary_text(), "1000")
+	assert_eq(GameState.grimoire[0].code, prefix % 25)
+	assert_eq(FileAccess.get_file_as_string(path), saved_export)
+	editor.close()
+
+
+func test_wand_power_is_rechecked_when_casting_existing_spell() -> void:
+	GameState.wand_tier = "rare"
+	GameState.set_spell(0, "Test", "void cast(Mage& me, World& world) { int power = 35; me.shoot(Element::Fire, me.facing(), power); }")
+	GameState.wand_tier = "common"
+	var before: float = game.player.mana
+	var r: Dictionary = game.player.caster.cast_slot(0)
+	assert_false(r.ok)
+	assert_eq(r.reason, "wand_power")
+	assert_eq(game.player.mana, before)
+	GameState.wand_tier = "rare"
+	r = game.player.caster.cast_slot(0)
+	assert_true(r.ok, str(r))
+	if r.ok:
+		assert_eq(r.action_list[0].args[2], 35)
+		assert_eq(r.cost, 38)
+		assert_eq(game.player.mana, before - float(r.cost))

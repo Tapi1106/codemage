@@ -159,3 +159,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-115:** nestvůry a bossové nechávají zlato ve sbírané XP kořisti. Obchodníci ve Vesnici Proměnných a v Bažině Polí prodávají výstroj. Bažina Polí a Propast Ukazatelů mají pevné noční osvětlení.
 
 - Zlato, prodej výstroje a noční oblasti jsou ve verzi [v0.1.12-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.12-playtest).
+
+- **D-116:** hůlky podle vzácnosti umožní základní sílu střely 25 až 100. Grimoár ukáže limit, odhad many a dostupnou manu. Uložením obnoví export C++; při seslání se znovu ověří síla i cena.

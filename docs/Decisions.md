@@ -787,3 +787,9 @@ PLAN §3 přepsán.
 - Zlato za úkoly zůstává součástí nastavených odměn. Do stejné přitahované kořisti jako XP přibývají 2, 5 nebo 9 zlatých podle typu nestvůry. Bossové dávají 12 + trojnásobek čísla regionu. Cvičné panáky se z odměn vylučují.
 - Obchodník ve Vesnici Proměnných nabízí neobvyklou výstroj a obchodník s bylinami v Bažině Polí vzácnou. Nabídka je dostupná volbou v rozhovoru. Úspěšný nákup odečte zlato, vloží předmět do inventáře a uloží stav.
 - Bažina Polí a Propast Ukazatelů používají stálou noc se studeným směrovým světlem a teplými pochodněmi. Příručka popisuje měnu, obchod i noční oblasti.
+
+## D-116 – Síla střely, cena many a automatický export · 2026-12-01 · přijato
+
+- Základní síla střely od běžné po mýtickou hůlku má limity 25, 35, 50, 65, 80 a 100. Počáteční limit pokrývá referenční střelu pro úkol Tři panáci. Násobky typu kouzla a Magie se uplatňují až na herní účinek.
+- Překročení zjištěné suchým během zablokuje uložení a ukáže požadovanou sílu i limit. Při seslání se ověřuje aktuální hůlka a skutečné větve programu. Zamítnuté kouzlo nespotřebuje manu. Samostatné akce již vyvolaného pomocníka používají aktuální strop.
+- Cena střely zůstává 2 + síla, k ceně akcí se přičte 1 za každých započatých 100 kroků. Náhled ukazuje odhad a dostupnou manu. Při uložení se přepisuje export grimoáru do C++ stejnou cestou jako při ručním exportu.

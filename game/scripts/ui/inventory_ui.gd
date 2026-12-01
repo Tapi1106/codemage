@@ -116,7 +116,7 @@ func select(it: ItemData) -> void:
 		if Equipment.set_bonus(it) > 0:
 			origin += " · Souprava: +2 příkazy" if Loc.language == "cs" else " · Set: +2 statements"
 	if it.slot == "wand":
-		_info.text = "%s – hůlka: kouzla max. %d příkazů, %d sloty" % [it.display_name, int(it.info().wand_statements), int(it.info().wand_slots)] + origin
+		_info.text = "%s – hůlka: max. %d příkazů, %d sloty, síla střely nejvýše %d" % [it.display_name, int(it.info().wand_statements), int(it.info().wand_slots), int(it.info().wand_power)] + origin
 		code_panel.set_code("// Hůlka nemá vlastní kód – určuje limity kouzel v grimoáru.")
 		return
 	_info.text = "%s\n%s · max. %d příkazů · %d kroků · strop snížení %d %%" % [it.display_name, it.signature(),

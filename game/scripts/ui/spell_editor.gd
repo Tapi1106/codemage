@@ -185,9 +185,8 @@ func _api_help() -> String:
  Velký rituál – vnořené cykly, ×1,9
  Prastaré – rekurze, ×2,5, 2× za boj
 
-[color=#6b3a2e]Mana = akce + 1 za každých 100 kroků
-(shoot 2+síla, heal síla/2, dash 5).
-Efektivní kód je levnější.[/color]"""
+[color=#6b3a2e]Mana za střelu = 2 + síla.
+Sečti cenu akcí a přičti 1 za každých započatých 100 kroků kódu. Příklady najdeš v Příručce.[/color]"""
 
 
 func open(slot := -1) -> void:
@@ -250,9 +249,14 @@ func refresh_summary() -> String:
 		return _summary.text
 	_summary.text = _preview.summary(limit)
 	var a := _preview.analysis
-	if a.get("power_was_limited", false):
-		_summary.text += ("  |  Střela omezena na %d" if Loc.language == "cs" else "  |  Shot capped at %d") % SpellHost.MAX_POWER
+	var mage := get_tree().get_first_node_in_group("player") as Player
+	if mage and a.get("ok", false) and not a.get("power_was_limited", false):
+		_summary.text += ("  |  Máš %d/%d many" if Loc.language == "cs" else "  |  Mana available %d/%d") % [int(mage.mana), mage.max_mana]
+	_summary.text += ("  |  Limit střely %d" if Loc.language == "cs" else "  |  Shot limit %d") % GameState.wand_power_limit()
 	var tip := SpellRules.explain(a.get("type", "reflex"), a.get("stats", {})) if a.get("ok", false) else ""
+	if a.get("power_was_limited", false):
+		_summary.text += "\n" + str(a.power_error)
+		tip += "\n" + str(a.power_error)
 	if GameState.magic() > 0.0:
 		tip += "\nMagie %d: všechny efekty navíc ×%s." % [int(GameState.magic()), str(snappedf(Balance.magic_scale(GameState.magic()), 0.01)).replace(".", ",")]
 	if str(a.get("invalid", "")) != "":
@@ -275,8 +279,14 @@ func save() -> bool:
 	if r.get("over_limit", false):
 		_info.text = "Nelze uložit: překročen limit příkazů hůlky."
 		return false
+	if _preview.ok and _preview.analysis.get("power_was_limited", false):
+		_info.text = "Nelze uložit: " + str(_preview.analysis.power_error) if Loc.language == "cs" else "Cannot save: " + str(_preview.analysis.power_error)
+		return false
 	GameState.set_spell(_slot, _name_edit.text.strip_edges() if _name_edit.text.strip_edges() != "" else "Kouzlo %d" % (_slot + 1), code_panel.get_code())
+	var path := GrimoireExport.export_files()
 	_info.text = "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
+	_info.text += " Exportováno do .cpp." if path != "" else " Export do .cpp se nepovedl."
+	_info.tooltip_text = path
 	code_panel.remember()
 	saved.emit(_slot)
 	return true

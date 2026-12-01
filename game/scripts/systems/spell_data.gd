@@ -45,7 +45,7 @@ func analyze(caster: Node3D = null) -> Dictionary:
 	host.dry = true
 	runtime.set_host(host.call_api)
 	var r: Dictionary = runtime.run("cast", [1, Entities.WORLD_ID], {"max_steps": 100000, "seed": 1})
-	analysis = {"ok": r.ok, "steps": r.steps, "power_was_limited": host.power_was_limited, "error": "" if r.ok else (r.errors[0].message if not r.errors.is_empty() else r.error_kind)}
+	analysis = {"ok": r.ok, "steps": r.steps, "power_was_limited": host.power_was_limited, "power_error": host.power_limit_message() if host.power_was_limited else "", "error": "" if r.ok else (r.errors[0].message if not r.errors.is_empty() else r.error_kind)}
 	if r.ok:
 		var stats: Dictionary = r.stats
 		var t := SpellRules.classify(stats, GameState.language_phase, GameState.flags)
@@ -66,5 +66,5 @@ func summary(limit: int) -> String:
 		"grand_ritual": detail = " (vnořené cykly)"
 		"ancient": detail = " (rekurze, hloubka %d)" % int(analysis.stats.recursion_depth)
 	var mult := str(snappedf(analysis.mult, 0.01)).replace(".", ",")   # násobek typu; magie je v tooltipu
-	return "Typ: %s%s  |  Síla ×%s  |  Cooldown %s s  |  Mana %d  |  Řádky %d/%d" % [SpellRules.type_name(t), detail, mult,
-		str(snappedf(analysis.cooldown, 0.1)).replace(".", ","), int(analysis.mana), statements, limit]
+	return "Typ: %s%s  |  Síla ×%s  |  Cooldown %s s  |  Mana %s  |  Řádky %d/%d" % [SpellRules.type_name(t), detail, mult,
+		str(snappedf(analysis.cooldown, 0.1)).replace(".", ","), "—" if analysis.get("power_was_limited", false) else str(int(analysis.mana)), statements, limit]

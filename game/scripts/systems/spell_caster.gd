@@ -86,6 +86,8 @@ func cast_slot(slot: int) -> Dictionary:
 		cooldowns[slot] = 1.0
 		cast_result.emit(slot, result)
 		return result
+	if host.power_was_limited:
+		return _fail(result, "wand_power", host.power_limit_message())
 	var type := SpellRules.classify(run.stats, GameState.language_phase, GameState.flags)
 	result.type = type
 	result.stats = run.stats
