@@ -155,3 +155,5 @@
 - D-103 (2026-12-01): připraven WinForms instalátor s privátním GCC a instalátor se Zenity pro Linux. Přidán start přes zástupce, manifest s SHA-256 a automatický přechod na ověřený balíček. Lokální GUT 261 úspěšných, jeden přeskočený kvůli nedostupnému nativnímu sanitizeru. Po posledních úpravách cílené GUT 7/7 včetně hranic všech 28 map.
 
 - Vydání v0.1.1-playtest má ověřené SHA-256 všech čtyř souborů. Na Windows a v čistém Ubuntu 24.04 ověřen C++20, přechod z v0.1.0-playtest na v0.1.1-playtest a spuštění aktualizovaného exportu bez grafiky. Aktualizační manifest přepnut po ověření nahraných balíčků.
+
+- Závěrečné ověření D-102 a D-103 na commitu 0d90a97: lokální cpplite prošel, úplný GUT na Windows 262 prošlo a jeden čeká na dostupný nativní sanitizer. [CI](https://github.com/Tapi1106/codemage/actions/runs/46549161553) prošla na Linuxu i Windows včetně GUT, cpplite, sestavení GDExtension, kontroly nastavení Windows a Linux Clang ASan/UBSan.
