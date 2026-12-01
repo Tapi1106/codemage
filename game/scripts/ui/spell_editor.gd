@@ -6,6 +6,12 @@ signal closed
 signal saved(slot: int)
 
 var code_panel: CodePanel
+var _panel: PanelContainer
+var _main_column: VBoxContainer
+var _api_button: Button
+var _api_back: Button
+var _api_column: VBoxContainer
+var _show_compact_api := false
 var _name_edit: LineEdit
 var _slot_buttons: Array = []
 var _slot := 0
@@ -13,7 +19,6 @@ var _info: Label
 var _save_button: Button
 var _summary: Label              ## „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“
 var _preview := SpellData.new()
-var _help: RichTextLabel         ## nápověda API – v prologu skrytá (princip 1: neukazuj, co hráč nezná)
 
 
 func _ready() -> void:
@@ -27,24 +32,20 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.book_style())
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.offset_left = 60
-	panel.offset_top = 40
-	panel.offset_right = -60
-	panel.offset_bottom = -40
-	add_child(panel)
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", UiTheme.book_style())
+	add_child(_panel)
 	var root := HBoxContainer.new()
 	root.add_theme_constant_override("separation", 12)
-	panel.add_child(root)
+	_panel.add_child(root)
 
 	var left := VBoxContainer.new()
+	_main_column = left
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_theme_constant_override("separation", 8)
 	root.add_child(left)
 
-	var header := HBoxContainer.new()
+	var header := HFlowContainer.new()
 	left.add_child(header)
 	var title := Label.new()
 	title.text = "GRIMOÁR"
@@ -61,7 +62,12 @@ func _ready() -> void:
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "jméno kouzla"
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name_edit.custom_minimum_size.x = 150.0
 	header.add_child(_name_edit)
+	_api_button = Button.new()
+	_api_button.text = "Herní API" if Loc.language == "cs" else "Game API"
+	_api_button.pressed.connect(func(): _show_compact_api = true; _fit_window())
+	header.add_child(_api_button)
 
 	code_panel = CodePanel.new()
 	code_panel.entry_function = "cast"
@@ -69,6 +75,7 @@ func _ready() -> void:
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.compiled.connect(func(_r): refresh_summary())
 	left.add_child(code_panel)
+	code_panel.editor.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 
 	_summary = Label.new()
 	_summary.name = "Summary"
@@ -78,7 +85,7 @@ func _ready() -> void:
 	_summary.add_theme_font_size_override("font_size", 26)
 	left.add_child(_summary)
 
-	var buttons := HBoxContainer.new()
+	var buttons := HFlowContainer.new()
 	left.add_child(buttons)
 	_save_button = Button.new()
 	_save_button.text = "Uložit (Ctrl+S)"
@@ -100,17 +107,52 @@ func _ready() -> void:
 	_info.clip_text = true
 	_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_info.custom_minimum_size = Vector2(120, 0)
-	buttons.add_child(_info)
+	left.add_child(_info)
 
+	_api_column = VBoxContainer.new()
+	_api_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(_api_column)
+	_api_back = Button.new()
+	_api_back.text = "Zpět ke kouzlu" if Loc.language == "cs" else "Back to spell"
+	_api_back.pressed.connect(func(): _show_compact_api = false; _fit_window(); code_panel.editor.grab_focus())
+	_api_column.add_child(_api_back)
 	var help := RichTextLabel.new()
-	_help = help
-	help.custom_minimum_size = Vector2(400, 0)
+	help.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.bbcode_enabled = true
 	help.add_theme_stylebox_override("normal", UiTheme.parchment_style())
 	help.add_theme_color_override("default_color", UiTheme.INK)
 	help.add_theme_font_size_override("normal_font_size", 22)
 	help.text = _api_help()
-	root.add_child(help)
+	_api_column.add_child(help)
+	resized.connect(_fit_window)
+	_panel.minimum_size_changed.connect(_fit_window, CONNECT_DEFERRED)
+	Settings.appearance_changed.connect(_apply_code_size)
+	_apply_code_size()
+	_fit_window()
+
+
+func _apply_code_size() -> void:
+	code_panel.editor.add_theme_font_size_override("font_size", Settings.grimoire_font_size)
+
+
+func _fit_window() -> void:
+	var viewport_size := get_viewport_rect().size
+	var scale_factor := clampf(minf(viewport_size.x / 1280.0, viewport_size.y / 720.0), 0.60, 2.5)
+	var outer_margin := Vector2(20.0, 16.0) * scale_factor
+	var panel_size := (viewport_size - 2.0 * outer_margin).max(Vector2.ONE) / scale_factor
+	var compact := viewport_size.x < 1050.0 or panel_size.x < 1050.0
+	var allow_api := not Tutorial.active
+	_panel.position = outer_margin
+	_panel.scale = Vector2.ONE * scale_factor
+	_api_column.custom_minimum_size.x = 0.0 if compact else clampf(panel_size.x * 0.30, 330.0, 460.0)
+	_api_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+	_api_button.visible = compact and allow_api
+	_api_back.visible = compact
+	_main_column.visible = not (compact and allow_api and _show_compact_api)
+	_api_column.visible = allow_api and (not compact or _show_compact_api)
+	code_panel.diagnostics_view.custom_minimum_size.y = clampf(panel_size.y * 0.14, 52.0, 110.0)
+	_panel.size = panel_size
 
 
 func _api_help() -> String:
@@ -156,7 +198,8 @@ func open(slot := -1) -> void:
 	code_panel.language = GameState.language
 	code_panel.statement_limit = GameState.wand_statement_limit()
 	code_panel.refresh_palette()
-	_help.visible = not Tutorial.active
+	_show_compact_api = false
+	_fit_window()
 	select_slot(_slot)
 	code_panel.editor.grab_focus()
 

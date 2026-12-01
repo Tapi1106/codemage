@@ -743,3 +743,8 @@ PLAN §3 přepsán.
 
 - Hlavní menu mění měřítko podle obou rozměrů okna. V úzkém okně se nastavení a vstupní test skládají pod hlavní tlačítka. Delší obsah je posuvný.
 - Tlačítko svitku Ady leží pod skutečnou výškou nápovědy. Dlouhý pergamen se posouvá ve vyhrazeném prostoru. Spodní ukazatele a sloty se v úzkém okně zmenší, aby se vešly vedle sebe.
+
+## D-108 – Velikost kódu a rozložení grimoáru · 2026-12-01 · přijato
+
+- Grimoár ukládá vlastní volbu 22, 33, 44 nebo 55 px, výchozí hodnota 33 px. Dlouhé řádky se zobrazují zalomené. Okno se mění s viewportem, úzké zobrazení přepíná mezi kódem a API. Pauza zpřístupňuje nastavení i v malém okně pomocí posuvného obsahu.
+- Q a R nejsou klávesové akce kamery. Starší vazby kamery se ignorují. Myš a směrová tlačítka ovladače kamerou dál otáčejí.

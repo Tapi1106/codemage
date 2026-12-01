@@ -163,3 +163,40 @@ func test_main_menu_rescales_with_the_viewport() -> void:
 	assert_gte(bounds.position.y, 0.0)
 	assert_lte(bounds.end.x, float(viewport.size.x))
 	assert_lte(bounds.end.y, float(viewport.size.y))
+
+
+func test_camera_turn_actions_keep_gamepad_without_keyboard() -> void:
+	Controls.apply_keyboard_overrides({"camera_left": KEY_Q, "camera_right": KEY_R})
+	for action in ["camera_left", "camera_right"]:
+		var events := InputMap.action_get_events(action)
+		assert_eq(events.size(), 1)
+		assert_true(events[0] is InputEventJoypadButton)
+		assert_false(KeyboardSettings.LABELS.has(action))
+	Settings.apply()
+
+
+func test_grimoire_text_preference_and_responsive_layout() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(640, 480)
+	add_child_autofree(viewport)
+	var spell_editor := SpellEditor.new()
+	viewport.add_child(spell_editor)
+	spell_editor.show()
+	await wait_process_frames(4)
+	assert_true(spell_editor._api_button.visible)
+	var compact_scale := spell_editor._panel.scale.x
+	var before := Settings.grimoire_font_size
+	Settings.grimoire_font_size = 55
+	Settings.apply()
+	assert_eq(spell_editor.code_panel.editor.get_theme_font_size("font_size"), 55)
+	assert_eq(Settings.to_dict().grimoire_font_size, 55)
+	Settings.grimoire_font_size = before
+	Settings.apply()
+	viewport.size = Vector2i(1920, 1080)
+	await wait_process_frames(4)
+	assert_true(spell_editor._api_column.visible)
+	assert_false(spell_editor._api_button.visible)
+	assert_gt(spell_editor._panel.scale.x, compact_scale)
+	var bounds := spell_editor._panel.get_global_transform() * Rect2(Vector2.ZERO, spell_editor._panel.size)
+	assert_lte(bounds.end.x, float(viewport.size.x))
+	assert_lte(bounds.end.y, float(viewport.size.y))

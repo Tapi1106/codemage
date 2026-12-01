@@ -35,6 +35,12 @@ func _ready() -> void:
 	font.selected = 0 if Settings.editor_font_size <= 22 else 1
 	font.item_selected.connect(func(i): Settings.editor_font_size = [22, 33][i]; _apply())
 	_row("ui.font_size", font)
+	var grimoire_font := OptionButton.new()
+	for font_size in Settings.GRIMOIRE_FONT_SIZES:
+		grimoire_font.add_item("%d px" % font_size, font_size)
+	grimoire_font.select(grimoire_font.get_item_index(Settings.grimoire_font_size))
+	grimoire_font.item_selected.connect(func(i): Settings.grimoire_font_size = grimoire_font.get_item_id(i); _apply())
+	_row("ui.grimoire_font_size", grimoire_font)
 	var dialogue_font := OptionButton.new()
 	for sz in [22, 33]:
 		dialogue_font.add_item("%d px" % sz, sz)

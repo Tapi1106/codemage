@@ -6,6 +6,7 @@ signal graphics_changed
 
 enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
+const GRIMOIRE_FONT_SIZES := [22, 33, 44, 55]
 const PATH := "user://settings.json"
 
 var music := 0.8
@@ -19,6 +20,7 @@ var camera_pitch := 45.0
 var language := "cs"
 var hack_time := 1.0          ## násobitel časového limitu hackování (0 = bez limitu)
 var editor_font_size := 22
+var grimoire_font_size := 33
 var dialogue_font_size := 22
 var dialogue_speed := 0       ## znaků za sekundu, 0 = okamžitě
 var high_contrast := false
@@ -53,7 +55,7 @@ func apply() -> void:
 	Controls.apply_keyboard_overrides(keyboard_overrides)
 	if Loc.language != language:
 		Loc.set_language(language)
-	var appearance := [readable_font, colorblind_syntax, high_contrast, editor_font_size]
+	var appearance := [readable_font, colorblind_syntax, high_contrast, editor_font_size, grimoire_font_size]
 	if appearance != _last_appearance:
 		_last_appearance = appearance
 		UiTheme.refresh_appearance()
@@ -77,7 +79,7 @@ func to_dict() -> Dictionary:
 		"dialogue_font_size": dialogue_font_size, "dialogue_speed": dialogue_speed,
 		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax, "keyboard_overrides": keyboard_overrides,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path,
-		"graphics_quality": graphics_quality, "camera_distance": camera_distance, "camera_pitch": camera_pitch}
+		"graphics_quality": graphics_quality, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch}
 
 
 func save_settings() -> void:
@@ -92,10 +94,12 @@ func load_settings() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for k in d:
-		if k in ["graphics_quality", "camera_distance", "camera_pitch"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
+		if k in ["graphics_quality", "camera_distance", "camera_pitch", "grimoire_font_size"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
 			continue
 		if k in to_dict() and (k != "keyboard_overrides" or d[k] is Dictionary):
 			set(k, d[k])
 	graphics_quality = clampi(graphics_quality, Graphics.PERFORMANCE, Graphics.HIGH) as Graphics
 	camera_distance = clampf(camera_distance, 6.0, 20.0)
+	if not GRIMOIRE_FONT_SIZES.has(grimoire_font_size):
+		grimoire_font_size = 33
 	camera_pitch = clampf(camera_pitch, 22.0, 65.0)

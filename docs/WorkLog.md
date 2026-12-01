@@ -181,3 +181,5 @@
 - D-107: cpplite a cílené GUT 27/27 prošly. Ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.4 a start exportů bez grafiky na Windows a Ubuntu 24.04.
 
 - D-106 a D-107: CI prošla pro [v0.1.4](https://github.com/Tapi1106/codemage/actions/runs/46606114637) i pro [commit přizpůsobivého rozhraní](https://github.com/Tapi1106/codemage/actions/runs/46607344976) na Windows a Linuxu. Úplný místní GUT má 265 úspěšných testů a jeden přeskočený kvůli nedostupnému nativnímu sanitizeru.
+
+- D-108: cílené testy pokrývají změnu velikosti grimoáru, uloženou velikost kódu i staré klávesové vazby Q a R.

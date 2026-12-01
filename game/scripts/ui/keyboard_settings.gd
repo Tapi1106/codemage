@@ -15,8 +15,6 @@ const LABELS := {
 	"cast_2": ["Kouzlo 2", "Spell 2"],
 	"cast_3": ["Kouzlo 3", "Spell 3"],
 	"cast_4": ["Kouzlo 4", "Spell 4"],
-	"camera_left": ["Kamera vlevo", "Camera left"],
-	"camera_right": ["Kamera vpravo", "Camera right"],
 	"pause": ["Pauza", "Pause"],
 	"quest_log": ["Deník", "Journal"],
 	"inventory": ["Inventář", "Inventory"],

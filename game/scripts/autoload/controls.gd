@@ -18,8 +18,8 @@ const DEFAULT_BINDINGS := {
 	"cast_2": [KEY_2],
 	"cast_3": [KEY_3],
 	"cast_4": [KEY_4],
-	"camera_left": [KEY_Q],
-	"camera_right": [KEY_R],
+	"camera_left": [],
+	"camera_right": [],
 	"pause": [KEY_ESCAPE],
 	"toggle_map": [KEY_M],
 	"quest_log": [KEY_J],
@@ -116,6 +116,8 @@ func conflicting_action(action: String, key: int) -> String:
 func apply_keyboard_overrides(values: Dictionary) -> void:
 	var cleaned := {}
 	for action in DEFAULT_BINDINGS:
+		if DEFAULT_BINDINGS[action].is_empty():
+			continue
 		var value = values.get(action)
 		if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or int(value) == KEY_NONE or int(value) == KEY_ESCAPE:
 			continue

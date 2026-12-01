@@ -30,6 +30,7 @@ ui.graphics_balanced,Vyvážená,Balanced
 ui.graphics_high,Vysoká,High
 ui.camera_pitch,Výška pohledu kamery,Camera elevation
 ui.hack_time,Čas na hack,Hack time
+ui.grimoire_font_size,Velikost kódu v grimoáru,Grimoire code size
 ui.font_size,Velikost písma editoru,Editor font size
 ui.contrast,Kontrastní téma,High contrast
 ui.readable_font,Čitelné písmo,Readable font

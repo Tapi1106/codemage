@@ -129,3 +129,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-107:** Hlavní nabídka mění měřítko s velikostí okna. V prologu se svitek řadí pod skutečnou výšku nápovědy a spodní HUD se přizpůsobí šířce.
 
 - Přizpůsobivé menu a prolog jsou dostupné v [v0.1.5-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.5-playtest).
+
+- **D-108:** Grimoár má vlastní velikost kódu a mění měřítko s oknem. Nápověda API má v úzkém okně samostatný pohled. Klávesy Q a R byly odebrány z otáčení kamery.
