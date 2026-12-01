@@ -177,3 +177,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-124:** noví epičtí bossové (128 px, renderer `tools/art/sculpt.py`), nová monstra, útoky s nápřahem a sekem, vyladěný nabíjený útok (varování, aura, rázová vlna, otřes kamery). GUT 305/305. Další krok: Daniel zkontroluje vzhled ve hře; případně nabíjené útoky i pro další bossy.
 
 - **D-125:** playtest výuky a výkonu po D-124. Chyby vedou na řádek a uvádějí postup opravy, editorům nepřekáží HUD. Kolize velkých map sdílejí tvary, dál od kamery se nekreslí trsy trávy a obě mapy sdílejí texturu. Boss hudba je přibalená po potvrzení práv. [Report z playtestu](Playtest-2026-12-02.md).
+
+- Playtestové opravy a hudba s očištěnými metadaty jsou ve verzi [v0.1.15-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.15-playtest).

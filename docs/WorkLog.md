@@ -255,3 +255,5 @@
 - D-125: playtest 28 scén, prologu, chyb v grimoáru, odevzdávání úkolů a přeskoku do souboru nativního projektu. Local ctest prošel. Měření na Windows, rozsah ověření a nálezy jsou v [reportu](Playtest-2026-12-02.md).
 
 - D-125: cílené testy výuky, hranic map a kompilátoru 45/45, následně testy kouzel a hudby 23/23. Nová diagnostika používá velké Ř v odkazu na řádek, test ověřuje nový zobrazovaný text. Výchozí CI prošla na obou systémech.
+
+- D-125: úplný GUT na Windows 304 prošlo a jeden test byl přeskočen kvůli nedostupnému nativnímu sanitizeru. V exportu ověřen přístup k boss skladbě, aktualizace z v0.1.14 a SHA-256 čtyř souborů vydání.
