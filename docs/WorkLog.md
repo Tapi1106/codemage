@@ -167,3 +167,5 @@
 - D-105: na RX 7800 XT v aréně Lavinového Golema při 1280 × 720, Vulkanu bez VSync, otáčení a opakovaném sesílání bylo p95 před změnou 0,75 ms, s Vyváženou 0,69 ms a s Výkonem 0,67 ms. Měření platí pro místní hardware.
 
 - D-105: cpplite prošel, cílený GUT 33/33. V grafickém běhu ověřen svislý a vodorovný vstup myši i částečně svinutý a znovu rozvinutý svitek Ady.
+
+- D-105: ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.2 a spuštění exportu bez grafiky na Windows a Ubuntu 24.04.
