@@ -115,3 +115,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Aktuální veřejný balíček pro testování hry je [v0.1.1-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.1-playtest).
 
 - **D-104:** Kamera během hraní reaguje na relativní pohyb myši kolem hráče. Ctrl uvolňuje kurzor pro svitky, herní okna jej uvolňují automaticky.
+
+- Aktuální veřejný balíček s kamerou za postavou je [v0.1.2-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.2-playtest).

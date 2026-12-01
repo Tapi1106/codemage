@@ -159,3 +159,5 @@
 - Závěrečné ověření D-102 a D-103 na commitu 0d90a97: lokální cpplite prošel, úplný GUT na Windows 262 prošlo a jeden čeká na dostupný nativní sanitizer. [CI](https://github.com/Tapi1106/codemage/actions/runs/46549161553) prošla na Linuxu i Windows včetně GUT, cpplite, sestavení GDExtension, kontroly nastavení Windows a Linux Clang ASan/UBSan.
 
 - D-104 (2026-12-01): odezva kamery na relativní pohyb myší a sladění pohybu i kouzel se směrem pohledu. Test ovládání ověřuje natočení o 45 stupňů a odpovídající diagonální směr kouzla.
+
+- D-104: cpplite prošel, cílený GUT 25/25 včetně pohybu, prologu a hranic map. Graficky na Windows ověřen vstup myši i uvolnění kurzoru při pauze. Ověřena aktualizace na Windows i v Ubuntu 24.04 a start obou balíčků bez grafiky.
