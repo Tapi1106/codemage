@@ -748,3 +748,9 @@ PLAN §3 přepsán.
 
 - Grimoár ukládá vlastní volbu 22, 33, 44 nebo 55 px, výchozí hodnota 33 px. Dlouhé řádky se zobrazují zalomené. Okno se mění s viewportem, úzké zobrazení přepíná mezi kódem a API. Pauza zpřístupňuje nastavení i v malém okně pomocí posuvného obsahu.
 - Q a R nejsou klávesové akce kamery. Starší vazby kamery se ignorují. Myš a směrová tlačítka ovladače kamerou dál otáčejí.
+
+## D-109 – Druhé kolo oprav čitelnosti a prologu · 2026-12-01 · přijato
+
+- Tab je pevná klávesová vazba grimoáru. Při vstupu do lekce se grimoár neotevře automaticky. Vstup z ovladače zůstává dostupný.
+- Základní síla střely má stávající limit 50. Suchý běh grimoáru zobrazí zprávu, pokud zadaná síla překročí tento limit. Úroveň se zobrazuje pod manou.
+- Dialog je větší a leží nad sloty kouzel. Svitky aktivních úkolů nemají posuvník a využívají dostupný prostor. Ve skládačce jsou očíslované řádky sestavené funkce.

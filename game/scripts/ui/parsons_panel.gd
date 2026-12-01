@@ -27,6 +27,7 @@ func _column(title: String) -> VBoxContainer:
 	add_child(v)
 	var l := Label.new()
 	l.text = title
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override("font_color", UiTheme.ACCENT)
 	l.add_theme_font_size_override("font_size", 20)
 	v.add_child(l)
@@ -122,7 +123,7 @@ func _rebuild() -> void:
 		if l.begins_with("}"):
 			depth = maxi(0, depth - 1)
 		var b := _line_button(l, true, i)
-		b.text = "    ".repeat(depth) + l
+		b.text = "%2d  %s%s" % [i + 1, "    ".repeat(depth), l]
 		_answer_box.add_child(b)
 		if l.ends_with("{"):
 			depth += 1

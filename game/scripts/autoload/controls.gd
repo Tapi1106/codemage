@@ -116,7 +116,7 @@ func conflicting_action(action: String, key: int) -> String:
 func apply_keyboard_overrides(values: Dictionary) -> void:
 	var cleaned := {}
 	for action in DEFAULT_BINDINGS:
-		if DEFAULT_BINDINGS[action].is_empty():
+		if action == "open_editor" or DEFAULT_BINDINGS[action].is_empty():
 			continue
 		var value = values.get(action)
 		if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or int(value) == KEY_NONE or int(value) == KEY_ESCAPE:

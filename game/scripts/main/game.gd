@@ -169,12 +169,27 @@ func _ready() -> void:
 		windows.append(region_map)
 		var mini := LocalMap.new()
 		hud.add_child(mini)
-		Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-206, 166), Vector2(192, 132))
 		mini.bind(world, player)
 		_minimap = mini
 		_quest_scrolls = QuestScrolls.new()
 		hud.add_child(_quest_scrolls)
-		Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-344, 308), Vector2(330, 210))
+		var fit_scrolls := func():
+			var view := get_viewport().get_visible_rect().size
+			var width := clampf(view.x * 0.37, 290.0, minf(view.x - 28.0, 570.0))
+			var compact := view.y < 650.0
+			var map_top := 149.0 if compact else 166.0
+			var map_size := Vector2(148, 88) if compact else Vector2(192, 132)
+			Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 14.0, map_top), map_size)
+			mini.queue_redraw()
+			var scroll_top := map_top + map_size.y + 10.0
+			Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, scroll_top), Vector2(width, 0))
+			var available_height := maxf(76.0, view.y - scroll_top - 102.0)
+			_quest_scrolls.pivot_offset.x = width
+			var height := maxf(1.0, _quest_scrolls.get_combined_minimum_size().y)
+			_quest_scrolls.scale = Vector2.ONE * minf(1.0, available_height / height)
+		hud.resized.connect(fit_scrolls)
+		_quest_scrolls.minimum_size_changed.connect(fit_scrolls, CONNECT_DEFERRED)
+		fit_scrolls.call()
 	if boss:
 		boss.announce.connect(hud.log_message)
 		boss.stunned.connect(func(_s, _r): hud.show_banner("Kouzlo rozbito!", Color("#ffd15c")))

@@ -57,13 +57,14 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override("panel", UiTheme.parchment_style())
 	add_child(_panel)
 	resized.connect(_place_panel)
-	_place_panel()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	_panel.add_child(row)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(140, 140)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	row.add_child(_portrait)
 	var col := VBoxContainer.new()
@@ -92,11 +93,18 @@ func _ready() -> void:
 	_reveal.pressed.connect(_finish_reveal)
 	col.add_child(_reveal)
 	set_process(false)
+	_place_panel()
 
 
 func _place_panel() -> void:
-	var width := minf(1520.0, get_viewport_rect().size.x - 36.0)
-	Hud.place(_panel, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -318), Vector2(width, 268))
+	var viewport := get_viewport_rect().size
+	var width := minf(1800.0, viewport.x - 36.0)
+	var height := clampf(viewport.y * 0.38, 210.0, 420.0)
+	var bottom := clampf(viewport.y * 0.20, 92.0, 160.0)
+	_choices.custom_minimum_size.x = clampf(width * 0.25, 135.0, 380.0)
+	var portrait_size := clampf(width * 0.12, 64.0, 150.0)
+	_portrait.custom_minimum_size = Vector2(portrait_size, portrait_size)
+	Hud.place(_panel, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -bottom - height), Vector2(width, height))
 
 
 func _process(delta: float) -> void:

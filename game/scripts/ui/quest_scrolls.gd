@@ -1,4 +1,4 @@
-extends ScrollContainer
+extends VBoxContainer
 
 const RollingScroll = preload("res://scripts/ui/rolling_scroll.gd")
 
@@ -8,7 +8,6 @@ var _expanded: Dictionary = {}
 
 func _ready() -> void:
 	name = "QuestScrolls"
-	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rows = VBoxContainer.new()
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_rows)
@@ -34,6 +33,7 @@ func _refresh(_id := "", _state := "") -> void:
 		parchment.add_theme_stylebox_override("panel", UiTheme.parchment_style())
 		var description := Label.new()
 		description.text = Quests.story(id)
+		description.add_theme_font_size_override("font_size", 26)
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		description.add_theme_color_override("font_color", UiTheme.INK)
 		parchment.add_child(description)

@@ -230,3 +230,13 @@ func test_enemy_attacks_player() -> void:
 	game.player.global_position = e.global_position + Vector3(0.5, 0, 0)
 	await wait_seconds(1.2)
 	assert_lt(game.player.hp, game.player.max_hp)
+
+
+func test_requested_power_over_limit_is_visible_in_preview() -> void:
+	var spell := SpellData.new()
+	spell.code = "void cast(Mage& me, World& world) { me.shoot(Element::Fire, me.facing(), 100000); }"
+	assert_true(spell.compile(GameState.feature_flags()))
+	assert_true(spell.analysis.power_was_limited)
+	var host := SpellHost.new(null)
+	host.call_api("Mage.shoot", [1, 0, Vector2.UP, 100000])
+	assert_eq(host.actions[0].args[2], SpellHost.MAX_POWER)

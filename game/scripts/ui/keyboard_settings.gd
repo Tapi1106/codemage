@@ -10,7 +10,6 @@ const LABELS := {
 	"dash": ["Úskok", "Dash"],
 	"interact": ["Interakce", "Interact"],
 	"hack": ["Hackování kouzla", "Hack spell"],
-	"open_editor": ["Grimoár", "Grimoire"],
 	"cast_1": ["Kouzlo 1", "Spell 1"],
 	"cast_2": ["Kouzlo 2", "Spell 2"],
 	"cast_3": ["Kouzlo 3", "Spell 3"],
@@ -30,7 +29,8 @@ var _capturing := ""
 static func open_from(parent: Node) -> void:
 	var dialog := KeyboardSettings.new()
 	parent.add_child(dialog)
-	dialog.popup_centered(Vector2i(620, 570))
+	var available := parent.get_viewport().get_visible_rect().size - Vector2(48.0, 64.0)
+	dialog.popup_centered(Vector2i(available * Vector2(0.82, 0.88)))
 
 
 func _ready() -> void:
@@ -63,10 +63,11 @@ func _ready() -> void:
 		rows.add_child(row)
 		var label := Label.new()
 		label.text = _name_for(action)
+		label.add_theme_font_size_override("font_size", 33)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
 		var button := Button.new()
-		button.custom_minimum_size.x = 155
+		button.custom_minimum_size = Vector2(185, 48)
 		button.pressed.connect(_begin_capture.bind(action))
 		row.add_child(button)
 		_buttons[action] = button

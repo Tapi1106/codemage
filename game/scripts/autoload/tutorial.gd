@@ -198,8 +198,6 @@ func enter_step(i: int) -> void:
 			_spawned.append(game.spawn_enemy(str(sp.kind), Vector3(float(sp.pos[0]), 0.0, float(sp.pos[1]))))
 	if s.has("hack"):
 		_cast_training_spell.call_deferred()
-	if s.get("open_editor", false) and game.spell_editor and not game.spell_editor.visible:
-		game.spell_editor.open.call_deferred(0)
 	if s.has("predict") and panel:
 		panel.show_predict(s.predict)
 	if s.has("parsons") and panel:

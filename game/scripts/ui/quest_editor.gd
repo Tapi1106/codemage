@@ -42,7 +42,7 @@ var _tested_code := ""             ## kód, pro který platí last_result (odevz
 
 
 func _init() -> void:
-	super("", "book", Vector2(1640, 960))
+	super("", "book", Vector2(1840, 1030))
 	_story = label("")
 	_story.add_theme_color_override("font_color", UiTheme.TEXT)
 	body.add_child(_story)
@@ -382,8 +382,11 @@ func select_file(name: String) -> bool:
 
 func _resize_quest_panel() -> void:
 	var available_size := get_viewport_rect().size - Vector2(36, 36)
-	var target := win_size.min(available_size)
-	_results_column.custom_minimum_size.x = minf(520.0, target.x * 0.32)
+	var factor := clampf(minf(available_size.x / 1260.0, available_size.y / 700.0), 0.52, 2.0)
+	var target := (available_size / factor).max(Vector2.ONE)
+	_results_column.custom_minimum_size.x = minf(520.0, target.x * 0.29)
+	panel.pivot_offset = target / 2.0
+	panel.scale = Vector2.ONE * factor
 	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
 
 

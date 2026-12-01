@@ -113,8 +113,8 @@
         "en": "What if you change the number?"
       },
       "ada": {
-        "cs": "Otevřela jsem ti grimoár ({key:open_editor}). Číslo 3 je síla kouzla – v zlatém okénku ho přepiš na 10. Pak ulož (Ctrl+S), zavři (Esc) a sešli.",
-        "en": "I opened your grimoire ({key:open_editor}). The number 3 is the power – change it to 10 in the golden box. Save (Ctrl+S), close (Esc) and cast."
+        "cs": "Otevři grimoár ({key:open_editor}). Číslo 3 je síla kouzla – v zlatém okénku ho přepiš na 10. Pak ulož (Ctrl+S), zavři (Esc) a sešli.",
+        "en": "Open your grimoire ({key:open_editor}). The number 3 is the power – change it to 10 in the golden box. Save (Ctrl+S), close (Esc) and cast."
       },
       "goal": {
         "cs": "Sešli kouzlo se silou aspoň 8.",
@@ -133,7 +133,6 @@
         "en": "See that bolt? Bigger number, bigger spell."
       },
       "template": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Fire, me.facing(), [[3]]);\n}\n",
-      "open_editor": true,
       "marker": [
         13.5,
         8.6
@@ -189,7 +188,6 @@
         "en": "Ice! The target will be slower."
       },
       "template": "void cast(Mage& me, World& world) {\n    me.shoot(Element::[[Fire]], me.facing(), 10);\n}\n",
-      "open_editor": true,
       "marker": [
         13.5,
         8.6
@@ -248,7 +246,6 @@
         "en": "Errors are normal. Every mage makes them."
       },
       "template": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Ice, me.facing(), 10)[[;]]\n}\n",
-      "open_editor": true,
       "codex": [
         "semicolon"
       ],
@@ -354,7 +351,6 @@
         "en": "Great. A variable is a box with a value – use its name anywhere you'd write a number."
       },
       "template": "void cast(Mage& me, World& world) {\n    int sila = [[5]];\n    me.shoot(Element::Ice, me.facing(), [[10]]);\n}\n",
-      "open_editor": true,
       "variables": true,
       "marker": [
         13.5,
@@ -416,7 +412,6 @@
         "en": "Your first own line of code."
       },
       "template": "void cast(Mage& me, World& world) {\n    [[]]\n}\n",
-      "open_editor": true,
       "concepts": [
         "functions_basics"
       ],

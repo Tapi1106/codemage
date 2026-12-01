@@ -45,7 +45,7 @@ func analyze(caster: Node3D = null) -> Dictionary:
 	host.dry = true
 	runtime.set_host(host.call_api)
 	var r: Dictionary = runtime.run("cast", [1, Entities.WORLD_ID], {"max_steps": 100000, "seed": 1})
-	analysis = {"ok": r.ok, "steps": r.steps, "error": "" if r.ok else (r.errors[0].message if not r.errors.is_empty() else r.error_kind)}
+	analysis = {"ok": r.ok, "steps": r.steps, "power_was_limited": host.power_was_limited, "error": "" if r.ok else (r.errors[0].message if not r.errors.is_empty() else r.error_kind)}
 	if r.ok:
 		var stats: Dictionary = r.stats
 		var t := SpellRules.classify(stats, GameState.language_phase, GameState.flags)

@@ -53,6 +53,17 @@ func _ready() -> void:
 	_mana_label.add_theme_font_size_override("font_size", 22)
 	portrait_box.add_child(_mana_label)
 
+	var level_label := Label.new()
+	level_label.position = Vector2(132, 99)
+	level_label.add_theme_color_override("font_color", UiTheme.ACCENT)
+	level_label.add_theme_color_override("font_outline_color", Color("#161720"))
+	level_label.add_theme_constant_override("outline_size", 5)
+	portrait_box.add_child(level_label)
+	var show_level := func(level: int):
+		level_label.text = ("Úroveň %d" if Loc.language == "cs" else "Level %d") % level
+	show_level.call(GameState.level)
+	GameState.level_up.connect(show_level)
+
 	# --- sloty kouzel vpravo dole
 	var slot_row := HBoxContainer.new()
 	slot_row.name = "Slots"

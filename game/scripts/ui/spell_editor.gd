@@ -249,6 +249,8 @@ func refresh_summary() -> String:
 		return _summary.text
 	_summary.text = _preview.summary(limit)
 	var a := _preview.analysis
+	if a.get("power_was_limited", false):
+		_summary.text += ("  |  Střela omezena na %d" if Loc.language == "cs" else "  |  Shot capped at %d") % SpellHost.MAX_POWER
 	var tip := SpellRules.explain(a.get("type", "reflex"), a.get("stats", {})) if a.get("ok", false) else ""
 	if GameState.magic() > 0.0:
 		tip += "\nMagie %d: všechny efekty navíc ×%s." % [int(GameState.magic()), str(snappedf(Balance.magic_scale(GameState.magic()), 0.01)).replace(".", ",")]

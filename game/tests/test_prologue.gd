@@ -220,7 +220,8 @@ func test_locked_code_only_hole_editable() -> void:
 	Tutorial.enter_step(2)
 	await wait_process_frames(2)
 	var cp: CodePanel = game.spell_editor.code_panel
-	assert_true(game.spell_editor.visible, "grimoár se otevřel sám")
+	assert_false(game.spell_editor.visible, "grimoár se sám neotevírá")
+	game.spell_editor.open(0)
 	var before := cp.get_code()
 	assert_false(cp.type_text(before.replace("Element::Fire", "Element::Ice")), "zamčená část nejde změnit")
 	assert_eq(cp.get_code(), before)
@@ -271,3 +272,29 @@ func test_wrapped_shortcuts_fit_above_ada_scroll() -> void:
 	assert_gt(hint.get_line_count(), 1)
 	assert_ne(tab.position.y, original_top)
 	assert_gte(tab.get_global_rect().position.y - hint.get_global_rect().end.y, 12.0)
+
+
+func test_q_casts_at_power_step_and_only_tab_opens_grimoire() -> void:
+	await _start_prologue()
+	Tutorial.enter_step(2)
+	Controls.apply_keyboard_overrides({"open_editor": KEY_Q, "cast_1": KEY_Q})
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_TAB
+	event.pressed = true
+	get_viewport().push_input(event)
+	assert_true(game.spell_editor.visible)
+	assert_true(game.spell_editor.code_panel.set_hole(0, "10"))
+	assert_true(game.spell_editor.save())
+	game.spell_editor.close()
+	var casts := []
+	game.player.caster.cast_result.connect(func(_slot, result): casts.append(result))
+	event = InputEventKey.new()
+	event.physical_keycode = KEY_Q
+	event.pressed = true
+	get_viewport().push_input(event)
+	assert_eq(casts.size(), 1)
+	if casts.size() == 1:
+		assert_true(casts[0].ok)
+	await wait_process_frames(2)
+	assert_false(game.spell_editor.visible)
+	Settings.apply()

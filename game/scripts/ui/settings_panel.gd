@@ -42,9 +42,9 @@ func _ready() -> void:
 	grimoire_font.item_selected.connect(func(i): Settings.grimoire_font_size = grimoire_font.get_item_id(i); _apply())
 	_row("ui.grimoire_font_size", grimoire_font)
 	var dialogue_font := OptionButton.new()
-	for sz in [22, 33]:
+	for sz in [33, 44]:
 		dialogue_font.add_item("%d px" % sz, sz)
-	dialogue_font.select(0 if Settings.dialogue_font_size <= 22 else 1)
+	dialogue_font.select(0 if Settings.dialogue_font_size <= 33 else 1)
 	dialogue_font.item_selected.connect(func(i): Settings.dialogue_font_size = dialogue_font.get_item_id(i); _apply())
 	_row("ui.dialogue_font_size", dialogue_font)
 	var speed := OptionButton.new()

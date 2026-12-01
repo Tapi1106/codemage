@@ -11,6 +11,7 @@ const MAX_ACTIONS := 64
 const MAX_POWER := 50
 
 var caster: Node3D             ## hráč (Mage)
+var power_was_limited := false
 var actions: Array = []        ## [{t, type, args}]
 var output: Array[String] = []
 var time := 0.0
@@ -46,6 +47,11 @@ func timeline_length() -> float:
 	return time
 
 
+func _limit_shot_power(requested: int) -> int:
+	power_was_limited = power_was_limited or requested > MAX_POWER
+	return clampi(requested, 0, MAX_POWER)
+
+
 func call_api(fn: String, args: Array) -> Variant:
 	match fn:
 		"print":
@@ -73,10 +79,10 @@ func call_api(fn: String, args: Array) -> Variant:
 			var dir: Vector2 = args[1]
 			if dir.is_zero_approx():
 				dir = Vector2(0, 1)
-			return _record("familiar_shoot", [int(args[0]), dir.normalized(), clampi(int(args[2]), 0, MAX_POWER)])
+			return _record("familiar_shoot", [int(args[0]), dir.normalized(), _limit_shot_power(int(args[2]))])
 		# --- Mage
 		"Mage.shoot":
-			var power := clampi(int(args[3]), 0, MAX_POWER)
+			var power := _limit_shot_power(int(args[3]))
 			var dir: Vector2 = args[2]
 			if dir.length() < 0.001:
 				dir = to_vec2(caster.facing_vector()) if is_instance_valid(caster) else Vector2(0, 1)

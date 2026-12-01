@@ -21,7 +21,7 @@ var language := "cs"
 var hack_time := 1.0          ## násobitel časového limitu hackování (0 = bez limitu)
 var editor_font_size := 22
 var grimoire_font_size := 33
-var dialogue_font_size := 22
+var dialogue_font_size := 33
 var dialogue_speed := 0       ## znaků za sekundu, 0 = okamžitě
 var high_contrast := false
 var readable_font := false
@@ -102,4 +102,5 @@ func load_settings() -> void:
 	camera_distance = clampf(camera_distance, 6.0, 20.0)
 	if not GRIMOIRE_FONT_SIZES.has(grimoire_font_size):
 		grimoire_font_size = 33
+	dialogue_font_size = 44 if dialogue_font_size >= 44 else 33
 	camera_pitch = clampf(camera_pitch, 22.0, 65.0)
