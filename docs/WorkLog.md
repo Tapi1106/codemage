@@ -209,3 +209,5 @@
 - D-112: úplný GUT na Windows 272 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46650927189) prošla na Linuxu i Windows.
 
 - D-113: cílené GUT 29/29, cpplite a kontrola palety prošly. Ověřen odložený sběr XP i předmětu, střežená truhla v lese, různé sprity stejné vzácnosti a uložení stylu.
+
+- D-113: v grafickém běhu ověřeny předmět a XP na zemi, následný sběr a dva styly výstroje v lese. Ověřena dostupnost všech tří truhel po průchozích dlaždicích. Ověřeny SHA-256, aktualizace z v0.1.9 a start balíčků bez grafiky na Windows a Ubuntu 24.04.

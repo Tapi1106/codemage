@@ -149,3 +149,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Společná nabídka postavy a viditelná výstroj jsou ve verzi [v0.1.9-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.9-playtest).
 
 - **D-113:** poražené nestvůry nechávají XP a mohou nechat výstroj. Kořist se přitahuje k hráči. Róby a hůlky mají čtyři styly a venkovní oblasti střežené truhly.
+
+- Přitahovaná kořist, varianty rób a hůlek a střežené truhly jsou ve verzi [v0.1.10-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.10-playtest).
