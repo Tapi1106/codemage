@@ -237,3 +237,5 @@
 - D-116: v místním úplném běhu před posledním doplněním náhledu prošlo 281 testů GUT a jeden byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydaného commitu](https://github.com/Tapi1106/codemage/actions/runs/46726680665) prošla na Linuxu i Windows.
 
 - D-117: v exportovaném PCK ověřeny atlas brašny a otevření editoru F2. Ověřeno stažení aktualizace z v0.1.13, start Windows balíčku a SHA-256 všech čtyř souborů vydání.
+
+- D-117: v úplném místním běhu GUT prošlo 282 testů a jeden byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI](https://github.com/Tapi1106/codemage/actions/runs/46730084504) prošla na Linuxu i Windows.
