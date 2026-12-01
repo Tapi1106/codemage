@@ -769,3 +769,9 @@ PLAN §3 přepsán.
 
 - I otevře vybavení a inventář, P nebo tlačítko Statistiky otevře druhou kartu stejného okna. Náhled postavy je společný oběma kartám. Přepnutí karty zachová rozepsaný kód.
 - Výstroj se skládá ze spritů vygenerovaných pro slot a kvalitu předmětu. Herní postava, náhled a portrét sdílejí výslednou podobu. Vrstvy se složí při změně výstroje, animace používá složené snímky. Nasazení a sundání přes nabídku se uloží do autosavu.
+
+## D-113 – Přitahovaná kořist a střežené truhly · 2026-12-01 · přijato
+
+- Porážka běžné nestvůry ponechá její XP na zemi a provede jeden stávající seedovaný hod na výstroj. Zdroje běžný, veterán a elita mají šanci 8, 18 a 35 procent a lepší zdroje poskytují vyšší vzácnost. Bossové nechávají XP a vlastní truhlu. Cvičný panák odměny nemá.
+- Přitažení začne do 2,6 m, pokud cestu neblokuje překážka. Odměna se přidá při doletu k postavě. Kořist je v aktuální scéně. Nasbírané předměty používají stávající uložení.
+- Róby a hůlky losují jeden ze čtyř stylů pro každou ze šesti vzácností. Podoba se ukládá s předmětem. Les, hory a bažina mají po jedné nové truhle, která se otevře po poražení stráží z okolí. Otevření těchto truhel se ukládá.

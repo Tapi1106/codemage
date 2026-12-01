@@ -10,15 +10,18 @@ static var _cache: Dictionary = {}
 
 static func frames() -> SpriteFrames:
 	var ranks := PackedInt32Array()
+	var styles := PackedInt32Array()
 	var custom := false
 	for slot in SLOTS:
 		var item: ItemData = Equipment.equipped.get(slot)
 		var rank: int = GameState.tiers.order.find(item.tier) + 1 if item else 0
 		ranks.append(rank)
-		custom = custom or _needs_layer(slot, rank)
+		var style := item.style_index if item else 0
+		styles.append(style)
+		custom = custom or _needs_layer(slot, rank, style)
 	if not custom:
 		return CharacterFrames.load_frames("player")
-	var key := str(ranks)
+	var key := str(ranks) + str(styles)
 	if _cache.has(key):
 		return _cache[key]
 	var original: Texture2D = load(ART + "player.png")
@@ -26,9 +29,10 @@ static func frames() -> SpriteFrames:
 	var size := result.get_size()
 	var full := Rect2i(Vector2i.ZERO, size)
 	for i in SLOTS.size():
-		if not _needs_layer(SLOTS[i], ranks[i]):
+		if not _needs_layer(SLOTS[i], ranks[i], styles[i]):
 			continue
-		var atlas: Texture2D = load(ART + "equipment_%s.png" % SLOTS[i])
+		var suffix := "_%d" % styles[i] if styles[i] > 0 else ""
+		var atlas: Texture2D = load(ART + "equipment_%s%s.png" % [SLOTS[i], suffix])
 		var layers := atlas.get_image()
 		var offset := ranks[i] * size.x
 		var colors := layers.get_region(Rect2i(Vector2i(offset, 0), size))
@@ -42,5 +46,5 @@ static func frames() -> SpriteFrames:
 	return combined
 
 
-static func _needs_layer(slot: String, rank: int) -> bool:
-	return rank != 1 if slot in ["armor", "wand"] else rank > 0
+static func _needs_layer(slot: String, rank: int, style: int) -> bool:
+	return rank != 1 or style > 0 if slot in ["armor", "wand"] else rank > 0

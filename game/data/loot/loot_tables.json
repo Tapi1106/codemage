@@ -3,13 +3,18 @@
   "tier_order": ["common", "uncommon", "rare", "epic", "legendary", "mythic"],
   "sources": {
     "enemy":        {"drop_chance": 8,   "tiers": [70, 25, 5, 0, 0, 0]},
+    "veteran":      {"drop_chance": 18,  "tiers": [50, 35, 13, 2, 0, 0]},
     "elite":        {"drop_chance": 35,  "tiers": [35, 40, 20, 5, 0, 0]},
+    "chest_guarded": {"drop_chance": 100, "tiers": [10, 35, 38, 13, 3.5, 0.5]},
     "chest_wood":   {"drop_chance": 100, "tiers": [60, 30, 9, 1, 0, 0]},
     "chest_iron":   {"drop_chance": 100, "tiers": [25, 40, 27, 7, 1, 0]},
     "chest_gold":   {"drop_chance": 100, "tiers": [0, 25, 45, 23, 6.5, 0.5]},
     "chest_cursed": {"drop_chance": 100, "tiers": [0, 10, 40, 35, 13, 2]},
     "boss_chest":   {"drop_chance": 100, "tiers": [0, 0, 30, 50, 18, 2]},
     "final_boss":   {"drop_chance": 100, "tiers": [0, 0, 0, 40, 50, 10]}
+  },
+  "monster_sources": {
+    "skeleton": "veteran", "slime_blue": "veteran", "bandit": "elite", "golem": "elite"
   },
   "slots": {"armor": 20, "helmet": 15, "boots": 15, "gloves": 15, "wand": 15, "ring": 12, "amulet": 8},
   "pity": {"rare_after": 10, "legendary_after": 40},

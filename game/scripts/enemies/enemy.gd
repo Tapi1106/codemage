@@ -1,5 +1,7 @@
 class_name Enemy
 extends CharacterBody3D
+
+const LootPickup = preload("res://scripts/world/loot_pickup.gd")
 ## Nepřítel se stavovým automatem idle → chase → attack, slabinou vůči elementu a HP.
 
 signal killed(enemy: Enemy)
@@ -260,10 +262,13 @@ func _die() -> void:
 	var p := get_tree().get_first_node_in_group("player")
 	if p:
 		Equipment.fire_event(1, p)    # Event::EnemyKilled
-	if not config.get("no_loot", false):
-		var drop := LootSystem.roll("elite" if kind in ["golem", "bandit"] else "enemy", GameState.region, GameState.loot_state)
+	if p and not config.get("no_loot", false):
+		var source: String = LootSystem.tables().monster_sources.get(kind, "enemy")
+		var position_on_ground := global_position + Vector3.UP * 0.44
+		LootPickup.spawn(get_parent(), position_on_ground, p, int(config.xp))
+		var drop := LootSystem.roll(source, GameState.region, GameState.loot_state)
 		if drop:
-			GameState.inventory.append(drop)
+			LootPickup.spawn(get_parent(), position_on_ground + Vector3.UP * 0.32, p, 0, drop)
 	if config.has("respawn"):
 		_schedule_respawn(float(config.respawn))
 	killed.emit(self)

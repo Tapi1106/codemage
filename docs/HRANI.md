@@ -104,3 +104,8 @@ Stiskni **M**, vyber úkol a sleduj barevnou trasu na minimapě. Na velké mapě
 ## Postava a výstroj
 
 Klávesa **I** otevře nabídku Postava na kartě vybavení a inventáře. **P** nebo tlačítko **Statistiky** otevře kartu vlastností. V obou kartách vidíš náhled se stejnou výstrojí, jakou máš na sobě ve světě.
+
+
+## Kořist
+
+Po porážce nestvůry se přibliž k zelené kouli zkušeností a případnému barevnému předmětu. Přitáhnou se k tobě. Silnější protivníci mají větší šanci na vzácnou výstroj. V lese, horách a bažině najdeš truhly, které otevřeš po poražení stráží.

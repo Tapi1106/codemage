@@ -46,6 +46,7 @@ class Look:
     left_ring: str | None = None
     staff_rank: int = 0
     armor_rank: int = 0
+    equipment_style: int = 0
     mask: str | None = None     # šátek přes obličej (bandita)
 
 
@@ -223,6 +224,18 @@ def _draw_staff(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, x: int, ha
     if look.staff_rank >= 4:
         _rect(d, x - 4, top - 6, x - 3, top - 3, "gold")
         _rect(d, x + 4, top - 6, x + 5, top - 3, "gold")
+    if look.equipment_style == 1:
+        _poly(d, [(x - 3, top), (x - 5, top - 7), (x - 3, top - 6), (x, top)], "leaf")
+        _px(img, x - 4, top - 5, gem)
+    elif look.equipment_style == 2:
+        _poly(d, [(x - 5, top - 3), (x, top - 9), (x + 5, top - 3), (x, top + 2)], "abyss")
+        _poly(d, [(x - 3, top - 3), (x, top - 7), (x + 3, top - 3), (x, top)], gem)
+        _px(img, x, top - 4, "white")
+    elif look.equipment_style == 3:
+        for spike in (-4, 0, 4):
+            _rect(d, x + spike, top - (10 if spike == 0 else 7), x + spike + 1, top - 4, "gold")
+        _rect(d, x - 4, top - 4, x + 5, top - 3, "gold")
+        _px(img, x, top - 7, gem)
     if pose.cast >= 2:
         for dx, dy in [(-4, -3), (5, -3), (0, -8)]:
             _px(img, x + dx, top + dy, "ice")
@@ -284,6 +297,16 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         if direction != "side":
             _rect(d, cx - 8, sh + 1, cx - 6, sh + 4, gleam)
             _rect(d, cx + 6, sh + 1, cx + 8, sh + 4, metal)
+
+    if look.equipment_style == 1 and look.armor_rank:
+        _poly(d, [(cx - 3, sh + 6), (cx + 4, sh + 5), (cx, sh + 13)], "leaf")
+    elif look.equipment_style == 2 and look.armor_rank:
+        _poly(d, [(cx, sh + 4), (cx + 4, sh + 8), (cx, sh + 12), (cx - 4, sh + 8)], "ice")
+        _rect(d, cx, sh + 7, cx + 1, sh + 9, look.trim)
+    elif look.equipment_style == 3 and look.armor_rank:
+        _rect(d, cx - 4, sh + 8, cx + 4, sh + 10, "gold")
+        for spike in (-4, 0, 4):
+            _rect(d, cx + spike, sh + 5, cx + spike, sh + 8, "cream")
 
     if look.amulet and direction != "up":
         _rect(d, cx, sh + 2, cx + 2, sh + 4, "gold")
@@ -491,42 +514,46 @@ def equipment_sheets() -> list[str]:
     ]
     outputs = []
     for slot in ("armor", "wand", "helmet", "boots", "gloves", "amulet", "ring1", "ring2"):
-        atlas = blank(width * (len(tiers) + 1), height * 2)
-        for column, tier in enumerate([None, *tiers]):
-            if tier is None:
-                if slot == "armor":
-                    variant = replace(look, robe="clay", robe_light="tan", robe_shade="umber", trim="bark")
-                elif slot == "wand":
-                    variant = replace(look, weapon="none")
+        style_count = 4 if slot in ("armor", "wand") else 1
+        for style in range(style_count):
+            atlas = blank(width * (len(tiers) + 1), height * 2)
+            for column, tier in enumerate([None, *tiers]):
+                if tier is None:
+                    if slot == "armor":
+                        variant = replace(look, robe="clay", robe_light="tan", robe_shade="umber", trim="bark")
+                    elif slot == "wand":
+                        variant = replace(look, weapon="none")
+                    else:
+                        continue
                 else:
-                    continue
-            else:
-                rank = tiers.index(tier)
-                color = TIER_COLORS[tier]
-                if slot == "armor":
-                    robe, light, shade = robes[rank]
-                    variant = replace(look, robe=robe, robe_light=light, robe_shade=shade,
-                                      trim="gold" if rank >= 4 or rank == 0 else color, armor_rank=rank)
-                elif slot == "wand":
-                    variant = replace(look, gem="cyan" if rank == 0 else color, staff_rank=rank)
-                elif slot == "helmet":
-                    variant = replace(look, hat="kettle" if rank <= 1 else "helmet", hat_color=color)
-                else:
-                    key = {"boots": "boots", "gloves": "cuffs", "amulet": "amulet",
-                           "ring1": "right_ring", "ring2": "left_ring"}[slot]
-                    variant = replace(look, **{key: color})
-            image, _ = character_sheet(variant)
-            difference = ImageChops.difference(base, image)
-            mask = difference.getchannel(0)
-            for channel in difference.split()[1:]:
-                mask = ImageChops.lighter(mask, channel)
-            mask = mask.point([0] + [255] * 255)
-            white = Image.new("RGBA", base.size, c("white"))
-            atlas.paste(image, (column * width, 0), mask)
-            atlas.paste(white, (column * width, height), mask)
-        path = f"sprites/characters/equipment_{slot}.png"
-        atlas.save(out(path))
-        outputs.append(path)
+                    rank = tiers.index(tier)
+                    color = TIER_COLORS[tier]
+                    if slot == "armor":
+                        robe, light, shade = robes[rank]
+                        variant = replace(look, robe=robe, robe_light=light, robe_shade=shade,
+                                          trim="gold" if rank >= 4 or rank == 0 else color,
+                                          armor_rank=rank if not style else rank + 1, equipment_style=style)
+                    elif slot == "wand":
+                        variant = replace(look, gem="cyan" if rank == 0 else color, staff_rank=rank, equipment_style=style)
+                    elif slot == "helmet":
+                        variant = replace(look, hat="kettle" if rank <= 1 else "helmet", hat_color=color)
+                    else:
+                        key = {"boots": "boots", "gloves": "cuffs", "amulet": "amulet",
+                               "ring1": "right_ring", "ring2": "left_ring"}[slot]
+                        variant = replace(look, **{key: color})
+                image, _ = character_sheet(variant)
+                difference = ImageChops.difference(base, image)
+                mask = difference.getchannel(0)
+                for channel in difference.split()[1:]:
+                    mask = ImageChops.lighter(mask, channel)
+                mask = mask.point([0] + [255] * 255)
+                white = Image.new("RGBA", base.size, c("white"))
+                atlas.paste(image, (column * width, 0), mask)
+                atlas.paste(white, (column * width, height), mask)
+            suffix = f"_{style}" if style else ""
+            path = f"sprites/characters/equipment_{slot}{suffix}.png"
+            atlas.save(out(path))
+            outputs.append(path)
     return outputs
 
 

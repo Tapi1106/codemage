@@ -10,11 +10,11 @@ r,______YRcc,,,,,,,rrYrRr,Y,,,R,RR,,%R,R
 ,,______R,cc;r,,R,r,,.rr,Y,R,R,,R.RR,r,L
 rrrr,,rrXRccccccccccccccccccccccccc,.,r,
 Rr,,R,YRY,ccccccccccccccccccccccccc,,R,r
-RY,,b,.,,rRRrR,RN,Rr,Y,,~~~B~~~,rccr,,Y,
-,Y.R,.,rR,,R,r,R.RR,,,,,~~~B~~~,RccYrRrr
-,,R.,Nr,,,,,R.j.,rrr,R,,~~~~~~~r.cc,.r.R
-R,,$,R,,.,RRr,,,.,,,,.,R~~~~~~~,rcc,,,,Y
-,RrRY.,L.rr,.R,,r,rR.,,,R,,r,,.,.cc.R,r,
+RY,,b,.,,rRRrbccN,Rr,Y,,~~~B~~~,rccr,,Y,
+,Y.R,.,rR,,R,c¤c.RR,,,,,~~~B~~~,RccYrRrr
+,,R.,Nr,,,,,R.c.,rrr,R,,~~~~~~~r.cc,.r.R
+R,,$,R,,.,RRr,c,.,,,,.,R~~~~~~~,rcc,,,,Y
+,RrRY.,L.rr,.Rc,r,rR.,,,R,,r,,.,.cc.R,r,
 ,RRR,RcccccccccccccccccccccccccccccccccP
 ,RR,,,cccccccccccccccccccccccccccccccccc
 .,.Y.rccY..,,r.............,rR,RR,R,..,.

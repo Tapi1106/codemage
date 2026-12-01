@@ -68,4 +68,6 @@ static func roll(source: String, region: int, state: Dictionary) -> ItemData:
 	var slots: Dictionary = tables().slots
 	var slot_names := slots.keys()
 	var slot_idx := _pick(slot_names.map(func(k): return slots[k]), _rand(state))
-	return ItemData.create(slot_names[slot_idx], order[idx], true, region)
+	var slot: String = slot_names[slot_idx]
+	var style := mini(ItemData.STYLE_COUNT - 1, floori(_rand(state) * ItemData.STYLE_COUNT)) if slot in ["armor", "wand"] else 0
+	return ItemData.create(slot, order[idx], true, region, style)

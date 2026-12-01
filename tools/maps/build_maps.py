@@ -190,6 +190,11 @@ def forest() -> None:
     for (x, z, ch) in [(23, 26, "i"), (23, 21, "}"), (17, 17, ")"), (21, 12, "{"), (19, 10, "("), (38, 3, "P")]:
         g.set(x, z, ch)
     g.set(3, 4, "P")                                                   # do Smyčkových hor (Region 3, po Vlkovi)
+    # Střežená truhla u odbočky na severozápad; stráže jsou v dosahu truhly.
+    g.line(12, 10, 8, 10, "=", 1)
+    g.rect(7, 9, 9, 11, ".")
+    g.set(8, 10, "¤")
+    g.set(7, 9, "v")
     g.save("forest.txt")
 
 
@@ -308,6 +313,10 @@ def mountains() -> None:
         g.set(x, z, "j")
     for (x, z) in [(9, 21), (30, 22), (4, 12), (22, 8)]:
         g.set(x, z, "b")
+    g.line(14, 17, 14, 13, "c", 1)
+    g.rect(13, 12, 15, 13, "c")
+    g.set(14, 13, "¤")
+    g.set(13, 12, "b")
     g.save("mountains.txt")
 
 
@@ -402,6 +411,11 @@ def swamp() -> None:
         g.set(x, z, "S")
     for (x, z) in [(5, 20), (37, 10)]:
         g.set(x, z, "U")
+    g.line(27, 20, 30, 20, "p", 1)
+    g.rect(29, 19, 31, 21, "d")
+    g.set(30, 20, "¤")
+    g.set(29, 19, "U")
+    g.set(31, 21, "S")
     g.save("swamp.txt")
 
 

@@ -17,19 +17,23 @@ const LOCKS := {
 		"template": "int unlock(int a, int b, int c) {\n    return 0;\n}\n",
 		"tests": [{"args": [3, 6, 9], "expect": 6}, {"args": [1, 2, 4], "expect": 2}, {"args": [10, 10, 11], "expect": 10}]},
 }
-const SOURCES := {"wood": "chest_wood", "iron": "chest_iron", "gold": "chest_gold", "cursed": "chest_cursed", "boss": "boss_chest"}
+const SOURCES := {"guarded": "chest_guarded", "wood": "chest_wood", "iron": "chest_iron", "gold": "chest_gold", "cursed": "chest_cursed", "boss": "boss_chest"}
 const GLOW := {"common": Color("#8a86a3"), "uncommon": Color("#5aa346"), "rare": Color("#3a8fd6"),
 	"epic": Color("#a95bd1"), "legendary": Color("#f7a33b"), "mythic": Color("#c2353f")}
 
 @export var kind := "wood"
 var is_open := false
 var _model: Node3D
+var _guarded_key := ""
 
 
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("chests")
-	_model = Visual.model("chest_" + kind)
+	if kind == "guarded":
+		_guarded_key = "guarded_chest:%s:%d:%d" % [GameState.region_scene, floori(position.x), floori(position.z)]
+		is_open = _guarded_key in GameState.flags
+	_model = Visual.model("chest_" + _model_kind() + ("_open" if is_open else ""))
 	add_child(_model)
 
 
@@ -37,8 +41,24 @@ func prompt() -> String:
 	return "" if is_open else Loc.t("ui.interact_open")
 
 
+func _model_kind() -> String:
+	return "gold" if kind == "guarded" else kind
+
+
+func _guards_alive() -> bool:
+	if kind != "guarded":
+		return false
+	for node in get_parent().get_children():
+		if node is Enemy and node.is_alive() and node._home.distance_squared_to(global_position) <= 25.0:
+			return true
+	return false
+
+
 func interact(game: Node) -> void:
 	if is_open:
+		return
+	if _guards_alive():
+		game.hud.log_message("Truhlu ještě střeží nestvůry." if Loc.language == "cs" else "Monsters are still guarding this chest.", "warning")
 		return
 	if LOCKS.has(kind):
 		var lock: Dictionary = LOCKS[kind]
@@ -50,11 +70,11 @@ func interact(game: Node) -> void:
 
 ## Otevře bednu a vylosuje loot (seedovaný RNG, pity). Vrací předmět.
 func open_now(game: Node) -> ItemData:
-	if is_open:
+	if is_open or _guards_alive():
 		return null
 	is_open = true
 	_model.queue_free()
-	_model = Visual.model("chest_%s_open" % kind)
+	_model = Visual.model("chest_%s_open" % _model_kind())
 	add_child(_model)
 	var item := LootSystem.roll(SOURCES[kind], GameState.region, GameState.loot_state)
 	if item:
@@ -71,5 +91,8 @@ func open_now(game: Node) -> ItemData:
 	if kind == "cursed" and game:
 		for i in 3:
 			game.spawn_enemy(["skeleton", "goblin", "bandit"][i], global_position + Vector3(cos(i * 2.1) * 2.5, 0, sin(i * 2.1) * 2.5))
+	if kind == "guarded":
+		GameState.flags.append(_guarded_key)
+		GameState.autosave()
 	opened.emit(self, item)
 	return item

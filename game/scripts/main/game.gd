@@ -41,6 +41,7 @@ var quest_editor: QuestEditor
 var journal: Journal
 var inventory: InventoryUI
 var character_menu: GameWindow
+const LootPickup = preload("res://scripts/world/loot_pickup.gd")
 const CharacterMenu = preload("res://scripts/ui/character_menu.gd")
 var smithy: SmithyUI
 var build_editor: BuildEditor
@@ -381,6 +382,7 @@ func spawn_chest(kind: String, pos: Vector3) -> Chest:
 func _on_boss_defeated(b: Boss) -> void:
 	Quests.on_boss_defeated(b.boss_id)
 	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
+	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6)
 
 
 func _build_boss_bar() -> void:

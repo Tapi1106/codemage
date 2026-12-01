@@ -236,3 +236,64 @@ func test_character_menu_shares_outfit_between_preview_world_and_portrait() -> v
 func _front_pixels(frames: SpriteFrames) -> PackedByteArray:
 	var atlas := frames.get_frame_texture("idle_down", 0) as AtlasTexture
 	return atlas.atlas.get_image().get_region(Rect2i(atlas.region)).get_data()
+
+
+func test_monster_loot_waits_and_magnetically_collects() -> void:
+	var game = await _player_scene()
+	game.player.position = Vector3(3.5, 0.05, 3.5)
+	var enemy: Enemy = game.spawn_enemy("golem", Vector3(14.5, 0.0, 10.5))
+	for seed in range(50):
+		if LootSystem.roll("elite", GameState.region, {"seed": seed}):
+			GameState.loot_state = {"seed": seed}
+			break
+	var initial_xp := GameState.xp
+	var initial_items := GameState.inventory.size()
+	enemy.take_hit(200, 0, game.player)
+	var drops := get_tree().get_nodes_in_group("loot_pickups")
+	assert_eq(drops.size(), 2)
+	assert_eq(GameState.xp, initial_xp)
+	assert_eq(GameState.inventory.size(), initial_items)
+	var xp_drop: Node3D = drops[0]
+	var item_drop: Node3D = drops[1]
+	var origin := xp_drop.position
+	await wait_physics_frames(3)
+	assert_eq(xp_drop.position, origin)
+	game.player.position = origin + Vector3(0, -0.44, 1.6)
+	for i in 45:
+		if not is_instance_valid(xp_drop) and not is_instance_valid(item_drop):
+			break
+		await wait_physics_frames(1)
+	assert_eq(GameState.xp, initial_xp + 30)
+	assert_eq(GameState.inventory.size(), initial_items + 1)
+
+
+func test_guarded_forest_chest_requires_clearing_monsters() -> void:
+	var game := preload("res://scenes/main/forest.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_physics_frames(2)
+	var chest: Chest
+	for node in get_tree().get_nodes_in_group("chests"):
+		if node.kind == "guarded":
+			chest = node
+			break
+	assert_not_null(chest)
+	if chest == null:
+		return
+	assert_null(chest.open_now(game))
+	for enemy in game.enemies:
+		if enemy._home.distance_squared_to(chest.global_position) <= 25.0:
+			enemy.take_hit(1000, 0, game.player)
+	assert_not_null(chest.open_now(game))
+	assert_true(chest._guarded_key in GameState.flags)
+	assert_null(chest.open_now(game))
+
+
+func test_equipment_styles_survive_save_round_trip() -> void:
+	var gear := preload("res://scripts/systems/gear_appearance.gd")
+	Equipment.equip(ItemData.create("armor", "rare", true, 2, 1))
+	var first := _front_pixels(gear.frames())
+	var original := ItemData.create("armor", "rare", true, 2, 2)
+	var restored := ItemData.from_dict(original.to_dict())
+	assert_eq(restored.style_index, 2)
+	Equipment.equip(restored)
+	assert_ne(_front_pixels(gear.frames()), first)
