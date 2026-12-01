@@ -799,3 +799,9 @@ PLAN §3 přepsán.
 - V inventáři je vlevo postava se sloty po obou stranách a vpravo mřížka předmětů. Počet sloupců vychází z dostupné šířky. Barva okraje ukazuje vzácnost a zvýraznění označuje vybraný předmět.
 - Atlas ilustrací generuje `tools/art/characters.py` ze stejné palety a podle stejných variant jako výstroj na postavě. Stejný atlas používá příručka. Popisek při najetí ukazuje limity kódu či hůlky a původ, pokud ho předmět má.
 - F2 otevírá editor předmětu pod kurzorem. Vybraný předmět lze otevřít i tlačítkem Kódovat. Esc z editoru vrátí brašnu. Hůlky nadále odkazují na kouzla v grimoáru. Uložení kódu výstroje se zapisuje i do autosavu.
+
+## D-118 – Procenta bosse, nabíjený útok a oživení · 2026-12-01 · přijato
+
+- Typový štít Strážce propustí 20 % zásahu, nejméně jeden bod u kladného poškození. Rozbité kouzlo štít dočasně vypne. Lišta ve všech arénách ukazuje procenta HP a stav omráčení. Zásah se číselně vypisuje do HUDu.
+- U Strážce má Tlak a Přesná rána jednorázově zvolený směr, Obr zůstává naváděný. Dvojitý náboj se nabíjí 2,4 s s animovanými prstenci a pak vypálí přímou střelu. Hack nabízí dva dělitele a 14 sekund před úpravou obtížností. Obě větve musí přestat přidávat poškození. Výchozí chování střel ostatních bossů zachovává navádění.
+- Smrt pozastaví hru a nabídne obnovu aktuální oblasti od příchozího bodu s plným HP a manou. Obnoví se stav souboje, dosavadní postup postavy zůstane. Brány a přeskočení prologu ukládají po příchodu. Ruční pozice jsou oddělené od autosavu.

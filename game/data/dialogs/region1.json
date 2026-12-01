@@ -42,8 +42,8 @@
     {
       "id": "ready",
       "if": "quest_ready:r1_main",
-      "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít neprorazíš – ale jeho kouzla jsou jen kód. Rozbij je (F) a pak udeř.",
-      "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. You cannot pierce his shield – but his spells are just code. Break them (F) and then strike.",
+      "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít tlumí zásahy. Rozbij mu kouzlo (F), ať na chvíli můžeš udeřit naplno.",
+      "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. His shield softens hits. Break one of his spells (F) to strike at full power.",
       "choices": [
         {
           "cs": "Vyrazím.",

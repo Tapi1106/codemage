@@ -16,7 +16,11 @@ var _target_node: Node3D
 var _returning := false
 var _missed := false
 var _life := 8.0
-var _charge := 0.0             ## kouzla na sebe (self_cast) se „nabíjejí“ u bosse
+var _charge := 0.0
+var _windup := 0.0
+var _charge_ring: MeshInstance3D
+var _beam_ring: MeshInstance3D
+var _direction := Vector3.ZERO
 var sprite: AnimatedSprite3D
 var aura: Sprite3D
 
@@ -27,8 +31,8 @@ func setup(p_def: BossSpellDef, p_boss: Node3D, p_player: Node3D) -> void:
 	player = p_player
 	code = def.source
 	speed = float(def.meta.projectile.get("speed", 3.0))
-	if def.meta.projectile.get("self_cast", false):
-		_charge = 3.0
+	_windup = float(def.meta.projectile.get("charge_seconds", 0.0))
+	_charge = 3.0 if def.meta.projectile.get("self_cast", false) else _windup
 
 
 func _ready() -> void:
@@ -56,6 +60,30 @@ func _ready() -> void:
 	add_child(Fx.glow(element, 2.0, 4.0))
 	add_to_group("hackable")
 	_evaluate()
+	if _windup > 0.0:
+		_charge_ring = _make_ring(Color("#ff8b38"))
+		_beam_ring = _make_ring(Color("#ffcf67"))
+
+
+func is_charging() -> bool:
+	return _windup > 0.0 and _charge > 0.0
+
+
+func _make_ring(color: Color) -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 0.89
+	mesh.outer_radius = 1.0
+	mesh.rings = 24
+	mesh.ring_segments = 8
+	ring.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	ring.material_override = material
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ring)
+	return ring
 
 
 ## Vyhodnotí aktuální kód. Chyba za běhu = kouzlo zkolabuje (hráč tím bosse omráčí).
@@ -135,7 +163,14 @@ func _physics_process(delta: float) -> void:
 	if _charge > 0.0:
 		_charge -= delta
 		global_position = boss.global_position + Vector3(0, 2.2 + sin(Time.get_ticks_msec() / 200.0) * 0.1, 0)
-		if _charge <= 0.0:
+		if _windup > 0.0:
+			_animate_windup()
+			if _charge <= 0.0:
+				_charge_ring.hide()
+				_beam_ring.hide()
+				sprite.scale = Vector3.ONE
+				Fx.burst(get_parent(), global_position, Fx.vis(int(spell.get("element", 0))), 42)
+		elif _charge <= 0.0:
 			_land(target_node())
 		return
 	if _missed:
@@ -152,11 +187,41 @@ func _physics_process(delta: float) -> void:
 		_returning = true
 		speed *= 1.6
 	var goal := _target_node.global_position + Vector3(0, 0.6 if _target_node == player else 1.4, 0)
+	if not def.meta.projectile.get("homing", true) and not _returning:
+		_fly_straight(delta, goal)
+		return
 	var to := goal - global_position
 	if to.length() < 0.45:
 		_land(_target_node)
 		return
 	global_position += to.normalized() * speed * delta
+
+
+func _animate_windup() -> void:
+	var progress := clampf(1.0 - _charge / _windup, 0.0, 1.0)
+	var pulse := 1.0 + 0.08 * sin(progress * TAU * 7.0)
+	_charge_ring.position.y = boss.global_position.y + 0.045 - global_position.y
+	_charge_ring.scale = Vector3.ONE * lerpf(3.3, 0.9, progress) * pulse
+	_beam_ring.rotation = Vector3(progress * TAU, progress * TAU * 2.0, PI * 0.3)
+	_beam_ring.scale = Vector3.ONE * lerpf(0.65, 1.25, progress)
+	sprite.scale = Vector3.ONE * lerpf(0.65, 1.6, progress) * pulse
+
+
+func _fly_straight(delta: float, goal: Vector3) -> void:
+	if _direction == Vector3.ZERO:
+		_direction = (goal - global_position).normalized()
+	var next := global_position + _direction * speed * delta
+	var collision := get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(global_position, next, 1))
+	if not collision.is_empty():
+		Fx.burst(get_parent(), collision.position, Fx.vis(int(spell.get("element", 0))), 12)
+		resolved.emit(self, "miss")
+		queue_free()
+		return
+	if Geometry3D.get_closest_point_to_segment(goal, global_position, next).distance_to(goal) < 0.55:
+		_land(_target_node)
+		return
+	global_position = next
 
 
 func _land(node: Node3D) -> void:

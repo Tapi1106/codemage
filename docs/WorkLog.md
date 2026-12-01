@@ -239,3 +239,7 @@
 - D-117: v exportovaném PCK ověřeny atlas brašny a otevření editoru F2. Ověřeno stažení aktualizace z v0.1.13, start Windows balíčku a SHA-256 všech čtyř souborů vydání.
 
 - D-117: v úplném místním běhu GUT prošlo 282 testů a jeden byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI](https://github.com/Tapi1106/codemage/actions/runs/46730084504) prošla na Linuxu i Windows.
+
+- D-118: v grafickém průchodu ověřeny procenta HP, animovaný náboj, obrazovka smrti, plné HP po oživení, autosave s pozicí po bráně a ruční pozice z pauzy.
+
+- D-118: cpplite a cílené GUT 25/25 prošly. Pokryty přímá a naváděná střela, obě větve hacku a zásah nezměněného náboje po nabití.

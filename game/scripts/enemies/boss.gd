@@ -8,6 +8,7 @@ signal defeated(boss: Boss)
 signal health_changed(hp: int, max_hp: int)
 signal announce(text: String, kind: String)
 signal stunned(seconds: float, reason: String)
+signal shield_restored
 
 @export var boss_id := "type_guardian"
 @export var display_name := "Strážce Typů"
@@ -16,9 +17,9 @@ signal stunned(seconds: float, reason: String)
 @export var sprite_scale := 1.0    ## menší sprite (vlk) se zvětší
 ## fáze: [hranice HP v %, seznam kouzel, interval sesílání]
 @export var phases: Array = [
-	[1.00, ["r1_tlak"], 4.6],
-	[0.66, ["r1_tlak", "r1_obr"], 4.2],
-	[0.33, ["r1_tlak", "r1_obr", "r1_presnost"], 3.8],
+	[1.00, ["r1_tlak", "r1_obr", "r1_naboj"], 4.6],
+	[0.66, ["r1_tlak", "r1_naboj", "r1_obr"], 4.2],
+	[0.33, ["r1_naboj", "r1_tlak", "r1_obr", "r1_presnost"], 3.8],
 ]
 
 var hp := 240
@@ -111,6 +112,9 @@ func cast_spell(spell_id: String) -> BossProjectile:
 	p.global_position = global_position + Vector3(0, 1.6, 0)
 	p.resolved.connect(_on_projectile_resolved)
 	sprite.play("attack_down")
+	if p.is_charging():
+		announce.emit("%s nabíjí „%s“! Hackni náboj nebo uhni po výstřelu." % [display_name, p.def.display_name()], "warning")
+		return p
 	announce.emit("%s sesílá „%s“ – stiskni F a rozbij ho!" % [display_name, _defs[spell_id].display_name()], "warning")
 	return p
 
@@ -157,6 +161,7 @@ func _end_stun() -> void:
 		_stun_fx.queue_free()
 		_stun_fx = null
 	sprite.modulate = Color.WHITE
+	shield_restored.emit()
 	announce.emit("Strážce se vzpamatoval – Typový štít je zpět.", "info")
 
 
@@ -166,15 +171,22 @@ func _on_projectile_resolved(p: BossProjectile, outcome: String) -> void:
 		"miss": announce.emit("Kouzlo minulo!", "info")
 
 
-## Kouzla hráče bosse zraní jen během omráčení – jinak je pohltí Typový štít.
+## Typový štít Strážce tlumí zásahy. Rozbití kouzla ho dočasně vypne.
 func take_hit(amount: int, _element: int, _source: Node) -> int:
 	if _dead:
 		return 0
 	sprite.play("hit_down")
+	var multiplier := float(Balance.boss.stunned_damage_multiplier)
 	if _stun <= 0.0:
-		announce.emit("Typový štít pohltil kouzlo. Nejdřív rozbij Strážcovo kouzlo (F)!", "info")
-		return 0
-	var dmg := int(round(amount * float(Balance.boss.stunned_damage_multiplier)))
+		multiplier = float(Balance.boss.type_guardian.shield_damage_multiplier) if boss_id == "type_guardian" else 0.0
+		if multiplier == 0.0:
+			announce.emit("Štít pohltil kouzlo. Nejdřív rozbij kouzlo bosse!", "info")
+			return 0
+	var dmg := maxi(1, roundi(amount * multiplier)) if amount > 0 else 0
+	if _stun <= 0.0:
+		announce.emit("Typový štít ztlumil zásah. Poškození %d. Rozbij kouzlo bosse a udeř naplno!" % dmg, "info")
+	elif dmg > 0:
+		announce.emit("Zásah! Poškození %d." % dmg, "print")
 	hp = maxi(0, hp - dmg)
 	health_changed.emit(hp, max_hp)
 	if hp <= 0:

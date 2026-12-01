@@ -6,10 +6,12 @@
   "cast_interval": 4.0,
   "type_guardian": {
     "hp": 240,
+    "shield_damage_multiplier": 0.20,
     "spells": [
       "r1_tlak",
       "r1_obr",
-      "r1_presnost"
+      "r1_presnost",
+      "r1_naboj"
     ]
   },
   "simulation": {

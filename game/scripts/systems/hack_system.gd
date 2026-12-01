@@ -21,12 +21,12 @@ func _process(_delta: float) -> void:
 
 func nearest_hackable() -> BossProjectile:
 	var best: BossProjectile = null
-	var best_d := RANGE
+	var best_d := INF
 	for p in get_tree().get_nodes_in_group("hackable"):
 		if not p.is_hackable():
 			continue
 		var d: float = p.global_position.distance_to(player.global_position)
-		if d < best_d:
+		if d < best_d and d < float(p.def.meta.projectile.get("hack_range", RANGE)):
 			best_d = d
 			best = p
 	return best

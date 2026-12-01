@@ -236,6 +236,8 @@ func play_action(anim: String) -> void:
 
 
 func die() -> void:
+	if is_dead:
+		return
 	is_dead = true
 	play_action("death")
 	died.emit()

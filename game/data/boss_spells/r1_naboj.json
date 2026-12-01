@@ -1,0 +1,19 @@
+{
+  "id": "r1_naboj",
+  "name": "Dvojitý náboj",
+  "source": "r1_naboj.cpp",
+  "entry": "naboj",
+  "phase": 2,
+  "time_limit": 14,
+  "hack_points": 2,
+  "projectile": {
+    "homing": false,
+    "speed": 7.8,
+    "element": 1,
+    "scale": 2.3,
+    "charge_seconds": 2.4,
+    "hack_range": 14
+  },
+  "hint": "Každá větev napájí střelu zvlášť. Uprav oba dělitele tak, aby 240 děleno každým z nich dalo v celočíselném dělení nulu.",
+  "codex": "integer_division"
+}

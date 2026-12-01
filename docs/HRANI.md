@@ -125,3 +125,9 @@ Limit základní síly střely najdeš v grimoáru a podrobnostech hůlky. Běž
 ### Brašna a kód výstroje
 
 Klávesa **I** otevře brašnu. Nasazená výstroj je kolem postavy, volné předměty v mřížce. Najetím myší zobrazíš podrobnosti. Nad programovatelným předmětem stiskni **F2**, případně ho vyber a klikni na **Kódovat**. **Esc** tě z editoru vrátí do brašny. Hůlka v brašně ukazuje své limity a její kouzla se upravují v grimoáru.
+
+### Boj se Strážcem a oživení
+
+Lišta ukazuje procenta HP bosse. Typový štít Strážce tlumí zásahy. Po úspěšném rozbití kouzla můžeš chvíli útočit naplno. Tlak a Přesná rána mají pevný směr, Obr se navádí. Dvojitý náboj poznáš podle prstenců. Během nabíjení ho můžeš hacknout nebo po výstřelu uskočit stranou.
+
+Po smrti zvol **Oživit se**. Vrátíš se ke vstupu do aktuální oblasti s plným zdravím a manou. Průchod branou automaticky uloží pozici v cíli. Pro ruční uložení otevři pauzu a vyber jednu ze tří pozic.

@@ -36,6 +36,8 @@ var boss: Boss
 var hack_system: HackSystem
 var hack_editor: HackEditor
 var boss_bar: ProgressBar
+var _entry_spawn: Vector3
+var death_screen: GameWindow
 var dialog: DialogBox
 var quest_editor: QuestEditor
 var journal: Journal
@@ -84,9 +86,10 @@ func _ready() -> void:
 	player.name = "Player"
 	var requested: Vector3 = GameState.pending_spawn if GameState.pending_spawn != null else world.player_start
 	player.position = world.safe_spawn(requested) + Vector3(0, 0.05, 0)
+	_entry_spawn = player.position
 	root3d.add_child(player)
 	if not GameState.pending_stats.is_empty():
-		player.hp = GameState.pending_stats.hp
+		player.hp = clampi(int(GameState.pending_stats.hp), 1, player.max_hp)
 		player.mana = GameState.pending_stats.mana
 	GameState.pending_spawn = null
 	GameState.pending_stats = {}
@@ -171,6 +174,8 @@ func _ready() -> void:
 	hack_system.session_ended.connect(func(r): if r.has("message") and r.get("outcome", "") != "broken": hud.log_message(str(r.message), "warning"))
 	hack_system.difficulty_time_scale = Settings.hack_time
 	_build_windows()
+	_build_death_screen()
+	player.died.connect(death_screen.open)
 	if hud.map_available:
 		_quest_navigation = QuestNavigation.new(world, player, self)
 		region_map = RegionMap.new(world, player, region, _quest_navigation)
@@ -296,6 +301,30 @@ func _build_windows() -> void:
 	player.caster.cast_result.connect(_on_cast_result)
 
 
+func _build_death_screen() -> void:
+	var cs := Loc.language == "cs"
+	death_screen = GameWindow.new("Padl jsi" if cs else "You fell", "book", Vector2(640, 210))
+	death_screen.dismissible = false
+	death_screen.body.add_child(death_screen.label(
+		"Vrať se na místo, kde jsi vstoupil do oblasti." if cs else "Return to where you entered this area."))
+	var retry := Button.new()
+	retry.text = "Oživit se" if cs else "Respawn"
+	death_screen.body.add_child(retry)
+	retry.pressed.connect(_respawn)
+	death_screen.visibility_changed.connect(func():
+		if death_screen.visible:
+			retry.grab_focus())
+	ui.add_child(death_screen)
+	windows.append(death_screen)
+
+
+func _respawn() -> void:
+	if not player.is_dead:
+		return
+	GameState.pending_stats = {}
+	GameState.change_region(scene_file_path, _entry_spawn, true)
+
+
 func _open_codex(id: String) -> void:
 	journal.open()
 	journal.show_codex(id)
@@ -405,7 +434,7 @@ func _build_boss_bar() -> void:
 	panel.add_child(box)
 	var label := Label.new()
 	label.name = "BossName"
-	label.text = boss.display_name
+	label.text = "%s · 100 %% HP" % boss.display_name
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", UiTheme.ACCENT)
 	label.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -420,7 +449,14 @@ func _build_boss_bar() -> void:
 	boss_bar.add_theme_stylebox_override("fill", UiTheme.bar_fill(UiTheme.HP))
 	box.add_child(boss_bar)
 	hud.add_child(panel)
-	boss.health_changed.connect(func(hp, mx): boss_bar.max_value = mx; boss_bar.value = hp)
+	boss.health_changed.connect(func(hp, mx):
+		boss_bar.max_value = mx
+		boss_bar.value = hp
+		var percent := ceili(100.0 * float(hp) / maxf(1.0, float(mx)))
+		var status := "  ·  Omráčen" if boss.is_stunned() and hp > 0 else ""
+		label.text = "%s · %d %% HP%s" % [boss.display_name, percent, status])
+	boss.shield_restored.connect(func():
+		label.text = "%s · %d %% HP" % [boss.display_name, ceili(100.0 * float(boss.hp) / boss.max_hp)])
 
 func spawn_enemy(kind: String, pos: Vector3) -> Enemy:
 	var e := Enemy.new()

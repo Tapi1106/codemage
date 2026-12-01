@@ -1,7 +1,7 @@
 {
   "id": "r1_presnost", "name": "Přesná rána", "source": "r1_presnost.cpp", "entry": "presnost", "phase": 1,
   "time_limit": 20, "hack_points": 2,
-  "projectile": {"speed": 3.4, "element": 3, "scale": 1.6},
+  "projectile": {"homing": false, "speed": 3.4, "element": 3, "scale": 1.6},
   "hint": "s.hit je bool – výsledek porovnání. Stačí otočit znaménko a kouzlo mine.",
   "codex": "bool"
 }

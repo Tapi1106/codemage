@@ -10,6 +10,12 @@ var title_label: Label
 var panel: PanelContainer
 var style := "parchment"
 var pauses := true
+var dismissible := true:
+	set(value):
+		dismissible = value
+		if _close_button:
+			_close_button.visible = value
+var _close_button: Button
 var page_host: Control
 var _embedded := false
 var win_size := Vector2(1200, 760)
@@ -48,10 +54,11 @@ func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760), 
 	title_label.add_theme_font_size_override("font_size", 33)
 	title_label.add_theme_color_override("font_color", UiTheme.INK if style == "parchment" else UiTheme.ACCENT)
 	head.add_child(title_label)
-	var x := Button.new()
-	x.text = "×"
-	x.pressed.connect(close)
-	head.add_child(x)
+	_close_button = Button.new()
+	_close_button.text = "×"
+	_close_button.visible = dismissible
+	_close_button.pressed.connect(close)
+	head.add_child(_close_button)
 
 
 func _ready() -> void:
@@ -98,6 +105,6 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _embedded and visible and (event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)):
+	if dismissible and not _embedded and visible and (event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)):
 		close()
 		get_viewport().set_input_as_handled()

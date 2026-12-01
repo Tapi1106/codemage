@@ -80,7 +80,7 @@ func skip_prologue(change_scene := true) -> void:
 	GameState.new_game()
 	_unlock_prologue_content()
 	if change_scene:
-		GameState.change_region(str(data.village_scene))
+		GameState.change_region(str(data.village_scene), null, true)
 
 
 func _unlock_prologue_content() -> void:

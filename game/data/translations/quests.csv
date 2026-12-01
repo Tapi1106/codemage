@@ -44,7 +44,7 @@ hint.r1_q08.1,Kodex: Hackování kouzel.,Codex: Hacking spells.
 hint.r1_q08.2,Poškození je obyčejné číslo v proměnné. Jaké číslo nikoho nezraní?,Damage is just a number in a variable. Which number hurts nobody?
 hint.r1_q08.3,s.damage = _;,s.damage = _;
 quest.r1_boss.title,Zkouška: Strážce Typů,Trial: The Type Guardian
-quest.r1_boss.story,"Strážce Typů je chráněný Typovým štítem. Když na tebe sešle kouzlo, stiskni F a rozbij ho – celočíselným dělením, přetečením nebo změnou podmínky. Rozbité kouzlo ho omráčí a pak ho zraníš.","The Type Guardian is protected by a Type Shield. When he casts at you, press F and break the spell – with integer division, overflow or a changed condition. A broken spell stuns him and then you can hurt him."
+quest.r1_boss.story,"Typový štít Strážce Typů tlumí zásahy. Hacknuté a rozbité kouzlo ho omráčí, takže na chvíli můžeš útočit naplno. Hlídej i Dvojitý náboj: než vystřelí, můžeš upravit jeho dvě větve.","The Type Guardian is protected by a Type Shield. When he casts at you, press F and break the spell – with integer division, overflow or a changed condition. A broken spell stuns him and then you can hurt him."
 quest.r1_v1.title,Rozsypaný rozkaz,The Scattered Order
 quest.r1_v1.story,Strážnému vítr rozfoukal rozkaz: na hlídce mají být 4 strážní a pak přijdou další 2. Seřaď řádky funkce – dva jsou falešné.,"The wind scattered the guard's order: 4 guards, then 2 more arrive. Order the lines – two are fake."
 hint.r1_v1.1,Kodex: Bloky { } – funkce začíná hlavičkou a končí }.,Codex: Blocks { }.

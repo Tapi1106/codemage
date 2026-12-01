@@ -1,6 +1,6 @@
 extends GutTest
 ## Strážce Typů (DESIGN 5 + D-025): kouzla tlak / obr / přesná rána. Rozbité kouzlo (poškození ≤ 0,
-## přetečení / dělení nulou, minutí) bosse omráčí a jen tehdy ho kouzla hráče zraní.
+## přetečení / dělení nulou, minutí) bosse omráčí a hráč pak útočí plnou silou.
 
 const Arena := preload("res://scenes/main/boss_r1.tscn")
 
@@ -38,7 +38,7 @@ func _hack(p: BossProjectile, find: String, replace: String) -> Dictionary:
 
 
 func test_boss_spell_sources_compile_and_are_valid() -> void:
-	for id in ["r1_tlak", "r1_obr", "r1_presnost"]:
+	for id in ["r1_tlak", "r1_obr", "r1_presnost", "r1_naboj"]:
 		var d := BossSpellDef.load_def(id)
 		assert_true(CppLiteRuntime.new().compile(d.source, d.flags()).ok, id)
 		assert_false(d.editable_lines.is_empty(), id + " má editovatelné řádky")
@@ -47,9 +47,10 @@ func test_boss_spell_sources_compile_and_are_valid() -> void:
 		assert_eq(BossProjectile.broken_reason(r.spell), "", id + ": původní kouzlo není rozbité")
 
 
-func test_boss_is_immune_when_not_stunned() -> void:
-	assert_eq(boss.take_hit(50, 1, player), 0)
-	assert_eq(boss.hp, boss.max_hp)
+func test_guardian_shield_reduces_damage_and_updates_percentage() -> void:
+	assert_eq(boss.take_hit(50, 1, player), 10)
+	assert_eq(boss.hp, boss.max_hp - 10)
+	assert_string_contains(game.hud.get_node("BossBar").find_child("BossName", true, false).text, "96 % HP")
 
 
 func test_unhacked_tlak_hits_player_for_33() -> void:
@@ -128,7 +129,7 @@ func test_stunned_boss_takes_player_damage_then_recovers() -> void:
 	boss.set_physics_process(true)
 	await wait_seconds(float(Balance.boss.stun_seconds) + 0.3)
 	assert_false(boss.is_stunned())
-	assert_eq(boss.take_hit(20, 1, player), 0, "po omráčení zase imunní")
+	assert_eq(boss.take_hit(20, 1, player), 4, "po omráčení se obnoví štít")
 
 
 func test_editing_locked_line_is_rejected() -> void:
@@ -159,7 +160,7 @@ func test_timeout_keeps_original_spell() -> void:
 func test_boss_defeated_by_breaking_spells_and_hitting_while_stunned() -> void:
 	for i in 6:
 		boss.take_hit(40, 1, player)
-	assert_eq(boss.hp, boss.max_hp, "bez rozbití kouzel štít drží")
+	assert_eq(boss.hp, boss.max_hp - 48, "štít tlumí běžné zásahy")
 	var rounds := 0
 	while boss.is_alive() and rounds < 20:
 		var p := _cast(["r1_tlak", "r1_obr", "r1_presnost"][rounds % 3])
@@ -190,3 +191,53 @@ func test_build_simulation_region1_is_balanced() -> void:
 	var hi: float = times.values().max()
 	assert_lt(hi / lo, float(Balance.boss.simulation.max_build_ratio), "žádný build není výrazně silnější: %s" % str(times))
 	gut.p("Simulace R1: " + str(times))
+
+func test_direct_shot_keeps_aim_while_homing_shot_turns() -> void:
+	var straight := _cast("r1_tlak")
+	var guided := _cast("r1_obr")
+	await wait_physics_frames(2)
+	assert_false(straight.def.meta.projectile.homing)
+	assert_true(guided.def.meta.projectile.homing)
+	var aim := straight._direction
+	var prior := guided.global_position
+	player.global_position.x += 3.0
+	await wait_physics_frames(3)
+	assert_eq(straight._direction, aim)
+	assert_gt(guided.global_position.x, prior.x)
+	assert_eq(player.hp, player.max_hp)
+
+
+func test_charge_is_hackable_and_needs_both_divisors() -> void:
+	var p := _cast("r1_naboj")
+	assert_true(p.is_charging())
+	var one := p.code.replace("levy = 10", "levy = 241")
+	var both := one.replace("pravy = 12", "pravy = 241")
+	var result := p.def.evaluate(one, Entities.id_of(player), func(_name, _args): return null)
+	assert_true(result.ok)
+	assert_eq(int(result.spell.damage), 20)
+	game.hack_system.start(p)
+	game.hack_editor.code_panel.set_code(both)
+	assert_eq(game.hack_editor.submit().outcome, "broken")
+	assert_true(boss.is_stunned())
+
+
+func test_death_screen_keeps_game_paused_until_a_choice() -> void:
+	player.take_damage(player.max_hp + 1, 0, null)
+	assert_true(player.is_dead)
+	assert_true(game.death_screen.visible)
+	assert_true(get_tree().paused)
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	game.death_screen._input(esc)
+	assert_true(game.death_screen.visible)
+	game.death_screen.close()
+
+func test_unchanged_charge_releases_one_strong_straight_shot() -> void:
+	var p := _cast("r1_naboj")
+	await wait_seconds(1.0)
+	assert_true(p.is_charging())
+	assert_eq(player.hp, player.max_hp)
+	await wait_seconds(3.0)
+	assert_eq(player.hp, player.max_hp - 44)
+	assert_eq(boss.spell_log.back().outcome, "hit")

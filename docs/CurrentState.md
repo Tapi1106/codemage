@@ -167,3 +167,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-117:** nabídka Postava ukazuje čtvercovou brašnu, osm slotů kolem náhledu, obrázky předmětů a popisky vlastností. F2 nad předmětem otevře editor výstroje, Esc se vrátí do brašny.
 
 - Obrazový inventář a samostatný editor výstroje jsou ve verzi [v0.1.14-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.14-playtest).
+
+- **D-118:** lišta bosse ukazuje HP v procentech. Strážcův štít část zásahu propustí. Tlak a Přesná rána letí rovně, Obr hráče sleduje a Dvojitý náboj vyžaduje dvě změny. Po smrti lze obnovit oblast u vstupu. Přechody branami ukládají po načtení cíle, ruční sloty zůstávají v pauze.
