@@ -502,16 +502,18 @@ LOOKS: dict[str, Look] = {
 }
 
 
+ROBE_COLORS = [
+    ("denim", "sky", "navy"), ("moss", "leaf", "forest"), ("ocean", "cyan", "abyss"),
+    ("plum", "orchid", "night"), ("clay", "gold", "umber"), ("wine", "red", "night"),
+]
+
+
 def equipment_sheets() -> list[str]:
     """Pack independent changes for each equipment slot, including erasure masks."""
     look = LOOKS["player"]
     base, _ = character_sheet(look)
     width, height = base.size
     tiers = list(TIER_COLORS)
-    robes = [
-        ("denim", "sky", "navy"), ("moss", "leaf", "forest"), ("ocean", "cyan", "abyss"),
-        ("plum", "orchid", "night"), ("clay", "gold", "umber"), ("wine", "red", "night"),
-    ]
     outputs = []
     for slot in ("armor", "wand", "helmet", "boots", "gloves", "amulet", "ring1", "ring2"):
         style_count = 4 if slot in ("armor", "wand") else 1
@@ -529,7 +531,7 @@ def equipment_sheets() -> list[str]:
                     rank = tiers.index(tier)
                     color = TIER_COLORS[tier]
                     if slot == "armor":
-                        robe, light, shade = robes[rank]
+                        robe, light, shade = ROBE_COLORS[rank]
                         variant = replace(look, robe=robe, robe_light=light, robe_shade=shade,
                                           trim="gold" if rank >= 4 or rank == 0 else color,
                                           armor_rank=rank if not style else rank + 1, equipment_style=style)
@@ -555,6 +557,72 @@ def equipment_sheets() -> list[str]:
             atlas.save(out(path))
             outputs.append(path)
     return outputs
+
+
+def equipment_icons() -> str:
+    """Inventářové kresby celých předmětů ve stejných barvách a stylech jako postava."""
+    rows = [(slot, style) for slot in ("armor", "wand") for style in range(4)]
+    rows += [(slot, 0) for slot in ("helmet", "boots", "gloves", "amulet", "ring")]
+    size = 48
+    atlas = blank(size * len(TIER_COLORS), size * len(rows))
+    for row, (slot, style) in enumerate(rows):
+        for rank, (tier, color) in enumerate(TIER_COLORS.items()):
+            img = blank(size, size)
+            d = ImageDraw.Draw(img)
+            if slot == "wand":
+                look = replace(LOOKS["player"], gem="cyan" if rank == 0 else color,
+                               staff_rank=rank, equipment_style=style)
+                _draw_staff(img, d, look, 23, 35, Pose())
+            elif slot == "armor":
+                robe, light, shade = ROBE_COLORS[rank]
+                _poly(d, [(16, 8), (31, 8), (37, 15), (33, 24), (38, 40),
+                          (9, 40), (14, 24), (10, 15)], robe)
+                _poly(d, [(16, 8), (21, 8), (19, 37), (10, 39), (16, 22)], light)
+                _poly(d, [(29, 9), (34, 13), (31, 25), (37, 39), (28, 39)], shade)
+                _rect(d, 12, 38, 35, 40, "gold" if rank >= 4 or rank == 0 else color)
+                _rect(d, 15, 23, 32, 25, "gold" if rank >= 4 or rank == 0 else color)
+                _rect(d, 22, 23, 25, 26, "yellow")
+                if rank >= 2:
+                    _poly(d, [(17, 12), (31, 12), (27, 21), (20, 21)], "gold" if rank >= 4 else "ash")
+                if style == 1:
+                    _poly(d, [(18, 30), (29, 28), (23, 36)], "leaf")
+                elif style == 2:
+                    _poly(d, [(23, 27), (28, 32), (23, 37), (18, 32)], "ice")
+                elif style == 3:
+                    _rect(d, 17, 32, 30, 34, "gold")
+                    for x in (18, 23, 28):
+                        _rect(d, x, 29, x + 1, 32, "cream")
+            elif slot == "helmet":
+                _poly(d, [(12, 30), (12, 17), (17, 12), (29, 12), (35, 17), (35, 30)], color)
+                _rect(d, 8, 24, 39, 28, "ash" if rank >= 2 else color)
+                _rect(d, 17, 27, 30, 30, "black")
+                if rank >= 2:
+                    _rect(d, 12, 29, 16, 34, color)
+                    _rect(d, 31, 29, 35, 34, color)
+                _rect(d, 17, 14, 29, 15, "mist")
+            elif slot == "boots":
+                for x in (11, 25):
+                    _rect(d, x, 13, x + 8, 30, color)
+                    _rect(d, x, 27, x + 11, 34, color)
+                    _rect(d, x, 33, x + 11, 35, "bark")
+                    _rect(d, x + 1, 15, x + 7, 17, "ash")
+            elif slot == "gloves":
+                for x in (10, 25):
+                    _poly(d, [(x + 2, 14), (x + 9, 14), (x + 11, 22), (x + 9, 27),
+                              (x + 9, 34), (x + 1, 34), (x + 1, 24), (x - 1, 20)], color)
+                    _rect(d, x + 1, 29, x + 9, 32, "ash")
+            elif slot == "amulet":
+                _poly(d, [(9, 11), (23, 24), (38, 11), (38, 16), (23, 31), (9, 16)], "gold")
+                _poly(d, [(23, 23), (30, 30), (23, 38), (16, 30)], "umber")
+                _poly(d, [(23, 25), (28, 30), (23, 35), (18, 30)], color)
+            else:
+                d.ellipse((14, 19, 33, 37), outline=c("gold"), width=4)
+                _poly(d, [(23, 11), (31, 17), (23, 25), (16, 17)], color)
+                _px(img, 22, 15, "cream")
+            atlas.alpha_composite(outline(img), (rank * size, row * size))
+    path = "sprites/characters/equipment_icons.png"
+    atlas.save(out(path))
+    return path
 
 
 def build_familiar() -> str:
@@ -588,6 +656,7 @@ def build_all() -> list[str]:
         build_character(name, look)
         built.append(f"sprites/characters/{name}.png")
     built.extend(equipment_sheets())
+    built.append(equipment_icons())
     built.append(build_familiar())
     return built
 

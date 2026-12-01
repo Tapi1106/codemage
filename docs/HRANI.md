@@ -121,3 +121,7 @@ Zlato získáš z odměn za úkoly i sběrem kořisti po nestvůrách. Zůstatek
 ### Síla střely, mana a export
 
 Limit základní síly střely najdeš v grimoáru a podrobnostech hůlky. Běžná hůlka unese 25, mýtická 100. Jedna střela stojí 2 many plus zadanou sílu a jednoduchý kód přidá 1 manu za kroky. Střela se silou 10 tedy běžně stojí 13 many. **Uložit** i **Ctrl+S** zároveň obnoví soubory `grimoar.cpp` a `codemage_api.hpp` v podsložce `export` uživatelských dat.
+
+### Brašna a kód výstroje
+
+Klávesa **I** otevře brašnu. Nasazená výstroj je kolem postavy, volné předměty v mřížce. Najetím myší zobrazíš podrobnosti. Nad programovatelným předmětem stiskni **F2**, případně ho vyber a klikni na **Kódovat**. **Esc** tě z editoru vrátí do brašny. Hůlka v brašně ukazuje své limity a její kouzla se upravují v grimoáru.

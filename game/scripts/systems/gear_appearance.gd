@@ -48,3 +48,14 @@ static func frames() -> SpriteFrames:
 
 static func _needs_layer(slot: String, rank: int, style: int) -> bool:
 	return rank != 1 or style > 0 if slot in ["armor", "wand"] else rank > 0
+
+static func icon(slot: String, rank: int, style := 0) -> Texture2D:
+	var sprite_slot := "ring" if slot.begins_with("ring") else slot
+	var row := ["helmet", "boots", "gloves", "amulet", "ring"].find(sprite_slot) + 8
+	if sprite_slot == "armor" or sprite_slot == "wand":
+		row = style + (4 if sprite_slot == "wand" else 0)
+	var frame := 48
+	var texture := AtlasTexture.new()
+	texture.atlas = preload(ART + "equipment_icons.png")
+	texture.region = Rect2((rank - 1) * frame, row * frame, frame, frame)
+	return texture

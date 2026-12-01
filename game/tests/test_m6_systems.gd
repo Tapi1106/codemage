@@ -297,3 +297,40 @@ func test_equipment_styles_survive_save_round_trip() -> void:
 	assert_eq(restored.style_index, 2)
 	Equipment.equip(restored)
 	assert_ne(_front_pixels(gear.frames()), first)
+
+func test_inventory_tiles_show_gear_and_open_editor_for_hovered_item() -> void:
+	var game := await _player_scene()
+	game.inventory.open()
+	var inventory: InventoryUI = game.inventory
+	var wand := ItemData.create("wand", "rare", true, 0, 3)
+	var robe := ItemData.create("armor", "epic", true, 0, 2)
+	GameState.inventory.append_array([wand, robe])
+	inventory.refresh()
+	assert_eq(inventory._slots.size(), 8)
+	assert_false(inventory.is_editing())
+	assert_eq(inventory._items.get_child_count(), 16)
+	var first: Button = inventory._items.get_child(0)
+	assert_not_null(first.icon)
+	assert_string_contains(first.tooltip_text, "50")
+	first.mouse_entered.emit()
+	var shortcut := InputEventKey.new()
+	shortcut.keycode = KEY_F2
+	shortcut.pressed = true
+	inventory._input(shortcut)
+	assert_false(inventory.is_editing())
+	var second: Button = inventory._items.get_child(1)
+	second.mouse_entered.emit()
+	assert_string_contains(second.tooltip_text, "F2")
+	inventory._input(shortcut)
+	assert_true(inventory.is_editing())
+	assert_eq(inventory.selected, robe)
+	assert_true(inventory.code_panel.editor.visible)
+	assert_false(game.character_menu._side.visible)
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	Input.parse_input_event(escape)
+	await wait_process_frames(1)
+	assert_false(inventory.is_editing())
+	assert_true(game.character_menu.visible)
+	inventory.close()

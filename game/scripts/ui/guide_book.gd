@@ -3,7 +3,7 @@ extends GameWindow
 ## Samostatná příručka. Každá záložka má vlastní posuvný obsah.
 
 const CONTENT := "res://data/guidebook.json"
-const ART := "res://assets/sprites/characters/"
+const GearAppearance = preload("res://scripts/systems/gear_appearance.gd")
 var _tabs: HFlowContainer
 var _scroll: ScrollContainer
 var _page: VBoxContainer
@@ -79,7 +79,7 @@ func show_chapter(index: int) -> void:
 			row.add_theme_constant_override("separation", 16)
 			_page.add_child(row)
 			var illustration := TextureRect.new()
-			illustration.texture = _gear_picture(slot)
+			illustration.texture = GearAppearance.icon(slot, 3)
 			illustration.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -104,21 +104,6 @@ func _add_text(parent: VBoxContainer, text: String, font_size: int, color: Color
 	var line := label(text, font_size)
 	line.add_theme_color_override("font_color", color)
 	parent.add_child(line)
-
-
-static func _gear_picture(slot: String) -> Texture2D:
-	var sprite_slot := "ring1" if slot == "ring" else slot
-	var atlas: Texture2D = load(ART + "equipment_%s.png" % sprite_slot)
-	var base: Texture2D = preload(ART + "player.png")
-	var frame := Vector2i(64, 64)
-	# Třetí vzácnost, první snímek zepředu a odpovídající maska vrstvy.
-	var origin := Vector2i(base.get_width() * 3, 0)
-	var layers := atlas.get_image()
-	var result := Image.create_empty(frame.x, frame.y, false, Image.FORMAT_RGBA8)
-	var colors := layers.get_region(Rect2i(origin, frame))
-	var mask := layers.get_region(Rect2i(origin + Vector2i(0, base.get_height()), frame))
-	result.blit_rect_mask(colors, mask, Rect2i(Vector2i.ZERO, frame), Vector2i.ZERO)
-	return ImageTexture.create_from_image(result.get_region(result.get_used_rect()))
 
 
 func _input(event: InputEvent) -> void:

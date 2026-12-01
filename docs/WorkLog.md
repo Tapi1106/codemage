@@ -231,3 +231,5 @@
 - D-116: cpplite a cílené GUT 23/23 prošly. Ověřen odhad many 13 a 28, skutečný odpočet many, odmítnutí síly 1000 bez přepsání exportu a kontrola starého kouzla při výměně hůlky.
 
 - D-116: v grafickém běhu i v exportovaném PCK ověřeny náhled ceny many, zamítnutí síly 1000 a export při Ctrl+S. Ověřeno stažení aktualizace z v0.1.12, start Windows balíčku a SHA-256 všech čtyř souborů vydání.
+
+- D-117: cílené GUT 22/22 a cpplite prošly. Ověřeny ikony a vlastnosti, otevření editoru F2 pro předmět pod kurzorem, návrat Esc a náhled výstroje při 800 × 600 a 1600 × 900. Generátor postav prošel kontrolou palety.

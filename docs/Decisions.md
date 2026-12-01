@@ -793,3 +793,9 @@ PLAN §3 přepsán.
 - Základní síla střely od běžné po mýtickou hůlku má limity 25, 35, 50, 65, 80 a 100. Počáteční limit pokrývá referenční střelu pro úkol Tři panáci. Násobky typu kouzla a Magie se uplatňují až na herní účinek.
 - Překročení zjištěné suchým během zablokuje uložení a ukáže požadovanou sílu i limit. Při seslání se ověřuje aktuální hůlka a skutečné větve programu. Zamítnuté kouzlo nespotřebuje manu. Samostatné akce již vyvolaného pomocníka používají aktuální strop.
 - Cena střely zůstává 2 + síla, k ceně akcí se přičte 1 za každých započatých 100 kroků. Náhled ukazuje odhad a dostupnou manu. Při uložení se přepisuje export grimoáru do C++ stejnou cestou jako při ručním exportu.
+
+## D-117 – Mřížka brašny a samostatný editor výstroje · 2026-12-01 · přijato
+
+- V inventáři je vlevo postava se sloty po obou stranách a vpravo mřížka předmětů. Počet sloupců vychází z dostupné šířky. Barva okraje ukazuje vzácnost a zvýraznění označuje vybraný předmět.
+- Atlas ilustrací generuje `tools/art/characters.py` ze stejné palety a podle stejných variant jako výstroj na postavě. Stejný atlas používá příručka. Popisek při najetí ukazuje limity kódu či hůlky a původ, pokud ho předmět má.
+- F2 otevírá editor předmětu pod kurzorem. Vybraný předmět lze otevřít i tlačítkem Kódovat. Esc z editoru vrátí brašnu. Hůlky nadále odkazují na kouzla v grimoáru. Uložení kódu výstroje se zapisuje i do autosavu.

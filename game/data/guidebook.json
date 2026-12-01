@@ -97,8 +97,8 @@
       {
         "heading_cs": "Nasazení a programování",
         "heading_en": "Equipping and programming",
-        "text_cs": "Otevři nabídku postavy, vyber předmět a nasaď ho do příslušného slotu. U programovatelné výbavy vyber předmět v inventáři, uprav předvyplněnou funkci a ulož kód. Hra funkci zavolá při příslušné události. Vyšší vzácnost obvykle zvyšuje limity výbavy. Dva nasazené kusy ze stejného regionu dávají +2 příkazy programovatelným kusům z této soupravy.",
-        "text_en": "Open the character menu, select an item and equip it in its slot. For programmable gear, select it in the inventory, edit the supplied function and save the code. The game calls it on the matching event. Higher rarity generally raises gear limits. Two pieces from the same region give programmable pieces in that set two extra statements."
+        "text_cs": "Otevři nabídku postavy, vyber předmět a nasaď ho do příslušného slotu. U programovatelné výbavy najeď na předmět a stiskni F2 nebo ho vyber a klikni na Kódovat. V editoru uprav předvyplněnou funkci a ulož kód. Hra funkci zavolá při příslušné události. Vyšší vzácnost obvykle zvyšuje limity výbavy. Dva nasazené kusy ze stejného regionu dávají +2 příkazy programovatelným kusům z této soupravy.",
+        "text_en": "Open the character menu, select an item and equip it in its slot. For programmable gear, hover the item and press F2, or select it and click Edit code. Edit the supplied function and save the code. The game calls it on the matching event. Higher rarity generally raises gear limits. Two pieces from the same region give programmable pieces in that set two extra statements."
       }
     ]
   },

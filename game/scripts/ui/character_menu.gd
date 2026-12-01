@@ -8,7 +8,9 @@ var stats_page: BuildEditor
 var _tabs: TabContainer
 var _preview: AnimatedSprite2D
 var _preview_area: Control
-var _equipped_label: Label
+var _side: PanelContainer
+var _left_slots: VBoxContainer
+var _right_slots: VBoxContainer
 var _heading: Label
 var _opened_pages := {}
 
@@ -25,29 +27,38 @@ func _init(p_inventory: InventoryUI, p_stats: BuildEditor) -> void:
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(split)
 
-	var side := PanelContainer.new()
-	side.custom_minimum_size.x = 275.0
-	side.add_theme_stylebox_override("panel", UiTheme.iron_style())
-	split.add_child(side)
+	_side = PanelContainer.new()
+	_side.custom_minimum_size.x = 290.0
+	_side.add_theme_stylebox_override("panel", UiTheme.iron_style())
+	split.add_child(_side)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
-	side.add_child(column)
+	_side.add_child(column)
 	_heading = label("", 33)
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heading.add_theme_color_override("font_color", UiTheme.ACCENT)
 	column.add_child(_heading)
+	var fitting := HBoxContainer.new()
+	fitting.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fitting.add_theme_constant_override("separation", 20)
+	column.add_child(fitting)
+	_left_slots = VBoxContainer.new()
+	fitting.add_child(_left_slots)
+	inventory_page.add_slots(_left_slots, ["helmet", "armor", "gloves", "boots"])
 	_preview_area = Control.new()
+	_preview_area.custom_minimum_size.x = 192.0
+	_preview_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview_area.custom_minimum_size.y = 230.0
 	_preview_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_preview_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_preview_area)
+	fitting.add_child(_preview_area)
 	_preview = AnimatedSprite2D.new()
 	_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_preview_area.add_child(_preview)
 	_preview_area.resized.connect(_fit_preview)
-	_equipped_label = label("")
-	_equipped_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_equipped_label)
+	_right_slots = VBoxContainer.new()
+	fitting.add_child(_right_slots)
+	inventory_page.add_slots(_right_slots, ["wand", "amulet", "ring1", "ring2"])
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -57,6 +68,7 @@ func _init(p_inventory: InventoryUI, p_stats: BuildEditor) -> void:
 	_tabs.add_child(inventory_page)
 	_tabs.add_child(stats_page)
 	_tabs.tab_changed.connect(_page_changed)
+	inventory_page.editing_changed.connect(_sync_outfit_layout)
 	closed.connect(_stop_preview)
 
 
@@ -69,7 +81,8 @@ func _ready() -> void:
 
 func _fit_window() -> void:
 	var available := (get_viewport_rect().size - Vector2(36.0, 36.0)).max(Vector2.ONE)
-	var factor := clampf(minf(available.x / win_size.x, available.y / win_size.y), 0.30, 2.0)
+	var ideal := Vector2(1240, 780) if _tabs.current_tab == inventory_page.get_index() and available.x < 1200.0 else win_size
+	var factor := clampf(minf(available.x / ideal.x, available.y / ideal.y), 0.30, 2.0)
 	var target := (available / factor).min(win_size)
 	panel.scale = Vector2.ONE * factor
 	panel.pivot_offset = target / 2.0
@@ -88,12 +101,6 @@ func _refresh_preview() -> void:
 	_preview.sprite_frames = GearAppearance.frames()
 	_preview.play("idle_down")
 	_heading.text = "Úroveň %d" % GameState.level if Loc.language == "cs" else "Level %d" % GameState.level
-	var names: PackedStringArray = []
-	for slot in ["armor", "helmet", "wand"]:
-		var item: ItemData = Equipment.equipped.get(slot)
-		if item:
-			names.append(item.display_name)
-	_equipped_label.text = "\n".join(names)
 
 
 func _stop_preview() -> void:
@@ -116,7 +123,17 @@ func _on_open() -> void:
 	_page_changed(_tabs.current_tab)
 
 
+func _sync_outfit_layout() -> void:
+	var in_bag := _tabs.current_tab == inventory_page.get_index()
+	_side.visible = not in_bag or not inventory_page.is_editing()
+	_left_slots.visible = in_bag
+	_right_slots.visible = in_bag
+	if is_inside_tree():
+		_fit_window()
+
+
 func _page_changed(index: int) -> void:
+	_sync_outfit_layout()
 	if not visible or _opened_pages.has(index):
 		return
 	_opened_pages[index] = true
