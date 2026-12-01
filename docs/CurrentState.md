@@ -174,3 +174,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-121:** velké oblasti ≈ 10× (128 × 96) – původní jádro + generovaná divočina s tábory, ruinami, svatyněmi, jezery a bednami; příroda kreslená přes MultiMesh. GUT 292/292.
 - **D-122:** 9 elementů (start Oheň + Led), Svitky elementů/vědění, Strom dovedností (N, 11 větví, 43 uzlů, 2 body za úroveň), 16 reakcí (mixování), hořící/jedové oblasti, výbuchy, nový vzhled kouzel, jmenovky NPC. GUT 301/301. Další krok: Daniel vyzkouší vyvážení a vzhled; 
 - **D-123:** hudba oblastí v repu (`game/assets/music/`); boss skladba jen lokálně a vyloučená z exportu. GUT 303/303.
+- **D-124:** noví epičtí bossové (128 px, renderer `tools/art/sculpt.py`), nová monstra, útoky s nápřahem a sekem, vyladěný nabíjený útok (varování, aura, rázová vlna, otřes kamery). GUT 305/305. Další krok: Daniel zkontroluje vzhled ve hře; případně nabíjené útoky i pro další bossy.

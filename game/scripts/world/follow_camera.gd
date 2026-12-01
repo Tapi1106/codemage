@@ -20,6 +20,14 @@ var _focus := Vector3.ZERO
 var occlusion_uv := Vector2(0.5, 0.5)
 var occlusion_depth := 0.0
 var _occlusion_published := false
+var _shake := 0.0          ## síla otřesu (D-124: nabitý útok bosse, dopad)
+var _shake_time := 0.0
+
+
+## Otřes kamery: strength ≈ posun v metrech, doznívá během seconds.
+func shake(strength: float, seconds: float) -> void:
+	_shake = maxf(_shake, strength)
+	_shake_time = maxf(_shake_time, seconds)
 
 
 func _ready() -> void:
@@ -68,14 +76,21 @@ func _update_transform(delta: float) -> void:
 		var goal := target.global_position
 		if secondary_target and is_instance_valid(secondary_target) and secondary_target.is_alive():
 			if goal.distance_to(secondary_target.global_position) < 16.0:
-				goal = goal.lerp(secondary_target.global_position, secondary_weight)
+				goal = goal.lerp(secondary_target.global_position, secondary_weight) + Vector3(0, 0.6, 0)   # velký boss celý v záběru
 		_focus = _focus.lerp(goal, clampf(delta * follow_speed, 0.0, 1.0))
 	var yaw := deg_to_rad(yaw_degrees)
 	var pitch := deg_to_rad(Settings.camera_pitch)
 	var focus := _focus + Vector3(0, look_ahead, 0)
 	var zoom := distance * Settings.camera_distance / 11.0
 	var offset := (Vector3(sin(yaw), 0.0, cos(yaw)) * cos(pitch) + Vector3.UP * sin(pitch)) * zoom
-	var next_transform := Transform3D(Basis.from_euler(Vector3(-pitch, yaw, 0.0)), focus + offset)
+	var jitter := Vector3.ZERO
+	if _shake_time > 0.0:
+		_shake_time = maxf(0.0, _shake_time - delta)
+		var k := _shake * clampf(_shake_time * 3.0, 0.0, 1.0)
+		jitter = Vector3(randf_range(-k, k), randf_range(-k, k) * 0.6, randf_range(-k, k))
+		if _shake_time <= 0.0:
+			_shake = 0.0
+	var next_transform := Transform3D(Basis.from_euler(Vector3(-pitch, yaw, 0.0)), focus + offset + jitter)
 	if not global_transform.is_equal_approx(next_transform):
 		global_transform = next_transform
 	_publish_occlusion()

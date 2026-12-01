@@ -34,6 +34,9 @@ var _stun_fx: Node3D
 var _defs: Dictionary = {}
 var _cast_index := 0
 var _dead := false
+var _charge_fx: Node3D
+var _charge_total := 0.0
+var _charge_left := 0.0
 var spell_log: Array = []     ## [{spell, outcome}] – statistika pro testy a výsledky
 
 
@@ -54,7 +57,7 @@ func _ready() -> void:
 	add_child(Visual.blob_shadow(1.0))
 	sprite = AnimatedSprite3D.new()
 	sprite.sprite_frames = Enemy._load_frames(sprite_name)
-	Visual.setup_sprite(sprite, 96, 4, 1.0)
+	Visual.setup_sprite(sprite, frame_height(sprite_name), 4, 1.0)
 	sprite.scale *= sprite_scale
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
@@ -63,6 +66,12 @@ func _ready() -> void:
 		for id in phase[1]:
 			if not _defs.has(id):
 				_defs[id] = BossSpellDef.load_def(id)
+
+
+## Výška rámečku spritu bosse z JSON (D-124: bossové mají 128 px).
+static func frame_height(name: String) -> int:
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sprites/enemies/%s.json" % name))
+	return int(meta.frame_size[1]) if meta is Dictionary else 96
 
 
 func is_alive() -> bool:
@@ -97,6 +106,18 @@ func _physics_process(delta: float) -> void:
 			_end_stun()
 		return
 	sprite.modulate = Color.WHITE
+	if _charge_left > 0.0:
+		_charge_left -= delta
+		var k := 1.0 - _charge_left / maxf(0.01, _charge_total)
+		sprite.position.x = randf_range(-1.0, 1.0) * 0.04 * k
+		sprite.modulate = Color(1.0 + 0.5 * k * absf(sin(k * 30.0)), 1.0, 1.0 - 0.2 * k)
+		if Engine.get_physics_frames() % 6 == 0:
+			SpellEffects.shake(self, 0.03 + 0.1 * k, 0.15)
+		if _charge_left <= 0.0 and _charge_fx:
+			_charge_fx.queue_free()
+			_charge_fx = null
+	else:
+		sprite.position.x = 0.0
 	if hold:
 		return
 	_cast_timer -= delta
@@ -114,13 +135,75 @@ func cast_spell(spell_id: String) -> BossProjectile:
 	get_parent().add_child(p)
 	p.global_position = global_position + Vector3(0, 1.6, 0)
 	p.resolved.connect(_on_projectile_resolved)
-	sprite.play("attack_down")
 	if p.is_charging():
+		_start_charge(p)
 		announce.emit("%s nabíjí „%s“! Hackni náboj (F) – odraz chce dvě úpravy – nebo po výstřelu uhni." % [display_name, p.def.display_name()], "warning")
 		return p
+	sprite.play("attack_down")
 	var verb := "odraž ho zpět" if stuns_only_on_reflect() else "rozbij ho"
 	announce.emit("%s sesílá „%s“ – stiskni F a %s!" % [display_name, _defs[spell_id].display_name(), verb], "warning")
 	return p
+
+
+## D-124: nabíjení silného útoku – animace „charge“, hučení, varovný pruh na zemi ke hráči, energie
+## proudí do bosse a kamera se chvěje čím dál víc. Výstřel (on_charge_released) = úder, záblesk, rázová vlna.
+func _start_charge(p: BossProjectile) -> void:
+	if sprite.sprite_frames.has_animation("charge_down"):
+		sprite.play("charge_down")
+	else:
+		sprite.play("attack_down")
+	Audio.play_sfx("charge", -2.0)
+	var color := _charge_color(p)
+	if target and is_inside_tree():
+		var to := target.global_position - global_position
+		to.y = 0.0
+		var reach := maxf(6.0, to.length() + 3.0)
+		SpellEffects.telegraph(get_parent(), global_position, global_position + to.normalized() * reach, 1.6, p._windup, color)
+	_charge_fx = Node3D.new()
+	add_child(_charge_fx)
+	_charge_fx.position = Vector3(0, 1.6, 0)
+	var light := Fx.glow(Fx.vis(int(p.def.meta.projectile.get("element", 0))), 0.5, 6.0)
+	light.light_color = color
+	_charge_fx.add_child(light)
+	var suck := GPUParticles3D.new()
+	suck.amount = 48
+	suck.lifetime = 0.6
+	suck.draw_pass_1 = Fx.spark_mesh(Fx.vis(int(p.def.meta.projectile.get("element", 0))))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE_SURFACE
+	pm.emission_sphere_radius = 3.2
+	pm.radial_accel_min = -14.0
+	pm.radial_accel_max = -10.0
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	pm.color = color.lerp(Color.WHITE, 0.3)
+	suck.process_material = pm
+	_charge_fx.add_child(suck)
+	var tw := light.create_tween()
+	tw.tween_property(light, "light_energy", 5.0, p._windup).set_ease(Tween.EASE_IN)
+	_charge_total = p._windup
+	_charge_left = p._windup
+
+
+func _charge_color(p: BossProjectile) -> Color:
+	return Skills.element_color(int(p.def.meta.projectile.get("element", 0))).lerp(Color("#ff8b38"), 0.35)
+
+
+## Výstřel nabitého útoku (volá BossProjectile na konci nabíjení).
+func on_charge_released(p: BossProjectile) -> void:
+	_charge_left = 0.0
+	if _charge_fx:
+		_charge_fx.queue_free()
+		_charge_fx = null
+	if _dead:
+		return
+	sprite.play("attack_down")
+	Audio.play_sfx("boom")
+	var color := _charge_color(p)
+	SpellEffects.shockwave(get_parent(), global_position, 5.5, color)
+	SpellEffects.impact(get_parent(), global_position + Vector3(0, 1.4, 0), int(p.def.meta.projectile.get("element", 0)), 2.4)
+	SpellEffects.shake(self, 0.35, 0.45)
 
 
 ## Omráčí ho jen odražené kouzlo? (Strážce Typů: rozbité kouzlo se jen zruší, Typový štít drží.)
@@ -153,6 +236,10 @@ func on_spell_broken(reason: String) -> void:
 
 
 func _start_stun_fx() -> void:
+	_charge_left = 0.0
+	if _charge_fx:
+		_charge_fx.queue_free()
+		_charge_fx = null
 	if _stun_fx:
 		return
 	_stun_fx = Node3D.new()
@@ -231,6 +318,11 @@ func take_hit(amount: int, _element: int, _source: Node) -> int:
 
 func _die() -> void:
 	_dead = true
+	_charge_left = 0.0
+	if _charge_fx:
+		_charge_fx.queue_free()
+		_charge_fx = null
+	SpellEffects.shake(self, 0.4, 0.8)
 	if _stun_fx:
 		_stun_fx.queue_free()
 		_stun_fx = null

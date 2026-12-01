@@ -172,6 +172,8 @@ func _physics_process(delta: float) -> void:
 				_charge_ring.hide()
 				_beam_ring.hide()
 				sprite.scale = Vector3.ONE
+				if boss and is_instance_valid(boss) and boss.has_method("on_charge_released"):
+					boss.on_charge_released(self)
 				Fx.burst(get_parent(), global_position, Fx.vis(int(spell.get("element", 0))), 42)
 		elif _charge <= 0.0:
 			_land(target_node())

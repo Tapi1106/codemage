@@ -280,6 +280,36 @@ def sfx_level_up() -> np.ndarray:
     return sfx_chord(["C4", "E4", "G4", "C5", "E5"], 1.2, 12)
 
 
+def sfx_swing() -> np.ndarray:
+    """Švih útoku monstra: krátký filtrovaný šum s klesajícím „vzduchem“ (D-124)."""
+    n = int(0.22 * SR)
+    t = np.arange(n) / SR
+    whoosh = lowpass(noise(n, 31), 0.18 + 0.5 * np.exp(-t * 18).mean()) * np.sin(np.pi * t / 0.22) * 1.5
+    return whoosh * 0.55
+
+
+def sfx_charge() -> np.ndarray:
+    """Nabíjení silného útoku bosse: stoupající hučení s chvěním a jiskřením (2,4 s)."""
+    dur = 2.4
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 70 + 260 * (t / dur) ** 1.6
+    hum = np.sin(2 * math.pi * np.cumsum(f) / SR) + 0.5 * np.sin(2 * math.pi * np.cumsum(f * 2.01) / SR)
+    trem = 0.75 + 0.25 * np.sin(2 * math.pi * (6 + 18 * t / dur) * t)
+    crackle = noise(n, 41) * (np.random.default_rng(42).random(n) < 0.004 + 0.02 * t / dur) * 0.8
+    return (hum * trem * (0.15 + 0.35 * t / dur) + crackle) * env(n, 0.2, 0.05) * 0.6
+
+
+def sfx_boom() -> np.ndarray:
+    """Výstřel nabitého útoku: hluboký úder a třesk."""
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    body = drum(1.1, 48)[:n] * 1.3
+    crack = noise(n, 51) * np.exp(-t * 10) * 0.6
+    sub = np.sin(2 * math.pi * (40 + 30 * np.exp(-t * 6)) * t) * np.exp(-t * 3) * 0.7
+    return (body + crack + sub) * 0.55
+
+
 def build_all() -> list[str]:
     files = [
         write_wav("audio/music_village.wav", softened_loop(village_theme())),
@@ -298,6 +328,9 @@ def build_all() -> list[str]:
         write_wav("audio/sfx_click.wav", sfx_click()),
         write_wav("audio/sfx_shatter.wav", sfx_shatter()),
         write_wav("audio/sfx_level_up.wav", sfx_level_up()),
+        write_wav("audio/sfx_swing.wav", sfx_swing()),
+        write_wav("audio/sfx_charge.wav", sfx_charge()),
+        write_wav("audio/sfx_boom.wav", sfx_boom()),
     ]
     for surface in ("grass", "stone", "wood", "dirt"):
         for v in range(3):

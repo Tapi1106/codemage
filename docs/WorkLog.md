@@ -250,3 +250,4 @@
 - D-121 (Claude): velké oblasti ≈ 10× (128 × 96) s generovanou divočinou kolem původního jádra, dávkové kreslení přírody (MultiMesh), oprava stovek skřetů v Citadele a Městě Hlaviček. GUT 292/292.
 - D-122 (Claude): 9 elementů, svitky elementů a vědění, Strom dovedností (N, 43 uzlů, 2 body/úroveň), 16 reakcí mixováním, oblasti/výbuchy/stavy, nový vzhled kouzel, jmenovky NPC, kapitoly příručky. Testy cpplite OK, GUT 301/301 (nový test_skills.gd 9 testů); chyby: odvozování typů v GDScript (explicitní typy), r1_q07 potřeboval Blesk → učitel ho dá.
 - D-123 (Claude): hudba oblastí v repu (`assets/music/`), boss zůstává lokálně a mimo export; test_music.gd.
+- D-124 (Claude): renderer sculpt.py, 9 nových bossů 128 px s animací nabíjení, nová monstra, útoky monster s nápřahem/výpadem/sekem, nabíjený útok s varováním, aurou, rázovou vlnou a otřesem kamery; nové zvuky. Snímky přes xvfb (llvmpipe) – v aréně byli velcí bossové useknutí nahoře → menší měřítka a kamera výš.

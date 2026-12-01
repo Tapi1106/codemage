@@ -12,23 +12,23 @@ enum State { IDLE, CHASE, ATTACK, HURT, DEAD }
 ## resist -1 = žádná odolnost.
 const KINDS := {
 	"slime": {"sprite": "slime", "hp": 30, "speed": 1.6, "weakness": 2, "resist": 1, "damage": 8, "range": 0.9, "sight": 6.0,
-		"cooldown": 1.3, "size": 48, "name": "Glitch Slime", "xp": 10},
+		"cooldown": 1.3, "size": 48, "name": "Glitch Slime", "xp": 10, "windup": 0.38, "lunge": 4.5, "slash": "#9bd45c"},
 	"slime_blue": {"sprite": "slime_blue", "hp": 40, "speed": 1.4, "weakness": 1, "resist": 2, "damage": 10, "range": 0.9,
-		"sight": 6.0, "cooldown": 1.3, "size": 48, "name": "Modrý Slime", "xp": 14},
+		"sight": 6.0, "cooldown": 1.3, "size": 48, "name": "Modrý Slime", "xp": 14, "windup": 0.42, "lunge": 4.0, "slash": "#6fd0f0"},
 	"bug": {"sprite": "bug", "hp": 22, "speed": 2.6, "weakness": 1, "resist": -1, "damage": 6, "range": 0.8, "sight": 7.0,
-		"cooldown": 0.9, "size": 48, "name": "Bug", "xp": 12},
+		"cooldown": 0.9, "size": 48, "name": "Bug", "xp": 12, "windup": 0.26, "lunge": 5.5, "slash": "#e590e6"},
 	"wolf": {"sprite": "wolf", "hp": 28, "speed": 3.2, "weakness": 1, "resist": 2, "damage": 7, "range": 1.0, "sight": 8.0,
-		"cooldown": 1.0, "size": 64, "name": "Vlk", "xp": 12, "side_view": true},
+		"cooldown": 1.0, "size": 64, "name": "Vlk", "xp": 12, "side_view": true, "windup": 0.3, "lunge": 7.0, "slash": "#f7a33b"},
 	"skeleton": {"sprite": "enemy_skeleton", "hp": 34, "speed": 1.8, "weakness": 4, "resist": 1, "damage": 9, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.2, "size": 64, "name": "Kostlivec", "xp": 15, "humanoid": true},
+		"sight": 7.0, "cooldown": 1.2, "size": 64, "name": "Kostlivec", "xp": 15, "humanoid": true, "windup": 0.36, "lunge": 3.5, "slash": "#c2c0d6"},
 	"goblin": {"sprite": "enemy_goblin", "hp": 26, "speed": 2.4, "weakness": 0, "resist": -1, "damage": 8, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.0, "size": 64, "name": "Skřet", "xp": 12, "humanoid": true},
+		"sight": 7.0, "cooldown": 1.0, "size": 64, "name": "Skřet", "xp": 12, "humanoid": true, "windup": 0.3, "lunge": 4.5, "slash": "#9bd45c"},
 	"bandit": {"sprite": "enemy_bandit", "hp": 38, "speed": 2.2, "weakness": 3, "resist": -1, "damage": 10, "range": 1.0,
-		"sight": 7.0, "cooldown": 1.1, "size": 64, "name": "Bandita", "xp": 16, "humanoid": true},
+		"sight": 7.0, "cooldown": 1.1, "size": 64, "name": "Bandita", "xp": 16, "humanoid": true, "windup": 0.34, "lunge": 4.5, "slash": "#f4f1ea"},
 	"dummy": {"sprite": "dummy", "hp": 12, "speed": 0.0, "weakness": -1, "resist": -1, "damage": 0, "range": 0.0,
 		"sight": 0.0, "cooldown": 99.0, "size": 48, "name": "Cvičný panák", "xp": 0, "respawn": 3.0, "no_loot": true},
 	"golem": {"sprite": "golem", "hp": 80, "speed": 1.0, "weakness": 3, "resist": 4, "damage": 16, "range": 1.4, "sight": 6.0,
-		"cooldown": 1.8, "size": 96, "name": "Golem", "xp": 30, "scale": 1.1},
+		"cooldown": 1.8, "size": 96, "name": "Golem", "xp": 30, "scale": 1.1, "windup": 0.62, "lunge": 3.0, "slash": "#9bd45c"},
 }
 ## humanoidní sprity mají animace postav: move → walk, attack → cast
 const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit": "hit", "death": "death"}
@@ -61,6 +61,9 @@ var target: Node3D
 var config: Dictionary
 var sprite: AnimatedSprite3D
 var _attack_cd := 0.0
+var _windup := 0.0               ## D-124: nápřah útoku (hráč má čas uhnout); po něm výpad a sek
+var _lunge_time := 0.0
+var _lunge_vel := Vector3.ZERO
 var _hurt_time := 0.0
 var _wander := Vector3.ZERO
 var _wander_time := 0.0
@@ -176,14 +179,55 @@ func _physics_process(delta: float) -> void:
 				_play("move")
 		State.ATTACK:
 			velocity = Vector3.ZERO
-			if dist > config.range * 1.3:
+			if _lunge_time > 0.0:
+				_lunge_time -= delta
+				velocity = _lunge_vel
+			if _windup > 0.0:
+				_windup -= delta
+				_face(to_target)
+				if _windup <= 0.0:
+					_strike()
+			elif _lunge_time > 0.0:
+				pass
+			elif dist > config.range * 1.3:
 				state = State.CHASE
 			elif _attack_cd <= 0.0:
-				_attack_cd = config.cooldown
-				_play("attack")
-				target.take_damage(config.damage, 0, self)
+				_begin_attack(to_target)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
 	move_and_slide()
+
+
+## Nápřah: animace útoku začne, sprite zčervená a na zemi se ukáže varování směrem k hráči.
+func _begin_attack(to_target: Vector3) -> void:
+	_attack_cd = config.cooldown
+	_windup = float(config.get("windup", 0.3))
+	_face(to_target)
+	sprite.play(_anim_name("attack"))
+	if is_inside_tree() and to_target.length() > 0.01:
+		var reach := float(config.range) + 0.6
+		SpellEffects.telegraph(get_parent(), global_position, global_position + to_target.normalized() * reach,
+			0.55 + float(config.get("scale", 1.0)) * 0.25, _windup, Color(1.0, 0.25, 0.2))
+
+
+## Úder: výpad k hráči, sek a poškození – jen když je hráč pořád v dosahu (uhnutí funguje).
+func _strike() -> void:
+	if target == null or not is_instance_valid(target) or target.is_dead:
+		return
+	var to := target.global_position - global_position
+	to.y = 0.0
+	var dir := to.normalized() if to.length() > 0.01 else Vector3.FORWARD
+	_lunge_vel = dir * float(config.get("lunge", 3.0))
+	_lunge_time = 0.13
+	Audio.play_sfx("swing", -4.0, randf_range(0.9, 1.15))
+	SpellEffects.slash(get_parent(), global_position + Vector3(0, 0.45, 0) + dir * 0.45, dir,
+		Color(str(config.get("slash", "#ffffff"))), 0.7 + float(config.get("scale", 1.0)) * 0.25)
+	if to.length() <= float(config.range) * 1.5:
+		target.take_damage(config.damage, 0, self)
+
+
+func _face(to_target: Vector3) -> void:
+	if config.get("side_view", false) and absf(to_target.x) > 0.05:
+		sprite.flip_h = to_target.x < 0.0
 
 
 func _do_wander(delta: float) -> void:
@@ -249,6 +293,8 @@ func _tick_elements(delta: float) -> void:
 			tint = Color(0.55, 0.85, 1.6)
 		elif stun_time > 0.0:
 			tint = Color(1.3, 1.3, 0.7)
+		elif _windup > 0.0:
+			tint = Color(1.0 + 0.6 * absf(sin(_windup * 30.0)), 0.75, 0.7)
 		elif poison_time > 0.0:
 			tint = Color(0.75, 1.25, 0.6)
 		elif slow_time > 0.0:
@@ -344,6 +390,7 @@ func take_hit(amount: int, element: int, source: Node, secondary := false) -> in
 	else:
 		state = State.HURT
 		_hurt_time = 0.2
+		_windup = 0.0
 		var from: Node3D = source if source is Node3D and is_instance_valid(source) else target
 		if from and stun_time <= 0.0:
 			var push := 3.0
@@ -458,6 +505,7 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 func stun(seconds: float) -> void:
 	if state == State.DEAD or is_boss:
 		return
+	_windup = 0.0
 	stun_time = maxf(stun_time, seconds)
 	velocity = Vector3.ZERO
 

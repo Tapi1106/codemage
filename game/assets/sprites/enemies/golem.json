@@ -9,20 +9,20 @@
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 2,
-      "fps": 3.0,
+      "frames": 4,
+      "fps": 5.0,
       "loop": true
     },
     "move": {
       "row": 1,
       "frames": 4,
-      "fps": 8.0,
+      "fps": 9.0,
       "loop": true
     },
     "attack": {
       "row": 2,
-      "frames": 3,
-      "fps": 10.0,
+      "frames": 5,
+      "fps": 12.0,
       "loop": false
     },
     "hit": {
@@ -33,8 +33,8 @@
     },
     "death": {
       "row": 4,
-      "frames": 4,
-      "fps": 8.0,
+      "frames": 6,
+      "fps": 10.0,
       "loop": false
     }
   }

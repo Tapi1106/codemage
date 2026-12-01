@@ -384,21 +384,9 @@ def _write(name: str, rows: list[list[Image.Image]], size: int) -> None:
 
 
 def build_all() -> list[str]:
-    _write("slime", slime_frames("lime"), 48)
-    _write("slime_blue", slime_frames("cyan"), 48)
-    _write("bug", bug_frames(), 48)
-    _write("type_guardian", guardian_frames(), 96)
-    _write("wolf", wolf_frames(), 64)
-    _write("golem", golem_frames(), 96)
+    """Jen cvičný panák – monstra kreslí monsters.py a bossy bosses.py (D-124)."""
     _write("dummy", dummy_frames(), 48)
-    _write("two_headed_wolf", wolf_frames(two_heads=True), 64)
-    _write("hydra", hydra_frames(), 48)
-    _write("undefined_behavior", undefined_behavior_frames(), 48)
-    for name in GUARDIAN_VARIANTS:
-        _write(name, guardian_variant(name), 96)
-    names = ("slime", "slime_blue", "bug", "type_guardian", "wolf", "golem", "dummy",
-             "two_headed_wolf", "hydra", "undefined_behavior", *GUARDIAN_VARIANTS)
-    return [f"sprites/enemies/{name}.png" for name in names]
+    return ["sprites/enemies/dummy.png"]
 
 
 if __name__ == "__main__":
