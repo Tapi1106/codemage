@@ -223,3 +223,5 @@
 - D-115: cpplite a cílené GUT 11/11 prošly. Ověřen sběr mincí spolu s XP, nedostatek zlata, nákup přes skutečnou volbu v dialogu a postup oběma nočními regiony. Graficky zkontrolovány obchod a oba noční regiony při 1280 × 720.
 
 - D-115: v Bažině doplněno šest pochodní u lávky a obchodníka. Po regeneraci map prošly testy průchodu regionem a okrajů map (4/4).
+
+- D-115: v exportovaném PCK ověřen nákup vzácné hůlky u obchodníka v bažině. Ověřeno stažení aktualizace z v0.1.11, start Windows balíčku a SHA-256 všech čtyř souborů vydání.
