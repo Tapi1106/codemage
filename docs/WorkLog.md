@@ -185,3 +185,5 @@
 - D-108: cílené testy pokrývají změnu velikosti grimoáru, uloženou velikost kódu i staré klávesové vazby Q a R.
 
 - D-108: cpplite a cílené GUT 51/51 prošly. Grimoár ověřen graficky v pěti velikostech okna od 640 × 480 po 1920 × 1080 včetně svislého okna. Ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.5 a start exportů bez grafiky na Windows a Ubuntu 24.04.
+
+- D-108: úplný GUT na Windows 267 prošlo, jeden test čeká na dostupný nativní sanitizer. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46611987772) prošla na Linuxu i Windows.
