@@ -5,13 +5,15 @@
 
 ## Stáhnout a hrát
 
-Všechno je na stránce [Releases](https://github.com/Tapi1106/codemage/releases). Podrobný návod s řešením potíží: **[docs/HRANI.md](docs/HRANI.md)**.
+Hra pro Windows a Linux (x86-64) obsahuje obě dějství. Instalátory stáhnou hru a zajistí kompilátor C++20 pro druhé dějství. Spouštěč kontroluje aktualizace na GitHubu při každém startu.
 
-- **Windows (doporučeno):** stáhni `Install-CodeMage.cmd` **a** `Install-CodeMage.ps1` do jedné složky a spusť `Install-CodeMage.cmd`. Nainstaluje hru i kompilátor C++20 a přidá zástupce **CodeMage** do nabídky Start.
-- **Windows (jen hra):** stáhni `CodeMage-Windows-x86_64.zip`, rozbal ho a spusť `CodeMage.exe`.
-- **Linux:** stáhni `CodeMage-Linux-x86_64.tar.gz`, rozbal (`tar -xzf CodeMage-Linux-x86_64.tar.gz`) a spusť `CodeMage/CodeMage.x86_64`. Pro 2. dějství doinstaluj GCC, např. `sudo apt install g++` (Ubuntu) nebo `sudo pacman -S gcc` (Arch).
+- **Windows 10/11** – spusť `CodeMage-Instalator-Windows.exe`, vyber umístění a rozhodni, jestli chceš zástupce na ploše. Zástupce v nabídce Start se vytvoří vždy. [Zdroj instalátoru](tools/install/windows)
+- **Linux** – spusť `bash CodeMage-Instalator-Linux.sh`, vyber umístění v instalačním okně a případně přidej hru do nabídky aplikací. [Zdroj instalátoru](tools/install/linux)
 
-První dějství běží rovnou z balíčku. Kompilátor C++20 je potřeba až ve druhém dějství – hra ho najde sama, nebo tě provede instalací.
+[Vydání ke stažení](https://github.com/Tapi1106/codemage/releases) · [Podrobný návod](docs/HRANI.md)
+
+![Prolog s Adou](docs/screenshots/playtest/prolog.jpg)
+![Vesnice za branou](docs/screenshots/playtest/vesnice.jpg)
 
 Kompletní zadání: [PLAN.md](PLAN.md). Stav vývoje: [docs/CurrentState.md](docs/CurrentState.md).
 

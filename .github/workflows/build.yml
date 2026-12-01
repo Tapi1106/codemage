@@ -6,11 +6,15 @@ on:
       - 'docs/**'
       - '*.md'
       - '**/*.md'
+      # Manifest se přepíná až po ověření nahraných balíčků.
+      - 'tools/install/release.tsv'
   pull_request:
     paths-ignore:
       - 'docs/**'
       - '*.md'
       - '**/*.md'
+      # Manifest se přepíná až po ověření nahraných balíčků.
+      - 'tools/install/release.tsv'
   workflow_dispatch:
 
 # Šetření minut CI: novější push do stejné větve zruší rozběhnutý běh.

@@ -718,3 +718,8 @@ PLAN §3 přepsán.
 - Přechod bránou se provede až po zpracování vstupu. Autosave přechodu zapisuje cílovou scénu a polohu. Hranice hratelných dlaždic jsou fyzicky uzavřené a neplatné pozice ze starších savů použijí bezpečný start mapy.
 - Myš míří na vodorovnou rovinu hráče. Pohyb vpřed a `me.facing()` používají plynulý směr kurzoru, projektily drží původní výšku. Kód kouzel s vlastním vektorem zachová zadaný směr. Kamera má nastavení vzdálenosti a výšky pohledu.
 - Kouzla přijímají tlačítka myši jako další vazby. Ada má sbalitelný svitek a aktivní questy jsou samostatné rozbalovací svitky pod sebou. Při otevření oken se svitky schovají.
+
+## D-103 – Grafická instalace a aktualizace playtestu · 2026-12-01 · přijato
+
+- Windows používá WinForms s volbou umístění a volitelným zástupcem na ploše. Windows instaluje ověřený WinLibs GCC do instalační složky a přidá ho do PATH procesu hry. Linux používá Zenity a nabídku aplikací, kompilátor případně zajistí správce balíčků. Oba instalátory ověřují skutečný překlad C++20.
+- Spouštěč při startu ověří hash balíčku podle manifestu z GitHubu, připraví novou verzi v instalační složce a poté přepne aktivní verzi. Při výpadku stažení spouští dostupnou verzi. Uložené pozice zůstávají v uživatelském adresáři Godotu.

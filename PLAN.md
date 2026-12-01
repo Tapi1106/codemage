@@ -611,3 +611,5 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 | Rozdíly Linux/Windows při buildu GDExtension | CI od prvního dne na obou OS |
 | Grafika zabere hodně času | Placeholdery, malé sprity, omezená paleta, region po regionu |
 | Open world přeroste síly | Nejdřív vertical slice (M5), potom regiony jeden po druhém |
+
+- Distribuce obou dějství pro veřejný playtest zahrnuje grafické instalátory a aktualizace při spuštění (D-103).

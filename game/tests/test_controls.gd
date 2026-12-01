@@ -12,6 +12,34 @@ func test_side_mouse_button_can_cast_without_losing_keyboard() -> void:
 	Settings.apply()
 
 
+func test_mouse_aim_is_diagonal_and_quest_scrolls_open_independently() -> void:
+	var saved := Quests.states.duplicate()
+	Quests.states.clear()
+	for id in ["r1_main", "r2_main"]:
+		Quests.states[id] = "active"
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(1)
+	var goal: Vector3 = game.player.global_position + Vector3(3.0, 0.0, -4.0)
+	game.player._aim_with_mouse = true
+	game.player._refresh_mouse_aim(game.camera.unproject_position(goal))
+	assert_almost_eq(game.player.facing_vector(), Vector3(0.6, 0.0, -0.8), Vector3.ONE * 0.001)
+	var rows: VBoxContainer = game._quest_scrolls._rows
+	assert_eq(rows.get_child_count(), 2)
+	if rows.get_child_count() == 2:
+		for row in rows.get_children():
+			assert_false(row.get_child(1).visible)
+		rows.get_child(0).get_child(0).set_pressed_no_signal(true)
+		rows.get_child(0).get_child(0).toggled.emit(true)
+		assert_true(rows.get_child(0).get_child(1).visible)
+		assert_false(rows.get_child(1).get_child(1).visible)
+	game.pause_menu.open()
+	assert_false(game._quest_scrolls.visible)
+	game.pause_menu.close()
+	assert_true(game._quest_scrolls.visible)
+	Quests.states = saved
+
+
 func test_keyboard_override_keeps_alternatives_and_gamepad() -> void:
 	var saved: Dictionary = Settings.keyboard_overrides
 	Settings.keyboard_overrides = {"move_left": KEY_Z, "interact": KEY_U}

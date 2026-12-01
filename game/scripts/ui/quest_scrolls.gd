@@ -16,8 +16,7 @@ func _ready() -> void:
 
 func _refresh(_id := "", _state := "") -> void:
 	for child in _rows.get_children():
-		_rows.remove_child(child)
-		child.queue_free()
+		child.free()
 	for id in Quests.order:
 		if Quests.state(id) not in ["active", "ready"]:
 			continue

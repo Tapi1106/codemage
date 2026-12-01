@@ -120,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	move_input = read_input() if _stun_time <= 0.0 else Vector2.ZERO
 	var world_dir := screen_to_world(move_input)
 	if _aim_with_mouse and camera:
-		_refresh_mouse_aim()
+		_refresh_mouse_aim(get_viewport().get_mouse_position())
 		if not _mouse_aim.is_zero_approx():
 			var right := _mouse_aim.cross(Vector3.UP)
 			world_dir = (right * move_input.x - _mouse_aim * move_input.y).limit_length()
@@ -287,8 +287,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_aim_with_mouse = false
 
 
-func _refresh_mouse_aim() -> void:
-	var pointer := get_viewport().get_mouse_position()
+func _refresh_mouse_aim(pointer: Vector2) -> void:
 	var origin := camera.project_ray_origin(pointer)
 	var ray := camera.project_ray_normal(pointer)
 	var hit = Plane(Vector3.UP, global_position.y).intersects_ray(origin, ray)

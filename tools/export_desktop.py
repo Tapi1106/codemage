@@ -40,6 +40,7 @@ def export(executable: str, target: str, output: Path) -> None:
         if not path.is_file() or path.stat().st_size == 0:
             raise FileNotFoundError(f"Neúplný export: {path}")
     shutil.copyfile(ROOT / "LICENSE", destination / "LICENSE.txt")
+    shutil.copyfile(GAME / "assets/branding/codemage.png", destination / "CodeMage.png")
     shutil.copyfile(
         GAME / "assets/fonts/AtkinsonHyperlegibleMono-OFL.txt",
         destination / "AtkinsonHyperlegibleMono-OFL.txt",

@@ -151,3 +151,5 @@
 - 2026-11-30: instalátor pro Windows (`tools/install/Install-CodeMage.cmd` + `.ps1`) – stáhne hru i WinLibs GCC, ověří SHA-256 a překlad C++20, vytvoří zástupce ve Startu; přidán k release v0.1.0-playtest, návod v `docs/HRANI.md` a README.
 
 - D-102: skutečný stisk E ve scéně prologu skončil ve vesnici a autosave ukazuje vesnici. Kontrola fyzických hran na všech 28 mapách a testy mapy i ovládání prošly. Přidána grafika ikony pomocí imagegen a vlastní snímky z opraveného spuštění.
+
+- D-103 (2026-12-01): připraven WinForms instalátor s privátním GCC a instalátor se Zenity pro Linux. Přidán start přes zástupce, manifest s SHA-256 a automatický přechod na ověřený balíček. Lokální GUT 261 úspěšných, jeden přeskočený kvůli nedostupnému nativnímu sanitizeru. Po posledních úpravách cílené GUT 7/7 včetně hranic všech 28 map.
