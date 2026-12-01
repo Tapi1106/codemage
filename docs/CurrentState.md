@@ -151,3 +151,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-113:** poražené nestvůry nechávají XP a mohou nechat výstroj. Kořist se přitahuje k hráči. Róby a hůlky mají čtyři styly a venkovní oblasti střežené truhly.
 
 - Přitahovaná kořist, varianty rób a hůlek a střežené truhly jsou ve verzi [v0.1.10-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.10-playtest).
+
+- **D-114:** Příručka mága se otevírá klávesou B nebo z pauzy. Pět záložek vysvětluje postup, výbavu a její programování, kouzlení, elementy a statistiky. Výbava má ilustrace ze skutečných spritů hry.

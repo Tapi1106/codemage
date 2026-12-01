@@ -775,3 +775,9 @@ PLAN §3 přepsán.
 - Porážka běžné nestvůry ponechá její XP na zemi a provede jeden stávající seedovaný hod na výstroj. Zdroje běžný, veterán a elita mají šanci 8, 18 a 35 procent a lepší zdroje poskytují vyšší vzácnost. Bossové nechávají XP a vlastní truhlu. Cvičný panák odměny nemá.
 - Přitažení začne do 2,6 m, pokud cestu neblokuje překážka. Odměna se přidá při doletu k postavě. Kořist je v aktuální scéně. Nasbírané předměty používají stávající uložení.
 - Róby a hůlky losují jeden ze čtyř stylů pro každou ze šesti vzácností. Podoba se ukládá s předmětem. Les, hory a bažina mají po jedné nové truhle, která se otevře po poražení stráží z okolí. Otevření těchto truhel se ukládá.
+
+## D-114 – Samostatná příručka mága · 2026-12-01 · přijato
+
+- Příručka má pět záložek a je dostupná z pauzy a přes přemapovatelnou akci s výchozí klávesou B. Pokud starší nastavení B už používá, příručka vybere volnou alternativu F1–F3. Otevření pozastaví hru.
+- Podrobné účinky elementů jsou na kartě Elementy. Grimoár poskytuje příruční seznam funkcí herního API a odkaz na příručku. Kodex pojmů C++ zůstává v deníku.
+- Obrázky výbavy vycházejí ze stejných spritů jako vzhled postavy. Signatury v příručce používají stejná data jako editor výbavy. Česko-anglický obsah generuje `tools/data/guide_content.py`.

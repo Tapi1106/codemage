@@ -39,6 +39,7 @@ var boss_bar: ProgressBar
 var dialog: DialogBox
 var quest_editor: QuestEditor
 var journal: Journal
+var guide_book: GuideBook
 var inventory: InventoryUI
 var character_menu: GameWindow
 const LootPickup = preload("res://scripts/world/loot_pickup.gd")
@@ -268,9 +269,11 @@ func _build_windows() -> void:
 	ui.add_child(dialog)
 	quest_editor = QuestEditor.new()
 	journal = Journal.new()
+	guide_book = GuideBook.new()
 	inventory = InventoryUI.new(true)
 	smithy = SmithyUI.new()
 	pause_menu = PauseMenu.new()
+	pause_menu.guide_requested.connect(guide_book.open)
 	build_editor = BuildEditor.new(true)
 	character_menu = CharacterMenu.new(inventory, build_editor)
 	knowledge_tree = KnowledgeTree.new()
@@ -278,7 +281,7 @@ func _build_windows() -> void:
 	notice_board.quest_editor = quest_editor
 	master_mode_ui = MasterModeUI.new()
 	master_mode_ui.quest_editor = quest_editor
-	for w in [quest_editor, journal, character_menu, smithy, pause_menu, knowledge_tree, notice_board, master_mode_ui]:
+	for w in [quest_editor, journal, guide_book, character_menu, smithy, pause_menu, knowledge_tree, notice_board, master_mode_ui]:
 		ui.add_child(w)
 		windows.append(w)
 	Quests.request_ui.connect(_on_request_ui)
@@ -356,6 +359,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if n:
 			get_viewport().set_input_as_handled()
 			n.interact(self)
+	elif event.is_action_pressed("guide_book") and not event.is_echo():
+		guide_book.open()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("quest_log"):
 		journal.open()
 	elif event.is_action_pressed("character_stats"):

@@ -2,6 +2,8 @@ class_name PauseMenu
 extends GameWindow
 ## Pauza (Esc): pokračovat, uložit / načíst (3 sloty + autosave), nastavení, hlavní menu.
 
+signal guide_requested
+
 var _status: Label
 var _slots_box: VBoxContainer
 var _scroll: ScrollContainer
@@ -31,6 +33,12 @@ func _init() -> void:
 		btn.text = Loc.t(b[0])
 		btn.pressed.connect(b[1])
 		left.add_child(btn)
+	var guide := Button.new()
+	guide.text = "Příručka" if Loc.language == "cs" else "Guidebook"
+	guide.pressed.connect(func():
+		close()
+		guide_requested.emit())
+	left.add_child(guide)
 	_slots_box = VBoxContainer.new()
 	left.add_child(_slots_box)
 	_status = label("")

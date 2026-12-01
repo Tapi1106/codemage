@@ -213,3 +213,5 @@
 - D-113: v grafickém běhu ověřeny předmět a XP na zemi, následný sběr a dva styly výstroje v lese. Ověřena dostupnost všech tří truhel po průchozích dlaždicích. Ověřeny SHA-256, aktualizace z v0.1.9 a start balíčků bez grafiky na Windows a Ubuntu 24.04.
 
 - D-113: úplný GUT na Windows 275 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46657224906) prošla na Linuxu i Windows.
+
+- D-114: přidána Příručka mága. Cílené GUT 13/13 a cpplite prošly. V grafickém běhu ověřeny ilustrace a rozložení příručky při 800 × 600 a 1600 × 900.

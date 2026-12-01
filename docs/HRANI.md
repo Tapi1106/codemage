@@ -109,3 +109,7 @@ Klávesa **I** otevře nabídku Postava na kartě vybavení a inventáře. **P**
 ## Kořist
 
 Po porážce nestvůry se přibliž k zelené kouli zkušeností a případnému barevnému předmětu. Přitáhnou se k tobě. Silnější protivníci mají větší šanci na vzácnou výstroj. V lese, horách a bažině najdeš truhly, které otevřeš po poražení stráží.
+
+### Příručka mága
+
+Klávesa **B** nebo tlačítko **Příručka** v nabídce pauzy otevře knihu se záložkami **Postup**, **Výbava**, **Kouzlení**, **Elementy** a **Statistiky**. U výbavy najdeš obrázek každého typu a funkci, kterou hra volá. Hůlka určuje limity kouzel, vlastní kouzla píšeš v grimoáru. Zkratku příručky můžeš změnit v nabídce Ovládání.

@@ -171,6 +171,7 @@ func _keyboard_hint() -> String:
 		Controls.key_caption("hack")]
 	if map_available:
 		hint += "  %s %s" % [Controls.key_caption("toggle_map"), "mapa" if Loc.language == "cs" else "map"]
+	hint += "  %s %s" % [Controls.key_caption("guide_book"), "příručka" if Loc.language == "cs" else "guide"]
 	return hint
 
 

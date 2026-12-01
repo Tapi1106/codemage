@@ -1,0 +1,129 @@
+class_name GuideBook
+extends GameWindow
+## Samostatná příručka. Každá záložka má vlastní posuvný obsah.
+
+const CONTENT := "res://data/guidebook.json"
+const ART := "res://assets/sprites/characters/"
+var _tabs: HFlowContainer
+var _scroll: ScrollContainer
+var _page: VBoxContainer
+var _buttons: Array[Button] = []
+var _chapters: Array = []
+var _selected := 0
+
+
+func _init() -> void:
+	super("Příručka mága" if Loc.language == "cs" else "Mage's Guide", "book", Vector2(1140, 670))
+	_tabs = HFlowContainer.new()
+	_tabs.add_theme_constant_override("h_separation", 8)
+	body.add_child(_tabs)
+	var paper := PanelContainer.new()
+	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var paper_style := UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 4)
+	paper_style.set_content_margin_all(18)
+	paper.add_theme_stylebox_override("panel", paper_style)
+	body.add_child(paper)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.focus_mode = Control.FOCUS_ALL
+	paper.add_child(_scroll)
+	_page = VBoxContainer.new()
+	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_page.add_theme_constant_override("separation", 16)
+	_scroll.add_child(_page)
+
+
+func _ready() -> void:
+	super()
+	resized.connect(_fit_window)
+	_fit_window()
+
+
+func _fit_window() -> void:
+	var available := (get_viewport_rect().size - Vector2(30, 30)).max(Vector2.ONE)
+	var factor := clampf(minf(available.x / 680.0, available.y / 500.0), 0.45, 1.65)
+	var target := (available / factor).min(win_size)
+	panel.scale = Vector2.ONE * factor
+	panel.pivot_offset = target / 2.0
+	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
+
+
+func _on_open() -> void:
+	if _chapters.is_empty():
+		_chapters = JSON.parse_string(FileAccess.get_file_as_string(CONTENT))
+		var group := ButtonGroup.new()
+		for i in _chapters.size():
+			var button := Button.new()
+			button.text = Loc.pick(_chapters[i], "title")
+			button.add_theme_font_size_override("font_size", 20)
+			button.toggle_mode = true
+			button.button_group = group
+			button.pressed.connect(show_chapter.bind(i))
+			_tabs.add_child(button)
+			_buttons.append(button)
+		show_chapter(_selected)
+	_buttons[_selected].grab_focus()
+
+
+func show_chapter(index: int) -> void:
+	_selected = index
+	_buttons[index].set_pressed_no_signal(true)
+	for child in _page.get_children():
+		child.free()
+	for section: Dictionary in _chapters[index].sections:
+		var column := _page
+		var slot: String = section.get("slot", "")
+		if not slot.is_empty():
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 16)
+			_page.add_child(row)
+			var illustration := TextureRect.new()
+			illustration.texture = _gear_picture(slot)
+			illustration.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			illustration.custom_minimum_size = Vector2(80, 80)
+			illustration.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			row.add_child(illustration)
+			column = VBoxContainer.new()
+			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(column)
+		_add_text(column, Loc.pick(section, "heading"), 28, Color("#6c2430"))
+		_add_text(column, Loc.pick(section, "text"), 23, UiTheme.INK)
+		var example: String = section.get("code", "")
+		if not slot.is_empty():
+			var template: Dictionary = ItemData.templates().slots[slot]
+			example = str(template.sample if slot == "armor" else template.signature)
+		if not example.is_empty():
+			_add_text(column, example, 21, Color("#314c38"))
+	_scroll.scroll_vertical = 0
+
+
+func _add_text(parent: VBoxContainer, text: String, font_size: int, color: Color) -> void:
+	var line := label(text, font_size)
+	line.add_theme_color_override("font_color", color)
+	parent.add_child(line)
+
+
+static func _gear_picture(slot: String) -> Texture2D:
+	var sprite_slot := "ring1" if slot == "ring" else slot
+	var atlas: Texture2D = load(ART + "equipment_%s.png" % sprite_slot)
+	var base: Texture2D = preload(ART + "player.png")
+	var frame := Vector2i(64, 64)
+	# Třetí vzácnost, první snímek zepředu a odpovídající maska vrstvy.
+	var origin := Vector2i(base.get_width() * 3, 0)
+	var layers := atlas.get_image()
+	var result := Image.create_empty(frame.x, frame.y, false, Image.FORMAT_RGBA8)
+	var colors := layers.get_region(Rect2i(origin, frame))
+	var mask := layers.get_region(Rect2i(origin + Vector2i(0, base.get_height()), frame))
+	result.blit_rect_mask(colors, mask, Rect2i(Vector2i.ZERO, frame), Vector2i.ZERO)
+	return ImageTexture.create_from_image(result.get_region(result.get_used_rect()))
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("guide_book") and not event.is_echo():
+		close()
+		get_viewport().set_input_as_handled()
+		return
+	super(event)

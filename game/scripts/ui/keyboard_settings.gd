@@ -16,6 +16,7 @@ const LABELS := {
 	"cast_4": ["Kouzlo 4", "Spell 4"],
 	"pause": ["Pauza", "Pause"],
 	"quest_log": ["Deník", "Journal"],
+	"guide_book": ["Příručka", "Guidebook"],
 	"inventory": ["Inventář", "Inventory"],
 	"character_stats": ["Statistiky postavy", "Character stats"],
 	"knowledge": ["Strom Znalostí", "Knowledge tree"],

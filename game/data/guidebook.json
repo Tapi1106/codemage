@@ -1,0 +1,185 @@
+[
+  {
+    "title_cs": "Postup",
+    "title_en": "Progress",
+    "sections": [
+      {
+        "heading_cs": "První kroky s Adou",
+        "heading_en": "First steps with Ada",
+        "text_cs": "Řiď se zadáním ve svitku Ady. V grimoáru uprav kouzlo, ulož ho a vyzkoušej na cvičném panákovi. Po dokončení lekcí projdi branou do vesnice.",
+        "text_en": "Follow Ada’s scroll. Edit and save a spell in the grimoire, then try it on the training dummy. After the lessons, go through the gate to the village."
+      },
+      {
+        "heading_cs": "Úkoly, mapa a bossové",
+        "heading_en": "Quests, map and bosses",
+        "text_cs": "Mluv s postavami a v deníku sleduj aktivní úkoly. Vyřeš zadaný kód, spusť testy a řešení odevzdej. Mapa vede k cílům aktivních úkolů. Hlavní úkol tě dovede k bossovi a postup odemyká další oblasti a možnosti C++.",
+        "text_en": "Talk to characters and track active quests in the journal. Solve the coding task, run the tests and submit it. The map guides you to active quest objectives. Follow the main quest to the boss and unlock more areas and C++ features."
+      },
+      {
+        "heading_cs": "Průzkum a obě dějství",
+        "heading_en": "Exploration and both acts",
+        "text_cs": "Přibliž se ke zkušenostem a výstroji po poražených nestvůrách. Ve venkovních oblastech hledej střežené truhly. V prvním dějství se učíš na kouzlech a úlohách v herním interpretu. Druhé přidává samostatné projekty, skutečný kompilátor C++ a práci s více soubory.",
+        "text_en": "Walk up to experience and gear dropped by enemies. Look for guarded chests in outdoor areas. Act One teaches through spells and tasks in the game interpreter. Act Two adds standalone projects, a real C++ compiler and multi-file work."
+      },
+      {
+        "heading_cs": "Kde hledat další pomoc",
+        "heading_en": "Where to find more help",
+        "text_cs": "V deníku najdeš Kodex s odemčenými vysvětleními pojmů C++. Strom Znalostí ukazuje, které pojmy už máš procvičené.",
+        "text_en": "The journal’s Codex contains unlocked explanations of C++ concepts. The Knowledge Tree tracks the concepts you have practised."
+      }
+    ]
+  },
+  {
+    "title_cs": "Výbava",
+    "title_en": "Equipment",
+    "sections": [
+      {
+        "heading_cs": "Róba / brnění",
+        "heading_en": "Robe / armour",
+        "text_cs": "Změní příchozí poškození při zásahu. Hra omezuje maximální snížení podle kvality róby.",
+        "text_en": "Changes damage on hit. The robe’s tier caps damage reduction.",
+        "slot": "armor"
+      },
+      {
+        "heading_cs": "Kápě / přilba",
+        "heading_en": "Hood / helmet",
+        "text_cs": "Upraví poškození příchozího kouzla bosse před zásahem.",
+        "text_en": "Modifies the damage of an incoming boss spell before it hits.",
+        "slot": "helmet"
+      },
+      {
+        "heading_cs": "Rukavice",
+        "heading_en": "Gloves",
+        "text_cs": "Mohou upravit poškození vlastní střely při seslání.",
+        "text_en": "Can modify the damage of your projectile on cast.",
+        "slot": "gloves"
+      },
+      {
+        "heading_cs": "Boty",
+        "heading_en": "Boots",
+        "text_cs": "Spouštějí kód při úskoku. Třeba si na krátkou dobu přidej štít.",
+        "text_en": "Run code on dash. Try granting yourself a short-lived shield.",
+        "slot": "boots"
+      },
+      {
+        "heading_cs": "Amulet",
+        "heading_en": "Amulet",
+        "text_cs": "Volá funkci opakovaně v krátkých intervalech. Parametr dt je čas mezi voláními.",
+        "text_en": "Calls its function repeatedly at short intervals. The dt parameter is the time between calls.",
+        "slot": "amulet"
+      },
+      {
+        "heading_cs": "Prsteny",
+        "heading_en": "Rings",
+        "text_cs": "Máš dva sloty. Každý prsten dostává události jako zásah, zabití nestvůry nebo úskok. Podmínkou si vyber, na kterou odpoví.",
+        "text_en": "You have two slots. Each ring receives events such as a hit, an enemy kill or a dash. Use a condition to choose which to respond to.",
+        "slot": "ring"
+      },
+      {
+        "heading_cs": "Hůlka",
+        "heading_en": "Wand",
+        "text_cs": "Hůlka určuje počet dostupných slotů a limit příkazů v kouzle. Kód pro hůlku píšeš jako kouzlo v grimoáru. Samotná hůlka vlastní funkci nemá.",
+        "text_en": "The wand sets the number of unlocked spell slots and the statement limit per spell. Write spell code for it in the grimoire. The wand itself has no hook function.",
+        "slot": "wand"
+      },
+      {
+        "heading_cs": "Nasazení a programování",
+        "heading_en": "Equipping and programming",
+        "text_cs": "Otevři nabídku postavy, vyber předmět a nasaď ho do příslušného slotu. U programovatelné výbavy vyber předmět v inventáři, uprav předvyplněnou funkci a ulož kód. Hra funkci zavolá při příslušné události. Vyšší vzácnost obvykle zvyšuje limity výbavy. Dva nasazené kusy ze stejného regionu dávají +2 příkazy programovatelným kusům z této soupravy.",
+        "text_en": "Open the character menu, select an item and equip it in its slot. For programmable gear, select it in the inventory, edit the supplied function and save the code. The game calls it on the matching event. Higher rarity generally raises gear limits. Two pieces from the same region give programmable pieces in that set two extra statements."
+      }
+    ]
+  },
+  {
+    "title_cs": "Kouzlení",
+    "title_en": "Spellcasting",
+    "sections": [
+      {
+        "heading_cs": "Napiš první střelu",
+        "heading_en": "Write your first shot",
+        "text_cs": "Otevři grimoár, vyber odemčený slot a napiš funkci cast. me.facing() míří směrem, kterým je postava otočená. Kouzlo ulož a sešli klávesou zobrazenou u slotu.",
+        "text_en": "Open the grimoire, choose an unlocked slot and write a cast function. me.facing() aims where your character is facing. Save the spell and cast it using the key shown on the slot.",
+        "code": "void cast(Mage& me, World& world) {\n    me.shoot(Element::Fire, me.facing(), 10);\n}"
+      },
+      {
+        "heading_cs": "Síla, mana a typ kouzla",
+        "heading_en": "Power, mana and spell type",
+        "text_cs": "Přehled v grimoáru ukazuje cenu many, typ kouzla, dobu obnovení a limit kódu. Základní síla jedné střely má strop 50. Začni Reflexem bez cyklu. Postupem odemykáš Rituál s cyklem, Velký rituál s vnořenými cykly a Prastaré kouzlo s rekurzí.",
+        "text_en": "The grimoire shows mana cost, spell type, cooldown and code limit. A shot’s base power is capped at 50. Start with a Reflex without loops. Progress unlocks looping Rituals, nested-loop Grand Rituals and recursive Ancient spells."
+      },
+      {
+        "heading_cs": "Boj s bossy",
+        "heading_en": "Boss encounters",
+        "text_cs": "Když hra nabídne hackování, můžeš ve zvláštním editoru přepsat zachycené kouzlo bosse. Sleduj nabídku u střely a zadání v editoru.",
+        "text_en": "When the game offers a hack, you can rewrite the intercepted boss spell in a separate editor. Follow the prompt by the projectile and the editor objective."
+      }
+    ]
+  },
+  {
+    "title_cs": "Elementy",
+    "title_en": "Elements",
+    "sections": [
+      {
+        "heading_cs": "Arcane · Arkána",
+        "heading_en": "Arcane",
+        "text_cs": "Arkánní střela ignoruje štít.",
+        "text_en": "An arcane projectile bypasses shields."
+      },
+      {
+        "heading_cs": "Fire · Oheň",
+        "heading_en": "Fire",
+        "text_cs": "Zasažený nepřítel hoří a dál ztrácí životy.",
+        "text_en": "The target burns and keeps losing health."
+      },
+      {
+        "heading_cs": "Ice · Led",
+        "heading_en": "Ice",
+        "text_cs": "Zasažený nepřítel se zpomalí.",
+        "text_en": "The target slows down."
+      },
+      {
+        "heading_cs": "Lightning · Blesk",
+        "heading_en": "Lightning",
+        "text_cs": "Blesk může přeskočit na další blízké nepřátele. Každý další zásah je slabší.",
+        "text_en": "Lightning can chain to nearby enemies. Each jump hits for less.",
+        "code": "me.shoot(Element::Lightning, me.facing(), 10);"
+      },
+      {
+        "heading_cs": "Earth · Země",
+        "heading_en": "Earth",
+        "text_cs": "Zásah nepřítele odhodí.",
+        "text_en": "The hit knocks the enemy back."
+      },
+      {
+        "heading_cs": "Slabiny a plošný zásah",
+        "heading_en": "Weaknesses and area damage",
+        "text_cs": "Pro slabinu protivníka můžeš v kódu číst e->weakness(), pokud máš platný cíl e. Pro skupinu zkus řetězový Lightning. Samostatný element ani příkaz Explosion hra nemá.",
+        "text_en": "Read an enemy’s weakness with e->weakness() when e is a valid target. Try chained Lightning against groups. The game has no separate Explosion element or command."
+      }
+    ]
+  },
+  {
+    "title_cs": "Statistiky",
+    "title_en": "Stats",
+    "sections": [
+      {
+        "heading_cs": "Zkušenosti a přímé body",
+        "heading_en": "XP and direct points",
+        "text_cs": "Úroveň vidíš pod manou a v nabídce postavy. Za každou úroveň po první dostaneš přímý bod. Na kartě Statistiky ho můžeš kdykoli mimo otevřená okna přidělit tlačítkem +.",
+        "text_en": "Your level appears below mana and in the character menu. Gain one direct point for each level after the first. Spend it with a + button on the Stats tab."
+      },
+      {
+        "heading_cs": "Co vlastnosti mění",
+        "heading_en": "What each stat does",
+        "text_cs": "Životy (hp) určují, kolik poškození vydržíš. Rychlost (speed) mění tempo pohybu, Magie (magic) přidává kapacitu pro příkazy výbavy, Mana (mana) zvětšuje zásobu many a Regenerace (regen) obnovuje manu rychleji.",
+        "text_en": "Health (hp) determines how much damage you can take. Speed changes movement pace, Magic adds equipment statement capacity, Mana increases your mana pool and Regeneration restores mana faster."
+      },
+      {
+        "heading_cs": "Statistiky v C++",
+        "heading_en": "Stats in C++",
+        "text_cs": "Na stejné kartě můžeš upravit Stats build(). Zkus předvolbu tank, běžec nebo mág a sleduj cenu a výsledky. Body pro build mají vlastní rozpočet, vyšší hodnoty stojí víc a všechny statistiky mají strop. Schválený build aktivuj tlačítkem Vtělit build.",
+        "text_en": "Edit Stats build() on the same tab. Try a tank, runner or mage preset and watch its cost and results. The build has a separate budget, larger allocations cost more and all stats are capped. Apply a valid build with the apply button."
+      }
+    ]
+  }
+]

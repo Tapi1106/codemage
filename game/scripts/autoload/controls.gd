@@ -23,6 +23,7 @@ const DEFAULT_BINDINGS := {
 	"pause": [KEY_ESCAPE],
 	"toggle_map": [KEY_M],
 	"quest_log": [KEY_J],
+	"guide_book": [KEY_B],
 	"inventory": [KEY_I],
 	"character_stats": [KEY_P],
 	"knowledge": [KEY_K],
@@ -84,7 +85,12 @@ func keyboard_keys(action: String) -> Array:
 	var defaults: Array = DEFAULT_BINDINGS.get(action, [])
 	if defaults.is_empty():
 		return []
-	var binding := int(_keyboard_overrides.get(action, defaults[0]))
+	var binding := int(_keyboard_overrides.get(action, 0))
+	if action == "guide_book" and binding == 0:
+		for key in [KEY_B, KEY_F1, KEY_F2, KEY_F3]:
+			if conflicting_action(action, key).is_empty():
+				return [key]
+		return []
 	var keys := [binding if binding > 0 else defaults[0]]
 	for key in defaults.slice(1):
 		if key not in keys:
@@ -108,8 +114,10 @@ func key_caption(action: String) -> String:
 
 func conflicting_action(action: String, key: int) -> String:
 	for other in DEFAULT_BINDINGS:
+		if other == action:
+			continue
 		var matches := int(_keyboard_overrides.get(other, 0)) == key if key < 0 else key in keyboard_keys(other)
-		if other != action and matches:
+		if matches:
 			return other
 	return ""
 

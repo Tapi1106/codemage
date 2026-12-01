@@ -159,16 +159,7 @@ func _api_help() -> String:
 	return """[color=#7a1f2b]HERNÍ API[/color]
 [color=#1d3b2a]void cast(Mage& me, World& world)[/color]
 
-[color=#7a1f2b]ELEMENTY (Element::…)[/color]
- Arcane — arkánní střela ignoruje štít
- Fire — zapálí zasaženého nepřítele
- Ice — zpomalí nepřítele
- Lightning — přeskočí na okolní nepřátele
- Earth — odhodí zasaženého nepřítele
-
-Explosion není element ani příkaz.
-Pro zásah okolních nepřátel zkus Lightning.
-Např. me.shoot(Element::Lightning, me.facing(), 10);
+Účinky elementů najdeš v Příručce. Zkratku ukazuje HUD.
 
 [color=#7a1f2b]Mage[/color]
  me.shoot(Element e, Vec2 dir, int power)

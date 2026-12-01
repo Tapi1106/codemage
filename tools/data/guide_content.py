@@ -1,0 +1,81 @@
+"""Vygeneruje český a anglický text příručky hráče."""
+import json
+from pathlib import Path
+
+
+def section(cs, en, text_cs, text_en, **details):
+    return dict(heading_cs=cs, heading_en=en, text_cs=text_cs, text_en=text_en, **details)
+
+
+def chapter(cs, en, *sections):
+    return dict(title_cs=cs, title_en=en, sections=sections)
+
+
+CHAPTERS = [
+    chapter("Postup", "Progress",
+        section("První kroky s Adou", "First steps with Ada",
+            "Řiď se zadáním ve svitku Ady. V grimoáru uprav kouzlo, ulož ho a vyzkoušej na cvičném panákovi. Po dokončení lekcí projdi branou do vesnice.",
+            "Follow Ada’s scroll. Edit and save a spell in the grimoire, then try it on the training dummy. After the lessons, go through the gate to the village."),
+        section("Úkoly, mapa a bossové", "Quests, map and bosses",
+            "Mluv s postavami a v deníku sleduj aktivní úkoly. Vyřeš zadaný kód, spusť testy a řešení odevzdej. Mapa vede k cílům aktivních úkolů. Hlavní úkol tě dovede k bossovi a postup odemyká další oblasti a možnosti C++.",
+            "Talk to characters and track active quests in the journal. Solve the coding task, run the tests and submit it. The map guides you to active quest objectives. Follow the main quest to the boss and unlock more areas and C++ features."),
+        section("Průzkum a obě dějství", "Exploration and both acts",
+            "Přibliž se ke zkušenostem a výstroji po poražených nestvůrách. Ve venkovních oblastech hledej střežené truhly. V prvním dějství se učíš na kouzlech a úlohách v herním interpretu. Druhé přidává samostatné projekty, skutečný kompilátor C++ a práci s více soubory.",
+            "Walk up to experience and gear dropped by enemies. Look for guarded chests in outdoor areas. Act One teaches through spells and tasks in the game interpreter. Act Two adds standalone projects, a real C++ compiler and multi-file work."),
+        section("Kde hledat další pomoc", "Where to find more help",
+            "V deníku najdeš Kodex s odemčenými vysvětleními pojmů C++. Strom Znalostí ukazuje, které pojmy už máš procvičené.",
+            "The journal’s Codex contains unlocked explanations of C++ concepts. The Knowledge Tree tracks the concepts you have practised.")),
+    chapter("Výbava", "Equipment",
+        section("Róba / brnění", "Robe / armour", "Změní příchozí poškození při zásahu. Hra omezuje maximální snížení podle kvality róby.",
+            "Changes damage on hit. The robe’s tier caps damage reduction.", slot="armor"),
+        section("Kápě / přilba", "Hood / helmet", "Upraví poškození příchozího kouzla bosse před zásahem.",
+            "Modifies the damage of an incoming boss spell before it hits.", slot="helmet"),
+        section("Rukavice", "Gloves", "Mohou upravit poškození vlastní střely při seslání.",
+            "Can modify the damage of your projectile on cast.", slot="gloves"),
+        section("Boty", "Boots", "Spouštějí kód při úskoku. Třeba si na krátkou dobu přidej štít.",
+            "Run code on dash. Try granting yourself a short-lived shield.", slot="boots"),
+        section("Amulet", "Amulet", "Volá funkci opakovaně v krátkých intervalech. Parametr dt je čas mezi voláními.",
+            "Calls its function repeatedly at short intervals. The dt parameter is the time between calls.", slot="amulet"),
+        section("Prsteny", "Rings", "Máš dva sloty. Každý prsten dostává události jako zásah, zabití nestvůry nebo úskok. Podmínkou si vyber, na kterou odpoví.",
+            "You have two slots. Each ring receives events such as a hit, an enemy kill or a dash. Use a condition to choose which to respond to.", slot="ring"),
+        section("Hůlka", "Wand", "Hůlka určuje počet dostupných slotů a limit příkazů v kouzle. Kód pro hůlku píšeš jako kouzlo v grimoáru. Samotná hůlka vlastní funkci nemá.",
+            "The wand sets the number of unlocked spell slots and the statement limit per spell. Write spell code for it in the grimoire. The wand itself has no hook function.", slot="wand"),
+        section("Nasazení a programování", "Equipping and programming",
+            "Otevři nabídku postavy, vyber předmět a nasaď ho do příslušného slotu. U programovatelné výbavy vyber předmět v inventáři, uprav předvyplněnou funkci a ulož kód. Hra funkci zavolá při příslušné události. Vyšší vzácnost obvykle zvyšuje limity výbavy. Dva nasazené kusy ze stejného regionu dávají +2 příkazy programovatelným kusům z této soupravy.",
+            "Open the character menu, select an item and equip it in its slot. For programmable gear, select it in the inventory, edit the supplied function and save the code. The game calls it on the matching event. Higher rarity generally raises gear limits. Two pieces from the same region give programmable pieces in that set two extra statements.")),
+    chapter("Kouzlení", "Spellcasting",
+        section("Napiš první střelu", "Write your first shot",
+            "Otevři grimoár, vyber odemčený slot a napiš funkci cast. me.facing() míří směrem, kterým je postava otočená. Kouzlo ulož a sešli klávesou zobrazenou u slotu.",
+            "Open the grimoire, choose an unlocked slot and write a cast function. me.facing() aims where your character is facing. Save the spell and cast it using the key shown on the slot.",
+            code="void cast(Mage& me, World& world) {\n    me.shoot(Element::Fire, me.facing(), 10);\n}"),
+        section("Síla, mana a typ kouzla", "Power, mana and spell type",
+            "Přehled v grimoáru ukazuje cenu many, typ kouzla, dobu obnovení a limit kódu. Základní síla jedné střely má strop 50. Začni Reflexem bez cyklu. Postupem odemykáš Rituál s cyklem, Velký rituál s vnořenými cykly a Prastaré kouzlo s rekurzí.",
+            "The grimoire shows mana cost, spell type, cooldown and code limit. A shot’s base power is capped at 50. Start with a Reflex without loops. Progress unlocks looping Rituals, nested-loop Grand Rituals and recursive Ancient spells."),
+        section("Boj s bossy", "Boss encounters",
+            "Když hra nabídne hackování, můžeš ve zvláštním editoru přepsat zachycené kouzlo bosse. Sleduj nabídku u střely a zadání v editoru.",
+            "When the game offers a hack, you can rewrite the intercepted boss spell in a separate editor. Follow the prompt by the projectile and the editor objective.")),
+    chapter("Elementy", "Elements",
+        section("Arcane · Arkána", "Arcane", "Arkánní střela ignoruje štít.", "An arcane projectile bypasses shields."),
+        section("Fire · Oheň", "Fire", "Zasažený nepřítel hoří a dál ztrácí životy.", "The target burns and keeps losing health."),
+        section("Ice · Led", "Ice", "Zasažený nepřítel se zpomalí.", "The target slows down."),
+        section("Lightning · Blesk", "Lightning", "Blesk může přeskočit na další blízké nepřátele. Každý další zásah je slabší.", "Lightning can chain to nearby enemies. Each jump hits for less.",
+            code="me.shoot(Element::Lightning, me.facing(), 10);"),
+        section("Earth · Země", "Earth", "Zásah nepřítele odhodí.", "The hit knocks the enemy back."),
+        section("Slabiny a plošný zásah", "Weaknesses and area damage",
+            "Pro slabinu protivníka můžeš v kódu číst e->weakness(), pokud máš platný cíl e. Pro skupinu zkus řetězový Lightning. Samostatný element ani příkaz Explosion hra nemá.",
+            "Read an enemy’s weakness with e->weakness() when e is a valid target. Try chained Lightning against groups. The game has no separate Explosion element or command.")),
+    chapter("Statistiky", "Stats",
+        section("Zkušenosti a přímé body", "XP and direct points",
+            "Úroveň vidíš pod manou a v nabídce postavy. Za každou úroveň po první dostaneš přímý bod. Na kartě Statistiky ho můžeš kdykoli mimo otevřená okna přidělit tlačítkem +.",
+            "Your level appears below mana and in the character menu. Gain one direct point for each level after the first. Spend it with a + button on the Stats tab."),
+        section("Co vlastnosti mění", "What each stat does",
+            "Životy (hp) určují, kolik poškození vydržíš. Rychlost (speed) mění tempo pohybu, Magie (magic) přidává kapacitu pro příkazy výbavy, Mana (mana) zvětšuje zásobu many a Regenerace (regen) obnovuje manu rychleji.",
+            "Health (hp) determines how much damage you can take. Speed changes movement pace, Magic adds equipment statement capacity, Mana increases your mana pool and Regeneration restores mana faster."),
+        section("Statistiky v C++", "Stats in C++",
+            "Na stejné kartě můžeš upravit Stats build(). Zkus předvolbu tank, běžec nebo mág a sleduj cenu a výsledky. Body pro build mají vlastní rozpočet, vyšší hodnoty stojí víc a všechny statistiky mají strop. Schválený build aktivuj tlačítkem Vtělit build.",
+            "Edit Stats build() on the same tab. Try a tank, runner or mage preset and watch its cost and results. The build has a separate budget, larger allocations cost more and all stats are capped. Apply a valid build with the apply button.")),
+]
+
+if __name__ == "__main__":
+    target = Path(__file__).resolve().parents[2] / "game/data/guidebook.json"
+    target.write_text(json.dumps(CHAPTERS, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
