@@ -83,7 +83,8 @@ func keyboard_keys(action: String) -> Array:
 	var defaults: Array = DEFAULT_BINDINGS.get(action, [])
 	if defaults.is_empty():
 		return []
-	var keys := [int(_keyboard_overrides.get(action, defaults[0]))]
+	var binding := int(_keyboard_overrides.get(action, defaults[0]))
+	var keys := [binding if binding > 0 else defaults[0]]
 	for key in defaults.slice(1):
 		if key not in keys:
 			keys.append(key)
@@ -91,6 +92,9 @@ func keyboard_keys(action: String) -> Array:
 
 
 func key_caption(action: String) -> String:
+	var binding := int(_keyboard_overrides.get(action, 0))
+	if binding < 0:
+		return ("Myš %d" if Loc.language == "cs" else "Mouse %d") % -binding
 	var keys := keyboard_keys(action)
 	if keys.is_empty():
 		return ""
@@ -103,7 +107,8 @@ func key_caption(action: String) -> String:
 
 func conflicting_action(action: String, key: int) -> String:
 	for other in DEFAULT_BINDINGS:
-		if other != action and key in keyboard_keys(other):
+		var matches := int(_keyboard_overrides.get(other, 0)) == key if key < 0 else key in keyboard_keys(other)
+		if other != action and matches:
 			return other
 	return ""
 
@@ -112,7 +117,9 @@ func apply_keyboard_overrides(values: Dictionary) -> void:
 	var cleaned := {}
 	for action in DEFAULT_BINDINGS:
 		var value = values.get(action)
-		if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or int(value) <= KEY_NONE or int(value) == KEY_ESCAPE:
+		if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or int(value) == KEY_NONE or int(value) == KEY_ESCAPE:
+			continue
+		if int(value) < 0 and (not action.begins_with("cast_") or -int(value) > MOUSE_BUTTON_XBUTTON2):
 			continue
 		cleaned[action] = int(value)
 	if cleaned == _keyboard_overrides:
@@ -121,10 +128,14 @@ func apply_keyboard_overrides(values: Dictionary) -> void:
 	for action in DEFAULT_BINDINGS:
 		Input.action_release(action)
 		for event in InputMap.action_get_events(action):
-			if event is InputEventKey:
+			if event is InputEventKey or event is InputEventMouseButton:
 				InputMap.action_erase_event(action, event)
 		for key in keyboard_keys(action):
 			var event := InputEventKey.new()
 			event.physical_keycode = key
 			InputMap.action_add_event(action, event)
+		if int(cleaned.get(action, 0)) < 0:
+			var mouse := InputEventMouseButton.new()
+			mouse.button_index = -int(cleaned[action])
+			InputMap.action_add_event(action, mouse)
 	keyboard_changed.emit()

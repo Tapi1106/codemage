@@ -149,3 +149,5 @@
 
 - D-101 (M9): z exportů ověřeného commitu 243f9b7 sestaven ZIP pro Windows a TAR.GZ pro Linux. Přiložen návod pro hráče a licence. Vydání je označeno jako playtest.
 - 2026-11-30: instalátor pro Windows (`tools/install/Install-CodeMage.cmd` + `.ps1`) – stáhne hru i WinLibs GCC, ověří SHA-256 a překlad C++20, vytvoří zástupce ve Startu; přidán k release v0.1.0-playtest, návod v `docs/HRANI.md` a README.
+
+- D-102: skutečný stisk E ve scéně prologu skončil ve vesnici a autosave ukazuje vesnici. Kontrola fyzických hran na všech 28 mapách a testy mapy i ovládání prošly. Přidána grafika ikony pomocí imagegen a vlastní snímky z opraveného spuštění.

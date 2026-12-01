@@ -34,11 +34,19 @@ func _process(delta: float) -> void:
 		if _cast_timer <= 0.0:
 			_release(_pending)
 			_pending = {}
+
+
+func _unhandled_input(event: InputEvent) -> void:
 	if player.is_dead or get_tree().paused:
 		return
+	var game := get_tree().get_first_node_in_group("game_root")
+	if game and game.any_window_open():
+		return
 	for i in GameState.SLOT_COUNT:
-		if Input.is_action_just_pressed("cast_%d" % (i + 1)):
+		if event.is_action_pressed("cast_%d" % (i + 1)):
 			cast_slot(i)
+			get_viewport().set_input_as_handled()
+			return
 
 
 func slot_types() -> Array:

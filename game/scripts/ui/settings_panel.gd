@@ -9,6 +9,8 @@ func _ready() -> void:
 	_slider("ui.sfx", Settings.sfx, func(v): Settings.sfx = v)
 	_check("ui.fullscreen", Settings.fullscreen, func(v): Settings.fullscreen = v)
 	_check("ui.vsync", Settings.vsync, func(v): Settings.vsync = v)
+	_slider("ui.camera_distance", Settings.camera_distance, func(v): Settings.camera_distance = v, 6.0, 20.0, 0.5)
+	_slider("ui.camera_pitch", Settings.camera_pitch, func(v): Settings.camera_pitch = v, 22.0, 65.0, 1.0)
 	var lang := OptionButton.new()
 	lang.add_item("Čeština")
 	lang.add_item("English")
@@ -111,11 +113,11 @@ func _row(key: String, control: Control) -> void:
 	add_child(h)
 
 
-func _slider(key: String, value: float, setter: Callable) -> void:
+func _slider(key: String, value: float, setter: Callable, low := 0.0, high := 1.0, step := 0.05) -> void:
 	var s := HSlider.new()
-	s.min_value = 0.0
-	s.max_value = 1.0
-	s.step = 0.05
+	s.min_value = low
+	s.max_value = high
+	s.step = step
 	s.value = value
 	s.custom_minimum_size = Vector2(220, 24)
 	s.value_changed.connect(func(v): setter.call(v); _apply())

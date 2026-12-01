@@ -124,6 +124,36 @@ func load_text(text: String) -> void:
 		for x in _rows[z].length():
 			_place(_rows[z][x], x, z)
 	_add_box_collider(Vector3(width / 2.0, -0.5, _rows.size() / 2.0), Vector3(width + 2, 1.0, _rows.size() + 2))
+	_build_boundaries()
+
+
+## Souvislé kolize podél hran mezi mapou a prázdným prostorem.
+func _build_boundaries() -> void:
+	for side in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var horizontal: bool = side.x == 0
+		var lines := map_size.y if horizontal else map_size.x
+		var length := map_size.x if horizontal else map_size.y
+		for line in lines:
+			var start := -1
+			for i in length + 1:
+				var cell := Vector2i(i, line) if horizontal else Vector2i(line, i)
+				var neighbor: Vector2i = cell + side
+				var edge := i < length and cell_char(cell.x, cell.y) != " " and cell_char(neighbor.x, neighbor.y) == " "
+				if edge and start < 0:
+					start = i
+				elif not edge and start >= 0:
+					var border := float(line) + (1.0 if side.x + side.y > 0 else 0.0)
+					var midpoint := (start + i) * 0.5
+					var span := float(i - start) + 0.1
+					var pos := Vector3(midpoint, 1.2, border) if horizontal else Vector3(border, 1.2, midpoint)
+					var size := Vector3(span, 3.0, 0.1) if horizontal else Vector3(0.1, 3.0, span)
+					_add_box_collider(pos, size)
+					start = -1
+
+
+func safe_spawn(requested: Vector3) -> Vector3:
+	var cell := Vector2i(floori(requested.x), floori(requested.z))
+	return Vector3(requested.x, 0.0, requested.z) if is_walkable(cell) else player_start
 
 
 func cell_char(x: int, z: int) -> String:

@@ -23,6 +23,8 @@ ui.music,Hudba,Music
 ui.sfx,Zvuky,Sound
 ui.fullscreen,Celá obrazovka,Fullscreen
 ui.vsync,VSync,VSync
+ui.camera_distance,Vzdálenost kamery,Camera distance
+ui.camera_pitch,Výška pohledu kamery,Camera elevation
 ui.hack_time,Čas na hack,Hack time
 ui.font_size,Velikost písma editoru,Editor font size
 ui.contrast,Kontrastní téma,High contrast
@@ -30,7 +32,7 @@ ui.readable_font,Čitelné písmo,Readable font
 ui.colorblind_syntax,Syntaxe pro barvoslepé,Colorblind syntax palette
 ui.keyboard,Ovládání,Controls
 ui.keyboard_help,Vyber akci a stiskni novou klávesu. Esc zůstává pro zavírání.,Choose an action and press a new key. Esc still closes menus.
-ui.keyboard_press,Stiskni novou klávesu pro %s.,Press a new key for %s.
+ui.keyboard_press,Stiskni klávesu pro %s. U kouzel můžeš použít také tlačítko myši.,Press a key for %s. For spells you can also use a mouse button.
 ui.keyboard_conflict,Tato klávesa už ovládá %s.,This key already controls %s.
 ui.keyboard_reset,Obnovit výchozí klávesy,Reset keys
 ui.credits,O hře,Credits

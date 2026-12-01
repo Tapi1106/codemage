@@ -24,5 +24,4 @@ func interact(game: Node) -> void:
 		game.hud.log_message(locked_text_cs, "warning")
 		return
 	Tutorial.on_leave()
-	GameState.autosave()
-	GameState.change_region(target_scene, target_spawn)
+	GameState.change_region(target_scene, target_spawn, true)

@@ -111,9 +111,13 @@ func _capture_key(event: InputEvent) -> void:
 			set_input_as_handled()
 			queue_free()
 		return
-	if not event is InputEventKey or not event.pressed or event.echo:
+	if not event.is_pressed() or event.is_echo():
 		return
-	var key: int = event.physical_keycode
+	var key := KEY_NONE
+	if event is InputEventKey:
+		key = event.physical_keycode
+	elif event is InputEventMouseButton and _capturing.begins_with("cast_"):
+		key = -int(event.button_index)
 	if key == KEY_NONE:
 		return
 	set_input_as_handled()

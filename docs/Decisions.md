@@ -713,3 +713,8 @@ PLAN §3 přepsán.
 ## D-101 – M9: přenosné balíčky pro veřejný playtest · 2026-11-30 · přijato
 - GitHub Releases distribuuje ZIP pro Windows a TAR.GZ pro Linux x86-64 včetně přibaleného Godotu, interpretu a dat hry. Linuxový archiv zachovává právo spuštění.
 - Verze v0.1.0-playtest je označena jako předběžná. Pro spuštění a první dějství stačí rozbalit archiv. Ve druhém dějství Brána Překladače provede hráče volbou samostatného kompilátoru C++20.
+
+## D-102 – Opravy z veřejného playtestu · 2026-12-01 · přijato
+- Přechod bránou se provede až po zpracování vstupu. Autosave přechodu zapisuje cílovou scénu a polohu. Hranice hratelných dlaždic jsou fyzicky uzavřené a neplatné pozice ze starších savů použijí bezpečný start mapy.
+- Myš míří na vodorovnou rovinu hráče. Pohyb vpřed a `me.facing()` používají plynulý směr kurzoru, projektily drží původní výšku. Kód kouzel s vlastním vektorem zachová zadaný směr. Kamera má nastavení vzdálenosti a výšky pohledu.
+- Kouzla přijímají tlačítka myši jako další vazby. Ada má sbalitelný svitek a aktivní questy jsou samostatné rozbalovací svitky pod sebou. Při otevření oken se svitky schovají.

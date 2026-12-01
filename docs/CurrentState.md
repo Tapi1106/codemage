@@ -107,3 +107,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Ruční playtest DESIGN změn (vyvážení je ověřené simulací) včetně krokování kódu.
 - Ruční odehrání člověkem (playtest), poslech hudby
 - Ruční ověření fyzického gamepadu
+
+- **D-102 (playtest):** bezpečný odchod z prologu i stěny na hranách map, míření a pohyb podle myši, nastavitelná kamera, přiřazení tlačítek myši ke kouzlům a sbalitelné svitky opraveny. Ověřen skutečný přechod do vesnice a hranice všech map.

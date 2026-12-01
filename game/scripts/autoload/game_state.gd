@@ -34,6 +34,7 @@ var loot_state: Dictionary = {"seed": 424242, "since_rare": 0, "since_legendary"
 var region_scene := "res://scenes/main/village.tscn"
 var region := 1
 var pending_spawn = null          ## pozice hráče po načtení / přechodu
+var _region_change_pending := false
 var pending_stats: Dictionary = {}
 var current_slot := 0
 var tutorial_step := -1           ## krok prologu (−1 = mimo prolog / hotovo)
@@ -259,9 +260,26 @@ func load_game(slot: int) -> bool:
 
 
 ## Přechod mezi regiony (s krátkým zatmavením řeší scéna hry).
-func change_region(scene: String, spawn = null) -> void:
-	region_scene = scene
+func change_region(scene: String, spawn = null, save_on_arrival := false) -> void:
+	if _region_change_pending:
+		return
+	_region_change_pending = true
+	_change_region.call_deferred(scene, spawn, save_on_arrival)
+
+
+func _change_region(scene: String, spawn: Variant, save_on_arrival: bool) -> void:
+	var tree := get_tree()
+	var previous_spawn: Variant = pending_spawn
 	pending_spawn = spawn
-	get_tree().paused = false
+	tree.paused = false
 	Engine.time_scale = 1.0
-	get_tree().change_scene_to_file(scene)
+	var error := tree.change_scene_to_file(scene)
+	if error != OK:
+		pending_spawn = previous_spawn
+		_region_change_pending = false
+		push_error("Nelze načíst scénu %s: %s" % [scene, error_string(error)])
+		return
+	await tree.scene_changed
+	_region_change_pending = false
+	if save_on_arrival:
+		autosave()

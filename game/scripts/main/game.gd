@@ -47,6 +47,8 @@ var master_mode_ui: MasterModeUI
 var pause_menu: PauseMenu
 var windows: Array = []
 var _minimap: Control
+var _quest_scrolls: Control
+const QuestScrolls = preload("res://scripts/ui/quest_scrolls.gd")
 var region_map: GameWindow
 
 
@@ -71,7 +73,8 @@ func _ready() -> void:
 
 	player = Player.new()
 	player.name = "Player"
-	player.position = (GameState.pending_spawn if GameState.pending_spawn != null else world.player_start) + Vector3(0, 0.05, 0)
+	var requested: Vector3 = GameState.pending_spawn if GameState.pending_spawn != null else world.player_start
+	player.position = world.safe_spawn(requested) + Vector3(0, 0.05, 0)
 	root3d.add_child(player)
 	if not GameState.pending_stats.is_empty():
 		player.hp = GameState.pending_stats.hp
@@ -167,8 +170,9 @@ func _ready() -> void:
 		Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-206, 166), Vector2(192, 132))
 		mini.bind(world, player)
 		_minimap = mini
-		for window in windows + [dialog, spell_editor, hack_editor]:
-			window.visibility_changed.connect(func(): mini.visible = not any_window_open())
+		_quest_scrolls = QuestScrolls.new()
+		hud.add_child(_quest_scrolls)
+		Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-344, 308), Vector2(330, 210))
 	if boss:
 		boss.announce.connect(hud.log_message)
 		boss.stunned.connect(func(_s, _r): hud.show_banner("Kouzlo rozbito!", Color("#ffd15c")))
@@ -181,6 +185,18 @@ func _ready() -> void:
 		Tutorial.attach(self)
 	elif region == 1 and scene_file_path.ends_with("village.tscn"):
 		Knowledge.refresh_board()      # nové výzvy při každém návratu do vesnice (DESIGN_ONBOARDING §7)
+	for window in windows + [dialog, spell_editor, hack_editor]:
+		window.visibility_changed.connect(_refresh_hud_windows)
+
+
+func _refresh_hud_windows() -> void:
+	var clear_view := not any_window_open()
+	if is_instance_valid(_minimap):
+		_minimap.visible = clear_view
+	if is_instance_valid(_quest_scrolls):
+		_quest_scrolls.visible = clear_view
+	if is_instance_valid(Tutorial.panel) and Tutorial.game == self:
+		Tutorial.panel.set_scroll_available(clear_view)
 
 
 func _exit_tree() -> void:
@@ -269,8 +285,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		var n := nearest_interactable()
 		if n:
-			n.interact(self)
 			get_viewport().set_input_as_handled()
+			n.interact(self)
 	elif event.is_action_pressed("quest_log"):
 		journal.open()
 	elif event.is_action_pressed("inventory"):

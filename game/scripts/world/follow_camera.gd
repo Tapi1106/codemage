@@ -61,9 +61,10 @@ func _update_transform(delta: float) -> void:
 				goal = goal.lerp(secondary_target.global_position, secondary_weight)
 		_focus = _focus.lerp(goal, clampf(delta * follow_speed, 0.0, 1.0))
 	var yaw := deg_to_rad(yaw_degrees)
-	var pitch := deg_to_rad(pitch_degrees)
+	var pitch := deg_to_rad(Settings.camera_pitch)
 	var focus := _focus + Vector3(0, look_ahead, 0)
-	var offset := (Vector3(sin(yaw), 0.0, cos(yaw)) * cos(pitch) + Vector3.UP * sin(pitch)) * distance
+	var zoom := distance * Settings.camera_distance / 11.0
+	var offset := (Vector3(sin(yaw), 0.0, cos(yaw)) * cos(pitch) + Vector3.UP * sin(pitch)) * zoom
 	global_transform = Transform3D(Basis.looking_at(-offset.normalized(), Vector3.UP), focus + offset)
 	_publish_occlusion()
 

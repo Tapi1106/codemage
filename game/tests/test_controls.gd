@@ -1,6 +1,17 @@
 extends GutTest
 
 
+func test_side_mouse_button_can_cast_without_losing_keyboard() -> void:
+	Controls.apply_keyboard_overrides({"cast_2": -MOUSE_BUTTON_XBUTTON1})
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_XBUTTON1
+	event.pressed = true
+	assert_true(event.is_action_pressed("cast_2"))
+	assert_eq(Controls.conflicting_action("cast_1", -MOUSE_BUTTON_XBUTTON1), "cast_2")
+	assert_eq(Controls.keyboard_keys("cast_2"), [KEY_2])
+	Settings.apply()
+
+
 func test_keyboard_override_keeps_alternatives_and_gamepad() -> void:
 	var saved: Dictionary = Settings.keyboard_overrides
 	Settings.keyboard_overrides = {"move_left": KEY_Z, "interact": KEY_U}

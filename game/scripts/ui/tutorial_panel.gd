@@ -6,6 +6,11 @@ extends Control
 signal help_pressed
 signal continue_pressed
 
+
+func set_scroll_available(available: bool) -> void:
+	_scroll.visible = available and _scroll_expanded
+	_scroll_tab.visible = available
+
 var predict_answered := false
 var _title: Label
 var _text: Label
@@ -17,6 +22,9 @@ var _window: PanelContainer
 var _window_body: VBoxContainer
 var parsons: ParsonsPanel
 var _parsons_result: Label
+var _scroll: PanelContainer
+var _scroll_tab: Button
+var _scroll_expanded := true
 
 
 func _ready() -> void:
@@ -25,10 +33,20 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UiTheme.get_theme()
 	var panel := PanelContainer.new()
+	_scroll = panel
 	panel.name = "AdaPanel"
 	panel.add_theme_stylebox_override("panel", UiTheme.parchment_style())
-	Hud.place(panel, Control.PRESET_TOP_RIGHT, Vector2(-700, 150), Vector2(680, 300))
+	Hud.place(panel, Control.PRESET_TOP_RIGHT, Vector2(-548, 190), Vector2(530, 240))
 	add_child(panel)
+	_scroll_tab = Button.new()
+	_scroll_tab.text = "Sbalit svitek Ady" if Loc.language == "cs" else "Roll up Ada's scroll"
+	Hud.place(_scroll_tab, Control.PRESET_TOP_RIGHT, Vector2(-246, 145), Vector2(228, 40))
+	add_child(_scroll_tab)
+	_scroll_tab.pressed.connect(func():
+		_scroll_expanded = not _scroll_expanded
+		_scroll_tab.text = ("Sbalit svitek Ady" if _scroll_expanded else "Svitek Ady") if Loc.language == "cs" else ("Roll up Ada's scroll" if _scroll_expanded else "Ada's scroll")
+		set_scroll_available(true)
+	)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
@@ -44,7 +62,7 @@ func _ready() -> void:
 	row.add_child(portrait)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.custom_minimum_size = Vector2(520, 0)
+	col.custom_minimum_size = Vector2(350, 0)
 	col.add_theme_constant_override("separation", 6)
 	row.add_child(col)
 	_title = Label.new()
