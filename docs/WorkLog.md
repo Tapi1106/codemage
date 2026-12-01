@@ -173,3 +173,5 @@
 - D-105: animace se v testu krokovala nezávisle na hodinách hry. Úplný GUT na Windows 263 prošlo, jeden test čeká na dostupný nativní sanitizer. [CI](https://github.com/Tapi1106/codemage/actions/runs/46602435773) prošla na Linuxu i Windows.
 
 - D-106: opraven překryv nápovědy a svitku podle snímku z Linuxu. Regresní test zkouší užší plochu a dlouhé popisky přemapovaných kláves.
+
+- D-106: cpplite a cílené GUT 14/14 prošly, rozestup zkontrolován na snímku při 900 × 600. Aktualizace a start balíčku bez grafiky ověřeny na Windows i v Ubuntu 24.04.
