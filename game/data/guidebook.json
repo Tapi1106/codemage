@@ -122,8 +122,8 @@
       {
         "heading_cs": "Arcane · Arkána",
         "heading_en": "Arcane",
-        "text_cs": "Arkánní střela ignoruje štít.",
-        "text_en": "An arcane projectile bypasses shields."
+        "text_cs": "Základní element bez hoření, zpomalení nebo řetězení. Hodí se proti nepřátelům se slabinou na Arkánu.",
+        "text_en": "A basic element without burning, slowing or chaining. Use it against enemies weak to Arcane."
       },
       {
         "heading_cs": "Fire · Oheň",
@@ -171,8 +171,8 @@
       {
         "heading_cs": "Co vlastnosti mění",
         "heading_en": "What each stat does",
-        "text_cs": "Životy (hp) určují, kolik poškození vydržíš. Rychlost (speed) mění tempo pohybu, Magie (magic) přidává kapacitu pro příkazy výbavy, Mana (mana) zvětšuje zásobu many a Regenerace (regen) obnovuje manu rychleji.",
-        "text_en": "Health (hp) determines how much damage you can take. Speed changes movement pace, Magic adds equipment statement capacity, Mana increases your mana pool and Regeneration restores mana faster."
+        "text_cs": "Životy (hp) určují, kolik poškození vydržíš. Rychlost (speed) mění tempo pohybu, Magie (magic) zesiluje účinky kouzel a přidává kapacitu pro příkazy výbavy, Mana (mana) zvětšuje zásobu many a Regenerace (regen) obnovuje manu rychleji.",
+        "text_en": "Health (hp) determines how much damage you can take. Speed changes movement pace, Magic strengthens spell effects and adds equipment statement capacity, Mana increases your mana pool and Regeneration restores mana faster."
       },
       {
         "heading_cs": "Statistiky v C++",
