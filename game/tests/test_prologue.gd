@@ -257,3 +257,14 @@ func test_save_and_resume_mid_prologue() -> void:
 	assert_true(GameState.load_data(2))
 	assert_eq(GameState.tutorial_step, 5)
 	Tutorial.panel._hide_window()
+
+
+func test_wrapped_shortcuts_fit_above_ada_scroll() -> void:
+	await _start_prologue()
+	var hint: Label = game.hud._hint
+	var tab: Button = Tutorial.panel._scroll_tab
+	hint.size.x = 590.0
+	hint.text = "Tab grimoár  Plus/Mouse 4/Mouse 5/Page Down kouzla  Shift úskok  F hack  ·  Myš pohled · Ctrl kurzor"
+	await wait_process_frames(2)
+	assert_gt(hint.get_line_count(), 1)
+	assert_lt(hint.get_global_rect().end.y, tab.get_global_rect().position.y)

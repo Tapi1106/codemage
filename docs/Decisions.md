@@ -734,3 +734,7 @@ PLAN §3 přepsán.
 - Myš mění jen azimut a kamera zapisuje transformaci a informace pro shader nejvýše jednou za snímek. Sklon se mění v nastavení.
 - Výchozí předvolba Vyvážená kreslí 3D v měřítku 0,85 bez MSAA a bez záře. Výkon používá měřítko 0,65 a vypíná také dynamické stíny. Vysoká používá plné rozlišení, 4× MSAA, stíny a záři. Rozhraní má stále nativní rozlišení.
 - Svitek Ady a aktivní questy používají stejnou animaci maskovaného pergamenu s pohyblivým válečkem. Sousední svitky se posouvají podle odkryté výšky.
+
+## D-106 – Odstup nápovědy od svitku Ady · 2026-12-01 · přijato
+
+- V prologu je nápověda výš a může využít větší šířku, aby se vešly přemapované klávesy. Výška popisku se přizpůsobí po zalomení textu.

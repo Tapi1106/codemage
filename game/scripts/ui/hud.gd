@@ -104,12 +104,14 @@ func _ready() -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint)
 	Controls.keyboard_changed.connect(_refresh_shortcuts)
-	_refresh_shortcuts()
 	var fit_hint := func():
-		var width := minf(900.0, get_viewport_rect().size.x - 28.0)
-		place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, 108), Vector2(width, 26))
+		var width := clampf(get_viewport_rect().size.x - 28.0, 1.0, 900.0 if map_available else 1040.0)
+		var top := 108.0 if map_available else 52.0
+		place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, top), Vector2(width, 26))
 	resized.connect(fit_hint)
 	fit_hint.call()
+	_hint.minimum_size_changed.connect(func(): _hint.size.y = _hint.get_minimum_size().y)
+	_refresh_shortcuts()
 	GameState.grimoire_changed.connect(func(_s): _refresh_slots())
 	_refresh_slots()
 
@@ -124,7 +126,7 @@ func _keyboard_hint() -> String:
 	var spell_keys: PackedStringArray = []
 	for i in range(1, 5):
 		spell_keys.append(Controls.key_caption("cast_%d" % i))
-	var labels := "%s grimoár  %s kouzla  %s úskok  %s hack  ·  Myš pohled · drž Ctrl pro kurzor" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s hack  ·  Mouse look · hold Ctrl for cursor"
+	var labels := "%s grimoár  %s kouzla  %s úskok  %s hack  ·  Myš pohled · Ctrl kurzor" if Loc.language == "cs" else "%s grimoire  %s spells  %s dash  %s hack  ·  Mouse look · Ctrl cursor"
 	var hint := labels % [Controls.key_caption("open_editor"), "/".join(spell_keys), Controls.key_caption("dash"),
 		Controls.key_caption("hack")]
 	if map_available:

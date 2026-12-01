@@ -171,3 +171,5 @@
 - D-105: ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.2 a spuštění exportu bez grafiky na Windows a Ubuntu 24.04.
 
 - D-105: animace se v testu krokovala nezávisle na hodinách hry. Úplný GUT na Windows 263 prošlo, jeden test čeká na dostupný nativní sanitizer. [CI](https://github.com/Tapi1106/codemage/actions/runs/46602435773) prošla na Linuxu i Windows.
+
+- D-106: opraven překryv nápovědy a svitku podle snímku z Linuxu. Regresní test zkouší užší plochu a dlouhé popisky přemapovaných kláves.

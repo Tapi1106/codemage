@@ -121,3 +121,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-105:** Myš otáčí kamerou pouze vodorovně, sklon zůstává nastavitelný v menu. Grafické předvolby odlehčují vykreslení a svitky Ady i aktivních úkolů se animovaně rolují.
 
 - Verze [v0.1.3-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.3-playtest) obsahuje pevný sklon pohledu, grafické předvolby a animované svitky.
+
+- **D-106:** Nápověda prologu je výš v pravém horním rohu a má odstup od svitku Ady i při zalomení zkratek.
