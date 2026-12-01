@@ -199,3 +199,5 @@
 - D-111: cpplite a cílené GUT 12/12 prošly. Ve vesnici vykresleny dvě trasy, ověřen detail terénu, výběr pro minimapu, popisek Stařešiny i průchod k aréně Strážce Typů.
 
 - D-111: ověřeny SHA-256 čtyř souborů vydání, aktualizace z v0.1.7 a start balíčků bez grafiky na Windows a Ubuntu 24.04.
+
+- D-111: úplný GUT na Windows 271 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI](https://github.com/Tapi1106/codemage/actions/runs/46644694954) prošla na Linuxu i Windows.
