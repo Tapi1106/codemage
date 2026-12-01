@@ -92,8 +92,12 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	while arena.boss.is_alive() and rounds < 20:
 		var p = arena.boss.cast_spell("r1_tlak")
 		arena.hack_system.start(p)
-		arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("int stit = 3;", "int stit = 101;"))
+		arena.hack_editor.code_panel.set_code(arena.hack_editor.code_panel.get_code().replace("s.target = t;", "s.target = strazce;"))
 		arena.hack_editor.submit()
+		for i in 60:
+			if not is_instance_valid(p):
+				break
+			await wait_physics_frames(1)
 		if arena.boss.is_alive():
 			arena.boss.take_hit(30, 1, arena.player)
 		await wait_seconds(0.2)

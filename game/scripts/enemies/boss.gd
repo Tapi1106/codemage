@@ -23,6 +23,7 @@ signal shield_restored
 ]
 
 var hp := 240
+var hold := false   ## boss čeká (např. dokud hráč čte návod k souboji) – nesesílá
 var is_boss := true
 var weakness := -1
 var target: Node3D
@@ -96,6 +97,8 @@ func _physics_process(delta: float) -> void:
 			_end_stun()
 		return
 	sprite.modulate = Color.WHITE
+	if hold:
+		return
 	_cast_timer -= delta
 	if _cast_timer <= 0.0 and target and not target.is_dead:
 		var phase := current_phase()
@@ -113,15 +116,27 @@ func cast_spell(spell_id: String) -> BossProjectile:
 	p.resolved.connect(_on_projectile_resolved)
 	sprite.play("attack_down")
 	if p.is_charging():
-		announce.emit("%s nabíjí „%s“! Hackni náboj nebo uhni po výstřelu." % [display_name, p.def.display_name()], "warning")
+		announce.emit("%s nabíjí „%s“! Hackni náboj (F) – odraz chce dvě úpravy – nebo po výstřelu uhni." % [display_name, p.def.display_name()], "warning")
 		return p
-	announce.emit("%s sesílá „%s“ – stiskni F a rozbij ho!" % [display_name, _defs[spell_id].display_name()], "warning")
+	var verb := "odraž ho zpět" if stuns_only_on_reflect() else "rozbij ho"
+	announce.emit("%s sesílá „%s“ – stiskni F a %s!" % [display_name, _defs[spell_id].display_name(), verb], "warning")
 	return p
 
 
+## Omráčí ho jen odražené kouzlo? (Strážce Typů: rozbité kouzlo se jen zruší, Typový štít drží.)
+func stuns_only_on_reflect() -> bool:
+	return bool(Balance.boss.get(boss_id, {}).get("stun_only_on_reflect", false))
+
+
 ## Hráč kouzlo rozbil → omráčení (efekt, zvuk, nápis), mezitím je boss zranitelný.
+## U bossů se stun_only_on_reflect se kouzlo jen zruší – omráčí je až odraz.
 func on_spell_broken(reason: String) -> void:
 	if _dead:
+		return
+	if stuns_only_on_reflect():
+		Audio.play_sfx("shatter")
+		Fx.burst(get_parent(), global_position + Vector3(0, 1.6, 0), 6, 24)
+		announce.emit("Kouzlo zrušeno (%s) – tebe nezraní, ale Typový štít drží. Omráčíš ho jen odrazem: s.target = strazce." % reason, "info")
 		return
 	var cfg: Dictionary = Balance.boss
 	_stun = float(cfg.stun_seconds)
@@ -171,6 +186,23 @@ func _on_projectile_resolved(p: BossProjectile, outcome: String) -> void:
 		"miss": announce.emit("Kouzlo minulo!", "info")
 
 
+## Hráč kouzlo hackem odrazil (s.target = sesílatel) a zasáhlo bosse: plné poškození mimo štít + omráčení.
+func on_spell_reflected(amount: int, _element: int) -> void:
+	if _dead:
+		return
+	_stun = float(Balance.boss.stun_seconds)
+	hp = maxi(0, hp - amount)
+	health_changed.emit(hp, max_hp)
+	Audio.play_sfx("shatter")
+	Fx.burst(get_parent(), global_position + Vector3(0, 1.6, 0), 6, 60)
+	_start_stun_fx()
+	sprite.play("hit_down")
+	announce.emit("Odraz! Vlastní kouzlo Strážci ubralo %d HP a omráčilo ho – teď útoč naplno!" % amount, "print")
+	stunned.emit(_stun, "odraz")
+	if hp <= 0:
+		_die()
+
+
 ## Typový štít Strážce tlumí zásahy. Rozbití kouzla ho dočasně vypne.
 func take_hit(amount: int, _element: int, _source: Node) -> int:
 	if _dead:
@@ -184,7 +216,7 @@ func take_hit(amount: int, _element: int, _source: Node) -> int:
 			return 0
 	var dmg := maxi(1, roundi(amount * multiplier)) if amount > 0 else 0
 	if _stun <= 0.0:
-		announce.emit("Typový štít ztlumil zásah. Poškození %d. Rozbij kouzlo bosse a udeř naplno!" % dmg, "info")
+		announce.emit("Typový štít ztlumil zásah. Poškození %d. Odraž jeho kouzlo zpět (F) – omráčí ho a pak udeř naplno!" % dmg, "info")
 	elif dmg > 0:
 		announce.emit("Zásah! Poškození %d." % dmg, "print")
 	hp = maxi(0, hp - dmg)

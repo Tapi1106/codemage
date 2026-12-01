@@ -169,3 +169,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Obrazový inventář a samostatný editor výstroje jsou ve verzi [v0.1.14-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.14-playtest).
 
 - **D-118:** lišta bosse ukazuje HP v procentech. Strážcův štít část zásahu propustí. Tlak a Přesná rána letí rovně, Obr hráče sleduje a Dvojitý náboj vyžaduje dvě změny. Po smrti lze obnovit oblast u vstupu. Přechody branami ukládají po načtení cíle, ruční sloty zůstávají v pauze.
+- **D-119:** Strážce Typů omráčí jen odražené kouzlo (`s.target = strazce`), rozbité se jen zruší; návod k souboji při prvním vstupu do arény. GUT 290/290.

@@ -14,6 +14,7 @@
     "charge_seconds": 2.4,
     "hack_range": 14
   },
-  "hint": "Každá větev napájí střelu zvlášť. Uprav oba dělitele tak, aby 240 děleno každým z nich dalo v celočíselném dělení nulu.",
-  "codex": "integer_division"
+  "hint": "Přetížený náboj (víc než 40) se neodrazí. Na odraz potřebuješ dvě úpravy: s.target = strazce a jeden dělitel větší, aby 240/levy + 240/pravy bylo nejvýš 40. Jen zrušení: oba dělitele větší než 240.",
+  "codex": "integer_division",
+  "reflectable": true
 }

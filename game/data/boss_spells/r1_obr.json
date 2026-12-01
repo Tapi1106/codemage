@@ -1,7 +1,18 @@
 {
-  "id": "r1_obr", "name": "Obr", "source": "r1_obr.cpp", "entry": "obr", "phase": 1,
-  "time_limit": 20, "hack_points": 3,
-  "projectile": {"homing": true, "speed": 2.6, "element": 1, "scale": 2.2},
-  "hint": "int unese nejvýš 2147483647. Obr je jen kousek pod hranou – co když k němu přidáš víc, než se vejde? V C++ je přetečení signed int nedefinované chování a kouzlo se rozbije.",
-  "codex": "overflow"
+  "id": "r1_obr",
+  "name": "Obr",
+  "source": "r1_obr.cpp",
+  "entry": "obr",
+  "phase": 1,
+  "time_limit": 20,
+  "hack_points": 3,
+  "projectile": {
+    "homing": true,
+    "speed": 2.6,
+    "element": 1,
+    "scale": 2.2
+  },
+  "hint": "Odraz (omráčí Strážce): s.target = strazce. Jen zrušení: obr + rana je na hraně intu – co se stane, když přeteče?",
+  "codex": "overflow",
+  "reflectable": true
 }

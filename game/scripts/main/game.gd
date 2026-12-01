@@ -38,6 +38,7 @@ var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 var death_screen: GameWindow
+var guardian_guide: GameWindow   ## návod k prvnímu bossovi (jen při prvním příchodu)
 var dialog: DialogBox
 var quest_editor: QuestEditor
 var journal: Journal
@@ -211,12 +212,14 @@ func _ready() -> void:
 		fit_scrolls.call()
 	if boss:
 		boss.announce.connect(hud.log_message)
-		boss.stunned.connect(func(_s, _r): hud.show_banner("Kouzlo rozbito!", Color("#ffd15c")))
+		boss.stunned.connect(func(_s, r): hud.show_banner("Odraženo!" if r == "odraz" else "Kouzlo rozbito!", Color("#ffd15c")))
 		camera.secondary_target = boss
 		camera.secondary_weight = 0.68
 		camera.distance = 15.0
 		_build_boss_bar()
 		boss.defeated.connect(_on_boss_defeated)
+		if boss.boss_id == "type_guardian" and not GameState.flags.has("guardian_guide_seen"):
+			_show_guardian_guide()
 	if tutorial != "":
 		Tutorial.attach(self)
 		if Tutorial.panel and Tutorial.game == self:
@@ -302,6 +305,52 @@ func _build_windows() -> void:
 	Codex.open_requested.connect(_open_codex)
 	GameState.level_up.connect(_on_level_up)
 	player.caster.cast_result.connect(_on_cast_result)
+
+
+## Návod k prvnímu bossovi (při prvním příchodu do arény): štít, hack, odraz a omráčení. Boss mezitím čeká.
+## Stejný text je v Příručce (Boj s bossy).
+func _show_guardian_guide() -> void:
+	var cs := Loc.language == "cs"
+	var w := GameWindow.new("Jak porazit Strážce Typů" if cs else "How to beat the Type Guardian", "book", Vector2(900, 560))
+	w.name = "GuardianGuide"
+	w.pauses = false
+	var lines := [
+		"[b]Typový štít.[/b] Tvoje kouzla Strážci ubírají jen 20 % poškození – štít je tlumí.",
+		"[b]Hack (F).[/b] Když na tebe Strážce sešle kouzlo, stiskni F. Čas se zpomalí a otevře se jeho kód. Měnit smíš jen řádky s [EDIT] a jen tolik změn, kolik máš Hack Points.",
+		"[b]Zrušení.[/b] Když kouzlo rozbiješ (poškození 0, dělení nulou, přetečení intu, s.hit = false), jen se zruší: tebe nezraní, ale štít drží dál.",
+		"[b]Odraz = omráčení.[/b] Změň [code]s.target = t;[/code] na [code]s.target = strazce;[/code]. Kouzlo se otočí, zasáhne Strážce svou vlastní silou a na 3,5 s ho omráčí. Teď útoč naplno – štít nefunguje.",
+		"[b]Dvojitý náboj.[/b] Strážce ho chvíli nabíjí (svítící prstence). Přetížený náboj se neodrazí – nejdřív zvětši jeden dělitel, aby síla byla nejvýš 40, a pak ho odraž. Jinak po výstřelu uhni do strany.",
+		"[b]Pohyb.[/b] Tlak a Přesná rána letí rovně – dá se jim uhnout. Obr tě pronásleduje.",
+	] if cs else [
+		"[b]Type Shield.[/b] Your spells deal only 20 % damage to the Guardian – the shield dampens them.",
+		"[b]Hack (F).[/b] When the Guardian casts at you, press F. Time slows and his code opens. You may change only [EDIT] lines and only as many changes as your Hack Points allow.",
+		"[b]Cancel.[/b] Breaking the spell (0 damage, division by zero, int overflow, s.hit = false) only cancels it: it won't hurt you, but the shield holds.",
+		"[b]Reflect = stun.[/b] Change [code]s.target = t;[/code] to [code]s.target = strazce;[/code]. The spell turns back, hits the Guardian with its own power and stuns him for 3.5 s. Attack at full power now – the shield is down.",
+		"[b]Twin Charge.[/b] He winds it up (glowing rings). An overloaded charge won't reflect – first raise one divisor so the power is 40 or less, then reflect it. Otherwise dodge sideways after it fires.",
+		"[b]Movement.[/b] Pressure and Precise Strike fly straight – dodge them. Giant follows you.",
+	]
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = true
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	text.add_theme_color_override("default_color", w.ink())
+	text.text = "\n\n".join(PackedStringArray(lines))
+	w.body.add_child(text)
+	var ok := Button.new()
+	ok.text = "Rozumím, do boje!" if cs else "Got it, let's fight!"
+	ok.pressed.connect(w.close)
+	w.body.add_child(ok)
+	boss.hold = true
+	w.visibility_changed.connect(func():
+		if not w.visible:
+			boss.hold = false
+			if not GameState.flags.has("guardian_guide_seen"):
+				GameState.flags.append("guardian_guide_seen"))
+	ui.add_child(w)
+	windows.append(w)
+	guardian_guide = w
+	w.open.call_deferred()
 
 
 func _build_death_screen() -> void:

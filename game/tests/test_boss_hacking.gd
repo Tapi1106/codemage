@@ -1,6 +1,7 @@
 extends GutTest
-## Strážce Typů (DESIGN 5 + D-025): kouzla tlak / obr / přesná rána. Rozbité kouzlo (poškození ≤ 0,
-## přetečení / dělení nulou, minutí) bosse omráčí a hráč pak útočí plnou silou.
+## Strážce Typů (DESIGN 5 + D-025, D-119): kouzla tlak / obr / přesná rána / dvojitý náboj. Rozbité kouzlo
+## (poškození ≤ 0, přetečení / dělení nulou, minutí) se jen zruší; omráčí ho až odražené kouzlo
+## (s.target = strazce), které mu ubere svou sílu. Během omráčení hráč útočí plnou silou.
 
 const Arena := preload("res://scenes/main/boss_r1.tscn")
 
@@ -19,6 +20,8 @@ func before_each() -> void:
 	boss = game.boss
 	player = game.player
 	boss.set_physics_process(false)    # boss sesílá jen na pokyn testu
+	if game.guardian_guide:
+		game.guardian_guide.close()     # návod při prvním příchodu – testy ho zavřou
 
 
 func after_each() -> void:
@@ -78,13 +81,31 @@ func test_hack_slows_time_and_restores_it() -> void:
 	assert_almost_eq(Engine.time_scale, 1.0, 0.001)
 
 
-func test_integer_division_to_zero_breaks_spell_and_stuns() -> void:
+func test_integer_division_to_zero_cancels_spell_without_stun() -> void:
 	var p := _cast("r1_tlak")
 	var r := _hack(p, "int stit = 3;", "int stit = 200;")
 	assert_eq(r.outcome, "broken", "100 / 200 = 0 → poškození 0")
-	assert_true(boss.is_stunned())
-	assert_eq(game.hud.banner_text(), "Kouzlo rozbito!")
+	assert_false(boss.is_stunned(), "rozbité kouzlo se jen zruší, štít drží")
+	assert_eq(boss.hp, boss.max_hp)
 	await wait_seconds(1.0)
+	assert_eq(player.hp, player.max_hp)
+
+
+func _await_resolved(p: BossProjectile) -> void:
+	for i in 120:
+		if not is_instance_valid(p):
+			return
+		await wait_physics_frames(1)
+
+
+func test_reflected_spell_hits_guardian_and_stuns() -> void:
+	var p := _cast("r1_tlak")
+	var r := _hack(p, "s.target = t;", "s.target = strazce;")
+	assert_eq(r.outcome, "reflected", "jediná změna: cíl = sesílatel")
+	await _await_resolved(p)
+	assert_true(boss.is_stunned(), "odraz omráčí")
+	assert_eq(boss.hp, boss.max_hp - 33, "vlastní kouzlo mu ubere svou sílu (100 / 3) mimo štít")
+	assert_eq(game.hud.banner_text(), "Odraženo!")
 	assert_eq(player.hp, player.max_hp)
 
 
@@ -93,7 +114,7 @@ func test_division_by_zero_breaks_spell() -> void:
 	var r := _hack(p, "int stit = 3;", "int stit = 0;")
 	assert_eq(r.outcome, "broken")
 	assert_eq(r.reason, "division_by_zero")
-	assert_true(boss.is_stunned())
+	assert_false(boss.is_stunned())
 
 
 func test_overflow_is_undefined_behaviour_and_breaks_spell() -> void:
@@ -102,7 +123,7 @@ func test_overflow_is_undefined_behaviour_and_breaks_spell() -> void:
 	assert_eq(r.outcome, "broken")
 	assert_eq(r.reason, "overflow", "přetečení signed int = UB → běhová chyba")
 	assert_string_contains(str(r.message), "Přetečení")
-	assert_true(boss.is_stunned())
+	assert_false(boss.is_stunned())
 
 
 func test_obr_small_change_still_hits() -> void:
@@ -112,16 +133,18 @@ func test_obr_small_change_still_hits() -> void:
 	assert_false(boss.is_stunned())
 
 
-func test_bool_condition_makes_spell_miss_and_stuns() -> void:
+func test_bool_condition_makes_spell_miss_without_stun() -> void:
 	var p := _cast("r1_presnost")
 	var r := _hack(p, "s.hit = vzdalenost < 5;", "s.hit = vzdalenost > 5;")
 	assert_eq(r.outcome, "broken")
-	assert_true(boss.is_stunned())
+	assert_false(boss.is_stunned())
 
 
 func test_stunned_boss_takes_player_damage_then_recovers() -> void:
 	var p := _cast("r1_tlak")
-	_hack(p, "int stit = 3;", "int stit = 200;")
+	_hack(p, "s.target = t;", "s.target = strazce;")
+	await _await_resolved(p)
+	assert_true(boss.is_stunned())
 	var hp_before := boss.hp
 	assert_eq(boss.take_hit(20, 1, player), 20)
 	assert_eq(boss.hp, hp_before - 20)
@@ -134,8 +157,8 @@ func test_stunned_boss_takes_player_damage_then_recovers() -> void:
 
 func test_editing_locked_line_is_rejected() -> void:
 	var p := _cast("r1_tlak")
-	var r := _hack(p, "s.target = t;", "s.target = t; ")
-	assert_eq(r.outcome, "locked_violation")
+	var r := _hack(p, "s.element = Element::Earth;", "s.element = Element::Ice;")
+	assert_eq(r.outcome, "locked_violation", "element je zamčený řádek")
 
 
 func test_too_many_hack_points_is_rejected() -> void:
@@ -157,23 +180,21 @@ func test_timeout_keeps_original_spell() -> void:
 	assert_almost_eq(Engine.time_scale, 1.0, 0.001)
 
 
-func test_boss_defeated_by_breaking_spells_and_hitting_while_stunned() -> void:
+func test_boss_defeated_by_reflecting_spells_and_hitting_while_stunned() -> void:
 	for i in 6:
 		boss.take_hit(40, 1, player)
 	assert_eq(boss.hp, boss.max_hp - 48, "štít tlumí běžné zásahy")
 	var rounds := 0
 	while boss.is_alive() and rounds < 20:
 		var p := _cast(["r1_tlak", "r1_obr", "r1_presnost"][rounds % 3])
-		match rounds % 3:
-			0: _hack(p, "int stit = 3;", "int stit = 200;")
-			1: _hack(p, "int rana = 25;", "int rana = 99;")
-			2: _hack(p, "s.hit = vzdalenost < 5;", "s.hit = vzdalenost > 5;")
+		_hack(p, "s.target = t;", "s.target = strazce;")
+		await _await_resolved(p)
 		if boss.is_alive():
 			assert_true(boss.is_stunned())
 			boss.take_hit(30, 1, player)
 		await wait_seconds(0.2)
 		rounds += 1
-	assert_false(boss.is_alive(), "boss poražen po %d rozbitých kouzlech" % rounds)
+	assert_false(boss.is_alive(), "boss poražen po %d odražených kouzlech" % rounds)
 
 
 func test_boss_bar_is_in_hud_top_and_camera_frames_boss() -> void:
@@ -218,7 +239,43 @@ func test_charge_is_hackable_and_needs_both_divisors() -> void:
 	game.hack_system.start(p)
 	game.hack_editor.code_panel.set_code(both)
 	assert_eq(game.hack_editor.submit().outcome, "broken")
+	assert_false(boss.is_stunned(), "zneškodněný náboj se jen zruší")
+
+
+func test_charge_reflects_only_when_weakened() -> void:
+	var p := _cast("r1_naboj")
+	var reflect_only := p.code.replace("s.target = t;               // [EDIT]", "s.target = strazce;         // [EDIT]")
+	var host := func(_name, _args): return null
+	var r1 := p.def.evaluate(reflect_only, Entities.id_of(player), host, Entities.id_of(boss))
+	assert_eq(int(r1.spell.target), Entities.id_of(player), "přetížený náboj (44) se neodrazí")
+	var weakened := reflect_only.replace("levy = 10", "levy = 12")
+	var r2 := p.def.evaluate(weakened, Entities.id_of(player), host, Entities.id_of(boss))
+	assert_eq(int(r2.spell.damage), 40)
+	assert_eq(int(r2.spell.target), Entities.id_of(boss))
+	game.hack_system.start(p)
+	game.hack_editor.code_panel.set_code(weakened)
+	assert_eq(game.hack_editor.submit().outcome, "reflected", "dvě úpravy = odraz")
+	await wait_seconds(float(p.def.meta.projectile.charge_seconds) + 0.5)
 	assert_true(boss.is_stunned())
+	assert_eq(boss.hp, boss.max_hp - 40)
+	assert_eq(player.hp, player.max_hp)
+
+
+func test_guide_shows_on_first_arrival_and_boss_waits() -> void:
+	GameState.reset()
+	var g = Arena.instantiate()
+	add_child_autofree(g)
+	await wait_physics_frames(2)
+	assert_not_null(g.guardian_guide)
+	assert_true(g.guardian_guide.visible, "návod při prvním příchodu")
+	assert_true(g.boss.hold, "boss čeká, než si hráč návod přečte")
+	g.guardian_guide.close()
+	assert_false(g.boss.hold)
+	assert_true(GameState.flags.has("guardian_guide_seen"))
+	var again = Arena.instantiate()
+	add_child_autofree(again)
+	await wait_physics_frames(2)
+	assert_null(again.guardian_guide, "podruhé se návod neukáže")
 
 
 func test_death_screen_keeps_game_paused_until_a_choice() -> void:

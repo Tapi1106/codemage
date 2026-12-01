@@ -98,7 +98,7 @@ func _evaluate() -> Dictionary:
 			"Target.isBoss": return n != null and n.get("is_boss") == true
 			"print": return null
 		return null
-	var r := def.evaluate(code, Entities.id_of(player), host)
+	var r := def.evaluate(code, Entities.id_of(player), host, Entities.id_of(boss))
 	if r.ok:
 		spell = r.spell
 	return r
@@ -134,6 +134,9 @@ func apply_hack(new_code: String) -> Dictionary:
 	if why != "":
 		_break(why)
 		return {"outcome": "broken", "reason": why, "message": why}
+	if target_node() == boss:
+		aura.modulate = Color("#7ad3f5")
+		return {"outcome": "reflected", "spell": spell}
 	return {"outcome": "applied", "spell": spell}
 
 
@@ -239,7 +242,10 @@ func _land(node: Node3D) -> void:
 	Fx.burst(get_parent(), global_position, Fx.vis(element), 30)
 	if node == player and node is Player and node.can_take_damage():
 		dmg = Equipment.filter_boss_spell(node, spell)
-	if node != boss and node.has_method("take_damage"):
+	if node == boss and boss.has_method("on_spell_reflected"):
+		outcome = "reflected"
+		boss.on_spell_reflected(maxi(0, dmg), element)   # odražené kouzlo zasáhne sesílatele a omráčí ho
+	elif node != boss and node.has_method("take_damage"):
 		node.take_damage(maxi(0, dmg), element, boss)
 	resolved.emit(self, outcome)
 	queue_free()

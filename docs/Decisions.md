@@ -805,3 +805,11 @@ PLAN §3 přepsán.
 - Typový štít Strážce propustí 20 % zásahu, nejméně jeden bod u kladného poškození. Rozbité kouzlo štít dočasně vypne. Lišta ve všech arénách ukazuje procenta HP a stav omráčení. Zásah se číselně vypisuje do HUDu.
 - U Strážce má Tlak a Přesná rána jednorázově zvolený směr, Obr zůstává naváděný. Dvojitý náboj se nabíjí 2,4 s s animovanými prstenci a pak vypálí přímou střelu. Hack nabízí dva dělitele a 14 sekund před úpravou obtížností. Obě větve musí přestat přidávat poškození. Výchozí chování střel ostatních bossů zachovává navádění.
 - Smrt pozastaví hru a nabídne obnovu aktuální oblasti od příchozího bodu s plným HP a manou. Obnoví se stav souboje, dosavadní postup postavy zůstane. Brány a přeskočení prologu ukládají po příchodu. Ruční pozice jsou oddělené od autosavu.
+
+## D-119 – Strážce Typů: omráčení jen odrazem, návod k souboji · 2026-12-01 · přijato
+- Na přání Daniela: rozbité kouzlo Strážce (poškození 0, běhová chyba, minutí) se jen zruší – hráče nezraní, ale Typový štít drží. Omráčí ho jen odraz: kouzla Strážce mají druhý parametr `Target& strazce` a editovatelný řádek `s.target = t;`. Odražené kouzlo se vrátí, ubere Strážci svou sílu mimo štít a omráčí ho na 3,5 s. Ostatní bossové se chovají jako dřív (omráčení po rozbitém kouzle).
+- Dvojitý náboj: přetížený náboj (víc než 40) se neodrazí – odraz chce dvě úpravy (cíl + jeden dělitel). Zneškodnění obou dělitelů ho jen zruší.
+- Nové: `BossSpellDef.meta.reflectable` (druhý argument = id sesílatele), výsledek hacku `reflected`, `Boss.on_spell_reflected`, `Balance.boss.type_guardian.stun_only_on_reflect`, `Boss.hold` (boss nesesílá). Simulace vyvážení počítá odhad poškození odrazem 25.
+- Návod „Jak porazit Strážce Typů“ se ukáže při prvním příchodu do arény (příznak `guardian_guide_seen`), Strážce do zavření čeká. Stejný text je v Příručce, dialogu starosty, zadání zkoušky a nápovědách hacku.
+- Rozhodnuto bez Daniela – ke kontrole: odraz dává plné poškození kouzla (Tlak 33, Obr 25, Přesná rána 18, náboj 40); omráčení 3,5 s jako dřív.
+

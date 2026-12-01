@@ -71,7 +71,7 @@ func finish(code: String, reason: String) -> Dictionary:
 			result.message = "Moc úprav (%d/%d Hack Points)." % [def.hack_points_used(code), Settings.hack_points(int(def.meta.hack_points))]
 		else:
 			result.merge(p.apply_hack(code), true)
-			Audio.play_sfx("hack_ok" if result.outcome in ["applied", "broken"] else "error")
+			Audio.play_sfx("hack_ok" if result.outcome in ["applied", "broken", "reflected"] else "error")
 	else:
 		result.message = "Čas vypršel – kouzlo letí v původní podobě." if reason == "timeout" else "Hack zrušen."
 	if result.outcome in ["locked_violation", "too_many_points", "compile_error"] or reason != "submit":

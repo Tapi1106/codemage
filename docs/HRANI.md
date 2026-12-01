@@ -128,6 +128,12 @@ Klávesa **I** otevře brašnu. Nasazená výstroj je kolem postavy, volné pře
 
 ### Boj se Strážcem a oživení
 
-Lišta ukazuje procenta HP bosse. Typový štít Strážce tlumí zásahy. Po úspěšném rozbití kouzla můžeš chvíli útočit naplno. Tlak a Přesná rána mají pevný směr, Obr se navádí. Dvojitý náboj poznáš podle prstenců. Během nabíjení ho můžeš hacknout nebo po výstřelu uskočit stranou.
+Lišta ukazuje procenta HP bosse. Typový štít Strážce propustí jen 20 % tvého poškození. Když na tebe sešle kouzlo, stiskni **F** a uprav jeho kód:
+
+- **Zrušení** – rozbité kouzlo (poškození 0, dělení nulou, přetečení intu, `s.hit = false`) tě nezraní, ale štít drží dál.
+- **Odraz** – změň `s.target = t;` na `s.target = strazce;`. Kouzlo se vrátí, ubere Strážci svou sílu a na 3,5 s ho omráčí. Teď útoč naplno.
+- **Dvojitý náboj** poznáš podle svítících prstenců. Odrazí se, jen když ho zároveň oslabíš na nejvýš 40 (dvě úpravy). Jinak po výstřelu uskoč stranou.
+
+Tlak a Přesná rána letí rovně, Obr se navádí. Při prvním vstupu do arény se ukáže krátký návod a Strážce počká, než ho zavřeš. Stejný návod je v Příručce v kapitole Boj s bossy.
 
 Po smrti zvol **Oživit se**. Vrátíš se ke vstupu do aktuální oblasti s plným zdravím a manou. Průchod branou automaticky uloží pozici v cíli. Pro ruční uložení otevři pauzu a vyber jednu ze tří pozic.

@@ -245,3 +245,4 @@
 - D-118: cpplite a cílené GUT 25/25 prošly. Pokryty přímá a naváděná střela, obě větve hacku a zásah nezměněného náboje po nabití.
 
 - D-118: při ověření exportu opraven odložený přepočet HUDu při výměně scény. Opakované oživení a přechod branou poté prošly bez chyby.
+- D-119 (Claude): Strážce Typů – omráčení jen odraženým kouzlem (`s.target = strazce`), rozbité kouzlo se jen zruší, náboj se odrazí jen oslabený; návod při prvním vstupu do arény. GUT 290/290.

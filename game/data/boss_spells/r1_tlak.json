@@ -1,7 +1,18 @@
 {
-  "id": "r1_tlak", "name": "Tlak", "source": "r1_tlak.cpp", "entry": "tlak", "phase": 1,
-  "time_limit": 20, "hack_points": 3,
-  "projectile": {"homing": false, "speed": 3.0, "element": 4, "scale": 1.8},
-  "hint": "Poškození = 100 / stit. Celé číslo děleno celým číslem dá celé číslo – co když je dělitel větší než 100?",
-  "codex": "integer_division"
+  "id": "r1_tlak",
+  "name": "Tlak",
+  "source": "r1_tlak.cpp",
+  "entry": "tlak",
+  "phase": 1,
+  "time_limit": 20,
+  "hack_points": 3,
+  "projectile": {
+    "homing": false,
+    "speed": 3.0,
+    "element": 4,
+    "scale": 1.8
+  },
+  "hint": "Odraz (omráčí Strážce): s.target = strazce. Jen zrušení: poškození 100 / stit – co když je dělitel větší než 100? (celočíselné dělení)",
+  "codex": "integer_division",
+  "reflectable": true
 }

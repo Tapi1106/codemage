@@ -42,8 +42,8 @@
     {
       "id": "ready",
       "if": "quest_ready:r1_main",
-      "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít tlumí zásahy. Rozbij mu kouzlo (F), ať na chvíli můžeš udeřit naplno.",
-      "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. His shield softens hits. Break one of his spells (F) to strike at full power.",
+      "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít tlumí zásahy. Pamatuješ na cvičný hack? Odraž mu kouzlo zpátky (F, s.target = strazce) – to ho omráčí a pak můžeš udeřit naplno.",
+      "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. His shield softens hits. Remember the practice hack? Reflect his spell back (F, s.target = strazce) – it stuns him, then strike at full power.",
       "choices": [
         {
           "cs": "Vyrazím.",

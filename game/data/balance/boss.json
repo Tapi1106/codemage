@@ -1,18 +1,19 @@
 {
-  "_comment": "Bossové: omráčení po rozbitém kouzle (DESIGN 2 + potvrzení uživatele).",
+  "_comment": "Bossové: omráčení po rozbitém kouzle (DESIGN 2). Strážce Typů: omráčí ho jen odražené kouzlo (stun_only_on_reflect), rozbité se jen zruší.",
   "stun_seconds": 3.5,
   "stunned_damage_multiplier": 1.0,
   "broken_spell_damage": 10,
   "cast_interval": 4.0,
   "type_guardian": {
     "hp": 240,
-    "shield_damage_multiplier": 0.20,
+    "shield_damage_multiplier": 0.2,
     "spells": [
       "r1_tlak",
       "r1_obr",
       "r1_presnost",
       "r1_naboj"
-    ]
+    ],
+    "stun_only_on_reflect": true
   },
   "simulation": {
     "max_kill_seconds": 240,
@@ -20,6 +21,7 @@
     "hack_success": 1.0,
     "spell_actions": 3,
     "spell_power": 5,
-    "dt": 0.05
+    "dt": 0.05,
+    "reflected_damage": 25
   }
 }

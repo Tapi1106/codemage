@@ -190,8 +190,8 @@ QUESTS = [
         "id": "r1_boss", "type": "boss", "giver": "elder", "main": True,
         "rewards": {"xp": 150, "gold": 60, "unlocks": ["phase:2", "codex:overflow"], "items": [{"slot": "wand", "tier": "rare"}]},
     }, ("Zkouška: Strážce Typů", "Trial: The Type Guardian"),
-        ("Typový štít Strážce Typů tlumí zásahy. Hacknuté a rozbité kouzlo ho omráčí, takže na chvíli můžeš útočit naplno. Hlídej i Dvojitý náboj: než vystřelí, můžeš upravit jeho dvě větve.",
-         "The Type Guardian is protected by a Type Shield. When he casts at you, press F and break the spell – with integer division, overflow or a changed condition. A broken spell stuns him and then you can hurt him."),
+        ("Strážce Typů má Typový štít: tvoje kouzla mu ubírají jen pětinu poškození. Když na tebe sešle kouzlo, stiskni F a uprav jeho kód. Rozbitím (dělení, přetečení, podmínka) kouzlo jen zrušíš. Když ale změníš s.target = t na s.target = strazce, kouzlo se odrazí zpátky – zasáhne Strážce, ubere mu svou sílu a na pár sekund ho omráčí. Pak útoč naplno. Dvojitý náboj se odrazí, jen když ho zároveň oslabíš (nejvýš 40).",
+         "The Type Guardian has a Type Shield: your spells deal only a fifth of their damage. When he casts at you, press F and edit the spell's code. Breaking it (division, overflow, condition) only cancels it. But change s.target = t to s.target = strazce and the spell bounces back – it hits the Guardian, deals its own damage and stuns him for a few seconds. Then attack at full power. The Double Charge only reflects if you also weaken it (40 or less)."),
         []),
 ]
 
@@ -698,8 +698,8 @@ DIALOGS = {
          "cs": "Pomohl jsi všem – díky! Ale Strážce Typů tě nepustí, dokud jeho jazyk opravdu neovládáš. Ještě si procvič: {missing}. Zkus úkoly u učitele a strážného nebo výzvy na nástěnce. Strom Znalostí (K) ti ukáže, co ti chybí.",
          "en": "You helped everyone – thank you! But the Guardian won't let you in until you truly master: {missing}. Try the teacher, the guard or the noticeboard. The Tree of Knowledge (K) shows what is missing."},
         {"id": "ready", "if": "quest_ready:r1_main",
-         "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít tlumí zásahy. Rozbij mu kouzlo (F), ať na chvíli můžeš udeřit naplno.",
-         "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. His shield softens hits. Break one of his spells (F) to strike at full power.",
+         "cs": "Výborně! Teď jsi připraven. Strážce Typů hlídá pevnost na severu. Jeho štít tlumí zásahy. Pamatuješ na cvičný hack? Odraž mu kouzlo zpátky (F, s.target = strazce) – to ho omráčí a pak můžeš udeřit naplno.",
+         "en": "Excellent! Now you are ready. The Type Guardian guards the fortress to the north. His shield softens hits. Remember the practice hack? Reflect his spell back (F, s.target = strazce) – it stuns him, then strike at full power.",
          "choices": [{"cs": "Vyrazím.", "en": "I'll go.", "action": "complete_quest:r1_main;start_quest:r1_boss", "next": ""}]},
         {"id": "waiting", "if": "quest_active:r1_main",
          "cs": "Ještě ne všichni vesničané mají svá kouzla. Podívej se do deníku (J).",
