@@ -138,41 +138,96 @@
     "title_en": "Elements",
     "sections": [
       {
+        "heading_cs": "Se kterými elementy začínáš",
+        "heading_en": "Your starting elements",
+        "text_cs": "Arkánu umíš vždy. Na začátku ovládáš ještě Oheň a Led. Dalších šest elementů odemkneš Svitkem elementu (bedny, vzácně nestvůry, vždy boss) nebo uzlem Elementální brány ve Stromu dovedností (klávesa N). Kouzlo s neznámým elementem nejde seslat.",
+        "text_en": "You always know Arcane, and you start with Fire and Ice. Unlock the other six with an Element scroll (chests, rarely monsters, always bosses) or an Elemental gate node in the Skill tree (N key). A spell using an unknown element cannot be cast."
+      },
+      {
         "heading_cs": "Arcane · Arkána",
         "heading_en": "Arcane",
-        "text_cs": "Základní element bez hoření, zpomalení nebo řetězení. Hodí se proti nepřátelům se slabinou na Arkánu.",
-        "text_en": "A basic element without burning, slowing or chaining. Use it against enemies weak to Arcane."
+        "text_cs": "Čistá magie bez vedlejšího účinku. Hodí se proti nepřátelům se slabinou na Arkánu.",
+        "text_en": "Pure magic without side effects. Use it against enemies weak to Arcane."
       },
       {
         "heading_cs": "Fire · Oheň",
         "heading_en": "Fire",
-        "text_cs": "Zasažený nepřítel hoří a dál ztrácí životy.",
-        "text_en": "The target burns and keeps losing health."
+        "text_cs": "Zasažený nepřítel hoří. Ve Stromu dovedností se naučíš Hořící zem a Výbuch.",
+        "text_en": "The target burns. The Skill tree teaches Burning ground and Explosion."
       },
       {
         "heading_cs": "Ice · Led",
         "heading_en": "Ice",
-        "text_cs": "Zasažený nepřítel se zpomalí.",
-        "text_en": "The target slows down."
+        "text_cs": "Zasažený nepřítel se zpomalí. Dovednosti přidají zmrazení a roztříštění.",
+        "text_en": "The target slows down. Skills add freezing and shattering."
       },
       {
         "heading_cs": "Lightning · Blesk",
         "heading_en": "Lightning",
-        "text_cs": "Blesk může přeskočit na další blízké nepřátele. Každý další zásah je slabší.",
-        "text_en": "Lightning can chain to nearby enemies. Each jump hits for less.",
+        "text_cs": "Blesk přeskočí na další blízké nepřátele. Každý další zásah je slabší.",
+        "text_en": "Lightning chains to nearby enemies. Each jump hits for less.",
         "code": "me.shoot(Element::Lightning, me.facing(), 10);"
       },
       {
         "heading_cs": "Earth · Země",
         "heading_en": "Earth",
-        "text_cs": "Zásah nepřítele odhodí.",
-        "text_en": "The hit knocks the enemy back."
+        "text_cs": "Zásah nepřítele odhodí. Dovednosti přidají otřes a rozsedlinu.",
+        "text_en": "The hit knocks the enemy back. Skills add quakes and fissures."
+      },
+      {
+        "heading_cs": "Poison · Jed",
+        "heading_en": "Poison",
+        "text_cs": "Jed se na cíli sčítá a průběžně ubírá životy. Dovednosti přidají jedovatý mrak.",
+        "text_en": "Poison stacks on the target and drains health over time. Skills add a toxic cloud."
+      },
+      {
+        "heading_cs": "Wind · Vítr",
+        "heading_en": "Wind",
+        "text_cs": "Střela proletí prvním nepřítelem a odfoukne ho.",
+        "text_en": "The shot pierces the first enemy and blows it away."
+      },
+      {
+        "heading_cs": "Light · Světlo",
+        "heading_en": "Light",
+        "text_cs": "Část poškození tě vyléčí. Kostlivce a golemy pálí dvojnásob.",
+        "text_en": "Part of the damage heals you. Deals double damage to skeletons and golems."
+      },
+      {
+        "heading_cs": "Shadow · Stín",
+        "heading_en": "Shadow",
+        "text_cs": "Oslabené nepřátele (pod třetinou životů) dorazí silněji.",
+        "text_en": "Hits weakened enemies (below a third of their health) harder."
+      },
+      {
+        "heading_cs": "Mixování elementů",
+        "heading_en": "Mixing elements",
+        "text_cs": "Uzel Mixování elementů ve větvi Alchymie zapne reakce: zasáhni nepřítele jedním elementem a do 4 sekund jiným. Oheň + Led = Pára, Oheň + Blesk = Plazma, Led + Blesk = Supravodič a dalších třináct. Reakce násobí poškození a mohou vybuchnout, zapálit zem nebo omráčit.",
+        "text_en": "The Element mixing node in the Alchemy branch enables reactions: hit an enemy with one element and with another within 4 seconds. Fire + Ice = Steam, Fire + Lightning = Plasma, Ice + Lightning = Superconduct and thirteen more. Reactions multiply damage and can explode, ignite the ground or stun.",
+        "code": "me.shoot(Element::Ice, me.facing(), 8);\nwait(0.3);\nme.shoot(Element::Fire, me.facing(), 8);"
       },
       {
         "heading_cs": "Slabiny a plošný zásah",
         "heading_en": "Weaknesses and area damage",
-        "text_cs": "Pro slabinu protivníka můžeš v kódu číst e->weakness(), pokud máš platný cíl e. Pro skupinu zkus řetězový Lightning. Samostatný element ani příkaz Explosion hra nemá.",
-        "text_en": "Read an enemy’s weakness with e->weakness() when e is a valid target. Try chained Lightning against groups. The game has no separate Explosion element or command."
+        "text_cs": "Pro slabinu protivníka můžeš v kódu číst e->weakness(), pokud máš platný cíl e. Na skupiny zkus řetězový Blesk, Výbuch ohně nebo reakci s plošným účinkem.",
+        "text_en": "Read an enemy’s weakness with e->weakness() when e is a valid target. Against groups try chained Lightning, the Fire explosion or an area reaction."
+      }
+    ]
+  },
+  {
+    "title_cs": "Strom dovedností",
+    "title_en": "Skill tree",
+    "sections": [
+      {
+        "heading_cs": "Body dovedností",
+        "heading_en": "Skill points",
+        "text_cs": "Za každou úroveň dostaneš 2 body dovedností, další přidá Svitek vědění. Strom otevřeš klávesou N. Body do statistik a body dovedností jsou oddělené.",
+        "text_en": "Each level gives 2 skill points and a Scroll of wisdom adds one more. Open the tree with N. Stat points and skill points are separate."
+      },
+      {
+        "heading_cs": "Větve",
+        "heading_en": "Branches",
+        "text_cs": "Elementální brána odemyká elementy. Každý element má vlastní větev (Oheň, Led, Blesk, Země, Jed, Vítr, Světlo, Stín). Arkána zlepšuje manu, obnovení a kritické zásahy, Alchymie mixování. Vyšší uzly chtějí úroveň a předchozí uzly.",
+        "text_en": "The Elemental gate unlocks elements. Each element has its own branch (Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow). Arcane improves mana, cooldowns and critical hits, Alchemy improves mixing. Higher nodes need a level and earlier nodes."
       }
     ]
   },

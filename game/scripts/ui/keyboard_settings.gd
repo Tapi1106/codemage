@@ -20,6 +20,7 @@ const LABELS := {
 	"inventory": ["Inventář", "Inventory"],
 	"character_stats": ["Statistiky postavy", "Character stats"],
 	"knowledge": ["Strom Znalostí", "Knowledge tree"],
+	"skills": ["Strom dovedností", "Skill tree"],
 	"toggle_map": ["Mapa", "Map"],
 }
 

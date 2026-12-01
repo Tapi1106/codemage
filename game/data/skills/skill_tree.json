@@ -1,0 +1,1392 @@
+{
+ "_comment": "Generováno tools/data/skills_content.py – needitovat ručně.",
+ "points_per_level": 2,
+ "start_elements": [
+  "fire",
+  "ice"
+ ],
+ "elements": [
+  {
+   "id": "arcane",
+   "enum": "Arcane",
+   "name": {
+    "cs": "Arkána",
+    "en": "Arcane"
+   },
+   "color": "#a95bd1",
+   "always": true,
+   "effect": {
+    "cs": "Čistá magie bez elementu – prochází štíty. Umí ji každý mág.",
+    "en": "Pure magic without an element – pierces shields. Every mage knows it."
+   }
+  },
+  {
+   "id": "fire",
+   "enum": "Fire",
+   "name": {
+    "cs": "Oheň",
+    "en": "Fire"
+   },
+   "color": "#f06e3c",
+   "start": true,
+   "effect": {
+    "cs": "Zapálí cíl – hoří a dál ztrácí životy.",
+    "en": "Sets the target on fire – it keeps losing health."
+   }
+  },
+  {
+   "id": "ice",
+   "enum": "Ice",
+   "name": {
+    "cs": "Led",
+    "en": "Ice"
+   },
+   "color": "#7ad3f5",
+   "start": true,
+   "effect": {
+    "cs": "Zpomalí cíl.",
+    "en": "Slows the target."
+   }
+  },
+  {
+   "id": "lightning",
+   "enum": "Lightning",
+   "name": {
+    "cs": "Blesk",
+    "en": "Lightning"
+   },
+   "color": "#ffd15c",
+   "effect": {
+    "cs": "Přeskočí na další blízké nepřátele.",
+    "en": "Chains to nearby enemies."
+   }
+  },
+  {
+   "id": "earth",
+   "enum": "Earth",
+   "name": {
+    "cs": "Země",
+    "en": "Earth"
+   },
+   "color": "#a8603f",
+   "effect": {
+    "cs": "Odhodí cíl dozadu.",
+    "en": "Knocks the target back."
+   }
+  },
+  {
+   "id": "poison",
+   "enum": "Poison",
+   "name": {
+    "cs": "Jed",
+    "en": "Poison"
+   },
+   "color": "#7cd34a",
+   "effect": {
+    "cs": "Otráví cíl – jed se sčítá (až 3 dávky) a pomalu ubírá životy.",
+    "en": "Poisons the target – stacks up to 3 times and drains health."
+   }
+  },
+  {
+   "id": "wind",
+   "enum": "Wind",
+   "name": {
+    "cs": "Vítr",
+    "en": "Wind"
+   },
+   "color": "#d8f0ea",
+   "effect": {
+    "cs": "Střela proletí prvním nepřítelem a zasáhne i dalšího.",
+    "en": "The bolt pierces the first enemy and hits the next one."
+   }
+  },
+  {
+   "id": "light",
+   "enum": "Light",
+   "name": {
+    "cs": "Světlo",
+    "en": "Light"
+   },
+   "color": "#fff3b0",
+   "effect": {
+    "cs": "Vyléčí tě o část způsobeného poškození; nemrtvé (kostlivce) pálí dvojnásob.",
+    "en": "Heals you for part of the damage dealt; burns undead (skeletons) twice as hard."
+   }
+  },
+  {
+   "id": "shadow",
+   "enum": "Shadow",
+   "name": {
+    "cs": "Stín",
+    "en": "Shadow"
+   },
+   "color": "#6b3fa0",
+   "effect": {
+    "cs": "Dorazí oslabené: cílům pod 35 % HP dává o polovinu víc.",
+    "en": "Finishes the weak: +50 % damage to targets below 35 % HP."
+   }
+  }
+ ],
+ "reactions": [
+  {
+   "id": "steam",
+   "pair": [
+    "fire",
+    "ice"
+   ],
+   "name": {
+    "cs": "Pára",
+    "en": "Steam"
+   },
+   "mult": 1.6,
+   "desc": {
+    "cs": "Oheň + led: výbuch páry, poškození ×1,6.",
+    "en": "Fire + ice: a burst of steam, damage ×1.6."
+   }
+  },
+  {
+   "id": "plasma",
+   "pair": [
+    "fire",
+    "lightning"
+   ],
+   "name": {
+    "cs": "Plazma",
+    "en": "Plasma"
+   },
+   "mult": 1.3,
+   "explode": 2.2,
+   "desc": {
+    "cs": "Oheň + blesk: plazmová exploze zasáhne i okolí.",
+    "en": "Fire + lightning: a plasma explosion hits nearby enemies too."
+   }
+  },
+  {
+   "id": "magma",
+   "pair": [
+    "fire",
+    "earth"
+   ],
+   "name": {
+    "cs": "Magma",
+    "en": "Magma"
+   },
+   "mult": 1.3,
+   "zone": "fire",
+   "desc": {
+    "cs": "Oheň + země: pod cílem zůstane žhnoucí magma.",
+    "en": "Fire + earth: glowing magma stays under the target."
+   }
+  },
+  {
+   "id": "toxic_flame",
+   "pair": [
+    "fire",
+    "poison"
+   ],
+   "name": {
+    "cs": "Toxický plamen",
+    "en": "Toxic flame"
+   },
+   "mult": 1.2,
+   "detonate": 6,
+   "desc": {
+    "cs": "Oheň + jed: jed vzplane – každá dávka jedu udělí 6 poškození najednou.",
+    "en": "Fire + poison: the poison ignites – each stack deals 6 at once."
+   }
+  },
+  {
+   "id": "firestorm",
+   "pair": [
+    "fire",
+    "wind"
+   ],
+   "name": {
+    "cs": "Ohnivá smršť",
+    "en": "Firestorm"
+   },
+   "mult": 1.3,
+   "spread": 2.8,
+   "desc": {
+    "cs": "Oheň + vítr: plameny se rozšíří na nepřátele kolem.",
+    "en": "Fire + wind: flames spread to enemies around."
+   }
+  },
+  {
+   "id": "superconduct",
+   "pair": [
+    "ice",
+    "lightning"
+   ],
+   "name": {
+    "cs": "Supravodič",
+    "en": "Superconduct"
+   },
+   "mult": 1.8,
+   "stun": 1.0,
+   "desc": {
+    "cs": "Led + blesk: poškození ×1,8 a cíl na chvíli ztuhne.",
+    "en": "Ice + lightning: damage ×1.8 and the target freezes for a moment."
+   }
+  },
+  {
+   "id": "glacier",
+   "pair": [
+    "ice",
+    "earth"
+   ],
+   "name": {
+    "cs": "Ledovec",
+    "en": "Glacier"
+   },
+   "mult": 1.2,
+   "stun": 2.0,
+   "desc": {
+    "cs": "Led + země: cíl zamrzne v ledu na 2 s.",
+    "en": "Ice + earth: the target is frozen solid for 2 s."
+   }
+  },
+  {
+   "id": "blizzard",
+   "pair": [
+    "ice",
+    "wind"
+   ],
+   "name": {
+    "cs": "Vánice",
+    "en": "Blizzard"
+   },
+   "mult": 1.2,
+   "slow_area": 3.0,
+   "desc": {
+    "cs": "Led + vítr: vánice zpomalí všechny kolem.",
+    "en": "Ice + wind: a blizzard slows everyone around."
+   }
+  },
+  {
+   "id": "quake",
+   "pair": [
+    "lightning",
+    "earth"
+   ],
+   "name": {
+    "cs": "Otřes",
+    "en": "Quake"
+   },
+   "mult": 1.4,
+   "stun": 1.2,
+   "knock_area": 2.5,
+   "desc": {
+    "cs": "Blesk + země: otřes omráčí cíl a odhodí okolí.",
+    "en": "Lightning + earth: a quake stuns the target and throws back those around."
+   }
+  },
+  {
+   "id": "storm",
+   "pair": [
+    "lightning",
+    "wind"
+   ],
+   "name": {
+    "cs": "Bouře",
+    "en": "Storm"
+   },
+   "mult": 1.3,
+   "chain_bonus": 3,
+   "desc": {
+    "cs": "Blesk + vítr: blesk přeskočí na 3 další cíle.",
+    "en": "Lightning + wind: lightning chains to 3 more targets."
+   }
+  },
+  {
+   "id": "toxic_cloud",
+   "pair": [
+    "poison",
+    "wind"
+   ],
+   "name": {
+    "cs": "Jedový mrak",
+    "en": "Toxic cloud"
+   },
+   "mult": 1.1,
+   "zone": "poison",
+   "desc": {
+    "cs": "Jed + vítr: vznikne jedový mrak, který otravuje všechny uvnitř.",
+    "en": "Poison + wind: a toxic cloud poisons everyone inside."
+   }
+  },
+  {
+   "id": "bog",
+   "pair": [
+    "poison",
+    "earth"
+   ],
+   "name": {
+    "cs": "Močál",
+    "en": "Bog"
+   },
+   "mult": 1.2,
+   "zone": "bog",
+   "desc": {
+    "cs": "Jed + země: jedovatý močál zpomaluje a otravuje.",
+    "en": "Poison + earth: a toxic bog slows and poisons."
+   }
+  },
+  {
+   "id": "frostbite",
+   "pair": [
+    "poison",
+    "ice"
+   ],
+   "name": {
+    "cs": "Omrzlina",
+    "en": "Frostbite"
+   },
+   "mult": 1.5,
+   "desc": {
+    "cs": "Jed + led: jed proleze zmrzlou kůží, poškození ×1,5.",
+    "en": "Poison + ice: poison seeps through frozen skin, damage ×1.5."
+   }
+  },
+  {
+   "id": "radiance",
+   "pair": [
+    "light",
+    "lightning"
+   ],
+   "name": {
+    "cs": "Záře",
+    "en": "Radiance"
+   },
+   "mult": 1.5,
+   "explode": 2.0,
+   "desc": {
+    "cs": "Světlo + blesk: oslepující záře zasáhne okolí.",
+    "en": "Light + lightning: a blinding flash hits the area."
+   }
+  },
+  {
+   "id": "eclipse",
+   "pair": [
+    "light",
+    "shadow"
+   ],
+   "name": {
+    "cs": "Zatmění",
+    "en": "Eclipse"
+   },
+   "mult": 2.2,
+   "desc": {
+    "cs": "Světlo + stín: zatmění – poškození ×2,2.",
+    "en": "Light + shadow: an eclipse – damage ×2.2."
+   }
+  },
+  {
+   "id": "nightfire",
+   "pair": [
+    "shadow",
+    "fire"
+   ],
+   "name": {
+    "cs": "Černý oheň",
+    "en": "Black fire"
+   },
+   "mult": 1.5,
+   "zone": "fire",
+   "desc": {
+    "cs": "Stín + oheň: černý oheň hoří dál pod cílem.",
+    "en": "Shadow + fire: black fire keeps burning under the target."
+   }
+  }
+ ],
+ "branches": [
+  {
+   "id": "gate",
+   "name": {
+    "cs": "Elementální brána",
+    "en": "Elemental gate"
+   },
+   "color": "#c9a0ff",
+   "desc": {
+    "cs": "Odemyká nové elementy. Svitek elementu z bedny nebo od nepřítele je odemkne zdarma.",
+    "en": "Unlocks new elements. An element scroll from a chest or an enemy unlocks it for free."
+   }
+  },
+  {
+   "id": "fire",
+   "name": {
+    "cs": "Oheň",
+    "en": "Fire"
+   },
+   "color": "#f06e3c",
+   "desc": {
+    "cs": "Hoření, výbuchy a hořící zem.",
+    "en": "Burning, explosions and burning ground."
+   }
+  },
+  {
+   "id": "ice",
+   "name": {
+    "cs": "Led",
+    "en": "Ice"
+   },
+   "color": "#7ad3f5",
+   "desc": {
+    "cs": "Zpomalení a zmrazení.",
+    "en": "Slowing and freezing."
+   }
+  },
+  {
+   "id": "lightning",
+   "name": {
+    "cs": "Blesk",
+    "en": "Lightning"
+   },
+   "color": "#ffd15c",
+   "desc": {
+    "cs": "Řetězy a přetížení.",
+    "en": "Chains and overload."
+   }
+  },
+  {
+   "id": "earth",
+   "name": {
+    "cs": "Země",
+    "en": "Earth"
+   },
+   "color": "#a8603f",
+   "desc": {
+    "cs": "Odhození, otřesy a kamenná kůže.",
+    "en": "Knockback, quakes and stone skin."
+   }
+  },
+  {
+   "id": "poison",
+   "name": {
+    "cs": "Jed",
+    "en": "Poison"
+   },
+   "color": "#7cd34a",
+   "desc": {
+    "cs": "Dávky jedu a jedová oblaka.",
+    "en": "Poison stacks and toxic clouds."
+   }
+  },
+  {
+   "id": "wind",
+   "name": {
+    "cs": "Vítr",
+    "en": "Wind"
+   },
+   "color": "#d8f0ea",
+   "desc": {
+    "cs": "Průraz a rychlost.",
+    "en": "Piercing and speed."
+   }
+  },
+  {
+   "id": "light",
+   "name": {
+    "cs": "Světlo",
+    "en": "Light"
+   },
+   "color": "#fff3b0",
+   "desc": {
+    "cs": "Léčení a očista.",
+    "en": "Healing and purification."
+   }
+  },
+  {
+   "id": "shadow",
+   "name": {
+    "cs": "Stín",
+    "en": "Shadow"
+   },
+   "color": "#6b3fa0",
+   "desc": {
+    "cs": "Dorážení a vysávání životů.",
+    "en": "Executing and draining life."
+   }
+  },
+  {
+   "id": "arcane",
+   "name": {
+    "cs": "Arkána",
+    "en": "Arcane"
+   },
+   "color": "#a95bd1",
+   "desc": {
+    "cs": "Mana, sesílání a kritické zásahy.",
+    "en": "Mana, casting and critical hits."
+   }
+  },
+  {
+   "id": "alchemy",
+   "name": {
+    "cs": "Alchymie",
+    "en": "Alchemy"
+   },
+   "color": "#e8b23a",
+   "desc": {
+    "cs": "Mixování elementů: zasáhni cíl jedním elementem a pak druhým – vznikne reakce.",
+    "en": "Mixing elements: hit a target with one element, then another – a reaction happens."
+   }
+  }
+ ],
+ "nodes": [
+  {
+   "id": "unlock_lightning",
+   "branch": "gate",
+   "name": {
+    "cs": "Blesk",
+    "en": "Lightning"
+   },
+   "desc": {
+    "cs": "Naučíš se element Blesk (Element::Lightning).",
+    "en": "Learn the Lightning element."
+   },
+   "cost": 2,
+   "requires": [],
+   "level": 3,
+   "params": {
+    "element": "lightning"
+   }
+  },
+  {
+   "id": "unlock_earth",
+   "branch": "gate",
+   "name": {
+    "cs": "Země",
+    "en": "Earth"
+   },
+   "desc": {
+    "cs": "Naučíš se element Země (Element::Earth).",
+    "en": "Learn the Earth element."
+   },
+   "cost": 2,
+   "requires": [],
+   "level": 4,
+   "params": {
+    "element": "earth"
+   }
+  },
+  {
+   "id": "unlock_poison",
+   "branch": "gate",
+   "name": {
+    "cs": "Jed",
+    "en": "Poison"
+   },
+   "desc": {
+    "cs": "Naučíš se element Jed (Element::Poison).",
+    "en": "Learn the Poison element."
+   },
+   "cost": 2,
+   "requires": [],
+   "level": 6,
+   "params": {
+    "element": "poison"
+   }
+  },
+  {
+   "id": "unlock_wind",
+   "branch": "gate",
+   "name": {
+    "cs": "Vítr",
+    "en": "Wind"
+   },
+   "desc": {
+    "cs": "Naučíš se element Vítr (Element::Wind).",
+    "en": "Learn the Wind element."
+   },
+   "cost": 2,
+   "requires": [],
+   "level": 7,
+   "params": {
+    "element": "wind"
+   }
+  },
+  {
+   "id": "unlock_light",
+   "branch": "gate",
+   "name": {
+    "cs": "Světlo",
+    "en": "Light"
+   },
+   "desc": {
+    "cs": "Naučíš se element Světlo (Element::Light).",
+    "en": "Learn the Light element."
+   },
+   "cost": 3,
+   "requires": [],
+   "level": 9,
+   "params": {
+    "element": "light"
+   }
+  },
+  {
+   "id": "unlock_shadow",
+   "branch": "gate",
+   "name": {
+    "cs": "Stín",
+    "en": "Shadow"
+   },
+   "desc": {
+    "cs": "Naučíš se element Stín (Element::Shadow).",
+    "en": "Learn the Shadow element."
+   },
+   "cost": 3,
+   "requires": [],
+   "level": 10,
+   "params": {
+    "element": "shadow"
+   }
+  },
+  {
+   "id": "fire_heat",
+   "branch": "fire",
+   "name": {
+    "cs": "Žár",
+    "en": "Heat"
+   },
+   "desc": {
+    "cs": "Hoření trvá o 2 s déle.",
+    "en": "Burning lasts 2 s longer."
+   },
+   "cost": 1,
+   "requires": [],
+   "level": 1,
+   "params": {
+    "burn_seconds": 2.0
+   }
+  },
+  {
+   "id": "fire_ground",
+   "branch": "fire",
+   "name": {
+    "cs": "Hořící zem",
+    "en": "Burning ground"
+   },
+   "desc": {
+    "cs": "Zásah ohněm zapálí zem pod cílem na 3 s – kdo v ní stojí, hoří.",
+    "en": "A fire hit sets the ground under the target ablaze for 3 s."
+   },
+   "cost": 2,
+   "requires": [
+    "fire_heat"
+   ],
+   "level": 3,
+   "params": {
+    "radius": 1.3,
+    "seconds": 3.0
+   }
+  },
+  {
+   "id": "fire_explosion",
+   "branch": "fire",
+   "name": {
+    "cs": "Výbuch",
+    "en": "Explosion"
+   },
+   "desc": {
+    "cs": "Ohnivé střely při zásahu vybuchnou a zraní i okolí (50 %).",
+    "en": "Fire bolts explode on impact and hurt the area (50 %)."
+   },
+   "cost": 2,
+   "requires": [
+    "fire_heat"
+   ],
+   "level": 4,
+   "params": {
+    "radius": 1.8,
+    "share": 0.5
+   }
+  },
+  {
+   "id": "fire_inferno",
+   "branch": "fire",
+   "name": {
+    "cs": "Peklo",
+    "en": "Inferno"
+   },
+   "desc": {
+    "cs": "Hořící zem a výbuchy jsou o polovinu větší a hoření silnější.",
+    "en": "Burning ground and explosions are 50 % larger and burning stronger."
+   },
+   "cost": 3,
+   "requires": [
+    "fire_ground",
+    "fire_explosion"
+   ],
+   "level": 8,
+   "params": {
+    "scale": 1.5,
+    "burn_dps": 2
+   }
+  },
+  {
+   "id": "ice_chill",
+   "branch": "ice",
+   "name": {
+    "cs": "Mráz",
+    "en": "Chill"
+   },
+   "desc": {
+    "cs": "Zpomalení je silnější a delší.",
+    "en": "Slowing is stronger and longer."
+   },
+   "cost": 1,
+   "requires": [],
+   "level": 1,
+   "params": {
+    "slow_factor": 0.35,
+    "slow_seconds": 1.0
+   }
+  },
+  {
+   "id": "ice_freeze",
+   "branch": "ice",
+   "name": {
+    "cs": "Zmrazení",
+    "en": "Freeze"
+   },
+   "desc": {
+    "cs": "Třetí zásah ledem do 4 s cíl zmrazí na 1,5 s.",
+    "en": "The third ice hit within 4 s freezes the target for 1.5 s."
+   },
+   "cost": 2,
+   "requires": [
+    "ice_chill"
+   ],
+   "level": 3,
+   "params": {
+    "hits": 3,
+    "seconds": 1.5
+   }
+  },
+  {
+   "id": "ice_shatter",
+   "branch": "ice",
+   "name": {
+    "cs": "Roztříštění",
+    "en": "Shatter"
+   },
+   "desc": {
+    "cs": "Zmrzlý cíl dostane dvojnásobné poškození.",
+    "en": "A frozen target takes double damage."
+   },
+   "cost": 2,
+   "requires": [
+    "ice_freeze"
+   ],
+   "level": 6,
+   "params": {
+    "mult": 2.0
+   }
+  },
+  {
+   "id": "ice_nova",
+   "branch": "ice",
+   "name": {
+    "cs": "Ledová nova",
+    "en": "Frost nova"
+   },
+   "desc": {
+    "cs": "Zmrazení rozšíří mráz na nepřátele kolem (zpomalí je).",
+    "en": "A freeze spreads frost to nearby enemies (slows them)."
+   },
+   "cost": 3,
+   "requires": [
+    "ice_shatter"
+   ],
+   "level": 9,
+   "params": {
+    "radius": 3.0
+   }
+  },
+  {
+   "id": "lightning_arc",
+   "branch": "lightning",
+   "name": {
+    "cs": "Oblouk",
+    "en": "Arc"
+   },
+   "desc": {
+    "cs": "Blesk přeskočí na +1 cíl.",
+    "en": "Lightning chains to +1 target."
+   },
+   "cost": 1,
+   "requires": [
+    "unlock_lightning"
+   ],
+   "level": 1,
+   "params": {
+    "chain": 1
+   }
+  },
+  {
+   "id": "lightning_conduct",
+   "branch": "lightning",
+   "name": {
+    "cs": "Vodivost",
+    "en": "Conduction"
+   },
+   "desc": {
+    "cs": "Přeskoky slábnou méně (85 % místo 70 %).",
+    "en": "Chains lose less power (85 % instead of 70 %)."
+   },
+   "cost": 2,
+   "requires": [
+    "lightning_arc"
+   ],
+   "level": 5,
+   "params": {
+    "falloff": 0.85
+   }
+  },
+  {
+   "id": "lightning_overload",
+   "branch": "lightning",
+   "name": {
+    "cs": "Přetížení",
+    "en": "Overload"
+   },
+   "desc": {
+    "cs": "Každý 4. zásah bleskem omráčí cíl na 1 s.",
+    "en": "Every 4th lightning hit stuns for 1 s."
+   },
+   "cost": 2,
+   "requires": [
+    "lightning_arc"
+   ],
+   "level": 6,
+   "params": {
+    "every": 4,
+    "seconds": 1.0
+   }
+  },
+  {
+   "id": "lightning_storm",
+   "branch": "lightning",
+   "name": {
+    "cs": "Bouřlivák",
+    "en": "Stormcaller"
+   },
+   "desc": {
+    "cs": "Blesk přeskakuje dvakrát dál.",
+    "en": "Lightning chains twice as far."
+   },
+   "cost": 3,
+   "requires": [
+    "lightning_conduct",
+    "lightning_overload"
+   ],
+   "level": 9,
+   "params": {
+    "range_mult": 2.0
+   }
+  },
+  {
+   "id": "earth_weight",
+   "branch": "earth",
+   "name": {
+    "cs": "Tíha",
+    "en": "Weight"
+   },
+   "desc": {
+    "cs": "Odhození je o polovinu silnější.",
+    "en": "Knockback is 50 % stronger."
+   },
+   "cost": 1,
+   "requires": [
+    "unlock_earth"
+   ],
+   "level": 1,
+   "params": {
+    "knockback": 1.5
+   }
+  },
+  {
+   "id": "earth_quake",
+   "branch": "earth",
+   "name": {
+    "cs": "Otřes",
+    "en": "Tremor"
+   },
+   "desc": {
+    "cs": "Zásah zemí omráčí cíl na 0,6 s.",
+    "en": "An earth hit stuns for 0.6 s."
+   },
+   "cost": 2,
+   "requires": [
+    "earth_weight"
+   ],
+   "level": 5,
+   "params": {
+    "seconds": 0.6
+   }
+  },
+  {
+   "id": "earth_skin",
+   "branch": "earth",
+   "name": {
+    "cs": "Kamenná kůže",
+    "en": "Stone skin"
+   },
+   "desc": {
+    "cs": "Dostáváš o 10 % menší poškození.",
+    "en": "You take 10 % less damage."
+   },
+   "cost": 2,
+   "requires": [
+    "unlock_earth"
+   ],
+   "level": 5,
+   "params": {
+    "reduce": 0.1
+   }
+  },
+  {
+   "id": "earth_fissure",
+   "branch": "earth",
+   "name": {
+    "cs": "Rozsedlina",
+    "en": "Fissure"
+   },
+   "desc": {
+    "cs": "Zásah zemí zraní i nepřátele v okruhu 1,5 m (40 %).",
+    "en": "An earth hit also hurts enemies within 1.5 m (40 %)."
+   },
+   "cost": 3,
+   "requires": [
+    "earth_quake"
+   ],
+   "level": 8,
+   "params": {
+    "radius": 1.5,
+    "share": 0.4
+   }
+  },
+  {
+   "id": "poison_potent",
+   "branch": "poison",
+   "name": {
+    "cs": "Silný jed",
+    "en": "Potent poison"
+   },
+   "desc": {
+    "cs": "Až 5 dávek jedu místo 3.",
+    "en": "Up to 5 poison stacks instead of 3."
+   },
+   "cost": 1,
+   "requires": [
+    "unlock_poison"
+   ],
+   "level": 1,
+   "params": {
+    "stacks": 5
+   }
+  },
+  {
+   "id": "poison_cloud",
+   "branch": "poison",
+   "name": {
+    "cs": "Jedový oblak",
+    "en": "Poison cloud"
+   },
+   "desc": {
+    "cs": "Otrávený nepřítel při smrti vypustí jedový oblak (3 s).",
+    "en": "A poisoned enemy releases a poison cloud on death (3 s)."
+   },
+   "cost": 2,
+   "requires": [
+    "poison_potent"
+   ],
+   "level": 7,
+   "params": {
+    "radius": 1.6,
+    "seconds": 3.0
+   }
+  },
+  {
+   "id": "poison_wither",
+   "branch": "poison",
+   "name": {
+    "cs": "Zchátrání",
+    "en": "Wither"
+   },
+   "desc": {
+    "cs": "Otrávení nepřátelé dostávají o 15 % víc poškození.",
+    "en": "Poisoned enemies take 15 % more damage."
+   },
+   "cost": 2,
+   "requires": [
+    "poison_potent"
+   ],
+   "level": 8,
+   "params": {
+    "mult": 1.15
+   }
+  },
+  {
+   "id": "wind_gust",
+   "branch": "wind",
+   "name": {
+    "cs": "Poryv",
+    "en": "Gust"
+   },
+   "desc": {
+    "cs": "Větrné střely proletí o 1 nepřítele víc.",
+    "en": "Wind bolts pierce 1 more enemy."
+   },
+   "cost": 1,
+   "requires": [
+    "unlock_wind"
+   ],
+   "level": 1,
+   "params": {
+    "pierce": 1
+   }
+  },
+  {
+   "id": "wind_haste",
+   "branch": "wind",
+   "name": {
+    "cs": "Zadní vítr",
+    "en": "Tailwind"
+   },
+   "desc": {
+    "cs": "Pohybuješ se o 10 % rychleji.",
+    "en": "You move 10 % faster."
+   },
+   "cost": 2,
+   "requires": [
+    "unlock_wind"
+   ],
+   "level": 7,
+   "params": {
+    "speed": 0.1
+   }
+  },
+  {
+   "id": "wind_tornado",
+   "branch": "wind",
+   "name": {
+    "cs": "Tornádo",
+    "en": "Tornado"
+   },
+   "desc": {
+    "cs": "Větrné střely letí rychleji a dál.",
+    "en": "Wind bolts fly faster and further."
+   },
+   "cost": 2,
+   "requires": [
+    "wind_gust"
+   ],
+   "level": 9,
+   "params": {
+    "speed_mult": 1.4
+   }
+  },
+  {
+   "id": "light_bless",
+   "branch": "light",
+   "name": {
+    "cs": "Požehnání",
+    "en": "Blessing"
+   },
+   "desc": {
+    "cs": "Světlo léčí víc (20 % poškození).",
+    "en": "Light heals more (20 % of damage)."
+   },
+   "cost": 1,
+   "requires": [
+    "unlock_light"
+   ],
+   "level": 1,
+   "params": {
+    "heal": 0.2
+   }
+  },
+  {
+   "id": "light_purge",
+   "branch": "light",
+   "name": {
+    "cs": "Očista",
+    "en": "Purge"
+   },
+   "desc": {
+    "cs": "Světlo pálí nemrtvé a golemy třikrát víc.",
+    "en": "Light burns undead and golems three times as hard."
+   },
+   "cost": 2,
+   "requires": [
+    "unlock_light"
+   ],
+   "level": 10,
+   "params": {
+    "mult": 3.0
+   }
+  },
+  {
+   "id": "light_halo",
+   "branch": "light",
+   "name": {
+    "cs": "Svatozář",
+    "en": "Halo"
+   },
+   "desc": {
+    "cs": "Když máš plné HP, léčení ze Světla se změní ve štít.",
+    "en": "At full HP, healing from Light becomes a shield."
+   },
+   "cost": 2,
+   "requires": [
+    "light_bless"
+   ],
+   "level": 11,
+   "params": {}
+  },
+  {
+   "id": "shadow_reap",
+   "branch": "shadow",
+   "name": {
+    "cs": "Žnec",
+    "en": "Reaper"
+   },
+   "desc": {
+    "cs": "Dorážení od 50 % HP místo 35 %.",
+    "en": "Execute from 50 % HP instead of 35 %."
+   },
+   "cost": 1,
+   "requires": [
+    "unlock_shadow"
+   ],
+   "level": 1,
+   "params": {
+    "threshold": 0.5
+   }
+  },
+  {
+   "id": "shadow_leech",
+   "branch": "shadow",
+   "name": {
+    "cs": "Pijavice",
+    "en": "Leech"
+   },
+   "desc": {
+    "cs": "Stín ti vrátí 10 % poškození jako manu.",
+    "en": "Shadow returns 10 % of damage as mana."
+   },
+   "cost": 2,
+   "requires": [
+    "unlock_shadow"
+   ],
+   "level": 11,
+   "params": {
+    "mana": 0.1
+   }
+  },
+  {
+   "id": "shadow_dread",
+   "branch": "shadow",
+   "name": {
+    "cs": "Hrůza",
+    "en": "Dread"
+   },
+   "desc": {
+    "cs": "Zabití stínem vyděsí nepřátele kolem – na 2 s utečou.",
+    "en": "A shadow kill terrifies enemies around – they flee for 2 s."
+   },
+   "cost": 2,
+   "requires": [
+    "shadow_reap"
+   ],
+   "level": 12,
+   "params": {
+    "radius": 4.0,
+    "seconds": 2.0
+   }
+  },
+  {
+   "id": "arcane_focus",
+   "branch": "arcane",
+   "name": {
+    "cs": "Soustředění",
+    "en": "Focus"
+   },
+   "desc": {
+    "cs": "Kouzla stojí o 10 % méně many.",
+    "en": "Spells cost 10 % less mana."
+   },
+   "cost": 1,
+   "requires": [],
+   "level": 1,
+   "params": {
+    "mana": 0.1
+   }
+  },
+  {
+   "id": "arcane_flow",
+   "branch": "arcane",
+   "name": {
+    "cs": "Proud many",
+    "en": "Mana flow"
+   },
+   "desc": {
+    "cs": "Mana se obnovuje o 20 % rychleji.",
+    "en": "Mana regenerates 20 % faster."
+   },
+   "cost": 1,
+   "requires": [],
+   "level": 1,
+   "params": {
+    "regen": 0.2
+   }
+  },
+  {
+   "id": "arcane_haste",
+   "branch": "arcane",
+   "name": {
+    "cs": "Rychlé sesílání",
+    "en": "Quick casting"
+   },
+   "desc": {
+    "cs": "Kratší přebíjení kouzel (−15 %).",
+    "en": "Shorter spell cooldowns (−15 %)."
+   },
+   "cost": 2,
+   "requires": [
+    "arcane_focus"
+   ],
+   "level": 4,
+   "params": {
+    "cooldown": 0.15
+   }
+  },
+  {
+   "id": "arcane_crit",
+   "branch": "arcane",
+   "name": {
+    "cs": "Kritický zásah",
+    "en": "Critical hit"
+   },
+   "desc": {
+    "cs": "Každý zásah má 10% šanci na dvojnásobné poškození.",
+    "en": "Every hit has a 10 % chance to deal double damage."
+   },
+   "cost": 2,
+   "requires": [
+    "arcane_focus"
+   ],
+   "level": 5,
+   "params": {
+    "chance": 0.1,
+    "mult": 2.0
+   }
+  },
+  {
+   "id": "arcane_epic",
+   "branch": "arcane",
+   "name": {
+    "cs": "Velkolepá kouzla",
+    "en": "Grand spells"
+   },
+   "desc": {
+    "cs": "Střely jsou větší a jasnější (+10 % poškození).",
+    "en": "Bolts are bigger and brighter (+10 % damage)."
+   },
+   "cost": 3,
+   "requires": [
+    "arcane_haste",
+    "arcane_crit"
+   ],
+   "level": 10,
+   "params": {
+    "mult": 1.1
+   }
+  },
+  {
+   "id": "alchemy_mix",
+   "branch": "alchemy",
+   "name": {
+    "cs": "Mixování elementů",
+    "en": "Element mixing"
+   },
+   "desc": {
+    "cs": "Odemkne reakce: zasáhni cíl jedním elementem a do 4 s jiným (např. oheň + led = Pára).",
+    "en": "Unlocks reactions: hit a target with one element and within 4 s with another (e.g. fire + ice = Steam)."
+   },
+   "cost": 2,
+   "requires": [],
+   "level": 3,
+   "params": {}
+  },
+  {
+   "id": "alchemy_master",
+   "branch": "alchemy",
+   "name": {
+    "cs": "Mistr reakcí",
+    "en": "Reaction master"
+   },
+   "desc": {
+    "cs": "Reakce jsou o 25 % silnější.",
+    "en": "Reactions are 25 % stronger."
+   },
+   "cost": 2,
+   "requires": [
+    "alchemy_mix"
+   ],
+   "level": 6,
+   "params": {
+    "mult": 1.25
+   }
+  },
+  {
+   "id": "alchemy_chain",
+   "branch": "alchemy",
+   "name": {
+    "cs": "Řetězová reakce",
+    "en": "Chain reaction"
+   },
+   "desc": {
+    "cs": "Po reakci zůstane na cíli značka nového elementu – můžeš reagovat znovu.",
+    "en": "After a reaction the new element's mark stays – you can react again."
+   },
+   "cost": 2,
+   "requires": [
+    "alchemy_mix"
+   ],
+   "level": 7,
+   "params": {}
+  },
+  {
+   "id": "alchemy_grand",
+   "branch": "alchemy",
+   "name": {
+    "cs": "Velká syntéza",
+    "en": "Grand synthesis"
+   },
+   "desc": {
+    "cs": "Reakce zasáhnou i nepřátele v okruhu 2 m (50 %).",
+    "en": "Reactions also hit enemies within 2 m (50 %)."
+   },
+   "cost": 3,
+   "requires": [
+    "alchemy_master",
+    "alchemy_chain"
+   ],
+   "level": 10,
+   "params": {
+    "radius": 2.0,
+    "share": 0.5
+   }
+  }
+ ],
+ "scrolls": {
+  "chest_element_chance": 0.3,
+  "boss_element": true,
+  "enemy_element_chance": 0.02,
+  "chest_wisdom_chance": 0.15,
+  "enemy_wisdom_chance": 0.01
+ }
+}

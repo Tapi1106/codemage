@@ -232,4 +232,9 @@ TEST_CASE("elements: Arcane, Fire, Ice, Lightning, Earth") {
     CHECK(compileErrors("void test() { Element e = Element::Water; }").size() == 1);
 }
 
+TEST_CASE("elements D-122: Poison, Wind, Light, Shadow") {
+    CHECK(runOk("void test() { print(Element::Poison); print(Element::Shadow); }").output == "Element::Poison\nElement::Shadow\n");
+    CHECK(runOk("void test() { Element e = Element::Wind; if (e == Element::Wind) print(\"vitr\"); }").output == "vitr\n");
+}
+
 } // TEST_SUITE

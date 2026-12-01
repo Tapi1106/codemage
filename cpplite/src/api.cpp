@@ -27,7 +27,7 @@ StandardApi installStandardApi(TypeTable& t) {
     {
         auto e = std::make_unique<EnumInfo>();
         e->name = "Element";
-        e->values = {"Arcane", "Fire", "Ice", "Lightning", "Earth"};   // DESIGN 3.3
+        e->values = {"Arcane", "Fire", "Ice", "Lightning", "Earth", "Poison", "Wind", "Light", "Shadow"};   // DESIGN 3.3 + D-122
         api.element = t.addEnum(std::move(e));
     }
     {

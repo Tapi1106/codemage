@@ -27,6 +27,7 @@ const DEFAULT_BINDINGS := {
 	"inventory": [KEY_I],
 	"character_stats": [KEY_P],
 	"knowledge": [KEY_K],
+	"skills": [KEY_N],
 }
 
 const PAD_BUTTONS := {

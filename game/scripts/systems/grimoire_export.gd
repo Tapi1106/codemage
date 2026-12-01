@@ -15,7 +15,7 @@ const API_HEADER := """// codemage_api.hpp – náhrada herního API CodeMage pr
 #include <random>
 #include <string>
 
-enum class Element { Arcane, Fire, Ice, Lightning, Earth };
+enum class Element { Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow };
 
 inline const char* elementName(Element e) {
     switch (e) {
@@ -24,6 +24,10 @@ inline const char* elementName(Element e) {
     case Element::Ice: return "Element::Ice";
     case Element::Lightning: return "Element::Lightning";
     case Element::Earth: return "Element::Earth";
+    case Element::Poison: return "Element::Poison";
+    case Element::Wind: return "Element::Wind";
+    case Element::Light: return "Element::Light";
+    case Element::Shadow: return "Element::Shadow";
     }
     return "?";
 }

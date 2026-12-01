@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Strom dovedností a elementy (D-122): zapíše game/data/skills/skill_tree.json.
+
+Hráč začíná se dvěma elementy (Oheň a Led); Arkána je čistá magie bez elementu a je vždy k dispozici.
+Další elementy odemkne Svitek elementu (bedna, kořist z nepřátel, boss) nebo uzel ve větvi „Elementální brána“.
+Body dovedností: 2 za každou úroveň + Svitky vědění. Uzly mají cenu, požadavky (jiné uzly) a minimální úroveň.
+Spuštění: python3 tools/data/skills_content.py
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "data" / "skills" / "skill_tree.json"
+
+
+def t(cs: str, en: str) -> dict:
+    return {"cs": cs, "en": en}
+
+
+# index = pořadí v enumu Element (cpplite/src/api.cpp)
+ELEMENTS = [
+    {"id": "arcane", "enum": "Arcane", "name": t("Arkána", "Arcane"), "color": "#a95bd1", "always": True,
+     "effect": t("Čistá magie bez elementu – prochází štíty. Umí ji každý mág.", "Pure magic without an element – pierces shields. Every mage knows it.")},
+    {"id": "fire", "enum": "Fire", "name": t("Oheň", "Fire"), "color": "#f06e3c", "start": True,
+     "effect": t("Zapálí cíl – hoří a dál ztrácí životy.", "Sets the target on fire – it keeps losing health.")},
+    {"id": "ice", "enum": "Ice", "name": t("Led", "Ice"), "color": "#7ad3f5", "start": True,
+     "effect": t("Zpomalí cíl.", "Slows the target.")},
+    {"id": "lightning", "enum": "Lightning", "name": t("Blesk", "Lightning"), "color": "#ffd15c",
+     "effect": t("Přeskočí na další blízké nepřátele.", "Chains to nearby enemies.")},
+    {"id": "earth", "enum": "Earth", "name": t("Země", "Earth"), "color": "#a8603f",
+     "effect": t("Odhodí cíl dozadu.", "Knocks the target back.")},
+    {"id": "poison", "enum": "Poison", "name": t("Jed", "Poison"), "color": "#7cd34a",
+     "effect": t("Otráví cíl – jed se sčítá (až 3 dávky) a pomalu ubírá životy.", "Poisons the target – stacks up to 3 times and drains health.")},
+    {"id": "wind", "enum": "Wind", "name": t("Vítr", "Wind"), "color": "#d8f0ea",
+     "effect": t("Střela proletí prvním nepřítelem a zasáhne i dalšího.", "The bolt pierces the first enemy and hits the next one.")},
+    {"id": "light", "enum": "Light", "name": t("Světlo", "Light"), "color": "#fff3b0",
+     "effect": t("Vyléčí tě o část způsobeného poškození; nemrtvé (kostlivce) pálí dvojnásob.", "Heals you for part of the damage dealt; burns undead (skeletons) twice as hard.")},
+    {"id": "shadow", "enum": "Shadow", "name": t("Stín", "Shadow"), "color": "#6b3fa0",
+     "effect": t("Dorazí oslabené: cílům pod 35 % HP dává o polovinu víc.", "Finishes the weak: +50 % damage to targets below 35 % HP.")},
+]
+
+# Reakce (mixování elementů): cíl označený elementem A zasažený elementem B. Pořadí v páru nehraje roli.
+REACTIONS = [
+    {"id": "steam", "pair": ["fire", "ice"], "name": t("Pára", "Steam"), "mult": 1.6,
+     "desc": t("Oheň + led: výbuch páry, poškození ×1,6.", "Fire + ice: a burst of steam, damage ×1.6.")},
+    {"id": "plasma", "pair": ["fire", "lightning"], "name": t("Plazma", "Plasma"), "mult": 1.3, "explode": 2.2,
+     "desc": t("Oheň + blesk: plazmová exploze zasáhne i okolí.", "Fire + lightning: a plasma explosion hits nearby enemies too.")},
+    {"id": "magma", "pair": ["fire", "earth"], "name": t("Magma", "Magma"), "mult": 1.3, "zone": "fire",
+     "desc": t("Oheň + země: pod cílem zůstane žhnoucí magma.", "Fire + earth: glowing magma stays under the target.")},
+    {"id": "toxic_flame", "pair": ["fire", "poison"], "name": t("Toxický plamen", "Toxic flame"), "mult": 1.2, "detonate": 6,
+     "desc": t("Oheň + jed: jed vzplane – každá dávka jedu udělí 6 poškození najednou.", "Fire + poison: the poison ignites – each stack deals 6 at once.")},
+    {"id": "firestorm", "pair": ["fire", "wind"], "name": t("Ohnivá smršť", "Firestorm"), "mult": 1.3, "spread": 2.8,
+     "desc": t("Oheň + vítr: plameny se rozšíří na nepřátele kolem.", "Fire + wind: flames spread to enemies around.")},
+    {"id": "superconduct", "pair": ["ice", "lightning"], "name": t("Supravodič", "Superconduct"), "mult": 1.8, "stun": 1.0,
+     "desc": t("Led + blesk: poškození ×1,8 a cíl na chvíli ztuhne.", "Ice + lightning: damage ×1.8 and the target freezes for a moment.")},
+    {"id": "glacier", "pair": ["ice", "earth"], "name": t("Ledovec", "Glacier"), "mult": 1.2, "stun": 2.0,
+     "desc": t("Led + země: cíl zamrzne v ledu na 2 s.", "Ice + earth: the target is frozen solid for 2 s.")},
+    {"id": "blizzard", "pair": ["ice", "wind"], "name": t("Vánice", "Blizzard"), "mult": 1.2, "slow_area": 3.0,
+     "desc": t("Led + vítr: vánice zpomalí všechny kolem.", "Ice + wind: a blizzard slows everyone around.")},
+    {"id": "quake", "pair": ["lightning", "earth"], "name": t("Otřes", "Quake"), "mult": 1.4, "stun": 1.2, "knock_area": 2.5,
+     "desc": t("Blesk + země: otřes omráčí cíl a odhodí okolí.", "Lightning + earth: a quake stuns the target and throws back those around.")},
+    {"id": "storm", "pair": ["lightning", "wind"], "name": t("Bouře", "Storm"), "mult": 1.3, "chain_bonus": 3,
+     "desc": t("Blesk + vítr: blesk přeskočí na 3 další cíle.", "Lightning + wind: lightning chains to 3 more targets.")},
+    {"id": "toxic_cloud", "pair": ["poison", "wind"], "name": t("Jedový mrak", "Toxic cloud"), "mult": 1.1, "zone": "poison",
+     "desc": t("Jed + vítr: vznikne jedový mrak, který otravuje všechny uvnitř.", "Poison + wind: a toxic cloud poisons everyone inside.")},
+    {"id": "bog", "pair": ["poison", "earth"], "name": t("Močál", "Bog"), "mult": 1.2, "zone": "bog",
+     "desc": t("Jed + země: jedovatý močál zpomaluje a otravuje.", "Poison + earth: a toxic bog slows and poisons.")},
+    {"id": "frostbite", "pair": ["poison", "ice"], "name": t("Omrzlina", "Frostbite"), "mult": 1.5,
+     "desc": t("Jed + led: jed proleze zmrzlou kůží, poškození ×1,5.", "Poison + ice: poison seeps through frozen skin, damage ×1.5.")},
+    {"id": "radiance", "pair": ["light", "lightning"], "name": t("Záře", "Radiance"), "mult": 1.5, "explode": 2.0,
+     "desc": t("Světlo + blesk: oslepující záře zasáhne okolí.", "Light + lightning: a blinding flash hits the area.")},
+    {"id": "eclipse", "pair": ["light", "shadow"], "name": t("Zatmění", "Eclipse"), "mult": 2.2,
+     "desc": t("Světlo + stín: zatmění – poškození ×2,2.", "Light + shadow: an eclipse – damage ×2.2.")},
+    {"id": "nightfire", "pair": ["shadow", "fire"], "name": t("Černý oheň", "Black fire"), "mult": 1.5, "zone": "fire",
+     "desc": t("Stín + oheň: černý oheň hoří dál pod cílem.", "Shadow + fire: black fire keeps burning under the target.")},
+]
+
+
+def node(id_, branch, name, desc, cost=1, requires=(), level=1, **params):
+    return {"id": id_, "branch": branch, "name": name, "desc": desc, "cost": cost, "requires": list(requires),
+            "level": level, "params": params}
+
+
+BRANCHES = [
+    {"id": "gate", "name": t("Elementální brána", "Elemental gate"), "color": "#c9a0ff",
+     "desc": t("Odemyká nové elementy. Svitek elementu z bedny nebo od nepřítele je odemkne zdarma.", "Unlocks new elements. An element scroll from a chest or an enemy unlocks it for free.")},
+    {"id": "fire", "name": t("Oheň", "Fire"), "color": "#f06e3c", "desc": t("Hoření, výbuchy a hořící zem.", "Burning, explosions and burning ground.")},
+    {"id": "ice", "name": t("Led", "Ice"), "color": "#7ad3f5", "desc": t("Zpomalení a zmrazení.", "Slowing and freezing.")},
+    {"id": "lightning", "name": t("Blesk", "Lightning"), "color": "#ffd15c", "desc": t("Řetězy a přetížení.", "Chains and overload.")},
+    {"id": "earth", "name": t("Země", "Earth"), "color": "#a8603f", "desc": t("Odhození, otřesy a kamenná kůže.", "Knockback, quakes and stone skin.")},
+    {"id": "poison", "name": t("Jed", "Poison"), "color": "#7cd34a", "desc": t("Dávky jedu a jedová oblaka.", "Poison stacks and toxic clouds.")},
+    {"id": "wind", "name": t("Vítr", "Wind"), "color": "#d8f0ea", "desc": t("Průraz a rychlost.", "Piercing and speed.")},
+    {"id": "light", "name": t("Světlo", "Light"), "color": "#fff3b0", "desc": t("Léčení a očista.", "Healing and purification.")},
+    {"id": "shadow", "name": t("Stín", "Shadow"), "color": "#6b3fa0", "desc": t("Dorážení a vysávání životů.", "Executing and draining life.")},
+    {"id": "arcane", "name": t("Arkána", "Arcane"), "color": "#a95bd1", "desc": t("Mana, sesílání a kritické zásahy.", "Mana, casting and critical hits.")},
+    {"id": "alchemy", "name": t("Alchymie", "Alchemy"), "color": "#e8b23a",
+     "desc": t("Mixování elementů: zasáhni cíl jedním elementem a pak druhým – vznikne reakce.", "Mixing elements: hit a target with one element, then another – a reaction happens.")},
+]
+
+NODES = [
+    # Elementální brána – odemknutí elementů (pořadí = doporučený postup)
+    node("unlock_lightning", "gate", t("Blesk", "Lightning"), t("Naučíš se element Blesk (Element::Lightning).", "Learn the Lightning element."), 2, level=3, element="lightning"),
+    node("unlock_earth", "gate", t("Země", "Earth"), t("Naučíš se element Země (Element::Earth).", "Learn the Earth element."), 2, level=4, element="earth"),
+    node("unlock_poison", "gate", t("Jed", "Poison"), t("Naučíš se element Jed (Element::Poison).", "Learn the Poison element."), 2, level=6, element="poison"),
+    node("unlock_wind", "gate", t("Vítr", "Wind"), t("Naučíš se element Vítr (Element::Wind).", "Learn the Wind element."), 2, level=7, element="wind"),
+    node("unlock_light", "gate", t("Světlo", "Light"), t("Naučíš se element Světlo (Element::Light).", "Learn the Light element."), 3, level=9, element="light"),
+    node("unlock_shadow", "gate", t("Stín", "Shadow"), t("Naučíš se element Stín (Element::Shadow).", "Learn the Shadow element."), 3, level=10, element="shadow"),
+    # Oheň
+    node("fire_heat", "fire", t("Žár", "Heat"), t("Hoření trvá o 2 s déle.", "Burning lasts 2 s longer."), 1, burn_seconds=2.0),
+    node("fire_ground", "fire", t("Hořící zem", "Burning ground"), t("Zásah ohněm zapálí zem pod cílem na 3 s – kdo v ní stojí, hoří.", "A fire hit sets the ground under the target ablaze for 3 s."), 2, ["fire_heat"], level=3, radius=1.3, seconds=3.0),
+    node("fire_explosion", "fire", t("Výbuch", "Explosion"), t("Ohnivé střely při zásahu vybuchnou a zraní i okolí (50 %).", "Fire bolts explode on impact and hurt the area (50 %)."), 2, ["fire_heat"], level=4, radius=1.8, share=0.5),
+    node("fire_inferno", "fire", t("Peklo", "Inferno"), t("Hořící zem a výbuchy jsou o polovinu větší a hoření silnější.", "Burning ground and explosions are 50 % larger and burning stronger."), 3, ["fire_ground", "fire_explosion"], level=8, scale=1.5, burn_dps=2),
+    # Led
+    node("ice_chill", "ice", t("Mráz", "Chill"), t("Zpomalení je silnější a delší.", "Slowing is stronger and longer."), 1, slow_factor=0.35, slow_seconds=1.0),
+    node("ice_freeze", "ice", t("Zmrazení", "Freeze"), t("Třetí zásah ledem do 4 s cíl zmrazí na 1,5 s.", "The third ice hit within 4 s freezes the target for 1.5 s."), 2, ["ice_chill"], level=3, hits=3, seconds=1.5),
+    node("ice_shatter", "ice", t("Roztříštění", "Shatter"), t("Zmrzlý cíl dostane dvojnásobné poškození.", "A frozen target takes double damage."), 2, ["ice_freeze"], level=6, mult=2.0),
+    node("ice_nova", "ice", t("Ledová nova", "Frost nova"), t("Zmrazení rozšíří mráz na nepřátele kolem (zpomalí je).", "A freeze spreads frost to nearby enemies (slows them)."), 3, ["ice_shatter"], level=9, radius=3.0),
+    # Blesk
+    node("lightning_arc", "lightning", t("Oblouk", "Arc"), t("Blesk přeskočí na +1 cíl.", "Lightning chains to +1 target."), 1, ["unlock_lightning"], chain=1),
+    node("lightning_conduct", "lightning", t("Vodivost", "Conduction"), t("Přeskoky slábnou méně (85 % místo 70 %).", "Chains lose less power (85 % instead of 70 %)."), 2, ["lightning_arc"], level=5, falloff=0.85),
+    node("lightning_overload", "lightning", t("Přetížení", "Overload"), t("Každý 4. zásah bleskem omráčí cíl na 1 s.", "Every 4th lightning hit stuns for 1 s."), 2, ["lightning_arc"], level=6, every=4, seconds=1.0),
+    node("lightning_storm", "lightning", t("Bouřlivák", "Stormcaller"), t("Blesk přeskakuje dvakrát dál.", "Lightning chains twice as far."), 3, ["lightning_conduct", "lightning_overload"], level=9, range_mult=2.0),
+    # Země
+    node("earth_weight", "earth", t("Tíha", "Weight"), t("Odhození je o polovinu silnější.", "Knockback is 50 % stronger."), 1, ["unlock_earth"], knockback=1.5),
+    node("earth_quake", "earth", t("Otřes", "Tremor"), t("Zásah zemí omráčí cíl na 0,6 s.", "An earth hit stuns for 0.6 s."), 2, ["earth_weight"], level=5, seconds=0.6),
+    node("earth_skin", "earth", t("Kamenná kůže", "Stone skin"), t("Dostáváš o 10 % menší poškození.", "You take 10 % less damage."), 2, ["unlock_earth"], level=5, reduce=0.10),
+    node("earth_fissure", "earth", t("Rozsedlina", "Fissure"), t("Zásah zemí zraní i nepřátele v okruhu 1,5 m (40 %).", "An earth hit also hurts enemies within 1.5 m (40 %)."), 3, ["earth_quake"], level=8, radius=1.5, share=0.4),
+    # Jed
+    node("poison_potent", "poison", t("Silný jed", "Potent poison"), t("Až 5 dávek jedu místo 3.", "Up to 5 poison stacks instead of 3."), 1, ["unlock_poison"], stacks=5),
+    node("poison_cloud", "poison", t("Jedový oblak", "Poison cloud"), t("Otrávený nepřítel při smrti vypustí jedový oblak (3 s).", "A poisoned enemy releases a poison cloud on death (3 s)."), 2, ["poison_potent"], level=7, radius=1.6, seconds=3.0),
+    node("poison_wither", "poison", t("Zchátrání", "Wither"), t("Otrávení nepřátelé dostávají o 15 % víc poškození.", "Poisoned enemies take 15 % more damage."), 2, ["poison_potent"], level=8, mult=1.15),
+    # Vítr
+    node("wind_gust", "wind", t("Poryv", "Gust"), t("Větrné střely proletí o 1 nepřítele víc.", "Wind bolts pierce 1 more enemy."), 1, ["unlock_wind"], pierce=1),
+    node("wind_haste", "wind", t("Zadní vítr", "Tailwind"), t("Pohybuješ se o 10 % rychleji.", "You move 10 % faster."), 2, ["unlock_wind"], level=7, speed=0.10),
+    node("wind_tornado", "wind", t("Tornádo", "Tornado"), t("Větrné střely letí rychleji a dál.", "Wind bolts fly faster and further."), 2, ["wind_gust"], level=9, speed_mult=1.4),
+    # Světlo
+    node("light_bless", "light", t("Požehnání", "Blessing"), t("Světlo léčí víc (20 % poškození).", "Light heals more (20 % of damage)."), 1, ["unlock_light"], heal=0.20),
+    node("light_purge", "light", t("Očista", "Purge"), t("Světlo pálí nemrtvé a golemy třikrát víc.", "Light burns undead and golems three times as hard."), 2, ["unlock_light"], level=10, mult=3.0),
+    node("light_halo", "light", t("Svatozář", "Halo"), t("Když máš plné HP, léčení ze Světla se změní ve štít.", "At full HP, healing from Light becomes a shield."), 2, ["light_bless"], level=11),
+    # Stín
+    node("shadow_reap", "shadow", t("Žnec", "Reaper"), t("Dorážení od 50 % HP místo 35 %.", "Execute from 50 % HP instead of 35 %."), 1, ["unlock_shadow"], threshold=0.5),
+    node("shadow_leech", "shadow", t("Pijavice", "Leech"), t("Stín ti vrátí 10 % poškození jako manu.", "Shadow returns 10 % of damage as mana."), 2, ["unlock_shadow"], level=11, mana=0.10),
+    node("shadow_dread", "shadow", t("Hrůza", "Dread"), t("Zabití stínem vyděsí nepřátele kolem – na 2 s utečou.", "A shadow kill terrifies enemies around – they flee for 2 s."), 2, ["shadow_reap"], level=12, radius=4.0, seconds=2.0),
+    # Arkána (obecné)
+    node("arcane_focus", "arcane", t("Soustředění", "Focus"), t("Kouzla stojí o 10 % méně many.", "Spells cost 10 % less mana."), 1, mana=0.10),
+    node("arcane_flow", "arcane", t("Proud many", "Mana flow"), t("Mana se obnovuje o 20 % rychleji.", "Mana regenerates 20 % faster."), 1, regen=0.20),
+    node("arcane_haste", "arcane", t("Rychlé sesílání", "Quick casting"), t("Kratší přebíjení kouzel (−15 %).", "Shorter spell cooldowns (−15 %)."), 2, ["arcane_focus"], level=4, cooldown=0.15),
+    node("arcane_crit", "arcane", t("Kritický zásah", "Critical hit"), t("Každý zásah má 10% šanci na dvojnásobné poškození.", "Every hit has a 10 % chance to deal double damage."), 2, ["arcane_focus"], level=5, chance=0.10, mult=2.0),
+    node("arcane_epic", "arcane", t("Velkolepá kouzla", "Grand spells"), t("Střely jsou větší a jasnější (+10 % poškození).", "Bolts are bigger and brighter (+10 % damage)."), 3, ["arcane_haste", "arcane_crit"], level=10, mult=1.10),
+    # Alchymie – mixování
+    node("alchemy_mix", "alchemy", t("Mixování elementů", "Element mixing"), t("Odemkne reakce: zasáhni cíl jedním elementem a do 4 s jiným (např. oheň + led = Pára).", "Unlocks reactions: hit a target with one element and within 4 s with another (e.g. fire + ice = Steam)."), 2, level=3),
+    node("alchemy_master", "alchemy", t("Mistr reakcí", "Reaction master"), t("Reakce jsou o 25 % silnější.", "Reactions are 25 % stronger."), 2, ["alchemy_mix"], level=6, mult=1.25),
+    node("alchemy_chain", "alchemy", t("Řetězová reakce", "Chain reaction"), t("Po reakci zůstane na cíli značka nového elementu – můžeš reagovat znovu.", "After a reaction the new element's mark stays – you can react again."), 2, ["alchemy_mix"], level=7),
+    node("alchemy_grand", "alchemy", t("Velká syntéza", "Grand synthesis"), t("Reakce zasáhnou i nepřátele v okruhu 2 m (50 %).", "Reactions also hit enemies within 2 m (50 %)."), 3, ["alchemy_master", "alchemy_chain"], level=10, radius=2.0, share=0.5),
+]
+
+
+def main() -> None:
+    ids = {n["id"] for n in NODES}
+    for n in NODES:
+        for r in n["requires"]:
+            assert r in ids, (n["id"], r)
+    data = {"_comment": "Generováno tools/data/skills_content.py – needitovat ručně.",
+            "points_per_level": 2, "start_elements": [e["id"] for e in ELEMENTS if e.get("start")],
+            "elements": ELEMENTS, "reactions": REACTIONS, "branches": BRANCHES, "nodes": NODES,
+            "scrolls": {"chest_element_chance": 0.30, "boss_element": True, "enemy_element_chance": 0.02,
+                        "chest_wisdom_chance": 0.15, "enemy_wisdom_chance": 0.01}}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(NODES)} uzlů, {len(REACTIONS)} reakcí → {OUT}")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    main()

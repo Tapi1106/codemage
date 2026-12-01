@@ -22,6 +22,9 @@ var materials := 0                ## ruda pro kováře
 var xp := 0
 var level := 1
 var level_stat_points: Dictionary = {}
+var known_elements: Array = []    ## elementy, které hráč umí (D-122; Arkána je vždy)
+var skills: Array = []            ## naučené uzly Stromu dovedností
+var bonus_skill_points := 0       ## body ze Svitků vědění
 var gold := 0
 var hint_runes := 3               ## runy nápovědy (DESIGN 2.5)
 var stars: Dictionary = {}        ## quest → počet hvězd
@@ -57,6 +60,9 @@ func reset() -> void:
 	xp = 0
 	level = 1
 	level_stat_points.clear()
+	known_elements = Skills.data.get("start_elements", ["fire", "ice"]).duplicate()
+	skills = []
+	bonus_skill_points = 0
 	gold = 0
 	hint_runes = 3
 	stars = {}
@@ -194,7 +200,8 @@ func snapshot() -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 	var data := {
 		"version": 3, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
-		"level": level, "level_stat_points": level_stat_points.duplicate(), "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
+		"level": level, "level_stat_points": level_stat_points.duplicate(),
+		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
 		"inventory": inventory.map(func(i): return i.to_dict()),
@@ -245,6 +252,15 @@ func load_data(slot: int) -> bool:
 			var value = saved_points.get(stat, 0)
 			if typeof(value) in [TYPE_INT, TYPE_FLOAT]:
 				level_stat_points[stat] = clampi(int(value), 0, unspent_level_stat_points())
+	if d.has("known_elements"):
+		known_elements = Array(d.known_elements)
+		skills = Array(d.get("skills", []))
+		bonus_skill_points = int(d.get("bonus_skill_points", 0))
+	else:
+		# starší uložená hra (před D-122): elementy odpovídající dosažené úrovni zůstanou dostupné
+		for n in Skills.data.nodes:
+			if n.branch == "gate" and int(n.level) <= level and not str(n.params.element) in known_elements:
+				known_elements.append(str(n.params.element))
 	gold = int(d.get("gold", 0))
 	hint_runes = int(d.get("hint_runes", 3))
 	stars = d.get("stars", {})

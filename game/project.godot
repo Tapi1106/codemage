@@ -30,6 +30,7 @@ textures/canvas_textures/default_texture_filter=0
 Controls="*res://scripts/autoload/controls.gd"
 Entities="*res://scripts/autoload/entities.gd"
 Balance="*res://scripts/autoload/balance.gd"
+Skills="*res://scripts/autoload/skills.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 Audio="*res://scripts/autoload/audio.gd"
 Loc="*res://scripts/autoload/loc.gd"

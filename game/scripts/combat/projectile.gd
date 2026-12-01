@@ -13,6 +13,9 @@ var team := "player"           ## player | enemy
 var source: Node
 var cast_id := 0
 var _life := LIFETIME
+var _pierce := 0                 ## Vítr: kolika nepřáteli ještě proletí (D-122)
+var _hit: Array = []
+var _speed := SPEED
 
 static var _frames: SpriteFrames
 
@@ -22,7 +25,7 @@ static func spawn(parent: Node, p_source: Node, pos: Vector3, dir: Vector3, p_da
 	p.source = p_source
 	p.direction = dir.normalized() if dir.length() > 0.001 else Vector3.FORWARD
 	p.damage = p_damage
-	p.element = clampi(p_element, 0, 4)
+	p.element = clampi(p_element, 0, 8)
 	p.team = p_team
 	parent.add_child(p)
 	p.global_position = pos
@@ -61,26 +64,66 @@ func _ready() -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	sprite.pixel_size = Visual.SPRITE_PIXEL * 2.0
+	var epic := team == "player" and Skills.has("arcane_epic")
+	sprite.pixel_size = Visual.SPRITE_PIXEL * (3.0 if epic else 2.5)
 	sprite.shaded = false
+	var color: Color = Skills.element_color(element)
+	sprite.modulate = Color.WHITE.lerp(color, 0.35) * 1.25
 	sprite.play(ELEMENT_NAMES[Fx.vis(element)])
 	add_child(sprite)
-	add_child(Fx.trail(Fx.vis(element)))
-	add_child(Fx.glow(Fx.vis(element)))
+	add_child(_halo(color, 0.55 if epic else 0.42))
+	add_child(Fx.trail(Fx.vis(element), color.lerp(Color.WHITE, 0.5), 40 if epic else 32))
+	var light := Fx.glow(Fx.vis(element), 1.8 if epic else 1.4, 3.5)
+	light.light_color = color
+	add_child(light)
+	if element == 6:
+		_pierce = int(Balance.elements.wind.pierce) + int(Skills.param("wind_gust", "pierce", 0))
+		_speed = SPEED * float(Skills.param("wind_tornado", "speed_mult", 1.0))
 	body_entered.connect(_on_body_entered)
 	Audio.play_sfx("fire", -6.0, 0.9 + 0.05 * element)
 
 
-## Blesk přeskočí na další nepřátele v dosahu (DESIGN 3.3).
+## Zářící svatozář kolem střely (aditivní kruh s měkkým okrajem) – kouzla působí silněji, ale zůstávají pixelová.
+static func _halo(color: Color, size: float) -> MeshInstance3D:
+	var g := Gradient.new()
+	g.set_color(0, Color(color.r, color.g, color.b, 0.85))
+	g.set_color(1, Color(color.r, color.g, color.b, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 32
+	tex.height = 32
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_texture = tex
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size) * 2.0
+	var mi := MeshInstance3D.new()
+	mi.name = "Halo"
+	mi.mesh = q
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Blesk přeskočí na další nepřátele v dosahu (DESIGN 3.3 + Strom dovedností).
 func chain_lightning(first: Node3D) -> void:
 	var cfg: Dictionary = Balance.elements.lightning
 	var hit: Array = [first]
 	var from := first
 	var dmg := float(damage)
-	for i in int(cfg.chain_targets):
-		dmg *= float(cfg.chain_falloff)
+	var falloff := float(Skills.param("lightning_conduct", "falloff", cfg.chain_falloff))
+	var reach := float(cfg.chain_range) * float(Skills.param("lightning_storm", "range_mult", 1.0))
+	for i in int(cfg.chain_targets) + int(Skills.param("lightning_arc", "chain", 0)):
+		dmg *= falloff
 		var best: Node3D = null
-		var best_d := float(cfg.chain_range)
+		var best_d := reach
 		for e in get_tree().get_nodes_in_group("enemies"):
 			if e in hit or not e.is_alive():
 				continue
@@ -90,30 +133,62 @@ func chain_lightning(first: Node3D) -> void:
 				best = e
 		if best == null:
 			return
+		_bolt(from.global_position + Vector3(0, 0.6, 0), best.global_position + Vector3(0, 0.6, 0))
 		Fx.burst(get_parent(), best.global_position + Vector3(0, 0.5, 0), 3, 14)
 		best.set("last_cast_id", cast_id)
-		best.take_hit(maxi(1, int(round(dmg))), 3, source)
+		if best is Enemy:
+			best.take_hit(maxi(1, int(round(dmg))), 3, source, true)
+		else:
+			best.take_hit(maxi(1, int(round(dmg))), 3, source)
 		hit.append(best)
 		from = best
 
 
+## Klikatý blesk mezi dvěma body (krátce viditelný).
+func _bolt(a: Vector3, b: Vector3) -> void:
+	var im := ImmediateMesh.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = im
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color("#fff4a8")
+	mi.material_override = m
+	im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	for i in 9:
+		var t := i / 8.0
+		var jitter := Vector3(randf_range(-0.18, 0.18), randf_range(-0.18, 0.18), randf_range(-0.18, 0.18)) if i in range(1, 8) else Vector3.ZERO
+		im.surface_add_vertex(a.lerp(b, t) + jitter)
+	im.surface_end()
+	get_parent().add_child(mi)
+	var tw := mi.create_tween()
+	tw.tween_interval(0.12)
+	tw.tween_callback(mi.queue_free)
+
+
 func _physics_process(delta: float) -> void:
-	global_position += direction * SPEED * delta
+	global_position += direction * _speed * delta
 	_life -= delta
 	if _life <= 0.0:
 		queue_free()
 
 
 func _on_body_entered(body: Node) -> void:
-	if body == source:
+	if body == source or body in _hit:
 		return
-	Fx.burst(get_parent(), global_position, Fx.vis(element))
+	if team == "player":
+		SpellEffects.impact(get_parent(), global_position, element, 0.9)
+	else:
+		Fx.burst(get_parent(), global_position, Fx.vis(element))
 	if team == "player" and body.is_in_group("enemies"):
 		if body.is_alive():
 			body.set("last_cast_id", cast_id)
 			body.take_hit(damage, element, source)
+			_hit.append(body)
 			if element == 3:
 				chain_lightning(body)
+			if _pierce > 0:
+				_pierce -= 1      # vítr proletí a letí dál
+				return
 			queue_free()
 	elif team == "enemy" and body.is_in_group("player"):
 		body.take_damage(damage, element, source)

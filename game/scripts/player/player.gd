@@ -261,8 +261,8 @@ func apply_stats(s: Dictionary) -> void:
 	var hp_ratio := float(hp) / float(max(1, max_hp))
 	max_hp = int(s.max_hp)
 	max_mana = int(s.max_mana)
-	mana_regen = float(s.regen)
-	speed = float(s.speed)
+	mana_regen = float(s.regen) * (1.0 + float(Skills.param("arcane_flow", "regen", 0.0)))
+	speed = float(s.speed) * (1.0 + float(Skills.param("wind_haste", "speed", 0.0)))
 	magic = float(s.magic)
 	hp = clampi(int(round(hp_ratio * max_hp)), 1, max_hp)
 	mana = minf(mana, max_mana)
@@ -309,6 +309,14 @@ func heal(amount: int) -> void:
 	stats_changed.emit()
 
 
+## Léčení ze zásahu Světlem (D-122). Se Svatozáří se léčení při plném HP změní ve štít.
+func heal_from_light(amount: int) -> void:
+	if hp >= max_hp and Skills.has("light_halo"):
+		add_shield(mini(shield_points + amount, max_hp / 4), 4.0)
+	else:
+		heal(amount)
+
+
 func add_shield(strength: int, seconds: float) -> void:
 	shield_points = maxi(shield_points, strength)
 	_shield_time = maxf(_shield_time, seconds)
@@ -325,6 +333,8 @@ func take_damage(amount: int, element: int, source: Node) -> int:
 	if not can_take_damage():
 		return 0
 	var dmg := amount
+	if Skills.has("earth_skin") and dmg > 0:
+		dmg = maxi(1, int(round(dmg * (1.0 - float(Skills.param("earth_skin", "reduce", 0.0))))))
 	if has_node("/root/Equipment"):
 		dmg = get_node("/root/Equipment").filter_incoming_damage(self, dmg, element, source)
 	if shield_points > 0:

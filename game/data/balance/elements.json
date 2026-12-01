@@ -1,11 +1,56 @@
 {
-  "_comment": "DESIGN 3.3 – elementy. Pořadí = enum Element { Arcane, Fire, Ice, Lightning, Earth }.",
-  "order": ["arcane", "fire", "ice", "lightning", "earth"],
-  "weakness_multiplier": 2.0,
-  "resist_multiplier": 0.5,
-  "fire": {"burn_dps": 3, "burn_seconds": 3.0},
-  "ice": {"slow_factor": 0.5, "slow_seconds": 2.0},
-  "lightning": {"chain_targets": 2, "chain_range": 4.0, "chain_falloff": 0.7},
-  "earth": {"knockback": 6.0},
-  "arcane": {"ignores_shields": true}
+ "_comment": "DESIGN 3.3 + D-122 – elementy. Pořadí = enum Element { Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow }.",
+ "order": [
+  "arcane",
+  "fire",
+  "ice",
+  "lightning",
+  "earth",
+  "poison",
+  "wind",
+  "light",
+  "shadow"
+ ],
+ "weakness_multiplier": 2.0,
+ "resist_multiplier": 0.5,
+ "fire": {
+  "burn_dps": 3,
+  "burn_seconds": 3.0
+ },
+ "ice": {
+  "slow_factor": 0.5,
+  "slow_seconds": 2.0
+ },
+ "lightning": {
+  "chain_targets": 2,
+  "chain_range": 4.0,
+  "chain_falloff": 0.7
+ },
+ "earth": {
+  "knockback": 6.0
+ },
+ "arcane": {
+  "ignores_shields": true
+ },
+ "poison": {
+  "dps_per_stack": 2,
+  "seconds": 4.0,
+  "max_stacks": 3
+ },
+ "wind": {
+  "pierce": 1,
+  "knockback": 2.0
+ },
+ "light": {
+  "heal_share": 0.1,
+  "undead_mult": 2.0,
+  "undead": [
+   "skeleton",
+   "golem"
+  ]
+ },
+ "shadow": {
+  "execute_below": 0.35,
+  "execute_mult": 1.5
+ }
 }

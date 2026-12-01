@@ -88,6 +88,12 @@ func open_now(game: Node) -> ItemData:
 		if game and game.hud:
 			game.hud.log_message("%s: %s" % [Loc.t("ui.new_item"), item.display_name], "print")
 	GameState.materials += 1
+	var scroll := Skills.roll_scroll("chest")     # Svitek elementu / vědění (D-122)
+	if scroll != "":
+		var text := Skills.grant_scroll(scroll)
+		SpellEffects.float_text(get_parent(), global_position, "Svitek!" if Loc.language == "cs" else "Scroll!", Color("#e8d27a"), 64)
+		if game and game.hud:
+			game.hud.log_message(text, "print")
 	if kind == "cursed" and game:
 		for i in 3:
 			game.spawn_enemy(["skeleton", "goblin", "bandit"][i], global_position + Vector3(cos(i * 2.1) * 2.5, 0, sin(i * 2.1) * 2.5))

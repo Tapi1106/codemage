@@ -51,6 +51,7 @@ const CharacterMenu = preload("res://scripts/ui/character_menu.gd")
 var smithy: SmithyUI
 var build_editor: BuildEditor
 var knowledge_tree: KnowledgeTree
+var skill_tree_ui: SkillTreeUI
 var notice_board: NoticeBoardUI
 var master_mode_ui: MasterModeUI
 var pause_menu: PauseMenu
@@ -291,11 +292,12 @@ func _build_windows() -> void:
 	build_editor = BuildEditor.new(true)
 	character_menu = CharacterMenu.new(inventory, build_editor)
 	knowledge_tree = KnowledgeTree.new()
+	skill_tree_ui = SkillTreeUI.new()
 	notice_board = NoticeBoardUI.new()
 	notice_board.quest_editor = quest_editor
 	master_mode_ui = MasterModeUI.new()
 	master_mode_ui.quest_editor = quest_editor
-	for w in [quest_editor, journal, guide_book, gear_shop, character_menu, smithy, pause_menu, knowledge_tree, notice_board, master_mode_ui]:
+	for w in [quest_editor, journal, guide_book, gear_shop, character_menu, smithy, pause_menu, knowledge_tree, skill_tree_ui, notice_board, master_mode_ui]:
 		ui.add_child(w)
 		windows.append(w)
 	Quests.request_ui.connect(_on_request_ui)
@@ -384,7 +386,7 @@ func _open_codex(id: String) -> void:
 
 func _on_level_up(lv: int) -> void:
 	hud.show_banner("Úroveň %d!" % lv, Color("#9bd45c"))
-	hud.log_message("Nová úroveň %d: +1 bod do statistik, +%d body pro build()." % [lv, int(Balance.build.points_per_level)], "print")
+	hud.log_message("Nová úroveň %d: +1 bod do statistik, +%d body pro build(), +%d body dovedností (N)." % [lv, int(Balance.build.points_per_level), int(Skills.data.points_per_level)], "print")
 	Audio.play_sfx("level_up")
 
 
@@ -454,6 +456,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		inventory.open()
 	elif event.is_action_pressed("knowledge"):
 		knowledge_tree.open()
+	elif event.is_action_pressed("skills"):
+		skill_tree_ui.open()
 	elif region_map and event.is_action_pressed("toggle_map") and not event.is_echo():
 		region_map.open()
 		get_viewport().set_input_as_handled()
@@ -473,6 +477,9 @@ func _on_boss_defeated(b: Boss) -> void:
 	Quests.on_boss_defeated(b.boss_id)
 	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
 	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3)
+	var scroll := Skills.roll_scroll("boss")
+	if scroll != "":
+		ScrollPickup.spawn(root3d, b.global_position + Vector3(1.2, 0.5, 0.6), player, scroll)
 
 
 func _build_boss_bar() -> void:

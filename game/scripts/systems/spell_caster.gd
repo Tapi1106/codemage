@@ -99,7 +99,13 @@ func cast_slot(slot: int) -> Dictionary:
 	var spec: Dictionary = Balance.spells.types[type]
 	if int(spec.per_fight) >= 0 and type == "ancient" and ancient_casts >= int(spec.per_fight):
 		return _fail(result, "per_fight", "Prastaré kouzlo jde v souboji seslat jen %dx." % int(spec.per_fight))
+	for action in host.actions:
+		if action.type in ["shoot", "familiar_shoot"] and not Skills.knows_element(int(action.args[0])):
+			var e := int(action.args[0])
+			return _fail(result, "element_locked", "Element %s ještě neovládáš – odemkni ho ve Stromu dovedností (N) nebo najdi Svitek elementu." % Skills.element_name(e))
 	var cost := SpellRules.mana_cost(host.actions, run.steps)
+	if Skills.has("arcane_focus"):
+		cost = maxi(1, int(round(cost * (1.0 - float(Skills.param("arcane_focus", "mana", 0.0))))))
 	result.cost = cost
 	if cost > player.mana:
 		return _fail(result, "mana", "Nedostatek many: potřebuješ %d, máš %d." % [cost, int(player.mana)])
@@ -111,7 +117,7 @@ func cast_slot(slot: int) -> Dictionary:
 	result.multiplier = mult
 	result.cast_id = cast_counter
 	result.statements = spell.statements
-	cooldowns[slot] = SpellRules.cooldown(type, host.timeline_length(), run.steps)
+	cooldowns[slot] = SpellRules.cooldown(type, host.timeline_length(), run.steps) * (1.0 - float(Skills.param("arcane_haste", "cooldown", 0.0)))
 	result.cooldown = cooldowns[slot]
 	player.play_action("cast")
 	Audio.play_sfx("cast")

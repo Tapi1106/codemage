@@ -96,8 +96,22 @@ func start(id: String) -> void:
 	states[id] = "active"
 	if defs[id].has("starter_code") and not solutions.has(id):
 		solutions[id] = defs[id].starter_code
+	_teach_quest_elements(id)
 	_check_ready(id)
 	quest_changed.emit(id, states[id])
+
+
+## D-122: bojový úkol, který učí nový element (r1_q07 – blesk), dá hráči jeho Svitek elementu, jinak by
+## úkol nešel splnit (hráč začíná jen s Ohněm a Ledem).
+func _teach_quest_elements(id: String) -> void:
+	if defs[id].get("type", "") != "combat":
+		return
+	var re := RegEx.create_from_string("Element::(\\w+)")
+	for m in re.search_all(str(defs[id].get("solution", ""))):
+		for e in Skills.data.elements:
+			if str(e.enum) == m.get_string(1) and Skills.unlock_element(str(e.id)):
+				reward_message.emit(("Učitel ti dal Svitek elementu: %s (Element::%s)." if Loc.language == "cs" else
+					"The teacher gave you an element scroll: %s (Element::%s).") % [Skills.txt(e.name), e.enum])
 
 
 func _check_ready(id: String) -> void:

@@ -23,6 +23,30 @@ func _ready() -> void:
 	if npc_type == "":
 		npc_type = TYPES.get(sprite_name, "")
 	add_to_group("interactable")
+	_add_name_label()
+
+
+## D-122: jmenovka nad hlavou (Kuchař, Kovář…), aby hráč věděl, kdo je kdo.
+func _add_name_label() -> void:
+	var title := display_name
+	if title == "" and DialogBox.NPC_NAMES.has(npc_type):
+		var names: Array = DialogBox.NPC_NAMES[npc_type]
+		title = str(names[0] if Loc.language == "cs" else names[1])
+	if title == "":
+		return
+	var l := Label3D.new()
+	l.name = "NameLabel"
+	l.text = title
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.fixed_size = false
+	l.pixel_size = 0.006
+	l.font_size = 40
+	l.outline_size = 10
+	l.modulate = Color("#ffe8a8")
+	l.outline_modulate = Color(0.08, 0.05, 0.03, 0.9)
+	l.position = Vector3(0, 2.35, 0)
+	add_child(l)
 
 
 func prompt() -> String:

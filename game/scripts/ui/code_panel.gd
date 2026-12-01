@@ -71,7 +71,8 @@ const API_COMPLETIONS := {
 		["pierce", "průraz štítem", ""]],
 }
 const ELEMENTS := [["Arcane", "arkánní – čistá magie"], ["Fire", "oheň – pálí"], ["Ice", "led – zpomalí"],
-	["Lightning", "blesk – přeskočí na dalšího"], ["Earth", "země – odhodí"]]
+	["Lightning", "blesk – přeskočí na dalšího"], ["Earth", "země – odhodí"], ["Poison", "jed – otráví (sčítá se)"],
+	["Wind", "vítr – proletí a odfoukne"], ["Light", "světlo – léčí, ničí nemrtvé"], ["Shadow", "stín – dorazí oslabené"]]
 ## Paleta dílků: [fáze, popisek, vložený text]. Zobrazují se jen odemčené (princip 1: neukazuj neznámé).
 const SNIPPETS := [
 	[1, "int", "int jmeno = 0;"], [1, "double", "double jmeno = 0.0;"],
@@ -731,8 +732,10 @@ func _api_allowed(key: String) -> bool:
 func _on_completion_requested() -> void:
 	var line := editor.get_line(editor.get_caret_line()).substr(0, editor.get_caret_column())
 	if line.ends_with("Element::") or RegEx.create_from_string("Element::\\w*$").search(line) != null:
-		for e in ELEMENTS:
-			editor.add_code_completion_option(CodeEdit.KIND_CONSTANT, "%s — %s" % [e[0], e[1]], e[0])
+		for i in ELEMENTS.size():
+			var e: Array = ELEMENTS[i]
+			var lock := "" if Skills.knows_element(i) else " 🔒"
+			editor.add_code_completion_option(CodeEdit.KIND_CONSTANT, "%s — %s%s" % [e[0], e[1], lock], e[0])
 		editor.update_code_completion_options(true)
 		return
 	var re := RegEx.new()

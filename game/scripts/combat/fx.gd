@@ -6,12 +6,13 @@ const ELEMENTS := ["neutral", "fire", "water", "lightning", "earth", "heal", "ha
 const LIGHT_COLORS := [Color("#c2c0d6"), Color("#f06e3c"), Color("#3a8fd6"), Color("#ffd15c"),
 	Color("#a8603f"), Color("#9bd45c"), Color("#a95bd1")]
 static var _meshes: Dictionary = {}
-## herní element (Arcane, Fire, Ice, Lightning, Earth) → vizuální index (fialová, oheň, voda/led, blesk, země)
-const VIS_OF_ELEMENT := [6, 1, 2, 3, 4]
+## herní element (Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow) → vizuální index jisker
+## (fialová, oheň, voda/led, blesk, země, zelená, neutrální, blesk, fialová); odstín dorovná barva elementu (tint)
+const VIS_OF_ELEMENT := [6, 1, 2, 3, 4, 5, 0, 3, 6]
 
 
 static func vis(element: int) -> int:
-	return VIS_OF_ELEMENT[clampi(element, 0, 4)]
+	return VIS_OF_ELEMENT[clampi(element, 0, VIS_OF_ELEMENT.size() - 1)]
 
 
 static func spark_mesh(element: int) -> QuadMesh:
@@ -31,8 +32,9 @@ static func spark_mesh(element: int) -> QuadMesh:
 	return q
 
 
-static func _process_material(spread: float, speed: Vector2, gravity: float) -> ParticleProcessMaterial:
+static func _process_material(spread: float, speed: Vector2, gravity: float, tint := Color.WHITE) -> ParticleProcessMaterial:
 	var p := ParticleProcessMaterial.new()
+	p.color = tint
 	p.direction = Vector3(0, 1, 0)
 	p.spread = spread
 	p.initial_velocity_min = speed.x
@@ -50,25 +52,25 @@ static func _process_material(spread: float, speed: Vector2, gravity: float) -> 
 
 
 ## Stopa za letícím kouzlem.
-static func trail(element: int) -> GPUParticles3D:
+static func trail(element: int, tint := Color.WHITE, amount := 24) -> GPUParticles3D:
 	var g := GPUParticles3D.new()
 	g.name = "Trail"
-	g.amount = 24
+	g.amount = amount
 	g.lifetime = 0.45
 	g.local_coords = false
-	g.process_material = _process_material(180.0, Vector2(0.1, 0.5), -1.0)
+	g.process_material = _process_material(180.0, Vector2(0.1, 0.5), -1.0, tint)
 	g.draw_pass_1 = spark_mesh(element)
 	return g
 
 
 ## Výbuch jisker v místě zásahu (sám se po dohrání smaže).
-static func burst(parent: Node, pos: Vector3, element: int, amount := 18) -> GPUParticles3D:
+static func burst(parent: Node, pos: Vector3, element: int, amount := 18, tint := Color.WHITE) -> GPUParticles3D:
 	var g := GPUParticles3D.new()
 	g.amount = amount
 	g.lifetime = 0.5
 	g.one_shot = true
 	g.explosiveness = 0.95
-	g.process_material = _process_material(180.0, Vector2(1.5, 3.5), -6.0)
+	g.process_material = _process_material(180.0, Vector2(1.5, 3.5), -6.0, tint)
 	g.draw_pass_1 = spark_mesh(element)
 	parent.add_child(g)
 	g.global_position = pos

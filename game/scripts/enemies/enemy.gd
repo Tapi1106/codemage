@@ -42,6 +42,18 @@ var resist := -1
 var burn_time := 0.0
 var _burn_acc := 0.0
 var slow_time := 0.0
+var poison_stacks := 0           ## D-122: jed se sčítá, každá dávka ubírá poison.dps_per_stack za sekundu
+var poison_time := 0.0
+var _poison_acc := 0.0
+var stun_time := 0.0             ## omráčení / zmrazení – nepřítel se nehýbe ani neútočí
+var frozen := false
+var fear_time := 0.0             ## Hrůza (stín): nepřítel utíká
+var mark_element := -1           ## značka elementu pro reakce (mixování), platí Skills.MARK_SECONDS
+var mark_time := 0.0
+var _ice_hits := 0
+var _ice_hits_time := 0.0
+var _lightning_hits := 0
+var last_element := -1
 var last_cast_id := 0            ## kouzlo, které nepřítele naposledy zasáhlo (bojové výzvy)
 var is_boss := false
 var state := State.IDLE
@@ -123,6 +135,21 @@ func _physics_process(delta: float) -> void:
 		return
 	if target == null or not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group("player")
+	if stun_time > 0.0:
+		stun_time -= delta
+		velocity = Vector3.ZERO
+		if stun_time <= 0.0:
+			frozen = false
+		move_and_slide()
+		return
+	if fear_time > 0.0 and target:
+		fear_time -= delta
+		var away := global_position - target.global_position
+		away.y = 0
+		velocity = away.normalized() * config.speed * 1.3
+		_play("move")
+		move_and_slide()
+		return
 	var to_target := Vector3.ZERO
 	var dist := INF
 	if target and not target.is_dead:
@@ -196,7 +223,9 @@ func _play(anim: String) -> void:
 
 
 func speed_mult() -> float:
-	return float(Balance.elements.ice.slow_factor) if slow_time > 0.0 else 1.0
+	if slow_time <= 0.0:
+		return 1.0
+	return float(Skills.param("ice_chill", "slow_factor", Balance.elements.ice.slow_factor))
 
 
 ## Násobek poškození elementem: slabina ×2, odolnost ×0,5 (data/balance/elements.json).
@@ -210,11 +239,38 @@ func element_multiplier(element: int) -> float:
 
 func _tick_elements(delta: float) -> void:
 	slow_time = maxf(0.0, slow_time - delta)
+	mark_time = maxf(0.0, mark_time - delta)
+	_ice_hits_time = maxf(0.0, _ice_hits_time - delta)
+	if _ice_hits_time <= 0.0:
+		_ice_hits = 0
 	if sprite:
-		sprite.modulate = Color(0.7, 0.85, 1.25) if slow_time > 0.0 else (Color(1.25, 0.85, 0.7) if burn_time > 0.0 else Color.WHITE)
+		var tint := Color.WHITE
+		if frozen and stun_time > 0.0:
+			tint = Color(0.55, 0.85, 1.6)
+		elif stun_time > 0.0:
+			tint = Color(1.3, 1.3, 0.7)
+		elif poison_time > 0.0:
+			tint = Color(0.75, 1.25, 0.6)
+		elif slow_time > 0.0:
+			tint = Color(0.7, 0.85, 1.25)
+		elif burn_time > 0.0:
+			tint = Color(1.25, 0.85, 0.7)
+		sprite.modulate = tint
+	if poison_time > 0.0:
+		poison_time -= delta
+		_poison_acc += float(Balance.elements.poison.dps_per_stack) * poison_stacks * delta
+		if _poison_acc >= 1.0:
+			var pd := int(_poison_acc)
+			_poison_acc -= pd
+			hp = maxi(0, hp - pd)
+			if hp <= 0:
+				_die()
+				return
+		if poison_time <= 0.0:
+			poison_stacks = 0
 	if burn_time > 0.0:
 		burn_time -= delta
-		_burn_acc += float(Balance.elements.fire.burn_dps) * delta
+		_burn_acc += (float(Balance.elements.fire.burn_dps) + float(Skills.param("fire_inferno", "burn_dps", 0))) * delta
 		if _burn_acc >= 1.0:
 			var d := int(_burn_acc)
 			_burn_acc -= d
@@ -223,31 +279,197 @@ func _tick_elements(delta: float) -> void:
 				_die()
 
 
-## Zásah kouzlem: slabina/odolnost a efekt elementu (hoření, zpomalení, odhození).
-func take_hit(amount: int, element: int, source: Node) -> int:
+## Zásah kouzlem: slabina/odolnost, efekt elementu (hoření, zpomalení, jed, odhození…), dovednosti ze Stromu
+## a reakce (mixování: cíl se značkou jiného elementu, D-122). secondary = vedlejší zásah (výbuch, oblast, řetěz)
+## – nespouští další reakce ani výbuchy.
+func take_hit(amount: int, element: int, source: Node, secondary := false) -> int:
 	if state == State.DEAD:
 		return 0
+	last_element = element
+	var from_player: bool = source != null and is_instance_valid(source) and source.is_in_group("player")
 	var mult := element_multiplier(element)
+	var notes: Array = []
+	var el: Dictionary = Balance.elements
+	match element:
+		7:
+			if kind in el.light.undead:
+				mult *= maxf(float(el.light.undead_mult), float(Skills.param("light_purge", "mult", 0.0)))
+		8:
+			if float(hp) / float(max_hp) < float(Skills.param("shadow_reap", "threshold", el.shadow.execute_below)):
+				mult *= float(el.shadow.execute_mult)
+	if frozen and stun_time > 0.0 and Skills.has("ice_shatter"):
+		mult *= float(Skills.param("ice_shatter", "mult", 2.0))
+		notes.append(["Roztříštění!", Color("#bfefff")])
+	if poison_stacks > 0 and Skills.has("poison_wither"):
+		mult *= float(Skills.param("poison_wither", "mult", 1.0))
+	if from_player:
+		mult *= float(Skills.param("arcane_epic", "mult", 1.0))
+		if Skills.has("arcane_crit") and randf() < float(Skills.param("arcane_crit", "chance", 0.0)):
+			mult *= float(Skills.param("arcane_crit", "mult", 2.0))
+			notes.append(["Kritický zásah!", Color("#ffd15c")])
+	var reaction := {}
+	if not secondary and from_player and mark_time > 0.0 and mark_element >= 0 and mark_element != element:
+		reaction = Skills.reaction(mark_element, element)
+	if not reaction.is_empty():
+		mult *= float(reaction.mult) * float(Skills.param("alchemy_master", "mult", 1.0))
 	var dmg := maxi(1, int(round(amount * mult))) if amount > 0 else 0
 	Audio.play_sfx("hit", -3.0, 1.2 if mult > 1.0 else (0.85 if mult < 1.0 else 1.0))
-	match element:
-		1: burn_time = float(Balance.elements.fire.burn_seconds)
-		2: slow_time = float(Balance.elements.ice.slow_seconds)
+	_apply_element_status(element, secondary)
+	# značka pro reakce: po reakci zmizí (nebo ji nahradí nový element s Řetězovou reakcí)
+	if not reaction.is_empty():
+		mark_element = element if Skills.has("alchemy_chain") else -1
+		mark_time = Skills.MARK_SECONDS if mark_element >= 0 else 0.0
+	elif element != 0 and not secondary:
+		mark_element = element
+		mark_time = Skills.MARK_SECONDS
 	hp = maxi(0, hp - dmg)
 	Tutorial.on_enemy_hit(self, dmg, element)
+	var parent := get_parent()
+	if not reaction.is_empty():
+		SpellEffects.float_text(parent, global_position, "%s! ×%s" % [Skills.txt(reaction.name), str(snappedf(float(reaction.mult), 0.1))], Skills.element_color(element), 72)
+		_apply_reaction(reaction, amount, source)
+	for n in notes:
+		SpellEffects.float_text(parent, global_position + Vector3(0, 0.4 * notes.find(n), 0), n[0], n[1], 52)
+	if from_player and not secondary:
+		_apply_skill_effects(element, dmg, source)
+	if from_player and dmg > 0:
+		if element == 7:
+			var heal_share := float(Skills.param("light_bless", "heal", el.light.heal_share))
+			if source.has_method("heal_from_light"):
+				source.heal_from_light(maxi(1, int(round(dmg * heal_share))))
+		if element == 8 and Skills.has("shadow_leech") and "mana" in source:
+			source.mana = minf(float(source.max_mana), float(source.mana) + dmg * float(Skills.param("shadow_leech", "mana", 0.0)))
 	if hp <= 0:
 		_die()
 	else:
 		state = State.HURT
 		_hurt_time = 0.2
 		var from: Node3D = source if source is Node3D and is_instance_valid(source) else target
-		if from:
-			var push := float(Balance.elements.earth.knockback) if element == 4 else 3.0
+		if from and stun_time <= 0.0:
+			var push := 3.0
+			if element == 4:
+				push = float(el.earth.knockback) * float(Skills.param("earth_weight", "knockback", 1.0))
+			elif element == 6:
+				push = float(el.wind.knockback) + 2.0
 			var dir := global_position - from.global_position
 			dir.y = 0
 			velocity = dir.normalized() * push
 		sprite.play(_anim_name("hit"))
 	return dmg
+
+
+## Stav po zásahu elementem (hoření, zpomalení, jed, zmrazení, přetížení).
+func _apply_element_status(element: int, secondary: bool) -> void:
+	var el: Dictionary = Balance.elements
+	match element:
+		1:
+			burn_time = float(el.fire.burn_seconds) + float(Skills.param("fire_heat", "burn_seconds", 0.0))
+		2:
+			slow_time = float(el.ice.slow_seconds) + float(Skills.param("ice_chill", "slow_seconds", 0.0))
+			if Skills.has("ice_freeze") and not secondary:
+				_ice_hits += 1
+				_ice_hits_time = 4.0
+				if _ice_hits >= int(Skills.param("ice_freeze", "hits", 3)):
+					_ice_hits = 0
+					freeze(float(Skills.param("ice_freeze", "seconds", 1.5)))
+		3:
+			if Skills.has("lightning_overload") and not secondary:
+				_lightning_hits += 1
+				if _lightning_hits >= int(Skills.param("lightning_overload", "every", 4)):
+					_lightning_hits = 0
+					stun(float(Skills.param("lightning_overload", "seconds", 1.0)))
+		5:
+			var max_stacks := int(Skills.param("poison_potent", "stacks", el.poison.max_stacks))
+			poison_stacks = mini(max_stacks, poison_stacks + 1)
+			poison_time = float(el.poison.seconds)
+
+
+## Dovednosti, které se spustí zásahem hráčova kouzla (výbuch, hořící zem, otřes, rozsedlina).
+func _apply_skill_effects(element: int, dmg: int, source: Node) -> void:
+	var parent := get_parent()
+	var inferno := float(Skills.param("fire_inferno", "scale", 1.0))
+	match element:
+		1:
+			if Skills.has("fire_explosion"):
+				SpellEffects.explode(parent, global_position, float(Skills.param("fire_explosion", "radius", 1.8)) * inferno,
+					int(round(dmg * float(Skills.param("fire_explosion", "share", 0.5)))), 1, source, self)
+			if Skills.has("fire_ground"):
+				SpellEffects.zone(parent, global_position, "fire", float(Skills.param("fire_ground", "radius", 1.3)) * inferno,
+					float(Skills.param("fire_ground", "seconds", 3.0)), source)
+		4:
+			if Skills.has("earth_quake"):
+				stun(float(Skills.param("earth_quake", "seconds", 0.6)))
+			if Skills.has("earth_fissure"):
+				SpellEffects.explode(parent, global_position, float(Skills.param("earth_fissure", "radius", 1.5)),
+					int(round(dmg * float(Skills.param("earth_fissure", "share", 0.4)))), 4, source, self)
+
+
+## Reakce dvou elementů (mixování): výbuch, oblast, omráčení, šíření, vánice, otřes, bouře, vzplanutí jedu.
+func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
+	var parent := get_parent()
+	var tree := get_tree()
+	SpellEffects.impact(parent, global_position, last_element, 1.8)
+	if r.has("explode"):
+		SpellEffects.explode(parent, global_position, float(r.explode), maxi(1, int(base * 0.6)), last_element, source, self)
+	if r.has("zone"):
+		SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source)
+	if r.has("stun"):
+		if r.id == "glacier":
+			freeze(float(r.stun))
+		else:
+			stun(float(r.stun))
+	if r.has("spread"):
+		for e in SpellEffects.enemies_near(tree, global_position, float(r.spread), self):
+			e.burn_time = maxf(e.burn_time, float(Balance.elements.fire.burn_seconds))
+			e.take_hit(maxi(1, int(base * 0.4)), 1, source, true)
+	if r.has("slow_area"):
+		for e in SpellEffects.enemies_near(tree, global_position, float(r.slow_area), self):
+			e.slow_time = maxf(e.slow_time, 3.0)
+	if r.has("knock_area"):
+		for e in SpellEffects.enemies_near(tree, global_position, float(r.knock_area), self):
+			var d: Vector3 = e.global_position - global_position
+			d.y = 0
+			e.velocity = d.normalized() * 7.0
+			e.stun(0.5)
+	if r.has("chain_bonus"):
+		var from: Node3D = self
+		var hit: Array = [self]
+		for i in int(r.chain_bonus):
+			var near := SpellEffects.enemies_near(tree, from.global_position, 6.0).filter(func(e): return not e in hit)
+			if near.is_empty():
+				break
+			near.sort_custom(func(a, b): return a.global_position.distance_to(from.global_position) < b.global_position.distance_to(from.global_position))
+			var nxt: Node3D = near[0]
+			Fx.burst(parent, nxt.global_position + Vector3(0, 0.5, 0), 3, 16)
+			nxt.take_hit(maxi(1, int(base * 0.7)), 3, source, true)
+			hit.append(nxt)
+			from = nxt
+	if r.has("detonate"):
+		var burst := poison_stacks * int(r.detonate)
+		poison_stacks = 0
+		poison_time = 0.0
+		if burst > 0:
+			hp = maxi(0, hp - burst)
+	if Skills.has("alchemy_grand"):
+		SpellEffects.explode(parent, global_position, float(Skills.param("alchemy_grand", "radius", 2.0)),
+			maxi(1, int(base * float(Skills.param("alchemy_grand", "share", 0.5)))), last_element, source, self)
+
+
+func stun(seconds: float) -> void:
+	if state == State.DEAD or is_boss:
+		return
+	stun_time = maxf(stun_time, seconds)
+	velocity = Vector3.ZERO
+
+
+func freeze(seconds: float) -> void:
+	stun(seconds)
+	if stun_time > 0.0:
+		frozen = true
+		SpellEffects.float_text(get_parent(), global_position, "Zmrazen!", Color("#bfefff"), 52)
+		if Skills.has("ice_nova"):
+			for e in SpellEffects.enemies_near(get_tree(), global_position, float(Skills.param("ice_nova", "radius", 3.0)), self):
+				e.slow_time = maxf(e.slow_time, 3.0)
 
 
 func _die() -> void:
@@ -270,6 +492,16 @@ func _die() -> void:
 		var drop := LootSystem.roll(source, GameState.region, GameState.loot_state)
 		if drop:
 			LootPickup.spawn(get_parent(), position_on_ground + Vector3.UP * 0.32, p, 0, drop)
+	if p and not config.get("no_loot", false):
+		var scroll := Skills.roll_scroll("enemy")
+		if scroll != "":
+			ScrollPickup.spawn(get_parent(), global_position + Vector3.UP * 0.5, p, scroll)
+	if poison_stacks > 0 and Skills.has("poison_cloud"):
+		SpellEffects.zone(get_parent(), global_position, "poison", float(Skills.param("poison_cloud", "radius", 1.6)),
+			float(Skills.param("poison_cloud", "seconds", 3.0)), p)
+	if last_element == 8 and Skills.has("shadow_dread"):
+		for e in SpellEffects.enemies_near(get_tree(), global_position, float(Skills.param("shadow_dread", "radius", 4.0)), self):
+			e.fear_time = float(Skills.param("shadow_dread", "seconds", 2.0))
 	if config.has("respawn"):
 		_schedule_respawn(float(config.respawn))
 	killed.emit(self)
