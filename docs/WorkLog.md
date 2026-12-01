@@ -183,3 +183,5 @@
 - D-106 a D-107: CI prošla pro [v0.1.4](https://github.com/Tapi1106/codemage/actions/runs/46606114637) i pro [commit přizpůsobivého rozhraní](https://github.com/Tapi1106/codemage/actions/runs/46607344976) na Windows a Linuxu. Úplný místní GUT má 265 úspěšných testů a jeden přeskočený kvůli nedostupnému nativnímu sanitizeru.
 
 - D-108: cílené testy pokrývají změnu velikosti grimoáru, uloženou velikost kódu i staré klávesové vazby Q a R.
+
+- D-108: cpplite a cílené GUT 51/51 prošly. Grimoár ověřen graficky v pěti velikostech okna od 640 × 480 po 1920 × 1080 včetně svislého okna. Ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.5 a start exportů bez grafiky na Windows a Ubuntu 24.04.

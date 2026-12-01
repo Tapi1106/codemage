@@ -131,3 +131,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Přizpůsobivé menu a prolog jsou dostupné v [v0.1.5-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.5-playtest).
 
 - **D-108:** Grimoár má vlastní velikost kódu a mění měřítko s oknem. Nápověda API má v úzkém okně samostatný pohled. Klávesy Q a R byly odebrány z otáčení kamery.
+
+- Grimoár s nastavitelným písmem a odebranými klávesami Q/R je ve verzi [v0.1.6-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.6-playtest).
