@@ -759,3 +759,8 @@ PLAN §3 přepsán.
 
 - Každá dosažená úroveň nad první odemkne jeden přímý bod. Hráč ho přidělí tlačítkem ve Statistikách. Body jsou aditivní vůči existujícímu C++ buildu, dodržují stropy a ukládají se. Starší pozice mají k přidělení body za dosažené úrovně. Rozpočet C++ buildu používá stávající pravidla.
 - Herní API v grimoáru uvádí účinky Arcane, Fire, Ice, Lightning a Earth. Explosion API nepodporuje.
+
+## D-111 – Navigace aktivních úkolů · 2026-12-01 · přijato
+
+- Obě mapy používají stejnou trasu přes průchozí políčka bez diagonálního procházení stěn. Cíle se určují podle stavu úkolu, NPC, místa boje a dostupných bran. U úkolu vedeného pouze v deníku se trasa nevykresluje.
+- Velká mapa ukazuje všechny trasy nebo vybraný úkol. Minimapě předá výběr a bez výběru ukáže nejvýše jednu trasu. Najetím na trasu se zobrazí úkol a cíl. Terén se vytváří jednou pro daný pohled.

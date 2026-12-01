@@ -200,3 +200,30 @@ func test_grimoire_text_preference_and_responsive_layout() -> void:
 	var bounds := spell_editor._panel.get_global_transform() * Rect2(Vector2.ZERO, spell_editor._panel.size)
 	assert_lte(bounds.end.x, float(viewport.size.x))
 	assert_lte(bounds.end.y, float(viewport.size.y))
+
+
+func test_map_routes_to_active_boss_gate_and_names_the_quest() -> void:
+	var saved := Quests.states.duplicate()
+	Quests.states.clear()
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	Quests.start("r1_boss")
+	var routes: Array = game._quest_navigation.routes()
+	assert_eq(routes.size(), 1)
+	if routes.size() == 1:
+		var route: Dictionary = routes[0]
+		assert_eq(route.id, "r1_boss")
+		for tile in route.points:
+			assert_true(game.world.is_walkable(Vector2i(tile)))
+		var exit: Vector3 = game.world.portals[0]
+		assert_almost_eq(route.points[-1], Vector2(exit.x, exit.z), Vector2.ONE)
+		game.region_map.open()
+		await wait_process_frames(2)
+		var view = game.region_map._local
+		view.size = Vector2(640, 400)
+		var map: Rect2 = view._map_rect()
+		var marker: Vector2 = map.position + route.points[-1] * (map.size.x / game.world.map_size.x)
+		assert_string_contains(view._get_tooltip(marker), Quests.title("r1_boss"))
+		game.region_map.close()
+	Quests.states = saved

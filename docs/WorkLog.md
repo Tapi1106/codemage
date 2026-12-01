@@ -195,3 +195,5 @@
 - D-109 a D-110: cpplite a cílené GUT 49/49 prošly, širší sada před druhým krokem 56/56. Ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.6 a start exportů bez grafiky na Windows a Ubuntu 24.04.
 
 - D-109 a D-110: úplný GUT na Windows 270 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46621318234) prošla na Linuxu i Windows.
+
+- D-111: cpplite a cílené GUT 12/12 prošly. Ve vesnici vykresleny dvě trasy, ověřen detail terénu, výběr pro minimapu, popisek Stařešiny i průchod k aréně Strážce Typů.

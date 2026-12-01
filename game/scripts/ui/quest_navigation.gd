@@ -1,0 +1,205 @@
+extends RefCounted
+## Sdílené cíle a trasy pro minimapu i velkou mapu. Trasy se přepočtou při změně políčka nebo stavu úkolů.
+
+const SCENE_DIR := "res://scenes/main/"
+const COLORS := [Color("#ffe071"), Color("#92e8ff"), Color("#f8abec"), Color("#c8f19a")]
+
+var selected_id := ""
+var _world: GridWorld
+var _player: Player
+var _scene: Node
+var _grid := AStarGrid2D.new()
+var _scene_graph: Dictionary = {}
+var _map_givers: Dictionary = {}
+var _route_cache: Array[Dictionary] = []
+var _last_cell := Vector2i(-1, -1)
+var _dirty := true
+
+
+func _init(world: GridWorld, player: Player, scene: Node) -> void:
+	_world = world
+	_player = player
+	_scene = scene
+	_grid.region = Rect2i(Vector2i.ZERO, world.map_size)
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.update()
+	for y in world.map_size.y:
+		for x in world.map_size.x:
+			var cell := Vector2i(x, y)
+			_grid.set_point_solid(cell, not world.is_walkable(cell))
+
+
+func invalidate(_id := "", _state := "") -> void:
+	_dirty = true
+
+
+func routes() -> Array[Dictionary]:
+	var position := _player.position
+	var cell := Vector2i(floori(position.x), floori(position.z))
+	if cell == _last_cell and not _dirty:
+		return _route_cache
+	_last_cell = cell
+	_dirty = false
+	_route_cache.clear()
+	var start := _walkable_near(cell)
+	if start.x < 0:
+		return _route_cache
+	# Připravené odevzdání a jednotlivé úkoly mají přednost před souhrnným hlavním úkolem.
+	for group in [0, 1, 2]:
+		for id in Quests.order:
+			var state := Quests.state(id)
+			if state not in ["active", "ready"]:
+				continue
+			var q: Dictionary = Quests.defs[id]
+			var priority := 0 if state == "ready" else (2 if q.get("main", false) else 1)
+			if priority != group:
+				continue
+			var goal := _objective(id)
+			if goal.is_empty():
+				continue
+			var point: Vector3 = goal.position
+			var target := Vector2i(floori(point.x), floori(point.z))
+			var destination := _walkable_near(target)
+			if destination.x < 0:
+				continue
+			var path := _grid.get_id_path(start, destination)
+			if path.is_empty():
+				continue
+			var points := PackedVector2Array()
+			for tile in path:
+				points.append(Vector2(tile) + Vector2(0.5, 0.5))
+			_route_cache.append({"id": id, "title": Quests.title(id), "detail": goal.detail, "points": points,
+				"color": COLORS[_route_cache.size() % COLORS.size()]})
+	return _route_cache
+
+
+func visible_routes(detailed: bool) -> Array:
+	var available := routes()
+	if not selected_id.is_empty():
+		for route in available:
+			if route.id == selected_id:
+				return [route]
+	return available if detailed else available.slice(0, 1)
+
+
+func _walkable_near(cell: Vector2i) -> Vector2i:
+	for radius in [0, 1, 2]:
+		var best := Vector2i(-1, -1)
+		var distance := 999
+		for y in range(cell.y - radius, cell.y + radius + 1):
+			for x in range(cell.x - radius, cell.x + radius + 1):
+				var tile := Vector2i(x, y)
+				var offset := tile - cell
+				if _grid.is_in_boundsv(tile) and not _grid.is_point_solid(tile) and offset.length_squared() < distance:
+					distance = offset.length_squared()
+					best = tile
+		if best.x >= 0:
+			return best
+	return Vector2i(-1, -1)
+
+
+func _objective(id: String) -> Dictionary:
+	var q: Dictionary = Quests.defs[id]
+	var region := int(q.get("region", _scene.region))
+	var state := Quests.state(id)
+	if q.type == "talk" and state == "active":
+		for requirement in q.get("requires", []):
+			if not Quests.defs.has(requirement) or Quests.state(requirement) == "done":
+				continue
+			if Quests.state(requirement) not in ["active", "ready"] and not Quests.available(requirement):
+				continue
+			var sub: Dictionary = Quests.defs[requirement]
+			var target := _find_goal(sub, int(sub.get("region", region)), Quests.state(requirement))
+			if not target.is_empty():
+				target.detail = Quests.title(requirement) + " · " + target.detail
+				return target
+	return _find_goal(q, region, state)
+
+
+func _find_goal(q: Dictionary, region: int, state: String) -> Dictionary:
+	if q.type == "boss" and state != "ready":
+		if is_instance_valid(_scene.boss) and _scene.region == region and _scene.boss.is_alive():
+			return {"position": _scene.boss.position, "detail": _scene.boss.display_name}
+		return _gate_towards(region, true)
+	var giver: String = q.get("giver", "")
+	if region != _scene.region:
+		return _gate_towards(region, false, giver)
+	if q.type == "combat" and state == "active":
+		var kind: String = q.get("goal", {}).get("kind", "")
+		var closest := Vector3.INF
+		for spawn in _world.spawns:
+			if spawn.kind == kind and _player.position.distance_squared_to(spawn.pos) < _player.position.distance_squared_to(closest):
+				closest = spawn.pos
+		if closest != Vector3.INF:
+			return {"position": closest, "detail": "Místo boje" if Loc.language == "cs" else "Fight location"}
+	for npc in _world.npcs:
+		var npc_type: String = npc.get("type", "")
+		if npc_type.is_empty():
+			npc_type = str(npc.sprite).trim_prefix("npc_")
+		if not giver.is_empty() and giver == npc_type:
+			var names: Array = DialogBox.NPC_NAMES.get(giver, [giver, giver])
+			return {"position": npc.pos, "detail": names[0] if Loc.language == "cs" else names[1]}
+	return _gate_towards(region, false, giver) if not giver.is_empty() else {}
+
+
+func _gate_towards(region: int, boss_goal: bool, giver := "") -> Dictionary:
+	if _scene_graph.is_empty():
+		for file in ResourceLoader.list_directory(SCENE_DIR):
+			if not file.ends_with(".tscn"):
+				continue
+			var path := SCENE_DIR + file
+			var packed := load(path) as PackedScene
+			if not packed:
+				continue
+			var state := packed.get_state()
+			var info := {"region": 1, "portals": [], "map_path": ""}
+			for i in state.get_node_property_count(0):
+				var key := str(state.get_node_property_name(0, i))
+				if info.has(key):
+					info[key] = state.get_node_property_value(0, i)
+			_scene_graph[path] = info
+	var queue: Array = []
+	var visited := {_scene.scene_file_path: true}
+	for i in mini(_scene.portals.size(), _world.portals.size()):
+		var gate: Dictionary = _scene.portals[i]
+		if _gate_open(gate):
+			queue.append({"path": gate.scene, "first": i})
+	var head := 0
+	while head < queue.size():
+		var entry: Dictionary = queue[head]
+		head += 1
+		if visited.has(entry.path) or not _scene_graph.has(entry.path):
+			continue
+		visited[entry.path] = true
+		var info: Dictionary = _scene_graph[entry.path]
+		var is_boss := str(entry.path).get_file().begins_with("boss_")
+		if info.region == region and is_boss == boss_goal and _contains_giver(info.map_path, giver):
+			var detail := "Průchod do další oblasti" if Loc.language == "cs" else "Gate to the next area"
+			if region > 0 and region <= Knowledge.region_order.size():
+				detail += " · " + Tutorial.txt(Knowledge.region_names[Knowledge.region_order[region - 1]])
+			return {"position": _world.portals[entry.first], "detail": detail}
+		for gate in info.portals:
+			if _gate_open(gate):
+				queue.append({"path": gate.scene, "first": entry.first})
+	return {}
+
+
+func _contains_giver(map_path: String, giver: String) -> bool:
+	if giver.is_empty():
+		return true
+	if not _map_givers.has(map_path):
+		var givers := {}
+		if FileAccess.file_exists(map_path):
+			var map_text := FileAccess.get_file_as_string(map_path)
+			for key in GridWorld.NPCS:
+				if not map_text.contains(key):
+					continue
+				var parts: PackedStringArray = str(GridWorld.NPCS[key]).split("|")
+				givers[parts[1] if parts.size() > 1 else parts[0].trim_prefix("npc_")] = true
+		_map_givers[map_path] = givers
+	return _map_givers[map_path].has(giver)
+
+
+func _gate_open(gate: Dictionary) -> bool:
+	var requirement: String = gate.get("requires", "")
+	return requirement.is_empty() or Quests.check(requirement) or Quests.check(requirement.replace("active", "done"))

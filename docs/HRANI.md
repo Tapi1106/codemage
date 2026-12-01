@@ -94,3 +94,8 @@ Myš otáčí kamerou kolem postavy vodorovně. Její výšku nastavíš v menu.
 Na slabším počítači zvol **Nastavení → Kvalita grafiky → Výkon**. Tato volba sníží interní rozlišení 3D scény a vypne dynamické stíny. Text a rozhraní se vykreslují v plném rozlišení.
 
 Velikost kódu změníš přes **Nastavení → Velikost kódu v grimoáru**. V menším okně otevřeš nápovědu k funkcím tlačítkem **Herní API**.
+
+
+## Navigace k úkolům
+
+Stiskni **M**, vyber úkol a sleduj barevnou trasu na minimapě. Na velké mapě najeď myší na trasu nebo její kosočtverec pro název a cíl. Pokud úkol vede do jiné oblasti, trasa končí u brány, kterou máš použít.

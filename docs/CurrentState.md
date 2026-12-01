@@ -139,3 +139,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-110:** Statistiky se otevírají tlačítkem v HUDu nebo klávesou P odkudkoli. Za úroveň je nový přímý bod, grimoár má přehled pěti elementů.
 
 - Opravy z playtestu, statistiky a přehled kouzel jsou ve verzi [v0.1.7-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.7-playtest).
+
+- **D-111:** detailnější minimapa a velká mapa s trasami k aktivním úkolům, výběrem sledovaného úkolu a popisky při najetí myší.

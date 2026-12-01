@@ -22,6 +22,7 @@ extends Node
 
 var root3d: Node3D
 const LocalMap = preload("res://scripts/ui/local_map.gd")
+const QuestNavigation = preload("res://scripts/ui/quest_navigation.gd")
 const RegionMap = preload("res://scripts/ui/region_map.gd")
 
 var world: GridWorld
@@ -47,6 +48,7 @@ var master_mode_ui: MasterModeUI
 var pause_menu: PauseMenu
 var windows: Array = []
 var _minimap: Control
+var _quest_navigation: RefCounted
 var _quest_scrolls: Control
 const QuestScrolls = preload("res://scripts/ui/quest_scrolls.gd")
 var region_map: GameWindow
@@ -165,13 +167,16 @@ func _ready() -> void:
 	hack_system.difficulty_time_scale = Settings.hack_time
 	_build_windows()
 	if hud.map_available:
-		region_map = RegionMap.new(world, player, region)
+		_quest_navigation = QuestNavigation.new(world, player, self)
+		region_map = RegionMap.new(world, player, region, _quest_navigation)
 		ui.add_child(region_map)
 		windows.append(region_map)
 		var mini := LocalMap.new()
 		hud.add_child(mini)
-		mini.bind(world, player)
+		mini.bind(world, player, _quest_navigation)
+		region_map.route_selected.connect(mini.refresh)
 		_minimap = mini
+		Quests.quest_changed.connect(_refresh_quest_map)
 		_quest_scrolls = QuestScrolls.new()
 		hud.add_child(_quest_scrolls)
 		var fit_scrolls := func():
@@ -179,7 +184,7 @@ func _ready() -> void:
 			var width := clampf(view.x * 0.37, 290.0, minf(view.x - 28.0, 570.0))
 			var compact := view.y < 650.0
 			var map_top := 149.0 if compact else 166.0
-			var map_size := Vector2(148, 88) if compact else Vector2(192, 132)
+			var map_size := Vector2(178, 96) if compact else Vector2(250, 158)
 			Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 14.0, map_top), map_size)
 			mini.queue_redraw()
 			var scroll_top := map_top + map_size.y + 10.0
@@ -207,6 +212,12 @@ func _ready() -> void:
 		Knowledge.refresh_board()      # nové výzvy při každém návratu do vesnice (DESIGN_ONBOARDING §7)
 	for window in windows + [dialog, spell_editor, hack_editor]:
 		window.visibility_changed.connect(_refresh_hud_windows)
+
+
+func _refresh_quest_map(id: String, state: String) -> void:
+	_quest_navigation.invalidate(id, state)
+	_minimap.refresh()
+	region_map.refresh_map()
 
 
 func _refresh_hud_windows() -> void:
