@@ -146,6 +146,7 @@ func _ready() -> void:
 	hud.map_available = tutorial.is_empty()
 	ui.add_child(hud)
 	hud.bind_player(player)
+	hud.character_stats_requested.connect(_open_character_stats)
 	spell_editor = SpellEditor.new()
 	spell_editor.name = "SpellEditor"
 	ui.add_child(spell_editor)
@@ -281,7 +282,7 @@ func _open_codex(id: String) -> void:
 
 func _on_level_up(lv: int) -> void:
 	hud.show_banner("Úroveň %d!" % lv, Color("#9bd45c"))
-	hud.log_message("Nová úroveň %d: +%d body pro build() na Oltáři Sebe." % [lv, int(Balance.build.points_per_level)], "print")
+	hud.log_message("Nová úroveň %d: +1 bod do statistik, +%d body pro build()." % [lv, int(Balance.build.points_per_level)], "print")
 	Audio.play_sfx("level_up")
 
 
@@ -295,6 +296,11 @@ func _on_request_ui(kind: String, arg: String) -> void:
 		"open_quest": quest_editor.open_quest(arg)
 		"open_smithy": smithy.open_smithy()
 		"open_altar": build_editor.open_altar()
+
+
+func _open_character_stats() -> void:
+	if not any_window_open() and not get_tree().paused:
+		build_editor.open_altar()
 
 
 func any_window_open() -> bool:
@@ -337,6 +343,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			n.interact(self)
 	elif event.is_action_pressed("quest_log"):
 		journal.open()
+	elif event.is_action_pressed("character_stats"):
+		_open_character_stats()
 	elif event.is_action_pressed("inventory"):
 		inventory.open()
 	elif event.is_action_pressed("knowledge"):

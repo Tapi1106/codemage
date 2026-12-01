@@ -418,7 +418,7 @@ STEPS = [
               "At the Altar of Self you decide what kind of mage you'll be. Split your first 10 points – just assign numbers."),
      "goal": t("U Oltáře Sebe ({key:interact}) ulož svůj build.", "Save your build at the Altar of Self ({key:interact})."),
      "help": t("Oltář je vpravo od věže, svítí fialově. Změň čísla u s.hp, s.speed… a klikni „Vtělit build“.", "The altar glows purple east of the tower."),
-     "done": t("Teď jsi opravdový mág. Vlastnosti můžeš u oltáře kdykoli změnit.", "Now you are a real mage."),
+     "done": t("Teď jsi opravdový mág. Vlastnosti můžeš kdykoli změnit tlačítkem Statistiky nebo u oltáře.", "You can change your stats any time with the Stats button or at the altar."),
      "marker": list(ALTAR), "codex": ["build"], "concepts": ["variables"],
      "trigger": {"type": "build"}, "solution": {"build": True}},
     {"id": "leave", "title": t("Odchod do vesnice", "Off to the village"),

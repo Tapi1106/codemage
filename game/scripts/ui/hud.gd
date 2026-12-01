@@ -2,12 +2,15 @@ class_name Hud
 extends Control
 ## HUD: HP, mana, rychlé sloty kouzel, herní konzole (print + chyby).
 
+signal character_stats_requested
+
 var player: Player
 var map_available := false
 var _hp_bar: ProgressBar
 var _mana_bar: ProgressBar
 var _hp_label: Label
 var _mana_label: Label
+var _level_label: Label
 var _slots: Array = []
 var _hint: Label
 var _log: RichTextLabel
@@ -53,16 +56,21 @@ func _ready() -> void:
 	_mana_label.add_theme_font_size_override("font_size", 22)
 	portrait_box.add_child(_mana_label)
 
-	var level_label := Label.new()
-	level_label.position = Vector2(132, 99)
-	level_label.add_theme_color_override("font_color", UiTheme.ACCENT)
-	level_label.add_theme_color_override("font_outline_color", Color("#161720"))
-	level_label.add_theme_constant_override("outline_size", 5)
-	portrait_box.add_child(level_label)
-	var show_level := func(level: int):
-		level_label.text = ("Úroveň %d" if Loc.language == "cs" else "Level %d") % level
-	show_level.call(GameState.level)
-	GameState.level_up.connect(show_level)
+	_level_label = Label.new()
+	_level_label.position = Vector2(132, 99)
+	_level_label.add_theme_color_override("font_color", UiTheme.ACCENT)
+	_level_label.add_theme_color_override("font_outline_color", Color("#161720"))
+	_level_label.add_theme_constant_override("outline_size", 5)
+	portrait_box.add_child(_level_label)
+	_show_level(GameState.level)
+	GameState.level_up.connect(_show_level)
+	var stats_button := Button.new()
+	stats_button.position = Vector2(265, 96)
+	stats_button.focus_mode = Control.FOCUS_NONE
+	stats_button.text = "Statistiky" if Loc.language == "cs" else "Stats"
+	stats_button.tooltip_text = ("Otevři statistiky (%s)" if Loc.language == "cs" else "Open stats (%s)") % Controls.key_caption("character_stats")
+	stats_button.pressed.connect(character_stats_requested.emit)
+	portrait_box.add_child(stats_button)
 
 	# --- sloty kouzel vpravo dole
 	var slot_row := HBoxContainer.new()
@@ -140,6 +148,10 @@ func _ready() -> void:
 	_refresh_shortcuts()
 	GameState.grimoire_changed.connect(func(_s): _refresh_slots())
 	_refresh_slots()
+
+
+func _show_level(level: int) -> void:
+	_level_label.text = ("Úroveň %d" if Loc.language == "cs" else "Level %d") % level
 
 
 func _refresh_shortcuts() -> void:

@@ -189,3 +189,5 @@
 - D-108: úplný GUT na Windows 267 prošlo, jeden test čeká na dostupný nativní sanitizer. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46611987772) prošla na Linuxu i Windows.
 
 - D-109: v grafickém běhu ověřeny větší dialog Stařešiny, celý svitek Strážce Typů, úroveň pod manou a očíslované řádky Rozsypaného rozkazu. Přidán test skutečného vstupu Q a Tab a test limitu střely pro 100000.
+
+- D-110: test ověřil otevření statistik v lese, přidělení jednoho bodu do životů, okamžitou změnu a načtení z autosavu. Graficky ověřeno 800 × 600, 1280 × 720 a 1920 × 1080.

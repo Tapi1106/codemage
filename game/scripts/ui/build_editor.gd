@@ -8,18 +8,40 @@ var code_panel: CodePanel
 var _table: RichTextLabel
 var _apply: Button
 var _status: Label
+var _bonus_label: Label
+var _bonus_buttons: Array[Button] = []
 var last_eval: Dictionary = {}
 
 
 func _init() -> void:
-	super("Oltář Sebe", "book", Vector2(1640, 940))
-	var intro := label("Tvá postava je kód. Funkce Stats build() rozdělí body do vlastností – každý další bod do jedné vlastnosti stojí víc (1 → 2 → 3 → 4). build() smí číst jen level().")
+	super("Statistiky postavy", "book", Vector2(1620, 930))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	var intro := label("Tlačítka + utrácejí body za úrovně. Další vlastnosti můžeš nastavit funkcí Stats build(), která smí číst level().")
 	intro.add_theme_color_override("font_color", UiTheme.TEXT)
-	body.add_child(intro)
+	content.add_child(intro)
+	_bonus_label = Label.new()
+	_bonus_label.add_theme_color_override("font_color", UiTheme.ACCENT)
+	content.add_child(_bonus_label)
+	var bonuses := HFlowContainer.new()
+	content.add_child(bonuses)
+	for entry in [["hp", "Životy"], ["speed", "Rychlost"], ["magic", "Magie"], ["mana", "Mana"], ["regen", "Regenerace"]]:
+		var button := Button.new()
+		button.text = "+ " + entry[1]
+		button.pressed.connect(_add_level_point.bind(entry[0]))
+		bonuses.add_child(button)
+		_bonus_buttons.append(button)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.custom_minimum_size.y = 370.0
 	split.add_theme_constant_override("separation", 14)
-	body.add_child(split)
+	content.add_child(split)
 	code_panel = CodePanel.new()
 	code_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	code_panel.entry_function = "build"
@@ -27,13 +49,13 @@ func _init() -> void:
 	split.add_child(code_panel)
 	_table = RichTextLabel.new()
 	_table.bbcode_enabled = true
-	_table.custom_minimum_size = Vector2(600, 0)
+	_table.custom_minimum_size = Vector2(480, 0)
 	_table.add_theme_stylebox_override("normal", UiTheme.parchment_style())
 	_table.add_theme_color_override("default_color", UiTheme.INK)
 	split.add_child(_table)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
-	body.add_child(buttons)
+	content.add_child(buttons)
 	_apply = Button.new()
 	_apply.text = "Vtělit build"
 	_apply.pressed.connect(apply_build)
@@ -46,6 +68,29 @@ func _init() -> void:
 	_status = label("")
 	_status.add_theme_color_override("font_color", UiTheme.ACCENT)
 	buttons.add_child(_status)
+
+
+func _ready() -> void:
+	super()
+	resized.connect(_fit_window)
+	_fit_window()
+
+
+func _fit_window() -> void:
+	var available := (get_viewport_rect().size - Vector2(36.0, 36.0)).max(Vector2.ONE)
+	var factor := clampf(minf(available.x / 1260.0, available.y / 700.0), 0.48, 1.8)
+	var target := (available / factor).min(win_size)
+	panel.pivot_offset = target / 2.0
+	panel.scale = Vector2.ONE * factor
+	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
+
+
+func _add_level_point(stat: String) -> void:
+	if BuildSystem.spend_level_point(stat):
+		_status.text = "Bod přidán."
+	else:
+		_status.text = "Bod nelze přidat. Zkontroluj rozpočet a strop vlastnosti."
+	refresh()
 
 
 func open_altar() -> void:
@@ -62,12 +107,16 @@ func refresh() -> Dictionary:
 	last_eval = BuildSystem.evaluate(code_panel.get_code())
 	_table.text = format_table(last_eval)
 	_apply.disabled = not last_eval.ok
+	var free := GameState.unspent_level_stat_points()
+	_bonus_label.text = "Volné body za úroveň: %d" % free
+	for button in _bonus_buttons:
+		button.disabled = free == 0
 	return last_eval
 
 
 func format_table(r: Dictionary) -> String:
 	var lines: Array[String] = []
-	lines.append("[font_size=34][b]Úroveň %d[/b][/font_size]   body: [b]%d / %d[/b]" % [GameState.level, int(r.cost), int(r.available)])
+	lines.append("[font_size=34][b]Úroveň %d[/b][/font_size]\nBody pro build: [b]%d / %d[/b]" % [GameState.level, int(r.cost), int(r.available)])
 	lines.append("")
 	var names := {"hp": "Životy", "speed": "Rychlost", "magic": "Magie", "mana": "Mana", "regen": "Regenerace"}
 	var final_keys := {"hp": "max_hp", "speed": "speed", "magic": "magic", "mana": "max_mana", "regen": "regen"}
@@ -75,9 +124,10 @@ func format_table(r: Dictionary) -> String:
 	lines.append("[table=4][cell][b]vlastnost[/b]  [/cell][cell][b]body[/b]  [/cell][cell][b]cena[/b]  [/cell][cell][b]výsledek[/b][/cell]")
 	for k in BuildSystem.STATS:
 		var pts := int(r.points.get(k, 0))
+		var bonus := int(GameState.level_stat_points.get(k, 0))
 		var val = r.final.get(final_keys[k], cfg[k].base) if not r.final.is_empty() else cfg[k].base
 		var capped: bool = not r.final.is_empty() and float(val) >= float(cfg[k].cap)
-		lines.append("[cell]%s  [/cell][cell]%d  [/cell][cell]%d  [/cell][cell]%s%s[/cell]" % [names[k], pts, BuildSystem.point_cost(maxi(pts, 0)),
+		lines.append("[cell]%s  [/cell][cell]%s  [/cell][cell]%d  [/cell][cell]%s%s[/cell]" % [names[k], "%d + %d" % [pts, bonus] if bonus > 0 else str(pts), BuildSystem.point_cost(maxi(pts, 0)),
 			str(snappedf(float(val), 0.1)).replace(".", ","), " (strop)" if capped else ""])
 	lines.append("[/table]")
 	lines.append("")

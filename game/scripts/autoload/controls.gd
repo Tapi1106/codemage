@@ -24,6 +24,7 @@ const DEFAULT_BINDINGS := {
 	"toggle_map": [KEY_M],
 	"quest_log": [KEY_J],
 	"inventory": [KEY_I],
+	"character_stats": [KEY_P],
 	"knowledge": [KEY_K],
 }
 

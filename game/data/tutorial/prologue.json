@@ -608,8 +608,8 @@
         "en": "The altar glows purple east of the tower."
       },
       "done": {
-        "cs": "Teď jsi opravdový mág. Vlastnosti můžeš u oltáře kdykoli změnit.",
-        "en": "Now you are a real mage."
+        "cs": "Teď jsi opravdový mág. Vlastnosti můžeš kdykoli změnit tlačítkem Statistiky nebo u oltáře.",
+        "en": "You can change your stats any time with the Stats button or at the altar."
       },
       "marker": [
         20.5,

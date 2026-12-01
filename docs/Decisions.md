@@ -754,3 +754,8 @@ PLAN §3 přepsán.
 - Tab je pevná klávesová vazba grimoáru. Při vstupu do lekce se grimoár neotevře automaticky. Vstup z ovladače zůstává dostupný.
 - Základní síla střely má stávající limit 50. Suchý běh grimoáru zobrazí zprávu, pokud zadaná síla překročí tento limit. Úroveň se zobrazuje pod manou.
 - Dialog je větší a leží nad sloty kouzel. Svitky aktivních úkolů nemají posuvník a využívají dostupný prostor. Ve skládačce jsou očíslované řádky sestavené funkce.
+
+## D-110 – Statistiky odkudkoli a přehled elementů · 2026-12-01 · přijato
+
+- Každá dosažená úroveň nad první odemkne jeden přímý bod. Hráč ho přidělí tlačítkem ve Statistikách. Body jsou aditivní vůči existujícímu C++ buildu, dodržují stropy a ukládají se. Starší pozice mají k přidělení body za dosažené úrovně. Rozpočet C++ buildu používá stávající pravidla.
+- Herní API v grimoáru uvádí účinky Arcane, Fire, Ice, Lightning a Earth. Explosion API nepodporuje.

@@ -62,9 +62,30 @@ static func evaluate(code: String, available := -1) -> Dictionary:
 	if cost > available:
 		var miss := cost - available
 		out.errors.append("chybí %d %s: build stojí %d, máš %d" % [miss, "bod" if miss == 1 else ("body" if miss < 5 else "bodů"), cost, available])
-	out.final = final_stats(out.points)
+	var total_points: Dictionary = out.points.duplicate()
+	for stat in STATS:
+		total_points[stat] += int(GameState.level_stat_points.get(stat, 0))
+	out.final = final_stats(total_points)
 	out.ok = out.errors.is_empty()
 	return out
+
+
+## Přidá jeden bod ze získaných úrovní k uloženému buildu.
+static func spend_level_point(stat: String) -> bool:
+	if not stat in STATS or GameState.unspent_level_stat_points() == 0:
+		return false
+	var previous := int(GameState.level_stat_points.get(stat, 0))
+	var before := evaluate(GameState.build_code)
+	if not before.ok:
+		return false
+	GameState.level_stat_points[stat] = previous + 1
+	var after := evaluate(GameState.build_code)
+	if before.final == after.final:
+		GameState.level_stat_points[stat] = previous
+		return false
+	apply(after)
+	GameState.autosave()
+	return true
 
 
 ## Použije build na stav hráče (a na živou postavu, pokud existuje).

@@ -17,6 +17,7 @@ const LABELS := {
 	"pause": ["Pauza", "Pause"],
 	"quest_log": ["Deník", "Journal"],
 	"inventory": ["Inventář", "Inventory"],
+	"character_stats": ["Statistiky postavy", "Character stats"],
 	"knowledge": ["Strom Znalostí", "Knowledge tree"],
 	"toggle_map": ["Mapa", "Map"],
 }

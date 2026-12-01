@@ -21,6 +21,7 @@ var inventory: Array = []         ## ItemData
 var materials := 0                ## ruda pro kováře
 var xp := 0
 var level := 1
+var level_stat_points: Dictionary = {}
 var gold := 0
 var hint_runes := 3               ## runy nápovědy (DESIGN 2.5)
 var stars: Dictionary = {}        ## quest → počet hvězd
@@ -55,6 +56,7 @@ func reset() -> void:
 	materials = 0
 	xp = 0
 	level = 1
+	level_stat_points.clear()
 	gold = 0
 	hint_runes = 3
 	stars = {}
@@ -110,6 +112,14 @@ static func xp_for_level(target_level: int) -> int:
 
 func build_points() -> int:
 	return int(Balance.build.start_points) + int(Balance.build.points_per_level) * (level - 1)
+
+
+## Přímé body za úrovně jsou oddělené od rozpočtu C++ buildu.
+func unspent_level_stat_points() -> int:
+	var spent := 0
+	for points in level_stat_points.values():
+		spent += int(points)
+	return maxi(0, level - 1 - spent)
 
 
 ## Kolik příkazů smí mít kouzlo s aktuální hůlkou.
@@ -180,7 +190,7 @@ func snapshot() -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 	var data := {
 		"version": 3, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
-		"level": level, "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
+		"level": level, "level_stat_points": level_stat_points.duplicate(), "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
 		"inventory": inventory.map(func(i): return i.to_dict()),
@@ -225,6 +235,12 @@ func load_data(slot: int) -> bool:
 	materials = int(d.materials)
 	xp = int(d.xp)
 	level = int(d.get("level", 1))
+	var saved_points = d.get("level_stat_points", {})
+	if saved_points is Dictionary:
+		for stat in BuildSystem.STATS:
+			var value = saved_points.get(stat, 0)
+			if typeof(value) in [TYPE_INT, TYPE_FLOAT]:
+				level_stat_points[stat] = clampi(int(value), 0, unspent_level_stat_points())
 	gold = int(d.get("gold", 0))
 	hint_runes = int(d.get("hint_runes", 3))
 	stars = d.get("stars", {})
