@@ -190,7 +190,10 @@ func _ready() -> void:
 		_quest_scrolls = QuestScrolls.new()
 		hud.add_child(_quest_scrolls)
 		var fit_scrolls := func():
-			var view := get_viewport().get_visible_rect().size
+			var viewport := get_viewport()
+			if viewport == null:
+				return
+			var view := viewport.get_visible_rect().size
 			var width := clampf(view.x * 0.37, 290.0, minf(view.x - 28.0, 570.0))
 			var compact := view.y < 650.0
 			var map_top := 149.0 if compact else 166.0

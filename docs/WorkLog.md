@@ -243,3 +243,5 @@
 - D-118: v grafickém průchodu ověřeny procenta HP, animovaný náboj, obrazovka smrti, plné HP po oživení, autosave s pozicí po bráně a ruční pozice z pauzy.
 
 - D-118: cpplite a cílené GUT 25/25 prošly. Pokryty přímá a naváděná střela, obě větve hacku a zásah nezměněného náboje po nabití.
+
+- D-118: při ověření exportu opraven odložený přepočet HUDu při výměně scény. Opakované oživení a přechod branou poté prošly bez chyby.
