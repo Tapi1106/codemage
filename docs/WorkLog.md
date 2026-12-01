@@ -179,3 +179,5 @@
 - D-107: nápověda, svitek a hlavní nabídka ověřeny v grafickém běhu po změně velikosti okna na 640 × 480, 900 × 600, 1280 × 720, 1600 × 670 a 540 × 790. Přidán test velikosti nabídky a přepočtu odstupu svitku.
 
 - D-107: cpplite a cílené GUT 27/27 prošly. Ověřeny SHA-256 všech čtyř souborů vydání, aktualizace z v0.1.4 a start exportů bez grafiky na Windows a Ubuntu 24.04.
+
+- D-106 a D-107: CI prošla pro [v0.1.4](https://github.com/Tapi1106/codemage/actions/runs/46606114637) i pro [commit přizpůsobivého rozhraní](https://github.com/Tapi1106/codemage/actions/runs/46607344976) na Windows a Linuxu. Úplný místní GUT má 265 úspěšných testů a jeden přeskočený kvůli nedostupnému nativnímu sanitizeru.
