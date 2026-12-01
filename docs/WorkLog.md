@@ -246,3 +246,7 @@
 
 - D-118: při ověření exportu opraven odložený přepočet HUDu při výměně scény. Opakované oživení a přechod branou poté prošly bez chyby.
 - D-119 (Claude): Strážce Typů – omráčení jen odraženým kouzlem (`s.target = strazce`), rozbité kouzlo se jen zruší, náboj se odrazí jen oslabený; návod při prvním vstupu do arény. GUT 290/290.
+- D-120 (Claude): vlastní hudba z `assets/music_local/` (jen lokálně, mimo git) – smyčky pro lokace, bossovská skladba v arénách; vestavěná hudba jako záloha.
+- D-121 (Claude): velké oblasti ≈ 10× (128 × 96) s generovanou divočinou kolem původního jádra, dávkové kreslení přírody (MultiMesh), oprava stovek skřetů v Citadele a Městě Hlaviček. GUT 292/292.
+- D-122 (Claude): 9 elementů, svitky elementů a vědění, Strom dovedností (N, 43 uzlů, 2 body/úroveň), 16 reakcí mixováním, oblasti/výbuchy/stavy, nový vzhled kouzel, jmenovky NPC, kapitoly příručky. Testy cpplite OK, GUT 301/301 (nový test_skills.gd 9 testů); chyby: odvozování typů v GDScript (explicitní typy), r1_q07 potřeboval Blesk → učitel ho dá.
+- D-123 (Claude): hudba oblastí v repu (`assets/music/`), boss zůstává lokálně a mimo export; test_music.gd.

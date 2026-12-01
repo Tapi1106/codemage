@@ -813,3 +813,28 @@ PLAN §3 přepsán.
 - Návod „Jak porazit Strážce Typů“ se ukáže při prvním příchodu do arény (příznak `guardian_guide_seen`), Strážce do zavření čeká. Stejný text je v Příručce, dialogu starosty, zadání zkoušky a nápovědách hacku.
 - Rozhodnuto bez Daniela – ke kontrole: odraz dává plné poškození kouzla (Tlak 33, Obr 25, Přesná rána 18, náboj 40); omráčení 3,5 s jako dřív.
 
+## D-120 – Vlastní hudba jen lokálně · 2026-12-01 · přijato
+- Daniel připravil hudbu (smyčky pro oblasti a bossovskou skladbu). `Audio.music_stream()` nejdřív hledá `res://assets/music_local/<stopa>.ogg|.mp3|.wav` (village, forest, mountains, council, workshop, boss), jinak hraje vestavěnou hudbu z `assets/audio`.
+- Složka `game/assets/music_local/` je v `.gitignore` – soubory, které nemají být v repu, hrají jen na Danielově PC.
+
+## D-121 – Velké oblasti (open world) · 2026-12-01 · přijato
+- Na přání Daniela („aspoň 10× větší, jako open world“): 15 velkých oblastí (Vesnice až Akademie) má teď plochu ≈ 10× větší – 128 × 96 políček (Vesnice 141 × 102), napříč asi 32 s chůze. Prolog, arény bossů, Jádro a Síň Mistrů (interiéry) zůstaly.
+- Ručně navržené jádro oblasti zůstává vlevo nahoře na stejných souřadnicích – portály, postavy, úkoly, uložené pozice i testy platí dál. Kolem něj `tools/maps/build_maps.py` (`expand_all`) vygeneruje divočinu podle biomu (louka, les, bažina, hory, skály): souvislé lesy a louky ze šumu, jezera, okrajový val a body zájmu – tábory (bedna, stráž), ruiny (železná bedna, kostlivci), svatyně (krystaly, zlatá bedna, strážce), jezero s mostkem, mýtina se studnou, statky. Z pravého a dolního okraje jádra vedou průchody a cesty ke všem bodům zájmu; vše důležité je dosažitelné ze startu (kontrola v generátoru i v testu `test_open_world.gd`). Ve Vesnici jsou v divočině jen slizové a brouci.
+- Výkon: stromy, keře a kameny se kreslí dávkově (MultiMesh po blocích 24 × 24) místo tisíců samostatných uzlů; kolize vody jsou v mapě podle buňky (most ji odstraní bez procházení všech kolizí). Načtení oblasti v testu 0,25–0,6 s, ve světě ~300–450 uzlů.
+- Oprava: Citadela Tříd a Město Hlaviček měly výplň „g“ = skřet – místo trávy se v nich objevilo 243, resp. 731 skřetů. Výplň je teď tráva.
+- Rozhodnuto bez Daniela – ke kontrole: velikost 3,2× v každém směru (plocha ≈ 10×), nepřátelé ~1 smečka na 520 políček divočiny; jádro zůstává v rohu (žádná změna souřadnic). Další krok podle hraní: víc ručně navrženého obsahu v divočině (vedlejší úkoly, tábory s bossy, výzvy).
+
+
+## D-122 – Elementy, svitky, Strom dovedností, reakce, jmenovky NPC · 2026-12-01 · přijato
+- Na přání Daniela: 9 elementů (`enum class Element { Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow }` v cpplite i exportu grimoáru). Hráč začíná s Ohněm a Ledem, Arkánu umí vždy. Kouzlo s neznámým elementem se nesešle (`element_locked`, hláška s radou), v doplňování kódu je zámek 🔒.
+- Odemykání: Svitek elementu (bedna 30 %, nestvůra 2 %, boss vždy; dá další element v pořadí Elementální brány) nebo uzel Elementální brány (Blesk úr. 3, Země 4, Jed 6, Vítr 7, Světlo 9, Stín 10). Svitek vědění = +1 bod dovedností. Bojový úkol, který element učí (r1_q07 Blesk), ho dá hráči při převzetí.
+- Strom dovedností (klávesa N, `SkillTreeUI`, data `tools/data/skills_content.py` → `data/skills/skill_tree.json`, autoload `Skills`): 2 body za úroveň (oddělené od bodů statistik), 11 větví, 43 uzlů – mj. Hořící zem, Výbuch, Peklo, Zmrazení, Roztříštění, Ledová nova, Přetížení, Bouře, Otřes, Rozsedlina, Kamenná kůže, Jedový mrak, Tornádo, Svatozář, Pijavice many, Kritický zásah, Mixování elementů, Velká syntéza.
+- Mixování: s uzlem Mixování elementů zásah elementem označí cíl na 4 s; zásah jiným elementem spustí jednu ze 16 reakcí (Pára, Plazma, Magma, Supravodič, Vánice, Bouře, Zatmění, Černý oheň…) – násobič poškození a výbuch / hořící či jedová oblast / omráčení / šíření / řetěz.
+- Vzhled: střely mají barvu elementu (stopa, světlo), zásah hráčova kouzla dělá záblesk, rázovou vlnu a jiskry, blesk kreslí klikatý výboj, oblasti (oheň, jed, bažina) mají disk, stoupající částice a světlo, nad nepřítelem plovoucí texty (reakce, krit, zmrazení).
+- Jmenovky nad NPC (Pekař, Kovář, Učitel magie…) podle jmen z dialogů.
+- Rozhodnuto bez Daniela – ke kontrole: startovní elementy Oheň + Led; čísla (šance svitků, násobiče reakcí 1,4–2,2×, úrovně uzlů); staré uložené hry dostanou elementy, jejichž uzel brány má úroveň ≤ jejich úrovni; učitel v Regionu 1 dá Blesk kvůli úkolu r1_q07. Vzhled kouzel ověřen jen testy (headless), ne očima.
+
+## D-123 – Hudba oblastí v repu · 2026-12-01 · přijato
+- Na přání Daniela jsou smyčky pro oblasti v `game/assets/music/` (village, forest, mountains, council, workshop) a hrají i z čistého klonu a z vydané hry. Uvedeno v CREDITS.md.
+- Pořadí v `Audio.music_stream()`: `assets/music_local/` (jen PC) → `assets/music/` (repo) → vestavěná `music_<stopa>.wav`.
+- Bossovská skladba zůstává jen lokálně. `assets/music_local/*` je navíc vyloučené z exportu, aby se do vydání nedostala.

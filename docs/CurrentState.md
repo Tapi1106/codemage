@@ -170,3 +170,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 
 - **D-118:** lišta bosse ukazuje HP v procentech. Strážcův štít část zásahu propustí. Tlak a Přesná rána letí rovně, Obr hráče sleduje a Dvojitý náboj vyžaduje dvě změny. Po smrti lze obnovit oblast u vstupu. Přechody branami ukládají po načtení cíle, ruční sloty zůstávají v pauze.
 - **D-119:** Strážce Typů omráčí jen odražené kouzlo (`s.target = strazce`), rozbité se jen zruší; návod k souboji při prvním vstupu do arény. GUT 290/290.
+- **D-120:** vlastní hudba jen lokálně z `game/assets/music_local/` (mimo git kvůli licenci).
+- **D-121:** velké oblasti ≈ 10× (128 × 96) – původní jádro + generovaná divočina s tábory, ruinami, svatyněmi, jezery a bednami; příroda kreslená přes MultiMesh. GUT 292/292.
+- **D-122:** 9 elementů (start Oheň + Led), Svitky elementů/vědění, Strom dovedností (N, 11 větví, 43 uzlů, 2 body za úroveň), 16 reakcí (mixování), hořící/jedové oblasti, výbuchy, nový vzhled kouzel, jmenovky NPC. GUT 301/301. Další krok: Daniel vyzkouší vyvážení a vzhled; 
+- **D-123:** hudba oblastí v repu (`game/assets/music/`); boss skladba jen lokálně a vyloučená z exportu. GUT 303/303.

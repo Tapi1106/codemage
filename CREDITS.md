@@ -24,8 +24,8 @@ Všechny jsou pod licencí [SIL Open Font License 1.1](game/addons/gut/fonts/OFL
 licence MIT (text je v hlavičce souboru). Hra ho přibaluje do projektů questů Dílny Nástrojů (unit testy).
 
 ## Assety
-Veškerá grafika, modely, font a zvuky jsou generovány skripty v `tools/art/`
-(vlastní tvorba projektu, bez assetů třetích stran).
+Grafika, modely, font, zvuky a záložní hudba (`game/assets/audio/`) jsou generovány skripty v `tools/art/`
+(vlastní tvorba projektu). Hudba v `game/assets/music/` není pod licencí MIT a nesmí se používat mimo CodeMage.
 
 ## Licence projektu
 Vlastní kód, data a assety CodeMage jsou pod licencí MIT – viz [LICENSE](LICENSE). Kód a fonty třetích

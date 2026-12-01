@@ -4,7 +4,8 @@ extends Node
 const DIR := "res://assets/audio/"
 ## Vlastní hudba jen pro tento počítač (není v gitu – licence nedovoluje šířit ji v open-source repu):
 ## <stopa>.ogg / .mp3, např. village.ogg, boss.mp3. Když soubor chybí, hraje vestavěná hudba z assets/audio.
-const LOCAL_MUSIC_DIR := "res://assets/music_local/"
+const LOCAL_MUSIC_DIR := "res://assets/music_local/"   ## jen na PC, mimo git (boss – licence neznámá)
+const MUSIC_DIR := "res://assets/music/"               ## hudba oblastí v repu
 const SFX_POOL := 10
 
 var music_volume_db := -8.0
@@ -37,13 +38,12 @@ func _stream(stream_name: String) -> AudioStream:
 	return _cache[stream_name]
 
 
-## Stream hudby: nejdřív vlastní soubor z LOCAL_MUSIC_DIR, jinak vestavěný music_<stopa>.wav.
+## Stream hudby: nejdřív soubor z LOCAL_MUSIC_DIR, pak MUSIC_DIR (v repu), jinak vestavěný music_<stopa>.wav.
 func music_stream(track: String) -> AudioStream:
 	var key := "local_" + track
 	if not _cache.has(key):
 		_cache[key] = null
-		for ext in [".ogg", ".mp3", ".wav"]:
-			var path: String = LOCAL_MUSIC_DIR + track + str(ext)
+		for path: String in _music_candidates(track):
 			if ResourceLoader.exists(path):
 				var st: AudioStream = load(path)
 				if st is AudioStreamOggVorbis or st is AudioStreamMP3:
@@ -51,6 +51,14 @@ func music_stream(track: String) -> AudioStream:
 				_cache[key] = st
 				break
 	return _cache[key] if _cache[key] != null else _stream("music_" + track)
+
+
+func _music_candidates(track: String) -> Array:
+	var out: Array = []
+	for dir in [LOCAL_MUSIC_DIR, MUSIC_DIR]:
+		for ext in [".ogg", ".mp3", ".wav"]:
+			out.append(str(dir) + track + str(ext))
+	return out
 
 
 func play_music(track: String) -> void:
