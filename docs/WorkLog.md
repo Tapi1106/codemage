@@ -225,3 +225,5 @@
 - D-115: v Bažině doplněno šest pochodní u lávky a obchodníka. Po regeneraci map prošly testy průchodu regionem a okrajů map (4/4).
 
 - D-115: v exportovaném PCK ověřen nákup vzácné hůlky u obchodníka v bažině. Ověřeno stažení aktualizace z v0.1.11, start Windows balíčku a SHA-256 všech čtyř souborů vydání.
+
+- D-115: v úplném místním běhu GUT prošlo 279 testů a jeden byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydaného commitu](https://github.com/Tapi1106/codemage/actions/runs/46716538780) prošla na Linuxu i Windows.
