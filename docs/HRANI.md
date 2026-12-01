@@ -99,3 +99,8 @@ Velikost kódu změníš přes **Nastavení → Velikost kódu v grimoáru**. V 
 ## Navigace k úkolům
 
 Stiskni **M**, vyber úkol a sleduj barevnou trasu na minimapě. Na velké mapě najeď myší na trasu nebo její kosočtverec pro název a cíl. Pokud úkol vede do jiné oblasti, trasa končí u brány, kterou máš použít.
+
+
+## Postava a výstroj
+
+Klávesa **I** otevře nabídku Postava na kartě vybavení a inventáře. **P** nebo tlačítko **Statistiky** otevře kartu vlastností. V obou kartách vidíš náhled se stejnou výstrojí, jakou máš na sobě ve světě.

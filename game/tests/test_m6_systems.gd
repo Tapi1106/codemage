@@ -202,3 +202,37 @@ func test_save_and_load_roundtrip() -> void:
 	assert_eq(Quests.state("r1_main"), "active")
 	assert_string_contains(GameState.grimoire[1].code, "heal")
 	assert_almost_eq(GameState.pending_spawn.x, 12.5, 0.01)
+
+
+func test_character_menu_shares_outfit_between_preview_world_and_portrait() -> void:
+	var game = await _player_scene()
+	game.inventory.open()
+	assert_true(game.character_menu.visible)
+	assert_true(game.inventory.visible)
+	var before := _front_pixels(game.player.sprite.sprite_frames)
+	var wand := ItemData.create("wand", "mythic")
+	GameState.inventory.append(wand)
+	game.inventory.select(wand)
+	game.inventory._toggle_equip()
+	var worn: SpriteFrames = game.player.sprite.sprite_frames
+	assert_ne(_front_pixels(worn), before, "silnější hůl je přímo ve spritu")
+	assert_eq(game.character_menu._preview.sprite_frames, worn)
+	assert_eq(game.hud._portrait_texture.atlas, (worn.get_frame_texture("idle_down", 0) as AtlasTexture).atlas)
+	game.build_editor.open_altar()
+	assert_true(game.build_editor.visible)
+	assert_false(game.inventory.visible)
+	var draft: String = game.build_editor.code_panel.get_code() + "\n// rozpracováno"
+	game.build_editor.code_panel.set_code(draft)
+	game.inventory.open()
+	game.build_editor.open_altar()
+	assert_eq(game.build_editor.code_panel.get_code(), draft)
+	Equipment.unequip("wand")
+	assert_ne(_front_pixels(game.player.sprite.sprite_frames), _front_pixels(worn))
+	game.build_editor.close()
+	assert_false(game.character_menu.visible)
+	assert_false(get_tree().paused)
+
+
+func _front_pixels(frames: SpriteFrames) -> PackedByteArray:
+	var atlas := frames.get_frame_texture("idle_down", 0) as AtlasTexture
+	return atlas.atlas.get_image().get_region(Rect2i(atlas.region)).get_data()

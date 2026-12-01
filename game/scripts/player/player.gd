@@ -4,6 +4,9 @@ extends CharacterBody3D
 
 signal died
 signal stats_changed
+signal appearance_changed
+
+const GearAppearance = preload("res://scripts/systems/gear_appearance.gd")
 
 @export var max_hp := 100
 @export var max_mana := 100
@@ -65,7 +68,9 @@ func _ready() -> void:
 
 	sprite = AnimatedSprite3D.new()
 	sprite.name = "Sprite"
-	sprite.sprite_frames = CharacterFrames.load_frames(character)
+	sprite.sprite_frames = GearAppearance.frames() if character == "player" else CharacterFrames.load_frames(character)
+	if character == "player":
+		Equipment.changed.connect(_refresh_equipment_sprite)
 	Visual.setup_sprite(sprite, 64, 2)
 	sprite.animation_finished.connect(_on_animation_finished)
 	_visual_root.add_child(sprite)
@@ -94,6 +99,22 @@ func _ready() -> void:
 	caster.name = "SpellCaster"
 	caster.player = self
 	add_child(caster)
+
+
+func _refresh_equipment_sprite() -> void:
+	var frames := GearAppearance.frames()
+	if frames == sprite.sprite_frames:
+		return
+	var current_animation := sprite.animation
+	var current_frame := sprite.frame
+	var progress := sprite.frame_progress
+	var playing := sprite.is_playing()
+	sprite.sprite_frames = frames
+	sprite.animation = current_animation
+	sprite.set_frame_and_progress(current_frame, progress)
+	if playing:
+		sprite.play(current_animation)
+	appearance_changed.emit()
 
 
 func _apply_billboard_scale() -> void:

@@ -11,14 +11,14 @@ var selected: ItemData
 var _equip_btn: Button
 
 
-func _init() -> void:
-	super(Loc.t("ui.inventory"), "wood", Vector2(1700, 940))
+func _init(as_page := false) -> void:
+	super(Loc.t("ui.inventory"), "wood", Vector2(1700, 940), as_page)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 14)
 	body.add_child(split)
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(430, 0)
+	left.custom_minimum_size = Vector2(350, 0)
 	split.add_child(left)
 	left.add_child(label(Loc.t("ui.equipment")))
 	_slots = VBoxContainer.new()
@@ -38,7 +38,7 @@ func _init() -> void:
 	code_panel = CodePanel.new()
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(code_panel)
-	var buttons := HBoxContainer.new()
+	var buttons := HFlowContainer.new()
 	right.add_child(buttons)
 	_equip_btn = Button.new()
 	_equip_btn.text = Loc.t("ui.equip")
@@ -81,14 +81,21 @@ func refresh() -> void:
 	for s in Equipment.EQUIP_SLOTS:
 		var it: ItemData = Equipment.equipped[s]
 		if it:
-			_slots.add_child(_item_button(it, "[%s] " % s))
+			_slots.add_child(_item_button(it, "[%s] " % _slot_title(s)))
 		else:
-			var l := label("[%s] %s" % [s, Loc.t("ui.empty")], 20)
+			var l := label("[%s] %s" % [_slot_title(s), Loc.t("ui.empty")], 20)
 			l.add_theme_color_override("font_color", UiTheme.DIM)
 			_slots.add_child(l)
 	for it in GameState.inventory:
 		_items.add_child(_item_button(it))
 	_items.add_child(label("%s: %d" % [Loc.t("ui.materials"), GameState.materials], 20))
+
+
+func _slot_title(slot: String) -> String:
+	if Loc.language != "cs":
+		return slot.capitalize()
+	return {"armor": "Brnění", "helmet": "Přilba", "gloves": "Rukavice", "boots": "Boty",
+		"amulet": "Amulet", "ring1": "Prsten 1", "ring2": "Prsten 2", "wand": "Hůlka"}.get(slot, slot)
 
 
 func is_equipped(it: ItemData) -> bool:
@@ -145,3 +152,4 @@ func _toggle_equip() -> void:
 		Equipment.equip(selected)
 	select(selected)
 	refresh()
+	GameState.autosave()

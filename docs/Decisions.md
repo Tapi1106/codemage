@@ -764,3 +764,8 @@ PLAN §3 přepsán.
 
 - Obě mapy používají stejnou trasu přes průchozí políčka bez diagonálního procházení stěn. Cíle se určují podle stavu úkolu, NPC, místa boje a dostupných bran. U úkolu vedeného pouze v deníku se trasa nevykresluje.
 - Velká mapa ukazuje všechny trasy nebo vybraný úkol. Minimapě předá výběr a bez výběru ukáže nejvýše jednu trasu. Najetím na trasu se zobrazí úkol a cíl. Terén se vytváří jednou pro daný pohled.
+
+## D-112 – Společná nabídka postavy a vzhled výstroje · 2026-12-01 · přijato
+
+- I otevře vybavení a inventář, P nebo tlačítko Statistiky otevře druhou kartu stejného okna. Náhled postavy je společný oběma kartám. Přepnutí karty zachová rozepsaný kód.
+- Výstroj se skládá ze spritů vygenerovaných pro slot a kvalitu předmětu. Herní postava, náhled a portrét sdílejí výslednou podobu. Vrstvy se složí při změně výstroje, animace používá složené snímky. Nasazení a sundání přes nabídku se uloží do autosavu.

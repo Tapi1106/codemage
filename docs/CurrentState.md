@@ -143,3 +143,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-111:** detailnější minimapa a velká mapa s trasami k aktivním úkolům, výběrem sledovaného úkolu a popisky při najetí myší.
 
 - Detailní minimapa a navigace jsou dostupné v [v0.1.8-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.8-playtest).
+
+- **D-112:** nabídka Postava sdružuje vybavení, inventář a statistiky. Náhled, portrét a postava ve světě zobrazují nasazené předměty.

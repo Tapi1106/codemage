@@ -9,10 +9,10 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field, replace
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 from common import ScaledDraw, auto_shade, blank, flash, outline, out, recolor, sheet
-from palette import c
+from palette import TIER_COLORS, c
 
 DESIGN = 48          # návrhová mřížka (souřadnice v kódu)
 K = 4 / 3            # zvětšení na výstup 64 px (stejná hustota pixelů pro všechny postavy)
@@ -40,6 +40,12 @@ class Look:
     weapon: str = "staff"       # staff | sword | spear | axe | hammer | book | none
     eyes: str = "normal"        # normal | sockets (kostlivec) | glow
     ears: bool = False          # špičaté uši (skřet)
+    cuffs: str | None = None
+    amulet: str | None = None
+    right_ring: str | None = None
+    left_ring: str | None = None
+    staff_rank: int = 0
+    armor_rank: int = 0
     mask: str | None = None     # šátek přes obličej (bandita)
 
 
@@ -210,12 +216,25 @@ def _draw_staff(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, x: int, ha
     _rect(d, x - 2, top - 4, x + 3, top - 1, gem)
     _rect(d, x - 1, top - 5, x + 2, top - 5, gem)
     _px(img, x - 1, top - 3, "white")
+    if look.staff_rank >= 2:
+        _rect(d, x - 3, top - 1, x + 4, top, "mist" if look.staff_rank < 4 else "gold")
+        _px(img, x - 3, top - 2, gem)
+        _px(img, x + 4, top - 2, gem)
+    if look.staff_rank >= 4:
+        _rect(d, x - 4, top - 6, x - 3, top - 3, "gold")
+        _rect(d, x + 4, top - 6, x + 5, top - 3, "gold")
     if pose.cast >= 2:
         for dx, dy in [(-4, -3), (5, -3), (0, -8)]:
             _px(img, x + dx, top + dy, "ice")
     if pose.cast >= 3:
         for dx, dy in [(-6, -3), (7, -3), (0, -10), (-4, -8), (5, -8), (-6, 1), (7, 1)]:
             _px(img, x + dx, top + dy, "yellow")
+
+
+def _hand(d, look: Look, x: int, y: int, width: int, ring: str | None) -> None:
+    _rect(d, x, y, x + width, y + 2, look.cuffs or look.skin)
+    if ring:
+        _rect(d, x, y + 1, x + 1, y + 2, ring)
 
 
 def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
@@ -254,6 +273,21 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         if direction == "down":
             _rect(d, cx - 1, sh + 1, cx, 32 + b, look.trim)
             _rect(d, cx - 2, 33 + b, cx + 1, 34 + b, "yellow")      # přezka
+
+    if look.armor_rank >= 2:
+        metal = "gold" if look.armor_rank >= 4 else "ash"
+        gleam = "cream" if look.armor_rank >= 4 else "mist"
+        plate_x = cx + 1 if direction == "side" else cx - 5
+        _poly(d, [(plate_x, sh + 1), (cx + 5, sh + 1), (cx + 6, sh + 5),
+                  (cx, sh + 8), (plate_x, sh + 5)], metal)
+        _rect(d, plate_x, sh + 1, cx + 5, sh + 2, gleam)
+        if direction != "side":
+            _rect(d, cx - 8, sh + 1, cx - 6, sh + 4, gleam)
+            _rect(d, cx + 6, sh + 1, cx + 8, sh + 4, metal)
+
+    if look.amulet and direction != "up":
+        _rect(d, cx, sh + 2, cx + 2, sh + 4, "gold")
+        _rect(d, cx + 1, sh + 3, cx + 2, sh + 4, look.amulet)
 
     # --- velká hlava
     ht = 11 + b
@@ -319,7 +353,7 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         ax = cx + 3 + (3 if pose.cast >= 2 else 0) + pose.arm * 2
         ay = hand - (6 if pose.cast >= 1 else 0)
         _rect(d, cx, sh + 1, ax, ay - 1, look.robe_light)
-        _rect(d, ax, ay, ax + 2, ay + 2, look.skin)
+        _hand(d, look, ax, ay, 2, look.right_ring)
         _draw_weapon(img, d, look, ax + 1, ay, pose)
     else:
         side = 1 if direction == "down" else -1
@@ -330,9 +364,9 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         free = lx if side > 0 else rx
         fh = hand + pose.arm * 2
         _rect(d, free, sh + 1, free + 3, fh - 1, look.robe if side > 0 else look.robe_shade)
-        _rect(d, free, fh, free + 3, fh + 2, look.skin)
+        _hand(d, look, free, fh, 3, look.left_ring)
         sx = rx + 1 if side > 0 else lx
-        _rect(d, sx, hand - lift, sx + 3, hand + 2 - lift, look.skin)
+        _hand(d, look, sx, hand - lift, 3, look.right_ring)
         _draw_weapon(img, d, look, sx + (2 if side > 0 else -1), hand - lift, pose)
 
     _draw_hat(img, d, look, direction, ht, cx)
@@ -372,7 +406,7 @@ ANIMS = {
 }
 
 
-def build_character(name: str, look: Look) -> dict:
+def character_sheet(look: Look) -> tuple[Image.Image, dict]:
     rows: list[list[Image.Image]] = []
     meta = {"frame_size": [FRAME, FRAME], "directions": DIRECTIONS, "animations": {}}
     row = 0
@@ -400,10 +434,13 @@ def build_character(name: str, look: Look) -> dict:
                 frames = _death_frames(draw(look, direction, Pose()), look)
             rows.append(frames)
             row += 1
-    img = sheet(rows)
+    return sheet(rows), meta
+
+
+def build_character(name: str, look: Look) -> None:
+    img, meta = character_sheet(look)
     img.save(out(f"sprites/characters/{name}.png"))
     out(f"sprites/characters/{name}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="\n")
-    return meta
 
 
 LOOKS: dict[str, Look] = {
@@ -442,6 +479,57 @@ LOOKS: dict[str, Look] = {
 }
 
 
+def equipment_sheets() -> list[str]:
+    """Pack independent changes for each equipment slot, including erasure masks."""
+    look = LOOKS["player"]
+    base, _ = character_sheet(look)
+    width, height = base.size
+    tiers = list(TIER_COLORS)
+    robes = [
+        ("denim", "sky", "navy"), ("moss", "leaf", "forest"), ("ocean", "cyan", "abyss"),
+        ("plum", "orchid", "night"), ("clay", "gold", "umber"), ("wine", "red", "night"),
+    ]
+    outputs = []
+    for slot in ("armor", "wand", "helmet", "boots", "gloves", "amulet", "ring1", "ring2"):
+        atlas = blank(width * (len(tiers) + 1), height * 2)
+        for column, tier in enumerate([None, *tiers]):
+            if tier is None:
+                if slot == "armor":
+                    variant = replace(look, robe="clay", robe_light="tan", robe_shade="umber", trim="bark")
+                elif slot == "wand":
+                    variant = replace(look, weapon="none")
+                else:
+                    continue
+            else:
+                rank = tiers.index(tier)
+                color = TIER_COLORS[tier]
+                if slot == "armor":
+                    robe, light, shade = robes[rank]
+                    variant = replace(look, robe=robe, robe_light=light, robe_shade=shade,
+                                      trim="gold" if rank >= 4 or rank == 0 else color, armor_rank=rank)
+                elif slot == "wand":
+                    variant = replace(look, gem="cyan" if rank == 0 else color, staff_rank=rank)
+                elif slot == "helmet":
+                    variant = replace(look, hat="kettle" if rank <= 1 else "helmet", hat_color=color)
+                else:
+                    key = {"boots": "boots", "gloves": "cuffs", "amulet": "amulet",
+                           "ring1": "right_ring", "ring2": "left_ring"}[slot]
+                    variant = replace(look, **{key: color})
+            image, _ = character_sheet(variant)
+            difference = ImageChops.difference(base, image)
+            mask = difference.getchannel(0)
+            for channel in difference.split()[1:]:
+                mask = ImageChops.lighter(mask, channel)
+            mask = mask.point([0] + [255] * 255)
+            white = Image.new("RGBA", base.size, c("white"))
+            atlas.paste(image, (column * width, 0), mask)
+            atlas.paste(white, (column * width, height), mask)
+        path = f"sprites/characters/equipment_{slot}.png"
+        atlas.save(out(path))
+        outputs.append(path)
+    return outputs
+
+
 def build_familiar() -> str:
     frames = []
     for wing_y, body_y in ((7, 0), (12, 1), (18, 2)):
@@ -472,6 +560,7 @@ def build_all() -> list[str]:
     for name, look in LOOKS.items():
         build_character(name, look)
         built.append(f"sprites/characters/{name}.png")
+    built.extend(equipment_sheets())
     built.append(build_familiar())
     return built
 

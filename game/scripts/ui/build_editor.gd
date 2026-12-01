@@ -13,8 +13,8 @@ var _bonus_buttons: Array[Button] = []
 var last_eval: Dictionary = {}
 
 
-func _init() -> void:
-	super("Statistiky postavy", "book", Vector2(1620, 930))
+func _init(as_page := false) -> void:
+	super("Statistiky postavy", "book", Vector2(1620, 930), as_page)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -49,7 +49,7 @@ func _init() -> void:
 	split.add_child(code_panel)
 	_table = RichTextLabel.new()
 	_table.bbcode_enabled = true
-	_table.custom_minimum_size = Vector2(480, 0)
+	_table.custom_minimum_size = Vector2(390, 0)
 	_table.add_theme_stylebox_override("normal", UiTheme.parchment_style())
 	_table.add_theme_color_override("default_color", UiTheme.INK)
 	split.add_child(_table)
@@ -72,8 +72,9 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	resized.connect(_fit_window)
-	_fit_window()
+	if not _embedded:
+		resized.connect(_fit_window)
+		_fit_window()
 
 
 func _fit_window() -> void:
@@ -94,11 +95,14 @@ func _add_level_point(stat: String) -> void:
 
 
 func open_altar() -> void:
+	open()
+
+
+func _on_open() -> void:
 	code_panel.flags = {"phase": GameState.language_phase, "api": ["level"]}
 	code_panel.language = GameState.language
 	code_panel.set_code(GameState.build_code)
 	_status.text = ""
-	open()
 	refresh()
 	code_panel.editor.grab_focus()
 
@@ -121,15 +125,16 @@ func format_table(r: Dictionary) -> String:
 	var names := {"hp": "Životy", "speed": "Rychlost", "magic": "Magie", "mana": "Mana", "regen": "Regenerace"}
 	var final_keys := {"hp": "max_hp", "speed": "speed", "magic": "magic", "mana": "max_mana", "regen": "regen"}
 	var cfg: Dictionary = Balance.build.stats
-	lines.append("[table=4][cell][b]vlastnost[/b]  [/cell][cell][b]body[/b]  [/cell][cell][b]cena[/b]  [/cell][cell][b]výsledek[/b][/cell]")
+	lines.append("[b]Vlastnost · body · cena[/b]")
 	for k in BuildSystem.STATS:
 		var pts := int(r.points.get(k, 0))
 		var bonus := int(GameState.level_stat_points.get(k, 0))
 		var val = r.final.get(final_keys[k], cfg[k].base) if not r.final.is_empty() else cfg[k].base
 		var capped: bool = not r.final.is_empty() and float(val) >= float(cfg[k].cap)
-		lines.append("[cell]%s  [/cell][cell]%s  [/cell][cell]%d  [/cell][cell]%s%s[/cell]" % [names[k], "%d + %d" % [pts, bonus] if bonus > 0 else str(pts), BuildSystem.point_cost(maxi(pts, 0)),
-			str(snappedf(float(val), 0.1)).replace(".", ","), " (strop)" if capped else ""])
-	lines.append("[/table]")
+		var point_text := "%d + %d" % [pts, bonus] if bonus > 0 else str(pts)
+		var total := str(snappedf(float(val), 0.1)).replace(".", ",")
+		lines.append("[b]%s[/b] %s%s  ·  %s b. / %d" % [
+			names[k], total, " (strop)" if capped else "", point_text, BuildSystem.point_cost(maxi(pts, 0))])
 	lines.append("")
 	if not r.final.is_empty():
 		var m := float(r.final.magic)

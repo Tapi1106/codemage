@@ -11,6 +11,7 @@ var _mana_bar: ProgressBar
 var _hp_label: Label
 var _mana_label: Label
 var _level_label: Label
+var _portrait_texture: AtlasTexture
 var _slots: Array = []
 var _hint: Label
 var _log: RichTextLabel
@@ -32,6 +33,7 @@ func _ready() -> void:
 	at.atlas = load("res://assets/sprites/characters/player.png")
 	at.region = Rect2(13, 8, 38, 38)
 	face.texture = at
+	_portrait_texture = at
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.position = Vector2(22, 20)
@@ -189,7 +191,15 @@ func bind_player(p: Player) -> void:
 	player = p
 	p.caster.message.connect(log_message)
 	p.stats_changed.connect(_refresh_stats)
+	p.appearance_changed.connect(_refresh_player_portrait)
+	_refresh_player_portrait()
 	_refresh_stats()
+
+
+func _refresh_player_portrait() -> void:
+	var idle := player.sprite.sprite_frames.get_frame_texture("idle_down", 0) as AtlasTexture
+	if idle:
+		_portrait_texture.atlas = idle.atlas
 
 
 func _make_bar(color: Color, size_px := Vector2(220, 18)) -> ProgressBar:

@@ -12,6 +12,12 @@ static func load_frames(name: String) -> SpriteFrames:
 	var base := "res://assets/sprites/characters/%s" % name
 	var texture: Texture2D = load(base + ".png")
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+	var frames := from_texture(texture, meta)
+	_cache[name] = frames
+	return frames
+
+
+static func from_texture(texture: Texture2D, meta: Dictionary) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	var fw: int = meta.frame_size[0]
@@ -30,5 +36,4 @@ static func load_frames(name: String) -> SpriteFrames:
 				atlas.atlas = texture
 				atlas.region = Rect2(i * fw, row * fh, fw, fh)
 				frames.add_frame(anim_name, atlas)
-	_cache[name] = frames
 	return frames

@@ -201,3 +201,5 @@
 - D-111: ověřeny SHA-256 čtyř souborů vydání, aktualizace z v0.1.7 a start balíčků bez grafiky na Windows a Ubuntu 24.04.
 
 - D-111: úplný GUT na Windows 271 prošlo, jeden test přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI](https://github.com/Tapi1106/codemage/actions/runs/46644694954) prošla na Linuxu i Windows.
+
+- D-112: ověřeno společné okno při 800 × 600, 1280 × 720 a 1920 × 1080. Náhled i svět vykreslily epickou přilbu, legendární róbu a mýtickou hůlku. Generátor postav prošel kontrolou palety.
