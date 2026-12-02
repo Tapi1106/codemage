@@ -12,12 +12,13 @@ var _tick := 0.0
 var _life := 0.0
 var _disc: MeshInstance3D
 var _mat: StandardMaterial3D
+var _drift := Vector3.ZERO
 
 
 func _ready() -> void:
 	add_to_group("element_zones")
 	var element := element_index()
-	var color: Color = Skills.element_color(element)
+	var color := Color("#afdcf6") if kind == "steam" else Skills.element_color(element)
 	_disc = MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius
@@ -33,6 +34,19 @@ func _ready() -> void:
 	_disc.material_override = _mat
 	_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_disc)
+	if kind == "steam":
+		add_to_group("steam_clouds")
+		var cloud := SphereMesh.new()
+		cloud.radius = radius
+		cloud.height = radius * 2.0
+		cloud.radial_segments = 12
+		cloud.rings = 5
+		_disc.mesh = cloud
+		_disc.scale.y = 0.62
+		_disc.position.y = 0.65
+		_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	if Settings.graphics_quality == Settings.Graphics.PERFORMANCE:
+		return
 	var rise := GPUParticles3D.new()
 	rise.amount = int(18 * radius)
 	rise.lifetime = 0.9
@@ -64,11 +78,25 @@ func element_index() -> int:
 	return {"fire": 1, "poison": 5, "bog": 5}.get(kind, 1)
 
 
+func push_cloud(direction: Vector3) -> void:
+	if kind == "steam":
+		_drift = direction * 3.2
+
+
 func _physics_process(delta: float) -> void:
 	_life += delta
 	if _life >= seconds:
 		queue_free()
 		return
+	if _drift.length_squared() > 0.01:
+		var step := _drift * delta
+		var height := Vector3.UP * 0.6
+		var ray := PhysicsRayQueryParameters3D.create(global_position + height, global_position + height + step, 1)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			global_position += step
+			_drift = _drift.move_toward(Vector3.ZERO, delta * 4.0)
+		else:
+			_drift = Vector3.ZERO
 	_mat.albedo_color.a = 0.55 * (1.0 - _life / seconds) + 0.1 * sin(_life * 9.0)
 	_tick -= delta
 	if _tick > 0.0:
@@ -76,10 +104,13 @@ func _physics_process(delta: float) -> void:
 	_tick = TICK
 	for e in SpellEffects.enemies_near(get_tree(), global_position, radius):
 		match kind:
+			"steam":
+				e.wet_time = maxf(e.wet_time, 3.0)
 			"fire":
 				e.take_hit(2, 1, source, true)
 			"poison":
 				e.take_hit(1, 5, source, true)
 			"bog":
+				e.wet_time = maxf(e.wet_time, 3.0)
 				e.take_hit(1, 5, source, true)
 				e.slow_time = maxf(e.slow_time, 1.0)

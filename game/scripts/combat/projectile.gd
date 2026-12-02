@@ -16,6 +16,7 @@ var wand_refund: Dictionary = {}
 var _life := LIFETIME
 var _pierce := 0                 ## Vítr: kolika nepřáteli ještě proletí (D-122)
 var _hit: Array = []
+var _pushed_clouds: Array[Node3D] = []
 var _speed := SPEED
 
 static var _frames: SpriteFrames
@@ -121,6 +122,10 @@ func chain_lightning(first: Node3D) -> void:
 	var dmg := float(damage)
 	var falloff := float(Skills.param("lightning_conduct", "falloff", cfg.chain_falloff))
 	var reach := float(cfg.chain_range) * float(Skills.param("lightning_storm", "range_mult", 1.0))
+	var wet := first is Enemy and float(first.wet_time) > 0.0
+	if wet:
+		reach *= 1.3
+		falloff = minf(1.0, falloff + 0.15)
 	for i in int(cfg.chain_targets) + int(Skills.param("lightning_arc", "chain", 0)):
 		dmg *= falloff
 		var best: Node3D = null
@@ -168,6 +173,11 @@ func _bolt(a: Vector3, b: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	global_position += direction * _speed * delta
+	if team == "player" and element == 6:
+		for cloud in get_tree().get_nodes_in_group("steam_clouds"):
+			if not cloud in _pushed_clouds and SpellHost.to_vec2(cloud.global_position - global_position).length_squared() <= cloud.radius * cloud.radius:
+				cloud.push_cloud(direction)
+				_pushed_clouds.append(cloud)
 	_life -= delta
 	if _life <= 0.0:
 		queue_free()

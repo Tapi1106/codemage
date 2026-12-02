@@ -275,3 +275,5 @@
 - D-131: mapy se dvěma cíli pro nové tábory. Ověřeno otevření rituální truhly po úkolu a porážce stráží, posily po zvonu a dosažitelnost map.
 
 - D-132: střelnice s porovnáním dvou verzí, 25/25 cílených testů kouzel, včetně ověření dostřelu, many a izolace.
+
+- D-133: herní oblak páry, posunutí větrem a vodivost. Cílené testy výuky elementů a kouzel 34/34.

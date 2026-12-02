@@ -109,6 +109,15 @@ func test_enemy_reaction_and_fire_zone_in_game() -> void:
 	await wait_physics_frames(1)
 	var zones := game.get_tree().get_nodes_in_group("element_zones")
 	assert_gt(zones.size(), 0, "Hořící zem pod nepřítelem")
+	var clouds := game.get_tree().get_nodes_in_group("steam_clouds")
+	assert_eq(clouds.size(), 1)
+	assert_gt(e.wet_time, 0.0)
+	var cloud: Node3D = clouds[0]
+	var pos := cloud.global_position
+	assert_true(e._steam_obscures(pos + Vector3.FORWARD * 3.0))
+	var wind := Projectile.spawn(game.root3d, game.player, pos + Vector3.UP, Vector3.RIGHT, 5, 6, "player")
+	wind._physics_process(0.01)
+	assert_eq(cloud._drift, Vector3.RIGHT * 3.2)
 
 
 func test_locked_element_cannot_be_cast() -> void:

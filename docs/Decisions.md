@@ -887,3 +887,8 @@ PLAN §3 přepsán.
 ## D-132 – Střelnice v grimoáru · přijato
 
 - Střelnice zkouší dvě verze stejného slotu v izolovaném běhu, kreslí směr střel a měří přímé zásahy, základní poškození a cenu many. Terč se nehýbe. Výsledek respektuje strop síly a dostupné sloty. Živý svět ani uložený slot se při zkoušce nemění.
+
+## D-133 – Pára, vítr a vodivost · přijato
+
+- Pára z reakce Ohně a Ledu vytvoří na 3,5 s viditelný oblak. Zakrývá výhled mimo krátkou vzdálenost na běžného nepřítele. Vítr oblak odstrčí a pevná překážka ho zastaví. Pára a močál namočí nepřátele zhruba na 3 s.
+- Blesk ze zasaženého promočeného prvního cíle přeskočí dál a ztrácí méně síly. Režim Výkon ponechává čitelné objemy oblastí a vynechává světla a stoupající částice.

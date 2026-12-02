@@ -43,8 +43,8 @@ ELEMENTS = [
 
 # Reakce (mixování elementů): cíl označený elementem A zasažený elementem B. Pořadí v páru nehraje roli.
 REACTIONS = [
-    {"id": "steam", "pair": ["fire", "ice"], "name": t("Pára", "Steam"), "mult": 1.6,
-     "desc": t("Oheň + led: výbuch páry, poškození ×1,6.", "Fire + ice: a burst of steam, damage ×1.6.")},
+    {"id": "steam", "pair": ["fire", "ice"], "name": t("Pára", "Steam"), "mult": 1.6, "zone": "steam",
+     "desc": t("Oheň + led: pára zakryje výhled a navlhčí nepřátele. Vítr oblak posune.", "Fire + ice: steam blocks sight and wets enemies. Wind moves the cloud.")},
     {"id": "plasma", "pair": ["fire", "lightning"], "name": t("Plazma", "Plasma"), "mult": 1.3, "explode": 2.2,
      "desc": t("Oheň + blesk: plazmová exploze zasáhne i okolí.", "Fire + lightning: a plasma explosion hits nearby enemies too.")},
     {"id": "magma", "pair": ["fire", "earth"], "name": t("Magma", "Magma"), "mult": 1.3, "zone": "fire",

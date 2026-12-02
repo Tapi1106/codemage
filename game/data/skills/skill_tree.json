@@ -139,9 +139,10 @@
     "en": "Steam"
    },
    "mult": 1.6,
+   "zone": "steam",
    "desc": {
-    "cs": "Oheň + led: výbuch páry, poškození ×1,6.",
-    "en": "Fire + ice: a burst of steam, damage ×1.6."
+    "cs": "Oheň + led: pára zakryje výhled a navlhčí nepřátele. Vítr oblak posune.",
+    "en": "Fire + ice: steam blocks sight and wets enemies. Wind moves the cloud."
    }
   },
   {

@@ -198,3 +198,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-131:** 24 tábory mají dva různé cíle, rituál řešený v editoru nebo poplašný zvon s posilami. Výsledky drží stejné uložené identifikátory truhel jako ve verzi 0.1.16.
 
 - **D-132:** tlačítko Střelnice v grimoáru porovnává rozpracovanou a uloženou verzi. Vzdálenost, odolnost a startovní mana jsou nastavitelné.
+
+- **D-133:** Pára omezuje zrak běžných nepřátel, Vítr ji může posouvat a Blesk má proti promočenému prvnímu cíli lepší řetězení.

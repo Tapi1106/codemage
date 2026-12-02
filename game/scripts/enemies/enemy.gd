@@ -45,6 +45,7 @@ var resist := -1
 var burn_time := 0.0
 var _burn_acc := 0.0
 var slow_time := 0.0
+var wet_time := 0.0
 var poison_stacks := 0           ## D-122: jed se sčítá, každá dávka ubírá poison.dps_per_stack za sekundu
 var poison_time := 0.0
 var _poison_acc := 0.0
@@ -160,6 +161,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_ward_left = maxf(0.0, _ward_left - delta)
+	wet_time = maxf(0.0, wet_time - delta)
 	_tick_elements(delta)
 	if state == State.DEAD:
 		return
@@ -186,6 +188,9 @@ func _physics_process(delta: float) -> void:
 		to_target = target.global_position - global_position
 		to_target.y = 0
 		dist = to_target.length()
+		if dist > maxf(float(config.range) * 1.5, 1.5) and dist < float(config.sight) * 1.5 \
+				and get_tree().has_group("steam_clouds") and _steam_obscures(target.global_position):
+			dist = INF
 	match state:
 		State.HURT:
 			_hurt_time -= delta
@@ -268,6 +273,16 @@ func _strike() -> void:
 		Color(str(config.get("slash", "#ffffff"))), 0.7 + float(config.get("scale", 1.0)) * 0.25)
 	if to.length() <= float(config.range) * 1.5 and (to.length() < 0.3 or to.normalized().dot(dir) >= 0.8):
 		target.take_damage(config.damage, 0, self)
+
+
+func _steam_obscures(player_pos: Vector3) -> bool:
+	var start := SpellHost.to_vec2(global_position)
+	var end := SpellHost.to_vec2(player_pos)
+	for zone in get_tree().get_nodes_in_group("steam_clouds"):
+		var center := SpellHost.to_vec2(zone.global_position)
+		if Geometry2D.get_closest_point_to_segment(center, start, end).distance_to(center) < zone.radius:
+			return true
+	return false
 
 
 func _ward_ally() -> void:
@@ -523,6 +538,9 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 		SpellEffects.explode(parent, global_position, float(r.explode), maxi(1, int(base * 0.6)), last_element, source, self)
 	if r.has("zone"):
 		SpellEffects.zone(parent, global_position, str(r.zone), 1.6, 3.5, source)
+		if r.zone == "steam":
+			wet_time = maxf(wet_time, 3.5)
+			Audio.play_sfx("charge", -12.0, 1.6)
 	if r.has("stun"):
 		if r.id == "glacier":
 			freeze(float(r.stun))
