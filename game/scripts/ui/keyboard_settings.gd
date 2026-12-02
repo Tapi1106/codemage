@@ -8,6 +8,7 @@ const LABELS := {
 	"move_up": ["Pohyb nahoru", "Move up"],
 	"move_down": ["Pohyb dolů", "Move down"],
 	"dash": ["Úskok", "Dash"],
+	"jump": ["Skok", "Jump"],
 	"interact": ["Interakce", "Interact"],
 	"hack": ["Hackování kouzla", "Hack spell"],
 	"cast_1": ["Kouzlo 1", "Spell 1"],

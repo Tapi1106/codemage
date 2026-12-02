@@ -11,6 +11,7 @@ const DEFAULT_BINDINGS := {
 	"move_up": [KEY_W, KEY_UP],
 	"move_down": [KEY_S, KEY_DOWN],
 	"dash": [KEY_SHIFT],
+	"jump": [KEY_SPACE],
 	"interact": [KEY_E, KEY_ENTER],
 	"hack": [KEY_F],
 	"open_editor": [KEY_TAB],
@@ -107,6 +108,8 @@ func key_caption(action: String) -> String:
 	if keys.is_empty():
 		return ""
 	var physical: int = keys[0]
+	if physical == KEY_SPACE:
+		return "Mezerník" if Loc.language == "cs" else "Space"
 	var layout := physical
 	if DisplayServer.get_name() != "headless":
 		layout = DisplayServer.keyboard_get_keycode_from_physical(physical)

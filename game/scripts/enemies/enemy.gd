@@ -281,6 +281,9 @@ func _strike() -> void:
 	Audio.play_sfx("swing", -4.0, randf_range(0.9, 1.15))
 	SpellEffects.slash(get_parent(), global_position + Vector3(0, 0.45, 0) + dir * 0.45, dir,
 		Color(str(config.get("slash", "#ffffff"))), 0.7 + float(config.get("scale", 1.0)) * 0.25)
+	if target is Player and target.is_jumping() and target.jump_height() >= Player.JUMP_CLEAR:
+		SpellEffects.float_text(get_parent(), target.global_position + Vector3(0, 1.6, 0), "Přeskočeno!" if Loc.language == "cs" else "Jumped!", Color("#9ef0ff"))
+		return
 	if to.length() <= float(config.range) * 1.5 and (to.length() < 0.3 or to.normalized().dot(dir) >= 0.8):
 		target.take_damage(config.damage, 0, self)
 

@@ -1006,3 +1006,8 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 
 ## D-157 – Kniha mých kouzel · přijato
 - Každé funkční uložené kouzlo se zapíše pod svým jménem do deníku (záložka Moje kouzla) a jde vrátit do libovolného slotu. Ukládá se v savu (`spellbook`).
+
+## D-158 – Skok na mezerníku · přijato
+- Na přání Daniela: mezerník = skok (akce `jump`, jde přemapovat). Výška ≈ 1,3 m, ve vzduchu ≈ 0,7 s, skočit jde jen ze země; při odrazu a dopadu se postavička zmáčkne, při dopadu zvíří prach.
+- Kouzla bosse letí nízko nad zemí (0,6 m); když je hráč ve vzduchu výš než 0,45 m, proletí pod ním („Přeskočeno!“, výsledek `jumped`) – platí i pro nabitý útok. Výpad nestvůry ve chvíli úderu skákajícího hráče mine. Zdi a voda mají kolize vysoké 2 m, takže je skokem nejde obejít.
+- Rozhodnuto bez Daniela – ke kontrole: výška a délka skoku, to, že skok přeskočí i nabitý útok.

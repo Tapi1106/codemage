@@ -167,6 +167,12 @@
         "text_en": "A camp wolf aims its pounce in the direction of your recent dodge. The golden strip shows its aim. An attacking skeleton briefly protects a wounded ally; look for a violet wave."
       },
       {
+        "heading_cs": "Skok",
+        "heading_en": "Jump",
+        "text_cs": "Mezerníkem vyskočíš. Ve vzduchu přeletí kouzla bosse i výpady nestvůr pod tebou – „Přeskočeno!“. Skočit jde jen ze země, takže skok načasuj, až je kouzlo blízko. Zdi a vodu skokem nepřeskočíš.",
+        "text_en": "Press Space to jump. In the air, boss spells and monster lunges pass beneath you – “Jumped!”. You can only jump from the ground, so time it when the spell is close. Walls and water can't be jumped over."
+      },
+      {
         "heading_cs": "Útok nestvůry",
         "heading_en": "Monster attacks",
         "text_cs": "Než nestvůra udeří, napřáhne se: zčervená a na zemi ukáže varovný pruh. Když z pruhu včas odejdeš, útok tě nezraní. Zásah kouzlem během nápřahu útok přeruší.",
@@ -175,8 +181,8 @@
       {
         "heading_cs": "Nabíjený útok bosse",
         "heading_en": "Boss charged attack",
-        "text_cs": "Při nabíjení boss vyryje do země obří runu, třese se, sílí a na zemi ukáže pruh, kam útok poletí. Můžeš kouzlo hacknout (F), utéct z pruhu, nebo těsně před výstřelem uskočit (Shift). Dobře načasovaný úskok nechá nabitý útok minout.",
-        "text_en": "While charging, the boss carves a giant rune into the ground, trembles, grows brighter and shows a strip where the attack will fly. You can hack the spell (F), leave the strip, or dodge (Shift) just before it fires. A well-timed dodge makes the charged attack miss."
+        "text_cs": "Při nabíjení boss vyryje do země obří runu, třese se, sílí a na zemi ukáže pruh, kam útok poletí. Můžeš kouzlo hacknout (F), utéct z pruhu, těsně před výstřelem uskočit (Shift), nebo ho přeskočit (mezerník). Dobře načasovaný úskok i skok nechá nabitý útok minout.",
+        "text_en": "While charging, the boss carves a giant rune into the ground, trembles, grows brighter and shows a strip where the attack will fly. You can hack the spell (F), leave the strip, dodge (Shift) just before it fires, or jump over it (Space). A well-timed dodge or jump makes the charged attack miss."
       }
     ]
   },

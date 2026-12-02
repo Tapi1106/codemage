@@ -324,6 +324,7 @@ func _on_projectile_resolved(p: BossProjectile, outcome: String) -> void:
 	match outcome:
 		"miss": announce.emit("Kouzlo minulo!", "info")
 		"dodged": announce.emit("Dokonalý úskok – nabitý útok tě minul!", "print")
+		"jumped": announce.emit("Přeskočil jsi kouzlo!", "print")
 
 
 ## Hráč kouzlo hackem odrazil (s.target = sesílatel) a zasáhlo bosse: plné poškození mimo štít + omráčení.

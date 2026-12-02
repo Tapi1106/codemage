@@ -193,6 +193,8 @@ func _physics_process(delta: float) -> void:
 		_returning = true
 		speed *= 1.6
 	var goal := _target_node.global_position + Vector3(0, 0.6 if _target_node == player else 1.4, 0)
+	if _target_node == player:
+		goal.y = 0.6     # D-158: kouzlo letí nízko nad zemí – skokem ho přeskočíš
 	if _returning and _windup > 0.0 and boss is Boss:
 		goal = boss.reflected_charge_goal()
 	if not def.meta.projectile.get("homing", true) and not _returning:
@@ -200,6 +202,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var to := goal - global_position
 	if to.length() < 0.45:
+		if _jumped_over(_target_node):
+			return
 		_land(_target_node)
 		return
 	global_position += to.normalized() * speed * delta
@@ -227,9 +231,22 @@ func _fly_straight(delta: float, goal: Vector3) -> void:
 		queue_free()
 		return
 	if Geometry3D.get_closest_point_to_segment(goal, global_position, next).distance_to(goal) < 0.55:
+		if _jumped_over(_target_node):
+			return
 		_land(_target_node)
 		return
 	global_position = next
+
+
+## D-158: hráč je ve vzduchu dost vysoko → kouzlo proletí pod ním a mine.
+func _jumped_over(node: Node3D) -> bool:
+	if node != player or not node is Player or not node.is_jumping() or node.jump_height() < Player.JUMP_CLEAR:
+		return false
+	SpellEffects.float_text(get_parent(), node.global_position + Vector3(0, 1.6, 0), "Přeskočeno!" if Loc.language == "cs" else "Jumped!", Color("#9ef0ff"))
+	_missed = true
+	remove_from_group("hackable")
+	resolved.emit(self, "jumped")
+	return true
 
 
 func _land(node: Node3D) -> void:

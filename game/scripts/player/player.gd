@@ -150,7 +150,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = world_dir.x * speed
 		velocity.z = world_dir.z * speed
-	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
+	var grounded := is_on_floor()
+	if grounded and velocity.y <= 0.0:
+		velocity.y = 0.0
+		if _airborne:
+			_land()
+	else:
+		velocity.y -= GRAVITY * delta
+	if Input.is_action_just_pressed("jump") and _stun_time <= 0.0:
+		jump()
 	move_and_slide()
 	if world != null and global_position.y < -2.0:
 		global_position = world.player_start + Vector3.UP * 0.05
@@ -185,6 +193,50 @@ func surface_under() -> String:
 	if not GridWorld.GROUND.has(g):
 		return "grass"
 	return SURFACES.get(GridWorld.GROUND[g][0], "grass")
+
+
+# ---------------------------------------------------------------- skok (D-158)
+const GRAVITY := 20.0
+const JUMP_VELOCITY := 7.2       ## výška skoku ≈ 1,3 m, ve vzduchu ≈ 0,7 s
+const JUMP_CLEAR := 0.45         ## od této výšky nad zemí přeletí kouzlo bosse pod hráčem
+var _airborne := false
+var _sprite_base := Vector3.ZERO
+
+
+## Skok (mezerník): jen ze země. Ve vzduchu přeskočíš kouzla bosse a nízké střely nestvůr.
+func jump() -> bool:
+	if is_dead or _airborne or not (is_on_floor() or global_position.y <= 0.08):
+		return false
+	velocity.y = JUMP_VELOCITY
+	_airborne = true
+	Audio.play_sfx("swing", -10.0, 1.4)
+	_squash(Vector3(0.85, 1.18, 1.0), 0.08, 0.2)
+	return true
+
+
+func _squash(k: Vector3, t_in: float, t_out: float) -> void:
+	if sprite == null:
+		return
+	if _sprite_base == Vector3.ZERO:
+		_sprite_base = sprite.scale
+	var tw := create_tween()
+	tw.tween_property(sprite, "scale", _sprite_base * k, t_in)
+	tw.tween_property(sprite, "scale", _sprite_base, t_out)
+
+
+func is_jumping() -> bool:
+	return _airborne
+
+
+## Výška nad zemí (pro kouzla, která mají přeletět pod hráčem).
+func jump_height() -> float:
+	return maxf(0.0, global_position.y)
+
+
+func _land() -> void:
+	_airborne = false
+	Fx.burst(get_parent(), global_position + Vector3(0, 0.05, 0), 0, 10)
+	_squash(Vector3(1.15, 0.85, 1.0), 0.06, 0.14)
 
 
 func start_dash(world_dir: Vector3) -> void:

@@ -310,3 +310,4 @@
 - D-143–D-148 (Claude): dokončení seznamu „drsnější souboje, výbava, mapa, výuka“ po ChatGPT. Porouchaný zvon, most a golem; runa při nabíjení a dokonalý úskok; zvuk a tvar 16 reakcí; noc se světluškou a prozrazujícím světlem; ochoz s návodem k Hydře v ruinách Bažiny; Event::PreciseHit. Nový test test_world_lessons.gd 6/6, cpplite testy prošly.
 
 - D-149–D-157 (Claude): výuka srozumitelněji a zábavněji – minilekce před novým pojmem (25 lekcí), 1. nápověda se zvýrazněným řádkem, lehčí 1. region se zlatými okénky a opakovacím úkolem, scénky výsledků v 1.–2. regionu, lidské rady a nabídka krokování po neúspěchu, odznaky, kódový souboj, opakování ×2 na nástěnce, Kniha mých kouzel. Nový test test_teaching.gd.
+- D-158 (Claude): skok na mezerníku, přeskočení kouzel bosse a výpadů nestvůr, nápověda v HUD a příručce, test_jump.gd.
