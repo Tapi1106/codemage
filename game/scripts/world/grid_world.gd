@@ -35,7 +35,7 @@ const OBJECTS := {
 ## podklad pod objekty a postavami
 const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
-	"o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
@@ -45,7 +45,8 @@ const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3)
 	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
-const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded"}
+const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded"}
+const CAMP_OBJECTIVES := {"\uE160": "ritual", "\uE161": "alarm"}
 const Bestiary = preload("res://scripts/systems/bestiary.gd")
 
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
@@ -359,7 +360,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		var parts: PackedStringArray = str(NPCS[ch]).split("|")
 		npcs.append({"sprite": parts[0], "type": parts[1] if parts.size() > 1 else "", "pos": center})
 	elif CHESTS.has(ch):
-		chests.append({"kind": CHESTS[ch], "pos": center})
+		chests.append({"kind": CHESTS[ch], "pos": center, "objective": CAMP_OBJECTIVES.get(ch, "")})
 	elif ch == "P":
 		portals.append(center)
 	elif ch == "!":

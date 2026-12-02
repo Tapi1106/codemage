@@ -267,25 +267,43 @@ func test_monster_loot_waits_and_magnetically_collects() -> void:
 	assert_eq(GameState.inventory.size(), initial_items + 1)
 
 
-func test_guarded_forest_chest_requires_clearing_monsters() -> void:
+func test_guarded_forest_ritual_requires_code_and_clearing_monsters() -> void:
 	var game := preload("res://scenes/main/forest.tscn").instantiate()
 	add_child_autofree(game)
 	await wait_physics_frames(2)
-	var chest: Chest
-	for node in get_tree().get_nodes_in_group("chests"):
-		if node.kind == "guarded":
-			chest = node
-			break
-	assert_not_null(chest)
-	if chest == null:
-		return
+	var chest: Chest = get_tree().get_nodes_in_group("chests").filter(func(c): return c.objective == "ritual")[0]
 	assert_null(chest.open_now(game))
-	for enemy in game.enemies:
-		if enemy._home.distance_squared_to(chest.global_position) <= 25.0:
-			enemy.take_hit(1000, 0, game.player)
+	chest.interact(game)
+	assert_true(game.quest_editor.visible)
+	assert_false(game.quest_editor.turn_in())
+	game.quest_editor.code_panel.set_code("int ritual(int a, int b, int c) { return a + b + c - 10; }")
+	assert_true(game.quest_editor.turn_in())
+	assert_false(chest.is_open)
+	_clear_camp(game, chest)
 	assert_not_null(chest.open_now(game))
 	assert_true(chest._guarded_key in GameState.flags)
 	assert_null(chest.open_now(game))
+
+
+func test_camp_alarm_calls_reinforcements_before_chest_opens() -> void:
+	var game := preload("res://scenes/main/forest.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_physics_frames(2)
+	var chest: Chest = get_tree().get_nodes_in_group("chests").filter(func(c): return c.objective == "alarm")[0]
+	_clear_camp(game, chest)
+	chest.interact(game)
+	assert_false(chest.is_open)
+	assert_true(chest._guards_alive())
+	assert_null(chest.open_now(game))
+	_clear_camp(game, chest)
+	chest.interact(game)
+	assert_true(chest.is_open)
+
+
+func _clear_camp(game: Node, chest: Chest) -> void:
+	for enemy in game.enemies:
+		if enemy._home.distance_squared_to(chest.global_position) <= 25.0:
+			enemy.take_hit(1000, 0, game.player)
 
 
 func test_equipment_styles_survive_save_round_trip() -> void:

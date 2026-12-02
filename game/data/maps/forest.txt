@@ -37,7 +37,7 @@ TddYTTddkdAdddddCddd.dddTk=YddAT..dd=d.YdT,,AkYYddYkYYkTkYkd,,rd~~~dd.dddddddddd
 YYYdAkTAYdYddfdddfdd.dddd=dYYTdk..dd=d.TTkAkYYYAYARYdddAdTYd,,dd~~~dd.dddddddddddRYYYddkdddddd.A.AdYAYA,,,dddd*,d.ddddYAYYYTkkYY
 kkYTTdTdddTddddddddd.ddYd=ddddA...dd=d.T.YY,Y,YkdYYTYYdYYdYd,,d~~~~Rd.dddddddddddddkAdYAddddddYT.YdTTAdY,,,ddd,,d.dddddddT.YdkYY
 dTTAYAddddTdddzdddkkk===k,YTYY..dd=d.YrTYYkAYAAkTYTkYdTYRk,,,~~~~dd..ddddddddddddYAYddddddd.TYTYYYdTYT,T,Y,,rdd..dddddd..drdYY
-dYdkdYddddYdtdd¤ddtd====Y=,YTYYdY..d=d...ddd**,dddk.YdkdYT.dT,,~~~~dd.......ddddddddd......YT.YTTkTkY.dddYYY,,ddd...dddd...dddYY
+dYdkdYddddYdtddddtd====Y=,YTYYdY..d=d...ddd**,dddk.YdkdYT.dT,,~~~~dd.......ddddddddd......YT.YTTkTkY.dddYYY,,ddd...dddd...dddYY
 dddkd....ATdddddd=kY==kkA,TYdYY..kkd....ddddddd...kYTddTTTT,,~~~~ddv........r..........YYY.AAA.TY.T.k.TAAYAdddd........dddd,YY
 YY.Y....dYdddddd=======Y,Y,,,,YYYAA==k..r.ddddddd....TkTYk.Tdd,,~~ddrddddddddddddddddddddYkTYkYYYTkdTdA.T..TYk........dddddd,,YY
 k.Rk.ddddTYdddd==dd=kTTTYTrd,,*Tbbk==d......rdd.....TYkTTAkdAddd~~ddddddddddddddddddd,,,,,T,YYdT.TTYAdYYT.TY.....ddvdddddd,,,,YY
@@ -81,7 +81,7 @@ AYTTYTYTTA,Y,,,,TY,TYY,Td~~~B~B~d$ddYYAdddRdddddYYYYdddd=CdddY==YYTAd,,,dY,AYYTY
 TATT,Y,TYYddd,,,,,YYAYYTdd~~B~~ddTdkTAdYdTkAdAYddd.Addfd=df==kkddYYTd,,ddYTTkTkYYTT.ddd,,,T,ATTYkYTdYd==dddgddddAYAkTYd,,,AATTYY
 ,,,,,,dddddddd,,,YkTY,ddddddBdddddddddTTdYYTAYYdYTk.dddd====dTTTdYTdd,,vdYd,YYT..Tk.ddAY,,dYYYY.TYddYTY=====ddddYTAAdkk,YTYdYdYY
 ,,,,,,ddddddd,,,,,,YT,Ykdddd=dddddddddYkYATkYkTdYdY.ddd=dddYdAdkTTd,,ddAY,AdAYA.Y.dRATYkdYYTTYdYTYdYTd=ddYTY=YYdTAkAk,YYdddYYY
-,,,b,,,,,,,,,,,,,,AYYTTdddddd....dddddTYTYAdATAYd...dtdd¤ddtdddkYYTYd,,dddTYdAY.TT...dkkYTA,TdYAYYATTTdAd=dTkT=Y.YdYkY,gTYkdAdYY
+,,,b,,,,,,,,,,,,,,AYYTTdddddd....dddddTYTYAdATAYd...dtddddtdddkYYTYd,,dddTYdAY.TT...dkkYTA,TdYAYYATTTdAd=dTkT=Y.YdYkY,gTYkdAdYY
 ,,,,,,R,,,,,,,,,r,kTTTTTddddddd...dddRYYYTTYdTkd....ddd=dddYdddAYYk,,,T,YYYk.rTA...dkY,,T,TdAAYdYdddTkYbYYYk=..dYTYAYYTkYYTTYY
 ,,,,,,,,,,,,,,,,,,YYYYTYkdrddddd...ddddTYTTTYT......dddd=dddd..d.TYYTd,,ATYddd.Tkdd...TAYYYYYTddTY.AYAYY.TYYAT.A.TTYYdkTTdAkTYYY
 dRdRdddddddddddddTYTTA,TTkkTY,ddd.....R.Tk.YTkYT....dddd=dddd.YYAkkTrd,,,kATTk.YkddA..dYYdAdYAkdkdTddYTdY.A.kT.ddddTdTdT.TTYYdYY

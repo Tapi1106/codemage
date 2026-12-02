@@ -878,3 +878,8 @@ PLAN §3 přepsán.
 
 - Změněny táborové varianty. Vlk zamkne směr výpadu podle nedávného úskoku, kostlivec při úderu na 2 s sesílá ochranu na nejvíc zraněného souseda. Golem při nápřahu dostává 1,5× poškození z přímého kouzla a při dorážce může pustit vzácnou Runovou hůlku.
 - Za každou variantu golema hra povolí jednu sebranou trofej podle uloženého příznaku. Příručka popisuje barvy varování a přesný způsob získání hůlky.
+
+## D-131 – Rituál a poplašný zvon v táborech · přijato
+
+- Jeden tábor v každé z dvanácti oblastí dostal krátkou výpočetní hádanku. Dovolí více kódových řešení a vyžaduje i porážku stráží. V druhém táboře se po kontaktu se zvonem objeví dva další strážci.
+- Souřadnice truhel a uložené příznaky jejich otevření zůstávají stabilní. Původní tábory s běžnou střeženou truhlou nemají další úkol.

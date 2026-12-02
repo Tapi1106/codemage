@@ -117,7 +117,7 @@ func _ready() -> void:
 		npc.position = n.pos
 		root3d.add_child(npc)
 	for c in world.chests:
-		spawn_chest(c.kind, c.pos)
+		spawn_chest(c.kind, c.pos, c.get("objective", ""))
 	for it in world.interactables:
 		var ip := InteractPoint.new()
 		ip.kind = it.kind
@@ -524,9 +524,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		pause_menu.open()
 
 
-func spawn_chest(kind: String, pos: Vector3) -> Chest:
+func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:
 	var c := Chest.new()
 	c.kind = kind
+	c.objective = objective
 	c.position = pos
 	root3d.add_child(c)
 	return c

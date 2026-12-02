@@ -17,12 +17,20 @@ const LOCKS := {
 		"template": "int unlock(int a, int b, int c) {\n    return 0;\n}\n",
 		"tests": [{"args": [3, 6, 9], "expect": 6}, {"args": [1, 2, 4], "expect": 2}, {"args": [10, 10, 11], "expect": 10}]},
 }
+const RITUAL := {"entry": "ritual", "phase": 1,
+	"desc_cs": "Tři krystaly dodávají rituálu energii. Vrať celkový příkon a + b + c snížený o 10. Stráže zůstanou v táboře i po vypnutí.",
+	"desc_en": "Three crystals power the ritual. Return their combined input a + b + c reduced by 10. The guards remain even after the ritual is disabled.",
+	"template": "int ritual(int a, int b, int c) {\n    return a + b + c;\n}\n",
+	"tests": [{"args": [8, 2, 0], "expect": 0}, {"args": [12, 4, 3], "expect": 9}, {"args": [10, 4, 2], "expect": 6, "visible": false}]}
 const SOURCES := {"guarded": "chest_guarded", "wood": "chest_wood", "iron": "chest_iron", "gold": "chest_gold", "cursed": "chest_cursed", "boss": "boss_chest"}
 const GLOW := {"common": Color("#8a86a3"), "uncommon": Color("#5aa346"), "rare": Color("#3a8fd6"),
 	"epic": Color("#a95bd1"), "legendary": Color("#f7a33b"), "mythic": Color("#c2353f")}
 
 @export var kind := "wood"
 var is_open := false
+var objective := ""
+var _objective_done := false
+var _camp_marker: Label3D
 var _model: Node3D
 var _guarded_key := ""
 
@@ -35,10 +43,30 @@ func _ready() -> void:
 		is_open = _guarded_key in GameState.flags
 	_model = Visual.model("chest_" + _model_kind() + ("_open" if is_open else ""))
 	add_child(_model)
+	if not objective.is_empty() and not is_open:
+		_camp_marker = Label3D.new()
+		_camp_marker.position.y = 1.4
+		_camp_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_camp_marker.font_size = 34
+		_camp_marker.outline_size = 8
+		_camp_marker.pixel_size = 0.008
+		_camp_marker.visibility_range_end = 17.0
+		_camp_marker.text = _objective_name()
+		add_child(_camp_marker)
+
+
+func _objective_name() -> String:
+	if Loc.language == "cs":
+		return "Rituál" if objective == "ritual" else "Poplašný zvon"
+	return "Ritual" if objective == "ritual" else "Alarm bell"
 
 
 func prompt() -> String:
-	return "" if is_open else Loc.t("ui.interact_open")
+	if is_open:
+		return ""
+	if not objective.is_empty() and not _objective_done:
+		return "[%s] %s" % [Controls.key_caption("interact"), _objective_name()]
+	return Loc.t("ui.interact_open")
 
 
 func _model_kind() -> String:
@@ -57,8 +85,22 @@ func _guards_alive() -> bool:
 func interact(game: Node) -> void:
 	if is_open:
 		return
+	if not _objective_done and objective == "ritual":
+		game.quest_editor.on_solved = func():
+			_complete_objective()
+			open_now(game)
+		game.quest_editor.open_function(_objective_name(), Loc.pick(RITUAL, "desc"), RITUAL, RITUAL.template)
+		return
 	if _guards_alive():
 		game.hud.log_message("Truhlu ještě střeží nestvůry." if Loc.language == "cs" else "Monsters are still guarding this chest.", "warning")
+		return
+	if not _objective_done and objective == "alarm":
+		_complete_objective()
+		Audio.play_sfx("charge")
+		var cs := Loc.language == "cs"
+		game.hud.log_message("Zvon přivolal posily. Odraz je a pak otevři truhlu." if cs else "The bell called reinforcements. Defeat them to open the chest.", "warning")
+		for offset in [Vector3.LEFT, Vector3.RIGHT]:
+			game.spawn_enemy("bandit", global_position + offset * 2.0)
 		return
 	if LOCKS.has(kind):
 		var lock: Dictionary = LOCKS[kind]
@@ -68,9 +110,16 @@ func interact(game: Node) -> void:
 		open_now(game)
 
 
+func _complete_objective() -> void:
+	_objective_done = true
+	if is_instance_valid(_camp_marker):
+		_camp_marker.hide()
+	SpellEffects.shockwave(get_parent(), global_position, 2.0, Color("#b587dc"))
+
+
 ## Otevře bednu a vylosuje loot (seedovaný RNG, pity). Vrací předmět.
 func open_now(game: Node) -> ItemData:
-	if is_open or _guards_alive():
+	if is_open or _guards_alive() or (not objective.is_empty() and not _objective_done):
 		return null
 	is_open = true
 	_model.queue_free()

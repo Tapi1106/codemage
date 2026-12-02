@@ -76,8 +76,8 @@ A..TAkTTmkmmmmddmmmmmmmmddddddmrmmmmmmmmddmmmmmm=mmmmmmm====mmmmmddddmmmmmmm=Cm=
 m.kkTATmmkmmmddmmmmmmmmmddddddmmmmmmmmmmddTkmmmm=Cmmmd===ddddddddddddmmmmmfm=mf=mmdkAAddddddddddddddddddmmmmmmmmm....=k.kmmmddAA
 AT.ATkkAAmmmddmmmm.mmmmmmddkAAdmmmrmmmmmddmkmmfm==f====ddddddddddddddmmmmmmm=mm=mddkAAdddLdddddddddddddddddmrmmmmmm..=..AmmmmmAA
 Am..mmAdkddddmUm..r..rmmmdkTAdAmmmmmmmmmddkTmmmm==mmmmmmmmmmmddddddmmmmmmmm===mddkTddddddddddrdmmmmmdddddddddmmmmmmkATmmmmmmAA
-AAmAkAmkkddmmmm.......mmmdAAkAkmmmmmmmmmdTmkmmm==mmmmmmmmmmmmLmmmmmmmmmtmm¤mmtmmmAmdddddddddddmmmmmmmmdbbdddddddddm=AAkAm...AA
-mTkAk.Akmmmmmm........mmmddkdkTmmmmmmmmmddAmmtmm¤mmtm.r...mmmmmmmmmmmmddmmm=mmmmmAAkmmmmmddddmmmmmmmmmmdddrdddddddd=ddmmm...AA
+AAmAkAmkkddmmmm.......mmmdAAkAkmmmmmmmmmdTmkmmm==mmmmmmmmmmmmLmmmmmmmmmtmmmmtmmmAmdddddddddddmmmmmmmmdbbdddddddddm=AAkAm...AA
+mTkAk.Akmmmmmm........mmmddkdkTmmmmmmmmmddAmmtmmmmtm.r...mmmmmmmmmmmmddmmm=mmmmmAAkmmmmmddddmmmmmmmmmmdddrdddddddd=ddmmm...AA
 mmmm...mmmmmm.r...m....mmdAdAdAmmLmmmmmmdddmmmm=mmm..r....mmmmmmmmmmddmmmm=mmmmmAAkkmmmmmmdddmmmmmmLmmmmdddddddcccccccccm.*mAA
 mmmm...mmmmm.....mmm..rmmddkkkkmmmmmmmmmdddmmmmm=mmmm.......*mmmmmmmmmddmmmm=mmmmrkAAmAmmmmmdddmmmmmmmmmmmdddddddcccccccccm..mAA
 mmm....mmmmm..........mmmkTAdAkmmLmmmbmmdddmmmmm=mmmm.......mmmmmmmmmmdddddmmmmmmkTkAkkAmmmmdddmmmmmmmmmAkATdddrdccXcccXccm..mAA

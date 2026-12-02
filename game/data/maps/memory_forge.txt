@@ -45,7 +45,7 @@ ____ccccccce,,=__rX________=_,,,,____=____==________________C_======,ccccccc,___
 _____Rccccc,,,=____X_______=___Rr_w__=%____==____________f___f=_.__,,ccc_ccc,__.=..._R,cc____eeRcccccc,,_YY...._,,cc___X______RR
 ______cccc____=____._______=___,,_w_e=______=_______________===_.__,,ccc_ccc,__.=..._,,cc___$____cccccr,kkY...._eecc__________RR
 X_____cccc____=____________=___,,____=______=======_______==__.__,,cc___cc,__.=..._,,cc_______cccccc,,YYk....__,cc__________RR
-_____ccccc____=____________=_,,,,____=_______==___==____t__¤__t_.__,rcc___ccY,Y.=..._,,cc_______cccccc,,_k.....__,,cjccc______RR
+_____ccccc____=____________=_,,,,____=_______==___==____t____t_.__,rcc___ccY,Y.=..._,,cc_______cccccc,,_k.....__,,cjccc______RR
 _____ccccc____=_______,,,,,=,,,,,,,,,,,ccccc_______==R___________,cX_____c,YY_=R.__,,ccc____cccccccc,r_k...X.__,,,ccccccc___RR
 ____ccccc,__n_=_n__,,,,,Rccccc,,,*,,,,,,,cccccccc___=_____________,,cc_____ck,Y_=____,,ccccccccccccccc,,__......___,,,,,,cccccRR
 ___ccccc,,____=____,,ccccccccccc,,,,_,,,,,,,ccccccc_========______,cc_______kc,_=_R_,,,ccccccccccccccc,,_Y..*..._______,,,,,ccRR
@@ -56,7 +56,7 @@ ccccc,,,,,,,,ccXc__________=___cc,_____________,,,ccc___cccc,,,,,,cc_________cc,
 cccckXYkY,,,,cccc__________=___Rc*_____________,,,ccc___ccRc,X,,,,cc_________cc,=,,,,,,,,,,,,ccccccccc,,__......Y.__f___f_____RR
 ccckc,,Y,,,,,ccccc_______R_=___cc,,kY___________,*ccc____ccc,,,,,,cc_________cc,=,,,,,,,,,,,,ccccccccc,,___....k.Y____________RR
 ccccYkYk,,,,,,cccc_R_______=___cc,,k_R__________,,Rcc____ccccc,,cccc________cc,,=,,,,,,,,,,,,,cccrc_ccr,,__.....k.___z______RR
-ccccc,,,,,,,R,cccccc_R_____=__ccc,,,,,,R,__X____,,ccc_____ccXccccccc_______cc,,,=____,jj,,,,,,ccc____cjjj__R......_t__¤__t___XRR
+ccccc,,,,,,,R,cccccc_R_____=__ccc,,,,,,R,__X____,,ccc_____ccXccccccc_______cc,,,=____,jj,,,,,,ccc____cjjj__R......_t____t___XRR
 __ccc,,,,_,X,,cccccrcccccccccccccc,,,,,,,,______,,cc_________cccrccccccccccc,,,_=______,,,,X,,cc______cc,_____....__________RR
 __ccc,,,___,,,cccccccccccccccccccccRRcc,,,___X__*rcc_______________cccccccc,R,__=__________,,,cc_______c,,______..____________RR
 ___cc,,,____,,,cccccccXccXcccXcccccccccc,,______,,cc________________ccc,,,,*,___=__YYk______,,cc_______c,,_______.____=_______RR

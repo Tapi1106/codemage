@@ -194,3 +194,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-129:** neúspěšný viditelný test úkolu ukáže očekávaný výsledek, skutečný výsledek a odkaz pro krokování se stejným vstupem už v prvním regionu.
 
 - **D-130:** táboroví vlci předvídají poslední úskok, kostlivci chrání raněného spojence a golemové při nápřahu odhalují jádro. Zásah jádra může odemknout cílenou kořist. V příručce přibyl Bestiář.
+
+- **D-131:** 24 tábory mají dva různé cíle, rituál řešený v editoru nebo poplašný zvon s posilami. Výsledky drží stejné uložené identifikátory truhel jako ve verzi 0.1.16.

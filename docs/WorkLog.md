@@ -271,3 +271,5 @@
 - D-129: v knize úkolu lze přehrát neúspěšný viditelný test se stejnými argumenty. Přidán regresní test druhého viditelného případu i odmítnutí skrytého případu v Regionu 1.
 
 - D-130: rozdílné taktiky tří rodin, cílená kořist z jádra golema a Bestiář v příručce. Cílené GUT 16/16 a 676 kontrol.
+
+- D-131: mapy se dvěma cíli pro nové tábory. Ověřeno otevření rituální truhly po úkolu a porážce stráží, posily po zvonu a dosažitelnost map.
