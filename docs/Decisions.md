@@ -924,3 +924,7 @@ PLAN §3 přepsán.
 
 - Herní API má Event::ShieldBlock a Mage::recoverMana(int). Akce je ve hře dostupná pouze z prstenu a jen když aktivní štít skutečně pohltil poškození. Maximálně obnoví 4 many za 2 s na hráče. Dva prsteny se nesčítají a nelze překročit maximum many.
 - Exportovaná hlavička popisuje volání výpisem. Nová funkce patří hernímu API, samotná syntaxe C++ ani běžný režim interpretu se nemění.
+
+## D-141 – Rozložení střelnice · přijato
+
+- Nastavení má širší popisky a srovnání kreslí vodorovné dráhy střel. Cíle, zásahy a rozdíly v elementech zůstávají viditelné při 1280 × 720.

@@ -10,15 +10,17 @@ class RangeLane extends Control:
 	var paths: Array = []
 
 	func _draw() -> void:
-		var origin := Vector2(size.x * 0.5, size.y - 7.0)
-		var unit := (size.y - 14.0) / 20.0
-		draw_line(origin, origin - Vector2(0, 20 * unit), Color("#5d567b"), 2.0)
+		var origin := Vector2(12.0, size.y * 0.5)
+		var unit := (size.x - 24.0) / 20.0
+		draw_line(origin, origin + Vector2(20.0 * unit, 0), Color("#5d567b"), 2.0)
 		for p in paths:
 			var end: Vector2 = p.end
+			var finish := origin + Vector2(end.y, end.x * 0.3) * unit
+			finish = finish.clamp(Vector2(2.0, 3.0), size - Vector2(2.0, 3.0))
 			var color: Color = Skills.element_color(p.element)
-			draw_line(origin, origin + Vector2(end.x, -end.y) * unit, color, 3.0 if p.hit else 1.0, true)
+			draw_line(origin, finish, color, 3.0 if p.hit else 1.0, true)
 		draw_circle(origin, 4.0, Color("#f0ca78"))
-		draw_arc(origin - Vector2(0, distance * unit), 6.0, 0.0, TAU, 14, Color.WHITE, 2.0, true)
+		draw_arc(origin + Vector2(distance * unit, 0), 6.0, 0.0, TAU, 14, Color.WHITE, 2.0, true)
 
 
 var _distance: SpinBox
@@ -35,6 +37,8 @@ func _init() -> void:
 	super("Kouzelnická střelnice" if cs else "Spell practice range", "book", Vector2(780, 470))
 	pauses = false
 	var settings := HFlowContainer.new()
+	settings.add_theme_constant_override("h_separation", 14)
+	settings.add_theme_constant_override("v_separation", 10)
 	body.add_child(settings)
 	_distance = _setting(settings, "Vzdálenost (m)" if cs else "Distance (m)", 1, 20, 6)
 	_resistance = _setting(settings, "Odolnost (%)" if cs else "Resistance (%)", 0, 100, 0)
@@ -56,9 +60,12 @@ func _init() -> void:
 
 func _setting(parent: Container, caption: String, low: int, high: int, initial: int) -> SpinBox:
 	var field := VBoxContainer.new()
+	field.custom_minimum_size.x = 170.0
 	parent.add_child(field)
 	field.add_child(label(caption, 18))
 	var input := SpinBox.new()
+	input.custom_minimum_size.x = 120.0
+	input.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	input.min_value = low
 	input.max_value = high
 	input.set_value_no_signal(initial)

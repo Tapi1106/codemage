@@ -187,7 +187,7 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 ## Rozšíření výuky, boje a divočiny
 
 - **D-127:** začátek rozšíření. Po pádu hráče se zobrazí poslední tři důležité bojové události. Nabíjení v režimu Výkon zachovává varování. Diagnostika ve společném editoru má rozbalitelné původní hlášky.
-- **Další kroky:** výukové scénáře a střelnice, taktiky rodin a rozšíření nabíjených útoků, vlastnosti výstroje a cílené trofeje, různé cíle táborů a interaktivní průzkum.
+- Následující body zachycují jednotlivé části rozšíření pro playtest 0.1.17.
 
 - **D-128:** Žhavá, Zatměná a Korunní hůlka mají odlišné schopnosti. Inventář zobrazuje jejich pravidla. Cílené testy kouzel prošly 38/38.
 
@@ -214,3 +214,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-139:** Adin cvičný golem u vstupu do lesa má tři lekce a tři nápovědy na každou. Průchod v nočních ruinách se po aktivaci runy fyzicky otevře a schránka čeká na druhé straně.
 
 - **D-140:** prsten lze naprogramovat na událost zachycení zásahu štítem. Obnoví nejvýš 4 many jednou za 2 s. Příručka popisuje novou výuku, výbavu a průzkum.
+
+- **D-141:** sjednocený grafický průchod novými lekcemi, střelnicí a ledovým přechodem. Popisky střelnice jsou čitelné při 1280 × 720 a obě dráhy jsou vykreslené vedle výpočtů.
