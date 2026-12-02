@@ -91,6 +91,14 @@ func color() -> Color:
 	return Color(str(info().color))
 
 
+func code_flags() -> Dictionary:
+	var flags := GameState.feature_flags()
+	if slot == "ring":
+		flags.api = flags.api.duplicate()
+		flags.api.append("Mage.recoverMana")
+	return flags
+
+
 ## Zkompiluje kód s fází jazyka hráče. Kód přes limit příkazů je neplatný (nejde obejít – počítá se z AST).
 func compile() -> bool:
 	compiled_ok = false
@@ -98,7 +106,7 @@ func compile() -> bool:
 	diagnostics = []
 	if slot == "wand" or code.strip_edges() == "":
 		return false
-	var r: Dictionary = runtime.compile(code, GameState.feature_flags(), GameState.language)
+	var r: Dictionary = runtime.compile(code, code_flags(), GameState.language)
 	diagnostics = r.diagnostics
 	statements = runtime.count_statements("")
 	if not r.ok:

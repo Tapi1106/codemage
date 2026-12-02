@@ -16,6 +16,7 @@ const API_HEADER := """// codemage_api.hpp – náhrada herního API CodeMage pr
 #include <string>
 
 enum class Element { Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow };
+enum class Event { LowHp, EnemyKilled, ManaEmpty, Hit, Cast, Dash, LevelUp, ShieldBlock };
 
 inline const char* elementName(Element e) {
     switch (e) {
@@ -87,6 +88,7 @@ struct Mage {
     void dash(Vec2 dir) { std::cout << "dash " << dir << "\\n"; }
     int hp() const { return 100; }
     int maxHp() const { return 100; }
+    void recoverMana(int amount) { std::cout << "recoverMana " << amount << "\\n"; }
     int mana() const { return 100; }
     int maxMana() const { return 100; }
     Vec2 pos() const { return {0, 0}; }

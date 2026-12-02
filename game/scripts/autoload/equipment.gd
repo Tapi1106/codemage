@@ -5,7 +5,7 @@ extends Node
 signal changed
 signal message(text: String, kind: String)
 
-enum RingEvent { LOW_HP, ENEMY_KILLED, MANA_EMPTY, HIT, CAST, DASH, LEVEL_UP }
+enum RingEvent { LOW_HP, ENEMY_KILLED, MANA_EMPTY, HIT, CAST, DASH, LEVEL_UP, SHIELD_BLOCK }
 
 const EQUIP_SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring1", "ring2", "wand"]
 const TICK_INTERVAL := 0.25
@@ -107,6 +107,7 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 		return {}
 	_active_hooks[equip_slot] = true
 	var host := SpellHost.new(player)
+	host.accepts_guard_recovery = equip_slot.begins_with("ring") and not args.is_empty() and args[0] == RingEvent.SHIELD_BLOCK
 	it.runtime.set_host(host.call_api)
 	var r: Dictionary = it.runtime.run(it.entry(), args, {"max_steps": it.max_steps(), "seed": Time.get_ticks_msec()})
 	if not r.ok:
@@ -132,6 +133,7 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 	for line in host.output:
 		message.emit(line, "print")
 	_active_hooks.erase(equip_slot)
+	r.guard_recovery = host.guard_recovery
 	return r
 
 
@@ -190,10 +192,14 @@ func on_dash(player: Node3D) -> void:
 	fire_event(RingEvent.DASH, player)
 
 
-## Prsteny (onEvent). event = pořadí enumu Event (LowHp, EnemyKilled, ManaEmpty, Hit, Cast, Dash, LevelUp).
+## Prsteny (onEvent) přijímají stejné pořadí hodnot jako Event v interpretu.
 func fire_event(event: int, player: Node3D) -> void:
+	var refund := 0
 	for s in ["ring1", "ring2"]:
-		call_hook(s, [event, Entities.id_of(player)], player)
+		var result := call_hook(s, [event, Entities.id_of(player)], player)
+		refund = maxi(refund, int(result.get("guard_recovery", 0)))
+	if refund > 0:
+		player.recover_guard_mana(refund)
 
 
 func to_dict() -> Dictionary:

@@ -19,6 +19,7 @@ var magic := 0.0
 var action_multiplier := 1.0     ## násobek síly akcí aktuálního kouzla (typ × magie)
 var current_cast_id := 0
 var shield_points := 0
+var _guard_recovery_cd := 0.0
 var _shield_time := 0.0
 var _stun_time := 0.0
 var _invuln := 0.0
@@ -278,6 +279,7 @@ func apply_stats(s: Dictionary) -> void:
 func _tick_stats(delta: float) -> void:
 	_stun_time = maxf(0.0, _stun_time - delta)
 	_invuln = maxf(0.0, _invuln - delta)
+	_guard_recovery_cd = maxf(0.0, _guard_recovery_cd - delta)
 	var before := int(mana)
 	mana = minf(float(max_mana), mana + mana_regen * delta)
 	if _shield_time > 0.0:
@@ -330,6 +332,14 @@ func add_shield(strength: int, seconds: float) -> void:
 	stats_changed.emit()
 
 
+func recover_guard_mana(amount: int) -> void:
+	if _guard_recovery_cd > 0.0 or mana >= float(max_mana):
+		return
+	mana = minf(float(max_mana), mana + mini(amount, 4))
+	_guard_recovery_cd = 2.0
+	stats_changed.emit()
+
+
 func can_take_damage() -> bool:
 	return not is_dead and _invuln <= 0.0
 
@@ -361,6 +371,8 @@ func take_damage(amount: int, element: int, source: Node) -> int:
 	else:
 		if lost > 0 or absorbed > 0:
 			Equipment.fire_event(Equipment.RingEvent.HIT, self)
+		if absorbed > 0:
+			Equipment.fire_event(Equipment.RingEvent.SHIELD_BLOCK, self)
 		if dmg > 0:
 			play_action("hit")
 	return dmg

@@ -190,6 +190,29 @@ func test_ring_observes_dash_and_a_hit_absorbed_by_shield() -> void:
 	Equipment.message.disconnect(collect)
 
 
+func test_guard_mana_is_capped_and_only_refunded_by_blocking() -> void:
+	var game := await _player_scene()
+	GameState.set_phase(2)
+	for slot in ["ring1", "ring2"]:
+		var ring := ItemData.create("ring", "rare", false)
+		ring.code = "void onEvent(Event e, Mage& me) { if (e == Event::ShieldBlock) me.recoverMana(99); }"
+		assert_true(ring.compile(), str(ring.diagnostics))
+		Equipment.equip(ring, slot)
+	var p: Player = game.player
+	p.mana = 25.0
+	p.take_damage(5, 0, null)
+	assert_eq(p.mana, 25.0)
+	p._invuln = 0.0
+	p.add_shield(20, 2.0)
+	p.take_damage(5, 0, null)
+	assert_eq(p.mana, 29.0, "dva prsteny se nesčítají")
+	p._invuln = 0.0
+	p.take_damage(5, 0, null)
+	assert_eq(p.mana, 29.0, "obnova má prodlevu")
+	var dry := SpellHost.new(p)
+	assert_true(dry.call_api("Mage.recoverMana", [0, 4]).has("_error"))
+
+
 # ---------------------------------------------------------------- questy, dialogy, lokalizace
 
 func test_localization_switch() -> void:

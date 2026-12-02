@@ -202,6 +202,15 @@ TEST_CASE("enemy weakness used as element") {
     CHECK(r.returnValue.asBool());
 }
 
+TEST_CASE("shield block can request mana through the equipment host") {
+    MockHost host;
+    runOk("void onEvent(Event e, Mage& me) { if (e == Event::ShieldBlock) me.recoverMana(3); }",
+          "onEvent", {Value::enumValue("Event", 7), mage()}, &host);
+    REQUIRE(host.calls.size() == 1);
+    CHECK(host.calls[0].fn == "Mage.recoverMana");
+    CHECK(host.calls[0].args[1].asInt() == 3);
+}
+
 TEST_CASE("Event enum is available") {
     CHECK(runOk("int onEvent(Event e) { if (e == Event::LowHp) return 1; return 0; }", "onEvent",
                 {Value::enumValue("Event", 0)})

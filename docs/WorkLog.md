@@ -289,3 +289,5 @@
 - D-138: cpplite na Windows prošlo 416 testů. Nová GDExtension na Windows přeložena a dva cílené testy krokovače uspěly.
 
 - D-139: tři lekce u Adina golema, krokování z výsledku a alternativní řešení, fyzické přechody v nočních ruinách. Samostatné testy výuky, světa a zámků prošly.
+
+- D-140: test-first ověřeno volání vybavení v cpplite. Cílené místní GUT po sloučení změn výuky, výbavy, světa a kouzel 59/59.

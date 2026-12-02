@@ -33,7 +33,7 @@ StandardApi installStandardApi(TypeTable& t) {
     {
         auto e = std::make_unique<EnumInfo>();
         e->name = "Event";
-        e->values = {"LowHp", "EnemyKilled", "ManaEmpty", "Hit", "Cast", "Dash", "LevelUp"};
+        e->values = {"LowHp", "EnemyKilled", "ManaEmpty", "Hit", "Cast", "Dash", "LevelUp", "ShieldBlock"};
         api.event = t.addEnum(std::move(e));
     }
 
@@ -120,6 +120,7 @@ StandardApi installStandardApi(TypeTable& t) {
         host("hp", t.intType(), {}, "Mage.hp"),
         host("maxHp", t.intType(), {}, "Mage.maxHp"),
         host("mana", t.intType(), {}, "Mage.mana"),
+        host("recoverMana", t.voidType(), {t.intType()}, "Mage.recoverMana"),
         host("maxMana", t.intType(), {}, "Mage.maxMana"),
         host("pos", api.vec2, {}, "Mage.pos"),
         host("facing", api.vec2, {}, "Mage.facing"),

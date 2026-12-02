@@ -18,6 +18,8 @@ var output: Array[String] = []
 var time := 0.0
 var familiar: Node3D
 var practice: Dictionary = {}
+var accepts_guard_recovery := false
+var guard_recovery := 0
 var dry := false               ## suchý běh (odhad typu/many v editoru) – bez živého světa
 
 
@@ -105,6 +107,11 @@ func call_api(fn: String, args: Array) -> Variant:
 		"level": return GameState.level
 		"Mage.hp": return caster.hp if is_instance_valid(caster) else 100
 		"Mage.maxHp": return caster.max_hp if is_instance_valid(caster) else 100
+		"Mage.recoverMana":
+			if not accepts_guard_recovery:
+				return {"_error": "Mana se takto vrací jen z prstenu při Event::ShieldBlock." if Loc.language == "cs" else "Only a ring can recover mana this way, during Event::ShieldBlock."}
+			guard_recovery = clampi(guard_recovery + clampi(int(args[1]), 0, 4), 0, 4)
+			return null
 		"Mage.mana": return int(practice.mana) if not practice.is_empty() else (int(caster.mana) if is_instance_valid(caster) else 100)
 		"Mage.maxMana": return caster.max_mana if is_instance_valid(caster) else 100
 		"Mage.pos": return to_vec2(caster.global_position) if is_instance_valid(caster) else Vector2.ZERO

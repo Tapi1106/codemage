@@ -230,7 +230,7 @@ func select(item: ItemData) -> void:
 	if item == null or item.slot == "wand":
 		return
 	_info.text = _describe(item) + "\n" + item.signature()
-	code_panel.flags = GameState.feature_flags()
+	code_panel.flags = item.code_flags()
 	code_panel.entry_function = item.entry()
 	code_panel.statement_limit = item.max_statements()
 	code_panel.set_code(item.code if item.code != "" else item.signature() + " {\n    \n}\n")

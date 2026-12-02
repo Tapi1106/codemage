@@ -34,6 +34,12 @@
         "text_en": "The Array Swamp and Pointer Abyss are set at night. Moonlight lights the terrain and torches mark some paths."
       },
       {
+        "heading_cs": "Dobrovolné výpravy a lekce",
+        "heading_en": "Optional expeditions and lessons",
+        "text_cs": "Na nástěnce ve vesnici přijmi lov Stříbrného vlka. V Lese Podmínek otevři mapu (M) a sleduj tři stopy. Nedaleko vstupu do lesa stojí Adin porouchaný golem se třemi lekcemi a postupnými nápovědami. V nočních ruinách Bažiny funguje Led a v Propasti Světlo. Runy zpřístupní přechod ke schránce.",
+        "text_en": "Accept the Silver Wolf hunt at the village board. In the Forest, open the map (M) and follow three clues. Near the forest entrance, Ada's broken golem offers three lessons with progressive hints. Try Ice in the night ruins of the Swamp and Light in the Abyss. The runes open a crossing to a cache."
+      },
+      {
         "heading_cs": "Kde hledat další pomoc",
         "heading_en": "Where to find more help",
         "text_cs": "V deníku najdeš Kodex s odemčenými vysvětleními pojmů C++. Strom Znalostí ukazuje, které pojmy už máš procvičené.",
@@ -83,8 +89,8 @@
       {
         "heading_cs": "Prsteny",
         "heading_en": "Rings",
-        "text_cs": "Máš dva sloty. Každý prsten dostává události jako zásah, zabití nestvůry nebo úskok. Podmínkou si vyber, na kterou odpoví.",
-        "text_en": "You have two slots. Each ring receives events such as a hit, an enemy kill or a dash. Use a condition to choose which to respond to.",
+        "text_cs": "Máš dva sloty. Každý prsten dostává události jako zásah, zabití nestvůry nebo úskok. Podmínkou si vyber, na kterou odpoví. Při Event::ShieldBlock můžeš zavolat me.recoverMana(4). Hra vrátí nejvýš 4 many jednou za 2 s.",
+        "text_en": "You have two slots. Each ring receives events such as a hit, an enemy kill or a dash. Use a condition to choose which to respond to. For Event::ShieldBlock, call me.recoverMana(4). The game refunds at most 4 mana every 2 seconds.",
         "slot": "ring"
       },
       {
@@ -136,6 +142,12 @@
         "heading_en": "Power, mana and spell type",
         "text_cs": "Přehled v grimoáru ukazuje cenu many, typ kouzla, dobu obnovení a limit kódu. Strop základní síly střely závisí na hůlce. Grimoár ukáže aktuální limit a zablokuje uložení, pokud suchý běh odhalí překročení. Při seslání se síla znovu ověří. Začni Reflexem bez cyklu. Postupem odemykáš Rituál s cyklem, Velký rituál s vnořenými cykly a Prastaré kouzlo s rekurzí.",
         "text_en": "The grimoire shows mana cost, spell type, cooldown and code limit. Your wand sets the base power limit per shot. The grimoire shows the limit and blocks saving if the preview detects excessive power. Power is checked again on cast. Start with a Reflex without loops. Progress unlocks looping Rituals, nested-loop Grand Rituals and recursive Ancient spells."
+      },
+      {
+        "heading_cs": "Střelnice a krokování",
+        "heading_en": "Practice range and stepping",
+        "text_cs": "V grimoáru otevři Střelnici a vyzkoušej rozpracovaný kód proti uloženému. Nastav vzdálenost, odolnost a startovní manu. V knize úkolů klikni na Přehrát tento případ krok za krokem, pokud viditelný test selže. Editor ukáže, co udělala podmínka a jaké hodnoty mají proměnné.",
+        "text_en": "Open the practice range in the grimoire to compare your draft with the saved spell. Set distance, resistance and starting mana. If a visible quest test fails, choose Step through this case to see the outcome of conditions and the values of variables."
       },
       {
         "heading_cs": "Výpočet many",

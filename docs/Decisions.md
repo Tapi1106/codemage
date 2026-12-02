@@ -919,3 +919,8 @@ PLAN §3 přepsán.
 
 - Dobrovolná výuková postava ukáže úpravu čísla, doplnění podmínky a samostatnou funkci. Přípustná jsou různá řešení se stejným správným chováním. Tři lokální nápovědy jsou na vyžádání bez run. Po odevzdání golem předvede pohyb, štít či střelbu podle výsledků úlohy.
 - Led v Bažině zamrazí přechod a Světlo v Propasti jej odhalí. Se stavem runy se ukládá i oddělené vyzvednutí schránky. Starší objev se nepřevádí, protože obě funkce poprvé vyjdou společně.
+
+## D-140 – Programovatelná obnova many při zachycení zásahu · přijato
+
+- Herní API má Event::ShieldBlock a Mage::recoverMana(int). Akce je ve hře dostupná pouze z prstenu a jen když aktivní štít skutečně pohltil poškození. Maximálně obnoví 4 many za 2 s na hráče. Dva prsteny se nesčítají a nelze překročit maximum many.
+- Exportovaná hlavička popisuje volání výpisem. Nová funkce patří hernímu API, samotná syntaxe C++ ani běžný režim interpretu se nemění.

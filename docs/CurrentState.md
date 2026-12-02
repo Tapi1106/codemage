@@ -212,3 +212,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-138:** krokování ukazuje skutečný výsledek podmínek if a běžných cyklů. Výsledek vychází ze stejného vykonání interpretu jako zobrazené hodnoty proměnných.
 
 - **D-139:** Adin cvičný golem u vstupu do lesa má tři lekce a tři nápovědy na každou. Průchod v nočních ruinách se po aktivaci runy fyzicky otevře a schránka čeká na druhé straně.
+
+- **D-140:** prsten lze naprogramovat na událost zachycení zásahu štítem. Obnoví nejvýš 4 many jednou za 2 s. Příručka popisuje novou výuku, výbavu a průzkum.
