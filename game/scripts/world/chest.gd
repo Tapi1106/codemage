@@ -94,10 +94,10 @@ func interact(game: Node) -> void:
 	if is_open:
 		return
 	if not _objective_done and objective == "ritual":
-		game.quest_editor.on_solved = func():
+		var solved := func():
 			_complete_objective()
 			open_now(game)
-		game.quest_editor.open_function(_objective_name(), Loc.pick(RITUAL, "desc"), RITUAL, RITUAL.template)
+		game.quest_editor.open_function(_objective_name(), Loc.pick(RITUAL, "desc"), RITUAL, RITUAL.template, solved)
 		return
 	if is_instance_valid(_escort):
 		return
@@ -124,8 +124,7 @@ func interact(game: Node) -> void:
 		return
 	if LOCKS.has(kind):
 		var lock: Dictionary = LOCKS[kind]
-		game.quest_editor.on_solved = func(): open_now(game)
-		game.quest_editor.open_function(Loc.t("ui.locked_chest"), Loc.pick(lock, "desc"), lock, lock.template)
+		game.quest_editor.open_function(Loc.t("ui.locked_chest"), Loc.pick(lock, "desc"), lock, lock.template, func(): open_now(game))
 	else:
 		open_now(game)
 

@@ -87,8 +87,12 @@ func test_night_ruins_respond_only_to_their_element_and_pay_once() -> void:
 		shot._on_body_entered(seal)
 		assert_true(seal.opened)
 		assert_true(GameState.flags.has(seal._key))
+		assert_true(seal._bridge.visible)
+		assert_eq(GameState.inventory.size(), before)
+		scene.player.global_position = seal.global_position + Vector3(0, 0, -2)
+		await wait_physics_frames(3)
 		assert_eq(GameState.inventory.size(), before + 1)
-		seal.receive_element(area[1])
+		seal._collect(scene.player)
 		assert_eq(GameState.inventory.size(), before + 1)
 		scene.queue_free()
 		await wait_physics_frames(2)
@@ -120,3 +124,32 @@ func test_board_hunt_updates_map_then_rewards_the_kill() -> void:
 	assert_eq(GameState.gold, coins + 35)
 	assert_true(hunt.route().is_empty())
 	assert_false(scene._quest_navigation.routes().any(func(route): return route.id == "silver_wolf"))
+
+
+func test_ada_golem_teaches_three_steps_with_layered_hints() -> void:
+	GameState.reset()
+	var game := preload("res://scenes/main/forest.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_physics_frames(2)
+	var golem: Node3D = get_tree().get_first_node_in_group("ada_workshop")
+	var editor: QuestEditor = game.quest_editor
+	var solutions := [
+		"int kroky() { return 10; }",
+		"bool stit(int hp) { return hp < 30; }",
+		"int reaguj(int hp, int mana) { if (mana < 6) { return 0; } if (hp < 30) { return 1; } return 2; }",
+	]
+	var alternate := "int reaguj(int hp, int mana) { if (mana >= 6) { if (hp >= 30) { return 2; } return 1; } return 0; }"
+	for i in solutions.size():
+		golem.interact(game)
+		assert_true(editor.visible)
+		assert_false(editor.turn_in(), "rozbitý start lekce nesmí projít")
+		var hints: Array[String] = [editor.take_hint(), editor.take_hint(), editor.take_hint()]
+		assert_eq(hints.filter(func(h): return not h.is_empty()).size(), 3)
+		assert_eq(editor.take_hint(), "")
+		if i == 2:
+			assert_true(Quests.evaluate_def(editor.qdef, alternate).passed)
+		editor.code_panel.set_code(solutions[i])
+		assert_true(editor.turn_in())
+		assert_eq(golem._stage, i + 1)
+	assert_eq(golem.prompt(), "")
+	assert_true(GameState.flags.has("ada_golem_stage_2"))

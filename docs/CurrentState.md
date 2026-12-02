@@ -210,3 +210,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-137:** tábory mají čtyři cíle. Vedle rituálů a zvonů mají jiné tábory zajatce nebo doprovod dvou kupců. Při eskortě lze chránit kupce štítem, tlumit útočníky nebo je porazit.
 
 - **D-138:** krokování ukazuje skutečný výsledek podmínek if a běžných cyklů. Výsledek vychází ze stejného vykonání interpretu jako zobrazené hodnoty proměnných.
+
+- **D-139:** Adin cvičný golem u vstupu do lesa má tři lekce a tři nápovědy na každou. Průchod v nočních ruinách se po aktivaci runy fyzicky otevře a schránka čeká na druhé straně.

@@ -183,6 +183,7 @@ def forest() -> None:
     g.scatter("r", 10, rnd, "d.")
     g.set(18, 16, "o")
     g.set(20, 27, "@")
+    g.set(18, 27, chr(0xE169))   # Adin cvičný golem
     g.set(20, 29, "P")                                                 # zpět do vesnice
     for (x, z, ch) in [(5, 8, "%"), (34, 6, "^"), (27, 14, "&"), (9, 19, "$")]:
         g.set(x, z, ch)
@@ -1051,6 +1052,12 @@ def expand(name: str, seed: int) -> None:
             if name in ("swamp", "abyss") and first_ruin:
                 g.set(px, pz, chr(0xE162 if name == "swamp" else 0xE163))
                 g.set(px + 1, pz + 1, biome["ground"][0])
+                # Niky s kořistí jsou obklopené vodou. Přechod odemyká runa.
+                for dx in (-1, 0, 1):
+                    for dz in (-3, -2, -1):
+                        g.set(px + dx, pz + dz, "~")
+                g.set(px, pz - 2, "=")
+                g.set(px, pz - 1, chr(0xE16A))
             first_ruin = False
             for (dx, dz) in [(2, -1), (-1, 2)]:
                 g.set(px + dx, pz + dz, rnd.choice(biome["foes"]) if name in REGION_FOES else "e")

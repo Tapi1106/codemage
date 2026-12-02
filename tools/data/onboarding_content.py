@@ -786,10 +786,56 @@ CHALLENGES = [
 ]
 
 
+GOLEM_WORKSHOP = [
+    {
+        "title": t("Adin golem · Přepiš číslo", "Ada's golem · Edit a number"),
+        "story": t("Adin golem má vykročit o 10 kroků. Místo toho pořád dělá jen tři. Oprav číslo, které funkce vrací.",
+                   "Ada's golem should take 10 steps. It keeps taking three. Fix the number the function returns."),
+        "phase": 1, "entry": "kroky", "template": "int kroky() {\n    return 3;\n}\n",
+        "tests": [{"args": [], "expect": 10}],
+        "hints": [
+            t("Podívej se na řádek s return.", "Look at the line with return."),
+            t("Funkce vrátí číslo za return. Tím řekne golemovi, kolik kroků má udělat.", "The function returns the number after return. That tells the golem how many steps to take."),
+            t("Řádek může vypadat takhle: return 10;", "The line can look like this: return 10;"),
+        ],
+    },
+    {
+        "title": t("Adin golem · Oprav podmínku", "Ada's golem · Fix a condition"),
+        "story": t("Při méně než 30 HP má golem zapnout štít. Při 30 HP nebo více má střelit. Doplň hranici v podmínce.",
+                   "Below 30 HP, the golem must raise its shield. At 30 HP or more, it must shoot. Fill in the threshold."),
+        "phase": 2, "entry": "stit",
+        "template": "bool stit(int hp) {\n    if (hp < 0) { return true; }\n    return false;\n}\n",
+        "tests": [{"args": [8], "expect": True}, {"args": [30], "expect": False},
+                  {"args": [29], "expect": True, "visible": False, "category": "hranice"}],
+        "hints": [
+            t("Začni u porovnání hp < 0.", "Start with the comparison hp < 0."),
+            t("Znak < znamená méně než. Samotná hranice se do podmínky nepočítá.", "The < sign means strictly below. The threshold itself is excluded."),
+            t("Zkus porovnání if (hp < 30).", "Try the comparison if (hp < 30)."),
+        ],
+    },
+    {
+        "title": t("Adin golem · Navrhni vlastní opravu", "Ada's golem · Write your own repair"),
+        "story": t("Napiš reaguj(hp, mana). Bez alespoň 6 many golem čeká (0). Jinak se při méně než 30 HP kryje (1), při vyšších HP střílí (2).",
+                   "Write reaguj(hp, mana). With less than 6 mana the golem waits (0). Otherwise it shields below 30 HP (1) and shoots at higher health (2)."),
+        "phase": 2, "entry": "reaguj",
+        "template": "int reaguj(int hp, int mana) {\n    // Vypiš pravidla vlastními příkazy.\n    return 0;\n}\n",
+        "tests": [{"args": [8, 6], "expect": 1}, {"args": [30, 6], "expect": 2},
+                  {"args": [5, 5], "expect": 0}, {"args": [100, 8], "expect": 2, "visible": False, "category": "střelba"},
+                  {"args": [100, 1], "expect": 0, "visible": False, "category": "málo many"}],
+        "hints": [
+            t("Začni pravidlem, které platí, i když má golem dost HP.", "Start with the rule that applies even when the golem has enough HP."),
+            t("Jakmile funkce vykoná return, už se další řádky v ní neprovedou.", "When the function runs return, it does not execute the later lines."),
+            t("První pravidlo může být if (mana < 6) { return 0; }.", "The first rule could be if (mana < 6) { return 0; }."),
+        ],
+    },
+]
+
+
 def main() -> None:
     write("data/codex/tokens.json", {"tokens": TOKENS})
     write("data/codex/mistakes.json", {"mistakes": MISTAKES})
     write("data/tutorial/prologue.json", PROLOGUE)
+    write("data/tutorial/forest_golem.json", GOLEM_WORKSHOP)
     write("data/balance/difficulty.json", DIFFICULTY)
     write("data/knowledge/concepts.json", KNOWLEDGE)
     write("data/knowledge/challenges.json", {"challenges": CHALLENGES})

@@ -1,0 +1,152 @@
+[
+  {
+    "title": {
+      "cs": "Adin golem · Přepiš číslo",
+      "en": "Ada's golem · Edit a number"
+    },
+    "story": {
+      "cs": "Adin golem má vykročit o 10 kroků. Místo toho pořád dělá jen tři. Oprav číslo, které funkce vrací.",
+      "en": "Ada's golem should take 10 steps. It keeps taking three. Fix the number the function returns."
+    },
+    "phase": 1,
+    "entry": "kroky",
+    "template": "int kroky() {\n    return 3;\n}\n",
+    "tests": [
+      {
+        "args": [],
+        "expect": 10
+      }
+    ],
+    "hints": [
+      {
+        "cs": "Podívej se na řádek s return.",
+        "en": "Look at the line with return."
+      },
+      {
+        "cs": "Funkce vrátí číslo za return. Tím řekne golemovi, kolik kroků má udělat.",
+        "en": "The function returns the number after return. That tells the golem how many steps to take."
+      },
+      {
+        "cs": "Řádek může vypadat takhle: return 10;",
+        "en": "The line can look like this: return 10;"
+      }
+    ]
+  },
+  {
+    "title": {
+      "cs": "Adin golem · Oprav podmínku",
+      "en": "Ada's golem · Fix a condition"
+    },
+    "story": {
+      "cs": "Při méně než 30 HP má golem zapnout štít. Při 30 HP nebo více má střelit. Doplň hranici v podmínce.",
+      "en": "Below 30 HP, the golem must raise its shield. At 30 HP or more, it must shoot. Fill in the threshold."
+    },
+    "phase": 2,
+    "entry": "stit",
+    "template": "bool stit(int hp) {\n    if (hp < 0) { return true; }\n    return false;\n}\n",
+    "tests": [
+      {
+        "args": [
+          8
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          30
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          29
+        ],
+        "expect": true,
+        "visible": false,
+        "category": "hranice"
+      }
+    ],
+    "hints": [
+      {
+        "cs": "Začni u porovnání hp < 0.",
+        "en": "Start with the comparison hp < 0."
+      },
+      {
+        "cs": "Znak < znamená méně než. Samotná hranice se do podmínky nepočítá.",
+        "en": "The < sign means strictly below. The threshold itself is excluded."
+      },
+      {
+        "cs": "Zkus porovnání if (hp < 30).",
+        "en": "Try the comparison if (hp < 30)."
+      }
+    ]
+  },
+  {
+    "title": {
+      "cs": "Adin golem · Navrhni vlastní opravu",
+      "en": "Ada's golem · Write your own repair"
+    },
+    "story": {
+      "cs": "Napiš reaguj(hp, mana). Bez alespoň 6 many golem čeká (0). Jinak se při méně než 30 HP kryje (1), při vyšších HP střílí (2).",
+      "en": "Write reaguj(hp, mana). With less than 6 mana the golem waits (0). Otherwise it shields below 30 HP (1) and shoots at higher health (2)."
+    },
+    "phase": 2,
+    "entry": "reaguj",
+    "template": "int reaguj(int hp, int mana) {\n    // Vypiš pravidla vlastními příkazy.\n    return 0;\n}\n",
+    "tests": [
+      {
+        "args": [
+          8,
+          6
+        ],
+        "expect": 1
+      },
+      {
+        "args": [
+          30,
+          6
+        ],
+        "expect": 2
+      },
+      {
+        "args": [
+          5,
+          5
+        ],
+        "expect": 0
+      },
+      {
+        "args": [
+          100,
+          8
+        ],
+        "expect": 2,
+        "visible": false,
+        "category": "střelba"
+      },
+      {
+        "args": [
+          100,
+          1
+        ],
+        "expect": 0,
+        "visible": false,
+        "category": "málo many"
+      }
+    ],
+    "hints": [
+      {
+        "cs": "Začni pravidlem, které platí, i když má golem dost HP.",
+        "en": "Start with the rule that applies even when the golem has enough HP."
+      },
+      {
+        "cs": "Jakmile funkce vykoná return, už se další řádky v ní neprovedou.",
+        "en": "When the function runs return, it does not execute the later lines."
+      },
+      {
+        "cs": "První pravidlo může být if (mana < 6) { return 0; }.",
+        "en": "The first rule could be if (mana < 6) { return 0; }."
+      }
+    ]
+  }
+]

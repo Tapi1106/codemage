@@ -35,7 +35,7 @@ const OBJECTS := {
 ## podklad pod objekty a postavami
 const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
-	"o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"\uE16A": "~", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
@@ -363,6 +363,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		npcs.append({"sprite": parts[0], "type": parts[1] if parts.size() > 1 else "", "pos": center})
 	elif CHESTS.has(ch):
 		chests.append({"kind": CHESTS[ch], "pos": center, "objective": CAMP_OBJECTIVES.get(ch, "")})
+	elif ch == "\uE169":
+		interactables.append({"kind": "workshop_golem", "pos": center})
 	elif HUNT_SIGNS.has(ch):
 		interactables.append({"kind": "hunt_sign", "sign": HUNT_SIGNS[ch], "pos": center})
 	elif EXPLORATION_SEALS.has(ch):

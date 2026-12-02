@@ -37,6 +37,7 @@ var hack_system: HackSystem
 var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
+const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
 const HuntTrail = preload("res://scripts/world/hunt_trail.gd")
 var hunt_trail: Node3D
 const ExplorationSeal = preload("res://scripts/world/exploration_seal.gd")
@@ -123,6 +124,11 @@ func _ready() -> void:
 	for c in world.chests:
 		spawn_chest(c.kind, c.pos, c.get("objective", ""))
 	for it in world.interactables:
+		if it.kind == "workshop_golem":
+			var construct := WorkshopGolem.new()
+			construct.position = it.pos
+			root3d.add_child(construct)
+			continue
 		if it.kind == "hunt_sign":
 			if not is_instance_valid(hunt_trail):
 				hunt_trail = HuntTrail.new()

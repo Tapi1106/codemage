@@ -8,6 +8,9 @@ var _key := ""
 var _marker: Label3D
 var _model: Node3D
 var _shape: CollisionShape3D
+var _span_shape: CollisionShape3D
+var _bridge: MeshInstance3D
+var _cache: Node3D
 
 
 func _ready() -> void:
@@ -31,8 +34,9 @@ func _ready() -> void:
 	_marker.outline_size = 7
 	_marker.visibility_range_end = 16.0
 	_marker.modulate = Color("#84cef7")
-	_marker.text = "ᚺ   ᛊ   ᛗ"
+	_marker.text = "◇   ◈   ◇"
 	add_child(_marker)
+	_build_crossing()
 	if opened:
 		_show_open()
 
@@ -61,7 +65,16 @@ func receive_element(element: int) -> void:
 	_show_open()
 	Audio.play_sfx("hack_ok")
 	SpellEffects.shockwave(get_parent(), global_position, 2.8, _marker.modulate)
-	game.hud.log_message("Runy odhalily ztracenou schránku." if Loc.language == "cs" else "The runes revealed a lost cache.", "print")
+	game.hud.log_message("Runy otevřely přechod. Schránka je na druhé straně." if Loc.language == "cs" else "The runes opened a crossing. The cache is on the other side.", "print")
+	GameState.autosave()
+
+
+func _collect(body: Node3D) -> void:
+	if not body is Player or body.is_dead or not opened or GameState.flags.has(_key + ":cache"):
+		return
+	GameState.flags.append(_key + ":cache")
+	_cache.hide()
+	game.hud.log_message("Našel jsi Runovou hůlku a dvě rudy." if Loc.language == "cs" else "You found a Runic wand and two ore.", "print")
 	GameState.inventory.append(ItemData.create("wand", "uncommon", false, GameState.region, ItemData.WandStyle.RUNIC))
 	GameState.materials += 2
 	GameState.autosave()
@@ -71,3 +84,41 @@ func _show_open() -> void:
 	_marker.text = "◇"
 	_shape.set_deferred("disabled", true)
 	_model.rotation.z = PI / 2.0
+	_span_shape.set_deferred("disabled", true)
+	_bridge.show()
+	_cache.visible = not GameState.flags.has(_key + ":cache")
+
+
+func _build_crossing() -> void:
+	_span_shape = CollisionShape3D.new()
+	var blocker := BoxShape3D.new()
+	blocker.size = Vector3(1.0, 1.8, 1.0)
+	_span_shape.shape = blocker
+	_span_shape.position = Vector3(0, 0.9, -1)
+	add_child(_span_shape)
+	_bridge = MeshInstance3D.new()
+	var slab := BoxMesh.new()
+	slab.size = Vector3(0.94, 0.16, 1.08)
+	_bridge.mesh = slab
+	_bridge.position = Vector3(0, -0.035, -1)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("#82dce9") if kind == "floodgate" else Color("#f0daff")
+	_bridge.material_override = mat
+	add_child(_bridge)
+	_bridge.hide()
+	_cache = Visual.model("chest_wood")
+	_cache.position = Vector3(0, 0, -2)
+	add_child(_cache)
+	_cache.hide()
+	var area := Area3D.new()
+	area.position = _cache.position + Vector3.UP * 0.4
+	area.collision_layer = 0
+	area.collision_mask = 2
+	add_child(area)
+	var shape := CollisionShape3D.new()
+	var trigger := BoxShape3D.new()
+	trigger.size = Vector3(0.75, 0.8, 0.75)
+	shape.shape = trigger
+	area.add_child(shape)
+	area.body_entered.connect(_collect)

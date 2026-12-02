@@ -11,6 +11,7 @@ var _results: RichTextLabel
 var _results_column: VBoxContainer
 var _hints: RichTextLabel
 var _replay_case := -1
+var _local_hint_level := 0
 var _answer: LineEdit
 var _answer_box: VBoxContainer
 var _code_view: CodeEdit
@@ -234,11 +235,12 @@ func open_quest(id: String) -> void:
 
 
 ## Zámek bedny: {entry, phase, template, tests, desc_*}.
-func open_function(title: String, desc: String, fdef: Dictionary, code: String) -> void:
+func open_function(title: String, desc: String, fdef: Dictionary, code: String, solved := Callable()) -> void:
 	quest_id = ""
 	var q := {"id": "", "type": "write_function", "entry": fdef.entry, "phase": int(fdef.get("phase", 1)),
-		"starter_code": fdef.template, "tests": fdef.tests, "constraints": {}}
+		"starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
 	_open(q, title, desc, code)
+	on_solved = solved
 
 
 ## Výzva z nástěnky (DESIGN_ONBOARDING §7): stejné okno, odměna přes Knowledge.
@@ -257,6 +259,8 @@ func open_master(q: Dictionary, on_done: Callable) -> void:
 
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	qdef = q
+	on_solved = Callable()
+	_local_hint_level = 0
 	_replay_case = -1
 	code_panel.early_steps = _can_replay_case()
 	failed_runs = 0
@@ -672,7 +676,13 @@ static func _fmt(v) -> String:
 
 func take_hint() -> String:
 	if quest_id == "":
-		return ""
+		var hints: Array = qdef.get("hints", [])
+		if _local_hint_level >= hints.size():
+			return ""
+		var hint := Tutorial.txt(hints[_local_hint_level]) if hints[_local_hint_level] is Dictionary else str(hints[_local_hint_level])
+		_local_hint_level += 1
+		_refresh_hints()
+		return hint
 	var text := Quests.reveal_hint(quest_id)
 	if text == "":
 		Audio.play_sfx("error", -6.0)
@@ -681,7 +691,19 @@ func take_hint() -> String:
 
 
 func _refresh_hints() -> void:
-	if quest_id == "" or Quests.defs[quest_id].get("hints", []).is_empty():
+	if quest_id == "":
+		var hints: Array = qdef.get("hints", [])
+		_hint_btn.visible = not hints.is_empty()
+		_hint_btn.disabled = _local_hint_level >= hints.size()
+		_hints.visible = _local_hint_level > 0
+		_hint_btn.text = ("Nápověda %d/%d" if Loc.language == "cs" else "Hint %d/%d") % [mini(_local_hint_level + 1, hints.size()), hints.size()]
+		var lines: Array[String] = []
+		for i in _local_hint_level:
+			var text := Tutorial.txt(hints[i]) if hints[i] is Dictionary else str(hints[i])
+			lines.append("%d. %s" % [i + 1, text.replace("[", "[lb]")])
+		_hints.text = "\n".join(lines)
+		return
+	if Quests.defs[quest_id].get("hints", []).is_empty():
 		_hint_btn.visible = false
 		_hints.visible = false
 		return

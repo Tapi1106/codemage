@@ -287,3 +287,5 @@
 - D-137: nové cíle táborů se zajatcem a karavanou. Testy divočiny, táborů a výbavy 30/30 včetně selhání a opakování karavany.
 
 - D-138: cpplite na Windows prošlo 416 testů. Nová GDExtension na Windows přeložena a dva cílené testy krokovače uspěly.
+
+- D-139: tři lekce u Adina golema, krokování z výsledku a alternativní řešení, fyzické přechody v nočních ruinách. Samostatné testy výuky, světa a zámků prošly.

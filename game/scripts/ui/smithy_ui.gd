@@ -24,7 +24,7 @@ func open_smithy() -> void:
 	var cost := (idx + 1) * 2
 	var desc := "Vylepšení: %s → %s. Cena: %d rudy (máš %d). Výzva: napiš onHit, který sníží poškození o 25 %%." % [
 		target_item.display_name, order[mini(idx + 1, order.size() - 1)], cost, GameState.materials]
-	on_solved = func():
+	var solved := func():
 		if GameState.materials >= cost and idx + 1 < order.size():
 			GameState.materials -= cost
 			target_item.tier = order[idx + 1]
@@ -34,4 +34,4 @@ func open_smithy() -> void:
 			if target_item.slot == "wand":
 				GameState.wand_tier = target_item.tier
 			Equipment.changed.emit()
-	open_function(Loc.t("ui.upgrade"), desc, CHALLENGE, CHALLENGE.template)
+	open_function(Loc.t("ui.upgrade"), desc, CHALLENGE, CHALLENGE.template, solved)

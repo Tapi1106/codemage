@@ -914,3 +914,8 @@ PLAN §3 přepsán.
 ## D-138 – Výsledek podmínky v krokování · přijato
 
 - Interpret zaznamená výsledek vyhodnocení podmínky if, while, for a do/while, pokud se pořizuje záznam pro debugger. Výraz se hodnotí jednou a zachovává vedlejší účinky. Události se zobrazí jako samostatný krok s vysvětlením a hodnotami proměnných.
+
+## D-139 – Adin golem a průchody v nočních ruinách · přijato
+
+- Dobrovolná výuková postava ukáže úpravu čísla, doplnění podmínky a samostatnou funkci. Přípustná jsou různá řešení se stejným správným chováním. Tři lokální nápovědy jsou na vyžádání bez run. Po odevzdání golem předvede pohyb, štít či střelbu podle výsledků úlohy.
+- Led v Bažině zamrazí přechod a Světlo v Propasti jej odhalí. Se stavem runy se ukládá i oddělené vyzvednutí schránky. Starší objev se nepřevádí, protože obě funkce poprvé vyjdou společně.
