@@ -202,3 +202,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-133:** Pára omezuje zrak běžných nepřátel, Vítr ji může posouvat a Blesk má proti promočenému prvnímu cíli lepší řetězení.
 
 - **D-134:** v noční Bažině Polí a Propasti Ukazatelů přibyly ruiny s runami, které na Led či Světlo odhalí jednorázovou schránku.
+
+- **D-135:** oslabený Dvojitý náboj po odrazu rozbíjí krystal štítu Strážce. Programovatelné prsteny reagují i na úskok, zásah, seslání, vyčerpání many a postup úrovně.

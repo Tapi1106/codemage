@@ -343,8 +343,9 @@ func take_damage(amount: int, element: int, source: Node) -> int:
 		dmg = maxi(1, int(round(dmg * (1.0 - float(Skills.param("earth_skin", "reduce", 0.0))))))
 	if has_node("/root/Equipment"):
 		dmg = get_node("/root/Equipment").filter_incoming_damage(self, dmg, element, source)
+	var absorbed := 0
 	if shield_points > 0:
-		var absorbed := mini(shield_points, dmg)
+		absorbed = mini(shield_points, dmg)
 		shield_points -= absorbed
 		dmg -= absorbed
 		if shield_points <= 0:
@@ -357,8 +358,11 @@ func take_damage(amount: int, element: int, source: Node) -> int:
 	stats_changed.emit()
 	if hp <= 0:
 		die()
-	elif dmg > 0:
-		play_action("hit")
+	else:
+		if lost > 0 or absorbed > 0:
+			Equipment.fire_event(Equipment.RingEvent.HIT, self)
+		if dmg > 0:
+			play_action("hit")
 	return dmg
 
 

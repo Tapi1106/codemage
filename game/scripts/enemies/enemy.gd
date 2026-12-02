@@ -614,7 +614,7 @@ func _die() -> void:
 	Tutorial.on_enemy_killed(self)
 	var p := get_tree().get_first_node_in_group("player")
 	if p:
-		Equipment.fire_event(1, p)    # Event::EnemyKilled
+		Equipment.fire_event(Equipment.RingEvent.ENEMY_KILLED, p)
 	if p and not config.get("no_loot", false):
 		var source: String = LootSystem.tables().monster_sources.get(kind, "enemy")
 		if not variant.is_empty():

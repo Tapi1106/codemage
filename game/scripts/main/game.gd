@@ -335,14 +335,14 @@ func _show_guardian_guide() -> void:
 		"[b]Hack (F).[/b] Když na tebe Strážce sešle kouzlo, stiskni F. Čas se zpomalí a otevře se jeho kód. Měnit smíš jen řádky s [EDIT] a jen tolik změn, kolik máš Hack Points.",
 		"[b]Zrušení.[/b] Když kouzlo rozbiješ (poškození 0, dělení nulou, přetečení intu, s.hit = false), jen se zruší: tebe nezraní, ale štít drží dál.",
 		"[b]Odraz = omráčení.[/b] Změň [code]s.target = t;[/code] na [code]s.target = strazce;[/code]. Kouzlo se otočí, zasáhne Strážce svou vlastní silou a na 3,5 s ho omráčí. Teď útoč naplno – štít nefunguje.",
-		"[b]Dvojitý náboj.[/b] Strážce ho chvíli nabíjí (svítící prstence). Přetížený náboj se neodrazí – nejdřív zvětši jeden dělitel, aby síla byla nejvýš 40, a pak ho odraž. Jinak po výstřelu uhni do strany.",
+		"[b]Dvojitý náboj.[/b] Strážce ho chvíli nabíjí (svítící prstence). Přetížený náboj se neodrazí – nejdřív zvětši jeden dělitel, aby síla byla nejvýš 40, a pak ho odraž. Oslabený náboj rozbije krystal štítu. Jinak po výstřelu uhni do strany.",
 		"[b]Pohyb.[/b] Tlak a Přesná rána letí rovně – dá se jim uhnout. Obr tě pronásleduje.",
 	] if cs else [
 		"[b]Type Shield.[/b] Your spells deal only 20 % damage to the Guardian – the shield dampens them.",
 		"[b]Hack (F).[/b] When the Guardian casts at you, press F. Time slows and his code opens. You may change only [EDIT] lines and only as many changes as your Hack Points allow.",
 		"[b]Cancel.[/b] Breaking the spell (0 damage, division by zero, int overflow, s.hit = false) only cancels it: it won't hurt you, but the shield holds.",
 		"[b]Reflect = stun.[/b] Change [code]s.target = t;[/code] to [code]s.target = strazce;[/code]. The spell turns back, hits the Guardian with its own power and stuns him for 3.5 s. Attack at full power now – the shield is down.",
-		"[b]Twin Charge.[/b] He winds it up (glowing rings). An overloaded charge won't reflect – first raise one divisor so the power is 40 or less, then reflect it. Otherwise dodge sideways after it fires.",
+		"[b]Twin Charge.[/b] He winds it up (glowing rings). An overloaded charge won't reflect – first raise one divisor so the power is 40 or less, then reflect it into the shield crystal. Otherwise dodge sideways after it fires.",
 		"[b]Movement.[/b] Pressure and Precise Strike fly straight – dodge them. Giant follows you.",
 	]
 	var text := RichTextLabel.new()
@@ -451,6 +451,7 @@ func _resume_codex_reader() -> void:
 
 
 func _on_level_up(lv: int) -> void:
+	Equipment.fire_event(Equipment.RingEvent.LEVEL_UP, player)
 	hud.show_banner("Úroveň %d!" % lv, Color("#9bd45c"))
 	hud.log_message("Nová úroveň %d: +1 bod do statistik, +%d body pro build(), +%d body dovedností (N)." % [lv, int(Balance.build.points_per_level), int(Skills.data.points_per_level)], "print")
 	Audio.play_sfx("level_up")

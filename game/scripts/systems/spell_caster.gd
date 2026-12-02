@@ -114,6 +114,7 @@ func cast_slot(slot: int) -> Dictionary:
 	if cost > player.mana:
 		return _fail(result, "mana", "Nedostatek many: potřebuješ %d, máš %d." % [cost, int(player.mana)])
 	player.mana -= cost
+	var emptied: bool = cost > 0 and player.mana <= 0.0
 	if type == "ancient":
 		ancient_casts += 1
 	cast_counter += 1
@@ -144,6 +145,9 @@ func cast_slot(slot: int) -> Dictionary:
 	result.ok = true
 	result.actions = host.actions.size()
 	result.action_list = host.actions
+	Equipment.fire_event(Equipment.RingEvent.CAST, player)
+	if emptied:
+		Equipment.fire_event(Equipment.RingEvent.MANA_EMPTY, player)
 	cast_result.emit(slot, result)
 	if Quests.has_method("on_spell_cast"):
 		Quests.on_spell_cast(cast_counter, spell.statements)

@@ -5,6 +5,8 @@ extends Node
 signal changed
 signal message(text: String, kind: String)
 
+enum RingEvent { LOW_HP, ENEMY_KILLED, MANA_EMPTY, HIT, CAST, DASH, LEVEL_UP }
+
 const EQUIP_SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring1", "ring2", "wand"]
 const TICK_INTERVAL := 0.25
 const OVERHEAT := 3.0
@@ -12,6 +14,7 @@ const OVERHEAT := 3.0
 var equipped: Dictionary = {}       ## slot → ItemData
 var _tick := 0.0
 var _low_hp_fired := false
+var _active_hooks: Dictionary = {}
 
 
 func _ready() -> void:
@@ -20,6 +23,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	equipped.clear()
+	_low_hp_fired = false
 	for s in EQUIP_SLOTS:
 		equipped[s] = null
 
@@ -91,7 +95,7 @@ func _process(delta: float) -> void:
 	if player.hp < player.max_hp * 0.3:
 		if not _low_hp_fired:
 			_low_hp_fired = true
-			fire_event(0, player)    # Event::LowHp
+			fire_event(RingEvent.LOW_HP, player)
 	else:
 		_low_hp_fired = false
 
@@ -99,12 +103,14 @@ func _process(delta: float) -> void:
 ## Spustí funkci předmětu. Vrací výsledek runu nebo {} (předmět chybí / neplatný / přehřátý).
 func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 	var it: ItemData = equipped.get(equip_slot)
-	if it == null or not it.compiled_ok or it.overheat > 0.0:
+	if it == null or not it.compiled_ok or it.overheat > 0.0 or _active_hooks.has(equip_slot):
 		return {}
+	_active_hooks[equip_slot] = true
 	var host := SpellHost.new(player)
 	it.runtime.set_host(host.call_api)
 	var r: Dictionary = it.runtime.run(it.entry(), args, {"max_steps": it.max_steps(), "seed": Time.get_ticks_msec()})
 	if not r.ok:
+		_active_hooks.erase(equip_slot)
 		if r.error_kind == "step_limit":
 			it.overheat = OVERHEAT
 			message.emit("%s se přehřál (limit %d kroků)." % [it.display_name, it.max_steps()], "warning")
@@ -115,6 +121,7 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 	var cost := host.action_cost()
 	if cost > 0:
 		if cost > player.mana:
+			_active_hooks.erase(equip_slot)
 			return r
 		player.mana -= cost
 		var saved: float = player.action_multiplier
@@ -124,6 +131,7 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 		player.action_multiplier = saved
 	for line in host.output:
 		message.emit(line, "print")
+	_active_hooks.erase(equip_slot)
 	return r
 
 
@@ -179,6 +187,7 @@ func modify_cast(player: Node3D, damage: int, element: int) -> int:
 
 func on_dash(player: Node3D) -> void:
 	call_hook("boots", [Entities.id_of(player)], player)
+	fire_event(RingEvent.DASH, player)
 
 
 ## Prsteny (onEvent). event = pořadí enumu Event (LowHp, EnemyKilled, ManaEmpty, Hit, Cast, Dash, LevelUp).

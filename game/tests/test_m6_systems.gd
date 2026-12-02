@@ -169,6 +169,27 @@ func test_ring_reacts_to_enemy_killed_event() -> void:
 	assert_eq(v.player.hp, 55)
 
 
+func test_ring_observes_dash_and_a_hit_absorbed_by_shield() -> void:
+	var game := await _player_scene()
+	GameState.set_phase(2)
+	var ring := ItemData.create("ring", "rare", false)
+	ring.code = "void onEvent(Event e, Mage& me) { if (e == Event::Dash) print(5); if (e == Event::Hit) print(3); }"
+	assert_true(ring.compile(), str(ring.diagnostics))
+	Equipment.equip(ring)
+	var events: Array[String] = []
+	var collect := func(message: String, kind: String):
+		if kind == "print":
+			events.append(message)
+	Equipment.message.connect(collect)
+	game.player.start_dash(Vector3.FORWARD)
+	game.player.add_shield(20, 1.0)
+	var hp: int = game.player.hp
+	assert_eq(game.player.take_damage(8, 0, null), 0)
+	assert_eq(game.player.hp, hp)
+	assert_eq(events, ["5", "3"])
+	Equipment.message.disconnect(collect)
+
+
 # ---------------------------------------------------------------- questy, dialogy, lokalizace
 
 func test_localization_switch() -> void:

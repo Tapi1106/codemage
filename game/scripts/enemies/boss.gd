@@ -36,6 +36,7 @@ var _defs: Dictionary = {}
 var _cast_index := 0
 var _dead := false
 var _charge_fx: Node3D
+var _shield_crystal: Node3D
 var _charge_total := 0.0
 var _charge_left := 0.0
 var spell_log: Array = []     ## [{spell, outcome}] – statistika pro testy a výsledky
@@ -63,6 +64,11 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
 	sprite.play("idle_down")
+	if boss_id == "type_guardian":
+		_shield_crystal = Visual.model("crystal_1")
+		_shield_crystal.name = "ShieldCrystal"
+		_shield_crystal.position = Vector3(1.7, 0.25, 0.25)
+		add_child(_shield_crystal)
 	for phase in phases:
 		for id in phase[1]:
 			if not _defs.has(id):
@@ -159,7 +165,12 @@ func _start_charge(p: BossProjectile) -> void:
 		var to := target.global_position - global_position
 		to.y = 0.0
 		var reach := maxf(6.0, to.length() + 3.0)
-		SpellEffects.telegraph(get_parent(), global_position, global_position + to.normalized() * reach, 1.6, p._windup, color)
+		var aim := to.normalized()
+		SpellEffects.telegraph(get_parent(), global_position, global_position + aim * reach, 1.6, p._windup, color)
+		for angle in [-0.62, 0.62]:
+			var fork := global_position + aim * 1.25
+			SpellEffects.telegraph(get_parent(), fork, fork + aim.rotated(Vector3.UP, angle) * 2.4,
+				0.10, p._windup, color.darkened(0.2))
 	_charge_total = p._windup
 	_charge_left = p._windup
 	if Settings.graphics_quality == Settings.Graphics.PERFORMANCE:
@@ -262,7 +273,25 @@ func _start_stun_fx() -> void:
 	_stun_fx.add_child(Fx.glow(3, 2.5, 4.0))
 
 
+func reflected_charge_goal() -> Vector3:
+	if is_instance_valid(_shield_crystal) and _shield_crystal.visible:
+		return _shield_crystal.global_position + Vector3.UP * 0.55
+	return global_position + Vector3.UP * 1.4
+
+
+func on_charge_reflected(amount: int, element: int) -> void:
+	if _dead:
+		return
+	if is_instance_valid(_shield_crystal) and _shield_crystal.visible:
+		SpellEffects.shockwave(get_parent(), _shield_crystal.global_position, 2.4, Color("#85e5ee"))
+		_shield_crystal.hide()
+		announce.emit("Náboj rozbil krystal napájející štít." if Loc.language == "cs" else "The charge shattered the crystal powering the shield.", "print")
+	on_spell_reflected(amount, element)
+
+
 func _end_stun() -> void:
+	if is_instance_valid(_shield_crystal):
+		_shield_crystal.show()
 	if _stun_fx:
 		_stun_fx.queue_free()
 		_stun_fx = null

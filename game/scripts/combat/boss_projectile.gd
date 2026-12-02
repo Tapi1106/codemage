@@ -56,8 +56,9 @@ func _ready() -> void:
 	aura.pixel_size = Visual.SPRITE_PIXEL * 2.0
 	aura.shaded = false
 	add_child(aura)
-	add_child(Fx.trail(6))
-	add_child(Fx.glow(element, 2.0, 4.0))
+	if Settings.graphics_quality != Settings.Graphics.PERFORMANCE:
+		add_child(Fx.trail(6))
+		add_child(Fx.glow(element, 2.0, 4.0))
 	add_to_group("hackable")
 	_evaluate()
 	if _windup > 0.0:
@@ -192,6 +193,8 @@ func _physics_process(delta: float) -> void:
 		_returning = true
 		speed *= 1.6
 	var goal := _target_node.global_position + Vector3(0, 0.6 if _target_node == player else 1.4, 0)
+	if _returning and _windup > 0.0 and boss is Boss:
+		goal = boss.reflected_charge_goal()
 	if not def.meta.projectile.get("homing", true) and not _returning:
 		_fly_straight(delta, goal)
 		return
@@ -246,7 +249,10 @@ func _land(node: Node3D) -> void:
 		dmg = Equipment.filter_boss_spell(node, spell)
 	if node == boss and boss.has_method("on_spell_reflected"):
 		outcome = "reflected"
-		boss.on_spell_reflected(maxi(0, dmg), element)   # odražené kouzlo zasáhne sesílatele a omráčí ho
+		if _windup > 0.0 and boss is Boss:
+			boss.on_charge_reflected(maxi(0, dmg), element)
+		else:
+			boss.on_spell_reflected(maxi(0, dmg), element)
 	elif node != boss and node.has_method("take_damage"):
 		node.take_damage(maxi(0, dmg), element, boss)
 	resolved.emit(self, outcome)

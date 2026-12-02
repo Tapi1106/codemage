@@ -258,6 +258,7 @@ func test_charge_reflects_only_when_weakened() -> void:
 	await wait_seconds(float(p.def.meta.projectile.charge_seconds) + 0.5)
 	assert_true(boss.is_stunned())
 	assert_eq(boss.hp, boss.max_hp - 40)
+	assert_false(boss._shield_crystal.visible)
 	assert_eq(player.hp, player.max_hp)
 
 

@@ -896,3 +896,8 @@ PLAN §3 přepsán.
 ## D-134 – Dobrovolné elementární runy v nočních ruinách · přijato
 
 - V prvních venkovních ruinách Bažiny reaguje runový kámen na Led a v Propasti noční runa na Světlo. Interakce poradí element, skutečný zásah změní scénu, přidá Runovou hůlku a zapíše objev do uložené hry. Místa se nevážou na postup hlavního příběhu.
+
+## D-135 – Krystal při odrazu a události programovatelné výstroje · přijato
+
+- Dvojitý náboj má vedle směrového varování viditelné praskliny. Po oslabení a odrazu dopadne na krystal Strážcova štítu. Omb̌ráčení i poškození zůstává stejné jako při odrazu, krystal se obnoví se štítem.
+- Stávající enum Event prstenu má teď napojeny všechny deklarované události. Hit se volá i při plném pohlcení aktivním štítem. Zanořené akce se nemohou vracet do stejného aktivního slotu. Limity kroků a platby many zůstávají.
