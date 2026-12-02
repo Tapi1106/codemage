@@ -206,3 +206,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-135:** oslabený Dvojitý náboj po odrazu rozbíjí krystal štítu Strážce. Programovatelné prsteny reagují i na úskok, zásah, seslání, vyčerpání many a postup úrovně.
 
 - **D-136:** na vesnické nástěnce lze přijmout lov Stříbrného vlka. Mapa v lese ukazuje další stopu, po třech stopách se objeví lovený protivník.
+
+- **D-137:** tábory mají čtyři cíle. Vedle rituálů a zvonů mají jiné tábory zajatce nebo doprovod dvou kupců. Při eskortě lze chránit kupce štítem, tlumit útočníky nebo je porazit.

@@ -384,7 +384,12 @@ func perform_action(a: Dictionary) -> void:
 		"heal":
 			heal(int(round(float(a.args[0]) * action_multiplier)))
 		"shield":
-			add_shield(int(round(float(a.args[0]) * action_multiplier)), float(a.args[1]))
+			var strength := roundi(float(a.args[0]) * action_multiplier)
+			var seconds := float(a.args[1])
+			add_shield(strength, seconds)
+			for member in get_tree().get_nodes_in_group("escort_crew"):
+				if global_position.distance_squared_to(member.global_position) <= 9.0:
+					member.guard(strength, seconds)
 		"dash":
 			var d: Vector2 = a.args[0]
 			if d.length() > 0.01:

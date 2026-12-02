@@ -905,3 +905,8 @@ PLAN §3 přepsán.
 ## D-136 – Lov Stříbrného vlka · přijato
 
 - Jednorázová dobrovolná zakázka z vesnické nástěnky. Tři lesní stopy se odkrývají postupně a aktualizují minimapu i trasu velké mapy. Odměna 35 zl. se uloží už při porážce vlka vedle běžné kořisti.
+
+## D-137 – Zajatci a doprovod ve venkovních táborech · přijato
+
+- Ve střídavých regionech jsou tábory se zajatcem a doprovodem. Zajatec dá po osvobození klíč k truhle. Doprovod musí dovést oba kupce živé na cestu, selhání lze zopakovat. Kouzlo štítu v blízkosti podpoří oba kupce a běžné efekty na útočníky fungují nadále.
+- Po aktivaci průchod trvá několik sekund. Dokončení odmění přežití obou kupců bez ohledu na počet poražených přepadových útočníků. Původní stráže tábora musí padnout před spuštěním doprovodu.

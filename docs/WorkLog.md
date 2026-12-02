@@ -283,3 +283,5 @@
 - D-135: krystal Strážce, odraz nabíjeného kouzla a dokončení událostí programovatelných prstenů. Cílené sady bosse, výstroje a kouzel prošly.
 
 - D-136: lov od přijetí přes mapu po odměnu, cílené testy divočiny a vybavení 28/28.
+
+- D-137: nové cíle táborů se zajatcem a karavanou. Testy divočiny, táborů a výbavy 30/30 včetně selhání a opakování karavany.

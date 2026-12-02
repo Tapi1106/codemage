@@ -1027,7 +1027,8 @@ def expand(name: str, seed: int) -> None:
                     g.set(x, z, biome["ground"][0] if kind != "shrine" else "c")
         foe = biome["foes"]
         if kind == "war_camp":
-            for dx, dz, tile in [(0, 0, "z"), (0, 1, chr(0xE160 + war_camp)), (-2, -2, "f"),
+            objective_markers = (0xE160, 0xE161) if CAMPS.index(name) % 2 == 0 else (0xE167, 0xE168)
+            for dx, dz, tile in [(0, 0, "z"), (0, 1, chr(objective_markers[war_camp])), (-2, -2, "f"),
                                  (2, -2, "f"), (-3, 1, "t"), (3, 1, "t"), (1, -3, "C")]:
                 g.set(px + dx, pz + dz, tile)
             start = MARKER_START + CAMPS.index(name) * len(FAMILIES) + war_camp * 4
@@ -1135,7 +1136,7 @@ def _ensure_reachable(g: Grid, rows) -> None:
                 stack.append(n)
     targets = [(x, z) for z in range(g.h) for x in range(g.w)
                if (z >= len(rows) or x >= len(rows[z]))
-               and (g.get(x, z) in "$%^¤SUbvegaj" or 0xE100 <= ord(g.get(x, z)) < 0xE160)]
+               and (g.get(x, z) in "$%^¤SUbvegaj" or 0xE100 <= ord(g.get(x, z)) < 0xE160)]
     for t in targets:
         if t in seen:
             continue

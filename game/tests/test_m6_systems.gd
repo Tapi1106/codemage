@@ -321,6 +321,46 @@ func test_camp_alarm_calls_reinforcements_before_chest_opens() -> void:
 	assert_true(chest.is_open)
 
 
+func test_rescue_camp_frees_prisoner_before_reward() -> void:
+	var game := preload("res://scenes/main/mountains.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_physics_frames(2)
+	var chest: Chest = get_tree().get_nodes_in_group("chests").filter(func(c): return c.objective == "rescue")[0]
+	assert_not_null(chest._prisoner)
+	chest.interact(game)
+	assert_false(chest.is_open)
+	_clear_camp(game, chest)
+	chest.interact(game)
+	assert_true(chest.is_open)
+	assert_true(chest._prisoner.is_queued_for_deletion())
+
+
+func test_caravan_can_retry_and_requires_both_merchants_to_finish_alive() -> void:
+	var game := preload("res://scenes/main/mountains.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_physics_frames(2)
+	var chest: Chest = get_tree().get_nodes_in_group("chests").filter(func(c): return c.objective == "escort")[0]
+	_clear_camp(game, chest)
+	chest.interact(game)
+	var escort = chest._escort
+	escort.crew[0].take_damage(100, 0, null)
+	escort._physics_process(0.01)
+	assert_false(chest.is_open)
+	assert_null(chest._escort)
+	chest.interact(game)
+	escort = chest._escort
+	game.player.global_position = escort.crew[0].global_position
+	game.player.perform_action({"type": "shield", "args": [20, 2.0]})
+	assert_eq(escort.crew[0].shield, 10)
+	assert_eq(escort.crew[1].shield, 10)
+	escort._physics_process(0.5)
+	assert_false(chest.is_open)
+	for enemy in escort._attackers:
+		enemy.stun(8.0)
+	escort._physics_process(5.0)
+	assert_true(chest.is_open)
+
+
 func _clear_camp(game: Node, chest: Chest) -> void:
 	for enemy in game.enemies:
 		if enemy._home.distance_squared_to(chest.global_position) <= 25.0:

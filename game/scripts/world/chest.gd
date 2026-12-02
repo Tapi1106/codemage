@@ -5,6 +5,8 @@ extends Node3D
 
 signal opened(chest: Chest, item: ItemData)
 
+const CampEscort = preload("res://scripts/world/camp_escort.gd")
+
 const LOCKS := {
 	"iron": {"entry": "unlock", "phase": 1,
 		"desc_cs": "Zámek: kombinace je a krát b plus 7. Napiš int unlock(int a, int b).",
@@ -31,6 +33,8 @@ var is_open := false
 var objective := ""
 var _objective_done := false
 var _camp_marker: Label3D
+var _escort: Node3D
+var _prisoner: Node3D
 var _model: Node3D
 var _guarded_key := ""
 
@@ -53,12 +57,16 @@ func _ready() -> void:
 		_camp_marker.visibility_range_end = 17.0
 		_camp_marker.text = _objective_name()
 		add_child(_camp_marker)
+		if objective == "rescue":
+			_prisoner = CampEscort.Member.new()
+			_prisoner.position = Vector3(0.75, 0.0, 0.5)
+			add_child(_prisoner)
 
 
 func _objective_name() -> String:
-	if Loc.language == "cs":
-		return "Rituál" if objective == "ritual" else "Poplašný zvon"
-	return "Ritual" if objective == "ritual" else "Alarm bell"
+	var titles := {"ritual": ["Rituál", "Ritual"], "alarm": ["Poplašný zvon", "Alarm bell"],
+		"rescue": ["Osvobodit zajatce", "Free the prisoner"], "escort": ["Doprovod karavany", "Escort caravan"]}
+	return titles[objective][0 if Loc.language == "cs" else 1]
 
 
 func prompt() -> String:
@@ -77,7 +85,7 @@ func _guards_alive() -> bool:
 	if kind != "guarded":
 		return false
 	for node in get_parent().get_children():
-		if node is Enemy and node.is_alive() and node._home.distance_squared_to(global_position) <= 25.0:
+		if node is Enemy and node.is_alive() and not node.is_queued_for_deletion() and node._home.distance_squared_to(global_position) <= 25.0:
 			return true
 	return false
 
@@ -91,6 +99,8 @@ func interact(game: Node) -> void:
 			open_now(game)
 		game.quest_editor.open_function(_objective_name(), Loc.pick(RITUAL, "desc"), RITUAL, RITUAL.template)
 		return
+	if is_instance_valid(_escort):
+		return
 	if _guards_alive():
 		game.hud.log_message("Truhlu ještě střeží nestvůry." if Loc.language == "cs" else "Monsters are still guarding this chest.", "warning")
 		return
@@ -102,12 +112,34 @@ func interact(game: Node) -> void:
 		for offset in [Vector3.LEFT, Vector3.RIGHT]:
 			game.spawn_enemy("bandit", global_position + offset * 2.0)
 		return
+	if not _objective_done and objective == "rescue":
+		_prisoner.queue_free()
+		_complete_objective()
+		game.hud.log_message("Zajatec je volný. Nechal ti klíč k truhle." if Loc.language == "cs" else "The prisoner is free and left you the chest key.", "print")
+	if not _objective_done and objective == "escort":
+		_escort = CampEscort.new()
+		_escort.game = game
+		add_child(_escort)
+		_escort.finished.connect(_escort_finished.bind(game))
+		return
 	if LOCKS.has(kind):
 		var lock: Dictionary = LOCKS[kind]
 		game.quest_editor.on_solved = func(): open_now(game)
 		game.quest_editor.open_function(Loc.t("ui.locked_chest"), Loc.pick(lock, "desc"), lock, lock.template)
 	else:
 		open_now(game)
+
+
+func _escort_finished(success: bool, game: Node) -> void:
+	_escort.queue_free()
+	_escort = null
+	var cs := Loc.language == "cs"
+	if success:
+		_complete_objective()
+		game.hud.log_message("Oba kupci dorazili v pořádku." if cs else "Both merchants made it to safety.", "print")
+		open_now(game)
+	else:
+		game.hud.log_message("Posádka padla. Až budeš připravený, zkus doprovod znovu." if cs else "A crew member fell. Try the escort again when ready.", "warning")
 
 
 func _complete_objective() -> void:

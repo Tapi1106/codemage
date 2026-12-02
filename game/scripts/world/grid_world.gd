@@ -45,10 +45,10 @@ const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3)
 	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
-const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded"}
+const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded", "\uE167": "guarded", "\uE168": "guarded"}
 const HUNT_SIGNS := {"\uE164": 0, "\uE165": 1, "\uE166": 2}
 const EXPLORATION_SEALS := {"\uE162": "floodgate", "\uE163": "moon_rune"}
-const CAMP_OBJECTIVES := {"\uE160": "ritual", "\uE161": "alarm"}
+const CAMP_OBJECTIVES := {"\uE160": "ritual", "\uE161": "alarm", "\uE167": "rescue", "\uE168": "escort"}
 const Bestiary = preload("res://scripts/systems/bestiary.gd")
 
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
