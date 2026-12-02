@@ -181,3 +181,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - Playtestové opravy a hudba s očištěnými metadaty jsou ve verzi [v0.1.15-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.15-playtest).
 
 - **D-126:** 102 vzhledových kombinací výstroje, 104 variant běžných nepřátel z osmi rodin a 24 nových táborů se střeženou truhlou ve dvanácti oblastech.
+
+- Rozšířená výstroj, bestiář a tábory jsou ve verzi [v0.1.16-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.16-playtest).
