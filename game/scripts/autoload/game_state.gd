@@ -26,6 +26,7 @@ var known_elements: Array = []    ## elementy, které hráč umí (D-122; Arkán
 var skills: Array = []            ## naučené uzly Stromu dovedností
 var bonus_skill_points := 0       ## body ze Svitků vědění
 var gold := 0
+var spellbook: Dictionary = {}    ## D-157: Kniha mých kouzel – jméno → {code, type}; každé funkční uložené kouzlo
 var hint_runes := 3               ## runy nápovědy (DESIGN 2.5)
 var stars: Dictionary = {}        ## quest → počet hvězd
 var flags: Array = []             ## herní příznaky (např. "grand_ritual")
@@ -56,6 +57,7 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	spellbook = {}
 	inventory.clear()
 	materials = 0
 	xp = 0
@@ -163,6 +165,8 @@ func set_spell(slot: int, spell_name: String, code: String) -> void:
 	s.name = spell_name
 	s.code = code
 	s.compile(feature_flags(), language)
+	if s.ok and spell_name.strip_edges() != "":
+		spellbook[spell_name.strip_edges()] = {"code": code}
 	grimoire_changed.emit(slot)
 
 
@@ -211,7 +215,7 @@ func snapshot() -> Dictionary:
 	var data := {
 		"version": 3, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
 		"level": level, "level_stat_points": level_stat_points.duplicate(),
-		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
+		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "spellbook": spellbook, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
 		"pending_chest_loot": pending_chest_loot,
@@ -294,6 +298,7 @@ func load_data(slot: int) -> bool:
 			if n.branch == "gate" and int(n.level) <= level and not str(n.params.element) in known_elements:
 				known_elements.append(str(n.params.element))
 	gold = int(d.get("gold", 0))
+	spellbook = d.get("spellbook", {})
 	hint_runes = int(d.get("hint_runes", 3))
 	stars = d.get("stars", {})
 	flags = d.get("flags", [])

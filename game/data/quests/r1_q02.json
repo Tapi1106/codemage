@@ -65,6 +65,13 @@
     "r1_q01"
   ],
   "solution": "int cena(int kusy, int zaKus) {\n    return kusy * zaKus;\n}\n",
+  "guided_template": "int cena(int kusy, int zaKus) {\n    return [[0]];\n}\n",
+  "showcase": {
+    "cs": "{0} jablek po {1} zl. – obchodník napíše na ceduli: {result} zl.",
+    "en": "{0} apples at {1} gold – the merchant writes: {result} gold.",
+    "bad_cs": "Obchodník napíše {result} zl. a chytá se za hlavu: „Tím bych zkrachoval!“",
+    "bad_en": "The merchant writes {result} gold: “That would ruin me!”"
+  },
   "title_key": "quest.r1_q02.title",
   "story_key": "quest.r1_q02.story",
   "hints": [

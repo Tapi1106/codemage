@@ -28,6 +28,12 @@
     "first_try": true
   },
   "solution": "int poklad() {\n    int zlataki = 10;\n    return zlataki;\n}\n",
+  "showcase": {
+    "cs": "Stařešina otevře pokladnici a napočítá {result} zlaťáků.",
+    "en": "The elder opens the treasury and counts {result} coins.",
+    "bad_cs": "Stařešina počítá… {result}? „Kam se poděla zbytek?“",
+    "bad_en": "The elder counts… {result}? “Where did the rest go?”"
+  },
   "title_key": "quest.r1_q01.title",
   "story_key": "quest.r1_q01.story",
   "hints": [

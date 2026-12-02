@@ -9,6 +9,9 @@ signal board_refreshed
 const DATA := "res://data/knowledge/concepts.json"
 const CHALLENGES := "res://data/knowledge/challenges.json"
 const BOARD_SIZE := 3
+const REVIEW_AGE := 6        ## D-156: po kolika dokončených úlohách je pojem „dávno“ (opakování ×2)
+const DUEL_SECONDS := 60.0   ## D-155: časový limit kódového souboje
+const DUEL_GOLD := 25
 
 var concepts: Array = []
 var by_id: Dictionary = {}
@@ -181,18 +184,46 @@ func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 			args.append(int(sub.call(str(a))) if typeof(a) == TYPE_STRING else a)
 		var r: Dictionary = rt.run(str(t.entry), args, {"max_steps": 10000})
 		tests.append({"args": args, "expect": r.return_value, "visible": tt.get("visible", true), "category": tt.get("category", "")})
-	return {"id": "board_%s_%d" % [t.id, board_round], "template": t.id, "type": "write_function", "entry": t.entry,
+	# D-156: pojem dlouho nepoužitý → „Opakování“ s dvojnásobnou odměnou
+	var stale: bool = t.concepts.all(func(c): return progress.has(c) and clock - int(progress[c].last_used) >= REVIEW_AGE)
+	var title_prefix := ("Opakování ×2: " if Loc.language == "cs" else "Review ×2: ") if stale else ""
+	return {"id": "board_%s_%d" % [t.id, board_round], "template": t.id, "type": "write_function", "entry": t.entry, "review": stale,
 		"signature": t.signature, "phase": int(t.get("phase", 1)), "concepts": t.concepts,
-		"title": sub.call(Tutorial.txt(t.title)), "story": sub.call(Tutorial.txt(t.story)),
+		"title": title_prefix + sub.call(Tutorial.txt(t.title)), "story": sub.call(Tutorial.txt(t.story)),
 		"starter_code": sub.call(str(t.starter_code)), "solution": solution, "tests": tests, "constraints": {}}
 
 
 func on_challenge_completed(ch: Dictionary) -> void:
 	on_quest_completed(str(ch.id), ch.concepts, 0)
 	board = board.filter(func(b): return b.id != ch.id)
-	GameState.add_xp(15)
+	var review: bool = ch.get("review", false)
+	GameState.add_xp(30 if review else 15)
 	GameState.hint_runes += 1
+	if review:
+		GameState.gold += 15
+	if ch.get("duel", false) and ch.get("in_time", false):
+		GameState.gold += DUEL_GOLD
+		GameState.flags.append("duel_won")
 	board_refreshed.emit()
+
+
+## D-155: kódový souboj s učitelem – náhodná známá výzva s časovým limitem; v limitu bonus zlata.
+func make_duel(seed_value := -1) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value if seed_value >= 0 else Time.get_ticks_usec()
+	var pool: Array = templates.filter(func(t): return int(t.get("phase", 1)) <= GameState.language_phase \
+		and t.concepts.all(func(c): return progress.has(c)))
+	if pool.is_empty():
+		pool = templates.filter(func(t): return int(t.get("phase", 1)) <= GameState.language_phase)
+	if pool.is_empty():
+		return {}
+	var ch := instantiate(pool[rng.randi_range(0, pool.size() - 1)], rng)
+	ch.id = "duel_%d" % rng.randi()
+	ch.duel = true
+	ch.review = false
+	ch.time_limit = DUEL_SECONDS
+	ch.title = ("Souboj s učitelem: " if Loc.language == "cs" else "Duel with the teacher: ") + str(ch.title).replace("Opakování ×2: ", "").replace("Review ×2: ", "")
+	return ch
 
 
 func to_dict() -> Dictionary:

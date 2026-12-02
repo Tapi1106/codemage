@@ -58,6 +58,30 @@
         "text_en": "When you freeze the overflow in the Swamp ruins with Ice, the water drains elsewhere and a stone walkway rises from the flooded pit next to it. An old Hydra hunters' manual lies on the lectern. After reading it you deal 25 % more damage to a stunned Hydra."
       },
       {
+        "heading_cs": "Nový pojem a nápovědy",
+        "heading_en": "New concepts and hints",
+        "text_cs": "Když úkol přináší něco nového, postava ti to nejdřív krátce vysvětlí: v příkladu si změníš číslo a hned uvidíš výsledek, pak odpovíš na jednu rychlou otázku. První nápověda je zdarma – zvýrazní řádek, kde hledat, a připomene zásadu. Druhá vysvětlí princip, třetí ukáže vzorový řádek. Ve vesnici píšeš jen do zlatých okének, plný editor přijde v Lese.",
+        "text_en": "When a task brings something new, a character first explains it: change a number in the example and see the result, then answer one quick question. The first hint is free – it highlights the line to look at and recalls the rule. The second explains the idea, the third shows a sample line. In the village you only write into golden boxes; the full editor comes in the Forest."
+      },
+      {
+        "heading_cs": "Když kód nefunguje",
+        "heading_en": "When the code doesn't work",
+        "text_cs": "Výsledky ukážou, co tvůj kód udělal ve světě, a přidají častou chybu u daného pojmu. Po druhém neúspěchu se objeví „Ukaž mi, co se stalo“ – kód se přehraje krok za krokem se stejným vstupem.",
+        "text_en": "The results show what your code did in the world and add a common mistake for the concept. After the second failure, “Show me what happened” replays the code step by step with the same input."
+      },
+      {
+        "heading_cs": "Nástěnka: opakování a kódový souboj",
+        "heading_en": "Noticeboard: review and code duel",
+        "text_cs": "Výzvy označené „Opakování ×2“ opakují pojmy, které jsi dlouho nepoužil – dávají dvojnásobek XP a 15 zlatých. Kódový souboj s učitelem je výzva na 60 sekund; když ji stihneš, dostaneš 25 zlatých navíc.",
+        "text_en": "Challenges marked “Review ×2” review concepts you haven't used for a while – double XP and 15 gold. The code duel with the teacher is a 60-second challenge; finish in time for 25 extra gold."
+      },
+      {
+        "heading_cs": "Moje kouzla",
+        "heading_en": "My spells",
+        "text_cs": "Každé kouzlo, které uložíš a funguje, se zapíše do deníku na záložku Moje kouzla. Odtud ho můžeš kdykoli vrátit do kteréhokoli slotu grimoáru.",
+        "text_en": "Every spell you save that works is recorded in the journal under My spells. From there you can put it back into any grimoire slot."
+      },
+      {
         "heading_cs": "Kde hledat další pomoc",
         "heading_en": "Where to find more help",
         "text_cs": "V deníku najdeš Kodex s odemčenými vysvětleními pojmů C++. Strom Znalostí ukazuje, které pojmy už máš procvičené.",

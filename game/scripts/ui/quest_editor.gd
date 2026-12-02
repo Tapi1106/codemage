@@ -1,5 +1,7 @@
 class_name QuestEditor
 extends GameWindow
+
+signal showcase_shown(giver: String, text: String, ok: bool)   ## D-152: scénka výsledku ve světě
 ## Kniha úkolu (DESIGN 2): zadání, editor, spuštění testů s výsledky (viditelné / skryté), nápovědy za runy,
 ## odevzdání s hvězdami. Typy: napiš / oprav / doplň / předpověz výstup / puzzle / hack.
 ## Stejné okno slouží pro zámky beden (open_function + on_solved).
@@ -41,6 +43,10 @@ var _native_current := ""
 var _build_thread: Thread          ## překlad skutečným kompilátorem běží mimo hlavní vlákno (hra nezamrzne)
 var _build_code := ""
 var _tested_code := ""             ## kód, pro který platí last_result (odevzdání ho nepřekládá znovu)
+var duel_left := 0.0               ## D-155: kódový souboj – zbývající čas (0 = bez limitu / vypršel)
+var _duel_title := ""
+var lesson_panel: LessonPanel      ## D-149: minilekce před úkolem s novým pojmem
+var _main: VBoxContainer           ## obsah knihy úkolu (schová se, když běží minilekce)
 
 
 func _init() -> void:
@@ -156,6 +162,18 @@ func _init() -> void:
 	_hint_btn.pressed.connect(take_hint)
 	buttons.add_child(_hint_btn)
 	resized.connect(_resize_quest_panel)
+	# D-149: obsah do jednoho kontejneru, aby ho minilekce mohla dočasně nahradit
+	_main = VBoxContainer.new()
+	_main.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_main.add_theme_constant_override("separation", body.get_theme_constant("separation"))
+	for c in body.get_children():
+		body.remove_child(c)
+		_main.add_child(c)
+	body.add_child(_main)
+	lesson_panel = LessonPanel.new()
+	lesson_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lesson_panel.finished.connect(_on_lesson_finished)
+	body.add_child(lesson_panel)
 
 
 func _add_program_console(parent: VBoxContainer) -> void:
@@ -232,6 +250,38 @@ func open_quest(id: String) -> void:
 	quest_id = id
 	var q: Dictionary = Quests.defs[id]
 	_open(q, Quests.title(id), Quests.story(id), Quests.solutions.get(id, q.get("starter_code", "")))
+	_maybe_lesson(q)
+
+
+## D-151: zlatá okénka místo prázdné funkce – jen ve fázi 1 a jen pro čerstvě otevřený úkol (ne rozpracovaný kód).
+static func uses_guided_template(q: Dictionary, code: String) -> bool:
+	return q.has("guided_template") and GameState.language_phase <= 1 \
+		and (code == str(q.get("starter_code", "")) or code == "")
+
+
+## D-149: úkol přináší pojem, který hráč ještě nezná → nejdřív minilekce (jednou na pojem).
+func _maybe_lesson(q: Dictionary) -> void:
+	if q.get("type", "") in ["talk", "boss", "combat", "hack", "native", "program"]:
+		return
+	var fresh := Lessons.new_concepts(q.get("concepts", []))
+	if fresh.is_empty():
+		return
+	_main.visible = false
+	lesson_panel.start(fresh, giver_name(str(q.get("giver", ""))))
+
+
+static func giver_name(giver: String) -> String:
+	if DialogBox.NPC_NAMES.has(giver):
+		var n: Array = DialogBox.NPC_NAMES[giver]
+		return str(n[0] if Loc.language == "cs" else n[1])
+	return ""
+
+
+func _on_lesson_finished() -> void:
+	_main.visible = true
+	_refresh_hints()
+	if code_panel.visible:
+		code_panel.editor.grab_focus()
 
 
 ## Zámek bedny: {entry, phase, template, tests, desc_*}.
@@ -246,8 +296,12 @@ func open_function(title: String, desc: String, fdef: Dictionary, code: String, 
 ## Výzva z nástěnky (DESIGN_ONBOARDING §7): stejné okno, odměna přes Knowledge.
 func open_challenge(ch: Dictionary) -> void:
 	quest_id = ""
-	on_challenge = func(): Knowledge.on_challenge_completed(ch)
+	on_challenge = func():
+		ch["in_time"] = duel_left > 0.0
+		Knowledge.on_challenge_completed(ch)
 	_open(ch, str(ch.title), str(ch.story), str(ch.starter_code))
+	duel_left = float(ch.get("time_limit", 0.0))
+	_duel_title = str(ch.title)
 
 
 ## Režim Mistra: vygenerované kolo výzvy (quest typu native bez id) – po vyřešení zavolá on_done.
@@ -259,9 +313,13 @@ func open_master(q: Dictionary, on_done: Callable) -> void:
 
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	qdef = q
+	duel_left = 0.0
+	_main.visible = true
+	lesson_panel.visible = false
 	on_solved = Callable()
 	_local_hint_level = 0
 	_replay_case = -1
+	code_panel.hint_line = -1
 	code_panel.early_steps = _can_replay_case()
 	failed_runs = 0
 	last_result = {}
@@ -317,6 +375,11 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		code_panel.palette_enabled = not code_panel.native   # dílky 1. dějství (print, výstřel) do skutečného C++ nepatří
 		if code_panel.native:
 			_open_native_files(code)
+		elif uses_guided_template(q, code):
+			# D-151: v 1. regionu se píše jen do zlatých okének – zbytek funkce je hotový a zamčený
+			code_panel.set_template(str(q.guided_template))
+			_meta.text += ("   ·   Ve vesnici měníš jen zlatá okénka – plný editor odemkneš v Lese." if Loc.language == "cs"
+				else "   ·   In the village you only edit the golden boxes – the full editor unlocks in the Forest.")
 		else:
 			code_panel.set_code(code)
 		code_panel.set_variables_visible(q.type not in ["hack", "program", "native"])
@@ -492,7 +555,14 @@ func run_tests_async() -> void:
 	_build_thread.start(func(): return Quests.evaluate_def(q, code))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if duel_left > 0.0 and visible:
+		duel_left = maxf(0.0, duel_left - delta)
+		var cs := Loc.language == "cs"
+		if duel_left > 0.0:
+			title_label.text = ("Souboj: %s – zbývá %d s" if cs else "Duel: %s – %d s left") % [_duel_title, ceili(duel_left)]
+		else:
+			title_label.text = ("Souboj: %s – čas vypršel (dokonči bez bonusu)" if cs else "Duel: %s – time is up (finish without bonus)") % _duel_title
 	if _build_thread != null and not _build_thread.is_alive():
 		var r: Dictionary = _build_thread.wait_to_finish()
 		_build_thread = null
@@ -616,15 +686,92 @@ func format_results(r: Dictionary) -> String:
 			else:
 				var cat: String = t.category if bool(Settings.mode().get("hidden_test_categories", true)) else ""
 				lines.append("%s skrytý test č. %d selhal%s" % [mark, t.index, (" (%s)" % cat) if cat != "" else ""])
+	var scene := showcase_text(qdef, r)
+	if scene != "":
+		lines.append("\n[color=#3a2a6b][b]%s[/b] %s[/color]" % ["Ve světě:" if Loc.language == "cs" else "In the world:", scene.replace("[", "[lb]")])
 	if not r.passed and qdef.type not in ["predict_output", "hack", "demo", "program", "native"]:
 		for m in EditorHelp.test_mistakes(current_code(), r):
 			lines.append("[color=#1d3b2a]Tip: %s[/color]" % m)
+		# D-153: lidská rada podle pojmu úkolu (stejná zásada jako v minilekci)
+		for c in qdef.get("concepts", []):
+			var mistake := Lessons.mistake(str(c))
+			if mistake != "":
+				lines.append("[color=#1d3b2a]%s %s[/color]" % ["Častá chyba:" if Loc.language == "cs" else "Common mistake:", mistake.replace("[", "[lb]")])
+				break
+		var quip := npc_quip(str(qdef.get("giver", "")), not r.compile_errors.is_empty())
+		if quip != "":
+			lines.append("[i]%s[/i]" % quip.replace("[", "[lb]"))
+		if failed_runs >= 2 and _can_replay_case():
+			var first := _first_failed_visible(r)
+			if first > 0:
+				lines.append("[url=case:%d][b][color=#653900]» %s[/color][/b][/url]" % [first,
+					"Ukaž mi, co se stalo – projdi kód krok za krokem" if Loc.language == "cs" else "Show me what happened – step through the code"])
 	if r.has("statements") and int(r.statements) > 0:
 		lines.append("\n[color=#6b3a2e]Příkazů: %d[/color]" % int(r.statements))
 	if r.passed:
 		var preview := Quests.compute_stars(quest_id, r) if quest_id != "" else 1
 		lines.append("\n[color=#2f6b3a][b]Všechny testy prošly![/b][/color]  %s" % ("★".repeat(preview) + "☆".repeat(3 - preview)))
 	return "\n".join(lines)
+
+
+func _first_failed_visible(r: Dictionary) -> int:
+	for t in r.get("results", []):
+		if not t.passed and t.get("visible", false):
+			return int(t.index)
+	return 0
+
+
+## D-152: scénka „co tvůj kód udělal ve světě“ – z prvního viditelného testu a skutečného výsledku.
+static func showcase_text(q: Dictionary, r: Dictionary) -> String:
+	var sc: Dictionary = q.get("showcase", {})
+	if sc.is_empty() or not r.get("compile_errors", []).is_empty():
+		return ""
+	var t: Dictionary = {}
+	for x in r.get("results", []):
+		if x.get("visible", false):
+			t = x
+			break
+	if t.is_empty():
+		return ""
+	var cs := Loc.language == "cs"
+	var ok: bool = t.passed
+	var key := ("cs" if cs else "en") if ok or not sc.has("bad_cs") else ("bad_cs" if cs else "bad_en")
+	var text := str(sc.get(key, ""))
+	var args: Array = t.get("args", [])
+	for i in args.size():
+		text = text.replace("{%d}" % i, _fmt(args[i]))
+	var actual: Variant = t.get("actual")
+	text = text.replace("{result}", _fmt(actual).trim_prefix("\"").trim_suffix("\""))
+	if sc.has("words") and typeof(actual) == TYPE_BOOL:
+		var w: Array = sc.words["true" if actual else "false"]
+		text = text.replace("{result_word}", str(w[0] if cs else w[1]))
+	return text
+
+
+## D-153: vtipná hláška zadavatele, když kód nefunguje (technický popis zůstává nad ní).
+const QUIPS := {
+	"smith": [["Kovář: „Tohle se neukove. Bez středníku je to jak kladivo bez násady.“", "Kovář: „Pruty pořád nesedí. Změř to znovu, učni.“"],
+		["Smith: “This won't forge. Without a semicolon it's a hammer without a handle.”", "Smith: “The bars still don't match. Measure again, apprentice.”"]],
+	"merchant": [["Obchodník: „S takovým kódem bych prodával jablka zadarmo!“", "Obchodník: „Čísla nesedí. Zákazník mi utíká!“"],
+		["Merchant: “With code like this I'd give apples away for free!”", "Merchant: “The numbers are off. My customer is leaving!”"]],
+	"baker": [["Pekař: „Těsto mi zase spadlo. Kouzlo se ani nerozpéklo.“", "Pekař: „Bochníky jsou křivé. Zkus to ještě jednou.“"],
+		["Baker: “My dough collapsed again. The spell didn't even rise.”", "Baker: “The loaves are lopsided. Try again.”"]],
+	"elder": [["Stařešina: „Pokladnice se ani nehnula. Podívej se na to klidně ještě jednou.“", "Stařešina: „Počty nesedí, ale nikam nespěcháme.“"],
+		["Elder: “The treasury didn't budge. Take another calm look.”", "Elder: “The count is off, but there is no hurry.”"]],
+	"guard": [["Strážný: „Stůj! Tohle kouzlo nemá propustku – nezkompiluje se.“", "Strážný: „Pokladna nesedí. Přepočítej to.“"],
+		["Guard: “Halt! This spell has no pass – it doesn't compile.”", "Guard: “The chest doesn't add up. Count again.”"]],
+	"villager": [["Vesničanka: „Vajíčka mi vypadla z košíku!“", "Vesničanka: „Hm, to se nepočítá tak, jak myslíš.“"],
+		["Villager: “The eggs fell out of my basket!”", "Villager: “Hm, that's not how it adds up.”"]],
+	"well": [["Studna jen zabublá. Runy se nerozsvítily.", "Mříž zaskřípe, ale nepohne se."],
+		["The well just gurgles. The runes stay dark.", "The grate creaks but doesn't move."]],
+}
+
+
+static func npc_quip(giver: String, compile_error: bool) -> String:
+	if not QUIPS.has(giver):
+		return ""
+	var pair: Array = QUIPS[giver][0 if Loc.language == "cs" else 1]
+	return str(pair[0] if compile_error else pair[1])
 
 
 ## Hláška kompilátoru: skutečný kompilátor (soubor:řádek, originální text, české vysvětlení), herní interpret jen řádek.
@@ -719,12 +866,34 @@ func _refresh_hints() -> void:
 		_hint_btn.text = "Nápověda %d/%d (%s)  · runy: %d" % [level + 1, total, "zdarma" if cost == 0 else "%d runa" % cost if cost == 1 else "%d runy" % cost, GameState.hint_runes]
 	var shown := Quests.revealed_hints(quest_id)
 	_hints.visible = not shown.is_empty()
+	code_panel.show_hint_line(Quests.hint_line(qdef) if level >= 1 else -1)
 	var lines: Array = []
 	for i in shown.size():
 		lines.append("[b]%d.[/b] %s" % [i + 1, str(shown[i]).replace("[", "[lb]")])
 	if level >= 3:
 		lines.append("[i][color=#7a1f2b]Částečné řešení: max. 1★.[/color][/i]")
 	_hints.text = "\n".join(lines)
+
+
+## D-154: odznaky stylu po odevzdání – hvězdy se ukážou i s tím, za co jsou.
+signal badges_earned(text: String)
+
+
+func _announce_badges(r: Dictionary) -> void:
+	if quest_id == "":
+		return
+	var cs := Loc.language == "cs"
+	var got: Array[String] = []
+	var stars_cfg: Dictionary = qdef.get("stars", {})
+	if stars_cfg.get("no_hints", false) and int(Quests.hint_level.get(quest_id, 0)) == 0:
+		got.append("bez nápovědy" if cs else "no hints")
+	if stars_cfg.get("first_try", false) and failed_runs == 0:
+		got.append("na první pokus" if cs else "first try")
+	if stars_cfg.has("statements_le") and int(r.get("statements", 99)) <= int(stars_cfg.statements_le):
+		got.append("nejkratší řešení" if cs else "shortest solution")
+	var stars := Quests.compute_stars(quest_id, r)
+	var text := ("%s  %s" % ["★".repeat(stars) + "☆".repeat(3 - stars), "  ·  ".join(got)]).strip_edges()
+	badges_earned.emit(text)
 
 
 func turn_in() -> bool:
@@ -739,6 +908,10 @@ func turn_in() -> bool:
 		_results.text = format_results(r)
 		if not r.passed:
 			return false
+		var scene := showcase_text(qdef, r)
+		if scene != "":
+			showcase_shown.emit(str(qdef.get("giver", "")), scene, true)
+		_announce_badges(r)
 	else:
 		var r := run_tests()
 		if not r.passed:

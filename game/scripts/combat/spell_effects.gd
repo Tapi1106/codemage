@@ -45,7 +45,7 @@ static func zone(parent: Node, pos: Vector3, kind: String, radius: float, second
 
 
 ## Plovoucí text nad cílem (reakce, kritický zásah, svitek).
-static func float_text(parent: Node, pos: Vector3, text: String, color: Color, size := 64) -> void:
+static func float_text(parent: Node, pos: Vector3, text: String, color: Color, size := 64, seconds := 1.1) -> void:
 	if parent == null:
 		return
 	var l := Label3D.new()
@@ -61,8 +61,8 @@ static func float_text(parent: Node, pos: Vector3, text: String, color: Color, s
 	parent.add_child(l)
 	l.global_position = pos + Vector3(0, 1.6, 0)
 	var tw := l.create_tween()
-	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 1.1, 0), 1.1).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 1.1).set_delay(0.45)
+	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 1.1, 0), seconds).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, minf(1.1, seconds)).set_delay(maxf(0.45, seconds - 0.8))
 	tw.tween_callback(l.queue_free)
 
 

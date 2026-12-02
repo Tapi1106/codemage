@@ -14,9 +14,9 @@ func _init() -> void:
 	super(Loc.t("ui.journal"), "parchment", Vector2(1500, 860))
 	var tabs := HBoxContainer.new()
 	body.add_child(tabs)
-	for t in [["quests", "ui.quests"], ["codex", "ui.codex"]]:
+	for t in [["quests", "ui.quests"], ["codex", "ui.codex"], ["spells", ""]]:
 		var b := Button.new()
-		b.text = Loc.t(t[1])
+		b.text = Loc.t(t[1]) if t[1] != "" else ("Moje kouzla" if Loc.language == "cs" else "My spells")
 		b.pressed.connect(func(): show_tab(t[0]))
 		tabs.add_child(b)
 	var tree := Button.new()
@@ -88,6 +88,18 @@ func refresh() -> void:
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.pressed.connect(show_quest.bind(id))
 			_list.add_child(b)
+	elif _tab == "spells":
+		if GameState.spellbook.is_empty():
+			_detail.text = "Tady se sbírá každé kouzlo, které napíšeš, uložíš a funguje. Zatím je kniha prázdná." if Loc.language == "cs" \
+				else "Every spell you write, save and that works is collected here. The book is empty so far."
+		var names: Array = GameState.spellbook.keys()
+		names.sort()
+		for n in names:
+			var b := Button.new()
+			b.text = str(n)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.pressed.connect(show_spell.bind(str(n)))
+			_list.add_child(b)
 	else:
 		for e in Codex.entries:
 			if not e.id in GameState.codex:
@@ -97,6 +109,27 @@ func refresh() -> void:
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.pressed.connect(show_codex.bind(e.id))
 			_list.add_child(b)
+
+
+## D-157: Kniha mých kouzel – kód kouzla a tlačítka pro vrácení do slotu grimoáru.
+func show_spell(spell_name: String) -> void:
+	_selected = ""
+	var e: Dictionary = GameState.spellbook.get(spell_name, {})
+	_detail.text = "[font_size=40][b]%s[/b][/font_size]\n\n[code]%s[/code]" % [spell_name.replace("[", "[lb]"), str(e.get("code", "")).replace("[", "[lb]")]
+	_open_btn.visible = false
+	for c in _list.get_children():
+		if c.has_meta("slot_button"):
+			c.queue_free()
+	var row := HBoxContainer.new()
+	row.set_meta("slot_button", true)
+	for slot in GameState.SLOT_COUNT:
+		var b := Button.new()
+		b.text = ("Do slotu %d" if Loc.language == "cs" else "To slot %d") % (slot + 1)
+		b.pressed.connect(func():
+			GameState.set_spell(slot, spell_name, str(e.get("code", "")))
+			_detail.text += "\n\n[color=#2f6b3a]%s[/color]" % (("Kouzlo je ve slotu %d." if Loc.language == "cs" else "The spell is in slot %d.") % (slot + 1)))
+		row.add_child(b)
+	_list.add_child(row)
 
 
 func show_codex(id: String) -> void:

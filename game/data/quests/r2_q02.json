@@ -51,6 +51,12 @@
     "r2_q01"
   ],
   "solution": "int cesta(int vlci) {\n    // 1 = lesní stezka, 2 = brod\n    if (vlci >= 3) {\n        return 2;\n    }\n    else {\n        return 1;\n    }\n}\n",
+  "showcase": {
+    "cs": "Na stezce je {0} vlků – ukazatel ukáže na cestu č. {result}.",
+    "en": "{0} wolves on the trail – the signpost points to path {result}.",
+    "bad_cs": "Ukazatel se roztočí a ukáže na cestu č. {result}. Poutník váhá…",
+    "bad_en": "The signpost spins and points to path {result}. The traveller hesitates…"
+  },
   "title_key": "quest.r2_q02.title",
   "story_key": "quest.r2_q02.story",
   "hints": [

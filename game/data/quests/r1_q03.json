@@ -3,20 +3,17 @@
   "type": "write_function",
   "giver": "smith",
   "concepts": [
+    "expressions",
     "variables",
-    "comparison",
     "return"
   ],
-  "signature": "int vetsi(int a, int b)",
-  "entry": "vetsi",
-  "starter_code": "int vetsi(int a, int b) {\n    // tvůj kód\n    return 0;\n}\n",
-  "features_required": [
-    "conditions"
-  ],
+  "signature": "int prumer(int a, int b)",
+  "entry": "prumer",
+  "starter_code": "int prumer(int a, int b) {\n    // průměrná délka obou prutů\n    return 0;\n}\n",
+  "guided_template": "int prumer(int a, int b) {\n    return [[0]];\n}\n",
   "constraints": {
-    "max_statements": 4,
+    "max_statements": 3,
     "max_steps": 200,
-    "must_use": [],
     "forbidden": [
       "loops"
     ]
@@ -24,10 +21,10 @@
   "tests": [
     {
       "args": [
-        3,
-        7
+        4,
+        8
       ],
-      "expect": 7,
+      "expect": 6,
       "visible": true
     },
     {
@@ -35,45 +32,50 @@
         10,
         2
       ],
-      "expect": 10,
+      "expect": 6,
       "visible": true
     },
     {
       "args": [
-        -5,
-        -9
+        7,
+        8
       ],
-      "expect": -5,
+      "expect": 7,
       "visible": false,
-      "category": "záporná čísla"
+      "category": "lichý součet"
     },
     {
       "args": [
-        4,
-        4
+        0,
+        0
       ],
-      "expect": 4,
+      "expect": 0,
       "visible": false,
-      "category": "stejná čísla"
+      "category": "nula"
     }
   ],
   "rewards": {
     "xp": 50,
     "gold": 20,
     "unlocks": [
-      "codex:conditions",
-      "codex:comparison"
+      "codex:expressions"
     ]
   },
   "stars": {
-    "statements_le": 3,
+    "statements_le": 1,
     "no_hints": true,
     "first_try": true
   },
   "prerequisites": [
     "r1_q02"
   ],
-  "solution": "int vetsi(int a, int b) {\n    if (a > b) return a;\n    return b;\n}\n",
+  "solution": "int prumer(int a, int b) {\n    return (a + b) / 2;\n}\n",
+  "showcase": {
+    "cs": "Kovář přeložil pruty {0} a {1} – oba teď mají {result} pídí.",
+    "en": "The smith reforged bars {0} and {1} – both are now {result} spans long.",
+    "bad_cs": "Kovář měří… {result} pídí? „To se mi nezdá, jeden prut je pořád kratší!“",
+    "bad_en": "The smith measures… {result} spans? “That's not right!”"
+  },
   "title_key": "quest.r1_q03.title",
   "story_key": "quest.r1_q03.story",
   "hints": [
@@ -82,15 +84,16 @@
     "hint.r1_q03.3"
   ],
   "region": 1,
+  "features_required": [],
   "similar": {
     "title": {
-      "cs": "Menší ze dvou",
-      "en": "The smaller one"
+      "cs": "Průměr tří",
+      "en": "Average of three"
     },
-    "code": "int mensi(int a, int b) {\n    if (a < b) return a;\n    return b;\n}",
+    "code": "int prumer3(int a, int b, int c) {\n    return (a + b + c) / 3;\n}",
     "explain": {
-      "cs": "Když platí podmínka, return ukončí funkci. Jinak se pokračuje dalším řádkem.",
-      "en": "return ends the function."
+      "cs": "Závorky zařídí, že se nejdřív všechno sečte a teprve pak dělí.",
+      "en": "Parentheses make the addition happen before the division."
     }
   }
 }

@@ -1,0 +1,201 @@
+class_name LessonPanel
+extends PanelContainer
+## D-149: minilekce před úkolem. Postava, která úkol zadává, vysvětlí nový pojem ve 2–3 větách, hráč si
+## v živém příkladu změní číslo a hned vidí výsledek, pak odpoví na jednu rychlou otázku. Teprve potom úkol.
+
+signal finished
+
+var concepts: Array = []
+var index := 0
+var speaker := ""
+var answered := false
+var _title: Label
+var _text: RichTextLabel
+var _code: CodeEdit
+var _value: SpinBox
+var _result: RichTextLabel
+var _note: Label
+var _question: Label
+var _options: HBoxContainer
+var _feedback: RichTextLabel
+var _next: Button
+
+
+func _init() -> void:
+	name = "LessonPanel"
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_theme_stylebox_override("panel", UiTheme.parchment_style())
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 28)
+	add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	margin.add_child(box)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 34)
+	_title.add_theme_color_override("font_color", Color("#7a1f2b"))
+	box.add_child(_title)
+	_text = _rich(26)
+	box.add_child(_text)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(row)
+	_code = CodeEdit.new()
+	_code.editable = false
+	_code.custom_minimum_size = Vector2(760, 240)
+	_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_code.syntax_highlighter = CppHighlighter.new()
+	_code.gutters_draw_line_numbers = true
+	_code.add_theme_font_size_override("font_size", 24)
+	var dark := StyleBoxFlat.new()
+	dark.bg_color = Color("#1d1a2e")
+	dark.set_corner_radius_all(6)
+	dark.content_margin_left = 10
+	dark.content_margin_top = 8
+	for st in ["normal", "read_only", "focus"]:
+		_code.add_theme_stylebox_override(st, dark)
+	_code.add_theme_color_override("font_readonly_color", Color("#e8e2f4"))
+	row.add_child(_code)
+	var side := VBoxContainer.new()
+	side.custom_minimum_size = Vector2(420, 0)
+	side.add_theme_constant_override("separation", 10)
+	row.add_child(side)
+	var try_label := Label.new()
+	try_label.text = "Zkus změnit číslo:" if Loc.language == "cs" else "Try changing the number:"
+	try_label.add_theme_color_override("font_color", UiTheme.INK)
+	try_label.add_theme_font_size_override("font_size", 24)
+	side.add_child(try_label)
+	_value = SpinBox.new()
+	_value.min_value = -50
+	_value.max_value = 100
+	_value.custom_minimum_size = Vector2(200, 52)
+	_value.value_changed.connect(func(_v): _run())
+	side.add_child(_value)
+	_result = _rich(30)
+	side.add_child(_result)
+	_note = Label.new()
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.add_theme_color_override("font_color", Color("#5b4a33"))
+	_note.add_theme_font_size_override("font_size", 22)
+	side.add_child(_note)
+	_question = Label.new()
+	_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_question.add_theme_font_size_override("font_size", 26)
+	_question.add_theme_color_override("font_color", UiTheme.INK)
+	box.add_child(_question)
+	_options = HBoxContainer.new()
+	_options.add_theme_constant_override("separation", 12)
+	box.add_child(_options)
+	_feedback = _rich(24)
+	box.add_child(_feedback)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 14)
+	box.add_child(buttons)
+	_next = Button.new()
+	_next.custom_minimum_size = Vector2(320, 58)
+	_next.pressed.connect(next)
+	buttons.add_child(_next)
+	var skip := Button.new()
+	skip.text = "Přeskočit lekci" if Loc.language == "cs" else "Skip lesson"
+	skip.pressed.connect(finish)
+	buttons.add_child(skip)
+
+
+func _rich(size: int) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.add_theme_color_override("default_color", UiTheme.INK)
+	r.add_theme_font_size_override("normal_font_size", size)
+	r.add_theme_font_size_override("bold_font_size", size)
+	return r
+
+
+## Spustí lekce pro dané pojmy. speaker = kdo vysvětluje (zadavatel úkolu).
+func start(new_concepts: Array, who: String) -> void:
+	concepts = new_concepts
+	speaker = who
+	index = 0
+	visible = true
+	_show()
+
+
+func current() -> String:
+	return str(concepts[index]) if index < concepts.size() else ""
+
+
+func _show() -> void:
+	var c := current()
+	var l := Lessons.lesson(c)
+	Lessons.mark_seen(c)
+	answered = false
+	var cs := Loc.language == "cs"
+	_title.text = ("Nový pojem: %s" if cs else "New concept: %s") % Knowledge.name_of(c) + ("  (%d/%d)" % [index + 1, concepts.size()] if concepts.size() > 1 else "")
+	var who := ("[b]%s:[/b] " % speaker) if speaker != "" else ""
+	_text.text = who + Lessons.txt(l.text).replace("[", "[lb]")
+	var ex: Dictionary = l.example
+	_value.set_value_no_signal(float(ex.start))
+	_note.text = Lessons.txt(ex.note)
+	_run()
+	var q: Dictionary = l.question
+	_question.text = ("Rychlá otázka: " if Loc.language == "cs" else "Quick question: ") + Lessons.txt(q.q)
+	for o in _options.get_children():
+		o.queue_free()
+	for i in q.options.size():
+		var b := Button.new()
+		b.text = Lessons.txt(q.options[i])
+		b.custom_minimum_size = Vector2(150, 52)
+		b.pressed.connect(answer.bind(i))
+		_options.add_child(b)
+	_feedback.text = ""
+	_next.text = (("Další pojem →" if cs else "Next concept →") if index + 1 < concepts.size() else ("Do úkolu →" if cs else "To the task →"))
+
+
+func _run() -> void:
+	var c := current()
+	if c == "":
+		return
+	var ex: Dictionary = Lessons.lesson(c).example
+	var v := int(_value.value)
+	_code.text = str(ex.code).replace("{v}", str(v))
+	var r := Lessons.run_example(c, v)
+	var cs := Loc.language == "cs"
+	if r.ok:
+		_result.text = ("[b]Výsledek:[/b] [color=#2f6b3a]%s[/color]" if cs else "[b]Result:[/b] [color=#2f6b3a]%s[/color]") % str(r.text).replace("[", "[lb]")
+	else:
+		_result.text = "[color=#7a1f2b]%s[/color]" % str(r.text).replace("[", "[lb]")
+
+
+## Odpověď na rychlou otázku – vysvětlení se ukáže vždy, správně i špatně.
+func answer(i: int) -> bool:
+	var q: Dictionary = Lessons.lesson(current()).question
+	var ok := i == int(q.correct)
+	answered = true
+	var cs := Loc.language == "cs"
+	var why := Lessons.txt(q.why).replace("[", "[lb]")
+	if ok:
+		_feedback.text = ("[color=#2f6b3a][b]Správně![/b][/color] " if cs else "[color=#2f6b3a][b]Right![/b][/color] ") + why
+		Audio.play_sfx("hack_ok", -8.0)
+	else:
+		_feedback.text = ("[color=#7a1f2b][b]Skoro.[/b][/color] Správně je „%s“. " if cs else "[color=#7a1f2b][b]Almost.[/b][/color] It is “%s”. ") % Lessons.txt(q.options[int(q.correct)]) + why
+	return ok
+
+
+func next() -> void:
+	index += 1
+	if index >= concepts.size():
+		finish()
+	else:
+		_show()
+
+
+func finish() -> void:
+	for c in concepts:
+		Lessons.mark_seen(str(c))
+	visible = false
+	finished.emit()

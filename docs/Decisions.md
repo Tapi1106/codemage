@@ -975,3 +975,34 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 ## D-148 – Prsten na přesný zásah · přijato
 - `Event::PreciseHit` (index 8, za `ShieldBlock`) dostanou prsteny, když kouzlo hráče trefí slabinu nepřítele; nejvýš 4× za sekundu. Interpret, export hlavičky, `Equipment.RingEvent` a příručka jsou sladěné. Mění se enum v cpplite → po CI je třeba stáhnout novou GDExtension (`tools/fetch_gdextension.ps1`).
 - Ostatní body seznamu (1–6, 8, 11, 13, 15–18, 20) už pokrývají D-125 až D-142.
+
+## D-149 – Minilekce před novým pojmem · přijato
+- Když úkol přináší pojem, který hráč v minilekci ještě neviděl, kniha úkolu nejdřív ukáže lekci: zadavatel úkolu pojem vysvětlí ve 2–3 větách, v živém příkladu si hráč změní číslo a hned vidí výsledek (běží v interpretu), pak odpoví na jednu rychlou otázku s vysvětlením. Lekci jde přeskočit; každý pojem se ukáže jen jednou (`lesson:<pojem>`) a jeho Kodex se odemkne zdarma.
+- 25 lekcí pro pojmy regionů 1–8 (`tools/data/lessons_content.py` → `data/tutorial/lessons.json`); aliasy (`compound_ops` → výrazy apod.). Lekce se neukazují u boje, hacku a projektů 2. dějství.
+
+## D-150 – První nápověda ukáže, kde hledat · přijato
+- 1. nápověda (dál zdarma) místo pouhého „Kodex: …“ zvýrazní řádek, kde se startovní kód liší od řešení, a připomene zásadu pojmu z lekce; odkaz do Kodexu zůstane v závorce. 2. a 3. stupeň (princip, vzorový řádek) se nemění.
+
+## D-151 – Lehčí 1. region a zlatá okénka · přijato
+- „Těžší prut“ (if) nahradil úkol „Dva stejné pruty“ (průměr, závorky) a „Zámek studny“ chce jen porovnání `hloubka >= 3` (&& se učí v Lese, r2_q04). Podmínky tak poprvé přicházejí až v Lese Podmínek.
+- Nový opakovací úkol r1_q09 „Večer na trhu“ u strážného (proměnná + výraz + zbytek) před bossem; je v požadavcích hlavního úkolu.
+- Úkoly psaní a opravy v 1. regionu mají `guided_template` – hráč píše jen do zlatých okének jako v prologu, zbytek funkce je zamčený. Jen ve fázi 1 a jen pro čerstvě otevřený úkol.
+- Rozhodnuto bez Daniela – ke kontrole: náhrada if/&& úkolů v 1. regionu a nový úkol u strážného.
+
+## D-152 – Scénka výsledku ve světě · přijato
+- Úkoly 1. a 2. regionu mají `showcase`: výsledky testů ukážou větu, co kód udělal (obchodník napíše cenu, bochníky, vozy, strážný u brány…), i při chybě (s vtipným důsledkem). Po odevzdání vyskočí scénka nad zadavatelem ve světě se zvukem a jiskrami.
+
+## D-153 – Lidská rada po neúspěchu · přijato
+- K neúspěšným testům se přidá „častá chyba“ pojmu z lekce a hláška zadavatele (kovář, obchodník, pekař…). Po druhém neúspěšném běhu nabídne kniha „Ukaž mi, co se stalo“ – krokování prvního neúspěšného viditelného testu.
+
+## D-154 – Odznaky stylu · přijato
+- Po odevzdání úkolu se ukáže řádek s hvězdami a odznaky: bez nápovědy, na první pokus, nejkratší řešení.
+
+## D-155 – Kódový souboj s učitelem · přijato
+- Na nástěnce je tlačítko souboje: náhodná výzva ze známých pojmů s limitem 60 s (odpočet v titulku). Splnění v limitu dá +25 zl., po limitu jde výzvu dokončit bez bonusu.
+
+## D-156 – Opakování na nástěnce · přijato
+- Výzva, jejíž pojmy hráč nepoužil aspoň 6 dokončených úloh, je označená „Opakování ×2“ a dá 30 XP a 15 zl. místo 15 XP.
+
+## D-157 – Kniha mých kouzel · přijato
+- Každé funkční uložené kouzlo se zapíše pod svým jménem do deníku (záložka Moje kouzla) a jde vrátit do libovolného slotu. Ukládá se v savu (`spellbook`).

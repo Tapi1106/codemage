@@ -587,15 +587,58 @@ func reveal_hint(id: String) -> String:
 		for c in defs[id].get("concepts", []):
 			if Codex.has_entry(c):
 				GameState.unlock_codex(c)
-	return Loc.t(hints[next - 1])
+	return hint_text(defs[id], next, Loc.t(hints[next - 1]))
 
 
 func revealed_hints(id: String) -> Array:
 	var out: Array = []
 	var hints: Array = defs[id].get("hints", [])
 	for i in mini(int(hint_level.get(id, 0)), hints.size()):
-		out.append(Loc.t(hints[i]))
+		out.append(hint_text(defs[id], i + 1, Loc.t(hints[i])))
 	return out
+
+
+## D-150: 1. nápověda = „kde hledat“ + zásada pojmu místo pouhého odkazu do Kodexu.
+static func hint_text(q: Dictionary, level: int, raw: String) -> String:
+	if level != 1 or not (raw.begins_with("Kodex") or raw.begins_with("Codex")):
+		return raw
+	var cs := Loc.language == "cs"
+	var parts: Array[String] = []
+	var line := hint_line(q)
+	if line >= 0:
+		var code_line := _hint_source(q).split("\n")[line].strip_edges().replace("[[", "").replace("]]", "")
+		parts.append(("Podívej se na řádek %d: „%s“." if cs else "Look at line %d: “%s”.") % [line + 1, code_line])
+	for c in q.get("concepts", []):
+		var t := Lessons.tip(str(c))
+		if t != "":
+			parts.append(t)
+			break
+	if parts.is_empty():
+		return raw
+	parts.append("(%s)" % raw)
+	return " ".join(parts)
+
+
+## Kód, který hráč vidí: zlatá okénka v 1. regionu (D-151), jinak startovní kód.
+static func _hint_source(q: Dictionary) -> String:
+	if q.has("guided_template") and GameState.language_phase <= 1:
+		return str(q.guided_template)
+	return str(q.get("starter_code", ""))
+
+
+## Řádek startovního kódu (0-based), kde se liší od referenčního řešení – tam má hráč hledat. -1 = neznámý.
+static func hint_line(q: Dictionary) -> int:
+	if q.get("type", "") in ["predict_output", "parsons", "combat", "talk", "boss"]:
+		return -1
+	var a: PackedStringArray = _hint_source(q).split("\n")
+	var b: PackedStringArray = str(q.get("solution", "")).split("\n")
+	if a.size() <= 1 or b.size() <= 1:
+		return -1
+	for i in a.size():
+		if i >= b.size() or a[i].strip_edges() != b[i].strip_edges():
+			# komentář „tvůj kód“ / „vrať…“ je typické místo, kam se píše
+			return i
+	return -1
 
 
 # ---------------------------------------------------------------- boj (r1_q07) a hlášení ze hry

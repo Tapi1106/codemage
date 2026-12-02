@@ -63,6 +63,20 @@
     "r2_q04"
   ],
   "solution": "bool klid(bool vitr, bool dest) {\n    // klid je, když nefouká vítr a neprší\n    return !(vitr || dest);\n}\n",
+  "showcase": {
+    "cs": "Vítr {0}, déšť {1}: hraničářka {result_word}.",
+    "en": "Wind {0}, rain {1}: the ranger {result_word}.",
+    "words": {
+      "true": [
+        "vyrazí na hlídku",
+        "sets out on patrol"
+      ],
+      "false": [
+        "počká v chatě",
+        "waits in the hut"
+      ]
+    }
+  },
   "title_key": "quest.r2_q10.title",
   "story_key": "quest.r2_q10.story",
   "hints": [

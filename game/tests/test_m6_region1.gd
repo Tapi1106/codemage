@@ -46,7 +46,7 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	_solve_via_dialog(village, "baker", "r1_q04")
 	_solve_via_dialog(village, "villager", "r1_q05")
 	# žebřík obtížnosti (DESIGN_ONBOARDING §4): strážný (proměnné), učitel (výrazy), pekař (char/const)
-	for id in ["r1_v1", "r1_v2"]:
+	for id in ["r1_v1", "r1_v2", "r1_q09"]:
 		_solve_via_dialog(village, "guard", id)
 	for id in ["r1_e1", "r1_e2", "r1_e3", "r1_e4", "r1_e5"]:
 		_solve_via_dialog(village, "teacher", id)

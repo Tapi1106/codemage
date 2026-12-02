@@ -8,9 +8,10 @@
   ],
   "signature": "bool otevri(int hloubka)",
   "entry": "otevri",
-  "starter_code": "bool otevri(int hloubka) {\n    // studna se otevře jen pro hloubku 3 až 5\n    return false;\n}\n",
+  "starter_code": "bool otevri(int hloubka) {\n    // studna se otevře pro hloubku aspoň 3\n    return false;\n}\n",
+  "guided_template": "bool otevri(int hloubka) {\n    return [[false]];\n}\n",
   "constraints": {
-    "max_statements": 4,
+    "max_statements": 3,
     "max_steps": 200
   },
   "tests": [
@@ -23,7 +24,7 @@
     },
     {
       "args": [
-        6
+        2
       ],
       "expect": false,
       "visible": true
@@ -34,23 +35,15 @@
       ],
       "expect": true,
       "visible": false,
-      "category": "dolní hranice"
+      "category": "přesně na hranici"
     },
     {
       "args": [
-        5
+        10
       ],
       "expect": true,
       "visible": false,
-      "category": "horní hranice"
-    },
-    {
-      "args": [
-        2
-      ],
-      "expect": false,
-      "visible": false,
-      "category": "pod hranicí"
+      "category": "hodně hluboko"
     },
     {
       "args": [
@@ -66,6 +59,7 @@
     "gold": 30,
     "unlocks": [
       "codex:bool",
+      "codex:comparison",
       "flag:well_open"
     ],
     "items": [
@@ -81,9 +75,23 @@
     "first_try": true
   },
   "prerequisites": [
-    "r1_q03"
+    "r1_q02"
   ],
-  "solution": "bool otevri(int hloubka) {\n    return hloubka >= 3 && hloubka <= 5;\n}\n",
+  "solution": "bool otevri(int hloubka) {\n    return hloubka >= 3;\n}\n",
+  "showcase": {
+    "cs": "Hloubka {0} sáhů: mříž studny zaskřípe a {result_word}.",
+    "en": "Depth {0}: the well grate creaks and {result_word}.",
+    "words": {
+      "true": [
+        "otevře se",
+        "opens"
+      ],
+      "false": [
+        "zůstane zavřená",
+        "stays shut"
+      ]
+    }
+  },
   "title_key": "quest.r1_q06.title",
   "story_key": "quest.r1_q06.story",
   "hints": [

@@ -1,0 +1,87 @@
+{
+  "id": "r1_q09",
+  "type": "write_function",
+  "giver": "guard",
+  "concepts": [
+    "expressions",
+    "modulo",
+    "variables"
+  ],
+  "signature": "int pokladna(int jablka, int hrusky)",
+  "entry": "pokladna",
+  "starter_code": "int pokladna(int jablka, int hrusky) {\n    int trzba = 0;      // jablko 3 zl., hruška 4 zl.\n    return 0;           // co zbude po rozdělení mezi 3 kupce\n}\n",
+  "guided_template": "int pokladna(int jablka, int hrusky) {\n    int trzba = [[0]];\n    return [[0]];\n}\n",
+  "constraints": {
+    "max_statements": 4,
+    "max_steps": 200,
+    "forbidden": [
+      "loops"
+    ]
+  },
+  "tests": [
+    {
+      "args": [
+        2,
+        1
+      ],
+      "expect": 1,
+      "visible": true
+    },
+    {
+      "args": [
+        3,
+        3
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        5,
+        2
+      ],
+      "expect": 2,
+      "visible": false,
+      "category": "jiný nákup"
+    },
+    {
+      "args": [
+        0,
+        0
+      ],
+      "expect": 0,
+      "visible": false,
+      "category": "nic neprodali"
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "gold": 25,
+    "unlocks": []
+  },
+  "stars": {
+    "statements_le": 2,
+    "no_hints": true,
+    "first_try": true
+  },
+  "prerequisites": [
+    "r1_q05",
+    "r1_v2"
+  ],
+  "solution": "int pokladna(int jablka, int hrusky) {\n    int trzba = jablka * 3 + hrusky * 4;\n    return trzba % 3;\n}\n",
+  "showcase": {
+    "cs": "Prodalo se {0} jablek a {1} hrušek. Kupci si rozdělili zlato a do pokladny cinkly {result} zl.",
+    "en": "{0} apples and {1} pears were sold. The buyers split the gold and {result} gold clinked into the chest.",
+    "bad_cs": "Strážný přepočítává pokladnu… {result} zl.? „Tady něco nesedí!“",
+    "bad_en": "The guard recounts… {result} gold? “Something's off!”"
+  },
+  "title_key": "quest.r1_q09.title",
+  "story_key": "quest.r1_q09.story",
+  "hints": [
+    "hint.r1_q09.1",
+    "hint.r1_q09.2",
+    "hint.r1_q09.3"
+  ],
+  "region": 1,
+  "features_required": []
+}

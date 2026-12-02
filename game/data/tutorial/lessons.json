@@ -1,0 +1,974 @@
+{
+  "lessons": {
+    "variables": {
+      "text": {
+        "cs": "Proměnná je krabička se jménem, do které si uložíš hodnotu. Napíšeš typ, jméno a hodnotu: int zlato = 10; Pak místo čísla můžeš všude psát jméno krabičky.",
+        "en": "A variable is a named box that stores a value: int gold = 10; Then you can use the name anywhere instead of the number."
+      },
+      "example": {
+        "code": "int krabicka() {\n    int zlato = {v};\n    return zlato;\n}\n",
+        "entry": "krabicka",
+        "start": 10,
+        "note": {
+          "cs": "Změň číslo v krabičce a sleduj, co funkce vrátí.",
+          "en": "Change the number in the box and watch what the function returns."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "int mana = 5;  mana = 8;  Co je teď v krabičce mana?",
+          "en": "int mana = 5; mana = 8; What is in mana now?"
+        },
+        "options": [
+          "5",
+          "8",
+          "13"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Přiřazení = přepíše starou hodnotu. Krabička drží vždy jen tu poslední.",
+          "en": "Assignment overwrites the old value. The box only keeps the latest one."
+        }
+      },
+      "tip": {
+        "cs": "Proměnná si pamatuje hodnotu pod jménem – piš jméno tam, kde potřebuješ číslo.",
+        "en": "A variable remembers a value under a name – use the name where you need the number."
+      },
+      "mistake": {
+        "cs": "Použít jméno, které jsi ještě nevytvořil (chybí int před ním).",
+        "en": "Using a name you haven't created yet (missing int)."
+      }
+    },
+    "return": {
+      "text": {
+        "cs": "return ukončí funkci a pošle výsledek zpátky tomu, kdo ji zavolal. Typ před jménem funkce (int, double, bool) říká, jaký výsledek vrací.",
+        "en": "return ends the function and sends the result back. The type before the function name says what it returns."
+      },
+      "example": {
+        "code": "int dvakrat() {\n    int x = {v};\n    return x * 2;\n}\n",
+        "entry": "dvakrat",
+        "start": 4,
+        "note": {
+          "cs": "Funkce vrací dvojnásobek čísla.",
+          "en": "The function returns twice the number."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí funkce  int f() { return 3; return 5; } ?",
+          "en": "What does int f() { return 3; return 5; } return?"
+        },
+        "options": [
+          "3",
+          "5",
+          "8"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "První return funkci ukončí – další řádky se už neprovedou.",
+          "en": "The first return ends the function – later lines never run."
+        }
+      },
+      "tip": {
+        "cs": "Výsledek funkce je to, co napíšeš za return.",
+        "en": "The function's result is whatever you write after return."
+      },
+      "mistake": {
+        "cs": "Spočítat výsledek, ale zapomenout ho vrátit (return 0 zůstane).",
+        "en": "Computing the result but forgetting to return it (return 0 stays)."
+      }
+    },
+    "expressions": {
+      "text": {
+        "cs": "Výraz spočítá číslo z hodnot a operátorů + - * /. Jako v matematice: násobení a dělení mají přednost, závorky pořadí změní.",
+        "en": "An expression computes a number with + - * /. Like in maths: * and / go first, parentheses change the order."
+      },
+      "example": {
+        "code": "int vypocet() {\n    int a = {v};\n    return 2 + a * 3;\n}\n",
+        "entry": "vypocet",
+        "start": 4,
+        "note": {
+          "cs": "Nejdřív se násobí a * 3, pak se přičte 2.",
+          "en": "First a * 3, then + 2."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik je 2 + 3 * 4?",
+          "en": "What is 2 + 3 * 4?"
+        },
+        "options": [
+          "20",
+          "14",
+          "24"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "3 * 4 = 12 se počítá dřív, pak 2 + 12 = 14.",
+          "en": "3 * 4 = 12 goes first, then 2 + 12 = 14."
+        }
+      },
+      "tip": {
+        "cs": "Výsledek poskládej z proměnných a operátorů; když chceš sčítat dřív, dej to do závorek.",
+        "en": "Build the result from variables and operators; use parentheses to add first."
+      },
+      "mistake": {
+        "cs": "Zapomenout na přednost násobení – (a + b) / 2 není a + b / 2.",
+        "en": "Forgetting precedence – (a + b) / 2 is not a + b / 2."
+      }
+    },
+    "integer_division": {
+      "text": {
+        "cs": "Když dělíš dvě celá čísla (int), výsledek je zase celé číslo a desetinná část se zahodí: 7 / 2 je 3. Aby vyšlo 3.5, musí být aspoň jedno číslo desetinné: 7 / 2.0.",
+        "en": "Dividing two ints gives an int, the decimals are dropped: 7 / 2 is 3. To get 3.5, one side must be a decimal: 7 / 2.0."
+      },
+      "example": {
+        "code": "double pulka() {\n    int x = {v};\n    return x / 2;\n}\n",
+        "entry": "pulka",
+        "start": 7,
+        "note": {
+          "cs": "Zkus liché číslo – kam zmizela polovina?",
+          "en": "Try an odd number – where did the half go?"
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik je 9 / 2 v C++, když jsou obě čísla int?",
+          "en": "What is 9 / 2 in C++ when both are int?"
+        },
+        "options": [
+          "4.5",
+          "4",
+          "5"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "int / int je int – desetinná část se useknutím zahodí.",
+          "en": "int / int is an int – the decimal part is cut off."
+        }
+      },
+      "tip": {
+        "cs": "Jedno z čísel při dělení udělej desetinné (2.0), jinak se zbytek ztratí.",
+        "en": "Make one side of the division a decimal (2.0) or the remainder is lost."
+      },
+      "mistake": {
+        "cs": "double vysledek = x / 2; – dělí se pořád jako int.",
+        "en": "double r = x / 2; – it still divides as int."
+      }
+    },
+    "modulo": {
+      "text": {
+        "cs": "Operátor % vrátí zbytek po dělení: 7 % 3 je 1, protože 7 = 2·3 + 1. Hodí se na sudá a lichá čísla nebo na rozdělování do skupin.",
+        "en": "% gives the remainder: 7 % 3 is 1 because 7 = 2·3 + 1. Useful for even/odd numbers and grouping."
+      },
+      "example": {
+        "code": "int zbytek() {\n    int vejce = {v};\n    return vejce % 3;\n}\n",
+        "entry": "zbytek",
+        "start": 7,
+        "note": {
+          "cs": "Kolik vajec zbude, když je dáváš do košíků po třech?",
+          "en": "How many eggs are left when packing them by three?"
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik je 10 % 4?",
+          "en": "What is 10 % 4?"
+        },
+        "options": [
+          "2",
+          "2.5",
+          "0"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "10 = 2·4 + 2, zbytek je 2.",
+          "en": "10 = 2·4 + 2, the remainder is 2."
+        }
+      },
+      "tip": {
+        "cs": "% dává zbytek po dělení – ne procenta.",
+        "en": "% gives the remainder – not a percentage."
+      },
+      "mistake": {
+        "cs": "Plést si % s procenty.",
+        "en": "Confusing % with percent."
+      }
+    },
+    "comparison": {
+      "text": {
+        "cs": "Porovnání < > <= >= == != vrátí true (platí) nebo false (neplatí). Pozor: == porovnává, jedno = přiřazuje.",
+        "en": "Comparisons < > <= >= == != give true or false. Careful: == compares, a single = assigns."
+      },
+      "example": {
+        "code": "bool dost() {\n    int hloubka = {v};\n    return hloubka >= 3;\n}\n",
+        "entry": "dost",
+        "start": 4,
+        "note": {
+          "cs": "Pro jakou hloubku vyjde true?",
+          "en": "For which depth is it true?"
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí 5 >= 5?",
+          "en": "What is 5 >= 5?"
+        },
+        "options": [
+          "true",
+          "false",
+          "chyba"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": ">= znamená „větší nebo rovno“ – rovnost se počítá.",
+          "en": ">= means greater or equal – equality counts."
+        }
+      },
+      "tip": {
+        "cs": "Porovnání rovnou vrať: return x >= 3; dá true nebo false.",
+        "en": "Return the comparison directly: return x >= 3;"
+      },
+      "mistake": {
+        "cs": "Napsat = místo ==.",
+        "en": "Writing = instead of ==."
+      }
+    },
+    "bool": {
+      "text": {
+        "cs": "bool je true nebo false. && znamená „a zároveň“ (musí platit obojí), || znamená „nebo“, ! otočí pravdu na nepravdu.",
+        "en": "bool is true or false. && means 'and', || means 'or', ! flips true and false."
+      },
+      "example": {
+        "code": "bool otevri() {\n    int h = {v};\n    return h >= 3 && h <= 5;\n}\n",
+        "entry": "otevri",
+        "start": 4,
+        "note": {
+          "cs": "Mříž se otevře jen pro hloubku 3 až 5.",
+          "en": "The grate opens only for depth 3 to 5."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí  true && false ?",
+          "en": "What is true && false?"
+        },
+        "options": [
+          "true",
+          "false"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "&& chce, aby platilo obojí – tady neplatí druhá část.",
+          "en": "&& needs both to hold – the second part doesn't."
+        }
+      },
+      "tip": {
+        "cs": "Dvě podmínky spoj && (obě musí platit) nebo || (stačí jedna).",
+        "en": "Join two conditions with && (both) or || (either)."
+      },
+      "mistake": {
+        "cs": "Napsat 3 <= h <= 5 jako v matematice.",
+        "en": "Writing 3 <= h <= 5 like in maths."
+      }
+    },
+    "types": {
+      "text": {
+        "cs": "Typ říká, co v krabičce je: int celé číslo, double desetinné číslo, bool pravda/nepravda, char jeden znak.",
+        "en": "The type says what is in the box: int whole number, double decimal, bool true/false, char one character."
+      },
+      "example": {
+        "code": "double vaha() {\n    double kila = {v};\n    return kila / 2;\n}\n",
+        "entry": "vaha",
+        "start": 5,
+        "note": {
+          "cs": "double si pamatuje i desetinnou část.",
+          "en": "A double keeps the decimal part."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co zůstane v  int x = 2.7; ?",
+          "en": "What stays in int x = 2.7;?"
+        },
+        "options": [
+          "2.7",
+          "3",
+          "2"
+        ],
+        "correct": 2,
+        "why": {
+          "cs": "int desetinnou část prostě zahodí.",
+          "en": "An int simply drops the decimals."
+        }
+      },
+      "tip": {
+        "cs": "Když potřebuješ desetinné číslo, použij double.",
+        "en": "Use double when you need decimals."
+      },
+      "mistake": {
+        "cs": "Uložit desetinné číslo do int.",
+        "en": "Storing a decimal in an int."
+      }
+    },
+    "print": {
+      "text": {
+        "cs": "print vypíše hodnotu do konzole kouzla. Nic nemění, jen ukáže – skvělé na zjištění, co se v kódu děje.",
+        "en": "print writes a value to the spell console. It changes nothing, it only shows."
+      },
+      "example": {
+        "code": "void ukaz() {\n    int a = {v};\n    print(a * 10);\n}\n",
+        "entry": "ukaz",
+        "start": 3,
+        "note": {
+          "cs": "Výstup je to, co se vypíše.",
+          "en": "The output is what gets printed."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Změní print(x) hodnotu x?",
+          "en": "Does print(x) change x?"
+        },
+        "options": [
+          "ano",
+          "ne"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "print jen ukazuje.",
+          "en": "print only shows."
+        }
+      },
+      "tip": {
+        "cs": "Výstup je přesně to, co vypíše print – projdi kód řádek po řádku.",
+        "en": "The output is exactly what print writes – walk the code line by line."
+      },
+      "mistake": {
+        "cs": "Čekat, že print vrátí výsledek funkce.",
+        "en": "Expecting print to return the result."
+      }
+    },
+    "conditions": {
+      "text": {
+        "cs": "if provede příkaz jen tehdy, když platí podmínka v závorce. else je „jinak“ – provede se, když podmínka neplatí.",
+        "en": "if runs only when the condition holds. else runs otherwise."
+      },
+      "example": {
+        "code": "int vetsi() {\n    int a = {v};\n    int b = 5;\n    if (a > b) return a;\n    return b;\n}\n",
+        "entry": "vetsi",
+        "start": 8,
+        "note": {
+          "cs": "Funkce vrátí větší z čísel a a 5.",
+          "en": "Returns the larger of a and 5."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "if (3 > 5) return 1; return 2;  Co se vrátí?",
+          "en": "if (3 > 5) return 1; return 2; What is returned?"
+        },
+        "options": [
+          "1",
+          "2"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "3 > 5 neplatí, takže se return 1 přeskočí.",
+          "en": "3 > 5 is false, so return 1 is skipped."
+        }
+      },
+      "tip": {
+        "cs": "Rozmysli všechny případy: co když platí, co když ne, co když jsou čísla stejná.",
+        "en": "Think through every case: true, false, and equal values."
+      },
+      "mistake": {
+        "cs": "Zapomenout na případ, kdy podmínka neplatí.",
+        "en": "Forgetting the case where the condition is false."
+      }
+    },
+    "switch": {
+      "text": {
+        "cs": "switch vybere větev podle hodnoty: case 1: … case 2: …. Každou větev ukonči break (nebo return), jinak kód propadne do další.",
+        "en": "switch picks a branch by value. End each case with break or return, otherwise it falls through."
+      },
+      "example": {
+        "code": "int cena() {\n    int druh = {v};\n    switch (druh) {\n        case 1: return 2;\n        case 2: return 5;\n        default: return 0;\n    }\n}\n",
+        "entry": "cena",
+        "start": 2,
+        "note": {
+          "cs": "Zkus 1, 2 nebo cokoli jiného.",
+          "en": "Try 1, 2 or anything else."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co se stane bez break?",
+          "en": "What happens without break?"
+        },
+        "options": [
+          "nic",
+          "pokračuje se do dalšího case",
+          "chyba překladu"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Bez break kód „propadne“ do dalšího case.",
+          "en": "Without break it falls through to the next case."
+        }
+      },
+      "tip": {
+        "cs": "Každý case ukonči break nebo return.",
+        "en": "End every case with break or return."
+      },
+      "mistake": {
+        "cs": "Zapomenutý break.",
+        "en": "A forgotten break."
+      }
+    },
+    "short_circuit": {
+      "text": {
+        "cs": "U && se druhá část vůbec nevyhodnotí, když první je false; u || když první je true. Tak se dá bezpečně psát e != nullptr && e->hp() > 0.",
+        "en": "&& skips the second part when the first is false; || when the first is true."
+      },
+      "example": {
+        "code": "bool bezpecne() {\n    int x = {v};\n    return x != 0 && 10 / x > 2;\n}\n",
+        "entry": "bezpecne",
+        "start": 0,
+        "note": {
+          "cs": "Pro 0 se dělení vůbec neprovede.",
+          "en": "For 0 the division never runs."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Provede se v  false && f()  volání f()?",
+          "en": "Is f() called in false && f()?"
+        },
+        "options": [
+          "ano",
+          "ne"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Výsledek je jasný už z false, druhá část se přeskočí.",
+          "en": "The result is already false, the rest is skipped."
+        }
+      },
+      "tip": {
+        "cs": "Nejdřív kontrolu, pak nebezpečnou část: x != 0 && …",
+        "en": "Check first, then the risky part: x != 0 && …"
+      },
+      "mistake": {
+        "cs": "Prohodit pořadí – nejdřív dělit, pak kontrolovat.",
+        "en": "Swapping the order – divide first, check later."
+      }
+    },
+    "loops": {
+      "text": {
+        "cs": "Cyklus opakuje kód. for (int i = 0; i < n; i++) proběhne přesně n-krát; while (podmínka) běží, dokud podmínka platí.",
+        "en": "A loop repeats code. for (int i = 0; i < n; i++) runs exactly n times; while runs while the condition holds."
+      },
+      "example": {
+        "code": "int kroky() {\n    int n = {v};\n    int soucet = 0;\n    for (int i = 0; i < n; i++) {\n        soucet += 2;\n    }\n    return soucet;\n}\n",
+        "entry": "kroky",
+        "start": 4,
+        "note": {
+          "cs": "Každé kolo přidá 2.",
+          "en": "Each round adds 2."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolikrát proběhne  for (int i = 1; i < 5; i++) ?",
+          "en": "How many times does for (int i = 1; i < 5; i++) run?"
+        },
+        "options": [
+          "5",
+          "4",
+          "6"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "i jde 1, 2, 3, 4 – při 5 už podmínka neplatí.",
+          "en": "i goes 1, 2, 3, 4 – at 5 the condition fails."
+        }
+      },
+      "tip": {
+        "cs": "Spočítej, kolikrát cyklus proběhne: odkud i začíná a kdy podmínka přestane platit.",
+        "en": "Count the rounds: where i starts and when the condition stops holding."
+      },
+      "mistake": {
+        "cs": "O jedno kolo víc nebo míň (< vs <=, začátek na 0 vs 1).",
+        "en": "One round too many or too few (< vs <=, start at 0 vs 1)."
+      }
+    },
+    "do_while": {
+      "text": {
+        "cs": "do { … } while (podmínka); proběhne vždy aspoň jednou – podmínka se kontroluje až na konci.",
+        "en": "do { … } while (cond); always runs at least once – the check is at the end."
+      },
+      "example": {
+        "code": "int pokusy() {\n    int n = {v};\n    int k = 0;\n    do { k++; } while (k < n);\n    return k;\n}\n",
+        "entry": "pokusy",
+        "start": 0,
+        "note": {
+          "cs": "I pro 0 proběhne jednou.",
+          "en": "Even for 0 it runs once."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolikrát proběhne  do { } while (false); ?",
+          "en": "How many times does do { } while (false); run?"
+        },
+        "options": [
+          "0",
+          "1"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Tělo proběhne, teprve pak se kontroluje.",
+          "en": "The body runs, then the check."
+        }
+      },
+      "tip": {
+        "cs": "do-while použij, když se má něco stát aspoň jednou.",
+        "en": "Use do-while when something must happen at least once."
+      },
+      "mistake": {
+        "cs": "Čekat, že se tělo při nepravdivé podmínce neprovede.",
+        "en": "Expecting the body to be skipped when the condition is false."
+      }
+    },
+    "nested_loops": {
+      "text": {
+        "cs": "Cyklus v cyklu: vnitřní proběhne celý pro každé kolo vnějšího. 3 × 4 kola = 12 opakování.",
+        "en": "A loop inside a loop: the inner one runs fully for each outer round. 3 × 4 = 12 repeats."
+      },
+      "example": {
+        "code": "int mrizka() {\n    int n = {v};\n    int c = 0;\n    for (int r = 0; r < n; r++)\n        for (int s = 0; s < 3; s++) c++;\n    return c;\n}\n",
+        "entry": "mrizka",
+        "start": 2,
+        "note": {
+          "cs": "Řádky × sloupce.",
+          "en": "Rows × columns."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolikrát proběhne vnitřní tělo pro vnější 2 a vnitřní 5 kol?",
+          "en": "How often does the inner body run for 2 outer and 5 inner rounds?"
+        },
+        "options": [
+          "7",
+          "10",
+          "25"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "2 · 5 = 10.",
+          "en": "2 · 5 = 10."
+        }
+      },
+      "tip": {
+        "cs": "Vnitřní cyklus proběhne celý pro každé kolo vnějšího.",
+        "en": "The inner loop runs fully for every outer round."
+      },
+      "mistake": {
+        "cs": "Použít stejnou proměnnou i pro oba cykly.",
+        "en": "Using the same variable i for both loops."
+      }
+    },
+    "functions": {
+      "text": {
+        "cs": "Funkce je pojmenovaný kus kódu, který můžeš volat znovu. V závorce dostane parametry (vstupy) a return vrátí výsledek.",
+        "en": "A function is named reusable code. It gets parameters and returns a result."
+      },
+      "example": {
+        "code": "int ctverec(int x) {\n    return x * x;\n}\nint pouzij() {\n    return ctverec({v});\n}\n",
+        "entry": "pouzij",
+        "start": 3,
+        "note": {
+          "cs": "pouzij volá funkci ctverec.",
+          "en": "pouzij calls ctverec."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "int f(int a) { return a + 1; }  Kolik je f(f(1))?",
+          "en": "int f(int a) { return a + 1; } What is f(f(1))?"
+        },
+        "options": [
+          "2",
+          "3",
+          "4"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "f(1) = 2, f(2) = 3.",
+          "en": "f(1) = 2, f(2) = 3."
+        }
+      },
+      "tip": {
+        "cs": "Pracuj s parametry funkce – jejich hodnoty dodá volající.",
+        "en": "Work with the parameters – the caller supplies the values."
+      },
+      "mistake": {
+        "cs": "Napsat konkrétní číslo místo parametru.",
+        "en": "Hard-coding a number instead of using the parameter."
+      }
+    },
+    "references": {
+      "text": {
+        "cs": "Reference (int& x) je jiné jméno pro stejnou krabičku. Když ji ve funkci změníš, změní se i proměnná volajícího.",
+        "en": "A reference (int& x) is another name for the same box; changing it changes the caller's variable."
+      },
+      "example": {
+        "code": "void pridej(int& x) { x += 5; }\nint zkus() {\n    int a = {v};\n    pridej(a);\n    return a;\n}\n",
+        "entry": "zkus",
+        "start": 1,
+        "note": {
+          "cs": "Funkce změnila a přímo.",
+          "en": "The function changed a directly."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "void f(int x) { x = 9; }  Změní f(a) proměnnou a?",
+          "en": "void f(int x) { x = 9; } Does f(a) change a?"
+        },
+        "options": [
+          "ano",
+          "ne"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Bez & dostane funkce kopii.",
+          "en": "Without & the function gets a copy."
+        }
+      },
+      "tip": {
+        "cs": "Když má funkce změnit proměnnou volajícího, dej k typu &.",
+        "en": "If a function must change the caller's variable, add & to the type."
+      },
+      "mistake": {
+        "cs": "Zapomenout & a měnit jen kopii.",
+        "en": "Forgetting & and changing a copy."
+      }
+    },
+    "scope": {
+      "text": {
+        "cs": "Proměnná žije jen uvnitř svých složených závorek { }. Za nimi už neexistuje.",
+        "en": "A variable lives only inside its braces { }."
+      },
+      "example": {
+        "code": "int platnost() {\n    int a = {v};\n    {\n        int a = 100;\n    }\n    return a;\n}\n",
+        "entry": "platnost",
+        "start": 7,
+        "note": {
+          "cs": "Vnitřní a je jiná krabička.",
+          "en": "The inner a is a different box."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Existuje proměnná z těla if i za jeho }?",
+          "en": "Does a variable from an if body exist after its }?"
+        },
+        "options": [
+          "ano",
+          "ne"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Končí s blokem.",
+          "en": "It ends with the block."
+        }
+      },
+      "tip": {
+        "cs": "Proměnnou vytvoř tam, kde ji ještě potřebuješ.",
+        "en": "Declare the variable where you still need it."
+      },
+      "mistake": {
+        "cs": "Použít proměnnou mimo její blok.",
+        "en": "Using a variable outside its block."
+      }
+    },
+    "recursion": {
+      "text": {
+        "cs": "Rekurze = funkce volá sama sebe s menším problémem. Musí mít konec (základní případ), jinak se volá donekonečna.",
+        "en": "Recursion: a function calls itself with a smaller problem. It needs a base case."
+      },
+      "example": {
+        "code": "int faktorial(int n) {\n    if (n <= 1) return 1;\n    return n * faktorial(n - 1);\n}\nint zkus() { return faktorial({v}); }\n",
+        "entry": "zkus",
+        "start": 4,
+        "note": {
+          "cs": "4! = 4·3·2·1.",
+          "en": "4! = 4·3·2·1."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co se stane bez základního případu?",
+          "en": "What happens without a base case?"
+        },
+        "options": [
+          "nic",
+          "volá se donekonečna",
+          "vrátí 0"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Nikdy neskončí.",
+          "en": "It never ends."
+        }
+      },
+      "tip": {
+        "cs": "Nejdřív napiš konec (if pro nejmenší případ), pak volání s menším vstupem.",
+        "en": "Write the base case first, then the smaller call."
+      },
+      "mistake": {
+        "cs": "Chybějící nebo špatný základní případ.",
+        "en": "A missing or wrong base case."
+      }
+    },
+    "arrays": {
+      "text": {
+        "cs": "Pole drží víc hodnot stejného typu pod jedním jménem. Prvky čísluješ od 0: a[0] je první.",
+        "en": "An array holds many values of one type. Indexing starts at 0."
+      },
+      "example": {
+        "code": "int druhy() {\n    int a[4] = {3, 8, {v}, 1};\n    return a[2];\n}\n",
+        "entry": "druhy",
+        "start": 5,
+        "note": {
+          "cs": "a[2] je TŘETÍ prvek.",
+          "en": "a[2] is the THIRD element."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Pole má 5 prvků. Jaký je poslední index?",
+          "en": "An array has 5 elements. What is the last index?"
+        },
+        "options": [
+          "5",
+          "4"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Indexy 0 až 4.",
+          "en": "Indices 0 to 4."
+        }
+      },
+      "tip": {
+        "cs": "Indexy začínají od 0 a končí velikost − 1.",
+        "en": "Indices start at 0 and end at size − 1."
+      },
+      "mistake": {
+        "cs": "Sáhnout na a[velikost] – mimo pole.",
+        "en": "Accessing a[size] – out of bounds."
+      }
+    },
+    "vector": {
+      "text": {
+        "cs": "vector je pole, které umí růst: push_back přidá prvek, size() řekne počet.",
+        "en": "vector is a growable array: push_back adds, size() counts."
+      },
+      "example": {
+        "code": "int pocet() {\n    std::vector<int> v;\n    for (int i = 0; i < {v}; i++) v.push_back(i);\n    return v.size();\n}\n",
+        "entry": "pocet",
+        "start": 3,
+        "note": {
+          "cs": "Každý push_back přidá jeden prvek.",
+          "en": "Each push_back adds one."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik prvků má vector po 3× push_back?",
+          "en": "How many elements after 3 push_backs?"
+        },
+        "options": [
+          "2",
+          "3",
+          "4"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Tři přidání = tři prvky.",
+          "en": "Three pushes = three elements."
+        }
+      },
+      "tip": {
+        "cs": "Velikost zjistíš přes size(), přidáš přes push_back.",
+        "en": "Use size() to count and push_back to add."
+      },
+      "mistake": {
+        "cs": "Číst prvek, který ještě neexistuje.",
+        "en": "Reading an element that doesn't exist yet."
+      }
+    },
+    "string": {
+      "text": {
+        "cs": "string je text. + spojí dva texty, size() vrátí počet znaků.",
+        "en": "string is text. + joins texts, size() returns the length."
+      },
+      "example": {
+        "code": "int delka() {\n    std::string s = \"mag\";\n    for (int i = 0; i < {v}; i++) s += \"!\";\n    return s.size();\n}\n",
+        "entry": "delka",
+        "start": 2,
+        "note": {
+          "cs": "Každý ! přidá znak.",
+          "en": "Each ! adds a character."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Kolik znaků má \"ahoj\"?",
+          "en": "How many characters in \"ahoj\"?"
+        },
+        "options": [
+          "4",
+          "5"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "a-h-o-j = 4.",
+          "en": "a-h-o-j = 4."
+        }
+      },
+      "tip": {
+        "cs": "Text skládej pomocí + a délku zjisti přes size().",
+        "en": "Join text with + and get length with size()."
+      },
+      "mistake": {
+        "cs": "Plést si znak 'a' a text \"a\".",
+        "en": "Confusing 'a' and \"a\"."
+      }
+    },
+    "pointers": {
+      "text": {
+        "cs": "Ukazatel (int*) drží adresu jiné proměnné. *p je hodnota, na kterou ukazuje. nullptr znamená „nikam“.",
+        "en": "A pointer holds the address of another variable. *p is the value it points to. nullptr means nowhere."
+      },
+      "example": {
+        "code": "int pres() {\n    int a = {v};\n    int* p = &a;\n    *p = *p + 1;\n    return a;\n}\n",
+        "entry": "pres",
+        "start": 4,
+        "note": {
+          "cs": "Přes ukazatel jsme změnili a.",
+          "en": "We changed a through the pointer."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Smíš použít *p, když p == nullptr?",
+          "en": "May you use *p when p == nullptr?"
+        },
+        "options": [
+          "ano",
+          "ne"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Nikam neukazuje – nejdřív zkontroluj.",
+          "en": "It points nowhere – check first."
+        }
+      },
+      "tip": {
+        "cs": "Před použitím ukazatele zkontroluj, že není nullptr.",
+        "en": "Check a pointer isn't nullptr before use."
+      },
+      "mistake": {
+        "cs": "Dereferencovat nullptr.",
+        "en": "Dereferencing nullptr."
+      }
+    },
+    "classes": {
+      "text": {
+        "cs": "Třída (class/struct) spojí data a funkce do jednoho typu – třeba Lektvar má sílu a umí se vypít.",
+        "en": "A class bundles data and functions into one type."
+      },
+      "example": {
+        "code": "struct Lektvar {\n    int sila;\n    int dvojity() { return sila * 2; }\n};\nint zkus() {\n    Lektvar l;\n    l.sila = {v};\n    return l.dvojity();\n}\n",
+        "entry": "zkus",
+        "start": 3,
+        "note": {
+          "cs": "Metoda pracuje s daty objektu.",
+          "en": "A method works with the object's data."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Jak se dostaneš k poli sila objektu l?",
+          "en": "How do you reach field sila of object l?"
+        },
+        "options": [
+          "l.sila",
+          "sila.l",
+          "l->sila"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "U objektu tečka, u ukazatele šipka.",
+          "en": "Dot for objects, arrow for pointers."
+        }
+      },
+      "tip": {
+        "cs": "Data objektu čti přes tečku: objekt.pole.",
+        "en": "Read object data with a dot: object.field."
+      },
+      "mistake": {
+        "cs": "Použít -> u obyčejného objektu.",
+        "en": "Using -> on a plain object."
+      }
+    },
+    "templates": {
+      "text": {
+        "cs": "Šablona (template) napíše funkci jednou pro libovolný typ – T se doplní při volání.",
+        "en": "A template writes a function once for any type T."
+      },
+      "example": {
+        "code": "template <typename T>\nT vetsi(T a, T b) { return a > b ? a : b; }\nint zkus() { return vetsi({v}, 5); }\n",
+        "entry": "zkus",
+        "start": 8,
+        "note": {
+          "cs": "Stejná funkce by fungovala i pro double.",
+          "en": "The same function would work for double."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co je T ve volání vetsi(2.5, 1.0)?",
+          "en": "What is T in vetsi(2.5, 1.0)?"
+        },
+        "options": [
+          "int",
+          "double"
+        ],
+        "correct": 1,
+        "why": {
+          "cs": "Typ se odvodí z argumentů.",
+          "en": "The type is deduced from the arguments."
+        }
+      },
+      "tip": {
+        "cs": "Místo konkrétního typu piš T – kompilátor ho doplní.",
+        "en": "Write T instead of a concrete type."
+      },
+      "mistake": {
+        "cs": "Smíchat různé typy argumentů pro jedno T.",
+        "en": "Mixing argument types for one T."
+      }
+    }
+  },
+  "aliases": {
+    "compound_ops": "expressions",
+    "static_cast": "integer_division",
+    "blocks": "functions",
+    "algorithms_basic": "loops"
+  }
+}

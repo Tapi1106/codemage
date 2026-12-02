@@ -340,10 +340,31 @@ func _input(event: InputEvent) -> void:
 			player.mouse_look = false
 
 
+## D-152: výsledek úkolu se ukáže ve světě – nad zadavatelem vyskočí scénka a zajiskří to.
+func _on_showcase(giver: String, text: String, ok: bool) -> void:
+	hud.log_message(text, "print")
+	var who: Node3D = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.get("npc_type") == giver:
+			who = n
+			break
+	if who == null:
+		for n in get_tree().get_nodes_in_group("interactable"):
+			if n.get("kind") == giver:
+				who = n
+				break
+	var at: Vector3 = (who.global_position if who else player.global_position) + Vector3(0, 2.6, 0)
+	SpellEffects.float_text(root3d, at, text if text.length() <= 46 else text.substr(0, 44) + "…", Color("#ffe8a8") if ok else Color("#ff9a8a"), 40, 4.0)
+	Fx.burst(root3d, at - Vector3(0, 0.6, 0), 4 if ok else 1, 24)
+	Audio.play_sfx("level_up" if ok else "error", -6.0)
+
+
 func _build_windows() -> void:
 	dialog = DialogBox.new()
 	ui.add_child(dialog)
 	quest_editor = QuestEditor.new()
+	quest_editor.showcase_shown.connect(_on_showcase)
+	quest_editor.badges_earned.connect(func(text: String): hud.log_message(text, "print"))
 	journal = Journal.new()
 	guide_book = GuideBook.new()
 	gear_shop = GearShop.new()

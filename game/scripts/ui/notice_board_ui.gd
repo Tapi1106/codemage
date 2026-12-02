@@ -8,6 +8,7 @@ const HuntTrail = preload("res://scripts/world/hunt_trail.gd")
 var quest_editor: QuestEditor
 var _hunt_button: Button
 var _list: VBoxContainer
+var _duel_button: Button
 
 
 func _init() -> void:
@@ -16,6 +17,10 @@ func _init() -> void:
 	_hunt_button = Button.new()
 	_hunt_button.pressed.connect(_accept_hunt)
 	body.add_child(_hunt_button)
+	_duel_button = Button.new()
+	_duel_button.text = ("Kódový souboj s učitelem (%d s, +%d zl.)" if Loc.language == "cs" else "Code duel with the teacher (%d s, +%d gold)") % [int(Knowledge.DUEL_SECONDS), Knowledge.DUEL_GOLD]
+	_duel_button.pressed.connect(start_duel)
+	body.add_child(_duel_button)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 10)
 	body.add_child(_list)
@@ -54,6 +59,14 @@ func refresh() -> void:
 		b.pressed.connect(start.bind(ch))
 		row.add_child(b)
 		_list.add_child(row)
+
+
+func start_duel() -> void:
+	var ch := Knowledge.make_duel()
+	if ch.is_empty():
+		return
+	close()
+	quest_editor.open_challenge(ch)
 
 
 func start(ch: Dictionary) -> void:

@@ -437,6 +437,14 @@ func diagnostics() -> Array:
 	return _diags
 
 
+var hint_line := -1    ## D-150: řádek, kam ukazuje 1. nápověda („kde hledat“), 0-based
+
+
+func show_hint_line(line: int) -> void:
+	hint_line = line
+	_mark_lines()
+
+
 func _mark_lines() -> void:
 	var changed := changed_lines()
 	for i in editor.get_line_count():
@@ -446,6 +454,8 @@ func _mark_lines() -> void:
 		if i in changed:
 			c = Color(0.3, 0.7, 0.35, 0.2)
 		editor.set_line_background_color(i, c)
+	if hint_line >= 0 and hint_line < editor.get_line_count():
+		editor.set_line_background_color(hint_line, Color(0.95, 0.75, 0.2, 0.32))
 	if _debug_line >= 0 and _debug_line < editor.get_line_count():
 		editor.set_line_background_color(_debug_line, Color(0.16, 0.62, 0.85, 0.34))
 	for d in _diags:

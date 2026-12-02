@@ -59,6 +59,20 @@
     "r2_q03"
   ],
   "solution": "bool kacet(int vyska, bool chraneny) {\n    if (vyska > 8 && !chraneny) {\n        return true;\n    }\n    return false;\n}\n",
+  "showcase": {
+    "cs": "Strom vysoký {0} sáhů: kouzlo ho {result_word}.",
+    "en": "A tree {0} fathoms tall: the spell {result_word}.",
+    "words": {
+      "true": [
+        "pokácí",
+        "fells it"
+      ],
+      "false": [
+        "nechá stát",
+        "leaves it standing"
+      ]
+    }
+  },
   "title_key": "quest.r2_q04.title",
   "story_key": "quest.r2_q04.story",
   "hints": [

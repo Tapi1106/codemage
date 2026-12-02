@@ -63,6 +63,13 @@
     "r1_q03"
   ],
   "solution": "double polovina(int x) {\n    return x / 2.0;\n}\n",
+  "guided_template": "double polovina(int x) {\n    return [[x / 2]];\n}\n",
+  "showcase": {
+    "cs": "Z {0} kil těsta upekl pekař dva bochníky po {result} kilech.",
+    "en": "From {0} kilos of dough the baker bakes two loaves of {result} kilos.",
+    "bad_cs": "Bochníky mají po {result} kilech… a kus těsta upadl pekaři na zem.",
+    "bad_en": "The loaves weigh {result} kilos each… and a lump of dough falls on the floor."
+  },
   "title_key": "quest.r1_q04.title",
   "story_key": "quest.r1_q04.story",
   "hints": [

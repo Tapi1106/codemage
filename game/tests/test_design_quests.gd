@@ -68,26 +68,27 @@ func test_combat_quest_solution_is_valid_short_reflex() -> void:
 
 
 func test_hidden_test_failure_shows_only_number_and_category() -> void:
-	# vetsi bez větve pro b: viditelné (3,7) selže, skryté (4,4) projde, (-5,-9) projde
-	var r := Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    if (a >= b) return a;\n    return a;\n}\n")
+	# průměr bez závorek: viditelný test (4,8) selže
+	var r := Quests.evaluate("r1_q03", "int prumer(int a, int b) {\n    return a + b / 2;\n}\n")
 	assert_false(r.passed)
 	var editor := QuestEditor.new()
 	add_child_autofree(editor)
 	editor.open_quest("r1_q03")
-	var text := editor.format_results(Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    return a > b ? a : b + 0 * a;\n}\n"))
+	var text := editor.format_results(Quests.evaluate("r1_q03", "int prumer(int a, int b) {\n    return (a + b) / 2;\n}\n"))
 	assert_string_contains(text, "skrytý test č. 3")
-	var wrong := editor.format_results(Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    if (a > 0) return a > b ? a : b;\n    return b;\n}\n"))
-	assert_string_contains(wrong, "skrytý test č. 3 selhal (záporná čísla)")
-	assert_false(wrong.contains("-5"), "vstup skrytého testu se neukazuje")
+	var wrong := editor.format_results(Quests.evaluate("r1_q03", "int prumer(int a, int b) {\n    return (a + b + 1) / 2;\n}\n"))
+	assert_string_contains(wrong, "skrytý test č. 3 selhal (lichý součet)")
+	assert_false(wrong.contains("(7, 8)"), "vstup skrytého testu se neukazuje")
 
 
-func test_constraints_forbidden_loops_and_conditions_unlocked_by_quest() -> void:
+func test_constraints_forbidden_loops_and_conditions_locked_in_phase_one() -> void:
 	Quests.start("r1_q03")
-	# podmínky jsou ve fázi 1 zamčené, ale r1_q03 je dočasně odemyká (features_required)
 	var ok := Quests.evaluate("r1_q03", Quests.defs.r1_q03.solution)
 	assert_true(ok.passed)
-	var loop := Quests.evaluate("r1_q03", "int vetsi(int a, int b) {\n    while (a < b) a++;\n    return a;\n}\n")
+	var loop := Quests.evaluate("r1_q03", "int prumer(int a, int b) {\n    while (a < b) a++;\n    return a;\n}\n")
 	assert_false(loop.passed, "cykly jsou zakázané (a navíc zamčené fází)")
+	var cond := Quests.evaluate("r1_q03", "int prumer(int a, int b) {\n    if (a > b) return a;\n    return (a + b) / 2;\n}\n")
+	assert_false(cond.passed, "podmínky přijdou až v Lese (D-151)")
 
 
 func test_fix_bug_limits_changes() -> void:
@@ -228,10 +229,10 @@ func test_visible_failure_replays_that_case_even_in_region_one() -> void:
 		{"args": [4, 9], "expect": 9, "visible": true},
 		{"args": [7, 8], "expect": 8, "visible": false},
 	]
-	var code := "int vetsi(int a, int b) { return a; }"
+	var code := "int prumer(int a, int b) { return a; }"
 	editor.code_panel.set_code(code)
 	var summary := editor.format_results(Quests.evaluate_def(editor.qdef, code))
-	assert_string_contains(summary, "Pro vstup vetsi(4, 9)")
+	assert_string_contains(summary, "Pro vstup prumer(4, 9)")
 	assert_string_contains(summary, "case:2")
 	assert_false(summary.contains("case:3"))
 	assert_true(editor.code_panel._debug_bar.visible)

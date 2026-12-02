@@ -60,6 +60,20 @@
     "r2_q02"
   ],
   "solution": "bool pustit(int heslo, bool znak) {\n    // pustit jen se správným heslem 42 A se znakem hraničářů\n    return heslo == 42 && znak;\n}\n",
+  "showcase": {
+    "cs": "Heslo {0}: strážný u brány {result_word}.",
+    "en": "Password {0}: the gate guard {result_word}.",
+    "words": {
+      "true": [
+        "tě pustí dál",
+        "lets you through"
+      ],
+      "false": [
+        "zkříží kopí",
+        "crosses his spear"
+      ]
+    }
+  },
   "title_key": "quest.r2_q07.title",
   "story_key": "quest.r2_q07.story",
   "hints": [

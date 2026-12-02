@@ -104,6 +104,20 @@
     "r2_q08"
   ],
   "solution": "bool brod(int voda, int naklad, bool kun) {\n    return (voda <= 3 && naklad <= 20) || (kun && voda <= 5);\n}\n",
+  "showcase": {
+    "cs": "Voda {0}, náklad {1}: vůz se brodem {result_word}.",
+    "en": "Water {0}, load {1}: the cart {result_word} the ford.",
+    "words": {
+      "true": [
+        "přebrodí",
+        "crosses"
+      ],
+      "false": [
+        "nevydá",
+        "turns back from"
+      ]
+    }
+  },
   "title_key": "quest.r2_q09.title",
   "story_key": "quest.r2_q09.story",
   "hints": [

@@ -54,6 +54,12 @@
     "r2_q05"
   ],
   "solution": "int ucinek(int den) {\n    int sila = 0;\n    switch (den) {\n        case 1: sila = 5; break;\n        case 2: sila = 8; break;\n        case 3: sila = 12; break;\n        default: sila = 1;\n    }\n    return sila;\n}\n",
+  "showcase": {
+    "cs": "Den {0}: lektvar bublá se silou {result}.",
+    "en": "Day {0}: the potion bubbles with strength {result}.",
+    "bad_cs": "Den {0}: lektvar má sílu {result}… a kotlík vybuchl!",
+    "bad_en": "Day {0}: the potion has strength {result}… and the cauldron explodes!"
+  },
   "title_key": "quest.r2_q06.title",
   "story_key": "quest.r2_q06.story",
   "hints": [

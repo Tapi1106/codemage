@@ -71,7 +71,6 @@
       "example": "bool blizko = vzdalenost < 5;",
       "mistake_key": "codex.comparison.mistake",
       "quests": [
-        "r1_q03",
         "r1_q06"
       ]
     },
@@ -81,9 +80,7 @@
       "text_key": "codex.conditions.text",
       "example": "if (a > b) return a;\nelse return b;",
       "mistake_key": "codex.conditions.mistake",
-      "quests": [
-        "r1_q03"
-      ]
+      "quests": []
     },
     {
       "id": "bool",

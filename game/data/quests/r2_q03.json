@@ -85,6 +85,12 @@
     "r2_q02"
   ],
   "solution": "int naklad(int polena) {\n    if (polena == 0) return 0;\n    if (polena <= 10) return 1;\n    if (polena <= 25) return 2;\n    return 3;\n}\n",
+  "showcase": {
+    "cs": "{0} polen – dřevorubec zapřáhne {result} vůz/vozy a všechno se vejde.",
+    "en": "{0} logs – the woodcutter hitches {result} cart(s) and everything fits.",
+    "bad_cs": "Dřevorubec zapřáhne {result} vozů… a polena se sypou na cestu!",
+    "bad_en": "The woodcutter hitches {result} carts… and logs spill onto the road!"
+  },
   "title_key": "quest.r2_q03.title",
   "story_key": "quest.r2_q03.story",
   "hints": [
