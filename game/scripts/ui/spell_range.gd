@@ -58,6 +58,22 @@ func _init() -> void:
 	body.add_child(exit)
 
 
+func _ready() -> void:
+	super()
+	resized.connect(_fit_window)
+	panel.minimum_size_changed.connect(_fit_window, CONNECT_DEFERRED)
+	_fit_window()
+
+
+func _fit_window() -> void:
+	var available := (get_viewport_rect().size - Vector2(26.0, 26.0)).max(Vector2.ONE)
+	var target := win_size.max(panel.get_combined_minimum_size())
+	var scale_factor := minf(1.0, minf(available.x / target.x, available.y / target.y))
+	panel.pivot_offset = target * 0.5
+	panel.scale = Vector2.ONE * scale_factor
+	Hud.place(panel, Control.PRESET_CENTER, -target * 0.5, target)
+
+
 func _setting(parent: Container, caption: String, low: int, high: int, initial: int) -> SpinBox:
 	var field := VBoxContainer.new()
 	field.custom_minimum_size.x = 170.0

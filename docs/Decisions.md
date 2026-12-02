@@ -928,3 +928,7 @@ PLAN §3 přepsán.
 ## D-141 – Rozložení střelnice · přijato
 
 - Nastavení má širší popisky a srovnání kreslí vodorovné dráhy střel. Cíle, zásahy a rozdíly v elementech zůstávají viditelné při 1280 × 720.
+
+## D-142 – Střelnice v malém okně · přijato
+
+- Okno střelnice zmenšuje panel podle skutečného volného místa a svého minimálního obsahu. Obě srovnání, ovládací prvky a tlačítko návratu jsou při 640 × 480 viditelné.

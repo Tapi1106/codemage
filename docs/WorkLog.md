@@ -293,3 +293,5 @@
 - D-140: test-first ověřeno volání vybavení v cpplite. Cílené místní GUT po sloučení změn výuky, výbavy, světa a kouzel 59/59.
 
 - D-141: graficky ověřena výuka u golema, krokování výsledku, srovnání dvou kouzel a zamrzlý průchod při 1280 × 720.
+
+- D-142: ověřena střelnice v malém okně a doprovod dvou kupců při hře v reálném čase. Bez obrany se odměna neodemkla.
