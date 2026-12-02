@@ -195,6 +195,30 @@ func start_dash(world_dir: Vector3) -> void:
 	_dash_cd = dash_cooldown
 
 
+var glow_time := 0.0   ## D-146: jak dlouho ještě svítí po seslání světelného kouzla (oheň, blesk, světlo)
+
+
+func is_glowing() -> bool:
+	return glow_time > 0.0
+
+
+## Seslané kouzlo s elementem, který svítí, tě v noci prozradí.
+func note_cast_element(element: int) -> void:
+	if element in [1, 3, 7]:
+		if GameState.is_night() and glow_time <= 0.0 and not GameState.flags.has("night_light_hint"):
+			GameState.flags.append("night_light_hint")
+			var g := get_tree().current_scene
+			if g and g.get("hud"):
+				g.hud.log_message("Ve tmě tě světlo kouzla prozradí – nestvůry tě teď uvidí z dálky. Led, jed nebo stín svítí méně." if Loc.language == "cs"
+					else "In the dark, a glowing spell gives you away – monsters can now see you from afar. Ice, poison or shadow glow less.", "warning")
+		glow_time = 3.0
+
+
+## D-144: okno dokonalého úskoku – během úskoku a 0,12 s po něm nabitý útok bosse mine.
+func is_dodging() -> bool:
+	return _dash_left > 0.0 or (_dash_cd > 0.0 and dash_cooldown - _dash_cd < dash_time + 0.12)
+
+
 func recent_dodge_direction() -> Vector3:
 	return _dash_dir if _dash_cd > 0.0 else Vector3.ZERO
 
@@ -279,6 +303,7 @@ func apply_stats(s: Dictionary) -> void:
 func _tick_stats(delta: float) -> void:
 	_stun_time = maxf(0.0, _stun_time - delta)
 	_invuln = maxf(0.0, _invuln - delta)
+	glow_time = maxf(0.0, glow_time - delta)
 	_guard_recovery_cd = maxf(0.0, _guard_recovery_cd - delta)
 	var before := int(mana)
 	mana = minf(float(max_mana), mana + mana_regen * delta)
@@ -389,6 +414,7 @@ func perform_action(a: Dictionary) -> void:
 			var dir2: Vector2 = a.args[1]
 			var power := int(round(float(a.args[2]) * action_multiplier * float(a.get("wand_damage", 1.0))))
 			var dmg := Equipment.modify_cast(self, power, int(a.args[0]))
+			note_cast_element(int(a.args[0]))
 			var proj := Projectile.spawn(get_parent(), self, global_position + Vector3(0, 0.5, 0),
 				Vector3(dir2.x, 0, dir2.y), dmg, int(a.args[0]), "player")
 			proj.cast_id = current_cast_id

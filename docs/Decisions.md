@@ -952,3 +952,26 @@ Víko má uzavřenou geometrii a vlastní pant. Předměty mají identifikátor 
 
 ## D-148 – Velikosti textu a ovládání v pauze
 Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ovládání se v pauze zobrazuje v pravé části stejného okna, na úzkém displeji pod hlavními tlačítky.
+## D-143 – Porouchané věci jako dobrovolné lekce · přijato
+- Rozbitá logika je nejdřív vidět ve světě. Zvon na tržišti ve Vesnici bije pořád dokola (`while (true)`). Kouzelnému mostu přes potok v Lese chybí prkno (cyklus začíná na 1) a zavírá zkratku. Strážný golem na mýtině jiskří po poutnících, protože má obrácenou podmínku.
+- Oprava se otevře ve stejném editoru jako Adin golem (`open_function`): viditelné i skryté testy, tři stupně nápovědy, přípustná jsou různá řešení. Zvon a most chtějí cykly (fáze 3), golem podmínky (fáze 2); dřív hra jen řekne, kde se to hráč naučí.
+- Odměny: zvon 30 zl. + 20 XP, most zkratka + 25 zl. + 2 rudy, golem rukavice + 20 XP. Stav se ukládá příznakem `broken:<scéna>:<druh>`. Data: `tools/data/onboarding_content.py` → `data/tutorial/broken_things.json`.
+
+## D-144 – Runa nabíjení a dokonalý úskok · přijato
+- Při nabíjeném útoku boss vyryje do země obří runu (kruhy, pentagram, znaky), která se během nabíjení dokresluje a otáčí; drží se i v režimu Výkon. Výstřel nebo omráčení ji rozplyne.
+- Dobře načasovaný úskok (během úskoku a 0,12 s po něm) nechá nabitý útok minout: „Úskok!“, hláška bosse „Dokonalý úskok“. Běžná kouzla bosse se úskokem nevyhýbají jinak než pohybem.
+
+## D-145 – Zvuk a tvar každé reakce · přijato
+- Každá z 16 reakcí má vlastní zvuk z osmi rodin (pára, výboj, magma, mráz, jed, hrom, záře, prázdnota) a tvar efektu (oblak, blesk z nebe, sloup, ledové hroty, rázová vlna, bubliny, paprsky, vír). Data v `skills_content.py` (`sound`, `shape`), zvuky `sfx_rx_*.wav` generuje `tools/art/audio.py`.
+
+## D-146 – Noc: světluška a prozrazující světlo · přijato
+- V nočních oblastech (Bažina, Propast) tma skrývá – nestvůry tě zahlédnou na 70 % běžné vzdálenosti. Svítící kouzlo (Oheň, Blesk, Světlo) tě na 3 s prozradí (dohled ×1,8); při prvním výskytu hra vysvětlí proč.
+- Světluška putuje od nory k hnízdu na druhém konci oblasti a nechává stopy, které se rozsvítí, když jimi proletí, a hasnou zhruba za 20 s. Stopy jsou vidět jen do ~12 m, takže je opravdu musíš sledovat. Hnízdo dá jednou Svitek vědění a 20 zl.
+- Rozhodnuto bez Daniela – ke kontrole: koeficienty tmy (0,7) a světla (1,8), délka stopy (celá oblast).
+
+## D-147 – Ruiny: zamrzlý přepad zvedne ochoz se starým návodem · přijato
+- V ruinách Bažiny po zamrazení přepadu (runa Ledem, D-134) voda odteče jinudy a ze zatopené jámy vystoupá kamenný ochoz. Na pultíku leží starý návod lovců Hydry: radí rozbíjet kouzla hlav a v souboji s Hydrou dává omráčené Hydře +25 % poškození (+15 XP při prvním čtení).
+
+## D-148 – Prsten na přesný zásah · přijato
+- `Event::PreciseHit` (index 8, za `ShieldBlock`) dostanou prsteny, když kouzlo hráče trefí slabinu nepřítele; nejvýš 4× za sekundu. Interpret, export hlavičky, `Equipment.RingEvent` a příručka jsou sladěné. Mění se enum v cpplite → po CI je třeba stáhnout novou GDExtension (`tools/fetch_gdextension.ps1`).
+- Ostatní body seznamu (1–6, 8, 11, 13, 15–18, 20) už pokrývají D-125 až D-142.

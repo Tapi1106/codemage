@@ -199,10 +199,10 @@ func _physics_process(delta: float) -> void:
 				state = State.IDLE
 		State.IDLE:
 			_do_wander(delta)
-			if dist < config.sight:
+			if dist < sight_range():
 				state = State.CHASE
 		State.CHASE:
-			if dist > config.sight * 1.5:
+			if dist > sight_range() * 1.5:
 				state = State.IDLE
 			elif dist <= config.range:
 				state = State.ATTACK
@@ -230,6 +230,16 @@ func _physics_process(delta: float) -> void:
 
 
 ## Nápřah: animace útoku začne, sprite zčervená a na zemi se ukáže varování směrem k hráči.
+## D-146: v noci tě tma skryje (dohled ×0,7), ale světlo kouzla tě prozradí (×1,8) na pár sekund.
+func sight_range() -> float:
+	var s := float(config.sight)
+	if not GameState.is_night():
+		return s
+	if target and is_instance_valid(target) and target.has_method("is_glowing") and target.is_glowing():
+		return s * 1.8
+	return s * 0.7
+
+
 func _begin_attack(to_target: Vector3) -> void:
 	_attack_cd = config.cooldown
 	_windup = float(config.get("windup", 0.3))
@@ -534,6 +544,9 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 	var parent := get_parent()
 	var tree := get_tree()
 	SpellEffects.impact(parent, global_position, last_element, 1.8)
+	# D-145: vlastní zvuk a tvar každé rodiny reakcí
+	Audio.play_sfx("rx_" + str(r.get("sound", "zap")), -3.0, randf_range(0.95, 1.05))
+	SpellEffects.reaction_shape(parent, global_position, str(r.get("shape", "ring")), Skills.element_color(last_element))
 	if r.has("explode"):
 		SpellEffects.explode(parent, global_position, float(r.explode), maxi(1, int(base * 0.6)), last_element, source, self)
 	if r.has("zone"):

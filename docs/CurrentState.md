@@ -230,3 +230,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-147:** truhly mají plné odklápěcí víko, fyzické odměny a uložení nezvednutých předmětů. Ruční sloty i autosave ukazují datum a čas.
 
 - **D-148:** editor, grimoár a dialogy mají 12 velikostí písma. Ovládání v pauze je součástí hlavního panelu.
+- **D-143–D-148:** porouchané věci (zvon, most, golem) jako dobrovolné lekce, runa nabíjení a dokonalý úskok, zvuk a tvar každé reakce, noc se světluškou a prozrazujícím světlem, ochoz se starým návodem k Hydře, prsten na přesný zásah. Další krok: Daniel vyzkouší nové lekce a noc v Bažině.

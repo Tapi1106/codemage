@@ -35,7 +35,7 @@ const OBJECTS := {
 ## podklad pod objekty a postavami
 const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
-	"\uE16A": "~", "\uE16B": "=", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"\uE16A": "~", "\uE16B": "=", "\uE172": "c", "\uE173": "~", "\uE175": "~", "\uE178": "~", "\uE176": ".", "\uE177": ".", "\uE174": ".", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
@@ -47,6 +47,7 @@ const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3)
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
 const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded", "\uE167": "guarded", "\uE168": "guarded"}
 const HUNT_SIGNS := {"\uE164": 0, "\uE165": 1, "\uE166": 2}
+const BROKEN_THINGS := {"\uE172": "bell", "\uE173": "bridge", "\uE174": "guard_golem"}   ## D-143
 const EXPLORATION_SEALS := {"\uE162": "floodgate", "\uE163": "moon_rune"}
 const CAMP_OBJECTIVES := {"\uE160": "ritual", "\uE161": "alarm", "\uE167": "rescue", "\uE168": "escort"}
 const Bestiary = preload("res://scripts/systems/bestiary.gd")
@@ -366,6 +367,14 @@ func _place(ch: String, x: int, z: int) -> void:
 		chests.append({"kind": CHESTS[ch], "pos": center, "objective": CAMP_OBJECTIVES.get(ch, "")})
 	elif ch == "\uE169":
 		interactables.append({"kind": "workshop_golem", "pos": center})
+	elif ch == "\uE178":
+		interactables.append({"kind": "sunken_walkway", "pos": center})
+	elif ch == "\uE176":
+		interactables.append({"kind": "wisp_den", "pos": center})
+	elif ch == "\uE177":
+		interactables.append({"kind": "wisp_nest", "pos": center})
+	elif BROKEN_THINGS.has(ch):
+		interactables.append({"kind": "broken", "what": BROKEN_THINGS[ch], "pos": center})
 	elif HUNT_SIGNS.has(ch):
 		interactables.append({"kind": "hunt_sign", "sign": HUNT_SIGNS[ch], "pos": center})
 	elif EXPLORATION_SEALS.has(ch):

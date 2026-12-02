@@ -5,7 +5,7 @@ extends Node
 signal changed
 signal message(text: String, kind: String)
 
-enum RingEvent { LOW_HP, ENEMY_KILLED, MANA_EMPTY, HIT, CAST, DASH, LEVEL_UP, SHIELD_BLOCK }
+enum RingEvent { LOW_HP, ENEMY_KILLED, MANA_EMPTY, HIT, CAST, DASH, LEVEL_UP, SHIELD_BLOCK, PRECISE_HIT }
 
 const EQUIP_SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring1", "ring2", "wand"]
 const TICK_INTERVAL := 0.25
@@ -185,6 +185,18 @@ func modify_cast(player: Node3D, damage: int, element: int) -> int:
 	if r.is_empty() or r.ref_args.is_empty():
 		return damage
 	return clampi(int(r.ref_args[0].get("damage", damage)), 0, damage * 2)
+
+
+var _precise_cd := 0.0
+
+
+## D-148: zásah do slabiny nepřítele – prsteny dostanou Event::PreciseHit (nejvýš 4× za sekundu).
+func on_precise_hit(player: Node3D) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _precise_cd:
+		return
+	_precise_cd = now + 0.25
+	fire_event(RingEvent.PRECISE_HIT, player)
 
 
 func on_dash(player: Node3D) -> void:

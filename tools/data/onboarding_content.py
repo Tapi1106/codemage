@@ -831,11 +831,80 @@ GOLEM_WORKSHOP = [
 ]
 
 
+
+def t2(cs: str, en: str) -> dict:
+    return {"cs": cs, "en": en}
+
+
+# ---------------------------------------------------------------- porouchané věci (D-143)
+BROKEN_THINGS = {
+    "bell": {
+        "title": t2("Porouchaný zvon · Nekonečný cyklus", "Broken bell · Endless loop"),
+        "story": t2("Zvon na tržišti bije pořád dokola – jeho cyklus nikdy neskončí. Má udeřit tolikrát, kolik je hodin, a pak přestat. "
+                    "Funkce vrací počet úderů.",
+                    "The market bell keeps ringing – its loop never ends. It should strike as many times as the hour and then stop. "
+                    "The function returns the number of strikes."),
+        "phase": 3, "entry": "uderu",
+        "template": "int uderu(int hodina) {\n    int pocet = 0;\n    while (true) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+        "tests": [{"args": [3], "expect": 3}, {"args": [12], "expect": 12}, {"args": [1], "expect": 1, "visible": False, "category": "hranice"}],
+        "hints": [t2("Podívej se na podmínku cyklu while.", "Look at the while condition."),
+                  t2("while (true) nikdy neskončí. Cyklus má běžet jen, dokud je pocet menší než hodina.",
+                     "while (true) never ends. The loop should run only while pocet is less than hodina."),
+                  t2("Zkus while (pocet < hodina).", "Try while (pocet < hodina).")],
+        "reward": {"gold": 30, "xp": 20},
+        "done": t2("Zvon odbil a utichl. Trhovci ti dali 30 zlatých a 20 XP.", "The bell struck and fell silent. The traders give you 30 gold and 20 XP."),
+        "locked": t2("Zvon bije pořád dokola. Opravíš ho, až se naučíš cykly (Smyčkové hory).",
+                     "The bell keeps ringing. You can fix it once you learn loops (Loop Mountains)."),
+        "prompt": t2("Opravit porouchaný zvon", "Repair the broken bell"),
+    },
+    "bridge": {
+        "title": t2("Porouchaný most · O prkno míň", "Broken bridge · One plank short"),
+        "story": t2("Kouzelný most přes potok pokládá prkna cyklem, ale jedno pořád chybí. Funkce má vrátit, kolik prken položí pro danou délku – "
+                    "musí jich být přesně tolik, kolik je délka.",
+                    "The magic bridge lays planks with a loop, but one is always missing. The function returns how many planks it lays – "
+                    "it must be exactly the length."),
+        "phase": 3, "entry": "prkna",
+        "template": "int prkna(int delka) {\n    int polozeno = 0;\n    for (int i = 1; i < delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+        "tests": [{"args": [5], "expect": 5}, {"args": [8], "expect": 8}, {"args": [1], "expect": 1, "visible": False, "category": "hranice"}],
+        "hints": [t2("Spočítej, kolikrát cyklus proběhne pro delka = 5.", "Count how many times the loop runs for delka = 5."),
+                  t2("Cyklus začíná na 1 a končí před delka – to je o jedno prkno méně. Začni na 0, nebo porovnávej <=.",
+                     "The loop starts at 1 and stops before delka – one plank short. Start at 0, or compare with <=."),
+                  t2("Zkus for (int i = 0; i < delka; i++).", "Try for (int i = 0; i < delka; i++).")],
+        "reward": {"gold": 25, "materials": 2},
+        "done": t2("Most je celý – zkratka přes potok je otevřená. Pod prknem jsi našel 25 zlatých a 2 rudy.",
+                   "The bridge is whole – the shortcut across the stream is open. Under a plank you find 25 gold and 2 ore."),
+        "locked": t2("Mostu chybí prkno. Opravíš ho, až se naučíš cykly (Smyčkové hory).",
+                     "The bridge is missing a plank. You can fix it once you learn loops (Loop Mountains)."),
+        "prompt": t2("Opravit porouchaný most", "Repair the broken bridge"),
+    },
+    "guard_golem": {
+        "title": t2("Zmatený strážný golem · Přítel, nebo nepřítel?", "Confused guard golem · Friend or foe?"),
+        "story": t2("Strážný golem si plete přítele s nepřítelem – jiskří po poutnících a vlky nechá být. Má útočit jen na cíl, který "
+                    "NENÍ přítel a ještě žije (hp > 0).",
+                    "The guard golem mixes up friend and foe – it zaps travellers and ignores wolves. It should attack only a target that "
+                    "is NOT a friend and is still alive (hp > 0)."),
+        "phase": 2, "entry": "utocit",
+        "template": "bool utocit(bool pritel, int hp) {\n    if (pritel) {\n        return true;\n    }\n    return false;\n}\n",
+        "tests": [{"args": [False, 10], "expect": True}, {"args": [True, 10], "expect": False},
+                  {"args": [False, 0], "expect": False, "visible": False, "category": "hranice"}],
+        "hints": [t2("Golem teď útočí přesně na ty, na které nemá.", "Right now the golem attacks exactly the wrong targets."),
+                  t2("Má útočit, když cíl NENÍ přítel a zároveň žije. Negace je !, „a zároveň“ je &&.",
+                     "It should attack when the target is NOT a friend and is alive. Negation is !, 'and' is &&."),
+                  t2("Zkus: return !pritel && hp > 0;", "Try: return !pritel && hp > 0;")],
+        "reward": {"xp": 20, "item": "gloves"},
+        "done": t2("Golem pozná přítele. Na znamení díků ti dal rukavice a dostáváš 20 XP.", "The golem knows its friends now. It gives you gloves and you earn 20 XP."),
+        "locked": t2("Golem jiskří po každém, kdo jde kolem. Opravíš ho, až se naučíš podmínky (Les Podmínek).",
+                     "The golem zaps everyone who passes. You can fix it once you learn conditions (Forest of Conditions)."),
+        "prompt": t2("Opravit zmateného golema", "Repair the confused golem"),
+    },
+}
+
 def main() -> None:
     write("data/codex/tokens.json", {"tokens": TOKENS})
     write("data/codex/mistakes.json", {"mistakes": MISTAKES})
     write("data/tutorial/prologue.json", PROLOGUE)
     write("data/tutorial/forest_golem.json", GOLEM_WORKSHOP)
+    write("data/tutorial/broken_things.json", BROKEN_THINGS)
     write("data/balance/difficulty.json", DIFFICULTY)
     write("data/knowledge/concepts.json", KNOWLEDGE)
     write("data/knowledge/challenges.json", {"challenges": CHALLENGES})

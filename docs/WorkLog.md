@@ -307,3 +307,4 @@
 - 2026-12-03: D-147 opravil spodní plochu víka a přidal pant, pád kořisti a popisky slotů. Cílené místní testy výbavy, regionu, bosse a mapy prošly.
 
 - 2026-12-03: D-148 rozšířil volby písma na 16 až 64 px a přesunul mapování kláves do panelu pauzy. Cílené testy ovládání 15/15.
+- D-143–D-148 (Claude): dokončení seznamu „drsnější souboje, výbava, mapa, výuka“ po ChatGPT. Porouchaný zvon, most a golem; runa při nabíjení a dokonalý úskok; zvuk a tvar 16 reakcí; noc se světluškou a prozrazujícím světlem; ochoz s návodem k Hydře v ruinách Bažiny; Event::PreciseHit. Nový test test_world_lessons.gd 6/6, cpplite testy prošly.

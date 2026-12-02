@@ -245,6 +245,13 @@ func _land(node: Node3D) -> void:
 		queue_free()
 		return
 	Fx.burst(get_parent(), global_position, Fx.vis(element), 30)
+	if node == player and node is Player and _windup > 0.0 and node.is_dodging():
+		# D-144: dobře načasovaný úskok – nabitý útok tě mine
+		SpellEffects.float_text(get_parent(), node.global_position + Vector3(0, 2.0, 0), "Úskok!" if Loc.language == "cs" else "Dodged!", Color("#9ef0ff"))
+		Audio.play_sfx("swing", 0.0, 1.3)
+		resolved.emit(self, "dodged")
+		queue_free()
+		return
 	if node == player and node is Player and node.can_take_damage():
 		dmg = Equipment.filter_boss_spell(node, spell)
 	if node == boss and boss.has_method("on_spell_reflected"):

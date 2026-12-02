@@ -1,0 +1,200 @@
+{
+  "bell": {
+    "title": {
+      "cs": "Porouchaný zvon · Nekonečný cyklus",
+      "en": "Broken bell · Endless loop"
+    },
+    "story": {
+      "cs": "Zvon na tržišti bije pořád dokola – jeho cyklus nikdy neskončí. Má udeřit tolikrát, kolik je hodin, a pak přestat. Funkce vrací počet úderů.",
+      "en": "The market bell keeps ringing – its loop never ends. It should strike as many times as the hour and then stop. The function returns the number of strikes."
+    },
+    "phase": 3,
+    "entry": "uderu",
+    "template": "int uderu(int hodina) {\n    int pocet = 0;\n    while (true) {\n        pocet++;\n    }\n    return pocet;\n}\n",
+    "tests": [
+      {
+        "args": [
+          3
+        ],
+        "expect": 3
+      },
+      {
+        "args": [
+          12
+        ],
+        "expect": 12
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false,
+        "category": "hranice"
+      }
+    ],
+    "hints": [
+      {
+        "cs": "Podívej se na podmínku cyklu while.",
+        "en": "Look at the while condition."
+      },
+      {
+        "cs": "while (true) nikdy neskončí. Cyklus má běžet jen, dokud je pocet menší než hodina.",
+        "en": "while (true) never ends. The loop should run only while pocet is less than hodina."
+      },
+      {
+        "cs": "Zkus while (pocet < hodina).",
+        "en": "Try while (pocet < hodina)."
+      }
+    ],
+    "reward": {
+      "gold": 30,
+      "xp": 20
+    },
+    "done": {
+      "cs": "Zvon odbil a utichl. Trhovci ti dali 30 zlatých a 20 XP.",
+      "en": "The bell struck and fell silent. The traders give you 30 gold and 20 XP."
+    },
+    "locked": {
+      "cs": "Zvon bije pořád dokola. Opravíš ho, až se naučíš cykly (Smyčkové hory).",
+      "en": "The bell keeps ringing. You can fix it once you learn loops (Loop Mountains)."
+    },
+    "prompt": {
+      "cs": "Opravit porouchaný zvon",
+      "en": "Repair the broken bell"
+    }
+  },
+  "bridge": {
+    "title": {
+      "cs": "Porouchaný most · O prkno míň",
+      "en": "Broken bridge · One plank short"
+    },
+    "story": {
+      "cs": "Kouzelný most přes potok pokládá prkna cyklem, ale jedno pořád chybí. Funkce má vrátit, kolik prken položí pro danou délku – musí jich být přesně tolik, kolik je délka.",
+      "en": "The magic bridge lays planks with a loop, but one is always missing. The function returns how many planks it lays – it must be exactly the length."
+    },
+    "phase": 3,
+    "entry": "prkna",
+    "template": "int prkna(int delka) {\n    int polozeno = 0;\n    for (int i = 1; i < delka; i++) {\n        polozeno++;\n    }\n    return polozeno;\n}\n",
+    "tests": [
+      {
+        "args": [
+          5
+        ],
+        "expect": 5
+      },
+      {
+        "args": [
+          8
+        ],
+        "expect": 8
+      },
+      {
+        "args": [
+          1
+        ],
+        "expect": 1,
+        "visible": false,
+        "category": "hranice"
+      }
+    ],
+    "hints": [
+      {
+        "cs": "Spočítej, kolikrát cyklus proběhne pro delka = 5.",
+        "en": "Count how many times the loop runs for delka = 5."
+      },
+      {
+        "cs": "Cyklus začíná na 1 a končí před delka – to je o jedno prkno méně. Začni na 0, nebo porovnávej <=.",
+        "en": "The loop starts at 1 and stops before delka – one plank short. Start at 0, or compare with <=."
+      },
+      {
+        "cs": "Zkus for (int i = 0; i < delka; i++).",
+        "en": "Try for (int i = 0; i < delka; i++)."
+      }
+    ],
+    "reward": {
+      "gold": 25,
+      "materials": 2
+    },
+    "done": {
+      "cs": "Most je celý – zkratka přes potok je otevřená. Pod prknem jsi našel 25 zlatých a 2 rudy.",
+      "en": "The bridge is whole – the shortcut across the stream is open. Under a plank you find 25 gold and 2 ore."
+    },
+    "locked": {
+      "cs": "Mostu chybí prkno. Opravíš ho, až se naučíš cykly (Smyčkové hory).",
+      "en": "The bridge is missing a plank. You can fix it once you learn loops (Loop Mountains)."
+    },
+    "prompt": {
+      "cs": "Opravit porouchaný most",
+      "en": "Repair the broken bridge"
+    }
+  },
+  "guard_golem": {
+    "title": {
+      "cs": "Zmatený strážný golem · Přítel, nebo nepřítel?",
+      "en": "Confused guard golem · Friend or foe?"
+    },
+    "story": {
+      "cs": "Strážný golem si plete přítele s nepřítelem – jiskří po poutnících a vlky nechá být. Má útočit jen na cíl, který NENÍ přítel a ještě žije (hp > 0).",
+      "en": "The guard golem mixes up friend and foe – it zaps travellers and ignores wolves. It should attack only a target that is NOT a friend and is still alive (hp > 0)."
+    },
+    "phase": 2,
+    "entry": "utocit",
+    "template": "bool utocit(bool pritel, int hp) {\n    if (pritel) {\n        return true;\n    }\n    return false;\n}\n",
+    "tests": [
+      {
+        "args": [
+          false,
+          10
+        ],
+        "expect": true
+      },
+      {
+        "args": [
+          true,
+          10
+        ],
+        "expect": false
+      },
+      {
+        "args": [
+          false,
+          0
+        ],
+        "expect": false,
+        "visible": false,
+        "category": "hranice"
+      }
+    ],
+    "hints": [
+      {
+        "cs": "Golem teď útočí přesně na ty, na které nemá.",
+        "en": "Right now the golem attacks exactly the wrong targets."
+      },
+      {
+        "cs": "Má útočit, když cíl NENÍ přítel a zároveň žije. Negace je !, „a zároveň“ je &&.",
+        "en": "It should attack when the target is NOT a friend and is alive. Negation is !, 'and' is &&."
+      },
+      {
+        "cs": "Zkus: return !pritel && hp > 0;",
+        "en": "Try: return !pritel && hp > 0;"
+      }
+    ],
+    "reward": {
+      "xp": 20,
+      "item": "gloves"
+    },
+    "done": {
+      "cs": "Golem pozná přítele. Na znamení díků ti dal rukavice a dostáváš 20 XP.",
+      "en": "The golem knows its friends now. It gives you gloves and you earn 20 XP."
+    },
+    "locked": {
+      "cs": "Golem jiskří po každém, kdo jde kolem. Opravíš ho, až se naučíš podmínky (Les Podmínek).",
+      "en": "The golem zaps everyone who passes. You can fix it once you learn conditions (Forest of Conditions)."
+    },
+    "prompt": {
+      "cs": "Opravit zmateného golema",
+      "en": "Repair the confused golem"
+    }
+  }
+}

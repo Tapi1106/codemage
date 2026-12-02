@@ -36,6 +36,8 @@ var _defs: Dictionary = {}
 var _cast_index := 0
 var _dead := false
 var _charge_fx: Node3D
+var _rune: Node3D
+var _manual_announced := false
 var _shield_crystal: Node3D
 var _charge_total := 0.0
 var _charge_left := 0.0
@@ -120,6 +122,8 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate = Color(1.0 + 0.5 * k * absf(sin(k * 30.0)), 1.0, 1.0 - 0.2 * k)
 		if Engine.get_physics_frames() % 6 == 0:
 			SpellEffects.shake(self, 0.03 + 0.1 * k, 0.15)
+		if _charge_left <= 0.0:
+			_clear_rune()
 		if _charge_left <= 0.0 and _charge_fx:
 			_charge_fx.queue_free()
 			_charge_fx = null
@@ -173,6 +177,10 @@ func _start_charge(p: BossProjectile) -> void:
 				0.10, p._windup, color.darkened(0.2))
 	_charge_total = p._windup
 	_charge_left = p._windup
+	# D-144: boss vyryje do země obří runu, která se během nabíjení dokresluje (i v režimu Výkon)
+	if is_instance_valid(_rune):
+		_rune.queue_free()
+	_rune = SpellEffects.ground_rune(get_parent(), global_position, 3.2, p._windup, color)
 	if Settings.graphics_quality == Settings.Graphics.PERFORMANCE:
 		return
 	_charge_fx = Node3D.new()
@@ -207,6 +215,7 @@ func _charge_color(p: BossProjectile) -> Color:
 ## Výstřel nabitého útoku (volá BossProjectile na konci nabíjení).
 func on_charge_released(p: BossProjectile) -> void:
 	_charge_left = 0.0
+	_clear_rune()
 	if _charge_fx:
 		_charge_fx.queue_free()
 		_charge_fx = null
@@ -250,8 +259,18 @@ func on_spell_broken(reason: String) -> void:
 		_die()
 
 
+func _clear_rune() -> void:
+	if is_instance_valid(_rune):
+		var r := _rune
+		_rune = null
+		var tw := r.create_tween()
+		tw.tween_property(r, "scale", Vector3(1.4, 1.0, 1.4), 0.25)
+		tw.tween_callback(r.queue_free)
+
+
 func _start_stun_fx() -> void:
 	_charge_left = 0.0
+	_clear_rune()
 	if _charge_fx:
 		_charge_fx.queue_free()
 		_charge_fx = null
@@ -304,6 +323,7 @@ func _on_projectile_resolved(p: BossProjectile, outcome: String) -> void:
 	spell_log.append({"spell": p.def.id, "outcome": outcome, "hacked": p.hacked})
 	match outcome:
 		"miss": announce.emit("Kouzlo minulo!", "info")
+		"dodged": announce.emit("Dokonalý úskok – nabitý útok tě minul!", "print")
 
 
 ## Hráč kouzlo hackem odrazil (s.target = sesílatel) a zasáhlo bosse: plné poškození mimo štít + omráčení.
@@ -335,6 +355,11 @@ func take_hit(amount: int, _element: int, _source: Node) -> int:
 			shield_absorbed.emit(true)
 			announce.emit("Štít pohltil kouzlo. Nejdřív rozbij kouzlo bosse!", "info")
 			return 0
+	if _stun > 0.0 and boss_id == "hydra" and GameState.flags.has("manual:hydra"):
+		multiplier *= 1.25      # D-147: starý návod z ruin Bažiny
+		if not _manual_announced:
+			_manual_announced = true
+			announce.emit("Starý návod: šupiny omráčené Hydry změkly – zásahy +25 %!", "print")
 	var dmg := maxi(1, roundi(amount * multiplier)) if amount > 0 else 0
 	if _stun <= 0.0:
 		if dmg < amount:
@@ -353,6 +378,7 @@ func take_hit(amount: int, _element: int, _source: Node) -> int:
 
 
 func _die() -> void:
+	_clear_rune()
 	_dead = true
 	if is_instance_valid(_shield_crystal):
 		_shield_crystal.hide()

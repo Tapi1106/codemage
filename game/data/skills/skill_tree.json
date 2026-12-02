@@ -130,6 +130,8 @@
  "reactions": [
   {
    "id": "steam",
+   "sound": "steam",
+   "shape": "cloud",
    "pair": [
     "fire",
     "ice"
@@ -147,6 +149,8 @@
   },
   {
    "id": "plasma",
+   "sound": "zap",
+   "shape": "bolt",
    "pair": [
     "fire",
     "lightning"
@@ -164,6 +168,8 @@
   },
   {
    "id": "magma",
+   "sound": "magma",
+   "shape": "pillar",
    "pair": [
     "fire",
     "earth"
@@ -181,6 +187,8 @@
   },
   {
    "id": "toxic_flame",
+   "sound": "toxic",
+   "shape": "bubbles",
    "pair": [
     "fire",
     "poison"
@@ -198,6 +206,8 @@
   },
   {
    "id": "firestorm",
+   "sound": "magma",
+   "shape": "vortex",
    "pair": [
     "fire",
     "wind"
@@ -215,6 +225,8 @@
   },
   {
    "id": "superconduct",
+   "sound": "zap",
+   "shape": "bolt",
    "pair": [
     "ice",
     "lightning"
@@ -232,6 +244,8 @@
   },
   {
    "id": "glacier",
+   "sound": "frost",
+   "shape": "spikes",
    "pair": [
     "ice",
     "earth"
@@ -249,6 +263,8 @@
   },
   {
    "id": "blizzard",
+   "sound": "frost",
+   "shape": "vortex",
    "pair": [
     "ice",
     "wind"
@@ -266,6 +282,8 @@
   },
   {
    "id": "quake",
+   "sound": "thunder",
+   "shape": "ring",
    "pair": [
     "lightning",
     "earth"
@@ -284,6 +302,8 @@
   },
   {
    "id": "storm",
+   "sound": "thunder",
+   "shape": "bolt",
    "pair": [
     "lightning",
     "wind"
@@ -301,6 +321,8 @@
   },
   {
    "id": "toxic_cloud",
+   "sound": "toxic",
+   "shape": "cloud",
    "pair": [
     "poison",
     "wind"
@@ -318,6 +340,8 @@
   },
   {
    "id": "bog",
+   "sound": "toxic",
+   "shape": "bubbles",
    "pair": [
     "poison",
     "earth"
@@ -335,6 +359,8 @@
   },
   {
    "id": "frostbite",
+   "sound": "frost",
+   "shape": "spikes",
    "pair": [
     "poison",
     "ice"
@@ -351,6 +377,8 @@
   },
   {
    "id": "radiance",
+   "sound": "radiant",
+   "shape": "star",
    "pair": [
     "light",
     "lightning"
@@ -368,6 +396,8 @@
   },
   {
    "id": "eclipse",
+   "sound": "void",
+   "shape": "star",
    "pair": [
     "light",
     "shadow"
@@ -384,6 +414,8 @@
   },
   {
    "id": "nightfire",
+   "sound": "void",
+   "shape": "pillar",
    "pair": [
     "shadow",
     "fire"

@@ -33,7 +33,7 @@ StandardApi installStandardApi(TypeTable& t) {
     {
         auto e = std::make_unique<EnumInfo>();
         e->name = "Event";
-        e->values = {"LowHp", "EnemyKilled", "ManaEmpty", "Hit", "Cast", "Dash", "LevelUp", "ShieldBlock"};
+        e->values = {"LowHp", "EnemyKilled", "ManaEmpty", "Hit", "Cast", "Dash", "LevelUp", "ShieldBlock", "PreciseHit"};
         api.event = t.addEnum(std::move(e));
     }
 

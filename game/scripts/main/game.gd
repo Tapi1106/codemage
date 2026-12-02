@@ -38,6 +38,10 @@ var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
+const BrokenThing = preload("res://scripts/world/broken_thing.gd")
+const SunkenWalkway = preload("res://scripts/world/sunken_walkway.gd")
+const WispTrail = preload("res://scripts/world/wisp_trail.gd")
+var _wisp_points: Dictionary = {}
 const HuntTrail = preload("res://scripts/world/hunt_trail.gd")
 var hunt_trail: Node3D
 const ExplorationSeal = preload("res://scripts/world/exploration_seal.gd")
@@ -128,6 +132,22 @@ func _ready() -> void:
 	for id in chest_rewards:
 		LootPickup.spawn_chest_reward(root3d, player, id, chest_rewards[id])
 	for it in world.interactables:
+		if it.kind == "sunken_walkway":
+			var walk := SunkenWalkway.new()
+			walk.game = self
+			walk.position = it.pos
+			root3d.add_child(walk)
+			continue
+		if it.kind == "wisp_den" or it.kind == "wisp_nest":
+			_wisp_points[it.kind] = it.pos
+			continue
+		if it.kind == "broken":
+			var thing := BrokenThing.new()
+			thing.kind = it.what
+			thing.game = self
+			thing.position = it.pos
+			root3d.add_child(thing)
+			continue
 		if it.kind == "workshop_golem":
 			var construct := WorkshopGolem.new()
 			construct.position = it.pos
@@ -151,6 +171,13 @@ func _ready() -> void:
 		ip.kind = it.kind
 		ip.position = it.pos
 		root3d.add_child(ip)
+	if _wisp_points.has("wisp_den") and _wisp_points.has("wisp_nest"):
+		var trail := WispTrail.new()
+		trail.game = self
+		trail.world = world
+		trail.den = _wisp_points.wisp_den
+		trail.nest = _wisp_points.wisp_nest
+		root3d.add_child(trail)
 	for i in world.portals.size():
 		var cfg: Dictionary = portals[i] if i < portals.size() else {}
 		if Quests.check(cfg.get("hide_after", "")):

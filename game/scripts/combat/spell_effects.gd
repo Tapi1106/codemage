@@ -226,3 +226,194 @@ static func shockwave(parent: Node, pos: Vector3, radius: float, color: Color, s
 		tw.tween_property(ring, "scale", Vector3(radius, 0.5, radius) * (1.0 - k * 0.3), seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		tw.parallel().tween_property(m, "albedo_color:a", 0.0, seconds)
 		tw.tween_callback(ring.queue_free)
+
+
+## D-145: tvar efektu reakce – každá rodina reakcí má vlastní siluetu, aby šla poznat i v chumlu.
+## cloud (pára, mrak), bolt (výboj z nebe), pillar (sloup ohně/temnoty), spikes (ledové hroty), ring (otřes),
+## bubbles (jed), star (paprsky světla/zatmění), vortex (vír).
+static func reaction_shape(parent: Node, pos: Vector3, shape: String, color: Color) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var root := Node3D.new()
+	root.name = "Reaction_" + shape
+	parent.add_child(root)
+	root.global_position = Vector3(pos.x, 0.05, pos.z)
+	var life := 0.55
+	match shape:
+		"cloud":
+			for i in 7:
+				var a := TAU * i / 7.0
+				var puff := _ball(root, color.lerp(Color.WHITE, 0.5), 0.35 + 0.1 * (i % 3))
+				puff.position = Vector3(cos(a) * 0.5, 0.5 + 0.2 * (i % 2), sin(a) * 0.5)
+				_grow(puff, 2.2, life * 1.4)
+			life = 0.8
+		"bolt":
+			var mesh := ImmediateMesh.new()
+			mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+			var x := 0.0
+			var z := 0.0
+			for k in 9:
+				mesh.surface_add_vertex(Vector3(x, 6.0 - k * 0.75, z))
+				x = randf_range(-0.35, 0.35)
+				z = randf_range(-0.35, 0.35)
+			mesh.surface_end()
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.material_override = _additive(color.lerp(Color.WHITE, 0.4))
+			root.add_child(mi)
+			var flash := OmniLight3D.new()
+			flash.visible = Settings.graphics_quality != Settings.Graphics.PERFORMANCE
+			flash.light_color = color
+			flash.light_energy = 4.0
+			flash.omni_range = 5.0
+			flash.position.y = 1.5
+			root.add_child(flash)
+			root.create_tween().tween_property(flash, "light_energy", 0.0, life)
+		"pillar":
+			var col := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.25
+			cyl.bottom_radius = 0.6
+			cyl.height = 3.2
+			col.mesh = cyl
+			col.position.y = 1.6
+			col.material_override = _additive(Color(color.r, color.g, color.b, 0.75))
+			root.add_child(col)
+			col.scale = Vector3(0.3, 0.05, 0.3)
+			var tw := col.create_tween()
+			tw.tween_property(col, "scale", Vector3(1.0, 1.0, 1.0), 0.16).set_ease(Tween.EASE_OUT)
+			tw.tween_property(col, "scale", Vector3(0.1, 1.2, 0.1), life)
+		"spikes":
+			for i in 8:
+				var a := TAU * i / 8.0
+				var sp := MeshInstance3D.new()
+				var cone := CylinderMesh.new()
+				cone.top_radius = 0.0
+				cone.bottom_radius = 0.16
+				cone.height = 1.0 + 0.3 * (i % 2)
+				sp.mesh = cone
+				sp.material_override = _additive(color.lerp(Color.WHITE, 0.3))
+				root.add_child(sp)
+				sp.position = Vector3(cos(a) * 0.7, 0.0, sin(a) * 0.7)
+				sp.rotation = Vector3(sin(a) * 0.5, 0, -cos(a) * 0.5)
+				sp.scale = Vector3(1, 0.05, 1)
+				sp.create_tween().tween_property(sp, "scale", Vector3.ONE, 0.12).set_ease(Tween.EASE_OUT)
+		"ring":
+			shockwave(parent, pos, 3.6, color, 0.5)
+		"bubbles":
+			for i in 10:
+				var b := _ball(root, color, 0.12 + 0.05 * (i % 3))
+				b.position = Vector3(randf_range(-0.7, 0.7), 0.1, randf_range(-0.7, 0.7))
+				var tw := b.create_tween()
+				tw.tween_property(b, "position:y", 0.6 + randf() * 1.2, life * 1.3).set_delay(i * 0.03)
+				tw.parallel().tween_property(b, "scale", Vector3.ONE * 1.6, life * 1.3)
+			life = 0.75
+		"star":
+			for i in 10:
+				var a := TAU * i / 10.0
+				var ray := MeshInstance3D.new()
+				var box := BoxMesh.new()
+				box.size = Vector3(0.08, 0.08, 1.6)
+				ray.mesh = box
+				ray.material_override = _additive(color.lerp(Color.WHITE, 0.5))
+				root.add_child(ray)
+				ray.position = Vector3(0, 1.0, 0)
+				ray.rotation = Vector3(0.35 * sin(a * 3.0), a, 0)
+				ray.translate_object_local(Vector3(0, 0, -0.9))
+				ray.scale = Vector3(1, 1, 0.1)
+				ray.create_tween().tween_property(ray, "scale", Vector3(1, 1, 1.3), 0.15)
+		"vortex":
+			for i in 3:
+				var ring := MeshInstance3D.new()
+				var torus := TorusMesh.new()
+				torus.inner_radius = 0.75 - i * 0.18
+				torus.outer_radius = 0.85 - i * 0.18
+				ring.mesh = torus
+				ring.material_override = _additive(Color(color.r, color.g, color.b, 0.8))
+				root.add_child(ring)
+				ring.position.y = 0.3 + i * 0.55
+				var tw := ring.create_tween()
+				tw.tween_property(ring, "rotation:y", TAU * (2 - i), life)
+				tw.parallel().tween_property(ring, "position:y", ring.position.y + 0.8, life)
+	var fade := root.create_tween()
+	fade.tween_interval(life)
+	fade.tween_callback(root.queue_free)
+
+
+static func _ball(parent: Node3D, color: Color, radius: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = radius
+	sphere.height = radius * 2.0
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	mi.mesh = sphere
+	mi.material_override = _additive(Color(color.r, color.g, color.b, 0.55))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+static func _grow(node: Node3D, factor: float, seconds: float) -> void:
+	var tw := node.create_tween()
+	tw.tween_property(node, "scale", Vector3.ONE * factor, seconds).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(node, "position:y", node.position.y + 0.6, seconds)
+
+
+## D-144: obří runa vyrytá do země pod bossem – kruh, hvězda a znaky se dokreslují během `seconds`.
+static func ground_rune(parent: Node, pos: Vector3, radius: float, seconds: float, color: Color) -> Node3D:
+	if parent == null:
+		return null
+	var root := Node3D.new()
+	root.name = "ChargeRune"
+	parent.add_child(root)
+	root.global_position = Vector3(pos.x, 0.07, pos.z)
+	var strokes: Array = []
+	var seg := 48
+	for i in seg:   # vnější a vnitřní kruh
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		strokes.append([Vector3(cos(a0), 0, sin(a0)) * radius, Vector3(cos(a1), 0, sin(a1)) * radius])
+		strokes.append([Vector3(cos(a0), 0, sin(a0)) * radius * 0.82, Vector3(cos(a1), 0, sin(a1)) * radius * 0.82])
+	for i in 5:     # pentagram
+		var a0 := TAU * i / 5.0 - PI / 2.0
+		var a1 := TAU * (i + 2) / 5.0 - PI / 2.0
+		strokes.append([Vector3(cos(a0), 0, sin(a0)) * radius * 0.82, Vector3(cos(a1), 0, sin(a1)) * radius * 0.82])
+	for i in 8:     # znaky mezi kruhy
+		var a := TAU * i / 8.0
+		var c := Vector3(cos(a), 0, sin(a)) * radius * 0.91
+		var t := Vector3(-sin(a), 0, cos(a)) * 0.16
+		strokes.append([c - t, c + t])
+		strokes.append([c - t * 0.2 + Vector3(cos(a), 0, sin(a)) * 0.12, c + t * 0.2 - Vector3(cos(a), 0, sin(a)) * 0.12])
+	var mesh := ImmediateMesh.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var m := _additive(Color(color.r, color.g, color.b, 0.95))
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	var glow := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius
+	disc.bottom_radius = radius
+	disc.height = 0.01
+	glow.mesh = disc
+	var mg := _additive(Color(color.r, color.g, color.b, 0.0))
+	glow.material_override = mg
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(glow)
+	var draw := func(k: float) -> void:
+		mesh.clear_surfaces()
+		var n := int(ceil(strokes.size() * clampf(k, 0.0, 1.0)))
+		if n <= 0:
+			return
+		mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+		for j in n:
+			mesh.surface_add_vertex(strokes[j][0])
+			mesh.surface_add_vertex(strokes[j][1])
+		mesh.surface_end()
+	var tw := root.create_tween()
+	tw.tween_method(draw, 0.0, 1.0, maxf(0.1, seconds * 0.8))
+	tw.parallel().tween_property(mg, "albedo_color:a", 0.28, seconds)
+	tw.parallel().tween_property(root, "rotation:y", 0.6, seconds)
+	return root

@@ -206,9 +206,13 @@ func _on_body_entered(body: Node) -> void:
 	if team == "player" and body.is_in_group("enemies"):
 		if body.is_alive():
 			body.set("last_cast_id", cast_id)
+			var weak: bool = body.get("config") is Dictionary and int(body.config.get("weakness", -1)) == element
 			var dealt: int = body.take_hit(damage, element, source)
 			if dealt > 0:
 				_refund_at_range()
+				# D-148: přesný zásah = trefa do slabiny nepřítele → událost pro prsteny
+				if weak and source is Player:
+					Equipment.on_precise_hit(source)
 			_hit.append(body)
 			if element == 3:
 				chain_lightning(body)

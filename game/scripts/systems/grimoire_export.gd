@@ -16,7 +16,7 @@ const API_HEADER := """// codemage_api.hpp – náhrada herního API CodeMage pr
 #include <string>
 
 enum class Element { Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow };
-enum class Event { LowHp, EnemyKilled, ManaEmpty, Hit, Cast, Dash, LevelUp, ShieldBlock };
+enum class Event { LowHp, EnemyKilled, ManaEmpty, Hit, Cast, Dash, LevelUp, ShieldBlock, PreciseHit };
 
 inline const char* elementName(Element e) {
     switch (e) {

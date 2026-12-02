@@ -92,6 +92,14 @@ func tier_info(tier: String) -> Dictionary:
 
 
 ## Feature flagy + odemčené svitky API pro kód hráče (kouzla, vybavení, build).
+## D-146: noční oblasti (Bažina, Propast) – tma skrývá, světlo kouzla prozrazuje.
+const NIGHT_SCENES := ["res://scenes/main/swamp.tscn", "res://scenes/main/abyss.tscn"]
+
+
+func is_night() -> bool:
+	return region_scene in NIGHT_SCENES
+
+
 func feature_flags() -> Dictionary:
 	return {"phase": language_phase, "api": Balance.scrolls_for_phase(language_phase)}
 

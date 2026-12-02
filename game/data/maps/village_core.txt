@@ -8,7 +8,7 @@ Q###################P##########Q
 #....hhhT..r.....u..==,.,......#
 #,|||||||,.,,...,...==.........#
 #.===+===C...8...,..==,k*..,...#
-#.=+===+=.....cccccccccfcccc.,T#
+#.=+===+=.....cccccccccfccc.,T#
 #.=======khhh.ccc]cccccccccchhh#
 #.===9===.hVhrccMcccccccMcclhJh#
 #.=======,hhh.ccc4cccccccccchhh#

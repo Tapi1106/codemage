@@ -310,6 +310,57 @@ def sfx_boom() -> np.ndarray:
     return (body + crack + sub) * 0.55
 
 
+def sfx_bell() -> np.ndarray:
+    """Úder zvonu: nesouzvučné alikvóty kovu s dlouhým dozvukem (D-143)."""
+    dur = 2.2
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    base = 196.0
+    parts = [(0.5, 0.6, 1.2), (1.0, 1.0, 2.2), (1.19, 0.5, 2.8), (1.5, 0.45, 3.5), (2.0, 0.35, 4.5), (2.74, 0.25, 6.0)]
+    out_ = sum(a * np.sin(2 * math.pi * base * r * t) * np.exp(-t * d) for r, a, d in parts)
+    strike = noise(n, 61) * np.exp(-t * 60) * 0.5
+    return (out_ * 0.32 + strike) * env(n, 0.002, 0.2)
+
+
+def _rx(kind: str) -> np.ndarray:
+    """Zvuky reakcí elementů (D-145) – každá rodina reakcí zní jinak, aby šla poznat i v chumlu."""
+    rng = np.random.default_rng(sum(map(ord, kind)))
+    if kind == "steam":           # syčení páry
+        n = int(0.7 * SR); t = np.arange(n) / SR
+        return noise(n, 71) * (1 - lowpass(np.ones(n), 0.001)) * np.exp(-t * 3) * 0.5 + noise(n, 72) * np.exp(-t * 4) * 0.25
+    if kind == "zap":             # elektrický výboj
+        n = int(0.45 * SR); t = np.arange(n) / SR
+        saw = ((t * 90) % 1.0) * 2 - 1
+        buzz = np.sign(np.sin(2 * math.pi * 55 * t)) * 0.4 + saw * 0.3
+        crack = noise(n, 73) * (rng.random(n) < 0.03) * 1.2
+        return (buzz * np.exp(-t * 7) + crack * np.exp(-t * 5)) * 0.55
+    if kind == "magma":           # hluboký výbuch
+        n = int(0.9 * SR); t = np.arange(n) / SR
+        return (drum(0.9, 42)[:n] * 1.2 + lowpass(noise(n, 74), 0.05) * np.exp(-t * 4) * 1.5) * 0.5
+    if kind == "frost":           # křišťálové tříštění
+        n = int(0.8 * SR); t = np.arange(n) / SR
+        bells = sum(np.sin(2 * math.pi * f * t) * np.exp(-t * (6 + i)) for i, f in enumerate((1760, 2349, 2960, 3520)))
+        return (bells * 0.18 + noise(n, 75) * np.exp(-t * 25) * 0.4) * 0.8
+    if kind == "toxic":           # bublání jedu
+        n = int(0.8 * SR); t = np.arange(n) / SR
+        out_ = np.zeros(n)
+        for k in range(9):
+            st = int(rng.random() * 0.6 * SR); ln = int(0.07 * SR)
+            if st + ln < n:
+                tt = np.arange(ln) / SR
+                out_[st:st + ln] += np.sin(2 * math.pi * (180 + 500 * tt / 0.07 + rng.random() * 120) * tt) * np.exp(-tt * 30)
+        return out_ * 0.45
+    if kind == "thunder":         # hrom
+        n = int(1.2 * SR); t = np.arange(n) / SR
+        return (noise(n, 76) * np.exp(-t * 30) * 0.8 + lowpass(noise(n, 77), 0.02) * np.exp(-t * 2.2) * 3.0) * 0.5
+    if kind == "radiant":         # zářivý akord
+        return sfx_chord(["A5", "C#6", "E6", "A6"], 0.8, 78) * 0.7
+    # void – obrácené nasátí
+    n = int(0.7 * SR); t = np.arange(n) / SR
+    sweep = np.sin(2 * math.pi * np.cumsum(400 - 340 * t / 0.7) / SR)
+    return (sweep * (t / 0.7) ** 2 + lowpass(noise(n, 79), 0.1) * (t / 0.7) * 0.6) * 0.5
+
+
 def build_all() -> list[str]:
     files = [
         write_wav("audio/music_village.wav", softened_loop(village_theme())),
@@ -331,7 +382,8 @@ def build_all() -> list[str]:
         write_wav("audio/sfx_swing.wav", sfx_swing()),
         write_wav("audio/sfx_charge.wav", sfx_charge()),
         write_wav("audio/sfx_boom.wav", sfx_boom()),
-    ]
+        write_wav("audio/sfx_bell.wav", sfx_bell()),
+    ] + [write_wav(f"audio/sfx_rx_{k}.wav", _rx(k)) for k in ("steam", "zap", "magma", "frost", "toxic", "thunder", "radiant", "void")]
     for surface in ("grass", "stone", "wood", "dirt"):
         for v in range(3):
             files.append(write_wav(f"audio/step_{surface}_{v}.wav", sfx_footstep(surface, v)))
