@@ -216,3 +216,27 @@ func test_dialogue_accessibility_options_and_skip() -> void:
 	Settings.dialogue_speed = previous_speed
 	Settings.dialogue_font_size = previous_font
 	await get_tree().process_frame
+
+
+func test_visible_failure_replays_that_case_even_in_region_one() -> void:
+	var editor := QuestEditor.new()
+	add_child_autofree(editor)
+	editor.open_quest("r1_q03")
+	editor.qdef = editor.qdef.duplicate(true)
+	editor.qdef.tests = [
+		{"args": [1, 2], "expect": 1, "visible": true},
+		{"args": [4, 9], "expect": 9, "visible": true},
+		{"args": [7, 8], "expect": 8, "visible": false},
+	]
+	var code := "int vetsi(int a, int b) { return a; }"
+	editor.code_panel.set_code(code)
+	var summary := editor.format_results(Quests.evaluate_def(editor.qdef, code))
+	assert_string_contains(summary, "Pro vstup vetsi(4, 9)")
+	assert_string_contains(summary, "case:2")
+	assert_false(summary.contains("case:3"))
+	assert_true(editor.code_panel._debug_bar.visible)
+	editor._on_result_meta("case:2")
+	assert_eq(editor._replay_case, 1)
+	assert_eq(editor.code_panel._debug_line, 0)
+	editor._on_result_meta("case:3")
+	assert_eq(editor._replay_case, 1)

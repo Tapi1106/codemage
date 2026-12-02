@@ -190,3 +190,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **Další kroky:** výukové scénáře a střelnice, taktiky rodin a rozšíření nabíjených útoků, vlastnosti výstroje a cílené trofeje, různé cíle táborů a interaktivní průzkum.
 
 - **D-128:** Žhavá, Zatměná a Korunní hůlka mají odlišné schopnosti. Inventář zobrazuje jejich pravidla. Cílené testy kouzel prošly 38/38.
+
+- **D-129:** neúspěšný viditelný test úkolu ukáže očekávaný výsledek, skutečný výsledek a odkaz pro krokování se stejným vstupem už v prvním regionu.

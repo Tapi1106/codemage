@@ -38,6 +38,7 @@ var _tools: HBoxContainer
 var _history_btn: Button
 var _debug_bar: HBoxContainer
 var _variables_requested := false
+var early_steps := false
 var _debug_step: Button
 var _debug_stop: Button
 var _debug_status: Label
@@ -612,8 +613,13 @@ func set_variables_visible(on: bool) -> void:
 	_variables_requested = on
 	if _debug_line >= 0:
 		_stop_debugging(false)
-	_debug_bar.visible = on and not native and GameState.language_phase >= 3 and trace_provider.is_valid()
+	_debug_bar.visible = on and not native and (early_steps or GameState.language_phase >= 3) and trace_provider.is_valid()
 	_refresh_variables()
+
+
+func replay_trace() -> void:
+	_stop_debugging(false)
+	_step_debugger()
 
 
 func _step_debugger() -> void:

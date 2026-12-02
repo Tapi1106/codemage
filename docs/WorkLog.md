@@ -267,3 +267,5 @@
 - D-127: doplněn bojový přehled v okně oživení, lehčí efekt nabíjení v režimu Výkon a rozbalení detailů v grimoáru i editorech se společným panelem. Regresní kontroly v testech bosse a výuky.
 
 - D-128: přidány odlišné vlastnosti Žhavé, Zatměné a Korunní hůlky. Testy sesílání a typů kouzel 38/38.
+
+- D-129: v knize úkolu lze přehrát neúspěšný viditelný test se stejnými argumenty. Přidán regresní test druhého viditelného případu i odmítnutí skrytého případu v Regionu 1.

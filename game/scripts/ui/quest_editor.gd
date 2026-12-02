@@ -10,6 +10,7 @@ var _meta: Label
 var _results: RichTextLabel
 var _results_column: VBoxContainer
 var _hints: RichTextLabel
+var _replay_case := -1
 var _answer: LineEdit
 var _answer_box: VBoxContainer
 var _code_view: CodeEdit
@@ -256,6 +257,8 @@ func open_master(q: Dictionary, on_done: Callable) -> void:
 
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	qdef = q
+	_replay_case = -1
+	code_panel.early_steps = _can_replay_case()
 	failed_runs = 0
 	last_result = {}
 	title_label.text = title
@@ -441,15 +444,24 @@ func parsons_panel() -> ParsonsPanel:
 	return _parsons
 
 
-## Panel proměnných v knize úkolu: běh s argumenty prvního viditelného testu.
+func _can_replay_case() -> bool:
+	return qdef.get("type", "") not in ["hack", "program", "native", "parsons", "predict_output", "demo"] \
+		and qdef.has("entry") and not str(qdef.entry).is_empty() and qdef.has("tests")
+
+
+## Panel proměnných používá vybraný viditelný test nebo první viditelný test v zadání.
 func _quest_trace(rt: CppLiteRuntime, statements: bool) -> Dictionary:
 	if qdef.is_empty() or not qdef.has("entry"):
 		return {}
 	var args: Array = []
-	for t in qdef.get("tests", []):
-		if t.get("visible", true):
-			args = t.get("args", [])
-			break
+	var tests: Array = qdef.get("tests", [])
+	if _replay_case >= 0:
+		args = tests[_replay_case].get("args", [])
+	else:
+		for t in tests:
+			if t.get("visible", true):
+				args = t.get("args", [])
+				break
 	rt.set_host(func(_fn, _a): return null)
 	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "trace_statements": statements, "max_trace": 200})
 
@@ -589,7 +601,11 @@ func format_results(r: Dictionary) -> String:
 			if ok:
 				lines.append("%s %s → %s" % [mark, call, _fmt(t.actual)])
 			else:
-				lines.append("%s %s: čekáno [b]%s[/b], vráceno [b]%s[/b]" % [mark, call, _fmt(t.expect), _fmt(t.actual)])
+				var wording := "Pro vstup %s měl výsledek být [b]%s[/b]. Kód vrátil [b]%s[/b]." if Loc.language == "cs" else "For %s, we expected [b]%s[/b]. Your code returned [b]%s[/b]."
+				lines.append(mark + " " + wording % [call, _fmt(t.expect), _fmt(t.actual)])
+				if _can_replay_case():
+					var replay := "Přehrát tento případ krok za krokem" if Loc.language == "cs" else "Step through this case"
+					lines.append("[url=case:%d][color=#653900]%s[/color][/url]" % [int(t.index), replay])
 		else:
 			if ok:
 				lines.append("%s skrytý test č. %d" % [mark, t.index])
@@ -624,6 +640,15 @@ static func _diag_line(d: Dictionary) -> String:
 
 func _on_result_meta(meta: Variant) -> void:
 	var link := str(meta)
+	if link.begins_with("case:"):
+		if not _can_replay_case():
+			return
+		var index := link.substr(5).to_int() - 1
+		var tests: Array = qdef.tests
+		if index >= 0 and index < tests.size() and tests[index].get("visible", true):
+			_replay_case = index
+			code_panel.replay_trace()
+		return
 	if not link.begins_with("native:"):
 		code_panel._on_meta(link)
 		return
