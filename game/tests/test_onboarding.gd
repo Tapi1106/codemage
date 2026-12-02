@@ -77,6 +77,12 @@ func test_explain_line_and_friendly_errors() -> void:
 	cp._on_meta("line:3:5")
 	assert_eq(cp.editor.get_caret_line(), 2)
 	assert_eq(cp.editor.get_caret_column(), 4)
+	var original := str(cp.diagnostics()[0].message)
+	assert_false(cp.diagnostics_view.get_parsed_text().contains(original))
+	cp._on_meta("diagnostic-details")
+	assert_string_contains(cp.diagnostics_view.get_parsed_text(), original)
+	cp._on_meta("diagnostic-details")
+	assert_false(cp.diagnostics_view.get_parsed_text().contains(original))
 
 
 func test_common_mistakes_detected() -> void:

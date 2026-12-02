@@ -12,6 +12,7 @@ signal codex_requested(id: String)
 var editor: CodeEdit
 var status: Label
 var diagnostics_view: RichTextLabel
+var _show_diagnostic_details := false
 var variables: VariablesPanel
 var runtime := CppLiteRuntime.new()
 var flags: Dictionary = {"phase": 8}
@@ -363,12 +364,24 @@ func _refresh_diagnostics() -> void:
 	if last_result.get("over_limit", false):
 		lines.append("[color=#ff6b6b]Kód má víc příkazů, než předmět unese (%d > %d). Zkrať ho.[/color]" % [last_result.statements, statement_limit])
 	for d in _diags:
-		lines.append(format_diagnostic(d))
+		lines.append(format_diagnostic(d, false, _show_diagnostic_details))
+	if _diags.any(func(d): return _has_diagnostic_detail(d)):
+		var cs := Loc.language == "cs"
+		var label := "Skrýt původní hlášky" if _show_diagnostic_details else "Zobrazit původní hlášky"
+		if not cs:
+			label = "Hide original messages" if _show_diagnostic_details else "Show original messages"
+		lines.append("[url=diagnostic-details]%s[/url]" % label)
 	diagnostics_view.visible = not lines.is_empty()
 	diagnostics_view.append_text("\n".join(lines))
 
 
-static func format_diagnostic(d: Dictionary, on_paper := false) -> String:
+static func _has_diagnostic_detail(d: Dictionary) -> bool:
+	var title := str(EditorHelp.friendly(d).get("title", ""))
+	var original := str(d.get("message", ""))
+	return not title.is_empty() and not original.is_empty() and title != original
+
+
+static func format_diagnostic(d: Dictionary, on_paper := false, show_detail := true) -> String:
 	var cs := Loc.language == "cs"
 	var severity := str(d.get("severity", "error"))
 	var color := ("#7a1f2b" if severity == "error" else "#865217") if on_paper else ("#ff8b88" if severity == "error" else "#f7a33b")
@@ -388,7 +401,7 @@ static func format_diagnostic(d: Dictionary, on_paper := false) -> String:
 		how = str(d.get("hint", ""))
 	if not how.is_empty():
 		t += "\n[color=%s]%s %s[/color]" % [body_color, "Jak opravit:" if cs else "Try:", how.replace("[", "[lb]")]
-	if not short.is_empty() and short != message and not message.is_empty():
+	if show_detail and _has_diagnostic_detail(d):
 		t += "\n[color=%s]%s[/color]" % [body_color, message]
 	var codex := str(f.get("codex", ""))
 	if not codex.is_empty() and Codex.has_entry(codex):
@@ -398,7 +411,10 @@ static func format_diagnostic(d: Dictionary, on_paper := false) -> String:
 
 func _on_meta(meta) -> void:
 	var s := str(meta)
-	if s.begins_with("line:"):
+	if s == "diagnostic-details":
+		_show_diagnostic_details = not _show_diagnostic_details
+		_refresh_diagnostics()
+	elif s.begins_with("line:"):
 		go_to_line(int(s.get_slice(":", 1)), int(s.get_slice(":", 2)))
 	elif s.begins_with("codex:"):
 		var id := s.substr(6)

@@ -38,6 +38,8 @@ var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 var death_screen: GameWindow
+var _death_summary: Label
+var _combat_events: Array[String] = []
 var guardian_guide: GameWindow   ## návod k prvnímu bossovi (jen při prvním příchodu)
 var dialog: DialogBox
 var quest_editor: QuestEditor
@@ -177,7 +179,8 @@ func _ready() -> void:
 	hack_system.difficulty_time_scale = Settings.hack_time
 	_build_windows()
 	_build_death_screen()
-	player.died.connect(death_screen.open)
+	player.died.connect(_show_death_screen)
+	player.damaged.connect(_on_combat_damage)
 	if hud.map_available:
 		_quest_navigation = QuestNavigation.new(world, player, self)
 		region_map = RegionMap.new(world, player, region, _quest_navigation)
@@ -213,6 +216,7 @@ func _ready() -> void:
 		fit_scrolls.call()
 	if boss:
 		boss.announce.connect(hud.log_message)
+		boss.shield_absorbed.connect(_on_boss_shield)
 		boss.stunned.connect(func(_s, r): hud.show_banner("Odraženo!" if r == "odraz" else "Kouzlo rozbito!", Color("#ffd15c")))
 		camera.secondary_target = boss
 		camera.secondary_weight = 0.68
@@ -358,10 +362,13 @@ func _show_guardian_guide() -> void:
 
 func _build_death_screen() -> void:
 	var cs := Loc.language == "cs"
-	death_screen = GameWindow.new("Padl jsi" if cs else "You fell", "book", Vector2(640, 210))
+	death_screen = GameWindow.new("Padl jsi" if cs else "You fell", "book", Vector2(680, 290))
 	death_screen.dismissible = false
 	death_screen.body.add_child(death_screen.label(
 		"Vrať se na místo, kde jsi vstoupil do oblasti." if cs else "Return to where you entered this area."))
+	_death_summary = death_screen.label("")
+	_death_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	death_screen.body.add_child(_death_summary)
 	var retry := Button.new()
 	retry.text = "Oživit se" if cs else "Respawn"
 	death_screen.body.add_child(retry)
@@ -371,6 +378,43 @@ func _build_death_screen() -> void:
 			retry.grab_focus())
 	ui.add_child(death_screen)
 	windows.append(death_screen)
+
+
+func _record_combat_event(event: String) -> void:
+	if not _combat_events.is_empty() and _combat_events.back() == event:
+		return
+	_combat_events.append(event)
+	if _combat_events.size() > 3:
+		_combat_events.pop_front()
+
+
+func _on_combat_damage(amount: int, source: Node) -> void:
+	var cs := Loc.language == "cs"
+	var attacker := ""
+	if source is Boss:
+		attacker = source.display_name
+	elif source is Enemy:
+		attacker = str(source.config.get("name", ""))
+	if attacker.is_empty():
+		_record_combat_event(("Ztráta %d HP." if cs else "Lost %d HP.") % amount)
+	else:
+		_record_combat_event(("%s ti ubral %d HP." if cs else "%s dealt %d damage.") % [attacker, amount])
+
+
+func _on_boss_shield(blocked: bool) -> void:
+	var cs := Loc.language == "cs"
+	if blocked:
+		_record_combat_event("Bossův štít pohltil celé kouzlo." if cs else "The boss shield absorbed your spell.")
+	else:
+		_record_combat_event("Bossův štít zeslabil tvé kouzlo." if cs else "The boss shield weakened your spell.")
+
+
+func _show_death_screen() -> void:
+	_death_summary.visible = not _combat_events.is_empty()
+	_death_summary.text = ("Poslední události v boji" if Loc.language == "cs" else "Recent combat events")
+	for event in _combat_events:
+		_death_summary.text += "\n• " + event
+	death_screen.open()
 
 
 func _respawn() -> void:
@@ -404,6 +448,8 @@ func _on_level_up(lv: int) -> void:
 
 
 func _on_cast_result(_slot: int, r: Dictionary) -> void:
+	if r.get("reason", "") == "mana":
+		_record_combat_event("Na další kouzlo nestačila mana." if Loc.language == "cs" else "You ran out of mana for your spell.")
 	if r.ok and r.has("type") and r.type != "reflex":
 		hud.log_message("%s ×%s" % [SpellRules.type_name(r.type), str(snappedf(r.multiplier, 0.01)).replace(".", ",")], "info")
 

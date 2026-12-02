@@ -9,6 +9,7 @@ signal health_changed(hp: int, max_hp: int)
 signal announce(text: String, kind: String)
 signal stunned(seconds: float, reason: String)
 signal shield_restored
+signal shield_absorbed(blocked: bool)
 
 @export var boss_id := "type_guardian"
 @export var display_name := "Strážce Typů"
@@ -159,6 +160,10 @@ func _start_charge(p: BossProjectile) -> void:
 		to.y = 0.0
 		var reach := maxf(6.0, to.length() + 3.0)
 		SpellEffects.telegraph(get_parent(), global_position, global_position + to.normalized() * reach, 1.6, p._windup, color)
+	_charge_total = p._windup
+	_charge_left = p._windup
+	if Settings.graphics_quality == Settings.Graphics.PERFORMANCE:
+		return
 	_charge_fx = Node3D.new()
 	add_child(_charge_fx)
 	_charge_fx.position = Vector3(0, 1.6, 0)
@@ -166,7 +171,7 @@ func _start_charge(p: BossProjectile) -> void:
 	light.light_color = color
 	_charge_fx.add_child(light)
 	var suck := GPUParticles3D.new()
-	suck.amount = 48
+	suck.amount = 48 if Settings.graphics_quality == Settings.Graphics.HIGH else 24
 	suck.lifetime = 0.6
 	suck.draw_pass_1 = Fx.spark_mesh(Fx.vis(int(p.def.meta.projectile.get("element", 0))))
 	var pm := ParticleProcessMaterial.new()
@@ -182,8 +187,6 @@ func _start_charge(p: BossProjectile) -> void:
 	_charge_fx.add_child(suck)
 	var tw := light.create_tween()
 	tw.tween_property(light, "light_energy", 5.0, p._windup).set_ease(Tween.EASE_IN)
-	_charge_total = p._windup
-	_charge_left = p._windup
 
 
 func _charge_color(p: BossProjectile) -> Color:
@@ -202,7 +205,8 @@ func on_charge_released(p: BossProjectile) -> void:
 	Audio.play_sfx("boom")
 	var color := _charge_color(p)
 	SpellEffects.shockwave(get_parent(), global_position, 5.5, color)
-	SpellEffects.impact(get_parent(), global_position + Vector3(0, 1.4, 0), int(p.def.meta.projectile.get("element", 0)), 2.4)
+	if Settings.graphics_quality != Settings.Graphics.PERFORMANCE:
+		SpellEffects.impact(get_parent(), global_position + Vector3(0, 1.4, 0), int(p.def.meta.projectile.get("element", 0)), 2.4)
 	SpellEffects.shake(self, 0.35, 0.45)
 
 
@@ -299,10 +303,13 @@ func take_hit(amount: int, _element: int, _source: Node) -> int:
 	if _stun <= 0.0:
 		multiplier = float(Balance.boss.type_guardian.shield_damage_multiplier) if boss_id == "type_guardian" else 0.0
 		if multiplier == 0.0:
+			shield_absorbed.emit(true)
 			announce.emit("Štít pohltil kouzlo. Nejdřív rozbij kouzlo bosse!", "info")
 			return 0
 	var dmg := maxi(1, roundi(amount * multiplier)) if amount > 0 else 0
 	if _stun <= 0.0:
+		if dmg < amount:
+			shield_absorbed.emit(false)
 		announce.emit("Typový štít ztlumil zásah. Poškození %d. Odraž jeho kouzlo zpět (F) – omráčí ho a pak udeř naplno!" % dmg, "info")
 	elif dmg > 0:
 		announce.emit("Zásah! Poškození %d." % dmg, "print")

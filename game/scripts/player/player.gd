@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Hráč: 8směrný pohyb relativně ke kameře, dash, billboard sprite se 4 směry.
 
 signal died
+signal damaged(amount: int, source: Node)
 signal stats_changed
 signal appearance_changed
 
@@ -343,7 +344,10 @@ func take_damage(amount: int, element: int, source: Node) -> int:
 		dmg -= absorbed
 		if shield_points <= 0:
 			_shield_sprite.visible = false
+	var lost := mini(hp, dmg)
 	hp = maxi(0, hp - dmg)
+	if lost > 0:
+		damaged.emit(lost, source)
 	_invuln = 0.25
 	stats_changed.emit()
 	if hp <= 0:

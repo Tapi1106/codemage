@@ -263,3 +263,5 @@
 - D-126: validace palety 96 spritů bestiáře a 34 souborů postav bez chyb. V exportu ověřen lesní tábor a jeho truhla. Ověřena aktualizace z v0.1.15 v systému Windows a SHA-256 všech čtyř souborů vydání.
 
 - D-126: v úplném místním běhu GUT prošlo 306 z 307 testů. Jeden test byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46822323151) prošla na Linuxu i Windows včetně cpplite a GUT.
+
+- D-127: doplněn bojový přehled v okně oživení, lehčí efekt nabíjení v režimu Výkon a rozbalení detailů v grimoáru i editorech se společným panelem. Regresní kontroly v testech bosse a výuky.

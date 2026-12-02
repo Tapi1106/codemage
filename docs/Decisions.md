@@ -858,3 +858,9 @@ PLAN §3 přepsán.
 - Zatměná a Žhavá rozšiřují šest vzácností rób a hůlek na 36 vzhledů pro každý typ. S ostatními druhy je ve hře 102 odlišných ikon. Nové vrstvy jsou vidět při nasazení. Starší pozice zachovávají indexy svých stylů.
 - Dvanáct témat přidává 96 animovaných variant osmi stávajících rodin, celkem 104 běžných nepřátel včetně původních podob. Varianty mají názvy, vlastní kresbu, jiné slabiny či odolnosti a odstupňované odměny. Typ rodiny zůstává stejný pro questy a útoky.
 - Ve dvanácti venkovních částech vznikly vždy dva tábory. Čtyři varianty hlídají každou z 24 truhel, jejichž otevření se ukládá. Cesty a počet stráží ověřuje test generovaných map.
+
+## D-127 – Čitelnost bojových událostí a editoru · přijato
+
+- Po porážce se zobrazí až tři poslední různé události ze scény. Záznam obsahuje ztracené HP (včetně zdroje, když je známý), pohlcené nebo zeslabené kouzlo a nedostatek many. Oživení zachová současný návrat ke vstupu do oblasti.
+- Režim Výkon zachovává zvuk, animaci, varovný pás a tlakovou vlnu útoku. Světlo a částice nabíjení využijí vyšší režimy. Ladění a pravidla hackování jsou stejná.
+- Když je dostupné srozumitelné vysvětlení, společný editor zobrazí originální diagnostiku na vyžádání. U chyby zůstane řádek, postup a odkaz do Kodexu.

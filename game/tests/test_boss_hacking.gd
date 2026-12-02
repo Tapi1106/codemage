@@ -298,3 +298,32 @@ func test_unchanged_charge_releases_one_strong_straight_shot() -> void:
 	await wait_seconds(3.0)
 	assert_eq(player.hp, player.max_hp - 44)
 	assert_eq(boss.spell_log.back().outcome, "hit")
+
+
+func test_death_screen_shows_the_three_latest_combat_events() -> void:
+	var language := Loc.language
+	Loc.language = "cs"
+	game._record_combat_event("Stará událost")
+	boss.take_hit(50, 1, player)
+	game._on_cast_result(0, {"ok": false, "reason": "mana"})
+	player.take_damage(player.max_hp + 1, 0, boss)
+	var summary: String = game._death_summary.text
+	assert_false(summary.contains("Stará událost"))
+	assert_string_contains(summary, "štít zeslabil")
+	assert_string_contains(summary, "nestačila mana")
+	assert_string_contains(summary, boss.display_name + " ti ubral")
+	game.death_screen.close()
+	Loc.language = language
+
+
+func test_performance_charge_still_warns_and_can_be_hacked() -> void:
+	var previous := Settings.graphics_quality
+	Settings.graphics_quality = Settings.Graphics.PERFORMANCE
+	var p := _cast("r1_naboj")
+	assert_true(p.is_charging())
+	assert_null(boss._charge_fx, "bez světla a částic v režimu Výkon")
+	assert_gt(boss._charge_left, 0.0, "animace nabíjení stále běží")
+	game.hack_system.start(p)
+	assert_true(game.hack_editor.visible)
+	game.hack_editor._end("abort")
+	Settings.graphics_quality = previous
