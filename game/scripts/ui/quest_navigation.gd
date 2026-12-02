@@ -44,6 +44,10 @@ func routes() -> Array[Dictionary]:
 	var start := _walkable_near(cell)
 	if start.x < 0:
 		return _route_cache
+	if is_instance_valid(_scene.hunt_trail):
+		var clue: Dictionary = _scene.hunt_trail.route()
+		if not clue.is_empty():
+			_add_route(start, clue.position, "silver_wolf", clue.title, clue.detail)
 	# Připravené odevzdání a jednotlivé úkoly mají přednost před souhrnným hlavním úkolem.
 	for group in [0, 1, 2]:
 		for id in Quests.order:
@@ -57,20 +61,22 @@ func routes() -> Array[Dictionary]:
 			var goal := _objective(id)
 			if goal.is_empty():
 				continue
-			var point: Vector3 = goal.position
-			var target := Vector2i(floori(point.x), floori(point.z))
-			var destination := _walkable_near(target)
-			if destination.x < 0:
-				continue
-			var path := _grid.get_id_path(start, destination)
-			if path.is_empty():
-				continue
-			var points := PackedVector2Array()
-			for tile in path:
-				points.append(Vector2(tile) + Vector2(0.5, 0.5))
-			_route_cache.append({"id": id, "title": Quests.title(id), "detail": goal.detail, "points": points,
-				"color": COLORS[_route_cache.size() % COLORS.size()]})
+			_add_route(start, goal.position, id, Quests.title(id), goal.detail)
 	return _route_cache
+
+
+func _add_route(start: Vector2i, point: Vector3, id: String, title: String, detail: String) -> void:
+	var destination := _walkable_near(Vector2i(floori(point.x), floori(point.z)))
+	if destination.x < 0:
+		return
+	var path := _grid.get_id_path(start, destination)
+	if path.is_empty():
+		return
+	var points := PackedVector2Array()
+	for tile in path:
+		points.append(Vector2(tile) + Vector2(0.5, 0.5))
+	_route_cache.append({"id": id, "title": title, "detail": detail, "points": points,
+		"color": COLORS[_route_cache.size() % COLORS.size()]})
 
 
 func visible_routes(detailed: bool) -> Array:

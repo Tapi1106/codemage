@@ -92,3 +92,31 @@ func test_night_ruins_respond_only_to_their_element_and_pay_once() -> void:
 		assert_eq(GameState.inventory.size(), before + 1)
 		scene.queue_free()
 		await wait_physics_frames(2)
+
+
+func test_board_hunt_updates_map_then_rewards_the_kill() -> void:
+	GameState.reset()
+	var board := NoticeBoardUI.new()
+	add_child_autofree(board)
+	board.refresh()
+	assert_true(board._hunt_button.visible)
+	board._hunt_button.pressed.emit()
+	assert_true(board._hunt_button.disabled)
+	var scene := preload("res://scenes/main/forest.tscn").instantiate()
+	add_child_autofree(scene)
+	await wait_physics_frames(2)
+	var hunt: Node3D = scene.hunt_trail
+	assert_true(scene._quest_navigation.routes().any(func(route): return route.id == "silver_wolf"))
+	var first: Vector3 = hunt.route().position
+	hunt.inspect(2)
+	assert_eq(hunt.route().position, first, "nesmí se přeskakovat stopy")
+	hunt.inspect(0)
+	assert_ne(hunt.route().position, first)
+	hunt.inspect(1)
+	hunt.inspect(2)
+	assert_not_null(hunt._target)
+	var coins := GameState.gold
+	hunt._target.take_hit(1000, 0, scene.player)
+	assert_eq(GameState.gold, coins + 35)
+	assert_true(hunt.route().is_empty())
+	assert_false(scene._quest_navigation.routes().any(func(route): return route.id == "silver_wolf"))

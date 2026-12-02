@@ -204,3 +204,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-134:** v noční Bažině Polí a Propasti Ukazatelů přibyly ruiny s runami, které na Led či Světlo odhalí jednorázovou schránku.
 
 - **D-135:** oslabený Dvojitý náboj po odrazu rozbíjí krystal štítu Strážce. Programovatelné prsteny reagují i na úskok, zásah, seslání, vyčerpání many a postup úrovně.
+
+- **D-136:** na vesnické nástěnce lze přijmout lov Stříbrného vlka. Mapa v lese ukazuje další stopu, po třech stopách se objeví lovený protivník.

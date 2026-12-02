@@ -3,13 +3,19 @@ extends GameWindow
 ## Nástěnka ve vesnici (DESIGN_ONBOARDING §7): krátké opakovací výzvy ze starších pojmů.
 ## Obnovují se při každém návratu do vesnice; hra preferuje pojmy, které hráč dlouho nepoužil nebo v nich chyboval.
 
+const HuntTrail = preload("res://scripts/world/hunt_trail.gd")
+
 var quest_editor: QuestEditor
+var _hunt_button: Button
 var _list: VBoxContainer
 
 
 func _init() -> void:
 	super("Nástěnka – výzvy" if Loc.language == "cs" else "Noticeboard – challenges", "parchment", Vector2(1100, 640))
 	body.add_child(label("Každá výzva je krátká úloha na pojmy, které už znáš. Splněná výzva se počítá do Stromu Znalostí (+15 XP, +1 runa)." if Loc.language == "cs" else "Short challenges on concepts you know."))
+	_hunt_button = Button.new()
+	_hunt_button.pressed.connect(_accept_hunt)
+	body.add_child(_hunt_button)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 10)
 	body.add_child(_list)
@@ -19,7 +25,20 @@ func _on_open() -> void:
 	refresh()
 
 
+func _accept_hunt() -> void:
+	if not GameState.flags.has(HuntTrail.ACTIVE):
+		GameState.flags.append(HuntTrail.ACTIVE)
+		GameState.autosave()
+	refresh()
+
+
 func refresh() -> void:
+	var cs := Loc.language == "cs"
+	_hunt_button.visible = not GameState.flags.has(HuntTrail.COMPLETE)
+	_hunt_button.disabled = GameState.flags.has(HuntTrail.ACTIVE)
+	var prompt := "Přijmout lov: Stříbrný vlk" if cs else "Accept hunt: Silver Wolf"
+	var active := "Lov přijat. Hledej značku v Lese Podmínek (M)." if cs else "Hunt accepted. Look for the trail in the Forest (M)."
+	_hunt_button.text = active if _hunt_button.disabled else prompt
 	for c in _list.get_children():
 		c.queue_free()
 	if Knowledge.board.is_empty():

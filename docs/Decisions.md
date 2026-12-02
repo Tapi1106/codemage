@@ -899,5 +899,9 @@ PLAN §3 přepsán.
 
 ## D-135 – Krystal při odrazu a události programovatelné výstroje · přijato
 
-- Dvojitý náboj má vedle směrového varování viditelné praskliny. Po oslabení a odrazu dopadne na krystal Strážcova štítu. Omb̌ráčení i poškození zůstává stejné jako při odrazu, krystal se obnoví se štítem.
+- Dvojitý náboj má vedle směrového varování viditelné praskliny. Po oslabení a odrazu dopadne na krystal Strážcova štítu. Omráčení i poškození zůstává stejné jako při odrazu, krystal se obnoví se štítem.
 - Stávající enum Event prstenu má teď napojeny všechny deklarované události. Hit se volá i při plném pohlcení aktivním štítem. Zanořené akce se nemohou vracet do stejného aktivního slotu. Limity kroků a platby many zůstávají.
+
+## D-136 – Lov Stříbrného vlka · přijato
+
+- Jednorázová dobrovolná zakázka z vesnické nástěnky. Tři lesní stopy se odkrývají postupně a aktualizují minimapu i trasu velké mapy. Odměna 35 zl. se uloží už při porážce vlka vedle běžné kořisti.

@@ -1082,6 +1082,10 @@ def expand(name: str, seed: int) -> None:
             g.set(px + 2, pz + 1, "u")
     if name in CAMPS and war_camp != 2:
         raise ValueError(f"{name} nemá místo na oba tábory")
+    if name == "forest":
+        trail = sorted([(px, pz) for px, pz, kind in pois if kind in ("war_camp", "shrine")])
+        for i, (px, pz) in enumerate(trail):
+            g.set(px, pz + 3, chr(0xE164 + i))
     # cesty: z průchodů jádra k bodům zájmu a mezi nimi (vše propojené)
     order = sorted(pois, key=lambda p: p[0] + p[1])
     starts = exits or [(cw, ch_ // 2)]
@@ -1131,7 +1135,7 @@ def _ensure_reachable(g: Grid, rows) -> None:
                 stack.append(n)
     targets = [(x, z) for z in range(g.h) for x in range(g.w)
                if (z >= len(rows) or x >= len(rows[z]))
-               and (g.get(x, z) in "$%^¤SUbvegaj" or 0xE100 <= ord(g.get(x, z)) < 0xE160)]
+               and (g.get(x, z) in "$%^¤SUbvegaj" or 0xE100 <= ord(g.get(x, z)) < 0xE160)]
     for t in targets:
         if t in seen:
             continue

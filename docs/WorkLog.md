@@ -281,3 +281,5 @@
 - D-134: doplněny noční ruiny s elementárními schránkami. Cílené testy divočiny prošly 4/4 a 302 kontrol.
 
 - D-135: krystal Strážce, odraz nabíjeného kouzla a dokončení událostí programovatelných prstenů. Cílené sady bosse, výstroje a kouzel prošly.
+
+- D-136: lov od přijetí přes mapu po odměnu, cílené testy divočiny a vybavení 28/28.
