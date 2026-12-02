@@ -11,7 +11,7 @@ func test_guide_opens_from_game_and_illustrates_every_equipment_slot() -> void:
 	var guide: GuideBook = game.guide_book
 	assert_true(guide.visible)
 	assert_true(get_tree().paused)
-	assert_eq(guide._buttons.size(), 6, "kapitoly včetně Stromu dovedností (D-122)")
+	assert_true(guide._chapters.any(func(chapter): return chapter.get("title_cs", "") == "Bestiář"))
 	guide._buttons[1].pressed.emit()
 	var pictures := guide._page.find_children("*", "TextureRect", true, false)
 	assert_eq(pictures.size(), ItemData.SLOTS.size())

@@ -194,6 +194,10 @@ func start_dash(world_dir: Vector3) -> void:
 	_dash_cd = dash_cooldown
 
 
+func recent_dodge_direction() -> Vector3:
+	return _dash_dir if _dash_cd > 0.0 else Vector3.ZERO
+
+
 func is_dashing() -> bool:
 	return _dash_left > 0.0
 

@@ -192,3 +192,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-128:** Žhavá, Zatměná a Korunní hůlka mají odlišné schopnosti. Inventář zobrazuje jejich pravidla. Cílené testy kouzel prošly 38/38.
 
 - **D-129:** neúspěšný viditelný test úkolu ukáže očekávaný výsledek, skutečný výsledek a odkaz pro krokování se stejným vstupem už v prvním regionu.
+
+- **D-130:** táboroví vlci předvídají poslední úskok, kostlivci chrání raněného spojence a golemové při nápřahu odhalují jádro. Zásah jádra může odemknout cílenou kořist. V příručce přibyl Bestiář.

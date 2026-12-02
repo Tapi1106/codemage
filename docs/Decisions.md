@@ -873,3 +873,8 @@ PLAN §3 přepsán.
 ## D-129 – Krokování konkrétního testu už od prvního regionu · přijato
 
 - Ve funkcích s viditelnými testy poskytne výsledek odkaz na krokování právě tohoto vstupu. Editor znovu přeloží aktuální kód a lépe popíše rozdíl mezi výsledkem a očekáváním. Skryté případy neprozrazují vstupy a krokování nepodporují.
+
+## D-130 – Taktiky táborových nepřátel a trofej z jádra · přijato
+
+- Změněny táborové varianty. Vlk zamkne směr výpadu podle nedávného úskoku, kostlivec při úderu na 2 s sesílá ochranu na nejvíc zraněného souseda. Golem při nápřahu dostává 1,5× poškození z přímého kouzla a při dorážce může pustit vzácnou Runovou hůlku.
+- Za každou variantu golema hra povolí jednu sebranou trofej podle uloženého příznaku. Příručka popisuje barvy varování a přesný způsob získání hůlky.

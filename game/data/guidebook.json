@@ -103,6 +103,24 @@
     ]
   },
   {
+    "title_cs": "Bestiář",
+    "title_en": "Bestiary",
+    "sections": [
+      {
+        "heading_cs": "Runová hůlka z jádra golema",
+        "heading_en": "Runic wand from a golem core",
+        "text_cs": "Táborový golem při modrém nápřahu odkryje jádro a utrpí o polovinu víc poškození. Doraz ho přímým kouzlem v této chvíli a přibliž se ke kořisti. Za každou variantu golema můžeš takhle získat jednu vzácnou Runovou hůlku.",
+        "text_en": "A camp golem exposes its core during its blue wind-up and takes half again as much damage. Finish it with a direct spell in that moment and approach the loot. Each golem variant can reward one rare Runic wand this way."
+      },
+      {
+        "heading_cs": "Vlk a kostlivec",
+        "heading_en": "Wolf and skeleton",
+        "text_cs": "Táborový vlk načasuje výpad do směru tvého posledního úskoku. Zlatý pás ukazuje, kam skočí. Kostlivec při útoku krátce ochrání jednoho zraněného spojence, poznáš ho podle fialové vlny.",
+        "text_en": "A camp wolf aims its pounce in the direction of your recent dodge. The golden strip shows its aim. An attacking skeleton briefly protects a wounded ally; look for a violet wave."
+      }
+    ]
+  },
+  {
     "title_cs": "Kouzlení",
     "title_en": "Spellcasting",
     "sections": [

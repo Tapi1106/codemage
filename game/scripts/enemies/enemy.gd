@@ -64,6 +64,9 @@ var target: Node3D
 var config: Dictionary
 var sprite: AnimatedSprite3D
 var _attack_cd := 0.0
+var _locked_attack := Vector3.ZERO
+var _ward_left := 0.0
+var _core_trophy := false
 var _windup := 0.0               ## D-124: nápřah útoku (hráč má čas uhnout); po něm výpad a sek
 var _lunge_time := 0.0
 var _lunge_vel := Vector3.ZERO
@@ -156,6 +159,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_ward_left = maxf(0.0, _ward_left - delta)
 	_tick_elements(delta)
 	if state == State.DEAD:
 		return
@@ -207,7 +211,7 @@ func _physics_process(delta: float) -> void:
 				velocity = _lunge_vel
 			if _windup > 0.0:
 				_windup -= delta
-				_face(to_target)
+				_face(_locked_attack if _locked_attack != Vector3.ZERO else to_target)
 				if _windup <= 0.0:
 					_strike()
 			elif _lunge_time > 0.0:
@@ -224,12 +228,25 @@ func _physics_process(delta: float) -> void:
 func _begin_attack(to_target: Vector3) -> void:
 	_attack_cd = config.cooldown
 	_windup = float(config.get("windup", 0.3))
-	_face(to_target)
+	_locked_attack = Vector3.ZERO
+	var color := Color(1.0, 0.25, 0.2)
+	if not variant.is_empty():
+		match kind:
+			"wolf":
+				var dodge: Vector3 = target.recent_dodge_direction() if target is Player else Vector3.ZERO
+				_locked_attack = (to_target + dodge * 0.55).normalized()
+				color = Color("#ffb85f")
+			"golem":
+				color = Color("#73edff")
+			"skeleton":
+				color = Color("#c59bff")
+	var aim := _locked_attack if _locked_attack != Vector3.ZERO else to_target.normalized()
+	_face(aim)
 	sprite.play(_anim_name("attack"))
 	if is_inside_tree() and to_target.length() > 0.01:
 		var reach := float(config.range) + 0.6
-		SpellEffects.telegraph(get_parent(), global_position, global_position + to_target.normalized() * reach,
-			0.55 + float(config.get("scale", 1.0)) * 0.25, _windup, Color(1.0, 0.25, 0.2))
+		SpellEffects.telegraph(get_parent(), global_position, global_position + aim * reach,
+			0.55 + float(config.get("scale", 1.0)) * 0.25, _windup, color)
 
 
 ## Úder: výpad k hráči, sek a poškození – jen když je hráč pořád v dosahu (uhnutí funguje).
@@ -239,13 +256,29 @@ func _strike() -> void:
 	var to := target.global_position - global_position
 	to.y = 0.0
 	var dir := to.normalized() if to.length() > 0.01 else Vector3.FORWARD
+	if _locked_attack != Vector3.ZERO:
+		dir = _locked_attack
+		_locked_attack = Vector3.ZERO
+	if not variant.is_empty() and kind == "skeleton":
+		_ward_ally()
 	_lunge_vel = dir * float(config.get("lunge", 3.0))
 	_lunge_time = 0.13
 	Audio.play_sfx("swing", -4.0, randf_range(0.9, 1.15))
 	SpellEffects.slash(get_parent(), global_position + Vector3(0, 0.45, 0) + dir * 0.45, dir,
 		Color(str(config.get("slash", "#ffffff"))), 0.7 + float(config.get("scale", 1.0)) * 0.25)
-	if to.length() <= float(config.range) * 1.5:
+	if to.length() <= float(config.range) * 1.5 and (to.length() < 0.3 or to.normalized().dot(dir) >= 0.8):
 		target.take_damage(config.damage, 0, self)
+
+
+func _ward_ally() -> void:
+	var weakest: Enemy
+	for candidate in SpellEffects.enemies_near(get_tree(), global_position, 4.5, self):
+		if candidate is Enemy and candidate.hp < candidate.max_hp:
+			if weakest == null or candidate.hp * weakest.max_hp < weakest.hp * candidate.max_hp:
+				weakest = candidate
+	if weakest:
+		weakest._ward_left = 2.0
+		SpellEffects.shockwave(get_parent(), weakest.global_position, 1.0, Color("#c59bff"))
 
 
 func _face(to_target: Vector3) -> void:
@@ -359,6 +392,12 @@ func take_hit(amount: int, element: int, source: Node, secondary := false) -> in
 	var mult := element_multiplier(element)
 	var notes: Array = []
 	var el: Dictionary = Balance.elements
+	if _ward_left > 0.0:
+		mult *= 0.6
+	var core_hit := from_player and not secondary and amount > 0 and kind == "golem" and not variant.is_empty() and _windup > 0.0
+	if core_hit:
+		mult *= 1.5
+		notes.append(["Odkryté jádro!" if Loc.language == "cs" else "Exposed core!", Color("#73edff")])
 	match element:
 		7:
 			if kind in el.light.undead:
@@ -409,6 +448,7 @@ func take_hit(amount: int, element: int, source: Node, secondary := false) -> in
 		if element == 8 and Skills.has("shadow_leech") and "mana" in source:
 			source.mana = minf(float(source.max_mana), float(source.mana) + dmg * float(Skills.param("shadow_leech", "mana", 0.0)))
 	if hp <= 0:
+		_core_trophy = core_hit
 		_die()
 	else:
 		state = State.HURT
@@ -567,6 +607,11 @@ func _die() -> void:
 		var drop := LootSystem.roll(source, GameState.region, GameState.loot_state)
 		if drop:
 			LootPickup.spawn(get_parent(), position_on_ground + Vector3.UP * 0.32, p, 0, drop)
+		if _core_trophy:
+			var claim := "core_trophy_" + str(Bestiary.entry(variant).id)
+			if not GameState.flags.has(claim):
+				var trophy := ItemData.create("wand", "rare", false, GameState.region, ItemData.WandStyle.RUNIC)
+				LootPickup.spawn(get_parent(), position_on_ground + Vector3.RIGHT * 0.4, p, 0, trophy, 0, claim)
 	if p and not config.get("no_loot", false):
 		var scroll := Skills.roll_scroll("enemy")
 		if scroll != "":

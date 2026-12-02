@@ -8,6 +8,7 @@ var player: Player
 var experience := 0
 var gold := 0
 var item: ItemData
+var claim := ""
 var _pulling := false
 var _collected := false
 var _visual: MeshInstance3D
@@ -15,13 +16,14 @@ var _bob_time := 0.0
 
 
 static func spawn(parent: Node, world_position: Vector3, target: Player,
-		xp := 0, equipment: ItemData = null, coins := 0) -> Node3D:
+		xp := 0, equipment: ItemData = null, coins := 0, claim_id := "") -> Node3D:
 	var pickup = load("res://scripts/world/loot_pickup.gd").new()
 	pickup.name = "LootPickup"
 	pickup.player = target
 	pickup.experience = xp
 	pickup.gold = coins
 	pickup.item = equipment
+	pickup.claim = claim_id
 	parent.add_child(pickup)
 	pickup.global_position = world_position
 	return pickup
@@ -70,6 +72,11 @@ func _physics_process(delta: float) -> void:
 
 func _collect() -> void:
 	_collected = true
+	if not claim.is_empty():
+		if GameState.flags.has(claim):
+			queue_free()
+			return
+		GameState.flags.append(claim)
 	if item:
 		GameState.inventory.append(item)
 		player.caster.message.emit("%s · %s" % [Loc.t("ui.new_item"), item.display_name], "print")

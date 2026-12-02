@@ -81,3 +81,53 @@ func test_bosses_have_distinct_animated_sprites() -> void:
 		var frames := Enemy._load_frames(sprite_name)
 		for animation in ["idle_down", "attack_down", "hit_down", "death_down"]:
 			assert_true(frames.has_animation(animation), sprite_name + ": " + animation)
+
+
+func _camp_enemy(parent: Node3D, family: String, world_position: Vector3) -> Enemy:
+	var enemy := Enemy.new()
+	enemy.kind = family
+	for i in 96:
+		var marker := String.chr(0xE100 + i)
+		if Enemy.Bestiary.entry(marker).family == family:
+			enemy.variant = marker
+			break
+	parent.add_child(enemy)
+	enemy.global_position = world_position
+	enemy.set_physics_process(false)
+	return enemy
+
+
+func test_camp_golem_core_drops_one_runic_wand() -> void:
+	GameState.reset()
+	var game := await _load("res://scenes/main/game.tscn")
+	var golem := _camp_enemy(game.root3d, "golem", game.player.global_position + Vector3.RIGHT)
+	golem.hp = 5
+	golem.target = game.player
+	golem._begin_attack(Vector3.LEFT)
+	golem.take_hit(30, 0, game.player)
+	var trophies := get_tree().get_nodes_in_group("loot_pickups").filter(func(p): return not p.claim.is_empty())
+	assert_eq(trophies.size(), 1)
+	assert_eq(trophies[0].item.style_index, ItemData.WandStyle.RUNIC)
+	trophies[0]._collect()
+	assert_true(GameState.flags.has(trophies[0].claim))
+	var again := _camp_enemy(game.root3d, "golem", golem.global_position)
+	again.hp = 5
+	again.target = game.player
+	again._begin_attack(Vector3.LEFT)
+	again.take_hit(30, 0, game.player)
+	assert_eq(get_tree().get_nodes_in_group("loot_pickups").filter(func(p): return not p.claim.is_empty()).size(), 1)
+
+
+func test_camp_wolf_commits_to_aim_and_skeleton_wards_injured_ally() -> void:
+	GameState.reset()
+	var game := await _load("res://scenes/main/game.tscn")
+	var pos: Vector3 = game.player.global_position
+	var wolf := _camp_enemy(game.root3d, "wolf", pos - Vector3.RIGHT)
+	wolf.target = game.player
+	game.player.start_dash(Vector3.FORWARD)
+	wolf._begin_attack(Vector3.RIGHT)
+	assert_lt(wolf._locked_attack.z, -0.3)
+	wolf.hp -= 4
+	var skeleton := _camp_enemy(game.root3d, "skeleton", pos - Vector3.RIGHT * 2.0)
+	skeleton._ward_ally()
+	assert_eq(wolf._ward_left, 2.0)
