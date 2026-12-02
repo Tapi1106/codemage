@@ -192,6 +192,7 @@ Dictionary CppLiteRuntime::run(const String& entry, const Array& args, const Dic
             e["value"] = toGodot(t.value);
             e["declaration"] = t.declaration;
             e["statement"] = t.statement;
+            if (!t.condition.empty()) e["condition"] = String::utf8(t.condition.c_str());
             trace.push_back(e);
         }
         result["trace"] = trace;

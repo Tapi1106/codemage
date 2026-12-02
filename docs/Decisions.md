@@ -910,3 +910,7 @@ PLAN §3 přepsán.
 
 - Ve střídavých regionech jsou tábory se zajatcem a doprovodem. Zajatec dá po osvobození klíč k truhle. Doprovod musí dovést oba kupce živé na cestu, selhání lze zopakovat. Kouzlo štítu v blízkosti podpoří oba kupce a běžné efekty na útočníky fungují nadále.
 - Po aktivaci průchod trvá několik sekund. Dokončení odmění přežití obou kupců bez ohledu na počet poražených přepadových útočníků. Původní stráže tábora musí padnout před spuštěním doprovodu.
+
+## D-138 – Výsledek podmínky v krokování · přijato
+
+- Interpret zaznamená výsledek vyhodnocení podmínky if, while, for a do/while, pokud se pořizuje záznam pro debugger. Výraz se hodnotí jednou a zachovává vedlejší účinky. Události se zobrazí jako samostatný krok s vysvětlením a hodnotami proměnných.

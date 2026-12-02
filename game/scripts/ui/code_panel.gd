@@ -606,6 +606,8 @@ func _build_debug_bar() -> void:
 	_debug_stop.pressed.connect(_stop_debugging)
 	_debug_bar.add_child(_debug_stop)
 	_debug_status = Label.new()
+	_debug_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_debug_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_debug_bar.add_child(_debug_status)
 
 
@@ -643,10 +645,22 @@ func _step_debugger() -> void:
 	while _debug_cursor < _debug_events.size():
 		var entry: Dictionary = _debug_events[_debug_cursor]
 		_debug_cursor += 1
-		if entry.get("statement", false):
+		var condition := str(entry.get("condition", ""))
+		if entry.get("statement", false) or not condition.is_empty():
+			var cs := Loc.language == "cs"
 			_debug_line = int(entry.line) - 1
-			_debug_status.text = ("Řádek %d" if Loc.language == "cs" else "Line %d") % int(entry.line)
-			variables.set_trace(_debug_values, "Před vykonáním řádku." if Loc.language == "cs" else "Before this line runs.")
+			_debug_status.text = ("Řádek %d" if cs else "Line %d") % int(entry.line)
+			var hint := "Před vykonáním řádku." if cs else "Before this line runs."
+			if not condition.is_empty():
+				var passed: bool = entry.value == "true"
+				if condition == "if":
+					hint = ("Podmínka platí. Provede se větev if." if cs else "The condition is true. Run the if branch.") if passed else (
+						"Podmínka neplatí. Větev if se přeskočí." if cs else "The condition is false. Skip the if branch.")
+				else:
+					hint = ("Podmínka platí. Cyklus pokračuje." if cs else "The condition is true. Continue the loop.") if passed else (
+						"Podmínka neplatí. Cyklus skončí." if cs else "The condition is false. End the loop.")
+				_debug_status.text += " · " + hint
+			variables.set_trace(_debug_values, hint)
 			_mark_lines()
 			if _debug_line >= 0 and _debug_line < editor.get_line_count():
 				editor.set_caret_line(_debug_line)

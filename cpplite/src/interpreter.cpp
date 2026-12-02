@@ -390,8 +390,8 @@ private:
 
     // --- panel proměnných
     void record(SourceLoc loc, std::string name, const TypeRef& type, const Value& v, bool declaration,
-                bool statement = false) {
-        if (!limits_.trace || (!statement && (name.empty() || name.rfind("__sb", 0) == 0))) return;
+                bool statement = false, const char* condition = nullptr) {
+        if (!limits_.trace || (!statement && !condition && (name.empty() || name.rfind("__sb", 0) == 0))) return;
         if (!frames_.empty() && frame().fn && frame().fn->isLibrary) return;   // vnitřek std::map apod. do panelu nepatří
         if (static_cast<int>(trace_.size()) >= limits_.maxTrace) {
             traceTruncated_ = true;
@@ -407,7 +407,14 @@ private:
         if (!statement) t.value = v.isVoid() ? "?" : format(v);
         t.declaration = declaration;
         t.statement = statement;
+        if (condition) t.condition = condition;
         trace_.push_back(std::move(t));
+    }
+    bool evalCondition(const Expr& expr, SourceLoc loc, const char* kind) {
+        const bool passed = eval(expr).asBool();
+        if (limits_.traceStatements)
+            record(loc, {}, nullptr, Value::fromBool(passed), false, false, kind);
+        return passed;
     }
     void recordStatement(SourceLoc loc) {
         if (limits_.traceStatements) record(loc, {}, nullptr, Value(), false, true);
@@ -730,7 +737,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     case StmtKind::Continue: return Flow::Continue;
     case StmtKind::If: {
         const auto& i = static_cast<const IfStmt&>(s);
-        if (eval(*i.cond).asBool()) return exec(*i.then);
+        if (evalCondition(*i.cond, s.loc, "if")) return exec(*i.then);
         if (i.otherwise) return exec(*i.otherwise);
         return Flow::Normal;
     }
@@ -738,7 +745,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
     case StmtKind::While: {
         const auto& w = static_cast<const WhileStmt&>(s);
         LoopGuard guard(*this);
-        while (eval(*w.cond).asBool()) {
+        while (evalCondition(*w.cond, s.loc, "while")) {
             int before = stats_.actions;
             Flow f = exec(*w.body);
             iterEnd(before);
@@ -760,7 +767,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
             if (f == Flow::Return) return f;
             tick(s.loc);
             recordStatement(s.loc);
-        } while (eval(*w.cond).asBool());
+        } while (evalCondition(*w.cond, w.cond->loc, "do"));
         return Flow::Normal;
     }
     case StmtKind::For: {
@@ -768,7 +775,7 @@ Interpreter::Flow Interpreter::exec(const Stmt& s) {
         Flow result = Flow::Normal;
         if (f.init) exec(*f.init);
         LoopGuard guard(*this);
-        while (!f.cond || eval(*f.cond).asBool()) {
+        while (!f.cond || evalCondition(*f.cond, s.loc, "for")) {
             int before = stats_.actions;
             Flow fl = exec(*f.body);
             iterEnd(before);

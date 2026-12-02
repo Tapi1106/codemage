@@ -117,6 +117,21 @@ TEST_CASE("debug trace includes executed statements without variable writes") {
     CHECK(lines == std::vector<int>{2, 3, 4, 6});
 }
 
+TEST_CASE("debug trace reports the outcomes of conditions without reevaluation") {
+    RunLimits limits;
+    limits.trace = true;
+    limits.traceStatements = true;
+    auto r = runOk("int test() { int i = 0; if (i++ != 0) return 99; "
+                   "while (i++ < 3) {} for (int j = 0; j < 1; ++j) {} "
+                   "do {} while (i++ < 4); return i; }", "test", {}, nullptr, limits);
+    std::vector<std::string> outcomes;
+    for (const auto& entry : r.trace)
+        if (!entry.condition.empty()) outcomes.push_back(entry.condition + ":" + entry.value);
+    CHECK(outcomes == std::vector<std::string>{"if:false", "while:true", "while:true", "while:false",
+                                                "for:true", "for:false", "do:false"});
+    CHECK(r.returnValue.asInt() == 5);
+}
+
 TEST_CASE("trace is off by default") {
     CHECK(runOk("int test() { int a = 5; return a; }").trace.empty());
 }

@@ -128,6 +128,7 @@ struct TraceEntry {
     std::string value;     // textová podoba ("?" = neinicializovaná)
     bool declaration = false;
     bool statement = false;  // začátek příkazu bez vlastního záznamu proměnné
+    std::string condition;   // if, while, for nebo do, pokud jde o výsledek podmínky
 };
 
 // Statistiky běhu pro klasifikaci kouzel (DESIGN 3.10): typ se určuje z chování, ne z textu.

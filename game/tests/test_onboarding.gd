@@ -53,12 +53,30 @@ func test_debugger_steps_over_executed_lines_and_shows_values() -> void:
 	assert_eq(cp._debug_line, 2)
 	assert_eq(cp.variables.value_of("n"), "1")
 	cp._step_debugger()
+	assert_string_contains(cp._debug_status.text, "Podmínka neplatí.")
+	cp._step_debugger()
 	assert_eq(cp._debug_line, 3)
 	cp._step_debugger()
 	assert_eq(cp._debug_line, 4)
 	assert_eq(cp.variables.value_of("n"), "3")
 	cp._step_debugger()
 	assert_eq(cp._debug_line, -1)
+
+
+func test_debugger_explains_the_result_of_a_condition() -> void:
+	var cp := _panel()
+	cp.early_steps = true
+	cp.trace_provider = func(rt, statements): return rt.run("f", [], {"trace": true, "trace_statements": statements})
+	cp.set_code("int f() {\n    int x = 1;\n    if (x == 0) { return 7; }\n    return x;\n}\n")
+	cp.set_variables_visible(true)
+	cp._step_debugger()
+	cp._step_debugger()
+	cp._step_debugger()
+	assert_string_contains(cp._debug_status.text, "Podmínka neplatí.")
+	assert_eq(cp._debug_line, 2)
+	assert_eq(cp.variables.value_of("x"), "1")
+	cp._step_debugger()
+	assert_eq(cp._debug_line, 3)
 
 
 func test_explain_line_and_friendly_errors() -> void:
