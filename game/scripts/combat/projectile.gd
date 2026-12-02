@@ -12,6 +12,7 @@ var element := 0
 var team := "player"           ## player | enemy
 var source: Node
 var cast_id := 0
+var wand_refund: Dictionary = {}
 var _life := LIFETIME
 var _pierce := 0                 ## Vítr: kolika nepřáteli ještě proletí (D-122)
 var _hit: Array = []
@@ -172,6 +173,15 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
+func _refund_at_range() -> void:
+	if wand_refund.is_empty() or wand_refund.used or _life > LIFETIME * 0.25:
+		return
+	if is_instance_valid(source) and source is Player and not source.is_dead:
+		source.mana = minf(source.max_mana, source.mana + int(wand_refund.mana))
+		source.stats_changed.emit()
+		wand_refund.used = true
+
+
 func _on_body_entered(body: Node) -> void:
 	if body == source or body in _hit:
 		return
@@ -182,7 +192,9 @@ func _on_body_entered(body: Node) -> void:
 	if team == "player" and body.is_in_group("enemies"):
 		if body.is_alive():
 			body.set("last_cast_id", cast_id)
-			body.take_hit(damage, element, source)
+			var dealt: int = body.take_hit(damage, element, source)
+			if dealt > 0:
+				_refund_at_range()
 			_hit.append(body)
 			if element == 3:
 				chain_lightning(body)

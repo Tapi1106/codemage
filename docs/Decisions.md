@@ -864,3 +864,8 @@ PLAN §3 přepsán.
 - Po porážce se zobrazí až tři poslední různé události ze scény. Záznam obsahuje ztracené HP (včetně zdroje, když je známý), pohlcené nebo zeslabené kouzlo a nedostatek many. Oživení zachová současný návrat ke vstupu do oblasti.
 - Režim Výkon zachovává zvuk, animaci, varovný pás a tlakovou vlnu útoku. Světlo a částice nabíjení využijí vyšší režimy. Ladění a pravidla hackování jsou stejná.
 - Když je dostupné srozumitelné vysvětlení, společný editor zobrazí originální diagnostiku na vyžádání. U chyby zůstane řádek, postup a odkaz do Kodexu.
+
+## D-128 – Bojové vlastnosti hůlek · přijato
+
+- Žhavá přidává 15 % k poškození střel od poloviny limitu síly a při rychlém sesílání přidává 0,25 s ke stávající obnově slotu. Korunní používá existující styl a dá stejný bonus první střele prvního kouzla do sekundy po úskoku. Zatměná vrací nejvýš 4 many za první zraňující zásah v poslední čtvrtině dostřelu, maximálně do ceny daného kouzla.
+- Strop zadané síly a základní cena many platí dál. Efekty se rozhodují při úspěšném seslání střeleckého kouzla, stav tepla ani okno po úskoku se neukládají. Popisky jsou v inventáři.

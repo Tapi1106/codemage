@@ -278,3 +278,57 @@ func test_wand_power_is_rechecked_when_casting_existing_spell() -> void:
 		assert_eq(r.action_list[0].args[2], 35)
 		assert_eq(r.cost, 38)
 		assert_eq(game.player.mana, before - float(r.cost))
+
+
+func _equip_trait_wand(style: int, power := -1) -> void:
+	Equipment.equip(ItemData.create("wand", "common", false, 0, style))
+	var requested := GameState.wand_power_limit() if power < 0 else power
+	GameState.set_spell(0, "Test", "void cast(Mage& me, World& world) { me.shoot(Element::Fire, me.facing(), %d); }" % requested)
+
+
+func _last_shot() -> Projectile:
+	return game.root3d.get_children().filter(func(node): return node is Projectile).back()
+
+
+func test_ember_boosts_strong_shots_and_adds_recovery_to_rapid_casts() -> void:
+	_equip_trait_wand(ItemData.WandStyle.EMBER)
+	var caster: SpellCaster = game.player.caster
+	var first := caster.cast_slot(0)
+	assert_true(first.ok, str(first))
+	if not first.ok:
+		return
+	assert_eq(_last_shot().damage, roundi(GameState.wand_power_limit() * first.multiplier * 1.15))
+	caster.cooldowns[0] = 0.0
+	var second := caster.cast_slot(0)
+	assert_true(second.ok)
+	assert_almost_eq(second.cooldown - first.cooldown, 0.25, 0.001)
+
+
+func test_crown_boosts_next_shot_after_dash_once() -> void:
+	_equip_trait_wand(ItemData.WandStyle.CROWN, 20)
+	var caster: SpellCaster = game.player.caster
+	game.player.start_dash(Vector3.FORWARD)
+	var first := caster.cast_slot(0)
+	assert_true(first.ok, str(first))
+	if not first.ok:
+		return
+	assert_eq(_last_shot().damage, roundi(20 * first.multiplier * 1.15))
+	caster.cooldowns[0] = 0.0
+	var second := caster.cast_slot(0)
+	assert_true(second.ok)
+	assert_eq(_last_shot().damage, roundi(20 * second.multiplier))
+
+
+func test_eclipse_refunds_only_at_range_and_once_per_cast() -> void:
+	_equip_trait_wand(ItemData.WandStyle.ECLIPSE, 10)
+	var result: Dictionary = game.player.caster.cast_slot(0)
+	assert_true(result.ok)
+	var p := _last_shot()
+	var after_cast: float = game.player.mana
+	p._refund_at_range()
+	assert_eq(game.player.mana, after_cast)
+	p._life = Projectile.LIFETIME * 0.2
+	p._refund_at_range()
+	assert_eq(game.player.mana, after_cast + 4.0)
+	p._refund_at_range()
+	assert_eq(game.player.mana, after_cast + 4.0)

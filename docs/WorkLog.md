@@ -265,3 +265,5 @@
 - D-126: v úplném místním běhu GUT prošlo 306 z 307 testů. Jeden test byl přeskočen kvůli nedostupnému nativnímu sanitizeru. [CI vydání](https://github.com/Tapi1106/codemage/actions/runs/46822323151) prošla na Linuxu i Windows včetně cpplite a GUT.
 
 - D-127: doplněn bojový přehled v okně oživení, lehčí efekt nabíjení v režimu Výkon a rozbalení detailů v grimoáru i editorech se společným panelem. Regresní kontroly v testech bosse a výuky.
+
+- D-128: přidány odlišné vlastnosti Žhavé, Zatměné a Korunní hůlky. Testy sesílání a typů kouzel 38/38.

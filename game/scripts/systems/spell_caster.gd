@@ -17,6 +17,8 @@ var _seed := 12345
 var _pending: Dictionary = {}     ## kouzlo čekající na dokončení času sesílání
 var _cast_timer := 0.0
 var _familiar: Node3D
+var _ember_heat := 0.0
+var _crown_window := 0.0
 
 
 func _ready() -> void:
@@ -27,6 +29,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_ember_heat = maxf(0.0, _ember_heat - delta)
+	_crown_window = maxf(0.0, _crown_window - delta)
 	for i in cooldowns.size():
 		cooldowns[i] = maxf(0.0, cooldowns[i] - delta)
 	if not _pending.is_empty():
@@ -118,12 +122,12 @@ func cast_slot(slot: int) -> Dictionary:
 	result.cast_id = cast_counter
 	result.statements = spell.statements
 	cooldowns[slot] = SpellRules.cooldown(type, host.timeline_length(), run.steps) * (1.0 - float(Skills.param("arcane_haste", "cooldown", 0.0)))
+	var queued := _apply_wand_trait(host.actions, cost, slot)
 	result.cooldown = cooldowns[slot]
 	player.play_action("cast")
 	Audio.play_sfx("cast")
-	var queued := host.actions
 	if run.has("familiar"):
-		queued = queued.duplicate(true)
+		queued = queued.map(func(action): return action.duplicate())
 		for action in queued:
 			if action.type == "summon":
 				action.session = run.familiar
@@ -144,6 +148,40 @@ func cast_slot(slot: int) -> Dictionary:
 	if Quests.has_method("on_spell_cast"):
 		Quests.on_spell_cast(cast_counter, spell.statements)
 	return result
+
+
+func on_dodge() -> void:
+	var wand: ItemData = Equipment.equipped.wand
+	if wand and wand.style_index == ItemData.WandStyle.CROWN:
+		_crown_window = 1.0
+
+
+func _apply_wand_trait(actions: Array, cost: int, slot: int) -> Array:
+	var wand: ItemData = Equipment.equipped.wand
+	if wand == null or wand.style_index < ItemData.WandStyle.CROWN:
+		return actions
+	if not actions.any(func(a): return a.type == "shoot"):
+		return actions
+	var tuned := actions.duplicate(true)
+	var tuned_shots := tuned.filter(func(a): return a.type == "shoot")
+	match wand.style_index:
+		ItemData.WandStyle.CROWN:
+			if _crown_window > 0.0:
+				tuned_shots[0].wand_damage = 1.15
+				_crown_window = 0.0
+		ItemData.WandStyle.ECLIPSE:
+			var refund := {"mana": mini(cost, 4), "used": false}
+			for shot in tuned_shots:
+				shot.wand_refund = refund
+		ItemData.WandStyle.EMBER:
+			var threshold := wand.ember_threshold()
+			for shot in tuned_shots:
+				if int(shot.args[2]) >= threshold:
+					shot.wand_damage = 1.15
+			_ember_heat = minf(3.0, _ember_heat + 1.0)
+			if _ember_heat > 1.5:
+				cooldowns[slot] += 0.25
+	return tuned
 
 
 func _release(p: Dictionary) -> void:

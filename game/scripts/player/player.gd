@@ -187,6 +187,7 @@ func surface_under() -> String:
 
 
 func start_dash(world_dir: Vector3) -> void:
+	caster.on_dodge()
 	Equipment.on_dash(self)
 	_dash_dir = world_dir.normalized()
 	_dash_left = dash_time
@@ -366,11 +367,12 @@ func perform_action(a: Dictionary) -> void:
 			caster.summon_familiar(a)
 		"shoot":
 			var dir2: Vector2 = a.args[1]
-			var power := int(round(float(a.args[2]) * action_multiplier))
+			var power := int(round(float(a.args[2]) * action_multiplier * float(a.get("wand_damage", 1.0))))
 			var dmg := Equipment.modify_cast(self, power, int(a.args[0]))
 			var proj := Projectile.spawn(get_parent(), self, global_position + Vector3(0, 0.5, 0),
 				Vector3(dir2.x, 0, dir2.y), dmg, int(a.args[0]), "player")
 			proj.cast_id = current_cast_id
+			proj.wand_refund = a.get("wand_refund", {})
 		"heal":
 			heal(int(round(float(a.args[0]) * action_multiplier)))
 		"shield":

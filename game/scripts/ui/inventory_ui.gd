@@ -192,6 +192,9 @@ func _describe(item: ItemData, shortcut := false) -> String:
 		var info := item.info()
 		var format := "%s\nPříkazy %d · Sloty %d · Síla střely nejvýše %d" if cs else "%s\nStatements %d · Slots %d · Maximum shot power %d"
 		var description := format % [item.display_name, int(info.wand_statements), int(info.wand_slots), int(info.wand_power)]
+		var trait_text := item.wand_trait()
+		if not trait_text.is_empty():
+			description += "\n" + trait_text
 		if shortcut:
 			description += "\nKouzla se upravují v grimoáru." if cs else "\nEdit spells in the grimoire."
 		return description + origin

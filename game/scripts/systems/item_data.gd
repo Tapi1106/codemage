@@ -3,6 +3,7 @@ extends Resource
 ## Předmět vybavení s kódem (PLAN 5.5.5): slot, úroveň, limity podle úrovně, kód hráče a jeho kompilace.
 
 const STYLE_COUNT := 6
+enum WandStyle { BASIC, WOODLAND, RUNIC, CROWN, ECLIPSE, EMBER }
 const STYLES := [["", ""], ["Lesní", "Woodland"], ["Runová", "Runic"], ["Korunní", "Crown"], ["Zatměná", "Eclipse"], ["Žhavá", "Ember"]]
 const SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring", "wand"]
 
@@ -44,6 +45,22 @@ static func create(p_slot: String, p_tier: String, with_sample := true, p_origin
 	it.code = str(t.sample) if with_sample else ""
 	it.compile()
 	return it
+
+
+func wand_trait() -> String:
+	var cs := Loc.language == "cs"
+	match style_index:
+		WandStyle.CROWN:
+			return "První střela kouzla do 1 s po úskoku způsobí o 15 % víc poškození." if cs else "The first shot of a spell cast within 1 s after dodging deals 15% more damage."
+		WandStyle.ECLIPSE:
+			return "Zásah v poslední čtvrtině dostřelu vrátí až 4 many, jednou za seslání." if cs else "A hit in the last quarter of the shot's range refunds up to 4 mana once per cast."
+		WandStyle.EMBER:
+			return ("Střely od síly %d získají 15 %% poškození navíc. Rychlé sesílání přidává prodlevu." if cs else "Shots of power %d or higher gain 15%% damage. Rapid casting adds recovery time.") % ember_threshold()
+	return ""
+
+
+func ember_threshold() -> int:
+	return ceili(int(info().wand_power) * 0.5)
 
 
 func entry() -> String:
