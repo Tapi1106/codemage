@@ -892,3 +892,7 @@ PLAN §3 přepsán.
 
 - Pára z reakce Ohně a Ledu vytvoří na 3,5 s viditelný oblak. Zakrývá výhled mimo krátkou vzdálenost na běžného nepřítele. Vítr oblak odstrčí a pevná překážka ho zastaví. Pára a močál namočí nepřátele zhruba na 3 s.
 - Blesk ze zasaženého promočeného prvního cíle přeskočí dál a ztrácí méně síly. Režim Výkon ponechává čitelné objemy oblastí a vynechává světla a stoupající částice.
+
+## D-134 – Dobrovolné elementární runy v nočních ruinách · přijato
+
+- V prvních venkovních ruinách Bažiny reaguje runový kámen na Led a v Propasti noční runa na Světlo. Interakce poradí element, skutečný zásah změní scénu, přidá Runovou hůlku a zapíše objev do uložené hry. Místa se nevážou na postup hlavního příběhu.

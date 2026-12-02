@@ -1019,6 +1019,7 @@ def expand(name: str, seed: int) -> None:
         if spot:
             pois.append((spot[0], spot[1], kind))
     war_camp = 0
+    first_ruin = True
     for (px, pz, kind) in pois:
         for z in range(pz - 4, pz + 5):
             for x in range(px - 4, px + 5):
@@ -1046,6 +1047,10 @@ def expand(name: str, seed: int) -> None:
                     g.set(px - 3, pz + d, "w")
             g.set(px, pz, "N")
             g.set(px + 1, pz + 1, "%")
+            if name in ("swamp", "abyss") and first_ruin:
+                g.set(px, pz, chr(0xE162 if name == "swamp" else 0xE163))
+                g.set(px + 1, pz + 1, biome["ground"][0])
+            first_ruin = False
             for (dx, dz) in [(2, -1), (-1, 2)]:
                 g.set(px + dx, pz + dz, rnd.choice(biome["foes"]) if name in REGION_FOES else "e")
         elif kind == "shrine":        # svatyně: kruh krystalů kolem runového kamene, zlatá bedna, strážce

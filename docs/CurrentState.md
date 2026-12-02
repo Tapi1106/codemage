@@ -200,3 +200,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-132:** tlačítko Střelnice v grimoáru porovnává rozpracovanou a uloženou verzi. Vzdálenost, odolnost a startovní mana jsou nastavitelné.
 
 - **D-133:** Pára omezuje zrak běžných nepřátel, Vítr ji může posouvat a Blesk má proti promočenému prvnímu cíli lepší řetězení.
+
+- **D-134:** v noční Bažině Polí a Propasti Ukazatelů přibyly ruiny s runami, které na Led či Světlo odhalí jednorázovou schránku.

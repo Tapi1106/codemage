@@ -46,6 +46,7 @@ const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3)
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
 const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded"}
+const EXPLORATION_SEALS := {"\uE162": "floodgate", "\uE163": "moon_rune"}
 const CAMP_OBJECTIVES := {"\uE160": "ritual", "\uE161": "alarm"}
 const Bestiary = preload("res://scripts/systems/bestiary.gd")
 
@@ -361,6 +362,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		npcs.append({"sprite": parts[0], "type": parts[1] if parts.size() > 1 else "", "pos": center})
 	elif CHESTS.has(ch):
 		chests.append({"kind": CHESTS[ch], "pos": center, "objective": CAMP_OBJECTIVES.get(ch, "")})
+	elif EXPLORATION_SEALS.has(ch):
+		interactables.append({"kind": EXPLORATION_SEALS[ch], "pos": center})
 	elif ch == "P":
 		portals.append(center)
 	elif ch == "!":

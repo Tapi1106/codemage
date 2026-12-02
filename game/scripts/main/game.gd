@@ -37,6 +37,8 @@ var hack_system: HackSystem
 var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
+const ExplorationSeal = preload("res://scripts/world/exploration_seal.gd")
+
 var death_screen: GameWindow
 var _death_summary: Label
 var _combat_events: Array[String] = []
@@ -119,6 +121,13 @@ func _ready() -> void:
 	for c in world.chests:
 		spawn_chest(c.kind, c.pos, c.get("objective", ""))
 	for it in world.interactables:
+		if it.kind in GridWorld.EXPLORATION_SEALS.values():
+			var seal := ExplorationSeal.new()
+			seal.game = self
+			seal.kind = it.kind
+			seal.position = it.pos
+			root3d.add_child(seal)
+			continue
 		var ip := InteractPoint.new()
 		ip.kind = it.kind
 		ip.position = it.pos

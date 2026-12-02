@@ -70,3 +70,25 @@ func test_new_guarded_camps_cover_the_whole_bestiary() -> void:
 	assert_eq(placed.size(), 96)
 	assert_eq(placed.size(), catalog.size())
 	assert_eq(camps, 24)
+
+
+func test_night_ruins_respond_only_to_their_element_and_pay_once() -> void:
+	for area in [["swamp", 2], ["abyss", 7]]:
+		GameState.reset()
+		var scene: Node = load("res://scenes/main/%s.tscn" % area[0]).instantiate()
+		add_child_autofree(scene)
+		await wait_physics_frames(2)
+		var seal: StaticBody3D = scene.root3d.get_children().filter(func(node): return node.is_in_group("exploration_seals"))[0]
+		var before := GameState.inventory.size()
+		var shot := Projectile.spawn(scene.root3d, scene.player, seal.global_position + Vector3.UP, Vector3.FORWARD, 5, 1, "player")
+		shot._on_body_entered(seal)
+		assert_false(seal.opened)
+		shot = Projectile.spawn(scene.root3d, scene.player, seal.global_position + Vector3.UP, Vector3.FORWARD, 5, area[1], "player")
+		shot._on_body_entered(seal)
+		assert_true(seal.opened)
+		assert_true(GameState.flags.has(seal._key))
+		assert_eq(GameState.inventory.size(), before + 1)
+		seal.receive_element(area[1])
+		assert_eq(GameState.inventory.size(), before + 1)
+		scene.queue_free()
+		await wait_physics_frames(2)

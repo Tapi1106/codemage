@@ -195,6 +195,10 @@ func _refund_at_range() -> void:
 func _on_body_entered(body: Node) -> void:
 	if body == source or body in _hit:
 		return
+	if team == "player" and body.has_method("receive_element"):
+		body.receive_element(element)
+		queue_free()
+		return
 	if team == "player":
 		SpellEffects.impact(get_parent(), global_position, element, 0.9)
 	else:

@@ -34,8 +34,8 @@ k,,,,,,,ccc,,,,=,==,,____=======c=========ccccccccccXccccccc======cccc=X========
 kY,,,ccccccc,,==R,===,___....r,=c=__=_____cccccccccc____ccc_____=___ccc______Yk___Ykcc,__...__,,cc_www=www_ccc*,,,,,=,,R,,____RR
 Yccccccccccccc=,,,=,==___....__,c__jjj____ccccccccc_____cc,____~____,ckk_YYkYY=kY___cc,__...__,,c__w__=____,,,,,,,,,=,,,____R.RR
 cYccccccccccccccccc,,==__....__,c_________ccRccccc____X_cc,__~~~~~__,cYYYYkkYkk_Ykk_ccr__..._Rr$c__w__=_e__,,,,,,,,,=______...RR
-YcccccccccccXcRccccc,,===....._,c__________ccccccc______cce_~~~~~~~_,YYkkck=k==kYXk_cc,__...__,cc____==____,,*,,,,,_=______...RR
-kccccccccccccccccccc,,__=....._,c_________cccccccc_______c,BBBBBBBBB,cYkkY=kY_______cc,aaa..__,cc__w_==%_============______...RR
+YcccccccccccXcRccccc,,===....._,c__________ccccccc______cce_~~~~~~~_,YYkkck=k==kYXk_cc,__...__,cc____=____,,*,,,,,_=______...RR
+kccccccccccccccccccc,,__=....._,c_________cccccccc_______c,BBBBBBBBB,cYkkY=kY_______cc,aaa..__,cc__w_==__============______...RR
 ccccccccccccccccccccc,,_===..._,cc_______cccccccRcc______c,_~~~~~~~_$ccc_==_________cc,___.___,,cc===e====_,,,,,,___________..RR
 ccccccccccccccccccccc,,__.==.._,,cc____cccc,,,,,ccc______cc__~~~~~__,cr===__R___r___cc,,______,,cc_w=_=____,,,,,,_______r_____RR
 cccccccccrccccc_____cc,,_..=..__,,ccccccc,,,,,,,,cc______cc____~____cc===____________c===========c===_=____,,,,,______________RR

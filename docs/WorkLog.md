@@ -277,3 +277,5 @@
 - D-132: střelnice s porovnáním dvou verzí, 25/25 cílených testů kouzel, včetně ověření dostřelu, many a izolace.
 
 - D-133: herní oblak páry, posunutí větrem a vodivost. Cílené testy výuky elementů a kouzel 34/34.
+
+- D-134: doplněny noční ruiny s elementárními schránkami. Cílené testy divočiny prošly 4/4 a 302 kontrol.
