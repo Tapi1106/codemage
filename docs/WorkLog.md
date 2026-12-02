@@ -257,3 +257,5 @@
 - D-125: cílené testy výuky, hranic map a kompilátoru 45/45, následně testy kouzel a hudby 23/23. Nová diagnostika používá velké Ř v odkazu na řádek, test ověřuje nový zobrazovaný text. Výchozí CI prošla na obou systémech.
 
 - D-125: úplný GUT na Windows 304 prošlo a jeden test byl přeskočen kvůli nedostupnému nativnímu sanitizeru. V exportu ověřen přístup k boss skladbě, aktualizace z v0.1.14 a SHA-256 čtyř souborů vydání.
+
+- D-126: cílené GUT 26/26, 531 kontrol. Potvrzeno 102 jedinečných ikon, rozmístění všech 96 nových variant, čtyři stráže na truhlu a dosažitelnost pozic. V grafickém běhu ověřen vzhled tábora v Lese Podmínek a otevření po porážce stráží.

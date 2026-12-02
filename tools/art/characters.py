@@ -14,6 +14,8 @@ from PIL import Image, ImageChops, ImageDraw
 from common import ScaledDraw, auto_shade, blank, flash, outline, out, recolor, sheet
 from palette import TIER_COLORS, c
 
+EQUIPMENT_STYLES = 6
+
 DESIGN = 48          # návrhová mřížka (souřadnice v kódu)
 K = 4 / 3            # zvětšení na výstup 64 px (stejná hustota pixelů pro všechny postavy)
 FRAME = 64
@@ -236,6 +238,15 @@ def _draw_staff(img: Image.Image, d: ImageDraw.ImageDraw, look: Look, x: int, ha
             _rect(d, x + spike, top - (10 if spike == 0 else 7), x + spike + 1, top - 4, "gold")
         _rect(d, x - 4, top - 4, x + 5, top - 3, "gold")
         _px(img, x, top - 7, gem)
+    elif look.equipment_style == 4:
+        _poly(d, [(x - 6, top - 8), (x - 1, top - 11), (x - 2, top - 5),
+                  (x + 4, top - 3), (x + 4, top), (x - 3, top), (x - 6, top - 4)], "violet")
+        _rect(d, x - 1, top - 5, x + 2, top - 3, "ice")
+    elif look.equipment_style == 5:
+        _poly(d, [(x - 5, top), (x - 5, top - 6), (x - 2, top - 4),
+                  (x, top - 10), (x + 2, top - 6), (x + 5, top - 8), (x + 5, top)], "red")
+        _poly(d, [(x - 2, top - 1), (x + 1, top - 7), (x + 3, top - 1)], "amber")
+        _px(img, x + 1, top - 3, gem)
     if pose.cast >= 2:
         for dx, dy in [(-4, -3), (5, -3), (0, -8)]:
             _px(img, x + dx, top + dy, "ice")
@@ -307,6 +318,14 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
         _rect(d, cx - 4, sh + 8, cx + 4, sh + 10, "gold")
         for spike in (-4, 0, 4):
             _rect(d, cx + spike, sh + 5, cx + spike, sh + 8, "cream")
+
+    elif look.equipment_style == 4 and look.armor_rank:
+        _poly(d, [(cx - 7, sh + 3), (cx + 6, sh + 6), (cx + 4, sh + 10), (cx - 6, sh + 8)], "plum")
+        _rect(d, cx - 1, sh + 5, cx + 1, sh + 6, "ice")
+    elif look.equipment_style == 5 and look.armor_rank:
+        for spike in (-4, 0, 4):
+            _poly(d, [(cx + spike - 1, sh + 10), (cx + spike, sh + 5), (cx + spike + 2, sh + 10)], "orange")
+        _rect(d, cx - 5, sh + 10, cx + 5, sh + 11, "wine")
 
     if look.amulet and direction != "up":
         _rect(d, cx, sh + 2, cx + 2, sh + 4, "gold")
@@ -516,7 +535,7 @@ def equipment_sheets() -> list[str]:
     tiers = list(TIER_COLORS)
     outputs = []
     for slot in ("armor", "wand", "helmet", "boots", "gloves", "amulet", "ring1", "ring2"):
-        style_count = 4 if slot in ("armor", "wand") else 1
+        style_count = EQUIPMENT_STYLES if slot in ("armor", "wand") else 1
         for style in range(style_count):
             atlas = blank(width * (len(tiers) + 1), height * 2)
             for column, tier in enumerate([None, *tiers]):
@@ -561,7 +580,7 @@ def equipment_sheets() -> list[str]:
 
 def equipment_icons() -> str:
     """Inventářové kresby celých předmětů ve stejných barvách a stylech jako postava."""
-    rows = [(slot, style) for slot in ("armor", "wand") for style in range(4)]
+    rows = [(slot, style) for slot in ("armor", "wand") for style in range(EQUIPMENT_STYLES)]
     rows += [(slot, 0) for slot in ("helmet", "boots", "gloves", "amulet", "ring")]
     size = 48
     atlas = blank(size * len(TIER_COLORS), size * len(rows))
@@ -592,6 +611,12 @@ def equipment_icons() -> str:
                     _rect(d, 17, 32, 30, 34, "gold")
                     for x in (18, 23, 28):
                         _rect(d, x, 29, x + 1, 32, "cream")
+                elif style == 4:
+                    _poly(d, [(13, 30), (32, 27), (32, 34), (14, 37)], "plum")
+                    _rect(d, 22, 30, 25, 32, "ice")
+                elif style == 5:
+                    for x in (17, 23, 29):
+                        _poly(d, [(x - 2, 36), (x, 28), (x + 3, 36)], "orange")
             elif slot == "helmet":
                 _poly(d, [(12, 30), (12, 17), (17, 12), (29, 12), (35, 17), (35, 30)], color)
                 _rect(d, 8, 24, 39, 28, "ash" if rank >= 2 else color)

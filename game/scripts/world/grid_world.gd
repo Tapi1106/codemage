@@ -46,6 +46,8 @@ const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3)
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
 const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded"}
+const Bestiary = preload("res://scripts/systems/bestiary.gd")
+
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
 	"a": "bandit", "j": "golem", "+": "dummy"}
 const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
@@ -347,6 +349,10 @@ func _place(ch: String, x: int, z: int) -> void:
 		player_start = center
 	elif ch == "G":
 		boss_spawn = center
+	elif Bestiary.is_marker(ch):
+		var entry := Bestiary.entry(ch)
+		if not entry.is_empty():
+			spawns.append({"kind": entry.family, "pos": center, "variant": ch})
 	elif SPAWNS.has(ch):
 		spawns.append({"kind": SPAWNS[ch], "pos": center})
 	elif NPCS.has(ch):

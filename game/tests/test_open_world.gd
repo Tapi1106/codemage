@@ -45,3 +45,28 @@ func test_village_wilderness_has_only_weak_enemies() -> void:
 	for strong in ["wolf", "bandit", "golem", "skeleton"]:
 		assert_false(kinds.has(strong), "ve Vesnici není " + strong)
 	map.free()
+
+func test_new_guarded_camps_cover_the_whole_bestiary() -> void:
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/bestiary.json"))
+	var placed := {}
+	var camps := 0
+	for name in REGIONS:
+		var map := GridWorld.new()
+		map.load_file("res://data/maps/%s.txt" % name)
+		var guards := map.spawns.filter(func(spawn): return spawn.has("variant"))
+		for spawn in guards:
+			assert_false(placed.has(spawn.variant), name + " · totéž monstrum ve dvou táborech")
+			placed[spawn.variant] = true
+			assert_true(ResourceLoader.exists("res://assets/sprites/bestiary/%s.png" % catalog[spawn.variant].id))
+		for chest in map.chests:
+			if chest.kind != "guarded":
+				continue
+			var nearby := guards.filter(func(guard): return guard.pos.distance_squared_to(chest.pos) <= 25.0)
+			if not nearby.is_empty():
+				assert_eq(nearby.size(), 4)
+				assert_eq(map.spawns.filter(func(spawn): return spawn.pos.distance_squared_to(chest.pos) <= 25.0).size(), 4)
+				camps += 1
+		map.free()
+	assert_eq(placed.size(), 96)
+	assert_eq(placed.size(), catalog.size())
+	assert_eq(camps, 24)

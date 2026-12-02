@@ -18,8 +18,8 @@
       {
         "heading_cs": "Průzkum a obě dějství",
         "heading_en": "Exploration and both acts",
-        "text_cs": "Přibliž se ke zkušenostem a výstroji po poražených nestvůrách. Ve venkovních oblastech hledej střežené truhly. V prvním dějství se učíš na kouzlech a úlohách v herním interpretu. Druhé přidává samostatné projekty, skutečný kompilátor C++ a práci s více soubory.",
-        "text_en": "Walk up to experience and gear dropped by enemies. Look for guarded chests in outdoor areas. Act One teaches through spells and tasks in the game interpreter. Act Two adds standalone projects, a real C++ compiler and multi-file work."
+        "text_cs": "Přibliž se ke zkušenostem a výstroji po poražených nestvůrách. Ve venkovních oblastech hledej opevněné tábory. Čtyři místní strážci mají vlastní slabiny a hlídají truhlu. V prvním dějství se učíš na kouzlech a úlohách v herním interpretu. Druhé přidává samostatné projekty, skutečný kompilátor C++ a práci s více soubory.",
+        "text_en": "Walk up to experience and gear dropped by enemies. Look for fortified camps in outdoor areas. Four local guards have different weaknesses and protect the chest. Act One teaches through spells and tasks in the game interpreter. Act Two adds standalone projects, a real C++ compiler and multi-file work."
       },
       {
         "heading_cs": "Zlato a obchod",
@@ -97,8 +97,8 @@
       {
         "heading_cs": "Nasazení a programování",
         "heading_en": "Equipping and programming",
-        "text_cs": "Otevři nabídku postavy, vyber předmět a nasaď ho do příslušného slotu. U programovatelné výbavy najeď na předmět a stiskni F2 nebo ho vyber a klikni na Kódovat. V editoru uprav předvyplněnou funkci a ulož kód. Hra funkci zavolá při příslušné události. Vyšší vzácnost obvykle zvyšuje limity výbavy. Dva nasazené kusy ze stejného regionu dávají +2 příkazy programovatelným kusům z této soupravy.",
-        "text_en": "Open the character menu, select an item and equip it in its slot. For programmable gear, hover the item and press F2, or select it and click Edit code. Edit the supplied function and save the code. The game calls it on the matching event. Higher rarity generally raises gear limits. Two pieces from the same region give programmable pieces in that set two extra statements."
+        "text_cs": "Otevři nabídku postavy, vyber předmět a nasaď ho do příslušného slotu. U programovatelné výbavy najeď na předmět a stiskni F2 nebo ho vyber a klikni na Kódovat. V editoru uprav předvyplněnou funkci a ulož kód. Hra funkci zavolá při příslušné události. Vyšší vzácnost obvykle zvyšuje limity výbavy. Róby a hůlky navíc mohou padnout v šesti grafických stylech. Dva nasazené kusy ze stejného regionu dávají +2 příkazy programovatelným kusům z této soupravy.",
+        "text_en": "Open the character menu, select an item and equip it in its slot. For programmable gear, hover the item and press F2, or select it and click Edit code. Edit the supplied function and save the code. The game calls it on the matching event. Higher rarity generally raises gear limits. Robes and wands can drop in six visual styles. Two pieces from the same region give programmable pieces in that set two extra statements."
       }
     ]
   },

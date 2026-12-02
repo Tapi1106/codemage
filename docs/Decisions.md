@@ -852,3 +852,9 @@ PLAN §3 přepsán.
 - Chyby ukazují odkaz na řádek, stručnou diagnózu a konkrétní krok. Výsledky úkolů používají stejné vysvětlení. Výpis nativního kompilátoru může otevřít správný soubor a řádek. Editor s chybou vyhradí prostor pod kódem pro diagnostiku a HUD ustoupí.
 - Kolize terénu zachovávají tvary a masky. Jednotlivé tvary jsou přidány přímo ke statickému tělesu a kvádry stejné velikosti sdílejí zdroj. Trsy trávy používají dávky po prostorových blocích. Minimapa a velká mapa sdílejí texturu stejného terénu.
 - Správce potvrdil veřejné šíření dodané boss skladby. V repozitáři a exportu je úplná stopa v Ogg Vorbis. Veřejné hudební soubory mají očištěná metadata. Místní náhrady zůstávají mimo export.
+
+## D-126 – Výstroj a táborový bestiář · 2026-12-02 · přijato
+
+- Zatměná a Žhavá rozšiřují šest vzácností rób a hůlek na 36 vzhledů pro každý typ. S ostatními druhy je ve hře 102 odlišných ikon. Nové vrstvy jsou vidět při nasazení. Starší pozice zachovávají indexy svých stylů.
+- Dvanáct témat přidává 96 animovaných variant osmi stávajících rodin, celkem 104 běžných nepřátel včetně původních podob. Varianty mají názvy, vlastní kresbu, jiné slabiny či odolnosti a odstupňované odměny. Typ rodiny zůstává stejný pro questy a útoky.
+- Ve dvanácti venkovních částech vznikly vždy dva tábory. Čtyři varianty hlídají každou z 24 truhel, jejichž otevření se ukládá. Cesty a počet stráží ověřuje test generovaných map.

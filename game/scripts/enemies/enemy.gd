@@ -1,6 +1,7 @@
 class_name Enemy
 extends CharacterBody3D
 
+const Bestiary = preload("res://scripts/systems/bestiary.gd")
 const LootPickup = preload("res://scripts/world/loot_pickup.gd")
 ## Nepřítel se stavovým automatem idle → chase → attack, slabinou vůči elementu a HP.
 
@@ -35,6 +36,8 @@ const HUMANOID_ANIMS := {"idle": "idle", "move": "walk", "attack": "cast", "hit"
 
 @export var kind := "slime"
 
+var variant := ""
+var _variant_label: Label3D
 var hp := 30
 var max_hp := 30
 var weakness := 1
@@ -72,7 +75,15 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	var variation: Dictionary = Bestiary.entry(variant)
 	config = KINDS[kind]
+	if not variation.is_empty():
+		config = config.duplicate()
+		config.name = Loc.pick(variation, "name")
+		config.hp = roundi(float(config.hp) * (1.05 + float(variation.rank) * 0.13))
+		config.xp = int(config.xp) + 2 + int(variation.rank) * 3
+		config.weakness = int(variation.weakness)
+		config.resist = int(variation.resist)
 	max_hp = config.hp
 	hp = max_hp
 	weakness = config.weakness
@@ -95,10 +106,22 @@ func _ready() -> void:
 	add_child(Visual.blob_shadow(0.4))
 
 	sprite = AnimatedSprite3D.new()
-	sprite.sprite_frames = CharacterFrames.load_frames(config.sprite) if config.get("humanoid", false) else _load_frames(config.sprite)
+	var variant_frames: SpriteFrames = Bestiary.frames(variation) if not variation.is_empty() else null
+	sprite.sprite_frames = variant_frames if variant_frames else (CharacterFrames.load_frames(config.sprite) if config.get("humanoid", false) else _load_frames(config.sprite))
 	Visual.setup_sprite(sprite, int(config.size), 2 if config.get("humanoid", false) else 4, float(config.get("scale", 1.0)))
 	sprite.animation_finished.connect(_on_anim_finished)
 	add_child(sprite)
+	if not variation.is_empty():
+		_variant_label = Label3D.new()
+		_variant_label.text = config.name
+		_variant_label.font = UiTheme.font()
+		_variant_label.font_size = 24
+		_variant_label.pixel_size = 0.008
+		_variant_label.position.y = maxf(1.9, sprite.position.y * 2.0 + 0.3)
+		_variant_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_variant_label.outline_size = 7
+		_variant_label.visibility_range_end = 26.0
+		add_child(_variant_label)
 	_play("idle")
 
 
@@ -526,6 +549,8 @@ func _die() -> void:
 	collision_layer = 0
 	remove_from_group("enemies")
 	sprite.play(_anim_name("death"))
+	if _variant_label:
+		_variant_label.hide()
 	Audio.play_sfx("death")
 	Quests.on_enemy_killed(kind, last_cast_id)
 	Tutorial.on_enemy_killed(self)
@@ -534,6 +559,8 @@ func _die() -> void:
 		Equipment.fire_event(1, p)    # Event::EnemyKilled
 	if p and not config.get("no_loot", false):
 		var source: String = LootSystem.tables().monster_sources.get(kind, "enemy")
+		if not variant.is_empty():
+			source = "elite" if int(Bestiary.entry(variant).get("rank", 0)) >= 2 or source == "elite" else "veteran"
 		var position_on_ground := global_position + Vector3.UP * 0.44
 		var coins: int = {"enemy": 2, "veteran": 5, "elite": 9}.get(source, 2)
 		LootPickup.spawn(get_parent(), position_on_ground, p, int(config.xp), null, coins)

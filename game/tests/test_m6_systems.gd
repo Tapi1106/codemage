@@ -334,3 +334,15 @@ func test_inventory_tiles_show_gear_and_open_editor_for_hovered_item() -> void:
 	assert_false(inventory.is_editing())
 	assert_true(game.character_menu.visible)
 	inventory.close()
+
+func test_equipment_atlas_has_at_least_one_hundred_distinct_looks() -> void:
+	var appearance := preload("res://scripts/systems/gear_appearance.gd")
+	var variants := {}
+	for slot in ItemData.SLOTS:
+		for rank in range(1, GameState.tiers.order.size() + 1):
+			for style in (ItemData.STYLE_COUNT if slot in ["armor", "wand"] else 1):
+				var icon := appearance.icon(slot, rank, style) as AtlasTexture
+				var pixels := icon.atlas.get_image().get_region(Rect2i(icon.region)).get_data()
+				assert_false(variants.has(pixels), "%s %d %d" % [slot, rank, style])
+				variants[pixels] = true
+	assert_eq(variants.size(), 102)

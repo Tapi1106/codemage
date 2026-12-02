@@ -107,7 +107,7 @@ func _ready() -> void:
 	Audio.play_music(music)
 
 	for sp in world.spawns:
-		spawn_enemy(sp.kind, sp.pos)
+		spawn_enemy(sp.kind, sp.pos, sp.get("variant", ""))
 	for n in world.npcs:
 		var npc := NpcFigure.new()
 		npc.sprite_name = n.sprite
@@ -530,9 +530,10 @@ func _build_boss_bar() -> void:
 	boss.shield_restored.connect(func():
 		label.text = "%s · %d %% HP" % [boss.display_name, ceili(100.0 * float(boss.hp) / boss.max_hp)])
 
-func spawn_enemy(kind: String, pos: Vector3) -> Enemy:
+func spawn_enemy(kind: String, pos: Vector3, variant := "") -> Enemy:
 	var e := Enemy.new()
 	e.kind = kind
+	e.variant = variant
 	e.name = "%s_%d" % [kind, enemies.size()]
 	e.position = pos + Vector3(0, 0.05, 0)
 	world.get_parent().add_child(e)

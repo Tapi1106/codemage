@@ -8,6 +8,10 @@ from __future__ import annotations
 
 import pathlib
 import random
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "data"))
+from bestiary_content import CAMPS, FAMILIES, MARKER_START
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "data" / "maps"
 
@@ -1008,17 +1012,28 @@ def expand(name: str, seed: int) -> None:
                 return x, z
         return None
     kinds = ["camp", "ruins", "shrine", "lake", "camp", "ruins", "grove", "farm" if biome["farms"] else "camp"]
+    if name in CAMPS:
+        kinds += ["war_camp", "war_camp"]
     for kind in kinds:
         spot = free_spot(6)
         if spot:
             pois.append((spot[0], spot[1], kind))
+    war_camp = 0
     for (px, pz, kind) in pois:
         for z in range(pz - 4, pz + 5):
             for x in range(px - 4, px + 5):
                 if g.get(x, z) not in " " and (x >= cw or z >= ch_):
                     g.set(x, z, biome["ground"][0] if kind != "shrine" else "c")
         foe = biome["foes"]
-        if kind == "camp":            # tábor lupičů / skřetů: ohniště z kamenů, vůz, bedny, sudy, stráž a bedna
+        if kind == "war_camp":
+            for dx, dz, tile in [(0, 0, "z"), (0, 1, "¤"), (-2, -2, "f"),
+                                 (2, -2, "f"), (-3, 1, "t"), (3, 1, "t"), (1, -3, "C")]:
+                g.set(px + dx, pz + dz, tile)
+            start = MARKER_START + CAMPS.index(name) * len(FAMILIES) + war_camp * 4
+            for index, (dx, dz) in enumerate([(-2, 0), (2, 0), (-2, 2), (2, 2)]):
+                g.set(px + dx, pz + dz, chr(start + index))
+            war_camp += 1
+        elif kind == "camp":            # tábor lupičů / skřetů: ohniště z kamenů, vůz, bedny, sudy, stráž a bedna
             for (dx, dz, c) in [(0, 0, "z"), (-2, -2, "C"), (2, -2, "x"), (2, 2, "u"), (-2, 2, "x"), (1, 0, "$")]:
                 g.set(px + dx, pz + dz, c)
             for (dx, dz) in [(-3, 0), (3, 1), (0, 3)]:
@@ -1060,6 +1075,8 @@ def expand(name: str, seed: int) -> None:
             for (dx, dz) in [(-3, 1), (3, 1), (-2, 2)]:
                 g.set(px + dx, pz + dz, "y")
             g.set(px + 2, pz + 1, "u")
+    if name in CAMPS and war_camp != 2:
+        raise ValueError(f"{name} nemá místo na oba tábory")
     # cesty: z průchodů jádra k bodům zájmu a mezi nimi (vše propojené)
     order = sorted(pois, key=lambda p: p[0] + p[1])
     starts = exits or [(cw, ch_ // 2)]
@@ -1067,11 +1084,14 @@ def expand(name: str, seed: int) -> None:
         sx, sz = starts[i % len(starts)] if i < len(starts) else (order[i - 1][0], order[i - 1][1])
         road(sx, sz, px, pz + 4)
     # nepřátelé po divočině (smečky po 1–3)
+    camp_centers = [(x, z) for x, z, kind in pois if kind == "war_camp"]
     packs = (w * h - cw * ch_) // 520
     for _ in range(packs):
         for _try in range(60):
             x, z = rnd.randint(3, w - 4), rnd.randint(3, h - 4)
             if (x < cw + 4 and z < ch_ + 4) or g.get(x, z) not in biome["ground"] + "*":
+                continue
+            if any((x - px) ** 2 + (z - pz) ** 2 < 100 for px, pz in camp_centers):
                 continue
             kind = rnd.choice(biome["foes"])
             for k in range(rnd.randint(1, 3)):
@@ -1104,8 +1124,9 @@ def _ensure_reachable(g: Grid, rows) -> None:
             if n not in seen and _walkable(c):
                 seen.add(n)
                 stack.append(n)
-    targets = [(x, z) for z in range(len(rows), g.h) for x in range(g.w) if g.get(x, z) in "$%^SUbvegaj"] + \
-              [(x, z) for z in range(min(len(rows), g.h)) for x in range(len(rows[0]) if rows else 0, g.w) if g.get(x, z) in "$%^SUbvegaj"]
+    targets = [(x, z) for z in range(g.h) for x in range(g.w)
+               if (z >= len(rows) or x >= len(rows[z]))
+               and (g.get(x, z) in "$%^¤SUbvegaj" or 0xE100 <= ord(g.get(x, z)) < 0xE160)]
     for t in targets:
         if t in seen:
             continue

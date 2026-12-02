@@ -179,3 +179,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-125:** playtest výuky a výkonu po D-124. Chyby vedou na řádek a uvádějí postup opravy, editorům nepřekáží HUD. Kolize velkých map sdílejí tvary, dál od kamery se nekreslí trsy trávy a obě mapy sdílejí texturu. Boss hudba je přibalená po potvrzení práv. [Report z playtestu](Playtest-2026-12-02.md).
 
 - Playtestové opravy a hudba s očištěnými metadaty jsou ve verzi [v0.1.15-playtest](https://github.com/Tapi1106/codemage/releases/tag/v0.1.15-playtest).
+
+- **D-126:** 102 vzhledových kombinací výstroje, 104 variant běžných nepřátel z osmi rodin a 24 nových táborů se střeženou truhlou ve dvanácti oblastech.

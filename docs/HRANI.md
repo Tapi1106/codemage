@@ -137,3 +137,7 @@ Lišta ukazuje procenta HP bosse. Typový štít Strážce propustí jen 20 % tv
 Tlak a Přesná rána letí rovně, Obr se navádí. Při prvním vstupu do arény se ukáže krátký návod a Strážce počká, než ho zavřeš. Stejný návod je v Příručce v kapitole Boj s bossy.
 
 Po smrti zvol **Oživit se**. Vrátíš se ke vstupu do aktuální oblasti s plným zdravím a manou. Průchod branou automaticky uloží pozici v cíli. Pro ruční uložení otevři pauzu a vyber jednu ze tří pozic.
+
+### Tábory a nové styly výstroje
+
+Ve venkovních částech oblastí můžeš narazit na nové tábory. Každý hlídají čtyři tematičtí protivníci. Po jejich porážce se odemkne truhla. Róby a hůlky mohou padnout i v Zatměném nebo Žhavém stylu, který je vidět v inventáři i na postavě.

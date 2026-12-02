@@ -2,8 +2,8 @@ class_name ItemData
 extends Resource
 ## Předmět vybavení s kódem (PLAN 5.5.5): slot, úroveň, limity podle úrovně, kód hráče a jeho kompilace.
 
-const STYLE_COUNT := 4
-const STYLES := [["", ""], ["Lesní", "Woodland"], ["Runová", "Runic"], ["Korunní", "Crown"]]
+const STYLE_COUNT := 6
+const STYLES := [["", ""], ["Lesní", "Woodland"], ["Runová", "Runic"], ["Korunní", "Crown"], ["Zatměná", "Eclipse"], ["Žhavá", "Ember"]]
 const SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring", "wand"]
 
 @export var id := ""
