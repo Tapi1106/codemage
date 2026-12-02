@@ -332,3 +332,23 @@ func test_eclipse_refunds_only_at_range_and_once_per_cast() -> void:
 	assert_eq(game.player.mana, after_cast + 4.0)
 	p._refund_at_range()
 	assert_eq(game.player.mana, after_cast + 4.0)
+
+
+func test_range_compares_draft_with_saved_spell_without_spending_real_mana() -> void:
+	_equip_trait_wand(ItemData.WandStyle.BASIC, 8)
+	var before_mana: float = game.player.mana
+	var editor: SpellEditor = game.spell_editor
+	editor.open()
+	editor.code_panel.set_code("void cast(Mage& me, World& world) { me.shoot(Element::Fire, me.facing(), 14); }")
+	editor._open_range()
+	var range_ui = editor._range
+	assert_true(range_ui.visible)
+	assert_string_contains(range_ui._lanes[0].text, "1/1")
+	assert_ne(range_ui._lanes[0].text.get_slice("\n", 1), range_ui._lanes[1].text.get_slice("\n", 1))
+	range_ui._distance.value = 20
+	assert_string_contains(range_ui._lanes[0].text, "0/1")
+	range_ui._mana.value = 0
+	assert_string_contains(range_ui._lanes[0].text, "Nedostatek many")
+	assert_eq(game.player.mana, before_mana)
+	range_ui.close()
+	editor.close()

@@ -273,3 +273,5 @@
 - D-130: rozdílné taktiky tří rodin, cílená kořist z jádra golema a Bestiář v příručce. Cílené GUT 16/16 a 676 kontrol.
 
 - D-131: mapy se dvěma cíli pro nové tábory. Ověřeno otevření rituální truhly po úkolu a porážce stráží, posily po zvonu a dosažitelnost map.
+
+- D-132: střelnice s porovnáním dvou verzí, 25/25 cílených testů kouzel, včetně ověření dostřelu, many a izolace.

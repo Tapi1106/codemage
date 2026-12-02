@@ -2,6 +2,8 @@ class_name SpellEditor
 extends Control
 ## Grimoár: editor kouzel ve 4 rychlých slotech. Otevírá se klávesou Tab, hra se pozastaví.
 
+const SpellRange = preload("res://scripts/ui/spell_range.gd")
+
 signal closed
 signal saved(slot: int)
 
@@ -19,6 +21,7 @@ var _info: Label
 var _save_button: Button
 var _summary: Label              ## „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“
 var _preview := SpellData.new()
+var _range: GameWindow
 
 
 func _ready() -> void:
@@ -98,6 +101,10 @@ func _ready() -> void:
 		var path: String = GrimoireExport.export_files()
 		_info.text = ("Uloženo: " + path) if path != "" else "Export se nepovedl.")
 	buttons.add_child(export_b)
+	var practice := Button.new()
+	practice.text = "Střelnice" if Loc.language == "cs" else "Practice range"
+	practice.pressed.connect(_open_range)
+	buttons.add_child(practice)
 	var close_b := Button.new()
 	close_b.text = "Zavřít (Esc)"
 	close_b.pressed.connect(close)
@@ -292,6 +299,14 @@ func save() -> bool:
 	return true
 
 
+func _open_range() -> void:
+	if not is_instance_valid(_range):
+		_range = SpellRange.new()
+		_range.closed.connect(func(): code_panel.editor.grab_focus())
+		add_child(_range)
+	_range.begin(code_panel.get_code(), GameState.grimoire[_slot].code, _slot)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		if event.is_action_pressed("open_editor") and not get_tree().paused:
@@ -309,6 +324,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _input(event: InputEvent) -> void:
 	# Ctrl+S / Esc i když má fokus CodeEdit
+	if is_instance_valid(_range) and _range.visible:
+		return
 	if visible and event is InputEventKey and event.pressed:
 		if event.keycode == KEY_S and event.ctrl_pressed:
 			save()

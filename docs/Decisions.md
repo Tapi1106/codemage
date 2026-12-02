@@ -883,3 +883,7 @@ PLAN §3 přepsán.
 
 - Jeden tábor v každé z dvanácti oblastí dostal krátkou výpočetní hádanku. Dovolí více kódových řešení a vyžaduje i porážku stráží. V druhém táboře se po kontaktu se zvonem objeví dva další strážci.
 - Souřadnice truhel a uložené příznaky jejich otevření zůstávají stabilní. Původní tábory s běžnou střeženou truhlou nemají další úkol.
+
+## D-132 – Střelnice v grimoáru · přijato
+
+- Střelnice zkouší dvě verze stejného slotu v izolovaném běhu, kreslí směr střel a měří přímé zásahy, základní poškození a cenu many. Terč se nehýbe. Výsledek respektuje strop síly a dostupné sloty. Živý svět ani uložený slot se při zkoušce nemění.

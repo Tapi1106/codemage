@@ -1,0 +1,143 @@
+extends GameWindow
+## Izolovaný suchý běh dvou verzí kouzla proti stejnému terči.
+
+const MAX_RANGE := Projectile.SPEED * Projectile.LIFETIME
+const TARGET_RADIUS := 0.55
+
+
+class RangeLane extends Control:
+	var distance := 6.0
+	var paths: Array = []
+
+	func _draw() -> void:
+		var origin := Vector2(size.x * 0.5, size.y - 7.0)
+		var unit := (size.y - 14.0) / 20.0
+		draw_line(origin, origin - Vector2(0, 20 * unit), Color("#5d567b"), 2.0)
+		for p in paths:
+			var end: Vector2 = p.end
+			var color: Color = Skills.element_color(p.element)
+			draw_line(origin, origin + Vector2(end.x, -end.y) * unit, color, 3.0 if p.hit else 1.0, true)
+		draw_circle(origin, 4.0, Color("#f0ca78"))
+		draw_arc(origin - Vector2(0, distance * unit), 6.0, 0.0, TAU, 14, Color.WHITE, 2.0, true)
+
+
+var _distance: SpinBox
+var _resistance: SpinBox
+var _mana: SpinBox
+var _lanes: Array[Label] = []
+var _drawings: Array[RangeLane] = []
+var _codes: Array[String] = ["", ""]
+var _slot := 0
+
+
+func _init() -> void:
+	var cs := Loc.language == "cs"
+	super("Kouzelnická střelnice" if cs else "Spell practice range", "book", Vector2(780, 470))
+	pauses = false
+	var settings := HFlowContainer.new()
+	body.add_child(settings)
+	_distance = _setting(settings, "Vzdálenost (m)" if cs else "Distance (m)", 1, 20, 6)
+	_resistance = _setting(settings, "Odolnost (%)" if cs else "Resistance (%)", 0, 100, 0)
+	_mana = _setting(settings, "Startovní mana" if cs else "Starting mana", 0, 300, 100)
+	for i in 2:
+		var lane := label("")
+		body.add_child(lane)
+		_lanes.append(lane)
+		var drawing := RangeLane.new()
+		drawing.custom_minimum_size.y = 48.0
+		body.add_child(drawing)
+		_drawings.append(drawing)
+	body.add_child(label("Zkouška ukazuje přímé střely a základní poškození na nehybném terči. Stav postavy se nemění." if cs else "This tests direct shots and base damage against a stationary target. Your character's state is unchanged.", 18))
+	var exit := Button.new()
+	exit.text = "Zpět do grimoáru" if cs else "Back to grimoire"
+	exit.pressed.connect(close)
+	body.add_child(exit)
+
+
+func _setting(parent: Container, caption: String, low: int, high: int, initial: int) -> SpinBox:
+	var field := VBoxContainer.new()
+	parent.add_child(field)
+	field.add_child(label(caption, 18))
+	var input := SpinBox.new()
+	input.min_value = low
+	input.max_value = high
+	input.set_value_no_signal(initial)
+	input.value_changed.connect(func(_value): _refresh())
+	field.add_child(input)
+	return input
+
+
+func begin(current: String, saved: String, slot: int) -> void:
+	_codes = [current, saved]
+	_slot = slot
+	_refresh()
+	open()
+	_distance.get_line_edit().grab_focus()
+
+
+func _refresh() -> void:
+	var cs := Loc.language == "cs"
+	var names := ["Rozpracované kouzlo", "Uložené kouzlo"] if cs else ["Draft spell", "Saved spell"]
+	for i in 2:
+		var result := measure(_codes[i], _slot, _distance.value, int(_resistance.value), int(_mana.value))
+		var outcome := str(result.get("message", ""))
+		if result.has("hits"):
+			outcome = ("%d/%d zásahů · Přímé poškození %d · Mana %d/%d" if cs else "%d/%d hits · Direct damage %d · Mana %d/%d") % [
+				result.hits, result.shots, result.damage, result.cost, int(_mana.value)]
+		_drawings[i].paths = result.get("paths", [])
+		_drawings[i].distance = _distance.value
+		_drawings[i].queue_redraw()
+		_lanes[i].text = names[i] + "\n" + outcome
+
+
+static func measure(code: String, slot: int, distance: float, resistance: int, mana: int) -> Dictionary:
+	var cs := Loc.language == "cs"
+	var runtime := CppLiteRuntime.new()
+	var compiled: Dictionary = runtime.compile(code, GameState.feature_flags(), GameState.language)
+	if not compiled.ok or not runtime.has_function("cast"):
+		return {"message": "Chybí funkční kouzlo." if cs else "No working spell."}
+	if compiled.statements > GameState.wand_statement_limit():
+		return {"message": "Kód přesahuje limit příkazů hůlky." if cs else "The code exceeds the wand's statement limit."}
+	var host := SpellHost.new(null)
+	host.dry = true
+	host.practice = {"distance": distance, "mana": mana}
+	runtime.set_host(host.call_api)
+	var run: Dictionary = runtime.run("cast", [1, Entities.WORLD_ID], {"seed": 1, "max_steps": 100000})
+	if not run.ok:
+		return {"message": run.errors[0].message if not run.errors.is_empty() else run.error_kind}
+	if host.power_was_limited:
+		return {"message": host.power_limit_message()}
+	var type := SpellRules.classify(run.stats, GameState.language_phase, GameState.flags)
+	var invalid := SpellRules.validate(type, run.stats)
+	if not invalid.is_empty():
+		return {"message": invalid}
+	var types := SpellRules.slot_types(GameState.wand_tier)
+	if slot >= types.size() or not SpellRules.slot_allows(types[slot], type):
+		return {"message": "Kouzlo nepatří do tohoto slotu." if cs else "This spell does not fit the slot."}
+	var cost := SpellRules.mana_cost(host.actions, run.steps)
+	if Skills.has("arcane_focus"):
+		cost = maxi(1, roundi(cost * (1.0 - float(Skills.param("arcane_focus", "mana", 0.0)))))
+	if cost > mana:
+		return {"message": ("Nedostatek many. Potřebuješ %d, startuješ s %d." if cs else "Insufficient mana. Need %d, starting with %d.") % [cost, mana]}
+	var target := Vector2(0, distance)
+	var result := {"hits": 0, "shots": 0, "damage": 0, "cost": cost, "paths": []}
+	var multiplier := SpellRules.multiplier(type) * Balance.magic_scale(GameState.magic())
+	for action in host.actions:
+		if action.type != "shoot":
+			continue
+		var element := int(action.args[0])
+		if not Skills.knows_element(element):
+			return {"message": ("Element %s ještě neovládáš." if cs else "Element %s is still locked.") % Skills.element_name(element)}
+		result.shots += 1
+		var direction: Vector2 = action.args[1]
+		var reach := MAX_RANGE
+		if element == 6:
+			reach *= float(Skills.param("wind_tornado", "speed_mult", 1.0))
+		var closest := Geometry2D.get_closest_point_to_segment(target, Vector2.ZERO, direction * reach)
+		var hit := closest.distance_to(target) <= TARGET_RADIUS
+		result.paths.append({"end": closest if hit else direction * minf(reach, 20.0), "element": element, "hit": hit})
+		if hit:
+			result.hits += 1
+			var power := roundi(int(action.args[2]) * multiplier)
+			result.damage += maxi(0, roundi(power * (1.0 - resistance / 100.0)))
+	return result
