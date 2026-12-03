@@ -76,7 +76,7 @@ python tools/art/build_all.py
 godot --path game
 ```
 
-[GitHub Actions – build](https://github.com/Tapi1106/codemage/actions/workflows/build.yml) sestavuje projekt a spouští testy interpretu a hry na Windows i Linuxu. Nové balíčky pro hráče se publikují přes [GitHub Releases](https://github.com/Tapi1106/codemage/releases). Plán a postup vývoje jsou v [PLAN.md](PLAN.md) a [docs/CurrentState.md](docs/CurrentState.md).
+Vydání se sestavují a ověřují místně podle [postupu vydávání](docs/RELEASE_LOCAL.md). Hotové balíčky jsou v [Releases soukromého repozitáře](https://github.com/Tapi1106/codemage/releases). Plán a postup vývoje jsou v [PLAN.md](PLAN.md) a [docs/CurrentState.md](docs/CurrentState.md).
 
 ## Licence
 
