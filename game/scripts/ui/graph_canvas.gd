@@ -39,7 +39,6 @@ func _style_node(button: Button, tint: Color, selected: bool) -> void:
 	button.add_theme_stylebox_override("hover", hover)
 
 
-
 func _scale() -> float:
 	var room := (size - Vector2(24, 20)).max(Vector2.ONE)
 	return minf(room.x / board.x, room.y / board.y) * _zoom
@@ -79,5 +78,3 @@ func _gui_input(event: InputEvent) -> void:
 		_pan += event.relative
 		_update_view()
 		accept_event()
-
-
