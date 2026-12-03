@@ -24,11 +24,12 @@ internal static class Installer
     private static int Main(string[] args)
     {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        if (args.Length == 3 && args[0] == "--test")
+        if ((args.Length == 2 || args.Length == 3) && args[0] == "--test")
         {
             try
             {
-                var game = Install(args[1], Console.WriteLine, File.ReadAllText(args[2]));
+                string manifest = args.Length == 3 ? File.ReadAllText(args[2]) : null;
+                var game = Install(args[1], Console.WriteLine, manifest);
                 using (var process = Process.Start(GameProcess(args[1], game, "--headless --quit-after 8")))
                 {
                     if (!process.WaitForExit(30000)) throw new IOException("Hra se při zkoušce neukončila.");
@@ -127,9 +128,9 @@ internal static class Installer
         root = Path.GetFullPath(root);
         Directory.CreateDirectory(root);
         string active = Path.Combine(root, "active.txt");
-        string source = Path.GetDirectoryName(ThisExe);
-        string localManifest = Path.Combine(source, "release.tsv");
-        string localArchive = Path.Combine(source, "CodeMage-Windows-x86_64.zip");
+        string sourceDirectory = Path.GetDirectoryName(ThisExe);
+        string localManifest = Path.Combine(sourceDirectory, "release.tsv");
+        string localArchive = Path.Combine(sourceDirectory, "CodeMage-Windows-x86_64.zip");
         bool useLocal = File.Exists(localManifest) && File.Exists(localArchive);
         if (manifest == null && useLocal) manifest = File.ReadAllText(localManifest);
         if (manifest == null)
