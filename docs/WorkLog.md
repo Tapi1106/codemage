@@ -313,3 +313,5 @@
 - D-164 (Claude): skok na mezerníku, přeskočení kouzel bosse a výpadů nestvůr, nápověda v HUD a příručce, test_jump.gd.
 - D-165 (Claude): oprava mixování – reakce bez uzlu, příklad bez wait(), hláška první reakce. Rebase D-149–D-164 na práci ChatGPT (0.1.17–0.1.19): znaky map přečíslované na U+E172–E178, protože U+E16B teď znamená otevřenou bránu.
 - 2026-12-03 D-166 (Claude): přečíslování rozhodnutí Claude D-143–D-159 → D-149–D-165 kvůli shodě čísel s ChatGPT. Místní sestavení GDExtension (MinGW, debug i release) kvůli nové hodnotě `Event::PreciseHit`, protože CI se spouští jen ručně.
+- 2026-12-03 D-166 ověření na Danielově PC: GDExtension debug i release přeložena MinGW (UCRT64 g++, Ninja; release v nové `gdextension/build-mingw-release`), linuxové `.so` debug i release přeloženy v Ubuntu 24.04 (glibc ≤ 2.38). cpplite testy prošly, úplný GUT na Windows 346 prošlo a jeden přeskočen kvůli nedostupnému nativnímu sanitizeru.
+

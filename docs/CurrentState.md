@@ -234,3 +234,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-155–D-163:** minilekce před novým pojmem, nápověda „kde hledat“, lehčí 1. region se zlatými okénky, scénky výsledků, rady po neúspěchu s krokováním, odznaky, kódový souboj, opakování ×2, Kniha mých kouzel. Další krok: Daniel projde 1. region a řekne, jestli je tempo a vysvětlení dobré.
 - **D-164:** skok (mezerník) – přeskočí kouzla bosse i výpady nestvůr.
 - **D-165:** mixování elementů funguje od začátku (dřív ho zamykal uzel ve Stromu dovedností), příručka má příklad bez wait().
+- **D-166:** rozhodnutí Claude přečíslována na D-149–D-165 (ChatGPT už měl D-143–D-148). Nativní knihovny se sestavují místně (Windows MinGW: `gdextension/build-mingw` a `build-mingw-release`), protože CI běží jen ručně. GUT 346 prošlo, 1 přeskočen.
