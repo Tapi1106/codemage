@@ -437,7 +437,7 @@ func diagnostics() -> Array:
 	return _diags
 
 
-var hint_line := -1    ## D-150: řádek, kam ukazuje 1. nápověda („kde hledat“), 0-based
+var hint_line := -1    ## D-156: řádek, kam ukazuje 1. nápověda („kde hledat“), 0-based
 
 
 func show_hint_line(line: int) -> void:

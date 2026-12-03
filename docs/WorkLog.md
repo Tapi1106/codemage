@@ -307,8 +307,9 @@
 - 2026-12-03: D-147 opravil spodní plochu víka a přidal pant, pád kořisti a popisky slotů. Cílené místní testy výbavy, regionu, bosse a mapy prošly.
 
 - 2026-12-03: D-148 rozšířil volby písma na 16 až 64 px a přesunul mapování kláves do panelu pauzy. Cílené testy ovládání 15/15.
-- D-143–D-148 (Claude): dokončení seznamu „drsnější souboje, výbava, mapa, výuka“ po ChatGPT. Porouchaný zvon, most a golem; runa při nabíjení a dokonalý úskok; zvuk a tvar 16 reakcí; noc se světluškou a prozrazujícím světlem; ochoz s návodem k Hydře v ruinách Bažiny; Event::PreciseHit. Nový test test_world_lessons.gd 6/6, cpplite testy prošly.
+- D-149–D-154 (Claude): dokončení seznamu „drsnější souboje, výbava, mapa, výuka“ po ChatGPT. Porouchaný zvon, most a golem; runa při nabíjení a dokonalý úskok; zvuk a tvar 16 reakcí; noc se světluškou a prozrazujícím světlem; ochoz s návodem k Hydře v ruinách Bažiny; Event::PreciseHit. Nový test test_world_lessons.gd 6/6, cpplite testy prošly.
 
-- D-149–D-157 (Claude): výuka srozumitelněji a zábavněji – minilekce před novým pojmem (25 lekcí), 1. nápověda se zvýrazněným řádkem, lehčí 1. region se zlatými okénky a opakovacím úkolem, scénky výsledků v 1.–2. regionu, lidské rady a nabídka krokování po neúspěchu, odznaky, kódový souboj, opakování ×2 na nástěnce, Kniha mých kouzel. Nový test test_teaching.gd.
-- D-158 (Claude): skok na mezerníku, přeskočení kouzel bosse a výpadů nestvůr, nápověda v HUD a příručce, test_jump.gd.
-- D-159 (Claude): oprava mixování – reakce bez uzlu, příklad bez wait(), hláška první reakce. Rebase D-143–D-158 na práci ChatGPT (0.1.17–0.1.19): znaky map přečíslované na U+E172–E178, protože U+E16B teď znamená otevřenou bránu.
+- D-155–D-163 (Claude): výuka srozumitelněji a zábavněji – minilekce před novým pojmem (25 lekcí), 1. nápověda se zvýrazněným řádkem, lehčí 1. region se zlatými okénky a opakovacím úkolem, scénky výsledků v 1.–2. regionu, lidské rady a nabídka krokování po neúspěchu, odznaky, kódový souboj, opakování ×2 na nástěnce, Kniha mých kouzel. Nový test test_teaching.gd.
+- D-164 (Claude): skok na mezerníku, přeskočení kouzel bosse a výpadů nestvůr, nápověda v HUD a příručce, test_jump.gd.
+- D-165 (Claude): oprava mixování – reakce bez uzlu, příklad bez wait(), hláška první reakce. Rebase D-149–D-164 na práci ChatGPT (0.1.17–0.1.19): znaky map přečíslované na U+E172–E178, protože U+E16B teď znamená otevřenou bránu.
+- 2026-12-03 D-166 (Claude): přečíslování rozhodnutí Claude D-143–D-159 → D-149–D-165 kvůli shodě čísel s ChatGPT. Místní sestavení GDExtension (MinGW, debug i release) kvůli nové hodnotě `Event::PreciseHit`, protože CI se spouští jen ručně.

@@ -210,7 +210,7 @@ func _on_body_entered(body: Node) -> void:
 			var dealt: int = body.take_hit(damage, element, source)
 			if dealt > 0:
 				_refund_at_range()
-				# D-148: přesný zásah = trefa do slabiny nepřítele → událost pro prsteny
+				# D-154: přesný zásah = trefa do slabiny nepřítele → událost pro prsteny
 				if weak and source is Player:
 					Equipment.on_precise_hit(source)
 			_hit.append(body)

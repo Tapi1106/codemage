@@ -836,7 +836,7 @@ def t2(cs: str, en: str) -> dict:
     return {"cs": cs, "en": en}
 
 
-# ---------------------------------------------------------------- porouchané věci (D-143)
+# ---------------------------------------------------------------- porouchané věci (D-149)
 BROKEN_THINGS = {
     "bell": {
         "title": t2("Porouchaný zvon · Nekonečný cyklus", "Broken bell · Endless loop"),

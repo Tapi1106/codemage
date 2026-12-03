@@ -1,5 +1,5 @@
 extends GutTest
-## D-149 až D-157: minilekce, nápověda „kde hledat“, zlatá okénka v 1. regionu, scénka výsledku,
+## D-155 až D-163: minilekce, nápověda „kde hledat“, zlatá okénka v 1. regionu, scénka výsledku,
 ## rada po neúspěchu, opakování a kódový souboj na nástěnce, Kniha mých kouzel.
 
 const Village := preload("res://scenes/main/village.tscn")

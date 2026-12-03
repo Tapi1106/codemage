@@ -77,7 +77,7 @@ func test_known_elements_survive_save_and_load() -> void:
 
 
 func test_reactions_work_from_start() -> void:
-	assert_false(Skills.reaction(1, 2).is_empty(), "D-159: reakce fungují i bez uzlu v Alchymii")
+	assert_false(Skills.reaction(1, 2).is_empty(), "D-165: reakce fungují i bez uzlu v Alchymii")
 	var steam := Skills.reaction(2, 1)
 	assert_eq(steam.get("id", ""), "steam", "oheň + led = pára (pořadí nehraje roli)")
 	assert_true(Skills.reaction(1, 1).is_empty())

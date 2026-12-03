@@ -1,5 +1,5 @@
 extends Node3D
-## D-146: noční světluška. Z nory putuje přes noční oblast do svého hnízda a nechává za sebou světelnou
+## D-152: noční světluška. Z nory putuje přes noční oblast do svého hnízda a nechává za sebou světelnou
 ## stopu (stopy se rozsvítí, když jimi proletí, a pomalu hasnou). Hráč ji může stopovat; v hnízdě najde
 ## Svitek vědění a zlato. Stopa je vidět jen z blízka (do ~12 m), takže ji opravdu musíš sledovat.
 

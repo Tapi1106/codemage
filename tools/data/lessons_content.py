@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minilekce před úkoly (D-149): krátké vysvětlení pojmu, živý příklad se změnitelným číslem a rychlá otázka.
+"""Minilekce před úkoly (D-155): krátké vysvětlení pojmu, živý příklad se změnitelným číslem a rychlá otázka.
 
 Spuštění: python tools/data/lessons_content.py → přepíše game/data/tutorial/lessons.json.
 Každá lekce: text (2–3 věty), example (kód s {v} = číslo, které hráč mění, entry, start, popis), question

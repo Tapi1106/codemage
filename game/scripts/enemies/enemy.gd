@@ -230,7 +230,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## Nápřah: animace útoku začne, sprite zčervená a na zemi se ukáže varování směrem k hráči.
-## D-146: v noci tě tma skryje (dohled ×0,7), ale světlo kouzla tě prozradí (×1,8) na pár sekund.
+## D-152: v noci tě tma skryje (dohled ×0,7), ale světlo kouzla tě prozradí (×1,8) na pár sekund.
 func sight_range() -> float:
 	var s := float(config.sight)
 	if not GameState.is_night():
@@ -553,7 +553,7 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 	var parent := get_parent()
 	var tree := get_tree()
 	SpellEffects.impact(parent, global_position, last_element, 1.8)
-	# D-145: vlastní zvuk a tvar každé rodiny reakcí
+	# D-151: vlastní zvuk a tvar každé rodiny reakcí
 	Audio.play_sfx("rx_" + str(r.get("sound", "zap")), -3.0, randf_range(0.95, 1.05))
 	SpellEffects.reaction_shape(parent, global_position, str(r.get("shape", "ring")), Skills.element_color(last_element))
 	if r.has("explode"):

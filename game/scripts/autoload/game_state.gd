@@ -26,7 +26,7 @@ var known_elements: Array = []    ## elementy, které hráč umí (D-122; Arkán
 var skills: Array = []            ## naučené uzly Stromu dovedností
 var bonus_skill_points := 0       ## body ze Svitků vědění
 var gold := 0
-var spellbook: Dictionary = {}    ## D-157: Kniha mých kouzel – jméno → {code, type}; každé funkční uložené kouzlo
+var spellbook: Dictionary = {}    ## D-163: Kniha mých kouzel – jméno → {code, type}; každé funkční uložené kouzlo
 var hint_runes := 3               ## runy nápovědy (DESIGN 2.5)
 var stars: Dictionary = {}        ## quest → počet hvězd
 var flags: Array = []             ## herní příznaky (např. "grand_ritual")
@@ -94,7 +94,7 @@ func tier_info(tier: String) -> Dictionary:
 
 
 ## Feature flagy + odemčené svitky API pro kód hráče (kouzla, vybavení, build).
-## D-146: noční oblasti (Bažina, Propast) – tma skrývá, světlo kouzla prozrazuje.
+## D-152: noční oblasti (Bažina, Propast) – tma skrývá, světlo kouzla prozrazuje.
 const NIGHT_SCENES := ["res://scenes/main/swamp.tscn", "res://scenes/main/abyss.tscn"]
 
 

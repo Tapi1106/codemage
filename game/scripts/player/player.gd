@@ -195,7 +195,7 @@ func surface_under() -> String:
 	return SURFACES.get(GridWorld.GROUND[g][0], "grass")
 
 
-# ---------------------------------------------------------------- skok (D-158)
+# ---------------------------------------------------------------- skok (D-164)
 const GRAVITY := 20.0
 const JUMP_VELOCITY := 7.2       ## výška skoku ≈ 1,3 m, ve vzduchu ≈ 0,7 s
 const JUMP_CLEAR := 0.45         ## od této výšky nad zemí přeletí kouzlo bosse pod hráčem
@@ -247,7 +247,7 @@ func start_dash(world_dir: Vector3) -> void:
 	_dash_cd = dash_cooldown
 
 
-var glow_time := 0.0   ## D-146: jak dlouho ještě svítí po seslání světelného kouzla (oheň, blesk, světlo)
+var glow_time := 0.0   ## D-152: jak dlouho ještě svítí po seslání světelného kouzla (oheň, blesk, světlo)
 
 
 func is_glowing() -> bool:
@@ -266,7 +266,7 @@ func note_cast_element(element: int) -> void:
 		glow_time = 3.0
 
 
-## D-144: okno dokonalého úskoku – během úskoku a 0,12 s po něm nabitý útok bosse mine.
+## D-150: okno dokonalého úskoku – během úskoku a 0,12 s po něm nabitý útok bosse mine.
 func is_dodging() -> bool:
 	return _dash_left > 0.0 or (_dash_cd > 0.0 and dash_cooldown - _dash_cd < dash_time + 0.12)
 

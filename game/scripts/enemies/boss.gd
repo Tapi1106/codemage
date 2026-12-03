@@ -177,7 +177,7 @@ func _start_charge(p: BossProjectile) -> void:
 				0.10, p._windup, color.darkened(0.2))
 	_charge_total = p._windup
 	_charge_left = p._windup
-	# D-144: boss vyryje do země obří runu, která se během nabíjení dokresluje (i v režimu Výkon)
+	# D-150: boss vyryje do země obří runu, která se během nabíjení dokresluje (i v režimu Výkon)
 	if is_instance_valid(_rune):
 		_rune.queue_free()
 	_rune = SpellEffects.ground_rune(get_parent(), global_position, 3.2, p._windup, color)
@@ -357,7 +357,7 @@ func take_hit(amount: int, _element: int, _source: Node) -> int:
 			announce.emit("Štít pohltil kouzlo. Nejdřív rozbij kouzlo bosse!", "info")
 			return 0
 	if _stun > 0.0 and boss_id == "hydra" and GameState.flags.has("manual:hydra"):
-		multiplier *= 1.25      # D-147: starý návod z ruin Bažiny
+		multiplier *= 1.25      # D-153: starý návod z ruin Bažiny
 		if not _manual_announced:
 			_manual_announced = true
 			announce.emit("Starý návod: šupiny omráčené Hydry změkly – zásahy +25 %!", "print")

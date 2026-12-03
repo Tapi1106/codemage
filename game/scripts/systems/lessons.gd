@@ -1,6 +1,6 @@
 class_name Lessons
 extends RefCounted
-## D-149: minilekce před úkoly. Data v data/tutorial/lessons.json (tools/data/lessons_content.py).
+## D-155: minilekce před úkoly. Data v data/tutorial/lessons.json (tools/data/lessons_content.py).
 ## Lekce se ukáže jednou na pojem (příznak „lesson:<pojem>“) před prvním úkolem, který ho přináší.
 
 static var _data: Dictionary = {}

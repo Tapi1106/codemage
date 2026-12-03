@@ -1,6 +1,6 @@
 class_name LessonPanel
 extends PanelContainer
-## D-149: minilekce před úkolem. Postava, která úkol zadává, vysvětlí nový pojem ve 2–3 větách, hráč si
+## D-155: minilekce před úkolem. Postava, která úkol zadává, vysvětlí nový pojem ve 2–3 větách, hráč si
 ## v živém příkladu změní číslo a hned vidí výsledek, pak odpoví na jednu rychlou otázku. Teprve potom úkol.
 
 signal finished

@@ -952,67 +952,73 @@ Víko má uzavřenou geometrii a vlastní pant. Předměty mají identifikátor 
 
 ## D-148 – Velikosti textu a ovládání v pauze
 Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ovládání se v pauze zobrazuje v pravé části stejného okna, na úzkém displeji pod hlavními tlačítky.
-## D-143 – Porouchané věci jako dobrovolné lekce · přijato
+
+## D-149 – Porouchané věci jako dobrovolné lekce · přijato
 - Rozbitá logika je nejdřív vidět ve světě. Zvon na tržišti ve Vesnici bije pořád dokola (`while (true)`). Kouzelnému mostu přes potok v Lese chybí prkno (cyklus začíná na 1) a zavírá zkratku. Strážný golem na mýtině jiskří po poutnících, protože má obrácenou podmínku.
 - Oprava se otevře ve stejném editoru jako Adin golem (`open_function`): viditelné i skryté testy, tři stupně nápovědy, přípustná jsou různá řešení. Zvon a most chtějí cykly (fáze 3), golem podmínky (fáze 2); dřív hra jen řekne, kde se to hráč naučí.
 - Odměny: zvon 30 zl. + 20 XP, most zkratka + 25 zl. + 2 rudy, golem rukavice + 20 XP. Stav se ukládá příznakem `broken:<scéna>:<druh>`. Data: `tools/data/onboarding_content.py` → `data/tutorial/broken_things.json`.
 
-## D-144 – Runa nabíjení a dokonalý úskok · přijato
+## D-150 – Runa nabíjení a dokonalý úskok · přijato
 - Při nabíjeném útoku boss vyryje do země obří runu (kruhy, pentagram, znaky), která se během nabíjení dokresluje a otáčí; drží se i v režimu Výkon. Výstřel nebo omráčení ji rozplyne.
 - Dobře načasovaný úskok (během úskoku a 0,12 s po něm) nechá nabitý útok minout: „Úskok!“, hláška bosse „Dokonalý úskok“. Běžná kouzla bosse se úskokem nevyhýbají jinak než pohybem.
 
-## D-145 – Zvuk a tvar každé reakce · přijato
+## D-151 – Zvuk a tvar každé reakce · přijato
 - Každá z 16 reakcí má vlastní zvuk z osmi rodin (pára, výboj, magma, mráz, jed, hrom, záře, prázdnota) a tvar efektu (oblak, blesk z nebe, sloup, ledové hroty, rázová vlna, bubliny, paprsky, vír). Data v `skills_content.py` (`sound`, `shape`), zvuky `sfx_rx_*.wav` generuje `tools/art/audio.py`.
 
-## D-146 – Noc: světluška a prozrazující světlo · přijato
+## D-152 – Noc: světluška a prozrazující světlo · přijato
 - V nočních oblastech (Bažina, Propast) tma skrývá – nestvůry tě zahlédnou na 70 % běžné vzdálenosti. Svítící kouzlo (Oheň, Blesk, Světlo) tě na 3 s prozradí (dohled ×1,8); při prvním výskytu hra vysvětlí proč.
 - Světluška putuje od nory k hnízdu na druhém konci oblasti a nechává stopy, které se rozsvítí, když jimi proletí, a hasnou zhruba za 20 s. Stopy jsou vidět jen do ~12 m, takže je opravdu musíš sledovat. Hnízdo dá jednou Svitek vědění a 20 zl.
 - Rozhodnuto bez Daniela – ke kontrole: koeficienty tmy (0,7) a světla (1,8), délka stopy (celá oblast).
 
-## D-147 – Ruiny: zamrzlý přepad zvedne ochoz se starým návodem · přijato
+## D-153 – Ruiny: zamrzlý přepad zvedne ochoz se starým návodem · přijato
 - V ruinách Bažiny po zamrazení přepadu (runa Ledem, D-134) voda odteče jinudy a ze zatopené jámy vystoupá kamenný ochoz. Na pultíku leží starý návod lovců Hydry: radí rozbíjet kouzla hlav a v souboji s Hydrou dává omráčené Hydře +25 % poškození (+15 XP při prvním čtení).
 
-## D-148 – Prsten na přesný zásah · přijato
+## D-154 – Prsten na přesný zásah · přijato
 - `Event::PreciseHit` (index 8, za `ShieldBlock`) dostanou prsteny, když kouzlo hráče trefí slabinu nepřítele; nejvýš 4× za sekundu. Interpret, export hlavičky, `Equipment.RingEvent` a příručka jsou sladěné. Mění se enum v cpplite → po CI je třeba stáhnout novou GDExtension (`tools/fetch_gdextension.ps1`).
 - Ostatní body seznamu (1–6, 8, 11, 13, 15–18, 20) už pokrývají D-125 až D-142.
 
-## D-149 – Minilekce před novým pojmem · přijato
+## D-155 – Minilekce před novým pojmem · přijato
 - Když úkol přináší pojem, který hráč v minilekci ještě neviděl, kniha úkolu nejdřív ukáže lekci: zadavatel úkolu pojem vysvětlí ve 2–3 větách, v živém příkladu si hráč změní číslo a hned vidí výsledek (běží v interpretu), pak odpoví na jednu rychlou otázku s vysvětlením. Lekci jde přeskočit; každý pojem se ukáže jen jednou (`lesson:<pojem>`) a jeho Kodex se odemkne zdarma.
 - 25 lekcí pro pojmy regionů 1–8 (`tools/data/lessons_content.py` → `data/tutorial/lessons.json`); aliasy (`compound_ops` → výrazy apod.). Lekce se neukazují u boje, hacku a projektů 2. dějství.
 
-## D-150 – První nápověda ukáže, kde hledat · přijato
+## D-156 – První nápověda ukáže, kde hledat · přijato
 - 1. nápověda (dál zdarma) místo pouhého „Kodex: …“ zvýrazní řádek, kde se startovní kód liší od řešení, a připomene zásadu pojmu z lekce; odkaz do Kodexu zůstane v závorce. 2. a 3. stupeň (princip, vzorový řádek) se nemění.
 
-## D-151 – Lehčí 1. region a zlatá okénka · přijato
+## D-157 – Lehčí 1. region a zlatá okénka · přijato
 - „Těžší prut“ (if) nahradil úkol „Dva stejné pruty“ (průměr, závorky) a „Zámek studny“ chce jen porovnání `hloubka >= 3` (&& se učí v Lese, r2_q04). Podmínky tak poprvé přicházejí až v Lese Podmínek.
 - Nový opakovací úkol r1_q09 „Večer na trhu“ u strážného (proměnná + výraz + zbytek) před bossem; je v požadavcích hlavního úkolu.
 - Úkoly psaní a opravy v 1. regionu mají `guided_template` – hráč píše jen do zlatých okének jako v prologu, zbytek funkce je zamčený. Jen ve fázi 1 a jen pro čerstvě otevřený úkol.
 - Rozhodnuto bez Daniela – ke kontrole: náhrada if/&& úkolů v 1. regionu a nový úkol u strážného.
 
-## D-152 – Scénka výsledku ve světě · přijato
+## D-158 – Scénka výsledku ve světě · přijato
 - Úkoly 1. a 2. regionu mají `showcase`: výsledky testů ukážou větu, co kód udělal (obchodník napíše cenu, bochníky, vozy, strážný u brány…), i při chybě (s vtipným důsledkem). Po odevzdání vyskočí scénka nad zadavatelem ve světě se zvukem a jiskrami.
 
-## D-153 – Lidská rada po neúspěchu · přijato
+## D-159 – Lidská rada po neúspěchu · přijato
 - K neúspěšným testům se přidá „častá chyba“ pojmu z lekce a hláška zadavatele (kovář, obchodník, pekař…). Po druhém neúspěšném běhu nabídne kniha „Ukaž mi, co se stalo“ – krokování prvního neúspěšného viditelného testu.
 
-## D-154 – Odznaky stylu · přijato
+## D-160 – Odznaky stylu · přijato
 - Po odevzdání úkolu se ukáže řádek s hvězdami a odznaky: bez nápovědy, na první pokus, nejkratší řešení.
 
-## D-155 – Kódový souboj s učitelem · přijato
+## D-161 – Kódový souboj s učitelem · přijato
 - Na nástěnce je tlačítko souboje: náhodná výzva ze známých pojmů s limitem 60 s (odpočet v titulku). Splnění v limitu dá +25 zl., po limitu jde výzvu dokončit bez bonusu.
 
-## D-156 – Opakování na nástěnce · přijato
+## D-162 – Opakování na nástěnce · přijato
 - Výzva, jejíž pojmy hráč nepoužil aspoň 6 dokončených úloh, je označená „Opakování ×2“ a dá 30 XP a 15 zl. místo 15 XP.
 
-## D-157 – Kniha mých kouzel · přijato
+## D-163 – Kniha mých kouzel · přijato
 - Každé funkční uložené kouzlo se zapíše pod svým jménem do deníku (záložka Moje kouzla) a jde vrátit do libovolného slotu. Ukládá se v savu (`spellbook`).
 
-## D-158 – Skok na mezerníku · přijato
+## D-164 – Skok na mezerníku · přijato
 - Na přání Daniela: mezerník = skok (akce `jump`, jde přemapovat). Výška ≈ 1,3 m, ve vzduchu ≈ 0,7 s, skočit jde jen ze země; při odrazu a dopadu se postavička zmáčkne, při dopadu zvíří prach.
 - Kouzla bosse letí nízko nad zemí (0,6 m); když je hráč ve vzduchu výš než 0,45 m, proletí pod ním („Přeskočeno!“, výsledek `jumped`) – platí i pro nabitý útok. Výpad nestvůry ve chvíli úderu skákajícího hráče mine. Zdi a voda mají kolize vysoké 2 m, takže je skokem nejde obejít.
 - Rozhodnuto bez Daniela – ke kontrole: výška a délka skoku, to, že skok přeskočí i nabitý útok.
 
-## D-159 – Mixování elementů funguje od začátku · přijato
+## D-165 – Mixování elementů funguje od začátku · přijato
 - Hlášení Daniela: mixování nefunguje. Příčiny: (1) reakce vyžadovaly uzel „Mixování elementů“ (úroveň 3, 2 body), o kterém hráč nevěděl; (2) příklad v příručce používal `wait(0.3)`, které je ve fázi 1 za svitkem („Svitek ještě nemáš“).
 - Oprava: reakce fungují od začátku (hráč začíná s Ohněm a Ledem). Uzel v Alchymii se jmenuje „Zesílené mixování“ a reakce zesílí o 20 %. Příklad v příručce = dvě střely v jednom kouzle bez `wait` (nebo dvě kouzla ve slotech rychle po sobě). Při první reakci hra vysvětlí, co se stalo.
 - Test: kouzlo se dvěma střelami (Led, Oheň) ve fázi 1 opravdu spustí reakci.
+
+## D-166 – Přečíslování rozhodnutí Claude po souběžné práci · přijato · rozhodnuto bez Daniela – ke kontrole
+- ChatGPT a Claude pracovali souběžně a oba použili čísla D-143 až D-148. Čísla ChatGPT zůstávají, rozhodnutí Claude jsou posunutá o 6: dřívější D-143–D-159 jsou teď D-149–D-165 (v dokumentaci i komentářích kódu, skripty snímků `game/tools/d149_shots.gd` a `d155_shots.gd`).
+- Názvy už pushnutých commitů (a4da35a, 57e095a, ecc2598, 6a45488) uvádějí stará čísla; historie se kvůli tomu nepřepisuje.
+- Nové rozhodnutí si před přidáním ověří poslední číslo v `main`.

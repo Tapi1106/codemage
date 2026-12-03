@@ -134,7 +134,7 @@ def village() -> None:
         g.set(x, 8, "|") if g.get(x, 8) in ".,*" else None
     g.set(5, 12, "9")
     g.set(24, 24, "!")
-    g.set(26, 10, chr(0xE172))         # porouchaný zvon (D-143)
+    g.set(26, 10, chr(0xE172))         # porouchaný zvon (D-149)
     g.set(17, 11, "]")                 # nástěnka s výzvami (DESIGN_ONBOARDING §7)
     g.set(21, 17, "@")
     # bedny a brány (D-024)
@@ -205,7 +205,7 @@ def forest() -> None:
     g.set(18, 16, "o")
     g.set(20, 27, "@")
     g.set(18, 27, chr(0xE169))   # Adin cvičný golem
-    # D-143: porouchaný most přes potok (zkratka) a zmatený strážný golem na mýtině
+    # D-149: porouchaný most přes potok (zkratka) a zmatený strážný golem na mýtině
     bz = 23 + round(1.2 * __import__("math").sin(32 / 4.0))
     g.set(32, bz, chr(0xE173))
     g.set(32, bz + 1, chr(0xE175))
@@ -1084,7 +1084,7 @@ def expand(name: str, seed: int) -> None:
                         g.set(px + dx, pz + dz, "~")
                 g.set(px, pz - 2, "=")
                 g.set(px, pz - 1, chr(0xE16A))
-                if name == "swamp":       # D-147: zatopený ochoz se starým návodem, vystoupá po zamrazení přepadu
+                if name == "swamp":       # D-153: zatopený ochoz se starým návodem, vystoupá po zamrazení přepadu
                     g.set(px + 3, pz - 2, chr(0xE178))
             first_ruin = False
             for (dx, dz) in [(2, -1), (-1, 2)]:
@@ -1155,7 +1155,7 @@ def expand(name: str, seed: int) -> None:
             g.set(x, z, marker)
         g.set(30, 55, "b")
         g.set(32, 57, "b")
-    if name in ("swamp", "abyss"):    # D-146: světluška – nora a hnízdo daleko od sebe, mezi nimi světelná stopa
+    if name in ("swamp", "abyss"):    # D-152: světluška – nora a hnízdo daleko od sebe, mezi nimi světelná stopa
         calm = [(px, pz) for px, pz, kind in pois if kind in ("grove", "lake", "shrine", "farm", "camp")]
         if len(calm) >= 2:
             den = calm[0]

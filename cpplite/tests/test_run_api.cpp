@@ -211,7 +211,7 @@ TEST_CASE("shield block can request mana through the equipment host") {
     CHECK(host.calls[0].args[1].asInt() == 3);
 }
 
-TEST_CASE("PreciseHit event exists for rings (D-148)") {
+TEST_CASE("PreciseHit event exists for rings (D-154)") {
     CHECK(runOk("int onEvent(Event e) { if (e == Event::PreciseHit) return 8; return 0; }", "onEvent",
                 {Value::enumValue("Event", 8)}).returnValue.asInt() == 8);
 }

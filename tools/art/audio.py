@@ -311,7 +311,7 @@ def sfx_boom() -> np.ndarray:
 
 
 def sfx_bell() -> np.ndarray:
-    """Úder zvonu: nesouzvučné alikvóty kovu s dlouhým dozvukem (D-143)."""
+    """Úder zvonu: nesouzvučné alikvóty kovu s dlouhým dozvukem (D-149)."""
     dur = 2.2
     n = int(dur * SR)
     t = np.arange(n) / SR
@@ -323,7 +323,7 @@ def sfx_bell() -> np.ndarray:
 
 
 def _rx(kind: str) -> np.ndarray:
-    """Zvuky reakcí elementů (D-145) – každá rodina reakcí zní jinak, aby šla poznat i v chumlu."""
+    """Zvuky reakcí elementů (D-151) – každá rodina reakcí zní jinak, aby šla poznat i v chumlu."""
     rng = np.random.default_rng(sum(map(ord, kind)))
     if kind == "steam":           # syčení páry
         n = int(0.7 * SR); t = np.arange(n) / SR

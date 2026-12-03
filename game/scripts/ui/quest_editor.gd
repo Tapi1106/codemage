@@ -1,7 +1,7 @@
 class_name QuestEditor
 extends GameWindow
 
-signal showcase_shown(giver: String, text: String, ok: bool)   ## D-152: scénka výsledku ve světě
+signal showcase_shown(giver: String, text: String, ok: bool)   ## D-158: scénka výsledku ve světě
 ## Kniha úkolu (DESIGN 2): zadání, editor, spuštění testů s výsledky (viditelné / skryté), nápovědy za runy,
 ## odevzdání s hvězdami. Typy: napiš / oprav / doplň / předpověz výstup / puzzle / hack.
 ## Stejné okno slouží pro zámky beden (open_function + on_solved).
@@ -43,9 +43,9 @@ var _native_current := ""
 var _build_thread: Thread          ## překlad skutečným kompilátorem běží mimo hlavní vlákno (hra nezamrzne)
 var _build_code := ""
 var _tested_code := ""             ## kód, pro který platí last_result (odevzdání ho nepřekládá znovu)
-var duel_left := 0.0               ## D-155: kódový souboj – zbývající čas (0 = bez limitu / vypršel)
+var duel_left := 0.0               ## D-161: kódový souboj – zbývající čas (0 = bez limitu / vypršel)
 var _duel_title := ""
-var lesson_panel: LessonPanel      ## D-149: minilekce před úkolem s novým pojmem
+var lesson_panel: LessonPanel      ## D-155: minilekce před úkolem s novým pojmem
 var _main: VBoxContainer           ## obsah knihy úkolu (schová se, když běží minilekce)
 
 
@@ -162,7 +162,7 @@ func _init() -> void:
 	_hint_btn.pressed.connect(take_hint)
 	buttons.add_child(_hint_btn)
 	resized.connect(_resize_quest_panel)
-	# D-149: obsah do jednoho kontejneru, aby ho minilekce mohla dočasně nahradit
+	# D-155: obsah do jednoho kontejneru, aby ho minilekce mohla dočasně nahradit
 	_main = VBoxContainer.new()
 	_main.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_main.add_theme_constant_override("separation", body.get_theme_constant("separation"))
@@ -253,13 +253,13 @@ func open_quest(id: String) -> void:
 	_maybe_lesson(q)
 
 
-## D-151: zlatá okénka místo prázdné funkce – jen ve fázi 1 a jen pro čerstvě otevřený úkol (ne rozpracovaný kód).
+## D-157: zlatá okénka místo prázdné funkce – jen ve fázi 1 a jen pro čerstvě otevřený úkol (ne rozpracovaný kód).
 static func uses_guided_template(q: Dictionary, code: String) -> bool:
 	return q.has("guided_template") and GameState.language_phase <= 1 \
 		and (code == str(q.get("starter_code", "")) or code == "")
 
 
-## D-149: úkol přináší pojem, který hráč ještě nezná → nejdřív minilekce (jednou na pojem).
+## D-155: úkol přináší pojem, který hráč ještě nezná → nejdřív minilekce (jednou na pojem).
 func _maybe_lesson(q: Dictionary) -> void:
 	if q.get("type", "") in ["talk", "boss", "combat", "hack", "native", "program"]:
 		return
@@ -376,7 +376,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		if code_panel.native:
 			_open_native_files(code)
 		elif uses_guided_template(q, code):
-			# D-151: v 1. regionu se píše jen do zlatých okének – zbytek funkce je hotový a zamčený
+			# D-157: v 1. regionu se píše jen do zlatých okének – zbytek funkce je hotový a zamčený
 			code_panel.set_template(str(q.guided_template))
 			_meta.text += ("   ·   Ve vesnici měníš jen zlatá okénka – plný editor odemkneš v Lese." if Loc.language == "cs"
 				else "   ·   In the village you only edit the golden boxes – the full editor unlocks in the Forest.")
@@ -692,7 +692,7 @@ func format_results(r: Dictionary) -> String:
 	if not r.passed and qdef.type not in ["predict_output", "hack", "demo", "program", "native"]:
 		for m in EditorHelp.test_mistakes(current_code(), r):
 			lines.append("[color=#1d3b2a]Tip: %s[/color]" % m)
-		# D-153: lidská rada podle pojmu úkolu (stejná zásada jako v minilekci)
+		# D-159: lidská rada podle pojmu úkolu (stejná zásada jako v minilekci)
 		for c in qdef.get("concepts", []):
 			var mistake := Lessons.mistake(str(c))
 			if mistake != "":
@@ -721,7 +721,7 @@ func _first_failed_visible(r: Dictionary) -> int:
 	return 0
 
 
-## D-152: scénka „co tvůj kód udělal ve světě“ – z prvního viditelného testu a skutečného výsledku.
+## D-158: scénka „co tvůj kód udělal ve světě“ – z prvního viditelného testu a skutečného výsledku.
 static func showcase_text(q: Dictionary, r: Dictionary) -> String:
 	var sc: Dictionary = q.get("showcase", {})
 	if sc.is_empty() or not r.get("compile_errors", []).is_empty():
@@ -748,7 +748,7 @@ static func showcase_text(q: Dictionary, r: Dictionary) -> String:
 	return text
 
 
-## D-153: vtipná hláška zadavatele, když kód nefunguje (technický popis zůstává nad ní).
+## D-159: vtipná hláška zadavatele, když kód nefunguje (technický popis zůstává nad ní).
 const QUIPS := {
 	"smith": [["Kovář: „Tohle se neukove. Bez středníku je to jak kladivo bez násady.“", "Kovář: „Pruty pořád nesedí. Změř to znovu, učni.“"],
 		["Smith: “This won't forge. Without a semicolon it's a hammer without a handle.”", "Smith: “The bars still don't match. Measure again, apprentice.”"]],
@@ -875,7 +875,7 @@ func _refresh_hints() -> void:
 	_hints.text = "\n".join(lines)
 
 
-## D-154: odznaky stylu po odevzdání – hvězdy se ukážou i s tím, za co jsou.
+## D-160: odznaky stylu po odevzdání – hvězdy se ukážou i s tím, za co jsou.
 signal badges_earned(text: String)
 
 

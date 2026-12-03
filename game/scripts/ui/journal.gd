@@ -111,7 +111,7 @@ func refresh() -> void:
 			_list.add_child(b)
 
 
-## D-157: Kniha mých kouzel – kód kouzla a tlačítka pro vrácení do slotu grimoáru.
+## D-163: Kniha mých kouzel – kód kouzla a tlačítka pro vrácení do slotu grimoáru.
 func show_spell(spell_name: String) -> void:
 	_selected = ""
 	var e: Dictionary = GameState.spellbook.get(spell_name, {})

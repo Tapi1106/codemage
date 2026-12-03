@@ -1,5 +1,5 @@
 extends Node3D
-## D-147: zatopený ochoz v ruinách Bažiny. Když hráč ledem zamrazí přepad (runa „floodgate“), voda se
+## D-153: zatopený ochoz v ruinách Bažiny. Když hráč ledem zamrazí přepad (runa „floodgate“), voda se
 ## vylije jinudy, ze zatopené jámy vystoupá kamenný ochoz a zpřístupní pultík se starým návodem. Návod
 ## poradí, jak porazit Hydru, a v jejím souboji dá bonus k poškození, když je omráčená.
 

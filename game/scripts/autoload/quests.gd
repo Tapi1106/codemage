@@ -598,7 +598,7 @@ func revealed_hints(id: String) -> Array:
 	return out
 
 
-## D-150: 1. nápověda = „kde hledat“ + zásada pojmu místo pouhého odkazu do Kodexu.
+## D-156: 1. nápověda = „kde hledat“ + zásada pojmu místo pouhého odkazu do Kodexu.
 static func hint_text(q: Dictionary, level: int, raw: String) -> String:
 	if level != 1 or not (raw.begins_with("Kodex") or raw.begins_with("Codex")):
 		return raw
@@ -619,7 +619,7 @@ static func hint_text(q: Dictionary, level: int, raw: String) -> String:
 	return " ".join(parts)
 
 
-## Kód, který hráč vidí: zlatá okénka v 1. regionu (D-151), jinak startovní kód.
+## Kód, který hráč vidí: zlatá okénka v 1. regionu (D-157), jinak startovní kód.
 static func _hint_source(q: Dictionary) -> String:
 	if q.has("guided_template") and GameState.language_phase <= 1:
 		return str(q.guided_template)

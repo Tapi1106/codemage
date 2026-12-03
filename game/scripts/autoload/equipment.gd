@@ -190,7 +190,7 @@ func modify_cast(player: Node3D, damage: int, element: int) -> int:
 var _precise_cd := 0.0
 
 
-## D-148: zásah do slabiny nepřítele – prsteny dostanou Event::PreciseHit (nejvýš 4× za sekundu).
+## D-154: zásah do slabiny nepřítele – prsteny dostanou Event::PreciseHit (nejvýš 4× za sekundu).
 func on_precise_hit(player: Node3D) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < _precise_cd:

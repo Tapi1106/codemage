@@ -194,7 +194,7 @@ func _physics_process(delta: float) -> void:
 		speed *= 1.6
 	var goal := _target_node.global_position + Vector3(0, 0.6 if _target_node == player else 1.4, 0)
 	if _target_node == player:
-		goal.y = 0.6     # D-158: kouzlo letí nízko nad zemí – skokem ho přeskočíš
+		goal.y = 0.6     # D-164: kouzlo letí nízko nad zemí – skokem ho přeskočíš
 	if _returning and _windup > 0.0 and boss is Boss:
 		goal = boss.reflected_charge_goal()
 	if not def.meta.projectile.get("homing", true) and not _returning:
@@ -238,7 +238,7 @@ func _fly_straight(delta: float, goal: Vector3) -> void:
 	global_position = next
 
 
-## D-158: hráč je ve vzduchu dost vysoko → kouzlo proletí pod ním a mine.
+## D-164: hráč je ve vzduchu dost vysoko → kouzlo proletí pod ním a mine.
 func _jumped_over(node: Node3D) -> bool:
 	if node != player or not node is Player or not node.is_jumping() or node.jump_height() < Player.JUMP_CLEAR:
 		return false
@@ -263,7 +263,7 @@ func _land(node: Node3D) -> void:
 		return
 	Fx.burst(get_parent(), global_position, Fx.vis(element), 30)
 	if node == player and node is Player and _windup > 0.0 and node.is_dodging():
-		# D-144: dobře načasovaný úskok – nabitý útok tě mine
+		# D-150: dobře načasovaný úskok – nabitý útok tě mine
 		SpellEffects.float_text(get_parent(), node.global_position + Vector3(0, 2.0, 0), "Úskok!" if Loc.language == "cs" else "Dodged!", Color("#9ef0ff"))
 		Audio.play_sfx("swing", 0.0, 1.3)
 		resolved.emit(self, "dodged")

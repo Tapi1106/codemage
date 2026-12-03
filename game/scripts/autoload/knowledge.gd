@@ -9,8 +9,8 @@ signal board_refreshed
 const DATA := "res://data/knowledge/concepts.json"
 const CHALLENGES := "res://data/knowledge/challenges.json"
 const BOARD_SIZE := 3
-const REVIEW_AGE := 6        ## D-156: po kolika dokončených úlohách je pojem „dávno“ (opakování ×2)
-const DUEL_SECONDS := 60.0   ## D-155: časový limit kódového souboje
+const REVIEW_AGE := 6        ## D-162: po kolika dokončených úlohách je pojem „dávno“ (opakování ×2)
+const DUEL_SECONDS := 60.0   ## D-161: časový limit kódového souboje
 const DUEL_GOLD := 25
 
 var concepts: Array = []
@@ -184,7 +184,7 @@ func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 			args.append(int(sub.call(str(a))) if typeof(a) == TYPE_STRING else a)
 		var r: Dictionary = rt.run(str(t.entry), args, {"max_steps": 10000})
 		tests.append({"args": args, "expect": r.return_value, "visible": tt.get("visible", true), "category": tt.get("category", "")})
-	# D-156: pojem dlouho nepoužitý → „Opakování“ s dvojnásobnou odměnou
+	# D-162: pojem dlouho nepoužitý → „Opakování“ s dvojnásobnou odměnou
 	var stale: bool = t.concepts.all(func(c): return progress.has(c) and clock - int(progress[c].last_used) >= REVIEW_AGE)
 	var title_prefix := ("Opakování ×2: " if Loc.language == "cs" else "Review ×2: ") if stale else ""
 	return {"id": "board_%s_%d" % [t.id, board_round], "template": t.id, "type": "write_function", "entry": t.entry, "review": stale,
@@ -207,7 +207,7 @@ func on_challenge_completed(ch: Dictionary) -> void:
 	board_refreshed.emit()
 
 
-## D-155: kódový souboj s učitelem – náhodná známá výzva s časovým limitem; v limitu bonus zlata.
+## D-161: kódový souboj s učitelem – náhodná známá výzva s časovým limitem; v limitu bonus zlata.
 func make_duel(seed_value := -1) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value if seed_value >= 0 else Time.get_ticks_usec()

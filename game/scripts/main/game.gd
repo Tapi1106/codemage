@@ -340,7 +340,7 @@ func _input(event: InputEvent) -> void:
 			player.mouse_look = false
 
 
-## D-152: výsledek úkolu se ukáže ve světě – nad zadavatelem vyskočí scénka a zajiskří to.
+## D-158: výsledek úkolu se ukáže ve světě – nad zadavatelem vyskočí scénka a zajiskří to.
 func _on_showcase(giver: String, text: String, ok: bool) -> void:
 	hud.log_message(text, "print")
 	var who: Node3D = null

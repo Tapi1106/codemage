@@ -228,7 +228,7 @@ static func shockwave(parent: Node, pos: Vector3, radius: float, color: Color, s
 		tw.tween_callback(ring.queue_free)
 
 
-## D-145: tvar efektu reakce – každá rodina reakcí má vlastní siluetu, aby šla poznat i v chumlu.
+## D-151: tvar efektu reakce – každá rodina reakcí má vlastní siluetu, aby šla poznat i v chumlu.
 ## cloud (pára, mrak), bolt (výboj z nebe), pillar (sloup ohně/temnoty), spikes (ledové hroty), ring (otřes),
 ## bubbles (jed), star (paprsky světla/zatmění), vortex (vír).
 static func reaction_shape(parent: Node, pos: Vector3, shape: String, color: Color) -> void:
@@ -360,7 +360,7 @@ static func _grow(node: Node3D, factor: float, seconds: float) -> void:
 	tw.parallel().tween_property(node, "position:y", node.position.y + 0.6, seconds)
 
 
-## D-144: obří runa vyrytá do země pod bossem – kruh, hvězda a znaky se dokreslují během `seconds`.
+## D-150: obří runa vyrytá do země pod bossem – kruh, hvězda a znaky se dokreslují během `seconds`.
 static func ground_rune(parent: Node, pos: Vector3, radius: float, seconds: float, color: Color) -> Node3D:
 	if parent == null:
 		return null

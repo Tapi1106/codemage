@@ -88,7 +88,7 @@ func test_constraints_forbidden_loops_and_conditions_locked_in_phase_one() -> vo
 	var loop := Quests.evaluate("r1_q03", "int prumer(int a, int b) {\n    while (a < b) a++;\n    return a;\n}\n")
 	assert_false(loop.passed, "cykly jsou zakázané (a navíc zamčené fází)")
 	var cond := Quests.evaluate("r1_q03", "int prumer(int a, int b) {\n    if (a > b) return a;\n    return (a + b) / 2;\n}\n")
-	assert_false(cond.passed, "podmínky přijdou až v Lese (D-151)")
+	assert_false(cond.passed, "podmínky přijdou až v Lese (D-157)")
 
 
 func test_fix_bug_limits_changes() -> void:

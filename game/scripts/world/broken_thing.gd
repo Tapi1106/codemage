@@ -1,5 +1,5 @@
 extends Node3D
-## D-143: porouchané věci jako dobrovolné lekce. Rozbitou logiku hráč nejdřív uvidí ve světě (zvon bije
+## D-149: porouchané věci jako dobrovolné lekce. Rozbitou logiku hráč nejdřív uvidí ve světě (zvon bije
 ## pořád dokola, mostu chybí prkno, golem jiskří po přátelích), oprava kódu ji spraví a otevře zkratku
 ## nebo dá odměnu. Lekce jsou v data/tutorial/broken_things.json.
 

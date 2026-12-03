@@ -1,5 +1,5 @@
 extends GutTest
-## D-158: skok na mezerník – hráč vyskočí, přistane a ve vzduchu přeskočí kouzlo bosse i výpad nestvůry.
+## D-164: skok na mezerník – hráč vyskočí, přistane a ve vzduchu přeskočí kouzlo bosse i výpad nestvůry.
 
 const Arena := preload("res://scenes/main/boss_r1.tscn")
 const GameScene := preload("res://scenes/main/game.tscn")

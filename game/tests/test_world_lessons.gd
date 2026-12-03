@@ -1,5 +1,5 @@
 extends GutTest
-## D-143 až D-148: porouchané věci, světluška a noc, ochoz s návodem, reakce, runa nabíjení, PreciseHit.
+## D-149 až D-154: porouchané věci, světluška a noc, ochoz s návodem, reakce, runa nabíjení, PreciseHit.
 
 const Village := preload("res://scenes/main/village.tscn")
 const Forest := preload("res://scenes/main/forest.tscn")
