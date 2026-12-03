@@ -1,5 +1,5 @@
 class_name KeyboardSettings
-extends Window
+extends VBoxContainer
 ## Změna hlavní klávesy. Alternativní klávesy a gamepad zůstávají dostupné.
 
 const LABELS := {
@@ -27,40 +27,34 @@ const LABELS := {
 var _buttons: Dictionary = {}
 var _status: Label
 var _capturing := ""
-var _compact := false
+var list_min_height := 300.0
+signal close_requested
 
 
 static func open_from(parent: Node) -> void:
-	var dialog := KeyboardSettings.new()
-	var available := Vector2i(parent.get_viewport().get_visible_rect().size) - Vector2i(32, 64)
-	dialog._compact = available.x < 760
-	parent.add_child(dialog)
-	dialog.popup_centered(available.clamp(Vector2i.ONE, Vector2i(820, 740)))
+	var available := parent.get_viewport().get_visible_rect().size - Vector2(32, 36)
+	var window := GameWindow.new(Loc.t("ui.keyboard"), "wood", available.min(Vector2(900, 740)))
+	window.pauses = false
+	var controls := KeyboardSettings.new()
+	controls.list_min_height = clampf(available.y - 220, 100, 300)
+	controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	window.body.add_child(controls)
+	controls.close_requested.connect(window.close)
+	window.closed.connect(window.queue_free)
+	parent.add_child(window)
+	window.open()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	title = Loc.t("ui.keyboard")
-	transient = true
-	exclusive = true
-	unresizable = true
-	theme = UiTheme.get_theme()
-	close_requested.connect(queue_free)
-	window_input.connect(_capture_key)
-
-	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", UiTheme.wood_style())
-	add_child(frame)
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 12)
-	frame.add_child(body)
+	add_theme_constant_override("separation", 12)
 	var list := ScrollContainer.new()
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.custom_minimum_size.y = list_min_height
 	list.follow_focus = true
-	body.add_child(list)
+	add_child(list)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 6)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -71,36 +65,37 @@ func _ready() -> void:
 		rows.add_child(row)
 		var label := Label.new()
 		label.text = _name_for(action)
-		label.add_theme_font_size_override("font_size", 34 if _compact else 40)
+		label.add_theme_font_size_override("font_size", 34)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
 		var button := Button.new()
-		button.add_theme_font_size_override("font_size", 32 if _compact else 36)
-		button.custom_minimum_size = Vector2(164 if _compact else 216, 54 if _compact else 60)
+		button.add_theme_font_size_override("font_size", 32)
+		button.custom_minimum_size = Vector2(164, 54)
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_begin_capture.bind(action))
 		row.add_child(button)
 		_buttons[action] = button
 	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 25 if _compact else 28)
+	_status.add_theme_font_size_override("font_size", 25)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(_status)
+	add_child(_status)
 	var footer := HFlowContainer.new()
 	footer.add_theme_constant_override("h_separation", 10)
-	body.add_child(footer)
+	add_child(footer)
 	var reset := Button.new()
-	reset.add_theme_font_size_override("font_size", 26 if _compact else 30)
+	reset.add_theme_font_size_override("font_size", 26)
 	reset.custom_minimum_size.y = 46
 	reset.text = Loc.t("ui.keyboard_reset")
 	reset.pressed.connect(_reset)
 	footer.add_child(reset)
 	var done := Button.new()
-	done.add_theme_font_size_override("font_size", 26 if _compact else 30)
+	done.add_theme_font_size_override("font_size", 26)
 	done.custom_minimum_size.y = 46
 	done.text = Loc.t("ui.credits_close")
-	done.pressed.connect(queue_free)
+	done.pressed.connect(func(): close_requested.emit())
 	footer.add_child(done)
+	visibility_changed.connect(_cancel_capture)
 	_refresh()
 
 
@@ -121,11 +116,13 @@ func _begin_capture(action: String) -> void:
 	_status.text = Loc.t("ui.keyboard_press") % _name_for(action)
 
 
-func _capture_key(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
 	if _capturing.is_empty():
 		if event.is_action_pressed("ui_cancel"):
-			set_input_as_handled()
-			queue_free()
+			get_viewport().set_input_as_handled()
+			close_requested.emit()
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
@@ -136,7 +133,7 @@ func _capture_key(event: InputEvent) -> void:
 		key = -int(event.button_index)
 	if key == KEY_NONE:
 		return
-	set_input_as_handled()
+	get_viewport().set_input_as_handled()
 	var action := _capturing
 	_capturing = ""
 	if key == KEY_ESCAPE:
@@ -151,6 +148,12 @@ func _capture_key(event: InputEvent) -> void:
 	Settings.apply()
 	Settings.save_settings()
 	_refresh()
+
+
+func _cancel_capture() -> void:
+	if not is_visible_in_tree():
+		_capturing = ""
+		_refresh()
 
 
 func _reset() -> void:

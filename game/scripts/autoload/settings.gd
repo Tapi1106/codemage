@@ -6,7 +6,7 @@ signal graphics_changed
 
 enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
-const GRIMOIRE_FONT_SIZES := [22, 33, 44, 55]
+const FONT_SIZES := [16, 18, 20, 22, 26, 30, 33, 38, 44, 50, 55, 64]
 const PATH := "user://settings.json"
 
 var music := 0.8
@@ -94,13 +94,17 @@ func load_settings() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for k in d:
-		if k in ["graphics_quality", "camera_distance", "camera_pitch", "grimoire_font_size"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
+		if k in ["graphics_quality", "camera_distance", "camera_pitch", "editor_font_size",
+				"grimoire_font_size", "dialogue_font_size"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
 			continue
 		if k in to_dict() and (k != "keyboard_overrides" or d[k] is Dictionary):
 			set(k, d[k])
 	graphics_quality = clampi(graphics_quality, Graphics.PERFORMANCE, Graphics.HIGH) as Graphics
 	camera_distance = clampf(camera_distance, 6.0, 20.0)
-	if not GRIMOIRE_FONT_SIZES.has(grimoire_font_size):
+	if not FONT_SIZES.has(editor_font_size):
+		editor_font_size = 22
+	if not FONT_SIZES.has(grimoire_font_size):
 		grimoire_font_size = 33
-	dialogue_font_size = 44 if dialogue_font_size >= 44 else 33
+	if not FONT_SIZES.has(dialogue_font_size):
+		dialogue_font_size = 33
 	camera_pitch = clampf(camera_pitch, 22.0, 65.0)

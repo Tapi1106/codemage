@@ -305,3 +305,5 @@
 - 2026-12-03: D-146 rozdělil malou výukovou vesnici a otevřenou oblast po zkoušce. Přidal jižní hlídku, východní cestu a polní svatyni. Cílené testy navigace, hradeb a bosse 50/50.
 
 - 2026-12-03: D-147 opravil spodní plochu víka a přidal pant, pád kořisti a popisky slotů. Cílené místní testy výbavy, regionu, bosse a mapy prošly.
+
+- 2026-12-03: D-148 rozšířil volby písma na 16 až 64 px a přesunul mapování kláves do panelu pauzy. Cílené testy ovládání 15/15.

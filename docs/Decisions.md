@@ -949,3 +949,6 @@ Stav úkolu Strážce Typů vybírá podobu téže scény. Zápis uložené pozi
 
 ## D-147 – Víko truhly, kořist na zemi a údaje slotu
 Víko má uzavřenou geometrii a vlastní pant. Předměty mají identifikátor ve stavu uložené hry a zpráva o získání přijde až po sebrání. Sloty zobrazují čas z uložené hry a u starých souborů používají čas jejich poslední úpravy.
+
+## D-148 – Velikosti textu a ovládání v pauze
+Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ovládání se v pauze zobrazuje v pravé části stejného okna, na úzkém displeji pod hlavními tlačítky.

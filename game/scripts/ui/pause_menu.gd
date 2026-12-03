@@ -11,6 +11,8 @@ var _slots := {}
 var _scroll: ScrollContainer
 var _row: BoxContainer
 var settings_panel: VBoxContainer
+var keyboard_panel: VBoxContainer
+var _keyboard: KeyboardSettings
 
 
 func _init() -> void:
@@ -29,7 +31,7 @@ func _init() -> void:
 	left.custom_minimum_size = Vector2(360, 0)
 	_row.add_child(left)
 	for b in [["ui.resume", close], ["ui.settings", _toggle_settings],
-			["ui.keyboard", func(): KeyboardSettings.open_from(self)],
+			["ui.keyboard", _toggle_keyboard],
 			["ui.quit", func(): close(); get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")]]:
 		var btn := Button.new()
 		btn.text = Loc.t(b[0])
@@ -60,6 +62,15 @@ func _init() -> void:
 	settings_panel.visible = false
 	settings_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_child(settings_panel)
+	keyboard_panel = VBoxContainer.new()
+	keyboard_panel.hide()
+	right.add_child(keyboard_panel)
+	var keyboard_heading := label(Loc.t("ui.keyboard"), 32)
+	keyboard_heading.add_theme_color_override("font_color", UiTheme.ACCENT)
+	keyboard_panel.add_child(keyboard_heading)
+	_keyboard = KeyboardSettings.new()
+	keyboard_panel.add_child(_keyboard)
+	_keyboard.close_requested.connect(_toggle_keyboard)
 
 
 func _ready() -> void:
@@ -81,11 +92,21 @@ func _fit_panel() -> void:
 
 
 func _toggle_settings() -> void:
+	keyboard_panel.hide()
 	settings_panel.visible = not settings_panel.visible
 	_save_panel.visible = not settings_panel.visible
 	if settings_panel.visible:
 		await get_tree().process_frame
 		_scroll.ensure_control_visible(settings_panel)
+
+
+func _toggle_keyboard() -> void:
+	settings_panel.hide()
+	keyboard_panel.visible = not keyboard_panel.visible
+	_save_panel.visible = not keyboard_panel.visible
+	if keyboard_panel.visible and _row.vertical:
+		await get_tree().process_frame
+		_scroll.scroll_vertical = roundi(_row.get_child(1).position.y)
 
 
 func _on_open() -> void:

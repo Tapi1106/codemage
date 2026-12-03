@@ -29,24 +29,9 @@ func _ready() -> void:
 	hack.selected = {2.0: 0, 1.0: 1, 0.5: 2, 0.0: 3}.get(Settings.hack_time, 1)
 	hack.item_selected.connect(func(i): Settings.hack_time = [2.0, 1.0, 0.5, 0.0][i]; _apply())
 	_row("ui.hack_time", hack)
-	var font := OptionButton.new()
-	for sz in [22, 33]:
-		font.add_item("%d px" % sz)
-	font.selected = 0 if Settings.editor_font_size <= 22 else 1
-	font.item_selected.connect(func(i): Settings.editor_font_size = [22, 33][i]; _apply())
-	_row("ui.font_size", font)
-	var grimoire_font := OptionButton.new()
-	for font_size in Settings.GRIMOIRE_FONT_SIZES:
-		grimoire_font.add_item("%d px" % font_size, font_size)
-	grimoire_font.select(grimoire_font.get_item_index(Settings.grimoire_font_size))
-	grimoire_font.item_selected.connect(func(i): Settings.grimoire_font_size = grimoire_font.get_item_id(i); _apply())
-	_row("ui.grimoire_font_size", grimoire_font)
-	var dialogue_font := OptionButton.new()
-	for sz in [33, 44]:
-		dialogue_font.add_item("%d px" % sz, sz)
-	dialogue_font.select(0 if Settings.dialogue_font_size <= 33 else 1)
-	dialogue_font.item_selected.connect(func(i): Settings.dialogue_font_size = dialogue_font.get_item_id(i); _apply())
-	_row("ui.dialogue_font_size", dialogue_font)
+	_font_size("ui.font_size", "editor_font_size")
+	_font_size("ui.grimoire_font_size", "grimoire_font_size")
+	_font_size("ui.dialogue_font_size", "dialogue_font_size")
 	var speed := OptionButton.new()
 	for i in [0, 30, 60]:
 		speed.add_item(Loc.t("ui.dialogue_instant") if i == 0 else Loc.t("ui.dialogue_rate") % i, i)
@@ -57,6 +42,18 @@ func _ready() -> void:
 	_check("ui.colorblind_syntax", Settings.colorblind_syntax, func(v): Settings.colorblind_syntax = v)
 	_check("ui.contrast", Settings.high_contrast, func(v): Settings.high_contrast = v)
 	_compiler_row()
+
+
+func _font_size(label_key: String, setting: String) -> void:
+	var choice := OptionButton.new()
+	choice.name = setting
+	for pixels in Settings.FONT_SIZES:
+		choice.add_item("%d px" % pixels, pixels)
+	choice.select(choice.get_item_index(Settings.get(setting)))
+	choice.item_selected.connect(func(index: int):
+		Settings.set(setting, choice.get_item_id(index))
+		_apply())
+	_row(label_key, choice)
 
 
 ## 2. dějství: výběr kompilátoru C++. Hledání trvá pár sekund (MSVC), proto až na tlačítko.

@@ -202,6 +202,52 @@ func test_grimoire_text_preference_and_responsive_layout() -> void:
 	assert_lte(bounds.end.y, float(viewport.size.y))
 
 
+func test_font_choices_keep_small_and_large_sizes_after_reload() -> void:
+	var panel := SettingsPanel.new()
+	add_child_autofree(panel)
+	var before := Settings.to_dict()
+	var keys := ["editor_font_size", "grimoire_font_size", "dialogue_font_size"]
+	for i in keys.size():
+		var option := panel.find_child(keys[i], true, false) as OptionButton
+		assert_eq(option.item_count, Settings.FONT_SIZES.size())
+		var selected := option.get_item_index([16, 64, 50][i])
+		option.select(selected)
+		option.item_selected.emit(selected)
+	for key in keys:
+		Settings.set(key, 33)
+	Settings.load_settings()
+	for i in keys.size():
+		assert_eq(Settings.get(keys[i]), [16, 64, 50][i])
+	for key in keys:
+		Settings.set(key, before[key])
+	Settings.save_settings()
+	Settings.apply()
+
+
+func test_controls_are_embedded_in_pause_and_escape_returns_to_slots() -> void:
+	var menu := PauseMenu.new()
+	add_child_autofree(menu)
+	menu.open()
+	menu._toggle_settings()
+	menu._toggle_keyboard()
+	assert_false(menu.settings_panel.visible)
+	assert_true(menu.keyboard_panel.visible)
+	assert_same(menu._keyboard.get_viewport(), menu.get_viewport())
+	menu._keyboard._begin_capture("cast_1")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	menu._keyboard._input(escape)
+	assert_true(menu.keyboard_panel.visible)
+	assert_eq(menu._keyboard._capturing, "")
+	menu._keyboard._input(escape)
+	assert_false(menu.keyboard_panel.visible)
+	assert_true(menu.visible)
+	assert_true(menu._save_panel.visible)
+	menu.close()
+
+
 func test_map_routes_to_active_boss_gate_and_names_the_quest() -> void:
 	var saved := Quests.states.duplicate()
 	Quests.states.clear()
