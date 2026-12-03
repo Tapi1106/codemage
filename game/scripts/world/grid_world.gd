@@ -24,6 +24,7 @@ const GROUND := {
 	"c": ["cobble", "#7c7468"], "s": ["plaza", "#7f7a92"], "_": ["sand", "#c9aa78"], "p": ["planks", "#9c6a46"],
 	"~": ["water", "#2f6fae"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
 }
+var ground_tint := Color.WHITE
 const OBJECTS := {
 	"H": "house_thatch", "J": "house_shingle", "V": "tavern", "F": "smithy", "O": "well", "M": "market_stall",
 	"|": "fence", "u": "barrel", "x": "crate", "C": "cart", "n": "bench", "l": "lantern_post", "y": "haystack",
@@ -31,20 +32,23 @@ const OBJECTS := {
 	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "\uE16B": "gate_open", "\uE183": "waystone", "K": "keep",
 	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
 	"Z": "sarcophagus", "o": "waystone", "\uE196": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
+	"\uE197": "city_arcade",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
+	"\uE197": "c",
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
 	"\uE16A": "~", "\uE16B": "=", "\uE172": "c", "\uE173": "~", "\uE175": "~", "\uE178": "~", "\uE176": ".", "\uE177": ".", "\uE174": ".", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
-	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196"]
+	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
 	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
-	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2)}
+	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2),
+	"city_arcade": Vector2(2.94, 1.28)}
 const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded", "\uE167": "guarded", "\uE168": "guarded"}
 const HUNT_SIGNS := {"\uE164": 0, "\uE165": 1, "\uE166": 2}
 const BROKEN_THINGS := {"\uE172": "bell", "\uE173": "bridge", "\uE174": "guard_golem"}   ## D-149
@@ -62,7 +66,7 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	# Region 3 (Smyčkové hory)
 	"?": "npc_monk|sage", "<": "npc_smith|miner", ">": "npc_villager|shepherd", ";": "npc_knight|builder", ":": "npc_guard|pass_guard",
 	# Region 4 (Město Funkcí)
-	"-": "npc_teacher|librarian", "/": "npc_monk|scribe", "[": "npc_baker|alchemist", "\\": "npc_guard|messenger", "`": "npc_smith|architect",
+	"-": "npc_teacher|librarian", "/": "npc_monk|scribe", "[": "npc_baker|alchemist", "\\": "npc_messenger|messenger", "`": "npc_smith|architect",
 	# Region 5 (Bažina Polí)
 	"á": "npc_elder|witch", "é": "npc_villager|fisher", "í": "npc_merchant|trader", "ó": "npc_guard|ferryman", "ú": "npc_teacher|runesmith",
 	# Region 6 (Propast Ukazatelů)
@@ -259,7 +263,7 @@ func _build_ground() -> void:
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				tools[kind] = st
-			var col := Color(info[1])
+			var col := Color(info[1]) * ground_tint
 			var jitter := rnd.randf_range(-0.012, 0.012)
 			col = Color(col.r + jitter, col.g + jitter, col.b + jitter * 0.5)
 			if g == "*":

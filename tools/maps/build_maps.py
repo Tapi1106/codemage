@@ -894,7 +894,7 @@ def council_hall() -> None:
 
 SCALE = 3.2                                       # strana × 3,2 → plocha ≈ 10×
 WALKABLE_GROUND = ".,*=csd_pm"
-BLOCKING_CH = set("]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!")
+BLOCKING_CH = set("]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!\ue197")
 
 BIOMES = {
     # půda (vzory podle šumu), stromy/rostliny, kameny, voda, nepřátelé, hustota stromů
@@ -1338,8 +1338,77 @@ def travel_layout(name: str, compact: bool = False) -> dict:
             for z in range(62, 65):
                 if g.get(x, z) in ".,=d":
                     g.set(x, z, "c")
+    arrivals = {}
+    for target, (px, pz) in zip(targets, portal_spots):
+        if target.startswith("boss_"):
+            continue
+        inward = 1 if px < g.w / 2 else -1
+        # Use the road inside the map only if the whole approach can be walked.
+        for distance in (3, 4, 2):
+            if g.get(px + distance * inward, pz) in "=csBp" and all(
+                g.get(px + i * inward, pz) in "=csBp$%^&¤"
+                for i in range(1, distance)
+            ):
+                arrivals[target] = [px + distance * inward, pz]
+                break
+    paint_settlement(g, name, start)
+    if name == "city":
+        for x, z in ((14, 21), (26, 21), (14, 32), (26, 32)):
+            if all(g.get(x + dx, z) in "cs" for dx in (-1, 0, 1)):
+                g.set(x - 1, z, "h")
+                g.set(x, z, "\ue197")
+                g.set(x + 1, z, "h")
+    elif name == "mountains":
+        for z in range(start[1] - 4, start[1] + 4, 2):
+            for x in range(start[0] - 8, start[0] + 9):
+                if g.get(x, z) == "R" and g.get(x, z + 1) in "cs":
+                    g.set(x, z, "w")
     g.save(source)
-    return {"gates": approaches, "stone": stone_spawn}
+    return {"gates": approaches, "arrivals": arrivals, "stone": stone_spawn}
+
+
+def paint_settlement(g, name, start):
+    """Lay out distinct streets and courtyards without moving gameplay objects."""
+    profiles = {
+        "village": (6, 4, "c", "=", "cross"),
+        "forest": (4, 7, "d", "=", "cross"),
+        "mountains": (9, 6, "s", "c", "terraces"),
+        "city": (10, 7, "s", "c", "court"),
+        "swamp": (5, 6, "p", "=", "cross"),
+        "abyss": (6, 4, "s", "c", "cross"),
+        "citadel": (8, 6, "s", "c", "court"),
+        "tower": (4, 7, "s", "c", "cross"),
+        "core": (5, 4, "s", "c", "court"),
+        "compiler_gate": (11, 6, "c", "s", "workshops"),
+        "headers_city": (8, 5, "c", "s", "court"),
+        "warehouses": (9, 4, "p", "c", "workshops"),
+        "memory_forge": (7, 5, "s", "c", "workshops"),
+        "court": (9, 7, "s", "c", "court"),
+        "tool_workshop": (7, 4, "p", "s", "workshops"),
+        "academy": (6, 7, "c", "s", "court"),
+        "council_hall": (7, 5, "s", "c", "court"),
+    }
+    width, depth, base, trim, shape = profiles[name]
+    cx, cz = start
+    for z in range(-depth, depth + 1):
+        for x in range(-width, width + 1):
+            if g.get(cx + x, cz + z) not in ".,=*c_sd":
+                continue
+            if shape == "court":
+                tile = trim if abs(x) == width or abs(z) == depth or abs(x) == width // 2 else base
+            elif shape == "terraces":
+                if abs(x - z // 2) > width - abs(z) // 2:
+                    continue
+                tile = trim if (z + depth) % 4 == 0 or abs(x - z // 2) <= 1 else base
+            elif shape == "workshops":
+                if abs(z) > 1 and (x + width) % 6 >= 4:
+                    continue
+                tile = trim if abs(z) <= 1 or abs(z) == depth else base
+            elif abs(x) <= 1 or abs(z) <= 1:
+                tile = base if x == 0 or z == 0 else trim
+            else:
+                continue
+            g.set(cx + x, cz + z, tile)
 
 
 def expand_all() -> None:

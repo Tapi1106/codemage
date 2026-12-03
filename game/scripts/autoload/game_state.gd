@@ -41,6 +41,7 @@ var pending_chest_loot: Dictionary = {}  ## scéna → nezvednuté odměny
 var region_scene := "res://scenes/main/village.tscn"
 var region := 1
 var pending_spawn = null          ## pozice hráče po načtení / přechodu
+var pending_gate_arrival := false
 var _region_change_pending := false
 var pending_stats: Dictionary = {}
 var current_slot := 0
@@ -377,22 +378,24 @@ func load_game(slot: int) -> bool:
 
 
 ## Přechod mezi regiony (s krátkým zatmavením řeší scéna hry).
-func change_region(scene: String, spawn = null, save_on_arrival := false) -> void:
+func change_region(scene: String, spawn = null, save_on_arrival := false, gate_arrival := false) -> void:
 	if _region_change_pending:
 		return
 	_region_change_pending = true
-	_change_region.call_deferred(scene, spawn, save_on_arrival)
+	_change_region.call_deferred(scene, spawn, save_on_arrival, gate_arrival)
 
 
-func _change_region(scene: String, spawn: Variant, save_on_arrival: bool) -> void:
+func _change_region(scene: String, spawn: Variant, save_on_arrival: bool, gate_arrival: bool) -> void:
 	var tree := get_tree()
 	var previous_spawn: Variant = pending_spawn
 	pending_spawn = spawn
+	pending_gate_arrival = gate_arrival
 	tree.paused = false
 	Engine.time_scale = 1.0
 	var error := tree.change_scene_to_file(scene)
 	if error != OK:
 		pending_spawn = previous_spawn
+		pending_gate_arrival = false
 		_region_change_pending = false
 		push_error("Nelze načíst scénu %s: %s" % [scene, error_string(error)])
 		return

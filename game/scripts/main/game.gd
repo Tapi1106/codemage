@@ -96,6 +96,8 @@ func _ready() -> void:
 
 	world = GridWorld.new()
 	world.name = "Grid"
+	if map_path.get_file() in ["compiler_gate.txt", "memory_forge.txt"]:
+		world.ground_tint = Color("#b5a69c")
 	world.torch_energy = torch_energy if torch_energy > 0.0 else (0.9 if sun_energy >= 0.8 else 2.6)
 	var village_before_trial := map_path == "res://data/maps/village.txt" and not Quests.check("quest_done:r1_boss")
 	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
@@ -106,6 +108,8 @@ func _ready() -> void:
 	player = Player.new()
 	player.name = "Player"
 	var requested: Vector3 = GameState.pending_spawn if GameState.pending_spawn != null else world.player_start
+	var gate_arrival := GameState.pending_gate_arrival
+	GameState.pending_gate_arrival = false
 	player.position = world.safe_spawn(requested) + Vector3(0, 0.05, 0)
 	_entry_spawn = player.position
 	root3d.add_child(player)
@@ -120,9 +124,9 @@ func _ready() -> void:
 	camera.target = player
 	root3d.add_child(camera)
 	camera.current = true
-	var entrance := RegionTravel.entrance_direction(scene_file_path, world, player.position)
+	var entrance := RegionTravel.entrance_direction(world, player.position) if gate_arrival else Vector3.ZERO
 	camera.face_inward(entrance)
-	camera.snap_to_target()
+	camera.snap_to_target(entrance * 1.5)
 	player.set_camera(camera)
 	player.world = world
 	Audio.play_music(music)
@@ -204,7 +208,8 @@ func _ready() -> void:
 		var p := Portal.new()
 		p.position = world.portals[i]
 		p.target_scene = cfg.get("scene", "")
-		p.target_spawn = RegionTravel.arrival(p.target_scene, scene_file_path, cfg.get("spawn", Vector3.ZERO))
+		p.region_gate = scene_file_path.get_file().get_basename() in RegionTravel.MAPS and p.target_scene.get_file().get_basename() in RegionTravel.MAPS
+		p.target_spawn = RegionTravel.arrival(p.target_scene, scene_file_path, cfg.get("spawn", Vector3.ZERO), p.region_gate)
 		p.requires = cfg.get("requires", "")
 		p.label = RegionTravel.label_for(p.target_scene)
 		p.trial_portal = p.target_scene.get_file().begins_with("boss_")
@@ -351,7 +356,7 @@ func _ready() -> void:
 func _light_forest_route() -> void:
 	if Settings.graphics_quality == Settings.Graphics.PERFORMANCE:
 		return
-	for entry in [[Vector3(94.5, 2.4, 58.2), Color("#ffd199")], [Vector3(114.5, 2.6, 62.4), Color("#d6efc5")]]:
+	for entry in [[Vector3(8.5, 2.4, 42.5), Color("#ffc18a")], [Vector3(94.5, 2.4, 58.2), Color("#ffd199")], [Vector3(114.5, 2.6, 62.4), Color("#ffc083")]]:
 		var light := OmniLight3D.new()
 		light.position = entry[0]
 		light.light_color = entry[1]
@@ -364,10 +369,18 @@ func _place_entrance_landmark() -> void:
 	var model := RegionTravel.entrance_landmark(scene_file_path)
 	if model.is_empty():
 		return
-	var entries := world.portals.filter(func(point): return point != null and point.x < 8.0)
-	var gate: Vector3 = entries[0] if not entries.is_empty() else world.player_start
+	var entries := world.portals.filter(func(point): return point != null and (point.x < 8.0 or point.x > world.map_size.x - 8.0))
+	if entries.is_empty():
+		entries = [world.player_start]
+	for gate: Vector3 in entries:
+		_place_gate_landmark(model, gate)
+
+
+func _place_gate_landmark(model: String, gate: Vector3) -> void:
 	var cell := Vector2i(floori(gate.x), floori(gate.z))
-	for offset: Vector2i in [Vector2i(1, -3), Vector2i(1, 3), Vector2i(2, -2), Vector2i(2, 2), Vector2i(2, -4), Vector2i(2, 4), Vector2i(3, -3), Vector2i(3, 3), Vector2i(-1, -3), Vector2i(-1, 3), Vector2i(-2, -2), Vector2i(-2, 2)]:
+	var inward := 1 if gate.x < world.map_size.x * 0.5 else -1
+	for offset: Vector2i in [Vector2i(4, 3), Vector2i(4, -3), Vector2i(3, 3), Vector2i(3, -3), Vector2i(2, 2), Vector2i(2, -2), Vector2i(1, 3), Vector2i(1, -3)]:
+		offset *= Vector2i(inward, inward)
 		var site := cell + offset
 		if world.cell_char(site.x, site.y) not in [".", ",", "d", "m", "_", "s"]:
 			continue
@@ -377,7 +390,7 @@ func _place_entrance_landmark() -> void:
 		var landmark := Visual.model(model)
 		landmark.name = "EntranceLandmark"
 		if model in ["city_arcade", "forge_chimney", "mountain_cairn"]:
-			landmark.rotation_degrees.y = -90.0
+			landmark.rotation_degrees.y = -90.0 * inward
 		landmark.position = point
 		root3d.add_child(landmark)
 		break

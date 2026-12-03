@@ -1090,3 +1090,10 @@ Hotové runy otevřou porovnání krátkého příkladu s uloženým kouzlem na 
 U západního vstupu do lesa, hlídky a zkušební runy nahradila část vysokých stromů nízká vegetace. Runa má kamenný prostor pro animaci. Polohy dosavadních lesních questů zůstaly zachované a generátor je reprodukuje. Venkovní mapy mají za hranicí nehratelnou krajinu bez kolizí a navigace. Les, skalnaté regiony, bažina a města používají různé profily scenérie. Nové vstupní modely odlišují městskou arkádu, horskou mohylu a komín Kovárny. Věže, hradby a brány mají výraznější patu a rámy.
 
 Pergamen zachovává ozdobný rám a tlumí kresbu pod textem. Strom dovedností má širší uzly s ikonami. V aréně je zřetelný směr střely, dosah hacku a okraj nebezpečného pruhu při nabíjení. Výzva používá přemapovanou klávesu.
+
+## D-180 – Příchod branou, osady a podloubí · přijato · rozhodnuto bez Daniela – ke kontrole
+- Dokončení rozpracované práce ChatGPT (převzal Claude). Při průchodu branou mezi regiony se hráč objeví na cestě uvnitř mapy, 2–4 políčka od brány (`travel.json` → `arrivals`), a kamera se otočí a předsadí do nové oblasti (`GameState.pending_gate_arrival`, `FollowCamera.snap_to_target(lead)`). Při načtení uložené hry se kamera neotáčí.
+- Orientační model stojí u vstupů na obou okrajích mapy. Brány do arén se za regionální bránu nepočítají.
+- `build_maps.py` přidal úpravu osad (`paint_settlement`), podloubí ve Městě Funkcí (nový znak U+E197 `city_arcade`, blokuje průchod) a zídky v horách. Brána Překladače a Kovárna Paměti mají tlumenější odstín země (`GridWorld.ground_tint`). Upraveno osvětlení lesa a Brány Překladače. Nová postava posla (`npc_messenger`) ve Městě Funkcí. Nový tvar domů, kovárny a krčmy.
+- Kvůli změněné mapě Jádra se znovu vygenerovaly pozice 14 terénních questů v Jádru (`field_quests.py`). Ostatní regiony se nezměnily.
+

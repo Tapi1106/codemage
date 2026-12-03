@@ -50,6 +50,13 @@ func test_travel_chain_runs_across_regions_and_reaches_each_obelisk() -> void:
 		for destination in data.gates:
 			var point: Array = data.gates[destination]
 			assert_true(seen.has(Vector2i(point[0], point[1])), map_name + ": route to " + destination)
+			if destination in route.MAPS:
+				var arrival: Vector2i = Vector2i.ZERO
+				var coordinates: Array = data.arrivals.get(destination, [])
+				if coordinates.size() == 2:
+					arrival = Vector2i(coordinates[0], coordinates[1])
+				assert_true(seen.has(arrival), map_name + ": inward arrival from " + destination)
+				assert_ne(arrival, Vector2i(point[0], point[1]), map_name + ": arrival must clear the gate")
 		if i > 0 and i + 1 < route.MAPS.size():
 			var west: Array = data.gates[route.MAPS[i - 1]]
 			var east: Array = data.gates[route.MAPS[i + 1]]

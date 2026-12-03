@@ -22,6 +22,10 @@ Pozice jsou pod tlačítkem Uložené hry. Každá karta ukazuje region, úrove�
 
 V 17 hlavních regionech je 340 terénních questů, 20 na každé mapě od 8 zadavatelů (D-173, původně 102 v D-172). Druhy: průzkum, zásilka, lov, střežená bedna a oprava kouzla u překážky. Konce řetězců a bedny dávají předměty. Úkoly vedou k průzkumu, zásilkám, střeženým truhlám se zámky a opravám překážek. Zadavatelé jsou i mimo osady. Stav questů, padlé stráže a odvalené překážky se ukládají do standardních dat uložené hry. Městské hradby mají souvislý obvod s průchozími branami a modely prostředí používají povrchy z atlasu textur.
 
+## Brány a osady (D-180)
+
+Brána mezi regiony postaví hráče na cestu uvnitř mapy a kamera se otočí do oblasti. Vstupy mají orientační modely na obou okrajích, Město Funkcí podloubí a posla.
+
 ## Grafická čitelnost (D-179)
 
 Lesní ukázková trasa má čitelnější příchod, hlídku a mýtinu pro zkoušku. Venkovní hranice mají nehratelnou scenérii v dálce. Vybrané vstupy rozlišují vlastní stavby a siluety. Pergamen je klidnější, uzly dovedností čitelnější a projektily i jejich nebezpečná plocha mají jasnější bojové signály.

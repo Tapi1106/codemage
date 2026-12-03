@@ -1,10 +1,10 @@
 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRkYRYRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
-R~~~~~~~~~~~~~IstssssssstsI~~~~~~~~~~~~~__......__,,ccccccc,,,,_,,,,k,Yccc,,,,,,,,,,,cccc__ccc,,_____r___________$__,,,,,,,,,,RR
+R~~~~~~~~~~~~~IctcccsccctcI~~~~~~~~~~~~~__......__,,ccccccc,,,,_,,,,k,Yccc,,,,,,,,,,,cccc__ccc,,_____r___________$__,,,,,,,,,,RR
 R~~~~~~~~~~~~~ssssss@sssss~~~~~~~~~~~~~__R....___,,cccccc,,,,___,,,Y,kY,,,,,,,,,,,,cccccc_ccc,,__k________________,,,,,,,,,,,RR
-R~~~~~~~~~~~~~ssssrssssssWs~~~~~~~~~~~~~,,_______,,ccccccc,,,_____,,,RY,,,,,,,,,,,,,ccccRc_ccc,,__kY_______________,,,,,,,,,,,RR
-R~~~~~~~~~~~~~ssssssssěssss~~~~~~~~~~~~~,,,,,,,,,,cccccccc,,,______,Yk,Yk,,,,,,,cccccccccccccc,,_Y_k______________,,,,,,,,,cccRR
-R~~~~~~~~~~~~~sssssssssssss~~~~~~~~~~~~~ccccccccccccRcccc,,,________kkk,k,,,,,cccccccccccccccc,,__Yk_____________,,r,,,,,,ccccRR
-R~ssstrssssssssssssspssssss~~~~~~~~~~~~~cccccccRccccccccc,,,________YkY,kYY,,cccckYckccccccccc,,YYYk_____________,,,,,,,,cccccRR
+R~~~~~~~~~~~~~ccccrcsccccWc~~~~~~~~~~~~~,,_______,,ccccccc,,,_____,,,RY,,,,,,,,,,,,,ccccRc_ccc,,__kY_______________,,,,,,,,,,,RR
+R~~~~~~~~~~~~~ssssscscěssss~~~~~~~~~~~~~,,,,,,,,,,cccccccc,,,______,Yk,Yk,,,,,,,cccccccccccccc,,_Y_k______________,,,,,,,,,cccRR
+R~~~~~~~~~~~~~ssssscscsssss~~~~~~~~~~~~~ccccccccccccRcccc,,,________kkk,k,,,,,cccccccccccccccc,,__Yk_____________,,r,,,,,,ccccRR
+R~ssstrsssssssssssscpcsssss~~~~~~~~~~~~~cccccccRccccccccc,,,________YkY,kYY,,cccckYckccccccccc,,YYYk_____________,,,,,,,,cccccRR
 R~IssssssssssI~~~~~~p~~~~~ssWsXsstssss~~__________cccccc,,,___...____kY,,,Yk,cccYYkYkYYccccccc,RYkY.k___________,,,,,,,,ccccc_RR
 R~sssssssssess~~~~~~p~~~~~sssssssssssI~~__________cXcccc,,,___..*____YYk,Y*,,cccccYkkccccccccc,,Y_kk.__X________,,,,,,,,cccc__RR
 R~sssssšsssssp~~~~~~p~~~~~ssssssssssss~~___________ccccc,,,___....____,*,,,,,XccccccRYcccccccc,,___Y.___________,,,,,R,,cccc__RR

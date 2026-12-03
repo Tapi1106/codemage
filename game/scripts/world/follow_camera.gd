@@ -74,10 +74,10 @@ func face_inward(direction: Vector3) -> void:
 	_target_yaw = yaw_degrees
 
 
-func snap_to_target() -> void:
+func snap_to_target(lead := Vector3.ZERO) -> void:
 	if target:
-		_focus = target.global_position
-	_update_transform(1.0)
+		_focus = target.global_position + lead
+	_update_transform(1.0 if lead.is_zero_approx() else 0.0)
 
 
 func _update_transform(delta: float) -> void:

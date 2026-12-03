@@ -40,6 +40,7 @@ class Look:
     beard: str | None = None    # barva vousů (starší NPC)
     boots: str = "umber"
     weapon: str = "staff"       # staff | sword | spear | axe | hammer | book | none
+    uniform: str = ""
     eyes: str = "normal"        # normal | sockets (kostlivec) | glow
     ears: bool = False          # špičaté uši (skřet)
     cuffs: str | None = None
@@ -298,6 +299,20 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
             _rect(d, cx - 1, sh + 1, cx, 32 + b, look.trim)
             _rect(d, cx - 2, 33 + b, cx + 1, 34 + b, "yellow")      # přezka
 
+    if look.uniform == "cloak":
+        _poly(d, [(cx - 6, sh), (cx + 4, sh), (cx - 3, hem + 2),
+                  (cx - 13 + pose.sway, hem)], "wine")
+        _poly(d, [(cx - 6, sh), (cx - 3, sh), (cx - 10 + pose.sway, hem)], "red")
+    elif look.uniform == "apron" and direction != "up":
+        _poly(d, [(cx - 3, sh + 1), (cx + 4, sh + 1), (cx + 6, hem + 1),
+                  (cx - 6, hem + 1)], "bark")
+        _rect(d, cx - 3, sh + 8, cx + 3, sh + 11, "tan")
+    elif look.uniform == "satchel":
+        _poly(d, [(cx - 6, sh), (cx - 3, sh), (cx + 9, sh + 8), (cx + 6, sh + 10)], "bark")
+        _rect(d, cx + 4, sh + 7, cx + 13, sh + 14, "umber")
+        _rect(d, cx + 5, sh + 7, cx + 13, sh + 10, "tan")
+        _rect(d, cx + 8, sh + 10, cx + 9, sh + 11, "gold")
+
     if look.armor_rank >= 2:
         metal = "gold" if look.armor_rank >= 4 else "ash"
         gleam = "cream" if look.armor_rank >= 4 else "mist"
@@ -492,7 +507,7 @@ LOOKS: dict[str, Look] = {
     # NPC
     "npc_elder": Look(robe="slate", robe_light="dusk", robe_shade="night", hat="hood", hat_color="moss",
                       hat_shade="forest", beard="mist", hair="mist", gem="lime"),
-    "npc_smith": Look(robe="clay", robe_light="rust", robe_shade="umber", trim="ash", hat="none", weapon="hammer",
+    "npc_smith": Look(robe="clay", robe_light="rust", robe_shade="umber", trim="ash", hat="none", weapon="hammer", uniform="apron",
                       skin="tan", skin_shade="rust", hair="black", beard="black"),
     "npc_villager": Look(robe="moss", robe_light="leaf", robe_shade="forest", trim="tan", hat="none", weapon="none",
                          hair="gold"),
@@ -502,8 +517,10 @@ LOOKS: dict[str, Look] = {
                      hat_shade="umber", weapon="book", hair="umber"),
     "npc_knight": Look(robe="ash", robe_light="mist", robe_shade="dusk", trim="brick", hat="helmet", hat_color="brick",
                        weapon="sword", boots="dusk"),
-    "npc_guard": Look(robe="denim", robe_light="sky", robe_shade="navy", trim="gold", hat="kettle", weapon="spear",
+    "npc_guard": Look(robe="denim", robe_light="sky", robe_shade="navy", trim="gold", hat="kettle", weapon="spear", uniform="cloak",
                       boots="dusk", beard="bark"),
+    "npc_messenger": Look(robe="moss", robe_light="leaf", robe_shade="forest", trim="tan", hat="cap",
+                          hat_color="sky", hat_shade="denim", weapon="none", uniform="satchel", hair="umber"),
     "npc_baker": Look(robe="cream", robe_light="white", robe_shade="tan", trim="clay", hat="chef", weapon="none",
                       hair="umber", skin="peach"),
     "npc_teacher": Look(robe="night", robe_light="dusk", robe_shade="black", trim="gold", hat="wizard",

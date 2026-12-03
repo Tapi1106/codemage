@@ -360,3 +360,5 @@
 
 - D-179: lesní ukázková trasa, vzdálená krajina bez kolizí, výraznější opevnění a tři regionální modely.
 - Ztlumený pergamen, větší uzly dovedností s ikonami, kontextový bojový HUD, šipka střely a obrys nabíjeného útoku. V běžící hře ověřena lesní zkouška, okraje a vstupy, mapa, dovednosti a bojová výzva.
+- 2026-12-03 D-180 (Claude, dokončení po ChatGPT): převzata neuložená práce ChatGPT (42 souborů: brány, osady, podloubí, posel, osvětlení). Generátor map vyrobí stejné mapy jako uložená data. Pozice terénních questů v Jádru přegenerovány podle nové mapy. Generátory postav a modelů dávají v kontejneru Clauda bajtově jiné PNG/GLB (jiná verze knihoven), proto zůstaly soubory od ChatGPT. Úplný GUT na Linuxu 393/393. Snímky příchodu do Města Funkcí, Brány Překladače a Lesa.
+

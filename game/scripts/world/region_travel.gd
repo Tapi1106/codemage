@@ -17,9 +17,12 @@ static func _layout(id: String) -> Dictionary:
 	return _data.get(id, {})
 
 
-static func arrival(target: String, origin: String, fallback: Vector3) -> Vector3:
-	var gates: Dictionary = _layout(target.get_file().get_basename()).get("gates", {})
+static func arrival(target: String, origin: String, fallback: Vector3, inset := false) -> Vector3:
+	var layout := _layout(target.get_file().get_basename())
+	var gates: Dictionary = layout.get("gates", {})
 	var cell: Array = gates.get(origin.get_file().get_basename(), [])
+	if inset:
+		cell = layout.get("arrivals", {}).get(origin.get_file().get_basename(), cell)
 	return fallback if cell.is_empty() else Vector3(float(cell[0]) + 0.5, 0, float(cell[1]) + 0.5)
 
 
@@ -36,11 +39,9 @@ static func label_for(scene: String) -> String:
 	return "" if index < 0 else LearningProgress.region_name(index + 1)
 
 
-static func entrance_direction(scene: String, world: GridWorld, player_pos: Vector3) -> Vector3:
-	if entrance_landmark(scene).is_empty() or player_pos.x > 8.0:
-		return Vector3.ZERO
-	var width := float(world.map_size.x)
-	return Vector3(width * 0.5 - player_pos.x, 0.0, 0.0)
+static func entrance_direction(world: GridWorld, player_pos: Vector3) -> Vector3:
+	var inward := 1.0 if player_pos.x < float(world.map_size.x) * 0.5 else -1.0
+	return Vector3(inward, 0.0, inward * 0.27).normalized()
 
 
 static func entrance_landmark(scene: String) -> String:

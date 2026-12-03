@@ -105,7 +105,7 @@ class Mesh:
         yaw = math.degrees(math.atan2(dx, dz))
         return self.merge(part, offset=a, rot_x=tilt, rot_y=yaw)
 
-    def gable_roof(self, w, d, y, rise, color, overhang=0.25, thickness=0.18, steps=0) -> "Mesh":
+    def gable_roof(self, w, d, y, rise, color, overhang=0.25, thickness=0.18, steps=0, tiles=0) -> "Mesh":
         """Sedlová střecha (hřeben podél osy X). steps > 0 = šindele/došky ve vrstvách."""
         hw, hd = w / 2 + overhang, d / 2 + overhang
         dark = tuple(c * 0.78 for c in color)
@@ -119,10 +119,14 @@ class Mesh:
                 if steps and i % 2:
                     col = tuple(c * 0.92 for c in col)
                 drop = thickness if steps else 0.0
-                if sign > 0:
-                    self.quad((-hw, y0 - drop, z0), (hw, y0 - drop, z0), (hw, y1, z1), (-hw, y1, z1), col)
-                else:
-                    self.quad((hw, y0 - drop, z0), (-hw, y0 - drop, z0), (-hw, y1, z1), (hw, y1, z1), col)
+                edges = [-hw] + [-hw + 2 * hw * (j + 0.5 * (i % 2)) / tiles
+                                  for j in range(1, tiles)] + [hw]
+                for j, (left, right) in enumerate(zip(edges, edges[1:])):
+                    shade = (0.82, 0.96, 1.0, 0.91)[(j * 3 + i) % 4] if tiles else 1.0
+                    tile_color = tuple(c * shade for c in col)
+                    face = [(left, y0 - drop, z0), (right, y0 - drop, z0),
+                            (right, y1, z1), (left, y1, z1)]
+                    self.quad(*(face if sign > 0 else face[::-1]), tile_color)
                 if drop and i + 1 < n:
                     lip = [(-hw, y1 - drop, z1), (hw, y1 - drop, z1), (hw, y1, z1), (-hw, y1, z1)]
                     self.quad(*(lip if sign > 0 else lip[::-1]), dark)
@@ -414,16 +418,23 @@ def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2
     m.box(win_x - 0.32, 1.0, hd, 0.16, 0.42, 0.06, hexc("#3b6b4f"))
     m.box(win_x + 0.32, 1.0, hd, 0.16, 0.42, 0.06, hexc("#3b6b4f"))
     # střecha
-    rise = 1.1
+    rise = {"thatch": 0.92, "tile": 1.37}.get(roof, 1.16)
     if roof == "thatch":
         m.gable_roof(w, d, y1, rise, THATCH, overhang=0.35, thickness=0.22, steps=3)
+    elif roof == "tile":
+        m.gable_roof(w, d, y1, rise, hexc("#b85438"), overhang=0.25, thickness=0.07, steps=8, tiles=10)
+        m.box(-0.45, y1 + rise * 0.34, d * 0.31, 0.59, 0.60, 0.48, PLASTER)
+        m.box(-0.45, y1 + rise * 0.50, d * 0.31 + 0.25, 0.29, 0.24, 0.035, TIMBER)
+        dormer = Mesh()
+        dormer.gable_roof(0.58, 0.48, 0, 0.24, hexc("#843e32"), overhang=0.07)
+        m.merge(dormer, offset=(-0.45, y1 + rise * 0.34 + 0.60, d * 0.31))
     else:
         m.gable_roof(w, d, y1, rise, rnd.choice([SHINGLE, SLATE]), overhang=0.25, thickness=0.12, steps=6)
     _gable_ends(m, w, d, y1, rise, PLASTER)
-    m.beam((0, y1, d / 2 + 0.02), (0, y1 + rise - 0.05, d / 2 + 0.02), 0.08, TIMBER) if False else None
     # komín
     cx = rnd.choice([-w / 3, w / 3])
     m.box(cx, y1 + 0.2, -d / 4, 0.35, rise + 0.3, 0.35, CASTLE, top=hexc("#3a3352"))
+    m.box(cx, y1 + rise + 0.42, -d / 4, 0.45, 0.12, 0.45, CASTLE_TOP, top=hexc("#3a3352"))
     return m
 
 
@@ -449,7 +460,8 @@ def smithy() -> Mesh:
     m.gable_roof(2.8, 2.4, 2.1, 0.8, SLATE, overhang=0.2, thickness=0.1, steps=4)
     m.box(-0.7, 0.12, -0.6, 1.2, 0.9, 0.9, CASTLE, top=CASTLE_TOP)
     m.box(-0.7, 1.02, -0.6, 0.8, 0.06, 0.6, hexc("#ff7a2e"), top=hexc("#ffb14e"))
-    m.box(-0.7, 1.0, -0.95, 0.5, 1.6, 0.4, CASTLE)                    # komín výhně
+    m.box(-0.7, 1.0, -0.95, 0.5, 2.48, 0.4, CASTLE)
+    m.box(-0.7, 3.43, -0.95, 0.66, 0.17, 0.57, CASTLE_TOP, top=WOOD_DARK)
     m.box(0.6, 0.12, 0.3, 0.35, 0.45, 0.3, hexc("#5e3b27"))           # špalek
     m.box(0.6, 0.57, 0.3, 0.6, 0.14, 0.24, IRON, top=hexc("#5d5d6e"))  # kovadlina
     m.box(0.95, 0.57, 0.3, 0.2, 0.08, 0.12, IRON)
@@ -865,7 +877,7 @@ def build_all() -> list[str]:
         models[f"autumn_tree_{i}"] = autumn_tree(20 + i)
     models.update({
         "house_thatch_0": timber_house(41, "thatch"), "house_thatch_1": timber_house(42, "thatch", w=2.4, d=2.4),
-        "house_shingle_0": timber_house(43, "shingle"), "house_shingle_1": timber_house(44, "shingle", w=2.8, h=1.9),
+        "house_shingle_0": timber_house(43, "shingle"), "house_shingle_1": timber_house(44, "tile", w=2.8, h=1.9),
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
         "city_arcade": city_arcade(), "mountain_cairn": mountain_cairn(), "forge_chimney": forge_chimney(),

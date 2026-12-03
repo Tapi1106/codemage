@@ -8,6 +8,7 @@ extends Node3D
 @export var locked_text_cs := "Brána je zavřená. Stařešina ti řekne, kdy je čas."
 var label := ""
 var trial_portal := false
+var region_gate := false
 
 
 func _ready() -> void:
@@ -39,4 +40,4 @@ func interact(game: Node) -> void:
 		game.hud.log_message(message if not label.is_empty() else locked_text_cs, "warning")
 		return
 	Tutorial.on_leave()
-	GameState.change_region(target_scene, target_spawn, true)
+	GameState.change_region(target_scene, target_spawn, true, region_gate)
