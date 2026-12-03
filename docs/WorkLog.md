@@ -311,3 +311,4 @@
 
 - D-149–D-157 (Claude): výuka srozumitelněji a zábavněji – minilekce před novým pojmem (25 lekcí), 1. nápověda se zvýrazněným řádkem, lehčí 1. region se zlatými okénky a opakovacím úkolem, scénky výsledků v 1.–2. regionu, lidské rady a nabídka krokování po neúspěchu, odznaky, kódový souboj, opakování ×2 na nástěnce, Kniha mých kouzel. Nový test test_teaching.gd.
 - D-158 (Claude): skok na mezerníku, přeskočení kouzel bosse a výpadů nestvůr, nápověda v HUD a příručce, test_jump.gd.
+- D-159 (Claude): oprava mixování – reakce bez uzlu, příklad bez wait(), hláška první reakce. Rebase D-143–D-158 na práci ChatGPT (0.1.17–0.1.19): znaky map přečíslované na U+E172–E178, protože U+E16B teď znamená otevřenou bránu.

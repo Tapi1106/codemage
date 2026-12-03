@@ -103,8 +103,8 @@ func refresh() -> void:
 func _show_intro() -> void:
 	var cs := Loc.language == "cs"
 	var lines: Array = ["[b]%s[/b]" % ("Mixování elementů (reakce)" if cs else "Element mixing (reactions)")]
-	lines.append(("Zasáhni nepřítele jedním elementem a do %d s jiným – vznikne reakce. Odemkne ji uzel „Mixování elementů“ v Alchymii." if cs else
-		"Hit an enemy with one element and within %d s with another – a reaction happens. Unlock it with “Element mixing” in Alchemy.") % int(Skills.MARK_SECONDS))
+	lines.append(("Zasáhni nepřítele jedním elementem a do %d s jiným – vznikne reakce. Funguje od začátku; uzel „Zesílené mixování“ v Alchymii ji zesílí." if cs else
+		"Hit an enemy with one element and within %d s with another – a reaction happens. It works from the start; “Stronger mixing” in Alchemy makes it stronger.") % int(Skills.MARK_SECONDS))
 	var parts: Array = []
 	for r in Skills.reaction_list():
 		parts.append("%s+%s = [b]%s[/b]" % [Skills.element_name(Skills.element_index(r.pair[0])), Skills.element_name(Skills.element_index(r.pair[1])), Skills.txt(r.name)])

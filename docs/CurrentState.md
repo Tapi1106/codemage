@@ -233,3 +233,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-143–D-148:** porouchané věci (zvon, most, golem) jako dobrovolné lekce, runa nabíjení a dokonalý úskok, zvuk a tvar každé reakce, noc se světluškou a prozrazujícím světlem, ochoz se starým návodem k Hydře, prsten na přesný zásah. Další krok: Daniel vyzkouší nové lekce a noc v Bažině.
 - **D-149–D-157:** minilekce před novým pojmem, nápověda „kde hledat“, lehčí 1. region se zlatými okénky, scénky výsledků, rady po neúspěchu s krokováním, odznaky, kódový souboj, opakování ×2, Kniha mých kouzel. Další krok: Daniel projde 1. region a řekne, jestli je tempo a vysvětlení dobré.
 - **D-158:** skok (mezerník) – přeskočí kouzla bosse i výpady nestvůr.
+- **D-159:** mixování elementů funguje od začátku (dřív ho zamykal uzel ve Stromu dovedností), příručka má příklad bez wait().

@@ -1011,3 +1011,8 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 - Na přání Daniela: mezerník = skok (akce `jump`, jde přemapovat). Výška ≈ 1,3 m, ve vzduchu ≈ 0,7 s, skočit jde jen ze země; při odrazu a dopadu se postavička zmáčkne, při dopadu zvíří prach.
 - Kouzla bosse letí nízko nad zemí (0,6 m); když je hráč ve vzduchu výš než 0,45 m, proletí pod ním („Přeskočeno!“, výsledek `jumped`) – platí i pro nabitý útok. Výpad nestvůry ve chvíli úderu skákajícího hráče mine. Zdi a voda mají kolize vysoké 2 m, takže je skokem nejde obejít.
 - Rozhodnuto bez Daniela – ke kontrole: výška a délka skoku, to, že skok přeskočí i nabitý útok.
+
+## D-159 – Mixování elementů funguje od začátku · přijato
+- Hlášení Daniela: mixování nefunguje. Příčiny: (1) reakce vyžadovaly uzel „Mixování elementů“ (úroveň 3, 2 body), o kterém hráč nevěděl; (2) příklad v příručce používal `wait(0.3)`, které je ve fázi 1 za svitkem („Svitek ještě nemáš“).
+- Oprava: reakce fungují od začátku (hráč začíná s Ohněm a Ledem). Uzel v Alchymii se jmenuje „Zesílené mixování“ a reakce zesílí o 20 %. Příklad v příručce = dvě střely v jednom kouzle bez `wait` (nebo dvě kouzla ve slotech rychle po sobě). Při první reakci hra vysvětlí, co se stalo.
+- Test: kouzlo se dvěma střelami (Led, Oheň) ve fázi 1 opravdu spustí reakci.

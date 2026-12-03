@@ -447,7 +447,13 @@ func take_hit(amount: int, element: int, source: Node, secondary := false) -> in
 	if not secondary and from_player and mark_time > 0.0 and mark_element >= 0 and mark_element != element:
 		reaction = Skills.reaction(mark_element, element)
 	if not reaction.is_empty():
-		mult *= float(reaction.mult) * float(Skills.param("alchemy_master", "mult", 1.0))
+		mult *= float(reaction.mult) * float(Skills.param("alchemy_master", "mult", 1.0)) * float(Skills.param("alchemy_mix", "mult", 1.0))
+		if not GameState.flags.has("first_reaction"):
+			GameState.flags.append("first_reaction")
+			var g := get_tree().current_scene
+			if g and g.get("hud"):
+				g.hud.log_message(("První reakce: %s! Zasáhl jsi cíl jedním elementem a do 4 s jiným. Zkus i jiné dvojice (Strom dovedností N ukáže všechny)." if Loc.language == "cs"
+					else "First reaction: %s! You hit a target with one element and another within 4 s. Try other pairs (Skill tree N lists them all).") % Skills.txt(reaction.name), "print")
 	var dmg := maxi(1, int(round(amount * mult))) if amount > 0 else 0
 	Audio.play_sfx("hit", -3.0, 1.2 if mult > 1.0 else (0.85 if mult < 1.0 else 1.0))
 	_apply_element_status(element, secondary)

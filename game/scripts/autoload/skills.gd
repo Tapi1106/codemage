@@ -177,7 +177,8 @@ func grant_scroll(kind: String) -> String:
 # ---------------------------------------------------------------- reakce
 
 func reaction(a: int, b: int) -> Dictionary:
-	if a == b or not has("alchemy_mix"):
+	# D-159: reakce fungují od začátku (hráč začíná s Ohněm a Ledem); uzel Zesílené mixování je jen zesílí
+	if a == b or a < 0 or b < 0:
 		return {}
 	var pair := [element_id(a), element_id(b)]
 	pair.sort()

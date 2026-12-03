@@ -1342,17 +1342,19 @@
    "id": "alchemy_mix",
    "branch": "alchemy",
    "name": {
-    "cs": "Mixování elementů",
-    "en": "Element mixing"
+    "cs": "Zesílené mixování",
+    "en": "Stronger mixing"
    },
    "desc": {
-    "cs": "Odemkne reakce: zasáhni cíl jedním elementem a do 4 s jiným (např. oheň + led = Pára).",
-    "en": "Unlocks reactions: hit a target with one element and within 4 s with another (e.g. fire + ice = Steam)."
+    "cs": "Reakce (zásah jedním elementem a do 4 s jiným, třeba oheň + led = Pára) fungují od začátku – tenhle uzel je zesílí o 20 %.",
+    "en": "Reactions (hit with one element and within 4 s with another, e.g. fire + ice = Steam) work from the start – this node makes them 20 % stronger."
    },
    "cost": 2,
    "requires": [],
    "level": 3,
-   "params": {}
+   "params": {
+    "mult": 1.2
+   }
   },
   {
    "id": "alchemy_master",

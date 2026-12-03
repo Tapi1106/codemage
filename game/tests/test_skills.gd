@@ -76,10 +76,8 @@ func test_known_elements_survive_save_and_load() -> void:
 	assert_eq(int(snap.bonus_skill_points), 2)
 
 
-func test_reactions_need_alchemy_and_multiply_damage() -> void:
-	assert_true(Skills.reaction(1, 2).is_empty(), "bez Mixování elementů žádná reakce")
-	GameState.level = 3
-	assert_true(Skills.learn("alchemy_mix"))
+func test_reactions_work_from_start() -> void:
+	assert_false(Skills.reaction(1, 2).is_empty(), "D-159: reakce fungují i bez uzlu v Alchymii")
 	var steam := Skills.reaction(2, 1)
 	assert_eq(steam.get("id", ""), "steam", "oheň + led = pára (pořadí nehraje roli)")
 	assert_true(Skills.reaction(1, 1).is_empty())
@@ -158,3 +156,25 @@ func test_skill_tree_window_and_npc_names() -> void:
 		if l and l.text != "":
 			named += 1
 	assert_gt(named, 0, "NPC mají jmenovky nad hlavou")
+
+
+func test_two_shots_in_one_spell_make_a_reaction() -> void:
+	GameState.reset()
+	var game: Node = GameScene.instantiate()
+	add_child_autofree(game)
+	await wait_physics_frames(3)
+	var p: Player = game.player
+	var e: Enemy = game.enemies[0]
+	e.set_physics_process(false)
+	e.max_hp = 500
+	e.hp = 500
+	p.mouse_look = false
+	p.facing = "down"
+	p.global_position = e.global_position - p.facing_vector() * 3.0
+	await wait_physics_frames(2)
+	GameState.set_spell(0, "Pára", "void cast(Mage& me, World& world) {\n    me.shoot(Element::Ice, me.facing(), 5);\n    me.shoot(Element::Fire, me.facing(), 5);\n}\n")
+	assert_true(GameState.grimoire[0].ok, str(GameState.grimoire[0].diagnostics))
+	var r: Dictionary = p.caster.cast_slot(0)
+	assert_true(r.ok, str(r))
+	await wait_seconds(1.5)
+	assert_true(GameState.flags.has("first_reaction"), "dvě střely v jednom kouzle (led, pak oheň) = Pára")

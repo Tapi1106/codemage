@@ -291,9 +291,9 @@
       {
         "heading_cs": "Mixování elementů",
         "heading_en": "Mixing elements",
-        "text_cs": "Uzel Mixování elementů ve větvi Alchymie zapne reakce: zasáhni nepřítele jedním elementem a do 4 sekund jiným. Oheň + Led = Pára, Oheň + Blesk = Plazma, Led + Blesk = Supravodič a dalších třináct. Reakce násobí poškození a mohou vybuchnout, zapálit zem nebo omráčit. Každá reakce má vlastní zvuk a tvar efektu, takže ji poznáš i v chumlu.",
-        "text_en": "The Element mixing node in the Alchemy branch enables reactions: hit an enemy with one element and with another within 4 seconds. Fire + Ice = Steam, Fire + Lightning = Plasma, Ice + Lightning = Superconduct and thirteen more. Reactions multiply damage and can explode, ignite the ground or stun. Each reaction has its own sound and effect shape, so you can tell it apart even in a crowd.",
-        "code": "me.shoot(Element::Ice, me.facing(), 8);\nwait(0.3);\nme.shoot(Element::Fire, me.facing(), 8);"
+        "text_cs": "Reakce fungují od začátku. Zasáhni nepřítele jedním elementem a do 4 sekund jiným – třeba Ledem a pak Ohněm vznikne Pára. Nejjednodušší je dát do jednoho kouzla dvě střely za sebou, jako v příkladu. Nebo měj Led ve slotu 1, Oheň ve slotu 2 a sešli je rychle po sobě. Oheň + Blesk = Plazma, Led + Blesk = Supravodič a dalších třináct, všechny uvidíš ve Stromu dovedností (N). Reakce násobí poškození a mohou vybuchnout, zapálit zem nebo omráčit; každá má vlastní zvuk a tvar efektu. Uzel Zesílené mixování v Alchymii je zesílí o 20 %.",
+        "text_en": "Reactions work from the start. Hit an enemy with one element and within 4 seconds with another – Ice then Fire makes Steam. The easiest way is two shots in one spell, as in the example. Or keep Ice in slot 1 and Fire in slot 2 and cast them quickly one after the other. Fire + Lightning = Plasma, Ice + Lightning = Superconduct and thirteen more, all listed in the Skill tree (N). Reactions multiply damage and can explode, ignite the ground or stun; each has its own sound and effect shape. The Stronger mixing node in Alchemy makes them 20 % stronger.",
+        "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"
       },
       {
         "heading_cs": "Slabiny a plošný zásah",
