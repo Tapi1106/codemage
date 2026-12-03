@@ -7,10 +7,26 @@ var view: _TreeView
 var _detail: RichTextLabel
 var _summary: Label
 var _scroll: ScrollContainer
+var progress_view: RichTextLabel   ## D-168: záložka Postup
+var _tab_tree: Button
+var _tab_progress: Button
 
 
 func _init() -> void:
 	super("Strom Znalostí" if Loc.language == "cs" else "Tree of Knowledge", "book", Vector2(1780, 960))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 10)
+	body.add_child(tabs)
+	_tab_tree = Button.new()
+	_tab_tree.text = "Strom pojmů" if Loc.language == "cs" else "Concept tree"
+	_tab_progress = Button.new()
+	_tab_progress.text = "Postup a co umím" if Loc.language == "cs" else "Progress and what I know"
+	for b in [_tab_tree, _tab_progress]:
+		b.toggle_mode = true
+		b.add_theme_font_size_override("font_size", 24)
+		tabs.add_child(b)
+	_tab_tree.pressed.connect(show_progress.bind(false))
+	_tab_progress.pressed.connect(show_progress.bind(true))
 	_summary = label("", 22)
 	_summary.add_theme_color_override("font_color", UiTheme.ACCENT)
 	body.add_child(_summary)
@@ -28,6 +44,18 @@ func _init() -> void:
 	_detail.add_theme_color_override("default_color", UiTheme.TEXT)
 	_detail.add_theme_font_size_override("normal_font_size", 21)
 	body.add_child(_detail)
+	progress_view = RichTextLabel.new()
+	progress_view.bbcode_enabled = true
+	progress_view.scroll_active = true
+	progress_view.selection_enabled = true
+	progress_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	progress_view.add_theme_color_override("default_color", UiTheme.TEXT)
+	progress_view.add_theme_font_size_override("normal_font_size", 22)
+	progress_view.add_theme_font_size_override("bold_font_size", 22)
+	progress_view.add_theme_font_size_override("mono_font_size", 20)
+	progress_view.visible = false
+	body.add_child(progress_view)
+	_mark_tab()
 
 
 func _on_open() -> void:
@@ -39,7 +67,25 @@ func refresh() -> void:
 	var n := Knowledge.counts()
 	_summary.text = "Zvládnuto %d · seznámen %d · neznámých %d z %d pojmů   ·   titul „Arcimág C++“: %s" % [
 		n.mastered, n.familiar, n.unknown, Knowledge.concepts.size(), "ZÍSKÁN" if Knowledge.archmage() else "celý strom zvládnutý"]
+	if progress_view.visible:
+		progress_view.text = LearningProgress.bbcode()
 	_detail.text = "[color=#c2b89a]Klikni na uzel. Zvládnutý pojem = aspoň %d úlohy s ním bez nápovědy 3. úrovně. Nástěnka ve vesnici nabízí opakování.[/color]" % Knowledge.mastery_quests
+
+
+## Přepne mezi stromem pojmů a podrobným postupem (co smíš v kódu, co je zamčené, regiony).
+func show_progress(on: bool) -> void:
+	progress_view.visible = on
+	_scroll.visible = not on
+	_detail.visible = not on
+	if on:
+		progress_view.text = LearningProgress.bbcode()
+		progress_view.scroll_to_line(0)
+	_mark_tab()
+
+
+func _mark_tab() -> void:
+	_tab_tree.set_pressed_no_signal(not progress_view.visible)
+	_tab_progress.set_pressed_no_signal(progress_view.visible)
 
 
 func _show(id: String) -> void:

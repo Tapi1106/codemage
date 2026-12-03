@@ -1028,3 +1028,8 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 - Pauza zvýrazní otevřenou sekci (Nastavení / Ovládání). Nastavení na širokém displeji začíná nahoře, takže tlačítko Pokračovat zůstane vidět.
 - Tlačítka kláves jsou širší (250 px), aby se vešel celý název, například „Mezerník“.
 
+## D-168 – Postup učení, úplná příručka a volba obtížnosti · přijato · rozhodnuto bez Daniela – ke kontrole
+- Strom Znalostí má záložku „Postup a co umím“ (`LearningProgress`). Ukazuje fáze jazyka 1–8 jako Odemčeno/Zamčeno, region, kde se věc učí, jestli tam hráč už byl, a bosse, který ji odemkne. Pod tím je každý ze 17 regionů: hotové úkoly, každý pojem se stavem, rozpracované úkoly, boss, co chce znát a co odemkne. Postup je ve Stromu Znalostí, protože tam hráč už pojmy po regionech hledá.
+- Příručka má nové kapitoly Ovládání, Úkoly a učení, Svět a průzkum a Pokročilé a 2. dějství. Postup a Kouzlení mají nové oddíly (fáze jazyka, regiony a bossové, typy kouzel, sloty, hůlky, svitky API, ceny akcí, hackování). Text se rozrostl z asi 25 000 na 54 000 znaků. Úplnost hlídá test podle dat hry: regiony, události prstenů, vzácnosti, obtížnosti, typy kouzel, vstupní funkce výbavy, svitky API a klávesy všech akcí. Příklady kódu v příručce se musí přeložit.
+- Tři režimy obtížnosti existovaly, ale nešly zvolit. Nastavení má teď řádek Obtížnost s popisem režimu v tooltipu.
+

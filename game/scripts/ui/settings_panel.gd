@@ -29,6 +29,7 @@ func _ready() -> void:
 	hack.selected = {2.0: 0, 1.0: 1, 0.5: 2, 0.0: 3}.get(Settings.hack_time, 1)
 	hack.item_selected.connect(func(i): Settings.hack_time = [2.0, 1.0, 0.5, 0.0][i]; _apply())
 	_row("ui.hack_time", hack)
+	_difficulty_row()
 	_font_size("ui.font_size", "editor_font_size")
 	_font_size("ui.grimoire_font_size", "grimoire_font_size")
 	_font_size("ui.dialogue_font_size", "dialogue_font_size")
@@ -42,6 +43,31 @@ func _ready() -> void:
 	_check("ui.colorblind_syntax", Settings.colorblind_syntax, func(v): Settings.colorblind_syntax = v)
 	_check("ui.contrast", Settings.high_contrast, func(v): Settings.high_contrast = v)
 	_compiler_row()
+
+
+## Obtížnost (data/balance/difficulty.json): Učeň / Kouzelník / Arcimág, s popisem v tooltipu.
+func _difficulty_row() -> void:
+	var pick := OptionButton.new()
+	pick.name = "difficulty"
+	var order: Array = Balance.difficulty.order
+	for i in order.size():
+		var m: Dictionary = Balance.difficulty.modes[order[i]]
+		pick.add_item(Tutorial.txt(m.name))
+		pick.set_item_tooltip(i, Tutorial.txt(m.desc))
+	pick.select(maxi(0, order.find(Settings.difficulty)))
+	pick.tooltip_text = Tutorial.txt(Settings.mode().get("desc", ""))
+	pick.item_selected.connect(func(i: int):
+		Settings.difficulty = order[i]
+		pick.tooltip_text = Tutorial.txt(Settings.mode().get("desc", ""))
+		_apply())
+	var l := Label.new()
+	l.text = "Obtížnost" if Loc.language == "cs" else "Difficulty"
+	l.custom_minimum_size = Vector2(320, 0)
+	var h := HBoxContainer.new()
+	h.add_child(l)
+	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(pick)
+	add_child(h)
 
 
 func _font_size(label_key: String, setting: String) -> void:
