@@ -145,6 +145,27 @@ func test_skill_tree_window_and_npc_names() -> void:
 	game.skill_tree_ui.open()
 	assert_true(game.skill_tree_ui.visible)
 	assert_true(game.skill_tree_ui.buttons.has("fire_heat"))
+	var graph = game.skill_tree_ui._graph
+	await wait_process_frames(2)
+	assert_eq(graph.buttons.size(), Skills.data.nodes.size())
+	assert_lt(graph._positions["unlock_lightning"].x, graph._positions["lightning_arc"].x)
+	var point: Vector2 = graph.size / 2.0
+	var world_point: Vector2 = (point - graph._canvas.position) / graph._scale()
+	graph.zoom_at(2.0, point)
+	assert_almost_eq((point - graph._canvas.position) / graph._scale(), world_point, Vector2.ONE)
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_RIGHT
+	down.pressed = true
+	graph._gui_input(down)
+	var drag := InputEventMouseMotion.new()
+	drag.relative = Vector2(-60, -40)
+	graph._gui_input(drag)
+	assert_ne(graph._pan, Vector2.ZERO)
+	down.pressed = false
+	graph._gui_input(down)
+	graph.reset_zoom()
+	assert_eq(graph._pan, Vector2.ZERO)
+	assert_eq(graph._zoom, 1.0)
 	assert_true(game.skill_tree_ui.learn("fire_heat"))
 	assert_true(Skills.has("fire_heat"))
 	game.skill_tree_ui.close()

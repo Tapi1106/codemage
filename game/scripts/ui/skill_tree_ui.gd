@@ -5,7 +5,9 @@ extends GameWindow
 
 var _points: Label
 var _elements: HBoxContainer
-var _columns: HBoxContainer
+const SkillGraph = preload("res://scripts/ui/skill_graph.gd")
+
+var _graph: Control
 var _detail: RichTextLabel
 var _learn: Button
 var _selected := ""
@@ -14,36 +16,66 @@ var buttons: Dictionary = {}     ## id uzlu → Button (testy)
 
 func _init() -> void:
 	super("Strom dovedností" if Loc.language == "cs" else "Skill tree", "book", Vector2(1780, 980))
+	var toolbar := HBoxContainer.new()
+	body.add_child(toolbar)
 	_points = label("", 24)
+	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_points.add_theme_color_override("font_color", UiTheme.ACCENT)
-	body.add_child(_points)
+	toolbar.add_child(_points)
+	_graph = SkillGraph.new()
+	for caption in ["-", "+", "1×"]:
+		var zoom := Button.new()
+		zoom.text = caption
+		zoom.pressed.connect(_zoom.bind(caption))
+		toolbar.add_child(zoom)
 	_elements = HBoxContainer.new()
 	_elements.add_theme_constant_override("separation", 10)
 	body.add_child(_elements)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	body.add_child(scroll)
-	_columns = HBoxContainer.new()
-	_columns.add_theme_constant_override("separation", 12)
-	scroll.add_child(_columns)
+	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_graph.custom_minimum_size.y = 300
+	_graph.chosen.connect(select)
+	body.add_child(_graph)
+	var help := label("Kolečko přiblíží · pravým nebo prostředním tlačítkem posuneš" if Loc.language == "cs" else
+		"Wheel to zoom · drag with right or middle mouse button", 20)
+	body.add_child(help)
 	var bottom := HBoxContainer.new()
 	body.add_child(bottom)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
 	_detail.fit_content = false
 	_detail.scroll_active = true
-	_detail.custom_minimum_size = Vector2(0, 250)
+	_detail.custom_minimum_size = Vector2(0, 170)
 	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	_detail.add_theme_color_override("default_color", ink())
 	_detail.add_theme_font_size_override("normal_font_size", 21)
 	bottom.add_child(_detail)
 	_learn = Button.new()
-	_learn.custom_minimum_size = Vector2(300, 64)
+	_learn.custom_minimum_size = Vector2(230, 64)
+	_learn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_learn.pressed.connect(func(): learn(_selected))
 	bottom.add_child(_learn)
 	Skills.changed.connect(func(): if visible: refresh())
+
+
+func _ready() -> void:
+	super()
+	resized.connect(_fit)
+	_fit()
+
+
+func _fit() -> void:
+	var room := (get_viewport_rect().size - Vector2(36, 36)).max(Vector2.ONE)
+	var factor := minf(1.0, minf(room.x / win_size.x, room.y / win_size.y))
+	panel.pivot_offset = win_size / 2.0
+	panel.scale = Vector2.ONE * factor
+
+
+func _zoom(caption: String) -> void:
+	if caption == "1×":
+		_graph.reset_zoom()
+	else:
+		_graph.zoom_at(1.25 if caption == "+" else 0.8, _graph.size / 2.0)
 
 
 func _on_open() -> void:
@@ -52,8 +84,8 @@ func _on_open() -> void:
 
 func refresh() -> void:
 	var cs := Loc.language == "cs"
-	_points.text = ("Body k utracení: %d   (celkem %d · 2 za každou úroveň, další ze Svitků vědění)   ·   barevné = koupené, šedé = ještě ne" if cs else
-		"Points to spend: %d   (total %d · 2 per level, more from scrolls of wisdom)   ·   coloured = bought, grey = not yet") % [Skills.free_points(), Skills.total_points()]
+	_points.text = ("Body k utracení: %d   ·   ★ naučeno   + dostupné   · zamčeno" if cs else
+		"Points to spend: %d   ·   ★ learned   + available   · locked") % Skills.free_points()
 	_points.add_theme_font_size_override("font_size", 28 if Skills.free_points() > 0 else 24)
 	for c in _elements.get_children():
 		c.queue_free()
@@ -67,38 +99,9 @@ func refresh() -> void:
 		chip.add_theme_color_override("font_color", Color(str(e.color)) if known else Color(0.45, 0.42, 0.5))
 		chip.add_theme_font_size_override("font_size", 22)
 		_elements.add_child(chip)
-	for c in _columns.get_children():
-		c.queue_free()
-	buttons.clear()
-	for b in Skills.data.branches:
-		var col := VBoxContainer.new()
-		col.custom_minimum_size = Vector2(230, 0)
-		col.add_theme_constant_override("separation", 6)
-		var head := Label.new()
-		head.text = Skills.txt(b.name)
-		head.tooltip_text = Skills.txt(b.desc)
-		head.mouse_filter = Control.MOUSE_FILTER_STOP
-		head.add_theme_color_override("font_color", Color(str(b.color)))
-		head.add_theme_font_size_override("font_size", 24)
-		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col.add_child(head)
-		for n in Skills.data.nodes:
-			if n.branch != b.id:
-				continue
-			var btn := Button.new()
-			var learned: bool = Skills.has(n.id) or (n.branch == "gate" and str(n.params.element) in GameState.known_elements)
-			var why: String = Skills.blocked_reason(n.id)
-			btn.text = ("★ %s" % Skills.txt(n.name)) if learned else ("%s %s  (%d)" % ["+" if why == "" else "·", Skills.txt(n.name), int(n.cost)])
-			btn.custom_minimum_size = Vector2(230, 46)
-			btn.clip_text = true
-			## D-169: koupené uzly mají barvu větve, ostatní jsou šedé (dostupné o něco světlejší)
-			btn.modulate = Color(str(b.color)).lerp(Color.WHITE, 0.35) if learned else (Color(0.72, 0.7, 0.76) if why == "" else Color(0.42, 0.4, 0.46))
-			btn.tooltip_text = Skills.txt(n.desc)
-			btn.pressed.connect(select.bind(n.id))
-			buttons[n.id] = btn
-			col.add_child(btn)
-		_columns.add_child(col)
+	buttons = _graph.buttons
 	if _selected == "":
+		_graph.refresh(_selected)
 		_show_intro()
 	else:
 		select(_selected)
@@ -120,6 +123,7 @@ func _show_intro() -> void:
 
 func select(id: String) -> void:
 	_selected = id
+	_graph.refresh(id)
 	var cs := Loc.language == "cs"
 	var n: Dictionary = Skills.by_id[id]
 	var why: String = Skills.blocked_reason(id)
@@ -133,11 +137,11 @@ func select(id: String) -> void:
 		lines.append("[color=%s]Element::%s – %s[/color]" % [e.color, e.enum, Skills.txt(e.effect)])
 	var learned: bool = Skills.has(id) or (n.branch == "gate" and str(n.params.element) in GameState.known_elements)
 	if learned:
-		lines.append("[color=#3f7a2a][b]%s[/b][/color]" % ("Koupeno – už to funguje." if cs else "Bought – it already works."))
+		lines.append("[color=#a0dc8b][b]%s[/b][/color]" % ("Koupeno – už to funguje." if cs else "Bought – it already works."))
 	elif why != "":
-		lines.append("[color=#8a3a2a]%s[/color]" % why)
+		lines.append("[color=#ef9c87]%s[/color]" % why)
 	else:
-		lines.append("[color=#865217][b]%s[/b][/color]" % (("Můžeš koupit za %d %s." if cs else "You can buy it for %d point(s).") % [int(n.cost), _points_word(int(n.cost))]))
+		lines.append("[color=#efbd73][b]%s[/b][/color]" % (("Můžeš koupit za %d %s." if cs else "You can buy it for %d point(s).") % [int(n.cost), _points_word(int(n.cost))]))
 	if n.has("use"):
 		lines.append("[b]%s[/b] %s" % ["Jak to použít:" if cs else "How to use it:", Skills.txt(n.use)])
 	if str(n.get("code", "")) != "":

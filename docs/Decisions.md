@@ -1039,3 +1039,6 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 - Hlášky `scroll_locked` a `feature_locked.*` říkají konkrétně, co hráč ještě neumí, ve které fázi a regionu se to naučí, jestli tam už byl a kterého bosse musí porazit (`EditorHelp._locked`, `LearningProgress.unlock_text`). Změna je jen v GDScriptu, knihovnu cpplite nebylo potřeba přestavět.
 - Strom dovedností: nekoupené uzly jsou šedé, koupené mají barvu větve a ★. Uzel, který jde hned koupit, má +. Výrazně je vidět počet bodů k utracení. U každého ze 43 uzlů je „Jak to použít“ s příkladem kódu (`tools/data/skills_content.py`, USAGE). Tlačítko se jmenuje Koupit / Koupeno.
 
+
+## D-170 – Mapy dovedností a učebního postupu
+Dovednosti kreslí hrany podle požadavků v datech. Přehled učebního postupu propojuje 17 regionů a pod mapou zobrazuje stav úkolů, pojmů, bosse a jazyka pro vybraný region. Obě mapy používají společné přibližování kolem kurzoru a posun pravým nebo prostředním tlačítkem.

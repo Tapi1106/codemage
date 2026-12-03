@@ -20,7 +20,7 @@ func _initialize() -> void:
 	v.knowledge_tree.show_progress(true)
 	await create_timer(0.4).timeout
 	await _shot(out_dir + "/progress_top.png")
-	v.knowledge_tree.progress_view.scroll_to_line(40)
+	v.knowledge_tree._show_region(3)
 	await create_timer(0.3).timeout
 	await _shot(out_dir + "/progress_regions.png")
 	quit()

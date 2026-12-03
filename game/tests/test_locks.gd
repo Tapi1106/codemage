@@ -81,19 +81,20 @@ func test_every_skill_node_explains_usage_and_example_compiles() -> void:
 		assert_true(bool(r.ok), "%s: %s" % [n.id, str(r.diagnostics)])
 
 
-func test_skill_tree_greys_unbought_and_shows_usage() -> void:
+func test_skill_tree_greys_locked_nodes_and_shows_usage() -> void:
 	GameState.level = 5
 	var ui := SkillTreeUI.new()
 	add_child_autofree(ui)
 	ui.open()
-	var bought: Button = ui.buttons["fire_heat"]
-	assert_lt(bought.modulate.s, 0.15, "nekoupený uzel je šedý")
+	var locked: Button = ui.buttons["fire_inferno"]
+	assert_lt(locked.get_theme_color("font_color").s, 0.15, "zamčený uzel je šedý")
 	ui.select("fire_heat")
 	assert_string_contains(ui._detail.get_parsed_text(), "Jak to použít")
 	assert_string_contains(ui._detail.get_parsed_text(), "Element::Fire")
 	assert_string_contains(ui._learn.text, "Koupit")
 	assert_true(ui.learn("fire_heat"))
-	assert_gt(ui.buttons["fire_heat"].modulate.s, 0.15, "koupený uzel má barvu větve")
+	var bought: Button = ui.buttons["fire_heat"]
+	assert_gt(bought.get_theme_color("font_color").s, 0.15, "koupený uzel má barvu větve")
 	ui.select("fire_heat")
 	assert_string_contains(ui._detail.get_parsed_text(), "Koupeno")
 	assert_true(ui._learn.disabled)

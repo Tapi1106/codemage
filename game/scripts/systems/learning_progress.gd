@@ -170,7 +170,7 @@ static func region_rows() -> Array:
 
 
 ## Podrobný text záložky Postup (BBCode).
-static func bbcode() -> String:
+static func bbcode(only_region := 0) -> String:
 	var cs := _cs()
 	var ok := "#8fd16a"
 	var lock := "#d9826a"
@@ -183,6 +183,8 @@ static func bbcode() -> String:
 		"Kouzla, úkoly i předměty běží v jazyce, který jsi už poznal. Když použiješ něco zamčeného (třeba if dřív, než projdeš Les Podmínek), kód se nespustí a editor napíše, kde se to naučíš. Teď máš fázi jazyka %d z 8." if cs else
 		"Spells, quests and items run in the part of the language you already know. Locked features stop the code and the editor tells you where to learn them. Language phase %d of 8.") % phase])
 	for row in language_rows():
+		if only_region > 0 and row.region != only_region:
+			continue
 		var tag := ("[color=%s][b]Odemčeno[/b][/color]" if cs else "[color=%s][b]Unlocked[/b][/color]") % ok if row.unlocked \
 			else ("[color=%s][b]Zamčeno[/b][/color]" if cs else "[color=%s][b]Locked[/b][/color]") % lock
 		lines.append("")
@@ -191,14 +193,15 @@ static func bbcode() -> String:
 		if row.unlocked:
 			lines.append("    [code]%s[/code]" % str(row.example).replace("\n", "  "))
 	var act2_open := GameState.region >= 10 or Quests.state("r9_boss") == "done"
-	lines.append("")
-	lines.append("%s  [b]%s[/b] – %s" % [
+	if only_region == 0 or only_region >= 9:
+		lines.append("")
+		lines.append("%s  [b]%s[/b] – %s" % [
 		(("[color=%s][b]Odemčeno[/b][/color]" if cs else "[color=%s][b]Unlocked[/b][/color]") % ok) if act2_open
 			else (("[color=%s][b]Zamčeno[/b][/color]" if cs else "[color=%s][b]Locked[/b][/color]") % lock),
 		"2. dějství" if cs else "Act 2",
 		"skutečný kompilátor C++ (g++ / clang / MSVC), celé C++20, více souborů, cin a main()" if cs
 			else "a real C++ compiler (g++ / clang / MSVC), full C++20, multiple files, cin and main()"])
-	lines.append("    [color=%s]%s[/color]" % [dim, (
+		lines.append("    [color=%s]%s[/color]" % [dim, (
 		"Začíná v Bráně Překladače po porážce Jádra (Region 9)." if cs else "Starts at the Compiler Gate after defeating the Core (Region 9).")])
 
 	lines.append("")
@@ -209,6 +212,8 @@ static func bbcode() -> String:
 	var names := {"unknown": "neznámý" if cs else "unknown", "familiar": "seznámen" if cs else "familiar", "mastered": "zvládnutý ★" if cs else "mastered ★"}
 	var colors := {"unknown": dim, "familiar": gold, "mastered": ok}
 	for r in region_rows():
+		if only_region > 0 and r.region != only_region:
+			continue
 		var state := ""
 		match r.status:
 			"here": state = "[color=%s]%s[/color]" % [gold, "tady jsi teď" if cs else "you are here"]

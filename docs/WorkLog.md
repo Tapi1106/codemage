@@ -318,3 +318,5 @@
 - 2026-12-03 D-168 (Claude): záložka Postup ve Stromu Znalostí (`scripts/systems/learning_progress.gd`), rozšířená příručka (`tools/data/guide_content.py`, 11 kapitol) a volba obtížnosti v Nastavení. Test-first: nový `test_progress.gd` (7 testů) a 4 nové testy úplnosti v `test_guide_book.gd`. Opraven test příručky, který hledal Výbavu na pevném indexu. Úplný GUT na Linuxu 361/361. Snímky: `game/tools/progress_shots.gd`, `guide_shots.gd`.
 - 2026-12-03 D-169 (Claude): kapitola Programování výbavy v příručce, hlášky o zamčeném elementu, svitku a části jazyka s místem odemknutí, návody a příklady ke 43 uzlům Stromu dovedností, šedé nekoupené uzly. Nový `test_locks.gd` (7 testů). Příklady výbavy se v testu příručky překládají i s `Mage.recoverMana`. Testy nastavují fázi výslovně, protože `GameState.reset()` fázi nevrací. Znaky ◆ ◇ ○ herní písmo neumí, nahrazeny ★ a +. Úplný GUT na Linuxu 368/368.
 
+
+- D-170 převedl dovednosti a postup do grafu. Přibližování, posun a výběr regionu ověřeny v běžící hře. Cílené testy 24/24.

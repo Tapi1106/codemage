@@ -8,6 +8,11 @@ var _detail: RichTextLabel
 var _summary: Label
 var _scroll: ScrollContainer
 var progress_view: RichTextLabel   ## D-168: záložka Postup
+const ProgressGraph = preload("res://scripts/ui/progress_graph.gd")
+var _progress_panel: VBoxContainer
+var _progress_graph: Control
+var _progress_zoom: HBoxContainer
+var _selected_region := 0
 var _tab_tree: Button
 var _tab_progress: Button
 
@@ -27,6 +32,16 @@ func _init() -> void:
 		tabs.add_child(b)
 	_tab_tree.pressed.connect(show_progress.bind(false))
 	_tab_progress.pressed.connect(show_progress.bind(true))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.add_child(spacer)
+	_progress_zoom = HBoxContainer.new()
+	tabs.add_child(_progress_zoom)
+	for caption in ["-", "+", "1×"]:
+		var zoom := Button.new()
+		zoom.text = caption
+		zoom.pressed.connect(_zoom_progress.bind(caption))
+		_progress_zoom.add_child(zoom)
 	_summary = label("", 22)
 	_summary.add_theme_color_override("font_color", UiTheme.ACCENT)
 	body.add_child(_summary)
@@ -44,18 +59,57 @@ func _init() -> void:
 	_detail.add_theme_color_override("default_color", UiTheme.TEXT)
 	_detail.add_theme_font_size_override("normal_font_size", 21)
 	body.add_child(_detail)
+	_progress_panel = VBoxContainer.new()
+	_progress_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(_progress_panel)
+	_progress_graph = ProgressGraph.new()
+	_progress_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_progress_graph.custom_minimum_size.y = 290
+	_progress_graph.chosen.connect(func(id: String): _show_region(int(id)))
+	_progress_panel.add_child(_progress_graph)
+	_progress_panel.add_child(label("Klikni na region · kolečko přiblíží · pravým nebo prostředním tlačítkem posuneš" if Loc.language == "cs" else
+		"Pick a region · wheel to zoom · drag with right or middle mouse button", 20))
 	progress_view = RichTextLabel.new()
 	progress_view.bbcode_enabled = true
 	progress_view.scroll_active = true
 	progress_view.selection_enabled = true
-	progress_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	progress_view.custom_minimum_size.y = 230
 	progress_view.add_theme_color_override("default_color", UiTheme.TEXT)
 	progress_view.add_theme_font_size_override("normal_font_size", 22)
 	progress_view.add_theme_font_size_override("bold_font_size", 22)
 	progress_view.add_theme_font_size_override("mono_font_size", 20)
-	progress_view.visible = false
-	body.add_child(progress_view)
+	_progress_panel.add_child(progress_view)
+	progress_view.hide()
+	_progress_panel.hide()
+	_progress_zoom.hide()
 	_mark_tab()
+
+
+func _ready() -> void:
+	super()
+	resized.connect(_fit)
+	_fit()
+
+
+func _fit() -> void:
+	var room := (get_viewport_rect().size - Vector2(36, 36)).max(Vector2.ONE)
+	var factor := minf(1.0, minf(room.x / win_size.x, room.y / win_size.y))
+	panel.pivot_offset = win_size / 2.0
+	panel.scale = Vector2.ONE * factor
+
+
+func _zoom_progress(caption: String) -> void:
+	if caption == "1×":
+		_progress_graph.reset_zoom()
+	else:
+		_progress_graph.zoom_at(1.25 if caption == "+" else 0.8, _progress_graph.size / 2.0)
+
+
+func _show_region(region: int) -> void:
+	_selected_region = region
+	_progress_graph.refresh(LearningProgress.region_rows(), str(region))
+	progress_view.text = LearningProgress.bbcode(region)
+	progress_view.scroll_to_line(0)
 
 
 func _on_open() -> void:
@@ -68,18 +122,19 @@ func refresh() -> void:
 	_summary.text = "Zvládnuto %d · seznámen %d · neznámých %d z %d pojmů   ·   titul „Arcimág C++“: %s" % [
 		n.mastered, n.familiar, n.unknown, Knowledge.concepts.size(), "ZÍSKÁN" if Knowledge.archmage() else "celý strom zvládnutý"]
 	if progress_view.visible:
-		progress_view.text = LearningProgress.bbcode()
+		_show_region(_selected_region)
 	_detail.text = "[color=#c2b89a]Klikni na uzel. Zvládnutý pojem = aspoň %d úlohy s ním bez nápovědy 3. úrovně. Nástěnka ve vesnici nabízí opakování.[/color]" % Knowledge.mastery_quests
 
 
 ## Přepne mezi stromem pojmů a podrobným postupem (co smíš v kódu, co je zamčené, regiony).
 func show_progress(on: bool) -> void:
+	_progress_panel.visible = on
+	_progress_zoom.visible = on
 	progress_view.visible = on
 	_scroll.visible = not on
 	_detail.visible = not on
 	if on:
-		progress_view.text = LearningProgress.bbcode()
-		progress_view.scroll_to_line(0)
+		_show_region(_selected_region if _selected_region > 0 else clampi(GameState.region, 1, LearningProgress.REGION_COUNT))
 	_mark_tab()
 
 

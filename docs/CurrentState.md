@@ -238,3 +238,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-167:** velikosti písma 12–80 px (19 voleb), pauza zvýrazní otevřenou sekci, celé názvy kláves. Na notebook se dostane až s dalším vydáním (0.1.20).
 - **D-168:** Strom Znalostí (K) má záložku Postup a co umím: co smí hráč psát a co je zamčené, kde se to naučí a podrobný přehled 17 regionů. Příručka má 11 kapitol a pokrývá všechny systémy hry. V Nastavení jde zvolit obtížnost.
 - **D-169:** příručka vysvětluje programování výbavy (proměnné, typy, funkce me, manu z prstenu, příklady). Editor u zamčeného elementu, svitku nebo části jazyka napíše, že to hráč ještě neumí a kde to odemkne. Strom dovedností má šedé nekoupené uzly a u každého uzlu Jak to použít s kódem.
+
+- **D-170:** Strom dovedností i přehled učebního postupu mají přibližovatelné plátno s propojenými uzly. Výběr uzlu zobrazí detail pod mapou.
