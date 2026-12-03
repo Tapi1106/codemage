@@ -1078,3 +1078,9 @@ Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle 
 Deník používá dostupný rozměr obrazovky. Strom dovedností se otevře u vybraného nebo nejbližšího dostupného uzlu. Mapa odlišuje hlavní úkol modře a pojmenovává brány, minimapa vede k dalšímu kroku. Po předání mapy lesní hlídka nabídne skrýš přímo v terénu a bedna vyplatí odměnu na místě. ID úkolů zůstávají stabilní.
 
 První střela Strážce je po potvrzení nácviku bezpečná pro hráče a dá se odrazit. Vysvětlení dvojitého náboje se objeví při jeho prvním nabíjení. Kovárna Překladače ukazuje zjištěný stav kompilátoru a jediný místní postup při jeho absenci. Vstupy dostaly orientační modely a kamera se obrací do oblasti. Záblesky a otřesy mají samostatné nastavení.
+
+## D-178 – Terénní zkoušky s demonstrací výsledku
+
+Lesní hlídka po skrýši nabídne runu s podmínkou, která zastaví vlka a pustí cestujícího. Horská zkouška naváže na opravu cesty a cyklem aktivuje tři runy. Demonstrace po úspěšném běhu ukáže výsledek ve světě. U horské runy zmizí i kolize překážky a stav se obnoví z uloženého questu.
+
+Hotové runy otevřou porovnání krátkého příkladu s uloženým kouzlem na střelnici. Střelnice ukazuje i čas seslání. Bossova rada po pádu vychází z výsledků střel v daném pokusu. Opravený most používá animovaná hlídka i při další návštěvě.

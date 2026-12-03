@@ -347,3 +347,14 @@ func test_boss_chest_effect_expires_even_when_world_is_paused() -> void:
 	assert_almost_eq(hinge.rotation_degrees.x, Chest.OPEN_ANGLE, 0.01)
 	get_tree().paused = false
 	assert_false(is_instance_valid(burst))
+
+
+func test_defeat_tip_distinguishes_canceling_from_reflecting() -> void:
+	var boss := Boss.new()
+	boss.boss_id = "type_guardian"
+	boss.spell_log = [{"spell": "r1_tlak", "outcome": "broken"}]
+	assert_string_contains(boss.defeat_tip(), "s.target = strazce")
+	boss.spell_log.append({"spell": "r1_tlak", "outcome": "reflected"})
+	assert_false(boss.defeat_tip().contains("s.target = strazce"))
+	assert_false(boss.defeat_tip().is_empty())
+	boss.free()

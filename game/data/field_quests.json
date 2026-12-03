@@ -18382,5 +18382,156 @@
       "conditions",
       "loops"
     ]
+  },
+  {
+    "region": 2,
+    "map": "forest",
+    "giver": "field_02_patrol",
+    "giver_cs": "Lesní hlídka",
+    "giver_en": "Woodland patrol",
+    "sprite": "npc_guard",
+    "contact": [
+      94,
+      59
+    ],
+    "shared_contact": true,
+    "chain_giver": "field_02_2",
+    "id": "field_02_trial",
+    "type": "field",
+    "action": "trial",
+    "trial": "watch",
+    "site": [
+      114,
+      63
+    ],
+    "prerequisites": [
+      "field_02_2_2"
+    ],
+    "title_cs": "Lesní zkouška: koho zastavit?",
+    "title_en": "Woodland trial: whom to stop?",
+    "story_cs": "U runy na stezce nastav hlídací kouzlo. Má zablokovat vlka, ale pustit pocestného.",
+    "story_en": "At the trail rune, configure the ward to stop a wolf but let a traveler through.",
+    "concepts": [
+      "conditions"
+    ],
+    "rewards": {
+      "xp": 80,
+      "gold": 28,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "lesson": {
+      "entry": "straz",
+      "phase": 2,
+      "template": "int straz(int druh) {\n    return 1;\n}",
+      "solution": "int straz(int druh) {\n    if (druh == 1) return 1; return 0;\n}",
+      "tests": [
+        {
+          "args": [
+            1
+          ],
+          "expect": 1,
+          "visible": true
+        },
+        {
+          "args": [
+            2
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ],
+      "desc_cs": "Druh 1 je vlk a druh 2 pocestný. Vrať 1 jen pro vlka. Pro ostatní vrať 0.",
+      "desc_en": "Type 1 is a wolf; type 2 is a traveler. Return 1 only for the wolf and 0 for everyone else."
+    }
+  },
+  {
+    "region": 3,
+    "map": "mountains",
+    "giver": "field_03_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      13,
+      26
+    ],
+    "id": "field_03_trial",
+    "type": "field",
+    "action": "trial",
+    "trial": "beacons",
+    "site": [
+      58,
+      69
+    ],
+    "prerequisites": [
+      "field_03_1_2"
+    ],
+    "title_cs": "Horská zkouška: tři runy",
+    "title_en": "Mountain trial: three runes",
+    "story_cs": "Seřiď tři horské runy. Každá potřebuje postupně o jeden pulz víc.",
+    "story_en": "Tune the three mountain runes. Each needs one more pulse than the last.",
+    "concepts": [
+      "loops"
+    ],
+    "rewards": {
+      "xp": 80,
+      "gold": 28,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "lesson": {
+      "entry": "pulzy",
+      "phase": 3,
+      "template": "int pulzy(int pocet) {\n    return pocet;\n}",
+      "solution": "int pulzy(int pocet) {\n    int soucet = 0; for (int i = 1; i <= pocet; i++) soucet += i; return soucet;\n}",
+      "tests": [
+        {
+          "args": [
+            1
+          ],
+          "expect": 1,
+          "visible": true
+        },
+        {
+          "args": [
+            3
+          ],
+          "expect": 6,
+          "visible": true
+        },
+        {
+          "args": [
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        },
+        {
+          "args": [
+            5
+          ],
+          "expect": 15,
+          "visible": false
+        }
+      ],
+      "desc_cs": "Sečti čísla od 1 do počtu run včetně. Pro 0 run vrať 0.",
+      "desc_en": "Sum the numbers from 1 through the number of runes. Return 0 for zero runes."
+    }
   }
 ]

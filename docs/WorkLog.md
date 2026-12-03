@@ -350,3 +350,8 @@
 
 - D-177: velikost deníku a výchozí přiblížení dovedností, modré hlavní cíle a názvy bran, předání lesního řetězce u hlídky, úvodní bezpečný odraz, kratší detekce překladače, orientační body u vstupů a samostatná intenzita záblesků a otřesů.
 - V běžící hře byl ověřen deník při 1280 × 720, lesní předání a odměna bez návratu, cvičná střela bez poškození a detekce skutečného kompilátoru.
+
+## 2026-12-03 · Praktické zkoušky
+
+- D-178: lesní podmínka, horské cykly, srovnání příkladu s vlastním kouzlem, rada po pádu a hlídka na opraveném mostě.
+- Ověřen průchod oběma zkouškami, odmítnutí chybné podmínky, rozdíl zásahu při malé maně, odstranění balvanu z cesty a pohyb hlídky na opraveném mostě.

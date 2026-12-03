@@ -95,11 +95,12 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 		var world := GridWorld.new()
 		world.load_file("res://data/maps/%s.txt" % name)
 		var quests: Array = Quests.field_by_map.get(name, [])
-		assert_eq(quests.size(), 20, name + ": twenty quests")
+		var count := 21 if name in ["forest", "mountains"] else 20
+		assert_eq(quests.size(), count, name + ": quest count")
 		var contacts := {}
 		var sites := {}
 		for quest in quests:
-			if quest.action == "repair":
+			if quest.action == "repair" or quest.get("trial", "") == "beacons":
 				world.field_blockers[Vector2i(int(quest.site[0]), int(quest.site[1]))] = true
 		var reached := _reachable(world, Vector2i(int(world.player_start.x), int(world.player_start.z)))
 		for quest in quests:
@@ -108,7 +109,7 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 			contacts[contact] = true
 			sites[site] = true
 			assert_true(reached.has(contact), quest.id + ": reachable giver")
-			if quest.action == "repair":
+			if quest.action == "repair" or quest.get("trial", "") == "beacons":
 				assert_true(reached.has(site + Vector2i.RIGHT), quest.id + ": reachable mage")
 			else:
 				assert_true(reached.has(site), quest.id + ": reachable objective")
@@ -118,7 +119,7 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 				assert_true(Quests.evaluate_def(lesson, lesson.solution).passed, quest.id + ": solution")
 				assert_false(Quests.evaluate_def(lesson, lesson.template).passed, quest.id + ": broken code")
 		assert_eq(contacts.size(), 9 if name == "forest" else 8, name + ": field contacts")
-		assert_eq(sites.size(), 20, name + ": twenty separate objectives")
+		assert_eq(sites.size(), count, name + ": separate objectives")
 		world.free()
 
 

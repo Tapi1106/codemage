@@ -13,6 +13,7 @@ var _timer := 0.0
 var _bell: Node3D
 var _gap: MeshInstance3D
 var _blocker: StaticBody3D
+var _bridge_patrol: AnimatedSprite3D
 var _golem: AnimatedSprite3D
 var _player3d: AudioStreamPlayer3D
 var _rings_left := 0
@@ -254,6 +255,8 @@ func _show_fixed(animate: bool) -> void:
 				_blocker.process_mode = Node.PROCESS_MODE_DISABLED if fixed else Node.PROCESS_MODE_INHERIT
 				for c in _blocker.get_children():
 					c.set_deferred("disabled", fixed)
+			if fixed:
+				_start_bridge_patrol(0.65 if animate else 0.0)
 			if animate:
 				_gap.position.y = 1.2
 				create_tween().tween_property(_gap, "position:y", 0.02, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
@@ -268,3 +271,23 @@ func _show_fixed(animate: bool) -> void:
 							_golem.play("idle_down"))
 				elif fixed:
 					_golem.position.x = 1.2
+
+
+func _start_bridge_patrol(delay: float) -> void:
+	if is_instance_valid(_bridge_patrol):
+		return
+	_bridge_patrol = AnimatedSprite3D.new()
+	_bridge_patrol.sprite_frames = CharacterFrames.load_frames("npc_guard")
+	Visual.setup_sprite(_bridge_patrol, 64, 2)
+	_bridge_patrol.position.z = -0.75
+	add_child(_bridge_patrol)
+	_bridge_patrol.play("idle_down")
+	var patrol := create_tween().set_loops()
+	patrol.tween_interval(delay + 1.0)
+	patrol.tween_callback(func(): _bridge_patrol.play("walk_down"))
+	patrol.tween_property(_bridge_patrol, "position:z", 1.82, 2.2)
+	patrol.tween_callback(func(): _bridge_patrol.play("idle_up"))
+	patrol.tween_interval(2.5)
+	patrol.tween_callback(func(): _bridge_patrol.play("walk_up"))
+	patrol.tween_property(_bridge_patrol, "position:z", -0.75, 2.2)
+	patrol.tween_callback(func(): _bridge_patrol.play("idle_down"))

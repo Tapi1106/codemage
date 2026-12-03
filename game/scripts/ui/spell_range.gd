@@ -30,6 +30,8 @@ var _lanes: Array[Label] = []
 var _drawings: Array[RangeLane] = []
 var _codes: Array[String] = ["", ""]
 var _slot := 0
+var _field_example := false
+var _copy_example: Button
 
 
 func _init() -> void:
@@ -52,6 +54,12 @@ func _init() -> void:
 		body.add_child(drawing)
 		_drawings.append(drawing)
 	body.add_child(label("Zkouška ukazuje přímé střely a základní poškození na nehybném terči. Stav postavy se nemění." if cs else "This tests direct shots and base damage against a stationary target. Your character's state is unchanged.", 18))
+	_copy_example = Button.new()
+	_copy_example.text = "Zkopírovat kód příkladu" if cs else "Copy example code"
+	_copy_example.pressed.connect(func():
+		DisplayServer.clipboard_set(_codes[0])
+		_copy_example.text = "Kód zkopírován" if Loc.language == "cs" else "Code copied")
+	body.add_child(_copy_example)
 	var exit := Button.new()
 	exit.text = "Zpět do grimoáru" if cs else "Back to grimoire"
 	exit.pressed.connect(close)
@@ -90,7 +98,10 @@ func _setting(parent: Container, caption: String, low: int, high: int, initial: 
 	return input
 
 
-func begin(current: String, saved: String, slot: int) -> void:
+func begin(current: String, saved: String, slot: int, field_example := false) -> void:
+	_field_example = field_example
+	_copy_example.visible = field_example
+	_copy_example.text = "Zkopírovat kód příkladu" if Loc.language == "cs" else "Copy example code"
 	_codes = [current, saved]
 	_slot = slot
 	_refresh()
@@ -101,12 +112,14 @@ func begin(current: String, saved: String, slot: int) -> void:
 func _refresh() -> void:
 	var cs := Loc.language == "cs"
 	var names := ["Rozpracované kouzlo", "Uložené kouzlo"] if cs else ["Draft spell", "Saved spell"]
+	if _field_example:
+		names[0] = "Příklad z terénní zkoušky" if cs else "Field trial example"
 	for i in 2:
 		var result := measure(_codes[i], _slot, _distance.value, int(_resistance.value), int(_mana.value))
 		var outcome := str(result.get("message", ""))
 		if result.has("hits"):
-			outcome = ("%d/%d zásahů · Přímé poškození %d · Mana %d/%d" if cs else "%d/%d hits · Direct damage %d · Mana %d/%d") % [
-				result.hits, result.shots, result.damage, result.cost, int(_mana.value)]
+			outcome = ("%d/%d zásahů · Přímé poškození %d · Mana %d/%d · Seslání %.2f s" if cs else "%d/%d hits · Direct damage %d · Mana %d/%d · Cast %.2f s") % [
+				result.hits, result.shots, result.damage, result.cost, int(_mana.value), result.cast_time]
 		_drawings[i].paths = result.get("paths", [])
 		_drawings[i].distance = _distance.value
 		_drawings[i].queue_redraw()
@@ -143,7 +156,7 @@ static func measure(code: String, slot: int, distance: float, resistance: int, m
 	if cost > mana:
 		return {"message": ("Nedostatek many. Potřebuješ %d, startuješ s %d." if cs else "Insufficient mana. Need %d, starting with %d.") % [cost, mana]}
 	var target := Vector2(0, distance)
-	var result := {"hits": 0, "shots": 0, "damage": 0, "cost": cost, "paths": []}
+	var result := {"hits": 0, "shots": 0, "damage": 0, "cost": cost, "cast_time": float(Balance.spells.types[type].cast_time), "paths": []}
 	var multiplier := SpellRules.multiplier(type) * Balance.magic_scale(GameState.magic())
 	for action in host.actions:
 		if action.type != "shoot":

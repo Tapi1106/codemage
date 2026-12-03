@@ -359,9 +359,43 @@ def make_quests():
                     contact=dispatch["site"], sprite="npc_guard", shared_contact=True, reward_at_site=True, chain_giver=dispatch["giver"])
     followup["story_cs"] = "Od hlídky pokračuj ke skrýši. Poraž stráže, oprav kód zámku a vyzvedni si odměnu přímo z bedny."
     followup["story_en"] = "Head to the cache from the patrol. Defeat its guards, fix the lock code and collect the reward from the chest."
+    catalog.append(field_trial(followup, "field_02_trial", [114, 63], "watch",
+        ("Lesní zkouška: koho zastavit?", "Woodland trial: whom to stop?"),
+        ("U runy na stezce nastav hlídací kouzlo. Má zablokovat vlka, ale pustit pocestného.",
+         "At the trail rune, configure the ward to stop a wolf but let a traveler through."),
+        "int straz(int druh)", "return 1;", "if (druh == 1) return 1; return 0;",
+        [(1, 1), (2, 0), (0, 0)], 2, ["conditions"],
+        ("Druh 1 je vlk a druh 2 pocestný. Vrať 1 jen pro vlka. Pro ostatní vrať 0.",
+         "Type 1 is a wolf; type 2 is a traveler. Return 1 only for the wolf and 0 for everyone else.")))
+    mountain = next(q for q in catalog if q["id"] == "field_03_1_2")
+    catalog.append(field_trial(mountain, "field_03_trial", [58, 69], "beacons",
+        ("Horská zkouška: tři runy", "Mountain trial: three runes"),
+        ("Seřiď tři horské runy. Každá potřebuje postupně o jeden pulz víc.",
+         "Tune the three mountain runes. Each needs one more pulse than the last."),
+        "int pulzy(int pocet)", "return pocet;", "int soucet = 0; for (int i = 1; i <= pocet; i++) soucet += i; return soucet;",
+        [(1, 1), (3, 6), (0, 0), (5, 15)], 3, ["loops"],
+        ("Sečti čísla od 1 do počtu run včetně. Pro 0 run vrať 0.",
+         "Sum the numbers from 1 through the number of runes. Return 0 for zero runes.")))
     return catalog
 
 
+
+
+def field_trial(previous, qid, site, trial, title, story, signature, starter, solution, cases, phase, concepts, description):
+    quest = {key: previous[key] for key in ("region", "map", "giver", "giver_cs", "giver_en", "sprite", "contact")}
+    for key in ("shared_contact", "chain_giver"):
+        if key in previous:
+            quest[key] = previous[key]
+    quest.update(id=qid, type="field", action="trial", trial=trial, site=site, prerequisites=[previous["id"]],
+                 title_cs=title[0], title_en=title[1], story_cs=story[0], story_en=story[1], concepts=concepts,
+                 rewards={"xp": 80, "gold": 28, "items": [{"slot": "ring", "tier": "uncommon"}]},
+                 lesson={"entry": signature.split("(")[0].split()[1], "phase": phase,
+                         "template": f"{signature} {{\n    {starter}\n}}",
+                         "solution": f"{signature} {{\n    {solution}\n}}",
+                         "tests": [{"args": [value], "expect": output, "visible": i < 2}
+                                   for i, (value, output) in enumerate(cases)],
+                         "desc_cs": description[0], "desc_en": description[1]})
+    return quest
 
 
 if __name__ == "__main__":

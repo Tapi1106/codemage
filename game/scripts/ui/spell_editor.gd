@@ -347,12 +347,21 @@ func save() -> bool:
 	return true
 
 
-func _open_range() -> void:
+func open_field_practice(trial: String) -> void:
+	open(0)
+	var example := "void cast(Mage& me, World& world) {\n    if (me.mana() >= 20) me.shoot(Element::Fire, me.facing(), 5);\n}\n"
+	if trial == "beacons":
+		example = "void cast(Mage& me, World& world) {\n    int sila = 0;\n    for (int i = 1; i <= 3; i++) sila += i;\n    me.shoot(Element::Fire, me.facing(), sila);\n}\n"
+	_open_range(example)
+
+
+func _open_range(example := "") -> void:
 	if not is_instance_valid(_range):
 		_range = SpellRange.new()
 		_range.closed.connect(func(): code_panel.editor.grab_focus())
 		add_child(_range)
-	_range.begin(code_panel.get_code(), GameState.grimoire[_slot].code, _slot)
+	var candidate := code_panel.get_code() if example.is_empty() else example
+	_range.begin(candidate, GameState.grimoire[_slot].code, _slot, not example.is_empty())
 
 
 func _unhandled_input(event: InputEvent) -> void:

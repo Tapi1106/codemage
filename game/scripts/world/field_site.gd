@@ -1,6 +1,9 @@
 extends Node3D
 ## A field objective lives at a map site. Quest state and guard count are saved by Quests.
 
+const FieldTrialEffect = preload("res://scripts/world/field_trial_effect.gd")
+
+var _trial: Node3D
 var quest: Dictionary
 var game: Node
 var _model: Node3D
@@ -37,6 +40,13 @@ func _ready() -> void:
 			_add_model("chest_wood_open" if Quests.state(quest.id) in ["ready", "done"] else "chest_wood")
 		"hunt":
 			_add_model("banner_1")
+		"trial":
+			_trial = FieldTrialEffect.new()
+			_trial.kind = quest.trial
+			_trial.completed = Quests.state(quest.id) == "done"
+			add_child(_trial)
+			if quest.trial == "beacons" and not _trial.completed:
+				_build_blocker()
 	Quests.quest_changed.connect(_refresh)
 	_refresh(quest.id, Quests.state(quest.id))
 
@@ -105,20 +115,26 @@ func _defeated_guards() -> int:
 
 
 func prompt() -> String:
+	var cs := Loc.language == "cs"
+	if Quests.state(quest.id) == "done" and quest.action == "trial":
+		return ("[%s] Zkusit ve střelnici" if cs else "[%s] Try on the range") % Controls.key_caption("interact")
 	if Quests.state(quest.id) != "active":
 		return ""
-	var cs := Loc.language == "cs"
 	var action := ""
 	match quest.action:
 		"scout": action = "Prohlédnout rozcestník" if cs else "Inspect signpost"
 		"delivery": action = "Předat obvazy" if cs else "Hand over bandages"
 		"repair": action = "Opravit kouzlo" if cs else "Fix the spell"
 		"cache": action = "Prolomit zámek" if cs else "Solve the lock"
+		"trial": action = "Seřídit runu" if cs else "Tune the rune"
 		"hunt": return ""
 	return "[%s] %s" % [Controls.key_caption("interact"), action]
 
 
 func interact(_game: Node) -> void:
+	if Quests.state(quest.id) == "done" and quest.action == "trial":
+		game.spell_editor.open_field_practice(quest.trial)
+		return
 	if Quests.state(quest.id) != "active":
 		return
 	var cs := Loc.language == "cs"
@@ -132,7 +148,7 @@ func interact(_game: Node) -> void:
 				game.dialog.start(quest.handoff_giver, "npc_guard", "Lesní hlídka" if cs else "Woodland patrol")
 		"hunt":
 			game.hud.log_message(("Poraz nestvůry u praporu (%d/%d)." if cs else "Defeat the monsters by the banner (%d/%d).") % [_defeated_guards(), int(quest.guards)])
-		"repair", "cache":
+		"repair", "cache", "trial":
 			if quest.action == "cache" and _defeated_guards() < int(quest.guards):
 				game.hud.log_message(("Nejdřív poraz stráže u bedny (%d/%d)." if cs else "Defeat the cache guards first (%d/%d).") % [_defeated_guards(), int(quest.guards)])
 				return
@@ -155,7 +171,25 @@ func _solved() -> void:
 			Quests.field_report_ready(quest.id)
 		return
 	Quests.complete(quest.id)
-	_cast_and_roll()
+	if quest.action == "trial":
+		_demonstrate_trial.call_deferred()
+		game.hud.log_message("U hotové runy můžeš stejný princip otevřít na střelnici." if Loc.language == "cs" else
+			"Use the completed rune again to try the same principle on the range.")
+	else:
+		_cast_and_roll()
+
+
+func _demonstrate_trial() -> void:
+	await _trial.demonstrate()
+	_remove_blocker()
+
+
+func _remove_blocker() -> void:
+	if not is_instance_valid(_blocker):
+		return
+	_blocker.queue_free()
+	game.world.field_blockers.erase(_cell())
+	game.field_path_changed(_cell())
 
 
 func _cleared_position() -> Vector3:
@@ -182,9 +216,7 @@ func _cast_and_roll() -> void:
 	t.tween_callback(func():
 		pulse.queue_free()
 		SpellEffects.shockwave(self, global_position + Vector3.UP * 0.32, 1.5, Color("#84e0be"))
-		_blocker.queue_free()
-		game.world.field_blockers.erase(_cell())
-		game.field_path_changed(_cell())
+		_remove_blocker()
 	)
 	t.tween_property(_model, "position", _cleared_position(), 0.58).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(_model, "rotation_degrees", Vector3(360, 145, 0), 0.58)

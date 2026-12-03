@@ -50,6 +50,7 @@ var hunt_trail: Node3D
 const ExplorationSeal = preload("res://scripts/world/exploration_seal.gd")
 
 var death_screen: GameWindow
+var _death_tip: Label
 var _death_summary: Label
 var _combat_events: Array[String] = []
 var guardian_guide: GameWindow   ## návod k prvnímu bossovi (jen při prvním příchodu)
@@ -535,6 +536,11 @@ func _build_death_screen() -> void:
 	_death_summary = death_screen.label("")
 	_death_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	death_screen.body.add_child(_death_summary)
+	_death_tip = death_screen.label("", 20)
+	_death_tip.add_theme_color_override("font_color", Color("#a9e3ce"))
+	death_screen.body.add_child(_death_tip)
+	death_screen.resized.connect(_fit_death_screen)
+	death_screen.panel.minimum_size_changed.connect(_fit_death_screen, CONNECT_DEFERRED)
 	var retry := Button.new()
 	retry.text = "Oživit se" if cs else "Respawn"
 	death_screen.body.add_child(retry)
@@ -580,7 +586,18 @@ func _show_death_screen() -> void:
 	_death_summary.text = ("Poslední události v boji" if Loc.language == "cs" else "Recent combat events")
 	for event in _combat_events:
 		_death_summary.text += "\n• " + event
+	_death_tip.text = boss.defeat_tip() if is_instance_valid(boss) else ""
+	_death_tip.visible = not _death_tip.text.is_empty()
 	death_screen.open()
+	_fit_death_screen.call_deferred()
+
+
+func _fit_death_screen() -> void:
+	var room := (get_viewport().get_visible_rect().size - Vector2(32, 32)).max(Vector2.ONE)
+	var target := death_screen.win_size.max(death_screen.panel.get_combined_minimum_size())
+	Hud.place(death_screen.panel, Control.PRESET_CENTER, -target * 0.5, target)
+	death_screen.panel.pivot_offset = target * 0.5
+	death_screen.panel.scale = Vector2.ONE * minf(1.0, minf(room.x / target.x, room.y / target.y))
 
 
 func _respawn() -> void:

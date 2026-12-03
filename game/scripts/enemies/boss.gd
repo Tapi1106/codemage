@@ -343,6 +343,31 @@ func _on_projectile_resolved(p: BossProjectile, outcome: String) -> void:
 		"jumped": announce.emit("Přeskočil jsi kouzlo!", "print")
 
 
+func defeat_tip() -> String:
+	var cs := Loc.language == "cs"
+	var broken := 0
+	var reflected := 0
+	var charged_hit := false
+	var hits := 0
+	for entry in spell_log:
+		match entry.outcome:
+			"broken": broken += 1
+			"reflected": reflected += 1
+			"hit":
+				hits += 1
+				charged_hit = charged_hit or entry.spell == "r1_naboj"
+	if stuns_only_on_reflect() and broken > 0 and reflected == 0:
+		return "Zrušením ses ubránil. Štít sundáš odrazem. V hacku nastav s.target = strazce." if cs else "Canceling protected you. To drop the shield, reflect a spell by setting s.target = strazce."
+	if charged_hit:
+		return "Zasáhl tě Dvojitý náboj. Při nabíjení ho oslab hackem nebo po výstřelu uhni stranou." if cs else "Twin Charge hit you. While it charges, weaken it with a hack or dodge sideways when it fires."
+	if reflected > 0 and stuns_only_on_reflect():
+		return "Odraz fungoval. Hned po něm sesílej vlastní kouzla, dokud je Strážce omráčený." if cs else "Your reflection worked. Cast your own spells immediately while the Guardian is stunned."
+	if hits > 0 and broken == 0 and reflected == 0:
+		var action := Controls.key_caption("hack")
+		return ("Zasáhlo tě nepřátelské kouzlo. Až uvidíš další letící střelu, zkus [%s]." if cs else "An enemy spell hit you. Try [%s] when the next projectile is in flight.") % action
+	return ""
+
+
 ## Hráč kouzlo hackem odrazil (s.target = sesílatel) a zasáhlo bosse: plné poškození mimo štít + omráčení.
 func on_spell_reflected(amount: int, _element: int) -> void:
 	if _dead:
