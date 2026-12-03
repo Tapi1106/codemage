@@ -22,6 +22,7 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 		region_key = Knowledge.region_order[p_region - 1]
 	var tabs := TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_theme_stylebox_override("panel", UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 2))
 	body.add_child(tabs)
 	var location := VBoxContainer.new()
 	location.name = "Okolí" if Loc.language == "cs" else "Local area"
@@ -34,7 +35,7 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	location.add_child(toolbar)
 	_routes_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	toolbar.add_child(_routes_menu)
-	for caption: String in ["−", "+", "1×"]:
+	for caption: String in ["-", "+", "1×"]:
 		var button := Button.new()
 		button.text = caption
 		button.pressed.connect(_zoom_button.bind(caption))
@@ -51,8 +52,8 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	regions.add_child(route)
 	for key: String in Knowledge.region_order:
 		var here := key == region_key
-		var prefix := "◆ " if here else "·  "
-		var suffix := ("  ← tady jsi" if Loc.language == "cs" else "  ← you are here") if here else ""
+		var prefix := "> " if here else "   "
+		var suffix := ("  (tady jsi)" if Loc.language == "cs" else "  (you are here)") if here else ""
 		var line := label(prefix + Tutorial.txt(Knowledge.region_names[key]) + suffix)
 		line.add_theme_color_override("font_color", UiTheme.INK)
 		route.add_child(line)
