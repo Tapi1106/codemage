@@ -293,6 +293,7 @@ func test_map_shows_regions_and_toggles_offer_from_zoomed_marker() -> void:
 	assert_true(routes.any(func(route): return route.id == "r2_main"))
 	var offer: Dictionary = routes.filter(func(route): return route.id == "r2_main")[0]
 	var rect: Rect2 = view._map_rect()
+	assert_gt(rect.size.y, 0.0)
 	view.zoom_at(2.0, rect.position + offer.marker * (rect.size.x / game.world.map_size.x))
 	rect = view._map_rect()
 	var click := InputEventMouseButton.new()

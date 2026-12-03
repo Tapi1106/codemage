@@ -41,6 +41,7 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 		button.pressed.connect(_zoom_button.bind(caption))
 		toolbar.add_child(button)
 	_local.route_clicked.connect(_select_marker)
+	_local.custom_minimum_size.y = 160.0
 	_local.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	location.add_child(_local)
 	var regions := ScrollContainer.new()

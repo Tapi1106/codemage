@@ -127,6 +127,8 @@ func _gui_input(event: InputEvent) -> void:
 func _marker_at(point: Vector2) -> String:
 	var map := _map_rect()
 	var ratio := map.size.x / world.map_size.x
+	if ratio <= 0.0:
+		return ""
 	var closest := 14.0
 	var id := ""
 	for route in navigation.routes():
