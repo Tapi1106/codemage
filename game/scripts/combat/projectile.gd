@@ -31,6 +31,8 @@ static func spawn(parent: Node, p_source: Node, pos: Vector3, dir: Vector3, p_da
 	p.team = p_team
 	parent.add_child(p)
 	p.global_position = pos
+	if p_team == "player":
+		SpellLook.muzzle(parent, pos, p.element)   # D-176: záblesk u hůlky
 	return p
 
 
@@ -70,25 +72,28 @@ func _ready() -> void:
 	sprite.pixel_size = Visual.SPRITE_PIXEL * (3.0 if epic else 2.5)
 	sprite.shaded = false
 	var color: Color = Skills.element_color(element)
-	sprite.modulate = Color.WHITE.lerp(color, 0.35) * 1.25
+	sprite.modulate = Color.WHITE.lerp(color, 0.6)
+	sprite.visible = element in [3, 6]   # D-176: tvar dělá SpellLook; pixelový sprite zůstává jen u blesku a větru
 	sprite.play(ELEMENT_NAMES[Fx.vis(element)])
 	add_child(sprite)
-	add_child(_halo(color, 0.55 if epic else 0.42))
+	if element != 8:   # stín nezáří
+		add_child(_halo(color.darkened(0.25), 0.7 if epic else 0.55))
+	SpellLook.dress(self, element, epic)   # D-176: tvar střely podle elementu
 	add_child(Fx.trail(Fx.vis(element), color.lerp(Color.WHITE, 0.5), 40 if epic else 32))
-	var light := Fx.glow(Fx.vis(element), 1.8 if epic else 1.4, 3.5)
+	var light := Fx.glow(Fx.vis(element), 1.1 if epic else 0.8, 3.0)
 	light.light_color = color
 	add_child(light)
 	if element == 6:
 		_pierce = int(Balance.elements.wind.pierce) + int(Skills.param("wind_gust", "pierce", 0))
 		_speed = SPEED * float(Skills.param("wind_tornado", "speed_mult", 1.0))
 	body_entered.connect(_on_body_entered)
-	Audio.play_sfx("fire", -6.0, 0.9 + 0.05 * element)
+	SpellLook.shot_sound(element, -4.0 if team == "player" else -9.0)
 
 
 ## Zářící svatozář kolem střely (aditivní kruh s měkkým okrajem) – kouzla působí silněji, ale zůstávají pixelová.
 static func _halo(color: Color, size: float) -> MeshInstance3D:
 	var g := Gradient.new()
-	g.set_color(0, Color(color.r, color.g, color.b, 0.85))
+	g.set_color(0, Color(color.r, color.g, color.b, 0.55))
 	g.set_color(1, Color(color.r, color.g, color.b, 0.0))
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
@@ -201,6 +206,8 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if team == "player":
 		SpellEffects.impact(get_parent(), global_position, element, 0.9)
+		SpellLook.impact_extra(get_parent(), global_position, element, 0.9)
+		SpellLook.impact_sound(element)
 	else:
 		Fx.burst(get_parent(), global_position, Fx.vis(element))
 	if team == "player" and body.is_in_group("enemies"):

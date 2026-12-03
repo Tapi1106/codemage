@@ -361,6 +361,160 @@ def _rx(kind: str) -> np.ndarray:
     return (sweep * (t / 0.7) ** 2 + lowpass(noise(n, 79), 0.1) * (t / 0.7) * 0.6) * 0.5
 
 
+# ---------------------------------------------------------------- D-176: epická kouzla
+
+def grit(x: np.ndarray, drive: float = 2.5) -> np.ndarray:
+    """Měkké zkreslení (tanh) – zvuk je drsnější a „tlustší“, vrcholy se normalizují."""
+    y = np.tanh(x * drive) / math.tanh(drive)
+    peak = float(np.max(np.abs(y))) or 1.0
+    return y / peak * 0.92
+
+
+def _t(dur: float) -> tuple[int, np.ndarray]:
+    n = int(dur * SR)
+    return n, np.arange(n) / SR
+
+
+def sweep(f0: float, f1: float, dur: float, shape: float = 1.0) -> np.ndarray:
+    n, t = _t(dur)
+    f = f0 + (f1 - f0) * (t / dur) ** shape
+    return np.sin(2 * math.pi * np.cumsum(f) / SR)
+
+
+def whoosh(dur: float, seed: int, a: float = 0.08, b: float = 0.01, decay: float = 7.0) -> np.ndarray:
+    n, t = _t(dur)
+    nz = noise(n, seed)
+    band = lowpass(nz, a) - lowpass(nz, b)
+    return band * np.exp(-t * decay) * (1 - np.exp(-t * 60)) * 3.0
+
+
+def lowpass_var(x: np.ndarray, a: np.ndarray) -> np.ndarray:
+    """Dolní propust s koeficientem proměnným v čase (filtrový švih)."""
+    y = np.zeros_like(x)
+    acc = 0.0
+    for i, v in enumerate(x):
+        acc += float(a[i]) * (v - acc)
+        y[i] = acc
+    return y
+
+
+def thump(dur: float, f0: float = 90.0, f1: float = 40.0) -> np.ndarray:
+    n, t = _t(dur)
+    f = f1 + (f0 - f1) * np.exp(-t * 25)
+    return np.sin(2 * math.pi * np.cumsum(f) / SR) * np.exp(-t * 14)
+
+
+def crackle(n: int, seed: int, density: float) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    return noise(n, seed + 1) * (rng.random(n) < density)
+
+
+def pad(x: np.ndarray, n: int) -> np.ndarray:
+    return np.pad(x, (0, max(0, n - len(x))))[:n]
+
+
+def sfx_cast_reflex() -> np.ndarray:
+    """Rychlé seslání: stoupající zátah, šum a úder na konci."""
+    n, t = _t(0.5)
+    rise = (sweep(180, 1500, 0.5, 1.6) + 0.5 * sweep(360, 3000, 0.5, 1.6)) * (t / 0.5) ** 1.5 * 0.5
+    air = whoosh(0.5, 101, 0.12, 0.02, 3.0) * (t / 0.5) * 0.5
+    snap = pad(np.zeros(int(0.38 * SR)), int(0.38 * SR))
+    snap = np.concatenate([snap, thump(0.12, 160, 60) * 1.2])
+    return grit(rise + air + pad(snap, n), 2.2) * env(n, 0.01, 0.06)
+
+
+def sfx_cast_ritual() -> np.ndarray:
+    """Rituál: hluboký chorál, který nabývá, a třpyt nahoře."""
+    n, t = _t(1.2)
+    drone = sum(np.sin(2 * math.pi * f * t + i) for i, f in enumerate((110, 110.7, 165, 220.5))) * 0.25
+    shimmer = sum(np.sin(2 * math.pi * f * t) * (0.5 + 0.5 * np.sin(2 * math.pi * 7 * t + i)) for i, f in enumerate((1320, 1760, 1980))) * 0.06
+    air = whoosh(1.2, 102, 0.06, 0.01, 1.2) * 0.4
+    swell = (t / 1.2) ** 1.2
+    tail = np.concatenate([np.zeros(int(1.05 * SR)), thump(0.15, 140, 50)])
+    return grit((drone + shimmer + air) * swell + pad(tail, n), 2.0) * env(n, 0.05, 0.1)
+
+
+def sfx_cast_ancient() -> np.ndarray:
+    """Prastaré kouzlo: hluboký úder, temný sbor, stoupání a třesk."""
+    n, t = _t(1.8)
+    sub = np.sin(2 * math.pi * (38 + 20 * np.exp(-t * 3)) * t) * np.exp(-t * 1.5) * 0.9
+    choir = sum(lowpass(((t * f) % 1.0) * 2 - 1, 0.2) for f in (73.4, 73.9, 110.0, 146.8, 147.5)) * 0.18
+    rise = sweep(120, 900, 1.8, 2.2) * (t / 1.8) ** 2 * 0.35
+    crack = np.concatenate([np.zeros(int(1.55 * SR)), noise(int(0.25 * SR), 103) * np.exp(-np.arange(int(0.25 * SR)) / SR * 18)])
+    return grit(sub + choir * (0.3 + t / 1.8) + rise + pad(crack, n) * 0.9, 3.0) * env(n, 0.005, 0.15)
+
+
+def sfx_shot(kind: str) -> np.ndarray:
+    """Výstřel podle elementu: společný švih a úder + textura elementu."""
+    dur = 0.45
+    n, t = _t(dur)
+    base = whoosh(dur, 110 + len(kind), 0.1, 0.015, 9.0) * 0.6 + pad(thump(0.1, 120, 55), n) * 0.7
+    if kind == "fire":
+        tex = lowpass(noise(n, 111), 0.25) * np.exp(-t * 6) * 1.4 + crackle(n, 112, 0.02) * np.exp(-t * 5) * 0.8
+    elif kind == "ice":
+        tex = sum(np.sin(2 * math.pi * f * t) * np.exp(-t * (10 + i * 3)) for i, f in enumerate((2093, 2637, 3136, 4186))) * 0.25 \
+            + (noise(n, 113) - lowpass(noise(n, 113), 0.3)) * np.exp(-t * 14) * 0.5
+    elif kind == "lightning":
+        buzz = np.sign(np.sin(2 * math.pi * (70 + 400 * np.exp(-t * 20)) * t)) * 0.5
+        tex = buzz * np.exp(-t * 9) + crackle(n, 114, 0.05) * np.exp(-t * 6) * 1.2
+    elif kind == "earth":
+        tex = np.sin(2 * math.pi * np.cumsum(55 + 30 * np.exp(-t * 8)) / SR) * np.exp(-t * 5) * 1.0 \
+            + lowpass(noise(n, 115), 0.04) * np.exp(-t * 4) * 2.0
+    elif kind == "poison":
+        tex = np.zeros(n)
+        rng = np.random.default_rng(116)
+        for _ in range(7):
+            st = int(rng.random() * 0.3 * SR); ln = int(0.05 * SR)
+            tt = np.arange(ln) / SR
+            tex[st:st + ln] += np.sin(2 * math.pi * (220 + 700 * tt / 0.05 + rng.random() * 150) * tt) * np.exp(-tt * 40)
+        tex = tex * 0.6 + (noise(n, 117) - lowpass(noise(n, 117), 0.2)) * np.exp(-t * 10) * 0.3
+    elif kind == "wind":
+        nz = noise(n, 118)
+        tex = (lowpass_var(nz, 0.02 + 0.2 * (t / dur)) - lowpass(nz, 0.01)) * np.exp(-t * 4) * 4.0
+    elif kind == "light":
+        tex = sum(np.sin(2 * math.pi * f * t) for f in (880, 1108.7, 1318.5, 1760)) * np.exp(-t * 7) * 0.2 \
+            + sweep(1200, 2400, dur, 0.5) * np.exp(-t * 9) * 0.2
+    elif kind == "shadow":
+        tex = (sweep(220, 70, dur, 0.7) + 0.6 * sweep(226, 72, dur, 0.7)) * (1 - np.exp(-t * 20)) * np.exp(-t * 4) * 0.6 \
+            + lowpass(noise(n, 119), 0.03) * np.exp(-t * 3) * 1.5
+    else:  # arcane
+        mod = np.sin(2 * math.pi * 37 * t) * 4
+        tex = np.sin(2 * math.pi * np.cumsum(900 - 500 * t / dur) / SR + mod) * np.exp(-t * 7) * 0.6
+    return grit(base + tex, 2.4) * env(n, 0.003, 0.08)
+
+
+def sfx_impact(kind: str) -> np.ndarray:
+    """Zásah podle elementu: tvrdý úder + textura elementu."""
+    dur = {"earth": 0.8, "lightning": 0.7, "fire": 0.7, "shadow": 0.6}.get(kind, 0.55)
+    n, t = _t(dur)
+    hit = pad(thump(0.25, 150, 45), n) * 1.1 + noise(n, 120) * np.exp(-t * 50) * 0.6
+    if kind == "fire":
+        tex = (lowpass(noise(n, 121), 0.08) * 2.5 + crackle(n, 122, 0.03) * 0.8) * np.exp(-t * 4)
+    elif kind == "ice":
+        tex = sum(np.sin(2 * math.pi * f * t) * np.exp(-t * (7 + i * 2)) for i, f in enumerate((1568, 2349, 2960, 3729, 4699))) * 0.25 \
+            + noise(n, 123) * np.exp(-t * 22) * 0.7
+    elif kind == "lightning":
+        tex = noise(n, 124) * np.exp(-t * 28) * 1.2 + lowpass(noise(n, 125), 0.02) * np.exp(-t * 3) * 2.5
+    elif kind == "earth":
+        tex = pad(drum(0.8, 40), n) * 1.3 + lowpass(noise(n, 126), 0.03) * np.exp(-t * 3) * 2.5
+    elif kind == "poison":
+        tex = (noise(n, 127) - lowpass(noise(n, 127), 0.25)) * np.exp(-t * 9) * 0.8 + sweep(400, 120, dur, 0.6) * np.exp(-t * 10) * 0.4
+    elif kind == "wind":
+        nz = noise(n, 128)
+        tex = (lowpass_var(nz, 0.25 - 0.2 * t / dur) - lowpass(nz, 0.01)) * np.exp(-t * 5) * 3.0
+    elif kind == "light":
+        tex = sum(np.sin(2 * math.pi * f * t) for f in (1046.5, 1318.5, 1568, 2093)) * np.exp(-t * 5) * 0.2
+    elif kind == "shadow":
+        rev = sweep(60, 300, dur, 2.0) * (t / dur) ** 2 * 0.6
+        tex = rev + lowpass(noise(n, 129), 0.05) * (t / dur) * 1.2
+    else:
+        tex = np.sin(2 * math.pi * np.cumsum(700 + 500 * np.exp(-t * 12)) / SR + 3 * np.sin(2 * math.pi * 29 * t)) * np.exp(-t * 6) * 0.6
+    return grit(hit + tex, 2.6) * env(n, 0.002, 0.1)
+
+
+SPELL_SOUNDS = ("arcane", "fire", "ice", "lightning", "earth", "poison", "wind", "light", "shadow")
+
+
 def build_all() -> list[str]:
     files = [
         write_wav("audio/music_village.wav", softened_loop(village_theme())),
@@ -369,7 +523,9 @@ def build_all() -> list[str]:
         write_wav("audio/music_mountains.wav", softened_loop(mountains_theme())),
         write_wav("audio/music_workshop.wav", softened_loop(workshop_theme())),
         write_wav("audio/music_council.wav", softened_loop(council_theme())),
-        write_wav("audio/sfx_cast.wav", sfx_cast()),
+        write_wav("audio/sfx_cast.wav", sfx_cast_reflex()),
+        write_wav("audio/sfx_cast_ritual.wav", sfx_cast_ritual()),
+        write_wav("audio/sfx_cast_ancient.wav", sfx_cast_ancient()),
         write_wav("audio/sfx_fire.wav", sfx_fire()),
         write_wav("audio/sfx_hit.wav", sfx_hit()),
         write_wav("audio/sfx_death.wav", sfx_death()),
@@ -383,7 +539,9 @@ def build_all() -> list[str]:
         write_wav("audio/sfx_charge.wav", sfx_charge()),
         write_wav("audio/sfx_boom.wav", sfx_boom()),
         write_wav("audio/sfx_bell.wav", sfx_bell()),
-    ] + [write_wav(f"audio/sfx_rx_{k}.wav", _rx(k)) for k in ("steam", "zap", "magma", "frost", "toxic", "thunder", "radiant", "void")]
+    ] + [write_wav(f"audio/sfx_rx_{k}.wav", _rx(k)) for k in ("steam", "zap", "magma", "frost", "toxic", "thunder", "radiant", "void")] \
+      + [write_wav(f"audio/sfx_shot_{k}.wav", sfx_shot(k)) for k in SPELL_SOUNDS] \
+      + [write_wav(f"audio/sfx_impact_{k}.wav", sfx_impact(k)) for k in SPELL_SOUNDS]
     for surface in ("grass", "stone", "wood", "dirt"):
         for v in range(3):
             files.append(write_wav(f"audio/step_{surface}_{v}.wav", sfx_footstep(surface, v)))

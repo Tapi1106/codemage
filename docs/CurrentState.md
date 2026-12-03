@@ -6,6 +6,10 @@ M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
 Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. dějství je naplánované (PLAN M10–M12).
 
+## Kouzla (D-176)
+
+Každý element má vlastní tvar střely, záblesk výstřelu, efekt i zvuk zásahu. Sesílání má magický kruh pod mágem a zvuk podle typu kouzla.
+
 ## Grimoár (D-175)
 
 Rozepsaný kód každého slotu se pamatuje i po přepnutí, zavření a uložení hry. Uložit kouzlo zároveň exportuje do grimoar.cpp.

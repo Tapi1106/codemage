@@ -126,7 +126,14 @@ func cast_slot(slot: int) -> Dictionary:
 	var queued := _apply_wand_trait(host.actions, cost, slot)
 	result.cooldown = cooldowns[slot]
 	player.play_action("cast")
-	Audio.play_sfx("cast")
+	# D-176: magický kruh, sloup jisker a zvuk podle typu kouzla
+	var main_element := 0
+	for action in host.actions:
+		if action.type in ["shoot", "familiar_shoot"]:
+			main_element = int(action.args[0])
+			break
+	SpellLook.cast_flourish(player, main_element, type, float(spec.cast_time))
+	Audio.play_sfx("cast" if type == "reflex" else ("cast_ancient" if type == "ancient" else "cast_ritual"), -2.0, randf_range(0.97, 1.03))
 	if run.has("familiar"):
 		queued = queued.map(func(action): return action.duplicate())
 		for action in queued:
