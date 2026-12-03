@@ -140,4 +140,9 @@ Po smrti zvol **Oživit se**. Vrátíš se ke vstupu do aktuální oblasti s pln
 
 ### Tábory a nové styly výstroje
 
-Ve venkovních částech oblastí můžeš narazit na nové tábory. Každý hlídají čtyři tematičtí protivníci. Po jejich porážce se odemkne truhla. Róby a hůlky mohou padnout i v Zatměném nebo Žhavém stylu, který je vidět v inventáři i na postavě.
+Ve venkovních částech oblastí můžeš narazit na nové tábory. Každý hlídají čtyři tematičtí protivníci. Truhla může navíc vyžadovat vypnutí rituálu, odražení posil, osvobození zajatce nebo doprovod kupců. Róby a hůlky mohou padnout i v Zatměném nebo Žhavém stylu, který je vidět v inventáři i na postavě.
+
+
+### Mapa a hledání úkolů
+
+Klávesou **M** otevři mapu. Žlutá tečka s vykřičníkem značí postavu, od které můžeš přijmout úkol. Klikni na tečku pro navigaci. Druhým kliknutím navigaci vypneš. Kolečkem přiblížíš místo pod ukazatelem, tažením pravým tlačítkem posuneš mapu. Tlačítko **1×** vrátí celkový pohled. Záložka **Regiony** ukáže seznam oblastí a označí, kde právě jsi.
