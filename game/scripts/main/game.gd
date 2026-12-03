@@ -40,6 +40,7 @@ var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
+const FieldSite = preload("res://scripts/world/field_site.gd")
 const BrokenThing = preload("res://scripts/world/broken_thing.gd")
 const SunkenWalkway = preload("res://scripts/world/sunken_walkway.gd")
 const WispTrail = preload("res://scripts/world/wisp_trail.gd")
@@ -122,9 +123,12 @@ func _ready() -> void:
 
 	for sp in world.spawns:
 		spawn_enemy(sp.kind, sp.pos, sp.get("variant", ""))
+	if not village_before_trial:
+		_place_field_quests()
 	for n in world.npcs:
 		var npc := NpcFigure.new()
 		npc.sprite_name = n.sprite
+		npc.display_name = n.get("display_name", "")
 		npc.npc_type = n.get("type", "")
 		npc.position = n.pos
 		root3d.add_child(npc)
@@ -316,6 +320,25 @@ func _ready() -> void:
 		Knowledge.refresh_board()      # nové výzvy při každém návratu do vesnice (DESIGN_ONBOARDING §7)
 	for window in windows + [dialog, spell_editor, hack_editor]:
 		window.visibility_changed.connect(_refresh_hud_windows)
+
+
+func _place_field_quests() -> void:
+	var contacts := {}
+	for q in Quests.field_by_map.get(map_path.get_file().get_basename(), []):
+		if not contacts.has(q.giver):
+			contacts[q.giver] = true
+			world.npcs.append({"pos": FieldSite.center(q.contact), "sprite": q.sprite, "type": q.giver,
+				"display_name": Loc.pick(q, "giver")})
+		var site := FieldSite.new()
+		site.quest = q
+		site.game = self
+		site.position = FieldSite.center(q.site)
+		root3d.add_child(site)
+
+
+func field_path_changed(cell: Vector2i) -> void:
+	if is_instance_valid(_quest_navigation):
+		_quest_navigation.update_tile(cell)
 
 
 func _refresh_quest_map(id := "", state := "") -> void:

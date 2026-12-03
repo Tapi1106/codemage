@@ -1303,14 +1303,20 @@ def travel_layout(name: str, compact: bool = False) -> dict:
                         anchor = min(approaches.values(), key=lambda p: abs(p[0] - x) + abs(p[1] - z))
                         g.set(*nearby(anchor, portal_spots + [stone, tuple(anchor)]), tile)
                         g.set(x, z, edge)
-                    elif tile in ".,=*c_sd~":
+                    elif tile in ".,=*c_sd~" or (name == "village" and tile in "kAr"):
                         g.set(x, z, edge)
     if name == "city":
-        for z, row in enumerate(g.g):
-            for x, tile in enumerate(row):
-                if tile in "=cB" and (g.get(x - 1, z) == g.get(x + 1, z) == "#"
-                                      or g.get(x, z - 1) == g.get(x, z + 1) == "#"):
-                    g.set(x, z, "\ue16b")
+        # Close the entire town enclosure. Every opening has a walk-through gate.
+        for x in range(40):
+            g.set(x, 29, "#")
+        for x, z in ((0, 1), (39, 1), (0, 29), (39, 29)):
+            g.set(x, z, "Q")
+        g.set(39, 10, "#")
+        for z in range(30, 34):
+            if g.get(20, z) in ".,=*c_sd":
+                g.set(20, z, "c")
+        for x, z in ((39, 20), (20, 29)):
+            g.set(x, z, "\ue16b")
     for z, row in enumerate(g.g):
         for x, tile in enumerate(row):
             if tile != "B":

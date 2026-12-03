@@ -149,6 +149,13 @@ func show_quest(id: String) -> void:
 		for r in q.get("requires", []):
 			done += 1 if Quests.state(r) == "done" else 0
 		extra = "\n\nSplněno %d / %d úkolů." % [done, q.get("requires", []).size()]
+	if q.type == "field":
+		var cs := Loc.language == "cs"
+		if q.action == "cache" and Quests.state(id) == "active":
+			extra = ("\n\nPoražené stráže: %d / %d" if cs else "\n\nGuards defeated: %d / %d") % [int(Quests.progress.get(id, 0)), int(q.guards)]
+		extra += ("\n\nOdměna: %d XP, %d zl." if cs else "\n\nReward: %d XP, %d gold") % [q.rewards.xp, q.rewards.gold]
+		if q.rewards.has("items"):
+			extra += " a výbava" if cs else " and equipment"
 	var stars := "  " + "★".repeat(int(GameState.stars.get(id, 0))) if Quests.state(id) == "done" else ""
 	_detail.text = "[font_size=40][b]%s[/b][/font_size]%s\n\n%s%s" % [Quests.title(id), stars, Quests.story(id), extra]
 	var can_start: bool = q.type == "program" and Quests.available(id)

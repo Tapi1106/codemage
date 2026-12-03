@@ -1,0 +1,5900 @@
+[
+  {
+    "id": "field_01_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 1,
+    "map": "village",
+    "giver": "field_01_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      14,
+      17
+    ],
+    "site": [
+      37,
+      39
+    ],
+    "prerequisites": [
+      "r1_boss"
+    ],
+    "rewards": {
+      "xp": 33,
+      "gold": 11
+    },
+    "title_cs": "Luční hlídka",
+    "title_en": "Meadow reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_01_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 1,
+    "map": "village",
+    "giver": "field_01_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      14,
+      17
+    ],
+    "site": [
+      64,
+      72
+    ],
+    "prerequisites": [
+      "field_01_1_1"
+    ],
+    "rewards": {
+      "xp": 45,
+      "gold": 16
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Luční",
+    "title_en": "Meadow fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_01_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 1,
+    "map": "village",
+    "giver": "field_01_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      88,
+      32
+    ],
+    "site": [
+      107,
+      66
+    ],
+    "prerequisites": [
+      "r1_boss"
+    ],
+    "rewards": {
+      "xp": 33,
+      "gold": 11
+    },
+    "title_cs": "Luční zásilka",
+    "title_en": "Meadow delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_01_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 1,
+    "map": "village",
+    "giver": "field_01_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      88,
+      32
+    ],
+    "site": [
+      117,
+      45
+    ],
+    "prerequisites": [
+      "field_01_2_1"
+    ],
+    "rewards": {
+      "xp": 45,
+      "gold": 16,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "slime",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Ztracené zásoby · Luční",
+    "title_en": "Meadow lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je sliz. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a slime. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_01_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 1,
+    "map": "village",
+    "giver": "field_01_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      45,
+      66
+    ],
+    "site": [
+      72,
+      60
+    ],
+    "prerequisites": [
+      "r1_boss"
+    ],
+    "rewards": {
+      "xp": 33,
+      "gold": 11
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Luční",
+    "title_en": "Meadow blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_01_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 1,
+    "map": "village",
+    "giver": "field_01_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      45,
+      66
+    ],
+    "site": [
+      55,
+      21
+    ],
+    "prerequisites": [
+      "field_01_3_1"
+    ],
+    "rewards": {
+      "xp": 45,
+      "gold": 16,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "slime",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Uzamčený svitek · Luční",
+    "title_en": "Meadow sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je sliz. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a slime. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_02_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 2,
+    "map": "forest",
+    "giver": "field_02_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      20,
+      20
+    ],
+    "site": [
+      36,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 42,
+      "gold": 14
+    },
+    "title_cs": "Lesní hlídka",
+    "title_en": "Woodland reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_02_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 2,
+    "map": "forest",
+    "giver": "field_02_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      20,
+      20
+    ],
+    "site": [
+      56,
+      72
+    ],
+    "prerequisites": [
+      "field_02_1_1"
+    ],
+    "rewards": {
+      "xp": 54,
+      "gold": 19
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Lesní",
+    "title_en": "Woodland fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_02_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 2,
+    "map": "forest",
+    "giver": "field_02_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      79,
+      31
+    ],
+    "site": [
+      94,
+      59
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 42,
+      "gold": 14
+    },
+    "title_cs": "Lesní zásilka",
+    "title_en": "Woodland delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_02_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 2,
+    "map": "forest",
+    "giver": "field_02_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      79,
+      31
+    ],
+    "site": [
+      109,
+      42
+    ],
+    "prerequisites": [
+      "field_02_2_1"
+    ],
+    "rewards": {
+      "xp": 54,
+      "gold": 19,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "wolf",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Ztracené zásoby · Lesní",
+    "title_en": "Woodland lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je vlk. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a wolf. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_02_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 2,
+    "map": "forest",
+    "giver": "field_02_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      38,
+      70
+    ],
+    "site": [
+      74,
+      65
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 42,
+      "gold": 14
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Lesní",
+    "title_en": "Woodland rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_02_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 2,
+    "map": "forest",
+    "giver": "field_02_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      38,
+      70
+    ],
+    "site": [
+      50,
+      17
+    ],
+    "prerequisites": [
+      "field_02_3_1"
+    ],
+    "rewards": {
+      "xp": 54,
+      "gold": 19,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "wolf",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Uzamčený svitek · Lesní",
+    "title_en": "Woodland sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je vlk. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a wolf. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_03_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 3,
+    "map": "mountains",
+    "giver": "field_03_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      13,
+      26
+    ],
+    "site": [
+      29,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 51,
+      "gold": 17
+    },
+    "title_cs": "Horská hlídka",
+    "title_en": "Mountain reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_03_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 3,
+    "map": "mountains",
+    "giver": "field_03_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      13,
+      26
+    ],
+    "site": [
+      59,
+      72
+    ],
+    "prerequisites": [
+      "field_03_1_1"
+    ],
+    "rewards": {
+      "xp": 63,
+      "gold": 22
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Horská",
+    "title_en": "Mountain fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_03_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 3,
+    "map": "mountains",
+    "giver": "field_03_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      83,
+      30
+    ],
+    "site": [
+      95,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 51,
+      "gold": 17
+    },
+    "title_cs": "Horská zásilka",
+    "title_en": "Mountain delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_03_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 3,
+    "map": "mountains",
+    "giver": "field_03_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      83,
+      30
+    ],
+    "site": [
+      105,
+      42
+    ],
+    "prerequisites": [
+      "field_03_2_1"
+    ],
+    "rewards": {
+      "xp": 63,
+      "gold": 22,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Ztracené zásoby · Horská",
+    "title_en": "Mountain lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_03_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 3,
+    "map": "mountains",
+    "giver": "field_03_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      68
+    ],
+    "site": [
+      73,
+      54
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 51,
+      "gold": 17
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Horská",
+    "title_en": "Mountain blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_03_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 3,
+    "map": "mountains",
+    "giver": "field_03_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      68
+    ],
+    "site": [
+      50,
+      20
+    ],
+    "prerequisites": [
+      "field_03_3_1"
+    ],
+    "rewards": {
+      "xp": 63,
+      "gold": 22,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Horská",
+    "title_en": "Mountain sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_04_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 4,
+    "map": "city",
+    "giver": "field_04_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      17,
+      23
+    ],
+    "site": [
+      33,
+      32
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 60,
+      "gold": 20
+    },
+    "title_cs": "Cechovní hlídka",
+    "title_en": "Guild reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_04_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 4,
+    "map": "city",
+    "giver": "field_04_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      17,
+      23
+    ],
+    "site": [
+      60,
+      64
+    ],
+    "prerequisites": [
+      "field_04_1_1"
+    ],
+    "rewards": {
+      "xp": 72,
+      "gold": 25
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Cechovní",
+    "title_en": "Guild fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_04_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 4,
+    "map": "city",
+    "giver": "field_04_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      31
+    ],
+    "site": [
+      95,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 60,
+      "gold": 20
+    },
+    "title_cs": "Cechovní zásilka",
+    "title_en": "Guild delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_04_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 4,
+    "map": "city",
+    "giver": "field_04_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      31
+    ],
+    "site": [
+      106,
+      42
+    ],
+    "prerequisites": [
+      "field_04_2_1"
+    ],
+    "rewards": {
+      "xp": 72,
+      "gold": 25,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Cechovní",
+    "title_en": "Guild lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_04_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 4,
+    "map": "city",
+    "giver": "field_04_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      45,
+      64
+    ],
+    "site": [
+      73,
+      55
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 60,
+      "gold": 20
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Cechovní",
+    "title_en": "Guild rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_04_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 4,
+    "map": "city",
+    "giver": "field_04_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      45,
+      64
+    ],
+    "site": [
+      51,
+      20
+    ],
+    "prerequisites": [
+      "field_04_3_1"
+    ],
+    "rewards": {
+      "xp": 72,
+      "gold": 25,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Cechovní",
+    "title_en": "Guild sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_05_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 5,
+    "map": "swamp",
+    "giver": "field_05_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      42,
+      11
+    ],
+    "site": [
+      31,
+      39
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 69,
+      "gold": 23
+    },
+    "title_cs": "Bažinná hlídka",
+    "title_en": "Marsh reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_05_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 5,
+    "map": "swamp",
+    "giver": "field_05_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      42,
+      11
+    ],
+    "site": [
+      60,
+      72
+    ],
+    "prerequisites": [
+      "field_05_1_1"
+    ],
+    "rewards": {
+      "xp": 81,
+      "gold": 28
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Bažinná",
+    "title_en": "Marsh fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_05_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 5,
+    "map": "swamp",
+    "giver": "field_05_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      76,
+      31
+    ],
+    "site": [
+      93,
+      63
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 69,
+      "gold": 23
+    },
+    "title_cs": "Bažinná zásilka",
+    "title_en": "Marsh delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_05_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 5,
+    "map": "swamp",
+    "giver": "field_05_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      76,
+      31
+    ],
+    "site": [
+      113,
+      41
+    ],
+    "prerequisites": [
+      "field_05_2_1"
+    ],
+    "rewards": {
+      "xp": 81,
+      "gold": 28,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "slime",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Bažinná",
+    "title_en": "Marsh lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je sliz. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a slime. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_05_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 5,
+    "map": "swamp",
+    "giver": "field_05_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      48,
+      64
+    ],
+    "site": [
+      72,
+      54
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 69,
+      "gold": 23
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Bažinná",
+    "title_en": "Marsh blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_05_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 5,
+    "map": "swamp",
+    "giver": "field_05_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      48,
+      64
+    ],
+    "site": [
+      50,
+      20
+    ],
+    "prerequisites": [
+      "field_05_3_1"
+    ],
+    "rewards": {
+      "xp": 81,
+      "gold": 28,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "slime",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Uzamčený svitek · Bažinná",
+    "title_en": "Marsh sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je sliz. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a slime. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_06_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 6,
+    "map": "abyss",
+    "giver": "field_06_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      16,
+      5
+    ],
+    "site": [
+      33,
+      39
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 78,
+      "gold": 26
+    },
+    "title_cs": "Propastní hlídka",
+    "title_en": "Abyss reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_06_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 6,
+    "map": "abyss",
+    "giver": "field_06_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      16,
+      5
+    ],
+    "site": [
+      60,
+      72
+    ],
+    "prerequisites": [
+      "field_06_1_1"
+    ],
+    "rewards": {
+      "xp": 90,
+      "gold": 31
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Propastní",
+    "title_en": "Abyss fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_06_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 6,
+    "map": "abyss",
+    "giver": "field_06_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      78,
+      32
+    ],
+    "site": [
+      91,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 78,
+      "gold": 26
+    },
+    "title_cs": "Propastní zásilka",
+    "title_en": "Abyss delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_06_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 6,
+    "map": "abyss",
+    "giver": "field_06_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      78,
+      32
+    ],
+    "site": [
+      106,
+      42
+    ],
+    "prerequisites": [
+      "field_06_2_1"
+    ],
+    "rewards": {
+      "xp": 90,
+      "gold": 31,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "skeleton",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Propastní",
+    "title_en": "Abyss lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je kostlivec. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a skeleton. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_06_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 6,
+    "map": "abyss",
+    "giver": "field_06_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      64
+    ],
+    "site": [
+      73,
+      50
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 78,
+      "gold": 26
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 3,
+      "template": "int posun(int sila, int pulzy) {\n    return sila * pulzy;\n}",
+      "solution": "int posun(int sila, int pulzy) {\n    int lacny = 0; for (int i = 0; i < pulzy; i++) { lacny += sila + i; } return lacny;\n}",
+      "desc_cs": "Každý pulz je o 1 silnější než předchozí. Vrať celkovou sílu všech pulzů.",
+      "desc_en": "Each pulse is one point stronger than the last. Return the total force of all pulses.",
+      "tests": [
+        {
+          "args": [
+            2,
+            4
+          ],
+          "expect": 14,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            0
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            5,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Propastní",
+    "title_en": "Abyss rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_06_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 6,
+    "map": "abyss",
+    "giver": "field_06_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      64
+    ],
+    "site": [
+      50,
+      20
+    ],
+    "prerequisites": [
+      "field_06_3_1"
+    ],
+    "rewards": {
+      "xp": 90,
+      "gold": 31,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "skeleton",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 3,
+      "template": "int soucet(int limit, int krok) {\n    return limit / krok;\n}",
+      "solution": "int soucet(int limit, int krok) {\n    int body = 0; for (int i = krok; i <= limit; i += krok) { body += i; } return body;\n}",
+      "desc_cs": "Sečti kladné násobky kroku až po limit včetně něj. Krok je vždy kladný.",
+      "desc_en": "Sum the positive multiples of the step up to and including the limit. The step is always positive.",
+      "tests": [
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 24,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            11,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "title_cs": "Uzamčený svitek · Propastní",
+    "title_en": "Abyss sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je kostlivec. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a skeleton. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_07_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 7,
+    "map": "citadel",
+    "giver": "field_07_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      9,
+      15
+    ],
+    "site": [
+      33,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 87,
+      "gold": 29
+    },
+    "title_cs": "Citadelní hlídka",
+    "title_en": "Citadel reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_07_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 7,
+    "map": "citadel",
+    "giver": "field_07_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      9,
+      15
+    ],
+    "site": [
+      60,
+      72
+    ],
+    "prerequisites": [
+      "field_07_1_1"
+    ],
+    "rewards": {
+      "xp": 99,
+      "gold": 34
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 3,
+      "template": "int posun(int sila, int pulzy) {\n    return sila * pulzy;\n}",
+      "solution": "int posun(int sila, int pulzy) {\n    int lacny = 0; for (int i = 0; i < pulzy; i++) { lacny += sila + i; } return lacny;\n}",
+      "desc_cs": "Každý pulz je o 1 silnější než předchozí. Vrať celkovou sílu všech pulzů.",
+      "desc_en": "Each pulse is one point stronger than the last. Return the total force of all pulses.",
+      "tests": [
+        {
+          "args": [
+            2,
+            4
+          ],
+          "expect": 14,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            0
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            5,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Citadelní",
+    "title_en": "Citadel fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_07_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 7,
+    "map": "citadel",
+    "giver": "field_07_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      81,
+      30
+    ],
+    "site": [
+      99,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 87,
+      "gold": 29
+    },
+    "title_cs": "Citadelní zásilka",
+    "title_en": "Citadel delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_07_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 7,
+    "map": "citadel",
+    "giver": "field_07_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      81,
+      30
+    ],
+    "site": [
+      106,
+      45
+    ],
+    "prerequisites": [
+      "field_07_2_1"
+    ],
+    "rewards": {
+      "xp": 99,
+      "gold": 34,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 3,
+      "template": "int soucet(int limit, int krok) {\n    return limit / krok;\n}",
+      "solution": "int soucet(int limit, int krok) {\n    int body = 0; for (int i = krok; i <= limit; i += krok) { body += i; } return body;\n}",
+      "desc_cs": "Sečti kladné násobky kroku až po limit včetně něj. Krok je vždy kladný.",
+      "desc_en": "Sum the positive multiples of the step up to and including the limit. The step is always positive.",
+      "tests": [
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 24,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            11,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "title_cs": "Ztracené zásoby · Citadelní",
+    "title_en": "Citadel lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_07_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 7,
+    "map": "citadel",
+    "giver": "field_07_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      44,
+      64
+    ],
+    "site": [
+      79,
+      54
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 87,
+      "gold": 29
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Citadelní",
+    "title_en": "Citadel blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_07_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 7,
+    "map": "citadel",
+    "giver": "field_07_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      44,
+      64
+    ],
+    "site": [
+      50,
+      25
+    ],
+    "prerequisites": [
+      "field_07_3_1"
+    ],
+    "rewards": {
+      "xp": 99,
+      "gold": 34,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Uzamčený svitek · Citadelní",
+    "title_en": "Citadel sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_08_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 8,
+    "map": "tower",
+    "giver": "field_08_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      9
+    ],
+    "site": [
+      33,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 96,
+      "gold": 32
+    },
+    "title_cs": "Věžní hlídka",
+    "title_en": "Tower reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_08_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 8,
+    "map": "tower",
+    "giver": "field_08_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      9
+    ],
+    "site": [
+      59,
+      72
+    ],
+    "prerequisites": [
+      "field_08_1_1"
+    ],
+    "rewards": {
+      "xp": 108,
+      "gold": 37
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Věžní",
+    "title_en": "Tower fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_08_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 8,
+    "map": "tower",
+    "giver": "field_08_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      25
+    ],
+    "site": [
+      94,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 96,
+      "gold": 32
+    },
+    "title_cs": "Věžní zásilka",
+    "title_en": "Tower delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_08_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 8,
+    "map": "tower",
+    "giver": "field_08_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      25
+    ],
+    "site": [
+      104,
+      42
+    ],
+    "prerequisites": [
+      "field_08_2_1"
+    ],
+    "rewards": {
+      "xp": 108,
+      "gold": 37,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "skeleton",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Ztracené zásoby · Věžní",
+    "title_en": "Tower lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je kostlivec. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a skeleton. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_08_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 8,
+    "map": "tower",
+    "giver": "field_08_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      64
+    ],
+    "site": [
+      69,
+      54
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 96,
+      "gold": 32
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Věžní",
+    "title_en": "Tower rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_08_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 8,
+    "map": "tower",
+    "giver": "field_08_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      64
+    ],
+    "site": [
+      52,
+      20
+    ],
+    "prerequisites": [
+      "field_08_3_1"
+    ],
+    "rewards": {
+      "xp": 108,
+      "gold": 37,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "skeleton",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Věžní",
+    "title_en": "Tower sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je kostlivec. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a skeleton. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_09_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 9,
+    "map": "core",
+    "giver": "field_09_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      17,
+      6
+    ],
+    "site": [
+      10,
+      13
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 105,
+      "gold": 35
+    },
+    "title_cs": "Jádrová hlídka",
+    "title_en": "Core reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_09_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 9,
+    "map": "core",
+    "giver": "field_09_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      17,
+      6
+    ],
+    "site": [
+      19,
+      22
+    ],
+    "prerequisites": [
+      "field_09_1_1"
+    ],
+    "rewards": {
+      "xp": 117,
+      "gold": 40
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Jádrová",
+    "title_en": "Core fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_09_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 9,
+    "map": "core",
+    "giver": "field_09_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      24,
+      8
+    ],
+    "site": [
+      30,
+      20
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 105,
+      "gold": 35
+    },
+    "title_cs": "Jádrová zásilka",
+    "title_en": "Core delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_09_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 9,
+    "map": "core",
+    "giver": "field_09_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      24,
+      8
+    ],
+    "site": [
+      29,
+      13
+    ],
+    "prerequisites": [
+      "field_09_2_1"
+    ],
+    "rewards": {
+      "xp": 117,
+      "gold": 40,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Jádrová",
+    "title_en": "Core lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_09_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 9,
+    "map": "core",
+    "giver": "field_09_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      10,
+      20
+    ],
+    "site": [
+      23,
+      12
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 105,
+      "gold": 35
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Jádrová",
+    "title_en": "Core blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_09_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 9,
+    "map": "core",
+    "giver": "field_09_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      10,
+      20
+    ],
+    "site": [
+      15,
+      7
+    ],
+    "prerequisites": [
+      "field_09_3_1"
+    ],
+    "rewards": {
+      "xp": 117,
+      "gold": 40,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Jádrová",
+    "title_en": "Core sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_10_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 10,
+    "map": "compiler_gate",
+    "giver": "field_10_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      10
+    ],
+    "site": [
+      33,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 114,
+      "gold": 38
+    },
+    "title_cs": "Kovářská hlídka",
+    "title_en": "Forge reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_10_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 10,
+    "map": "compiler_gate",
+    "giver": "field_10_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      10
+    ],
+    "site": [
+      60,
+      70
+    ],
+    "prerequisites": [
+      "field_10_1_1"
+    ],
+    "rewards": {
+      "xp": 126,
+      "gold": 43
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Kovářská",
+    "title_en": "Forge fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_10_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 10,
+    "map": "compiler_gate",
+    "giver": "field_10_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      76,
+      33
+    ],
+    "site": [
+      95,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 114,
+      "gold": 38
+    },
+    "title_cs": "Kovářská zásilka",
+    "title_en": "Forge delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_10_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 10,
+    "map": "compiler_gate",
+    "giver": "field_10_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      76,
+      33
+    ],
+    "site": [
+      106,
+      42
+    ],
+    "prerequisites": [
+      "field_10_2_1"
+    ],
+    "rewards": {
+      "xp": 126,
+      "gold": 43,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Kovářská",
+    "title_en": "Forge lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_10_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 10,
+    "map": "compiler_gate",
+    "giver": "field_10_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      39,
+      64
+    ],
+    "site": [
+      73,
+      52
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 114,
+      "gold": 38
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 3,
+      "template": "int posun(int sila, int pulzy) {\n    return sila * pulzy;\n}",
+      "solution": "int posun(int sila, int pulzy) {\n    int lacny = 0; for (int i = 0; i < pulzy; i++) { lacny += sila + i; } return lacny;\n}",
+      "desc_cs": "Každý pulz je o 1 silnější než předchozí. Vrať celkovou sílu všech pulzů.",
+      "desc_en": "Each pulse is one point stronger than the last. Return the total force of all pulses.",
+      "tests": [
+        {
+          "args": [
+            2,
+            4
+          ],
+          "expect": 14,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            0
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            5,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Kovářská",
+    "title_en": "Forge rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_10_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 10,
+    "map": "compiler_gate",
+    "giver": "field_10_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      39,
+      64
+    ],
+    "site": [
+      50,
+      20
+    ],
+    "prerequisites": [
+      "field_10_3_1"
+    ],
+    "rewards": {
+      "xp": 126,
+      "gold": 43,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 3,
+      "template": "int soucet(int limit, int krok) {\n    return limit / krok;\n}",
+      "solution": "int soucet(int limit, int krok) {\n    int body = 0; for (int i = krok; i <= limit; i += krok) { body += i; } return body;\n}",
+      "desc_cs": "Sečti kladné násobky kroku až po limit včetně něj. Krok je vždy kladný.",
+      "desc_en": "Sum the positive multiples of the step up to and including the limit. The step is always positive.",
+      "tests": [
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 24,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            11,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "title_cs": "Uzamčený svitek · Kovářská",
+    "title_en": "Forge sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_11_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 11,
+    "map": "headers_city",
+    "giver": "field_11_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      13,
+      27
+    ],
+    "site": [
+      30,
+      38
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 123,
+      "gold": 41
+    },
+    "title_cs": "Hlavičková hlídka",
+    "title_en": "Header City reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_11_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 11,
+    "map": "headers_city",
+    "giver": "field_11_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      13,
+      27
+    ],
+    "site": [
+      60,
+      70
+    ],
+    "prerequisites": [
+      "field_11_1_1"
+    ],
+    "rewards": {
+      "xp": 135,
+      "gold": 46
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 3,
+      "template": "int posun(int sila, int pulzy) {\n    return sila * pulzy;\n}",
+      "solution": "int posun(int sila, int pulzy) {\n    int lacny = 0; for (int i = 0; i < pulzy; i++) { lacny += sila + i; } return lacny;\n}",
+      "desc_cs": "Každý pulz je o 1 silnější než předchozí. Vrať celkovou sílu všech pulzů.",
+      "desc_en": "Each pulse is one point stronger than the last. Return the total force of all pulses.",
+      "tests": [
+        {
+          "args": [
+            2,
+            4
+          ],
+          "expect": 14,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            0
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            5,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Hlavičková",
+    "title_en": "Header City fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_11_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 11,
+    "map": "headers_city",
+    "giver": "field_11_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      33
+    ],
+    "site": [
+      95,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 123,
+      "gold": 41
+    },
+    "title_cs": "Hlavičková zásilka",
+    "title_en": "Header City delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_11_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 11,
+    "map": "headers_city",
+    "giver": "field_11_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      33
+    ],
+    "site": [
+      105,
+      42
+    ],
+    "prerequisites": [
+      "field_11_2_1"
+    ],
+    "rewards": {
+      "xp": 135,
+      "gold": 46,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 3,
+      "template": "int soucet(int limit, int krok) {\n    return limit / krok;\n}",
+      "solution": "int soucet(int limit, int krok) {\n    int body = 0; for (int i = krok; i <= limit; i += krok) { body += i; } return body;\n}",
+      "desc_cs": "Sečti kladné násobky kroku až po limit včetně něj. Krok je vždy kladný.",
+      "desc_en": "Sum the positive multiples of the step up to and including the limit. The step is always positive.",
+      "tests": [
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 24,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            11,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "title_cs": "Ztracené zásoby · Hlavičková",
+    "title_en": "Header City lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_11_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 11,
+    "map": "headers_city",
+    "giver": "field_11_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      40,
+      64
+    ],
+    "site": [
+      78,
+      54
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 123,
+      "gold": 41
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Hlavičková",
+    "title_en": "Header City blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_11_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 11,
+    "map": "headers_city",
+    "giver": "field_11_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      40,
+      64
+    ],
+    "site": [
+      50,
+      19
+    ],
+    "prerequisites": [
+      "field_11_3_1"
+    ],
+    "rewards": {
+      "xp": 135,
+      "gold": 46,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Uzamčený svitek · Hlavičková",
+    "title_en": "Header City sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_12_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 12,
+    "map": "warehouses",
+    "giver": "field_12_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      8
+    ],
+    "site": [
+      37,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 132,
+      "gold": 44
+    },
+    "title_cs": "Skladová hlídka",
+    "title_en": "Warehouse reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_12_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 12,
+    "map": "warehouses",
+    "giver": "field_12_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      8
+    ],
+    "site": [
+      60,
+      72
+    ],
+    "prerequisites": [
+      "field_12_1_1"
+    ],
+    "rewards": {
+      "xp": 144,
+      "gold": 49
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Skladová",
+    "title_en": "Warehouse fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_12_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 12,
+    "map": "warehouses",
+    "giver": "field_12_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      83,
+      34
+    ],
+    "site": [
+      93,
+      56
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 132,
+      "gold": 44
+    },
+    "title_cs": "Skladová zásilka",
+    "title_en": "Warehouse delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_12_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 12,
+    "map": "warehouses",
+    "giver": "field_12_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      83,
+      34
+    ],
+    "site": [
+      100,
+      36
+    ],
+    "prerequisites": [
+      "field_12_2_1"
+    ],
+    "rewards": {
+      "xp": 144,
+      "gold": 49,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Ztracené zásoby · Skladová",
+    "title_en": "Warehouse lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_12_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 12,
+    "map": "warehouses",
+    "giver": "field_12_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      64
+    ],
+    "site": [
+      73,
+      53
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 132,
+      "gold": 44
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Skladová",
+    "title_en": "Warehouse rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_12_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 12,
+    "map": "warehouses",
+    "giver": "field_12_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      41,
+      64
+    ],
+    "site": [
+      50,
+      20
+    ],
+    "prerequisites": [
+      "field_12_3_1"
+    ],
+    "rewards": {
+      "xp": 144,
+      "gold": 49,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Skladová",
+    "title_en": "Warehouse sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_13_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 13,
+    "map": "memory_forge",
+    "giver": "field_13_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      14,
+      3
+    ],
+    "site": [
+      32,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 141,
+      "gold": 47
+    },
+    "title_cs": "Paměťová hlídka",
+    "title_en": "Memory Forge reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_13_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 13,
+    "map": "memory_forge",
+    "giver": "field_13_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      14,
+      3
+    ],
+    "site": [
+      57,
+      72
+    ],
+    "prerequisites": [
+      "field_13_1_1"
+    ],
+    "rewards": {
+      "xp": 153,
+      "gold": 52
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Paměťová",
+    "title_en": "Memory Forge fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_13_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 13,
+    "map": "memory_forge",
+    "giver": "field_13_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      77,
+      30
+    ],
+    "site": [
+      95,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 141,
+      "gold": 47
+    },
+    "title_cs": "Paměťová zásilka",
+    "title_en": "Memory Forge delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_13_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 13,
+    "map": "memory_forge",
+    "giver": "field_13_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      77,
+      30
+    ],
+    "site": [
+      107,
+      43
+    ],
+    "prerequisites": [
+      "field_13_2_1"
+    ],
+    "rewards": {
+      "xp": 153,
+      "gold": 52,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Paměťová",
+    "title_en": "Memory Forge lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_13_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 13,
+    "map": "memory_forge",
+    "giver": "field_13_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      39,
+      64
+    ],
+    "site": [
+      77,
+      54
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 141,
+      "gold": 47
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Paměťová",
+    "title_en": "Memory Forge blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_13_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 13,
+    "map": "memory_forge",
+    "giver": "field_13_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      39,
+      64
+    ],
+    "site": [
+      50,
+      21
+    ],
+    "prerequisites": [
+      "field_13_3_1"
+    ],
+    "rewards": {
+      "xp": 153,
+      "gold": 52,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Paměťová",
+    "title_en": "Memory Forge sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_14_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 14,
+    "map": "court",
+    "giver": "field_14_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      15,
+      4
+    ],
+    "site": [
+      29,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 150,
+      "gold": 50
+    },
+    "title_cs": "Soudní hlídka",
+    "title_en": "Court reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_14_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 14,
+    "map": "court",
+    "giver": "field_14_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      15,
+      4
+    ],
+    "site": [
+      61,
+      69
+    ],
+    "prerequisites": [
+      "field_14_1_1"
+    ],
+    "rewards": {
+      "xp": 162,
+      "gold": 55
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Soudní",
+    "title_en": "Court fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_14_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 14,
+    "map": "court",
+    "giver": "field_14_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      30
+    ],
+    "site": [
+      95,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 150,
+      "gold": 50
+    },
+    "title_cs": "Soudní zásilka",
+    "title_en": "Court delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_14_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 14,
+    "map": "court",
+    "giver": "field_14_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      30
+    ],
+    "site": [
+      106,
+      42
+    ],
+    "prerequisites": [
+      "field_14_2_1"
+    ],
+    "rewards": {
+      "xp": 162,
+      "gold": 55,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Soudní",
+    "title_en": "Court lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_14_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 14,
+    "map": "court",
+    "giver": "field_14_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      44,
+      64
+    ],
+    "site": [
+      73,
+      54
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 150,
+      "gold": 50
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 3,
+      "template": "int posun(int sila, int pulzy) {\n    return sila * pulzy;\n}",
+      "solution": "int posun(int sila, int pulzy) {\n    int lacny = 0; for (int i = 0; i < pulzy; i++) { lacny += sila + i; } return lacny;\n}",
+      "desc_cs": "Každý pulz je o 1 silnější než předchozí. Vrať celkovou sílu všech pulzů.",
+      "desc_en": "Each pulse is one point stronger than the last. Return the total force of all pulses.",
+      "tests": [
+        {
+          "args": [
+            2,
+            4
+          ],
+          "expect": 14,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            0
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            5,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Soudní",
+    "title_en": "Court rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_14_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 14,
+    "map": "court",
+    "giver": "field_14_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      44,
+      64
+    ],
+    "site": [
+      50,
+      19
+    ],
+    "prerequisites": [
+      "field_14_3_1"
+    ],
+    "rewards": {
+      "xp": 162,
+      "gold": 55,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "bandit",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 3,
+      "template": "int soucet(int limit, int krok) {\n    return limit / krok;\n}",
+      "solution": "int soucet(int limit, int krok) {\n    int body = 0; for (int i = krok; i <= limit; i += krok) { body += i; } return body;\n}",
+      "desc_cs": "Sečti kladné násobky kroku až po limit včetně něj. Krok je vždy kladný.",
+      "desc_en": "Sum the positive multiples of the step up to and including the limit. The step is always positive.",
+      "tests": [
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 24,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            11,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "title_cs": "Uzamčený svitek · Soudní",
+    "title_en": "Court sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je lapka. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a bandit. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_15_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 15,
+    "map": "tool_workshop",
+    "giver": "field_15_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      8
+    ],
+    "site": [
+      32,
+      31
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 159,
+      "gold": 53
+    },
+    "title_cs": "Nástrojová hlídka",
+    "title_en": "Workshop reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_15_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 15,
+    "map": "tool_workshop",
+    "giver": "field_15_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      8
+    ],
+    "site": [
+      58,
+      72
+    ],
+    "prerequisites": [
+      "field_15_1_1"
+    ],
+    "rewards": {
+      "xp": 171,
+      "gold": 58
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 3,
+      "template": "int posun(int sila, int pulzy) {\n    return sila * pulzy;\n}",
+      "solution": "int posun(int sila, int pulzy) {\n    int lacny = 0; for (int i = 0; i < pulzy; i++) { lacny += sila + i; } return lacny;\n}",
+      "desc_cs": "Každý pulz je o 1 silnější než předchozí. Vrať celkovou sílu všech pulzů.",
+      "desc_en": "Each pulse is one point stronger than the last. Return the total force of all pulses.",
+      "tests": [
+        {
+          "args": [
+            2,
+            4
+          ],
+          "expect": 14,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            0
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            5,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Nástrojová",
+    "title_en": "Workshop fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_15_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 15,
+    "map": "tool_workshop",
+    "giver": "field_15_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      84,
+      28
+    ],
+    "site": [
+      95,
+      61
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 159,
+      "gold": 53
+    },
+    "title_cs": "Nástrojová zásilka",
+    "title_en": "Workshop delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_15_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 15,
+    "map": "tool_workshop",
+    "giver": "field_15_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      84,
+      28
+    ],
+    "site": [
+      106,
+      42
+    ],
+    "prerequisites": [
+      "field_15_2_1"
+    ],
+    "rewards": {
+      "xp": 171,
+      "gold": 58,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 3,
+      "template": "int soucet(int limit, int krok) {\n    return limit / krok;\n}",
+      "solution": "int soucet(int limit, int krok) {\n    int body = 0; for (int i = krok; i <= limit; i += krok) { body += i; } return body;\n}",
+      "desc_cs": "Sečti kladné násobky kroku až po limit včetně něj. Krok je vždy kladný.",
+      "desc_en": "Sum the positive multiples of the step up to and including the limit. The step is always positive.",
+      "tests": [
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 24,
+          "visible": true
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            11,
+            3
+          ],
+          "expect": 18,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "loops"
+    ],
+    "title_cs": "Ztracené zásoby · Nástrojová",
+    "title_en": "Workshop lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_15_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 15,
+    "map": "tool_workshop",
+    "giver": "field_15_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      35,
+      66
+    ],
+    "site": [
+      73,
+      51
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 159,
+      "gold": 53
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Nástrojová",
+    "title_en": "Workshop blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_15_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 15,
+    "map": "tool_workshop",
+    "giver": "field_15_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      35,
+      66
+    ],
+    "site": [
+      50,
+      20
+    ],
+    "prerequisites": [
+      "field_15_3_1"
+    ],
+    "rewards": {
+      "xp": 171,
+      "gold": 58,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Uzamčený svitek · Nástrojová",
+    "title_en": "Workshop sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_16_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 16,
+    "map": "academy",
+    "giver": "field_16_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      8
+    ],
+    "site": [
+      33,
+      36
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 168,
+      "gold": 56
+    },
+    "title_cs": "Akademická hlídka",
+    "title_en": "Academy reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_16_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 16,
+    "map": "academy",
+    "giver": "field_16_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      8
+    ],
+    "site": [
+      54,
+      76
+    ],
+    "prerequisites": [
+      "field_16_1_1"
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 61
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 1,
+      "template": "int posun(int sila, int odpor) {\n    return odpor - sila;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    return sila - odpor;\n}",
+      "desc_cs": "Vrať sílu po odečtení odporu.",
+      "desc_en": "Return the force left after subtracting resistance.",
+      "tests": [
+        {
+          "args": [
+            8,
+            3
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            12,
+            4
+          ],
+          "expect": 8,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Akademická",
+    "title_en": "Academy fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_16_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 16,
+    "map": "academy",
+    "giver": "field_16_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      30
+    ],
+    "site": [
+      95,
+      62
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 168,
+      "gold": 56
+    },
+    "title_cs": "Akademická zásilka",
+    "title_en": "Academy delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_16_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 16,
+    "map": "academy",
+    "giver": "field_16_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      82,
+      30
+    ],
+    "site": [
+      106,
+      43
+    ],
+    "prerequisites": [
+      "field_16_2_1"
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 61,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 1,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni - druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    return prvni + druha;\n}",
+      "desc_cs": "Zámek čeká součet čísel vyrytých na obou destičkách. Jejich hodnoty dostaneš jako dva vstupy.",
+      "desc_en": "The lock expects the sum of the numbers on the two plates. Both values are passed as inputs.",
+      "tests": [
+        {
+          "args": [
+            4,
+            7
+          ],
+          "expect": 11,
+          "visible": true
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expect": 5,
+          "visible": true
+        },
+        {
+          "args": [
+            9,
+            13
+          ],
+          "expect": 22,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return"
+    ],
+    "title_cs": "Ztracené zásoby · Akademická",
+    "title_en": "Academy lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_16_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 16,
+    "map": "academy",
+    "giver": "field_16_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      47,
+      64
+    ],
+    "site": [
+      72,
+      50
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 168,
+      "gold": 56
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "rock_big",
+    "title_cs": "Zával u cesty · Akademická",
+    "title_en": "Academy rockfall",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail."
+  },
+  {
+    "id": "field_16_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 16,
+    "map": "academy",
+    "giver": "field_16_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      47,
+      64
+    ],
+    "site": [
+      51,
+      20
+    ],
+    "prerequisites": [
+      "field_16_3_1"
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 61,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "golem",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Akademická",
+    "title_en": "Academy sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je golem. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a golem. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_17_1_1",
+    "type": "field",
+    "action": "scout",
+    "region": 17,
+    "map": "council_hall",
+    "giver": "field_17_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      7
+    ],
+    "site": [
+      10,
+      11
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 177,
+      "gold": 59
+    },
+    "title_cs": "Radní hlídka",
+    "title_en": "Council reconnaissance",
+    "story_cs": "Dojdi k označené stezce a prohlédni si poškozený rozcestník. Až budeš vědět, co se stalo, vrať se s hlášením.",
+    "story_en": "Find the marked trail and inspect the damaged signpost. Return with your report once you know what happened."
+  },
+  {
+    "id": "field_17_1_2",
+    "type": "field",
+    "action": "repair",
+    "region": 17,
+    "map": "council_hall",
+    "giver": "field_17_1",
+    "giver_cs": "Správce cest",
+    "giver_en": "Road warden",
+    "sprite": "npc_guard",
+    "contact": [
+      3,
+      7
+    ],
+    "site": [
+      19,
+      22
+    ],
+    "prerequisites": [
+      "field_17_1_1"
+    ],
+    "rewards": {
+      "xp": 189,
+      "gold": 64
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila + odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (sila <= odpor) return 0; return sila - odpor;\n}",
+      "desc_cs": "Při nedostatečné síle vrať 0, jinak vrať rozdíl síly a odporu.",
+      "desc_en": "Return 0 if the force cannot beat resistance. Otherwise return the difference.",
+      "tests": [
+        {
+          "args": [
+            9,
+            2
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            4,
+            9
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Sesunutá kláda · Radní",
+    "title_en": "Council fallen log",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_17_2_1",
+    "type": "field",
+    "action": "delivery",
+    "region": 17,
+    "map": "council_hall",
+    "giver": "field_17_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      24,
+      9
+    ],
+    "site": [
+      29,
+      20
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 177,
+      "gold": 59
+    },
+    "title_cs": "Radní zásilka",
+    "title_en": "Council delivery",
+    "story_cs": "Dones brašnu s obvazy čekající hlídce na druhé straně oblasti. Odměnu dostaneš při předání.",
+    "story_en": "Deliver the satchel of bandages to the waiting patrol across the area. Collect your reward on delivery."
+  },
+  {
+    "id": "field_17_2_2",
+    "type": "field",
+    "action": "cache",
+    "region": 17,
+    "map": "council_hall",
+    "giver": "field_17_2",
+    "giver_cs": "Zásobovačka hlídky",
+    "giver_en": "Patrol quartermaster",
+    "sprite": "npc_merchant",
+    "contact": [
+      24,
+      9
+    ],
+    "site": [
+      33,
+      13
+    ],
+    "prerequisites": [
+      "field_17_2_1"
+    ],
+    "rewards": {
+      "xp": 189,
+      "gold": 64,
+      "items": [
+        {
+          "slot": "armor",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "skeleton",
+    "guards": 1,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return (prvni + druha) / 2;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (prvni > druha) return prvni; return druha;\n}",
+      "desc_cs": "Zámek čeká vyšší hodnotu z obou destiček.",
+      "desc_en": "The lock expects the larger of the two values.",
+      "tests": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expect": 7,
+          "visible": true
+        },
+        {
+          "args": [
+            8,
+            1
+          ],
+          "expect": 8,
+          "visible": true
+        },
+        {
+          "args": [
+            6,
+            6
+          ],
+          "expect": 6,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Ztracené zásoby · Radní",
+    "title_en": "Council lost supplies",
+    "story_cs": "Dojdi k označené skrýši. Strážce je kostlivec. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a skeleton. Defeat the guards, solve the chest lock in code, and recover the contents."
+  },
+  {
+    "id": "field_17_3_1",
+    "type": "field",
+    "action": "repair",
+    "region": 17,
+    "map": "council_hall",
+    "giver": "field_17_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      13,
+      20
+    ],
+    "site": [
+      23,
+      14
+    ],
+    "prerequisites": [],
+    "rewards": {
+      "xp": 177,
+      "gold": 59
+    },
+    "lesson": {
+      "entry": "posun",
+      "phase": 2,
+      "template": "int posun(int sila, int odpor) {\n    return sila / odpor;\n}",
+      "solution": "int posun(int sila, int odpor) {\n    if (odpor <= 0) return 0; return (sila + odpor - 1) / odpor;\n}",
+      "desc_cs": "Vrať počet pulzů zaokrouhlený nahoru. Je-li odpor 0 nebo menší, vrať 0.",
+      "desc_en": "Return the number of pulses rounded up. Return 0 when resistance is zero or lower.",
+      "tests": [
+        {
+          "args": [
+            11,
+            4
+          ],
+          "expect": 3,
+          "visible": true
+        },
+        {
+          "args": [
+            10,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "obstacle": "log",
+    "title_cs": "Zablokovaná stezka · Radní",
+    "title_en": "Council blocked trail",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away."
+  },
+  {
+    "id": "field_17_3_2",
+    "type": "field",
+    "action": "cache",
+    "region": 17,
+    "map": "council_hall",
+    "giver": "field_17_3",
+    "giver_cs": "Polní kouzelnice",
+    "giver_en": "Field mage",
+    "sprite": "npc_ada",
+    "contact": [
+      13,
+      20
+    ],
+    "site": [
+      16,
+      6
+    ],
+    "prerequisites": [
+      "field_17_3_1"
+    ],
+    "rewards": {
+      "xp": 189,
+      "gold": 64,
+      "items": [
+        {
+          "slot": "ring",
+          "tier": "uncommon"
+        }
+      ]
+    },
+    "enemy": "skeleton",
+    "guards": 2,
+    "lesson": {
+      "entry": "soucet",
+      "phase": 2,
+      "template": "int soucet(int prvni, int druha) {\n    return prvni * druha;\n}",
+      "solution": "int soucet(int prvni, int druha) {\n    if (druha <= 0) return 0; return prvni % druha;\n}",
+      "desc_cs": "Vrať zbytek po dělení prvního čísla druhým. Pro nulu nebo záporného dělitele vrať 0.",
+      "desc_en": "Return the remainder when dividing the first number by the second. Return 0 for zero or negative divisors.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5
+          ],
+          "expect": 2,
+          "visible": true
+        },
+        {
+          "args": [
+            15,
+            3
+          ],
+          "expect": 0,
+          "visible": true
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expect": 0,
+          "visible": false
+        }
+      ]
+    },
+    "concepts": [
+      "expressions",
+      "return",
+      "conditions"
+    ],
+    "title_cs": "Uzamčený svitek · Radní",
+    "title_en": "Council sealed scroll",
+    "story_cs": "Dojdi k označené skrýši. Strážce je kostlivec. Poraž stráže, prolom kódem zámek bedny a vyzvedni obsah.",
+    "story_en": "Find the marked cache. Its guard is a skeleton. Defeat the guards, solve the chest lock in code, and recover the contents."
+  }
+]

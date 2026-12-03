@@ -1,0 +1,159 @@
+extends Node3D
+## A field objective lives at a map site. Quest state and guard count are saved by Quests.
+
+var quest: Dictionary
+var game: Node
+var _model: Node3D
+var _blocker: StaticBody3D
+var _mage: NpcFigure
+var _guards_spawned := false
+
+
+static func center(cell: Array) -> Vector3:
+	return Vector3(float(cell[0]) + 0.5, 0.0, float(cell[1]) + 0.5)
+
+
+func _ready() -> void:
+	add_to_group("field_sites")
+	add_to_group("interactable")
+	match quest.action:
+		"repair":
+			_add_mage("Čarodějka", "Mage", Vector3.RIGHT * 1.3, "npc_ada")
+			_add_model(quest.obstacle)
+			_model.rotation_degrees.y = 90.0
+			if Quests.state(quest.id) == "done":
+				_model.position = _cleared_position()
+				_model.rotation_degrees.y = 145.0
+			else:
+				_build_blocker()
+		"scout":
+			_add_model("notice_board")
+		"delivery":
+			_add_mage("Hlídka", "Patrol", Vector3.ZERO, "npc_guard")
+		"cache":
+			_add_model("chest_wood_open" if Quests.state(quest.id) in ["ready", "done"] else "chest_wood")
+	Quests.quest_changed.connect(_refresh)
+	_refresh(quest.id, Quests.state(quest.id))
+
+
+func _add_model(model_name: String) -> void:
+	_model = Visual.model(model_name)
+	add_child(_model)
+
+
+func _add_mage(cs: String, en: String, offset: Vector3, sprite: String) -> void:
+	_mage = NpcFigure.new()
+	_mage.sprite_name = sprite
+	_mage.display_name = cs if Loc.language == "cs" else en
+	_mage.position = offset
+	add_child(_mage)
+	_mage.remove_from_group("interactable")
+	_mage.remove_from_group("npcs")
+
+
+func _cell() -> Vector2i:
+	return Vector2i(int(quest.site[0]), int(quest.site[1]))
+
+
+func _build_blocker() -> void:
+	_blocker = StaticBody3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.82, 0.65, 0.72)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position.y = 0.32
+	_blocker.add_child(collision)
+	add_child(_blocker)
+	game.world.field_blockers[_cell()] = true
+
+
+func _refresh(id: String, state: String) -> void:
+	if id != quest.id or state != "active" or quest.action != "cache" or _guards_spawned:
+		return
+	_guards_spawned = true
+	var remaining := int(quest.guards) - _defeated_guards()
+	for i in remaining:
+		var offset := Vector3.RIGHT * (1.0 if i == 0 else -1.0)
+		var guard: Enemy = game.spawn_enemy(quest.enemy, position + offset)
+		guard.killed.connect(func(_enemy: Enemy): Quests.field_clear_guard(quest.id))
+
+
+func _defeated_guards() -> int:
+	return int(Quests.progress.get(quest.id, 0))
+
+
+func prompt() -> String:
+	if Quests.state(quest.id) != "active":
+		return ""
+	var cs := Loc.language == "cs"
+	var action := ""
+	match quest.action:
+		"scout": action = "Prohlédnout rozcestník" if cs else "Inspect signpost"
+		"delivery": action = "Předat obvazy" if cs else "Hand over bandages"
+		"repair": action = "Opravit kouzlo" if cs else "Fix the spell"
+		"cache": action = "Prolomit zámek" if cs else "Solve the lock"
+	return "[%s] %s" % [Controls.key_caption("interact"), action]
+
+
+func interact(_game: Node) -> void:
+	if Quests.state(quest.id) != "active":
+		return
+	var cs := Loc.language == "cs"
+	match quest.action:
+		"scout":
+			game.hud.log_message("Značky jsou poškozené. Vrať se s hlášením." if cs else "The trail marks are damaged. Return with your report.")
+			Quests.field_report_ready(quest.id)
+		"delivery":
+			Quests.complete(quest.id)
+		"repair", "cache":
+			if quest.action == "cache" and _defeated_guards() < int(quest.guards):
+				game.hud.log_message(("Nejdřív poraz stráže u bedny (%d/%d)." if cs else "Defeat the cache guards first (%d/%d).") % [_defeated_guards(), int(quest.guards)])
+				return
+			var lesson: Dictionary = quest.lesson
+			game.quest_editor.open_function(Quests.title(quest.id), Loc.pick(lesson, "desc"), lesson, lesson.template, _solved)
+
+
+func _solved() -> void:
+	if Quests.state(quest.id) != "active":
+		return
+	if quest.action == "cache":
+		_model.queue_free()
+		_add_model("chest_wood_open")
+		SpellEffects.shockwave(self, global_position + Vector3.UP * 0.4, 0.9, Color("#ffd15c"))
+		game.hud.log_message("Obsah bedny je u tebe. Vrať se pro odměnu." if Loc.language == "cs" else "You recovered the contents. Return for your reward.")
+		Quests.field_report_ready(quest.id)
+		return
+	Quests.complete(quest.id)
+	_cast_and_roll()
+
+
+func _cleared_position() -> Vector3:
+	return Vector3(-1.45, 0.0, 0.3)
+
+
+func _cast_and_roll() -> void:
+	var start := _mage.position + Vector3(0, 1.0, 0)
+	var pulse := MeshInstance3D.new()
+	var orb := SphereMesh.new()
+	orb.radius = 0.09
+	orb.height = 0.18
+	pulse.mesh = orb
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color("#84e0be")
+	pulse.material_override = glow
+	pulse.position = start
+	add_child(pulse)
+	Audio.play_sfx("hack_ok")
+	SpellEffects.shockwave(self, to_global(start), 0.8, Color("#84e0be"))
+	var t := create_tween()
+	t.tween_property(pulse, "position", Vector3(0, 0.32, 0), 0.34)
+	t.tween_callback(func():
+		pulse.queue_free()
+		SpellEffects.shockwave(self, global_position + Vector3.UP * 0.32, 1.5, Color("#84e0be"))
+		_blocker.queue_free()
+		game.world.field_blockers.erase(_cell())
+		game.field_path_changed(_cell())
+	)
+	t.tween_property(_model, "position", _cleared_position(), 0.58).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(_model, "rotation_degrees", Vector3(360, 145, 0), 0.58)

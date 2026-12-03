@@ -23,6 +23,7 @@ func _ready() -> void:
 	_water.mesh = plane
 	var wm := StandardMaterial3D.new()
 	wm.albedo_color = Color(0.18, 0.42, 0.55, 0.75)
+	Visual.prop_detail(wm, preload("res://assets/textures/tiles/water_0.png"))
 	wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_water.material_override = wm
 	_water.position.y = -0.05
@@ -32,6 +33,7 @@ func _ready() -> void:
 	add_child(_platform)
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color("#6d7272")
+	Visual.prop_detail(stone, preload("res://assets/textures/tiles/wall_side.png"))
 	var slab := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.96, 0.2, 0.96)
@@ -51,6 +53,7 @@ func _ready() -> void:
 	_platform.add_child(_lectern)
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color("#6b4a2b")
+	Visual.prop_detail(wood, preload("res://assets/textures/tiles/bark.png"))
 	var stand := MeshInstance3D.new()
 	var sb := BoxMesh.new()
 	sb.size = Vector3(0.14, 0.7, 0.14)
@@ -64,6 +67,7 @@ func _ready() -> void:
 	book.mesh = bb
 	var bm := StandardMaterial3D.new()
 	bm.albedo_color = Color("#d9c08a")
+	Visual.prop_detail(bm, preload("res://assets/textures/tiles/code_stone.png"))
 	bm.emission_enabled = true
 	bm.emission = Color("#ffd98a")
 	bm.emission_energy_multiplier = 0.6

@@ -135,7 +135,7 @@ func _focus_dialog() -> void:
 		target.grab_focus()
 
 
-func start(p_npc: String, p_sprite: String) -> void:
+func start(p_npc: String, p_sprite: String, speaker := "") -> void:
 	npc = p_npc
 	sprite_name = p_sprite
 	var at := AtlasTexture.new()
@@ -143,7 +143,7 @@ func start(p_npc: String, p_sprite: String) -> void:
 	at.region = Rect2(13, 8, 38, 38)
 	_portrait.texture = at
 	var names: Array = NPC_NAMES.get(npc, [npc, npc])
-	_name.text = names[0] if Loc.language == "cs" else names[1]
+	_name.text = speaker if not speaker.is_empty() else str(names[0] if Loc.language == "cs" else names[1])
 	var node := Quests.pick_node(npc)
 	if node.is_empty() and npc in GearShop.VENDORS:
 		node = {"cs": "Podívej se, jakou mám výstroj.", "en": "Have a look at my gear."}

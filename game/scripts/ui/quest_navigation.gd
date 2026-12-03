@@ -34,6 +34,11 @@ func invalidate(_id := "", _state := "") -> void:
 	_dirty = true
 
 
+func update_tile(cell: Vector2i) -> void:
+	_grid.set_point_solid(cell, not _world.is_walkable(cell))
+	invalidate()
+
+
 func routes() -> Array[Dictionary]:
 	var position := _player.position
 	var cell := Vector2i(floori(position.x), floori(position.z))
@@ -161,6 +166,11 @@ func _find_goal(q: Dictionary, region: int, state: String) -> Dictionary:
 	var giver: String = q.get("giver", "")
 	if region != _scene.region:
 		return _gate_towards(region, false, giver)
+	if q.type == "field" and state == "active":
+		var site := Vector3(float(q.site[0]) + 0.5, 0.0, float(q.site[1]) + 0.5)
+		var objectives := {"scout": ["Rozcestník", "Signpost"], "delivery": ["Čekající hlídka", "Waiting patrol"],
+			"repair": ["Čarodějka u překážky", "Mage by the obstruction"], "cache": ["Střežená bedna", "Guarded chest"]}
+		return {"position": site, "detail": objectives[q.action][0 if Loc.language == "cs" else 1]}
 	if q.type == "combat" and state == "active":
 		var kind: String = q.get("goal", {}).get("kind", "")
 		var closest := Vector3.INF
@@ -175,7 +185,7 @@ func _find_goal(q: Dictionary, region: int, state: String) -> Dictionary:
 			npc_type = str(npc.sprite).trim_prefix("npc_")
 		if not giver.is_empty() and giver == npc_type:
 			var names: Array = DialogBox.NPC_NAMES.get(giver, [giver, giver])
-			return {"position": npc.pos, "detail": names[0] if Loc.language == "cs" else names[1]}
+			return {"position": npc.pos, "detail": npc.get("display_name", names[0] if Loc.language == "cs" else names[1])}
 	return _gate_towards(region, false, giver) if not giver.is_empty() else {}
 
 

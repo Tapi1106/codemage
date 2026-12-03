@@ -22,17 +22,15 @@ func _initialize() -> void:
 	sun.light_color = Color("#ffd29a")
 	sun.shadow_enabled = true
 	root3d.add_child(sun)
-	RenderingServer.global_shader_parameter_set("camera_pos", Vector3(0, -100, 0))
-	RenderingServer.global_shader_parameter_set("player_pos", Vector3(0, -100, 0))
 	var names: Array = []
 	for f in DirAccess.get_files_at("res://assets/models"):
 		if f.ends_with(".glb") and (filter == "" or f.contains(filter)):
 			names.append(f.get_basename())
 	names.sort()
-	var cols := mini(5, names.size())
+	var cols := mini(12, names.size())
 	for i in names.size():
-		var n: Node3D = Visual.model(names[i])
-		n.position = Vector3((i % cols) * 4.5, 0, (i / cols) * 5.0)
+		var n: Node3D = Visual.model(names[i], false)
+		n.position = Vector3((i % cols) * 4.5, 0, floori(float(i) / cols) * 5.0)
 		root3d.add_child(n)
 		var label := Label3D.new()
 		label.text = names[i]
@@ -43,11 +41,12 @@ func _initialize() -> void:
 		root3d.add_child(label)
 	var rows := ceili(names.size() / float(cols))
 	var cam := Camera3D.new()
-	cam.fov = 40
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	root3d.add_child(cam)
 	var center := Vector3((cols - 1) * 4.5 / 2.0, 0, (rows - 1) * 5.0 / 2.0)
-	var span := maxf(float(mini(cols, names.size())) * 4.5, rows * 5.0)
-	cam.look_at_from_position(center + Vector3(0, span * 0.55 + 2.0, span * 0.75 + 3.0), center + Vector3(0, 1, 0), Vector3.UP)
+	var screen := root.get_visible_rect().size
+	cam.size = maxf((cols * 4.5 + 2.0) * screen.y / screen.x, rows * 4.3 + 5.0)
+	cam.look_at_from_position(center + Vector3(0, 40, 26), center + Vector3(0, 1, 0), Vector3.UP)
 	cam.current = true
 	for i in 10:
 		await process_frame

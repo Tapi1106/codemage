@@ -57,6 +57,71 @@ func test_travel_chain_runs_across_regions_and_reaches_each_obelisk() -> void:
 		world.free()
 
 
+func test_town_enclosures_have_only_walk_through_gates() -> void:
+	for name in ["village_core", "village", "city"]:
+		var world := GridWorld.new()
+		world.load_file("res://data/maps/%s.txt" % name)
+		var right := 39 if name == "city" else 31
+		var bottom := 29 if name == "city" else 31
+		var gates: Array[Vector2i] = []
+		for z in range(1, bottom + 1):
+			for x in range(right + 1):
+				if x not in [0, right] and z not in [1, bottom]:
+					continue
+				var tile := world.cell_char(x, z)
+				assert_true(tile in ["#", "Q", "\uE16B"], "%s: enclosure at %s" % [name, Vector2i(x, z)])
+				if tile == "\uE16B":
+					gates.append(Vector2i(x, z))
+					var direction := Vector2i.RIGHT if x in [0, right] else Vector2i.DOWN
+					assert_true(world.is_walkable(Vector2i(x, z) - direction), name + ": gate has an approach")
+					assert_true(world.is_walkable(Vector2i(x, z) + direction), name + ": gate leads outside")
+		assert_eq(gates.size(), 0 if name == "village_core" else 2, name + ": gate count")
+		world.free()
+
+
+func test_all_prop_models_have_surface_textures() -> void:
+	var model_count := 0
+	for file in DirAccess.get_files_at("res://assets/models"):
+		if not file.ends_with(".glb"):
+			continue
+		model_count += 1
+		assert_gt(Visual.prop_surface(file.get_basename()), 0, file + ": surface texture")
+	assert_gt(model_count, 0, "The model catalog was scanned")
+
+
+func test_field_quests_cover_each_region_with_reachable_sites_and_working_lessons() -> void:
+	var route = preload("res://scripts/world/region_travel.gd")
+	for name in route.MAPS:
+		var world := GridWorld.new()
+		world.load_file("res://data/maps/%s.txt" % name)
+		var quests: Array = Quests.field_by_map.get(name, [])
+		assert_eq(quests.size(), 6, name + ": six quests")
+		var contacts := {}
+		var sites := {}
+		for quest in quests:
+			if quest.action == "repair":
+				world.field_blockers[Vector2i(int(quest.site[0]), int(quest.site[1]))] = true
+		var reached := _reachable(world, Vector2i(int(world.player_start.x), int(world.player_start.z)))
+		for quest in quests:
+			var contact := Vector2i(int(quest.contact[0]), int(quest.contact[1]))
+			var site := Vector2i(int(quest.site[0]), int(quest.site[1]))
+			contacts[contact] = true
+			sites[site] = true
+			assert_true(reached.has(contact), quest.id + ": reachable giver")
+			if quest.action == "repair":
+				assert_true(reached.has(site + Vector2i.RIGHT), quest.id + ": reachable mage")
+			else:
+				assert_true(reached.has(site), quest.id + ": reachable objective")
+			if quest.has("lesson"):
+				var lesson: Dictionary = quest.lesson.duplicate()
+				lesson.type = "write_function"
+				assert_true(Quests.evaluate_def(lesson, lesson.solution).passed, quest.id + ": solution")
+				assert_false(Quests.evaluate_def(lesson, lesson.template).passed, quest.id + ": broken code")
+		assert_eq(contacts.size(), 3, name + ": three separate quest givers")
+		assert_eq(sites.size(), 6, name + ": six separate objectives")
+		world.free()
+
+
 func test_village_wilderness_has_only_weak_enemies() -> void:
 	var map := GridWorld.new()
 	map.load_text(FileAccess.get_file_as_string("res://data/maps/village.txt"))

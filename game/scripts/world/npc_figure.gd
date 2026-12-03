@@ -59,4 +59,4 @@ func interact(game: Node) -> void:
 	if npc_type == "ada":
 		Tutorial.request_help()   # Ada zopakuje, co dělat (a při dalším oslovení přidá nápovědu)
 		return
-	game.dialog.start(npc_type, sprite_name)
+	game.dialog.start(npc_type, sprite_name, display_name)

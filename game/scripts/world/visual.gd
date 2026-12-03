@@ -75,18 +75,54 @@ static func occlusion_cut(frag_uv: Vector2, frag_depth: float, frag_height: floa
 	return 0.0
 
 
-## Načte low-poly model (.glb) a nahradí jeho materiál toon shaderem s barvami vrcholů.
+## Povrch se sdílí mezi všemi instancemi stejného druhu, včetně MultiMesh.
+static func prop_surface(model_name: String) -> int:
+	if model_name.begins_with("chest_iron") or model_name.begins_with("chest_gold"):
+		return 6
+	for prefix in ["rune_stone", "chest", "house_thatch", "house_shingle", "tree", "conifer", "autumn_tree", "banner", "market_stall", "crystal"]:
+		if model_name.begins_with(prefix + "_"):
+			model_name = prefix
+			break
+	match model_name:
+		"gate", "gate_open", "travel_arch", "trial_portal", "tower", "keep", "well", "pillar", "low_wall", "dungeon_wall", "dungeon_pillar", "waystone", "altar_self", "sarcophagus", "rune_stone":
+			return 1  # zděný kámen
+		"bench", "bridge", "cart", "crate", "fence", "barrel", "lantern_post", "notice_board", "chest", "torch":
+			return 2  # dřevo a kování
+		"house_thatch":
+			return 8  # došky
+		"house_shingle", "tavern", "smithy":
+			return 3  # omítka, trámy a krytina
+		"tree", "conifer", "autumn_tree", "bush", "log", "woodpile", "haystack":
+			return 4  # kůra, listí a sláma
+		"banner", "market_stall", "cobweb":
+			return 5  # tkanina, vlákna a dřevěné podpěry
+		"chains", "crystal":
+			return 6  # kov a krystal
+		"castle_wall", "rock", "rock_big":
+			return 7  # nepravidelný kámen, u hradeb spáry již modeluje geometrie
+	return 0
+
+
+static func prop_detail(material: StandardMaterial3D, tile: Texture2D) -> void:
+	material.albedo_texture = tile
+	material.uv1_triplanar = true
+	material.uv1_scale = Vector3.ONE * 1.5
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+
+
+## Načte low-poly model (.glb), zachová jeho paletu a přidá povrchovou texturu.
 static func model(model_name: String, cutout := true) -> Node3D:
 	var scene: PackedScene = load("res://assets/models/%s.glb" % model_name)
 	var node: Node3D = scene.instantiate()
-	var material := world_material()
-	if not cutout:
-		if not _world_materials.has("solid_prop"):
-			var solid := material.duplicate() as ShaderMaterial
-			solid.set_shader_parameter("occlusion_fade", false)
-			_world_materials["solid_prop"] = solid
-		material = _world_materials["solid_prop"]
+	var surface := prop_surface(model_name)
+	var key := "prop_%d_%s" % [surface, cutout]
+	if not _world_materials.has(key):
+		var material := world_material().duplicate() as ShaderMaterial
+		material.set_shader_parameter("prop_surface", surface)
+		material.set_shader_parameter("detail_atlas", preload("res://assets/textures/tiles_atlas.png"))
+		material.set_shader_parameter("occlusion_fade", cutout)
+		_world_materials[key] = material
 	for mi in node.find_children("*", "MeshInstance3D", true, false):
-		mi.material_override = material
+		mi.material_override = _world_materials[key]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	return node

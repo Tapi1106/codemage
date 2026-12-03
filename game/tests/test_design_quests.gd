@@ -17,8 +17,12 @@ func test_every_quest_has_valid_data() -> void:
 	assert_gt(Quests.defs.size(), 9, "Region 1: hlavní + 8 questů + boss")
 	for id in Quests.defs:
 		var q: Dictionary = Quests.defs[id]
-		assert_true(Loc.has_key(q.title_key), id + ": title_key v CSV")
-		assert_true(Loc.has_key(q.story_key), id + ": story_key v CSV")
+		if q.type == "field":
+			for key in ["title_cs", "title_en", "story_cs", "story_en"]:
+				assert_false(str(q.get(key, "")).is_empty(), id + ": " + key)
+		else:
+			assert_true(Loc.has_key(q.title_key), id + ": title_key v CSV")
+			assert_true(Loc.has_key(q.story_key), id + ": story_key v CSV")
 		for h in q.get("hints", []):
 			assert_true(Loc.has_key(h), id + ": " + h)
 		for p in q.get("prerequisites", []):

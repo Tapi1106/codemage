@@ -19,6 +19,7 @@ var attempts: Dictionary = {}      ## id → počet neúspěšných odevzdání
 var hint_level: Dictionary = {}    ## id → nejvyšší odhalená nápověda (0–3)
 var test_failures: Dictionary = {} ## id → neúspěšná spuštění testů (adaptivní pomoc, DESIGN_ONBOARDING §6)
 var _dialogs: Dictionary = {}
+var field_by_map: Dictionary = {}
 var _combat_kills: Dictionary = {} ## cast_id → počet zabitých panáků
 var _cast_statements: Dictionary = {}
 
@@ -40,6 +41,13 @@ func load_defs() -> void:
 		if f.ends_with(".json"):
 			var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + f))
 			defs[q.id] = q
+	field_by_map.clear()
+	var field: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
+	for q in field:
+		defs[q.id] = q
+		if not field_by_map.has(q.map):
+			field_by_map[q.map] = []
+		field_by_map[q.map].append(q)
 	order = defs.keys()
 	order.sort()
 
@@ -61,11 +69,16 @@ func state(id: String) -> String:
 
 
 func title(id: String) -> String:
-	return Loc.t(defs[id].title_key)
+	return Loc.pick(defs[id], "title") if defs[id].type == "field" else Loc.t(defs[id].title_key)
 
 
 func story(id: String) -> String:
-	return Loc.t(defs[id].story_key)
+	var q: Dictionary = defs[id]
+	if q.type != "field":
+		return Loc.t(q.story_key)
+	if state(id) == "ready":
+		return "Vrať se k zadavateli pro odměnu." if Loc.language == "cs" else "Return to the quest giver for your reward."
+	return Loc.pick(q, "story")
 
 
 func is_code_quest(id: String) -> bool:
@@ -84,6 +97,8 @@ func available(id: String) -> bool:
 	if state(id) != "inactive" or not prerequisites_met(id) or defs[id].get("main", false):
 		return false
 	var region := int(defs[id].get("region", 1))
+	if defs[id].type == "field":
+		return GameState.region == region and GameState.language_phase >= int(defs[id].get("lesson", {}).get("phase", 1))
 	var main_id := "r%d_main" % region
 	if region != 1 and (not defs.has(main_id) or not defs[id].has("giver")):   # deníkové questy (r4_program)
 		return GameState.region == region and GameState.language_phase >= int(defs[id].get("phase", 1))
@@ -99,6 +114,8 @@ func start(id: String) -> void:
 	_teach_quest_elements(id)
 	_check_ready(id)
 	quest_changed.emit(id, states[id])
+	if defs[id].type == "field":
+		GameState.autosave()
 
 
 ## D-122: bojový úkol, který učí nový element (r1_q07 – blesk), dá hráči jeho Svitek elementu, jinak by
@@ -112,6 +129,22 @@ func _teach_quest_elements(id: String) -> void:
 			if str(e.enum) == m.get_string(1) and Skills.unlock_element(str(e.id)):
 				reward_message.emit(("Učitel ti dal Svitek elementu: %s (Element::%s)." if Loc.language == "cs" else
 					"The teacher gave you an element scroll: %s (Element::%s).") % [Skills.txt(e.name), e.enum])
+
+
+func field_clear_guard(id: String) -> void:
+	if state(id) != "active":
+		return
+	progress[id] = int(progress.get(id, 0)) + 1
+	quest_changed.emit(id, "active")
+	GameState.autosave()
+
+
+func field_report_ready(id: String) -> void:
+	if state(id) != "active":
+		return
+	states[id] = "ready"
+	quest_changed.emit(id, "ready")
+	GameState.autosave()
 
 
 func _check_ready(id: String) -> void:
@@ -736,10 +769,14 @@ func _quest_nodes(npc: String) -> Array:
 			out.append({"id": "offer_" + id, "if": "quest_available:" + id, "cs": story(id), "en": story(id),
 				"choices": [{"cs": "Pustím se do toho.", "en": "I'm on it.", "action": ("start_quest:%s;open_quest:%s" % [id, id]) if is_code_quest(id) else "start_quest:" + id, "next": ""},
 					{"cs": "Později.", "en": "Later.", "next": ""}]})
+		elif q.type == "field" and state(id) == "ready":
+			out.append({"id": "ready_" + id, "if": "quest_ready:" + id,
+				"cs": "Díky, to nám pomůže. Tady je slíbená odměna.", "en": "Thanks, that will help us. Here's your reward.",
+				"choices": [{"cs": "Převzít odměnu", "en": "Collect reward", "action": "complete_quest:" + id, "next": ""}]})
 		elif state(id) == "active":
 			var text := story(id) if q.type != "combat" else "%s\n(%d / %d)" % [story(id), int(progress.get(id, 0)), int(q.goal.kills)]
 			var choices: Array = [{"cs": "Zatím ne.", "en": "Not yet.", "next": ""}]
-			if q.type != "combat":
+			if q.type not in ["combat", "field"]:
 				choices.push_front({"cs": "Ukaž mi úkol.", "en": "Show me the task.", "action": "open_quest:" + id, "next": ""})
 			out.append({"id": "active_" + id, "if": "quest_active:" + id, "cs": text, "en": text, "choices": choices})
 	return out

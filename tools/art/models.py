@@ -570,13 +570,19 @@ def castle_wall() -> Mesh:
     m.box(0, 0, 0, 1.0, 2.6, 1.0, CASTLE, top=CASTLE_TOP)
     m.box(0, 0, 0, 1.0, 0.21, 1.06, hexc("#777586"))
     m.box(0, 2.45, 0, 1.0, 0.15, 1.04, CASTLE_TOP)
-    for z in (-0.51, 0.51):
-        for i in range(4):
-            y = 0.3 + i * 0.54
-            m.box(-0.23 + (i % 2) * 0.44, y, z, 0.4, 0.28, 0.028,
-                  hexc("#898697") if i % 2 else hexc("#a8a2b1"))
-    m.box(-0.3, 2.6, 0, 0.35, 0.4, 1.0, CASTLE_TOP, top=hexc("#d8d3e6"))
-    m.box(0.3, 2.6, 0, 0.35, 0.4, 1.0, CASTLE_TOP, top=hexc("#d8d3e6"))
+    # Recessed mortar and staggered facing on every side, including wall ends.
+    masonry = [hexc(c) for c in ("#a29bab", "#8d8698", "#b3aabb", "#9a92a4")]
+    for course in range(6):
+        y = 0.22 + course * 0.36
+        joints = (-0.5, -0.02, 0.5) if course % 2 == 0 else (-0.5, -0.26, 0.26, 0.5)
+        for i, (left, right) in enumerate(zip(joints, joints[1:])):
+            center = (left + right) / 2
+            width = right - left - 0.023
+            color = masonry[(course + i) % len(masonry)]
+            for side in (-0.5, 0.5):
+                m.box(center, y, side, width, 0.335, 0.035, color)
+                m.box(side, y, center, 0.035, 0.335, width, color)
+    m.box(0, 2.6, 0, 0.52, 0.42, 0.92, CASTLE_TOP, top=hexc("#d8d3e6"))
     return m
 
 

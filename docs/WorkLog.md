@@ -324,3 +324,20 @@
 - Vydání 0.1.21 je svázané s commitem df83ad8. Prošlo 367 z 368 testů GUT, jeden se přeskočil kvůli nedostupnému sanitizeru. Ověřen start exportů na Windows a Ubuntu i přihlášená aktualizace na Windows. Předávací pravidla jsou upřesněná v AGENTS.md.
 
 - D-171 upravil generátor terénu, modely a cesty ve všech regionech. Ověřená cesta přes arénu a obelisky ve spuštěné hře. Cílené testy 62/62.
+
+## 2026-12-03 · Hradby a okraj Vesnice
+
+- Město Funkcí má souvislou vysokou jižní hradbu s věžemi. Z města vedou dvě pěší brány, na jih a na východ. Východní otvor u slepé lávky je zazděný.
+- Hradby mají střídavě spárované kamenné řady zevnitř, zvenku i na koncích. Slabá místa porostu na obvodu Vesnice doplnily stromy.
+- Test obvodu kontroluje každý díl hradby a přístup k bránám z obou stran. Prošlo všech 8 testů otevřeného světa. Jižní brána a zdivo byly zkontrolovány v běžící hře z obou stran.
+
+### Textury staveb a předmětů
+
+- Společný materiál objektů v 3D používá pixelové textury z atlasu podle povrchu. Kamenné brány mají spáry po celém obvodu, domy mají omítku, trámy a krytinu. Lesní a skalní objekty si svůj materiál ponechávají i při vykreslování jako MultiMesh.
+- Ručně skládané objekty, například zvon, rozbitý most a zatopený ochoz, dostaly textury ve vlastních materiálech.
+- Galerie načetla 74 modelů, test pokrytí zkontroloval přiřazený povrch u všech. Prošlo 9 testů otevřeného světa a 7 testů průhledu. Městská brána byla vykreslena v běžící hře z obou stran.
+### Terénní questy
+
+- V 17 hlavních regionech přibylo 102 terénních questů. Každý region má tři zadavatele po dvou návazných úkolech a šest oddělených cílů. Vesnické úkoly se objeví po prvním bossovi.
+- Úkoly využívají stávající deník, navigaci, editor a odměny. Průzkum a bedny se odevzdávají zadavateli, zásilku převezme hlídka a po opravě kouzla se překážka odvalí. Stav překážek a počet poražených stráží se ukládají do standardních dat questů.
+- Zdroj katalogu je tools/data/field_quests.py. Po změně map běž nejdřív tools/maps/build_maps.py a potom tools/data/field_quests.py. Automatická kontrola ověřuje počet a dostupnost cílů v každém regionu a testuje řešení i rozbité šablony. Ve spuštěné hře prošla nabídka, navigace, doručení, oprava, stráže, kódový zámek, odměna a znovunačtení uložené hry.

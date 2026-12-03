@@ -5,6 +5,8 @@ render_mode specular_disabled;
 
 uniform vec4 tint : source_color = vec4(1.0);
 uniform sampler2D noise : filter_nearest, repeat_enable;
+uniform sampler2D detail_atlas : filter_nearest, repeat_disable;
+uniform int prop_surface = 0;
 uniform float noise_strength = 0.10;
 uniform float noise_scale = 7.0;        // kolik „zrn“ na jednotku
 uniform int pattern = 0;                // 0 nic, 1 dlaždice, 2 prkna, 3 voda, 4 dlažební kostky
@@ -19,9 +21,79 @@ uniform bool occlusion_fade = true;
 uniform float occlusion_radius = 0.14;  // podíl výšky obrazovky
 
 varying vec3 world_pos;
+varying vec3 prop_pos;
+varying vec3 prop_normal;
 
 void vertex() {
+	prop_pos = VERTEX;
+	prop_normal = NORMAL;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+// The atlas contributes luminance only, preserving the model's vertex colors.
+float atlas_detail(vec2 uv, vec2 tile) {
+	vec2 pixel = floor(fract(uv) * 16.0);
+	vec2 size = vec2(textureSize(detail_atlas, 0));
+	vec3 sample_color = texture(detail_atlas, (tile * 16.0 + pixel + 0.5) / size).rgb;
+	return dot(sample_color, vec3(0.299, 0.587, 0.114));
+}
+
+float prop_detail(vec3 color) {
+	vec3 axis = abs(normalize(prop_normal));
+	vec2 uv = prop_pos.xy;
+	if (axis.y > max(axis.x, axis.z)) {
+		uv = prop_pos.xz;
+	} else if (axis.x > axis.z) {
+		uv = prop_pos.zy;
+	}
+	vec2 tile = vec2(0, 2); // wall_side
+	float scale = 1.2;
+	float strength = 0.55;
+	bool timber = color.r > color.b * 1.65 && color.g < color.r * 0.78;
+	if (prop_surface == 1) {
+		if (max(max(color.r, color.g), color.b) < 0.16) {
+			tile = vec2(2, 1); // iron bars
+			scale = 4.0;
+			strength = 0.23;
+		} else if (axis.y > 0.85) {
+			tile = vec2(2, 3); // coping stone
+		}
+	} else if (prop_surface == 2) {
+		tile = vec2(3, 2); // planks
+		strength = 0.34;
+	} else if (prop_surface == 3 || prop_surface == 8) {
+		if (axis.y > 0.38 && prop_pos.y > 1.5) {
+			tile = prop_surface == 8 ? vec2(3, 0) : vec2(0, 3); // thatch or shingles
+			uv = prop_pos.xz;
+			scale = 1.45;
+			strength = 0.70;
+		} else {
+			tile = timber ? vec2(0, 4) : vec2(2, 1); // beams or plaster
+			strength = 0.24;
+		}
+	} else if (prop_surface == 4) {
+		tile = timber ? vec2(0, 4) : vec2(1, 4); // bark or foliage
+		scale = 1.8;
+		strength = 0.36;
+	} else if (prop_surface == 5) {
+		if (!timber) {
+			vec2 thread = uv * 24.0;
+			vec2 cell = floor(thread);
+			float weave = step(0.55, fract(thread.x + mod(cell.y, 2.0) * 0.5));
+			float sharpness = 1.0 - smoothstep(0.3, 0.85, max(fwidth(thread.x), fwidth(thread.y)));
+			return 1.0 - weave * 0.15 * sharpness;
+		}
+		tile = vec2(3, 2);
+		scale = 3.0;
+		strength = 0.25;
+	} else {
+		tile = prop_surface == 6 ? vec2(1, 3) : vec2(2, 1);
+		scale = 1.7;
+		strength = prop_surface == 6 ? 0.22 : 0.32;
+	}
+	vec2 footprint = fwidth(uv * scale);
+	float visible_detail = 1.0 - smoothstep(0.045, 0.18, max(footprint.x, footprint.y));
+	return 1.0 + (atlas_detail(uv * scale, tile) - 0.43) * strength * visible_detail;
 }
 
 void fragment() {
@@ -41,6 +113,9 @@ void fragment() {
 		}
 	}
 	vec3 base = COLOR.rgb * tint.rgb;
+	if (prop_surface > 0) {
+		base *= prop_detail(COLOR.rgb);
+	}
 	vec2 wp = world_pos.xz;
 	if (abs(NORMAL.y) < 0.5) {
 		wp = vec2(world_pos.x + world_pos.z, world_pos.y);

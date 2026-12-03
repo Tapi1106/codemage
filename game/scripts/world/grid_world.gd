@@ -191,6 +191,7 @@ func _build_boundaries() -> void:
 		edge_mesh.name = "CliffFaces"
 		edge_mesh.mesh = cliff.commit()
 		var material := StandardMaterial3D.new()
+		Visual.prop_detail(material, preload("res://assets/textures/tiles/dirt.png"))
 		material.vertex_color_use_as_albedo = true
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		edge_mesh.material_override = material
@@ -233,9 +234,12 @@ func ground_char(x: int, z: int, depth := 0) -> String:
 	return "."
 
 
+var field_blockers: Dictionary = {}
+
+
 func is_walkable(cell: Vector2i) -> bool:
 	var ch := cell_char(cell.x, cell.y)
-	return ch != " " and not ch in BLOCKING
+	return ch != " " and not ch in BLOCKING and not field_blockers.has(cell)
 
 
 # ---------------------------------------------------------------- terén
@@ -575,7 +579,7 @@ func _build_batches() -> void:
 		var parts: Array = []
 		for mi in proto.find_children("*", "MeshInstance3D", true, false):
 			var local: Transform3D = proto.global_transform.affine_inverse() * mi.global_transform if proto.is_inside_tree() else _relative_transform(proto, mi)
-			parts.append([mi.mesh, local])
+			parts.append([mi.mesh, local, mi.material_override])
 		proto.free()
 		for chunk in _batches[model_name]:
 			var list: Array = _batches[model_name][chunk]
@@ -589,7 +593,7 @@ func _build_batches() -> void:
 				var mmi := MultiMeshInstance3D.new()
 				mmi.name = "Batch_%s_%d_%d" % [model_name, chunk.x, chunk.y]
 				mmi.multimesh = mm
-				mmi.material_override = Visual.world_material()
+				mmi.material_override = part[2]
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				add_child(mmi)
 

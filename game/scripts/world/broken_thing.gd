@@ -98,6 +98,7 @@ func _build_bell() -> void:
 	_caption.position.y = 3.3
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color("#6b4a2b")
+	Visual.prop_detail(wood, preload("res://assets/textures/tiles/bark.png"))
 	for x in [-0.7, 0.7]:
 		var post := MeshInstance3D.new()
 		var b := BoxMesh.new()
@@ -124,6 +125,7 @@ func _build_bell() -> void:
 	bell.mesh = cone
 	var bronze := StandardMaterial3D.new()
 	bronze.albedo_color = Color("#c9902f")
+	Visual.prop_detail(bronze, preload("res://assets/textures/tiles/stone_floor.png"))
 	bronze.metallic = 0.8
 	bronze.roughness = 0.35
 	bell.material_override = bronze
@@ -165,6 +167,7 @@ func _build_bridge() -> void:
 	_caption.position = Vector3(0, 1.6, 0.5)
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color("#8a5f36")
+	Visual.prop_detail(wood, preload("res://assets/textures/tiles/bark.png"))
 	# most leží přes dvě políčka vody (tohle a jižní), prkna napříč
 	for i in 6:
 		var plank := MeshInstance3D.new()
