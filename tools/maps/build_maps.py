@@ -137,7 +137,7 @@ def village() -> None:
     g.set(17, 11, "]")                 # nástěnka s výzvami (DESIGN_ONBOARDING §7)
     g.set(21, 17, "@")
     # bedny a brány (D-024)
-    for (x, z, ch) in [(8, 24, "$"), (37, 22, "$"), (41, 4, "%"), (3, 28, "$")]:
+    for (x, z, ch) in [(8, 24, "$"), (8, 25, "%"), (37, 22, "$"), (3, 28, "$")]:
         g.set(x, z, ch)
     g.set(19, 1, "#"); g.set(20, 1, "P"); g.set(21, 1, "#")          # brána pevnosti (aréna bosse)
     g.set(20, 2, "="); g.set(21, 2, "=")

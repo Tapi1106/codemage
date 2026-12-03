@@ -154,5 +154,7 @@ func test_fortress_gate_locked_until_quest() -> void:
 	add_child_autofree(village)
 	await wait_physics_frames(2)
 	var gates := get_tree().get_nodes_in_group("interactable").filter(func(n): return n is Portal)
-	assert_eq(gates.size(), 2)
-	assert_false(Quests.check(gates[0].requires))
+	assert_eq(gates.size(), 1, "Před zkouškou je ve vesnici jen brána do pevnosti")
+	if gates.size() == 1:
+		assert_eq(gates[0].target_scene, "res://scenes/main/boss_r1.tscn")
+		assert_false(Quests.check(gates[0].requires))
