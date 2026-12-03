@@ -156,6 +156,9 @@ func _draw() -> void:
 		var pos := map.position + Vector2(exit.x, exit.z) * ratio
 		draw_rect(Rect2(pos - Vector2(4, 4), Vector2(8, 8)), INK)
 		draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), Color("#e0a55d"))
+	if world.waystone != Vector3.INF:
+		var stone := map.position + Vector2(world.waystone.x, world.waystone.z) * ratio
+		draw_colored_polygon(PackedVector2Array([stone + Vector2(0, -6), stone + Vector2(4, 0), stone + Vector2(0, 6), stone + Vector2(-4, 0)]), Color("#80d9ee"))
 	if navigation:
 		var routes: Array = navigation.visible_routes(detailed)
 		for i in range(routes.size() - 1, -1, -1):

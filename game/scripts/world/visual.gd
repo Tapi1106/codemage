@@ -76,10 +76,17 @@ static func occlusion_cut(frag_uv: Vector2, frag_depth: float, frag_height: floa
 
 
 ## Načte low-poly model (.glb) a nahradí jeho materiál toon shaderem s barvami vrcholů.
-static func model(model_name: String) -> Node3D:
+static func model(model_name: String, cutout := true) -> Node3D:
 	var scene: PackedScene = load("res://assets/models/%s.glb" % model_name)
 	var node: Node3D = scene.instantiate()
+	var material := world_material()
+	if not cutout:
+		if not _world_materials.has("solid_prop"):
+			var solid := material.duplicate() as ShaderMaterial
+			solid.set_shader_parameter("occlusion_fade", false)
+			_world_materials["solid_prop"] = solid
+		material = _world_materials["solid_prop"]
 	for mi in node.find_children("*", "MeshInstance3D", true, false):
-		mi.material_override = world_material()
+		mi.material_override = material
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	return node

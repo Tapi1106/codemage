@@ -1,0 +1,314 @@
+{
+  "village": {
+    "gates": {
+      "boss_r1": [
+        20,
+        6
+      ],
+      "forest": [
+        136,
+        63
+      ]
+    },
+    "stone": [
+      24,
+      15
+    ]
+  },
+  "forest": {
+    "gates": {
+      "boss_r2": [
+        37,
+        8
+      ],
+      "mountains": [
+        123,
+        60
+      ],
+      "village": [
+        4,
+        42
+      ]
+    },
+    "stone": [
+      23,
+      25
+    ]
+  },
+  "mountains": {
+    "gates": {
+      "boss_r3": [
+        30,
+        5
+      ],
+      "city": [
+        123,
+        60
+      ],
+      "forest": [
+        4,
+        42
+      ]
+    },
+    "stone": [
+      23,
+      24
+    ]
+  },
+  "city": {
+    "gates": {
+      "boss_r4": [
+        20,
+        9
+      ],
+      "swamp": [
+        123,
+        60
+      ],
+      "mountains": [
+        4,
+        42
+      ]
+    },
+    "stone": [
+      23,
+      25
+    ]
+  },
+  "swamp": {
+    "gates": {
+      "boss_r5": [
+        20,
+        5
+      ],
+      "city": [
+        4,
+        42
+      ],
+      "abyss": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      42,
+      11
+    ]
+  },
+  "abyss": {
+    "gates": {
+      "swamp": [
+        4,
+        42
+      ],
+      "citadel": [
+        123,
+        60
+      ],
+      "boss_r6": [
+        20,
+        34
+      ]
+    },
+    "stone": [
+      23,
+      3
+    ]
+  },
+  "citadel": {
+    "gates": {
+      "boss_r7": [
+        21,
+        10
+      ],
+      "abyss": [
+        4,
+        42
+      ],
+      "tower": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      4,
+      13
+    ]
+  },
+  "tower": {
+    "gates": {
+      "boss_r8": [
+        17,
+        7
+      ],
+      "citadel": [
+        4,
+        42
+      ],
+      "core": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      5,
+      13
+    ]
+  },
+  "core": {
+    "gates": {
+      "tower": [
+        5,
+        13
+      ],
+      "compiler_gate": [
+        35,
+        19
+      ],
+      "boss_r9": [
+        20,
+        26
+      ]
+    },
+    "stone": [
+      23,
+      3
+    ]
+  },
+  "compiler_gate": {
+    "gates": {
+      "headers_city": [
+        123,
+        60
+      ],
+      "core": [
+        4,
+        42
+      ]
+    },
+    "stone": [
+      5,
+      14
+    ]
+  },
+  "headers_city": {
+    "gates": {
+      "warehouses": [
+        123,
+        60
+      ],
+      "compiler_gate": [
+        4,
+        42
+      ]
+    },
+    "stone": [
+      23,
+      25
+    ]
+  },
+  "warehouses": {
+    "gates": {
+      "headers_city": [
+        5,
+        41
+      ],
+      "memory_forge": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      5,
+      12
+    ]
+  },
+  "memory_forge": {
+    "gates": {
+      "warehouses": [
+        4,
+        42
+      ],
+      "court": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      23,
+      3
+    ]
+  },
+  "court": {
+    "gates": {
+      "memory_forge": [
+        4,
+        42
+      ],
+      "tool_workshop": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      23,
+      3
+    ]
+  },
+  "tool_workshop": {
+    "gates": {
+      "court": [
+        4,
+        42
+      ],
+      "academy": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      5,
+      12
+    ]
+  },
+  "academy": {
+    "gates": {
+      "tool_workshop": [
+        4,
+        42
+      ],
+      "council_hall": [
+        123,
+        60
+      ]
+    },
+    "stone": [
+      5,
+      12
+    ]
+  },
+  "council_hall": {
+    "gates": {
+      "academy": [
+        4,
+        14
+      ]
+    },
+    "stone": [
+      6,
+      12
+    ]
+  },
+  "village_core": {
+    "gates": {
+      "boss_r1": [
+        20,
+        6
+      ]
+    },
+    "stone": [
+      24,
+      15
+    ]
+  }
+}

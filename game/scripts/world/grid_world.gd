@@ -30,7 +30,7 @@ const OBJECTS := {
 	"z": "woodpile", "f": "banner", "T": "tree", "Y": "conifer", "A": "autumn_tree", "k": "bush", "r": "rock",
 	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "\uE16B": "gate_open", "\uE183": "waystone", "K": "keep",
 	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
-	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
+	"Z": "sarcophagus", "o": "waystone", "\uE196": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
@@ -39,7 +39,7 @@ const UNDER := {
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
-	"A", "R", "o", "N", "Z", "y", "z", "q", "!"]
+	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
 	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
@@ -96,6 +96,7 @@ var spawns: Array = []          ## [{kind, pos}]
 var npcs: Array = []            ## [{sprite, pos}]
 var chests: Array = []          ## [{kind, pos}]
 var portals: Array = []         ## [pos]
+var waystone := Vector3.INF
 var interactables: Array = []   ## [{kind: "altar"|"well", pos}]
 var boss_spawn := Vector3.INF
 var torch_energy := 2.2
@@ -123,6 +124,7 @@ func load_text(text: String) -> void:
 	npcs.clear()
 	chests.clear()
 	portals.clear()
+	waystone = Vector3.INF
 	interactables.clear()
 	boss_spawn = Vector3.INF
 	tree_count = 0
@@ -142,12 +144,19 @@ func load_text(text: String) -> void:
 		for x in _rows[z].length():
 			_place(_rows[z][x], x, z)
 	_build_batches()
+	for i in range(portals.size() - 1, -1, -1):
+		if portals[i] != null:
+			break
+		portals.pop_back()
 	_add_box_collider(Vector3(width / 2.0, -0.5, _rows.size() / 2.0), Vector3(width + 2, 1.0, _rows.size() + 2))
 	_build_boundaries()
 
 
 ## Souvislé kolize podél hran mezi mapou a prázdným prostorem.
 func _build_boundaries() -> void:
+	var cliff := SurfaceTool.new()
+	cliff.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var has_edge := false
 	for side in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var horizontal: bool = side.x == 0
 		var lines := map_size.y if horizontal else map_size.x
@@ -167,7 +176,25 @@ func _build_boundaries() -> void:
 					var pos := Vector3(midpoint, 1.2, border) if horizontal else Vector3(border, 1.2, midpoint)
 					var size := Vector3(span, 3.0, 0.1) if horizontal else Vector3(0.1, 3.0, span)
 					_add_box_collider(pos, size)
+					var a := Vector3(start, -0.02, border) if horizontal else Vector3(border, -0.02, start)
+					var b := Vector3(i, -0.02, border) if horizontal else Vector3(border, -0.02, i)
+					var normal := Vector3(side.x, 0, side.y)
+					if (b - a).cross(Vector3.DOWN).dot(normal) < 0:
+						var swap := a
+						a = b
+						b = swap
+					_quad(cliff, a, b, b + Vector3.DOWN * 3.2, a + Vector3.DOWN * 3.2, normal, Color("#625448"))
+					has_edge = true
 					start = -1
+	if has_edge:
+		var edge_mesh := MeshInstance3D.new()
+		edge_mesh.name = "CliffFaces"
+		edge_mesh.mesh = cliff.commit()
+		var material := StandardMaterial3D.new()
+		material.vertex_color_use_as_albedo = true
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		edge_mesh.material_override = material
+		add_child(edge_mesh)
 
 
 func safe_spawn(requested: Vector3) -> Vector3:
@@ -379,8 +406,15 @@ func _place(ch: String, x: int, z: int) -> void:
 		interactables.append({"kind": "hunt_sign", "sign": HUNT_SIGNS[ch], "pos": center})
 	elif EXPLORATION_SEALS.has(ch):
 		interactables.append({"kind": EXPLORATION_SEALS[ch], "pos": center})
+	elif ch >= "\uE190" and ch <= "\uE195":
+		var index := (ch.unicode_at(0) - 0xE190) % 3
+		if portals.size() <= index:
+			portals.resize(index + 1)
+		portals[index] = center
 	elif ch in ["P", "\uE183"]:
 		portals.append(center)
+	elif ch == "\uE196":
+		waystone = center
 	elif ch == "!":
 		interactables.append({"kind": "altar", "pos": center})
 	elif ch == "O":
@@ -389,7 +423,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		interactables.append({"kind": "board", "pos": center})
 	elif ch == "¶":
 		interactables.append({"kind": "master", "pos": center})   # Tabule Mistrů (Režim Mistra)
-	if ch in ["P", "\uE16B", "\uE183"]:
+	var is_travel := ch >= "\uE190" and ch <= "\uE195"
+	if ch in ["P", "\uE16B", "\uE183"] or is_travel:
 		var stop := StaticBody3D.new()
 		stop.collision_layer = 16
 		stop.collision_mask = 0
@@ -400,6 +435,12 @@ func _place(ch: String, x: int, z: int) -> void:
 		shape.shape = box
 		stop.add_child(shape)
 		add_child(stop)
+	if is_travel:
+		var trial := ch >= "\uE193"
+		var arch := Visual.model("trial_portal" if trial else "travel_arch", false)
+		arch.position = center
+		arch.rotation_degrees.y = 0.0 if trial else 90.0
+		add_child(arch)
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):
@@ -424,7 +465,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		"crystal": node = Visual.model("crystal_%d" % (seed_value % 3))
 		"banner": node = Visual.model("banner_%d" % (seed_value % 3))
 		"torch": node = _torch()
-		_: node = Visual.model(kind)
+		_: node = Visual.model(kind, kind not in ["castle_wall", "tower", "gate", "gate_open", "low_wall"])
 	if kind in ["tree", "autumn_tree", "conifer"]:
 		node.add_to_group("trees")
 	node.position = center

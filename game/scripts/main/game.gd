@@ -24,6 +24,8 @@ var root3d: Node3D
 const LocalMap = preload("res://scripts/ui/local_map.gd")
 const QuestNavigation = preload("res://scripts/ui/quest_navigation.gd")
 const RegionMap = preload("res://scripts/ui/region_map.gd")
+const RegionTravel = preload("res://scripts/world/region_travel.gd")
+const TravelObelisk = preload("res://scripts/world/travel_obelisk.gd")
 
 var world: GridWorld
 var player: Player
@@ -179,16 +181,24 @@ func _ready() -> void:
 		trail.nest = _wisp_points.wisp_nest
 		root3d.add_child(trail)
 	for i in world.portals.size():
+		if world.portals[i] == null:
+			continue
 		var cfg: Dictionary = portals[i] if i < portals.size() else {}
 		if Quests.check(cfg.get("hide_after", "")):
 			continue
 		var p := Portal.new()
 		p.position = world.portals[i]
 		p.target_scene = cfg.get("scene", "")
-		p.target_spawn = cfg.get("spawn", Vector3.ZERO)
+		p.target_spawn = RegionTravel.arrival(p.target_scene, scene_file_path, cfg.get("spawn", Vector3.ZERO))
 		p.requires = cfg.get("requires", "")
-		p.label = Loc.pick(cfg, "label")
+		p.label = RegionTravel.label_for(p.target_scene)
+		p.trial_portal = p.target_scene.get_file().begins_with("boss_")
 		root3d.add_child(p)
+	if world.waystone != Vector3.INF:
+		var stone := TravelObelisk.new()
+		stone.position = world.waystone
+		root3d.add_child(stone)
+	_restore_arena_rewards()
 	if world.boss_spawn != Vector3.INF:
 		boss = Boss.new()
 		boss.name = "Boss"
@@ -247,6 +257,17 @@ func _ready() -> void:
 		var mini := LocalMap.new()
 		hud.add_child(mini)
 		mini.bind(world, player, _quest_navigation)
+		var location := Label.new()
+		location.text = RegionTravel.label_for(scene_file_path)
+		if location.text.is_empty() and scene_file_path.get_file().begins_with("boss_"):
+			location.text = boss.display_name if boss else ""
+		location.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		location.add_theme_font_size_override("font_size", 22)
+		location.add_theme_color_override("font_color", Color("#ffe4aa"))
+		location.add_theme_color_override("font_outline_color", Color("#171923"))
+		location.add_theme_constant_override("outline_size", 7)
+		location.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mini.add_child(location)
 		region_map.route_selected.connect(mini.refresh)
 		_minimap = mini
 		Quests.quest_changed.connect(_refresh_quest_map)
@@ -262,8 +283,10 @@ func _ready() -> void:
 			var map_top := 149.0 if compact else 166.0
 			var map_size := Vector2(178, 96) if compact else Vector2(250, 158)
 			Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 14.0, map_top), map_size)
+			var caption_width := minf(340.0, view.x - 30.0)
+			Hud.place(location, Control.PRESET_TOP_RIGHT, Vector2(-caption_width, map_size.y + 2.0), Vector2(caption_width, 29))
 			mini.queue_redraw()
-			var scroll_top := map_top + map_size.y + 10.0
+			var scroll_top := map_top + map_size.y + 32.0
 			Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, scroll_top), Vector2(width, 0))
 			var available_height := maxf(76.0, view.y - scroll_top - 102.0)
 			_quest_scrolls.pivot_offset.x = width
@@ -283,6 +306,8 @@ func _ready() -> void:
 		boss.defeated.connect(_on_boss_defeated)
 		if boss.boss_id == "type_guardian" and not GameState.flags.has("guardian_guide_seen"):
 			_show_guardian_guide()
+		if scene_file_path.get_file().begins_with("boss_") and "arena_reward:" + scene_file_path.get_file().get_basename() in GameState.flags:
+			_recover_completed_arena.call_deferred()
 	if tutorial != "":
 		Tutorial.attach(self)
 		if Tutorial.panel and Tutorial.game == self:
@@ -615,12 +640,55 @@ func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:
 
 func _on_boss_defeated(b: Boss) -> void:
 	hud.get_node("BossBar").hide()
+	if self == get_tree().current_scene and scene_file_path.get_file().begins_with("boss_"):
+		var arena := scene_file_path.get_file().get_basename()
+		var reward := "arena_reward:" + arena
+		if reward not in GameState.flags:
+			GameState.flags.append(reward)
+			var bonus := Skills.roll_scroll("boss")
+			if not bonus.is_empty():
+				GameState.flags.append("arena_scroll:" + arena + ":" + bonus)
+		Quests.on_boss_defeated(b.boss_id)
+		hud.show_banner("Vítězství · návrat k portálu" if Loc.language == "cs" else "Victory · returning to the portal", Color("#f1cf8a"))
+		await get_tree().create_timer(1.35, true, false, true).timeout
+		_return_from_arena()
+		return
 	Quests.on_boss_defeated(b.boss_id)
 	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
 	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3)
 	var scroll := Skills.roll_scroll("boss")
 	if scroll != "":
 		ScrollPickup.spawn(root3d, b.global_position + Vector3(1.2, 0.5, 0.6), player, scroll, false)
+
+
+func _return_from_arena() -> void:
+	if portals.is_empty():
+		return
+	var destination: Dictionary = portals[0]
+	GameState.change_region(destination.scene, RegionTravel.arrival(destination.scene, scene_file_path, destination.spawn), true)
+
+
+func _recover_completed_arena() -> void:
+	await get_tree().process_frame
+	if self == get_tree().current_scene:
+		_return_from_arena()
+
+
+func _restore_arena_rewards() -> void:
+	for gate in portals:
+		var arena: String = gate.scene.get_file().get_basename()
+		if not GameState.flags.has("arena_reward:" + arena):
+			continue
+		var point := RegionTravel.arrival(scene_file_path, gate.scene, world.player_start)
+		var chest_pos := point + Vector3.RIGHT * 0.40
+		spawn_chest("boss", chest_pos)
+		var claim := "arena_xp:" + arena
+		if claim not in GameState.flags:
+			LootPickup.spawn(root3d, point + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3, claim)
+		for kind in ["element", "wisdom"]:
+			var scroll_claim: String = "arena_scroll:" + arena + ":" + kind
+			if scroll_claim in GameState.flags:
+				ScrollPickup.spawn(root3d, point + Vector3(-0.4, 0.33, 0.3), player, kind, false, scroll_claim)
 
 
 func _build_boss_bar() -> void:

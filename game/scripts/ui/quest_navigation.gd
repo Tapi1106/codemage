@@ -3,6 +3,7 @@ extends RefCounted
 
 const SCENE_DIR := "res://scenes/main/"
 const COLORS := [Color("#ffe071"), Color("#92e8ff"), Color("#f8abec"), Color("#c8f19a")]
+const Travel = preload("res://scripts/world/region_travel.gd")
 
 var selected_id := ""
 var _world: GridWorld
@@ -78,9 +79,10 @@ func routes() -> Array[Dictionary]:
 			_add_route(start, goal.position, id, Quests.title(id), prefix + goal.detail, true)
 	for i in mini(_scene.portals.size(), _world.portals.size()):
 		var gate: Dictionary = _scene.portals[i]
-		var label := Loc.pick(gate, "label")
-		if not label.is_empty() and _gate_open(gate):
-			var detail := "Přechod do Lesa Podmínek" if Loc.language == "cs" else "Travel to the Forest of Conditions"
+		var destination := Travel.MAPS.find(str(gate.scene).get_file().get_basename())
+		var label := Travel.label_for(gate.scene)
+		if _world.portals[i] != null and destination == _scene.region and not label.is_empty() and _gate_open(gate):
+			var detail := "Východ do dalšího regionu" if Loc.language == "cs" else "Exit to the next region"
 			_add_route(start, _world.portals[i], gate.scene, label, detail)
 	return _route_cache
 
@@ -88,7 +90,7 @@ func routes() -> Array[Dictionary]:
 func portal_markers() -> Array:
 	var markers: Array = []
 	for i in _world.portals.size():
-		if i >= _scene.portals.size() or not Quests.check(_scene.portals[i].get("hide_after", "")):
+		if _world.portals[i] != null and (i >= _scene.portals.size() or not Quests.check(_scene.portals[i].get("hide_after", ""))):
 			markers.append(_world.portals[i])
 	return markers
 
@@ -197,7 +199,7 @@ func _gate_towards(region: int, boss_goal: bool, giver := "") -> Dictionary:
 	var visited := {_scene.scene_file_path: true}
 	for i in mini(_scene.portals.size(), _world.portals.size()):
 		var gate: Dictionary = _scene.portals[i]
-		if _gate_open(gate):
+		if _world.portals[i] != null and _gate_open(gate):
 			queue.append({"path": gate.scene, "first": i})
 	var head := 0
 	while head < queue.size():
@@ -237,4 +239,4 @@ func _contains_giver(map_path: String, giver: String) -> bool:
 
 func _gate_open(gate: Dictionary) -> bool:
 	var requirement: String = gate.get("requires", "")
-	return requirement.is_empty() or Quests.check(requirement) or Quests.check(requirement.replace("active", "done"))
+	return requirement.is_empty() or Quests.check(requirement) or (not str(gate.scene).get_file().begins_with("boss_") and Quests.check(requirement.replace("active", "done")))

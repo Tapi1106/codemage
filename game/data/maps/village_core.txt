@@ -1,9 +1,9 @@
 TYTkYYTkYkkTTkTTTkkYkYYYYYTTTTkY
-Q###################P##########Q
+Q##############################Q
 #.,,,r............k*==.k.,k,,..#
 #...k.,.,,....,,....==,.,.,r,..#
 #.,,.........hhhr,..==,.Thhh.,*#
-#.,..hhh..,.,hJh,,.,==...hHh.,.#
+#.,..hhh..,.,hJh,,.,=...hHh.,.#
 #.,.,hHh*....hhh...,==.T.hhh...#
 #....hhhT..r.....u..==,.,......#
 #,|||||||,.,,...,...==.........#
@@ -12,7 +12,7 @@ Q###################P##########Q
 #.=======khhh.ccc]cccccccccchhh#
 #.===9===.hVhrccMcccccccMcclhJh#
 #.=======,hhh.ccc4cccccccccchhh#
-#...|.......*7cuccc1cccccxcc...#
+#...|.......*7cuccc1ccccxcc...#
 #..T|,..y.,.,.cccccccccccccc,,,#
 #.============ccccccOccccccc===#
 #.============ccccccc@cccccc===#

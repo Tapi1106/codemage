@@ -10,14 +10,16 @@ var kind := "element"
 var _t := 0.0
 var _sprite: MeshInstance3D
 var sparkle_enabled := true
+var _pending_flag := ""
 
 
-static func spawn(parent: Node, pos: Vector3, target: Player, p_kind: String, with_sparkle := true) -> ScrollPickup:
+static func spawn(parent: Node, pos: Vector3, target: Player, p_kind: String, with_sparkle := true, pending_flag := "") -> ScrollPickup:
 	var s := ScrollPickup.new()
 	s.name = "ScrollPickup"
 	s.player = target
 	s.kind = p_kind
 	s.sparkle_enabled = with_sparkle
+	s._pending_flag = pending_flag
 	parent.add_child(s)
 	s.global_position = pos
 	return s
@@ -64,6 +66,9 @@ func _physics_process(delta: float) -> void:
 	var d := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z).length()
 	if d <= PICKUP_RADIUS:
 		var text := Skills.grant_scroll(kind)
+		if not _pending_flag.is_empty():
+			GameState.flags.erase(_pending_flag)
+			GameState.autosave()
 		SpellEffects.float_text(get_parent(), global_position, "Svitek!" if Loc.language == "cs" else "Scroll!", Color("#e8d27a"), 64)
 		Audio.play_sfx("hack_ok")
 		var game := get_tree().get_first_node_in_group("game_root")

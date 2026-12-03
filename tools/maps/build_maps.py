@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import pathlib
 import random
+import json
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "data"))
@@ -1227,9 +1229,107 @@ def _ensure_reachable(g: Grid, rows) -> None:
                     stack.append(n)
 
 
+REGION_CHAIN = ["village", "forest", "mountains", "city", "swamp", "abyss", "citadel", "tower",
+                "core", "compiler_gate", "headers_city", "warehouses", "memory_forge", "court",
+                "tool_workshop", "academy", "council_hall"]
+TRAVEL_MARKER = 0xE190
+WAYSTONE = "\ue196"
+
+
+def travel_layout(name: str, compact: bool = False) -> dict:
+    source = name + ("_core" if compact else "") + ".txt"
+    rows = (OUT / source).read_text(encoding="utf-8").splitlines()
+    g = Grid(max(map(len, rows)), len(rows), " ")
+    for z, row in enumerate(rows):
+        g.g[z][:len(row)] = row
+    order = REGION_CHAIN.index(name)
+    scene_path = OUT.parent.parent / "scenes" / "main" / (name + ".tscn")
+    scene_line = next(line for line in scene_path.read_text(encoding="utf-8").splitlines() if line.startswith("portals ="))
+    targets = re.findall(r'"scene": "res://scenes/main/(.+?)\.tscn"', scene_line)
+    old = [(x, z) for z, row in enumerate(g.g) for x, tile in enumerate(row) if tile in "P\ue183"]
+    start = next((x, z) for z, row in enumerate(g.g) for x, tile in enumerate(row) if tile == "@")
+    approaches = {}
+    portal_spots = []
+
+    def nearby(anchor, used, radius=8):
+        ax, az = anchor
+        candidates = sorted((abs(ax - x) + abs(az - z), x, z)
+                            for z in range(max(2, az - radius), min(g.h - 2, az + radius + 1))
+                            for x in range(max(2, ax - radius), min(g.w - 2, ax + radius + 1))
+                            if g.get(x, z) in ".,=*c_sd" and (x, z) not in used
+                            and any(g.get(x + dx, z + dz) in ".,=*c_sd@" for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))))
+        if not candidates:
+            raise ValueError(f"{name}: no travel site near {anchor}")
+        return candidates[0][1:]
+
+    for i, (x, z) in enumerate(old):
+        target = targets[i]
+        in_wall = g.get(x - 1, z) == g.get(x + 1, z) == "#" or g.get(x, z - 1) == g.get(x, z + 1) == "#"
+        g.set(x, z, "#" if in_wall else "=")
+        if target.startswith("boss_"):
+            anchor = (x, z + 4 if z <= g.h / 2 else z - 4)
+            point = nearby(anchor, portal_spots)
+        else:
+            forward = REGION_CHAIN.index(target) > order
+            point = (g.w - 5 if forward else 4, round(g.h * (0.61 if forward else 0.43)))
+            px, pz = point
+            junctions = [(abs(px - tx) + abs(pz - tz), tx, tz)
+                         for tz in range(3, g.h - 3) for tx in range(3, g.w - 3)
+                         if g.get(tx, tz) == "=" and (tx >= 45 or tz >= 33)]
+            _, tx, tz = min(junctions, default=(0, x, z))
+            for cx, cz in [(cx, pz) for cx in range(min(px, tx), max(px, tx) + 1)] + [(tx, cz) for cz in range(min(pz, tz), max(pz, tz) + 1)]:
+                tile = g.get(cx, cz)
+                if tile == "~":
+                    g.set(cx, cz, "B")
+                elif tile in ".,*d_mTYAkRr":
+                    g.set(cx, cz, "=")
+        px, pz = point
+        portal_spots.append(point)
+        if not target.startswith("boss_"):
+            g.set(px, pz, "c")
+        g.set(px, pz, chr(TRAVEL_MARKER + i + (3 if target.startswith("boss_") else 0)))
+        approaches[target] = next(([px + dx, pz + dz] for dx, dz in ((0, 1), (1, 0), (-1, 0), (0, -1))
+                                   if _walkable(g.get(px + dx, pz + dz))), [px, pz])
+    stone = nearby((start[0] + 3, start[1] - 3), portal_spots)
+    g.set(*stone, WAYSTONE)
+    stone_spawn = next([stone[0] + dx, stone[1] + dz] for dx, dz in ((0, 1), (1, 0), (-1, 0), (0, -1))
+                       if g.get(stone[0] + dx, stone[1] + dz) in ".,=*c_sd@")
+    if not compact and name in REGION_BIOME:
+        edge = "T" if name in ("village", "city", "forest", "swamp") else "R"
+        for z, row in enumerate(g.g):
+            for x, tile in enumerate(row):
+                if x in (0, g.w - 1) or z in (0, g.h - 1):
+                    if tile in "$%^&¤":
+                        anchor = min(approaches.values(), key=lambda p: abs(p[0] - x) + abs(p[1] - z))
+                        g.set(*nearby(anchor, portal_spots + [stone, tuple(anchor)]), tile)
+                        g.set(x, z, edge)
+                    elif tile in ".,=*c_sd~":
+                        g.set(x, z, edge)
+    if name == "city":
+        for z, row in enumerate(g.g):
+            for x, tile in enumerate(row):
+                if tile in "=cB" and (g.get(x - 1, z) == g.get(x + 1, z) == "#"
+                                      or g.get(x, z - 1) == g.get(x, z + 1) == "#"):
+                    g.set(x, z, "\ue16b")
+    for z, row in enumerate(g.g):
+        for x, tile in enumerate(row):
+            if tile != "B":
+                continue
+            neighbors = [g.get(x + dx, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            has_banks = any(_walkable(neighbors[i]) and _walkable(neighbors[i + 1]) for i in (0, 2))
+            if not has_banks and ("#" in neighbors or " " in neighbors or sum(_walkable(cell) for cell in neighbors) < 2):
+                # Osamělý konec u zdi nebo srázu není součástí žádného průchozího mostu.
+                g.set(x, z, "~" if "~" in neighbors else ".")
+    g.save(source)
+    return {"gates": approaches, "stone": stone_spawn}
+
+
 def expand_all() -> None:
     for i, name in enumerate(REGION_BIOME):
         expand(name, 1000 + i)
+    travel = {name: travel_layout(name) for name in REGION_CHAIN}
+    travel["village_core"] = travel_layout("village", compact=True)
+    (OUT / "travel.json").write_text(json.dumps(travel, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 if __name__ == "__main__":
     import sys as _sys

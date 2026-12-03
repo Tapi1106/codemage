@@ -36,6 +36,27 @@ func test_regions_are_large_and_everything_is_reachable() -> void:
 		map.free()
 
 
+func test_travel_chain_runs_across_regions_and_reaches_each_obelisk() -> void:
+	var travel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/travel.json"))
+	var route = preload("res://scripts/world/region_travel.gd")
+	for i in route.MAPS.size():
+		var map_name: String = route.MAPS[i]
+		var world := GridWorld.new()
+		world.load_file("res://data/maps/%s.txt" % map_name)
+		var start := Vector2i(floori(world.player_start.x), floori(world.player_start.z))
+		var seen := _reachable(world, start)
+		var data: Dictionary = travel[map_name]
+		assert_true(seen.has(Vector2i(data.stone[0], data.stone[1])), map_name + ": obelisk reachable")
+		for destination in data.gates:
+			var point: Array = data.gates[destination]
+			assert_true(seen.has(Vector2i(point[0], point[1])), map_name + ": route to " + destination)
+		if i > 0 and i + 1 < route.MAPS.size():
+			var west: Array = data.gates[route.MAPS[i - 1]]
+			var east: Array = data.gates[route.MAPS[i + 1]]
+			assert_lt(west[0], east[0], map_name + ": west entry before east exit")
+		world.free()
+
+
 func test_village_wilderness_has_only_weak_enemies() -> void:
 	var map := GridWorld.new()
 	map.load_text(FileAccess.get_file_as_string("res://data/maps/village.txt"))

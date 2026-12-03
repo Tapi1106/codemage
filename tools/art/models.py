@@ -123,10 +123,16 @@ class Mesh:
                     self.quad((-hw, y0 - drop, z0), (hw, y0 - drop, z0), (hw, y1, z1), (-hw, y1, z1), col)
                 else:
                     self.quad((hw, y0 - drop, z0), (-hw, y0 - drop, z0), (-hw, y1, z1), (hw, y1, z1), col)
-            # spodní hrana (tloušťka)
+                if drop and i + 1 < n:
+                    lip = [(-hw, y1 - drop, z1), (hw, y1 - drop, z1), (hw, y1, z1), (-hw, y1, z1)]
+                    self.quad(*(lip if sign > 0 else lip[::-1]), dark)
             ze = sign * hd
-            if sign > 0:
-                self.quad((-hw, y - thickness, ze), (hw, y - thickness, ze), (hw, y, ze), (-hw, y, ze), dark)
+            self.box(0, y - thickness, ze, 2 * hw, thickness, 0.045, dark, bottom=True)
+            for x in (-hw, hw):
+                corners = [(x, y - thickness, ze), (x, y + rise - thickness, 0),
+                           (x, y + rise, 0), (x, y, ze)]
+                self.quad(*(corners if x * sign > 0 else corners[::-1]), dark)
+        self.box(0, y + rise - 0.055, 0, 2 * hw + 0.06, 0.10, 0.15, dark, bottom=True)
         return self
 
     def blob(self, cx, cy, cz, r, color, seed=0, squash=1.0) -> "Mesh":
@@ -562,9 +568,13 @@ def castle_wall() -> Mesh:
     """Hradba 1×3 m s cimbuřím; kameny s jemnou barevnou variací."""
     m = Mesh()
     m.box(0, 0, 0, 1.0, 2.6, 1.0, CASTLE, top=CASTLE_TOP)
-    for i in range(4):
-        y = 0.3 + i * 0.6
-        m.box(-0.25 + (i % 2) * 0.4, y, 0.505, 0.38, 0.22, 0.02, hexc("#8a85a0"))
+    m.box(0, 0, 0, 1.0, 0.21, 1.06, hexc("#777586"))
+    m.box(0, 2.45, 0, 1.0, 0.15, 1.04, CASTLE_TOP)
+    for z in (-0.51, 0.51):
+        for i in range(4):
+            y = 0.3 + i * 0.54
+            m.box(-0.23 + (i % 2) * 0.44, y, z, 0.4, 0.28, 0.028,
+                  hexc("#898697") if i % 2 else hexc("#a8a2b1"))
     m.box(-0.3, 2.6, 0, 0.35, 0.4, 1.0, CASTLE_TOP, top=hexc("#d8d3e6"))
     m.box(0.3, 2.6, 0, 0.35, 0.4, 1.0, CASTLE_TOP, top=hexc("#d8d3e6"))
     return m
@@ -596,6 +606,22 @@ def gate(opened: bool = False) -> Mesh:
         m.box(x, 0.35 + rise, 0.3, 0.07, 0.8 if opened else 2.05, 0.07, IRON)
     for y in ((2.65,) if opened else (0.6, 1.2, 1.8)):
         m.box(0, y, 0.3, 1.2, 0.07, 0.07, IRON)
+    return m
+
+
+def travel_arch(trial: bool = False) -> Mesh:
+    m = Mesh()
+    stone = hexc("#60577e") if trial else CASTLE
+    inlay = hexc("#b49bff") if trial else hexc("#e3be79")
+    for x in (-0.93, 0.93):
+        m.box(x, 0, 0, 0.47, 0.24, 0.70, stone)
+        m.box(x, 0.23, 0, 0.32, 1.65, 0.47, stone, top=CASTLE_TOP)
+        m.box(x, 0.83, 0.24, 0.08, 0.53, 0.035, inlay)
+        m.beam((x, 1.82, 0), (x * 0.55, 2.24, 0), 0.34, stone)
+    m.box(0, 2.09, 0, 1.24, 0.32, 0.44, stone, top=CASTLE_TOP, bottom=True)
+    m.box(0, 2.12, 0.23, 0.24, 0.24, 0.06, inlay)
+    if trial:
+        m.cylinder(0, -0.02, 0, 0.88, 0.06, stone, sides=10, top=inlay)
     return m
 
 
@@ -788,7 +814,7 @@ def build_all() -> list[str]:
         "house_shingle_0": timber_house(43, "shingle"), "house_shingle_1": timber_house(44, "shingle", w=2.8, h=1.9),
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
-        "gate": gate(), "gate_open": gate(opened=True), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
+        "gate": gate(), "gate_open": gate(opened=True), "travel_arch": travel_arch(), "trial_portal": travel_arch(True), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
         "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(), "altar_self": altar_self(),
         "haystack": haystack(), "woodpile": woodpile(), "lantern_post": lantern_post(), "log": log(),
         "notice_board": notice_board(),

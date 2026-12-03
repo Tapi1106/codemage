@@ -1042,3 +1042,6 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 
 ## D-170 – Mapy dovedností a učebního postupu
 Dovednosti kreslí hrany podle požadavků v datech. Přehled učebního postupu propojuje 17 regionů a pod mapou zobrazuje stav úkolů, pojmů, bosse a jazyka pro vybraný region. Obě mapy používají společné přibližování kolem kurzoru a posun pravým nebo prostředním tlačítkem.
+
+## D-171 – Průchod světem, arénové portály a obelisky
+Generátor umístí jednosměrně čitelné vstupy ze západu a výstupy na východě a zapíše místa příchodu do travel.json. Zpáteční brána funguje. Povrch mapy končí viditelným srázem a pevnou kolizí. Hradby mají neprůhledný materiál bez výřezu kamery. Fialový portál vede do samostatné arény, výhra vrací hráče a odkládá odměnu k portálu. Obelisk je třeba aktivovat na místě, aby přes něj šlo cestovat.

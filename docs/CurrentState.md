@@ -240,3 +240,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-169:** příručka vysvětluje programování výbavy (proměnné, typy, funkce me, manu z prstenu, příklady). Editor u zamčeného elementu, svitku nebo části jazyka napíše, že to hráč ještě neumí a kde to odemkne. Strom dovedností má šedé nekoupené uzly a u každého uzlu Jak to použít s kódem.
 
 - **D-170:** Strom dovedností i přehled učebního postupu mají přibližovatelné plátno s propojenými uzly. Výběr uzlu zobrazí detail pod mapou.
+
+- **D-171:** 17 regionů je propojeno západními vstupy a východními výstupy. Souboj v samostatné aréně vrací hráče před portál, kde čeká kořist. Cestovní obelisky propojí dříve aktivovaná místa. Opravené hradby, střechy, slepé mostky a okraje krajiny.

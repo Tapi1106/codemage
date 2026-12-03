@@ -116,7 +116,9 @@ Klávesa **B** nebo tlačítko **Příručka** v nabídce pauzy otevře knihu se
 
 ### Zlato, nákup výstroje a noční oblasti
 
-Po výcviku u Ady začínáš ve Vesnici Proměnných. Po porážce Strážce Typů se otevře okolní krajina. Na mapě najdeš úkoly u jižní louky, východní cesty a polní svatyně. Městské brány vedou pěšky ven. Do Lesa Podmínek se přechází až přes Lesní portál na východě.
+Po výcviku u Ady začínáš ve Vesnici Proměnných. Po porážce Strážce Typů se otevře okolní krajina. Na mapě najdeš úkoly u jižní louky, východní cesty a polní svatyně. Do dalšího regionu vede označený průchod na východě. Ze sousedního regionu přicházíš u západního průchodu. Název aktuálního regionu najdeš pod minimapou.
+
+Do arény bosse vstoupíš samostatným fialovým portálem. Po vítězství tě vrátí do regionu a odměna čeká u portálu. Cestovní obelisky jsou označené modrým kosočtvercem na mapě. Použij obelisk u osady, abys ho zpřístupnil pro příští cestu. Jeho nabídka tě přenese k dříve použitým obeliskům.
 
 V pauze jsou tři ruční sloty a poslední automatické uložení s datem a časem. Když otevřeš truhlu, kořist dopadne vedle ní. Přibliž se k předmětům, aby se sebraly. Nezvednutá kořist se uloží s pozicí.
 
