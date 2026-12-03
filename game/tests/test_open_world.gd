@@ -117,7 +117,7 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 				lesson.type = "write_function"
 				assert_true(Quests.evaluate_def(lesson, lesson.solution).passed, quest.id + ": solution")
 				assert_false(Quests.evaluate_def(lesson, lesson.template).passed, quest.id + ": broken code")
-		assert_eq(contacts.size(), 8, name + ": eight separate quest givers")
+		assert_eq(contacts.size(), 9 if name == "forest" else 8, name + ": field contacts")
 		assert_eq(sites.size(), 20, name + ": twenty separate objectives")
 		world.free()
 
@@ -251,9 +251,10 @@ func test_field_chains_rewards_and_lessons() -> void:
 		var q: Dictionary = Quests.defs[id]
 		if q.type != "field":
 			continue
-		if not by_giver.has(q.giver):
-			by_giver[q.giver] = []
-		by_giver[q.giver].append(q)
+		var chain_giver: String = q.get("chain_giver", q.giver)
+		if not by_giver.has(chain_giver):
+			by_giver[chain_giver] = []
+		by_giver[chain_giver].append(q)
 		assert_gt(int(q.rewards.xp), 0, id + ": XP")
 		assert_gt(int(q.rewards.gold), 0, id + ": zlato")
 		if q.rewards.has("items"):
@@ -290,6 +291,15 @@ class FakeHud extends Node:
 
 class FakeGame extends Node:
 	var hud := FakeHud.new()
+
+
+func test_woodland_patrol_hands_off_cache_in_the_field() -> void:
+	var dispatch: Dictionary = Quests.defs["field_02_2_1"]
+	var cache: Dictionary = Quests.defs["field_02_2_2"]
+	assert_eq(cache.giver, dispatch.handoff_giver)
+	assert_eq(cache.contact, dispatch.site)
+	assert_has(cache.prerequisites, dispatch.id)
+	assert_true(cache.reward_at_site)
 
 
 func test_hunt_reports_ready_after_last_monster() -> void:

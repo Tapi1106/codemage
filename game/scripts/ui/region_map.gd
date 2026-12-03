@@ -58,7 +58,7 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 		var line := label(prefix + Tutorial.txt(Knowledge.region_names[key]) + suffix)
 		line.add_theme_color_override("font_color", UiTheme.INK)
 		route.add_child(line)
-	var legend := label("! Dostupný úkol · Klikni pro trasu · Kolečko přiblíží · Pravým tlačítkem posuneš mapu" if Loc.language == "cs" else "! Available quest · Click to navigate · Scroll to zoom · Right-drag to pan", 18)
+	var legend := label("Modrá značka: hlavní úkol · ! Vedlejší · Klikni pro trasu · Kolečko přiblíží · Pravým posuneš" if Loc.language == "cs" else "Blue marker: main quest · ! Side quest · Click to navigate · Scroll to zoom · Right-drag to pan", 18)
 	body.add_child(legend)
 	tabs.tab_changed.connect(func(index: int): legend.visible = index == 0)
 

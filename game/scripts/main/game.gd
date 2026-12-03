@@ -116,6 +116,8 @@ func _ready() -> void:
 	camera.target = player
 	root3d.add_child(camera)
 	camera.current = true
+	var entrance := RegionTravel.entrance_direction(scene_file_path, world, player.position)
+	camera.face_inward(entrance)
 	camera.snap_to_target()
 	player.set_camera(camera)
 	player.world = world
@@ -125,7 +127,10 @@ func _ready() -> void:
 		spawn_enemy(sp.kind, sp.pos, sp.get("variant", ""))
 	if not village_before_trial:
 		_place_field_quests()
+	_place_entrance_landmark()
 	for n in world.npcs:
+		if n.get("shared_contact", false):
+			continue
 		var npc := NpcFigure.new()
 		npc.sprite_name = n.sprite
 		npc.display_name = n.get("display_name", "")
@@ -272,6 +277,20 @@ func _ready() -> void:
 		location.add_theme_constant_override("outline_size", 7)
 		location.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mini.add_child(location)
+		var objective := Label.new()
+		objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		objective.add_theme_font_size_override("font_size", 19)
+		objective.add_theme_color_override("font_color", Color("#82defe"))
+		objective.add_theme_color_override("font_outline_color", Color("#171923"))
+		objective.add_theme_constant_override("outline_size", 8)
+		mini.add_child(objective)
+		var refresh_objective := func(_id := "", _state := ""):
+			var route: Dictionary = _quest_navigation.main_route()
+			objective.text = "" if route.is_empty() else ("Hlavní: " if Loc.language == "cs" else "Main: ") + str(route.detail)
+			objective.tooltip_text = "" if route.is_empty() else str(route.title) + " · " + str(route.detail)
+		Quests.quest_changed.connect(refresh_objective)
+		refresh_objective.call()
 		region_map.route_selected.connect(mini.refresh)
 		_minimap = mini
 		Quests.quest_changed.connect(_refresh_quest_map)
@@ -289,8 +308,9 @@ func _ready() -> void:
 			Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 14.0, map_top), map_size)
 			var caption_width := minf(340.0, view.x - 30.0)
 			Hud.place(location, Control.PRESET_TOP_RIGHT, Vector2(-caption_width, map_size.y + 2.0), Vector2(caption_width, 29))
+			Hud.place(objective, Control.PRESET_TOP_RIGHT, Vector2(-width, map_size.y + 30.0), Vector2(width, 25))
 			mini.queue_redraw()
-			var scroll_top := map_top + map_size.y + 32.0
+			var scroll_top := map_top + map_size.y + 57.0
 			Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, scroll_top), Vector2(width, 0))
 			var available_height := maxf(76.0, view.y - scroll_top - 102.0)
 			_quest_scrolls.pivot_offset.x = width
@@ -301,6 +321,9 @@ func _ready() -> void:
 		fit_scrolls.call()
 	if boss:
 		boss.announce.connect(hud.log_message)
+		boss.first_twin_charge.connect(func():
+			var key := Controls.key_caption("hack")
+			hud.show_banner(("Dvojitý náboj [%s]" if Loc.language == "cs" else "Twin charge [%s]") % key, Color("#ffd15c"), 1.6))
 		boss.shield_absorbed.connect(_on_boss_shield)
 		boss.stunned.connect(func(_s, r): hud.show_banner("Odraženo!" if r == "odraz" else "Kouzlo rozbito!", Color("#ffd15c")))
 		camera.secondary_target = boss
@@ -322,13 +345,34 @@ func _ready() -> void:
 		window.visibility_changed.connect(_refresh_hud_windows)
 
 
+func _place_entrance_landmark() -> void:
+	var model := RegionTravel.entrance_landmark(scene_file_path)
+	if model.is_empty():
+		return
+	var entries := world.portals.filter(func(point): return point != null and point.x < 8.0)
+	var gate: Vector3 = entries[0] if not entries.is_empty() else world.player_start
+	var cell := Vector2i(floori(gate.x), floori(gate.z))
+	for offset: Vector2i in [Vector2i(1, -3), Vector2i(1, 3), Vector2i(2, -2), Vector2i(2, 2), Vector2i(2, -4), Vector2i(2, 4), Vector2i(3, -3), Vector2i(3, 3), Vector2i(-1, -3), Vector2i(-1, 3), Vector2i(-2, -2), Vector2i(-2, 2)]:
+		var site := cell + offset
+		if world.cell_char(site.x, site.y) not in [".", ",", "d", "m", "_", "s"]:
+			continue
+		var point := Vector3(site.x + 0.5, 0, site.y + 0.5)
+		if world.npcs.any(func(n): return n.pos.distance_to(point) < 2.0) or world.waystone.distance_to(point) < 2.0:
+			continue
+		var landmark := Visual.model(model)
+		landmark.name = "EntranceLandmark"
+		landmark.position = point
+		root3d.add_child(landmark)
+		break
+
+
 func _place_field_quests() -> void:
 	var contacts := {}
 	for q in Quests.field_by_map.get(map_path.get_file().get_basename(), []):
 		if not contacts.has(q.giver):
 			contacts[q.giver] = true
 			world.npcs.append({"pos": FieldSite.center(q.contact), "sprite": q.sprite, "type": q.giver,
-				"display_name": Loc.pick(q, "giver")})
+				"display_name": Loc.pick(q, "giver"), "shared_contact": q.get("shared_contact", false)})
 		var site := FieldSite.new()
 		site.quest = q
 		site.game = self
@@ -445,23 +489,16 @@ func _build_windows() -> void:
 ## Stejný text je v Příručce (Boj s bossy).
 func _show_guardian_guide() -> void:
 	var cs := Loc.language == "cs"
-	var w := GameWindow.new("Jak porazit Strážce Typů" if cs else "How to beat the Type Guardian", "book", Vector2(900, 560))
+	var w := GameWindow.new("Jak porazit Strážce Typů" if cs else "How to beat the Type Guardian", "book", Vector2(800, 370))
 	w.name = "GuardianGuide"
 	w.pauses = false
+	var hack := Controls.key_caption("hack")
 	var lines := [
-		"[b]Typový štít.[/b] Tvoje kouzla Strážci ubírají jen 20 % poškození – štít je tlumí.",
-		"[b]Hack (F).[/b] Když na tebe Strážce sešle kouzlo, stiskni F. Čas se zpomalí a otevře se jeho kód. Měnit smíš jen řádky s [EDIT] a jen tolik změn, kolik máš Hack Points.",
-		"[b]Zrušení.[/b] Když kouzlo rozbiješ (poškození 0, dělení nulou, přetečení intu, s.hit = false), jen se zruší: tebe nezraní, ale štít drží dál.",
-		"[b]Odraz = omráčení.[/b] Změň [code]s.target = t;[/code] na [code]s.target = strazce;[/code]. Kouzlo se otočí, zasáhne Strážce svou vlastní silou a na 3,5 s ho omráčí. Teď útoč naplno – štít nefunguje.",
-		"[b]Dvojitý náboj.[/b] Strážce ho chvíli nabíjí (svítící prstence). Přetížený náboj se neodrazí – nejdřív zvětši jeden dělitel, aby síla byla nejvýš 40, a pak ho odraž. Oslabený náboj rozbije krystal štítu. Jinak po výstřelu uhni do strany.",
-		"[b]Pohyb.[/b] Tlak a Přesná rána letí rovně – dá se jim uhnout. Obr tě pronásleduje.",
+		"První střela je cvičná a nezraní tě. Až poletí, stiskni [b]%s[/b]." % hack,
+		"Změň [code]s.target = t;[/code] na [code]s.target = strazce;[/code]. Po odrazu je štít na chvíli dole. Tehdy zaútoč.",
 	] if cs else [
-		"[b]Type Shield.[/b] Your spells deal only 20 % damage to the Guardian – the shield dampens them.",
-		"[b]Hack (F).[/b] When the Guardian casts at you, press F. Time slows and his code opens. You may change only [EDIT] lines and only as many changes as your Hack Points allow.",
-		"[b]Cancel.[/b] Breaking the spell (0 damage, division by zero, int overflow, s.hit = false) only cancels it: it won't hurt you, but the shield holds.",
-		"[b]Reflect = stun.[/b] Change [code]s.target = t;[/code] to [code]s.target = strazce;[/code]. The spell turns back, hits the Guardian with its own power and stuns him for 3.5 s. Attack at full power now – the shield is down.",
-		"[b]Twin Charge.[/b] He winds it up (glowing rings). An overloaded charge won't reflect – first raise one divisor so the power is 40 or less, then reflect it into the shield crystal. Otherwise dodge sideways after it fires.",
-		"[b]Movement.[/b] Pressure and Precise Strike fly straight – dodge them. Giant follows you.",
+		"The first bolt is for practice and cannot hurt you. While it flies, press [b]%s[/b]." % hack,
+		"Change [code]s.target = t;[/code] to [code]s.target = strazce;[/code]. After the reflection, attack while the shield is down.",
 	]
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
@@ -473,7 +510,9 @@ func _show_guardian_guide() -> void:
 	w.body.add_child(text)
 	var ok := Button.new()
 	ok.text = "Rozumím, do boje!" if cs else "Got it, let's fight!"
-	ok.pressed.connect(w.close)
+	ok.pressed.connect(func():
+		boss.practice_next_cast = true
+		w.close())
 	w.body.add_child(ok)
 	boss.hold = true
 	w.visibility_changed.connect(func():

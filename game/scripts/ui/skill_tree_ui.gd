@@ -80,6 +80,13 @@ func _zoom(caption: String) -> void:
 
 func _on_open() -> void:
 	refresh()
+	var focus := _selected
+	if focus.is_empty():
+		for node in Skills.data.nodes:
+			if Skills.blocked_reason(node.id).is_empty() and not Skills.has(node.id):
+				focus = node.id
+				break
+	_graph.focus_node.call_deferred(focus)
 
 
 func refresh() -> void:

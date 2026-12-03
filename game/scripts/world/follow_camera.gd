@@ -26,6 +26,9 @@ var _shake_time := 0.0
 
 ## Otřes kamery: strength ≈ posun v metrech, doznívá během seconds.
 func shake(strength: float, seconds: float) -> void:
+	strength *= Settings.camera_shake
+	if strength <= 0.0:
+		return
 	_shake = maxf(_shake, strength)
 	_shake_time = maxf(_shake_time, seconds)
 
@@ -62,6 +65,13 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("camera_right"):
 		rotate_step(1)
 	_update_transform(delta)
+
+
+func face_inward(direction: Vector3) -> void:
+	if direction.length_squared() < 0.01:
+		return
+	yaw_degrees = rad_to_deg(atan2(-direction.x, -direction.z))
+	_target_yaw = yaw_degrees
 
 
 func snap_to_target() -> void:

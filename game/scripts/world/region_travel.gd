@@ -34,3 +34,22 @@ static func label_for(scene: String) -> String:
 		return "Portál do arény" if Loc.language == "cs" else "Arena portal"
 	var index := MAPS.find(name)
 	return "" if index < 0 else LearningProgress.region_name(index + 1)
+
+
+static func entrance_direction(scene: String, world: GridWorld, player_pos: Vector3) -> Vector3:
+	if entrance_landmark(scene).is_empty() or player_pos.x > 8.0:
+		return Vector3.ZERO
+	var width := float(world.map_size.x)
+	return Vector3(width * 0.5 - player_pos.x, 0.0, 0.0)
+
+
+static func entrance_landmark(scene: String) -> String:
+	var name := scene.get_file().get_basename()
+	return {
+		"forest": "conifer_2", "mountains": "rock_big", "city": "banner_0",
+		"swamp": "lantern_post", "abyss": "crystal_2", "citadel": "banner_1",
+		"tower": "rune_stone_1", "core": "dungeon_pillar", "compiler_gate": "torch",
+		"headers_city": "notice_board", "warehouses": "cart", "memory_forge": "altar_self",
+		"court": "banner_2", "tool_workshop": "woodpile", "academy": "rune_stone_2",
+		"council_hall": "pillar"
+	}.get(name, "")

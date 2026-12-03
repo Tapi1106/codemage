@@ -71,7 +71,7 @@ static func impact(parent: Node, pos: Vector3, element: int, radius := 0.8) -> v
 	if parent == null:
 		return
 	var color: Color = Skills.element_color(element)
-	Fx.burst(parent, pos, Fx.vis(element), int(clampf(18 + radius * 14, 18, 70)), color.lerp(Color.WHITE, 0.45))
+	Fx.burst(parent, pos, Fx.vis(element), int(clampf((18 + radius * 14) * lerpf(0.35, 1.0, Settings.spell_flashes), 6, 70)), color.lerp(Color.WHITE, 0.45 * Settings.spell_flashes))
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.82
@@ -83,7 +83,7 @@ static func impact(parent: Node, pos: Vector3, element: int, radius := 0.8) -> v
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.albedo_color = Color(color.r, color.g, color.b, 0.9)
+	m.albedo_color = Color(color.r, color.g, color.b, lerpf(0.22, 0.9, Settings.spell_flashes))
 	ring.material_override = m
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(ring)
@@ -93,7 +93,7 @@ static func impact(parent: Node, pos: Vector3, element: int, radius := 0.8) -> v
 	tw.tween_property(ring, "scale", Vector3(radius, 0.4, radius), 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.32)
 	tw.tween_callback(ring.queue_free)
-	var flash := Fx.glow(Fx.vis(element), 2.6 + radius, 2.5 + radius * 1.5)
+	var flash := Fx.glow(Fx.vis(element), (2.6 + radius) * Settings.spell_flashes, 2.5 + radius * 1.5)
 	flash.light_color = color
 	parent.add_child(flash)
 	flash.global_position = pos + Vector3(0, 0.6, 0)
@@ -262,9 +262,9 @@ static func reaction_shape(parent: Node, pos: Vector3, shape: String, color: Col
 			mi.material_override = _additive(color.lerp(Color.WHITE, 0.4))
 			root.add_child(mi)
 			var flash := OmniLight3D.new()
-			flash.visible = Settings.graphics_quality != Settings.Graphics.PERFORMANCE
+			flash.visible = Settings.graphics_quality != Settings.Graphics.PERFORMANCE and Settings.spell_flashes > 0.0
 			flash.light_color = color
-			flash.light_energy = 4.0
+			flash.light_energy = 4.0 * Settings.spell_flashes
 			flash.omni_range = 5.0
 			flash.position.y = 1.5
 			root.add_child(flash)

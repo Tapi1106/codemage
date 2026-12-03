@@ -87,7 +87,7 @@ func routes() -> Array[Dictionary]:
 		var destination := Travel.MAPS.find(str(gate.scene).get_file().get_basename())
 		var label := Travel.label_for(gate.scene)
 		if _world.portals[i] != null and destination == _scene.region and not label.is_empty() and _gate_open(gate):
-			var detail := "Východ do dalšího regionu" if Loc.language == "cs" else "Exit to the next region"
+			var detail := ("Pokračuj do regionu %s" if Loc.language == "cs" else "Continue to %s") % label
 			_add_route(start, _world.portals[i], gate.scene, label, detail)
 	return _route_cache
 
@@ -110,8 +110,10 @@ func _add_route(start: Vector2i, point: Vector3, id: String, title: String, deta
 	var points := PackedVector2Array()
 	for tile in path:
 		points.append(Vector2(tile) + Vector2(0.5, 0.5))
+	var main := bool(Quests.defs.get(id, {}).get("main", false))
+	var route_color: Color = Color("#82defe") if main else COLORS[_route_cache.size() % COLORS.size()]
 	_route_cache.append({"id": id, "title": title, "detail": detail, "points": points,
-		"color": COLORS[_route_cache.size() % COLORS.size()], "available": offered, "marker": Vector2(point.x, point.z)})
+		"color": route_color, "available": offered, "main": main, "marker": Vector2(point.x, point.z)})
 
 
 func visible_routes(detailed: bool) -> Array:
@@ -121,7 +123,33 @@ func visible_routes(detailed: bool) -> Array:
 			if route.id == selected_id:
 				return [route]
 	var active := available.filter(func(route): return not route.available)
-	return active if detailed else active.slice(0, 1)
+	if detailed:
+		return active
+	var main := main_route()
+	return [main] if not main.is_empty() else active.slice(0, 1)
+
+
+func main_route() -> Dictionary:
+	var next_region := {}
+	for route in routes():
+		if route.get("main", false):
+			return route
+		if str(route.id).begins_with(SCENE_DIR):
+			next_region = route
+	return next_region
+
+
+func named_portals() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for i in mini(_world.portals.size(), _scene.portals.size()):
+		var gate: Dictionary = _scene.portals[i]
+		var point = _world.portals[i]
+		if point == null or Quests.check(gate.get("hide_after", "")):
+			continue
+		var title := Travel.label_for(gate.scene)
+		if not title.is_empty():
+			result.append({"point": Vector2(point.x, point.z), "title": title, "open": _gate_open(gate)})
+	return result
 
 
 func _walkable_near(cell: Vector2i) -> Vector2i:

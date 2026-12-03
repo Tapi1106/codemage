@@ -8,11 +8,12 @@ var _open_btn: Button
 var _tab := "quests"
 var _selected := ""
 var _stats: Label
+var _quest_list: ScrollContainer
 
 
 func _init() -> void:
 	super(Loc.t("ui.journal"), "parchment", Vector2(1500, 860))
-	var tabs := HBoxContainer.new()
+	var tabs := HFlowContainer.new()
 	body.add_child(tabs)
 	for t in [["quests", "ui.quests"], ["codex", "ui.codex"], ["spells", ""]]:
 		var b := Button.new()
@@ -31,17 +32,18 @@ func _init() -> void:
 	_stats.add_theme_color_override("font_color", UiTheme.INK)
 	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	tabs.add_child(_stats)
+	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(_stats)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 18)
 	body.add_child(split)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(470, 0)
-	split.add_child(scroll)
+	_quest_list = ScrollContainer.new()
+	_quest_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	split.add_child(_quest_list)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_list)
+	_quest_list.add_child(_list)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(right)
@@ -56,6 +58,18 @@ func _init() -> void:
 	_open_btn.visible = false
 	_open_btn.pressed.connect(_open_selected)
 	right.add_child(_open_btn)
+
+
+func _ready() -> void:
+	super()
+	resized.connect(_fit)
+	_fit()
+
+
+func _fit() -> void:
+	var extent := win_size.min((get_viewport_rect().size - Vector2(32, 32)).max(Vector2.ONE))
+	Hud.place(panel, Control.PRESET_CENTER, -extent * 0.5, extent)
+	_quest_list.custom_minimum_size.x = clampf(extent.x * 0.32, 170.0, 470.0)
 
 
 func _on_open() -> void:
@@ -86,6 +100,8 @@ func refresh() -> void:
 			var mark: String = {"active": "▸ ", "ready": "! ", "done": "✓ ", "inactive": "· "}.get(st, "")
 			b.text = mark + Quests.title(id) + ("  " + "★".repeat(int(GameState.stars.get(id, 0))) if st == "done" else "")
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			b.tooltip_text = b.text
 			b.pressed.connect(show_quest.bind(id))
 			_list.add_child(b)
 	elif _tab == "spells":
@@ -98,6 +114,8 @@ func refresh() -> void:
 			var b := Button.new()
 			b.text = str(n)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			b.tooltip_text = b.text
 			b.pressed.connect(show_spell.bind(str(n)))
 			_list.add_child(b)
 	else:
@@ -107,6 +125,8 @@ func refresh() -> void:
 			var b := Button.new()
 			b.text = Codex.title(e.id)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			b.tooltip_text = b.text
 			b.pressed.connect(show_codex.bind(e.id))
 			_list.add_child(b)
 

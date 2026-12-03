@@ -275,6 +275,18 @@ func test_map_routes_to_active_boss_gate_and_names_the_quest() -> void:
 	Quests.states = saved
 
 
+func test_journal_fits_small_viewport() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	add_child_autofree(viewport)
+	var journal := Journal.new()
+	viewport.add_child(journal)
+	journal.open()
+	await wait_process_frames(2)
+	assert_true(journal.get_viewport_rect().encloses(journal.panel.get_global_rect()))
+	journal.close()
+
+
 func test_map_shows_regions_and_toggles_offer_from_zoomed_marker() -> void:
 	GameState.reset()
 	var game := preload("res://scenes/main/forest.tscn").instantiate()
@@ -290,7 +302,8 @@ func test_map_shows_regions_and_toggles_offer_from_zoomed_marker() -> void:
 	tabs.current_tab = 0
 	await wait_process_frames(2)
 	var routes: Array = game._quest_navigation.routes().filter(func(route): return route.available)
-	assert_true(routes.any(func(route): return route.id == "r2_main"))
+	assert_true(routes.any(func(route): return route.id == "r2_main" and route.main))
+	assert_eq(game._quest_navigation.main_route().id, "r2_main")
 	var offer: Dictionary = routes.filter(func(route): return route.id == "r2_main")[0]
 	var rect: Rect2 = view._map_rect()
 	assert_gt(rect.size.y, 0.0)

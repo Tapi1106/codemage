@@ -8,6 +8,7 @@ signal showcase_shown(giver: String, text: String, ok: bool)   ## D-158: scénka
 
 var code_panel: CodePanel
 var _story: Label
+var _compiler_check: Button
 var _meta: Label
 var _results: RichTextLabel
 var _results_column: VBoxContainer
@@ -54,6 +55,10 @@ func _init() -> void:
 	_story = label("")
 	_story.add_theme_color_override("font_color", UiTheme.TEXT)
 	body.add_child(_story)
+	_compiler_check = Button.new()
+	_compiler_check.hide()
+	_compiler_check.pressed.connect(func(): _update_compiler_status(true))
+	body.add_child(_compiler_check)
 	_meta = label("")
 	_meta.add_theme_color_override("font_color", UiTheme.ACCENT)
 	body.add_child(_meta)
@@ -311,6 +316,22 @@ func open_master(q: Dictionary, on_done: Callable) -> void:
 	_open(q, str(q.title), str(q.story), str(q.starter_code))
 
 
+func _update_compiler_status(rescan: bool) -> void:
+	if not _compiler_check.visible:
+		return
+	if rescan:
+		Quests.rescan_compilers()
+	var compiler := Quests.native_compiler()
+	var cs := Loc.language == "cs"
+	_compiler_check.text = "Znovu zkontrolovat C++" if cs else "Check for C++ again"
+	if compiler.is_empty():
+		_story.text = ("Kompilátor C++ chybí. Nainstaluj ho v terminálu a potom stiskni Znovu zkontrolovat C++.\n"
+			if cs else "No C++ compiler found. Install it in a terminal, then select Check for C++ again.\n") + CompilerBackend.local_install_command()
+	else:
+		_story.text = ("Kompilátor nalezen (%s). Stiskni Spustit testy a ověř první překlad."
+			if cs else "Compiler found (%s). Select Run tests to check your first build.") % str(compiler.get("name", compiler.kind))
+
+
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	qdef = q
 	duel_left = 0.0
@@ -325,6 +346,9 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	last_result = {}
 	title_label.text = title
 	_story.text = story
+	_compiler_check.visible = str(q.get("id", "")) == "r10_kovarna"
+	if _compiler_check.visible:
+		_update_compiler_status.call_deferred(false)
 	_meta.text = _meta_line(q)
 	var predict: bool = q.type == "predict_output"
 	var parsons: bool = q.type == "parsons"

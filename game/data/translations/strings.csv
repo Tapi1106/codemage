@@ -61,3 +61,5 @@ ui.locked_chest,Zámek: napiš funkci unlock,Lock: write the unlock function
 ui.new_item,Nový předmět,New item
 ui.quest_done,Úkol splněn,Quest complete
 ui.phase_unlocked,Odemčeno: nová část jazyka,Unlocked: new language feature
+ui.spell_flashes,Záblesky kouzel,Spell flashes
+ui.camera_shake,Otřesy kamery,Camera shake

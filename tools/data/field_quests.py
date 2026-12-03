@@ -349,6 +349,16 @@ def make_quests():
             if items:
                 q["rewards"]["items"] = items
             catalog.append(q)
+    # The patrol gives the follow-up in the field. The cache pays out on the spot.
+    dispatch = next(q for q in catalog if q["id"] == "field_02_2_1")
+    followup = next(q for q in catalog if q["id"] == "field_02_2_2")
+    dispatch["story_cs"] = "Dones mapu lesní hlídce. Až ji převezme, řekne ti o nedaleké skrýši."
+    dispatch["story_en"] = "Deliver the map to the woodland patrol. They'll tell you about a nearby cache."
+    dispatch["handoff_giver"] = "field_02_patrol"
+    followup.update(giver=dispatch["handoff_giver"], giver_cs="Lesní hlídka", giver_en="Woodland patrol",
+                    contact=dispatch["site"], sprite="npc_guard", shared_contact=True, reward_at_site=True, chain_giver=dispatch["giver"])
+    followup["story_cs"] = "Od hlídky pokračuj ke skrýši. Poraž stráže, oprav kód zámku a vyzvedni si odměnu přímo z bedny."
+    followup["story_en"] = "Head to the cache from the patrol. Defeat its guards, fix the lock code and collect the reward from the chest."
     return catalog
 
 

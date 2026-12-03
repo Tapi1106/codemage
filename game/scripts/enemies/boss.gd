@@ -8,6 +8,7 @@ signal defeated(boss: Boss)
 signal health_changed(hp: int, max_hp: int)
 signal announce(text: String, kind: String)
 signal stunned(seconds: float, reason: String)
+signal first_twin_charge
 signal shield_restored
 signal shield_absorbed(blocked: bool)
 
@@ -24,6 +25,7 @@ signal shield_absorbed(blocked: bool)
 ]
 
 var hp := 240
+var practice_next_cast := false
 var hold := false   ## boss čeká (např. dokud hráč čte návod k souboji) – nesesílá
 var is_boss := true
 var weakness := -1
@@ -143,12 +145,23 @@ func _physics_process(delta: float) -> void:
 func cast_spell(spell_id: String) -> BossProjectile:
 	var p := BossProjectile.new()
 	p.setup(_defs[spell_id], self, target)
+	if practice_next_cast:
+		practice_next_cast = false
+		p.practice = true
+		p.speed *= 0.65
 	get_parent().add_child(p)
 	p.global_position = global_position + Vector3(0, 1.6, 0)
 	p.resolved.connect(_on_projectile_resolved)
 	if p.is_charging():
 		_start_charge(p)
-		announce.emit("%s nabíjí „%s“! Hackni náboj (F) – odraz chce dvě úpravy – nebo po výstřelu uhni." % [display_name, p.def.display_name()], "warning")
+		if boss_id == "type_guardian" and not GameState.flags.has("guardian_charge_seen"):
+			GameState.flags.append("guardian_charge_seen")
+			first_twin_charge.emit()
+			var key := Controls.key_caption("hack")
+			announce.emit(("Dvojitý náboj: [%s] Zvětši jeden dělitel, aby síla byla nejvýš 40, a změň cíl na strazce. Jinak uhni." if Loc.language == "cs" else
+				"Twin charge: [%s] Raise one divisor until power is 40 or less, then target strazce. Otherwise dodge.") % key, "warning")
+		else:
+			announce.emit("%s nabíjí „%s“! Hackni náboj nebo po výstřelu uhni." % [display_name, p.def.display_name()], "warning")
 		return p
 	sprite.play("attack_down")
 	var verb := "odraž ho zpět" if stuns_only_on_reflect() else "rozbij ho"
@@ -322,6 +335,9 @@ func _end_stun() -> void:
 func _on_projectile_resolved(p: BossProjectile, outcome: String) -> void:
 	spell_log.append({"spell": p.def.id, "outcome": outcome, "hacked": p.hacked})
 	match outcome:
+		"practice":
+			announce.emit("Cvičná střela ti neublížila. Další střely už zraňují." if Loc.language == "cs" else
+				"The practice bolt did not hurt you. The next bolts can deal damage.", "info")
 		"miss": announce.emit("Kouzlo minulo!", "info")
 		"dodged": announce.emit("Dokonalý úskok – nabitý útok tě minul!", "print")
 		"jumped": announce.emit("Přeskočil jsi kouzlo!", "print")

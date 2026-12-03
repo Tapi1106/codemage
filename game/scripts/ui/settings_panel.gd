@@ -15,6 +15,8 @@ func _ready() -> void:
 	graphics.select(Settings.graphics_quality)
 	graphics.item_selected.connect(func(i): Settings.graphics_quality = i; _apply())
 	_row("ui.graphics_quality", graphics)
+	_slider("ui.spell_flashes", Settings.spell_flashes, func(v): Settings.spell_flashes = v)
+	_slider("ui.camera_shake", Settings.camera_shake, func(v): Settings.camera_shake = v)
 	_slider("ui.camera_distance", Settings.camera_distance, func(v): Settings.camera_distance = v, 6.0, 20.0, 0.5)
 	_slider("ui.camera_pitch", Settings.camera_pitch, func(v): Settings.camera_pitch = v, 22.0, 65.0, 1.0)
 	var lang := OptionButton.new()

@@ -22,6 +22,10 @@ Pozice jsou pod tlačítkem Uložené hry. Každá karta ukazuje region, úrove�
 
 V 17 hlavních regionech je 340 terénních questů, 20 na každé mapě od 8 zadavatelů (D-173, původně 102 v D-172). Druhy: průzkum, zásilka, lov, střežená bedna a oprava kouzla u překážky. Konce řetězců a bedny dávají předměty. Úkoly vedou k průzkumu, zásilkám, střeženým truhlám se zámky a opravám překážek. Zadavatelé jsou i mimo osady. Stav questů, padlé stráže a odvalené překážky se ukládají do standardních dat uložené hry. Městské hradby mají souvislý obvod s průchozími branami a modely prostředí používají povrchy z atlasu textur.
 
+## Hráčská orientace a tempo (D-177)
+
+Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší nabídky a minimapa ukazuje další krok kampaně. Lesní hlídka přímo navazuje předání zásilky na výpravu ke skrýši. První Strážce nabízí bezpečný nácvik odrazu, první nativní úkol detekuje kompilátor. Regionální vstupy mají orientační body a nastavení umí ztlumit záblesky a otřesy zvlášť.
+
 ## Předání (2026-11-29)
 - **Hotovo:** M0–M6b a M7a. Testy cpplite 327/327 (GCC na Windows a Linuxu, Clang s ASan/UBSan na Linuxu) a GUT 157/157 na Windows včetně referenčních řešení, prologu a nových testů konzole.
 - **Windows 11 ověřeno:** Godot 4.7.2 otevřel grafické okno s DLL z CI. Místní testy cpplite 327/327 (GCC/MSYS2) a GUT 153/153. Stažení obou DLL funguje ve Windows PowerShellu 5.1 (D-043).

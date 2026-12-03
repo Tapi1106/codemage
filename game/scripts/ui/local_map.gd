@@ -180,10 +180,21 @@ func _draw() -> void:
 			diamond.append(diamond[0])
 			draw_polyline(diamond, INK, 2.0, true)
 	if navigation and detailed:
+		for gate in navigation.named_portals():
+			var gate_pos: Vector2 = map.position + gate.point * ratio
+			if _zoom >= 1.5:
+				draw_string(get_theme_default_font(), gate_pos + Vector2(9, -6), gate.title,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffe4aa") if gate.open else Color("#bcadb7"))
 		for route in navigation.routes():
-			if not route.get("available", false):
+			if not route.get("available", false) and not route.get("main", false):
 				continue
 			var pos: Vector2 = map.position + route.marker * ratio
+			if route.get("main", false):
+				var r := 10.0
+				draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r, pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), INK)
+				r = 7.0
+				draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r, pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), Color("#82defe"))
+				continue
 			draw_circle(pos, 9.0, INK)
 			draw_circle(pos, 7.0, Color("#ffda71"))
 			draw_line(pos + Vector2.UP * 4, pos + Vector2.DOWN, INK, 2.0)
@@ -209,8 +220,11 @@ func _get_tooltip(at_position: Vector2) -> String:
 	var descriptions: PackedStringArray = []
 	var id := _marker_at(at_position)
 	for route in navigation.routes():
-		if route.id == id and route.get("available", false):
+		if route.id == id and (route.get("available", false) or route.get("main", false)):
 			return route.title + " · " + route.detail
+	for gate in navigation.named_portals():
+		if hit.distance_to(gate.point) * ratio <= 11.0:
+			return gate.title if gate.open else gate.title + (" · zamčeno" if Loc.language == "cs" else " · locked")
 	for route in navigation.visible_routes(true):
 		var points: PackedVector2Array = route.points
 		var distance := hit.distance_to(points[-1])

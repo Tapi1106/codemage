@@ -16,6 +16,8 @@ var vsync := true
 var graphics_quality := Graphics.BALANCED
 var _last_graphics := -1
 var camera_distance := 11.0
+var spell_flashes := 1.0
+var camera_shake := 1.0
 var camera_pitch := 45.0
 var language := "cs"
 var hack_time := 1.0          ## násobitel časového limitu hackování (0 = bez limitu)
@@ -79,6 +81,7 @@ func to_dict() -> Dictionary:
 		"dialogue_font_size": dialogue_font_size, "dialogue_speed": dialogue_speed,
 		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax, "keyboard_overrides": keyboard_overrides,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path,
+		"spell_flashes": spell_flashes, "camera_shake": camera_shake,
 		"graphics_quality": graphics_quality, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch}
 
 
@@ -94,12 +97,14 @@ func load_settings() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for k in d:
-		if k in ["graphics_quality", "camera_distance", "camera_pitch", "editor_font_size",
+		if k in ["graphics_quality", "camera_distance", "camera_pitch", "editor_font_size", "spell_flashes", "camera_shake",
 				"grimoire_font_size", "dialogue_font_size"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
 			continue
 		if k in to_dict() and (k != "keyboard_overrides" or d[k] is Dictionary):
 			set(k, d[k])
 	graphics_quality = clampi(graphics_quality, Graphics.PERFORMANCE, Graphics.HIGH) as Graphics
+	spell_flashes = clampf(spell_flashes, 0.0, 1.0)
+	camera_shake = clampf(camera_shake, 0.0, 1.0)
 	camera_distance = clampf(camera_distance, 6.0, 20.0)
 	if not FONT_SIZES.has(editor_font_size):
 		editor_font_size = 22

@@ -346,3 +346,7 @@
 - 2026-12-03 D-175 (Claude): rozepsaná kouzla v grimoáru přežijí přepnutí slotu, Esc i uložení hry. Uložit exportuje grimoar.cpp, tlačítko Export do .cpp odstraněno (Složka .cpp na žádost také), přibylo Vrátit uložené. Nový `test_spell_drafts.gd` (6 testů), oddíl v příručce, poznámka v Kodexu (region1_content.py).
 - 2026-12-03 D-176 (Claude): nový vzhled střel 9 elementů, záblesk výstřelu, magický kruh při sesílání a efekty zásahu, 21 nových zvuků (3 sesílání, 9 výstřelů, 9 zásahů) se zkreslením. Nový `test_spell_look.gd` (5 testů). Snímky `game/tools/spell_shots.gd` (pozor: nástrojový skript načítá Projectile/SpellLook přes load(), protože tyto třídy závisí na autoloadech). Při prvním snímku přepalovaly aditivní částice do bílé. Opraveno normálním mícháním barev, slabší svatozáří a světlem.
 
+## 2026-12-03 · Zlepšení po hráčském průchodu
+
+- D-177: velikost deníku a výchozí přiblížení dovedností, modré hlavní cíle a názvy bran, předání lesního řetězce u hlídky, úvodní bezpečný odraz, kratší detekce překladače, orientační body u vstupů a samostatná intenzita záblesků a otřesů.
+- V běžící hře byl ověřen deník při 1280 × 720, lesní předání a odměna bez návratu, cvičná střela bez poškození a detekce skutečného kompilátoru.

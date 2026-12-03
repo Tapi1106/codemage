@@ -30,6 +30,9 @@ func _ready() -> void:
 			_add_model("notice_board")
 		"delivery":
 			_add_mage("Hlídka", "Patrol", Vector3.ZERO, "npc_guard")
+			if quest.has("handoff_giver"):
+				_mage.npc_type = quest.handoff_giver
+				_mage.add_to_group("interactable")
 		"cache":
 			_add_model("chest_wood_open" if Quests.state(quest.id) in ["ready", "done"] else "chest_wood")
 		"hunt":
@@ -125,6 +128,8 @@ func interact(_game: Node) -> void:
 			Quests.field_report_ready(quest.id)
 		"delivery":
 			Quests.complete(quest.id)
+			if quest.has("handoff_giver"):
+				game.dialog.start(quest.handoff_giver, "npc_guard", "Lesní hlídka" if cs else "Woodland patrol")
 		"hunt":
 			game.hud.log_message(("Poraz nestvůry u praporu (%d/%d)." if cs else "Defeat the monsters by the banner (%d/%d).") % [_defeated_guards(), int(quest.guards)])
 		"repair", "cache":
@@ -142,8 +147,12 @@ func _solved() -> void:
 		_model.queue_free()
 		_add_model("chest_wood_open")
 		SpellEffects.shockwave(self, global_position + Vector3.UP * 0.4, 0.9, Color("#ffd15c"))
-		game.hud.log_message("Obsah bedny je u tebe. Vrať se pro odměnu." if Loc.language == "cs" else "You recovered the contents. Return for your reward.")
-		Quests.field_report_ready(quest.id)
+		if not quest.get("reward_at_site", false):
+			game.hud.log_message("Obsah bedny je u tebe. Vrať se pro odměnu." if Loc.language == "cs" else "You recovered the contents. Return for your reward.")
+		if quest.get("reward_at_site", false):
+			Quests.complete(quest.id)
+		else:
+			Quests.field_report_ready(quest.id)
 		return
 	Quests.complete(quest.id)
 	_cast_and_roll()

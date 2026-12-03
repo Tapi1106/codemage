@@ -1073,3 +1073,8 @@ Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle 
 - Zvuky (`tools/art/audio.py`): 3 zvuky sesílání (reflex, rituál, prastaré) a pro 9 elementů zvuk výstřelu a zásahu. Vrstvený švih, úder a textura elementu prochází měkkým zkreslením (tanh), aby zněly drsněji. Stejný zvuk se nepřehraje častěji než jednou za 70 ms, aby kouzlo v cyklu nevrstvilo desítky stejných zvuků.
 - Částice používají běžné míchání barev. Aditivní jsou jen jiskry blesku a světla, protože herní bloom aditivní barvy přepaloval do bílé. Pixelový sprite střely zůstal jen u blesku a větru.
 
+## D-177 – Přístupnost a orientace po hráčském průchodu
+
+Deník používá dostupný rozměr obrazovky. Strom dovedností se otevře u vybraného nebo nejbližšího dostupného uzlu. Mapa odlišuje hlavní úkol modře a pojmenovává brány, minimapa vede k dalšímu kroku. Po předání mapy lesní hlídka nabídne skrýš přímo v terénu a bedna vyplatí odměnu na místě. ID úkolů zůstávají stabilní.
+
+První střela Strážce je po potvrzení nácviku bezpečná pro hráče a dá se odrazit. Vysvětlení dvojitého náboje se objeví při jeho prvním nabíjení. Kovárna Překladače ukazuje zjištěný stav kompilátoru a jediný místní postup při jeho absenci. Vstupy dostaly orientační modely a kamera se obrací do oblasti. Záblesky a otřesy mají samostatné nastavení.

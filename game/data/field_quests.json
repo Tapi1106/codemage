@@ -1219,8 +1219,9 @@
     },
     "title_cs": "Mapa pro průzkumníky · Lesní",
     "title_en": "Map for the scouts · Woodland",
-    "story_cs": "Překreslil jsem mapu okolí. Dones ji průzkumníkům, ať nebloudí.",
-    "story_en": "I redrew the local map. Take it to the scouts so they do not get lost."
+    "story_cs": "Dones mapu lesní hlídce. Až ji převezme, řekne ti o nedaleké skrýši.",
+    "story_en": "Deliver the map to the woodland patrol. They'll tell you about a nearby cache.",
+    "handoff_giver": "field_02_patrol"
   },
   {
     "id": "field_02_2_2",
@@ -1228,13 +1229,13 @@
     "action": "cache",
     "region": 2,
     "map": "forest",
-    "giver": "field_02_2",
-    "giver_cs": "Zásobovačka hlídky",
-    "giver_en": "Patrol quartermaster",
-    "sprite": "npc_merchant",
+    "giver": "field_02_patrol",
+    "giver_cs": "Lesní hlídka",
+    "giver_en": "Woodland patrol",
+    "sprite": "npc_guard",
     "contact": [
-      79,
-      31
+      94,
+      59
     ],
     "site": [
       109,
@@ -1255,8 +1256,8 @@
     },
     "title_cs": "Uzamčený svitek · Lesní",
     "title_en": "Woodland sealed scroll",
-    "story_cs": "Ve skrýši je bedna se svitkem a hlídá ji vlk. Poraž stráže, oprav kód zámku a svitek mi přines.",
-    "story_en": "A chest with a scroll waits in the cache, guarded by a wolf. Defeat the guards, fix the lock code and bring me the scroll.",
+    "story_cs": "Od hlídky pokračuj ke skrýši. Poraž stráže, oprav kód zámku a vyzvedni si odměnu přímo z bedny.",
+    "story_en": "Head to the cache from the patrol. Defeat its guards, fix the lock code and collect the reward from the chest.",
     "enemy": "wolf",
     "guards": 2,
     "lesson": {
@@ -1304,7 +1305,10 @@
     "concepts": [
       "expressions",
       "return"
-    ]
+    ],
+    "shared_contact": true,
+    "reward_at_site": true,
+    "chain_giver": "field_02_2"
   },
   {
     "id": "field_02_3_1",

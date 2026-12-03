@@ -64,6 +64,11 @@ func _add_node(node: Dictionary, center: Vector2) -> void:
 	buttons[node.id] = button
 
 
+func focus_node(id: String) -> void:
+	var position_on_board: Vector2 = _positions.get(id, board * Vector2(0.25, 0.35))
+	focus_point(position_on_board, 1.65)
+
+
 func refresh(selected: String) -> void:
 	_selected = selected
 	for id in buttons:

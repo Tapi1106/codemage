@@ -13,6 +13,7 @@ var hacked := false
 var spell: Dictionary = {}     ## vyhodnocený Spell {hit, damage, element, target}
 var speed := 3.0
 var _target_node: Node3D
+var practice := false
 var _returning := false
 var _missed := false
 var _life := 8.0
@@ -258,6 +259,10 @@ func _land(node: Node3D) -> void:
 	var dmg := int(spell.get("damage", 0))
 	var element := int(spell.get("element", 0))
 	var outcome := "hit"
+	if practice and node == player:
+		resolved.emit(self, "practice")
+		queue_free()
+		return
 	if node == null:
 		queue_free()
 		return

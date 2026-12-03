@@ -250,7 +250,9 @@ static func muzzle(parent: Node, pos: Vector3, element: int) -> void:
 	if parent == null or not parent.is_inside_tree():
 		return
 	var color := color_of(element)
-	var flash := _sphere(0.18, Color(color.r, color.g, color.b, 0.9))
+	if Settings.spell_flashes <= 0.0:
+		return
+	var flash := _sphere(0.18, Color(color.r, color.g, color.b, 0.9 * Settings.spell_flashes))
 	flash.name = "Muzzle"
 	parent.add_child(flash)
 	flash.global_position = pos
@@ -281,7 +283,7 @@ static func cast_flourish(caster: Node3D, element: int, spell_type := "reflex", 
 		fade.tween_property(circle, "scale", Vector3(1.2, 1.0, 1.2), 0.12)
 		fade.tween_property(circle, "scale", Vector3(0.01, 1.0, 0.01), 0.22).set_ease(Tween.EASE_IN)
 		fade.tween_callback(circle.queue_free)
-	var column := _particles(int(30 * size), 0.6, 12.0, Vector2(2.0, 4.0), 0.0, color.lerp(Color.WHITE, 0.3), 0.18)
+	var column := _particles(maxi(1, int(30 * size * Settings.spell_flashes)), 0.6, 12.0, Vector2(2.0, 4.0), 0.0, color.lerp(Color.WHITE, 0.3), 0.18)
 	column.name = "CastColumn"
 	column.one_shot = true
 	column.explosiveness = 0.6
@@ -293,10 +295,10 @@ static func cast_flourish(caster: Node3D, element: int, spell_type := "reflex", 
 	pm.emission_ring_height = 0.05
 	parent.add_child(column)
 	column.global_position = pos + Vector3(0, 0.1, 0)
-	column.emitting = true
+	column.emitting = Settings.spell_flashes > 0.0
 	parent.get_tree().create_timer(1.6, true, false, true).timeout.connect(column.queue_free)
 	SpellEffects.shockwave(parent, pos + Vector3(0, 0.15, 0), size * 1.3, color, 0.4)
-	var light := Fx.glow(Fx.vis(element), 2.2 + size, 2.5 + size * 2.0)
+	var light := Fx.glow(Fx.vis(element), (2.2 + size) * Settings.spell_flashes, 2.5 + size * 2.0)
 	light.light_color = color
 	parent.add_child(light)
 	light.global_position = pos + Vector3(0, 1.1, 0)
@@ -312,8 +314,9 @@ static func cast_flourish(caster: Node3D, element: int, spell_type := "reflex", 
 
 ## Zásah navíc k SpellEffects.impact: tvar podle elementu.
 static func impact_extra(parent: Node, pos: Vector3, element: int, radius := 0.8) -> void:
-	if parent == null or not parent.is_inside_tree():
+	if parent == null or not parent.is_inside_tree() or Settings.spell_flashes <= 0.0:
 		return
+	radius *= lerpf(0.45, 1.0, Settings.spell_flashes)
 	var color := color_of(element)
 	match element:
 		1:  # ohnivý sloup a kouř
@@ -363,6 +366,7 @@ static func impact_extra(parent: Node, pos: Vector3, element: int, radius := 0.8
 
 
 static func _one_shot(parent: Node, g: GPUParticles3D, pos: Vector3) -> void:
+	g.amount = maxi(1, int(g.amount * Settings.spell_flashes))
 	g.one_shot = true
 	g.explosiveness = 0.9
 	parent.add_child(g)

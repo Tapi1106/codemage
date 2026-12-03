@@ -52,3 +52,21 @@ func test_same_sound_is_rate_limited() -> void:
 	assert_false(SpellLook.allowed("test_x", 1030))
 	assert_true(SpellLook.allowed("test_x", 1080))
 	assert_true(SpellLook.allowed("test_y", 1081))
+
+
+func test_zero_flashes_and_shake_keep_readable_projectiles() -> void:
+	var flashes: float = Settings.spell_flashes
+	var shake: float = Settings.camera_shake
+	Settings.spell_flashes = 0.0
+	Settings.camera_shake = 0.0
+	var parent := Node3D.new()
+	add_child_autofree(parent)
+	var p := Projectile.spawn(parent, null, Vector3.ZERO, Vector3.FORWARD, 5, 2, "player")
+	assert_not_null(p.get_node_or_null("Look/Crystal"))
+	assert_null(parent.get_node_or_null("Muzzle"))
+	var camera := FollowCamera.new()
+	add_child_autofree(camera)
+	camera.shake(0.25, 1.0)
+	assert_eq(camera._shake, 0.0)
+	Settings.spell_flashes = flashes
+	Settings.camera_shake = shake

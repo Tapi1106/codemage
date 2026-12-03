@@ -60,6 +60,12 @@ func zoom_at(multiplier: float, point: Vector2) -> void:
 	_update_view()
 
 
+func focus_point(point: Vector2, zoom: float) -> void:
+	_zoom = clampf(zoom, 0.8, 4.0)
+	_pan = (board * 0.5 - point) * _scale()
+	_update_view()
+
+
 func reset_zoom() -> void:
 	_zoom = 1.0
 	_pan = Vector2.ZERO
