@@ -6,7 +6,7 @@ signal graphics_changed
 
 enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
-const FONT_SIZES := [16, 18, 20, 22, 26, 30, 33, 38, 44, 50, 55, 64]
+const FONT_SIZES := [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 36, 38, 44, 50, 55, 64, 72, 80]
 const PATH := "user://settings.json"
 
 var music := 0.8

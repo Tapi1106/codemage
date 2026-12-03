@@ -77,7 +77,7 @@ func _ready() -> void:
 		row.add_child(label)
 		var button := Button.new()
 		button.add_theme_font_size_override("font_size", 32)
-		button.custom_minimum_size = Vector2(164, 54)
+		button.custom_minimum_size = Vector2(250, 54)
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_begin_capture.bind(action))
 		row.add_child(button)

@@ -1022,3 +1022,9 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 - ChatGPT a Claude pracovali souběžně a oba použili čísla D-143 až D-148. Čísla ChatGPT zůstávají, rozhodnutí Claude jsou posunutá o 6: dřívější D-143–D-159 jsou teď D-149–D-165 (v dokumentaci i komentářích kódu, skripty snímků `game/tools/d149_shots.gd` a `d155_shots.gd`).
 - Názvy už pushnutých commitů (a4da35a, 57e095a, ecc2598, 6a45488) uvádějí stará čísla; historie se kvůli tomu nepřepisuje.
 - Nové rozhodnutí si před přidáním ověří poslední číslo v `main`.
+
+## D-167 – Víc velikostí písma a dokončení ovládání v pauze · přijato
+- Velikosti písma editoru, grimoáru a dialogů: 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 36, 38, 44, 50, 55, 64, 72 a 80 px. Všechny dřívější hodnoty zůstávají, takže uložená nastavení platí dál.
+- Pauza zvýrazní otevřenou sekci (Nastavení / Ovládání). Nastavení na širokém displeji začíná nahoře, takže tlačítko Pokračovat zůstane vidět.
+- Tlačítka kláves jsou širší (250 px), aby se vešel celý název, například „Mezerník“.
+

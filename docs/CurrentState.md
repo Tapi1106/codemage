@@ -235,3 +235,4 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-164:** skok (mezerník) – přeskočí kouzla bosse i výpady nestvůr.
 - **D-165:** mixování elementů funguje od začátku (dřív ho zamykal uzel ve Stromu dovedností), příručka má příklad bez wait().
 - **D-166:** rozhodnutí Claude přečíslována na D-149–D-165 (ChatGPT už měl D-143–D-148). Nativní knihovny se sestavují místně (Windows MinGW: `gdextension/build-mingw` a `build-mingw-release`), protože CI běží jen ručně. GUT 346 prošlo, 1 přeskočen.
+- **D-167:** velikosti písma 12–80 px (19 voleb), pauza zvýrazní otevřenou sekci, celé názvy kláves. Na notebook se dostane až s dalším vydáním (0.1.20).

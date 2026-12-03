@@ -13,6 +13,8 @@ var _row: BoxContainer
 var settings_panel: VBoxContainer
 var keyboard_panel: VBoxContainer
 var _keyboard: KeyboardSettings
+var settings_button: Button
+var keyboard_button: Button
 
 
 func _init() -> void:
@@ -37,6 +39,13 @@ func _init() -> void:
 		btn.text = Loc.t(b[0])
 		btn.pressed.connect(b[1])
 		left.add_child(btn)
+		if b[0] == "ui.settings":
+			settings_button = btn
+		elif b[0] == "ui.keyboard":
+			keyboard_button = btn
+	for b in [settings_button, keyboard_button]:
+		b.toggle_mode = true
+		b.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	var guide := Button.new()
 	guide.text = "Příručka" if Loc.language == "cs" else "Guidebook"
 	guide.pressed.connect(func():
@@ -96,18 +105,29 @@ func _toggle_settings() -> void:
 	keyboard_panel.hide()
 	settings_panel.visible = not settings_panel.visible
 	_save_panel.visible = not settings_panel.visible
+	_mark_section()
 	if settings_panel.visible:
 		await get_tree().process_frame
-		_scroll.ensure_control_visible(settings_panel)
+		if _row.vertical:
+			_scroll.ensure_control_visible(settings_panel)
+		else:
+			_scroll.scroll_vertical = 0
 
 
 func _toggle_keyboard() -> void:
 	settings_panel.hide()
 	keyboard_panel.visible = not keyboard_panel.visible
 	_save_panel.visible = not keyboard_panel.visible
+	_mark_section()
 	if keyboard_panel.visible and _row.vertical:
 		await get_tree().process_frame
 		_scroll.scroll_vertical = roundi(_row.get_child(1).position.y)
+
+
+## Zvýrazní tlačítko právě otevřené sekce (Nastavení / Ovládání).
+func _mark_section() -> void:
+	settings_button.set_pressed_no_signal(settings_panel.visible)
+	keyboard_button.set_pressed_no_signal(keyboard_panel.visible)
 
 
 func _on_open() -> void:

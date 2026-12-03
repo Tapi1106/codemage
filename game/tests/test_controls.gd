@@ -326,3 +326,40 @@ func test_return_from_guardian_opens_outskirts_with_three_quests_and_distant_por
 	assert_false(routes.any(func(route): return route.id == "r1_boss"))
 	assert_true(routes.any(func(route): return route.id == "res://scenes/main/forest.tscn"))
 	Quests.states = saved
+
+
+func test_font_choices_reach_tiny_and_huge_and_keep_old_values() -> void:
+	assert_eq(Settings.FONT_SIZES.min(), 12)
+	assert_eq(Settings.FONT_SIZES.max(), 80)
+	for old in [16, 18, 20, 22, 26, 30, 33, 38, 44, 50, 55, 64]:
+		assert_has(Settings.FONT_SIZES, old)
+	var sorted := Settings.FONT_SIZES.duplicate()
+	sorted.sort()
+	assert_eq(Settings.FONT_SIZES, sorted)
+
+
+func test_key_buttons_show_whole_key_name() -> void:
+	var keyboard := KeyboardSettings.new()
+	add_child_autofree(keyboard)
+	for action in keyboard._buttons:
+		var button: Button = keyboard._buttons[action]
+		var font := button.get_theme_font("font")
+		var width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		assert_lte(width + 24.0, button.custom_minimum_size.x, "%s: %s" % [action, button.text])
+
+
+func test_pause_marks_open_section_and_settings_start_at_top() -> void:
+	var menu := PauseMenu.new()
+	add_child_autofree(menu)
+	menu.open()
+	await menu._toggle_settings()
+	assert_true(menu.settings_button.button_pressed)
+	assert_false(menu.keyboard_button.button_pressed)
+	if not menu._row.vertical:
+		assert_eq(menu._scroll.scroll_vertical, 0)
+	await menu._toggle_keyboard()
+	assert_false(menu.settings_button.button_pressed)
+	assert_true(menu.keyboard_button.button_pressed)
+	await menu._toggle_keyboard()
+	assert_false(menu.keyboard_button.button_pressed)
+	menu.close()

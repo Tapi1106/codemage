@@ -314,4 +314,5 @@
 - D-165 (Claude): oprava mixování – reakce bez uzlu, příklad bez wait(), hláška první reakce. Rebase D-149–D-164 na práci ChatGPT (0.1.17–0.1.19): znaky map přečíslované na U+E172–E178, protože U+E16B teď znamená otevřenou bránu.
 - 2026-12-03 D-166 (Claude): přečíslování rozhodnutí Claude D-143–D-159 → D-149–D-165 kvůli shodě čísel s ChatGPT. Místní sestavení GDExtension (MinGW, debug i release) kvůli nové hodnotě `Event::PreciseHit`, protože CI se spouští jen ručně.
 - 2026-12-03 D-166 ověření na Danielově PC: GDExtension debug i release přeložena MinGW (UCRT64 g++, Ninja; release v nové `gdextension/build-mingw-release`), linuxové `.so` debug i release přeloženy v Ubuntu 24.04 (glibc ≤ 2.38). cpplite testy prošly, úplný GUT na Windows 346 prošlo a jeden přeskočen kvůli nedostupnému nativnímu sanitizeru.
+- 2026-12-03 D-167 (Claude): dokončení velikostí písma a ovládání v pauze po ChatGPT podle snímků z notebooku (běžela tam verze 0.1.19 jen s 22/33 px a malým oknem ovládání). Test-first: 3 nové testy v test_controls.gd. Úplný GUT na Linuxu 350/350, snímky 1920×1280 a 1280×720 (`game/tools/pause_shots.gd`).
 
