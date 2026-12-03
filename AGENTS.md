@@ -32,6 +32,10 @@ Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
 
 ## Pravidla práce
 
+- **Předání mezi Codexem a Claudem:** začni příkazy `git status --short --branch` a `git fetch --prune --tags`. Čistou větev `main` aktualizuj přes `git pull --ff-only`. Projdi poslední commity a porovnej `main` s tagem v `tools/install/release.tsv`. Tak poznáš, které změny už dostávají hráči a které čekají na vydání. Rozpracované změny jiného agenta nejdřív zkontroluj a zachovej.
+- **Čísla rozhodnutí při souběhu:** zkontroluj poslední nadpis D-xxx v aktuálním `origin/main` i ve své větvi. Před pushem znovu načti vzdálenou větev a ověř, že se čísla neopakují. Případnou kolizi v rozpracovaných změnách oprav podle D-166.
+- **Hudba:** soubory v `game/assets/music_local/` slouží jen pro místní přehrávání. Volba hudby se řídí klíčem scény a pořadím v `Audio.music_stream()`. Před změnou klíče, názvu nebo přípony zkontroluj oba adresáře a výsledný export. Soukromé skladby, kopie a jména autorů řeš pouze po výslovném zadání uživatele.
+
 - **Milníky:** pracuj po milnících a jejich částech z `docs/CurrentState.md` / `PLAN.md`. Větší odchylky od návrhu,
   mazání souborů nebo změny architektury nejdřív odsouhlas s uživatelem.
 - **Testy před dokončením:** `cpplite` se vyvíjí **test-first** (nejdřív test v `cpplite/tests/`, pak kód).

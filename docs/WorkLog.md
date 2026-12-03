@@ -320,3 +320,5 @@
 
 
 - D-170 převedl dovednosti a postup do grafu. Přibližování, posun a výběr regionu ověřeny v běžící hře. Cílené testy 24/24.
+
+- Vydání 0.1.21 je svázané s commitem df83ad8. Prošlo 367 z 368 testů GUT, jeden se přeskočil kvůli nedostupnému sanitizeru. Ověřen start exportů na Windows a Ubuntu i přihlášená aktualizace na Windows. Předávací pravidla jsou upřesněná v AGENTS.md.
