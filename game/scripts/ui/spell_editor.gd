@@ -99,15 +99,7 @@ func _ready() -> void:
 	_save_button.text = "Uložit (Ctrl+S)"
 	_save_button.pressed.connect(save)
 	buttons.add_child(_save_button)
-	# D-175: Uložit rovnou exportuje .cpp; tady se jen otevře složka s grimoar.cpp a codemage_api.hpp
-	var folder_b := Button.new()
-	folder_b.text = "Složka .cpp" if Loc.language == "cs" else ".cpp folder"
-	folder_b.tooltip_text = "Otevře složku s grimoar.cpp a codemage_api.hpp. Exportuje se při každém uložení." if Loc.language == "cs" \
-		else "Opens the folder with grimoar.cpp and codemage_api.hpp. Export happens on every save."
-	folder_b.pressed.connect(func():
-		GrimoireExport.export_files()
-		OS.shell_open(ProjectSettings.globalize_path(GrimoireExport.DIR)))
-	buttons.add_child(folder_b)
+	# D-175: Uložit rovnou exportuje .cpp, samostatné tlačítko pro export není potřeba
 	var revert_b := Button.new()
 	revert_b.name = "Revert"
 	revert_b.text = "Vrátit uložené" if Loc.language == "cs" else "Revert"
@@ -347,8 +339,8 @@ func save() -> bool:
 	_loading = false
 	var path := GrimoireExport.export_files()
 	_info.text = "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
-	_info.text += (" Exportováno do grimoar.cpp (tlačítko Složka .cpp)." if path != "" else " Export do grimoar.cpp se nepovedl.") if Loc.language == "cs" \
-		else (" Exported to grimoar.cpp (.cpp folder button)." if path != "" else " Export to grimoar.cpp failed.")
+	_info.text += (" Exportováno do grimoar.cpp." if path != "" else " Export do grimoar.cpp se nepovedl.") if Loc.language == "cs" \
+		else (" Exported to grimoar.cpp." if path != "" else " Export to grimoar.cpp failed.")
 	_info.tooltip_text = path
 	code_panel.remember()
 	saved.emit(_slot)

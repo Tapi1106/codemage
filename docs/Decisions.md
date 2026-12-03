@@ -1065,5 +1065,5 @@ Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle 
 
 ## D-175 – Rozepsaná kouzla v grimoáru a export při uložení · přijato
 - Grimoár si pamatuje rozepsaný kód a jméno každého slotu (`GameState.spell_drafts`). Přepnutí slotu, zavření grimoáru ani uložení a načtení hry je nesmaže. Rozepsaná verze zmizí jen po Uložit nebo po tlačítku Vrátit uložené. Informační řádek ukazuje, že je slot rozepsaný a neuložený. V prologu se rozepsané verze neřeší, tam platí zamčená šablona.
-- Uložit exportovalo .cpp už od 1. 12., ale samostatné tlačítko Export do .cpp budilo dojem, že je potřeba ho mačkat zvlášť. Tlačítko je nahrazené tlačítkem Složka .cpp (exportuje a otevře složku). Hláška po uložení říká, že kouzla jsou v grimoar.cpp.
+- Uložit exportovalo .cpp už od 1. 12., ale samostatné tlačítko Export do .cpp budilo dojem, že je potřeba ho mačkat zvlášť. Tlačítko je odstraněné, a na Danielovu žádost i krátce zkoušené tlačítko Složka .cpp. Hláška po uložení říká, že kouzla jsou v grimoar.cpp.
 

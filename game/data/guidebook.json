@@ -484,8 +484,8 @@
       {
         "heading_cs": "Rozepsané kouzlo a export",
         "heading_en": "Unsaved spells and export",
-        "text_cs": "Grimoár si pamatuje rozepsaný kód každého slotu zvlášť. Můžeš přepnout na jiný slot, zavřít grimoár (Esc), podívat se do příručky a vrátit se, kód tam bude. Rozepsaná verze se ukládá i s hrou. Uložit (Ctrl+S) kouzlo uloží do slotu a zároveň exportuje všechna kouzla do grimoar.cpp a codemage_api.hpp. Tlačítko Složka .cpp tu složku otevře. Vrátit uložené zahodí rozepsané změny a vrátí poslední uloženou verzi.",
-        "text_en": "The grimoire remembers unsaved code for each slot. Switch slots, close the grimoire (Esc), read the guide and come back, the code is still there; drafts are saved with the game. Save (Ctrl+S) stores the spell in its slot and exports all spells to grimoar.cpp and codemage_api.hpp. The .cpp folder button opens that folder. Revert drops unsaved changes and restores the last saved version."
+        "text_cs": "Grimoár si pamatuje rozepsaný kód každého slotu zvlášť. Můžeš přepnout na jiný slot, zavřít grimoár (Esc), podívat se do příručky a vrátit se, kód tam bude. Rozepsaná verze se ukládá i s hrou. Uložit (Ctrl+S) kouzlo uloží do slotu a zároveň exportuje všechna kouzla do grimoar.cpp a codemage_api.hpp. Vrátit uložené zahodí rozepsané změny a vrátí poslední uloženou verzi.",
+        "text_en": "The grimoire remembers unsaved code for each slot. Switch slots, close the grimoire (Esc), read the guide and come back, the code is still there; drafts are saved with the game. Save (Ctrl+S) stores the spell in its slot and exports all spells to grimoar.cpp and codemage_api.hpp. Revert drops unsaved changes and restores the last saved version."
       },
       {
         "heading_cs": "Sloty grimoáru",

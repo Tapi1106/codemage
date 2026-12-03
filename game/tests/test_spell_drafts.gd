@@ -79,7 +79,7 @@ func test_unchanged_code_is_not_a_draft_and_revert_drops_draft() -> void:
 	assert_ne(editor.code_panel.get_code(), HALF)
 
 
-func test_no_separate_export_button_but_folder_button() -> void:
+func test_no_separate_export_or_folder_button() -> void:
 	var texts: Array = editor.find_children("*", "Button", true, false).map(func(b): return b.text)
 	assert_false(texts.has("Export do .cpp"))
-	assert_true(texts.any(func(t): return str(t).contains("Složka .cpp")))
+	assert_false(texts.any(func(t): return str(t).contains("Složka .cpp")))
