@@ -1059,3 +1059,7 @@ Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle 
 - Odměny: každý krok dá XP a zlato, bedna i poslední krok řetězce předmět. Vzácnost roste s regionem (neobvyklý, vzácný, epický, legendární, mýtický). Deník ukazuje i druh a vzácnost předmětu.
 - Nová místa drží odstup aspoň 5 políček od postav a objektů z mapy. Žádná oprava neuzavře cestu k jinému zadavateli ani cíli (kontroluje generátor i test).
 
+## D-174 – Uložené hry pod jedním tlačítkem v hlavním menu · přijato
+- Hlavní menu už neukazuje všechny sloty pod sebou. Zůstalo Pokračovat (automatické uložení) a nové tlačítko Uložené hry otevře vpravo seznam: automatické uložení a sloty 1–3. Každá karta ukazuje region a úroveň, vpravo datum a čas uložení a tlačítko Načíst. Prázdný nebo poškozený slot je ztlumený a nejde načíst.
+- `GameState.save_slot_info()` / `save_file_info()` vrací údaje o pozici. U starých pozic bez času se použije čas úpravy souboru (UTC).
+

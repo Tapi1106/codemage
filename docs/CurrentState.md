@@ -6,6 +6,10 @@ M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
 Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. dějství je naplánované (PLAN M10–M12).
 
+## Hlavní menu (D-174)
+
+Pozice jsou pod tlačítkem Uložené hry. Každá karta ukazuje region, úroveň, datum a čas uložení.
+
 ## Terénní questy a prostředí (D-172)
 
 V 17 hlavních regionech je 340 terénních questů, 20 na každé mapě od 8 zadavatelů (D-173, původně 102 v D-172). Druhy: průzkum, zásilka, lov, střežená bedna a oprava kouzla u překážky. Konce řetězců a bedny dávají předměty. Úkoly vedou k průzkumu, zásilkám, střeženým truhlám se zámky a opravám překážek. Zadavatelé jsou i mimo osady. Stav questů, padlé stráže a odvalené překážky se ukládají do standardních dat uložené hry. Městské hradby mají souvislý obvod s průchozími branami a modely prostředí používají povrchy z atlasu textur.

@@ -364,3 +364,39 @@ func test_pause_marks_open_section_and_settings_start_at_top() -> void:
 	await menu._toggle_keyboard()
 	assert_false(menu.keyboard_button.button_pressed)
 	menu.close()
+
+
+## D-174: pozice jsou schované pod tlačítkem Uložené hry, každá s datem a časem uložení.
+func test_main_menu_hides_saves_under_saved_games_button() -> void:
+	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	await wait_process_frames(1)
+	assert_false(menu.saves_panel.visible)
+	for l in menu.find_children("*", "Label", true, false):
+		assert_false(l.is_visible_in_tree() and l.text.begins_with("Uloženo"), "stav pozic není v hlavním sloupci")
+	menu.saves_button.pressed.emit()
+	assert_true(menu.saves_panel.visible)
+	assert_true(menu.saves_button.button_pressed)
+	for slot in [0, 1, 2, 3]:
+		var row: Control = menu.saves_panel.get_node("Slot%d" % slot)
+		var info := GameState.save_slot_info(slot)
+		var date: Label = row.find_child("Date", true, false)
+		assert_eq(date.text, str(info.date))
+		assert_eq(row.find_child("Load", true, false).disabled, not info.exists or info.damaged)
+	menu.saves_button.pressed.emit()
+	assert_false(menu.saves_panel.visible)
+
+
+func test_save_file_info_reads_date_time_region_and_level() -> void:
+	var path := "user://test_save_info.json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"time": "2026-12-03T16:20:45", "region": 3, "level": 7}))
+	f.close()
+	var info := GameState.save_file_info(path)
+	assert_true(info.exists)
+	assert_eq(info.region, 3)
+	assert_eq(info.level, 7)
+	assert_eq(info.time, "16:20")
+	assert_string_contains(str(info.date), "2026")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	assert_false(GameState.save_file_info(path).exists)

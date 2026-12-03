@@ -270,6 +270,35 @@ static func save_slot_status(slot: int) -> String:
 	return ("%s · %s %s" % ["Uloženo" if cs else "Saved", date, saved_time.substr(11, 5)]) + suffix
 
 
+## D-174: údaje o uložené pozici pro seznam Uložené hry: existuje, datum, čas, region a úroveň.
+static func save_slot_info(slot: int) -> Dictionary:
+	return save_file_info(save_path(slot))
+
+
+static func save_file_info(path: String) -> Dictionary:
+	var info := {"exists": FileAccess.file_exists(path), "damaged": false, "date": "", "time": "", "utc": false,
+		"region": 0, "level": 0}
+	if not info.exists:
+		return info
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary:
+		info.damaged = true
+		return info
+	info.region = int(data.get("region", 0))
+	info.level = int(data.get("level", 1))
+	var saved_time := str(data.get("time", ""))
+	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
+		var modified := FileAccess.get_modified_time(path)
+		if modified <= 0:
+			return info
+		saved_time = Time.get_datetime_string_from_unix_time(modified)
+		info.utc = true
+	var cs := Loc.language == "cs"
+	info.date = "%d. %d. %s" % [saved_time.substr(8, 2).to_int(), saved_time.substr(5, 2).to_int(), saved_time.left(4)] if cs else saved_time.left(10)
+	info.time = saved_time.substr(11, 5) + (" UTC" if info.utc else "")
+	return info
+
+
 ## Načte data do stavu hry (scénu přepne volající – change_region).
 func load_data(slot: int) -> bool:
 	if not has_save(slot):
