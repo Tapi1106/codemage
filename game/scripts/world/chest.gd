@@ -163,7 +163,10 @@ func open_now(game: Node) -> ItemData:
 		light.light_color = GLOW[item.tier]
 		light.position.y = 0.8
 		add_child(light)
-		Fx.burst(get_parent(), global_position + Vector3(0, 0.6, 0), 5 if item.tier in ["uncommon"] else 0, 40)
+		if kind == "boss":
+			_animate_boss_reward(light)
+		else:
+			Fx.burst(get_parent(), global_position + Vector3(0, 0.6, 0), 5 if item.tier in ["uncommon"] else 0, 40)
 		Audio.play_sfx("hack_ok" if item.tier in ["epic", "legendary", "mythic"] else "cast")
 		if game and game.hud:
 			game.hud.log_message("%s: %s" % [Loc.t("ui.new_item"), item.display_name], "print")
@@ -182,3 +185,30 @@ func open_now(game: Node) -> ItemData:
 		GameState.autosave()
 	opened.emit(self, item)
 	return item
+
+
+func _animate_boss_reward(light: OmniLight3D) -> void:
+	var effect := Node3D.new()
+	effect.name = "BossChestReward"
+	effect.position.y = 0.65
+	add_child(effect)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.055, 0.08, 0.045)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = light.light_color.lightened(0.4)
+	mesh.material = material
+	var tween := effect.create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	for i in 12:
+		var spark := MeshInstance3D.new()
+		spark.mesh = mesh
+		effect.add_child(spark)
+		var angle := TAU * float(i) / 12.0
+		var direction := Vector3(cos(angle), 0.0, sin(angle))
+		var apex := direction * 0.45 + Vector3.UP * (0.75 + 0.22 * (i % 3))
+		tween.tween_property(spark, "position", apex, 0.29).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(spark, "position", direction * 0.9 - Vector3.UP * 0.45, 0.46).set_delay(0.29).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_property(spark, "scale", Vector3.ZERO, 0.33).set_delay(0.42)
+	tween.tween_property(light, "light_energy", 0.0, 0.75)
+	tween.chain().tween_callback(light.queue_free)
+	tween.chain().tween_callback(effect.queue_free)

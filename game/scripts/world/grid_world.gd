@@ -28,7 +28,7 @@ const OBJECTS := {
 	"H": "house_thatch", "J": "house_shingle", "V": "tavern", "F": "smithy", "O": "well", "M": "market_stall",
 	"|": "fence", "u": "barrel", "x": "crate", "C": "cart", "n": "bench", "l": "lantern_post", "y": "haystack",
 	"z": "woodpile", "f": "banner", "T": "tree", "Y": "conifer", "A": "autumn_tree", "k": "bush", "r": "rock",
-	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "\uE16B": "gate_open", "K": "keep",
+	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "\uE16B": "gate_open", "\uE183": "waystone", "K": "keep",
 	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
 	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
 }
@@ -54,6 +54,7 @@ const Bestiary = preload("res://scripts/systems/bestiary.gd")
 const SPAWNS := {"S": "slime", "b": "bug", "U": "slime_blue", "v": "wolf", "e": "skeleton", "g": "goblin",
 	"a": "bandit", "j": "golem", "+": "dummy"}
 const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "npc_merchant", "5": "npc_monk",
+	"\uE180": "npc_guard|meadow_patrol", "\uE181": "npc_smith|road_mender", "\uE182": "npc_monk|field_keeper",
 	"6": "npc_knight", "7": "npc_guard", "8": "npc_baker", "9": "npc_teacher", "0": "npc_ada",
 	# Region 2 (Les Podmínek): postava|klíč dialogu
 	"i": "npc_knight|ranger", "(": "npc_monk|hermit", ")": "npc_smith|woodcutter", "{": "npc_villager|herbalist", "}": "npc_guard|scout",
@@ -369,7 +370,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		interactables.append({"kind": "hunt_sign", "sign": HUNT_SIGNS[ch], "pos": center})
 	elif EXPLORATION_SEALS.has(ch):
 		interactables.append({"kind": EXPLORATION_SEALS[ch], "pos": center})
-	elif ch == "P":
+	elif ch in ["P", "\uE183"]:
 		portals.append(center)
 	elif ch == "!":
 		interactables.append({"kind": "altar", "pos": center})
@@ -379,7 +380,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		interactables.append({"kind": "board", "pos": center})
 	elif ch == "¶":
 		interactables.append({"kind": "master", "pos": center})   # Tabule Mistrů (Režim Mistra)
-	if ch in ["P", "\uE16B"]:
+	if ch in ["P", "\uE16B", "\uE183"]:
 		var stop := StaticBody3D.new()
 		stop.collision_layer = 16
 		stop.collision_mask = 0
@@ -424,7 +425,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		node.scale = Vector3(sc, sc, sc)
 	if kind == "fence" and (cell_char(x, z - 1) == "|" or cell_char(x, z + 1) == "|"):
 		node.rotation_degrees.y = 90.0
-	if ch == "\uE16B" or (ch == "#" and (cell_char(x, z - 1) == "#" or cell_char(x, z + 1) == "#") and cell_char(x - 1, z) != "#" and cell_char(x + 1, z) != "#"):
+	if ch in ["#", "\uE16B"] and (cell_char(x, z - 1) == "#" or cell_char(x, z + 1) == "#") and cell_char(x - 1, z) != "#" and cell_char(x + 1, z) != "#":
 		node.rotation_degrees.y = 90.0
 	if kind == "bridge" and ground_char(x, z - 1) == "~" and ground_char(x, z + 1) == "~":
 		node.rotation_degrees.y = 90.0   # potok teče sever–jih → most vede západ–východ

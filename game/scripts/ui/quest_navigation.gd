@@ -76,7 +76,21 @@ func routes() -> Array[Dictionary]:
 		if not goal.is_empty():
 			var prefix := "Přijmout u: " if Loc.language == "cs" else "Accept from: "
 			_add_route(start, goal.position, id, Quests.title(id), prefix + goal.detail, true)
+	for i in mini(_scene.portals.size(), _world.portals.size()):
+		var gate: Dictionary = _scene.portals[i]
+		var label := Loc.pick(gate, "label")
+		if not label.is_empty() and _gate_open(gate):
+			var detail := "Přechod do Lesa Podmínek" if Loc.language == "cs" else "Travel to the Forest of Conditions"
+			_add_route(start, _world.portals[i], gate.scene, label, detail)
 	return _route_cache
+
+
+func portal_markers() -> Array:
+	var markers: Array = []
+	for i in _world.portals.size():
+		if i >= _scene.portals.size() or not Quests.check(_scene.portals[i].get("hide_after", "")):
+			markers.append(_world.portals[i])
+	return markers
 
 
 func _add_route(start: Vector2i, point: Vector3, id: String, title: String, detail: String, offered := false) -> void:

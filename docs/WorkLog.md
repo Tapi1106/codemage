@@ -301,3 +301,5 @@
 - 2026-12-03: D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má omezenou šířku, posuvný seznam a tlačítka viditelná i při 640 × 480. Rozvržení ověřeno v Godotu při 640 × 480 a 1280 × 720.
 
 - 2026-12-03: D-145 zavádí ověřený místní export a dočasnou pracovní složku. GitHub Actions se spouští jen ručně.
+
+- 2026-12-03: D-146 rozdělil malou výukovou vesnici a otevřenou oblast po zkoušce. Přidal jižní hlídku, východní cestu a polní svatyni. Cílené testy navigace, hradeb a bosse 50/50.

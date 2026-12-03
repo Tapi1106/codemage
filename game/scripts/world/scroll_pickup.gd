@@ -9,13 +9,15 @@ var player: Player
 var kind := "element"
 var _t := 0.0
 var _sprite: MeshInstance3D
+var sparkle_enabled := true
 
 
-static func spawn(parent: Node, pos: Vector3, target: Player, p_kind: String) -> ScrollPickup:
+static func spawn(parent: Node, pos: Vector3, target: Player, p_kind: String, with_sparkle := true) -> ScrollPickup:
 	var s := ScrollPickup.new()
 	s.name = "ScrollPickup"
 	s.player = target
 	s.kind = p_kind
+	s.sparkle_enabled = with_sparkle
 	parent.add_child(s)
 	s.global_position = pos
 	return s
@@ -49,8 +51,8 @@ func _ready() -> void:
 	var light := Fx.glow(6, 1.6, 3.0)
 	light.light_color = color
 	add_child(light)
-	var sparkle := Fx.trail(6, color, 16)
-	add_child(sparkle)
+	if sparkle_enabled:
+		add_child(Fx.trail(6, color, 16))
 
 
 func _physics_process(delta: float) -> void:

@@ -1,0 +1,58 @@
+{
+  "id": "r1_road_lanterns",
+  "type": "write_function",
+  "giver": "road_mender",
+  "prerequisites": [
+    "r1_boss"
+  ],
+  "concepts": [
+    "expressions",
+    "return"
+  ],
+  "signature": "int olej(int lucerny, int naLucernu)",
+  "entry": "olej",
+  "starter_code": "int olej(int lucerny, int naLucernu) {\n    return 0;\n}\n",
+  "solution": "int olej(int lucerny, int naLucernu) {\n    return lucerny * naLucernu;\n}\n",
+  "tests": [
+    {
+      "args": [
+        4,
+        3
+      ],
+      "expect": 12,
+      "visible": true
+    },
+    {
+      "args": [
+        0,
+        7
+      ],
+      "expect": 0,
+      "visible": true
+    },
+    {
+      "args": [
+        6,
+        5
+      ],
+      "expect": 30,
+      "visible": false
+    }
+  ],
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "title_key": "quest.r1_road_lanterns.title",
+  "story_key": "quest.r1_road_lanterns.story",
+  "hints": [
+    "hint.r1_road_lanterns.1"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

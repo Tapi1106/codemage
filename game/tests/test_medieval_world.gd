@@ -9,6 +9,14 @@ func _load(path: String) -> Node:
 	return s
 
 
+func _load_open_village() -> Node:
+	var saved := Quests.states.duplicate()
+	Quests.states["r1_boss"] = "done"
+	var village := await _load("res://scenes/main/village.tscn")
+	Quests.states = saved
+	return village
+
+
 func test_village_has_market_buildings_and_npcs() -> void:
 	var v = await _load("res://scenes/main/village.tscn")
 	assert_gt(get_tree().get_nodes_in_group("npcs").size(), 4, "NPC na tržišti")
@@ -21,7 +29,7 @@ func test_village_has_market_buildings_and_npcs() -> void:
 
 
 func test_footstep_surfaces() -> void:
-	var v = await _load("res://scenes/main/village.tscn")
+	var v := await _load_open_village()
 	var p: Player = v.player
 	p.global_position = Vector3(18.5, 0, 15.5)   # dlažba tržiště
 	assert_eq(p.surface_under(), "stone")
@@ -38,7 +46,7 @@ func test_footstep_surfaces() -> void:
 
 
 func test_bridge_is_walkable_water_is_not() -> void:
-	var v = await _load("res://scenes/main/village.tscn")
+	var v := await _load_open_village()
 	var w: GridWorld = v.world
 	for z in w.map_size.y:
 		for x in w.map_size.x:
@@ -134,7 +142,7 @@ func test_camp_wolf_commits_to_aim_and_skeleton_wards_injured_ally() -> void:
 
 
 func test_village_wall_has_one_walkable_east_gate_with_monster_barrier() -> void:
-	var game := await _load("res://scenes/main/village.tscn")
+	var game := await _load_open_village()
 	for z in range(1, 32):
 		assert_eq(game.world.is_walkable(Vector2i(31, z)), z == 16)
 	var gate := Vector3(31.5, 1.0, 16.5)

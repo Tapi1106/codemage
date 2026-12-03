@@ -333,11 +333,14 @@ func test_performance_charge_still_warns_and_can_be_hacked() -> void:
 func test_boss_chest_effect_expires_even_when_world_is_paused() -> void:
 	boss.on_spell_reflected(boss.max_hp, 1)
 	assert_false(game.hud.get_node("BossBar").visible)
+	assert_false(boss._shield_crystal.visible)
 	var chests := get_tree().get_nodes_in_group("chests")
 	var chest: Chest = chests.filter(func(c): return c.kind == "boss")[0]
 	assert_not_null(chest.open_now(game))
-	var burst: GPUParticles3D = chest.get_parent().get_children().filter(func(node): return node is GPUParticles3D)[-1]
+	var burst := chest.get_node("BossChestReward")
 	get_tree().paused = true
+	await get_tree().create_timer(0.4, true, false, true).timeout
+	assert_gt(burst.get_child(0).position.length(), 0.2)
 	await get_tree().create_timer(1.15, true, false, true).timeout
 	get_tree().paused = false
 	assert_false(is_instance_valid(burst))

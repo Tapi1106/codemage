@@ -6,4 +6,4 @@
 script = ExtResource("1_game")
 map_path = "res://data/maps/village.txt"
 region = 1
-portals = [{"scene": "res://scenes/main/boss_r1.tscn", "spawn": Vector3(10.5, 0, 12.5), "requires": "quest_active:r1_boss"}, {"scene": "res://scenes/main/forest.tscn", "spawn": Vector3(20.5, 0, 27.5), "requires": "quest_done:r1_boss"}]
+portals = [{"scene": "res://scenes/main/boss_r1.tscn", "spawn": Vector3(10.5, 0, 12.5), "requires": "quest_active:r1_boss&!quest_done:r1_boss", "hide_after": "quest_done:r1_boss"}, {"scene": "res://scenes/main/forest.tscn", "spawn": Vector3(20.5, 0, 27.5), "requires": "quest_done:r1_boss", "label_cs": "Lesní portál", "label_en": "Forest portal"}]

@@ -1,0 +1,58 @@
+{
+  "id": "r1_shrine_ward",
+  "type": "write_function",
+  "giver": "field_keeper",
+  "prerequisites": [
+    "r1_boss"
+  ],
+  "concepts": [
+    "comparisons",
+    "return"
+  ],
+  "signature": "bool drzi(int sila, int minimum)",
+  "entry": "drzi",
+  "starter_code": "bool drzi(int sila, int minimum) {\n    return false;\n}\n",
+  "solution": "bool drzi(int sila, int minimum) {\n    return sila >= minimum;\n}\n",
+  "tests": [
+    {
+      "args": [
+        5,
+        6
+      ],
+      "expect": false,
+      "visible": true
+    },
+    {
+      "args": [
+        6,
+        6
+      ],
+      "expect": true,
+      "visible": true
+    },
+    {
+      "args": [
+        10,
+        4
+      ],
+      "expect": true,
+      "visible": false
+    }
+  ],
+  "rewards": {
+    "xp": 65,
+    "gold": 30
+  },
+  "title_key": "quest.r1_shrine_ward.title",
+  "story_key": "quest.r1_shrine_ward.story",
+  "hints": [
+    "hint.r1_shrine_ward.1"
+  ],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

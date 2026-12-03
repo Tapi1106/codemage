@@ -354,6 +354,9 @@ func take_hit(amount: int, _element: int, _source: Node) -> int:
 
 func _die() -> void:
 	_dead = true
+	if is_instance_valid(_shield_crystal):
+		_shield_crystal.hide()
+		_shield_crystal.queue_free()
 	_charge_left = 0.0
 	if _charge_fx:
 		_charge_fx.queue_free()

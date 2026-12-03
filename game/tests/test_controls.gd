@@ -259,3 +259,24 @@ func test_map_shows_regions_and_toggles_offer_from_zoomed_marker() -> void:
 	view._gui_input(click)
 	assert_eq(game._quest_navigation.selected_id, "")
 	game.region_map.close()
+
+
+func test_return_from_guardian_opens_outskirts_with_three_quests_and_distant_portal() -> void:
+	var saved := Quests.states.duplicate()
+	Quests.states = {"r1_main": "done", "r1_boss": "done"}
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	assert_gt(game.world.map_size.x, 100)
+	assert_true(game.world.is_walkable(Vector2i(20, 31)))
+	var gates: Array = game.root3d.get_children().filter(func(node): return node is Portal)
+	assert_eq(gates.size(), 1)
+	if gates.size() == 1:
+		assert_eq(gates[0].target_scene, "res://scenes/main/forest.tscn")
+		assert_gt(gates[0].position.x, 100.0)
+	var routes: Array = game._quest_navigation.routes()
+	for id in ["r1_meadow_patrol", "r1_road_lanterns", "r1_shrine_ward"]:
+		assert_true(routes.any(func(route): return route.id == id and route.available), id)
+	assert_false(routes.any(func(route): return route.id == "r1_boss"))
+	assert_true(routes.any(func(route): return route.id == "res://scenes/main/forest.tscn"))
+	Quests.states = saved

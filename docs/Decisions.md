@@ -943,3 +943,6 @@ D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má ome
 
 ## D-145 – Soukromá vydání a místní sestavení
 Vydání patří do stejného soukromého repozitáře jako zdroj. Spouštěč využívá přihlášení GitHub CLI, případně instalátor použije archiv a manifest stažený uživatelem.
+
+## D-146 – Vesnice před zkouškou a divočina po ní
+Stav úkolu Strážce Typů vybírá podobu téže scény. Zápis uložené pozice zůstává stejný. Lesní portál je na východě a jižní a východní brány vedou pěšky ven. U bossovy truhly jiskry animuje tween, který pokračuje i při pauze.

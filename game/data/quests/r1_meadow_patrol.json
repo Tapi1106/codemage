@@ -1,0 +1,26 @@
+{
+  "id": "r1_meadow_patrol",
+  "type": "combat",
+  "giver": "meadow_patrol",
+  "prerequisites": [
+    "r1_boss"
+  ],
+  "goal": {
+    "kind": "bug",
+    "kills": 2
+  },
+  "rewards": {
+    "xp": 55,
+    "gold": 25
+  },
+  "title_key": "quest.r1_meadow_patrol.title",
+  "story_key": "quest.r1_meadow_patrol.story",
+  "hints": [],
+  "region": 1,
+  "features_required": [],
+  "constraints": {},
+  "stars": {
+    "no_hints": true,
+    "first_try": true
+  }
+}

@@ -152,7 +152,7 @@ func _draw() -> void:
 		var pos := map.position + Vector2(npc.pos.x, npc.pos.z) * ratio
 		draw_circle(pos, 3.5 if detailed else 2.5, INK, true, -1.0, true)
 		draw_circle(pos, 2.5 if detailed else 1.5, Color("#ead3ad"), true, -1.0, true)
-	for exit in world.portals:
+	for exit in navigation.portal_markers() if navigation != null else world.portals:
 		var pos := map.position + Vector2(exit.x, exit.z) * ratio
 		draw_rect(Rect2(pos - Vector2(4, 4), Vector2(8, 8)), INK)
 		draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), Color("#e0a55d"))

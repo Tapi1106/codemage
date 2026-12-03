@@ -141,11 +141,31 @@ def village() -> None:
         g.set(x, z, ch)
     g.set(19, 1, "#"); g.set(20, 1, "P"); g.set(21, 1, "#")          # brána pevnosti (aréna bosse)
     g.set(20, 2, "="); g.set(21, 2, "=")
-    g.set(20, 31, "P")                                                 # cesta do lesa
+    g.set(20, 31, "=")                                                 # cesta za město
     # slizové za potokem
     for (x, z) in [(38, 15), (40, 18), (38, 20)]:
         g.set(x, z, "S")
     g.save("village.txt")
+    core = Grid(32, 32, ".")
+    for z in range(core.h):
+        core.g[z] = g.g[z][:core.w]
+    village_walls(core, False)
+    core.save("village_core.txt")
+
+
+def village_walls(g: Grid, open_gates: bool) -> None:
+    for x in range(32):
+        for z in (1, 31):
+            if g.get(x, z) != "P":
+                g.set(x, z, "#")
+    for z in range(2, 31):
+        g.set(0, z, "#")
+        g.set(31, z, "#")
+    for x, z in ((0, 1), (31, 1), (0, 31), (31, 31)):
+        g.set(x, z, "Q")
+    if open_gates:
+        g.set(31, 16, "\ue16b")
+        g.set(20, 31, "\ue16b")
 
 
 def forest() -> None:
@@ -1118,19 +1138,16 @@ def expand(name: str, seed: int) -> None:
     # pár volných beden (dřevěné) a lucerny u cest
     g.scatter("$", 6, rnd, biome["ground"], (cw, 0, w - 3, h - 3))
     g.scatter("$", 4, rnd, biome["ground"], (0, ch_, cw, h - 3))
-    _ensure_reachable(g, rows)
     if name == "village":
-        # Hradba obepíná sídlo západně od potoka. Portály zůstávají na stejných souřadnicích.
-        for x in range(32):
-            for z in (1, 31):
-                if g.get(x, z) != "P":
-                    g.set(x, z, "#")
-        for z in range(2, 31):
-            g.set(0, z, "#")
-            g.set(31, z, "#")
-        for x, z in ((0, 1), (31, 1), (0, 31), (31, 31)):
-            g.set(x, z, "Q")
-        g.set(31, 16, chr(0xE16B))
+        village_walls(g, True)
+        destinations = [(27, 55, "\ue180"), (74, 25, "\ue181"), (94, 79, "\ue182"), (128, 57, "\ue183")]
+        for (start_x, start_z), (x, z, marker) in zip([(20, 31), (43, 16), (27, 55), (94, 79)], destinations):
+            road(start_x, start_z, x, z)
+            g.rect(x - 1, z - 1, x + 1, z + 1, "c")
+            g.set(x, z, marker)
+        g.set(30, 55, "b")
+        g.set(32, 57, "b")
+    _ensure_reachable(g, rows)
     g.save(name + ".txt")
 
 
@@ -1155,7 +1172,8 @@ def _ensure_reachable(g: Grid, rows) -> None:
                 stack.append(n)
     targets = [(x, z) for z in range(g.h) for x in range(g.w)
                if (z >= len(rows) or x >= len(rows[z]))
-               and (g.get(x, z) in "$%^¤SUbvegaj" or 0xE100 <= ord(g.get(x, z)) < 0xE160)]
+               and (g.get(x, z) in "$%^¤SUbvegaj\ue180\ue181\ue182\ue183"
+                    or 0xE100 <= ord(g.get(x, z)) < 0xE160)]
     for t in targets:
         if t in seen:
             continue

@@ -88,7 +88,8 @@ func _ready() -> void:
 	world = GridWorld.new()
 	world.name = "Grid"
 	world.torch_energy = torch_energy if torch_energy > 0.0 else (0.9 if sun_energy >= 0.8 else 2.6)
-	world.load_file(map_path)
+	var village_before_trial := map_path == "res://data/maps/village.txt" and not Quests.check("quest_done:r1_boss")
+	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
 	root3d.add_child(world)
 
 	player = Player.new()
@@ -149,11 +150,14 @@ func _ready() -> void:
 		root3d.add_child(ip)
 	for i in world.portals.size():
 		var cfg: Dictionary = portals[i] if i < portals.size() else {}
+		if Quests.check(cfg.get("hide_after", "")):
+			continue
 		var p := Portal.new()
 		p.position = world.portals[i]
 		p.target_scene = cfg.get("scene", "")
 		p.target_spawn = cfg.get("spawn", Vector3.ZERO)
 		p.requires = cfg.get("requires", "")
+		p.label = Loc.pick(cfg, "label")
 		root3d.add_child(p)
 	if world.boss_spawn != Vector3.INF:
 		boss = Boss.new()
@@ -565,7 +569,7 @@ func _on_boss_defeated(b: Boss) -> void:
 	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3)
 	var scroll := Skills.roll_scroll("boss")
 	if scroll != "":
-		ScrollPickup.spawn(root3d, b.global_position + Vector3(1.2, 0.5, 0.6), player, scroll)
+		ScrollPickup.spawn(root3d, b.global_position + Vector3(1.2, 0.5, 0.6), player, scroll, false)
 
 
 func _build_boss_bar() -> void:

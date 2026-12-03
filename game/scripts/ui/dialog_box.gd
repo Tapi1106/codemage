@@ -6,6 +6,8 @@ const NPC_NAMES := {"elder": ["Stařešina", "Elder"], "villager": ["Vesničanka
 	"smith": ["Kovář", "Smith"], "guard": ["Strážný", "Guard"], "monk": ["Mnich", "Monk"], "knight": ["Rytíř", "Knight"],
 	"baker": ["Pekař", "Baker"], "teacher": ["Učitel magie", "Magic teacher"], "ada": ["Mistryně Ada", "Mistress Ada"],
 	"board": ["Nástěnka", "Noticeboard"],
+	"meadow_patrol": ["Luční hlídka", "Meadow Patrol"], "road_mender": ["Cestářka", "Road Mender"],
+	"field_keeper": ["Správce polní svatyně", "Field Shrine Keeper"],
 	"ranger": ["Hraničářka Vela", "Ranger Vela"], "hermit": ["Poustevník", "Hermit"], "woodcutter": ["Dřevorubec", "Woodcutter"],
 	"herbalist": ["Bylinkářka", "Herbalist"], "scout": ["Zvěd u brodu", "Ford scout"],
 	"sage": ["Horský mudrc Orm", "Mountain sage Orm"], "miner": ["Horník", "Miner"], "shepherd": ["Pastevkyně", "Shepherdess"],
