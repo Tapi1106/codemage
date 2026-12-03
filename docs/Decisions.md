@@ -937,3 +937,6 @@ PLAN §3 přepsán.
 
 - Nabídky úkolů se vyznačují u NPC podle dostupnosti a úvodních dialogů. Kliknutí přepíná navigaci. Mapa okolí se přibližuje k ukazateli a při tažení se drží v hranicích zobrazené oblasti.
 - Hradby Vesnice Proměnných obepínají západní břeh. Východní brána a portály mají průchod pro hráče a samostatnou kolizi pro běžné nepřátele. Po porážce se skryje lišta bosse a jednorázové částice zmizí i při zastavení herního času.
+
+## D-144 – Čitelnější nastavení kláves · 2026-12-03 · přijato
+D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má omezenou šířku, posuvný seznam a tlačítka viditelná i při 640 × 480.

@@ -27,13 +27,15 @@ const LABELS := {
 var _buttons: Dictionary = {}
 var _status: Label
 var _capturing := ""
+var _compact := false
 
 
 static func open_from(parent: Node) -> void:
 	var dialog := KeyboardSettings.new()
+	var available := Vector2i(parent.get_viewport().get_visible_rect().size) - Vector2i(32, 64)
+	dialog._compact = available.x < 760
 	parent.add_child(dialog)
-	var available := parent.get_viewport().get_visible_rect().size - Vector2(48.0, 64.0)
-	dialog.popup_centered(Vector2i(available * Vector2(0.82, 0.88)))
+	dialog.popup_centered(available.clamp(Vector2i.ONE, Vector2i(820, 740)))
 
 
 func _ready() -> void:
@@ -51,6 +53,7 @@ func _ready() -> void:
 	add_child(frame)
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 12)
 	frame.add_child(body)
 	var list := ScrollContainer.new()
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -59,31 +62,42 @@ func _ready() -> void:
 	list.follow_focus = true
 	body.add_child(list)
 	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 6)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_child(rows)
 	for action in LABELS:
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
 		rows.add_child(row)
 		var label := Label.new()
 		label.text = _name_for(action)
-		label.add_theme_font_size_override("font_size", 33)
+		label.add_theme_font_size_override("font_size", 34 if _compact else 40)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(185, 48)
+		button.add_theme_font_size_override("font_size", 32 if _compact else 36)
+		button.custom_minimum_size = Vector2(164 if _compact else 216, 54 if _compact else 60)
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_begin_capture.bind(action))
 		row.add_child(button)
 		_buttons[action] = button
 	_status = Label.new()
+	_status.add_theme_font_size_override("font_size", 25 if _compact else 28)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_status)
-	var footer := HBoxContainer.new()
+	var footer := HFlowContainer.new()
+	footer.add_theme_constant_override("h_separation", 10)
 	body.add_child(footer)
 	var reset := Button.new()
+	reset.add_theme_font_size_override("font_size", 26 if _compact else 30)
+	reset.custom_minimum_size.y = 46
 	reset.text = Loc.t("ui.keyboard_reset")
 	reset.pressed.connect(_reset)
 	footer.add_child(reset)
 	var done := Button.new()
+	done.add_theme_font_size_override("font_size", 26 if _compact else 30)
+	done.custom_minimum_size.y = 46
 	done.text = Loc.t("ui.credits_close")
 	done.pressed.connect(queue_free)
 	footer.add_child(done)

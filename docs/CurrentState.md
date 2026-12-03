@@ -220,3 +220,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-142:** střelnice se přizpůsobí velikosti okna. Grafický průchod ověřen i při 800 × 600 a 640 × 480.
 
 - **D-143:** mapa ukazuje žluté značky dostupných zadavatelů, kliknutím se trasa zapne a druhým kliknutím vypne. Okolí se přibližuje kolečkem nebo tlačítky. Regiony jsou čitelné. Vesnici kryjí kamenné hradby. Efekty truhly po bossovi mají časový úklid.
+
+- D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má omezenou šířku, posuvný seznam a tlačítka viditelná i při 640 × 480.

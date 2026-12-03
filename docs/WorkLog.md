@@ -297,3 +297,5 @@
 - D-142: ověřena střelnice v malém okně a doprovod dvou kupců při hře v reálném čase. Bez obrany se odměna neodemkla.
 
 - D-143: opravy podle hráčských snímků. Cílené sady mapy a světa 28/28, samostatný test efektu truhly 1/1.
+
+- 2026-12-03: D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má omezenou šířku, posuvný seznam a tlačítka viditelná i při 640 × 480. Rozvržení ověřeno v Godotu při 640 × 480 a 1280 × 720.
