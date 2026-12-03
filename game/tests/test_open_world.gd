@@ -123,6 +123,18 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 		world.free()
 
 
+func test_forest_scenery_does_not_add_collision() -> void:
+	var stage := Node3D.new()
+	add_child_autofree(stage)
+	var backdrop = preload("res://scripts/world/region_backdrop.gd")
+	backdrop.add(stage, Vector2i(128, 96), "forest", Color("#556654"))
+	var scenery := stage.get_node_or_null("DistantLandscape")
+	assert_not_null(scenery)
+	if scenery:
+		assert_eq(scenery.find_children("*", "CollisionObject3D", true, false).size(), 0)
+		assert_eq(scenery.find_children("*", "MultiMeshInstance3D", true, false).size(), 1)
+
+
 func test_village_wilderness_has_only_weak_enemies() -> void:
 	var map := GridWorld.new()
 	map.load_text(FileAccess.get_file_as_string("res://data/maps/village.txt"))

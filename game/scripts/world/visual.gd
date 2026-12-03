@@ -84,7 +84,7 @@ static func prop_surface(model_name: String) -> int:
 			model_name = prefix
 			break
 	match model_name:
-		"gate", "gate_open", "travel_arch", "trial_portal", "tower", "keep", "well", "pillar", "low_wall", "dungeon_wall", "dungeon_pillar", "waystone", "altar_self", "sarcophagus", "rune_stone":
+		"gate", "gate_open", "travel_arch", "trial_portal", "tower", "keep", "well", "pillar", "low_wall", "dungeon_wall", "dungeon_pillar", "waystone", "altar_self", "sarcophagus", "rune_stone", "city_arcade", "forge_chimney":
 			return 1  # zděný kámen
 		"bench", "bridge", "cart", "crate", "fence", "barrel", "lantern_post", "notice_board", "chest", "torch":
 			return 2  # dřevo a kování
@@ -98,7 +98,7 @@ static func prop_surface(model_name: String) -> int:
 			return 5  # tkanina, vlákna a dřevěné podpěry
 		"chains", "crystal":
 			return 6  # kov a krystal
-		"castle_wall", "rock", "rock_big":
+		"castle_wall", "rock", "rock_big", "mountain_cairn":
 			return 7  # nepravidelný kámen, u hradeb spáry již modeluje geometrie
 	return 0
 

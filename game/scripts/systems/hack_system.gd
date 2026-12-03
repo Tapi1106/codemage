@@ -26,7 +26,7 @@ func nearest_hackable() -> BossProjectile:
 		if not p.is_hackable():
 			continue
 		var d: float = p.global_position.distance_to(player.global_position)
-		if d < best_d and d < float(p.def.meta.projectile.get("hack_range", RANGE)):
+		if d < best_d and p.is_within_hack_range(player):
 			best_d = d
 			best = p
 	return best

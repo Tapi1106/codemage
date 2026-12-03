@@ -355,3 +355,8 @@
 
 - D-178: lesní podmínka, horské cykly, srovnání příkladu s vlastním kouzlem, rada po pádu a hlídka na opraveném mostě.
 - Ověřen průchod oběma zkouškami, odmítnutí chybné podmínky, rozdíl zásahu při malé maně, odstranění balvanu z cesty a pohyb hlídky na opraveném mostě.
+
+## 2026-12-03 · Grafická čitelnost
+
+- D-179: lesní ukázková trasa, vzdálená krajina bez kolizí, výraznější opevnění a tři regionální modely.
+- Ztlumený pergamen, větší uzly dovedností s ikonami, kontextový bojový HUD, šipka střely a obrys nabíjeného útoku. V běžící hře ověřena lesní zkouška, okraje a vstupy, mapa, dovednosti a bojová výzva.

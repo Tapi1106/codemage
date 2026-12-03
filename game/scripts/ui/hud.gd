@@ -14,6 +14,7 @@ var _level_label: Label
 var _portrait_texture: AtlasTexture
 var _slots: Array = []
 var _hint: Label
+var _combat_tip := ""
 var _log: RichTextLabel
 var _log_lines: Array[String] = []
 const MAX_LOG := 7
@@ -157,9 +158,16 @@ func _show_level(level: int) -> void:
 
 
 func _refresh_shortcuts() -> void:
-	_hint.text = _keyboard_hint()
+	_hint.text = _keyboard_hint() if _combat_tip.is_empty() else _combat_tip
 	for i in _slots.size():
 		_slots[i].key.text = " " + Controls.key_caption("cast_%d" % (i + 1))
+
+
+func set_combat_tip(text: String) -> void:
+	if _combat_tip == text:
+		return
+	_combat_tip = text
+	_refresh_shortcuts()
 
 
 func _keyboard_hint() -> String:

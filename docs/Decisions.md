@@ -1084,3 +1084,9 @@ První střela Strážce je po potvrzení nácviku bezpečná pro hráče a dá 
 Lesní hlídka po skrýši nabídne runu s podmínkou, která zastaví vlka a pustí cestujícího. Horská zkouška naváže na opravu cesty a cyklem aktivuje tři runy. Demonstrace po úspěšném běhu ukáže výsledek ve světě. U horské runy zmizí i kolize překážky a stav se obnoví z uloženého questu.
 
 Hotové runy otevřou porovnání krátkého příkladu s uloženým kouzlem na střelnici. Střelnice ukazuje i čas seslání. Bossova rada po pádu vychází z výsledků střel v daném pokusu. Opravený most používá animovaná hlídka i při další návštěvě.
+
+## D-179 – Lesní kompozice, vzdálená krajina a bojové signály
+
+U západního vstupu do lesa, hlídky a zkušební runy nahradila část vysokých stromů nízká vegetace. Runa má kamenný prostor pro animaci. Polohy dosavadních lesních questů zůstaly zachované a generátor je reprodukuje. Venkovní mapy mají za hranicí nehratelnou krajinu bez kolizí a navigace. Les, skalnaté regiony, bažina a města používají různé profily scenérie. Nové vstupní modely odlišují městskou arkádu, horskou mohylu a komín Kovárny. Věže, hradby a brány mají výraznější patu a rámy.
+
+Pergamen zachovává ozdobný rám a tlumí kresbu pod textem. Strom dovedností má širší uzly s ikonami. V aréně je zřetelný směr střely, dosah hacku a okraj nebezpečného pruhu při nabíjení. Výzva používá přemapovanou klávesu.

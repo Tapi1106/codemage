@@ -81,7 +81,7 @@ func _zoom(caption: String) -> void:
 func _on_open() -> void:
 	refresh()
 	var focus := _selected
-	if focus.is_empty():
+	if focus.is_empty() and Skills.free_points() > 0:
 		for node in Skills.data.nodes:
 			if Skills.blocked_reason(node.id).is_empty() and not Skills.has(node.id):
 				focus = node.id

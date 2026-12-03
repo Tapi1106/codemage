@@ -40,6 +40,7 @@ var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
+const RegionBackdrop = preload("res://scripts/world/region_backdrop.gd")
 const FieldSite = preload("res://scripts/world/field_site.gd")
 const BrokenThing = preload("res://scripts/world/broken_thing.gd")
 const SunkenWalkway = preload("res://scripts/world/sunken_walkway.gd")
@@ -99,6 +100,8 @@ func _ready() -> void:
 	var village_before_trial := map_path == "res://data/maps/village.txt" and not Quests.check("quest_done:r1_boss")
 	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
 	root3d.add_child(world)
+	if not village_before_trial:
+		RegionBackdrop.add(root3d, world.map_size, map_path.get_file().get_basename(), fog_color)
 
 	player = Player.new()
 	player.name = "Player"
@@ -129,6 +132,8 @@ func _ready() -> void:
 	if not village_before_trial:
 		_place_field_quests()
 	_place_entrance_landmark()
+	if map_path.get_file() == "forest.txt":
+		_light_forest_route()
 	for n in world.npcs:
 		if n.get("shared_contact", false):
 			continue
@@ -322,9 +327,6 @@ func _ready() -> void:
 		fit_scrolls.call()
 	if boss:
 		boss.announce.connect(hud.log_message)
-		boss.first_twin_charge.connect(func():
-			var key := Controls.key_caption("hack")
-			hud.show_banner(("Dvojitý náboj [%s]" if Loc.language == "cs" else "Twin charge [%s]") % key, Color("#ffd15c"), 1.6))
 		boss.shield_absorbed.connect(_on_boss_shield)
 		boss.stunned.connect(func(_s, r): hud.show_banner("Odraženo!" if r == "odraz" else "Kouzlo rozbito!", Color("#ffd15c")))
 		camera.secondary_target = boss
@@ -346,6 +348,18 @@ func _ready() -> void:
 		window.visibility_changed.connect(_refresh_hud_windows)
 
 
+func _light_forest_route() -> void:
+	if Settings.graphics_quality == Settings.Graphics.PERFORMANCE:
+		return
+	for entry in [[Vector3(94.5, 2.4, 58.2), Color("#ffd199")], [Vector3(114.5, 2.6, 62.4), Color("#d6efc5")]]:
+		var light := OmniLight3D.new()
+		light.position = entry[0]
+		light.light_color = entry[1]
+		light.light_energy = 0.8
+		light.omni_range = 5.5
+		root3d.add_child(light)
+
+
 func _place_entrance_landmark() -> void:
 	var model := RegionTravel.entrance_landmark(scene_file_path)
 	if model.is_empty():
@@ -362,6 +376,8 @@ func _place_entrance_landmark() -> void:
 			continue
 		var landmark := Visual.model(model)
 		landmark.name = "EntranceLandmark"
+		if model in ["city_arcade", "forge_chimney", "mountain_cairn"]:
+			landmark.rotation_degrees.y = -90.0
 		landmark.position = point
 		root3d.add_child(landmark)
 		break
@@ -397,9 +413,9 @@ func _refresh_hud_windows() -> void:
 	hud.visible = not (spell_editor.visible or quest_editor.visible or hack_editor.is_open())
 	_refresh_cursor()
 	if is_instance_valid(_minimap):
-		_minimap.visible = clear_view
+		_minimap.visible = clear_view and (not is_instance_valid(boss) or not boss.is_alive())
 	if is_instance_valid(_quest_scrolls):
-		_quest_scrolls.visible = clear_view
+		_quest_scrolls.visible = clear_view and (not is_instance_valid(boss) or not boss.is_alive())
 	if is_instance_valid(Tutorial.panel) and Tutorial.game == self:
 		Tutorial.panel.set_scroll_available(clear_view)
 
@@ -676,6 +692,19 @@ func nearest_interactable() -> Node3D:
 
 func _process(_delta: float) -> void:
 	_refresh_cursor()
+	if is_instance_valid(boss) and boss.is_alive() and is_instance_valid(hack_system):
+		var shot := hack_system.nearest_hackable()
+		var cs := Loc.language == "cs"
+		if shot:
+			var key := Controls.key_caption("hack")
+			var hint := ("[%s] Hacknout střelu" if cs else "[%s] Hack projectile") % key
+			if shot.is_charging():
+				hint = ("Nabíjení · [%s] Hacknout" if cs else "Charging · [%s] Hack") % key
+			hud.set_combat_tip(hint)
+		else:
+			hud.set_combat_tip(("[%s] Úskok" if cs else "[%s] Dodge") % Controls.key_caption("dash"))
+	elif is_instance_valid(boss):
+		hud.set_combat_tip("")
 	var n := nearest_interactable() if not any_window_open() else null
 	hud.set_prompt(n.prompt() if n else "")
 
@@ -718,6 +747,7 @@ func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:
 
 
 func _on_boss_defeated(b: Boss) -> void:
+	_refresh_hud_windows()
 	hud.get_node("BossBar").hide()
 	if self == get_tree().current_scene and scene_file_path.get_file().begins_with("boss_"):
 		var arena := scene_file_path.get_file().get_basename()

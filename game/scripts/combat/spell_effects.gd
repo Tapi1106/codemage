@@ -182,6 +182,20 @@ static func telegraph(parent: Node, from: Vector3, to: Vector3, width: float, se
 	back.material_override = mb
 	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(back)
+	var edge_material := StandardMaterial3D.new()
+	edge_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	edge_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	edge_material.albedo_color = Color("#ffc36c")
+	if width >= 0.5:
+		for side in [-1, 1]:
+			var edge := MeshInstance3D.new()
+			var strip := PlaneMesh.new()
+			strip.size = Vector2(0.055, length)
+			edge.mesh = strip
+			edge.position = Vector3(float(side) * width * 0.5, 0.023, -length * 0.5)
+			edge.material_override = edge_material
+			edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(edge)
 	var fill := MeshInstance3D.new()
 	var plane2 := PlaneMesh.new()
 	plane2.size = Vector2(width * 0.9, length)
@@ -199,6 +213,7 @@ static func telegraph(parent: Node, from: Vector3, to: Vector3, width: float, se
 	tw.parallel().tween_property(mb, "albedo_color:a", 0.42, seconds).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(mf, "albedo_color:a", 0.0, 0.18)
 	tw.parallel().tween_property(mb, "albedo_color:a", 0.0, 0.18)
+	tw.parallel().tween_property(edge_material, "albedo_color:a", 0.0, 0.18)
 	tw.tween_callback(root.queue_free)
 	return root
 

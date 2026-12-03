@@ -1,14 +1,15 @@
 extends "res://scripts/ui/graph_canvas.gd"
 ## Map of skill requirements.
 
-const NODE_SIZE := Vector2(188, 38)
-const BOARD := Vector2(2420, 470)
+const NODE_SIZE := Vector2(220, 40)
+const BOARD := Vector2(2680, 470)
 const ROW := 88.0
-const STEP := 202.0
+const STEP := 232.0
 
 
 var _positions := {}
 var _branches: Array = []
+var _icons := {}
 
 
 func _ready() -> void:
@@ -58,10 +59,34 @@ func _add_node(node: Dictionary, center: Vector2) -> void:
 	button.size = NODE_SIZE
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.clip_text = true
-	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_constant_override("icon_max_width", 16)
+	button.add_theme_constant_override("h_separation", 3)
+	button.icon = _branch_icon(str(node.params.get("element", "")) if node.branch == "gate" else node.branch)
 	button.pressed.connect(func(): chosen.emit(node.id))
 	_canvas.add_child(button)
 	buttons[node.id] = button
+
+
+func _branch_icon(branch: String) -> Texture2D:
+	if _icons.has(branch):
+		return _icons[branch]
+	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	var tint := _branch_color(branch).lightened(0.25)
+	for y in range(2, 14):
+		for x in range(2, 14):
+			var dx := absf(x - 7.5)
+			var dy := absf(y - 7.5)
+			var edge := dx + dy <= 6.5 and dx + dy >= 4.5
+			var stroke := dx < 1.0 or dy < 1.0
+			if branch in ["fire", "lightning", "wind"]:
+				stroke = absf(float(x - y)) < 1.5
+			elif branch in ["earth", "poison", "shadow"]:
+				stroke = dx + dy <= 3.0
+			if edge or stroke and dx + dy < 6.5:
+				img.set_pixel(x, y, tint)
+	_icons[branch] = ImageTexture.create_from_image(img)
+	return _icons[branch]
 
 
 func focus_node(id: String) -> void:

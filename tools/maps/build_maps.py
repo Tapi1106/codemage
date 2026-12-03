@@ -1326,6 +1326,18 @@ def travel_layout(name: str, compact: bool = False) -> dict:
             if not has_banks and ("#" in neighbors or " " in neighbors or sum(_walkable(cell) for cell in neighbors) < 2):
                 # Osamělý konec u zdi nebo srázu není součástí žádného průchozího mostu.
                 g.set(x, z, "~" if "~" in neighbors else ".")
+    if name == "forest":
+        # Lower vegetation where the camera frames the arrival, patrol and field trial.
+        for cx, cz, width, depth in ((4, 42, 4, 3), (94, 59, 3, 5), (114, 63, 5, 5)):
+            for z in range(cz - depth, cz + depth + 1):
+                for x in range(cx - width, cx + width + 1):
+                    if x > 0 and g.get(x, z) in "ATY":
+                        g.set(x, z, "k" if (x + 2 * z) % 5 == 0 else ".")
+        # A compact stone apron makes the wood-rune demonstration legible from either side.
+        for x in range(112, 117):
+            for z in range(62, 65):
+                if g.get(x, z) in ".,=d":
+                    g.set(x, z, "c")
     g.save(source)
     return {"gates": approaches, "stone": stone_spawn}
 

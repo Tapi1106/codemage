@@ -358,3 +358,20 @@ func test_defeat_tip_distinguishes_canceling_from_reflecting() -> void:
 	assert_false(boss.defeat_tip().contains("s.target = strazce"))
 	assert_false(boss.defeat_tip().is_empty())
 	boss.free()
+
+
+func test_projectile_hack_highlight_matches_the_interaction_range() -> void:
+	var shot := _cast("r1_tlak")
+	shot.global_position = player.global_position + Vector3(0, 0.6, -15.0)
+	shot._refresh_combat_signs()
+	assert_false(shot.aura.visible)
+	assert_true(shot._aim.visible)
+	shot.global_position = player.global_position + Vector3(0, 0.6, -3.0)
+	shot._refresh_combat_signs()
+	assert_true(shot.is_within_hack_range(player))
+	assert_true(shot.aura.visible)
+	assert_eq(game.hack_system.nearest_hackable(), shot)
+	shot.hacked = true
+	shot._refresh_combat_signs()
+	assert_false(shot.aura.visible)
+	assert_null(game.hack_system.nearest_hackable())

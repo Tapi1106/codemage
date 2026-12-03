@@ -24,6 +24,7 @@ var _beam_ring: MeshInstance3D
 var _direction := Vector3.ZERO
 var sprite: AnimatedSprite3D
 var aura: Sprite3D
+var _aim: MeshInstance3D
 
 
 func setup(p_def: BossSpellDef, p_boss: Node3D, p_player: Node3D) -> void:
@@ -57,6 +58,7 @@ func _ready() -> void:
 	aura.pixel_size = Visual.SPRITE_PIXEL * 2.0
 	aura.shaded = false
 	add_child(aura)
+	_aim = _build_aim()
 	if Settings.graphics_quality != Settings.Graphics.PERFORMANCE:
 		add_child(Fx.trail(6))
 		add_child(Fx.glow(element, 2.0, 4.0))
@@ -65,6 +67,43 @@ func _ready() -> void:
 	if _windup > 0.0:
 		_charge_ring = _make_ring(Color("#ff8b38"))
 		_beam_ring = _make_ring(Color("#ffcf67"))
+
+
+func _build_aim() -> MeshInstance3D:
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p in [Vector3(-0.09, 0, 0), Vector3(0.09, 0, 0), Vector3(0.09, 0, -0.75),
+			Vector3(-0.09, 0, 0), Vector3(0.09, 0, -0.75), Vector3(-0.09, 0, -0.75),
+			Vector3(-0.24, 0, -0.75), Vector3(0.24, 0, -0.75), Vector3(0, 0, -1.0)]:
+		mesh.add_vertex(p)
+	var node := MeshInstance3D.new()
+	node.name = "AttackDirection"
+	node.mesh = mesh.commit()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = Color("#ffc276")
+	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	return node
+
+
+func _refresh_combat_signs() -> void:
+	var hackable := is_within_hack_range(player)
+	aura.visible = hackable
+	aura.modulate = Color("#96fbff")
+	var toward := _direction if not bool(def.meta.projectile.get("homing", true)) and _direction.length_squared() > 0.01 else Vector3.ZERO
+	var goal := target_node()
+	if toward == Vector3.ZERO and is_instance_valid(goal):
+		toward = goal.global_position - global_position
+	toward.y = 0.0
+	_aim.visible = goal == player and not _returning and not _missed and not is_charging() and toward.length_squared() > 0.04
+	if _aim.visible:
+		_aim.global_position = Vector3(global_position.x, 0.07, global_position.z)
+		_aim.rotation.y = atan2(-toward.x, -toward.z)
+		_aim.scale.z = clampf(toward.length(), 1.35, 3.0)
+		(_aim.material_override as StandardMaterial3D).albedo_color = Color("#8deeff") if hackable else Color("#ffc276")
 
 
 func is_charging() -> bool:
@@ -108,6 +147,10 @@ func _evaluate() -> Dictionary:
 
 func is_hackable() -> bool:
 	return not hacked and not _returning and not _missed and is_inside_tree()
+
+
+func is_within_hack_range(observer: Node3D) -> bool:
+	return is_instance_valid(observer) and is_hackable() and global_position.distance_to(observer.global_position) < float(def.meta.projectile.get("hack_range", HackSystem.RANGE))
 
 
 func target_node() -> Node3D:
@@ -165,6 +208,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	aura.frame = int(Time.get_ticks_msec() / 90) % 4
+	_refresh_combat_signs()
 	if _charge > 0.0:
 		_charge -= delta
 		global_position = boss.global_position + Vector3(0, 2.2 + sin(Time.get_ticks_msec() / 200.0) * 0.1, 0)

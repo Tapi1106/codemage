@@ -349,6 +349,14 @@ def make_quests():
             if items:
                 q["rewards"]["items"] = items
             catalog.append(q)
+    # Keep authored forest objectives stable when the trail and clearings are repainted.
+    forest_sites = {
+        "field_02_2_1": [94, 59], "field_02_4_2": [119, 66], "field_02_4_3": [71, 92],
+        "field_02_7_2": [87, 75], "field_02_8_1": [67, 22], "field_02_8_2": [84, 47],
+    }
+    for q in catalog:
+        if q["id"] in forest_sites:
+            q["site"] = forest_sites[q["id"]]
     # The patrol gives the follow-up in the field. The cache pays out on the spot.
     dispatch = next(q for q in catalog if q["id"] == "field_02_2_1")
     followup = next(q for q in catalog if q["id"] == "field_02_2_2")

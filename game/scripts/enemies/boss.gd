@@ -8,7 +8,6 @@ signal defeated(boss: Boss)
 signal health_changed(hp: int, max_hp: int)
 signal announce(text: String, kind: String)
 signal stunned(seconds: float, reason: String)
-signal first_twin_charge
 signal shield_restored
 signal shield_absorbed(blocked: bool)
 
@@ -156,7 +155,6 @@ func cast_spell(spell_id: String) -> BossProjectile:
 		_start_charge(p)
 		if boss_id == "type_guardian" and not GameState.flags.has("guardian_charge_seen"):
 			GameState.flags.append("guardian_charge_seen")
-			first_twin_charge.emit()
 			var key := Controls.key_caption("hack")
 			announce.emit(("Dvojitý náboj: [%s] Zvětši jeden dělitel, aby síla byla nejvýš 40, a změň cíl na strazce. Jinak uhni." if Loc.language == "cs" else
 				"Twin charge: [%s] Raise one divisor until power is 40 or less, then target strazce. Otherwise dodge.") % key, "warning")

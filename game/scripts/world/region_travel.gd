@@ -46,10 +46,10 @@ static func entrance_direction(scene: String, world: GridWorld, player_pos: Vect
 static func entrance_landmark(scene: String) -> String:
 	var name := scene.get_file().get_basename()
 	return {
-		"forest": "conifer_2", "mountains": "rock_big", "city": "banner_0",
+		"forest": "conifer_2", "mountains": "mountain_cairn", "city": "city_arcade",
 		"swamp": "lantern_post", "abyss": "crystal_2", "citadel": "banner_1",
-		"tower": "rune_stone_1", "core": "dungeon_pillar", "compiler_gate": "torch",
-		"headers_city": "notice_board", "warehouses": "cart", "memory_forge": "altar_self",
+		"tower": "rune_stone_1", "core": "dungeon_pillar", "compiler_gate": "forge_chimney",
+		"headers_city": "notice_board", "warehouses": "cart", "memory_forge": "forge_chimney",
 		"court": "banner_2", "tool_workshop": "woodpile", "academy": "rune_stone_2",
 		"council_hall": "pillar"
 	}.get(name, "")

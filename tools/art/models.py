@@ -583,6 +583,8 @@ def castle_wall() -> Mesh:
                 m.box(center, y, side, width, 0.335, 0.035, color)
                 m.box(side, y, center, 0.035, 0.335, width, color)
     m.box(0, 2.6, 0, 0.52, 0.42, 0.92, CASTLE_TOP, top=hexc("#d8d3e6"))
+    m.box(0, 0, 0, 1.0, 0.13, 1.19, hexc("#5f5967"))
+    m.box(0, 0.13, 0, 1.0, 0.10, 1.12, hexc("#817989"))
     return m
 
 
@@ -594,6 +596,8 @@ def tower() -> Mesh:
             a = i / 10 * math.tau
             m.box(math.cos(a) * 1.1, 4.2, math.sin(a) * 1.1, 0.4, 0.45, 0.4, CASTLE_TOP)
     m.cylinder(0, 4.25, 0, 1.0, 1.6, SLATE, sides=10, r_top=0.0)
+    m.cylinder(0, 0, 0, 1.30, 0.23, hexc("#645d6e"), sides=10, top=CASTLE)
+    m.cylinder(0, 3.92, 0, 1.25, 0.12, CASTLE_TOP, sides=10)
     for y in (1.6, 2.8):
         m.box(0, y, 1.18, 0.14, 0.4, 0.05, hexc("#1f1a2e"))          # střílna
     return m
@@ -606,12 +610,56 @@ def gate(opened: bool = False) -> Mesh:
         m.box(x, 0, 0, 0.8, 3.4, 1.2, CASTLE, top=CASTLE_TOP)
         for dx in (-0.25, 0.25):
             m.box(x + dx, 3.4, 0, 0.3, 0.4, 1.2, CASTLE_TOP)
+    for side in (-1, 1):
+        for z in (-0.62, 0.62):
+            m.box(side * 0.78, 0, z, 0.16, 2.38, 0.13, CASTLE_TOP)
+            m.box(side * 1.1, 0.11, z, 0.77, 0.16, 0.18, hexc("#867c89"))
+            m.beam((side * 0.77, 2.4, z), (side * 0.39, 2.73, z), 0.16, CASTLE_TOP)
+        m.box(side * 1.1, 0, 0, 0.88, 0.13, 1.34, hexc("#655d6b"))
     m.box(0, 2.4, 0, 1.4, 1.0, 1.2, CASTLE, top=CASTLE_TOP)
     rise = 2.05 if opened else 0.0
     for x in (-0.5, -0.17, 0.17, 0.5):
         m.box(x, 0.35 + rise, 0.3, 0.07, 0.8 if opened else 2.05, 0.07, IRON)
     for y in ((2.65,) if opened else (0.6, 1.2, 1.8)):
         m.box(0, y, 0.3, 1.2, 0.07, 0.07, IRON)
+    return m
+
+
+def city_arcade() -> Mesh:
+    m = Mesh()
+    m.box(0, 0, 0, 2.82, 0.16, 1.15, CASTLE)
+    m.box(0, 0.16, -0.44, 2.74, 1.73, 0.20, CASTLE)
+    for x in (-1.12, 0.0, 1.12):
+        m.box(x, 0.16, 0.37, 0.34, 1.7, 0.34, CASTLE_TOP)
+        m.box(x, 1.78, 0.37, 0.46, 0.16, 0.45, CASTLE_TOP)
+    for x in (-0.56, 0.56):
+        for side in (-1, 1):
+            m.beam((x + side * 0.53, 1.84, 0.37), (x + side * 0.26, 2.14, 0.37), 0.25, CASTLE_TOP)
+        m.box(x, 2.06, 0.38, 0.58, 0.28, 0.42, CASTLE)
+        m.box(x, 0.45, -0.13, 0.62, 0.10, 0.37, WOOD_DARK)
+    m.box(0, 2.28, 0, 2.94, 0.19, 1.28, hexc("#8b564d"), top=hexc("#ab7055"))
+    m.box(-0.56, 1.96, 0.65, 0.35, 0.34, 0.04, hexc("#9f573c"))
+    m.box(-0.56, 2.03, 0.68, 0.10, 0.16, 0.03, hexc("#edc47a"))
+    return m
+
+def mountain_cairn() -> Mesh:
+    m = Mesh()
+    for y, r, h, color in [(0, 0.88, 0.36, "#696676"), (0.32, 0.64, 0.40, "#827d88"),
+                           (0.67, 0.48, 0.42, "#9691a0"), (1.03, 0.3, 0.48, "#a9a5ad")]:
+        m.cylinder(0, y, 0, r, h, hexc(color), sides=6, r_top=r * 0.85)
+    m.box(0, 1.11, 0.27, 0.12, 0.28, 0.06, hexc("#ffd074"))
+    return m
+
+
+def forge_chimney() -> Mesh:
+    m = Mesh()
+    m.box(0, 0, 0, 1.28, 0.23, 1.28, hexc("#545160"))
+    m.box(0, 0.23, 0, 0.98, 1.25, 0.98, hexc("#625360"))
+    m.box(0, 1.48, 0, 0.66, 1.46, 0.66, hexc("#584c56"))
+    m.box(0, 2.83, 0, 0.82, 0.25, 0.82, hexc("#494551"))
+    for z in (-0.53, 0.53):
+        m.box(0, 0.33, z, 0.5, 0.55, 0.10, hexc("#372c32"))
+        m.box(0, 0.39, z * 1.12, 0.42, 0.19, 0.05, hexc("#ff9a42"))
     return m
 
 
@@ -820,6 +868,7 @@ def build_all() -> list[str]:
         "house_shingle_0": timber_house(43, "shingle"), "house_shingle_1": timber_house(44, "shingle", w=2.8, h=1.9),
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
+        "city_arcade": city_arcade(), "mountain_cairn": mountain_cairn(), "forge_chimney": forge_chimney(),
         "gate": gate(), "gate_open": gate(opened=True), "travel_arch": travel_arch(), "trial_portal": travel_arch(True), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
         "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(), "altar_self": altar_self(),
         "haystack": haystack(), "woodpile": woodpile(), "lantern_post": lantern_post(), "log": log(),

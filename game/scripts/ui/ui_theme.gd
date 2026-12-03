@@ -45,6 +45,13 @@ static func ui_texture(texture_name: String, scale := PIXEL_SCALE) -> Texture2D:
 	if _textures.has(key):
 		return _textures[key]
 	var img: Image = (load("res://assets/ui/%s.png" % texture_name) as Texture2D).get_image()
+	if texture_name == "parchment":
+		# Preserve the nine-slice frame while lowering texture contrast under long text.
+		var paper := Color("#f6e5c4")
+		img.convert(Image.FORMAT_RGBA8)
+		for y in range(12, img.get_height() - 12):
+			for x in range(12, img.get_width() - 12):
+				img.set_pixel(x, y, paper.lerp(img.get_pixel(x, y), 0.13))
 	img.resize(img.get_width() * scale, img.get_height() * scale, Image.INTERPOLATE_NEAREST)
 	var tex := ImageTexture.create_from_image(img)
 	_textures[key] = tex
