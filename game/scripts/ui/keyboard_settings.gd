@@ -27,7 +27,12 @@ const LABELS := {
 var _buttons: Dictionary = {}
 var _status: Label
 var _capturing := ""
-var list_min_height := 300.0
+var _list: ScrollContainer
+var list_min_height := 300.0:
+	set(value):
+		list_min_height = value
+		if is_instance_valid(_list):
+			_list.custom_minimum_size.y = value
 signal close_requested
 
 
@@ -48,17 +53,17 @@ static func open_from(parent: Node) -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_theme_constant_override("separation", 12)
-	var list := ScrollContainer.new()
-	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.custom_minimum_size.y = list_min_height
-	list.follow_focus = true
-	add_child(list)
+	_list = ScrollContainer.new()
+	_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list.custom_minimum_size.y = list_min_height
+	_list.follow_focus = true
+	add_child(_list)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 6)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_child(rows)
+	_list.add_child(rows)
 	for action in LABELS:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)

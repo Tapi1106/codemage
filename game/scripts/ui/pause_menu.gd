@@ -83,6 +83,7 @@ func _fit_panel() -> void:
 	var viewport_size := get_viewport_rect().size
 	var compact := viewport_size.x < 850.0 or viewport_size.aspect() < 1.25
 	_row.vertical = compact
+	_keyboard.list_min_height = 300.0 if compact else 540.0
 	var target := Vector2(640.0, 680.0) if compact else win_size
 	var usable := (viewport_size - Vector2(36.0, 36.0)).max(Vector2.ONE)
 	var factor := minf(usable.x / target.x, usable.y / target.y)
