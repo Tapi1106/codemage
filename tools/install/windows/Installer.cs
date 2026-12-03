@@ -12,8 +12,7 @@ using System.Windows.Forms;
 
 internal static class Installer
 {
-    private const string Manifest = "https://raw.githubusercontent.com/Tapi1106/codemage/main/tools/install/release.tsv";
-    private const string Release = "https://github.com/Tapi1106/codemage/releases/download/";
+    private const string Repository = "Tapi1106/codemage";
     private const string CompilerUrl = "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip";
     private const string CompilerHash = "3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1";
     private const string CompilerDirectory = "gcc-16.2.0";
@@ -55,15 +54,45 @@ internal static class Installer
         }
     }
 
-    private static void Extract(string url, string hash, string archive, string destination)
+    private static void Extract(string url, string hash, string archive, string destination, string local = null)
     {
-        using (var client = new DownloadClient()) client.DownloadFile(url, archive);
+        if (local == null)
+            using (var client = new DownloadClient()) client.DownloadFile(url, archive);
+        else
+            archive = local;
         string actual;
         using (var reader = File.OpenRead(archive))
         using (var sha = SHA256.Create())
             actual = BitConverter.ToString(sha.ComputeHash(reader)).Replace("-", "").ToLowerInvariant();
         if (actual != hash) throw new IOException("Kontrolní součet nesouhlasí: " + url);
         ZipFile.ExtractToDirectory(archive, destination);
+    }
+
+    private static string GitHub(string arguments)
+    {
+        var start = new ProcessStartInfo("gh.exe", arguments) {
+            UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true
+        };
+        start.EnvironmentVariables["GH_PROMPT_DISABLED"] = "1";
+        const string access = "Aktualizace vyžaduje přístup k CodeMage a přihlášení přes gh auth login.";
+        try
+        {
+            using (var process = Process.Start(start))
+            {
+                var output = process.StandardOutput.ReadToEndAsync();
+                process.ErrorDataReceived += delegate { };
+                process.BeginErrorReadLine();
+                if (!process.WaitForExit(300000))
+                {
+                    process.Kill();
+                    throw new IOException("Stažení aktualizace z GitHubu vypršelo.");
+                }
+                if (process.ExitCode != 0) throw new IOException(access);
+                return output.GetAwaiter().GetResult();
+            }
+        }
+        catch (System.ComponentModel.Win32Exception error) { throw new IOException(access, error); }
     }
 
     private static string CompilerBin(string root)
@@ -98,11 +127,16 @@ internal static class Installer
         root = Path.GetFullPath(root);
         Directory.CreateDirectory(root);
         string active = Path.Combine(root, "active.txt");
+        string source = Path.GetDirectoryName(ThisExe);
+        string localManifest = Path.Combine(source, "release.tsv");
+        string localArchive = Path.Combine(source, "CodeMage-Windows-x86_64.zip");
+        bool useLocal = File.Exists(localManifest) && File.Exists(localArchive);
+        if (manifest == null && useLocal) manifest = File.ReadAllText(localManifest);
         if (manifest == null)
         {
             status("Kontroluji aktualizace…");
-            try { using (var client = new DownloadClient()) manifest = client.DownloadString(Manifest); }
-            catch (WebException)
+            try { manifest = GitHub("api repos/" + Repository + "/contents/tools/install/release.tsv -H Accept:application/vnd.github.raw+json"); }
+            catch (IOException)
             {
                 if (!File.Exists(active)) throw;
                 string old = File.ReadAllText(active).Trim();
@@ -138,8 +172,11 @@ internal static class Installer
             if (!File.Exists(Path.Combine(game, "CodeMage.exe")))
             {
                 status("Stahuji a ověřuji hru…");
-                Extract(Release + fields[0] + "/CodeMage-Windows-x86_64.zip", fields[1],
-                    Path.Combine(stage, "game.zip"), stage);
+                string archive = useLocal ? localArchive : Path.Combine(stage, "game.zip");
+                if (!useLocal)
+                    GitHub("release download " + fields[0] + " --repo " + Repository +
+                        " --pattern CodeMage-Windows-x86_64.zip --output \"" + archive + "\"");
+                Extract(null, fields[1], archive, stage, archive);
                 string extracted = Path.Combine(stage, "CodeMage");
                 foreach (string file in new[] { "CodeMage.exe", "CodeMage.pck", "libcpplite.windows.template_release.x86_64.dll" })
                     if (!File.Exists(Path.Combine(extracted, file))) throw new IOException("V balíčku chybí " + file);

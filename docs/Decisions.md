@@ -940,3 +940,6 @@ PLAN §3 přepsán.
 
 ## D-144 – Čitelnější nastavení kláves · 2026-12-03 · přijato
 D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má omezenou šířku, posuvný seznam a tlačítka viditelná i při 640 × 480.
+
+## D-145 – Soukromá vydání a místní sestavení
+Vydání patří do stejného soukromého repozitáře jako zdroj. Spouštěč využívá přihlášení GitHub CLI, případně instalátor použije archiv a manifest stažený uživatelem.

@@ -15,6 +15,12 @@ Kouzla, vybavení a hackování kouzel bossů jsou C++ funkce, které hráč pí
 
 Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
 
+## Soukromá vydání CodeMage
+
+- Jediným repozitářem hry a vydání je soukromý `Tapi1106/codemage`. Vydání a aktualizace jsou určené účtům s přístupem k němu.
+- Sestavuj a ověřuj vydání na Danielově PC podle [postupu vydávání](docs/RELEASE_LOCAL.md). GitHub Actions spouštěj jen ručně, pokud si to uživatel vyžádá.
+- Po ověření nahrávej pouze hotové balíčky, instalátory a soubor s údaji o vydání. Dočasné sestavení a testovací profil odstraň automaticky. Uložené hry a vývojové soubory při úklidu zůstanou.
+
 ## Pořadí čtení dokumentů
 
 1. `docs/CurrentState.md` – kde projekt je, co je hotové, co zbývá v aktuálním milníku.
@@ -31,8 +37,7 @@ Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
 - **Testy před dokončením:** `cpplite` se vyvíjí **test-first** (nejdřív test v `cpplite/tests/`, pak kód).
   Krok je hotový, až projdou: testy cpplite (GCC i Clang s ASan/UBSan, kód musí jít přeložit i MSVC),
   všechny testy GUT a referenční řešení questů / prologu.
-- **CI na Linuxu i Windows** (`.github/workflows/build.yml`): po pushi zkontroluj `gh run list` / `gh run watch`
-  a oprav, co selže. Žádný platformně specifický kód (jen `res://` a `user://`; jedinou výjimkou je plánovaný
+- **Testy na Linuxu i Windows**: prováděj lokálně. Ruční Actions běh po spuštění zkontroluj a oprav, co selže. Žádný platformně specifický kód ve hře (jen `res://` a `user://`; jedinou výjimkou je plánovaný
   `CompilerBackend`, D-034). Žádné `__builtin_*` bez náhrady pro MSVC.
 - **Dokumentace po každém kroku:** aktualizuj `docs/CurrentState.md`, přidej rozhodnutí do `docs/Decisions.md`,
   záznam do `docs/WorkLog.md`, při problému `docs/Troubleshooting.md`, u milníků `PLAN.md`.

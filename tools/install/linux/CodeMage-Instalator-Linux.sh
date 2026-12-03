@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-manifest_url=https://raw.githubusercontent.com/Tapi1106/codemage/main/tools/install/release.tsv
-release_url=https://github.com/Tapi1106/codemage/releases/download
+repository=Tapi1106/codemage
+export GH_PROMPT_DISABLED=1
 source_script=$(readlink -f -- "$0")
 play=false
 gui=false
@@ -93,11 +93,16 @@ active="$target/active.txt"
 version_pattern='^v[0-9]+\.[0-9]+\.[0-9]+(-[[:alnum:]][[:alnum:].-]*)?$'
 old_version=''
 if [[ -f $active ]]; then old_version=$(<"$active"); fi
+source_directory=$(dirname -- "$source_script")
+local_archive="$source_directory/CodeMage-Linux-x86_64.tar.gz"
 if [[ -n ${CODEMAGE_MANIFEST_FILE:-} && $test_install == true ]]; then
     manifest=$(<"$CODEMAGE_MANIFEST_FILE")
-elif ! manifest=$(curl --proto =https --proto-redir =https --connect-timeout 5 --max-time 10 -fsSL "$manifest_url"); then
+elif [[ -f $source_directory/release.tsv && -f $local_archive ]]; then
+    manifest=$(<"$source_directory/release.tsv")
+elif ! manifest=$(gh api "repos/$repository/contents/tools/install/release.tsv" \
+    -H 'Accept: application/vnd.github.raw+json' 2>/dev/null); then
     [[ $old_version =~ $version_pattern && -x "$target/$old_version/CodeMage.x86_64" ]] ||
-        fail 'Seznam vydání se nepodařilo stáhnout.'
+        fail 'Aktualizace vyžaduje přístup k CodeMage a přihlášení přes gh auth login.'
     manifest=''
 fi
 
@@ -107,10 +112,14 @@ if [[ -n $manifest ]]; then
     [[ $version =~ $version_pattern && $linux_hash =~ ^[a-f0-9]{64}$ ]] || fail 'Seznam vydání je neplatný.'
     if [[ ! -x "$target/$version/CodeMage.x86_64" ]]; then
         fetch_game() {
-            curl --proto =https --proto-redir =https --connect-timeout 10 --retry 2 -fsSL \
-                "$release_url/$version/CodeMage-Linux-x86_64.tar.gz" -o "$stage/game.tar.gz" &&
-            printf '%s  %s\n' "$linux_hash" "$stage/game.tar.gz" | sha256sum --check --status &&
-            tar --extract --gzip --file "$stage/game.tar.gz" --directory "$stage" &&
+            local archive=$local_archive
+            if [[ ! -f $source_directory/release.tsv || ! -f $archive ]]; then
+                archive="$stage/game.tar.gz"
+                gh release download "$version" --repo "$repository" \
+                    --pattern CodeMage-Linux-x86_64.tar.gz --output "$archive" || return 1
+            fi
+            printf '%s  %s\n' "$linux_hash" "$archive" | sha256sum --check --status &&
+            tar --extract --gzip --file "$archive" --directory "$stage" &&
             test -x "$stage/CodeMage/CodeMage.x86_64" &&
             test -s "$stage/CodeMage/CodeMage.pck" &&
             test -s "$stage/CodeMage/libcpplite.linux.template_release.x86_64.so" &&
