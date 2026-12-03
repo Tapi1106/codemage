@@ -30,22 +30,33 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	_routes_menu.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_routes_menu.custom_minimum_size.x = 230.0
 	_routes_menu.item_selected.connect(_select_route)
-	location.add_child(_routes_menu)
+	var toolbar := HBoxContainer.new()
+	location.add_child(toolbar)
+	_routes_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toolbar.add_child(_routes_menu)
+	for caption: String in ["−", "+", "1×"]:
+		var button := Button.new()
+		button.text = caption
+		button.pressed.connect(_zoom_button.bind(caption))
+		toolbar.add_child(button)
+	_local.route_clicked.connect(_select_marker)
 	_local.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	location.add_child(_local)
 	var regions := ScrollContainer.new()
 	regions.name = "Regiony" if Loc.language == "cs" else "Regions"
 	tabs.add_child(regions)
 	var route := VBoxContainer.new()
+	route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	regions.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	regions.add_child(route)
 	for key: String in Knowledge.region_order:
 		var here := key == region_key
 		var prefix := "◆ " if here else "·  "
 		var suffix := ("  ← tady jsi" if Loc.language == "cs" else "  ← you are here") if here else ""
 		var line := label(prefix + Tutorial.txt(Knowledge.region_names[key]) + suffix)
-		line.add_theme_color_override("font_color", Color.WHITE)
+		line.add_theme_color_override("font_color", UiTheme.INK)
 		route.add_child(line)
-	var legend := label("Bílá šipka = hráč · Zlatý čtverec = brána · Najetím na trasu zobrazíš úkol" if Loc.language == "cs" else "White arrow = player · Gold square = gate · Hover over a route for the quest", 18)
+	var legend := label("! Dostupný úkol · Klikni pro trasu · Kolečko přiblíží · Pravým tlačítkem posuneš mapu" if Loc.language == "cs" else "! Available quest · Click to navigate · Scroll to zoom · Right-drag to pan", 18)
 	body.add_child(legend)
 	tabs.tab_changed.connect(func(index: int): legend.visible = index == 0)
 
@@ -76,12 +87,31 @@ func refresh_map() -> void:
 	_routes_menu.set_item_metadata(0, "")
 	_routes_menu.select(0)
 	for route in _navigation.routes():
-		_routes_menu.add_item(route.title)
+		_routes_menu.add_item(("! " if route.available else "") + route.title)
 		var index := _routes_menu.item_count - 1
 		_routes_menu.set_item_metadata(index, route.id)
 		if route.id == _navigation.selected_id:
 			_routes_menu.select(index)
 	_routes_menu.disabled = _routes_menu.item_count == 1
+
+
+func _zoom_button(caption: String) -> void:
+	if caption == "1×":
+		_local.reset_zoom()
+	else:
+		_local.zoom_at(1.25 if caption == "+" else 0.8, _local.size * 0.5)
+
+
+func _select_marker(id: String) -> void:
+	if _navigation.selected_id == id:
+		_routes_menu.select(0)
+		_select_route(0)
+		return
+	for i in _routes_menu.item_count:
+		if _routes_menu.get_item_metadata(i) == id:
+			_routes_menu.select(i)
+			_select_route(i)
+			return
 
 
 func _select_route(index: int) -> void:

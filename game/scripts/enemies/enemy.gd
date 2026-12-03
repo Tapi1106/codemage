@@ -93,7 +93,7 @@ func _ready() -> void:
 	weakness = config.weakness
 	resist = int(config.get("resist", -1))
 	collision_layer = 4
-	collision_mask = 1 | 4
+	collision_mask = 1 | 4 | 16
 	add_to_group("enemies")
 	Entities.register(self)
 	_home = global_position

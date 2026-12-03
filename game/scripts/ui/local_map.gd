@@ -1,6 +1,8 @@
 extends Control
 ## Půdorys aktuální scény ve světových souřadnicích X/Z.
 
+signal route_clicked(id: String)
+
 const TILE := 5
 const TERRAIN_META := &"local_map_terrain"
 const INK := Color("#121724")
@@ -11,6 +13,9 @@ var player: Player
 var world: GridWorld
 var navigation: RefCounted
 var detailed := false
+var _zoom := 1.0
+var _offset := Vector2.ZERO
+var _dragging := false
 var _terrain: ImageTexture
 var _last_position := Vector3.INF
 var _last_facing := Vector3.ZERO
@@ -24,6 +29,7 @@ func bind(p_world: GridWorld, p_player: Player, p_navigation: RefCounted) -> voi
 	world.set_meta(TERRAIN_META, _terrain)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_STOP if detailed else Control.MOUSE_FILTER_IGNORE
+	clip_contents = detailed
 	queue_redraw()
 
 
@@ -74,8 +80,62 @@ func _map_rect() -> Rect2:
 	var dimensions := Vector2(world.map_size)
 	var margin := 16.0 if detailed else 12.0
 	var ratio := minf((size.x - margin) / dimensions.x, (size.y - margin) / dimensions.y)
-	var extent := dimensions * maxf(0.0, ratio)
-	return Rect2((size - extent) * 0.5, extent)
+	var extent := dimensions * maxf(0.0, ratio) * _zoom
+	var limit := ((extent - size) * 0.5).max(Vector2.ZERO)
+	return Rect2((size - extent) * 0.5 + _offset.clamp(-limit, limit), extent)
+
+
+func zoom_at(multiplier: float, point: Vector2) -> void:
+	var old := _map_rect()
+	var next := clampf(_zoom * multiplier, 1.0, 6.0)
+	var extent := old.size * (next / _zoom)
+	_offset = point - (point - old.position) * (next / _zoom) - (size - extent) * 0.5
+	_zoom = next
+	_offset = _map_rect().position - (size - extent) * 0.5
+	refresh()
+
+
+func reset_zoom() -> void:
+	_zoom = 1.0
+	_offset = Vector2.ZERO
+	refresh()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not detailed or not world:
+		return
+	if event is InputEventMouseButton:
+		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			zoom_at(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8, event.position)
+			accept_event()
+		elif event.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+			_dragging = event.pressed
+			accept_event()
+		elif event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var id := _marker_at(event.position)
+			if not id.is_empty():
+				route_clicked.emit(id)
+				accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		_offset += event.relative
+		var map := _map_rect()
+		_offset = map.position - (size - map.size) * 0.5
+		refresh()
+		accept_event()
+
+
+func _marker_at(point: Vector2) -> String:
+	var map := _map_rect()
+	var ratio := map.size.x / world.map_size.x
+	var closest := 14.0
+	var id := ""
+	for route in navigation.routes():
+		var marker: Vector2 = route.get("marker", route.points[-1])
+		var distance := point.distance_to(map.position + marker * ratio)
+		if distance < closest:
+			closest = distance
+			id = route.id
+	return id
 
 
 func _draw() -> void:
@@ -114,6 +174,15 @@ func _draw() -> void:
 			draw_colored_polygon(diamond, route.color)
 			diamond.append(diamond[0])
 			draw_polyline(diamond, INK, 2.0, true)
+	if navigation and detailed:
+		for route in navigation.routes():
+			if not route.get("available", false):
+				continue
+			var pos: Vector2 = map.position + route.marker * ratio
+			draw_circle(pos, 9.0, INK)
+			draw_circle(pos, 7.0, Color("#ffda71"))
+			draw_line(pos + Vector2.UP * 4, pos + Vector2.DOWN, INK, 2.0)
+			draw_circle(pos + Vector2.DOWN * 4, 1.0, INK)
 	var marker := map.position + Vector2(player.position.x, player.position.z) * ratio
 	var forward := player.facing_vector()
 	var to := Vector2(forward.x, forward.z).normalized()
@@ -133,6 +202,10 @@ func _get_tooltip(at_position: Vector2) -> String:
 		return ""
 	var hit := (at_position - map.position) / ratio
 	var descriptions: PackedStringArray = []
+	var id := _marker_at(at_position)
+	for route in navigation.routes():
+		if route.id == id and route.get("available", false):
+			return route.title + " · " + route.detail
 	for route in navigation.visible_routes(true):
 		var points: PackedVector2Array = route.points
 		var distance := hit.distance_to(points[-1])

@@ -563,7 +563,7 @@ def tower() -> Mesh:
     return m
 
 
-def gate() -> Mesh:
+def gate(opened: bool = False) -> Mesh:
     """Brána 3 m široká: dvě věžičky, oblouk a spuštěná padací mříž."""
     m = Mesh()
     for x in (-1.1, 1.1):
@@ -571,9 +571,10 @@ def gate() -> Mesh:
         for dx in (-0.25, 0.25):
             m.box(x + dx, 3.4, 0, 0.3, 0.4, 1.2, CASTLE_TOP)
     m.box(0, 2.4, 0, 1.4, 1.0, 1.2, CASTLE, top=CASTLE_TOP)
+    rise = 2.05 if opened else 0.0
     for x in (-0.5, -0.17, 0.17, 0.5):
-        m.box(x, 0.35, 0.3, 0.07, 2.05, 0.07, IRON)
-    for y in (0.6, 1.2, 1.8):
+        m.box(x, 0.35 + rise, 0.3, 0.07, 0.8 if opened else 2.05, 0.07, IRON)
+    for y in ((2.65,) if opened else (0.6, 1.2, 1.8)):
         m.box(0, y, 0.3, 1.2, 0.07, 0.07, IRON)
     return m
 
@@ -767,7 +768,7 @@ def build_all() -> list[str]:
         "house_shingle_0": timber_house(43, "shingle"), "house_shingle_1": timber_house(44, "shingle", w=2.8, h=1.9),
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
-        "gate": gate(), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
+        "gate": gate(), "gate_open": gate(opened=True), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
         "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(), "altar_self": altar_self(),
         "haystack": haystack(), "woodpile": woodpile(), "lantern_post": lantern_post(), "log": log(),
         "notice_board": notice_board(),

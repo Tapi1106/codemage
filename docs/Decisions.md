@@ -932,3 +932,8 @@ PLAN §3 přepsán.
 ## D-142 – Střelnice v malém okně · přijato
 
 - Okno střelnice zmenšuje panel podle skutečného volného místa a svého minimálního obsahu. Obě srovnání, ovládací prvky a tlačítko návratu jsou při 640 × 480 viditelné.
+
+## D-143 – Čitelná a ovladatelná mapa, hradby a úklid efektů · přijato
+
+- Nabídky úkolů se vyznačují u NPC podle dostupnosti a úvodních dialogů. Kliknutí přepíná navigaci. Mapa okolí se přibližuje k ukazateli a při tažení se drží v hranicích zobrazené oblasti.
+- Hradby Vesnice Proměnných obepínají západní břeh. Východní brána a portály mají průchod pro hráče a samostatnou kolizi pro běžné nepřátele. Po porážce se skryje lišta bosse a jednorázové částice zmizí i při zastavení herního času.

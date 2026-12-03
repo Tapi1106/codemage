@@ -295,3 +295,5 @@
 - D-141: graficky ověřena výuka u golema, krokování výsledku, srovnání dvou kouzel a zamrzlý průchod při 1280 × 720.
 
 - D-142: ověřena střelnice v malém okně a doprovod dvou kupců při hře v reálném čase. Bez obrany se odměna neodemkla.
+
+- D-143: opravy podle hráčských snímků. Cílené sady mapy a světa 28/28, samostatný test efektu truhly 1/1.

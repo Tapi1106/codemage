@@ -1119,6 +1119,18 @@ def expand(name: str, seed: int) -> None:
     g.scatter("$", 6, rnd, biome["ground"], (cw, 0, w - 3, h - 3))
     g.scatter("$", 4, rnd, biome["ground"], (0, ch_, cw, h - 3))
     _ensure_reachable(g, rows)
+    if name == "village":
+        # Hradba obepíná sídlo západně od potoka. Portály zůstávají na stejných souřadnicích.
+        for x in range(32):
+            for z in (1, 31):
+                if g.get(x, z) != "P":
+                    g.set(x, z, "#")
+        for z in range(2, 31):
+            g.set(0, z, "#")
+            g.set(31, z, "#")
+        for x, z in ((0, 1), (31, 1), (0, 31), (31, 31)):
+            g.set(x, z, "Q")
+        g.set(31, 16, chr(0xE16B))
     g.save(name + ".txt")
 
 

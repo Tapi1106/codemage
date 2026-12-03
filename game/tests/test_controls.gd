@@ -209,7 +209,7 @@ func test_map_routes_to_active_boss_gate_and_names_the_quest() -> void:
 	add_child_autofree(game)
 	await wait_process_frames(2)
 	Quests.start("r1_boss")
-	var routes: Array = game._quest_navigation.routes()
+	var routes: Array = game._quest_navigation.routes().filter(func(route): return not route.available)
 	assert_eq(routes.size(), 1)
 	if routes.size() == 1:
 		var route: Dictionary = routes[0]
@@ -227,3 +227,35 @@ func test_map_routes_to_active_boss_gate_and_names_the_quest() -> void:
 		assert_string_contains(view._get_tooltip(marker), Quests.title("r1_boss"))
 		game.region_map.close()
 	Quests.states = saved
+
+
+func test_map_shows_regions_and_toggles_offer_from_zoomed_marker() -> void:
+	GameState.reset()
+	var game := preload("res://scenes/main/forest.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	game.region_map.open()
+	var view = game.region_map._local
+	var tabs: TabContainer = game.region_map.body.get_child(1)
+	tabs.current_tab = 1
+	await wait_process_frames(2)
+	var first: Label = tabs.get_tab_control(1).get_child(0).get_child(0)
+	assert_gt(first.size.x, 100.0)
+	tabs.current_tab = 0
+	await wait_process_frames(2)
+	var routes: Array = game._quest_navigation.routes().filter(func(route): return route.available)
+	assert_true(routes.any(func(route): return route.id == "r2_main"))
+	var offer: Dictionary = routes.filter(func(route): return route.id == "r2_main")[0]
+	var rect: Rect2 = view._map_rect()
+	view.zoom_at(2.0, rect.position + offer.marker * (rect.size.x / game.world.map_size.x))
+	rect = view._map_rect()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = rect.position + offer.marker * (rect.size.x / game.world.map_size.x)
+	view._gui_input(click)
+	assert_eq(game._quest_navigation.selected_id, "r2_main")
+	assert_eq(game._quest_navigation.visible_routes(false)[0].id, "r2_main")
+	view._gui_input(click)
+	assert_eq(game._quest_navigation.selected_id, "")
+	game.region_map.close()

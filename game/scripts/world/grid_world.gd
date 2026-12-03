@@ -28,14 +28,14 @@ const OBJECTS := {
 	"H": "house_thatch", "J": "house_shingle", "V": "tavern", "F": "smithy", "O": "well", "M": "market_stall",
 	"|": "fence", "u": "barrel", "x": "crate", "C": "cart", "n": "bench", "l": "lantern_post", "y": "haystack",
 	"z": "woodpile", "f": "banner", "T": "tree", "Y": "conifer", "A": "autumn_tree", "k": "bush", "r": "rock",
-	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "K": "keep",
+	"R": "rock_big", "B": "bridge", "L": "log", "#": "castle_wall", "Q": "tower", "E": "gate", "\uE16B": "gate_open", "K": "keep",
 	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
 	"Z": "sarcophagus", "o": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
-	"\uE16A": "~", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
+	"\uE16A": "~", "\uE16B": "=", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
@@ -379,6 +379,17 @@ func _place(ch: String, x: int, z: int) -> void:
 		interactables.append({"kind": "board", "pos": center})
 	elif ch == "¶":
 		interactables.append({"kind": "master", "pos": center})   # Tabule Mistrů (Režim Mistra)
+	if ch in ["P", "\uE16B"]:
+		var stop := StaticBody3D.new()
+		stop.collision_layer = 16
+		stop.collision_mask = 0
+		stop.position = center + Vector3.UP
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(1, 2, 1)
+		shape.shape = box
+		stop.add_child(shape)
+		add_child(stop)
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):
@@ -412,6 +423,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		var sc := 0.72 + float(seed_value % 5) * 0.05
 		node.scale = Vector3(sc, sc, sc)
 	if kind == "fence" and (cell_char(x, z - 1) == "|" or cell_char(x, z + 1) == "|"):
+		node.rotation_degrees.y = 90.0
+	if ch == "\uE16B" or (ch == "#" and (cell_char(x, z - 1) == "#" or cell_char(x, z + 1) == "#") and cell_char(x - 1, z) != "#" and cell_char(x + 1, z) != "#"):
 		node.rotation_degrees.y = 90.0
 	if kind == "bridge" and ground_char(x, z - 1) == "~" and ground_char(x, z + 1) == "~":
 		node.rotation_degrees.y = 90.0   # potok teče sever–jih → most vede západ–východ

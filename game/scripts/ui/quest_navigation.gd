@@ -62,10 +62,24 @@ func routes() -> Array[Dictionary]:
 			if goal.is_empty():
 				continue
 			_add_route(start, goal.position, id, Quests.title(id), goal.detail)
+	for id in Quests.order:
+		var q: Dictionary = Quests.defs[id]
+		if int(q.get("region", 1)) != _scene.region or not q.has("giver"):
+			continue
+		var offered_main := false
+		if q.get("main", false) and Quests.state(id) == "inactive":
+			var dialog := Quests.pick_node(q.giver)
+			offered_main = dialog.get("choices", []).any(func(choice): return ("start_quest:" + id) in str(choice.get("action", "")).split(";"))
+		if not Quests.available(id) and not offered_main:
+			continue
+		var goal := _find_goal(q, _scene.region, "inactive")
+		if not goal.is_empty():
+			var prefix := "Přijmout u: " if Loc.language == "cs" else "Accept from: "
+			_add_route(start, goal.position, id, Quests.title(id), prefix + goal.detail, true)
 	return _route_cache
 
 
-func _add_route(start: Vector2i, point: Vector3, id: String, title: String, detail: String) -> void:
+func _add_route(start: Vector2i, point: Vector3, id: String, title: String, detail: String, offered := false) -> void:
 	var destination := _walkable_near(Vector2i(floori(point.x), floori(point.z)))
 	if destination.x < 0:
 		return
@@ -76,7 +90,7 @@ func _add_route(start: Vector2i, point: Vector3, id: String, title: String, deta
 	for tile in path:
 		points.append(Vector2(tile) + Vector2(0.5, 0.5))
 	_route_cache.append({"id": id, "title": title, "detail": detail, "points": points,
-		"color": COLORS[_route_cache.size() % COLORS.size()]})
+		"color": COLORS[_route_cache.size() % COLORS.size()], "available": offered, "marker": Vector2(point.x, point.z)})
 
 
 func visible_routes(detailed: bool) -> Array:
@@ -85,7 +99,8 @@ func visible_routes(detailed: bool) -> Array:
 		for route in available:
 			if route.id == selected_id:
 				return [route]
-	return available if detailed else available.slice(0, 1)
+	var active := available.filter(func(route): return not route.available)
+	return active if detailed else active.slice(0, 1)
 
 
 func _walkable_near(cell: Vector2i) -> Vector2i:

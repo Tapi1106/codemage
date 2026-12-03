@@ -559,6 +559,7 @@ func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:
 
 
 func _on_boss_defeated(b: Boss) -> void:
+	hud.get_node("BossBar").hide()
 	Quests.on_boss_defeated(b.boss_id)
 	spawn_chest("boss", b.global_position + Vector3(0, 0, 1.5))
 	LootPickup.spawn(root3d, b.global_position + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3)

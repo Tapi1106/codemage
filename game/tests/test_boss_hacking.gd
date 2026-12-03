@@ -328,3 +328,16 @@ func test_performance_charge_still_warns_and_can_be_hacked() -> void:
 	assert_true(game.hack_editor.visible)
 	game.hack_editor._end("abort")
 	Settings.graphics_quality = previous
+
+
+func test_boss_chest_effect_expires_even_when_world_is_paused() -> void:
+	boss.on_spell_reflected(boss.max_hp, 1)
+	assert_false(game.hud.get_node("BossBar").visible)
+	var chests := get_tree().get_nodes_in_group("chests")
+	var chest: Chest = chests.filter(func(c): return c.kind == "boss")[0]
+	assert_not_null(chest.open_now(game))
+	var burst: GPUParticles3D = chest.get_parent().get_children().filter(func(node): return node is GPUParticles3D)[-1]
+	get_tree().paused = true
+	await get_tree().create_timer(1.15, true, false, true).timeout
+	get_tree().paused = false
+	assert_false(is_instance_valid(burst))

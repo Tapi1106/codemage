@@ -131,3 +131,15 @@ func test_camp_wolf_commits_to_aim_and_skeleton_wards_injured_ally() -> void:
 	var skeleton := _camp_enemy(game.root3d, "skeleton", pos - Vector3.RIGHT * 2.0)
 	skeleton._ward_ally()
 	assert_eq(wolf._ward_left, 2.0)
+
+
+func test_village_wall_has_one_walkable_east_gate_with_monster_barrier() -> void:
+	var game := await _load("res://scenes/main/village.tscn")
+	for z in range(1, 32):
+		assert_eq(game.world.is_walkable(Vector2i(31, z)), z == 16)
+	var gate := Vector3(31.5, 1.0, 16.5)
+	var walls: PhysicsDirectSpaceState3D = game.world.get_world_3d().direct_space_state
+	var from := gate + Vector3.RIGHT
+	var to := gate - Vector3.RIGHT
+	assert_false(walls.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, game.enemies[0].collision_mask)).is_empty())
+	assert_true(walls.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, game.player.collision_mask)).is_empty())

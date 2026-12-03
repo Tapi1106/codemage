@@ -76,6 +76,7 @@ static func burst(parent: Node, pos: Vector3, element: int, amount := 18, tint :
 	g.global_position = pos
 	g.emitting = true
 	g.finished.connect(g.queue_free)
+	parent.get_tree().create_timer(1.0, true, false, true).timeout.connect(g.queue_free)
 	return g
 
 
