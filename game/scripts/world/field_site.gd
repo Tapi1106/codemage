@@ -32,6 +32,8 @@ func _ready() -> void:
 			_add_mage("Hlídka", "Patrol", Vector3.ZERO, "npc_guard")
 		"cache":
 			_add_model("chest_wood_open" if Quests.state(quest.id) in ["ready", "done"] else "chest_wood")
+		"hunt":
+			_add_model("banner_1")
 	Quests.quest_changed.connect(_refresh)
 	_refresh(quest.id, Quests.state(quest.id))
 
@@ -68,14 +70,31 @@ func _build_blocker() -> void:
 
 
 func _refresh(id: String, state: String) -> void:
-	if id != quest.id or state != "active" or quest.action != "cache" or _guards_spawned:
+	if id != quest.id or state != "active" or not quest.action in ["cache", "hunt"] or _guards_spawned:
 		return
 	_guards_spawned = true
 	var remaining := int(quest.guards) - _defeated_guards()
+	if quest.action == "hunt" and remaining <= 0:
+		Quests.field_report_ready(quest.id)
+		return
 	for i in remaining:
-		var offset := Vector3.RIGHT * (1.0 if i == 0 else -1.0)
+		var angle := TAU * float(i) / float(maxi(remaining, 2))
+		var offset := Vector3.RIGHT * (1.0 if i == 0 else -1.0) if quest.action == "cache" else Vector3(cos(angle), 0, sin(angle)) * 1.3
 		var guard: Enemy = game.spawn_enemy(quest.enemy, position + offset)
-		guard.killed.connect(func(_enemy: Enemy): Quests.field_clear_guard(quest.id))
+		guard.killed.connect(func(_enemy: Enemy): _guard_down())
+
+
+## D-173: stráž bedny nebo nestvůra z lovu padla. Po posledním z lovu se hráč vrací pro odměnu.
+func _guard_down() -> void:
+	Quests.field_clear_guard(quest.id)
+	if quest.action != "hunt" or Quests.state(quest.id) != "active":
+		return
+	var cs := Loc.language == "cs"
+	if _defeated_guards() >= int(quest.guards):
+		Quests.field_report_ready(quest.id)
+		game.hud.log_message("Lov je hotový. Vrať se pro odměnu." if cs else "The hunt is done. Return for your reward.")
+	else:
+		game.hud.log_message(("Zbývá porazit %d." if cs else "%d left to defeat.") % (int(quest.guards) - _defeated_guards()))
 
 
 func _defeated_guards() -> int:
@@ -92,6 +111,7 @@ func prompt() -> String:
 		"delivery": action = "Předat obvazy" if cs else "Hand over bandages"
 		"repair": action = "Opravit kouzlo" if cs else "Fix the spell"
 		"cache": action = "Prolomit zámek" if cs else "Solve the lock"
+		"hunt": return ""
 	return "[%s] %s" % [Controls.key_caption("interact"), action]
 
 
@@ -105,6 +125,8 @@ func interact(_game: Node) -> void:
 			Quests.field_report_ready(quest.id)
 		"delivery":
 			Quests.complete(quest.id)
+		"hunt":
+			game.hud.log_message(("Poraz nestvůry u praporu (%d/%d)." if cs else "Defeat the monsters by the banner (%d/%d).") % [_defeated_guards(), int(quest.guards)])
 		"repair", "cache":
 			if quest.action == "cache" and _defeated_guards() < int(quest.guards):
 				game.hud.log_message(("Nejdřív poraz stráže u bedny (%d/%d)." if cs else "Defeat the cache guards first (%d/%d).") % [_defeated_guards(), int(quest.guards)])

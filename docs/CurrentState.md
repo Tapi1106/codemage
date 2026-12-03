@@ -6,6 +6,10 @@ M7a dokončeno (D-036–D-042, D-044) – hotové části 1 (D-036: `main`, `std
 Ověřeno také „Kouzlo bez magie“ s konzolí, automatickým vyhodnocením a obsahem pro Region 4.
 Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. dějství je naplánované (PLAN M10–M12).
 
+## Terénní questy a prostředí (D-172)
+
+V 17 hlavních regionech je 340 terénních questů, 20 na každé mapě od 8 zadavatelů (D-173, původně 102 v D-172). Druhy: průzkum, zásilka, lov, střežená bedna a oprava kouzla u překážky. Konce řetězců a bedny dávají předměty. Úkoly vedou k průzkumu, zásilkám, střeženým truhlám se zámky a opravám překážek. Zadavatelé jsou i mimo osady. Stav questů, padlé stráže a odvalené překážky se ukládají do standardních dat uložené hry. Městské hradby mají souvislý obvod s průchozími branami a modely prostředí používají povrchy z atlasu textur.
+
 ## Předání (2026-11-29)
 - **Hotovo:** M0–M6b a M7a. Testy cpplite 327/327 (GCC na Windows a Linuxu, Clang s ASan/UBSan na Linuxu) a GUT 157/157 na Windows včetně referenčních řešení, prologu a nových testů konzole.
 - **Windows 11 ověřeno:** Godot 4.7.2 otevřel grafické okno s DLL z CI. Místní testy cpplite 327/327 (GCC/MSYS2) a GUT 153/153. Stažení obou DLL funguje ve Windows PowerShellu 5.1 (D-043).

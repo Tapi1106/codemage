@@ -169,7 +169,8 @@ func _find_goal(q: Dictionary, region: int, state: String) -> Dictionary:
 	if q.type == "field" and state == "active":
 		var site := Vector3(float(q.site[0]) + 0.5, 0.0, float(q.site[1]) + 0.5)
 		var objectives := {"scout": ["Rozcestník", "Signpost"], "delivery": ["Čekající hlídka", "Waiting patrol"],
-			"repair": ["Čarodějka u překážky", "Mage by the obstruction"], "cache": ["Střežená bedna", "Guarded chest"]}
+			"repair": ["Čarodějka u překážky", "Mage by the obstruction"], "cache": ["Střežená bedna", "Guarded chest"],
+			"hunt": ["Prapor nestvůr", "Monster banner"]}
 		return {"position": site, "detail": objectives[q.action][0 if Loc.language == "cs" else 1]}
 	if q.type == "combat" and state == "active":
 		var kind: String = q.get("goal", {}).get("kind", "")

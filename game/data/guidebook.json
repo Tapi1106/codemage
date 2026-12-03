@@ -202,6 +202,12 @@
         "text_en": "After the prologue a minimap shows your position and gates. M opens the area map: the wheel zooms toward the pointer and dragging pans. The list shows objectives, an exclamation mark means available. Click an objective to toggle navigation and an arrow leads you there. Characters offering tasks are marked. The map also has a region overview."
       },
       {
+        "heading_cs": "Terénní úkoly",
+        "heading_en": "Field tasks",
+        "text_cs": "Na každé mapě je 8 zadavatelů mimo hlavní příběh a každý má řetězec 2 až 3 navazujících úkolů, celkem 20 na mapu. Průzkum: dojdi k místu, prohlédni ho a vrať se s hlášením. Zásilka: dones věc hlídce na druhé straně mapy. Lov: u praporu poraz skupinu nestvůr. Střežená bedna: poraz stráže, oprav kód zámku a vrať se s obsahem. Oprava: čarodějka u spadlé klády, závalu nebo převráceného vozu má chybu v kouzle. Opravíš ji, ona kouzlo sešle a cesta se uvolní. Za každý úkol je XP a zlato. Poslední krok řetězce a každá bedna dají i předmět, tím vzácnější, čím dál jsi v kampani. Cvičení odpovídají tomu, co v regionu už umíš. Ve Vesnici se úkoly objeví po porážce Strážce Typů.",
+        "text_en": "Every map has 8 side quest givers, each with a chain of 2 to 3 follow-up tasks, 20 per map. Scout: go to the place, inspect it and report back. Delivery: take an item to a patrol across the map. Hunt: defeat a group of monsters by the banner. Guarded chest: beat the guards, fix the lock code and bring back the contents. Repair: a mage by a fallen log, rockfall or overturned cart has a bug in her spell; fix it, she casts it and the road clears. Every task gives XP and gold. The last step of a chain and every chest also give an item, rarer the further you are in the campaign. Exercises match what you already know in that region. In the Village these tasks appear after you defeat the Type Guardian."
+      },
+      {
         "heading_cs": "Truhly a zámky",
         "heading_en": "Chests and locks",
         "text_cs": "Dřevěná truhla se otevře hned. Železná a zlatá mají zámek: napiš funkci unlock, která projde testy. Prokletá truhla vypustí vlnu nepřátel. Truhla po bossovi dává zaručeně lepší kořist. Strážené truhly otevřeš, až padnou strážci.",

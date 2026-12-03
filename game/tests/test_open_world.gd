@@ -95,7 +95,7 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 		var world := GridWorld.new()
 		world.load_file("res://data/maps/%s.txt" % name)
 		var quests: Array = Quests.field_by_map.get(name, [])
-		assert_eq(quests.size(), 6, name + ": six quests")
+		assert_eq(quests.size(), 20, name + ": twenty quests")
 		var contacts := {}
 		var sites := {}
 		for quest in quests:
@@ -117,8 +117,8 @@ func test_field_quests_cover_each_region_with_reachable_sites_and_working_lesson
 				lesson.type = "write_function"
 				assert_true(Quests.evaluate_def(lesson, lesson.solution).passed, quest.id + ": solution")
 				assert_false(Quests.evaluate_def(lesson, lesson.template).passed, quest.id + ": broken code")
-		assert_eq(contacts.size(), 3, name + ": three separate quest givers")
-		assert_eq(sites.size(), 6, name + ": six separate objectives")
+		assert_eq(contacts.size(), 8, name + ": eight separate quest givers")
+		assert_eq(sites.size(), 20, name + ": twenty separate objectives")
 		world.free()
 
 
@@ -239,3 +239,77 @@ func test_ada_golem_teaches_three_steps_with_layered_hints() -> void:
 		assert_eq(golem._stage, i + 1)
 	assert_eq(golem.prompt(), "")
 	assert_true(GameState.flags.has("ada_golem_stage_2"))
+
+
+
+## D-173: řetězce, odměny a cvičení terénních questů.
+func test_field_chains_rewards_and_lessons() -> void:
+	var by_giver := {}
+	var lessons_per_region := {}
+	var with_items := 0
+	for id in Quests.defs:
+		var q: Dictionary = Quests.defs[id]
+		if q.type != "field":
+			continue
+		if not by_giver.has(q.giver):
+			by_giver[q.giver] = []
+		by_giver[q.giver].append(q)
+		assert_gt(int(q.rewards.xp), 0, id + ": XP")
+		assert_gt(int(q.rewards.gold), 0, id + ": zlato")
+		if q.rewards.has("items"):
+			with_items += 1
+			for it in q.rewards.items:
+				assert_has(ItemData.SLOTS, it.slot, id)
+				assert_true(GameState.tiers.tiers.has(it.tier), id)
+		if q.has("lesson"):
+			var top: int = 2 if q.region <= 2 else 3
+			assert_lte(int(q.lesson.phase), top, id + ": cvičení odpovídá tomu, co hráč v regionu umí")
+			var flags: Dictionary = CppLiteRuntime.flags_for_phase(int(q.lesson.phase))
+			var r: Dictionary = CppLiteRuntime.new().compile(q.lesson.template, flags, "cs")
+			assert_true(bool(r.ok), id + ": chybné kouzlo jde přeložit, jen počítá špatně " + str(r.diagnostics))
+			if not lessons_per_region.has(q.region):
+				lessons_per_region[q.region] = {}
+			assert_false(lessons_per_region[q.region].has(q.lesson.entry), id + ": cvičení se v regionu neopakuje")
+			lessons_per_region[q.region][q.lesson.entry] = true
+		if q.action in ["cache", "hunt"]:
+			assert_gt(int(q.guards), 0, id)
+	assert_eq(by_giver.size(), 17 * 8)
+	assert_gt(with_items, 17 * 8 - 1, "konec každého řetězce dává předmět")
+	for giver in by_giver:
+		var chain: Array = by_giver[giver]
+		for k in range(1, chain.size()):
+			assert_has(chain[k].prerequisites, chain[k - 1].id, giver + ": kroky navazují")
+		assert_true(chain[-1].rewards.has("items"), giver + ": poslední krok dává předmět")
+
+
+class FakeHud extends Node:
+	var last := ""
+	func log_message(m: String) -> void:
+		last = m
+
+
+class FakeGame extends Node:
+	var hud := FakeHud.new()
+
+
+func test_hunt_reports_ready_after_last_monster() -> void:
+	Quests.reset()
+	var q: Dictionary = Quests.defs["field_01_4_1"]
+	assert_eq(q.action, "hunt")
+	Quests.states["field_01_4_1"] = "active"
+	var game := FakeGame.new()
+	add_child_autofree(game)
+	game.add_child(game.hud)
+	var site = preload("res://scripts/world/field_site.gd").new()
+	site.quest = q
+	site.game = game
+	site._guards_spawned = true
+	add_child_autofree(site)
+	for i in int(q.guards) - 1:
+		site._guard_down()
+	assert_eq(Quests.state("field_01_4_1"), "active")
+	assert_string_contains(game.hud.last, "Zbývá")
+	site._guard_down()
+	assert_eq(Quests.state("field_01_4_1"), "ready")
+	assert_string_contains(game.hud.last, "Vrať se")
+	Quests.reset()

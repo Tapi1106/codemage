@@ -151,11 +151,16 @@ func show_quest(id: String) -> void:
 		extra = "\n\nSplněno %d / %d úkolů." % [done, q.get("requires", []).size()]
 	if q.type == "field":
 		var cs := Loc.language == "cs"
-		if q.action == "cache" and Quests.state(id) == "active":
-			extra = ("\n\nPoražené stráže: %d / %d" if cs else "\n\nGuards defeated: %d / %d") % [int(Quests.progress.get(id, 0)), int(q.guards)]
+		if q.action in ["cache", "hunt"] and Quests.state(id) == "active":
+			extra = ("\n\nPoražení nepřátelé: %d / %d" if cs else "\n\nEnemies defeated: %d / %d") % [int(Quests.progress.get(id, 0)), int(q.guards)]
 		extra += ("\n\nOdměna: %d XP, %d zl." if cs else "\n\nReward: %d XP, %d gold") % [q.rewards.xp, q.rewards.gold]
 		if q.rewards.has("items"):
-			extra += " a výbava" if cs else " and equipment"
+			var names: Array = []
+			for it in q.rewards.items:
+				var slot: Dictionary = ItemData.templates().slots.get(it.slot, {})
+				var tier: Dictionary = GameState.tiers.tiers.get(it.tier, {})
+				names.append("%s (%s)" % [slot.get("name_cs" if cs else "name_en", it.slot), str(tier.get("name_cs" if cs else "name_en", it.tier)).to_lower()])
+			extra += (" a výbava: " if cs else " and equipment: ") + ", ".join(names)
 	var stars := "  " + "★".repeat(int(GameState.stars.get(id, 0))) if Quests.state(id) == "done" else ""
 	_detail.text = "[font_size=40][b]%s[/b][/font_size]%s\n\n%s%s" % [Quests.title(id), stars, Quests.story(id), extra]
 	var can_start: bool = q.type == "program" and Quests.available(id)

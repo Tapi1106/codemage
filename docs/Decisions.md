@@ -1045,3 +1045,17 @@ Dovednosti kreslí hrany podle požadavků v datech. Přehled učebního postupu
 
 ## D-171 – Průchod světem, arénové portály a obelisky
 Generátor umístí jednosměrně čitelné vstupy ze západu a výstupy na východě a zapíše místa příchodu do travel.json. Zpáteční brána funguje. Povrch mapy končí viditelným srázem a pevnou kolizí. Hradby mají neprůhledný materiál bez výřezu kamery. Fialový portál vede do samostatné arény, výhra vrací hráče a odkládá odměnu k portálu. Obelisk je třeba aktivovat na místě, aby přes něj šlo cestovat.
+
+## D-172 – Terénní řetězce a povrchy prostředí
+
+V každém hlavním regionu jsou tři dvoukrokové řetězce s rozdílnými stanovišti. Polohy i definice generuje tools/data/field_quests.py nad hotovými mapami. Questy používají běžný deník, navigaci, editor a odměny. Opravená překážka zanikne jako kolize a její stav obnoví načtení uložené hry. Zámek střežené truhly se otevře až po porážce místních stráží.
+
+Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle druhu modelu. Hradby mají kamenné řady v geometrii ze všech stran. Modely sdružené v MultiMesh používají stejný materiál jako samostatné instance.
+
+## D-173 – Terénních úkolů je 20 na mapu, lov a předměty za řetězce · přijato · rozhodnuto bez Daniela – ke kontrole
+- Navazuje na D-172 od ChatGPT a plní zadání „na každé mapě jich je požehnaně“: každá ze 17 map má 8 zadavatelů s řetězci 2–3 kroků, celkem 20 úkolů na mapu a 340 celkem. Prvních 102 úkolů z D-172 má stejná ID, místa i druh kroku, takže uložené hry platí dál.
+- Nový druh kroku Lov (`hunt`): u praporu se objeví 2–5 nestvůr regionu a po poslední se úkol hlásí k odevzdání. Mezi opravami přibyl převrácený vůz (`cart`).
+- Cvičení vybírá banka `tools/data/field_bank.py` (36 úloh, každá s referenčním řešením v Pythonu a dvěma chybnými variantami). Testy se počítají z referenčního řešení. V jednom regionu se cvičení neopakuje a obtížnost odpovídá fázi jazyka, kterou hráč v regionu má (regiony 1–2 nejvýš podmínky, od regionu 3 cykly).
+- Odměny: každý krok dá XP a zlato, bedna i poslední krok řetězce předmět. Vzácnost roste s regionem (neobvyklý, vzácný, epický, legendární, mýtický). Deník ukazuje i druh a vzácnost předmětu.
+- Nová místa drží odstup aspoň 5 políček od postav a objektů z mapy. Žádná oprava neuzavře cestu k jinému zadavateli ani cíli (kontroluje generátor i test).
+
