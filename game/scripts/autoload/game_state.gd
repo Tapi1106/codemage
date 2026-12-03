@@ -26,6 +26,7 @@ var known_elements: Array = []    ## elementy, které hráč umí (D-122; Arkán
 var skills: Array = []            ## naučené uzly Stromu dovedností
 var bonus_skill_points := 0       ## body ze Svitků vědění
 var gold := 0
+var spell_drafts: Dictionary = {}  ## D-175: rozepsaná kouzla v grimoáru – "slot" → {name, code}
 var spellbook: Dictionary = {}    ## D-163: Kniha mých kouzel – jméno → {code, type}; každé funkční uložené kouzlo
 var hint_runes := 3               ## runy nápovědy (DESIGN 2.5)
 var stars: Dictionary = {}        ## quest → počet hvězd
@@ -58,6 +59,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	spellbook = {}
+	spell_drafts = {}
 	inventory.clear()
 	materials = 0
 	xp = 0
@@ -215,7 +217,7 @@ func snapshot() -> Dictionary:
 	var data := {
 		"version": 3, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
 		"level": level, "level_stat_points": level_stat_points.duplicate(),
-		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "spellbook": spellbook, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
+		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "spellbook": spellbook, "spell_drafts": spell_drafts.duplicate(true), "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
 		"pending_chest_loot": pending_chest_loot,
@@ -268,6 +270,17 @@ static func save_slot_status(slot: int) -> String:
 		suffix = " UTC"
 	var date := "%d. %d. %s" % [saved_time.substr(8, 2).to_int(), saved_time.substr(5, 2).to_int(), saved_time.left(4)] if cs else saved_time.left(10)
 	return ("%s · %s %s" % ["Uloženo" if cs else "Saved", date, saved_time.substr(11, 5)]) + suffix
+
+
+## D-175: rozepsaná kouzla z uložené pozice (staré pozice je nemají).
+static func drafts_from(d: Dictionary) -> Dictionary:
+	var out := {}
+	var raw = d.get("spell_drafts", {})
+	if raw is Dictionary:
+		for k in raw:
+			if raw[k] is Dictionary and raw[k].has("code"):
+				out[str(k)] = {"name": str(raw[k].get("name", "")), "code": str(raw[k].code)}
+	return out
 
 
 ## D-174: údaje o uložené pozici pro seznam Uložené hry: existuje, datum, čas, region a úroveň.
@@ -328,6 +341,7 @@ func load_data(slot: int) -> bool:
 				known_elements.append(str(n.params.element))
 	gold = int(d.get("gold", 0))
 	spellbook = d.get("spellbook", {})
+	spell_drafts = drafts_from(d)
 	hint_runes = int(d.get("hint_runes", 3))
 	stars = d.get("stars", {})
 	flags = d.get("flags", [])

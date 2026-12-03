@@ -742,7 +742,7 @@ EXTRA_CODEX = [
      "example": "struct Stats { int hp = 0; int speed = 0; int magic = 0; int mana = 0; int regen = 0; };\nenum class Element { Arcane, Fire, Ice, Lightning, Earth };",
      "mistake": ("Hledat print nebo Mage ve skutečném C++ – to jsou jen herní pomocníci.", "Looking for print or Mage in real C++."),
      "real_world": "print(\"mana: \", 5);                 // hra\nstd::cout << \"mana: \" << 5 << \"\\n\";  // skutečné C++\nprint(true);                           // hra: true\nstd::cout << true;                     // C++: 1",
-     "note": ("Export grimoáru (v grimoáru tlačítko Export do .cpp) přidá soubor codemage_api.hpp, který herní API nahradí – kouzla pak jdou přeložit skutečným kompilátorem.", "Grimoire export adds codemage_api.hpp.")},
+     "note": ("Každé uložení kouzla v grimoáru vytvoří grimoar.cpp a soubor codemage_api.hpp (tlačítko Složka .cpp je otevře), který herní API nahradí – kouzla pak jdou přeložit skutečným kompilátorem.", "Grimoire export adds codemage_api.hpp.")},
     {"id": "real_world_r1", "title": ("Ve skutečném světě: Region 1", "In the real world: Region 1"),
      "text": ("Všechno z Vesnice Proměnných funguje i v normálním C++ programu: proměnné, typy int/double/bool/char, const, auto, výrazy, celočíselné dělení, %, static_cast a funkce s return. Program jen potřebuje #include <iostream> a funkci main, kde začíná. Místo print se píše std::cout <<.",
               "Everything from Region 1 works in a real C++ program with #include <iostream> and main()."),

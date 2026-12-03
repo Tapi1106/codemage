@@ -1063,3 +1063,7 @@ Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle 
 - Hlavní menu už neukazuje všechny sloty pod sebou. Zůstalo Pokračovat (automatické uložení) a nové tlačítko Uložené hry otevře vpravo seznam: automatické uložení a sloty 1–3. Každá karta ukazuje region a úroveň, vpravo datum a čas uložení a tlačítko Načíst. Prázdný nebo poškozený slot je ztlumený a nejde načíst.
 - `GameState.save_slot_info()` / `save_file_info()` vrací údaje o pozici. U starých pozic bez času se použije čas úpravy souboru (UTC).
 
+## D-175 – Rozepsaná kouzla v grimoáru a export při uložení · přijato
+- Grimoár si pamatuje rozepsaný kód a jméno každého slotu (`GameState.spell_drafts`). Přepnutí slotu, zavření grimoáru ani uložení a načtení hry je nesmaže. Rozepsaná verze zmizí jen po Uložit nebo po tlačítku Vrátit uložené. Informační řádek ukazuje, že je slot rozepsaný a neuložený. V prologu se rozepsané verze neřeší, tam platí zamčená šablona.
+- Uložit exportovalo .cpp už od 1. 12., ale samostatné tlačítko Export do .cpp budilo dojem, že je potřeba ho mačkat zvlášť. Tlačítko je nahrazené tlačítkem Složka .cpp (exportuje a otevře složku). Hláška po uložení říká, že kouzla jsou v grimoar.cpp.
+

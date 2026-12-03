@@ -22,6 +22,8 @@ var _save_button: Button
 var _summary: Label              ## „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“
 var _preview := SpellData.new()
 var _range: GameWindow
+var _loading := false   ## D-175: při načítání slotu se nezapisuje rozepsaná verze
+const EMPTY_SPELL := "void cast(Mage& me, World& world) {\n    \n}\n"
 
 
 func _ready() -> void:
@@ -67,6 +69,7 @@ func _ready() -> void:
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.custom_minimum_size.x = 150.0
 	header.add_child(_name_edit)
+	_name_edit.text_changed.connect(func(_t): _remember_draft())
 	_api_button = Button.new()
 	_api_button.text = "Herní API" if Loc.language == "cs" else "Game API"
 	_api_button.pressed.connect(func(): _show_compact_api = true; _fit_window())
@@ -79,6 +82,7 @@ func _ready() -> void:
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.compiled.connect(func(_r): refresh_summary())
 	left.add_child(code_panel)
+	code_panel.editor.text_changed.connect(_remember_draft)
 	code_panel.editor.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 
 	_summary = Label.new()
@@ -95,13 +99,21 @@ func _ready() -> void:
 	_save_button.text = "Uložit (Ctrl+S)"
 	_save_button.pressed.connect(save)
 	buttons.add_child(_save_button)
-	var export_b := Button.new()
-	export_b.text = "Export do .cpp"
-	export_b.tooltip_text = "Uloží kouzla jako skutečný C++ program (user://export/grimoar.cpp + codemage_api.hpp)"
-	export_b.pressed.connect(func():
-		var path: String = GrimoireExport.export_files()
-		_info.text = ("Uloženo: " + path) if path != "" else "Export se nepovedl.")
-	buttons.add_child(export_b)
+	# D-175: Uložit rovnou exportuje .cpp; tady se jen otevře složka s grimoar.cpp a codemage_api.hpp
+	var folder_b := Button.new()
+	folder_b.text = "Složka .cpp" if Loc.language == "cs" else ".cpp folder"
+	folder_b.tooltip_text = "Otevře složku s grimoar.cpp a codemage_api.hpp. Exportuje se při každém uložení." if Loc.language == "cs" \
+		else "Opens the folder with grimoar.cpp and codemage_api.hpp. Export happens on every save."
+	folder_b.pressed.connect(func():
+		GrimoireExport.export_files()
+		OS.shell_open(ProjectSettings.globalize_path(GrimoireExport.DIR)))
+	buttons.add_child(folder_b)
+	var revert_b := Button.new()
+	revert_b.name = "Revert"
+	revert_b.text = "Vrátit uložené" if Loc.language == "cs" else "Revert"
+	revert_b.tooltip_text = "Zahodí rozepsané změny tohoto slotu a vrátí uloženou verzi." if Loc.language == "cs" else "Discard unsaved changes in this slot."
+	revert_b.pressed.connect(revert_draft)
+	buttons.add_child(revert_b)
 	var practice := Button.new()
 	practice.text = "Střelnice" if Loc.language == "cs" else "Practice range"
 	practice.pressed.connect(_open_range)
@@ -228,7 +240,9 @@ func select_slot(i: int) -> void:
 		_slot_buttons[j].disabled = j >= types.size()
 		_slot_buttons[j].text = " %d %s " % [j + 1, SpellRules.type_name(types[j]) if j < types.size() else "—"]
 	var s: SpellData = GameState.grimoire[i]
-	_name_edit.text = s.name
+	var draft: Dictionary = {} if Tutorial.active else GameState.spell_drafts.get(str(i), {})
+	_loading = true
+	_name_edit.text = str(draft.get("name", s.name))
 	var tut := Tutorial.editor_config() if Tutorial.active else {}
 	if not tut.is_empty() and i == 0:
 		# prolog: zamčený kód s okénky (DESIGN_ONBOARDING §3); rozpracovaná verze zůstane
@@ -237,15 +251,49 @@ func select_slot(i: int) -> void:
 			code_panel.type_text(s.code)
 		code_panel.set_variables_visible(tut.variables)
 	else:
-		code_panel.set_code(s.code if not s.is_empty() else "void cast(Mage& me, World& world) {\n    \n}\n")
+		code_panel.set_code(str(draft.code) if draft.has("code") else (s.code if not s.is_empty() else EMPTY_SPELL))
 		code_panel.set_variables_visible(not Tutorial.active)
 	code_panel.refresh_palette()
 	for j in _slot_buttons.size():
 		if Tutorial.active and j > 0:
 			_slot_buttons[j].disabled = true
 	_name_edit.editable = not Tutorial.active
-	_info.text = "Fáze jazyka %d · hůlka: %s" % [GameState.language_phase, GameState.tier_info(GameState.wand_tier).name_cs]
+	_loading = false
+	_show_status()
 	refresh_summary()
+
+
+## D-175: rozepsaný kód (i jméno) se pamatuje pro každý slot zvlášť – přepnutí slotu, Esc ani uložení hry ho nesmaže.
+func _remember_draft() -> void:
+	if _loading or Tutorial.active or _slot >= GameState.grimoire.size():
+		return
+	var s: SpellData = GameState.grimoire[_slot]
+	var saved_code := s.code if not s.is_empty() else EMPTY_SPELL
+	var code := code_panel.get_code()
+	var name_now := _name_edit.text
+	if code == saved_code and name_now == s.name:
+		GameState.spell_drafts.erase(str(_slot))
+	else:
+		GameState.spell_drafts[str(_slot)] = {"name": name_now, "code": code}
+	_show_status()
+
+
+func has_draft() -> bool:
+	return GameState.spell_drafts.has(str(_slot))
+
+
+## Zahodí rozepsané změny slotu a vrátí uloženou verzi.
+func revert_draft() -> void:
+	GameState.spell_drafts.erase(str(_slot))
+	select_slot(_slot)
+
+
+func _show_status() -> void:
+	var base := "Fáze jazyka %d · hůlka: %s" % [GameState.language_phase, GameState.tier_info(GameState.wand_tier).name_cs]
+	if has_draft():
+		base += "  ·  rozepsané, neuložené" if Loc.language == "cs" else "  ·  unsaved draft"
+	_info.text = base
+	_info.tooltip_text = ""
 
 
 ## Suchý běh aktuálního kódu → živý řádek s typem, silou, cooldownem a manou (DESIGN 3.10.3).
@@ -293,9 +341,14 @@ func save() -> bool:
 		_info.text = "Nelze uložit: " + str(_preview.analysis.power_error) if Loc.language == "cs" else "Cannot save: " + str(_preview.analysis.power_error)
 		return false
 	GameState.set_spell(_slot, _name_edit.text.strip_edges() if _name_edit.text.strip_edges() != "" else "Kouzlo %d" % (_slot + 1), code_panel.get_code())
+	GameState.spell_drafts.erase(str(_slot))
+	_loading = true
+	_name_edit.text = GameState.grimoire[_slot].name
+	_loading = false
 	var path := GrimoireExport.export_files()
 	_info.text = "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
-	_info.text += " Exportováno do .cpp." if path != "" else " Export do .cpp se nepovedl."
+	_info.text += (" Exportováno do grimoar.cpp (tlačítko Složka .cpp)." if path != "" else " Export do grimoar.cpp se nepovedl.") if Loc.language == "cs" \
+		else (" Exported to grimoar.cpp (.cpp folder button)." if path != "" else " Export to grimoar.cpp failed.")
 	_info.tooltip_text = path
 	code_panel.remember()
 	saved.emit(_slot)
