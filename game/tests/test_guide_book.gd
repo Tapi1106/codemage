@@ -78,11 +78,13 @@ func test_guide_mentions_all_game_data() -> void:
 
 func test_every_key_action_is_in_the_guide() -> void:
 	var cs := _all_text()
+	Controls.apply_keyboard_overrides({})   # výchozí klávesy, ne hráčovo nastavení
 	for action in KeyboardSettings.LABELS:
 		var caption := Controls.key_caption(action)
 		if action.begins_with("camera"):
 			continue
 		assert_string_contains(cs, caption, action)
+	Settings.apply()
 
 
 func test_guide_code_examples_compile() -> void:
