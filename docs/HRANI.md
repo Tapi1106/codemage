@@ -1,6 +1,6 @@
 # Jak nainstalovat a spustit CodeMage
 
-Všechno ke stažení je na stránce **[GitHub Releases](https://github.com/Tapi1106/codemage/releases)**. Hra je pro 64bitové počítače s procesorem Intel nebo AMD (x86-64).
+Všechno ke stažení je na stránce **[GitHub Releases](https://github.com/Tapi1106/codemage/releases)** po přihlášení účtem s přístupem k soukromému CodeMage. Hra je pro 64bitové počítače s procesorem Intel nebo AMD (x86-64).
 
 **Co je potřeba:**
 - **1. dějství** (prolog a regiony 1–8): jen samotná hra. C++ spouští vestavěný interpret, nic dalšího se neinstaluje.
@@ -14,7 +14,7 @@ Godot, Visual Studio, VS Code, Python ani Docker ke hraní **nepotřebuješ**.
 
 ### Způsob A – instalátor (doporučeno, hra i kompilátor najednou)
 
-1. V [Releases](https://github.com/Tapi1106/codemage/releases) otevři vydání s grafickými instalátory a stáhni `CodeMage-Instalator-Windows.exe`.
+1. Z jednoho vydání stáhni `CodeMage-Instalator-Windows.exe`, `CodeMage-Windows-x86_64.zip` a `release.tsv` do stejné složky.
 2. Spusť instalátor, vyber cílovou složku a případně zaškrtni zástupce na ploše.
 3. Po dokončení otevři **CodeMage** z nabídky Start. Instalace obsahuje soukromou kopii GCC pro druhé dějství.
 
@@ -39,14 +39,14 @@ Při ručním odebrání smaž instalační složku a zástupce. Uložené hry n
 
 ### Grafický instalátor
 
-1. Stáhni `CodeMage-Instalator-Linux.sh` z [Releases](https://github.com/Tapi1106/codemage/releases).
+1. Z jednoho vydání stáhni `CodeMage-Instalator-Linux.sh`, `CodeMage-Linux-x86_64.tar.gz` a `release.tsv` do stejné složky.
 2. V terminálu v adresáři se staženým souborem spusť `bash CodeMage-Instalator-Linux.sh`.
 3. V okně vyber umístění hry a případně zástupce v nabídce aplikací. Při instalaci chybějících balíčků může správce balíčků vyžádat heslo.
 4. Spusť hru z nabídky nebo souborem `codemage` v instalační složce.
 
 ### Aktualizace
 
-Spouštěč při startu na obou systémech zkontroluje vydání na GitHubu. Pokud síť nebo stažení selže, spustí dostupnou nainstalovanou verzi. Uložené pozice jsou v uživatelském adresáři Godotu.
+Pro automatické aktualizace nainstaluj GitHub CLI a jednou spusť `gh auth login` pod účtem s přístupem k CodeMage. Spouštěč pak při startu zkontroluje vydání. Pokud přístup nebo stažení selže, spustí dostupnou nainstalovanou verzi. Ruční aktualizaci provedeš stejným postupem jako instalaci. Uložené pozice jsou v uživatelském adresáři Godotu.
 
 ### Přenosný balíček
 
