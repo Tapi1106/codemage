@@ -20,6 +20,11 @@ var _focus := Vector3.ZERO
 var occlusion_uv := Vector2(0.5, 0.5)
 var occlusion_depth := 0.0
 var _occlusion_published := false
+## D-181: druhý průhled – nejbližší NPC nebo cíl interakce (golem, truhla…) v okolí hráče, aby ho nezakryl strom ani hradba.
+const FOCUS_RANGE := 7.0
+var focus_node: Node3D
+var focus_strength := 0.0
+var _focus_published := -1.0
 var _shake := 0.0          ## síla otřesu (D-124: nabitý útok bosse, dopad)
 var _shake_time := 0.0
 
@@ -104,6 +109,56 @@ func _update_transform(delta: float) -> void:
 	if not global_transform.is_equal_approx(next_transform):
 		global_transform = next_transform
 	_publish_occlusion()
+	_publish_focus(delta)
+
+
+func _nearest_npc() -> Node3D:
+	# přednost má cíl, u kterého hráč právě vidí „[E] …“
+	var game := get_tree().get_first_node_in_group("game_root")
+	if game and game.has_method("nearest_interactable") and is_instance_valid(game.get("player")):
+		var current: Node3D = game.nearest_interactable()
+		if current != null:
+			return current
+	var best: Node3D = null
+	var best_d := FOCUS_RANGE
+	for n in get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("interactable"):
+		var node := n as Node3D
+		if node == null or not node.is_visible_in_tree():
+			continue
+		var d := node.global_position.distance_to(target.global_position)
+		if d < best_d:
+			best_d = d
+			best = node
+	return best
+
+
+func _publish_focus(delta: float) -> void:
+	if target == null or not is_inside_tree():
+		return
+	var nearest := _nearest_npc()
+	if nearest != null:
+		focus_node = nearest
+	var goal := 1.0 if nearest != null else 0.0
+	focus_strength = move_toward(focus_strength, goal, clampf(delta, 0.0, 1.0) * 3.0)
+	if focus_strength <= 0.0:
+		focus_node = null
+	var uv := Vector2(0.5, 0.5)
+	var depth := 0.0
+	if is_instance_valid(focus_node):
+		var body := focus_node.global_position + Vector3(0, 0.7, 0)
+		if is_position_behind(body):
+			focus_strength = 0.0
+		else:
+			var vp := get_viewport()
+			var size := Vector2(vp.get_visible_rect().size) if vp else Vector2(1920, 1080)
+			uv = unproject_position(body) / size
+			depth = (global_position - body).dot(global_basis.z)
+	if focus_strength <= 0.0 and _focus_published == 0.0:
+		return
+	_focus_published = focus_strength
+	RenderingServer.global_shader_parameter_set("focus_screen", uv)
+	RenderingServer.global_shader_parameter_set("focus_depth", depth)
+	RenderingServer.global_shader_parameter_set("focus_strength", focus_strength)
 
 
 ## Pošle shaderu polohu hráče na obrazovce a jeho hloubku (průhled přes překážky).

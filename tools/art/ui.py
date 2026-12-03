@@ -5,6 +5,7 @@ Vše jako 9-slice textury (StyleBoxTexture v Godotu): okraje se neroztahují, st
 from __future__ import annotations
 
 import json
+import math
 import random
 
 from PIL import Image, ImageDraw
@@ -122,11 +123,14 @@ def portrait_frame() -> Image.Image:
 
 
 def element_icons() -> Image.Image:
-    """Ikony elementů 16×16 (oheň, voda, blesk, země, léčení, hack, neutrální)."""
+    """Ikony elementů 16×16 (oheň, voda, blesk, země, léčení, hack, neutrální).
+    D-181: navíc jed, vítr, světlo, stín, arkána (hvězda) a zámek pro zamčený slot (indexy 7–12)."""
     icons = []
     for el, col, shape in [("neutral", "mist", "orb"), ("fire", "orange", "flame"), ("water", "sky", "drop"),
                            ("lightning", "yellow", "bolt"), ("earth", "rust", "rock"), ("heal", "lime", "cross"),
-                           ("hack", "orchid", "brackets")]:
+                           ("hack", "orchid", "brackets"), ("poison", "leaf", "venom"), ("wind", "mint", "swirl"),
+                           ("light", "gold", "sun"), ("shadow", "violet", "moon"), ("arcane", "pink", "star"),
+                           ("locked", "ash", "lock")]:
         i = blank(16, 16)
         d = ImageDraw.Draw(i)
         if shape == "flame":
@@ -145,6 +149,34 @@ def element_icons() -> Image.Image:
         elif shape == "brackets":
             d.line([(5, 2), (2, 8), (5, 13)], fill=c(col), width=2)
             d.line([(10, 2), (13, 8), (10, 13)], fill=c(col), width=2)
+        elif shape == "venom":
+            d.polygon([(8, 1), (13, 9), (8, 14), (3, 9)], fill=c(col))
+            d.rectangle([7, 6, 9, 8], fill=c("glow"))
+            d.rectangle([5, 10, 6, 11], fill=c("moss"))
+        elif shape == "swirl":
+            d.arc([2, 2, 13, 13], 200, 470, fill=c(col), width=2)
+            d.arc([5, 5, 10, 10], 20, 290, fill=c("white"), width=2)
+        elif shape == "sun":
+            for k in range(8):
+                a = k / 8 * math.tau
+                d.line([(8 + math.cos(a) * 4, 8 + math.sin(a) * 4), (8 + math.cos(a) * 7, 8 + math.sin(a) * 7)], fill=c(col), width=2)
+            d.ellipse([5, 5, 10, 10], fill=c("yellow"))
+        elif shape == "moon":
+            d.ellipse([2, 2, 13, 13], fill=c(col))
+            d.ellipse([6, 1, 15, 11], fill=(0, 0, 0, 0))
+        elif shape == "star":
+            pts = []
+            for k in range(10):
+                a = -math.pi / 2 + k / 10 * math.tau
+                r = 6.5 if k % 2 == 0 else 2.8
+                pts.append((8 + math.cos(a) * r, 8 + math.sin(a) * r))
+            d.polygon(pts, fill=c(col))
+        elif shape == "lock":
+            d.arc([4, 1, 11, 10], 180, 360, fill=c(col), width=2)
+            d.rectangle([4, 5, 5, 7], fill=c(col))
+            d.rectangle([10, 5, 11, 7], fill=c(col))
+            d.rectangle([3, 7, 12, 14], fill=c("gold"))
+            d.rectangle([7, 9, 8, 12], fill=c("umber"))
         else:
             d.ellipse([3, 3, 12, 12], fill=c(col))
         from common import outline

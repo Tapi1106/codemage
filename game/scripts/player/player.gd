@@ -178,7 +178,10 @@ func _footsteps(delta: float) -> void:
 	_step_timer -= delta
 	if _step_timer <= 0.0:
 		_step_timer = STEP_INTERVAL
-		Audio.footstep(surface_under())
+		var surface := surface_under()
+		Audio.footstep(surface)
+		if not _airborne:
+			DustPuff.spawn(get_parent(), global_position, surface)   # D-181
 
 
 ## Povrch pod hráčem (pro zvuk kroků).
@@ -236,6 +239,7 @@ func jump_height() -> float:
 func _land() -> void:
 	_airborne = false
 	Fx.burst(get_parent(), global_position + Vector3(0, 0.05, 0), 0, 10)
+	DustPuff.spawn(get_parent(), global_position, surface_under(), true)   # D-181: kroužek prachu po dopadu
 	_squash(Vector3(1.15, 0.85, 1.0), 0.06, 0.14)
 
 

@@ -362,3 +362,16 @@
 - Ztlumený pergamen, větší uzly dovedností s ikonami, kontextový bojový HUD, šipka střely a obrys nabíjeného útoku. V běžící hře ověřena lesní zkouška, okraje a vstupy, mapa, dovednosti a bojová výzva.
 - 2026-12-03 D-180 (Claude, dokončení po ChatGPT): převzata neuložená práce ChatGPT (42 souborů: brány, osady, podloubí, posel, osvětlení). Generátor map vyrobí stejné mapy jako uložená data. Pozice terénních questů v Jádru přegenerovány podle nové mapy. Generátory postav a modelů dávají v kontejneru Clauda bajtově jiné PNG/GLB (jiná verze knihoven), proto zůstaly soubory od ChatGPT. Úplný GUT na Linuxu 393/393. Snímky příchodu do Města Funkcí, Brány Překladače a Lesa.
 
+- 2026-12-03 D-181 (Claude): grafická vylepšení po průchodu hrou.
+  - Plynulý průhled (Bayerův dither) a druhý průhled kolem NPC nebo cíle interakce.
+  - Zjemněný barevný tón (`LightGrade`) a glow i na střední kvalitě.
+  - Stínovaná krajina za okrajem a nově i u temných regionů. Blízký pás keřů, kamenů a krystalů.
+  - Malé jmenovky s „!“ a „?“ (`NameTag`), NPC se otáčí k hráči.
+  - Prach pod nohama (`DustPuff`) a částice regionů (`AmbientParticles`).
+  - HUD: podklad nápovědy, ikony elementů a zámek, clona cooldownu, stín HP, rám minimapy.
+  - Neutrálnější prkna, aréna Hydry bez diagonálních prken, barva světla obelisku podle regionu.
+  - Testy: nový `test_visual_polish.gd` (10 testů), úprava `test_occlusion.gd` a `test_open_world.gd`.
+  - Snímky: `game/tools/look_shots.gd`.
+  - Problémy cestou:
+    - Krajina za okrajem byla bez normál a pak přesvícená. Opraveno oboustrannými trojúhelníky s `generate_normals()` a lineárními barvami vrcholů.
+    - Rudé pásy prken v Bažině způsobovala sytá barva prken pod pochodněmi.

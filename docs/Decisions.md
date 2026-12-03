@@ -1097,3 +1097,30 @@ Pergamen zachovává ozdobný rám a tlumí kresbu pod textem. Strom dovedností
 - `build_maps.py` přidal úpravu osad (`paint_settlement`), podloubí ve Městě Funkcí (nový znak U+E197 `city_arcade`, blokuje průchod) a zídky v horách. Brána Překladače a Kovárna Paměti mají tlumenější odstín země (`GridWorld.ground_tint`). Upraveno osvětlení lesa a Brány Překladače. Nová postava posla (`npc_messenger`) ve Městě Funkcí. Nový tvar domů, kovárny a krčmy.
 - Kvůli změněné mapě Jádra se znovu vygenerovaly pozice 14 terénních questů v Jádru (`field_quests.py`). Ostatní regiony se nezměnily.
 
+
+## D-181 – Grafické vylepšení po průchodu hrou · přijato · rozhodnuto bez Daniela – ke kontrole
+- Daniel schválil všechny navržené body. Konkrétní podobu jsem zvolil sám.
+- **Průhled:**
+  - Okraj kruhu kolem hráče je plynulý (Bayerův dither 4×4).
+  - Druhý průhled patří cíli „[E]“, jinak nejbližšímu NPC do 7 m.
+  - Globální uniformy `focus_screen`, `focus_depth` a `focus_strength`.
+- **Barvy:**
+  - `LightGrade` stáhne ambient o 55 %, slunce o 60 % a mlhu o 35 % k neutrální barvě stejného jasu.
+  - Sytost 1,05 místo 1,15.
+  - Glow běží od střední kvality.
+  - Pochodně v tmavých regionech svítí 1,7 místo 2,6 a mají žlutější barvu.
+  - Prkna mají neutrálnější hnědou (#8a6f57).
+- **Okraje map:**
+  - Krajina za hranicí navazuje skoro v úrovni hrací plochy, používá toon materiál a barvu terénu a má blízký pás drobných objektů.
+  - Temné regiony (Propast, Jádro, Radní síň) se propadají do tmy s krystaly.
+- **Jmenovky:**
+  - Plně viditelné do 6,5 m, skryté od 9,5 m.
+  - Značka „!“ nebo „?“ je vidět z dálky.
+- **NPC:** otočí se k hráči do 3,5 m (strana nebo směr podle kamery).
+- **Částice:**
+  - Styl podle mapy.
+  - Na výkonové grafice vypnuté, kromě prachu po dopadu.
+- **HUD:**
+  - Ikony elementů (atlas rozšířen o jed, vítr, světlo, stín, arkánu a zámek).
+  - Element slotu = první střela ze suchého běhu (`analysis.element`).
+- **Aréna Hydry:** diagonální prkna nahrazena lesní půdou.

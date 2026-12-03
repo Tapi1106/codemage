@@ -150,6 +150,12 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), INK)
 	draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#9c7750"), false, 2.0)
 	draw_texture_rect(_terrain, map, false)
+	if not detailed:
+		# D-181: kovový rámeček s nýty v rozích (minimapa ladí s rámy HUDu)
+		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#e8b23a", 0.55), false, 1.0)
+		for corner in [Vector2(0, 0), Vector2(size.x - 8, 0), Vector2(0, size.y - 8), size - Vector2(8, 8)]:
+			draw_rect(Rect2(corner, Vector2(8, 8)), INK)
+			draw_rect(Rect2(corner + Vector2(2, 2), Vector2(4, 4)), Color("#c9a35a"))
 	for npc in world.npcs:
 		var pos := map.position + Vector2(npc.pos.x, npc.pos.z) * ratio
 		draw_circle(pos, 3.5 if detailed else 2.5, INK, true, -1.0, true)

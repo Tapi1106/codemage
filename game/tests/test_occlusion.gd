@@ -10,8 +10,11 @@ func test_object_in_front_of_player_near_him_is_cut() -> void:
 	assert_eq(Visual.occlusion_cut(Vector2(0.52, 0.5), 5.0, 1.5, P, 12.0, ASPECT), 1.0)
 
 
-func test_edge_of_cut_is_dithered() -> void:
-	assert_eq(Visual.occlusion_cut(Vector2(0.5, 0.5 + Visual.OCCLUSION_RADIUS * 0.9), 5.0, 1.5, P, 12.0, ASPECT), 0.5)
+func test_edge_of_cut_fades_smoothly() -> void:
+	var inner := Visual.occlusion_cut(Vector2(0.5, 0.5 + Visual.OCCLUSION_RADIUS * 0.7), 5.0, 1.5, P, 12.0, ASPECT)
+	var outer := Visual.occlusion_cut(Vector2(0.5, 0.5 + Visual.OCCLUSION_RADIUS * 0.9), 5.0, 1.5, P, 12.0, ASPECT)
+	assert_between(outer, 0.01, 0.99)
+	assert_gt(inner, outer, "blíž k hráči je průhled silnější")
 
 
 func test_objects_behind_player_are_never_cut() -> void:
@@ -51,3 +54,32 @@ func test_camera_publishes_player_screen_position() -> void:
 	assert_almost_eq(cam.occlusion_uv.x, expected.x, 0.02)
 	assert_almost_eq(cam.occlusion_uv.y, expected.y, 0.02)
 	assert_gt(cam.occlusion_depth, 5.0)
+
+
+func test_camera_publishes_focus_on_nearby_npc() -> void:
+	var v = load("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(v)
+	await wait_process_frames(3)
+	var npc: Node3D = get_tree().get_nodes_in_group("npcs")[0]
+	v.player.global_position = npc.global_position + Vector3(0, 0, 3.0)
+	v.camera.snap_to_target()
+	await wait_process_frames(30)
+	assert_not_null(v.camera.focus_node)
+	assert_eq(v.camera.focus_node, v.camera._nearest_npc(), "průhled patří nejbližšímu NPC nebo cíli")
+	assert_gt(v.camera.focus_strength, 0.5)
+	# místo daleko od všech NPC a cílů interakce
+	var targets: Array = get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("interactable")
+	var lonely := Vector3.INF
+	for x in range(2, v.world.map_size.x - 2, 3):
+		for z in range(2, v.world.map_size.y - 2, 3):
+			var p := Vector3(x + 0.5, 0, z + 0.5)
+			if targets.all(func(t): return (t as Node3D).global_position.distance_to(p) > 9.0):
+				lonely = p
+				break
+		if lonely != Vector3.INF:
+			break
+	assert_ne(lonely, Vector3.INF)
+	v.player.global_position = lonely
+	v.camera.snap_to_target()
+	await wait_process_frames(40)
+	assert_lt(v.camera.focus_strength, 0.5, "daleko od NPC se druhý průhled vypne")

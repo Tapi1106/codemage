@@ -21,10 +21,15 @@ extends Node3D
 
 const GROUND := {
 	".": ["grass", "#6b7a34"], ",": ["grass", "#7d8a3c"], "*": ["grass", "#6b7a34"], "=": ["path", "#8f7352"],
-	"c": ["cobble", "#7c7468"], "s": ["plaza", "#7f7a92"], "_": ["sand", "#c9aa78"], "p": ["planks", "#9c6a46"],
+	"c": ["cobble", "#7c7468"], "s": ["plaza", "#7f7a92"], "_": ["sand", "#c9aa78"], "p": ["planks", "#8a6f57"],
 	"~": ["water", "#2f6fae"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
 }
 var ground_tint := Color.WHITE
+## D-181: barva světla kompilačního obelisku podle regionu (každý region má „svůj“ obelisk)
+var waystone_color := Color("#6fd0f0")
+const WAYSTONE_COLORS := {"memory_forge": "#ffa055", "swamp": "#9ff08a", "abyss": "#b48cff", "core": "#ff7ad9",
+	"mountains": "#e6f4ff", "forest": "#a8f0a0", "city": "#ffd98a", "citadel": "#ffe7b0", "tower": "#c9a8ff",
+	"headers_city": "#ffd98a", "council_hall": "#d8b0ff", "academy": "#8fd8ff", "compiler_gate": "#9fe8ff"}
 const OBJECTS := {
 	"H": "house_thatch", "J": "house_shingle", "V": "tavern", "F": "smithy", "O": "well", "M": "market_stall",
 	"|": "fence", "u": "barrel", "x": "crate", "C": "cart", "n": "bench", "l": "lantern_post", "y": "haystack",
@@ -116,6 +121,7 @@ var _collider_shapes: Dictionary = {}
 
 
 func load_file(path: String) -> void:
+	waystone_color = Color(WAYSTONE_COLORS.get(path.get_file().get_basename(), "#6fd0f0"))
 	load_text(FileAccess.get_file_as_string(path))
 
 
@@ -507,7 +513,7 @@ func _add_lights(kind: String, node: Node3D) -> void:
 		return
 	var sp: Array = spec[kind]
 	var l := OmniLight3D.new()
-	l.light_color = sp[0]
+	l.light_color = waystone_color if kind == "waystone" else sp[0]
 	l.light_energy = sp[1] * (torch_energy / 2.2 if kind != "smithy" else 1.0)
 	l.omni_range = sp[2]
 	l.position = sp[3]
@@ -533,11 +539,12 @@ func _torch() -> Node3D:
 	flame.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	flame.pixel_size = Visual.SPRITE_PIXEL * 1.5
 	flame.shaded = false
+	flame.modulate = Color(1.9, 1.5, 1.1)   # D-181: HDR jas – plamen jemně září (glow)
 	flame.position.y = 1.55
 	flame.play()
 	t.add_child(flame)
 	var light := OmniLight3D.new()
-	light.light_color = Color("#ffb14e")
+	light.light_color = Color("#ffc170")   # D-181: méně syté (dřív rudé pásy prken v bažině)
 	light.light_energy = torch_energy
 	light.omni_range = 5.0
 	light.omni_attenuation = 1.4

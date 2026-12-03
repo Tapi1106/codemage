@@ -5,36 +5,52 @@ const FOREST := ["village", "forest"]
 const ROCK := ["mountains", "citadel", "tower", "compiler_gate", "memory_forge"]
 const WET := ["swamp"]
 const CIVIC := ["city", "headers_city", "warehouses", "court", "tool_workshop", "academy"]
+## D-181: temné regiony – kraj mapy se propadá do tmy s krystaly.
+const DARK := ["abyss", "core", "council_hall"]
+## D-181: blízký pás (0–7 m) – drobné objekty hned za hranicí, aby za okrajem nebyla prázdná plocha.
+const NEAR_PROPS := {"forest": "bush", "rock": "rock", "wet": "bush", "civic": "bush", "dark": "crystal_1"}
 
 
 static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void:
-	if map not in FOREST + ROCK + WET + CIVIC:
+	if map not in FOREST + ROCK + WET + CIVIC + DARK:
 		return
 	var root := Node3D.new()
 	root.name = "DistantLandscape"
 	parent.add_child(root)
-	var meadow := fog.lerp(Color("#59634d"), 0.50)
+	# D-181: zem za okrajem má barvu terénu (ne mlhy) – mlha ji ztlumí do dálky sama.
+	var meadow := Color("#5d7a36").lerp(fog, 0.15)
 	var land := meadow
 	var model := "tree_1"
 	var distant_scale := 1.8
 	var terrain_height := 2.4
+	var family := "civic"
 	if map in FOREST:
 		model = "conifer_0"
 		distant_scale = 2.65
+		family = "forest"
 	elif map in ROCK:
-		land = fog.lerp(Color("#716b73"), 0.55)
+		land = Color("#7a7378").lerp(fog, 0.2)
 		model = "rock_big"
 		distant_scale = 5.2
 		terrain_height = 5.0
+		family = "rock"
 	elif map in WET:
-		land = fog.lerp(Color("#436d72"), 0.65)
+		land = Color("#3f5f45").lerp(fog, 0.2)
 		model = "autumn_tree_0"
 		distant_scale = 1.65
 		terrain_height = 0.55
+		family = "wet"
+	elif map in DARK:
+		land = Color("#1c1a2c").lerp(fog, 0.3)
+		model = "crystal_0"
+		distant_scale = 3.2
+		terrain_height = -3.5
+		family = "dark"
 	var extent := Vector2(size)
 	var ground := SurfaceTool.new()
 	ground.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var transforms: Array[Transform3D] = []
+	var near: Array[Transform3D] = []
 	var rnd := RandomNumberGenerator.new()
 	rnd.seed = 702 + map.hash()
 	var corners := [Vector2.ZERO, Vector2(extent.x, 0), extent, Vector2(0, extent.y)]
@@ -52,28 +68,44 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 				var q := p + out * spread
 				# Extend the strips at corners as well, so they meet behind the foreground.
 				q += (b - a).normalized() * (float(i) / count * 2.0 - 1.0) * spread
-				var y := -1.6 if ring == 0 else -2.0 + rnd.randf_range(-0.55, terrain_height) * (1.0 if ring == 1 else 1.4)
+				# D-181: první pás navazuje skoro v úrovni hrací plochy (dřív propad 1,6 m = „prázdno“),
+				# temné regiony se naopak propadají do hlubiny.
+				var rim := -2.6 if family == "dark" else -0.25
+				var base := -4.0 if family == "dark" else -0.8
+				var y := rim if ring == 0 else base + rnd.randf_range(-0.55, terrain_height) * (1.0 if ring == 1 else 1.4)
 				band.append(Vector3(q.x, y, q.y))
 			if i > 0:
 				for ring in 2:
-					var hue := land.darkened(rnd.randf_range(0.0, 0.16)).srgb_to_linear()
+					var hue := land.darkened(rnd.randf_range(0.0, 0.16) + 0.12 * ring).srgb_to_linear()
 					ground.set_color(hue)
-					for vertex in [prev[ring], band[ring], band[ring + 1], prev[ring], band[ring + 1], prev[ring + 1]]:
+					# obě strany: generate_normals() pak dá viditelné straně normálu vzhůru (toon stínování)
+					for vertex in [prev[ring], band[ring], band[ring + 1], prev[ring], band[ring + 1], prev[ring + 1],
+							prev[ring], band[ring + 1], band[ring], prev[ring], prev[ring + 1], band[ring + 1]]:
 						ground.add_vertex(vertex)
 				if i < count and (Settings.graphics_quality != Settings.Graphics.PERFORMANCE or i % 2 == 0):
 					var scale := distant_scale * rnd.randf_range(0.72, 1.35)
 					var origin := band[1].lerp(band[2], rnd.randf_range(0.05, 0.78))
 					transforms.append(Transform3D(Basis(Vector3.UP, rnd.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale), origin))
+					for k in 2:
+						var t := rnd.randf_range(0.15, 0.85)
+						var spot := prev[0].lerp(band[0], rnd.randf()).lerp(prev[1].lerp(band[1], rnd.randf()), t)
+						var prop_size := rnd.randf_range(0.8, 1.6) * (1.6 if family == "dark" else 1.0)
+						near.append(Transform3D(Basis(Vector3.UP, rnd.randf_range(0.0, TAU)).scaled(Vector3.ONE * prop_size), spot))
 			prev = band
 	var land_mesh := MeshInstance3D.new()
+	ground.generate_normals()
 	land_mesh.mesh = ground.commit()
 	land_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var material := StandardMaterial3D.new()
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	land_mesh.material_override = material
+	# D-181: stínovaný toon materiál se zrnitostí jako hratelná zem (dřív plochá neosvětlená barva)
+	land_mesh.material_override = Visual.world_material(0, 0.34)
 	root.add_child(land_mesh)
+	_scatter(root, model, transforms)
+	_scatter(root, NEAR_PROPS[family], near)
+
+
+static func _scatter(root: Node3D, model: String, transforms: Array[Transform3D]) -> void:
+	if transforms.is_empty():
+		return
 	var prototype := Visual.model(model, false)
 	for part in prototype.find_children("*", "MeshInstance3D", true, false):
 		var batch := MultiMesh.new()

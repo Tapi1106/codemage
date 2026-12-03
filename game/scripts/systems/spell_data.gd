@@ -49,7 +49,12 @@ func analyze(caster: Node3D = null) -> Dictionary:
 	if r.ok:
 		var stats: Dictionary = r.stats
 		var t := SpellRules.classify(stats, GameState.language_phase, GameState.flags)
-		analysis.merge({"type": t, "stats": stats, "mult": SpellRules.multiplier(t), "actions": stats.actions,
+		var element := -1   # D-181: element první střely (ikona ve slotu HUDu)
+		for action in host.actions:
+			if action.type in ["shoot", "familiar_shoot"] and not action.args.is_empty():
+				element = int(action.args[0])
+				break
+		analysis.merge({"element": element, "type": t, "stats": stats, "mult": SpellRules.multiplier(t), "actions": stats.actions,
 			"cooldown": SpellRules.cooldown(t, host.timeline_length(), r.steps), "timeline": host.timeline_length(),
 			"mana": SpellRules.mana_cost(host.actions, r.steps), "invalid": SpellRules.validate(t, stats)}, true)
 	return analysis

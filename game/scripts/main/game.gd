@@ -98,7 +98,7 @@ func _ready() -> void:
 	world.name = "Grid"
 	if map_path.get_file() in ["compiler_gate.txt", "memory_forge.txt"]:
 		world.ground_tint = Color("#b5a69c")
-	world.torch_energy = torch_energy if torch_energy > 0.0 else (0.9 if sun_energy >= 0.8 else 2.6)
+	world.torch_energy = torch_energy if torch_energy > 0.0 else (0.9 if sun_energy >= 0.8 else 1.7)
 	var village_before_trial := map_path == "res://data/maps/village.txt" and not Quests.check("quest_done:r1_boss")
 	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
 	root3d.add_child(world)
@@ -113,6 +113,10 @@ func _ready() -> void:
 	player.position = world.safe_spawn(requested) + Vector3(0, 0.05, 0)
 	_entry_spawn = player.position
 	root3d.add_child(player)
+	# D-181: atmosféra regionu (světlušky, popel, prach…) kolem hráče
+	var ambient := AmbientParticles.create(map_path.get_file().get_basename(), player)
+	if ambient:
+		root3d.add_child(ambient)
 	if not GameState.pending_stats.is_empty():
 		player.hp = clampi(int(GameState.pending_stats.hp), 1, player.max_hp)
 		player.mana = GameState.pending_stats.mana
@@ -861,24 +865,30 @@ func spawn_enemy(kind: String, pos: Vector3, variant := "") -> Enemy:
 
 func _build_environment(parent: Node3D) -> void:
 	var env := Environment.new()
+	var grade := LightGrade.new(ambient_color, sun_color, fog_color)
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = fog_color
+	env.background_color = grade.fog
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = ambient_color
+	env.ambient_light_color = grade.ambient
 	env.ambient_light_energy = ambient_energy
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 0.92
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_light_color = fog_color
+	env.fog_light_color = grade.fog
+	# D-181: přízemní mlha v bažině a propasti (výšková mlha jen u země)
+	if map_path.get_file().get_basename() in ["swamp", "abyss", "boss_r5", "boss_r6"]:
+		env.fog_height = 0.6
+		env.fog_height_density = 0.35
 	env.fog_density = fog_density
 	env.fog_sky_affect = 1.0
-	env.glow_intensity = 0.2
-	env.glow_bloom = 0.0
-	env.glow_hdr_threshold = 1.6
+	env.glow_intensity = 0.45
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.0
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.15
-	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 1.05
+	env.adjustment_contrast = 1.10
 	var we := WorldEnvironment.new()
 	we.environment = env
 	parent.add_child(we)
@@ -886,7 +896,7 @@ func _build_environment(parent: Node3D) -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = sun_angle
-	sun.light_color = sun_color
+	sun.light_color = grade.sun
 	sun.light_energy = sun_energy
 	sun.shadow_opacity = 0.85
 	sun.shadow_blur = 1.5
@@ -901,4 +911,4 @@ func _build_environment(parent: Node3D) -> void:
 
 func _apply_graphics() -> void:
 	_sun.shadow_enabled = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
-	_environment.glow_enabled = Settings.graphics_quality == Settings.Graphics.HIGH
+	_environment.glow_enabled = Settings.graphics_quality > Settings.Graphics.PERFORMANCE

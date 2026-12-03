@@ -139,7 +139,16 @@ func test_forest_scenery_does_not_add_collision() -> void:
 	assert_not_null(scenery)
 	if scenery:
 		assert_eq(scenery.find_children("*", "CollisionObject3D", true, false).size(), 0)
-		assert_eq(scenery.find_children("*", "MultiMeshInstance3D", true, false).size(), 1)
+		# vzdálené jehličnany + blízký pás keřů (D-181)
+		assert_gt(scenery.find_children("*", "MultiMeshInstance3D", true, false).size(), 1)
+
+func test_dark_regions_get_an_edge_backdrop_too() -> void:
+	var stage := Node3D.new()
+	add_child_autofree(stage)
+	var backdrop = preload("res://scripts/world/region_backdrop.gd")
+	for map in ["abyss", "core", "council_hall"]:
+		backdrop.add(stage, Vector2i(64, 64), map, Color("#101020"))
+	assert_eq(stage.get_child_count(), 3, "D-181: i temné regiony mají kraj (krystaly)")
 
 
 func test_village_wilderness_has_only_weak_enemies() -> void:

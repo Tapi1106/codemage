@@ -13,6 +13,13 @@ var _mana_label: Label
 var _level_label: Label
 var _portrait_texture: AtlasTexture
 var _slots: Array = []
+var _hp_ghost: ProgressBar
+var _hint_age := 0.0
+var _fit_hint: Callable
+## D-181: element (pořadí enumu Element) → ikona v atlasu element_icons
+const ELEMENT_ICON := [11, 1, 2, 3, 4, 7, 8, 9, 10]
+const ICON_EMPTY := 0
+const ICON_LOCKED := 12
 var _hint: Label
 var _combat_tip := ""
 var _log: RichTextLabel
@@ -45,8 +52,13 @@ func _ready() -> void:
 	frame.size = Vector2(128, 128)
 	portrait_box.add_child(frame)
 	portrait_box.add_child(face)   # obličej až nad tmavým středem rámečku
+	# D-181: „stín“ ztraceného zdraví – světlý pruh, který po zásahu pomalu dojede za skutečným HP
+	_hp_ghost = _make_bar(Color("#f3d2b0"), Vector2(290, 34))
+	_hp_ghost.position = Vector2(132, 26)
+	portrait_box.add_child(_hp_ghost)
 	_hp_bar = _make_bar(UiTheme.HP, Vector2(290, 34))
 	_hp_bar.position = Vector2(132, 26)
+	_hp_bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
 	portrait_box.add_child(_hp_bar)
 	_mana_bar = _make_bar(UiTheme.MANA, Vector2(250, 28))
 	_mana_bar.position = Vector2(132, 66)
@@ -90,6 +102,7 @@ func _ready() -> void:
 		v.add_theme_constant_override("separation", 2)
 		var head := HBoxContainer.new()
 		var icon := TextureRect.new()
+		icon.name = "ElementIcon"
 		var ia := AtlasTexture.new()
 		ia.atlas = UiTheme.ui_texture("element_icons", 2)
 		ia.region = Rect2(32, 0, 32, 32)
@@ -105,8 +118,21 @@ func _ready() -> void:
 		v.add_child(head)
 		v.add_child(title)
 		p.add_child(v)
+		# D-181: cooldown jako tmavá clona, která se stahuje odspodu nahoru
+		var shade := ProgressBar.new()
+		shade.name = "Cooldown"
+		shade.show_percentage = false
+		shade.fill_mode = ProgressBar.FILL_BOTTOM_TO_TOP
+		shade.max_value = 1.0
+		shade.value = 0.0
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+		var shade_fill := StyleBoxFlat.new()
+		shade_fill.bg_color = Color(0.02, 0.02, 0.06, 0.62)
+		shade.add_theme_stylebox_override("fill", shade_fill)
+		p.add_child(shade)
 		slot_row.add_child(p)
-		_slots.append({"panel": p, "title": title, "key": key})
+		_slots.append({"panel": p, "title": title, "key": key, "icon": ia, "shade": shade, "cd_max": 0.0})
 
 	var fit_bottom := func():
 		var slot_width := maxf(slot_row.get_combined_minimum_size().x, 840.0)
@@ -131,6 +157,15 @@ func _ready() -> void:
 	add_child(_log)
 
 	_hint = Label.new()
+	# D-181: tmavý poloprůhledný podklad – nápověda je čitelná i na světlé zemi (Hory, Město)
+	var hint_bg := StyleBoxFlat.new()
+	hint_bg.bg_color = Color(0.05, 0.04, 0.08, 0.55)
+	hint_bg.set_corner_radius_all(4)
+	hint_bg.content_margin_left = 10
+	hint_bg.content_margin_right = 10
+	hint_bg.content_margin_top = 3
+	hint_bg.content_margin_bottom = 3
+	_hint.add_theme_stylebox_override("normal", hint_bg)
 	_hint.add_theme_color_override("font_color", UiTheme.TEXT)
 	_hint.add_theme_color_override("font_outline_color", Color("#161720"))
 	_hint.add_theme_constant_override("outline_size", 5)
@@ -140,12 +175,18 @@ func _ready() -> void:
 	Controls.keyboard_changed.connect(_refresh_shortcuts)
 	var fit_hint := func():
 		var width := clampf(get_viewport_rect().size.x - 28.0, 1.0, 900.0 if map_available else 1040.0)
+		# D-181: podklad jen tak široký jako text (ne pruh přes půl obrazovky)
+		var font := _hint.get_theme_font("font")
+		if font:
+			var text_width := font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _hint.get_theme_font_size("font_size")).x + 24.0
+			width = minf(width, text_width)
 		var top := 108.0 if map_available else 52.0
 		if not map_available:
 			top = clampf(get_viewport_rect().size.y * 0.075, 12.0, 52.0)
 			_hint.add_theme_font_size_override("font_size", clampi(roundi(width / 34.0), 12, 24))
 		place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, top), Vector2(width, 26))
 	resized.connect(fit_hint)
+	_fit_hint = fit_hint
 	fit_hint.call()
 	_hint.minimum_size_changed.connect(func(): _hint.size.y = _hint.get_minimum_size().y)
 	_refresh_shortcuts()
@@ -159,6 +200,8 @@ func _show_level(level: int) -> void:
 
 func _refresh_shortcuts() -> void:
 	_hint.text = _keyboard_hint() if _combat_tip.is_empty() else _combat_tip
+	if _fit_hint.is_valid():
+		_fit_hint.call()
 	for i in _slots.size():
 		_slots[i].key.text = " " + Controls.key_caption("cast_%d" % (i + 1))
 
@@ -238,19 +281,43 @@ func _refresh_slots() -> void:
 		var types := SpellRules.slot_types(GameState.wand_tier)
 		var tname := SpellRules.type_name(types[i]) if i < types.size() else ""
 		_slots[i].title.text = "zamčeno" if locked else (s.name if not s.is_empty() else "—")
+		_slots[i].icon.region = Rect2(slot_icon(s, locked) * 32, 0, 32, 32)
+		_slots[i].panel.self_modulate = Color(0.6, 0.6, 0.66) if locked else Color.WHITE
 		_slots[i].key.text = " %d  %s" % [i + 1, tname] if not locked else " %d" % (i + 1)
 		var color := UiTheme.DIM if locked or s.is_empty() else (UiTheme.TEXT if s.ok else UiTheme.ERROR)
 		_slots[i].title.add_theme_color_override("font_color", color)
 
 
-func _process(_delta: float) -> void:
+## Index ikony ve slotu: zámek, prázdný slot, nebo element první střely kouzla.
+static func slot_icon(s: SpellData, locked: bool) -> int:
+	if locked:
+		return ICON_LOCKED
+	if s == null or s.is_empty():
+		return ICON_EMPTY
+	var element := int(s.analysis.get("element", -1))
+	return ELEMENT_ICON[element] if element >= 0 and element < ELEMENT_ICON.size() else ICON_EMPTY
+
+
+func _process(delta: float) -> void:
 	if not player:
 		return
 	_mana_bar.value = player.mana
 	_mana_label.text = "%d/%d" % [int(player.mana), player.max_mana]
+	if _hp_ghost.value < _hp_bar.value or _hp_ghost.max_value != _hp_bar.max_value:
+		_hp_ghost.max_value = _hp_bar.max_value
+		_hp_ghost.value = _hp_bar.value
+	elif _hp_ghost.value > _hp_bar.value:
+		_hp_ghost.value = move_toward(_hp_ghost.value, _hp_bar.value, maxf(4.0, _hp_bar.max_value * 0.35) * delta)
 	for i in _slots.size():
 		var cd: float = player.caster.cooldowns[i]
-		_slots[i].panel.modulate = Color(1, 1, 1, 0.45 if cd > 0.0 else 1.0)
+		var slot: Dictionary = _slots[i]
+		if cd > slot.cd_max or cd <= 0.0:
+			slot.cd_max = cd
+		slot.shade.value = cd / slot.cd_max if slot.cd_max > 0.0 else 0.0
+		slot.panel.modulate = Color(1, 1, 1, 0.8 if cd > 0.0 else 1.0)
+	# nápověda: po minutě hraní ustoupí do pozadí (zůstane čitelná, ale neruší); bojová rada svítí naplno
+	_hint_age += delta
+	_hint.modulate.a = 1.0 if not _combat_tip.is_empty() or _hint_age < 60.0 else 0.55
 
 
 func log_message(text: String, kind := "info") -> void:

@@ -200,6 +200,9 @@ static func bar_fill(color: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
 	s.anti_aliasing = false
+	# D-181: jednoduchý reliéf – světlejší horní hrana (lišta nevypadá jako holý obdélník)
+	s.border_width_top = 3
+	s.border_color = color.lightened(0.28)
 	s.expand_margin_top = -6
 	s.expand_margin_bottom = -6
 	s.expand_margin_left = -6

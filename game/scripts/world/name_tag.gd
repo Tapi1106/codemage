@@ -1,0 +1,99 @@
+class_name NameTag
+extends Label3D
+## D-181: jmenovka nad NPC. Menší než dřív, s tmavým obrysem, a ukáže se jen v blízkosti hráče
+## (dřív se obří jména překrývala přes celou obrazovku). Nad NPC s úkolem svítí „!“ (nabídka)
+## nebo „?“ (odevzdání) – ty jsou vidět i z dálky, aby hráč věděl, kam jít.
+
+const NEAR := 6.5          ## do této vzdálenosti je jméno plně vidět
+const FAR := 9.5           ## od této vzdálenosti je jméno skryté
+const MARK_GOLD := Color("#ffd34d")
+const MARK_BLUE := Color("#8fd8ff")
+
+var npc_type := ""
+var marker: Label3D
+var mark := ""
+var _check := 0.0
+var _time := 0.0
+
+
+func _init() -> void:
+	name = "NameLabel"
+	billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	no_depth_test = true
+	fixed_size = false
+	pixel_size = 0.0045
+	font_size = 36
+	outline_size = 12
+	modulate = Color("#ffe8a8")
+	outline_modulate = Color(0.06, 0.04, 0.03, 0.95)
+	position = Vector3(0, 2.3, 0)
+
+
+func _ready() -> void:
+	marker = Label3D.new()
+	marker.name = "QuestMark"
+	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	marker.no_depth_test = true
+	marker.pixel_size = 0.009
+	marker.font_size = 48
+	marker.outline_size = 14
+	marker.outline_modulate = Color(0.12, 0.06, 0.0, 1.0)
+	marker.position = Vector3(0, 0.42, 0)
+	marker.visible = false
+	add_child(marker)
+	if not Quests.quest_changed.is_connected(_on_quest_changed):
+		Quests.quest_changed.connect(_on_quest_changed)
+	refresh_mark()
+
+
+func _on_quest_changed(_id: String, _state: String) -> void:
+	refresh_mark()
+
+
+## Znak nad hlavou podle stavu questů (statické, testovatelné bez scény).
+static func mark_for(npc: String) -> String:
+	if npc == "":
+		return ""
+	for id in Quests.order:
+		var q: Dictionary = Quests.defs[id]
+		if q.get("giver", "") == npc and Quests.state(id) == "ready":
+			return "?"
+	var node := Quests.pick_node(npc)
+	var node_id := str(node.get("id", ""))
+	if node_id.begins_with("ready_"):
+		return "?"
+	if node_id.begins_with("offer_"):
+		return "!"
+	for choice in node.get("choices", []):
+		if "start_quest:" in str(choice.get("action", "")):
+			return "!"
+	return ""
+
+
+func refresh_mark() -> void:
+	if marker == null:
+		return
+	mark = mark_for(npc_type)
+	marker.text = mark
+	marker.modulate = MARK_GOLD if mark == "!" else MARK_BLUE
+	marker.visible = mark != ""
+
+
+## 0..1 – jak moc je jméno vidět ve vzdálenosti d od hráče.
+static func fade_for(d: float) -> float:
+	return clampf((FAR - d) / (FAR - NEAR), 0.0, 1.0)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_check -= delta
+	if _check <= 0.0:
+		_check = 0.25
+		var player := get_tree().get_first_node_in_group("player") as Node3D
+		var alpha := 1.0
+		if player:
+			alpha = fade_for(player.global_position.distance_to(global_position))
+		modulate.a = alpha
+		outline_modulate.a = 0.95 * alpha
+	if marker and marker.visible:
+		marker.position.y = 0.42 + sin(_time * 3.0) * 0.06

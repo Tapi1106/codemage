@@ -17,6 +17,9 @@ uniform vec3 shadow_tint : source_color = vec3(0.55, 0.45, 0.75);
 // BLÍŽ ke kameře než hráč a nad terénem; postav (sprity) se netýká – mají vlastní materiál.
 global uniform vec2 player_screen;      // střed hráče v UV obrazovky (0..1)
 global uniform float player_depth;      // vzdálenost hráče od kamery podél osy pohledu
+global uniform vec2 focus_screen;       // D-181: druhý průhled – NPC / cíl, ke kterému hráč míří
+global uniform float focus_depth;
+global uniform float focus_strength;    // 0 = vypnuto, 1 = plně
 uniform bool occlusion_fade = true;
 uniform float occlusion_radius = 0.14;  // podíl výšky obrazovky
 
@@ -28,6 +31,21 @@ void vertex() {
 	prop_pos = VERTEX;
 	prop_normal = NORMAL;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+float bayer4(ivec2 p) {
+	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(m[p.y * 4 + p.x]) + 0.5) / 16.0;
+}
+
+// 0 = kreslit, 1 = úplně vyříznout; mezi tím plynulý okraj (ditherovaný).
+float see_through(vec2 uv, float depth, vec2 center, float center_depth, float radius, vec2 vp, float margin) {
+	if (depth >= center_depth - margin) {
+		return 0.0;
+	}
+	vec2 d = uv - center;
+	d.x *= vp.x / vp.y;
+	return 1.0 - smoothstep(radius * 0.55, radius, length(d));
 }
 
 // The atlas contributes luminance only, preserving the model's vertex colors.
@@ -74,7 +92,7 @@ float prop_detail(vec3 color) {
 	} else if (prop_surface == 4) {
 		tile = timber ? vec2(0, 4) : vec2(1, 4); // bark or foliage
 		scale = 1.8;
-		strength = 0.36;
+		strength = 0.5;   // D-181: výraznější listí a kůra (ladí s pixelovými postavami)
 	} else if (prop_surface == 5) {
 		if (!timber) {
 			vec2 thread = uv * 24.0;
@@ -92,24 +110,23 @@ float prop_detail(vec3 color) {
 		strength = prop_surface == 6 ? 0.22 : 0.32;
 	}
 	vec2 footprint = fwidth(uv * scale);
-	float visible_detail = 1.0 - smoothstep(0.045, 0.18, max(footprint.x, footprint.y));
+	float visible_detail = 1.0 - smoothstep(0.07, 0.3, max(footprint.x, footprint.y));   // D-181: detail vydrží i zdálky
 	return 1.0 + (atlas_detail(uv * scale, tile) - 0.43) * strength * visible_detail;
 }
 
 void fragment() {
 	// stínový průchod směrového světla má ortogonální projekci – tam neřezat (jinak „děravé“ stíny)
 	bool shadow_pass = PROJECTION_MATRIX[3][3] > 0.5;
-	if (occlusion_fade && !shadow_pass && world_pos.y > 0.15 && -VERTEX.z < player_depth - 0.6) {
-		vec2 d = SCREEN_UV - player_screen;
-		d.x *= VIEWPORT_SIZE.x / VIEWPORT_SIZE.y;
-		float r = length(d);
-		if (r < occlusion_radius * 0.75) {
+	if (occlusion_fade && !shadow_pass && world_pos.y > 0.15) {
+		float cut = see_through(SCREEN_UV, -VERTEX.z, player_screen, player_depth, occlusion_radius, VIEWPORT_SIZE, 0.6);
+		if (focus_strength > 0.0) {
+			cut = max(cut, focus_strength * see_through(SCREEN_UV, -VERTEX.z, focus_screen, focus_depth,
+				occlusion_radius * 0.8, VIEWPORT_SIZE, 1.4));
+		}
+		// D-181: plynulý přechod Bayerovým ditherem 4×4 místo tvrdé šachovnice
+		ivec2 fc = ivec2(FRAGCOORD.xy) % 4;
+		if (cut > bayer4(fc)) {
 			discard;
-		} else if (r < occlusion_radius) {
-			ivec2 fc = ivec2(FRAGCOORD.xy) / 2;
-			if ((fc.x + fc.y) % 2 == 0) {
-				discard;
-			}
 		}
 	}
 	vec3 base = COLOR.rgb * tint.rgb;
@@ -122,6 +139,11 @@ void fragment() {
 	}
 	float n = texture(noise, wp * noise_scale / 32.0).r - 0.5;
 	base *= 1.0 + n * noise_strength * 2.0;
+	if (prop_surface == 0 && abs(NORMAL.y) > 0.5) {
+		// D-181: velké skvrny světlejší/tmavší země, aby plocha dlaždic nebyla jednolitá
+		float macro = texture(noise, world_pos.xz / 96.0).r + texture(noise, world_pos.xz / 41.0 + vec2(0.37, 0.11)).r - 1.0;
+		base *= 1.0 + macro * 0.16;
+	}
 	if (pattern == 1) {
 		vec2 f = fract(world_pos.xz * 1.0);
 		float l = step(f.x, 0.04) + step(f.y, 0.04);

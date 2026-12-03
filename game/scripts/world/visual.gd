@@ -40,7 +40,7 @@ static func blob_shadow(radius := 0.45) -> Sprite3D:
 	shadow.axis = Vector3.AXIS_Y
 	shadow.position.y = 0.02
 	shadow.shaded = false
-	shadow.modulate = Color(1, 1, 1, 0.75)
+	shadow.modulate = Color(1, 1, 1, 0.92)   # D-181: výraznější i na světlé zemi
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return shadow
 
@@ -59,20 +59,15 @@ static func world_material(pattern := 0, noise_strength := 0.10, line := Color(0
 	return m
 
 
-## Logika průhledu (stejná jako v toon_world.gdshader) – pro testy a ladění.
-## Vrací 0 = kreslit, 0.5 = okraj (dithering), 1 = vyříznout.
+## Logika průhledu (stejná jako see_through() v toon_world.gdshader) – pro testy a ladění.
+## Vrací 0 = kreslit, 1 = vyříznout, mezi tím plynulý (ditherovaný) okraj – D-181.
 static func occlusion_cut(frag_uv: Vector2, frag_depth: float, frag_height: float, player_uv: Vector2,
 		player_depth: float, aspect: float, radius := OCCLUSION_RADIUS) -> float:
 	if frag_height <= 0.15 or frag_depth >= player_depth - 0.6:
 		return 0.0
 	var d := frag_uv - player_uv
 	d.x *= aspect
-	var r := d.length()
-	if r < radius * 0.75:
-		return 1.0
-	if r < radius:
-		return 0.5
-	return 0.0
+	return 1.0 - smoothstep(radius * 0.55, radius, d.length())
 
 
 ## Povrch se sdílí mezi všemi instancemi stejného druhu, včetně MultiMesh.
