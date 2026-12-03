@@ -41,7 +41,7 @@ class Mesh:
         self.tri(a, b, c, color)
         self.tri(a, c, d, color)
 
-    def box(self, cx, y0, cz, sx, sy, sz, color, top=None, shade=0.82) -> "Mesh":
+    def box(self, cx, y0, cz, sx, sy, sz, color, top=None, shade=0.82, bottom=False) -> "Mesh":
         x0, x1 = cx - sx / 2, cx + sx / 2
         z0, z1 = cz - sz / 2, cz + sz / 2
         y1 = y0 + sy
@@ -52,6 +52,8 @@ class Mesh:
         self.quad((x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0), side)       # zadní
         self.quad((x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1), side)       # +x
         self.quad((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0), color)      # -x
+        if bottom:
+            self.quad((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), side)
         return self
 
     def cylinder(self, cx, y0, cz, r, h, color, sides=6, r_top=None, top=None) -> "Mesh":
@@ -319,25 +321,43 @@ def house(seed: int) -> Mesh:
     return m
 
 
-def chest(kind: str, open_: bool = False) -> Mesh:
-    """Truhla: dřevěná / železná / zlatá / prokletá / bossova (D-024)."""
+CHEST_HINGE = (0, 0.43, -0.31)
+CHEST_OPEN_ANGLE = -105
+
+
+def chest_parts(kind: str) -> tuple[Mesh, Mesh]:
     body = {"wood": "#9c6a46", "iron": "#5d5d6e", "gold": "#e8b23a", "cursed": "#3b1f4f", "boss": "#b8462e"}[kind]
     band = {"wood": "#5e3b27", "iron": "#2a2a36", "gold": "#b07a1c", "cursed": "#a95bd1", "boss": "#e8b23a"}[kind]
-    m = Mesh()
-    m.box(0, 0, 0, 0.9, 0.45, 0.6, hexc(body), top=hexc(body, 1.1))
-    for x in (-0.3, 0.3):
-        m.box(x, 0, 0, 0.08, 0.47, 0.62, hexc(band))
+    body, band = hexc(body), hexc(band)
+    dark = tuple(channel * 0.52 for channel in body)
+    trim = tuple(min(1.0, channel * 1.27) for channel in band)
+    lock = hexc("#e590e6" if kind == "cursed" else "#ffd15c")
+    base = Mesh()
+    base.box(0, 0.035, 0, 0.94, 0.085, 0.64, band, bottom=True)
+    base.box(0, 0.12, 0, 0.76, 0.026, 0.44, dark, bottom=True)
+    for z in (-0.27, 0.27):
+        base.box(0, 0.12, z, 0.94, 0.31, 0.10, body, bottom=True)
+        base.box(0, 0.39, z, 0.96, 0.04, 0.106, band)
+    for x in (-0.42, 0.42):
+        base.box(x, 0.12, 0, 0.10, 0.31, 0.44, body, bottom=True)
+        base.box(x, 0.39, 0, 0.117, 0.04, 0.44, band)
+        for z in (-0.25, 0.25):
+            base.box(x * 0.93, 0, z, 0.12, 0.065, 0.13, band)
+    for x in (-0.31, 0.31):
+        for z in (-0.32, 0.32):
+            base.box(x, 0.10, z, 0.075, 0.285, 0.024, band, bottom=True)
+        base.box(x, 0.19, 0.337, 0.035, 0.034, 0.012, trim)
+    base.box(0, 0.245, 0.332, 0.144, 0.13, 0.043, lock, bottom=True)
+    base.box(0, 0.279, 0.357, 0.027, 0.048, 0.01, dark)
     lid = Mesh()
-    lid.box(0, 0, 0, 0.92, 0.22, 0.62, hexc(body, 1.08), top=hexc(body, 1.2))
-    for x in (-0.3, 0.3):
-        lid.box(x, 0, 0, 0.08, 0.24, 0.64, hexc(band))
-    if open_:
-        m.merge(lid, offset=(0, 0.45, -0.31), rot_x=-70)
-        m.box(0, 0.3, 0, 0.7, 0.12, 0.4, hexc("#ffd15c"))
-    else:
-        m.merge(lid, offset=(0, 0.45, 0))
-        m.box(0, 0.3, 0.31, 0.12, 0.16, 0.04, hexc("#ffd15c" if kind != "cursed" else "#e590e6"))
-    return m
+    lid.box(0, 0, 0.31, 0.96, 0.14, 0.66, body, bottom=True)
+    lid.box(0, 0.14, 0.31, 0.88, 0.06, 0.51, body, top=tuple(min(1.0, c * 1.15) for c in body), bottom=True)
+    for x in (-0.31, 0.31):
+        lid.box(x, -0.009, 0.31, 0.075, 0.165, 0.68, band, bottom=True)
+        lid.box(x, 0.196, 0.31, 0.075, 0.023, 0.52, trim, bottom=True)
+        lid.box(x, -0.02, 0.027, 0.13, 0.064, 0.092, band, bottom=True)
+    lid.box(0, 0.006, 0.646, 0.092, 0.082, 0.024, lock, bottom=True)
+    return base, lid
 
 
 # ================================================================ středověk (D-022)
@@ -774,8 +794,10 @@ def build_all() -> list[str]:
         "notice_board": notice_board(),
     })
     for k in ("wood", "iron", "gold", "cursed", "boss"):
-        models[f"chest_{k}"] = chest(k)
-        models[f"chest_{k}_open"] = chest(k, True)
+        base, lid = chest_parts(k)
+        models[f"chest_{k}"] = base
+        models[f"chest_{k}_lid"] = lid
+        models[f"chest_{k}_open"] = Mesh().merge(base).merge(lid, offset=CHEST_HINGE, rot_x=CHEST_OPEN_ANGLE)
     for i in range(3):
         models[f"market_stall_{i}"] = market_stall(50 + i)
         models[f"conifer_{i}"] = conifer(60 + i)

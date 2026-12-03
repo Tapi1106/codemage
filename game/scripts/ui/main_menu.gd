@@ -45,9 +45,11 @@ func _ready() -> void:
 	_button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
 	var cont := _button(col, "Pokračovat" if Loc.language == "cs" else "Continue", func(): GameState.load_game(0))
 	cont.disabled = not GameState.has_save(0)
+	_add_save_status(col, 0)
 	for slot in [1, 2, 3]:
 		var b := _button(col, "%s %d" % [Loc.t("ui.load"), slot], func(): GameState.load_game(slot))
 		b.disabled = not GameState.has_save(slot)
+		_add_save_status(col, slot)
 	_button(col, Loc.t("ui.settings"), func():
 		if is_instance_valid(_skip):
 			_skip.hide()
@@ -77,6 +79,13 @@ func _ready() -> void:
 	resized.connect(fit_panel)
 	fit_panel.call()
 	Audio.play_music("village")
+
+
+func _add_save_status(parent: Control, slot: int) -> void:
+	var caption := Label.new()
+	caption.text = GameState.save_slot_status(slot)
+	caption.add_theme_font_size_override("font_size", 22)
+	parent.add_child(caption)
 
 
 ## „Už znám základy“ (DESIGN_ONBOARDING §3): 3 otázky; kdo projde, začne rovnou ve vesnici.

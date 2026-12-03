@@ -124,6 +124,9 @@ func _ready() -> void:
 		root3d.add_child(npc)
 	for c in world.chests:
 		spawn_chest(c.kind, c.pos, c.get("objective", ""))
+	var chest_rewards: Dictionary = GameState.pending_chest_loot.get(GameState.region_scene, {})
+	for id in chest_rewards:
+		LootPickup.spawn_chest_reward(root3d, player, id, chest_rewards[id])
 	for it in world.interactables:
 		if it.kind == "workshop_golem":
 			var construct := WorkshopGolem.new()

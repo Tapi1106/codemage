@@ -946,3 +946,6 @@ Vydání patří do stejného soukromého repozitáře jako zdroj. Spouštěč v
 
 ## D-146 – Vesnice před zkouškou a divočina po ní
 Stav úkolu Strážce Typů vybírá podobu téže scény. Zápis uložené pozice zůstává stejný. Lesní portál je na východě a jižní a východní brány vedou pěšky ven. U bossovy truhly jiskry animuje tween, který pokračuje i při pauze.
+
+## D-147 – Víko truhly, kořist na zemi a údaje slotu
+Víko má uzavřenou geometrii a vlastní pant. Předměty mají identifikátor ve stavu uložené hry a zpráva o získání přijde až po sebrání. Sloty zobrazují čas z uložené hry a u starých souborů používají čas jejich poslední úpravy.

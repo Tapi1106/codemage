@@ -6,6 +6,9 @@ extends Node3D
 signal opened(chest: Chest, item: ItemData)
 
 const CampEscort = preload("res://scripts/world/camp_escort.gd")
+const LootPickup = preload("res://scripts/world/loot_pickup.gd")
+const HINGE := Vector3(0, 0.43, -0.31)
+const OPEN_ANGLE := -105.0
 
 const LOCKS := {
 	"iron": {"entry": "unlock", "phase": 1,
@@ -37,15 +40,17 @@ var _escort: Node3D
 var _prisoner: Node3D
 var _model: Node3D
 var _guarded_key := ""
+var _open_key := ""
 
 
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("chests")
-	if kind == "guarded":
-		_guarded_key = "guarded_chest:%s:%d:%d" % [GameState.region_scene, floori(position.x), floori(position.z)]
-		is_open = _guarded_key in GameState.flags
-	_model = Visual.model("chest_" + _model_kind() + ("_open" if is_open else ""))
+	var location := "%s:%d:%d" % [GameState.region_scene, floori(position.x), floori(position.z)]
+	_guarded_key = "guarded_chest:" + location if kind == "guarded" else ""
+	_open_key = _guarded_key if kind == "guarded" else "open_chest:%s:%s" % [kind, location]
+	is_open = _open_key in GameState.flags
+	_model = make_model(_model_kind(), is_open)
 	add_child(_model)
 	if not objective.is_empty() and not is_open:
 		_camp_marker = Label3D.new()
@@ -79,6 +84,18 @@ func prompt() -> String:
 
 func _model_kind() -> String:
 	return "gold" if kind == "guarded" else kind
+
+
+static func make_model(kind: String, opened := false) -> Node3D:
+	var name_prefix := "chest_" + kind
+	var model := Visual.model(name_prefix + ("_open" if opened else ""))
+	if not opened:
+		var hinge := Node3D.new()
+		hinge.name = "Lid"
+		hinge.position = HINGE
+		model.add_child(hinge)
+		hinge.add_child(Visual.model(name_prefix + "_lid"))
+	return model
 
 
 func _guards_alive() -> bool:
@@ -150,46 +167,57 @@ func _complete_objective() -> void:
 
 ## Otevře bednu a vylosuje loot (seedovaný RNG, pity). Vrací předmět.
 func open_now(game: Node) -> ItemData:
-	if is_open or _guards_alive() or (not objective.is_empty() and not _objective_done):
+	if not is_instance_valid(game) or not is_instance_valid(game.player) or is_open or _guards_alive() or (not objective.is_empty() and not _objective_done):
 		return null
 	is_open = true
-	_model.queue_free()
-	_model = Visual.model("chest_%s_open" % _model_kind())
-	add_child(_model)
+	var hinge := _model.get_node("Lid") as Node3D
+	var opening := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	opening.tween_property(hinge, "rotation_degrees:x", OPEN_ANGLE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var item := LootSystem.roll(SOURCES[kind], GameState.region, GameState.loot_state)
 	if item:
-		GameState.inventory.append(item)
 		var light := Fx.glow(0, 3.0 if item.tier in ["legendary", "mythic"] else 1.6, 3.5)
 		light.light_color = GLOW[item.tier]
 		light.position.y = 0.8
 		add_child(light)
-		if kind == "boss":
-			_animate_boss_reward(light)
-		else:
-			Fx.burst(get_parent(), global_position + Vector3(0, 0.6, 0), 5 if item.tier in ["uncommon"] else 0, 40)
+		_animate_reward(light)
 		Audio.play_sfx("hack_ok" if item.tier in ["epic", "legendary", "mythic"] else "cast")
-		if game and game.hud:
-			game.hud.log_message("%s: %s" % [Loc.t("ui.new_item"), item.display_name], "print")
-	GameState.materials += 1
-	var scroll := Skills.roll_scroll("chest")     # Svitek elementu / vědění (D-122)
-	if scroll != "":
-		var text := Skills.grant_scroll(scroll)
-		SpellEffects.float_text(get_parent(), global_position, "Svitek!" if Loc.language == "cs" else "Scroll!", Color("#e8d27a"), 64)
-		if game and game.hud:
-			game.hud.log_message(text, "print")
-	if kind == "cursed" and game:
+	_drop_rewards(game, item, Skills.roll_scroll("chest"))
+	if kind == "cursed":
 		for i in 3:
 			game.spawn_enemy(["skeleton", "goblin", "bandit"][i], global_position + Vector3(cos(i * 2.1) * 2.5, 0, sin(i * 2.1) * 2.5))
-	if kind == "guarded":
-		GameState.flags.append(_guarded_key)
-		GameState.autosave()
+	GameState.flags.append(_open_key)
+	GameState.autosave()
 	opened.emit(self, item)
 	return item
 
 
-func _animate_boss_reward(light: OmniLight3D) -> void:
+func _drop_rewards(game: Node, item: ItemData, scroll: String) -> void:
+	var drops: Array[Dictionary] = [{"ore": 1}]
+	if item:
+		drops.push_front({"item": item.to_dict()})
+	if not scroll.is_empty():
+		drops.append({"scroll": scroll})
+	var scene := GameState.region_scene
+	var rewards: Dictionary = GameState.pending_chest_loot.get_or_add(scene, {})
+	var landing_spots: Array[Vector3] = []
+	for direction in [Vector3.BACK, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD]:
+		var point: Vector3 = global_position + direction * 0.9
+		if game.world.is_walkable(Vector2i(floori(point.x), floori(point.z))):
+			landing_spots.append(point)
+	if landing_spots.is_empty():
+		landing_spots.append(global_position)
+	for i in drops.size():
+		var point := landing_spots[i % landing_spots.size()]
+		var data := drops[i]
+		data.position = [point.x, point.z]
+		var id := "%s:%d" % [_open_key, i]
+		rewards[id] = data
+		LootPickup.spawn_chest_reward(get_parent(), game.player, id, data, global_position + Vector3.UP * 0.74)
+
+
+func _animate_reward(light: OmniLight3D) -> void:
 	var effect := Node3D.new()
-	effect.name = "BossChestReward"
+	effect.name = "ChestReward"
 	effect.position.y = 0.65
 	add_child(effect)
 	var mesh := BoxMesh.new()
@@ -199,11 +227,12 @@ func _animate_boss_reward(light: OmniLight3D) -> void:
 	material.albedo_color = light.light_color.lightened(0.4)
 	mesh.material = material
 	var tween := effect.create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
-	for i in 12:
+	var count := 12 if kind == "boss" else 8
+	for i in count:
 		var spark := MeshInstance3D.new()
 		spark.mesh = mesh
 		effect.add_child(spark)
-		var angle := TAU * float(i) / 12.0
+		var angle := TAU * float(i) / count
 		var direction := Vector3(cos(angle), 0.0, sin(angle))
 		var apex := direction * 0.45 + Vector3.UP * (0.75 + 0.22 * (i % 3))
 		tween.tween_property(spark, "position", apex, 0.29).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

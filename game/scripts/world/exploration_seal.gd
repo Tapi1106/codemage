@@ -107,7 +107,7 @@ func _build_crossing() -> void:
 	_bridge.material_override = mat
 	add_child(_bridge)
 	_bridge.hide()
-	_cache = Visual.model("chest_wood")
+	_cache = Chest.make_model("wood")
 	_cache.position = Vector3(0, 0, -2)
 	add_child(_cache)
 	_cache.hide()

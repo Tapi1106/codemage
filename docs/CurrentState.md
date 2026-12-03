@@ -226,3 +226,5 @@ Projekt připravený na práci z Windows (D-035, `docs/SETUP_WINDOWS.md`). 2. d�
 - **D-145:** soukromý repozitář a místní ověřování vydání. Automatické aktualizace používají přihlášení GitHub CLI.
 
 - **D-146:** první oblast se po porážce Strážce rozšíří o divočinu se třemi úkoly a Lesním portálem. Efekt bossovy truhly dobíhá i při zobrazeném menu.
+
+- **D-147:** truhly mají plné odklápěcí víko, fyzické odměny a uložení nezvednutých předmětů. Ruční sloty i autosave ukazují datum a čas.

@@ -6,6 +6,8 @@ signal guide_requested
 
 var _status: Label
 var _slots_box: VBoxContainer
+var _save_panel: VBoxContainer
+var _slots := {}
 var _scroll: ScrollContainer
 var _row: BoxContainer
 var settings_panel: VBoxContainer
@@ -39,14 +41,25 @@ func _init() -> void:
 		close()
 		guide_requested.emit())
 	left.add_child(guide)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_row.add_child(right)
+	_save_panel = VBoxContainer.new()
+	right.add_child(_save_panel)
+	var heading := label("Uložené pozice" if Loc.language == "cs" else "Saved games", 28)
+	heading.add_theme_color_override("font_color", UiTheme.ACCENT)
+	_save_panel.add_child(heading)
 	_slots_box = VBoxContainer.new()
-	left.add_child(_slots_box)
+	_slots_box.add_theme_constant_override("separation", 10)
+	_save_panel.add_child(_slots_box)
+	for slot in [1, 2, 3, 0]:
+		_add_slot(slot)
 	_status = label("")
-	left.add_child(_status)
+	_save_panel.add_child(_status)
 	settings_panel = SettingsPanel.new()
 	settings_panel.visible = false
 	settings_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_row.add_child(settings_panel)
+	right.add_child(settings_panel)
 
 
 func _ready() -> void:
@@ -69,28 +82,44 @@ func _fit_panel() -> void:
 
 func _toggle_settings() -> void:
 	settings_panel.visible = not settings_panel.visible
-	if settings_panel.visible and _row.vertical:
+	_save_panel.visible = not settings_panel.visible
+	if settings_panel.visible:
 		await get_tree().process_frame
-		_scroll.scroll_vertical = roundi(settings_panel.position.y)
+		_scroll.ensure_control_visible(settings_panel)
 
 
 func _on_open() -> void:
-	for c in _slots_box.get_children():
-		c.queue_free()
-	for slot in [1, 2, 3]:
-		var h := HBoxContainer.new()
+	for slot in _slots:
+		_slots[slot].status.text = GameState.save_slot_status(slot)
+		_slots[slot].load_button.disabled = not GameState.has_save(slot)
+
+
+func _add_slot(slot: int) -> void:
+	var group := VBoxContainer.new()
+	_slots_box.add_child(group)
+	var heading := label(("Slot %d" % slot) if slot else ("Automatické uložení" if Loc.language == "cs" else "Autosave"))
+	heading.add_theme_color_override("font_color", UiTheme.ACCENT)
+	group.add_child(heading)
+	var timestamp := label("")
+	timestamp.add_theme_font_size_override("font_size", 22)
+	group.add_child(timestamp)
+	var h := HBoxContainer.new()
+	group.add_child(h)
+	if slot:
 		var s := Button.new()
-		s.text = "%s %d" % [Loc.t("ui.save"), slot]
-		s.pressed.connect(func(): GameState.save_game(slot); _status.text = Loc.t("ui.saved"); _on_open())
+		s.text = Loc.t("ui.save")
+		s.pressed.connect(_save_slot.bind(slot))
 		h.add_child(s)
-		var l := Button.new()
-		l.text = "%s %d" % [Loc.t("ui.load"), slot]
-		l.disabled = not GameState.has_save(slot)
-		l.pressed.connect(func(): close(); GameState.load_game(slot))
-		h.add_child(l)
-		_slots_box.add_child(h)
-	var a := Button.new()
-	a.text = "%s autosave" % Loc.t("ui.load")
-	a.disabled = not GameState.has_save(0)
-	a.pressed.connect(func(): close(); GameState.load_game(0))
-	_slots_box.add_child(a)
+	var load_button := Button.new()
+	load_button.text = Loc.t("ui.load")
+	load_button.pressed.connect(func(): close(); GameState.load_game(slot))
+	h.add_child(load_button)
+	_slots[slot] = {"status": timestamp, "load_button": load_button}
+
+
+func _save_slot(slot: int) -> void:
+	if GameState.save_game(slot):
+		_status.text = Loc.t("ui.saved")
+		_on_open()
+	else:
+		_status.text = "Pozici se nepodařilo uložit." if Loc.language == "cs" else "Could not save the game."

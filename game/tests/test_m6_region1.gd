@@ -109,6 +109,9 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	assert_eq(boss_chests.size(), 1)
 	var loot: ItemData = boss_chests[0].open_now(arena)
 	assert_true(loot.tier in ["rare", "epic", "legendary", "mythic"])
+	assert_false(GameState.inventory.any(func(i): return i.id == loot.id))
+	var pending: Dictionary = GameState.pending_chest_loot[GameState.region_scene]
+	assert_true(pending.values().any(func(drop): return drop.has("item") and drop.item.id == loot.id))
 	# 7) uložit, „vypnout“ a načíst
 	var lv := GameState.level
 	assert_true(GameState.save_game(2))
@@ -120,7 +123,8 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	assert_eq(GameState.language_phase, 2)
 	assert_eq(GameState.level, lv)
 	assert_eq(int(GameState.stars.get("r1_q03", 0)), 3)
-	assert_true(GameState.inventory.any(func(i): return i.id == loot.id))
+	var restored: Dictionary = GameState.pending_chest_loot[GameState.region_scene]
+	assert_true(restored.values().any(func(drop): return drop.has("item") and drop.item.id == loot.id))
 
 
 func test_iron_chest_requires_solved_lock() -> void:
@@ -137,6 +141,14 @@ func test_iron_chest_requires_solved_lock() -> void:
 	var before := GameState.inventory.size()
 	assert_true(village.quest_editor.turn_in())
 	assert_true(chest.is_open)
+	assert_eq(GameState.inventory.size(), before)
+	var pickup = get_tree().get_nodes_in_group("loot_pickups").filter(func(n): return n.item != null)[0]
+	await wait_seconds(0.65)
+	village.player.global_position = Vector3(pickup.global_position.x, 0.05, pickup.global_position.z)
+	for i in 35:
+		if not is_instance_valid(pickup):
+			break
+		await wait_physics_frames(1)
 	assert_eq(GameState.inventory.size(), before + 1)
 
 

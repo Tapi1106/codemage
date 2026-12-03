@@ -337,10 +337,13 @@ func test_boss_chest_effect_expires_even_when_world_is_paused() -> void:
 	var chests := get_tree().get_nodes_in_group("chests")
 	var chest: Chest = chests.filter(func(c): return c.kind == "boss")[0]
 	assert_not_null(chest.open_now(game))
-	var burst := chest.get_node("BossChestReward")
+	var burst := chest.get_node("ChestReward")
+	var hinge: Node3D = chest._model.get_node("Lid")
+	assert_almost_eq(hinge.rotation_degrees.x, 0.0, 0.01)
 	get_tree().paused = true
 	await get_tree().create_timer(0.4, true, false, true).timeout
 	assert_gt(burst.get_child(0).position.length(), 0.2)
 	await get_tree().create_timer(1.15, true, false, true).timeout
+	assert_almost_eq(hinge.rotation_degrees.x, Chest.OPEN_ANGLE, 0.01)
 	get_tree().paused = false
 	assert_false(is_instance_valid(burst))

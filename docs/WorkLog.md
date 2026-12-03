@@ -303,3 +303,5 @@
 - 2026-12-03: D-145 zavádí ověřený místní export a dočasnou pracovní složku. GitHub Actions se spouští jen ručně.
 
 - 2026-12-03: D-146 rozdělil malou výukovou vesnici a otevřenou oblast po zkoušce. Přidal jižní hlídku, východní cestu a polní svatyni. Cílené testy navigace, hradeb a bosse 50/50.
+
+- 2026-12-03: D-147 opravil spodní plochu víka a přidal pant, pád kořisti a popisky slotů. Cílené místní testy výbavy, regionu, bosse a mapy prošly.

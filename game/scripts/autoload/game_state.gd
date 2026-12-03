@@ -35,6 +35,7 @@ signal level_up(new_level: int)
 var codex: Array = []             ## odemčené záznamy Kodexu
 var templates: Dictionary = {}    ## šablony kódu předmětů: jméno → kód
 var loot_state: Dictionary = {"seed": 424242, "since_rare": 0, "since_legendary": 0}
+var pending_chest_loot: Dictionary = {}  ## scéna → nezvednuté odměny
 var region_scene := "res://scenes/main/village.tscn"
 var region := 1
 var pending_spawn = null          ## pozice hráče po načtení / přechodu
@@ -72,6 +73,7 @@ func reset() -> void:
 	codex.clear()
 	templates.clear()
 	loot_state = {"seed": 424242, "since_rare": 0, "since_legendary": 0}
+	pending_chest_loot = {}
 	region_scene = "res://scenes/main/village.tscn"
 	region = 1
 	pending_spawn = null
@@ -204,6 +206,7 @@ func snapshot() -> Dictionary:
 		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
 		"region": region, "grimoire": grimoire.map(func(s): return {"name": s.name, "code": s.code}),
+		"pending_chest_loot": pending_chest_loot,
 		"inventory": inventory.map(func(i): return i.to_dict()),
 		"equipment": get_node("/root/Equipment").to_dict(), "quests": get_node("/root/Quests").to_dict(),
 		"knowledge": get_node("/root/Knowledge").to_dict(), "tutorial_step": tutorial_step,
@@ -232,6 +235,27 @@ func autosave() -> void:
 
 static func has_save(slot: int) -> bool:
 	return FileAccess.file_exists(save_path(slot))
+
+
+static func save_slot_status(slot: int) -> String:
+	var path := save_path(slot)
+	var file := FileAccess.open(path, FileAccess.READ)
+	var cs := Loc.language == "cs"
+	if file == null:
+		return "Prázdný slot" if cs else "Empty slot"
+	var data = JSON.parse_string(file.get_as_text())
+	if not data is Dictionary:
+		return "Poškozená pozice" if cs else "Damaged save"
+	var saved_time := str(data.get("time", ""))
+	var suffix := ""
+	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
+		var modified := FileAccess.get_modified_time(path)
+		if modified <= 0:
+			return "Uloženo · datum neznámé" if cs else "Saved · unknown date"
+		saved_time = Time.get_datetime_string_from_unix_time(modified)
+		suffix = " UTC"
+	var date := "%d. %d. %s" % [saved_time.substr(8, 2).to_int(), saved_time.substr(5, 2).to_int(), saved_time.left(4)] if cs else saved_time.left(10)
+	return ("%s · %s %s" % ["Uloženo" if cs else "Saved", date, saved_time.substr(11, 5)]) + suffix
 
 
 ## Načte data do stavu hry (scénu přepne volající – change_region).
@@ -270,6 +294,7 @@ func load_data(slot: int) -> bool:
 	codex = d.codex
 	templates = d.templates
 	loot_state = d.loot_state
+	pending_chest_loot = d.get("pending_chest_loot", {})
 	region_scene = d.region_scene
 	region = int(d.region)
 	for i in mini(d.grimoire.size(), grimoire.size()):

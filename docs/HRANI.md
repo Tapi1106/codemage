@@ -118,6 +118,8 @@ Klávesa **B** nebo tlačítko **Příručka** v nabídce pauzy otevře knihu se
 
 Po výcviku u Ady začínáš ve Vesnici Proměnných. Po porážce Strážce Typů se otevře okolní krajina. Na mapě najdeš úkoly u jižní louky, východní cesty a polní svatyně. Městské brány vedou pěšky ven. Do Lesa Podmínek se přechází až přes Lesní portál na východě.
 
+V pauze jsou tři ruční sloty a poslední automatické uložení s datem a časem. Když otevřeš truhlu, kořist dopadne vedle ní. Přibliž se k předmětům, aby se sebraly. Nezvednutá kořist se uloží s pozicí.
+
 Zlato získáš z odměn za úkoly i sběrem kořisti po nestvůrách. Zůstatek ukazuje **Deník** a okno obchodu. U obchodníka ve Vesnici Proměnných nebo u obchodníka s bylinami v Bažině Polí vyber **Prohlédnout výstroj**. Nakoupené předměty přibudou do inventáře. V Bažině Polí a Propasti Ukazatelů je stálá noc.
 
 ### Síla střely, mana a export
