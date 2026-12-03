@@ -98,6 +98,9 @@ static func tooltip(line_text: String, col: int) -> String:
 static func friendly(diag: Dictionary) -> Dictionary:
 	_load()
 	var code := str(diag.get("code", ""))
+	var locked := _locked(diag)
+	if not locked.is_empty():
+		return locked
 	var e: Dictionary = _mistakes.get(code, {})
 	if e.is_empty() and code.begins_with("feature_locked"):
 		e = _mistakes.get("feature_locked", {})
@@ -108,6 +111,26 @@ static func friendly(diag: Dictionary) -> Dictionary:
 	var lang := Loc.language if Loc.language in ["cs", "en"] else "cs"
 	return {"title": str(e.get("title_" + lang, e.get("title_cs", ""))), "how": str(e.get("how_" + lang, e.get("how_cs", ""))),
 		"codex": str(e.get("codex", ""))}
+
+
+## D-169: zamčené věci (svitek, část jazyka, element) – co přesně ještě neumíš a kde se to odemkne.
+static func _locked(diag: Dictionary) -> Dictionary:
+	var cs := Loc.language != "en"
+	var code := str(diag.get("code", ""))
+	if code == "element_locked":
+		return {"title": str(diag.get("message", "")), "how": str(diag.get("hint", "")), "codex": ""}
+	if code == "scroll_locked":
+		var name := str(diag.get("message", "")).get_slice(":", 1).strip_edges()
+		var phase := LearningProgress.scroll_phase(name)
+		var shown := name.get_slice(".", 1) if "." in name else name
+		return {"title": ("Tohle ještě nemáš odemčené: %s()" if cs else "Not unlocked yet: %s()") % shown,
+			"how": LearningProgress.unlock_text(phase) if phase > 1 else str(diag.get("hint", "")), "codex": "game_vs_cpp"}
+	if code.begins_with("feature_locked."):
+		var key := code.get_slice(".", 1)
+		var names: Array = LearningProgress.FEATURE_NAME.get(key, [key, key])
+		return {"title": ("Tohle ještě neumíš: %s" if cs else "You have not learned this yet: %s") % names[0 if cs else 1],
+			"how": LearningProgress.unlock_text(int(LearningProgress.FEATURE_PHASE.get(key, 0))), "codex": ""}
+	return {}
 
 
 ## Detekce častých chyb z výsledku testů (§5: off-by-one, celočíselné dělení, záměna = a ==).

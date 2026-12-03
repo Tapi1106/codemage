@@ -157,6 +157,86 @@ NODES = [
 ]
 
 
+## D-169: jak uzel použít v kódu – zobrazí se ve Stromu dovedností u každého uzlu.
+SHOOT = "me.shoot(Element::%s, me.facing(), 5);"
+USAGE = {
+    "unlock_lightning": (t("Po naučení piš do kouzla Element::Lightning. Blesk přeskočí z cíle na dalšího blízkého nepřítele (každý přeskok slabší). Hodí se na skupiny.",
+                           "Once learned, write Element::Lightning in a spell. Lightning jumps from the target to another nearby enemy (weaker each jump). Great against groups."), SHOOT % "Lightning"),
+    "unlock_earth": (t("Element::Earth odhodí zasaženého nepřítele dozadu. Použij ho, když se k tobě něco moc blíží.",
+                       "Element::Earth knocks the target back. Use it when something gets too close."), SHOOT % "Earth"),
+    "unlock_poison": (t("Element::Poison přidá dávku jedu, která ubírá životy i potom. Dávky se sčítají (až 3), takže stačí střílet opakovaně, třeba v cyklu.",
+                        "Element::Poison adds a poison stack that keeps hurting. Stacks add up (up to 3), so fire repeatedly, e.g. in a loop."),
+                      "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Poison, me.facing(), 3);\n}"),
+    "unlock_wind": (t("Element::Wind proletí prvním nepřítelem a zasáhne i toho za ním. Míř do řady nepřátel.",
+                      "Element::Wind pierces the first enemy and hits the one behind. Aim at a line of enemies."), SHOOT % "Wind"),
+    "unlock_light": (t("Element::Light tě část poškození vyléčí a kostlivce a golemy pálí dvojnásob. Ověř si cíl a podle toho zvol element.",
+                       "Element::Light heals you for part of the damage and burns skeletons and golems double. Check the target and choose."),
+                     "if (me.hp() < me.maxHp() / 2) {\n    me.shoot(Element::Light, me.facing(), 5);\n} else {\n    me.shoot(Element::Fire, me.facing(), 5);\n}"),
+    "unlock_shadow": (t("Element::Shadow dorazí oslabeného nepřítele (pod třetinou životů) silněji. Nejlepší jako druhá rána podle e->hp().",
+                        "Element::Shadow finishes weakened enemies (below a third of health) harder. Best as a second strike based on e->hp()."),
+                      "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 3 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}"),
+    "fire_heat": (t("Funguje samo: každý zásah Ohněm hoří o 2 s déle. Stačí střílet Element::Fire.", "Works on its own: every Fire hit burns 2 s longer."), SHOOT % "Fire"),
+    "fire_ground": (t("Funguje samo: zásah Ohněm zapálí zem pod cílem na 3 s. Nepřátelé, kteří v ní stojí nebo jí jdou, hoří. Střílej Ohněm na místa, kudy chodí.",
+                      "Works on its own: a Fire hit ignites the ground for 3 s. Enemies standing or walking there burn."), SHOOT % "Fire"),
+    "fire_explosion": (t("Funguje samo: ohnivá střela při zásahu vybuchne a zraní i nepřátele v okruhu 1,8 m (polovinou síly). Míř doprostřed skupiny.",
+                         "Works on its own: a fire bolt explodes on impact and hurts enemies within 1.8 m (half power). Aim into a group."), SHOOT % "Fire"),
+    "fire_inferno": (t("Zvětší hořící zem i výbuchy o polovinu a hoření je silnější. Kód se nemění, jen střílej Ohněm.", "Makes burning ground and explosions 50 % larger. No code change."), SHOOT % "Fire"),
+    "ice_chill": (t("Funguje samo: zásah Ledem nepřítele zpomalí silněji a na déle. Zpomalený nepřítel tě hůř dožene.", "Works on its own: Ice slows harder and longer."), SHOOT % "Ice"),
+    "ice_freeze": (t("Třetí zásah Ledem do 4 s nepřítele zmrazí na 1,5 s. Proto střílej Ledem třikrát rychle za sebou, třeba v cyklu.",
+                     "The third Ice hit within 4 s freezes the target for 1.5 s. Fire Ice three times quickly, e.g. in a loop."),
+                   "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}"),
+    "ice_shatter": (t("Zmrzlý nepřítel dostane dvojnásobné poškození. Nejdřív ho zmraz Ledem, pak udeř silnou ranou.",
+                      "A frozen target takes double damage. Freeze it first, then hit hard."),
+                    "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}\nme.shoot(Element::Fire, me.facing(), 10);"),
+    "ice_nova": (t("Když nepřítele zmrazíš, mráz zpomalí i nepřátele kolem (3 m). Kód stejný jako u Zmrazení.", "Freezing an enemy also slows enemies within 3 m."),
+                 "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}"),
+    "lightning_arc": (t("Blesk přeskočí na jednoho nepřítele navíc. Stačí střílet Element::Lightning.", "Lightning chains to one more enemy."), SHOOT % "Lightning"),
+    "lightning_conduct": (t("Přeskoky Blesku slábnou méně: druhý cíl dostane 85 % místo 70 %.", "Chains lose less: the next target gets 85 % instead of 70 %."), SHOOT % "Lightning"),
+    "lightning_overload": (t("Každý 4. zásah Bleskem omráčí cíl na 1 s. Počítají se všechny zásahy, i z přeskoků, takže na skupině se omráčení střídá rychle.",
+                             "Every 4th Lightning hit stuns for 1 s. Chain hits count too."),
+                           "for (int i = 0; i < 4; i++) {\n    me.shoot(Element::Lightning, me.facing(), 3);\n}"),
+    "lightning_storm": (t("Blesk přeskakuje dvakrát dál, takže zasáhne i rozptýlenou skupinu.", "Lightning chains twice as far."), SHOOT % "Lightning"),
+    "earth_weight": (t("Odhození Zemí je o polovinu silnější. Odhoď nepřítele, který je moc blízko.", "Earth knockback is 50 % stronger."),
+                     "Enemy* e = world.nearestEnemy();\nif (e != nullptr && world.distance(me.pos(), e->pos()) < 3) {\n    me.shoot(Element::Earth, me.facing(), 5);\n}"),
+    "earth_quake": (t("Každý zásah Zemí cíl na 0,6 s omráčí. Hodí se před nabitým útokem bosse.", "Every Earth hit stuns for 0.6 s."), SHOOT % "Earth"),
+    "earth_skin": (t("Pasivní: dostáváš o 10 % menší poškození. V kódu nic nepíšeš.", "Passive: you take 10 % less damage. No code needed."), ""),
+    "earth_fissure": (t("Zásah Zemí zraní i nepřátele v okruhu 1,5 m (40 % síly).", "An Earth hit also hurts enemies within 1.5 m (40 %)."), SHOOT % "Earth"),
+    "poison_potent": (t("Jed se sčítá až do 5 dávek místo 3. Opakuj střely Jedem v cyklu.", "Poison stacks up to 5 instead of 3."),
+                      "for (int i = 0; i < 5; i++) {\n    me.shoot(Element::Poison, me.facing(), 2);\n}"),
+    "poison_cloud": (t("Otrávený nepřítel po smrti vypustí jedový oblak na 3 s, který otráví okolí. Otrav víc nepřátel a dorážej je.", "A poisoned enemy releases a poison cloud on death."), SHOOT % "Poison"),
+    "poison_wither": (t("Otrávení nepřátelé dostávají o 15 % víc poškození od všeho. Nejdřív Jed, pak jiný element.", "Poisoned enemies take 15 % more damage. Poison first, then another element."),
+                      "me.shoot(Element::Poison, me.facing(), 3);\nme.shoot(Element::Fire, me.facing(), 8);"),
+    "wind_gust": (t("Větrná střela proletí o jednoho nepřítele víc.", "Wind bolts pierce one more enemy."), SHOOT % "Wind"),
+    "wind_haste": (t("Pasivní: pohybuješ se o 10 % rychleji.", "Passive: you move 10 % faster."), ""),
+    "wind_tornado": (t("Větrné střely letí rychleji a dál (×1,4).", "Wind bolts fly faster and farther (×1.4)."), SHOOT % "Wind"),
+    "light_bless": (t("Světlo tě vyléčí víc: 20 % způsobeného poškození.", "Light heals you more: 20 % of the damage dealt."), SHOOT % "Light"),
+    "light_purge": (t("Světlo pálí nemrtvé (kostlivce) a golemy třikrát víc.", "Light burns undead and golems three times as much."), SHOOT % "Light"),
+    "light_halo": (t("Když máš plné životy, léčení ze Světla se změní ve štít.", "At full health, Light's healing becomes a shield."), SHOOT % "Light"),
+    "shadow_reap": (t("Stín dorazí silněji už nepřátele pod polovinou životů (místo 35 %).", "Shadow finishes enemies below half health (instead of 35 %)."),
+                    "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 2 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}"),
+    "shadow_leech": (t("Stín ti vrátí 10 % způsobeného poškození jako manu. Jediný způsob, jak získat manu útokem.", "Shadow returns 10 % of damage as mana."), SHOOT % "Shadow"),
+    "shadow_dread": (t("Když nepřítel padne Stínem, nepřátelé v okruhu 4 m na 2 s utečou.", "A Shadow kill makes enemies within 4 m flee for 2 s."), SHOOT % "Shadow"),
+    "arcane_focus": (t("Pasivní: všechna kouzla stojí o 10 % méně many. Grimoár ukazuje cenu už se slevou.", "Passive: spells cost 10 % less mana."), ""),
+    "arcane_flow": (t("Pasivní: mana se obnovuje o 20 % rychleji.", "Passive: mana regenerates 20 % faster."), ""),
+    "arcane_haste": (t("Pasivní: kouzla se dobíjejí o 15 % rychleji.", "Passive: spells recharge 15 % faster."), ""),
+    "arcane_crit": (t("Každý zásah má 10% šanci na dvojnásobné poškození. Platí pro všechny elementy.", "Every hit has a 10 % chance to deal double."), SHOOT % "Arcane"),
+    "arcane_epic": (t("Všechny střely jsou větší a dávají o 10 % víc.", "All bolts are bigger and deal 10 % more."), SHOOT % "Arcane"),
+    "alchemy_mix": (t("Reakce fungují i bez tohoto uzlu, uzel je zesílí o 20 %. Reakci spustíš dvěma různými elementy do 4 s, nejsnáz dvěma střelami v jednom kouzle.",
+                      "Reactions work without this node; it makes them 20 % stronger. Two different elements within 4 s, easiest as two shots in one spell."),
+                    "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"),
+    "alchemy_master": (t("Reakce jsou o dalších 25 % silnější. Kód stejný jako u mixování.", "Reactions are a further 25 % stronger."),
+                       "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"),
+    "alchemy_chain": (t("Po reakci zůstane na cíli značka nového elementu, takže třetí element spustí další reakci.", "After a reaction the new element's mark stays, so a third element reacts again."),
+                      "me.shoot(Element::Ice, me.facing(), 4);\nme.shoot(Element::Fire, me.facing(), 4);\nme.shoot(Element::Lightning, me.facing(), 4);"),
+    "alchemy_grand": (t("Reakce zasáhne i nepřátele v okruhu 2 m (polovinou síly).", "Reactions also hit enemies within 2 m (half power)."),
+                      "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"),
+}
+for _n in NODES:
+    _u = USAGE[_n["id"]]
+    _n["use"] = _u[0]
+    _n["code"] = _u[1]
+
+
 def main() -> None:
     ids = {n["id"] for n in NODES}
     for n in NODES:

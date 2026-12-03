@@ -131,6 +131,12 @@ CHAPTERS = [
         section("Body dovedností", "Skill points",
             "Za každou úroveň dostaneš 2 body dovedností, další přidá Svitek vědění. Strom otevřeš klávesou N. Body do statistik a body dovedností jsou oddělené.",
             "Each level gives 2 skill points and a Scroll of wisdom adds one more. Open the tree with N. Stat points and skill points are separate."),
+        section("Kupování a návod k uzlu", "Buying and node guides",
+            "Nahoře vidíš, kolik bodů můžeš utratit. Koupené uzly mají barvu své větve a hvězdičku, ostatní jsou šedé. Uzel se znaménkem + můžeš koupit hned, uzel s tečkou ještě ne (chybí úroveň, body nebo předchozí uzel). Klikni na uzel a dole uvidíš, co dělá, proč ho ještě nemůžeš koupit, a hlavně Jak to použít s příkladem kódu. Tlačítko Koupit ho odemkne.",
+            "At the top you see how many points you can spend. Bought nodes show their branch colour and a star, the rest are grey. A node marked + can be bought now, one marked with a dot not yet (level, points or an earlier node missing). Click a node to see what it does, why you cannot buy it yet and, above all, How to use it with a code example. Buy unlocks it."),
+        section("Zamčený element v kódu", "A locked element in code",
+            "Když do kouzla nebo výbavy napíšeš element, který ještě neumíš (třeba Element::Poison na začátku hry), editor řádek podtrhne, napíše, že ho ještě nemáš odemčený, a ukáže, kde a za kolik bodů ho ve Stromu dovedností koupíš. Kouzlo s ním nejde uložit. Stejně editor upozorní na funkce nebo části jazyka, které ještě neznáš, třeba wait() nebo if, a řekne, ve kterém regionu se je naučíš.",
+            "If a spell or gear code uses an element you have not learned yet (say Element::Poison early on), the editor underlines it, says it is locked and shows where and for how many points to buy it in the Skill tree. Such a spell cannot be saved. The editor likewise flags functions or language parts you do not know yet, such as wait() or if, and says which region teaches them."),
         section("Větve", "Branches",
             "Elementální brána odemyká elementy. Každý element má vlastní větev (Oheň, Led, Blesk, Země, Jed, Vítr, Světlo, Stín). Arkána zlepšuje manu, obnovení a kritické zásahy, Alchymie mixování. Vyšší uzly chtějí úroveň a předchozí uzly.",
             "The Elemental gate unlocks elements. Each element has its own branch (Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow). Arcane improves mana, cooldowns and critical hits, Alchemy improves mixing. Higher nodes need a level and earlier nodes.")),
@@ -278,6 +284,55 @@ ADVANCED = ("Pokročilé a 2. dějství", "Advanced and Act 2", [
      "The launcher checks the private repository for a new version on start. It needs the GitHub CLI logged in once with gh auth login. Without access the installed version runs. Updates keep your saves."),
 ])
 
+GEAR = ("Programování výbavy", "Programming gear", [
+    ("Jak kód výbavy funguje", "How gear code works",
+     "Každý programovatelný kus výbavy má jednu funkci, kterou hra zavolá sama ve správnou chvíli: róba při zásahu, kápě před zásahem kouzlem bosse, rukavice při seslání, boty při úskoku, amulet čtyřikrát za sekundu a prsten při každé události. Píšeš v ní stejné C++ jako v kouzlech, se stejnou fází jazyka a stejnými svitky. Takže if potřebuje fázi 2 a for fázi 3. Akce v kódu výbavy (střela, léčení, štít) stojí manu stejně jako v kouzlech. Když na ně many nemáš, neprovedou se. Kód, který udělá víc kroků, než předmět dovolí, se přehřeje a 3 sekundy nefunguje.",
+     "Each programmable piece of gear has one function the game calls at the right moment: the robe when you are hit, the hood before a boss spell hits, gloves when casting, boots on dash, the amulet four times a second and a ring on every event. You write the same C++ as in spells, with the same language phase and scrolls, so if needs phase 2 and for phase 3. Actions in gear code (shots, heals, shields) cost mana like spells; without enough mana they do not happen. Code that takes more steps than the item allows overheats and stops for 3 seconds."),
+    ("Limity podle vzácnosti", "Limits by rarity",
+     "Běžný předmět: 3 příkazy a 200 kroků, snížení poškození nejvýš 20 %. Neobvyklý: 5 příkazů, 500 kroků, 30 %. Vzácný: 8 příkazů, 1000 kroků, 40 %. Epický: 12 příkazů, 2500 kroků, 55 %. Legendární: 20 příkazů, 5000 kroků, 70 %. Mýtický: 30 příkazů, 10000 kroků, 80 %. Příkazy navíc dává Magie (1 za 6 bodů, nejvýš 5) a souprava dvou kusů ze stejného regionu (+2).",
+     "Common: 3 statements and 200 steps, damage reduction up to 20 %. Uncommon: 5, 500, 30 %. Rare: 8, 1000, 40 %. Epic: 12, 2500, 55 %. Legendary: 20, 5000, 70 %. Mythic: 30, 10000, 80 %. Magic adds statements (1 per 6 points, up to 5) and a two-piece set from one region adds 2."),
+    ("Proměnné, které dostaneš", "The variables you get",
+     "Funkce výbavy dostane parametry a s nimi pracuješ. me je tvůj mág (Mage&). incoming je zásah (Damage), s je letící kouzlo bosse a mySpell tvoje kouzlo (Spell&). dt je čas od minulého volání amuletu v sekundách (double) a e je událost prstenu (Event). Znak & znamená, že měníš přímo originál, takže změna platí. Vlastní proměnné si můžeš vytvořit (int, double, bool, Vec2), ale při každém volání vzniknou znovu.",
+     "A gear function receives parameters and you work with them. me is your mage (Mage&). incoming is the hit (Damage), s is the incoming boss spell and mySpell your own spell (Spell&). dt is the time since the last amulet call in seconds (double) and e is the ring event (Event). The & means you change the original, so the change counts. You can declare your own variables (int, double, bool, Vec2), but they are created anew on every call."),
+    ("Co umí me (Mage)", "What me (Mage) can do",
+     "Od začátku: me.pos() poloha, me.facing() směr pohledu (Vec2) a me.shoot(element, směr, síla), střela za 2 many + sílu. Od fáze 2: me.hp() a me.maxHp() životy, me.mana() a me.maxMana() mana a me.heal(n), které vyléčí n životů (nejvýš 100) za n/2 many. Od fáze 3: me.shield(síla, sekundy), štít (síla nejvýš 100, nejvýš 5 s) za polovinu síly v maně. Od fáze 5: me.dash(směr), úskok za 5 many. me.recoverMana(n) funguje jen v prstenu při Event::ShieldBlock. Jinde hra napíše chybu.",
+     "From the start: me.pos(), me.facing() (Vec2) and me.shoot(element, direction, power) for 2 mana + power. Phase 2: me.hp(), me.maxHp(), me.mana(), me.maxMana() and me.heal(n), healing n (up to 100) for n/2 mana. Phase 3: me.shield(strength, seconds), up to 100 for up to 5 s, costing half its strength in mana. Phase 5: me.dash(direction) for 5 mana. me.recoverMana(n) only works in a ring during Event::ShieldBlock; elsewhere the game reports an error."),
+    ("Typy Damage, Spell, Vec2, Element a Event", "Types Damage, Spell, Vec2, Element and Event",
+     "Damage má amount (kolik ubere), element (jaký element), critical (kritický zásah, bool) a pierce. Spell má damage (síla), element, hit (zasáhne, bool), target, speed a count. Vec2 má x a y a metody length(), normalized(), dot() a rotate(). Element může být Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light nebo Shadow. Zapisuje se Element::Fire. Event může být LowHp, EnemyKilled, ManaEmpty, Hit, Cast, Dash, LevelUp, ShieldBlock nebo PreciseHit. Porovnáš ho třeba e == Event::Hit.",
+     "Damage has amount, element, critical (bool) and pierce. Spell has damage, element, hit (bool), target, speed and count. Vec2 has x and y and the methods length(), normalized(), dot() and rotate(). Element is Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light or Shadow, written Element::Fire. Event is LowHp, EnemyKilled, ManaEmpty, Hit, Cast, Dash, LevelUp, ShieldBlock or PreciseHit; compare e == Event::Hit."),
+    ("Róba: onHit", "Robe: onHit",
+     "Volá se při každém zásahu. Uprav incoming.amount a vrať incoming. Můžeš snížit poškození jen od určitého elementu, nebo víc, když máš málo životů. Hra nedovolí snížit víc, než je strop vzácnosti, a Magie snížení zesílí. Bez return se zásah nezmění.",
+     "Called on every hit. Change incoming.amount and return incoming. Reduce damage from one element only, or more when low on health. The game caps the reduction by rarity and Magic boosts it. Without return the hit is unchanged.",
+     dict(code="Damage onHit(Damage incoming, Mage& me) {\n    if (incoming.element == Element::Fire) {\n        incoming.amount = incoming.amount / 2;\n    }\n    return incoming;\n}")),
+    ("Kápě: onSpellIncoming", "Hood: onSpellIncoming",
+     "Volá se těsně předtím, než tě zasáhne kouzlo bosse. Změň s.damage. Silná kouzla třeba ztlum o pevnou část. Strop snížení platí i tady.",
+     "Called just before a boss spell hits you. Change s.damage, e.g. soften strong spells by a fixed amount. The reduction cap applies.",
+     dict(code="void onSpellIncoming(Spell& s, Mage& me) {\n    if (s.damage > 20) {\n        s.damage = s.damage - 6;\n    }\n}")),
+    ("Rukavice: onCast", "Gloves: onCast",
+     "Volá se při seslání tvého kouzla. Změň mySpell.damage. Výsledek může být nejvýš dvojnásobek původní síly, nejméně 0. Hodí se na podmínky jako „když mám hodně many, přidej“.",
+     "Called when you cast. Change mySpell.damage; the result is between 0 and double the original. Good for rules like 'add power when mana is high'.",
+     dict(code="void onCast(Spell& mySpell, Mage& me) {\n    if (me.mana() > me.maxMana() / 2) {\n        mySpell.damage = mySpell.damage + 3;\n    }\n}")),
+    ("Boty: onDash", "Boots: onDash",
+     "Volá se při každém úskoku (Shift). Typicky krátký štít (od fáze 3) nebo léčení (od fáze 2). Akce stojí manu.",
+     "Called on every dash (Shift). Typically a short shield (phase 3+) or a heal (phase 2+); actions cost mana.",
+     dict(code="void onDash(Mage& me) {\n    me.shield(6, 1.0);\n}")),
+    ("Amulet: onTick", "Amulet: onTick",
+     "Volá se čtyřikrát za sekundu, dt je 0,25. Hlídá stav: léčí, když jsou životy nízko, nebo vypisuje hodnoty přes print(). Pozor, akce stojí manu při každém volání, takže dej podmínku, jinak manu rychle vyčerpáš.",
+     "Called four times a second with dt 0.25. Watch your state: heal when health is low or print() values. Actions cost mana on every call, so use a condition or mana drains fast.",
+     dict(code="void onTick(Mage& me, double dt) {\n    if (me.hp() < me.maxHp() / 3) {\n        me.heal(2);\n    }\n}")),
+    ("Prsten: onEvent a mana", "Ring: onEvent and mana",
+     "Prsten dostane každou událost a podmínkou si vybereš, na kterou odpoví. Ve fázi 1 ještě if nemáš, takže prsten zareaguje na všechno stejně. Manu prsten vyrobit neumí, s jedinou výjimkou: při Event::ShieldBlock (tvůj štít zachytil zásah) vrátí me.recoverMana(n) nejvýš 4 many jednou za 2 sekundy. Jinak manu doplníš jen regenerací, Proudem many v Arkáně nebo Stínem s uzlem Pijavice. Event::LowHp přijde jednou, když klesneš pod 30 % životů. Nová přijde, až se nad 30 % vrátíš.",
+     "A ring gets every event and a condition picks which to answer. In phase 1 you have no if yet, so it reacts to everything the same way. A ring cannot create mana, with one exception: during Event::ShieldBlock (your shield caught a hit) me.recoverMana(n) returns up to 4 mana once per 2 seconds. Otherwise mana comes from regeneration, Mana flow in Arcane or Shadow with the Leech node. Event::LowHp fires once when you drop below 30 % health and again only after you recover above it.",
+     dict(code="void onEvent(Event e, Mage& me) {\n    if (e == Event::ShieldBlock) {\n        me.recoverMana(4);\n    }\n    if (e == Event::LowHp) {\n        me.heal(15);\n    }\n}")),
+    ("Prsten: útok po události", "Ring: attack after an event",
+     "Prsten může i střílet. Třeba po každém zabití vystřel ohnivou ránu směrem pohledu, nebo po přesném zásahu do slabiny přidej druhou střelu. Prsten nemá world, takže míří přes me.facing().",
+     "A ring can shoot too, e.g. a fire bolt after every kill or a second shot after a precise hit. A ring has no world, so it aims with me.facing().",
+     dict(code="void onEvent(Event e, Mage& me) {\n    if (e == Event::EnemyKilled) {\n        me.shoot(Element::Fire, me.facing(), 4);\n    }\n    if (e == Event::PreciseHit) {\n        me.shoot(Element::Arcane, me.facing(), 3);\n    }\n}")),
+    ("Časté chyby ve výbavě", "Common gear mistakes",
+     "Chybí return v onHit, takže se nic nezmění. Použitý element ještě neumíš (editor napíše, kde ho odemkneš). if nebo for před jejich fází (editor napíše, ve kterém regionu se je naučíš). Akce v amuletu bez podmínky vyčerpá manu. Cyklus s mnoha kroky předmět přehřeje. me.recoverMana mimo prsten nebo mimo ShieldBlock je chyba.",
+     "Missing return in onHit, so nothing changes. An element you have not learned (the editor says where to unlock it). if or for before their phase (the editor says which region teaches them). Amulet actions without a condition drain mana. A long loop overheats the item. me.recoverMana outside a ring or ShieldBlock is an error."),
+])
+
 
 def _sec(row):
     extra = row[4] if len(row) > 4 else {}
@@ -295,6 +350,8 @@ def _extend():
     CHAPTERS.insert(1, mk(CONTROLS))
     CHAPTERS.insert(2, mk(LEARNING))
     CHAPTERS.insert(3, mk(WORLD))
+    gear_at = [c["title_cs"] for c in CHAPTERS].index("Výbava")
+    CHAPTERS.insert(gear_at + 1, mk(GEAR))
     CHAPTERS.append(mk(ADVANCED))
 
 

@@ -31,8 +31,9 @@ func _init() -> void:
 	body.add_child(bottom)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
-	_detail.fit_content = true
-	_detail.custom_minimum_size = Vector2(0, 130)
+	_detail.fit_content = false
+	_detail.scroll_active = true
+	_detail.custom_minimum_size = Vector2(0, 250)
 	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	_detail.add_theme_color_override("default_color", ink())
@@ -51,15 +52,16 @@ func _on_open() -> void:
 
 func refresh() -> void:
 	var cs := Loc.language == "cs"
-	_points.text = ("Body dovedností: %d volných z %d   ·   2 za každou úroveň, další ze Svitků vědění" if cs else
-		"Skill points: %d free of %d   ·   2 per level, more from scrolls of wisdom") % [Skills.free_points(), Skills.total_points()]
+	_points.text = ("Body k utracení: %d   (celkem %d · 2 za každou úroveň, další ze Svitků vědění)   ·   barevné = koupené, šedé = ještě ne" if cs else
+		"Points to spend: %d   (total %d · 2 per level, more from scrolls of wisdom)   ·   coloured = bought, grey = not yet") % [Skills.free_points(), Skills.total_points()]
+	_points.add_theme_font_size_override("font_size", 28 if Skills.free_points() > 0 else 24)
 	for c in _elements.get_children():
 		c.queue_free()
 	for i in Skills.data.elements.size():
 		var e: Dictionary = Skills.data.elements[i]
 		var known := Skills.knows_element(i)
 		var chip := Label.new()
-		chip.text = ("◆ " if known else "◇ ") + Skills.txt(e.name)
+		chip.text = ("★ " if known else "") + Skills.txt(e.name)
 		chip.tooltip_text = "Element::%s – %s" % [e.enum, Skills.txt(e.effect)]
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		chip.add_theme_color_override("font_color", Color(str(e.color)) if known else Color(0.45, 0.42, 0.5))
@@ -86,10 +88,12 @@ func refresh() -> void:
 			var btn := Button.new()
 			var learned: bool = Skills.has(n.id) or (n.branch == "gate" and str(n.params.element) in GameState.known_elements)
 			var why: String = Skills.blocked_reason(n.id)
-			btn.text = "%s %s  (%d)" % ["★" if learned else ("○" if why == "" else "·"), Skills.txt(n.name), int(n.cost)]
+			btn.text = ("★ %s" % Skills.txt(n.name)) if learned else ("%s %s  (%d)" % ["+" if why == "" else "·", Skills.txt(n.name), int(n.cost)])
 			btn.custom_minimum_size = Vector2(230, 46)
 			btn.clip_text = true
-			btn.modulate = Color(str(b.color)).lerp(Color.WHITE, 0.55) if learned else (Color.WHITE if why == "" else Color(0.62, 0.6, 0.66))
+			## D-169: koupené uzly mají barvu větve, ostatní jsou šedé (dostupné o něco světlejší)
+			btn.modulate = Color(str(b.color)).lerp(Color.WHITE, 0.35) if learned else (Color(0.72, 0.7, 0.76) if why == "" else Color(0.42, 0.4, 0.46))
+			btn.tooltip_text = Skills.txt(n.desc)
 			btn.pressed.connect(select.bind(n.id))
 			buttons[n.id] = btn
 			col.add_child(btn)
@@ -127,11 +131,24 @@ func select(id: String) -> void:
 	if n.branch == "gate":
 		var e := Skills.element_info(Skills.element_index(str(n.params.element)))
 		lines.append("[color=%s]Element::%s – %s[/color]" % [e.color, e.enum, Skills.txt(e.effect)])
-	if why != "":
+	var learned: bool = Skills.has(id) or (n.branch == "gate" and str(n.params.element) in GameState.known_elements)
+	if learned:
+		lines.append("[color=#3f7a2a][b]%s[/b][/color]" % ("Koupeno – už to funguje." if cs else "Bought – it already works."))
+	elif why != "":
 		lines.append("[color=#8a3a2a]%s[/color]" % why)
+	else:
+		lines.append("[color=#865217][b]%s[/b][/color]" % (("Můžeš koupit za %d %s." if cs else "You can buy it for %d point(s).") % [int(n.cost), _points_word(int(n.cost))]))
+	if n.has("use"):
+		lines.append("[b]%s[/b] %s" % ["Jak to použít:" if cs else "How to use it:", Skills.txt(n.use)])
+	if str(n.get("code", "")) != "":
+		lines.append("[code]%s[/code]" % str(n.code).replace("[", "[lb]"))
 	_detail.text = "\n".join(lines)
-	_learn.disabled = why != ""
-	_learn.text = ("Naučit se (%d)" if cs else "Learn (%d)") % int(n.cost)
+	_learn.disabled = why != "" or learned
+	_learn.text = ("Koupeno" if cs else "Bought") if learned else (("Koupit (%d)" if cs else "Buy (%d)") % int(n.cost))
+
+
+static func _points_word(n: int) -> String:
+	return "bod" if n == 1 else ("body" if n < 5 else "bodů")
 
 
 func learn(id: String) -> bool:

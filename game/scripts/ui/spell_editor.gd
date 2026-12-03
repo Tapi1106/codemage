@@ -74,6 +74,7 @@ func _ready() -> void:
 
 	code_panel = CodePanel.new()
 	code_panel.entry_function = "cast"
+	code_panel.check_elements = true
 	code_panel.trace_provider = CodePanel.spell_trace
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.compiled.connect(func(_r): refresh_summary())

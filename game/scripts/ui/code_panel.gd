@@ -12,6 +12,7 @@ signal codex_requested(id: String)
 var editor: CodeEdit
 var status: Label
 var diagnostics_view: RichTextLabel
+var check_elements := false   ## D-169: kód hráče (kouzla, výbava) – element, který hráč neumí, je chyba
 var _show_diagnostic_details := false
 var variables: VariablesPanel
 var runtime := CppLiteRuntime.new()
@@ -334,6 +335,11 @@ func compile_now() -> Dictionary:
 			_diags.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_entry",
 				"message": "chybí funkce %s(…)" % entry_function, "hint": ""})
 			last_result.ok = false
+		if check_elements:
+			for d in element_locks(editor.text):
+				_diags.append(d)
+				last_result.ok = false
+			_diags.sort_custom(func(a, b): return int(a.get("line", 0)) < int(b.get("line", 0)))
 	var count: int = last_result.get("statements", 0)
 	var over := statement_limit >= 0 and count > statement_limit
 	if over:
@@ -346,6 +352,30 @@ func compile_now() -> Dictionary:
 	_mark_lines()
 	compiled.emit(last_result)
 	return last_result
+
+
+## D-169: Element::X, který hráč ještě neumí → chyba s návodem, jak ho odemknout.
+static func element_locks(code: String) -> Array:
+	var out: Array = []
+	var re := RegEx.create_from_string("Element::(\\w+)")
+	var lines := code.split("\n")
+	for i in lines.size():
+		if lines[i].strip_edges().begins_with("//"):
+			continue
+		for m in re.search_all(lines[i]):
+			var index := -1
+			for j in Skills.data.elements.size():
+				if str(Skills.data.elements[j].enum) == m.get_string(1):
+					index = j
+			if index < 0 or Skills.knows_element(index):
+				continue
+			var cs := Loc.language != "en"
+			out.append({"line": i + 1, "col": m.get_start() + 1, "length": m.get_end() - m.get_start(), "severity": "error",
+				"code": "element_locked",
+				"message": ("Element %s ještě neumíš – nemáš ho odemčený, takže ho nemůžeš použít." if cs
+					else "You have not learned %s yet – it is locked, so you cannot use it.") % Skills.element_name(index),
+				"hint": LearningProgress.element_lock_text(index)})
+	return out
 
 
 func _refresh_status(count: int, over: bool) -> void:

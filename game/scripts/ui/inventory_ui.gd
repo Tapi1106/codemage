@@ -69,6 +69,7 @@ func _init(as_page := false) -> void:
 	_info = label("")
 	_editor_view.add_child(_info)
 	code_panel = CodePanel.new()
+	code_panel.check_elements = true
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_editor_view.add_child(code_panel)
 	var buttons := HFlowContainer.new()

@@ -41,6 +41,56 @@ const LANGUAGE := [
 
 const REGION_COUNT := 17
 
+## Klíč zamčené části jazyka (cpplite feature_locked.<klíč>) → fáze, která ji odemkne.
+const FEATURE_PHASE := {"conditions": 2, "loops": 3, "functions": 4, "strings": 5, "arrays": 5,
+	"references": 6, "pointers": 6, "classes": 7, "templates": 8, "lambdas": 8}
+const FEATURE_NAME := {"conditions": ["podmínky (if / else, switch)", "conditions (if / else, switch)"],
+	"loops": ["cykly (for, while)", "loops (for, while)"], "functions": ["vlastní funkce", "your own functions"],
+	"strings": ["řetězce a znaky", "strings and chars"], "arrays": ["pole a vektory", "arrays and vectors"],
+	"references": ["reference (&)", "references (&)"], "pointers": ["ukazatele (*)", "pointers (*)"],
+	"classes": ["struct a class", "struct and class"], "templates": ["šablony", "templates"],
+	"lambdas": ["lambdy a algoritmy", "lambdas and algorithms"]}
+
+
+## Fáze, ve které se odemkne svitek herního API (např. "wait" nebo "Mage.heal"); -1 = neznámý.
+static func scroll_phase(scroll: String) -> int:
+	var by_phase: Dictionary = Balance.scrolls.by_phase
+	for phase in by_phase:
+		if scroll in by_phase[phase]:
+			return int(phase)
+	return -1
+
+
+## Česká / anglická věta, kde a jak se fáze jazyka odemkne (pro hlášky editoru).
+static func unlock_text(phase: int) -> String:
+	var cs := _cs()
+	if phase <= 1 or phase > 8:
+		return ""
+	if GameState.language_phase >= phase:
+		return "Už to máš odemčené." if cs else "You have already unlocked it."
+	var region := phase
+	var text := ("Odemkne se ve fázi %d: naučíš se to v Regionu %d – %s" if cs else "Unlocks in phase %d: you learn it in Region %d – %s") \
+		% [phase, region, region_name(region)]
+	if region_status(region) == "unvisited":
+		text += " (ještě jsi tam nebyl)" if cs else " (not visited yet)"
+	var boss := "r%d_boss" % (region - 1)
+	text += (". Cestu tam otevře porážka bosse %s v Regionu %d. Přehled: Strom Znalostí (K) › Postup." if cs
+		else ". Defeating %s in Region %d opens the way. Overview: Tree of Knowledge (K) › Progress.") \
+		% [Quests.title(boss) if Quests.defs.has(boss) else "", region - 1]
+	return text
+
+
+## Hláška pro element, který hráč ještě neumí (kód Element::X v kouzle nebo výbavě).
+static func element_lock_text(element: int) -> String:
+	var cs := _cs()
+	var info := Skills.element_info(element)
+	for n in Skills.data.nodes:
+		if n.branch == "gate" and Skills.element_index(str(n.params.element)) == element:
+			return ("Odemkni ho ve Stromu dovedností (N): Elementální brána – %s, od úrovně %d za %d body (teď máš úroveň %d a %d volných bodů). Zdarma ho naučí i Svitek elementu z truhly." if cs
+				else "Unlock it in the Skill tree (N): Elemental gate – %s, from level %d for %d points (you are level %d with %d free points). An element scroll from a chest teaches it for free.") \
+				% [Skills.txt(info.name), int(n.level), int(n.cost), GameState.level, Skills.free_points()]
+	return ""
+
 
 static func _cs() -> bool:
 	return Loc.language != "en"

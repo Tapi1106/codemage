@@ -4,6 +4,7 @@ extends GutTest
 
 func before_each() -> void:
 	GameState.reset()
+	GameState.set_phase(1)
 	Quests.reset()
 	Knowledge.reset()
 

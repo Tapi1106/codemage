@@ -583,7 +583,12 @@
    "level": 3,
    "params": {
     "element": "lightning"
-   }
+   },
+   "use": {
+    "cs": "Po naučení piš do kouzla Element::Lightning. Blesk přeskočí z cíle na dalšího blízkého nepřítele (každý přeskok slabší). Hodí se na skupiny.",
+    "en": "Once learned, write Element::Lightning in a spell. Lightning jumps from the target to another nearby enemy (weaker each jump). Great against groups."
+   },
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
   },
   {
    "id": "unlock_earth",
@@ -601,7 +606,12 @@
    "level": 4,
    "params": {
     "element": "earth"
-   }
+   },
+   "use": {
+    "cs": "Element::Earth odhodí zasaženého nepřítele dozadu. Použij ho, když se k tobě něco moc blíží.",
+    "en": "Element::Earth knocks the target back. Use it when something gets too close."
+   },
+   "code": "me.shoot(Element::Earth, me.facing(), 5);"
   },
   {
    "id": "unlock_poison",
@@ -619,7 +629,12 @@
    "level": 6,
    "params": {
     "element": "poison"
-   }
+   },
+   "use": {
+    "cs": "Element::Poison přidá dávku jedu, která ubírá životy i potom. Dávky se sčítají (až 3), takže stačí střílet opakovaně, třeba v cyklu.",
+    "en": "Element::Poison adds a poison stack that keeps hurting. Stacks add up (up to 3), so fire repeatedly, e.g. in a loop."
+   },
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Poison, me.facing(), 3);\n}"
   },
   {
    "id": "unlock_wind",
@@ -637,7 +652,12 @@
    "level": 7,
    "params": {
     "element": "wind"
-   }
+   },
+   "use": {
+    "cs": "Element::Wind proletí prvním nepřítelem a zasáhne i toho za ním. Míř do řady nepřátel.",
+    "en": "Element::Wind pierces the first enemy and hits the one behind. Aim at a line of enemies."
+   },
+   "code": "me.shoot(Element::Wind, me.facing(), 5);"
   },
   {
    "id": "unlock_light",
@@ -655,7 +675,12 @@
    "level": 9,
    "params": {
     "element": "light"
-   }
+   },
+   "use": {
+    "cs": "Element::Light tě část poškození vyléčí a kostlivce a golemy pálí dvojnásob. Ověř si cíl a podle toho zvol element.",
+    "en": "Element::Light heals you for part of the damage and burns skeletons and golems double. Check the target and choose."
+   },
+   "code": "if (me.hp() < me.maxHp() / 2) {\n    me.shoot(Element::Light, me.facing(), 5);\n} else {\n    me.shoot(Element::Fire, me.facing(), 5);\n}"
   },
   {
    "id": "unlock_shadow",
@@ -673,7 +698,12 @@
    "level": 10,
    "params": {
     "element": "shadow"
-   }
+   },
+   "use": {
+    "cs": "Element::Shadow dorazí oslabeného nepřítele (pod třetinou životů) silněji. Nejlepší jako druhá rána podle e->hp().",
+    "en": "Element::Shadow finishes weakened enemies (below a third of health) harder. Best as a second strike based on e->hp()."
+   },
+   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 3 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}"
   },
   {
    "id": "fire_heat",
@@ -691,7 +721,12 @@
    "level": 1,
    "params": {
     "burn_seconds": 2.0
-   }
+   },
+   "use": {
+    "cs": "Funguje samo: každý zásah Ohněm hoří o 2 s déle. Stačí střílet Element::Fire.",
+    "en": "Works on its own: every Fire hit burns 2 s longer."
+   },
+   "code": "me.shoot(Element::Fire, me.facing(), 5);"
   },
   {
    "id": "fire_ground",
@@ -712,7 +747,12 @@
    "params": {
     "radius": 1.3,
     "seconds": 3.0
-   }
+   },
+   "use": {
+    "cs": "Funguje samo: zásah Ohněm zapálí zem pod cílem na 3 s. Nepřátelé, kteří v ní stojí nebo jí jdou, hoří. Střílej Ohněm na místa, kudy chodí.",
+    "en": "Works on its own: a Fire hit ignites the ground for 3 s. Enemies standing or walking there burn."
+   },
+   "code": "me.shoot(Element::Fire, me.facing(), 5);"
   },
   {
    "id": "fire_explosion",
@@ -733,7 +773,12 @@
    "params": {
     "radius": 1.8,
     "share": 0.5
-   }
+   },
+   "use": {
+    "cs": "Funguje samo: ohnivá střela při zásahu vybuchne a zraní i nepřátele v okruhu 1,8 m (polovinou síly). Míř doprostřed skupiny.",
+    "en": "Works on its own: a fire bolt explodes on impact and hurts enemies within 1.8 m (half power). Aim into a group."
+   },
+   "code": "me.shoot(Element::Fire, me.facing(), 5);"
   },
   {
    "id": "fire_inferno",
@@ -755,7 +800,12 @@
    "params": {
     "scale": 1.5,
     "burn_dps": 2
-   }
+   },
+   "use": {
+    "cs": "Zvětší hořící zem i výbuchy o polovinu a hoření je silnější. Kód se nemění, jen střílej Ohněm.",
+    "en": "Makes burning ground and explosions 50 % larger. No code change."
+   },
+   "code": "me.shoot(Element::Fire, me.facing(), 5);"
   },
   {
    "id": "ice_chill",
@@ -774,7 +824,12 @@
    "params": {
     "slow_factor": 0.35,
     "slow_seconds": 1.0
-   }
+   },
+   "use": {
+    "cs": "Funguje samo: zásah Ledem nepřítele zpomalí silněji a na déle. Zpomalený nepřítel tě hůř dožene.",
+    "en": "Works on its own: Ice slows harder and longer."
+   },
+   "code": "me.shoot(Element::Ice, me.facing(), 5);"
   },
   {
    "id": "ice_freeze",
@@ -795,7 +850,12 @@
    "params": {
     "hits": 3,
     "seconds": 1.5
-   }
+   },
+   "use": {
+    "cs": "Třetí zásah Ledem do 4 s nepřítele zmrazí na 1,5 s. Proto střílej Ledem třikrát rychle za sebou, třeba v cyklu.",
+    "en": "The third Ice hit within 4 s freezes the target for 1.5 s. Fire Ice three times quickly, e.g. in a loop."
+   },
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}"
   },
   {
    "id": "ice_shatter",
@@ -815,7 +875,12 @@
    "level": 6,
    "params": {
     "mult": 2.0
-   }
+   },
+   "use": {
+    "cs": "Zmrzlý nepřítel dostane dvojnásobné poškození. Nejdřív ho zmraz Ledem, pak udeř silnou ranou.",
+    "en": "A frozen target takes double damage. Freeze it first, then hit hard."
+   },
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}\nme.shoot(Element::Fire, me.facing(), 10);"
   },
   {
    "id": "ice_nova",
@@ -835,7 +900,12 @@
    "level": 9,
    "params": {
     "radius": 3.0
-   }
+   },
+   "use": {
+    "cs": "Když nepřítele zmrazíš, mráz zpomalí i nepřátele kolem (3 m). Kód stejný jako u Zmrazení.",
+    "en": "Freezing an enemy also slows enemies within 3 m."
+   },
+   "code": "for (int i = 0; i < 3; i++) {\n    me.shoot(Element::Ice, me.facing(), 3);\n}"
   },
   {
    "id": "lightning_arc",
@@ -855,7 +925,12 @@
    "level": 1,
    "params": {
     "chain": 1
-   }
+   },
+   "use": {
+    "cs": "Blesk přeskočí na jednoho nepřítele navíc. Stačí střílet Element::Lightning.",
+    "en": "Lightning chains to one more enemy."
+   },
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
   },
   {
    "id": "lightning_conduct",
@@ -875,7 +950,12 @@
    "level": 5,
    "params": {
     "falloff": 0.85
-   }
+   },
+   "use": {
+    "cs": "Přeskoky Blesku slábnou méně: druhý cíl dostane 85 % místo 70 %.",
+    "en": "Chains lose less: the next target gets 85 % instead of 70 %."
+   },
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
   },
   {
    "id": "lightning_overload",
@@ -896,7 +976,12 @@
    "params": {
     "every": 4,
     "seconds": 1.0
-   }
+   },
+   "use": {
+    "cs": "Každý 4. zásah Bleskem omráčí cíl na 1 s. Počítají se všechny zásahy, i z přeskoků, takže na skupině se omráčení střídá rychle.",
+    "en": "Every 4th Lightning hit stuns for 1 s. Chain hits count too."
+   },
+   "code": "for (int i = 0; i < 4; i++) {\n    me.shoot(Element::Lightning, me.facing(), 3);\n}"
   },
   {
    "id": "lightning_storm",
@@ -917,7 +1002,12 @@
    "level": 9,
    "params": {
     "range_mult": 2.0
-   }
+   },
+   "use": {
+    "cs": "Blesk přeskakuje dvakrát dál, takže zasáhne i rozptýlenou skupinu.",
+    "en": "Lightning chains twice as far."
+   },
+   "code": "me.shoot(Element::Lightning, me.facing(), 5);"
   },
   {
    "id": "earth_weight",
@@ -937,7 +1027,12 @@
    "level": 1,
    "params": {
     "knockback": 1.5
-   }
+   },
+   "use": {
+    "cs": "Odhození Zemí je o polovinu silnější. Odhoď nepřítele, který je moc blízko.",
+    "en": "Earth knockback is 50 % stronger."
+   },
+   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && world.distance(me.pos(), e->pos()) < 3) {\n    me.shoot(Element::Earth, me.facing(), 5);\n}"
   },
   {
    "id": "earth_quake",
@@ -957,7 +1052,12 @@
    "level": 5,
    "params": {
     "seconds": 0.6
-   }
+   },
+   "use": {
+    "cs": "Každý zásah Zemí cíl na 0,6 s omráčí. Hodí se před nabitým útokem bosse.",
+    "en": "Every Earth hit stuns for 0.6 s."
+   },
+   "code": "me.shoot(Element::Earth, me.facing(), 5);"
   },
   {
    "id": "earth_skin",
@@ -977,7 +1077,12 @@
    "level": 5,
    "params": {
     "reduce": 0.1
-   }
+   },
+   "use": {
+    "cs": "Pasivní: dostáváš o 10 % menší poškození. V kódu nic nepíšeš.",
+    "en": "Passive: you take 10 % less damage. No code needed."
+   },
+   "code": ""
   },
   {
    "id": "earth_fissure",
@@ -998,7 +1103,12 @@
    "params": {
     "radius": 1.5,
     "share": 0.4
-   }
+   },
+   "use": {
+    "cs": "Zásah Zemí zraní i nepřátele v okruhu 1,5 m (40 % síly).",
+    "en": "An Earth hit also hurts enemies within 1.5 m (40 %)."
+   },
+   "code": "me.shoot(Element::Earth, me.facing(), 5);"
   },
   {
    "id": "poison_potent",
@@ -1018,7 +1128,12 @@
    "level": 1,
    "params": {
     "stacks": 5
-   }
+   },
+   "use": {
+    "cs": "Jed se sčítá až do 5 dávek místo 3. Opakuj střely Jedem v cyklu.",
+    "en": "Poison stacks up to 5 instead of 3."
+   },
+   "code": "for (int i = 0; i < 5; i++) {\n    me.shoot(Element::Poison, me.facing(), 2);\n}"
   },
   {
    "id": "poison_cloud",
@@ -1039,7 +1154,12 @@
    "params": {
     "radius": 1.6,
     "seconds": 3.0
-   }
+   },
+   "use": {
+    "cs": "Otrávený nepřítel po smrti vypustí jedový oblak na 3 s, který otráví okolí. Otrav víc nepřátel a dorážej je.",
+    "en": "A poisoned enemy releases a poison cloud on death."
+   },
+   "code": "me.shoot(Element::Poison, me.facing(), 5);"
   },
   {
    "id": "poison_wither",
@@ -1059,7 +1179,12 @@
    "level": 8,
    "params": {
     "mult": 1.15
-   }
+   },
+   "use": {
+    "cs": "Otrávení nepřátelé dostávají o 15 % víc poškození od všeho. Nejdřív Jed, pak jiný element.",
+    "en": "Poisoned enemies take 15 % more damage. Poison first, then another element."
+   },
+   "code": "me.shoot(Element::Poison, me.facing(), 3);\nme.shoot(Element::Fire, me.facing(), 8);"
   },
   {
    "id": "wind_gust",
@@ -1079,7 +1204,12 @@
    "level": 1,
    "params": {
     "pierce": 1
-   }
+   },
+   "use": {
+    "cs": "Větrná střela proletí o jednoho nepřítele víc.",
+    "en": "Wind bolts pierce one more enemy."
+   },
+   "code": "me.shoot(Element::Wind, me.facing(), 5);"
   },
   {
    "id": "wind_haste",
@@ -1099,7 +1229,12 @@
    "level": 7,
    "params": {
     "speed": 0.1
-   }
+   },
+   "use": {
+    "cs": "Pasivní: pohybuješ se o 10 % rychleji.",
+    "en": "Passive: you move 10 % faster."
+   },
+   "code": ""
   },
   {
    "id": "wind_tornado",
@@ -1119,7 +1254,12 @@
    "level": 9,
    "params": {
     "speed_mult": 1.4
-   }
+   },
+   "use": {
+    "cs": "Větrné střely letí rychleji a dál (×1,4).",
+    "en": "Wind bolts fly faster and farther (×1.4)."
+   },
+   "code": "me.shoot(Element::Wind, me.facing(), 5);"
   },
   {
    "id": "light_bless",
@@ -1139,7 +1279,12 @@
    "level": 1,
    "params": {
     "heal": 0.2
-   }
+   },
+   "use": {
+    "cs": "Světlo tě vyléčí víc: 20 % způsobeného poškození.",
+    "en": "Light heals you more: 20 % of the damage dealt."
+   },
+   "code": "me.shoot(Element::Light, me.facing(), 5);"
   },
   {
    "id": "light_purge",
@@ -1159,7 +1304,12 @@
    "level": 10,
    "params": {
     "mult": 3.0
-   }
+   },
+   "use": {
+    "cs": "Světlo pálí nemrtvé (kostlivce) a golemy třikrát víc.",
+    "en": "Light burns undead and golems three times as much."
+   },
+   "code": "me.shoot(Element::Light, me.facing(), 5);"
   },
   {
    "id": "light_halo",
@@ -1177,7 +1327,12 @@
     "light_bless"
    ],
    "level": 11,
-   "params": {}
+   "params": {},
+   "use": {
+    "cs": "Když máš plné životy, léčení ze Světla se změní ve štít.",
+    "en": "At full health, Light's healing becomes a shield."
+   },
+   "code": "me.shoot(Element::Light, me.facing(), 5);"
   },
   {
    "id": "shadow_reap",
@@ -1197,7 +1352,12 @@
    "level": 1,
    "params": {
     "threshold": 0.5
-   }
+   },
+   "use": {
+    "cs": "Stín dorazí silněji už nepřátele pod polovinou životů (místo 35 %).",
+    "en": "Shadow finishes enemies below half health (instead of 35 %)."
+   },
+   "code": "Enemy* e = world.nearestEnemy();\nif (e != nullptr && e->hp() * 2 < e->maxHp()) {\n    me.shoot(Element::Shadow, me.facing(), 6);\n}"
   },
   {
    "id": "shadow_leech",
@@ -1217,7 +1377,12 @@
    "level": 11,
    "params": {
     "mana": 0.1
-   }
+   },
+   "use": {
+    "cs": "Stín ti vrátí 10 % způsobeného poškození jako manu. Jediný způsob, jak získat manu útokem.",
+    "en": "Shadow returns 10 % of damage as mana."
+   },
+   "code": "me.shoot(Element::Shadow, me.facing(), 5);"
   },
   {
    "id": "shadow_dread",
@@ -1238,7 +1403,12 @@
    "params": {
     "radius": 4.0,
     "seconds": 2.0
-   }
+   },
+   "use": {
+    "cs": "Když nepřítel padne Stínem, nepřátelé v okruhu 4 m na 2 s utečou.",
+    "en": "A Shadow kill makes enemies within 4 m flee for 2 s."
+   },
+   "code": "me.shoot(Element::Shadow, me.facing(), 5);"
   },
   {
    "id": "arcane_focus",
@@ -1256,7 +1426,12 @@
    "level": 1,
    "params": {
     "mana": 0.1
-   }
+   },
+   "use": {
+    "cs": "Pasivní: všechna kouzla stojí o 10 % méně many. Grimoár ukazuje cenu už se slevou.",
+    "en": "Passive: spells cost 10 % less mana."
+   },
+   "code": ""
   },
   {
    "id": "arcane_flow",
@@ -1274,7 +1449,12 @@
    "level": 1,
    "params": {
     "regen": 0.2
-   }
+   },
+   "use": {
+    "cs": "Pasivní: mana se obnovuje o 20 % rychleji.",
+    "en": "Passive: mana regenerates 20 % faster."
+   },
+   "code": ""
   },
   {
    "id": "arcane_haste",
@@ -1294,7 +1474,12 @@
    "level": 4,
    "params": {
     "cooldown": 0.15
-   }
+   },
+   "use": {
+    "cs": "Pasivní: kouzla se dobíjejí o 15 % rychleji.",
+    "en": "Passive: spells recharge 15 % faster."
+   },
+   "code": ""
   },
   {
    "id": "arcane_crit",
@@ -1315,7 +1500,12 @@
    "params": {
     "chance": 0.1,
     "mult": 2.0
-   }
+   },
+   "use": {
+    "cs": "Každý zásah má 10% šanci na dvojnásobné poškození. Platí pro všechny elementy.",
+    "en": "Every hit has a 10 % chance to deal double."
+   },
+   "code": "me.shoot(Element::Arcane, me.facing(), 5);"
   },
   {
    "id": "arcane_epic",
@@ -1336,7 +1526,12 @@
    "level": 10,
    "params": {
     "mult": 1.1
-   }
+   },
+   "use": {
+    "cs": "Všechny střely jsou větší a dávají o 10 % víc.",
+    "en": "All bolts are bigger and deal 10 % more."
+   },
+   "code": "me.shoot(Element::Arcane, me.facing(), 5);"
   },
   {
    "id": "alchemy_mix",
@@ -1354,7 +1549,12 @@
    "level": 3,
    "params": {
     "mult": 1.2
-   }
+   },
+   "use": {
+    "cs": "Reakce fungují i bez tohoto uzlu, uzel je zesílí o 20 %. Reakci spustíš dvěma různými elementy do 4 s, nejsnáz dvěma střelami v jednom kouzle.",
+    "en": "Reactions work without this node; it makes them 20 % stronger. Two different elements within 4 s, easiest as two shots in one spell."
+   },
+   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"
   },
   {
    "id": "alchemy_master",
@@ -1374,7 +1574,12 @@
    "level": 6,
    "params": {
     "mult": 1.25
-   }
+   },
+   "use": {
+    "cs": "Reakce jsou o dalších 25 % silnější. Kód stejný jako u mixování.",
+    "en": "Reactions are a further 25 % stronger."
+   },
+   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"
   },
   {
    "id": "alchemy_chain",
@@ -1392,7 +1597,12 @@
     "alchemy_mix"
    ],
    "level": 7,
-   "params": {}
+   "params": {},
+   "use": {
+    "cs": "Po reakci zůstane na cíli značka nového elementu, takže třetí element spustí další reakci.",
+    "en": "After a reaction the new element's mark stays, so a third element reacts again."
+   },
+   "code": "me.shoot(Element::Ice, me.facing(), 4);\nme.shoot(Element::Fire, me.facing(), 4);\nme.shoot(Element::Lightning, me.facing(), 4);"
   },
   {
    "id": "alchemy_grand",
@@ -1414,7 +1624,12 @@
    "params": {
     "radius": 2.0,
     "share": 0.5
-   }
+   },
+   "use": {
+    "cs": "Reakce zasáhne i nepřátele v okruhu 2 m (polovinou síly).",
+    "en": "Reactions also hit enemies within 2 m (half power)."
+   },
+   "code": "me.shoot(Element::Ice, me.facing(), 5);\nme.shoot(Element::Fire, me.facing(), 5);"
   }
  ],
  "scrolls": {

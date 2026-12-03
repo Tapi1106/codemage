@@ -49,7 +49,7 @@ func test_guide_has_chapters_for_every_system() -> void:
 	var chapters: Array = JSON.parse_string(FileAccess.get_file_as_string(GuideBook.CONTENT))
 	var titles: Array = chapters.map(func(c): return c.title_cs)
 	for t in ["Postup", "Ovládání", "Úkoly a učení", "Svět a průzkum", "Výbava", "Bestiář", "Kouzlení",
-			"Elementy", "Strom dovedností", "Statistiky", "Pokročilé a 2. dějství"]:
+			"Elementy", "Strom dovedností", "Statistiky", "Pokročilé a 2. dějství", "Programování výbavy"]:
 		assert_has(titles, t)
 	for c in chapters:
 		for s in c.sections:
@@ -95,8 +95,11 @@ func test_guide_code_examples_compile() -> void:
 			var code := str(s.get("code", ""))
 			if code == "":
 				continue
-			var body := code if code.contains("(Event e") or code.contains("(Mage& me") else "void cast(Mage& me, World& world) {\n%s\n}\n" % code
+			var body := code if code.contains("Mage& me") else "void cast(Mage& me, World& world) {\n%s\n}\n" % code
 			var rt := CppLiteRuntime.new()
-			var r: Dictionary = rt.compile(body, GameState.feature_flags(), "cs")
+			var flags := GameState.feature_flags()
+			flags.api = flags.api.duplicate()
+			flags.api.append("Mage.recoverMana")   # prsten
+			var r: Dictionary = rt.compile(body, flags, "cs")
 			assert_true(bool(r.ok), "%s: %s" % [s.heading_cs, str(r.diagnostics)])
 	GameState.set_phase(1)
