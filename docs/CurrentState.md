@@ -1,5 +1,9 @@
 # CurrentState
 
+## První aréna a skákání na rekvizity (D-183)
+
+Po porážce Strážce Typů se v aréně objeví truhla a portál k vesnici. Hráč po vítězství odchází interakcí s portálem. Vyčištěnou arénu lze znovu navštívit pro zbylou kořist. Bedny a sudy mají kolizi podle skutečné výšky a hráč na nich může přistát.
+
 ## Pohled z první osoby (D-182)
 
 Klávesa V a volba v nastavení přepínají mezi pohledem z první a třetí osoby. První osoba má svislý pohled myší, vlastní FOV 50–95° a ruce reagující na vybavenou hůlku, zbroj, rukavice a prsteny. Pohled a FOV se ukládají do nastavení. Kouzla používají stávající pravidla a jejich projektily letí ve vodorovné bojové rovině.

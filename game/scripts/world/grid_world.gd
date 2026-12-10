@@ -25,6 +25,7 @@ const GROUND := {
 	"~": ["water", "#2f6fae"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
 }
 var ground_tint := Color.WHITE
+var hide_gate_model := false
 ## D-181: barva světla kompilačního obelisku podle regionu (každý region má „svůj“ obelisk)
 var waystone_color := Color("#6fd0f0")
 const WAYSTONE_COLORS := {"memory_forge": "#ffa055", "swamp": "#9ff08a", "abyss": "#b48cff", "core": "#ff7ad9",
@@ -459,6 +460,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):
 		return
+	if ch == "P" and hide_gate_model:
+		return
 	var kind: String = OBJECTS[ch]
 	var seed_value := x * 31 + z * 17
 	if kind in BATCHED:
@@ -496,6 +499,11 @@ func _place(ch: String, x: int, z: int) -> void:
 	add_child(node)
 	_add_lights(kind, node)
 	if ch in BLOCKING:
+		if kind == "crate" or kind == "barrel":
+			var width := 0.7 if kind == "crate" else 0.52
+			var bounds := Vector3(width, 0.7, width) * node.scale
+			_add_box_collider(center + Vector3.UP * bounds.y * 0.5, bounds)
+			return
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
 

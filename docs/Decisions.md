@@ -1130,3 +1130,9 @@ Pergamen zachovává ozdobný rám a tlumí kresbu pod textem. Strom dovedností
 Přepínání V je přemapovatelné a pohled lze vybrat i v nastavení. Kamera první osoby sdílí natočení se třetí osobou, má samostatný svislý úhel a ukládané svislé FOV 50–95° s výchozí hodnotou 72°. Pohled může hráč ovládat myší a v první osobě i pravou páčkou. Hráčův sprite se v první osobě skryje a shader stěn nepoužívá průhled z třetí osoby.
 
 Ruce vykresluje pixelová vrstva pod HUD. Dlouhé hole mají šest siluet hlavice podle stylu a krystaly podle vzácnosti. Dřík se kreslí za předloktí a prsty, spodní část míří od rukávu. Rukávy, rukavice a prsteny se aktualizují při změně výbavy. Signál úspěšného seslání animuje zdvih hole podle skutečné doby přípravy. Vodorovná simulace a C++ API zůstávají stejné. Značka míření ukazuje projekci jejich bojové roviny.
+
+## D-183 – Ruční odchod z první arény a skákání na bedny
+
+Vítězství nad Strážcem Typů zpřístupní truhlu, bonusovou kořist a označený portál k vesnici. Truhla drží stálou souřadnici kvůli ukládání a portálem lze přijít zpět do vyčištěné arény pro zbývající kořist. Uložené hry ze starších vydání mohou získat původní odměnu ve vesnici.
+
+Bedny a sudy mají nízký fyzický kolizní tvar podle modelu a zůstávají překážkou pro plánování trasy. Hráč na jejich horní plochu doskočí běžným skokem.

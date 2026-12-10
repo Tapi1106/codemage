@@ -27,6 +27,29 @@ func test_jump_goes_up_and_lands() -> void:
 	assert_lt(p.global_position.y, 0.1)
 
 
+func test_player_lands_on_crate_and_can_jump_again() -> void:
+	var world := GridWorld.new()
+	world.load_text(".....\n..x..\n..@..\n.....")
+	add_child_autofree(world)
+	var p := Player.new()
+	p.world = world
+	p.position = world.player_start + Vector3.UP * 0.05
+	add_child_autofree(p)
+	await wait_physics_frames(3)
+	assert_true(p.jump())
+	Input.action_press("move_up")
+	for i in 30:
+		await wait_physics_frames(1)
+		if p.position.z <= 1.55:
+			break
+	Input.action_release("move_up")
+	await wait_physics_frames(50)
+	assert_almost_eq(p.position.z, 1.5, 0.24)
+	assert_almost_eq(p.position.y, 0.7, 0.03)
+	assert_true(p.is_on_floor())
+	assert_true(p.jump(), "Z horní strany bedny jde vyskočit znovu.")
+
+
 func test_boss_spell_passes_under_jumping_player() -> void:
 	var arena: Node = Arena.instantiate()
 	add_child_autofree(arena)

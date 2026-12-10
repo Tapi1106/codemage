@@ -87,6 +87,9 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	var arena = load("res://scenes/main/boss_r1.tscn").instantiate()
 	add_child_autofree(arena)
 	await wait_physics_frames(2)
+	var exits := func() -> Array:
+		return arena.root3d.get_children().filter(func(node): return node is Portal)
+	assert_eq(exits.call().size(), 0, "Portál ven se objeví až po vítězství.")
 	arena.boss.set_physics_process(false)
 	var rounds := 0
 	while arena.boss.is_alive() and rounds < 20:
@@ -105,6 +108,7 @@ func test_region1_full_playthrough_with_save_and_load() -> void:
 	assert_false(arena.boss.is_alive())
 	assert_eq(Quests.state("r1_boss"), "done")
 	assert_eq(GameState.language_phase, 2, "odemčeny podmínky")
+	assert_eq(exits.call().size(), 1, "Po vítězství lze odejít portálem.")
 	var boss_chests := get_tree().get_nodes_in_group("chests").filter(func(c): return c.kind == "boss")
 	assert_eq(boss_chests.size(), 1)
 	var loot: ItemData = boss_chests[0].open_now(arena)

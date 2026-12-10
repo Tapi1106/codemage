@@ -65,6 +65,9 @@ var character_menu: GameWindow
 const LootPickup = preload("res://scripts/world/loot_pickup.gd")
 const CharacterMenu = preload("res://scripts/ui/character_menu.gd")
 var smithy: SmithyUI
+const FIRST_ARENA := "res://scenes/main/boss_r1.tscn"
+const FIRST_ARENA_REWARD := "arena_reward_inside:boss_r1"
+const FIRST_ARENA_CLEARED := "arena_reward:boss_r1"
 const FirstPersonHands = preload("res://scripts/ui/first_person_hands.gd")
 var _first_person_hands: Control
 var build_editor: BuildEditor
@@ -98,6 +101,7 @@ func _ready() -> void:
 
 	world = GridWorld.new()
 	world.name = "Grid"
+	world.hide_gate_model = scene_file_path == FIRST_ARENA
 	if map_path.get_file() in ["compiler_gate.txt", "memory_forge.txt"]:
 		world.ground_tint = Color("#b5a69c")
 	world.torch_energy = torch_energy if torch_energy > 0.0 else (0.9 if sun_energy >= 0.8 else 1.7)
@@ -209,14 +213,15 @@ func _ready() -> void:
 		if world.portals[i] == null:
 			continue
 		var cfg: Dictionary = portals[i] if i < portals.size() else {}
-		if Quests.check(cfg.get("hide_after", "")):
+		var revisit: bool = cfg.get("scene", "") == FIRST_ARENA and FIRST_ARENA_REWARD in GameState.flags
+		if scene_file_path == FIRST_ARENA or (Quests.check(cfg.get("hide_after", "")) and not revisit):
 			continue
 		var p := Portal.new()
 		p.position = world.portals[i]
 		p.target_scene = cfg.get("scene", "")
 		p.region_gate = scene_file_path.get_file().get_basename() in RegionTravel.MAPS and p.target_scene.get_file().get_basename() in RegionTravel.MAPS
 		p.target_spawn = RegionTravel.arrival(p.target_scene, scene_file_path, cfg.get("spawn", Vector3.ZERO), p.region_gate)
-		p.requires = cfg.get("requires", "")
+		p.requires = "" if revisit else cfg.get("requires", "")
 		p.label = RegionTravel.label_for(p.target_scene)
 		p.trial_portal = p.target_scene.get_file().begins_with("boss_")
 		root3d.add_child(p)
@@ -225,7 +230,10 @@ func _ready() -> void:
 		stone.position = world.waystone
 		root3d.add_child(stone)
 	_restore_arena_rewards()
-	if world.boss_spawn != Vector3.INF:
+	var first_arena_cleared := scene_file_path == FIRST_ARENA and FIRST_ARENA_CLEARED in GameState.flags
+	if first_arena_cleared:
+		_show_first_arena_victory()
+	elif world.boss_spawn != Vector3.INF:
 		boss = Boss.new()
 		boss.name = "Boss"
 		boss.position = world.boss_spawn + Vector3(0, 0.05, 0)
@@ -794,6 +802,20 @@ func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:
 func _on_boss_defeated(b: Boss) -> void:
 	_refresh_hud_windows()
 	hud.get_node("BossBar").hide()
+	if scene_file_path == FIRST_ARENA:
+		if FIRST_ARENA_CLEARED not in GameState.flags:
+			GameState.flags.append(FIRST_ARENA_CLEARED)
+			GameState.flags.append(FIRST_ARENA_REWARD)
+			var bonus := Skills.roll_scroll("boss")
+			if not bonus.is_empty():
+				GameState.flags.append("arena_scroll:boss_r1:" + bonus)
+		Quests.on_boss_defeated(b.boss_id)
+		_show_first_arena_victory()
+		hud.show_banner("Vítězství · truhla a portál jsou připravené" if Loc.language == "cs"
+			else "Victory · the chest and exit portal are ready", Color("#f1cf8a"))
+		if self == get_tree().current_scene:
+			GameState.autosave()
+		return
 	if self == get_tree().current_scene and scene_file_path.get_file().begins_with("boss_"):
 		var arena := scene_file_path.get_file().get_basename()
 		var reward := "arena_reward:" + arena
@@ -828,21 +850,42 @@ func _recover_completed_arena() -> void:
 		_return_from_arena()
 
 
+func _show_first_arena_victory() -> void:
+	var destination: Dictionary = portals[0]
+	var exit_portal := Portal.new()
+	exit_portal.position = world.portals[0]
+	exit_portal.target_scene = destination.scene
+	exit_portal.target_spawn = RegionTravel.arrival(destination.scene, FIRST_ARENA, destination.spawn)
+	exit_portal.trial_portal = true
+	exit_portal.label = "Návrat do vesnice" if Loc.language == "cs" else "Return to the village"
+	exit_portal.add_child(Visual.model("trial_portal", false))
+	root3d.add_child(exit_portal)
+	if FIRST_ARENA_REWARD not in GameState.flags:
+		return
+	var point := world.boss_spawn + Vector3(0, 0, 2)
+	spawn_chest("boss", point)
+	_spawn_arena_bonus("boss_r1", point + Vector3.RIGHT * 1.4)
+
+
 func _restore_arena_rewards() -> void:
 	for gate in portals:
 		var arena: String = gate.scene.get_file().get_basename()
-		if not GameState.flags.has("arena_reward:" + arena):
+		if not GameState.flags.has("arena_reward:" + arena) or (arena == "boss_r1" and FIRST_ARENA_REWARD in GameState.flags):
 			continue
 		var point := RegionTravel.arrival(scene_file_path, gate.scene, world.player_start)
 		var chest_pos := point + Vector3.RIGHT * 0.40
 		spawn_chest("boss", chest_pos)
-		var claim := "arena_xp:" + arena
-		if claim not in GameState.flags:
-			LootPickup.spawn(root3d, point + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3, claim)
-		for kind in ["element", "wisdom"]:
-			var scroll_claim: String = "arena_scroll:" + arena + ":" + kind
-			if scroll_claim in GameState.flags:
-				ScrollPickup.spawn(root3d, point + Vector3(-0.4, 0.33, 0.3), player, kind, false, scroll_claim)
+		_spawn_arena_bonus(arena, point)
+
+
+func _spawn_arena_bonus(arena: String, point: Vector3) -> void:
+	var claim := "arena_xp:" + arena
+	if claim not in GameState.flags:
+		LootPickup.spawn(root3d, point + Vector3.UP * 0.55, player, 18 + region * 6, null, 12 + region * 3, claim)
+	for kind in ["element", "wisdom"]:
+		var scroll_claim: String = "arena_scroll:" + arena + ":" + kind
+		if scroll_claim in GameState.flags:
+			ScrollPickup.spawn(root3d, point + Vector3(-0.4, 0.33, 0.3), player, kind, false, scroll_claim)
 
 
 func _build_boss_bar() -> void:

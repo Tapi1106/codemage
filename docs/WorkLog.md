@@ -387,3 +387,8 @@
 - Balíčky pro Windows a Linux byly sestaveny lokálně ze zdroje 46fc323. Testy cpplite prošly, v GUT prošlo 405 testů a jeden test sanitizéru byl přeskočen kvůli kompilátoru.
 - Linuxový archiv byl rozbalen a hra spuštěna v místním kontejneru Ubuntu 24.04. Na Windows byla ověřena místní i přihlášená aktualizace z 0.1.25, včetně zachování souboru v odděleném testovacím profilu.
 - Pět souborů vydání prošlo kontrolou SHA-256 na GitHubu. Aktualizaci zpřístupňuje manifest ve větvi main.
+
+## 2026-12-11 · První boss a skákání na bedny (D-183)
+
+- První aréna po vítězství zpřístupní truhlu a portál. Ověřen skutečný přechod do vesnice, uložení otevřené truhly s nevyzvednutou kořistí a opětovný vstup do vyčištěné arény.
+- Pro bedny a sudy jsou použité skutečné rozměry kolize. Regresní test procvičuje doskok na bednu a následný odraz.
