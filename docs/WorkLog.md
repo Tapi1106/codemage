@@ -381,3 +381,9 @@
 - Přepínání V a z nastavení. Kamera má vlastní FOV a svislý pohled, obrazy vybavených rukou a hůlky reagují na změnu předmětů a úspěšné sesílání.
 - Přidán kontrolní test výšky kamery, FOV, vodorovného herního míření, skrytí rukou při pauze a obnovení třetí osoby. První osoba používá stejná pravidla bojové simulace.
 - Přepracovaná kresba rukou a dlouhých holí po vizuální kontrole. Dřík míří mimo předloktí a zápěstí a sevřené prsty mají přednost při vykreslování.
+
+## 2026-12-11 · Soukromé vydání v0.1.26-playtest
+
+- Balíčky pro Windows a Linux byly sestaveny lokálně ze zdroje 46fc323. Testy cpplite prošly, v GUT prošlo 405 testů a jeden test sanitizéru byl přeskočen kvůli kompilátoru.
+- Linuxový archiv byl rozbalen a hra spuštěna v místním kontejneru Ubuntu 24.04. Na Windows byla ověřena místní i přihlášená aktualizace z 0.1.25, včetně zachování souboru v odděleném testovacím profilu.
+- Pět souborů vydání prošlo kontrolou SHA-256 na GitHubu. Aktualizaci zpřístupňuje manifest ve větvi main.
