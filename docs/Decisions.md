@@ -1124,3 +1124,9 @@ Pergamen zachovává ozdobný rám a tlumí kresbu pod textem. Strom dovedností
   - Ikony elementů (atlas rozšířen o jed, vítr, světlo, stín, arkánu a zámek).
   - Element slotu = první střela ze suchého běhu (`analysis.element`).
 - **Aréna Hydry:** diagonální prkna nahrazena lesní půdou.
+
+## D-182 – Přepínatelný pohled z první osoby
+
+Přepínání V je přemapovatelné a pohled lze vybrat i v nastavení. Kamera první osoby sdílí natočení se třetí osobou, má samostatný svislý úhel a ukládané svislé FOV 50–95° s výchozí hodnotou 72°. Pohled může hráč ovládat myší a v první osobě i pravou páčkou. Hráčův sprite se v první osobě skryje a shader stěn nepoužívá průhled z třetí osoby.
+
+Ruce vykresluje pixelová vrstva pod HUD. Dlouhé hole mají šest siluet hlavice podle stylu a krystaly podle vzácnosti. Dřík se kreslí za předloktí a prsty, spodní část míří od rukávu. Rukávy, rukavice a prsteny se aktualizují při změně výbavy. Signál úspěšného seslání animuje zdvih hole podle skutečné doby přípravy. Vodorovná simulace a C++ API zůstávají stejné. Značka míření ukazuje projekci jejich bojové roviny.

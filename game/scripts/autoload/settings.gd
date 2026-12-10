@@ -19,6 +19,8 @@ var camera_distance := 11.0
 var spell_flashes := 1.0
 var camera_shake := 1.0
 var camera_pitch := 45.0
+var first_person := false
+var first_person_fov := 72.0
 var language := "cs"
 var hack_time := 1.0          ## násobitel časového limitu hackování (0 = bez limitu)
 var editor_font_size := 22
@@ -82,7 +84,8 @@ func to_dict() -> Dictionary:
 		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax, "keyboard_overrides": keyboard_overrides,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path,
 		"spell_flashes": spell_flashes, "camera_shake": camera_shake,
-		"graphics_quality": graphics_quality, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch}
+		"graphics_quality": graphics_quality, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch,
+		"first_person": first_person, "first_person_fov": first_person_fov}
 
 
 func save_settings() -> void:
@@ -97,7 +100,9 @@ func load_settings() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for k in d:
-		if k in ["graphics_quality", "camera_distance", "camera_pitch", "editor_font_size", "spell_flashes", "camera_shake",
+		if k == "first_person" and typeof(d[k]) != TYPE_BOOL:
+			continue
+		if k in ["graphics_quality", "camera_distance", "camera_pitch", "first_person_fov", "editor_font_size", "spell_flashes", "camera_shake",
 				"grimoire_font_size", "dialogue_font_size"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
 			continue
 		if k in to_dict() and (k != "keyboard_overrides" or d[k] is Dictionary):
@@ -113,3 +118,4 @@ func load_settings() -> void:
 	if not FONT_SIZES.has(dialogue_font_size):
 		dialogue_font_size = 33
 	camera_pitch = clampf(camera_pitch, 22.0, 65.0)
+	first_person_fov = clampf(first_person_fov, 50.0, 95.0)

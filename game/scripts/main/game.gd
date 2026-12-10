@@ -65,6 +65,8 @@ var character_menu: GameWindow
 const LootPickup = preload("res://scripts/world/loot_pickup.gd")
 const CharacterMenu = preload("res://scripts/ui/character_menu.gd")
 var smithy: SmithyUI
+const FirstPersonHands = preload("res://scripts/ui/first_person_hands.gd")
+var _first_person_hands: Control
 var build_editor: BuildEditor
 var knowledge_tree: KnowledgeTree
 var skill_tree_ui: SkillTreeUI
@@ -247,6 +249,10 @@ func _ready() -> void:
 	ui.name = "UI"
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
+	_first_person_hands = FirstPersonHands.new()
+	_first_person_hands.player = player
+	ui.add_child(_first_person_hands)
+	_set_camera_perspective(Settings.first_person)
 	hud = Hud.new()
 	hud.name = "Hud"
 	hud.map_available = tutorial.is_empty()
@@ -428,6 +434,9 @@ func _refresh_quest_map(id := "", state := "") -> void:
 func _refresh_hud_windows() -> void:
 	var clear_view := not any_window_open()
 	hud.visible = not (spell_editor.visible or quest_editor.visible or hack_editor.is_open())
+	if clear_view and camera.first_person != Settings.first_person:
+		_set_camera_perspective(Settings.first_person)
+	_first_person_hands.visible = camera.first_person and clear_view and not player.is_dead
 	_refresh_cursor()
 	if is_instance_valid(_minimap):
 		_minimap.visible = clear_view and (not is_instance_valid(boss) or not boss.is_alive())
@@ -459,9 +468,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_CTRL:
 		_refresh_cursor()
 	if _cursor_captured and not any_window_open() and not get_tree().paused:
-		if event is InputEventMouseMotion and not is_zero_approx(event.screen_relative.x):
+		if event is InputEventMouseMotion and (camera.first_person or not is_zero_approx(event.screen_relative.x)):
 			player.mouse_look = true
-			camera.look_with_mouse(event.screen_relative.x)
+			camera.look_with_mouse(event.screen_relative.x, event.screen_relative.y)
 		elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
 			player.mouse_look = false
 
@@ -708,6 +717,14 @@ func nearest_interactable() -> Node3D:
 
 
 func _process(_delta: float) -> void:
+	if camera.first_person and not any_window_open() and not get_tree().paused:
+		for device in Input.get_connected_joypads():
+			var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
+			if stick.length() > 0.22:
+				camera.look_with_mouse(stick.x * _delta * 650.0, stick.y * _delta * 650.0)
+				break
+	if player.is_dead:
+		_first_person_hands.hide()
 	_refresh_cursor()
 	if is_instance_valid(boss) and boss.is_alive() and is_instance_valid(hack_system):
 		var shot := hack_system.nearest_hackable()
@@ -729,7 +746,12 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if any_window_open() or get_tree().paused:
 		return
-	if event.is_action_pressed("interact"):
+	if event.is_action_pressed("toggle_perspective"):
+		Settings.first_person = not camera.first_person
+		_set_camera_perspective(Settings.first_person)
+		Settings.save_settings()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact"):
 		var n := nearest_interactable()
 		if n:
 			get_viewport().set_input_as_handled()
@@ -752,6 +774,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pause"):
 		pause_menu.open()
+
+
+func _set_camera_perspective(enabled: bool) -> void:
+	camera.set_first_person(enabled)
+	player.set_first_person(enabled)
+	_first_person_hands.visible = enabled and not player.is_dead
 
 
 func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:

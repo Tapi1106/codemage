@@ -16,6 +16,9 @@ var secondary_target: Node3D
 var yaw_degrees := 0.0
 var _target_yaw := 0.0
 const MOUSE_DEGREES_PER_PIXEL := 0.18
+const EYE_HEIGHT := 1.15
+var first_person := false
+var _eye_pitch := 0.0
 var _focus := Vector3.ZERO
 var occlusion_uv := Vector2(0.5, 0.5)
 var occlusion_depth := 0.0
@@ -52,12 +55,25 @@ func rotate_step(direction: int) -> void:
 	_target_yaw = wrapf(_target_yaw + 90.0 * direction, -180.0, 180.0)
 
 
-func look_with_mouse(horizontal: float) -> void:
-	if is_zero_approx(horizontal):
-		return
+func look_with_mouse(horizontal: float, vertical := 0.0) -> void:
 	_target_yaw = wrapf(_target_yaw - horizontal * MOUSE_DEGREES_PER_PIXEL, -180.0, 180.0)
+	if first_person:
+		_eye_pitch = clampf(_eye_pitch - vertical * MOUSE_DEGREES_PER_PIXEL, -75.0, 75.0)
 	# Pohyb a kouzla použijí nový směr hned, transformace se změní jednou za snímek.
 	yaw_degrees = _target_yaw
+
+
+func set_first_person(enabled: bool) -> void:
+	if first_person == enabled:
+		return
+	first_person = enabled
+	near = 0.045 if enabled else 0.1
+	fov = Settings.first_person_fov if enabled else perspective_fov
+	_occlusion_published = false
+	_focus_published = -1.0
+	focus_node = null
+	focus_strength = 0.0
+	snap_to_target()
 
 
 func billboard_y_scale() -> float:
@@ -105,6 +121,15 @@ func _update_transform(delta: float) -> void:
 		jitter = Vector3(randf_range(-k, k), randf_range(-k, k) * 0.6, randf_range(-k, k))
 		if _shake_time <= 0.0:
 			_shake = 0.0
+	if first_person and is_instance_valid(target):
+		fov = Settings.first_person_fov
+		global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(_eye_pitch), yaw, 0.0)),
+			target.global_position + Vector3.UP * EYE_HEIGHT + jitter.limit_length(0.06))
+		if not _occlusion_published:
+			RenderingServer.global_shader_parameter_set("player_depth", 0.0)
+			RenderingServer.global_shader_parameter_set("focus_strength", 0.0)
+			_occlusion_published = true
+		return
 	var next_transform := Transform3D(Basis.from_euler(Vector3(-pitch, yaw, 0.0)), focus + offset + jitter)
 	if not global_transform.is_equal_approx(next_transform):
 		global_transform = next_transform

@@ -375,3 +375,9 @@
   - Problémy cestou:
     - Krajina za okrajem byla bez normál a pak přesvícená. Opraveno oboustrannými trojúhelníky s `generate_normals()` a lineárními barvami vrcholů.
     - Rudé pásy prken v Bažině způsobovala sytá barva prken pod pochodněmi.
+
+## 2026-12-10 · Pohled z první osoby (D-182)
+
+- Přepínání V a z nastavení. Kamera má vlastní FOV a svislý pohled, obrazy vybavených rukou a hůlky reagují na změnu předmětů a úspěšné sesílání.
+- Přidán kontrolní test výšky kamery, FOV, vodorovného herního míření, skrytí rukou při pauze a obnovení třetí osoby. První osoba používá stejná pravidla bojové simulace.
+- Přepracovaná kresba rukou a dlouhých holí po vizuální kontrole. Dřík míří mimo předloktí a zápěstí a sevřené prsty mají přednost při vykreslování.

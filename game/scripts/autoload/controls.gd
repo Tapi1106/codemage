@@ -21,6 +21,7 @@ const DEFAULT_BINDINGS := {
 	"cast_4": [KEY_4],
 	"camera_left": [],
 	"camera_right": [],
+	"toggle_perspective": [KEY_V],
 	"pause": [KEY_ESCAPE],
 	"toggle_map": [KEY_M],
 	"quest_log": [KEY_J],

@@ -4,6 +4,7 @@ extends Node
 ## typované sloty, mana = akce + kroky, cooldown = typ + délka + kroky, čas sesílání, škálování magií.
 
 signal cast_result(slot: int, result: Dictionary)
+signal cast_started(element: int, windup: float)
 signal message(text: String, kind: String)
 
 const FamiliarActor = preload("res://scripts/systems/familiar_actor.gd")
@@ -143,6 +144,7 @@ func cast_slot(slot: int) -> Dictionary:
 				action.cast_id = cast_counter
 	var pending := {"actions": queued, "mult": mult, "cast_id": cast_counter}
 	var cast_time := float(spec.cast_time)
+	cast_started.emit(main_element, cast_time)
 	if cast_time > 0.0:
 		player.stun(cast_time)          # rituál: hráč při sesílání stojí
 		_pending = pending

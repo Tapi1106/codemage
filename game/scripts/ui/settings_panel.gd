@@ -19,6 +19,12 @@ func _ready() -> void:
 	_slider("ui.camera_shake", Settings.camera_shake, func(v): Settings.camera_shake = v)
 	_slider("ui.camera_distance", Settings.camera_distance, func(v): Settings.camera_distance = v, 6.0, 20.0, 0.5)
 	_slider("ui.camera_pitch", Settings.camera_pitch, func(v): Settings.camera_pitch = v, 22.0, 65.0, 1.0)
+	var first_person := CheckBox.new()
+	first_person.button_pressed = Settings.first_person
+	first_person.toggled.connect(func(enabled): Settings.first_person = enabled; _apply())
+	visibility_changed.connect(func(): first_person.set_pressed_no_signal(Settings.first_person))
+	_row("ui.first_person", first_person)
+	_slider("ui.first_person_fov", Settings.first_person_fov, func(v): Settings.first_person_fov = v, 50.0, 95.0, 1.0, "°")
 	var lang := OptionButton.new()
 	lang.add_item("Čeština")
 	lang.add_item("English")
@@ -150,7 +156,7 @@ func _row(key: String, control: Control) -> void:
 	add_child(h)
 
 
-func _slider(key: String, value: float, setter: Callable, low := 0.0, high := 1.0, step := 0.05) -> void:
+func _slider(key: String, value: float, setter: Callable, low := 0.0, high := 1.0, step := 0.05, suffix := "") -> void:
 	var s := HSlider.new()
 	s.min_value = low
 	s.max_value = high
@@ -158,7 +164,18 @@ func _slider(key: String, value: float, setter: Callable, low := 0.0, high := 1.
 	s.value = value
 	s.custom_minimum_size = Vector2(220, 24)
 	s.value_changed.connect(func(v): setter.call(v); _apply())
-	_row(key, s)
+	if suffix.is_empty():
+		_row(key, s)
+		return
+	var box := HBoxContainer.new()
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(s)
+	var reading := Label.new()
+	reading.text = str(int(value)) + suffix
+	reading.custom_minimum_size.x = 48
+	box.add_child(reading)
+	s.value_changed.connect(func(v): reading.text = str(int(v)) + suffix)
+	_row(key, box)
 
 
 func _check(key: String, value: bool, setter: Callable) -> void:

@@ -1,6 +1,36 @@
 extends GutTest
 
 
+func test_first_person_uses_eye_height_and_keeps_aim_horizontal() -> void:
+	var original_fov := Settings.first_person_fov
+	var original_mode := Settings.first_person
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(1)
+	var camera: FollowCamera = game.camera
+	Settings.first_person_fov = 85.0
+	Settings.first_person = true
+	game._set_camera_perspective(true)
+	assert_false(game.player.sprite.visible)
+	assert_true(game._first_person_hands.visible)
+	assert_almost_eq(camera.global_position.y - game.player.global_position.y, FollowCamera.EYE_HEIGHT, 0.001)
+	assert_eq(camera.fov, 85.0)
+	camera.look_with_mouse(0.0, -180.0)
+	camera._process(0.0)
+	assert_gt((-camera.global_basis.z).y, 0.1)
+	assert_eq(game.player.facing_vector().y, 0.0)
+	game.pause_menu.open()
+	assert_false(game._first_person_hands.visible)
+	game.pause_menu.close()
+	assert_true(game._first_person_hands.visible)
+	game._set_camera_perspective(false)
+	assert_true(game.player.sprite.visible)
+	assert_false(game._first_person_hands.visible)
+	assert_eq(camera.fov, camera.perspective_fov)
+	Settings.first_person_fov = original_fov
+	Settings.first_person = original_mode
+
+
 func test_side_mouse_button_can_cast_without_losing_keyboard() -> void:
 	Controls.apply_keyboard_overrides({"cast_2": -MOUSE_BUTTON_XBUTTON1})
 	var event := InputEventMouseButton.new()

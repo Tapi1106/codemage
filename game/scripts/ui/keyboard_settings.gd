@@ -9,6 +9,7 @@ const LABELS := {
 	"move_down": ["Pohyb dolů", "Move down"],
 	"dash": ["Úskok", "Dash"],
 	"jump": ["Skok", "Jump"],
+	"toggle_perspective": ["Přepnout pohled kamery", "Switch camera perspective"],
 	"interact": ["Interakce", "Interact"],
 	"hack": ["Hackování kouzla", "Hack spell"],
 	"cast_1": ["Kouzlo 1", "Spell 1"],

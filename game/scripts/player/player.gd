@@ -129,6 +129,10 @@ func set_camera(cam: FollowCamera) -> void:
 		_apply_billboard_scale()
 
 
+func set_first_person(enabled: bool) -> void:
+	sprite.visible = not enabled
+
+
 ## Vstup jako vektor obrazovky (x doprava, y dolů) – lze nastavit i z testů.
 func read_input() -> Vector2:
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -375,7 +379,7 @@ func _tick_stats(delta: float) -> void:
 
 ## Jednotkový vektor směru pohledu ve světě (x, z).
 func facing_vector() -> Vector3:
-	if mouse_look:
+	if mouse_look or (camera and camera.first_person):
 		return screen_to_world(Vector2.UP)
 	var v := Vector2.ZERO
 	match facing:
