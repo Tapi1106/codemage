@@ -133,6 +133,9 @@ func _save_row(slot: int) -> Control:
 	h.add_child(left)
 	var slot_label := Label.new()
 	slot_label.text = ("Automatické uložení" if cs else "Autosave") if slot == 0 else ("Slot %d" % slot)
+	if slot > 0 and not info.save_name.is_empty():
+		slot_label.text += " · " + info.save_name
+	slot_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	slot_label.add_theme_font_size_override("font_size", 24)
 	slot_label.add_theme_color_override("font_color", UiTheme.TEXT if info.exists else UiTheme.DIM)
 	left.add_child(slot_label)

@@ -51,6 +51,7 @@ signal saved(slot: int)
 signal codex_unlocked(id: String)
 
 const SAVE_DIR := "user://saves/"
+const SAVE_NAME_LENGTH := 48
 
 
 func _ready() -> void:
@@ -232,12 +233,16 @@ func snapshot() -> Dictionary:
 	return data
 
 
-func save_game(slot: int) -> bool:
+func save_game(slot: int, save_name := "") -> bool:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var f := FileAccess.open(save_path(slot), FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(snapshot(), "  "))
+	var data := snapshot()
+	var title := _clean_save_name(save_name)
+	if slot > 0 and not title.is_empty():
+		data["save_name"] = title
+	f.store_string(JSON.stringify(data, "  "))
 	f.close()
 	saved.emit(slot)
 	return true
@@ -253,24 +258,24 @@ static func has_save(slot: int) -> bool:
 
 
 static func save_slot_status(slot: int) -> String:
-	var path := save_path(slot)
-	var file := FileAccess.open(path, FileAccess.READ)
+	return save_status_from_info(save_slot_info(slot))
+
+
+static func save_status_from_info(info: Dictionary) -> String:
 	var cs := Loc.language == "cs"
-	if file == null:
+	if not info.exists:
 		return "Prázdný slot" if cs else "Empty slot"
-	var data = JSON.parse_string(file.get_as_text())
-	if not data is Dictionary:
+	if info.damaged:
 		return "Poškozená pozice" if cs else "Damaged save"
-	var saved_time := str(data.get("time", ""))
-	var suffix := ""
-	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
-		var modified := FileAccess.get_modified_time(path)
-		if modified <= 0:
-			return "Uloženo · datum neznámé" if cs else "Saved · unknown date"
-		saved_time = Time.get_datetime_string_from_unix_time(modified)
-		suffix = " UTC"
-	var date := "%d. %d. %s" % [saved_time.substr(8, 2).to_int(), saved_time.substr(5, 2).to_int(), saved_time.left(4)] if cs else saved_time.left(10)
-	return ("%s · %s %s" % ["Uloženo" if cs else "Saved", date, saved_time.substr(11, 5)]) + suffix
+	if info.date.is_empty():
+		return "Uloženo · datum neznámé" if cs else "Saved · unknown date"
+	return "%s · %s %s" % ["Uloženo" if cs else "Saved", info.date, info.time]
+
+
+static func _clean_save_name(value: Variant) -> String:
+	if not value is String:
+		return ""
+	return value.replace("\r", " ").replace("\n", " ").replace("\t", " ").strip_edges().left(SAVE_NAME_LENGTH).strip_edges()
 
 
 ## D-175: rozepsaná kouzla z uložené pozice (staré pozice je nemají).
@@ -291,7 +296,7 @@ static func save_slot_info(slot: int) -> Dictionary:
 
 static func save_file_info(path: String) -> Dictionary:
 	var info := {"exists": FileAccess.file_exists(path), "damaged": false, "date": "", "time": "", "utc": false,
-		"region": 0, "level": 0}
+		"region": 0, "level": 0, "save_name": ""}
 	if not info.exists:
 		return info
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -300,6 +305,7 @@ static func save_file_info(path: String) -> Dictionary:
 		return info
 	info.region = int(data.get("region", 0))
 	info.level = int(data.get("level", 1))
+	info.save_name = _clean_save_name(data.get("save_name", ""))
 	var saved_time := str(data.get("time", ""))
 	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
 		var modified := FileAccess.get_modified_time(path)

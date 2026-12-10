@@ -392,3 +392,8 @@
 
 - První aréna po vítězství zpřístupní truhlu a portál. Ověřen skutečný přechod do vesnice, uložení otevřené truhly s nevyzvednutou kořistí a opětovný vstup do vyčištěné arény.
 - Pro bedny a sudy jsou použité skutečné rozměry kolize. Regresní test procvičuje doskok na bednu a následný odraz.
+
+## 2026-12-11 · Vlastní názvy uložených pozic (D-184)
+
+- Ruční uloženou pozici lze před uložením pojmenovat. Pauza a hlavní menu ukazují vlastní název vedle čísla slotu a zachovávají datum uložení.
+- Rozpracované vydání 0.1.27 bylo zastaveno před vytvořením balíčků. Manifest pro hráče zůstává na 0.1.26.

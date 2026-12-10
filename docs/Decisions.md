@@ -1136,3 +1136,7 @@ Ruce vykresluje pixelová vrstva pod HUD. Dlouhé hole mají šest siluet hlavic
 Vítězství nad Strážcem Typů zpřístupní truhlu, bonusovou kořist a označený portál k vesnici. Truhla drží stálou souřadnici kvůli ukládání a portálem lze přijít zpět do vyčištěné arény pro zbývající kořist. Uložené hry ze starších vydání mohou získat původní odměnu ve vesnici.
 
 Bedny a sudy mají nízký fyzický kolizní tvar podle modelu a zůstávají překážkou pro plánování trasy. Hráč na jejich horní plochu doskočí běžným skokem.
+
+## D-184 – Vlastní názvy uložených pozic
+
+Před ručním uložením lze přidat název, potvrdit Enterem nebo uložení zrušit. Stávající název je při přepsání předvyplněný. Volitelné pole `save_name` v JSON má nejvýše 48 znaků. Starší pozice, bezejmenné sloty i automatické uložení používají původní zobrazení.

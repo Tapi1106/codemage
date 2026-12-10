@@ -443,3 +443,36 @@ func test_save_file_info_reads_date_time_region_and_level() -> void:
 	assert_string_contains(str(info.date), "2026")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	assert_false(GameState.save_file_info(path).exists)
+
+
+func test_named_save_is_optional_and_visible_in_both_menus() -> void:
+	var path := GameState.save_path(3)
+	var existed := FileAccess.file_exists(path)
+	var backup := FileAccess.get_file_as_bytes(path) if existed else PackedByteArray()
+	var pause := PauseMenu.new()
+	add_child_autofree(pause)
+	pause.open()
+	pause._slots[3].save_button.pressed.emit()
+	var field: LineEdit = pause._slots[3].field
+	field.text = "  Před Strážcem  "
+	field.text_submitted.emit(field.text)
+	assert_eq(GameState.save_slot_info(3).save_name, "Před Strážcem")
+	assert_string_contains(pause._slots[3].heading.text, "Před Strážcem")
+	var main := preload("res://scenes/main/main_menu.tscn").instantiate()
+	add_child_autofree(main)
+	main.toggle_saves()
+	var card: Control = main.saves_panel.get_node("Slot3")
+	assert_string_contains(card.get_child(0).get_child(0).get_child(0).text, "Před Strážcem")
+	pause._begin_save_name(3)
+	assert_eq(field.text, "Před Strážcem")
+	field.text = "  "
+	field.text_submitted.emit(field.text)
+	assert_eq(GameState.save_slot_info(3).save_name, "")
+	assert_eq(pause._slots[3].heading.text, "Slot 3")
+	pause.close()
+	if existed:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		file.store_buffer(backup)
+		file.close()
+	else:
+		DirAccess.remove_absolute(path)

@@ -1,5 +1,9 @@
 # CurrentState
 
+## Názvy uložených pozic (D-184)
+
+Po volbě Uložit v ručním slotu lze vyplnit nepovinný název pozice. Pauza i hlavní menu ukazují název u čísla slotu. Při dalším uložení se nabídne stávající název.
+
 ## První aréna a skákání na rekvizity (D-183)
 
 Po porážce Strážce Typů se v aréně objeví truhla a portál k vesnici. Hráč po vítězství odchází interakcí s portálem. Vyčištěnou arénu lze znovu navštívit pro zbylou kořist. Bedny a sudy mají kolizi podle skutečné výšky a hráč na nich může přistát.

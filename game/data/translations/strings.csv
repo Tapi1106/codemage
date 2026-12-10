@@ -54,6 +54,8 @@ ui.interact_talk,[E] Mluvit,[E] Talk
 ui.interact_open,[E] Otevřít,[E] Open
 ui.interact_enter,[E] Vstoupit,[E] Enter
 ui.saved,Hra uložena,Game saved
+ui.save_name,Název pozice (nepovinný),Save name (optional)
+ui.save_cancel,Zrušit,Cancel
 ui.loaded,Hra načtena,Game loaded
 ui.materials,Ruda,Ore
 ui.upgrade,Vylepšit,Upgrade

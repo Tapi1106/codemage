@@ -8,6 +8,7 @@ var _status: Label
 var _slots_box: VBoxContainer
 var _save_panel: VBoxContainer
 var _slots := {}
+var _editing_slot := 0
 var _scroll: ScrollContainer
 var _row: BoxContainer
 var settings_panel: VBoxContainer
@@ -102,6 +103,7 @@ func _fit_panel() -> void:
 
 
 func _toggle_settings() -> void:
+	_cancel_save_name(false)
 	keyboard_panel.hide()
 	settings_panel.visible = not settings_panel.visible
 	_save_panel.visible = not settings_panel.visible
@@ -115,6 +117,7 @@ func _toggle_settings() -> void:
 
 
 func _toggle_keyboard() -> void:
+	_cancel_save_name(false)
 	settings_panel.hide()
 	keyboard_panel.visible = not keyboard_panel.visible
 	_save_panel.visible = not keyboard_panel.visible
@@ -131,15 +134,20 @@ func _mark_section() -> void:
 
 
 func _on_open() -> void:
+	_cancel_save_name(false)
 	for slot in _slots:
-		_slots[slot].status.text = GameState.save_slot_status(slot)
-		_slots[slot].load_button.disabled = not GameState.has_save(slot)
+		var info := GameState.save_slot_info(slot)
+		var row: Dictionary = _slots[slot]
+		row.status.text = GameState.save_status_from_info(info)
+		row.load_button.disabled = not info.exists
+		row.heading.text = row.title if slot == 0 or info.save_name.is_empty() else row.title + " · " + info.save_name
 
 
 func _add_slot(slot: int) -> void:
 	var group := VBoxContainer.new()
 	_slots_box.add_child(group)
-	var heading := label(("Slot %d" % slot) if slot else ("Automatické uložení" if Loc.language == "cs" else "Autosave"))
+	var title := ("Slot %d" % slot) if slot else ("Automatické uložení" if Loc.language == "cs" else "Autosave")
+	var heading := label(title)
 	heading.add_theme_color_override("font_color", UiTheme.ACCENT)
 	group.add_child(heading)
 	var timestamp := label("")
@@ -147,21 +155,84 @@ func _add_slot(slot: int) -> void:
 	group.add_child(timestamp)
 	var h := HBoxContainer.new()
 	group.add_child(h)
+	var row := {"heading": heading, "title": title, "status": timestamp, "actions": h}
 	if slot:
 		var s := Button.new()
 		s.text = Loc.t("ui.save")
-		s.pressed.connect(_save_slot.bind(slot))
+		s.pressed.connect(_begin_save_name.bind(slot))
 		h.add_child(s)
+		row.save_button = s
+		_build_name_editor(group, row, slot)
 	var load_button := Button.new()
 	load_button.text = Loc.t("ui.load")
 	load_button.pressed.connect(func(): close(); GameState.load_game(slot))
 	h.add_child(load_button)
-	_slots[slot] = {"status": timestamp, "load_button": load_button}
+	row.load_button = load_button
+	_slots[slot] = row
+
+
+func _build_name_editor(group: VBoxContainer, row: Dictionary, slot: int) -> void:
+	var editor := VBoxContainer.new()
+	editor.hide()
+	group.add_child(editor)
+	var field := LineEdit.new()
+	field.placeholder_text = Loc.t("ui.save_name")
+	field.tooltip_text = field.placeholder_text
+	field.max_length = GameState.SAVE_NAME_LENGTH
+	field.clear_button_enabled = true
+	field.text_submitted.connect(func(_text): _save_slot(slot))
+	editor.add_child(field)
+	var actions := HBoxContainer.new()
+	editor.add_child(actions)
+	var confirm := Button.new()
+	confirm.text = Loc.t("ui.save")
+	confirm.pressed.connect(_save_slot.bind(slot))
+	actions.add_child(confirm)
+	var cancel := Button.new()
+	cancel.text = Loc.t("ui.save_cancel")
+	cancel.pressed.connect(_cancel_save_name)
+	actions.add_child(cancel)
+	row.editor = editor
+	row.field = field
+
+
+func _begin_save_name(slot: int) -> void:
+	_cancel_save_name(false)
+	_editing_slot = slot
+	var row: Dictionary = _slots[slot]
+	row.field.text = GameState.save_slot_info(slot).save_name
+	row.actions.hide()
+	row.editor.show()
+	row.field.grab_focus()
+	row.field.select_all()
+
+
+func _cancel_save_name(restore_focus := true) -> void:
+	if _editing_slot == 0:
+		return
+	var row: Dictionary = _slots[_editing_slot]
+	_editing_slot = 0
+	row.editor.hide()
+	row.actions.show()
+	if restore_focus:
+		row.save_button.grab_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and _editing_slot != 0 and (event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)):
+		_cancel_save_name()
+		get_viewport().set_input_as_handled()
+		return
+	super(event)
 
 
 func _save_slot(slot: int) -> void:
-	if GameState.save_game(slot):
+	if _editing_slot != slot:
+		return
+	var field: LineEdit = _slots[slot].field
+	if GameState.save_game(slot, field.text):
 		_status.text = Loc.t("ui.saved")
+		_cancel_save_name()
 		_on_open()
 	else:
 		_status.text = "Pozici se nepodařilo uložit." if Loc.language == "cs" else "Could not save the game."
