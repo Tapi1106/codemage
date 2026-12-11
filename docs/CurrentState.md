@@ -1,5 +1,9 @@
 # CurrentState
 
+## Experimentální průchod Pythonem (D-185)
+
+Nová hra nabízí C++ a Python. Volba patří k uložené pozici a ukládá se odděleně i v autosave. Chybějící údaj ve starší pozici znamená C++. Python má vlastní prolog, grimoár, výbavu, oltář, herní kouzla bossů a převedené úlohy včetně bran pozdější kampaně. Všech 155 kódových terénních úloh, terénní střelnice a zámky truhel mají Pythonové varianty. Původní vedlejší cvičení, Kodex a Režim Mistra zatím částečně používají C++.
+
 ## Názvy uložených pozic (D-184)
 
 Po volbě Uložit v ručním slotu lze vyplnit nepovinný název pozice. Pauza i hlavní menu ukazují název u čísla slotu. Při dalším uložení se nabídne stávající název.

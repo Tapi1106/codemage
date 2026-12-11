@@ -168,6 +168,18 @@ func _fit_window() -> void:
 
 
 func _api_help() -> String:
+	if GameState.coding_language == "python":
+		return """[b]Python · herní API[/b]
+def cast(me, world):
+    me.shoot(Element.FIRE, me.facing(), 5)
+
+me.heal(amount)  ·  me.shield(strength, seconds)
+me.dash(direction)  ·  me.hp()  ·  me.mana()
+enemy = world.nearest_enemy()
+if enemy is not None:
+    direction = enemy.pos() - me.pos()
+
+wait(seconds) · print(value) · vec2(x, y)"""
 	return """[color=#7a1f2b]HERNÍ API[/color]
 [color=#1d3b2a]void cast(Mage& me, World& world)[/color]
 
@@ -207,6 +219,7 @@ func open(slot := -1) -> void:
 	visible = true
 	get_tree().paused = true
 	code_panel.flags = GameState.feature_flags()
+	code_panel.python_mode = GameState.coding_language == "python"
 	code_panel.language = GameState.language
 	code_panel.statement_limit = GameState.wand_statement_limit()
 	code_panel.refresh_palette()
@@ -243,7 +256,7 @@ func select_slot(i: int) -> void:
 			code_panel.type_text(s.code)
 		code_panel.set_variables_visible(tut.variables)
 	else:
-		code_panel.set_code(str(draft.code) if draft.has("code") else (s.code if not s.is_empty() else EMPTY_SPELL))
+		code_panel.set_code(str(draft.code) if draft.has("code") else (s.code if not s.is_empty() else _empty_spell()))
 		code_panel.set_variables_visible(not Tutorial.active)
 	code_panel.refresh_palette()
 	for j in _slot_buttons.size():
@@ -256,11 +269,15 @@ func select_slot(i: int) -> void:
 
 
 ## D-175: rozepsaný kód (i jméno) se pamatuje pro každý slot zvlášť – přepnutí slotu, Esc ani uložení hry ho nesmaže.
+func _empty_spell() -> String:
+	return "def cast(me, world):\n    pass\n" if GameState.coding_language == "python" else EMPTY_SPELL
+
+
 func _remember_draft() -> void:
 	if _loading or Tutorial.active or _slot >= GameState.grimoire.size():
 		return
 	var s: SpellData = GameState.grimoire[_slot]
-	var saved_code := s.code if not s.is_empty() else EMPTY_SPELL
+	var saved_code := s.code if not s.is_empty() else _empty_spell()
 	var code := code_panel.get_code()
 	var name_now := _name_edit.text
 	if code == saved_code and name_now == s.name:
@@ -339,8 +356,9 @@ func save() -> bool:
 	_loading = false
 	var path := GrimoireExport.export_files()
 	_info.text = "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
-	_info.text += (" Exportováno do grimoar.cpp." if path != "" else " Export do grimoar.cpp se nepovedl.") if Loc.language == "cs" \
-		else (" Exported to grimoar.cpp." if path != "" else " Export to grimoar.cpp failed.")
+	var filename := "grimoar.py" if GameState.coding_language == "python" else "grimoar.cpp"
+	_info.text += (" Exportováno do %s." if path != "" else " Export do %s se nepovedl.") % filename if Loc.language == "cs" \
+		else (" Exported to %s." if path != "" else " Export to %s failed.") % filename
 	_info.tooltip_text = path
 	code_panel.remember()
 	saved.emit(_slot)
@@ -352,6 +370,10 @@ func open_field_practice(trial: String) -> void:
 	var example := "void cast(Mage& me, World& world) {\n    if (me.mana() >= 20) me.shoot(Element::Fire, me.facing(), 5);\n}\n"
 	if trial == "beacons":
 		example = "void cast(Mage& me, World& world) {\n    int sila = 0;\n    for (int i = 1; i <= 3; i++) sila += i;\n    me.shoot(Element::Fire, me.facing(), sila);\n}\n"
+	if GameState.coding_language == "python":
+		example = "def cast(me, world):\n    if me.mana() >= 20:\n        me.shoot(Element.FIRE, me.facing(), 5)\n"
+		if trial == "beacons":
+			example = "def cast(me, world):\n    sila = 0\n    for i in range(1, 4):\n        sila += i\n    me.shoot(Element.FIRE, me.facing(), sila)\n"
 	_open_range(example)
 
 

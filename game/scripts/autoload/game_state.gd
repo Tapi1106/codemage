@@ -52,6 +52,19 @@ signal codex_unlocked(id: String)
 
 const SAVE_DIR := "user://saves/"
 const SAVE_NAME_LENGTH := 48
+const PYTHON_AUTOSAVE := -1
+const PythonRuntime = preload("res://scripts/systems/python_runtime.gd")
+const PYTHON_STARTER := "def cast(me, world):\n    me.shoot(Element.FIRE, me.facing(), 5)\n"
+const PYTHON_BUILD := "def build():\n    return {\"hp\": 0, \"speed\": 0, \"magic\": 0, \"mana\": 0, \"regen\": 0}\n"
+var coding_language := "cpp"
+
+
+func code_runtime() -> RefCounted:
+	return PythonRuntime.new() if coding_language == "python" else CppLiteRuntime.new()
+
+
+static func coding_language_label(id: String) -> String:
+	return "Python" if id == "python" else "C++"
 
 
 func _ready() -> void:
@@ -74,7 +87,7 @@ func reset() -> void:
 	hint_runes = 3
 	stars = {}
 	flags = []
-	build_code = str(Balance.build.default_code)
+	build_code = PYTHON_BUILD if coding_language == "python" else str(Balance.build.default_code)
 	player_stats = {}
 	codex.clear()
 	templates.clear()
@@ -88,7 +101,7 @@ func reset() -> void:
 	for i in SLOT_COUNT:
 		var s := SpellData.new()
 		s.name = "Ohnivá střela" if i == 0 else "Prázdný slot %d" % (i + 1)
-		s.code = STARTER_SPELL if i == 0 else ""
+		s.code = (PYTHON_STARTER if coding_language == "python" else STARTER_SPELL) if i == 0 else ""
 		grimoire.append(s)
 	recompile_all()
 
@@ -186,13 +199,17 @@ func unlock_codex(id: String) -> void:
 
 
 ## Nová hra: fáze 1, základní hůlka a róba s ukázkovým kódem.
-func new_game() -> void:
+func new_game(code_language := "cpp") -> void:
+	var previous_language := coding_language
+	coding_language = "python" if code_language == "python" else "cpp"
 	language_phase = 1
 	reset()
 	if has_node("/root/Equipment"):
 		get_node("/root/Equipment").reset()
 	ensure_starter_gear()
 	if has_node("/root/Quests"):
+		if previous_language != coding_language:
+			get_node("/root/Quests").load_defs(coding_language)
 		get_node("/root/Quests").reset()
 	if has_node("/root/Knowledge"):
 		get_node("/root/Knowledge").reset()
@@ -211,13 +228,24 @@ func ensure_starter_gear() -> void:
 # ---------------------------------------------------------------- ukládání (user://saves/, 3 sloty + autosave)
 
 static func save_path(slot: int) -> String:
-	return SAVE_DIR + ("autosave.json" if slot == 0 else "slot_%d.json" % slot)
+	match slot:
+		PYTHON_AUTOSAVE: return SAVE_DIR + "autosave_python.json"
+		0: return SAVE_DIR + "autosave.json"
+		_: return SAVE_DIR + "slot_%d.json" % slot
+
+
+func current_autosave_slot() -> int:
+	return PYTHON_AUTOSAVE if coding_language == "python" else 0
+
+
+static func latest_autosave_slot() -> int:
+	return PYTHON_AUTOSAVE if FileAccess.get_modified_time(save_path(PYTHON_AUTOSAVE)) > FileAccess.get_modified_time(save_path(0)) else 0
 
 
 func snapshot() -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 	var data := {
-		"version": 3, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
+		"version": 3, "coding_language": coding_language, "phase": language_phase, "wand_tier": wand_tier, "materials": materials, "xp": xp,
 		"level": level, "level_stat_points": level_stat_points.duplicate(),
 		"known_elements": known_elements.duplicate(), "skills": skills.duplicate(), "bonus_skill_points": bonus_skill_points, "gold": gold, "spellbook": spellbook, "spell_drafts": spell_drafts.duplicate(true), "hint_runes": hint_runes, "stars": stars, "flags": flags, "build_code": build_code,
 		"codex": codex, "templates": templates, "loot_state": loot_state, "region_scene": region_scene,
@@ -250,7 +278,7 @@ func save_game(slot: int, save_name := "") -> bool:
 
 func autosave() -> void:
 	if is_inside_tree() and get_tree().get_first_node_in_group("player"):
-		save_game(0)
+		save_game(current_autosave_slot())
 
 
 static func has_save(slot: int) -> bool:
@@ -296,7 +324,7 @@ static func save_slot_info(slot: int) -> Dictionary:
 
 static func save_file_info(path: String) -> Dictionary:
 	var info := {"exists": FileAccess.file_exists(path), "damaged": false, "date": "", "time": "", "utc": false,
-		"region": 0, "level": 0, "save_name": ""}
+		"region": 0, "level": 0, "save_name": "", "coding_language": "cpp"}
 	if not info.exists:
 		return info
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -306,6 +334,7 @@ static func save_file_info(path: String) -> Dictionary:
 	info.region = int(data.get("region", 0))
 	info.level = int(data.get("level", 1))
 	info.save_name = _clean_save_name(data.get("save_name", ""))
+	info.coding_language = "python" if data.get("coding_language") == "python" else "cpp"
 	var saved_time := str(data.get("time", ""))
 	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
 		var modified := FileAccess.get_modified_time(path)
@@ -326,6 +355,10 @@ func load_data(slot: int) -> bool:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(save_path(slot)))
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
+	var previous_language := coding_language
+	coding_language = "python" if d.get("coding_language") == "python" else "cpp"
+	if previous_language != coding_language:
+		Quests.load_defs(coding_language)
 	reset()
 	language_phase = int(d.phase)
 	materials = int(d.materials)

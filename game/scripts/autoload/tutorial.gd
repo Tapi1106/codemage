@@ -31,7 +31,12 @@ var _step_started_ms := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var d = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	_load_curriculum(false)
+
+
+func _load_curriculum(python: bool) -> void:
+	var path := "res://data/tutorial/prologue_python.json" if python else DATA_PATH
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(d) == TYPE_DICTIONARY:
 		data = d
 		steps = d.steps
@@ -58,15 +63,16 @@ func is_done() -> bool:
 # ---------------------------------------------------------------- start / přeskočení
 
 ## Nová hra s prologem.
-func start_new_game() -> void:
-	GameState.new_game()
+func start_new_game(code_language := "cpp") -> void:
+	GameState.new_game(code_language)
+	_load_curriculum(code_language == "python")
 	GameState.tutorial_step = 0
 	GameState.change_region(str(data.scene))
 
 
 ## „Už znám základy“: test 3 otázek. answers = indexy odpovědí. Vrací true, když prošel.
 func check_skip_test(answers: Array) -> bool:
-	var qs: Array = data.get("skip_test", [])
+	var qs := cpp_skip_questions()
 	if answers.size() != qs.size():
 		return false
 	for i in qs.size():
@@ -75,9 +81,15 @@ func check_skip_test(answers: Array) -> bool:
 	return true
 
 
+func cpp_skip_questions() -> Array:
+	var curriculum: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	return curriculum.get("skip_test", [])
+
+
 ## Přeskočení prologu: obsah prologu se odemkne a hra začne ve vesnici.
 func skip_prologue(change_scene := true) -> void:
 	GameState.new_game()
+	_load_curriculum(false)
 	_unlock_prologue_content()
 	if change_scene:
 		GameState.change_region(str(data.village_scene), null, true)
@@ -102,6 +114,7 @@ func _unlock_prologue_content() -> void:
 func attach(g: Node) -> void:
 	if is_done() or GameState.tutorial_step < 0:
 		return
+	_load_curriculum(GameState.coding_language == "python")
 	game = g
 	active = true
 	panel = TutorialPanel.new()
@@ -325,7 +338,9 @@ func on_cast_result(_slot: int, r: Dictionary) -> void:
 		say(txt({"cs": "Koule je pořád malá – síla musí být aspoň %d." % int(trig.min_power), "en": "Still small – power must be at least %d." % int(trig.min_power)}))
 		return
 	if trig.has("element") and not shots.any(func(a): return int(a.args[0]) == int(trig.element)):
-		say(txt({"cs": "To byl pořád oheň. Přepiš Fire na Ice a kouzlo ulož.", "en": "Still fire. Change Fire to Ice and save."}))
+		var fire := "FIRE" if GameState.coding_language == "python" else "Fire"
+		var ice := "ICE" if GameState.coding_language == "python" else "Ice"
+		say(("Přepiš %s na %s a kouzlo ulož." if Loc.language == "cs" else "Change %s to %s and save.") % [fire, ice])
 		return
 	if trig.has("code_regex"):
 		var code: String = GameState.grimoire[0].code
@@ -400,7 +415,7 @@ func answer_predict(index: int) -> bool:
 func submit_parsons(code: String) -> Dictionary:
 	var s := current()
 	attempts += 1
-	var rt := CppLiteRuntime.new()
+	var rt = GameState.code_runtime()
 	var c: Dictionary = rt.compile(code, GameState.feature_flags(), GameState.language)
 	if not c.ok or not rt.has_function(str(s.parsons.get("entry", "cast"))):
 		var msg := txt({"cs": "Ještě to nedrží pohromadě – funkce se nedá přeložit. Zkontroluj pořadí a falešné řádky.",

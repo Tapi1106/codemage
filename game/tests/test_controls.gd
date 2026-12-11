@@ -468,7 +468,7 @@ func test_named_save_is_optional_and_visible_in_both_menus() -> void:
 	field.text = "  "
 	field.text_submitted.emit(field.text)
 	assert_eq(GameState.save_slot_info(3).save_name, "")
-	assert_eq(pause._slots[3].heading.text, "Slot 3")
+	assert_eq(pause._slots[3].heading.text, "Slot 3 · C++")
 	pause.close()
 	if existed:
 		var file := FileAccess.open(path, FileAccess.WRITE)

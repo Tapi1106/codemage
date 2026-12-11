@@ -52,6 +52,8 @@ func _fit_window() -> void:
 func _on_open() -> void:
 	if _chapters.is_empty():
 		_chapters = JSON.parse_string(FileAccess.get_file_as_string(CONTENT))
+		if GameState.coding_language == "python":
+			_chapters.push_front(_python_chapter())
 		var group := ButtonGroup.new()
 		for i in _chapters.size():
 			var button := Button.new()
@@ -98,6 +100,22 @@ func show_chapter(index: int) -> void:
 		if not example.is_empty():
 			_add_text(column, example, 21, Color("#314c38"))
 	_scroll.scroll_vertical = 0
+
+
+func _python_chapter() -> Dictionary:
+	return {"title_cs": "Python", "title_en": "Python", "sections": [
+		{"heading_cs": "Funkce a odsazení", "heading_en": "Functions and indentation",
+			"text_cs": "Po hlavičce def následuje dvojtečka. Odsazené řádky tvoří tělo funkce. Název proměnné typ nepředepisuje.",
+			"text_en": "A def header ends with a colon. Indented lines are the function body. Assign a value without declaring a variable type.",
+			"code": GameState.PYTHON_STARTER},
+		{"heading_cs": "Dělení a cykly", "heading_en": "Division and loops",
+			"text_cs": "Operátor / dává desetinný výsledek, // zaokrouhluje dolů. range(stop) končí před hodnotou stop.",
+			"text_en": "/ gives a floating-point result. // rounds down. range(stop) stops before the stop value.",
+			"code": "def total(n):\n    result = 0\n    for value in range(1, n + 1):\n        result += value\n    return result"},
+		{"heading_cs": "Rozsah režimu", "heading_en": "Preview scope",
+			"text_cs": "Hra podporuje podmnožinu Pythonu bez importů a práce se soubory. Prolog, kouzla, vybavení a převedené úkoly používají Python. Další cvičení zatím používají C++.",
+			"text_en": "The game supports a subset of Python without imports or file access. Prologue exercises, spells, equipment and adapted quests use Python. Other exercises currently use C++."},
+	]}
 
 
 func _add_text(parent: VBoxContainer, text: String, font_size: int, color: Color) -> void:

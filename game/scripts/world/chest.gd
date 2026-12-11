@@ -27,6 +27,14 @@ const RITUAL := {"entry": "ritual", "phase": 1,
 	"desc_en": "Three crystals power the ritual. Return their combined input a + b + c reduced by 10. The guards remain even after the ritual is disabled.",
 	"template": "int ritual(int a, int b, int c) {\n    return a + b + c;\n}\n",
 	"tests": [{"args": [8, 2, 0], "expect": 0}, {"args": [12, 4, 3], "expect": 9}, {"args": [10, 4, 2], "expect": 6, "visible": false}]}
+const PYTHON_LOCKS := {
+	"iron": {"desc_cs": "Vrať kombinaci a krát b plus 7 z funkce unlock.",
+		"desc_en": "Return a times b plus 7 from unlock.",
+		"template": "def unlock(a, b):\n    return 0\n"},
+	"gold": {"desc_cs": "Vrať celočíselný průměr tří čísel. Použij dělení //.",
+		"desc_en": "Return the integer average of three numbers. Use // division.",
+		"template": "def unlock(a, b, c):\n    return 0\n"},
+}
 const SOURCES := {"guarded": "chest_guarded", "wood": "chest_wood", "iron": "chest_iron", "gold": "chest_gold", "cursed": "chest_cursed", "boss": "boss_chest"}
 const GLOW := {"common": Color("#8a86a3"), "uncommon": Color("#5aa346"), "rare": Color("#3a8fd6"),
 	"epic": Color("#a95bd1"), "legendary": Color("#f7a33b"), "mythic": Color("#c2353f")}
@@ -114,7 +122,10 @@ func interact(game: Node) -> void:
 		var solved := func():
 			_complete_objective()
 			open_now(game)
-		game.quest_editor.open_function(_objective_name(), Loc.pick(RITUAL, "desc"), RITUAL, RITUAL.template, solved)
+		var ritual := RITUAL.duplicate()
+		if GameState.coding_language == "python":
+			ritual.merge({"python": true, "template": "def ritual(a, b, c):\n    return a + b + c\n"}, true)
+		game.quest_editor.open_function(_objective_name(), Loc.pick(ritual, "desc"), ritual, ritual.template, solved)
 		return
 	if is_instance_valid(_escort):
 		return
@@ -140,7 +151,10 @@ func interact(game: Node) -> void:
 		_escort.finished.connect(_escort_finished.bind(game))
 		return
 	if LOCKS.has(kind):
-		var lock: Dictionary = LOCKS[kind]
+		var lock: Dictionary = LOCKS[kind].duplicate()
+		if GameState.coding_language == "python":
+			lock.merge(PYTHON_LOCKS[kind], true)
+			lock.python = true
 		game.quest_editor.open_function(Loc.t("ui.locked_chest"), Loc.pick(lock, "desc"), lock, lock.template, func(): open_now(game))
 	else:
 		open_now(game)

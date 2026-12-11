@@ -4,7 +4,7 @@ extends RefCounted
 
 var name := ""
 var code := ""
-var runtime := CppLiteRuntime.new()
+var runtime = GameState.code_runtime()
 var ok := false
 var diagnostics: Array = []
 var statements := 0
@@ -29,7 +29,7 @@ func compile(flags: Dictionary, language := "cs") -> bool:
 		analyze()
 	if result.ok and not runtime.has_function("cast"):
 		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_cast",
-			"message": "chybí funkce void cast(Mage& me, World& world)", "hint": ""})
+			"message": "chybí funkce def cast(me, world):" if GameState.coding_language == "python" else "chybí funkce void cast(Mage& me, World& world)", "hint": ""})
 	return ok
 
 

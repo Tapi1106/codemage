@@ -35,7 +35,7 @@ static func evaluate(code: String, available := -1) -> Dictionary:
 	if available < 0:
 		available = GameState.build_points()
 	var out := {"ok": false, "points": {}, "cost": 0, "available": available, "errors": [], "final": {}}
-	var rt := CppLiteRuntime.new()
+	var rt = GameState.code_runtime()
 	var c: Dictionary = rt.compile(code, {"phase": GameState.language_phase, "api": ["level"]}, GameState.language)
 	if not c.ok:
 		for d in c.diagnostics:
@@ -43,16 +43,22 @@ static func evaluate(code: String, available := -1) -> Dictionary:
 				out.errors.append("řádek %d: %s" % [d.line, d.message])
 		return out
 	if not rt.has_function("build"):
-		out.errors.append("chybí funkce Stats build()")
+		out.errors.append("chybí funkce def build():" if GameState.coding_language == "python" else "chybí funkce Stats build()")
 		return out
 	rt.set_host(func(fn, _a): return GameState.level if fn == "level" else null)
 	var r: Dictionary = rt.run("build", [], {"max_steps": int(Balance.build.max_steps)})
 	if not r.ok:
 		out.errors.append(r.errors[0].message if not r.errors.is_empty() else r.error_kind)
 		return out
+	if not r.return_value is Dictionary:
+		out.errors.append("build() musí vrátit slovník s celými počty bodů.")
+		return out
 	var pts: Dictionary = r.return_value
 	var cost := 0
 	for k in STATS:
+		if not pts.get(k, 0) is int:
+			out.errors.append("%s musí být celé číslo." % k)
+			return out
 		var v := int(pts.get(k, 0))
 		if v < 0:
 			out.errors.append("%s nesmí být záporné (%d)" % [k, v])
@@ -110,5 +116,5 @@ static func apply_neutral() -> void:
 static func apply_saved() -> void:
 	var r := evaluate(GameState.build_code)
 	if not r.ok:
-		r = evaluate(str(Balance.build.default_code))
+		r = evaluate(GameState.PYTHON_BUILD if GameState.coding_language == "python" else str(Balance.build.default_code))
 	apply(r)

@@ -151,6 +151,17 @@ static func build_source() -> String:
 ## Zapíše grimoar.cpp a codemage_api.hpp do user://export/. Vrací absolutní cestu ke grimoar.cpp ("" = chyba).
 static func export_files() -> String:
 	DirAccess.make_dir_recursive_absolute(DIR)
+	if GameState.coding_language == "python":
+		var listing := FileAccess.open(DIR + "grimoar.py", FileAccess.WRITE)
+		if listing == null:
+			return ""
+		listing.store_line("# CodeMage · Python. Spells use the in-game API.")
+		for i in GameState.grimoire.size():
+			var spell: SpellData = GameState.grimoire[i]
+			if not spell.is_empty():
+				listing.store_line("\n" + spell.code.replace("def cast(", "def cast_%d(" % (i + 1)))
+		listing.close()
+		return ProjectSettings.globalize_path(DIR + "grimoar.py")
 	var f := FileAccess.open(DIR + "grimoar.cpp", FileAccess.WRITE)
 	if f == null:
 		return ""

@@ -1,0 +1,234 @@
+{
+  "p_ada_cvicne": {
+    "entry": "cvicne",
+    "source": "def cvicne(t):\n    damage = 10  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": t}\n",
+    "hint": {
+      "cs": "Nastav damage = 0.",
+      "en": "Set damage = 0."
+    }
+  },
+  "r1_tlak": {
+    "entry": "tlak",
+    "source": "def tlak(t, strazce):\n    stit = 3  # [EDIT]\n    damage = 100 // stit  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": target}\n",
+    "hint": {
+      "cs": "Odraz nastav pomocí target = strazce. Operátor // dělení zaokrouhluje dolů.",
+      "en": "Reflect by setting target = strazce. The // operator rounds division down."
+    }
+  },
+  "r1_naboj": {
+    "entry": "naboj",
+    "source": "def naboj(t, strazce):\n    levy = 10  # [EDIT]\n    pravy = 12  # [EDIT]\n    damage = 240 // max(1, levy) + 240 // max(1, pravy)\n    target = t  # [EDIT]\n    if damage > 40:\n        target = t\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": target}\n",
+    "hint": {
+      "cs": "Zvětši oba dělitele a nastav target = strazce. Poškození musí být nejvýš 40.",
+      "en": "Increase both divisors and set target = strazce. Damage must be at most 40."
+    }
+  },
+  "r1_presnost": {
+    "entry": "presnost",
+    "source": "def presnost(t, strazce):\n    vzdalenost = 3.5\n    hit = vzdalenost < 5  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": hit, \"damage\": 18, \"element\": Element.LIGHTNING, \"target\": target}\n",
+    "hint": {
+      "cs": "Změň podmínku hit nebo přesměruj target na strazce.",
+      "en": "Change the hit condition or redirect target to strazce."
+    }
+  },
+  "r1_obr": {
+    "entry": "obr",
+    "source": "def obr(t, strazce):\n    rana = 25  # [EDIT]\n    target = t  # [EDIT]\n    return {\"hit\": True, \"damage\": rana, \"element\": Element.FIRE, \"target\": target}\n",
+    "hint": {
+      "cs": "Uprav hodnotu rana nebo přesměruj target. Celá čísla v Pythonu nemají hranici typu int z C++.",
+      "en": "Change rana or redirect target. Python integers do not have the C++ int limit."
+    }
+  },
+  "r2_kousnuti": {
+    "entry": "kousnuti",
+    "source": "def kousnuti(t):\n    vzdalenost = 6.0\n    zivoty = 40\n    hit = vzdalenost < 4 or zivoty < 50  # [EDIT]\n    return {\"hit\": hit, \"damage\": 20, \"element\": Element.EARTH, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r2_obe_hlavy": {
+    "entry": "skok",
+    "source": "def skok(t):\n    stit = False\n    blizko = True\n    hit = not (stit and blizko)  # [EDIT]\n    return {\"hit\": hit, \"damage\": 25, \"element\": Element.LIGHTNING, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r2_vyti": {
+    "entry": "vyti",
+    "source": "def vyti(t):\n    mesic = 2\n    ucinky = {0: 5, 1: 10, 2: 35}  # [EDIT]\n    damage = ucinky.get(mesic, 5)\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ICE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r3_lavina": {
+    "entry": "lavina",
+    "source": "def lavina(t):\n    damage = 0\n    for i in range(5):  # [EDIT]\n        damage += 6\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r3_otresy": {
+    "entry": "otresy",
+    "source": "def otresy(t):\n    damage = 0\n    for r in range(3):\n        for k in range(3):  # [EDIT]\n            damage += 3\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r3_valouny": {
+    "entry": "valouny",
+    "source": "def valouny(t):\n    damage = 0\n    vyska = 10\n    while vyska > 0:\n        damage += 4\n        vyska -= 2  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r4_katalog": {
+    "entry": "katalog",
+    "source": "def katalog(t):\n    damage = svazky(6)  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": t}\n\ndef svazky(police):\n    if police == 0:\n        return 0\n    return 4 + svazky(police - 1)\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r4_odkaz": {
+    "entry": "odkaz",
+    "source": "def odkaz(t):\n    rana = 24\n    damage = rana  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r4_pretizeni": {
+    "entry": "pretizeni",
+    "source": "def pretizeni(t):\n    damage = uder(10)  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": t}\n\ndef uder(sila):\n    if sila == int(sila):\n        return int(sila) * 3\n    return 0\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r5_hlavy": {
+    "entry": "hlavy",
+    "source": "def hlavy(t):\n    damage = 0\n    kousnuti = [6, 8, 10]\n    for i in range(3):  # [EDIT]\n        damage += kousnuti[i]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ICE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r5_jed": {
+    "entry": "jed",
+    "source": "def jed(t):\n    dech = \"sssss\"  # [EDIT]\n    damage = len(dech) * 5\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r5_utoky": {
+    "entry": "utoky",
+    "source": "def utoky(t):\n    udery = [7]\n    udery.append(9)  # [EDIT]\n    damage = udery[0] + udery[1]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r6_halda": {
+    "entry": "halda",
+    "source": "def halda(t):\n    rany = [5, 7, 9]  # [EDIT]\n    damage = 0\n    for rana in rany:\n        damage += rana\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r6_presun": {
+    "entry": "presun",
+    "source": "def presun(t):\n    uder = 25\n    vybrane = uder  # [EDIT]\n    damage = vybrane\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r6_stin": {
+    "entry": "stin",
+    "source": "def stin(t):\n    rany = {'stín': 18, 'světlo': 0}\n    volba = 'stín'  # [EDIT]\n    damage = rany[volba]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r7_dedictvi": {
+    "entry": "dedictvi",
+    "source": "def dedictvi(t):\n    zaklad = 6\n    damage = zaklad * 3  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r7_pancir": {
+    "entry": "pancir",
+    "source": "def pancir(t):\n    platy = 9  # [EDIT]\n    damage = 2 * platy\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.EARTH, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r7_uder": {
+    "entry": "uder",
+    "source": "def uder(t):\n    utoky = {'kopi': 20, 'cvicny': 0}\n    zbran = 'kopi'  # [EDIT]\n    damage = utoky[zbran]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r8_lambda": {
+    "entry": "vypocet",
+    "source": "def vypocet(t):\n    nasobek = 5  # [EDIT]\n    damage = uder(4, nasobek)\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": t}\n\ndef uder(hodnota, nasobek):\n    return hodnota * nasobek\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r8_mapa": {
+    "entry": "mapa",
+    "source": "def mapa(t):\n    runy = {'ohen': 12, 'led': 9}\n    damage = runy['ohen'] + runy['led']  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r8_sablona": {
+    "entry": "sablona",
+    "source": "def sablona(t):\n    damage = int(zdvoj(9.5))  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": t}\n\ndef zdvoj(sila):\n    return sila * 2\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r9_nahoda": {
+    "entry": "nahoda",
+    "source": "def nahoda(t):\n    sila = 14  # [EDIT]\n    damage = sila * 2\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.ARCANE, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r9_preteceni": {
+    "entry": "preteceni",
+    "source": "def preteceni(t):\n    rany = [5, 6, 7]\n    damage = rany[2] * 3  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.LIGHTNING, \"target\": t}\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  },
+  "r9_vyjimka": {
+    "entry": "vyjimka",
+    "source": "def vyjimka(t):\n    damage = utok(9)  # [EDIT]\n    return {\"hit\": True, \"damage\": damage, \"element\": Element.FIRE, \"target\": t}\n\ndef utok(sila):\n    if sila > 10:\n        return 0\n    return sila * 3\n",
+    "hint": {
+      "cs": "Uprav povolený řádek tak, aby tě kouzlo nezasáhlo nebo mělo menší sílu.",
+      "en": "Edit the unlocked line so the spell misses or deals less damage."
+    }
+  }
+}

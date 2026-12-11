@@ -1,0 +1,777 @@
+{
+  "field_01_1_2": {
+    "python": true,
+    "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+  },
+  "field_01_2_2": {
+    "python": true,
+    "template": "def znamenko(x):\n    if x >= 0:\n        return 1\n    return -1\n",
+    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n"
+  },
+  "field_01_3_1": {
+    "python": true,
+    "template": "def vzdalenost(a, b):\n    if a > b:\n        return b - a\n    return a - b\n",
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+  },
+  "field_01_3_2": {
+    "python": true,
+    "template": "def obvod(a, b):\n    return 2 * a + b\n",
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+  },
+  "field_01_4_3": {
+    "python": true,
+    "template": "def omez(x, lo, hi):\n    if x < lo:\n        return hi\n    if x > hi:\n        return lo\n    return x\n",
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+  },
+  "field_01_7_1": {
+    "python": true,
+    "template": "def mensi(a, b):\n    return b\n",
+    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n"
+  },
+  "field_01_7_2": {
+    "python": true,
+    "template": "def jeSude(n):\n    if n % 2 == 1:\n        return 1\n    return 0\n",
+    "solution": "def jeSude(n):\n    if n % 2 == 0:\n        return 1\n    return 0\n"
+  },
+  "field_01_8_2": {
+    "python": true,
+    "template": "def zasah(sila, kriticky):\n    return sila * 2\n",
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+  },
+  "field_01_8_3": {
+    "python": true,
+    "template": "def prujezd(vyska, limit):\n    if vyska < limit:\n        return 1\n    return 0\n",
+    "solution": "def prujezd(vyska, limit):\n    if vyska <= limit:\n        return 1\n    return 0\n"
+  },
+  "field_02_1_2": {
+    "python": true,
+    "template": "def jeSude(n):\n    return n % 2\n",
+    "solution": "def jeSude(n):\n    if n % 2 == 0:\n        return 1\n    return 0\n"
+  },
+  "field_02_2_2": {
+    "python": true,
+    "template": "def obvod(a, b):\n    return 2 * a + b\n",
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+  },
+  "field_02_3_1": {
+    "python": true,
+    "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+  },
+  "field_02_3_2": {
+    "python": true,
+    "template": "def zasah(sila, kriticky):\n    return sila * 2\n",
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+  },
+  "field_02_4_3": {
+    "python": true,
+    "template": "def nejvetsi(a, b, c):\n    if a > b:\n        return a\n    return c\n",
+    "solution": "def nejvetsi(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n"
+  },
+  "field_02_7_1": {
+    "python": true,
+    "template": "def vzdalenost(a, b):\n    return a - b\n",
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+  },
+  "field_02_7_2": {
+    "python": true,
+    "template": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    return x\n",
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+  },
+  "field_02_8_2": {
+    "python": true,
+    "template": "def cena(kusy, zaKus, sleva):\n    return kusy * (zaKus - sleva)\n",
+    "solution": "def cena(kusy, zaKus, sleva):\n    return kusy * zaKus - sleva\n"
+  },
+  "field_02_8_3": {
+    "python": true,
+    "template": "def vetsi(a, b):\n    return a\n",
+    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n"
+  },
+  "field_03_1_2": {
+    "python": true,
+    "template": "def omez(x, lo, hi):\n    if x < lo:\n        return hi\n    if x > hi:\n        return lo\n    return x\n",
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+  },
+  "field_03_2_2": {
+    "python": true,
+    "template": "def cifernySoucet(n):\n    s = 0\n    while n > 10:\n        s += n % 10\n        n = n // 10\n    return s\n",
+    "solution": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n % 10\n        n = n // 10\n    return s\n"
+  },
+  "field_03_3_1": {
+    "python": true,
+    "template": "def pocetCifer(n):\n    k = 1\n    while n > 10:\n        n = n // 10\n        k += 1\n    return k\n",
+    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n"
+  },
+  "field_03_3_2": {
+    "python": true,
+    "template": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b):\n        if i % 2 == 0:\n            k += 1\n    return k\n",
+    "solution": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b + 1):\n        if i % 2 == 0:\n            k += 1\n    return k\n"
+  },
+  "field_03_4_3": {
+    "python": true,
+    "template": "def obvod(a, b):\n    return 2 * a + b\n",
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+  },
+  "field_03_7_1": {
+    "python": true,
+    "template": "def nasobky(limit, krok):\n    k = 0\n    for i in range(0, limit + 1, krok):\n        k += 1\n    return k\n",
+    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n"
+  },
+  "field_03_7_2": {
+    "python": true,
+    "template": "def cena(kusy, zaKus, sleva):\n    return kusy * (zaKus - sleva)\n",
+    "solution": "def cena(kusy, zaKus, sleva):\n    return kusy * zaKus - sleva\n"
+  },
+  "field_03_8_2": {
+    "python": true,
+    "template": "def soucetDo(n):\n    s = 0\n    for i in range(0, n + 1):\n        s = i\n    return s\n",
+    "solution": "def soucetDo(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n"
+  },
+  "field_03_8_3": {
+    "python": true,
+    "template": "def faktorial(n):\n    f = 0\n    for i in range(2, n + 1):\n        f *= i\n    return f\n",
+    "solution": "def faktorial(n):\n    f = 1\n    for i in range(2, n + 1):\n        f *= i\n    return f\n"
+  },
+  "field_04_1_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_04_2_2": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_04_3_1": {
+    "python": true,
+    "template": "def sekundy(minuty):\n    return minuty + 60\n",
+    "solution": "def sekundy(minuty):\n    return minuty * 60\n"
+  },
+  "field_04_3_2": {
+    "python": true,
+    "template": "def mensi(a, b):\n    return b\n",
+    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n"
+  },
+  "field_04_4_3": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n // 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_04_7_1": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_04_7_2": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_04_8_2": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_04_8_3": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_05_1_2": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_05_2_2": {
+    "python": true,
+    "template": "def fib(n):\n    a = 1\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
+    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_05_3_1": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_05_3_2": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_05_4_3": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_05_7_1": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n // 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_05_7_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += b\n    return m\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_05_8_2": {
+    "python": true,
+    "template": "def prumer(a, b):\n    return (a + b) * 2\n",
+    "solution": "def prumer(a, b):\n    return (a + b) // 2\n"
+  },
+  "field_05_8_3": {
+    "python": true,
+    "template": "def znamenko(x):\n    if x > 0:\n        return 1\n    return -1\n",
+    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n"
+  },
+  "field_06_1_2": {
+    "python": true,
+    "template": "def vetsi(a, b):\n    return a\n",
+    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n"
+  },
+  "field_06_2_2": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_06_3_1": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_06_3_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_06_4_3": {
+    "python": true,
+    "template": "def pocetCifer(n):\n    k = 1\n    while n > 10:\n        n = n // 10\n        k += 1\n    return k\n",
+    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n"
+  },
+  "field_06_7_1": {
+    "python": true,
+    "template": "def omez(x, lo, hi):\n    if x < lo:\n        return hi\n    if x > hi:\n        return lo\n    return x\n",
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+  },
+  "field_06_7_2": {
+    "python": true,
+    "template": "def nasobky(limit, krok):\n    k = 0\n    for i in range(0, limit + 1, krok):\n        k += 1\n    return k\n",
+    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n"
+  },
+  "field_06_8_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_06_8_3": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_07_1_2": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_07_2_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_07_3_1": {
+    "python": true,
+    "template": "def vlny(pocet, sila):\n    celkem = 0\n    for i in range(1, pocet):\n        celkem += sila + i\n    return celkem\n",
+    "solution": "def vlny(pocet, sila):\n    celkem = 0\n    for i in range(0, pocet):\n        celkem += sila + i\n    return celkem\n"
+  },
+  "field_07_3_2": {
+    "python": true,
+    "template": "def zbyle(mana, cena):\n    return cena - mana\n",
+    "solution": "def zbyle(mana, cena):\n    return mana - cena\n"
+  },
+  "field_07_4_3": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_07_7_1": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_07_7_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_07_8_2": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_07_8_3": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_08_1_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_08_2_2": {
+    "python": true,
+    "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+  },
+  "field_08_3_1": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_08_3_2": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_08_4_3": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b > 1:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_08_7_1": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_08_7_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_08_8_2": {
+    "python": true,
+    "template": "def mensi(a, b):\n    if a > b:\n        return a\n    return b\n",
+    "solution": "def mensi(a, b):\n    if a < b:\n        return a\n    return b\n"
+  },
+  "field_08_8_3": {
+    "python": true,
+    "template": "def fib(n):\n    a = 1\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
+    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_09_1_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_09_2_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_09_3_1": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_09_3_2": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_09_4_3": {
+    "python": true,
+    "template": "def zasah(sila, kriticky):\n    if kriticky == 0:\n        return sila * 2\n    return sila\n",
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+  },
+  "field_09_7_1": {
+    "python": true,
+    "template": "def vzdalenost(a, b):\n    if a > b:\n        return b - a\n    return a - b\n",
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+  },
+  "field_09_7_2": {
+    "python": true,
+    "template": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b):\n        if i % 2 == 0:\n            k += 1\n    return k\n",
+    "solution": "def sudaMezi(a, b):\n    k = 0\n    for i in range(a, b + 1):\n        if i % 2 == 0:\n            k += 1\n    return k\n"
+  },
+  "field_09_8_2": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 9:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_09_8_3": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_10_1_2": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_10_2_2": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_10_3_1": {
+    "python": true,
+    "template": "def zasah(sila, kriticky):\n    if kriticky == 0:\n        return sila * 2\n    return sila\n",
+    "solution": "def zasah(sila, kriticky):\n    if kriticky == 1:\n        return sila * 2\n    return sila\n"
+  },
+  "field_10_3_2": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_10_4_3": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_10_7_1": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_10_7_2": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_10_8_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_10_8_3": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_11_1_2": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_11_2_2": {
+    "python": true,
+    "template": "def plocha(a, b):\n    return a * a\n",
+    "solution": "def plocha(a, b):\n    return a * b\n"
+  },
+  "field_11_3_1": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 9:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_11_3_2": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_11_4_3": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(1, n):\n        if n % i == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_11_7_1": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_11_7_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_11_8_2": {
+    "python": true,
+    "template": "def prujezd(vyska, limit):\n    if vyska >= limit:\n        return 1\n    return 0\n",
+    "solution": "def prujezd(vyska, limit):\n    if vyska <= limit:\n        return 1\n    return 0\n"
+  },
+  "field_11_8_3": {
+    "python": true,
+    "template": "def balicky(kusy, vBalicku):\n    return kusy % vBalicku\n",
+    "solution": "def balicky(kusy, vBalicku):\n    return kusy // vBalicku\n"
+  },
+  "field_12_1_2": {
+    "python": true,
+    "template": "def znamenko(x):\n    if x >= 0:\n        return 1\n    return -1\n",
+    "solution": "def znamenko(x):\n    if x > 0:\n        return 1\n    if x < 0:\n        return -1\n    return 0\n"
+  },
+  "field_12_2_2": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_12_3_1": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_12_3_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_12_4_3": {
+    "python": true,
+    "template": "def nejvetsi(a, b, c):\n    if a > b:\n        return a\n    return c\n",
+    "solution": "def nejvetsi(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n"
+  },
+  "field_12_7_1": {
+    "python": true,
+    "template": "def vzdalenost(a, b):\n    return a - b\n",
+    "solution": "def vzdalenost(a, b):\n    if a > b:\n        return a - b\n    return b - a\n"
+  },
+  "field_12_7_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_12_8_2": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_12_8_3": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_13_1_2": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_13_2_2": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b > 1:\n        t = a % b\n        a = b\n        b = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_13_3_1": {
+    "python": true,
+    "template": "def vetsi(a, b):\n    return a\n",
+    "solution": "def vetsi(a, b):\n    if a > b:\n        return a\n    return b\n"
+  },
+  "field_13_3_2": {
+    "python": true,
+    "template": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(1, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n",
+    "solution": "def fib(n):\n    a = 0\n    b = 1\n    for i in range(0, n):\n        t = a + b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_13_4_3": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_13_7_1": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_13_7_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_13_8_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_13_8_3": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n - 1\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_14_1_2": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_14_2_2": {
+    "python": true,
+    "template": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit, krok):\n        k += 1\n    return k\n",
+    "solution": "def nasobky(limit, krok):\n    k = 0\n    for i in range(krok, limit + 1, krok):\n        k += 1\n    return k\n"
+  },
+  "field_14_3_1": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_14_3_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n // 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_14_4_3": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_14_7_1": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_14_7_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    return a * b\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_14_8_2": {
+    "python": true,
+    "template": "def pocetCifer(n):\n    k = 0\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n",
+    "solution": "def pocetCifer(n):\n    k = 1\n    while n >= 10:\n        n = n // 10\n        k += 1\n    return k\n"
+  },
+  "field_14_8_3": {
+    "python": true,
+    "template": "def sleva(cena):\n    return cena - 15\n",
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+  },
+  "field_15_1_2": {
+    "python": true,
+    "template": "def obvod(a, b):\n    return 2 * a + b\n",
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+  },
+  "field_15_2_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_15_3_1": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_15_3_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_15_4_3": {
+    "python": true,
+    "template": "def sleva(cena):\n    if cena > 100:\n        return cena - 15\n    return cena\n",
+    "solution": "def sleva(cena):\n    if cena >= 100:\n        return cena - 15\n    return cena\n"
+  },
+  "field_15_7_1": {
+    "python": true,
+    "template": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    return x\n",
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+  },
+  "field_15_7_2": {
+    "python": true,
+    "template": "def plocha(a, b):\n    return a + b\n",
+    "solution": "def plocha(a, b):\n    return a * b\n"
+  },
+  "field_15_8_2": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_15_8_3": {
+    "python": true,
+    "template": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        b = a\n        a = t\n    return a\n",
+    "solution": "def nsd(a, b):\n    while b != 0:\n        t = a % b\n        a = b\n        b = t\n    return a\n"
+  },
+  "field_16_1_2": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_16_2_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_16_3_1": {
+    "python": true,
+    "template": "def obvod(a, b):\n    return 2 * a + b\n",
+    "solution": "def obvod(a, b):\n    return 2 * (a + b)\n"
+  },
+  "field_16_3_2": {
+    "python": true,
+    "template": "def soucetDo(n):\n    s = 0\n    for i in range(0, n + 1):\n        s = i\n    return s\n",
+    "solution": "def soucetDo(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += i\n    return s\n"
+  },
+  "field_16_4_3": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_16_7_1": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_16_7_2": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_16_8_2": {
+    "python": true,
+    "template": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += b\n    return m\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_16_8_3": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_17_1_2": {
+    "python": true,
+    "template": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r + n % 10\n        n = n // 10\n    return r\n",
+    "solution": "def otoc(n):\n    r = 0\n    while n > 0:\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n"
+  },
+  "field_17_2_2": {
+    "python": true,
+    "template": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    return x\n",
+    "solution": "def omez(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x\n"
+  },
+  "field_17_3_1": {
+    "python": true,
+    "template": "def collatz(n):\n    k = 0\n    while n > 1:\n        n = n // 2\n        k += 1\n    return k\n",
+    "solution": "def collatz(n):\n    k = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        k += 1\n    return k\n"
+  },
+  "field_17_3_2": {
+    "python": true,
+    "template": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 < m:\n            m = n % 10\n        n = n // 10\n    return m\n",
+    "solution": "def nejvetsiCifra(n):\n    m = 0\n    while n > 0:\n        if n % 10 > m:\n            m = n % 10\n        n = n // 10\n    return m\n"
+  },
+  "field_17_4_3": {
+    "python": true,
+    "template": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += b\n    return m\n",
+    "solution": "def nsn(a, b):\n    m = a\n    while m % b != 0:\n        m += a\n    return m\n"
+  },
+  "field_17_7_1": {
+    "python": true,
+    "template": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 1\n    return 0\n",
+    "solution": "def jePrvocislo(n):\n    if n < 2:\n        return 0\n    for i in range(2, n):\n        if n % i == 0:\n            return 0\n    return 1\n"
+  },
+  "field_17_7_2": {
+    "python": true,
+    "template": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 0:\n            k += 1\n        n = n // 2\n    return k\n",
+    "solution": "def jedenacky(n):\n    k = 0\n    while n > 0:\n        if n % 2 == 1:\n            k += 1\n        n = n // 2\n    return k\n"
+  },
+  "field_17_8_2": {
+    "python": true,
+    "template": "def delitele(n):\n    k = 0\n    for i in range(2, n + 1):\n        if i % n == 0:\n            k += 1\n    return k\n",
+    "solution": "def delitele(n):\n    k = 0\n    for i in range(1, n + 1):\n        if n % i == 0:\n            k += 1\n    return k\n"
+  },
+  "field_17_8_3": {
+    "python": true,
+    "template": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n // 10\n        n = n // 10\n    return s\n",
+    "solution": "def cifernySoucet(n):\n    s = 0\n    while n > 0:\n        s += n % 10\n        n = n // 10\n    return s\n"
+  },
+  "field_02_trial": {
+    "python": true,
+    "template": "def straz(druh):\n    return 1\n",
+    "solution": "def straz(druh):\n    if druh == 1:\n        return 1\n    return 0\n"
+  },
+  "field_03_trial": {
+    "python": true,
+    "template": "def pulzy(pocet):\n    return pocet\n",
+    "solution": "def pulzy(pocet):\n    soucet = 0\n    for i in range(1, pocet + 1):\n        soucet += i\n    return soucet\n"
+  }
+}

@@ -23,7 +23,8 @@ func _init(as_page := false) -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
-	var intro := label("Tlačítka + utrácejí body za úrovně. Další vlastnosti můžeš nastavit funkcí Stats build(), která smí číst level().")
+	var intro := label("Funkce build() vrací slovník s body vlastností." if GameState.coding_language == "python"
+		else "Tlačítka + utrácejí body za úrovně. Další vlastnosti můžeš nastavit funkcí Stats build(), která smí číst level().")
 	intro.add_theme_color_override("font_color", UiTheme.TEXT)
 	content.add_child(intro)
 	_bonus_label = Label.new()
@@ -61,6 +62,8 @@ func _init(as_page := false) -> void:
 	_apply.pressed.connect(apply_build)
 	buttons.add_child(_apply)
 	for ex in ["tank", "runner", "mage"]:
+		if GameState.coding_language == "python":
+			break
 		var b := Button.new()
 		b.text = {"tank": "Vzor: tank", "runner": "Vzor: běžec", "mage": "Vzor: mág"}[ex]
 		b.pressed.connect(func(): code_panel.set_code(Balance.build.examples[ex]); refresh())
@@ -99,6 +102,7 @@ func open_altar() -> void:
 
 
 func _on_open() -> void:
+	code_panel.python_mode = GameState.coding_language == "python"
 	code_panel.flags = {"phase": GameState.language_phase, "api": ["level"]}
 	code_panel.language = GameState.language
 	code_panel.set_code(GameState.build_code)

@@ -64,7 +64,7 @@ func _init() -> void:
 	_slots_box = VBoxContainer.new()
 	_slots_box.add_theme_constant_override("separation", 10)
 	_save_panel.add_child(_slots_box)
-	for slot in [1, 2, 3, 0]:
+	for slot in [1, 2, 3, GameState.current_autosave_slot()]:
 		_add_slot(slot)
 	_status = label("")
 	_save_panel.add_child(_status)
@@ -140,13 +140,15 @@ func _on_open() -> void:
 		var row: Dictionary = _slots[slot]
 		row.status.text = GameState.save_status_from_info(info)
 		row.load_button.disabled = not info.exists
-		row.heading.text = row.title if slot == 0 or info.save_name.is_empty() else row.title + " · " + info.save_name
+		row.heading.text = row.title if slot <= 0 or info.save_name.is_empty() else row.title + " · " + info.save_name
+		if info.exists and not info.damaged:
+			row.heading.text += " · " + GameState.coding_language_label(info.coding_language)
 
 
 func _add_slot(slot: int) -> void:
 	var group := VBoxContainer.new()
 	_slots_box.add_child(group)
-	var title := ("Slot %d" % slot) if slot else ("Automatické uložení" if Loc.language == "cs" else "Autosave")
+	var title := ("Slot %d" % slot) if slot > 0 else ("Automatické uložení" if Loc.language == "cs" else "Autosave")
 	var heading := label(title)
 	heading.add_theme_color_override("font_color", UiTheme.ACCENT)
 	group.add_child(heading)
@@ -156,7 +158,7 @@ func _add_slot(slot: int) -> void:
 	var h := HBoxContainer.new()
 	group.add_child(h)
 	var row := {"heading": heading, "title": title, "status": timestamp, "actions": h}
-	if slot:
+	if slot > 0:
 		var s := Button.new()
 		s.text = Loc.t("ui.save")
 		s.pressed.connect(_begin_save_name.bind(slot))

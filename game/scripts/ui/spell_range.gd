@@ -128,7 +128,7 @@ func _refresh() -> void:
 
 static func measure(code: String, slot: int, distance: float, resistance: int, mana: int) -> Dictionary:
 	var cs := Loc.language == "cs"
-	var runtime := CppLiteRuntime.new()
+	var runtime = GameState.code_runtime()
 	var compiled: Dictionary = runtime.compile(code, GameState.feature_flags(), GameState.language)
 	if not compiled.ok or not runtime.has_function("cast"):
 		return {"message": "Chybí funkční kouzlo." if cs else "No working spell."}

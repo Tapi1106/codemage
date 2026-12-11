@@ -613,3 +613,8 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 | Open world přeroste síly | Nejdřív vertical slice (M5), potom regiony jeden po druhém |
 
 - Distribuce obou dějství pro veřejný playtest zahrnuje grafické instalátory a aktualizace při spuštění (D-103).
+
+## Výukový režim Python (D-185)
+
+- Jedna hra se společnými mapami a dvěma výukovými režimy. Jazyk zvolí hráč při nové hře a uloží se do pozice.
+- Zkušební režim pokrývá prolog, hlavní postup, herní kouzla a kódové úlohy v terénu. Další etapa pokryje zbývající vedlejší výuku, Kodex a Režim Mistra.

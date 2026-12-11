@@ -40,13 +40,22 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
 	col.add_child(title)
 	var sub := Label.new()
-	sub.text = "Kouzla jsou funkce v C++" if Loc.language == "cs" else "Spells are C++ functions"
+	sub.text = "Jazyk nové hry" if Loc.language == "cs" else "New game language"
 	sub.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(sub)
-	_button(col, "Nová hra" if Loc.language == "cs" else "New game", func(): Tutorial.start_new_game())
-	_button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
-	var cont := _button(col, "Pokračovat" if Loc.language == "cs" else "Continue", func(): GameState.load_game(0))
-	cont.disabled = not GameState.has_save(0)
+	var language_choice := OptionButton.new()
+	language_choice.add_item("C++")
+	language_choice.add_item("Python · zkušební režim" if Loc.language == "cs" else "Python · preview")
+	language_choice.set_item_tooltip(1, "Python má vlastní prolog, kouzla a vybrané lekce. Zbývající úkoly zatím používají C++."
+		if Loc.language == "cs" else "Python has its own prologue, spells and selected lessons. Remaining quests still use C++.")
+	col.add_child(language_choice)
+	_button(col, "Nová hra" if Loc.language == "cs" else "New game",
+		func(): Tutorial.start_new_game("python" if language_choice.selected == 1 else "cpp"))
+	var skip := _button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
+	language_choice.item_selected.connect(func(index): skip.disabled = index == 1)
+	var recent := GameState.latest_autosave_slot()
+	var cont := _button(col, "Pokračovat" if Loc.language == "cs" else "Continue", func(): GameState.load_game(recent))
+	cont.disabled = not GameState.has_save(recent)
 	saves_button = _button(col, "Uložené hry" if Loc.language == "cs" else "Saved games", toggle_saves)
 	saves_button.toggle_mode = true
 	_button(col, Loc.t("ui.settings"), func():
@@ -113,6 +122,8 @@ func _build_saves() -> void:
 	saves_panel.add_child(head)
 	for slot in [0, 1, 2, 3]:
 		saves_panel.add_child(_save_row(slot))
+	if GameState.has_save(GameState.PYTHON_AUTOSAVE):
+		saves_panel.add_child(_save_row(GameState.PYTHON_AUTOSAVE))
 
 
 func _save_row(slot: int) -> Control:
@@ -132,9 +143,11 @@ func _save_row(slot: int) -> Control:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(left)
 	var slot_label := Label.new()
-	slot_label.text = ("Automatické uložení" if cs else "Autosave") if slot == 0 else ("Slot %d" % slot)
+	slot_label.text = ("Automatické uložení" if cs else "Autosave") if slot <= 0 else ("Slot %d" % slot)
 	if slot > 0 and not info.save_name.is_empty():
 		slot_label.text += " · " + info.save_name
+	if info.exists and not info.damaged:
+		slot_label.text += " · " + GameState.coding_language_label(info.coding_language)
 	slot_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	slot_label.add_theme_font_size_override("font_size", 24)
 	slot_label.add_theme_color_override("font_color", UiTheme.TEXT if info.exists else UiTheme.DIM)
@@ -189,7 +202,7 @@ func _show_skip_test() -> void:
 	_skip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skip.add_theme_constant_override("separation", 8)
 	_settings.get_parent().add_child(_skip)
-	var qs: Array = Tutorial.data.get("skip_test", [])
+	var qs := Tutorial.cpp_skip_questions()
 	_skip_answers = []
 	_skip_answers.resize(qs.size())
 	_skip_answers.fill(-1)

@@ -215,6 +215,20 @@ func test_scripted_player_completes_the_whole_prologue() -> void:
 	assert_eq(Knowledge.status("variables"), "familiar", "proměnné: seznámen")
 
 
+func test_scripted_player_completes_python_prologue() -> void:
+	GameState.new_game("python")
+	GameState.tutorial_step = 0
+	await _start_prologue()
+	assert_true(Tutorial.active)
+	for i in Tutorial.steps.size():
+		await _run_step(i)
+	assert_true("prologue_done" in GameState.flags)
+	assert_true(GameState.grimoire[0].ok)
+	assert_true(GameState.grimoire[0].code.begins_with("def cast"))
+	GameState.new_game()
+	Tutorial._load_curriculum(false)
+
+
 func test_locked_code_only_hole_editable() -> void:
 	await _start_prologue()
 	Tutorial.enter_step(2)

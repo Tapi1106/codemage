@@ -15,7 +15,15 @@ var diagnostics_view: RichTextLabel
 var check_elements := false   ## D-169: kód hráče (kouzla, výbava) – element, který hráč neumí, je chyba
 var _show_diagnostic_details := false
 var variables: VariablesPanel
-var runtime := CppLiteRuntime.new()
+var runtime: RefCounted = CppLiteRuntime.new()
+var python_mode := false:
+	set(enabled):
+		if python_mode != enabled:
+			python_mode = enabled
+			runtime = GameState.PythonRuntime.new() if enabled else CppLiteRuntime.new()
+			if is_instance_valid(editor):
+				editor.syntax_highlighter = _create_highlighter()
+				editor.indent_automatic_prefixes = [":"] if enabled else ["{", "[", "("]
 var flags: Dictionary = {"phase": 8}
 var language := "cs"
 var statement_limit := -1          ## -1 = bez limitu
@@ -119,7 +127,7 @@ func _ready() -> void:
 
 	editor = CodeEdit.new()
 	editor.name = "Code"
-	editor.syntax_highlighter = CppHighlighter.new()
+	editor.syntax_highlighter = _create_highlighter()
 	editor.gutters_draw_line_numbers = true
 	editor.indent_automatic = true
 	editor.indent_size = 4
@@ -335,7 +343,7 @@ func compile_now() -> Dictionary:
 			_diags.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_entry",
 				"message": "chybí funkce %s(…)" % entry_function, "hint": ""})
 			last_result.ok = false
-		if check_elements:
+		if check_elements and not python_mode:
 			for d in element_locks(editor.text):
 				_diags.append(d)
 				last_result.ok = false
@@ -739,7 +747,7 @@ func _refresh_variables() -> void:
 
 
 ## Výchozí trace pro kouzla: suchý běh cast() nad fantomovým nepřítelem.
-static func spell_trace(rt: CppLiteRuntime, statements := false) -> Dictionary:
+static func spell_trace(rt: RefCounted, statements := false) -> Dictionary:
 	var host := SpellHost.new(null)
 	host.dry = true
 	rt.set_host(host.call_api)
@@ -779,7 +787,9 @@ func refresh_palette() -> void:
 	if has_template() or not palette_enabled:
 		return
 	var phase := int(flags.get("phase", 8))
-	for s in SNIPPETS:
+	var snippets := [[1, "Python print", "print(0)"], [1, "Ohnivá střela", "me.shoot(Element.FIRE, me.facing(), 5)"],
+		[2, "if", "if True:\n    pass"], [3, "for", "for i in range(3):\n    pass"]] if python_mode else SNIPPETS
+	for s in snippets:
 		if int(s[0]) > phase:
 			continue
 		var b := Button.new()
@@ -831,6 +841,21 @@ func _api_allowed(key: String) -> bool:
 
 func _on_completion_requested() -> void:
 	var line := editor.get_line(editor.get_caret_line()).substr(0, editor.get_caret_column())
+	if python_mode:
+		var options := ["def ", "if ", "for ", "while ", "return ", "range(", "print(", "len("]
+		if RegEx.create_from_string("Element\\.\\w*$").search(line):
+			options = []
+			for element in GameState.PythonRuntime.ELEMENTS:
+				if Skills.knows_element(GameState.PythonRuntime.ELEMENTS.find(element)):
+					options.append(element)
+		elif RegEx.create_from_string("me\\.\\w*$").search(line):
+			options = ["shoot(", "facing()", "pos()", "heal(", "shield(", "hp()", "mana()"]
+		elif RegEx.create_from_string("world\\.\\w*$").search(line):
+			options = ["nearest_enemy()", "enemies()", "time()"]
+		for option in options:
+			editor.add_code_completion_option(CodeEdit.KIND_PLAIN_TEXT, option, option)
+		editor.update_code_completion_options(true)
+		return
 	if line.ends_with("Element::") or RegEx.create_from_string("Element::\\w*$").search(line) != null:
 		for i in ELEMENTS.size():
 			var e: Array = ELEMENTS[i]
@@ -863,3 +888,16 @@ func _on_completion_requested() -> void:
 
 func error_count() -> int:
 	return _diags.filter(func(d): return d.severity == "error").size()
+
+
+func _create_highlighter() -> SyntaxHighlighter:
+	if not python_mode:
+		return CppHighlighter.new()
+	var highlighter := CodeHighlighter.new()
+	highlighter.number_color = Color("#ffc990")
+	for keyword in ["def", "return", "pass", "if", "elif", "else", "for", "in", "while", "and", "or", "not", "is", "None", "True", "False", "break", "continue"]:
+		highlighter.add_keyword_color(keyword, Color("#91c8ff"))
+	highlighter.add_color_region("#", "", Color("#9bab92"), true)
+	highlighter.add_color_region("\"", "\"", Color("#bedd91"))
+	highlighter.add_color_region("'", "'", Color("#bedd91"))
+	return highlighter

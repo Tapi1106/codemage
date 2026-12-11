@@ -109,7 +109,7 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 	var host := SpellHost.new(player)
 	host.accepts_guard_recovery = equip_slot.begins_with("ring") and not args.is_empty() and args[0] == RingEvent.SHIELD_BLOCK
 	it.runtime.set_host(host.call_api)
-	var r: Dictionary = it.runtime.run(it.entry(), args, {"max_steps": it.max_steps(), "seed": Time.get_ticks_msec()})
+	var r: Dictionary = it.runtime.run(it.entry(), args, {"max_steps": it.max_steps(), "seed": Time.get_ticks_msec(), "gear_hook": true})
 	if not r.ok:
 		_active_hooks.erase(equip_slot)
 		if r.error_kind == "step_limit":
@@ -134,6 +134,9 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 		message.emit(line, "print")
 	_active_hooks.erase(equip_slot)
 	r.guard_recovery = host.guard_recovery
+	if GameState.coding_language == "python" and equip_slot in ["helmet", "gloves"]:
+		var change: Variant = r.return_value
+		r.ref_args = [change] if change is Dictionary and change.get("damage") is int else []
 	return r
 
 

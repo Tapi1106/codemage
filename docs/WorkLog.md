@@ -403,3 +403,10 @@
 - Vydání ze zdroje 606098a zahrnuje volitelný název ruční pozice, ruční odchod z první arény a skákání na bedny a sudy.
 - Testy cpplite prošly při zahájení sestavení, po změně ukládání prošlo 407 testů GUT. Jeden test sanitizéru byl přeskočen kvůli kompilátoru. Pojmenování pozice se ověřilo i v herním okně.
 - Lokální balíčky Windows a Linux byly spuštěny. Kontrolní součty všech pěti souborů vydání odpovídají údajům GitHubu. Ověřená přihlášená aktualizace z 0.1.26 na Windows zachovala soubor testovacího profilu.
+
+## 2026-12-11 · Dvojjazyčný průchod a Python (D-185)
+
+- Výběr jazyka nové hry, příznak v uložené pozici a dva samostatné autosavy. Pozice bez příznaku se otevírají jako C++.
+- Přidán omezený interpret Pythonu, Pythonový prolog, editor, výbava, oltář, střelnice, export grimoáru a varianty kouzel bossů. Hlavní postup používá převedené úkoly. Vybraná starší vedlejší cvičení zůstávají dostupná v C++.
+- Referenční testy kontrolují Pythonové úkoly, původní účinek kouzel bossů, průchod prologem v obou jazycích a označení pozic.
+- Do Pythonu převedeno také všech 155 kódových terénních úloh a zámky běžných truhel včetně táborového rituálu. Po regeneraci terénních úkolů spusť také `python tools/data/python_field_lessons.py`.

@@ -266,6 +266,8 @@ static func uses_guided_template(q: Dictionary, code: String) -> bool:
 
 ## D-155: úkol přináší pojem, který hráč ještě nezná → nejdřív minilekce (jednou na pojem).
 func _maybe_lesson(q: Dictionary) -> void:
+	if q.get("python", false):
+		return
 	if q.get("type", "") in ["talk", "boss", "combat", "hack", "native", "program"]:
 		return
 	var fresh := Lessons.new_concepts(q.get("concepts", []))
@@ -293,7 +295,7 @@ func _on_lesson_finished() -> void:
 func open_function(title: String, desc: String, fdef: Dictionary, code: String, solved := Callable()) -> void:
 	quest_id = ""
 	var q := {"id": "", "type": "write_function", "entry": fdef.entry, "phase": int(fdef.get("phase", 1)),
-		"starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
+		"python": fdef.get("python", false), "starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
 	_open(q, title, desc, code)
 	on_solved = solved
 
@@ -334,6 +336,7 @@ func _update_compiler_status(rescan: bool) -> void:
 
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	qdef = q
+	code_panel.python_mode = q.get("python", false)
 	duel_left = 0.0
 	_main.visible = true
 	lesson_panel.visible = false
@@ -346,7 +349,10 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	last_result = {}
 	title_label.text = title
 	_story.text = story
-	_compiler_check.visible = str(q.get("id", "")) == "r10_kovarna"
+	if GameState.coding_language == "python" and not q.get("python", false):
+		_story.text = ("Toto cvičení zatím používá C++.\n" if Loc.language == "cs"
+			else "This exercise currently uses C++.\n") + story
+	_compiler_check.visible = q.type == "native" and str(q.get("id", "")) == "r10_kovarna"
 	if _compiler_check.visible:
 		_update_compiler_status.call_deferred(false)
 	_meta.text = _meta_line(q)
@@ -541,7 +547,7 @@ func _can_replay_case() -> bool:
 
 
 ## Panel proměnných používá vybraný viditelný test nebo první viditelný test v zadání.
-func _quest_trace(rt: CppLiteRuntime, statements: bool) -> Dictionary:
+func _quest_trace(rt: RefCounted, statements: bool) -> Dictionary:
 	if qdef.is_empty() or not qdef.has("entry"):
 		return {}
 	var args: Array = []

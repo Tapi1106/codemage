@@ -544,12 +544,15 @@ func _show_guardian_guide() -> void:
 	w.name = "GuardianGuide"
 	w.pauses = false
 	var hack := Controls.key_caption("hack")
+	var python := GameState.coding_language == "python"
+	var target := "[code]target = t[/code]" if python else "[code]s.target = t;[/code]"
+	var reflection := "[code]target = strazce[/code]" if python else "[code]s.target = strazce;[/code]"
 	var lines := [
 		"První střela je cvičná a nezraní tě. Až poletí, stiskni [b]%s[/b]." % hack,
-		"Změň [code]s.target = t;[/code] na [code]s.target = strazce;[/code]. Po odrazu je štít na chvíli dole. Tehdy zaútoč.",
+		"Změň %s na %s. Po odrazu je štít na chvíli dole. Tehdy zaútoč." % [target, reflection],
 	] if cs else [
 		"The first bolt is for practice and cannot hurt you. While it flies, press [b]%s[/b]." % hack,
-		"Change [code]s.target = t;[/code] to [code]s.target = strazce;[/code]. After the reflection, attack while the shield is down.",
+		"Change %s to %s. After the reflection, attack while the shield is down." % [target, reflection],
 	]
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true

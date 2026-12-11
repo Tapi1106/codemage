@@ -1140,3 +1140,11 @@ Bedny a sudy mají nízký fyzický kolizní tvar podle modelu a zůstávají p�
 ## D-184 – Vlastní názvy uložených pozic
 
 Před ručním uložením lze přidat název, potvrdit Enterem nebo uložení zrušit. Stávající název je při přepsání předvyplněný. Volitelné pole `save_name` v JSON má nejvýše 48 znaků. Starší pozice, bezejmenné sloty i automatické uložení používají původní zobrazení.
+
+## D-185 – Jazyk průchodu a první výuková větev Pythonu
+
+Hra sdílí svět, souboje i systém odměn. Jazyk je metadatový údaj uložené pozice. Starším pozicím zůstává C++ a pokračování vybírá nejnovější automatickou pozici mezi dvěma soubory.
+
+Python se interpretuje uvnitř hry. Používá funkce, odsazení, větvení, cykly, rekurzi, seznamy a slovníky, skutečné dělení `/` a dělení dolů `//`. Podmnožina nemá importy, souborový systém ani spouštění procesů. Kvůli hernímu rozpočtu má omezené délky, hloubku volání, počet kroků a číselný rozsah, i když běžný Python pracuje s celými čísly bez tohoto pevného limitu. Herní objekty nabízí přes uzavřenou tabulku povolených metod.
+
+Existující C++ kapitoly se nemění. Pythonové přepisy úloh, prologu a kouzel bossů generují `tools/data/python_quests.py`, `python_prologue.py`, `python_boss_spells.py` a `python_field_lessons.py`. Pro Python se z hlavních povinných řetězců vyřadí zatím nepřevedená cvičení a pozdní regiony mají vlastní přípravné a závěrečné Python zkoušky. Režim je označený jako zkušební do portu zbytku vedlejších úloh, Kodexu a Režimu Mistra.

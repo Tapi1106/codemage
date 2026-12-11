@@ -11,6 +11,7 @@ var answer: Array[String] = []      ## řádky v řešení (v pořadí hráče)
 var _pool_box: VBoxContainer
 var _answer_box: VBoxContainer
 var _seed := 1
+var _preserve_indent := false
 
 
 func _init() -> void:
@@ -46,12 +47,13 @@ func _column(title: String) -> VBoxContainer:
 ## lines = správné řádky v pořadí, distractors = falešné. Zásoba se deterministicky zamíchá.
 func setup(lines: Array, distractors: Array = [], seed_value := 7) -> void:
 	_seed = seed_value
+	_preserve_indent = not lines.is_empty() and str(lines[0]).begins_with("def ")
 	pool.clear()
 	answer.clear()
 	for l in lines:
-		pool.append(str(l).strip_edges())
+		pool.append(_line_text(l))
 	for l in distractors:
-		pool.append(str(l).strip_edges())
+		pool.append(_line_text(l))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _seed
 	for i in range(pool.size() - 1, 0, -1):
@@ -60,7 +62,7 @@ func setup(lines: Array, distractors: Array = [], seed_value := 7) -> void:
 		pool[i] = pool[j]
 		pool[j] = tmp
 	# zamíchané pořadí nesmí být náhodou správné
-	if pool.slice(0, lines.size()) == lines.map(func(x): return str(x).strip_edges()) and pool.size() > 1:
+	if pool.slice(0, lines.size()) == lines.map(_line_text) and pool.size() > 1:
 		pool.reverse()
 	_rebuild()
 
@@ -96,10 +98,12 @@ func move_line(from: int, to: int) -> void:
 ## Nastaví řešení podle pořadí původních řádků (skriptovaný hráč): order = indexy do lines.
 func arrange(lines: Array, order: Array) -> void:
 	for i in order:
-		add_line(str(lines[int(i)]).strip_edges())
+		add_line(_line_text(lines[int(i)]))
 
 
 func code() -> String:
+	if _preserve_indent:
+		return "\n".join(answer) + "\n"
 	var out: Array[String] = []
 	var depth := 0
 	for l in answer:
@@ -109,6 +113,10 @@ func code() -> String:
 		if l.ends_with("{"):
 			depth += 1
 	return "\n".join(out) + "\n"
+
+
+func _line_text(value: Variant) -> String:
+	return str(value).strip_edges(not _preserve_indent, true)
 
 
 func _rebuild() -> void:
