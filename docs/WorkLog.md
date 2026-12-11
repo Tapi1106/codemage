@@ -397,3 +397,9 @@
 
 - Ruční uloženou pozici lze před uložením pojmenovat. Pauza a hlavní menu ukazují vlastní název vedle čísla slotu a zachovávají datum uložení.
 - Rozpracované vydání 0.1.27 bylo zastaveno před vytvořením balíčků. Manifest pro hráče zůstává na 0.1.26.
+
+## 2026-12-11 · Soukromé vydání v0.1.27-playtest
+
+- Vydání ze zdroje 606098a zahrnuje volitelný název ruční pozice, ruční odchod z první arény a skákání na bedny a sudy.
+- Testy cpplite prošly při zahájení sestavení, po změně ukládání prošlo 407 testů GUT. Jeden test sanitizéru byl přeskočen kvůli kompilátoru. Pojmenování pozice se ověřilo i v herním okně.
+- Lokální balíčky Windows a Linux byly spuštěny. Kontrolní součty všech pěti souborů vydání odpovídají údajům GitHubu. Ověřená přihlášená aktualizace z 0.1.26 na Windows zachovala soubor testovacího profilu.
