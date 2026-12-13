@@ -7,18 +7,21 @@ const TARGET_RADIUS := 0.55
 
 class RangeLane extends Control:
 	var distance := 6.0
+	var second := false
 	var paths: Array = []
 
 	func _draw() -> void:
 		var origin := Vector2(12.0, size.y * 0.5)
-		var unit := (size.x - 24.0) / 20.0
-		draw_line(origin, origin + Vector2(20.0 * unit, 0), Color("#5d567b"), 2.0)
+		var unit := (size.x - 24.0) / 26.0
+		draw_line(origin, origin + Vector2(26.0 * unit, 0), Color("#5d567b"), 2.0)
 		for p in paths:
 			var end: Vector2 = p.end
 			var finish := origin + Vector2(end.y, end.x * 0.3) * unit
 			finish = finish.clamp(Vector2(2.0, 3.0), size - Vector2(2.0, 3.0))
 			var color: Color = Skills.element_color(p.element)
 			draw_line(origin, finish, color, 3.0 if p.hit else 1.0, true)
+		if second:
+			draw_arc(origin + Vector2((distance + 2.0) * unit, 2.0 * 0.3 * unit), 6.0, 0.0, TAU, 14, Color("#ffd086"), 2.0, true)
 		draw_circle(origin, 4.0, Color("#f0ca78"))
 		draw_arc(origin + Vector2(distance * unit, 0), 6.0, 0.0, TAU, 14, Color.WHITE, 2.0, true)
 
@@ -26,6 +29,7 @@ class RangeLane extends Control:
 var _distance: SpinBox
 var _resistance: SpinBox
 var _mana: SpinBox
+var _second: CheckBox
 var _lanes: Array[Label] = []
 var _drawings: Array[RangeLane] = []
 var _codes: Array[String] = ["", ""]
@@ -42,9 +46,13 @@ func _init() -> void:
 	settings.add_theme_constant_override("h_separation", 14)
 	settings.add_theme_constant_override("v_separation", 10)
 	body.add_child(settings)
-	_distance = _setting(settings, "Vzdálenost (m)" if cs else "Distance (m)", 1, 20, 6)
+	_distance = _setting(settings, "Vzdálenost (m)" if cs else "Distance (m)", 1, 22, 6)
 	_resistance = _setting(settings, "Odolnost (%)" if cs else "Resistance (%)", 0, 100, 0)
 	_mana = _setting(settings, "Startovní mana" if cs else "Starting mana", 0, 300, 100)
+	_second = CheckBox.new()
+	_second.text = "Druhý terč" if cs else "Second target"
+	_second.toggled.connect(func(_value): _refresh())
+	settings.add_child(_second)
 	for i in 2:
 		var lane := label("")
 		body.add_child(lane)
@@ -115,18 +123,21 @@ func _refresh() -> void:
 	if _field_example:
 		names[0] = "Příklad z terénní zkoušky" if cs else "Field trial example"
 	for i in 2:
-		var result := measure(_codes[i], _slot, _distance.value, int(_resistance.value), int(_mana.value))
+		var result := measure(_codes[i], _slot, _distance.value, int(_resistance.value), int(_mana.value), _second.button_pressed)
 		var outcome := str(result.get("message", ""))
 		if result.has("hits"):
 			outcome = ("%d/%d zásahů · Přímé poškození %d · Mana %d/%d · Seslání %.2f s" if cs else "%d/%d hits · Direct damage %d · Mana %d/%d · Cast %.2f s") % [
 				result.hits, result.shots, result.damage, result.cost, int(_mana.value), result.cast_time]
+		if _second.button_pressed and result.has("hits"):
+			outcome += (" · Terč A: %d / terč B: %d" if cs else " · Target A: %d / target B: %d") % [result.first, result.second]
+		_drawings[i].second = _second.button_pressed
 		_drawings[i].paths = result.get("paths", [])
 		_drawings[i].distance = _distance.value
 		_drawings[i].queue_redraw()
 		_lanes[i].text = names[i] + "\n" + outcome
 
 
-static func measure(code: String, slot: int, distance: float, resistance: int, mana: int) -> Dictionary:
+static func measure(code: String, slot: int, distance: float, resistance: int, mana: int, second := false) -> Dictionary:
 	var cs := Loc.language == "cs"
 	var runtime = GameState.code_runtime()
 	var compiled: Dictionary = runtime.compile(code, GameState.feature_flags(), GameState.language)
@@ -136,7 +147,7 @@ static func measure(code: String, slot: int, distance: float, resistance: int, m
 		return {"message": "Kód přesahuje limit příkazů hůlky." if cs else "The code exceeds the wand's statement limit."}
 	var host := SpellHost.new(null)
 	host.dry = true
-	host.practice = {"distance": distance, "mana": mana}
+	host.practice = {"distance": distance, "mana": mana, "second": second}
 	runtime.set_host(host.call_api)
 	var run: Dictionary = runtime.run("cast", [1, Entities.WORLD_ID], {"seed": 1, "max_steps": 100000})
 	if not run.ok:
@@ -156,7 +167,7 @@ static func measure(code: String, slot: int, distance: float, resistance: int, m
 	if cost > mana:
 		return {"message": ("Nedostatek many. Potřebuješ %d, startuješ s %d." if cs else "Insufficient mana. Need %d, starting with %d.") % [cost, mana]}
 	var target := Vector2(0, distance)
-	var result := {"hits": 0, "shots": 0, "damage": 0, "cost": cost, "cast_time": float(Balance.spells.types[type].cast_time), "paths": []}
+	var result := {"hits": 0, "first": 0, "second": 0, "shots": 0, "damage": 0, "cost": cost, "cast_time": float(Balance.spells.types[type].cast_time), "paths": []}
 	var multiplier := SpellRules.multiplier(type) * Balance.magic_scale(GameState.magic())
 	for action in host.actions:
 		if action.type != "shoot":
@@ -171,7 +182,15 @@ static func measure(code: String, slot: int, distance: float, resistance: int, m
 			reach *= float(Skills.param("wind_tornado", "speed_mult", 1.0))
 		var closest := Geometry2D.get_closest_point_to_segment(target, Vector2.ZERO, direction * reach)
 		var hit := closest.distance_to(target) <= TARGET_RADIUS
-		result.paths.append({"end": closest if hit else direction * minf(reach, 20.0), "element": element, "hit": hit})
+		if hit:
+			result.first += 1
+		elif second:
+			var alternate := Vector2(2.0, distance + 2.0)
+			closest = Geometry2D.get_closest_point_to_segment(alternate, Vector2.ZERO, direction * reach)
+			hit = closest.distance_to(alternate) <= TARGET_RADIUS
+			if hit:
+				result.second += 1
+		result.paths.append({"end": closest if hit else direction * minf(reach, 26.0), "element": element, "hit": hit})
 		if hit:
 			result.hits += 1
 			var power := roundi(int(action.args[2]) * multiplier)

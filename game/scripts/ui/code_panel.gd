@@ -727,6 +727,18 @@ func replay_trace() -> void:
 	_step_debugger()
 
 
+func replay_recording(result: Dictionary) -> void:
+	_stop_debugging(false)
+	_debug_events = result.get("trace", [])
+	_debug_values = []
+	_debug_cursor = 0
+	_debug_end = "Konec záznamu" if Loc.language == "cs" else "End of recording"
+	_debug_bar.show()
+	_debug_step.text = "Další krok" if Loc.language == "cs" else "Next step"
+	_debug_stop.show()
+	_advance_debugger()
+
+
 func _step_debugger() -> void:
 	if _debug_line < 0:
 		if not compile_now().get("ok", false):
@@ -745,6 +757,10 @@ func _step_debugger() -> void:
 			return
 		_debug_step.text = "Další krok" if Loc.language == "cs" else "Next step"
 		_debug_stop.show()
+	_advance_debugger()
+
+
+func _advance_debugger() -> void:
 	while _debug_cursor < _debug_events.size():
 		var entry: Dictionary = _debug_events[_debug_cursor]
 		_debug_cursor += 1

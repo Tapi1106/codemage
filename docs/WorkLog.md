@@ -1,6 +1,9 @@
 # WorkLog
 
 ## 2026-12-13
+- D-197: porovnání kouzel přes F5, krokování posledního seslání, receptář v uložené pozici, doprovod a zvukové tajemství.
+
+## 2026-12-13
 - D-196 (Claude): Daniel si všiml, že brána v Citadele stojí podél zdi, takže průchod vedl podél zdi, ne skrz ni.
   - **Příčina:** natočení řešil jen otevřený typ brány a jen mezi znaky „#“. Zavřené brány „E“ v Citadele (5,15 a 38,22) zůstaly na 0°, přestože zeď vede sever–jih.
   - **Oprava:**

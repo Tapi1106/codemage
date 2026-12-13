@@ -185,6 +185,8 @@ func _physics_process(delta: float) -> void:
 				_pushed_clouds.append(cloud)
 	_life -= delta
 	if _life <= 0.0:
+		if _hit.is_empty():
+			_record_outcome("Střela minula a doletěla na konec dosahu." if Loc.language == "cs" else "The shot missed and reached its range limit.")
 		queue_free()
 
 
@@ -195,6 +197,11 @@ func _refund_at_range() -> void:
 		source.mana = minf(source.max_mana, source.mana + int(wand_refund.mana))
 		source.stats_changed.emit()
 		wand_refund.used = true
+
+
+func _record_outcome(outcome: String) -> void:
+	if team == "player" and is_instance_valid(source) and source is Player:
+		source.caster.record_projectile(cast_id, outcome)
 
 
 func _on_body_entered(body: Node) -> void:
@@ -215,6 +222,7 @@ func _on_body_entered(body: Node) -> void:
 			body.set("last_cast_id", cast_id)
 			var weak: bool = body.get("config") is Dictionary and int(body.config.get("weakness", -1)) == element
 			var dealt: int = body.take_hit(damage, element, source)
+			_record_outcome(("Zásah %s za %d" if Loc.language == "cs" else "Hit %s for %d") % [str(body.get("display_name")) if body is Boss else str(body.config.get("name", body.name)) if body is Enemy else str(body.name), dealt])
 			if dealt > 0:
 				_refund_at_range()
 				# D-154: přesný zásah = trefa do slabiny nepřítele → událost pro prsteny
@@ -231,4 +239,5 @@ func _on_body_entered(body: Node) -> void:
 		body.take_damage(damage, element, source)
 		queue_free()
 	elif body is GridMap or body is StaticBody3D:
+		_record_outcome("Střelu zastavila překážka." if Loc.language == "cs" else "An obstacle stopped the shot.")
 		queue_free()

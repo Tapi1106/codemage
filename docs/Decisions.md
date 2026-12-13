@@ -1226,3 +1226,7 @@ Daniel schválil všech 14 bodů revize. Způsob provedení je moje rozhodnutí:
 ## D-196 – Brány se natáčejí podle zdi · přijato
 Natočení brány se odvozuje z okolních buněk mapy: když zeď vede sever–jih, brána se otočí o 90°. Pravidlo platí pro všechny druhy bran, ne jen pro otevřenou bránu mezi „#“, takže nová mapa nepotřebuje ruční natočení.
 
+
+## D-197 – Střelnice a dobrovolný terénní obsah
+
+Test v grimoáru používá suchý běh s jedním nebo dvěma terči. Běh v boji zaznamená nejvýše 200 kroků a uchová poslední záznam v instanci sesilatele. Vlastní receptář ukládá nejvýše 40 pojmenovaných verzí v konkrétní pozici C++ či Python a při načtení receptu připraví koncept. Vesnický doprovod používá existující posádku a účinky kouzel. Stopa ve Skladech je dostupná při běžné návštěvě, protože oblast nemá střídání dne a noci.

@@ -23,6 +23,7 @@ var _save_button: Button
 var _summary: Label              ## „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“
 var _preview := SpellData.new()
 var _range: GameWindow
+var _recipes: GameWindow
 var _loading := false   ## D-175: při načítání slotu se nezapisuje rozepsaná verze
 const EMPTY_SPELL := "void cast(Mage& me, World& world) {\n    \n}\n"
 
@@ -123,7 +124,7 @@ func _ready() -> void:
 	code_panel.editor.wrap_mode = TextEdit.LINE_WRAPPING_NONE
 	code_panel.status.visible = false   # stav kompilace je v jednom stavovém řádku dole
 
-	var bar := HBoxContainer.new()
+	var bar := HFlowContainer.new()
 	bar.name = "StatusBar"
 	bar.add_theme_constant_override("separation", 10)
 	_summary = Label.new()
@@ -153,9 +154,17 @@ func _ready() -> void:
 	quick.text = "Zkusit (F5)" if Loc.language == "cs" else "Try (F5)"
 	quick.flat = true
 	quick.focus_mode = Control.FOCUS_NONE
-	quick.tooltip_text = "Rychlá zkouška na figuríně 6 m před tebou – výsledek se ukáže hned tady." if Loc.language == "cs" else "Quick test on a dummy 6 m ahead – the result shows right here."
-	quick.pressed.connect(quick_test)
+	quick.tooltip_text = "Porovnat rozepsané a uložené kouzlo na jednom nebo dvou terčích." if Loc.language == "cs" else "Compare the draft and saved spell against one or two targets."
+	quick.pressed.connect(_open_quick_test)
 	bar.add_child(quick)
+	var recipes := Button.new()
+	recipes.text = "Receptář" if Loc.language == "cs" else "Recipes"
+	recipes.pressed.connect(_open_recipes)
+	bar.add_child(recipes)
+	var replay := Button.new()
+	replay.text = "Přehrát seslání" if Loc.language == "cs" else "Replay cast"
+	replay.pressed.connect(_replay_cast)
+	bar.add_child(replay)
 	var practice := Button.new()
 	practice.name = "Practice"
 	practice.text = "Střelnice" if Loc.language == "cs" else "Range"
@@ -384,6 +393,8 @@ func open(slot := -1) -> void:
 
 
 func close() -> void:
+	if is_instance_valid(_recipes) and _recipes.visible:
+		_recipes.close()
 	if is_instance_valid(_range) and _range.visible:
 		_range.close()
 	visible = false
@@ -501,6 +512,11 @@ func refresh_summary() -> String:
 
 
 ## D-194: rychlé „zkusit seslat“ – suchý běh na figuríně bez otevírání Střelnice.
+func _open_quick_test() -> void:
+	quick_test()
+	_open_range()
+
+
 func quick_test() -> String:
 	var mage := get_tree().get_first_node_in_group("player") as Player if is_inside_tree() else null
 	var mana := int(mage.mana) if mage else 100
@@ -516,6 +532,72 @@ func quick_test() -> String:
 	_summary.tooltip_text = text
 	_summary.add_theme_color_override("font_color", UiTheme.OK if int(r.get("hits", 0)) > 0 else UiTheme.WARN)
 	return text
+
+
+func _open_recipes() -> void:
+	if not is_instance_valid(_recipes):
+		var cs := Loc.language == "cs"
+		_recipes = GameWindow.new("Receptář kouzel" if cs else "Spell recipes", "book", Vector2(560, 340))
+		_recipes.pauses = false
+		add_child(_recipes)
+		var recipes := OptionButton.new()
+		_recipes.body.add_child(recipes)
+		var title := LineEdit.new()
+		title.max_length = 48
+		title.placeholder_text = "Název receptu" if cs else "Recipe name"
+		_recipes.body.add_child(title)
+		var status := _recipes.label("")
+		_recipes.body.add_child(status)
+		var refresh := func():
+			recipes.clear()
+			var names := GameState.spell_recipes.keys()
+			names.sort()
+			for name in names:
+				recipes.add_item(name)
+		var store := Button.new()
+		store.text = "Přidat nový recept" if cs else "Add new recipe"
+		store.pressed.connect(func():
+			var name := title.text.strip_edges()
+			if name.is_empty() or GameState.spell_recipes.has(name) or GameState.spell_recipes.size() >= 40:
+				status.text = "Zadej nový název. Nejvýše 40 receptů." if cs else "Use a new name. Limit: 40 recipes."
+				return
+			GameState.spell_recipes[name] = code_panel.get_code()
+			GameState.autosave()
+			refresh.call()
+			status.text = "Recept uložen." if cs else "Recipe saved.")
+		_recipes.body.add_child(store)
+		var restore := Button.new()
+		restore.text = "Použít recept jako koncept" if cs else "Use recipe as draft"
+		restore.pressed.connect(func():
+			if recipes.selected < 0:
+				return
+			var name := recipes.get_item_text(recipes.selected)
+			_name_edit.text = name
+			code_panel.set_code(GameState.spell_recipes[name])
+			_remember_draft()
+			_recipes.close())
+		_recipes.body.add_child(restore)
+		_recipes.visibility_changed.connect(func():
+			if _recipes.visible:
+				title.text = _name_edit.text
+				status.text = ""
+				refresh.call())
+	_recipes.open()
+
+
+func _replay_cast() -> void:
+	var mage := get_tree().get_first_node_in_group("player") as Player
+	var replay: Dictionary = mage.caster.last_replay if mage else {}
+	if replay.is_empty():
+		_info.text = "Nejdřív sešli kouzlo ve světě." if Loc.language == "cs" else "Cast a spell in the world first."
+		return
+	if replay.code != code_panel.get_code():
+		_info.text = ("Přepni na nezměněný kód kouzla ze slotu %d." if Loc.language == "cs" else "Open the unchanged spell from slot %d.") % (replay.slot + 1)
+		return
+	code_panel.replay_recording(replay.run)
+	var outcomes: Array = replay.get("outcomes", [])
+	_info.text = str(replay.summary) + (" · " + " · ".join(outcomes) if not outcomes.is_empty() else "")
+	_info.tooltip_text = _info.text
 
 
 func summary_text() -> String:
@@ -585,7 +667,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _input(event: InputEvent) -> void:
 	# Ctrl+S / Esc i když má fokus CodeEdit
-	if is_instance_valid(_range) and _range.visible:
+	if (is_instance_valid(_range) and _range.visible) or (is_instance_valid(_recipes) and _recipes.visible):
 		return
 	if visible and event is InputEventKey and event.pressed:
 		if event.keycode == KEY_S and event.ctrl_pressed:
@@ -595,5 +677,5 @@ func _input(event: InputEvent) -> void:
 			close()
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_F5:
-			quick_test()
+			_open_quick_test()
 			get_viewport().set_input_as_handled()

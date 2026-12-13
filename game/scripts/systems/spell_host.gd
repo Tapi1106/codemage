@@ -18,6 +18,7 @@ var output: Array[String] = []
 var time := 0.0
 var familiar: Node3D
 var practice: Dictionary = {}
+var aimed_at: Array[String] = []
 var accepts_guard_recovery := false
 var guard_recovery := 0
 var dry := false               ## suchý běh (odhad typu/many v editoru) – bez živého světa
@@ -123,20 +124,23 @@ func call_api(fn: String, args: Array) -> Variant:
 			if dry:
 				return PHANTOM_ID
 			var e := _nearest_enemy()
+			_note_aim(e)
 			return Entities.id_of(e) if e else 0
 		"World.enemies":
 			if dry:
-				return [PHANTOM_ID]
+				return [PHANTOM_ID, PHANTOM_ID - 1] if practice.get("second", false) else [PHANTOM_ID]
 			return _enemies_by_distance().map(func(e): return Entities.id_of(e))
 		"World.time":
 			return float(Time.get_ticks_msec()) / 1000.0
 	# --- Enemy / Target
-	if fn.begins_with("Enemy.") and int(args[0]) == PHANTOM_ID:
+	if fn.begins_with("Enemy.") and (int(args[0]) == PHANTOM_ID or
+			(practice.get("second", false) and int(args[0]) == PHANTOM_ID - 1)):
+		var alternate := int(args[0]) != PHANTOM_ID
 		match fn.get_slice(".", 1):
-			"hp", "maxHp": return 30
+			"hp", "maxHp": return 12 if alternate else 30
 			"pos":
 				if not practice.is_empty():
-					return Vector2(0, float(practice.distance))
+					return Vector2(2, float(practice.distance) + 2.0) if alternate else Vector2(0, float(practice.distance))
 				return to_vec2(caster.global_position) + Vector2(3, 0) if is_instance_valid(caster) else Vector2(3, 0)
 			"weakness": return 1
 			"isBoss": return false
@@ -147,10 +151,24 @@ func call_api(fn: String, args: Array) -> Variant:
 		match fn.get_slice(".", 1):
 			"hp": return node.hp
 			"maxHp": return node.max_hp
-			"pos": return to_vec2(node.global_position)
+			"pos":
+				_note_aim(node)
+				return to_vec2(node.global_position)
 			"weakness": return node.weakness
 			"isBoss": return node.is_boss
 	return {"_error": "neznámá funkce herního API: " + fn}
+
+
+func _note_aim(node: Node3D) -> void:
+	if not is_instance_valid(node) or aimed_at.size() >= 6:
+		return
+	var title := str(node.name)
+	if node is Enemy:
+		title = str(node.config.get("name", title))
+	elif node is Boss:
+		title = node.display_name
+	if title not in aimed_at:
+		aimed_at.append(title)
 
 
 func _enemies_by_distance() -> Array:

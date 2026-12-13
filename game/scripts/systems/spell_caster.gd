@@ -3,6 +3,8 @@ extends Node
 ## Sesílání kouzel z grimoáru (DESIGN 3): typ kouzla podle chování (Reflex/Rituál/Velký rituál/Prastaré),
 ## typované sloty, mana = akce + kroky, cooldown = typ + délka + kroky, čas sesílání, škálování magií.
 
+var last_replay: Dictionary = {}
+
 signal cast_result(slot: int, result: Dictionary)
 signal cast_started(element: int, windup: float)
 signal message(text: String, kind: String)
@@ -79,9 +81,14 @@ func cast_slot(slot: int) -> Dictionary:
 	var host := SpellHost.new(player)
 	spell.runtime.set_host(host.call_api)
 	_seed = (_seed * 1103515245 + 12345) % 2147483647
-	var run: Dictionary = spell.runtime.run("cast", [Entities.id_of(player), Entities.WORLD_ID], {"max_steps": 100000, "seed": _seed, "keep_familiar": true})
+	var run: Dictionary = spell.runtime.run("cast", [Entities.id_of(player), Entities.WORLD_ID], {"max_steps": 100000, "seed": _seed, "keep_familiar": true, "trace": true, "trace_statements": true, "max_trace": 200})
 	result.steps = run.steps
 	result.output = host.output
+	last_replay = {"slot": slot, "code": spell.code, "run": run,
+		"summary": ("Akce v posledním běhu: %s" if Loc.language == "cs" else "Actions in the last run: %s") % str(host.actions.map(
+			func(action): return "%s %s" % [action.type, str(action.args)]))}
+	if not host.aimed_at.is_empty():
+		last_replay.summary += (" · Cíle čtené kódem: " if Loc.language == "cs" else " · Targets queried by code: ") + ", ".join(host.aimed_at)
 	for line in host.output:
 		message.emit(line, "print")
 	if not run.ok:
@@ -112,6 +119,7 @@ func cast_slot(slot: int) -> Dictionary:
 	if Skills.has("arcane_focus"):
 		cost = maxi(1, int(round(cost * (1.0 - float(Skills.param("arcane_focus", "mana", 0.0))))))
 	result.cost = cost
+	last_replay.summary += " · Mana %d" % cost
 	if cost > player.mana:
 		return _fail(result, "mana", "Nedostatek many: potřebuješ %d, máš %d." % [cost, int(player.mana)])
 	player.mana -= cost
@@ -122,6 +130,8 @@ func cast_slot(slot: int) -> Dictionary:
 	var mult := SpellRules.multiplier(type) * Balance.magic_scale(GameState.magic())
 	result.multiplier = mult
 	result.cast_id = cast_counter
+	last_replay.cast_id = cast_counter
+	last_replay.outcomes = []
 	result.statements = spell.statements
 	cooldowns[slot] = SpellRules.cooldown(type, host.timeline_length(), run.steps) * (1.0 - float(Skills.param("arcane_haste", "cooldown", 0.0)))
 	var queued := _apply_wand_trait(host.actions, cost, slot)
@@ -161,6 +171,11 @@ func cast_slot(slot: int) -> Dictionary:
 	if Quests.has_method("on_spell_cast"):
 		Quests.on_spell_cast(cast_counter, spell.statements)
 	return result
+
+
+func record_projectile(cast_id: int, outcome: String) -> void:
+	if last_replay.get("cast_id", -1) == cast_id and last_replay.outcomes.size() < 12:
+		last_replay.outcomes.append(outcome)
 
 
 func on_dodge() -> void:

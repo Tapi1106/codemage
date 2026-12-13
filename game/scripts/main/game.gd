@@ -44,6 +44,7 @@ var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
 const RegionBackdrop = preload("res://scripts/world/region_backdrop.gd")
+const SideEncounter = preload("res://scripts/world/side_encounter.gd")
 const FieldSite = preload("res://scripts/world/field_site.gd")
 const BrokenThing = preload("res://scripts/world/broken_thing.gd")
 const SunkenWalkway = preload("res://scripts/world/sunken_walkway.gd")
@@ -151,6 +152,7 @@ func _ready() -> void:
 	if not village_before_trial:
 		_place_field_quests()
 	_place_entrance_landmark()
+	_place_side_encounters(village_before_trial)
 	if map_path.get_file() == "forest.txt":
 		_light_forest_route()
 	for n in world.npcs:
@@ -533,6 +535,46 @@ func _landmark_beam(parent: Node3D, center: Vector3, extent: Vector3, color: Col
 	piece.material_override = surface
 	piece.position = center
 	parent.add_child(piece)
+
+
+func _place_side_encounters(village_before_trial: bool) -> void:
+	var map_name := map_path.get_file().get_basename()
+	if (map_name != "village" or village_before_trial) and map_name != "warehouses":
+		return
+	var origin := Vector2i(floori(world.player_start.x), floori(world.player_start.z))
+	var best := Vector2i(-1, -1)
+	var distance := INF
+	for z in range(origin.y - 20, origin.y + 21):
+		for x in range(origin.x - 20, origin.x + 21):
+			var cell := Vector2i(x, z)
+			var steps := origin.distance_to(cell)
+			if steps < 5 or steps >= distance or world.cell_char(x, z) not in ["=", "c", "s", "p", "."]:
+				continue
+			var open := true
+			for dx in range(-2, 3):
+				for dz in range(5):
+					open = open and world.is_walkable(cell + Vector2i(dx, dz))
+			if map_name == "warehouses":
+				for dx in range(1, 7):
+					open = open and world.is_walkable(cell + Vector2i(dx, 0))
+			if open:
+				best = cell
+				distance = steps
+	if best.x < 0:
+		return
+	if map_name == "village":
+		_add_side_encounter("merchant", best)
+	else:
+		_add_side_encounter("chain", best)
+		_add_side_encounter("cargo", best + Vector2i(6, 0))
+
+
+func _add_side_encounter(kind: String, cell: Vector2i) -> void:
+	var encounter := SideEncounter.new()
+	encounter.game = self
+	encounter.kind = kind
+	encounter.position = Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
+	root3d.add_child(encounter)
 
 
 func _place_field_quests() -> void:

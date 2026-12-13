@@ -1,5 +1,9 @@
 # CurrentState
 
+## Střelnice, záznam seslání a vedlejší zakázky (D-197)
+
+F5 v grimoáru porovnává koncept s uloženým kouzlem na střelnici s volitelným druhým terčem. Přehrání seslání krokuje poslední skutečný běh nezměněného kódu a ukazuje zaznamenané výsledky přímých střel. Receptář uchovává pojmenované verze v uložené pozici. Po Strážci čeká u vesnice doprovod kupců. Ostře slyšitelná stopa ve Skladech vede k jednorázové odměně.
+
 ## Hudba, zvuky a zpětná vazba v boji (D-195)
 
 - **Hudba:**
