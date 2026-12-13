@@ -240,12 +240,16 @@ func run_program() -> Dictionary:
 func _run_native_program() -> Dictionary:
 	_program_output.text = ""
 	_program_status.text = ""
+	if _build_thread != null or Quests.native_job_pending():
+		_program_status.text = "Nejdřív nech doběhnout předchozí překlad." if Loc.language == "cs" else "Wait for the previous build to finish."
+		return {"ok": false}
 	var c := Quests.native_compiler()
 	if c.is_empty():
 		_program_status.text = "Chybí kompilátor C++: " + CompilerBackend.local_install_command()
 		return {"ok": false}
 	var id := str(qdef.get("id", "native"))
-	var comp := CompilerBackend.compile(c, CompilerBackend.write_project(id, Quests.native_files(qdef, current_code())), CompilerBackend.exe_path(id))
+	var sources := CompilerBackend.write_project(id, Quests.native_files(qdef, current_code()))
+	var comp := CompilerBackend.compile(c, sources, CompilerBackend.exe_path(id) if not sources.is_empty() else "")
 	if not comp.ok:
 		var diags := CompilerErrors.parse(comp.output)
 		_program_status.text = (str(diags[0].message) if not diags.is_empty() else comp.output).left(300)
@@ -355,6 +359,7 @@ func _update_compiler_status(rescan: bool) -> void:
 
 
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
+	_retire_build()
 	qdef = q
 	code_panel.python_mode = q.get("python", false)
 	duel_left = 0.0
@@ -472,10 +477,8 @@ func _open_native_files(code: String) -> void:
 
 func _submit_new_file(value: String) -> void:
 	var name := value.strip_edges()
-	var pattern := RegEx.create_from_string("^[A-Za-z_][A-Za-z0-9_-]*\\.(cpp|h|hpp)$")
 	var taken := _native_files.keys() + Array(qdef.get("bundled", []))
-	var reserved := RegEx.create_from_string("^(con|prn|aux|nul|com[1-9]|lpt[1-9])\\.")
-	if not pattern.search(name) or reserved.search(name.to_lower()) or taken.any(func(file): return str(file).to_lower() == name.to_lower()):
+	if not CompilerBackend.project_file_allowed(name) or taken.any(func(file): return str(file).to_lower() == name.to_lower()):
 		_new_file_name.tooltip_text = "Zadej jedinečný název, např. dil.cpp nebo dil.h." if Loc.language == "cs" else "Enter a unique name, such as part.cpp or part.h."
 		_new_file_name.placeholder_text = "Neplatný název" if Loc.language == "cs" else "Invalid name"
 		_new_file_name.clear()
@@ -551,11 +554,12 @@ func _meta_line(q: Dictionary) -> String:
 
 func close() -> void:
 	var draft_id := quest_id if not quest_id.is_empty() else _field_draft_id
-	if visible and not draft_id.is_empty() and Quests.state(draft_id) == "active":
+	if visible and not draft_id.is_empty() and (quest_id.is_empty() or Quests.state(draft_id) == "active"):
 		var code := current_code()
 		if code != Quests.solutions.get(draft_id, null):
 			Quests.solutions[draft_id] = code
 			GameState.autosave()
+	_retire_build()
 	super()
 
 
@@ -638,6 +642,9 @@ func _on_run_pressed() -> void:
 func run_tests_async() -> void:
 	if _build_thread != null:
 		return
+	if Quests.native_job_pending():
+		_results.text = "Dobíhá předchozí překlad. Zkus to za chvíli." if Loc.language == "cs" else "An earlier build is finishing. Try again shortly."
+		return
 	code_panel.remember()
 	_build_code = current_code()
 	_run_btn.disabled = true
@@ -646,7 +653,10 @@ func run_tests_async() -> void:
 	var q := qdef.duplicate(true)
 	var code := _build_code
 	_build_thread = Thread.new()
-	_build_thread.start(func(): return Quests.evaluate_def(q, code))
+	if _build_thread.start(Quests.evaluate_def.bind(q, code)) != OK:
+		_build_thread = null
+		_run_btn.disabled = false
+		_results.text = "Překlad se nepodařilo spustit." if Loc.language == "cs" else "Could not start the build."
 
 
 func _process(delta: float) -> void:
@@ -661,15 +671,21 @@ func _process(delta: float) -> void:
 		var r: Dictionary = _build_thread.wait_to_finish()
 		_build_thread = null
 		_run_btn.disabled = false
-		if quest_id != "":
-			Quests.solutions[quest_id] = _build_code
-		_apply_result(r, _build_code)
+		if visible and current_code() == _build_code:
+			_apply_result(r, _build_code)
+		else:
+			_results.text = "Kód se změnil. Spusť testy znovu." if Loc.language == "cs" else "The code changed. Run the tests again."
+
+
+func _retire_build() -> void:
+	if _build_thread != null:
+		Quests.retire_native_job(_build_thread)
+		_build_thread = null
+		_run_btn.disabled = false
 
 
 func _exit_tree() -> void:
-	if _build_thread != null:
-		_build_thread.wait_to_finish()
-		_build_thread = null
+	_retire_build()
 
 
 func run_tests() -> Dictionary:
@@ -1002,7 +1018,7 @@ func _announce_badges(r: Dictionary) -> void:
 
 
 func turn_in() -> bool:
-	if _build_thread != null:
+	if _build_thread != null or (qdef.get("type") == "native" and Quests.native_job_pending()):
 		return false
 	if quest_id != "":
 		var code := current_code()

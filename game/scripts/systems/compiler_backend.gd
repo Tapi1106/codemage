@@ -200,6 +200,9 @@ static func sanitizer_message(stderr_text: String) -> String:
 
 ## Přeloží soubory projektu. Vrátí {ok, exit_code, output, timed_out, exe}.
 static func compile(c: Dictionary, files: Array, exe: String, extra: Array = []) -> Dictionary:
+	if files.is_empty():
+		return {"ok": false, "exit_code": -1, "output": "Projekt nemá bezpečné a zapisovatelné soubory C++." if Loc.language == "cs" else
+			"The project has no safe, writable C++ sources.", "timed_out": false, "exe": ""}
 	_english_messages()
 	var dir := exe.get_base_dir()
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -275,7 +278,7 @@ static func _run_process(path: String, args: Array, timeout_ms: int, max_output:
 	if p.is_empty():
 		res.stderr = "nepodařilo se spustit: " + path
 		return res
-	var state := {"done": false}
+	var state := {"deadline": 0}
 	var out := {"data": PackedByteArray(), "truncated": false}
 	var err := {"data": PackedByteArray(), "truncated": false}
 	var t_out := Thread.new()
@@ -293,7 +296,7 @@ static func _run_process(path: String, args: Array, timeout_ms: int, max_output:
 			OS.kill(p.pid)
 	else:
 		res.exit_code = OS.get_process_exit_code(p.pid)
-	state.done = true
+	state.deadline = Time.get_ticks_msec() + 120
 	t_out.wait_to_finish()
 	t_err.wait_to_finish()
 	res.stdout = (out.data as PackedByteArray).get_string_from_utf8().replace("\r\n", "\n")
@@ -305,9 +308,13 @@ static func _run_process(path: String, args: Array, timeout_ms: int, max_output:
 static func _drain(f: FileAccess, sink: Dictionary, state: Dictionary, max_output: int) -> void:
 	var idle := 0
 	while true:
+		var deadline := int(state.deadline)
+		if deadline > 0 and Time.get_ticks_msec() >= deadline:
+			sink.truncated = true
+			break
 		var b := f.get_buffer(65536)
 		if b.is_empty():
-			if state.done:
+			if deadline > 0:
 				idle += 1
 				if idle > 3:
 					break
@@ -362,15 +369,46 @@ static func project_dir(quest_id: String) -> String:
 
 
 ## Zapíše soubory projektu {jméno: obsah} a vrátí absolutní cesty .cpp souborů (ty se překládají).
+static func project_file_allowed(name: String) -> bool:
+	if name == "CMakeLists.txt":
+		return true
+	var pattern := RegEx.create_from_string("^[A-Za-z_][A-Za-z0-9_-]*\\.(cpp|h|hpp)$")
+	var reserved := RegEx.create_from_string("^(con|prn|aux|nul|com[1-9]|lpt[1-9])\\.")
+	return pattern.search(name) != null and reserved.search(name.to_lower()) == null
+
+
 static func write_project(quest_id: String, files: Dictionary) -> Array:
-	var dir := project_dir(quest_id)
+	var project_pattern := RegEx.create_from_string("^(?:_cache/)?[A-Za-z0-9_-]+$")
+	if not project_pattern.search(quest_id):
+		return []
+	var seen := {}
+	for name in files:
+		var filename := str(name)
+		var lower := filename.to_lower()
+		if not project_file_allowed(filename) or seen.has(lower):
+			return []
+		seen[lower] = true
+	var root := DirAccess.open("user://")
+	for component in PackedStringArray(["projects"]) + quest_id.split("/"):
+		if root.is_link(component):
+			return []
+		if not root.dir_exists(component) and root.make_dir(component) != OK:
+			return []
+		if root.change_dir(component) != OK:
+			return []
+	for name in files.keys() + ["build"]:
+		if root.is_link(str(name)):
+			return []
 	var sources: Array = []
 	for name in files:
-		var path := dir.path_join(str(name))
-		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-		var f := FileAccess.open(path, FileAccess.WRITE)
-		f.store_string(str(files[name]))
-		f.close()
+		var path := ProjectSettings.globalize_path(root.get_current_dir()).path_join(str(name))
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			return []
+		var written := file.store_string(str(files[name]))
+		file.close()
+		if not written:
+			return []
 		if str(name).ends_with(".cpp"):
 			sources.append(path)
 	sources.sort()
@@ -381,7 +419,7 @@ static func write_project(quest_id: String, files: Dictionary) -> Array:
 static func cached_build(c: Dictionary, files: Dictionary) -> Dictionary:
 	var key := str(c.path).md5_text().left(8) + "_" + JSON.stringify(files).md5_text()
 	var id := "_cache/" + key
-	var exe := exe_path(id)
+	var exe := ProjectSettings.globalize_path("user://projects/" + id + "/build/program" + (".exe" if is_windows() else ""))
 	if FileAccess.file_exists(exe):
 		return {"ok": true, "exe": exe, "output": ""}
 	return compile(c, write_project(id, files), exe)
@@ -405,7 +443,7 @@ static func normalize_output(s: String) -> String:
 ## Vrátí {compiled, compile_output, passed, results: [{passed, stdin, expected, actual, exit_code, timed_out, visible}]}.
 static func run_tests(c: Dictionary, quest_id: String, files: Dictionary, tests: Array, timeout_ms := RUN_TIMEOUT_MS, extra_flags: Array = []) -> Dictionary:
 	var sources := write_project(quest_id, files)
-	var comp := compile(c, sources, exe_path(quest_id), extra_flags)
+	var comp := compile(c, sources, exe_path(quest_id) if not sources.is_empty() else "", extra_flags)
 	var out := {"compiled": comp.ok, "compile_output": comp.output, "passed": false, "results": []}
 	if not comp.ok:
 		return out

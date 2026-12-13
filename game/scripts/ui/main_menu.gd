@@ -80,8 +80,9 @@ func _ready() -> void:
 		func(): Tutorial.start_new_game(_new_game_language))
 	_button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
 	var recent := GameState.latest_autosave_slot()
-	var cont := _button(col, "Pokračovat" if Loc.language == "cs" else "Continue", func(): GameState.load_game(recent))
-	cont.disabled = not GameState.has_save(recent)
+	var cont := _button(col, "Pokračovat" if Loc.language == "cs" else "Continue", _load_slot.bind(recent))
+	var recent_info := GameState.save_slot_info(recent)
+	cont.disabled = not recent_info.exists or recent_info.damaged
 	saves_button = _button(col, "Uložené hry" if Loc.language == "cs" else "Saved games", toggle_saves)
 	saves_button.toggle_mode = true
 	_button(col, Loc.t("ui.settings"), func():
@@ -218,9 +219,20 @@ func _save_row(slot: int) -> Control:
 	load_button.disabled = not info.exists or info.damaged
 	load_button.custom_minimum_size = Vector2(120, 0)
 	load_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	load_button.pressed.connect(func(): GameState.load_game(slot))
+	load_button.pressed.connect(_load_slot.bind(slot))
 	h.add_child(load_button)
 	return card
+
+
+func _load_slot(slot: int) -> void:
+	if GameState.load_game(slot):
+		return
+	var notice := AcceptDialog.new()
+	notice.dialog_text = "Pozici se nepodařilo načíst." if Loc.language == "cs" else "Could not load the game."
+	notice.confirmed.connect(notice.queue_free)
+	notice.canceled.connect(notice.queue_free)
+	add_child(notice)
+	notice.popup_centered()
 
 
 ## „Už znám základy“ (DESIGN_ONBOARDING §3): 3 otázky; kdo projde, začne rovnou ve vesnici.

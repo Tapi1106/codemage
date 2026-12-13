@@ -167,3 +167,92 @@ func test_gates_line_up_with_walls() -> void:
 			checked += 1
 		assert_gt(checked, 0, scene)
 		game.free()
+
+
+
+func test_damaged_save_does_not_replace_active_state() -> void:
+	var slot := 399
+	var path := GameState.save_path(slot)
+	var old_gold := GameState.gold
+	GameState.gold = 123
+	assert_true(GameState.save_game(slot))
+	GameState.gold = 124
+	assert_true(GameState.save_game(slot), "Existující pozice jde bezpečně nahradit")
+	assert_false(GameState.save_slot_info(slot).damaged)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("{}")
+	file.close()
+	assert_true(GameState.save_slot_info(slot).damaged)
+	assert_false(GameState.load_data(slot))
+	assert_eq(GameState.gold, 124)
+	GameState.gold = old_gold
+	DirAccess.remove_absolute(path)
+
+
+func test_native_project_rejects_all_names_before_writing() -> void:
+	var id := "test_audit_invalid_" + str(Time.get_ticks_usec())
+	var sources := CompilerBackend.write_project(id, {"main.cpp": "int main() {}", "AUX.h": ""})
+	assert_true(sources.is_empty())
+	assert_false(FileAccess.file_exists("user://projects/" + id + "/main.cpp"))
+	assert_true(CompilerBackend.project_file_allowed("notes-2.hpp"))
+	assert_true(CompilerBackend.project_file_allowed("CMakeLists.txt"))
+
+
+func test_closed_native_worker_cannot_write_into_next_editor() -> void:
+	var editor := QuestEditor.new()
+	add_child_autofree(editor)
+	var template := "int sample() { return 1; }"
+	var task := {"entry": "sample", "template": template, "tests": [{"args": [], "expect": 1}]}
+	editor.open_function("A", "", task, template)
+	var gate := Semaphore.new()
+	editor._build_thread = Thread.new()
+	assert_eq(editor._build_thread.start(func():
+		gate.wait()
+		return {"passed": true}), OK)
+	editor._build_code = "stale code"
+	editor.close()
+	editor.open_function("B", "", task, template)
+	gate.post()
+	for i in 30:
+		if not Quests.native_job_pending():
+			break
+		await wait_process_frames(1)
+	assert_false(Quests.native_job_pending())
+	assert_eq(editor.current_code().strip_edges(), template)
+	assert_true(editor.last_result.is_empty())
+	editor.close()
+
+
+func test_forge_warning_uses_islands_for_safe_area() -> void:
+	var game := preload("res://scenes/main/memory_forge.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(1)
+	var expedition = game.expedition
+	expedition._markers.seal.interact(game)
+	var fight = expedition._fight
+	assert_true(fight.flooded)
+	fight._warn()
+	assert_eq(fight.get_children().filter(func(node): return str(node.name).begins_with("ForgeTelegraph_")).size(), 9)
+	game.player.global_position = fight._pads[0].global_position
+	var hp: int = game.player.hp
+	fight._resolve()
+	assert_eq(game.player.hp, hp, "Ostrůvek musí být bezpečný")
+	expedition._leave_forge(false)
+
+
+
+func test_grimoire_switches_slot_with_keyboard() -> void:
+	var editor := SpellEditor.new()
+	add_child_autofree(editor)
+	var old_tier := GameState.wand_tier
+	GameState.wand_tier = "uncommon"
+	editor.open(0)
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.ctrl_pressed = true
+	key.keycode = KEY_PAGEDOWN
+	editor._input(key)
+	assert_eq(editor._slot, 1)
+	assert_eq(editor._slot_buttons[1].focus_mode, Control.FOCUS_ALL)
+	editor.close()
+	GameState.wand_tier = old_tier

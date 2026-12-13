@@ -23,9 +23,12 @@ var _python_dialogue: Dictionary = {}
 var field_by_map: Dictionary = {}
 var _combat_kills: Dictionary = {} ## cast_id → počet zabitých panáků
 var _cast_statements: Dictionary = {}
+var _retired_native_jobs: Array[Thread] = []
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(false)
 	load_defs()
 	_dialogs = {}
 	_python_dialogue = JSON.parse_string(FileAccess.get_file_as_string("res://data/python_dialogue.json"))
@@ -35,6 +38,30 @@ func _ready() -> void:
 			for npc in d:
 				_dialogs[npc] = _dialogs.get(npc, []) + d[npc]
 	reset()
+
+
+func retire_native_job(job: Thread) -> void:
+	_retired_native_jobs.append(job)
+	set_process(true)
+
+
+func native_job_pending() -> bool:
+	return not _retired_native_jobs.is_empty()
+
+
+func _process(_delta: float) -> void:
+	for i in range(_retired_native_jobs.size() - 1, -1, -1):
+		var job := _retired_native_jobs[i]
+		if not job.is_alive():
+			job.wait_to_finish()
+			_retired_native_jobs.remove_at(i)
+	if _retired_native_jobs.is_empty():
+		set_process(false)
+
+
+func _exit_tree() -> void:
+	for job in _retired_native_jobs:
+		job.wait_to_finish()
 
 
 func load_defs(code_language := "cpp") -> void:
@@ -202,11 +229,13 @@ func _teach_quest_elements(id: String) -> void:
 					"The teacher gave you an element scroll: %s (%s).") % [Skills.txt(e.name), Skills.element_code(e.enum)])
 
 
-func field_clear_guard(id: String) -> void:
+func field_clear_guard(id: String, hunt_target := 0) -> void:
 	if state(id) != "active":
 		return
 	progress[id] = int(progress.get(id, 0)) + 1
-	quest_changed.emit(id, "active")
+	var next := "ready" if hunt_target > 0 and int(progress[id]) >= hunt_target else "active"
+	states[id] = next
+	quest_changed.emit(id, next)
 	GameState.autosave()
 
 

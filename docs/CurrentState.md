@@ -1,5 +1,9 @@
 # CurrentState
 
+## Opravy po revizi kampaně (D-200)
+
+Pozice se zapisují přes vedlejší soubor a načítají se až po ověření struktury. Pozdní výsledek nativního překladu zůstane oddělený od nově otevřeného úkolu. Backend ověřuje názvy souborů projektu před zápisem, čtení výstupu po skončení procesu má časový strop. Grimoár zpřístupňuje sloty klávesnicí a příklad proměnné odpovídá jazyku. Varování kovárny kopíruje bezpečné ostrůvky. Přehled ověření je v [revizi z 13. prosince](Audit-2026-12-13.md).
+
 ## Výprava za obeliskem a Zatopená kovárna (D-199)
 
 Ukradený obelisk spojuje Sklady, Bažinu a Hory. Oprava směrování má verzi C++ a Python. Volba kupců otevře obchod a volba hlídky samostatné hlášení. Lesní světlice má časovaný doprovod a alternativní úkryt s banditou. V Kovárně lze před bojem přepnout vodu a změnit pohyb i útok bosse. Lucerna Bludičkáře má F7 a odhalí nepovinnou stopu. Nasazený pečetní prsten při odrazu vrátí manu.

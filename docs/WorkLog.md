@@ -1,6 +1,9 @@
 # WorkLog
 
 ## 2026-12-13
+- D-200: revize pěti oblastí, kontrola 17 regionů a devíti arén, opravy pozic, nativních úloh, grimoáru, interakcí a výboje kovárny.
+
+## 2026-12-13
 - D-199: výprava přes tři regiony, světlice karavany s alternativním vyústěním, zaplavitelná boss aréna a dvě relikvie s efekty.
 
 ## 2026-12-13

@@ -4,6 +4,10 @@ extends Node3D
 signal defeated
 signal abandoned
 
+const FORGE_PAD_X := [-2.2, 2.2]
+const FORGE_PAD_Z := [-2.8, 2.75]
+const FORGE_PAD_HALF := 0.95
+
 const FOES := {
 	"swamp": ["slime_blue", "Bludičkář", "Will-o'-the-Wisp", 112, "#56d8c8"],
 	"mountains": ["golem", "Kamenný obr", "Stone Giant", 95, "#ebae68"],
@@ -182,15 +186,30 @@ func _warn_seal() -> void:
 func _warn_forge() -> void:
 	_countdown = 2.2
 	if flooded:
-		for x in [-4.25, 0.0, 4.25]:
-			SpellEffects.telegraph(self, global_position + Vector3(x, 0, -6.3),
-				global_position + Vector3(x, 0, 6.3), 3.25, _countdown, _color)
+		var left: float = FORGE_PAD_X[0]
+		var right: float = FORGE_PAD_X[1]
+		var far: float = FORGE_PAD_Z[0]
+		var near_edge: float = FORGE_PAD_Z[1]
+		_forge_strip(-6.25, left - FORGE_PAD_HALF, -6.6, 6.6)
+		_forge_strip(left + FORGE_PAD_HALF, right - FORGE_PAD_HALF, -6.6, 6.6)
+		_forge_strip(right + FORGE_PAD_HALF, 6.25, -6.6, 6.6)
+		for x: float in FORGE_PAD_X:
+			_forge_strip(x - FORGE_PAD_HALF, x + FORGE_PAD_HALF, -6.6, far - FORGE_PAD_HALF)
+			_forge_strip(x - FORGE_PAD_HALF, x + FORGE_PAD_HALF, far + FORGE_PAD_HALF, near_edge - FORGE_PAD_HALF)
+			_forge_strip(x - FORGE_PAD_HALF, x + FORGE_PAD_HALF, near_edge + FORGE_PAD_HALF, 6.6)
 		_say("Výboj ve vodě · rychle na ostrůvek", "Water discharge · get onto an island")
 	else:
 		_target = Vector3(clampf(_target.x, global_position.x - 4.9, global_position.x + 4.9), 0.0, global_position.z)
 		SpellEffects.telegraph(self, _target + Vector3(0, 0, -6.3),
 			_target + Vector3(0, 0, 6.3), 2.4, _countdown, Color("#ff9c5e"))
 		_say("Žhavý pás · uhni do strany", "Scorching lane · dodge sideways")
+
+
+func _forge_strip(left: float, right: float, front: float, back: float) -> void:
+	var center := (left + right) * 0.5
+	var warning := SpellEffects.telegraph(self, global_position + Vector3(center, 0, front),
+		global_position + Vector3(center, 0, back), right - left, _countdown, _color)
+	warning.name = "ForgeTelegraph_%d" % get_child_count()
 
 
 func _resolve() -> void:
@@ -227,7 +246,7 @@ func _resolve() -> void:
 			if flooded:
 				hit = not _pads.any(func(pad):
 					var offset: Vector3 = player.global_position - pad.global_position
-					return absf(offset.x) <= 0.95 and absf(offset.z) <= 0.95)
+					return absf(offset.x) <= FORGE_PAD_HALF and absf(offset.z) <= FORGE_PAD_HALF)
 				damage = 38
 				SpellEffects.reaction_shape(self, player.global_position, "bolt" if hit else "ring", _color)
 			else:
@@ -269,9 +288,9 @@ func _build_hall() -> void:
 		_block(Vector3(0, 0.78, z), Vector3(13, 1.55, 0.4), Color("#a49aaf"), true)
 	if region_key == "memory_forge" and flooded:
 		_block(Vector3(0, 0.018, 0), Vector3(12.45, 0.035, 13.2), Color("#327389"), false)
-		for x in [-2.2, 2.2]:
-			for z in [-2.8, 2.75]:
-				_pads.append(_block(Vector3(x, 0.05, z), Vector3(1.9, 0.1, 1.9), Color("#b2a49d"), false))
+		for x: float in FORGE_PAD_X:
+			for z: float in FORGE_PAD_Z:
+				_pads.append(_block(Vector3(x, 0.05, z), Vector3(FORGE_PAD_HALF * 2.0, 0.1, FORGE_PAD_HALF * 2.0), Color("#b2a49d"), false))
 	for i in (3 if region_key == "court" else 0):
 		var at := Vector3((i - 1) * 3.25, 0.035, 2.0)
 		var pad := _block(at, Vector3(2.5, 0.07, 2.6), _color.darkened(0.28), false)
@@ -282,7 +301,7 @@ func _build_hall() -> void:
 		_pads.append(pad)
 		_label(self, str(i), at + Vector3.UP * 0.45)
 	var gate := ExitMarker.new()
-	gate.position = Vector3(0, 0, 6.0)
+	gate.position = Vector3(-4.2, 0, 5.85)
 	add_child(gate)
 	gate.add_child(Visual.model("trial_portal", false))
 	gate.requested.connect(_abandon)

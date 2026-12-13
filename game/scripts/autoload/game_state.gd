@@ -246,7 +246,16 @@ func current_autosave_slot() -> int:
 
 
 static func latest_autosave_slot() -> int:
-	return PYTHON_AUTOSAVE if FileAccess.get_modified_time(save_path(PYTHON_AUTOSAVE)) > FileAccess.get_modified_time(save_path(0)) else 0
+	var latest := 0
+	var latest_time := -1
+	for slot in [0, PYTHON_AUTOSAVE]:
+		var info := save_slot_info(slot)
+		if info.exists and not info.damaged:
+			var modified := FileAccess.get_modified_time(save_path(slot))
+			if modified > latest_time:
+				latest = slot
+				latest_time = modified
+	return latest
 
 
 func snapshot() -> Dictionary:
@@ -270,16 +279,24 @@ func snapshot() -> Dictionary:
 
 
 func save_game(slot: int, save_name := "") -> bool:
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
-	var f := FileAccess.open(save_path(slot), FileAccess.WRITE)
-	if f == null:
+	if DirAccess.make_dir_recursive_absolute(SAVE_DIR) != OK:
 		return false
 	var data := snapshot()
 	var title := _clean_save_name(save_name)
 	if slot > 0 and not title.is_empty():
 		data["save_name"] = title
-	f.store_string(JSON.stringify(data, "  "))
-	f.close()
+	var path := save_path(slot)
+	var temporary := "%s.%d.%d.tmp" % [path, OS.get_process_id(), Time.get_ticks_usec()]
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		return false
+	var written := file.store_string(JSON.stringify(data, "  "))
+	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if not written or write_error != OK or DirAccess.rename_absolute(temporary, path) != OK:
+		DirAccess.remove_absolute(temporary)
+		return false
 	saved.emit(slot)
 	return true
 
@@ -339,10 +356,11 @@ static func save_file_info(path: String) -> Dictionary:
 	if not data is Dictionary:
 		info.damaged = true
 		return info
-	info.region = int(data.get("region", 0))
-	info.level = int(data.get("level", 1))
+	info.region = int(data.region) if _save_number(data.get("region")) else 0
+	info.level = int(data.level) if _save_number(data.get("level")) else 1
 	info.save_name = _clean_save_name(data.get("save_name", ""))
 	info.coding_language = "python" if data.get("coding_language") == "python" else "cpp"
+	info.damaged = not _valid_save(data)
 	var saved_time := str(data.get("time", ""))
 	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
 		var modified := FileAccess.get_modified_time(path)
@@ -356,12 +374,67 @@ static func save_file_info(path: String) -> Dictionary:
 	return info
 
 
+static func _valid_save(data: Dictionary) -> bool:
+	for key in ["phase", "materials", "xp", "region"]:
+		if not _save_number(data.get(key)):
+			return false
+	for key in ["loot_state", "equipment", "quests"]:
+		if not data.get(key) is Dictionary:
+			return false
+	for key in ["spellbook", "templates", "stars", "pending_chest_loot", "knowledge"]:
+		if not data.get(key, {}) is Dictionary:
+			return false
+	for key in ["codex", "grimoire", "inventory"]:
+		if not data.get(key) is Array:
+			return false
+	for key in ["flags", "known_elements", "skills"]:
+		if not data.get(key, []) is Array:
+			return false
+	for key in ["states", "progress", "solutions", "attempts", "hint_level", "test_failures"]:
+		if not data.quests.get(key, {}) is Dictionary:
+			return false
+	for spell in data.grimoire:
+		if not spell is Dictionary or not spell.get("name") is String or not spell.get("code") is String:
+			return false
+	if data.inventory.any(func(item): return not _valid_saved_item(item)):
+		return false
+	if data.equipment.values().any(func(item): return item != null and not _valid_saved_item(item)):
+		return false
+	for key in ["level", "bonus_skill_points", "gold", "hint_runes", "tutorial_step"]:
+		if data.has(key) and not _save_number(data[key]):
+			return false
+	for key in ["build_code", "wand_tier"]:
+		if data.has(key) and not data[key] is String:
+			return false
+	if not data.get("knowledge", {}).get("progress", {}) is Dictionary:
+		return false
+	if data.has("player"):
+		var player_data = data.player
+		if not player_data is Dictionary:
+			return false
+		for key in ["x", "z", "hp", "mana"]:
+			if not _save_number(player_data.get(key)):
+				return false
+	var scene = data.get("region_scene")
+	return scene is String and scene.begins_with("res://scenes/main/") and scene.ends_with(".tscn") and ResourceLoader.exists(scene, "PackedScene")
+
+
+static func _valid_saved_item(item: Variant) -> bool:
+	return item is Dictionary and item.get("slot", "armor") in ItemData.SLOTS and item.get("id", "") is String and \
+		item.get("tier", "common") is String and item.get("name", "") is String and item.get("code", "") is String and \
+		_save_number(item.get("origin_region", 0)) and _save_number(item.get("style_index", 0))
+
+
+static func _save_number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value))
+
+
 ## Načte data do stavu hry (scénu přepne volající – change_region).
 func load_data(slot: int) -> bool:
 	if not has_save(slot):
 		return false
 	var d = JSON.parse_string(FileAccess.get_file_as_string(save_path(slot)))
-	if typeof(d) != TYPE_DICTIONARY:
+	if not d is Dictionary or not _valid_save(d):
 		return false
 	var previous_language := coding_language
 	coding_language = "python" if d.get("coding_language") == "python" else "cpp"

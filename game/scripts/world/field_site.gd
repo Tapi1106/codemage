@@ -101,12 +101,11 @@ func _refresh(id: String, state: String) -> void:
 
 ## D-173: stráž bedny nebo nestvůra z lovu padla. Po posledním z lovu se hráč vrací pro odměnu.
 func _guard_down() -> void:
-	Quests.field_clear_guard(quest.id)
-	if quest.action != "hunt" or Quests.state(quest.id) != "active":
+	Quests.field_clear_guard(quest.id, int(quest.guards) if quest.action == "hunt" else 0)
+	if quest.action != "hunt" or Quests.state(quest.id) not in ["active", "ready"]:
 		return
 	var cs := Loc.language == "cs"
-	if _defeated_guards() >= int(quest.guards):
-		Quests.field_report_ready(quest.id)
+	if Quests.state(quest.id) == "ready":
 		game.hud.log_message("Lov je hotový. Vrať se pro odměnu." if cs else "The hunt is done. Return for your reward.")
 	else:
 		game.hud.log_message(("Zbývá porazit %d." if cs else "%d left to defeat.") % (int(quest.guards) - _defeated_guards()))

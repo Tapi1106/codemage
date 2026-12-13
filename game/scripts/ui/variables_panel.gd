@@ -51,12 +51,18 @@ func clear_boxes(note := "") -> void:
 	_rebuild([], note)
 
 
+var python_mode := false
+
+
 func _rebuild(order: Array, note: String) -> void:
 	for c in _flow.get_children():
 		c.queue_free()
 	if order.is_empty():
 		var l := Label.new()
-		l.text = note if note != "" else ("Zatím žádné krabičky – vytvoř proměnnou, např. int sila = 5;" if Loc.language == "cs" else "No boxes yet – create a variable, e.g. int power = 5;")
+		var cs := Loc.language == "cs"
+		var example := ("sila = 5" if python_mode else "int sila = 5;") if cs else ("power = 5" if python_mode else "int power = 5;")
+		l.text = note if note != "" else (("Zatím žádné krabičky – vytvoř proměnnou, např. %s" if cs else
+			"No boxes yet – create a variable, e.g. %s") % example)
 		l.add_theme_color_override("font_color", UiTheme.DIM)
 		l.add_theme_font_size_override("font_size", 18)
 		_flow.add_child(l)

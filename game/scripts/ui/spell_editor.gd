@@ -70,7 +70,8 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(0, 62)
 		b.add_theme_font_size_override("font_size", 18)
 		b.expand_icon = false
-		b.focus_mode = Control.FOCUS_NONE
+		b.focus_mode = Control.FOCUS_ALL
+		b.tooltip_text = "Přepínání slotů: Ctrl+Page Up / Ctrl+Page Down" if Loc.language == "cs" else "Switch slots: Ctrl+Page Up / Ctrl+Page Down"
 		b.pressed.connect(select_slot.bind(i))
 		slots.add_child(b)
 		_slot_buttons.append(b)
@@ -102,7 +103,7 @@ func _ready() -> void:
 	_name_edit.text_changed.connect(func(_t): _remember_draft())
 	_api_button = Button.new()
 	_api_button.text = "Nápověda" if Loc.language == "cs" else "Help"
-	_api_button.focus_mode = Control.FOCUS_NONE
+	_api_button.focus_mode = Control.FOCUS_ALL
 	_api_button.pressed.connect(func(): _show_compact_api = true; _fit_window())
 	header.add_child(_api_button)
 	var close_x := Button.new()
@@ -145,7 +146,7 @@ func _ready() -> void:
 	revert_b.name = "Revert"
 	revert_b.text = "Vrátit" if Loc.language == "cs" else "Revert"
 	revert_b.flat = true
-	revert_b.focus_mode = Control.FOCUS_NONE
+	revert_b.focus_mode = Control.FOCUS_ALL
 	revert_b.tooltip_text = "Zahodí rozepsané změny tohoto slotu a vrátí uloženou verzi." if Loc.language == "cs" else "Discard unsaved changes in this slot."
 	revert_b.pressed.connect(revert_draft)
 	bar.add_child(revert_b)
@@ -169,7 +170,7 @@ func _ready() -> void:
 	practice.name = "Practice"
 	practice.text = "Střelnice" if Loc.language == "cs" else "Range"
 	practice.flat = true
-	practice.focus_mode = Control.FOCUS_NONE
+	practice.focus_mode = Control.FOCUS_ALL
 	practice.tooltip_text = "Vyzkoušej kouzlo na figuríně." if Loc.language == "cs" else "Try the spell on a dummy."
 	practice.pressed.connect(_open_range)
 	bar.add_child(practice)
@@ -675,6 +676,11 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE:
 			close()
+			get_viewport().set_input_as_handled()
+		elif event.ctrl_pressed and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+			var count := GameState.wand_slot_count()
+			if count > 0:
+				select_slot(posmod(_slot + (-1 if event.keycode == KEY_PAGEUP else 1), count))
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_F5:
 			_open_quick_test()

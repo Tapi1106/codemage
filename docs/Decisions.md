@@ -1238,3 +1238,9 @@ Stopy a závěrečné místo se vybírají deterministicky v dosažitelné čás
 ## D-199 – Výprava za obeliskem, světlice, kovárna a relikvie
 
 Fáze meziregionální výpravy a výsledky karavany jsou příznaky v uložené pozici. Opravuje se síť nákladu, běžné rychlé cestování hráče se kvůli úloze neblokuje. Kovárna používá uložení před vstupem a jeden porazitelný střet se dvěma variantami podle stavu ventilu. Relikvie používají nepovinný identifikátor ve vybavení a po dokončení starších dobrodružství lze jednou získat jejich nové verze.
+
+## D-200 – Odolnější uložení a oddělení nativních testů od editoru
+
+Validace pozice má proběhnout před přepnutím jazyka či resetem rozehrané hry. Soubor se nahrazuje až po ověření zápisu. Opuštěný nativní test doběhne pod správou Quests a neodevzdá výsledek dalšímu oknu. Při zavírání aplikace se na pracovní vlákna čeká. Názvy C++ souborů mají stejná omezení v editoru i backendu. Čtení výstupu po ukončení sledovaného procesu má konečný čas, úplné ukončení všech potomků nezávisle na chování rodiče vyžaduje samostatný platformní mechanismus.
+
+Rozměry bezpečných ostrůvků kovárny používá vyhodnocení výboje i varování. Před vyhodnocením interakce se testuje vzdálenost a závěr lovu uloží stav připravený k odevzdání jedním zápisem.

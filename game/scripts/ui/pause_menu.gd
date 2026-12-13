@@ -139,7 +139,7 @@ func _on_open() -> void:
 		var info := GameState.save_slot_info(slot)
 		var row: Dictionary = _slots[slot]
 		row.status.text = GameState.save_status_from_info(info)
-		row.load_button.disabled = not info.exists
+		row.load_button.disabled = not info.exists or info.damaged
 		row.heading.text = row.title if slot <= 0 or info.save_name.is_empty() else row.title + " · " + info.save_name
 		if info.exists and not info.damaged:
 			row.heading.text += " · " + GameState.coding_language_label(info.coding_language)
@@ -179,7 +179,12 @@ func _add_slot(slot: int) -> void:
 		_build_name_editor(group, row, slot)
 	var load_button := Button.new()
 	load_button.text = Loc.t("ui.load")
-	load_button.pressed.connect(func(): close(); GameState.load_game(slot))
+	load_button.pressed.connect(func():
+		if GameState.load_game(slot):
+			close()
+		else:
+			_on_open()
+			_status.text = "Pozici se nepodařilo načíst." if Loc.language == "cs" else "Could not load the game.")
 	h.add_child(load_button)
 	row.load_button = load_button
 	_slots[slot] = row

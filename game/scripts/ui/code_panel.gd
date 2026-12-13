@@ -21,6 +21,8 @@ var python_mode := false:
 		if python_mode != enabled:
 			python_mode = enabled
 			runtime = GameState.PythonRuntime.new() if enabled else CppLiteRuntime.new()
+			if is_instance_valid(variables):
+				variables.python_mode = enabled
 			if is_instance_valid(editor):
 				editor.syntax_highlighter = _create_highlighter()
 				editor.indent_automatic_prefixes = [":"] if enabled else ["{", "[", "("]
@@ -170,6 +172,7 @@ func _ready() -> void:
 	editor.add_child(_overlay)
 
 	variables = VariablesPanel.new()
+	variables.python_mode = python_mode
 	variables.name = "Variables"
 	variables.visible = false
 	add_child(variables)

@@ -920,10 +920,8 @@ func nearest_interactable() -> Node3D:
 	var best: Node3D = null
 	var best_d := 2.2
 	for n in get_tree().get_nodes_in_group("interactable"):
-		if n.prompt() == "":
-			continue
 		var d: float = n.global_position.distance_to(player.global_position)
-		if d < best_d:
+		if d < best_d and not n.prompt().is_empty():
 			best_d = d
 			best = n
 	return best
