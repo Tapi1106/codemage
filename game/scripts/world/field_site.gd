@@ -211,7 +211,7 @@ func _cast_and_roll() -> void:
 	pulse.material_override = glow
 	pulse.position = start
 	add_child(pulse)
-	Audio.play_sfx("hack_ok")
+	Audio.play_sfx("tests_pass", -3.0)
 	SpellEffects.shockwave(self, to_global(start), 0.8, Color("#84e0be"))
 	var t := create_tween()
 	t.tween_property(pulse, "position", Vector3(0, 0.32, 0), 0.34)

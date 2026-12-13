@@ -5,7 +5,7 @@
 [node name="Swamp" type="Node"]
 script = ExtResource("1_game")
 map_path = "res://data/maps/swamp.txt"
-music = "forest"
+music = "swamp"
 region = 5
 portals = [{"scene": "res://scenes/main/boss_r5.tscn", "spawn": Vector3(10.5, 0, 12.5), "requires": "quest_active:r5_boss"}, {"scene": "res://scenes/main/city.tscn", "spawn": Vector3(2.5, 0, 14.5), "requires": ""}, {"scene": "res://scenes/main/abyss.tscn", "spawn": Vector3(20.5, 0, 2.5), "requires": "quest_done:r5_boss"}]
 ambient_energy = 0.41

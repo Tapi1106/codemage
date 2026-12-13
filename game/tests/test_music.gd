@@ -15,7 +15,8 @@ func test_boss_music_is_available_in_public_assets() -> void:
 	var track := load("res://assets/music/boss.ogg") as AudioStreamOggVorbis
 	assert_not_null(track)
 	if track:
-		assert_gt(track.get_length(), 2500.0)
+		# D-195: dřív celá 43min nahrávka (28 MB), teď bezešvá 3min smyčka
+		assert_between(track.get_length(), 120.0, 240.0)
 
 
 func test_boss_themes_loop_and_cities_use_realm_track() -> void:

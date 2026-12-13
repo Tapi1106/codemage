@@ -17,6 +17,7 @@ extends Node
 @export var boss_config: Dictionary = {}
 var cinematic: BossIntro    ## D-190: běžící cinematic příchodu bosse
 var objective_arrow: ObjectiveArrow   ## D-194: šipka k hlavnímu cíli
+var danger_overlay: DangerOverlay     ## D-195: rudé okraje a tlukot srdce
 ## Brány v pořadí, v jakém jsou na mapě (řádek po řádku): {scene, spawn, requires}
 @export var portals: Array = []
 ## Prolog: "prologue" = scénu řídí TutorialSystem (DESIGN_ONBOARDING §3).
@@ -261,6 +262,9 @@ func _ready() -> void:
 	ui.name = "UI"
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
+	danger_overlay = DangerOverlay.new()
+	ui.add_child(danger_overlay)
+	danger_overlay.bind(player)
 	_first_person_hands = FirstPersonHands.new()
 	_first_person_hands.player = player
 	ui.add_child(_first_person_hands)
@@ -350,6 +354,7 @@ func _ready() -> void:
 		region_map.route_selected.connect(mini.refresh)
 		_minimap = mini
 		Quests.quest_changed.connect(_refresh_quest_map)
+		Quests.quest_changed.connect(_quest_sound)
 		_quest_scrolls = QuestScrolls.new()
 		hud.add_child(_quest_scrolls)
 		var fit_scrolls := func():
@@ -797,6 +802,14 @@ func _resume_codex_reader() -> void:
 		spell_editor.code_panel.editor.grab_focus()
 	elif quest_editor.visible and quest_editor.code_panel.editor.is_visible_in_tree():
 		quest_editor.code_panel.editor.grab_focus()
+
+
+## D-195: vlastní zvuky přijetí a splnění úkolu (dřív jen obecné zvuky).
+func _quest_sound(_id: String, state: String) -> void:
+	if state == "active":
+		Audio.play_sfx("quest_accept", -4.0)
+	elif state == "done":
+		Audio.play_sfx("quest_done", -3.0)
 
 
 func _on_level_up(lv: int) -> void:

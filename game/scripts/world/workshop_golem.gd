@@ -47,7 +47,7 @@ func _advance(game: Node) -> void:
 	GameState.flags.append(KEY + str(_stage))
 	_stage += 1
 	_update_appearance()
-	Audio.play_sfx("hack_ok")
+	Audio.play_sfx("tests_pass", -3.0)
 	SpellEffects.shockwave(get_parent(), global_position, 2.0, _caption.modulate)
 	if _stage >= _lessons.size():
 		GameState.add_xp(25)

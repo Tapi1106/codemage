@@ -689,6 +689,7 @@ func _apply_result(r: Dictionary, code: String) -> Dictionary:
 		Quests.note_test_failure(quest_id)
 	_results.text = format_results(r)
 	_turn_in.disabled = not r.passed
+	Audio.play_sfx("tests_pass" if r.passed else "tests_fail", -5.0)   # D-195
 	if r.passed:
 		_help_timer.stop()
 	_refresh_adaptive()

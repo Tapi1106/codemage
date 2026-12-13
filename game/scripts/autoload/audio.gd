@@ -11,8 +11,24 @@ const SFX_POOL := 10
 var music_volume_db := -8.0
 var sfx_volume_db := -4.0
 var current_music := ""
-var _music: AudioStreamPlayer
+var current_ambience := ""
+var _music: AudioStreamPlayer            ## právě hrající hudba (při prolínání se střídají dva přehrávače)
+var _music_out: AudioStreamPlayer        ## D-195: doznívající předchozí skladba
+var _ambient: AudioStreamPlayer          ## D-195: zvuková kulisa regionu (smyčka)
+var _music_tween: Tween
+var _amb_tween: Tween
+var ducked := false                      ## D-195: hudba ztišená (rozhovor, editor kódu, okna)
+var _duck_check := 0.0
 var _pool: Array[AudioStreamPlayer] = []
+var _pool3d: Array[AudioStreamPlayer3D] = []
+var _next3d := 0
+const SFX_POOL_3D := 10
+const CROSSFADE := 1.6
+const DUCK_DB := -7.0
+const AMBIENT_DB := -14.0
+## D-195: kulisa podle hudby regionu
+const AMBIENCE := {"village": "village", "forest": "forest", "mountains": "mountains", "swamp": "swamp",
+	"realm": "city", "council": "city", "tower": "mountains", "abyss": "abyss", "core": "abyss", "workshop": "forge"}
 var _next := 0
 var _cache: Dictionary = {}
 var _step_variant := 0
@@ -20,15 +36,72 @@ var _step_variant := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_music = AudioStreamPlayer.new()
-	_music.volume_db = music_volume_db
-	_music.finished.connect(func(): _music.play())
-	add_child(_music)
+	get_tree().node_added.connect(_on_node_added)
+	_music = _make_music_player()
+	_music_out = _make_music_player()
+	_ambient = _make_music_player()
 	for i in SFX_POOL:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = sfx_volume_db
 		add_child(p)
 		_pool.append(p)
+	for i in SFX_POOL_3D:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.unit_size = 7.0
+		p3.max_distance = 45.0
+		p3.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		p3.panning_strength = 1.0
+		add_child(p3)
+		_pool3d.append(p3)
+
+
+## D-195: cvaknutí všech tlačítek v UI (napojí se samo na každé nové tlačítko).
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and not node.has_meta("silent"):
+		(node as BaseButton).pressed.connect(func(): play_sfx("ui_click", -10.0, randf_range(0.95, 1.05)))
+
+
+func _make_music_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.volume_db = music_volume_db
+	p.finished.connect(func(): p.play())
+	add_child(p)
+	return p
+
+
+## Hlasitost hudby včetně ztlumení.
+func music_level_db() -> float:
+	return music_volume_db + (DUCK_DB if ducked else 0.0)
+
+
+## D-195: ztišení hudby (rozhovor, grimoár, úkol…), plynulé.
+func set_ducked(on: bool) -> void:
+	if ducked == on:
+		return
+	ducked = on
+	if _music and _music.playing and not (_music_tween and _music_tween.is_running()):
+		create_tween().tween_property(_music, "volume_db", music_level_db(), 0.4)
+
+
+func _process(delta: float) -> void:
+	_duck_check -= delta
+	if _duck_check > 0.0:
+		return
+	_duck_check = 0.2
+	var game := get_tree().get_first_node_in_group("game_root")
+	var busy := false
+	if game:
+		# rozhovor, grimoár a herní okna; cinematic bosse a hackování v boji hudbu neztiší
+		for key in ["dialog", "spell_editor"]:
+			var node = game.get(key)
+			if node is CanvasItem and (node as CanvasItem).visible:
+				busy = true
+		var windows = game.get("windows")
+		if windows is Array:
+			for w in windows:
+				if is_instance_valid(w) and w is CanvasItem and w.visible:
+					busy = true
+	set_ducked(busy)
 
 
 func _stream(stream_name: String) -> AudioStream:
@@ -73,16 +146,73 @@ func play_music(track: String) -> void:
 	if track == current_music or track == "":
 		return
 	current_music = track
+	play_ambience(str(AMBIENCE.get(track, "")))
 	if DisplayServer.get_name() == "headless":
 		return
-	_music.stream = music_stream(track)
-	if _music.stream:
-		_music.play()
+	var stream := music_stream(track)
+	if stream == null:
+		return
+	# D-195: plynulé prolnutí místo střihu – stará skladba dozní, nová nastoupí
+	var old := _music
+	_music = _music_out
+	_music_out = old
+	if _music_tween:
+		_music_tween.kill()
+	_music.stream = stream
+	_music.volume_db = -40.0
+	_music.play()
+	_music_tween = create_tween().set_parallel(true)
+	_music_tween.tween_property(_music, "volume_db", music_level_db(), CROSSFADE).set_trans(Tween.TRANS_SINE)
+	if _music_out.playing:
+		_music_tween.tween_property(_music_out, "volume_db", -40.0, CROSSFADE).set_trans(Tween.TRANS_SINE)
+		_music_tween.chain().tween_callback(_music_out.stop)
 
 
 func stop_music() -> void:
 	current_music = ""
 	_music.stop()
+	_music_out.stop()
+	play_ambience("")
+
+
+## D-195: zvuková kulisa regionu (ptáci, vítr, žáby…) – smyčka pod hudbou, prolíná se.
+func play_ambience(ambience: String) -> void:
+	if ambience == current_ambience:
+		return
+	current_ambience = ambience
+	if DisplayServer.get_name() == "headless":
+		return
+	if _amb_tween:
+		_amb_tween.kill()
+	var path := DIR + "amb_" + ambience + ".ogg"
+	if ambience.is_empty() or not ResourceLoader.exists(path):
+		_amb_tween = create_tween()
+		_amb_tween.tween_property(_ambient, "volume_db", -40.0, CROSSFADE)
+		_amb_tween.tween_callback(_ambient.stop)
+		return
+	var stream: AudioStreamOggVorbis = load(path)
+	stream.loop = true
+	_ambient.stream = stream
+	_ambient.volume_db = -40.0
+	_ambient.play()
+	_amb_tween = create_tween()
+	_amb_tween.tween_property(_ambient, "volume_db", sfx_volume_db + AMBIENT_DB, CROSSFADE * 1.5)
+
+
+## D-195: prostorový zvuk (nepřátelé, zásahy, kouzla) – slyšet, odkud přichází.
+func play_sfx_at(sfx: String, at: Vector3, volume_db := 0.0, pitch := 1.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var s := _stream("sfx_" + sfx)
+	if s == null:
+		return
+	var p := _pool3d[_next3d]
+	_next3d = (_next3d + 1) % SFX_POOL_3D
+	p.stream = s
+	p.global_position = at
+	p.volume_db = sfx_volume_db + volume_db + 4.0
+	p.pitch_scale = pitch
+	p.play()
 
 
 func play_sfx(sfx: String, volume_db := 0.0, pitch := 1.0) -> void:

@@ -1,5 +1,16 @@
 # CurrentState
 
+## Hudba, zvuky a zpětná vazba v boji (D-195)
+
+- **Hudba:**
+  - Každý region má vlastní středověkou skladbu (vlastní syntéza), města hrají Danielovu Hra.mp3.
+  - Hlasitost je srovnaná, skladby se prolínají a při rozhovoru a v oknech se hudba ztiší.
+- **Zvuky:**
+  - Pod hudbou hraje zvuková kulisa prostředí.
+  - Úkoly, mince, předměty, truhly, dovednosti a testy mají vlastní zvuky. Tlačítka cvakají, knihy šustí a postavy v rozhovoru „mluví“.
+  - Zvuky nepřátel jsou prostorové.
+- **Boj:** nepřítel má po zásahu ukazatel životů, vyskakují čísla poškození a při smrti obláček. Při zásahu hráče zrudnou okraje, při nízkých životech je slyšet tlukot srdce.
+
 ## Opravy z revize hry (D-194)
 
 - Nepřátelé nestojí u místa příchodu. Hradby a brány se kolem hráče prosvítí.

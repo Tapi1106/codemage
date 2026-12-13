@@ -95,6 +95,7 @@ func open() -> void:
 	visible = true
 	if pauses:
 		get_tree().paused = true
+	Audio.play_sfx("page_open", -9.0)   # D-195: šustnutí stránky
 	_on_open()
 
 
@@ -111,6 +112,7 @@ func close() -> void:
 	visible = false
 	if pauses:
 		get_tree().paused = false
+	Audio.play_sfx("page_close", -11.0)
 	closed.emit()
 
 

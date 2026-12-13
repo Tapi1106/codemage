@@ -172,6 +172,6 @@ static func _points_word(n: int) -> String:
 func learn(id: String) -> bool:
 	if id == "" or not Skills.learn(id):
 		return false
-	Audio.play_sfx("hack_ok")
+	Audio.play_sfx("skill_learn", -3.0)
 	refresh()
 	return true

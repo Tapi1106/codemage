@@ -60,7 +60,9 @@ func apply() -> void:
 	Audio.music_volume_db = linear_to_db(maxf(0.001, music)) - 8.0
 	Audio.sfx_volume_db = linear_to_db(maxf(0.001, sfx)) - 4.0
 	if Audio._music:
-		Audio._music.volume_db = Audio.music_volume_db
+		Audio._music.volume_db = Audio.music_level_db()
+	if Audio._ambient and Audio._ambient.playing:
+		Audio._ambient.volume_db = Audio.sfx_volume_db + Audio.AMBIENT_DB
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)

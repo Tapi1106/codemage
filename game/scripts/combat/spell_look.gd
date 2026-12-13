@@ -394,7 +394,10 @@ static func shot_sound(element: int, volume_db := -4.0) -> void:
 		Audio.play_sfx(sfx, volume_db, randf_range(0.94, 1.06))
 
 
-static func impact_sound(element: int, volume_db := -3.0) -> void:
+static func impact_sound(element: int, volume_db := -3.0, at = null) -> void:
 	var sfx: String = "impact_" + SOUND_NAMES[clampi(element, 0, 8)]
 	if allowed(sfx):
-		Audio.play_sfx(sfx, volume_db, randf_range(0.92, 1.05))
+		if at is Vector3:   # D-195: zásah slyšet z místa dopadu
+			Audio.play_sfx_at(sfx, at, volume_db, randf_range(0.92, 1.05))
+		else:
+			Audio.play_sfx(sfx, volume_db, randf_range(0.92, 1.05))

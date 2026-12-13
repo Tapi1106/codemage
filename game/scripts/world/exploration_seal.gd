@@ -63,7 +63,7 @@ func receive_element(element: int) -> void:
 	opened = true
 	GameState.flags.append(_key)
 	_show_open()
-	Audio.play_sfx("hack_ok")
+	Audio.play_sfx("item", -4.0)
 	SpellEffects.shockwave(get_parent(), global_position, 2.8, _marker.modulate)
 	game.hud.log_message("Runy otevřely přechod. Schránka je na druhé straně." if Loc.language == "cs" else "The runes opened a crossing. The cache is on the other side.", "print")
 	GameState.autosave()

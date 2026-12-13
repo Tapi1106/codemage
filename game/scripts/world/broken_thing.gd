@@ -70,7 +70,7 @@ func _on_fixed(g: Node) -> void:
 		GameState.inventory.append(ItemData.create(str(rw.item), "uncommon", false, GameState.region))
 	if int(rw.get("xp", 0)) > 0:
 		GameState.add_xp(int(rw.xp))
-	Audio.play_sfx("hack_ok")
+	Audio.play_sfx("tests_pass", -3.0)
 	SpellEffects.shockwave(get_parent(), global_position, 2.4, Color("#84e0be"))
 	if g and g.get("hud"):
 		g.hud.log_message(txt(_lesson.done), "print")

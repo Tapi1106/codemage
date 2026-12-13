@@ -1,6 +1,26 @@
 # WorkLog
 
 ## 2026-12-13
+- D-195 (Claude): hudba, zvuky a zpětná vazba v boji (Daniel: „udělej to, i hudbu od Gemini klidně změň“).
+  - **Hudba:**
+    - Nové skladby regionů vlastní syntézou (`tools/music/region_themes.py`): vesnice, les, hory, bažina, věž, propast, jádro, rada, dílna. Nahrazují skladby od Gemini.
+    - `realm` (Danielova Hra.mp3) zůstala.
+    - Bažina, Věž, Propast a Jádro mají vlastní skladbu.
+    - Hlasitost srovnaná (`tools/music/normalize.py`): regiony −18 LUFS, bossové −15 LUFS. Dřív vesnice −21 a bossové −11.
+    - `boss.ogg` zkrácena ze 43 min na 3min bezešvou smyčku (28 MB → 2,5 MB).
+    - Prolínání skladeb 1,6 s. Ztišení o 7 dB při rozhovoru, v grimoáru a oknech; cinematic a hackování neztišují.
+  - **Zvuky** (`tools/music/game_sfx.py`):
+    - nové: přijetí a splnění úkolu, mince, předmět, truhla, dovednost, testy prošly/neprošly, zásah hráče, tlukot srdce, cvaknutí tlačítek, stránky, tři „hlasy“ postav, obláček smrti;
+    - „hack_ok“ už nezní pro deset různých věcí;
+    - zvukové kulisy 7 prostředí (24s smyčky);
+    - zvuky nepřátel a zásahů jsou prostorové (pool `AudioStreamPlayer3D`).
+  - **Boj:**
+    - ukazatel životů nad nepřítelem po zásahu (`HealthBar3D`);
+    - čísla poškození (reakce a kritické větší a barevné);
+    - obláček při smrti;
+    - rudé okraje při zásahu a tlukot srdce pod 30 % životů (`DangerOverlay`).
+  - **Grafika:** Citadela, Věž a Kovárna mají za okrajem nižší kamenný val s víc kameny místo šedé stěny. Hory jsou ještě o něco kontrastnější.
+  - **Testy:** `test_audio_feedback.gd` (9); `test_music` upraven na smyčku boss.ogg. Celá sada na Linuxu 468/468.
 - D-194 (Claude): opravy a vylepšení z revize celé hry (Daniel: „udělej všechno“).
   - **Chyby:**
     - Bažina: nepřítel z mapy stál u místa příchodu a hráč dostával zásahy. Nepřátelé teď nestojí blíž než 6 m od místa příchodu (`Game.away_from_entry`).

@@ -188,13 +188,14 @@ func open_now(game: Node) -> ItemData:
 	var opening := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
 	opening.tween_property(hinge, "rotation_degrees:x", OPEN_ANGLE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var item := LootSystem.roll(SOURCES[kind], GameState.region, GameState.loot_state)
+	Audio.play_sfx_at("chest_open", global_position, -2.0)   # D-195: vrznutí víka
 	if item:
 		var light := Fx.glow(0, 3.0 if item.tier in ["legendary", "mythic"] else 1.6, 3.5)
 		light.light_color = GLOW[item.tier]
 		light.position.y = 0.8
 		add_child(light)
 		_animate_reward(light)
-		Audio.play_sfx("hack_ok" if item.tier in ["epic", "legendary", "mythic"] else "cast")
+		Audio.play_sfx("item", -2.0 if item.tier in ["epic", "legendary", "mythic"] else -6.0)
 	_drop_rewards(game, item, Skills.roll_scroll("chest"))
 	if kind == "cursed":
 		for i in 3:

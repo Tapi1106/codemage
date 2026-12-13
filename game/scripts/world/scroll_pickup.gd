@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 			GameState.flags.erase(_pending_flag)
 			GameState.autosave()
 		SpellEffects.float_text(get_parent(), global_position, "Svitek!" if Loc.language == "cs" else "Scroll!", Color("#e8d27a"), 64)
-		Audio.play_sfx("hack_ok")
+		Audio.play_sfx("item", -4.0)
 		var game := get_tree().get_first_node_in_group("game_root")
 		if game == null:
 			game = get_tree().current_scene

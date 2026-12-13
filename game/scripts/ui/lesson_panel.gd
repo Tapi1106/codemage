@@ -180,7 +180,7 @@ func answer(i: int) -> bool:
 	var why := Lessons.txt(q.why).replace("[", "[lb]")
 	if ok:
 		_feedback.text = ("[color=#2f6b3a][b]Správně![/b][/color] " if cs else "[color=#2f6b3a][b]Right![/b][/color] ") + why
-		Audio.play_sfx("hack_ok", -8.0)
+		Audio.play_sfx("tests_pass", -8.0)
 	else:
 		_feedback.text = ("[color=#7a1f2b][b]Skoro.[/b][/color] Správně je „%s“. " if cs else "[color=#7a1f2b][b]Almost.[/b][/color] It is “%s”. ") % Lessons.txt(q.options[int(q.correct)]) + why
 	return ok

@@ -112,9 +112,31 @@ func _place_panel() -> void:
 	Hud.place(_panel, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -bottom - height), Vector2(width, height))
 
 
+## D-195: „hlas“ postavy – krátké slabiky při vypisování textu (výška podle postavy, jako v RPG).
+static func voice_for(sprite: String) -> String:
+	var low := ["elder", "smith", "guard", "knight", "merchant", "monk"]
+	var high := ["villager", "ada", "baker"]
+	for k in low:
+		if sprite.contains(k):
+			return "voice_low"
+	for k in high:
+		if sprite.contains(k):
+			return "voice_high"
+	return "voice_mid"
+
+
+var _syllable := 0
+
+
 func _process(delta: float) -> void:
+	var before := int(_revealed)
 	_revealed += delta * Settings.dialogue_speed
 	_text.visible_characters = int(_revealed)
+	if int(_revealed) / 3 != before / 3:
+		var ch := _text.text.substr(mini(int(_revealed), _text.text.length() - 1), 1)
+		if ch.strip_edges() != "" and ".,!?…–".find(ch) < 0:
+			_syllable += 1
+			Audio.play_sfx(voice_for(sprite_name), -14.0, 0.92 + 0.16 * float((_syllable * 7) % 5) / 4.0)
 	if _revealed >= _text.get_total_character_count() or Settings.dialogue_speed <= 0:
 		_finish_reveal()
 

@@ -130,11 +130,12 @@ func _collect() -> void:
 	if item:
 		GameState.inventory.append(item)
 		player.caster.message.emit("%s · %s" % [Loc.t("ui.new_item"), item.display_name], "print")
-		Audio.play_sfx("hack_ok" if item.tier in ["epic", "legendary", "mythic"] else "cast", -11.0)
+		Audio.play_sfx("item", -4.0 if item.tier in ["epic", "legendary", "mythic"] else -8.0)
 	if experience > 0:
 		GameState.add_xp(experience)
 		player.caster.message.emit("+%d XP" % experience, "print")
 	if gold > 0:
+		Audio.play_sfx("coin", -7.0, randf_range(0.95, 1.08))
 		GameState.gold += gold
 		player.caster.message.emit(("+%d zl." if Loc.language == "cs" else "+%d gold") % gold, "print")
 	if _ore > 0:

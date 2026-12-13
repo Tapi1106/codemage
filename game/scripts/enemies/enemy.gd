@@ -40,6 +40,7 @@ var variant := ""
 var _variant_label: Label3D
 var hp := 30
 var max_hp := 30
+var health_bar: HealthBar3D   ## D-195
 var weakness := 1
 var resist := -1
 var burn_time := 0.0
@@ -126,6 +127,12 @@ func _ready() -> void:
 		_variant_label.outline_size = 7
 		_variant_label.visibility_range_end = 26.0
 		add_child(_variant_label)
+	# D-195: ukazatel životů nad hlavou (po zásahu)
+	health_bar = HealthBar3D.new()
+	health_bar.position.y = maxf(1.55, sprite.position.y * 2.0 + 0.05)
+	if _variant_label:
+		_variant_label.position.y += 0.15
+	add_child(health_bar)
 	_play("idle")
 
 
@@ -278,7 +285,7 @@ func _strike() -> void:
 		_ward_ally()
 	_lunge_vel = dir * float(config.get("lunge", 3.0))
 	_lunge_time = 0.13
-	Audio.play_sfx("swing", -4.0, randf_range(0.9, 1.15))
+	Audio.play_sfx_at("swing", global_position, -4.0, randf_range(0.9, 1.15))
 	SpellEffects.slash(get_parent(), global_position + Vector3(0, 0.45, 0) + dir * 0.45, dir,
 		Color(str(config.get("slash", "#ffffff"))), 0.7 + float(config.get("scale", 1.0)) * 0.25)
 	if target is Player and target.is_jumping() and target.jump_height() >= Player.JUMP_CLEAR:
@@ -455,7 +462,7 @@ func take_hit(amount: int, element: int, source: Node, secondary := false) -> in
 				g.hud.log_message(("První reakce: %s! Zasáhl jsi cíl jedním elementem a do 4 s jiným. Zkus i jiné dvojice (Strom dovedností N ukáže všechny)." if Loc.language == "cs"
 					else "First reaction: %s! You hit a target with one element and another within 4 s. Try other pairs (Skill tree N lists them all).") % Skills.txt(reaction.name), "print")
 	var dmg := maxi(1, int(round(amount * mult))) if amount > 0 else 0
-	Audio.play_sfx("hit", -3.0, 1.2 if mult > 1.0 else (0.85 if mult < 1.0 else 1.0))
+	Audio.play_sfx_at("hit", global_position, -3.0, 1.2 if mult > 1.0 else (0.85 if mult < 1.0 else 1.0))
 	_apply_element_status(element, secondary)
 	# značka pro reakce: po reakci zmizí (nebo ji nahradí nový element s Řetězovou reakcí)
 	if not reaction.is_empty():
@@ -467,6 +474,14 @@ func take_hit(amount: int, element: int, source: Node, secondary := false) -> in
 	hp = maxi(0, hp - dmg)
 	Tutorial.on_enemy_hit(self, dmg, element)
 	var parent := get_parent()
+	# D-195: číslo poškození a ukazatel životů – hráč vidí, co jeho kód udělal
+	if health_bar:
+		health_bar.show_hit(hp, max_hp)
+	if dmg > 0 and parent:
+		var big := not reaction.is_empty() or mult >= 1.5
+		var number_color := Skills.element_color(element).lerp(Color.WHITE, 0.35) if not reaction.is_empty() else (Color("#ffd15c") if mult >= 1.5 else Color("#fff4e0"))
+		var jitter := Vector3(randf_range(-0.35, 0.35), -0.6 + randf_range(0.0, 0.2), 0)
+		SpellEffects.float_text(parent, global_position + jitter, str(dmg), number_color, 64 if big else 44, 1.0)
 	if not reaction.is_empty():
 		SpellEffects.float_text(parent, global_position, "%s! ×%s" % [Skills.txt(reaction.name), str(snappedf(float(reaction.mult), 0.1))], Skills.element_color(element), 72)
 		_apply_reaction(reaction, amount, source)
@@ -554,7 +569,7 @@ func _apply_reaction(r: Dictionary, base: int, source: Node) -> void:
 	var tree := get_tree()
 	SpellEffects.impact(parent, global_position, last_element, 1.8)
 	# D-151: vlastní zvuk a tvar každé rodiny reakcí
-	Audio.play_sfx("rx_" + str(r.get("sound", "zap")), -3.0, randf_range(0.95, 1.05))
+	Audio.play_sfx_at("rx_" + str(r.get("sound", "zap")), global_position, -3.0, randf_range(0.95, 1.05))
 	SpellEffects.reaction_shape(parent, global_position, str(r.get("shape", "ring")), Skills.element_color(last_element))
 	if r.has("explode"):
 		SpellEffects.explode(parent, global_position, float(r.explode), maxi(1, int(base * 0.6)), last_element, source, self)
@@ -631,7 +646,11 @@ func _die() -> void:
 	sprite.play(_anim_name("death"))
 	if _variant_label:
 		_variant_label.hide()
-	Audio.play_sfx("death")
+	if health_bar:
+		health_bar.hide()
+	Audio.play_sfx_at("death", global_position)
+	Audio.play_sfx_at("enemy_poof", global_position, -4.0)
+	_death_puff()
 	Quests.on_enemy_killed(kind, last_cast_id)
 	Tutorial.on_enemy_killed(self)
 	var p := get_tree().get_first_node_in_group("player")
@@ -691,3 +710,13 @@ func _on_anim_finished() -> void:
 		queue_free()
 	elif sprite.animation.begins_with("hit") or sprite.animation.begins_with("attack") or sprite.animation.begins_with("cast"):
 		sprite.play(_anim_name("idle"))
+
+
+## D-195: obláček při smrti – prach a jiskry v barvě posledního zásahu (místo pouhého zmizení).
+func _death_puff() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var color := Skills.element_color(mark_element) if mark_element > 0 else Color("#cfc6b8")
+	Fx.burst(parent, global_position + Vector3(0, 0.45, 0), Fx.vis(maxi(mark_element, 0)), 26, color.lerp(Color.WHITE, 0.3))
+	Fx.burst(parent, global_position + Vector3(0, 0.15, 0), Fx.vis(4), 14, Color("#8a7f70"))

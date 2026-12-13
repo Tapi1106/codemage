@@ -207,7 +207,7 @@ func _on_body_entered(body: Node) -> void:
 	if team == "player":
 		SpellEffects.impact(get_parent(), global_position, element, 0.9)
 		SpellLook.impact_extra(get_parent(), global_position, element, 0.9)
-		SpellLook.impact_sound(element)
+		SpellLook.impact_sound(element, -3.0, global_position)
 	else:
 		Fx.burst(get_parent(), global_position, Fx.vis(element))
 	if team == "player" and body.is_in_group("enemies"):

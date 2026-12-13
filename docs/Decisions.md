@@ -1215,3 +1215,11 @@ Daniel schválil všech 14 bodů revize. Způsob provedení je moje rozhodnutí:
 - **Pokrok regionu:** počítá se z úkolů potřebných k bossovi (`rN_main.requires`), ne ze všech vedlejších úkolů.
 - **Pozadí menu:** je statický snímek vesnice vykreslený hrou (bez cizích obrázků). Živá 3D scéna by zdržovala spuštění.
 
+## D-195 – Vlastní hudba regionů, zvuky a zpětná vazba v boji · přijato · rozhodnuto bez Daniela – ke kontrole
+- **Hudba od Gemini:** Daniel ji dovolil změnit, tak jsem regionální skladby nahradil vlastními (syntéza, reprodukovatelná ze skriptu). Danielovu Hra.mp3 (`realm`) jsem nechal, protože ji Daniel výslovně dodal.
+- **Hlasitost:** regiony −18 LUFS, bossové −15 LUFS. Boss je o 3 dB výraznější, už ne o 10.
+- **boss.ogg:** zkrácená na 3min smyčku. Hraje jen ve vyčištěné aréně, Jádro má teď vlastní skladbu.
+- **Ztišení hudby:** při rozhovoru, v grimoáru a v herních oknech, ne při cinematicu a hackování v boji.
+- **Prostorové zvuky:** jen u zvuků ze světa (nepřátelé, dopady, truhly). Zvuky hráče a UI zůstávají „v hlavě“.
+- **Čísla poškození:** u všech zásahů nepřátel. Ukazatel životů jen u běžných nepřátel, bossové mají vlastní velký pruh.
+
