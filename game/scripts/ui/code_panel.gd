@@ -127,7 +127,6 @@ func _ready() -> void:
 
 	editor = CodeEdit.new()
 	editor.name = "Code"
-	editor.add_theme_color_override("font_color", Color("#efe7f5"))
 	editor.syntax_highlighter = _create_highlighter()
 	editor.gutters_draw_line_numbers = true
 	editor.indent_automatic = true

@@ -2,6 +2,12 @@
 
 ## 2026-12-13
 - D-188: kompaktní HUD, směrovky regionálních bran, odlišené hranice a vstupy, nasvícení lávek v bažině a výraznější signály útoků a odrazu u bossů.
+- D-188 dokončení (Claude, po ChatGPT, kterému došel limit uprostřed ověřování):
+  - Úplný GUT na Linuxu ukázal 2 selhání a obě vznikla už v D-187.
+    - Barva textu editoru byla natvrdo přepsaná na `CodeEdit`, takže vysoký kontrast už nedával bílou. Barva #efe7f5 se přesunula do motivu (`UiTheme`) a vysoký kontrast ji znovu přepíná na bílou.
+    - Test odměny z truhly při pauze čekal pevných 0,4 s. Při softwarovém vykreslování trvá jeden snímek přes 0,3 s, takže tween nestihl udělat krok. Test teď měří po snímcích s limitem reálného času. Chování hry se nemění.
+  - Směrovka brány používala znak ◆, který výchozí font nemá (zobrazil by se čtvereček). Nahrazen znakem ».
+  - Snímky Soudu, Bažiny, Skladů, Kovárny, Hor a Vesnice při 1280×720: cíl už nepřekrývá název oblasti a text se zalomí na dva řádky.
 
 ## 2026-11-29
 - Analýza PLAN.md, shrnutí a otázky; uživatel potvrdil postup „udělej to celé“.

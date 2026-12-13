@@ -99,7 +99,7 @@ static func refresh_appearance() -> void:
 		_theme.set_font("normal_font", "RichTextLabel", family)
 		_theme.set_font_size("font_size", "CodeEdit", Settings.editor_font_size)
 		var contrast := Settings.high_contrast
-		_theme.set_color("font_color", "CodeEdit", Color.WHITE if contrast else Color("#e8e2d0"))
+		_theme.set_color("font_color", "CodeEdit", Color.WHITE if contrast else Color("#efe7f5"))   # D-187 světlejší text, vysoký kontrast = bílá
 		_theme.set_color("line_number_color", "CodeEdit", Color("#bcbcbc") if contrast else Color("#6a5f78"))
 		_theme.set_color("selection_color", "CodeEdit", Color("#274673") if contrast else Color("#4a3a5a"))
 		if _contrast_active != contrast:
@@ -177,7 +177,7 @@ static func get_theme() -> Theme:
 	t.set_stylebox("focus", "CodeEdit", page)
 	t.set_font("font", "CodeEdit", font())
 	t.set_font_size("font_size", "CodeEdit", CODE_FONT_SIZE)
-	t.set_color("font_color", "CodeEdit", Color("#e8e2d0"))
+	t.set_color("font_color", "CodeEdit", Color("#efe7f5"))
 	t.set_color("caret_color", "CodeEdit", ACCENT)
 	t.set_color("current_line_color", "CodeEdit", Color("#221b2c"))
 	t.set_color("line_number_color", "CodeEdit", Color("#6a5f78"))

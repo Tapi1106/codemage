@@ -15,7 +15,7 @@ func _ready() -> void:
 	add_to_group("interactable")
 	if not label.is_empty():
 		var sign := Label3D.new()
-		sign.text = "◆  " + label if region_gate else label
+		sign.text = "»  " + label if region_gate else label   # ◆ výchozí font nemá
 		sign.position.y = 2.8
 		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		sign.pixel_size = 0.009

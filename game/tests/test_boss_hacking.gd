@@ -341,9 +341,19 @@ func test_boss_chest_effect_expires_even_when_world_is_paused() -> void:
 	var hinge: Node3D = chest._model.get_node("Lid")
 	assert_almost_eq(hinge.rotation_degrees.x, 0.0, 0.01)
 	get_tree().paused = true
-	await get_tree().create_timer(0.4, true, false, true).timeout
-	assert_gt(burst.get_child(0).position.length(), 0.2)
-	await get_tree().create_timer(1.15, true, false, true).timeout
+	# Měří se po snímcích s limitem reálného času: při pomalém softwarovém vykreslování (Linux bez GPU)
+	# trvá jeden snímek i 0,3 s a pevný časovač doběhl dřív, než tween vůbec udělal krok.
+	var moved := false
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 3000 and is_instance_valid(burst):
+		await get_tree().process_frame
+		if is_instance_valid(burst) and burst.get_child_count() > 0 and burst.get_child(0).position.length() > 0.2:
+			moved = true
+			break
+	assert_true(moved, "jiskry odměny se rozletí i v pozastaveném světě")
+	start = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 5000 and (is_instance_valid(burst) or absf(hinge.rotation_degrees.x - Chest.OPEN_ANGLE) > 0.01):
+		await get_tree().process_frame
 	assert_almost_eq(hinge.rotation_degrees.x, Chest.OPEN_ANGLE, 0.01)
 	get_tree().paused = false
 	assert_false(is_instance_valid(burst))
