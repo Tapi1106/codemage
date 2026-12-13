@@ -1,7 +1,7 @@
 extends GutTest
 
 
-func test_first_person_uses_eye_height_and_keeps_aim_horizontal() -> void:
+func test_first_person_uses_eye_height_and_can_aim_spells_up() -> void:
 	var original_fov := Settings.first_person_fov
 	var original_mode := Settings.first_person
 	var game := preload("res://scenes/main/village.tscn").instantiate()
@@ -19,6 +19,7 @@ func test_first_person_uses_eye_height_and_keeps_aim_horizontal() -> void:
 	camera._process(0.0)
 	assert_gt((-camera.global_basis.z).y, 0.1)
 	assert_eq(game.player.facing_vector().y, 0.0)
+	assert_gt(game.player.spell_aim_direction(12.0).y, 0.1)
 	game.pause_menu.open()
 	assert_false(game._first_person_hands.visible)
 	game.pause_menu.close()

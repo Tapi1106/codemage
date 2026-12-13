@@ -34,6 +34,21 @@ TEST_CASE("plan example: loop shoots 5 times at nearest enemy") {
     CHECK(host.time == doctest::Approx(0.75));
 }
 
+TEST_CASE("shoot accepts an optional range without changing the original call") {
+    const char* source = R"(
+        void cast(Mage& me, World& world) {
+            me.shoot(Element::Fire, me.facing(), 8);
+            me.shoot(Element::Fire, me.facing(), 8, 12.5);
+        })";
+    MockHost host;
+    auto program = compileOk(source, FeatureFlags::forPhase(1));
+    CHECK(run(program, "cast", {mage(), world()}, host).ok());
+    REQUIRE(host.calls.size() == 4);
+    CHECK(host.calls[1].args.size() == 4);
+    REQUIRE(host.calls[3].args.size() == 5);
+    CHECK(host.calls[3].args[4].asDouble() == doctest::Approx(12.5));
+}
+
 TEST_CASE("early return when no enemy is left") {
     const char* src = R"(
         void cast(Mage& me, World& world) {

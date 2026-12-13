@@ -1,5 +1,9 @@
 # CurrentState
 
+## Míření a programovatelný dosah kouzel (D-201)
+
+Střely ve směru pohledu používají svislé míření v první osobě. Ve třetí osobě lze s uvolněným kurzorem přes Ctrl mířit na terén a nepřátele. Po dosažení limitu střela krátce vyhasne. Čtvrtý nepovinný parametr shoot v C++ a Pythonu udává dosah v metrech a promítá se do střelnice.
+
 ## Opravy po revizi kampaně (D-200)
 
 Pozice se zapisují přes vedlejší soubor a načítají se až po ověření struktury. Pozdní výsledek nativního překladu zůstane oddělený od nově otevřeného úkolu. Backend ověřuje názvy souborů projektu před zápisem, čtení výstupu po skončení procesu má časový strop. Grimoár zpřístupňuje sloty klávesnicí a příklad proměnné odpovídá jazyku. Varování kovárny kopíruje bezpečné ostrůvky. Přehled ověření je v [revizi z 13. prosince](Audit-2026-12-13.md).

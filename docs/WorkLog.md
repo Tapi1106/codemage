@@ -1,5 +1,8 @@
 # WorkLog
 
+## Míření a dosah
+- D-201: prostorové zamíření a animace vyhasnutí střel, nepovinný parametr dosahu a přepočet střelnice.
+
 ## 2026-12-13
 - D-200: revize pěti oblastí, kontrola 17 regionů a devíti arén, opravy pozic, nativních úloh, grimoáru, interakcí a výboje kovárny.
 

@@ -4,6 +4,8 @@ extends Area3D
 
 const SPEED := 9.0
 const LIFETIME := 1.6
+const MIN_RANGE := 1.0
+const MAX_PROGRAMMED_RANGE := 30.0
 const ELEMENT_NAMES := ["neutral", "fire", "water", "lightning", "earth", "heal", "hack"]  ## řádky sprite sheetu (vizuál)
 
 var direction := Vector3.FORWARD
@@ -13,7 +15,9 @@ var team := "player"           ## player | enemy
 var source: Node
 var cast_id := 0
 var wand_refund: Dictionary = {}
-var _life := LIFETIME
+var _remaining := 0.0
+var _range := -1.0
+var _fading := false
 var _pierce := 0                 ## Vítr: kolika nepřáteli ještě proletí (D-122)
 var _hit: Array = []
 var _pushed_clouds: Array[Node3D] = []
@@ -22,13 +26,14 @@ var _speed := SPEED
 static var _frames: SpriteFrames
 
 
-static func spawn(parent: Node, p_source: Node, pos: Vector3, dir: Vector3, p_damage: int, p_element: int, p_team: String) -> Projectile:
+static func spawn(parent: Node, p_source: Node, pos: Vector3, dir: Vector3, p_damage: int, p_element: int, p_team: String, p_range := -1.0) -> Projectile:
 	var p := Projectile.new()
 	p.source = p_source
 	p.direction = dir.normalized() if dir.length() > 0.001 else Vector3.FORWARD
 	p.damage = p_damage
 	p.element = clampi(p_element, 0, 8)
 	p.team = p_team
+	p._range = p_range
 	parent.add_child(p)
 	p.global_position = pos
 	if p_team == "player":
@@ -86,6 +91,8 @@ func _ready() -> void:
 	if element == 6:
 		_pierce = int(Balance.elements.wind.pierce) + int(Skills.param("wind_gust", "pierce", 0))
 		_speed = SPEED * float(Skills.param("wind_tornado", "speed_mult", 1.0))
+	_range = _speed * LIFETIME if _range < 0.0 else programmed_range(_range)
+	_remaining = _range
 	body_entered.connect(_on_body_entered)
 	SpellLook.shot_sound(element, -4.0 if team == "player" else -9.0)
 
@@ -176,22 +183,43 @@ func _bolt(a: Vector3, b: Vector3) -> void:
 	tw.tween_callback(mi.queue_free)
 
 
+static func programmed_range(value: float) -> float:
+	return clampf(value, MIN_RANGE, MAX_PROGRAMMED_RANGE) if is_finite(value) else SPEED * LIFETIME
+
+
 func _physics_process(delta: float) -> void:
-	global_position += direction * _speed * delta
+	if _remaining <= 0.0001:
+		_fade_out()
+		return
+	var step := minf(_remaining, _speed * delta)
+	global_position += direction * step
+	_remaining -= step
 	if team == "player" and element == 6:
 		for cloud in get_tree().get_nodes_in_group("steam_clouds"):
 			if not cloud in _pushed_clouds and SpellHost.to_vec2(cloud.global_position - global_position).length_squared() <= cloud.radius * cloud.radius:
 				cloud.push_cloud(direction)
 				_pushed_clouds.append(cloud)
-	_life -= delta
-	if _life <= 0.0:
-		if _hit.is_empty():
-			_record_outcome("Střela minula a doletěla na konec dosahu." if Loc.language == "cs" else "The shot missed and reached its range limit.")
-		queue_free()
+
+
+func _fade_out() -> void:
+	_fading = true
+	set_physics_process(false)
+	set_deferred("monitoring", false)
+	if team == "player" and _hit.is_empty():
+		_record_outcome("Střela minula a vyhasla na konci dosahu." if Loc.language == "cs" else "The shot missed and faded at its range limit.")
+	var fade := create_tween().set_parallel()
+	for child in get_children():
+		if child is GPUParticles3D:
+			child.emitting = false
+		elif child is OmniLight3D:
+			fade.tween_property(child, "light_energy", 0.0, 0.22)
+		elif child is VisualInstance3D:
+			fade.tween_property(child, "scale", Vector3.ZERO, 0.22).set_ease(Tween.EASE_IN)
+	fade.chain().tween_callback(queue_free)
 
 
 func _refund_at_range() -> void:
-	if wand_refund.is_empty() or wand_refund.used or _life > LIFETIME * 0.25:
+	if wand_refund.is_empty() or wand_refund.used or _remaining > _range * 0.25:
 		return
 	if is_instance_valid(source) and source is Player and not source.is_dead:
 		source.mana = minf(source.max_mana, source.mana + int(wand_refund.mana))
@@ -205,7 +233,7 @@ func _record_outcome(outcome: String) -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if body == source or body in _hit:
+	if _fading or body == source or body in _hit:
 		return
 	if team == "player" and body.has_method("receive_element"):
 		body.receive_element(element)

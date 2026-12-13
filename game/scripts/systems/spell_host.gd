@@ -96,9 +96,13 @@ func call_api(fn: String, args: Array) -> Variant:
 		"Mage.shoot":
 			var power := _limit_shot_power(int(args[3]))
 			var dir: Vector2 = args[2]
-			if dir.length() < 0.001:
-				dir = to_vec2(caster.facing_vector()) if is_instance_valid(caster) else Vector2(0, 1)
-			return _record("shoot", [int(args[1]), dir.normalized(), power])
+			var facing := to_vec2(caster.facing_vector()) if is_instance_valid(caster) else Vector2(0, 1)
+			dir = facing if dir.length() < 0.001 else dir.normalized()
+			var reach := Projectile.programmed_range(float(args[4])) if args.size() > 4 else -1.0
+			var aim := Vector3(dir.x, 0.0, dir.y)
+			if not dry and caster is Player and dir.is_equal_approx(facing):
+				aim = caster.spell_aim_direction(reach if reach > 0 else Projectile.SPEED * Projectile.LIFETIME)
+			return _record("shoot", [int(args[1]), dir, power, reach, aim])
 		"Mage.heal":
 			return _record("heal", [clampi(int(args[1]), 0, 100)])
 		"Mage.shield":

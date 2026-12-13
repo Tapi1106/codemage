@@ -3766,14 +3766,22 @@ TypeRef Analyzer::checkMemberCall(CallExpr& c, MemberExpr& m) {
         error(m.loc, "no_methods", {"typ " + q(base->name) + " nemá metody", "type " + q(base->name) + " has no methods"});
         return t_.error();
     }
+    const NativeMethod* candidate = nullptr;
     for (const NativeMethod& nm : *methods) {
         if (nm.name != m.name) continue;
-        checkArgsAgainst(c.args, nm.params, exprText(*m.object) + "." + m.name, c.loc);
+        if (!candidate) candidate = &nm;
+        if (nm.params.size() == c.args.size()) {
+            candidate = &nm;
+            break;
+        }
+    }
+    if (candidate) {
+        checkArgsAgainst(c.args, candidate->params, exprText(*m.object) + "." + m.name, c.loc);
         if (base->kind == Type::Kind::HostClass) requireScroll(base->name + "." + m.name, m.loc);
         c.target = CallTarget::Method;
-        c.method = &nm;
-        m.type = nm.ret;
-        return nm.ret;
+        c.method = candidate;
+        m.type = candidate->ret;
+        return candidate->ret;
     }
     std::string all;
     for (const auto& nm : *methods) all += (all.empty() ? "" : ", ") + nm.name + "()";

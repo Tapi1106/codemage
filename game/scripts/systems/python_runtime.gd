@@ -866,7 +866,7 @@ func _method(object: Variant, member: String, args: Array) -> Variant:
 		return null
 	var type: String = object.kind
 	var method: String = METHODS_PY.get(member, member)
-	if METHODS.get(type, {}).get(method, -1) != args.size():
+	if METHODS.get(type, {}).get(method, -1) != args.size() and not (type == "Mage" and method == "shoot" and args.size() == 4):
 		_fail("Neznámá metoda nebo nesprávné argumenty: " + member)
 		return null
 	var api := type + "." + method
@@ -884,8 +884,8 @@ func _method(object: Variant, member: String, args: Array) -> Variant:
 			_fail("distance(a, b) potřebuje dva vektory.")
 			return null
 		"Mage.shoot", "Familiar.shoot":
-			if not (_number(args[0]) and args[1] is Vector2 and _number(args[2])):
-				_fail("shoot(element, direction, power) očekává element, vektor a číslo.")
+			if not (_number(args[0]) and args[1] is Vector2 and _number(args[2])) or (args.size() == 4 and not _number(args[3])):
+				_fail("shoot(element, direction, power[, range]) očekává element, vektor a číselné hodnoty.")
 				return null
 			if int(args[0]) < 0 or int(args[0]) >= ELEMENTS.size() or not Skills.knows_element(int(args[0])):
 				_fail("Tento element ještě neumíš.")

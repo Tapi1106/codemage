@@ -389,6 +389,25 @@ func facing_vector() -> Vector3:
 	return screen_to_world(v)
 
 
+func spell_aim_direction(reach: float) -> Vector3:
+	if not is_instance_valid(camera):
+		return facing_vector()
+	var point := get_viewport().get_visible_rect().get_center()
+	if not camera.first_person:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not Input.is_physical_key_pressed(KEY_CTRL):
+			return facing_vector()
+		point = get_viewport().get_mouse_position()
+	var start := camera.project_ray_origin(point)
+	var ray := camera.project_ray_normal(point)
+	var query := PhysicsRayQueryParameters3D.create(start, start + ray * (reach + start.distance_to(global_position)), 1 | 4, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var muzzle := global_position + Vector3.UP * 0.5
+	if hit.is_empty():
+		return ray if camera.first_person else facing_vector()
+	var direction: Vector3 = hit.position - muzzle
+	return direction.normalized() if direction.length_squared() > 0.001 else facing_vector()
+
+
 func is_stunned() -> bool:
 	return _stun_time > 0.0
 
@@ -476,7 +495,8 @@ func perform_action(a: Dictionary) -> void:
 			var dmg := Equipment.modify_cast(self, power, int(a.args[0]))
 			note_cast_element(int(a.args[0]))
 			var proj := Projectile.spawn(get_parent(), self, global_position + Vector3(0, 0.5, 0),
-				Vector3(dir2.x, 0, dir2.y), dmg, int(a.args[0]), "player")
+				a.args[4] if a.args.size() > 4 else Vector3(dir2.x, 0, dir2.y), dmg, int(a.args[0]), "player",
+				float(a.args[3]) if a.args.size() > 3 else -1.0)
 			proj.cast_id = current_cast_id
 			proj.wand_refund = a.get("wand_refund", {})
 		"heal":

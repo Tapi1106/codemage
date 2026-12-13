@@ -327,7 +327,7 @@ func test_eclipse_refunds_only_at_range_and_once_per_cast() -> void:
 	var after_cast: float = game.player.mana
 	p._refund_at_range()
 	assert_eq(game.player.mana, after_cast)
-	p._life = Projectile.LIFETIME * 0.2
+	p._remaining = p._range * 0.2
 	p._refund_at_range()
 	assert_eq(game.player.mana, after_cast + 4.0)
 	p._refund_at_range()
@@ -352,3 +352,31 @@ func test_range_compares_draft_with_saved_spell_without_spending_real_mana() -> 
 	assert_eq(game.player.mana, before_mana)
 	range_ui.close()
 	editor.close()
+
+
+
+func test_programmed_range_limits_both_languages() -> void:
+	var range_script = load("res://scripts/ui/spell_range.gd")
+	var previous := GameState.coding_language
+	for language in ["cpp", "python"]:
+		GameState.coding_language = language
+		var code := "def cast(me, world):\n    me.shoot(Element.FIRE, me.facing(), 5, 3)\n" if language == "python" else \
+			"void cast(Mage& me, World& world) { me.shoot(Element::Fire, me.facing(), 5, 3); }"
+		var short: Dictionary = range_script.measure(code, 0, 6.0, 0, 100)
+		var long: Dictionary = range_script.measure(code, 0, 2.0, 0, 100)
+		assert_eq(short.get("hits", -1), 0, language)
+		assert_eq(long.get("hits", -1), 1, language)
+	GameState.coding_language = previous
+
+
+func test_projectile_fades_after_exact_range() -> void:
+	var start: Vector3 = game.player.global_position + Vector3.UP * 4.0
+	var projectile := Projectile.spawn(game.root3d, game.player, start, Vector3.UP, 5, 1, "player", 2.0)
+	projectile.set_physics_process(false)
+	projectile._physics_process(2.0)
+	assert_almost_eq(projectile.global_position.distance_to(start), 2.0, 0.001)
+	projectile._physics_process(1.0 / 60.0)
+	assert_true(projectile._fading)
+	assert_true(is_instance_valid(projectile))
+	await get_tree().create_timer(0.35).timeout
+	assert_false(is_instance_valid(projectile))

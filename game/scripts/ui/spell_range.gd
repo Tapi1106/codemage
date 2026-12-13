@@ -12,8 +12,8 @@ class RangeLane extends Control:
 
 	func _draw() -> void:
 		var origin := Vector2(12.0, size.y * 0.5)
-		var unit := (size.x - 24.0) / 26.0
-		draw_line(origin, origin + Vector2(26.0 * unit, 0), Color("#5d567b"), 2.0)
+		var unit := (size.x - 24.0) / 32.0
+		draw_line(origin, origin + Vector2(32.0 * unit, 0), Color("#5d567b"), 2.0)
 		for p in paths:
 			var end: Vector2 = p.end
 			var finish := origin + Vector2(end.y, end.x * 0.3) * unit
@@ -46,7 +46,7 @@ func _init() -> void:
 	settings.add_theme_constant_override("h_separation", 14)
 	settings.add_theme_constant_override("v_separation", 10)
 	body.add_child(settings)
-	_distance = _setting(settings, "Vzdálenost (m)" if cs else "Distance (m)", 1, 22, 6)
+	_distance = _setting(settings, "Vzdálenost (m)" if cs else "Distance (m)", 1, 30, 6)
 	_resistance = _setting(settings, "Odolnost (%)" if cs else "Resistance (%)", 0, 100, 0)
 	_mana = _setting(settings, "Startovní mana" if cs else "Starting mana", 0, 300, 100)
 	_second = CheckBox.new()
@@ -180,6 +180,8 @@ static func measure(code: String, slot: int, distance: float, resistance: int, m
 		var reach := MAX_RANGE
 		if element == 6:
 			reach *= float(Skills.param("wind_tornado", "speed_mult", 1.0))
+		if action.args.size() > 3 and float(action.args[3]) > 0.0:
+			reach = float(action.args[3])
 		var closest := Geometry2D.get_closest_point_to_segment(target, Vector2.ZERO, direction * reach)
 		var hit := closest.distance_to(target) <= TARGET_RADIUS
 		if hit:
@@ -190,7 +192,7 @@ static func measure(code: String, slot: int, distance: float, resistance: int, m
 			hit = closest.distance_to(alternate) <= TARGET_RADIUS
 			if hit:
 				result.second += 1
-		result.paths.append({"end": closest if hit else direction * minf(reach, 26.0), "element": element, "hit": hit})
+		result.paths.append({"end": closest if hit else direction * minf(reach, 32.0), "element": element, "hit": hit})
 		if hit:
 			result.hits += 1
 			var power := roundi(int(action.args[2]) * multiplier)

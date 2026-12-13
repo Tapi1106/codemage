@@ -1244,3 +1244,7 @@ Fáze meziregionální výpravy a výsledky karavany jsou příznaky v uložené
 Validace pozice má proběhnout před přepnutím jazyka či resetem rozehrané hry. Soubor se nahrazuje až po ověření zápisu. Opuštěný nativní test doběhne pod správou Quests a neodevzdá výsledek dalšímu oknu. Při zavírání aplikace se na pracovní vlákna čeká. Názvy C++ souborů mají stejná omezení v editoru i backendu. Čtení výstupu po ukončení sledovaného procesu má konečný čas, úplné ukončení všech potomků nezávisle na chování rodiče vyžaduje samostatný platformní mechanismus.
 
 Rozměry bezpečných ostrůvků kovárny používá vyhodnocení výboje i varování. Před vyhodnocením interakce se testuje vzdálenost a závěr lovu uloží stav připravený k odevzdání jedním zápisem.
+
+## D-201 – Míření v prostoru a volitelný dosah střely
+
+Tříargumentová podoba Mage.shoot dál počítá s dosahem daným rychlostí elementu a dosavadní životností. Čtvrtý číselný parametr nastaví délku letu od 1 do 30 metrů. Nepřepisuje sílu ani rychlost střely. C++ rozlišuje obě varianty podle počtu argumentů, Python přijímá tři nebo čtyři. Směr pohledu se při seslání uloží jako prostorový směr. Výslovný jiný směr Vec2 zachovává vodorovný let. Pohyb hráče používá svou původní vodorovnou reprezentaci. Střelnice měří naprogramovaný dosah v rovině terčů.

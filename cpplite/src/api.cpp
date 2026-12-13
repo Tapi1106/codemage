@@ -114,6 +114,7 @@ StandardApi installStandardApi(TypeTable& t) {
 
     mageInfo->methods = {
         host("shoot", t.voidType(), {api.element, api.vec2, t.intType()}, "Mage.shoot"),
+        host("shoot", t.voidType(), {api.element, api.vec2, t.intType(), t.doubleType()}, "Mage.shoot"),
         host("heal", t.voidType(), {t.intType()}, "Mage.heal"),
         host("shield", t.voidType(), {t.intType(), t.doubleType()}, "Mage.shield"),
         host("dash", t.voidType(), {api.vec2}, "Mage.dash"),

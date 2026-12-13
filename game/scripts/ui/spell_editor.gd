@@ -242,7 +242,7 @@ var _reference_list: VBoxContainer
 ## [skupina, vkládaný text, popis] – podle jazyka kouzel.
 func reference_entries() -> Array:
 	if GameState.coding_language == "python":
-		return [["me", "me.shoot(Element.FIRE, me.facing(), 5)", "výstřel: element, směr, síla"],
+		return [["me", "me.shoot(Element.FIRE, me.facing(), 5, 12)", "výstřel: element, směr, síla, volitelný dosah v metrech"],
 			["me", "me.heal(10)", "vyléčení"], ["me", "me.shield(10, 1.0)", "štít: síla, sekundy"],
 			["me", "me.dash(me.facing())", "úskok"], ["me", "me.hp()", "tvoje životy"], ["me", "me.mana()", "tvoje mana"],
 			["me", "me.pos()", "kde stojíš"], ["me", "me.facing()", "kam se díváš"],
@@ -351,6 +351,7 @@ wait(seconds) · print(value) · vec2(x, y)
 
 [color=#7a1f2b]Mage[/color]
  me.shoot(Element e, Vec2 dir, int power)
+ me.shoot(Element e, Vec2 dir, int power, double range)
  me.heal(int amount)
  me.shield(int strength, double s)
  me.dash(Vec2 dir)

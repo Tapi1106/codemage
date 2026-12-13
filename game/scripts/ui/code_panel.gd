@@ -69,6 +69,7 @@ var _reverting := false
 
 const API_COMPLETIONS := {
 	"Mage": [["shoot(Element::Fire, me.facing(), 8)", "vystřel kouli: element, směr, síla", "Mage.shoot"],
+		["shoot(Element::Fire, me.facing(), 8, 12)", "výstřel s vlastním dosahem v metrech", "Mage.shoot"],
 		["heal(10)", "vyléč se", "Mage.heal"], ["shield(10, 1.0)", "štít: síla, sekundy", "Mage.shield"],
 		["dash(me.facing())", "rychlý úskok", "Mage.dash"], ["hp()", "tvoje životy", "Mage.hp"],
 		["maxHp()", "maximum životů", "Mage.maxHp"], ["mana()", "tvoje mana", "Mage.mana"],
