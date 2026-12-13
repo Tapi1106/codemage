@@ -45,14 +45,15 @@ func _ready() -> void:
 	col.add_child(sub)
 	var language_choice := OptionButton.new()
 	language_choice.add_item("C++")
-	language_choice.add_item("Python · zkušební režim" if Loc.language == "cs" else "Python · preview")
-	language_choice.set_item_tooltip(1, "Python má vlastní prolog, kouzla a vybrané lekce. Zbývající úkoly zatím používají C++."
-		if Loc.language == "cs" else "Python has its own prologue, spells and selected lessons. Remaining quests still use C++.")
+	language_choice.add_item("Python")
 	col.add_child(language_choice)
+	language_choice.item_selected.connect(func(index):
+		_new_game_language = "python" if index == 1 else "cpp"
+		if is_instance_valid(_skip) and _skip.visible:
+			_show_skip_test())
 	_button(col, "Nová hra" if Loc.language == "cs" else "New game",
-		func(): Tutorial.start_new_game("python" if language_choice.selected == 1 else "cpp"))
-	var skip := _button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
-	language_choice.item_selected.connect(func(index): skip.disabled = index == 1)
+		func(): Tutorial.start_new_game(_new_game_language))
+	_button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
 	var recent := GameState.latest_autosave_slot()
 	var cont := _button(col, "Pokračovat" if Loc.language == "cs" else "Continue", func(): GameState.load_game(recent))
 	cont.disabled = not GameState.has_save(recent)
@@ -189,6 +190,7 @@ func _save_row(slot: int) -> Control:
 ## „Už znám základy“ (DESIGN_ONBOARDING §3): 3 otázky; kdo projde, začne rovnou ve vesnici.
 var _skip: VBoxContainer
 var _skip_answers: Array = []
+var _new_game_language := "cpp"
 
 
 func _show_skip_test() -> void:
@@ -202,7 +204,7 @@ func _show_skip_test() -> void:
 	_skip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skip.add_theme_constant_override("separation", 8)
 	_settings.get_parent().add_child(_skip)
-	var qs := Tutorial.cpp_skip_questions()
+	var qs := Tutorial.skip_questions(_new_game_language)
 	_skip_answers = []
 	_skip_answers.resize(qs.size())
 	_skip_answers.fill(-1)
@@ -235,8 +237,8 @@ func _scroll_to_details(details: Control) -> void:
 
 
 func _submit_skip_test() -> void:
-	if Tutorial.check_skip_test(_skip_answers):
-		Tutorial.skip_prologue()
+	if Tutorial.check_skip_test(_skip_answers, _new_game_language):
+		Tutorial.skip_prologue(true, _new_game_language)
 		return
 	var l := Label.new()
 	l.text = "Něco nesedí – nevadí! Prolog s mistryní Adou ti základy ukáže za půl hodiny." if Loc.language == "cs" else "Not quite – the prologue will teach you."
@@ -244,7 +246,7 @@ func _submit_skip_test() -> void:
 	_skip.add_child(l)
 	var b := Button.new()
 	b.text = "Začít prologem" if Loc.language == "cs" else "Start the prologue"
-	b.pressed.connect(func(): Tutorial.start_new_game())
+	b.pressed.connect(func(): Tutorial.start_new_game(_new_game_language))
 	_skip.add_child(b)
 
 

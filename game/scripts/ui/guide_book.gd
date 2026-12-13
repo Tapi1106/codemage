@@ -51,7 +51,8 @@ func _fit_window() -> void:
 
 func _on_open() -> void:
 	if _chapters.is_empty():
-		_chapters = JSON.parse_string(FileAccess.get_file_as_string(CONTENT))
+		var path := "res://data/guidebook_python.json" if GameState.coding_language == "python" else CONTENT
+		_chapters = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if GameState.coding_language == "python":
 			_chapters.push_front(_python_chapter())
 		var group := ButtonGroup.new()
@@ -96,7 +97,11 @@ func show_chapter(index: int) -> void:
 		var example: String = section.get("code", "")
 		if not slot.is_empty():
 			var template: Dictionary = ItemData.templates().slots[slot]
-			example = str(template.sample if slot == "armor" else template.signature)
+			if GameState.coding_language == "python":
+				if ItemData.PYTHON_HOOKS.has(slot) and example.is_empty():
+					example = str(ItemData.PYTHON_HOOKS[slot][0])
+			else:
+				example = str(template.sample if slot == "armor" else template.signature)
 		if not example.is_empty():
 			_add_text(column, example, 21, Color("#314c38"))
 	_scroll.scroll_vertical = 0
@@ -112,9 +117,9 @@ func _python_chapter() -> Dictionary:
 			"text_cs": "Operátor / dává desetinný výsledek, // zaokrouhluje dolů. range(stop) končí před hodnotou stop.",
 			"text_en": "/ gives a floating-point result. // rounds down. range(stop) stops before the stop value.",
 			"code": "def total(n):\n    result = 0\n    for value in range(1, n + 1):\n        result += value\n    return result"},
-		{"heading_cs": "Rozsah režimu", "heading_en": "Preview scope",
-			"text_cs": "Hra podporuje podmnožinu Pythonu bez importů a práce se soubory. Prolog, kouzla, vybavení a převedené úkoly používají Python. Další cvičení zatím používají C++.",
-			"text_en": "The game supports a subset of Python without imports or file access. Prologue exercises, spells, equipment and adapted quests use Python. Other exercises currently use C++."},
+		{"heading_cs": "Psaní kódu ve hře", "heading_en": "Writing code in the game",
+			"text_cs": "Herní Python podporuje výrazy, funkce, kolekce a výjimky použité v kampani. V konzoli si vyzkoušej input() a print(). Kouzla používají herní API.",
+			"text_en": "In-game Python supports the expressions, functions, collections and exceptions used in the campaign. Try input() and print() in the console. Spells use the game API."},
 	]}
 
 

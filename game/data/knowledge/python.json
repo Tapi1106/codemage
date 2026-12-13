@@ -1,0 +1,2630 @@
+{
+  "lessons": {
+    "variables": {
+      "title": {
+        "cs": "Proměnné a výrazy",
+        "en": "Variables and expressions"
+      },
+      "text": {
+        "cs": "Přiřazením = pojmenuješ hodnotu. Def zavede funkci a return vrátí její výsledek.",
+        "en": "Assignment gives a value a name. Define a function with def and send its result back with return."
+      },
+      "tip": {
+        "cs": "Přiřazením = pojmenuješ hodnotu. Def zavede funkci a return vrátí její výsledek.",
+        "en": "Assignment gives a value a name. Define a function with def and send its result back with return."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    hodnota = {v}\n    return hodnota + 2\n",
+        "entry": "ukazka",
+        "start": 5,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 5?",
+          "en": "What does the example return for input 5?"
+        },
+        "options": [
+          "7",
+          "5",
+          "3"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Přiřazením = pojmenuješ hodnotu. Def zavede funkci a return vrátí její výsledek.",
+          "en": "Assignment gives a value a name. Define a function with def and send its result back with return."
+        }
+      }
+    },
+    "integer_division": {
+      "title": {
+        "cs": "Dělení a zbytek",
+        "en": "Division and remainder"
+      },
+      "text": {
+        "cs": "Dělení / vrací desetinný výsledek. Operátor // zaokrouhluje dolů a % vrací zbytek.",
+        "en": "Division with / returns a float. // rounds down, and % returns a remainder."
+      },
+      "tip": {
+        "cs": "Dělení / vrací desetinný výsledek. Operátor // zaokrouhluje dolů a % vrací zbytek.",
+        "en": "Division with / returns a float. // rounds down, and % returns a remainder."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return {v} // 2\n",
+        "entry": "ukazka",
+        "start": 5,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 5?",
+          "en": "What does the example return for input 5?"
+        },
+        "options": [
+          "2",
+          "2.5",
+          "3"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Dělení / vrací desetinný výsledek. Operátor // zaokrouhluje dolů a % vrací zbytek.",
+          "en": "Division with / returns a float. // rounds down, and % returns a remainder."
+        }
+      }
+    },
+    "modulo": {
+      "title": {
+        "cs": "Zbytek po dělení",
+        "en": "Remainders"
+      },
+      "text": {
+        "cs": "Operátor % vrací zbytek. Sudé číslo má zbytek po dělení dvěma rovný nule.",
+        "en": "The % operator returns the remainder. An even number has remainder zero when divided by two."
+      },
+      "tip": {
+        "cs": "Operátor % vrací zbytek. Sudé číslo má zbytek po dělení dvěma rovný nule.",
+        "en": "The % operator returns the remainder. An even number has remainder zero when divided by two."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return {v} % 3\n",
+        "entry": "ukazka",
+        "start": 7,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 7?",
+          "en": "What does the example return for input 7?"
+        },
+        "options": [
+          "1",
+          "2",
+          "3"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Operátor % vrací zbytek. Sudé číslo má zbytek po dělení dvěma rovný nule.",
+          "en": "The % operator returns the remainder. An even number has remainder zero when divided by two."
+        }
+      }
+    },
+    "conditions": {
+      "title": {
+        "cs": "Podmínky a pravdivost",
+        "en": "Conditions and truthiness"
+      },
+      "text": {
+        "cs": "Tělo if je odsazené. Pokud podmínka neplatí, lze přidat elif nebo else. Prázdný seznam a nula jsou nepravdivé.",
+        "en": "Indent the if body. Add elif or else for other cases. An empty list and zero are falsey."
+      },
+      "tip": {
+        "cs": "Tělo if je odsazené. Pokud podmínka neplatí, lze přidat elif nebo else. Prázdný seznam a nula jsou nepravdivé.",
+        "en": "Indent the if body. Add elif or else for other cases. An empty list and zero are falsey."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    if {v} >= 3:\n        return 1\n    return 0\n",
+        "entry": "ukazka",
+        "start": 3,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 3?",
+          "en": "What does the example return for input 3?"
+        },
+        "options": [
+          "1",
+          "0",
+          "3"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Tělo if je odsazené. Pokud podmínka neplatí, lze přidat elif nebo else. Prázdný seznam a nula jsou nepravdivé.",
+          "en": "Indent the if body. Add elif or else for other cases. An empty list and zero are falsey."
+        }
+      }
+    },
+    "short_circuit": {
+      "title": {
+        "cs": "Krátké vyhodnocení",
+        "en": "Short circuit"
+      },
+      "text": {
+        "cs": "U and se druhá část vyhodnotí až při pravdivé první části. Můžeš tím ochránit třeba dělení nulou.",
+        "en": "With and, the right side is evaluated only if the left side is truthy. This can guard division by zero."
+      },
+      "tip": {
+        "cs": "U and se druhá část vyhodnotí až při pravdivé první části. Můžeš tím ochránit třeba dělení nulou.",
+        "en": "With and, the right side is evaluated only if the left side is truthy. This can guard division by zero."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return {v} > 0 and 12 // {v} > 2\n",
+        "entry": "ukazka",
+        "start": 0,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 0?",
+          "en": "What does the example return for input 0?"
+        },
+        "options": [
+          "False",
+          "True",
+          "ZeroDivisionError"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "U and se druhá část vyhodnotí až při pravdivé první části. Můžeš tím ochránit třeba dělení nulou.",
+          "en": "With and, the right side is evaluated only if the left side is truthy. This can guard division by zero."
+        }
+      }
+    },
+    "loops": {
+      "title": {
+        "cs": "Cykly a rozsahy",
+        "en": "Loops and ranges"
+      },
+      "text": {
+        "cs": "For prochází hodnoty. Range(n) začíná nulou a n už neobsahuje. While kontroluje podmínku před každým průchodem.",
+        "en": "For visits values. range(n) starts at zero and excludes n. While checks its condition before each iteration."
+      },
+      "tip": {
+        "cs": "For prochází hodnoty. Range(n) začíná nulou a n už neobsahuje. While kontroluje podmínku před každým průchodem.",
+        "en": "For visits values. range(n) starts at zero and excludes n. While checks its condition before each iteration."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    s = 0\n    for i in range({v}):\n        s += i\n    return s\n",
+        "entry": "ukazka",
+        "start": 4,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 4?",
+          "en": "What does the example return for input 4?"
+        },
+        "options": [
+          "6",
+          "10",
+          "4"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "For prochází hodnoty. Range(n) začíná nulou a n už neobsahuje. While kontroluje podmínku před každým průchodem.",
+          "en": "For visits values. range(n) starts at zero and excludes n. While checks its condition before each iteration."
+        }
+      }
+    },
+    "functions": {
+      "title": {
+        "cs": "Funkce a návrat hodnoty",
+        "en": "Functions and return values"
+      },
+      "text": {
+        "cs": "Každé volání má vlastní parametry a místní proměnné. Volající může použít hodnotu za return v dalším výpočtu.",
+        "en": "Every call has its own parameters and local variables. The caller can use the returned value in another calculation."
+      },
+      "tip": {
+        "cs": "Každé volání má vlastní parametry a místní proměnné. Volající může použít hodnotu za return v dalším výpočtu.",
+        "en": "Every call has its own parameters and local variables. The caller can use the returned value in another calculation."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return dvojnasobek({v})\n\n\ndef dvojnasobek(x):\n    return x * 2\n",
+        "entry": "ukazka",
+        "start": 4,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 4?",
+          "en": "What does the example return for input 4?"
+        },
+        "options": [
+          "8",
+          "4",
+          "2"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Každé volání má vlastní parametry a místní proměnné. Volající může použít hodnotu za return v dalším výpočtu.",
+          "en": "Every call has its own parameters and local variables. The caller can use the returned value in another calculation."
+        }
+      }
+    },
+    "recursion": {
+      "title": {
+        "cs": "Rekurze",
+        "en": "Recursion"
+      },
+      "text": {
+        "cs": "Funkce může volat sama sebe. Každé volání se musí blížit základnímu případu, který už dál nevolá.",
+        "en": "A function can call itself. Every call must approach a base case that makes no further call."
+      },
+      "tip": {
+        "cs": "Funkce může volat sama sebe. Každé volání se musí blížit základnímu případu, který už dál nevolá.",
+        "en": "A function can call itself. Every call must approach a base case that makes no further call."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return soucet({v})\n\n\ndef soucet(n):\n    if n <= 0:\n        return 0\n    return n + soucet(n - 1)\n",
+        "entry": "ukazka",
+        "start": 3,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 3?",
+          "en": "What does the example return for input 3?"
+        },
+        "options": [
+          "6",
+          "3",
+          "0"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Funkce může volat sama sebe. Každé volání se musí blížit základnímu případu, který už dál nevolá.",
+          "en": "A function can call itself. Every call must approach a base case that makes no further call."
+        }
+      }
+    },
+    "arrays": {
+      "title": {
+        "cs": "Seznamy a indexy",
+        "en": "Lists and indices"
+      },
+      "text": {
+        "cs": "První prvek seznamu má index 0, poslední lze číst indexem −1. Append přidá hodnotu na konec.",
+        "en": "The first list item has index 0 and the last can be read with index −1. Append adds a value at the end."
+      },
+      "tip": {
+        "cs": "První prvek seznamu má index 0, poslední lze číst indexem −1. Append přidá hodnotu na konec.",
+        "en": "The first list item has index 0 and the last can be read with index −1. Append adds a value at the end."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    barvy = [1, 2]\n    barvy.append({v})\n    return barvy[-1]\n",
+        "entry": "ukazka",
+        "start": 7,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 7?",
+          "en": "What does the example return for input 7?"
+        },
+        "options": [
+          "7",
+          "1",
+          "2"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "První prvek seznamu má index 0, poslední lze číst indexem −1. Append přidá hodnotu na konec.",
+          "en": "The first list item has index 0 and the last can be read with index −1. Append adds a value at the end."
+        }
+      }
+    },
+    "string": {
+      "title": {
+        "cs": "Řetězce",
+        "en": "Strings"
+      },
+      "text": {
+        "cs": "Řetězec je posloupnost znaků. Operátor + spojí dva řetězce. Číslo nejdřív převeď pomocí str().",
+        "en": "A string is a sequence of characters. + joins two strings. Convert a number to text first with str()."
+      },
+      "tip": {
+        "cs": "Řetězec je posloupnost znaků. Operátor + spojí dva řetězce. Číslo nejdřív převeď pomocí str().",
+        "en": "A string is a sequence of characters. + joins two strings. Convert a number to text first with str()."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return 'runa-' + str({v})\n",
+        "entry": "ukazka",
+        "start": 5,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 5?",
+          "en": "What does the example return for input 5?"
+        },
+        "options": [
+          "runa-5",
+          "5",
+          "runa-"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Řetězec je posloupnost znaků. Operátor + spojí dva řetězce. Číslo nejdřív převeď pomocí str().",
+          "en": "A string is a sequence of characters. + joins two strings. Convert a number to text first with str()."
+        }
+      }
+    },
+    "py_aliases": {
+      "title": {
+        "cs": "Sdílené seznamy a None",
+        "en": "Shared lists and None"
+      },
+      "text": {
+        "cs": "Přiřazení seznamu vytváří druhé jméno pro tentýž seznam. Nový seznam vytvoříš zvlášť. None značí chybějící hodnotu.",
+        "en": "Assigning a list creates another name for the same list. Construct a new list for independent data. None represents absence."
+      },
+      "tip": {
+        "cs": "Přiřazení seznamu vytváří druhé jméno pro tentýž seznam. Nový seznam vytvoříš zvlášť. None značí chybějící hodnotu.",
+        "en": "Assigning a list creates another name for the same list. Construct a new list for independent data. None represents absence."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    prvni = [1]\n    druhy = prvni\n    druhy[0] = {v}\n    return prvni[0]\n",
+        "entry": "ukazka",
+        "start": 8,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 8?",
+          "en": "What does the example return for input 8?"
+        },
+        "options": [
+          "8",
+          "1",
+          "None"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Přiřazení seznamu vytváří druhé jméno pro tentýž seznam. Nový seznam vytvoříš zvlášť. None značí chybějící hodnotu.",
+          "en": "Assigning a list creates another name for the same list. Construct a new list for independent data. None represents absence."
+        }
+      }
+    },
+    "py_records": {
+      "title": {
+        "cs": "Slovníky jako záznamy",
+        "en": "Dictionaries as records"
+      },
+      "text": {
+        "cs": "Slovník pojmenovává hodnoty klíči. Přístup d[k] očekává existující klíč. D.get(k, výchozí) má záložní hodnotu.",
+        "en": "Dictionary keys name values. d[k] expects an existing key. d.get(k, default) provides a fallback."
+      },
+      "tip": {
+        "cs": "Slovník pojmenovává hodnoty klíči. Přístup d[k] očekává existující klíč. D.get(k, výchozí) má záložní hodnotu.",
+        "en": "Dictionary keys name values. d[k] expects an existing key. d.get(k, default) provides a fallback."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    stit = {'odolnost': {v}}\n    return stit.get('odolnost', 0)\n",
+        "entry": "ukazka",
+        "start": 9,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 9?",
+          "en": "What does the example return for input 9?"
+        },
+        "options": [
+          "9",
+          "0",
+          "None"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Slovník pojmenovává hodnoty klíči. Přístup d[k] očekává existující klíč. D.get(k, výchozí) má záložní hodnotu.",
+          "en": "Dictionary keys name values. d[k] expects an existing key. d.get(k, default) provides a fallback."
+        }
+      }
+    },
+    "familiar": {
+      "title": {
+        "cs": "Stav pomocníka",
+        "en": "Familiar state"
+      },
+      "text": {
+        "cs": "Použij world.summon() v cast. Hra pak volá update(owl, world, state). Slovník state patří jedné sově a přežije mezi jednotlivými voláními.",
+        "en": "Call world.summon() in cast. The game calls update(owl, world, state). A state dictionary belongs to one owl and persists between calls."
+      },
+      "tip": {
+        "cs": "Použij world.summon() v cast. Hra pak volá update(owl, world, state). Slovník state patří jedné sově a přežije mezi jednotlivými voláními.",
+        "en": "Call world.summon() in cast. The game calls update(owl, world, state). A state dictionary belongs to one owl and persists between calls."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    state = {}\n    for i in range({v}):\n        state['volani'] = state.get('volani', 0) + 1\n    return state.get('volani', 0)\n",
+        "entry": "ukazka",
+        "start": 3,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 3?",
+          "en": "What does the example return for input 3?"
+        },
+        "options": [
+          "3",
+          "2",
+          "0"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Použij world.summon() v cast. Hra pak volá update(owl, world, state). Slovník state patří jedné sově a přežije mezi jednotlivými voláními.",
+          "en": "Call world.summon() in cast. The game calls update(owl, world, state). A state dictionary belongs to one owl and persists between calls."
+        }
+      }
+    },
+    "py_sorting": {
+      "title": {
+        "cs": "Řazení a četnosti",
+        "en": "Sorting and frequencies"
+      },
+      "text": {
+        "cs": "Sorted vytvoří seřazený seznam. Slovník použij k počítání četností, například d[k] = d.get(k, 0) + 1.",
+        "en": "sorted returns a sorted list. Count frequencies in a dictionary with d[k] = d.get(k, 0) + 1."
+      },
+      "tip": {
+        "cs": "Sorted vytvoří seřazený seznam. Slovník použij k počítání četností, například d[k] = d.get(k, 0) + 1.",
+        "en": "sorted returns a sorted list. Count frequencies in a dictionary with d[k] = d.get(k, 0) + 1."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return sorted([9, {v}, 1])[1]\n",
+        "entry": "ukazka",
+        "start": 4,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 4?",
+          "en": "What does the example return for input 4?"
+        },
+        "options": [
+          "4",
+          "9",
+          "1"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Sorted vytvoří seřazený seznam. Slovník použij k počítání četností, například d[k] = d.get(k, 0) + 1.",
+          "en": "sorted returns a sorted list. Count frequencies in a dictionary with d[k] = d.get(k, 0) + 1."
+        }
+      }
+    },
+    "exceptions": {
+      "title": {
+        "cs": "Výjimky",
+        "en": "Exceptions"
+      },
+      "text": {
+        "cs": "Try zkouší kód, except zachytí pojmenovanou výjimku a finally provede úklid.",
+        "en": "try runs code, except catches a named exception, and finally performs cleanup."
+      },
+      "tip": {
+        "cs": "Try zkouší kód, except zachytí pojmenovanou výjimku a finally provede úklid.",
+        "en": "try runs code, except catches a named exception, and finally performs cleanup."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    try:\n        return 12 // {v}\n    except ZeroDivisionError:\n        return 0\n",
+        "entry": "ukazka",
+        "start": 0,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 0?",
+          "en": "What does the example return for input 0?"
+        },
+        "options": [
+          "0",
+          "12",
+          "ZeroDivisionError"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Try zkouší kód, except zachytí pojmenovanou výjimku a finally provede úklid.",
+          "en": "try runs code, except catches a named exception, and finally performs cleanup."
+        }
+      }
+    },
+    "py_input": {
+      "title": {
+        "cs": "Vstup, výstup a převod",
+        "en": "Input, output and conversion"
+      },
+      "text": {
+        "cs": "Input vrací text bez konce řádku, int ho převádí na číslo a print vypíše hodnotu.",
+        "en": "input returns text without the line ending, int converts it to a number, and print displays a value."
+      },
+      "tip": {
+        "cs": "Input vrací text bez konce řádku, int ho převádí na číslo a print vypíše hodnotu.",
+        "en": "input returns text without the line ending, int converts it to a number, and print displays a value."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    print(int(str({v})) + 1)\n",
+        "entry": "ukazka",
+        "start": 6,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 6?",
+          "en": "What does the example return for input 6?"
+        },
+        "options": [
+          "7",
+          "61",
+          "6"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Input vrací text bez konce řádku, int ho převádí na číslo a print vypíše hodnotu.",
+          "en": "input returns text without the line ending, int converts it to a number, and print displays a value."
+        }
+      }
+    },
+    "py_helpers": {
+      "title": {
+        "cs": "Pomocné funkce a rozhraní",
+        "en": "Helpers and interfaces"
+      },
+      "text": {
+        "cs": "Rozděl program na menší funkce. Jejich jméno, parametry a návratová hodnota tvoří rozhraní.",
+        "en": "Split a program into small functions. Their names, parameters, and return values define an interface."
+      },
+      "tip": {
+        "cs": "Rozděl program na menší funkce. Jejich jméno, parametry a návratová hodnota tvoří rozhraní.",
+        "en": "Split a program into small functions. Their names, parameters, and return values define an interface."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return poplatek({v})\n\n\ndef poplatek(cena):\n    return cena // 10\n",
+        "entry": "ukazka",
+        "start": 39,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 39?",
+          "en": "What does the example return for input 39?"
+        },
+        "options": [
+          "3",
+          "4",
+          "39"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Rozděl program na menší funkce. Jejich jméno, parametry a návratová hodnota tvoří rozhraní.",
+          "en": "Split a program into small functions. Their names, parameters, and return values define an interface."
+        }
+      }
+    },
+    "py_algorithms": {
+      "title": {
+        "cs": "Vyhledávání a součty",
+        "en": "Search and sums"
+      },
+      "text": {
+        "cs": "Rozmysli si, co lze spočítat jednou předem. Prefixové součty umožní rychle sečíst úsek.",
+        "en": "Look for work you can do once up front. Prefix sums let you add a segment quickly."
+      },
+      "tip": {
+        "cs": "Rozmysli si, co lze spočítat jednou předem. Prefixové součty umožní rychle sečíst úsek.",
+        "en": "Look for work you can do once up front. Prefix sums let you add a segment quickly."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    prefix = [0, 3, 5, 5 + {v}]\n    return prefix[3] - prefix[1]\n",
+        "entry": "ukazka",
+        "start": 7,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 7?",
+          "en": "What does the example return for input 7?"
+        },
+        "options": [
+          "9",
+          "12",
+          "7"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Rozmysli si, co lze spočítat jednou předem. Prefixové součty umožní rychle sečíst úsek.",
+          "en": "Look for work you can do once up front. Prefix sums let you add a segment quickly."
+        }
+      }
+    },
+    "py_mutability": {
+      "title": {
+        "cs": "Změny kolekcí",
+        "en": "Collection mutation"
+      },
+      "text": {
+        "cs": "Změna položky upraví původní seznam. Při stavbě samostatného výsledku vytvoř nový seznam a plň ho.",
+        "en": "Updating an item mutates its list. To build an independent result, create a fresh list and populate it."
+      },
+      "tip": {
+        "cs": "Změna položky upraví původní seznam. Při stavbě samostatného výsledku vytvoř nový seznam a plň ho.",
+        "en": "Updating an item mutates its list. To build an independent result, create a fresh list and populate it."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    vstup = [2, {v}]\n    kopie = []\n    for x in vstup:\n        kopie.append(x)\n    kopie[1] = 0\n    return vstup[1]\n",
+        "entry": "ukazka",
+        "start": 6,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 6?",
+          "en": "What does the example return for input 6?"
+        },
+        "options": [
+          "6",
+          "0",
+          "None"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Změna položky upraví původní seznam. Při stavbě samostatného výsledku vytvoř nový seznam a plň ho.",
+          "en": "Updating an item mutates its list. To build an independent result, create a fresh list and populate it."
+        }
+      }
+    },
+    "py_cleanup": {
+      "title": {
+        "cs": "Chyby a úklid",
+        "en": "Errors and cleanup"
+      },
+      "text": {
+        "cs": "Finally běží při běžném návratu i při zachytitelné výjimce. Úklid patří sem, pokud na něm záleží v obou případech.",
+        "en": "finally runs on a normal exit and during a catchable exception. Put cleanup here if both cases need it."
+      },
+      "tip": {
+        "cs": "Finally běží při běžném návratu i při zachytitelné výjimce. Úklid patří sem, pokud na něm záleží v obou případech.",
+        "en": "finally runs on a normal exit and during a catchable exception. Put cleanup here if both cases need it."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    stav = 0\n    try:\n        if {v} == 0:\n            raise ValueError('chyba')\n    except ValueError:\n        stav = 2\n    finally:\n        stav += 1\n    return stav\n",
+        "entry": "ukazka",
+        "start": 0,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 0?",
+          "en": "What does the example return for input 0?"
+        },
+        "options": [
+          "3",
+          "2",
+          "1"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Finally běží při běžném návratu i při zachytitelné výjimce. Úklid patří sem, pokud na něm záleží v obou případech.",
+          "en": "finally runs on a normal exit and during a catchable exception. Put cleanup here if both cases need it."
+        }
+      }
+    },
+    "py_testing": {
+      "title": {
+        "cs": "Ladění a hraniční testy",
+        "en": "Debugging and boundary tests"
+      },
+      "text": {
+        "cs": "Dobrý test kontroluje běžný případ i hranice. Assert zastaví Python, když podmínka testu neplatí.",
+        "en": "A good test checks normal cases and boundaries. assert stops Python when a test condition is false."
+      },
+      "tip": {
+        "cs": "Dobrý test kontroluje běžný případ i hranice. Assert zastaví Python, když podmínka testu neplatí.",
+        "en": "A good test checks normal cases and boundaries. assert stops Python when a test condition is false."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    minuta = {v} % 60\n    assert 0 <= minuta < 60\n    return minuta\n",
+        "entry": "ukazka",
+        "start": 60,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 60?",
+          "en": "What does the example return for input 60?"
+        },
+        "options": [
+          "0",
+          "60",
+          "1"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Dobrý test kontroluje běžný případ i hranice. Assert zastaví Python, když podmínka testu neplatí.",
+          "en": "A good test checks normal cases and boundaries. assert stops Python when a test condition is false."
+        }
+      }
+    },
+    "py_pipeline": {
+      "title": {
+        "cs": "Skládání zpracování",
+        "en": "Processing pipelines"
+      },
+      "text": {
+        "cs": "Nejdřív rozhodni, které hodnoty projdou filtrem, pak je převeď a ulož do nového seznamu.",
+        "en": "Choose which values pass the filter, transform those values, and store them in a new list."
+      },
+      "tip": {
+        "cs": "Nejdřív rozhodni, které hodnoty projdou filtrem, pak je převeď a ulož do nového seznamu.",
+        "en": "Choose which values pass the filter, transform those values, and store them in a new list."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    vysledek = []\n    for x in [1, {v}, 9]:\n        if x >= 5:\n            vysledek.append(x * 2)\n    return len(vysledek)\n",
+        "entry": "ukazka",
+        "start": 7,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 7?",
+          "en": "What does the example return for input 7?"
+        },
+        "options": [
+          "2",
+          "3",
+          "1"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Nejdřív rozhodni, které hodnoty projdou filtrem, pak je převeď a ulož do nového seznamu.",
+          "en": "Choose which values pass the filter, transform those values, and store them in a new list."
+        }
+      }
+    },
+    "py_project": {
+      "title": {
+        "cs": "Mistrovské dílo",
+        "en": "Masterwork"
+      },
+      "text": {
+        "cs": "Rozděl projekt podle odpovědností. Připrav vstup, napiš čistou funkci pro výpočet a ověř ji hraničními testy.",
+        "en": "Divide a project by responsibility. Prepare input, implement a pure calculation, and check its boundaries."
+      },
+      "tip": {
+        "cs": "Rozděl projekt podle odpovědností. Připrav vstup, napiš čistou funkci pro výpočet a ověř ji hraničními testy.",
+        "en": "Divide a project by responsibility. Prepare input, implement a pure calculation, and check its boundaries."
+      },
+      "mistake": {
+        "cs": "Zkontroluj odsazení a vyzkoušej hraniční hodnotu.",
+        "en": "Check indentation and try a boundary case."
+      },
+      "example": {
+        "code": "def ukazka():\n    return plati({v}, 5)\n\n\ndef plati(hlasy, minimum):\n    return hlasy >= minimum\n",
+        "entry": "ukazka",
+        "start": 5,
+        "note": {
+          "cs": "Změň vstup a sleduj výsledek.",
+          "en": "Change the input and observe the result."
+        }
+      },
+      "question": {
+        "q": {
+          "cs": "Co vrátí ukázka pro vstup 5?",
+          "en": "What does the example return for input 5?"
+        },
+        "options": [
+          "True",
+          "False",
+          "None"
+        ],
+        "correct": 0,
+        "why": {
+          "cs": "Rozděl projekt podle odpovědností. Připrav vstup, napiš čistou funkci pro výpočet a ověř ji hraničními testy.",
+          "en": "Divide a project by responsibility. Prepare input, implement a pure calculation, and check its boundaries."
+        }
+      }
+    }
+  },
+  "aliases": {
+    "expressions": "variables",
+    "vector": "arrays",
+    "game_vs_cpp": "variables",
+    "hacking": "conditions",
+    "nested_loops": "loops",
+    "logic": "short_circuit",
+    "string_index": "string"
+  },
+  "primary": {
+    "1": "variables",
+    "2": "conditions",
+    "3": "loops",
+    "4": "functions",
+    "5": "arrays",
+    "6": "py_aliases",
+    "7": "py_records",
+    "8": "py_sorting",
+    "9": "exceptions",
+    "10": "py_input",
+    "11": "py_helpers",
+    "12": "py_algorithms",
+    "13": "py_mutability",
+    "14": "py_cleanup",
+    "15": "py_testing",
+    "16": "py_pipeline",
+    "17": "py_project"
+  },
+  "concepts": [
+    {
+      "id": "variables",
+      "region": "1",
+      "name": {
+        "cs": "Proměnné a výrazy",
+        "en": "Variables and expressions"
+      },
+      "requires": [],
+      "main": true
+    },
+    {
+      "id": "integer_division",
+      "region": "1",
+      "name": {
+        "cs": "Dělení a zbytek",
+        "en": "Division and remainder"
+      },
+      "requires": [
+        "variables"
+      ],
+      "main": true
+    },
+    {
+      "id": "modulo",
+      "region": "1",
+      "name": {
+        "cs": "Zbytek po dělení",
+        "en": "Remainders"
+      },
+      "requires": [
+        "integer_division"
+      ],
+      "main": true
+    },
+    {
+      "id": "conditions",
+      "region": "2",
+      "name": {
+        "cs": "Podmínky a pravdivost",
+        "en": "Conditions and truthiness"
+      },
+      "requires": [
+        "modulo"
+      ],
+      "main": true
+    },
+    {
+      "id": "short_circuit",
+      "region": "2",
+      "name": {
+        "cs": "Krátké vyhodnocení",
+        "en": "Short circuit"
+      },
+      "requires": [
+        "conditions"
+      ],
+      "main": true
+    },
+    {
+      "id": "loops",
+      "region": "3",
+      "name": {
+        "cs": "Cykly a rozsahy",
+        "en": "Loops and ranges"
+      },
+      "requires": [
+        "short_circuit"
+      ],
+      "main": true
+    },
+    {
+      "id": "functions",
+      "region": "4",
+      "name": {
+        "cs": "Funkce a návrat hodnoty",
+        "en": "Functions and return values"
+      },
+      "requires": [
+        "loops"
+      ],
+      "main": true
+    },
+    {
+      "id": "recursion",
+      "region": "4",
+      "name": {
+        "cs": "Rekurze",
+        "en": "Recursion"
+      },
+      "requires": [
+        "functions"
+      ],
+      "main": true
+    },
+    {
+      "id": "arrays",
+      "region": "5",
+      "name": {
+        "cs": "Seznamy a indexy",
+        "en": "Lists and indices"
+      },
+      "requires": [
+        "recursion"
+      ],
+      "main": true
+    },
+    {
+      "id": "string",
+      "region": "5",
+      "name": {
+        "cs": "Řetězce",
+        "en": "Strings"
+      },
+      "requires": [
+        "arrays"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_aliases",
+      "region": "6",
+      "name": {
+        "cs": "Sdílené seznamy a None",
+        "en": "Shared lists and None"
+      },
+      "requires": [
+        "string"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_records",
+      "region": "7",
+      "name": {
+        "cs": "Slovníky jako záznamy",
+        "en": "Dictionaries as records"
+      },
+      "requires": [
+        "py_aliases"
+      ],
+      "main": true
+    },
+    {
+      "id": "familiar",
+      "region": "7",
+      "name": {
+        "cs": "Stav pomocníka",
+        "en": "Familiar state"
+      },
+      "requires": [
+        "py_records"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_sorting",
+      "region": "8",
+      "name": {
+        "cs": "Řazení a četnosti",
+        "en": "Sorting and frequencies"
+      },
+      "requires": [
+        "familiar"
+      ],
+      "main": true
+    },
+    {
+      "id": "exceptions",
+      "region": "jadro",
+      "name": {
+        "cs": "Výjimky",
+        "en": "Exceptions"
+      },
+      "requires": [
+        "py_sorting"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_input",
+      "region": "9",
+      "name": {
+        "cs": "Vstup, výstup a převod",
+        "en": "Input, output and conversion"
+      },
+      "requires": [
+        "exceptions"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_helpers",
+      "region": "10",
+      "name": {
+        "cs": "Pomocné funkce a rozhraní",
+        "en": "Helpers and interfaces"
+      },
+      "requires": [
+        "py_input"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_algorithms",
+      "region": "11",
+      "name": {
+        "cs": "Vyhledávání a součty",
+        "en": "Search and sums"
+      },
+      "requires": [
+        "py_helpers"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_mutability",
+      "region": "12",
+      "name": {
+        "cs": "Změny kolekcí",
+        "en": "Collection mutation"
+      },
+      "requires": [
+        "py_algorithms"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_cleanup",
+      "region": "13",
+      "name": {
+        "cs": "Chyby a úklid",
+        "en": "Errors and cleanup"
+      },
+      "requires": [
+        "py_mutability"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_testing",
+      "region": "14",
+      "name": {
+        "cs": "Ladění a hraniční testy",
+        "en": "Debugging and boundary tests"
+      },
+      "requires": [
+        "py_cleanup"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_pipeline",
+      "region": "15",
+      "name": {
+        "cs": "Skládání zpracování",
+        "en": "Processing pipelines"
+      },
+      "requires": [
+        "py_testing"
+      ],
+      "main": true
+    },
+    {
+      "id": "py_project",
+      "region": "finale2",
+      "name": {
+        "cs": "Mistrovské dílo",
+        "en": "Masterwork"
+      },
+      "requires": [
+        "py_pipeline"
+      ],
+      "main": true
+    }
+  ],
+  "regions": {
+    "1": {
+      "cs": "Vesnice Proměnných",
+      "en": "Village of Variables"
+    },
+    "2": {
+      "cs": "Les Podmínek",
+      "en": "Forest of Conditions"
+    },
+    "3": {
+      "cs": "Smyčkové hory",
+      "en": "Loop Mountains"
+    },
+    "4": {
+      "cs": "Město Funkcí",
+      "en": "City of Functions"
+    },
+    "5": {
+      "cs": "Bažina Polí",
+      "en": "Swamp of Arrays"
+    },
+    "6": {
+      "cs": "Propast Ozvěn",
+      "en": "Abyss of Echoes"
+    },
+    "7": {
+      "cs": "Citadela Záznamů",
+      "en": "Citadel of Records"
+    },
+    "8": {
+      "cs": "Věž Algoritmů",
+      "en": "Tower of Algorithms"
+    },
+    "jadro": {
+      "cs": "Jádro",
+      "en": "The Core"
+    },
+    "9": {
+      "cs": "Brána Programů",
+      "en": "Program Gate"
+    },
+    "10": {
+      "cs": "Město Funkčních Cechů",
+      "en": "City of Function Guilds"
+    },
+    "11": {
+      "cs": "Sklady Algoritmů",
+      "en": "Algorithm Warehouses"
+    },
+    "12": {
+      "cs": "Kovárna Paměti",
+      "en": "Memory Forge"
+    },
+    "13": {
+      "cs": "Soud Výjimek",
+      "en": "Court of Exceptions"
+    },
+    "14": {
+      "cs": "Dílna Nástrojů",
+      "en": "Tool Workshop"
+    },
+    "15": {
+      "cs": "Akademie Pythonu",
+      "en": "Python Academy"
+    },
+    "finale2": {
+      "cs": "Finále 2: Mistrovské dílo",
+      "en": "Finale 2: Masterwork"
+    }
+  },
+  "region_order": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "jadro",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "finale2"
+  ],
+  "challenges": [
+    {
+      "id": "py_variables",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 1,
+      "concepts": [
+        "variables"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Proměnné a výrazy",
+        "en": "Variables and expressions"
+      },
+      "story": {
+        "cs": "Přičti k n dvě.",
+        "en": "Add two to n."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return n + 2\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_integer_division",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 1,
+      "concepts": [
+        "integer_division"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Dělení a zbytek",
+        "en": "Division and remainder"
+      },
+      "story": {
+        "cs": "Rozděl n na dvě stejné celé hromádky a vrať velikost jedné.",
+        "en": "Divide n into two equal whole piles and return one pile's size."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return n // 2\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_modulo",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 1,
+      "concepts": [
+        "modulo"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Zbytek po dělení",
+        "en": "Remainders"
+      },
+      "story": {
+        "cs": "Rozděl n po třech a vrať počet zbylých kusů.",
+        "en": "Group n into threes and return the leftover count."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return n % 3\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_conditions",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 2,
+      "concepts": [
+        "conditions"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Podmínky a pravdivost",
+        "en": "Conditions and truthiness"
+      },
+      "story": {
+        "cs": "Vrať 1 od tří včetně, jinak 0.",
+        "en": "Return 1 from three upward, and 0 otherwise."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    if n >= 3:\n        return 1\n    return 0\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_short_circuit",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 2,
+      "concepts": [
+        "short_circuit"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Krátké vyhodnocení",
+        "en": "Short circuit"
+      },
+      "story": {
+        "cs": "Ověř, že n je kladné a 12 // n je větší než 2.",
+        "en": "Check that n is positive and 12 // n is greater than 2."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return n > 0 and 12 // n > 2\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_loops",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 3,
+      "concepts": [
+        "loops"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Cykly a rozsahy",
+        "en": "Loops and ranges"
+      },
+      "story": {
+        "cs": "Sečti čísla z range(n).",
+        "en": "Sum the numbers in range(n)."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    s = 0\n    for i in range(n):\n        s += i\n    return s\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_functions",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 4,
+      "concepts": [
+        "functions"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Funkce a návrat hodnoty",
+        "en": "Functions and return values"
+      },
+      "story": {
+        "cs": "Zavolej pomocnou funkci, která hodnotu zdvojnásobí.",
+        "en": "Call a helper that doubles the value."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return dvojnasobek(n)\n\n\ndef dvojnasobek(x):\n    return x * 2\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_recursion",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 4,
+      "concepts": [
+        "recursion"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Rekurze",
+        "en": "Recursion"
+      },
+      "story": {
+        "cs": "Sečti čísla od 1 do n rekurzí.",
+        "en": "Sum 1 through n recursively."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    if n <= 0:\n        return 0\n    return cviceni(n - 1) + n\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_arrays",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 5,
+      "concepts": [
+        "arrays"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Seznamy a indexy",
+        "en": "Lists and indices"
+      },
+      "story": {
+        "cs": "Přidej n na konec seznamu a vrať poslední číslo.",
+        "en": "Append n to the list and return the last number."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    hodnoty = [1, 2]\n    hodnoty.append(n)\n    return hodnoty[-1]\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_string",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 5,
+      "concepts": [
+        "string"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Řetězce",
+        "en": "Strings"
+      },
+      "story": {
+        "cs": "Vytvoř text s předponou runa- a číslem n.",
+        "en": "Build text using the prefix runa- and the number n."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return 'runa-' + str(n)\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_aliases",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 6,
+      "concepts": [
+        "py_aliases"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Sdílené seznamy a None",
+        "en": "Shared lists and None"
+      },
+      "story": {
+        "cs": "Přes druhé jméno nastav první prvek na n a vrať ho z původního seznamu.",
+        "en": "Set the first item to n through an alias and return it through the original name."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    a = [0]\n    b = a\n    b[0] = n\n    return a[0]\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_records",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 7,
+      "concepts": [
+        "py_records"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Slovníky jako záznamy",
+        "en": "Dictionaries as records"
+      },
+      "story": {
+        "cs": "Vytvoř slovník odolnost → n a vrať hodnotu z klíče odolnost.",
+        "en": "Build a dictionary mapping odolnost to n and return its value."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    stit = {'odolnost': n}\n    return stit.get('odolnost', 0)\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_familiar",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 7,
+      "concepts": [
+        "familiar"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Stav pomocníka",
+        "en": "Familiar state"
+      },
+      "story": {
+        "cs": "Ulož počet volání do slovníku a vrať ho.",
+        "en": "Track the call count in a dictionary and return it."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    state = {}\n    for i in range(n):\n        state['volani'] = state.get('volani', 0) + 1\n    return state.get('volani', 0)\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_sorting",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_sorting"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Řazení a četnosti",
+        "en": "Sorting and frequencies"
+      },
+      "story": {
+        "cs": "Seřaď 9, n, 1 a vrať prostřední hodnotu.",
+        "en": "Sort 9, n, and 1, then return the middle value."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return sorted([9, n, 1])[1]\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_exceptions",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "exceptions"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Výjimky",
+        "en": "Exceptions"
+      },
+      "story": {
+        "cs": "Vrať 12 // n, při ZeroDivisionError vrať 0.",
+        "en": "Return 12 // n, or 0 on ZeroDivisionError."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    try:\n        return 12 // n\n    except ZeroDivisionError:\n        return 0\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_input",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_input"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Vstup, výstup a převod",
+        "en": "Input, output and conversion"
+      },
+      "story": {
+        "cs": "Převeď n na text a zpět na číslo, pak přičti 1.",
+        "en": "Convert n to text and back to a number, then add 1."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return int(str(n)) + 1\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_helpers",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_helpers"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Pomocné funkce a rozhraní",
+        "en": "Helpers and interfaces"
+      },
+      "story": {
+        "cs": "Vypočti desetinový poplatek pomocnou funkcí.",
+        "en": "Compute a one-tenth fee with a helper function."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return poplatek(n)\n\n\ndef poplatek(cena):\n    return cena // 10\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_algorithms",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_algorithms"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Vyhledávání a součty",
+        "en": "Search and sums"
+      },
+      "story": {
+        "cs": "Odečti od třetího prefixu první a vrať součet úseku.",
+        "en": "Subtract the first prefix from the third to sum the segment."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    prefix = [0, 3, 5, 5 + n]\n    return prefix[3] - prefix[1]\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_mutability",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_mutability"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Změny kolekcí",
+        "en": "Collection mutation"
+      },
+      "story": {
+        "cs": "Vytvoř nezávislou kopii seznamu s n a změň jen kopii. Vrať původní hodnotu.",
+        "en": "Make an independent copy of a list holding n, change only the copy, and return the original."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    vstup = [n]\n    kopie = [vstup[0]]\n    kopie[0] = 0\n    return vstup[0]\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_cleanup",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_cleanup"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Chyby a úklid",
+        "en": "Errors and cleanup"
+      },
+      "story": {
+        "cs": "Při n = 0 nastav stav 2 přes výjimku, pak u obou větví přičti 1 ve finally.",
+        "en": "When n is zero, set state to 2 through an exception, then add 1 in finally in both cases."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    stav = 0\n    try:\n        if n == 0:\n            raise ValueError('chyba')\n    except ValueError:\n        stav = 2\n    finally:\n        stav += 1\n    return stav\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_testing",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_testing"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Ladění a hraniční testy",
+        "en": "Debugging and boundary tests"
+      },
+      "story": {
+        "cs": "Vypočti zbytek po dělení 60, ověř rozsah pomocí assert a vrať minutu.",
+        "en": "Find the remainder modulo 60, assert its range, and return the minute."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    minuta = n % 60\n    assert 0 <= minuta < 60\n    return minuta\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_pipeline",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_pipeline"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Skládání zpracování",
+        "en": "Processing pipelines"
+      },
+      "story": {
+        "cs": "Vyfiltruj hodnoty alespoň 5, zdvojnásob je a vrať počet výsledků.",
+        "en": "Filter values at least 5, double them, and return the result count."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    vysledek = []\n    for x in [1, n, 9]:\n        if x >= 5:\n            vysledek.append(x * 2)\n    return len(vysledek)\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "py_py_project",
+      "python": true,
+      "entry": "cviceni",
+      "phase": 8,
+      "concepts": [
+        "py_project"
+      ],
+      "signature": "def cviceni(n):",
+      "title": {
+        "cs": "Mistrovské dílo",
+        "en": "Masterwork"
+      },
+      "story": {
+        "cs": "Použij pomocnou funkci pro schválení od pěti hlasů.",
+        "en": "Use a helper to approve proposals at five votes or more."
+      },
+      "starter_code": "def cviceni(n):\n    pass\n",
+      "solution": "def cviceni(n):\n    return plati(n, 5)\n\n\ndef plati(hlasy, minimum):\n    return hlasy >= minimum\n",
+      "params": {
+        "a": [
+          0,
+          3
+        ],
+        "b": [
+          4,
+          8
+        ],
+        "c": [
+          9,
+          12
+        ]
+      },
+      "tests": [
+        {
+          "args": [
+            "{a}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{b}"
+          ],
+          "visible": true
+        },
+        {
+          "args": [
+            "{c}"
+          ],
+          "visible": false
+        }
+      ]
+    }
+  ]
+}

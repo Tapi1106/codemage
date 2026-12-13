@@ -53,7 +53,7 @@ def main():
                 s["help"] = s["ada"]
                 s["trigger"]["code_regex"] = r"shoot\([^\n]*\bsila\b"
             case "own_line":
-                s["ada"] = pair("Napiš do těla funkce vlastní volání me.shoot(...). Odsazení určuje, že řádek patří do cast.", "Write a me.shoot(...) call. Indentation puts the line inside cast.")
+                s["ada"] = pair("Napiš do těla cast výstřel pomocí me.shoot a dodrž odsazení.", "Write an indented me.shoot call inside cast.")
                 s["goal"] = pair("Napiš výstřel bez středníku.", "Write a shot without a semicolon.")
                 s["help"] = s["ada"]
                 s["trigger"]["code_regex"] = r"me\.shoot\(.+\)"
@@ -72,7 +72,14 @@ def main():
                 s["help"] = pair("Na řádku damage nastav poškození na nulu.", "Set the damage line to zero.")
                 s["show"] = pair("Změň damage = 10 na damage = 0.", "Change damage = 10 to damage = 0.")
                 s["solution"]["hack_replace"] = ["damage = 10", "damage = 0"]
-    data.pop("skip_test", None)
+    data["skip_test"] = [
+        {"q": pair("Kolik vrátí 7 // 2?", "What does 7 // 2 return?"), "options": ["3", "3.5", "4"], "correct": 0},
+        {"q": pair("Jak Python pozná, které příkazy patří do funkce?", "How does Python know which statements belong to a function?"),
+         "options": [pair("Podle velikosti písmen", "From letter case"), pair("Podle odsazení", "From indentation"), pair("Podle čárek", "From commas")], "correct": 1},
+        {"q": pair("Co udělá return uvnitř funkce?", "What does return do inside a function?"),
+         "options": [pair("Vrátí výsledek volajícímu", "Sends the value to the caller"), pair("Znovu spustí funkci", "Restarts the function"), pair("Vypíše výsledek", "Prints the value")], "correct": 0},
+    ]
+    data["skip_unlocks"] = {"codex": ["variables", "integer_division"], "concepts": ["variables", "integer_division"]}
     (ROOT / "prologue_python.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

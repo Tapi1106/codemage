@@ -5,6 +5,19 @@ extends RefCounted
 
 const TWO_CHAR_OPS := ["==", "!=", "<=", ">=", "++", "--", "+=", "-=", "*=", "/=", "%=", "&&", "||", "->", "::", "//", "<<", ">>"]
 
+const PYTHON_TOPICS := {
+	"def": "functions", "return": "functions", "=": "variables", "#number": "variables",
+	"//": "integer_division", "/": "integer_division", "%": "integer_division",
+	"if": "conditions", "elif": "conditions", "else": "conditions",
+	"and": "short_circuit", "or": "short_circuit", "not": "short_circuit",
+	"for": "loops", "while": "loops", "range": "loops", "break": "loops", "continue": "loops",
+	"append": "arrays", "[": "arrays", "#string": "string", "str": "string",
+	"None": "py_aliases", "get": "py_records", "sorted": "py_sorting",
+	"try": "exceptions", "except": "exceptions", "raise": "exceptions", "finally": "py_cleanup",
+	"input": "py_input", "print": "py_input", "int": "py_input", "assert": "py_testing",
+}
+
+
 static var _tokens: Dictionary = {}
 static var _mistakes: Dictionary = {}
 static var _loaded := false
@@ -28,13 +41,13 @@ static func _is_ident(c: String) -> bool:
 
 ## Token na pozici (sloupec 0-based) v textu řádku: identifikátor, číslo, operátor nebo závorka.
 ## „Fire“ v „Element::Fire“ vrací „Element::Fire“.
-static func token_at(line_text: String, col: int) -> String:
+static func token_at(line_text: String, col: int, python := false) -> String:
 	if col < 0 or col >= line_text.length():
 		return ""
 	# komentář
-	var comment := line_text.find("//")
+	var comment := line_text.find("#" if python else "//")
 	if comment >= 0 and col >= comment:
-		return "//"
+		return "#" if python else "//"
 	var c := line_text[col]
 	if _is_ident(c):
 		var a := col
@@ -52,7 +65,7 @@ static func token_at(line_text: String, col: int) -> String:
 				s -= 1
 			return line_text.substr(s, a - 2 - s) + "::" + word
 		return word
-	if c == "\"":
+	if c == "\"" or (python and c == "'"):
 		return "#string"
 	for start in [col - 1, col]:
 		if start >= 0 and start + 2 <= line_text.length():
@@ -78,9 +91,12 @@ static func explain_token(token: String) -> Dictionary:
 	return {"text": str(e.get(lang, e.get("cs", ""))), "codex": str(e.get("codex", "")), "token": token}
 
 
-static func tooltip(line_text: String, col: int) -> String:
-	var tok := token_at(line_text, col)
-	var e := explain_token(tok)
+static func tooltip(line_text: String, col: int, python := false) -> String:
+	var tok := token_at(line_text, col, python)
+	var e := explain_token(tok) if not python else {}
+	if python and PYTHON_TOPICS.has(tok):
+		var id: String = PYTHON_TOPICS[tok]
+		e = {"text": Lessons.tip(id), "codex": id}
 	if e.is_empty():
 		return ""
 	var shown := tok

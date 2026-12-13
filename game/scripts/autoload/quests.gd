@@ -19,6 +19,7 @@ var attempts: Dictionary = {}      ## id → počet neúspěšných odevzdání
 var hint_level: Dictionary = {}    ## id → nejvyšší odhalená nápověda (0–3)
 var test_failures: Dictionary = {} ## id → neúspěšná spuštění testů (adaptivní pomoc, DESIGN_ONBOARDING §6)
 var _dialogs: Dictionary = {}
+var _python_dialogue: Dictionary = {}
 var field_by_map: Dictionary = {}
 var _combat_kills: Dictionary = {} ## cast_id → počet zabitých panáků
 var _cast_statements: Dictionary = {}
@@ -27,6 +28,7 @@ var _cast_statements: Dictionary = {}
 func _ready() -> void:
 	load_defs()
 	_dialogs = {}
+	_python_dialogue = JSON.parse_string(FileAccess.get_file_as_string("res://data/python_dialogue.json"))
 	for f in DirAccess.get_files_at("res://data/dialogs/"):   # region1.json, region2.json … (NPC mají různé klíče)
 		if f.ends_with(".json"):
 			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogs/" + f))
@@ -59,9 +61,10 @@ func load_defs(code_language := "cpp") -> void:
 			if not defs.has(id):
 				continue
 			var q: Dictionary = defs[id]
-			for key in ["guided_template", "similar", "features_required"]:
-				q.erase(key)
-			q.hints = []
+			if variants[id].get("python", false):
+				for key in ["guided_template", "similar", "features_required", "choices"]:
+					q.erase(key)
+				q.hints = []
 			q.merge(variants[id], true)
 		_python_progression()
 	order = defs.keys()
@@ -69,6 +72,23 @@ func load_defs(code_language := "cpp") -> void:
 
 
 func _python_progression() -> void:
+	var curriculum := Knowledge.python_curriculum()
+	for q in defs.values():
+		if not q.get("python", false) and q.type not in ["field", "boss", "combat"]:
+			continue
+		var primary := str(curriculum.primary.get(str(int(q.get("region", 1))), "variables"))
+		var topics := [primary]
+		for id in q.get("concepts", []):
+			var topic: String = curriculum.aliases.get(id, id)
+			if curriculum.lessons.has(topic) and not topic in topics:
+				topics.append(topic)
+		q.concepts = topics
+		if q.get("python", false):
+			q.hints = [curriculum.lessons[primary].tip]
+			if q.has("starter_code") and q.type not in ["predict_output", "demo"]:
+				q.hints.append({"cs": "Zkontroluj výsledek pro každý z viditelných testů.",
+					"en": "Check the result for each visible test."})
+				q.hints.append({"cs": q.solution, "en": q.solution})
 	var combat: Dictionary = defs.r1_q07
 	combat.python_story = {"cs": "Poraz tři cvičné terče jediným sesláním. Blesk Element.LIGHTNING přeskočí mezi blízkými cíli.",
 		"en": "Defeat three dummies with a single cast. Element.LIGHTNING chains between nearby targets."}
@@ -105,7 +125,10 @@ func state(id: String) -> String:
 
 
 func title(id: String) -> String:
-	return Loc.pick(defs[id], "title") if defs[id].type == "field" else Loc.t(defs[id].title_key)
+	var q: Dictionary = defs[id]
+	if q.has("python_title"):
+		return Tutorial.txt(q.python_title)
+	return Loc.pick(q, "title") if q.type == "field" else Loc.t(q.title_key)
 
 
 func story(id: String) -> String:
@@ -161,12 +184,12 @@ func start(id: String) -> void:
 func _teach_quest_elements(id: String) -> void:
 	if defs[id].get("type", "") != "combat":
 		return
-	var re := RegEx.create_from_string("Element::(\\w+)")
+	var re := RegEx.create_from_string("Element(?:::|\\.)(\\w+)")
 	for m in re.search_all(str(defs[id].get("solution", ""))):
 		for e in Skills.data.elements:
-			if str(e.enum) == m.get_string(1) and Skills.unlock_element(str(e.id)):
-				reward_message.emit(("Učitel ti dal Svitek elementu: %s (Element::%s)." if Loc.language == "cs" else
-					"The teacher gave you an element scroll: %s (Element::%s).") % [Skills.txt(e.name), e.enum])
+			if str(e.enum).nocasecmp_to(m.get_string(1)) == 0 and Skills.unlock_element(str(e.id)):
+				reward_message.emit(("Učitel ti dal Svitek elementu: %s (%s)." if Loc.language == "cs" else
+					"The teacher gave you an element scroll: %s (%s).") % [Skills.txt(e.name), Skills.element_code(e.enum)])
 
 
 func field_clear_guard(id: String) -> void:
@@ -267,6 +290,10 @@ func _evaluate_python(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 	if not rt.has_function(q.entry):
 		out.violations.append("Chybí funkce %s." % q.entry)
 		return out
+	if q.type == "program":
+		return _evaluate_program(q, rt, out)
+	if not q.tests.is_empty() and q.tests[0].has("fixture"):
+		return _evaluate_python_unit_tests(q, code, out)
 	out.passed = not q.tests.is_empty()
 	for i in q.tests.size():
 		var test: Dictionary = q.tests[i]
@@ -285,6 +312,28 @@ func _evaluate_python(q: Dictionary, code: String, out: Dictionary) -> Dictionar
 	return out
 
 
+func _evaluate_python_unit_tests(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
+	var cs := Loc.language == "cs"
+	out.passed = true
+	for i in q.tests.size():
+		var test: Dictionary = q.tests[i]
+		var runtime := GameState.PythonRuntime.new()
+		var compiled: Dictionary = runtime.compile(code + "\n\n" + str(test.fixture))
+		if not compiled.ok:
+			out.passed = false
+			out.compile_errors = compiled.diagnostics
+			return out
+		var result: Dictionary = runtime.run(q.entry, [])
+		var failed_assert: bool = result.exception == "AssertionError"
+		var passed: bool = failed_assert if test.expect_failure else result.ok
+		var expected := ("assert musí selhat" if cs else "assert must fail") if test.expect_failure else ("testy musí projít" if cs else "tests must pass")
+		var actual := ("Testy prošly" if cs else "Tests passed") if result.ok else str(result.errors[0].message)
+		out.results.append({"passed": passed, "visible": test.visible, "index": i + 1,
+			"args": [], "expect": expected, "actual": actual, "category": test.category, "output": result.output})
+		out.passed = out.passed and passed
+	return out
+
+
 func _python_argument(value: Variant) -> Variant:
 	if value is Array:
 		return value.map(_python_argument)
@@ -297,7 +346,7 @@ func _python_argument(value: Variant) -> Variant:
 
 
 ## Program: každý případ má vlastní stdin a srovnává přesný stdout včetně konců řádků.
-func _evaluate_program(q: Dictionary, rt: CppLiteRuntime, out: Dictionary) -> Dictionary:
+func _evaluate_program(q: Dictionary, rt: RefCounted, out: Dictionary) -> Dictionary:
 	out.statements = rt.count_statements()
 	var tests: Array = q.get("tests", [])
 	out.passed = not tests.is_empty()
@@ -522,7 +571,7 @@ func file_rule_violations(q: Dictionary, files: Dictionary) -> Array:
 
 
 ## Běh terminálu bez přístupu k hernímu hostu. Používá se pro náhled i testy.
-func run_program(q: Dictionary, rt: CppLiteRuntime, input: String) -> Dictionary:
+func run_program(q: Dictionary, rt: RefCounted, input: String) -> Dictionary:
 	return rt.run("main", [], {"input": input, "max_steps": int(q.get("constraints", {}).get("max_steps", 10000))})
 
 
@@ -573,10 +622,19 @@ func evaluate_hack(q: Dictionary, code: String) -> Dictionary:
 			if not a[i].contains("[EDIT]") and a[i] != b[i]:
 				out.violations.append("řádek %d je zamčený" % (i + 1))
 				break
-	out.changes = CppLiteRuntime.token_diff(src, code)
+	if q.get("python", false):
+		var spell := BossSpellDef.new()
+		spell.source = src
+		spell.python_mode = true
+		for i in a.size():
+			if a[i].contains("[EDIT]"):
+				spell.editable_lines.append(i)
+		out.changes = spell.hack_points_used(code)
+	else:
+		out.changes = CppLiteRuntime.token_diff(src, code)
 	if out.changes > int(q.hack_points):
 		out.violations.append("moc úprav: %d / %d Hack Points" % [out.changes, int(q.hack_points)])
-	var rt := CppLiteRuntime.new()
+	var rt: RefCounted = GameState.PythonRuntime.new() if q.get("python", false) else CppLiteRuntime.new()
 	var c: Dictionary = rt.compile(code, flags_for(q), GameState.language)   # fáze questu (r3: cykly)
 	out.compile_errors = c.diagnostics.filter(func(d): return d.severity == "error")
 	if not c.ok:
@@ -699,14 +757,18 @@ func reveal_hint(id: String) -> String:
 		for c in defs[id].get("concepts", []):
 			if Codex.has_entry(c):
 				GameState.unlock_codex(c)
-	return hint_text(defs[id], next, Loc.t(hints[next - 1]))
+	return hint_text(defs[id], next, _localized_hint(hints[next - 1]))
+
+
+func _localized_hint(hint: Variant) -> String:
+	return Tutorial.txt(hint) if hint is Dictionary else Loc.t(hint)
 
 
 func revealed_hints(id: String) -> Array:
 	var out: Array = []
 	var hints: Array = defs[id].get("hints", [])
 	for i in mini(int(hint_level.get(id, 0)), hints.size()):
-		out.append(hint_text(defs[id], i + 1, Loc.t(hints[i])))
+		out.append(hint_text(defs[id], i + 1, _localized_hint(hints[i])))
 	return out
 
 
@@ -794,7 +856,12 @@ func complete(id: String, stars := 1) -> void:
 		return
 	states[id] = "done"
 	GameState.stars[id] = maxi(int(GameState.stars.get(id, 0)), stars)
-	Knowledge.on_quest_completed(id, defs[id].get("concepts", []), int(hint_level.get(id, 0)), defs[id].type == "demo")
+	var topics: Array = defs[id].get("concepts", [])
+	Knowledge.on_quest_completed(id, topics, int(hint_level.get(id, 0)), defs[id].type == "demo")
+	if GameState.coding_language == "python":
+		for topic in topics:
+			if Codex.has_entry(topic):
+				GameState.unlock_codex(topic)
 	_give_rewards(defs[id], stars)
 	quest_changed.emit(id, "done")
 	reward_message.emit("%s: %s  %s" % [Loc.t("ui.quest_done"), title(id), "★".repeat(stars)])
@@ -833,7 +900,14 @@ func _give_rewards(q: Dictionary, stars: int) -> void:
 func dialog_for(npc: String) -> Array:
 	# nejdřív nabídky a rozpracované questy NPC, pak uzly z dat (úvod, čekání, předání bosse)
 	var nodes: Array = _quest_nodes(npc)
-	nodes.append_array(_dialogs.get(npc, []))
+	for node in _dialogs.get(npc, []):
+		var key := npc + "." + str(node.id)
+		if GameState.coding_language == "python" and _python_dialogue.has(key):
+			var localized: Dictionary = node.duplicate()
+			localized.merge(_python_dialogue[key], true)
+			nodes.append(localized)
+		else:
+			nodes.append(node)
 	return nodes
 
 

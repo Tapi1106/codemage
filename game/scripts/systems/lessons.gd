@@ -7,6 +7,8 @@ static var _data: Dictionary = {}
 
 
 static func data() -> Dictionary:
+	if GameState.coding_language == "python":
+		return Knowledge.python_curriculum()
 	if _data.is_empty():
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/lessons.json"))
 		_data = d if d is Dictionary else {"lessons": {}, "aliases": {}}
@@ -74,7 +76,7 @@ static func run_example(concept: String, v: Variant) -> Dictionary:
 	if typeof(v) == TYPE_FLOAT and is_equal_approx(v, round(v)):
 		v = int(v)
 	var code := str(ex.code).replace("{v}", str(v))
-	var rt := CppLiteRuntime.new()
+	var rt := GameState.code_runtime()
 	var c: Dictionary = rt.compile(code, CppLiteRuntime.flags_for_phase(8), Loc.language)
 	if not c.ok:
 		var msg := str(c.diagnostics[0].message) if not c.diagnostics.is_empty() else "?"
@@ -93,5 +95,5 @@ static func _fmt(v: Variant) -> String:
 	if typeof(v) == TYPE_FLOAT and is_equal_approx(v, round(v)) and absf(v) < 1e9:
 		return str(int(v)) + (".0" if typeof(v) == TYPE_FLOAT else "")
 	if typeof(v) == TYPE_BOOL:
-		return "true" if v else "false"
+		return ("True" if v else "False") if GameState.coding_language == "python" else ("true" if v else "false")
 	return str(v)

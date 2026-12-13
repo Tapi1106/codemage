@@ -204,7 +204,7 @@ func _release(p: Dictionary) -> void:
 
 
 func summon_familiar(action: Dictionary) -> void:
-	var session: CppLiteRuntime = action.get("session")
+	var session: RefCounted = action.get("session")
 	if session == null or player.is_dead:
 		return
 	if is_instance_valid(_familiar):

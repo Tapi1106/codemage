@@ -38,7 +38,7 @@ func prompt() -> String:
 func interact(game: Node) -> void:
 	if _stage >= _lessons.size():
 		return
-	var lesson: Dictionary = _lessons[_stage]
+	var lesson := Tutorial.repair_lesson(_lessons[_stage])
 	game.quest_editor.open_function(Tutorial.txt(lesson.title), Tutorial.txt(lesson.story), lesson, lesson.template, _advance.bind(game))
 
 

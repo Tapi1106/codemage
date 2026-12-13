@@ -34,4 +34,8 @@ func open_smithy() -> void:
 			if target_item.slot == "wand":
 				GameState.wand_tier = target_item.tier
 			Equipment.changed.emit()
-	open_function(Loc.t("ui.upgrade"), desc, CHALLENGE, CHALLENGE.template, solved)
+	var challenge := CHALLENGE
+	if GameState.coding_language == "python":
+		challenge = CHALLENGE.duplicate()
+		challenge.merge({"python": true, "template": "def onHit(incoming, me):\n    return {'amount': incoming['amount']}\n"}, true)
+	open_function(Loc.t("ui.upgrade"), desc, challenge, challenge.template, solved)

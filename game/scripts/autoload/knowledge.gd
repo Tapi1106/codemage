@@ -7,6 +7,7 @@ signal concept_changed(id: String, status: String)
 signal board_refreshed
 
 const DATA := "res://data/knowledge/concepts.json"
+const PYTHON_DATA := "res://data/knowledge/python.json"
 const CHALLENGES := "res://data/knowledge/challenges.json"
 const BOARD_SIZE := 3
 const REVIEW_AGE := 6        ## D-162: po kolika dokončených úlohách je pojem „dávno“ (opakování ×2)
@@ -25,10 +26,23 @@ var progress: Dictionary = {}
 var clock := 0                 ## počítadlo dokončených úloh (stáří pojmů)
 var board: Array = []          ## aktuální výzvy na nástěnce (definice ve formátu questu)
 var board_round := 0
+var _python_data: Dictionary = {}
 
 
 func _ready() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	load_curriculum()
+
+
+func python_curriculum() -> Dictionary:
+	if _python_data.is_empty():
+		_python_data = JSON.parse_string(FileAccess.get_file_as_string(PYTHON_DATA))
+	return _python_data
+
+
+func load_curriculum() -> void:
+	var python := GameState.coding_language == "python"
+	var d: Dictionary = python_curriculum() if python else JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	by_id.clear()
 	concepts = d.concepts
 	mastery_quests = int(d.get("mastery_quests", 3))
 	boss_requires = d.get("boss_requires", {})
@@ -36,7 +50,7 @@ func _ready() -> void:
 	region_order = d.get("region_order", [])
 	for c in concepts:
 		by_id[c.id] = c
-	var ch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHALLENGES))
+	var ch: Dictionary = d if python else JSON.parse_string(FileAccess.get_file_as_string(CHALLENGES))
 	templates = ch.challenges
 
 
@@ -175,7 +189,7 @@ func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 		return s
 	var solution: String = sub.call(str(t.solution))
 	var tests: Array = []
-	var rt := CppLiteRuntime.new()
+	var rt: RefCounted = GameState.PythonRuntime.new() if t.get("python", false) else CppLiteRuntime.new()
 	rt.compile(solution, CppLiteRuntime.flags_for_phase(8), "cs")
 	rt.set_host(func(_fn, _a): return null)
 	for tt in t.tests:
@@ -188,7 +202,7 @@ func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var stale: bool = t.concepts.all(func(c): return progress.has(c) and clock - int(progress[c].last_used) >= REVIEW_AGE)
 	var title_prefix := ("Opakování ×2: " if Loc.language == "cs" else "Review ×2: ") if stale else ""
 	return {"id": "board_%s_%d" % [t.id, board_round], "template": t.id, "type": "write_function", "entry": t.entry, "review": stale,
-		"signature": t.signature, "phase": int(t.get("phase", 1)), "concepts": t.concepts,
+		"python": t.get("python", false), "signature": t.signature, "phase": int(t.get("phase", 1)), "concepts": t.concepts,
 		"title": title_prefix + sub.call(Tutorial.txt(t.title)), "story": sub.call(Tutorial.txt(t.story)),
 		"starter_code": sub.call(str(t.starter_code)), "solution": solution, "tests": tests, "constraints": {}}
 

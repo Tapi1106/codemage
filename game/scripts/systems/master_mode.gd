@@ -10,6 +10,7 @@ static var save_path := "user://master_mode.json"   ## testy používají vlastn
 const TOP := 5
 
 static var _data: Dictionary = {}
+static var _python_data: Dictionary = {}
 
 
 static func unlocked() -> bool:
@@ -17,6 +18,10 @@ static func unlocked() -> bool:
 
 
 static func data() -> Dictionary:
+	if GameState.coding_language == "python":
+		if _python_data.is_empty():
+			_python_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/master/python.json"))
+		return _python_data
 	if _data.is_empty():
 		_data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	return _data
@@ -44,6 +49,8 @@ static func make_round(id: String, seed_value: int) -> Dictionary:
 	var ch := challenge(id)
 	if ch.is_empty():
 		return {"error": "neznámá výzva " + id}
+	if GameState.coding_language == "python":
+		return _python_round(ch, seed_value)
 	var c := Quests.native_compiler()
 	if c.is_empty():
 		return {"error": "V počítači chybí kompilátor C++: " + CompilerBackend.local_install_command()}
@@ -66,6 +73,69 @@ static func make_round(id: String, seed_value: int) -> Dictionary:
 		"tests": tests, "constraints": {}, "concepts": [], "phase": 8}
 
 
+static func _python_round(ch: Dictionary, seed_value: int) -> Dictionary:
+	var runtime := GameState.PythonRuntime.new()
+	var compiled: Dictionary = runtime.compile(str(ch.solution))
+	if not compiled.ok:
+		return {"error": compiled.diagnostics[0].message}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var samples: Array = ch.samples.duplicate(true)
+	var tests := []
+	for i in samples.size() + int(data().get("hidden_tests", 4)):
+		var args: Array = samples[i] if i < samples.size() else _python_sample(ch.id, rng)
+		var result: Dictionary = runtime.run(ch.entry, Quests._python_argument(args), {"max_steps": 20000})
+		if not result.ok:
+			return {"error": result.errors[0].message}
+		tests.append({"args": args, "expect": result.return_value, "visible": i < samples.size()})
+	return {"id": "master_" + ch.id, "type": "write_function", "python": true, "master": ch.id,
+		"entry": ch.entry, "phase": 8, "difficulty": int(ch.difficulty), "title": text(ch.title),
+		"story": text(ch.story), "starter_code": ch.starter_code, "solution": ch.solution,
+		"tests": tests, "constraints": {"max_steps": 20000}, "concepts": []}
+
+
+static func _python_numbers(rng: RandomNumberGenerator, count: int, low: int, high: int) -> Array:
+	var values := []
+	for i in count:
+		values.append(rng.randi_range(low, high))
+	return values
+
+
+static func _python_sample(id: String, rng: RandomNumberGenerator) -> Array:
+	match id:
+		"m_primes":
+			var lower := rng.randi_range(0, 60)
+			return [lower, lower + rng.randi_range(0, 30)]
+		"m_brackets":
+			var text_value := ""
+			for i in rng.randi_range(1, 7):
+				text_value = str(["()", "[]", "{}"][rng.randi_range(0, 2)]).insert(1, text_value)
+			return [text_value if rng.randi_range(0, 1) == 1 else text_value + "]"]
+		"m_pairs":
+			return [_python_numbers(rng, 12, -6, 6), rng.randi_range(-8, 8)]
+		"m_islands", "m_maze":
+			var rows := []
+			var width := rng.randi_range(3, 5)
+			var height := rng.randi_range(3, 5)
+			for y in height:
+				var row := ""
+				for x in width:
+					if id == "m_islands":
+						row += str(rng.randi_range(0, 1))
+					else:
+						var corner := (x == 0 and y == 0) or (x == width - 1 and y == height - 1)
+						row += "." if corner or rng.randi_range(0, 2) != 0 else "#"
+				rows.append(row)
+			return [rows]
+		"m_knapsack":
+			return [_python_numbers(rng, 6, 1, 7), _python_numbers(rng, 6, 1, 12), rng.randi_range(5, 14)]
+	return [_python_numbers(rng, rng.randi_range(3, 18), -9, 9)]
+
+
+static func board_path() -> String:
+	return save_path.get_basename() + "_python.json" if GameState.coding_language == "python" else save_path
+
+
 ## Body: 100 za každý stupeň obtížnosti + až 100 za rychlost (ztrácí se za 30 minut) − 10 za každý neúspěšný běh testů;
 ## nejméně polovina základu.
 static func score(difficulty: int, seconds: int, failed_runs: int) -> int:
@@ -75,9 +145,9 @@ static func score(difficulty: int, seconds: int, failed_runs: int) -> int:
 
 
 static func load_board() -> Dictionary:
-	if not FileAccess.file_exists(save_path):
+	if not FileAccess.file_exists(board_path()):
 		return {}
-	var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	var d = JSON.parse_string(FileAccess.get_file_as_string(board_path()))
 	return d if d is Dictionary else {}
 
 
@@ -92,7 +162,7 @@ static func record(id: String, seconds: int, failed_runs: int) -> int:
 	list.sort_custom(func(a, b): return int(a.score) > int(b.score) or (int(a.score) == int(b.score) and int(a.seconds) < int(b.seconds)))
 	var rank := list.find(entry) + 1
 	board[id] = list.slice(0, TOP)
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	var f := FileAccess.open(board_path(), FileAccess.WRITE)
 	f.store_string(JSON.stringify(board, " "))
 	f.close()
 	return rank if rank <= TOP else 0

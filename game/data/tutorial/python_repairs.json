@@ -1,0 +1,56 @@
+{
+  "uderu": {
+    "python": true,
+    "template": "def uderu(hodina):\n    pocet = 0\n    while True:\n        pocet += 1\n    return pocet\n",
+    "solution": "def uderu(hodina):\n    pocet = 0\n    while pocet < hodina:\n        pocet += 1\n    return pocet\n",
+    "story": {
+      "cs": "Zvon se zasekl. Oprav while, aby počet úderů odpovídal hodině.",
+      "en": "The bell is stuck. Fix while so the number of rings matches the hour."
+    }
+  },
+  "prkna": {
+    "python": true,
+    "template": "def prkna(delka):\n    polozeno = 0\n    for i in range(1, delka):\n        polozeno += 1\n    return polozeno\n",
+    "solution": "def prkna(delka):\n    polozeno = 0\n    for i in range(1, delka + 1):\n        polozeno += 1\n    return polozeno\n",
+    "story": {
+      "cs": "Mostu chybí poslední prkno. Oprav horní mez range.",
+      "en": "The last plank is missing. Fix the upper bound of range."
+    }
+  },
+  "utocit": {
+    "python": true,
+    "template": "def utocit(pritel, hp):\n    return pritel\n",
+    "solution": "def utocit(pritel, hp):\n    return not pritel and hp > 0\n",
+    "story": {
+      "cs": "Golem má útočit na ne-přítele, který má kladné zdraví. Použij and a not.",
+      "en": "The golem should attack a non-friend with positive health. Use and and not."
+    }
+  },
+  "kroky": {
+    "python": true,
+    "template": "def kroky():\n    return 3\n",
+    "solution": "def kroky():\n    return 10\n",
+    "story": {
+      "cs": "Nastav počet kroků na 10.",
+      "en": "Set the step count to 10."
+    }
+  },
+  "stit": {
+    "python": true,
+    "template": "def stit(hp):\n    return hp < 0\n",
+    "solution": "def stit(hp):\n    return hp < 30\n",
+    "story": {
+      "cs": "Zapni štít, pokud zdraví klesne pod 30.",
+      "en": "Enable the shield when health falls below 30."
+    }
+  },
+  "reaguj": {
+    "python": true,
+    "template": "def reaguj(hp, mana):\n    return 0\n",
+    "solution": "def reaguj(hp, mana):\n    if mana < 6:\n        return 0\n    if hp < 30:\n        return 1\n    return 2\n",
+    "story": {
+      "cs": "Při maně pod 6 vrať 0. Jinak při zdraví pod 30 vrať 1, při vyšším zdraví 2.",
+      "en": "Return 0 below 6 mana. Otherwise return 1 below 30 health, or 2 at higher health."
+    }
+  }
+}

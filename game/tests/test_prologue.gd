@@ -226,7 +226,6 @@ func test_scripted_player_completes_python_prologue() -> void:
 	assert_true(GameState.grimoire[0].ok)
 	assert_true(GameState.grimoire[0].code.begins_with("def cast"))
 	GameState.new_game()
-	Tutorial._load_curriculum(false)
 
 
 func test_locked_code_only_hole_editable() -> void:

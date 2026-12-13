@@ -31,10 +31,10 @@ var _step_started_ms := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_load_curriculum(false)
+	load_curriculum(false)
 
 
-func _load_curriculum(python: bool) -> void:
+func load_curriculum(python: bool) -> void:
 	var path := "res://data/tutorial/prologue_python.json" if python else DATA_PATH
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(d) == TYPE_DICTIONARY:
@@ -65,14 +65,14 @@ func is_done() -> bool:
 ## Nová hra s prologem.
 func start_new_game(code_language := "cpp") -> void:
 	GameState.new_game(code_language)
-	_load_curriculum(code_language == "python")
+	load_curriculum(code_language == "python")
 	GameState.tutorial_step = 0
 	GameState.change_region(str(data.scene))
 
 
 ## „Už znám základy“: test 3 otázek. answers = indexy odpovědí. Vrací true, když prošel.
-func check_skip_test(answers: Array) -> bool:
-	var qs := cpp_skip_questions()
+func check_skip_test(answers: Array, code_language := "cpp") -> bool:
+	var qs := skip_questions(code_language)
 	if answers.size() != qs.size():
 		return false
 	for i in qs.size():
@@ -81,18 +81,28 @@ func check_skip_test(answers: Array) -> bool:
 	return true
 
 
-func cpp_skip_questions() -> Array:
-	var curriculum: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+func skip_questions(code_language := "cpp") -> Array:
+	var path := "res://data/tutorial/prologue_python.json" if code_language == "python" else DATA_PATH
+	var curriculum: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return curriculum.get("skip_test", [])
 
 
 ## Přeskočení prologu: obsah prologu se odemkne a hra začne ve vesnici.
-func skip_prologue(change_scene := true) -> void:
-	GameState.new_game()
-	_load_curriculum(false)
+func skip_prologue(change_scene := true, code_language := "cpp") -> void:
+	GameState.new_game(code_language)
+	load_curriculum(code_language == "python")
 	_unlock_prologue_content()
 	if change_scene:
 		GameState.change_region(str(data.village_scene), null, true)
+
+
+func repair_lesson(lesson: Dictionary) -> Dictionary:
+	if GameState.coding_language != "python":
+		return lesson
+	var variants: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/python_repairs.json"))
+	var result := lesson.duplicate()
+	result.merge(variants.get(lesson.entry, {}), true)
+	return result
 
 
 func _unlock_prologue_content() -> void:
@@ -114,7 +124,7 @@ func _unlock_prologue_content() -> void:
 func attach(g: Node) -> void:
 	if is_done() or GameState.tutorial_step < 0:
 		return
-	_load_curriculum(GameState.coding_language == "python")
+	load_curriculum(GameState.coding_language == "python")
 	game = g
 	active = true
 	panel = TutorialPanel.new()

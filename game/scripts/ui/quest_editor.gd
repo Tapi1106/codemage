@@ -211,8 +211,8 @@ func run_program() -> Dictionary:
 		return _run_native_program()
 	if qdef.get("type") != "program":
 		return {}
-	var rt := CppLiteRuntime.new()
-	var c := rt.compile(current_code(), Quests.flags_for(qdef), GameState.language)
+	var rt: RefCounted = GameState.PythonRuntime.new() if qdef.get("python", false) else CppLiteRuntime.new()
+	var c: Dictionary = rt.compile(current_code(), Quests.flags_for(qdef), GameState.language)
 	_program_output.text = ""
 	_program_status.text = ""
 	if not c.ok:
@@ -254,8 +254,17 @@ func _run_native_program() -> Dictionary:
 func open_quest(id: String) -> void:
 	quest_id = id
 	var q: Dictionary = Quests.defs[id]
-	_open(q, Quests.title(id), Quests.story(id), Quests.solutions.get(id, q.get("starter_code", "")))
+	var starter := str(q.get("starter_code", ""))
+	var code := str(Quests.solutions.get(id, starter))
+	if q.get("python", false) and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
+		code = starter
+	_open(q, Quests.title(id), Quests.story(id), code)
 	_maybe_lesson(q)
+
+
+func _legacy_cpp_draft(code: String) -> bool:
+	var declaration := RegEx.create_from_string("(?m)^\\s*(?:#include\\b|(?:int|void|bool|double|Spell)\\s+\\w+\\s*\\()")
+	return declaration.search(code) != null
 
 
 ## D-157: zlatá okénka místo prázdné funkce – jen ve fázi 1 a jen pro čerstvě otevřený úkol (ne rozpracovaný kód).
@@ -266,8 +275,6 @@ static func uses_guided_template(q: Dictionary, code: String) -> bool:
 
 ## D-155: úkol přináší pojem, který hráč ještě nezná → nejdřív minilekce (jednou na pojem).
 func _maybe_lesson(q: Dictionary) -> void:
-	if q.get("python", false):
-		return
 	if q.get("type", "") in ["talk", "boss", "combat", "hack", "native", "program"]:
 		return
 	var fresh := Lessons.new_concepts(q.get("concepts", []))
@@ -349,9 +356,6 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	last_result = {}
 	title_label.text = title
 	_story.text = story
-	if GameState.coding_language == "python" and not q.get("python", false):
-		_story.text = ("Toto cvičení zatím používá C++.\n" if Loc.language == "cs"
-			else "This exercise currently uses C++.\n") + story
 	_compiler_check.visible = q.type == "native" and str(q.get("id", "")) == "r10_kovarna"
 	if _compiler_check.visible:
 		_update_compiler_status.call_deferred(false)
@@ -543,7 +547,8 @@ func parsons_panel() -> ParsonsPanel:
 
 func _can_replay_case() -> bool:
 	return qdef.get("type", "") not in ["hack", "program", "native", "parsons", "predict_output", "demo"] \
-		and qdef.has("entry") and not str(qdef.entry).is_empty() and qdef.has("tests")
+		and qdef.has("entry") and not str(qdef.entry).is_empty() and qdef.has("tests") \
+		and not qdef.tests.any(func(test): return test.has("fixture"))
 
 
 ## Panel proměnných používá vybraný viditelný test nebo první viditelný test v zadání.
@@ -559,6 +564,8 @@ func _quest_trace(rt: RefCounted, statements: bool) -> Dictionary:
 			if t.get("visible", true):
 				args = t.get("args", [])
 				break
+	if qdef.get("python", false):
+		args = Quests._python_argument(args)
 	rt.set_host(func(_fn, _a): return null)
 	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "trace_statements": statements, "max_trace": 200})
 

@@ -53,7 +53,7 @@ func interact(_game: Node) -> void:
 	var cs := Loc.language == "cs"
 	var hint := "Led zastaví přepad. Zkus na kámen vystřelit ledové kouzlo." if cs else "Ice can stop the overflow. Try casting an ice spell at the stone."
 	if kind == "moon_rune":
-		hint = "Ve tmě vidíš vybledlé značky. Zkus na runu seslat Světlo (Element::Light)." if cs else "Faint marks are visible in the dark. Try casting Light at the rune."
+		hint = "Ve tmě vidíš vybledlé značky. Zkus na runu seslat Světlo (%s)." % Skills.element_code("Light") if cs else "Faint marks are visible in the dark. Try casting Light at the rune."
 	game.hud.log_message(hint)
 
 

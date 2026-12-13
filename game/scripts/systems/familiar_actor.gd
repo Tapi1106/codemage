@@ -7,7 +7,7 @@ const TICK_SECONDS := 0.25
 const TOTAL_TICKS := 60
 const OWL_TEXTURE = preload("res://assets/sprites/characters/familiar_owl.png")
 
-var session: CppLiteRuntime
+var session: RefCounted
 var player: Node3D
 var multiplier := 1.0
 var cast_id := 0
@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 func _step() -> void:
 	var host := SpellHost.new(player)
 	host.familiar = self
-	var result := session.familiar_step(host.call_api, false)
+	var result: Dictionary = session.familiar_step(host.call_api, false)
 	for line in host.output:
 		message.emit(line, "print")
 	if not result.ok:
@@ -98,7 +98,7 @@ func _finalize() -> void:
 	var host := SpellHost.new(player if is_instance_valid(player) else null)
 	host.familiar = self
 	host.dry = true
-	var result := session.familiar_step(host.call_api, true)
+	var result: Dictionary = session.familiar_step(host.call_api, true)
 	session = null
 	for line in host.output:
 		message.emit(line, "print")

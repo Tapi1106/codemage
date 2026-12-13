@@ -73,8 +73,6 @@ func open_session(def: BossSpellDef, code: String, time_limit: float) -> void:
 	_limit_s = time_limit
 	_deadline_ms = Time.get_ticks_msec() + int(time_limit * 1000.0) if time_limit > 0.0 else 0
 	_title.text = "HACK ▸ %s%s" % [def.display_name(), "   (čas stojí – bez limitu)" if time_limit <= 0.0 else ""]
-	if GameState.coding_language == "python" and not def.python_mode:
-		_title.text += " · C++"
 	_hint.text = str(def.meta.get("hint", ""))
 	code_panel.python_mode = def.python_mode
 	code_panel.flags = def.flags()

@@ -392,16 +392,16 @@
         "en": "Your first own line"
       },
       "ada": {
-        "cs": "Napiš do těla funkce vlastní volání me.shoot(...). Odsazení určuje, že řádek patří do cast.",
-        "en": "Write a me.shoot(...) call. Indentation puts the line inside cast."
+        "cs": "Napiš do těla cast výstřel pomocí me.shoot a dodrž odsazení.",
+        "en": "Write an indented me.shoot call inside cast."
       },
       "goal": {
         "cs": "Napiš výstřel bez středníku.",
         "en": "Write a shot without a semicolon."
       },
       "help": {
-        "cs": "Napiš do těla funkce vlastní volání me.shoot(...). Odsazení určuje, že řádek patří do cast.",
-        "en": "Write a me.shoot(...) call. Indentation puts the line inside cast."
+        "cs": "Napiš do těla cast výstřel pomocí me.shoot a dodrž odsazení.",
+        "en": "Write an indented me.shoot call inside cast."
       },
       "show": {
         "cs": "me.shoot(Element.FIRE, me.facing(), 8)",
@@ -660,25 +660,70 @@
       }
     }
   ],
+  "skip_test": [
+    {
+      "q": {
+        "cs": "Kolik vrátí 7 // 2?",
+        "en": "What does 7 // 2 return?"
+      },
+      "options": [
+        "3",
+        "3.5",
+        "4"
+      ],
+      "correct": 0
+    },
+    {
+      "q": {
+        "cs": "Jak Python pozná, které příkazy patří do funkce?",
+        "en": "How does Python know which statements belong to a function?"
+      },
+      "options": [
+        {
+          "cs": "Podle velikosti písmen",
+          "en": "From letter case"
+        },
+        {
+          "cs": "Podle odsazení",
+          "en": "From indentation"
+        },
+        {
+          "cs": "Podle čárek",
+          "en": "From commas"
+        }
+      ],
+      "correct": 1
+    },
+    {
+      "q": {
+        "cs": "Co udělá return uvnitř funkce?",
+        "en": "What does return do inside a function?"
+      },
+      "options": [
+        {
+          "cs": "Vrátí výsledek volajícímu",
+          "en": "Sends the value to the caller"
+        },
+        {
+          "cs": "Znovu spustí funkci",
+          "en": "Restarts the function"
+        },
+        {
+          "cs": "Vypíše výsledek",
+          "en": "Prints the value"
+        }
+      ],
+      "correct": 0
+    }
+  ],
   "skip_unlocks": {
     "codex": [
-      "functions_basics",
-      "elements",
-      "semicolon",
       "variables",
-      "blocks",
-      "hacking",
-      "build"
+      "integer_division"
     ],
     "concepts": [
-      "functions_basics",
-      "expressions",
-      "elements",
-      "semicolon",
       "variables",
-      "types",
-      "blocks",
-      "hacking"
+      "integer_division"
     ]
   },
   "final_spell": {

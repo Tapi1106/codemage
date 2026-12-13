@@ -179,7 +179,8 @@ enemy = world.nearest_enemy()
 if enemy is not None:
     direction = enemy.pos() - me.pos()
 
-wait(seconds) · print(value) · vec2(x, y)"""
+wait(seconds) · print(value) · vec2(x, y)
+%s""" % ("\nworld.summon() volá update(owl, world, state)." if GameState.language_phase >= 7 else "")
 	return """[color=#7a1f2b]HERNÍ API[/color]
 [color=#1d3b2a]void cast(Mage& me, World& world)[/color]
 

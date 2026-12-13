@@ -10,8 +10,8 @@ var _round_start := 0
 
 func _init() -> void:
 	super("Tabule Mistrů – Režim Mistra" if Loc.language == "cs" else "Masters' Board – Master Mode", "parchment", Vector2(1150, 700))
-	body.add_child(label("Algoritmické výzvy se skutečným kompilátorem. Každé kolo má nové skryté testy. Body: obtížnost, rychlost a co nejméně neúspěšných pokusů. Žebříček je jen v tomto počítači."
-		if Loc.language == "cs" else "Algorithmic challenges with a real compiler. Every round has new hidden tests. Score: difficulty, speed and few failed attempts. The leaderboard stays on this computer."))
+	body.add_child(label("Algoritmické výzvy v jazyce tvé uložené hry. Každé kolo má nové skryté testy. Body: obtížnost, rychlost a co nejméně neúspěšných pokusů. Žebříček je jen v tomto počítači."
+		if Loc.language == "cs" else "Algorithmic challenges in your save’s language. Every round has new hidden tests. Score: difficulty, speed and few failed attempts. The leaderboard stays on this computer."))
 	_status = label("")
 	body.add_child(_status)
 	var scroll := ScrollContainer.new()

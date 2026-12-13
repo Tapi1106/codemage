@@ -1,11 +1,12 @@
 # CodeMage
 
-2.5D pixel-art open-world RPG, ve kterém se učíš C++. Kouzla, brnění a hůlky jsou
-**funkce, které si napíšeš sám** – spouští je bezpečný interpret podmnožiny C++ (`cpplite`).
+2.5D pixel-art open-world RPG, ve kterém se učíš C++ nebo Python. V hlavním menu
+vybereš programovací jazyk nové hry, uložené pozice si ho pamatují.
+**Kouzla i chování výbavy píšeš jako funkce.**
 
 ## Stáhnout a hrát
 
-Hra pro Windows a Linux (x86-64) obsahuje obě dějství. Instalátory stáhnou hru a zajistí kompilátor C++20 pro druhé dějství. Spouštěč kontroluje aktualizace na GitHubu při každém startu.
+Hra pro Windows a Linux (x86-64) obsahuje obě dějství. Instalátory stáhnou hru a zajistí kompilátor C++20 pro druhé dějství režimu C++. Dostupné funkce instalovaných verzí uvádějí poznámky k vydání. Spouštěč kontroluje aktualizace na GitHubu při každém startu.
 
 - **Windows 10/11** – spusť `CodeMage-Instalator-Windows.exe`, vyber umístění a rozhodni, jestli chceš zástupce na ploše. Zástupce v nabídce Start se vytvoří vždy. [Zdroj instalátoru](tools/install/windows)
 - **Linux** – spusť `bash CodeMage-Instalator-Linux.sh`, vyber umístění v instalačním okně a případně přidej hru do nabídky aplikací. [Zdroj instalátoru](tools/install/linux)
@@ -15,7 +16,8 @@ Hra pro Windows a Linux (x86-64) obsahuje obě dějství. Instalátory stáhnou 
 ## Co tě čeká ve hře
 
 - **První dějství** používá vestavěný interpret. Postupně se učíš psát kouzla, zkoušet je v soubojích a opravovat chyby v herním editoru.
-- **Druhé dějství** pracuje se skutečným kompilátorem C++20. Programy rozděluješ do souborů a spouštíš proti testům přímo ve hře.
+- **Druhé dějství** v režimu C++ pracuje se skutečným kompilátorem C++20 a více soubory. V režimu Python používáš vestavěný interpret, konzoli, algoritmy, výjimky a testy s assert.
+- **Po dohrání** přijdou generované výzvy v Režimu Mistra s odděleným žebříčkem pro každý jazyk.
 
 | Prolog s Adou | Lavinový Golem |
 | --- | --- |

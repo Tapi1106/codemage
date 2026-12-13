@@ -21,7 +21,7 @@ var _rings_left := 0
 
 func _ready() -> void:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/broken_things.json"))
-	_lesson = all[kind]
+	_lesson = Tutorial.repair_lesson(all[kind])
 	_key = "broken:%s:%s" % [GameState.region_scene, kind]
 	fixed = GameState.flags.has(_key)
 	add_to_group("interactable")

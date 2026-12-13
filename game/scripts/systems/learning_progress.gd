@@ -119,6 +119,7 @@ static func region_status(region: int) -> String:
 static func language_rows() -> Array:
 	var cs := _cs()
 	var out: Array = []
+	var python := GameState.coding_language == "python"
 	for l in LANGUAGE:
 		var region := int(l.region)
 		var unlocked := GameState.language_phase >= int(l.phase)
@@ -133,8 +134,15 @@ static func language_rows() -> Array:
 				where += "."
 			where += (" Odemkne se po porážce bosse v Regionu %d – %s." if cs else " It unlocks after you defeat the boss of Region %d – %s.") \
 				% [region - 1, region_name(region - 1)]
+		var what: String = l.what[0 if cs else 1]
+		var example: String = l.example
+		if python:
+			var topic: String = Knowledge.python_curriculum().primary[str(region)]
+			var lesson := Lessons.lesson(topic)
+			what = Lessons.txt(lesson.text)
+			example = str(lesson.example.code).replace("{v}", str(lesson.example.start))
 		out.append({"phase": int(l.phase), "region": region, "unlocked": unlocked,
-			"what": l.what[0 if cs else 1], "where": where, "example": l.example})
+			"what": what, "where": where, "example": example})
 	return out
 
 
@@ -178,10 +186,15 @@ static func bbcode(only_region := 0) -> String:
 	var gold := "#e8b23a"
 	var lines: Array = []
 	var phase := GameState.language_phase
+	var python := GameState.coding_language == "python"
 	lines.append("[font_size=30][b]%s[/b][/font_size]" % ("Co už smíš psát v kódu" if cs else "What you can write in code"))
-	lines.append("[color=%s]%s[/color]" % [dim, (
-		"Kouzla, úkoly i předměty běží v jazyce, který jsi už poznal. Když použiješ něco zamčeného (třeba if dřív, než projdeš Les Podmínek), kód se nespustí a editor napíše, kde se to naučíš. Teď máš fázi jazyka %d z 8." if cs else
-		"Spells, quests and items run in the part of the language you already know. Locked features stop the code and the editor tells you where to learn them. Language phase %d of 8.") % phase])
+	if python:
+		lines.append("[color=%s]%s[/color]" % [dim, ("Fáze %d z 8 odemyká herní API. Pythonové příklady jsou seřazené podle regionů." if cs
+			else "Phase %d of 8 unlocks game APIs. Python examples are ordered by region.") % phase])
+	else:
+		lines.append("[color=%s]%s[/color]" % [dim, (
+			"Kouzla, úkoly i předměty běží v jazyce, který jsi už poznal. Když použiješ něco zamčeného (třeba if dřív, než projdeš Les Podmínek), kód se nespustí a editor napíše, kde se to naučíš. Teď máš fázi jazyka %d z 8." if cs else
+			"Spells, quests and items run in the part of the language you already know. Locked features stop the code and the editor tells you where to learn them. Language phase %d of 8.") % phase])
 	for row in language_rows():
 		if only_region > 0 and row.region != only_region:
 			continue
@@ -191,7 +204,7 @@ static func bbcode(only_region := 0) -> String:
 		lines.append("%s  [b]%s %d[/b] – %s" % [tag, "Fáze" if cs else "Phase", row.phase, row.what])
 		lines.append("    [color=%s]%s[/color]" % [dim, row.where])
 		if row.unlocked:
-			lines.append("    [code]%s[/code]" % str(row.example).replace("\n", "  "))
+			lines.append("    [code]%s[/code]" % str(row.example).strip_edges().replace("[", "[lb]") if python else str(row.example).replace("\n", "  "))
 	var act2_open := GameState.region >= 10 or Quests.state("r9_boss") == "done"
 	if only_region == 0 or only_region >= 9:
 		lines.append("")
@@ -199,10 +212,12 @@ static func bbcode(only_region := 0) -> String:
 		(("[color=%s][b]Odemčeno[/b][/color]" if cs else "[color=%s][b]Unlocked[/b][/color]") % ok) if act2_open
 			else (("[color=%s][b]Zamčeno[/b][/color]" if cs else "[color=%s][b]Locked[/b][/color]") % lock),
 		"2. dějství" if cs else "Act 2",
-		"skutečný kompilátor C++ (g++ / clang / MSVC), celé C++20, více souborů, cin a main()" if cs
-			else "a real C++ compiler (g++ / clang / MSVC), full C++20, multiple files, cin and main()"])
+		("samostatné programy, vstup, výstup, algoritmy a testy v Pythonu" if cs
+				else "standalone Python programs, input, output, algorithms and tests") if python
+			else ("skutečný kompilátor C++ (g++ / clang / MSVC), celé C++20, více souborů, cin a main()" if cs
+				else "a real C++ compiler (g++ / clang / MSVC), full C++20, multiple files, cin and main()")])
 		lines.append("    [color=%s]%s[/color]" % [dim, (
-		"Začíná v Bráně Překladače po porážce Jádra (Region 9)." if cs else "Starts at the Compiler Gate after defeating the Core (Region 9).")])
+		"Začíná v oblasti %s po porážce Jádra (region 9)." % region_name(10) if cs else "Starts in %s after defeating the Core (region 9)." % region_name(10))])
 
 	lines.append("")
 	lines.append("[font_size=30][b]%s[/b][/font_size]" % ("Regiony a co se v nich naučíš" if cs else "Regions and what you learn there"))

@@ -410,3 +410,9 @@
 - Přidán omezený interpret Pythonu, Pythonový prolog, editor, výbava, oltář, střelnice, export grimoáru a varianty kouzel bossů. Hlavní postup používá převedené úkoly. Vybraná starší vedlejší cvičení zůstávají dostupná v C++.
 - Referenční testy kontrolují Pythonové úkoly, původní účinek kouzel bossů, průchod prologem v obou jazycích a označení pozic.
 - Do Pythonu převedeno také všech 155 kódových terénních úloh a zámky běžných truhel včetně táborového rituálu. Po regeneraci terénních úkolů spusť také `python tools/data/python_field_lessons.py`.
+
+## 2026-12-13 · Dokončení výukového režimu Python (D-186)
+
+- Zbývající kódové questy dostaly Pythonové varianty se zachovanými zadavateli, odměnami a místem v kampani. Doplněné jsou cvičné hacky, skládačky, samostatné programy, testy rozbitých implementací a opravy ve světě.
+- Python má vlastní minilekce, Kodex, strom, příručku, dialogy a volitelné přeskočení prologu. Tabule Mistrů má všech osm algoritmických výzev a oddělený žebříček. Sova používá stav konkrétního vyvolání.
+- Referenční testy procházejí všechny Pythonové úlohy, příklady, opakovací výzvy, zámky a generovaná kola Mistra. Herní test ověřuje i zásah projektilu z pomocníka a rozhraní konzole.

@@ -50,7 +50,8 @@ func _ready() -> void:
 	_check("ui.readable_font", Settings.readable_font, func(v): Settings.readable_font = v)
 	_check("ui.colorblind_syntax", Settings.colorblind_syntax, func(v): Settings.colorblind_syntax = v)
 	_check("ui.contrast", Settings.high_contrast, func(v): Settings.high_contrast = v)
-	_compiler_row()
+	if GameState.coding_language != "python":
+		_compiler_row()
 
 
 ## Obtížnost (data/balance/difficulty.json): Učeň / Kouzelník / Arcimág, s popisem v tooltipu.

@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from python_campaign import supplemental
+
 DATA = Path(__file__).resolve().parents[2] / "game/data"
 LESSONS = {
     "r1_q01": ("", "zlataki = 10\nreturn zlataki", "Vrať počet 10 pomocí proměnné.", "Return the count 10 using a variable."),
@@ -157,6 +159,19 @@ def main():
     demo = function("ukazka", "", "print(7 // 2)\nprint(7 / 2)\nprint(7 % 2)")
     variants["r1_e1"] = {"type": "demo", "python": True, "starter_code": demo, "solution": demo, "constraints": {},
                         "python_story": {"cs": "Porovnej výsledek //, / a % v Pythonu.", "en": "Compare the results of //, / and % in Python."}}
+    defs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (DATA / "quests").glob("*.json")}
+    variants.update(supplemental(defs, function, chapter_trial))
+    for qid, titles in {
+        "r10_kovarna": ("Kovárna Pythonu", "Python Forge"),
+        "r10_main": ("Brána Programů","Program Gate"),
+        "r11_main": ("Město Funkčních Cechů","City of Function Guilds"),
+        "r12_main": ("Sklady Algoritmů","Algorithm Warehouses"),
+        "r16_main": ("Akademie Pythonu","Python Academy"),
+    }.items():
+        variants.setdefault(qid, {})["python_title"] = dict(zip(("cs","en"), titles))
+    for qid, variant in variants.items():
+        if variant.get("python") and variant.get("type", defs[qid]["type"]) in {"demo", "predict_output"}:
+            variant["tests"] = []
     (DATA / "python_quests.json").write_text(json.dumps(variants, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 if __name__ == "__main__":

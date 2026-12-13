@@ -98,22 +98,34 @@ func test_python_boss_spells_preserve_unedited_combat() -> void:
 func test_late_region_gate_trials_can_be_submitted_in_python() -> void:
 	GameState.new_game("python")
 	GameState.set_phase(8)
-	Quests.start("r10_kovarna")
-	assert_true(Quests.submit("r10_kovarna", Quests.defs.r10_kovarna.solution).passed)
 	for region in range(10, 18):
 		GameState.region = region
 		var main := "r%d_main" % region
 		var trial := "r%d_boss" % region
-		Quests.start(main)
-		var preparation: String = Quests.defs[trial].prerequisites[0]
-		assert_true(Quests.available(preparation))
-		Quests.start(preparation)
-		assert_true(Quests.submit(preparation, Quests.defs[preparation].solution).passed)
-		assert_true(Quests.prerequisites_met(trial))
-		Quests.start(trial)
+		var giver: String = Quests.defs[main].giver
+		var first := Quests.pick_node(giver)
+		assert_eq(first.id, "start", main)
+		Quests.run_actions(first.choices[0].action)
+		assert_eq(Quests.state(main), "active", main)
+		var pending: Array = Quests.defs[main].requires.duplicate()
+		while not pending.is_empty():
+			var available := pending.filter(func(id): return Quests.available(id))
+			assert_false(available.is_empty(), "%s: %s" % [main, pending])
+			if available.is_empty():
+				break
+			for id in available:
+				Quests.start(id)
+				assert_true(Quests.submit(id, Quests.defs[id].solution).passed, id)
+				pending.erase(id)
+		assert_eq(Quests.state(main), "ready", main)
+		var ready := Quests.pick_node(giver)
+		assert_eq(ready.id, "ready", main)
+		Quests.run_actions(str(ready.choices[0].action).get_slice(";open_quest", 0))
+		assert_eq(Quests.state(trial), "active", trial)
 		assert_true(Quests.submit(trial, Quests.defs[trial].solution).passed)
 		assert_true(Quests.check("quest_done:" + trial))
 	assert_true("act2_done" in GameState.flags)
+	assert_true(MasterMode.unlocked())
 
 
 func test_python_main_quests_do_not_require_unported_cpp_exercises() -> void:
@@ -177,3 +189,174 @@ func test_python_iron_chest_opens_after_solving_its_lock() -> void:
 	village.quest_editor.code_panel.set_code("def unlock(a, b):\n    return a * b + 7\n")
 	assert_true(village.quest_editor.turn_in())
 	assert_true(chest.is_open)
+
+func test_all_code_quests_use_python_and_solutions_are_playable() -> void:
+	GameState.new_game("python")
+	for id in Quests.defs:
+		if not Quests.is_code_quest(id):
+			continue
+		var quest: Dictionary = Quests.defs[id]
+		assert_true(quest.get("python", false), id)
+		assert_ne(quest.type, "native", id)
+		if quest.type == "demo":
+			continue
+		if quest.type in ["hack", "program", "fill_blanks", "fix_bug", "modify"]:
+			assert_false(Quests.evaluate_def(quest, quest.starter_code).passed, id)
+
+
+func test_python_lessons_codex_and_board_share_curriculum() -> void:
+	GameState.new_game("python")
+	assert_eq(LearningProgress.region_rows().size(), 17)
+	assert_eq(LearningProgress.region_name(16), "Akademie Pythonu")
+	assert_eq(Codex.visible_entries().size(), Knowledge.concepts.size())
+	assert_false(Codex.has_entry("pointers"))
+	assert_false(LearningProgress.bbcode().contains("C++"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 312
+	for template in Knowledge.templates:
+		var topic: String = template.concepts[0]
+		var lesson := Lessons.lesson(topic)
+		var output := Lessons.run_example(topic, lesson.example.start)
+		assert_true(output.ok, topic)
+		assert_eq(output.text, str(lesson.question.options[lesson.question.correct]), topic)
+		assert_true(Codex.bbcode(topic).contains("def ukazka"))
+		var challenge := Knowledge.instantiate(template, rng)
+		assert_true(challenge.python)
+		assert_true(Quests.evaluate_def(challenge, challenge.solution).passed, topic)
+		assert_false(Quests.evaluate_def(challenge, challenge.starter_code).passed, topic)
+		Lessons.mark_seen(topic)
+	assert_eq(Knowledge.refresh_board(3).size(), 3)
+	assert_true(Knowledge.make_duel(4).python)
+	GameState.new_game("cpp")
+	assert_true(Codex.has_entry("pointers"))
+	assert_false(Knowledge.templates[0].get("python", false))
+
+
+func test_python_master_rounds_are_seeded_and_independent_of_cpp() -> void:
+	var cpp_board := MasterMode.board_path()
+	GameState.new_game("python")
+	assert_ne(MasterMode.board_path(), cpp_board)
+	assert_eq(MasterMode.challenges().size(), 8)
+	for challenge in MasterMode.challenges():
+		for seed_value in [3, 184, 991]:
+			var round_def := MasterMode.make_round(challenge.id, seed_value)
+			assert_false(round_def.has("error"), "%s: %s" % [challenge.id, round_def.get("error", "")])
+			if round_def.has("error"):
+				continue
+			assert_true(round_def.python)
+			assert_eq(round_def.tests.size(), 6)
+			assert_true(Quests.evaluate_def(round_def, round_def.solution).passed, challenge.id)
+			assert_false(Quests.evaluate_def(round_def, round_def.starter_code).passed, challenge.id)
+		var a := MasterMode.make_round(challenge.id, 3)
+		var b := MasterMode.make_round(challenge.id, 184)
+		if a.has("tests") and b.has("tests"):
+			assert_ne(a.tests.slice(2), b.tests.slice(2), challenge.id)
+
+
+func test_python_repairs_and_skip_quiz() -> void:
+	assert_true(Tutorial.check_skip_test([0, 1, 0], "python"))
+	assert_false(Tutorial.check_skip_test([], "python"))
+	Tutorial.skip_prologue(false, "python")
+	assert_eq(GameState.coding_language, "python")
+	assert_true(GameState.grimoire[0].code.begins_with("def cast"))
+	var repairs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/broken_things.json"))
+	var workshop: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/forest_golem.json"))
+	for original in repairs.values() + workshop:
+		var repair := Tutorial.repair_lesson(original)
+		assert_true(repair.python, repair.entry)
+		var q := {"type": "write_function", "python": true, "entry": repair.entry, "tests": repair.tests}
+		assert_true(Quests.evaluate_def(q, repair.solution).passed, repair.entry)
+		assert_false(Quests.evaluate_def(q, repair.template).passed, repair.entry)
+
+
+func test_python_exceptions_do_not_perform_failed_side_effects_or_bypass_limits() -> void:
+	var runtime := Runtime.new()
+	assert_true(runtime.compile("""def program():
+    n = 4
+    try:
+        n += int('x')
+        print('unexpected')
+    except ValueError:
+        print(n)
+    finally:
+        print('done')
+    return n
+
+def bounded():
+    try:
+        while True:
+            pass
+    except ValueError:
+        return 2
+""").ok)
+	var result: Dictionary = runtime.run("program", [])
+	assert_true(result.ok)
+	assert_eq(result.output, "4\ndone\n")
+	assert_eq(result.return_value, 4)
+	assert_eq(runtime.run("bounded", [], {"max_steps": 30}).error_kind, "step_limit")
+
+func test_python_familiar_uses_persistent_state_and_its_own_projectile_origin() -> void:
+	GameState.new_game("python")
+	GameState.set_phase(7)
+	GameState.wand_tier = "mythic"
+	var village = load("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(village)
+	await wait_physics_frames(2)
+	GameState.set_spell(0, "Sova", """def cast(me, world):
+    world.summon()
+
+def update(owl, world, state):
+    state['volani'] = state.get('volani', 0) + 1
+    if state['volani'] == 2:
+        owl.shoot(Element.ARCANE, vec2(1, 0), 5)
+
+def on_finish(state):
+    print(state['volani'])
+""")
+	assert_true(GameState.grimoire[0].ok, str(GameState.grimoire[0].diagnostics))
+	var result: Dictionary = village.player.caster.cast_slot(0)
+	assert_true(result.ok, str(result))
+	var helper: Node3D = village.player.caster._familiar
+	assert_not_null(helper)
+	if helper == null:
+		return
+	helper.set_process(false)
+	var messages: Array[String] = []
+	helper.message.connect(func(line: String, _kind: String): messages.append(line))
+	var mana: float = village.player.mana
+	helper._process(0.25)
+	assert_eq(village.player.mana, mana)
+	helper._process(0.25)
+	assert_eq(village.player.mana, mana - 7.0)
+	var shots: Array = village.root3d.get_children().filter(func(node): return node is Projectile)
+	assert_eq(shots.size(), 1)
+	if shots.size() == 1:
+		assert_eq(shots[0].global_position, helper.global_position)
+	helper._process(14.5)
+	assert_eq(messages, ["60"])
+	assert_null(helper.session)
+
+
+func test_python_game_windows_show_selected_language() -> void:
+	GameState.new_game("python")
+	GameState.set_phase(8)
+	var village = load("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(village)
+	await wait_physics_frames(2)
+	var book := GuideBook.new()
+	add_child_autofree(book)
+	book.open()
+	for i in book._chapters.size():
+		book.show_chapter(i)
+	assert_eq(Loc.pick(book._chapters[0], "title"), "Python")
+	assert_false(JSON.stringify(book._chapters).contains("C++"))
+	book.close()
+	var editor: QuestEditor = village.quest_editor
+	editor.open_quest("r10_q04")
+	editor.code_panel.set_code(Quests.defs.r10_q04.solution)
+	editor._program_input.text = "5\n-2\n1"
+	var result := editor.run_program()
+	assert_true(result.ok)
+	assert_eq(result.output, "4\n")
+	editor.close()
+	assert_true(Quests.node_by_id("dean", "start").cs.contains("Akademii Pythonu"))

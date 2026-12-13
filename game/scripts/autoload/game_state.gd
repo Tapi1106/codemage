@@ -207,6 +207,11 @@ func new_game(code_language := "cpp") -> void:
 	if has_node("/root/Equipment"):
 		get_node("/root/Equipment").reset()
 	ensure_starter_gear()
+	if previous_language != coding_language:
+		if has_node("/root/Knowledge"):
+			get_node("/root/Knowledge").load_curriculum()
+		if has_node("/root/Tutorial"):
+			get_node("/root/Tutorial").load_curriculum(coding_language == "python")
 	if has_node("/root/Quests"):
 		if previous_language != coding_language:
 			get_node("/root/Quests").load_defs(coding_language)
@@ -358,6 +363,8 @@ func load_data(slot: int) -> bool:
 	var previous_language := coding_language
 	coding_language = "python" if d.get("coding_language") == "python" else "cpp"
 	if previous_language != coding_language:
+		Knowledge.load_curriculum()
+		Tutorial.load_curriculum(coding_language == "python")
 		Quests.load_defs(coding_language)
 	reset()
 	language_phase = int(d.phase)

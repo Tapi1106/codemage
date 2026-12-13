@@ -1,0 +1,241 @@
+{
+  "challenges": [
+    {
+      "id": "m_primes",
+      "entry": "prvocisla",
+      "title": {
+        "cs": "Prvočísla v intervalu",
+        "en": "Primes in a range"
+      },
+      "difficulty": 1,
+      "story": {
+        "cs": "Vrať počet prvočísel včetně obou mezí a a b.",
+        "en": "Count primes from a through b, inclusive."
+      },
+      "starter_code": "def prvocisla(a, b):\n    pass\n",
+      "solution": "def prvocisla(a, b):\n    pocet = 0\n    for n in range(max(a, 2), b + 1):\n        i = 2\n        prvni = True\n        while i * i <= n:\n            if n % i == 0:\n                prvni = False\n                break\n            i += 1\n        if prvni:\n            pocet += 1\n    return pocet\n",
+      "samples": [
+        [
+          1,
+          10
+        ],
+        [
+          14,
+          16
+        ]
+      ]
+    },
+    {
+      "id": "m_run",
+      "entry": "usek",
+      "title": {
+        "cs": "Nejdelší rostoucí úsek",
+        "en": "Longest increasing run"
+      },
+      "difficulty": 1,
+      "story": {
+        "cs": "Vrať délku nejdelšího souvislého ostře rostoucího úseku.",
+        "en": "Return the length of the longest strictly increasing contiguous run."
+      },
+      "starter_code": "def usek(cisla):\n    pass\n",
+      "solution": "def usek(cisla):\n    nej = 0\n    delka = 0\n    for i in range(len(cisla)):\n        if i > 0 and cisla[i] > cisla[i - 1]:\n            delka += 1\n        else:\n            delka = 1\n        nej = max(nej, delka)\n    return nej\n",
+      "samples": [
+        [
+          [
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "id": "m_brackets",
+      "entry": "zavorky",
+      "title": {
+        "cs": "Závorky",
+        "en": "Brackets"
+      },
+      "difficulty": 1,
+      "story": {
+        "cs": "Ověř párování a vnoření závorek (), [] a {}. Vstup obsahuje jen závorky.",
+        "en": "Validate pairing and nesting of (), [] and {}. Input only contains brackets."
+      },
+      "starter_code": "def zavorky(text):\n    pass\n",
+      "solution": "def zavorky(text):\n    zasobnik = []\n    pary = {')': '(', ']': '[', '}': '{'}\n    for znak in text:\n        if znak in pary:\n            if not zasobnik or zasobnik.pop() != pary[znak]:\n                return False\n        else:\n            zasobnik.append(znak)\n    return not zasobnik\n",
+      "samples": [
+        [
+          "{([])}"
+        ],
+        [
+          "([)]"
+        ]
+      ]
+    },
+    {
+      "id": "m_pairs",
+      "entry": "dvojice",
+      "title": {
+        "cs": "Dvojice se součtem",
+        "en": "Pairs with a sum"
+      },
+      "difficulty": 2,
+      "story": {
+        "cs": "Spočítej dvojice různých indexů i < j, jejichž hodnoty dávají součet.",
+        "en": "Count distinct pairs of indices i < j whose values sum to the target."
+      },
+      "starter_code": "def dvojice(cisla, soucet):\n    pass\n",
+      "solution": "def dvojice(cisla, soucet):\n    videne = {}\n    pocet = 0\n    for cislo in cisla:\n        pocet += videne.get(soucet - cislo, 0)\n        videne[cislo] = videne.get(cislo, 0) + 1\n    return pocet\n",
+      "samples": [
+        [
+          [
+            2,
+            2,
+            2
+          ],
+          4
+        ],
+        [
+          [
+            -1,
+            2,
+            5
+          ],
+          4
+        ]
+      ]
+    },
+    {
+      "id": "m_islands",
+      "entry": "ostrovy",
+      "title": {
+        "cs": "Ostrovy",
+        "en": "Islands"
+      },
+      "difficulty": 2,
+      "story": {
+        "cs": "Spočítej ostrovy z polí '1' spojených přes hrany. Mapa je neprázdný obdélník.",
+        "en": "Count islands of '1' cells joined by edges. The grid is a nonempty rectangle."
+      },
+      "starter_code": "def ostrovy(mapa):\n    pass\n",
+      "solution": "def ostrovy(mapa):\n    videne = {}\n    pocet = 0\n    sirka = len(mapa[0])\n    for radek in range(len(mapa)):\n        for sloupec in range(sirka):\n            klic = radek * sirka + sloupec\n            if mapa[radek][sloupec] == '1' and klic not in videne:\n                pocet += 1\n                prohledej(mapa, videne, radek, sloupec, sirka)\n    return pocet\n\n\ndef prohledej(mapa, videne, radek, sloupec, sirka):\n    if not (0 <= radek < len(mapa) and 0 <= sloupec < sirka):\n        return\n    klic = radek * sirka + sloupec\n    if klic in videne or mapa[radek][sloupec] != '1':\n        return\n    videne[klic] = True\n    prohledej(mapa, videne, radek + 1, sloupec, sirka)\n    prohledej(mapa, videne, radek - 1, sloupec, sirka)\n    prohledej(mapa, videne, radek, sloupec + 1, sirka)\n    prohledej(mapa, videne, radek, sloupec - 1, sirka)\n",
+      "samples": [
+        [
+          [
+            "100",
+            "001",
+            "011"
+          ]
+        ],
+        [
+          [
+            "11",
+            "11"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "m_maze",
+      "entry": "cesta",
+      "title": {
+        "cs": "Nejkratší cesta bludištěm",
+        "en": "Shortest path through a maze"
+      },
+      "difficulty": 2,
+      "story": {
+        "cs": "Najdi nejkratší cestu po '.' z levého horního do pravého dolního rohu. Povolené jsou čtyři směry. Když cesta chybí, vrať −1.",
+        "en": "Find the shortest path on '.' from top left to bottom right. Use four directions. Return −1 when no path exists."
+      },
+      "starter_code": "def cesta(mapa):\n    pass\n",
+      "solution": "def cesta(mapa):\n    sirka = len(mapa[0])\n    cil = len(mapa) * sirka - 1\n    fronta = [0]\n    vzdalenost = {0: 0}\n    i = 0\n    while i < len(fronta):\n        klic = fronta[i]\n        i += 1\n        if klic == cil:\n            return vzdalenost[klic]\n        radek = klic // sirka\n        sloupec = klic % sirka\n        pridej(mapa, fronta, vzdalenost, radek + 1, sloupec, vzdalenost[klic] + 1)\n        pridej(mapa, fronta, vzdalenost, radek - 1, sloupec, vzdalenost[klic] + 1)\n        pridej(mapa, fronta, vzdalenost, radek, sloupec + 1, vzdalenost[klic] + 1)\n        pridej(mapa, fronta, vzdalenost, radek, sloupec - 1, vzdalenost[klic] + 1)\n    return -1\n\n\ndef pridej(mapa, fronta, vzdalenost, radek, sloupec, delka):\n    sirka = len(mapa[0])\n    if not (0 <= radek < len(mapa) and 0 <= sloupec < sirka):\n        return\n    klic = radek * sirka + sloupec\n    if klic not in vzdalenost and mapa[radek][sloupec] == '.':\n        vzdalenost[klic] = delka\n        fronta.append(klic)\n",
+      "samples": [
+        [
+          [
+            "...",
+            ".#.",
+            "..."
+          ]
+        ],
+        [
+          [
+            ".#",
+            "#."
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "m_knapsack",
+      "entry": "batoh",
+      "title": {
+        "cs": "Batoh dobrodruha",
+        "en": "The adventurer's knapsack"
+      },
+      "difficulty": 3,
+      "story": {
+        "cs": "Vyber každý předmět nejvýš jednou. Vrať nejvyšší hodnotu, která nepřekročí kapacitu.",
+        "en": "Choose each item at most once. Return the greatest value within capacity."
+      },
+      "starter_code": "def batoh(vahy, hodnoty, kapacita):\n    pass\n",
+      "solution": "def batoh(vahy, hodnoty, kapacita):\n    nej = []\n    for m in range(kapacita + 1):\n        nej.append(0)\n    for i in range(len(vahy)):\n        for m in range(kapacita, vahy[i] - 1, -1):\n            nej[m] = max(nej[m], nej[m - vahy[i]] + hodnoty[i])\n    return nej[kapacita]\n",
+      "samples": [
+        [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            7
+          ],
+          3
+        ],
+        [
+          [
+            4
+          ],
+          [
+            9
+          ],
+          2
+        ]
+      ]
+    },
+    {
+      "id": "m_lis",
+      "entry": "podposloupnost",
+      "title": {
+        "cs": "Nejdelší rostoucí podposloupnost",
+        "en": "Longest increasing subsequence"
+      },
+      "difficulty": 3,
+      "story": {
+        "cs": "Vrať délku nejdelší ostře rostoucí podposloupnosti. Hodnoty nemusejí sousedit.",
+        "en": "Return the length of the longest strictly increasing subsequence. Values need not be adjacent."
+      },
+      "starter_code": "def podposloupnost(cisla):\n    pass\n",
+      "solution": "def podposloupnost(cisla):\n    delky = []\n    nej = 0\n    for i in range(len(cisla)):\n        delka = 1\n        for j in range(i):\n            if cisla[j] < cisla[i]:\n                delka = max(delka, delky[j] + 1)\n        delky.append(delka)\n        nej = max(nej, delka)\n    return nej\n",
+      "samples": [
+        [
+          [
+            3,
+            1,
+            7,
+            2,
+            9
+          ]
+        ],
+        [
+          []
+        ]
+      ]
+    }
+  ],
+  "hidden_tests": 4
+}

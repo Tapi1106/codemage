@@ -119,7 +119,7 @@ func refresh() -> void:
 			b.pressed.connect(show_spell.bind(str(n)))
 			_list.add_child(b)
 	else:
-		for e in Codex.entries:
+		for e in Codex.visible_entries():
 			if not e.id in GameState.codex:
 				continue
 			var b := Button.new()

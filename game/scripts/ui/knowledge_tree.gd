@@ -119,8 +119,8 @@ func _on_open() -> void:
 func refresh() -> void:
 	view.rebuild()
 	var n := Knowledge.counts()
-	_summary.text = "Zvládnuto %d · seznámen %d · neznámých %d z %d pojmů   ·   titul „Arcimág C++“: %s" % [
-		n.mastered, n.familiar, n.unknown, Knowledge.concepts.size(), "ZÍSKÁN" if Knowledge.archmage() else "celý strom zvládnutý"]
+	_summary.text = "Zvládnuto %d · seznámen %d · neznámých %d z %d pojmů   ·   titul „Arcimág %s“: %s" % [
+		n.mastered, n.familiar, n.unknown, Knowledge.concepts.size(), GameState.coding_language_label(GameState.coding_language), "ZÍSKÁN" if Knowledge.archmage() else "celý strom zvládnutý"]
 	if progress_view.visible:
 		_show_region(_selected_region)
 	_detail.text = "[color=#c2b89a]Klikni na uzel. Zvládnutý pojem = aspoň %d úlohy s ním bez nápovědy 3. úrovně. Nástěnka ve vesnici nabízí opakování.[/color]" % Knowledge.mastery_quests

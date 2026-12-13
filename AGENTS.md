@@ -4,14 +4,14 @@ Tento soubor čte každý agent, který na projektu pokračuje. `CLAUDE.md` na n
 
 ## Co je projekt
 
-**CodeMage** – 2.5D pixel-art RPG v Godotu 4.7.2, ve kterém se hráč učí **C++ od úplných základů až po praktické ovládání**.
-Kouzla, vybavení a hackování kouzel bossů jsou funkce, které hráč píše v herním editoru. Vedle C++ hra nabízí zkušební Pythonový průchod (D-185).
+**CodeMage** – 2.5D pixel-art RPG v Godotu 4.7.2, ve kterém si hráč vybere výukový režim **C++ nebo Python**.
+Kouzla, vybavení a hackování kouzel bossů jsou funkce, které hráč píše v herním editoru. Kampaň, výuka a výzvy se vybírají podle jazyka uložené hry (D-185 a D-186).
 - `cpplite/` – vlastní bezpečný interpret podmnožiny C++ (C++17, CMake, doctest). Musí být **věrný skutečnému C++**;
   každá záměrná odchylka patří do Kodexu („Co je herní a co skutečné C++“) a do `docs/Decisions.md`.
 - `gdextension/` – most do Godotu (`CppLiteRuntime`, godot-cpp 10.0.0 jako submodul).
 - `game/` – Godot projekt (GDScript, testy GUT v `game/tests/`).
 - `tools/` – generátory assetů (`tools/art`), dat (`tools/data`), map (`tools/maps`), skripty (stažení GDExtension z CI, sync do Obsidianu).
-- 1. dějství = herní interpret, 2. dějství (plán M10–M12) = skutečný kompilátor hráče.
+- C++ používá herní interpret v prvním dějství a kompilátor ve druhém. Python používá omezený interpret s vlastním obsahem v obou dějstvích. Generátory Pythonových variant jsou v tools/data/python_*.py.
 
 Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
 

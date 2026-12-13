@@ -614,7 +614,7 @@ Všechny assety vytváří Claude Code sám, **kódem**, ne ručním kreslením:
 
 - Distribuce obou dějství pro veřejný playtest zahrnuje grafické instalátory a aktualizace při spuštění (D-103).
 
-## Výukový režim Python (D-185)
+## Výukové režimy C++ a Python (D-185, D-186)
 
 - Jedna hra se společnými mapami a dvěma výukovými režimy. Jazyk zvolí hráč při nové hře a uloží se do pozice.
-- Zkušební režim pokrývá prolog, hlavní postup, herní kouzla a kódové úlohy v terénu. Další etapa pokryje zbývající vedlejší výuku, Kodex a Režim Mistra.
+- Python pokrývá obě dějství, vedlejší výuku včetně terénu, Kodex, strom znalostí a Režim Mistra. Programy používají herní interpret Pythonu, konzoli a vlastní sadu testů.

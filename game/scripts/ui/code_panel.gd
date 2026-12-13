@@ -591,7 +591,7 @@ func tooltip_at(line: int, col: int) -> String:
 			return str(d.message) + ("\nJak opravit: " + str(d.hint) if str(d.hint) != "" else "")
 	if line < 0 or line >= editor.get_line_count():
 		return ""
-	return EditorHelp.tooltip(editor.get_line(line), col)
+	return EditorHelp.tooltip(editor.get_line(line), col, python_mode)
 
 
 func show_tip_at(line: int, col: int) -> String:
@@ -764,9 +764,9 @@ func explain_line(line: int) -> String:
 		t = runtime.explain_line(line + 1)
 	if t == "":
 		var src := editor.get_line(line).strip_edges()
-		if src == "{" or src == "}" or src == "};":
+		if not python_mode and src in ["{", "}", "};"]:
 			t = "Složená závorka ohraničuje blok – příkazy, které patří k sobě (tělo funkce, if, cyklu)."
-		elif src.begins_with("//"):
+		elif src.begins_with("#" if python_mode else "//"):
 			t = "Komentář – poznámka pro lidi, počítač ho přeskočí."
 		elif src == "":
 			t = "Prázdný řádek – nic nedělá, jen dělá kód přehlednější."
@@ -895,7 +895,7 @@ func _create_highlighter() -> SyntaxHighlighter:
 		return CppHighlighter.new()
 	var highlighter := CodeHighlighter.new()
 	highlighter.number_color = Color("#ffc990")
-	for keyword in ["def", "return", "pass", "if", "elif", "else", "for", "in", "while", "and", "or", "not", "is", "None", "True", "False", "break", "continue"]:
+	for keyword in ["def", "return", "pass", "if", "elif", "else", "for", "in", "while", "and", "or", "not", "is", "None", "True", "False", "break", "continue", "try", "except", "finally", "raise", "assert"]:
 		highlighter.add_keyword_color(keyword, Color("#91c8ff"))
 	highlighter.add_color_region("#", "", Color("#9bab92"), true)
 	highlighter.add_color_region("\"", "\"", Color("#bedd91"))

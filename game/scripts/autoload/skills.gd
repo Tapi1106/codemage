@@ -18,6 +18,10 @@ var element_ids: Array = []       ## pořadí = enum Element
 var _reactions: Dictionary = {}   ## "a|b" (seřazené) → reakce
 
 
+static func element_code(enum_name: String) -> String:
+	return "Element." + enum_name.to_upper() if GameState.coding_language == "python" else "Element::" + enum_name
+
+
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	for n in data.nodes:
@@ -166,7 +170,7 @@ func grant_scroll(kind: String) -> String:
 			var id: String = locked[0]
 			unlock_element(id)
 			var name := element_name(element_index(id))
-			return ("Svitek elementu: %s! Teď umíš Element::%s." if cs else "Element scroll: %s! You now know Element::%s.") % [name, str(element_info(element_index(id)).enum)]
+			return ("Svitek elementu: %s! Teď umíš %s." if cs else "Element scroll: %s! You now know %s.") % [name, element_code(str(element_info(element_index(id)).enum))]
 	if kind == "wisdom":
 		GameState.bonus_skill_points += 1
 		changed.emit()

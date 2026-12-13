@@ -101,7 +101,7 @@ func refresh() -> void:
 		var known := Skills.knows_element(i)
 		var chip := Label.new()
 		chip.text = ("★ " if known else "") + Skills.txt(e.name)
-		chip.tooltip_text = "Element::%s – %s" % [e.enum, Skills.txt(e.effect)]
+		chip.tooltip_text = "%s – %s" % [Skills.element_code(e.enum), Skills.txt(e.effect)]
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		chip.add_theme_color_override("font_color", Color(str(e.color)) if known else Color(0.45, 0.42, 0.5))
 		chip.add_theme_font_size_override("font_size", 22)
@@ -141,7 +141,7 @@ func select(id: String) -> void:
 		lines.append(("Vyžaduje: " if cs else "Requires: ") + ", ".join(n.requires.map(func(r): return Skills.txt(Skills.by_id[r].name))))
 	if n.branch == "gate":
 		var e := Skills.element_info(Skills.element_index(str(n.params.element)))
-		lines.append("[color=%s]Element::%s – %s[/color]" % [e.color, e.enum, Skills.txt(e.effect)])
+		lines.append("[color=%s]%s – %s[/color]" % [e.color, Skills.element_code(e.enum), Skills.txt(e.effect)])
 	var learned: bool = Skills.has(id) or (n.branch == "gate" and str(n.params.element) in GameState.known_elements)
 	if learned:
 		lines.append("[color=#a0dc8b][b]%s[/b][/color]" % ("Koupeno – už to funguje." if cs else "Bought – it already works."))
