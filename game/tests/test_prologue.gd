@@ -274,6 +274,11 @@ func test_save_and_resume_mid_prologue() -> void:
 
 
 func test_wrapped_shortcuts_fit_above_ada_scroll() -> void:
+	# Bez okna (--headless, např. na Windows) má kořenový viewport jen 64×64 px a rozložení HUDu nedává smysl.
+	var root := get_tree().root
+	var previous_size := root.size
+	if root.size.x < 640:
+		root.size = Vector2i(1280, 720)
 	await _start_prologue()
 	var hint: Label = game.hud.shortcut_hint()
 	var tab: Button = Tutorial.panel._scroll_tab
@@ -285,6 +290,7 @@ func test_wrapped_shortcuts_fit_above_ada_scroll() -> void:
 	assert_gt(hint.get_line_count(), 1)
 	assert_ne(tab.position.y, original_top)
 	assert_gte(tab.get_global_rect().position.y - hint.get_global_rect().end.y, 12.0)
+	root.size = previous_size
 
 
 func test_q_casts_at_power_step_and_only_tab_opens_grimoire() -> void:

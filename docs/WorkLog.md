@@ -8,6 +8,7 @@
     - Test odměny z truhly při pauze čekal pevných 0,4 s. Při softwarovém vykreslování trvá jeden snímek přes 0,3 s, takže tween nestihl udělat krok. Test teď měří po snímcích s limitem reálného času. Chování hry se nemění.
   - Směrovka brány používala znak ◆, který výchozí font nemá (zobrazil by se čtvereček). Nahrazen znakem ».
   - Na Windows selhalo 7 testů (kamera, pohled z první osoby, prolog, zkratky HUDu). Příčina: testy načítaly hráčovo `user://settings.json` (pohled z první osoby, FOV 95) a některé testy ho dokonce přepisovaly. `Settings` teď pod GUTem čte i ukládá jen `user://settings_gut.json`, který se při startu testů smaže. Ověřeno na Linuxu se záměrně nastaveným „nepřátelským“ settings.json: všechny dotčené skripty prošly a hráčův soubor zůstal beze změny.
+  - Test `test_wrapped_shortcuts_fit_above_ada_scroll` selhával při spuštění bez okna (`--headless`, tak běží GUT na Windows): kořenový viewport má jen 64×64 px. Test si teď na dobu běhu nastaví 1280×720.
   - Snímky Soudu, Bažiny, Skladů, Kovárny, Hor a Vesnice při 1280×720: cíl už nepřekrývá název oblasti a text se zalomí na dva řádky.
 
 ## 2026-11-29
