@@ -44,6 +44,7 @@ var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
 const RegionBackdrop = preload("res://scripts/world/region_backdrop.gd")
+const RegionAdventure = preload("res://scripts/world/region_adventure.gd")
 const SideEncounter = preload("res://scripts/world/side_encounter.gd")
 const FieldSite = preload("res://scripts/world/field_site.gd")
 const BrokenThing = preload("res://scripts/world/broken_thing.gd")
@@ -52,6 +53,7 @@ const WispTrail = preload("res://scripts/world/wisp_trail.gd")
 var _wisp_points: Dictionary = {}
 const HuntTrail = preload("res://scripts/world/hunt_trail.gd")
 var hunt_trail: Node3D
+var region_adventure: Node3D
 const ExplorationSeal = preload("res://scripts/world/exploration_seal.gd")
 
 var death_screen: GameWindow
@@ -153,6 +155,12 @@ func _ready() -> void:
 		_place_field_quests()
 	_place_entrance_landmark()
 	_place_side_encounters(village_before_trial)
+	var adventure_key := map_path.get_file().get_basename()
+	if adventure_key in RegionAdventure.DATA:
+		region_adventure = RegionAdventure.new()
+		region_adventure.game = self
+		region_adventure.region_key = adventure_key
+		root3d.add_child(region_adventure)
 	if map_path.get_file() == "forest.txt":
 		_light_forest_route()
 	for n in world.npcs:
@@ -597,6 +605,8 @@ func field_path_changed(cell: Vector2i) -> void:
 
 
 func _refresh_quest_map(id := "", state := "") -> void:
+	if not is_instance_valid(_quest_navigation):
+		return
 	_quest_navigation.invalidate(id, state)
 	_minimap.refresh()
 	region_map.refresh_map()
@@ -610,9 +620,9 @@ func _refresh_hud_windows() -> void:
 	_first_person_hands.visible = camera.first_person and clear_view and not player.is_dead
 	_refresh_cursor()
 	if is_instance_valid(_minimap):
-		_minimap.visible = clear_view and (not is_instance_valid(boss) or not boss.is_alive())
+		_minimap.visible = clear_view and not player.has_meta("adventure_save_position") and (not is_instance_valid(boss) or not boss.is_alive())
 	if is_instance_valid(_quest_scrolls):
-		_quest_scrolls.visible = clear_view and (not is_instance_valid(boss) or not boss.is_alive())
+		_quest_scrolls.visible = clear_view and not player.has_meta("adventure_save_position") and (not is_instance_valid(boss) or not boss.is_alive())
 	if is_instance_valid(Tutorial.panel) and Tutorial.game == self:
 		Tutorial.panel.set_scroll_available(clear_view)
 

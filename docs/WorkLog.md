@@ -1,6 +1,9 @@
 # WorkLog
 
 ## 2026-12-13
+- D-198: pět dobrodružství se stopami v terénu, čtyři souboje s odlišnými útoky, tři programátorské opravy a lesní volba s trvalým výsledkem.
+
+## 2026-12-13
 - D-197: porovnání kouzel přes F5, krokování posledního seslání, receptář v uložené pozici, doprovod a zvukové tajemství.
 
 ## 2026-12-13

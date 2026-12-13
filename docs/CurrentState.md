@@ -1,5 +1,9 @@
 # CurrentState
 
+## Pět regionálních dobrodružství (D-198)
+
+Les, Hory, Bažina, Sklady a Soud mají po třech stopách a vlastním zakončení. Žlutou značku lze na mapě zapnout i vypnout. Sledovaná trasa se posouvá za další stopou. Hory, Bažina a Sklady používají stávající editor úloh v C++ i Pythonu. Bludičkář, Kamenný obr a Bednožrout bojují v terénu. Písař bez tváře má samostatnou síň s číslovanými pečetěmi a návratem před portál. Lesní volba určuje zkratku a obyvatele u jejího druhého konce. Hotové zkratky jsou obousměrné a odměnu lze vyzvednout jednou za uloženou pozici.
+
 ## Střelnice, záznam seslání a vedlejší zakázky (D-197)
 
 F5 v grimoáru porovnává koncept s uloženým kouzlem na střelnici s volitelným druhým terčem. Přehrání seslání krokuje poslední skutečný běh nezměněného kódu a ukazuje zaznamenané výsledky přímých střel. Receptář uchovává pojmenované verze v uložené pozici. Po Strážci čeká u vesnice doprovod kupců. Ostře slyšitelná stopa ve Skladech vede k jednorázové odměně.

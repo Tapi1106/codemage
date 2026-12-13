@@ -54,6 +54,10 @@ func routes() -> Array[Dictionary]:
 		var clue: Dictionary = _scene.hunt_trail.route()
 		if not clue.is_empty():
 			_add_route(start, clue.position, "silver_wolf", clue.title, clue.detail)
+	if is_instance_valid(_scene.region_adventure):
+		var adventure: Dictionary = _scene.region_adventure.route()
+		if not adventure.is_empty():
+			_add_route(start, adventure.position, adventure.id, adventure.title, adventure.detail, true)
 	# Připravené odevzdání a jednotlivé úkoly mají přednost před souhrnným hlavním úkolem.
 	for group in [0, 1, 2]:
 		for id in Quests.order:

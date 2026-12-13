@@ -392,16 +392,16 @@ var _banner_tween: Tween
 
 
 ## Velký nápis uprostřed obrazovky (např. „Kouzlo rozbito!“), na pár sekund.
-func show_banner(text: String, color := UiTheme.ACCENT, seconds := 2.5) -> void:
+func show_banner(text: String, color := UiTheme.ACCENT, seconds := 2.5, font_size := 66) -> void:
 	if _banner == null:
 		_banner = Label.new()
 		_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_banner.add_theme_font_size_override("font_size", 66)
 		_banner.add_theme_color_override("font_outline_color", Color("#1a0f0a"))
 		_banner.add_theme_constant_override("outline_size", 14)
 		place(_banner, Control.PRESET_CENTER_TOP, Vector2(-700, 118), Vector2(1400, 80))
 		add_child(_banner)
 	_banner.text = text
+	_banner.add_theme_font_size_override("font_size", font_size)
 	_banner.add_theme_color_override("font_color", color)
 	_banner.modulate.a = 1.0
 	_banner.scale = Vector2.ONE

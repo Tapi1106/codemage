@@ -264,7 +264,8 @@ func snapshot() -> Dictionary:
 		"time": Time.get_datetime_string_from_system(),
 	}
 	if player:
-		data["player"] = {"x": player.global_position.x, "z": player.global_position.z, "hp": player.hp, "mana": player.mana}
+		var position: Vector3 = player.get_meta("adventure_save_position", player.global_position)
+		data["player"] = {"x": position.x, "z": position.z, "hp": player.hp, "mana": player.mana}
 	return data
 
 

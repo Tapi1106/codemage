@@ -1230,3 +1230,7 @@ Natočení brány se odvozuje z okolních buněk mapy: když zeď vede sever–j
 ## D-197 – Střelnice a dobrovolný terénní obsah
 
 Test v grimoáru používá suchý běh s jedním nebo dvěma terči. Běh v boji zaznamená nejvýše 200 kroků a uchová poslední záznam v instanci sesilatele. Vlastní receptář ukládá nejvýše 40 pojmenovaných verzí v konkrétní pozici C++ či Python a při načtení receptu připraví koncept. Vesnický doprovod používá existující posádku a účinky kouzel. Stopa ve Skladech je dostupná při běžné návštěvě, protože oblast nemá střídání dne a noci.
+
+## D-198 – Samostatná dobrodružství v pěti regionech
+
+Stopy a závěrečné místo se vybírají deterministicky v dosažitelné části regionu při stavbě scény. Základní mapy a kampaň zůstávají sdílené s oběma výukovými jazyky. Uložené příznaky sledují stopy, vyřešení opravy a volbu lesní cesty. Pomocné zkratky propojují dva značené průchody v témže regionu. Izolovaná soudní síň má nouzový odchod a ukládá souřadnice místa před portálem. Přerušený souboj lze začít znovu u místa střetu. Odměna se přidá přímo do inventáře spolu se zlatem a XP.
