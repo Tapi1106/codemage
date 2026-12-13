@@ -142,3 +142,34 @@ func test_title_shows_name_and_epithet() -> void:
 	intro.advance(BossIntro.ROAR + 0.5)
 	assert_gt(intro._title.modulate.a, 0.9, "titulek se ukáže po řevu")
 	intro.finish()
+
+
+func test_flyover_is_smooth_without_jumps_in_every_arena() -> void:
+	# D-192: kamera nesmí „kousnout a poskočit“ – zrychlení (druhá diference polohy) i změna FOV jsou malé
+	for arena in ARENAS:
+		GameState.reset()
+		await _arena(arena)
+		var intro := _intro()
+		intro.shake_scale = 0.0
+		var dt := 1.0 / 60.0
+		var pos: Array[Vector3] = []
+		var look: Array[Vector3] = []
+		var fovs: Array[float] = []
+		while intro.t < BossIntro.BLEND - dt:
+			intro.advance(dt)
+			pos.append(intro.cam.global_position)
+			look.append(-intro.cam.global_basis.z)
+			fovs.append(intro.cam.fov)
+		var worst_acc := 0.0
+		var worst_turn := 0.0
+		var worst_fov := 0.0
+		for i in range(1, pos.size() - 1):
+			worst_acc = maxf(worst_acc, (pos[i + 1] - 2.0 * pos[i] + pos[i - 1]).length())
+			worst_turn = maxf(worst_turn, rad_to_deg(look[i].angle_to(look[i + 1])))
+			worst_fov = maxf(worst_fov, absf(fovs[i + 1] - fovs[i]))
+		assert_lt(worst_acc, 0.01, arena + ": bez skoku v dráze kamery")
+		assert_lt(worst_turn, 1.5, arena + ": bez trhnutí ve směru pohledu")
+		assert_lt(worst_fov, 0.3, arena + ": zorný úhel se mění plynule")
+		intro.finish()
+		game.queue_free()
+		await wait_process_frames(2)

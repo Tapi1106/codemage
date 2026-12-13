@@ -47,6 +47,7 @@ var boss: Boss
 var player: Node3D
 var cam: Camera3D
 var short := false
+var shake_scale := 1.0        ## síla otřesů kamery (test plynulosti je vypíná)
 var t := 0.0
 var done := false
 var style := "rise"
@@ -129,8 +130,19 @@ func _ready() -> void:
 	var box := boss.sprite.get_aabb()
 	_height = clampf(box.size.y * absf(_sprite_scale.y), 1.6, 8.0)
 	_apply_entrance(0.0)
+	_prewarm()
 	_build_overlay()
 	_place_camera()
+
+
+## Efekty se poprvé vytvoří hluboko pod mapou, aby se jejich shadery zkompilovaly hned na začátku
+## (pod najíždějícími pruhy), a ne uprostřed průletu, kde by obraz „kousl“.
+func _prewarm() -> void:
+	var hidden := boss.global_position + Vector3.DOWN * 60.0
+	_disc(hidden, Color(0, 0, 0, 0.5), 0.1, 0.1, 0.1, 0.0)
+	_ring(hidden, Color(1, 1, 1, 0.5), 0.2, 0.2)
+	Fx.burst(game.root3d, hidden, _element, 2)
+	DustPuff.spawn(game.root3d, hidden, "dirt", true)
 
 
 func _build_overlay() -> void:
@@ -192,7 +204,8 @@ func skip() -> void:
 
 
 func _process(delta: float) -> void:
-	advance(delta)
+	# zásek snímku (např. první kompilace shaderu) cinematic jen zpomalí – kamera nepřeskočí dál
+	advance(minf(delta, 1.0 / 30.0))
 
 
 ## Posun časové osy (volá i test).
@@ -441,49 +454,117 @@ func _apply_entrance(e: float) -> void:
 
 ## Kamera cinematicu v čase t (mimo přechod): jeden plynulý pohyb – průlet obloukem kolem bosse,
 ## který bez střihu přejde v nízký záběr zblízka a pomalé najetí.
-func _place_camera() -> void:
+## D-192: dráha se předpočítá (vzorky po 1/30 s) a vyhladí, takže omezení arénou ani změna zorného
+## úhlu nedělají skoky; mezi vzorky se interpoluje Catmull-Romem.
+const PATH_STEP := 1.0 / 30.0
+const PATH_SMOOTH := 0.35        ## poloměr vyhlazení (s)
+var _path_pos: PackedVector3Array = []
+var _path_look: PackedVector3Array = []
+var _path_fov: PackedFloat32Array = []
+
+
+func _raw_camera(time: float) -> Array:
 	var center := boss.global_position
 	var side := _arena_dir.cross(Vector3.UP).normalized()
 	var far := 1.35 * _height + 2.4
-	if _close_angle == INF:
-		_close_angle = _pick_close_angle(center, side, far)
 	var angle: float
 	var dist: float
 	var height: float
 	var look_y: float
-	if t < FLY_END:
-		var u := smoother(t / FLY_END)
+	if time < FLY_END:
+		var u := smoother(time / FLY_END)
 		angle = lerpf(_close_angle - 1.9, _close_angle, u)
 		dist = lerpf(17.0, far, pow(u, 0.85))
 		height = lerpf(11.5, 1.7, pow(u, 1.25))
 		look_y = lerpf(0.5, 0.35, u)
 	else:
 		# kamera se dívá na zem (prasklinu, stín), pak sleduje, jak se boss zvedá, a pomalu najíždí
-		var k := smoother((t - FLY_END) / (BLEND - FLY_END))
-		var reveal := smoother((t - ENTRANCE) / (RISE_TIME if style in ["rise", "rise_water"] else 1.2))
+		var k := smoother((time - FLY_END) / (BLEND - FLY_END))
+		var reveal := smoother((time - ENTRANCE) / (RISE_TIME if style in ["rise", "rise_water"] else 1.2))
 		angle = _close_angle + 0.12 * k
 		dist = lerpf(far, far * 0.82, k)
 		height = lerpf(1.7, 1.1, reveal)
 		look_y = lerpf(0.35, _height * 0.56, reveal)
 	var dir := (_arena_dir * cos(angle) + side * sin(angle)).normalized()
-	if height < 7.0:
-		dist = minf(dist, _fit(center, dir, dist))
-	cam.global_position = center + dir * dist + Vector3.UP * height
+	# spojité omezení arénou: vysoko nad zdmi smí kamera dál, s klesající výškou se plynule přitahuje
+	var allowed := _fit(center, dir, dist) + maxf(0.0, height - 3.0) * 2.5
+	dist = minf(dist, allowed)
 	var need := rad_to_deg(2.0 * atan(1.3 * _height * 0.5 / maxf(dist, 0.5)))
-	var base_fov := lerpf(58.0, 50.0, smoother(t / FLY_END)) if t < FLY_END else lerpf(50.0, 46.0, smoother((t - FLY_END) / (BLEND - FLY_END)))
-	cam.fov = clampf(maxf(base_fov, need if t >= FLY_END - 0.8 else 0.0), 40.0, 78.0)
-	# otřesy plynulým šumem (ne náhodným škubáním)
+	var base_fov := lerpf(58.0, 50.0, smoother(time / FLY_END)) if time < FLY_END \
+		else lerpf(50.0, 46.0, smoother((time - FLY_END) / (BLEND - FLY_END)))
+	var w := smoother((time - (FLY_END - 1.5)) / 1.5)
+	var fov := clampf(maxf(base_fov, lerpf(base_fov, need, w)), 40.0, 78.0)
+	return [center + dir * dist + Vector3.UP * height, center + Vector3.UP * look_y, fov]
+
+
+func _build_path() -> void:
+	var center := boss.global_position
+	var side := _arena_dir.cross(Vector3.UP).normalized()
+	_close_angle = _pick_close_angle(center, side, 1.35 * _height + 2.4)
+	var n := int(ceil(BLEND / PATH_STEP)) + 1
+	var pos := PackedVector3Array()
+	var look := PackedVector3Array()
+	var fov := PackedFloat32Array()
+	for i in n:
+		var r := _raw_camera(i * PATH_STEP)
+		pos.append(r[0])
+		look.append(r[1])
+		fov.append(r[2])
+	# Gaussovo vyhlazení (konce drží na místě)
+	var radius := int(PATH_SMOOTH / PATH_STEP)
+	var weights: Array[float] = []
+	for k in range(-radius, radius + 1):
+		weights.append(exp(-pow(float(k) / (radius * 0.5), 2.0)))
+	_path_pos.resize(n)
+	_path_look.resize(n)
+	_path_fov.resize(n)
+	for i in n:
+		var sp := Vector3.ZERO
+		var sl := Vector3.ZERO
+		var sf := 0.0
+		var sw := 0.0
+		for k in range(-radius, radius + 1):
+			var j := clampi(i + k, 0, n - 1)
+			var wk: float = weights[k + radius]
+			sp += pos[j] * wk
+			sl += look[j] * wk
+			sf += fov[j] * wk
+			sw += wk
+		_path_pos[i] = sp / sw
+		_path_look[i] = sl / sw
+		_path_fov[i] = sf / sw
+
+
+func _sample(arr, time: float):
+	var f := clampf(time / PATH_STEP, 0.0, float(arr.size() - 1))
+	var i := int(f)
+	var x := f - i
+	var p0 = arr[maxi(i - 1, 0)]
+	var p1 = arr[i]
+	var p2 = arr[mini(i + 1, arr.size() - 1)]
+	var p3 = arr[mini(i + 2, arr.size() - 1)]
+	# Catmull-Rom
+	return 0.5 * ((2.0 * p1) + (-p0 + p2) * x + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * x * x
+		+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * x * x * x)
+
+
+func _place_camera() -> void:
+	if _path_pos.is_empty():
+		_build_path()
+	var at: Vector3 = _sample(_path_pos, t)
+	var look: Vector3 = _sample(_path_look, t)
+	cam.fov = _sample(_path_fov, t)
+	# otřesy plynulým šumem (ne náhodným škubáním), s měkkým náběhem i doběhem
 	var quake := 0.0
-	if style in ["rise", "rise_water"] and t > ENTRANCE - 1.2 and t < ENTRANCE + RISE_TIME:
-		quake = 0.045
-	if style == "leap" and t > ENTRANCE + 0.45 and t < ENTRANCE + 1.0:
-		quake = 0.14 * (1.0 - (t - ENTRANCE - 0.45) / 0.55)
-	if t > ROAR and t < ROAR + 0.9:
-		quake = maxf(quake, 0.08 * (1.0 - (t - ROAR) / 0.9))
-	var shake := Vector3(sin(t * 23.0) + sin(t * 37.0) * 0.5, sin(t * 29.0) * 0.7, sin(t * 19.0)) * quake
-	cam.look_at_from_position(cam.global_position + shake, center + Vector3.UP * look_y + shake * 0.5, Vector3.UP)
-	if t >= FLY_END - 0.3:
-		_hide_player(true)
+	if style in ["rise", "rise_water"]:
+		quake = 0.045 * smoother((t - (ENTRANCE - 1.2)) / 0.4) * (1.0 - smoother((t - (ENTRANCE + RISE_TIME - 0.4)) / 0.4))
+	if style == "leap":
+		quake = 0.14 * smoother((t - ENTRANCE - 0.45) / 0.05) * (1.0 - smoother((t - ENTRANCE - 0.45) / 0.55))
+	quake = maxf(quake, 0.08 * smoother((t - ROAR) / 0.05) * (1.0 - smoother((t - ROAR) / 0.9)))
+	var shake := Vector3(sin(t * 23.0) + sin(t * 37.0) * 0.5, sin(t * 29.0) * 0.7, sin(t * 19.0)) * quake * shake_scale
+	cam.look_at_from_position(at + shake, look + shake * 0.5, Vector3.UP)
+	# hráče skryjeme jen tehdy, když by stál kameře přímo před objektivem
+	_hide_player(t >= FLY_END - 1.0 and at.distance_to(player.global_position + Vector3.UP) < 4.0)
 
 
 ## Vybere úhel blízkého záběru: bez překážky mezi kamerou a bossem a s co největším odstupem.

@@ -1,6 +1,15 @@
 # WorkLog
 
 ## 2026-12-13
+- D-192 (Claude): v průletu kamera „kousla a poskočila“.
+  - **Příčina:** pod výškou 7 m se naráz zapnulo omezení arénou a kamera skočila o 4–5 m blíž. K tomu se 0,8 s před koncem průletu naráz změnil zorný úhel.
+  - **Oprava:**
+    - Dráha se předpočítá po 1/30 s se spojitým omezením, vyhladí Gaussovým filtrem a přehrává Catmull-Romem.
+    - Otřesy mají měkký náběh.
+    - Hráč se skryje, jen když stojí těsně před kamerou.
+    - Krok času je omezený na 1/30 s, takže zásek snímku cinematic jen zpomalí.
+    - Efekty se předkompilují na začátku.
+  - **Test:** `test_flyover_is_smooth_without_jumps_in_every_arena` hlídá zrychlení, otočení i FOV u všech 9 arén. Stará verze mu neprošla (skok 4,4–5,0 m).
 - D-191 (Claude), úpravy cinematicu podle Daniela (průlet byl „trhaný a rychlý“, vlk zněl „jak motorová pila“):
   - **Průlet:** jeden plynulý pohyb 4,8 s (dřív 3 s a pak střih) po oblouku kolem bosse. Bez střihu přejde do blízkého záběru, kamera se dívá na zem a pak sleduje, jak se boss zvedá. Otřesy jsou plynulý šum místo náhodného škubání. Celý úvod trvá ~10,8 s.
   - **Nové příchody:**
