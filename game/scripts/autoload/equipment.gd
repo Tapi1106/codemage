@@ -202,6 +202,16 @@ func on_precise_hit(player: Node3D) -> void:
 	fire_event(RingEvent.PRECISE_HIT, player)
 
 
+func has_relic(key: String) -> bool:
+	return equipped.values().any(func(item): return item != null and item.relic == key)
+
+
+func on_spell_reflected(player: Player) -> void:
+	if not player.is_dead and has_relic("scribe_seal"):
+		player.mana = minf(player.max_mana, player.mana + 6.0)
+		player.stats_changed.emit()
+
+
 func on_dash(player: Node3D) -> void:
 	call_hook("boots", [Entities.id_of(player)], player)
 	fire_event(RingEvent.DASH, player)

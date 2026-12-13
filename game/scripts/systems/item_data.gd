@@ -20,6 +20,7 @@ const PYTHON_HOOKS := {
 @export var tier := "common"
 @export var origin_region := 0
 @export var style_index := 0
+@export var relic := ""
 @export var display_name := ""
 @export var code := ""
 
@@ -53,6 +54,26 @@ static func create(p_slot: String, p_tier: String, with_sample := true, p_origin
 	it.code = it.sample_code() if with_sample else ""
 	it.compile()
 	return it
+
+
+func relic_hint() -> String:
+	match relic:
+		"wisp_lantern":
+			return "F7 rozsvítí lucernu a odhalí fosforeskující stopy." if Loc.language == "cs" else "F7 lights the lantern and reveals phosphorescent traces."
+		"scribe_seal":
+			return "Při odrazu kouzla do bosse vrátí 6 many." if Loc.language == "cs" else "Restores 6 mana when a reflected spell hits the boss."
+	return ""
+
+
+static func make_relic(key: String) -> ItemData:
+	var lantern := key == "wisp_lantern"
+	var item := create("wand" if lantern else "ring", "rare", false, GameState.region, WandStyle.WOODLAND if lantern else 0)
+	item.relic = key
+	if lantern:
+		item.display_name = "Lucerna Bludičkáře" if Loc.language == "cs" else "Wisp Lantern"
+	else:
+		item.display_name = "Pečetní prsten Písaře" if Loc.language == "cs" else "Scribe's Seal Ring"
+	return item
 
 
 func wand_trait() -> String:
@@ -139,7 +160,7 @@ func compile() -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"id": id, "slot": slot, "tier": tier, "name": display_name, "code": code, "origin_region": origin_region, "style_index": style_index}
+	return {"id": id, "slot": slot, "tier": tier, "name": display_name, "code": code, "origin_region": origin_region, "style_index": style_index, "relic": relic}
 
 
 static func from_dict(d: Dictionary) -> ItemData:
@@ -150,6 +171,7 @@ static func from_dict(d: Dictionary) -> ItemData:
 	it.origin_region = int(d.get("origin_region", 0))
 	it.style_index = clampi(int(d.get("style_index", 0)), 0, STYLE_COUNT - 1) if it.slot in ["armor", "wand"] else 0
 	it.display_name = d.get("name", "")
+	it.relic = str(d.get("relic", ""))
 	it.code = d.get("code", "")
 	it.compile()
 	return it

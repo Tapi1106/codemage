@@ -9,6 +9,7 @@ const FOES := {
 	"mountains": ["golem", "Kamenný obr", "Stone Giant", 95, "#ebae68"],
 	"warehouses": ["goblin", "Bednožrout", "Crate Eater", 185, "#e5aa66"],
 	"court": ["skeleton", "Písař bez tváře", "Faceless Scribe", 225, "#bd9afb"],
+	"memory_forge": ["golem", "Kovář stojatých vod", "Stillwater Smith", 275, "#76d5d9"],
 }
 
 class ExitMarker extends Node3D:
@@ -27,6 +28,7 @@ class ExitMarker extends Node3D:
 
 var game: Node
 var region_key := ""
+var flooded := false
 var enemy: Enemy
 var _warmup := 2.4
 var _countdown := 0.0
@@ -43,8 +45,9 @@ var _stopped := false
 func _ready() -> void:
 	var spec: Array = FOES[region_key]
 	_color = Color(spec[4])
-	if region_key == "court":
+	if region_key in ["court", "memory_forge"]:
 		_build_hall()
+	if region_key == "court":
 		game.hud.log_message(_text("Vypočítej číslo pečeti z ukázky a stoupni na odpovídající dlaždici.",
 			"Evaluate the seal number from the snippet and stand on the matching tile."))
 	var start := global_position + Vector3(0, 0, -1.5)
@@ -56,6 +59,13 @@ func _ready() -> void:
 	enemy.hp = enemy.max_hp
 	enemy.is_boss = true
 	enemy.target = game.player
+	if region_key == "memory_forge":
+		enemy.config.speed = 1.15 if flooded else 2.45
+		if flooded:
+			enemy.weakness = 3
+			enemy.config.weakness = 3
+		game.hud.log_message(_text("Voda vede blesk. Při výboji stůj na kamenném ostrůvku.", "Water conducts lightning. Stand on a stone island during a discharge.") if flooded else
+			_text("Kovář se na suchu pohybuje rychleji. Uhni z vyznačeného pásu žáru.", "The Smith moves faster on dry ground. Avoid the marked strip of heat."))
 	enemy.sprite.scale *= 1.28
 	enemy.sprite.modulate = Color.WHITE.lerp(_color, 0.32)
 	var title := _label(enemy, str(enemy.config.name), Vector3(0, 2.5, 0))
@@ -84,7 +94,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if _stopped or not is_instance_valid(enemy) or not enemy.is_alive():
 		return
-	if game.player.is_dead or (region_key != "court" and game.player.global_position.distance_to(global_position) > 25.0):
+	if game.player.is_dead or (region_key not in ["court", "memory_forge"] and game.player.global_position.distance_to(global_position) > 25.0):
 		_stopped = true
 		abandoned.emit.call_deferred()
 		return
@@ -120,6 +130,8 @@ func _warn() -> void:
 			_say("Praská bedna. Ustup od ní, Bednožrout vyskočí.", "A crate cracks. Back away before the Crate Eater leaps.")
 		"court":
 			_warn_seal()
+		"memory_forge":
+			_warn_forge()
 	Audio.play_sfx_at("charge", enemy.global_position, -9.0)
 
 
@@ -167,6 +179,20 @@ func _warn_seal() -> void:
 	_say(code, code)
 
 
+func _warn_forge() -> void:
+	_countdown = 2.2
+	if flooded:
+		for x in [-4.25, 0.0, 4.25]:
+			SpellEffects.telegraph(self, global_position + Vector3(x, 0, -6.3),
+				global_position + Vector3(x, 0, 6.3), 3.25, _countdown, _color)
+		_say("Výboj ve vodě · rychle na ostrůvek", "Water discharge · get onto an island")
+	else:
+		_target = Vector3(clampf(_target.x, global_position.x - 4.9, global_position.x + 4.9), 0.0, global_position.z)
+		SpellEffects.telegraph(self, _target + Vector3(0, 0, -6.3),
+			_target + Vector3(0, 0, 6.3), 2.4, _countdown, Color("#ff9c5e"))
+		_say("Žhavý pás · uhni do strany", "Scorching lane · dodge sideways")
+
+
 func _resolve() -> void:
 	_warmup = 4.2
 	var player := game.player as Player
@@ -197,7 +223,18 @@ func _resolve() -> void:
 			if not hit:
 				enemy.stun_time = 1.4
 				_say("Správná pečeť. Písař je omráčený!", "Correct seal. The Scribe is stunned!")
-	Audio.play_sfx_at("boom", _target if region_key != "court" else enemy.global_position, -5.0)
+		"memory_forge":
+			if flooded:
+				hit = not _pads.any(func(pad):
+					var offset: Vector3 = player.global_position - pad.global_position
+					return absf(offset.x) <= 0.95 and absf(offset.z) <= 0.95)
+				damage = 38
+				SpellEffects.reaction_shape(self, player.global_position, "bolt" if hit else "ring", _color)
+			else:
+				hit = absf(player.global_position.x - _target.x) <= 1.2
+				damage = 32
+				SpellEffects.reaction_shape(self, _target, "pillar", Color("#ff9c5e"))
+	Audio.play_sfx_at("boom", _target if region_key not in ["court", "memory_forge"] else enemy.global_position, -5.0)
 	if hit and not player.is_dodging():
 		player.take_damage(damage, 0, enemy)
 
@@ -230,7 +267,12 @@ func _build_hall() -> void:
 		_block(Vector3(x, 0.78, 0), Vector3(0.4, 1.55, 14), Color("#a49aaf"), true)
 	for z in [-6.8, 6.8]:
 		_block(Vector3(0, 0.78, z), Vector3(13, 1.55, 0.4), Color("#a49aaf"), true)
-	for i in 3:
+	if region_key == "memory_forge" and flooded:
+		_block(Vector3(0, 0.018, 0), Vector3(12.45, 0.035, 13.2), Color("#327389"), false)
+		for x in [-2.2, 2.2]:
+			for z in [-2.8, 2.75]:
+				_pads.append(_block(Vector3(x, 0.05, z), Vector3(1.9, 0.1, 1.9), Color("#b2a49d"), false))
+	for i in (3 if region_key == "court" else 0):
 		var at := Vector3((i - 1) * 3.25, 0.035, 2.0)
 		var pad := _block(at, Vector3(2.5, 0.07, 2.6), _color.darkened(0.28), false)
 		var material := pad.material_override as StandardMaterial3D

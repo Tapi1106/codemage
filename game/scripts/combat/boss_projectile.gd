@@ -325,6 +325,8 @@ func _land(node: Node3D) -> void:
 		dmg = Equipment.filter_boss_spell(node, spell)
 	if node == boss and boss.has_method("on_spell_reflected"):
 		outcome = "reflected"
+		if hacked and is_instance_valid(player) and player is Player:
+			Equipment.on_spell_reflected(player)
 		if _windup > 0.0 and boss is Boss:
 			boss.on_charge_reflected(maxi(0, dmg), element)
 		else:

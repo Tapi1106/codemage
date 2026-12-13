@@ -58,6 +58,10 @@ func routes() -> Array[Dictionary]:
 		var adventure: Dictionary = _scene.region_adventure.route()
 		if not adventure.is_empty():
 			_add_route(start, adventure.position, adventure.id, adventure.title, adventure.detail, true)
+	if is_instance_valid(_scene.expedition):
+		var expedition: Dictionary = _scene.expedition.route()
+		if not expedition.is_empty():
+			_add_route(start, expedition.position, expedition.id, expedition.title, expedition.detail, true)
 	# Připravené odevzdání a jednotlivé úkoly mají přednost před souhrnným hlavním úkolem.
 	for group in [0, 1, 2]:
 		for id in Quests.order:

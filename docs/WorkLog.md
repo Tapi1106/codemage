@@ -1,6 +1,9 @@
 # WorkLog
 
 ## 2026-12-13
+- D-199: výprava přes tři regiony, světlice karavany s alternativním vyústěním, zaplavitelná boss aréna a dvě relikvie s efekty.
+
+## 2026-12-13
 - D-198: pět dobrodružství se stopami v terénu, čtyři souboje s odlišnými útoky, tři programátorské opravy a lesní volba s trvalým výsledkem.
 
 ## 2026-12-13

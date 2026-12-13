@@ -393,6 +393,10 @@ func _complete(valley: bool) -> void:
 	GameState.add_xp(int(data[5]))
 	var slot := "wand" if region_key in ["swamp", "court"] else "ring"
 	var reward := ItemData.create(slot, "rare" if region_key in ["court", "warehouses"] else "uncommon", false, GameState.region)
+	if region_key in ["swamp", "court"]:
+		var key := "wisp_lantern" if region_key == "swamp" else "scribe_seal"
+		reward = ItemData.make_relic(key)
+		GameState.flags.append("relic:" + key)
 	GameState.inventory.append(reward)
 	Audio.play_sfx("coin")
 	game.hud.show_banner(_title() + _text(" · hotovo", " · complete"))

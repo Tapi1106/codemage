@@ -197,7 +197,7 @@ func _describe(item: ItemData, shortcut := false) -> String:
 		var info := item.info()
 		var format := "%s\nPříkazy %d · Sloty %d · Síla střely nejvýše %d" if cs else "%s\nStatements %d · Slots %d · Maximum shot power %d"
 		var description := format % [item.display_name, int(info.wand_statements), int(info.wand_slots), int(info.wand_power)]
-		var trait_text := item.wand_trait()
+		var trait_text := item.relic_hint() if not item.relic.is_empty() else item.wand_trait()
 		if not trait_text.is_empty():
 			description += "\n" + trait_text
 		if shortcut:
@@ -209,7 +209,7 @@ func _describe(item: ItemData, shortcut := false) -> String:
 		text += (" · Snížení poškození nejvýše %d %%" if cs else " · Maximum damage reduction %d %%") % int(item.reduction_cap() * 100)
 	if shortcut:
 		text += "\nF2 · Kódovat výstroj" if cs else "\nF2 · Edit gear code"
-	return text + origin
+	return text + ("\n" + item.relic_hint() if not item.relic.is_empty() else "") + origin
 
 
 func _hover(item: ItemData) -> void:

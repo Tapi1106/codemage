@@ -44,6 +44,7 @@ var boss_bar: ProgressBar
 var _entry_spawn: Vector3
 const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
 const RegionBackdrop = preload("res://scripts/world/region_backdrop.gd")
+const WorldExpedition = preload("res://scripts/world/world_expedition.gd")
 const RegionAdventure = preload("res://scripts/world/region_adventure.gd")
 const SideEncounter = preload("res://scripts/world/side_encounter.gd")
 const FieldSite = preload("res://scripts/world/field_site.gd")
@@ -54,6 +55,7 @@ var _wisp_points: Dictionary = {}
 const HuntTrail = preload("res://scripts/world/hunt_trail.gd")
 var hunt_trail: Node3D
 var region_adventure: Node3D
+var expedition: Node3D
 const ExplorationSeal = preload("res://scripts/world/exploration_seal.gd")
 
 var death_screen: GameWindow
@@ -161,6 +163,12 @@ func _ready() -> void:
 		region_adventure.game = self
 		region_adventure.region_key = adventure_key
 		root3d.add_child(region_adventure)
+	if adventure_key in WorldExpedition.MAPS:
+		expedition = WorldExpedition.new()
+		expedition.game = self
+		expedition.map_key = adventure_key
+		root3d.add_child(expedition)
+	WorldExpedition.grant_legacy_relics.call_deferred()
 	if map_path.get_file() == "forest.txt":
 		_light_forest_route()
 	for n in world.npcs:
@@ -950,6 +958,10 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if any_window_open() or get_tree().paused:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F7 and Equipment.has_relic("wisp_lantern"):
+		WorldExpedition.light_lantern(player, expedition)
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("toggle_perspective"):
 		Settings.first_person = not camera.first_person

@@ -1234,3 +1234,7 @@ Test v grimoáru používá suchý běh s jedním nebo dvěma terči. Běh v boj
 ## D-198 – Samostatná dobrodružství v pěti regionech
 
 Stopy a závěrečné místo se vybírají deterministicky v dosažitelné části regionu při stavbě scény. Základní mapy a kampaň zůstávají sdílené s oběma výukovými jazyky. Uložené příznaky sledují stopy, vyřešení opravy a volbu lesní cesty. Pomocné zkratky propojují dva značené průchody v témže regionu. Izolovaná soudní síň má nouzový odchod a ukládá souřadnice místa před portálem. Přerušený souboj lze začít znovu u místa střetu. Odměna se přidá přímo do inventáře spolu se zlatem a XP.
+
+## D-199 – Výprava za obeliskem, světlice, kovárna a relikvie
+
+Fáze meziregionální výpravy a výsledky karavany jsou příznaky v uložené pozici. Opravuje se síť nákladu, běžné rychlé cestování hráče se kvůli úloze neblokuje. Kovárna používá uložení před vstupem a jeden porazitelný střet se dvěma variantami podle stavu ventilu. Relikvie používají nepovinný identifikátor ve vybavení a po dokončení starších dobrodružství lze jednou získat jejich nové verze.

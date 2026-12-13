@@ -1,5 +1,9 @@
 # CurrentState
 
+## Výprava za obeliskem a Zatopená kovárna (D-199)
+
+Ukradený obelisk spojuje Sklady, Bažinu a Hory. Oprava směrování má verzi C++ a Python. Volba kupců otevře obchod a volba hlídky samostatné hlášení. Lesní světlice má časovaný doprovod a alternativní úkryt s banditou. V Kovárně lze před bojem přepnout vodu a změnit pohyb i útok bosse. Lucerna Bludičkáře má F7 a odhalí nepovinnou stopu. Nasazený pečetní prsten při odrazu vrátí manu.
+
 ## Pět regionálních dobrodružství (D-198)
 
 Les, Hory, Bažina, Sklady a Soud mají po třech stopách a vlastním zakončení. Žlutou značku lze na mapě zapnout i vypnout. Sledovaná trasa se posouvá za další stopou. Hory, Bažina a Sklady používají stávající editor úloh v C++ i Pythonu. Bludičkář, Kamenný obr a Bednožrout bojují v terénu. Písař bez tváře má samostatnou síň s číslovanými pečetěmi a návratem před portál. Lesní volba určuje zkratku a obyvatele u jejího druhého konce. Hotové zkratky jsou obousměrné a odměnu lze vyzvednout jednou za uloženou pozici.
