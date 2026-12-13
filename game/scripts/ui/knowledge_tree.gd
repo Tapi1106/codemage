@@ -176,10 +176,11 @@ func select(id: String) -> void:
 
 class _TreeView extends Control:
 	signal selected(id: String)
-	const COL_W := 250.0
-	const NODE_W := 222.0
-	const NODE_H := 46.0
-	const ROW_H := 56.0
+	# D-194: širší a vyšší uzly s čitelným písmem (22 px) a názvem na dva řádky – dřív useknuté „Konstruktory, des“
+	const COL_W := 300.0
+	const NODE_W := 272.0
+	const NODE_H := 62.0
+	const ROW_H := 72.0
 	const TOP := 54.0
 	var rects: Dictionary = {}      ## id → Rect2
 	var columns: Array = []
@@ -204,7 +205,7 @@ class _TreeView extends Control:
 			draw_rect(Rect2(Vector2(x - 6, 4), Vector2(COL_W - 16, size.y - 8)), Color(0.42, 0.25, 0.55, 0.12) if act2 else Color(1, 1, 1, 0.04))
 			var title := Tutorial.txt(Knowledge.region_names.get(columns[ci], columns[ci]))
 			var prefix: String = ("R%s " % columns[ci]) if columns[ci].is_valid_int() else ""
-			draw_string(font, Vector2(x, 34), prefix + title, HORIZONTAL_ALIGNMENT_LEFT, NODE_W, 18, UiTheme.HACK if act2 else UiTheme.ACCENT)
+			draw_string(font, Vector2(x, 34), prefix + title, HORIZONTAL_ALIGNMENT_LEFT, NODE_W, 22, UiTheme.HACK if act2 else UiTheme.ACCENT)
 		# hrany
 		for c in Knowledge.concepts:
 			if not rects.has(c.id):
@@ -245,12 +246,12 @@ class _TreeView extends Control:
 			var name := Knowledge.name_of(c.id)
 			if st == "mastered":
 				name = "★ " + name
-			draw_string(font, rect.position + Vector2(10, 29), name, HORIZONTAL_ALIGNMENT_LEFT, NODE_W - 16, 17, fg)
+			draw_multiline_string(font, rect.position + Vector2(10, 24), name, HORIZONTAL_ALIGNMENT_LEFT, NODE_W - 20, 22, 2, fg)
 			var e: Dictionary = Knowledge.progress.get(c.id, {})
 			if st == "familiar":
 				var n: int = e.get("quests", []).size()
 				for k in Knowledge.mastery_quests:
-					draw_circle(rect.position + Vector2(NODE_W - 16 - k * 12, 39), 4.0, UiTheme.OK if k < n else Color(1, 1, 1, 0.18))
+					draw_circle(rect.position + Vector2(NODE_W - 16 - k * 12, NODE_H - 8), 4.0, UiTheme.OK if k < n else Color(1, 1, 1, 0.18))
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

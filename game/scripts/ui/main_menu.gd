@@ -6,6 +6,7 @@ var saves_panel: VBoxContainer   ## D-174: Uložené hry
 var saves_button: Button
 var _menu_scroll: ScrollContainer
 var _menu_row: BoxContainer
+var _refit: Callable
 
 
 func _ready() -> void:
@@ -15,8 +16,32 @@ func _ready() -> void:
 	bg.color = Color("#1a1420")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	# D-194: pozadí menu – vesnice (vykreslená hrou, tools/menu_bg.gd) se ztmavením zleva pod panelem
+	var art := TextureRect.new()
+	art.name = "MenuArt"
+	art.texture = load("res://assets/ui/menu_bg.jpg")
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(art)
+	var shade := TextureRect.new()
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.06, 0.04, 0.08, 0.88))
+	grad.set_color(1, Color(0.06, 0.04, 0.08, 0.05))
+	grad.add_point(0.45, Color(0.06, 0.04, 0.08, 0.55))
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.width = 256
+	gtex.height = 4
+	shade.texture = gtex
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.book_style())
+	panel.add_theme_stylebox_override("panel", UiTheme.frame_style())
 	add_child(panel)
 	panel.name = "MenuPanel"
 	var scroll := ScrollContainer.new()
@@ -65,6 +90,7 @@ func _ready() -> void:
 		saves_panel.visible = false
 		saves_button.set_pressed_no_signal(false)
 		_settings.visible = not _settings.visible
+		_refit.call_deferred()
 		if _settings.visible:
 			_scroll_to_details(_settings)
 	)
@@ -87,13 +113,22 @@ func _ready() -> void:
 		var viewport_size := get_viewport_rect().size
 		var compact := viewport_size.x < 850.0 or viewport_size.aspect() < 1.25
 		row.vertical = compact
-		var design_size := Vector2(640, 630) if compact else Vector2(1120, 680)
+		# D-194: bez otevřených podrobností je panel úzký vlevo, ať je vidět pozadí (dřív půlka prázdného okna)
+		var details := _settings.visible or saves_panel.visible or (is_instance_valid(_skip) and _skip.visible)
+		var design_size := Vector2(640, 630) if compact else (Vector2(1120, 680) if details else Vector2(500, 560))
 		var usable_size := (viewport_size - Vector2(36, 36)).max(Vector2.ONE)
 		var factor := minf(usable_size.x / design_size.x, usable_size.y / design_size.y)
+		if not compact and not details:
+			factor = minf(factor, minf(usable_size.x / 1120.0, usable_size.y / 680.0))
 		panel.pivot_offset = design_size / 2.0
 		panel.scale = Vector2.ONE * factor
 		Hud.place(panel, Control.PRESET_CENTER, -design_size / 2.0, design_size)
+		if not compact and not details:
+			var left := viewport_size.x * 0.07 + design_size.x * (factor - 1.0) / 2.0
+			panel.position.x = left
 	resized.connect(fit_panel)
+	row.minimum_size_changed.connect(fit_panel, CONNECT_DEFERRED)
+	_refit = fit_panel
 	fit_panel.call()
 	Audio.play_music("village")
 
@@ -106,6 +141,7 @@ func toggle_saves() -> void:
 		_skip.hide()
 	saves_panel.visible = open_it
 	saves_button.set_pressed_no_signal(open_it)
+	_refit.call_deferred()
 	if open_it:
 		_build_saves()
 		_scroll_to_details(saves_panel)
@@ -204,6 +240,7 @@ func _show_skip_test() -> void:
 	_skip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skip.add_theme_constant_override("separation", 8)
 	_settings.get_parent().add_child(_skip)
+	_refit.call_deferred()
 	var qs := Tutorial.skip_questions(_new_game_language)
 	_skip_answers = []
 	_skip_answers.resize(qs.size())

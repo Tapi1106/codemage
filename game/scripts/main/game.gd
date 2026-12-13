@@ -16,6 +16,7 @@ extends Node
 ## Boss arény: {boss_id, display_name, sprite_name, max_hp, phases, scale} – prázdné = Strážce Typů (Region 1)
 @export var boss_config: Dictionary = {}
 var cinematic: BossIntro    ## D-190: běžící cinematic příchodu bosse
+var objective_arrow: ObjectiveArrow   ## D-194: šipka k hlavnímu cíli
 ## Brány v pořadí, v jakém jsou na mapě (řádek po řádku): {scene, spawn, requires}
 @export var portals: Array = []
 ## Prolog: "prologue" = scénu řídí TutorialSystem (DESIGN_ONBOARDING §3).
@@ -145,7 +146,7 @@ func _ready() -> void:
 	Audio.play_music(_scene_music())
 
 	for sp in world.spawns:
-		spawn_enemy(sp.kind, sp.pos, sp.get("variant", ""))
+		spawn_enemy(sp.kind, away_from_entry(sp.pos), sp.get("variant", ""))
 	if not village_before_trial:
 		_place_field_quests()
 	_place_entrance_landmark()
@@ -316,7 +317,7 @@ func _ready() -> void:
 		objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		objective.max_lines_visible = 2
 		objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		objective.add_theme_font_size_override("font_size", 19)
+		objective.add_theme_font_size_override("font_size", 22)   # D-194: čitelné pixelové písmo
 		objective.add_theme_color_override("font_color", Color("#82defe"))
 		objective.add_theme_color_override("font_outline_color", Color("#171923"))
 		objective.add_theme_constant_override("outline_size", 8)
@@ -329,7 +330,17 @@ func _ready() -> void:
 		objective_back.content_margin_bottom = 3
 		objective.add_theme_stylebox_override("normal", objective_back)
 		mini.add_child(objective)
+		objective_arrow = ObjectiveArrow.new()
+		objective_arrow.navigation = _quest_navigation
+		objective_arrow.player = player
+		objective_arrow.camera = camera
+		mini.add_child(objective_arrow)
+		var region_name := location.text
 		var refresh_objective := func(_id := "", _state := ""):
+			# D-194: pokrok regionu u jména („3/7 úkolů“), ať hráč ví, kolik zbývá do strážce
+			var progress := Quests.region_progress(region) if region > 0 and region <= 9 else Vector2i.ZERO
+			if progress.y > 0 and not region_name.is_empty():
+				location.text = ("%s · úkoly %d/%d" if Loc.language == "cs" else "%s · quests %d/%d") % [region_name, progress.x, progress.y]
 			var route: Dictionary = _quest_navigation.main_route()
 			objective.text = "" if route.is_empty() else ("Hlavní: " if Loc.language == "cs" else "Main: ") + str(route.detail)
 			objective.visible = not route.is_empty()
@@ -354,6 +365,7 @@ func _ready() -> void:
 			var caption_width := minf(340.0, view.x - 30.0)
 			Hud.place(location, Control.PRESET_TOP_RIGHT, Vector2(-caption_width, map_size.y + 2.0), Vector2(caption_width, 29))
 			Hud.place(objective, Control.PRESET_TOP_RIGHT, Vector2(-width, map_size.y + 30.0), Vector2(width, 52))
+			Hud.place(objective_arrow, Control.PRESET_TOP_RIGHT, Vector2(-width - 58.0, map_size.y + 30.0), Vector2(52, 52))
 			mini.queue_redraw()
 			var scroll_top := map_top + map_size.y + 84.0
 			Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, scroll_top), Vector2(width, 0))
@@ -1065,6 +1077,23 @@ func _build_boss_bar() -> void:
 	boss.shield_restored.connect(func():
 		label.add_theme_color_override("font_color", UiTheme.ACCENT)
 		label.text = "%s · %d %% HP" % [boss.display_name, ceili(100.0 * float(boss.hp) / boss.max_hp)])
+
+## D-194: nepřítel z mapy nesmí stát hned u místa příchodu (v bažině hráč dostával zásahy dřív, než se pohnul).
+const ENTRY_SAFE_RADIUS := 6.0
+
+func away_from_entry(pos: Vector3) -> Vector3:
+	var flat := Vector3(pos.x - _entry_spawn.x, 0.0, pos.z - _entry_spawn.z)
+	if flat.length() >= ENTRY_SAFE_RADIUS:
+		return pos
+	var dir := flat.normalized() if flat.length() > 0.1 else Vector3.FORWARD
+	for turn in [0.0, 0.6, -0.6, 1.2, -1.2, 2.0, -2.0, PI]:
+		var d := dir.rotated(Vector3.UP, turn)
+		for step in range(int(ENTRY_SAFE_RADIUS * 2), 25):
+			var c := _entry_spawn + d * (step * 0.5)
+			if world.is_walkable(Vector2i(floori(c.x), floori(c.z))):
+				return Vector3(c.x, pos.y, c.z)
+	return pos
+
 
 func spawn_enemy(kind: String, pos: Vector3, variant := "") -> Enemy:
 	var e := Enemy.new()

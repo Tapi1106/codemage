@@ -468,7 +468,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		add_child(stop)
 	if is_travel:
 		var trial := ch >= "\uE193"
-		var arch := Visual.model("trial_portal" if trial else "travel_arch", false)
+		var arch := Visual.model("trial_portal" if trial else "travel_arch")   # D-194: průhled – brána nesmí schovat hráče
 		arch.position = center
 		arch.rotation_degrees.y = 0.0 if trial else 90.0
 		add_child(arch)
@@ -498,7 +498,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		"crystal": node = Visual.model("crystal_%d" % (seed_value % 3))
 		"banner": node = Visual.model("banner_%d" % (seed_value % 3))
 		"torch": node = _torch()
-		_: node = Visual.model(kind, kind not in ["castle_wall", "tower", "gate", "gate_open", "low_wall"])
+		_: node = Visual.model(kind)   # D-194: i hradby a brány průhledné kolem hráče (ve Městě Funkcí ho brána schovala)
 	if kind in ["tree", "autumn_tree", "conifer"]:
 		node.add_to_group("trees")
 	node.position = center

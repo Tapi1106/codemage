@@ -55,10 +55,13 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 		var here := key == region_key
 		var prefix := "> " if here else "   "
 		var suffix := ("  (tady jsi)" if Loc.language == "cs" else "  (you are here)") if here else ""
+		var progress := Quests.region_progress(Knowledge.region_order.find(key) + 1)
+		if progress.y > 0:
+			suffix = ("  ·  úkoly %d/%d" if Loc.language == "cs" else "  ·  quests %d/%d") % [progress.x, progress.y] + suffix
 		var line := label(prefix + Tutorial.txt(Knowledge.region_names[key]) + suffix)
 		line.add_theme_color_override("font_color", UiTheme.INK)
 		route.add_child(line)
-	var legend := label("Modrá značka: hlavní úkol · ! Vedlejší · Klikni pro trasu · Kolečko přiblíží · Pravým posuneš" if Loc.language == "cs" else "Blue marker: main quest · ! Side quest · Click to navigate · Scroll to zoom · Right-drag to pan", 18)
+	var legend := label("Modrá značka: hlavní úkol · ! Vedlejší · Klikni pro trasu · Kolečko přiblíží · Pravým posuneš" if Loc.language == "cs" else "Blue marker: main quest · ! Side quest · Click to navigate · Scroll to zoom · Right-drag to pan", 22)
 	body.add_child(legend)
 	tabs.tab_changed.connect(func(index: int): legend.visible = index == 0)
 
@@ -70,7 +73,8 @@ func _ready() -> void:
 
 
 func _fit_panel() -> void:
-	var extent := win_size.min(get_viewport_rect().size - Vector2(32, 32))
+	# D-194: mapa využije skoro celou obrazovku (dřív malý čtverec uprostřed velkého okna)
+	var extent := Vector2(1820, 1020).min(get_viewport_rect().size - Vector2(32, 32))
 	Hud.place(panel, Control.PRESET_CENTER, -extent * 0.5, extent)
 
 

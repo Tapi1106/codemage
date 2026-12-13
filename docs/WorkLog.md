@@ -1,6 +1,30 @@
 # WorkLog
 
 ## 2026-12-13
+- D-194 (Claude): opravy a vylepšení z revize celé hry (Daniel: „udělej všechno“).
+  - **Chyby:**
+    - Bažina: nepřítel z mapy stál u místa příchodu a hráč dostával zásahy. Nepřátelé teď nestojí blíž než 6 m od místa příchodu (`Game.away_from_entry`).
+    - Město Funkcí: hráče schovala brána. Hradby, brány, věže a cestovní oblouky teď mají průhled kolem hráče, dřív byly záměrně vyjmuté.
+    - Zprávy vlevo dole: panel je jen tak velký jako text a po 7 s zmizí (výpisy kouzel po 14 s).
+    - Jmenovky postav mají stálou velikost na obrazovce, dřív byly blízko kamery obří.
+  - **Grafika:**
+    - Kamenné regiony mají útes blíž okraji, víc kamenů a světlejší kámen, takže za okrajem není tmavá plocha.
+    - Smyčkové hory mají víc kontrastu (méně mlhy a ambientu, silnější slunce).
+    - Hlavní menu má pozadí z vesnice (`assets/ui/menu_bg.jpg`, vykresluje `tools/menu_bg.gd`) a úzký panel vlevo. Při otevření Nastavení nebo pozic se panel rozšíří.
+    - HUD:
+      - nápověda kláves má 22 px;
+      - prázdný slot ukazuje „volný slot“;
+      - Statistiky jsou tichý odkaz.
+  - **Okna:**
+    - Strom znalostí má širší uzly, písmo 22 px a název na dva řádky.
+    - Mapa zabírá skoro celou obrazovku.
+    - Příručka má obsah vlevo a hledání napříč kapitolami.
+  - **Hratelnost:**
+    - Text úkolu „Nový úkol – jdi za postavou …“.
+    - Šipka k hlavnímu cíli se vzdáleností vedle textu úkolu (`ObjectiveArrow`).
+    - Grimoár: tlačítko „Zkusit (F5)“ – rychlá zkouška na figuríně, výsledek je ve stavovém řádku.
+    - U jména regionu je „úkoly x/y“ (podle `rN_main.requires`), totéž v mapě na záložce Regiony.
+  - **Testy:** `test_review_fixes.gd` (11); celá sada na Linuxu 459/459.
 - D-193 (Claude): přehlednější okna ve středověkém stylu podle Danielova zadání („minimalistické, přehledné a intuitivní“, ale v současném středověkém stylu).
   - **Grimoár:**
     - sloty jako svislý seznam vlevo s ikonou elementu, typem a jménem;

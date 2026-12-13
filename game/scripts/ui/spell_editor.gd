@@ -148,6 +148,14 @@ func _ready() -> void:
 	revert_b.tooltip_text = "Zahodí rozepsané změny tohoto slotu a vrátí uloženou verzi." if Loc.language == "cs" else "Discard unsaved changes in this slot."
 	revert_b.pressed.connect(revert_draft)
 	bar.add_child(revert_b)
+	var quick := Button.new()
+	quick.name = "QuickTest"
+	quick.text = "Zkusit (F5)" if Loc.language == "cs" else "Try (F5)"
+	quick.flat = true
+	quick.focus_mode = Control.FOCUS_NONE
+	quick.tooltip_text = "Rychlá zkouška na figuríně 6 m před tebou – výsledek se ukáže hned tady." if Loc.language == "cs" else "Quick test on a dummy 6 m ahead – the result shows right here."
+	quick.pressed.connect(quick_test)
+	bar.add_child(quick)
 	var practice := Button.new()
 	practice.name = "Practice"
 	practice.text = "Střelnice" if Loc.language == "cs" else "Range"
@@ -492,6 +500,24 @@ func refresh_summary() -> String:
 	return _summary.text
 
 
+## D-194: rychlé „zkusit seslat“ – suchý běh na figuríně bez otevírání Střelnice.
+func quick_test() -> String:
+	var mage := get_tree().get_first_node_in_group("player") as Player if is_inside_tree() else null
+	var mana := int(mage.mana) if mage else 100
+	var r: Dictionary = SpellRange.measure(code_panel.get_code(), _slot, 6.0, 0, mana)
+	var cs := Loc.language == "cs"
+	var text := str(r.get("message", ""))
+	if r.has("hits"):
+		text = ("Zkouška: %d/%d zásahů · poškození %d · mana %d · seslání %.2f s" if cs else "Test: %d/%d hits · damage %d · mana %d · cast %.2f s") % [
+			r.hits, r.shots, r.damage, r.cost, r.cast_time]
+		if int(r.shots) == 0:
+			text += "  ·  nic nevystřelilo" if cs else "  ·  nothing was fired"
+	_summary.text = text
+	_summary.tooltip_text = text
+	_summary.add_theme_color_override("font_color", UiTheme.OK if int(r.get("hits", 0)) > 0 else UiTheme.WARN)
+	return text
+
+
 func summary_text() -> String:
 	return _summary.text
 
@@ -567,4 +593,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE:
 			close()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_F5:
+			quick_test()
 			get_viewport().set_input_as_handled()

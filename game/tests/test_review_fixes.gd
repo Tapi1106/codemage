@@ -1,0 +1,140 @@
+extends GutTest
+## D-194: opravy z revize hry – bezpečný příchod, průhledné hradby, krátký záznam zpráv, stálé jmenovky,
+## šipka k cíli, pokrok regionu, hledání v příručce, rychlá zkouška kouzla.
+
+
+func test_map_enemies_never_wait_next_to_the_entry() -> void:
+	var game := preload("res://scenes/main/swamp.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	var entry: Vector3 = game._entry_spawn
+	var near: Vector3 = game.away_from_entry(entry + Vector3(1.0, 0, 0.5))
+	assert_gte(Vector2(near.x - entry.x, near.z - entry.z).length(), 6.0 - 0.01)
+	assert_true(game.world.is_walkable(Vector2i(floori(near.x), floori(near.z))))
+	var far := entry + Vector3(15, 0, 0)
+	assert_eq(game.away_from_entry(far), far, "vzdálené nepřátele nechá na místě")
+	for e in game.enemies:
+		var flat := Vector2(e.global_position.x - entry.x, e.global_position.z - entry.z)
+		assert_gte(flat.length(), 6.0 - 0.5, str(e.name))
+
+
+func test_walls_and_gates_fade_around_the_player() -> void:
+	var game := preload("res://scenes/main/city.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	var walls := 0
+	for mi in game.world.find_children("*", "GeometryInstance3D", true, false):
+		var mat = (mi as GeometryInstance3D).material_override
+		if mat is ShaderMaterial and mat.get_shader_parameter("prop_surface") == 7:
+			walls += 1
+			assert_true(mat.get_shader_parameter("occlusion_fade"), "hradba se kolem hráče prosvítí")
+	assert_gt(walls, 0)
+
+
+func test_message_log_fits_text_and_fades() -> void:
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	var hud: Hud = game.hud
+	hud.log_message("Kodex: Proměnné")
+	assert_true(hud._log.visible)
+	assert_true(hud._log.fit_content)
+	assert_lt(hud._log.size.y, 120.0, "panel není vyšší, než je potřeba")
+	assert_false(hud._log_timer.is_stopped())
+	hud._fade_log()
+	await wait_seconds(1.0)
+	assert_false(hud._log.visible, "zpráva po chvíli zmizí")
+
+
+func test_name_tags_keep_screen_size() -> void:
+	var tag := NameTag.new()
+	add_child_autofree(tag)
+	assert_true(tag.fixed_size)
+	assert_true(tag.marker.fixed_size)
+	assert_almost_eq(tag.pixel_size * NameTag.TYPICAL_DEPTH, 0.0045, 0.00001)
+
+
+func test_objective_arrow_points_along_route() -> void:
+	assert_almost_eq(ObjectiveArrow.screen_angle(Vector2(0, -1), 0.0), 0.0, 0.001, "dopředu = nahoru")
+	assert_almost_eq(ObjectiveArrow.screen_angle(Vector2(1, 0), 0.0), PI / 2.0, 0.001, "doprava")
+	assert_almost_eq(ObjectiveArrow.screen_angle(Vector2(1, 0), PI / 2.0), PI, 0.001, "po otočení kamery míří dolů")
+	var route := {"points": PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(2, 0), Vector2(3, 0), Vector2(4, 0), Vector2(5, 0)]), "marker": Vector2(5, 0)}
+	assert_eq(ObjectiveArrow.waypoint(route, Vector2(1.1, 0.2)), Vector2(4, 0))
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	assert_not_null(game.objective_arrow)
+
+
+func test_region_progress_counts_quests_needed_for_guardian() -> void:
+	GameState.new_game()
+	var p := Quests.region_progress(1)
+	assert_gt(p.y, 0)
+	assert_eq(p.x, 0)
+	var first := str(Quests.defs.r1_main.requires[0])
+	Quests.states[first] = "done"
+	assert_eq(Quests.region_progress(1).x, 1)
+	assert_eq(Quests.region_progress(99), Vector2i.ZERO)
+
+
+func test_accept_text_reads_naturally() -> void:
+	var source := FileAccess.get_file_as_string("res://scripts/ui/quest_navigation.gd")
+	assert_false(source.contains("Přijmout u: "))
+	assert_string_contains(source, "jdi za postavou")
+
+
+func test_guide_has_contents_list_and_search() -> void:
+	var book := GuideBook.new()
+	add_child_autofree(book)
+	book.open()
+	assert_true(book._tabs is VBoxContainer, "kapitoly jsou seznam vlevo")
+	var found := book.search("grimoár")
+	assert_gt(found, 0)
+	var text := ""
+	for label in book._page.find_children("*", "Label", true, false):
+		text += (label as Label).text + "\n"
+	assert_string_contains(text.to_lower(), "grimoár")
+	assert_string_contains(text, " › ", "u nálezu je kapitola")
+	book.search("")
+	book.close()
+
+
+func test_grimoire_quick_test_reports_hits() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1920, 1080)
+	add_child_autofree(viewport)
+	var editor := SpellEditor.new()
+	viewport.add_child(editor)
+	await wait_process_frames(2)
+	editor.open(0)
+	editor.code_panel.set_code("void cast(Mage& me, World& world) { me.shoot(Element::Fire, me.facing(), 5); }")
+	var text := editor.quick_test()
+	assert_string_contains(text, "zásah")
+	assert_eq(editor.summary_text(), text)
+	editor.close()
+
+
+func test_main_menu_has_art_and_narrow_panel() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1920, 1080)
+	add_child_autofree(viewport)
+	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
+	viewport.add_child(menu)
+	await wait_process_frames(2)
+	assert_not_null((menu.get_node("MenuArt") as TextureRect).texture)
+	var panel: Control = menu.get_node("MenuPanel")
+	var bounds := panel.get_global_transform() * Rect2(Vector2.ZERO, panel.size)
+	assert_lt(bounds.end.x, 960.0, "panel je vlevo a pozadí je vidět")
+	menu.toggle_saves()
+	await wait_process_frames(3)
+	bounds = panel.get_global_transform() * Rect2(Vector2.ZERO, panel.size)
+	assert_gt(bounds.size.x, 1000.0, "s otevřenými pozicemi se panel rozšíří")
+
+
+func test_hud_empty_slot_and_readable_hint() -> void:
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	var hud: Hud = game.hud
+	assert_eq(hud._slots[1].title.text, "volný slot")
+	assert_gte(hud._hint.get_theme_font_size("font_size"), 22)

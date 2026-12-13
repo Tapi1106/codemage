@@ -1206,3 +1206,12 @@ Daniel schválil návrh minimalističtějších oken s podmínkou zachovat stře
   - Konkrétní řádek chyby už hra měla a teď je i přímo u řádku. Očekávanou a skutečnou hodnotu výsledky ukazovaly už dřív.
   - Rychlé „zkusit seslat“ zůstává přes Střelnici. Samostatné tlačítko jsem nepřidal, aby okno zůstalo klidné.
 
+## D-194 – Opravy z revize hry · přijato · rozhodnuto bez Daniela – ke kontrole
+Daniel schválil všech 14 bodů revize. Způsob provedení je moje rozhodnutí:
+- **Nepřátelé u příchodu:** ty, kteří stojí blíž než 6 m od místa příchodu, posouvám po mapě dál od něj. Nemažu je, aby počty pro úkoly zůstaly stejné.
+- **Průhled:** hradby a brány měly průhled záměrně vypnutý. Zapnul jsem ho, protože průhled působí jen v kruhu kolem hráče a před ním. Kdyby se hradby zdály „děravé“, lze vrátit jednou řádkou v `grid_world.gd`.
+- **Jmenovky:** stálá velikost odpovídá dřívější velikosti při běžné vzdálenosti kamery.
+- **Šipka k cíli:** je v HUD vedle textu úkolu, ne ve světě. Míří na bod trasy kousek před hráčem, takže vede kolem zdí.
+- **Pokrok regionu:** počítá se z úkolů potřebných k bossovi (`rN_main.requires`), ne ze všech vedlejších úkolů.
+- **Pozadí menu:** je statický snímek vesnice vykreslený hrou (bez cizích obrázků). Živá 3D scéna by zdržovala spuštění.
+

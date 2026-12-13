@@ -29,7 +29,7 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 		distant_scale = 2.65
 		family = "forest"
 	elif map in ROCK:
-		land = Color("#7a7378").lerp(fog, 0.2)
+		land = Color("#8a8288").lerp(fog, 0.12)   # D-194: světlejší kámen – v tmavé mlze působil jako díra
 		model = "rock_big"
 		distant_scale = 5.2
 		terrain_height = 5.0
@@ -64,7 +64,8 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 			var p := a.lerp(b, float(i) / count)
 			var band := PackedVector3Array()
 			for ring in 3:
-				var spread: float = [0.0, 7.0, 24.0][ring]
+				# D-194: v kamenných regionech stoupá útes blíž k okraji, aby za hranou nebyla tmavá prázdná plocha
+				var spread: float = [0.0, 4.5 if family == "rock" else 7.0, 24.0][ring]
 				var q := p + out * spread
 				# Extend the strips at corners as well, so they meet behind the foreground.
 				q += (b - a).normalized() * (float(i) / count * 2.0 - 1.0) * spread
@@ -88,7 +89,7 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 					var scale := distant_scale * rnd.randf_range(0.72, 1.35)
 					var origin := band[1].lerp(band[2], rnd.randf_range(0.05, 0.78))
 					transforms.append(Transform3D(Basis(Vector3.UP, rnd.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale), origin))
-					for k in 2:
+					for k in (3 if family in ["rock", "dark"] else 2):
 						var t := rnd.randf_range(0.15, 0.85)
 						var spot := prev[0].lerp(band[0], rnd.randf()).lerp(prev[1].lerp(band[1], rnd.randf()), t)
 						var prop_size := rnd.randf_range(0.65, 1.9) * (1.6 if family == "dark" else 1.0)

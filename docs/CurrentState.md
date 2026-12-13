@@ -1,5 +1,14 @@
 # CurrentState
 
+## Opravy z revize hry (D-194)
+
+- Nepřátelé nestojí u místa příchodu. Hradby a brány se kolem hráče prosvítí.
+- Zprávy vlevo dole po chvíli zmizí. Jmenovky postav mají stálou velikost.
+- HUD ukazuje šipku a vzdálenost k hlavnímu cíli a u jména regionu pokrok „úkoly x/y“.
+- Grimoár umí rychlou zkoušku kouzla (F5).
+- Příručka má obsah a hledání. Mapa je velká. Strom znalostí má čitelné uzly.
+- Hlavní menu má pozadí z vesnice. Hory jsou kontrastnější a okraje kamenných map jsou dozdobené.
+
 ## Přehlednější okna (D-193)
 
 - Všechna okna mají jednotný štíhlý středověký rám (tenké zlaté kování). Čtecí okna, jako deník a lekce, jsou dál na pergamenu.

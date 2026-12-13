@@ -153,6 +153,16 @@ func prerequisites_met(id: String) -> bool:
 	return true
 
 
+## D-194: kolik úkolů potřebných k bossovi regionu je hotových – Vector2i(hotovo, celkem); (0, 0) když region nemá hlavní úkol.
+func region_progress(region: int) -> Vector2i:
+	var main_id := "r%d_main" % region
+	if not defs.has(main_id):
+		return Vector2i.ZERO
+	var needed: Array = defs[main_id].get("requires", [])
+	var done := needed.filter(func(id): return state(str(id)) == "done").size()
+	return Vector2i(done, needed.size())
+
+
 ## Quest je k dispozici: neaktivní, prerekvizity splněné a hlavní quest regionu běží.
 func available(id: String) -> bool:
 	if state(id) != "inactive" or not prerequisites_met(id) or defs[id].get("main", false):

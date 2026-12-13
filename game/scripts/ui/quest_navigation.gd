@@ -80,7 +80,7 @@ func routes() -> Array[Dictionary]:
 			continue
 		var goal := _find_goal(q, _scene.region, "inactive")
 		if not goal.is_empty():
-			var prefix := "Přijmout u: " if Loc.language == "cs" else "Accept from: "
+			var prefix := "Nový úkol – jdi za postavou " if Loc.language == "cs" else "New quest – talk to "
 			_add_route(start, goal.position, id, Quests.title(id), prefix + goal.detail, true)
 	for i in mini(_scene.portals.size(), _world.portals.size()):
 		var gate: Dictionary = _scene.portals[i]

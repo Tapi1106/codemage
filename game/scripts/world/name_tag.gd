@@ -6,6 +6,7 @@ extends Label3D
 
 const NEAR := 6.5          ## do této vzdálenosti je jméno plně vidět
 const FAR := 9.5           ## od této vzdálenosti je jméno skryté
+const TYPICAL_DEPTH := 10.5  ## vzdálenost kamery od hráče ve 3. osobě
 const MARK_GOLD := Color("#ffd34d")
 const MARK_BLUE := Color("#8fd8ff")
 
@@ -20,8 +21,10 @@ func _init() -> void:
 	name = "NameLabel"
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	no_depth_test = true
-	fixed_size = false
-	pixel_size = 0.0045
+	# D-194: stálá velikost na obrazovce – jméno blízko kamery už není obří a vzdálené drobné
+	# (pixel_size odpovídá dřívější velikosti při běžné vzdálenosti kamery ~10,5 m)
+	fixed_size = true
+	pixel_size = 0.0045 / TYPICAL_DEPTH
 	font_size = 36
 	outline_size = 12
 	modulate = Color("#ffe8a8")
@@ -34,7 +37,8 @@ func _ready() -> void:
 	marker.name = "QuestMark"
 	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	marker.no_depth_test = true
-	marker.pixel_size = 0.009
+	marker.fixed_size = true
+	marker.pixel_size = 0.009 / TYPICAL_DEPTH
 	marker.font_size = 48
 	marker.outline_size = 14
 	marker.outline_modulate = Color(0.12, 0.06, 0.0, 1.0)

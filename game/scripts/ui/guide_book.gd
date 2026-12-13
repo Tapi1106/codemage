@@ -4,7 +4,8 @@ extends GameWindow
 
 const CONTENT := "res://data/guidebook.json"
 const GearAppearance = preload("res://scripts/systems/gear_appearance.gd")
-var _tabs: HFlowContainer
+var _tabs: VBoxContainer     ## D-194: obsah vlevo (dřív dvě řady záložek nahoře)
+var _search: LineEdit
 var _scroll: ScrollContainer
 var _page: VBoxContainer
 var _buttons: Array[Button] = []
@@ -13,16 +14,37 @@ var _selected := 0
 
 
 func _init() -> void:
-	super("Příručka mága" if Loc.language == "cs" else "Mage's Guide", "book", Vector2(1140, 670))
-	_tabs = HFlowContainer.new()
-	_tabs.add_theme_constant_override("h_separation", 8)
-	body.add_child(_tabs)
+	super("Příručka mága" if Loc.language == "cs" else "Mage's Guide", "book", Vector2(1240, 680))
+	var split := HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 14)
+	body.add_child(split)
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 250
+	side.add_theme_constant_override("separation", 6)
+	split.add_child(side)
+	_search = LineEdit.new()
+	_search.name = "Search"
+	_search.placeholder_text = "hledat v příručce…" if Loc.language == "cs" else "search the guide…"
+	_search.clear_button_enabled = true
+	_search.add_theme_font_size_override("font_size", 20)
+	_search.text_changed.connect(_on_search)
+	side.add_child(_search)
+	var toc := ScrollContainer.new()
+	toc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	toc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	side.add_child(toc)
+	_tabs = VBoxContainer.new()
+	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tabs.add_theme_constant_override("separation", 0)
+	toc.add_child(_tabs)
 	var paper := PanelContainer.new()
 	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var paper_style := UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 4)
 	paper_style.set_content_margin_all(18)
 	paper.add_theme_stylebox_override("panel", paper_style)
-	body.add_child(paper)
+	split.add_child(paper)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
@@ -59,7 +81,8 @@ func _on_open() -> void:
 		for i in _chapters.size():
 			var button := Button.new()
 			button.text = Loc.pick(_chapters[i], "title")
-			button.add_theme_font_size_override("font_size", 20)
+			button.add_theme_font_size_override("font_size", 22)
+			UiTheme.style_row(button, false)
 			button.toggle_mode = true
 			button.button_group = group
 			button.pressed.connect(show_chapter.bind(i))
@@ -72,9 +95,39 @@ func _on_open() -> void:
 func show_chapter(index: int) -> void:
 	_selected = index
 	_buttons[index].set_pressed_no_signal(true)
+	_render_sections(_chapters[index].sections)
+
+
+## D-194: hledání napříč všemi kapitolami – ukáže odpovídající oddíly s názvem kapitoly.
+func _on_search(query: String) -> void:
+	var q := query.strip_edges().to_lower()
+	if q.is_empty():
+		show_chapter(_selected)
+		return
+	var found: Array = []
+	for chapter: Dictionary in _chapters:
+		for section: Dictionary in chapter.sections:
+			var hay := (Loc.pick(section, "heading") + " " + Loc.pick(section, "text") + " " + str(section.get("code", ""))).to_lower()
+			if hay.contains(q):
+				var copy := section.duplicate()
+				copy["heading_cs"] = Loc.pick(chapter, "title") + " › " + Loc.pick(section, "heading")
+				copy["heading_en"] = copy["heading_cs"]
+				found.append(copy)
+	_render_sections(found)
+	if found.is_empty():
+		_add_text(_page, "Nic nenalezeno." if Loc.language == "cs" else "Nothing found.", 23, UiTheme.INK)
+
+
+func search(query: String) -> int:
+	_search.text = query
+	_on_search(query)
+	return _page.get_child_count()
+
+
+func _render_sections(sections: Array) -> void:
 	for child in _page.get_children():
 		child.free()
-	for section: Dictionary in _chapters[index].sections:
+	for section: Dictionary in sections:
 		var column := _page
 		var slot: String = section.get("slot", "")
 		if not slot.is_empty():

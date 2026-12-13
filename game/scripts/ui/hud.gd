@@ -84,6 +84,9 @@ func _ready() -> void:
 	var stats_button := Button.new()
 	stats_button.position = Vector2(265, 96)
 	stats_button.focus_mode = Control.FOCUS_NONE
+	stats_button.flat = true   # D-194: tichý odkaz u úrovně místo samostatného tlačítka
+	stats_button.add_theme_color_override("font_color", UiTheme.DIM)
+	stats_button.add_theme_color_override("font_hover_color", UiTheme.ACCENT)
 	stats_button.text = "Statistiky" if Loc.language == "cs" else "Stats"
 	stats_button.tooltip_text = ("Otevři statistiky (%s)" if Loc.language == "cs" else "Open stats (%s)") % Controls.key_caption("character_stats")
 	stats_button.pressed.connect(character_stats_requested.emit)
@@ -158,9 +161,18 @@ func _ready() -> void:
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(20, -370), Vector2(560, 200))
+	# D-194: panel jen tak vysoký jako text, roste nahoru a po chvíli zmizí (dřív velký prázdný box navždy)
+	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(20, -180), Vector2(560, 10))
+	_log.fit_content = true
+	_log.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_log.custom_minimum_size.y = 0
 	_log.visible = false
 	add_child(_log)
+	_log_timer = Timer.new()
+	_log_timer.one_shot = true
+	_log_timer.wait_time = LOG_SECONDS
+	_log_timer.timeout.connect(_fade_log)
+	add_child(_log_timer)
 
 	_hint = Label.new()
 	# D-181: tmavý poloprůhledný podklad – nápověda je čitelná i na světlé zemi (Hory, Město)
@@ -191,7 +203,7 @@ func _ready() -> void:
 			width = minf(width, text_width)
 		var top := 108.0 if map_available else 52.0
 		if map_available:
-			_hint.add_theme_font_size_override("font_size", 18)
+			_hint.add_theme_font_size_override("font_size", 22)   # D-194: pixelové písmo pod 22 px se zmenší na polovinu
 		else:
 			top = clampf(get_viewport_rect().size.y * 0.075, 12.0, 52.0)
 			_hint.add_theme_font_size_override("font_size", clampi(roundi(width / 34.0), 12, 24))
@@ -300,7 +312,7 @@ func _refresh_slots() -> void:
 		var tname := SpellRules.type_name(types[i]) if i < types.size() else ""
 		_slots[i].title.visible = not locked
 		_slots[i].panel.custom_minimum_size = Vector2(62, 54) if locked else Vector2(200, 88)
-		_slots[i].title.text = s.name if not s.is_empty() else "—"
+		_slots[i].title.text = s.name if not s.is_empty() else ("volný slot" if Loc.language == "cs" else "empty slot")
 		_slots[i].icon.region = Rect2(slot_icon(s, locked) * 32, 0, 32, 32)
 		_slots[i].panel.self_modulate = Color(0.6, 0.6, 0.66) if locked else Color.WHITE
 		var key := Controls.key_caption("cast_%d" % (i + 1))
@@ -357,6 +369,21 @@ func log_message(text: String, kind := "info") -> void:
 	_log.clear()
 	_log.append_text("\n".join(_log_lines))
 	_log.visible = true
+	_log.modulate.a = 1.0
+	if _log_tween:
+		_log_tween.kill()
+	_log_timer.start(LOG_SECONDS if kind != "print" else LOG_SECONDS * 2.0)
+
+
+const LOG_SECONDS := 7.0
+var _log_timer: Timer
+var _log_tween: Tween
+
+
+func _fade_log() -> void:
+	_log_tween = create_tween()
+	_log_tween.tween_property(_log, "modulate:a", 0.0, 0.8)
+	_log_tween.tween_callback(func(): _log.visible = false; _log_lines.clear())
 
 
 var _prompt: Label
