@@ -1164,3 +1164,6 @@ Generátor terénních úkolů označí pro každý region existující opravu s
 ## D-188 – Čitelnost HUDu, navigace v terénu a značení útoků
 
 Přehled kláves je dostupný na štítku Zkratky i po úvodní nápovědě. Kontextová bojová nápověda má přednost. Hlavní cíl se zalamuje do dvou řádků a názvy destinací zůstávají u bran. Regionální siluety, lampy a vstupní objekty používají stávající geometrii map a průchody. Odraz střely používá signál při otočení k bossovi. Obrys nabíjeného útoku vyznačuje stávající trajektorii.
+
+## D-189 – Testy nepoužívají hráčovo nastavení · přijato · rozhodnuto bez Daniela – ke kontrole
+Při běhu GUT (`gut_cmdln` v argumentech) `Settings` nečte ani nezapisuje `user://settings.json`, ale `user://settings_gut.json`, který se na začátku smaže. Testy tak běží z výchozích hodnot nezávisle na tom, jak má hráč hru nastavenou (pohled z první osoby, FOV, velikosti písma, klávesy), a nemůžou hráči nastavení přepsat.

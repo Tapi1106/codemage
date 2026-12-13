@@ -8,6 +8,10 @@ enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
 const FONT_SIZES := [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 36, 38, 44, 50, 55, 64, 72, 80]
 const PATH := "user://settings.json"
+## Při běhu testů (GUT) se nastavení hráče nečte ani nepřepisuje – testy začínají z výchozích hodnot
+## a ukládají do vlastního souboru (dřív Danielovo FOV / pohled z první osoby rozbíjely testy kamery).
+const TEST_PATH := "user://settings_gut.json"
+var file_path := PATH
 
 var music := 0.8
 var sfx := 0.9
@@ -38,8 +42,18 @@ var compiler_path := ""        ## 2. dějství: zvolený kompilátor C++ (cesta)
 
 
 func _ready() -> void:
+	if running_tests():
+		file_path = TEST_PATH
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	load_settings()
 	apply()
+
+
+static func running_tests() -> bool:
+	for arg in OS.get_cmdline_args():
+		if "gut_cmdln" in arg:
+			return true
+	return false
 
 
 func apply() -> void:
@@ -89,14 +103,14 @@ func to_dict() -> Dictionary:
 
 
 func save_settings() -> void:
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	var f := FileAccess.open(file_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(to_dict(), "  "))
 
 
 func load_settings() -> void:
-	if not FileAccess.file_exists(PATH):
+	if not FileAccess.file_exists(file_path):
 		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var d = JSON.parse_string(FileAccess.get_file_as_string(file_path))
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	for k in d:

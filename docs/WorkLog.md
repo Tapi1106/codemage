@@ -7,6 +7,7 @@
     - Barva textu editoru byla natvrdo přepsaná na `CodeEdit`, takže vysoký kontrast už nedával bílou. Barva #efe7f5 se přesunula do motivu (`UiTheme`) a vysoký kontrast ji znovu přepíná na bílou.
     - Test odměny z truhly při pauze čekal pevných 0,4 s. Při softwarovém vykreslování trvá jeden snímek přes 0,3 s, takže tween nestihl udělat krok. Test teď měří po snímcích s limitem reálného času. Chování hry se nemění.
   - Směrovka brány používala znak ◆, který výchozí font nemá (zobrazil by se čtvereček). Nahrazen znakem ».
+  - Na Windows selhalo 7 testů (kamera, pohled z první osoby, prolog, zkratky HUDu). Příčina: testy načítaly hráčovo `user://settings.json` (pohled z první osoby, FOV 95) a některé testy ho dokonce přepisovaly. `Settings` teď pod GUTem čte i ukládá jen `user://settings_gut.json`, který se při startu testů smaže. Ověřeno na Linuxu se záměrně nastaveným „nepřátelským“ settings.json: všechny dotčené skripty prošly a hráčův soubor zůstal beze změny.
   - Snímky Soudu, Bažiny, Skladů, Kovárny, Hor a Vesnice při 1280×720: cíl už nepřekrývá název oblasti a text se zalomí na dva řádky.
 
 ## 2026-11-29
