@@ -416,3 +416,9 @@
 - Zbývající kódové questy dostaly Pythonové varianty se zachovanými zadavateli, odměnami a místem v kampani. Doplněné jsou cvičné hacky, skládačky, samostatné programy, testy rozbitých implementací a opravy ve světě.
 - Python má vlastní minilekce, Kodex, strom, příručku, dialogy a volitelné přeskočení prologu. Tabule Mistrů má všech osm algoritmických výzev a oddělený žebříček. Sova používá stav konkrétního vyvolání.
 - Referenční testy procházejí všechny Pythonové úlohy, příklady, opakovací výzvy, zámky a generovaná kola Mistra. Herní test ověřuje i zásah projektilu z pomocníka a rozhraní konzole.
+
+## 2026-12-13 · Soukromé vydání v0.1.28-playtest
+
+- Vydání ze zdroje 31a7160 přidává výběr C++ a Pythonu v nové hře a Pythonovou osnovu v obou dějstvích.
+- Místní testy cpplite prošly. Z 426 herních testů prošlo 425 a test sanitizéru byl přeskočen kvůli místnímu kompilátoru.
+- Ověřeno spuštění obou vydaných balíčků, SHA-256 všech pěti nahraných souborů a přihlášená aktualizace z 0.1.27 na Windows i Linuxu v oddělených instalacích se zachováním testovacích uložených dat.
