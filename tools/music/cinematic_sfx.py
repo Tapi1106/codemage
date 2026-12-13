@@ -73,25 +73,94 @@ def impact():
     return np.tanh((boom * 1.6 + crack * 0.8) * 1.3)
 
 
+def formant_voice(f0, dur, formants, breath=0.25, jitter=0.012, seed=1):
+    """Hlas tvora: zdroj s plynule se měnící výškou (glotální pulzy = měkký pilový tón, ne bzučák)
+    protažený rezonancemi hrdla (formanty), s dechem a jemným chvěním. f0 a formanty jsou funkce času."""
+    r = np.random.default_rng(seed)
+    n, t = t_axis(dur)
+    pitch = f0(t) * (1 + jitter * np.convolve(r.normal(0, 1, n), np.ones(800) / 800, mode="same") * 20)
+    ph = np.cumsum(pitch) / SR
+    # měkký zdroj: součet prvních harmonických s klesající amplitudou (zaoblený tvar vlny)
+    src = sum(np.sin(2 * math.pi * k * ph) / k ** 1.6 for k in range(1, 14))
+    src += breath * r.normal(0, 1, n)
+    out = np.zeros(n)
+    blk = 1024
+    for i in range(0, n, blk):
+        tt = t[i]
+        seg = src[i:i + blk]
+        acc = np.zeros(len(seg))
+        for fc, bw, g in formants(tt):
+            acc += band(seg, max(40.0, fc - bw / 2), fc + bw / 2) * g
+        out[i:i + blk] = acc
+    return out
+
+
+def space(x, seconds=1.6, wet=0.35):
+    """Prostor arény – krátký dozvuk, aby řev nezněl „na sucho“."""
+    n = int(seconds * SR)
+    tt = np.arange(n) / SR
+    ir = low(rng.normal(0, 1, n), 5000) * np.exp(-tt * 6.9 / seconds)
+    ir /= np.sqrt((ir ** 2).sum())
+    from scipy.signal import fftconvolve
+    tail = fftconvolve(x, ir)
+    out = np.zeros(len(tail))
+    out[: len(x)] += x
+    return out + tail * wet * 3.0
+
+
 def roar_beast():
-    """Zvířecí řev (vlk, hydra): hrubý tón s formanty, stoupá a klesá."""
-    n, t = t_axis(2.4)
-    f = 110 + 60 * np.sin(np.pi * np.clip(t / 2.0, 0, 1)) - 30 * t
-    ph = np.cumsum(f) / SR
-    raw = (2 * (ph % 1.0) - 1) + 0.6 * rng.normal(0, 1, n)
-    x = band(raw, 250, 900) * 1.2 + band(raw, 1100, 2200) * 0.6 + low(raw, 200) * 0.8
-    x *= 1 + 0.4 * np.sin(2 * math.pi * 28 * t)  # chrapot
-    env = np.clip(t / 0.25, 0, 1) * np.exp(-np.clip(t - 1.4, 0, None) * 2.5)
-    return np.tanh(x * env * 2.2)
+    """Dvouhlavý vlk: táhlé vytí dvou hlav (druhá o kvintu výš a později), před ním zavrčení."""
+    dur = 3.4
+    howl = lambda base: (lambda t: base * (1 + 0.55 * np.clip(t / 0.5, 0, 1) - 0.12 * np.clip((t - 1.6) / 1.4, 0, 1)) * (1 + 0.012 * np.sin(2 * math.pi * 5.2 * t)))
+    vowel = lambda t: [(700 + 250 * min(1.0, t / 0.6), 260, 1.0), (1150 - 300 * min(1.0, t / 1.5), 300, 0.45), (2600, 400, 0.12)]
+    a = formant_voice(howl(330), dur, vowel, breath=0.18, seed=3)
+    b = formant_voice(howl(495), dur, vowel, breath=0.18, seed=4)
+    n, t = t_axis(dur)
+    env_a = np.clip(t / 0.35, 0, 1) * np.clip((dur - t) / 1.2, 0, 1)
+    shift = int(0.45 * SR)
+    env_b = np.zeros(n)
+    env_b[shift:] = env_a[: n - shift]
+    b = np.concatenate([np.zeros(shift), b[: n - shift]])
+    # krátké zavrčení na začátku (nízké, pomalu modulované – žádný bzukot)
+    gn, gt = t_axis(0.9)
+    growl = low(rng.normal(0, 1, gn), 320) * (0.6 + 0.4 * np.sin(2 * math.pi * 9 * gt)) * np.sin(np.pi * gt / 0.9)
+    x = a * env_a + b * env_b * 0.8
+    x[: gn] += growl * 0.9
+    return space(x, 2.2, 0.45)
+
+
+def roar_hydra():
+    """Hydra: syčení několika hlav a hluboký hrdelní řev."""
+    dur = 3.2
+    n, t = t_axis(dur)
+    roar = formant_voice(lambda tt: 70 + 25 * np.sin(np.pi * np.clip(tt / 2.4, 0, 1)), dur,
+                         lambda tt: [(420, 220, 1.0), (850, 260, 0.6), (1900, 400, 0.2)], breath=0.6, seed=5)
+    hiss = np.zeros(n)
+    for k, start in enumerate((0.0, 0.35, 0.8)):
+        hn = int(1.6 * SR)
+        i = int(start * SR)
+        ht = np.arange(hn) / SR
+        h = sosfilt(butter(2, [3500 + 800 * k, 9000], "bandpass", fs=SR, output="sos"), rng.normal(0, 1, hn)) * np.sin(np.pi * ht / 1.6) ** 1.5
+        hiss[i:i + hn] += h[: n - i]
+    env = np.clip((t - 0.6) / 0.4, 0, 1) * np.clip((dur - t) / 1.0, 0, 1)
+    return space(roar * env * 1.2 + hiss * 0.5, 2.0, 0.4)
 
 
 def roar_stone():
-    """Golem / Strážce: drcení kamene a hluboké zavrčení."""
-    n, t = t_axis(2.6)
-    growl = np.sin(2 * math.pi * np.cumsum(55 + 15 * np.sin(2 * math.pi * 3 * t)) / SR)
-    grind = band(rng.normal(0, 1, n), 120, 1500) * (0.5 + 0.5 * np.abs(np.sin(2 * math.pi * 7 * t)))
-    env = np.clip(t / 0.3, 0, 1) * np.exp(-np.clip(t - 1.6, 0, None) * 2.0)
-    return np.tanh((growl * 1.2 + grind) * env * 2.0)
+    """Golem / Strážce: hluboké skřípavé zahučení kamene, praskání a dunivý výdech."""
+    dur = 3.2
+    n, t = t_axis(dur)
+    groan = formant_voice(lambda tt: 48 + 10 * np.sin(np.pi * np.clip(tt / 2.6, 0, 1)), dur,
+                          lambda tt: [(300, 200, 1.0), (620, 240, 0.5), (1300, 300, 0.15)], breath=0.4, jitter=0.03, seed=6)
+    crack = np.zeros(n)
+    for _ in range(26):
+        i = int(rng.uniform(0.1, 2.6) * SR)
+        ln = int(rng.uniform(0.02, 0.08) * SR)
+        g = band(rng.normal(0, 1, ln), 600, 4000) * np.exp(-np.arange(ln) / (ln / 4))
+        crack[i:i + ln] += g[: n - i] * rng.uniform(0.3, 1.0)
+    sub = np.sin(2 * math.pi * np.cumsum(34 + 6 * np.sin(2 * math.pi * 0.7 * t)) / SR) * 0.5
+    env = np.clip(t / 0.5, 0, 1) * np.clip((dur - t) / 1.0, 0, 1)
+    return space((groan * 1.3 + sub) * env + crack * 0.5, 2.4, 0.45)
 
 
 def roar_magic():
@@ -105,7 +174,7 @@ def roar_magic():
     x[: len(b)] += b
     swell = o.cymbal_swell(1.2, 1.0)
     x[: len(swell)] += swell
-    return x
+    return space(x, 2.0, 0.4)
 
 
 def roar_shadow():
@@ -113,7 +182,7 @@ def roar_shadow():
     n, t = t_axis(2.6)
     w = o.whisper(2.6, 1.0)[:n][::-1]
     fall = np.sin(2 * math.pi * np.cumsum(220 * np.exp(-t * 1.2) + 40) / SR) * np.exp(-np.clip(t - 1.8, 0, None) * 3) * np.clip(t / 1.2, 0, 1)
-    return w * 2.5 + fall * 0.8
+    return space(w * 2.5 + fall * 0.8, 2.0, 0.4)
 
 
 def roar_knight():
@@ -124,7 +193,7 @@ def roar_knight():
     x[: len(horn)] += horn
     ring = o.anvil(1.0)[:n]
     x[: len(ring)] += ring * 2.0
-    return x
+    return space(x, 2.0, 0.4)
 
 
 def roar_glitch():
@@ -135,11 +204,10 @@ def roar_glitch():
     x[: len(g)] += g * 4
     x += band(rng.normal(0, 1, n), 2000, 8000) * (rng.random(n) < 0.02) * 2
     x += np.sin(2 * math.pi * np.cumsum(90 * np.exp(-t * 0.8) + 30) / SR) * np.clip((t - 1.2) / 0.3, 0, 1) * np.exp(-np.clip(t - 1.8, 0, None) * 3)
-    return x
-
+    return space(x, 2.0, 0.4)
 
 if __name__ == "__main__":
     for name, fn in [("cine_rumble", rumble), ("cine_whoosh", whoosh), ("cine_impact", impact),
-                     ("roar_beast", roar_beast), ("roar_stone", roar_stone), ("roar_magic", roar_magic),
+                     ("roar_beast", roar_beast), ("roar_hydra", roar_hydra), ("roar_stone", roar_stone), ("roar_magic", roar_magic),
                      ("roar_shadow", roar_shadow), ("roar_knight", roar_knight), ("roar_glitch", roar_glitch)]:
         print(save(name, fn()))

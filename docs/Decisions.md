@@ -1187,3 +1187,6 @@ Při běhu GUT (`gut_cmdln` v argumentech) `Settings` nečte ani nezapisuje `use
   - Generuje se vlastní syntézou (deterministicky, reprodukovatelně ze skriptu), ne z cizích nahrávek.
   - Předloha Boss.mp3 posloužila jako vzor tempa, hutnosti a nástrojů.
   - Danielovy skladby od Gemini zůstávají v regionech. Novou Hra.mp3 jsem nasadil do měst a citadely jako `realm`, protože jejich hudba byla zatím vesnická.
+
+## D-191 – Plynulejší cinematic, nové příchody a zvuky bossů · přijato · rozhodnuto bez Daniela – ke kontrole
+Časová osa: průlet 0–4,8 s, příchod 5,2 s, řev a titulek 7,3 s, přechod do pohledu hráče 9,0–10,8 s. Zkrácená verze začíná ve 4,4 s. Hydra má vlastní řev (`sfx_roar_hydra`). Kamera se v blízkém záběru dívá nejdřív na zem a sleduje odhalení bosse.

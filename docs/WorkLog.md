@@ -1,6 +1,21 @@
 # WorkLog
 
 ## 2026-12-13
+- D-191 (Claude), úpravy cinematicu podle Daniela (průlet byl „trhaný a rychlý“, vlk zněl „jak motorová pila“):
+  - **Průlet:** jeden plynulý pohyb 4,8 s (dřív 3 s a pak střih) po oblouku kolem bosse. Bez střihu přejde do blízkého záběru, kamera se dívá na zem a pak sleduje, jak se boss zvedá. Otřesy jsou plynulý šum místo náhodného škubání. Celý úvod trvá ~10,8 s.
+  - **Nové příchody:**
+    - Ze země: prasklina na zemi, trhavé vylézání 1,9 s s úlomky, nakonec se boss narovná.
+    - Seskok: rostoucí stín, boss přiletí natažený rychlostí, rázová vlna a podřep.
+    - Zhmotnění: magický kruh, spirála částic a zářivá silueta, která zhutní.
+    - Stín: černá silueta sestoupí a pak se vybarví.
+    - Undefined Behavior: barevné záblesky a posuny, které ustanou.
+    - Řev má rázovou vlnu.
+  - **Zvuky:** řev tvorů je teď hlas se zdrojem a rezonancemi hrdla (formanty) a dozvukem arény, místo pilového tónu s rychlou modulací.
+    - Vlk: táhlé vytí dvou hlav.
+    - Hydra: vlastní zvuk, syčení a hrdelní řev.
+    - Golem: kamenné zahučení s praskáním.
+    - Ostatní zvuky dostaly dozvuk.
+  - GUT na Linuxu 438/438.
 - D-190 (Claude): cinematic příchodu bossů a vlastní hudba každého bosse.
   - **Cinematic** (`game/scripts/world/boss_intro.gd`):
     - průlet kamerou, příchod bosse ve stylu podle druhu, řev, titulek a přechod do pohledu 3. nebo 1. osoby;

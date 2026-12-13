@@ -14,7 +14,7 @@ const STYLE := {
 	"two_headed_wolf": ["leap", "roar_beast", 4],
 	"avalanche_golem": ["rise", "roar_stone", 4],
 	"archivist": ["materialize", "roar_magic", 0],
-	"hydra": ["rise_water", "roar_beast", 2],
+	"hydra": ["rise_water", "roar_hydra", 2],
 	"dangling_shadow": ["shadow", "roar_shadow", 8],
 	"inheritance_knight": ["leap", "roar_knight", 1],
 	"generic_mage": ["materialize", "roar_magic", 0],
@@ -32,14 +32,15 @@ const EPITHET := {
 	"undefined_behavior": ["Chaos v srdci Jádra", "Chaos at the Heart of the Core"],
 }
 
-## časová osa (s) – plná verze
-const FLY_END := 3.0          ## konec průletu arénou
-const ENTRANCE := 3.25        ## boss se začne objevovat
-const ROAR := 4.55            ## řev + titulek
-const BLEND := 6.0            ## začátek přechodu do pohledu hráče
-const BLEND_TIME := 1.35
+## časová osa (s) – plná verze (D-191: pomalejší, plynulý průlet bez střihu)
+const FLY_END := 4.8          ## konec průletu – kamera plynule doletí do blízkého záběru
+const ENTRANCE := 5.2         ## boss se začne objevovat
+const ROAR := 7.3             ## řev + titulek
+const BLEND := 9.0            ## začátek přechodu do pohledu hráče
+const BLEND_TIME := 1.8
 ## zkrácená verze (aréna už navštívená)
-const SHORT_OFFSET := 2.9     ## o kolik se zkrácená verze posune vpřed (začne rovnou zblízka)
+const SHORT_OFFSET := 4.4     ## o kolik se zkrácená verze posune vpřed (začne těsně před příchodem)
+const RISE_TIME := 1.9        ## jak dlouho boss leze ze země
 
 var game: Node
 var boss: Boss
@@ -223,29 +224,17 @@ func advance(delta: float) -> void:
 	_overlay()
 
 
-func _omens() -> void:
-	if t >= ENTRANCE or t < _next_omen:
-		return
-	_next_omen = t + 0.45
-	var at := boss.global_position
-	match style:
-		"rise", "rise_water":   # země se chvěje, praská a práší
-			DustPuff.spawn(game.root3d, at + Vector3(randf_range(-1.2, 1.2), 0.0, randf_range(-1.2, 1.2)),
-				"water" if style == "rise_water" else "dirt", true)
-		"materialize", "shadow", "glitch":   # magie se stahuje do jednoho místa
-			Fx.burst(game.root3d, at + Vector3(0, 0.6, 0), _element, 10)
-		"leap":   # stín dopadu roste
-			pass
-
-
 func _events() -> void:
 	_omens()
-	if t >= 0.0 and not _fired.has("music"):
-		_fired["music"] = true
-		Audio.play_sfx("cine_whoosh", -6.0)
-	if style in ["rise", "rise_water"] and t >= ENTRANCE - 0.9 and not _fired.has("rumble"):
+	if not _fired.has("whoosh"):
+		_fired["whoosh"] = true
+		Audio.play_sfx("cine_whoosh", -8.0, 0.8)
+	if style in ["rise", "rise_water"] and t >= ENTRANCE - 1.2 and not _fired.has("rumble"):
 		_fired["rumble"] = true
-		Audio.play_sfx("cine_rumble", -2.0)
+		Audio.play_sfx("cine_rumble", -1.0)
+	if t >= ENTRANCE - 0.6 and not _fired.has("mark"):
+		_fired["mark"] = true
+		_ground_mark()
 	if t >= ENTRANCE and not _fired.has("entrance"):
 		_fired["entrance"] = true
 		_entrance_fx()
@@ -254,110 +243,247 @@ func _events() -> void:
 		Audio.play_sfx(_roar, 0.0)
 		if boss.sprite.sprite_frames.has_animation("attack_down"):
 			boss.sprite.play("attack_down")
-		Fx.burst(game.root3d, boss.global_position + Vector3(0, 1.4, 0), _element, 30)
+		_ring(boss.global_position + Vector3.UP * 0.05, Color(1.0, 0.85, 0.6, 0.8), 7.0, 0.9)
+		Fx.burst(game.root3d, boss.global_position + Vector3(0, _height * 0.5, 0), _element, 30)
+
+
+func _omens() -> void:
+	if t >= ENTRANCE + (RISE_TIME if style in ["rise", "rise_water"] else 0.0) or t < _next_omen:
+		return
+	var at := boss.global_position
+	match style:
+		"rise", "rise_water":   # země se chvěje, praská a práší – během vynořování i úlomky
+			_next_omen = t + (0.22 if t >= ENTRANCE else 0.5)
+			var r := 0.5 + randf() * (1.6 if t >= ENTRANCE else 1.1)
+			var a := randf() * TAU
+			DustPuff.spawn(game.root3d, at + Vector3(cos(a) * r, 0.0, sin(a) * r), "water" if style == "rise_water" else "dirt", true)
+			if t >= ENTRANCE:
+				Fx.burst(game.root3d, at + Vector3(cos(a) * r * 0.6, 0.3, sin(a) * r * 0.6), _element, 8)
+		"materialize", "glitch":   # magie se stahuje do jednoho místa po spirále
+			_next_omen = t + 0.18
+			var a := t * 4.0
+			var r := clampf((ENTRANCE + 1.4 - t) * 0.9, 0.3, 3.0)
+			Fx.burst(game.root3d, at + Vector3(cos(a) * r, 0.4 + r * 0.3, sin(a) * r), _element, 6,
+				Color("#7cffc4") if style == "glitch" else Color.WHITE)
+		"shadow":   # temný kouř
+			_next_omen = t + 0.3
+			Fx.burst(game.root3d, at + Vector3(randf_range(-0.6, 0.6), 0.3 + randf() * _height, randf_range(-0.6, 0.6)), 8, 8, Color(0.25, 0.15, 0.35))
+		_:
+			_next_omen = t + 1.0
+
+
+## Znamení na zemi: prasklina pod vylézajícím bossem, rostoucí stín pod skokanem, magický kruh u kouzelníků.
+func _ground_mark() -> void:
+	var at := boss.global_position + Vector3.UP * 0.04
+	match style:
+		"rise", "rise_water":
+			_disc(at, Color(0.05, 0.03, 0.02, 0.85) if style == "rise" else Color(0.1, 0.25, 0.3, 0.7), 0.4, 3.2, RISE_TIME + 1.0, 2.5)
+		"leap":
+			_disc(at, Color(0, 0, 0, 0.7), 0.2, 2.2, 1.0, 0.0)
+		"materialize", "glitch":
+			_ring(at, Color(0.7, 0.9, 1.0, 0.7) if style != "glitch" else Color(0.5, 1.0, 0.8, 0.7), 3.0, 2.2, true)
+		"shadow":
+			_disc(at, Color(0.08, 0.0, 0.12, 0.8), 0.5, 3.0, 2.5, 2.0)
 
 
 func _entrance_fx() -> void:
 	var at := boss.global_position
 	match style:
 		"rise", "rise_water":
-			for i in 3:
-				Fx.burst(game.root3d, at + Vector3(randf_range(-0.8, 0.8), 0.2, randf_range(-0.8, 0.8)), _element, 24)
+			for i in 4:
+				Fx.burst(game.root3d, at + Vector3(randf_range(-0.9, 0.9), 0.2, randf_range(-0.9, 0.9)), _element, 26)
 			DustPuff.spawn(game.root3d, at, "water" if style == "rise_water" else "dirt", true)
-		"leap":
-			pass   # dopad řeší _apply_entrance (náraz)
 		"materialize", "shadow":
-			Audio.play_sfx("cine_whoosh", -2.0, 0.8)
-			Fx.burst(game.root3d, at + Vector3(0, 1.2, 0), _element, 40)
+			Audio.play_sfx("cine_whoosh", -3.0, 0.7)
 		"glitch":
-			Fx.burst(game.root3d, at + Vector3(0, 1.2, 0), _element, 40, Color("#7cffc4"))
+			Audio.play_sfx("cine_whoosh", -3.0, 1.4)
+
+
+## Plochý kruh na zemi (radiální přechod), který naroste z r0 na r1 za grow s, drží a za fade s zmizí.
+func _disc(at: Vector3, color: Color, r0: float, r1: float, grow: float, hold: float) -> void:
+	var mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(2, 2)
+	mesh.mesh = plane
+	mesh.material_override = _radial_material(color, false)
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.position = at
+	mesh.scale = Vector3.ONE * r0
+	game.root3d.add_child(mesh)
+	var tw := mesh.create_tween()
+	tw.tween_property(mesh, "scale", Vector3.ONE * r1, grow).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(hold)
+	tw.tween_property(mesh.material_override, "albedo_color:a", 0.0, 1.2)
+	tw.tween_callback(mesh.queue_free)
+
+
+## Rázová vlna: světlý prstenec, který se rozběhne do stran a zmizí (dopad, řev). slow = pomalý kruh kouzla.
+func _ring(at: Vector3, color: Color, radius: float, seconds: float, slow := false) -> void:
+	var mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(2, 2)
+	mesh.mesh = plane
+	mesh.material_override = _radial_material(color, true)
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.position = at
+	mesh.scale = Vector3.ONE * (radius if slow else 0.3)
+	game.root3d.add_child(mesh)
+	var tw := mesh.create_tween().set_parallel()
+	if slow:
+		tw.tween_property(mesh, "rotation:y", TAU, seconds)
+		mesh.material_override.albedo_color.a = 0.0
+		tw.tween_property(mesh.material_override, "albedo_color:a", color.a, seconds * 0.4)
+		tw.tween_property(mesh.material_override, "albedo_color:a", 0.0, 0.5).set_delay(seconds)
+	else:
+		tw.tween_property(mesh, "scale", Vector3.ONE * radius, seconds).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+		tw.tween_property(mesh.material_override, "albedo_color:a", 0.0, seconds).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(mesh.queue_free)
+
+
+static var _textures: Dictionary = {}
+
+
+func _radial_material(color: Color, ring: bool) -> StandardMaterial3D:
+	if not _textures.has(ring):
+		var g := Gradient.new()
+		if ring:
+			g.offsets = PackedFloat32Array([0.0, 0.72, 0.86, 0.93, 1.0])
+			g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.05), Color(1, 1, 1, 1), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0)])
+		else:
+			g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+			g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0)])
+		var tex := GradientTexture2D.new()
+		tex.gradient = g
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(1.0, 0.5)
+		tex.width = 128
+		tex.height = 128
+		_textures[ring] = tex
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _textures[ring]
+	m.albedo_color = color
+	if ring:
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if color.v > 0.5 else BaseMaterial3D.BLEND_MODE_MIX
+	return m
+
+
+static func smoother(x: float) -> float:
+	x = clampf(x, 0.0, 1.0)
+	return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
 
 
 ## Stav příchodu bosse v čase e (sekundy od začátku příchodu; záporné = ještě není vidět).
 func _apply_entrance(e: float) -> void:
 	var s := boss.sprite
-	var height := _height + 0.3
-	var k := clampf(e / 1.15, 0.0, 1.0)
 	s.position = _sprite_base
 	s.scale = _sprite_scale
 	s.modulate = Color.WHITE
 	s.visible = true
 	match style:
 		"rise", "rise_water":
-			# vyleze ze země: pod úrovní terénu ho zakrývá zem, s otřesy
-			var ease := 1.0 - pow(1.0 - k, 3.0)
-			s.position.y = _sprite_base.y - height * (1.0 - ease)
-			s.position.x = _sprite_base.x + (sin(e * 55.0) * 0.06 if k < 1.0 and e > 0.0 else 0.0)
+			# vylézá ze země v trhavých záběrech (přitahuje se), zem ho zakrývá, pak se narovná
+			var k := clampf(e / RISE_TIME, 0.0, 1.0)
+			var heave := smoother(k) + 0.05 * sin(k * PI * 5.0) * (1.0 - k)
+			s.position.y = _sprite_base.y - (_height + 0.3) * (1.0 - clampf(heave, 0.0, 1.0))
+			if e > 0.0 and k < 1.0:
+				s.position.x = _sprite_base.x + sin(e * 31.0) * 0.035 * (1.0 - k)
+			if k >= 1.0 and e < RISE_TIME + 0.5:   # nádech – narovná se
+				var b := (e - RISE_TIME) / 0.5
+				s.scale = _sprite_scale * Vector3(1.0, 1.0 + 0.05 * sin(b * PI), 1.0)
 			s.visible = e > -0.05
 		"leap":
-			# seskok z výšky s tvrdým dopadem
-			var fall := clampf(e / 0.55, 0.0, 1.0)
-			s.position.y = _sprite_base.y + 14.0 * (1.0 - fall * fall)
+			# stín roste, pak boss přiletí z výšky natažený rychlostí, dopadne do podřepu a narovná se
+			var fall := clampf(e / 0.45, 0.0, 1.0)
+			s.position.y = _sprite_base.y + 18.0 * (1.0 - fall * fall)
 			s.visible = e > 0.0
+			if e > 0.0 and fall < 1.0:
+				s.scale = _sprite_scale * Vector3(0.88, 1.22, 1.0)
 			if fall >= 1.0 and not _fired.has("land") and e < 50.0:
 				_fired["land"] = true
 				Audio.play_sfx("cine_impact", 0.0)
-				Fx.burst(game.root3d, boss.global_position + Vector3(0, 0.2, 0), _element, 36)
+				_ring(boss.global_position + Vector3.UP * 0.05, Color(1.0, 0.95, 0.85, 0.9), 6.5, 0.7)
+				for i in 3:
+					Fx.burst(game.root3d, boss.global_position + Vector3(randf_range(-1, 1), 0.2, randf_range(-1, 1)), _element, 24)
 				DustPuff.spawn(game.root3d, boss.global_position, "dirt", true)
-			if fall >= 1.0 and e < 1.0:   # dosednutí do podřepu
-				var squash := 1.0 - clampf((e - 0.55) / 0.35, 0.0, 1.0)
-				s.scale = _sprite_scale * Vector3(1.0 + 0.18 * squash, 1.0 - 0.22 * squash, 1.0)
+			if fall >= 1.0 and e < 1.4:
+				var r := clampf((e - 0.45) / 0.9, 0.0, 1.0)
+				var squash := (1.0 - smoother(r))
+				s.scale = _sprite_scale * Vector3(1.0 + 0.2 * squash, 1.0 - 0.26 * squash, 1.0)
 		"materialize":
-			s.modulate.a = k
-			s.scale = _sprite_scale * lerpf(0.2, 1.0, 1.0 - pow(1.0 - k, 2.0))
+			# zářivá silueta, která se zhutní do bosse; krátký přešvih velikosti
+			var k := smoother(e / 1.6)
+			var glow := 1.0 + 3.0 * (1.0 - k)
+			s.modulate = Color(glow, glow, glow * 1.1, clampf(e / 0.6, 0.0, 1.0))
+			s.scale = _sprite_scale * (lerpf(0.6, 1.0, k) + 0.06 * sin(k * PI))
 			s.visible = e > 0.0
 		"shadow":
-			# sestoupí z temnoty: zprůhledněný, shora a s chvěním
-			s.modulate = Color(0.4 + 0.6 * k, 0.4 + 0.6 * k, 0.5 + 0.5 * k, k)
-			s.position.y = _sprite_base.y + 3.0 * (1.0 - k)
+			# černá silueta pomalu sestoupí, pak se z ní vybarví
+			var k := smoother(e / 2.0)
+			var c := smoother((e - 1.0) / 1.0)
+			s.modulate = Color(c, c * 0.9, c, clampf(e / 0.8, 0.0, 1.0))
+			s.position.y = _sprite_base.y + 3.5 * (1.0 - k)
 			s.visible = e > 0.0
 		"glitch":
-			# „vyrenderuje se z chyb“: bliká, poskakuje, pak drží
-			s.visible = e > 0.0 and (k >= 1.0 or fmod(e * 23.0, 1.0) > 0.35)
-			if k < 1.0 and e > 0.0:
-				s.position.x = _sprite_base.x + (fmod(e * 37.0, 1.0) - 0.5) * 0.8 * (1.0 - k)
-				s.modulate = Color(0.6, 1.6, 1.2, 0.5 + 0.5 * k)
+			# „vyrenderuje se z chyb“: posuny a barevné záblesky, které postupně ustanou
+			var k := clampf(e / 1.8, 0.0, 1.0)
+			var tick := floorf(e * 14.0)
+			var noise := fmod(sin(tick * 12.9898) * 43758.5453, 1.0)
+			s.visible = e > 0.0 and (k >= 0.85 or absf(noise) > 0.3 * (1.0 - k))
+			if e > 0.0 and k < 1.0:
+				s.position.x = _sprite_base.x + noise * 0.7 * (1.0 - k)
+				s.position.y = _sprite_base.y + absf(fmod(noise * 7.0, 1.0)) * 0.4 * (1.0 - k)
+				var flash: Color = [Color(1.6, 0.4, 0.6), Color(0.4, 1.6, 1.4), Color(1, 1, 1)][int(absf(tick)) % 3]
+				s.modulate = Color(flash.r, flash.g, flash.b, 0.5 + 0.5 * k).lerp(Color.WHITE, k)
 
 
-## Kamera cinematicu v čase t (mimo přechod).
+## Kamera cinematicu v čase t (mimo přechod): jeden plynulý pohyb – průlet obloukem kolem bosse,
+## který bez střihu přejde v nízký záběr zblízka a pomalé najetí.
 func _place_camera() -> void:
 	var center := boss.global_position
 	var side := _arena_dir.cross(Vector3.UP).normalized()
-	var look := center + Vector3.UP * 1.6
-	var shake := Vector3.ZERO
+	var far := 1.35 * _height + 2.4
+	if _close_angle == INF:
+		_close_angle = _pick_close_angle(center, side, far)
+	var angle: float
+	var dist: float
+	var height: float
+	var look_y: float
 	if t < FLY_END:
-		# průlet: oblouk kolem bosse, z výšky dolů, od hráče na stranu
-		var k := smoothstep(0.0, 1.0, t / FLY_END)
-		var angle := lerpf(-0.35, 1.05, k)
-		var radius := lerpf(15.0, 9.0, k)
-		var dir := (_arena_dir * cos(angle) + side * sin(angle)).normalized()
-		var height := lerpf(10.5, 4.2, k)
-		cam.global_position = center + dir * (_fit(center, dir, radius) if height < 7.0 else radius) + Vector3.UP * height
-		cam.fov = lerpf(58.0, 50.0, k)
-		look = center + Vector3.UP * lerpf(0.4, 1.4, k)
+		var u := smoother(t / FLY_END)
+		angle = lerpf(_close_angle - 1.9, _close_angle, u)
+		dist = lerpf(17.0, far, pow(u, 0.85))
+		height = lerpf(11.5, 1.7, pow(u, 1.25))
+		look_y = lerpf(0.5, 0.35, u)
 	else:
-		# nízký dramatický záběr zblízka, pomalé najetí
-		# nízký úhel zespodu – boss působí mohutně; vzdálenost podle jeho výšky, aby byl celý v záběru
-		var k := clampf((t - FLY_END) / (BLEND - FLY_END), 0.0, 1.0)
-		var far := 1.55 * _height + 2.2
-		if _close_angle == INF:
-			_close_angle = _pick_close_angle(center, side, far)
-		var dir := (_arena_dir * cos(_close_angle) + side * sin(_close_angle)).normalized()
-		var dist := _fit(center, dir, lerpf(far, far * 0.82, k))
-		cam.global_position = center + dir * dist + Vector3.UP * lerpf(0.7, 0.9, k)
-		# když se kamera do arény nevejde, rozšíří záběr, aby byl boss celý
-		var need := rad_to_deg(2.0 * atan(1.3 * _height * 0.5 / dist))
-		cam.fov = clampf(maxf(lerpf(52.0, 47.0, k), need), 40.0, 78.0)
-		look = center + Vector3.UP * (_height * lerpf(0.5, 0.58, k))
-		var quake := 0.0
-		if style in ["rise", "rise_water"] and t > ENTRANCE - 0.6 and t < ENTRANCE + 1.3:
-			quake = 0.07
-		if t > ROAR and t < ROAR + 0.7:
-			quake = 0.12 * (1.0 - (t - ROAR) / 0.7)
-		if style == "leap" and t > ENTRANCE + 0.5 and t < ENTRANCE + 0.9:
-			quake = 0.16
-		shake = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * quake
-	cam.look_at_from_position(cam.global_position + shake, look, Vector3.UP)
+		# kamera se dívá na zem (prasklinu, stín), pak sleduje, jak se boss zvedá, a pomalu najíždí
+		var k := smoother((t - FLY_END) / (BLEND - FLY_END))
+		var reveal := smoother((t - ENTRANCE) / (RISE_TIME if style in ["rise", "rise_water"] else 1.2))
+		angle = _close_angle + 0.12 * k
+		dist = lerpf(far, far * 0.82, k)
+		height = lerpf(1.7, 1.1, reveal)
+		look_y = lerpf(0.35, _height * 0.56, reveal)
+	var dir := (_arena_dir * cos(angle) + side * sin(angle)).normalized()
+	if height < 7.0:
+		dist = minf(dist, _fit(center, dir, dist))
+	cam.global_position = center + dir * dist + Vector3.UP * height
+	var need := rad_to_deg(2.0 * atan(1.3 * _height * 0.5 / maxf(dist, 0.5)))
+	var base_fov := lerpf(58.0, 50.0, smoother(t / FLY_END)) if t < FLY_END else lerpf(50.0, 46.0, smoother((t - FLY_END) / (BLEND - FLY_END)))
+	cam.fov = clampf(maxf(base_fov, need if t >= FLY_END - 0.8 else 0.0), 40.0, 78.0)
+	# otřesy plynulým šumem (ne náhodným škubáním)
+	var quake := 0.0
+	if style in ["rise", "rise_water"] and t > ENTRANCE - 1.2 and t < ENTRANCE + RISE_TIME:
+		quake = 0.045
+	if style == "leap" and t > ENTRANCE + 0.45 and t < ENTRANCE + 1.0:
+		quake = 0.14 * (1.0 - (t - ENTRANCE - 0.45) / 0.55)
+	if t > ROAR and t < ROAR + 0.9:
+		quake = maxf(quake, 0.08 * (1.0 - (t - ROAR) / 0.9))
+	var shake := Vector3(sin(t * 23.0) + sin(t * 37.0) * 0.5, sin(t * 29.0) * 0.7, sin(t * 19.0)) * quake
+	cam.look_at_from_position(cam.global_position + shake, center + Vector3.UP * look_y + shake * 0.5, Vector3.UP)
+	if t >= FLY_END - 0.3:
+		_hide_player(true)
 
 
 ## Vybere úhel blízkého záběru: bez překážky mezi kamerou a bossem a s co největším odstupem.
