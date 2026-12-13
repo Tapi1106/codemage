@@ -1,5 +1,19 @@
 # CurrentState
 
+## Příchod bossů a hudba (D-190)
+
+- Při vstupu do arény běží cinematic. Kamera nejdřív proletí arénou, pak se z nízkého úhlu dívá na příchod bosse a nakonec plynule dojede do pohledu, který má hráč zvolený (3. nebo 1. osoba).
+- Způsob příchodu podle bosse:
+  - vyleze ze země: Strážce, Golem, Hydra (ta z bahna),
+  - seskočí z výšky: Vlk, Rytíř,
+  - zhmotní se: Archivář, Mág,
+  - sestoupí z temnoty: Stín,
+  - „vyrenderuje se z chyb“: Undefined Behavior.
+- Po řevu se ukáže titulek se jménem a přízviskem bosse.
+- Jakákoli klávesa úvod přeskočí. Při dalším příchodu do stejné arény se hraje zkrácená verze. Pod GUTem se úvod sám nespouští.
+- Každý boss má vlastní skladbu `boss_<id>.ogg` (orchestrální syntéza v `tools/music/`, styl podle Danielovy předlohy Boss.mp3). Úvodní 4 takty skladby hrají pod cinematicem.
+- Města, Citadela, Soud, Sklady, Město hlaviček a Brána překladače hrají Danielovu skladbu Hra.mp3 jako `realm.ogg`.
+
 ## Čitelnější HUD a orientace ve světě (D-188)
 
 HUD po úvodním zobrazení zkratek přejde na malý štítek s přehledem při najetí. Cíl má až dva řádky s kontrastním podkladem. Zamčené sloty jsou kompaktní. Okraje venkovních map mají rozmanitější siluety, přístupy k regionálním branám se odlišují povrchem. Soud, bažina, Sklady a Kovárna mají upravené vstupy nebo osvětlení. Varování nabíjených útoků mají uzavřený obrys a odražená střela má vlastní zvuk, záblesk a směrovou značku.

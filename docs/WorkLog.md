@@ -1,6 +1,18 @@
 # WorkLog
 
 ## 2026-12-13
+- D-190 (Claude): cinematic příchodu bossů a vlastní hudba každého bosse.
+  - **Cinematic** (`game/scripts/world/boss_intro.gd`):
+    - průlet kamerou, příchod bosse ve stylu podle druhu, řev, titulek a přechod do pohledu 3. nebo 1. osoby;
+    - kamera zůstává uvnitř arény, blízký záběr si vybere úhel bez překážky a podle výšky bosse upraví vzdálenost a FOV;
+    - přeskočení klávesou, zkrácená verze při opakované návštěvě.
+  - **Hudba:**
+    - `tools/music/orchestra.py` je syntezátor (vlnové tabulky, Karplus-Strong, bicí, konvoluční dozvuk, bezešvá smyčka);
+    - `tools/music/boss_themes.py` obsahuje 9 témat s vlastní tóninou, tempem, leitmotivem a barvami;
+    - `tools/music/cinematic_sfx.py` generuje dunění, svist, dopad a 6 druhů řevu.
+  - Po Danielově připomínce „víc epicky“ přibyl čtyřhlasý sbor, soubor taiko bubnů, žesťová sforzanda, tremolo, gradace a filmové údery.
+  - Předloha Hra.mp3 je jako `realm.ogg` pro města (dřív tam hrála vesnická hudba).
+  - Testy: `test_boss_intro.gd` (8) a rozšířený `test_music.gd`. Snímky: `game/tools/intro_shots.gd` (u r9 původně zakrýval bosse sloup, proto přibyl výběr úhlu).
 - D-188: kompaktní HUD, směrovky regionálních bran, odlišené hranice a vstupy, nasvícení lávek v bažině a výraznější signály útoků a odrazu u bossů.
 - D-188 dokončení (Claude, po ChatGPT, kterému došel limit uprostřed ověřování):
   - Úplný GUT na Linuxu ukázal 2 selhání a obě vznikla už v D-187.

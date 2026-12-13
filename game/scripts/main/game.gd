@@ -15,6 +15,7 @@ extends Node
 @export var region := 1
 ## Boss arény: {boss_id, display_name, sprite_name, max_hp, phases, scale} – prázdné = Strážce Typů (Region 1)
 @export var boss_config: Dictionary = {}
+var cinematic: BossIntro    ## D-190: běžící cinematic příchodu bosse
 ## Brány v pořadí, v jakém jsou na mapě (řádek po řádku): {scene, spawn, requires}
 @export var portals: Array = []
 ## Prolog: "prologue" = scénu řídí TutorialSystem (DESIGN_ONBOARDING §3).
@@ -141,7 +142,7 @@ func _ready() -> void:
 	camera.snap_to_target(entrance * 1.5)
 	player.set_camera(camera)
 	player.world = world
-	Audio.play_music(music)
+	Audio.play_music(_scene_music())
 
 	for sp in world.spawns:
 		spawn_enemy(sp.kind, sp.pos, sp.get("variant", ""))
@@ -372,8 +373,14 @@ func _ready() -> void:
 		camera.distance = 15.0
 		_build_boss_bar()
 		boss.defeated.connect(_on_boss_defeated)
-		if boss.boss_id == "type_guardian" and not GameState.flags.has("guardian_guide_seen"):
-			_show_guardian_guide()
+		if BossIntro.wanted(self):
+			# D-190: cinematic příchodu bosse; návod ke Strážci až po něm
+			cinematic = BossIntro.new()
+			cinematic.setup(self)
+			cinematic.finished.connect(_after_boss_intro)
+			add_child(cinematic)
+		else:
+			_after_boss_intro()
 		if scene_file_path.get_file().begins_with("boss_") and "arena_reward:" + scene_file_path.get_file().get_basename() in GameState.flags:
 			_recover_completed_arena.call_deferred()
 	if tutorial != "":
@@ -812,6 +819,8 @@ func _open_character_stats() -> void:
 
 
 func any_window_open() -> bool:
+	if is_instance_valid(cinematic) and not cinematic.done:
+		return true
 	if is_instance_valid(Tutorial.panel) and Tutorial.game == self and Tutorial.panel.window_visible():
 		return true
 	if dialog.visible or spell_editor.visible or hack_editor.is_open():
@@ -893,6 +902,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pause"):
 		pause_menu.open()
+
+
+func _after_boss_intro() -> void:
+	if boss and boss.boss_id == "type_guardian" and not GameState.flags.has("guardian_guide_seen"):
+		_show_guardian_guide()
+
+
+## D-190: v aréně hraje vlastní skladba bosse (boss_<id>.ogg), jinak hudba scény.
+func _scene_music() -> String:
+	var map_name := map_path.get_file().get_basename()
+	if map_name.begins_with("boss_") and not ("arena_reward:" + map_name in GameState.flags):
+		var track := "boss_" + str(boss_config.get("boss_id", "type_guardian"))
+		if Audio.has_music(track):
+			return track
+	return music
 
 
 func _set_camera_perspective(enabled: bool) -> void:

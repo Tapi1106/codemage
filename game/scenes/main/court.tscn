@@ -5,7 +5,7 @@
 [node name="Court" type="Node"]
 script = ExtResource("1_game")
 map_path = "res://data/maps/court.txt"
-music = "village"
+music = "realm"
 region = 14
 portals = [{"scene": "res://scenes/main/memory_forge.tscn", "spawn": Vector3(37.5, 0, 27.5), "requires": ""}, {"scene": "res://scenes/main/tool_workshop.tscn", "spawn": Vector3(2.5, 0, 14.5), "requires": "quest_done:r14_boss"}]
 ambient_energy = 0.5

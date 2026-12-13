@@ -1167,3 +1167,23 @@ Přehled kláves je dostupný na štítku Zkratky i po úvodní nápovědě. Kon
 
 ## D-189 – Testy nepoužívají hráčovo nastavení · přijato · rozhodnuto bez Daniela – ke kontrole
 Při běhu GUT (`gut_cmdln` v argumentech) `Settings` nečte ani nezapisuje `user://settings.json`, ale `user://settings_gut.json`, který se na začátku smaže. Testy tak běží z výchozích hodnot nezávisle na tom, jak má hráč hru nastavenou (pohled z první osoby, FOV, velikosti písma, klávesy), a nemůžou hráči nastavení přepsat.
+
+## D-190 – Cinematic příchodu bossů a hudba bossů · přijato · rozhodnuto bez Daniela – ke kontrole
+- Daniel chtěl:
+  - průlet kamerou, krutou animaci příchodu bosse (např. vyleze ze země) a přechod do zvoleného pohledu (1. i 3. osoba);
+  - vlastní hudbu pro každého bosse ve středověkém, hrdinském a epickém stylu podle předlohy od Gemini;
+  - podle uvážení i předělat hudbu ve hře.
+- **Časová osa cinematicu:**
+  - 0–3 s průlet,
+  - 3,25 s příchod,
+  - 4,55 s řev a titulek,
+  - od 6 s přechod 1,35 s do pohledu hráče.
+  - Cíl přechodu je aktuální transformace a FOV herní kamery, takže funguje pro 1. i 3. osobu bez zvláštních větví.
+- **Ovládání cinematicu:**
+  - Přeskočit jde jakoukoli klávesou nebo klikem (po 0,35 s).
+  - Opakovaná návštěva hraje zkrácenou verzi (příznak `boss_intro:<id>` v GameState.flags).
+  - Hráč i boss mají během cinematicu vypnutou fyziku a HUD je skrytý.
+- **Hudba:**
+  - Generuje se vlastní syntézou (deterministicky, reprodukovatelně ze skriptu), ne z cizích nahrávek.
+  - Předloha Boss.mp3 posloužila jako vzor tempa, hutnosti a nástrojů.
+  - Danielovy skladby od Gemini zůstávají v regionech. Novou Hra.mp3 jsem nasadil do měst a citadely jako `realm`, protože jejich hudba byla zatím vesnická.

@@ -61,6 +61,14 @@ func _music_candidates(track: String) -> Array:
 	return out
 
 
+## Existuje pro stopu vlastní soubor (místní nebo v repu)?
+func has_music(track: String) -> bool:
+	for path: String in _music_candidates(track):
+		if ResourceLoader.exists(path):
+			return true
+	return false
+
+
 func play_music(track: String) -> void:
 	if track == current_music or track == "":
 		return
