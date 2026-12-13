@@ -1,5 +1,9 @@
 # CurrentState
 
+## Čitelnost výuky a orientace (D-187)
+
+Editor ukládá rozepsané kampaňové i terénní úkoly při zavření. Zadání lze obnovit po potvrzení. Deník skupinuje úkoly a umí je sledovat na mapě. Strážce má odstupňovanou nápovědu a viditelný stav štítu. Jedna oprava v každém regionu obnoví trasu hlídky. Vstupy do pozdějších regionů mají nové orientační body.
+
 ## Výukové režimy C++ a Python (D-186)
 
 Nová hra nabízí C++ a Python. Volba patří k uložené pozici a automatická uložení jsou oddělená. Starší pozice bez tohoto údaje používají C++. Python má vlastní prolog i zkoušku přeskočení, kódové úkoly ve všech 17 oblastech, 155 úloh v terénu, zámky a opravy, kouzla a vybavení včetně přivolané sovy. Minilekce, nápovědy, Příručka, Kodex a Strom Znalostí se drží jazyka pozice. Druhé dějství Pythonu nabízí konzoli, výjimky, algoritmy a testy s assert. Po Mistrovském díle je na Tabuli Mistrů osm Pythonových výzev s vlastním místním žebříčkem.

@@ -127,6 +127,7 @@ func _ready() -> void:
 
 	editor = CodeEdit.new()
 	editor.name = "Code"
+	editor.add_theme_color_override("font_color", Color("#efe7f5"))
 	editor.syntax_highlighter = _create_highlighter()
 	editor.gutters_draw_line_numbers = true
 	editor.indent_automatic = true
@@ -895,6 +896,9 @@ func _create_highlighter() -> SyntaxHighlighter:
 		return CppHighlighter.new()
 	var highlighter := CodeHighlighter.new()
 	highlighter.number_color = Color("#ffc990")
+	highlighter.symbol_color = Color("#cfc2dd")
+	highlighter.function_color = Color("#a5e5e3")
+	highlighter.member_variable_color = Color("#e8d6ed")
 	for keyword in ["def", "return", "pass", "if", "elif", "else", "for", "in", "while", "and", "or", "not", "is", "None", "True", "False", "break", "continue", "try", "except", "finally", "raise", "assert"]:
 		highlighter.add_keyword_color(keyword, Color("#91c8ff"))
 	highlighter.add_color_region("#", "", Color("#9bab92"), true)

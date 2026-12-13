@@ -291,6 +291,8 @@ func _ready() -> void:
 		_quest_navigation = QuestNavigation.new(world, player, self)
 		region_map = RegionMap.new(world, player, region, _quest_navigation)
 		ui.add_child(region_map)
+		journal.trackable = func(id): return _quest_navigation.routes().any(func(route): return route.id == id)
+		journal.tracked_id = func(): return _quest_navigation.selected_id
 		windows.append(region_map)
 		var mini := LocalMap.new()
 		hud.add_child(mini)
@@ -388,8 +390,8 @@ func _place_entrance_landmark() -> void:
 	if model.is_empty():
 		return
 	var entries := world.portals.filter(func(point): return point != null and (point.x < 8.0 or point.x > world.map_size.x - 8.0))
-	if entries.is_empty():
-		entries = [world.player_start]
+	if entries.is_empty() or (region >= 10 and not entries.any(func(gate): return gate.distance_to(world.player_start) < 6.0)):
+		entries.append(world.player_start)
 	for gate: Vector3 in entries:
 		_place_gate_landmark(model, gate)
 
@@ -397,7 +399,7 @@ func _place_entrance_landmark() -> void:
 func _place_gate_landmark(model: String, gate: Vector3) -> void:
 	var cell := Vector2i(floori(gate.x), floori(gate.z))
 	var inward := 1 if gate.x < world.map_size.x * 0.5 else -1
-	for offset: Vector2i in [Vector2i(4, 3), Vector2i(4, -3), Vector2i(3, 3), Vector2i(3, -3), Vector2i(2, 2), Vector2i(2, -2), Vector2i(1, 3), Vector2i(1, -3)]:
+	for offset: Vector2i in [Vector2i(2, 2), Vector2i(2, -2), Vector2i(3, 3), Vector2i(3, -3), Vector2i(4, 3), Vector2i(4, -3), Vector2i(1, 3), Vector2i(1, -3)]:
 		offset *= Vector2i(inward, inward)
 		var site := cell + offset
 		if world.cell_char(site.x, site.y) not in [".", ",", "d", "m", "_", "s"]:
@@ -410,8 +412,60 @@ func _place_gate_landmark(model: String, gate: Vector3) -> void:
 		if model in ["city_arcade", "forge_chimney", "mountain_cairn"]:
 			landmark.rotation_degrees.y = -90.0 * inward
 		landmark.position = point
+		if region >= 10:
+			_build_gateway_landmark(landmark, inward)
 		root3d.add_child(landmark)
 		break
+
+
+func _build_gateway_landmark(landmark: Node3D, inward: int) -> void:
+	var sign := Label3D.new()
+	sign.text = LearningProgress.region_name(region)
+	sign.position.y = 3.2
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.pixel_size = 0.005
+	sign.font_size = 38
+	sign.outline_size = 8
+	sign.visibility_range_end = 16.0
+	landmark.add_child(sign)
+	match region:
+		10, 13:
+			var forge := OmniLight3D.new()
+			forge.position = Vector3(0, 0.85, 0)
+			forge.light_color = Color("#ff803a")
+			forge.light_energy = 2.8
+			forge.omni_range = 5.2
+			landmark.add_child(forge)
+		12:
+			# Jeřáb s břemenem je vidět nad vozem od brány.
+			var wood := Color("#694530")
+			_landmark_beam(landmark, Vector3(0, 1.65, 0.55), Vector3(0.28, 3.3, 0.28), wood)
+			_landmark_beam(landmark, Vector3(0.52 * inward, 3.05, 0.55), Vector3(1.45, 0.23, 0.26), wood)
+			_landmark_beam(landmark, Vector3(1.05 * inward, 2.52, 0.55), Vector3(0.045, 0.92, 0.045), Color("#30272a"))
+			_landmark_beam(landmark, Vector3(1.05 * inward, 1.97, 0.55), Vector3(0.43, 0.4, 0.38), Color("#ab794b"))
+			sign.position.y = 3.65
+		14:
+			for step in range(3):
+				_landmark_beam(landmark, Vector3(0, 0.1 + step * 0.1, 0.9 - step * 0.23),
+					Vector3(1.55, 0.2 + step * 0.2, 0.27), Color("#b2a7b3"))
+		11, 15, 16, 17:
+			var colors := {11: Color("#65ccb1"), 15: Color("#ffbe6b"), 16: Color("#78b5ff"), 17: Color("#d7a4ff")}
+			var crest := Visual.model("banner_2", false)
+			crest.position = Vector3(0.6 * inward, 0, 0.6)
+			landmark.add_child(crest)
+			sign.modulate = colors[region]
+
+
+func _landmark_beam(parent: Node3D, center: Vector3, extent: Vector3, color: Color) -> void:
+	var piece := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = extent
+	piece.mesh = shape
+	var surface := StandardMaterial3D.new()
+	surface.albedo_color = color
+	piece.material_override = surface
+	piece.position = center
+	parent.add_child(piece)
 
 
 func _place_field_quests() -> void:
@@ -549,10 +603,10 @@ func _show_guardian_guide() -> void:
 	var reflection := "[code]target = strazce[/code]" if python else "[code]s.target = strazce;[/code]"
 	var lines := [
 		"První střela je cvičná a nezraní tě. Až poletí, stiskni [b]%s[/b]." % hack,
-		"Změň %s na %s. Po odrazu je štít na chvíli dole. Tehdy zaútoč." % [target, reflection],
+		"V editoru najdi řádek %s. Určuje, koho střela zasáhne. Zkus ji vrátit Strážci." % target,
 	] if cs else [
 		"The first bolt is for practice and cannot hurt you. While it flies, press [b]%s[/b]." % hack,
-		"Change %s to %s. After the reflection, attack while the shield is down." % [target, reflection],
+		"Find the line %s. It selects the target. Try sending the bolt back at the Guardian." % target,
 	]
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
@@ -562,6 +616,12 @@ func _show_guardian_guide() -> void:
 	text.add_theme_color_override("default_color", w.ink())
 	text.text = "\n\n".join(PackedStringArray(lines))
 	w.body.add_child(text)
+	var hint := Button.new()
+	hint.text = "Ukázat přesnou úpravu" if cs else "Show the exact change"
+	hint.pressed.connect(func():
+		text.append_text("\n\n" + (("Změň %s na %s." if cs else "Change %s to %s.") % [target, reflection]))
+		hint.hide())
+	w.body.add_child(hint)
 	var ok := Button.new()
 	ok.text = "Rozumím, do boje!" if cs else "Got it, let's fight!"
 	ok.pressed.connect(func():
@@ -694,6 +754,11 @@ func _on_cast_result(_slot: int, r: Dictionary) -> void:
 func _on_request_ui(kind: String, arg: String) -> void:
 	match kind:
 		"open_quest": quest_editor.open_quest(arg)
+		"track_quest":
+			if is_instance_valid(region_map):
+				_quest_navigation.selected_id = arg
+				region_map.open()
+				region_map.route_selected.emit()
 		"open_smithy": smithy.open_smithy()
 		"open_altar": build_editor.open_altar()
 
@@ -921,9 +986,17 @@ func _build_boss_bar() -> void:
 		boss_bar.max_value = mx
 		boss_bar.value = hp
 		var percent := ceili(100.0 * float(hp) / maxf(1.0, float(mx)))
-		var status := "  ·  Omráčen" if boss.is_stunned() and hp > 0 else ""
+		var status := ""
+		if boss.is_stunned() and hp > 0:
+			status = ("  ·  ŠTÍT DOLE · ÚTOČ!" if Loc.language == "cs" else "  ·  SHIELD DOWN · ATTACK!") if boss.boss_id == "type_guardian" \
+				else ("  ·  Omráčen" if Loc.language == "cs" else "  ·  Stunned")
 		label.text = "%s · %d %% HP%s" % [boss.display_name, percent, status])
+	boss.stunned.connect(func(_duration, _reason):
+		if boss.boss_id == "type_guardian":
+			label.text = ("%s · ŠTÍT DOLE · ÚTOČ!" if Loc.language == "cs" else "%s · SHIELD DOWN · ATTACK!") % boss.display_name
+			label.add_theme_color_override("font_color", Color("#7dffc2")))
 	boss.shield_restored.connect(func():
+		label.add_theme_color_override("font_color", UiTheme.ACCENT)
 		label.text = "%s · %d %% HP" % [boss.display_name, ceili(100.0 * float(boss.hp) / boss.max_hp)])
 
 func spawn_enemy(kind: String, pos: Vector3, variant := "") -> Enemy:

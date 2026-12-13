@@ -384,6 +384,28 @@ def make_quests():
         [(1, 1), (3, 6), (0, 0), (5, 15)], 3, ["loops"],
         ("Sečti čísla od 1 do počtu run včetně. Pro 0 run vrať 0.",
          "Sum the numbers from 1 through the number of runes. Return 0 for zero runes.")))
+    for name in REGION_CHAIN:
+        local = [q for q in catalog if q["map"] == name]
+        rows = (OUT / f"{name}.txt").read_text(encoding="utf-8").splitlines()
+        blocked = {tuple(q["site"]) for q in local if q["action"] in ("repair", "trial")}
+
+        def safe(x, z):
+            return 0 <= z < len(rows) and 0 <= x < len(rows[z]) and _walkable(rows[z][x]) and (x, z) not in blocked
+
+        crossings = []
+        for q in local:
+            if q["action"] != "repair":
+                continue
+            x, z = q["site"]
+            for dx, dz in ((1, 0), (0, 1)):
+                if safe(x - dx, z - dz) and safe(x + dx, z + dz):
+                    crossings.append((rows[z][x] not in "=dm", q["id"], (dx, dz), q))
+        if not crossings:
+            raise ValueError(f"No patrol crossing in {name}")
+        _, _, axis, repair = min(crossings)
+        repair["patrol_crossing"] = list(axis)
+        repair["story_cs"] += " Po opravě začne místní hlídka znovu používat tento průchod."
+        repair["story_en"] += " Once repaired, the crossing will be used by the local patrol again."
     return catalog
 
 

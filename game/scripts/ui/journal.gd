@@ -5,6 +5,9 @@ extends GameWindow
 var _list: VBoxContainer
 var _detail: RichTextLabel
 var _open_btn: Button
+var _track_btn: Button
+var trackable: Callable
+var tracked_id: Callable
 var _tab := "quests"
 var _selected := ""
 var _stats: Label
@@ -58,6 +61,14 @@ func _init() -> void:
 	_open_btn.visible = false
 	_open_btn.pressed.connect(_open_selected)
 	right.add_child(_open_btn)
+	_track_btn = Button.new()
+	_track_btn.text = "Sledovat na mapě" if Loc.language == "cs" else "Track on map"
+	_track_btn.hide()
+	_track_btn.pressed.connect(func():
+		var id := _selected
+		close()
+		Quests.request_ui.emit("track_quest", id))
+	right.add_child(_track_btn)
 
 
 func _ready() -> void:
@@ -86,24 +97,43 @@ func refresh() -> void:
 		c.queue_free()
 	_detail.text = ""
 	_open_btn.visible = false
+	_track_btn.hide()
 	var stars := 0
 	for id in GameState.stars:
 		stars += int(GameState.stars[id])
 	_stats.text = "Úroveň %d  ·  XP %d  ·  %d zl.  ·  Runy nápovědy %d  ·  ★ %d" % [
 		GameState.level, GameState.xp, GameState.gold, GameState.hint_runes, stars]
 	if _tab == "quests":
+		var groups := [[], [], [], []]
+		var cs := Loc.language == "cs"
 		for id in Quests.order:
 			var st := Quests.state(id)
-			if st == "inactive" and not Quests.available(id):
+			var main_offer: bool = st == "inactive" and Quests.defs[id].get("main", false) and trackable.is_valid() and trackable.call(id)
+			if st != "inactive" or Quests.available(id) or main_offer:
+				var group := 0 if st == "ready" else (3 if st == "done" else (1 if Quests.defs[id].get("main", false) else 2))
+				groups[group].append(id)
+		var sections := ["K odevzdání", "Hlavní", "Vedlejší", "Hotové"] if cs else ["Ready to turn in", "Main", "Side", "Completed"]
+		for i in groups.size():
+			if groups[i].is_empty():
 				continue
-			var b := Button.new()
-			var mark: String = {"active": "▸ ", "ready": "! ", "done": "✓ ", "inactive": "· "}.get(st, "")
-			b.text = mark + Quests.title(id) + ("  " + "★".repeat(int(GameState.stars.get(id, 0))) if st == "done" else "")
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			b.tooltip_text = b.text
-			b.pressed.connect(show_quest.bind(id))
-			_list.add_child(b)
+			_list.add_child(label(sections[i]))
+			for id in groups[i]:
+				var b := Button.new()
+				var st := Quests.state(id)
+				var mark: String = {"active": "▸ ", "ready": "! ", "done": "✓ ", "inactive": "· "}.get(st, "")
+				b.text = mark + Quests.title(id) + ("  " + "★".repeat(int(GameState.stars.get(id, 0))) if st == "done" else "")
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				b.tooltip_text = b.text
+				b.pressed.connect(show_quest.bind(id))
+				_list.add_child(b)
+		var tracked := str(tracked_id.call()) if tracked_id.is_valid() else ""
+		if Quests.defs.has(tracked) and Quests.state(tracked) != "done":
+			show_quest(tracked)
+		elif not groups[1].is_empty():
+			show_quest(groups[1][0])
+		elif not groups[0].is_empty():
+			show_quest(groups[0][0])
 	elif _tab == "spells":
 		if GameState.spellbook.is_empty():
 			_detail.text = "Tady se sbírá každé kouzlo, které napíšeš, uložíš a funguje. Zatím je kniha prázdná." if Loc.language == "cs" \
@@ -185,6 +215,7 @@ func show_quest(id: String) -> void:
 	_detail.text = "[font_size=40][b]%s[/b][/font_size]%s\n\n%s%s" % [Quests.title(id), stars, Quests.story(id), extra]
 	var can_start: bool = q.type == "program" and Quests.available(id)
 	_open_btn.text = ("Začít úkol" if Loc.language == "cs" else "Start task") if can_start else ("Otevřít úkol" if Loc.language == "cs" else "Open task")
+	_track_btn.visible = trackable.is_valid() and trackable.call(id)
 	_open_btn.visible = Quests.is_code_quest(id) and (Quests.state(id) == "active" or can_start)
 
 

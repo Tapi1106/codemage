@@ -10,6 +10,7 @@ var _model: Node3D
 var _blocker: StaticBody3D
 var _mage: NpcFigure
 var _guards_spawned := false
+var _patrol: NpcFigure
 
 
 static func center(cell: Array) -> Vector3:
@@ -27,6 +28,7 @@ func _ready() -> void:
 			if Quests.state(quest.id) == "done":
 				_model.position = _cleared_position()
 				_model.rotation_degrees.y = 145.0
+				_start_patrol()
 			else:
 				_build_blocker()
 		"scout":
@@ -153,7 +155,7 @@ func interact(_game: Node) -> void:
 				game.hud.log_message(("Nejdřív poraz stráže u bedny (%d/%d)." if cs else "Defeat the cache guards first (%d/%d).") % [_defeated_guards(), int(quest.guards)])
 				return
 			var lesson: Dictionary = quest.lesson
-			game.quest_editor.open_function(Quests.title(quest.id), Loc.pick(lesson, "desc"), lesson, lesson.template, _solved)
+			game.quest_editor.open_function(Quests.title(quest.id), Loc.pick(lesson, "desc"), lesson, lesson.template, _solved, quest.id)
 
 
 func _solved() -> void:
@@ -220,3 +222,24 @@ func _cast_and_roll() -> void:
 	)
 	t.tween_property(_model, "position", _cleared_position(), 0.58).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(_model, "rotation_degrees", Vector3(360, 145, 0), 0.58)
+	t.tween_callback(_start_patrol)
+
+
+func _start_patrol() -> void:
+	var axis: Array = quest.get("patrol_crossing", [])
+	if axis.size() != 2 or is_instance_valid(_patrol):
+		return
+	var direction := Vector3(axis[0], 0, axis[1])
+	_patrol = NpcFigure.new()
+	_patrol.name = "CrossingPatrol"
+	_patrol.sprite_name = "npc_guard"
+	_patrol.display_name = "Hlídka" if Loc.language == "cs" else "Patrol"
+	_patrol.position = -direction
+	add_child(_patrol)
+	_patrol.remove_from_group("npcs")
+	_patrol.remove_from_group("interactable")
+	var walk := create_tween().set_loops()
+	walk.tween_property(_patrol, "position", direction, 2.0)
+	walk.tween_interval(0.7)
+	walk.tween_property(_patrol, "position", -direction, 2.0)
+	walk.tween_interval(0.7)

@@ -352,3 +352,30 @@ func test_hunt_reports_ready_after_last_monster() -> void:
 	assert_eq(Quests.state("field_01_4_1"), "ready")
 	assert_string_contains(game.hud.last, "Vrať se")
 	Quests.reset()
+
+
+func test_repaired_crossing_opens_and_patrol_returns_after_reload() -> void:
+	GameState.new_game()
+	GameState.flags.append("prologue_done")
+	Quests.states["r1_boss"] = "done"
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	var matches := get_tree().get_nodes_in_group("field_sites").filter(func(site): return site.quest.has("patrol_crossing"))
+	assert_eq(matches.size(), 1)
+	if matches.is_empty():
+		return
+	var site = matches[0]
+	var cell: Vector2i = site._cell()
+	assert_false(game.world.is_walkable(cell))
+	Quests.start(site.quest.id)
+	site._solved()
+	await wait_seconds(1.05)
+	assert_true(game.world.is_walkable(cell))
+	assert_not_null(site.get_node_or_null("CrossingPatrol"))
+	var returned := preload("res://scenes/main/village.tscn").instantiate()
+	add_child_autofree(returned)
+	await wait_process_frames(2)
+	assert_true(returned.world.is_walkable(cell))
+	assert_eq(returned.find_children("CrossingPatrol", "Node3D", true, false).size(), 1)
+	GameState.new_game()

@@ -422,3 +422,9 @@
 - Vydání ze zdroje 31a7160 přidává výběr C++ a Pythonu v nové hře a Pythonovou osnovu v obou dějstvích.
 - Místní testy cpplite prošly. Z 426 herních testů prošlo 425 a test sanitizéru byl přeskočen kvůli místnímu kompilátoru.
 - Ověřeno spuštění obou vydaných balíčků, SHA-256 všech pěti nahraných souborů a přihlášená aktualizace z 0.1.27 na Windows i Linuxu v oddělených instalacích se zachováním testovacích uložených dat.
+
+## 2026-12-13 · Zlepšení podle průchodu hrou (D-187)
+
+- Ukládání rozepsaného řešení, obnovitelné zadání, kontrast Pythonového editoru, kontextový příklad vstupu a paleta bez herních příkazů v samostatných programech.
+- Deník se sekcemi a sledováním úkolu na mapě, dvě úrovně úvodní nápovědy u Strážce a výrazný stav otevřeného štítu.
+- Sedmnáct obnovovaných přechodů hlídky a orientační body u pozdějších vstupů. Cílené testy pro navigaci, editor, svět a bosse prošly 87/87. Ručně ověřeno vykreslení editoru a vybraných vstupů do regionů při 1280 × 720.

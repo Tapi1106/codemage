@@ -1154,3 +1154,9 @@ Existující C++ kapitoly se nemění. Pythonové přepisy úloh, prologu a kouz
 Výběr jazyka používá stejnou hru a mapy. Pythonové úkoly nahrazují témata vázaná na kompilátor, ruční správu paměti a standardní knihovnu C++ tématy Pythonu, která hra skutečně spouští. Používají vlastní vstup a výstup, výjimky, slovníky, sdílené seznamy a hraniční testy. Úlohy na psaní testů spouštějí hráčovy assert proti správné a záměrně rozbité implementaci. Pythonový pomocník má update(owl, world, state) a volitelný on_finish(state). Stav patří konkrétnímu vyvolání.
 
 Oba režimy mají vlastní Kodex, minilekce, příručku, nástěnku a místní žebříček Mistra. Pythonový interpret je výuková podmnožina, pracuje v paměti a nepouští systémové příkazy, importy ani soubory. Nové podoby úkolů generuje python_quests.py s python_campaign.py. Osnovu, dialogy, příručku, opravy a Mistra generují python_curriculum.py, python_dialogue.py, python_world.py a python_master.py. U starých Pythonových pozic se dokončené úkoly zachovají. Editor u rozepsaného C++ úkolu nabídne novou Pythonovou šablonu.
+
+## D-187 – Rozepsané úkoly a orientace při hraní
+
+Návrhy kampaně a terénních úloh se ukládají do existujících dat úkolů a do automatické pozice zvoleného výukového jazyka. Deník použije stávající navigaci. U Strážce Typů je přesná úprava samostatná nápověda a otevřený štít je vidět u ukazatele zdraví.
+
+Generátor terénních úkolů označí pro každý region existující opravu s průchodnými sousedními políčky pro hlídku. Stav questu určuje otevřený průchod i po návratu. Orientační body u vstupů a nástupu jsou dekorace bez nové kolize.

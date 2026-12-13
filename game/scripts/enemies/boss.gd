@@ -355,7 +355,9 @@ func defeat_tip() -> String:
 				hits += 1
 				charged_hit = charged_hit or entry.spell == "r1_naboj"
 	if stuns_only_on_reflect() and broken > 0 and reflected == 0:
-		return "Zrušením ses ubránil. Štít sundáš odrazem. V hacku nastav s.target = strazce." if cs else "Canceling protected you. To drop the shield, reflect a spell by setting s.target = strazce."
+		var reflection := "target = strazce" if GameState.coding_language == "python" else "s.target = strazce"
+		return ("Zrušením ses ubránil. Štít sundáš odrazem. V hacku nastav %s." if cs else
+			"Canceling protected you. To drop the shield, reflect a spell by setting %s.") % reflection
 	if charged_hit:
 		return "Zasáhl tě Dvojitý náboj. Při nabíjení ho oslab hackem nebo po výstřelu uhni stranou." if cs else "Twin Charge hit you. While it charges, weaken it with a hack or dodge sideways when it fires."
 	if reflected > 0 and stuns_only_on_reflect():

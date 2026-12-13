@@ -476,3 +476,37 @@ func test_named_save_is_optional_and_visible_in_both_menus() -> void:
 		file.close()
 	else:
 		DirAccess.remove_absolute(path)
+
+func test_python_quest_draft_survives_escape_and_reopening() -> void:
+	GameState.new_game("python")
+	GameState.set_phase(4)
+	var game := preload("res://scenes/main/city.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	Quests.start("r4_program")
+	game.quest_editor.open_quest("r4_program")
+	var draft := "def main():\n    print(42)\n"
+	game.quest_editor.code_panel.set_code(draft)
+	game.quest_editor.close()
+	assert_eq(Quests.solutions.get("r4_program"), draft)
+	var save = JSON.parse_string(FileAccess.get_file_as_string(GameState.save_path(GameState.PYTHON_AUTOSAVE)))
+	assert_eq(save.quests.solutions.get("r4_program"), draft)
+	game.quest_editor.open_quest("r4_program")
+	assert_eq(game.quest_editor.current_code(), draft)
+	game.quest_editor.close()
+	GameState.new_game()
+
+
+func test_journal_tracks_an_available_main_quest_on_map() -> void:
+	GameState.new_game()
+	GameState.flags.append("prologue_done")
+	var game := preload("res://scenes/main/forest.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	game.journal.open()
+	game.journal.show_quest("r2_main")
+	assert_true(game.journal._track_btn.visible)
+	game.journal._track_btn.pressed.emit()
+	assert_true(game.region_map.visible)
+	assert_eq(game._quest_navigation.selected_id, "r2_main")
+	game.region_map.close()

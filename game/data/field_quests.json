@@ -63,8 +63,8 @@
     "obstacle": "log",
     "title_cs": "Sesunutá kláda · Luční",
     "title_en": "Meadow fallen log",
-    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
-    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "sleva",
       "phase": 2,
@@ -107,6 +107,10 @@
       "expressions",
       "return",
       "conditions"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -1148,8 +1152,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Lesní",
     "title_en": "Woodland blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "jeSude",
       "phase": 2,
@@ -1192,6 +1196,10 @@
       "expressions",
       "return",
       "conditions"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -2431,8 +2439,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Horská",
     "title_en": "Mountain blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "pocetCifer",
       "phase": 3,
@@ -2483,6 +2491,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -3338,8 +3350,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Cechovní",
     "title_en": "Guild blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "nsn",
       "phase": 3,
@@ -3387,6 +3399,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -4410,8 +4426,8 @@
     "obstacle": "log",
     "title_cs": "Sesunutá kláda · Bažinná",
     "title_en": "Marsh fallen log",
-    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
-    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "nejvetsiCifra",
       "phase": 3,
@@ -4455,6 +4471,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -5489,8 +5509,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Propastní",
     "title_en": "Abyss blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "vetsi",
       "phase": 2,
@@ -5537,6 +5557,10 @@
       "expressions",
       "return",
       "conditions"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -6764,8 +6788,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Citadelní",
     "title_en": "Citadel blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "vlny",
       "phase": 3,
@@ -6813,6 +6837,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -7837,8 +7865,8 @@
     "obstacle": "rock_big",
     "title_cs": "Zával u cesty · Věžní",
     "title_en": "Tower rockfall",
-    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
-    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "delitele",
       "phase": 3,
@@ -7882,6 +7910,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -8732,8 +8764,8 @@
     "obstacle": "log",
     "title_cs": "Sesunutá kláda · Jádrová",
     "title_en": "Core fallen log",
-    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
-    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "otoc",
       "phase": 3,
@@ -8777,6 +8809,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -9806,8 +9842,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Kovářská",
     "title_en": "Forge blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "jePrvocislo",
       "phase": 3,
@@ -9858,6 +9894,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -11073,8 +11113,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Hlavičková",
     "title_en": "Header City blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "nejvetsiCifra",
       "phase": 3,
@@ -11118,6 +11158,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -12141,8 +12185,8 @@
     "obstacle": "rock_big",
     "title_cs": "Zával u cesty · Skladová",
     "title_en": "Warehouse rockfall",
-    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu.",
-    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail.",
+    "story_cs": "Najdi čarodějku u závalu. Oprav kouzlo, kterým chce odvalit balvan z průchodu. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the rockfall. Fix the spell she needs to roll the boulder out of the trail. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "jePrvocislo",
       "phase": 3,
@@ -12193,6 +12237,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -13036,8 +13084,8 @@
     "obstacle": "log",
     "title_cs": "Sesunutá kláda · Paměťová",
     "title_en": "Memory Forge fallen log",
-    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
-    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "nejvetsiCifra",
       "phase": 3,
@@ -13081,6 +13129,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -14121,8 +14173,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Soudní",
     "title_en": "Court blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "jedenacky",
       "phase": 3,
@@ -14173,6 +14225,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -15206,8 +15262,8 @@
     "obstacle": "log",
     "title_cs": "Sesunutá kláda · Nástrojová",
     "title_en": "Workshop fallen log",
-    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
-    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "obvod",
       "phase": 1,
@@ -15253,6 +15309,10 @@
     "concepts": [
       "expressions",
       "return"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -16280,8 +16340,8 @@
     "obstacle": "log",
     "title_cs": "Zablokovaná stezka · Akademická",
     "title_en": "Academy blocked trail",
-    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit.",
-    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away.",
+    "story_cs": "Stezku zatarasila padlá kláda. Čarodějka u ní má kouzlo, které nefunguje. Najdi chybu a pomoz jí kládu odvalit. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "A fallen log blocks the trail. The mage there has a spell that does not work. Find the bug and help her roll it away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "collatz",
       "phase": 3,
@@ -16325,6 +16385,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {
@@ -17360,8 +17424,8 @@
     "obstacle": "log",
     "title_cs": "Sesunutá kláda · Radní",
     "title_en": "Council fallen log",
-    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty.",
-    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away.",
+    "story_cs": "Najdi čarodějku u překážky a oprav její kouzlo. Pak se podívej, jak kládu odvalí z cesty. Po opravě začne místní hlídka znovu používat tento průchod.",
+    "story_en": "Find the mage by the obstruction and fix her spell. The road is clear once the log has rolled away. Once repaired, the crossing will be used by the local patrol again.",
     "lesson": {
       "entry": "otoc",
       "phase": 3,
@@ -17405,6 +17469,10 @@
       "return",
       "conditions",
       "loops"
+    ],
+    "patrol_crossing": [
+      0,
+      1
     ]
   },
   {

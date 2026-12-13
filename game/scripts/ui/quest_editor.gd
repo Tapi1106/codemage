@@ -23,6 +23,8 @@ var _hint_btn: Button
 var _run_btn: Button
 var _program_console: VBoxContainer
 var _program_input: TextEdit
+var _restore_btn: Button
+var _field_draft_id := ""
 var _program_output: TextEdit
 var _program_status: Label
 var _parsons: ParsonsPanel
@@ -187,6 +189,10 @@ func _add_program_console(parent: VBoxContainer) -> void:
 	_program_console.visible = false
 	parent.add_child(_program_console)
 	_program_console.add_child(label("Vstup (stdin)" if cs else "Input (stdin)"))
+	_restore_btn = Button.new()
+	_restore_btn.text = "Obnovit zadání" if cs else "Reset starter"
+	_restore_btn.pressed.connect(_confirm_restore_starter)
+	_program_console.get_parent().add_child(_restore_btn)
 	_program_input = TextEdit.new()
 	_program_input.placeholder_text = "Např. 3 4" if cs else "E.g. 3 4"
 	_program_input.custom_minimum_size.y = 70
@@ -252,6 +258,7 @@ func _run_native_program() -> Dictionary:
 
 
 func open_quest(id: String) -> void:
+	_field_draft_id = ""
 	quest_id = id
 	var q: Dictionary = Quests.defs[id]
 	var starter := str(q.get("starter_code", ""))
@@ -299,8 +306,10 @@ func _on_lesson_finished() -> void:
 
 
 ## Zámek bedny: {entry, phase, template, tests, desc_*}.
-func open_function(title: String, desc: String, fdef: Dictionary, code: String, solved := Callable()) -> void:
+func open_function(title: String, desc: String, fdef: Dictionary, code: String, solved := Callable(), field_draft_id := "") -> void:
 	quest_id = ""
+	_field_draft_id = field_draft_id
+	code = str(Quests.solutions.get(field_draft_id, code)) if not field_draft_id.is_empty() else code
 	var q := {"id": "", "type": "write_function", "entry": fdef.entry, "phase": int(fdef.get("phase", 1)),
 		"python": fdef.get("python", false), "starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
 	_open(q, title, desc, code)
@@ -309,6 +318,7 @@ func open_function(title: String, desc: String, fdef: Dictionary, code: String, 
 
 ## Výzva z nástěnky (DESIGN_ONBOARDING §7): stejné okno, odměna přes Knowledge.
 func open_challenge(ch: Dictionary) -> void:
+	_field_draft_id = ""
 	quest_id = ""
 	on_challenge = func():
 		ch["in_time"] = duel_left > 0.0
@@ -320,6 +330,7 @@ func open_challenge(ch: Dictionary) -> void:
 
 ## Režim Mistra: vygenerované kolo výzvy (quest typu native bez id) – po vyřešení zavolá on_done.
 func open_master(q: Dictionary, on_done: Callable) -> void:
+	_field_draft_id = ""
 	quest_id = ""
 	on_challenge = on_done
 	_open(q, str(q.title), str(q.story), str(q.starter_code))
@@ -367,7 +378,13 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	_answer_box.visible = predict
 	_program_console.visible = q.type in ["program", "native"]
 	_resize_quest_panel()
+	_restore_btn.visible = (not quest_id.is_empty() or not _field_draft_id.is_empty()) and q.type != "demo"
 	_program_input.text = ""
+	_program_input.placeholder_text = ""
+	for sample in q.get("tests", []):
+		if sample.get("visible", true) and not str(sample.get("input", "")).is_empty():
+			_program_input.placeholder_text = str(sample.input).trim_suffix("\n")
+			break
 	_program_output.text = ""
 	_program_status.text = ""
 	_run_btn.text = ("Spustit ukázku" if Loc.language == "cs" else "Run the demo") if q.type == "demo" else Loc.t("ui.run_tests")
@@ -379,6 +396,9 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		_help_timer.start(wait)
 	if parsons:
 		_parsons.setup(q.lines, q.get("distractors", []), hash(q.id) % 1000)
+		if Quests.solutions.has(quest_id):
+			for line in str(Quests.solutions[quest_id]).split("\n", false):
+				_parsons.add_line(line if q.get("python", false) else line.strip_edges())
 	elif predict:
 		_code_view.text = q.code
 		_answer.text = str(Quests.solutions.get(quest_id, "")) if quest_id != "" else ""
@@ -395,6 +415,8 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 				b.text = str(q.choices[i]).replace("\n", " / ")
 				b.toggled.connect(func(on): if on: _choice = i)
 				_choices_box.add_child(b)
+				if str(q.choices[i]).replace("\\n", "\n") == _answer.text and not _answer.text.is_empty():
+					b.button_pressed = true
 	else:
 		code_panel.flags = Quests.flags_for(q)
 		code_panel.entry_function = str(q.get("entry", ""))
@@ -406,7 +428,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 				if not lines[i].contains("[EDIT]"):
 					code_panel.locked_lines.append(i)
 		code_panel.native = q.type == "native"
-		code_panel.palette_enabled = not code_panel.native   # dílky 1. dějství (print, výstřel) do skutečného C++ nepatří
+		code_panel.palette_enabled = not code_panel.native and q.type != "program"
 		if code_panel.native:
 			_open_native_files(code)
 		elif uses_guided_template(q, code):
@@ -419,7 +441,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		code_panel.set_variables_visible(q.type not in ["hack", "program", "native"])
 		code_panel.refresh_palette()
 	_native_file_row.visible = q.type == "native"
-	_results.text = "[color=#6b3a2e]%s[/color]" % ("Spusť testy – každý řádek je jeden testovací případ. Skryté testy uvidíš jen jako číslo." if Loc.language == "cs" else "Run the tests – each row is one test case. Hidden tests show only as a number.")
+	_results.text = "[color=#6b3a2e]%s[/color]" % ("Spusť testy. Skryté případy uvidíš jen jako čísla." if Loc.language == "cs" else "Run the tests. Hidden cases appear as numbers.")
 	_turn_in.disabled = true
 	_refresh_hints()
 	open()
@@ -518,6 +540,34 @@ func _meta_line(q: Dictionary) -> String:
 	if q.get("stars", {}).has("statements_le"):
 		parts.append("★★★ za ≤ %d příkazů" % int(q.stars.statements_le))
 	return "  ·  ".join(parts)
+
+
+func close() -> void:
+	var draft_id := quest_id if not quest_id.is_empty() else _field_draft_id
+	if visible and not draft_id.is_empty() and Quests.state(draft_id) == "active":
+		var code := current_code()
+		if code != Quests.solutions.get(draft_id, null):
+			Quests.solutions[draft_id] = code
+			GameState.autosave()
+	super()
+
+
+func _confirm_restore_starter() -> void:
+	var confirm := ConfirmationDialog.new()
+	confirm.dialog_text = "Nahradit rozepsané řešení původní šablonou?" if Loc.language == "cs" else "Replace your draft with the original starter?"
+	confirm.confirmed.connect(func():
+		if not quest_id.is_empty():
+			Quests.solutions.erase(quest_id)
+			open_quest(quest_id)
+			GameState.autosave()
+		elif not _field_draft_id.is_empty():
+			Quests.solutions.erase(_field_draft_id)
+			code_panel.set_code(str(qdef.starter_code))
+			GameState.autosave()
+		confirm.queue_free())
+	confirm.canceled.connect(confirm.queue_free)
+	add_child(confirm)
+	confirm.popup_centered()
 
 
 func current_code() -> String:
