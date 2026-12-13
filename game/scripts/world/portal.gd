@@ -15,13 +15,15 @@ func _ready() -> void:
 	add_to_group("interactable")
 	if not label.is_empty():
 		var sign := Label3D.new()
-		sign.text = label
+		sign.text = "◆  " + label if region_gate else label
 		sign.position.y = 2.8
 		sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		sign.pixel_size = 0.009
 		sign.font_size = 35
 		sign.modulate = Color("#d2afff") if trial_portal else Color("#ffda8b")
-		sign.visibility_range_end = 20.0
+		sign.visibility_range_end = 15.0 if region_gate else 20.0
+		if region_gate:
+			sign.outline_size = 12
 		add_child(sign)
 
 

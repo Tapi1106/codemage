@@ -71,6 +71,8 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 				# D-181: první pás navazuje skoro v úrovni hrací plochy (dřív propad 1,6 m = „prázdno“),
 				# temné regiony se naopak propadají do hlubiny.
 				var rim := -2.6 if family == "dark" else -0.25
+				if ring == 1 and family == "rock":
+					terrain_height = 2.8 + 4.0 * pow(absf(sin(i * 0.51 + edge)), 2.0)
 				var base := -4.0 if family == "dark" else -0.8
 				var y := rim if ring == 0 else base + rnd.randf_range(-0.55, terrain_height) * (1.0 if ring == 1 else 1.4)
 				band.append(Vector3(q.x, y, q.y))
@@ -89,7 +91,7 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 					for k in 2:
 						var t := rnd.randf_range(0.15, 0.85)
 						var spot := prev[0].lerp(band[0], rnd.randf()).lerp(prev[1].lerp(band[1], rnd.randf()), t)
-						var prop_size := rnd.randf_range(0.8, 1.6) * (1.6 if family == "dark" else 1.0)
+						var prop_size := rnd.randf_range(0.65, 1.9) * (1.6 if family == "dark" else 1.0)
 						near.append(Transform3D(Basis(Vector3.UP, rnd.randf_range(0.0, TAU)).scaled(Vector3.ONE * prop_size), spot))
 			prev = band
 	var land_mesh := MeshInstance3D.new()

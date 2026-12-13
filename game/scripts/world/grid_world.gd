@@ -112,6 +112,7 @@ var boss_spawn := Vector3.INF
 var torch_energy := 2.2
 var map_size := Vector2i.ZERO
 var tree_count := 0             ## stromy na mapě (kreslené dávkově přes MultiMesh)
+var _map_name := ""
 var _rows: PackedStringArray = []
 var _body: StaticBody3D
 ## Příroda se kreslí dávkově (D-121, velké mapy): {model: {chunk: [Transform3D]}} → MultiMesh po blocích 24×24
@@ -122,7 +123,8 @@ var _collider_shapes: Dictionary = {}
 
 
 func load_file(path: String) -> void:
-	waystone_color = Color(WAYSTONE_COLORS.get(path.get_file().get_basename(), "#6fd0f0"))
+	_map_name = path.get_file().get_basename()
+	waystone_color = Color(WAYSTONE_COLORS.get(_map_name, "#6fd0f0"))
 	load_text(FileAccess.get_file_as_string(path))
 
 
@@ -255,6 +257,11 @@ func is_walkable(cell: Vector2i) -> bool:
 
 # ---------------------------------------------------------------- terén
 
+func _is_region_exit(cell: Vector2i) -> bool:
+	var tile := cell_char(cell.x, cell.y)
+	return tile in ["\uE190", "\uE191", "\uE192"]
+
+
 func _build_ground() -> void:
 	var tools := {}
 	var rnd := RandomNumberGenerator.new()
@@ -271,10 +278,19 @@ func _build_ground() -> void:
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				tools[kind] = st
 			var col := Color(info[1]) * ground_tint
+			if kind == "path" and _map_name not in ["", "village_core"] and not _map_name.begins_with("boss_"):
+				var cell := Vector2i(x, z)
+				if [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
+						func(side): return _is_region_exit(cell + side)):
+					col = col.lerp(Color("#bba486"), 0.5)
 			var jitter := rnd.randf_range(-0.012, 0.012)
 			col = Color(col.r + jitter, col.g + jitter, col.b + jitter * 0.5)
 			if g == "*":
 				col = col.lerp(Color("#e8d25a"), 0.12)
+			if _map_name == "swamp" and (kind in ["path", "planks"] or cell_char(x, z) == "B"):
+				col = col.lerp(Color("#c8a47a") if kind != "water" else Color("#52828b"), 0.38)
+			if _map_name == "court" and kind in ["plaza", "cobble"]:
+				col = col.lerp(Color("#b5a48b"), 0.34)
 			var y := -WATER_DEPTH if kind == "water" else 0.0
 			_quad(tools[kind], Vector3(x, y, z), Vector3(x + 1, y, z), Vector3(x + 1, y, z + 1), Vector3(x, y, z + 1), Vector3.UP, col)
 			if kind == "water":
@@ -581,8 +597,19 @@ func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 		model_name = "%s_%d" % [kind, seed_value % 3]
 		tree_count += 1
 	var sc := 0.72 + float(seed_value % 5) * 0.05
-	var basis := Basis(Vector3.UP, deg_to_rad(float(seed_value % 360))).scaled(Vector3(sc, sc, sc))
-	var xf := Transform3D(basis, Vector3(x + 0.5, 0.0, z + 0.5))
+	var scale := Vector3.ONE * sc
+	var offset := Vector3.ZERO
+	var outer := x == 0 or z == 0 or x == map_size.x - 1 or z == map_size.y - 1
+	if outer and not _map_name.begins_with("boss_"):
+		var variation := posmod(x * 29 + z * 17, 13) / 12.0
+		if kind == "rock_big":
+			scale.y *= lerpf(0.65, 1.65, variation)
+			scale.x *= lerpf(0.90, 1.16, variation)
+		elif kind in ["tree", "autumn_tree", "conifer"]:
+			scale *= lerpf(0.84, 1.32, variation)
+		offset = Vector3(variation - 0.5, 0, 0.5 - variation) * 0.26
+	var basis := Basis(Vector3.UP, deg_to_rad(float(seed_value % 360))).scaled(scale)
+	var xf := Transform3D(basis, Vector3(x + 0.5, 0.0, z + 0.5) + offset)
 	var chunk := Vector2i(x / CHUNK, z / CHUNK)
 	if not _batches.has(model_name):
 		_batches[model_name] = {}

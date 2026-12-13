@@ -93,17 +93,17 @@ func _refresh_combat_signs() -> void:
 	var hackable := is_within_hack_range(player)
 	aura.visible = hackable
 	aura.modulate = Color("#96fbff")
-	var toward := _direction if not bool(def.meta.projectile.get("homing", true)) and _direction.length_squared() > 0.01 else Vector3.ZERO
+	var toward := _direction if not _returning and not bool(def.meta.projectile.get("homing", true)) and _direction.length_squared() > 0.01 else Vector3.ZERO
 	var goal := target_node()
 	if toward == Vector3.ZERO and is_instance_valid(goal):
 		toward = goal.global_position - global_position
 	toward.y = 0.0
-	_aim.visible = goal == player and not _returning and not _missed and not is_charging() and toward.length_squared() > 0.04
+	_aim.visible = (goal == player or goal == boss) and not _missed and not is_charging() and toward.length_squared() > 0.04
 	if _aim.visible:
 		_aim.global_position = Vector3(global_position.x, 0.07, global_position.z)
 		_aim.rotation.y = atan2(-toward.x, -toward.z)
 		_aim.scale.z = clampf(toward.length(), 1.35, 3.0)
-		(_aim.material_override as StandardMaterial3D).albedo_color = Color("#8deeff") if hackable else Color("#ffc276")
+		(_aim.material_override as StandardMaterial3D).albedo_color = Color("#aef9a0") if _returning else (Color("#8deeff") if hackable else Color("#ffc276"))
 
 
 func is_charging() -> bool:
@@ -237,6 +237,9 @@ func _physics_process(delta: float) -> void:
 	if _target_node == boss and not _returning:
 		_returning = true
 		speed *= 1.6
+		Audio.play_sfx("bell", -5.0, 1.35)
+		Fx.burst(get_parent(), global_position, Fx.vis(int(spell.get("element", 0))), 14, Color("#aef9a0"))
+		_refresh_combat_signs()
 	var goal := _target_node.global_position + Vector3(0, 0.6 if _target_node == player else 1.4, 0)
 	if _target_node == player:
 		goal.y = 0.6     # D-164: kouzlo letí nízko nad zemí – skokem ho přeskočíš

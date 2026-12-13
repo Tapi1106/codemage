@@ -15,6 +15,8 @@ var _portrait_texture: AtlasTexture
 var _slots: Array = []
 var _hp_ghost: ProgressBar
 var _hint_age := 0.0
+var _hint_hovered := false
+var _hint_expanded := true
 var _fit_hint: Callable
 ## D-181: element (pořadí enumu Element) → ikona v atlasu element_icons
 const ELEMENT_ICON := [11, 1, 2, 3, 4, 7, 8, 9, 10]
@@ -112,6 +114,9 @@ func _ready() -> void:
 		var key := Label.new()
 		key.add_theme_color_override("font_color", UiTheme.ACCENT)
 		head.add_child(key)
+		var spell_type := Label.new()
+		spell_type.add_theme_color_override("font_color", UiTheme.ACCENT)
+		head.add_child(spell_type)
 		var title := Label.new()
 		title.clip_text = true
 		title.custom_minimum_size = Vector2(170, 0)
@@ -132,10 +137,10 @@ func _ready() -> void:
 		shade.add_theme_stylebox_override("fill", shade_fill)
 		p.add_child(shade)
 		slot_row.add_child(p)
-		_slots.append({"panel": p, "title": title, "key": key, "icon": ia, "shade": shade, "cd_max": 0.0})
+		_slots.append({"panel": p, "title": title, "key": key, "type": spell_type, "icon": ia, "shade": shade, "cd_max": 0.0})
 
 	var fit_bottom := func():
-		var slot_width := maxf(slot_row.get_combined_minimum_size().x, 840.0)
+		var slot_width := slot_row.get_combined_minimum_size().x
 		var width := get_viewport_rect().size.x
 		var factor := clampf((width - 52.0) / (422.0 + slot_width), 0.05, 1.0)
 		portrait_box.pivot_offset.y = portrait_box.size.y
@@ -144,6 +149,7 @@ func _ready() -> void:
 		slot_row.scale = Vector2.ONE * factor
 	resized.connect(fit_bottom)
 	slot_row.resized.connect(fit_bottom)
+	slot_row.minimum_size_changed.connect(fit_bottom, CONNECT_DEFERRED)
 	fit_bottom.call()
 
 	# --- herní konzole (výstup print a chyby) vlevo nad portrétem
@@ -171,17 +177,22 @@ func _ready() -> void:
 	_hint.add_theme_constant_override("outline_size", 5)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.mouse_filter = Control.MOUSE_FILTER_PASS
+	_hint.mouse_entered.connect(func(): _hint_hovered = true)
+	_hint.mouse_exited.connect(func(): _hint_hovered = false)
 	add_child(_hint)
 	Controls.keyboard_changed.connect(_refresh_shortcuts)
 	var fit_hint := func():
-		var width := clampf(get_viewport_rect().size.x - 28.0, 1.0, 900.0 if map_available else 1040.0)
+		var width := clampf(get_viewport_rect().size.x - 28.0, 1.0, 520.0 if map_available else 680.0)
 		# D-181: podklad jen tak široký jako text (ne pruh přes půl obrazovky)
 		var font := _hint.get_theme_font("font")
 		if font:
 			var text_width := font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _hint.get_theme_font_size("font_size")).x + 24.0
 			width = minf(width, text_width)
 		var top := 108.0 if map_available else 52.0
-		if not map_available:
+		if map_available:
+			_hint.add_theme_font_size_override("font_size", 18)
+		else:
 			top = clampf(get_viewport_rect().size.y * 0.075, 12.0, 52.0)
 			_hint.add_theme_font_size_override("font_size", clampi(roundi(width / 34.0), 12, 24))
 		place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, top), Vector2(width, 26))
@@ -199,11 +210,17 @@ func _show_level(level: int) -> void:
 
 
 func _refresh_shortcuts() -> void:
-	_hint.text = _keyboard_hint() if _combat_tip.is_empty() else _combat_tip
+	if not _combat_tip.is_empty():
+		_hint.text = _combat_tip
+	elif _hint_expanded:
+		_hint.text = ("%s grimoár   %s příručka" if Loc.language == "cs" else "%s grimoire   %s guide") % [
+			Controls.key_caption("open_editor"), Controls.key_caption("guide_book")]
+	else:
+		_hint.text = "Zkratky" if Loc.language == "cs" else "Shortcuts"
+	_hint.tooltip_text = _keyboard_hint() if _combat_tip.is_empty() else ""
 	if _fit_hint.is_valid():
 		_fit_hint.call()
-	for i in _slots.size():
-		_slots[i].key.text = " " + Controls.key_caption("cast_%d" % (i + 1))
+	_refresh_slots()
 
 
 func set_combat_tip(text: String) -> void:
@@ -281,10 +298,16 @@ func _refresh_slots() -> void:
 		var locked := i >= GameState.wand_slot_count()
 		var types := SpellRules.slot_types(GameState.wand_tier)
 		var tname := SpellRules.type_name(types[i]) if i < types.size() else ""
-		_slots[i].title.text = "zamčeno" if locked else (s.name if not s.is_empty() else "—")
+		_slots[i].title.visible = not locked
+		_slots[i].panel.custom_minimum_size = Vector2(62, 54) if locked else Vector2(200, 88)
+		_slots[i].title.text = s.name if not s.is_empty() else "—"
 		_slots[i].icon.region = Rect2(slot_icon(s, locked) * 32, 0, 32, 32)
 		_slots[i].panel.self_modulate = Color(0.6, 0.6, 0.66) if locked else Color.WHITE
-		_slots[i].key.text = " %d  %s" % [i + 1, tname] if not locked else " %d" % (i + 1)
+		var key := Controls.key_caption("cast_%d" % (i + 1))
+		_slots[i].key.text = " " + key if not locked else ""
+		_slots[i].type.visible = not locked
+		_slots[i].type.text = tname
+		_slots[i].panel.tooltip_text = ("Zamčený slot · " if Loc.language == "cs" else "Locked slot · ") + key if locked else ""
 		var color := UiTheme.DIM if locked or s.is_empty() else (UiTheme.TEXT if s.ok else UiTheme.ERROR)
 		_slots[i].title.add_theme_color_override("font_color", color)
 
@@ -318,7 +341,11 @@ func _process(delta: float) -> void:
 		slot.panel.modulate = Color(1, 1, 1, 0.8 if cd > 0.0 else 1.0)
 	# nápověda: po minutě hraní ustoupí do pozadí (zůstane čitelná, ale neruší); bojová rada svítí naplno
 	_hint_age += delta
-	_hint.modulate.a = 1.0 if not _combat_tip.is_empty() or _hint_age < 60.0 else 0.55
+	var expanded := _hint_age < 12.0
+	if _hint_expanded != expanded:
+		_hint_expanded = expanded
+		_refresh_shortcuts()
+	_hint.modulate.a = 1.0 if not _combat_tip.is_empty() or _hint_expanded or _hint_hovered else 0.7
 
 
 func log_message(text: String, kind := "info") -> void:

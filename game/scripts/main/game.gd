@@ -108,6 +108,8 @@ func _ready() -> void:
 	var village_before_trial := map_path == "res://data/maps/village.txt" and not Quests.check("quest_done:r1_boss")
 	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
 	root3d.add_child(world)
+	if region == 5 and not map_path.get_file().begins_with("boss_"):
+		_light_swamp_crossings()
 	if not village_before_trial:
 		RegionBackdrop.add(root3d, world.map_size, map_path.get_file().get_basename(), fog_color)
 
@@ -310,15 +312,26 @@ func _ready() -> void:
 		mini.add_child(location)
 		var objective := Label.new()
 		objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		objective.max_lines_visible = 2
 		objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		objective.add_theme_font_size_override("font_size", 19)
 		objective.add_theme_color_override("font_color", Color("#82defe"))
 		objective.add_theme_color_override("font_outline_color", Color("#171923"))
 		objective.add_theme_constant_override("outline_size", 8)
+		var objective_back := StyleBoxFlat.new()
+		objective_back.bg_color = Color("#171923df")
+		objective_back.set_corner_radius_all(4)
+		objective_back.content_margin_left = 9
+		objective_back.content_margin_right = 9
+		objective_back.content_margin_top = 3
+		objective_back.content_margin_bottom = 3
+		objective.add_theme_stylebox_override("normal", objective_back)
 		mini.add_child(objective)
 		var refresh_objective := func(_id := "", _state := ""):
 			var route: Dictionary = _quest_navigation.main_route()
 			objective.text = "" if route.is_empty() else ("Hlavní: " if Loc.language == "cs" else "Main: ") + str(route.detail)
+			objective.visible = not route.is_empty()
 			objective.tooltip_text = "" if route.is_empty() else str(route.title) + " · " + str(route.detail)
 		Quests.quest_changed.connect(refresh_objective)
 		refresh_objective.call()
@@ -339,9 +352,9 @@ func _ready() -> void:
 			Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 14.0, map_top), map_size)
 			var caption_width := minf(340.0, view.x - 30.0)
 			Hud.place(location, Control.PRESET_TOP_RIGHT, Vector2(-caption_width, map_size.y + 2.0), Vector2(caption_width, 29))
-			Hud.place(objective, Control.PRESET_TOP_RIGHT, Vector2(-width, map_size.y + 30.0), Vector2(width, 25))
+			Hud.place(objective, Control.PRESET_TOP_RIGHT, Vector2(-width, map_size.y + 30.0), Vector2(width, 52))
 			mini.queue_redraw()
-			var scroll_top := map_top + map_size.y + 57.0
+			var scroll_top := map_top + map_size.y + 84.0
 			Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, scroll_top), Vector2(width, 0))
 			var available_height := maxf(76.0, view.y - scroll_top - 102.0)
 			_quest_scrolls.pivot_offset.x = width
@@ -414,28 +427,23 @@ func _place_gate_landmark(model: String, gate: Vector3) -> void:
 		landmark.position = point
 		if region >= 10:
 			_build_gateway_landmark(landmark, inward)
+		if region == 5:
+			_add_swamp_lantern(landmark, Vector3(0, 1.35, 0))
 		root3d.add_child(landmark)
 		break
 
 
 func _build_gateway_landmark(landmark: Node3D, inward: int) -> void:
-	var sign := Label3D.new()
-	sign.text = LearningProgress.region_name(region)
-	sign.position.y = 3.2
-	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sign.pixel_size = 0.005
-	sign.font_size = 38
-	sign.outline_size = 8
-	sign.visibility_range_end = 16.0
-	landmark.add_child(sign)
 	match region:
 		10, 13:
 			var forge := OmniLight3D.new()
 			forge.position = Vector3(0, 0.85, 0)
-			forge.light_color = Color("#ff803a")
+			forge.light_color = Color("#ff9a48")
 			forge.light_energy = 2.8
 			forge.omni_range = 5.2
 			landmark.add_child(forge)
+			for side in [-1.0, 1.0]:
+				_landmark_beam(landmark, Vector3(side * 0.56, 0.3, 0.9), Vector3(0.26, 0.55, 0.78), Color("#483835"))
 		12:
 			# Jeřáb s břemenem je vidět nad vozem od brány.
 			var wood := Color("#694530")
@@ -443,17 +451,52 @@ func _build_gateway_landmark(landmark: Node3D, inward: int) -> void:
 			_landmark_beam(landmark, Vector3(0.52 * inward, 3.05, 0.55), Vector3(1.45, 0.23, 0.26), wood)
 			_landmark_beam(landmark, Vector3(1.05 * inward, 2.52, 0.55), Vector3(0.045, 0.92, 0.045), Color("#30272a"))
 			_landmark_beam(landmark, Vector3(1.05 * inward, 1.97, 0.55), Vector3(0.43, 0.4, 0.38), Color("#ab794b"))
-			sign.position.y = 3.65
+			_landmark_beam(landmark, Vector3(1.05 * inward, 3.03, 0.55), Vector3(0.26, 0.35, 0.31), Color("#67534d"))
+			_landmark_beam(landmark, Vector3(1.05 * inward, 1.90, 0.55), Vector3(0.46, 0.075, 0.4), Color("#4e3630"))
+			for x in [-0.62, 0.38]:
+				_landmark_beam(landmark, Vector3(x, 0.28, 1.25), Vector3(0.51, 0.56, 0.50), Color("#8c684e"))
 		14:
 			for step in range(3):
 				_landmark_beam(landmark, Vector3(0, 0.1 + step * 0.1, 0.9 - step * 0.23),
-					Vector3(1.55, 0.2 + step * 0.2, 0.27), Color("#b2a7b3"))
+					Vector3(2.2 - step * 0.2, 0.2 + step * 0.2, 0.33), Color("#c3b9ab"))
+				for side in [-1.0, 1.0]:
+					_landmark_beam(landmark, Vector3(side * 0.45, 0.195 + step * 0.2, 0.94 - step * 0.23),
+						Vector3(0.027, 0.015, 0.29), Color("#827975"))
+			for side in [-1.0, 1.0]:
+				_landmark_beam(landmark, Vector3(side * 1.02, 0.38, 0.49), Vector3(0.25, 0.76, 0.87), Color("#978b83"))
 		11, 15, 16, 17:
-			var colors := {11: Color("#65ccb1"), 15: Color("#ffbe6b"), 16: Color("#78b5ff"), 17: Color("#d7a4ff")}
 			var crest := Visual.model("banner_2", false)
 			crest.position = Vector3(0.6 * inward, 0, 0.6)
 			landmark.add_child(crest)
-			sign.modulate = colors[region]
+
+
+func _light_swamp_crossings() -> void:
+	var lamps: Array[Vector2i] = []
+	for z in world.map_size.y:
+		for x in world.map_size.x:
+			if world.cell_char(x, z) != "B":
+				continue
+			for side in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var shore: Vector2i = Vector2i(x, z) + side
+				if world.cell_char(shore.x, shore.y) not in [".", ",", "d", "m"]:
+					continue
+				if lamps.any(func(other: Vector2i): return other.distance_to(shore) < 9.0):
+					continue
+				lamps.append(shore)
+				_add_swamp_lantern(world, Vector3(shore.x + 0.5, 1.35, shore.y + 0.5))
+				break
+
+
+func _add_swamp_lantern(parent: Node3D, at: Vector3) -> void:
+	_landmark_beam(parent, at - Vector3.UP * 0.55, Vector3(0.12, 1.3, 0.12), Color("#47352b"))
+	_landmark_beam(parent, at, Vector3(0.17, 0.23, 0.17), Color("#e5aa54"))
+	_landmark_beam(parent, at + Vector3.UP * 0.15, Vector3(0.28, 0.08, 0.28), Color("#47352b"))
+	var glow := OmniLight3D.new()
+	glow.position = at
+	glow.light_color = Color("#ffd086")
+	glow.light_energy = 1.8
+	glow.omni_range = 4.3
+	parent.add_child(glow)
 
 
 func _landmark_beam(parent: Node3D, center: Vector3, extent: Vector3, color: Color) -> void:

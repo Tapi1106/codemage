@@ -1160,3 +1160,7 @@ Oba režimy mají vlastní Kodex, minilekce, příručku, nástěnku a místní 
 Návrhy kampaně a terénních úloh se ukládají do existujících dat úkolů a do automatické pozice zvoleného výukového jazyka. Deník použije stávající navigaci. U Strážce Typů je přesná úprava samostatná nápověda a otevřený štít je vidět u ukazatele zdraví.
 
 Generátor terénních úkolů označí pro každý region existující opravu s průchodnými sousedními políčky pro hlídku. Stav questu určuje otevřený průchod i po návratu. Orientační body u vstupů a nástupu jsou dekorace bez nové kolize.
+
+## D-188 – Čitelnost HUDu, navigace v terénu a značení útoků
+
+Přehled kláves je dostupný na štítku Zkratky i po úvodní nápovědě. Kontextová bojová nápověda má přednost. Hlavní cíl se zalamuje do dvou řádků a názvy destinací zůstávají u bran. Regionální siluety, lampy a vstupní objekty používají stávající geometrii map a průchody. Odraz střely používá signál při otočení k bossovi. Obrys nabíjeného útoku vyznačuje stávající trajektorii.

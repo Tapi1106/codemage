@@ -185,17 +185,26 @@ static func telegraph(parent: Node, from: Vector3, to: Vector3, width: float, se
 	var edge_material := StandardMaterial3D.new()
 	edge_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	edge_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	edge_material.albedo_color = Color("#ffc36c")
+	edge_material.albedo_color = Color("#ffcf82")
 	if width >= 0.5:
 		for side in [-1, 1]:
 			var edge := MeshInstance3D.new()
 			var strip := PlaneMesh.new()
-			strip.size = Vector2(0.055, length)
+			strip.size = Vector2(0.092, length)
 			edge.mesh = strip
 			edge.position = Vector3(float(side) * width * 0.5, 0.023, -length * 0.5)
 			edge.material_override = edge_material
 			edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(edge)
+		for end in [0.0, -length]:
+			var cap := MeshInstance3D.new()
+			var crossbar := PlaneMesh.new()
+			crossbar.size = Vector2(width, 0.092)
+			cap.mesh = crossbar
+			cap.position = Vector3(0, 0.023, end)
+			cap.material_override = edge_material
+			cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(cap)
 	var fill := MeshInstance3D.new()
 	var plane2 := PlaneMesh.new()
 	plane2.size = Vector2(width * 0.9, length)

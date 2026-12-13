@@ -1,5 +1,9 @@
 # CurrentState
 
+## Čitelnější HUD a orientace ve světě (D-188)
+
+HUD po úvodním zobrazení zkratek přejde na malý štítek s přehledem při najetí. Cíl má až dva řádky s kontrastním podkladem. Zamčené sloty jsou kompaktní. Okraje venkovních map mají rozmanitější siluety, přístupy k regionálním branám se odlišují povrchem. Soud, bažina, Sklady a Kovárna mají upravené vstupy nebo osvětlení. Varování nabíjených útoků mají uzavřený obrys a odražená střela má vlastní zvuk, záblesk a směrovou značku.
+
 ## Čitelnost výuky a orientace (D-187)
 
 Editor ukládá rozepsané kampaňové i terénní úkoly při zavření. Zadání lze obnovit po potvrzení. Deník skupinuje úkoly a umí je sledovat na mapě. Strážce má odstupňovanou nápovědu a viditelný stav štítu. Jedna oprava v každém regionu obnoví trasu hlídky. Vstupy do pozdějších regionů mají nové orientační body.
