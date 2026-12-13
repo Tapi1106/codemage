@@ -117,7 +117,7 @@ func _ready() -> void:
 
 	_window = PanelContainer.new()
 	_window.name = "TutorialWindow"
-	_window.add_theme_stylebox_override("panel", UiTheme.book_style())
+	_window.add_theme_stylebox_override("panel", UiTheme.frame_style())
 	Hud.place(_window, Control.PRESET_CENTER, Vector2(-640, -330), Vector2(1280, 560))
 	_window.visible = false
 	_window.visibility_changed.connect(window_visibility_changed.emit)

@@ -71,5 +71,5 @@ func summary(limit: int) -> String:
 		"grand_ritual": detail = " (vnořené cykly)"
 		"ancient": detail = " (rekurze, hloubka %d)" % int(analysis.stats.recursion_depth)
 	var mult := str(snappedf(analysis.mult, 0.01)).replace(".", ",")   # násobek typu; magie je v tooltipu
-	return "Typ: %s%s  |  Síla ×%s  |  Cooldown %s s  |  Mana %s  |  Řádky %d/%d" % [SpellRules.type_name(t), detail, mult,
+	return "Typ: %s%s  ·  Síla ×%s  ·  Cooldown %s s  ·  Mana %s  ·  Řádky %d/%d" % [SpellRules.type_name(t), detail, mult,
 		str(snappedf(analysis.cooldown, 0.1)).replace(".", ","), "—" if analysis.get("power_was_limited", false) else str(int(analysis.mana)), statements, limit]

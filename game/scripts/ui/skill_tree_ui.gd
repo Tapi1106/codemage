@@ -122,14 +122,21 @@ func _show_intro() -> void:
 	var parts: Array = []
 	for r in Skills.reaction_list():
 		parts.append("%s+%s = [b]%s[/b]" % [Skills.element_name(Skills.element_index(r.pair[0])), Skills.element_name(Skills.element_index(r.pair[1])), Skills.txt(r.name)])
-	lines.append(" · ".join(parts))
+	# D-193: tabulka reakcí jen v bublině (a v Příručce) – okno zůstane klidné
+	lines.append("[color=#9a8fb0]%s[/color]" % ("Vyber uzel ve stromu. Najeď sem myší pro tabulku všech %d reakcí (je i v Příručce)." if cs else
+		"Pick a node. Hover here for the table of all %d reactions (also in the Guide).") % parts.size())
 	_detail.text = "\n".join(lines)
+	var plain: Array = []
+	for part in parts:
+		plain.append(str(part).replace("[b]", "").replace("[/b]", ""))
+	_detail.tooltip_text = "\n".join(plain)
 	_learn.text = "Vyber uzel" if cs else "Pick a node"
 	_learn.disabled = true
 
 
 func select(id: String) -> void:
 	_selected = id
+	_detail.tooltip_text = ""
 	_graph.refresh(id)
 	var cs := Loc.language == "cs"
 	var n: Dictionary = Skills.by_id[id]

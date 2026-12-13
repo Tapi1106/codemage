@@ -1190,3 +1190,19 @@ Při běhu GUT (`gut_cmdln` v argumentech) `Settings` nečte ani nezapisuje `use
 
 ## D-191 – Plynulejší cinematic, nové příchody a zvuky bossů · přijato · rozhodnuto bez Daniela – ke kontrole
 Časová osa: průlet 0–4,8 s, příchod 5,2 s, řev a titulek 7,3 s, přechod do pohledu hráče 9,0–10,8 s. Zkrácená verze začíná ve 4,4 s. Hydra má vlastní řev (`sfx_roar_hydra`). Kamera se v blízkém záběru dívá nejdřív na zem a sleduje odhalení bosse.
+
+## D-193 – Přehlednější okna ve středověkém stylu · přijato · rozhodnuto bez Daniela – ke kontrole
+Daniel schválil návrh minimalističtějších oken s podmínkou zachovat středověký styl. Konkrétní podoba je moje rozhodnutí:
+- **Rámy:** místo tří rámů (kniha, dřevo, pergamen) jsou jen dva. Pergamen zůstává pro čtení, ostatní okna mají štíhlý rám s tenkým kováním, který nechává víc místa obsahu. Vlastní tlačítka (dřevěná) se neměnila.
+- **Grimoár:**
+  - Nápověda je místo dlouhého textu seznam volání. Klik vkládá do kódu. Typy kouzel a mana jsou v Příručce a v bublině stavového řádku.
+  - Měřítko grimoáru vychází z 1600 × 900 (dřív 1280 × 720), takže ve 1080p je kód menší a vejde se víc.
+- **Editor kódu:**
+  - Velikost písma kódu zůstává podle nastavení hráče.
+  - Kód se v grimoáru nezalamuje, delší řádek se posouvá vodorovně.
+  - Řada tlačítek s dílky je ve všech editorech nahrazená nabídkou „+ Vložit“. Původní tlačítka zůstávají skrytě kvůli kompatibilitě.
+- **Testy:** batoh dál ukazuje 16 míst (test i uspořádání), ale prázdná jsou jen naznačená.
+- **Nápady ze hry:**
+  - Konkrétní řádek chyby už hra měla a teď je i přímo u řádku. Očekávanou a skutečnou hodnotu výsledky ukazovaly už dřív.
+  - Rychlé „zkusit seslat“ zůstává přes Střelnici. Samostatné tlačítko jsem nepřidal, aby okno zůstalo klidné.
+

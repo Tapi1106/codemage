@@ -146,17 +146,29 @@ func _on_open() -> void:
 
 
 func _add_slot(slot: int) -> void:
+	# D-193: každá pozice jako čistá karta – vlevo název a čas, vpravo akce
+	var card := PanelContainer.new()
+	card.name = "SaveCard%d" % slot
+	card.add_theme_stylebox_override("panel", UiTheme.section_style())
+	_slots_box.add_child(card)
 	var group := VBoxContainer.new()
-	_slots_box.add_child(group)
+	card.add_child(group)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	group.add_child(top)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(info)
 	var title := ("Slot %d" % slot) if slot > 0 else ("Automatické uložení" if Loc.language == "cs" else "Autosave")
 	var heading := label(title)
 	heading.add_theme_color_override("font_color", UiTheme.ACCENT)
-	group.add_child(heading)
-	var timestamp := label("")
-	timestamp.add_theme_font_size_override("font_size", 22)
-	group.add_child(timestamp)
+	info.add_child(heading)
+	var timestamp := label("", 17)
+	timestamp.add_theme_color_override("font_color", UiTheme.DIM)
+	info.add_child(timestamp)
 	var h := HBoxContainer.new()
-	group.add_child(h)
+	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(h)
 	var row := {"heading": heading, "title": title, "status": timestamp, "actions": h}
 	if slot > 0:
 		var s := Button.new()

@@ -116,7 +116,9 @@ func refresh() -> void:
 		for i in groups.size():
 			if groups[i].is_empty():
 				continue
-			_list.add_child(label(sections[i]))
+			var head := label(sections[i], 17)
+			head.add_theme_color_override("font_color", Color("#7a1f2b") if style == "parchment" else UiTheme.ACCENT)
+			_list.add_child(head)
 			for id in groups[i]:
 				var b := Button.new()
 				var st := Quests.state(id)
@@ -125,6 +127,9 @@ func refresh() -> void:
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 				b.tooltip_text = b.text
+				UiTheme.style_row(b, style == "parchment")
+				if st == "done":
+					b.add_theme_color_override("font_color", Color(ink(), 0.6))
 				b.pressed.connect(show_quest.bind(id))
 				_list.add_child(b)
 		var tracked := str(tracked_id.call()) if tracked_id.is_valid() else ""
@@ -134,6 +139,8 @@ func refresh() -> void:
 			show_quest(groups[1][0])
 		elif not groups[0].is_empty():
 			show_quest(groups[0][0])
+		elif not groups[2].is_empty():
+			show_quest(groups[2][0])   # D-193: ať pravá strana není prázdná
 	elif _tab == "spells":
 		if GameState.spellbook.is_empty():
 			_detail.text = "Tady se sbírá každé kouzlo, které napíšeš, uložíš a funguje. Zatím je kniha prázdná." if Loc.language == "cs" \
@@ -146,6 +153,7 @@ func refresh() -> void:
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			b.tooltip_text = b.text
+			UiTheme.style_row(b, style == "parchment")
 			b.pressed.connect(show_spell.bind(str(n)))
 			_list.add_child(b)
 	else:
@@ -157,6 +165,7 @@ func refresh() -> void:
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			b.tooltip_text = b.text
+			UiTheme.style_row(b, style == "parchment")
 			b.pressed.connect(show_codex.bind(e.id))
 			_list.add_child(b)
 

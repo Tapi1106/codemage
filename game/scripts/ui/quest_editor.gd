@@ -166,9 +166,11 @@ func _init() -> void:
 	_turn_in.pressed.connect(turn_in)
 	buttons.add_child(_turn_in)
 	_hint_btn = Button.new()
+	_hint_btn.flat = true   # D-193: vedlejší akce je tichá, hlavní jsou Spustit testy / Odevzdat
 	_hint_btn.pressed.connect(take_hint)
 	buttons.add_child(_hint_btn)
 	resized.connect(_resize_quest_panel)
+	panel.minimum_size_changed.connect(_resize_quest_panel, CONNECT_DEFERRED)
 	# D-155: obsah do jednoho kontejneru, aby ho minilekce mohla dočasně nahradit
 	_main = VBoxContainer.new()
 	_main.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -512,6 +514,11 @@ func _resize_quest_panel() -> void:
 	var factor := clampf(minf(available_size.x / 1260.0, available_size.y / 700.0), 0.52, 2.0)
 	var target := (available_size / factor).max(Vector2.ONE)
 	_results_column.custom_minimum_size.x = minf(520.0, target.x * 0.29)
+	# D-193: obsah (např. minilekce) může chtít víc místa, než je cíl – pak okno zmenšíme, aby nepřeteklo z obrazovky
+	var need := panel.get_combined_minimum_size()
+	if need.x > target.x or need.y > target.y:
+		factor = clampf(minf(available_size.x / maxf(need.x, target.x), available_size.y / maxf(need.y, target.y)), 0.4, factor)
+		target = (available_size / factor).max(need)
 	panel.pivot_offset = target / 2.0
 	panel.scale = Vector2.ONE * factor
 	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
@@ -728,7 +735,13 @@ func format_results(r: Dictionary) -> String:
 		var linker_only: bool = r.compile_errors.all(func(d): return d.get("stage", "") == "linker")
 		lines.append("[color=#7a1f2b][b]%s[/b][/color]" % ("Překlad prošel, ale linker nesestavil program:" if linker_only else "Kód se nezkompiloval:"))
 		for d in r.compile_errors:
-			lines.append(_diag_line(d))
+			# D-193: hláška herního kompilátoru je i s vysvětlením pod kódem – tady stačí krátký řádek
+			if d.has("explanation_cs"):
+				lines.append(_diag_line(d))
+			else:
+				lines.append("[color=#7a1f2b]✗[/color] %s %d · %s" % ["Řádek" if Loc.language == "cs" else "Line", int(d.get("line", 0)), CodePanel.inline_message(d).replace("[", "[lb]")])
+		if not r.compile_errors.any(func(d): return d.has("explanation_cs")):
+			lines.append("[color=#6b3a2e]%s[/color]" % ("Jak to opravit, najdeš pod kódem." if Loc.language == "cs" else "How to fix it is shown below the code."))
 	if not r.get("warnings", []).is_empty():
 		lines.append("[color=#8a5a00][b]Varování kompilátoru:[/b][/color]")
 		for d in r.warnings:
@@ -743,6 +756,10 @@ func format_results(r: Dictionary) -> String:
 		lines.append("\n[color=#2f6b3a]Ukázka proběhla. Zkus v kódu něco změnit a spustit znovu – pak odevzdej.[/color]")
 		return "\n".join(lines)
 	var entry: String = qdef.get("entry", "")
+	if not r.results.is_empty() and qdef.type not in ["predict_output"]:
+		var passed_count: int = r.results.filter(func(t): return t.passed).size()
+		lines.append("[b]%s %d / %d[/b]  %s" % ["Testy" if Loc.language == "cs" else "Tests", passed_count, r.results.size(),
+			"[color=#2f6b3a]✓[/color]" if passed_count == r.results.size() else "[color=#7a1f2b]✗[/color]"])
 	for t in r.results:
 		var ok: bool = t.passed
 		var mark := "[color=#2f6b3a]✓[/color]" if ok else "[color=#7a1f2b]✗[/color]"

@@ -1,6 +1,30 @@
 # WorkLog
 
 ## 2026-12-13
+- D-193 (Claude): přehlednější okna ve středověkém stylu podle Danielova zadání („minimalistické, přehledné a intuitivní“, ale v současném středověkém stylu).
+  - **Grimoár:**
+    - sloty jako svislý seznam vlevo s ikonou elementu, typem a jménem;
+    - kód uprostřed bez zalamování;
+    - vpravo hledatelná Nápověda, kde klik vloží volání na místo kurzoru;
+    - jeden stavový řádek (✓/✗ · typ · síla · cooldown · mana · řádky) a jediné výrazné tlačítko Uložit;
+    - Vrátit a Střelnice jsou tiché;
+    - okno ve 1080p už není obří (měřítko od 1600 × 900).
+  - **Editor kódu:**
+    - řada dílků nahrazena nabídkou „+ Vložit“;
+    - krátká hláška chyby přímo za chybným řádkem, celé vysvětlení zůstává pod kódem.
+  - **Úkol:**
+    - výsledky začínají „Testy x / y“;
+    - chyba překladu se v pravém sloupci neopakuje celá;
+    - okno se zmenší, když obsah (minilekce) potřebuje víc místa, takže už nepřetéká přes pravý okraj ve 1920 × 1080.
+  - **Okna:**
+    - nový štíhlý rám `frame.png` (generuje `tools/art/ui.py`) pro všechna okna kromě pergamenových;
+    - tenká linka pod titulkem;
+    - karty uložených pozic v pauze;
+    - řádky místo tlačítek v deníku;
+    - tabulka reakcí ve stromu dovedností jen v bublině;
+    - prázdná místa batohu jen naznačená a popis předmětu v bublině;
+    - nižší okno rozhovoru.
+  - **Testy:** nový `test_ui_redesign.gd` (9 testů); celá sada na Linuxu 448/448. Snímky přes `tools/ui_tour.gd`.
 - D-192 (Claude): v průletu kamera „kousla a poskočila“.
   - **Příčina:** pod výškou 7 m se naráz zapnulo omezení arénou a kamera skočila o 4–5 m blíž. K tomu se 0,8 s před koncem průletu naráz změnil zorný úhel.
   - **Oprava:**

@@ -34,6 +34,9 @@ var locked_lines: Array = []       ## pro hackování: řádky, které nejde upr
 var trace_provider: Callable
 var original_code := ""            ## zvýraznění změn (oprava cizího kódu, hack)
 var history: Array[String] = []    ## historie pokusů (nejstarší první)
+var inline_errors := true          ## D-193: chyba vypsaná přímo za chybným řádkem
+var compact_tools := true          ## D-193: dílky schované v nabídce „Vložit ▾“ místo řady tlačítek
+var _insert_menu: MenuButton
 var palette_enabled := true        ## paleta dílků (při hackování vypnutá – měnit jde jen pár řádků)
 var native := false                ## 2. dějství: skutečné C++ – kontroluje ho kompilátor hráče, ne herní interpret
 var _diags: Array = []
@@ -120,10 +123,27 @@ func _ready() -> void:
 	_palette = HBoxContainer.new()
 	_palette.add_theme_constant_override("separation", 4)
 	pscroll.add_child(_palette)
+	_insert_menu = MenuButton.new()
+	_insert_menu.name = "InsertMenu"
+	_insert_menu.text = "+ Vložit" if Loc.language == "cs" else "+ Insert"
+	_insert_menu.flat = false
+	_insert_menu.add_theme_font_size_override("font_size", 18)
+	_insert_menu.focus_mode = Control.FOCUS_NONE
+	_insert_menu.tooltip_text = "Vloží připravený kousek kódu na místo kurzoru." if Loc.language == "cs" else "Insert a ready-made piece of code at the caret."
+	_insert_menu.get_popup().id_pressed.connect(func(id: int): insert_snippet(str(_insert_menu.get_popup().get_item_metadata(id))))
+	_tools.add_child(_insert_menu)
+	if compact_tools:
+		pscroll.visible = false
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_tools.add_child(spacer)
 	var explain_btn := _tool_button("Vysvětli řádek" if Loc.language == "cs" else "Explain line", explain_current_line)
 	explain_btn.name = "ExplainButton"
-	_history_btn = _tool_button("↶ Předchozí pokus" if Loc.language == "cs" else "↶ Previous attempt", restore_previous)
+	explain_btn.flat = compact_tools
+	_history_btn = _tool_button("← Předchozí pokus" if Loc.language == "cs" else "← Previous attempt", restore_previous)
 	_history_btn.visible = false
+	_history_btn.flat = compact_tools
+	_insert_menu.visible = compact_tools
 
 	editor = CodeEdit.new()
 	editor.name = "Code"
@@ -556,6 +576,41 @@ func _draw_overlay() -> void:
 			_overlay.draw_line(Vector2(x, y + (0 if up else 2)), Vector2(minf(x + 3, x1), y + (2 if up else 0)), color, 1.0)
 			x += 3
 			up = not up
+	_draw_inline_messages()
+
+
+## D-193: krátká hláška chyby přímo za koncem chybného řádku (jako v IDE), celé vysvětlení je pod editorem.
+func _draw_inline_messages() -> void:
+	if not inline_errors:
+		return
+	var font := editor.get_theme_font("font")
+	var size := maxi(17, int(editor.get_theme_font_size("font_size") * 0.8))   # pixelové písmo: pod 17 px je nečitelné
+	var done := {}
+	for d in _diags:
+		var line: int = int(d.line) - 1
+		if done.has(line) or line < 0 or line >= editor.get_line_count():
+			continue
+		done[line] = true
+		var text := inline_message(d)
+		if text == "":
+			continue
+		var end := editor.get_rect_at_line_column(line, editor.get_line(line).length())
+		if end.position.x < 0:
+			continue
+		var x := float(end.position.x) + 28.0
+		var room := float(editor.size.x) - x - 16.0
+		if room < 80.0:
+			continue
+		var color := UiTheme.ERROR if d.severity == "error" else UiTheme.WARN
+		var base := float(end.position.y) + (float(end.size.y) + font.get_ascent(size) - font.get_descent(size)) * 0.5
+		_overlay.draw_string(font, Vector2(x, base), "← " + text, HORIZONTAL_ALIGNMENT_LEFT, room, size, Color(color, 0.85))
+
+
+## Krátký text chyby do řádku – přátelský titulek, jinak původní hláška.
+static func inline_message(d: Dictionary) -> String:
+	var title := str(EditorHelp.friendly(d).get("title", ""))
+	var text := title if title != "" else str(d.get("message", ""))
+	return text.split("\n")[0].strip_edges()
 
 
 ## Zlatý rámeček kolem okének, která jde upravit.
@@ -784,6 +839,12 @@ func refresh_palette() -> void:
 		return
 	for c in _palette.get_children():
 		c.queue_free()
+	var popup := _insert_menu.get_popup() if _insert_menu else null
+	if popup:
+		popup.clear()
+		popup.add_theme_font_size_override("font_size", 18)
+	if _insert_menu:
+		_insert_menu.visible = compact_tools and palette_enabled and not has_template()
 	if has_template() or not palette_enabled:
 		return
 	var phase := int(flags.get("phase", 8))
@@ -799,6 +860,10 @@ func refresh_palette() -> void:
 		b.tooltip_text = ("Vloží: " if Loc.language == "cs" else "Inserts: ") + str(s[2])
 		b.pressed.connect(insert_snippet.bind(str(s[2])))
 		_palette.add_child(b)
+		if popup:
+			popup.add_item(str(s[1]))
+			popup.set_item_metadata(popup.item_count - 1, str(s[2]))
+			popup.set_item_tooltip(popup.item_count - 1, str(s[2]))
 
 
 func insert_snippet(snippet: String) -> void:

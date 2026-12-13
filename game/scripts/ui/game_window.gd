@@ -39,7 +39,8 @@ func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760), 
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	panel = PanelContainer.new()
-	var sb: StyleBox = UiTheme.parchment_style() if style == "parchment" else (UiTheme.book_style() if style == "book" else UiTheme.wood_style())
+	# D-193: dva sjednocené styly – pergamen pro čtení, štíhlý rám pro ostatní okna (dřív kniha / dřevo / pergamen)
+	var sb: StyleBox = UiTheme.parchment_style() if style == "parchment" else UiTheme.frame_style()
 	panel.add_theme_stylebox_override("panel", sb)
 	Hud.place(panel, Control.PRESET_CENTER, -p_size / 2.0, p_size)
 	add_child(panel)
@@ -47,18 +48,27 @@ func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760), 
 	body.add_theme_constant_override("separation", 10)
 	panel.add_child(body)
 	var head := HBoxContainer.new()
+	head.name = "Head"
 	body.add_child(head)
 	title_label = Label.new()
 	title_label.text = p_title
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_label.add_theme_font_size_override("font_size", 33)
+	title_label.add_theme_font_size_override("font_size", 28)
 	title_label.add_theme_color_override("font_color", UiTheme.INK if style == "parchment" else UiTheme.ACCENT)
 	head.add_child(title_label)
 	_close_button = Button.new()
 	_close_button.text = "×"
 	_close_button.visible = dismissible
 	_close_button.pressed.connect(close)
+	_close_button.focus_mode = Control.FOCUS_NONE
 	head.add_child(_close_button)
+	# tenká zlatá linka pod titulkem místo těžkých rámů kolem každé části (styl titulku – nemění pořadí dětí okna)
+	var rule := StyleBoxFlat.new()
+	rule.bg_color = Color(0, 0, 0, 0)
+	rule.border_color = Color(UiTheme.ACCENT, 0.35) if style != "parchment" else Color(UiTheme.INK, 0.25)
+	rule.border_width_bottom = 2
+	rule.content_margin_bottom = 6
+	title_label.add_theme_stylebox_override("normal", rule)
 
 
 func _ready() -> void:

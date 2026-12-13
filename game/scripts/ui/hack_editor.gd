@@ -26,7 +26,7 @@ func _ready() -> void:
 	add_child(dim)
 
 	var panel := PanelContainer.new()
-	var book := UiTheme.book_style()
+	var book := UiTheme.frame_style()
 	book.modulate_color = Color(0.75, 0.6, 1.0)
 	panel.add_theme_stylebox_override("panel", book)
 	Hud.place(panel, Control.PRESET_CENTER, Vector2(-520, -360), Vector2(1040, 720))

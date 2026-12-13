@@ -129,6 +129,51 @@ static func iron_style() -> StyleBoxTexture:
 	return nine("iron_frame", 12, 6)
 
 
+## D-193: štíhlý středověký rám oken (tenké kování, tmavá plocha) – společný styl všech oken.
+static func frame_style() -> StyleBoxTexture:
+	return nine("frame", 20, 6)
+
+
+## D-193: řádek seznamu (deník, kodex…) – bez rámu, jen jemná linka a zvýraznění pod myší.
+static func style_row(b: Button, on_paper := true) -> void:
+	var ink := INK if on_paper else TEXT
+	var line := Color(INK, 0.18) if on_paper else Color(ACCENT, 0.18)
+	for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0, 0, 0, 0)
+		if state in ["hover", "hover_pressed"]:
+			sb.bg_color = Color(ACCENT, 0.18) if not on_paper else Color("#7a1f2b", 0.10)
+		if state == "pressed":
+			sb.bg_color = Color(ACCENT, 0.28) if not on_paper else Color("#7a1f2b", 0.16)
+		sb.border_color = line if state != "focus" else ACCENT
+		sb.border_width_bottom = 1
+		if state == "focus":
+			sb.set_border_width_all(2)
+			sb.bg_color = Color(0, 0, 0, 0)
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		sb.content_margin_top = 6
+		sb.content_margin_bottom = 6
+		sb.anti_aliasing = false
+		b.add_theme_stylebox_override(state, sb)
+	b.add_theme_color_override("font_color", ink)
+	b.add_theme_color_override("font_hover_color", Color("#7a1f2b") if on_paper else ACCENT)
+	b.add_theme_color_override("font_pressed_color", Color("#7a1f2b") if on_paper else ACCENT)
+	b.add_theme_color_override("font_focus_color", ink)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+
+## Plochý tmavý podklad sekce uvnitř okna (minimalistické oddělení bez dalších rámů).
+static func section_style() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.04, 0.03, 0.06, 0.45)
+	s.border_color = Color("#3b2e3a")
+	s.set_border_width_all(1)
+	s.set_content_margin_all(10)
+	s.anti_aliasing = false
+	return s
+
+
 static func wood_style() -> StyleBoxTexture:
 	return nine("wood_panel", 18)
 

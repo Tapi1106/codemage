@@ -80,7 +80,7 @@ func _ready() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.custom_minimum_size.y = 132
+	_scroll.custom_minimum_size.y = 110
 	_scroll.get_v_scroll_bar().focus_mode = Control.FOCUS_ALL
 	col.add_child(_scroll)
 	_text = Label.new()
@@ -103,7 +103,8 @@ func _ready() -> void:
 func _place_panel() -> void:
 	var viewport := get_viewport_rect().size
 	var width := minf(1800.0, viewport.x - 36.0)
-	var height := clampf(viewport.y * 0.38, 210.0, 420.0)
+	# D-193: kompaktnější okno rozhovoru (dřív 38 % výšky, většinou prázdné); delší text se posouvá
+	var height := clampf(viewport.y * 0.26, 190.0, 300.0)
 	var bottom := clampf(viewport.y * 0.20, 92.0, 160.0)
 	_choices.custom_minimum_size.x = clampf(width * 0.25, 135.0, 380.0)
 	var portrait_size := clampf(width * 0.12, 64.0, 150.0)

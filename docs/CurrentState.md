@@ -1,5 +1,19 @@
 # CurrentState
 
+## Přehlednější okna (D-193)
+
+- Všechna okna mají jednotný štíhlý středověký rám (tenké zlaté kování). Čtecí okna, jako deník a lekce, jsou dál na pergamenu.
+- **Grimoár:**
+  - vlevo sloty s ikonou a typem;
+  - uprostřed kód;
+  - vpravo hledatelná Nápověda, klik vloží volání do kódu;
+  - dole jeden stavový řádek a tlačítko Uložit (Ctrl+S).
+- **Editor kódu:** připravené kousky kódu jsou v nabídce „+ Vložit“. Chyba se ukáže krátce přímo za řádkem a podrobně pod kódem.
+- **Úkol:** výsledky začínají počtem prošlých testů, u neprošlého viditelného testu je očekávaná a skutečná hodnota. Okno se vždy vejde na obrazovku.
+- **Pauza:** pozice jsou karty.
+- **Deník:** úkoly jsou řádky.
+- **Strom dovedností:** tabulku reakcí ukáže bublina.
+
 ## Příchod bossů a hudba (D-190)
 
 - Při vstupu do arény běží cinematic. Kamera nejdřív proletí arénou, pak se z nízkého úhlu dívá na příchod bosse a nakonec plynule dojede do pohledu, který má hráč zvolený (3. nebo 1. osoba).

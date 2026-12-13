@@ -93,6 +93,34 @@ def book() -> Image.Image:
     return img
 
 
+def frame() -> Image.Image:
+    """D-193: štíhlý středověký rám oken – tenké zlaté kování a úzký kožený pruh, uvnitř tmavá plocha.
+    Okraj 6 px (místo 12 px u knihy), takže okno působí klidněji a víc místa zbude obsahu."""
+    img = blank(S, S)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, S - 1, S - 1], fill=c("wine"))
+    _noise(img, ["umber", "brick"], 0.06, 11)
+    d.rectangle([0, 0, S - 1, S - 1], outline=c("black"))
+    d.rectangle([1, 1, S - 2, S - 2], outline=c("gold"))
+    d.rectangle([4, 4, S - 5, S - 5], fill=c("black"))
+    d.rectangle([5, 5, S - 6, S - 6], fill=c("night"))
+    _noise_rect(img, (6, 6, S - 7, S - 7), ["slate"], 0.012, 13)
+    for (x, y) in [(1, 1), (S - 4, 1), (1, S - 4), (S - 4, S - 4)]:
+        d.rectangle([x, y, x + 2, y + 2], fill=c("gold"))
+        d.point((x + 1, y + 1), fill=c("umber"))
+    return img
+
+
+def _noise_rect(img, box, colors, amount, seed):
+    import random
+    r = random.Random(seed)
+    x0, y0, x1, y1 = box
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if r.random() < amount:
+                img.putpixel((x, y), c(r.choice(colors)))
+
+
 def button(state: str) -> Image.Image:
     img = blank(S, S)
     d = ImageDraw.Draw(img)
@@ -191,6 +219,7 @@ def build_all() -> list[str]:
     files = {
         "ui/parchment.png": parchment(), "ui/wood_panel.png": wood_panel(), "ui/iron_frame.png": iron_frame(),
         "ui/book.png": book(), "ui/portrait_frame.png": portrait_frame(), "ui/element_icons.png": element_icons(),
+        "ui/frame.png": frame(),
     }
     for st in ("normal", "hover", "pressed", "disabled"):
         files[f"ui/button_{st}.png"] = button(st)

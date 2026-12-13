@@ -164,9 +164,13 @@ func refresh() -> void:
 	for i in maxi(0, 16 - GameState.inventory.size()):
 		var empty := _tile()
 		_decorate(empty, null)
+		empty.modulate.a = 0.35   # D-193: prázdná místa jen naznačená, ať okno nepůsobí jako mrtvá mřížka
+		empty.focus_mode = Control.FOCUS_NONE
 		_items.add_child(empty)
-	_wallet.text = ("%s %d   ·   %d zl." if Loc.language == "cs" else "%s %d   ·   %d gold") % [
-		Loc.t("ui.materials"), GameState.materials, GameState.gold]
+	_wallet.text = ("%s %d   ·   %d zl.   ·   v batohu %d" if Loc.language == "cs" else "%s %d   ·   %d gold   ·   %d in bag") % [
+		Loc.t("ui.materials"), GameState.materials, GameState.gold, GameState.inventory.size()]
+	if GameState.inventory.is_empty():
+		_wallet.text += ("   ·   batoh je prázdný – výbava padá z truhel a strážců" if Loc.language == "cs" else "   ·   the bag is empty – gear drops from chests and guardians")
 	_refresh_selection()
 
 
