@@ -470,7 +470,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		var trial := ch >= "\uE193"
 		var arch := Visual.model("trial_portal" if trial else "travel_arch")   # D-194: průhled – brána nesmí schovat hráče
 		arch.position = center
-		arch.rotation_degrees.y = 0.0 if trial else 90.0
+		arch.rotation_degrees.y = 0.0 if trial else arch_rotation(x, z)
 		add_child(arch)
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
@@ -508,8 +508,12 @@ func _place(ch: String, x: int, z: int) -> void:
 		node.scale = Vector3(sc, sc, sc)
 	if kind == "fence" and (cell_char(x, z - 1) == "|" or cell_char(x, z + 1) == "|"):
 		node.rotation_degrees.y = 90.0
-	if ch in ["#", "\uE16B"] and (cell_char(x, z - 1) == "#" or cell_char(x, z + 1) == "#") and cell_char(x - 1, z) != "#" and cell_char(x + 1, z) != "#":
+	if ch == "#" and (cell_char(x, z - 1) == "#" or cell_char(x, z + 1) == "#") and cell_char(x - 1, z) != "#" and cell_char(x + 1, z) != "#":
 		node.rotation_degrees.y = 90.0
+	# D-196: brána musí stát v ose zdi – průchod napříč zdí (dřív se otáčela jen otevřená brána a jen mezi „#“,
+	# zavřená brána v Citadele stála podél zdi)
+	if ch in ["E", "P", "\uE16B"]:
+		node.rotation_degrees.y = gate_rotation(x, z)
 	if kind == "bridge" and ground_char(x, z - 1) == "~" and ground_char(x, z + 1) == "~":
 		node.rotation_degrees.y = 90.0   # potok teče sever–jih → most vede západ–východ
 	add_child(node)
@@ -522,6 +526,22 @@ func _place(ch: String, x: int, z: int) -> void:
 			return
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
+
+
+const WALLISH := "#QDYRkwEP\uE16B"
+
+## D-196: natočení brány podle zdi kolem: zeď vede sever–jih → 90°, jinak 0° (model brány leží podél osy X).
+func gate_rotation(x: int, z: int) -> float:
+	var ns := int(WALLISH.contains(cell_char(x, z - 1))) + int(WALLISH.contains(cell_char(x, z + 1)))
+	var we := int(WALLISH.contains(cell_char(x - 1, z))) + int(WALLISH.contains(cell_char(x + 1, z)))
+	return 90.0 if ns > we else 0.0
+
+
+## D-196: cestovní oblouk napříč cestou – cesta vede sever–jih → 0°, jinak 90° (východ–západ, okraje map).
+func arch_rotation(x: int, z: int) -> float:
+	var ns := int(cell_char(x, z - 1) == "=") + int(cell_char(x, z + 1) == "=")
+	var we := int(cell_char(x - 1, z) == "=") + int(cell_char(x + 1, z) == "=")
+	return 0.0 if ns > we else 90.0
 
 
 func _add_lights(kind: String, node: Node3D) -> void:

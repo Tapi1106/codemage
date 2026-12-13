@@ -1223,3 +1223,6 @@ Daniel schválil všech 14 bodů revize. Způsob provedení je moje rozhodnutí:
 - **Prostorové zvuky:** jen u zvuků ze světa (nepřátelé, dopady, truhly). Zvuky hráče a UI zůstávají „v hlavě“.
 - **Čísla poškození:** u všech zásahů nepřátel. Ukazatel životů jen u běžných nepřátel, bossové mají vlastní velký pruh.
 
+## D-196 – Brány se natáčejí podle zdi · přijato
+Natočení brány se odvozuje z okolních buněk mapy: když zeď vede sever–jih, brána se otočí o 90°. Pravidlo platí pro všechny druhy bran, ne jen pro otevřenou bránu mezi „#“, takže nová mapa nepotřebuje ruční natočení.
+

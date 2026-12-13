@@ -1,6 +1,15 @@
 # WorkLog
 
 ## 2026-12-13
+- D-196 (Claude): Daniel si všiml, že brána v Citadele stojí podél zdi, takže průchod vedl podél zdi, ne skrz ni.
+  - **Příčina:** natočení řešil jen otevřený typ brány a jen mezi znaky „#“. Zavřené brány „E“ v Citadele (5,15 a 38,22) zůstaly na 0°, přestože zeď vede sever–jih.
+  - **Oprava:**
+    - `GridWorld.gate_rotation` natočí každou bránu (E, P, otevřená) podle zdi kolem; za zeď se počítají „#“, věže, zdi kobek, kameny a další brány.
+    - Cestovní oblouky se natočí napříč cestou (`arch_rotation`). Na okrajích map se nic nemění.
+  - **Kontrola:**
+    - Prošel jsem všechny mapy (19 bran a 43 oblouků) a vyfotil brány v Citadele, Městě, Vesnici, Bráně překladače, Prologu a arénách (`tools/gate_tour.gd`).
+    - Špatně byly jen obě brány v Citadele, ostatní byly v pořádku.
+  - **Test:** `test_gates_line_up_with_walls`.
 - D-195 (Claude): hudba, zvuky a zpětná vazba v boji (Daniel: „udělej to, i hudbu od Gemini klidně změň“).
   - **Hudba:**
     - Nové skladby regionů vlastní syntézou (`tools/music/region_themes.py`): vesnice, les, hory, bažina, věž, propast, jádro, rada, dílna. Nahrazují skladby od Gemini.

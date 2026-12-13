@@ -138,3 +138,32 @@ func test_hud_empty_slot_and_readable_hint() -> void:
 	var hud: Hud = game.hud
 	assert_eq(hud._slots[1].title.text, "volný slot")
 	assert_gte(hud._hint.get_theme_font_size("font_size"), 22)
+
+
+## D-196: brány stojí v ose zdi (průchod napříč zdí) – Citadela měla zavřené brány otočené podél zdi.
+func test_gates_line_up_with_walls() -> void:
+	GameState.new_game()
+	Quests.states["r1_boss"] = "done"   # velká vesnice s branami až po Strážci
+	for scene in ["citadel", "city", "village", "compiler_gate"]:
+		var game = load("res://scenes/main/%s.tscn" % scene).instantiate()
+		add_child_autofree(game)
+		await wait_process_frames(1)
+		var world: GridWorld = game.world
+		var checked := 0
+		for node in world.get_children():
+			if not (node is Node3D) or node is CollisionObject3D or node.find_children("*", "MeshInstance3D", true, false).is_empty():
+				continue
+			var x := floori(node.position.x)
+			var z := floori(node.position.z)
+			var ch := world.cell_char(x, z)
+			if ch not in ["E", "P", ""] or not is_equal_approx(node.position.x, x + 0.5):
+				continue
+			var wall_ns := GridWorld.WALLISH.contains(world.cell_char(x, z - 1)) and GridWorld.WALLISH.contains(world.cell_char(x, z + 1))
+			var wall_we := GridWorld.WALLISH.contains(world.cell_char(x - 1, z)) or GridWorld.WALLISH.contains(world.cell_char(x + 1, z))
+			if wall_ns and not wall_we:
+				assert_almost_eq(node.rotation_degrees.y, 90.0, 0.1, "%s %d,%d: zeď vede sever–jih" % [scene, x, z])
+			elif wall_we:
+				assert_almost_eq(node.rotation_degrees.y, 0.0, 0.1, "%s %d,%d: zeď vede západ–východ" % [scene, x, z])
+			checked += 1
+		assert_gt(checked, 0, scene)
+		game.free()
