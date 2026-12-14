@@ -1,5 +1,11 @@
 # WorkLog
 
+## 2026-12-14 · Soukromé vydání v0.1.30-playtest
+
+- Balíčky z commitu 8f3e44e obsahují přejmenování a mazání uložených pozic a středový zaměřovač v první osobě. Nativní knihovny z ověřeného vydání 0.1.29 zůstaly aktuální, protože se jejich zdroj nezměnil.
+- Z přípravy změn prošlo na Linuxu všech 479 herních testů. Na Windows prošlo 478 a jeden test sanitizéru se přeskočil kvůli místnímu kompilátoru.
+- SHA-256 všech pěti nahraných souborů souhlasí. Přihlášená aktualizace z 0.1.29 na 0.1.30, start hry a zachování dat odděleného testovacího profilu jsou ověřené na Windows i Linuxu.
+
 ## Správa uložených her a zaměřovač
 
 - D-206: přejmenování ručních pozic i autosavů, potvrzení smazání a aktualizace tlačítka Pokračovat.
