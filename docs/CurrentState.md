@@ -404,3 +404,4 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
 - **D-170:** Strom dovedností i přehled učebního postupu mají přibližovatelné plátno s propojenými uzly. Výběr uzlu zobrazí detail pod mapou.
 
 - **D-171:** 17 regionů je propojeno západními vstupy a východními výstupy. Souboj v samostatné aréně vrací hráče před portál, kde čeká kořist. Cestovní obelisky propojí dříve aktivovaná místa. Opravené hradby, střechy, slepé mostky a okraje krajiny.
+– **D-215:** Jasnější Bažina Polí a řidší mlha pro čitelnější cesty a nepřátele.

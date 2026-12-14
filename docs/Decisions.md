@@ -1300,3 +1300,7 @@ Hladina používá plynulé vlnky ve světových souřadnicích. Odstín mělči
 ## D-214 – Volnější okolí interakcí
 
 Generátor odstraňuje vybrané kulisy v těsném sousedství zadavatelů, míst úkolů a bran. Jedna kopie běžné vesničanky stačí k nabídce jejího úkolu. Mapa a questy dál pracují s původními identifikátory a souřadnicemi interakcí. Jména a značky mají samostatný dosah a respektují překážky.
+
+## D-215 – Čitelnost Bažiny Polí
+
+Bažina má světlejší rozptýlené světlo, silnější směrové světlo a řidší přízemní i vzdálenou mlhu. Chladný odstín a déšť zachovávají atmosféru regionu.

@@ -1206,9 +1206,10 @@ func _build_environment(parent: Node3D) -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = grade.fog
 	# D-181: přízemní mlha v bažině a propasti (výšková mlha jen u země)
-	if map_path.get_file().get_basename() in ["swamp", "abyss", "boss_r5", "boss_r6"]:
+	var map_name := map_path.get_file().get_basename()
+	if map_name in ["swamp", "abyss", "boss_r5", "boss_r6"]:
 		env.fog_height = 0.6
-		env.fog_height_density = 0.35
+		env.fog_height_density = 0.15 if map_name == "swamp" else 0.35
 	env.fog_density = fog_density
 	env.fog_sky_affect = 1.0
 	env.glow_intensity = 0.45

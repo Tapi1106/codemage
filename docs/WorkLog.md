@@ -609,3 +609,4 @@
 - Ukládání rozepsaného řešení, obnovitelné zadání, kontrast Pythonového editoru, kontextový příklad vstupu a paleta bez herních příkazů v samostatných programech.
 - Deník se sekcemi a sledováním úkolu na mapě, dvě úrovně úvodní nápovědy u Strážce a výrazný stav otevřeného štítu.
 - Sedmnáct obnovovaných přechodů hlídky a orientační body u pozdějších vstupů. Cílené testy pro navigaci, editor, svět a bosse prošly 87/87. Ručně ověřeno vykreslení editoru a vybraných vstupů do regionů při 1280 × 720.
+– 2026-12-14 (D-215): Zesvětlení Bažiny Polí a kontrola břehu a vstupu v Godotu.
