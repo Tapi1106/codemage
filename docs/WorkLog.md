@@ -613,3 +613,9 @@
 - 2026-12-14 (D-216): Natočeny průlety všemi 17 regiony. V hlavním menu běží ze společné smyčky.
 - 2026-12-14 (D-217): Modely, dopad a záře kořisti. Krystal v první aréně je usazený do podlahy.
 - 2026-12-14 (D-218): Uzavřeny tři obvody nádvoří, upraveny lávové strouhy, přetočeny průlety a zpřístupněna skutečná regenerace many.
+
+## 2026-12-14 · Soukromé vydání v0.1.31-playtest
+
+- Balíčky vycházejí z commitu 1d4f032. Obsahují D-208 až D-218, včetně hradů a nádvoří ve třech regionech, přetočeného menu, statistiky obnovy many a rozpoznatelné kořisti.
+- Windows ověřeno 484 z 485 herních testů, jeden přeskočen kvůli nedostupnému sanitizéru. Na Linuxu prošlo všech 56 cílených testů. Nativní testy cpplite na Windows prošly. Obě nativní knihovny beze změny odpovídají vydání v0.1.30.
+- SHA-256 všech pěti nahraných souborů souhlasí. Aktualizace z v0.1.30 přes živý seznam verzí, start hry a zachování testovací uložené pozice jsou ověřené na Windows i Linuxu.
