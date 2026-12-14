@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		member.position.z = move_toward(member.position.z, 3.2, delta * 0.65)
 		if game.world.has_relief():
 			member.global_position = game.world.grounded(member.global_position)
-	if crew.all(func(member): return member.position.z >= 3.2):
+	if crew.all(func(member): return is_equal_approx(member.position.z, 3.2)):
 		_finish(true)
 
 

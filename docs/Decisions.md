@@ -1260,3 +1260,7 @@ Tlačítko vedle statistik zobrazuje aktivní perspektivu a přepíná ji stejno
 ## D-204 – Přímý let střely podle sklonu u hráče ve třetí osobě
 
 Ve třetí osobě dodává pohled, kurzor nebo naprogramovaný Vec2 vodorovný směr střely. Výšková složka vychází z místního sklonu povrchu v tomto směru a zapíše se při sestavení akcí kouzla. Střela pak drží tento směr i při změně povrchu pod ní. První osoba nadále používá prostorový paprsek kamery pro míření ve směru pohledu a vodorovný let pro výslovný jiný Vec2. Dosah se měří podél skutečné dráhy.
+
+## D-205 – Dosažení cíle horské karavany
+
+Přepočet pozice kupce mezi lokálními a globálními souřadnicemi při dorovnání výšky může změnit poslední desetinná místa. Dosažení konce přesunu používá přibližnou rovnost.

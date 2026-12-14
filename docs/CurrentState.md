@@ -1,5 +1,7 @@
 # CurrentState
 
+Horská karavana vyhodnocuje dosažení cesty s tolerancí pro přepočet souřadnic na svahu (D-205).
+
 ## Míření ve třetí osobě na svahu (D-204)
 
 Ve třetí osobě hráč určuje směr v rovině mapy. Při seslání se k němu přidá místní sklon terénu ve směru střely. Let pokračuje rovně i za hřebenem. První osoba dál míří přesně podle pohledu.

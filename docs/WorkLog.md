@@ -1,6 +1,7 @@
 # WorkLog
 
 ## 2026-12-14
+- D-205: horská karavana pozná dosažení cesty i po přepočtu pozice kupce na svahu.
 - D-204: střely ve třetí osobě získají místní sklon při seslání a zachovají ho za hřebenem. První osoba míří podle pohledu.
 - D-203: přepínání pohledu první a třetí osoby tlačítkem na HUDu, se stejnou uloženou volbou jako u klávesové zkratky.
 - D-202: výškový terén Hor, Lesa a Bažiny, horská pěšina k hřebeni, navazující útesy, výškový podklad mapy a kontrola kolize mostu a svahu.
