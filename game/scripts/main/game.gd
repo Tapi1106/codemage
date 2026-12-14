@@ -293,6 +293,7 @@ func _ready() -> void:
 	ui.add_child(hud)
 	hud.bind_player(player)
 	hud.character_stats_requested.connect(_open_character_stats)
+	hud.camera_perspective_requested.connect(_toggle_camera_perspective)
 	spell_editor = SpellEditor.new()
 	spell_editor.name = "SpellEditor"
 	ui.add_child(spell_editor)
@@ -962,9 +963,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("toggle_perspective"):
-		Settings.first_person = not camera.first_person
-		_set_camera_perspective(Settings.first_person)
-		Settings.save_settings()
+		_toggle_camera_perspective()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact"):
 		var n := nearest_interactable()
@@ -1006,10 +1005,20 @@ func _scene_music() -> String:
 	return music
 
 
+func _toggle_camera_perspective() -> void:
+	if any_window_open() or get_tree().paused:
+		return
+	Settings.first_person = not camera.first_person
+	_set_camera_perspective(Settings.first_person)
+	Settings.save_settings()
+
+
 func _set_camera_perspective(enabled: bool) -> void:
 	camera.set_first_person(enabled)
 	player.set_first_person(enabled)
 	_first_person_hands.visible = enabled and not player.is_dead
+	if is_instance_valid(hud):
+		hud.show_camera_perspective(enabled)
 
 
 func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:

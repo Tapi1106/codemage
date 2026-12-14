@@ -1252,3 +1252,7 @@ Tříargumentová podoba Mage.shoot dál počítá s dosahem daným rychlostí e
 ## D-202 – Výškový terén, skalní okraj a cesta na hřeben
 
 Hory, Les a Bažina používají deterministický výškový profil nad textovou mapou. Výšku určují dvě trojúhelníkové plochy na dlaždici. Vykreslení, kolize a interpolace pro umístění předmětů používají stejné vrcholy. Voda zůstává rovná a břeh k ní sestupuje. Dlaždice s mostem má výslovně podlahu u hladiny souše. Vysoký okraj se mimo hratelnou plochu napojuje na svažitou scenérii a průchod ven dál zastaví hraniční kolize. Generátor horské mapy propojí přístup s hřebenem serpentinní pěšinou. Stávající pozice dál ukládají souřadnice X a Z a při načtení se doplní výška.
+
+## D-203 – Přepnutí pohledu z HUDu
+
+Tlačítko vedle statistik zobrazuje aktivní perspektivu a přepíná ji stejnou cestou jako nastavitelná klávesa. Kurzor uvolňuje stávající Ctrl. Při pauze a otevřeném herním okně se pohled tlačítkem nepřepne.

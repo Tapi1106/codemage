@@ -3,6 +3,9 @@ extends Control
 ## HUD: HP, mana, rychlé sloty kouzel, herní konzole (print + chyby).
 
 signal character_stats_requested
+signal camera_perspective_requested
+
+var _perspective_button: Button
 
 var player: Player
 var map_available := false
@@ -92,6 +95,14 @@ func _ready() -> void:
 	stats_button.pressed.connect(character_stats_requested.emit)
 	portrait_box.add_child(stats_button)
 
+	_perspective_button = Button.new()
+	_perspective_button.name = "CameraPerspective"
+	_perspective_button.position = Vector2(394, 96)
+	_perspective_button.focus_mode = Control.FOCUS_NONE
+	_perspective_button.pressed.connect(camera_perspective_requested.emit)
+	portrait_box.add_child(_perspective_button)
+	show_camera_perspective(Settings.first_person)
+
 	# --- sloty kouzel vpravo dole
 	var slot_row := HBoxContainer.new()
 	slot_row.name = "Slots"
@@ -145,7 +156,7 @@ func _ready() -> void:
 	var fit_bottom := func():
 		var slot_width := slot_row.get_combined_minimum_size().x
 		var width := get_viewport_rect().size.x
-		var factor := clampf((width - 52.0) / (422.0 + slot_width), 0.05, 1.0)
+		var factor := clampf((width - 52.0) / (540.0 + slot_width), 0.05, 1.0)
 		portrait_box.pivot_offset.y = portrait_box.size.y
 		portrait_box.scale = Vector2.ONE * factor
 		slot_row.pivot_offset = slot_row.size
@@ -261,6 +272,17 @@ func shortcut_hint() -> Label:
 
 
 ## Umístí prvek ke kotvě (offsety relativně ke kotvě).
+func show_camera_perspective(first_person: bool) -> void:
+	var alternate_view: String
+	if Loc.language == "cs":
+		_perspective_button.text = "1. osoba" if first_person else "3. osoba"
+		alternate_view = "Přepnout na %s osobu. Ctrl uvolní kurzor." % ("3." if first_person else "1.")
+	else:
+		_perspective_button.text = "1st person" if first_person else "3rd person"
+		alternate_view = "Switch to %s person. Ctrl releases the cursor." % ("third" if first_person else "first")
+	_perspective_button.tooltip_text = alternate_view
+
+
 static func place(c: Control, preset: int, offset: Vector2, size: Vector2) -> void:
 	c.set_anchors_preset(preset)
 	c.offset_left = offset.x

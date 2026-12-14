@@ -1,5 +1,9 @@
 # CurrentState
 
+## Přepínání pohledu z HUDu (D-203)
+
+Tlačítko vedle statistik ukazuje aktivní pohled. S podrženým Ctrl lze pohled přepnout kliknutím. Tlačítko i nastavitelná klávesa ukládají volbu do stejného nastavení.
+
 ## Výškový terén tří regionů (D-202)
 
 Hory mají serpentinovou pěšinu k hřebeni, sedlo a skalní sráz navazující na okolní krajinu. Les dostal zvlněné návrší a Bažina nízké ostrůvky při rovné hladině. Pohyb, skoky, rekvizity, portály, kamera a varovné kruhy střetů používají výšku terénu. Mapa oblasti odstínem znázorňuje vyvýšeniny.
