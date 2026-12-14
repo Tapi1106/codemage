@@ -128,7 +128,7 @@ func _ready() -> void:
 		_variant_label.position.y = maxf(1.9, sprite.position.y * 2.0 + 0.3)
 		_variant_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_variant_label.outline_size = 7
-		_variant_label.visibility_range_end = 26.0
+		_variant_label.hide()
 		add_child(_variant_label)
 	# D-195: ukazatel životů nad hlavou (po zásahu)
 	health_bar = HealthBar3D.new()
@@ -177,6 +177,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if target == null or not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group("player")
+	if _variant_label:
+		var player := target as Player
+		_variant_label.visible = player != null and global_position.distance_squared_to(player.global_position) <= 49.0
 	if stun_time > 0.0:
 		stun_time -= delta
 		velocity = Vector3.ZERO

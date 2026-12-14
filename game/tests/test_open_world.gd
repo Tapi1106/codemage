@@ -141,6 +141,10 @@ func test_forest_scenery_does_not_add_collision() -> void:
 		assert_eq(scenery.find_children("*", "CollisionObject3D", true, false).size(), 0)
 		# vzdálené jehličnany + blízký pás keřů (D-181)
 		assert_gt(scenery.find_children("*", "MultiMeshInstance3D", true, false).size(), 1)
+		var underlay := scenery.get_node_or_null("LandscapeUnderlay") as MeshInstance3D
+		assert_not_null(underlay)
+		if underlay:
+			assert_gt(underlay.mesh.get_aabb().size.x, 360.0)
 
 func test_dark_regions_get_an_edge_backdrop_too() -> void:
 	var stage := Node3D.new()

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Low-poly scenery beyond the collision boundary. No navigation, actors or collision.
 
-const FOREST := ["village", "forest"]
+const FOREST := ["prologue", "village_core", "village", "forest"]
 const ROCK := ["mountains", "citadel", "tower", "compiler_gate", "memory_forge"]
 const WET := ["swamp"]
 const CIVIC := ["city", "headers_city", "warehouses", "court", "tool_workshop", "academy"]
@@ -17,7 +17,6 @@ const NEAR_PROPS := {"forest": "bush", "rock": "rock", "wet": "bush", "civic": "
 
 
 static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: GridWorld = null) -> void:
-	var arena := ARENA_SURROUNDINGS.has(map)
 	var surroundings: String = ARENA_SURROUNDINGS.get(map, map)
 	if surroundings not in FOREST + ROCK + WET + CIVIC + DARK:
 		return
@@ -29,7 +28,6 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 	var land := meadow
 	var model := "tree_1"
 	var distant_scale := 1.8
-	var terrain_height := 2.4
 	var family := "civic"
 	if surroundings in FOREST:
 		model = "conifer_0"
@@ -39,19 +37,16 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 		land = Color("#a39ca2").lerp(fog, 0.08)   # D-194: světlejší kámen – v tmavé mlze působil jako díra
 		model = "rock_big"
 		distant_scale = 5.2
-		terrain_height = 5.0
 		family = "rock"
 	elif surroundings in WET:
 		land = Color("#3f5f45").lerp(fog, 0.2)
 		model = "autumn_tree_0"
 		distant_scale = 1.65
-		terrain_height = 0.55
 		family = "wet"
 	elif surroundings in DARK:
 		land = Color("#1c1a2c").lerp(fog, 0.3)
 		model = "crystal_0"
 		distant_scale = 3.2
-		terrain_height = -3.5
 		family = "dark"
 	var extent := Vector2(size)
 	var ground := SurfaceTool.new()
@@ -71,23 +66,19 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 		for i in range(count + 1):
 			var p := a.lerp(b, float(i) / count)
 			var band := PackedVector3Array()
-			for ring in 3:
+			for ring in 4:
 				# D-194: v kamenných regionech stoupá útes blíž k okraji, aby za hranou nebyla tmavá prázdná plocha
 				var cliff := map == "mountains"
-				var spread: float = [0.0, (4.5 if cliff else 6.0) if family == "rock" else 7.0, 24.0][ring]
+				var spread: float = [0.0, (4.5 if cliff else 6.0) if family == "rock" else 7.0, 24.0, 138.0][ring]
 				var q := p + out * spread
 				# Extend the strips at corners as well, so they meet behind the foreground.
 				q += (b - a).normalized() * (float(i) / count * 2.0 - 1.0) * spread
-				# D-181: první pás navazuje skoro v úrovni hrací plochy (dřív propad 1,6 m = „prázdno“),
-				# temné regiony se naopak propadají do hlubiny.
-				var rim := -2.6 if family == "dark" and not arena else -0.035
-				if ring == 1 and family == "rock":
-					# D-195: vysoké útesy jen v horách; Citadela, Věž a Kovárna mají nižší kamenný val (ne šedou stěnu)
-					terrain_height = (2.8 + 4.0 * pow(absf(sin(i * 0.51 + edge)), 2.0)) if cliff else (1.0 + 1.8 * pow(absf(sin(i * 0.73 + edge)), 2.0))
-				var base := -4.0 if family == "dark" else -0.8
-				var y := rim if ring == 0 else base + rnd.randf_range(-0.55, terrain_height) * (1.0 if ring == 1 else 1.4)
+				# Výška je funkcí polohy, takže sousední pásy mají v rozích stejné vrcholy.
 				var wave := sin(q.x * 0.22 + q.y * 0.16) * 0.65 + cos(q.x * 0.11 - q.y * 0.18) * 0.8
-				if relief:
+				var y := -0.035
+				if ring == 3:
+					y = (-5.0 if family == "dark" else -1.6) + wave * 0.35
+				elif relief:
 					var height := world.height_at(p.x, p.y)
 					if ring == 0:
 						y = height - 0.035
@@ -95,19 +86,23 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 						y = height * (0.76 if ring == 1 else 0.32) + wave - (2.6 if ring == 1 else 5.2)
 					else:
 						y = height * (0.72 if ring == 1 else 0.42) + wave * 0.42 - 0.4
-				elif ring > 0 and family in ["forest", "wet", "civic"]:
-					y = -0.3 + wave * (0.45 if ring == 1 else 0.75)
+				elif ring > 0:
+					match family:
+						"dark": y = (-3.7 if ring == 1 else -5.0) + wave * 0.55
+						"rock": y = -0.6 + (wave + 1.45) * 1.35
+						_: y = -0.3 + wave * (0.45 if ring == 1 else 0.75)
 				band.append(Vector3(q.x, y, q.y))
 			if i > 0:
-				for ring in 2:
-					var variation := (sin(p.x * 0.26 + p.y * 0.15) + 1.0) * 0.045 if relief else rnd.randf_range(0.0, 0.16)
-					var hue := land.darkened(variation + 0.12 * ring).srgb_to_linear()
-					ground.set_color(hue)
-					for vertex in [prev[ring], band[ring + 1], band[ring], prev[ring], prev[ring + 1], band[ring + 1]]:
+				for ring in 3:
+					var vertices := [prev[ring], band[ring + 1], band[ring], prev[ring], prev[ring + 1], band[ring + 1]]
+					for vertex_index in vertices.size():
+						var vertex: Vector3 = vertices[vertex_index]
+						var outer := vertex_index in [1, 4, 5]
+						var band_index := ring + int(outer)
+						var variation := (sin(vertex.x * 0.26 + vertex.z * 0.15) + 1.0) * 0.035
+						var hue := land.darkened(variation + 0.08 * band_index)
+						ground.set_color(hue.srgb_to_linear())
 						ground.add_vertex(vertex)
-					if not relief:
-						for vertex in [prev[ring], band[ring], band[ring + 1], prev[ring], band[ring + 1], prev[ring + 1]]:
-							ground.add_vertex(vertex)
 				if i < count and (not relief or i % 4 == 0) and (Settings.graphics_quality != Settings.Graphics.PERFORMANCE or i % (8 if relief else 2) == 0):
 					var scale := distant_scale * rnd.randf_range(0.72, 1.35)
 					var origin := band[1].lerp(band[2], rnd.randf_range(0.05, 0.78))
@@ -123,8 +118,28 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 	land_mesh.mesh = ground.commit()
 	land_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# D-181: stínovaný toon materiál se zrnitostí jako hratelná zem (dřív plochá neosvětlená barva)
-	land_mesh.material_override = Visual.world_material(0, 0.34)
+	var terrain_material := Visual.world_material(0, 0.34, Color(0, 0, 0, 0.18), false)
+	if family == "dark":
+		terrain_material = terrain_material.duplicate() as ShaderMaterial
+		terrain_material.set_shader_parameter("terrain_glow", 0.24)
+	land_mesh.material_override = terrain_material
 	root.add_child(land_mesh)
+	# Záložní terén pod nepravidelnými okraji i mezi oddělenými částmi mapy.
+	var underlay := MeshInstance3D.new()
+	underlay.name = "LandscapeUnderlay"
+	var plane := PlaneMesh.new()
+	plane.size = extent + Vector2(280, 280)
+	underlay.mesh = plane
+	underlay.position = Vector3(extent.x * 0.5, -8.0, extent.y * 0.5)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = land.lerp(fog, 0.28).darkened(0.18)
+	if family == "dark":
+		mat.emission_enabled = true
+		mat.emission = mat.albedo_color
+		mat.emission_energy_multiplier = 0.2
+	underlay.material_override = mat
+	underlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(underlay)
 	_scatter(root, model, transforms)
 	_scatter(root, NEAR_PROPS[family], near)
 

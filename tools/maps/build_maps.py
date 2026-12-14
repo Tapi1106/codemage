@@ -125,7 +125,7 @@ def village() -> None:
     g.scatter("k", 18, rnd, ".,", (2, 2, 41, 30))
     g.scatter("r", 6, rnd, ".,", (2, 2, 41, 30))
     # NPC a hráč
-    for (x, z, ch) in [(19, 14, "1"), (12, 22, "2"), (22, 18, "3"), (17, 13, "4"), (24, 21, "3"), (13, 14, "7")]:
+    for (x, z, ch) in [(19, 14, "1"), (12, 22, "2"), (22, 18, "3"), (17, 13, "4"), (13, 14, "7")]:
         g.set(x, z, ch)
     # pekař u hostince, učitel v tréninkovém dvoře (západ) se třemi panáky, Oltář Sebe jižně od tržiště
     g.set(13, 9, "8")
@@ -1453,6 +1453,33 @@ def expand_all() -> None:
     travel = {name: travel_layout(name) for name in REGION_CHAIN}
     travel["village_core"] = travel_layout("village", compact=True)
     (OUT / "travel.json").write_text(json.dumps(travel, indent=2) + "\n", encoding="utf-8", newline="\n")
+    open_interaction_spaces()
+
+
+def open_interaction_spaces() -> None:
+    """Keep tall incidental scenery away from authored quest and travel locations."""
+    npc_markers = set("0123456789i(){}?<>;:-/[\\`áéíóúěščřžůýťďňàèìòùôâêîûäöüëïçñłőűğşţŕŧŋđħĉĝĥĵŝŵŷźǎǐǒǔȁȅ")
+    markers = npc_markers | set("P!o]¶¤$%^&")
+    markers |= {chr(code) for code in (*range(0xE160, 0xE16A), *range(0xE172, 0xE179),
+                                      *range(0xE180, 0xE184), *range(0xE190, 0xE197))}
+    field_quests = json.loads((OUT.parent / "field_quests.json").read_text(encoding="utf-8"))
+    for name in [*REGION_CHAIN, "village_core"]:
+        filename = name + ".txt"
+        rows = (OUT / filename).read_text(encoding="utf-8").splitlines()
+        g = Grid(max(map(len, rows)), len(rows), " ")
+        for z, row in enumerate(rows):
+            g.g[z][:len(row)] = row
+        focus = {(x, z) for z, row in enumerate(g.g) for x, tile in enumerate(row) if tile in markers}
+        for quest in field_quests:
+            if quest["map"] == name:
+                focus.update(tuple(quest[key]) for key in ("contact", "site"))
+        ground = "d" if name in ("forest", "warehouses") else "m" if name == "swamp" else "."
+        for x, z in sorted(focus):
+            for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                cx, cz = x + dx, z + dz
+                if 2 <= cx < g.w - 2 and 2 <= cz < g.h - 2 and g.get(cx, cz) in "TAYkr*":
+                    g.set(cx, cz, ground)
+        g.save(filename)
 
 if __name__ == "__main__":
     import sys as _sys

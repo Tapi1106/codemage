@@ -1,5 +1,7 @@
 # CurrentState
 
+Řeky a jezera mají animované vlnky, mělčiny a šikmé břehy. Navazující krajina vyplňuje mezery za hranicemi. Okolí zadavatelů, úkolů a portálů má volnější průchody a kratší dosah jmenovek (D-213 a D-214).
+
 Dříve rovné regiony mají v otevřených přírodních plochách nízká návrší do výšky přibližně jednoho metru. Cesty, dlažba, základy staveb a portály mají rovný podklad (D-212).
 
 Plynulejší břehy a okraje ve výškovém terénu, za hranicemi boss arén je vidět navazující krajina regionu (D-211).

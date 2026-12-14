@@ -4,8 +4,10 @@ extends Label3D
 ## (dřív se obří jména překrývala přes celou obrazovku). Nad NPC s úkolem svítí „!“ (nabídka)
 ## nebo „?“ (odevzdání) – ty jsou vidět i z dálky, aby hráč věděl, kam jít.
 
-const NEAR := 6.5          ## do této vzdálenosti je jméno plně vidět
-const FAR := 9.5           ## od této vzdálenosti je jméno skryté
+const NEAR := 3.5          ## do této vzdálenosti je jméno plně vidět
+const FAR := 6.5           ## od této vzdálenosti je jméno skryté
+const MARK_NEAR := 11.0
+const MARK_FAR := 17.0
 const TYPICAL_DEPTH := 10.5  ## vzdálenost kamery od hráče ve 3. osobě
 const MARK_GOLD := Color("#ffd34d")
 const MARK_BLUE := Color("#8fd8ff")
@@ -20,12 +22,11 @@ var _time := 0.0
 func _init() -> void:
 	name = "NameLabel"
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	no_depth_test = true
 	# D-194: stálá velikost na obrazovce – jméno blízko kamery už není obří a vzdálené drobné
 	# (pixel_size odpovídá dřívější velikosti při běžné vzdálenosti kamery ~10,5 m)
 	fixed_size = true
 	pixel_size = 0.0045 / TYPICAL_DEPTH
-	font_size = 36
+	font_size = 32
 	outline_size = 12
 	modulate = Color("#ffe8a8")
 	outline_modulate = Color(0.06, 0.04, 0.03, 0.95)
@@ -36,7 +37,6 @@ func _ready() -> void:
 	marker = Label3D.new()
 	marker.name = "QuestMark"
 	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	marker.no_depth_test = true
 	marker.fixed_size = true
 	marker.pixel_size = 0.009 / TYPICAL_DEPTH
 	marker.font_size = 48
@@ -94,10 +94,13 @@ func _process(delta: float) -> void:
 	if _check <= 0.0:
 		_check = 0.25
 		var player := get_tree().get_first_node_in_group("player") as Node3D
-		var alpha := 1.0
-		if player:
-			alpha = fade_for(player.global_position.distance_to(global_position))
+		var distance := player.global_position.distance_to(global_position) if player else 0.0
+		var alpha := fade_for(distance)
 		modulate.a = alpha
 		outline_modulate.a = 0.95 * alpha
+		if marker:
+			var mark_alpha := 1.0 - smoothstep(MARK_NEAR, MARK_FAR, distance)
+			marker.modulate.a = mark_alpha
+			marker.outline_modulate.a = mark_alpha
 	if marker and marker.visible:
 		marker.position.y = 0.42 + sin(_time * 3.0) * 0.06

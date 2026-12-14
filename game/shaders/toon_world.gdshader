@@ -22,6 +22,7 @@ global uniform float focus_depth;
 global uniform float focus_strength;    // 0 = vypnuto, 1 = plně
 uniform bool occlusion_fade = true;
 uniform float occlusion_radius = 0.14;  // podíl výšky obrazovky
+uniform float terrain_glow = 0.0;
 
 varying vec3 world_pos;
 varying vec3 prop_pos;
@@ -164,6 +165,7 @@ void fragment() {
 		base = mix(base, vec3(0.75, 0.95, 1.0), smoothstep(0.82, 0.9, w) * 0.6);
 	}
 	ALBEDO = base;
+	EMISSION = base * terrain_glow;
 	ROUGHNESS = 1.0;
 }
 

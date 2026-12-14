@@ -1292,3 +1292,11 @@ Hora zachovává výškový profil hřebene a zaobluje spoj mezi břehem a svahe
 ## D-212 – Nízká návrší v přírodních plochách regionů
 
 Původně rovné regiony používají deterministický výškový profil s maximem 1,15 m. Cesty, dlažba, voda, vstupy a okraj mapy mají nulovou výšku. Vliv návrší narůstá plynule do vzdálenosti pěti dlaždic od rovných ploch. Vykreslení a kolize používají shodné vrcholy. Chráněné plochy zahrnují podklad půdorysů staveb. Profil je určený mapám kampaně včetně obou velikostí vesnice.
+
+## D-213 – Hladina vody a souvislý podklad mapy
+
+Hladina používá plynulé vlnky ve světových souřadnicích. Odstín mělčin vychází ze sousedních dlaždic. Šikmé břehy jsou vizuální a mosty používají původní kolizní podlahu. Pásy krajiny se v rozích setkají na stejné výšce a pod nepravidelnými okraji je široký podklad bez kolize. Průhled kamery se vztahuje na překážky a nekreslí díry do terénu.
+
+## D-214 – Volnější okolí interakcí
+
+Generátor odstraňuje vybrané kulisy v těsném sousedství zadavatelů, míst úkolů a bran. Jedna kopie běžné vesničanky stačí k nabídce jejího úkolu. Mapa a questy dál pracují s původními identifikátory a souřadnicemi interakcí. Jména a značky mají samostatný dosah a respektují překážky.

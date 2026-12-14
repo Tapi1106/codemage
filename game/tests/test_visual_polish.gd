@@ -19,6 +19,22 @@ func test_name_tag_fades_with_distance() -> void:
 	assert_between(NameTag.fade_for((NameTag.NEAR + NameTag.FAR) * 0.5), 0.1, 0.9)
 
 
+func test_water_has_shallow_edges_and_lies_below_the_bank() -> void:
+	var grid := GridWorld.new()
+	add_child_autofree(grid)
+	grid.load_text(".....\n.~~~.\n.~~~.\n.~~~.\n.....")
+	var surface := grid.get_node("Ground_water") as MeshInstance3D
+	var material := surface.material_override as ShaderMaterial
+	assert_eq(material.shader.resource_path, "res://shaders/river_surface.gdshader")
+	var uvs: PackedVector2Array = surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	assert_true(Vector2.ZERO in uvs)
+	assert_true(uvs.has(Vector2(1.0, 0.0)))
+	assert_almost_eq(surface.mesh.get_aabb().size.y, 0.0, 0.001)
+	assert_lt(surface.mesh.get_aabb().position.y, 0.0)
+	var bank := grid.get_node("Ground_path") as MeshInstance3D
+	assert_eq(bank.material_override.get_shader_parameter("occlusion_fade"), false)
+
+
 func test_quest_marks_offer_and_turn_in() -> void:
 	GameState.reset()
 	Quests.reset()

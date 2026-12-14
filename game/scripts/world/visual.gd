@@ -45,8 +45,8 @@ static func blob_shadow(radius := 0.45) -> Sprite3D:
 	return shadow
 
 
-static func world_material(pattern := 0, noise_strength := 0.10, line := Color(0, 0, 0, 0.18)) -> ShaderMaterial:
-	var key := "%d_%.2f_%s" % [pattern, noise_strength, line.to_html()]
+static func world_material(pattern := 0, noise_strength := 0.10, line := Color(0, 0, 0, 0.18), occlusion_fade := true) -> ShaderMaterial:
+	var key := "%d_%.2f_%s_%s" % [pattern, noise_strength, line.to_html(), occlusion_fade]
 	if _world_materials.has(key):
 		return _world_materials[key]
 	var m := ShaderMaterial.new()
@@ -55,6 +55,7 @@ static func world_material(pattern := 0, noise_strength := 0.10, line := Color(0
 	m.set_shader_parameter("pattern", pattern)
 	m.set_shader_parameter("noise_strength", noise_strength)
 	m.set_shader_parameter("line_color", line)
+	m.set_shader_parameter("occlusion_fade", occlusion_fade)
 	_world_materials[key] = m
 	return m
 

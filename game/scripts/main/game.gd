@@ -118,8 +118,8 @@ func _ready() -> void:
 	root3d.add_child(world)
 	if region == 5 and not map_path.get_file().begins_with("boss_"):
 		_light_swamp_crossings()
-	if not village_before_trial:
-		RegionBackdrop.add(root3d, world.map_size, map_path.get_file().get_basename(), fog_color, world)
+	var surroundings := "village_core" if village_before_trial else map_path.get_file().get_basename()
+	RegionBackdrop.add(root3d, world.map_size, surroundings, fog_color, world)
 
 	player = Player.new()
 	player.name = "Player"

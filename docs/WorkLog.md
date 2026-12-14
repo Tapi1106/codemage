@@ -1,5 +1,10 @@
 # WorkLog
 
+## 2026-12-14 · Voda, okraje a okolí úkolů
+
+- D-213: samostatný materiál hladiny, svažité břehy, souvislé rohy a podklad za hranicemi. Terén se nevyřezává průhledem kamery.
+- D-214: volnější okolí zadavatelů, portálů a terénních úkolů, jedna kopie běžné vesničanky a menší dosah jmenovek.
+
 ## 2026-12-14 · Nízké kopce v rovných regionech
 
 - D-212: zvlnění volného terénu s rovným podkladem u cest, staveb a portálů. Výšku kolize ověřuje test v Městě Funkcí.

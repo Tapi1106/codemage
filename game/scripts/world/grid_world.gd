@@ -22,7 +22,7 @@ extends Node3D
 const GROUND := {
 	".": ["grass", "#6b7a34"], ",": ["grass", "#7d8a3c"], "*": ["grass", "#6b7a34"], "=": ["path", "#8f7352"],
 	"c": ["cobble", "#7c7468"], "s": ["plaza", "#7f7a92"], "_": ["sand", "#c9aa78"], "p": ["planks", "#8a6f57"],
-	"~": ["water", "#2f6fae"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
+	"~": ["water", "#28677c"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
 }
 const HIGH_RELIEF := ["mountains", "forest", "swamp"]
 const LOW_RELIEF := ["village_core", "village", "city", "abyss", "citadel", "tower", "core",
@@ -448,7 +448,8 @@ func _build_ground() -> void:
 			if g == "*":
 				col = col.lerp(Color("#e8d25a"), 0.12)
 			if _map_name == "swamp" and (kind in ["path", "planks"] or cell_char(x, z) == "B"):
-				col = col.lerp(Color("#c8a47a") if kind != "water" else Color("#52828b"), 0.38)
+				if kind != "water":
+					col = col.lerp(Color("#c8a47a"), 0.38)
 			if _map_name == "court" and kind in ["plaza", "cobble"]:
 				col = col.lerp(Color("#b5a48b"), 0.34)
 			var y := -WATER_DEPTH if kind == "water" else 0.0
@@ -456,7 +457,10 @@ func _build_ground() -> void:
 			var b := Vector3(x + 1, _height_vertex(x + 1, z) + y, z)
 			var c := Vector3(x + 1, _height_vertex(x + 1, z + 1) + y, z + 1)
 			var d := Vector3(x, _height_vertex(x, z + 1) + y, z + 1)
-			if has_relief() and kind != "water":
+			if kind == "water":
+				var water_color := Color("#315d58") if _map_name in ["swamp", "boss_r5"] else Color(info[1])
+				_water_surface(tools[kind], a, b, c, d, x, z, water_color)
+			elif has_relief():
 				if _map_name == "mountains" and kind in ["grass", "forest"]:
 					var grade := maxf(absf(a.y - c.y), absf(b.y - d.y))
 					var margin := mini(mini(x, map_size.x - x - 1), mini(z, map_size.y - z - 1))
@@ -473,7 +477,7 @@ func _build_ground() -> void:
 				if has_relief() and cell_char(x, z) == "B":
 					var deck := Vector3.UP * WATER_DEPTH
 					faces.append_array(PackedVector3Array([a + deck, b + deck, c + deck, a + deck, c + deck, d + deck]))
-				_water_banks(tools, x, z, rnd)
+				_water_banks(tools, x, z)
 			if g == "*" and rnd.randf() < 0.7:
 				_flowers(x, z, rnd)
 	if not faces.is_empty():
@@ -481,16 +485,23 @@ func _build_ground() -> void:
 		terrain.set_faces(faces)
 		var owner := _body.create_shape_owner(_body)
 		_body.shape_owner_add_shape(owner, terrain)
-	var patterns := {"grass": 0, "path": 0, "plaza": 1, "cobble": 4, "sand": 0, "planks": 2, "water": 3, "forest": 0, "mud": 0}
+	var patterns := {"grass": 0, "path": 0, "plaza": 1, "cobble": 4, "sand": 0, "planks": 2, "forest": 0, "mud": 0}
 	var noise := {"grass": 0.32, "path": 0.18, "plaza": 0.06, "cobble": 0.08, "sand": 0.10, "planks": 0.06,
-		"water": 0.05, "forest": 0.38, "mud": 0.25}
+		"forest": 0.38, "mud": 0.25}
 	_grass_tufts(rnd)
 	for kind in tools:
 		var st: SurfaceTool = tools[kind]
 		var mi := MeshInstance3D.new()
 		mi.name = "Ground_" + kind
 		mi.mesh = st.commit()
-		mi.material_override = Visual.world_material(patterns[kind], noise[kind], Color(0.25, 0.2, 0.35, 0.25))
+		if kind == "water":
+			var water := ShaderMaterial.new()
+			water.shader = preload("res://shaders/river_surface.gdshader")
+			if _map_name in ["swamp", "boss_r5"]:
+				water.set_shader_parameter("shallows", Color("#648972"))
+			mi.material_override = water
+		else:
+			mi.material_override = Visual.world_material(patterns[kind], noise[kind], Color(0.25, 0.2, 0.35, 0.25), false)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 
@@ -543,15 +554,34 @@ func _grass_tufts(rnd: RandomNumberGenerator) -> void:
 		grass.add_child(mmi)
 
 
-func _water_banks(tools: Dictionary, x: int, z: int, _rnd: RandomNumberGenerator) -> void:
-	# svislé břehy tam, kde voda sousedí se souší
-	var bank := Color("#7d6a4e")
+func _water_surface(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, x: int, z: int, color: Color) -> void:
+	var corners := [a, b, c, d]
+	var shallow := PackedFloat32Array()
+	for corner: Vector3 in corners:
+		var cx := int(corner.x)
+		var cz := int(corner.z)
+		var land := 0
+		for offset in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i.ZERO]:
+			if ground_char(cx + offset.x, cz + offset.y) != "~":
+				land += 1
+		shallow.append(0.0 if land == 0 else minf(1.0, 0.4 + land * 0.3))
+	corners.append(Vector3(x + 0.5, -WATER_DEPTH, z + 0.5))
+	shallow.append(minf(0.65, (shallow[0] + shallow[1] + shallow[2] + shallow[3]) * 0.25))
+	for i in 4:
+		for index in [i, (i + 1) % 4, 4]:
+			st.set_normal(Vector3.UP)
+			st.set_color(color.srgb_to_linear())
+			st.set_uv(Vector2(shallow[index], 0.0))
+			st.add_vertex(corners[index])
+
+
+func _water_banks(tools: Dictionary, x: int, z: int) -> void:
+	var bank := Color("#53694d") if _map_name in ["swamp", "boss_r5"] else Color("#746349")
 	if not tools.has("path"):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tools["path"] = st
 	var st2: SurfaceTool = tools["path"]
-	var y0 := -WATER_DEPTH
 	# pořadí vrcholů: vlevo nahoře → vpravo nahoře (při pohledu zvenku), Godot = po směru hodin
 	for d in [[Vector2i(0, -1), Vector3(x, 0, z), Vector3(x + 1, 0, z), Vector3.BACK],
 			[Vector2i(0, 1), Vector3(x + 1, 0, z + 1), Vector3(x, 0, z + 1), Vector3.FORWARD],
@@ -562,7 +592,9 @@ func _water_banks(tools: Dictionary, x: int, z: int, _rnd: RandomNumberGenerator
 			continue
 		var a: Vector3 = d[1]
 		var b: Vector3 = d[2]
-		_quad(st2, a, b, b + Vector3(0, y0, 0), a + Vector3(0, y0, 0), d[3], bank)
+		var inward: Vector3 = d[3]
+		var toe := Vector3.DOWN * (WATER_DEPTH + 0.02) + inward * 0.2
+		_quad(st2, a, b, b + toe, a + toe, (a - b).cross(toe).normalized(), bank)
 
 
 func _flowers(x: int, z: int, rnd: RandomNumberGenerator) -> void:
