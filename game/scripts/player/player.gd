@@ -393,24 +393,20 @@ func facing_vector() -> Vector3:
 func spell_aim_direction(reach: float) -> Vector3:
 	if not is_instance_valid(camera):
 		return facing_vector()
-	var point := camera.aim_screen_position()
-	if not camera.first_person:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not Input.is_physical_key_pressed(KEY_CTRL):
-			return terrain_spell_direction(facing_vector())
-		point = get_viewport().get_mouse_position()
+	if camera.first_person:
+		return camera.project_ray_normal(camera.aim_screen_position())
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not Input.is_physical_key_pressed(KEY_CTRL):
+		return terrain_spell_direction(facing_vector())
+	var point := get_viewport().get_mouse_position()
 	var start := camera.project_ray_origin(point)
 	var ray := camera.project_ray_normal(point)
 	var query := PhysicsRayQueryParameters3D.create(start, start + ray * (reach + start.distance_to(global_position)), 1 | 4, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	var muzzle := global_position + Vector3.UP * 0.5
-	if hit.is_empty() and not camera.first_person:
+	if hit.is_empty():
 		return terrain_spell_direction(facing_vector())
-	var target: Vector3 = start + ray * reach if hit.is_empty() else hit.position
-	var direction := target - muzzle
-	if not camera.first_person:
-		direction.y = 0.0
-		return terrain_spell_direction(direction if direction.length_squared() > 0.001 else facing_vector())
-	return direction.normalized() if direction.length_squared() > 0.001 else facing_vector()
+	var direction: Vector3 = hit.position - global_position
+	direction.y = 0.0
+	return terrain_spell_direction(direction if direction.length_squared() > 0.001 else facing_vector())
 
 
 ## Sklon se změří u nohou při seslání. Střela pak drží stejný směr po celý let.
@@ -511,7 +507,12 @@ func perform_action(a: Dictionary) -> void:
 			var power := int(round(float(a.args[2]) * action_multiplier * float(a.get("wand_damage", 1.0))))
 			var dmg := Equipment.modify_cast(self, power, int(a.args[0]))
 			note_cast_element(int(a.args[0]))
-			var proj := Projectile.spawn(get_parent(), self, global_position + Vector3(0, 0.5, 0),
+			var origin := global_position + Vector3.UP * 0.5
+			if a.args.size() > 5 and a.args[5]:
+				origin = global_position + Vector3.UP * FollowCamera.EYE_HEIGHT
+				if is_instance_valid(camera) and camera.first_person:
+					origin = camera.project_ray_origin(camera.aim_screen_position())
+			var proj := Projectile.spawn(get_parent(), self, origin,
 				a.args[4] if a.args.size() > 4 else Vector3(dir2.x, 0, dir2.y), dmg, int(a.args[0]), "player",
 				float(a.args[3]) if a.args.size() > 3 else -1.0)
 			proj.cast_id = current_cast_id

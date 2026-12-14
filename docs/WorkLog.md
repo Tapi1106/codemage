@@ -1,5 +1,11 @@
 # WorkLog
 
+## Půl bochníku, lesní cesty a zásahy
+
+- D-208: větší plocha k psaní podle výšky řádku, výběr prvního zlatého pole a tlačítko pro návrat k němu.
+- D-209: širší a světlejší lesní cesty s volnějšími kraji, zaoblené svahy a spojité osvětlení výškového terénu.
+- D-210: přesná dráha mířené střely z výšky očí, průběžná kontrola zásahu a výška kapslí podle velikosti nepřítele.
+
 ## 2026-12-14 · Soukromé vydání v0.1.30-playtest
 
 - Balíčky z commitu 8f3e44e obsahují přejmenování a mazání uložených pozic a středový zaměřovač v první osobě. Nativní knihovny z ověřeného vydání 0.1.29 zůstaly aktuální, protože se jejich zdroj nezměnil.

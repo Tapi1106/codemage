@@ -1272,3 +1272,15 @@ Přejmenování upraví nepovinný název pomocí stejného zápisu jako u uklá
 ## D-207 – Středový zaměřovač v první osobě
 
 Tečka i paprsek kamery používají střed obrazu. Střela ve směru pohledu míří z místa seslání do průsečíku s cílem nebo do bodu na paprsku ve vzdálenosti dosahu. Výslovný Vec2 dál řídí kouzla, která mají naprogramovaný jiný směr.
+
+## D-208 – Viditelné pole úpravy v editoru úkolů
+
+Editor úkolu má prostor na nejméně pět řádků podle aktuální velikosti písma. V šabloně se při otevření vybere první zlaté pole. Stejné místo otevře tlačítko nad kódem.
+
+## D-209 – Čitelné cesty a oblé svahy v Lese
+
+Generátor rozšiřuje stávající lesní pěšiny a uvolňuje porost v těsném sousedství. Rozložení bran, postav a cílů zůstává stejné. Terén v Lese má širší návrší a pozvolnější přechod ke břehu. Normály sousedních plošek se počítají ze sdílených výšek vrcholů, kolizní síť používá tentýž výškový profil.
+
+## D-210 – Paprsek zaměřovače jako dráha mířené střely
+
+Střela ve směru pohledu v první osobě začíná přímo na paprsku kamery a pokračuje podle jeho směru. Tím se odstraňuje rozdíl mezi výškou seslání a zaměřovačem u blízkých hran terénu. Naprogramované směry mají původní výchozí bod. Hráčovy projektily kontrolují průsečík na projetém úseku a současně zachovávají kontrolu překryvu. Nepřátelské kapsle používají výšku odvozenou od velikosti postavy.

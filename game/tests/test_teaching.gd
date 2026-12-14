@@ -46,6 +46,15 @@ func test_quest_with_new_concept_starts_with_lesson_once() -> void:
 	editor.close()
 	editor.open_quest("r1_q04")
 	assert_false(editor.lesson_panel.visible, "podruhé už bez lekce")
+	var code := editor.code_panel.editor
+	code.add_theme_font_size_override("font_size", 48)
+	editor._resize_quest_panel()
+	await wait_process_frames(2)
+	assert_eq(code.get_selected_text(), "x / 2")
+	assert_gte(code.size.y, float(5 * code.get_line_height()))
+	var field := code.get_rect_at_line_column(1, code.get_selection_from_column())
+	assert_gte(field.position.y, 0)
+	assert_lte(float(field.end.y), code.size.y)
 
 
 func test_first_hint_points_to_line_and_explains() -> void:

@@ -103,9 +103,11 @@ func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.35
-	capsule.height = 0.9
+	var frame_height := float(config.size) * Visual.SPRITE_PIXEL * Visual.billboard_y_scale()
+	var body_fraction := 0.86 if config.get("humanoid", false) else 0.56
+	capsule.height = maxf(0.9, frame_height * float(config.get("scale", 1.0)) * body_fraction)
 	shape.shape = capsule
-	shape.position.y = 0.45
+	shape.position.y = capsule.height * 0.5
 	floor_snap_length = 0.38
 	add_child(shape)
 

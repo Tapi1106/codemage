@@ -360,7 +360,10 @@ func _build_heights() -> void:
 			var p := Vector2(float(x) / map_size.x, float(z) / map_size.y)
 			var relief := _profile_height(p)
 			var i := z * stride + x
-			_heights[i] = minf(relief, water_distance[i] * 0.38)
+			if _map_name == "forest":
+				_heights[i] = relief * smoothstep(0.0, maxf(5.0, relief * 5.0), float(water_distance[i]))
+			else:
+				_heights[i] = minf(relief, water_distance[i] * 0.38)
 
 
 func _profile_height(p: Vector2) -> float:
@@ -371,8 +374,8 @@ func _profile_height(p: Vector2) -> float:
 				17.0 * _hill(p, Vector2(0.88, 0.29), Vector2(0.21, 0.30)) + \
 				8.0 * _hill(p, Vector2(0.57, 0.87), Vector2(0.32, 0.27))
 		"forest":
-			return 4.7 * _hill(p, Vector2(0.30, 0.16), Vector2(0.20, 0.25)) + \
-				4.2 * _hill(p, Vector2(0.72, 0.78), Vector2(0.32, 0.30)) + 0.7 * pow(sin(p.x * 17.0 + p.y * 11.0), 2)
+			return 3.8 * _hill(p, Vector2(0.30, 0.16), Vector2(0.26, 0.31)) + \
+				3.5 * _hill(p, Vector2(0.72, 0.78), Vector2(0.36, 0.35)) + 0.32 * pow(sin(p.x * 12.0 + p.y * 8.0), 2)
 		"swamp":
 			return 0.55 + 1.15 * pow(sin(p.x * 16.0 - p.y * 13.0), 2) * pow(cos(p.y * 12.0), 2)
 	return 0.0
@@ -399,6 +402,8 @@ func _build_ground() -> void:
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				tools[kind] = st
 			var col := Color(info[1]) * ground_tint
+			if _map_name == "forest" and kind == "path":
+				col = col.lerp(Color("#c5a27b"), 0.62)
 			if kind == "path" and _map_name not in ["", "village_core"] and not _map_name.begins_with("boss_"):
 				var cell := Vector2i(x, z)
 				if [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
@@ -541,11 +546,18 @@ func _flowers(x: int, z: int, rnd: RandomNumberGenerator) -> void:
 	add_child(mi)
 
 
-static func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
-	var normal := (c - a).cross(b - a).normalized()
+func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 	var color := col.srgb_to_linear()
 	for vertex in [a, b, c]:
-		st.set_normal(normal)
+		var x := int(vertex.x)
+		var z := int(vertex.z)
+		var west := maxi(x - 1, 0)
+		var east := mini(x + 1, map_size.x)
+		var north := maxi(z - 1, 0)
+		var south := mini(z + 1, map_size.y)
+		var dx := (_height_vertex(east, z) - _height_vertex(west, z)) / (east - west)
+		var dz := (_height_vertex(x, south) - _height_vertex(x, north)) / (south - north)
+		st.set_normal(Vector3(-dx, 1, -dz).normalized())
 		st.set_color(color)
 		st.add_vertex(vertex)
 

@@ -96,6 +96,7 @@ func _init() -> void:
 	)
 	_native_file_row.add_child(add_file)
 	code_panel = CodePanel.new()
+	code_panel.minimum_editor_lines = 5
 	code_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	code_panel.trace_provider = _quest_trace
 	left.add_child(code_panel)
@@ -441,8 +442,8 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		elif uses_guided_template(q, code):
 			# D-157: v 1. regionu se píše jen do zlatých okének – zbytek funkce je hotový a zamčený
 			code_panel.set_template(str(q.guided_template))
-			_meta.text += ("   ·   Ve vesnici měníš jen zlatá okénka – plný editor odemkneš v Lese." if Loc.language == "cs"
-				else "   ·   In the village you only edit the golden boxes – the full editor unlocks in the Forest.")
+			_meta.text += ("   ·   Piš do zlatého pole v kódu." if Loc.language == "cs"
+				else "   ·   Type in the golden field in the code.")
 		else:
 			code_panel.set_code(code)
 		code_panel.set_variables_visible(q.type not in ["hack", "program", "native"])
@@ -454,6 +455,8 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	open()
 	if predict:
 		_answer.grab_focus()
+	elif code_panel.visible and code_panel.has_template():
+		code_panel.focus_first_hole()
 	else:
 		code_panel.editor.grab_focus()
 

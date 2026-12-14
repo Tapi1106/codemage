@@ -20,11 +20,19 @@ func test_first_person_uses_eye_height_and_can_aim_spells_up() -> void:
 	assert_gt((-camera.global_basis.z).y, 0.1)
 	assert_eq(game.player.facing_vector().y, 0.0)
 	var crosshair := camera.aim_screen_position()
-	var muzzle: Vector3 = game.player.global_position + Vector3.UP * 0.5
 	var uphill_aim: Vector3 = game.player.spell_aim_direction(12.0)
 	assert_gt(uphill_aim.y, 0.1)
-	var uphill_target := camera.project_ray_origin(crosshair) + camera.project_ray_normal(crosshair) * 12.0
-	assert_almost_eq(uphill_aim, muzzle.direction_to(uphill_target), Vector3.ONE * 0.001)
+	assert_almost_eq(uphill_aim, camera.project_ray_normal(crosshair), Vector3.ONE * 0.001)
+	var host := SpellHost.new(game.player)
+	host.call_api("Mage.shoot", [0, 1, SpellHost.to_vec2(game.player.facing_vector()), 5, 12.0])
+	game.player.perform_action(host.actions[0])
+	var shot: Projectile
+	for node in game.player.get_parent().get_children():
+		if node is Projectile and node.source == game.player:
+			shot = node
+	assert_not_null(shot)
+	if shot:
+		assert_almost_eq(shot.global_position, camera.project_ray_origin(crosshair), Vector3.ONE * 0.001)
 	camera.look_with_mouse(0.0, 360.0)
 	camera._process(0.0)
 	assert_lt(camera.project_ray_normal(crosshair).y, -0.1)

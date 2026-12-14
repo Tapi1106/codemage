@@ -395,6 +395,19 @@ func test_third_person_shot_keeps_its_launch_slope_past_the_crest() -> void:
 	assert_lt(player.terrain_spell_direction(Vector3.RIGHT).y, 0.0)
 
 
+func test_fast_projectile_hits_visible_upper_body_between_physics_ticks() -> void:
+	var enemy: Enemy = game.spawn_enemy("bandit", Vector3(5, 12, 4))
+	enemy.global_position = Vector3(5, 12, 4)
+	enemy.set_physics_process(false)
+	await wait_physics_frames(2)
+	var hp := enemy.hp
+	var projectile := Projectile.spawn(game.root3d, game.player, Vector3(3, 13.6, 4), Vector3.RIGHT, 5, 1, "player")
+	projectile.set_physics_process(false)
+	projectile._physics_process(0.5)
+	assert_lt(enemy.hp, hp)
+	assert_true(projectile.is_queued_for_deletion())
+
+
 func test_projectile_fades_after_exact_range() -> void:
 	var start: Vector3 = game.player.global_position + Vector3.UP * 4.0
 	var projectile := Projectile.spawn(game.root3d, game.player, start, Vector3.UP, 5, 1, "player", 2.0)

@@ -1352,6 +1352,8 @@ def travel_layout(name: str, compact: bool = False) -> dict:
                 arrivals[target] = [px + distance * inward, pz]
                 break
     paint_settlement(g, name, start)
+    if name == "forest":
+        open_forest_paths(g)
     if name == "city":
         for x, z in ((14, 21), (26, 21), (14, 32), (26, 32)):
             if all(g.get(x + dx, z) in "cs" for dx in (-1, 0, 1)):
@@ -1366,6 +1368,23 @@ def travel_layout(name: str, compact: bool = False) -> dict:
         paint_mountain_trail(g)
     g.save(source)
     return {"gates": approaches, "arrivals": arrivals, "stone": stone_spawn}
+
+
+def open_forest_paths(g: Grid) -> None:
+    """Make dirt paths continuous and leave a visible shoulder along the trees."""
+    roads = {(x, z) for z in range(g.h) for x in range(g.w) if g.get(x, z) in "=B"}
+    for z in range(3, g.h - 3):
+        for x in range(3, g.w - 3):
+            tile = g.get(x, z)
+            if tile not in ".,*d_AYTk":
+                continue
+            if (x - 1, z) in roads or (x, z - 1) in roads:
+                g.set(x, z, "=")
+            elif tile in "AYTk" and any(
+                (x + dx, z + dz) in roads
+                for dx in (-1, 0, 1) for dz in (-1, 0, 1)
+            ):
+                g.set(x, z, "d")
 
 
 def paint_mountain_trail(g: Grid) -> None:

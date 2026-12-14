@@ -64,6 +64,8 @@ var _debug_end := ""
 # zamčený kód s okénky: pevné úseky a okénka (index i = okénko mezi segments[i] a segments[i+1])
 var _segments: PackedStringArray = []
 var _holes_re: RegEx
+var _edit_hole_button: Button
+var minimum_editor_lines := 0
 var _last_valid := ""
 var _reverting := false
 
@@ -140,6 +142,9 @@ func _ready() -> void:
 		var spacer := Control.new()
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tools.add_child(spacer)
+	_edit_hole_button = _tool_button("Upravit zlaté pole" if Loc.language == "cs" else "Edit golden field", focus_first_hole)
+	_edit_hole_button.name = "EditGoldenField"
+	_edit_hole_button.hide()
 	var explain_btn := _tool_button("Vysvětli řádek" if Loc.language == "cs" else "Explain line", explain_current_line)
 	explain_btn.name = "ExplainButton"
 	explain_btn.flat = compact_tools
@@ -165,6 +170,9 @@ func _ready() -> void:
 	editor.gui_input.connect(_on_editor_input)
 	editor.mouse_exited.connect(hide_tip)
 	add_child(editor)
+	if minimum_editor_lines > 0:
+		editor.theme_changed.connect(_reserve_editor_lines, CONNECT_DEFERRED)
+		_reserve_editor_lines()
 
 	_overlay = Control.new()
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -232,12 +240,18 @@ func _tool_button(text: String, cb: Callable) -> Button:
 
 # ---------------------------------------------------------------- kód
 
+func _reserve_editor_lines() -> void:
+	var padding := editor.get_theme_stylebox("normal").get_minimum_size().y
+	editor.custom_minimum_size.y = minimum_editor_lines * editor.get_line_height() + padding
+
+
 func set_code(code: String) -> void:
 	if _debug_line >= 0:
 		_stop_debugging(false)
 	_debug_status.text = ""
 	_segments = []
 	_holes_re = null
+	_edit_hole_button.hide()
 	_reverting = true
 	editor.text = code
 	_reverting = false
@@ -271,6 +285,7 @@ func set_template(template: String) -> void:
 	pattern += _escape(tail) + "$"
 	text += tail
 	_holes_re = RegEx.create_from_string(pattern)
+	_edit_hole_button.visible = _segments.size() > 1
 	_reverting = true
 	editor.text = text
 	_reverting = false
@@ -280,6 +295,23 @@ func set_template(template: String) -> void:
 
 func has_template() -> bool:
 	return _holes_re != null
+
+
+func focus_first_hole() -> void:
+	if _holes_re == null:
+		return
+	var match_result := _holes_re.search(editor.text)
+	if match_result == null or match_result.get_group_count() == 0:
+		return
+	var before := editor.text.left(match_result.get_start(1))
+	var line := before.count("\n")
+	var column := before.length() - before.rfind("\n") - 1
+	var end_column := column + match_result.get_string(1).length()
+	editor.grab_focus()
+	editor.set_caret_line(line)
+	editor.set_caret_column(end_column)
+	editor.select(line, column, line, end_column)
+	editor.center_viewport_to_caret()
 
 
 func hole_values() -> Array:

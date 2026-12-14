@@ -192,7 +192,22 @@ func _physics_process(delta: float) -> void:
 		_fade_out()
 		return
 	var step := minf(_remaining, _speed * delta)
-	global_position += direction * step
+	var next_position := global_position + direction * step
+	if team == "player" and step > 0.0:
+		var excluded: Array[RID] = []
+		if is_instance_valid(source) and source is CollisionObject3D:
+			excluded.append(source.get_rid())
+		for body in _hit:
+			if is_instance_valid(body) and body is CollisionObject3D:
+				excluded.append(body.get_rid())
+		var query := PhysicsRayQueryParameters3D.create(global_position, next_position, collision_mask, excluded)
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			_remaining -= global_position.distance_to(hit.position)
+			global_position = hit.position
+			_on_body_entered(hit.collider)
+			return
+	global_position = next_position
 	_remaining -= step
 	if team == "player" and element == 6:
 		for cloud in get_tree().get_nodes_in_group("steam_clouds"):
@@ -233,7 +248,7 @@ func _record_outcome(outcome: String) -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if _fading or body == source or body in _hit:
+	if _fading or is_queued_for_deletion() or body == source or body in _hit:
 		return
 	if team == "player" and body.has_method("receive_element"):
 		body.receive_element(element)
