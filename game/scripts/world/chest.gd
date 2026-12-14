@@ -36,8 +36,6 @@ const PYTHON_LOCKS := {
 		"template": "def unlock(a, b, c):\n    return 0\n"},
 }
 const SOURCES := {"guarded": "chest_guarded", "wood": "chest_wood", "iron": "chest_iron", "gold": "chest_gold", "cursed": "chest_cursed", "boss": "boss_chest"}
-const GLOW := {"common": Color("#8a86a3"), "uncommon": Color("#5aa346"), "rare": Color("#3a8fd6"),
-	"epic": Color("#a95bd1"), "legendary": Color("#f7a33b"), "mythic": Color("#c2353f")}
 
 @export var kind := "wood"
 var is_open := false
@@ -191,7 +189,7 @@ func open_now(game: Node) -> ItemData:
 	Audio.play_sfx_at("chest_open", global_position, -2.0)   # D-195: vrznutí víka
 	if item:
 		var light := Fx.glow(0, 3.0 if item.tier in ["legendary", "mythic"] else 1.6, 3.5)
-		light.light_color = GLOW[item.tier]
+		light.light_color = item.color()
 		light.position.y = 0.8
 		add_child(light)
 		_animate_reward(light)

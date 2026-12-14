@@ -19,6 +19,27 @@ func test_name_tag_fades_with_distance() -> void:
 	assert_between(NameTag.fade_for((NameTag.NEAR + NameTag.FAR) * 0.5), 0.1, 0.9)
 
 
+func test_loot_uses_item_shape_and_animates_with_rarity_glow() -> void:
+	var appearance = load("res://scripts/world/loot_appearance.gd").new()
+	var wand := ItemData.create("wand", "mythic", false, 1, ItemData.WandStyle.CROWN)
+	appearance.setup("xp", wand)
+	add_child_autofree(appearance)
+	var model := appearance.get_node("ItemModel") as MeshInstance3D
+	var glow := appearance.get_node("RarityGlow") as Sprite3D
+	assert_eq(glow.modulate, Color(Color("#ffda65"), 0.75))
+	var initial := model.position.y
+	var angle := model.rotation.y
+	appearance._process(0.35)
+	assert_gt(model.position.y, initial)
+	assert_gt(model.rotation.y, angle)
+	assert_eq(glow.position.y, model.position.y)
+
+	var armor = load("res://scripts/world/loot_appearance.gd").new()
+	armor.setup("xp", ItemData.create("armor", "mythic", false))
+	add_child_autofree(armor)
+	assert_ne(model.mesh.get_aabb().size, armor.get_node("ItemModel").mesh.get_aabb().size)
+
+
 func test_water_has_shallow_edges_and_lies_below_the_bank() -> void:
 	var grid := GridWorld.new()
 	add_child_autofree(grid)

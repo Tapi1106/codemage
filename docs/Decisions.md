@@ -1308,3 +1308,7 @@ Bažina má světlejší rozptýlené světlo, silnější směrové světlo a �
 ## D-216 – Průlety regiony v hlavním menu
 
 Pozadí menu přehrává tiché video zaznamenané přímo v Godotu. Průlety pokrývají všech 17 cestovních destinací, běží v 30 snímcích za sekundu a prolínají se i na spoji opakování. Během přehrávání se nenačítají herní scény. Statický snímek kryje start a slouží jako záloha.
+
+## D-217 – Rozpoznatelná kořist a usazený krystal Strážce
+
+Vybavení na zemi používá prostorový model z pixelartové ikony konkrétního typu, stylu a kvality. Předměty dopadají, pomalu se otáčejí a pohupují. Záře využívá barvu vzácnosti, mýtická je zlatá a legendární oranžová. Runové svitky, ruda a mince mají rozlišitelné tvary. Odražený náboj stále rozbíjí krystal Strážcova štítu, který je nyní zasazený do kamenného soklu.

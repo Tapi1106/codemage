@@ -68,14 +68,32 @@ func _ready() -> void:
 	add_child(sprite)
 	sprite.play("idle_down")
 	if boss_id == "type_guardian":
-		_shield_crystal = Visual.model("crystal_1")
-		_shield_crystal.name = "ShieldCrystal"
-		_shield_crystal.position = Vector3(1.7, 0.25, 0.25)
-		add_child(_shield_crystal)
+		_build_shield_crystal()
 	for phase in phases:
 		for id in phase[1]:
 			if not _defs.has(id):
 				_defs[id] = BossSpellDef.load_def(id)
+
+
+func _build_shield_crystal() -> void:
+	_shield_crystal = Node3D.new()
+	_shield_crystal.name = "ShieldCrystal"
+	_shield_crystal.position = Vector3(1.7, 0, 0.25)
+	add_child(_shield_crystal)
+	var stone := CylinderMesh.new()
+	stone.bottom_radius = 0.41
+	stone.top_radius = 0.32
+	stone.radial_segments = 8
+	stone.height = 0.17
+	var socket := MeshInstance3D.new()
+	socket.name = "StoneSocket"
+	socket.mesh = stone
+	socket.material_override = Visual.world_material(1, 0.14, Color("#6a6279"), false)
+	socket.position.y = stone.height * 0.5
+	_shield_crystal.add_child(socket)
+	var crystal := Visual.model("crystal_1", false)
+	crystal.position.y = stone.height * 0.65
+	_shield_crystal.add_child(crystal)
 
 
 ## Výška rámečku spritu bosse z JSON (D-124: bossové mají 128 px).

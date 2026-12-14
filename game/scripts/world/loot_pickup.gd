@@ -3,6 +3,7 @@ extends Node3D
 
 const MAGNET_RADIUS := 2.6
 const PICKUP_RADIUS := 0.22
+const LootAppearance = preload("res://scripts/world/loot_appearance.gd")
 
 var player: Player
 var experience := 0
@@ -16,12 +17,12 @@ var _scroll := ""
 var _landing := false
 var _pulling := false
 var _collected := false
-var _visual: MeshInstance3D
-var _bob_time := 0.0
+var _visual: LootAppearance
+var _pickup_delay := 0.0
 
 
 static func spawn(parent: Node, world_position: Vector3, target: Player,
-		xp := 0, equipment: ItemData = null, coins := 0, claim_id := "") -> Node3D:
+		xp := 0, equipment: ItemData = null, coins := 0, claim_id := "", launch := Vector3.INF) -> Node3D:
 	var pickup = load("res://scripts/world/loot_pickup.gd").new()
 	pickup.name = "LootPickup"
 	pickup.player = target
@@ -31,6 +32,10 @@ static func spawn(parent: Node, world_position: Vector3, target: Player,
 	pickup.claim = claim_id
 	parent.add_child(pickup)
 	pickup.global_position = world_position
+	if equipment:
+		pickup._pickup_delay = 0.35
+		var start := world_position if launch == Vector3.INF else launch
+		pickup._fall_from(start + Vector3.UP * 0.42, world_position)
 	return pickup
 
 
@@ -57,51 +62,35 @@ static func spawn_chest_reward(parent: Node, target: Player, id: String, data: D
 
 
 func _fall_from(start: Vector3, landing: Vector3) -> void:
+	_landing = true
+	_visual.settling = true
 	global_position = start
 	var fly := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
 	fly.tween_method(func(t: float):
 		global_position = start.lerp(landing, t) + Vector3.UP * sin(PI * t) * 0.58, 0.0, 1.0, 0.55)
-	fly.tween_callback(func(): _landing = false)
+	fly.tween_callback(func():
+		_landing = false
+		_visual.settling = false)
 
 
 func _ready() -> void:
 	add_to_group("loot_pickups")
-	_visual = MeshInstance3D.new()
-	_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if item:
-		var gem := BoxMesh.new()
-		gem.size = Vector3(0.15, 0.47, 0.15) if item.slot == "wand" else Vector3(0.31, 0.31, 0.31)
-		_visual.mesh = gem
-		_visual.rotation.z = PI / 4.0
-	elif _ore > 0 or not _scroll.is_empty():
-		var parcel := BoxMesh.new()
-		parcel.size = Vector3(0.23, 0.19, 0.23) if _ore > 0 else Vector3(0.32, 0.11, 0.14)
-		_visual.mesh = parcel
-		_visual.rotation.z = PI / 7.0
-	else:
-		var orb := SphereMesh.new()
-		orb.radius = 0.12
-		orb.height = 0.24
-		orb.radial_segments = 8
-		orb.rings = 4
-		_visual.mesh = orb
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = item.color().lightened(0.28) if item else Color("#bcf56e")
+	_visual = LootAppearance.new()
 	if _ore > 0:
-		material.albedo_color = Color("#d9925b")
+		_visual.setup("ore", item)
 	elif not _scroll.is_empty():
-		material.albedo_color = Color("#f0d7a4")
-	_visual.material_override = material
+		_visual.setup("scroll", item, Color("#c9a0ff") if _scroll == "element" else Color("#e8d27a"))
+	else:
+		_visual.setup("coin" if gold > 0 else "xp", item)
 	add_child(_visual)
 
 
 func _physics_process(delta: float) -> void:
 	if _collected or _landing or not is_instance_valid(player) or player.is_dead:
 		return
-	_bob_time += delta
-	_visual.rotation.y += delta * 2.0
-	_visual.position.y = sin(_bob_time * 4.0) * 0.07 if not _pulling else 0.0
+	if _pickup_delay > 0.0:
+		_pickup_delay -= delta
+		return
 	var target := player.global_position + Vector3.UP * 0.7
 	var distance := global_position.distance_to(target)
 	var radius := MAGNET_RADIUS if _chest_id.is_empty() else 1.15
@@ -110,6 +99,7 @@ func _physics_process(delta: float) -> void:
 		_pulling = get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 	if not _pulling:
 		return
+	_visual.settling = true
 	global_position = global_position.move_toward(target, delta * lerpf(7.0, 15.0, 1.0 - clampf(distance / MAGNET_RADIUS, 0.0, 1.0)))
 	if global_position.distance_to(target) <= PICKUP_RADIUS:
 		_collect()

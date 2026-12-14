@@ -671,7 +671,13 @@ func _die() -> void:
 		LootPickup.spawn(get_parent(), position_on_ground, p, int(config.xp), null, coins)
 		var drop := LootSystem.roll(source, GameState.region, GameState.loot_state)
 		if drop:
-			LootPickup.spawn(get_parent(), position_on_ground + Vector3.UP * 0.32, p, 0, drop)
+			var landing := position_on_ground - Vector3.UP * 0.14
+			for direction in [Vector3.BACK, Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT]:
+				var candidate: Vector3 = landing + direction * 0.7
+				if p.world and p.world.is_walkable(Vector2i(floori(candidate.x), floori(candidate.z))):
+					landing = p.world.grounded(candidate, 0.3)
+					break
+			LootPickup.spawn(get_parent(), landing, p, 0, drop, 0, "", position_on_ground)
 		if _core_trophy:
 			var claim := "core_trophy_" + str(Bestiary.entry(variant).id)
 			if not GameState.flags.has(claim):
