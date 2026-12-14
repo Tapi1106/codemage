@@ -158,7 +158,7 @@ func _point(cell: Vector2i, action: String, index: int, prop: String) -> Point:
 	point.adventure = self
 	point.action = action
 	point.index = index
-	point.position = Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
+	point.position = game.world.grounded(Vector3(cell.x + 0.5, 0.0, cell.y + 0.5))
 	add_child(point)
 	point.model = Visual.model(prop, false)
 	point.add_child(point.model)
@@ -470,5 +470,7 @@ func _attach_resident(point: Point, sprite: String, title: String, at: Vector3) 
 	figure.display_name = title
 	figure.position = at
 	point.add_child(figure)
+	if game.world.has_relief():
+		figure.global_position = game.world.grounded(figure.global_position)
 	figure.remove_from_group("interactable")
 	figure.remove_from_group("npcs")

@@ -118,7 +118,7 @@ func _add(action: String, origin: Vector3, radius: int, prop: String, clearance 
 			continue
 		if game.world.cell_char(cell.x, cell.y) not in [".", ",", "=", "c", "s", "p", "m", "d", "_"]:
 			continue
-		var at := Vector3(cell.x + 0.5, 0, cell.y + 0.5)
+		var at: Vector3 = game.world.grounded(Vector3(cell.x + 0.5, 0, cell.y + 0.5))
 		if _markers.values().any(func(marker): return marker.global_position.distance_to(at) < 3.2):
 			continue
 		if is_instance_valid(game.region_adventure) and game.region_adventure.get_children().any(

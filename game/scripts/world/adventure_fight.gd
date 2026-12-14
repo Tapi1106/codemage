@@ -123,7 +123,7 @@ func _warn() -> void:
 			_warn_rocks()
 		"warehouses":
 			var crate := _decoys[_round % _decoys.size()]
-			enemy.global_position = crate.global_position + Vector3(0, 0.07, -0.75)
+			enemy.global_position = game.world.grounded(crate.global_position + Vector3(0, 0, -0.75), 0.07)
 			enemy.velocity = Vector3.ZERO
 			enemy._ward_left = _countdown
 			_target = crate.global_position
@@ -154,7 +154,7 @@ func _warn_wisp() -> void:
 func _warn_rocks() -> void:
 	_cover.clear()
 	for side in [-1.0, 1.0]:
-		var at := global_position + Vector3(side * 1.7, 0, 1.25)
+		var at: Vector3 = game.world.grounded(global_position + Vector3(side * 1.7, 0, 1.25))
 		var rock := Visual.model("rock_big", false)
 		add_child(rock)
 		rock.global_position = at + Vector3.UP * 1.6
@@ -345,7 +345,7 @@ func _light(at: Vector3, color: Color) -> void:
 	material.albedo_color = color
 	orb.material_override = material
 	add_child(orb)
-	orb.global_position = at + Vector3.UP * 0.48
+	orb.global_position = game.world.grounded(at, 0.48)
 	var tween := orb.create_tween()
 	tween.tween_property(orb, "position:y", orb.position.y + 0.6, _countdown)
 	tween.tween_callback(orb.queue_free)

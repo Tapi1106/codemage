@@ -119,7 +119,7 @@ func _ready() -> void:
 	if region == 5 and not map_path.get_file().begins_with("boss_"):
 		_light_swamp_crossings()
 	if not village_before_trial:
-		RegionBackdrop.add(root3d, world.map_size, map_path.get_file().get_basename(), fog_color)
+		RegionBackdrop.add(root3d, world.map_size, map_path.get_file().get_basename(), fog_color, world)
 
 	player = Player.new()
 	player.name = "Player"
@@ -459,7 +459,7 @@ func _place_gate_landmark(model: String, gate: Vector3) -> void:
 		var site := cell + offset
 		if world.cell_char(site.x, site.y) not in [".", ",", "d", "m", "_", "s"]:
 			continue
-		var point := Vector3(site.x + 0.5, 0, site.y + 0.5)
+		var point := world.grounded(Vector3(site.x + 0.5, 0, site.y + 0.5))
 		if world.npcs.any(func(n): return n.pos.distance_to(point) < 2.0) or world.waystone.distance_to(point) < 2.0:
 			continue
 		var landmark := Visual.model(model)
@@ -525,7 +525,7 @@ func _light_swamp_crossings() -> void:
 				if lamps.any(func(other: Vector2i): return other.distance_to(shore) < 9.0):
 					continue
 				lamps.append(shore)
-				_add_swamp_lantern(world, Vector3(shore.x + 0.5, 1.35, shore.y + 0.5))
+				_add_swamp_lantern(world, world.grounded(Vector3(shore.x + 0.5, 0, shore.y + 0.5), 1.35))
 				break
 
 
@@ -589,7 +589,7 @@ func _add_side_encounter(kind: String, cell: Vector2i) -> void:
 	var encounter := SideEncounter.new()
 	encounter.game = self
 	encounter.kind = kind
-	encounter.position = Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
+	encounter.position = world.grounded(Vector3(cell.x + 0.5, 0.0, cell.y + 0.5))
 	root3d.add_child(encounter)
 
 
@@ -598,12 +598,12 @@ func _place_field_quests() -> void:
 	for q in Quests.field_by_map.get(map_path.get_file().get_basename(), []):
 		if not contacts.has(q.giver):
 			contacts[q.giver] = true
-			world.npcs.append({"pos": FieldSite.center(q.contact), "sprite": q.sprite, "type": q.giver,
+			world.npcs.append({"pos": world.grounded(FieldSite.center(q.contact)), "sprite": q.sprite, "type": q.giver,
 				"display_name": Loc.pick(q, "giver"), "shared_contact": q.get("shared_contact", false)})
 		var site := FieldSite.new()
 		site.quest = q
 		site.game = self
-		site.position = FieldSite.center(q.site)
+		site.position = world.grounded(FieldSite.center(q.site))
 		root3d.add_child(site)
 
 
@@ -1175,6 +1175,8 @@ func spawn_enemy(kind: String, pos: Vector3, variant := "") -> Enemy:
 	e.kind = kind
 	e.variant = variant
 	e.name = "%s_%d" % [kind, enemies.size()]
+	if world.has_relief() and world.cell_char(floori(pos.x), floori(pos.z)) != " ":
+		pos = world.grounded(pos)
 	e.position = pos + Vector3(0, 0.05, 0)
 	world.get_parent().add_child(e)
 	enemies.append(e)

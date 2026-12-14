@@ -1248,3 +1248,7 @@ Rozměry bezpečných ostrůvků kovárny používá vyhodnocení výboje i varo
 ## D-201 – Míření v prostoru a volitelný dosah střely
 
 Tříargumentová podoba Mage.shoot dál počítá s dosahem daným rychlostí elementu a dosavadní životností. Čtvrtý číselný parametr nastaví délku letu od 1 do 30 metrů. Nepřepisuje sílu ani rychlost střely. C++ rozlišuje obě varianty podle počtu argumentů, Python přijímá tři nebo čtyři. Směr pohledu se při seslání uloží jako prostorový směr. Výslovný jiný směr Vec2 zachovává vodorovný let. Pohyb hráče používá svou původní vodorovnou reprezentaci. Střelnice měří naprogramovaný dosah v rovině terčů.
+
+## D-202 – Výškový terén, skalní okraj a cesta na hřeben
+
+Hory, Les a Bažina používají deterministický výškový profil nad textovou mapou. Výšku určují dvě trojúhelníkové plochy na dlaždici. Vykreslení, kolize a interpolace pro umístění předmětů používají stejné vrcholy. Voda zůstává rovná a břeh k ní sestupuje. Dlaždice s mostem má výslovně podlahu u hladiny souše. Vysoký okraj se mimo hratelnou plochu napojuje na svažitou scenérii a průchod ven dál zastaví hraniční kolize. Generátor horské mapy propojí přístup s hřebenem serpentinní pěšinou. Stávající pozice dál ukládají souřadnice X a Z a při načtení se doplní výška.

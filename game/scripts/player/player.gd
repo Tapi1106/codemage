@@ -60,6 +60,7 @@ func _ready() -> void:
 	capsule.height = 1.0
 	shape.shape = capsule
 	shape.position.y = 0.5
+	floor_snap_length = 0.38
 	add_child(shape)
 
 	_visual_root = Node3D.new()
@@ -212,7 +213,7 @@ var _sprite_base := Vector3.ZERO
 
 ## Skok (mezerník): jen ze země. Ve vzduchu přeskočíš kouzla bosse a nízké střely nestvůr.
 func jump() -> bool:
-	if is_dead or _airborne or not (is_on_floor() or global_position.y <= 0.08):
+	if is_dead or _airborne or not (is_on_floor() or jump_height() <= 0.08):
 		return false
 	velocity.y = JUMP_VELOCITY
 	_airborne = true
@@ -237,7 +238,7 @@ func is_jumping() -> bool:
 
 ## Výška nad zemí (pro kouzla, která mají přeletět pod hráčem).
 func jump_height() -> float:
-	return maxf(0.0, global_position.y)
+	return maxf(0.0, global_position.y - (world.height_at(global_position.x, global_position.z) if world != null else 0.0))
 
 
 func _land() -> void:

@@ -113,6 +113,7 @@ var torch_energy := 2.2
 var map_size := Vector2i.ZERO
 var tree_count := 0             ## stromy na mapě (kreslené dávkově přes MultiMesh)
 var _map_name := ""
+var _heights := PackedFloat32Array()
 var _rows: PackedStringArray = []
 var _body: StaticBody3D
 ## Příroda se kreslí dávkově (D-121, velké mapy): {model: {chunk: [Transform3D]}} → MultiMesh po blocích 24×24
@@ -148,6 +149,7 @@ func load_text(text: String) -> void:
 	for r in _rows:
 		width = maxi(width, r.length())
 	map_size = Vector2i(width, _rows.size())
+	_build_heights()
 	_body = StaticBody3D.new()
 	_body.name = "Collision"
 	_body.collision_layer = 1
@@ -161,7 +163,8 @@ func load_text(text: String) -> void:
 		if portals[i] != null:
 			break
 		portals.pop_back()
-	_add_box_collider(Vector3(width / 2.0, -0.5, _rows.size() / 2.0), Vector3(width + 2, 1.0, _rows.size() + 2))
+	if not has_relief():
+		_add_box_collider(Vector3(width / 2.0, -0.5, _rows.size() / 2.0), Vector3(width + 2, 1.0, _rows.size() + 2))
 	_build_boundaries()
 
 
@@ -188,7 +191,15 @@ func _build_boundaries() -> void:
 					var span := float(i - start) + 0.1
 					var pos := Vector3(midpoint, 1.2, border) if horizontal else Vector3(border, 1.2, midpoint)
 					var size := Vector3(span, 3.0, 0.1) if horizontal else Vector3(0.1, 3.0, span)
+					if has_relief():
+						pos.y = 11.0
+						size.y = 28.0
 					_add_box_collider(pos, size)
+					if has_relief():
+						_relief_cliff(cliff, start, i, border, horizontal, Vector3(side.x, 0, side.y))
+						has_edge = true
+						start = -1
+						continue
 					var a := Vector3(start, -0.02, border) if horizontal else Vector3(border, -0.02, start)
 					var b := Vector3(i, -0.02, border) if horizontal else Vector3(border, -0.02, i)
 					var normal := Vector3(side.x, 0, side.y)
@@ -211,9 +222,24 @@ func _build_boundaries() -> void:
 		add_child(edge_mesh)
 
 
+func _relief_cliff(mesh: SurfaceTool, start: int, end: int, border: float, horizontal: bool, normal: Vector3) -> void:
+	for i in range(start, end):
+		var a := grounded(Vector3(i, 0, border) if horizontal else Vector3(border, 0, i), -0.02)
+		var b := grounded(Vector3(i + 1, 0, border) if horizontal else Vector3(border, 0, i + 1), -0.02)
+		if (b - a).cross(Vector3.DOWN).dot(normal) < 0:
+			var swap := a
+			a = b
+			b = swap
+		var ledge := Color("#807369") if _map_name == "mountains" else Color("#675744")
+		var shift := normal * (0.25 if i % 3 == 0 else 0.1)
+		var foot_a := a + Vector3.DOWN * 3.2 + shift
+		var foot_b := b + Vector3.DOWN * 3.2 + shift
+		_quad(mesh, a, b, foot_b, foot_a, normal, ledge.darkened(float(i % 4) * 0.04))
+
+
 func safe_spawn(requested: Vector3) -> Vector3:
 	var cell := Vector2i(floori(requested.x), floori(requested.z))
-	return Vector3(requested.x, 0.0, requested.z) if is_walkable(cell) else player_start
+	return grounded(requested) if is_walkable(cell) else player_start
 
 
 func cell_char(x: int, z: int) -> String:
@@ -262,8 +288,103 @@ func _is_region_exit(cell: Vector2i) -> bool:
 	return tile in ["\uE190", "\uE191", "\uE192"]
 
 
+func has_relief() -> bool:
+	return not _heights.is_empty()
+
+
+func _height_vertex(x: int, z: int) -> float:
+	return _heights[z * (map_size.x + 1) + x] if has_relief() else 0.0
+
+
+## Stejná úhlopříčka dlaždice jako v síti a kolizi.
+func height_at(x: float, z: float) -> float:
+	if not has_relief() or x < 0.0 or z < 0.0 or x > map_size.x or z > map_size.y:
+		return 0.0
+	var ix := mini(floori(x), map_size.x - 1)
+	var iz := mini(floori(z), map_size.y - 1)
+	var u := x - ix
+	var v := z - iz
+	var a := _height_vertex(ix, iz)
+	var c := _height_vertex(ix + 1, iz + 1)
+	if u >= v:
+		return a + (_height_vertex(ix + 1, iz) - a) * (u - v) + (c - a) * v
+	return a + (_height_vertex(ix, iz + 1) - a) * (v - u) + (c - a) * u
+
+
+func grounded(point: Vector3, offset := 0.0) -> Vector3:
+	return Vector3(point.x, height_at(point.x, point.z) + offset, point.z)
+
+
+static func terrain_of(node: Node) -> GridWorld:
+	var branch := node
+	while branch != null:
+		if branch is GridWorld:
+			return branch
+		var grid := branch.get_node_or_null("Grid") as GridWorld
+		if grid:
+			return grid
+		branch = branch.get_parent()
+	return null
+
+
+func _build_heights() -> void:
+	_heights.clear()
+	if _map_name not in ["mountains", "forest", "swamp"] or map_size.x < 1 or map_size.y < 1:
+		return
+	var stride := map_size.x + 1
+	var count := stride * (map_size.y + 1)
+	var water_distance := PackedInt32Array()
+	water_distance.resize(count)
+	water_distance.fill(count)
+	var shore := PackedInt32Array()
+	for z in map_size.y:
+		for x in map_size.x:
+			if cell_char(x, z) not in ["~", "B"]:
+				continue
+			for i in [z * stride + x, z * stride + x + 1, (z + 1) * stride + x, (z + 1) * stride + x + 1]:
+				if water_distance[i] > 0:
+					water_distance[i] = 0
+					shore.append(i)
+	var head := 0
+	while head < shore.size():
+		var i := shore[head]
+		head += 1
+		var x := i % stride
+		for neighbor in [i - 1 if x > 0 else -1, i + 1 if x < map_size.x else -1, i - stride, i + stride]:
+			if neighbor >= 0 and neighbor < count and water_distance[neighbor] == count:
+				water_distance[neighbor] = water_distance[i] + 1
+				shore.append(neighbor)
+	_heights.resize(count)
+	for z in range(map_size.y + 1):
+		for x in range(stride):
+			var p := Vector2(float(x) / map_size.x, float(z) / map_size.y)
+			var relief := _profile_height(p)
+			var i := z * stride + x
+			_heights[i] = minf(relief, water_distance[i] * 0.38)
+
+
+func _profile_height(p: Vector2) -> float:
+	match _map_name:
+		"mountains":
+			# Hřeben nad severní hranou, vysoké východní sedlo a nižší jižní svah.
+			return 14.0 * _hill(p, Vector2(0.39, 0.06), Vector2(0.27, 0.23)) + \
+				17.0 * _hill(p, Vector2(0.88, 0.29), Vector2(0.21, 0.30)) + \
+				8.0 * _hill(p, Vector2(0.57, 0.87), Vector2(0.32, 0.27))
+		"forest":
+			return 4.7 * _hill(p, Vector2(0.30, 0.16), Vector2(0.20, 0.25)) + \
+				4.2 * _hill(p, Vector2(0.72, 0.78), Vector2(0.32, 0.30)) + 0.7 * pow(sin(p.x * 17.0 + p.y * 11.0), 2)
+		"swamp":
+			return 0.55 + 1.15 * pow(sin(p.x * 16.0 - p.y * 13.0), 2) * pow(cos(p.y * 12.0), 2)
+	return 0.0
+
+
+static func _hill(p: Vector2, center: Vector2, width: Vector2) -> float:
+	return exp(-((p - center) / width).length_squared())
+
+
 func _build_ground() -> void:
 	var tools := {}
+	var faces := PackedVector3Array()
 	var rnd := RandomNumberGenerator.new()
 	rnd.seed = 1234
 	for z in _rows.size():
@@ -292,11 +413,35 @@ func _build_ground() -> void:
 			if _map_name == "court" and kind in ["plaza", "cobble"]:
 				col = col.lerp(Color("#b5a48b"), 0.34)
 			var y := -WATER_DEPTH if kind == "water" else 0.0
-			_quad(tools[kind], Vector3(x, y, z), Vector3(x + 1, y, z), Vector3(x + 1, y, z + 1), Vector3(x, y, z + 1), Vector3.UP, col)
+			var a := Vector3(x, _height_vertex(x, z) + y, z)
+			var b := Vector3(x + 1, _height_vertex(x + 1, z) + y, z)
+			var c := Vector3(x + 1, _height_vertex(x + 1, z + 1) + y, z + 1)
+			var d := Vector3(x, _height_vertex(x, z + 1) + y, z + 1)
+			if has_relief() and kind != "water":
+				if _map_name == "mountains" and kind in ["grass", "forest"]:
+					var grade := maxf(absf(a.y - c.y), absf(b.y - d.y))
+					var margin := mini(mini(x, map_size.x - x - 1), mini(z, map_size.y - z - 1))
+					var rim := 5.0 + 1.8 * sin(float(x + z) * 0.31)
+					var stone := smoothstep(0.24, 0.88, grade) * 0.65 + smoothstep(8.0, 15.0, a.y) * 0.25
+					stone = maxf(stone, (1.0 - smoothstep(0.0, rim, float(margin))) * 0.78)
+					col = col.lerp(Color("#938576"), stone)
+				_triangle(tools[kind], a, b, c, col)
+				_triangle(tools[kind], a, c, d, col)
+				faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
+			else:
+				_quad(tools[kind], a, b, c, d, Vector3.UP, col)
 			if kind == "water":
+				if has_relief() and cell_char(x, z) == "B":
+					var deck := Vector3.UP * WATER_DEPTH
+					faces.append_array(PackedVector3Array([a + deck, b + deck, c + deck, a + deck, c + deck, d + deck]))
 				_water_banks(tools, x, z, rnd)
 			if g == "*" and rnd.randf() < 0.7:
 				_flowers(x, z, rnd)
+	if not faces.is_empty():
+		var terrain := ConcavePolygonShape3D.new()
+		terrain.set_faces(faces)
+		var owner := _body.create_shape_owner(_body)
+		_body.shape_owner_add_shape(owner, terrain)
 	var patterns := {"grass": 0, "path": 0, "plaza": 1, "cobble": 4, "sand": 0, "planks": 2, "water": 3, "forest": 0, "mud": 0}
 	var noise := {"grass": 0.32, "path": 0.18, "plaza": 0.06, "cobble": 0.08, "sand": 0.10, "planks": 0.06,
 		"water": 0.05, "forest": 0.38, "mud": 0.25}
@@ -338,7 +483,7 @@ func _grass_tufts(rnd: RandomNumberGenerator) -> void:
 				chunks[key] = []
 			for j in rnd.randi_range(2, 5):
 				var t := Transform3D(Basis(Vector3.UP, rnd.randf() * TAU).scaled(Vector3.ONE * rnd.randf_range(0.7, 1.3)),
-					Vector3(x + rnd.randf(), 0.0, z + rnd.randf()))
+					grounded(Vector3(x + rnd.randf(), 0.0, z + rnd.randf())))
 				chunks[key].append(t)
 	var grass := Node3D.new()
 	grass.name = "GrassTufts"
@@ -386,7 +531,7 @@ func _flowers(x: int, z: int, rnd: RandomNumberGenerator) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 4:
-		var p := Vector3(x + rnd.randf_range(0.15, 0.85), 0.01, z + rnd.randf_range(0.15, 0.85))
+		var p := grounded(Vector3(x + rnd.randf_range(0.15, 0.85), 0.0, z + rnd.randf_range(0.15, 0.85)), 0.01)
 		var c: Color = colors[rnd.randi() % colors.size()]
 		var s := 0.06
 		_quad(st, p + Vector3(-s, 0.06, -s), p + Vector3(s, 0.06, -s), p + Vector3(s, 0.06, s), p + Vector3(-s, 0.06, s), Vector3.UP, c)
@@ -394,6 +539,15 @@ func _flowers(x: int, z: int, rnd: RandomNumberGenerator) -> void:
 	mi.mesh = st.commit()
 	mi.material_override = Visual.world_material(0, 0.0)
 	add_child(mi)
+
+
+static func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	var normal := (c - a).cross(b - a).normalized()
+	var color := col.srgb_to_linear()
+	for vertex in [a, b, c]:
+		st.set_normal(normal)
+		st.set_color(color)
+		st.add_vertex(vertex)
 
 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
@@ -407,7 +561,7 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 # ---------------------------------------------------------------- objekty
 
 func _place(ch: String, x: int, z: int) -> void:
-	var center := Vector3(x + 0.5, 0.0, z + 0.5)
+	var center := grounded(Vector3(x + 0.5, 0.0, z + 0.5))
 	if ch == "@":
 		player_start = center
 	elif ch == "G":
@@ -629,7 +783,7 @@ func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 			scale *= lerpf(0.84, 1.32, variation)
 		offset = Vector3(variation - 0.5, 0, 0.5 - variation) * 0.26
 	var basis := Basis(Vector3.UP, deg_to_rad(float(seed_value % 360))).scaled(scale)
-	var xf := Transform3D(basis, Vector3(x + 0.5, 0.0, z + 0.5) + offset)
+	var xf := Transform3D(basis, grounded(Vector3(x + 0.5, 0.0, z + 0.5) + offset))
 	var chunk := Vector2i(x / CHUNK, z / CHUNK)
 	if not _batches.has(model_name):
 		_batches[model_name] = {}

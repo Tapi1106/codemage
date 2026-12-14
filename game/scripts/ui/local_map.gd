@@ -42,6 +42,11 @@ func _build_terrain() -> ImageTexture:
 				continue
 			var ground := world.ground_char(x, z)
 			var color := Color(str(GridWorld.GROUND[ground][1]))
+			if world.has_relief() and ground in [".", ",", "d", "m"]:
+				var height := world.height_at(x + 0.5, z + 0.5)
+				var slope := height - world.height_at(x + 0.5, z - 0.5)
+				color = color.lerp(Color("#a69d7a"), clampf(height / 22.0, 0.0, 0.63))
+				color = color.darkened(clampf(slope, 0.0, 0.27))
 			var origin := Vector2i(x, z) * TILE
 			map_image.fill_rect(Rect2i(origin, Vector2i(TILE, TILE)), color)
 			if BUILDINGS.contains(cell):

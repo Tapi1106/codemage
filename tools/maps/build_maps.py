@@ -1363,8 +1363,25 @@ def travel_layout(name: str, compact: bool = False) -> dict:
             for x in range(start[0] - 8, start[0] + 9):
                 if g.get(x, z) == "R" and g.get(x, z + 1) in "cs":
                     g.set(x, z, "w")
+        paint_mountain_trail(g)
     g.save(source)
     return {"gates": approaches, "arrivals": arrivals, "stone": stone_spawn}
+
+
+def paint_mountain_trail(g: Grid) -> None:
+    """Connect the paved approach to the ridge along broad switchbacks."""
+    route = [(35, 17), (47, 19), (56, 16), (49, 12), (60, 9), (57, 6), (64, 4)]
+    for (x0, z0), (x1, z1) in zip(route, route[1:]):
+        length = max(abs(x1 - x0), abs(z1 - z0), 1)
+        for i in range(length + 1):
+            x = round(x0 + (x1 - x0) * i / length)
+            z = round(z0 + (z1 - z0) * i / length)
+            for dx, dz in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                if g.get(x + dx, z + dz) in ".,*_=rRkYTd":
+                    g.set(x + dx, z + dz, "=")
+    for x, z in ((46, 20), (56, 17), (60, 8), (64, 3)):
+        if g.get(x, z) in ".,*_=rRkYTd":
+            g.set(x, z, "l")
 
 
 def paint_settlement(g, name, start):

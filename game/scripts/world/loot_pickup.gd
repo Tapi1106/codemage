@@ -46,6 +46,8 @@ static func spawn_chest_reward(parent: Node, target: Player, id: String, data: D
 		pickup.item = ItemData.from_dict(data.item)
 	var point: Array = data.position
 	var landing := Vector3(float(point[0]), 0.21, float(point[1]))
+	if target.world != null and target.world.has_relief():
+		landing = target.world.grounded(landing, 0.21)
 	pickup._landing = launch != Vector3.INF
 	parent.add_child(pickup)
 	pickup.global_position = landing

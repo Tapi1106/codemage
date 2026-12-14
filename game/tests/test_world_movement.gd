@@ -114,3 +114,35 @@ func test_camera_follows_player() -> void:
 	await wait_physics_frames(60)
 	var cam_focus_x: float = game.camera.global_position.x
 	assert_almost_eq(cam_focus_x, game.player.global_position.x, 0.5)
+
+
+
+func test_mountain_relief_keeps_ground_and_bridge_collision() -> void:
+	var mountains := preload("res://scenes/main/mountains.tscn").instantiate()
+	add_child_autofree(mountains)
+	await wait_physics_frames(3)
+	var grid: GridWorld = mountains.world
+	var crest := grid.grounded(Vector3(61.5, 0, 8.5))
+	assert_true(grid.has_relief())
+	assert_gt(crest.y, grid.player_start.y + 5.0)
+	var ray := PhysicsRayQueryParameters3D.create(crest + Vector3.UP, crest + Vector3.DOWN, 1)
+	var hit := grid.get_world_3d().direct_space_state.intersect_ray(ray)
+	assert_false(hit.is_empty(), "Na hřebeni je průchozí kolize")
+	if not hit.is_empty():
+		assert_almost_eq(hit.position.y, crest.y, 0.05)
+	var bridge := Vector3.INF
+	for z in grid.map_size.y:
+		for x in grid.map_size.x:
+			if grid.cell_char(x, z) == "B":
+				bridge = grid.grounded(Vector3(x + 0.5, 0, z + 0.5))
+				break
+		if bridge != Vector3.INF:
+			break
+	assert_ne(bridge, Vector3.INF)
+	if bridge != Vector3.INF:
+		ray.from = bridge + Vector3.UP
+		ray.to = bridge + Vector3.DOWN
+		hit = grid.get_world_3d().direct_space_state.intersect_ray(ray)
+		assert_false(hit.is_empty(), "Most přes rovnou vodu má vlastní podlahu")
+		if not hit.is_empty():
+			assert_almost_eq(hit.position.y, bridge.y, 0.05)

@@ -237,8 +237,11 @@ func _start_patrol() -> void:
 	add_child(_patrol)
 	_patrol.remove_from_group("npcs")
 	_patrol.remove_from_group("interactable")
+	var step := func(offset: Vector3):
+		_patrol.global_position = game.world.grounded(global_position + offset)
+	step.call(-direction)
 	var walk := create_tween().set_loops()
-	walk.tween_property(_patrol, "position", direction, 2.0)
+	walk.tween_method(step, -direction, direction, 2.0)
 	walk.tween_interval(0.7)
-	walk.tween_property(_patrol, "position", -direction, 2.0)
+	walk.tween_method(step, direction, -direction, 2.0)
 	walk.tween_interval(0.7)

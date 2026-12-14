@@ -43,7 +43,7 @@ func _ready() -> void:
 		step.visibility_range_end = 12.0
 		var side := 0.12 if (i / 2) % 2 == 0 else -0.12
 		var dir := (path[i + 1] - path[i - 1]).normalized()
-		step.position = path[i] + Vector3(-dir.z, 0, dir.x) * side + Vector3(0, 0.04, 0)
+		step.position = world.grounded(path[i] + Vector3(-dir.z, 0, dir.x) * side, 0.04)
 		if dir.length() > 0.01:
 			step.rotation.y = atan2(dir.x, dir.z)
 		add_child(step)
@@ -103,7 +103,7 @@ static func find_path(w: GridWorld, from: Vector3, to: Vector3) -> PackedVector3
 	cells.append(start)
 	cells.reverse()
 	for c in cells:
-		out.append(Vector3(c.x + 0.5, 0.0, c.y + 0.5))
+		out.append(w.grounded(Vector3(c.x + 0.5, 0.0, c.y + 0.5)))
 	return out
 
 

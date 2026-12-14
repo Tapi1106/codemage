@@ -1,5 +1,9 @@
 # CurrentState
 
+## Výškový terén tří regionů (D-202)
+
+Hory mají serpentinovou pěšinu k hřebeni, sedlo a skalní sráz navazující na okolní krajinu. Les dostal zvlněné návrší a Bažina nízké ostrůvky při rovné hladině. Pohyb, skoky, rekvizity, portály, kamera a varovné kruhy střetů používají výšku terénu. Mapa oblasti odstínem znázorňuje vyvýšeniny.
+
 ## Míření a programovatelný dosah kouzel (D-201)
 
 Střely ve směru pohledu používají svislé míření v první osobě. Ve třetí osobě lze s uvolněným kurzorem přes Ctrl mířit na terén a nepřátele. Po dosažení limitu střela krátce vyhasne. Čtvrtý nepovinný parametr shoot v C++ a Pythonu udává dosah v metrech a promítá se do střelnice.

@@ -1,5 +1,8 @@
 # WorkLog
 
+## 2026-12-14
+- D-202: výškový terén Hor, Lesa a Bažiny, horská pěšina k hřebeni, navazující útesy, výškový podklad mapy a kontrola kolize mostu a svahu.
+
 ## Míření a dosah
 - D-201: prostorové zamíření a animace vyhasnutí střel, nepovinný parametr dosahu a přepočet střelnice.
 

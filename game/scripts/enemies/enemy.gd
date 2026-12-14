@@ -106,6 +106,7 @@ func _ready() -> void:
 	capsule.height = 0.9
 	shape.shape = capsule
 	shape.position.y = 0.45
+	floor_snap_length = 0.38
 	add_child(shape)
 
 	add_child(Visual.blob_shadow(0.4))

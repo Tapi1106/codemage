@@ -130,7 +130,13 @@ func _update_transform(delta: float) -> void:
 			RenderingServer.global_shader_parameter_set("focus_strength", 0.0)
 			_occlusion_published = true
 		return
-	var next_transform := Transform3D(Basis.from_euler(Vector3(-pitch, yaw, 0.0)), focus + offset + jitter)
+	var camera_position := focus + offset + jitter
+	var grid: GridWorld = target.world if target is Player else null
+	if grid != null and grid.has_relief():
+		camera_position.y = maxf(camera_position.y, grid.height_at(camera_position.x, camera_position.z) + 1.0)
+	var next_transform := Transform3D(Basis.from_euler(Vector3(-pitch, yaw, 0.0)), camera_position)
+	if grid != null and grid.has_relief() and camera_position.y > (focus + offset + jitter).y:
+		next_transform = next_transform.looking_at(focus)
 	if not global_transform.is_equal_approx(next_transform):
 		global_transform = next_transform
 	_publish_occlusion()

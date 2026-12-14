@@ -40,7 +40,7 @@ static func zone(parent: Node, pos: Vector3, kind: String, radius: float, second
 	z.seconds = seconds
 	z.source = source
 	parent.add_child(z)
-	z.global_position = Vector3(pos.x, 0.03, pos.z)
+	z.global_position = _ground_at(parent, pos, 0.03)
 	return z
 
 
@@ -87,7 +87,7 @@ static func impact(parent: Node, pos: Vector3, element: int, radius := 0.8) -> v
 	ring.material_override = m
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(ring)
-	ring.global_position = Vector3(pos.x, 0.12, pos.z)
+	ring.global_position = _ground_at(parent, pos, 0.12)
 	ring.scale = Vector3.ONE * 0.2
 	var tw := ring.create_tween()
 	tw.tween_property(ring, "scale", Vector3(radius, 0.4, radius), 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -227,9 +227,45 @@ static func telegraph(parent: Node, from: Vector3, to: Vector3, width: float, se
 	return root
 
 
+static func _ground_at(parent: Node, pos: Vector3, offset: float) -> Vector3:
+	var world := GridWorld.terrain_of(parent)
+	return world.grounded(pos, offset) if world != null else Vector3(pos.x, offset, pos.z)
+
+
+static func _slope_ring(parent: Node, world: GridWorld, pos: Vector3, radius: float, color: Color, seconds: float) -> void:
+	var shape := ImmediateMesh.new()
+	var instance := MeshInstance3D.new()
+	instance.mesh = shape
+	instance.material_override = _additive(color)
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance)
+	instance.global_position = pos
+	var fill := func(progress: float):
+		shape.clear_surfaces()
+		shape.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		var reach := lerpf(0.25, radius, progress)
+		for index in 40:
+			var a := Vector3(cos(TAU * index / 40.0), 0, sin(TAU * index / 40.0))
+			var b := Vector3(cos(TAU * (index + 1) / 40.0), 0, sin(TAU * (index + 1) / 40.0))
+			var inner := maxf(0.1, reach - 0.12)
+			for offset: Vector3 in [a * inner, a * reach, b * reach, a * inner, b * reach, b * inner]:
+				shape.surface_add_vertex(world.grounded(pos + offset, 0.12) - pos)
+		shape.surface_end()
+	var surface := instance.material_override as StandardMaterial3D
+	surface.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var anim := instance.create_tween()
+	anim.tween_method(fill, 0.0, 1.0, seconds).set_ease(Tween.EASE_OUT)
+	anim.parallel().tween_property(surface, "albedo_color:a", 0.0, seconds).set_ease(Tween.EASE_IN)
+	anim.tween_callback(instance.queue_free)
+
+
 ## Prstenec rázové vlny po zemi (dopad nabitého útoku).
 static func shockwave(parent: Node, pos: Vector3, radius: float, color: Color, seconds := 0.45) -> void:
 	if parent == null:
+		return
+	var world := GridWorld.terrain_of(parent)
+	if world != null and world.has_relief():
+		_slope_ring(parent, world, pos, radius, color, seconds)
 		return
 	for k in 2:
 		var ring := MeshInstance3D.new()
@@ -261,7 +297,7 @@ static func reaction_shape(parent: Node, pos: Vector3, shape: String, color: Col
 	var root := Node3D.new()
 	root.name = "Reaction_" + shape
 	parent.add_child(root)
-	root.global_position = Vector3(pos.x, 0.05, pos.z)
+	root.global_position = _ground_at(parent, pos, 0.05)
 	var life := 0.55
 	match shape:
 		"cloud":
@@ -391,7 +427,7 @@ static func ground_rune(parent: Node, pos: Vector3, radius: float, seconds: floa
 	var root := Node3D.new()
 	root.name = "ChargeRune"
 	parent.add_child(root)
-	root.global_position = Vector3(pos.x, 0.07, pos.z)
+	root.global_position = _ground_at(parent, pos, 0.07)
 	var strokes: Array = []
 	var seg := 48
 	for i in seg:   # vnější a vnitřní kruh

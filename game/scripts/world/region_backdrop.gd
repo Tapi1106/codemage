@@ -11,7 +11,7 @@ const DARK := ["abyss", "core", "council_hall"]
 const NEAR_PROPS := {"forest": "bush", "rock": "rock", "wet": "bush", "civic": "bush", "dark": "crystal_1"}
 
 
-static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void:
+static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: GridWorld = null) -> void:
 	if map not in FOREST + ROCK + WET + CIVIC + DARK:
 		return
 	var root := Node3D.new()
@@ -58,7 +58,8 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 		var a: Vector2 = corners[edge]
 		var b: Vector2 = corners[(edge + 1) % 4]
 		var out := (b - a).normalized().orthogonal()
-		var count := ceili((b - a).length() / 4.0)
+		var relief := world != null and world.has_relief()
+		var count := ceili((b - a).length() / (1.0 if relief else 4.0))
 		var prev := PackedVector3Array()
 		for i in range(count + 1):
 			var p := a.lerp(b, float(i) / count)
@@ -78,16 +79,27 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color) -> void
 					terrain_height = (2.8 + 4.0 * pow(absf(sin(i * 0.51 + edge)), 2.0)) if cliff else (1.0 + 1.8 * pow(absf(sin(i * 0.73 + edge)), 2.0))
 				var base := -4.0 if family == "dark" else -0.8
 				var y := rim if ring == 0 else base + rnd.randf_range(-0.55, terrain_height) * (1.0 if ring == 1 else 1.4)
+				if relief:
+					var height := world.height_at(p.x, p.y)
+					var wave := sin(q.x * 0.22 + q.y * 0.16) * 0.65 + cos(q.x * 0.11 - q.y * 0.18) * 0.8
+					if ring == 0:
+						y = height - 0.035
+					elif cliff:
+						y = height * (0.76 if ring == 1 else 0.32) + wave - (2.6 if ring == 1 else 5.2)
+					else:
+						y = height * (0.72 if ring == 1 else 0.42) + wave * 0.42 - 0.4
 				band.append(Vector3(q.x, y, q.y))
 			if i > 0:
 				for ring in 2:
-					var hue := land.darkened(rnd.randf_range(0.0, 0.16) + 0.12 * ring).srgb_to_linear()
+					var variation := (sin(p.x * 0.26 + p.y * 0.15) + 1.0) * 0.045 if relief else rnd.randf_range(0.0, 0.16)
+					var hue := land.darkened(variation + 0.12 * ring).srgb_to_linear()
 					ground.set_color(hue)
-					# obě strany: generate_normals() pak dá viditelné straně normálu vzhůru (toon stínování)
-					for vertex in [prev[ring], band[ring], band[ring + 1], prev[ring], band[ring + 1], prev[ring + 1],
-							prev[ring], band[ring + 1], band[ring], prev[ring], prev[ring + 1], band[ring + 1]]:
+					for vertex in [prev[ring], band[ring + 1], band[ring], prev[ring], prev[ring + 1], band[ring + 1]]:
 						ground.add_vertex(vertex)
-				if i < count and (Settings.graphics_quality != Settings.Graphics.PERFORMANCE or i % 2 == 0):
+					if not relief:
+						for vertex in [prev[ring], band[ring], band[ring + 1], prev[ring], band[ring + 1], prev[ring + 1]]:
+							ground.add_vertex(vertex)
+				if i < count and (not relief or i % 4 == 0) and (Settings.graphics_quality != Settings.Graphics.PERFORMANCE or i % (8 if relief else 2) == 0):
 					var scale := distant_scale * rnd.randf_range(0.72, 1.35)
 					var origin := band[1].lerp(band[2], rnd.randf_range(0.05, 0.78))
 					transforms.append(Transform3D(Basis(Vector3.UP, rnd.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale), origin))
