@@ -360,10 +360,14 @@ func _build_heights() -> void:
 			var p := Vector2(float(x) / map_size.x, float(z) / map_size.y)
 			var relief := _profile_height(p)
 			var i := z * stride + x
-			if _map_name == "forest":
-				_heights[i] = relief * smoothstep(0.0, maxf(5.0, relief * 5.0), float(water_distance[i]))
+			if _map_name == "mountains":
+				# Úzký zaoblený přechod zachová výšku hřebene i tam, kde je pod ním voda.
+				var shore_limit := water_distance[i] * 0.38
+				var blend := maxf(0.6 - absf(relief - shore_limit), 0.0) / 0.6
+				_heights[i] = maxf(0.0, minf(relief, shore_limit) - 0.15 * blend * blend)
 			else:
-				_heights[i] = minf(relief, water_distance[i] * 0.38)
+				var shore_width := maxf(5.0, relief * 5.0)
+				_heights[i] = relief * smoothstep(0.0, shore_width, float(water_distance[i]))
 
 
 func _profile_height(p: Vector2) -> float:
@@ -377,7 +381,7 @@ func _profile_height(p: Vector2) -> float:
 			return 3.8 * _hill(p, Vector2(0.30, 0.16), Vector2(0.26, 0.31)) + \
 				3.5 * _hill(p, Vector2(0.72, 0.78), Vector2(0.36, 0.35)) + 0.32 * pow(sin(p.x * 12.0 + p.y * 8.0), 2)
 		"swamp":
-			return 0.55 + 1.15 * pow(sin(p.x * 16.0 - p.y * 13.0), 2) * pow(cos(p.y * 12.0), 2)
+			return 0.45 + 0.95 * pow(sin(p.x * 12.0 - p.y * 9.0), 2) * pow(cos(p.y * 9.0), 2)
 	return 0.0
 
 

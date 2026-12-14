@@ -1,5 +1,7 @@
 # CurrentState
 
+Plynulejší břehy a okraje ve výškovém terénu, za hranicemi boss arén je vidět navazující krajina regionu (D-211).
+
 Půl bochníku a další úkoly se zlatým polem otevřou editor přímo na úpravě. Výška editace se řídí velikostí písma (D-208). Les za vesnickým portálem má světlejší a širší cesty, volnější okraje a plynulejší svahy (D-209). Mířená střela v první osobě vyletí po paprsku zaměřovače. Projektily kontrolují i úsek mezi fyzikálními kroky (D-210).
 
 V hlavní nabídce Uložené hry lze přejmenovat a po potvrzení smazat ruční i automatické pozice (D-206). Zaměřovač v první osobě odpovídá středu pohledu při míření nahoru i dolů (D-207).

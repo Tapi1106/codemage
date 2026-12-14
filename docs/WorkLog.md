@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-14 · Terén a hranice map
+
+- D-211: uhlazené břehy v Horách, nižší a oblejší ostrůvky v Bažině, návaznost venkovních hranic a krajina za devíti boss arénami. Obrazová prohlídka pokryla 17 regionů, prolog a 9 boss arén.
+
 ## Půl bochníku, lesní cesty a zásahy
 
 - D-208: větší plocha k psaní podle výšky řádku, výběr prvního zlatého pole a tlačítko pro návrat k němu.

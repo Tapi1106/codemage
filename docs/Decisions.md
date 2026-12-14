@@ -1284,3 +1284,7 @@ Generátor rozšiřuje stávající lesní pěšiny a uvolňuje porost v těsné
 ## D-210 – Paprsek zaměřovače jako dráha mířené střely
 
 Střela ve směru pohledu v první osobě začíná přímo na paprsku kamery a pokračuje podle jeho směru. Tím se odstraňuje rozdíl mezi výškou seslání a zaměřovačem u blízkých hran terénu. Naprogramované směry mají původní výchozí bod. Hráčovy projektily kontrolují průsečík na projetém úseku a současně zachovávají kontrolu překryvu. Nepřátelské kapsle používají výšku odvozenou od velikosti postavy.
+
+## D-211 – Přechody břehů a krajina za arénami
+
+Hora zachovává výškový profil hřebene a zaobluje spoj mezi břehem a svahem v úzkém výškovém pásu. Bažina používá plynulejší profil ostrůvků a přechod k vodě stejně jako Les. Vzdálená krajina navazuje těsněji na hranu venkovních map. Boss arény přebírají okolí z odpovídajícího regionu, bez dalších kolizí a změny bojové plochy.

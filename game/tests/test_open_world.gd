@@ -151,6 +151,16 @@ func test_dark_regions_get_an_edge_backdrop_too() -> void:
 	assert_eq(stage.get_child_count(), 3, "D-181: i temné regiony mají kraj (krystaly)")
 
 
+func test_every_boss_arena_has_a_noncolliding_surrounding_landscape() -> void:
+	var stage := Node3D.new()
+	add_child_autofree(stage)
+	var backdrop = preload("res://scripts/world/region_backdrop.gd")
+	for region in range(1, 10):
+		backdrop.add(stage, Vector2i(21, 16), "boss_r%d" % region, Color("#48404e"))
+	assert_eq(stage.get_child_count(), 9)
+	assert_eq(stage.find_children("*", "CollisionObject3D", true, false).size(), 0)
+
+
 func test_village_wilderness_has_only_weak_enemies() -> void:
 	var map := GridWorld.new()
 	map.load_text(FileAccess.get_file_as_string("res://data/maps/village.txt"))

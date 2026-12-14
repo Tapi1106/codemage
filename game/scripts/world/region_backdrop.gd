@@ -7,12 +7,19 @@ const WET := ["swamp"]
 const CIVIC := ["city", "headers_city", "warehouses", "court", "tool_workshop", "academy"]
 ## D-181: temné regiony – kraj mapy se propadá do tmy s krystaly.
 const DARK := ["abyss", "core", "council_hall"]
+const ARENA_SURROUNDINGS := {
+	"boss_r1": "village", "boss_r2": "forest", "boss_r3": "mountains",
+	"boss_r4": "city", "boss_r5": "swamp", "boss_r6": "abyss",
+	"boss_r7": "citadel", "boss_r8": "tower", "boss_r9": "core",
+}
 ## D-181: blízký pás (0–7 m) – drobné objekty hned za hranicí, aby za okrajem nebyla prázdná plocha.
 const NEAR_PROPS := {"forest": "bush", "rock": "rock", "wet": "bush", "civic": "bush", "dark": "crystal_1"}
 
 
 static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: GridWorld = null) -> void:
-	if map not in FOREST + ROCK + WET + CIVIC + DARK:
+	var arena := ARENA_SURROUNDINGS.has(map)
+	var surroundings: String = ARENA_SURROUNDINGS.get(map, map)
+	if surroundings not in FOREST + ROCK + WET + CIVIC + DARK:
 		return
 	var root := Node3D.new()
 	root.name = "DistantLandscape"
@@ -24,23 +31,23 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 	var distant_scale := 1.8
 	var terrain_height := 2.4
 	var family := "civic"
-	if map in FOREST:
+	if surroundings in FOREST:
 		model = "conifer_0"
 		distant_scale = 2.65
 		family = "forest"
-	elif map in ROCK:
+	elif surroundings in ROCK:
 		land = Color("#a39ca2").lerp(fog, 0.08)   # D-194: světlejší kámen – v tmavé mlze působil jako díra
 		model = "rock_big"
 		distant_scale = 5.2
 		terrain_height = 5.0
 		family = "rock"
-	elif map in WET:
+	elif surroundings in WET:
 		land = Color("#3f5f45").lerp(fog, 0.2)
 		model = "autumn_tree_0"
 		distant_scale = 1.65
 		terrain_height = 0.55
 		family = "wet"
-	elif map in DARK:
+	elif surroundings in DARK:
 		land = Color("#1c1a2c").lerp(fog, 0.3)
 		model = "crystal_0"
 		distant_scale = 3.2
@@ -73,21 +80,23 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 				q += (b - a).normalized() * (float(i) / count * 2.0 - 1.0) * spread
 				# D-181: první pás navazuje skoro v úrovni hrací plochy (dřív propad 1,6 m = „prázdno“),
 				# temné regiony se naopak propadají do hlubiny.
-				var rim := -2.6 if family == "dark" else -0.25
+				var rim := -2.6 if family == "dark" and not arena else -0.035
 				if ring == 1 and family == "rock":
 					# D-195: vysoké útesy jen v horách; Citadela, Věž a Kovárna mají nižší kamenný val (ne šedou stěnu)
 					terrain_height = (2.8 + 4.0 * pow(absf(sin(i * 0.51 + edge)), 2.0)) if cliff else (1.0 + 1.8 * pow(absf(sin(i * 0.73 + edge)), 2.0))
 				var base := -4.0 if family == "dark" else -0.8
 				var y := rim if ring == 0 else base + rnd.randf_range(-0.55, terrain_height) * (1.0 if ring == 1 else 1.4)
+				var wave := sin(q.x * 0.22 + q.y * 0.16) * 0.65 + cos(q.x * 0.11 - q.y * 0.18) * 0.8
 				if relief:
 					var height := world.height_at(p.x, p.y)
-					var wave := sin(q.x * 0.22 + q.y * 0.16) * 0.65 + cos(q.x * 0.11 - q.y * 0.18) * 0.8
 					if ring == 0:
 						y = height - 0.035
 					elif cliff:
 						y = height * (0.76 if ring == 1 else 0.32) + wave - (2.6 if ring == 1 else 5.2)
 					else:
 						y = height * (0.72 if ring == 1 else 0.42) + wave * 0.42 - 0.4
+				elif ring > 0 and family in ["forest", "wet", "civic"]:
+					y = -0.3 + wave * (0.45 if ring == 1 else 0.75)
 				band.append(Vector3(q.x, y, q.y))
 			if i > 0:
 				for ring in 2:
