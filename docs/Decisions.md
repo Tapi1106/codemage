@@ -1288,3 +1288,7 @@ Střela ve směru pohledu v první osobě začíná přímo na paprsku kamery a 
 ## D-211 – Přechody břehů a krajina za arénami
 
 Hora zachovává výškový profil hřebene a zaobluje spoj mezi břehem a svahem v úzkém výškovém pásu. Bažina používá plynulejší profil ostrůvků a přechod k vodě stejně jako Les. Vzdálená krajina navazuje těsněji na hranu venkovních map. Boss arény přebírají okolí z odpovídajícího regionu, bez dalších kolizí a změny bojové plochy.
+
+## D-212 – Nízká návrší v přírodních plochách regionů
+
+Původně rovné regiony používají deterministický výškový profil s maximem 1,15 m. Cesty, dlažba, voda, vstupy a okraj mapy mají nulovou výšku. Vliv návrší narůstá plynule do vzdálenosti pěti dlaždic od rovných ploch. Vykreslení a kolize používají shodné vrcholy. Chráněné plochy zahrnují podklad půdorysů staveb. Profil je určený mapám kampaně včetně obou velikostí vesnice.

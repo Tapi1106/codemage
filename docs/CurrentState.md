@@ -1,5 +1,7 @@
 # CurrentState
 
+Dříve rovné regiony mají v otevřených přírodních plochách nízká návrší do výšky přibližně jednoho metru. Cesty, dlažba, základy staveb a portály mají rovný podklad (D-212).
+
 Plynulejší břehy a okraje ve výškovém terénu, za hranicemi boss arén je vidět navazující krajina regionu (D-211).
 
 Půl bochníku a další úkoly se zlatým polem otevřou editor přímo na úpravě. Výška editace se řídí velikostí písma (D-208). Les za vesnickým portálem má světlejší a širší cesty, volnější okraje a plynulejší svahy (D-209). Mířená střela v první osobě vyletí po paprsku zaměřovače. Projektily kontrolují i úsek mezi fyzikálními kroky (D-210).

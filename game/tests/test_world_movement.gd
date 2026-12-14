@@ -117,6 +117,33 @@ func test_camera_follows_player() -> void:
 
 
 
+func test_low_regional_relief_keeps_roads_level_and_matches_collision() -> void:
+	var city := preload("res://scenes/main/city.tscn").instantiate()
+	add_child_autofree(city)
+	await wait_physics_frames(3)
+	var grid: GridWorld = city.world
+	var ridge := Vector3.ZERO
+	var road := Vector3.INF
+	for z in grid.map_size.y:
+		for x in grid.map_size.x:
+			if not grid.is_walkable(Vector2i(x, z)):
+				continue
+			var point := grid.grounded(Vector3(x + 0.5, 0.0, z + 0.5))
+			if point.y > ridge.y:
+				ridge = point
+			if grid.cell_char(x, z) == "=":
+				road = point
+	assert_gt(ridge.y, 0.4)
+	assert_lte(ridge.y, 1.15)
+	assert_ne(road, Vector3.INF)
+	assert_almost_eq(road.y, 0.0, 0.001)
+	var ray := PhysicsRayQueryParameters3D.create(ridge + Vector3.UP, ridge - Vector3.UP, 1)
+	var hit := grid.get_world_3d().direct_space_state.intersect_ray(ray)
+	assert_false(hit.is_empty())
+	if not hit.is_empty():
+		assert_almost_eq(hit.position.y, ridge.y, 0.01)
+
+
 func test_mountain_relief_keeps_ground_and_bridge_collision() -> void:
 	var mountains := preload("res://scenes/main/mountains.tscn").instantiate()
 	add_child_autofree(mountains)

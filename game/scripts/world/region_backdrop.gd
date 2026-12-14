@@ -65,7 +65,7 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 		var a: Vector2 = corners[edge]
 		var b: Vector2 = corners[(edge + 1) % 4]
 		var out := (b - a).normalized().orthogonal()
-		var relief := world != null and world.has_relief()
+		var relief := world != null and world.has_high_relief()
 		var count := ceili((b - a).length() / (1.0 if relief else 4.0))
 		var prev := PackedVector3Array()
 		for i in range(count + 1):

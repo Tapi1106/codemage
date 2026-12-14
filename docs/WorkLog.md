@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-14 · Nízké kopce v rovných regionech
+
+- D-212: zvlnění volného terénu s rovným podkladem u cest, staveb a portálů. Výšku kolize ověřuje test v Městě Funkcí.
+
 ## 2026-12-14 · Terén a hranice map
 
 - D-211: uhlazené břehy v Horách, nižší a oblejší ostrůvky v Bažině, návaznost venkovních hranic a krajina za devíti boss arénami. Obrazová prohlídka pokryla 17 regionů, prolog a 9 boss arén.

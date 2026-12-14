@@ -24,6 +24,10 @@ const GROUND := {
 	"c": ["cobble", "#7c7468"], "s": ["plaza", "#7f7a92"], "_": ["sand", "#c9aa78"], "p": ["planks", "#8a6f57"],
 	"~": ["water", "#2f6fae"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
 }
+const HIGH_RELIEF := ["mountains", "forest", "swamp"]
+const LOW_RELIEF := ["village_core", "village", "city", "abyss", "citadel", "tower", "core",
+	"compiler_gate", "headers_city", "warehouses", "memory_forge", "court", "tool_workshop",
+	"academy", "council_hall"]
 var ground_tint := Color.WHITE
 var hide_gate_model := false
 ## D-181: barva světla kompilačního obelisku podle regionu (každý region má „svůj“ obelisk)
@@ -191,11 +195,11 @@ func _build_boundaries() -> void:
 					var span := float(i - start) + 0.1
 					var pos := Vector3(midpoint, 1.2, border) if horizontal else Vector3(border, 1.2, midpoint)
 					var size := Vector3(span, 3.0, 0.1) if horizontal else Vector3(0.1, 3.0, span)
-					if has_relief():
+					if has_high_relief():
 						pos.y = 11.0
 						size.y = 28.0
 					_add_box_collider(pos, size)
-					if has_relief():
+					if has_high_relief():
 						_relief_cliff(cliff, start, i, border, horizontal, Vector3(side.x, 0, side.y))
 						has_edge = true
 						start = -1
@@ -292,6 +296,10 @@ func has_relief() -> bool:
 	return not _heights.is_empty()
 
 
+func has_high_relief() -> bool:
+	return _map_name in HIGH_RELIEF
+
+
 func _height_vertex(x: int, z: int) -> float:
 	return _heights[z * (map_size.x + 1) + x] if has_relief() else 0.0
 
@@ -329,32 +337,54 @@ static func terrain_of(node: Node) -> GridWorld:
 
 func _build_heights() -> void:
 	_heights.clear()
-	if _map_name not in ["mountains", "forest", "swamp"] or map_size.x < 1 or map_size.y < 1:
+	var low_relief := _map_name in LOW_RELIEF
+	if (not low_relief and not has_high_relief()) or map_size.x < 1 or map_size.y < 1:
 		return
 	var stride := map_size.x + 1
 	var count := stride * (map_size.y + 1)
-	var water_distance := PackedInt32Array()
-	water_distance.resize(count)
-	water_distance.fill(count)
-	var shore := PackedInt32Array()
+	var flat_distance := PackedInt32Array()
+	flat_distance.resize(count)
+	flat_distance.fill(count)
+	var frontier := PackedInt32Array()
 	for z in map_size.y:
 		for x in map_size.x:
-			if cell_char(x, z) not in ["~", "B"]:
+			var flat := cell_char(x, z) in ["~", "B"]
+			if low_relief:
+				flat = flat or ground_char(x, z) in [" ", "=", "c", "s", "p", "~"] or _is_region_exit(Vector2i(x, z))
+				flat = flat or x == 0 or z == 0 or x == map_size.x - 1 or z == map_size.y - 1
+			if not flat:
 				continue
 			for i in [z * stride + x, z * stride + x + 1, (z + 1) * stride + x, (z + 1) * stride + x + 1]:
-				if water_distance[i] > 0:
-					water_distance[i] = 0
-					shore.append(i)
+				if flat_distance[i] > 0:
+					flat_distance[i] = 0
+					frontier.append(i)
 	var head := 0
-	while head < shore.size():
-		var i := shore[head]
+	while head < frontier.size():
+		var i := frontier[head]
 		head += 1
 		var x := i % stride
 		for neighbor in [i - 1 if x > 0 else -1, i + 1 if x < map_size.x else -1, i - stride, i + stride]:
-			if neighbor >= 0 and neighbor < count and water_distance[neighbor] == count:
-				water_distance[neighbor] = water_distance[i] + 1
-				shore.append(neighbor)
+			if neighbor >= 0 and neighbor < count and flat_distance[neighbor] == count:
+				flat_distance[neighbor] = flat_distance[i] + 1
+				frontier.append(neighbor)
 	_heights.resize(count)
+	if low_relief:
+		var noise := FastNoiseLite.new()
+		noise.seed = int(_map_name.hash())
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		noise.fractal_type = FastNoiseLite.FRACTAL_NONE
+		noise.frequency = 0.075
+		var raised := false
+		for z in range(map_size.y + 1):
+			for x in range(stride):
+				var i := z * stride + x
+				var clearing := smoothstep(0.0, 5.0, float(flat_distance[i]))
+				var hill := smoothstep(-0.2, 0.7, noise.get_noise_2d(x, z))
+				_heights[i] = 1.15 * hill * clearing
+				raised = raised or _heights[i] > 0.001
+		if not raised:
+			_heights.clear()
+		return
 	for z in range(map_size.y + 1):
 		for x in range(stride):
 			var p := Vector2(float(x) / map_size.x, float(z) / map_size.y)
@@ -362,12 +392,12 @@ func _build_heights() -> void:
 			var i := z * stride + x
 			if _map_name == "mountains":
 				# Úzký zaoblený přechod zachová výšku hřebene i tam, kde je pod ním voda.
-				var shore_limit := water_distance[i] * 0.38
+				var shore_limit := flat_distance[i] * 0.38
 				var blend := maxf(0.6 - absf(relief - shore_limit), 0.0) / 0.6
 				_heights[i] = maxf(0.0, minf(relief, shore_limit) - 0.15 * blend * blend)
 			else:
 				var shore_width := maxf(5.0, relief * 5.0)
-				_heights[i] = relief * smoothstep(0.0, shore_width, float(water_distance[i]))
+				_heights[i] = relief * smoothstep(0.0, shore_width, float(flat_distance[i]))
 
 
 func _profile_height(p: Vector2) -> float:
