@@ -140,7 +140,7 @@ func _on_open() -> void:
 		var row: Dictionary = _slots[slot]
 		row.status.text = GameState.save_status_from_info(info)
 		row.load_button.disabled = not info.exists or info.damaged
-		row.heading.text = row.title if slot <= 0 or info.save_name.is_empty() else row.title + " · " + info.save_name
+		row.heading.text = row.title if info.save_name.is_empty() else row.title + " · " + info.save_name
 		if info.exists and not info.damaged:
 			row.heading.text += " · " + GameState.coding_language_label(info.coding_language)
 

@@ -393,7 +393,7 @@ func facing_vector() -> Vector3:
 func spell_aim_direction(reach: float) -> Vector3:
 	if not is_instance_valid(camera):
 		return facing_vector()
-	var point := get_viewport().get_visible_rect().get_center()
+	var point := camera.aim_screen_position()
 	if not camera.first_person:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not Input.is_physical_key_pressed(KEY_CTRL):
 			return terrain_spell_direction(facing_vector())
@@ -403,9 +403,10 @@ func spell_aim_direction(reach: float) -> Vector3:
 	var query := PhysicsRayQueryParameters3D.create(start, start + ray * (reach + start.distance_to(global_position)), 1 | 4, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var muzzle := global_position + Vector3.UP * 0.5
-	if hit.is_empty():
-		return ray if camera.first_person else terrain_spell_direction(facing_vector())
-	var direction: Vector3 = hit.position - muzzle
+	if hit.is_empty() and not camera.first_person:
+		return terrain_spell_direction(facing_vector())
+	var target: Vector3 = start + ray * reach if hit.is_empty() else hit.position
+	var direction := target - muzzle
 	if not camera.first_person:
 		direction.y = 0.0
 		return terrain_spell_direction(direction if direction.length_squared() > 0.001 else facing_vector())

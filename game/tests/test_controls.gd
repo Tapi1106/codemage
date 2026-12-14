@@ -19,7 +19,17 @@ func test_first_person_uses_eye_height_and_can_aim_spells_up() -> void:
 	camera._process(0.0)
 	assert_gt((-camera.global_basis.z).y, 0.1)
 	assert_eq(game.player.facing_vector().y, 0.0)
-	assert_gt(game.player.spell_aim_direction(12.0).y, 0.1)
+	var crosshair := camera.aim_screen_position()
+	var muzzle: Vector3 = game.player.global_position + Vector3.UP * 0.5
+	var uphill_aim: Vector3 = game.player.spell_aim_direction(12.0)
+	assert_gt(uphill_aim.y, 0.1)
+	var uphill_target := camera.project_ray_origin(crosshair) + camera.project_ray_normal(crosshair) * 12.0
+	assert_almost_eq(uphill_aim, muzzle.direction_to(uphill_target), Vector3.ONE * 0.001)
+	camera.look_with_mouse(0.0, 360.0)
+	camera._process(0.0)
+	assert_lt(camera.project_ray_normal(crosshair).y, -0.1)
+	assert_lt(game.player.spell_aim_direction(12.0).y, -0.1)
+	assert_eq(camera.aim_screen_position(), crosshair)
 	game.pause_menu.open()
 	assert_false(game._first_person_hands.visible)
 	game.pause_menu.close()
@@ -433,6 +443,49 @@ func test_main_menu_hides_saves_under_saved_games_button() -> void:
 		assert_eq(row.find_child("Load", true, false).disabled, not info.exists or info.damaged)
 	menu.saves_button.pressed.emit()
 	assert_false(menu.saves_panel.visible)
+
+
+func test_saved_games_can_rename_and_confirm_deletion() -> void:
+	var slot := 2
+	var path := GameState.save_path(slot)
+	var existed := GameState.has_save(slot)
+	var backup := FileAccess.get_file_as_bytes(path) if existed else PackedByteArray()
+	assert_true(GameState.save_game(slot, "Před bojem"))
+	var before: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var original_modified := FileAccess.get_modified_time(path)
+	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	menu.toggle_saves()
+	var card: Control = menu.saves_panel.get_node("Slot2")
+	card.find_child("Rename", true, false).pressed.emit()
+	var rename: ConfirmationDialog = menu.get_node("RenameSaveDialog")
+	var field: LineEdit = rename.get_node("SaveName")
+	assert_eq(field.text, "Před bojem")
+	field.text = "Po boji"
+	field.text_submitted.emit(field.text)
+	await wait_process_frames(1)
+	var after: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	assert_eq(after.erase("original_modified"), true)
+	before.save_name = "Po boji"
+	assert_eq(after, before)
+	assert_eq(GameState.save_slot_info(slot).modified, original_modified)
+	card = menu.saves_panel.get_node("Slot2")
+	card.find_child("Delete", true, false).pressed.emit()
+	var deletion: ConfirmationDialog = menu.get_node("DeleteSaveDialog")
+	assert_string_contains(deletion.dialog_text, "Po boji")
+	deletion.get_cancel_button().pressed.emit()
+	await wait_process_frames(1)
+	assert_true(GameState.has_save(slot))
+	card.find_child("Delete", true, false).pressed.emit()
+	deletion = menu.get_node("DeleteSaveDialog")
+	deletion.get_ok_button().pressed.emit()
+	assert_false(GameState.has_save(slot))
+	assert_true(menu.saves_panel.get_node("Slot2").find_child("Load", true, false).disabled)
+	await wait_process_frames(2)
+	if existed:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		file.store_buffer(backup)
+		file.close()
 
 
 func test_save_file_info_reads_date_time_region_and_level() -> void:

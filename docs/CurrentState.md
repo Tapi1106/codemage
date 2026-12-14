@@ -1,5 +1,7 @@
 # CurrentState
 
+V hlavní nabídce Uložené hry lze přejmenovat a po potvrzení smazat ruční i automatické pozice (D-206). Zaměřovač v první osobě odpovídá středu pohledu při míření nahoru i dolů (D-207).
+
 Horská karavana vyhodnocuje dosažení cesty s tolerancí pro přepočet souřadnic na svahu (D-205).
 
 ## Míření ve třetí osobě na svahu (D-204)

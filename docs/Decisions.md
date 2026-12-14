@@ -1264,3 +1264,11 @@ Ve třetí osobě dodává pohled, kurzor nebo naprogramovaný Vec2 vodorovný s
 ## D-205 – Dosažení cíle horské karavany
 
 Přepočet pozice kupce mezi lokálními a globálními souřadnicemi při dorovnání výšky může změnit poslední desetinná místa. Dosažení konce přesunu používá přibližnou rovnost.
+
+## D-206 – Správa pozic v hlavním menu
+
+Přejmenování upraví nepovinný název pomocí stejného zápisu jako u ukládání a zachová datum i pořadí pozice. Prázdný název vrací výchozí popisek. Automatická uložení zachovávají název i při dalším zápisu. Smazání vyžaduje potvrzení, jde i u poškozené pozice. Nabídka Pokračovat znovu vybere nejnovější platný autosave.
+
+## D-207 – Středový zaměřovač v první osobě
+
+Tečka i paprsek kamery používají střed obrazu. Střela ve směru pohledu míří z místa seslání do průsečíku s cílem nebo do bodu na paprsku ve vzdálenosti dosahu. Výslovný Vec2 dál řídí kouzla, která mají naprogramovaný jiný směr.

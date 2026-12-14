@@ -76,6 +76,10 @@ func set_first_person(enabled: bool) -> void:
 	snap_to_target()
 
 
+func aim_screen_position() -> Vector2:
+	return get_viewport().get_visible_rect().get_center()
+
+
 func billboard_y_scale() -> float:
 	return 1.0 / cos(deg_to_rad(pitch_degrees))
 

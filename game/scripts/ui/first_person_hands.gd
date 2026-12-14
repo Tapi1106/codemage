@@ -100,14 +100,11 @@ func _draw() -> void:
 		var intensity := (charge * 0.65 if release < 0.0 else 1.0 - release / 0.22) * Settings.spell_flashes
 		_draw_sparks(grip, unit, angle, intensity)
 	draw_set_transform(Vector2.ZERO)
-	# Značka ukazuje směr střely ve stávající vodorovné bojové rovině.
-	var camera := player.camera
-	var aim := player.global_position + Vector3.UP * 0.5 + player.facing_vector() * 8.0
-	if not camera.is_position_behind(aim):
-		var point := camera.unproject_position(aim).round()
-		if Rect2(Vector2(12, 12), size - Vector2(24, 24)).has_point(point):
-			draw_rect(Rect2(point - Vector2.ONE * 3, Vector2.ONE * 6), INK)
-			draw_rect(Rect2(point - Vector2.ONE * 2, Vector2.ONE * 4), Color("#fff1c5"))
+	# Střed obrazu odpovídá paprsku, kterým hráč míří i nahoru a dolů.
+	var point := player.camera.aim_screen_position().round()
+	draw_rect(Rect2(point - Vector2.ONE * 3, Vector2.ONE * 6), INK)
+	draw_rect(Rect2(point - Vector2.ONE * 2, Vector2.ONE * 4), Color("#fff1c5"))
+
 
 
 func _draw_arm(grip: Vector2, unit: float, side: float, holds_wand: bool, angle := 0.0) -> void:

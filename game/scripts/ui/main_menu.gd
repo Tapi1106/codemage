@@ -4,9 +4,10 @@ extends Control
 var _settings: SettingsPanel
 var saves_panel: VBoxContainer   ## D-174: Uložené hry
 var saves_button: Button
+var _continue_button: Button
 var _menu_scroll: ScrollContainer
 var _menu_row: BoxContainer
-var _refit: Callable
+var _menu_panel: PanelContainer
 
 
 func _ready() -> void:
@@ -44,6 +45,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", UiTheme.frame_style())
 	add_child(panel)
 	panel.name = "MenuPanel"
+	_menu_panel = panel
 	var scroll := ScrollContainer.new()
 	_menu_scroll = scroll
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -79,10 +81,9 @@ func _ready() -> void:
 	_button(col, "Nová hra" if Loc.language == "cs" else "New game",
 		func(): Tutorial.start_new_game(_new_game_language))
 	_button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
-	var recent := GameState.latest_autosave_slot()
-	var cont := _button(col, "Pokračovat" if Loc.language == "cs" else "Continue", _load_slot.bind(recent))
-	var recent_info := GameState.save_slot_info(recent)
-	cont.disabled = not recent_info.exists or recent_info.damaged
+	_continue_button = _button(col, "Pokračovat" if Loc.language == "cs" else "Continue",
+		func(): _load_slot(GameState.latest_autosave_slot()))
+	_refresh_continue()
 	saves_button = _button(col, "Uložené hry" if Loc.language == "cs" else "Saved games", toggle_saves)
 	saves_button.toggle_mode = true
 	_button(col, Loc.t("ui.settings"), func():
@@ -91,7 +92,7 @@ func _ready() -> void:
 		saves_panel.visible = false
 		saves_button.set_pressed_no_signal(false)
 		_settings.visible = not _settings.visible
-		_refit.call_deferred()
+		_fit_panel.call_deferred()
 		if _settings.visible:
 			_scroll_to_details(_settings)
 	)
@@ -110,28 +111,29 @@ func _ready() -> void:
 	saves_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	saves_panel.add_theme_constant_override("separation", 12)
 	row.add_child(saves_panel)
-	var fit_panel := func():
-		var viewport_size := get_viewport_rect().size
-		var compact := viewport_size.x < 850.0 or viewport_size.aspect() < 1.25
-		row.vertical = compact
-		# D-194: bez otevřených podrobností je panel úzký vlevo, ať je vidět pozadí (dřív půlka prázdného okna)
-		var details := _settings.visible or saves_panel.visible or (is_instance_valid(_skip) and _skip.visible)
-		var design_size := Vector2(640, 630) if compact else (Vector2(1120, 680) if details else Vector2(500, 560))
-		var usable_size := (viewport_size - Vector2(36, 36)).max(Vector2.ONE)
-		var factor := minf(usable_size.x / design_size.x, usable_size.y / design_size.y)
-		if not compact and not details:
-			factor = minf(factor, minf(usable_size.x / 1120.0, usable_size.y / 680.0))
-		panel.pivot_offset = design_size / 2.0
-		panel.scale = Vector2.ONE * factor
-		Hud.place(panel, Control.PRESET_CENTER, -design_size / 2.0, design_size)
-		if not compact and not details:
-			var left := viewport_size.x * 0.07 + design_size.x * (factor - 1.0) / 2.0
-			panel.position.x = left
-	resized.connect(fit_panel)
-	row.minimum_size_changed.connect(fit_panel, CONNECT_DEFERRED)
-	_refit = fit_panel
-	fit_panel.call()
+	resized.connect(_fit_panel)
+	row.minimum_size_changed.connect(_fit_panel, CONNECT_DEFERRED)
+	_fit_panel()
 	Audio.play_music("village")
+
+
+func _fit_panel() -> void:
+	var viewport_size := get_viewport_rect().size
+	var compact := viewport_size.x < 850.0 or viewport_size.aspect() < 1.25
+	_menu_row.vertical = compact
+	# D-194: bez otevřených podrobností je panel úzký vlevo, ať je vidět pozadí (dřív půlka prázdného okna)
+	var details := _settings.visible or saves_panel.visible or (is_instance_valid(_skip) and _skip.visible)
+	var design_size := Vector2(640, 630) if compact else (Vector2(1120, 680) if details else Vector2(500, 560))
+	var usable_size := (viewport_size - Vector2(36, 36)).max(Vector2.ONE)
+	var factor := minf(usable_size.x / design_size.x, usable_size.y / design_size.y)
+	if not compact and not details:
+		factor = minf(factor, minf(usable_size.x / 1120.0, usable_size.y / 680.0))
+	_menu_panel.pivot_offset = design_size / 2.0
+	_menu_panel.scale = Vector2.ONE * factor
+	Hud.place(_menu_panel, Control.PRESET_CENTER, -design_size / 2.0, design_size)
+	if not compact and not details:
+		var left := viewport_size.x * 0.07 + design_size.x * (factor - 1.0) / 2.0
+		_menu_panel.position.x = left
 
 
 ## D-174: Uložené hry – automatické uložení a 3 sloty, každý s datem a časem uložení, regionem a úrovní.
@@ -142,7 +144,7 @@ func toggle_saves() -> void:
 		_skip.hide()
 	saves_panel.visible = open_it
 	saves_button.set_pressed_no_signal(open_it)
-	_refit.call_deferred()
+	_fit_panel.call_deferred()
 	if open_it:
 		_build_saves()
 		_scroll_to_details(saves_panel)
@@ -182,7 +184,7 @@ func _save_row(slot: int) -> Control:
 	h.add_child(left)
 	var slot_label := Label.new()
 	slot_label.text = ("Automatické uložení" if cs else "Autosave") if slot <= 0 else ("Slot %d" % slot)
-	if slot > 0 and not info.save_name.is_empty():
+	if not info.save_name.is_empty():
 		slot_label.text += " · " + info.save_name
 	if info.exists and not info.damaged:
 		slot_label.text += " · " + GameState.coding_language_label(info.coding_language)
@@ -213,22 +215,90 @@ func _save_row(slot: int) -> Control:
 		l.add_theme_font_size_override("font_size", 21 if part[0] == "Date" else 20)
 		l.add_theme_color_override("font_color", UiTheme.ACCENT if part[0] == "Date" else UiTheme.TEXT)
 		when.add_child(l)
+	var actions := VBoxContainer.new()
+	actions.custom_minimum_size.x = 120
+	actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(actions)
 	var load_button := Button.new()
 	load_button.name = "Load"
 	load_button.text = Loc.t("ui.load")
 	load_button.disabled = not info.exists or info.damaged
-	load_button.custom_minimum_size = Vector2(120, 0)
-	load_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	load_button.pressed.connect(_load_slot.bind(slot))
-	h.add_child(load_button)
+	actions.add_child(load_button)
+	if info.exists:
+		var rename := _button(actions, "Přejmenovat" if cs else "Rename", _rename_save.bind(slot, info.save_name))
+		rename.name = "Rename"
+		rename.disabled = info.damaged
+		var delete := _button(actions, "Smazat" if cs else "Delete", _confirm_delete_save.bind(slot, slot_label.text))
+		delete.name = "Delete"
 	return card
+
+
+func _refresh_continue() -> void:
+	var info := GameState.save_slot_info(GameState.latest_autosave_slot())
+	_continue_button.disabled = not info.exists or info.damaged
+
+
+func _rename_save(slot: int, current_name: String) -> void:
+	var cs := Loc.language == "cs"
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "RenameSaveDialog"
+	dialog.title = "Přejmenovat pozici" if cs else "Rename save"
+	dialog.ok_button_text = Loc.t("ui.save")
+	dialog.cancel_button_text = "Zrušit" if cs else "Cancel"
+	var field := LineEdit.new()
+	field.name = "SaveName"
+	field.max_length = GameState.SAVE_NAME_LENGTH
+	field.placeholder_text = Loc.t("ui.save_name")
+	field.text = current_name
+	dialog.add_child(field)
+	dialog.confirmed.connect(func():
+		if GameState.rename_save(slot, field.text):
+			_build_saves()
+			_refresh_continue()
+		else:
+			_save_notice("Pozici se nepodařilo přejmenovat." if cs else "Could not rename the save.")
+		dialog.queue_free())
+	field.text_submitted.connect(func(_value: String): dialog.get_ok_button().pressed.emit())
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(440, 0))
+	field.grab_focus()
+	field.select_all()
+
+
+func _confirm_delete_save(slot: int, caption: String) -> void:
+	var cs := Loc.language == "cs"
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "DeleteSaveDialog"
+	dialog.title = "Smazat pozici" if cs else "Delete save"
+	dialog.dialog_text = ("Opravdu smazat pozici „%s“? Tuto akci nelze vrátit." if cs
+		else "Delete “%s”? This cannot be undone.") % caption
+	dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog.ok_button_text = "Smazat" if cs else "Delete"
+	dialog.cancel_button_text = "Zrušit" if cs else "Cancel"
+	dialog.confirmed.connect(func():
+		if GameState.delete_save(slot):
+			_build_saves()
+			_refresh_continue()
+		else:
+			_save_notice("Pozici se nepodařilo smazat." if cs else "Could not delete the save.")
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(460, 0))
+	dialog.get_cancel_button().grab_focus()
 
 
 func _load_slot(slot: int) -> void:
 	if GameState.load_game(slot):
 		return
+	_save_notice("Pozici se nepodařilo načíst." if Loc.language == "cs" else "Could not load the game.")
+
+
+func _save_notice(message: String) -> void:
 	var notice := AcceptDialog.new()
-	notice.dialog_text = "Pozici se nepodařilo načíst." if Loc.language == "cs" else "Could not load the game."
+	notice.dialog_text = message
 	notice.confirmed.connect(notice.queue_free)
 	notice.canceled.connect(notice.queue_free)
 	add_child(notice)
@@ -252,7 +322,7 @@ func _show_skip_test() -> void:
 	_skip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skip.add_theme_constant_override("separation", 8)
 	_settings.get_parent().add_child(_skip)
-	_refit.call_deferred()
+	_fit_panel.call_deferred()
 	var qs := Tutorial.skip_questions(_new_game_language)
 	_skip_answers = []
 	_skip_answers.resize(qs.size())

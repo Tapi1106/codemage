@@ -251,7 +251,7 @@ static func latest_autosave_slot() -> int:
 	for slot in [0, PYTHON_AUTOSAVE]:
 		var info := save_slot_info(slot)
 		if info.exists and not info.damaged:
-			var modified := FileAccess.get_modified_time(save_path(slot))
+			var modified: int = info.modified
 			if modified > latest_time:
 				latest = slot
 				latest_time = modified
@@ -282,22 +282,48 @@ func save_game(slot: int, save_name := "") -> bool:
 	if DirAccess.make_dir_recursive_absolute(SAVE_DIR) != OK:
 		return false
 	var data := snapshot()
-	var title := _clean_save_name(save_name)
-	if slot > 0 and not title.is_empty():
+	var title := _clean_save_name(save_name) if slot > 0 else str(save_slot_info(slot).save_name)
+	if not title.is_empty():
 		data["save_name"] = title
+	if not _write_save_file(save_path(slot), data):
+		return false
+	saved.emit(slot)
+	return true
+
+
+static func rename_save(slot: int, new_name: String) -> bool:
+	if not slot in [PYTHON_AUTOSAVE, 0, 1, 2, 3]:
+		return false
 	var path := save_path(slot)
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary or not _valid_save(data):
+		return false
+	var title := _clean_save_name(new_name)
+	if title.is_empty():
+		data.erase("save_name")
+	else:
+		data["save_name"] = title
+	if not _save_number(data.get("original_modified")):
+		data["original_modified"] = FileAccess.get_modified_time(path)
+	return _write_save_file(path, data)
+
+
+static func delete_save(slot: int) -> bool:
+	return slot in [PYTHON_AUTOSAVE, 0, 1, 2, 3] and DirAccess.remove_absolute(save_path(slot)) == OK
+
+
+static func _write_save_file(path: String, data: Dictionary) -> bool:
 	var temporary := "%s.%d.%d.tmp" % [path, OS.get_process_id(), Time.get_ticks_usec()]
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return false
-	var written := file.store_string(JSON.stringify(data, "  "))
+	var written := file.store_string(JSON.stringify(data, "  ", true, true))
 	file.flush()
 	var write_error := file.get_error()
 	file.close()
 	if not written or write_error != OK or DirAccess.rename_absolute(temporary, path) != OK:
 		DirAccess.remove_absolute(temporary)
 		return false
-	saved.emit(slot)
 	return true
 
 
@@ -349,13 +375,14 @@ static func save_slot_info(slot: int) -> Dictionary:
 
 static func save_file_info(path: String) -> Dictionary:
 	var info := {"exists": FileAccess.file_exists(path), "damaged": false, "date": "", "time": "", "utc": false,
-		"region": 0, "level": 0, "save_name": "", "coding_language": "cpp"}
+		"region": 0, "level": 0, "save_name": "", "coding_language": "cpp", "modified": 0}
 	if not info.exists:
 		return info
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary:
 		info.damaged = true
 		return info
+	info.modified = int(data.original_modified) if _save_number(data.get("original_modified")) else FileAccess.get_modified_time(path)
 	info.region = int(data.region) if _save_number(data.get("region")) else 0
 	info.level = int(data.level) if _save_number(data.get("level")) else 1
 	info.save_name = _clean_save_name(data.get("save_name", ""))
@@ -363,7 +390,7 @@ static func save_file_info(path: String) -> Dictionary:
 	info.damaged = not _valid_save(data)
 	var saved_time := str(data.get("time", ""))
 	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
-		var modified := FileAccess.get_modified_time(path)
+		var modified: int = info.modified
 		if modified <= 0:
 			return info
 		saved_time = Time.get_datetime_string_from_unix_time(modified)

@@ -1,5 +1,10 @@
 # WorkLog
 
+## Správa uložených her a zaměřovač
+
+- D-206: přejmenování ručních pozic i autosavů, potvrzení smazání a aktualizace tlačítka Pokračovat.
+- D-207: tečka v první osobě sdílí střed obrazu s paprskem pro výpočet dráhy střely.
+
 ## 2026-12-14 · Soukromé vydání v0.1.29-playtest
 
 - Balíčky z commitu 2986d1a přidávají terén, přepínání kamery, let střel podle sklonu ve třetí osobě a programovatelný dosah. Zahrnují také nové regionální výpravy a opravu horské karavany.
