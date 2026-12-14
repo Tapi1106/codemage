@@ -171,7 +171,7 @@ func _init() -> void:
 	_hint_btn.pressed.connect(take_hint)
 	buttons.add_child(_hint_btn)
 	resized.connect(_resize_quest_panel)
-	panel.minimum_size_changed.connect(_resize_quest_panel, CONNECT_DEFERRED)
+	panel.minimum_size_changed.connect(_queue_quest_resize)
 	# D-155: obsah do jednoho kontejneru, aby ho minilekce mohla dočasně nahradit
 	_main = VBoxContainer.new()
 	_main.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -308,7 +308,9 @@ static func giver_name(giver: String) -> String:
 func _on_lesson_finished() -> void:
 	_main.visible = true
 	_refresh_hints()
-	if code_panel.visible:
+	if code_panel.visible and code_panel.has_template():
+		code_panel.focus_first_hole()
+	elif code_panel.visible:
 		code_panel.editor.grab_focus()
 
 
@@ -513,6 +515,11 @@ func select_file(name: String) -> bool:
 	_file_tabs.current_tab = i
 	_on_file_tab(i)
 	return true
+
+
+func _queue_quest_resize() -> void:
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_resize_quest_panel):
+		get_tree().process_frame.connect(_resize_quest_panel, CONNECT_ONE_SHOT)
 
 
 func _resize_quest_panel() -> void:
