@@ -1,5 +1,11 @@
 # WorkLog
 
+## 2026-12-14 · Soukromé vydání v0.1.29-playtest
+
+- Balíčky z commitu 2986d1a přidávají terén, přepínání kamery, let střel podle sklonu ve třetí osobě a programovatelný dosah. Zahrnují také nové regionální výpravy a opravu horské karavany.
+- Na Windows prošlo 477 z 478 herních testů. Jeden test sanitizéru nebyl dostupný s místním kompilátorem. Na Linuxu prošlo všech 478 testů včetně programovatelného dosahu v C++. Testy cpplite prošly na Windows s GCC a na Linuxu s GCC i Clang pod ASan/UBSan.
+- SHA-256 všech pěti nahraných souborů souhlasí. Přihlášená aktualizace z 0.1.28 na 0.1.29, spuštění hry a zachování dat testovacího profilu jsou ověřené na Windows i Linuxu.
+
 ## 2026-12-14
 - D-205: horská karavana pozná dosažení cesty i po přepočtu pozice kupce na svahu.
 - D-204: střely ve třetí osobě získají místní sklon při seslání a zachovají ho za hřebenem. První osoba míří podle pohledu.
