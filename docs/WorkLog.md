@@ -610,3 +610,4 @@
 - Deník se sekcemi a sledováním úkolu na mapě, dvě úrovně úvodní nápovědy u Strážce a výrazný stav otevřeného štítu.
 - Sedmnáct obnovovaných přechodů hlídky a orientační body u pozdějších vstupů. Cílené testy pro navigaci, editor, svět a bosse prošly 87/87. Ručně ověřeno vykreslení editoru a vybraných vstupů do regionů při 1280 × 720.
 – 2026-12-14 (D-215): Zesvětlení Bažiny Polí a kontrola břehu a vstupu v Godotu.
+- 2026-12-14 (D-216): Natočeny průlety všemi 17 regiony. V hlavním menu běží ze společné smyčky.

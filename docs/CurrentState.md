@@ -405,3 +405,4 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
 
 - **D-171:** 17 regionů je propojeno západními vstupy a východními výstupy. Souboj v samostatné aréně vrací hráče před portál, kde čeká kořist. Cestovní obelisky propojí dříve aktivovaná místa. Opravené hradby, střechy, slepé mostky a okraje krajiny.
 – **D-215:** Jasnější Bažina Polí a řidší mlha pro čitelnější cesty a nepřátele.
+- **D-216:** Plynulé průlety 17 regiony v hlavním menu. Obnova záběrů a videa přes `tools/art/build_menu_flythrough.py` (Godot, FFmpeg a Pillow).

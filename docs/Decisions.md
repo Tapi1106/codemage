@@ -1304,3 +1304,7 @@ Generátor odstraňuje vybrané kulisy v těsném sousedství zadavatelů, míst
 ## D-215 – Čitelnost Bažiny Polí
 
 Bažina má světlejší rozptýlené světlo, silnější směrové světlo a řidší přízemní i vzdálenou mlhu. Chladný odstín a déšť zachovávají atmosféru regionu.
+
+## D-216 – Průlety regiony v hlavním menu
+
+Pozadí menu přehrává tiché video zaznamenané přímo v Godotu. Průlety pokrývají všech 17 cestovních destinací, běží v 30 snímcích za sekundu a prolínají se i na spoji opakování. Během přehrávání se nenačítají herní scény. Statický snímek kryje start a slouží jako záloha.

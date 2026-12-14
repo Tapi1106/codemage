@@ -17,7 +17,7 @@ func _ready() -> void:
 	bg.color = Color("#1a1420")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	# D-194: pozadí menu – vesnice (vykreslená hrou, tools/menu_bg.gd) se ztmavením zleva pod panelem
+	# Statický snímek kryje start přehrávače a slouží jako záloha.
 	var art := TextureRect.new()
 	art.name = "MenuArt"
 	art.texture = load("res://assets/ui/menu_bg.jpg")
@@ -26,6 +26,7 @@ func _ready() -> void:
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(art)
+	_add_flythrough()
 	var shade := TextureRect.new()
 	var grad := Gradient.new()
 	grad.set_color(0, Color(0.06, 0.04, 0.08, 0.88))
@@ -115,6 +116,28 @@ func _ready() -> void:
 	row.minimum_size_changed.connect(_fit_panel, CONNECT_DEFERRED)
 	_fit_panel()
 	Audio.play_music("village")
+
+
+func _add_flythrough() -> void:
+	const VIDEO := "res://assets/ui/menu_flythrough.ogv"
+	if DisplayServer.get_name() == "headless" or not ResourceLoader.exists(VIDEO, "VideoStream"):
+		return
+	var video := VideoStreamPlayer.new()
+	video.name = "RegionFlythrough"
+	video.stream = load(VIDEO)
+	video.expand = true
+	video.loop = true
+	video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	video.modulate.a = 0.0
+	add_child(video)
+	var fit := func() -> void:
+		var width := maxf(size.x, size.y * 16.0 / 9.0)
+		video.size = Vector2(width, width * 9.0 / 16.0)
+		video.position = (size - video.size) * 0.5
+	resized.connect(fit)
+	fit.call()
+	video.play()
+	create_tween().tween_property(video, "modulate:a", 1.0, 0.38).set_delay(0.15)
 
 
 func _fit_panel() -> void:
