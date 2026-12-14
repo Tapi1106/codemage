@@ -100,8 +100,11 @@ func call_api(fn: String, args: Array) -> Variant:
 			dir = facing if dir.length() < 0.001 else dir.normalized()
 			var reach := Projectile.programmed_range(float(args[4])) if args.size() > 4 else -1.0
 			var aim := Vector3(dir.x, 0.0, dir.y)
-			if not dry and caster is Player and dir.is_equal_approx(facing):
-				aim = caster.spell_aim_direction(reach if reach > 0 else Projectile.SPEED * Projectile.LIFETIME)
+			if not dry and caster is Player:
+				if dir.is_equal_approx(facing):
+					aim = caster.spell_aim_direction(reach if reach > 0 else Projectile.SPEED * Projectile.LIFETIME)
+				elif is_instance_valid(caster.camera) and not caster.camera.first_person:
+					aim = caster.terrain_spell_direction(aim)
 			return _record("shoot", [int(args[1]), dir, power, reach, aim])
 		"Mage.heal":
 			return _record("heal", [clampi(int(args[1]), 0, 100)])

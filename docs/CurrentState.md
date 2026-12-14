@@ -1,5 +1,9 @@
 # CurrentState
 
+## Míření ve třetí osobě na svahu (D-204)
+
+Ve třetí osobě hráč určuje směr v rovině mapy. Při seslání se k němu přidá místní sklon terénu ve směru střely. Let pokračuje rovně i za hřebenem. První osoba dál míří přesně podle pohledu.
+
 ## Přepínání pohledu z HUDu (D-203)
 
 Tlačítko vedle statistik ukazuje aktivní pohled. S podrženým Ctrl lze pohled přepnout kliknutím. Tlačítko i nastavitelná klávesa ukládají volbu do stejného nastavení.
@@ -10,7 +14,7 @@ Hory mají serpentinovou pěšinu k hřebeni, sedlo a skalní sráz navazující
 
 ## Míření a programovatelný dosah kouzel (D-201)
 
-Střely ve směru pohledu používají svislé míření v první osobě. Ve třetí osobě lze s uvolněným kurzorem přes Ctrl mířit na terén a nepřátele. Po dosažení limitu střela krátce vyhasne. Čtvrtý nepovinný parametr shoot v C++ a Pythonu udává dosah v metrech a promítá se do střelnice.
+Střely ve směru pohledu používají svislé míření v první osobě. Ve třetí osobě lze s uvolněným kurzorem přes Ctrl určit vodorovný směr. Po dosažení limitu střela krátce vyhasne. Čtvrtý nepovinný parametr shoot v C++ a Pythonu udává dosah v metrech a promítá se do střelnice.
 
 ## Opravy po revizi kampaně (D-200)
 

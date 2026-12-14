@@ -396,7 +396,7 @@ func spell_aim_direction(reach: float) -> Vector3:
 	var point := get_viewport().get_visible_rect().get_center()
 	if not camera.first_person:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not Input.is_physical_key_pressed(KEY_CTRL):
-			return facing_vector()
+			return terrain_spell_direction(facing_vector())
 		point = get_viewport().get_mouse_position()
 	var start := camera.project_ray_origin(point)
 	var ray := camera.project_ray_normal(point)
@@ -404,9 +404,24 @@ func spell_aim_direction(reach: float) -> Vector3:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var muzzle := global_position + Vector3.UP * 0.5
 	if hit.is_empty():
-		return ray if camera.first_person else facing_vector()
+		return ray if camera.first_person else terrain_spell_direction(facing_vector())
 	var direction: Vector3 = hit.position - muzzle
+	if not camera.first_person:
+		direction.y = 0.0
+		return terrain_spell_direction(direction if direction.length_squared() > 0.001 else facing_vector())
 	return direction.normalized() if direction.length_squared() > 0.001 else facing_vector()
+
+
+## Sklon se změří u nohou při seslání. Střela pak drží stejný směr po celý let.
+func terrain_spell_direction(horizontal: Vector3) -> Vector3:
+	var direction := Vector3(horizontal.x, 0.0, horizontal.z).normalized()
+	if not is_instance_valid(world) or not world.has_relief():
+		return direction
+	var sample_distance := 0.05
+	var start := global_position
+	var ahead := start + direction * sample_distance
+	direction.y = (world.height_at(ahead.x, ahead.z) - world.height_at(start.x, start.z)) / sample_distance
+	return direction.normalized()
 
 
 func is_stunned() -> bool:

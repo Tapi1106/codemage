@@ -369,6 +369,32 @@ func test_programmed_range_limits_both_languages() -> void:
 	GameState.coding_language = previous
 
 
+func test_third_person_shot_keeps_its_launch_slope_past_the_crest() -> void:
+	var terrain := GridWorld.new()
+	autofree(terrain)
+	terrain.map_size = Vector2i(3, 1)
+	terrain._heights = PackedFloat32Array([0, 0.5, 0.5, 0, 0, 0.5, 0.5, 0])
+	var player: Player = game.player
+	player.world = terrain
+	game._set_camera_perspective(false)
+	var start := Vector3(0.5, 12.0, 0.5)
+	player.global_position = start
+	var host := SpellHost.new(player)
+	host.call_api("Mage.shoot", [0, 1, Vector2.RIGHT, 5, 12.0])
+	var uphill := Vector3(1, 0.5, 0).normalized()
+	assert_almost_eq(host.actions[0].args[4], uphill, Vector3.ONE * 0.001)
+	var projectile := Projectile.spawn(game.root3d, player, start, host.actions[0].args[4], 5, 1, "player", 12.0)
+	projectile.set_physics_process(false)
+	projectile._physics_process(0.25)
+	assert_gt(projectile.global_position.x, 2.0)
+	assert_almost_eq(projectile.global_position - start, uphill * Projectile.SPEED * 0.25, Vector3.ONE * 0.001)
+
+	player.global_position.x = 1.5
+	assert_eq(player.terrain_spell_direction(Vector3.RIGHT), Vector3.RIGHT)
+	player.global_position.x = 2.5
+	assert_lt(player.terrain_spell_direction(Vector3.RIGHT).y, 0.0)
+
+
 func test_projectile_fades_after_exact_range() -> void:
 	var start: Vector3 = game.player.global_position + Vector3.UP * 4.0
 	var projectile := Projectile.spawn(game.root3d, game.player, start, Vector3.UP, 5, 1, "player", 2.0)
