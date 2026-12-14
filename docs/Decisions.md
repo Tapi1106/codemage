@@ -1312,3 +1312,7 @@ Pozadí menu přehrává tiché video zaznamenané přímo v Godotu. Průlety po
 ## D-217 – Rozpoznatelná kořist a usazený krystal Strážce
 
 Vybavení na zemi používá prostorový model z pixelartové ikony konkrétního typu, stylu a kvality. Předměty dopadají, pomalu se otáčejí a pohupují. Záře využívá barvu vzácnosti, mýtická je zlatá a legendární oranžová. Runové svitky, ruda a mince mají rozlišitelné tvary. Odražený náboj stále rozbíjí krystal Strážcova štítu, který je nyní zasazený do kamenného soklu.
+
+## D-218 – Opevněná nádvoří a regenerace many
+
+Brána Překladače, Kovárna Paměti a Dílna Nástrojů mají uzavřený obvod s kamennými věžemi a průchozími oblouky napojenými na cesty. Generátor kontroluje, že hradby nepřekryjí místa úkolů ani herní objekty. Kovárenské strouhy používají lávový odstín a záři. Menu přehrává znovu natočené záběry s dokončenými nádvořími. Statistiky rozlišují skutečnou regeneraci hráče a regeneraci náhledu buildu. Obě započítávají Proud many a uvádějí hodnotu za sekundu.

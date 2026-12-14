@@ -6,6 +6,10 @@ extends RefCounted
 const STATS := ["hp", "speed", "magic", "mana", "regen"]
 
 
+static func mana_regen_per_second(base: float) -> float:
+	return base * (1.0 + float(Skills.param("arcane_flow", "regen", 0.0)))
+
+
 ## Cena n bodů do jedné vlastnosti podle pásem (5×1, 5×2, 5×3, pak 4).
 static func point_cost(points: int) -> int:
 	var total := 0

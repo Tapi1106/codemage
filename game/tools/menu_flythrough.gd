@@ -8,10 +8,10 @@ const SUBJECTS := {
 	"mountains": Vector2(68, 46), "city": Vector2(20, 19),
 	"swamp": Vector2(88, 34), "abyss": Vector2(26, 13),
 	"citadel": Vector2(22, 16), "tower": Vector2(21, 14),
-	"core": Vector2(23, 14), "compiler_gate": Vector2(27, 21),
+	"core": Vector2(23, 14), "compiler_gate": Vector2(26, 13),
 	"headers_city": Vector2(20, 20), "warehouses": Vector2(23, 16),
-	"memory_forge": Vector2(25, 16), "court": Vector2(24, 17),
-	"tool_workshop": Vector2(23, 17), "academy": Vector2(22, 17),
+	"memory_forge": Vector2(24, 15), "court": Vector2(24, 17),
+	"tool_workshop": Vector2(22, 14), "academy": Vector2(22, 17),
 	"council_hall": Vector2(19, 14),
 }
 

@@ -19,6 +19,20 @@ func test_name_tag_fades_with_distance() -> void:
 	assert_between(NameTag.fade_for((NameTag.NEAR + NameTag.FAR) * 0.5), 0.1, 0.9)
 
 
+func test_mana_regen_preview_includes_mana_flow() -> void:
+	var had_flow := "arcane_flow" in GameState.skills
+	if not had_flow:
+		GameState.skills.append("arcane_flow")
+	var editor := BuildEditor.new()
+	var preview := {"cost": 0, "available": 3, "points": {}, "final": BuildSystem.final_stats({}), "errors": [], "ok": true}
+	preview.final.regen = 5.0
+	var unit := "6,0 many/s" if Loc.language == "cs" else "6.0 mana/s"
+	assert_string_contains(editor.format_table(preview), unit)
+	editor.free()
+	if not had_flow:
+		GameState.skills.erase("arcane_flow")
+
+
 func test_loot_uses_item_shape_and_animates_with_rarity_glow() -> void:
 	var appearance = load("res://scripts/world/loot_appearance.gd").new()
 	var wand := ItemData.create("wand", "mythic", false, 1, ItemData.WandStyle.CROWN)

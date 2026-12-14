@@ -612,3 +612,4 @@
 – 2026-12-14 (D-215): Zesvětlení Bažiny Polí a kontrola břehu a vstupu v Godotu.
 - 2026-12-14 (D-216): Natočeny průlety všemi 17 regiony. V hlavním menu běží ze společné smyčky.
 - 2026-12-14 (D-217): Modely, dopad a záře kořisti. Krystal v první aréně je usazený do podlahy.
+- 2026-12-14 (D-218): Uzavřeny tři obvody nádvoří, upraveny lávové strouhy, přetočeny průlety a zpřístupněna skutečná regenerace many.

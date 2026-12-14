@@ -3,6 +3,7 @@ render_mode cull_disabled, specular_schlick_ggx;
 
 uniform vec4 shallows : source_color = vec4(0.20, 0.53, 0.51, 1.0);
 uniform vec4 ripple_tint : source_color = vec4(0.60, 0.80, 0.78, 1.0);
+uniform float glow_strength = 0.13;
 
 varying vec2 world_xz;
 
@@ -26,5 +27,5 @@ void fragment() {
 	NORMAL = (VIEW_MATRIX * vec4(wave_normal, 0.0)).xyz;
 	ROUGHNESS = 0.35;
 	SPECULAR = 0.42;
-	EMISSION = ALBEDO * 0.13;
+	EMISSION = ALBEDO * glow_strength;
 }

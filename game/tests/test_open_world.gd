@@ -65,24 +65,29 @@ func test_travel_chain_runs_across_regions_and_reaches_each_obelisk() -> void:
 
 
 func test_town_enclosures_have_only_walk_through_gates() -> void:
-	for name in ["village_core", "village", "city"]:
+	var enclosures := {
+		"village_core": [0, 1, 31, 31, 0], "village": [0, 1, 31, 31, 2],
+		"city": [0, 1, 39, 29, 2], "compiler_gate": [1, 3, 36, 26, 5],
+		"memory_forge": [2, 1, 37, 29, 4], "tool_workshop": [1, 1, 39, 29, 4],
+	}
+	for name in enclosures:
 		var world := GridWorld.new()
 		world.load_file("res://data/maps/%s.txt" % name)
-		var right := 39 if name == "city" else 31
-		var bottom := 29 if name == "city" else 31
+		var bounds: Array = enclosures[name]
 		var gates: Array[Vector2i] = []
-		for z in range(1, bottom + 1):
-			for x in range(right + 1):
-				if x not in [0, right] and z not in [1, bottom]:
+		for z in range(bounds[1], bounds[3] + 1):
+			for x in range(bounds[0], bounds[2] + 1):
+				var side := x in [bounds[0], bounds[2]]
+				if not side and z not in [bounds[1], bounds[3]]:
 					continue
 				var tile := world.cell_char(x, z)
 				assert_true(tile in ["#", "Q", "\uE16B"], "%s: enclosure at %s" % [name, Vector2i(x, z)])
 				if tile == "\uE16B":
 					gates.append(Vector2i(x, z))
-					var direction := Vector2i.RIGHT if x in [0, right] else Vector2i.DOWN
+					var direction := Vector2i.RIGHT if side else Vector2i.DOWN
 					assert_true(world.is_walkable(Vector2i(x, z) - direction), name + ": gate has an approach")
 					assert_true(world.is_walkable(Vector2i(x, z) + direction), name + ": gate leads outside")
-		assert_eq(gates.size(), 0 if name == "village_core" else 2, name + ": gate count")
+		assert_eq(gates.size(), bounds[4], name + ": gate count")
 		world.free()
 
 

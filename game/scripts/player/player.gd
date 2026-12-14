@@ -353,7 +353,7 @@ func apply_stats(s: Dictionary) -> void:
 	var hp_ratio := float(hp) / float(max(1, max_hp))
 	max_hp = int(s.max_hp)
 	max_mana = int(s.max_mana)
-	mana_regen = float(s.regen) * (1.0 + float(Skills.param("arcane_flow", "regen", 0.0)))
+	mana_regen = BuildSystem.mana_regen_per_second(float(s.regen))
 	speed = float(s.speed) * (1.0 + float(Skills.param("wind_haste", "speed", 0.0)))
 	magic = float(s.magic)
 	hp = clampi(int(round(hp_ratio * max_hp)), 1, max_hp)

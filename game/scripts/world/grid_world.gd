@@ -459,6 +459,8 @@ func _build_ground() -> void:
 			var d := Vector3(x, _height_vertex(x, z + 1) + y, z + 1)
 			if kind == "water":
 				var water_color := Color("#315d58") if _map_name in ["swamp", "boss_r5"] else Color(info[1])
+				if _map_name == "memory_forge":
+					water_color = Color("#d43a17")
 				_water_surface(tools[kind], a, b, c, d, x, z, water_color)
 			elif has_relief():
 				if _map_name == "mountains" and kind in ["grass", "forest"]:
@@ -499,6 +501,10 @@ func _build_ground() -> void:
 			water.shader = preload("res://shaders/river_surface.gdshader")
 			if _map_name in ["swamp", "boss_r5"]:
 				water.set_shader_parameter("shallows", Color("#648972"))
+			elif _map_name == "memory_forge":
+				water.set_shader_parameter("shallows", Color("#ff7820"))
+				water.set_shader_parameter("ripple_tint", Color("#ffbd4b"))
+				water.set_shader_parameter("glow_strength", 1.1)
 			mi.material_override = water
 		else:
 			mi.material_override = Visual.world_material(patterns[kind], noise[kind], Color(0.25, 0.2, 0.35, 0.25), false)
@@ -577,6 +583,8 @@ func _water_surface(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 
 func _water_banks(tools: Dictionary, x: int, z: int) -> void:
 	var bank := Color("#53694d") if _map_name in ["swamp", "boss_r5"] else Color("#746349")
+	if _map_name == "memory_forge":
+		bank = Color("#514038")
 	if not tools.has("path"):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)

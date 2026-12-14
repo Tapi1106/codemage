@@ -9,6 +9,7 @@ var _table: RichTextLabel
 var _apply: Button
 var _status: Label
 var _bonus_label: Label
+var _mana_regen_label: Label
 var _bonus_buttons: Array[Button] = []
 var last_eval: Dictionary = {}
 
@@ -27,12 +28,15 @@ func _init(as_page := false) -> void:
 		else "Tlačítka + utrácejí body za úrovně. Další vlastnosti můžeš nastavit funkcí Stats build(), která smí číst level().")
 	intro.add_theme_color_override("font_color", UiTheme.TEXT)
 	content.add_child(intro)
+	_mana_regen_label = label("")
+	_mana_regen_label.add_theme_color_override("font_color", UiTheme.ACCENT)
+	content.add_child(_mana_regen_label)
 	_bonus_label = Label.new()
 	_bonus_label.add_theme_color_override("font_color", UiTheme.ACCENT)
 	content.add_child(_bonus_label)
 	var bonuses := HFlowContainer.new()
 	content.add_child(bonuses)
-	for entry in [["hp", "Životy"], ["speed", "Rychlost"], ["magic", "Magie"], ["mana", "Mana"], ["regen", "Regenerace"]]:
+	for entry in [["hp", "Životy"], ["speed", "Rychlost"], ["magic", "Magie"], ["mana", "Mana"], ["regen", "Regenerace many" if Loc.language == "cs" else "Mana regen"]]:
 		var button := Button.new()
 		button.text = "+ " + entry[1]
 		button.pressed.connect(_add_level_point.bind(entry[0]))
@@ -114,6 +118,7 @@ func _on_open() -> void:
 func refresh() -> Dictionary:
 	last_eval = BuildSystem.evaluate(code_panel.get_code())
 	_table.text = format_table(last_eval)
+	_refresh_mana_regen()
 	_apply.disabled = not last_eval.ok
 	var free := GameState.unspent_level_stat_points()
 	_bonus_label.text = "Volné body za úroveň: %d" % free
@@ -122,11 +127,25 @@ func refresh() -> Dictionary:
 	return last_eval
 
 
+func _refresh_mana_regen() -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player if is_inside_tree() else null
+	var base := float(GameState.player_stats.get("regen", Balance.build.stats.regen.base))
+	var rate := player.mana_regen if player else BuildSystem.mana_regen_per_second(base)
+	var caption := "Aktuální regenerace many" if Loc.language == "cs" else "Current mana regeneration"
+	_mana_regen_label.text = "%s · %s" % [caption, _mana_per_second(rate)]
+
+
+func _mana_per_second(rate: float) -> String:
+	var amount := "%.1f" % rate
+	return "%s many/s" % amount.replace(".", ",") if Loc.language == "cs" else "%s mana/s" % amount
+
+
 func format_table(r: Dictionary) -> String:
 	var lines: Array[String] = []
 	lines.append("[font_size=34][b]Úroveň %d[/b][/font_size]\nBody pro build: [b]%d / %d[/b]" % [GameState.level, int(r.cost), int(r.available)])
 	lines.append("")
-	var names := {"hp": "Životy", "speed": "Rychlost", "magic": "Magie", "mana": "Mana", "regen": "Regenerace"}
+	var names := {"hp": "Životy", "speed": "Rychlost", "magic": "Magie", "mana": "Mana",
+		"regen": "Regenerace many" if Loc.language == "cs" else "Mana regeneration"}
 	var final_keys := {"hp": "max_hp", "speed": "speed", "magic": "magic", "mana": "max_mana", "regen": "regen"}
 	var cfg: Dictionary = Balance.build.stats
 	lines.append("[b]Vlastnost · body · cena[/b]")
@@ -137,6 +156,8 @@ func format_table(r: Dictionary) -> String:
 		var capped: bool = not r.final.is_empty() and float(val) >= float(cfg[k].cap)
 		var point_text := "%d + %d" % [pts, bonus] if bonus > 0 else str(pts)
 		var total := str(snappedf(float(val), 0.1)).replace(".", ",")
+		if k == "regen":
+			total = _mana_per_second(BuildSystem.mana_regen_per_second(float(val)))
 		lines.append("[b]%s[/b] %s%s  ·  %s b. / %d" % [
 			names[k], total, " (strop)" if capped else "", point_text, BuildSystem.point_cost(maxi(pts, 0))])
 	lines.append("")
@@ -157,6 +178,7 @@ func apply_build() -> bool:
 		return false
 	GameState.build_code = code_panel.get_code()
 	BuildSystem.apply(r)
+	_refresh_mana_regen()
 	build_applied.emit()
 	Audio.play_sfx("level_up", -4.0)
 	_status.text = "Build vtělen."

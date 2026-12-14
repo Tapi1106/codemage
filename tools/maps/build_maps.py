@@ -1454,6 +1454,49 @@ def expand_all() -> None:
     travel["village_core"] = travel_layout("village", compact=True)
     (OUT / "travel.json").write_text(json.dumps(travel, indent=2) + "\n", encoding="utf-8", newline="\n")
     open_interaction_spaces()
+    fortify_workshop_districts()
+
+
+def fortify_workshop_districts() -> None:
+    """Enclose the old campaign courtyards, leaving walk-through arches on existing routes."""
+    layouts = {
+        "compiler_gate": ((1, 3, 36, 26), [(20, 3), (36, 9), (36, 20), (13, 26), (25, 26)],
+                          [(17, 7, "f"), (23, 7, "f"), (17, 13, "n"), (23, 13, "n"),
+                           (9, 15, "M"), (27, 16, "M"), (12, 24, "l"), (27, 24, "l")]),
+        "memory_forge": ((2, 1, 37, 29), [(37, 10), (37, 20), (13, 29), (27, 29)],
+                         [(11, 6, "z"), (28, 6, "z"), (16, 11, "j"), (24, 11, "j"),
+                          (10, 23, "l"), (29, 21, "f"), (15, 27, "u"), (24, 27, "l")]),
+        "tool_workshop": ((1, 1, 39, 29), [(39, 10), (39, 20), (13, 29), (27, 29)],
+                          [(12, 7, "M"), (26, 7, "M"), (8, 20, "n"), (10, 20, "l"),
+                           (22, 16, "f"), (22, 19, "f"), (29, 22, "l"), (32, 27, "z")]),
+    }
+    quests = json.loads((OUT.parent / "field_quests.json").read_text(encoding="utf-8"))
+    for name, ((left, top, right, bottom), gates, details) in layouts.items():
+        filename = name + ".txt"
+        rows = (OUT / filename).read_text(encoding="utf-8").splitlines()
+        g = Grid(len(rows[0]), len(rows), " ")
+        g.g = [list(row) for row in rows]
+        protected = {tuple(q[key]) for q in quests if q["map"] == name for key in ("contact", "site")}
+        corners = {(left, top), (right, top), (left, bottom), (right, bottom)}
+        ring = {(x, z) for x in range(left, right + 1) for z in (top, bottom)}
+        ring.update((x, z) for x in (left, right) for z in range(top, bottom + 1))
+        for x, z in sorted(ring):
+            tile = g.get(x, z)
+            if (x, z) in protected or tile not in ".,cspd_=*~BrRkX#QE":
+                raise ValueError(f"{name}: wall would cover {tile!r} at {(x, z)}")
+            model = "Q" if (x, z) in corners or tile == "Q" else "#"
+            g.set(x, z, "\ue16b" if (x, z) in gates else model)
+        for x, z in gates:
+            dx, dz = (1, 0) if x in (left, right) else (0, 1)
+            for step in (-2, -1, 1, 2):
+                px, pz = x + dx * step, z + dz * step
+                tile = g.get(px, pz)
+                if (px, pz) not in protected and tile in ".,cspd_=*rRkX":
+                    g.set(px, pz, "c")
+        for x, z, model in details:
+            if (x, z) not in protected and g.get(x, z) in "csp._,":
+                g.set(x, z, model)
+        g.save(filename)
 
 
 def open_interaction_spaces() -> None:
