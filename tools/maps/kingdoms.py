@@ -194,6 +194,9 @@ class Kingdom:
             if (x, z) in wanted:
                 continue
             ch = "Q" if i % tower_every == 0 else "#"
+            # D-250: brána má vlastní věže – věž hradeb těsně vedle by se s nimi prolínala
+            if ch == "Q" and any(max(abs(x - gx), abs(z - gz)) <= 3 for gx, gz in wanted):
+                ch = "#"
             if self.core_cell(x, z):
                 continue
             self.set(x, z, ch, force=True)
