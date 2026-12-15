@@ -75,7 +75,7 @@ static func occlusion_cut(frag_uv: Vector2, frag_depth: float, frag_height: floa
 static func prop_surface(model_name: String) -> int:
 	if model_name.begins_with("chest_iron") or model_name.begins_with("chest_gold"):
 		return 6
-	for prefix in ["rune_stone", "chest", "house_thatch", "house_shingle", "town_house", "royal_castle", "tree", "conifer", "autumn_tree", "banner", "market_stall", "crystal"]:
+	for prefix in ["rune_stone", "chest", "house_thatch", "house_shingle", "town_house", "royal_castle", "tree", "conifer", "autumn_tree", "banner", "market_stall", "crystal", "bridge"]:
 		if model_name.begins_with(prefix + "_"):
 			model_name = prefix
 			break

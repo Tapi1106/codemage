@@ -1,5 +1,9 @@
 # CurrentState
 
+## Mosty (D-246)
+
+Mosty a lávky mají zábradlí jen podél vody, paluba je průchozí bez sloupků. Ověřeno snímky lávek u Vesnice Proměnných a testem v test_review_fixes.
+
 ## Paměť mapy (D-245)
 
 Mapa otevřeného světa nevytváří záložky ani druhý atlas. Po čtyřech načteních a uvolněních lesní scény se počet uzlů pokaždé vrátil na 37 bez osiřelých uzlů.

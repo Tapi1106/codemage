@@ -1481,3 +1481,7 @@ Při sesílání v 720p se hůl překrývala se šipkou, v 1080p i s údajem o v
 ## D-245 – Mapa vytváří jen používané ovládací prvky
 
 V otevřeném světě se místní mapa přidá přímo do okna. Pouze samostatné kraje vytvářejí TabContainer, jeho signál a atlas s přehledem krajů. Nepřipojený panel dříve přežíval zánik scény i se třemi vnitřními uzly. Vlastnictví datových map terénu zůstává beze změny.
+
+## D-246 – Mosty skládané z paluby a zábradlí k vodě
+
+Každé pole mostu (`B`) dřív neslo celý model `bridge` se sloupky a zábradlím na obou bocích. Široké mosty a lávky v mokřadech z mnoha polí tak měly mřížku sloupků přes celou plochu. Pole mostu teď skládá palubu (`bridge_deck`) a zábradlí (`bridge_rail`) jen na stranách k otevřené vodě. Ke břehu, k dalšímu poli mostu ani k porouchanému mostu zábradlí nepřidává. Prkna leží napříč směrem chůze. Voda, která sousedí s více poli mostu (díra v lávce, zub šikmého mostu), zábradlí nedostane, a osamělý kus zábradlí s jedním sloupkem se vynechá, pokud nejde o jednopolový most přes potok. Původní model `bridge` zůstává pro samostatné mosty v dobrodružstvích krajů.

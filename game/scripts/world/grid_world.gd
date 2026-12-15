@@ -877,6 +877,9 @@ func _place(ch: String, x: int, z: int) -> void:
 			var bsize: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
 			_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(bsize.x, 2.0, bsize.y))
 		return
+	if kind == "bridge":
+		_bridge(x, z, center)
+		return
 	var node: Node3D
 	match kind:
 		"tree": node = Visual.model("tree_%d" % (seed_value % 3))
@@ -915,8 +918,6 @@ func _place(ch: String, x: int, z: int) -> void:
 	# zavřená brána v Citadele stála podél zdi)
 	if ch in ["E", "P", "\uE16B"]:
 		node.rotation_degrees.y = gate_rotation(x, z)
-	if kind == "bridge" and ground_char(x, z - 1) == "~" and ground_char(x, z + 1) == "~":
-		node.rotation_degrees.y = 90.0   # potok teče sever–jih → most vede západ–východ
 	add_child(node)
 	_add_lights(kind, node)
 	if ch in BLOCKING:
@@ -929,7 +930,63 @@ func _place(ch: String, x: int, z: int) -> void:
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
 
 
-const WALLISH := "#QDYRkwEP\uE16B\uE1A0"
+## D-246: pole mostu = paluba + zábradlí jen na stranách k otevřené vodě. Dřív měl každý díl zábradlí na obou
+## bocích, takže široké mosty a lávky v mokřadech měly mřížku sloupků přes celou plochu.
+const BRIDGE_SIDES := [[Vector2i(1, 0), 0.0], [Vector2i(0, -1), 90.0], [Vector2i(-1, 0), 180.0], [Vector2i(0, 1), 270.0]]
+
+func bridge_rail_sides(x: int, z: int) -> Array:
+	var sides := _water_sides(x, z)
+	var kept := []
+	for n: Vector2i in sides:
+		# osamělý kus zábradlí (jeden sloupek na zubu šikmého mostu) vynech; jednopolový most přes potok ho nechá
+		var along := Vector2i(n.y, n.x)
+		var linked := false
+		for s in [along, -along]:
+			if cell_char(x + s.x, z + s.y) == "B" and n in _water_sides(x + s.x, z + s.y):
+				linked = true
+		if linked or -n in sides:
+			kept.append(n)
+	return kept
+
+
+func _water_sides(x: int, z: int) -> Array:
+	var sides := []
+	for side in BRIDGE_SIDES:
+		var n: Vector2i = side[0]
+		var ch := cell_char(x + n.x, z + n.y)
+		if ch != "B" and not BROKEN_THINGS.has(ch) and ground_char(x + n.x, z + n.y) == "~" and _bridge_cells_around(x + n.x, z + n.y) <= 1:
+			sides.append(n)
+	return sides
+
+
+## Voda, která sousedí s více poli mostu (díra v lávce, zub šikmého mostu), zábradlí nedostane – jinak cik-cak sloupků.
+func _bridge_cells_around(x: int, z: int) -> int:
+	var count := 0
+	for side in BRIDGE_SIDES:
+		var n: Vector2i = side[0]
+		if cell_char(x + n.x, z + n.y) == "B":
+			count += 1
+	return count
+
+
+func _bridge(x: int, z: int, center: Vector3) -> void:
+	var deck := Visual.model("bridge_deck")
+	deck.position = center
+	var open := bridge_rail_sides(x, z)
+	var water_ns := Vector2i(0, -1) in open or Vector2i(0, 1) in open
+	var water_we := Vector2i(-1, 0) in open or Vector2i(1, 0) in open
+	if water_ns and not water_we:
+		deck.rotation_degrees.y = 90.0   # voda na severu/jihu → most vede západ–východ, prkna napříč
+	add_child(deck)
+	for side in BRIDGE_SIDES:
+		if side[0] in open:
+			var rail := Visual.model("bridge_rail")
+			rail.position = center
+			rail.rotation_degrees.y = side[1]
+			add_child(rail)
+
+
+const WALLISH :="#QDYRkwEP\uE16B\uE1A0"
 
 ## D-196: natočení brány podle zdi kolem: zeď vede sever–jih → 90°, jinak 0° (model brány leží podél osy X).
 func gate_rotation(x: int, z: int) -> float:

@@ -296,3 +296,29 @@ func test_grimoire_switches_slot_with_keyboard() -> void:
 	assert_eq(editor._slot_buttons[1].focus_mode, Control.FOCUS_ALL)
 	editor.close()
 	GameState.wand_tier = old_tier
+
+
+func test_wide_bridge_has_rails_only_toward_water() -> void:
+	# D-246: lávka 3×2 nad vodou – uvnitř ani na konci u břehu žádné zábradlí, podél vody souvislé.
+	var world := GridWorld.new()
+	world.load_text("~~~~~\n.BBB.\n.BBB.\n~~~~~\n..@..")
+	add_child_autofree(world)
+	assert_eq(world.bridge_rail_sides(2, 1), [Vector2i(0, -1)], "prostřední pole má zábradlí jen k vodě na severu")
+	assert_eq(world.bridge_rail_sides(1, 2), [Vector2i(0, 1)], "u břehu na západě zábradlí chybí, k vodě na jihu je")
+	var rails := world.find_children("*", "Node3D", true, false).filter(func(n): return n.scene_file_path.ends_with("bridge_rail.glb"))
+	var decks := world.find_children("*", "Node3D", true, false).filter(func(n): return n.scene_file_path.ends_with("bridge_deck.glb"))
+	assert_eq(decks.size(), 6)
+	assert_eq(rails.size(), 6, "zábradlí jen po obvodu k vodě: 3 na severu a 3 na jihu")
+	var holed := GridWorld.new()
+	holed.load_text(".....\n.BBB.\n.B~B.\n.BBB.\n..@..")
+	add_child_autofree(holed)
+	assert_eq(holed.bridge_rail_sides(2, 1), [], "díra v lávce nemá kolem sebe zábradlí")
+	assert_eq(holed.find_children("*", "Node3D", true, false).filter(func(n): return n.scene_file_path.ends_with("bridge_rail.glb")).size(), 0)
+	var single := GridWorld.new()
+	single.load_text("..~..\n..B..\n..~..\n..@..")
+	add_child_autofree(single)
+	assert_eq(single.bridge_rail_sides(2, 1).size(), 2, "jednopolový most přes potok má zábradlí na obou stranách")
+	var stair := GridWorld.new()
+	stair.load_text("..~..\n.BBB.\n.....\n..@..")
+	add_child_autofree(stair)
+	assert_eq(stair.bridge_rail_sides(2, 1), [], "osamělý kus zábradlí u malé tůně chybí")

@@ -592,6 +592,23 @@ def bridge() -> Mesh:
     return m
 
 
+def bridge_deck() -> Mesh:
+    """Paluba mostu bez zábradlí (D-246): pole mostu ve světě skládá palubu a zábradlí jen k vodě."""
+    m = Mesh()
+    for i in range(5):
+        z = -0.4 + i * 0.2
+        m.box(0, 0.0, z, 1.02, 0.08, 0.19, hexc("#9c6a46"), top=hexc("#b07a52"))
+    return m
+
+
+def bridge_rail() -> Mesh:
+    """Jedna strana zábradlí mostu na kraji pole (+X), podél osy Z (D-246)."""
+    m = Mesh()
+    m.box(0.47, -0.5, 0, 0.12, 1.4, 0.12, TIMBER)
+    m.box(0.47, 0.65, 0, 0.08, 0.06, 1.04, hexc("#8a5a3b"))
+    return m
+
+
 def castle_wall() -> Mesh:
     """Hradba 1×3 m s cimbuřím; kameny s jemnou barevnou variací."""
     m = Mesh()
@@ -979,7 +996,7 @@ def build_all() -> list[str]:
         "town_church": town_church(), "riverboat": riverboat(),
         **{f"royal_castle_{style}": royal_castle(style) for style in range(3)},
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
-        "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
+        "crate": crate_m(), "cart": cart(), "bridge": bridge(), "bridge_deck": bridge_deck(), "bridge_rail": bridge_rail(), "castle_wall": castle_wall(), "tower": tower(),
         "city_arcade": city_arcade(), "mountain_cairn": mountain_cairn(), "forge_chimney": forge_chimney(),
         "gate": gate(), "gate_open": gate(opened=True), "travel_arch": travel_arch(), "trial_portal": travel_arch(True), "keep": keep(), "dungeon_wall": dungeon_wall(), "dungeon_pillar": dungeon_pillar(),
         "chains": chains(), "cobweb": cobweb(), "sarcophagus": sarcophagus(), "waystone": waystone(), "altar_self": altar_self(),
