@@ -1436,3 +1436,7 @@ Po startu „znám základy“ (hra rovnou v otevřeném světě) zabírala mini
 ## D-235 – Ruce v první osobě se nepřekrývají s logem a lištou kouzel (podle zadání Daniela)
 
 Ruce se kreslí pod HUDem: lišta kouzel přeřízla rukáv a hůl a log zpráv při sesílání zakrýval levou ruku. Ruka s holí se teď drží vlevo od lišty kouzel (podle skutečné polohy slotů), ale nepřekročí střed obrazu. Na úzkých oknech (1280 × 720) tak rukáv pod lištu ještě trochu zasáhne. Log v první osobě končí před levou rukou (šířka 320–560 px), ve třetí osobě má plnou šířku. Hlavice hole může při sesílání v 720p krátce zasáhnout šipku cíle, která se ale kreslí nad ní.
+
+## D-238 – Čitelné jmenovky NPC (podle zadání Daniela)
+
+Jméno nad NPC mělo na obrazovce asi 10 px a na světlé zdi vesnice se ztrácelo. Navíc se útlum počítal z 3D vzdálenosti od chodidel hráče ke jmenovce ve výšce 2,3 m, takže jméno blednulo už u NPC 3–4 m daleko. Jméno je teď asi 2,4× větší (`NAME_SCALE` 0,011 místo 0,0045, stále stálá velikost na obrazovce) a má silnější obrys. Útlum se počítá z vodorovné vzdálenosti, dosah (3,5–6,5 m, D-214) zůstal, aby se jména v davu nepřekrývala. Čísla D-236 a D-237 jsou rezervovaná pro souběžné opravy logiky a oblohy.

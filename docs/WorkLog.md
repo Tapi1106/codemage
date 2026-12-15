@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Jmenovky NPC
+
+- D-238: větší jména nad NPC se silnějším obrysem, útlum podle vodorovné vzdálenosti. Ověřeno snímkem u Stařešiny ze 4,5 m.
+
 ## 2026-12-15 · Ruce v první osobě
 
 - D-235: ruka s holí vlevo od lišty kouzel, užší log zpráv před levou rukou. Ověřeno snímky 1920×1080 a 1280×720 při sesílání, test v test_controls.

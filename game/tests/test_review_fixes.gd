@@ -51,7 +51,8 @@ func test_name_tags_keep_screen_size() -> void:
 	add_child_autofree(tag)
 	assert_true(tag.fixed_size)
 	assert_true(tag.marker.fixed_size)
-	assert_almost_eq(tag.pixel_size * NameTag.TYPICAL_DEPTH, 0.0045, 0.00001)
+	assert_almost_eq(tag.pixel_size * NameTag.TYPICAL_DEPTH, NameTag.NAME_SCALE, 0.00001)
+	assert_gt(NameTag.NAME_SCALE, 0.0045, "jméno je čitelné, ne 10 px")
 
 
 func test_objective_arrow_points_along_route() -> void:

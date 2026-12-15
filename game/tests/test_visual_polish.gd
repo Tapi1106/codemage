@@ -17,6 +17,9 @@ func test_name_tag_fades_with_distance() -> void:
 	assert_eq(NameTag.fade_for(2.0), 1.0)
 	assert_eq(NameTag.fade_for(NameTag.FAR + 1.0), 0.0)
 	assert_between(NameTag.fade_for((NameTag.NEAR + NameTag.FAR) * 0.5), 0.1, 0.9)
+	# výška jmenovky nad hlavou se do vzdálenosti nepočítá
+	assert_almost_eq(NameTag.ground_distance(Vector3(0, 0, 0), Vector3(3, 2.3, 0)), 3.0, 0.001)
+	assert_eq(NameTag.fade_for(NameTag.ground_distance(Vector3.ZERO, Vector3(NameTag.NEAR, 2.3, 0))), 1.0)
 
 
 func test_mana_regen_preview_includes_mana_flow() -> void:

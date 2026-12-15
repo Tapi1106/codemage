@@ -1,5 +1,9 @@
 # CurrentState
 
+## Jmenovky NPC (D-238)
+
+Jména nad NPC jsou větší, mají silnější obrys a neblednou kvůli výšce jmenovky nad hlavou.
+
 ## Ruce v první osobě (D-235)
 
 Ruka s holí se drží vlevo od lišty kouzel a log zpráv v první osobě končí před levou rukou.
