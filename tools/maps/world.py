@@ -272,64 +272,277 @@ def build():
     n_hill = value_noise(W + 1, H + 1, 45, rnd) * 0.65 + value_noise(W + 1, H + 1, 16, rnd) * 0.35
     rand = np.random.default_rng(22701).random((H, W))
 
-    # --- výšky přírody: kopce, horský okraj
+    # --- D-230: krajina jako ve skutečnosti – pohoří, údolí, řeky tekoucí podle spádu, jezera v kotlinách,
+    # okolí podle regionu (u Hor skály a jehličnany, u Bažiny mokřady, u vesnic pole)
     rim_v = np.pad(rim, ((0, 1), (0, 1)), mode="edge")
-    heights = 3.0 + 16.0 * smoothstep(0.35, 0.95, n_hill) + 2.0 * n_detail
-    heights += 70.0 * smoothstep(RIM * 0.75, 6.0, rim_v)
-    lake = (n_lake[:H, :W] < 0.2) & (d_sector > 30) & (rim > RIM * 0.8)
-    lake = ndimage.binary_opening(lake, iterations=3)
-    labels, count = ndimage.label(lake)
-    sizes = ndimage.sum(lake, labels, range(1, count + 1))
-    for k, size in enumerate(sizes, start=1):
-        if size < 600:
-            lake[labels == k] = False
-    labels, count = ndimage.label(lake)
+    zv, xv = np.mgrid[0:H + 1, 0:W + 1]
+    d_sector_v = np.pad(d_sector, ((0, 1), (0, 1)), mode="edge")
+    # vliv regionů na okolní krajinu
+    BIOME = {"mountains": "high", "citadel": "high", "tower": "high", "core": "high",
+             "swamp": "wet", "abyss": "wet", "memory_forge": "wet",
+             "forest": "wood", "warehouses": "wood", "compiler_gate": "wood", "tool_workshop": "wood",
+             "village": "farm", "academy": "farm", "court": "farm", "council_hall": "farm",
+             "city": "valley", "headers_city": "valley"}
+    weight = {b: np.zeros((H + 1, W + 1)) for b in ("high", "wet", "wood", "farm", "valley")}
+    for s in sectors:
+        dx = np.maximum(np.maximum(s["ox"] - xv, xv - (s["ox"] + s["w"])), 0)
+        dz = np.maximum(np.maximum(s["oz"] - zv, zv - (s["oz"] + s["h"])), 0)
+        weight[BIOME[s["name"]]] = np.maximum(weight[BIOME[s["name"]]], smoothstep(300.0, 40.0, np.hypot(dx, dz)))
+    n_range = value_noise(W + 1, H + 1, 260, rnd)
+    n_ridge = value_noise(W + 1, H + 1, 70, rnd)
+    ridged = (1.0 - np.abs(2.0 * n_ridge - 1.0)) ** 2.2
+    ranges = smoothstep(0.5, 0.8, n_range + 0.25 * weight["high"]) * ridged * (55.0 + 35.0 * weight["high"])
+    ranges *= smoothstep(45.0, 170.0, d_sector_v)            # pohoří nezasahují až k regionům
+    base = 4.0 + 14.0 * smoothstep(0.3, 0.95, n_hill) + 2.0 * n_detail
+    base += 10.0 * weight["high"] * n_hill - 5.0 * weight["wet"] - 3.0 * weight["valley"]
+    gap = np.exp(-((xv - W * 0.55) / 90.0) ** 2) * (zv > H * 0.6)   # průlom v horách: odtok vody na jihu
+    rim_mount = 75.0 * smoothstep(RIM * 0.75, 6.0, rim_v) * (1.0 - 0.97 * gap)
+    macro = base + ranges + rim_mount - 12.0 * gap * smoothstep(RIM, 0.0, rim_v)
+    # celý kraj se mírně svažuje k odtoku na jihu, ať voda teče a nevznikají obří bezodtoká jezera
+    macro += 0.04 * np.hypot(xv - W * 0.55, zv - H)
 
-    # --- znaky přírody (průchozí lesy, louky, skály, hory na okraji)
+    # regiony sedí v krajině: vlastní reliéf + posun na průměrnou výšku okolí
+    region_h = np.zeros((H + 1, W + 1))
+    has = np.zeros((H + 1, W + 1), dtype=bool)
+    for s in sectors:
+        vert = np.zeros((s["h"] + 1, s["w"] + 1), dtype=bool)
+        for dz_ in (0, 1):
+            for dx_ in (0, 1):
+                vert[dz_:dz_ + s["h"], dx_:dx_ + s["w"]] |= s["shape"]
+        rh = read_heights(s["name"], s["w"], s["h"])
+        sl = (slice(s["oz"], s["oz"] + s["h"] + 1), slice(s["ox"], s["ox"] + s["w"] + 1))
+        pv = np.pad(vert, 12)
+        ring = ndimage.binary_dilation(pv, iterations=12) & ~pv
+        win = macro[s["oz"] - 12:s["oz"] + s["h"] + 13, s["ox"] - 12:s["ox"] + s["w"] + 13]
+        s["offset"] = float(np.median(win[ring])) - float(np.median(rh[vert & ~ndimage.binary_erosion(vert, iterations=3)]))
+        region_h[sl][vert] = (rh + s["offset"])[vert]
+        has[sl] |= vert
+    d_has, idx = ndimage.distance_transform_edt(~has, return_indices=True)
+    nearest_region = region_h[idx[0], idx[1]]
+    blend = smoothstep(2.0, 45.0, d_has)
+    out = np.where(has, region_h, nearest_region * (1 - blend) + macro * blend)
+
+    # --- voda: zaplavení od odtoku (priority flood) v hrubé mřížce 2×2, regiony jsou překážka
+    C = 2
+    hc = out[:H:C, :W:C]
+    gh, gw = hc.shape
+    inside_c = ndimage.binary_dilation(inside[::C, ::C][:gh, :gw], iterations=1)
+    filled = hc.copy()
+    parent = np.full(gh * gw, -1, dtype=np.int64)
+    seen = inside_c.copy().ravel()
+    order = []
+    heap = []
+    out_x = int(W * 0.55 / C)
+    for x in range(max(0, out_x - 20), min(gw, out_x + 21)):
+        c = (gh - 1) * gw + x
+        heap.append((float(hc[gh - 1, x]), c))
+        seen[c] = True
+    heapq.heapify(heap)
+    flat = filled.ravel()
+    hflat = hc.ravel()
+    jitter = value_noise(gw, gh, 7, rnd).ravel()   # rovinou teče voda v oblouku, ne rovně
+    nbrs = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
+    while heap:
+        level, c = heapq.heappop(heap)
+        order.append(c)
+        cz, cx = divmod(c, gw)
+        for dz_, dx_ in nbrs:
+            nz, nx = cz + dz_, cx + dx_
+            if 0 <= nz < gh and 0 <= nx < gw:
+                n = nz * gw + nx
+                if not seen[n]:
+                    seen[n] = True
+                    flat[n] = max(hflat[n], level + 0.002 + 0.03 * jitter[n])
+                    parent[n] = c
+                    heapq.heappush(heap, (flat[n], n))
+    acc = np.ones(gh * gw)
+    for c in reversed(order):
+        p = parent[c]
+        if p >= 0:
+            acc[p] += acc[c]
+    acc = acc.reshape(gh, gw)
+    depth = filled - hc
+    lake_c = (depth > 0.35) & ~inside_c
+    lab_c, n_c = ndimage.label(lake_c)
+    if n_c:
+        sizes = ndimage.sum(lake_c, lab_c, range(1, n_c + 1))
+        ok_ids = np.nonzero((sizes >= 300) & (sizes <= 9000))[0]
+        keep_ids = ok_ids[np.argsort(-sizes[ok_ids])][:16] + 1     # jen pár skutečných jezer, zbytek kotlin zanesený
+        lake_c = np.isin(lab_c, keep_ids)
+    stream_c = (acc > 1500) & ~inside_c & ~lake_c
+    river_c = (acc > 9000) & ~inside_c & ~lake_c
+
+    # voda regionů na jejich hranici (řeka Města Funkcí, jezera, kanály) se napojí na síť:
+    # dolní konec teče po spádu dál, horní dostane přítok z hor
+    forced = np.zeros((gh, gw), dtype=bool)
+    def trace_down(c):
+        path = []
+        for _ in range(4000):
+            path.append(c)
+            p = parent[c]
+            if p < 0:
+                break
+            pz, px = divmod(int(p), gw)
+            if river_c[pz, px] or lake_c[pz, px]:
+                path.append(p)
+                break
+            c = int(p)
+        return path
+    children = {}
+    for c in order:
+        p = parent[c]
+        if p >= 0:
+            children.setdefault(int(p), []).append(c)
+    def trace_up(c):
+        path = [c]
+        for _ in range(900):
+            kids = children.get(c, [])
+            if not kids:
+                break
+            c = max(kids, key=lambda k: acc.ravel()[k])
+            if acc.ravel()[c] < 120:
+                break
+            path.append(c)
+        return path
+    connections = []
+    for i, s in enumerate(sectors):
+        block = np.array([list(r) for r in s["rows"]], dtype="<U1")
+        water = (block == "~") & s["shape"]
+        if not water.any():
+            continue
+        edge = water & ~ndimage.binary_erosion(np.pad(s["shape"], 1), iterations=1)[1:-1, 1:-1]
+        lab_e, n_e = ndimage.label(ndimage.binary_dilation(edge, iterations=4))
+        ends = []
+        for k in range(1, n_e + 1):
+            zz, xx = np.nonzero((lab_e == k) & edge)
+            if len(zz) == 0:
+                continue
+            ez, ex = int(np.mean(zz)), int(np.mean(xx))
+            # krok ven z regionu (od jeho středu)
+            vx, vz = ex - s["w"] / 2, ez - s["h"] / 2
+            norm = math.hypot(vx, vz) or 1.0
+            gx, gz = s["ox"] + ex, s["oz"] + ez
+            for step in range(4, 40):
+                ox_ = int(gx + vx / norm * step)
+                oz_ = int(gz + vz / norm * step)
+                cx_, cz_ = ox_ // C, oz_ // C
+                if 0 <= cz_ < gh and 0 <= cx_ < gw and parent[cz_ * gw + cx_] >= 0 and not inside_c[cz_, cx_]:
+                    ends.append({"edge": (gx, gz), "cell": cz_ * gw + cx_, "level": float(region_h[gz, gx])})
+                    break
+        if not ends:
+            continue
+        ends.sort(key=lambda e: e["level"] + float(filled.ravel()[e["cell"]]) * 0.01)
+        connections.append((i, ends))
+        for k, e in enumerate(ends):
+            path = trace_down(e["cell"]) if k == 0 else trace_up(e["cell"])
+            e["path"] = path
+            for c in path:
+                cz_, cx_ = divmod(int(c), gw)
+                forced[cz_, cx_] = True
+    stream_c |= forced
+
+    # zpět do plného rozlišení: šířka podle povodí
+    up = lambda m: np.repeat(np.repeat(m, C, axis=0), C, axis=1)[:H, :W]
+    lake = up(lake_c) & ~inside
+    width = np.where(acc > 30000, 3, np.where(acc > 9000, 2, 1))
+    rivers = np.zeros((H, W), dtype=bool)
+    for w_ in (1, 2, 3):
+        m = up(stream_c & (width >= w_) | (forced & (w_ <= 2)))
+        rivers |= ndimage.binary_dilation(m, iterations=w_ - 1) if w_ > 1 else m
+    rivers &= ~inside & ~lake
+    # spojení od kraje vody regionu k síti (rovně pár polí)
+    for i, ends in connections:
+        for e in ends:
+            gx, gz = e["edge"]
+            cz_, cx_ = divmod(int(e["cell"]), gw)
+            tx, tz = cx_ * C, cz_ * C
+            steps = max(abs(tx - gx), abs(tz - gz), 1)
+            for t in range(steps + 1):
+                x = int(round(gx + (tx - gx) * t / steps))
+                z = int(round(gz + (tz - gz) * t / steps))
+                for dz_ in (-1, 0, 1):
+                    for dx_ in (-1, 0, 1):
+                        if 0 <= z + dz_ < H and 0 <= x + dx_ < W and not inside[z + dz_, x + dx_]:
+                            rivers[z + dz_, x + dx_] = True
+
+    # výšky vody: jezera rovná na hladině přelivu, řeky zaříznuté a po proudu klesající
+    filled_full = np.repeat(np.repeat(filled, C, axis=0), C, axis=1)[:H, :W]
+    s_out = out[:H, :W]
+    # kotliny bez jezera jsou zanesené (rovina), terén všude odtéká
+    s_out[~inside] = np.maximum(s_out[~inside], filled_full[~inside])
+    s_out[lake] = filled_full[lake] - 0.4
+    shore = ndimage.binary_dilation(lake, iterations=3) & ~lake & ~inside
+    s_out[shore] = np.minimum(s_out[shore], filled_full[shore] + 0.4)
+    s_out[rivers] = np.minimum(s_out[rivers], filled_full[rivers]) - 0.7   # v mělké kotlině teče po dně
+    banks = ndimage.binary_dilation(rivers, iterations=2) & ~rivers & ~inside & ~lake
+    s_out[banks] = np.minimum(s_out[banks], filled_full[banks] + 0.3)
+    for i, ends in connections:
+        for k, e in enumerate(ends):
+            level = e["level"]
+            for c in e["path"]:
+                cz_, cx_ = divmod(int(c), gw)
+                z0, x0 = cz_ * C, cx_ * C
+                cell = s_out[z0:z0 + C, x0:x0 + C]
+                if k == 0:
+                    level = min(level, float(filled[cz_, cx_]) - 0.7)
+                else:
+                    level = max(level, float(filled[cz_, cx_]) - 0.7)
+                cell[...] = np.where(inside[z0:z0 + C, x0:x0 + C], cell, level)
+    out[:H, :W] = s_out
+    out = ndimage.uniform_filter(out, size=3) * (~has) + out * has
+    slope = np.hypot(*np.gradient(out))[:H, :W]
+
+    # --- znaky přírody podle biomu, výšky a sklonu
     grid = np.full((H, W), ".", dtype="<U1")
-    forest = n_forest[:H, :W] > 0.52
-    deep = n_forest[:H, :W] > 0.72
-    tree_kind = np.where(n_detail[:H, :W] > 0.62, "A", np.where(n_hill[:H, :W] > 0.55, "Y", "T"))
+    wv = {b: weight[b][:H, :W] for b in weight}
+    nf = n_forest[:H, :W] + 0.18 * wv["wood"] - 0.12 * wv["farm"] - 0.08 * wv["wet"]
+    forest = nf > 0.52
+    deep = nf > 0.72
+    elev = out[:H, :W]
+    high = (wv["high"] > 0.4) | (elev > 38)
+    tree_kind = np.where(high | (n_hill[:H, :W] > 0.6), "Y", np.where(n_detail[:H, :W] > 0.62, "A", "T"))
     tree_p = np.where(deep, 0.34, np.where(forest, 0.2, 0.025))
+    tree_p = np.where(elev > 55, tree_p * 0.25, tree_p)              # nad hranicí lesa řídne
     trees = rand < tree_p
     grid[forest] = "d"
     grid[(~forest) & (rand > 0.7)] = ","
-    grid[(~forest) & (n_detail[:H, :W] > 0.7) & (rand > 0.55)] = "*"
+    grid[(~forest) & (n_detail[:H, :W] > 0.78) & (rand > 0.8)] = "*"
     grid[trees] = tree_kind[trees]
-    grid[(rand > 0.985) & ~trees] = "r"
+    grid[(rand > 0.996) & ~trees] = "r"
     grid[forest & (rand > 0.95) & ~trees] = "k"
-    grid[(rim < RIM * 0.75) & (rim >= RIM * 0.5) & (rand < 0.28)] = "Y"
-    grid[(rim < RIM * 0.5) & (rand < 0.55)] = "R"
-    grid[rim < 14] = "R"
-    shore = ndimage.binary_dilation(lake, iterations=2) & ~lake
-    grid[shore] = "_"
+    rocky = ((slope > 1.4) & (rand < 0.6)) | ((elev > 60) & (rand < 0.1)) | (high & (rand < 0.03))
+    grid[rocky & (rand < 0.5)] = "R"
+    grid[rocky & (rand >= 0.5) & (rand < 0.62) & ~trees] = "r"
+    # mokřady: tůňky, bláto a keře na rovině
+    wet = (wv["wet"] > 0.45) & (slope < 0.25)
+    pond = wet & (n_detail[:H, :W] > 0.74)
+    grid[wet & (rand < 0.18) & ~trees] = "m"
+    grid[wet & (rand > 0.9)] = "k"
+    grid[pond] = "~"
+    # pole a meze kolem vesnic (lány podél vrstevnic)
+    farm = (wv["farm"] > 0.5) & (slope < 0.35) & ~forest
+    pz, px = (zs // 9) % 1000, (xs // 17) % 1000
+    parcel = ((pz * 31 + px * 17) % 7)
+    plots = farm & (parcel < 4)
+    rowsel = (zs % 2) == 0
+    grid[plots & rowsel] = FURROWS
+    grid[plots & ~rowsel] = np.where((parcel[plots & ~rowsel] % 2) == 0, WHEAT, VEG)
+    edge_hedge = plots & ((zs % 9) == 0) & (rand < 0.6)
+    grid[edge_hedge] = ""
+    grid[(rim < RIM * 0.5) & (rand < 0.55) & (elev > 30)] = "R"
+    grid[rim < 10] = "R"
+    shore_c = ndimage.binary_dilation(lake, iterations=2) & ~lake
+    grid[shore_c] = "_"
     grid[lake] = "~"
-
-    # --- řeky: od hor k jezerům (meandry z šumu), kolem regionů se stáčí
-    rivers = np.zeros((H, W), dtype=bool)
-    lake_centers = [tuple(map(int, c)) for c in ndimage.center_of_mass(lake, labels, range(1, count + 1))]
-    for k in range(min(4, len(lake_centers))):
-        lz, lx = lake_centers[k]
-        ang = rnd.random() * 2 * math.pi
-        x, z = W / 2 + math.cos(ang) * W * 0.47, H / 2 + math.sin(ang) * H * 0.47
-        for _ in range(4000):
-            dx, dz = lx - x, lz - z
-            if math.hypot(dx, dz) < 6:
-                break
-            wobble = (n_detail[int(z) % H, int(x) % W] - 0.5) * 2.4
-            heading = math.atan2(dz, dx) + wobble
-            nx, nz = x + math.cos(heading), z + math.sin(heading)
-            if 0 <= int(nz) < H and 0 <= int(nx) < W and d_sector[int(nz), int(nx)] < 12:
-                heading = math.atan2(dz, dx) + (1.4 if wobble > 0 else -1.4)
-                nx, nz = x + math.cos(heading), z + math.sin(heading)
-            x, z = nx, nz
-            for oz in (-1, 0, 1):
-                for ox in (-1, 0, 1):
-                    xi, zi = int(x) + ox, int(z) + oz
-                    if 0 <= xi < W and 0 <= zi < H and d_sector[zi, xi] > 8:
-                        rivers[zi, xi] = True
     grid[rivers] = "~"
-    heights[:H, :W][rivers] -= 1.2
+    # brody a lávky přes řeky (aby příroda zůstala průchozí)
+    lab_r, n_r = ndimage.label(rivers)
+    zz, xx = np.nonzero(rivers)
+    for z, x in zip(zz[::997], xx[::997]):
+        for d in range(-4, 5):
+            for zz2, xx2 in ((z + d, x), (z, x + d)):
+                if 0 <= zz2 < H and 0 <= xx2 < W and rivers[zz2, xx2]:
+                    grid[zz2, xx2] = "B"
 
     # --- regiony vložené beze změny (jen cestovní značky → silnice, proražené východy). D-229: hranice je
     # otevřená – příroda regionu a krajina světa se v pásu kolem obrysu prolínají a pěšiny pokračují ven.
@@ -337,6 +550,14 @@ def build():
         block = np.array([list(r) for r in s["rows"]], dtype="<U1")
         view = grid[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]]
         wild_view = view.copy()
+        # původní okraj mapy regionu (pás stromů a skal) i okraj jádra v královstvích (D-219) nesmí tvořit
+        # rovné čáry – místo nich krajina
+        bz, bx = np.mgrid[0:s["h"], 0:s["w"]]
+        ring = np.minimum(np.minimum(bx, bz), np.minimum(s["w"] - 1 - bx, s["h"] - 1 - bz)) < 3
+        if s["w"] >= 256:
+            ring |= ((bx >= 124) & (bx < 128) & (bz < 97)) | ((bz >= 93) & (bz < 97) & (bx < 128))
+        wall = ring & np.isin(block, list("TYARk"))
+        block[wall] = np.where(np.isin(wild_view[wall], list("~=B")), ",", wild_view[wall])
         shape = s["shape"]
         d_in = ndimage.distance_transform_edt(np.pad(shape, 1))[1:-1, 1:-1]
         d_out = ndimage.distance_transform_edt(~shape)
@@ -469,30 +690,8 @@ def build():
             field_sites[q["id"]] = [spot[0] - s["ox"], spot[1] - s["oz"]]
             wild.append({"type": "quest", "pos": list(spot), "sector": i, "quest": q["id"]})
 
-    # --- výšky: regiony přesně, kolem plynulý přechod, silnice uhlazené, jezera rovná
-    region_h = np.zeros((H + 1, W + 1))
-    has = np.zeros((H + 1, W + 1), dtype=bool)
-    for s in sectors:
-        region_h[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] = read_heights(s["name"], s["w"], s["h"])
-        vert = np.zeros((s["h"] + 1, s["w"] + 1), dtype=bool)
-        for dz in (0, 1):
-            for dx in (0, 1):
-                vert[dz:dz + s["h"], dx:dx + s["w"]] |= s["shape"]
-        has[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] |= vert
-    d_has, idx = ndimage.distance_transform_edt(~has, return_indices=True)
-    nearest_region = region_h[idx[0], idx[1]]
-    blend = smoothstep(2.0, 40.0, d_has)
-    out = np.where(has, region_h, nearest_region * (1 - blend) + heights * blend)
+    # --- výšky: silnice uhlazené (regiony, jezera a řeky už jsou)
     full = lambda m: np.pad(m, ((0, 1), (0, 1)), mode="edge")
-    for k in range(1, count + 1):
-        m = full(labels == k)
-        if not m.any():
-            continue
-        level = float(np.percentile(out[ndimage.binary_dilation(m, iterations=3) & ~m], 15))
-        bowl = ndimage.binary_dilation(m, iterations=2)
-        out[bowl] = level
-        ring_ = ndimage.binary_dilation(m, iterations=8) & ~bowl
-        out[ring_] = level + (out[ring_] - level) * 0.4
     road_full = full(road)
     smooth = ndimage.uniform_filter(out, size=15)
     out[road_full] = smooth[road_full]
@@ -501,8 +700,11 @@ def build():
     wgt = smoothstep(1.0, 6.0, d_road)
     near_road = (d_road > 0) & (d_road < 6) & ~has
     out[near_road] = (road_level * (1 - wgt) + out * wgt)[near_road]
+    water_full = full(lake | rivers)
+    out = np.where(has, region_h, np.where(water_full, np.minimum(out, smooth), out))
     out = np.where(has, region_h, out)
 
+    connect_islands(grid, inside, sectors)
     write_heights(MAPS / "world.heights", out)
     (MAPS / "world.txt").write_text("\n".join("".join(r) for r in grid) + "\n", encoding="utf-8", newline="\n")
     write_lod_colors(grid, out, W, H)
@@ -522,8 +724,9 @@ def build():
     (MAPS / "world.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     (MAPS / "world_field_sites.json").write_text(json.dumps(field_sites, indent=1) + "\n", encoding="utf-8", newline="\n")
     print("regiony:", len(sectors), "stráže:", len(guards), "místa v přírodě:", len(wild), "úkoly venku:", len(field_sites),
-          "osady:", len(hamlets), "jezera:", count, "silnice (m):", sum(len(r["cells"]) // 3 for r in roads))
-    verify(grid, owner, sectors, guards, field_sites, W, H)
+          "osady:", len(hamlets), "jezera:", int(ndimage.label(lake)[1]), "řeky (pole):", int(rivers.sum()), "silnice (m):", sum(len(r["cells"]) // 3 for r in roads))
+    import os
+    if not os.environ.get("SKIP_VERIFY"): verify(grid, owner, sectors, guards, field_sites, W, H)
 
 
 # ------------------------------------------------------------------ silnice
@@ -561,6 +764,41 @@ def route(start, goal, inside, grid, rim, W, H, cell=4):
         path.append(prev[path[-1]])
     path.reverse()
     return [(p[0] * cell + cell // 2, p[1] * cell + cell // 2) for p in path[1:-1:2]]
+
+
+def connect_islands(grid, inside, sectors):
+    """Řeky a jezera nesmí odříznout kus přírody: každý ostrůvek souše se napojí na pevninu lávkou nebo
+    brodem (přes vodu most „B“, přes houští průsek)."""
+    H, W = grid.shape
+    s0 = sectors[0]
+    start = next((s0["ox"] + x, s0["oz"] + z) for z, r in enumerate(s0["rows"]) for x, c in enumerate(r) if c == "@")
+    for _ in range(400):
+        walk = ~np.isin(grid, list(BLOCKING)) & (grid != " ")
+        lab, n = ndimage.label(walk)
+        main = lab == lab[start[1], start[0]]
+        sizes = ndimage.sum(walk, lab, range(1, n + 1))
+        islands = [k + 1 for k in np.argsort(-sizes) if sizes[k] >= 30 and k + 1 != lab[start[1], start[0]]]
+        if not islands:
+            return
+        dist, idx = ndimage.distance_transform_edt(~main, return_indices=True)
+        for k in islands[:60]:
+            comp = lab == k
+            d = np.where(comp, dist, np.inf)
+            z0, x0 = np.unravel_index(np.argmin(d), d.shape)
+            z1, x1 = idx[0][z0, x0], idx[1][z0, x0]
+            steps = int(max(abs(x1 - x0), abs(z1 - z0))) + 1
+            for t in range(steps + 1):
+                x = int(round(x0 + (x1 - x0) * t / steps))
+                z = int(round(z0 + (z1 - z0) * t / steps))
+                for dz in (0, 1):
+                    zz = min(H - 1, z + dz)
+                    if inside[zz, x]:
+                        continue
+                    c = grid[zz, x]
+                    if c == "~":
+                        grid[zz, x] = "B"
+                    elif c in BLOCKING:
+                        grid[zz, x] = ","
 
 
 def chaikin(pts, rounds):

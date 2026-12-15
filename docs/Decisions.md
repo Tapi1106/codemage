@@ -1391,3 +1391,17 @@ Rozhodnuto bez Daniela – ke kontrole: pěšiny vedoucí k okraji mapy regionu 
 Stráže jsou zrušené (`road_guard.gd` odstraněn). Hráč chodí, kam chce, a postup vedou úkoly, navigace a podmínky portálů do arén. Hranice regionu už není pás stromů: v pásu 8 polí kolem obrysu se příroda regionu a krajina světa náhodně prolínají a směrem ven řídnou. Pěšiny regionu pokračují až 14 polí za obrys. Generátor ověří, že aspoň čtvrtina hranice každého regionu je průchozí (kromě síní Jádra a Rady).
 
 Rozhodnuto bez Daniela – ke kontrole: do pozdějších regionů a jejich okolí se dá dojít hned. Silnější nepřátelé tam nejsou nijak zamčení, a pokud by to vadilo, zvážit varování nebo úrovně oblastí.
+
+## D-230 – Krajina jako ve skutečnosti: terén, řeky a okolí podle regionu (podle připomínek Daniela)
+
+Daniel upozornil na tři věci: řeka Města Funkcí končila uříznutá, vodní plochy byly nespojené a na hranicích byly rovné čáry. Generátor (`tools/maps/world.py`) proto:
+
+- **Terén:** kopce z šumu, pohoří z „hřebenového“ šumu (do ~90 m, mimo okolí regionů), hory na okraji s průlomem na jihu a mírný sklon celého kraje k průlomu.
+- **Regiony v terénu:** sedí na průměrné výšce svého okolí, vlastní reliéf mají zachovaný (posun výšek).
+- **Voda:** odtok se počítá zaplavením od průlomu (priority flood, mřížka 2 × 2 m), regiony jsou pro vodu překážka. Kotliny bez jezera jsou zanesené. Jezer je 16 největších kotlin (bez obřích bezodtokých ploch). Řeky jsou místa s velkým povodím a šířku mají podle povodí. Rovinou teče voda v obloucích (šum v pořadí zaplavení).
+- **Voda regionů:** voda na hranici regionu (řeka Města Funkcí, jezera, kanály) se napojí na síť. Nižší konec teče po spádu dál, vyšší dostane přítok od pramene.
+- **Okolí podle regionu:** hory, mokřady, lesy, pole nebo údolí s vlivem do ~300 m od regionu.
+- **Rovné čáry:** původní pásy stromů na okrajích map regionů a okraj jádra v královstvích nahradila krajina.
+- **Průchodnost:** ostrovy souše odříznuté vodou se napojí lávkou nebo průsekem.
+
+Rozhodnuto bez Daniela – ke kontrole: odtok vody je na jihu světa a hory na okraji zůstávají neprostupné.

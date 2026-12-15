@@ -9,10 +9,12 @@ func _initialize() -> void:
 	# [region, místní bod hráče, posun kamery od hráče, cíl pohledu od hráče]
 	WorldTerrain.load_data()
 	var shots := [
-		["village", Vector3(70, 0, 50), Vector3(-30, 75, 95), Vector3(0, 0, 0)],
-		["forest", Vector3(64, 0, 48), Vector3(40, 80, 100), Vector3(0, 0, 0)],
-		["abyss", Vector3(64, 0, 48), Vector3(-50, 70, 90), Vector3(0, 0, 0)],
-		["court", Vector3(64, 0, 48), Vector3(0, 90, 90), Vector3(0, 0, 0)],
+		["city", Vector3(150, 0, 20), Vector3(-30, 60, -90), Vector3(0, 0, 60)],
+		["city", Vector3(160, 0, 280), Vector3(20, 45, 80), Vector3(0, 0, -60)],
+		["mountains", Vector3(64, 0, 48), Vector3(-60, 70, 110), Vector3(0, 0, -40)],
+		["village", Vector3(70, 0, 60), Vector3(60, 60, 90), Vector3(0, 0, 0)],
+		["council_hall", Vector3(20, 0, 15), Vector3(-80, 70, 100), Vector3(0, 0, 0)],
+		["court", Vector3(64, 0, 48), Vector3(40, 30, 60), Vector3(-40, 0, -40)],
 	]
 	var k := 0
 	for shot in shots:
