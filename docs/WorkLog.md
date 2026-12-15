@@ -2,7 +2,7 @@
 
 ## 2026-12-15 · Soukromé vydání v0.1.35-playtest
 
-- Vydání v0.1.35-playtest (D-246 až D-254: mosty, brodění a voda, domy na svahu, cesty do kopce ve světě, hrad na plošině, Citadela bez teras, stromy u cest, ploty, kameny, keře a sudy na svahu). GUT na Windows 519/520 (1 odložený sanitizer), cpplite 42/42. Linuxový export spuštěn v Ubuntu 24.04 (headless, kód 0). SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main. Aktualizace přes spouštěč v oddělené instalaci tentokrát neověřena.
+- Vydání v0.1.35-playtest (D-246 až D-254: mosty, brodění a voda, domy na svahu, cesty do kopce ve světě, hrad na plošině, Citadela bez teras, stromy u cest, ploty, kameny, keře a sudy na svahu). GUT na Windows 519/520 (1 odložený sanitizer), cpplite 42/42. Linuxový export spuštěn v Ubuntu 24.04 (headless, kód 0). SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main. Spouštěč v0.1.34 v oddělené instalaci se z manifestu v main aktualizoval na v0.1.35 a hru spustil (kód 0).
 
 ## 2026-12-15 · Cesty ve světě (D-249)
 
