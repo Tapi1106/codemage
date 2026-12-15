@@ -112,7 +112,7 @@ func _unlock_prologue_content() -> void:
 	for c in u.get("concepts", []):
 		Knowledge.mark_familiar(c)
 	var fs: Dictionary = data.get("final_spell", {})
-	if not fs.is_empty() and GameState.grimoire[0].is_empty():
+	if not fs.is_empty():   # po resetu je ve slotu 0 startovní kód, spellbook je ale prázdný
 		GameState.set_spell(0, str(fs.name), str(fs.code))
 	if not "prologue_done" in GameState.flags:
 		GameState.flags.append("prologue_done")
