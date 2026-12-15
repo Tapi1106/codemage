@@ -449,7 +449,8 @@ func _ready() -> void:
 			var caption_width := width   # jméno kraje s pokrokem („· úkoly 0/9“) se do 340 px nevešlo a přetékalo z obrazovky
 			Hud.place(location, Control.PRESET_TOP_RIGHT, Vector2(-caption_width, map_size.y + 2.0), Vector2(caption_width, 29))
 			Hud.place(objective, Control.PRESET_TOP_RIGHT, Vector2(-width, map_size.y + 30.0), Vector2(width, 52))
-			Hud.place(objective_arrow, Control.PRESET_TOP_RIGHT, Vector2(-width - 58.0, map_size.y + 30.0), Vector2(52, 52))
+			# D-244: ?ipka i vzd?lenost z?stanou vedle mapy nad dr?hou hole.
+			Hud.place(objective_arrow, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 64.0, 0), Vector2(52, 52))
 			mini.queue_redraw()
 			var scroll_top := map_top + map_size.y + 84.0
 			Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, scroll_top), Vector2(width, 0))

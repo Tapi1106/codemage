@@ -1,5 +1,9 @@
 # CurrentState
 
+## Navigace (D-244)
+
+Šipka cíle a vzdálenost jsou vlevo nahoře vedle minimapy mimo dráhu hole. Ověřeno při sesílání v 720p a 1080p.
+
 ## Vstupn? test (D-243)
 
 Opakovan? kliknut? na ?Vyhodnotit? zobraz? jedin? v?sledek. Po zm?n? odpov?di p?edchoz? v?sledek zmiz?.

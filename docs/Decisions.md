@@ -1473,3 +1473,7 @@ Hráč se po smrti vracel tam, kudy do kraje vstoupil. Po načtení pozice upros
 ## D-243 ? Opakovan? vyhodnocen? vstupn?ho testu
 
 Panel testu vytvo?? zpr?vu a tla??tko prologu jen jednou. P?i ne?sp?chu je zobraz? a p?i zm?n? odpov?di skryje. Hr?? tak m??e odpov?di opravit bez hromad?n? v?sledk?.
+
+## D-244 – Šipka cíle vedle minimapy
+
+Při sesílání v 720p se hůl překrývala se šipkou, v 1080p i s údajem o vzdálenosti. Šipku s údajem proto zarovnáváme k hornímu okraji minimapy s mezerou 12 px vlevo od mapy. Při změně rozlišení zůstává na stejném místě vůči mapě.

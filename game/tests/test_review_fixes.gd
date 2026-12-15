@@ -90,6 +90,22 @@ func test_objective_arrow_points_along_route() -> void:
 	assert_not_null(game.objective_arrow)
 
 
+func test_arrow_keeps_clear_of_staff_at_720p() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	add_child_autofree(viewport)
+	var game := preload("res://scenes/main/village.tscn").instantiate()
+	viewport.add_child(game)
+	await wait_process_frames(2)
+	var arrow: Rect2 = game.objective_arrow.get_global_rect()
+	var map_rect: Rect2 = game._minimap.get_global_rect()
+	assert_lte(arrow.end.x, map_rect.position.x)
+	assert_eq(arrow.position.y, map_rect.position.y)
+	viewport.size = Vector2i(1920, 1080)
+	await wait_process_frames(2)
+	assert_eq(game.objective_arrow.get_global_rect().position.y, game._minimap.get_global_rect().position.y)
+
+
 func test_region_progress_counts_quests_needed_for_guardian() -> void:
 	GameState.new_game()
 	var p := Quests.region_progress(1)

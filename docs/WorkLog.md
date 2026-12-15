@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Navigace (D-244)
+
+Šipka cíle a vzdálenost jsou vlevo nahoře vedle minimapy mimo dráhu hole. Ověřeno při sesílání v 720p a 1080p.
+
 ## 2026-12-15 ? Vstupn? test
 
 - D-243 opravuje duplikov?n? zpr?vy a nab?dky prologu. Regresn? test v test_controls.gd ov??uje C++ i Python.
