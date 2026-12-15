@@ -53,7 +53,7 @@ func interact(game: Node) -> void:
 		return
 	if requires != "" and not Quests.check(requires) and (trial_portal or not Quests.check(requires.replace("active", "done"))):
 		if requires.begins_with("flag:prologue"):
-			game.hud.log_message("Ada tě ještě potřebuje – dokonči výcvik.", "warning")
+			game.hud.log_message("Ada tě ještě potřebuje – dokonči výcvik." if Loc.language == "cs" else "Ada still needs you – finish your training.", "warning")
 			return
 		var cs := Loc.language == "cs"
 		var message := ("Portál se otevře, až přijmeš zkoušku tohoto regionu." if cs else "Accept this region's trial to open the arena portal.") if trial_portal else (

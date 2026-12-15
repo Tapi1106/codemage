@@ -1461,3 +1461,7 @@ Spodek koruny listnáče byl zhruba ve výšce očí v první osobě (1,15 m), t
 ## D-240 – Les se mezi podrobnými stromy a kužely prolíná (podle revize grafiky)
 
 Kolem hráče jsou bloky 32 × 32 v plném detailu (±4 bloky), dál les z kuželů. Když hráč přešel hranici bloku, celá řada bloků na okraji se skokem přepnula z kuželů na podrobné stromy (a zpět), takže les „poskočil“. Teď o tom rozhoduje vzdálenost od kamery s prolnutím (visibility range, `FADE_SELF`): podrobné stromy mizí mezi 110 a 130 m, kužely se u postavených bloků objevují od 90 m (krátké překrytí místo díry). Nepostavený blok je vždy dál než 144 m, takže se díra neotevře. U bloků bez podrobného detailu jsou kužely vidět vždy. Kompromis: podrobné stromy končí kolem 120 m místo na okraji pásma bloků (128–180 m). Při pevné kameře a posunu hráče o 20 cm přes hranici bloku se snímek mění o 0,07 % pixelů místo 0,14 % (zbytek jsou keře a kameny nového bloku).
+
+## D-241 – Anglická hra bez zbylých českých textů (podle revize logiky)
+
+V anglické hře zůstávaly české texty: název startovního kouzla a prázdných slotů (ukládají se do pozice), nápisy „Odraženo!“ / „Kouzlo rozbito!“ u bosse, nápis a zpráva o nové úrovni, „Kodex:“ v logu, „štít“ u životů, hláška portálu prologu a několik textů editorů (build, hack, úlohy, grimoár, konzole). Všechny mají anglickou větev podle `Loc.language`. Závěrečné kouzlo prologu má v datech `name_en` (generátor `tools/data/onboarding_content.py`), název se volí podle jazyka v okamžiku zápisu, takže pozice z jednoho jazyka si název ponechá. Test: `test_logic_fixes.gd`.

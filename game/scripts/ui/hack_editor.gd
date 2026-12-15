@@ -61,7 +61,7 @@ func _ready() -> void:
 	ok.pressed.connect(submit)
 	buttons.add_child(ok)
 	var cancel := Button.new()
-	cancel.text = "Vzdát (Esc)"
+	cancel.text = ("Vzdát (Esc)" if Loc.language == "cs" else "Give up (Esc)")
 	cancel.pressed.connect(func(): _end("abort"))
 	buttons.add_child(cancel)
 

@@ -610,7 +610,7 @@ func summary_text() -> String:
 func save() -> bool:
 	var r := code_panel.compile_now()
 	if r.get("over_limit", false):
-		_info.text = "Nelze uložit: překročen limit příkazů hůlky."
+		_info.text = ("Nelze uložit: překročen limit příkazů hůlky." if Loc.language == "cs" else "Cannot save: the wand statement limit is exceeded.")
 		return false
 	if _preview.ok and _preview.analysis.get("power_was_limited", false):
 		_info.text = "Nelze uložit: " + str(_preview.analysis.power_error) if Loc.language == "cs" else "Cannot save: " + str(_preview.analysis.power_error)

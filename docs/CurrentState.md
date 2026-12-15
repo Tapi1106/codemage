@@ -1,5 +1,9 @@
 # CurrentState
 
+## Anglická verze bez českých zbytků (D-241)
+
+Startovní kouzlo, prázdné sloty, nápisy u bosse a nové úrovně i texty editorů jsou v anglické hře anglicky.
+
 ## Les bez skoků (D-240)
 
 Podrobné stromy a vzdálené kužely se prolínají podle vzdálenosti, les při přechodu mezi bloky neposkakuje.

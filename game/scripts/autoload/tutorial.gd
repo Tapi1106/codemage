@@ -113,7 +113,7 @@ func _unlock_prologue_content() -> void:
 		Knowledge.mark_familiar(c)
 	var fs: Dictionary = data.get("final_spell", {})
 	if not fs.is_empty():   # po resetu je ve slotu 0 startovní kód, spellbook je ale prázdný
-		GameState.set_spell(0, str(fs.name), str(fs.code))
+		GameState.set_spell(0, _spell_name(fs), str(fs.code))
 	if not "prologue_done" in GameState.flags:
 		GameState.flags.append("prologue_done")
 	GameState.tutorial_step = -1
@@ -266,6 +266,11 @@ func complete_step() -> void:
 		enter_step(step + 1)
 
 
+## Jméno závěrečného kouzla prologu v jazyce hry (data mají „name“ česky a „name_en“).
+static func _spell_name(fs: Dictionary) -> String:
+	return str(fs.name) if Loc.language == "cs" else str(fs.get("name_en", fs.name))
+
+
 func _finish() -> void:
 	active = false
 	GameState.tutorial_step = -1
@@ -273,7 +278,7 @@ func _finish() -> void:
 		GameState.flags.append("prologue_done")
 	var fs: Dictionary = data.get("final_spell", {})
 	if not GameState.grimoire[0].ok and not fs.is_empty():
-		GameState.set_spell(0, str(fs.name), str(fs.code))
+		GameState.set_spell(0, _spell_name(fs), str(fs.code))
 	finished.emit()
 
 

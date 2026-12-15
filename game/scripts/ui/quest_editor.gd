@@ -118,7 +118,7 @@ func _init() -> void:
 	al.add_theme_color_override("font_color", UiTheme.TEXT)
 	_answer_box.add_child(al)
 	_answer = LineEdit.new()
-	_answer.placeholder_text = "výstup…"
+	_answer.placeholder_text = ("výstup…" if Loc.language == "cs" else "output…")
 	_answer_box.add_child(_answer)
 	_choices_box = VBoxContainer.new()
 	_answer_box.add_child(_choices_box)
@@ -729,7 +729,7 @@ func _refresh_adaptive() -> void:
 		return
 	match Quests.adaptive_offer(quest_id):
 		"hint":
-			_adaptive.text = "[b]Nedaří se?[/b] To je normální. [url=hint][color=#7a1f2b]Ukaž první nápovědu (zdarma)[/color][/url]"
+			_adaptive.text = ("[b]Nedaří se?[/b] To je normální. [url=hint][color=#7a1f2b]Ukaž první nápovědu (zdarma)[/color][/url]" if Loc.language == "cs" else "[b]Stuck?[/b] That is normal. [url=hint][color=#7a1f2b]Show the first hint (free)[/color][/url]")
 			_adaptive.visible = true
 		"example":
 			var sim: Dictionary = qdef.similar
@@ -751,7 +751,7 @@ func _on_adaptive_meta(meta) -> void:
 func _offer_timed_help() -> void:
 	if not visible or quest_id == "" or last_result.get("passed", false):
 		return
-	_adaptive.text = "[b]Potřebuješ pomoct?[/b] [url=hint][color=#7a1f2b]Ukaž nápovědu[/color][/url]  ·  Najeď myší na slova v kódu – každé má vysvětlení."
+	_adaptive.text = ("[b]Potřebuješ pomoct?[/b] [url=hint][color=#7a1f2b]Ukaž nápovědu[/color][/url]  ·  Najeď myší na slova v kódu – každé má vysvětlení." if Loc.language == "cs" else "[b]Need help?[/b] [url=hint][color=#7a1f2b]Show a hint[/color][/url]  ·  Hover over words in the code – each one has an explanation.")
 	_adaptive.visible = true
 
 
@@ -990,7 +990,7 @@ func _refresh_hints() -> void:
 	var total: int = Quests.defs[quest_id].hints.size()
 	if level >= total:
 		_hint_btn.disabled = true
-		_hint_btn.text = "Nápovědy vyčerpány"
+		_hint_btn.text = ("Nápovědy vyčerpány" if Loc.language == "cs" else "No hints left")
 	else:
 		var cost := Quests.hint_cost(level + 1)
 		_hint_btn.disabled = GameState.hint_runes < cost

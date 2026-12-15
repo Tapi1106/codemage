@@ -728,6 +728,7 @@
   },
   "final_spell": {
     "name": "Ohnivá střela",
+    "name_en": "Fire Bolt",
     "code": "def cast(me, world):\n    sila = 5\n    me.shoot(Element.FIRE, me.facing(), sila)\n"
   }
 }

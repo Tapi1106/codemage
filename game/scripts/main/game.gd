@@ -460,7 +460,7 @@ func _ready() -> void:
 	if boss:
 		boss.announce.connect(hud.log_message)
 		boss.shield_absorbed.connect(_on_boss_shield)
-		boss.stunned.connect(func(_s, r): hud.show_banner("Odraženo!" if r == "odraz" else "Kouzlo rozbito!", Color("#ffd15c")))
+		boss.stunned.connect(func(_s, r): hud.show_banner(_stun_banner(r), Color("#ffd15c")))
 		camera.secondary_target = boss
 		camera.secondary_weight = 0.68
 		camera.distance = 15.0
@@ -700,7 +700,7 @@ func _on_reward_message(text: String) -> void:
 
 
 func _on_codex_unlocked(id: String) -> void:
-	hud.log_message("Kodex: " + Codex.title(id), "info")
+	hud.log_message(("Kodex: " if Loc.language == "cs" else "Codex: ") + Codex.title(id), "info")
 
 
 func _exit_tree() -> void:
@@ -942,10 +942,20 @@ func _quest_sound(_id: String, state: String) -> void:
 		Audio.play_sfx("quest_done", -3.0)
 
 
+## Nápis po odražení nebo rozbití kouzla bosse.
+static func _stun_banner(reason: String) -> String:
+	if Loc.language == "cs":
+		return "Odraženo!" if reason == "odraz" else "Kouzlo rozbito!"
+	return "Reflected!" if reason == "odraz" else "Spell broken!"
+
+
 func _on_level_up(lv: int) -> void:
 	Equipment.fire_event(Equipment.RingEvent.LEVEL_UP, player)
-	hud.show_banner("Úroveň %d!" % lv, Color("#9bd45c"))
-	hud.log_message("Nová úroveň %d: +1 bod do statistik, +%d body pro build(), +%d body dovedností (N)." % [lv, int(Balance.build.points_per_level), int(Skills.data.points_per_level)], "print")
+	var cs := Loc.language == "cs"
+	hud.show_banner(("Úroveň %d!" if cs else "Level %d!") % lv, Color("#9bd45c"))
+	var points := [lv, int(Balance.build.points_per_level), int(Skills.data.points_per_level)]
+	hud.log_message(("Nová úroveň %d: +1 bod do statistik, +%d body pro build(), +%d body dovedností (N)." if cs
+		else "Level %d: +1 stat point, +%d points for build(), +%d skill points (N).") % points, "print")
 	Audio.play_sfx("level_up")
 
 

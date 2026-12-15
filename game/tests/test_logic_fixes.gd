@@ -74,3 +74,17 @@ func test_combat_quest_done_emitted_once() -> void:
 	Quests.on_enemy_killed(kind, 0)
 	Quests.quest_changed.disconnect(counter)
 	assert_eq(done[0], 1, "quest_changed(id, done) právě jednou")
+
+
+func test_english_game_has_english_starter_texts() -> void:
+	# D-241: v anglické hře nezůstávají české názvy kouzel a nápisy
+	var original := Loc.language
+	Loc.language = "en"
+	GameState.new_game()
+	assert_eq(GameState.grimoire[0].name, "Fire Bolt")
+	assert_eq(GameState.grimoire[1].name, "Empty slot 2")
+	Tutorial.skip_prologue(false)
+	assert_eq(GameState.grimoire[0].name, "Fire Bolt", "přeskočený prolog zapíše anglický název")
+	assert_eq(load("res://scripts/main/game.gd")._stun_banner("odraz"), "Reflected!")
+	Loc.language = original
+	assert_eq(load("res://scripts/main/game.gd")._stun_banner("odraz"), "Odraženo!")

@@ -450,7 +450,7 @@ PROLOGUE = {
     "skip_test": SKIP_TEST,
     "skip_unlocks": {"codex": ["functions_basics", "elements", "semicolon", "variables", "blocks", "hacking", "build"],
                      "concepts": ["functions_basics", "expressions", "elements", "semicolon", "variables", "types", "blocks", "hacking"]},
-    "final_spell": {"name": "Ohnivá střela",
+    "final_spell": {"name": "Ohnivá střela", "name_en": "Fire Bolt",
                     "code": SPELL_HEAD + "    int sila = 5;\n    me.shoot(Element::Fire, me.facing(), sila);\n}\n"},
 }
 

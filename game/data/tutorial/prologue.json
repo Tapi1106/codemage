@@ -750,6 +750,7 @@
   },
   "final_spell": {
     "name": "Ohnivá střela",
+    "name_en": "Fire Bolt",
     "code": "void cast(Mage& me, World& world) {\n    int sila = 5;\n    me.shoot(Element::Fire, me.facing(), sila);\n}\n"
   }
 }

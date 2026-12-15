@@ -330,7 +330,7 @@ func _refresh_stats() -> void:
 		return
 	_hp_bar.max_value = player.max_hp
 	_hp_bar.value = player.hp
-	_hp_label.text = "%d/%d" % [player.hp, player.max_hp] + ("  +%d štít" % player.shield_points if player.shield_points > 0 else "")
+	_hp_label.text = "%d/%d" % [player.hp, player.max_hp] + (("  +%d štít" if Loc.language == "cs" else "  +%d shield") % player.shield_points if player.shield_points > 0 else "")
 	_mana_bar.max_value = player.max_mana
 	_mana_bar.value = player.mana
 	_mana_label.text = "%d/%d" % [int(player.mana), player.max_mana]

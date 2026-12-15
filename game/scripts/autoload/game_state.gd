@@ -106,7 +106,7 @@ func reset() -> void:
 	grimoire.clear()
 	for i in SLOT_COUNT:
 		var s := SpellData.new()
-		s.name = "Ohnivá střela" if i == 0 else "Prázdný slot %d" % (i + 1)
+		s.name = starter_spell_name() if i == 0 else ("Prázdný slot %d" if Loc.language == "cs" else "Empty slot %d") % (i + 1)
 		s.code = (PYTHON_STARTER if coding_language == "python" else STARTER_SPELL) if i == 0 else ""
 		grimoire.append(s)
 	recompile_all()
@@ -343,6 +343,11 @@ static func has_save(slot: int) -> bool:
 
 static func save_slot_status(slot: int) -> String:
 	return save_status_from_info(save_slot_info(slot))
+
+
+## Název startovního kouzla v jazyce hry (ukládá se do pozice jako jméno slotu).
+static func starter_spell_name() -> String:
+	return "Ohnivá střela" if Loc.language == "cs" else "Fire Bolt"
 
 
 static func save_status_from_info(info: Dictionary) -> String:

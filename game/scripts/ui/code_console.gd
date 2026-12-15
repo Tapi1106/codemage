@@ -36,11 +36,11 @@ func _build_ui() -> void:
 	var bar := HBoxContainer.new()
 	root.add_child(bar)
 	var title := Label.new()
-	title.text = "CodeMage – konzole kouzel"
+	title.text = ("CodeMage – konzole kouzel" if Loc.language == "cs" else "CodeMage – spell console")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(title)
 	var phase_label := Label.new()
-	phase_label.text = "Fáze:"
+	phase_label.text = ("Fáze:" if Loc.language == "cs" else "Phase:")
 	bar.add_child(phase_label)
 	_phase = SpinBox.new()
 	_phase.min_value = 1

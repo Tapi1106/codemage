@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Anglické texty
+
+- D-241: anglické názvy startovního kouzla a slotů, nápisy u bosse a nové úrovně, „Codex:“, „shield“ a texty editorů v anglické hře. Test v test_logic_fixes.
+
 ## 2026-12-15 · Les bez skoků
 
 - D-240: podrobné stromy a vzdálené kužely se prolínají podle vzdálenosti od kamery. Měřeno snímky z pevné kamery před/po přechodu hranice bloku, test v test_one_world.

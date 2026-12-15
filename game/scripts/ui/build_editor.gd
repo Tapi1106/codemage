@@ -62,7 +62,7 @@ func _init(as_page := false) -> void:
 	buttons.add_theme_constant_override("separation", 12)
 	content.add_child(buttons)
 	_apply = Button.new()
-	_apply.text = "Vtělit build"
+	_apply.text = ("Vtělit build" if Loc.language == "cs" else "Apply build")
 	_apply.pressed.connect(apply_build)
 	buttons.add_child(_apply)
 	for ex in ["tank", "runner", "mage"]:
@@ -95,9 +95,9 @@ func _fit_window() -> void:
 
 func _add_level_point(stat: String) -> void:
 	if BuildSystem.spend_level_point(stat):
-		_status.text = "Bod přidán."
+		_status.text = ("Bod přidán." if Loc.language == "cs" else "Point added.")
 	else:
-		_status.text = "Bod nelze přidat. Zkontroluj rozpočet a strop vlastnosti."
+		_status.text = ("Bod nelze přidat. Zkontroluj rozpočet a strop vlastnosti." if Loc.language == "cs" else "Cannot add the point. Check the budget and the stat cap.")
 	refresh()
 
 
@@ -181,6 +181,6 @@ func apply_build() -> bool:
 	_refresh_mana_regen()
 	build_applied.emit()
 	Audio.play_sfx("level_up", -4.0)
-	_status.text = "Build vtělen."
+	_status.text = ("Build vtělen." if Loc.language == "cs" else "Build applied.")
 	GameState.autosave()
 	return true
