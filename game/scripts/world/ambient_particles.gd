@@ -11,7 +11,7 @@ const STYLES := {
 	"motes": [Color("#8fb8ff"), 2.0, 70, 0.06, Vector2(0.05, 0.3), Vector3(0, 0.12, 0), 6.0],
 	"bits": [Color("#7cffc4"), 2.2, 90, 0.07, Vector2(0.3, 0.7), Vector3(0, -0.9, 0), 4.0],
 	"snow": [Color("#ffffff"), 1.0, 110, 0.06, Vector2(0.1, 0.3), Vector3(0.1, -0.5, 0), 7.0],
-	"pollen": [Color("#fff3a0"), 1.2, 45, 0.045, Vector2(0.05, 0.2), Vector3(0.06, 0.0, 0), 7.0],
+	"pollen": [Color("#f5d490"), 0.8, 45, 0.045, Vector2(0.05, 0.2), Vector3(0.06, 0.0, 0), 7.0],
 }
 const REGION_STYLE := {
 	"village": "pollen", "forest": "fireflies", "mountains": "snow", "city": "dust", "swamp": "fireflies",
@@ -80,6 +80,21 @@ func _configure(spec: Array) -> void:
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.vertex_color_use_as_albedo = true
 	mat.albedo_color = Color(color.r * energy, color.g * energy, color.b * energy, 1.0)
+	if style == "pollen":
+		var falloff := Gradient.new()
+		falloff.set_color(0, Color(1.0, 1.0, 1.0, 0.55))
+		falloff.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+		var spot := GradientTexture2D.new()
+		spot.gradient = falloff
+		spot.width = 16
+		spot.height = 16
+		spot.fill = GradientTexture2D.FILL_RADIAL
+		spot.fill_from = Vector2(0.5, 0.5)
+		spot.fill_to = Vector2(1.0, 0.5)
+		mat.albedo_texture = spot
+		mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		mat.distance_fade_min_distance = 1.5
+		mat.distance_fade_max_distance = 3.5
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * float(spec[3])
 	quad.material = mat

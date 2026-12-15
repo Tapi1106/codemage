@@ -1269,8 +1269,31 @@ func spawn_enemy(kind: String, pos: Vector3, variant := "") -> Enemy:
 func _build_environment(parent: Node3D) -> void:
 	var env := Environment.new()
 	var grade := LightGrade.new(ambient_color, sun_color, fog_color)
+	var map_name := map_path.get_file().get_basename()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = grade.fog
+	# Kobky, podzemní síně a arény používají mlhu i jako pozadí.
+	if not map_name.begins_with("boss_") and map_name not in ["abyss", "core", "council_hall"]:
+		var sky_material := ProceduralSkyMaterial.new()
+		if map_name == "swamp":
+			sky_material.sky_top_color = grade.fog.darkened(0.35)
+			sky_material.sky_horizon_color = grade.fog.lightened(0.06)
+			env.fog_sky_affect = 0.45
+		else:
+			sky_material.sky_top_color = Color("#496c89").lerp(grade.fog, 0.10)
+			sky_material.sky_horizon_color = grade.fog.lerp(grade.sun, 0.28)
+			env.fog_sky_affect = 0.12
+		sky_material.sky_curve = 0.16
+		sky_material.ground_horizon_color = sky_material.sky_horizon_color
+		sky_material.ground_bottom_color = grade.fog
+		var sky := Sky.new()
+		sky.sky_material = sky_material
+		sky.radiance_size = Sky.RADIANCE_SIZE_32
+		sky.process_mode = Sky.PROCESS_MODE_QUALITY
+		env.sky = sky
+		env.background_mode = Environment.BG_SKY
+		# Obloha slouží jako pozadí i v režimu Výkon. Materiály si zachovají původní osvětlení.
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = grade.ambient
 	env.ambient_light_energy = ambient_energy
@@ -1280,7 +1303,6 @@ func _build_environment(parent: Node3D) -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = grade.fog
 	# D-181: přízemní mlha v bažině a propasti (výšková mlha jen u země)
-	var map_name := map_path.get_file().get_basename()
 	if map_name in ["swamp", "abyss", "boss_r5", "boss_r6"]:
 		env.fog_height = 0.6
 		env.fog_height_density = 0.15 if map_name == "swamp" else 0.35
@@ -1288,8 +1310,6 @@ func _build_environment(parent: Node3D) -> void:
 	if world_mode:
 		# D-223: řidší mlha – z cest je vidět celý kraj (hrady, lesy, hory); hustota podle nálady regionu
 		env.fog_density = clampf(fog_density * 0.22, 0.0035, 0.011)
-		env.fog_aerial_perspective = 0.35
-	env.fog_sky_affect = 1.0
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 1.0
@@ -1303,6 +1323,7 @@ func _build_environment(parent: Node3D) -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	sun.rotation_degrees = sun_angle
 	sun.light_color = grade.sun
 	sun.light_energy = sun_energy
