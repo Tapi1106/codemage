@@ -632,3 +632,4 @@
 - 2026-12-15 (D-231): Krajina méně „plastová“ (skvrny trávy, kamenné svahy, jehličnany na svazích, méně skal a kvítí, plynulé řeky). Ostrá mapa okolí z world_map.png a skutečná mapa světa v záložce Svět.
 - 2026-12-15 (D-232): Mapa ve hře je jedna a přes celou obrazovku (celý svět, přiblížená na hráče), záložka Okolí zrušena. Natočen nový průlet jedním světem do hlavní nabídky.
 - 2026-12-15 · vydání v0.1.32-playtest (D-223 až D-232: jeden velký svět, obří království, volná příroda s úkoly, řeky a terén, mapa přes celou obrazovku, nový průlet v menu). GUT na Windows 496/497 (1 přeskočený), cpplite prošel. SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main.
+- 2026-12-15 (D-233): Průlet v menu natočen znovu v plném HD (1920 × 1080, MSAA 4×) na PC (grafická karta) a vydán jako v0.1.33-playtest.
