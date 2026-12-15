@@ -2,7 +2,7 @@
 
 ## 2026-12-15 · Soukromé vydání v0.1.34-playtest
 
-- Vydání v0.1.34-playtest (D-234 až D-245: minimapa a HUD v první osobě, jmenovky, stromy u cest a přechody lesa, anglické texty, návrat po smrti, Vyhodnotit, šipka cíle v 720p, únik uzlů mapy). GUT na Windows 507/508 (1 odložený), cpplite prošel na Windows i na Linuxu (g++, clang s ASan/UBSan). Linuxový export spuštěn v Ubuntu 24.04 (headless, kód 0). SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main.
+- Vydání v0.1.34-playtest (D-234 až D-245: minimapa a HUD v první osobě, jmenovky, stromy u cest a přechody lesa, anglické texty, návrat po smrti, Vyhodnotit, šipka cíle v 720p, únik uzlů mapy). GUT na Windows 507/508 (1 odložený), cpplite prošel na Windows i na Linuxu (g++, clang s ASan/UBSan). Linuxový export spuštěn v Ubuntu 24.04 (headless, kód 0). Spouštěč v0.1.33 v oddělené instalaci se z manifestu v main aktualizoval na v0.1.34 a hru spustil (kód 0). SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main.
 
 ## 2026-12-15 · Paměť mapy (D-245)
 
