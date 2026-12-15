@@ -1324,3 +1324,9 @@ Vesnice Proměnných používá náves s pěšinami a pásy obdělávaných pol�
 ## D-220 – Propojené cesty a atlas světa
 
 Sedmnáct venkovních sektorů je v jednom atlasu a spojují je pěší cesty. Na hranici sektoru hra krátce prolne obraz a načte souseda s původním zdravím a manou. Portály do arén a postupové podmínky používají dosavadní pravidla. Uložené pozice ponechávají identifikátory a souřadnice původních regionů. Tři královská města přidávají novou plochu na jih, aby existující souřadnice úkolů zůstaly platné.
+
+## D-221 – Vývojový průchod souvislým světem
+
+Venkovní svět používá jediný souřadný prostor 1760 × 1408 políček (11,74násobek součtu původních map). Původní terén 17 oblastí je vložený do společné krajiny. Cesty vedou přes svažité okolí, mezi oblastmi se plynule mění zalesnění a středem území prochází řeka. Na třech cestách stojí osady s návsí, studnou a zemědělskými pásy. Segmenty po 32 políčkách sdílejí výšky i kolize a přibývají před hráčem ve stejné scéně. Bosové mají nadále používat vlastní arény.
+
+Vývojový průchod lze spustit příkazem `godot --path game --script res://tools/overworld_preview.gd`. Zdrojové mapy kampaně zůstávají dostupné. Úkoly, NPC, souboje, návraty z arén a uložené pozice zatím nejsou přepojené na globální souřadnice.

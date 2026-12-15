@@ -31,6 +31,8 @@ const LOW_RELIEF := ["village_core", "village", "city", "abyss", "citadel", "tow
 	"academy", "council_hall"]
 var ground_tint := Color.WHITE
 var hide_gate_model := false
+var streamed_height := Callable()
+var streamed_tile := Callable()
 ## D-181: barva světla kompilačního obelisku podle regionu (každý region má „svůj“ obelisk)
 var waystone_color := Color("#6fd0f0")
 const WAYSTONE_COLORS := {"memory_forge": "#ffa055", "swamp": "#9ff08a", "abyss": "#b48cff", "core": "#ff7ad9",
@@ -138,6 +140,20 @@ func load_file(path: String) -> void:
 	load_text(FileAccess.get_file_as_string(path))
 
 
+func prepare_terrain(path: String) -> void:
+	_map_name = path.get_file().get_basename()
+	_read_rows(FileAccess.get_file_as_string(path))
+	_build_heights()
+
+
+func _read_rows(text: String) -> void:
+	_rows = text.replace("\r", "").strip_edges(false, true).split("\n")
+	var width := 0
+	for row in _rows:
+		width = maxi(width, row.length())
+	map_size = Vector2i(width, _rows.size())
+
+
 func load_text(text: String) -> void:
 	if has_meta(&"local_map_terrain"):
 		remove_meta(&"local_map_terrain")
@@ -153,12 +169,14 @@ func load_text(text: String) -> void:
 	tree_count = 0
 	_batches.clear()
 	_collider_shapes.clear()
-	_rows = text.replace("\r", "").strip_edges(false, true).split("\n")
-	var width := 0
-	for r in _rows:
-		width = maxi(width, r.length())
-	map_size = Vector2i(width, _rows.size())
-	_build_heights()
+	_read_rows(text)
+	if streamed_height.is_valid():
+		_heights.resize((map_size.x + 1) * (map_size.y + 1))
+		for z in map_size.y + 1:
+			for x in map_size.x + 1:
+				_heights[z * (map_size.x + 1) + x] = streamed_height.call(x, z)
+	else:
+		_build_heights()
 	_body = StaticBody3D.new()
 	_body.name = "Collision"
 	_body.collision_layer = 1
@@ -173,8 +191,9 @@ func load_text(text: String) -> void:
 			break
 		portals.pop_back()
 	if not has_relief():
-		_add_box_collider(Vector3(width / 2.0, -0.5, _rows.size() / 2.0), Vector3(width + 2, 1.0, _rows.size() + 2))
-	_build_boundaries()
+		_add_box_collider(Vector3(map_size.x / 2.0, -0.5, _rows.size() / 2.0), Vector3(map_size.x + 2, 1.0, _rows.size() + 2))
+	if not streamed_height.is_valid():
+		_build_boundaries()
 
 
 ## Souvislé kolize podél hran mezi mapou a prázdným prostorem.
@@ -253,7 +272,7 @@ func safe_spawn(requested: Vector3) -> Vector3:
 
 func cell_char(x: int, z: int) -> String:
 	if z < 0 or z >= _rows.size() or x < 0 or x >= _rows[z].length():
-		return " "
+		return streamed_tile.call(x, z) if streamed_tile.is_valid() else " "
 	return _rows[z][x]
 
 
