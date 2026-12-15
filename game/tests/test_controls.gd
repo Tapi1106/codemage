@@ -350,8 +350,11 @@ func test_map_shows_regions_and_toggles_offer_from_zoomed_marker() -> void:
 	var tabs: TabContainer = game.region_map.body.get_child(1)
 	tabs.current_tab = 1
 	await wait_process_frames(2)
-	var first: Label = tabs.get_tab_control(1).get_child(0).get_child(0)
-	assert_gt(first.size.x, 100.0)
+	var world_page := tabs.get_tab_control(1).get_child(0)
+	var atlas := world_page.get_child(0) as Control
+	assert_eq(atlas.get_script().resource_path, "res://scripts/ui/world_atlas.gd")
+	assert_gt(atlas.size.x, 100.0)
+	assert_true(world_page.get_child(1) is Label)
 	tabs.current_tab = 0
 	await wait_process_frames(2)
 	var routes: Array = game._quest_navigation.routes().filter(func(route): return route.available)

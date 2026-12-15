@@ -5,11 +5,11 @@ const FRAMES := 156
 const SIZE := Vector2i(832, 468)
 const SUBJECTS := {
 	"village": Vector2(19, 16), "forest": Vector2(61, 34),
-	"mountains": Vector2(68, 46), "city": Vector2(20, 19),
+	"mountains": Vector2(68, 46), "city": Vector2(64, 117),
 	"swamp": Vector2(88, 34), "abyss": Vector2(26, 13),
-	"citadel": Vector2(22, 16), "tower": Vector2(21, 14),
+	"citadel": Vector2(57, 119), "tower": Vector2(21, 14),
 	"core": Vector2(23, 14), "compiler_gate": Vector2(26, 13),
-	"headers_city": Vector2(20, 20), "warehouses": Vector2(23, 16),
+	"headers_city": Vector2(72, 119), "warehouses": Vector2(23, 16),
 	"memory_forge": Vector2(24, 15), "court": Vector2(24, 17),
 	"tool_workshop": Vector2(22, 14), "academy": Vector2(22, 17),
 	"council_hall": Vector2(19, 14),
@@ -69,7 +69,9 @@ func _capture(folder: String, region: String, index: int) -> bool:
 			push_error("Unexpected capture size: " + str(image.get_size()))
 			return false
 		image.convert(Image.FORMAT_RGB8)
-		frame_file.store_buffer(image.get_data())
+		if not frame_file.store_buffer(image.get_data()):
+			push_error("Cannot write capture frame for " + region)
+			return false
 	frame_file.close()
 	print("Captured ", region)
 	scene.queue_free()

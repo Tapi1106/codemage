@@ -417,6 +417,12 @@ def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2
     m.box(win_x, 1.0, hd, 0.45, 0.4, 0.04, hexc("#f7c66a"))
     m.box(win_x - 0.32, 1.0, hd, 0.16, 0.42, 0.06, hexc("#3b6b4f"))
     m.box(win_x + 0.32, 1.0, hd, 0.16, 0.42, 0.06, hexc("#3b6b4f"))
+    if h >= 2.6:
+        for x in (-w * 0.26, w * 0.26):
+            m.box(x, y0 + h * 0.68, hd, 0.44, 0.54, 0.04, TIMBER)
+            for dx in (-0.10, 0.10):
+                m.box(x + dx, y0 + h * 0.70, hd + 0.024, 0.14, 0.36, 0.015, hexc("#ecbd71"))
+            m.box(x, y0 + h * 0.66, hd + 0.04, 0.54, 0.07, 0.08, TIMBER)
     # střecha
     rise = {"thatch": 0.92, "tile": 1.37}.get(roof, 1.16)
     if roof == "thatch":
@@ -878,6 +884,8 @@ def build_all() -> list[str]:
     models.update({
         "house_thatch_0": timber_house(41, "thatch"), "house_thatch_1": timber_house(42, "thatch", w=2.4, d=2.4),
         "house_shingle_0": timber_house(43, "shingle"), "house_shingle_1": timber_house(44, "tile", w=2.8, h=1.9),
+        "town_house_0": timber_house(51, "tile", w=2.55, d=2.65, h=3.0),
+        "town_house_1": timber_house(54, "shingle", w=2.5, d=2.7, h=2.7),
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
         "city_arcade": city_arcade(), "mountain_cairn": mountain_cairn(), "forge_chimney": forge_chimney(),

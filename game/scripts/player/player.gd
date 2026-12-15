@@ -28,7 +28,7 @@ var world: GridWorld
 var _step_timer := 0.0
 const STEP_INTERVAL := 0.34
 const SURFACES := {"grass": "grass", "forest": "grass", "cobble": "stone", "plaza": "stone", "planks": "wood",
-	"path": "dirt", "sand": "dirt", "mud": "dirt", "water": "wood"}
+	"path": "dirt", "sand": "dirt", "mud": "dirt", "furrows": "dirt", "crops": "dirt", "water": "wood"}
 var _shield_sprite: Sprite3D
 
 @export var speed := 4.0

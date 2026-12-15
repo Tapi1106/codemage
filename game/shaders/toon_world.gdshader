@@ -160,6 +160,13 @@ void fragment() {
 		float var_ = texture(noise, floor(q) / 32.0).r - 0.5;
 		base *= 1.0 + var_ * 0.25;
 		base = mix(base, line_color.rgb, clamp(l, 0.0, 1.0) * line_color.a * 1.6);
+	} else if (pattern == 5 || pattern == 6) {
+		float row = smoothstep(0.23, 0.44, abs(fract(world_pos.x * 2.0) - 0.5));
+		float seedlings = step(0.25, fract(world_pos.z * 2.4 + floor(world_pos.x * 2.0) * 0.17));
+		base *= mix(1.16, 0.65, row);
+		if (pattern == 6) {
+			base = mix(base, vec3(0.22, 0.32, 0.058), (1.0 - row) * seedlings * 0.47);
+		}
 	} else if (pattern == 3) {
 		float w = sin(world_pos.x * 3.0 + TIME * 1.5) * sin(world_pos.z * 2.3 - TIME * 1.1);
 		base = mix(base, vec3(0.75, 0.95, 1.0), smoothstep(0.82, 0.9, w) * 0.6);

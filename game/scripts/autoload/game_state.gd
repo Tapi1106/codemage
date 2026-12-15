@@ -533,28 +533,52 @@ func load_game(slot: int) -> bool:
 
 
 ## Přechod mezi regiony (s krátkým zatmavením řeší scéna hry).
-func change_region(scene: String, spawn = null, save_on_arrival := false, gate_arrival := false) -> void:
+func change_region(scene: String, spawn = null, save_on_arrival := false, gate_arrival := false, carried_stats := {}) -> void:
 	if _region_change_pending:
 		return
 	_region_change_pending = true
-	_change_region.call_deferred(scene, spawn, save_on_arrival, gate_arrival)
+	_change_region.call_deferred(scene, spawn, save_on_arrival, gate_arrival, carried_stats)
 
 
-func _change_region(scene: String, spawn: Variant, save_on_arrival: bool, gate_arrival: bool) -> void:
+func _change_region(scene: String, spawn: Variant, save_on_arrival: bool, gate_arrival: bool, carried_stats: Dictionary) -> void:
 	var tree := get_tree()
 	var previous_spawn: Variant = pending_spawn
+	var previous_stats := pending_stats
 	pending_spawn = spawn
+	if not carried_stats.is_empty():
+		pending_stats = carried_stats
 	pending_gate_arrival = gate_arrival
 	tree.paused = false
 	Engine.time_scale = 1.0
+	var shade: ColorRect
+	var transition: CanvasLayer
+	if not carried_stats.is_empty() and DisplayServer.get_name() != "headless":
+		transition = CanvasLayer.new()
+		transition.layer = 100
+		transition.process_mode = Node.PROCESS_MODE_ALWAYS
+		tree.root.add_child(transition)
+		shade = ColorRect.new()
+		shade.color = Color("#17191c")
+		shade.modulate.a = 0.0
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		transition.add_child(shade)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		await shade.create_tween().tween_property(shade, "modulate:a", 1.0, 0.18).finished
 	var error := tree.change_scene_to_file(scene)
 	if error != OK:
 		pending_spawn = previous_spawn
+		pending_stats = previous_stats
 		pending_gate_arrival = false
 		_region_change_pending = false
+		if transition:
+			transition.queue_free()
 		push_error("Nelze načíst scénu %s: %s" % [scene, error_string(error)])
 		return
 	await tree.scene_changed
 	_region_change_pending = false
 	if save_on_arrival:
 		autosave()
+	if transition:
+		var reveal := shade.create_tween()
+		reveal.tween_property(shade, "modulate:a", 0.0, 0.32)
+		reveal.tween_callback(transition.queue_free)

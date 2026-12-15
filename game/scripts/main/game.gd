@@ -243,6 +243,9 @@ func _ready() -> void:
 		p.position = world.portals[i]
 		p.target_scene = cfg.get("scene", "")
 		p.region_gate = scene_file_path.get_file().get_basename() in RegionTravel.MAPS and p.target_scene.get_file().get_basename() in RegionTravel.MAPS
+		if p.region_gate:
+			p.road_player = player
+			p.road_direction = -1.0 if p.position.x < world.map_size.x * 0.5 else 1.0
 		p.target_spawn = RegionTravel.arrival(p.target_scene, scene_file_path, cfg.get("spawn", Vector3.ZERO), p.region_gate)
 		p.requires = "" if revisit else cfg.get("requires", "")
 		p.label = RegionTravel.label_for(p.target_scene)

@@ -101,6 +101,41 @@ func test_all_prop_models_have_surface_textures() -> void:
 	assert_gt(model_count, 0, "The model catalog was scanned")
 
 
+func test_rural_plots_and_town_houses_keep_different_footprints() -> void:
+	var village := GridWorld.new()
+	village.load_file("res://data/maps/village_core.txt")
+	assert_eq(village.ground_char(3, 3), "\uE19A")
+	assert_true(village.is_walkable(Vector2i(3, 3)))
+	village.free()
+	for region in ["city", "headers_city"]:
+		var map := GridWorld.new()
+		map.load_file("res://data/maps/%s.txt" % region)
+		var houses := 0
+		for z in range(2, 29):
+			for x in range(2, 38):
+				if map.cell_char(x, z) == "\uE198":
+					houses += 1
+					assert_false(map.is_walkable(Vector2i(x, z)))
+		assert_gt(houses, 5, region + ": taller urban street frontage")
+		map.free()
+
+
+func test_three_kingdoms_have_reachable_hill_castles() -> void:
+	var capitals := {"city": 64, "citadel": 57, "headers_city": 72}
+	for name in capitals:
+		var map := GridWorld.new()
+		map.load_file("res://data/maps/%s.txt" % name)
+		var x: int = capitals[name]
+		var summit := Vector2i(x, 125)
+		assert_eq(map.cell_char(summit.x, summit.y), "\uE19B", name)
+		assert_gt(map.height_at(x + 0.5, 125.5), 8.0, name)
+		var start := Vector2i(int(map.player_start.x), int(map.player_start.z))
+		var reached := _reachable(map, start)
+		assert_true(reached.has(Vector2i(x, 103)), name + ": city entrance")
+		assert_true(reached.has(Vector2i(x, 117)), name + ": castle gate")
+		map.free()
+
+
 func test_field_quests_cover_each_region_with_reachable_sites_and_working_lessons() -> void:
 	var route = preload("res://scripts/world/region_travel.gd")
 	for name in route.MAPS:

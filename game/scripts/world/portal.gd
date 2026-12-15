@@ -9,6 +9,9 @@ extends Node3D
 var label := ""
 var trial_portal := false
 var region_gate := false
+var road_player: Player
+var road_direction := 0.0
+var _road_armed := true
 
 
 func _ready() -> void:
@@ -28,10 +31,26 @@ func _ready() -> void:
 
 
 func prompt() -> String:
+	if road_player:
+		return ("Cesta · " if Loc.language == "cs" else "Road · ") + label
 	return Loc.t("ui.interact_enter") if label.is_empty() else "[%s] %s" % [Controls.key_caption("interact"), label]
 
 
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(road_player) or road_player.is_dead:
+		return
+	var offset := road_player.global_position - global_position
+	if absf(offset.z) > 1.15 or absf(offset.x) > 1.4:
+		_road_armed = true
+		return
+	if _road_armed and offset.x * road_direction >= -0.3 and road_player.velocity.x * road_direction > 0.05:
+		_road_armed = false
+		interact(get_tree().current_scene)
+
+
 func interact(game: Node) -> void:
+	if not is_instance_valid(game):
+		return
 	if requires != "" and not Quests.check(requires) and (trial_portal or not Quests.check(requires.replace("active", "done"))):
 		if requires.begins_with("flag:prologue"):
 			game.hud.log_message("Ada tě ještě potřebuje – dokonči výcvik.", "warning")
@@ -42,4 +61,5 @@ func interact(game: Node) -> void:
 		game.hud.log_message(message if not label.is_empty() else locked_text_cs, "warning")
 		return
 	Tutorial.on_leave()
-	GameState.change_region(target_scene, target_spawn, true, region_gate)
+	var carried := {"hp": road_player.hp, "mana": road_player.mana} if is_instance_valid(road_player) else {}
+	GameState.change_region(target_scene, target_spawn, true, region_gate, carried)

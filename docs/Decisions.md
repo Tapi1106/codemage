@@ -1316,3 +1316,11 @@ Vybavení na zemi používá prostorový model z pixelartové ikony konkrétníh
 ## D-218 – Opevněná nádvoří a regenerace many
 
 Brána Překladače, Kovárna Paměti a Dílna Nástrojů mají uzavřený obvod s kamennými věžemi a průchozími oblouky napojenými na cesty. Generátor kontroluje, že hradby nepřekryjí místa úkolů ani herní objekty. Kovárenské strouhy používají lávový odstín a záři. Menu přehrává znovu natočené záběry s dokončenými nádvořími. Statistiky rozlišují skutečnou regeneraci hráče a regeneraci náhledu buildu. Obě započítávají Proud many a uvádějí hodnotu za sekundu.
+
+## D-219 – Náves, měšťanské domy a královská města
+
+Vesnice Proměnných používá náves s pěšinami a pásy obdělávaných polí. Půdorysy českých vesnic a plužin dokládá [Archeologický atlas Čech](https://www.archeologickyatlas.cz/en/lokace/slavonice_jh_ves_pfaffenschlag) a [studie NPÚ](https://zpp.npu.cz/en/artkey/zpp-201506-0003_seeking-out-the-invisible-historic-plowfield-relics-of-extinct-medieval-villages-and-the-possibilities-of-dete.php). Dlážděná tržiště, úzké městské parcely a okružní hradby vycházejí z půdorysů [Českého Krumlova](https://whc.unesco.org/en/list/617/) a [Telče](https://whc.unesco.org/en/list/621/). Tři nové hrady stojí na hratelných kopcích v prodloužených sektorech Města Funkcí, Citadely Tříd a Města Hlaviček.
+
+## D-220 – Propojené cesty a atlas světa
+
+Sedmnáct venkovních sektorů je v jednom atlasu a spojují je pěší cesty. Na hranici sektoru hra krátce prolne obraz a načte souseda s původním zdravím a manou. Portály do arén a postupové podmínky používají dosavadní pravidla. Uložené pozice ponechávají identifikátory a souřadnice původních regionů. Tři královská města přidávají novou plochu na jih, aby existující souřadnice úkolů zůstaly platné.

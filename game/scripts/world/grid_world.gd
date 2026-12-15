@@ -23,6 +23,7 @@ const GROUND := {
 	".": ["grass", "#6b7a34"], ",": ["grass", "#7d8a3c"], "*": ["grass", "#6b7a34"], "=": ["path", "#8f7352"],
 	"c": ["cobble", "#7c7468"], "s": ["plaza", "#7f7a92"], "_": ["sand", "#c9aa78"], "p": ["planks", "#8a6f57"],
 	"~": ["water", "#28677c"], "d": ["forest", "#4b5527"], "m": ["mud", "#5c4a32"],
+	"\uE199": ["furrows", "#795037"], "\uE19A": ["crops", "#858543"],
 }
 const HIGH_RELIEF := ["mountains", "forest", "swamp"]
 const LOW_RELIEF := ["village_core", "village", "city", "abyss", "citadel", "tower", "core",
@@ -43,19 +44,23 @@ const OBJECTS := {
 	"w": "low_wall", "P": "gate", "D": "dungeon_wall", "I": "pillar", "t": "torch", "q": "chains", "W": "cobweb",
 	"Z": "sarcophagus", "o": "waystone", "\uE196": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
 	"\uE197": "city_arcade",
+	"\uE198": "town_house",
+	"\uE19B": "keep",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
 	"\uE197": "c",
+	"\uE198": "c",
+	"\uE19B": "s",
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
 	"\uE16A": "~", "\uE16B": "=", "\uE172": "c", "\uE173": "~", "\uE175": "~", "\uE178": "~", "\uE176": ".", "\uE177": ".", "\uE174": ".", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
-	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197"]
+	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197", "\uE198", "\uE19B"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
-	"smithy": Vector2(3, 2.6), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
+	"smithy": Vector2(3, 2.6), "town_house": Vector2(2.85, 2.9), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2),
 	"city_arcade": Vector2(2.94, 1.28)}
@@ -369,6 +374,12 @@ func _build_heights() -> void:
 				frontier.append(neighbor)
 	_heights.resize(count)
 	if low_relief:
+		var summit := Vector2.INF
+		for z in map_size.y:
+			var x: int = _rows[z].find("\uE19B")
+			if x >= 0:
+				summit = Vector2(x + 0.5, z + 0.5)
+				break
 		var noise := FastNoiseLite.new()
 		noise.seed = int(_map_name.hash())
 		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -380,7 +391,8 @@ func _build_heights() -> void:
 				var i := z * stride + x
 				var clearing := smoothstep(0.0, 5.0, float(flat_distance[i]))
 				var hill := smoothstep(-0.2, 0.7, noise.get_noise_2d(x, z))
-				_heights[i] = 1.15 * hill * clearing
+				var castle_hill := 0.0 if summit == Vector2.INF else 9.0 * (1.0 - smoothstep(13.0, 37.0, Vector2(x, z).distance_to(summit)))
+				_heights[i] = 1.15 * hill * clearing + castle_hill
 				raised = raised or _heights[i] > 0.001
 		if not raised:
 			_heights.clear()
@@ -487,9 +499,10 @@ func _build_ground() -> void:
 		terrain.set_faces(faces)
 		var owner := _body.create_shape_owner(_body)
 		_body.shape_owner_add_shape(owner, terrain)
-	var patterns := {"grass": 0, "path": 0, "plaza": 1, "cobble": 4, "sand": 0, "planks": 2, "forest": 0, "mud": 0}
+	var patterns := {"grass": 0, "path": 0, "plaza": 1, "cobble": 4, "sand": 0, "planks": 2, "forest": 0, "mud": 0,
+		"furrows": 5, "crops": 6}
 	var noise := {"grass": 0.32, "path": 0.18, "plaza": 0.06, "cobble": 0.08, "sand": 0.10, "planks": 0.06,
-		"forest": 0.38, "mud": 0.25}
+		"forest": 0.38, "mud": 0.25, "furrows": 0.23, "crops": 0.22}
 	_grass_tufts(rnd)
 	for kind in tools:
 		var st: SurfaceTool = tools[kind]
@@ -706,11 +719,9 @@ func _place(ch: String, x: int, z: int) -> void:
 		shape.shape = box
 		stop.add_child(shape)
 		add_child(stop)
-	if is_travel:
-		var trial := ch >= "\uE193"
-		var arch := Visual.model("trial_portal" if trial else "travel_arch")   # D-194: průhled – brána nesmí schovat hráče
+	if is_travel and ch >= "\uE193":
+		var arch := Visual.model("trial_portal")
 		arch.position = center
-		arch.rotation_degrees.y = 0.0 if trial else arch_rotation(x, z)
 		add_child(arch)
 	if ch == "~":
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
@@ -733,6 +744,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		"conifer": node = Visual.model("conifer_%d" % (seed_value % 3))
 		"house_thatch": node = Visual.model("house_thatch_%d" % (seed_value % 2))
 		"house_shingle": node = Visual.model("house_shingle_%d" % (seed_value % 2))
+		"town_house": node = Visual.model("town_house_%d" % ((floori(x / 3.0) + floori(z / 4.0)) % 2))
 		"market_stall": node = Visual.model("market_stall_%d" % (seed_value % 3))
 		"rune_stone": node = Visual.model("rune_stone_%d" % (seed_value % 3))
 		"crystal": node = Visual.model("crystal_%d" % (seed_value % 3))
@@ -742,6 +754,11 @@ func _place(ch: String, x: int, z: int) -> void:
 	if kind in ["tree", "autumn_tree", "conifer"]:
 		node.add_to_group("trees")
 	node.position = center
+	if ch == "\uE19B":
+		var castle_scale: float = {"city": 1.45, "citadel": 1.55, "headers_city": 1.40}.get(_map_name, 1.45)
+		node.scale = Vector3(castle_scale, castle_scale + 0.1, castle_scale)
+	if kind == "town_house" and ground_char(x, z - 2) in ["c", "s", "="] and ground_char(x, z + 2) not in ["c", "s", "="]:
+		node.rotation.y = PI
 	if kind in ["tree", "autumn_tree", "conifer", "rock", "rock_big", "bush", "crystal", "haystack", "barrel"]:
 		node.rotation_degrees.y = float(seed_value % 360)
 		var sc := 0.72 + float(seed_value % 5) * 0.05
@@ -765,7 +782,7 @@ func _place(ch: String, x: int, z: int) -> void:
 			_add_box_collider(center + Vector3.UP * bounds.y * 0.5, bounds)
 			return
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
-		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
+		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y) * node.scale if ch == "\uE19B" else Vector3(size.x, 2.0, size.y))
 
 
 const WALLISH := "#QDYRkwEP\uE16B"

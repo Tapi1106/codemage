@@ -154,6 +154,8 @@ func _ready() -> void:
 		_slots.append({"panel": p, "title": title, "key": key, "type": spell_type, "icon": ia, "shade": shade, "cd_max": 0.0})
 
 	var fit_bottom := func():
+		if not is_inside_tree():
+			return
 		var slot_width := slot_row.get_combined_minimum_size().x
 		var width := get_viewport_rect().size.x
 		var factor := clampf((width - 52.0) / (540.0 + slot_width), 0.05, 1.0)

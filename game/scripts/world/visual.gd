@@ -75,7 +75,7 @@ static func occlusion_cut(frag_uv: Vector2, frag_depth: float, frag_height: floa
 static func prop_surface(model_name: String) -> int:
 	if model_name.begins_with("chest_iron") or model_name.begins_with("chest_gold"):
 		return 6
-	for prefix in ["rune_stone", "chest", "house_thatch", "house_shingle", "tree", "conifer", "autumn_tree", "banner", "market_stall", "crystal"]:
+	for prefix in ["rune_stone", "chest", "house_thatch", "house_shingle", "town_house", "tree", "conifer", "autumn_tree", "banner", "market_stall", "crystal"]:
 		if model_name.begins_with(prefix + "_"):
 			model_name = prefix
 			break
@@ -86,7 +86,7 @@ static func prop_surface(model_name: String) -> int:
 			return 2  # dřevo a kování
 		"house_thatch":
 			return 8  # došky
-		"house_shingle", "tavern", "smithy":
+		"house_shingle", "town_house", "tavern", "smithy":
 			return 3  # omítka, trámy a krytina
 		"tree", "conifer", "autumn_tree", "bush", "log", "woodpile", "haystack":
 			return 4  # kůra, listí a sláma

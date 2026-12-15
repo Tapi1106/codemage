@@ -38,9 +38,9 @@ YcccccccccccXcRccccc,,===....._,c__________ccccccc______cce_~~~~~~~_,YYkkck=k==k
 kccccccccccccccccccc,,__=....._,c_________cccccccc_______c,BBBBBBBBB,cYkkY=kY_______cc,aaa..__,cc__w_==__============______...RR
 Rcccccccccccccccccccc,,_===..._,cc_______cccccccRcc______c,_~~~~~~~_$ccc_==_________cc,___.___,,cc===e====_,,,,,,___________..RR
 Rcccccccccccccccccccc,,__.==.._,,cc____cccc,,,,,ccc______cc__~~~~~__,cr===__R___r___cc,,______,,cc_w=_=____,,,,,,_______r_____RR
-Rccccccccrccccc_____cc,,_..=..__,,ccccccc,,,,,,,,cc______cc____~____cc===____________c===========c===_=____,,,,,______________RR
-R,,ccccccccc________c,,__.======================cc======cc=====____cc=_____________=c,,==____,==,cccc,,,,,,,,,,____..._____,,RR
-R,,,ccccccccccccc____cc,__....___=_____=______=_,,c_______c,,_____==c==_________e__==cc,_______=,,,,X,,,,,,,,,,____.....___,,,RR
+=====ccccrccccc_____cc,,_..=..__,,ccccccc,,,,,,,,cc______cc____~____cc===____________c===========c===_=____,,,,,______________RR
+====cccccccc________c,,__.======================cc======cc=====____cc=_____________=c,,==____,==,cccc,,,,,,,,,,____..._____,,RR
+=====cccccccccccc____cc,__....___=_____=______=_,,c_______c,,_____==c==_________e__==cc,_______=,,,,X,,,,,,,,,,____.....___,,,RR
 R,,,*cccccccccccc_____c,,_.....___________....__X,c_______c,,_=====cc_X___r________=_cR,,______=,,,,,,,,,,,,,,,___......__,,,cRR
 R,,,,rccccXccccc_____c,,__..........R.........__,c_R_____c*,_=___,rc_R__r______R__=_Rc,,______=r,,,,,,,,,,,,,,___......__,,ccRR
 R,,,,ccXccccccccc_____c*,__....................__,c_______c,,_=___,cc______________=__c,,______=_,,,,,R,,,,,,,,___......__,,ccRR
@@ -56,9 +56,9 @@ R____,,=ccccccccccccc,,___..._X,,ccc_cccc,,,___,,cc____=__cR,,___R______R___kYkc
 R____,,=RXcccccccccck,,YkY...__,,cccccccc,,R,_,,,Yc____=__cc,,___X_________kY,kcc_cccc,r,_Xk___R.......__=,,==ccc__=______ccc,RR
 R___,,=jccccccRcckYkY,,k_YYY___,,,ccccccc,,,,,,,,Ycc___=_ccc,,,,,__________YYkk___==___=,,Y,Y___R..r..___,,==,,kk__=______ccccRR
 R_R_,,cccccccccccYkckYkkYYk___,,,,,ccccc,,,,,,,,ckcccccccccc,,,,,,r__R___R__Y,Y_====___=,,k,,,,__________,==,,,ccc_=_____XccccRR
-R__,,,ccccccccckYY,YY,,,,,,,,,,,,,,,,*,,,,ccccXccccccccccccc,,,,,,,,,_______,,,_=__=___=ccccc,,,,,____,,===,,,,,cccc_r__ccccccRR
-R_,,*ccc__R_ccckk,,X,,,,,,,,,,,,,,,___,R,ccccccccccc,,,=,,,ccccccc,,,,_____======__=__==cccccccc,,,,,,r==,,,,X,,,ccccccccccccRR
-R,,,ccc__r___Yckk,,,,,,,ccccc,,,,______,,cc_____cRc,,,,=,,,cccccccc,,,,___R=,,,=_n_==n=_______Xccccccc===,,,,,,,,,,,cccjccXcccRR
+R__,,,ccccccccckYY,YY,,,,,,,,,,,,,,,,*,,,,ccccXccccccccccccc,,,,,,,,,_______,,,_=__=___=ccccc,,,,,____,,===,,,,,cccc_r__ccc=====
+R_,,*ccc__R_ccckk,,X,,,,,,,,,,,,,,,___,R,ccccccccccc,,,=,,,ccccccc,,,,_____======__=__==cccccccc,,,,,,r==,,,,X,,,cccccccccc====
+R,,,ccc__r___Yckk,,,,,,,ccccc,,,,______,,cc_____cRc,,,,=,,,cccccccc,,,,___R=,,,=_n_==n=_______Xccccccc===,,,,,,,,,,,cccjccX=====
 R,,,cc=______kY,k,,,,,,ccccccc,,,__*.___,cc______c,,,R_=_,,cccc_cccc,,,,_,,=,,,____=____R_____R___cccccc,,,,__,,,X,,,,,,,,cc$cRR
 kk,ccc=R_____YYkY,,,,,,cccccccc,__....__,c_______c,,___=_,,ccc____ccc,,=====,,,____l______________==_ccc,,,____,,,,,,,r,,,,cccRR
 YY,ccc=______YYkk,,,,,,cccc_ccc,__....__,c.kr____c,,___=YY,ccc____ccc===,,,,,,_____=____________jj=___cc,,,_____,*,,,,,,X,,cccRR

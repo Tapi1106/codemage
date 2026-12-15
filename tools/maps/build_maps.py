@@ -1455,6 +1455,173 @@ def expand_all() -> None:
     (OUT / "travel.json").write_text(json.dumps(travel, indent=2) + "\n", encoding="utf-8", newline="\n")
     open_interaction_spaces()
     fortify_workshop_districts()
+    shape_historic_settlements()
+    build_kingdom_capitals()
+    extend_overland_roads()
+
+
+def build_kingdom_capitals() -> None:
+    """Append three playable hill towns without shifting the original quest coordinates."""
+    capitals = [
+        ("city", 41, 64, 30, 98, 10),
+        ("citadel", 57, 57, 25, 102, 12),
+        ("headers_city", 71, 72, 32, 99, 9),
+    ]
+    for name, seed, center, west, east, ward_width in capitals:
+        filename = name + ".txt"
+        rows = (OUT / filename).read_text(encoding="utf-8").splitlines()
+        start = len(rows)
+        g = Grid(len(rows[0]), start + 58)
+        g.g[:start] = [list(row) for row in rows]
+        rng = random.Random(seed)
+        g.scatter(",", 1100, rng, ".", (3, start, g.w - 4, g.h - 4))
+        g.scatter("T", 140, rng, ".,", (3, start, g.w - 4, g.h - 4))
+        g.scatter("r", 50, rng, ".,", (3, start, g.w - 4, g.h - 4))
+        g.rect(west, start + 7, east, start + 48, ",")
+        summit = start + 29
+        # A bend in the main street opens out onto the market and the castle approach.
+        for z in range(start - 7, start + 53):
+            for x in range(center - 2, center + 3):
+                if g.get(x, z) in ".,=csdkTYARr*_":
+                    g.set(x, z, "c")
+        g.rect(34, start + 16, 94, start + 19, "c")
+        g.rect(34, start + 37, 94, start + 40, "c")
+        g.rect(center - 9, start + 10, center + 9, start + 19, "s")
+        for x, z in ((center - 5, start + 13), (center + 5, start + 13),
+                     (center - 5, start + 17), (center + 5, start + 17)):
+            g.set(x, z, "+" if name == "citadel" else "M")
+        g.set(center + 3, start + 16, "O")
+        for z in (start + 13, start + 23, start + 33, start + 43):
+            for x in list(range(west + 4, center - ward_width - 1, 4)) + list(range(center + ward_width + 3, east - 2, 4)):
+                kind = "F" if (x + z + seed) % 17 == 0 else "V" if x == west + 4 and z == start + 13 else "\ue198"
+                g.building(x, z, kind)
+        for x in (40, 54, 74, 90):
+            for z in (start + 18, start + 39):
+                g.set(x, z, "l")
+        for left, top, right, bottom, openings in (
+            (west, start + 7, east, start + 48, {(center, start + 7), (center, start + 48), (west, start + 18), (east, start + 18)}),
+            (center - ward_width, summit - 8, center + ward_width, summit + 7, {(center, summit - 8), (center, summit + 7)}),
+        ):
+            for x in range(left, right + 1):
+                for z in (top, bottom):
+                    g.set(x, z, "Q" if x in (left, right) else "\ue16b" if (x, z) in openings else "#")
+            for z in range(top + 1, bottom):
+                for x in (left, right):
+                    g.set(x, z, "\ue16b" if (x, z) in openings else "#")
+        g.building(center, summit, "\ue19b", 7)
+        for x, z in ((center - 6, summit - 3), (center + 6, summit - 3), (center - 6, summit + 3), (center + 6, summit + 3)):
+            g.set(x, z, "Q")
+        for x, z in ((center - 3, summit - 5), (center + 3, summit - 5), (center - 3, summit + 5), (center + 3, summit + 5)):
+            g.set(x, z, "f")
+        for z in (g.h - 1, g.h - 2):
+            g.rect(0, z, g.w - 1, z, "R")
+        for x in (0, g.w - 1):
+            g.rect(x, start, x, g.h - 1, "R")
+        g.save(filename)
+
+
+def extend_overland_roads() -> None:
+    """Carry the approach road to each side of the overworld sectors."""
+    for name in REGION_CHAIN:
+        filename = name + ".txt"
+        rows = (OUT / filename).read_text(encoding="utf-8").splitlines()
+        g = Grid(len(rows[0]), len(rows))
+        g.g = [list(row) for row in rows]
+        for z, row in enumerate(g.g):
+            for x, tile in enumerate(row):
+                if tile not in "\ue190\ue191\ue192":
+                    continue
+                edge = 0 if x < g.w // 2 else g.w - 1
+                for cx in range(min(edge, x), max(edge, x) + 1):
+                    for cz in range(z - 1, z + 2):
+                        ground = g.get(cx, cz)
+                        if ground == "~":
+                            g.set(cx, cz, "B")
+                        elif ground in ".,*d_m=csTYAkRr":
+                            g.set(cx, cz, "=")
+        g.save(filename)
+
+
+def shape_historic_settlements() -> None:
+    """Distinguish a rural green and long plots from stone markets and town lots."""
+    quests = json.loads((OUT.parent / "field_quests.json").read_text(encoding="utf-8"))
+    for name in ("village_core", "village", "city", "headers_city"):
+        filename = name + ".txt"
+        rows = (OUT / filename).read_text(encoding="utf-8").splitlines()
+        g = Grid(len(rows[0]), len(rows))
+        g.g = [list(row) for row in rows]
+        protected = {tuple(q[key]) for q in quests if q["map"] == name for key in ("contact", "site")}
+        if name.startswith("village"):
+            for z in range(10, 23):
+                for x in range(14, 28):
+                    if g.get(x, z) != "c" or (x, z) in protected:
+                        continue
+                    verge = x in (18, 19, 22, 23) and z not in (10, 15, 16, 17, 22)
+                    g.set(x, z, "c" if (x, z) == (18, 15) else "," if verge else "=")
+            plots = [(2, 3, 5, 6), (9, 3, 10, 7), (15, 24, 17, 29), (18, 25, 19, 29)]
+            if name == "village":
+                plots += [(36, 3, 38, 6), (40, 3, 43, 6), (4, 35, 7, 45),
+                          (9, 35, 12, 45), (14, 35, 17, 45), (19, 35, 21, 44)]
+            for index, (left, top, right, bottom) in enumerate(plots):
+                for z in range(top, bottom + 1):
+                    for x in range(left, right + 1):
+                        if g.get(x, z) in ".,*dkTAYr" and (x, z) not in protected:
+                            g.set(x, z, "\ue19a" if index % 3 != 1 else "\ue199")
+            for x, z, model in [(3, 7, "y"), (17, 28, "y"), (14, 28, "z"), (26, 3, "n"), (9, 27, "u")]:
+                if g.get(x, z) in ".,*" and (x, z) not in protected:
+                    g.set(x, z, model)
+        else:
+            if name == "city":
+                lots = [(12, 6), (28, 6), (9, 10), (31, 10), (5, 19), (35, 19), (4, 24), (35, 25)]
+                lanes = [(11, 4, 11, 13), (28, 4, 28, 12), (4, 22, 13, 22), (26, 22, 36, 22)]
+                stalls = [(17, 12), (23, 16), (15, 18), (26, 10)]
+            else:
+                lots = [(8, 4), (14, 4), (14, 9), (8, 9), (30, 9), (14, 18), (25, 18), (34, 24)]
+                lanes = [(3, 7, 18, 7), (22, 7, 36, 7), (4, 16, 18, 16), (22, 16, 36, 16)]
+                stalls = [(11, 12), (16, 11), (24, 12), (28, 16)]
+            for z in range(2, 29):
+                for x in range(2, 38):
+                    if g.get(x, z) in "HJ":
+                        g.set(x, z, "\ue198")
+            for x, z in lots:
+                footprint = [(cx, cz) for cx in range(x - 1, x + 2) for cz in range(z - 1, z + 2)]
+                if all(g.get(cx, cz) in ".,*k" and (cx, cz) not in protected for cx, cz in footprint):
+                    g.building(x, z, "\ue198")
+            for x0, z0, x1, z1 in lanes:
+                for z in range(z0, z1 + 1):
+                    for x in range(x0, x1 + 1):
+                        if g.get(x, z) in ".,*k" and (x, z) not in protected:
+                            g.set(x, z, "c")
+            for x, z in stalls:
+                if g.get(x, z) in ".,cs" and (x, z) not in protected:
+                    g.set(x, z, "M")
+            if name == "city":
+                extend_city_borough(g, protected)
+        g.save(filename)
+
+
+def extend_city_borough(g: Grid, protected: set[tuple[int, int]]) -> None:
+    """Build an east-gate borough with long plots, through streets and a second market."""
+    for z in range(6, 40):
+        for x in range(42, 80):
+            tile = g.get(x, z)
+            if (x, z) not in protected and tile in ".,*dkTAYrR":
+                street = z in (10, 11, 19, 20, 29, 30, 37, 38) or x in (49, 50, 62, 63, 75, 76)
+                market = 62 <= x <= 73 and 16 <= z <= 22
+                g.set(x, z, "s" if market else "c" if street else ",")
+    for x in range(40, 77):
+        for z in (19, 20, 21):
+            if (x, z) not in protected and g.get(x, z) in "~=.,c":
+                g.set(x, z, "B" if g.get(x, z) == "~" else "c")
+    for z in (8, 14, 17, 24, 27, 33, 35):
+        for x in (45, 54, 58, 67, 71, 78):
+            plot = [(cx, cz) for cx in range(x - 1, x + 2) for cz in range(z - 1, z + 2)]
+            if all(g.get(cx, cz) == "," and (cx, cz) not in protected for cx, cz in plot):
+                g.building(x, z, "\ue198")
+    for x, z, tile in [(64, 17, "M"), (70, 17, "M"), (68, 22, "O"), (47, 20, "l"),
+                       (59, 20, "l"), (74, 20, "l"), (62, 29, "f"), (75, 30, "f")]:
+        if (x, z) not in protected and g.get(x, z) in "cs":
+            g.set(x, z, tile)
 
 
 def fortify_workshop_districts() -> None:

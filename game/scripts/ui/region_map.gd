@@ -3,6 +3,7 @@ extends GameWindow
 signal route_selected
 
 const LocalMap = preload("res://scripts/ui/local_map.gd")
+const WorldAtlas = preload("res://scripts/ui/world_atlas.gd")
 
 var world: GridWorld
 var player: Player
@@ -45,12 +46,17 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	_local.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	location.add_child(_local)
 	var regions := ScrollContainer.new()
-	regions.name = "Regiony" if Loc.language == "cs" else "Regions"
+	regions.name = "Svět" if Loc.language == "cs" else "World"
 	tabs.add_child(regions)
 	var route := VBoxContainer.new()
 	route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	regions.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	regions.add_child(route)
+	var atlas := WorldAtlas.new()
+	atlas.player = player
+	atlas.world = world
+	atlas.here = p_region - 1
+	route.add_child(atlas)
 	for key: String in Knowledge.region_order:
 		var here := key == region_key
 		var prefix := "> " if here else "   "
