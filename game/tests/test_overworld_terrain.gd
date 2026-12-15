@@ -14,6 +14,18 @@ func test_overworld_preserves_all_regions_inside_one_large_extent() -> void:
 		assert_false(terrain.tile_at(rect.get_center().x, rect.get_center().y) == " ")
 
 
+func test_terrain_releases_sector_grids_with_last_chunk() -> void:
+	var terrain := Overworld.new()
+	var grids: Array[GridWorld] = []
+	for sector in terrain.sectors:
+		grids.append(sector.grid)
+	var chunk := terrain.build_chunk(Vector2i(10, 5))
+	terrain = null
+	chunk.free()
+	for grid in grids:
+		assert_false(is_instance_valid(grid), "Po uvoln?n? ter?nu nesm? z?stat datov? mapa kraje.")
+
+
 func test_neighboring_world_chunks_share_height_and_floor_collision() -> void:
 	var terrain := Overworld.new()
 	var left := terrain.build_chunk(Vector2i(10, 5))

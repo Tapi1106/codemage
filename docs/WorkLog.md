@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Paměť mapy (D-245)
+
+- Po třech instancích okna zůstávalo 12 uzlů. Po opravě žádný. Testy v test_one_world.gd a test_overworld_terrain.gd ověřují uvolnění okna i datových map všech 17 krajů. Celá sada GUT s --verbose prošla s 507 úspěšnými testy a jedním odloženým. Při ukončení Godot nehlásil úniky.
+
 ## 2026-12-15 · Navigace (D-244)
 
 Šipka cíle a vzdálenost jsou vlevo nahoře vedle minimapy mimo dráhu hole. Ověřeno při sesílání v 720p a 1080p.

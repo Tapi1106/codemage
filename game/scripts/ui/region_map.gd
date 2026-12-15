@@ -23,15 +23,16 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 		region_key = Knowledge.region_order[p_region - 1]
 	# D-232: v jednom světě je mapa jedna – celý svět přes celou obrazovku, přiblížená na okolí hráče
 	var whole_world := p_world.view_rect.size != Vector2i.ZERO
-	var tabs := TabContainer.new()
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.add_theme_stylebox_override("panel", UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 2))
+	var tabs: TabContainer
 	var location := VBoxContainer.new()
 	location.name = "Okolí" if Loc.language == "cs" else "Local area"
 	location.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if whole_world:
 		body.add_child(location)
 	else:
+		tabs = TabContainer.new()
+		tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tabs.add_theme_stylebox_override("panel", UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 2))
 		body.add_child(tabs)
 		tabs.add_child(location)
 	_routes_menu = OptionButton.new()
@@ -51,10 +52,19 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	_local.custom_minimum_size.y = 160.0
 	_local.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	location.add_child(_local)
+	var legend := label("Modrá značka: hlavní úkol · ! Vedlejší · Klikni pro trasu · Kolečko přiblíží · Pravým posuneš" if Loc.language == "cs" else "Blue marker: main quest · ! Side quest · Click to navigate · Scroll to zoom · Right-drag to pan", 22)
+	body.add_child(legend)
+	if whole_world:
+		legend.text += "  ·  1× = celý svět" if Loc.language == "cs" else "  ·  1× = whole world"
+	else:
+		_add_atlas(tabs, p_region)
+		tabs.tab_changed.connect(func(index: int): legend.visible = index == 0)
+
+
+func _add_atlas(tabs: TabContainer, p_region: int) -> void:
 	var regions := ScrollContainer.new()
 	regions.name = "Svět" if Loc.language == "cs" else "World"
-	if not whole_world:
-		tabs.add_child(regions)
+	tabs.add_child(regions)
 	var route := VBoxContainer.new()
 	route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	regions.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -74,12 +84,6 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 		var line := label(prefix + Tutorial.txt(Knowledge.region_names[key]) + suffix)
 		line.add_theme_color_override("font_color", UiTheme.INK)
 		route.add_child(line)
-	var legend := label("Modrá značka: hlavní úkol · ! Vedlejší · Klikni pro trasu · Kolečko přiblíží · Pravým posuneš" if Loc.language == "cs" else "Blue marker: main quest · ! Side quest · Click to navigate · Scroll to zoom · Right-drag to pan", 22)
-	body.add_child(legend)
-	tabs.tab_changed.connect(func(index: int): legend.visible = index == 0)
-	if whole_world:
-		legend.text += "  ·  1× = celý svět" if Loc.language == "cs" else "  ·  1× = whole world"
-		regions.free()
 
 
 func _ready() -> void:

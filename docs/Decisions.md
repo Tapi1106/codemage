@@ -1477,3 +1477,7 @@ Panel testu vytvo?? zpr?vu a tla??tko prologu jen jednou. P?i ne?sp?chu je zobra
 ## D-244 – Šipka cíle vedle minimapy
 
 Při sesílání v 720p se hůl překrývala se šipkou, v 1080p i s údajem o vzdálenosti. Šipku s údajem proto zarovnáváme k hornímu okraji minimapy s mezerou 12 px vlevo od mapy. Při změně rozlišení zůstává na stejném místě vůči mapě.
+
+## D-245 – Mapa vytváří jen používané ovládací prvky
+
+V otevřeném světě se místní mapa přidá přímo do okna. Pouze samostatné kraje vytvářejí TabContainer, jeho signál a atlas s přehledem krajů. Nepřipojený panel dříve přežíval zánik scény i se třemi vnitřními uzly. Vlastnictví datových map terénu zůstává beze změny.

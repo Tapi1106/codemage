@@ -146,3 +146,14 @@ func test_some_field_quests_move_into_the_wild_only_in_the_world() -> void:
 	assert_eq(Quests.defs[id].site, sites[id])
 	Quests.use_world_sites(false)
 	assert_eq(Quests.defs[id].site, region_site, "scény regionů mají původní místa")
+
+
+func test_world_map_releases_all_nodes_on_close() -> void:
+	var grid := GridWorld.new()
+	grid.view_rect = Rect2i(0, 0, 220, 220)
+	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	for i in 3:
+		var window := preload("res://scripts/ui/region_map.gd").new(grid, null, 1, null)
+		window.free()
+	assert_eq(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), before)
+	grid.free()

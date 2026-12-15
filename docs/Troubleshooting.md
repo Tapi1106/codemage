@@ -1,5 +1,9 @@
 # Troubleshooting
 
+## Osiřelé uzly po testech světa (D-245)
+
+Pokud GUT hlásí TabContainer po uvolnění světa, ověř, že se záložky vytvářejí pouze pro mapu se dvěma kartami. Při spuštění s --verbose ukáže Godot i typy zbylých objektů. Hlášení 17 GridWorld během testů terénu zachycuje datové mapy mimo strom, které ještě používají bloky terénu. Test test_terrain_releases_sector_grids_with_last_chunk ověřuje jejich zánik po uvolnění posledního bloku.
+
 ## Context7 – „Monthly quota exceeded“ (2026-11-29)
 Context7 MCP vrací vyčerpanou kvótu. Náhrada: číst primární zdroje přímo
 (README, `doc/`, CMake soubory z tagu godot-cpp, `godot --doctool` / `--dump-extension-api`

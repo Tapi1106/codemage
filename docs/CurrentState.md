@@ -1,5 +1,9 @@
 # CurrentState
 
+## Paměť mapy (D-245)
+
+Mapa otevřeného světa nevytváří záložky ani druhý atlas. Po čtyřech načteních a uvolněních lesní scény se počet uzlů pokaždé vrátil na 37 bez osiřelých uzlů.
+
 ## Navigace (D-244)
 
 Šipka cíle a vzdálenost jsou vlevo nahoře vedle minimapy mimo dráhu hole. Ověřeno při sesílání v 720p a 1080p.
