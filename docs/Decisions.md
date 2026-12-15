@@ -1437,10 +1437,27 @@ Po startu „znám základy“ (hra rovnou v otevřeném světě) zabírala mini
 
 Ruce se kreslí pod HUDem: lišta kouzel přeřízla rukáv a hůl a log zpráv při sesílání zakrýval levou ruku. Ruka s holí se teď drží vlevo od lišty kouzel (podle skutečné polohy slotů), ale nepřekročí střed obrazu. Na úzkých oknech (1280 × 720) tak rukáv pod lištu ještě trochu zasáhne. Log v první osobě končí před levou rukou (šířka 320–560 px), ve třetí osobě má plnou šířku. Hlavice hole může při sesílání v 720p krátce zasáhnout šipku cíle, která se ale kreslí nad ní.
 
+## D-236 – Obloha v krajích a jemnější pyl (podle revize grafiky, Codex)
+
+Pozadí bylo barvou mlhy (`fog_sky_affect` 1,0), takže obloha byla jednolitě hnědooranžová a splývala s horami. Otevřené kraje mají statickou procedurální oblohu: modrošedý zenit, horizont podle palety kraje (mlha a slunce), slabší vliv mlhy na oblohu (0,12). Bažina má tlumené odstíny z mlhy. Propast, jádro, Síň Rady a arény bossů dál používají pozadí v barvě mlhy. Okolní světlo zůstává z palety kraje, odrazy oblohy jsou vypnuté a radiance 32 × 32 (výkon); obloha se kreslí i v režimu Výkon. Ve světě odpadla vzdušná perspektiva mlhy (`fog_aerial_perspective`), která by vzdálený terén barvila oblohou. Vesnický pyl je tlumenější, má kulatou texturu s průhledným okrajem a mezi 3,5 a 1,5 m od kamery mizí (už nevypadá jako vadné pixely).
+
+## D-237 – Opravy herní logiky z revize (Claude Sonnet)
+
+- Nová hra nedědí `wand_tier` z předchozí hry v téže relaci (dřív šlo po načtení savu se vzácnou hůlkou začít novou hru s ní).
+- „Znám základy“ (`skip_prologue`) vždy zapíše závěrečné kouzlo prologu přes `set_spell`, takže je Ohnivá střela i v Knize mých kouzel.
+- Pokrok „· úkoly x/y“ u jména kraje se ukazuje ve všech krajích (zrušené omezení `region <= 9`), shodně s mapou.
+- Quest splněný bojem vyšle `quest_changed(id, "done")` jen jednou (zvuk splnění hrál dvakrát).
+- Napojení HUDu a hry na signály autoloadů jsou metody místo lambd, lambda cíle se v `_exit_tree` odpojí. Únik se v Godotu 4.7.2 nepotvrdil (lambdy se po uvolnění odpojí samy), změna je pojistka a čitelnější kód.
+- Testy: `game/tests/test_logic_fixes.gd`.
+
 ## D-238 – Čitelné jmenovky NPC (podle zadání Daniela)
 
-Jméno nad NPC mělo na obrazovce asi 10 px a na světlé zdi vesnice se ztrácelo. Navíc se útlum počítal z 3D vzdálenosti od chodidel hráče ke jmenovce ve výšce 2,3 m, takže jméno blednulo už u NPC 3–4 m daleko. Jméno je teď asi 2,4× větší (`NAME_SCALE` 0,011 místo 0,0045, stále stálá velikost na obrazovce) a má silnější obrys. Útlum se počítá z vodorovné vzdálenosti, dosah (3,5–6,5 m, D-214) zůstal, aby se jména v davu nepřekrývala. Čísla D-236 a D-237 jsou rezervovaná pro souběžné opravy logiky a oblohy.
+Jméno nad NPC mělo na obrazovce asi 10 px a na světlé zdi vesnice se ztrácelo. Navíc se útlum počítal z 3D vzdálenosti od chodidel hráče ke jmenovce ve výšce 2,3 m, takže jméno blednulo už u NPC 3–4 m daleko. Jméno je teď asi 2,4× větší (`NAME_SCALE` 0,011 místo 0,0045, stále stálá velikost na obrazovce) a má silnější obrys. Útlum se počítá z vodorovné vzdálenosti, dosah (3,5–6,5 m, D-214) zůstal, aby se jména v davu nepřekrývala.
 
 ## D-239 – Vyšší listnáče u cest (podle zadání Daniela)
 
 Spodek koruny listnáče byl zhruba ve výšce očí v první osobě (1,15 m), takže strom u cesty zakryl velkou část výhledu. Listnáče (`tree`, `autumn_tree`) do dvou polí od cesty, dlažby, náměstí nebo lávek jsou při skládání dávek protažené na výšku (`WALKWAY_TREE_STRETCH` 1,4), koruna začíná nad hlavou hráče. Model ani generátor se nemění, jehličnany a stromy dál od cest zůstávají jak byly.
+
+## D-240 – Les se mezi podrobnými stromy a kužely prolíná (podle revize grafiky)
+
+Kolem hráče jsou bloky 32 × 32 v plném detailu (±4 bloky), dál les z kuželů. Když hráč přešel hranici bloku, celá řada bloků na okraji se skokem přepnula z kuželů na podrobné stromy (a zpět), takže les „poskočil“. Teď o tom rozhoduje vzdálenost od kamery s prolnutím (visibility range, `FADE_SELF`): podrobné stromy mizí mezi 110 a 130 m, kužely se u postavených bloků objevují od 90 m (krátké překrytí místo díry). Nepostavený blok je vždy dál než 144 m, takže se díra neotevře. U bloků bez podrobného detailu jsou kužely vidět vždy. Kompromis: podrobné stromy končí kolem 120 m místo na okraji pásma bloků (128–180 m). Při pevné kameře a posunu hráče o 20 cm přes hranici bloku se snímek mění o 0,07 % pixelů místo 0,14 % (zbytek jsou keře a kameny nového bloku).

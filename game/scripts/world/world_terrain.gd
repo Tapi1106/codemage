@@ -17,6 +17,13 @@ const LOD_TILE := 128
 const LOD_STEP := 4
 const LOD_DROP := 0.8        ## hrubý terén leží pod podrobným, takže se nikde nepřekrývají
 const BUILD_BUDGET_MS := 7.0
+## D-240: podrobné stromy a vzdálené kužely se prolínají podle vzdálenosti od kamery (dřív se celý blok
+## přepnul skokem, když hráč přešel hranici bloku). Podrobné stromy mizí mezi TREE_FADE_END a +MARGIN, kužely
+## se objevují už o MARGIN dřív (krátké překrytí je lepší než díra). Nepostavený blok je nejblíž 5 × 32 − 16 =
+## 144 m, takže podrobné stromy vždy zmizí dřív, než chybí.
+const TREE_FADE_END := 110.0
+const TREE_FADE_MARGIN := 20.0
+const TREE_BATCHES := ["Batch_tree_", "Batch_autumn_tree_", "Batch_conifer_"]
 
 static var kept: WorldTerrain
 static var _rows := PackedStringArray()
@@ -229,6 +236,11 @@ func _build(key: Vector2i) -> void:
 	grid.streamed_height = func(x: int, z: int): return vertex_height(offset.x + x, offset.y + z)
 	grid.streamed_tile = func(x: int, z: int): return tile_at(offset.x + x, offset.y + z)
 	grid.load_text("\n".join(rows))
+	for child in grid.get_children():
+		if child is MultiMeshInstance3D and TREE_BATCHES.any(func(prefix: String): return child.name.begins_with(prefix)):
+			child.visibility_range_end = TREE_FADE_END
+			child.visibility_range_end_margin = TREE_FADE_MARGIN
+			child.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(grid)
 	chunks[key] = grid
 	_set_lod_visible(key, false)
@@ -236,7 +248,7 @@ func _build(key: Vector2i) -> void:
 
 func _set_lod_visible(key: Vector2i, visible_lod: bool) -> void:
 	if _tree_lods.has(key) and _tree_lods[key]:
-		_tree_lods[key].visible = visible_lod
+		_fade_tree_lod(_tree_lods[key], not visible_lod)
 	for mark: Dictionary in _landmarks:
 		if mark.chunk == key:
 			mark.node.visible = visible_lod
@@ -380,9 +392,16 @@ func _build_tree_lod(key: Vector2i) -> void:
 	mmi.multimesh = mm
 	mmi.material_override = _tree_material()
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visible = not chunks.has(key)
+	_fade_tree_lod(mmi, chunks.has(key))
 	add_child(mmi)
 	_tree_lods[key] = mmi
+
+
+## Kužely bloku s podrobnými stromy se objeví až v dálce (prolnutí), bez podrobného bloku jsou vidět vždy.
+static func _fade_tree_lod(mmi: GeometryInstance3D, detailed: bool) -> void:
+	mmi.visibility_range_begin = TREE_FADE_END - TREE_FADE_MARGIN if detailed else 0.0
+	mmi.visibility_range_begin_margin = TREE_FADE_MARGIN if detailed else 0.0
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 static var _tree_mat: StandardMaterial3D

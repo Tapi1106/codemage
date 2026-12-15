@@ -1,5 +1,14 @@
 # WorkLog
 
+## 2026-12-15 · Les bez skoků
+
+- D-240: podrobné stromy a vzdálené kužely se prolínají podle vzdálenosti od kamery. Měřeno snímky z pevné kamery před/po přechodu hranice bloku, test v test_one_world.
+
+## 2026-12-15 · Obloha, pyl a opravy logiky (Codex a Claude Sonnet)
+
+- D-236: procedurální obloha v otevřených krajích, tlumený kulatý pyl. Snímky před/po ve vesnici, horách, bažině, propasti a aréně.
+- D-237: nová hra bez zděděné hůlky, Ohnivá střela po přeskočení prologu, úkoly x/y v krajích 10–17, jedno ohlášení splnění, signály přes metody.
+
 ## 2026-12-15 · Stromy u cest
 
 - D-239: listnáče u cest mají vyšší kmen, koruna nezakrývá výhled v první osobě. Ověřeno snímkem před/po na cestě u vesnice.

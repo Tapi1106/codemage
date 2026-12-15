@@ -1,5 +1,13 @@
 # CurrentState
 
+## Les bez skoků (D-240)
+
+Podrobné stromy a vzdálené kužely se prolínají podle vzdálenosti, les při přechodu mezi bloky neposkakuje.
+
+## Obloha a opravy logiky (D-236, D-237)
+
+Otevřené kraje mají oblohu s modrošedým zenitem a teplým horizontem, pyl ve vesnici je jemný. Nová hra nedědí hůlku, přeskočený prolog zapíše Ohnivou střelu do Knihy kouzel, pokrok úkolů se ukazuje ve všech krajích a splnění úkolu se ohlásí jednou.
+
 ## Stromy u cest (D-239)
 
 Listnáče u cest mají vyšší kmen, takže koruna v první osobě nezakrývá výhled.

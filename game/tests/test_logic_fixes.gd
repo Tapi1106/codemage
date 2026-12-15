@@ -1,5 +1,5 @@
 extends GutTest
-## D-235: úniky lambd na signálech autoloadů, dědění hůlky, přeskočený prolog, pokrok regionů 10+, dvojitý emit quest_changed.
+## D-237: úniky lambd na signálech autoloadů, dědění hůlky, přeskočený prolog, pokrok regionů 10+, dvojitý emit quest_changed.
 
 func before_all() -> void:
 	gut.process_mode = Node.PROCESS_MODE_ALWAYS

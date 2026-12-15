@@ -113,6 +113,20 @@ func test_world_scene_runs_a_region_with_streamed_terrain_and_guards() -> void:
 	assert_eq(GameState.region_scene, "res://scenes/main/forest.tscn", "uložené truhly a pečeti mají dál klíč regionu")
 	assert_true(game.world.data_only)
 	assert_gt(game.terrain.chunks.size(), 9, "bloky terénu kolem hráče")
+	# D-240: podrobné stromy bloků mizí s prolnutím, kužely se objeví v dálce (žádné skokové přepnutí)
+	var faded := 0
+	for chunk in game.terrain.chunks.values():
+		for child in chunk.get_children():
+			if child is MultiMeshInstance3D and child.name.begins_with("Batch_tree_"):
+				assert_eq(child.visibility_range_end, WorldTerrain.TREE_FADE_END)
+				assert_eq(child.visibility_range_fade_mode, GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF)
+				faded += 1
+	assert_gt(faded, 0, "v lese jsou podrobné stromy s prolnutím")
+	for key in game.terrain._tree_lods:
+		var lod: GeometryInstance3D = game.terrain._tree_lods[key]
+		if lod:
+			assert_true(lod.visible, "kužely se neschovávají skokem, jen vzdáleností")
+			assert_eq(lod.visibility_range_begin > 0.0, game.terrain.chunks.has(key))
 	assert_eq(game.world.view().position, Vector2i(-110, -110), "mapa a navigace i v okolní přírodě")
 	assert_gt(game.enemies.size(), 0)
 	for p in game.root3d.get_children().filter(func(n): return n is Portal):
