@@ -798,6 +798,19 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 
 # ---------------------------------------------------------------- objekty
 
+## D-248: domy nemají podlahu ani základy, takže na svahu visela spodní strana ve vzduchu a hráč (v první osobě)
+## viděl zespodu do nitra. Dům stojí na nejnižším bodu svého půdorysu, vyšší terén se zarývá do stěn.
+const HOUSE_KINDS := ["house_thatch", "house_shingle", "tavern", "smithy", "town_house", "khouse"]
+const HOUSE_FOOTPRINT := 1.7   ## polovina půdorysu modelu (největší model má ~3,5 m)
+
+func house_base(center: Vector3) -> Vector3:
+	var low := center.y
+	for dx in [-HOUSE_FOOTPRINT, 0.0, HOUSE_FOOTPRINT]:
+		for dz in [-HOUSE_FOOTPRINT, 0.0, HOUSE_FOOTPRINT]:
+			low = minf(low, height_at(center.x + dx, center.z + dz))
+	return Vector3(center.x, low, center.z)
+
+
 func _place(ch: String, x: int, z: int) -> void:
 	var center := grounded(Vector3(x + 0.5, 0.0, z + 0.5))
 	if ch == "@":
@@ -881,6 +894,8 @@ func _place(ch: String, x: int, z: int) -> void:
 	if kind == "bridge":
 		_bridge(x, z, center)
 		return
+	if kind in HOUSE_KINDS:
+		center = house_base(center)
 	var node: Node3D
 	match kind:
 		"tree": node = Visual.model("tree_%d" % (seed_value % 3))
@@ -1245,6 +1260,8 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 				return _batch_simple(ch, kind, x, z, center, seed_value)
 			return false
 	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)).scaled(Vector3.ONE * scale), grounded(center))
+	if kind in HOUSE_KINDS:
+		xf.origin = house_base(xf.origin)
 	if kind in ["sailboat"]:
 		xf.origin.y = -WATER_DEPTH * 0.6
 	if kind in ARCH_BATCHED:
