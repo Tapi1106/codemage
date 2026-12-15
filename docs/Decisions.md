@@ -1425,4 +1425,6 @@ Rozhodnuto bez Daniela – ke kontrole: výběr a pořadí záběrů, denní sv�
 
 ## D-233 – Ostrý průlet v menu v plném HD (podle připomínky Daniela)
 
-Video v menu bylo v 960 × 540 a přes celou obrazovku vypadalo rozmazaně. Průlet se proto zachytává v 1920 × 1080 s vyhlazováním hran (MSAA 4×), na vlastní plátno (SubViewport), takže nezáleží na velikosti okna. Kolem kamery je víc podrobného terénu (7 bloků). Natáčí se na Danielově PC (grafická karta, software ve vývojovém kontejneru by to renderoval hodiny). Kóduje ffmpeg (prolínačky `xfade`, Theora kvalita 8), Pillow už není potřeba.
+Video v menu bylo v 960 × 540 a přes celou obrazovku vypadalo rozmazaně. Průlet se proto zachytává v 1920 × 1080 s vyhlazováním hran (MSAA 4×), na vlastní plátno (SubViewport), takže nezáleží na velikosti okna. Kolem kamery je víc podrobného terénu (7 bloků). Natáčí se na Danielově PC (grafická karta, software ve vývojovém kontejneru by to renderoval hodiny). Kóduje ffmpeg (prolínačky `xfade`, Theora kvalita 6 – kvalita 8 dala 127 MB, přes limit GitHubu 100 MB; 6 je na pohled stejně ostrá a má zhruba poloviční velikost), Pillow už není potřeba.
+
+Rozhodnuto bez Daniela – ke kontrole: kvalita videa 6 místo 8 kvůli velikosti (limit souboru na GitHubu 100 MB, menší stahování).

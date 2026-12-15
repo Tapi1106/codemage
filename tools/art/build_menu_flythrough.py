@@ -88,7 +88,7 @@ def encode_world(folder: Path) -> None:
     end = len(sources) * (shot - fade) + fade
     chain.append(f"{last}trim=start={fade:.4f}:end={end:.4f},setpts=PTS-STARTPTS,format=yuv420p[out]")
     output = GAME / "assets/ui/menu_flythrough.ogv"
-    command += ["-filter_complex", ";".join(chain), "-map", "[out]", "-an", "-c:v", "libtheora", "-q:v", "8", str(output)]
+    command += ["-filter_complex", ";".join(chain), "-map", "[out]", "-an", "-c:v", "libtheora", "-q:v", "6", str(output)]
     subprocess.run(command, check=True)
 
 
