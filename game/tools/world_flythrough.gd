@@ -40,7 +40,13 @@ func _run() -> void:
 	stage.add_child(_camera)
 	_camera.current = true
 	var shots := _shots()
-	if OS.get_cmdline_user_args().size() > 1:   # náhled: první a poslední snímek každého záběru jako PNG
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 1 and args[1].begins_with("shot="):   # jeden záběr na proces (méně paměti, snadné opakování)
+		var only := int(args[1].substr(5))
+		var ok: bool = await _capture(folder, only, shots[only])
+		quit(0 if ok else 1)
+		return
+	if args.size() > 1:   # náhled: první a poslední snímek každého záběru jako PNG
 		for i in shots.size():
 			for t in [0.0, 1.0]:
 				_place(shots[i], t)
