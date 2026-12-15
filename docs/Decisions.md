@@ -1465,3 +1465,7 @@ Kolem hráče jsou bloky 32 × 32 v plném detailu (±4 bloky), dál les z kuže
 ## D-241 – Anglická hra bez zbylých českých textů (podle revize logiky)
 
 V anglické hře zůstávaly české texty: název startovního kouzla a prázdných slotů (ukládají se do pozice), nápisy „Odraženo!“ / „Kouzlo rozbito!“ u bosse, nápis a zpráva o nové úrovni, „Kodex:“ v logu, „štít“ u životů, hláška portálu prologu a několik textů editorů (build, hack, úlohy, grimoár, konzole). Všechny mají anglickou větev podle `Loc.language`. Závěrečné kouzlo prologu má v datech `name_en` (generátor `tools/data/onboarding_content.py`), název se volí podle jazyka v okamžiku zápisu, takže pozice z jednoho jazyka si název ponechá. Test: `test_logic_fixes.gd`.
+
+## D-242 – Po smrti na poslední klidné místo (podle revize logiky)
+
+Hráč se po smrti vracel tam, kudy do kraje vstoupil. Po načtení pozice uprostřed boje to znamenalo návrat přímo do boje s čerstvými nepřáteli, ve světě zase cestu z hranice kraje. Hra si teď každou sekundu pamatuje poslední klidné místo: hráč stojí na zemi, na průchozím poli a v okruhu 16 m není živý nepřítel. Po smrti se kraj načte s příchodem na toto místo, takže se od něj nově postavení nepřátelé odsunou (`away_from_entry`, D-194). Totéž teď platí i pro smečky ve volné přírodě, které se dřív stavěly bez odsunu. V aréně bosse zůstává návrat na místo vstupu. Test: `test_review_fixes.gd`.

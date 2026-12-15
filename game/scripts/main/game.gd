@@ -53,6 +53,8 @@ var hack_system: HackSystem
 var hack_editor: HackEditor
 var boss_bar: ProgressBar
 var _entry_spawn: Vector3
+var _safe_point: Vector3          ## D-242: poslední klidné místo – tam se hráč vrátí po smrti
+var _safe_check := 0.0
 const WorkshopGolem = preload("res://scripts/world/workshop_golem.gd")
 const RegionBackdrop = preload("res://scripts/world/region_backdrop.gd")
 const WorldExpedition = preload("res://scripts/world/world_expedition.gd")
@@ -166,6 +168,7 @@ func _ready() -> void:
 		# cesta mezi regiony leží mimo obdélník regionu – výška ze světa
 		player.position = Vector3(requested.x, world.height_at(requested.x, requested.z) + 0.05, requested.z)
 	_entry_spawn = player.position
+	_safe_point = player.position
 	root3d.add_child(player)
 	if world_mode:
 		terrain.target = player
@@ -914,7 +917,7 @@ func _respawn() -> void:
 	if not player.is_dead:
 		return
 	GameState.pending_stats = {}
-	GameState.change_region(scene_path, _entry_spawn, true)
+	GameState.change_region(scene_path, _safe_point, true)
 
 
 func _open_codex(id: String) -> void:
@@ -1008,6 +1011,10 @@ func nearest_interactable() -> Node3D:
 
 
 func _process(_delta: float) -> void:
+	_safe_check -= _delta
+	if _safe_check <= 0.0:
+		_safe_check = 1.0
+		_remember_safe_point()
 	if world_mode and not _switching_sector and not player.is_dead:
 		var index := WorldTerrain.sector_index_at(player.global_position.x + sector_origin.x,
 			player.global_position.z + sector_origin.z, sector_index)
@@ -1246,6 +1253,25 @@ func _build_boss_bar() -> void:
 		label.add_theme_color_override("font_color", UiTheme.ACCENT)
 		label.text = "%s · %d %% HP" % [boss.display_name, ceili(100.0 * float(boss.hp) / boss.max_hp)])
 
+## D-242: dřív se hráč po smrti vracel tam, kudy do kraje vstoupil (po načtení pozice uprostřed boje znovu do
+## boje, ve světě až na hranici kraje). Teď se vrátí na poslední klidné místo: stál na zemi, na průchozím poli a
+## v okruhu SAFE_RADIUS nebyl živý nepřítel. V aréně bosse platí dál místo vstupu. Nově postavení nepřátelé se
+## od tohoto místa odsunou (away_from_entry), protože se stane místem příchodu.
+const SAFE_RADIUS := 16.0
+
+func _remember_safe_point() -> void:
+	if not is_instance_valid(player) or player.is_dead or not player.is_on_floor() or is_instance_valid(boss):
+		return
+	var cell := Vector2i(floori(player.position.x), floori(player.position.z))
+	if not world.is_walkable(cell):
+		return
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy is Node3D and enemy.has_method("is_alive") and enemy.is_alive() \
+				and enemy.global_position.distance_to(player.global_position) < SAFE_RADIUS:
+			return
+	_safe_point = player.position
+
+
 ## D-194: nepřítel z mapy nesmí stát hned u místa příchodu (v bažině hráč dostával zásahy dřív, než se pohnul).
 const ENTRY_SAFE_RADIUS := 6.0
 
@@ -1403,7 +1429,7 @@ func _place_wild_places() -> void:
 				for k in int(entry.get("count", 3)):
 					var pick: Dictionary = kinds[rnd.randi() % kinds.size()]
 					var offset := Vector3(rnd.randf_range(-2.5, 2.5), 0, rnd.randf_range(-2.5, 2.5))
-					spawn_enemy(pick.kind, at + offset, pick.get("variant", ""))
+					spawn_enemy(pick.kind, away_from_entry(at + offset), pick.get("variant", ""))
 			"treasure":
 				spawn_chest(str(entry.get("chest", "wood")), at)
 			"npc":

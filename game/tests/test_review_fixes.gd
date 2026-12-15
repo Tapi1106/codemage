@@ -18,6 +18,29 @@ func test_map_enemies_never_wait_next_to_the_entry() -> void:
 		assert_gte(flat.length(), 6.0 - 0.5, str(e.name))
 
 
+func test_respawn_point_follows_the_last_calm_place() -> void:
+	# D-242: po smrti se hráč vrací na poslední klidné místo, ne tam, kudy do kraje vstoupil
+	var game := preload("res://scenes/main/swamp.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.free()
+	var entry: Vector3 = game._entry_spawn
+	assert_eq(game._safe_point, entry, "na začátku je klidné místo vstup")
+	var calm: Vector3 = game.away_from_entry(entry + Vector3(0.5, 0, 0))
+	game.player.position = game.world.grounded(calm) + Vector3(0, 0.05, 0)
+	await wait_physics_frames(6)
+	game._remember_safe_point()
+	assert_almost_eq(game._safe_point, game.player.position, Vector3.ONE * 0.01, "bez nepřátel se místo zapamatuje")
+	var remembered: Vector3 = game._safe_point
+	var foe: Enemy = game.spawn_enemy("slime", game.player.position + Vector3(2, 0, 0))
+	game.player.position = game.world.grounded(entry) + Vector3(0, 0.05, 0)
+	await wait_physics_frames(6)
+	foe.global_position = game.player.global_position + Vector3(2, 0, 0)
+	game._remember_safe_point()
+	assert_eq(game._safe_point, remembered, "u nepřítele se klidné místo nemění")
+
+
 func test_walls_and_gates_fade_around_the_player() -> void:
 	var game := preload("res://scenes/main/city.tscn").instantiate()
 	add_child_autofree(game)

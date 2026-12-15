@@ -1,5 +1,9 @@
 # CurrentState
 
+## Návrat po smrti (D-242)
+
+Po smrti se hráč objeví na posledním klidném místě, kde kolem nebyl nepřítel, ne u vstupu do kraje.
+
 ## Anglická verze bez českých zbytků (D-241)
 
 Startovní kouzlo, prázdné sloty, nápisy u bosse a nové úrovně i texty editorů jsou v anglické hře anglicky.

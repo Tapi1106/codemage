@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Návrat po smrti
+
+- D-242: návrat po smrti na poslední klidné místo, smečky v přírodě se odsunou od místa příchodu. Test v test_review_fixes.
+
 ## 2026-12-15 · Anglické texty
 
 - D-241: anglické názvy startovního kouzla a slotů, nápisy u bosse a nové úrovně, „Codex:“, „shield“ a texty editorů v anglické hře. Test v test_logic_fixes.
