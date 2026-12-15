@@ -1,10 +1,12 @@
 # CurrentState
 
-## Celá hra v jedné velké mapě (D-223 až D-226)
+## Celá hra v jedné velké mapě s volnou přírodou (D-223 až D-227)
 
-Všech 17 regionů leží v jednom souvislém světě 3273 × 702 polí (`data/maps/world.txt`, výšky `world.heights`). Hra začíná i pokračuje ve scéně `scenes/main/world.tscn`. Regiony jsou vložené beze změny za sebou od západu k východu. Mezi nimi vedou silnice průsmyky divočinou, u každé stojí statek s poli, stodolou a mlýnem. Na vstupu do dalšího kraje hlídá stráž, která pustí dál až po poražení Strážce předchozího regionu (stejné podmínky jako dřívější brány). Arény bossů zůstávají samostatné scény s portálem ve světě.
+Svět má 2101 × 1938 polí (asi 4 km²; `data/maps/world.txt`, výšky `world.heights`). Hra začíná i pokračuje ve scéně `scenes/main/world.tscn`. Šestnáct regionů leží v kruhu kolem Síně Rady uprostřed, v pořadí příběhu. Mezi nimi je volná příroda: lesy, louky, 37 jezer, řeky, kopce a hory na okraji světa. Najdeš tam 12 osad u silnic (domy, zahrádky, studny, pole, mlýny, vesničané), tábory nepřátel s truhlou, zříceniny, smečky a poklady. Část polních úkolů každého regionu (102) se odehrává v okolní přírodě (`world_field_sites.json`). Zadavatel zůstává v regionu.
 
-Terén se kreslí po blocích 32 × 32 kolem hráče (±128 m). Dál je vidět hrubý terén, lesy z jednoduchých stromů do ~450 m a dominanty (hrady, katedrály, radnice, mlýny, brány). Mlha je ve světě řidší, takže z cest je vidět na hrady a hory. Region, ve kterém hráč stojí, dodává postavy, úkoly, nepřátele, hudbu a náladu. Na hranici kraje se vymění jen tato data (krátké prolnutí a nápis kraje), terén zůstává.
+Regiony propojují silnice. Do regionu se vchází jen průchodem v jeho hranici a každý vstup hlídá stráž. Ta pustí dovnitř až po poražení Strážce předchozího regionu (podmínky dřívějších bran). Z vesnice pustí ven až po první zkoušce. Arény bossů zůstávají samostatné scény s portálem v regionu.
+
+Terén se kreslí po blocích 32 × 32 kolem hráče. Dál je vidět hrubý terén, lesy a dominanty (hrady, katedrály, mlýny). Region, k jehož území hráč patří (nejbližší region), dodává postavy, úkoly, nepřátele, hudbu a náladu. Mapa regionu a navigace k úkolům zahrnují i 110 m přírody kolem regionu. Při přechodu do území jiného regionu se vymění jen tato data (krátké prolnutí a nápis kraje), terén zůstává.
 
 Tři hlavní města jsou obří království 256 × 304 polí s vlastním stylem: Město Funkcí (řeka, oválné Staré Město, hrad na kopci, Nové Město), Citadela Tříd (hradní skála se třemi prstenci hradeb a serpentinou) a Město Hlaviček (poloostrov v jezeře, kanály, palác na ostrově). Kolem jsou pole, sady, vinice, mlýny, statky, lesy a potoky.
 

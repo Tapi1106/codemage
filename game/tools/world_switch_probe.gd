@@ -12,9 +12,10 @@ func _run() -> void:
 	await process_frame
 	var g = current_scene
 	print("start ", g.scene_path, " pos ", g.player.global_position, " chunks ", g.terrain.chunks.size())
-	var edge: float = WorldTerrain.boundary_after(0) - g.sector_origin.x
+	var forest: Dictionary = WorldTerrain.sector_named("forest")
+	var target: Vector3 = Vector3(forest.origin[0] - 12.0, 0, forest.origin[1] + 41.5) - g.sector_origin
 	var terrain = g.terrain
-	g.player.global_position = Vector3(edge + 3.0, g.world.height_at(edge + 3.0, 100) + 0.1, g.player.global_position.z)
+	g.player.global_position = Vector3(target.x, g.world.height_at(target.x, target.z) + 0.2, target.z)
 	var t0 := Time.get_ticks_msec()
 	for i in 60:
 		await process_frame

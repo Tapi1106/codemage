@@ -134,6 +134,11 @@ func _ready() -> void:
 		var oz := int(sector_origin.z)
 		world.outside_height = func(x: float, z: float): return WorldTerrain.height(x + ox, z + oz)
 		world.streamed_tile = func(x: int, z: int): return WorldTerrain.tile_at(x + ox, z + oz)
+		var reach := int(WorldTerrain.meta.get("territory", 110))
+		world.view_rect = Rect2i(-reach, -reach, int(sector.size[0]) + reach * 2, int(sector.size[1]) + reach * 2)
+		world.set_meta(&"world_origin", Vector2i(ox, oz))
+		world.set_meta(&"scene_path", scene_path)
+	Quests.use_world_sites(world_mode)
 	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
 	root3d.add_child(world)
 	if world_mode:
@@ -294,6 +299,7 @@ func _ready() -> void:
 		root3d.add_child(p)
 	if world_mode:
 		_place_road_guards()
+		_place_wild_places()
 	if world.waystone != Vector3.INF:
 		var stone := TravelObelisk.new()
 		stone.position = world.waystone
@@ -978,7 +984,8 @@ func nearest_interactable() -> Node3D:
 
 func _process(_delta: float) -> void:
 	if world_mode and not _switching_sector and not player.is_dead:
-		var index := WorldTerrain.sector_index_at(player.global_position.x + sector_origin.x, sector_index)
+		var index := WorldTerrain.sector_index_at(player.global_position.x + sector_origin.x,
+			player.global_position.z + sector_origin.z, sector_index)
 		if index != sector_index:
 			_switch_sector(index)
 	if camera.first_person and not any_window_open() and not get_tree().paused:
@@ -1333,15 +1340,44 @@ func _switch_sector(index: int) -> void:
 	GameState.change_region(str(target.scene), local, true, false, {"hp": player.hp, "mana": player.mana})
 
 
-## Stráže na silnicích mezi regiony: pustí dál až po poražení Strážce předchozího regionu.
+## Stráže na vstupech do regionu (D-227): dovnitř pustí po Strážci předchozího regionu, z vesnice ven po první zkoušce.
 func _place_road_guards() -> void:
 	for entry: Dictionary in WorldTerrain.meta.get("guards", []):
-		if entry.from != sector.name and entry.to != sector.name:
+		if int(entry.sector) != sector_index:
 			continue
 		var guard := RoadGuard.new()
 		guard.requires = str(entry.requires)
 		guard.region = int(entry.region)
-		guard.destination = RegionTravel.label_for("res://scenes/main/%s.tscn" % entry.to)
+		guard.mode = str(entry.get("mode", "enter"))
+		guard.outward = -1.0 if str(entry.get("side", "west")) == "west" else 1.0
+		guard.destination = RegionTravel.label_for(scene_path)
 		var at := Vector3(float(entry.pos[0]) + 0.5, 0.0, float(entry.pos[1]) + 0.5) - sector_origin
 		guard.position = Vector3(at.x, world.height_at(at.x, at.z), at.z)
 		root3d.add_child(guard)
+
+
+## Příroda kolem regionu (D-227): smečky a tábory nepřátel, poklady a vesničané v osadách.
+func _place_wild_places() -> void:
+	var kinds: Array = world.spawns.filter(func(sp): return sp.kind != "dummy")
+	var rnd := RandomNumberGenerator.new()
+	for entry: Dictionary in WorldTerrain.meta.get("wild", []):
+		if int(entry.sector) != sector_index:
+			continue
+		var at := Vector3(float(entry.pos[0]) + 0.5, 0.0, float(entry.pos[1]) + 0.5) - sector_origin
+		at.y = world.height_at(at.x, at.z)
+		rnd.seed = hash(entry.pos)
+		match str(entry.type):
+			"pack":
+				if kinds.is_empty():
+					continue
+				for k in int(entry.get("count", 3)):
+					var pick: Dictionary = kinds[rnd.randi() % kinds.size()]
+					var offset := Vector3(rnd.randf_range(-2.5, 2.5), 0, rnd.randf_range(-2.5, 2.5))
+					spawn_enemy(pick.kind, at + offset, pick.get("variant", ""))
+			"treasure":
+				spawn_chest(str(entry.get("chest", "wood")), at)
+			"npc":
+				var npc := NpcFigure.new()
+				npc.sprite_name = str(entry.get("sprite", "npc_villager"))
+				npc.position = at
+				root3d.add_child(npc)

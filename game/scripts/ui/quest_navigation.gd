@@ -17,17 +17,43 @@ var _last_cell := Vector2i(-1, -1)
 var _dirty := true
 
 
+## „žádné pole“ – ve světě jsou záporné souřadnice platné (příroda západně a severně od regionu)
+const NONE := Vector2i(-1048576, -1048576)
+static var _grid_cache: Dictionary = {}
+static var _touched: Dictionary = {}   ## buňky, které se v mřížce regionu měnily (překážky polních úkolů)
+var _cache_key := ""
+
+
 func _init(world: GridWorld, player: Player, scene: Node) -> void:
 	_world = world
 	_player = player
 	_scene = scene
-	_grid.region = Rect2i(Vector2i.ZERO, world.map_size)
+	# D-227: ve světě i okolní příroda (úkoly v ní); mřížka regionu se pamatuje pro další návštěvy
+	var area := world.view()
+	var key := "%s:%s" % [str(scene.get("scene_path")), area]
+	_cache_key = key if world.view_rect.size != Vector2i.ZERO else ""
+	if _cache_key != "" and _grid_cache.has(key):
+		_grid = _grid_cache[key]
+		var touched: Dictionary = _touched.get(key, {})
+		for cell: Vector2i in world.field_blockers:
+			touched[cell] = true
+		for cell: Vector2i in touched:
+			if _grid.is_in_boundsv(cell):
+				_grid.set_point_solid(cell, not world.is_walkable(cell))
+		_touched[key] = touched
+		return
+	_grid.region = area
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
-	for y in world.map_size.y:
-		for x in world.map_size.x:
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
 			var cell := Vector2i(x, y)
 			_grid.set_point_solid(cell, not world.is_walkable(cell))
+	if _cache_key != "":
+		_grid_cache[key] = _grid
+		_touched[key] = {}
+		for cell: Vector2i in world.field_blockers:
+			_touched[key][cell] = true
 
 
 func invalidate(_id := "", _state := "") -> void:
@@ -35,7 +61,11 @@ func invalidate(_id := "", _state := "") -> void:
 
 
 func update_tile(cell: Vector2i) -> void:
+	if not _grid.is_in_boundsv(cell):
+		return
 	_grid.set_point_solid(cell, not _world.is_walkable(cell))
+	if _cache_key != "":
+		_touched[_cache_key][cell] = true
 	invalidate()
 
 
@@ -48,7 +78,7 @@ func routes() -> Array[Dictionary]:
 	_dirty = false
 	_route_cache.clear()
 	var start := _walkable_near(cell)
-	if start.x < 0:
+	if start == NONE:
 		return _route_cache
 	if is_instance_valid(_scene.hunt_trail):
 		var clue: Dictionary = _scene.hunt_trail.route()
@@ -110,7 +140,7 @@ func portal_markers() -> Array:
 
 func _add_route(start: Vector2i, point: Vector3, id: String, title: String, detail: String, offered := false) -> void:
 	var destination := _walkable_near(Vector2i(floori(point.x), floori(point.z)))
-	if destination.x < 0:
+	if destination == NONE or not _grid.is_in_boundsv(start):
 		return
 	var path := _grid.get_id_path(start, destination)
 	if path.is_empty():
@@ -162,7 +192,7 @@ func named_portals() -> Array[Dictionary]:
 
 func _walkable_near(cell: Vector2i) -> Vector2i:
 	for radius in [0, 1, 2]:
-		var best := Vector2i(-1, -1)
+		var best := NONE
 		var distance := 999
 		for y in range(cell.y - radius, cell.y + radius + 1):
 			for x in range(cell.x - radius, cell.x + radius + 1):
@@ -171,9 +201,9 @@ func _walkable_near(cell: Vector2i) -> Vector2i:
 				if _grid.is_in_boundsv(tile) and not _grid.is_point_solid(tile) and offset.length_squared() < distance:
 					distance = offset.length_squared()
 					best = tile
-		if best.x >= 0:
+		if best != NONE:
 			return best
-	return Vector2i(-1, -1)
+	return NONE
 
 
 func _objective(id: String) -> Dictionary:

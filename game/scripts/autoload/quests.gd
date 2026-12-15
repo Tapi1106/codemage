@@ -64,6 +64,26 @@ func _exit_tree() -> void:
 		job.wait_to_finish()
 
 
+## D-227: část polních úkolů se v jednom světě odehrává v přírodě kolem regionu (data/maps/world_field_sites.json,
+## souřadnice regionu). Scény regionů (testy, starší postup) používají původní místa.
+var _world_sites_on := false
+func use_world_sites(enabled: bool) -> void:
+	if enabled == _world_sites_on:
+		return
+	_world_sites_on = enabled
+	var path := "res://data/maps/world_field_sites.json"
+	if not FileAccess.file_exists(path):
+		return
+	var sites: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for id in sites:
+		if not defs.has(id):
+			continue
+		var q: Dictionary = defs[id]
+		if not q.has("region_site"):
+			q.region_site = q.site
+		q.site = sites[id] if enabled else q.region_site
+
+
 func load_defs(code_language := "cpp") -> void:
 	defs.clear()
 	for f in DirAccess.get_files_at(DIR):
@@ -71,6 +91,7 @@ func load_defs(code_language := "cpp") -> void:
 			var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + f))
 			defs[q.id] = q
 	field_by_map.clear()
+	_world_sites_on = false
 	var field: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
 	var field_lessons: Dictionary = {}
 	if code_language == "python":

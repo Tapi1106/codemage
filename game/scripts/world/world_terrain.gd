@@ -76,24 +76,27 @@ static func origin_of(sector: Dictionary) -> Vector3:
 	return Vector3(float(sector.origin[0]), 0.0, float(sector.origin[1]))
 
 
-## Hranice mezi regionem i a i+1 (v x světa): kousek za strážcem cesty, který stojí 5 polí před vstupem.
-static func boundary_after(index: int) -> float:
-	var list := sectors()
-	return float(list[index + 1].origin[0]) - 3.0
+## Vzdálenost bodu od obdélníku regionu (0 uvnitř).
+static func distance_to_sector(sector: Dictionary, world_x: float, world_z: float) -> float:
+	var ox := float(sector.origin[0])
+	var oz := float(sector.origin[1])
+	var dx := maxf(maxf(ox - world_x, world_x - (ox + float(sector.size[0]))), 0.0)
+	var dz := maxf(maxf(oz - world_z, world_z - (oz + float(sector.size[1]))), 0.0)
+	return Vector2(dx, dz).length()
 
 
-## Index regionu podle polohy ve světě; current drží region o 2 pole déle, aby se na hranici nepřepínalo sem a tam.
-static func sector_index_at(world_x: float, current := -1) -> int:
+## Region, ke kterému patří místo ve světě (nejbližší obdélník; v přírodě mezi regiony rozhoduje vzdálenost).
+## current drží dosavadní region o 8 m déle, aby se na hranici území nepřepínalo sem a tam.
+static func sector_index_at(world_x: float, world_z: float, current := -1) -> int:
 	var list := sectors()
-	for i in list.size() - 1:
-		var edge := boundary_after(i)
-		if current == i:
-			edge += 2.0
-		elif current == i + 1:
-			edge -= 2.0
-		if world_x < edge:
-			return i
-	return list.size() - 1
+	var best := -1
+	var best_d := INF
+	for i in list.size():
+		var d := distance_to_sector(list[i], world_x, world_z) - (8.0 if i == current else 0.0)
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
 
 
 static func tile_at(x: int, z: int) -> String:
@@ -120,9 +123,13 @@ static func height(x: float, z: float) -> float:
 	return a + (vertex_height(ix, iz + 1) - a) * (v - u) + (c - a) * u
 
 
-static func sector_name_at(world_x: float) -> String:
+## Styl staveb a vody bloku: region (i jeho blízké okolí), jinak venkov v přírodě ("wild").
+static func sector_name_at(world_x: float, world_z: float) -> String:
 	var list := sectors()
-	return str(list[sector_index_at(world_x)].name) if not list.is_empty() else ""
+	var index := sector_index_at(world_x, world_z)
+	if index < 0 or distance_to_sector(list[index], world_x, world_z) > 24.0:
+		return "wild"
+	return str(list[index].name)
 
 
 func _init() -> void:
@@ -215,7 +222,7 @@ func _build(key: Vector2i) -> void:
 	var grid := GridWorld.new()
 	grid.name = "Chunk_%d_%d" % [key.x, key.y]
 	grid.position = Vector3(offset.x, 0.0, offset.y)
-	grid.style_name = sector_name_at(offset.x + CHUNK * 0.5)
+	grid.style_name = sector_name_at(offset.x + CHUNK * 0.5, offset.y + CHUNK * 0.5)
 	grid.torch_energy = torch_energy
 	if grid.style_name in ["compiler_gate", "memory_forge"]:
 		grid.ground_tint = Color("#b5a69c")
@@ -395,7 +402,7 @@ func _build_landmarks() -> void:
 		var z := int(entry[1])
 		var grid := GridWorld.new()
 		grid.position = Vector3(x, 0, z)
-		grid.style_name = sector_name_at(x)
+		grid.style_name = sector_name_at(x, z)
 		grid.streamed_height = func(lx: int, lz: int): return vertex_height(x + lx, z + lz)
 		grid.streamed_tile = func(lx: int, lz: int): return tile_at(x + lx, z + lz)
 		grid.load_text(tile_at(x, z))

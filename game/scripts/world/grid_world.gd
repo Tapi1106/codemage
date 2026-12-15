@@ -56,7 +56,8 @@ const OBJECTS := {
 	"\uE1AF": "flowerbed", "\uE1B0": "pier", "\uE1B1": "sailboat",
 }
 ## D-223: stavební styl map (domy, hradby, věže, brány, kašny…)
-const MAP_STYLE := {"city": "river", "citadel": "slate", "headers_city": "white", "village": "rural", "village_core": "rural"}
+const MAP_STYLE := {"city": "river", "citadel": "slate", "headers_city": "white", "village": "rural", "village_core": "rural",
+	"wild": "rural"}
 ## D-223: modely kreslené dávkově (MultiMesh) – statická architektura a pole; počítá se natočení
 const ARCH_BATCHED := ["khouse", "castle_wall", "tower", "crop_wheat", "crop_veg", "crop_vine", "orchard_tree", "hedge",
 	"flowerbed", "fence", "low_wall", "haystack", "woodpile", "barrel", "crate", "bench", "pier"]
@@ -147,8 +148,14 @@ var _map_name := ""
 var style_name := ""
 ## D-223 (jeden svět): region jen jako data – obrys, výšky, postavy a cíle; vzhled a kolize kreslí WorldTerrain
 var data_only := false
-## mimo obdélník regionu (cesta k sousednímu regionu) se výška ptá světa
+## mimo obdélník regionu (příroda kolem) se výška ptá světa
 var outside_height := Callable()
+## D-227: oblast pro navigaci a mapu – ve světě region i s okolní přírodou (může začínat v záporných souřadnicích)
+var view_rect := Rect2i()
+
+
+func view() -> Rect2i:
+	return view_rect if view_rect.size != Vector2i.ZERO else Rect2i(Vector2i.ZERO, map_size)
 var _heights := PackedFloat32Array()
 var _rows: PackedStringArray = []
 var _body: StaticBody3D

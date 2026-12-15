@@ -1356,3 +1356,26 @@ Rozhodnuto bez Daniela – ke kontrole:
 ## D-226 – Přechod mezi kraji výměnou dat regionu (rozhodnuto bez Daniela – ke kontrole)
 
 Postavy, úkoly, mapy a okna hry jsou svázané s regionem. Proto se na hranici kraje vymění scéna se stejným světem. Terén se přenese (`WorldTerrain.kept`), hráč pokračuje na stejném místě se stejným natočením kamery, zdravím a manou. Na hranici se krátce prolne obraz, zobrazí se jméno kraje a hra se uloží. Souřadnice uvnitř scény jsou souřadnice regionu (terén je posunutý o počátek regionu). Klíče uložených truhel, pečetí a pozic se proto nemění. Plynulý přechod bez prolnutí by vyžadoval přepojit všechna okna a úkoly na světové souřadnice. Zůstává jako možný další krok.
+
+## D-227 – Regiony v kruhu a volná příroda (podle zadání Daniela)
+
+Daniel chtěl regiony rozházet po mapě a okolí s přírodou a úkoly, kam se dá jít. `tools/maps/world.py` proto skládá regiony do kruhu kolem Síně Rady a mezi ně generuje průchozí krajinu:
+
+- lesy s průchody, louky, jezera s rovnou hladinou, řeky s mosty, kopce a horský okraj;
+- osady u silnic, tábory, zříceniny, smečky a poklady (`wild` ve `world.json`);
+- 6 polních úkolů každého regionu s místem v přírodě (`world_field_sites.json`, souřadnice regionu, jen ve světě).
+
+Silnice hledá A* v hrubé mřížce. Hranice regionů jsou uzavřené, kromě průchodů se strážemi. Generátor ověří, že:
+
+- se po první zkoušce dojde do všech regionů,
+- se do žádného regionu nedá vejít mimo stráž,
+- příroda je souvislá a místa úkolů v ní jsou dosažitelná.
+
+Rozhodnuto bez Daniela – ke kontrole:
+
+- Území regionu = nejbližší region (s rezervou 8 m proti přepínání).
+- Stráž je u každého vstupu do regionu, ne na půli cesty.
+- Z vesnice se ven dostane až po první zkoušce (jako dřív brána do Lesa).
+- Nepřátelé v přírodě jsou ze stejných druhů jako v regionu, kterému území patří.
+- Zvolené úkoly v přírodě jsou typu průzkum, lov, skrýš a zkouška.
+- Mapa regionu ukazuje i okolní přírodu, podklad z barev dálky.

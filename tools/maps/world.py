@@ -1,25 +1,28 @@
-"""Jeden velký svět (D-223): všechny regiony v jedné mapě, krajina mezi nimi, stráže na cestách.
+"""Jeden velký svět (D-223, D-227): všechny regiony v jedné mapě a volná příroda mezi nimi.
 
-Spuštění (po build_maps.py a kingdoms.py; výšky regionů z tools/heights_dump.gd do heights_cache/):
+Spuštění (po build_maps.py a kingdoms.py; výšky původních regionů z tools/heights_dump.gd v heights_cache/):
     python tools/maps/world.py
-Výstup: game/data/maps/world.txt, world.heights (CMH1), world.json (sektory, portály arén, stráže).
+Výstup do game/data/maps/: world.txt, world.heights (CMH1), world.json (regiony, stráže, místa v přírodě,
+arény, dominanty), world_lod.png (barvy dálky a mapy světa) a world_field_sites.json (úkoly v přírodě).
 
-Regiony leží za sebou od západu k východu jako putování krajinou; každý je vložený beze změny (úkoly, postavy
-a jejich souřadnice jen posunuté o počátek sektoru). Mezi regiony vede cesta průsmykem divočinou
-(neprůchozí les a skály, hory na obzoru); na vstupu do dalšího regionu stojí stráž, která pustí dál až po
-poražení Strážce předchozího regionu (stejné podmínky jako dřívější portály).
+Rozložení (D-227): 16 regionů leží v kruhu kolem Síně Rady uprostřed (pořadí příběhu po směru hodin). Mezi nimi
+je otevřená krajina – lesy, louky, jezera, řeky, kopce, osady, zříceniny, tábory nepřátel a poklady – kam se dá
+volně jít. Okraj světa tvoří neprostupné hory. Regiony mají vlastní hranici; do každého se vchází jen silnicí
+přes stráž, která pustí dovnitř až po poražení Strážce předchozího regionu (stejné podmínky jako dřívější brány).
+Z vesnice pustí stráž ven až po první zkoušce. Část polních úkolů regionu se odehrává v okolní přírodě.
 """
 from __future__ import annotations
 
+import heapq
 import json
 import math
 import random
 import re
 import struct
-from collections import deque
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
 MAPS = ROOT / "game" / "data" / "maps"
@@ -28,16 +31,22 @@ CACHE = Path(__file__).resolve().parent / "heights_cache"
 
 ORDER = ["village", "forest", "mountains", "city", "swamp", "abyss", "citadel", "tower", "core",
          "compiler_gate", "headers_city", "warehouses", "memory_forge", "court", "tool_workshop", "academy", "council_hall"]
-GAP = 46            # divočina mezi regiony (políčka)
-MARGIN_X = 70
-MARGIN_Z = 110      # krajina nad a pod řadou regionů (výhledy)
-GUARD = ""   # stanoviště stráže na cestě
+CENTER = "council_hall"
+GAP = 170           # volná krajina mezi sousedními regiony v kruhu
+RIM = 150           # hory a kraj kolem kruhu regionů
+TERRITORY = 110     # okolí regionu, které patří k jeho datům (úkoly, mapa, navigace) – viz Game.world_mode
 TRAVEL = ""
 BOSS = ""
-WILD_TREES = "TTYYA"
-# dominanty kreslené i z dálky: velký hrad, katedrála, radnice, mlýny, brány hradeb, královský hrad (D-219)
-LANDMARKS = set("\ue1a2\ue1a3\ue1a4\ue1a7\ue1a8\ue1a0\ue19b\ue19c")
+HOUSE = ""
+WHEAT, VEG, FURROWS, BARN, MILL = "", "", "", "", ""
+LANDMARKS = set("")
+BLOCKING = set("]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!"
+               "")
+WILD_QUEST_ACTIONS = ("scout", "hunt", "cache", "trial")
+WILD_QUESTS_PER_REGION = 6
 
+
+# ------------------------------------------------------------------ vstupy
 
 def parse_scene(name: str) -> dict:
     text = (SCENES / f"{name}.tscn").read_text(encoding="utf-8")
@@ -55,18 +64,13 @@ def parse_scene(name: str) -> dict:
         return [float(v) for v in m.group(1).split(",")] if m else None
 
     portals = []
-    raw = val("portals", "[]")
-    for item in re.findall(r"\{([^}]*)\}", raw):
+    for item in re.findall(r"\{([^}]*)\}", val("portals", "[]")):
         entry = {}
         for key, value in re.findall(r'"(\w+)": ("[^"]*"|Vector3\([^)]*\))', item):
             entry[key] = vec(value) if value.startswith("Vector3") else value.strip('"')
         portals.append(entry)
-    cfg = {
-        "scene": f"res://scenes/main/{name}.tscn",
-        "region": int(val("region", "1")),
-        "music": (val("music", '"village"') or '"village"').strip('"'),
-        "portals": portals,
-    }
+    cfg = {"scene": f"res://scenes/main/{name}.tscn", "region": int(val("region", "1")),
+           "music": (val("music", '"village"') or '"village"').strip('"'), "portals": portals}
     for key in ("ambient_energy", "sun_energy", "fog_density", "torch_energy"):
         v = val(key)
         if v is not None:
@@ -75,9 +79,6 @@ def parse_scene(name: str) -> dict:
         v = color(val(key))
         if v:
             cfg[key] = v
-    v = vec(val("sun_angle"))
-    if v:
-        cfg["sun_angle"] = v
     return cfg
 
 
@@ -106,278 +107,398 @@ def value_noise(w, h, cell, rnd):
     return a * (1 - tz) + b * tz
 
 
-def bfs(seed: np.ndarray, limit=80) -> np.ndarray:
-    h, w = seed.shape
-    dist = np.full((h, w), float(limit))
-    q = deque()
-    for z, x in zip(*np.nonzero(seed)):
-        dist[z, x] = 0
-        q.append((z, x))
-    while q:
-        z, x = q.popleft()
-        d = dist[z, x] + 1
-        if d >= limit:
-            continue
-        for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nz, nx = z + dz, x + dx
-            if 0 <= nz < h and 0 <= nx < w and dist[nz, nx] > d:
-                dist[nz, nx] = d
-                q.append((nz, nx))
-    return dist
-
-
 def smoothstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
     return t * t * (3 - 2 * t)
 
 
-def build():
-    rnd = random.Random(2231)
+def dist_to(mask: np.ndarray) -> np.ndarray:
+    """Vzdálenost k nejbližší buňce masky."""
+    if not mask.any():
+        return np.full(mask.shape, 1e6)
+    return ndimage.distance_transform_edt(~mask)
+
+
+# ------------------------------------------------------------------ rozložení
+
+def load_sectors():
     sectors = []
     for name in ORDER:
         rows = (MAPS / f"{name}.txt").read_text(encoding="utf-8").splitlines()
         w = max(len(r) for r in rows)
         rows = [r.ljust(w, " ") for r in rows]
-        sectors.append({"name": name, "rows": rows, "w": w, "h": len(rows), "cfg": parse_scene(name)})
-    # exits: west (zpět) a east (dál) – znaky cestovních bran na okrajích mapy
-    for s in sectors:
-        s["west"] = s["east"] = None
-        for z, row in enumerate(s["rows"]):
+        s = {"name": name, "rows": rows, "w": w, "h": len(rows), "cfg": parse_scene(name), "west": None, "east": None}
+        for z, row in enumerate(rows):
             for x, ch in enumerate(row):
                 if ch in TRAVEL:
-                    if x < s["w"] / 2:
-                        s["west"] = (x, z)
-                    else:
-                        s["east"] = (x, z)
-    # rozmístění: zleva doprava, svislé posuny tak, aby výstup jednoho a vstup dalšího byly blízko
-    x = MARGIN_X
-    prev_exit_z = None
-    for i, s in enumerate(sectors):
-        wz = s["west"][1] if s["west"] else s["h"] // 2
-        if prev_exit_z is None:
-            oz = MARGIN_Z + 120
-        else:
-            drift = int(40 * math.sin(i * 1.3))
-            oz = prev_exit_z - wz + drift
-        s["ox"], s["oz"] = x, oz
-        ez = s["east"][1] if s["east"] else s["h"] // 2
-        prev_exit_z = oz + ez
-        x += s["w"] + GAP
-    top = min(s["oz"] for s in sectors)
+                    s["west" if x < w / 2 else "east"] = (x, z)
+        sectors.append(s)
+    return sectors
+
+
+def layout(sectors):
+    """Kruh po směru hodin od vesnice (jihozápad), Síň Rady uprostřed."""
+    ring = [s for s in sectors if s["name"] != CENTER]
+    spans = [math.hypot(s["w"], s["h"]) * 0.62 + GAP for s in ring]
+    circumference = sum(spans)
+    radius = circumference / (2 * math.pi)
+    rx, rz = radius * 1.12, radius * 1.0
+    angle = math.radians(140)     # vesnice vlevo dole
+    for s, span in zip(ring, spans):
+        step = span / circumference * 2 * math.pi
+        angle += step * 0.5
+        s["cx"], s["cz"] = rx * math.cos(angle), rz * math.sin(angle)
+        angle += step * 0.5
+    center = next(s for s in sectors if s["name"] == CENTER)
+    center["cx"], center["cz"] = 0.0, 0.0
+    min_x = min(s["cx"] - s["w"] / 2 for s in sectors)
+    min_z = min(s["cz"] - s["h"] / 2 for s in sectors)
     for s in sectors:
-        s["oz"] += MARGIN_Z - top
-    W = x - GAP + MARGIN_X
-    H = max(s["oz"] + s["h"] for s in sectors) + MARGIN_Z
-    print("svět", W, "x", H)
-    grid = [[" "] * W for _ in range(H)]
-    owner = np.full((H, W), -1, dtype=np.int16)
-    # pozadí: divočina
-    n1 = value_noise(W + 1, H + 1, 14, rnd)
-    n2 = value_noise(W + 1, H + 1, 41, rnd)
-    n_big = value_noise(W + 1, H + 1, 70, rnd)
-    for z in range(H):
-        row = grid[z]
-        for xx in range(W):
-            r = rnd.random()
-            n = n1[z, xx]
-            if n_big[z, xx] < 0.24:
-                # louky a paseky mezi lesy (kulisa – z cesty nedostupné, ale z výšky je kraj pestřejší)
-                row[xx] = WILD_TREES[(xx * 7 + z * 13) % len(WILD_TREES)] if r < 0.06 else ("*" if r < 0.12 else ("," if r < 0.5 else "."))
+        s["ox"] = int(round(s["cx"] - s["w"] / 2 - min_x)) + RIM
+        s["oz"] = int(round(s["cz"] - s["h"] / 2 - min_z)) + RIM
+    W = max(s["ox"] + s["w"] for s in sectors) + RIM
+    H = max(s["oz"] + s["h"] for s in sectors) + RIM
+    for a in sectors:
+        for b in sectors:
+            if a is b:
                 continue
-            if n > 0.72 and r < 0.35:
-                row[xx] = "R"
-            elif r < 0.55 + 0.3 * n:
-                row[xx] = WILD_TREES[(xx * 7 + z * 13) % len(WILD_TREES)] if n2[z, xx] > 0.35 else "Y"
-            elif r < 0.8:
-                row[xx] = "d"
-            else:
-                row[xx] = "k" if r < 0.86 else ","
-    # vložení regionů
+            gap_x = max(b["ox"] - (a["ox"] + a["w"]), a["ox"] - (b["ox"] + b["w"]))
+            gap_z = max(b["oz"] - (a["oz"] + a["h"]), a["oz"] - (b["oz"] + b["h"]))
+            assert max(gap_x, gap_z) >= 60, f"regiony {a['name']} a {b['name']} jsou moc blízko"
+    return W, H
+
+
+# ------------------------------------------------------------------ krajina
+
+def build():
+    rnd = random.Random(22701)
+    sectors = load_sectors()
+    W, H = layout(sectors)
+    print("svět", W, "x", H, f"({W * H / 1e6:.1f} km²)")
+
+    owner = np.full((H, W), -1, dtype=np.int16)
+    for i, s in enumerate(sectors):
+        owner[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] = i
+    inside = owner >= 0
+    d_sector = dist_to(inside)
+    # území regionu (podle vzdálenosti k jeho obdélníku) – komu patří tábory, poklady a úkoly v přírodě
+    zs, xs = np.mgrid[0:H, 0:W]
+    best = np.full((H, W), 1e9)
+    territory = np.zeros((H, W), dtype=np.int16)
+    for i, s in enumerate(sectors):
+        dx = np.maximum(np.maximum(s["ox"] - xs, xs - (s["ox"] + s["w"] - 1)), 0)
+        dz = np.maximum(np.maximum(s["oz"] - zs, zs - (s["oz"] + s["h"] - 1)), 0)
+        d = np.hypot(dx, dz)
+        closer = d < best
+        best[closer] = d[closer]
+        territory[closer] = i
+    rim = np.minimum(np.minimum(xs, W - 1 - xs), np.minimum(zs, H - 1 - zs)).astype(float)
+
+    n_forest = value_noise(W + 1, H + 1, 60, rnd)
+    n_detail = value_noise(W + 1, H + 1, 9, rnd)
+    n_lake = value_noise(W + 1, H + 1, 110, rnd)
+    n_hill = value_noise(W + 1, H + 1, 45, rnd) * 0.65 + value_noise(W + 1, H + 1, 16, rnd) * 0.35
+    rand = np.random.default_rng(22701).random((H, W))
+
+    # --- výšky přírody: kopce, horský okraj
+    rim_v = np.pad(rim, ((0, 1), (0, 1)), mode="edge")
+    heights = 3.0 + 16.0 * smoothstep(0.35, 0.95, n_hill) + 2.0 * n_detail
+    heights += 70.0 * smoothstep(RIM * 0.75, 6.0, rim_v)
+    lake = (n_lake[:H, :W] < 0.2) & (d_sector > 30) & (rim > RIM * 0.8)
+    lake = ndimage.binary_opening(lake, iterations=3)
+    labels, count = ndimage.label(lake)
+    sizes = ndimage.sum(lake, labels, range(1, count + 1))
+    for k, size in enumerate(sizes, start=1):
+        if size < 600:
+            lake[labels == k] = False
+    labels, count = ndimage.label(lake)
+
+    # --- znaky přírody (průchozí lesy, louky, skály, hory na okraji)
+    grid = np.full((H, W), ".", dtype="<U1")
+    forest = n_forest[:H, :W] > 0.52
+    deep = n_forest[:H, :W] > 0.72
+    tree_kind = np.where(n_detail[:H, :W] > 0.62, "A", np.where(n_hill[:H, :W] > 0.55, "Y", "T"))
+    tree_p = np.where(deep, 0.34, np.where(forest, 0.2, 0.025))
+    trees = rand < tree_p
+    grid[forest] = "d"
+    grid[(~forest) & (rand > 0.7)] = ","
+    grid[(~forest) & (n_detail[:H, :W] > 0.7) & (rand > 0.55)] = "*"
+    grid[trees] = tree_kind[trees]
+    grid[(rand > 0.985) & ~trees] = "r"
+    grid[forest & (rand > 0.95) & ~trees] = "k"
+    grid[(rim < RIM * 0.75) & (rim >= RIM * 0.5) & (rand < 0.28)] = "Y"
+    grid[(rim < RIM * 0.5) & (rand < 0.55)] = "R"
+    grid[rim < 14] = "R"
+    shore = ndimage.binary_dilation(lake, iterations=2) & ~lake
+    grid[shore] = "_"
+    grid[lake] = "~"
+
+    # --- řeky: od hor k jezerům (meandry z šumu), kolem regionů se stáčí
+    rivers = np.zeros((H, W), dtype=bool)
+    lake_centers = [tuple(map(int, c)) for c in ndimage.center_of_mass(lake, labels, range(1, count + 1))]
+    for k in range(min(4, len(lake_centers))):
+        lz, lx = lake_centers[k]
+        ang = rnd.random() * 2 * math.pi
+        x, z = W / 2 + math.cos(ang) * W * 0.47, H / 2 + math.sin(ang) * H * 0.47
+        for _ in range(4000):
+            dx, dz = lx - x, lz - z
+            if math.hypot(dx, dz) < 6:
+                break
+            wobble = (n_detail[int(z) % H, int(x) % W] - 0.5) * 2.4
+            heading = math.atan2(dz, dx) + wobble
+            nx, nz = x + math.cos(heading), z + math.sin(heading)
+            if 0 <= int(nz) < H and 0 <= int(nx) < W and d_sector[int(nz), int(nx)] < 12:
+                heading = math.atan2(dz, dx) + (1.4 if wobble > 0 else -1.4)
+                nx, nz = x + math.cos(heading), z + math.sin(heading)
+            x, z = nx, nz
+            for oz in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    xi, zi = int(x) + ox, int(z) + oz
+                    if 0 <= xi < W and 0 <= zi < H and d_sector[zi, xi] > 8:
+                        rivers[zi, xi] = True
+    grid[rivers] = "~"
+    heights[:H, :W][rivers] -= 1.2
+
+    # --- regiony vložené beze změny (jen cestovní značky → silnice, proražené východy, uzavřená hranice)
+    for s in sectors:
+        block = np.array([list(r) for r in s["rows"]], dtype="<U1")
+        grid[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] = block
+    boss_portals, exits = [], []
     for i, s in enumerate(sectors):
         for z, row in enumerate(s["rows"]):
-            for xx, ch in enumerate(row):
-                if ch == " ":
-                    continue
-                gx, gz = s["ox"] + xx, s["oz"] + z
-                grid[gz][gx] = ch
-                owner[gz, gx] = i
-    # cestovní značky regionů → cesta; arény zůstávají (portály), stráže na vstupu do dalšího regionu
-    boss_portals = []
-    guards = []
-    roads = []
-    for i, s in enumerate(sectors):
-        for z, row in enumerate(s["rows"]):
-            for xx, ch in enumerate(row):
-                gx, gz = s["ox"] + xx, s["oz"] + z
+            for x, ch in enumerate(row):
+                gx, gz = s["ox"] + x, s["oz"] + z
                 if ch in TRAVEL:
-                    grid[gz][gx] = "="
+                    grid[gz, gx] = "="
                 elif ch in BOSS:
                     idx = ord(ch) - 0xE193
                     cfg = s["cfg"]["portals"][idx] if idx < len(s["cfg"]["portals"]) else {}
-                    boss_portals.append({"pos": [gx, gz], "sector": i, "scene": cfg.get("scene", ""),
-                                         "requires": cfg.get("requires", ""), "hide_after": cfg.get("hide_after", "")})
-    # průchod od cestovní značky k okraji mapy (síně Jádra a Rady mají východ ve zdi – prorazí se)
-    for i, s in enumerate(sectors):
+                    boss_portals.append({"pos": [gx, gz], "sector": i, "scene": cfg.get("scene", "")})
+        exit_rows = set()
         for side in ("west", "east"):
             if not s[side]:
                 continue
             tx, tz = s[side]
-            xs = range(0, tx + 1) if side == "west" else range(tx, s["w"])
-            for lx in xs:
+            for lx in (range(0, tx + 1) if side == "west" else range(tx, s["w"])):
                 for dz in (-1, 0, 1):
-                    grid[s["oz"] + tz + dz][s["ox"] + lx] = "="
-    # cesty mezi regiony průsmykem
-    for i in range(len(sectors) - 1):
-        a, b = sectors[i], sectors[i + 1]
-        if not a["east"] or not b["west"]:
+                    grid[s["oz"] + tz + dz, s["ox"] + lx] = "="
+                    exit_rows.add((lx, tz + dz))
+            edge_x = s["ox"] if side == "west" else s["ox"] + s["w"] - 1
+            exits.append({"sector": i, "side": side, "edge": (edge_x, s["oz"] + tz),
+                          "out": (edge_x + (-10 if side == "west" else 10), s["oz"] + tz)})
+        for z in range(s["h"]):
+            for x in range(s["w"]):
+                if min(x, z, s["w"] - 1 - x, s["h"] - 1 - z) > 1 or (x, z) in exit_rows:
+                    continue
+                gx, gz = s["ox"] + x, s["oz"] + z
+                if grid[gz, gx] not in BLOCKING:
+                    grid[gz, gx] = "TY"[(gx + gz) % 2]
+
+    # kolem regionů volný pruh louky (ne les až ke zdi)
+    apron = (d_sector > 0) & (d_sector < 7) & (rim > RIM * 0.6)
+    grid[apron & np.isin(grid, list("TYAR"))] = ","
+
+    # --- silnice: hledání cesty v hrubé mřížce (vyhýbá se regionům, horám a vodě; přes vodu most)
+    roads = []
+    for ia in range(len(sectors) - 1):
+        a, b = sectors[ia], sectors[ia + 1]
+        ea = next(e for e in exits if e["sector"] == ia and e["side"] == "east")
+        eb = next(e for e in exits if e["sector"] == ia + 1 and e["side"] == "west")
+        path = route(ea["out"], eb["out"], inside, grid, rim, W, H)
+        pts = [ea["edge"], ea["out"]] + path + [eb["out"], eb["edge"]]
+        cells = carve_road(grid, owner, chaikin(pts, 2), W, H)
+        roads.append({"from": a["name"], "to": b["name"], "cells": cells})
+    road = np.isin(grid, ["=", "B"]) & ~inside
+
+    # --- osady, tábory, zříceniny a poklady v přírodě
+    wild = []
+    spots = []
+
+    def ok(x, z):
+        return 0 <= x < W and 0 <= z < H and not inside[z, x] and rim[z, x] > RIM * 0.85
+
+    def free_spot(min_d, max_d, avoid, radius, sector):
+        for _ in range(3000):
+            s = sectors[sector]
+            x = rnd.randint(s["ox"] - max_d, s["ox"] + s["w"] + max_d)
+            z = rnd.randint(s["oz"] - max_d, s["oz"] + s["h"] + max_d)
+            if not ok(x, z) or territory[z, x] != sector or not (min_d <= d_sector[z, x] <= max_d):
+                continue
+            if any(abs(x - ax) < avoid and abs(z - az) < avoid for ax, az in spots):
+                continue
+            area = grid[max(0, z - radius):z + radius + 1, max(0, x - radius):x + radius + 1]
+            if np.isin(area, ["~", "=", "B"]).any() or inside[max(0, z - radius):z + radius + 1, max(0, x - radius):x + radius + 1].any():
+                continue
+            return x, z
+        return None
+
+    hamlets = []
+    road_cells = list(zip(*np.nonzero(road)))
+    rnd.shuffle(road_cells)
+    for z, x in road_cells:
+        if len(hamlets) >= 12:
+            break
+        if d_sector[z, x] < 50 or rim[z, x] < RIM or any(math.hypot(x - hx, z - hz) < 170 for hx, hz in hamlets):
             continue
-        ax, az = a["ox"] + a["east"][0], a["oz"] + a["east"][1]
-        bx, bz = b["ox"] + b["west"][0], b["oz"] + b["west"][1]
-        # cesta vede od okraje mapy A k okraji mapy B
-        start = (a["ox"] + a["w"] - 1, az)
-        end = (b["ox"], bz)
-        mid = ((start[0] + end[0]) // 2, (start[1] + end[1]) // 2 + rnd.randint(-8, 8))
-        pts = [(ax, az), start, (start[0] + 8, az), mid, (end[0] - 8, bz), end, (bx, bz)]
-        cells = carve_road(grid, owner, pts, W, H)
-        roads.append((cells, start, end))
-        # samota u cesty uprostřed průsmyku: pole, stodola, mlýn – krajina mezi regiony žije
-        farmstead(grid, owner, mid[0], mid[1], rnd, W, H)
-        # stráž těsně před vstupem do regionu B
-        cfg_a = a["cfg"]
-        req = next((p.get("requires", "") for p in cfg_a["portals"] if p.get("scene", "").endswith(f"/{b['name']}.tscn")), "")
-        gx, gz = end[0] - 5, bz
-        guards.append({"pos": [gx, gz], "from": a["name"], "to": b["name"], "requires": req,
-                       "region": cfg_a["region"]})
-    # hranice regionů: okraj z divočiny, aby mapy plynule přecházely do lesa a hor
-    soften_edges(grid, owner, sectors, rnd)
-    seal_wilderness(grid, owner, sectors, rnd, W, H)
-    # výšky
-    heights = np.zeros((H + 1, W + 1))
+        hamlets.append((int(x), int(z)))
+        hamlet(grid, inside, int(x), int(z), rnd, wild, int(territory[z, x]), W, H)
+    spots.extend(hamlets)
+    for i, s in enumerate(sectors):
+        for kind, count_, rng_ in (("camp", 3, (25, 100)), ("pack", 4, (15, 105)), ("treasure", 3, (20, 105)),
+                                   ("ruin", 1, (40, 105))):
+            for _ in range(count_):
+                spot = free_spot(rng_[0], rng_[1], 30, 7, i)
+                if not spot:
+                    continue
+                spots.append(spot)
+                x, z = spot
+                clearing(grid, x, z, 7 if kind == "ruin" else 5, rnd)
+                if kind == "ruin":
+                    ruin(grid, x, z, rnd)
+                    wild.append({"type": "treasure", "pos": [x, z], "sector": i, "chest": "iron"})
+                    wild.append({"type": "pack", "pos": [x + 3, z + 2], "sector": i, "count": 3})
+                elif kind == "camp":
+                    camp(grid, x, z)
+                    wild.append({"type": "pack", "pos": [x, z + 2], "sector": i, "count": 4})
+                    wild.append({"type": "treasure", "pos": [x + 1, z - 2], "sector": i, "chest": "guarded"})
+                elif kind == "pack":
+                    wild.append({"type": "pack", "pos": [x, z], "sector": i, "count": 3})
+                else:
+                    wild.append({"type": "treasure", "pos": [x, z], "sector": i,
+                                 "chest": "gold" if rnd.random() < 0.25 else "wood"})
+
+    # --- úkoly regionů v přírodě (část polních úkolů přesunutá do okolí; zadavatel zůstává v regionu)
+    field = json.loads((ROOT / "game" / "data" / "field_quests.json").read_text(encoding="utf-8"))
+    field_sites = {}
+    for i, s in enumerate(sectors):
+        chosen = [q for q in field if q["map"] == s["name"] and q["action"] in WILD_QUEST_ACTIONS]
+        rnd.shuffle(chosen)
+        for q in chosen[:WILD_QUESTS_PER_REGION]:
+            spot = free_spot(20, 80, 24, 5, i)
+            if not spot:
+                continue
+            spots.append(spot)
+            clearing(grid, spot[0], spot[1], 5, rnd)
+            field_sites[q["id"]] = [spot[0] - s["ox"], spot[1] - s["oz"]]
+            wild.append({"type": "quest", "pos": list(spot), "sector": i, "quest": q["id"]})
+
+    # --- výšky: regiony přesně, kolem plynulý přechod, silnice uhlazené, jezera rovná
+    region_h = np.zeros((H + 1, W + 1))
     has = np.zeros((H + 1, W + 1), dtype=bool)
     for s in sectors:
-        hh = read_heights(s["name"], s["w"], s["h"])
-        heights[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] = hh
+        region_h[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] = read_heights(s["name"], s["w"], s["h"])
         has[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] = True
-    road_mask = np.zeros((H + 1, W + 1), dtype=bool)  # noqa
-    for cells, _a, _b in roads:
-        for x, z in cells:
-            road_mask[z, x] = True
-    dist_sector = bfs(has, 120)
-    dist_road = bfs(road_mask, 60)
-    # divočina: hřbety stoupají od regionů a cest; vzdálená pohoří na okrajích světa
-    ridge = 6.0 + 26.0 * smoothstep(0.3, 0.9, n2) + 10.0 * n1
-    wild = ridge * smoothstep(2.0, 30.0, dist_sector) * smoothstep(6.0, 36.0, dist_road)
-    zs, xs = np.mgrid[0:H + 1, 0:W + 1]
-    rim = np.minimum(np.minimum(xs, W - xs), np.minimum(zs, H - zs))
-    wild += 30.0 * smoothstep(60.0, 0.0, rim)
-    # okraj sektoru: navázání na jeho výšku (průměr okraje) + cesty na úrovni okolí
-    edge_val = np.where(has, heights, 0.0)
-    blend = smoothstep(0.0, 10.0, dist_sector)
-    near = propagate(edge_val, has, 12)
-    base = near * (1 - blend) + wild
-    out = np.where(has, heights, base)
-    # silnice: plynulé stoupání průsmykem mezi výškami okrajů obou regionů (s mírným hřbetem uprostřed)
-    road_h = np.zeros((H + 1, W + 1))
-    rmask = np.zeros((H + 1, W + 1), dtype=bool)
-    for cells, start, end in roads:
-        ha = heights[start[1], start[0]]
-        hb = heights[end[1], end[0]]
-        span = max(1, end[0] - start[0])
-        for x, z in cells:
-            if has[z, x] and not (start[0] <= x <= end[0]):
-                continue
-            t = min(1.0, max(0.0, (x - start[0]) / span))
-            e = t * t * (3 - 2 * t)
-            road_h[z, x] = ha + (hb - ha) * e + 3.0 * math.sin(math.pi * t)
-            rmask[z, x] = True
-    road_near = propagate(road_h, rmask, 14)
-    w = smoothstep(2.5, 10.0, dist_road)
-    corridor = ~has
-    out[corridor] = (road_near * (1 - w) + base * w)[corridor]
-    out[rmask & ~has] = road_h[rmask & ~has]
+    d_has, idx = ndimage.distance_transform_edt(~has, return_indices=True)
+    nearest_region = region_h[idx[0], idx[1]]
+    blend = smoothstep(2.0, 40.0, d_has)
+    out = np.where(has, region_h, nearest_region * (1 - blend) + heights * blend)
+    full = lambda m: np.pad(m, ((0, 1), (0, 1)), mode="edge")
+    for k in range(1, count + 1):
+        m = full(labels == k)
+        if not m.any():
+            continue
+        level = float(np.percentile(out[ndimage.binary_dilation(m, iterations=3) & ~m], 15))
+        bowl = ndimage.binary_dilation(m, iterations=2)
+        out[bowl] = level
+        ring_ = ndimage.binary_dilation(m, iterations=8) & ~bowl
+        out[ring_] = level + (out[ring_] - level) * 0.4
+    road_full = full(road)
+    smooth = ndimage.uniform_filter(out, size=15)
+    out[road_full] = smooth[road_full]
+    d_road, idx = ndimage.distance_transform_edt(~road_full, return_indices=True)
+    road_level = out[idx[0], idx[1]]
+    wgt = smoothstep(1.0, 6.0, d_road)
+    near_road = (d_road > 0) & (d_road < 6) & ~has
+    out[near_road] = (road_level * (1 - wgt) + out * wgt)[near_road]
+    out = np.where(has, region_h, out)
+
     write_heights(MAPS / "world.heights", out)
+    (MAPS / "world.txt").write_text("\n".join("".join(r) for r in grid) + "\n", encoding="utf-8", newline="\n")
     write_lod_colors(grid, out, W, H)
-    text = "\n".join("".join(r) for r in grid) + "\n"
-    (MAPS / "world.txt").write_text(text, encoding="utf-8", newline="\n")
+
+    # --- stráže na vstupech (vnější sloupec průchodu): dovnitř po Strážci předchozího regionu, z vesnice ven
+    # po první zkoušce
+    guards = []
+    for e in exits:
+        i = e["sector"]
+        s = sectors[i]
+        if i == 0:
+            requires, mode = "quest_done:r1_boss", "leave"
+        else:
+            prev = sectors[i - 1]
+            requires = next((p.get("requires", "") for p in prev["cfg"]["portals"]
+                             if p.get("scene", "").endswith(f"/{s['name']}.tscn")), "")
+            mode = "enter"
+        if not requires:
+            continue
+        guards.append({"pos": list(e["edge"]), "sector": i, "side": e["side"], "requires": requires,
+                       "mode": mode, "region": s["cfg"]["region"]})
+    landmarks = [[int(x), int(z)] for z, x in zip(*np.nonzero(np.isin(grid, list(LANDMARKS))))]
     travel = json.loads((MAPS / "travel.json").read_text(encoding="utf-8"))
-    landmarks = [[x, z] for z in range(H) for x in range(W) if grid[z][x] in LANDMARKS]
-    meta = {"size": [W, H], "sectors": [], "boss_portals": boss_portals, "guards": guards, "landmarks": landmarks}
+    meta = {"size": [W, H], "territory": TERRITORY, "sectors": [], "boss_portals": boss_portals,
+            "guards": guards, "landmarks": landmarks, "wild": wild, "hamlets": hamlets,
+            "roads": [{"from": r["from"], "to": r["to"], "length": len(r["cells"]) // 3} for r in roads]}
     for s in sectors:
         stone = travel.get(s["name"], {}).get("stone")
         entry = {"name": s["name"], "origin": [s["ox"], s["oz"]], "size": [s["w"], s["h"]],
-                 "stone": [s["ox"] + stone[0], s["oz"] + stone[1]] if stone else None,
-                 "start": next(([s["ox"] + x, s["oz"] + z] for z, r in enumerate(s["rows"]) for x, c in enumerate(r) if c == "@"), None)}
+                 "stone": [s["ox"] + stone[0], s["oz"] + stone[1]] if stone else None}
         entry.update(s["cfg"])
         meta["sectors"].append(entry)
     (MAPS / "world.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print("regiony:", len(sectors), "arény:", len(boss_portals), "stráže:", len(guards))
-    verify(grid, owner, sectors, W, H)
-    verify_guards(grid, sectors, guards, W, H)
+    (MAPS / "world_field_sites.json").write_text(json.dumps(field_sites, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print("regiony:", len(sectors), "stráže:", len(guards), "místa v přírodě:", len(wild), "úkoly venku:", len(field_sites),
+          "osady:", len(hamlets), "jezera:", count, "silnice (m):", sum(len(r["cells"]) // 3 for r in roads))
+    verify(grid, owner, sectors, guards, field_sites, W, H)
 
 
-BLOCKING = set("]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!\ue196\ue197\ue198\ue19b\ue19c\ue19d"
-               "\ue1a1\ue1a2\ue1a3\ue1a4\ue1a5\ue1a6\ue1a7\ue1a8\ue1a9\ue1ad\ue1ae\ue1b1")
+# ------------------------------------------------------------------ silnice
+
+def route(start, goal, inside, grid, rim, W, H, cell=4):
+    """A* v mřížce 4×4: regiony neprůchozí, hory a voda drahé; vrací body ve světových souřadnicích."""
+    gw, gh = W // cell, H // cell
+    blocked = ndimage.binary_dilation(inside, iterations=8)[::cell, ::cell][:gh, :gw].copy()
+    water = (grid == "~")[::cell, ::cell][:gh, :gw]
+    rim_c = rim[::cell, ::cell][:gh, :gw]
+    cost = 1.0 + 8.0 * water + 30.0 * (rim_c < RIM * 0.8)
+    s = (min(gw - 1, start[0] // cell), min(gh - 1, start[1] // cell))
+    g = (min(gw - 1, goal[0] // cell), min(gh - 1, goal[1] // cell))
+    for p in (s, g):
+        blocked[p[1], p[0]] = False
+    dist = {s: 0.0}
+    prev = {}
+    heap = [(0.0, s)]
+    while heap:
+        _, cur = heapq.heappop(heap)
+        if cur == g:
+            break
+        for dx, dz, step in ((1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1), (1, 1, 1.41), (1, -1, 1.41), (-1, 1, 1.41), (-1, -1, 1.41)):
+            n = (cur[0] + dx, cur[1] + dz)
+            if not (0 <= n[0] < gw and 0 <= n[1] < gh) or blocked[n[1], n[0]]:
+                continue
+            nd = dist[cur] + step * cost[n[1], n[0]]
+            if nd < dist.get(n, 1e18):
+                dist[n] = nd
+                prev[n] = cur
+                heapq.heappush(heap, (nd + math.hypot(g[0] - n[0], g[1] - n[1]), n))
+    assert g in prev, f"silnice {start}→{goal} nenalezena"
+    path = [g]
+    while path[-1] != s:
+        path.append(prev[path[-1]])
+    path.reverse()
+    return [(p[0] * cell + cell // 2, p[1] * cell + cell // 2) for p in path[1:-1:2]]
 
 
-def verify(grid, owner, sectors, W, H):
-    """Kontrola: ze startu ve vesnici se pěšky dojde do všech regionů (bez ohledu na stráže) a z koridorů
-    se nedá utéct do divočiny (nejdál 8 polí od silnice)."""
-    s0 = sectors[0]
-    start = next((s0["ox"] + x, s0["oz"] + z) for z, r in enumerate(s0["rows"]) for x, c in enumerate(r) if c == "@")
-    seen = np.zeros((H, W), dtype=bool)
-    q = deque([start])
-    seen[start[1], start[0]] = True
-    while q:
-        x, z = q.popleft()
-        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nx, nz = x + dx, z + dz
-            if 0 <= nx < W and 0 <= nz < H and not seen[nz, nx] and grid[nz][nx] not in BLOCKING and grid[nz][nx] != " ":
-                seen[nz, nx] = True
-                q.append((nx, nz))
-    reached_mask = seen.copy()
-    reached = [s["name"] for i, s in enumerate(sectors) if reached_mask[owner == i].any()]
-    missing = [s["name"] for s in sectors if s["name"] not in reached]
-    assert not missing, f"nedosažitelné regiony: {missing}"
-    road = np.array([[c == "=" for c in row] for row in grid]) & (owner < 0)
-    dist = bfs(road, 24)
-    farm = np.zeros((H, W), dtype=bool)
-    for x, z in FARM_CELLS:
-        farm[z, x] = True
-    seen &= ~bfs(farm, 3).__lt__(2.5)
-    escaped = int((seen & (owner < 0) & (dist > 15)).sum())
-    if escaped:
-        zz, xx = np.nonzero(seen & (owner < 0) & (dist > 15))
-        print("unik", list(zip(xx[:13], zz[:13])))
-    assert escaped == 0, f"z koridoru se dá odejít do divočiny: {escaped} polí"
-    print("kontrola: všechny regiony dosažitelné, divočina uzavřená")
-
-
-def verify_guards(grid, sectors, guards, W, H):
-    """Stráž (zábrana ±6 polí napříč silnicí, road_guard.gd) musí cestu opravdu zavřít."""
-    for i, g in enumerate(guards):
-        gx, gz = g["pos"]
-        block = {(gx, z) for z in range(gz - 6, gz + 7)}
-        a = sectors[i]
-        start = (a["ox"] + a["w"] // 2, a["oz"] + a["h"] // 2)
-        goal_x = sectors[i + 1]["ox"]
-        seen = {start}
-        q = deque([start])
-        crossed = False
-        while q and not crossed:
-            x, z = q.popleft()
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                n = (x + dx, z + dz)
-                if n in seen or n in block or not (0 <= n[0] < W and 0 <= n[1] < H):
-                    continue
-                if grid[n[1]][n[0]] in BLOCKING or n[0] > goal_x - 4 + 40:
-                    continue
-                if n[0] >= goal_x:
-                    crossed = True
-                    break
-                seen.add(n)
-                q.append(n)
-        assert not crossed, f"stráž {g['from']}→{g['to']} jde obejít"
-    print("kontrola: stráže zavírají všechny silnice")
+def chaikin(pts, rounds):
+    head, tail = pts[:2], pts[-2:]
+    mid = pts[1:-1]
+    for _ in range(rounds):
+        new = [mid[0]]
+        for a, b in zip(mid, mid[1:]):
+            new.append((a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25))
+            new.append((a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75))
+        new.append(mid[-1])
+        mid = new
+    return [head[0]] + [(round(x), round(z)) for x, z in mid] + [tail[-1]]
 
 
 def carve_road(grid, owner, pts, W, H):
@@ -397,173 +518,145 @@ def carve_road(grid, owner, pts, W, H):
         for dz in (-1, 0, 1):
             for dx in (-1, 0, 1):
                 xx, zz = x + dx, z + dz
-                if 0 <= xx < W and 0 <= zz < H:
-                    c = grid[zz][xx]
-                    if owner[zz, xx] >= 0 and c not in "TYARrkd.,*_#Q":
-                        continue
-                    grid[zz][xx] = "B" if c == "~" else "="
-                    out.append((xx, zz))
-        # krajnice: tráva a keře, ať cesta nevede tunelem
-        for dz in (-3, -2, 2, 3):
-            for dx in (-3, -2, 2, 3):
+                if not (0 <= xx < W and 0 <= zz < H) or owner[zz, xx] >= 0:
+                    continue
+                grid[zz, xx] = "B" if grid[zz, xx] in "~B" else "="
+                out.append((xx, zz))
+        for dz in (-2, 2):
+            for dx in (-2, 0, 2):
                 xx, zz = x + dx, z + dz
-                if 0 <= xx < W and 0 <= zz < H and owner[zz, xx] < 0 and grid[zz][xx] in "TYAdR" and (abs(dx) + abs(dz)) < 5:
-                    grid[zz][xx] = "," if (xx + zz) % 3 else "k"
+                if 0 <= xx < W and 0 <= zz < H and owner[zz, xx] < 0 and grid[zz, xx] in "TYAR":
+                    grid[zz, xx] = ","
     return out
 
 
-def farmstead(grid, owner, cx, cz, rnd, W, H):
-    """Statek severně od silnice: živý plot, dva lány, stodola a větrný mlýn (vše mimo regiony)."""
-    top, bottom = cz - 13, cz - 4
-    for z in range(top, bottom + 1):
-        for x in range(cx - 9, cx + 10):
-            if not (0 <= x < W and 0 <= z < H) or owner[z, x] >= 0 or grid[z][x] == "=":
+# ------------------------------------------------------------------ místa v přírodě
+
+def clearing(grid, cx, cz, r, rnd):
+    H, W = grid.shape
+    for z in range(cz - r, cz + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            if 0 <= x < W and 0 <= z < H and (x - cx) ** 2 + (z - cz) ** 2 <= r * r and grid[z, x] not in "~=B":
+                grid[z, x] = rnd.choice(",,..*")
+
+
+def camp(grid, cx, cz):
+    """Tábor nepřátel: ohniště (pochodeň), bedny, sudy, dříví, seno a prapor."""
+    for x, z, ch in ((cx, cz, "t"), (cx - 3, cz - 1, "x"), (cx + 3, cz - 1, "u"), (cx - 2, cz + 3, "z"),
+                     (cx + 3, cz + 3, "y"), (cx, cz - 4, "f")):
+        grid[z, x] = ch
+
+
+def ruin(grid, cx, cz, rnd):
+    """Zřícenina strážní tvrze: kusy zdí, dvě věže, runové kameny."""
+    for x in range(cx - 5, cx + 6):
+        for z in (cz - 5, cz + 5):
+            if rnd.random() < 0.6 and x != cx:
+                grid[z, x] = "#"
+    for z in range(cz - 5, cz + 6):
+        for x in (cx - 5, cx + 5):
+            if rnd.random() < 0.6 and z != cz:
+                grid[z, x] = "#"
+    grid[cz - 5, cx - 5] = grid[cz + 5, cx + 5] = "Q"
+    grid[cz + 2, cx - 2] = grid[cz - 2, cx + 2] = "N"
+
+
+def hamlet(grid, inside, cx, cz, rnd, wild, sector, W, H):
+    """Osada u silnice: domy po obou stranách, zahrádky, studna, pole, mlýn nebo stodola a vesničané."""
+    houses = 0
+    for k in range(-3, 4):
+        for side in (-1, 1):
+            x, z = cx + k * 5, cz + side * 5
+            if rnd.random() < 0.25:
                 continue
-            FARM_CELLS.add((x, z))
-            edge = z == top or x in (cx - 9, cx + 9)
-            if edge:
-                grid[z][x] = "\ue1ae" if (x + z) % 5 else "T"
-            elif x < cx - 1:
-                grid[z][x] = "\ue1aa" if (z - top) % 2 else "\ue199"
-            elif x > cx + 4:
-                grid[z][x] = "\ue1ab" if (z - top) % 2 else "\ue199"
-            else:
-                grid[z][x] = rnd.choice(",,.*")
-    for x, z, ch in ((cx + 1, top + 3, "\ue1a9"), (cx + 2, bottom - 1, "\ue1a7"), (cx - 1, bottom, "y"), (cx + 3, top + 6, "z")):
-        if 0 <= x < W and 0 <= z < H and owner[z, x] < 0:
-            grid[z][x] = ch
-
-
-def clear_around(grid, owner, cx, cz, rx, rz, rnd, W, H):
-    for z in range(cz - rz, cz + rz + 1):
-        for x in range(cx - rx, cx + rx + 1):
-            if 0 <= x < W and 0 <= z < H and owner[z, x] < 0 and grid[z][x] != "=":
-                grid[z][x] = rnd.choice(",,.*k")
-
-
-def soften_edges(grid, owner, sectors, rnd):
-    """Okraj regionu (zeď ze stromů / kamenů) prořídne v pruh přírody, ať region nepůsobí jako ohrada.
-    Hrany zůstávají neprůchozí: zůstanou stromy a kameny, jen nepravidelně a s keři."""
-    for s in sectors:
-        for z in range(s["h"]):
-            for x in range(s["w"]):
-                edge = min(x, z, s["w"] - 1 - x, s["h"] - 1 - z)
-                if edge > 1:
-                    continue
-                gx, gz = s["ox"] + x, s["oz"] + z
-                c = grid[gz][gx]
-                if c in "TR" and rnd.random() < 0.5:
-                    grid[gz][gx] = rnd.choice("TYAR")
-
-
-WALKABLE_WILD = set(".,*dkm_")
-FARM_CELLS = set()   # políčka statků (farmstead) – průchozí z cesty
-
-
-def seal_wilderness(grid, owner, sectors, rnd, W, H):
-    """Divočina je kulisa: z cesty se do ní nedá odbočit. Podél koridoru (cesta a vyhlídky) vede neprostupný pás
-    lesa a skal; okraj regionu je zavřený kromě silnice, aby se do lesa nedalo projít ani z regionu."""
-    corridor = np.zeros((H, W), dtype=bool)
-    for z in range(H):
-        row = grid[z]
-        for x in range(W):
-            if owner[z, x] < 0 and row[x] in WALKABLE_WILD | {"="}:
-                corridor[z, x] = True
-    # jen buňky spojené s cestou (ostatní volná místa v lese stejně nejsou dosažitelná)
-    road = np.zeros((H, W), dtype=bool)
-    for z in range(H):
-        for x in range(W):
-            if grid[z][x] == "=" and owner[z, x] < 0:
-                road[z, x] = True
-    # vše, kam se z cesty dojde (pole statků, mýtiny), nejdál 16 polí od cesty; zbytek divočiny je kulisa
-    limit = bfs(road, 18)
-    open_cells = np.zeros((H, W), dtype=bool)
-    q = deque(zip(*np.nonzero(road)))
-    for z, x in q:
-        open_cells[z, x] = True
-    while q:
-        z, x = q.popleft()
-        for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nz, nx = z + dz, x + dx
-            if 0 <= nz < H and 0 <= nx < W and not open_cells[nz, nx] and owner[nz, nx] < 0 \
-                    and grid[nz][nx] not in BLOCKING and (limit[nz, nx] < 4.5 or (nx, nz) in FARM_CELLS):
-                open_cells[nz, nx] = True
-                q.append((nz, nx))
-    near = bfs(open_cells, 9)
-    for z in range(H):
-        row = grid[z]
-        for x in range(W):
-            if owner[z, x] >= 0 or open_cells[z, x]:
+            if any(not (0 <= xx < W and 0 <= zz < H) or inside[zz, xx] or grid[zz, xx] in "=B~"
+                   for zz in range(z - 2, z + 4) for xx in range(x - 2, x + 3)):
                 continue
-            if near[z, x] <= 8 and row[x] in WALKABLE_WILD:
-                row[x] = "TYAR"[(x * 7 + z * 3) % 4] if near[z, x] > 1 else "Y"
+            for zz in range(z - 2, z + 3):
+                for xx in range(x - 2, x + 3):
+                    grid[zz, xx] = "."
+            grid[z, x] = HOUSE
+            houses += 1
+            zz = z + side * 3
+            for xx in range(x - 2, x + 3):
+                if 0 <= zz < H and not inside[zz, xx] and grid[zz, xx] not in "=B~":
+                    grid[zz, xx] = "|"
+    if not inside[cz + 3, cx + 2] and grid[cz + 3, cx + 2] not in "=B~":
+        grid[cz + 3, cx + 2] = "O"
+    fz = cz + (12 if rnd.random() < 0.5 else -20)
+    for z in range(fz, fz + 8):
+        for x in range(cx - 14, cx + 15):
+            if 0 <= x < W and 0 <= z < H and not inside[z, x] and grid[z, x] not in ("=", "B", "~", HOUSE, "|", "O"):
+                grid[z, x] = (WHEAT if (x // 7) % 2 else VEG) if (z - fz) % 2 else FURROWS
+    bx, bz = cx + 20, cz - 7
+    if all(0 <= xx < W and 0 <= zz < H and not inside[zz, xx] and grid[zz, xx] not in "=B~"
+           for zz in range(bz - 3, bz + 4) for xx in range(bx - 3, bx + 4)):
+        for zz in range(bz - 3, bz + 4):
+            for xx in range(bx - 3, bx + 4):
+                grid[zz, xx] = "."
+        grid[bz, bx] = MILL if rnd.random() < 0.5 else BARN
+    for k in range(min(3, max(1, houses // 2))):
+        wild.append({"type": "npc", "pos": [cx - 4 + k * 4, cz + (2 if k % 2 else -2)], "sector": sector,
+                     "sprite": rnd.choice(["npc_villager", "npc_villager", "npc_merchant", "npc_monk"])})
+
+
+# ------------------------------------------------------------------ kontrola
+
+def verify(grid, owner, sectors, guards, field_sites, W, H):
+    """Z vesnice se po první zkoušce dojde do přírody a ke všem regionům; se zavřenými strážemi se z vesnice
+    ani z přírody nedá vejít do žádného regionu; místa úkolů v přírodě jsou dosažitelná."""
+    walk = ~np.isin(grid, list(BLOCKING)) & (grid != " ")
+    closed = walk.copy()
+    for g in guards:
+        x, z = g["pos"]
+        closed[z - 1:z + 2, x] = False
+    s0 = sectors[0]
+    start = next((s0["ox"] + x, s0["oz"] + z) for z, r in enumerate(s0["rows"]) for x, c in enumerate(r) if c == "@")
+    lab, _ = ndimage.label(walk)
+    reach = lab == lab[start[1], start[0]]
     for s in sectors:
-        # pás kolem obdélníku regionu (síně Jádra mají v okraji otvory, dřív končily prázdnem)
-        for z in range(s["oz"] - 3, s["oz"] + s["h"] + 3):
-            for x in range(s["ox"] - 3, s["ox"] + s["w"] + 3):
-                if 0 <= x < W and 0 <= z < H and owner[z, x] < 0 and not open_cells[z, x] and grid[z][x] in WALKABLE_WILD:
-                    grid[z][x] = "RY"[(x + z) % 2]
-        for z in range(s["h"]):
-            for x in range(s["w"]):
-                if min(x, z, s["w"] - 1 - x, s["h"] - 1 - z) > 1:
-                    continue
-                gx, gz = s["ox"] + x, s["oz"] + z
-                if grid[gz][gx] in WALKABLE_WILD:
-                    grid[gz][gx] = "TY"[(gx + gz) % 2]
+        assert reach[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]].sum() > 200, f"nedosažitelný region {s['name']}"
+    lab_c, _ = ndimage.label(closed)
+    village = lab_c == lab_c[start[1], start[0]]
+    assert (village & (owner < 0)).sum() == 0, "z vesnice se dá odejít bez první zkoušky"
+    g0 = next(g for g in guards if g["sector"] == 1)
+    seed = (g0["pos"][0] - 4, g0["pos"][1])
+    outside = lab_c == lab_c[seed[1], seed[0]]
+    assert (outside & (owner < 0)).sum() > 0.25 * (owner < 0).sum(), "příroda není souvislá"
+    for i, s in enumerate(sectors):
+        core = outside[s["oz"] + 3:s["oz"] + s["h"] - 3, s["ox"] + 3:s["ox"] + s["w"] - 3]
+        assert not core.any(), f"do regionu {s['name']} se dá vejít mimo stráž"
+    by_name = {s["name"]: s for s in sectors}
+    field = {q["id"]: q for q in json.loads((ROOT / "game" / "data" / "field_quests.json").read_text(encoding="utf-8"))}
+    for qid, (lx, lz) in field_sites.items():
+        s = by_name[field[qid]["map"]]
+        x, z = s["ox"] + lx, s["oz"] + lz
+        assert outside[z - 2:z + 3, x - 2:x + 3].any(), f"úkol {qid} v přírodě je nedosažitelný"
+    print("kontrola: regiony dosažitelné, stráže uzavírají vstupy, příroda je souvislá a úkoly v ní dosažitelné")
 
 
-def propagate(values, mask, iterations):
-    """Rozlije hodnoty z masky do okolí (průměr sousedů) – navázání výšek na okraje regionů."""
-    v = values.copy()
-    m = mask.astype(float)
-    for _ in range(iterations * 3):
-        acc = np.zeros_like(v)
-        cnt = np.zeros_like(v)
-        for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            acc += np.roll(np.roll(v * m, dz, 0), dx, 1)
-            cnt += np.roll(np.roll(m, dz, 0), dx, 1)
-        fill = (m == 0) & (cnt > 0)
-        v[fill] = acc[fill] / cnt[fill]
-        m[fill] = 1
-    return v
-
-
-def smooth_roadside(out, road_mask, has):
-    """Krajnice cest: plynulý přechod z úrovně cesty do svahu."""
-    dist = bfs(road_mask, 10)
-    sm = out.copy()
-    for _ in range(3):
-        avg = (np.roll(sm, 1, 0) + np.roll(sm, -1, 0) + np.roll(sm, 1, 1) + np.roll(sm, -1, 1)) / 4
-        zone = (dist > 0) & (dist < 6) & ~has
-        sm[zone] = avg[zone]
-    return sm
-
+# ------------------------------------------------------------------ výstupy
 
 LOD_STEP = 4
 LOD_COLORS = [
-    ("~B\ue19d\ue1b0\ue1b1", "#2c6c80"), ("=+$", "#8f7352"),
-    ("cs#QED\ue1a0\ue1a2\ue1a3\ue1a4\ue19b\ue19c\ue197", "#7c7468"), ("\ue1a1\ue198HJV", "#8a4f3c"),
+    ("~B", "#2c6c80"), ("=+$", "#8f7352"),
+    ("cs#QED", "#7c7468"), ("HJV", "#8a4f3c"),
     ("TYdk", "#3d4a22"), ("A", "#6e5a26"), ("Rr", "#77706a"), ("_", "#c9aa78"),
-    ("\ue199\ue1ab\ue1ac", "#795037"), ("\ue19a\ue1aa", "#a39a48"),
+    ("", "#795037"), ("", "#a39a48"),
 ]
 
 
 def write_lod_colors(grid, heights, W, H):
-    """Barvy vzdáleného terénu (WorldTerrain): průměr políček 4×4 kolem vrcholu, svahy do šedé skály."""
+    """Barvy vzdáleného terénu a mapy světa: průměr políček 4×4 kolem vrcholu, svahy do šedé skály."""
     from PIL import Image
-    table = {}
+    cells = np.zeros((H, W, 3), dtype=np.float32)
+    cells[:] = (0x6b, 0x7a, 0x34)
     for chars, hexcol in LOD_COLORS:
-        for ch in chars:
-            table[ch] = tuple(int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
-    default = (0x6b, 0x7a, 0x34)
-    cells = np.array([[table.get(ch, default) for ch in row] for row in grid], dtype=np.float32)
+        rgb = tuple(int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
+        cells[np.isin(grid, list(chars))] = rgb
     cols, rows = W // LOD_STEP + 1, H // LOD_STEP + 1
-    img = np.zeros((rows, cols, 3), dtype=np.float32)
-    for j in range(rows):
-        z0, z1 = max(0, j * LOD_STEP - 2), min(H, j * LOD_STEP + 2)
-        for i in range(cols):
-            x0, x1 = max(0, i * LOD_STEP - 2), min(W, i * LOD_STEP + 2)
-            img[j, i] = cells[z0:z1, x0:x1].reshape(-1, 3).mean(axis=0)
+    avg = ndimage.uniform_filter(np.pad(cells, ((0, LOD_STEP), (0, LOD_STEP), (0, 0)), mode="edge"), size=(4, 4, 1))
+    img = avg[::LOD_STEP, ::LOD_STEP][:rows, :cols]
     hz = heights[::LOD_STEP, ::LOD_STEP][:rows, :cols]
     gz, gx = np.gradient(hz)
     slope = np.clip((np.abs(gx) + np.abs(gz) - 3.0) / 6.0, 0.0, 0.5)[..., None]
