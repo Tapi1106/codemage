@@ -727,6 +727,8 @@ def build():
     out = np.where(has, region_h, out)
 
     connect_islands(grid, inside, sectors)
+    out = np.round(out * 100) / 100     # výšky se ukládají v cm; stejný vstup má i limit_slopes_in_files
+    limit_road_slope(out, grid)      # D-249: na cesty (i mosty z connect_islands) musí jít vyjít
     write_heights(MAPS / "world.heights", out)
     (MAPS / "world.txt").write_text("\n".join("".join(r) for r in grid) + "\n", encoding="utf-8", newline="\n")
     write_lod_colors(grid, out, W, H)
@@ -834,6 +836,83 @@ def chaikin(pts, rounds):
         new.append(mid[-1])
         mid = new
     return [head[0]] + [(round(x), round(z)) for x, z in mid] + [tail[-1]]
+
+
+# ------------------------------------------------------------------ sklon cest (D-249)
+
+ROAD_CHARS = "=cspB"     # cesty, dlažba a mosty (B), po kterých se chodí
+ROAD_SLOPE = 0.40        # nejvyšší převýšení na 1 m po hraně pole cesty; sklon trojúhelníku je pak nejvýš 0,40·√2 = 0,566 (≈29,5°)
+ROAD_TRIGGER = 0.60     # úprava se spustí, jakmile je nějaké pole cesty strmější než ~31° (0,60 m/m)
+ROAD_TAPER = 5.0         # okolní terén navazuje na upravenou cestu násypem / zářezem: změna o 1 m se vytratí zhruba na 5 m
+
+
+def cell_slopes(h):
+    """Sklon (m/m) většího ze dvou trojúhelníků každého pole: a-b-d a a-d-c, jak je skládá hra."""
+    a, b, c, d = h[:-1, :-1], h[:-1, 1:], h[1:, :-1], h[1:, 1:]
+    return np.maximum(np.hypot(b - a, d - b), np.hypot(d - c, c - a))
+
+
+def _lipschitz_floor(f, i, j, cost, rounds=4000):
+    """Největší funkce ≤ f, která mezi sousedy (hrany i→j s cenou cost) nestoupá víc než cost (min-plus relaxace)."""
+    u = f.copy()
+    for _ in range(rounds):
+        new = u.copy()
+        np.minimum.at(new, i, u[j] + cost)
+        if np.array_equal(new, u):
+            break
+        u = new
+    return u
+
+
+def limit_road_slope(out, grid):
+    """D-249: na cestách a dlažbě (ROAD_CHARS) omezí sklon, aby šlo vyjít (hráč má floor_max_angle 45°).
+    1) Výšky vrcholů pod cestami se upraví na nejbližší profil, který po hranách polí cesty (vodorovná, svislá
+       a úhlopříčka a-d, ze kterých hra skládá trojúhelníky) nestoupá víc než ROAD_SLOPE na metr: průměr dvou
+       Lipschitzových obálek (shora a zdola), tedy nejmenší možná největší změna – cesta zůstane tam, kde už
+       sklon stačil, a strmý schod se rozloží do pozvolné rampy.
+    2) Okolní terén o stejnou změnu sleduje a s rostoucí vzdáleností od cesty se jí zbavuje (násyp / zářez), aby
+       vedle cesty nevznikl nový útes. Vrcholy uprostřed vody se nehýbou."""
+    H, W = grid.shape
+    road = np.isin(grid, list(ROAD_CHARS))
+    if not (road & (cell_slopes(out)[:H, :W] > ROAD_TRIGGER)).any():
+        return
+    rv = np.zeros((H + 1, W + 1), dtype=bool)
+    for dz in (0, 1):
+        for dx in (0, 1):
+            rv[dz:H + dz, dx:W + dx] |= road
+    idx = np.full(rv.shape, -1, dtype=np.int64)
+    idx[rv] = np.arange(int(rv.sum()))
+    # hrany polí cesty: (z,x)-(z,x+1), (z,x)-(z+1,x) a úhlopříčka (z,x)-(z+1,x+1)
+    edges_i, edges_j, cost = [], [], []
+    cell_z, cell_x = np.nonzero(road)
+    for dz1, dx1, dz2, dx2, length in ((0, 0, 0, 1, 1.0), (1, 0, 1, 1, 1.0), (0, 0, 1, 0, 1.0), (0, 1, 1, 1, 1.0),
+                                       (0, 0, 1, 1, math.sqrt(2.0))):
+        a = idx[cell_z + dz1, cell_x + dx1]
+        b = idx[cell_z + dz2, cell_x + dx2]
+        for p, q in ((a, b), (b, a)):
+            edges_i.append(p)
+            edges_j.append(q)
+            cost.append(np.full(len(p), ROAD_SLOPE * length))
+    edges_i, edges_j, cost = np.concatenate(edges_i), np.concatenate(edges_j), np.concatenate(cost)
+    f = out[rv]
+    floor = _lipschitz_floor(f, edges_i, edges_j, cost)
+    ceil = -_lipschitz_floor(-f, edges_i, edges_j, cost)
+    delta = np.zeros_like(out)
+    delta[rv] = (floor + ceil) / 2.0 - f
+    # okolní terén: změna nejbližšího vrcholu cesty, která s odstupem mizí (tím pomaleji, čím je větší)
+    dist, (iz, ix) = ndimage.distance_transform_edt(~rv, return_indices=True)
+    near = delta[iz, ix]
+    reach = np.clip(ROAD_TAPER * np.abs(near), 3.0, 40.0)
+    weight = 1.0 - smoothstep(0.0, 1.0, dist / reach)
+    water = np.isin(grid, ["~", "B"])
+    wv = np.ones(rv.shape, dtype=bool)          # vrchol obklopený jen vodou se nemění (hladiny jezer a řek)
+    for dz in (0, 1):
+        for dx in (0, 1):
+            wv[dz:H + dz, dx:W + dx] &= water
+    weight[wv & ~rv] = 0.0
+    spread = np.where(rv, delta, near * weight)
+    spread = np.where(rv | wv, spread, ndimage.gaussian_filter(spread, 2.0))   # bez švů mezi sousedními cestami
+    out += spread
 
 
 def carve_road(grid, owner, pts, W, H):
@@ -1018,5 +1097,29 @@ def write_heights(path, arr):
     path.write_bytes(bytes(data))
 
 
+def limit_slopes_in_files():
+    """D-249: sklony cest na hotových datech světa, bez nového generování krajiny (to trvá přes 15 minut a na jiných
+    verzích numpy/scipy se v pásu hor liší průseky connect_islands): načte world.txt a world.heights, omezí sklon
+    cest a přepíše world.heights, world_lod.png a world_map.png."""
+    rows = [r for r in (MAPS / "world.txt").read_text(encoding="utf-8").split("\n") if r]
+    grid = np.array([list(r) for r in rows], dtype="<U1")
+    H, W = grid.shape
+    data = (MAPS / "world.heights").read_bytes()
+    hw, hh = struct.unpack("<HH", data[4:8])
+    assert (hw, hh) == (W + 1, H + 1), "world.heights neodpovídá world.txt"
+    out = np.frombuffer(data[8:8 + hw * hh * 2], dtype="<i2").reshape(hh, hw) / 100.0
+    out = out.copy()
+    before = int((np.isin(grid, list(ROAD_CHARS)) & (cell_slopes(out)[:H, :W] > ROAD_TRIGGER)).sum())
+    limit_road_slope(out, grid)
+    after = int((np.isin(grid, list(ROAD_CHARS)) & (cell_slopes(out)[:H, :W] > ROAD_TRIGGER)).sum())
+    print(f"pole cest strmější než {ROAD_TRIGGER}: {before} -> {after}")
+    write_heights(MAPS / "world.heights", out)
+    write_lod_colors(grid, out, W, H)
+
+
 if __name__ == "__main__":
-    build()
+    import sys
+    if "--slopes" in sys.argv:
+        limit_slopes_in_files()
+    else:
+        build()
