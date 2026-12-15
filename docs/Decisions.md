@@ -1485,3 +1485,7 @@ V otevřeném světě se místní mapa přidá přímo do okna. Pouze samostatn�
 ## D-246 – Mosty skládané z paluby a zábradlí k vodě
 
 Každé pole mostu (`B`) dřív neslo celý model `bridge` se sloupky a zábradlím na obou bocích. Široké mosty a lávky v mokřadech z mnoha polí tak měly mřížku sloupků přes celou plochu. Pole mostu teď skládá palubu (`bridge_deck`) a zábradlí (`bridge_rail`) jen na stranách k otevřené vodě. Ke břehu, k dalšímu poli mostu ani k porouchanému mostu zábradlí nepřidává. Prkna leží napříč směrem chůze. Voda, která sousedí s více poli mostu (díra v lávce, zub šikmého mostu), zábradlí nedostane, a osamělý kus zábradlí s jedním sloupkem se vynechá, pokud nejde o jednopolový most přes potok. Původní model `bridge` zůstává pro samostatné mosty v dobrodružstvích krajů.
+
+## D-247 – Brodění vodou a nová hladina
+
+Podle Daniela se dá vodou brodit. Pole vody (`~`) už nemají krabicovou kolizi, hráč jde po hladině 0,35 m pod okolním terénem, takže to vypadá jako brodění, a ve vodě jde rychlostí 55 % (`Player.WADE_SPEED`). Most je proto pořád rychlejší. `is_walkable` vodu dál nepočítá jako pochozí, takže se do ní nic nestaví a navigace i bezpečná místa ji obcházejí. Střed každého pole hladiny byl napevno ve výšce −0,35 m místo ve výšce rohů, takže v krajině s výškami tvořilo každé pole jámu a vznikal vzor mřížky. Hladina má nově vlny ze šumu, odlesk oblohy podle úhlu pohledu, pěnu u břehu a jiskry na hřebenech.

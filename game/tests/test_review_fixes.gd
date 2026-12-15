@@ -322,3 +322,25 @@ func test_wide_bridge_has_rails_only_toward_water() -> void:
 	stair.load_text("..~..\n.BBB.\n.....\n..@..")
 	add_child_autofree(stair)
 	assert_eq(stair.bridge_rail_sides(2, 1), [], "osamělý kus zábradlí u malé tůně chybí")
+
+
+func test_player_wades_across_water_slowly() -> void:
+	# D-247: voda už nezastaví, jen zpomalí.
+	var world := GridWorld.new()
+	world.load_text(".....\n.....\n~~~~~\n.....\n..@..")
+	add_child_autofree(world)
+	var p := Player.new()
+	p.world = world
+	p.position = world.player_start + Vector3.UP * 0.05
+	add_child_autofree(p)
+	await wait_physics_frames(3)
+	var waded := false
+	Input.action_press("move_up")
+	for i in 240:
+		await wait_physics_frames(1)
+		waded = waded or p.is_wading()
+		if p.position.z <= 1.5:
+			break
+	Input.action_release("move_up")
+	assert_true(waded, "hráč šel vodou")
+	assert_lt(p.position.z, 1.6, "a dostal se na druhý břeh")

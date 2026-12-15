@@ -1,5 +1,9 @@
 # CurrentState
 
+## Voda (D-247)
+
+Vodou se dá pomalu brodit. Hladina je hladká, bez mřížky, s odleskem oblohy a pěnou u břehu.
+
 ## Mosty (D-246)
 
 Mosty a lávky mají zábradlí jen podél vody, paluba je průchozí bez sloupků. Ověřeno snímky lávek u Vesnice Proměnných a testem v test_review_fixes.

@@ -153,8 +153,9 @@ func _physics_process(delta: float) -> void:
 		_dash_left -= delta
 		velocity = _dash_dir * dash_speed
 	else:
-		velocity.x = world_dir.x * speed
-		velocity.z = world_dir.z * speed
+		var pace := speed * (WADE_SPEED if is_wading() else 1.0)
+		velocity.x = world_dir.x * pace
+		velocity.z = world_dir.z * pace
 	var grounded := is_on_floor()
 	if grounded and velocity.y <= 0.0:
 		velocity.y = 0.0
@@ -289,6 +290,17 @@ func is_dashing() -> bool:
 
 
 ## Směr ze vstupu obrazovky do světa podle natočení kamery.
+## D-247: vodou se dá brodit, jen pomaleji – most je pořád rychlejší cesta.
+const WADE_SPEED := 0.55
+
+func is_wading() -> bool:
+	if world == null:
+		return false
+	var x := floori(global_position.x)
+	var z := floori(global_position.z)
+	return world.cell_char(x, z) != "B" and world.ground_char(x, z) == "~"
+
+
 func screen_to_world(input: Vector2) -> Vector3:
 	if input.length() < 0.01:
 		return Vector3.ZERO

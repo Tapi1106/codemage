@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Voda (D-247)
+
+- Brodění vodou (bez kolize vody, 55 % rychlosti), oprava středu polí hladiny (jámy a mřížka v krajině), nový shader river_surface. Ověřeno snímky u Vesnice Proměnných a testem test_player_wades_across_water_slowly. test_medieval_world „spousta objektů“ selhává při samostatném spuštění i před touto změnou (v celé sadě prochází).
+
 ## 2026-12-15 · Mosty (D-246)
 
 - Most z polí `B` = paluba + zábradlí jen k otevřené vodě (nové modely bridge_deck a bridge_rail z models.py; ostatní modely, které generátor přepsal kvůli zaokrouhlení, vráceny). Ověřeno snímky z první osoby i shora u Vesnice Proměnných a testem v test_review_fixes.

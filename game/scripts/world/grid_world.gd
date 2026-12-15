@@ -565,6 +565,8 @@ func _build_ground() -> void:
 				if style == "memory_forge":
 					water_color = Color("#d43a17")
 				_water_surface(tools[kind], a, b, c, d, x, z, water_color)
+				if has_relief() and cell_char(x, z) != "B":
+					faces.append_array(PackedVector3Array([a, b, c, a, c, d]))   # D-247: vodou se dá brodit
 			elif has_relief():
 				if style == "mountains" and kind in ["grass", "forest"]:
 					var grade := maxf(absf(a.y - c.y), absf(b.y - d.y))
@@ -693,7 +695,8 @@ func _water_surface(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 			if ground_char(cx + offset.x, cz + offset.y) != "~":
 				land += 1
 		shallow.append(0.0 if land == 0 else minf(1.0, 0.4 + land * 0.3))
-	corners.append(Vector3(x + 0.5, -WATER_DEPTH, z + 0.5))
+	# D-247: střed ve výšce rohů (dřív pevně -WATER_DEPTH → v krajině s výškami každé pole tvořilo jámu a vzor mřížky)
+	corners.append(Vector3(x + 0.5, (a.y + b.y + c.y + d.y) * 0.25, z + 0.5))
 	shallow.append(minf(0.65, (shallow[0] + shallow[1] + shallow[2] + shallow[3]) * 0.25))
 	for i in 4:
 		for index in [i, (i + 1) % 4, 4]:
@@ -861,8 +864,6 @@ func _place(ch: String, x: int, z: int) -> void:
 		var arch := Visual.model("trial_portal")
 		arch.position = center
 		add_child(arch)
-	if ch == "~":
-		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(1, 2.0, 1))
 	if ch == "h" or not OBJECTS.has(ch):
 		return
 	if ch == "P" and hide_gate_model:

@@ -1,11 +1,35 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 
+// D-247: hladina bez pravidelného vzoru – vlny ze šumu, odlesk oblohy podle úhlu pohledu (Fresnel),
+// pěna u břehu a drobné sluneční jiskry. UV.x = blízkost břehu (0 = hluboko, 1 = u břehu).
 uniform vec4 shallows : source_color = vec4(0.20, 0.53, 0.51, 1.0);
 uniform vec4 ripple_tint : source_color = vec4(0.60, 0.80, 0.78, 1.0);
+uniform vec4 sky_tint : source_color = vec4(0.62, 0.74, 0.86, 1.0);
+uniform vec4 foam_color : source_color = vec4(0.88, 0.93, 0.92, 1.0);
 uniform float glow_strength = 0.13;
 
 varying vec2 world_xz;
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// dvě vrstvy šumu, které se posouvají různým směrem
+float waves(vec2 p, float t) {
+	float a = noise(p * 0.55 + vec2(t * 0.22, t * 0.09));
+	float b = noise(p * 1.3 + vec2(-t * 0.15, t * 0.27) + 17.0);
+	float c = noise(p * 3.1 + vec2(t * 0.4, -t * 0.31) + 41.0);
+	return a * 0.55 + b * 0.32 + c * 0.13;
+}
 
 void vertex() {
 	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
@@ -14,18 +38,30 @@ void vertex() {
 void fragment() {
 	vec2 p = world_xz;
 	float t = TIME;
-	float drift = sin(dot(p, vec2(0.7, 1.5)) + t * 0.48);
-	float low_wave = sin(dot(p, vec2(1.0, 5.1)) + drift * 0.8 - t * 1.55);
-	float cross_wave = sin(dot(p, vec2(-1.7, 2.2)) + t * 1.06);
-	float swell = low_wave * 0.55 + cross_wave * 0.45;
-	float glint = smoothstep(0.86, 0.99, low_wave) * (0.5 + cross_wave * 0.25);
-	float shore = smoothstep(0.12, 0.96, UV.x);
-	float edge_ripple = smoothstep(0.76, 0.98, UV.x + low_wave * 0.065);
-	vec3 base = mix(COLOR.rgb, shallows.rgb, shore * 0.8);
-	ALBEDO = mix(base * (0.90 + swell * 0.10), ripple_tint.rgb, glint * 0.35 + edge_ripple * 0.17);
-	vec3 wave_normal = normalize(vec3(low_wave * 0.075, 1.0, cross_wave * 0.065));
+	float h = waves(p, t);
+	float e = 0.12;
+	float hx = waves(p + vec2(e, 0.0), t) - h;
+	float hz = waves(p + vec2(0.0, e), t) - h;
+	vec3 wave_normal = normalize(vec3(-hx * 2.2, 1.0, -hz * 2.2) );
 	NORMAL = (VIEW_MATRIX * vec4(wave_normal, 0.0)).xyz;
-	ROUGHNESS = 0.35;
-	SPECULAR = 0.42;
+
+	float shore = smoothstep(0.12, 0.96, UV.x);
+	vec3 deep = COLOR.rgb * 0.82;
+	vec3 base = mix(deep, shallows.rgb, shore * 0.75);
+	base *= 0.92 + h * 0.16;
+
+	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	base = mix(base, sky_tint.rgb, fresnel * 0.55);
+
+	// pěna: tenký, nepravidelný lem u břehu
+	float foam_noise = noise(p * 2.4 + vec2(t * 0.3, -t * 0.2));
+	float foam = smoothstep(0.80, 0.97, UV.x + (foam_noise - 0.5) * 0.18);
+	// jiskry na hřebenech vln
+	float glint = smoothstep(0.80, 0.92, h) * 0.5;
+
+	ALBEDO = mix(base, ripple_tint.rgb, glint * 0.3);
+	ALBEDO = mix(ALBEDO, foam_color.rgb, foam * 0.55);
+	ROUGHNESS = 0.12;
+	SPECULAR = 0.55;
 	EMISSION = ALBEDO * glow_strength;
 }
