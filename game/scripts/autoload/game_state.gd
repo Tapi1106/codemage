@@ -210,6 +210,7 @@ func new_game(code_language := "cpp") -> void:
 	coding_language = "python" if code_language == "python" else "cpp"
 	language_phase = 1
 	reset()
+	wand_tier = "common"   # nová hra nedědí hůlku z předchozí hry v téže relaci
 	if has_node("/root/Equipment"):
 		get_node("/root/Equipment").reset()
 	ensure_starter_gear()
