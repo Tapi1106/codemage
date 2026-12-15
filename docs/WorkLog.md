@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Stromy u cest
+
+- D-239: listnáče u cest mají vyšší kmen, koruna nezakrývá výhled v první osobě. Ověřeno snímkem před/po na cestě u vesnice.
+
 ## 2026-12-15 · Jmenovky NPC
 
 - D-238: větší jména nad NPC se silnějším obrysem, útlum podle vodorovné vzdálenosti. Ověřeno snímkem u Stařešiny ze 4,5 m.

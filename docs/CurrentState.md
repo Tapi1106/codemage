@@ -1,5 +1,9 @@
 # CurrentState
 
+## Stromy u cest (D-239)
+
+Listnáče u cest mají vyšší kmen, takže koruna v první osobě nezakrývá výhled.
+
 ## Jmenovky NPC (D-238)
 
 Jména nad NPC jsou větší, mají silnější obrys a neblednou kvůli výšce jmenovky nad hlavou.

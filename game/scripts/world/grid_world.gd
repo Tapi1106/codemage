@@ -1011,6 +1011,19 @@ func _add_box_collider(pos: Vector3, size: Vector3) -> void:
 	_body.shape_owner_add_shape(owner, box)
 
 
+const WALKWAY_TREE_STRETCH := 1.4
+const WALKWAY := ["=", "c", "s", "p"]
+
+
+## Leží pole do dvou polí od cesty, dlažby, náměstí nebo lávky?
+func _near_walkway(x: int, z: int) -> bool:
+	for dz in range(-2, 3):
+		for dx in range(-2, 3):
+			if (dx != 0 or dz != 0) and ground_char(x + dx, z + dz) in WALKWAY:
+				return true
+	return false
+
+
 ## Strom / keř / kámen do dávky: stejná varianta modelu, poloha, natočení a měřítko jako dřív u samostatných uzlů.
 func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 	var model_name := kind
@@ -1029,6 +1042,10 @@ func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 		elif kind in ["tree", "autumn_tree", "conifer"]:
 			scale *= lerpf(0.84, 1.32, variation)
 		offset = Vector3(variation - 0.5, 0, 0.5 - variation) * 0.26
+	if kind in ["tree", "autumn_tree"] and _near_walkway(x, z):
+		# D-239: spodek koruny listnáče je zhruba ve výšce očí (1,15 m) – u cest v první osobě zakrýval výhled.
+		# Stromy u cesty mají vyšší kmen (protažení na výšku), koruna začne nad hlavou hráče.
+		scale.y *= WALKWAY_TREE_STRETCH
 	var basis := Basis(Vector3.UP, deg_to_rad(float(seed_value % 360))).scaled(scale)
 	var xf := Transform3D(basis, grounded(Vector3(x + 0.5, 0.0, z + 0.5) + offset))
 	var chunk := Vector2i(x / CHUNK, z / CHUNK)

@@ -1440,3 +1440,7 @@ Ruce se kreslí pod HUDem: lišta kouzel přeřízla rukáv a hůl a log zpráv 
 ## D-238 – Čitelné jmenovky NPC (podle zadání Daniela)
 
 Jméno nad NPC mělo na obrazovce asi 10 px a na světlé zdi vesnice se ztrácelo. Navíc se útlum počítal z 3D vzdálenosti od chodidel hráče ke jmenovce ve výšce 2,3 m, takže jméno blednulo už u NPC 3–4 m daleko. Jméno je teď asi 2,4× větší (`NAME_SCALE` 0,011 místo 0,0045, stále stálá velikost na obrazovce) a má silnější obrys. Útlum se počítá z vodorovné vzdálenosti, dosah (3,5–6,5 m, D-214) zůstal, aby se jména v davu nepřekrývala. Čísla D-236 a D-237 jsou rezervovaná pro souběžné opravy logiky a oblohy.
+
+## D-239 – Vyšší listnáče u cest (podle zadání Daniela)
+
+Spodek koruny listnáče byl zhruba ve výšce očí v první osobě (1,15 m), takže strom u cesty zakryl velkou část výhledu. Listnáče (`tree`, `autumn_tree`) do dvou polí od cesty, dlažby, náměstí nebo lávek jsou při skládání dávek protažené na výšku (`WALKWAY_TREE_STRETCH` 1,4), koruna začíná nad hlavou hráče. Model ani generátor se nemění, jehličnany a stromy dál od cest zůstávají jak byly.
