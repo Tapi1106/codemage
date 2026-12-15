@@ -1,5 +1,9 @@
 # CurrentState
 
+## Cesty ve světě (D-249)
+
+Na všechny cesty, dlažbu a mosty v otevřeném světě jde vyjít (sklon ≤ ≈ 30°). Pro změnu jen sklonů stačí `py -3.12 tools/maps/world.py --slopes`.
+
 ## Sudy na svahu (D-254)
 
 Sudy, bedny, lavičky, vozíky, studny a stánky stojí na svahu na zemi.

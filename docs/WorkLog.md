@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Cesty ve světě (D-249)
+
+- world.py `limit_road_slope` a režim `--slopes` (Claude Sonnet 5.5, větev t3/road-slope-limit-open-world, cherry-pick). Cesty ve světě ≤ 0,58 m/m (dřív až 3,89). Ověřen determinismus plného běhu world.py na tomto PC (2 běhy bajtově shodné). Svět přegenerován s daty království D-250–D-254. Nový test test_road_slope.
+
 ## 2026-12-15 · Sudy na svahu (D-254)
 
 - grid_world.gd `footprint_base` + `PROP_FOOTPRINT`: sudy, bedny, seno, dřevo, lavičky, vozíky, studny, stánky na nejnižším bodu půdorysu. Snímek sudu na svahu v Citadele. test_house_foundation 8/8, test_review_fixes 22/22, test_visual_polish 13/13.
