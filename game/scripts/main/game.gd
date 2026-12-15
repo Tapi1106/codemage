@@ -16,6 +16,7 @@ extends Node
 ## Boss arény: {boss_id, display_name, sprite_name, max_hp, phases, scale} – prázdné = Strážce Typů (Region 1)
 @export var boss_config: Dictionary = {}
 var cinematic: BossIntro    ## D-190: běžící cinematic příchodu bosse
+var _objective_refresh := Callable()   ## lambda napojená na Quests.quest_changed – odpojí se v _exit_tree
 var objective_arrow: ObjectiveArrow   ## D-194: šipka k hlavnímu cíli
 var danger_overlay: DangerOverlay     ## D-195: rudé okraje a tlukot srdce
 ## Brány v pořadí, v jakém jsou na mapě (řádek po řádku): {scene, spawn, requires}
@@ -416,14 +417,15 @@ func _ready() -> void:
 		var region_name := location.text
 		var refresh_objective := func(_id := "", _state := ""):
 			# D-194: pokrok regionu u jména („3/7 úkolů“), ať hráč ví, kolik zbývá do strážce
-			var progress := Quests.region_progress(region) if region > 0 and region <= 9 else Vector2i.ZERO
+			var progress := Quests.region_progress(region) if region > 0 else Vector2i.ZERO
 			if progress.y > 0 and not region_name.is_empty():
 				location.text = ("%s · úkoly %d/%d" if Loc.language == "cs" else "%s · quests %d/%d") % [region_name, progress.x, progress.y]
 			var route: Dictionary = _quest_navigation.main_route()
 			objective.text = "" if route.is_empty() else ("Hlavní: " if Loc.language == "cs" else "Main: ") + str(route.detail)
 			objective.visible = not route.is_empty()
 			objective.tooltip_text = "" if route.is_empty() else str(route.title) + " · " + str(route.detail)
-		Quests.quest_changed.connect(refresh_objective)
+		_objective_refresh = refresh_objective
+		Quests.quest_changed.connect(_objective_refresh)
 		refresh_objective.call()
 		region_map.route_selected.connect(mini.refresh)
 		_minimap = mini
@@ -693,7 +695,17 @@ func _refresh_hud_windows() -> void:
 		Tutorial.panel.set_scroll_available(clear_view)
 
 
+func _on_reward_message(text: String) -> void:
+	hud.log_message(text, "print")
+
+
+func _on_codex_unlocked(id: String) -> void:
+	hud.log_message("Kodex: " + Codex.title(id), "info")
+
+
 func _exit_tree() -> void:
+	if _objective_refresh.is_valid() and Quests.quest_changed.is_connected(_objective_refresh):
+		Quests.quest_changed.disconnect(_objective_refresh)
 	if _cursor_captured:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Tutorial.detach(self)
@@ -767,9 +779,9 @@ func _build_windows() -> void:
 		ui.add_child(w)
 		windows.append(w)
 	Quests.request_ui.connect(_on_request_ui)
-	Quests.reward_message.connect(func(t): hud.log_message(t, "print"))
+	Quests.reward_message.connect(_on_reward_message)
 	Equipment.message.connect(hud.log_message)
-	GameState.codex_unlocked.connect(func(id): hud.log_message("Kodex: " + Codex.title(id), "info"))
+	GameState.codex_unlocked.connect(_on_codex_unlocked)
 	Codex.open_requested.connect(_open_codex)
 	GameState.level_up.connect(_on_level_up)
 	player.caster.cast_result.connect(_on_cast_result)

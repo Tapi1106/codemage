@@ -55,7 +55,12 @@ func _init() -> void:
 	_learn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_learn.pressed.connect(func(): learn(_selected))
 	bottom.add_child(_learn)
-	Skills.changed.connect(func(): if visible: refresh())
+	Skills.changed.connect(_on_skills_changed)
+
+
+func _on_skills_changed() -> void:
+	if visible:
+		refresh()
 
 
 func _ready() -> void:

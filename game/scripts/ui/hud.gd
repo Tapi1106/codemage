@@ -230,7 +230,11 @@ func _ready() -> void:
 	fit_hint.call()
 	_hint.minimum_size_changed.connect(func(): _hint.size.y = _hint.get_minimum_size().y)
 	_refresh_shortcuts()
-	GameState.grimoire_changed.connect(func(_s): _refresh_slots())
+	GameState.grimoire_changed.connect(_on_grimoire_changed)
+	_refresh_slots()
+
+
+func _on_grimoire_changed(_slot: int) -> void:
 	_refresh_slots()
 
 
