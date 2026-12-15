@@ -21,13 +21,19 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	_local.detailed = true
 	if p_region > 0 and p_region <= Knowledge.region_order.size():
 		region_key = Knowledge.region_order[p_region - 1]
+	# D-232: v jednom světě je mapa jedna – celý svět přes celou obrazovku, přiblížená na okolí hráče
+	var whole_world := p_world.view_rect.size != Vector2i.ZERO
 	var tabs := TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_stylebox_override("panel", UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 2))
-	body.add_child(tabs)
 	var location := VBoxContainer.new()
 	location.name = "Okolí" if Loc.language == "cs" else "Local area"
-	tabs.add_child(location)
+	location.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if whole_world:
+		body.add_child(location)
+	else:
+		body.add_child(tabs)
+		tabs.add_child(location)
 	_routes_menu = OptionButton.new()
 	_routes_menu.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_routes_menu.custom_minimum_size.x = 230.0
@@ -47,7 +53,8 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	location.add_child(_local)
 	var regions := ScrollContainer.new()
 	regions.name = "Svět" if Loc.language == "cs" else "World"
-	tabs.add_child(regions)
+	if not whole_world:
+		tabs.add_child(regions)
 	var route := VBoxContainer.new()
 	route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	regions.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -70,6 +77,9 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	var legend := label("Modrá značka: hlavní úkol · ! Vedlejší · Klikni pro trasu · Kolečko přiblíží · Pravým posuneš" if Loc.language == "cs" else "Blue marker: main quest · ! Side quest · Click to navigate · Scroll to zoom · Right-drag to pan", 22)
 	body.add_child(legend)
 	tabs.tab_changed.connect(func(index: int): legend.visible = index == 0)
+	if whole_world:
+		legend.text += "  ·  1× = celý svět" if Loc.language == "cs" else "  ·  1× = whole world"
+		regions.free()
 
 
 func _ready() -> void:
@@ -81,6 +91,8 @@ func _ready() -> void:
 func _fit_panel() -> void:
 	# D-194: mapa využije skoro celou obrazovku (dřív malý čtverec uprostřed velkého okna)
 	var extent := Vector2(1820, 1020).min(get_viewport_rect().size - Vector2(32, 32))
+	if world != null and world.view_rect.size != Vector2i.ZERO:
+		extent = get_viewport_rect().size - Vector2(12, 12)   # D-232: přes celou obrazovku
 	Hud.place(panel, Control.PRESET_CENTER, -extent * 0.5, extent)
 
 
@@ -88,6 +100,13 @@ func _on_open() -> void:
 	if _local.world == null:
 		_local.bind(world, player, _navigation)
 	refresh_map()
+	if _local.in_world():
+		_focus.call_deferred()
+
+
+func _focus() -> void:
+	await get_tree().process_frame
+	_local.focus_player(maxf(650.0, float(world.view_rect.size.x) * 1.3))
 
 
 func refresh_map() -> void:

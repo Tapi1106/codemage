@@ -4,6 +4,7 @@ extends Control
 signal route_clicked(id: String)
 
 const TILE := 5
+const RegionTravel = preload("res://scripts/world/region_travel.gd")
 const TERRAIN_META := &"local_map_terrain"
 const INK := Color("#121724")
 const BUILDINGS := "HJhVFKQDM"
@@ -16,7 +17,7 @@ var detailed := false
 var _zoom := 1.0
 var _offset := Vector2.ZERO
 var _dragging := false
-var _terrain: ImageTexture
+var _terrain: Texture2D
 var _last_position := Vector3.INF
 var _last_facing := Vector3.ZERO
 
@@ -37,28 +38,42 @@ func bind(p_world: GridWorld, p_player: Player, p_navigation: RefCounted) -> voi
 ## D-227: ve světě mapa ukazuje i přírodu kolem regionu – podklad z barev dálky (world_lod.png), region podrobně.
 static var _world_cache: Dictionary = {}
 
-func _build_world_terrain() -> ImageTexture:
-	var area := world.view()
-	var key := "%s:%s" % [str(world.get_meta(&"scene_path", "")), area]
-	if _world_cache.has(key):
-		return _world_cache[key]
-	# D-231: ostrá mapa celého okolí z world_map.png (1 pixel = 1 pole, stínovaný reliéf), bez obdélníku regionu
-	var source := (load("res://data/maps/world_map.png") as Texture2D).get_image()
-	if source.is_compressed():
-		source.decompress()
-	source.convert(Image.FORMAT_RGBA8)
-	var origin: Vector2i = world.get_meta(&"world_origin", Vector2i.ZERO)
-	var crop := Image.create_empty(area.size.x, area.size.y, false, Image.FORMAT_RGBA8)
-	crop.fill(Color("#5f5a50"))
-	crop.blit_rect(source, Rect2i(origin + area.position, area.size), Vector2i.ZERO)
-	crop.resize(area.size.x * TILE, area.size.y * TILE, Image.INTERPOLATE_NEAREST)
-	var texture := ImageTexture.create_from_image(crop)
-	_world_cache[key] = texture
-	return texture
+func _build_world_terrain() -> Texture2D:
+	# D-231/D-232: ve světě je mapa celý svět (world_map.png, 1 pixel = 1 pole, stínovaný reliéf); okno mapy
+	# se přiblíží na okolí hráče, minimapa jede s hráčem
+	return load("res://data/maps/world_map.png") as Texture2D
+
+
+func in_world() -> bool:
+	return world != null and world.view_rect.size != Vector2i.ZERO and world.has_meta(&"world_origin")
+
+
+## Zobrazená oblast v souřadnicích regionu: ve světě celý svět, jinak mapa regionu.
+func _display() -> Rect2i:
+	if in_world():
+		var origin: Vector2i = world.get_meta(&"world_origin")
+		return Rect2i(-origin, WorldTerrain.size)
+	return world.view()
+
+
+## Přiblíží mapu tak, aby šířka ukazovala `span` metrů, a vycentruje ji na hráče.
+func focus_player(span: float) -> void:
+	if size.x <= 0.0 or not is_instance_valid(player):
+		return
+	var dims := Vector2(_display().size)
+	var margin := 16.0 if detailed else 12.0
+	var ratio := minf((size.x - margin) / dims.x, (size.y - margin) / dims.y)
+	if ratio <= 0.0:
+		return
+	_zoom = clampf((size.x / span) / ratio, 1.0, 60.0)
+	var extent := dims * ratio * _zoom
+	var at := _v(Vector2(player.position.x, player.position.z)) * ratio * _zoom
+	_offset = size * 0.5 - at - (size - extent) * 0.5
+	queue_redraw()
 
 
 func _v(p: Vector2) -> Vector2:
-	return p - Vector2(world.view().position)
+	return p - Vector2(_display().position)
 
 
 func _build_terrain() -> ImageTexture:
@@ -95,6 +110,16 @@ func _build_terrain() -> ImageTexture:
 	return ImageTexture.create_from_image(map_image)
 
 
+func _follow_player() -> void:
+	var dims := Vector2(_display().size)
+	var ratio := minf((size.x - 12.0) / dims.x, (size.y - 12.0) / dims.y)
+	if ratio <= 0.0:
+		return
+	_zoom = clampf((size.x / 190.0) / ratio, 1.0, 60.0)
+	var extent := dims * ratio * _zoom
+	_offset = size * 0.5 - _v(Vector2(player.position.x, player.position.z)) * ratio * _zoom - (size - extent) * 0.5
+
+
 func refresh() -> void:
 	queue_redraw()
 
@@ -110,7 +135,7 @@ func _process(_delta: float) -> void:
 
 
 func _map_rect() -> Rect2:
-	var dimensions := Vector2(world.view().size)
+	var dimensions := Vector2(_display().size)
 	var margin := 16.0 if detailed else 12.0
 	var ratio := minf((size.x - margin) / dimensions.x, (size.y - margin) / dimensions.y)
 	var extent := dimensions * maxf(0.0, ratio) * _zoom
@@ -120,7 +145,7 @@ func _map_rect() -> Rect2:
 
 func zoom_at(multiplier: float, point: Vector2) -> void:
 	var old := _map_rect()
-	var next := clampf(_zoom * multiplier, 1.0, 6.0)
+	var next := clampf(_zoom * multiplier, 1.0, 60.0 if in_world() else 6.0)
 	var extent := old.size * (next / _zoom)
 	_offset = point - (point - old.position) * (next / _zoom) - (size - extent) * 0.5
 	_zoom = next
@@ -159,7 +184,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _marker_at(point: Vector2) -> String:
 	var map := _map_rect()
-	var ratio := map.size.x / world.view().size.x
+	var ratio := map.size.x / _display().size.x
 	if ratio <= 0.0:
 		return ""
 	var closest := 14.0
@@ -176,8 +201,10 @@ func _marker_at(point: Vector2) -> String:
 func _draw() -> void:
 	if _terrain == null:
 		return
+	if in_world() and not detailed:
+		_follow_player()
 	var map := _map_rect()
-	var ratio := map.size.x / world.view().size.x
+	var ratio := map.size.x / _display().size.x
 	if ratio <= 0.0:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), INK)
@@ -238,6 +265,18 @@ func _draw() -> void:
 			draw_circle(pos, 7.0, Color("#ffda71"))
 			draw_line(pos + Vector2.UP * 4, pos + Vector2.DOWN, INK, 2.0)
 			draw_circle(pos + Vector2.DOWN * 4, 1.0, INK)
+	if detailed and in_world():
+		var origin: Vector2i = world.get_meta(&"world_origin")
+		var font := get_theme_default_font()
+		for sector: Dictionary in WorldTerrain.sectors():
+			var center := Vector2(float(sector.origin[0]) + float(sector.size[0]) * 0.5,
+				float(sector.origin[1]) + float(sector.size[1]) * 0.5) - Vector2(origin)
+			var at := map.position + _v(center) * ratio
+			var text := RegionTravel.label_for(str(sector.scene))
+			var font_size := 18 if _zoom < 6.0 else 22
+			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			draw_rect(Rect2(at - Vector2(width * 0.5 + 5, font_size * 0.75), Vector2(width + 10, font_size + 6)), Color("#171923c8"))
+			draw_string(font, at + Vector2(-width * 0.5, font_size * 0.45), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#ffe4aa"))
 	var marker := map.position + _v(Vector2(player.position.x, player.position.z)) * ratio
 	var forward := player.facing_vector()
 	var to := Vector2(forward.x, forward.z).normalized()
@@ -252,10 +291,10 @@ func _get_tooltip(at_position: Vector2) -> String:
 	if not detailed or not navigation or not world:
 		return ""
 	var map := _map_rect()
-	var ratio := map.size.x / world.view().size.x
+	var ratio := map.size.x / _display().size.x
 	if ratio <= 0.0:
 		return ""
-	var hit := (at_position - map.position) / ratio + Vector2(world.view().position)
+	var hit := (at_position - map.position) / ratio + Vector2(_display().position)
 	var descriptions: PackedStringArray = []
 	var id := _marker_at(at_position)
 	for route in navigation.routes():

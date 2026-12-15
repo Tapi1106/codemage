@@ -1415,3 +1415,10 @@ Rozhodnuto bez Daniela – ke kontrole: odtok vody je na jihu světa a hory na o
 - **Mapy:** mapa okolí ve hře používá `world_map.png` (1 pixel = 1 pole, stínovaný reliéf), takže je ostrá i v přírodě a nemá obdélník regionu. Záložka Svět ukazuje v jednom světě skutečnou mapu s názvy regionů a hráčem (dřív schéma karet).
 
 Rozhodnuto bez Daniela – ke kontrole: vzdálená krajina (nad ~150 m) zůstává hrubá s barvami po 4 m. Doostření by stálo výkon.
+
+## D-232 – Mapa přes celou obrazovku a nový průlet v menu (podle zadání Daniela)
+
+- **Mapa:** okno mapy v jednom světě nemá záložky (Okolí a Svět). Je to jedna mapa celého světa přes celou obrazovku, přiblížená na okolí hráče (šířka ~650 m nebo víc), s názvy regionů, trasami a značkami úkolů. Navigace k úkolům dál počítá s okolím regionu. Minimapa je výřez ~190 m kolem hráče. Ve scénách regionů (testy, starší postup) zůstává původní okno se záložkami.
+- **Průlet v menu:** `tools/world_flythrough.gd` zachytí 7 záběrů po 150 snímcích (960 × 540, 30 fps) bez postav, s oblohou a čistším vzduchem. `tools/art/build_menu_flythrough.py --world --frames-dir …` z nich složí `assets/ui/menu_flythrough.ogv` s prolínačkami. Pohled je posunutý tak, aby motiv ležel vpravo od nabídky.
+
+Rozhodnuto bez Daniela – ke kontrole: výběr a pořadí záběrů, denní světlo ve všech záběrech.
