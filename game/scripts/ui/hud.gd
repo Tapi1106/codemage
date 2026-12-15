@@ -84,8 +84,12 @@ func _ready() -> void:
 	portrait_box.add_child(_level_label)
 	_show_level(GameState.level)
 	GameState.level_up.connect(_show_level)
+	# tlačítka vedle úrovně v řadě: pevná pozice přepínače pohledu překrývala konec „Statistiky“
+	var link_row := HBoxContainer.new()
+	link_row.position = Vector2(265, 96)
+	link_row.add_theme_constant_override("separation", 6)
+	portrait_box.add_child(link_row)
 	var stats_button := Button.new()
-	stats_button.position = Vector2(265, 96)
 	stats_button.focus_mode = Control.FOCUS_NONE
 	stats_button.flat = true   # D-194: tichý odkaz u úrovně místo samostatného tlačítka
 	stats_button.add_theme_color_override("font_color", UiTheme.DIM)
@@ -93,14 +97,13 @@ func _ready() -> void:
 	stats_button.text = "Statistiky" if Loc.language == "cs" else "Stats"
 	stats_button.tooltip_text = ("Otevři statistiky (%s)" if Loc.language == "cs" else "Open stats (%s)") % Controls.key_caption("character_stats")
 	stats_button.pressed.connect(character_stats_requested.emit)
-	portrait_box.add_child(stats_button)
+	link_row.add_child(stats_button)
 
 	_perspective_button = Button.new()
 	_perspective_button.name = "CameraPerspective"
-	_perspective_button.position = Vector2(394, 96)
 	_perspective_button.focus_mode = Control.FOCUS_NONE
 	_perspective_button.pressed.connect(camera_perspective_requested.emit)
-	portrait_box.add_child(_perspective_button)
+	link_row.add_child(_perspective_button)
 	show_camera_perspective(Settings.first_person)
 
 	# --- sloty kouzel vpravo dole

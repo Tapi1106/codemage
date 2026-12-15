@@ -20,6 +20,19 @@ var _dragging := false
 var _terrain: Texture2D
 var _last_position := Vector3.INF
 var _last_facing := Vector3.ZERO
+## Plátno mapy s ořezem: přiblížený podklad nesmí přetéct přes HUD (popisky pod mapou jsou děti mapy, proto se
+## neořezává celý ovládací prvek, jen tohle plátno pod nimi).
+var _view := Control.new()
+
+
+func _init() -> void:
+	_view.name = "MapView"
+	_view.clip_contents = true
+	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_view, false, Node.INTERNAL_MODE_FRONT)
+	_view.draw.connect(_paint)
+	draw.connect(_view.queue_redraw)
 
 
 func bind(p_world: GridWorld, p_player: Player, p_navigation: RefCounted) -> void:
@@ -198,7 +211,7 @@ func _marker_at(point: Vector2) -> String:
 	return id
 
 
-func _draw() -> void:
+func _paint() -> void:
 	if _terrain == null:
 		return
 	if in_world() and not detailed:
@@ -207,26 +220,26 @@ func _draw() -> void:
 	var ratio := map.size.x / _display().size.x
 	if ratio <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), INK)
-	draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#9c7750"), false, 2.0)
-	draw_texture_rect(_terrain, map, false)
+	_view.draw_rect(Rect2(Vector2.ZERO, size), INK)
+	_view.draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#9c7750"), false, 2.0)
+	_view.draw_texture_rect(_terrain, map, false)
 	if not detailed:
 		# D-181: kovový rámeček s nýty v rozích (minimapa ladí s rámy HUDu)
-		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#e8b23a", 0.55), false, 1.0)
+		_view.draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#e8b23a", 0.55), false, 1.0)
 		for corner in [Vector2(0, 0), Vector2(size.x - 8, 0), Vector2(0, size.y - 8), size - Vector2(8, 8)]:
-			draw_rect(Rect2(corner, Vector2(8, 8)), INK)
-			draw_rect(Rect2(corner + Vector2(2, 2), Vector2(4, 4)), Color("#c9a35a"))
+			_view.draw_rect(Rect2(corner, Vector2(8, 8)), INK)
+			_view.draw_rect(Rect2(corner + Vector2(2, 2), Vector2(4, 4)), Color("#c9a35a"))
 	for npc in world.npcs:
 		var pos := map.position + _v(Vector2(npc.pos.x, npc.pos.z)) * ratio
-		draw_circle(pos, 3.5 if detailed else 2.5, INK, true, -1.0, true)
-		draw_circle(pos, 2.5 if detailed else 1.5, Color("#ead3ad"), true, -1.0, true)
+		_view.draw_circle(pos, 3.5 if detailed else 2.5, INK, true, -1.0, true)
+		_view.draw_circle(pos, 2.5 if detailed else 1.5, Color("#ead3ad"), true, -1.0, true)
 	for exit in navigation.portal_markers() if navigation != null else world.portals:
 		var pos := map.position + _v(Vector2(exit.x, exit.z)) * ratio
-		draw_rect(Rect2(pos - Vector2(4, 4), Vector2(8, 8)), INK)
-		draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), Color("#e0a55d"))
+		_view.draw_rect(Rect2(pos - Vector2(4, 4), Vector2(8, 8)), INK)
+		_view.draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), Color("#e0a55d"))
 	if world.waystone != Vector3.INF:
 		var stone := map.position + _v(Vector2(world.waystone.x, world.waystone.z)) * ratio
-		draw_colored_polygon(PackedVector2Array([stone + Vector2(0, -6), stone + Vector2(4, 0), stone + Vector2(0, 6), stone + Vector2(-4, 0)]), Color("#80d9ee"))
+		_view.draw_colored_polygon(PackedVector2Array([stone + Vector2(0, -6), stone + Vector2(4, 0), stone + Vector2(0, 6), stone + Vector2(-4, 0)]), Color("#80d9ee"))
 	if navigation:
 		var routes: Array = navigation.visible_routes(detailed)
 		for i in range(routes.size() - 1, -1, -1):
@@ -236,20 +249,20 @@ func _draw() -> void:
 				screen.append(map.position + _v(cell) * ratio)
 			var width := 3.0 if detailed else 2.0
 			if screen.size() > 1:
-				draw_polyline(screen, INK, width + 3.0, true)
-				draw_polyline(screen, route.color, width, true)
+				_view.draw_polyline(screen, INK, width + 3.0, true)
+				_view.draw_polyline(screen, route.color, width, true)
 			var goal := screen[-1]
 			var r := 7.0 if detailed else 5.0
 			var diamond := PackedVector2Array([goal + Vector2.UP * r, goal + Vector2.RIGHT * r,
 				goal + Vector2.DOWN * r, goal + Vector2.LEFT * r])
-			draw_colored_polygon(diamond, route.color)
+			_view.draw_colored_polygon(diamond, route.color)
 			diamond.append(diamond[0])
-			draw_polyline(diamond, INK, 2.0, true)
+			_view.draw_polyline(diamond, INK, 2.0, true)
 	if navigation and detailed:
 		for gate in navigation.named_portals():
 			var gate_pos: Vector2 = map.position + _v(gate.point) * ratio
 			if _zoom >= 1.5:
-				draw_string(get_theme_default_font(), gate_pos + Vector2(9, -6), gate.title,
+				_view.draw_string(get_theme_default_font(), gate_pos + Vector2(9, -6), gate.title,
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffe4aa") if gate.open else Color("#bcadb7"))
 		for route in navigation.routes():
 			if not route.get("available", false) and not route.get("main", false):
@@ -257,14 +270,14 @@ func _draw() -> void:
 			var pos: Vector2 = map.position + _v(route.marker) * ratio
 			if route.get("main", false):
 				var r := 10.0
-				draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r, pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), INK)
+				_view.draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r, pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), INK)
 				r = 7.0
-				draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r, pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), Color("#82defe"))
+				_view.draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r, pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), Color("#82defe"))
 				continue
-			draw_circle(pos, 9.0, INK)
-			draw_circle(pos, 7.0, Color("#ffda71"))
-			draw_line(pos + Vector2.UP * 4, pos + Vector2.DOWN, INK, 2.0)
-			draw_circle(pos + Vector2.DOWN * 4, 1.0, INK)
+			_view.draw_circle(pos, 9.0, INK)
+			_view.draw_circle(pos, 7.0, Color("#ffda71"))
+			_view.draw_line(pos + Vector2.UP * 4, pos + Vector2.DOWN, INK, 2.0)
+			_view.draw_circle(pos + Vector2.DOWN * 4, 1.0, INK)
 	if detailed and in_world():
 		var origin: Vector2i = world.get_meta(&"world_origin")
 		var font := get_theme_default_font()
@@ -275,16 +288,16 @@ func _draw() -> void:
 			var text := RegionTravel.label_for(str(sector.scene))
 			var font_size := 18 if _zoom < 6.0 else 22
 			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-			draw_rect(Rect2(at - Vector2(width * 0.5 + 5, font_size * 0.75), Vector2(width + 10, font_size + 6)), Color("#171923c8"))
-			draw_string(font, at + Vector2(-width * 0.5, font_size * 0.45), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#ffe4aa"))
+			_view.draw_rect(Rect2(at - Vector2(width * 0.5 + 5, font_size * 0.75), Vector2(width + 10, font_size + 6)), Color("#171923c8"))
+			_view.draw_string(font, at + Vector2(-width * 0.5, font_size * 0.45), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#ffe4aa"))
 	var marker := map.position + _v(Vector2(player.position.x, player.position.z)) * ratio
 	var forward := player.facing_vector()
 	var to := Vector2(forward.x, forward.z).normalized()
 	var right := to.orthogonal()
 	var arrow := PackedVector2Array([marker + to * 8.0, marker - to * 4.0 - right * 5.0, marker - to * 4.0 + right * 5.0])
-	draw_colored_polygon(arrow, Color.WHITE)
+	_view.draw_colored_polygon(arrow, Color.WHITE)
 	arrow.append(arrow[0])
-	draw_polyline(arrow, INK, 1.5, true)
+	_view.draw_polyline(arrow, INK, 1.5, true)
 
 
 func _get_tooltip(at_position: Vector2) -> String:

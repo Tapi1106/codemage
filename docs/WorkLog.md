@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Minimapa ve světě
+
+- D-234: minimapa kreslí do ořezaného plátna (nepřetéká přes obrazovku), popisek kraje se vejde, „Statistiky“ už nepřekrývá přepínač pohledu. Ověřeno snímkem 1920×1080 ve světě a testy GUT.
+
 ## 2026-12-14 · Voda, okraje a okolí úkolů
 
 - D-213: samostatný materiál hladiny, svažité břehy, souvislé rohy a podklad za hranicemi. Terén se nevyřezává průhledem kamery.

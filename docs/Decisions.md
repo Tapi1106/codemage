@@ -1428,3 +1428,7 @@ Rozhodnuto bez Daniela – ke kontrole: výběr a pořadí záběrů, denní sv�
 Video v menu bylo v 960 × 540 a přes celou obrazovku vypadalo rozmazaně. Průlet se proto zachytává v 1920 × 1080 s vyhlazováním hran (MSAA 4×), na vlastní plátno (SubViewport), takže nezáleží na velikosti okna. Kolem kamery je víc podrobného terénu (7 bloků). Natáčí se na Danielově PC (grafická karta, software ve vývojovém kontejneru by to renderoval hodiny). Kóduje ffmpeg (prolínačky `xfade`, Theora kvalita 6 – kvalita 8 dala 127 MB, přes limit GitHubu 100 MB; 6 je na pohled stejně ostrá a má zhruba poloviční velikost), Pillow už není potřeba.
 
 Rozhodnuto bez Daniela – ke kontrole: kvalita videa 6 místo 8 kvůli velikosti (limit souboru na GitHubu 100 MB, menší stahování).
+
+## D-234 – Minimapa ve světě se kreslí jen do svého rámečku (podle hlášení Daniela)
+
+Po startu „znám základy“ (hra rovnou v otevřeném světě) zabírala minimapa pravou třetinu obrazovky. Ve světě je podkladem celá mapa světa přiblížená na okolí hráče a minimapa se neořezávala (`clip_contents` jen u velké mapy), takže přiblížený podklad přetékal přes HUD i 3D pohled. Ořez celé minimapy nešel, protože jméno kraje, hlavní cíl a šipka jsou její děti a leží pod ní. Minimapa proto kreslí do vnitřního ořezaného plátna (`MapView`, interní dítě pod popisky). Popisek kraje s pokrokem („· úkoly 0/9“) má šířku jako řádek cíle a při přetečení se zkrátí. Odkaz „Statistiky“ a přepínač pohledu jsou v jedné řadě, pevná pozice přepínače překrývala konec slova.

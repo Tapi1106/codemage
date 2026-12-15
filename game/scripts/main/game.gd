@@ -387,6 +387,8 @@ func _ready() -> void:
 		location.add_theme_color_override("font_outline_color", Color("#171923"))
 		location.add_theme_constant_override("outline_size", 7)
 		location.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		location.clip_text = true
+		location.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		mini.add_child(location)
 		var objective := Label.new()
 		objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -439,7 +441,7 @@ func _ready() -> void:
 			var map_top := 149.0 if compact else 166.0
 			var map_size := Vector2(178, 96) if compact else Vector2(250, 158)
 			Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 14.0, map_top), map_size)
-			var caption_width := minf(340.0, view.x - 30.0)
+			var caption_width := width   # jméno kraje s pokrokem („· úkoly 0/9“) se do 340 px nevešlo a přetékalo z obrazovky
 			Hud.place(location, Control.PRESET_TOP_RIGHT, Vector2(-caption_width, map_size.y + 2.0), Vector2(caption_width, 29))
 			Hud.place(objective, Control.PRESET_TOP_RIGHT, Vector2(-width, map_size.y + 30.0), Vector2(width, 52))
 			Hud.place(objective_arrow, Control.PRESET_TOP_RIGHT, Vector2(-width - 58.0, map_size.y + 30.0), Vector2(52, 52))

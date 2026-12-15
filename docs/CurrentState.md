@@ -1,5 +1,9 @@
 # CurrentState
 
+## Minimapa ve světě (D-234)
+
+Minimapa se kreslí jen do svého rámečku a ve světě už nepřekrývá obrazovku. Popisek kraje s pokrokem se vejde vedle mapy.
+
 ## Celá hra v jedné velké mapě s volnou přírodou (D-223 až D-227)
 
 Svět má 2101 × 1938 polí (asi 4 km²; `data/maps/world.txt`, výšky `world.heights`). Hra začíná i pokračuje ve scéně `scenes/main/world.tscn`. Šestnáct regionů leží v kruhu kolem Síně Rady uprostřed, v pořadí příběhu. Mezi nimi je volná příroda (D-230): terén s pohořími, hřbety a údolími a řeky, které tečou podle spádu z hor do údolí a dál k odtoku průlomem na jihu. Řeky se spojují v síť a protékají jezery v kotlinách (16 jezer). Řeka Města Funkcí i vodní plochy ostatních regionů na síť navazují. Okolí ladí s regionem: u Hor, Citadely a Věže je vyšší terén se skalami a jehličnany, u Bažiny a Propasti mokřady s tůněmi, u vesnic, Akademie, Soudu a Síně Rady pole a meze, kolem Lesa a Skladů hustší lesy. Přes řeky vedou mosty a lávky, takže je celá příroda průchozí. Najdeš tam 12 osad u silnic (domy, zahrádky, studny, pole, mlýny, vesničané), tábory nepřátel s truhlou, zříceniny, smečky a poklady. Část polních úkolů každého regionu (102) se odehrává v okolní přírodě (`world_field_sites.json`). Zadavatel zůstává v regionu.
