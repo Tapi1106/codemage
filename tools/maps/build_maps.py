@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pathlib
 import random
+import math
 import json
 import re
 import sys
@@ -1508,16 +1509,80 @@ def build_kingdom_capitals() -> None:
             for z in range(top + 1, bottom):
                 for x in (left, right):
                     g.set(x, z, "\ue16b" if (x, z) in openings else "#")
-        g.building(center, summit, "\ue19b", 7)
+        g.rect(center - 5, summit - 3, center + 5, summit + 3, "h")
+        g.set(center, summit, "\ue19b")
         for x, z in ((center - 6, summit - 3), (center + 6, summit - 3), (center - 6, summit + 3), (center + 6, summit + 3)):
             g.set(x, z, "Q")
         for x, z in ((center - 3, summit - 5), (center + 3, summit - 5), (center - 3, summit + 5), (center + 3, summit + 5)):
             g.set(x, z, "f")
+        detail_capital(g, name, center, west, east, start, summit, ward_width)
         for z in (g.h - 1, g.h - 2):
             g.rect(0, z, g.w - 1, z, "R")
         for x in (0, g.w - 1):
             g.rect(x, start, x, g.h - 1, "R")
         g.save(filename)
+
+
+def detail_capital(g: Grid, name: str, center: int, west: int, east: int, start: int, summit: int, ward: int) -> None:
+    """Lay out working streets and districts around the inner fortification."""
+    for z in range(start + 9, start + 47):
+        for x in range(west + 2, east - 1):
+            if g.get(x, z) != ",":
+                continue
+            lane = abs(x - center) in (ward + 1, ward + 2) or z in (start + 11, start + 26, start + 35, start + 45)
+            if lane:
+                g.set(x, z, "c")
+    # Leave space for the church door and square on the north side.
+    church_x = center - ward - 6 if name != "headers_city" else center + ward + 6
+    church_z = start + 28
+    g.rect(church_x - 2, church_z - 3, church_x + 2, church_z + 3, "c")
+    g.rect(church_x - 1, church_z - 2, church_x + 1, church_z + 2, "h")
+    g.set(church_x, church_z, "\ue19c")
+    for x, z in [(church_x - 2, church_z + 3), (church_x + 2, church_z + 3)]:
+        g.set(x, z, "l")
+    for z in (start + 20, start + 29, start + 40):
+        for x in range(west + 4 + z % 3, east - 3, 4):
+            plot = [(px, pz) for px in range(x - 1, x + 2) for pz in range(z - 1, z + 2)]
+            if all(g.get(px, pz) in ",c" and abs(px - center) >= ward + 3 for px, pz in plot):
+                if all(g.get(px, pz) == "," for px, pz in plot if pz != z - 1):
+                    g.building(x, z, "\ue198")
+    # Keep a clear street edge and give each capital a distinct public court.
+    court = {
+        "city": (east - 8, start + 35, ("M", "C", "u")),
+        "citadel": (west + 8, start + 35, ("z", "C", "u")),
+        "headers_city": (west + 8, start + 45, ("M", "y", "l")),
+    }
+    court_x, court_z, props = court[name]
+    for dx, prop in zip((-2, 0, 2), props):
+        x = court_x + dx
+        z = court_z + 1
+        if g.get(x, z) == "," and g.get(x, court_z) == "c":
+            g.set(x, z, prop)
+    # Buttressed corners and a walled guide from market to the keep.
+    for z in (summit - 6, summit - 3, summit, summit + 3):
+        for x in (center - ward - 1, center + ward + 1):
+            if g.get(x, z) in ",c":
+                g.set(x, z, "w")
+    for x in (west + 15, east - 15):
+        g.set(x, start + 7, "Q")
+        g.set(x, start + 48, "Q")
+    if name == "city":
+        # A bend in the river with a quay, a wagon bridge, and moored boats.
+        for z in range(start + 2, start + 54):
+            shore = east + 6 + round(2.0 * math.sin((z - start) / 8.0))
+            for x in range(shore, shore + 8):
+                g.set(x, z, "~")
+            for x in range(east + 1, shore):
+                g.set(x, z, "p" if start + 13 <= z <= start + 23 else "c")
+            if z in (start + 17, start + 18, start + 19):
+                for x in range(shore, shore + 8):
+                    g.set(x, z, "B")
+                g.rect(shore + 8, z, shore + 14, z, "=")
+            if z in (start + 13, start + 23):
+                g.set(shore, z, "p")
+                g.set(shore + 2, z, "\ue19d")
+        for x, z, tile in [(east + 2, start + 15, "u"), (east + 3, start + 21, "C"), (east + 1, start + 22, "l")]:
+            g.set(x, z, tile)
 
 
 def extend_overland_roads() -> None:
@@ -1567,6 +1632,13 @@ def shape_historic_settlements() -> None:
                     for x in range(left, right + 1):
                         if g.get(x, z) in ".,*dkTAYr" and (x, z) not in protected:
                             g.set(x, z, "\ue19a" if index % 3 != 1 else "\ue199")
+            # Tuck garden furniture and fruit trees against the plot edges.
+            # Keep the village green and its quest approaches clear.
+            for left, top, right, bottom in plots:
+                for x, z, model in ((left - 1, top, "n"), (right + 1, bottom, "T"),
+                                    (left - 1, bottom, "u")):
+                    if g.get(x, z) in ".," and (x, z) not in protected:
+                        g.set(x, z, model)
             for x, z, model in [(3, 7, "y"), (17, 28, "y"), (14, 28, "z"), (26, 3, "n"), (9, 27, "u")]:
                 if g.get(x, z) in ".,*" and (x, z) not in protected:
                     g.set(x, z, model)

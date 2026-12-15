@@ -622,3 +622,4 @@
 - 2026-12-15 (D-219 a D-220): Rozšířena tři královská města, doplněny pěší přechody a atlas. Starší souřadnice úkolů zůstávají platné.
 - Ověřeno všech 16 pěších propojení na Windows a přechod Vesnice–Les na Linuxu. Dva původní testy očekávaly seznam regionů bez atlasu a město bez hradního kopce. Po aktualizaci těchto předpokladů prošly samostatné sady ovládání a pohybu 26/26 a 14/14.
 - D-221: Vytvořen souvislý streamovaný terén, ověřen sdílený okraj a kolize sousedních částí. Přenos kampaně do nového světa zůstává otevřený.
+- 2026-12-15 (D-222): Rozšířeny tři hradní čtvrti a venkovské pozemky. Přidány odlišné hrady, nové typy domů, kostel a říční člun. Pořízeny záběry kampaně i vývojového průchodu.

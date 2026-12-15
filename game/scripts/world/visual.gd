@@ -75,14 +75,14 @@ static func occlusion_cut(frag_uv: Vector2, frag_depth: float, frag_height: floa
 static func prop_surface(model_name: String) -> int:
 	if model_name.begins_with("chest_iron") or model_name.begins_with("chest_gold"):
 		return 6
-	for prefix in ["rune_stone", "chest", "house_thatch", "house_shingle", "town_house", "tree", "conifer", "autumn_tree", "banner", "market_stall", "crystal"]:
+	for prefix in ["rune_stone", "chest", "house_thatch", "house_shingle", "town_house", "royal_castle", "tree", "conifer", "autumn_tree", "banner", "market_stall", "crystal"]:
 		if model_name.begins_with(prefix + "_"):
 			model_name = prefix
 			break
 	match model_name:
-		"gate", "gate_open", "travel_arch", "trial_portal", "tower", "keep", "well", "pillar", "low_wall", "dungeon_wall", "dungeon_pillar", "waystone", "altar_self", "sarcophagus", "rune_stone", "city_arcade", "forge_chimney":
+		"gate", "gate_open", "travel_arch", "trial_portal", "tower", "keep", "royal_castle", "town_church", "well", "pillar", "low_wall", "dungeon_wall", "dungeon_pillar", "waystone", "altar_self", "sarcophagus", "rune_stone", "city_arcade", "forge_chimney":
 			return 1  # zděný kámen
-		"bench", "bridge", "cart", "crate", "fence", "barrel", "lantern_post", "notice_board", "chest", "torch":
+		"bench", "bridge", "riverboat", "cart", "crate", "fence", "barrel", "lantern_post", "notice_board", "chest", "torch":
 			return 2  # dřevo a kování
 		"house_thatch":
 			return 8  # došky

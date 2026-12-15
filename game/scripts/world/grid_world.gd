@@ -33,6 +33,7 @@ var ground_tint := Color.WHITE
 var hide_gate_model := false
 var streamed_height := Callable()
 var streamed_tile := Callable()
+var streamed_castle_style := 0
 ## D-181: barva světla kompilačního obelisku podle regionu (každý region má „svůj“ obelisk)
 var waystone_color := Color("#6fd0f0")
 const WAYSTONE_COLORS := {"memory_forge": "#ffa055", "swamp": "#9ff08a", "abyss": "#b48cff", "core": "#ff7ad9",
@@ -47,21 +48,22 @@ const OBJECTS := {
 	"Z": "sarcophagus", "o": "waystone", "\uE196": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
 	"\uE197": "city_arcade",
 	"\uE198": "town_house",
-	"\uE19B": "keep",
+	"\uE19B": "royal_castle", "\uE19C": "town_church", "\uE19D": "riverboat",
 }
 ## podklad pod objekty a postavami
 const UNDER := {
 	"\uE197": "c",
 	"\uE198": "c",
-	"\uE19B": "s",
+	"\uE19B": "s", "\uE19C": "s", "\uE19D": "~",
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
 	"\uE16A": "~", "\uE16B": "=", "\uE172": "c", "\uE173": "~", "\uE175": "~", "\uE178": "~", "\uE176": ".", "\uE177": ".", "\uE174": ".", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
-	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197", "\uE198", "\uE19B"]
+	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197", "\uE198", "\uE19B", "\uE19C", "\uE19D"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
+	"royal_castle": Vector2(10.2, 6.7), "town_church": Vector2(2.8, 4.3), "riverboat": Vector2(1.0, 3.2),
 	"smithy": Vector2(3, 2.6), "town_house": Vector2(2.85, 2.9), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2),
@@ -763,7 +765,12 @@ func _place(ch: String, x: int, z: int) -> void:
 		"conifer": node = Visual.model("conifer_%d" % (seed_value % 3))
 		"house_thatch": node = Visual.model("house_thatch_%d" % (seed_value % 2))
 		"house_shingle": node = Visual.model("house_shingle_%d" % (seed_value % 2))
-		"town_house": node = Visual.model("town_house_%d" % ((floori(x / 3.0) + floori(z / 4.0)) % 2))
+		"town_house": node = Visual.model("town_house_%d" % ((floori(x / 3.0) + floori(z / 4.0)) % 4))
+		"royal_castle":
+			var style: int = {"citadel": 1, "headers_city": 2}.get(_map_name, 0)
+			if streamed_height.is_valid():
+				style = int(streamed_castle_style)
+			node = Visual.model("royal_castle_%d" % style, false)
 		"market_stall": node = Visual.model("market_stall_%d" % (seed_value % 3))
 		"rune_stone": node = Visual.model("rune_stone_%d" % (seed_value % 3))
 		"crystal": node = Visual.model("crystal_%d" % (seed_value % 3))
@@ -773,9 +780,8 @@ func _place(ch: String, x: int, z: int) -> void:
 	if kind in ["tree", "autumn_tree", "conifer"]:
 		node.add_to_group("trees")
 	node.position = center
-	if ch == "\uE19B":
-		var castle_scale: float = {"city": 1.45, "citadel": 1.55, "headers_city": 1.40}.get(_map_name, 1.45)
-		node.scale = Vector3(castle_scale, castle_scale + 0.1, castle_scale)
+	if kind == "riverboat":
+		node.position.y -= WATER_DEPTH - 0.12
 	if kind == "town_house" and ground_char(x, z - 2) in ["c", "s", "="] and ground_char(x, z + 2) not in ["c", "s", "="]:
 		node.rotation.y = PI
 	if kind in ["tree", "autumn_tree", "conifer", "rock", "rock_big", "bush", "crystal", "haystack", "barrel"]:
@@ -801,7 +807,7 @@ func _place(ch: String, x: int, z: int) -> void:
 			_add_box_collider(center + Vector3.UP * bounds.y * 0.5, bounds)
 			return
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
-		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y) * node.scale if ch == "\uE19B" else Vector3(size.x, 2.0, size.y))
+		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
 
 
 const WALLISH := "#QDYRkwEP\uE16B"

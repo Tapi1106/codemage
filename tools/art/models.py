@@ -413,10 +413,20 @@ def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2
     door_x = rnd.choice([-0.65, 0.65])
     m.box(door_x, 0.3, hd, 0.5, 1.0, 0.05, hexc("#6b4430"))
     m.box(door_x, 0.3, hd + 0.03, 0.06, 1.0, 0.02, TIMBER)
+    m.box(door_x, 1.3, hd + 0.035, 0.68, 0.10, 0.11, TIMBER)
+    m.box(door_x + 0.17, 0.81, hd + 0.043, 0.055, 0.065, 0.027, IRON)
+    m.box(door_x, 0.04, hd + 0.13, 0.75, 0.15, 0.29, CASTLE_TOP)
+    for column in range(5):
+        x = w * ((column + 0.5) / 5 - 0.5)
+        m.box(x, 0.06 + (column % 2) * 0.04, hd, w / 5 - 0.025, 0.16, 0.075,
+              CASTLE_TOP if column % 2 else CASTLE)
     win_x = -door_x
     m.box(win_x, 1.0, hd, 0.45, 0.4, 0.04, hexc("#f7c66a"))
     m.box(win_x - 0.32, 1.0, hd, 0.16, 0.42, 0.06, hexc("#3b6b4f"))
     m.box(win_x + 0.32, 1.0, hd, 0.16, 0.42, 0.06, hexc("#3b6b4f"))
+    m.box(win_x, 0.99, hd + 0.028, 0.53, 0.075, 0.11, TIMBER)
+    m.box(win_x, 1.01, hd + 0.025, 0.044, 0.36, 0.022, TIMBER)
+    m.box(win_x, 1.16, hd + 0.024, 0.40, 0.045, 0.021, TIMBER)
     if h >= 2.6:
         for x in (-w * 0.26, w * 0.26):
             m.box(x, y0 + h * 0.68, hd, 0.44, 0.54, 0.04, TIMBER)
@@ -712,6 +722,84 @@ def keep() -> Mesh:
     return m
 
 
+def royal_castle(style: int) -> Mesh:
+    stone = [hexc("#a9977d"), hexc("#8b8b91"), hexc("#bdab94")][style]
+    roof = [hexc("#8b4333"), SLATE, hexc("#62443d")][style]
+    trim = tuple(min(1.0, c * 1.18) for c in stone)
+    m = Mesh()
+    m.box(0, -0.3, 0, 10.1, 1.2, 6.7, stone)
+    for x, z, width, depth, height in [
+        (-0.5, -0.75, 4.1, 4.1, 7.7),
+        (-3.15, 0.1, 3.0, 4.9, 4.9 + style * 0.3),
+        (2.65, 0.4, 3.1, 4.5, 5.9 - style * 0.35),
+    ]:
+        m.box(x, 0.85, z, width, height - 0.85, depth, stone)
+        m.box(x, height - 0.28, z, width + 0.15, 0.18, depth + 0.15, trim)
+        wing = Mesh().gable_roof(width, depth, height, 1.8, roof, overhang=0.16, steps=7, tiles=8)
+        _gable_ends(wing, width, depth, height, 1.8, stone)
+        m.merge(wing, offset=(x, 0, z))
+        for floor in range(2, int(height)):
+            for dx in (-0.85, 0.0, 0.85):
+                front = z + depth * 0.5
+                m.box(x + dx, floor, front + 0.025, 0.27, 0.53, 0.04, hexc("#614734"))
+                m.box(x + dx, floor - 0.07, front + 0.06, 0.42, 0.07, 0.12, trim)
+    towers = [
+        [(-4.3, -2.05, 0.74, 8.0), (3.85, -2.12, 0.9, 10.6), (-3.4, 1.96, 0.65, 6.2), (3.62, 1.94, 0.63, 7.3)],
+        [(-4.05, -2.05, 1.0, 9.5), (3.9, -2.07, 1.0, 9.5), (-3.95, 1.9, 0.85, 7.8), (3.7, 1.94, 0.9, 7.8)],
+        [(-3.9, -2.05, 0.82, 8.2), (3.85, -2.12, 0.69, 7.8), (0.25, 1.83, 0.95, 12.0), (3.62, 1.94, 0.63, 6.1)],
+    ][style]
+    for x, z, radius, height in towers:
+        m.cylinder(x, 0.45, z, radius, height - 0.45, stone, sides=10)
+        for y in (1.0, height - 0.7, height - 0.3):
+            m.cylinder(x, y, z, radius + 0.08, 0.13, trim, sides=10)
+        m.cylinder(x, height, z, radius + 0.14, 1.8 if style == 1 else 2.45, roof, sides=10, r_top=0.03)
+        for y in (2.4, 4.2, height - 1.4):
+            m.box(x, y, z + radius, 0.13, 0.48, 0.04, hexc("#4d4136"))
+    for x in (-1.0, 1.0):
+        m.box(x, 0.88, 2.95, 0.27, 2.25, 0.35, trim)
+    m.box(0, 2.58, 2.95, 2.35, 0.45, 0.38, trim)
+    m.box(0, 0.85, 2.82, 1.72, 1.8, 0.16, TIMBER)
+    for x in (-0.6, -0.3, 0, 0.3, 0.6):
+        m.box(x, 0.89, 2.93, 0.05, 1.72, 0.045, IRON)
+    return m
+
+
+def town_church() -> Mesh:
+    m = Mesh()
+    m.box(0, 0, 0, 2.8, 3.1, 4.3, CASTLE)
+    nave = Mesh().gable_roof(4.3, 2.8, 3.1, 1.5, SHINGLE, steps=7, tiles=10)
+    _gable_ends(nave, 4.3, 2.8, 3.1, 1.5, CASTLE)
+    m.merge(nave, rot_y=90)
+    m.box(0, 0, 1.65, 1.75, 5.8, 1.55, CASTLE_TOP)
+    m.cylinder(0, 5.8, 1.65, 1.08, 2.6, SLATE, sides=4, r_top=0.0)
+    for side in (-1, 1):
+        for z in (-1.5, -0.45, 0.6):
+            m.box(side * 1.41, 1.25, z, 0.05, 1.02, 0.33, hexc("#ac8658"))
+            m.box(side * 1.46, 1.4, z, 0.11, 0.05, 0.37, CASTLE_TOP)
+    m.box(0, 0, 2.44, 0.65, 1.37, 0.08, TIMBER)
+    m.box(0, 4.85, 2.44, 0.38, 0.67, 0.08, hexc("#443c3a"))
+    return m
+
+
+def riverboat() -> Mesh:
+    m = Mesh()
+    hull = hexc("#664332")
+    for side in (-1, 1):
+        m.quad((0, 0.35, -1.65), (side * 0.55, 0.34, -0.85),
+               (side * 0.42, -0.13, -0.76), (0, -0.12, -1.38), hull)
+        m.quad((side * 0.55, 0.34, -0.85), (side * 0.55, 0.34, 0.85),
+               (side * 0.42, -0.13, 0.76), (side * 0.42, -0.13, -0.76), hull)
+        m.quad((side * 0.55, 0.34, 0.85), (0, 0.35, 1.65),
+               (0, -0.12, 1.38), (side * 0.42, -0.13, 0.76), hull)
+        m.beam((0, 0.36, -1.65), (side * 0.56, 0.36, -0.85), 0.08, WOOD_DARK)
+        m.beam((side * 0.56, 0.36, -0.85), (side * 0.56, 0.36, 0.85), 0.08, WOOD_DARK)
+        m.beam((side * 0.56, 0.36, 0.85), (0, 0.36, 1.65), 0.08, WOOD_DARK)
+    m.box(0, -0.08, 0, 0.82, 0.08, 1.9, hull)
+    for z in (-0.65, 0, 0.65):
+        m.box(0, 0.23, z, 1.05, 0.08, 0.25, hexc("#ae8057"))
+    return m
+
+
 def dungeon_wall() -> Mesh:
     m = Mesh()
     m.box(0, 0, 0, 1.0, 2.8, 1.0, DUNGEON, top=hexc("#3a3650"))
@@ -886,6 +974,10 @@ def build_all() -> list[str]:
         "house_shingle_0": timber_house(43, "shingle"), "house_shingle_1": timber_house(44, "tile", w=2.8, h=1.9),
         "town_house_0": timber_house(51, "tile", w=2.55, d=2.65, h=3.0),
         "town_house_1": timber_house(54, "shingle", w=2.5, d=2.7, h=2.7),
+        "town_house_2": timber_house(55, "tile", w=2.3, d=2.7, h=3.35),
+        "town_house_3": timber_house(57, "shingle", w=2.65, d=2.5, h=2.85),
+        "town_church": town_church(), "riverboat": riverboat(),
+        **{f"royal_castle_{style}": royal_castle(style) for style in range(3)},
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "castle_wall": castle_wall(), "tower": tower(),
         "city_arcade": city_arcade(), "mountain_cairn": mountain_cairn(), "forge_chimney": forge_chimney(),

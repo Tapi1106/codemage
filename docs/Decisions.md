@@ -1330,3 +1330,7 @@ Sedmnáct venkovních sektorů je v jednom atlasu a spojují je pěší cesty. N
 Venkovní svět používá jediný souřadný prostor 1760 × 1408 políček (11,74násobek součtu původních map). Původní terén 17 oblastí je vložený do společné krajiny. Cesty vedou přes svažité okolí, mezi oblastmi se plynule mění zalesnění a středem území prochází řeka. Na třech cestách stojí osady s návsí, studnou a zemědělskými pásy. Segmenty po 32 políčkách sdílejí výšky i kolize a přibývají před hráčem ve stejné scéně. Bosové mají nadále používat vlastní arény.
 
 Vývojový průchod lze spustit příkazem `godot --path game --script res://tools/overworld_preview.gd`. Zdrojové mapy kampaně zůstávají dostupné. Úkoly, NPC, souboje, návraty z arén a uložené pozice zatím nejsou přepojené na globální souřadnice.
+
+## D-222 – Architektura hradních měst a venkovských staveb
+
+Město Funkcí, Citadela Tříd a Město Hlaviček mají odlišné modely hradů, městské kostely, další řady domů a ulice spojující podhradí s pevností. Město Funkcí dostalo nábřeží, most a přivázané čluny. Sdílené modely domů a hostince mají členěné podezdívky, okenní příčky a dveřní kování. Okraje vesnických polí doplňují drobné stavby a stromy. Vývojový souvislý svět vykresluje stejné hrady a používá oplocené dvory v osadách mezi regiony.

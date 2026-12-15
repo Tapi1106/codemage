@@ -122,8 +122,15 @@ func _add_hamlet(center: Vector2i, variant: int) -> void:
 				cells[Vector2i(x, z)] = "h"
 		cells[at] = "J" if variant == 9 and plot.x > 0 else "H"
 		cells[at + Vector2i(2, 2)] = "z"
+		for step in range(3):
+			var fence_at := at + Vector2i(-1 + step, 3)
+			if not cells.has(fence_at):
+				cells[fence_at] = "|"
 	for plot in [Vector2i(-3, 5), Vector2i(3, 5), Vector2i(-13, 6), Vector2i(13, 6)]:
 		cells[center + plot] = "l" if abs(plot.x) == 3 else "T"
+	for plot in [Vector2i(-3, 2), Vector2i(4, 3), Vector2i(-12, 6), Vector2i(12, 6)]:
+		if not cells.has(center + plot):
+			cells[center + plot] = "u" if abs(plot.x) < 10 else "y"
 	_hamlets.append({"center": center, "bounds": garden, "cells": cells})
 
 
@@ -242,6 +249,7 @@ func build_chunk(key: Vector2i) -> GridWorld:
 		rows.append(row)
 	var grid := GridWorld.new()
 	grid.position = Vector3(offset.x, 0.0, offset.y)
+	grid.streamed_castle_style = {"citadel": 1, "headers_city": 2}.get(_sector(Vector2(offset) + Vector2.ONE * (CHUNK * 0.5)).get("name", ""), 0)
 	grid.streamed_height = func(x: int, z: int): return height_at(offset.x + x, offset.y + z)
 	grid.streamed_tile = func(x: int, z: int): return tile_at(offset.x + x, offset.y + z)
 	grid.load_text("\n".join(rows))

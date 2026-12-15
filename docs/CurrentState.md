@@ -410,3 +410,4 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
 - **D-218:** Opevněné Brána Překladače, Kovárna Paměti a Dílna Nástrojů mají nové záběry v hlavním menu. Statistiky ukazují regeneraci many za sekundu.
 - **D-219 a D-220:** Vesnická náves, historicky inspirované ulice, tři hradní města ve zvětšených sektorech, průchozí cesty a společný atlas.
 - **D-221:** Vývojový průchod souvislým terénem 1760 × 1408 políček, 17 původních oblastí ve společných souřadnicích. Kampaň dosud používá původní přechody.
+- **D-222:** Tři odlišné hrady s podhradími, městskými kostely a nábřežím v Městě Funkcí. Detailnější sdílené domy a venkovské pozemky.
