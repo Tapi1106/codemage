@@ -7,7 +7,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:          # průlet jedním světem (--world) Pillow nepotřebuje
+    Image = None
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,38 +62,34 @@ def encode(folder: Path) -> None:
             raise RuntimeError("FFmpeg could not encode the menu video")
 
 
-WORLD_SIZE = (960, 540)
+WORLD_SIZE = (1920, 1080)
 WORLD_FRAMES = 150
 
 
 def encode_world(folder: Path) -> None:
-    """D-232: průlet jedním světem (tools/world_flythrough.gd) – záběry shot_XX.rgb s prolínačkami."""
+    """D-232/D-233: průlet jedním světem (tools/world_flythrough.gd) – záběry shot_XX.rgb v plném HD
+    s prolínačkami (ffmpeg xfade). Smyčka navazuje: konec se prolne zpět do prvního záběru."""
     sources = sorted(folder.glob("shot_*.rgb"))
     size = WORLD_SIZE[0] * WORLD_SIZE[1] * 3
     for source in sources:
         if source.stat().st_size != WORLD_FRAMES * size:
             raise ValueError(f"Incomplete capture: {source}")
+    shot = WORLD_FRAMES / FPS
+    fade = DISSOLVE / FPS
+    command = ["ffmpeg", "-y", "-loglevel", "error"]
+    for source in sources + [sources[0]]:
+        command += ["-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{WORLD_SIZE[0]}x{WORLD_SIZE[1]}",
+                    "-framerate", str(FPS), "-i", str(source)]
+    chain, last = [], "[0:v]"
+    for k in range(1, len(sources) + 1):
+        offset = k * (shot - fade)
+        chain.append(f"{last}[{k}:v]xfade=transition=fade:duration={fade:.4f}:offset={offset:.4f}[x{k}]")
+        last = f"[x{k}]"
+    end = len(sources) * (shot - fade) + fade
+    chain.append(f"{last}trim=start={fade:.4f}:end={end:.4f},setpts=PTS-STARTPTS,format=yuv420p[out]")
     output = GAME / "assets/ui/menu_flythrough.ogv"
-    command = [
-        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgb24",
-        "-video_size", f"{WORLD_SIZE[0]}x{WORLD_SIZE[1]}", "-framerate", str(FPS), "-i", "-",
-        "-an", "-c:v", "libtheora", "-q:v", "5", "-pix_fmt", "yuv420p", str(output),
-    ]
-    frame = lambda f: Image.frombytes("RGB", WORLD_SIZE, f.read(size))
-    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
-        with encoder.stdin as stream:
-            for index, source in enumerate(sources):
-                incoming = sources[(index + 1) % len(sources)]
-                with source.open("rb") as current, incoming.open("rb") as following:
-                    current.seek(DISSOLVE * size)
-                    for _ in range(WORLD_FRAMES - 2 * DISSOLVE):
-                        stream.write(frame(current).tobytes())
-                    for k in range(DISSOLVE):
-                        progress = k / (DISSOLVE - 1)
-                        alpha = progress * progress * (3 - 2 * progress)
-                        stream.write(Image.blend(frame(current), frame(following), alpha).tobytes())
-        if encoder.wait() != 0:
-            raise RuntimeError("FFmpeg could not encode the menu video")
+    command += ["-filter_complex", ";".join(chain), "-map", "[out]", "-an", "-c:v", "libtheora", "-q:v", "8", str(output)]
+    subprocess.run(command, check=True)
 
 
 def main() -> None:

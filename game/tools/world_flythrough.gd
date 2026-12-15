@@ -1,15 +1,16 @@
 extends SceneTree
 ## D-232: průlet jedním světem pro pozadí hlavní nabídky (menu je vlevo, záběry míří doprava).
-## Zachytí syrové snímky po záběrech: godot --path game --resolution 960x540 --fixed-fps 30 -s tools/world_flythrough.gd -- <složka>
+## Zachytí syrové snímky po záběrech: godot --path game --resolution 1920x1080 --fixed-fps 30 -s tools/world_flythrough.gd -- <složka>
 ## Video složí tools/art/build_menu_flythrough.py --world --frames-dir <složka>.
 
 const FRAMES := 150
-const SIZE := Vector2i(960, 540)
+const SIZE := Vector2i(1920, 1080)   ## D-233: plné HD – menu běží přes celou obrazovku
 const SUBJECT_RIGHT := 0.17   ## posun pohledu, aby hlavní motiv ležel v pravé části obrazu
 
 var _terrain: WorldTerrain
 var _camera: Camera3D
 var _focus: Node3D
+var _view: SubViewport
 
 
 func _initialize() -> void:
@@ -18,10 +19,15 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var folder := OS.get_cmdline_user_args()[0]
-	root.size = SIZE
+	# vlastní plátno v plném HD (okno může být menší než obrazovka – na Windows ho zmenší hlavní panel)
+	_view = SubViewport.new()
+	_view.size = SIZE
+	_view.msaa_3d = Viewport.MSAA_4X
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(_view)
 	WorldTerrain.load_data()
 	var stage := Node3D.new()
-	root.add_child(stage)
+	_view.add_child(stage)
 	_build_light(stage)
 	_terrain = WorldTerrain.new()
 	_focus = Node3D.new()
@@ -41,7 +47,7 @@ func _run() -> void:
 				for k in 30:
 					await process_frame
 				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_png(folder.path_join("preview_%02d_%d.png" % [i, int(t)]))
+				_view.get_texture().get_image().save_png(folder.path_join("preview_%02d_%d.png" % [i, int(t)]))
 		quit()
 		return
 	for i in shots.size():
@@ -90,7 +96,7 @@ func _capture(folder: String, index: int, shot: Array) -> bool:
 		var t := float(frame) / float(FRAMES - 1)
 		_place(shot, t * t * (3.0 - 2.0 * t) * 0.85 + t * 0.15)
 		await RenderingServer.frame_post_draw
-		var image := root.get_texture().get_image()
+		var image := _view.get_texture().get_image()
 		if image.get_size() != SIZE:
 			push_error("Unexpected capture size: " + str(image.get_size()))
 			return false
@@ -105,7 +111,7 @@ func _place(shot: Array, t: float) -> void:
 	var from: Vector3 = (shot[0] as Vector3).lerp(shot[1], t)
 	var aim: Vector3 = (shot[2] as Vector3).lerp(shot[3], t)
 	_focus.global_position = Vector3(from.x, 0, from.z).lerp(Vector3(aim.x, 0, aim.z), 0.35)
-	_terrain.ensure_around(_focus.global_position, 5)
+	_terrain.ensure_around(_focus.global_position, 7)
 	_camera.global_position = from
 	_camera.look_at(aim)
 	_camera.h_offset = -SUBJECT_RIGHT * from.distance_to(aim) * 0.55

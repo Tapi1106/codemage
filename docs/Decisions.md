@@ -1422,3 +1422,7 @@ Rozhodnuto bez Daniela – ke kontrole: vzdálená krajina (nad ~150 m) zůstáv
 - **Průlet v menu:** `tools/world_flythrough.gd` zachytí 7 záběrů po 150 snímcích (960 × 540, 30 fps) bez postav, s oblohou a čistším vzduchem. `tools/art/build_menu_flythrough.py --world --frames-dir …` z nich složí `assets/ui/menu_flythrough.ogv` s prolínačkami. Pohled je posunutý tak, aby motiv ležel vpravo od nabídky.
 
 Rozhodnuto bez Daniela – ke kontrole: výběr a pořadí záběrů, denní světlo ve všech záběrech.
+
+## D-233 – Ostrý průlet v menu v plném HD (podle připomínky Daniela)
+
+Video v menu bylo v 960 × 540 a přes celou obrazovku vypadalo rozmazaně. Průlet se proto zachytává v 1920 × 1080 s vyhlazováním hran (MSAA 4×), na vlastní plátno (SubViewport), takže nezáleží na velikosti okna. Kolem kamery je víc podrobného terénu (7 bloků). Natáčí se na Danielově PC (grafická karta, software ve vývojovém kontejneru by to renderoval hodiny). Kóduje ffmpeg (prolínačky `xfade`, Theora kvalita 8), Pillow už není potřeba.
