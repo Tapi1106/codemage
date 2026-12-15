@@ -555,6 +555,9 @@ func _build_ground() -> void:
 			var y := -WATER_DEPTH if kind == "water" else 0.0
 			var a := Vector3(x, _height_vertex(x, z) + y, z)
 			var b := Vector3(x + 1, _height_vertex(x + 1, z) + y, z)
+			if streamed_height.is_valid() and kind in ["grass", "forest", "mud"]:
+				col = _land_tint(col, position.x + x, position.z + z, a.y,
+					absf(_height_vertex(x + 1, z + 1) - a.y) + absf(b.y - _height_vertex(x, z + 1)))
 			var c := Vector3(x + 1, _height_vertex(x + 1, z + 1) + y, z + 1)
 			var d := Vector3(x, _height_vertex(x, z + 1) + y, z + 1)
 			if kind == "water":
@@ -611,6 +614,24 @@ func _build_ground() -> void:
 			mi.material_override = Visual.world_material(patterns[kind], noise[kind], Color(0.25, 0.2, 0.35, 0.25), false)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+
+
+## D-231: krajina ve světě nesmí působit „plastově“ – skvrny tmavší a sušší trávy (šum ve světových souřadnicích),
+## strmé svahy do kamene.
+static var _tint_noise: FastNoiseLite
+static func _land_tint(col: Color, wx: float, wz: float, height: float, grade: float) -> Color:
+	if _tint_noise == null:
+		_tint_noise = FastNoiseLite.new()
+		_tint_noise.seed = 2231
+		_tint_noise.frequency = 0.035
+		_tint_noise.fractal_octaves = 3
+	var n := _tint_noise.get_noise_2d(wx, wz)
+	var m := _tint_noise.get_noise_2d(wx * 3.1 + 500.0, wz * 3.1)
+	col = col.lerp(Color("#9aa34a"), clampf(n, 0.0, 1.0) * 0.45)
+	col = col.lerp(Color("#3f5126"), clampf(-n, 0.0, 1.0) * 0.4)
+	col = col.lerp(Color("#7d7a3c"), clampf(m - 0.35, 0.0, 1.0) * 0.5)
+	col = col.lerp(Color("#857a6c"), smoothstep(0.9, 2.2, grade) * 0.85)
+	return col
 
 
 ## Trsy trávy (MultiMesh) – nízké trojúhelníkové stébla s tmavou patou a světlou špičkou.

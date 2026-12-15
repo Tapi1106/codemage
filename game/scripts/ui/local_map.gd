@@ -39,21 +39,19 @@ static var _world_cache: Dictionary = {}
 
 func _build_world_terrain() -> ImageTexture:
 	var area := world.view()
-	var key := "%s:%s" % [world.style_name if world.style_name != "" else str(world.get_meta(&"scene_path", "")), area]
+	var key := "%s:%s" % [str(world.get_meta(&"scene_path", "")), area]
 	if _world_cache.has(key):
 		return _world_cache[key]
-	var lod := (load("res://data/maps/world_lod.png") as Texture2D).get_image()
-	if lod.is_compressed():
-		lod.decompress()
-	lod.convert(Image.FORMAT_RGBA8)
+	# D-231: ostrá mapa celého okolí z world_map.png (1 pixel = 1 pole, stínovaný reliéf), bez obdélníku regionu
+	var source := (load("res://data/maps/world_map.png") as Texture2D).get_image()
+	if source.is_compressed():
+		source.decompress()
+	source.convert(Image.FORMAT_RGBA8)
 	var origin: Vector2i = world.get_meta(&"world_origin", Vector2i.ZERO)
-	var from := (origin + area.position) / 4
-	var span := (area.size + Vector2i(3, 3)) / 4
-	var crop := Image.create_empty(span.x, span.y, false, Image.FORMAT_RGBA8)
-	crop.blit_rect(lod, Rect2i(from, span), Vector2i.ZERO)
-	crop.resize(area.size.x * TILE, area.size.y * TILE, Image.INTERPOLATE_BILINEAR)
-	var detail := _build_terrain().get_image()
-	crop.blit_rect(detail, Rect2i(Vector2i.ZERO, detail.get_size()), -area.position * TILE)
+	var crop := Image.create_empty(area.size.x, area.size.y, false, Image.FORMAT_RGBA8)
+	crop.fill(Color("#5f5a50"))
+	crop.blit_rect(source, Rect2i(origin + area.position, area.size), Vector2i.ZERO)
+	crop.resize(area.size.x * TILE, area.size.y * TILE, Image.INTERPOLATE_NEAREST)
 	var texture := ImageTexture.create_from_image(crop)
 	_world_cache[key] = texture
 	return texture

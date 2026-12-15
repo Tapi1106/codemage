@@ -629,3 +629,4 @@
 - 2026-12-15 (D-228): Regiony dostaly nepravidelné obrysy (78–89 % obdélníku), všechen obsah zachován (kontrola pro všech 17 regionů). Region ve světě čte obrys a výšky ze světa.
 - 2026-12-15 (D-229): Podle Daniela odstraněny stráže a otevřeny hranice regionů. Příroda se na obrysu prolíná a pěšiny pokračují ven.
 - 2026-12-15 (D-230): Podle Daniela přepracována krajina: pohoří a údolí, říční síť podle spádu napojená na řeku Města Funkcí a vodu regionů, okolí podle regionu a odstraněny rovné okraje. Testy 496/497 (jediné selhání je známý test C++ na Linuxu).
+- 2026-12-15 (D-231): Krajina méně „plastová“ (skvrny trávy, kamenné svahy, jehličnany na svazích, méně skal a kvítí, plynulé řeky). Ostrá mapa okolí z world_map.png a skutečná mapa světa v záložce Svět.

@@ -444,11 +444,25 @@ def build():
     # zpět do plného rozlišení: šířka podle povodí
     up = lambda m: np.repeat(np.repeat(m, C, axis=0), C, axis=1)[:H, :W]
     lake = up(lake_c) & ~inside
-    width = np.where(acc > 30000, 3, np.where(acc > 9000, 2, 1))
-    rivers = np.zeros((H, W), dtype=bool)
-    for w_ in (1, 2, 3):
-        m = up(stream_c & (width >= w_) | (forced & (w_ <= 2)))
-        rivers |= ndimage.binary_dilation(m, iterations=w_ - 1) if w_ > 1 else m
+    # řeky jako plynulé čáry mezi středy buněk a jejich odtokem (ne schody 2×2), šířka podle povodí
+    lines = {1: np.zeros((H, W), dtype=bool), 2: np.zeros((H, W), dtype=bool), 3: np.zeros((H, W), dtype=bool)}
+    acc_flat = acc.ravel()
+    for c in np.nonzero((stream_c | forced).ravel())[0]:
+        p = parent[c]
+        if p < 0:
+            continue
+        cz_, cx_ = divmod(int(c), gw)
+        pz_, px_ = divmod(int(p), gw)
+        a = acc_flat[c]
+        w_ = 3 if a > 30000 else (2 if a > 9000 or forced[cz_, cx_] else 1)
+        x0, z0, x1, z1 = cx_ * C + 1, cz_ * C + 1, px_ * C + 1, pz_ * C + 1
+        for t in range(4):
+            x = int(round(x0 + (x1 - x0) * t / 3))
+            z = int(round(z0 + (z1 - z0) * t / 3))
+            if 0 <= x < W and 0 <= z < H:
+                lines[w_][z, x] = True
+    rivers = lines[1] | ndimage.binary_dilation(lines[2], iterations=1) | ndimage.binary_dilation(lines[3], iterations=2)
+    rivers = ndimage.gaussian_filter(rivers.astype(float), 0.8) > 0.33   # zaoblené břehy
     rivers &= ~inside & ~lake
     # spojení od kraje vody regionu k síti (rovně pár polí)
     for i, ends in connections:
@@ -473,7 +487,8 @@ def build():
     s_out[lake] = filled_full[lake] - 0.4
     shore = ndimage.binary_dilation(lake, iterations=3) & ~lake & ~inside
     s_out[shore] = np.minimum(s_out[shore], filled_full[shore] + 0.4)
-    s_out[rivers] = np.minimum(s_out[rivers], filled_full[rivers]) - 0.7   # v mělké kotlině teče po dně
+    filled_soft = ndimage.gaussian_filter(filled_full, 3.0)
+    s_out[rivers] = np.minimum(s_out[rivers], filled_soft[rivers]) - 0.7   # hladina plynule klesá po proudu
     banks = ndimage.binary_dilation(rivers, iterations=2) & ~rivers & ~inside & ~lake
     s_out[banks] = np.minimum(s_out[banks], filled_full[banks] + 0.3)
     for i, ends in connections:
@@ -489,7 +504,12 @@ def build():
                     level = max(level, float(filled[cz_, cx_]) - 0.7)
                 cell[...] = np.where(inside[z0:z0 + C, x0:x0 + C], cell, level)
     out[:H, :W] = s_out
-    out = ndimage.uniform_filter(out, size=3) * (~has) + out * has
+    # příroda: hladší tvary bez schodů po zaplavení, k tomu drobné nerovnosti (ne „plastové“ plochy)
+    soft = ndimage.gaussian_filter(out, 2.0)
+    bumps = 0.9 * (value_noise(W + 1, H + 1, 5, rnd) - 0.5) + 0.5 * (n_detail - 0.5)
+    water_v = np.pad(lake | rivers, ((0, 1), (0, 1)), mode="edge")
+    near_water = ndimage.binary_dilation(water_v, iterations=2)
+    out = np.where(has, out, np.where(near_water, soft, soft + bumps))
     slope = np.hypot(*np.gradient(out))[:H, :W]
 
     # --- znaky přírody podle biomu, výšky a sklonu
@@ -498,21 +518,23 @@ def build():
     nf = n_forest[:H, :W] + 0.18 * wv["wood"] - 0.12 * wv["farm"] - 0.08 * wv["wet"]
     forest = nf > 0.52
     deep = nf > 0.72
-    elev = out[:H, :W]
+    elev = out[:H, :W] - 0.04 * np.hypot(xs - W * 0.55, zs - H)   # výška nad sklonem kraje (hory, ne sever)
     high = (wv["high"] > 0.4) | (elev > 38)
     tree_kind = np.where(high | (n_hill[:H, :W] > 0.6), "Y", np.where(n_detail[:H, :W] > 0.62, "A", "T"))
     tree_p = np.where(deep, 0.34, np.where(forest, 0.2, 0.025))
+    tree_p = np.where((slope > 0.6) & (elev > 18), np.maximum(tree_p, 0.14), tree_p)   # zalesněné svahy
+    tree_kind = np.where((slope > 0.6) & (elev > 18), "Y", tree_kind)
     tree_p = np.where(elev > 55, tree_p * 0.25, tree_p)              # nad hranicí lesa řídne
     trees = rand < tree_p
     grid[forest] = "d"
     grid[(~forest) & (rand > 0.7)] = ","
     grid[(~forest) & (n_detail[:H, :W] > 0.78) & (rand > 0.8)] = "*"
     grid[trees] = tree_kind[trees]
-    grid[(rand > 0.996) & ~trees] = "r"
+    grid[(rand > 0.9985) & ~trees] = "r"
     grid[forest & (rand > 0.95) & ~trees] = "k"
-    rocky = ((slope > 1.4) & (rand < 0.6)) | ((elev > 60) & (rand < 0.1)) | (high & (rand < 0.03))
-    grid[rocky & (rand < 0.5)] = "R"
-    grid[rocky & (rand >= 0.5) & (rand < 0.62) & ~trees] = "r"
+    rocky = ((slope > 1.6) & (elev > 20) & (rand < 0.22)) | ((elev > 60) & (rand < 0.06)) | (high & (rand < 0.012))
+    grid[rocky & (rand < 0.6)] = "R"
+    grid[rocky & (rand >= 0.6) & ~trees] = "r"
     # mokřady: tůňky, bláto a keře na rovině
     wet = (wv["wet"] > 0.45) & (slope < 0.25)
     pond = wet & (n_detail[:H, :W] > 0.74)
@@ -969,6 +991,24 @@ def write_lod_colors(grid, heights, W, H):
     slope = np.clip((np.abs(gx) + np.abs(gz) - 3.0) / 6.0, 0.0, 0.5)[..., None]
     img = img * (1 - slope) + np.array([0x6f, 0x64, 0x58], dtype=np.float32) * slope
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(MAPS / "world_lod.png")
+    # mapa ve hře (D-231): 1 pixel = 1 pole, barva podle políčka a stínovaný reliéf – ostrá i v přírodě
+    detail = cells.copy()
+    tree = np.isin(grid, list("TYA"))
+    detail[tree] = detail[tree] * 0.62
+    detail[np.isin(grid, ["Y"])] = (0x2b, 0x45, 0x2a)
+    detail[np.isin(grid, ["A"])] = (0x8a, 0x5a, 0x2a)
+    detail[np.isin(grid, list("\ue1a1\ue198HJVhF"))] = (0xb0, 0x5a, 0x3e)
+    detail[np.isin(grid, list("#QDKE\ue1a0\ue1a2\ue1a3\ue1a4\ue19b\ue19c"))] = (0xc8, 0xbf, 0xb0)
+    detail[np.isin(grid, ["=", "c", "s"])] = (0xc4, 0xa6, 0x74)
+    detail[np.isin(grid, ["B"])] = (0x9a, 0x6e, 0x45)
+    detail[np.isin(grid, ["*"])] = (0x9f, 0xa2, 0x4a)
+    detail[np.isin(grid, ["~"])] = (0x2f, 0x6f, 0x86)
+    hz = heights[:H, :W]
+    gz, gx = np.gradient(hz)
+    shade = np.clip(1.0 + (-gx * 0.7 - gz * 0.7) * 0.3, 0.6, 1.4)[..., None]
+    water = np.isin(grid, ["~"])[..., None]
+    detail = np.where(water, detail, detail * shade)
+    Image.fromarray(np.clip(detail, 0, 255).astype(np.uint8)).save(MAPS / "world_map.png")
 
 
 def write_heights(path, arr):

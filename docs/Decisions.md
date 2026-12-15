@@ -1405,3 +1405,13 @@ Daniel upozornil na tři věci: řeka Města Funkcí končila uříznutá, vodn�
 - **Průchodnost:** ostrovy souše odříznuté vodou se napojí lávkou nebo průsekem.
 
 Rozhodnuto bez Daniela – ke kontrole: odtok vody je na jihu světa a hory na okraji zůstávají neprostupné.
+
+## D-231 – Ostřejší a méně „plastová“ krajina a mapy (podle připomínky Daniela)
+
+- **Terén:** v přírodě jemné nerovnosti (šum 5 m) na vyhlazeném terénu, bez schodů po zaplavení kotlin.
+- **Řeky:** plynulé čáry mezi buňkami povodí se zaoblenými břehy a hladinou klesající po proudu (vyhlazená výška).
+- **Skály a stromy:** skály jen na strmých svazích a vysoko (výška se měří nad sklonem kraje, ne absolutně), na svazích jehličnany, méně kvítí.
+- **Barva země:** `GridWorld._land_tint` v blocích světa míchá do trávy skvrny tmavší a sušší trávy (šum ve světových souřadnicích) a strmé svahy do kamene.
+- **Mapy:** mapa okolí ve hře používá `world_map.png` (1 pixel = 1 pole, stínovaný reliéf), takže je ostrá i v přírodě a nemá obdélník regionu. Záložka Svět ukazuje v jednom světě skutečnou mapu s názvy regionů a hráčem (dřív schéma karet).
+
+Rozhodnuto bez Daniela – ke kontrole: vzdálená krajina (nad ~150 m) zůstává hrubá s barvami po 4 m. Doostření by stálo výkon.
