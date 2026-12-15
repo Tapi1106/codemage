@@ -7,9 +7,9 @@ arény, dominanty), world_lod.png (barvy dálky a mapy světa) a world_field_sit
 
 Rozložení (D-227): 16 regionů leží v kruhu kolem Síně Rady uprostřed (pořadí příběhu po směru hodin). Mezi nimi
 je otevřená krajina – lesy, louky, jezera, řeky, kopce, osady, zříceniny, tábory nepřátel a poklady – kam se dá
-volně jít. Okraj světa tvoří neprostupné hory. Regiony mají vlastní hranici; do každého se vchází jen silnicí
-přes stráž, která pustí dovnitř až po poražení Strážce předchozího regionu (stejné podmínky jako dřívější brány).
-Z vesnice pustí stráž ven až po první zkoušce. Část polních úkolů regionu se odehrává v okolní přírodě.
+volně jít. Okraj světa tvoří neprostupné hory. Regiony mají nepravidelný obrys (D-228), který se s krajinou
+prolíná, a hranice je otevřená (D-229): hráč chodí, kam chce, postup vedou úkoly. Část polních úkolů regionu se
+odehrává v okolní přírodě.
 """
 from __future__ import annotations
 
@@ -170,6 +170,7 @@ def layout(sectors):
 
 # ------------------------------------------------------------------ tvar regionu (D-228)
 
+BLEND = ".,*dTYAkrR_m"   # znaky, které se na hranici regionu prolínají s krajinou
 GROUND_CHARS = set(".,*dmscp_=\ue199\ue19a")
 NATURE = set(".,*dTYAkrR_m=~|cspXLt\ue199\ue19a\ue1aa\ue1ab\ue1ac\ue1ad\ue1ae\ue1af ")
 
@@ -330,11 +331,26 @@ def build():
     grid[rivers] = "~"
     heights[:H, :W][rivers] -= 1.2
 
-    # --- regiony vložené beze změny (jen cestovní značky → silnice, proražené východy, uzavřená hranice)
+    # --- regiony vložené beze změny (jen cestovní značky → silnice, proražené východy). D-229: hranice je
+    # otevřená – příroda regionu a krajina světa se v pásu kolem obrysu prolínají a pěšiny pokračují ven.
     for s in sectors:
         block = np.array([list(r) for r in s["rows"]], dtype="<U1")
         view = grid[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]]
-        view[s["shape"]] = block[s["shape"]]
+        wild_view = view.copy()
+        shape = s["shape"]
+        d_in = ndimage.distance_transform_edt(np.pad(shape, 1))[1:-1, 1:-1]
+        d_out = ndimage.distance_transform_edt(~shape)
+        rr = rand[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]]
+        band = 8.0
+        soft_region = np.isin(block, list(BLEND))
+        soft_wild = np.isin(wild_view, list(BLEND))
+        take_wild = shape & soft_region & soft_wild & (rr < np.clip((band - d_in) / (band * 1.7), 0, 1))
+        take_region = ~shape & soft_region & soft_wild & (rr < np.clip((band - d_out) / (band * 1.7), 0, 1))
+        trails = ~shape & (block == "=") & (d_out <= 14)
+        view[shape] = block[shape]
+        view[take_wild] = wild_view[take_wild]
+        view[take_region] = block[take_region]
+        view[trails] = "="
     boss_portals, exits = [], []
     for i, s in enumerate(sectors):
         for z, row in enumerate(s["rows"]):
@@ -365,14 +381,6 @@ def build():
             edge_x = s["ox"] + (0 if side == "west" else s["w"] - 1)
             exits.append({"sector": i, "side": side, "edge": (s["ox"] + last_inside, s["oz"] + tz),
                           "out": (edge_x + (-10 if side == "west" else 10), s["oz"] + tz)})
-        # hranice regionu (pás 2 pole podél obrysu): kromě průchodů neprůchozí, stráž hlídá jen silnici
-        rim_band = shape & ~ndimage.binary_erosion(np.pad(shape, 1), iterations=2)[1:-1, 1:-1]
-        for z, x in zip(*np.nonzero(rim_band)):
-            if (x, z) in exit_rows:
-                continue
-            gx, gz = s["ox"] + x, s["oz"] + z
-            if grid[gz, gx] not in BLOCKING and (grid[gz, gx] in GROUND_CHARS or grid[gz, gx] in NATURE):
-                grid[gz, gx] = "TY"[(gx + gz) % 2]
 
     # kolem regionů volný pruh louky (ne les až ke zdi)
     apron = (d_sector > 0) & (d_sector < 7) & (rim > RIM * 0.6)
@@ -499,23 +507,7 @@ def build():
     (MAPS / "world.txt").write_text("\n".join("".join(r) for r in grid) + "\n", encoding="utf-8", newline="\n")
     write_lod_colors(grid, out, W, H)
 
-    # --- stráže na vstupech (vnější sloupec průchodu): dovnitř po Strážci předchozího regionu, z vesnice ven
-    # po první zkoušce
-    guards = []
-    for e in exits:
-        i = e["sector"]
-        s = sectors[i]
-        if i == 0:
-            requires, mode = "quest_done:r1_boss", "leave"
-        else:
-            prev = sectors[i - 1]
-            requires = next((p.get("requires", "") for p in prev["cfg"]["portals"]
-                             if p.get("scene", "").endswith(f"/{s['name']}.tscn")), "")
-            mode = "enter"
-        if not requires:
-            continue
-        guards.append({"pos": list(e["edge"]), "sector": i, "side": e["side"], "requires": requires,
-                       "mode": mode, "region": s["cfg"]["region"]})
+    guards = []   # D-229: bez stráží – hráč chodí, kam chce; postup vedou úkoly
     landmarks = [[int(x), int(z)] for z, x in zip(*np.nonzero(np.isin(grid, list(LANDMARKS))))]
     meta = {"size": [W, H], "territory": TERRITORY, "sectors": [], "boss_portals": boss_portals,
             "guards": guards, "landmarks": landmarks, "wild": wild, "hamlets": hamlets,
@@ -686,37 +678,30 @@ def hamlet(grid, inside, cx, cz, rnd, wild, sector, W, H):
 # ------------------------------------------------------------------ kontrola
 
 def verify(grid, owner, sectors, guards, field_sites, W, H):
-    """Z vesnice se po první zkoušce dojde do přírody a ke všem regionům; se zavřenými strážemi se z vesnice
-    ani z přírody nedá vejít do žádného regionu; místa úkolů v přírodě jsou dosažitelná."""
+    """Ze startu ve vesnici se dojde do přírody a do všech regionů, hranice regionů jsou otevřené (do regionu se
+    dá vejít na mnoha místech, ne jen silnicí) a místa úkolů v přírodě jsou dosažitelná."""
     walk = ~np.isin(grid, list(BLOCKING)) & (grid != " ")
-    closed = walk.copy()
-    for g in guards:
-        x, z = g["pos"]
-        closed[z - 1:z + 2, x] = False
     s0 = sectors[0]
     start = next((s0["ox"] + x, s0["oz"] + z) for z, r in enumerate(s0["rows"]) for x, c in enumerate(r) if c == "@")
     lab, _ = ndimage.label(walk)
     reach = lab == lab[start[1], start[0]]
     for s in sectors:
         assert (reach[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] & s["shape"]).sum() > 200, f"nedosažitelný region {s['name']}"
-    lab_c, _ = ndimage.label(closed)
-    village = lab_c == lab_c[start[1], start[0]]
-    assert (village & (owner < 0)).sum() == 0, "z vesnice se dá odejít bez první zkoušky"
-    g0 = next(g for g in guards if g["sector"] == 1)
-    seed = (g0["pos"][0] - 4, g0["pos"][1])
-    outside = lab_c == lab_c[seed[1], seed[0]]
-    assert (outside & (owner < 0)).sum() > 0.25 * (owner < 0).sum(), "příroda není souvislá"
+    outside = reach
     for i, s in enumerate(sectors):
-        core = ndimage.binary_erosion(s["shape"], iterations=3)
-        assert not (outside[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] & core).any(), \
-            f"do regionu {s['name']} se dá vejít mimo stráž"
+        mask = np.zeros((H, W), dtype=bool)
+        mask[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] = s["shape"]
+        border = mask & ndimage.binary_dilation(~mask) & walk
+        if s["name"] not in ("core", "council_hall"):
+            assert border.sum() > 0.25 * (mask & ndimage.binary_dilation(~mask)).sum(), f"{s['name']}: hranice je uzavřená"
+    assert (reach & (owner < 0)).sum() > 0.25 * (owner < 0).sum(), "příroda není souvislá"
     by_name = {s["name"]: s for s in sectors}
     field = {q["id"]: q for q in json.loads((ROOT / "game" / "data" / "field_quests.json").read_text(encoding="utf-8"))}
     for qid, (lx, lz) in field_sites.items():
         s = by_name[field[qid]["map"]]
         x, z = s["ox"] + lx, s["oz"] + lz
         assert outside[z - 2:z + 3, x - 2:x + 3].any(), f"úkol {qid} v přírodě je nedosažitelný"
-    print("kontrola: regiony dosažitelné, stráže uzavírají vstupy, příroda je souvislá a úkoly v ní dosažitelné")
+    print("kontrola: regiony i příroda jsou souvislé a úkoly v přírodě dosažitelné")
 
 
 # ------------------------------------------------------------------ výstupy

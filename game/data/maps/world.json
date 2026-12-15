@@ -1147,361 +1147,12 @@
    "scene": "res://scenes/main/boss_r9.tscn"
   }
  ],
- "guards": [
-  {
-   "pos": [
-    382,
-    1371
-   ],
-   "sector": 0,
-   "side": "east",
-   "requires": "quest_done:r1_boss",
-   "mode": "leave",
-   "region": 1
-  },
-  {
-   "pos": [
-    150,
-    1095
-   ],
-   "sector": 1,
-   "side": "west",
-   "requires": "quest_done:r1_boss",
-   "mode": "enter",
-   "region": 2
-  },
-  {
-   "pos": [
-    277,
-    1113
-   ],
-   "sector": 1,
-   "side": "east",
-   "requires": "quest_done:r1_boss",
-   "mode": "enter",
-   "region": 2
-  },
-  {
-   "pos": [
-    160,
-    828
-   ],
-   "sector": 2,
-   "side": "west",
-   "requires": "quest_done:r2_boss",
-   "mode": "enter",
-   "region": 3
-  },
-  {
-   "pos": [
-    287,
-    846
-   ],
-   "sector": 2,
-   "side": "east",
-   "requires": "quest_done:r2_boss",
-   "mode": "enter",
-   "region": 3
-  },
-  {
-   "pos": [
-    260,
-    417
-   ],
-   "sector": 3,
-   "side": "west",
-   "requires": "quest_done:r3_boss",
-   "mode": "enter",
-   "region": 4
-  },
-  {
-   "pos": [
-    515,
-    435
-   ],
-   "sector": 3,
-   "side": "east",
-   "requires": "quest_done:r3_boss",
-   "mode": "enter",
-   "region": 4
-  },
-  {
-   "pos": [
-    623,
-    311
-   ],
-   "sector": 4,
-   "side": "west",
-   "requires": "quest_done:r4_boss",
-   "mode": "enter",
-   "region": 5
-  },
-  {
-   "pos": [
-    750,
-    329
-   ],
-   "sector": 4,
-   "side": "east",
-   "requires": "quest_done:r4_boss",
-   "mode": "enter",
-   "region": 5
-  },
-  {
-   "pos": [
-    913,
-    243
-   ],
-   "sector": 5,
-   "side": "west",
-   "requires": "quest_done:r5_boss",
-   "mode": "enter",
-   "region": 6
-  },
-  {
-   "pos": [
-    1040,
-    261
-   ],
-   "sector": 5,
-   "side": "east",
-   "requires": "quest_done:r5_boss",
-   "mode": "enter",
-   "region": 6
-  },
-  {
-   "pos": [
-    1226,
-    191
-   ],
-   "sector": 6,
-   "side": "west",
-   "requires": "quest_done:r6_boss",
-   "mode": "enter",
-   "region": 7
-  },
-  {
-   "pos": [
-    1481,
-    209
-   ],
-   "sector": 6,
-   "side": "east",
-   "requires": "quest_done:r6_boss",
-   "mode": "enter",
-   "region": 7
-  },
-  {
-   "pos": [
-    1601,
-    490
-   ],
-   "sector": 7,
-   "side": "west",
-   "requires": "quest_done:r7_boss",
-   "mode": "enter",
-   "region": 8
-  },
-  {
-   "pos": [
-    1728,
-    508
-   ],
-   "sector": 7,
-   "side": "east",
-   "requires": "quest_done:r7_boss",
-   "mode": "enter",
-   "region": 8
-  },
-  {
-   "pos": [
-    1787,
-    692
-   ],
-   "sector": 8,
-   "side": "west",
-   "requires": "quest_done:r8_boss",
-   "mode": "enter",
-   "region": 9
-  },
-  {
-   "pos": [
-    1826,
-    697
-   ],
-   "sector": 8,
-   "side": "east",
-   "requires": "quest_done:r8_boss",
-   "mode": "enter",
-   "region": 9
-  },
-  {
-   "pos": [
-    1809,
-    914
-   ],
-   "sector": 9,
-   "side": "west",
-   "requires": "quest_done:r9_boss",
-   "mode": "enter",
-   "region": 10
-  },
-  {
-   "pos": [
-    1936,
-    932
-   ],
-   "sector": 9,
-   "side": "east",
-   "requires": "quest_done:r9_boss",
-   "mode": "enter",
-   "region": 10
-  },
-  {
-   "pos": [
-    1695,
-    1147
-   ],
-   "sector": 10,
-   "side": "west",
-   "requires": "quest_done:r10_boss",
-   "mode": "enter",
-   "region": 11
-  },
-  {
-   "pos": [
-    1950,
-    1165
-   ],
-   "sector": 10,
-   "side": "east",
-   "requires": "quest_done:r10_boss",
-   "mode": "enter",
-   "region": 11
-  },
-  {
-   "pos": [
-    1547,
-    1533
-   ],
-   "sector": 11,
-   "side": "west",
-   "requires": "quest_done:r11_boss",
-   "mode": "enter",
-   "region": 12
-  },
-  {
-   "pos": [
-    1674,
-    1551
-   ],
-   "sector": 11,
-   "side": "east",
-   "requires": "quest_done:r11_boss",
-   "mode": "enter",
-   "region": 12
-  },
-  {
-   "pos": [
-    1295,
-    1678
-   ],
-   "sector": 12,
-   "side": "west",
-   "requires": "quest_done:r12_boss",
-   "mode": "enter",
-   "region": 13
-  },
-  {
-   "pos": [
-    1422,
-    1696
-   ],
-   "sector": 12,
-   "side": "east",
-   "requires": "quest_done:r12_boss",
-   "mode": "enter",
-   "region": 13
-  },
-  {
-   "pos": [
-    1001,
-    1733
-   ],
-   "sector": 13,
-   "side": "west",
-   "requires": "quest_done:r13_boss",
-   "mode": "enter",
-   "region": 14
-  },
-  {
-   "pos": [
-    1128,
-    1751
-   ],
-   "sector": 13,
-   "side": "east",
-   "requires": "quest_done:r13_boss",
-   "mode": "enter",
-   "region": 14
-  },
-  {
-   "pos": [
-    705,
-    1693
-   ],
-   "sector": 14,
-   "side": "west",
-   "requires": "quest_done:r14_boss",
-   "mode": "enter",
-   "region": 15
-  },
-  {
-   "pos": [
-    832,
-    1711
-   ],
-   "sector": 14,
-   "side": "east",
-   "requires": "quest_done:r14_boss",
-   "mode": "enter",
-   "region": 15
-  },
-  {
-   "pos": [
-    443,
-    1562
-   ],
-   "sector": 15,
-   "side": "west",
-   "requires": "quest_done:r15_boss",
-   "mode": "enter",
-   "region": 16
-  },
-  {
-   "pos": [
-    570,
-    1580
-   ],
-   "sector": 15,
-   "side": "east",
-   "requires": "quest_done:r15_boss",
-   "mode": "enter",
-   "region": 16
-  },
-  {
-   "pos": [
-    1021,
-    992
-   ],
-   "sector": 16,
-   "side": "west",
-   "requires": "quest_done:r16_boss",
-   "mode": "enter",
-   "region": 17
-  }
- ],
+ "guards": [],
  "landmarks": [
+  [
+   840,
+   271
+  ],
   [
    1376,
    288
@@ -1525,6 +1176,10 @@
   [
    1454,
    356
+  ],
+  [
+   1552,
+   367
   ],
   [
    1376,
@@ -1583,6 +1238,10 @@
    616
   ],
   [
+   1763,
+   624
+  ],
+  [
    330,
    626
   ],
@@ -1595,12 +1254,20 @@
    648
   ],
   [
+   1832,
+   1026
+  ],
+  [
    1871,
    1246
   ],
   [
    1823,
    1264
+  ],
+  [
+   782,
+   1297
   ],
   [
    1825,
@@ -1631,43 +1298,60 @@
    1360
   ],
   [
-   626,
-   1460
+   647,
+   1434
+  ],
+  [
+   650,
+   1634
+  ],
+  [
+   898,
+   1771
   ]
  ],
  "wild": [
   {
    "type": "npc",
    "pos": [
-    885,
-    1779
+    623,
+    1439
    ],
-   "sector": 14,
+   "sector": 15,
    "sprite": "npc_merchant"
   },
   {
    "type": "npc",
    "pos": [
-    889,
-    1783
+    627,
+    1443
    ],
-   "sector": 14,
-   "sprite": "npc_monk"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    893,
-    1779
-   ],
-   "sector": 14,
+   "sector": 15,
    "sprite": "npc_merchant"
   },
   {
    "type": "npc",
    "pos": [
-    738,
-    1322
+    631,
+    1439
+   ],
+   "sector": 15,
+   "sprite": "npc_merchant"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    758,
+    1302
+   ],
+   "sector": 15,
+   "sprite": "npc_merchant"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    762,
+    1306
    ],
    "sector": 15,
    "sprite": "npc_villager"
@@ -1675,107 +1359,206 @@
   {
    "type": "npc",
    "pos": [
-    742,
-    1326
+    874,
+    1776
    ],
-   "sector": 15,
+   "sector": 14,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    878,
+    1780
+   ],
+   "sector": 14,
    "sprite": "npc_merchant"
   },
   {
    "type": "npc",
    "pos": [
-    746,
-    1322
+    285,
+    1001
    ],
-   "sector": 15,
-   "sprite": "npc_monk"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    258,
-    955
-   ],
-   "sector": 2,
+   "sector": 1,
    "sprite": "npc_merchant"
   },
   {
    "type": "npc",
    "pos": [
-    262,
-    959
+    289,
+    1005
    ],
-   "sector": 2,
+   "sector": 1,
    "sprite": "npc_monk"
   },
   {
    "type": "npc",
    "pos": [
-    266,
-    955
+    293,
+    1001
    ],
-   "sector": 2,
-   "sprite": "npc_monk"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    1185,
-    1737
-   ],
-   "sector": 13,
+   "sector": 1,
    "sprite": "npc_merchant"
   },
   {
    "type": "npc",
    "pos": [
-    1189,
+    816,
+    276
+   ],
+   "sector": 4,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    820,
+    280
+   ],
+   "sector": 4,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    824,
+    276
+   ],
+   "sector": 4,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    1186,
     1741
    ],
    "sector": 13,
+   "sprite": "npc_merchant"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    1190,
+    1745
+   ],
+   "sector": 13,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    1528,
+    372
+   ],
+   "sector": 6,
+   "sprite": "npc_merchant"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    1532,
+    376
+   ],
+   "sector": 6,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    1536,
+    372
+   ],
+   "sector": 6,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    953,
+    1095
+   ],
+   "sector": 16,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    957,
+    1099
+   ],
+   "sector": 16,
+   "sprite": "npc_merchant"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    961,
+    1095
+   ],
+   "sector": 16,
    "sprite": "npc_monk"
   },
   {
    "type": "npc",
    "pos": [
-    602,
-    1465
+    1808,
+    1031
    ],
-   "sector": 15,
-   "sprite": "npc_merchant"
+   "sector": 9,
+   "sprite": "npc_villager"
   },
   {
    "type": "npc",
    "pos": [
-    606,
-    1469
+    1812,
+    1035
    ],
-   "sector": 15,
-   "sprite": "npc_merchant"
+   "sector": 9,
+   "sprite": "npc_villager"
   },
   {
    "type": "npc",
    "pos": [
-    610,
-    1465
+    1816,
+    1031
    ],
-   "sector": 15,
-   "sprite": "npc_merchant"
+   "sector": 9,
+   "sprite": "npc_villager"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    1522,
+    1618
+   ],
+   "sector": 11,
+   "sprite": "npc_monk"
+  },
+  {
+   "type": "npc",
+   "pos": [
+    1526,
+    1622
+   ],
+   "sector": 11,
+   "sprite": "npc_villager"
   },
   {
    "type": "npc",
    "pos": [
     1739,
-    632
+    629
    ],
    "sector": 8,
-   "sprite": "npc_monk"
+   "sprite": "npc_villager"
   },
   {
    "type": "npc",
    "pos": [
     1743,
-    636
+    633
    ],
    "sector": 8,
    "sprite": "npc_villager"
@@ -1784,142 +1567,43 @@
    "type": "npc",
    "pos": [
     1747,
-    632
+    629
    ],
    "sector": 8,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    833,
-    277
-   ],
-   "sector": 5,
    "sprite": "npc_merchant"
   },
   {
    "type": "npc",
    "pos": [
-    837,
-    281
+    626,
+    1639
    ],
-   "sector": 5,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    841,
-    277
-   ],
-   "sector": 5,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    1709,
-    1453
-   ],
-   "sector": 10,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    1713,
-    1457
-   ],
-   "sector": 10,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    1804,
-    1036
-   ],
-   "sector": 10,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    1808,
-    1040
-   ],
-   "sector": 10,
+   "sector": 15,
    "sprite": "npc_monk"
   },
   {
    "type": "npc",
    "pos": [
-    905,
-    1143
+    630,
+    1643
    ],
-   "sector": 16,
-   "sprite": "npc_merchant"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    1487,
-    1623
-   ],
-   "sector": 11,
+   "sector": 15,
    "sprite": "npc_monk"
   },
   {
    "type": "npc",
    "pos": [
-    1491,
-    1627
+    634,
+    1639
    ],
-   "sector": 11,
-   "sprite": "npc_merchant"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    1495,
-    1623
-   ],
-   "sector": 11,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    267,
-    1235
-   ],
-   "sector": 0,
-   "sprite": "npc_merchant"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    271,
-    1239
-   ],
-   "sector": 0,
-   "sprite": "npc_villager"
-  },
-  {
-   "type": "npc",
-   "pos": [
-    275,
-    1235
-   ],
-   "sector": 0,
+   "sector": 15,
    "sprite": "npc_villager"
   },
   {
    "type": "pack",
    "pos": [
-    435,
-    1230
+    459,
+    1271
    ],
    "sector": 0,
    "count": 4
@@ -1927,8 +1611,8 @@
   {
    "type": "treasure",
    "pos": [
-    436,
-    1226
+    460,
+    1267
    ],
    "sector": 0,
    "chest": "guarded"
@@ -1936,8 +1620,8 @@
   {
    "type": "pack",
    "pos": [
-    382,
-    1256
+    444,
+    1352
    ],
    "sector": 0,
    "count": 4
@@ -1945,8 +1629,8 @@
   {
    "type": "treasure",
    "pos": [
-    383,
-    1252
+    445,
+    1348
    ],
    "sector": 0,
    "chest": "guarded"
@@ -1954,8 +1638,8 @@
   {
    "type": "pack",
    "pos": [
-    148,
-    1443
+    422,
+    1238
    ],
    "sector": 0,
    "count": 4
@@ -1963,8 +1647,8 @@
   {
    "type": "treasure",
    "pos": [
-    149,
-    1439
+    423,
+    1234
    ],
    "sector": 0,
    "chest": "guarded"
@@ -1972,8 +1656,8 @@
   {
    "type": "pack",
    "pos": [
-    217,
-    1248
+    485,
+    1360
    ],
    "sector": 0,
    "count": 3
@@ -1981,8 +1665,8 @@
   {
    "type": "pack",
    "pos": [
-    248,
-    1426
+    231,
+    1427
    ],
    "sector": 0,
    "count": 3
@@ -1990,8 +1674,8 @@
   {
    "type": "pack",
    "pos": [
-    478,
-    1372
+    326,
+    1232
    ],
    "sector": 0,
    "count": 3
@@ -1999,8 +1683,8 @@
   {
    "type": "pack",
    "pos": [
-    168,
-    1406
+    266,
+    1277
    ],
    "sector": 0,
    "count": 3
@@ -2008,89 +1692,53 @@
   {
    "type": "treasure",
    "pos": [
-    322,
-    1242
+    200,
+    1445
+   ],
+   "sector": 0,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    205,
+    1384
+   ],
+   "sector": 0,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    195,
+    1354
    ],
    "sector": 0,
    "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    431,
-    1342
-   ],
-   "sector": 0,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    476,
-    1320
-   ],
-   "sector": 0,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    192,
-    1342
-   ],
-   "sector": 0,
-   "chest": "iron"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    195,
-    1344
-   ],
-   "sector": 0,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    155,
-    1223
-   ],
-   "sector": 1,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    156,
-    1219
-   ],
-   "sector": 1,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    200,
-    1203
-   ],
-   "sector": 1,
-   "count": 4
   },
   {
    "type": "treasure",
    "pos": [
     201,
-    1199
+    1476
    ],
-   "sector": 1,
-   "chest": "guarded"
+   "sector": 0,
+   "chest": "iron"
   },
   {
    "type": "pack",
    "pos": [
-    303,
-    1047
+    204,
+    1478
+   ],
+   "sector": 0,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    154,
+    1222
    ],
    "sector": 1,
    "count": 4
@@ -2098,8 +1746,8 @@
   {
    "type": "treasure",
    "pos": [
-    304,
-    1043
+    155,
+    1218
    ],
    "sector": 1,
    "chest": "guarded"
@@ -2107,8 +1755,44 @@
   {
    "type": "pack",
    "pos": [
-    335,
-    1111
+    209,
+    983
+   ],
+   "sector": 1,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    210,
+    979
+   ],
+   "sector": 1,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    197,
+    1189
+   ],
+   "sector": 1,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    198,
+    1185
+   ],
+   "sector": 1,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    252,
+    1016
    ],
    "sector": 1,
    "count": 3
@@ -2116,8 +1800,8 @@
   {
    "type": "pack",
    "pos": [
-    343,
-    1143
+    360,
+    1045
    ],
    "sector": 1,
    "count": 3
@@ -2125,8 +1809,8 @@
   {
    "type": "pack",
    "pos": [
-    345,
-    1075
+    276,
+    1161
    ],
    "sector": 1,
    "count": 3
@@ -2134,8 +1818,8 @@
   {
    "type": "pack",
    "pos": [
-    375,
-    1096
+    230,
+    1227
    ],
    "sector": 1,
    "count": 3
@@ -2143,17 +1827,8 @@
   {
    "type": "treasure",
    "pos": [
-    308,
-    971
-   ],
-   "sector": 1,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    279,
-    1169
+    332,
+    1195
    ],
    "sector": 1,
    "chest": "wood"
@@ -2161,8 +1836,8 @@
   {
    "type": "treasure",
    "pos": [
-    265,
-    987
+    202,
+    1029
    ],
    "sector": 1,
    "chest": "wood"
@@ -2170,8 +1845,17 @@
   {
    "type": "treasure",
    "pos": [
-    146,
-    1186
+    302,
+    1104
+   ],
+   "sector": 1,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    337,
+    1013
    ],
    "sector": 1,
    "chest": "iron"
@@ -2179,8 +1863,8 @@
   {
    "type": "pack",
    "pos": [
-    149,
-    1188
+    340,
+    1015
    ],
    "sector": 1,
    "count": 3
@@ -2188,8 +1872,8 @@
   {
    "type": "pack",
    "pos": [
-    158,
-    726
+    176,
+    710
    ],
    "sector": 2,
    "count": 4
@@ -2197,8 +1881,8 @@
   {
    "type": "treasure",
    "pos": [
-    159,
-    722
+    177,
+    706
    ],
    "sector": 2,
    "chest": "guarded"
@@ -2206,8 +1890,8 @@
   {
    "type": "pack",
    "pos": [
-    315,
-    806
+    216,
+    735
    ],
    "sector": 2,
    "count": 4
@@ -2215,8 +1899,8 @@
   {
    "type": "treasure",
    "pos": [
-    316,
-    802
+    217,
+    731
    ],
    "sector": 2,
    "chest": "guarded"
@@ -2224,8 +1908,8 @@
   {
    "type": "pack",
    "pos": [
-    343,
-    919
+    325,
+    742
    ],
    "sector": 2,
    "count": 4
@@ -2233,89 +1917,26 @@
   {
    "type": "treasure",
    "pos": [
-    344,
-    915
+    326,
+    738
    ],
    "sector": 2,
    "chest": "guarded"
   },
   {
    "type": "pack",
-   "pos": [
-    376,
-    825
-   ],
-   "sector": 2,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    321,
-    838
-   ],
-   "sector": 2,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    346,
-    876
-   ],
-   "sector": 2,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    208,
-    947
-   ],
-   "sector": 2,
-   "count": 3
-  },
-  {
-   "type": "treasure",
    "pos": [
     378,
     891
    ],
    "sector": 2,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    335,
-    747
-   ],
-   "sector": 2,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    193,
-    716
-   ],
-   "sector": 2,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    349,
-    790
-   ],
-   "sector": 2,
-   "chest": "iron"
+   "count": 3
   },
   {
    "type": "pack",
    "pos": [
-    352,
-    792
+    287,
+    962
    ],
    "sector": 2,
    "count": 3
@@ -2323,8 +1944,71 @@
   {
    "type": "pack",
    "pos": [
-    239,
-    494
+    372,
+    855
+   ],
+   "sector": 2,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    357,
+    768
+   ],
+   "sector": 2,
+   "count": 3
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    136,
+    735
+   ],
+   "sector": 2,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    237,
+    765
+   ],
+   "sector": 2,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    280,
+    736
+   ],
+   "sector": 2,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    346,
+    932
+   ],
+   "sector": 2,
+   "chest": "iron"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    349,
+    934
+   ],
+   "sector": 2,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    410,
+    353
    ],
    "sector": 3,
    "count": 4
@@ -2332,8 +2016,8 @@
   {
    "type": "treasure",
    "pos": [
-    240,
-    490
+    411,
+    349
    ],
    "sector": 3,
    "chest": "guarded"
@@ -2341,7 +2025,7 @@
   {
    "type": "pack",
    "pos": [
-    196,
+    227,
     465
    ],
    "sector": 3,
@@ -2350,7 +2034,7 @@
   {
    "type": "treasure",
    "pos": [
-    197,
+    228,
     461
    ],
    "sector": 3,
@@ -2359,8 +2043,8 @@
   {
    "type": "pack",
    "pos": [
-    238,
-    689
+    214,
+    498
    ],
    "sector": 3,
    "count": 4
@@ -2368,8 +2052,8 @@
   {
    "type": "treasure",
    "pos": [
-    239,
-    685
+    215,
+    494
    ],
    "sector": 3,
    "chest": "guarded"
@@ -2377,8 +2061,8 @@
   {
    "type": "pack",
    "pos": [
-    172,
-    615
+    490,
+    743
    ],
    "sector": 3,
    "count": 3
@@ -2386,8 +2070,8 @@
   {
    "type": "pack",
    "pos": [
-    538,
-    442
+    358,
+    712
    ],
    "sector": 3,
    "count": 3
@@ -2395,8 +2079,8 @@
   {
    "type": "pack",
    "pos": [
-    511,
-    642
+    211,
+    605
    ],
    "sector": 3,
    "count": 3
@@ -2404,8 +2088,8 @@
   {
    "type": "pack",
    "pos": [
-    444,
-    693
+    310,
+    330
    ],
    "sector": 3,
    "count": 3
@@ -2413,35 +2097,35 @@
   {
    "type": "treasure",
    "pos": [
-    575,
-    471
+    477,
+    349
    ],
    "sector": 3,
-   "chest": "gold"
+   "chest": "wood"
   },
   {
    "type": "treasure",
    "pos": [
-    577,
-    421
+    525,
+    321
    ],
    "sector": 3,
-   "chest": "gold"
+   "chest": "wood"
   },
   {
    "type": "treasure",
    "pos": [
-    462,
-    377
+    568,
+    440
    ],
    "sector": 3,
-   "chest": "gold"
+   "chest": "wood"
   },
   {
    "type": "treasure",
    "pos": [
-    191,
-    585
+    439,
+    730
    ],
    "sector": 3,
    "chest": "iron"
@@ -2449,8 +2133,8 @@
   {
    "type": "pack",
    "pos": [
-    194,
-    587
+    442,
+    732
    ],
    "sector": 3,
    "count": 3
@@ -2458,8 +2142,8 @@
   {
    "type": "pack",
    "pos": [
-    563,
-    274
+    600,
+    211
    ],
    "sector": 4,
    "count": 4
@@ -2467,8 +2151,8 @@
   {
    "type": "treasure",
    "pos": [
-    564,
-    270
+    601,
+    207
    ],
    "sector": 4,
    "chest": "guarded"
@@ -2476,8 +2160,8 @@
   {
    "type": "pack",
    "pos": [
-    784,
-    243
+    590,
+    261
    ],
    "sector": 4,
    "count": 4
@@ -2485,8 +2169,8 @@
   {
    "type": "treasure",
    "pos": [
-    785,
-    239
+    591,
+    257
    ],
    "sector": 4,
    "chest": "guarded"
@@ -2494,8 +2178,8 @@
   {
    "type": "pack",
    "pos": [
-    709,
-    243
+    665,
+    248
    ],
    "sector": 4,
    "count": 4
@@ -2503,8 +2187,8 @@
   {
    "type": "treasure",
    "pos": [
-    710,
-    239
+    666,
+    244
    ],
    "sector": 4,
    "chest": "guarded"
@@ -2512,8 +2196,8 @@
   {
    "type": "pack",
    "pos": [
-    744,
-    194
+    609,
+    178
    ],
    "sector": 4,
    "count": 3
@@ -2521,8 +2205,8 @@
   {
    "type": "pack",
    "pos": [
-    667,
-    398
+    593,
+    303
    ],
    "sector": 4,
    "count": 3
@@ -2530,8 +2214,8 @@
   {
    "type": "pack",
    "pos": [
-    599,
-    378
+    605,
+    421
    ],
    "sector": 4,
    "count": 3
@@ -2539,8 +2223,8 @@
   {
    "type": "pack",
    "pos": [
-    818,
-    433
+    814,
+    208
    ],
    "sector": 4,
    "count": 3
@@ -2549,25 +2233,7 @@
    "type": "treasure",
    "pos": [
     745,
-    442
-   ],
-   "sector": 4,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    633,
-    227
-   ],
-   "sector": 4,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    577,
-    325
+    439
    ],
    "sector": 4,
    "chest": "wood"
@@ -2575,8 +2241,26 @@
   {
    "type": "treasure",
    "pos": [
-    826,
-    337
+    704,
+    409
+   ],
+   "sector": 4,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    763,
+    231
+   ],
+   "sector": 4,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    798,
+    403
    ],
    "sector": 4,
    "chest": "iron"
@@ -2584,71 +2268,143 @@
   {
    "type": "pack",
    "pos": [
-    829,
-    339
+    801,
+    405
    ],
    "sector": 4,
    "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1130,
+    176
+   ],
+   "sector": 5,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1131,
+    172
+   ],
+   "sector": 5,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    856,
+    202
+   ],
+   "sector": 5,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    857,
+    198
+   ],
+   "sector": 5,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1133,
+    273
+   ],
+   "sector": 5,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1134,
+    269
+   ],
+   "sector": 5,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    850,
+    238
+   ],
+   "sector": 5,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    926,
+    164
+   ],
+   "sector": 5,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    938,
+    316
+   ],
+   "sector": 5,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    973,
+    389
+   ],
+   "sector": 5,
+   "count": 3
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1026,
+    147
+   ],
+   "sector": 5,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    851,
+    291
+   ],
+   "sector": 5,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    933,
+    399
+   ],
+   "sector": 5,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1095,
+    261
+   ],
+   "sector": 5,
+   "chest": "iron"
   },
   {
    "type": "pack",
    "pos": [
     1098,
-    282
-   ],
-   "sector": 5,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1099,
-    278
-   ],
-   "sector": 5,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1052,
-    327
-   ],
-   "sector": 5,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1053,
-    323
-   ],
-   "sector": 5,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    908,
-    357
-   ],
-   "sector": 5,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    909,
-    353
-   ],
-   "sector": 5,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    849,
-    161
+    263
    ],
    "sector": 5,
    "count": 3
@@ -2656,80 +2412,8 @@
   {
    "type": "pack",
    "pos": [
-    870,
-    342
-   ],
-   "sector": 5,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1086,
-    229
-   ],
-   "sector": 5,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1125,
-    332
-   ],
-   "sector": 5,
-   "count": 3
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    997,
-    382
-   ],
-   "sector": 5,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1019,
-    320
-   ],
-   "sector": 5,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    951,
-    341
-   ],
-   "sector": 5,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    878,
-    383
-   ],
-   "sector": 5,
-   "chest": "iron"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    881,
-    385
-   ],
-   "sector": 5,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1168,
-    320
+    1170,
+    444
    ],
    "sector": 6,
    "count": 4
@@ -2737,8 +2421,8 @@
   {
    "type": "treasure",
    "pos": [
-    1169,
-    316
+    1171,
+    440
    ],
    "sector": 6,
    "chest": "guarded"
@@ -2746,8 +2430,8 @@
   {
    "type": "pack",
    "pos": [
-    1507,
-    245
+    1532,
+    277
    ],
    "sector": 6,
    "count": 4
@@ -2755,8 +2439,8 @@
   {
    "type": "treasure",
    "pos": [
-    1508,
-    241
+    1533,
+    273
    ],
    "sector": 6,
    "chest": "guarded"
@@ -2764,8 +2448,8 @@
   {
    "type": "pack",
    "pos": [
-    1318,
-    499
+    1158,
+    367
    ],
    "sector": 6,
    "count": 4
@@ -2773,62 +2457,53 @@
   {
    "type": "treasure",
    "pos": [
-    1319,
-    495
+    1159,
+    363
    ],
    "sector": 6,
    "chest": "guarded"
   },
   {
    "type": "pack",
-   "pos": [
-    1213,
-    495
-   ],
-   "sector": 6,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1467,
-    395
-   ],
-   "sector": 6,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1246,
-    499
-   ],
-   "sector": 6,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1390,
-    490
-   ],
-   "sector": 6,
-   "count": 3
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1328,
-    536
-   ],
-   "sector": 6,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
    "pos": [
     1579,
-    305
+    264
+   ],
+   "sector": 6,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1519,
+    192
+   ],
+   "sector": 6,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1442,
+    426
+   ],
+   "sector": 6,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1219,
+    452
+   ],
+   "sector": 6,
+   "count": 3
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1573,
+    163
    ],
    "sector": 6,
    "chest": "wood"
@@ -2836,8 +2511,17 @@
   {
    "type": "treasure",
    "pos": [
-    1538,
-    226
+    1338,
+    519
+   ],
+   "sector": 6,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1180,
+    264
    ],
    "sector": 6,
    "chest": "wood"
@@ -2845,8 +2529,8 @@
   {
    "type": "treasure",
    "pos": [
-    1538,
-    314
+    1476,
+    137
    ],
    "sector": 6,
    "chest": "iron"
@@ -2854,8 +2538,8 @@
   {
    "type": "pack",
    "pos": [
-    1541,
-    316
+    1479,
+    139
    ],
    "sector": 6,
    "count": 3
@@ -2863,8 +2547,8 @@
   {
    "type": "pack",
    "pos": [
-    1609,
-    410
+    1676,
+    379
    ],
    "sector": 7,
    "count": 4
@@ -2872,8 +2556,8 @@
   {
    "type": "treasure",
    "pos": [
-    1610,
-    406
+    1677,
+    375
    ],
    "sector": 7,
    "chest": "guarded"
@@ -2881,8 +2565,8 @@
   {
    "type": "pack",
    "pos": [
-    1521,
-    601
+    1582,
+    362
    ],
    "sector": 7,
    "count": 4
@@ -2890,8 +2574,8 @@
   {
    "type": "treasure",
    "pos": [
-    1522,
-    597
+    1583,
+    358
    ],
    "sector": 7,
    "chest": "guarded"
@@ -2899,8 +2583,8 @@
   {
    "type": "pack",
    "pos": [
-    1815,
-    478
+    1534,
+    538
    ],
    "sector": 7,
    "count": 4
@@ -2908,8 +2592,8 @@
   {
    "type": "treasure",
    "pos": [
-    1816,
-    474
+    1535,
+    534
    ],
    "sector": 7,
    "chest": "guarded"
@@ -2917,8 +2601,8 @@
   {
    "type": "pack",
    "pos": [
-    1565,
-    590
+    1646,
+    402
    ],
    "sector": 7,
    "count": 3
@@ -2926,8 +2610,8 @@
   {
    "type": "pack",
    "pos": [
-    1773,
-    555
+    1692,
+    573
    ],
    "sector": 7,
    "count": 3
@@ -2935,8 +2619,8 @@
   {
    "type": "pack",
    "pos": [
-    1703,
-    356
+    1626,
+    566
    ],
    "sector": 7,
    "count": 3
@@ -2944,8 +2628,8 @@
   {
    "type": "pack",
    "pos": [
-    1608,
-    370
+    1754,
+    510
    ],
    "sector": 7,
    "count": 3
@@ -2953,8 +2637,8 @@
   {
    "type": "treasure",
    "pos": [
-    1768,
-    406
+    1711,
+    612
    ],
    "sector": 7,
    "chest": "wood"
@@ -2962,62 +2646,44 @@
   {
    "type": "treasure",
    "pos": [
-    1765,
-    446
-   ],
-   "sector": 7,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1687,
-    399
-   ],
-   "sector": 7,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1571,
-    390
-   ],
-   "sector": 7,
-   "chest": "iron"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1574,
-    392
-   ],
-   "sector": 7,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1780,
-    604
-   ],
-   "sector": 8,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1781,
+    1588,
     600
    ],
-   "sector": 8,
-   "chest": "guarded"
+   "sector": 7,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1801,
+    448
+   ],
+   "sector": 7,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1681,
+    605
+   ],
+   "sector": 7,
+   "chest": "iron"
   },
   {
    "type": "pack",
    "pos": [
-    1797,
-    773
+    1684,
+    607
+   ],
+   "sector": 7,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1758,
+    781
    ],
    "sector": 8,
    "count": 4
@@ -3025,8 +2691,26 @@
   {
    "type": "treasure",
    "pos": [
-    1798,
-    769
+    1759,
+    777
+   ],
+   "sector": 8,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1802,
+    770
+   ],
+   "sector": 8,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1803,
+    766
    ],
    "sector": 8,
    "chest": "guarded"
@@ -3035,7 +2719,7 @@
    "type": "pack",
    "pos": [
     1908,
-    717
+    709
    ],
    "sector": 8,
    "count": 4
@@ -3044,7 +2728,7 @@
    "type": "treasure",
    "pos": [
     1909,
-    713
+    705
    ],
    "sector": 8,
    "chest": "guarded"
@@ -3052,8 +2736,8 @@
   {
    "type": "pack",
    "pos": [
-    1827,
-    609
+    1819,
+    610
    ],
    "sector": 8,
    "count": 3
@@ -3061,8 +2745,8 @@
   {
    "type": "pack",
    "pos": [
-    1710,
-    726
+    1686,
+    651
    ],
    "sector": 8,
    "count": 3
@@ -3070,44 +2754,26 @@
   {
    "type": "pack",
    "pos": [
-    1835,
-    653
-   ],
-   "sector": 8,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1702,
-    768
-   ],
-   "sector": 8,
-   "count": 3
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1752,
-    763
-   ],
-   "sector": 8,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1903,
+    1729,
     674
    ],
    "sector": 8,
-   "chest": "wood"
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1923,
+    742
+   ],
+   "sector": 8,
+   "count": 3
   },
   {
    "type": "treasure",
    "pos": [
-    1744,
-    727
+    1930,
+    672
    ],
    "sector": 8,
    "chest": "wood"
@@ -3115,8 +2781,26 @@
   {
    "type": "treasure",
    "pos": [
-    1682,
-    682
+    1905,
+    634
+   ],
+   "sector": 8,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1789,
+    619
+   ],
+   "sector": 8,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1758,
+    736
    ],
    "sector": 8,
    "chest": "iron"
@@ -3124,8 +2808,8 @@
   {
    "type": "pack",
    "pos": [
-    1685,
-    684
+    1761,
+    738
    ],
    "sector": 8,
    "count": 3
@@ -3133,8 +2817,8 @@
   {
    "type": "pack",
    "pos": [
-    1964,
-    851
+    1944,
+    779
    ],
    "sector": 9,
    "count": 4
@@ -3142,8 +2826,8 @@
   {
    "type": "treasure",
    "pos": [
-    1965,
-    847
+    1945,
+    775
    ],
    "sector": 9,
    "chest": "guarded"
@@ -3151,8 +2835,8 @@
   {
    "type": "pack",
    "pos": [
-    1942,
-    790
+    1718,
+    964
    ],
    "sector": 9,
    "count": 4
@@ -3160,56 +2844,29 @@
   {
    "type": "treasure",
    "pos": [
-    1943,
-    786
-   ],
-   "sector": 9,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1735,
-    997
-   ],
-   "sector": 9,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1736,
-    993
-   ],
-   "sector": 9,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1755,
+    1719,
     960
    ],
    "sector": 9,
-   "count": 3
+   "chest": "guarded"
   },
   {
    "type": "pack",
    "pos": [
-    1710,
-    873
+    1750,
+    977
    ],
    "sector": 9,
-   "count": 3
+   "count": 4
   },
   {
-   "type": "pack",
+   "type": "treasure",
    "pos": [
-    1769,
-    1007
+    1751,
+    973
    ],
    "sector": 9,
-   "count": 3
+   "chest": "guarded"
   },
   {
    "type": "pack",
@@ -3221,316 +2878,271 @@
    "count": 3
   },
   {
-   "type": "treasure",
+   "type": "pack",
    "pos": [
-    1871,
-    840
+    1755,
+    1022
    ],
    "sector": 9,
-   "chest": "wood"
+   "count": 3
   },
   {
-   "type": "treasure",
+   "type": "pack",
    "pos": [
     1837,
     839
    ],
    "sector": 9,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1776,
+    931
+   ],
+   "sector": 9,
+   "count": 3
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1897,
+    811
+   ],
+   "sector": 9,
    "chest": "wood"
   },
   {
    "type": "treasure",
    "pos": [
-    1805,
-    996
+    1790,
+    809
    ],
    "sector": 9,
-   "chest": "gold"
+   "chest": "wood"
   },
   {
    "type": "treasure",
-   "pos": [
-    1751,
-    816
-   ],
-   "sector": 9,
-   "chest": "iron"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1754,
-    818
-   ],
-   "sector": 9,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1674,
-    1323
-   ],
-   "sector": 10,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1675,
-    1319
-   ],
-   "sector": 10,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1708,
-    1034
-   ],
-   "sector": 10,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1709,
-    1030
-   ],
-   "sector": 10,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1665,
-    1246
-   ],
-   "sector": 10,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1666,
-    1242
-   ],
-   "sector": 10,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1872,
-    1436
-   ],
-   "sector": 10,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1651,
-    1382
-   ],
-   "sector": 10,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1768,
-    1085
-   ],
-   "sector": 10,
-   "count": 3
-  },
-  {
-   "type": "pack",
    "pos": [
     1935,
-    1408
+    1023
    ],
-   "sector": 10,
-   "count": 3
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1647,
-    1032
-   ],
-   "sector": 10,
+   "sector": 9,
    "chest": "wood"
   },
   {
    "type": "treasure",
    "pos": [
-    1675,
-    1083
+    1716,
+    855
    ],
-   "sector": 10,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1937,
-    1453
-   ],
-   "sector": 10,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1772,
-    1039
-   ],
-   "sector": 10,
+   "sector": 9,
    "chest": "iron"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1775,
-    1041
-   ],
-   "sector": 10,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1545,
-    1450
-   ],
-   "sector": 11,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1546,
-    1446
-   ],
-   "sector": 11,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1450,
-    1526
-   ],
-   "sector": 11,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1451,
-    1522
-   ],
-   "sector": 11,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1590,
-    1400
-   ],
-   "sector": 11,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1591,
-    1396
-   ],
-   "sector": 11,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1478,
-    1567
-   ],
-   "sector": 11,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1559,
-    1629
-   ],
-   "sector": 11,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1525,
-    1399
-   ],
-   "sector": 11,
-   "count": 3
   },
   {
    "type": "pack",
    "pos": [
     1719,
-    1545
+    857
    ],
-   "sector": 11,
+   "sector": 9,
    "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1621,
+    1277
+   ],
+   "sector": 10,
+   "count": 4
   },
   {
    "type": "treasure",
    "pos": [
-    1478,
+    1622,
+    1273
+   ],
+   "sector": 10,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1718,
+    1047
+   ],
+   "sector": 10,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1719,
+    1043
+   ],
+   "sector": 10,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1883,
+    1096
+   ],
+   "sector": 10,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1884,
+    1092
+   ],
+   "sector": 10,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1754,
+    1481
+   ],
+   "sector": 10,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1918,
     1454
    ],
-   "sector": 11,
+   "sector": 10,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1849,
+    1439
+   ],
+   "sector": 10,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1968,
+    1194
+   ],
+   "sector": 10,
+   "count": 3
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1600,
+    1065
+   ],
+   "sector": 10,
    "chest": "wood"
   },
   {
    "type": "treasure",
    "pos": [
-    1524,
-    1571
+    1707,
+    1006
    ],
-   "sector": 11,
+   "sector": 10,
    "chest": "gold"
   },
   {
    "type": "treasure",
    "pos": [
-    1515,
-    1493
+    1871,
+    1480
    ],
-   "sector": 11,
+   "sector": 10,
    "chest": "wood"
   },
   {
    "type": "treasure",
    "pos": [
-    1758,
-    1507
+    1647,
+    1309
    ],
-   "sector": 11,
+   "sector": 10,
    "chest": "iron"
   },
   {
    "type": "pack",
    "pos": [
-    1761,
-    1509
+    1650,
+    1311
+   ],
+   "sector": 10,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1481,
+    1605
+   ],
+   "sector": 11,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1482,
+    1601
+   ],
+   "sector": 11,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1464,
+    1445
+   ],
+   "sector": 11,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1465,
+    1441
+   ],
+   "sector": 11,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1498,
+    1449
+   ],
+   "sector": 11,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1499,
+    1445
+   ],
+   "sector": 11,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1506,
+    1521
    ],
    "sector": 11,
    "count": 3
@@ -3538,8 +3150,80 @@
   {
    "type": "pack",
    "pos": [
-    1318,
-    1766
+    1691,
+    1679
+   ],
+   "sector": 11,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1535,
+    1388
+   ],
+   "sector": 11,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1530,
+    1486
+   ],
+   "sector": 11,
+   "count": 3
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1709,
+    1608
+   ],
+   "sector": 11,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1596,
+    1469
+   ],
+   "sector": 11,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1568,
+    1401
+   ],
+   "sector": 11,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1746,
+    1615
+   ],
+   "sector": 11,
+   "chest": "iron"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1749,
+    1617
+   ],
+   "sector": 11,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1215,
+    1652
    ],
    "sector": 12,
    "count": 4
@@ -3547,8 +3231,8 @@
   {
    "type": "treasure",
    "pos": [
-    1319,
-    1762
+    1216,
+    1648
    ],
    "sector": 12,
    "chest": "guarded"
@@ -3556,98 +3240,80 @@
   {
    "type": "pack",
    "pos": [
-    1237,
-    1784
+    1282,
+    1776
    ],
    "sector": 12,
    "count": 4
   },
   {
    "type": "treasure",
+   "pos": [
+    1283,
+    1772
+   ],
+   "sector": 12,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1489,
+    1662
+   ],
+   "sector": 12,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1490,
+    1658
+   ],
+   "sector": 12,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1274,
+    1687
+   ],
+   "sector": 12,
+   "count": 3
+  },
+  {
+   "type": "pack",
    "pos": [
     1238,
-    1780
+    1560
    ],
    "sector": 12,
-   "chest": "guarded"
+   "count": 3
   },
   {
    "type": "pack",
    "pos": [
-    1500,
-    1729
+    1399,
+    1552
    ],
    "sector": 12,
-   "count": 4
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1420,
+    1595
+   ],
+   "sector": 12,
+   "count": 3
   },
   {
    "type": "treasure",
-   "pos": [
-    1501,
-    1725
-   ],
-   "sector": 12,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1475,
-    1692
-   ],
-   "sector": 12,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1273,
-    1774
-   ],
-   "sector": 12,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1242,
-    1609
-   ],
-   "sector": 12,
-   "count": 3
-  },
-  {
-   "type": "pack",
    "pos": [
     1341,
-    1612
-   ],
-   "sector": 12,
-   "count": 3
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1273,
-    1684
-   ],
-   "sector": 12,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1220,
-    1577
-   ],
-   "sector": 12,
-   "chest": "gold"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1442,
-    1802
+    1586
    ],
    "sector": 12,
    "chest": "wood"
@@ -3655,8 +3321,26 @@
   {
    "type": "treasure",
    "pos": [
-    1477,
-    1763
+    1446,
+    1782
+   ],
+   "sector": 12,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1342,
+    1554
+   ],
+   "sector": 12,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1386,
+    1793
    ],
    "sector": 12,
    "chest": "iron"
@@ -3664,8 +3348,8 @@
   {
    "type": "pack",
    "pos": [
-    1480,
-    1765
+    1389,
+    1795
    ],
    "sector": 12,
    "count": 3
@@ -3673,8 +3357,8 @@
   {
    "type": "pack",
    "pos": [
-    1120,
-    1614
+    1137,
+    1642
    ],
    "sector": 13,
    "count": 4
@@ -3682,8 +3366,8 @@
   {
    "type": "treasure",
    "pos": [
-    1121,
-    1610
+    1138,
+    1638
    ],
    "sector": 13,
    "chest": "guarded"
@@ -3691,8 +3375,8 @@
   {
    "type": "pack",
    "pos": [
-    937,
-    1707
+    969,
+    1704
    ],
    "sector": 13,
    "count": 4
@@ -3700,8 +3384,8 @@
   {
    "type": "treasure",
    "pos": [
-    938,
-    1703
+    970,
+    1700
    ],
    "sector": 13,
    "chest": "guarded"
@@ -3709,8 +3393,8 @@
   {
    "type": "pack",
    "pos": [
-    1063,
-    1600
+    1174,
+    1616
    ],
    "sector": 13,
    "count": 4
@@ -3718,29 +3402,11 @@
   {
    "type": "treasure",
    "pos": [
-    1064,
-    1596
+    1175,
+    1612
    ],
    "sector": 13,
    "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    927,
-    1654
-   ],
-   "sector": 13,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1169,
-    1609
-   ],
-   "sector": 13,
-   "count": 3
   },
   {
    "type": "pack",
@@ -3761,22 +3427,22 @@
    "count": 3
   },
   {
-   "type": "treasure",
+   "type": "pack",
    "pos": [
     1029,
     1614
    ],
    "sector": 13,
-   "chest": "wood"
+   "count": 3
   },
   {
-   "type": "treasure",
+   "type": "pack",
    "pos": [
-    983,
-    1675
+    1008,
+    1655
    ],
    "sector": 13,
-   "chest": "wood"
+   "count": 3
   },
   {
    "type": "treasure",
@@ -3790,8 +3456,26 @@
   {
    "type": "treasure",
    "pos": [
-    1188,
-    1809
+    1134,
+    1671
+   ],
+   "sector": 13,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    1106,
+    1616
+   ],
+   "sector": 13,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    934,
+    1696
    ],
    "sector": 13,
    "chest": "iron"
@@ -3799,8 +3483,8 @@
   {
    "type": "pack",
    "pos": [
-    1191,
-    1811
+    937,
+    1698
    ],
    "sector": 13,
    "count": 3
@@ -3808,8 +3492,44 @@
   {
    "type": "pack",
    "pos": [
+    736,
+    1784
+   ],
+   "sector": 14,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    737,
+    1780
+   ],
+   "sector": 14,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
+    706,
+    1612
+   ],
+   "sector": 14,
+   "count": 4
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    707,
+    1608
+   ],
+   "sector": 14,
+   "chest": "guarded"
+  },
+  {
+   "type": "pack",
+   "pos": [
     887,
-    1594
+    1718
    ],
    "sector": 14,
    "count": 4
@@ -3818,7 +3538,7 @@
    "type": "treasure",
    "pos": [
     888,
-    1590
+    1714
    ],
    "sector": 14,
    "chest": "guarded"
@@ -3826,44 +3546,8 @@
   {
    "type": "pack",
    "pos": [
-    747,
-    1780
-   ],
-   "sector": 14,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    748,
-    1776
-   ],
-   "sector": 14,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    769,
-    1591
-   ],
-   "sector": 14,
-   "count": 4
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    770,
-    1587
-   ],
-   "sector": 14,
-   "chest": "guarded"
-  },
-  {
-   "type": "pack",
-   "pos": [
-    691,
-    1598
+    914,
+    1592
    ],
    "sector": 14,
    "count": 3
@@ -3871,8 +3555,8 @@
   {
    "type": "pack",
    "pos": [
-    757,
-    1559
+    660,
+    1593
    ],
    "sector": 14,
    "count": 3
@@ -3880,8 +3564,8 @@
   {
    "type": "pack",
    "pos": [
-    658,
-    1807
+    826,
+    1796
    ],
    "sector": 14,
    "count": 3
@@ -3889,8 +3573,8 @@
   {
    "type": "pack",
    "pos": [
-    678,
-    1706
+    739,
+    1554
    ],
    "sector": 14,
    "count": 3
@@ -3898,17 +3582,8 @@
   {
    "type": "treasure",
    "pos": [
-    674,
-    1757
-   ],
-   "sector": 14,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    848,
-    1582
+    856,
+    1644
    ],
    "sector": 14,
    "chest": "gold"
@@ -3916,8 +3591,8 @@
   {
    "type": "treasure",
    "pos": [
-    902,
-    1693
+    638,
+    1802
    ],
    "sector": 14,
    "chest": "wood"
@@ -3925,8 +3600,17 @@
   {
    "type": "treasure",
    "pos": [
-    659,
-    1588
+    749,
+    1607
+   ],
+   "sector": 14,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    780,
+    1589
    ],
    "sector": 14,
    "chest": "iron"
@@ -3934,8 +3618,8 @@
   {
    "type": "pack",
    "pos": [
-    662,
-    1590
+    783,
+    1591
    ],
    "sector": 14,
    "count": 3
@@ -3943,8 +3627,8 @@
   {
    "type": "pack",
    "pos": [
-    607,
-    1433
+    655,
+    1477
    ],
    "sector": 15,
    "count": 4
@@ -3952,8 +3636,8 @@
   {
    "type": "treasure",
    "pos": [
-    608,
-    1429
+    656,
+    1473
    ],
    "sector": 15,
    "chest": "guarded"
@@ -3961,8 +3645,8 @@
   {
    "type": "pack",
    "pos": [
-    628,
-    1668
+    418,
+    1633
    ],
    "sector": 15,
    "count": 4
@@ -3970,8 +3654,8 @@
   {
    "type": "treasure",
    "pos": [
-    629,
-    1664
+    419,
+    1629
    ],
    "sector": 15,
    "chest": "guarded"
@@ -3979,8 +3663,8 @@
   {
    "type": "pack",
    "pos": [
-    617,
-    1575
+    596,
+    1611
    ],
    "sector": 15,
    "count": 4
@@ -3988,8 +3672,8 @@
   {
    "type": "treasure",
    "pos": [
-    618,
-    1571
+    597,
+    1607
    ],
    "sector": 15,
    "chest": "guarded"
@@ -3997,8 +3681,8 @@
   {
    "type": "pack",
    "pos": [
-    577,
-    1657
+    378,
+    1628
    ],
    "sector": 15,
    "count": 3
@@ -4006,8 +3690,8 @@
   {
    "type": "pack",
    "pos": [
-    592,
-    1526
+    421,
+    1542
    ],
    "sector": 15,
    "count": 3
@@ -4015,35 +3699,35 @@
   {
    "type": "pack",
    "pos": [
-    540,
-    1459
-   ],
-   "sector": 15,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    513,
-    1700
-   ],
-   "sector": 15,
-   "count": 3
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    589,
+    465,
     1707
    ],
    "sector": 15,
-   "chest": "wood"
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    612,
+    1569
+   ],
+   "sector": 15,
+   "count": 3
   },
   {
    "type": "treasure",
    "pos": [
-    376,
-    1551
+    408,
+    1673
+   ],
+   "sector": 15,
+   "chest": "gold"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    413,
+    1706
    ],
    "sector": 15,
    "chest": "wood"
@@ -4051,8 +3735,8 @@
   {
    "type": "treasure",
    "pos": [
-    392,
-    1640
+    378,
+    1532
    ],
    "sector": 15,
    "chest": "wood"
@@ -4060,8 +3744,8 @@
   {
    "type": "treasure",
    "pos": [
-    364,
-    1679
+    483,
+    1672
    ],
    "sector": 15,
    "chest": "iron"
@@ -4069,8 +3753,8 @@
   {
    "type": "pack",
    "pos": [
-    367,
-    1681
+    486,
+    1674
    ],
    "sector": 15,
    "count": 3
@@ -4078,8 +3762,8 @@
   {
    "type": "pack",
    "pos": [
-    1039,
-    930
+    1128,
+    1044
    ],
    "sector": 16,
    "count": 4
@@ -4087,8 +3771,8 @@
   {
    "type": "treasure",
    "pos": [
-    1040,
-    926
+    1129,
+    1040
    ],
    "sector": 16,
    "chest": "guarded"
@@ -4096,8 +3780,8 @@
   {
    "type": "pack",
    "pos": [
-    1062,
-    1047
+    1009,
+    1082
    ],
    "sector": 16,
    "count": 4
@@ -4105,8 +3789,8 @@
   {
    "type": "treasure",
    "pos": [
-    1063,
-    1043
+    1010,
+    1078
    ],
    "sector": 16,
    "chest": "guarded"
@@ -4114,8 +3798,8 @@
   {
    "type": "pack",
    "pos": [
-    1153,
-    978
+    1058,
+    917
    ],
    "sector": 16,
    "count": 4
@@ -4123,8 +3807,8 @@
   {
    "type": "treasure",
    "pos": [
-    1154,
-    974
+    1059,
+    913
    ],
    "sector": 16,
    "chest": "guarded"
@@ -4132,26 +3816,8 @@
   {
    "type": "pack",
    "pos": [
-    990,
-    998
-   ],
-   "sector": 16,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    1137,
-    1061
-   ],
-   "sector": 16,
-   "count": 3
-  },
-  {
-   "type": "pack",
-   "pos": [
-    953,
-    1077
+    1000,
+    912
    ],
    "sector": 16,
    "count": 3
@@ -4160,7 +3826,25 @@
    "type": "pack",
    "pos": [
     1084,
-    987
+    1003
+   ],
+   "sector": 16,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1096,
+    1083
+   ],
+   "sector": 16,
+   "count": 3
+  },
+  {
+   "type": "pack",
+   "pos": [
+    1046,
+    1079
    ],
    "sector": 16,
    "count": 3
@@ -4168,8 +3852,8 @@
   {
    "type": "treasure",
    "pos": [
-    927,
-    977
+    948,
+    909
    ],
    "sector": 16,
    "chest": "wood"
@@ -4177,8 +3861,17 @@
   {
    "type": "treasure",
    "pos": [
-    1119,
-    895
+    945,
+    1005
+   ],
+   "sector": 16,
+   "chest": "wood"
+  },
+  {
+   "type": "treasure",
+   "pos": [
+    952,
+    1044
    ],
    "sector": 16,
    "chest": "gold"
@@ -4186,17 +3879,8 @@
   {
    "type": "treasure",
    "pos": [
-    1036,
-    1107
-   ],
-   "sector": 16,
-   "chest": "wood"
-  },
-  {
-   "type": "treasure",
-   "pos": [
-    1089,
-    898
+    978,
+    961
    ],
    "sector": 16,
    "chest": "iron"
@@ -4204,8 +3888,8 @@
   {
    "type": "pack",
    "pos": [
-    1092,
-    900
+    981,
+    963
    ],
    "sector": 16,
    "count": 3
@@ -4213,44 +3897,17 @@
   {
    "type": "quest",
    "pos": [
-    224,
-    1294
+    166,
+    1431
    ],
    "sector": 0,
-   "quest": "field_01_1_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    213,
-    1375
-   ],
-   "sector": 0,
-   "quest": "field_01_3_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    229,
-    1458
-   ],
-   "sector": 0,
-   "quest": "field_01_4_3"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    282,
-    1266
-   ],
-   "sector": 0,
-   "quest": "field_01_2_2"
+   "quest": "field_01_8_2"
   },
   {
    "type": "quest",
    "pos": [
     407,
-    1284
+    1300
    ],
    "sector": 0,
    "quest": "field_01_4_1"
@@ -4258,8 +3915,8 @@
   {
    "type": "quest",
    "pos": [
-    191,
-    1468
+    174,
+    1275
    ],
    "sector": 0,
    "quest": "field_01_4_2"
@@ -4267,8 +3924,53 @@
   {
    "type": "quest",
    "pos": [
-    339,
-    1040
+    228,
+    1454
+   ],
+   "sector": 0,
+   "quest": "field_01_6_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    366,
+    1283
+   ],
+   "sector": 0,
+   "quest": "field_01_3_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    418,
+    1332
+   ],
+   "sector": 0,
+   "quest": "field_01_2_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    337,
+    1161
+   ],
+   "sector": 1,
+   "quest": "field_02_8_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    303,
+    1186
+   ],
+   "sector": 1,
+   "quest": "field_02_4_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    175,
+    1001
    ],
    "sector": 1,
    "quest": "field_02_6_2"
@@ -4276,44 +3978,17 @@
   {
    "type": "quest",
    "pos": [
-    190,
-    1034
+    244,
+    1177
    ],
    "sector": 1,
-   "quest": "field_02_4_2"
+   "quest": "field_02_4_3"
   },
   {
    "type": "quest",
    "pos": [
-    305,
-    1164
-   ],
-   "sector": 1,
-   "quest": "field_02_1_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    262,
-    1030
-   ],
-   "sector": 1,
-   "quest": "field_02_2_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    203,
-    1007
-   ],
-   "sector": 1,
-   "quest": "field_02_6_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    234,
-    1168
+    239,
+    975
    ],
    "sector": 1,
    "quest": "field_02_8_1"
@@ -4321,8 +3996,17 @@
   {
    "type": "quest",
    "pos": [
-    302,
-    947
+    313,
+    1049
+   ],
+   "sector": 1,
+   "quest": "field_02_2_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    326,
+    803
    ],
    "sector": 2,
    "quest": "field_03_1_1"
@@ -4334,13 +4018,22 @@
     760
    ],
    "sector": 2,
-   "quest": "field_03_6_1"
+   "quest": "field_03_4_2"
   },
   {
    "type": "quest",
    "pos": [
-    350,
-    843
+    298,
+    937
+   ],
+   "sector": 2,
+   "quest": "field_03_8_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    315,
+    839
    ],
    "sector": 2,
    "quest": "field_03_4_3"
@@ -4348,20 +4041,11 @@
   {
    "type": "quest",
    "pos": [
-    140,
-    775
+    197,
+    955
    ],
    "sector": 2,
-   "quest": "field_03_4_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    315,
-    903
-   ],
-   "sector": 2,
-   "quest": "field_03_5_2"
+   "quest": "field_03_trial"
   },
   {
    "type": "quest",
@@ -4411,8 +4095,8 @@
   {
    "type": "quest",
    "pos": [
-    406,
-    332
+    562,
+    580
    ],
    "sector": 3,
    "quest": "field_04_5_2"
@@ -4420,8 +4104,8 @@
   {
    "type": "quest",
    "pos": [
-    541,
-    466
+    284,
+    697
    ],
    "sector": 3,
    "quest": "field_04_3_2"
@@ -4429,44 +4113,8 @@
   {
    "type": "quest",
    "pos": [
-    781,
-    265
-   ],
-   "sector": 4,
-   "quest": "field_05_6_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    704,
-    411
-   ],
-   "sector": 4,
-   "quest": "field_05_8_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    787,
-    413
-   ],
-   "sector": 4,
-   "quest": "field_05_4_3"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    827,
-    364
-   ],
-   "sector": 4,
-   "quest": "field_05_2_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    617,
-    419
+    720,
+    227
    ],
    "sector": 4,
    "quest": "field_05_3_2"
@@ -4474,17 +4122,53 @@
   {
    "type": "quest",
    "pos": [
-    610,
-    254
+    601,
+    373
    ],
    "sector": 4,
-   "quest": "field_05_6_2"
+   "quest": "field_05_1_1"
   },
   {
    "type": "quest",
    "pos": [
-    865,
-    228
+    790,
+    268
+   ],
+   "sector": 4,
+   "quest": "field_05_8_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    547,
+    263
+   ],
+   "sector": 4,
+   "quest": "field_05_4_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    571,
+    349
+   ],
+   "sector": 4,
+   "quest": "field_05_4_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    664,
+    201
+   ],
+   "sector": 4,
+   "quest": "field_05_2_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    880,
+    324
    ],
    "sector": 5,
    "quest": "field_06_3_2"
@@ -4492,17 +4176,17 @@
   {
    "type": "quest",
    "pos": [
-    1099,
-    327
+    966,
+    135
    ],
    "sector": 5,
-   "quest": "field_06_8_2"
+   "quest": "field_06_6_2"
   },
   {
    "type": "quest",
    "pos": [
-    963,
-    132
+    862,
+    352
    ],
    "sector": 5,
    "quest": "field_06_6_1"
@@ -4510,8 +4194,26 @@
   {
    "type": "quest",
    "pos": [
-    1038,
-    150
+    1091,
+    296
+   ],
+   "sector": 5,
+   "quest": "field_06_8_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1032,
+    323
+   ],
+   "sector": 5,
+   "quest": "field_06_4_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1091,
+    333
    ],
    "sector": 5,
    "quest": "field_06_4_3"
@@ -4519,71 +4221,8 @@
   {
    "type": "quest",
    "pos": [
-    926,
-    171
-   ],
-   "sector": 5,
-   "quest": "field_06_1_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    898,
-    176
-   ],
-   "sector": 5,
-   "quest": "field_06_2_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1471,
-    473
-   ],
-   "sector": 6,
-   "quest": "field_07_8_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1175,
-    379
-   ],
-   "sector": 6,
-   "quest": "field_07_4_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1481,
-    136
-   ],
-   "sector": 6,
-   "quest": "field_07_4_3"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1507,
-    410
-   ],
-   "sector": 6,
-   "quest": "field_07_8_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1515,
-    270
-   ],
-   "sector": 6,
-   "quest": "field_07_6_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1251,
-    466
+    1402,
+    494
    ],
    "sector": 6,
    "quest": "field_07_6_2"
@@ -4591,35 +4230,71 @@
   {
    "type": "quest",
    "pos": [
-    1660,
-    592
+    1277,
+    503
    ],
-   "sector": 7,
-   "quest": "field_08_3_2"
+   "sector": 6,
+   "quest": "field_07_3_2"
   },
   {
    "type": "quest",
    "pos": [
-    1540,
-    511
+    1446,
+    454
    ],
-   "sector": 7,
-   "quest": "field_08_2_2"
+   "sector": 6,
+   "quest": "field_07_8_1"
   },
   {
    "type": "quest",
    "pos": [
-    1588,
-    619
+    1556,
+    219
    ],
-   "sector": 7,
-   "quest": "field_08_5_2"
+   "sector": 6,
+   "quest": "field_07_2_2"
   },
   {
    "type": "quest",
    "pos": [
-    1727,
-    390
+    1210,
+    479
+   ],
+   "sector": 6,
+   "quest": "field_07_4_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1243,
+    459
+   ],
+   "sector": 6,
+   "quest": "field_07_4_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1666,
+    576
+   ],
+   "sector": 7,
+   "quest": "field_08_6_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1774,
+    562
+   ],
+   "sector": 7,
+   "quest": "field_08_4_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1765,
+    392
    ],
    "sector": 7,
    "quest": "field_08_4_3"
@@ -4627,8 +4302,8 @@
   {
    "type": "quest",
    "pos": [
-    1772,
-    520
+    1727,
+    374
    ],
    "sector": 7,
    "quest": "field_08_8_2"
@@ -4636,26 +4311,44 @@
   {
    "type": "quest",
    "pos": [
-    1808,
-    510
+    1591,
+    387
    ],
    "sector": 7,
-   "quest": "field_08_4_1"
+   "quest": "field_08_8_1"
   },
   {
    "type": "quest",
    "pos": [
-    1795,
-    658
+    1764,
+    473
+   ],
+   "sector": 7,
+   "quest": "field_08_6_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1815,
+    646
    ],
    "sector": 8,
-   "quest": "field_09_4_2"
+   "quest": "field_09_8_1"
   },
   {
    "type": "quest",
    "pos": [
-    1805,
-    730
+    1758,
+    682
+   ],
+   "sector": 8,
+   "quest": "field_09_2_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1726,
+    747
    ],
    "sector": 8,
    "quest": "field_09_1_1"
@@ -4663,17 +4356,17 @@
   {
    "type": "quest",
    "pos": [
-    1722,
-    688
+    1723,
+    705
    ],
    "sector": 8,
-   "quest": "field_09_4_1"
+   "quest": "field_09_4_3"
   },
   {
    "type": "quest",
    "pos": [
-    1760,
-    678
+    1786,
+    648
    ],
    "sector": 8,
    "quest": "field_09_5_2"
@@ -4681,65 +4374,56 @@
   {
    "type": "quest",
    "pos": [
-    1773,
-    735
+    1795,
+    736
    ],
    "sector": 8,
-   "quest": "field_09_6_1"
+   "quest": "field_09_3_2"
   },
   {
    "type": "quest",
    "pos": [
-    1771,
-    645
-   ],
-   "sector": 8,
-   "quest": "field_09_8_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1933,
-    998
+    1779,
+    1000
    ],
    "sector": 9,
-   "quest": "field_10_8_2"
+   "quest": "field_10_4_1"
   },
   {
    "type": "quest",
    "pos": [
-    1970,
-    808
+    1789,
+    896
    ],
    "sector": 9,
-   "quest": "field_10_4_2"
+   "quest": "field_10_4_3"
   },
   {
    "type": "quest",
    "pos": [
-    1806,
-    811
+    1910,
+    1015
+   ],
+   "sector": 9,
+   "quest": "field_10_5_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1875,
+    842
+   ],
+   "sector": 9,
+   "quest": "field_10_3_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1792,
+    857
    ],
    "sector": 9,
    "quest": "field_10_1_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1856,
-    801
-   ],
-   "sector": 9,
-   "quest": "field_10_6_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1865,
-    1013
-   ],
-   "sector": 9,
-   "quest": "field_10_2_2"
   },
   {
    "type": "quest",
@@ -4748,13 +4432,13 @@
     818
    ],
    "sector": 9,
-   "quest": "field_10_6_1"
+   "quest": "field_10_8_2"
   },
   {
    "type": "quest",
    "pos": [
-    1905,
-    1434
+    1657,
+    1067
    ],
    "sector": 10,
    "quest": "field_11_4_3"
@@ -4762,8 +4446,8 @@
   {
    "type": "quest",
    "pos": [
-    1897,
-    1100
+    1934,
+    1128
    ],
    "sector": 10,
    "quest": "field_11_5_2"
@@ -4771,8 +4455,8 @@
   {
    "type": "quest",
    "pos": [
-    1628,
-    1290
+    1729,
+    1431
    ],
    "sector": 10,
    "quest": "field_11_1_1"
@@ -4780,8 +4464,8 @@
   {
    "type": "quest",
    "pos": [
-    1671,
-    1059
+    1666,
+    1112
    ],
    "sector": 10,
    "quest": "field_11_3_2"
@@ -4789,8 +4473,8 @@
   {
    "type": "quest",
    "pos": [
-    1634,
-    1121
+    1626,
+    1247
    ],
    "sector": 10,
    "quest": "field_11_4_2"
@@ -4798,8 +4482,8 @@
   {
    "type": "quest",
    "pos": [
-    1682,
-    1219
+    1701,
+    1424
    ],
    "sector": 10,
    "quest": "field_11_8_2"
@@ -4807,44 +4491,8 @@
   {
    "type": "quest",
    "pos": [
-    1727,
-    1603
-   ],
-   "sector": 11,
-   "quest": "field_12_6_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1476,
-    1530
-   ],
-   "sector": 11,
-   "quest": "field_12_1_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1527,
-    1535
-   ],
-   "sector": 11,
-   "quest": "field_12_2_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1598,
-    1475
-   ],
-   "sector": 11,
-   "quest": "field_12_4_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1475,
-    1488
+    1599,
+    1665
    ],
    "sector": 11,
    "quest": "field_12_6_1"
@@ -4852,8 +4500,35 @@
   {
    "type": "quest",
    "pos": [
-    1589,
-    1443
+    1727,
+    1497
+   ],
+   "sector": 11,
+   "quest": "field_12_5_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1593,
+    1621
+   ],
+   "sector": 11,
+   "quest": "field_12_8_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1477,
+    1574
+   ],
+   "sector": 11,
+   "quest": "field_12_1_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1555,
+    1633
    ],
    "sector": 11,
    "quest": "field_12_3_2"
@@ -4861,17 +4536,17 @@
   {
    "type": "quest",
    "pos": [
-    1258,
-    1643
+    1702,
+    1542
    ],
-   "sector": 12,
-   "quest": "field_13_8_1"
+   "sector": 11,
+   "quest": "field_12_2_2"
   },
   {
    "type": "quest",
    "pos": [
-    1283,
-    1608
+    1247,
+    1737
    ],
    "sector": 12,
    "quest": "field_13_4_3"
@@ -4879,35 +4554,26 @@
   {
    "type": "quest",
    "pos": [
-    1351,
-    1562
+    1460,
+    1696
    ],
    "sector": 12,
-   "quest": "field_13_4_2"
+   "quest": "field_13_1_1"
   },
   {
    "type": "quest",
    "pos": [
-    1290,
-    1800
+    1481,
+    1723
    ],
    "sector": 12,
-   "quest": "field_13_5_2"
+   "quest": "field_13_3_2"
   },
   {
    "type": "quest",
    "pos": [
-    1447,
-    1771
-   ],
-   "sector": 12,
-   "quest": "field_13_6_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    1217,
-    1706
+    1255,
+    1616
    ],
    "sector": 12,
    "quest": "field_13_8_2"
@@ -4915,26 +4581,44 @@
   {
    "type": "quest",
    "pos": [
-    1173,
-    1633
+    1362,
+    1766
    ],
-   "sector": 13,
-   "quest": "field_14_2_2"
+   "sector": 12,
+   "quest": "field_13_2_2"
   },
   {
    "type": "quest",
    "pos": [
-    991,
-    1633
+    1466,
+    1757
    ],
-   "sector": 13,
-   "quest": "field_14_8_2"
+   "sector": 12,
+   "quest": "field_13_6_2"
   },
   {
    "type": "quest",
    "pos": [
-    939,
-    1789
+    1162,
+    1650
+   ],
+   "sector": 13,
+   "quest": "field_14_8_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1180,
+    1784
+   ],
+   "sector": 13,
+   "quest": "field_14_4_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    964,
+    1626
    ],
    "sector": 13,
    "quest": "field_14_3_2"
@@ -4942,17 +4626,8 @@
   {
    "type": "quest",
    "pos": [
-    1146,
-    1654
-   ],
-   "sector": 13,
-   "quest": "field_14_4_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    970,
-    1753
+    977,
+    1768
    ],
    "sector": 13,
    "quest": "field_14_5_2"
@@ -4960,53 +4635,35 @@
   {
    "type": "quest",
    "pos": [
-    1104,
-    1664
+    1050,
+    1643
    ],
    "sector": 13,
-   "quest": "field_14_6_2"
+   "quest": "field_14_1_1"
   },
   {
    "type": "quest",
    "pos": [
-    644,
-    1783
+    988,
+    1628
+   ],
+   "sector": 13,
+   "quest": "field_14_6_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    733,
+    1632
    ],
    "sector": 14,
-   "quest": "field_15_8_2"
+   "quest": "field_15_1_1"
   },
   {
    "type": "quest",
    "pos": [
-    685,
-    1671
-   ],
-   "sector": 14,
-   "quest": "field_15_2_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    799,
-    1795
-   ],
-   "sector": 14,
-   "quest": "field_15_4_3"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    882,
-    1625
-   ],
-   "sector": 14,
-   "quest": "field_15_8_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    837,
-    1625
+    894,
+    1746
    ],
    "sector": 14,
    "quest": "field_15_4_2"
@@ -5014,44 +4671,53 @@
   {
    "type": "quest",
    "pos": [
-    646,
-    1722
+    851,
+    1579
    ],
    "sector": 14,
-   "quest": "field_15_4_1"
+   "quest": "field_15_5_2"
   },
   {
    "type": "quest",
    "pos": [
-    418,
-    1520
+    759,
+    1808
+   ],
+   "sector": 14,
+   "quest": "field_15_2_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    842,
+    1617
+   ],
+   "sector": 14,
+   "quest": "field_15_8_1"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    802,
+    1622
+   ],
+   "sector": 14,
+   "quest": "field_15_3_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    521,
+    1693
    ],
    "sector": 15,
-   "quest": "field_16_3_2"
+   "quest": "field_16_8_1"
   },
   {
    "type": "quest",
    "pos": [
-    595,
-    1601
-   ],
-   "sector": 15,
-   "quest": "field_16_4_1"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    419,
-    1588
-   ],
-   "sector": 15,
-   "quest": "field_16_5_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    462,
-    1501
+    377,
+    1582
    ],
    "sector": 15,
    "quest": "field_16_6_2"
@@ -5059,17 +4725,8 @@
   {
    "type": "quest",
    "pos": [
-    574,
-    1461
-   ],
-   "sector": 15,
-   "quest": "field_16_8_2"
-  },
-  {
-   "type": "quest",
-   "pos": [
-    545,
-    1659
+    480,
+    1479
    ],
    "sector": 15,
    "quest": "field_16_4_3"
@@ -5077,26 +4734,35 @@
   {
    "type": "quest",
    "pos": [
-    1035,
-    1040
+    517,
+    1500
    ],
-   "sector": 16,
-   "quest": "field_17_1_1"
+   "sector": 15,
+   "quest": "field_16_4_1"
   },
   {
    "type": "quest",
    "pos": [
-    1005,
-    925
+    572,
+    1486
    ],
-   "sector": 16,
-   "quest": "field_17_4_2"
+   "sector": 15,
+   "quest": "field_16_3_2"
   },
   {
    "type": "quest",
    "pos": [
-    1104,
-    1069
+    416,
+    1499
+   ],
+   "sector": 15,
+   "quest": "field_16_2_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1090,
+    968
    ],
    "sector": 16,
    "quest": "field_17_8_1"
@@ -5104,17 +4770,26 @@
   {
    "type": "quest",
    "pos": [
-    1073,
-    1078
+    1083,
+    931
    ],
    "sector": 16,
-   "quest": "field_17_6_2"
+   "quest": "field_17_4_3"
   },
   {
    "type": "quest",
    "pos": [
-    993,
-    1060
+    1019,
+    947
+   ],
+   "sector": 16,
+   "quest": "field_17_4_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    976,
+    992
    ],
    "sector": 16,
    "quest": "field_17_2_2"
@@ -5122,61 +4797,70 @@
   {
    "type": "quest",
    "pos": [
-    988,
-    969
+    974,
+    935
    ],
    "sector": 16,
    "quest": "field_17_5_2"
+  },
+  {
+   "type": "quest",
+   "pos": [
+    1025,
+    1040
+   ],
+   "sector": 16,
+   "quest": "field_17_3_2"
   }
  ],
  "hamlets": [
   [
-   889,
-   1781
+   627,
+   1441
   ],
   [
-   742,
-   1324
+   762,
+   1304
   ],
   [
-   262,
-   957
+   878,
+   1778
   ],
   [
-   1189,
-   1739
+   289,
+   1003
   ],
   [
-   606,
-   1467
+   820,
+   278
+  ],
+  [
+   1190,
+   1743
+  ],
+  [
+   1532,
+   374
+  ],
+  [
+   957,
+   1097
+  ],
+  [
+   1812,
+   1033
+  ],
+  [
+   1526,
+   1620
   ],
   [
    1743,
-   634
+   631
   ],
   [
-   837,
-   279
-  ],
-  [
-   1713,
-   1455
-  ],
-  [
-   1808,
-   1038
-  ],
-  [
-   909,
-   1145
-  ],
-  [
-   1491,
-   1625
-  ],
-  [
-   271,
-   1237
+   630,
+   1641
   ]
  ],
  "roads": [

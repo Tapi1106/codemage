@@ -34,7 +34,6 @@ var sector_origin := Vector3.ZERO
 var terrain: WorldTerrain
 var _switching_sector := false
 var _arrived_by_road := false
-const RoadGuard = preload("res://scripts/world/road_guard.gd")
 const LocalMap = preload("res://scripts/ui/local_map.gd")
 const QuestNavigation = preload("res://scripts/ui/quest_navigation.gd")
 const RegionMap = preload("res://scripts/ui/region_map.gd")
@@ -301,7 +300,6 @@ func _ready() -> void:
 		p.trial_portal = p.target_scene.get_file().begins_with("boss_")
 		root3d.add_child(p)
 	if world_mode:
-		_place_road_guards()
 		_place_wild_places()
 	if world.waystone != Vector3.INF:
 		var stone := TravelObelisk.new()
@@ -1341,22 +1339,6 @@ func _switch_sector(index: int) -> void:
 	var local := player.global_position + sector_origin - WorldTerrain.origin_of(target)
 	GameState.pending_camera_yaw = camera.yaw_degrees
 	GameState.change_region(str(target.scene), local, true, false, {"hp": player.hp, "mana": player.mana})
-
-
-## Stráže na vstupech do regionu (D-227): dovnitř pustí po Strážci předchozího regionu, z vesnice ven po první zkoušce.
-func _place_road_guards() -> void:
-	for entry: Dictionary in WorldTerrain.meta.get("guards", []):
-		if int(entry.sector) != sector_index:
-			continue
-		var guard := RoadGuard.new()
-		guard.requires = str(entry.requires)
-		guard.region = int(entry.region)
-		guard.mode = str(entry.get("mode", "enter"))
-		guard.outward = -1.0 if str(entry.get("side", "west")) == "west" else 1.0
-		guard.destination = RegionTravel.label_for(scene_path)
-		var at := Vector3(float(entry.pos[0]) + 0.5, 0.0, float(entry.pos[1]) + 0.5) - sector_origin
-		guard.position = Vector3(at.x, world.height_at(at.x, at.z), at.z)
-		root3d.add_child(guard)
 
 
 ## Příroda kolem regionu (D-227): smečky a tábory nepřátel, poklady a vesničané v osadách.

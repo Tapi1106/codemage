@@ -2,7 +2,6 @@ extends GutTest
 ## D-223: celá hra v jedné mapě (data/maps/world.txt). Regiony jsou vložené beze změny, mezi nimi vede silnice
 ## s hlídkou; region, ve kterém hráč stojí, dodává hře postavy a úkoly, terén se kreslí po blocích.
 
-const RoadGuard = preload("res://scripts/world/road_guard.gd")
 const RegionTravel = preload("res://scripts/world/region_travel.gd")
 
 
@@ -56,23 +55,27 @@ func test_regions_keep_all_their_content_in_an_irregular_outline() -> void:
 		assert_eq(moved, [], name + ": obsah regionu zůstal")
 
 
-func test_guards_hold_every_entrance_with_the_old_gate_conditions() -> void:
+func test_world_is_open_without_guards() -> void:
+	# D-229: hráč chodí, kam chce; do regionu vede silnice, ale dá se vejít i lesem a loukou (obrys hlídá
+	# tools/maps/world.py – aspoň čtvrtina hranice regionu je průchozí)
 	WorldTerrain.load_data()
-	var guards: Array = WorldTerrain.meta.guards
-	var list := WorldTerrain.sectors()
-	for i in list.size():
-		var here := guards.filter(func(g): return int(g.sector) == i)
-		var exits := 0
-		for row in FileAccess.get_file_as_string("res://data/maps/%s.txt" % list[i].name).split("\n"):
-			for ch in ["\uE190", "\uE191", "\uE192"]:
-				exits += row.count(ch)
-		assert_eq(here.size(), exits, "%s: stráž u každého vstupu" % list[i].name)
-		for g: Dictionary in here:
-			assert_eq(WorldTerrain.tile_at(int(g.pos[0]), int(g.pos[1])), "=", "stráž stojí v průchodu")
-	var forest := guards.filter(func(g): return int(g.sector) == 1)
-	assert_eq(forest[0].requires, "quest_done:r1_boss", "do Lesa po první zkoušce")
-	var village := guards.filter(func(g): return int(g.sector) == 0)
-	assert_eq(village[0].mode, "leave", "z vesnice ven po první zkoušce")
+	assert_eq(WorldTerrain.meta.guards.size(), 0)
+	var village := WorldTerrain.sector_named("village")
+	var cx := int(village.origin[0]) + int(village.size[0]) / 2
+	var cz := int(village.origin[1]) + int(village.size[1]) / 2
+	var open_rays := 0
+	for i in 24:
+		var dir := Vector2.from_angle(TAU * i / 24.0)
+		var blocked_run := 0
+		var longest := 0
+		for step in range(0, 140):
+			var p := Vector2(cx, cz) + dir * step
+			var ch := WorldTerrain.tile_at(int(p.x), int(p.y))
+			blocked_run = blocked_run + 1 if GridWorld.BLOCKING.has(ch) else 0
+			longest = maxi(longest, blocked_run)
+		if longest < 4:
+			open_rays += 1
+	assert_gt(open_rays, 3, "z vesnice se dá vyjít více směry")
 
 
 func test_sector_lookup_has_hysteresis_at_the_border() -> void:
@@ -110,8 +113,6 @@ func test_world_scene_runs_a_region_with_streamed_terrain_and_guards() -> void:
 	assert_eq(GameState.region_scene, "res://scenes/main/forest.tscn", "uložené truhly a pečeti mají dál klíč regionu")
 	assert_true(game.world.data_only)
 	assert_gt(game.terrain.chunks.size(), 9, "bloky terénu kolem hráče")
-	var guards: Array = game.root3d.get_children().filter(func(n): return n.get_script() == RoadGuard)
-	assert_eq(guards.size(), 2, "stráž u obou vstupů do Lesa")
 	assert_eq(game.world.view().position, Vector2i(-110, -110), "mapa a navigace i v okolní přírodě")
 	assert_gt(game.enemies.size(), 0)
 	for p in game.root3d.get_children().filter(func(n): return n is Portal):
@@ -131,17 +132,3 @@ func test_some_field_quests_move_into_the_wild_only_in_the_world() -> void:
 	assert_eq(Quests.defs[id].site, sites[id])
 	Quests.use_world_sites(false)
 	assert_eq(Quests.defs[id].site, region_site, "scény regionů mají původní místa")
-
-
-func test_locked_guard_blocks_and_opens_after_the_guardian() -> void:
-	Quests.states.erase("r1_boss")
-	var guard := RoadGuard.new()
-	guard.requires = "quest_done:r1_boss"
-	add_child_autofree(guard)
-	assert_false(guard.is_open())
-	assert_not_null(guard._body, "zavřená stráž má zábranu")
-	Quests.states["r1_boss"] = "done"
-	await wait_seconds(0.6)
-	assert_true(guard.is_open())
-	assert_false(is_instance_valid(guard._body) and guard._body.is_inside_tree(), "zábrana zmizí")
-	Quests.states.erase("r1_boss")

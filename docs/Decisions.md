@@ -1385,3 +1385,9 @@ Rozhodnuto bez Daniela – ke kontrole:
 `world.py` vytváří každému regionu obrys uvnitř jeho obdélníku: zaoblený tvar s vlnitým okrajem. Ten se rozšíří o vše důležité (vše kromě trávy, lesa, kamení, dlažby, cest a polí), o místa a zadavatele polních úkolů, obelisk a cesty k východům. Odtržené části se k hlavnímu tvaru připojí pásem. Za obrysem je krajina světa a podél obrysu pás stromů, kromě průchodů se strážemi. Regiony zabírají 78–89 % svého obdélníku (Jádro a Síň Rady jsou síně se zdmi a zůstávají celé). Data regionu ve světě se berou z `world.txt` (výřez + cestovní značky z mapy regionu) a výšky ze světa, takže mapa a navigace odpovídají obrysu.
 
 Rozhodnuto bez Daniela – ke kontrole: pěšiny vedoucí k okraji mapy regionu teď končí u stromového pásu na obrysu. Uvnitř regionu se nic nepřesunulo.
+
+## D-229 – Otevřený svět bez stráží (podle zadání Daniela)
+
+Stráže jsou zrušené (`road_guard.gd` odstraněn). Hráč chodí, kam chce, a postup vedou úkoly, navigace a podmínky portálů do arén. Hranice regionu už není pás stromů: v pásu 8 polí kolem obrysu se příroda regionu a krajina světa náhodně prolínají a směrem ven řídnou. Pěšiny regionu pokračují až 14 polí za obrys. Generátor ověří, že aspoň čtvrtina hranice každého regionu je průchozí (kromě síní Jádra a Rady).
+
+Rozhodnuto bez Daniela – ke kontrole: do pozdějších regionů a jejich okolí se dá dojít hned. Silnější nepřátelé tam nejsou nijak zamčení, a pokud by to vadilo, zvážit varování nebo úrovně oblastí.
