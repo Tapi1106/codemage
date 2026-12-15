@@ -124,7 +124,8 @@ func test_low_regional_relief_keeps_roads_level_and_matches_collision() -> void:
 	var grid: GridWorld = city.world
 	var ridge := Vector3.ZERO
 	var road := Vector3.INF
-	for z in grid.map_size.y:
+	# Původní krajina severně od nového hradního svahu.
+	for z in mini(80, grid.map_size.y):
 		for x in grid.map_size.x:
 			if not grid.is_walkable(Vector2i(x, z)):
 				continue
@@ -142,6 +143,14 @@ func test_low_regional_relief_keeps_roads_level_and_matches_collision() -> void:
 	assert_false(hit.is_empty())
 	if not hit.is_empty():
 		assert_almost_eq(hit.position.y, ridge.y, 0.01)
+	var castle_gate := grid.grounded(Vector3(64.5, 0, 117.5))
+	assert_gt(castle_gate.y, 8.0)
+	ray.from = castle_gate + Vector3.UP * 0.25
+	ray.to = castle_gate + Vector3.DOWN * 0.25
+	hit = grid.get_world_3d().direct_space_state.intersect_ray(ray)
+	assert_false(hit.is_empty(), "Pod hradní branou je průchozí terén s kolizí")
+	if not hit.is_empty():
+		assert_almost_eq(hit.position.y, castle_gate.y, 0.01)
 
 
 func test_mountain_relief_keeps_ground_and_bridge_collision() -> void:

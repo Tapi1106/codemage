@@ -620,3 +620,4 @@
 - Windows ověřeno 484 z 485 herních testů, jeden přeskočen kvůli nedostupnému sanitizéru. Na Linuxu prošlo všech 56 cílených testů. Nativní testy cpplite na Windows prošly. Obě nativní knihovny beze změny odpovídají vydání v0.1.30.
 - SHA-256 všech pěti nahraných souborů souhlasí. Aktualizace z v0.1.30 přes živý seznam verzí, start hry a zachování testovací uložené pozice jsou ověřené na Windows i Linuxu.
 - 2026-12-15 (D-219 a D-220): Rozšířena tři královská města, doplněny pěší přechody a atlas. Starší souřadnice úkolů zůstávají platné.
+- Ověřeno všech 16 pěších propojení na Windows a přechod Vesnice–Les na Linuxu. Dva původní testy očekávaly seznam regionů bez atlasu a město bez hradního kopce. Po aktualizaci těchto předpokladů prošly samostatné sady ovládání a pohybu 26/26 a 14/14.
