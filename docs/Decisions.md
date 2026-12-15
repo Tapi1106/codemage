@@ -1379,3 +1379,9 @@ Rozhodnuto bez Daniela – ke kontrole:
 - Nepřátelé v přírodě jsou ze stejných druhů jako v regionu, kterému území patří.
 - Zvolené úkoly v přírodě jsou typu průzkum, lov, skrýš a zkouška.
 - Mapa regionu ukazuje i okolní přírodu, podklad z barev dálky.
+
+## D-228 – Nepravidelné obrysy regionů (podle zadání Daniela)
+
+`world.py` vytváří každému regionu obrys uvnitř jeho obdélníku: zaoblený tvar s vlnitým okrajem. Ten se rozšíří o vše důležité (vše kromě trávy, lesa, kamení, dlažby, cest a polí), o místa a zadavatele polních úkolů, obelisk a cesty k východům. Odtržené části se k hlavnímu tvaru připojí pásem. Za obrysem je krajina světa a podél obrysu pás stromů, kromě průchodů se strážemi. Regiony zabírají 78–89 % svého obdélníku (Jádro a Síň Rady jsou síně se zdmi a zůstávají celé). Data regionu ve světě se berou z `world.txt` (výřez + cestovní značky z mapy regionu) a výšky ze světa, takže mapa a navigace odpovídají obrysu.
+
+Rozhodnuto bez Daniela – ke kontrole: pěšiny vedoucí k okraji mapy regionu teď končí u stromového pásu na obrysu. Uvnitř regionu se nic nepřesunulo.

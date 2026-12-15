@@ -9,19 +9,11 @@ func _initialize() -> void:
 	# [region, místní bod hráče, posun kamery od hráče, cíl pohledu od hráče]
 	WorldTerrain.load_data()
 	var shots := [
-		["village", Vector3(70, 0, 60), Vector3(-9, 9, 14), Vector3(0, 1, 0)],
-		["village", Vector3(160, 0, 62), Vector3(-14, 8, 10), Vector3(40, 2, -20)],
-		["city", Vector3(-40, 0, 59), Vector3(-10, 16, 10), Vector3(120, 0, 120)],
-		["citadel", Vector3(128, 0, 60), Vector3(0, 70, -50), Vector3(0, 10, 150)],
+		["village", Vector3(70, 0, 50), Vector3(-30, 75, 95), Vector3(0, 0, 0)],
+		["forest", Vector3(64, 0, 48), Vector3(40, 80, 100), Vector3(0, 0, 0)],
+		["abyss", Vector3(64, 0, 48), Vector3(-50, 70, 90), Vector3(0, 0, 0)],
+		["court", Vector3(64, 0, 48), Vector3(0, 90, 90), Vector3(0, 0, 0)],
 	]
-	# tábor, osada a úkol v přírodě
-	var seen := {}
-	for entry in WorldTerrain.meta.wild:
-		if entry.type in ["pack", "npc", "quest"] and not seen.has(entry.type):
-			seen[entry.type] = true
-			var s: Dictionary = WorldTerrain.sectors()[int(entry.sector)]
-			var local := Vector3(entry.pos[0] - s.origin[0], 0, entry.pos[1] - s.origin[1])
-			shots.append([s.name, local + Vector3(0, 0, 6), Vector3(-10, 10, 14), Vector3(0, 1, -6)])
 	var k := 0
 	for shot in shots:
 		gs.pending_world_sector = shot[0]

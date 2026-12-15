@@ -139,7 +139,10 @@ func _ready() -> void:
 		world.set_meta(&"world_origin", Vector2i(ox, oz))
 		world.set_meta(&"scene_path", scene_path)
 	Quests.use_world_sites(world_mode)
-	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
+	if world_mode:
+		world.load_world_crop(map_path, int(sector_origin.x), int(sector_origin.z))
+	else:
+		world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
 	root3d.add_child(world)
 	if world_mode:
 		terrain = WorldTerrain.kept if is_instance_valid(WorldTerrain.kept) else WorldTerrain.new()

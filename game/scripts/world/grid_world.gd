@@ -172,6 +172,24 @@ func load_file(path: String) -> void:
 	load_text(FileAccess.get_file_as_string(path))
 
 
+## D-228: region v jednom světě – obrys a krajina podle world.txt (nepravidelný tvar, příroda místo okrajů),
+## výšky ze světa; cestovní značky z mapy regionu zůstávají (navigace k dalšímu regionu).
+func load_world_crop(path: String, ox: int, oz: int) -> void:
+	_map_name = path.get_file().get_basename()
+	waystone_color = Color(WAYSTONE_COLORS.get(_map_name, "#6fd0f0"))
+	var region := FileAccess.get_file_as_string(path).replace("\r", "").strip_edges(false, true).split("\n")
+	var rows := PackedStringArray()
+	for z in region.size():
+		var row := ""
+		for x in region[z].length():
+			var ch := region[z][x]
+			row += ch if ch >= "\uE190" and ch <= "\uE192" else WorldTerrain.tile_at(ox + x, oz + z)
+		rows.append(row)
+	streamed_height = func(x: int, z: int): return WorldTerrain.vertex_height(ox + x, oz + z)
+	load_text("\n".join(rows))
+	streamed_height = Callable()
+
+
 func prepare_terrain(path: String) -> void:
 	_map_name = path.get_file().get_basename()
 	_read_rows(FileAccess.get_file_as_string(path))

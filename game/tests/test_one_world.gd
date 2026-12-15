@@ -38,18 +38,22 @@ func test_world_holds_every_region_apart_inside_open_land() -> void:
 	assert_gt(WorldTerrain.meta.wild.size(), 100, "tábory, poklady, osady a úkoly v přírodě")
 
 
-func test_regions_are_pasted_unchanged_inside() -> void:
+func test_regions_keep_all_their_content_in_an_irregular_outline() -> void:
+	# D-228: okraje regionů ustoupily přírodě (nepravidelný obrys); postavy, nepřátelé, truhly, stavby a cesty
+	# k východům zůstaly na stejných místech
 	WorldTerrain.load_data()
-	for name in ["village", "city", "court"]:
+	const NATURE := ".,*dTYAkrR_m=~|cspXLt \uE199\uE19A\uE1AA\uE1AB\uE1AC\uE1AD\uE1AE\uE1AF\uE190\uE191\uE192"
+	for name in ["village", "city", "court", "swamp"]:
 		var s := WorldTerrain.sector_named(name)
+		assert_lt(float(s.coverage), 0.97, name + ": region není obdélník")
 		var rows := FileAccess.get_file_as_string("res://data/maps/%s.txt" % name).strip_edges(false, true).split("\n")
-		var same := 0
-		var total := 0
-		for z in range(3, rows.size() - 3):
-			for x in range(3, rows[z].length() - 3):
-				total += 1
-				same += int(WorldTerrain.tile_at(int(s.origin[0]) + x, int(s.origin[1]) + z) == rows[z][x])
-		assert_gt(float(same) / total, 0.985, "%s: uvnitř regionu se mění jen cestovní značky" % name)
+		var moved := []
+		for z in rows.size():
+			for x in rows[z].length():
+				var ch := rows[z][x]
+				if not NATURE.contains(ch) and WorldTerrain.tile_at(int(s.origin[0]) + x, int(s.origin[1]) + z) != ch:
+					moved.append([ch, x, z])
+		assert_eq(moved, [], name + ": obsah regionu zůstal")
 
 
 func test_guards_hold_every_entrance_with_the_old_gate_conditions() -> void:

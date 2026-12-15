@@ -168,6 +168,73 @@ def layout(sectors):
     return W, H
 
 
+# ------------------------------------------------------------------ tvar regionu (D-228)
+
+GROUND_CHARS = set(".,*dmscp_=\ue199\ue19a")
+NATURE = set(".,*dTYAkrR_m=~|cspXLt\ue199\ue19a\ue1aa\ue1ab\ue1ac\ue1ad\ue1ae\ue1af ")
+
+
+def region_shape(s, field, travel, rnd):
+    """Nepravidelný obrys regionu uvnitř jeho obdélníku: zaoblený tvar s vlnitým okrajem a výběžky kolem
+    všeho důležitého (postavy, stavby, truhly, místa úkolů, cesty k východům). Příroda regionu za obrysem
+    ustoupí krajině světa, takže regiony nejsou čtverce."""
+    w, h = s["w"], s["h"]
+    zs, xs = np.mgrid[0:h, 0:w]
+    u = (xs + 0.5 - w / 2) / (w / 2 - 1.5)
+    v = (zs + 0.5 - h / 2) / (h / 2 - 1.5)
+    theta = np.arctan2(v, u)
+    p1, p2, p3 = (rnd.random() * 6.28 for _ in range(3))
+    radius = 0.93 + 0.07 * np.sin(3 * theta + p1) + 0.045 * np.sin(5 * theta + p2) + 0.03 * np.sin(9 * theta + p3)
+    expo = 2.7
+    shape = (np.abs(u) ** expo + np.abs(v) ** expo) ** (1 / expo) < radius
+    content = np.zeros((h, w), dtype=bool)
+    for z, row in enumerate(s["rows"]):
+        for x, ch in enumerate(row):
+            if ch not in NATURE:
+                content[z, x] = True
+    for q in field:
+        if q["map"] != s["name"]:
+            continue
+        for key in ("site", "contact"):
+            x, z = int(q[key][0]), int(q[key][1])
+            if 0 <= x < w and 0 <= z < h:
+                content[z, x] = True
+    stone = travel.get(s["name"], {}).get("stone")
+    if stone:
+        content[int(stone[1]), int(stone[0])] = True
+    for side in ("west", "east"):
+        if s[side]:
+            tx, tz = s[side]
+            xs_ = range(0, min(w, tx + 30)) if side == "west" else range(max(0, tx - 30), w)
+            for x in xs_:
+                content[max(0, tz - 1):tz + 2, x] = True
+    keep = ndimage.binary_dilation(content, iterations=4)
+    shape = shape | keep
+    shape = ndimage.binary_closing(np.pad(shape, 8), iterations=7)[8:-8, 8:-8]
+    shape = ndimage.binary_fill_holes(shape)
+    blur = ndimage.gaussian_filter(shape.astype(float), 2.2)
+    shape = (blur > 0.5) | keep
+    # ostrůvky (statek v rohu mapy, truhla u kraje) připoj k hlavnímu tvaru pásem podél spojnice
+    for _ in range(6):
+        lab, n = ndimage.label(shape)
+        if n <= 1:
+            break
+        sizes = ndimage.sum(shape, lab, range(1, n + 1))
+        main = 1 + int(np.argmax(sizes))
+        cz, cx = ndimage.center_of_mass(lab == main)
+        for k in range(1, n + 1):
+            if k == main:
+                continue
+            iz, ix = ndimage.center_of_mass(lab == k)
+            steps = int(max(abs(ix - cx), abs(iz - cz))) + 1
+            for t in range(steps + 1):
+                x = int(round(ix + (cx - ix) * t / steps))
+                z = int(round(iz + (cz - iz) * t / steps))
+                shape[max(0, z - 4):z + 5, max(0, x - 4):x + 5] = True
+        shape = ndimage.binary_fill_holes(shape)
+    return shape, content
+
+
 # ------------------------------------------------------------------ krajina
 
 def build():
@@ -176,9 +243,13 @@ def build():
     W, H = layout(sectors)
     print("svět", W, "x", H, f"({W * H / 1e6:.1f} km²)")
 
+    field = json.loads((ROOT / "game" / "data" / "field_quests.json").read_text(encoding="utf-8"))
+    travel = json.loads((MAPS / "travel.json").read_text(encoding="utf-8"))
     owner = np.full((H, W), -1, dtype=np.int16)
     for i, s in enumerate(sectors):
-        owner[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] = i
+        s["shape"], s["content"] = region_shape(s, field, travel, rnd)
+        view = owner[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]]
+        view[s["shape"]] = i
     inside = owner >= 0
     d_sector = dist_to(inside)
     # území regionu (podle vzdálenosti k jeho obdélníku) – komu patří tábory, poklady a úkoly v přírodě
@@ -262,7 +333,8 @@ def build():
     # --- regiony vložené beze změny (jen cestovní značky → silnice, proražené východy, uzavřená hranice)
     for s in sectors:
         block = np.array([list(r) for r in s["rows"]], dtype="<U1")
-        grid[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] = block
+        view = grid[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]]
+        view[s["shape"]] = block[s["shape"]]
     boss_portals, exits = [], []
     for i, s in enumerate(sectors):
         for z, row in enumerate(s["rows"]):
@@ -275,24 +347,32 @@ def build():
                     cfg = s["cfg"]["portals"][idx] if idx < len(s["cfg"]["portals"]) else {}
                     boss_portals.append({"pos": [gx, gz], "sector": i, "scene": cfg.get("scene", "")})
         exit_rows = set()
+        shape = s["shape"]
         for side in ("west", "east"):
             if not s[side]:
                 continue
             tx, tz = s[side]
-            for lx in (range(0, tx + 1) if side == "west" else range(tx, s["w"])):
+            outward = range(tx, -1, -1) if side == "west" else range(tx, s["w"])
+            last_inside = tx
+            for lx in outward:
                 for dz in (-1, 0, 1):
-                    grid[s["oz"] + tz + dz, s["ox"] + lx] = "="
+                    here = grid[s["oz"] + tz + dz, s["ox"] + lx]
+                    if here != "B" and (here in NATURE or here in "D#"):   # most, start i postavy zůstávají
+                        grid[s["oz"] + tz + dz, s["ox"] + lx] = "="
                     exit_rows.add((lx, tz + dz))
-            edge_x = s["ox"] if side == "west" else s["ox"] + s["w"] - 1
-            exits.append({"sector": i, "side": side, "edge": (edge_x, s["oz"] + tz),
+                if shape[tz, lx]:
+                    last_inside = lx
+            edge_x = s["ox"] + (0 if side == "west" else s["w"] - 1)
+            exits.append({"sector": i, "side": side, "edge": (s["ox"] + last_inside, s["oz"] + tz),
                           "out": (edge_x + (-10 if side == "west" else 10), s["oz"] + tz)})
-        for z in range(s["h"]):
-            for x in range(s["w"]):
-                if min(x, z, s["w"] - 1 - x, s["h"] - 1 - z) > 1 or (x, z) in exit_rows:
-                    continue
-                gx, gz = s["ox"] + x, s["oz"] + z
-                if grid[gz, gx] not in BLOCKING:
-                    grid[gz, gx] = "TY"[(gx + gz) % 2]
+        # hranice regionu (pás 2 pole podél obrysu): kromě průchodů neprůchozí, stráž hlídá jen silnici
+        rim_band = shape & ~ndimage.binary_erosion(np.pad(shape, 1), iterations=2)[1:-1, 1:-1]
+        for z, x in zip(*np.nonzero(rim_band)):
+            if (x, z) in exit_rows:
+                continue
+            gx, gz = s["ox"] + x, s["oz"] + z
+            if grid[gz, gx] not in BLOCKING and (grid[gz, gx] in GROUND_CHARS or grid[gz, gx] in NATURE):
+                grid[gz, gx] = "TY"[(gx + gz) % 2]
 
     # kolem regionů volný pruh louky (ne les až ke zdi)
     apron = (d_sector > 0) & (d_sector < 7) & (rim > RIM * 0.6)
@@ -368,7 +448,6 @@ def build():
                                  "chest": "gold" if rnd.random() < 0.25 else "wood"})
 
     # --- úkoly regionů v přírodě (část polních úkolů přesunutá do okolí; zadavatel zůstává v regionu)
-    field = json.loads((ROOT / "game" / "data" / "field_quests.json").read_text(encoding="utf-8"))
     field_sites = {}
     for i, s in enumerate(sectors):
         chosen = [q for q in field if q["map"] == s["name"] and q["action"] in WILD_QUEST_ACTIONS]
@@ -387,7 +466,11 @@ def build():
     has = np.zeros((H + 1, W + 1), dtype=bool)
     for s in sectors:
         region_h[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] = read_heights(s["name"], s["w"], s["h"])
-        has[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] = True
+        vert = np.zeros((s["h"] + 1, s["w"] + 1), dtype=bool)
+        for dz in (0, 1):
+            for dx in (0, 1):
+                vert[dz:dz + s["h"], dx:dx + s["w"]] |= s["shape"]
+        has[s["oz"]:s["oz"] + s["h"] + 1, s["ox"]:s["ox"] + s["w"] + 1] |= vert
     d_has, idx = ndimage.distance_transform_edt(~has, return_indices=True)
     nearest_region = region_h[idx[0], idx[1]]
     blend = smoothstep(2.0, 40.0, d_has)
@@ -434,13 +517,13 @@ def build():
         guards.append({"pos": list(e["edge"]), "sector": i, "side": e["side"], "requires": requires,
                        "mode": mode, "region": s["cfg"]["region"]})
     landmarks = [[int(x), int(z)] for z, x in zip(*np.nonzero(np.isin(grid, list(LANDMARKS))))]
-    travel = json.loads((MAPS / "travel.json").read_text(encoding="utf-8"))
     meta = {"size": [W, H], "territory": TERRITORY, "sectors": [], "boss_portals": boss_portals,
             "guards": guards, "landmarks": landmarks, "wild": wild, "hamlets": hamlets,
             "roads": [{"from": r["from"], "to": r["to"], "length": len(r["cells"]) // 3} for r in roads]}
     for s in sectors:
         stone = travel.get(s["name"], {}).get("stone")
         entry = {"name": s["name"], "origin": [s["ox"], s["oz"]], "size": [s["w"], s["h"]],
+                 "coverage": round(float(s["shape"].mean()), 3),
                  "stone": [s["ox"] + stone[0], s["oz"] + stone[1]] if stone else None}
         entry.update(s["cfg"])
         meta["sectors"].append(entry)
@@ -615,7 +698,7 @@ def verify(grid, owner, sectors, guards, field_sites, W, H):
     lab, _ = ndimage.label(walk)
     reach = lab == lab[start[1], start[0]]
     for s in sectors:
-        assert reach[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]].sum() > 200, f"nedosažitelný region {s['name']}"
+        assert (reach[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] & s["shape"]).sum() > 200, f"nedosažitelný region {s['name']}"
     lab_c, _ = ndimage.label(closed)
     village = lab_c == lab_c[start[1], start[0]]
     assert (village & (owner < 0)).sum() == 0, "z vesnice se dá odejít bez první zkoušky"
@@ -624,8 +707,9 @@ def verify(grid, owner, sectors, guards, field_sites, W, H):
     outside = lab_c == lab_c[seed[1], seed[0]]
     assert (outside & (owner < 0)).sum() > 0.25 * (owner < 0).sum(), "příroda není souvislá"
     for i, s in enumerate(sectors):
-        core = outside[s["oz"] + 3:s["oz"] + s["h"] - 3, s["ox"] + 3:s["ox"] + s["w"] - 3]
-        assert not core.any(), f"do regionu {s['name']} se dá vejít mimo stráž"
+        core = ndimage.binary_erosion(s["shape"], iterations=3)
+        assert not (outside[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] & core).any(), \
+            f"do regionu {s['name']} se dá vejít mimo stráž"
     by_name = {s["name"]: s for s in sectors}
     field = {q["id"]: q for q in json.loads((ROOT / "game" / "data" / "field_quests.json").read_text(encoding="utf-8"))}
     for qid, (lx, lz) in field_sites.items():
