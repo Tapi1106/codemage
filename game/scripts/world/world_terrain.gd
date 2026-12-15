@@ -364,12 +364,15 @@ func _build_tree_lod(key: Vector2i) -> void:
 	var offset := key * CHUNK
 	var xforms: Array[Transform3D] = []
 	var tints: Array[Color] = []
+	var tile_of := func(a: int, b: int) -> String: return tile_at(a, b)
 	for z in range(0, CHUNK, 2):
 		for x in range(0, CHUNK, 2):
 			var wx := offset.x + x
 			var wz := offset.y + z
 			var ch := tile_at(wx, wz)
 			if ch not in ["T", "Y", "A", ""]:
+				continue
+			if GridWorld.tree_crowds_road(tile_of, wx, wz):
 				continue
 			var seed_value := wx * 31 + wz * 17
 			var s := 0.75 + float(seed_value % 5) * 0.08

@@ -108,9 +108,13 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 					var origin := band[1].lerp(band[2], rnd.randf_range(0.05, 0.78))
 					transforms.append(Transform3D(Basis(Vector3.UP, rnd.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale), origin))
 					for k in ((5 if map != "mountains" else 3) if family == "rock" else (3 if family == "dark" else 2)):
-						var t := rnd.randf_range(0.15, 0.85)
-						var spot := prev[0].lerp(band[0], rnd.randf()).lerp(prev[1].lerp(band[1], rnd.randf()), t)
+						# D-253: bod přímo na jednom ze dvou trojúhelníků pásu (dřív bilineárně uprostřed čtyřúhelníku – nad zemí)
+						var tri: Array = [prev[0], band[1], band[0]] if rnd.randf() < 0.5 else [prev[0], prev[1], band[1]]
+						var u := rnd.randf_range(0.1, 0.9)
+						var v := rnd.randf_range(0.05, 0.9) * (1.0 - u)
+						var spot: Vector3 = tri[0] * (1.0 - u - v) + tri[1] * u + tri[2] * v
 						var prop_size := rnd.randf_range(0.65, 1.9) * (1.6 if family == "dark" else 1.0)
+						spot.y -= sink_into_slope(tri[0], tri[1], tri[2], 0.45 * prop_size)
 						near.append(Transform3D(Basis(Vector3.UP, rnd.randf_range(0.0, TAU)).scaled(Vector3.ONE * prop_size), spot))
 			prev = band
 	var land_mesh := MeshInstance3D.new()
@@ -142,6 +146,14 @@ static func add(parent: Node3D, size: Vector2i, map: String, fog: Color, world: 
 	root.add_child(underlay)
 	_scatter(root, model, transforms)
 	_scatter(root, NEAR_PROPS[family], near)
+
+
+## Keř / kámen na svahu: zapuštění o sklon × poloměr, aby dolní okraj na straně z kopce nevisel.
+static func sink_into_slope(a: Vector3, b: Vector3, c: Vector3, radius: float) -> float:
+	var n := (b - a).cross(c - a).normalized()
+	if absf(n.y) < 0.05:
+		return 0.0
+	return minf(Vector2(n.x, n.z).length() / absf(n.y), 2.0) * radius
 
 
 static func _scatter(root: Node3D, model: String, transforms: Array[Transform3D]) -> void:

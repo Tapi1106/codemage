@@ -344,3 +344,13 @@ func test_player_wades_across_water_slowly() -> void:
 	Input.action_release("move_up")
 	assert_true(waded, "hráč šel vodou")
 	assert_lt(p.position.z, 1.6, "a dostal se na druhý břeh")
+
+
+func test_trees_do_not_grow_beside_roads() -> void:
+	# D-252: strom těsně u cesty (i úhlopříčně) se nevysází – koruna by visela do cesty; o pole dál zůstává.
+	var world := GridWorld.new()
+	world.load_text("T.T..T\n.====.\nT....T\n.....T\n..@...")
+	add_child_autofree(world)
+	assert_eq(world.tree_count, 1, "zůstane jen strom (5,3) o pole dál od cesty")
+	assert_true(GridWorld.tree_crowds_road(world.cell_char, 0, 0), "úhlopříčný soused cesty")
+	assert_false(GridWorld.tree_crowds_road(world.cell_char, 5, 3))

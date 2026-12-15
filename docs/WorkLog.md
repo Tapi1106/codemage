@@ -1,12 +1,28 @@
 # WorkLog
 
+## 2026-12-15 · Sudy na svahu (D-254)
+
+- grid_world.gd `footprint_base` + `PROP_FOOTPRINT`: sudy, bedny, seno, dřevo, lavičky, vozíky, studny, stánky na nejnižším bodu půdorysu. Snímek sudu na svahu v Citadele. test_house_foundation 8/8, test_review_fixes 22/22, test_visual_polish 13/13.
+
+## 2026-12-15 · Ploty na svahu (D-253)
+
+- grid_world.gd `slope_basis`: plot, nízká zídka, živý plot a záhony zkosené podle svahu; snímky plotu a živého plotu s obilím na svahu v Citadele. Kameny a keře `settle_round` (omezené zkosení + zapuštění), snímky kamenů na svahu. Keře a kameny v okolí regionů na trojúhelníku terénu a zapuštěné (`sink_into_slope`). test_house_foundation 7/7, test_open_world 19/19. Test test_fence_follows_slope (test_house_foundation 5/5).
+
+## 2026-12-15 · Stromy u cest (D-252)
+
+- grid_world.gd `tree_crowds_road`, world_terrain.gd: strom na poli sousedícím s cestou se nevysází (≈ 2 500 stromů v otevřeném světě). Test test_trees_do_not_grow_beside_roads; test_review_fixes 22/22.
+
+## 2026-12-15 · Cesty v královstvích a mlýny (D-251)
+
+- kingdoms.py `limit_roads` (0,40 m/m jako D-249): cesty přes 30° ve všech královstvích 0; snímky venkovských cest u jezera Citadely. grid_world.gd: windmill/watermill/barn v HOUSE_KINDS (měření world.txt: visících domů i mlýnů 0, dřív 4 mlýny až 1,2 m). Přegenerovány mapy království i world.*. Test test_house_foundation rozšířen.
+
 ## 2026-12-15 · Domy na svahu (D-248)
 
 - Příčina „vidím dovnitř budov“: domy visely na svahu. `house_base()` v grid_world.gd, test test_house_foundation (3/3), skript snímků tools/house_view_shots.gd. Ověřeno snímky před/po (pomocník Claude Sonnet 5.5, Codex měl vyčerpaný limit).
 
 ## 2026-12-15 · Hrad na kopci (D-250)
 
-- kingdoms.py: nižší a širší hradní kopec Města Funkcí, `level_footings` pod hradbami, hradem a domy. Přegenerovány city/citadel/headers_city.heights (mapy beze změny, generátor deterministický). Měření: ulice Města Funkcí přes 30° 243 → 0, visících domů ve všech královstvích 0. Snímky brány a hradu před/po. test_world_movement: hranice výšky hradní brány 8 → 6 m. Testy: test_world_movement, test_m8_region7/8, test_open_world, test_one_world prošly.
+- kingdoms.py: Citadela má místo schodů tři plošiny s mírnými svahy (cesty přes 45° 664 → 80, jen venkov; snímky brány před/po). Nižší a širší hradní kopec Města Funkcí, `level_footings` pod hradbami, hradem a domy. Přegenerovány city/citadel/headers_city.heights (mapy beze změny, generátor deterministický). Měření: ulice Města Funkcí přes 30° 243 → 0, visících domů ve všech královstvích 0. Snímky brány a hradu před/po. test_world_movement: hranice výšky hradní brány 8 → 6 m. Testy: test_world_movement, test_m8_region7/8, test_open_world, test_one_world prošly.
 
 ## 2026-12-15 · Voda (D-247)
 

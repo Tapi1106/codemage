@@ -27,6 +27,8 @@ from collections import deque
 import numpy as np
 from scipy import ndimage
 
+SQRT2 = 2 ** 0.5
+
 from build_maps import Grid, OUT, _walkable
 
 W, H = 256, 304
@@ -480,10 +482,49 @@ class Kingdom:
         edge = np.minimum(np.where(xs <= CORE_W, CORE_W - xs, 999), np.where(zs <= CORE_H, CORE_H - zs, 999))
         inside_core = (xs <= CORE_W) & (zs <= CORE_H)
         out = np.where(inside_core, hills + shape * smoothstep(8.0, 0.0, edge), out)
+        out[vwater] = np.minimum(out[vwater], 0.0)
+        out = self.limit_roads(out)
         out = self.level_footings(out)
         out[vwater] = np.minimum(out[vwater], 0.0)
         self.h = out
         return out
+
+    ROAD_RISE = 0.40   ## D-251: max. převýšení po hraně pole cesty (m/m) = world.py ROAD_SLOPE; trojúhelník ≤ ≈ 29,5°
+    BANK_RISE = 0.8    ## svah zářezu/náspu vedle cesty (m/m)
+
+    def limit_roads(self, out):
+        """D-250: cesty a ulice nesmí být strmější než ROAD_RISE. Výšky cest se shora omezí (cesta se zařízne do
+        kopce, k vodě a mostům sjede plynule) a okolní terén na cestu navazuje svahem BANK_RISE."""
+        g = self.g
+        road = np.zeros((H + 1, W + 1), dtype=bool)
+        for z in range(H):
+            row = g.g[z]
+            for x in range(W):
+                if row[x] in "=cspPB" or ord(row[x]) in range(0xE190, 0xE197):
+                    road[z:z + 2, x:x + 2] = True
+        h = out.copy()
+        big = 1e9
+        for _ in range(800):
+            hr = np.where(road, h, big)
+            nb = np.full_like(h, big)
+            nb[1:, :] = np.minimum(nb[1:, :], hr[:-1, :] + self.ROAD_RISE)
+            nb[:-1, :] = np.minimum(nb[:-1, :], hr[1:, :] + self.ROAD_RISE)
+            nb[:, 1:] = np.minimum(nb[:, 1:], hr[:, :-1] + self.ROAD_RISE)
+            nb[:, :-1] = np.minimum(nb[:, :-1], hr[:, 1:] + self.ROAD_RISE)
+            # úhlopříčka a-d, podél které hra dělí pole na trojúhelníky (stejně jako world.py limit_road_slope)
+            nb[1:, 1:] = np.minimum(nb[1:, 1:], hr[:-1, :-1] + self.ROAD_RISE * SQRT2)
+            nb[:-1, :-1] = np.minimum(nb[:-1, :-1], hr[1:, 1:] + self.ROAD_RISE * SQRT2)
+            new = np.where(road, np.minimum(h, nb), h)
+            if np.allclose(new, h):
+                break
+            h = new
+        # terén vedle cesty: nanejvýš BANK_RISE na metr nad/pod nejbližší cestou (zářez i násep), do 6 m od cesty
+        dist, (iz, ix) = ndimage.distance_transform_edt(~road, return_indices=True)
+        near = h[iz, ix]
+        reach = dist <= 6.0
+        lo, hi = near - self.BANK_RISE * dist, near + self.BANK_RISE * dist
+        h = np.where(reach & ~road, np.clip(h, lo, hi), h)
+        return h
 
     def level_footings(self, out):
         """D-250: hradby, věže, brány a půdorys hradu stojí na rovném základu ve výšce nejvyššího rohu.
@@ -799,8 +840,10 @@ def build_citadel():
     zs, xs = np.mgrid[0:H + 1, 0:W + 1]
     mc = (150, 206)
     d = np.hypot((xs - mc[0]) * 0.95, (zs - mc[1]) * 1.12)
-    # terasy: podhradí (r<74) +3 m, střední terasa (r<44) +9 m, hradní skála (r<22) +19 m
-    land = 3.0 * (1 - smoothstep(70.0, 80.0, d)) + 6.0 * (1 - smoothstep(41.0, 47.0, d)) + 10.0 * (1 - smoothstep(20.0, 26.0, d))
+    # D-250: tři plošiny spojené mírnými svahy (max. ≈ 28°). Hradby stojí na rovné hraně plošiny (vnější d ≈ 75,
+    # střední ≈ 44, hradní ≈ 23), svah začíná až za nimi. Dřív byly terasy schody 6–10 m na 6 polích přímo pod
+    # hradbami (hradby visely, cesty přes brány se nedaly vyjít).
+    land = 4.0 * (1 - smoothstep(77.0, 90.0, d)) + 6.0 * (1 - smoothstep(46.0, 72.0, d)) + 6.0 * (1 - smoothstep(25.0, 42.0, d))
     land += 9.0 * smoothstep(0.5, 0.95, k.noise2) * smoothstep(84.0, 100.0, d)   # horské hřbety mimo město
     land += 14.0 * smoothstep(40.0, 0.0, np.minimum(W - xs, H - zs))             # pohoří na jihovýchodě
     # tři prstence hradeb

@@ -800,13 +800,23 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 
 ## D-248: domy nemají podlahu ani základy, takže na svahu visela spodní strana ve vzduchu a hráč (v první osobě)
 ## viděl zespodu do nitra. Dům stojí na nejnižším bodu svého půdorysu, vyšší terén se zarývá do stěn.
-const HOUSE_KINDS := ["house_thatch", "house_shingle", "tavern", "smithy", "town_house", "khouse"]
+const HOUSE_KINDS := ["house_thatch", "house_shingle", "tavern", "smithy", "town_house", "khouse", "windmill", "watermill", "barn"]
 const HOUSE_FOOTPRINT := 1.7   ## polovina půdorysu modelu (největší model má ~3,5 m)
 
 func house_base(center: Vector3) -> Vector3:
+	return footprint_base(center, HOUSE_FOOTPRINT)
+
+
+## D-254: svislé drobné předměty (sud, bedna, lavička, vozík, studna, stánek …) stojí na nejnižším bodu půdorysu,
+## jinak jim na svahu visí strana z kopce. Polovina půdorysu podle tools/art/models.py.
+const PROP_FOOTPRINT := {"barrel": 0.28, "crate": 0.36, "haystack": 0.55, "woodpile": 0.5, "bench": 0.5,
+	"cart": 0.8, "well": 0.6, "market_stall": 0.8}
+
+
+func footprint_base(center: Vector3, half: float) -> Vector3:
 	var low := center.y
-	for dx in [-HOUSE_FOOTPRINT, 0.0, HOUSE_FOOTPRINT]:
-		for dz in [-HOUSE_FOOTPRINT, 0.0, HOUSE_FOOTPRINT]:
+	for dx in [-half, 0.0, half]:
+		for dz in [-half, 0.0, half]:
 			low = minf(low, height_at(center.x + dx, center.z + dz))
 	return Vector3(center.x, low, center.z)
 
@@ -886,6 +896,8 @@ func _place(ch: String, x: int, z: int) -> void:
 	if _place_kingdom(ch, kind, x, z, center, seed_value):
 		return
 	if kind in BATCHED:
+		if kind in TREE_KINDS and tree_crowds_road(cell_char, x, z):
+			return
 		_batch(kind, x, z, seed_value)
 		if ch in BLOCKING:
 			var bsize: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
@@ -934,6 +946,10 @@ func _place(ch: String, x: int, z: int) -> void:
 	# zavřená brána v Citadele stála podél zdi)
 	if ch in ["E", "P", "\uE16B"]:
 		node.rotation_degrees.y = gate_rotation(x, z)
+	if kind in SLOPE_FOLLOWERS:
+		node.basis = slope_basis(node.position, node.basis)
+	if kind in PROP_FOOTPRINT:
+		node.position = footprint_base(node.position, PROP_FOOTPRINT[kind])
 	add_child(node)
 	_add_lights(kind, node)
 	if ch in BLOCKING:
@@ -1086,6 +1102,19 @@ func _add_box_collider(pos: Vector3, size: Vector3) -> void:
 
 const WALKWAY_TREE_STRETCH := 1.4
 const WALKWAY := ["=", "c", "s", "p"]
+const TREE_KINDS := ["tree", "autumn_tree", "conifer"]
+const ROADSIDE := ["=", "c", "s", "p", "P", "B"]
+
+
+## D-252: koruna stromu (poloměr ~1,2 m) z pole hned vedle cesty sahá do cesty a strom vypadá, že roste na ní.
+## Na polích sousedících s cestou, mostem či stezkou (i úhlopříčně) se strom nevysází – podrobný ani vzdálený kužel.
+static func tree_crowds_road(char_at: Callable, x: int, z: int) -> bool:
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var c: String = char_at.call(x + dx, z + dz)
+			if c in ROADSIDE or (c.length() == 1 and c.unicode_at(0) >= 0xE190 and c.unicode_at(0) < 0xE197):
+				return true
+	return false
 
 
 ## Leží pole do dvou polí od cesty, dlažby, náměstí nebo lávky?
@@ -1121,6 +1150,8 @@ func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 		scale.y *= WALKWAY_TREE_STRETCH
 	var basis := Basis(Vector3.UP, deg_to_rad(float(seed_value % 360))).scaled(scale)
 	var xf := Transform3D(basis, grounded(Vector3(x + 0.5, 0.0, z + 0.5) + offset))
+	if kind in ROUND_RADIUS:
+		xf = settle_round(xf, ROUND_RADIUS[kind] * sc)
 	var chunk := Vector2i(x / CHUNK, z / CHUNK)
 	if not _batches.has(model_name):
 		_batches[model_name] = {}
@@ -1260,6 +1291,8 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 				return _batch_simple(ch, kind, x, z, center, seed_value)
 			return false
 	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)).scaled(Vector3.ONE * scale), grounded(center))
+	if kind in SLOPE_FOLLOWERS:
+		xf.basis = slope_basis(xf.origin, xf.basis)
 	if kind in HOUSE_KINDS:
 		xf.origin = house_base(xf.origin)
 	if kind in ["sailboat"]:
@@ -1287,13 +1320,46 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 
 
 ## Původní drobné objekty (plot, sud…) v mapách se stylem kreslené dávkově, se stejným natočením a kolizí.
+## D-253: plot, nízká zídka, živý plot a záhon plodin jsou rovný pruh přes celé pole. Na svahu stály ve výšce středu, takže jeden konec
+## visel ve vzduchu a druhý byl zapuštěný. Zkosení (svislé sloupky zůstanou svislé) je skloní s terénem:
+## výška se mění s x a z přesně podle rozdílu terénu na okrajích pole.
+const SLOPE_FOLLOWERS := ["fence", "low_wall", "hedge", "crop_wheat", "crop_veg", "crop_vine"]
+## Kámen a keř: zkosení nejvýš ROUND_MAX_SHEAR (víc by z kamene udělalo placku), zbytek sklonu se dorovná
+## zapuštěním o sklon × poloměr – dolní okraj nikde nevisí. Poloměry podle tools/art/models.py.
+const ROUND_RADIUS := {"rock": 0.35, "rock_big": 0.75, "bush": 0.45}
+const ROUND_MAX_SHEAR := 0.5
+
+
+func slope_basis(center: Vector3, basis: Basis) -> Basis:
+	var sx := height_at(center.x + 0.5, center.z) - height_at(center.x - 0.5, center.z)
+	var sz := height_at(center.x, center.z + 0.5) - height_at(center.x, center.z - 0.5)
+	return Basis(Vector3(1, sx, 0), Vector3.UP, Vector3(0, sz, 1)) * basis
+
+
+func settle_round(xf: Transform3D, radius: float) -> Transform3D:
+	var c := xf.origin
+	var sx := height_at(c.x + 0.5, c.z) - height_at(c.x - 0.5, c.z)
+	var sz := height_at(c.x, c.z + 0.5) - height_at(c.x, c.z - 0.5)
+	var cx := clampf(sx, -ROUND_MAX_SHEAR, ROUND_MAX_SHEAR)
+	var cz := clampf(sz, -ROUND_MAX_SHEAR, ROUND_MAX_SHEAR)
+	xf.basis = Basis(Vector3(1, cx, 0), Vector3.UP, Vector3(0, cz, 1)) * xf.basis
+	xf.origin.y -= (absf(sx - cx) + absf(sz - cz)) * radius
+	return xf
+
+
 func _batch_simple(ch: String, kind: String, x: int, z: int, center: Vector3, seed_value: int) -> bool:
 	var yaw := 0.0
 	if kind == "fence" and (cell_char(x, z - 1) == "|" or cell_char(x, z + 1) == "|"):
 		yaw = 90.0
 	elif kind in ["haystack", "barrel"]:
 		yaw = float(seed_value % 360)
-	batch_model(kind, Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), grounded(center)))
+	var basis := Basis(Vector3.UP, deg_to_rad(yaw))
+	if kind in SLOPE_FOLLOWERS:
+		basis = slope_basis(center, basis)
+	var origin := grounded(center)
+	if kind in PROP_FOOTPRINT:
+		origin = footprint_base(origin, PROP_FOOTPRINT[kind])
+	batch_model(kind, Transform3D(basis, origin))
 	if ch in BLOCKING:
 		if kind == "crate" or kind == "barrel":
 			var width := 0.7 if kind == "crate" else 0.52

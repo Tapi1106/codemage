@@ -1,12 +1,28 @@
 # CurrentState
 
+## Sudy na svahu (D-254)
+
+Sudy, bedny, lavičky, vozíky, studny a stánky stojí na svahu na zemi.
+
+## Ploty na svahu (D-253)
+
+Ploty, živé ploty, zídky, záhony, kameny a keře se na svahu sklánějí s terénem a nevisí ve vzduchu.
+
+## Stromy u cest (D-252)
+
+Podél cest, mostů a stezek je volný pruh jednoho pole bez stromů, koruny do cest nezasahují.
+
+## Cesty v královstvích (D-251)
+
+Cesty v Citadele, Městě Funkcí a Hlavičkovém městě nemají úsek strmější než 30°. Mlýny a stodoly stojí na zemi jako domy.
+
 ## Domy na svahu (D-248)
 
 Domy stojí na nejnižším bodu půdorysu, pod nimi není mezera a v první osobě nejde vidět dovnitř.
 
 ## Hrad na kopci (D-250)
 
-Hrad Města Funkcí stojí na plošině s mírnou cestou od řeky. Hradby, věže a domy ve všech třech královstvích stojí na rovném základu. Otevřený svět (world.heights) převezme změnu po přegenerování world.py.
+Hrad Města Funkcí stojí na plošině s mírnou cestou od řeky. Hradby, věže a domy ve všech třech královstvích stojí na rovném základu. Otevřený svět je přegenerovaný.
 
 ## Voda (D-247)
 
