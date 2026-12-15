@@ -1432,3 +1432,7 @@ Rozhodnuto bez Daniela – ke kontrole: kvalita videa 6 místo 8 kvůli velikost
 ## D-234 – Minimapa ve světě se kreslí jen do svého rámečku (podle hlášení Daniela)
 
 Po startu „znám základy“ (hra rovnou v otevřeném světě) zabírala minimapa pravou třetinu obrazovky. Ve světě je podkladem celá mapa světa přiblížená na okolí hráče a minimapa se neořezávala (`clip_contents` jen u velké mapy), takže přiblížený podklad přetékal přes HUD i 3D pohled. Ořez celé minimapy nešel, protože jméno kraje, hlavní cíl a šipka jsou její děti a leží pod ní. Minimapa proto kreslí do vnitřního ořezaného plátna (`MapView`, interní dítě pod popisky). Popisek kraje s pokrokem („· úkoly 0/9“) má šířku jako řádek cíle a při přetečení se zkrátí. Odkaz „Statistiky“ a přepínač pohledu jsou v jedné řadě, pevná pozice přepínače překrývala konec slova.
+
+## D-235 – Ruce v první osobě se nepřekrývají s logem a lištou kouzel (podle zadání Daniela)
+
+Ruce se kreslí pod HUDem: lišta kouzel přeřízla rukáv a hůl a log zpráv při sesílání zakrýval levou ruku. Ruka s holí se teď drží vlevo od lišty kouzel (podle skutečné polohy slotů), ale nepřekročí střed obrazu. Na úzkých oknech (1280 × 720) tak rukáv pod lištu ještě trochu zasáhne. Log v první osobě končí před levou rukou (šířka 320–560 px), ve třetí osobě má plnou šířku. Hlavice hole může při sesílání v 720p krátce zasáhnout šipku cíle, která se ale kreslí nad ní.

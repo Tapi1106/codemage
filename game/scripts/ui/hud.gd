@@ -28,6 +28,7 @@ const ICON_LOCKED := 12
 var _hint: Label
 var _combat_tip := ""
 var _log: RichTextLabel
+const LOG_WIDTH := 560.0
 var _log_lines: Array[String] = []
 const MAX_LOG := 7
 
@@ -178,7 +179,7 @@ func _ready() -> void:
 	_log.scroll_following = true
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# D-194: panel jen tak vysoký jako text, roste nahoru a po chvíli zmizí (dřív velký prázdný box navždy)
-	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(20, -180), Vector2(560, 10))
+	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(20, -180), Vector2(LOG_WIDTH, 10))
 	_log.fit_content = true
 	_log.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_log.custom_minimum_size.y = 0
@@ -405,6 +406,23 @@ func log_message(text: String, kind := "info") -> void:
 const LOG_SECONDS := 7.0
 var _log_timer: Timer
 var _log_tween: Tween
+
+
+## Levý okraj lišty kouzel na obrazovce (ruka s holí v první osobě se drží vlevo od ní), bez slotů INF.
+func slots_left() -> float:
+	var left := INF
+	for slot in _slots:
+		var panel: Control = slot.panel
+		if panel.is_visible_in_tree():
+			left = minf(left, panel.get_global_rect().position.x)
+	return left
+
+
+## V první osobě končí log zpráv před levou rukou (dřív ji při sesílání překrýval); INF = plná šířka.
+func set_log_limit(right_x: float) -> void:
+	var width := LOG_WIDTH if right_x == INF else clampf(right_x - _log.offset_left - 12.0, 320.0, LOG_WIDTH)
+	if not is_equal_approx(_log.offset_right - _log.offset_left, width):
+		_log.offset_right = _log.offset_left + width
 
 
 func _fade_log() -> void:

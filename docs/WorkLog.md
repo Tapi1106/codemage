@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Ruce v první osobě
+
+- D-235: ruka s holí vlevo od lišty kouzel, užší log zpráv před levou rukou. Ověřeno snímky 1920×1080 a 1280×720 při sesílání, test v test_controls.
+
 ## 2026-12-15 · Minimapa ve světě
 
 - D-234: minimapa kreslí do ořezaného plátna (nepřetéká přes obrazovku), popisek kraje se vejde, „Statistiky“ už nepřekrývá přepínač pohledu. Ověřeno snímkem 1920×1080 ve světě a testy GUT.

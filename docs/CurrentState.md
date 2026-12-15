@@ -1,5 +1,9 @@
 # CurrentState
 
+## Ruce v první osobě (D-235)
+
+Ruka s holí se drží vlevo od lišty kouzel a log zpráv v první osobě končí před levou rukou.
+
 ## Minimapa ve světě (D-234)
 
 Minimapa se kreslí jen do svého rámečku a ve světě už nepřekrývá obrazovku. Popisek kraje s pokrokem se vejde vedle mapy.

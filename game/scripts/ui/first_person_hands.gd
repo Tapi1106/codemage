@@ -21,6 +21,7 @@ var _windup := 0.0
 var _cast_age := 10.0
 var _step := 0.0
 var _stride := 0.0
+var _hud_node: Control
 
 
 func _ready() -> void:
@@ -31,6 +32,18 @@ func _ready() -> void:
 	Equipment.changed.connect(_refresh_gear)
 	player.caster.cast_started.connect(_begin_cast)
 	_refresh_gear()
+
+
+func _hud() -> Control:
+	if not is_instance_valid(_hud_node) and get_parent():
+		_hud_node = get_parent().get_node_or_null("Hud") as Control
+	return _hud_node if is_instance_valid(_hud_node) and _hud_node.has_method("slots_left") else null
+
+
+func _notification(what: int) -> void:
+	# ve třetí osobě (ruce skryté) má log zase plnou šířku
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not visible and _hud():
+		_hud().set_log_limit(INF)
 
 
 func _refresh_gear() -> void:
@@ -94,6 +107,14 @@ func _draw() -> void:
 	var center := Vector2(size.x * 0.5, size.y)
 	_draw_arm(center + Vector2(-75 + lift * 21, -35 - lift * 13 + bob) * unit, unit, -1.0, false)
 	var grip := center + Vector2(71 - lift * 18, -36 - lift * 9 - bob) * unit
+	var hud := _hud()
+	if hud:
+		# Rukáv pravé ruky sahá od úchopu až 44 jednotek doprava dolů: ruka zůstane vlevo od lišty kouzel,
+		# ale nepřekročí střed obrazu (dřív lišta přeřízla rukáv i hůl).
+		var limit: float = hud.slots_left() - 8.0 - 44.0 * unit
+		grip.x = maxf(minf(grip.x, limit), center.x + 24.0 * unit)
+		# Levá ruka: rukáv v řádcích logu sahá nejvýš 17 jednotek vlevo od úchopu (v klidu).
+		hud.set_log_limit(center.x - (75.0 + 17.0) * unit)
 	var angle := 0.26 - lift * 0.14
 	_draw_arm(grip, unit, 1.0, true, angle)
 	if _wand and release < 0.22 and Settings.spell_flashes > 0.0:
