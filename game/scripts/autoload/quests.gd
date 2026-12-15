@@ -895,7 +895,8 @@ func on_enemy_killed(kind: String, cast_id := 0) -> void:
 			progress[id] = int(progress.get(id, 0)) + 1
 			if progress[id] >= int(q.goal.kills):
 				complete(id, compute_stars(id, {}))
-		quest_changed.emit(id, state(id))
+		if state(id) != "done":   # complete() už „done“ vyslalo
+			quest_changed.emit(id, state(id))
 
 
 func on_spell_cast(cast_id: int, statements: int) -> void:
