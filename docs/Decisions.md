@@ -1470,9 +1470,9 @@ V anglické hře zůstávaly české texty: název startovního kouzla a prázdn
 
 Hráč se po smrti vracel tam, kudy do kraje vstoupil. Po načtení pozice uprostřed boje to znamenalo návrat přímo do boje s čerstvými nepřáteli, ve světě zase cestu z hranice kraje. Hra si teď každou sekundu pamatuje poslední klidné místo: hráč stojí na zemi, na průchozím poli a v okruhu 16 m není živý nepřítel. Po smrti se kraj načte s příchodem na toto místo, takže se od něj nově postavení nepřátelé odsunou (`away_from_entry`, D-194). Totéž teď platí i pro smečky ve volné přírodě, které se dřív stavěly bez odsunu. V aréně bosse zůstává návrat na místo vstupu. Test: `test_review_fixes.gd`.
 
-## D-243 ? Opakovan? vyhodnocen? vstupn?ho testu
+## D-243 – Opakované vyhodnocení vstupního testu
 
-Panel testu vytvo?? zpr?vu a tla??tko prologu jen jednou. P?i ne?sp?chu je zobraz? a p?i zm?n? odpov?di skryje. Hr?? tak m??e odpov?di opravit bez hromad?n? v?sledk?.
+Panel testu vytvoří zprávu a tlačítko prologu jen jednou. Při neúspěchu je zobrazí a při změně odpovědi skryje. Hráč tak může odpovědi opravit bez hromadění výsledků.
 
 ## D-244 – Šipka cíle vedle minimapy
 

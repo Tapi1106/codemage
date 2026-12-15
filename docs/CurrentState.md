@@ -8,9 +8,9 @@ Mapa otevřeného světa nevytváří záložky ani druhý atlas. Po čtyřech n
 
 Šipka cíle a vzdálenost jsou vlevo nahoře vedle minimapy mimo dráhu hole. Ověřeno při sesílání v 720p a 1080p.
 
-## Vstupn? test (D-243)
+## Vstupní test (D-243)
 
-Opakovan? kliknut? na ?Vyhodnotit? zobraz? jedin? v?sledek. Po zm?n? odpov?di p?edchoz? v?sledek zmiz?.
+Opakované kliknutí na „Vyhodnotit“ zobrazí jediný výsledek. Po změně odpovědi předchozí výsledek zmizí.
 
 ## Návrat po smrti (D-242)
 

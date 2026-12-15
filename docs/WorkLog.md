@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Soukromé vydání v0.1.34-playtest
+
+- Vydání v0.1.34-playtest (D-234 až D-245: minimapa a HUD v první osobě, jmenovky, stromy u cest a přechody lesa, anglické texty, návrat po smrti, Vyhodnotit, šipka cíle v 720p, únik uzlů mapy). GUT na Windows 507/508 (1 odložený), cpplite prošel na Windows i na Linuxu (g++, clang s ASan/UBSan). Linuxový export spuštěn v Ubuntu 24.04 (headless, kód 0). SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main.
+
 ## 2026-12-15 · Paměť mapy (D-245)
 
 - Po třech instancích okna zůstávalo 12 uzlů. Po opravě žádný. Testy v test_one_world.gd a test_overworld_terrain.gd ověřují uvolnění okna i datových map všech 17 krajů. Celá sada GUT s --verbose prošla s 507 úspěšnými testy a jedním odloženým. Při ukončení Godot nehlásil úniky.
@@ -8,9 +12,9 @@
 
 Šipka cíle a vzdálenost jsou vlevo nahoře vedle minimapy mimo dráhu hole. Ověřeno při sesílání v 720p a 1080p.
 
-## 2026-12-15 ? Vstupn? test
+## 2026-12-15 · Vstupní test
 
-- D-243 opravuje duplikov?n? zpr?vy a nab?dky prologu. Regresn? test v test_controls.gd ov??uje C++ i Python.
+- D-243 opravuje duplikování zprávy a nabídky prologu. Regresní test v test_controls.gd ověřuje C++ i Python.
 
 ## 2026-12-15 · Návrat po smrti
 
