@@ -5,8 +5,8 @@ func test_every_map_has_solid_borders_against_void() -> void:
 	var files := DirAccess.get_files_at("res://data/maps")
 	var checked := 0
 	for file in files:
-		if not file.ends_with(".txt"):
-			continue
+		if not file.ends_with(".txt") or file == "world.txt":
+			continue   # D-223: jeden svět – okraje a uzavřenou divočinu hlídá tools/maps/world.py a test_one_world
 		var map := GridWorld.new()
 		map.load_file("res://data/maps/" + file)
 		add_child(map)

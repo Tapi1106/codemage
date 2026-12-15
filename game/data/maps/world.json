@@ -1,0 +1,1649 @@
+{
+ "size": [
+  3273,
+  702
+ ],
+ "sectors": [
+  {
+   "name": "village",
+   "origin": [
+    70,
+    110
+   ],
+   "size": [
+    141,
+    102
+   ],
+   "stone": [
+    94,
+    125
+   ],
+   "start": [
+    91,
+    127
+   ],
+   "scene": "res://scenes/main/village.tscn",
+   "region": 1,
+   "music": "village",
+   "portals": [
+    {
+     "scene": "res://scenes/main/boss_r1.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r1_boss&!quest_done:r1_boss",
+     "hide_after": "quest_done:r1_boss"
+    },
+    {
+     "scene": "res://scenes/main/forest.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      27.5
+     ],
+     "requires": "quest_done:r1_boss",
+     "label_cs": "Lesní portál",
+     "label_en": "Forest portal"
+    }
+   ]
+  },
+  {
+   "name": "forest",
+   "origin": [
+    257,
+    169
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    280,
+    194
+   ],
+   "start": [
+    277,
+    196
+   ],
+   "scene": "res://scenes/main/forest.tscn",
+   "region": 2,
+   "music": "forest",
+   "portals": [
+    {
+     "scene": "res://scenes/main/boss_r2.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r2_boss"
+    },
+    {
+     "scene": "res://scenes/main/mountains.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      26.5
+     ],
+     "requires": "quest_done:r2_boss"
+    },
+    {
+     "scene": "res://scenes/main/village.tscn",
+     "spawn": [
+      127.5,
+      0.0,
+      57.5
+     ],
+     "requires": ""
+    }
+   ],
+   "ambient_energy": 0.3,
+   "sun_energy": 0.6,
+   "fog_density": 0.05,
+   "ambient_color": [
+    0.33,
+    0.42,
+    0.55,
+    1.0
+   ],
+   "sun_color": [
+    0.81,
+    0.89,
+    1.0,
+    1.0
+   ],
+   "fog_color": [
+    0.3,
+    0.36,
+    0.3,
+    1.0
+   ]
+  },
+  {
+   "name": "mountains",
+   "origin": [
+    431,
+    207
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    454,
+    231
+   ],
+   "start": [
+    451,
+    233
+   ],
+   "scene": "res://scenes/main/mountains.tscn",
+   "region": 3,
+   "music": "mountains",
+   "portals": [
+    {
+     "scene": "res://scenes/main/boss_r3.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r3_boss"
+    },
+    {
+     "scene": "res://scenes/main/city.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      27.5
+     ],
+     "requires": "quest_done:r3_boss"
+    },
+    {
+     "scene": "res://scenes/main/forest.tscn",
+     "spawn": [
+      3.5,
+      0.0,
+      5.5
+     ],
+     "requires": ""
+    }
+   ],
+   "ambient_energy": 0.21,
+   "sun_energy": 1.2,
+   "fog_density": 0.016,
+   "ambient_color": [
+    0.5,
+    0.52,
+    0.6,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.93,
+    0.82,
+    1.0
+   ],
+   "fog_color": [
+    0.5,
+    0.56,
+    0.66,
+    1.0
+   ],
+   "sun_angle": [
+    -34.0,
+    -40.0,
+    0.0
+   ]
+  },
+  {
+   "name": "city",
+   "origin": [
+    605,
+    198
+   ],
+   "size": [
+    256,
+    304
+   ],
+   "stone": [
+    628,
+    223
+   ],
+   "start": [
+    625,
+    225
+   ],
+   "scene": "res://scenes/main/city.tscn",
+   "region": 4,
+   "music": "realm",
+   "portals": [
+    {
+     "scene": "res://scenes/main/boss_r4.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r4_boss"
+    },
+    {
+     "scene": "res://scenes/main/swamp.tscn",
+     "spawn": [
+      38.5,
+      0.0,
+      14.5
+     ],
+     "requires": "quest_done:r4_boss"
+    },
+    {
+     "scene": "res://scenes/main/mountains.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      17.5
+     ],
+     "requires": ""
+    }
+   ],
+   "ambient_energy": 0.28,
+   "sun_energy": 0.9,
+   "fog_density": 0.03,
+   "ambient_color": [
+    0.48,
+    0.44,
+    0.6,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.84,
+    0.62,
+    1.0
+   ],
+   "fog_color": [
+    0.5,
+    0.36,
+    0.3,
+    1.0
+   ],
+   "sun_angle": [
+    -30.0,
+    -50.0,
+    0.0
+   ]
+  },
+  {
+   "name": "swamp",
+   "origin": [
+    907,
+    181
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    949,
+    192
+   ],
+   "start": [
+    945,
+    195
+   ],
+   "scene": "res://scenes/main/swamp.tscn",
+   "region": 5,
+   "music": "swamp",
+   "portals": [
+    {
+     "scene": "res://scenes/main/boss_r5.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r5_boss"
+    },
+    {
+     "scene": "res://scenes/main/city.tscn",
+     "spawn": [
+      2.5,
+      0.0,
+      14.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/abyss.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      2.5
+     ],
+     "requires": "quest_done:r5_boss"
+    }
+   ],
+   "ambient_energy": 0.72,
+   "sun_energy": 0.88,
+   "fog_density": 0.022,
+   "ambient_color": [
+    0.69,
+    0.78,
+    0.82,
+    1.0
+   ],
+   "sun_color": [
+    0.76,
+    0.85,
+    0.94,
+    1.0
+   ],
+   "fog_color": [
+    0.24,
+    0.32,
+    0.38,
+    1.0
+   ],
+   "sun_angle": [
+    -26.0,
+    -55.0,
+    0.0
+   ]
+  },
+  {
+   "name": "abyss",
+   "origin": [
+    1081,
+    207
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    1104,
+    210
+   ],
+   "start": [
+    1101,
+    209
+   ],
+   "scene": "res://scenes/main/abyss.tscn",
+   "region": 6,
+   "music": "abyss",
+   "portals": [
+    {
+     "scene": "res://scenes/main/swamp.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      27.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/citadel.tscn",
+     "spawn": [
+      2.5,
+      0.0,
+      15.5
+     ],
+     "requires": "quest_done:r6_boss"
+    },
+    {
+     "scene": "res://scenes/main/boss_r6.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r6_boss"
+    }
+   ],
+   "ambient_energy": 0.35,
+   "sun_energy": 0.35,
+   "fog_density": 0.05,
+   "torch_energy": 2.8,
+   "ambient_color": [
+    0.3,
+    0.3,
+    0.42,
+    1.0
+   ],
+   "sun_color": [
+    0.48,
+    0.59,
+    0.96,
+    1.0
+   ],
+   "fog_color": [
+    0.06,
+    0.08,
+    0.19,
+    1.0
+   ],
+   "sun_angle": [
+    -30.0,
+    -45.0,
+    0.0
+   ]
+  },
+  {
+   "name": "citadel",
+   "origin": [
+    1255,
+    264
+   ],
+   "size": [
+    256,
+    304
+   ],
+   "stone": [
+    1259,
+    277
+   ],
+   "start": [
+    1257,
+    279
+   ],
+   "scene": "res://scenes/main/citadel.tscn",
+   "region": 7,
+   "music": "realm",
+   "portals": [
+    {
+     "scene": "res://scenes/main/boss_r7.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r7_boss"
+    },
+    {
+     "scene": "res://scenes/main/abyss.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      10.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/tower.tscn",
+     "spawn": [
+      2.5,
+      0.0,
+      15.5
+     ],
+     "requires": "quest_done:r7_boss"
+    }
+   ],
+   "ambient_energy": 0.4,
+   "sun_energy": 1.0,
+   "fog_density": 0.015,
+   "ambient_color": [
+    0.5,
+    0.48,
+    0.55,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.92,
+    0.8,
+    1.0
+   ],
+   "fog_color": [
+    0.55,
+    0.6,
+    0.7,
+    1.0
+   ],
+   "sun_angle": [
+    -40.0,
+    -35.0,
+    0.0
+   ]
+  },
+  {
+   "name": "tower",
+   "origin": [
+    1557,
+    294
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    1562,
+    307
+   ],
+   "start": [
+    1559,
+    309
+   ],
+   "scene": "res://scenes/main/tower.tscn",
+   "region": 8,
+   "music": "tower",
+   "portals": [
+    {
+     "scene": "res://scenes/main/boss_r8.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r8_boss"
+    },
+    {
+     "scene": "res://scenes/main/citadel.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      22.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/core.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      2.5
+     ],
+     "requires": "quest_done:r8_boss"
+    }
+   ],
+   "ambient_energy": 0.4,
+   "sun_energy": 1.0,
+   "fog_density": 0.015,
+   "ambient_color": [
+    0.45,
+    0.42,
+    0.6,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.92,
+    0.8,
+    1.0
+   ],
+   "fog_color": [
+    0.4,
+    0.35,
+    0.55,
+    1.0
+   ],
+   "sun_angle": [
+    -40.0,
+    -35.0,
+    0.0
+   ]
+  },
+  {
+   "name": "core",
+   "origin": [
+    1731,
+    307
+   ],
+   "size": [
+    40,
+    30
+   ],
+   "stone": [
+    1754,
+    310
+   ],
+   "start": [
+    1751,
+    309
+   ],
+   "scene": "res://scenes/main/core.tscn",
+   "region": 9,
+   "music": "core",
+   "portals": [
+    {
+     "scene": "res://scenes/main/tower.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      27.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/compiler_gate.tscn",
+     "spawn": [
+      2.5,
+      0.0,
+      16.5
+     ],
+     "requires": "quest_done:r9_boss"
+    },
+    {
+     "scene": "res://scenes/main/boss_r9.tscn",
+     "spawn": [
+      10.5,
+      0.0,
+      12.5
+     ],
+     "requires": "quest_active:r9_boss"
+    }
+   ],
+   "ambient_energy": 0.25,
+   "sun_energy": 0.3,
+   "fog_density": 0.06,
+   "torch_energy": 2.8,
+   "ambient_color": [
+    0.4,
+    0.3,
+    0.45,
+    1.0
+   ],
+   "sun_color": [
+    0.9,
+    0.5,
+    0.9,
+    1.0
+   ],
+   "fog_color": [
+    0.12,
+    0.06,
+    0.14,
+    1.0
+   ],
+   "sun_angle": [
+    -35.0,
+    -40.0,
+    0.0
+   ]
+  },
+  {
+   "name": "compiler_gate",
+   "origin": [
+    1817,
+    254
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    1822,
+    268
+   ],
+   "start": [
+    1819,
+    270
+   ],
+   "scene": "res://scenes/main/compiler_gate.tscn",
+   "region": 10,
+   "music": "realm",
+   "portals": [
+    {
+     "scene": "res://scenes/main/headers_city.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      27.5
+     ],
+     "requires": "quest_done:r10_boss"
+    },
+    {
+     "scene": "res://scenes/main/core.tscn",
+     "spawn": [
+      35.5,
+      0.0,
+      16.5
+     ],
+     "requires": ""
+    }
+   ],
+   "ambient_energy": 0.45,
+   "sun_energy": 1.1,
+   "fog_density": 0.012,
+   "ambient_color": [
+    0.49,
+    0.47,
+    0.57,
+    1.0
+   ],
+   "sun_color": [
+    0.91,
+    0.86,
+    0.82,
+    1.0
+   ],
+   "fog_color": [
+    0.6,
+    0.6,
+    0.65,
+    1.0
+   ],
+   "sun_angle": [
+    -45.0,
+    -30.0,
+    0.0
+   ]
+  },
+  {
+   "name": "headers_city",
+   "origin": [
+    1991,
+    288
+   ],
+   "size": [
+    256,
+    304
+   ],
+   "stone": [
+    2014,
+    313
+   ],
+   "start": [
+    2011,
+    315
+   ],
+   "scene": "res://scenes/main/headers_city.tscn",
+   "region": 11,
+   "music": "realm",
+   "portals": [
+    {
+     "scene": "res://scenes/main/warehouses.tscn",
+     "spawn": [
+      2.5,
+      0.0,
+      14.5
+     ],
+     "requires": "quest_done:r11_boss"
+    },
+    {
+     "scene": "res://scenes/main/compiler_gate.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      2.5
+     ],
+     "requires": ""
+    }
+   ],
+   "ambient_energy": 0.45,
+   "sun_energy": 1.1,
+   "fog_density": 0.012,
+   "ambient_color": [
+    0.55,
+    0.52,
+    0.5,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.9,
+    0.75,
+    1.0
+   ],
+   "fog_color": [
+    0.6,
+    0.6,
+    0.65,
+    1.0
+   ],
+   "sun_angle": [
+    -45.0,
+    -30.0,
+    0.0
+   ]
+  },
+  {
+   "name": "warehouses",
+   "origin": [
+    2293,
+    345
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    2298,
+    357
+   ],
+   "start": [
+    2295,
+    359
+   ],
+   "scene": "res://scenes/main/warehouses.tscn",
+   "region": 12,
+   "music": "realm",
+   "portals": [
+    {
+     "scene": "res://scenes/main/headers_city.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      14.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/memory_forge.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      2.5
+     ],
+     "requires": "quest_done:r12_boss"
+    }
+   ],
+   "ambient_energy": 0.45,
+   "sun_energy": 1.1,
+   "fog_density": 0.012,
+   "ambient_color": [
+    0.55,
+    0.52,
+    0.5,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.9,
+    0.75,
+    1.0
+   ],
+   "fog_color": [
+    0.6,
+    0.6,
+    0.65,
+    1.0
+   ],
+   "sun_angle": [
+    -45.0,
+    -30.0,
+    0.0
+   ]
+  },
+  {
+   "name": "memory_forge",
+   "origin": [
+    2467,
+    367
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    2490,
+    370
+   ],
+   "start": [
+    2487,
+    369
+   ],
+   "scene": "res://scenes/main/memory_forge.tscn",
+   "region": 13,
+   "music": "workshop",
+   "portals": [
+    {
+     "scene": "res://scenes/main/warehouses.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      27.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/court.tscn",
+     "spawn": [
+      20.5,
+      0.0,
+      2.5
+     ],
+     "requires": "quest_done:r13_boss"
+    }
+   ],
+   "ambient_energy": 0.66,
+   "sun_energy": 1.1,
+   "fog_density": 0.012,
+   "ambient_color": [
+    0.68,
+    0.54,
+    0.48,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.8,
+    0.63,
+    1.0
+   ],
+   "fog_color": [
+    0.4,
+    0.24,
+    0.17,
+    1.0
+   ],
+   "sun_angle": [
+    -45.0,
+    -30.0,
+    0.0
+   ]
+  },
+  {
+   "name": "court",
+   "origin": [
+    2641,
+    348
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    2664,
+    351
+   ],
+   "start": [
+    2661,
+    350
+   ],
+   "scene": "res://scenes/main/court.tscn",
+   "region": 14,
+   "music": "realm",
+   "portals": [
+    {
+     "scene": "res://scenes/main/memory_forge.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      27.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/tool_workshop.tscn",
+     "spawn": [
+      2.5,
+      0.0,
+      14.5
+     ],
+     "requires": "quest_done:r14_boss"
+    }
+   ],
+   "ambient_energy": 0.5,
+   "sun_energy": 1.15,
+   "fog_density": 0.008,
+   "ambient_color": [
+    0.6,
+    0.6,
+    0.68,
+    1.0
+   ],
+   "sun_color": [
+    0.95,
+    0.93,
+    1.0,
+    1.0
+   ],
+   "fog_color": [
+    0.6,
+    0.62,
+    0.7,
+    1.0
+   ],
+   "sun_angle": [
+    -55.0,
+    20.0,
+    0.0
+   ]
+  },
+  {
+   "name": "tool_workshop",
+   "origin": [
+    2815,
+    342
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    2820,
+    354
+   ],
+   "start": [
+    2817,
+    356
+   ],
+   "scene": "res://scenes/main/tool_workshop.tscn",
+   "region": 15,
+   "music": "workshop",
+   "portals": [
+    {
+     "scene": "res://scenes/main/court.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      14.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/academy.tscn",
+     "spawn": [
+      2.5,
+      0.0,
+      14.5
+     ],
+     "requires": "quest_done:r15_boss"
+    }
+   ],
+   "ambient_energy": 0.5,
+   "sun_energy": 1.1,
+   "fog_density": 0.01,
+   "ambient_color": [
+    0.62,
+    0.56,
+    0.5,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.88,
+    0.72,
+    1.0
+   ],
+   "fog_color": [
+    0.5,
+    0.45,
+    0.4,
+    1.0
+   ],
+   "sun_angle": [
+    -50.0,
+    40.0,
+    0.0
+   ]
+  },
+  {
+   "name": "academy",
+   "origin": [
+    2989,
+    384
+   ],
+   "size": [
+    128,
+    96
+   ],
+   "stone": [
+    2994,
+    396
+   ],
+   "start": [
+    2991,
+    398
+   ],
+   "scene": "res://scenes/main/academy.tscn",
+   "region": 16,
+   "music": "village",
+   "portals": [
+    {
+     "scene": "res://scenes/main/tool_workshop.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      14.5
+     ],
+     "requires": ""
+    },
+    {
+     "scene": "res://scenes/main/council_hall.tscn",
+     "spawn": [
+      3.5,
+      0.0,
+      14.5
+     ],
+     "requires": "quest_done:r16_boss"
+    }
+   ],
+   "ambient_energy": 0.55,
+   "sun_energy": 1.2,
+   "fog_density": 0.007,
+   "ambient_color": [
+    0.58,
+    0.6,
+    0.72,
+    1.0
+   ],
+   "sun_color": [
+    1.0,
+    0.96,
+    0.88,
+    1.0
+   ],
+   "fog_color": [
+    0.62,
+    0.66,
+    0.78,
+    1.0
+   ],
+   "sun_angle": [
+    -50.0,
+    -25.0,
+    0.0
+   ]
+  },
+  {
+   "name": "council_hall",
+   "origin": [
+    3163,
+    467
+   ],
+   "size": [
+    40,
+    30
+   ],
+   "stone": [
+    3169,
+    479
+   ],
+   "start": [
+    3166,
+    481
+   ],
+   "scene": "res://scenes/main/council_hall.tscn",
+   "region": 17,
+   "music": "council",
+   "portals": [
+    {
+     "scene": "res://scenes/main/academy.tscn",
+     "spawn": [
+      37.5,
+      0.0,
+      14.5
+     ],
+     "requires": ""
+    }
+   ],
+   "ambient_energy": 0.5,
+   "sun_energy": 0.9,
+   "fog_density": 0.012,
+   "ambient_color": [
+    0.55,
+    0.5,
+    0.68,
+    1.0
+   ],
+   "sun_color": [
+    0.9,
+    0.82,
+    1.0,
+    1.0
+   ],
+   "fog_color": [
+    0.25,
+    0.2,
+    0.35,
+    1.0
+   ],
+   "sun_angle": [
+    -60.0,
+    10.0,
+    0.0
+   ]
+  }
+ ],
+ "boss_portals": [
+  {
+   "pos": [
+    90,
+    115
+   ],
+   "sector": 0,
+   "scene": "res://scenes/main/boss_r1.tscn",
+   "requires": "quest_active:r1_boss&!quest_done:r1_boss",
+   "hide_after": "quest_done:r1_boss"
+  },
+  {
+   "pos": [
+    294,
+    176
+   ],
+   "sector": 1,
+   "scene": "res://scenes/main/boss_r2.tscn",
+   "requires": "quest_active:r2_boss",
+   "hide_after": ""
+  },
+  {
+   "pos": [
+    461,
+    211
+   ],
+   "sector": 2,
+   "scene": "res://scenes/main/boss_r3.tscn",
+   "requires": "quest_active:r3_boss",
+   "hide_after": ""
+  },
+  {
+   "pos": [
+    625,
+    206
+   ],
+   "sector": 3,
+   "scene": "res://scenes/main/boss_r4.tscn",
+   "requires": "quest_active:r4_boss",
+   "hide_after": ""
+  },
+  {
+   "pos": [
+    927,
+    185
+   ],
+   "sector": 4,
+   "scene": "res://scenes/main/boss_r5.tscn",
+   "requires": "quest_active:r5_boss",
+   "hide_after": ""
+  },
+  {
+   "pos": [
+    1101,
+    240
+   ],
+   "sector": 5,
+   "scene": "res://scenes/main/boss_r6.tscn",
+   "requires": "quest_active:r6_boss",
+   "hide_after": ""
+  },
+  {
+   "pos": [
+    1276,
+    273
+   ],
+   "sector": 6,
+   "scene": "res://scenes/main/boss_r7.tscn",
+   "requires": "quest_active:r7_boss",
+   "hide_after": ""
+  },
+  {
+   "pos": [
+    1574,
+    300
+   ],
+   "sector": 7,
+   "scene": "res://scenes/main/boss_r8.tscn",
+   "requires": "quest_active:r8_boss",
+   "hide_after": ""
+  },
+  {
+   "pos": [
+    1751,
+    332
+   ],
+   "sector": 8,
+   "scene": "res://scenes/main/boss_r9.tscn",
+   "requires": "quest_active:r9_boss",
+   "hide_after": ""
+  }
+ ],
+ "guards": [
+  {
+   "pos": [
+    252,
+    210
+   ],
+   "from": "village",
+   "to": "forest",
+   "requires": "quest_done:r1_boss",
+   "region": 1
+  },
+  {
+   "pos": [
+    426,
+    248
+   ],
+   "from": "forest",
+   "to": "mountains",
+   "requires": "quest_done:r2_boss",
+   "region": 2
+  },
+  {
+   "pos": [
+    600,
+    239
+   ],
+   "from": "mountains",
+   "to": "city",
+   "requires": "quest_done:r3_boss",
+   "region": 3
+  },
+  {
+   "pos": [
+    902,
+    222
+   ],
+   "from": "city",
+   "to": "swamp",
+   "requires": "quest_done:r4_boss",
+   "region": 4
+  },
+  {
+   "pos": [
+    1076,
+    248
+   ],
+   "from": "swamp",
+   "to": "abyss",
+   "requires": "quest_done:r5_boss",
+   "region": 5
+  },
+  {
+   "pos": [
+    1250,
+    305
+   ],
+   "from": "abyss",
+   "to": "citadel",
+   "requires": "quest_done:r6_boss",
+   "region": 6
+  },
+  {
+   "pos": [
+    1552,
+    335
+   ],
+   "from": "citadel",
+   "to": "tower",
+   "requires": "quest_done:r7_boss",
+   "region": 7
+  },
+  {
+   "pos": [
+    1726,
+    320
+   ],
+   "from": "tower",
+   "to": "core",
+   "requires": "quest_done:r8_boss",
+   "region": 8
+  },
+  {
+   "pos": [
+    1812,
+    295
+   ],
+   "from": "core",
+   "to": "compiler_gate",
+   "requires": "quest_done:r9_boss",
+   "region": 9
+  },
+  {
+   "pos": [
+    1986,
+    329
+   ],
+   "from": "compiler_gate",
+   "to": "headers_city",
+   "requires": "quest_done:r10_boss",
+   "region": 10
+  },
+  {
+   "pos": [
+    2288,
+    386
+   ],
+   "from": "headers_city",
+   "to": "warehouses",
+   "requires": "quest_done:r11_boss",
+   "region": 11
+  },
+  {
+   "pos": [
+    2462,
+    408
+   ],
+   "from": "warehouses",
+   "to": "memory_forge",
+   "requires": "quest_done:r12_boss",
+   "region": 12
+  },
+  {
+   "pos": [
+    2636,
+    389
+   ],
+   "from": "memory_forge",
+   "to": "court",
+   "requires": "quest_done:r13_boss",
+   "region": 13
+  },
+  {
+   "pos": [
+    2810,
+    383
+   ],
+   "from": "court",
+   "to": "tool_workshop",
+   "requires": "quest_done:r14_boss",
+   "region": 14
+  },
+  {
+   "pos": [
+    2984,
+    425
+   ],
+   "from": "tool_workshop",
+   "to": "academy",
+   "requires": "quest_done:r15_boss",
+   "region": 15
+  },
+  {
+   "pos": [
+    3158,
+    480
+   ],
+   "from": "academy",
+   "to": "council_hall",
+   "requires": "quest_done:r16_boss",
+   "region": 16
+  }
+ ],
+ "landmarks": [
+  [
+   235,
+   181
+  ],
+  [
+   1059,
+   233
+  ],
+  [
+   885,
+   234
+  ],
+  [
+   409,
+   235
+  ],
+  [
+   583,
+   245
+  ],
+  [
+   1233,
+   285
+  ],
+  [
+   819,
+   294
+  ],
+  [
+   1795,
+   300
+  ],
+  [
+   1969,
+   322
+  ],
+  [
+   1535,
+   325
+  ],
+  [
+   841,
+   326
+  ],
+  [
+   1709,
+   332
+  ],
+  [
+   777,
+   348
+  ],
+  [
+   689,
+   350
+  ],
+  [
+   2271,
+   369
+  ],
+  [
+   689,
+   384
+  ],
+  [
+   2793,
+   385
+  ],
+  [
+   811,
+   390
+  ],
+  [
+   787,
+   392
+  ],
+  [
+   639,
+   394
+  ],
+  [
+   2619,
+   395
+  ],
+  [
+   1405,
+   402
+  ],
+  [
+   2445,
+   408
+  ],
+  [
+   2967,
+   411
+  ],
+  [
+   667,
+   412
+  ],
+  [
+   811,
+   412
+  ],
+  [
+   2167,
+   428
+  ],
+  [
+   1405,
+   430
+  ],
+  [
+   689,
+   438
+  ],
+  [
+   2119,
+   446
+  ],
+  [
+   675,
+   448
+  ],
+  [
+   3141,
+   462
+  ],
+  [
+   1405,
+   468
+  ],
+  [
+   629,
+   470
+  ],
+  [
+   721,
+   470
+  ],
+  [
+   1327,
+   470
+  ],
+  [
+   1373,
+   470
+  ],
+  [
+   1483,
+   470
+  ],
+  [
+   2121,
+   482
+  ],
+  [
+   2021,
+   488
+  ],
+  [
+   2105,
+   488
+  ],
+  [
+   1405,
+   491
+  ],
+  [
+   2069,
+   494
+  ],
+  [
+   2169,
+   494
+  ],
+  [
+   2206,
+   502
+  ],
+  [
+   1405,
+   510
+  ],
+  [
+   1405,
+   538
+  ],
+  [
+   2119,
+   542
+  ]
+ ]
+}

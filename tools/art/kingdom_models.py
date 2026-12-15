@@ -1,0 +1,714 @@
+"""Modely království a krajiny (D-223): domy podle stylu království, hradby, věže, brány, velké hrady,
+katedrály, radnice, venkovské stavby, pole, sady a vzdálená scenérie (pohoří, hrady na obzoru).
+
+Spuštění: python tools/art/kingdom_models.py   → game/assets/models/*.glb
+Styly: river (Město Funkcí – hrázděné domy, červené tašky), slate (Citadela Tříd – kámen, břidlice),
+white (Město Hlaviček – bílé omítky, modré střechy, zlaté špice), rural (vesnice – došky, dřevo).
+1 jednotka = 1 políčko mapy; počátek uprostřed podstavy; průčelí domů míří na +z.
+"""
+from __future__ import annotations
+
+import math
+import random
+
+from common import out
+from models import Mesh, hexc, write_glb, _gable_ends, PLASTER, TIMBER, THATCH, IRON, WOOD, WOOD_DARK, STONE_DARK
+
+STYLES = {
+    "river": dict(stone=hexc("#b9a88c"), top=hexc("#d2c3a6"), base=hexc("#8a7c69"),
+                  plaster=["#efe0bd", "#ead2a8", "#f3e8d0", "#e0c398", "#f0d9c0"], timber=hexc("#4e3324"),
+                  roof=["#b85438", "#a4472f", "#c0623e", "#9c4a36"], cone=hexc("#a4472f"), banner=hexc("#b0302a"),
+                  trim=hexc("#d8c9ad"), timbered=True, window=hexc("#f2c46c"), shutter=hexc("#3b6b4f")),
+    "slate": dict(stone=hexc("#8f909a"), top=hexc("#aeb0b8"), base=hexc("#62636c"),
+                  plaster=["#b9b6b0", "#a9a59f", "#c4c0b8", "#9f9b95"], timber=hexc("#33313a"),
+                  roof=["#4f5a73", "#5d6b8a", "#434b60", "#56627c"], cone=hexc("#3d4559"), banner=hexc("#2f4f9a"),
+                  trim=hexc("#c6c7cd"), timbered=False, window=hexc("#e8c36a"), shutter=hexc("#3a4a6a")),
+    "white": dict(stone=hexc("#e2dbcd"), top=hexc("#f2ede3"), base=hexc("#b9ae9a"),
+                  plaster=["#f6f2e8", "#f0e7d4", "#eef0ec", "#f5ead8", "#e9e2d2"], timber=hexc("#7a5b3c"),
+                  roof=["#3e6aa8", "#2f5590", "#5577b0", "#36609c"], cone=hexc("#2f5590"), banner=hexc("#2f5590"),
+                  trim=hexc("#d6a943"), timbered=False, window=hexc("#f5d27a"), shutter=hexc("#2f5590")),
+    "rural": dict(stone=hexc("#9c97ad"), top=hexc("#bdb8cc"), base=hexc("#777586"),
+                  plaster=["#efe0bd", "#e8d6b0", "#f1e4c8"], timber=hexc("#4e3324"),
+                  roof=["#c9a25a", "#b8914e", "#d1ac68"], cone=hexc("#8a4b3a"), banner=hexc("#7a8a3a"),
+                  trim=hexc("#bdb8cc"), timbered=True, window=hexc("#f2c46c"), shutter=hexc("#5a6b3a")),
+}
+GLASS_DARK = hexc("#2b2433")
+DOOR = hexc("#6b4430")
+
+
+def shade(c, k):
+    return tuple(min(1.0, x * k) for x in c)
+
+
+# ---------------------------------------------------------------- domy
+
+def _windows(m: Mesh, st: dict, w: float, d: float, y: float, h: float, rnd, front=True, sides=True, lit=0.5):
+    """Řada oken v patře na průčelí (+z) a bocích."""
+    cols = max(2, int(w / 0.75))
+    for i in range(cols):
+        x = w * ((i + 0.5) / cols - 0.5)
+        if front:
+            _window(m, st, x, y + h * 0.28, d / 2 + 0.01, 0.34, h * 0.42, rnd.random() < lit, "z")
+    if sides:
+        rows = max(1, int(d / 0.95))
+        for i in range(rows):
+            z = d * ((i + 0.5) / rows - 0.5)
+            for sx in (-1, 1):
+                _window(m, st, sx * (w / 2 + 0.01), y + h * 0.28, z, 0.3, h * 0.4, rnd.random() < lit * 0.6, "x", sx)
+
+
+def _window(m: Mesh, st, x, y, z, ww, wh, lit, axis, sx=1):
+    glass = st["window"] if lit else GLASS_DARK
+    frame = st["timber"] if st["timbered"] else st["trim"]
+    if axis == "z":
+        m.box(x, y, z, ww, wh, 0.04, glass)
+        m.box(x, y - 0.05, z + 0.03, ww + 0.12, 0.06, 0.1, frame)
+        m.box(x, y + wh, z + 0.02, ww + 0.1, 0.05, 0.06, frame)
+        m.box(x, y, z + 0.025, 0.035, wh, 0.02, frame)
+        if st is not STYLES["slate"]:
+            for dx in (-1, 1):
+                m.box(x + dx * (ww / 2 + 0.07), y, z + 0.02, 0.11, wh, 0.03, st["shutter"])
+    else:
+        m.box(x, y, z, 0.04, wh, ww, glass)
+        m.box(x + sx * 0.03, y - 0.05, z, 0.1, 0.06, ww + 0.12, frame)
+        m.box(x + sx * 0.02, y + wh, z, 0.06, 0.05, ww + 0.1, frame)
+
+
+def _timber_frame(m: Mesh, st, w, d, y0, y1):
+    if not st["timbered"]:
+        return
+    t = st["timber"]
+    hw, hd = w / 2 + 0.012, d / 2 + 0.012
+    for x in (-w / 2, 0.0, w / 2):
+        m.beam((x, y0, hd), (x, y1, hd), 0.08, t)
+    m.beam((-w / 2, y1 - 0.04, hd), (w / 2, y1 - 0.04, hd), 0.09, t)
+    m.beam((-w / 2, y0 + 0.04, hd), (-w / 4, y1, hd), 0.06, t)
+    m.beam((w / 2, y0 + 0.04, w / 4 * 0 + hd), (w / 4, y1, hd), 0.06, t)
+    for z in (-d / 2, d / 2):
+        for sx in (-1, 1):
+            m.beam((sx * hw, y0, z), (sx * hw, y1, z), 0.08, t)
+    for sx in (-1, 1):
+        m.beam((sx * hw, y1 - 0.04, -d / 2), (sx * hw, y1 - 0.04, d / 2), 0.08, t)
+
+
+def _stepped_gable(m: Mesh, st, w, z, y, rise, color):
+    """Stupňovitý štít (Město Hlaviček) na průčelí."""
+    steps = 4
+    for i in range(steps):
+        frac = 1 - i / steps
+        sw = w * frac
+        m.box(0, y + rise * i / steps, z, sw, rise / steps + 0.02, 0.22, color)
+        m.box(0, y + rise * (i + 1) / steps, z, sw + 0.06, 0.05, 0.26, st["trim"])
+    m.cylinder(0, y + rise + 0.05, z, 0.07, 0.45, st["trim"], sides=6, r_top=0.0)
+
+
+def kingdom_house(style: str, v: int) -> Mesh:
+    """Městský dům 3×3 políčka; průčelí na +z. Varianty: 0 úzký štít do ulice, 1 vysunutá patra, 2 široký s vikýři,
+    3 obchod s podloubím, 4 vysoký s arkýřem, 5 nárožní s věžičkou."""
+    st = STYLES[style]
+    rnd = random.Random(hash((style, v)) & 0xFFFF)
+    m = Mesh()
+    plaster = hexc(st["plaster"][v % len(st["plaster"])])
+    roof_c = hexc(st["roof"][v % len(st["roof"])])
+    w, d = [(2.35, 2.75), (2.55, 2.7), (2.85, 2.5), (2.75, 2.7), (2.3, 2.6), (2.6, 2.6)][v]
+    floors = [2, 3, 2, 3, 4, 3][v]
+    if style == "rural":
+        floors = min(floors, 2)
+    fh = 1.18 if style != "slate" else 1.25
+    base_h = 0.35
+    m.box(0, 0, 0, w + 0.12, base_h, d + 0.12, st["base"], top=st["top"])
+    y = base_h
+    jetty = 0.0
+    for f in range(floors):
+        ww, dd = w, d
+        front_shift = 0.0
+        if v == 1 and f > 0:
+            jetty = 0.16 * f
+            front_shift = jetty / 2
+            dd = d + jetty
+        body = plaster if not (style == "slate" and f == 0) else st["stone"]
+        if v == 3 and f == 0:
+            # podloubí: sloupy a stín pod klenbou
+            m.box(0, y, -0.35, ww, fh, dd - 0.7, shade(plaster, 0.75))
+            for x in (-ww / 2 + 0.12, -ww / 6, ww / 6, ww / 2 - 0.12):
+                m.box(x, y, dd / 2 - 0.15, 0.2, fh, 0.24, st["stone"], top=st["top"])
+            m.box(0, y + fh - 0.18, dd / 2 - 0.15, ww, 0.2, 0.26, st["stone"])
+            m.box(0, y + 0.1, -0.35 + (dd - 0.7) / 2 + 0.01, 0.5, 0.85, 0.04, DOOR)
+            for x in (-0.75, 0.75):
+                m.box(x, y + 0.2, -0.35 + (dd - 0.7) / 2 + 0.01, 0.42, 0.55, 0.04, st["window"])
+        else:
+            m.box(0, y, front_shift, ww, fh, dd, body)
+            _windows(m, st, ww, dd + front_shift * 2, y, fh, rnd, front=not (f == 0), sides=True)
+            if f == 0:
+                door_x = rnd.choice([-0.55, 0.0, 0.55])
+                m.box(door_x, y, dd / 2 + front_shift + 0.01, 0.52, 0.95, 0.05, DOOR)
+                m.box(door_x, y + 0.95, dd / 2 + front_shift + 0.03, 0.64, 0.08, 0.08, st["trim"])
+                for x in (-0.7, 0.7):
+                    if abs(x - door_x) > 0.4:
+                        _window(m, st, x, y + 0.35, dd / 2 + front_shift + 0.01, 0.34, 0.42, rnd.random() < 0.6, "z")
+            _timber_frame(m, st, ww, dd, y, y + fh)
+        # římsa mezi patry
+        m.box(0, y + fh - 0.04, front_shift, ww + 0.08, 0.07, dd + 0.08, st["trim"] if not st["timbered"] else shade(st["timber"], 1.2))
+        y += fh
+        if style == "slate" and f == 0:
+            # nárožní kvádry
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    for k in range(3):
+                        m.box(sx * w / 2, base_h + k * 0.38, sz * d / 2, 0.18, 0.3, 0.18, st["top"])
+    top_d = d + jetty
+    zc = jetty / 2
+    rise = {"river": 1.6, "slate": 1.85, "white": 1.45, "rural": 1.15}[style] + (0.25 if v in (0, 4) else 0.0)
+    roof = Mesh()
+    if v in (0, 4):
+        # hřeben kolmo na ulici → štít míří do ulice
+        roof.gable_roof(top_d, w, 0, rise, roof_c, overhang=0.18, thickness=0.07, steps=8, tiles=8)
+        m.merge(roof, offset=(0, y, zc), rot_y=90)
+        if style == "white":
+            _stepped_gable(m, st, w, zc + top_d / 2 + 0.05, y, rise, plaster)
+        else:
+            gable = Mesh()
+            _gable_ends(gable, top_d, w, 0, rise, plaster)
+            m.merge(gable, offset=(0, y, zc), rot_y=90)
+            _window(m, st, 0, y + rise * 0.25, zc + top_d / 2 + 0.01, 0.3, 0.38, rnd.random() < 0.5, "z")
+    else:
+        roof.gable_roof(w, top_d, 0, rise, roof_c, overhang=0.2, thickness=0.07, steps=8, tiles=10)
+        _gable_ends(roof, w, top_d, 0, rise, plaster)
+        m.merge(roof, offset=(0, y, zc))
+        if v in (2, 3) or style == "river":
+            for dx in ((-0.7, 0.7) if w > 2.6 else (0.0,)):
+                m.box(dx, y + rise * 0.2, zc + top_d * 0.28, 0.5, 0.5, 0.42, plaster)
+                _window(m, st, dx, y + rise * 0.22, zc + top_d * 0.28 + 0.22, 0.26, 0.3, rnd.random() < 0.5, "z")
+                dormer = Mesh().gable_roof(0.5, 0.44, 0, 0.26, shade(roof_c, 0.85), overhang=0.06)
+                m.merge(dormer, offset=(dx, y + rise * 0.2 + 0.5, zc + top_d * 0.28))
+    if v == 4:
+        # arkýř na rohu průčelí
+        ox, oz = w / 2 - 0.05, d / 2 - 0.05
+        m.cylinder(ox, base_h + fh * 1.3, oz, 0.38, fh * (floors - 1.3), plaster, sides=8)
+        m.cylinder(ox, base_h + fh * floors, oz, 0.46, 0.95, roof_c, sides=8, r_top=0.0)
+        m.cylinder(ox, base_h + fh * 1.3 - 0.3, oz, 0.38, 0.3, st["stone"], sides=8, r_top=0.15)
+    if v == 5:
+        # schodišťová věžička
+        tx, tz = -w / 2 - 0.1, -d / 4
+        th = base_h + fh * floors + 0.9
+        m.cylinder(tx, 0, tz, 0.5, th, st["stone"] if style != "river" else plaster, sides=8)
+        m.cylinder(tx, th, tz, 0.62, 1.4, st["cone"], sides=8, r_top=0.0)
+        for k in range(floors):
+            m.box(tx - 0.49, base_h + k * fh + 0.5, tz, 0.05, 0.35, 0.18, GLASS_DARK)
+    # komín
+    cx = rnd.choice([-w / 3, w / 3])
+    m.box(cx, y + 0.2, zc - top_d / 4, 0.32, rise + 0.35, 0.32, st["base"], top=hexc("#3a3352"))
+    m.box(cx, y + rise + 0.5, zc - top_d / 4, 0.42, 0.1, 0.42, st["top"])
+    if style == "white" and v in (1, 2, 5):
+        m.cylinder(0, y + rise - 0.02, zc, 0.04, 0.5, st["trim"], sides=4, r_top=0.0)
+    return m
+
+
+# ---------------------------------------------------------------- opevnění
+
+def kwall(style: str) -> Mesh:
+    """Vysoká hradba 1 políčko: ochoz, cimbuří s prolukami, zkosená patka, kvádry."""
+    st = STYLES[style]
+    m = Mesh()
+    h = 4.2
+    m.box(0, 0, 0, 1.02, 0.6, 1.5, st["base"], top=st["stone"])
+    m.box(0, 0.6, 0, 1.02, h - 0.6, 1.2, st["stone"], top=st["top"])
+    for k in range(7):
+        y = 0.75 + k * 0.5
+        off = 0.25 if k % 2 else -0.05
+        for x in (-0.25 + off, 0.25 + off):
+            if -0.5 < x < 0.5:
+                for side in (-0.61, 0.61):
+                    m.box(x, y, side, 0.46, 0.42, 0.04, shade(st["stone"], 0.92 + 0.12 * ((k + int(x * 4)) % 2)))
+    m.box(0, h, 0, 1.02, 0.12, 1.34, st["top"])
+    for side in (-0.55, 0.55):
+        m.box(-0.25, h + 0.12, side, 0.42, 0.58, 0.24, st["stone"], top=st["top"])
+    m.box(0.25, h + 0.12, 0.55, 0.12, 0.25, 0.24, st["stone"])
+    m.box(0, h + 0.05, 0, 1.0, 0.06, 0.8, hexc("#7a6a58"))
+    return m
+
+
+def ktower(style: str) -> Mesh:
+    """Okrouhlá hradební věž 3×3 s kuželovou střechou (slate: plochá s cimbuřím a praporem)."""
+    st = STYLES[style]
+    m = Mesh()
+    r, h = 1.35, 7.2
+    m.cylinder(0, 0, 0, r + 0.2, 1.0, st["base"], sides=12, r_top=r, top=st["stone"])
+    m.cylinder(0, 1.0, 0, r, h - 1.0, st["stone"], sides=12, top=st["top"])
+    m.cylinder(0, h - 0.3, 0, r + 0.18, 0.5, st["top"], sides=12)
+    for i in range(12):
+        a = i / 12 * math.tau
+        if i % 2 == 0:
+            m.box(math.cos(a) * (r + 0.08), h + 0.2, math.sin(a) * (r + 0.08), 0.38, 0.5, 0.38, st["stone"], top=st["top"])
+    for y in (2.4, 4.2, 5.8):
+        for a in (0.4, 2.5, 4.4):
+            m.box(math.cos(a) * r, y, math.sin(a) * r, 0.1 if abs(math.sin(a)) > 0.7 else 0.14, 0.5, 0.1, GLASS_DARK)
+    if style == "slate":
+        m.cylinder(0, h + 0.2, 0, 0.9, 1.4, st["stone"], sides=8, top=st["top"])
+        m.cylinder(0, h + 1.6, 0, 1.0, 1.2, st["cone"], sides=8, r_top=0.0)
+        m.box(0, h + 2.7, 0, 0.05, 1.2, 0.05, IRON)
+        m.box(0.28, h + 3.4, 0, 0.5, 0.35, 0.02, st["banner"])
+    else:
+        m.cylinder(0, h + 0.15, 0, r + 0.3, 2.9 if style == "white" else 2.4, st["cone"], sides=12, r_top=0.0)
+        tip = h + (3.05 if style == "white" else 2.55)
+        m.cylinder(0, tip - 0.15, 0, 0.06, 0.8, st["trim"], sides=4, r_top=0.0)
+        if style == "white":
+            m.blob(0, tip + 0.1, 0, 0.12, st["trim"], 3)
+    return m
+
+
+def gatehouse(style: str) -> Mesh:
+    """Hlavní městská brána 3 políčka široká (průchod podél z): dvě hranolové věže, oblouk, mříž, erb."""
+    st = STYLES[style]
+    m = Mesh()
+    for x in (-1.25, 1.25):
+        m.box(x, 0, 0, 1.0, 6.4, 1.8, st["stone"], top=st["top"])
+        m.box(x, 0, 0, 1.15, 0.7, 1.95, st["base"])
+        for dz in (-0.7, 0.7):
+            m.box(x, 6.4, dz, 1.0, 0.5, 0.4, st["stone"])
+        roof = Mesh().gable_roof(1.1, 1.9, 0, 1.3, st["cone"], overhang=0.1, steps=4)
+        if style != "slate":
+            m.merge(roof, offset=(x, 6.4, 0))
+        for y in (2.5, 4.3):
+            m.box(x, y, 0.91, 0.14, 0.5, 0.04, GLASS_DARK)
+    m.box(0, 3.0, 0, 1.5, 3.0, 1.7, st["stone"], top=st["top"])
+    for x in (-0.55, 0.55):
+        m.beam((x, 3.0, 0.86), (x * 0.4, 3.35, 0.86), 0.2, st["top"])
+    m.box(0, 3.3, 0.86, 0.6, 0.2, 0.06, st["top"])
+    for x in (-0.5, -0.25, 0.0, 0.25, 0.5):
+        m.box(x, 2.0, 0.4, 0.06, 1.0, 0.06, IRON)
+    m.box(0, 2.55, 0.4, 1.2, 0.06, 0.06, IRON)
+    m.box(0, 4.3, 0.87, 0.7, 0.85, 0.05, st["banner"])
+    m.box(0, 4.55, 0.9, 0.3, 0.3, 0.03, st["trim"])
+    for x in (-0.45, 0.45):
+        m.box(x, 6.0, 0, 0.35, 0.45, 1.7, st["stone"])
+    return m
+
+
+# ---------------------------------------------------------------- velké stavby
+
+def grand_castle(style: str) -> Mesh:
+    """Hrad na kopci (21×17 políček): obvodový palác, donjon, věže. Každý styl má jinou siluetu."""
+    st = STYLES[style]
+    m = Mesh()
+    stone, top, roof = st["stone"], st["top"], st["cone"]
+    m.box(0, -1.0, 0, 20.5, 1.6, 16.5, st["base"], top=stone)
+    # hradby kolem nádvoří
+    for x0, z0, x1, z1 in ((-10, -8, 10, -8), (-10, 8, 10, 8), (-10, -8, -10, 8), (10, -8, 10, 8)):
+        length = math.hypot(x1 - x0, z1 - z0)
+        cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+        horiz = z0 == z1
+        m.box(cx, 0.6, cz, length if horiz else 1.1, 4.6, 1.1 if horiz else length, stone, top=top)
+        for k in range(int(length)):
+            t = -length / 2 + k + 0.5
+            if k % 2 == 0:
+                m.box(cx + (t if horiz else 0), 5.2, cz + (0 if horiz else t), 0.5 if horiz else 1.15, 0.55, 1.15 if horiz else 0.5, stone, top=top)
+    corner = Mesh().merge(ktower(style), scale=1.35)
+    for x, z in ((-10, -8), (10, -8), (-10, 8), (10, 8)):
+        m.merge(corner, offset=(x, 0.4, z))
+    # palácová křídla
+    wings = {
+        "river": [(-5.5, -4.5, 8.0, 5.5, 8.5), (5.0, -3.5, 7.0, 7.0, 10.0), (-6.0, 3.5, 6.0, 5.0, 7.0)],
+        "slate": [(0, -4.8, 16.0, 5.0, 9.0), (-6.5, 2.0, 5.0, 8.0, 8.0), (6.5, 2.0, 5.0, 8.0, 8.0)],
+        "white": [(0, -4.5, 12.0, 6.0, 10.5), (-6.5, 2.5, 5.0, 6.0, 8.5), (6.5, 2.5, 5.0, 6.0, 8.5)],
+    }[style]
+    for x, z, w, d, h in wings:
+        m.box(x, 0.6, z, w, h, d, stone)
+        m.box(x, 0.6 + h - 0.3, z, w + 0.2, 0.3, d + 0.2, top)
+        r = Mesh().gable_roof(w, d, 0, 2.6 if style != "white" else 2.2, roof, overhang=0.2, steps=8, tiles=12)
+        _gable_ends(r, w, d, 0, 2.6 if style != "white" else 2.2, stone)
+        m.merge(r, offset=(x, 0.6 + h, z))
+        for fl in range(1, int(h / 1.6)):
+            for k in range(int(w / 1.2)):
+                wx = x - w / 2 + 0.6 + k * 1.2
+                m.box(wx, 0.6 + fl * 1.6, z + d / 2 + 0.01, 0.36, 0.7, 0.04, st["window"] if (k + fl) % 3 == 0 else GLASS_DARK)
+                m.box(wx, 0.6 + fl * 1.6 - 0.06, z + d / 2 + 0.04, 0.5, 0.07, 0.1, top)
+    # donjon / dominanta
+    if style == "river":
+        # vysoká okrouhlá věž s ochozem a barevnou helmicí (krumlovská silueta)
+        m.cylinder(4.5, 0.6, 3.0, 2.0, 20.0, stone, sides=14)
+        m.cylinder(4.5, 20.6, 3.0, 2.5, 0.6, top, sides=14)
+        for i in range(14):
+            a = i / 14 * math.tau
+            m.box(4.5 + math.cos(a) * 2.4, 21.2, 3.0 + math.sin(a) * 2.4, 0.12, 1.0, 0.12, st["timber"])
+        m.cylinder(4.5, 21.2, 3.0, 1.7, 2.4, hexc("#e9c26a"), sides=14)
+        m.cylinder(4.5, 23.6, 3.0, 2.0, 1.4, roof, sides=14, r_top=1.2)
+        m.cylinder(4.5, 25.0, 3.0, 1.2, 1.2, hexc("#e9c26a"), sides=14, r_top=0.6)
+        m.cylinder(4.5, 26.2, 3.0, 0.6, 2.2, roof, sides=14, r_top=0.0)
+        for y in (4, 8, 12, 16):
+            for a in (0.3, 1.9, 3.5, 5.1):
+                m.box(4.5 + math.cos(a) * 2.0, y, 3.0 + math.sin(a) * 2.0, 0.18, 0.9, 0.18, GLASS_DARK)
+    elif style == "slate":
+        # mohutný hranolový donjon s nárožními věžičkami
+        m.box(0, 0.6, 1.5, 7.0, 22.0, 7.0, stone, top=top)
+        for k in range(14):
+            t = -3.25 + k * 0.5
+            for s in (-3.4, 3.4):
+                if k % 2 == 0:
+                    m.box(t, 22.6, 1.5 + s, 0.45, 0.7, 0.4, stone)
+                    m.box(s, 22.6, 1.5 + t, 0.4, 0.7, 0.45, stone)
+        for sx in (-3.5, 3.5):
+            for sz in (-2.0, 5.0):
+                m.cylinder(sx, 16.0, sz, 0.9, 8.5, stone, sides=10, top=top)
+                m.cylinder(sx, 24.5, sz, 1.05, 3.0, roof, sides=10, r_top=0.0)
+        m.cylinder(0, 22.6, 1.5, 2.2, 6.5, roof, sides=4, r_top=0.0)
+        for y in range(3, 21, 3):
+            m.box(0, y, 5.03, 0.5, 1.2, 0.05, GLASS_DARK)
+            m.box(3.53, y, 1.5, 0.05, 1.2, 0.5, GLASS_DARK)
+    else:
+        # bílý palác: štíhlé věže s modrými špicemi a zlatými makovicemi
+        for x, z, rr, h in ((0, -1.0, 1.9, 24.0), (-4.0, 0.5, 1.2, 17.0), (4.0, 0.5, 1.2, 17.0), (-2.0, -5.0, 0.9, 14.0), (2.0, -5.0, 0.9, 14.0)):
+            m.cylinder(x, 0.6, z, rr, h, stone, sides=12)
+            m.cylinder(x, 0.6 + h - 0.2, z, rr + 0.25, 0.5, st["trim"], sides=12)
+            m.cylinder(x, 0.6 + h + 0.3, z, rr + 0.15, rr * 4.2, roof, sides=12, r_top=0.0)
+            m.blob(x, 0.6 + h + 0.3 + rr * 4.2, z, 0.25, st["trim"], 5)
+            for y in range(3, int(h) - 1, 3):
+                m.box(x, y, z + rr, 0.3, 1.1, 0.05, st["window"] if y % 2 else GLASS_DARK)
+    # brána do nádvoří (+z)
+    m.box(0, 0.6, 8.0, 3.2, 6.0, 1.6, stone, top=top)
+    m.box(0, 0.6, 8.82, 1.8, 3.0, 0.05, hexc("#1f1a2e"))
+    m.box(0, 4.2, 8.85, 1.0, 1.0, 0.04, st["banner"])
+    for x in (-1.4, 1.4):
+        m.box(x, 6.6, 8.0, 0.6, 0.6, 1.6, stone)
+    return m
+
+
+def cathedral(style: str) -> Mesh:
+    """Katedrála 9×17: trojlodí, transept, dvojvěžové průčelí (+z), růžicové okno, opěráky."""
+    st = STYLES[style]
+    m = Mesh()
+    stone, top, roof = st["stone"], st["top"], hexc(st["roof"][1])
+    m.box(0, 0, 0, 9.0, 0.5, 17.0, st["base"], top=stone)
+    m.box(0, 0.5, -0.5, 5.0, 9.0, 14.0, stone)
+    for sx in (-1, 1):
+        m.box(sx * 3.3, 0.5, -0.5, 1.8, 5.0, 14.0, shade(stone, 0.95))
+        r = Mesh().gable_roof(14.0, 1.8, 0, 1.0, shade(roof, 0.9), overhang=0.1, steps=4)
+        m.merge(r, offset=(sx * 3.3, 5.5, -0.5), rot_y=90)
+        for k in range(6):
+            z = -6.5 + k * 2.3
+            m.beam((sx * 4.5, 0.5, z), (sx * 3.0, 7.5, z), 0.35, top)
+            m.box(sx * 4.25, 1.2, z + 1.1, 0.05, 2.8, 0.6, hexc("#6d5ba8") if k % 2 else hexc("#b0453b"))
+            m.box(sx * 2.52, 6.0, z + 1.1, 0.05, 2.2, 0.55, hexc("#4f6fb0"))
+    nave = Mesh().gable_roof(14.0, 5.0, 0, 3.4, roof, overhang=0.15, steps=10, tiles=14)
+    _gable_ends(nave, 14.0, 5.0, 0, 3.4, stone)
+    m.merge(nave, offset=(0, 9.5, -0.5), rot_y=90)
+    # transept
+    m.box(0, 0.5, -3.5, 9.0, 8.0, 3.6, stone)
+    tr = Mesh().gable_roof(9.0, 3.6, 0, 2.8, roof, overhang=0.15, steps=8, tiles=10)
+    _gable_ends(tr, 9.0, 3.6, 0, 2.8, stone)
+    m.merge(tr, offset=(0, 8.5, -3.5))
+    m.cylinder(0, 12.8, -3.5, 1.0, 5.5, roof, sides=8, r_top=0.0)
+    # apsida
+    m.cylinder(0, 0.5, -7.5, 2.5, 7.0, stone, sides=10)
+    m.cylinder(0, 7.5, -7.5, 2.7, 2.8, roof, sides=10, r_top=0.0)
+    # průčelí s věžemi
+    for sx in (-1, 1):
+        m.box(sx * 2.9, 0.5, 6.8, 2.6, 15.0, 2.6, stone, top=top)
+        for y in (6.0, 9.0, 12.0):
+            m.box(sx * 2.9, y, 8.11, 0.7, 1.8, 0.05, GLASS_DARK)
+        m.box(sx * 2.9, 15.4, 6.8, 2.9, 0.4, 2.9, top)
+        if style == "white":
+            m.cylinder(sx * 2.9, 15.8, 6.8, 1.5, 9.0, roof, sides=8, r_top=0.0)
+            m.blob(sx * 2.9, 24.9, 6.8, 0.3, st["trim"], 7)
+        elif style == "slate":
+            m.cylinder(sx * 2.9, 15.8, 6.8, 1.55, 7.0, roof, sides=4, r_top=0.0)
+        else:
+            m.cylinder(sx * 2.9, 15.8, 6.8, 1.4, 1.6, hexc("#e9c26a"), sides=8)
+            m.cylinder(sx * 2.9, 17.4, 6.8, 1.6, 2.0, roof, sides=8, r_top=0.7)
+            m.cylinder(sx * 2.9, 19.4, 6.8, 0.7, 4.8, roof, sides=8, r_top=0.0)
+    m.box(0, 0.5, 7.4, 3.4, 10.0, 1.4, stone, top=top)
+    m.cylinder(0, 7.0, 8.12, 1.25, 0.06, hexc("#b0453b"), sides=12)
+    m.cylinder(0, 7.0, 8.16, 0.8, 0.06, hexc("#4f6fb0"), sides=12)
+    m.box(0, 0.5, 8.12, 1.6, 3.6, 0.06, hexc("#1f1a2e"))
+    m.box(0, 4.1, 8.12, 2.2, 0.35, 0.12, top)
+    m.cylinder(0, 10.5, 7.4, 1.8, 2.2, stone, sides=3, r_top=0.0)
+    return m
+
+
+def town_hall(style: str) -> Mesh:
+    """Radnice 7×5 s hodinovou věží a podloubím."""
+    st = STYLES[style]
+    m = Mesh()
+    plaster = hexc(st["plaster"][0])
+    roof = hexc(st["roof"][0])
+    m.box(0, 0, 0, 7.0, 0.4, 5.0, st["base"], top=st["top"])
+    m.box(0, 0.4, -0.4, 6.6, 7.0, 4.0, plaster)
+    for x in (-2.8, -1.4, 0.0, 1.4, 2.8):
+        m.box(x, 0.4, 1.95, 0.4, 2.4, 0.4, st["stone"], top=st["top"])
+    m.box(0, 2.8, 1.95, 6.8, 0.4, 0.5, st["stone"])
+    for fl in (3.6, 5.4):
+        for x in (-2.4, -1.2, 0.0, 1.2, 2.4):
+            _window(m, st, x, fl, 1.61, 0.45, 0.85, (x + fl) % 2 > 0.5, "z")
+    r = Mesh().gable_roof(6.6, 4.0, 0, 2.4, roof, overhang=0.2, steps=8, tiles=12)
+    _gable_ends(r, 6.6, 4.0, 0, 2.4, plaster)
+    m.merge(r, offset=(0, 7.4, -0.4))
+    m.box(0, 0.4, -0.4, 1.8, 13.5, 1.8, st["stone"], top=st["top"])
+    m.cylinder(0, 10.5, 0.52, 0.65, 0.06, hexc("#f2ead0"), sides=12)
+    m.box(0, 10.5, 0.58, 0.06, 0.5, 0.03, IRON)
+    m.box(0.15, 10.75, 0.58, 0.4, 0.06, 0.03, IRON)
+    m.box(0, 13.9, -0.4, 2.1, 0.3, 2.1, st["top"])
+    m.cylinder(0, 14.2, -0.4, 1.4, 3.6, st["cone"], sides=4 if style == "slate" else 8, r_top=0.0)
+    m.box(0, 17.6, -0.4, 0.05, 0.9, 0.05, IRON)
+    m.box(0.25, 18.1, -0.4, 0.45, 0.3, 0.02, st["banner"])
+    return m
+
+
+def fountain(style: str) -> Mesh:
+    st = STYLES[style]
+    m = Mesh()
+    m.cylinder(0, 0, 0, 1.4, 0.55, st["stone"], sides=10, top=st["top"])
+    m.cylinder(0, 0.5, 0, 1.2, 0.03, hexc("#5aa0c8"), sides=10)
+    m.cylinder(0, 0.5, 0, 0.25, 1.3, st["stone"], sides=8)
+    m.cylinder(0, 1.6, 0, 0.6, 0.25, st["stone"], sides=8, top=st["top"])
+    m.cylinder(0, 1.82, 0, 0.5, 0.03, hexc("#7cc0e0"), sides=8)
+    m.cylinder(0, 1.85, 0, 0.12, 0.6, st["trim"], sides=6)
+    m.blob(0, 2.5, 0, 0.18, st["trim"], 9)
+    return m
+
+
+def statue(style: str) -> Mesh:
+    st = STYLES[style]
+    bronze = hexc("#6f8a72") if style != "white" else hexc("#d6c79a")
+    m = Mesh()
+    m.box(0, 0, 0, 1.2, 1.3, 1.2, st["stone"], top=st["top"])
+    m.box(0, 1.3, 0, 1.0, 0.15, 1.0, st["top"])
+    m.box(0, 1.45, 0, 0.5, 1.1, 0.35, bronze)
+    m.blob(0, 2.75, 0, 0.2, bronze, 3)
+    m.beam((0.25, 2.3, 0), (0.55, 3.2, 0.1), 0.1, bronze)
+    m.beam((0.55, 3.2, 0.1), (0.6, 3.9, 0.1), 0.05, bronze)
+    m.beam((-0.25, 2.3, 0), (-0.4, 1.8, 0.15), 0.1, bronze)
+    return m
+
+
+# ---------------------------------------------------------------- venkov
+
+def windmill() -> Mesh:
+    m = Mesh()
+    m.cylinder(0, 0, 0, 1.3, 0.4, hexc("#8a8296"), sides=8, top=hexc("#a9a3bd"))
+    m.cylinder(0, 0.4, 0, 1.1, 5.0, PLASTER, sides=8, r_top=0.8)
+    m.cylinder(0, 5.4, 0, 1.0, 1.6, THATCH, sides=8, r_top=0.0)
+    m.box(0, 0.4, 1.05, 0.55, 1.0, 0.1, hexc("#6b4430"))
+    hub = (0, 4.6, 1.15)
+    for k in range(4):
+        a = k * math.pi / 2 + 0.3
+        tip = (math.cos(a) * 3.2, 4.6 + math.sin(a) * 3.2, 1.25)
+        m.beam(hub, tip, 0.1, WOOD_DARK)
+        side = (math.cos(a + 0.18) * 3.0, 4.6 + math.sin(a + 0.18) * 3.0, 1.27)
+        mid = (math.cos(a + 0.25) * 1.0, 4.6 + math.sin(a + 0.25) * 1.0, 1.27)
+        m.quad((math.cos(a) * 1.0, 4.6 + math.sin(a) * 1.0, 1.28), mid, side, (tip[0], tip[1], 1.28), hexc("#efe6d0"))
+    m.box(0, 4.45, 1.05, 0.35, 0.35, 0.3, WOOD_DARK)
+    return m
+
+
+def watermill() -> Mesh:
+    m = Mesh()
+    house = Mesh()
+    m.box(0, 0, 0, 3.0, 0.5, 4.0, hexc("#777586"), top=hexc("#9c97ad"))
+    m.box(0, 0.5, 0, 2.8, 2.4, 3.6, PLASTER)
+    _timber_frame(m, STYLES["rural"], 2.8, 3.6, 0.5, 2.9)
+    house.gable_roof(2.8, 3.6, 0, 1.4, hexc("#8a4b3a"), overhang=0.25, steps=6)
+    _gable_ends(house, 2.8, 3.6, 0, 1.4, PLASTER)
+    m.merge(house, offset=(0, 2.9, 0), rot_y=90)
+    # kolo
+    cx, cy = 1.75, 1.3
+    for k in range(12):
+        a = k / 12 * math.tau
+        m.beam((cx, cy, 0), (cx, cy + math.sin(a) * 1.3, math.cos(a) * 1.3), 0.08, WOOD_DARK)
+        m.box(cx, cy + math.sin(a) * 1.25, math.cos(a) * 1.25, 0.6, 0.08, 0.32, WOOD)
+    m.cylinder(cx, cy - 0.15, 0, 0.2, 0.3, IRON, sides=6)
+    return m
+
+
+def barn() -> Mesh:
+    m = Mesh()
+    red = hexc("#8a3f2f")
+    m.box(0, 0, 0, 3.0, 0.3, 4.6, hexc("#777586"))
+    m.box(0, 0.3, 0, 2.8, 2.3, 4.4, red)
+    for z in (-2.2, -1.1, 0.0, 1.1, 2.2):
+        for sx in (-1.41, 1.41):
+            m.box(sx, 0.3, z, 0.05, 2.3, 0.08, WOOD_DARK)
+    r = Mesh().gable_roof(4.4, 2.8, 0, 1.6, hexc("#5e3b27"), overhang=0.3, steps=6)
+    _gable_ends(r, 4.4, 2.8, 0, 1.6, red)
+    m.merge(r, offset=(0, 2.6, 0), rot_y=90)
+    m.box(0, 0.3, 2.21, 1.4, 1.9, 0.05, WOOD_DARK)
+    m.beam((-0.7, 0.3, 2.24), (0.7, 2.2, 2.24), 0.07, hexc("#e8d6b0"))
+    m.beam((0.7, 0.3, 2.24), (-0.7, 2.2, 2.24), 0.07, hexc("#e8d6b0"))
+    m.box(0, 3.0, 2.22, 0.5, 0.5, 0.05, hexc("#2b2433"))
+    return m
+
+
+def crop(kind: str) -> Mesh:
+    """Jedno políčko pole: řádky obilí / zelí / vinice (průchozí)."""
+    m = Mesh()
+    rnd = random.Random(hash(kind) & 0xFFF)
+    if kind == "wheat":
+        for row in range(3):
+            z = -0.33 + row * 0.33
+            for k in range(5):
+                x = -0.4 + k * 0.2 + rnd.uniform(-0.03, 0.03)
+                h = rnd.uniform(0.45, 0.6)
+                c = hexc(rnd.choice(["#e2c45a", "#d6b24a", "#ecd27a"]))
+                m.box(x, 0, z, 0.1, h, 0.12, c, top=shade(c, 1.1))
+                m.box(x, h, z, 0.13, 0.12, 0.15, hexc("#c9a040"))
+    elif kind == "veg":
+        for row in range(3):
+            for k in range(3):
+                x, z = -0.33 + k * 0.33, -0.33 + row * 0.33
+                m.blob(x, 0.12, z, 0.13, hexc(rnd.choice(["#5f9a3a", "#77b04a", "#4f8a3a"])), row * 3 + k, squash=0.75)
+    elif kind == "vine":
+        m.box(0, 0, -0.45, 0.06, 0.9, 0.06, WOOD_DARK)
+        m.box(0, 0, 0.45, 0.06, 0.9, 0.06, WOOD_DARK)
+        m.box(0, 0.8, 0, 0.03, 0.03, 0.95, WOOD_DARK)
+        for k in range(4):
+            m.blob(0, 0.6, -0.36 + k * 0.24, 0.17, hexc("#4f7f34"), k, squash=1.1)
+            m.blob(0.08, 0.45, -0.3 + k * 0.24, 0.06, hexc("#5a2f6a"), k + 9)
+    return m
+
+
+def orchard_tree(seed: int) -> Mesh:
+    rnd = random.Random(seed)
+    m = Mesh()
+    m.cylinder(0, 0, 0, 0.1, 0.9, WOOD_DARK, sides=5, r_top=0.07)
+    m.blob(0, 1.25, 0, 0.6, hexc("#5f9a3a" if seed % 2 else "#6aa046"), seed, squash=0.85)
+    fruit = hexc("#d8402e" if seed % 2 else "#e6b03a")
+    for _ in range(7):
+        a = rnd.uniform(0, math.tau)
+        m.blob(math.cos(a) * 0.5, rnd.uniform(1.0, 1.55), math.sin(a) * 0.5, 0.07, fruit, rnd.randint(0, 99))
+    return m
+
+
+def hedge() -> Mesh:
+    m = Mesh()
+    m.box(0, 0, 0, 1.0, 0.9, 0.7, hexc("#4f7f34"), top=hexc("#6a9a44"))
+    for k in range(3):
+        m.blob(-0.33 + k * 0.33, 0.9, 0, 0.2, hexc("#5a8a3a"), k, squash=0.6)
+    return m
+
+
+def flowerbed() -> Mesh:
+    m = Mesh()
+    rnd = random.Random(4)
+    m.box(0, 0, 0, 0.95, 0.12, 0.95, hexc("#6b4a34"))
+    for _ in range(10):
+        x, z = rnd.uniform(-0.38, 0.38), rnd.uniform(-0.38, 0.38)
+        m.box(x, 0.12, z, 0.04, 0.2, 0.04, hexc("#4f7f34"))
+        m.blob(x, 0.34, z, 0.07, hexc(rnd.choice(["#e05a7a", "#f2d05a", "#f2f2ea", "#b05ad0", "#ff8a3a"])), rnd.randint(0, 99))
+    return m
+
+
+def pier() -> Mesh:
+    m = Mesh()
+    for k in range(5):
+        m.box(0, 0.05, -0.4 + k * 0.2, 1.0, 0.07, 0.18, hexc("#8a6a4a" if k % 2 else "#7a5a3c"))
+    for x in (-0.45, 0.45):
+        m.cylinder(x, -0.8, 0.4, 0.07, 1.1, WOOD_DARK, sides=6)
+    return m
+
+
+def sailboat() -> Mesh:
+    m = Mesh()
+    hull = hexc("#6b4430")
+    for side in (-1, 1):
+        m.quad((0, 0.6, -3.2), (side * 1.0, 0.6, -1.5), (side * 0.7, -0.2, -1.3), (0, -0.2, -2.8), hull)
+        m.quad((side * 1.0, 0.6, -1.5), (side * 1.0, 0.6, 2.2), (side * 0.7, -0.2, 2.0), (side * 0.7, -0.2, -1.3), hull)
+        m.quad((side * 1.0, 0.6, 2.2), (0, 0.7, 3.0), (0, -0.2, 2.6), (side * 0.7, -0.2, 2.0), hull)
+    m.box(0, 0.1, 0, 1.7, 0.1, 4.6, hexc("#a07a52"))
+    m.box(0, 0.1, 2.2, 1.6, 1.0, 1.2, hexc("#8a6a4a"))
+    m.cylinder(0, 0.2, -0.3, 0.09, 6.5, WOOD_DARK, sides=6)
+    m.quad((0.05, 1.5, -0.2), (0.05, 1.5, 2.2), (0.05, 6.4, -0.2), (0.05, 6.4, -0.2), hexc("#efe6d0"))
+    m.quad((0.05, 6.4, -0.2), (0.05, 1.5, 2.2), (0.05, 1.5, -0.2), (0.05, 6.4, -0.2), hexc("#e2d8c0"))
+    m.box(0, 1.2, -0.3, 0.06, 5.0, 2.6, hexc("#efe6d0"))
+    m.box(0, 6.6, -0.3, 0.02, 0.4, 0.7, hexc("#b0302a"))
+    return m
+
+
+# ---------------------------------------------------------------- vzdálená scenérie
+
+def far_mountain(seed: int) -> Mesh:
+    """Pohoří na obzoru (~70 × 30 m): skalní štíty se sněhem, nízký počet polygonů."""
+    rnd = random.Random(seed)
+    m = Mesh()
+    rock = [hexc("#6f6a82"), hexc("#7d7695"), hexc("#625d74")]
+    snow = hexc("#eef0f6")
+    for k in range(5):
+        cx = -30 + k * 15 + rnd.uniform(-4, 4)
+        h = rnd.uniform(18, 34)
+        r = rnd.uniform(10, 16)
+        sides = 6
+        base = [(cx + math.cos(a) * r * rnd.uniform(0.8, 1.15), 0, math.sin(a) * r * rnd.uniform(0.7, 1.0))
+                for a in [i / sides * math.tau for i in range(sides)]]
+        peak = (cx + rnd.uniform(-2, 2), h, rnd.uniform(-2, 2))
+        for i in range(sides):
+            a, b = base[i], base[(i + 1) % sides]
+            col = rock[(i + k) % 3]
+            m.tri(b, a, peak, shade(col, 0.85 + 0.2 * (i % 2)))
+            # sněhová čepice
+            t = 0.68
+            sa = tuple(peak[j] + (a[j] - peak[j]) * (1 - t) for j in range(3))
+            sb = tuple(peak[j] + (b[j] - peak[j]) * (1 - t) for j in range(3))
+            m.tri(sb, sa, (peak[0], peak[1] + 0.05, peak[2]), snow)
+    return m
+
+
+def far_castle(seed: int) -> Mesh:
+    """Silueta hradu na kopci na obzoru (~25 m vysoký)."""
+    rnd = random.Random(seed)
+    m = Mesh()
+    hill = hexc("#5a7a4a")
+    m.cylinder(0, 0, 0, 14, 6, hill, sides=9, r_top=7, top=hexc("#6a8a52"))
+    stone = hexc("#a8a0b4")
+    roof = hexc(rnd.choice(["#8b4333", "#4f5a73", "#3e6aa8"]))
+    m.box(0, 6, 0, 9, 5, 6, stone, top=stone)
+    for x, z in ((-4.5, -3), (4.5, -3), (-4.5, 3), (4.5, 3)):
+        h = rnd.uniform(7, 11)
+        m.cylinder(x, 6, z, 1.1, h, stone, sides=8)
+        m.cylinder(x, 6 + h, z, 1.4, 3, roof, sides=8, r_top=0)
+    m.box(1, 6, 0, 3, 13, 3, stone)
+    m.cylinder(1, 19, 0, 2.3, 4, roof, sides=4, r_top=0)
+    return m
+
+
+def far_hills(seed: int) -> Mesh:
+    """Zvlněné zalesněné kopce na obzoru (~80 m pás)."""
+    rnd = random.Random(seed)
+    m = Mesh()
+    for k in range(7):
+        cx = -36 + k * 12 + rnd.uniform(-3, 3)
+        m.blob(cx, 0, rnd.uniform(-3, 3), rnd.uniform(9, 14), hexc(rnd.choice(["#4f6f3e", "#5a7a46", "#46663a"])), seed + k, squash=0.45)
+        for t in range(6):
+            a = rnd.uniform(0, math.tau)
+            rr = rnd.uniform(2, 8)
+            m.cylinder(cx + math.cos(a) * rr, rnd.uniform(2.5, 4.5), math.sin(a) * rr, 1.4, 4.5, hexc("#3a5a32"), sides=5, r_top=0)
+    return m
+
+
+def build_all() -> list[str]:
+    models = {}
+    for style in STYLES:
+        for v in range(6):
+            models[f"khouse_{style}_{v}"] = kingdom_house(style, v)
+        models[f"castle_wall_{style}"] = kwall(style)
+        models[f"tower_{style}"] = ktower(style)
+        models[f"gatehouse_{style}"] = gatehouse(style)
+        models[f"fountain_{style}"] = fountain(style)
+        models[f"statue_{style}"] = statue(style)
+        if style != "rural":
+            models[f"grand_castle_{style}"] = grand_castle(style)
+            models[f"cathedral_{style}"] = cathedral(style)
+            models[f"town_hall_{style}"] = town_hall(style)
+    models.update({
+        "windmill": windmill(), "watermill": watermill(), "barn": barn(),
+        "crop_wheat": crop("wheat"), "crop_veg": crop("veg"), "crop_vine": crop("vine"),
+        "orchard_tree_0": orchard_tree(1), "orchard_tree_1": orchard_tree(2),
+        "hedge": hedge(), "flowerbed": flowerbed(), "pier": pier(), "sailboat": sailboat(),
+        "far_mountain_0": far_mountain(1), "far_mountain_1": far_mountain(2), "far_mountain_2": far_mountain(3),
+        "far_castle_0": far_castle(4), "far_castle_1": far_castle(5), "far_hills_0": far_hills(6), "far_hills_1": far_hills(7),
+    })
+    for name, mesh in models.items():
+        write_glb(out(f"models/{name}.glb"), mesh)
+    return [f"models/{n}.glb" for n in models]
+
+
+if __name__ == "__main__":
+    paths = build_all()
+    print(len(paths), "modelů")

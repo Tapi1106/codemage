@@ -243,7 +243,7 @@ func _gate_towards(region: int, boss_goal: bool, giver := "") -> Dictionary:
 					info[key] = state.get_node_property_value(0, i)
 			_scene_graph[path] = info
 	var queue: Array = []
-	var visited := {_scene.scene_file_path: true}
+	var visited := {str(_scene.get("scene_path") if _scene.get("scene_path") else _scene.scene_file_path): true}
 	for i in mini(_scene.portals.size(), _world.portals.size()):
 		var gate: Dictionary = _scene.portals[i]
 		if _world.portals[i] != null and _gate_open(gate):

@@ -1334,3 +1334,25 @@ Vývojový průchod lze spustit příkazem `godot --path game --script res://too
 ## D-222 – Architektura hradních měst a venkovských staveb
 
 Město Funkcí, Citadela Tříd a Město Hlaviček mají odlišné modely hradů, městské kostely, další řady domů a ulice spojující podhradí s pevností. Město Funkcí dostalo nábřeží, most a přivázané čluny. Sdílené modely domů a hostince mají členěné podezdívky, okenní příčky a dveřní kování. Okraje vesnických polí doplňují drobné stavby a stromy. Vývojový souvislý svět vykresluje stejné hrady a používá oplocené dvory v osadách mezi regiony.
+
+
+## D-223 – Obří království (rozhodnuto bez Daniela – ke kontrole)
+
+Města Funkcí, Citadela Tříd a Město Hlaviček mají 256 × 304 polí. Původní jádro 128 × 97 (D-219) zůstává beze změny, aby platily souřadnice úkolů. Generátor `tools/maps/kingdoms.py` staví hradby s věžemi a branami, ulice s domy natočenými do ulice, náměstí s kašnou, katedrálu, radnici a velký hrad. Každé město má jiný půdorys i sloh (říční město, horská citadela, jezerní město). Venkov tvoří pole, sady, vinice, mlýny, statky, lesy a potoky. Výšky terénu ukládá do `<mapa>.heights`. Nové modely pochází z `tools/art/kingdom_models.py`. Původní mapy ChatGPT jsou uložené v `tools/maps/kingdom_cores/`.
+
+## D-224 – Jedna velká mapa místo jednotlivých map (podle zadání Daniela)
+
+`tools/maps/world.py` skládá regiony za sebou (od západu k východu) do `world.txt` a doplní krajinu. Mezi regiony vede 46 polí divočiny, silnice a statek. Divočina je kulisa: neprostupný pás lesa podél cesty a uzavřené okraje regionů. Generátor ověří, že se dojde do všech regionů, že nejde utéct do divočiny a že stráž nejde obejít. Stráž (`road_guard.gd`) převezme podmínku dřívější brány do dalšího regionu. Arény zůstávají zvlášť (podle Daniela).
+
+Rozhodnuto bez Daniela – ke kontrole:
+
+- Síně Jádra a Rady mají východ proražený ve zdi k silnici.
+- Ve světě se nepoužívá zmenšená vesnice před první zkouškou (village_core), cestu dál hlídá stráž.
+
+## D-225 – Kreslení po blocích a dálkový pohled (rozhodnuto bez Daniela – ke kontrole)
+
+`WorldTerrain` staví bloky 32 × 32 (stejný GridWorld) v okruhu 4 bloků. Za ním je hrubý terén (krok 4 m, barvy `world_lod.png`), kuželové stromy do 14 bloků a dominanty jako samostatné modely. Mlha ve světě je 0,22× hustoty regionu (0,0035–0,011), kamera dohlédne 900 m. Části dávkových modelů jsou v mezipaměti, normály terénu se počítají jednou a navazují přes švy bloků.
+
+## D-226 – Přechod mezi kraji výměnou dat regionu (rozhodnuto bez Daniela – ke kontrole)
+
+Postavy, úkoly, mapy a okna hry jsou svázané s regionem. Proto se na hranici kraje vymění scéna se stejným světem. Terén se přenese (`WorldTerrain.kept`), hráč pokračuje na stejném místě se stejným natočením kamery, zdravím a manou. Na hranici se krátce prolne obraz, zobrazí se jméno kraje a hra se uloží. Souřadnice uvnitř scény jsou souřadnice regionu (terén je posunutý o počátek regionu). Klíče uložených truhel, pečetí a pozic se proto nemění. Plynulý přechod bez prolnutí by vyžadoval přepojit všechna okna a úkoly na světové souřadnice. Zůstává jako možný další krok.

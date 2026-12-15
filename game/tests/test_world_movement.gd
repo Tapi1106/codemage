@@ -124,9 +124,9 @@ func test_low_regional_relief_keeps_roads_level_and_matches_collision() -> void:
 	var grid: GridWorld = city.world
 	var ridge := Vector3.ZERO
 	var road := Vector3.INF
-	# Původní krajina severně od nového hradního svahu.
+	# Původní krajina severně od nového hradního svahu (D-223: jádro původní mapy, 128 polí na šířku).
 	for z in mini(80, grid.map_size.y):
-		for x in grid.map_size.x:
+		for x in mini(128, grid.map_size.x):
 			if not grid.is_walkable(Vector2i(x, z)):
 				continue
 			var point := grid.grounded(Vector3(x + 0.5, 0.0, z + 0.5))
@@ -143,7 +143,14 @@ func test_low_regional_relief_keeps_roads_level_and_matches_collision() -> void:
 	assert_false(hit.is_empty())
 	if not hit.is_empty():
 		assert_almost_eq(hit.position.y, ridge.y, 0.01)
-	var castle_gate := grid.grounded(Vector3(64.5, 0, 117.5))
+	# D-223: velký hrad na kopci nad řekou – nejbližší průchozí místo u hradu
+	var castle_gate := Vector3.INF
+	var castle := _find_char(grid, "\uE1A2")
+	for r in range(10, 20):
+		for d in [Vector2i(0, r), Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, -r)]:
+			var cell: Vector2i = castle + d
+			if castle_gate == Vector3.INF and grid.is_walkable(cell):
+				castle_gate = grid.grounded(Vector3(cell.x + 0.5, 0, cell.y + 0.5))
 	assert_gt(castle_gate.y, 8.0)
 	ray.from = castle_gate + Vector3.UP * 0.25
 	ray.to = castle_gate + Vector3.DOWN * 0.25
@@ -151,6 +158,14 @@ func test_low_regional_relief_keeps_roads_level_and_matches_collision() -> void:
 	assert_false(hit.is_empty(), "Pod hradní branou je průchozí terén s kolizí")
 	if not hit.is_empty():
 		assert_almost_eq(hit.position.y, castle_gate.y, 0.01)
+
+
+static func _find_char(grid: GridWorld, ch: String) -> Vector2i:
+	for z in grid.map_size.y:
+		for x in grid.map_size.x:
+			if grid.cell_char(x, z) == ch:
+				return Vector2i(x, z)
+	return Vector2i(-1, -1)
 
 
 func test_mountain_relief_keeps_ground_and_bridge_collision() -> void:

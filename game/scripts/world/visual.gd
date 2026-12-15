@@ -79,7 +79,19 @@ static func prop_surface(model_name: String) -> int:
 		if model_name.begins_with(prefix + "_"):
 			model_name = prefix
 			break
+	# D-223: modely království a krajiny
+	for pair in [["khouse_", 3], ["castle_wall_", 7], ["tower_", 1], ["gatehouse_", 1], ["grand_castle_", 1],
+			["cathedral_", 1], ["town_hall_", 3], ["fountain_", 1], ["statue_", 1], ["crop_", 4], ["orchard_tree", 4],
+			["far_mountain", 7], ["far_castle", 1], ["far_hills", 4]]:
+		if model_name.begins_with(pair[0]):
+			return pair[1]
 	match model_name:
+		"windmill", "watermill", "barn":
+			return 3
+		"hedge", "flowerbed":
+			return 4
+		"pier", "sailboat":
+			return 2
 		"gate", "gate_open", "travel_arch", "trial_portal", "tower", "keep", "royal_castle", "town_church", "well", "pillar", "low_wall", "dungeon_wall", "dungeon_pillar", "waystone", "altar_self", "sarcophagus", "rune_stone", "city_arcade", "forge_chimney":
 			return 1  # zděný kámen
 		"bench", "bridge", "riverboat", "cart", "crate", "fence", "barrel", "lantern_post", "notice_board", "chest", "torch":

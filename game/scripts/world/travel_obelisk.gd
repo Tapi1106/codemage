@@ -13,7 +13,7 @@ func prompt() -> String:
 
 
 func interact(game: Node) -> void:
-	var current := str(game.scene_file_path).get_file().get_basename()
+	var current := str(game.get("scene_path") if game.get("scene_path") else game.scene_file_path).get_file().get_basename()
 	var flag := "obelisk:" + current
 	if flag not in GameState.flags:
 		GameState.flags.append(flag)

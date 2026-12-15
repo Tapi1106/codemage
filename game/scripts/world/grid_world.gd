@@ -49,7 +49,17 @@ const OBJECTS := {
 	"\uE197": "city_arcade",
 	"\uE198": "town_house",
 	"\uE19B": "royal_castle", "\uE19C": "town_church", "\uE19D": "riverboat",
+	# D-223: království a venkov
+	"\uE1A0": "gatehouse", "\uE1A1": "khouse", "\uE1A2": "grand_castle", "\uE1A3": "cathedral", "\uE1A4": "town_hall",
+	"\uE1A5": "fountain", "\uE1A6": "statue", "\uE1A7": "windmill", "\uE1A8": "watermill", "\uE1A9": "barn",
+	"\uE1AA": "crop_wheat", "\uE1AB": "crop_veg", "\uE1AC": "crop_vine", "\uE1AD": "orchard_tree", "\uE1AE": "hedge",
+	"\uE1AF": "flowerbed", "\uE1B0": "pier", "\uE1B1": "sailboat",
 }
+## D-223: stavební styl map (domy, hradby, věže, brány, kašny…)
+const MAP_STYLE := {"city": "river", "citadel": "slate", "headers_city": "white", "village": "rural", "village_core": "rural"}
+## D-223: modely kreslené dávkově (MultiMesh) – statická architektura a pole; počítá se natočení
+const ARCH_BATCHED := ["khouse", "castle_wall", "tower", "crop_wheat", "crop_veg", "crop_vine", "orchard_tree", "hedge",
+	"flowerbed", "fence", "low_wall", "haystack", "woodpile", "barrel", "crate", "bench", "pier"]
 ## podklad pod objekty a postavami
 const UNDER := {
 	"\uE197": "c",
@@ -58,16 +68,23 @@ const UNDER := {
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
 	"\uE16A": "~", "\uE16B": "=", "\uE172": "c", "\uE173": "~", "\uE175": "~", "\uE178": "~", "\uE176": ".", "\uE177": ".", "\uE174": ".", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
+	"\uE1A0": "c", "\uE1A1": "c", "\uE1A2": "s", "\uE1A3": "s", "\uE1A4": "s", "\uE1A5": "s", "\uE1A6": "s",
+	"\uE1A7": ".", "\uE1A8": ".", "\uE1A9": ".", "\uE1AA": "\uE19A", "\uE1AB": "\uE199", "\uE1AC": "\uE199",
+	"\uE1AD": ",", "\uE1AE": ",", "\uE1AF": "s", "\uE1B0": "~", "\uE1B1": "~",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
-	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197", "\uE198", "\uE19B", "\uE19C", "\uE19D"]
+	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197", "\uE198", "\uE19B", "\uE19C", "\uE19D",
+	"\uE1A1", "\uE1A2", "\uE1A3", "\uE1A4", "\uE1A5", "\uE1A6", "\uE1A7", "\uE1A8", "\uE1A9", "\uE1AD", "\uE1AE", "\uE1B1"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
 	"royal_castle": Vector2(10.2, 6.7), "town_church": Vector2(2.8, 4.3), "riverboat": Vector2(1.0, 3.2),
 	"smithy": Vector2(3, 2.6), "town_house": Vector2(2.85, 2.9), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2),
-	"city_arcade": Vector2(2.94, 1.28)}
+	"city_arcade": Vector2(2.94, 1.28),
+	"khouse": Vector2(2.9, 2.9), "grand_castle": Vector2(20.5, 16.5), "cathedral": Vector2(9.0, 17.0), "town_hall": Vector2(7.0, 5.0),
+	"fountain": Vector2(2.6, 2.6), "statue": Vector2(1.2, 1.2), "windmill": Vector2(2.4, 2.4), "watermill": Vector2(3.0, 4.0),
+	"barn": Vector2(3.0, 4.6), "orchard_tree": Vector2(0.4, 0.4), "hedge": Vector2(1.0, 0.7), "sailboat": Vector2(2.0, 6.0)}
 const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded", "\uE167": "guarded", "\uE168": "guarded"}
 const HUNT_SIGNS := {"\uE164": 0, "\uE165": 1, "\uE166": 2}
 const BROKEN_THINGS := {"\uE172": "bell", "\uE173": "bridge", "\uE174": "guard_golem"}   ## D-149
@@ -126,6 +143,12 @@ var torch_energy := 2.2
 var map_size := Vector2i.ZERO
 var tree_count := 0             ## stromy na mapě (kreslené dávkově přes MultiMesh)
 var _map_name := ""
+## D-223: ve světě nese blok mapy jméno regionu, podle kterého se barví voda, cesty a styl staveb
+var style_name := ""
+## D-223 (jeden svět): region jen jako data – obrys, výšky, postavy a cíle; vzhled a kolize kreslí WorldTerrain
+var data_only := false
+## mimo obdélník regionu (cesta k sousednímu regionu) se výška ptá světa
+var outside_height := Callable()
 var _heights := PackedFloat32Array()
 var _rows: PackedStringArray = []
 var _body: StaticBody3D
@@ -179,6 +202,15 @@ func load_text(text: String) -> void:
 				_heights[z * (map_size.x + 1) + x] = streamed_height.call(x, z)
 	else:
 		_build_heights()
+	if data_only:
+		for z in _rows.size():
+			for x in _rows[z].length():
+				_place(_rows[z][x], x, z)
+		for i in range(portals.size() - 1, -1, -1):
+			if portals[i] != null:
+				break
+			portals.pop_back()
+		return
 	_body = StaticBody3D.new()
 	_body.name = "Collision"
 	_body.collision_layer = 1
@@ -260,7 +292,7 @@ func _relief_cliff(mesh: SurfaceTool, start: int, end: int, border: float, horiz
 			var swap := a
 			a = b
 			b = swap
-		var ledge := Color("#807369") if _map_name == "mountains" else Color("#675744")
+		var ledge := Color("#807369") if _style() == "mountains" else Color("#675744")
 		var shift := normal * (0.25 if i % 3 == 0 else 0.1)
 		var foot_a := a + Vector3.DOWN * 3.2 + shift
 		var foot_b := b + Vector3.DOWN * 3.2 + shift
@@ -313,6 +345,10 @@ func is_walkable(cell: Vector2i) -> bool:
 
 # ---------------------------------------------------------------- terén
 
+func _style() -> String:
+	return style_name if style_name != "" else _map_name
+
+
 func _is_region_exit(cell: Vector2i) -> bool:
 	var tile := cell_char(cell.x, cell.y)
 	return tile in ["\uE190", "\uE191", "\uE192"]
@@ -332,6 +368,8 @@ func _height_vertex(x: int, z: int) -> float:
 
 ## Stejná úhlopříčka dlaždice jako v síti a kolizi.
 func height_at(x: float, z: float) -> float:
+	if outside_height.is_valid() and (x < 0.0 or z < 0.0 or x > map_size.x or z > map_size.y):
+		return outside_height.call(x, z)
 	if not has_relief() or x < 0.0 or z < 0.0 or x > map_size.x or z > map_size.y:
 		return 0.0
 	var ix := mini(floori(x), map_size.x - 1)
@@ -363,6 +401,8 @@ static func terrain_of(node: Node) -> GridWorld:
 
 func _build_heights() -> void:
 	_heights.clear()
+	if _load_height_file():
+		return
 	var low_relief := _map_name in LOW_RELIEF
 	if (not low_relief and not has_high_relief()) or map_size.x < 1 or map_size.y < 1:
 		return
@@ -453,6 +493,8 @@ static func _hill(p: Vector2, center: Vector2, width: Vector2) -> float:
 
 
 func _build_ground() -> void:
+	var style := _style()
+	_prepare_normals()
 	var tools := {}
 	var faces := PackedVector3Array()
 	var rnd := RandomNumberGenerator.new()
@@ -469,9 +511,9 @@ func _build_ground() -> void:
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				tools[kind] = st
 			var col := Color(info[1]) * ground_tint
-			if _map_name == "forest" and kind == "path":
+			if style == "forest" and kind == "path":
 				col = col.lerp(Color("#c5a27b"), 0.62)
-			if kind == "path" and _map_name not in ["", "village_core"] and not _map_name.begins_with("boss_"):
+			if kind == "path" and style not in ["", "village_core"] and not style.begins_with("boss_"):
 				var cell := Vector2i(x, z)
 				if [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
 						func(side): return _is_region_exit(cell + side)):
@@ -480,10 +522,10 @@ func _build_ground() -> void:
 			col = Color(col.r + jitter, col.g + jitter, col.b + jitter * 0.5)
 			if g == "*":
 				col = col.lerp(Color("#e8d25a"), 0.12)
-			if _map_name == "swamp" and (kind in ["path", "planks"] or cell_char(x, z) == "B"):
+			if style == "swamp" and (kind in ["path", "planks"] or cell_char(x, z) == "B"):
 				if kind != "water":
 					col = col.lerp(Color("#c8a47a"), 0.38)
-			if _map_name == "court" and kind in ["plaza", "cobble"]:
+			if style == "court" and kind in ["plaza", "cobble"]:
 				col = col.lerp(Color("#b5a48b"), 0.34)
 			var y := -WATER_DEPTH if kind == "water" else 0.0
 			var a := Vector3(x, _height_vertex(x, z) + y, z)
@@ -491,12 +533,12 @@ func _build_ground() -> void:
 			var c := Vector3(x + 1, _height_vertex(x + 1, z + 1) + y, z + 1)
 			var d := Vector3(x, _height_vertex(x, z + 1) + y, z + 1)
 			if kind == "water":
-				var water_color := Color("#315d58") if _map_name in ["swamp", "boss_r5"] else Color(info[1])
-				if _map_name == "memory_forge":
+				var water_color := Color("#315d58") if style in ["swamp", "boss_r5"] else Color(info[1])
+				if style == "memory_forge":
 					water_color = Color("#d43a17")
 				_water_surface(tools[kind], a, b, c, d, x, z, water_color)
 			elif has_relief():
-				if _map_name == "mountains" and kind in ["grass", "forest"]:
+				if style == "mountains" and kind in ["grass", "forest"]:
 					var grade := maxf(absf(a.y - c.y), absf(b.y - d.y))
 					var margin := mini(mini(x, map_size.x - x - 1), mini(z, map_size.y - z - 1))
 					var rim := 5.0 + 1.8 * sin(float(x + z) * 0.31)
@@ -533,9 +575,9 @@ func _build_ground() -> void:
 		if kind == "water":
 			var water := ShaderMaterial.new()
 			water.shader = preload("res://shaders/river_surface.gdshader")
-			if _map_name in ["swamp", "boss_r5"]:
+			if style in ["swamp", "boss_r5"]:
 				water.set_shader_parameter("shallows", Color("#648972"))
-			elif _map_name == "memory_forge":
+			elif style == "memory_forge":
 				water.set_shader_parameter("shallows", Color("#ff7820"))
 				water.set_shader_parameter("ripple_tint", Color("#ffbd4b"))
 				water.set_shader_parameter("glow_strength", 1.1)
@@ -616,8 +658,8 @@ func _water_surface(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 
 
 func _water_banks(tools: Dictionary, x: int, z: int) -> void:
-	var bank := Color("#53694d") if _map_name in ["swamp", "boss_r5"] else Color("#746349")
-	if _map_name == "memory_forge":
+	var bank := Color("#53694d") if _style() in ["swamp", "boss_r5"] else Color("#746349")
+	if _style() == "memory_forge":
 		bank = Color("#514038")
 	if not tools.has("path"):
 		var st := SurfaceTool.new()
@@ -656,18 +698,45 @@ func _flowers(x: int, z: int, rnd: RandomNumberGenerator) -> void:
 
 func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 	var color := col.srgb_to_linear()
+	var stride := map_size.x + 1
 	for vertex in [a, b, c]:
 		var x := int(vertex.x)
 		var z := int(vertex.z)
-		var west := maxi(x - 1, 0)
-		var east := mini(x + 1, map_size.x)
-		var north := maxi(z - 1, 0)
-		var south := mini(z + 1, map_size.y)
-		var dx := (_height_vertex(east, z) - _height_vertex(west, z)) / (east - west)
-		var dz := (_height_vertex(x, south) - _height_vertex(x, north)) / (south - north)
-		st.set_normal(Vector3(-dx, 1, -dz).normalized())
+		if _normals.size() == stride * (map_size.y + 1):
+			st.set_normal(_normals[z * stride + x])
+		else:
+			st.set_normal(_vertex_normal(x, z))
 		st.set_color(color)
 		st.add_vertex(vertex)
+
+
+## Normály vrcholů terénu spočtené jednou (D-223: bloky světa se staví za běhu, každá milisekunda se počítá).
+var _normals := PackedVector3Array()
+func _vertex_normal(x: int, z: int) -> Vector3:
+	if streamed_height.is_valid():
+		# blok světa: sousední výšky i za okrajem bloku, ať na švech bloků nejsou světlé hrany
+		var sx: float = streamed_height.call(x + 1, z) - streamed_height.call(x - 1, z)
+		var sz: float = streamed_height.call(x, z + 1) - streamed_height.call(x, z - 1)
+		return Vector3(-sx * 0.5, 1, -sz * 0.5).normalized()
+	var west := maxi(x - 1, 0)
+	var east := mini(x + 1, map_size.x)
+	var north := maxi(z - 1, 0)
+	var south := mini(z + 1, map_size.y)
+	var dx := (_height_vertex(east, z) - _height_vertex(west, z)) / (east - west)
+	var dz := (_height_vertex(x, south) - _height_vertex(x, north)) / (south - north)
+	return Vector3(-dx, 1, -dz).normalized()
+
+
+func _prepare_normals() -> void:
+	_normals.resize(0)
+	if not has_relief():
+		return
+	var normals := PackedVector3Array()
+	normals.resize((map_size.x + 1) * (map_size.y + 1))
+	for z in map_size.y + 1:
+		for x in map_size.x + 1:
+			normals[z * (map_size.x + 1) + x] = _vertex_normal(x, z)
+	_normals = normals
 
 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
@@ -728,6 +797,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		interactables.append({"kind": "board", "pos": center})
 	elif ch == "¶":
 		interactables.append({"kind": "master", "pos": center})   # Tabule Mistrů (Režim Mistra)
+	if data_only:
+		return
 	var is_travel := ch >= "\uE190" and ch <= "\uE195"
 	if ch in ["P", "\uE16B", "\uE183"] or is_travel:
 		var stop := StaticBody3D.new()
@@ -752,6 +823,8 @@ func _place(ch: String, x: int, z: int) -> void:
 		return
 	var kind: String = OBJECTS[ch]
 	var seed_value := x * 31 + z * 17
+	if _place_kingdom(ch, kind, x, z, center, seed_value):
+		return
 	if kind in BATCHED:
 		_batch(kind, x, z, seed_value)
 		if ch in BLOCKING:
@@ -767,7 +840,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		"house_shingle": node = Visual.model("house_shingle_%d" % (seed_value % 2))
 		"town_house": node = Visual.model("town_house_%d" % ((floori(x / 3.0) + floori(z / 4.0)) % 4))
 		"royal_castle":
-			var style: int = {"citadel": 1, "headers_city": 2}.get(_map_name, 0)
+			var style: int = {"citadel": 1, "headers_city": 2}.get(_style(), 0)
 			if streamed_height.is_valid():
 				style = int(streamed_castle_style)
 			node = Visual.model("royal_castle_%d" % style, false)
@@ -810,7 +883,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
 
 
-const WALLISH := "#QDYRkwEP\uE16B"
+const WALLISH := "#QDYRkwEP\uE16B\uE1A0"
 
 ## D-196: natočení brány podle zdi kolem: zeď vede sever–jih → 90°, jinak 0° (model brány leží podél osy X).
 func gate_rotation(x: int, z: int) -> float:
@@ -902,7 +975,7 @@ func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 	var scale := Vector3.ONE * sc
 	var offset := Vector3.ZERO
 	var outer := x == 0 or z == 0 or x == map_size.x - 1 or z == map_size.y - 1
-	if outer and not _map_name.begins_with("boss_"):
+	if outer and not _style().begins_with("boss_"):
 		var variation := posmod(x * 29 + z * 17, 13) / 12.0
 		if kind == "rock_big":
 			scale.y *= lerpf(0.65, 1.65, variation)
@@ -923,12 +996,7 @@ func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 ## Z dávek udělá MultiMeshInstance3D – jeden na (model, část modelu, blok mapy), aby se mimo kameru nekreslily.
 func _build_batches() -> void:
 	for model_name in _batches:
-		var proto := Visual.model(model_name)
-		var parts: Array = []
-		for mi in proto.find_children("*", "MeshInstance3D", true, false):
-			var local: Transform3D = proto.global_transform.affine_inverse() * mi.global_transform if proto.is_inside_tree() else _relative_transform(proto, mi)
-			parts.append([mi.mesh, local, mi.material_override])
-		proto.free()
+		var parts: Array = _model_parts(model_name)
 		for chunk in _batches[model_name]:
 			var list: Array = _batches[model_name][chunk]
 			for part in parts:
@@ -946,6 +1014,20 @@ func _build_batches() -> void:
 				add_child(mmi)
 
 
+## Části modelu pro dávky (mesh, poloha, materiál) – jednou na model, ne v každém bloku světa (D-223).
+static var _parts_cache: Dictionary = {}
+static func _model_parts(model_name: String) -> Array:
+	if _parts_cache.has(model_name):
+		return _parts_cache[model_name]
+	var proto := Visual.model(model_name)
+	var parts: Array = []
+	for mi in proto.find_children("*", "MeshInstance3D", true, false):
+		parts.append([mi.mesh, _relative_transform(proto, mi), mi.material_override])
+	proto.free()
+	_parts_cache[model_name] = parts
+	return parts
+
+
 static func _relative_transform(root: Node3D, node: Node3D) -> Transform3D:
 	var xf := Transform3D.IDENTITY
 	var n: Node = node
@@ -954,3 +1036,171 @@ static func _relative_transform(root: Node3D, node: Node3D) -> Transform3D:
 			xf = (n as Node3D).transform * xf
 		n = n.get_parent()
 	return xf
+
+
+# ------------------------------------------------------------------ D-223: království
+
+## Stavební styl mapy ("" = původní modely).
+func map_style() -> String:
+	return str(MAP_STYLE.get(_style(), ""))
+
+
+## Model ve stylu mapy, pokud existuje (castle_wall → castle_wall_river…).
+func styled(model_name: String) -> String:
+	var style := map_style()
+	if style != "" and ResourceLoader.exists("res://assets/models/%s_%s.glb" % [model_name, style]):
+		return "%s_%s" % [model_name, style]
+	return model_name
+
+
+## Natočení domu průčelím do ulice: hledá cestu těsně za půdorysem 3×3 (jih, východ, západ, sever).
+func street_rotation(x: int, z: int) -> float:
+	var best := 0.0
+	var best_score := -1
+	for side in [[Vector2i(0, 1), 0.0], [Vector2i(1, 0), 90.0], [Vector2i(-1, 0), -90.0], [Vector2i(0, -1), 180.0]]:
+		var dir: Vector2i = side[0]
+		var score := 0
+		for k in [2, 3]:
+			var g := ground_char(x + dir.x * k, z + dir.y * k)
+			score += 3 if g in ["c", "=", "s"] else (1 if g in ["p", "."] else 0)
+		if score > best_score:
+			best_score = score
+			best = side[1]
+	return best
+
+
+## Statický model do dávky s libovolnou transformací (dům, hradba, pole…).
+func batch_model(model_name: String, xf: Transform3D) -> void:
+	var cell := Vector2i(floori(xf.origin.x) / CHUNK, floori(xf.origin.z) / CHUNK)
+	if not _batches.has(model_name):
+		_batches[model_name] = {}
+	if not _batches[model_name].has(cell):
+		_batches[model_name][cell] = []
+	_batches[model_name][cell].append(xf)
+
+
+## Objekty království; true = umístěno (volající už nic dalšího nedělá).
+func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, seed_value: int) -> bool:
+	var style := map_style()
+	var model_name := ""
+	var yaw := 0.0
+	var scale := 1.0
+	match kind:
+		"khouse":
+			model_name = "khouse_%s_%d" % [style if style != "" else "river", posmod(seed_value * 7 + x, 6)]
+			yaw = street_rotation(x, z)
+		"castle_wall", "tower":
+			if style == "":
+				return false
+			model_name = styled(kind)
+			if kind == "castle_wall" and (cell_char(x, z - 1) == "#" or cell_char(x, z + 1) == "#") \
+					and cell_char(x - 1, z) != "#" and cell_char(x + 1, z) != "#":
+				yaw = 90.0
+		"gatehouse":
+			model_name = "gatehouse_" + (style if style != "" else "river")
+			yaw = gate_rotation(x, z)
+		"grand_castle", "cathedral", "town_hall", "fountain", "statue":
+			model_name = "%s_%s" % [kind, style if style in ["river", "slate", "white"] else "river"]
+			if kind in ["fountain", "statue"] and style == "rural":
+				model_name = kind + "_rural"
+			yaw = _landmark_rotation(x, z, kind)
+		"orchard_tree":
+			model_name = "orchard_tree_%d" % (seed_value % 2)
+			yaw = float(seed_value % 360)
+			scale = 0.85 + float(seed_value % 4) * 0.08
+		"crop_wheat", "crop_veg", "crop_vine", "hedge", "flowerbed", "windmill", "watermill", "barn", "pier", "sailboat":
+			model_name = kind
+			if kind == "crop_vine" and (ground_char(x - 1, z) == "\uE199" or ground_char(x + 1, z) == "\uE199") \
+					and not (ground_char(x, z - 1) == "\uE199" or ground_char(x, z + 1) == "\uE199"):
+				yaw = 90.0
+			elif kind in ["windmill", "barn", "watermill"]:
+				yaw = street_rotation(x, z)
+			elif kind == "sailboat":
+				yaw = 90.0 if (ground_char(x - 3, z) == "~" and ground_char(x + 3, z) == "~") else 0.0
+			elif kind == "hedge" and (cell_char(x, z - 1) == ch or cell_char(x, z + 1) == ch):
+				yaw = 90.0
+		_:
+			if kind in ["fence", "low_wall", "haystack", "woodpile", "barrel", "crate", "bench"] and style != "":
+				return _batch_simple(ch, kind, x, z, center, seed_value)
+			return false
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)).scaled(Vector3.ONE * scale), grounded(center))
+	if kind in ["sailboat"]:
+		xf.origin.y = -WATER_DEPTH * 0.6
+	if kind in ARCH_BATCHED:
+		batch_model(model_name, xf)
+	else:
+		var node := Visual.model(model_name)
+		node.transform = xf
+		add_child(node)
+	if ch in BLOCKING:
+		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
+		if kind == "castle_wall" or kind == "tower":
+			size = COLLIDER.get(kind, Vector2(1, 1))
+		if absf(posmod(int(yaw), 180) - 90.0) < 1.0:
+			size = Vector2(size.y, size.x)
+		var height := 3.0 if kind not in ["grand_castle", "cathedral"] else 10.0
+		_add_box_collider(xf.origin + Vector3(0, height * 0.5, 0), Vector3(size.x, height, size.y))
+	if kind == "gatehouse":
+		# boční věže brány blokují, průchod uprostřed zůstává volný
+		var across := Vector3(1, 0, 0) if absf(yaw) < 1.0 else Vector3(0, 0, 1)
+		for side in [-1.0, 1.0]:
+			_add_box_collider(xf.origin + across * 1.25 * side + Vector3(0, 2, 0), Vector3(1.0, 4.0, 1.0) if absf(yaw) < 1.0 else Vector3(1.0, 4.0, 1.0))
+	return true
+
+
+## Původní drobné objekty (plot, sud…) v mapách se stylem kreslené dávkově, se stejným natočením a kolizí.
+func _batch_simple(ch: String, kind: String, x: int, z: int, center: Vector3, seed_value: int) -> bool:
+	var yaw := 0.0
+	if kind == "fence" and (cell_char(x, z - 1) == "|" or cell_char(x, z + 1) == "|"):
+		yaw = 90.0
+	elif kind in ["haystack", "barrel"]:
+		yaw = float(seed_value % 360)
+	batch_model(kind, Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), grounded(center)))
+	if ch in BLOCKING:
+		if kind == "crate" or kind == "barrel":
+			var width := 0.7 if kind == "crate" else 0.52
+			_add_box_collider(grounded(center) + Vector3.UP * 0.35, Vector3(width, 0.7, width))
+		else:
+			var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
+			_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
+	return true
+
+
+## Velké stavby: průčelí k nejbližší dlážděné ploše (náměstí / ulice) ve vzdálenosti poloviny půdorysu.
+func _landmark_rotation(x: int, z: int, kind: String) -> float:
+	var reach: int = {"grand_castle": 10, "cathedral": 9, "town_hall": 3}.get(kind, 2)
+	var best := 0.0
+	var best_score := -1
+	for side in [[Vector2i(0, 1), 0.0], [Vector2i(1, 0), 90.0], [Vector2i(-1, 0), -90.0], [Vector2i(0, -1), 180.0]]:
+		var dir: Vector2i = side[0]
+		var score := 0
+		for k in range(reach, reach + 3):
+			score += 1 if ground_char(x + dir.x * k, z + dir.y * k) in ["c", "s", "="] else 0
+		if score > best_score:
+			best_score = score
+			best = side[1]
+	return best
+
+
+## D-223: výšky terénu z generátoru map (data/maps/<mapa>.heights): "CMH1", šířka+1, výška+1 (u16), pak int16 v cm.
+## Hrady na kopcích, terasy a údolí řek navrhuje generátor; bez souboru zůstává dosavadní výpočet.
+func _load_height_file() -> bool:
+	var path := "res://data/maps/%s.heights" % _map_name
+	if _map_name == "" or not FileAccess.file_exists(path):
+		return false
+	var data := FileAccess.get_file_as_bytes(path)
+	if data.size() < 8 or data.slice(0, 4).get_string_from_ascii() != "CMH1":
+		return false
+	var w := data.decode_u16(4)
+	var h := data.decode_u16(6)
+	if w != map_size.x + 1 or h != map_size.y + 1 or data.size() < 8 + w * h * 2:
+		push_warning("Výšky %s neodpovídají mapě (%dx%d)" % [path, w, h])
+		return false
+	_heights.resize(w * h)
+	var raised := false
+	for i in w * h:
+		_heights[i] = data.decode_s16(8 + i * 2) / 100.0
+		raised = raised or absf(_heights[i]) > 0.001
+	if not raised:
+		_heights.clear()
+	return true

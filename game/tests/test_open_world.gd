@@ -121,18 +121,26 @@ func test_rural_plots_and_town_houses_keep_different_footprints() -> void:
 
 
 func test_three_kingdoms_have_reachable_hill_castles() -> void:
-	var capitals := {"city": 64, "citadel": 57, "headers_city": 72}
-	for name in capitals:
+	# D-223: obří království – hrad na kopci nad řekou (Město Funkcí), hradní skála se třemi prstenci hradeb
+	# (Citadela) a palác na ostrově v jezeře (Město Hlaviček); ke každému vede cesta od vstupu do regionu
+	var hills := {"city": 8.0, "citadel": 15.0, "headers_city": -1.0}
+	for name in hills:
 		var map := GridWorld.new()
 		map.load_file("res://data/maps/%s.txt" % name)
-		var x: int = capitals[name]
-		var summit := Vector2i(x, 125)
-		assert_eq(map.cell_char(summit.x, summit.y), "\uE19B", name)
-		assert_gt(map.height_at(x + 0.5, 125.5), 8.0, name)
+		var castle := Vector2i(-1, -1)
+		for z in map.map_size.y:
+			for x in map.map_size.x:
+				if map.cell_char(x, z) == "\uE1A2":
+					castle = Vector2i(x, z)
+		assert_ne(castle, Vector2i(-1, -1), name + ": velký hrad")
+		assert_gt(map.height_at(castle.x + 0.5, castle.y + 0.5), float(hills[name]), name)
 		var start := Vector2i(int(map.player_start.x), int(map.player_start.z))
 		var reached := _reachable(map, start)
-		assert_true(reached.has(Vector2i(x, 103)), name + ": city entrance")
-		assert_true(reached.has(Vector2i(x, 117)), name + ": castle gate")
+		var near := 0
+		for dz in range(-14, 15):
+			for dx in range(-14, 15):
+				near += int(reached.has(castle + Vector2i(dx, dz)))
+		assert_gt(near, 40, name + ": k hradu se dojde")
 		map.free()
 
 

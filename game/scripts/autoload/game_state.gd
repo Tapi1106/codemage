@@ -42,6 +42,10 @@ var pending_chest_loot: Dictionary = {}  ## scéna → nezvednuté odměny
 var region_scene := "res://scenes/main/village.tscn"
 var region := 1
 var pending_spawn = null          ## pozice hráče po načtení / přechodu
+## D-223: celá hra v jedné mapě (scenes/main/world.tscn); scény regionů slouží jen jako nastavení a pro testy
+var open_world := true
+var pending_world_sector := ""     ## region, do kterého se ve světě přichází (souřadnice pending_spawn jsou jeho)
+var pending_camera_yaw = null       ## natočení kamery přes hranici regionu (plynulá chůze)
 var pending_gate_arrival := false
 var _region_change_pending := false
 var pending_stats: Dictionary = {}
@@ -532,6 +536,14 @@ func load_game(slot: int) -> bool:
 	return true
 
 
+## D-223: scéna regionu se ve hře otevírá jako místo v jednom světě (souřadnice zůstávají regionu).
+func resolve_scene(scene: String) -> String:
+	if open_world and WorldTerrain.has_sector_scene(scene):
+		pending_world_sector = scene.get_file().get_basename()
+		return WorldTerrain.SCENE
+	return scene
+
+
 ## Přechod mezi regiony (s krátkým zatmavením řeší scéna hry).
 func change_region(scene: String, spawn = null, save_on_arrival := false, gate_arrival := false, carried_stats := {}) -> void:
 	if _region_change_pending:
@@ -564,6 +576,8 @@ func _change_region(scene: String, spawn: Variant, save_on_arrival: bool, gate_a
 		transition.add_child(shade)
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		await shade.create_tween().tween_property(shade, "modulate:a", 1.0, 0.18).finished
+	scene = resolve_scene(scene)
+	tree.call_group("world_terrain", "detach")
 	var error := tree.change_scene_to_file(scene)
 	if error != OK:
 		pending_spawn = previous_spawn

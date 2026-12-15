@@ -24,6 +24,17 @@ var danger_overlay: DangerOverlay     ## D-195: rudé okraje a tlukot srdce
 @export var tutorial := ""
 
 var root3d: Node3D
+## Cesta scény regionu (u jednoho světa = region, ve kterém hráč stojí; klíč uložených truhel, pečetí…)
+var scene_path := ""
+## D-223: celá hra v jedné mapě – region dodává postavy a úkoly, terén se kreslí z world.txt
+var world_mode := false
+var sector: Dictionary = {}
+var sector_index := -1
+var sector_origin := Vector3.ZERO
+var terrain: WorldTerrain
+var _switching_sector := false
+var _arrived_by_road := false
+const RoadGuard = preload("res://scripts/world/road_guard.gd")
 const LocalMap = preload("res://scripts/ui/local_map.gd")
 const QuestNavigation = preload("res://scripts/ui/quest_navigation.gd")
 const RegionMap = preload("res://scripts/ui/region_map.gd")
@@ -99,9 +110,12 @@ func _ready() -> void:
 	add_to_group("game_root")
 	# spuštění scény napřímo (bez hlavního menu / testy): založ novou hru
 	GameState.ensure_starter_gear()
+	scene_path = scene_file_path
+	if map_path.get_file() == "world.txt" and WorldTerrain.load_data():
+		_enter_world_sector()
 	GameState.region = region
-	if scene_file_path != "":
-		GameState.region_scene = scene_file_path
+	if scene_path != "":
+		GameState.region_scene = scene_path
 	root3d = Node3D.new()
 	root3d.name = "World3D"
 	add_child(root3d)
@@ -109,17 +123,30 @@ func _ready() -> void:
 
 	world = GridWorld.new()
 	world.name = "Grid"
-	world.hide_gate_model = scene_file_path == FIRST_ARENA
+	world.hide_gate_model = scene_path == FIRST_ARENA
 	if map_path.get_file() in ["compiler_gate.txt", "memory_forge.txt"]:
 		world.ground_tint = Color("#b5a69c")
 	world.torch_energy = torch_energy if torch_energy > 0.0 else (0.9 if sun_energy >= 0.8 else 1.7)
-	var village_before_trial := map_path == "res://data/maps/village.txt" and not Quests.check("quest_done:r1_boss")
+	var village_before_trial := not world_mode and map_path == "res://data/maps/village.txt" and not Quests.check("quest_done:r1_boss")
+	if world_mode:
+		world.data_only = true
+		var ox := int(sector_origin.x)
+		var oz := int(sector_origin.z)
+		world.outside_height = func(x: float, z: float): return WorldTerrain.height(x + ox, z + oz)
+		world.streamed_tile = func(x: int, z: int): return WorldTerrain.tile_at(x + ox, z + oz)
 	world.load_file("res://data/maps/village_core.txt" if village_before_trial else map_path)
 	root3d.add_child(world)
+	if world_mode:
+		terrain = WorldTerrain.kept if is_instance_valid(WorldTerrain.kept) else WorldTerrain.new()
+		WorldTerrain.kept = null
+		terrain.position = -sector_origin
+		terrain.torch_energy = world.torch_energy
+		root3d.add_child(terrain)
 	if region == 5 and not map_path.get_file().begins_with("boss_"):
 		_light_swamp_crossings()
 	var surroundings := "village_core" if village_before_trial else map_path.get_file().get_basename()
-	RegionBackdrop.add(root3d, world.map_size, surroundings, fog_color, world)
+	if not world_mode:
+		RegionBackdrop.add(root3d, world.map_size, surroundings, fog_color, world)
 
 	player = Player.new()
 	player.name = "Player"
@@ -127,8 +154,14 @@ func _ready() -> void:
 	var gate_arrival := GameState.pending_gate_arrival
 	GameState.pending_gate_arrival = false
 	player.position = world.safe_spawn(requested) + Vector3(0, 0.05, 0)
+	if world_mode and requested is Vector3 and not world.is_walkable(Vector2i(floori(requested.x), floori(requested.z))):
+		# cesta mezi regiony leží mimo obdélník regionu – výška ze světa
+		player.position = Vector3(requested.x, world.height_at(requested.x, requested.z) + 0.05, requested.z)
 	_entry_spawn = player.position
 	root3d.add_child(player)
+	if world_mode:
+		terrain.target = player
+		terrain.ensure_around(player.position + sector_origin, 2)
 	# D-181: atmosféra regionu (světlušky, popel, prach…) kolem hráče
 	var ambient := AmbientParticles.create(map_path.get_file().get_basename(), player)
 	if ambient:
@@ -146,6 +179,12 @@ func _ready() -> void:
 	camera.current = true
 	var entrance := RegionTravel.entrance_direction(world, player.position) if gate_arrival else Vector3.ZERO
 	camera.face_inward(entrance)
+	if world_mode:
+		camera.far = 900.0
+		if GameState.pending_camera_yaw != null:
+			camera.yaw_degrees = float(GameState.pending_camera_yaw)
+			_arrived_by_road = true
+		GameState.pending_camera_yaw = null
 	camera.snap_to_target(entrance * 1.5)
 	player.set_camera(camera)
 	player.world = world
@@ -236,27 +275,31 @@ func _ready() -> void:
 		if world.portals[i] == null:
 			continue
 		var cfg: Dictionary = portals[i] if i < portals.size() else {}
+		if world_mode and str(cfg.get("scene", "")).get_file().get_basename() in RegionTravel.MAPS:
+			continue   # do sousedního regionu se jde po silnici, průchod hlídá stráž
 		var revisit: bool = cfg.get("scene", "") == FIRST_ARENA and FIRST_ARENA_REWARD in GameState.flags
-		if scene_file_path == FIRST_ARENA or (Quests.check(cfg.get("hide_after", "")) and not revisit):
+		if scene_path == FIRST_ARENA or (Quests.check(cfg.get("hide_after", "")) and not revisit):
 			continue
 		var p := Portal.new()
 		p.position = world.portals[i]
 		p.target_scene = cfg.get("scene", "")
-		p.region_gate = scene_file_path.get_file().get_basename() in RegionTravel.MAPS and p.target_scene.get_file().get_basename() in RegionTravel.MAPS
+		p.region_gate = scene_path.get_file().get_basename() in RegionTravel.MAPS and p.target_scene.get_file().get_basename() in RegionTravel.MAPS
 		if p.region_gate:
 			p.road_player = player
 			p.road_direction = -1.0 if p.position.x < world.map_size.x * 0.5 else 1.0
-		p.target_spawn = RegionTravel.arrival(p.target_scene, scene_file_path, cfg.get("spawn", Vector3.ZERO), p.region_gate)
+		p.target_spawn = RegionTravel.arrival(p.target_scene, scene_path, cfg.get("spawn", Vector3.ZERO), p.region_gate)
 		p.requires = "" if revisit else cfg.get("requires", "")
 		p.label = RegionTravel.label_for(p.target_scene)
 		p.trial_portal = p.target_scene.get_file().begins_with("boss_")
 		root3d.add_child(p)
+	if world_mode:
+		_place_road_guards()
 	if world.waystone != Vector3.INF:
 		var stone := TravelObelisk.new()
 		stone.position = world.waystone
 		root3d.add_child(stone)
 	_restore_arena_rewards()
-	var first_arena_cleared := scene_file_path == FIRST_ARENA and FIRST_ARENA_CLEARED in GameState.flags
+	var first_arena_cleared := scene_path == FIRST_ARENA and FIRST_ARENA_CLEARED in GameState.flags
 	if first_arena_cleared:
 		_show_first_arena_victory()
 	elif world.boss_spawn != Vector3.INF:
@@ -328,8 +371,8 @@ func _ready() -> void:
 		hud.add_child(mini)
 		mini.bind(world, player, _quest_navigation)
 		var location := Label.new()
-		location.text = RegionTravel.label_for(scene_file_path)
-		if location.text.is_empty() and scene_file_path.get_file().begins_with("boss_"):
+		location.text = RegionTravel.label_for(scene_path)
+		if location.text.is_empty() and scene_path.get_file().begins_with("boss_"):
 			location.text = boss.display_name if boss else ""
 		location.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		location.add_theme_font_size_override("font_size", 22)
@@ -420,16 +463,18 @@ func _ready() -> void:
 			add_child(cinematic)
 		else:
 			_after_boss_intro()
-		if scene_file_path.get_file().begins_with("boss_") and "arena_reward:" + scene_file_path.get_file().get_basename() in GameState.flags:
+		if scene_path.get_file().begins_with("boss_") and "arena_reward:" + scene_path.get_file().get_basename() in GameState.flags:
 			_recover_completed_arena.call_deferred()
 	if tutorial != "":
 		Tutorial.attach(self)
 		if Tutorial.panel and Tutorial.game == self:
 			Tutorial.panel.window_visibility_changed.connect(_refresh_hud_windows)
-	elif region == 1 and scene_file_path.ends_with("village.tscn"):
+	elif region == 1 and scene_path.ends_with("village.tscn"):
 		Knowledge.refresh_board()      # nové výzvy při každém návratu do vesnice (DESIGN_ONBOARDING §7)
 	for window in windows + [dialog, spell_editor, hack_editor]:
 		window.visibility_changed.connect(_refresh_hud_windows)
+	if world_mode and _arrived_by_road:
+		hud.show_banner(RegionTravel.label_for(scene_path), Color("#ffe4aa"))   # vstup do dalšího kraje
 
 
 func _light_forest_route() -> void:
@@ -445,7 +490,7 @@ func _light_forest_route() -> void:
 
 
 func _place_entrance_landmark() -> void:
-	var model := RegionTravel.entrance_landmark(scene_file_path)
+	var model := RegionTravel.entrance_landmark(scene_path)
 	if model.is_empty():
 		return
 	var entries := world.portals.filter(func(point): return point != null and (point.x < 8.0 or point.x > world.map_size.x - 8.0))
@@ -848,7 +893,7 @@ func _respawn() -> void:
 	if not player.is_dead:
 		return
 	GameState.pending_stats = {}
-	GameState.change_region(scene_file_path, _entry_spawn, true)
+	GameState.change_region(scene_path, _entry_spawn, true)
 
 
 func _open_codex(id: String) -> void:
@@ -932,6 +977,10 @@ func nearest_interactable() -> Node3D:
 
 
 func _process(_delta: float) -> void:
+	if world_mode and not _switching_sector and not player.is_dead:
+		var index := WorldTerrain.sector_index_at(player.global_position.x + sector_origin.x, sector_index)
+		if index != sector_index:
+			_switch_sector(index)
 	if camera.first_person and not any_window_open() and not get_tree().paused:
 		for device in Input.get_connected_joypads():
 			var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
@@ -1036,7 +1085,7 @@ func spawn_chest(kind: String, pos: Vector3, objective := "") -> Chest:
 func _on_boss_defeated(b: Boss) -> void:
 	_refresh_hud_windows()
 	hud.get_node("BossBar").hide()
-	if scene_file_path == FIRST_ARENA:
+	if scene_path == FIRST_ARENA:
 		if FIRST_ARENA_CLEARED not in GameState.flags:
 			GameState.flags.append(FIRST_ARENA_CLEARED)
 			GameState.flags.append(FIRST_ARENA_REWARD)
@@ -1050,8 +1099,8 @@ func _on_boss_defeated(b: Boss) -> void:
 		if self == get_tree().current_scene:
 			GameState.autosave()
 		return
-	if self == get_tree().current_scene and scene_file_path.get_file().begins_with("boss_"):
-		var arena := scene_file_path.get_file().get_basename()
+	if self == get_tree().current_scene and scene_path.get_file().begins_with("boss_"):
+		var arena := scene_path.get_file().get_basename()
 		var reward := "arena_reward:" + arena
 		if reward not in GameState.flags:
 			GameState.flags.append(reward)
@@ -1075,7 +1124,7 @@ func _return_from_arena() -> void:
 	if portals.is_empty():
 		return
 	var destination: Dictionary = portals[0]
-	GameState.change_region(destination.scene, RegionTravel.arrival(destination.scene, scene_file_path, destination.spawn), true)
+	GameState.change_region(destination.scene, RegionTravel.arrival(destination.scene, scene_path, destination.spawn), true)
 
 
 func _recover_completed_arena() -> void:
@@ -1106,7 +1155,7 @@ func _restore_arena_rewards() -> void:
 		var arena: String = gate.scene.get_file().get_basename()
 		if not GameState.flags.has("arena_reward:" + arena) or (arena == "boss_r1" and FIRST_ARENA_REWARD in GameState.flags):
 			continue
-		var point := RegionTravel.arrival(scene_file_path, gate.scene, world.player_start)
+		var point := RegionTravel.arrival(scene_path, gate.scene, world.player_start)
 		var chest_pos := point + Vector3.RIGHT * 0.40
 		spawn_chest("boss", chest_pos)
 		_spawn_arena_bonus(arena, point)
@@ -1214,6 +1263,10 @@ func _build_environment(parent: Node3D) -> void:
 		env.fog_height = 0.6
 		env.fog_height_density = 0.15 if map_name == "swamp" else 0.35
 	env.fog_density = fog_density
+	if world_mode:
+		# D-223: řidší mlha – z cest je vidět celý kraj (hrady, lesy, hory); hustota podle nálady regionu
+		env.fog_density = clampf(fog_density * 0.22, 0.0035, 0.011)
+		env.fog_aerial_perspective = 0.35
 	env.fog_sky_affect = 1.0
 	env.glow_intensity = 0.45
 	env.glow_bloom = 0.04
@@ -1245,3 +1298,50 @@ func _build_environment(parent: Node3D) -> void:
 func _apply_graphics() -> void:
 	_sun.shadow_enabled = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
 	_environment.glow_enabled = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
+
+
+# ------------------------------------------------------------------ D-223: jeden svět
+
+## Region podle uloženého / cílového jména: převezme nastavení jeho scény (mapa, hudba, nálada, brány arén).
+func _enter_world_sector() -> void:
+	world_mode = true
+	var wanted := str(GameState.pending_world_sector)
+	GameState.pending_world_sector = ""
+	sector = WorldTerrain.sector_named(wanted)
+	if sector.is_empty():
+		sector = WorldTerrain.sector_named(GameState.region_scene.get_file().get_basename())
+	if sector.is_empty():
+		sector = WorldTerrain.sectors()[0]
+	sector_index = WorldTerrain.sectors().find(sector)
+	sector_origin = WorldTerrain.origin_of(sector)
+	scene_path = str(sector.scene)
+	var packed: PackedScene = load(scene_path)
+	var state := packed.get_state()
+	for i in state.get_node_property_count(0):
+		var key := str(state.get_node_property_name(0, i))
+		if key in ["map_path", "music", "ambient_energy", "ambient_color", "sun_energy", "sun_color", "fog_color",
+				"fog_density", "sun_angle", "torch_energy", "region", "portals", "boss_config"]:
+			set(key, state.get_node_property_value(0, i))
+
+
+## Přechod do sousedního regionu: stejný svět, jen jiné postavy a úkoly. Terén zůstává (WorldTerrain.kept).
+func _switch_sector(index: int) -> void:
+	var target: Dictionary = WorldTerrain.sectors()[index]
+	_switching_sector = true
+	var local := player.global_position + sector_origin - WorldTerrain.origin_of(target)
+	GameState.pending_camera_yaw = camera.yaw_degrees
+	GameState.change_region(str(target.scene), local, true, false, {"hp": player.hp, "mana": player.mana})
+
+
+## Stráže na silnicích mezi regiony: pustí dál až po poražení Strážce předchozího regionu.
+func _place_road_guards() -> void:
+	for entry: Dictionary in WorldTerrain.meta.get("guards", []):
+		if entry.from != sector.name and entry.to != sector.name:
+			continue
+		var guard := RoadGuard.new()
+		guard.requires = str(entry.requires)
+		guard.region = int(entry.region)
+		guard.destination = RegionTravel.label_for("res://scenes/main/%s.tscn" % entry.to)
+		var at := Vector3(float(entry.pos[0]) + 0.5, 0.0, float(entry.pos[1]) + 0.5) - sector_origin
+		guard.position = Vector3(at.x, world.height_at(at.x, at.z), at.z)
+		root3d.add_child(guard)
