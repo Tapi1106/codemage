@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Domy na svahu (D-248)
+
+- Příčina „vidím dovnitř budov“: domy visely na svahu. `house_base()` v grid_world.gd, test test_house_foundation (3/3), skript snímků tools/house_view_shots.gd. Ověřeno snímky před/po (pomocník Claude Sonnet 5.5, Codex měl vyčerpaný limit).
+
 ## 2026-12-15 · Hrad na kopci (D-250)
 
 - kingdoms.py: nižší a širší hradní kopec Města Funkcí, `level_footings` pod hradbami, hradem a domy. Přegenerovány city/citadel/headers_city.heights (mapy beze změny, generátor deterministický). Měření: ulice Města Funkcí přes 30° 243 → 0, visících domů ve všech královstvích 0. Snímky brány a hradu před/po. test_world_movement: hranice výšky hradní brány 8 → 6 m. Testy: test_world_movement, test_m8_region7/8, test_open_world, test_one_world prošly.

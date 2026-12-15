@@ -1,5 +1,9 @@
 # CurrentState
 
+## Domy na svahu (D-248)
+
+Domy stojí na nejnižším bodu půdorysu, pod nimi není mezera a v první osobě nejde vidět dovnitř.
+
 ## Hrad na kopci (D-250)
 
 Hrad Města Funkcí stojí na plošině s mírnou cestou od řeky. Hradby, věže a domy ve všech třech královstvích stojí na rovném základu. Otevřený svět (world.heights) převezme změnu po přegenerování world.py.
