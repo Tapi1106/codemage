@@ -25,6 +25,7 @@ import struct
 from collections import deque
 
 import numpy as np
+from scipy import ndimage
 
 from build_maps import Grid, OUT, _walkable
 
@@ -476,8 +477,72 @@ class Kingdom:
         edge = np.minimum(np.where(xs <= CORE_W, CORE_W - xs, 999), np.where(zs <= CORE_H, CORE_H - zs, 999))
         inside_core = (xs <= CORE_W) & (zs <= CORE_H)
         out = np.where(inside_core, hills + shape * smoothstep(8.0, 0.0, edge), out)
+        out = self.level_footings(out)
         out[vwater] = np.minimum(out[vwater], 0.0)
         self.h = out
+        return out
+
+    def level_footings(self, out):
+        """D-250: hradby, věže, brány a půdorys hradu stojí na rovném základu ve výšce nejvyššího rohu.
+        Dřív stály ve svahu a z nižší strany visely ve vzduchu (model leží ve výšce středu pole)."""
+        g = self.g
+        orig = out.copy()
+        street = np.zeros((H + 1, W + 1), dtype=bool)   # vrcholy ulic a cest se nemění (jinak by na nich vznikly schody)
+        for z in range(H):
+            row = g.g[z]
+            for x in range(W):
+                if row[x] in "=cspPB" or ord(row[x]) in range(0xE190, 0xE197):
+                    street[z:z + 2, x:x + 2] = True
+        walls = np.zeros((H, W), dtype=bool)
+        for z in range(H):
+            row = g.g[z]
+            for x in range(W):
+                if row[x] in "#Q" + GATEHOUSE + CASTLE:
+                    walls[z, x] = True
+        # půdorys hradu (stamp 'h' kolem znaku hradu) – celý na úroveň nejvyššího bodu
+        for z in range(H):
+            for x in range(W):
+                if g.g[z][x] == CASTLE:
+                    zone = np.zeros((H, W), dtype=bool)
+                    zone[max(0, z - 9):z + 10, max(0, x - 11):x + 12] = True
+                    foot = ndimage.label(np.isin(np.array(g.g, dtype=object), ["h", CASTLE]) & zone)[0]
+                    mask = foot == foot[z, x]
+                    v = np.zeros((H + 1, W + 1), dtype=bool)
+                    for dz in (0, 1):
+                        for dx in (0, 1):
+                            v[dz:H + dz, dx:W + dx] |= mask
+                    out[v] = out[v].max()
+        # domy a velké stavby: půdorys (znak + okolní 'h') na výšku nejnižšího rohu – stavba nikdy nevisí, do svahu se zapustí
+        # (sdílený roh dvou domů dostane vyšší z jejich úrovní a vrcholy ulic zůstávají – pod rohem nikdy není mezera)
+        level = np.full(out.shape, -np.inf)
+        for z in range(H):
+            row = g.g[z]
+            for x in range(W):
+                if row[x] not in HOUSE + HALL + CATHEDRAL + BARN + WINDMILL + WATERMILL:
+                    continue
+                r = [0, 0, 0, 0]   # vpravo, vlevo, dolů, nahoru
+                if row[x] == HOUSE:
+                    r = [1, 1, 1, 1]   # dům má vždy půdorys 3×3 (sousední domy se 'h' dotýkají)
+                while row[x] != HOUSE and x + r[0] + 1 < W and g.g[z][x + r[0] + 1] == "h" and r[0] < 12:
+                    r[0] += 1
+                while row[x] != HOUSE and x - r[1] - 1 >= 0 and g.g[z][x - r[1] - 1] == "h" and r[1] < 12:
+                    r[1] += 1
+                while row[x] != HOUSE and z + r[2] + 1 < H and g.g[z + r[2] + 1][x] == "h" and r[2] < 12:
+                    r[2] += 1
+                while row[x] != HOUSE and z - r[3] - 1 >= 0 and g.g[z - r[3] - 1][x] == "h" and r[3] < 12:
+                    r[3] += 1
+                zs_, xs_ = slice(z - r[3], z + r[2] + 2), slice(x - r[1], x + r[0] + 2)
+                level[zs_, xs_] = np.maximum(level[zs_, xs_], out[zs_, xs_].min())
+        out = np.where(np.isfinite(level), level, out)
+        top = out.copy()
+        for dz in (0, 1):
+            for dx in (0, 1):
+                top[:H, :W] = np.where(walls, np.maximum(top[:H, :W], out[dz:H + dz, dx:W + dx]), top[:H, :W])
+        for dz in (0, 1):
+            for dx in (0, 1):
+                seg = out[dz:H + dz, dx:W + dx]
+                out[dz:H + dz, dx:W + dx] = np.where(walls, np.maximum(seg, top[:H, :W]), seg)
+        out[street] = orig[street]
         return out
 
     def save(self):
@@ -619,7 +684,9 @@ def build_city():
     # hradní kopec na východním břehu
     hill_c = (206, 196)
     d = np.hypot(xs - hill_c[0], (zs - hill_c[1]) * 1.1)
-    land += 13.0 * (1 - smoothstep(14.0, 40.0, d))
+    # D-250: plochý vrchol pokryje hrad i hradby (poloměr 24 × 20); svah končí před řekou (≈ 45 polí od středu),
+    # jinak ho srovnání břehu na hladinu useklo do srázu a cesta od mostu k bráně byla krpál
+    land += 7.0 * (1 - smoothstep(27.0, 50.0, d))
     # mírné návrší Starého města a kopce na okrajích
     land += 2.2 * (1 - smoothstep(20.0, 60.0, np.hypot(xs - 82, zs - 196)))
     land += 6.0 * smoothstep(0.55, 0.95, k.noise2) * smoothstep(30.0, 0.0, np.minimum(np.minimum(xs, W - xs), H - zs))

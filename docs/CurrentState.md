@@ -1,5 +1,9 @@
 # CurrentState
 
+## Hrad na kopci (D-250)
+
+Hrad Města Funkcí stojí na plošině s mírnou cestou od řeky. Hradby, věže a domy ve všech třech královstvích stojí na rovném základu. Otevřený svět (world.heights) převezme změnu po přegenerování world.py.
+
 ## Voda (D-247)
 
 Vodou se dá pomalu brodit. Hladina je hladká, bez mřížky, s odleskem oblohy a pěnou u břehu.

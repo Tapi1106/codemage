@@ -151,7 +151,7 @@ func test_low_regional_relief_keeps_roads_level_and_matches_collision() -> void:
 			var cell: Vector2i = castle + d
 			if castle_gate == Vector3.INF and grid.is_walkable(cell):
 				castle_gate = grid.grounded(Vector3(cell.x + 0.5, 0, cell.y + 0.5))
-	assert_gt(castle_gate.y, 8.0)
+	assert_gt(castle_gate.y, 6.0)   # D-250: kopec 7 m s mírným svahem k řece
 	ray.from = castle_gate + Vector3.UP * 0.25
 	ray.to = castle_gate + Vector3.DOWN * 0.25
 	hit = grid.get_world_3d().direct_space_state.intersect_ray(ray)

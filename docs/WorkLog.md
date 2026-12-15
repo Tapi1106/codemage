@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Hrad na kopci (D-250)
+
+- kingdoms.py: nižší a širší hradní kopec Města Funkcí, `level_footings` pod hradbami, hradem a domy. Přegenerovány city/citadel/headers_city.heights (mapy beze změny, generátor deterministický). Měření: ulice Města Funkcí přes 30° 243 → 0, visících domů ve všech královstvích 0. Snímky brány a hradu před/po. test_world_movement: hranice výšky hradní brány 8 → 6 m. Testy: test_world_movement, test_m8_region7/8, test_open_world, test_one_world prošly.
+
 ## 2026-12-15 · Voda (D-247)
 
 - Brodění vodou (bez kolize vody, 55 % rychlosti), oprava středu polí hladiny (jámy a mřížka v krajině), nový shader river_surface. Ověřeno snímky u Vesnice Proměnných a testem test_player_wades_across_water_slowly. test_medieval_world „spousta objektů“ selhává při samostatném spuštění i před touto změnou (v celé sadě prochází).
