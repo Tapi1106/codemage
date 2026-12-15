@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 · Soukromé vydání v0.1.35-playtest
+
+- Vydání v0.1.35-playtest (D-246 až D-254: mosty, brodění a voda, domy na svahu, cesty do kopce ve světě, hrad na plošině, Citadela bez teras, stromy u cest, ploty, kameny, keře a sudy na svahu). GUT na Windows 519/520 (1 odložený sanitizer), cpplite 42/42. Linuxový export spuštěn v Ubuntu 24.04 (headless, kód 0). SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main. Aktualizace přes spouštěč v oddělené instalaci tentokrát neověřena.
+
 ## 2026-12-15 · Cesty ve světě (D-249)
 
 - world.py `limit_road_slope` a režim `--slopes` (Claude Sonnet 5.5, větev t3/road-slope-limit-open-world, cherry-pick). Cesty ve světě ≤ 0,58 m/m (dřív až 3,89). Ověřen determinismus plného běhu world.py na tomto PC (2 běhy bajtově shodné). Svět přegenerován s daty království D-250–D-254. Nový test test_road_slope.
