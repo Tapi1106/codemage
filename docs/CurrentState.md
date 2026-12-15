@@ -1,5 +1,9 @@
 # CurrentState
 
+## Vstupn? test (D-243)
+
+Opakovan? kliknut? na ?Vyhodnotit? zobraz? jedin? v?sledek. Po zm?n? odpov?di p?edchoz? v?sledek zmiz?.
+
 ## Návrat po smrti (D-242)
 
 Po smrti se hráč objeví na posledním klidném místě, kde kolem nebyl nepřítel, ne u vstupu do kraje.

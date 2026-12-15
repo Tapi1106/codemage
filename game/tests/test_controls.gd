@@ -442,6 +442,27 @@ func test_pause_marks_open_section_and_settings_start_at_top() -> void:
 
 
 ## D-174: pozice jsou schované pod tlačítkem Uložené hry, každá s datem a časem uložení.
+func test_skip_test_reuses_feedback_after_repeated_clicks() -> void:
+	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	for language in ["cpp", "python"]:
+		menu._new_game_language = language
+		menu._show_skip_test()
+		var panel: VBoxContainer = menu._skip
+		var go: Button = panel.get_node("Evaluate")
+		go.pressed.emit()
+		var count := panel.get_child_count()
+		go.pressed.emit()
+		assert_eq(panel.get_child_count(), count)
+		var feedback: Control = panel.get_child(-1)
+		assert_true(feedback.visible)
+		panel.find_children("*", "CheckBox", false, false)[0].button_pressed = true
+		assert_false(feedback.visible)
+		go.pressed.emit()
+		assert_true(feedback.visible)
+		assert_eq(panel.get_child_count(), count)
+
+
 func test_main_menu_hides_saves_under_saved_games_button() -> void:
 	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
 	add_child_autofree(menu)

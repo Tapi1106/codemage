@@ -1,5 +1,9 @@
 # WorkLog
 
+## 2026-12-15 ? Vstupn? test
+
+- D-243 opravuje duplikov?n? zpr?vy a nab?dky prologu. Regresn? test v test_controls.gd ov??uje C++ i Python.
+
 ## 2026-12-15 · Návrat po smrti
 
 - D-242: návrat po smrti na poslední klidné místo, smečky v přírodě se odsunou od místa příchodu. Test v test_review_fixes.

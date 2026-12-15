@@ -350,6 +350,8 @@ func _show_skip_test() -> void:
 	_skip_answers = []
 	_skip_answers.resize(qs.size())
 	_skip_answers.fill(-1)
+	var feedback := VBoxContainer.new()
+	feedback.hide()
 	for i in qs.size():
 		var l := Label.new()
 		l.text = "%d. %s" % [i + 1, Tutorial.txt(qs[i].q)]
@@ -361,12 +363,25 @@ func _show_skip_test() -> void:
 			var b := CheckBox.new()
 			b.button_group = group
 			b.text = Tutorial.txt(qs[i].options[j])
-			b.toggled.connect(func(on): if on: _skip_answers[i] = j)
+			b.toggled.connect(func(on):
+				if on:
+					_skip_answers[i] = j
+					feedback.hide())
 			_skip.add_child(b)
 	var go := Button.new()
 	go.text = "Vyhodnotit" if Loc.language == "cs" else "Check"
-	go.pressed.connect(_submit_skip_test)
+	go.name = "Evaluate"
+	go.pressed.connect(_submit_skip_test.bind(feedback))
 	_skip.add_child(go)
+	_skip.add_child(feedback)
+	var l := Label.new()
+	l.text = "Něco nesedí – nevadí! Prolog s mistryní Adou ti základy ukáže za půl hodiny." if Loc.language == "cs" else "Not quite – the prologue will teach you."
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback.add_child(l)
+	var b := Button.new()
+	b.text = "Začít prologem" if Loc.language == "cs" else "Start the prologue"
+	b.pressed.connect(func(): Tutorial.start_new_game(_new_game_language))
+	feedback.add_child(b)
 	_scroll_to_details(_skip)
 
 
@@ -378,18 +393,11 @@ func _scroll_to_details(details: Control) -> void:
 		_menu_scroll.scroll_vertical = roundi(details.position.y)
 
 
-func _submit_skip_test() -> void:
+func _submit_skip_test(feedback: VBoxContainer) -> void:
 	if Tutorial.check_skip_test(_skip_answers, _new_game_language):
 		Tutorial.skip_prologue(true, _new_game_language)
 		return
-	var l := Label.new()
-	l.text = "Něco nesedí – nevadí! Prolog s mistryní Adou ti základy ukáže za půl hodiny." if Loc.language == "cs" else "Not quite – the prologue will teach you."
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_skip.add_child(l)
-	var b := Button.new()
-	b.text = "Začít prologem" if Loc.language == "cs" else "Start the prologue"
-	b.pressed.connect(func(): Tutorial.start_new_game(_new_game_language))
-	_skip.add_child(b)
+	feedback.show()
 
 
 func _show_credits() -> void:
