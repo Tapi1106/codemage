@@ -75,14 +75,14 @@ def cobble(seed: int) -> Image.Image:
     img = Image.new("RGBA", (T, T), c("slate"))
     rnd = random.Random(seed)
     d = ImageDraw.Draw(img)
-    for y0 in range(0, T, 5):
-        off = rnd.randrange(0, 4)
-        x0 = -off
-        while x0 < T:
-            w = rnd.randrange(4, 7)
+    for y0 in range(0, T, 4):                      # řady i kameny vyjdou přesně na šířku dlaždice, takže navazují
+        x0 = rnd.randrange(0, 4)
+        for w in rnd.sample([4, 5, 7], 3):
             col = rnd.choice(["ash", "dusk", "ash"])
-            d.rectangle([x0 + 1, y0 + 1, x0 + w - 1, y0 + 4], fill=c(col))
-            d.line([(x0 + 1, y0 + 1), (x0 + w - 2, y0 + 1)], fill=c("mist"))
+            for shift in (0, -T):
+                x = x0 + shift
+                d.rectangle([x + 1, y0 + 1, x + w - 1, y0 + 3], fill=c(col))
+                d.line([(x + 1, y0 + 1), (x + w - 2, y0 + 1)], fill=c("mist"))
             x0 += w
     return img
 
@@ -127,9 +127,13 @@ def bark(seed: int) -> Image.Image:
     img = Image.new("RGBA", (T, T), c("bark"))
     rnd = random.Random(seed)
     d = ImageDraw.Draw(img)
-    for x in range(0, T, 3):
-        off = rnd.randrange(0, 4)
-        d.line([(x, off), (x, T - 1)], fill=c("umber"))
+    for x in range(0, T, 4):                       # rýhy přerušené pokaždé jinde, aby se nerýsovala hrana dlaždice
+        x += rnd.randrange(0, 2)
+        gap = rnd.randrange(T)
+        d.line([(x, 0), (x, T - 1)], fill=c("umber"))
+        for k in range(3):
+            d.point((x, (gap + k) % T), fill=c("bark"))
+        d.line([(x + 2, (gap + 5) % T), (x + 2, min(T - 1, (gap + 5) % T + 5))], fill=c("umber"))
         d.point((x + 1, rnd.randrange(T)), fill=c("clay"))
     return img
 

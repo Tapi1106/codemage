@@ -399,29 +399,50 @@ func _build_lod_ground() -> void:
 			holder.add_child(mi)
 
 
-## Jednoduchý strom pro dálku: kmen a dvě kuželové koruny (barva ve vrcholech, instance ji násobí).
+## Jednoduchý strom pro dálku: uzavřená koruna a kmen, jehličnan i listnáč v jedné síti (tvar vybírá far_tree.gdshader).
 func _make_cone() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var sides := 6
-	for layer in [[1.2, 1.4, 3.6], [0.9, 2.6, 4.7]]:
-		var r: float = layer[0]
-		var y0: float = layer[1]
-		var y1: float = layer[2]
-		for i in sides:
-			var a0 := TAU * i / sides
-			var a1 := TAU * (i + 1) / sides
-			var p0 := Vector3(cos(a0) * r, y0, sin(a0) * r)
-			var p1 := Vector3(cos(a1) * r, y0, sin(a1) * r)
-			var tip := Vector3(0, y1, 0)
-			var n := (p1 - p0).cross(tip - p0).normalized()
-			if n.y < 0:
-				n = -n
-			for v in [p0, tip, p1]:
-				st.set_color(Color.WHITE)
-				st.set_normal(n)
-				st.add_vertex(v)
+	_lod_crown(st, 0.0, 1.2, 1.3, 3.5, 1.3)
+	_lod_crown(st, 0.0, 0.85, 2.5, 4.7, 2.5)
+	_lod_crown(st, 1.0, 1.05, 2.1, 3.25, 1.35)
+	for shape: float in [0.0, 1.0]:
+		for i in 3:
+			var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 3.0) * 0.17
+			var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 3.0) * 0.17
+			var up := Vector3.UP * 1.6
+			for corners: Array in [[a, b, b + up], [a, b + up, a + up]]:
+				_lod_face(st, corners, Vector3.UP * 0.8, Vector2(shape, 1.0))
 	return st.commit()
+
+
+## Vypuklá koruna: pětiúhelník ve výšce y, špička nahoře a střed dna (spodek je vidět z údolí, nesmí chybět).
+func _lod_crown(st: SurfaceTool, shape: float, radius: float, y: float, top: float, bottom: float) -> void:
+	var center := Vector3(0.0, (y + top) * 0.5, 0.0)
+	for i in 5:
+		var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 5.0) * radius + Vector3.UP * y
+		var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 5.0) * radius + Vector3.UP * y
+		_lod_face(st, [a, b, Vector3.UP * top], center, Vector2(shape, 0.0))
+		_lod_face(st, [a, b, Vector3.UP * bottom], center, Vector2(shape, 0.0))
+
+
+## Trojúhelník lícem ven od středu tělesa (Godot: líc = po směru hodinových ručiček).
+static func _lod_face(st: SurfaceTool, corners: Array, center: Vector3, uv: Vector2) -> void:
+	var a: Vector3 = corners[0]
+	var b: Vector3 = corners[1]
+	var c: Vector3 = corners[2]
+	var normal := (b - a).cross(c - a).normalized()
+	if normal.dot((a + b + c) / 3.0 - center) < 0.0:
+		normal = -normal
+	else:
+		var swap := b
+		b = c
+		c = swap
+	for v: Vector3 in [a, b, c]:
+		st.set_color(Color.WHITE)
+		st.set_normal(normal)
+		st.set_uv(uv)
+		st.add_vertex(v)
 
 
 func _build_tree_lod(key: Vector2i) -> void:
@@ -445,7 +466,9 @@ func _build_tree_lod(key: Vector2i) -> void:
 			var basis := Basis(Vector3.UP, float(seed_value % 360)).scaled(Vector3(s, s * (1.15 if ch == "Y" else 0.95), s))
 			xforms.append(Transform3D(basis, Vector3(wx + 0.5, height(wx + 0.5, wz + 0.5), wz + 0.5)))
 			var tint := Color("#2f4a26") if ch == "Y" else (Color("#b06a2a") if ch == "A" else Color("#4c6b2c"))
-			tints.append(tint.srgb_to_linear())
+			tint = tint.srgb_to_linear()
+			tint.a = 0.0 if ch == "Y" else 1.0      # tvar koruny pro far_tree.gdshader
+			tints.append(tint)
 	if xforms.is_empty():
 		_tree_lods[key] = null
 		return
@@ -473,13 +496,11 @@ static func _fade_tree_lod(mmi: GeometryInstance3D, detailed: bool) -> void:
 	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
-static var _tree_mat: StandardMaterial3D
-static func _tree_material() -> StandardMaterial3D:
+static var _tree_mat: ShaderMaterial
+static func _tree_material() -> ShaderMaterial:
 	if _tree_mat == null:
-		_tree_mat = StandardMaterial3D.new()
-		_tree_mat.vertex_color_use_as_albedo = true
-		_tree_mat.roughness = 1.0
-		_tree_mat.albedo_color = Color.WHITE
+		_tree_mat = ShaderMaterial.new()
+		_tree_mat.shader = preload("res://shaders/far_tree.gdshader")
 	return _tree_mat
 
 

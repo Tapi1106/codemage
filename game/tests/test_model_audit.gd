@@ -73,3 +73,23 @@ func test_audit_covers_every_model_without_blocking_findings() -> void:
 	assert_gt(scanned, 0, "Složka modelů musí obsahovat GLB.")
 	assert_true(stale.is_empty(), "Chybějící nebo zastaralý audit. Spusť audit_models.py --write. %s" % ", ".join(stale))
 	assert_true(failures.is_empty(), "Závady v geometrii modelů.\n%s" % "\n".join(failures))
+
+
+## Strom pro dálku skládá skript, audit .glb ho nevidí: obě koruny a kmen musí být uzavřené a lícem ven.
+func test_far_tree_mesh_is_closed_and_faces_outwards() -> void:
+	var terrain: WorldTerrain = autofree(WorldTerrain.new())
+	var arrays: Array = terrain._make_cone().surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var edges: Dictionary = {}
+	for t: int in range(0, verts.size(), 3):
+		var front: Vector3 = (verts[t + 2] - verts[t]).cross(verts[t + 1] - verts[t]).normalized()
+		assert_gt(front.dot(normals[t]), 0.99, "Trojúhelník %d má líc na opačné straně než normála." % (t / 3))
+		for k: int in 3:
+			var a: Vector3i = Vector3i((verts[t + k] * 1000.0).round())
+			var b: Vector3i = Vector3i((verts[t + (k + 1) % 3] * 1000.0).round())
+			if a.y == b.y and (a.y == 0 or a.y == 1600):
+				continue      # konce kmene jsou v zemi a v koruně
+			edges[[a, b]] = int(edges.get([a, b], 0)) + 1
+	for edge: Array in edges:
+		assert_eq(int(edges.get([edge[1], edge[0]], 0)), int(edges[edge]), "Hrana %s nemá druhou stranu." % str(edge))
