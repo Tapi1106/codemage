@@ -2,7 +2,12 @@ extends GutTest
 ## Hlášení geometrie musí odpovídat modelům v pracovním stromu.
 
 const MODEL_DIR: String = "res://assets/models"
-const HOLE_LIMIT: float = 0.001
+const HOLE_CHECKS: Dictionary = {
+	"hole_ratio": "see_through",
+	"sphere_ratio": "sphere",
+	"close_ratio": "close_underhang",
+	"foundation_ratio": "foundation",
+}
 
 
 func test_audit_covers_every_model_without_blocking_findings() -> void:
@@ -19,7 +24,7 @@ func test_audit_covers_every_model_without_blocking_findings() -> void:
 		assert_true(false, "Report modelů musí být slovník.")
 		return
 	var report: Dictionary = json.data
-	assert_eq(int(report.get("version", 0)), 1, "Neznámá verze reportu modelů.")
+	assert_eq(int(report.get("version", 0)), 2, "Neznámá verze reportu modelů.")
 	var models: Dictionary = report.get("models", {})
 	var exceptions: Dictionary = report.get("exceptions", {})
 	var directory: DirAccess = DirAccess.open(MODEL_DIR)
@@ -42,12 +47,23 @@ func test_audit_covers_every_model_without_blocking_findings() -> void:
 		var counts: Dictionary = entry.get("counts", {})
 		var allowed: Dictionary = exceptions.get(name, {})
 		var findings: PackedStringArray = []
-		if not entry.has("hole_ratio") or not counts.has_all(["coplanar", "flipped", "degenerate"]):
+		var viewpoints: Dictionary = entry.get("viewpoints", {})
+		var sphere: Dictionary = viewpoints.get("sphere", {})
+		var vertical: Dictionary = sphere.get("vertical", {})
+		var below: Dictionary = vertical.get("below", {})
+		var above: Dictionary = vertical.get("above", {})
+		if not entry.has_all(HOLE_CHECKS.keys()) or not counts.has_all(["coplanar", "flipped", "degenerate"]) \
+				or int(above.get("rays", 0)) <= 0 or not below.has("rays"):
 			stale.append(file)
 			continue
-		var ratio: float = float(entry["hole_ratio"])
-		if ratio > HOLE_LIMIT and String(allowed.get("see_through", "")).strip_edges().is_empty():
-			findings.append("%.2f %% zadních zásahů" % (ratio * 100.0))
+		if (name.ends_with("_lid") or not bool(entry.get("grounded", true))) and int(below["rays"]) <= 0:
+			stale.append(file)
+			continue
+		for field: String in HOLE_CHECKS:
+			var ratio: float = float(entry[field])
+			var view: String = HOLE_CHECKS[field]
+			if ratio > 0.0 and String(allowed.get(view, "")).strip_edges().is_empty():
+				findings.append("%s %.4f %% zadních zásahů" % [view, ratio * 100.0])
 		for kind: String in ["coplanar", "flipped", "degenerate"]:
 			var count: int = int(counts[kind])
 			if count > 0 and String(allowed.get(kind, "")).strip_edges().is_empty():

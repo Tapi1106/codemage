@@ -499,7 +499,7 @@ def conifer(seed: int) -> Mesh:
 
 
 def log() -> Mesh:
-    return Mesh().merge(Mesh().cylinder(0, -0.6, 0, 0.16, 1.2, WOOD, sides=6, top=hexc("#c48d63")), offset=(0, 0.16, 0), rot_z=90)
+    return Mesh().merge(Mesh().cylinder(0, -0.6, 0, 0.16, 1.2, WOOD, sides=6, top=hexc("#c48d63")), offset=(0, 0.1, 0), rot_z=90)
 
 
 def bridge() -> Mesh:
@@ -721,25 +721,6 @@ def town_church() -> Mesh:
     return m
 
 
-def riverboat() -> Mesh:
-    m = Mesh()
-    hull = hexc("#664332")
-    for side in (-1, 1):
-        m.quad((0, 0.35, -1.65), (side * 0.55, 0.34, -0.85),
-               (side * 0.42, -0.13, -0.76), (0, -0.12, -1.38), hull)
-        m.quad((side * 0.55, 0.34, -0.85), (side * 0.55, 0.34, 0.85),
-               (side * 0.42, -0.13, 0.76), (side * 0.42, -0.13, -0.76), hull)
-        m.quad((side * 0.55, 0.34, 0.85), (0, 0.35, 1.65),
-               (0, -0.12, 1.38), (side * 0.42, -0.13, 0.76), hull)
-        m.beam((0, 0.36, -1.65), (side * 0.56, 0.36, -0.85), 0.08, WOOD_DARK)
-        m.beam((side * 0.56, 0.36, -0.85), (side * 0.56, 0.36, 0.85), 0.08, WOOD_DARK)
-        m.beam((side * 0.56, 0.36, 0.85), (0, 0.36, 1.65), 0.08, WOOD_DARK)
-    m.box(0, -0.08, 0, 0.82, 0.08, 1.9, hull)
-    for z in (-0.65, 0, 0.65):
-        m.box(0, 0.23, z, 1.05, 0.08, 0.25, hexc("#ae8057"))
-    return m
-
-
 def dungeon_wall() -> Mesh:
     m = Mesh()
     m.box(0, 0, 0, 1.0, 2.8, 1.0, DUNGEON, top=hexc("#3a3650"))
@@ -760,27 +741,49 @@ def dungeon_pillar() -> Mesh:
 
 
 def chains() -> Mesh:
+    """Okovy na dřevěné šibenici: sloup s ramenem a vzpěrou, dva řetězy s okovy."""
     m = Mesh()
-    for i in range(9):
-        y = 2.6 - i * 0.16
-        if i % 2:
-            m.box(0, y, 0, 0.1, 0.12, 0.03, IRON)
-        else:
-            m.box(0, y, 0, 0.03, 0.12, 0.1, IRON)
-    m.box(0, 1.1, 0, 0.18, 0.18, 0.06, IRON)
+    m.box(-0.42, 0, 0, 0.42, 0.12, 0.42, STONE_DARK)
+    m.beam((-0.42, 0.1, 0), (-0.42, 2.72, 0), 0.16, WOOD_DARK)
+    m.beam((-0.56, 2.62, 0), (0.62, 2.62, 0), 0.14, WOOD_DARK)
+    m.beam((-0.42, 1.98, 0), (0.1, 2.6, 0), 0.1, tone(WOOD_DARK, 1.2))
+    for x, count in ((0.12, 7), (0.5, 9)):
+        m.box(x, 2.47, 0, 0.06, 0.1, 0.18, IRON)
+        for i in range(count):                                 # články se střídavě přetáčejí a zapadají do sebe
+            y = 2.34 - i * 0.135
+            wide, deep = (0.1, 0.03) if i % 2 else (0.03, 0.1)
+            for side in (-1, 1):
+                m.box(x + side * (wide / 2 - 0.015 if i % 2 else 0), y, side * (deep / 2 - 0.015 if not i % 2 else 0), 0.028, 0.16, 0.028, IRON)
+            for end in (0.0, 0.135):
+                m.box(x, y + end, 0, wide, 0.028, deep, IRON)
+        m.tube(x, 2.34 - count * 0.135 - 0.02, 0, 0.12, 0.12, 0.035, IRON, sides=8)
     return m
 
 
 def cobweb() -> Mesh:
+    """Pavučina napjatá mezi dvěma ztrouchnivělými výdřevami, které se o sebe opírají."""
     m = Mesh()
     web = hexc("#e8e4f0")
-    for a in range(0, 90, 18):
-        r = math.radians(a)
-        m.beam((0, 0, 0), (math.cos(r) * 0.8, -math.sin(r) * 0.8, 0), 0.015, web)
-    for k in (0.3, 0.55, 0.78):
-        for a in range(0, 72, 18):
-            r0, r1 = math.radians(a), math.radians(a + 18)
-            m.beam((math.cos(r0) * k, -math.sin(r0) * k, 0), (math.cos(r1) * k, -math.sin(r1) * k, 0), 0.012, web)
+    left, right = ((-0.62, 0.0, 0.05), (-0.2, 1.95, -0.04)), ((0.66, 0.0, -0.05), (0.12, 1.75, 0.05))
+    m.beam(*left, 0.15, WOOD_DARK)
+    m.beam(*right, 0.13, tone(WOOD_DARK, 1.2))
+    m.beam((-0.55, 0.05, 0.02), (-0.86, 0.0, 0.42), 0.09, WOOD_DARK)          # ulomený kus na zemi
+    on = lambda post, k: tuple(post[0][i] + (post[1][i] - post[0][i]) * k for i in range(3))
+    center = (0.0, 0.98, 0.0)
+    ends = [on(left, k) for k in (0.9, 0.62, 0.34, 0.08)] + [on(right, k) for k in (0.08, 0.36, 0.64, 0.92)]
+    for end in ends:
+        m.rod(center, end, 0.009, web, 4)
+    toward = lambda end, k, sag: tuple(center[i] + (end[i] - center[i]) * k - (sag if i == 1 else 0.0) for i in range(3))
+    for k in (0.24, 0.44, 0.64, 0.84):                                         # spirála prověšená mezi paprsky
+        for a, b in zip(ends, ends[1:]):
+            mid = [(p + q) / 2 for p, q in zip(toward(a, k, 0), toward(b, k, 0))]
+            mid[1] -= 0.035 * k
+            m.rod(toward(a, k, 0), tuple(mid), 0.007, web, 4)
+            m.rod(tuple(mid), toward(b, k, 0), 0.007, web, 4)
+    m.blob(0.16, 0.8, 0.03, 0.055, hexc("#2b2433"), 4, 0.8)                    # pavouk
+    for side in (-1, 1):
+        for k in range(3):
+            m.rod((0.16, 0.8, 0.03), (0.16 + side * 0.11, 0.86 - 0.07 * k, 0.05), 0.007, hexc("#2b2433"), 4)
     return m
 
 
@@ -864,10 +867,10 @@ def crystal(seed: int) -> Mesh:
     col = hexc(rnd.choice(["#a95bd1", "#6fd0f0", "#e590e6"]))
     for i in range(5):
         h = rnd.uniform(0.5, 1.3)
-        part = Mesh().cylinder(0, 0, 0, 0.13, h, col, sides=5, r_top=0.0)
+        part = Mesh().cylinder(0, -0.35, 0, 0.13, h + 0.35, col, sides=5, r_top=0.0)
         m.merge(part, offset=(rnd.uniform(-0.25, 0.25), 0, rnd.uniform(-0.25, 0.25)),
                 rot_x=rnd.uniform(-25, 25), rot_z=rnd.uniform(-25, 25))
-    m.blob(0, 0.05, 0, 0.3, hexc("#5f5a75"), seed, squash=0.4)
+    m.blob(0, 0.0, 0, 0.3, hexc("#5f5a75"), seed, squash=0.6)
     return m
 
 
@@ -916,7 +919,7 @@ def build_all() -> list[str]:
         "town_house_1": timber_house(54, "shingle", w=2.5, d=2.7, h=3.6),
         "town_house_2": timber_house(55, "tile", w=2.3, d=2.7, h=3.9),
         "town_house_3": timber_house(57, "shingle", w=2.65, d=2.5, h=3.65),
-        "town_church": town_church(), "riverboat": riverboat(),
+        "town_church": town_church(),
         **{f"royal_castle_{style}": royal_castle(style) for style in range(3)},
         "tavern": tavern(), "smithy": smithy(), "well": well(), "fence": fence(), "barrel": barrel(),
         "crate": crate_m(), "cart": cart(), "bridge": bridge(), "bridge_deck": bridge_deck(), "bridge_rail": bridge_rail(), "castle_wall": castle_wall(), "tower": tower(),

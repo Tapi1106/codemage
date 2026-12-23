@@ -346,7 +346,7 @@ class Mesh:
         bases = []
         for (points, _), color in zip(self.solids, self.tint):
             foot = min(p[1] for p in points)
-            if color is None or not -0.3 < foot < 0.06:
+            if color is None or not -0.6 < foot < 0.06:
                 continue
             ring = _outline([(p[0], p[2]) for p in points if p[1] < foot + 0.02])
             if _ring_area(ring) < 0.0006:                          # šikmý trám stojí na hraně
@@ -424,9 +424,14 @@ class Mesh:
         return self
 
     def settle(self, gap=0.004) -> "Mesh":
-        """Rozestoupí překrývající se plochy různých těles ve stejné rovině: větší zůstane, menší vystoupí o gap."""
-        if not self.pos:
-            return self
+        """Rozestoupí překrývající se plochy různých těles ve stejné rovině: větší zůstane, menší vystoupí o gap.
+        Posunutá plocha se může potkat s další, proto se kontrola opakuje."""
+        for k in range(5):
+            if not self.pos or not self._spread(gap * (1 + 0.35 * k)):
+                break
+        return self
+
+    def _spread(self, gap) -> bool:
         p = np.array(self.pos).reshape(-1, 3, 3)
         n = np.array(self.nrm).reshape(-1, 3, 3)[:, 0]
         color = np.array([c[:3] for c in self.col])[::3]
@@ -460,7 +465,7 @@ class Mesh:
                     near = np.abs((p[own] * axis).sum(axis=2) - level[plane[0], 0]) < 0.002
                     move[own] += near[:, :, None] * axis * gap * rank[o]
         self.pos = [tuple(v) for v in (p + move).reshape(-1, 3).tolist()]
-        return self
+        return bool(move.any())
 
 
 def _outline(points) -> list[tuple[float, float]]:
@@ -538,14 +543,14 @@ LOOSE = {
     "rock": "kámen je zapuštěný a sklon mu dorovná hra (settle_round)", "bush": "stejně jako kámen",
     "log": "leží na zemi", "woodpile": "leží na zemi", "haystack": "leží na zemi", "barrel": "stojí volně",
     "crate": "stojí volně", "bench": "stojí volně", "cart": "stojí volně", "chest_": "stojí volně",
-    "crop_": "řádky sledují sklon terénu", "flowerbed": "záhon sleduje sklon terénu", "crystal": "vyrůstá z kamene pod zemí",
-    "bridge": "podpěry staví bridge_models.py", "chains": "visí", "cobweb": "visí", "torch": "visí na zdi",
-    "riverboat": "plave", "sailboat": "plave", "boat_": "plave",
+    "crop_": "řádky sledují sklon a samy sahají pod zem", "flowerbed": "sleduje sklon a sám sahá pod zem", "crystal": "krystaly samy sahají pod zem",
+    "bridge": "podpěry staví bridge_models.py", "jetty": "stojí na kůlech jetty_pier", "mooring_post": "kůl sahá pod zem sám", "chains": "visí", "cobweb": "výdřeva stojí jen na rovné podlaze podzemí", "torch": "visí na zdi",
+    "boat_": "plave",
     "dungeon_": "stojí jen na rovné podlaze podzemí", "sarcophagus": "stojí jen na rovné podlaze podzemí",
     "far_mountain": "kulisa za hranicí světa", "far_hills": "kulisa za hranicí světa", "far_castle": "kulisa za hranicí světa",
 }
 # Modely, které visí, plavou, otáčejí se nebo je jde podejít: jejich dno ve výšce 0 je vidět.
-SEEN_BELOW = ("bridge", "chains", "cobweb", "torch", "riverboat", "sailboat", "boat_", "chest_", "pier")
+SEEN_BELOW = ("bridge", "chains", "torch", "boat_", "chest_", "jetty")
 
 
 def finish(path, name: str, mesh: Mesh, stone=None) -> None:

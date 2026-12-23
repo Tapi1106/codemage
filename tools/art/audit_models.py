@@ -17,17 +17,22 @@ for variable in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[variable] = "1"
 
 import numpy as np
+from lowpoly import LOOSE, SEEN_BELOW
 
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "tools/art/model_audit.json"
 MODELS = ROOT / "game/assets/models"
-HOLE_LIMIT = 0.001
+HOLE_LIMIT = 0.0
+REPORT_VERSION = 2
+GROUND = -0.02
+FOUNDATION = -2.0
 WELD = 0.0005
 BACK_PAIR = 0.002
 PLANE = 0.0015
 OVERLAP = 0.0004
 CONTACT = 0.02
+CLOSE_CLEARANCE = 0.01
 EYE = 1.6
 PLAYER_HEIGHT = 1.8
 PLAYER_RADIUS = 0.3
@@ -35,6 +40,8 @@ MAX_LOW_STEP = 0.18
 EPS = 1e-8
 KINDS = ("see_through", "open_edges", "hidden_open_edges", "gaps", "coplanar",
          "flipped", "degenerate", "floating")
+HOLE_CHECKS = {"hole_ratio": "see_through", "sphere_ratio": "sphere",
+               "close_ratio": "close_underhang", "foundation_ratio": "foundation"}
 # Klíčem je jméno modelu bez .glb, hodnotou slovník kontrol s odůvodněním.
 EXCEPTIONS: dict[str, dict[str, str]] = {}
 
@@ -192,6 +199,9 @@ class Mesh:
         self.normal = cross / self.area2[:, None]
         self.bary_u = np.cross(self.v, self.normal) / self.area2[:, None]
         self.bary_v = np.cross(self.normal, self.u) / self.area2[:, None]
+        # Tolerance obalového kvádru i hran je v metrech, bez závislosti na velikosti trojúhelníku.
+        self.bary_eps = EPS * np.linalg.norm(np.stack((self.bary_u, self.bary_v,
+                                                      self.bary_u + self.bary_v)), axis=2)
         self.tree = self.build(np.arange(len(triangles)))
 
     def build(self, faces):
@@ -222,14 +232,17 @@ class Mesh:
             if len(query):
                 yield rows[query], faces[face]
 
-    def cast(self, origin, ray):
+    def cast(self, origin, ray, floor=-np.inf):
         """Nejbližší geometrický zásah a orientace jeho normály vůči paprsku."""
         distance = np.full(len(origin), np.inf)
+        if np.isfinite(floor):
+            down = ray[:, 1] < -EPS
+            distance[down] = (floor - origin[down, 1]) / ray[down, 1]
         face = np.full(len(origin), -1, dtype=int)
         facing = np.zeros(len(origin))
         parallel = np.abs(ray) < EPS
         inv = 1.0 / np.where(parallel, 1, ray)
-        stack = [(self.tree, np.arange(len(origin)))]
+        stack = [(self.tree, np.flatnonzero(origin[:, 1] >= floor))]
         while stack:
             node, rows = stack.pop()
             start = origin[rows]
@@ -253,9 +266,9 @@ class Mesh:
             t = dot(delta, normal) / np.where(np.abs(d) > EPS, d, 1)
             at = t[..., None] * direction - delta
             u, v = dot(at, self.bary_u[faces]), dot(at, self.bary_v[faces])
+            eps_u, eps_v, eps_sum = self.bary_eps[:, faces]
             valid = ((np.abs(d) > EPS) & (t > EPS) & (t <= distance[rows, None] + EPS) &
-                     (u >= -EPS) & (v >= -EPS) & (u + v <= 1 + EPS) &
-                     (start[..., 1] + t * direction[..., 1] >= 0))
+                     (u >= -eps_u) & (v >= -eps_v) & (u + v <= 1 + eps_sum))
             # Při zásahu obou stran v témže bodě má přední přednost.
             best = np.where(valid, t, np.inf).min(axis=1)
             tie = valid & (t <= best[:, None] + EPS)
@@ -267,10 +280,11 @@ class Mesh:
                      ((near <= distance[rows] + EPS) & (orientation < facing[rows]))))
             take = rows[keep]
             distance[take], face[take], facing[take] = near[keep], faces[col[keep]], orientation[keep]
+        distance[face < 0] = np.inf
         return distance, face, facing
 
-    def trace(self, origin, ray):
-        distance, face, facing = self.cast(origin, ray)
+    def trace(self, origin, ray, floor=-np.inf):
+        distance, face, facing = self.cast(origin, ray, floor)
         back = np.flatnonzero(facing > EPS)
         point = origin[back] + distance[back, None] * ray[back]
         normals = self.normal[face[back]]
@@ -489,7 +503,7 @@ def under_roof(mesh):
     ground_x, ground_z = np.meshgrid(*xz, indexing="ij")
     points = np.column_stack((ground_x.ravel(), np.full(ground_x.size, MAX_LOW_STEP + 0.001),
                               ground_z.ravel()))
-    distance, _, facing = mesh.cast(points, np.broadcast_to([0, -1, 0], points.shape))
+    distance, _, facing = mesh.cast(points, np.broadcast_to([0, -1, 0], points.shape), 0)
     ground = np.round(np.where(facing < -EPS, points[:, 1] - distance, 0), 6).reshape(blocked.shape)
     ceilings = np.round(ground, 3) + PLAYER_HEIGHT
     # Nízký schod lze překročit a na jeho horní ploše stojí postava výš.
@@ -559,16 +573,16 @@ def views(mesh):
     return np.concatenate((eyes, camera))
 
 
-def sample_rays(mesh, cameras, roof):
+def sample_rays(mesh, cameras, roof, floor):
     rng = np.random.default_rng(413)
-    face = np.flatnonzero(mesh.high[:, 1] >= 0)
+    face = np.flatnonzero(mesh.high[:, 1] >= floor)
     if not len(face):
         return np.empty((0, 3)), np.empty((0, 3)), np.empty(0, dtype=int)
-    above = mesh.tri[mesh.low[:, 1] >= 0]
+    above = mesh.tri[mesh.low[:, 1] >= floor]
     clipped = []
-    for index in face[mesh.low[face, 1] < 0]:
+    for index in face[mesh.low[face, 1] < floor]:
         tri = mesh.tri[index]
-        polygon = clip_polygon(tri, tri[:, 1])
+        polygon = clip_polygon(tri, tri[:, 1] - floor)
         clipped.extend([polygon[0], polygon[i], polygon[i+1]] for i in range(1, len(polygon) - 1))
     if clipped:
         above = np.concatenate((above, clipped))
@@ -589,17 +603,182 @@ def sample_rays(mesh, cameras, roof):
     view_kind = np.broadcast_to((np.arange(len(cameras)) // 24)[:, None], keep.shape)
 
     # Pod střechou kroužíme od vodorovné roviny po zenit.
-    azimuth = np.arange(24) * (2 * np.pi / 24)
-    pitch = np.deg2rad([0, 20, 45, 70])[:, None]
-    headings = np.stack((np.cos(pitch) * np.cos(azimuth), np.sin(pitch) + azimuth*0,
-                         np.cos(pitch) * np.sin(azimuth)), axis=-1).reshape(-1, 3)
-    headings = np.concatenate((headings, [[0, 1, 0]]))
+    headings = np.concatenate((directions([0, 20, 45, 70], 24), [[0, 1, 0]]))
     return (np.concatenate((camera_pos[keep], np.repeat(roof, len(headings), axis=0))),
             np.concatenate((unit(targets[keep] - camera_pos[keep]), np.tile(headings, (len(roof), 1)))),
             np.concatenate((view_kind[keep], np.full(len(roof) * len(headings), 4, dtype=int))))
 
 
-def edge_visibility(mesh, boundary, cameras, roof):
+def directions(elevations, azimuth_count):
+    azimuth = np.arange(azimuth_count) * (2 * np.pi / azimuth_count)
+    pitch = np.deg2rad(elevations)[:, None]
+    return np.stack((np.cos(pitch) * np.cos(azimuth), np.sin(pitch) + azimuth*0,
+                     np.cos(pitch) * np.sin(azimuth)), axis=-1).reshape(-1, 3)
+
+
+def sphere_directions():
+    indices = np.arange(64) + 0.5
+    up = 1 - 2 * indices / len(indices)
+    angle = np.pi * (3 - np.sqrt(5)) * indices
+    radial = np.sqrt(1 - up**2)
+    fibonacci = np.column_stack((radial * np.cos(angle), up, radial * np.sin(angle)))
+    return np.concatenate((fibonacci, [[0, -1, 0], [0, 1, 0]], directions([-20, -45, -70], 8)))
+
+
+def box_exit(points, outward, low, high):
+    """Vzdálenost k vnější hraně kvádru ve směru ven, také pro bod v rovině průmětu."""
+    parallel = np.abs(outward) <= EPS
+    outer = np.where(outward > 0, high, low)
+    return np.min(np.where(parallel, np.inf, (outer - points) / np.where(parallel, 1, outward)), axis=-1)
+
+
+def grid_sphere(low, high):
+    corners = np.array(list(itertools.product(*zip(low, high))))
+    for outward in sphere_directions():
+        reference = [0, 1, 0] if abs(outward[1]) < 0.99 else [1, 0, 0]
+        right = unit(np.cross(reference, outward))
+        up = np.cross(outward, right)
+        grid = []
+        for axis in (right, up):
+            projected = corners @ axis
+            start, end = projected.min(), projected.max()
+            count = int(np.clip(np.ceil((end - start) / 0.45), 9, 24))
+            grid.append(start + (end - start) * (np.arange(count) + 0.5) / count)
+        x, y = (values.ravel() for values in np.meshgrid(*grid))
+        plane = x[:, None] * right + y[:, None] * up
+        # Začátek těsně vně kvádru umožní kontrolu šikmo vzhůru z úrovně okolního terénu.
+        eye = plane + (box_exit(plane, outward, low, high) + 0.0001)[:, None] * outward
+        yield eye, np.broadcast_to(-outward, eye.shape), outward
+
+
+def foundation_rays(mesh):
+    low, high = mesh.tree.low, mesh.tree.high
+    faces = np.flatnonzero((mesh.low[:, 1] < GROUND) & (mesh.high[:, 1] > FOUNDATION) &
+                           (np.abs(mesh.normal[:, 1]) < 0.999))
+    # Cílené zásahy do pásu odhalí i jediný otočený trojúhelník na dlouhém základu.
+    points, norms = [], []
+    for face in faces:
+        triangle = mesh.tri[face]
+        polygon = clip_polygon(triangle, triangle[:, 1] - FOUNDATION)
+        polygon = clip_polygon(polygon, GROUND - polygon[:, 1])
+        if len(polygon) >= 3:
+            points.append(polygon.mean(axis=0))
+            norms.append(mesh.normal[face])
+    if not points:
+        return
+    targets = np.array(points)
+    for outward in directions([0], 8):
+        across = np.cross([0, 1, 0], outward)
+        corners = np.array(list(itertools.product(*zip(low, high))))
+        spans = corners @ across
+        count = int(np.clip(np.ceil(np.ptp(spans) / 0.35), 8, 40))
+        x = spans.min() + np.ptp(spans) * (np.arange(count) + 0.5) / count
+        edge = corners @ outward
+        plane = x[:, None] * across + (edge.max() + 2.0) * outward
+        for pitch, heights in ((0, [-1, -0.75, -0.5, -0.25, 0.0]),
+                               (12, [-1, -0.5, 0.0, 0.5, 1.0])):
+            eye = (plane[None] + np.array(heights)[:, None, None] * [0, 1, 0]).reshape(-1, 3)
+            ray = -outward * np.cos(np.deg2rad(pitch)) - np.sin(np.deg2rad(pitch)) * np.array([0, 1, 0])
+            yield eye, np.broadcast_to(ray, eye.shape), -ray
+    outward = -np.array(norms)
+    outward[:, 1] = 0
+    outward = unit(outward)
+    eyes = targets + (box_exit(targets, outward, low, high) + 2)[:, None] * outward
+    eyes[:, 1] = np.clip(targets[:, 1] + 0.5, -1, 1)
+    yield eyes, unit(targets - eyes), None
+
+
+def close_underhang(mesh, floor):
+    """Přístupná oka 75 cm pod vzorkem vodorovné nebo šikmé plochy."""
+    face = np.flatnonzero((np.abs(mesh.normal[:, 1]) > 0.1) & (mesh.high[:, 1] > floor))
+    points = mesh.center[face] - [0, 0.75, 0]
+    points = points[points[:, 1] >= floor]
+    if not len(points):
+        return points
+    # Oko těsně na jiné ploše by se kvůli t > EPS dívalo z jejího vnitřku.
+    touching = np.zeros(len(points), dtype=bool)
+    for rows, faces in mesh.boxes(points - CLOSE_CLEARANCE, points + CLOSE_CLEARANCE):
+        triangles = mesh.tri[faces]
+        delta = points[rows] - triangles[:, 0]
+        u, v = dot(delta, mesh.bary_u[faces]), dot(delta, mesh.bary_v[faces])
+        near_face = ((np.abs(dot(delta, mesh.normal[faces])) <= CLOSE_CLEARANCE) &
+                     (u >= 0) & (v >= 0) & (u + v <= 1))
+        edges = np.roll(triangles, -1, axis=1) - triangles
+        near_edge = (point_segment_sq(points[rows, None], triangles, edges) <= CLOSE_CLEARANCE**2).any(axis=1)
+        touching[rows[near_face | near_edge]] = True
+    points = points[~touching]
+    if not len(points):
+        return points
+    # Jeden bod v prostorové buňce, s omezením počtu i pro členité budovy.
+    _, indices = np.unique(np.floor(points / 0.5), axis=0, return_index=True)
+    points = points[indices[np.linspace(0, len(indices) - 1, min(len(indices), 192), dtype=int)]]
+    escape = directions([0], 12)
+
+    def open_path(eyes):
+        _, hit, _ = mesh.cast(np.repeat(eyes, len(escape), axis=0),
+                              np.tile(escape, (len(eyes), 1)), floor)
+        return (hit.reshape(len(eyes), len(escape)) < 0).any(axis=1)
+
+    # Z místa musí vést volná cesta do okolí přímo nebo z nižší úrovně pod stříškou.
+    reachable = open_path(points)
+    remaining = points[~reachable]
+    distance, _, _ = mesh.cast(remaining, np.broadcast_to([0, -1, 0], remaining.shape), floor)
+    drop = np.minimum(np.maximum(distance - 0.02, 0), 2.5)
+    drop = np.minimum(drop, np.maximum(remaining[:, 1] - floor - 0.02, 0))
+    reachable[~reachable] = open_path(remaining - drop[:, None] * [0, 1, 0])
+    return points[reachable]
+
+
+def surveyed_views(mesh, batches, floor, below=None, eye_min=None, poles=False):
+    totals, holes = 0, 0
+    worst = None
+    vertical = {}
+    point_sets, color_sets = [], []
+    batches = iter(batches)
+    while chunk := list(itertools.islice(batches, 12)):
+        eyes, rays, headings = zip(*chunk)
+        keep = [eye[:, 1] >= (floor if eye_min is None else eye_min) for eye in eyes]
+        lengths = [int(mask.sum()) for mask in keep]
+        offsets = np.cumsum([0, *lengths])
+        eye = np.concatenate([eye[mask] for eye, mask in zip(eyes, keep)])
+        ray = np.concatenate([ray[mask] for ray, mask in zip(rays, keep)])
+        distance, face, _, bad = mesh.trace(eye, ray, floor)
+        points = eye[bad] + distance[bad, None] * ray[bad]
+        if below is not None:
+            keep = points[:, 1] < below
+            bad, points = bad[keep], points[keep]
+        totals += len(eye)
+        holes += len(bad)
+        if len(bad):
+            colors = mesh.colors[face[bad]].mean(axis=1)
+            point_sets.append(points)
+            color_sets.append(colors)
+        cuts = np.searchsorted(bad, offsets)
+        for heading, count, start, end in zip(headings, lengths, cuts[:-1], cuts[1:]):
+            hits = int(end - start)
+            if poles and abs(heading[1]) == 1:
+                vertical["above" if heading[1] > 0 else "below"] = {"rays": count, "holes": hits}
+            if start == end:
+                continue
+            ratio = hits / count
+            if worst is None or ratio > worst["hole_ratio"]:
+                direction = heading if heading is not None else -ray[bad[start]]
+                azimuth = np.degrees(np.arctan2(direction[2], direction[0]))
+                worst = {"azimuth_deg": round(float(azimuth), 1) % 360,
+                         "elevation_deg": round(float(np.degrees(np.arcsin(direction[1]))), 1),
+                         "hole_ratio": ratio, "holes": hits, "rays": count,
+                         "points": samples(points[start:end], colors[start:end], count, on_surface=True)}
+    info = {"rays": totals, "holes": holes, "hole_ratio": round(holes / max(totals, 1), 8),
+            "worst_direction": worst, "points": []}
+    if poles:
+        info["vertical"] = vertical
+    if holes:
+        info["points"] = samples(np.concatenate(point_sets), np.concatenate(color_sets), totals,
+                                 on_surface=True, limit=None)
+    return info
+
+
+def edge_visibility(mesh, boundary, cameras, roof, close, floor, has_foundation):
     slots, corners = boundary.T
     points = mesh.tri[slots, corners]
     ends = mesh.tri[slots, (corners + 1) % 3]
@@ -613,38 +792,70 @@ def edge_visibility(mesh, boundary, cameras, roof):
     # Průzkum okrajů se nepromítá do podílu plošně rozložených paprsků.
     probes = np.concatenate((middles, points*0.78 + ends*0.22, points*0.22 + ends*0.78))
     owner = np.tile(np.arange(len(slots)), 3)
-    active = np.flatnonzero(probes[:, 1] > 0.001)
+
+    def inspect(probe_ids, eyes, ray_floor, exposed_rim=False):
+        if not len(probe_ids):
+            return
+        edge = owner[probe_ids]
+        widths = np.column_stack((np.minimum(0.002, altitude[edge]*0.06),
+                                  np.broadcast_to([-0.001, -0.004, -0.012, -0.032, -0.075],
+                                                  (len(probe_ids), 5))))
+        target = probes[probe_ids, None] + widths[..., None] * inward[edge, None]
+        origin = np.broadcast_to(eyes[:, None], target.shape).reshape(-1, 3)
+        rays = unit(target.reshape(-1, 3) - origin)
+        distance, hit, facing, back = mesh.trace(origin, rays, ray_floor)
+        bad = np.zeros(len(hit), dtype=bool)
+        bad[back] = True
+        hit, facing, distance, bad = (array.reshape(widths.shape)
+                                      for array in (hit, facing, distance, bad))
+        aim = np.linalg.norm(target - eyes[:, None], axis=-1)
+        owns_edge = hit[:, 0] == slots[edge]
+        beyond_edge = bad[:, 1:] & (distance[:, 1:] >= aim[:, 1:] - 0.003)
+        front_edge = owns_edge & (facing[:, 0] < -EPS)
+        seen = (owns_edge & bad[:, 0]) | (front_edge & beyond_edge.any(axis=1))
+        if exposed_rim:
+            # Hned za hranou je volno až za modelem, tedy je vidět i otevřená plocha bez zadní stěny.
+            seen |= front_edge & (hit[:, 1:3] < 0).all(axis=1) & (target[:, 1:3, 1] > ray_floor).all(axis=1)
+        edge_hits[edge[seen]] = True
+        rim = ((facing[:, 1:] < -EPS) & (np.abs(distance[:, 1:] - aim[:, 1:]) < 0.05) &
+               (dot(mesh.normal[hit[:, 1:]], mesh.normal[slots[edge], None]) > 0.7))
+        # Zadní zásah mezi dvěma čelními plochami vymezuje úzkou mezeru.
+        found = beyond_edge & (np.cumsum(rim[:, ::-1], axis=1)[:, ::-1] > 0)
+        rows, offset = np.nonzero(front_edge[:, None] & found & ~gap_hits[edge, None])
+        gap_hits[edge[rows]] = True
+        gap_where[edge[rows]] = target[rows, offset + 1]
+
+    active = np.flatnonzero(probes[:, 1] > (0.005 if np.isfinite(floor) else floor))
     edge = owner[active]
-    for eyes in (*np.split(cameras, 4), roof):
+    sphere = sphere_directions()
+    high, low = mesh.tree.high, mesh.tree.low.copy()
+    if np.isfinite(floor):
+        low[1] = floor
+    probe_normals = mesh.normal[slots[edge]]
+    for eyes in (*np.split(cameras, 4), roof, close, None):
+        if eyes is None:
+            # Kolmý pohled z obou stran hrany a jedna mírně šikmá varianta pro případ zákrytu.
+            score = probe_normals @ sphere.T
+            order = np.argsort(score, axis=1, kind="stable")
+            for selection in (order[:, 0], order[:, -1], order[:, 2], order[:, -3]):
+                outward = sphere[selection]
+                eye = probes[active] + (box_exit(probes[active], outward, low, high) + 0.015)[:, None] * outward
+                keep = eye[:, 1] >= (0 if np.isfinite(floor) else floor)
+                inspect(active[keep], eye[keep], floor, True)
+            continue
         if not len(eyes) or not len(active):
             continue
         edge_to_eye = eyes - probes[active, None]
-        score = np.abs(dot(unit(edge_to_eye), mesh.normal[slots[edge], None]))
+        score = np.abs(dot(unit(edge_to_eye), probe_normals[:, None]))
         for choice in np.argsort(-score, axis=1, kind="stable")[:, :2].T:
-            widths = np.column_stack((np.minimum(0.002, altitude[edge]*0.06),
-                                      np.broadcast_to([-0.001, -0.004, -0.012, -0.032, -0.075],
-                                                      (len(active), 5))))
-            target = probes[active, None] + widths[..., None] * inward[edge, None]
-            origin = np.broadcast_to(eyes[choice, None], target.shape).reshape(-1, 3)
-            rays = unit(target.reshape(-1, 3) - origin)
-            distance, hit, facing, back = mesh.trace(origin, rays)
-            bad = np.zeros(len(hit), dtype=bool)
-            bad[back] = True
-            hit, facing, distance, bad = (array.reshape(widths.shape)
-                                          for array in (hit, facing, distance, bad))
-            aim = np.linalg.norm(target - eyes[choice, None], axis=-1)
-            owns_edge = hit[:, 0] == slots[edge]
-            beyond_edge = bad[:, 1:] & (distance[:, 1:] >= aim[:, 1:] - 0.003)
-            front_edge = owns_edge & (facing[:, 0] < -EPS)
-            seen = (owns_edge & bad[:, 0]) | (front_edge & beyond_edge.any(axis=1))
-            edge_hits[edge[seen]] = True
-            rim = ((facing[:, 1:] < -EPS) & (np.abs(distance[:, 1:] - aim[:, 1:]) < 0.05) &
-                   (dot(mesh.normal[hit[:, 1:]], mesh.normal[slots[edge], None]) > 0.7))
-            # Zadní zásah mezi dvěma čelními plochami vymezuje úzkou mezeru.
-            found = beyond_edge & (np.cumsum(rim[:, ::-1], axis=1)[:, ::-1] > 0)
-            rows, offset = np.nonzero(front_edge[:, None] & found & ~gap_hits[edge, None])
-            gap_hits[edge[rows]] = True
-            gap_where[edge[rows]] = target[rows, offset + 1]
+            inspect(active, eyes[choice], floor)
+    if has_foundation:
+        active = np.flatnonzero((probes[:, 1] < GROUND) & (probes[:, 1] > FOUNDATION))
+        for outward in directions([0], 8):
+            targets = probes[active]
+            eye = targets + (box_exit(targets, outward, low, high) + 1.0)[:, None] * outward
+            eye[:, 1] = np.maximum(eye[:, 1], -1)
+            inspect(active, eye, FOUNDATION, True)
     return middles, edge_hits, gap_hits, gap_where
 
 
@@ -711,7 +922,7 @@ def color_codes(colors):
     return np.rint(srgb * 255).astype(int)
 
 
-def samples(points, colors, denominator, other_colors=None):
+def samples(points, colors, denominator, other_colors=None, *, on_surface=False, limit=4):
     """Místa seskupená do půlmetrových prostorových buněk podle barvy."""
     if not len(points):
         return []
@@ -723,13 +934,19 @@ def samples(points, colors, denominator, other_colors=None):
     for index, (cell, color) in enumerate(zip(np.floor(points / 0.5).astype(int), palette)):
         groups.setdefault((*cell, color), []).append(index)
     ordered = sorted(groups, key=lambda group: (-len(groups[group]), group))
-    return [{"center": [round(float(value), 3) + 0.0 for value in points[groups[key]].mean(axis=0)],
-             "color": key[-1], "count": len(groups[key]),
-             "share": round(len(groups[key]) / max(denominator, 1), 8)}
-            for key in ordered[:4]]
+    result = []
+    for key in ordered[:limit]:
+        group = points[groups[key]]
+        center = group.mean(axis=0)
+        if on_surface:
+            center = group[np.sum((group - center)**2, axis=1).argmin()]
+        result.append({"center": [round(float(value), 3) + 0.0 for value in center],
+                       "color": key[-1], "count": len(group),
+                       "share": round(len(group) / max(denominator, 1), 8)})
+    return result
 
 
-def analyze(triangles, normals, colors, has_normals):
+def analyze(triangles, normals, colors, has_normals, grounded=True, has_foundation=False):
     count = len(triangles)
     invalid = (~np.isfinite(triangles).all(axis=(1, 2)) |
                ~np.isfinite(normals).all(axis=(1, 2)) | ~np.isfinite(colors).all(axis=(1, 2)))
@@ -746,14 +963,18 @@ def analyze(triangles, normals, colors, has_normals):
     mesh_count = int((~invalid).sum())
     ray_count = 0
     viewpoints = {}
+    empty_view = {"rays": 0, "holes": 0, "hole_ratio": 0.0, "worst_direction": None, "points": []}
+    sphere = close_view = foundation = empty_view
     if mesh_count:
         mesh = Mesh(triangles[~invalid], colors[~invalid])
         plain_colors = mesh.colors.mean(axis=1)
         boundary, components, component_id, inside_out = topology(mesh)
         cameras = views(mesh)
         roof = under_roof(mesh)
-        eye, ray, view_kind = sample_rays(mesh, cameras, roof)
-        distance, hit, _, bad = mesh.trace(eye, ray)
+        eye_floor = 0 if grounded else -np.inf
+        floor = GROUND if grounded else -np.inf
+        eye, ray, view_kind = sample_rays(mesh, cameras, roof, eye_floor)
+        distance, hit, _, bad = mesh.trace(eye, ray, eye_floor)
         ray_count = len(ray)
         hit_points = eye[bad] + distance[bad, None] * ray[bad]
         counts["see_through"] = len(bad)
@@ -767,14 +988,29 @@ def analyze(triangles, normals, colors, has_normals):
             delta = hit_points - mesh.a[faces]
             u, v = dot(delta, mesh.bary_u[faces]), dot(delta, mesh.bary_v[faces])
             color = np.einsum("ni,nij->nj", np.column_stack((1 - u - v, u, v)), mesh.colors[faces])
-            locations["see_through"] = samples(hit_points, color, ray_count)
+            locations["see_through"] = samples(hit_points, color, ray_count, on_surface=True, limit=None)
 
-        edge_points, visible, gaps, gap_points = edge_visibility(mesh, boundary, cameras, roof)
+        low, high = mesh.tree.low.copy(), mesh.tree.high
+        if grounded:
+            low[1] = floor
+        if low[1] <= high[1]:
+            sphere = surveyed_views(mesh, grid_sphere(low, high), floor, eye_min=eye_floor, poles=True)
+        close = close_underhang(mesh, eye_floor)
+        headings = np.concatenate((directions([25, 45, 70], 8), [[0, 1, 0]]))
+        close_view = surveyed_views(mesh, ((close, np.broadcast_to(ray, close.shape), -ray)
+                                          for ray in headings), floor)
+        if has_foundation:
+            foundation = surveyed_views(mesh, foundation_rays(mesh), FOUNDATION, GROUND)
+        viewpoints.update(sphere=sphere, close_underhang=close_view, foundation=foundation)
+
+        edge_points, visible, gaps, gap_points = edge_visibility(mesh, boundary, cameras, roof, close,
+                                                                floor, has_foundation)
         for kind, selection in (("open_edges", visible), ("hidden_open_edges", ~visible), ("gaps", gaps)):
             counts[kind] = int(selection.sum())
             if selection.any():
                 points = gap_points if kind == "gaps" else edge_points
-                locations[kind] = samples(points[selection], plain_colors[boundary[selection, 0]], len(boundary))
+                locations[kind] = samples(points[selection], plain_colors[boundary[selection, 0]], len(boundary),
+                                          on_surface=True, limit=4 if kind == "hidden_open_edges" else None)
         overlap, pairs = coplanar(mesh)
         counts["coplanar"] = len(overlap)
         if len(overlap):
@@ -795,40 +1031,54 @@ def analyze(triangles, normals, colors, has_normals):
                       for root in free]
             locations["floating"] = samples(np.array(points), plain_colors[free], len(components))
     return {"hole_ratio": round(counts["see_through"] / max(ray_count, 1), 8), "rays": ray_count,
+            "sphere_ratio": sphere["hole_ratio"], "close_ratio": close_view["hole_ratio"],
+            "foundation_ratio": foundation["hole_ratio"],
             "counts": counts, "locations": locations, "viewpoints": viewpoints}
 
 
 def audit_file(path):
     try:
         data = path.read_bytes()
-        entry = analyze(*read_glb(data))
+        grounded = not path.stem.startswith(SEEN_BELOW)
+        loose = next((reason for prefix, reason in LOOSE.items() if path.stem.startswith(prefix)), None)
+        entry = analyze(*read_glb(data), grounded=grounded, has_foundation=grounded and loose is None)
     except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error,
             np.linalg.LinAlgError) as error:
         raise ValueError(f"{path.name}: {error}") from error
     entry["sha256"] = hashlib.sha256(data).hexdigest()
+    entry["grounded"] = grounded
+    if grounded and loose:
+        entry["no_foundation"] = loose
     return path.stem, entry
 
 
 def blockers(name, entry):
     exceptions = EXCEPTIONS.get(name, {})
-    kinds = ["see_through"] if entry["hole_ratio"] > HOLE_LIMIT else []
+    kinds = [kind for field, kind in HOLE_CHECKS.items() if entry[field] > HOLE_LIMIT]
     kinds.extend(kind for kind in ("coplanar", "flipped", "degenerate") if entry["counts"][kind])
     return [kind for kind in kinds if not exceptions.get(kind, "").strip()]
 
 
 def table(models):
-    print(f"{'model':30} {'díry':>7} {'hrany':>7} {'mezery':>7} {'překryv':>8} "
+    print(f"{'model':30} {'díry':>7} {'koule':>7} {'zblízka':>7} {'základ':>7} {'hrany':>7} {'mezery':>7} {'překryv':>8} "
           f"{'otočené':>8} {'vadné':>6} {'volné':>6}")
-    ordered = sorted(models.items(), key=lambda item: (-item[1]["hole_ratio"],
+    ordered = sorted(models.items(), key=lambda item: (-max(item[1][check] for check in HOLE_CHECKS),
                      -sum(item[1]["counts"][kind] for kind in ("coplanar", "flipped", "degenerate")),
                      item[0]))
     for name, entry in ordered:
         counts = entry["counts"]
         edges = f"{counts['open_edges']}/{counts['hidden_open_edges']}"
-        print(f"{name:30} {entry['hole_ratio']:7.2%} {edges:>7} {counts['gaps']:7} "
+        print(f"{name:30} {entry['hole_ratio']:7.2%} {entry['sphere_ratio']:7.2%} "
+              f"{entry['close_ratio']:7.2%} {entry['foundation_ratio']:7.2%} {edges:>7} {counts['gaps']:7} "
               f"{counts['coplanar']:8} {counts['flipped']:8} {counts['degenerate']:6} {counts['floating']:6}")
-    holes = sum(entry["hole_ratio"] > 0 for entry in models.values())
-    severe = sum(entry["hole_ratio"] >= 0.03 for entry in models.values())
+        for kind in ("sphere", "close_underhang", "foundation"):
+            worst = entry["viewpoints"].get(kind, {}).get("worst_direction")
+            if worst:
+                points = ", ".join(str(tuple(point["center"])) for point in worst["points"])
+                print(f"  {kind}  azimut {worst['azimuth_deg']:.1f}°  výška {worst['elevation_deg']:.1f}°  "
+                      f"{worst['holes']}/{worst['rays']}  xyz (m) {points}")
+    holes = sum(any(entry[check] > 0 for check in HOLE_CHECKS) for entry in models.values())
+    severe = sum(any(entry[check] >= 0.03 for check in HOLE_CHECKS) for entry in models.values())
     failed = sum(bool(blockers(name, entry)) for name, entry in models.items())
     print(f"Modely s dírou {holes}/{len(models)}, nejméně 3 % paprsků {severe}, "
           f"nesplnilo --check {failed}. Hrany uvádějí viditelné/skryté.")
@@ -837,8 +1087,23 @@ def table(models):
 def write_report(destination, models, partial):
     if partial and destination.is_file():
         old = json.loads(destination.read_text(encoding="utf-8"))
+        if old.get("version") != REPORT_VERSION:
+            raise ValueError("Při změně verze reportu spusť --write bez výběru modelů.")
         models = {**old["models"], **models}
-    report = {"version": 1, "hole_limit": HOLE_LIMIT, "exceptions": EXCEPTIONS, "models": models}
+    report = {"version": REPORT_VERSION, "hole_limit": HOLE_LIMIT, "exceptions": EXCEPTIONS, "models": models,
+              "scope": {
+                  "ground": "U stojících modelů jsou kamery od y = 0 m a paprsky končí na y = −0,02 m. "
+                            "Boky základů se kontrolují "
+                            "z odkrytého svahu až do y = −2 m, níže jsou pod terénem.",
+                  "ground_contact_edges": "Okraje na styku se zemí do 5 mm nad y = 0 může mít model úmyslně "
+                                          "otevřené podle lowpoly.Mesh.prune. Jsou vedené mezi skrytými hranami.",
+                  "opposite_faces": "Protilehlá téměř shodná plocha do 2 mm zakrývá zadní zásah. Tolerance "
+                                    "slouží pro tenkou oboustrannou geometrii.",
+                  "close_clearance": "Kamera zblízka potřebuje 1 cm od jiné geometrie, aby nezačínala v ploše.",
+                  "loose": "U volných modelů bez generovaného základu se důvod uvádí v poli no_foundation.",
+                  "angles": "Azimut kamery od osy +X k +Z a elevace od vodorovné roviny. Polohy zásahů jsou "
+                            "v lokálních souřadnicích modelu v metrech (x, y, z).",
+              }}
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(f"{destination.name}.{os.getpid()}.tmp")
     try:
@@ -854,14 +1119,14 @@ def selftest():
     def quad(a, b, c, d):
         return [[a, b, c], [a, c, d]]
 
-    def run(triangles, colors=None, normals=None):
+    def run(triangles, colors=None, normals=None, **options):
         triangles = np.array(triangles, dtype=float)
         if colors is None:
             colors = np.ones((len(triangles), 3, 4))
         if normals is None:
             normals = unit(np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]))
         return analyze(triangles, np.repeat(normals[:, None], 3, axis=1), colors,
-                       np.ones(len(triangles), dtype=bool))
+                       np.ones(len(triangles), dtype=bool), **options)
 
     a, b, c, d = (-1, 0, 1), (1, 0, 1), (1, 0, -1), (-1, 0, -1)
     e, f, g, h = (-1, 2, 1), (1, 2, 1), (1, 2, -1), (-1, 2, -1)
@@ -870,9 +1135,32 @@ def selftest():
     closed = run(cube)
     assert not any(closed["counts"].values()), closed
 
+    top = np.array(quad(e, f, g, h))
+    grazing = Mesh(np.concatenate((top, top + [10, 0, 0])), np.ones((4, 3, 4)))
+    _, hit, _ = grazing.cast(np.array([[1 + 1.5 * EPS, 1, 0]]), np.array([[0, 1, 0]]))
+    assert hit[0] == -1
+
     lifted = np.array(shell) + [0, 2.2, 0]
-    open_bottom = run(lifted)
+    open_bottom = run(lifted, grounded=False)
     assert open_bottom["hole_ratio"] > HOLE_LIMIT and open_bottom["counts"]["open_edges"] == 4, open_bottom
+    assert open_bottom["sphere_ratio"] > 0 and open_bottom["close_ratio"] > 0, open_bottom
+    assert open_bottom["viewpoints"]["sphere"]["worst_direction"]["elevation_deg"] < 0, open_bottom
+    assert open_bottom["viewpoints"]["sphere"]["vertical"]["below"]["holes"] > 0
+    on_ground = run(shell)
+    assert not blockers("selftest", on_ground) and not on_ground["counts"]["open_edges"], on_ground
+    assert on_ground["viewpoints"]["sphere"]["vertical"]["below"]["rays"] == 0
+    assert run(shell, grounded=False)["sphere_ratio"] > 0
+
+    buried = np.array([a, b, c, d], dtype=float) - [0, 3, 0]
+    upper = [a, b, c, d]
+    pedestal = shell + [triangle for i in range(4) for triangle in
+                        quad(buried[i], buried[(i + 1) % 4], upper[(i + 1) % 4], upper[i])]
+    pedestal = np.array(pedestal)
+    correct = run(pedestal, has_foundation=True)
+    assert not blockers("selftest", correct), correct
+    pedestal[-1] = pedestal[-1, ::-1]
+    backwards = run(pedestal, has_foundation=True)
+    assert backwards["foundation_ratio"] > 0 and backwards["hole_ratio"] == 0, backwards
     assert len(under_roof(Mesh(lifted, np.ones((10, 3, 4))))) > 0
     assert not len(under_roof(Mesh(cube, np.ones((12, 3, 4)))))
 
@@ -904,8 +1192,8 @@ def selftest():
     bad[0, 0, 0] = np.nan
     bad[1] = bad[1, 0]
     assert run(bad)["counts"]["degenerate"] == 2
-    print("Selftest prošel (uzavřená a otevřená krychle, protilehlé plochy, mezery, překryvy, "
-          "orientace, volná komponenta a degenerace).")
+    print("Selftest prošel (otevřené dno ve vzduchu a na zemi, obrácený bok základu, "
+          "protilehlé plochy, mezery, překryvy, orientace, volná komponenta a degenerace).")
 
 
 def main():
@@ -930,7 +1218,7 @@ def main():
     if not paths:
         parser.error(f"Složka {args.models} neobsahuje žádné modely .glb")
     start = time.perf_counter()
-    workers = min(6, len(paths), os.cpu_count() or 1)
+    workers = min(8, len(paths), os.cpu_count() or 1)
     try:
         if workers == 1:
             models = dict(map(audit_file, paths))

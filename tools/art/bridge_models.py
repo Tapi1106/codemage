@@ -8,11 +8,13 @@ import zlib
 
 from common import out
 from kingdom_models import STYLES, shade
+from lowpoly import facing, hexc
 from models import IRON, TIMBER, WOOD, WOOD_DARK, Mesh, write_glb
 
 
 STONE = STYLES["river"]
 SLATE = STYLES["slate"]
+ROPE = hexc("#b79a68")
 WOOD_WIDTH = 3.0
 STONE_WIDTH = 4.7
 DECK_BOTTOM = -0.15
@@ -25,14 +27,13 @@ def rng(name: str) -> random.Random:
 
 
 def loft(mesh: Mesh, start, end, color, cap_color=None) -> None:
-    """Spojí dva konvexní obrysy. Druhý má orientaci vnější stěny."""
-    cap_color = cap_color or color
+    """Uzavřené těleso mezi dvěma vypuklými obrysy se stejným počtem bodů."""
+    middle = [sum(p[i] for p in (*start, *end)) / (2 * len(start)) for i in range(3)]
+    faces = [(start, color), (end, cap_color or color)]
     for i in range(len(start)):
         j = (i + 1) % len(start)
-        mesh.quad(start[i], start[j], end[j], end[i], shade(color, (0.90, 0.83, 0.94, 1.0)[i % 4]))
-    for i in range(1, len(start) - 1):
-        mesh.tri(start[0], start[i + 1], start[i], color)
-        mesh.tri(end[0], end[i], end[i + 1], cap_color)
+        faces.append(([start[i], start[j], end[j], end[i]], shade(color, (0.90, 0.83, 0.94, 1.0)[i % 4])))
+    mesh.hull([(facing(q, [sum(p[i] for p in q) / len(q) - middle[i] for i in range(3)]), c) for q, c in faces])
 
 
 def masonry_face(mesh: Mesh, a, b, low, high, rows, columns, rnd, colors=STONE) -> None:
@@ -136,7 +137,7 @@ def timber_end() -> Mesh:
     masonry_face(mesh, (1.5, 0.056), (-1.5, 0.056), -3, -0.65, 4, 5, rng("bridge_wood_end"))
     mesh.box(0, -0.65, 0.20, WOOD_WIDTH, 0.26, 0.40, TIMBER, bottom=True)
     for x in (-1.04, 0.0, 1.04):
-        mesh.box(x, BEAM_BOTTOM, 0.60, 0.26, DECK_BOTTOM - BEAM_BOTTOM, 1.2, WOOD_DARK, bottom=True)
+        mesh.box(x, BEAM_BOTTOM, 0.605, 0.26, DECK_BOTTOM - BEAM_BOTTOM, 1.19, WOOD_DARK, bottom=True)
     mesh.box(0, DECK_BOTTOM, 0.60, WOOD_WIDTH, -DECK_BOTTOM, 1.2, WOOD, top=shade(WOOD, 1.14), bottom=True)
     return mesh
 
@@ -177,13 +178,8 @@ def stone_bridge() -> Mesh:
     for i, ((z0, y0), (z1, y1)) in enumerate(zip(inner, inner[1:])):
         # Uzavřený spodek probíhá přes celou šířku, bez spár skrz klenbu.
         color = shade(STONE["base"], rnd.uniform(0.90, 1.10))
-        mesh.quad((-2.30, y0, z0), (2.30, y0, z0), (2.30, y1, z1), (-2.30, y1, z1), color)
-        mesh.quad((-2.30, -0.12, z1), (2.30, -0.12, z1), (2.30, -0.12, z0), (-2.30, -0.12, z0), color)
-        for x in (-2.30, 2.30):
-            face = [(x, y0, z0), (x, -0.12, z0), (x, -0.12, z1), (x, y1, z1)]
-            mesh.quad(*(face if x > 0 else face[::-1]), STONE["base"])
-        paving_start = z0 if i == 0 else z0 + 0.008
-        paving_end = z1 if i == segments - 1 else z1 - 0.008
+        loft(mesh, *([(x, y0, z0), (x, -0.12, z0), (x, -0.12, z1), (x, y1, z1)] for x in (-2.30, 2.30)), color, STONE["base"])
+        paving_start, paving_end = z0 + 0.008, z1 - 0.008
         for j in range(5):
             x0, x1 = -2.30 + j * 0.92, -2.30 + (j + 1) * 0.92
             color = shade(STONE["top"], rnd.uniform(0.79, 1.05))
@@ -202,9 +198,6 @@ def stone_bridge() -> Mesh:
             arch_strip(mesh, left, right, trimmed(inner), trimmed(outer),
                        shade(STONE["top"], rnd.uniform(0.87, 1.08)))
 
-    for z in (-half, half):
-        face = [(-2.30, -2.2, z), (2.30, -2.2, z), (2.30, -0.12, z), (-2.30, -0.12, z)]
-        mesh.quad(*(face if z > 0 else face[::-1]), STONE["base"])
     for sign in (-1, 1):
         # Nad klenáky zbývá zdivo v nábězích. Hranu řady sleduje spodní obrys.
         x = sign * 2.30
@@ -223,10 +216,10 @@ def stone_bridge() -> Mesh:
 def stone_pier() -> Mesh:
     mesh, rnd = Mesh(), rng("bridge_stone_pier")
     # Proud běží napříč mostem. Hroty ledolamů tedy míří po místní ose X.
-    body = [(-2.30, -0.545), (-2.30, 0.545), (2.30, 0.545), (2.30, -0.545)]
-    outline = [(-2.8, 0), *body[:2], (2.8, 0), *body[2:]]
+    sides = [(-2.30, 0.545), (2.30, 0.545), (2.30, -0.545), (-2.30, -0.545)]
+    outline = [(-2.8, 0), *sides[:2], (2.8, 0), *sides[2:]]
     loft(mesh, [(x, -9, z) for x, z in outline], [(x, -2.30, z) for x, z in outline], STONE["base"])
-    top = [(-2.46, 0), *body[:2], (2.46, 0), *body[2:]]
+    top = [(-2.46, 0), *sides[:2], (2.46, 0), *sides[2:]]
     loft(mesh, [(x, -2.30, z) for x, z in outline], [(x, -1.28, z) for x, z in top], STONE["stone"], STONE["top"])
     mesh.box(0, -1.43, 0, 4.56, 0.22, 1.2, STONE["stone"], top=STONE["top"], bottom=True)
     for i, (a, b) in enumerate(zip(outline, outline[1:] + outline[:1])):
@@ -313,7 +306,7 @@ def ford() -> Mesh:
                        (right_edge - back_r, back), (right_edge, back - back_r),
                        (right_edge, front + front_r), (right_edge - front_r, front)]
             center_x = (left + right) / 2
-            bottom = [(center_x + (x - center_x) * 0.90, y - 0.24, z) for x, z in outline]
+            bottom = [(center_x + (x - center_x) * 0.90, -3.0, z) for x, z in outline]      # balvan sahá až pod dno
             top = [(x, y, z) for x, z in outline]
             loft(mesh, bottom, top, shade(SLATE["stone"], rnd.uniform(0.85, 1.06)),
                  shade(STONE["top"], rnd.uniform(0.76, 0.91)))
@@ -322,11 +315,11 @@ def ford() -> Mesh:
 
 def retaining_wall() -> Mesh:
     mesh, rnd = Mesh(), rng("retaining_wall")
-    mesh.box(0, -2.5, 0, 1.89, 2.37, 0.55, STONE["base"], bottom=True)
+    mesh.box(0, -5.0, 0, 1.89, 4.87, 0.55, STONE["base"], bottom=True)
     for sign in (-1, 1):
         masonry_face(mesh, (sign * 0.945, sign * 0.275), (-sign * 0.945, sign * 0.275),
                      -2.5, -0.13, 5, 4, rnd)
-        masonry_face(mesh, (sign * 0.945, sign * 0.26), (sign * 0.945, -sign * 0.26),
+        masonry_face(mesh, (sign * 0.945, sign * 0.23), (sign * 0.945, -sign * 0.23),
                      -2.5, -0.13, 5, 1, rnd)
     for a, b in ((-1.0, -0.486), (-0.474, 0.074), (0.086, 0.474), (0.486, 1.0)):
         mesh.box((a + b) / 2, -0.15, 0, b - a, 0.15, 0.68,
@@ -334,7 +327,46 @@ def retaining_wall() -> Mesh:
     return mesh
 
 
-def main() -> None:
+def jetty() -> Mesh:
+    """Dva metry mola pro člověka, který z něj nastupuje do lodi: prkna napříč na dvou trámech."""
+    mesh, rnd = Mesh(), rng("jetty")
+    count = 8
+    for i in range(count):
+        z = -1 + (i + 0.5) * 2 / count
+        long = 1.8 - rnd.uniform(0.0, 0.09)
+        color = shade(WOOD, rnd.uniform(0.86, 1.12))
+        mesh.box(rnd.uniform(-0.02, 0.02), -0.06, z, long, 0.06, 2 / count - 0.022, color, top=shade(color, 1.12), bottom=True)
+        for x in (-0.6, 0.6):                               # hlavičky hřebů
+            mesh.box(x, 0.0, z, 0.028, 0.006, 0.028, IRON)
+    for x in (-0.6, 0.6):
+        mesh.box(x, -0.23, 0, 0.13, 0.17, 2, WOOD_DARK, bottom=True)
+    return mesh
+
+
+def jetty_pier() -> Mesh:
+    """Dvojice kůlů zaražených do dna, příčný práh pod trámy a vzpěry. Kůly přečnívají, dá se k nim uvázat loď."""
+    mesh = Mesh()
+    for x, top in ((-0.8, 0.40), (0.8, 0.46)):
+        mesh.rod((x, -6, 0), (x, top, 0), 0.115, WOOD_DARK, sides=8, r_end=0.10)
+        mesh.cylinder(x, top - 0.005, 0, 0.108, 0.03, shade(WOOD, 1.1), sides=8)
+        for k in range(3):                                  # ovinuté lano
+            mesh.tube(x, top - 0.17 + k * 0.034, 0, 0.128, 0.032, 0.03, shade(ROPE, 1.0 - 0.07 * (k % 2)), sides=8)
+    mesh.box(0, -0.38, 0, 1.78, 0.15, 0.15, TIMBER, bottom=True)
+    for sign in (-1, 1):
+        mesh.beam((sign * 0.78, -1.15, 0.0), (sign * 0.2, -0.33, 0.0), 0.09, WOOD_DARK)
+    return mesh
+
+
+def mooring_post() -> Mesh:
+    """Kůl na břehu pro lano lodi."""
+    mesh = Mesh()
+    mesh.rod((0, -1.3, 0), (0.03, 0.72, 0), 0.085, WOOD_DARK, sides=7, r_end=0.07)
+    for k in range(3):
+        mesh.tube(0.02, 0.48 + k * 0.034, 0, 0.1, 0.032, 0.028, shade(ROPE, 1.0 - 0.07 * (k % 2)), sides=8)
+    return mesh
+
+
+def build_all() -> list[str]:
     models = {
         "bridge_log": log_bridge(),
         "bridge_plank": timber_bridge(1.4, 3, PLANK_BEAM_BOTTOM, (-0.62,), 11, "bridge_plank"),
@@ -348,10 +380,14 @@ def main() -> None:
         "bridge_draw": drawbridge(),
         "ford_stones": ford(),
         "retaining_wall": retaining_wall(),
+        "jetty": jetty(),
+        "jetty_pier": jetty_pier(),
+        "mooring_post": mooring_post(),
     }
     for name, mesh in models.items():
-        write_glb(out(f"models/{name}.glb"), mesh)
+        write_glb(out(f"models/{name}.glb"), mesh, ground=name in ("retaining_wall", "mooring_post"))
+    return [f"models/{name}.glb" for name in models]
 
 
 if __name__ == "__main__":
-    main()
+    build_all()

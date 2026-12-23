@@ -10,7 +10,7 @@ const SIDE_FOV := 40.0
 const FP_FOV := 72.0          # Settings.first_person_fov
 const UNDER_FOV := 70.0
 const FIGURE := Vector3(0.5, 1.75, 0.3)
-const WATER_MODELS: Array[String] = ["bridge", "pier", "riverboat", "sailboat", "ford_stones"]
+const WATER_MODELS: Array[String] = ["bridge", "jetty", "boat_", "ford_stones"]
 
 var _world: Node3D
 var _cam: Camera3D
