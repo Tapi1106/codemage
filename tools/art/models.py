@@ -80,9 +80,9 @@ def bush(seed: int) -> Mesh:
     m = Mesh()
     color = hexc("#4e9a52")
     for x, z, r, h, k in ((-0.17, 0.0, 0.32, 0.56, 0.9), (0.16, -0.12, 0.34, 0.68, 1.0), (0.12, 0.22, 0.28, 0.44, 1.1)):
-        rings = [(x, -0.03, z, r * 0.93, r * 0.93), (x, h * 0.45, z, r, r), (x, h, z, r * 0.4, r * 0.4)]
+        rings = [(x, -0.35, z, r * 0.85, r * 0.85), (x, h * 0.45, z, r, r), (x, h, z, r * 0.4, r * 0.4)]
         if h < 0.5:                                             # nejmenší chomáč vystačí s jedním řezem
-            rings = [(x, -0.03, z, r, r), (x, h, z, r * 0.5, r * 0.5)]
+            rings = [(x, -0.35, z, r, r), (x, h, z, r * 0.5, r * 0.5)]
         _faceted(m, rings, tone(color, k), rnd, sides=5, phase=rnd.uniform(-0.6, 0.6))
     return m
 
@@ -93,7 +93,7 @@ def _boulder(m: Mesh, x, y, z, rx, height, rz, color, rnd, *, sides=7, phase=0.0
              color, rnd, sides=sides, phase=phase)
 
 
-def _stone(m: Mesh, x, z, rx, height, rz, color, rnd, *, sides=6, deep=-0.18) -> None:
+def _stone(m: Mesh, x, z, rx, height, rz, color, rnd, *, sides=6, deep=-0.5) -> None:
     """Balvan zapuštěný do země: nejširší u paty, nepravidelné hrany, vyoseny šikmý vršek."""
     rim = []
     for i in range(sides):
@@ -116,7 +116,7 @@ def rock(seed: int, big: bool = False) -> Mesh:
     m = Mesh()
     if big:
         _stone(m, -0.05, 0.0, 0.68, 0.90, 0.77, ROCK, rnd)
-        _faceted(m, [(0.50, -0.15, 0.36, 0.30, 0.30), (0.46, 0.36, 0.33, 0.14, 0.14)],
+        _faceted(m, [(0.50, -0.55, 0.36, 0.33, 0.33), (0.46, 0.36, 0.33, 0.14, 0.14)],
                  tone(ROCK, 0.9), rnd, sides=5, phase=0.3)
     else:
         _stone(m, -0.01, 0.0, 0.33, 0.39, 0.41, ROCK, rnd)
@@ -240,38 +240,166 @@ CHEST_HINGE = (0, 0.43, -0.31)
 CHEST_OPEN_ANGLE = -105
 
 
+def _lid_section(half, wall, rise, low=0.0, n=6):
+    """Obrys klenutého víka (z, y) se závěsem v počátku; n = počet hran klenby."""
+    arc = [(0.31 - math.cos(i / n * math.pi) * half, wall + math.sin(i / n * math.pi) * rise) for i in range(n + 1)]
+    return [(0.31 + half, low), (0.31 - half, low), *arc]
+
+
 def chest_parts(kind: str) -> tuple[Mesh, Mesh]:
+    """Truhla a její víko. Každý druh má vlastní stavbu: prkenná bedna s lany, okovaná pokladnice, zlatá s klenutým
+    víkem a výplněmi, prokletá s ostrým hřebenem a trny, truhla strážce s korunou."""
     body = {"wood": "#9c6a46", "iron": "#5d5d6e", "gold": "#e8b23a", "cursed": "#3b1f4f", "boss": "#b8462e"}[kind]
     band = {"wood": "#5e3b27", "iron": "#2a2a36", "gold": "#b07a1c", "cursed": "#a95bd1", "boss": "#e8b23a"}[kind]
     body, band = hexc(body), hexc(band)
     dark = tuple(channel * 0.52 for channel in body)
     trim = tuple(min(1.0, channel * 1.27) for channel in band)
     lock = hexc("#e590e6" if kind == "cursed" else "#ffd15c")
-    base = Mesh()
-    base.box(0, 0.035, 0, 0.94, 0.085, 0.64, band, bottom=True)
-    base.box(0, 0.12, 0, 0.76, 0.026, 0.44, dark, bottom=True)
+    iron = hexc("#3a3a48")
+    sides = [(x, z) for x in (-1, 1) for z in (-1, 1)]
+    base, lid = Mesh(), Mesh()
+    # stěny, dno a obruba jsou společné, víko na ně dosedá ve výšce závěsu
+    base.box(0, 0.035, 0, 0.94, 0.085, 0.64, band)
+    base.box(0, 0.12, 0, 0.76, 0.026, 0.44, dark)
     for z in (-0.27, 0.27):
-        base.box(0, 0.12, z, 0.94, 0.31, 0.10, body, bottom=True)
+        base.box(0, 0.12, z, 0.94, 0.31, 0.10, body)
         base.box(0, 0.39, z, 0.96, 0.04, 0.106, band)
     for x in (-0.42, 0.42):
-        base.box(x, 0.12, 0, 0.10, 0.31, 0.44, body, bottom=True)
+        base.box(x, 0.12, 0, 0.10, 0.31, 0.44, body)
         base.box(x, 0.39, 0, 0.117, 0.04, 0.44, band)
-        for z in (-0.25, 0.25):
-            base.box(x * 0.93, 0, z, 0.12, 0.065, 0.13, band)
-    for x in (-0.31, 0.31):
-        for z in (-0.32, 0.32):
-            base.box(x, 0.10, z, 0.075, 0.285, 0.024, band, bottom=True)
-        base.box(x, 0.19, 0.337, 0.035, 0.034, 0.012, trim)
-    base.box(0, 0.245, 0.332, 0.144, 0.13, 0.043, lock, bottom=True)
-    base.box(0, 0.279, 0.357, 0.027, 0.048, 0.01, dark)
-    lid = Mesh()
-    lid.box(0, 0, 0.31, 0.96, 0.14, 0.66, body, bottom=True)
-    lid.box(0, 0.14, 0.31, 0.88, 0.06, 0.51, body, top=tuple(min(1.0, c * 1.15) for c in body), bottom=True)
-    for x in (-0.31, 0.31):
-        lid.box(x, -0.009, 0.31, 0.075, 0.165, 0.68, band, bottom=True)
-        lid.box(x, 0.196, 0.31, 0.075, 0.023, 0.52, trim, bottom=True)
-        lid.box(x, -0.02, 0.027, 0.13, 0.064, 0.092, band, bottom=True)
-    lid.box(0, 0.006, 0.646, 0.092, 0.082, 0.024, lock, bottom=True)
+    lid.box(0, -0.014, 0.31, 0.72, 0.02, 0.42, dark)                        # vnitřní obložení víka
+
+    if kind == "wood":                                                     # bedna z prken, rohové sloupky, lanová držadla
+        for sx, sz in sides:
+            base.box(sx * 0.455, 0, sz * 0.305, 0.085, 0.4, 0.085, band)
+        for k in range(3):
+            for s in (-1, 1):
+                base.box(0, 0.125 + 0.09 * k, s * 0.322, 0.86, 0.082, 0.022, tone(body, (0.94, 1.1, 1.0)[(k + s) % 3]))
+                base.box(s * 0.474, 0.125 + 0.09 * k, 0, 0.022, 0.082, 0.53, tone(body, (1.04, 0.92, 1.12)[(k + s) % 3]))
+        rope = hexc("#c9a86a")
+        for s in (-1, 1):
+            bow = [(s * 0.48, 0.33, -0.12), (s * 0.53, 0.235, -0.07), (s * 0.53, 0.235, 0.07), (s * 0.48, 0.33, 0.12)]
+            for a, b in zip(bow, bow[1:]):
+                base.rod(a, b, 0.017, rope, sides=5)
+        base.box(0, 0.25, 0.342, 0.12, 0.11, 0.024, iron)
+        base.box(0, 0.285, 0.356, 0.026, 0.045, 0.01, hexc("#14121c"))
+        for k in range(4):
+            lid.box(0, 0, 0.066 + 0.163 * k, 0.99 - 0.025 * (k % 2), 0.062 + 0.01 * (k % 2), 0.156, tone(body, (1.0, 1.12, 0.93, 1.06)[k]))
+        for x in (-0.31, 0.31):
+            lid.box(x, 0.06, 0.31, 0.1, 0.045, 0.6, band)
+            lid.box(x, -0.02, 0.0, 0.06, 0.09, 0.03, iron)
+            for z in (0.08, 0.54):
+                lid.box(x, 0.1, z, 0.03, 0.014, 0.03, iron)
+        lid.box(0, -0.035, 0.65, 0.07, 0.1, 0.02, iron)
+        return base, lid
+
+    if kind in ("iron", "gold"):
+        for sx, sz in sides:
+            if kind == "iron":
+                base.box(sx * 0.391, 0, sz * 0.25, 0.12, 0.065, 0.13, band)
+                base.box(sx * 0.425, 0.1, sz * 0.323, 0.105, 0.29, 0.024, band)      # rohové úhelníky
+                base.box(sx * 0.473, 0.1, sz * 0.285, 0.024, 0.29, 0.098, band)
+                for y in (0.15, 0.24, 0.33):
+                    base.box(sx * 0.425, y, sz * 0.337, 0.026, 0.026, 0.012, trim)
+            else:
+                base.cylinder(sx * 0.4, 0, sz * 0.25, 0.045, 0.045, trim, sides=6, r_top=0.075)
+                base.cylinder(sx * 0.4, 0.04, sz * 0.25, 0.078, 0.03, band, sides=6)
+    if kind == "iron":                                                     # pokladnice: pásy, nýty, kruhová držadla, ploché stupňovité víko
+        for x in (-0.2, 0.2):
+            for z in (-0.32, 0.32):
+                base.box(x, 0.10, z, 0.075, 0.29, 0.024, band)
+                for y in (0.15, 0.33):
+                    base.box(x, y, z * 1.05, 0.028, 0.028, 0.012, trim)
+        for s in (-1, 1):
+            base.box(s * 0.476, 0.29, 0, 0.02, 0.07, 0.12, band)
+            ring = [(s * 0.505, 0.255 + math.cos(k * math.tau / 6) * 0.062, math.sin(k * math.tau / 6) * 0.062) for k in range(7)]
+            for a, b in zip(ring, ring[1:]):
+                base.rod(a, b, 0.012, trim, sides=4)
+        base.box(0, 0.215, 0.332, 0.18, 0.16, 0.04, lock)
+        base.box(0, 0.27, 0.354, 0.03, 0.06, 0.012, dark)
+        lid.box(0, 0, 0.31, 0.96, 0.12, 0.66, body)
+        lid.box(0, 0.12, 0.31, 0.84, 0.05, 0.52, tone(body, 1.1))
+        lid.box(0, 0.17, 0.31, 0.66, 0.035, 0.34, tone(body, 1.2))
+        for x in (-0.2, 0.2):
+            lid.box(x, -0.009, 0.31, 0.075, 0.14, 0.68, band)
+            lid.box(x, 0.16, 0.31, 0.075, 0.022, 0.53, band)
+            lid.box(x, 0.2, 0.31, 0.075, 0.018, 0.35, band)
+            lid.box(x, -0.02, 0.02, 0.13, 0.064, 0.09, band)
+            for z in (-0.01, 0.63):
+                lid.box(x, 0.05, z + (0.0 if z > 0 else -0.012), 0.03, 0.03, 0.05, trim)
+        lid.box(0, -0.01, 0.65, 0.11, 0.1, 0.024, lock)
+        return base, lid
+
+    if kind == "gold":                                                     # klenuté víko s obručemi, výplně, drahokam v zámku
+        gem = hexc("#c2353f")
+        for s in (-1, 1):
+            for x in (-0.29, 0.29) if s > 0 else (-0.29, 0.0, 0.29):
+                base.box(x, 0.145, s * 0.32, 0.25, 0.225, 0.022, trim)
+                base.box(x, 0.18, s * 0.33, 0.18, 0.155, 0.014, tone(body, 0.8))
+            base.box(s * 0.47, 0.145, 0, 0.022, 0.225, 0.4, trim)
+            base.box(s * 0.48, 0.18, 0, 0.014, 0.155, 0.32, tone(body, 0.8))
+        base.box(0, 0.2, 0.335, 0.17, 0.19, 0.05, lock)
+        base.rod((0, 0.31, 0.35), (0, 0.31, 0.385), 0.042, gem, sides=6, r_end=0.02)
+        base.box(0, 0.215, 0.358, 0.026, 0.05, 0.01, dark)
+        lid.prism(_lid_section(0.33, 0.05, 0.19), -0.47, 0.47, body)
+        for x, w in ((-0.455, 0.06), (0.455, 0.06), (-0.17, 0.055), (0.17, 0.055)):
+            lid.prism(_lid_section(0.345, 0.052, 0.203, -0.009), x - w / 2, x + w / 2, band)
+        lid.box(0, 0.235, 0.31, 0.84, 0.03, 0.075, trim)
+        lid.box(0, 0.0, 0.64, 0.96, 0.05, 0.03, trim)
+        for x in (-0.31, 0.31):
+            lid.box(x, -0.02, 0.0, 0.12, 0.07, 0.05, band)
+            lid.rod((x, 0.14, 0.565), (x, 0.17, 0.62), 0.032, gem, sides=6, r_end=0.012)
+        lid.box(0, -0.02, 0.652, 0.1, 0.1, 0.03, lock)
+        return base, lid
+
+    if kind == "cursed":                                                   # střechovité víko s trny, zkřížené pásy, oko místo zámku
+        for sx, sz in sides:
+            base.rod((sx * 0.4, 0.1, sz * 0.26), (sx * 0.46, 0.0, sz * 0.33), 0.055, band, sides=5, r_end=0.018)
+            a = 0.14
+            base.beam((sx * 0.43, a, sz * 0.326), (sx * 0.11, 0.39, sz * 0.326), 0.034, band)
+            base.beam((sx * 0.43, 0.38, sz * 0.33), (sx * 0.11, a, sz * 0.33), 0.034, tone(band, 0.8))
+            base.box(sx * 0.473, 0.12, sz * 0.18, 0.02, 0.28, 0.05, band)
+        base.rod((0, 0.26, 0.31), (0, 0.26, 0.35), 0.095, band, sides=8)
+        base.rod((0, 0.26, 0.345), (0, 0.26, 0.368), 0.07, lock, sides=8, r_end=0.045)
+        base.box(0, 0.2, 0.365, 0.022, 0.12, 0.012, hexc("#14091f"))
+        ridge = [(0.64, 0), (-0.02, 0), (-0.02, 0.05), (0.2, 0.2), (0.31, 0.225), (0.42, 0.2), (0.64, 0.05)]
+        lid.prism(ridge, -0.48, 0.48, body)
+        for x in (-0.44, -0.15, 0.15, 0.44):
+            big = [(0.31 + (z - 0.31) * 1.04, y * 1.06 - (0.009 if y == 0 else 0)) for z, y in ridge]
+            lid.prism(big, x - 0.028, x + 0.028, band)
+        for k, x in enumerate((-0.36, -0.18, 0.0, 0.18, 0.36)):
+            lid.cylinder(x, 0.2, 0.31, 0.04, 0.15 if k % 2 == 0 else 0.1, trim, sides=5, r_top=0.0)
+        for sx in (-1, 1):
+            lid.rod((sx * 0.45, 0.05, 0.58), (sx * 0.5, 0.17, 0.66), 0.035, trim, sides=5, r_end=0.0)
+            lid.box(sx * 0.3, -0.02, 0.0, 0.1, 0.07, 0.05, band)
+        return base, lid
+
+    # strážce: rohové sloupy s hlavicemi, dva zámky, vysoké klenuté víko s korunou
+    for sx, sz in sides:
+        base.box(sx * 0.45, 0, sz * 0.305, 0.11, 0.09, 0.11, band)
+        base.box(sx * 0.45, 0.09, sz * 0.305, 0.08, 0.24, 0.08, trim)
+        base.box(sx * 0.45, 0.33, sz * 0.305, 0.11, 0.07, 0.11, band)
+    for x in (-0.2, 0.2):
+        base.box(x, 0.2, 0.335, 0.12, 0.15, 0.05, lock)
+        base.box(x, 0.24, 0.358, 0.026, 0.055, 0.012, dark)
+        base.box(x, 0.10, -0.32, 0.08, 0.29, 0.024, band)
+    base.box(0, 0.14, 0.325, 0.16, 0.2, 0.03, band)                         # štítek s rubínem
+    base.rod((0, 0.24, 0.335), (0, 0.24, 0.37), 0.05, hexc("#7a1f2b"), sides=6, r_end=0.025)
+    for s in (-1, 1):
+        base.box(s * 0.476, 0.27, 0, 0.024, 0.08, 0.2, band)
+        base.rod((s * 0.5, 0.25, -0.09), (s * 0.5, 0.25, 0.09), 0.02, trim, sides=6)
+    lid.prism(_lid_section(0.33, 0.06, 0.22), -0.47, 0.47, body)
+    for x, w in ((-0.44, 0.09), (0.44, 0.09), (-0.2, 0.07), (0.2, 0.07)):
+        lid.prism(_lid_section(0.347, 0.062, 0.235, -0.009), x - w / 2, x + w / 2, band)
+        for z in (0.09, 0.53):
+            lid.box(x, 0.2, z, 0.034, 0.034, 0.034, trim)
+    lid.box(0, 0.265, 0.31, 0.26, 0.05, 0.26, band)                         # koruna na hřebeni
+    for sx, sz in sides:
+        lid.cylinder(sx * 0.1, 0.31, 0.31 + sz * 0.1, 0.035, 0.1, trim, sides=4, r_top=0.0)
+    lid.cylinder(0, 0.31, 0.31, 0.05, 0.14, trim, sides=6, r_top=0.0)
+    for x in (-0.2, 0.2):
+        lid.box(x, -0.02, 0.655, 0.075, 0.1, 0.024, lock)
+        lid.box(x, -0.02, 0.0, 0.12, 0.07, 0.05, band)
     return base, lid
 
 
@@ -637,44 +765,131 @@ def well() -> Mesh:
     return m
 
 
-def market_stall(seed: int) -> Mesh:
-    """Tržní stánek: pult z prken, sloupky s příčlemi, napnutá plachta s volánem, zboží v bedýnkách."""
-    rnd = random.Random(seed)
+def _crate_tray(m: Mesh, x, z, w=0.42, d=0.36) -> None:
+    """Nízká bedýnka na pultu, dno ve výšce 0,94."""
+    m.box(x, 0.89, z, w, 0.05, d, WOOD)
+    for side in (-1, 1):
+        m.box(x, 0.89, z + side * (d / 2 - 0.01), w, 0.13, 0.025, WOOD_DARK)
+        m.box(x + side * (w / 2 - 0.01), 0.89, z, 0.025, 0.13, d - 0.04, WOOD_DARK)
+
+
+def market_stall(kind: int) -> Mesh:
+    """Tržní stánek: 0 = ovoce a zelenina pod prověšenou plachtou, 1 = látky pod sedlovým stanem na kozách,
+    2 = řezník a pekař pod prkennou stříškou."""
+    rnd = random.Random(50 + kind)
     cloth = hexc(rnd.choice(["#c2353f", "#3b4f9e", "#2f8f8a", "#e8b23a"]))
     cream = hexc("#fff0c8")
     m = Mesh()
-    m.box(0, 0.08, 0.1, 1.5, 0.74, 0.7, hexc("#7a4f34"))
-    for k in range(6):
-        m.box(-0.64 + k * 0.256, 0.04, 0.46, 0.235, 0.78, 0.03, hexc("#8a5a3b" if k % 2 else "#94613f"))
-    for k in range(3):
+    for k in range(3):                                                       # deska pultu
         m.box(0, 0.82, -0.18 + k * 0.28, 1.66, 0.07, 0.265, hexc("#b07a52" if k % 2 else "#a8744c"))
-    back, front = 2.27, 1.97
+    if kind == 1:
+        for x in (-0.62, 0.62):                                              # kozy a police
+            m.beam((x, 0, -0.24), (x, 0.82, 0.4), 0.07, TIMBER)
+            m.beam((x, 0, 0.44), (x, 0.82, -0.2), 0.07, TIMBER)
+        m.box(0, 0.36, 0.1, 1.34, 0.045, 0.34, WOOD)
+    else:
+        m.box(0, 0.08, 0.1, 1.5, 0.74, 0.7, hexc("#7a4f34"))
+        for k in range(6):
+            m.box(-0.64 + k * 0.256, 0.04, 0.46, 0.235, 0.78, 0.03, hexc("#8a5a3b" if k % 2 else "#94613f"))
+    back, front = (2.0, 2.0) if kind == 1 else (2.27, 1.97)
     for x in (-0.76, 0.76):
         m.box(x, 0, -0.36, 0.08, back, 0.08, TIMBER)
         m.box(x, 0, 0.62, 0.08, front, 0.08, TIMBER)
         m.beam((x, back - 0.05, -0.42), (x, front - 0.06, 0.72), 0.06, TIMBER)
     m.box(0, back - 0.08, -0.36, 1.6, 0.06, 0.06, TIMBER)
     m.box(0, front - 0.08, 0.62, 1.6, 0.06, 0.06, TIMBER)
-    # pruhy plachty mají tloušťku a tmavší rub, vpředu visí volán
-    for i in range(6):
-        x0, x1 = -0.87 + i * 0.29, -0.87 + (i + 1) * 0.29
-        col = cloth if i % 2 == 0 else cream
-        m.sheet([(x0, 2.0, 0.78), (x1, 2.0, 0.78), (x1, 2.34, -0.48), (x0, 2.34, -0.48)], 0.025, col)
-        mid = (x0 + x1) / 2
-        m.sheet([(x0, 2.0, 0.78), (x0, 1.86, 0.8), (mid, 1.8, 0.8), (x1, 1.86, 0.8), (x1, 2.0, 0.78)], 0.02, tone(col, 0.94))
-    goods = ["#c2353f", "#e8b23a", "#5aa346", "#f28c6b", "#a95bd1"]
-    for i in range(3):                                                       # bedýnky se zbožím
-        x, z = -0.5 + i * 0.5, 0.2
-        m.box(x, 0.89, z, 0.42, 0.05, 0.36, WOOD)
-        for side in (-1, 1):
-            m.box(x, 0.89, z + side * 0.17, 0.42, 0.13, 0.025, WOOD_DARK)
-            m.box(x + side * 0.2, 0.89, z, 0.025, 0.13, 0.32, WOOD_DARK)
-        fruit = hexc(goods[(i + seed) % 5])
-        for k in range(6):
-            m.cylinder(x - 0.12 + (k % 3) * 0.12, 0.94, z - 0.075 + (k // 3) * 0.15, 0.058, 0.1,
-                       tone(fruit, 0.9 + 0.1 * (k % 2)), sides=5, r_top=0.035)
-    m.box(-0.45, 0.89, -0.16, 0.3, 0.16, 0.18, hexc("#c9a25a"))
-    m.merge(_plain_barrel(), offset=(1.02, 0, 0.2), scale=0.8)
+
+    def strips(profile, valance) -> None:
+        """Pruhy látky podél profilu (z, y) od předního okraje; valance = u kterých konců visí volán."""
+        for i in range(6):
+            x0, x1 = -0.87 + i * 0.29, -0.87 + (i + 1) * 0.29
+            col, mid = cloth if i % 2 == 0 else cream, (x0 + x1) / 2
+            for (za, ya), (zb, yb) in zip(profile, profile[1:]):
+                m.sheet([(x0, ya, za), (x1, ya, za), (x1, yb, zb), (x0, yb, zb)], 0.025, col)
+            for (z, y), out_z in valance:
+                corners = [(x0, y, z), (x0, y - 0.14, z + out_z), (mid, y - 0.2, z + out_z), (x1, y - 0.14, z + out_z), (x1, y, z)]
+                m.sheet(corners if out_z > 0 else corners[::-1], 0.02, tone(col, 0.94))
+
+    goods = Mesh()
+    if kind == 0:
+        # látka se mezi tyčemi prověšuje
+        strips([(0.78, 2.0), (0.4, 2.07), (-0.04, 2.17), (-0.48, 2.34)], [((0.78, 2.0), 0.02)])
+        for x in (-0.5, 0.0, 0.5):
+            _crate_tray(goods, x, 0.2)
+        for k in range(6):                                                   # jablka
+            x, z = -0.62 + (k % 3) * 0.12, 0.125 + (k // 3) * 0.15
+            _faceted(goods, [(x, 0.94, z, 0.03, 0.03), (x, 0.99, z, 0.062, 0.062), (x, 1.04, z, 0.03, 0.03)],
+                     hexc("#c2353f" if k % 4 else "#e8b23a"), rnd, sides=6)
+        for k, (x, z) in enumerate(((-0.1, 0.12), (0.1, 0.14), (0.0, 0.29))):  # hlávky zelí
+            _faceted(goods, [(x, 0.94, z, 0.05, 0.05), (x, 1.01, z, 0.095, 0.095), (x, 1.09, z, 0.05, 0.05)],
+                     tone(hexc("#7fb24a"), 0.94 + 0.08 * k), rnd, sides=7)
+        for k in range(5):                                                   # mrkve s natí
+            x = 0.36 + k * 0.07
+            goods.rod((x, 0.975 + 0.02 * (k % 2), 0.27), (x, 0.965, 0.06), 0.034, hexc("#e8843a"), sides=5, r_end=0.008)
+            goods.rod((x, 0.975 + 0.02 * (k % 2), 0.26), (x, 1.03, 0.36), 0.016, hexc("#5aa346"), sides=4, r_end=0.035)
+        x = -0.5                                                             # dýně vzadu na pultu
+        _faceted(goods, [(x, 0.89, -0.17, 0.07, 0.07), (x, 0.97, -0.17, 0.13, 0.12), (x, 1.05, -0.17, 0.06, 0.06)], hexc("#e8932f"), rnd, sides=8)
+        goods.cylinder(x, 1.04, -0.17, 0.02, 0.06, MOSS, sides=5)
+        m.merge(_plain_barrel(), offset=(1.02, 0, 0.2), scale=0.8)
+    elif kind == 1:
+        # sedlový stan: hřebenová tyč na vzpěrách, volán vpředu i vzadu
+        strips([(0.85, 1.93), (0.15, 2.45), (-0.55, 1.93)], [((0.85, 1.93), 0.02), ((-0.55, 1.93), -0.02)])
+        for x in (-0.76, 0.76):
+            m.box(x, 1.95, 0.13, 0.06, 0.43, 0.06, TIMBER)
+        m.box(0, 2.34, 0.15, 1.66, 0.06, 0.06, TIMBER)
+        bolts = ["#c2353f", "#3b4f9e", "#e8b23a", "#2f8f8a", "#a95bd1", "#fff0c8"]
+        for k in range(5):                                                   # štůčky látek naležato
+            x, y = (-0.62 + k * 0.17, 0.96) if k < 3 else (-0.535 + (k - 3) * 0.17, 1.095)
+            goods.rod((x, y, -0.12), (x, y, 0.4), 0.075, hexc(bolts[k]), sides=8)
+            goods.rod((x, y, -0.15), (x, y, 0.43), 0.02, WOOD, sides=5)
+        for k in range(4):                                                   # složené látky ve dvou komínkách
+            goods.box(0.12, 0.89 + 0.055 * k, 0.12, 0.3 - 0.02 * (k % 2), 0.05, 0.36, hexc(bolts[(k + 2) % 6]))
+            if k < 3:
+                goods.box(0.5, 0.89 + 0.055 * k, 0.16, 0.28, 0.05, 0.34 - 0.03 * (k % 2), hexc(bolts[(k + 5) % 6]))
+        goods.box(0.46, 0.44, 0.46, 0.5, 0.45, 0.02, cloth)                   # ukázka přes hranu pultu
+        goods.box(0.46, 0.44, 0.474, 0.5, 0.06, 0.012, cream)
+        for k in range(3):
+            goods.box(-0.36 + 0.36 * k, 0.405, 0.1, 0.28, 0.12, 0.26, hexc(bolts[(k * 2 + 1) % 6]))
+        for k, x in enumerate((-0.5, -0.36, 0.42)):                           # stuhy na předním břevnu
+            goods.box(x, 1.55 - 0.05 * k, 0.66, 0.09, 0.46 + 0.05 * k, 0.014, hexc(bolts[k + 2]))
+        goods.tube(1.02, 0, 0.2, 0.19, 0.42, 0.03, hexc("#b98a4e"), sides=8, floor=WOOD_DARK, depth=0.36)
+        for k, (dx, dz) in enumerate(((-0.06, 0.05), (0.07, 0.03), (0.0, -0.08))):
+            goods.rod((1.02 + dx * 0.6, 0.08, 0.2 + dz * 0.6), (1.02 + dx * 1.5, 0.86 - 0.05 * k, 0.2 + dz * 1.5), 0.045, hexc(bolts[k * 2]), sides=7)
+    else:
+        # prkenná stříška: prkna napříč, každé vyšší leží na nižším
+        n = 6
+        for k in range(n):
+            a, b = k / n, (k + 1.12) / n
+            za, zb = 0.8 - 1.3 * a, 0.8 - 1.3 * b
+            ya, yb = 2.0 + 0.345 * a, 1.985 + 0.345 * b
+            m.sheet([(-0.88, ya, za), (0.88, ya, za), (0.88, yb, zb), (-0.88, yb, zb)], 0.035, tone(hexc("#8a5a3b"), (1.0, 0.88, 1.1)[k % 3]))
+        for i in range(4):                                                   # krátký barevný volán
+            x0, x1 = -0.8 + i * 0.4, -0.4 + i * 0.4
+            m.sheet([(x0, 1.96, 0.76), (x0, 1.82, 0.78), ((x0 + x1) / 2, 1.76, 0.78), (x1, 1.82, 0.78), (x1, 1.96, 0.76)], 0.02,
+                    cloth if i % 2 == 0 else cream)
+        m.rod((-0.76, 1.8, -0.36), (0.76, 1.8, -0.36), 0.025, IRON, sides=6)
+        for k, x in enumerate((-0.52, -0.24, 0.3, 0.56)):                     # kýty a klobásy na háku
+            goods.rod((x, 1.82, -0.36), (x, 1.62, -0.36), 0.012, hexc("#c9a86a"), sides=4)
+            if k % 2 == 0:
+                _faceted(goods, [(x, 1.3, -0.36, 0.05, 0.05), (x, 1.39, -0.36, 0.1, 0.085), (x, 1.5, -0.36, 0.075, 0.065), (x, 1.63, -0.36, 0.022, 0.022)],
+                         hexc("#b5583f"), rnd, sides=7)
+            else:
+                for j in range(3):
+                    goods.rod((x + 0.03 * (j % 2), 1.63 - 0.14 * j, -0.36), (x + 0.03 * ((j + 1) % 2), 1.49 - 0.14 * j, -0.36), 0.034, hexc("#8d3f33"), sides=6)
+        goods.cylinder(-0.48, 0.89, 0.16, 0.2, 0.1, hexc("#c69a5c"), sides=10, top=hexc("#e0bd84"))      # špalek a sekáček
+        goods.box(-0.42, 0.99, 0.18, 0.2, 0.012, 0.1, tone(IRON, 2.1))
+        goods.rod((-0.53, 1.0, 0.2), (-0.66, 1.0, 0.24), 0.016, WOOD_DARK, sides=5)
+        goods.cylinder(-0.08, 0.89, 0.12, 0.13, 0.11, hexc("#f0c65a"), sides=10)                          # bochník sýra
+        goods.cylinder(-0.06, 1.0, 0.1, 0.105, 0.09, hexc("#e0a93c"), sides=10)
+        _crate_tray(goods, 0.45, 0.16, 0.58, 0.4)
+        for k in range(5):                                                   # chleby v ošatce
+            x, z, y = 0.29 + 0.16 * (k % 3), 0.09 + 0.15 * (k // 3), 0.94
+            _faceted(goods, [(x, y, z, 0.05, 0.075), (x, y + 0.045, z, 0.07, 0.1), (x, y + 0.1, z, 0.048, 0.075)], tone(hexc("#c98a45"), 0.94 + 0.05 * (k % 3)), rnd, sides=7)
+        for k, (x, z, h) in enumerate(((1.0, 0.32, 0.5), (1.06, 0.02, 0.42))):  # pytle mouky
+            _faceted(goods, [(x, 0, z, 0.15, 0.13), (x, h * 0.4, z, 0.175, 0.155), (x, h * 0.8, z, 0.12, 0.11), (x, h, z, 0.05, 0.05)],
+                     tone(hexc("#d9c49a"), 1.0 - 0.08 * k), rnd, sides=8)
+            goods.cylinder(x, h - 0.02, z, 0.045, 0.09, tone(hexc("#d9c49a"), 0.9), sides=7, r_top=0.08)
+    m.merge(goods)
     return m
 
 
@@ -806,9 +1021,9 @@ def _billet(length, radius, color, *, sides=6, back_ring=True) -> Mesh:
 
 def log() -> Mesh:
     bark = hexc("#6e4a30")
-    m = Mesh().merge(_billet(1.2, 0.15, bark, sides=8), offset=(0, 0.13, 0))
-    m.rod((-0.29, 0.20, 0.026), (-0.19, 0.345, 0.074), 0.06, bark, sides=4, r_end=0.045)
-    m.rod((0.29, 0.18, -0.068), (0.37, 0.27, -0.12), 0.045, bark, sides=3, r_end=0.032)
+    m = Mesh().merge(_billet(1.2, 0.15, bark, sides=8), offset=(0, 0.1, 0))
+    m.rod((-0.29, 0.17, 0.026), (-0.19, 0.32, 0.074), 0.06, bark, sides=4, r_end=0.045)
+    m.rod((0.29, 0.15, -0.068), (0.37, 0.25, -0.12), 0.045, bark, sides=3, r_end=0.032)
     return m
 
 
@@ -944,6 +1159,25 @@ def city_arcade() -> Mesh:
         for side in (1,):
             m.beam((x + side * 0.244, 0.25, -0.39), (x + side * 0.244, 0.44, 0.015), 0.048, TIMBER)
     m.box(0, 2.28, 0, 2.94, 0.19, 1.28, hexc("#8b564d"), top=hexc("#ab7055"))
+    rear = Mesh()                                                             # zadní průčelí: sokl, přípory, dveře a okna
+    rear.box(0, 0.15, 0.02, 2.78, 0.28, 0.07, STONE_DARK)
+    for x in (-1.27, -0.5, 0.5, 1.27):
+        rear.box(x, 0.15, 0.02, 0.2, 2.0, 0.09, CASTLE_TOP)
+        rear.box(x, 2.05, 0.03, 0.28, 0.12, 0.13, CASTLE_TOP)
+    rear.box(0, 2.16, 0.02, 2.78, 0.12, 0.11, CASTLE_TOP)
+    door(rear, 0, 0.15, 0.035, 0.62, 1.5, WOOD_DARK, TIMBER)
+    for x in (-0.885, 0.885):
+        rear.box(x, 0.98, 0.0, 0.34, 0.68, 0.05, hexc("#2b2433"))
+        rear.box(x, 0.9, 0.03, 0.5, 0.08, 0.13, CASTLE_TOP)
+        rear.box(x, 1.66, 0.02, 0.46, 0.1, 0.1, CASTLE_TOP)
+        for side in (-1, 1):
+            rear.box(x + side * 0.195, 0.98, 0.02, 0.06, 0.68, 0.09, CASTLE_TOP)
+        rear.box(x, 0.98, 0.022, 0.035, 0.68, 0.03, IRON)
+        for k in (0.2, 0.44):
+            rear.box(x, 0.98 + k, 0.022, 0.34, 0.03, 0.03, IRON)
+        for dx, y in ((-0.19, 0.52), (0.14, 0.7), (-0.06, 1.82)):
+            rear.box(x + dx, y, 0.0, 0.26, 0.13, 0.05, tone(CASTLE, 1.09 if dx > 0 else 0.92))
+    m.merge(rear, offset=(0, 0, -0.54), rot_y=180)
     return m
 
 
@@ -1330,7 +1564,8 @@ def rune_stone(seed: int) -> Mesh:
              for z, k in ((-0.215, 0.74), (-0.04, 1.0), (front, 0.93))]
     m.loft(rings, STONE_DARK)
     for x, z, r, h in ((-0.23, 0.07, 0.11, 0.20), (0.21, -0.09, 0.13, 0.27)):
-        _boulder(m, x, -0.05, z, r, h, r, tone(STONE_DARK, 0.86), rnd, sides=5, phase=x)
+        _faceted(m, [(x, -0.04, z, r, r), (x, h * 0.4, z, r * 0.94, r * 0.94), (x + r * 0.19, h - 0.05, z - r * 0.13, r * 0.6, r * 0.6)],
+                 tone(STONE_DARK, 0.86), rnd, sides=5, phase=x)
     rune = hexc(("#6fd0f0", "#a95bd1", "#9bd45c")[kind])
     marks = (((0.0, 0.52), (0.01, 0.99), (0.01, 1.40)), ((-0.10, 0.58), (0.11, 0.90), (-0.04, 1.22)),
              ((0.02, 0.45), (0.05, 0.92), (0.10, 1.38)))[kind]
@@ -1437,15 +1672,32 @@ def crystal(seed: int) -> Mesh:
 
 
 def haystack() -> Mesh:
+    """Stoh kolem tyče: vrstvy slámy s visícími prameny, a provazy se závažími."""
     m = Mesh()
     rnd = random.Random(3)
-    _faceted(m, [(0, -0.043, 0, 0.48, 0.478), (0, 0.114, 0, 0.59, 0.59),
-                 (-0.039, 0.33, 0.019, 0.555, 0.555)],
-             tone(THATCH, 0.88), rnd, sides=7, phase=0.22)
-    _faceted(m, [(-0.023, 0.24, 0.013, 0.505, 0.505), (-0.037, 0.45, 0.023, 0.488, 0.488),
-                 (-0.087, 0.68, 0.035, 0.235, 0.235), (-0.106, 0.755, 0.043, 0.079, 0.079)],
-             THATCH, rnd, sides=7, phase=0.46)
-    m.rod((-0.095, 0.525, 0.038), (-0.142, 0.915, 0.032), 0.045, WOOD, sides=5, r_end=0.028)
+    layers = [(-0.043, 0.3, 0.6, 0.55, 0.9), (0.24, 0.5, 0.56, 0.4, 1.0), (0.46, 0.7, 0.42, 0.22, 1.08)]
+    for i, (y0, y1, r0, r1, k) in enumerate(layers):
+        x, z = -0.03 * i, 0.012 * i
+        _faceted(m, [(x, y0, z, r0 * 0.96, r0 * 0.96), (x, y0 + (y1 - y0) * 0.35, z, r0, r0), (x, y1, z, r1, r1)],
+                 tone(THATCH, k), rnd, sides=9, phase=0.22 * i)
+        n = 13 - 2 * i
+        for j in range(n):                                                    # prameny visí přes okraj vrstvy
+            a = (j + rnd.uniform(-0.3, 0.3)) / n * math.tau
+            c, s = math.cos(a), math.sin(a)
+            low = y0 + (0.05 if i == 0 else -rnd.uniform(0.02, 0.09))
+            m.rod((x + c * r1 * 0.97, y1 - 0.02, z + s * r1 * 0.97), (x + c * (r0 + 0.045), low, z + s * (r0 + 0.045)),
+                  0.055, tone(THATCH, k * rnd.choice((0.86, 1.05, 1.16))), sides=4, r_end=0.016)
+    _faceted(m, [(-0.09, 0.66, 0.035, 0.24, 0.24), (-0.1, 0.8, 0.04, 0.07, 0.07)], tone(THATCH, 1.12), rnd, sides=9)
+    m.rod((-0.095, 0.525, 0.038), (-0.142, 0.955, 0.032), 0.045, WOOD, sides=5, r_end=0.028)
+    for j in range(4):                                                        # provazy přes vrch s kameny na koncích
+        a = j * math.pi / 2 + 0.5
+        c, s = math.cos(a), math.sin(a)
+        line = [(-0.1 + c * 0.06, 0.82, 0.04 + s * 0.06), (-0.08 + c * 0.29, 0.67, 0.03 + s * 0.29),
+                (-0.05 + c * 0.47, 0.48, 0.02 + s * 0.47), (c * 0.65, 0.2, s * 0.65)]
+        for p, q in zip(line, line[1:]):
+            m.rod(p, q, 0.014, WOOD_DARK, sides=4)
+        x, y, z = line[-1]
+        _faceted(m, [(x, y - 0.09, z, 0.03, 0.03), (x, y - 0.04, z, 0.055, 0.055), (x, y + 0.01, z, 0.02, 0.02)], hexc("#8f8a99"), rnd, sides=5)
     return m
 
 
@@ -1547,7 +1799,7 @@ def build_all() -> list[str]:
         models[f"chest_{k}_lid"] = lid
         models[f"chest_{k}_open"] = Mesh().merge(base).merge(lid, offset=CHEST_HINGE, rot_x=CHEST_OPEN_ANGLE)
     for i in range(3):
-        models[f"market_stall_{i}"] = market_stall(50 + i)
+        models[f"market_stall_{i}"] = market_stall(i)
         models[f"conifer_{i}"] = conifer(60 + i)
         models[f"rune_stone_{i}"] = rune_stone(70 + i)
         models[f"crystal_{i}"] = crystal(80 + i)

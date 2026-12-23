@@ -173,15 +173,28 @@ def bucket(m: Mesh, x, y, z, r=0.1, h=0.17) -> None:
 
 
 def rowboat(seed=0) -> Mesh:
-    """Veslice 4,6 m: pět překládaných prken, tři lavičky, vidlice a vesla uložená uvnitř."""
+    """Veslice 4,6 m: překládaná prkna, tři lavičky, vidlice a vesla uložená uvnitř.
+
+    0 = špičatá na obou koncích, 1 = rybářská s useknutou zádí, vrší a kamennou kotvou, 2 = štíhlá se zdviženou
+    přídí, okovem na přídi a nákladem pytlů."""
     rnd = random.Random(seed)
     wood = [OAK, hexc("#7b6a55"), hexc("#94663c")][seed % 3]
-    h = Hull(4.6, 1.5, 0.26, 0.44, bow=0.42, stern=0.3, flat=0.22, stern_width=0.03, bow_width=0.03)
+    kind = seed % 3
+    h = [Hull(4.6, 1.5, 0.26, 0.44, bow=0.42, stern=0.3, flat=0.22, stern_width=0.03, bow_width=0.03),
+         Hull(4.6, 1.56, 0.26, 0.44, bow=0.3, stern=0.12, flat=0.34, stern_width=0.46, bow_width=0.03),
+         Hull(4.6, 1.42, 0.26, 0.44, bow=0.62, stern=0.46, rake=0.27, flat=0.2, stern_width=0.03, bow_width=0.03)][kind]
     m = Mesh()
-    planking(m, h, strakes=5, stations=14, color=wood, seed=seed)
+    planking(m, h, strakes=(5, 4, 6)[kind], stations=14, color=wood, seed=seed)
     keel(m, h)
-    stem(m, h, 1)
-    stem(m, h, -1)
+    stem(m, h, 1, head=(0.14, 0.1, 0.24)[kind])
+    if kind == 1:                                                  # zrcadlo: lišta, svislý trám a kruh na lano
+        x, y, z = h.point(-1, 1.0)
+        m.box(0, y - 0.02, z - 0.01, 2 * x + 0.06, 0.07, 0.09, OAK_DARK)
+        low = h.point(-1, 0.05)
+        m.beam((0, low[1], low[2]), (0, y, z), 0.07, OAK_DARK)
+        m.tube(0, y + 0.05, z, 0.055, 0.022, 0.018, IRON, sides=8)
+    else:
+        stem(m, h, -1, head=(0.14, 0.1, 0.2)[kind])
     rail(m, h, color=tone(wood, 0.62))
     y = 0.09
     ribs(m, h, (-0.72, -0.44, -0.16, 0.14, 0.42, 0.7), y)
@@ -199,10 +212,21 @@ def rowboat(seed=0) -> Mesh:
     for side in (1, -1):                                           # vesla leží na lavičkách
         oar(m, (0.2 * side, 0.385, -1.05), (0.33 * side, 0.395, 1.55))
     coil(m, 0.0, y + 0.02, 1.35, r=0.14)
-    if seed % 3 != 1:
+    if kind != 1:
         bucket(m, -0.2, y + 0.02, -1.35)
-    if seed % 3 == 1:                                              # kámen na laně místo kotvy
-        m.blob(0.0, y + 0.1, -1.4, 0.13, hexc("#8f8a99"), seed, squash=0.8)
+    if kind == 1:                                                  # kámen na laně místo kotvy, proutěná vrš s hrdlem
+        m.blob(0.28, y + 0.1, -1.5, 0.13, hexc("#8f8a99"), seed, squash=0.8)
+        for k in range(5):
+            z0, r = -1.78 + 0.15 * k, 0.13 - 0.012 * k
+            m.rod((-0.2, y + 0.15, z0), (-0.2, y + 0.15, z0 + 0.025), r + 0.012, OAK_DARK, sides=8)
+        m.rod((-0.2, y + 0.15, -1.8), (-0.2, y + 0.15, -1.1), 0.13, tone(ROPE, 0.86), sides=8, r_end=0.055)
+        m.rod((-0.2, y + 0.15, -1.1), (-0.2, y + 0.15, -1.04), 0.05, ROPE, sides=8, r_end=0.075)
+    if kind == 2:                                                  # náklad mezi lavičkami a okovaná příď
+        sack(m, -0.02, y + 0.02, -0.62, 0.72, 25, 4)
+        sack(m, 0.02, y + 0.02, 0.5, 0.66, 200, 7)
+        for t in (0.55, 0.8):
+            x, py, pz = h.point(1, t)
+            m.box(0, py - 0.03, pz - 0.02, 0.105, 0.06, 0.15, IRON)
     m.rod((0, h.rail(1) - 0.05, h.length / 2 - 0.1), (0.0, y + 0.1, 1.35), 0.014, ROPE, sides=5)
     return m
 

@@ -556,10 +556,11 @@ SEEN_BELOW = ("bridge", "chains", "torch", "boat_", "chest_", "jetty")
 
 def finish(path, name: str, mesh: Mesh, stone=None) -> None:
     """Dodělá model podle jména: základ podle velikosti stavby, skryté plochy, zápis."""
-    if not name.startswith(tuple(LOOSE)):
+    loose = name.startswith(tuple(LOOSE))
+    if not loose:
         x, y, z = (max(p[i] for p in mesh.pos) - min(p[i] for p in mesh.pos) for i in range(3))
         mesh.foundation(12.0 if max(x, z) > 14 else 8.0 if y > 1.9 and min(x, z) > 0.9 else 3.0, stone)
-    write_glb(path, mesh, ground=not name.startswith(SEEN_BELOW))
+    write_glb(path, mesh, ground=not loose and not name.startswith(SEEN_BELOW))     # volná věc má i dno
 
 
 def _lin(c: float) -> float:

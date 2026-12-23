@@ -249,11 +249,22 @@ def crystal_socket() -> Mesh:
 
 
 def forge_blocks() -> Mesh:
-    """Dvě zídky výhně před komínem: kamenné kvádry s kovanou deskou."""
+    """Dvě zděné pícky výhně před komínem: plné jádro, kvádry na maltu, klenuté ústí se žhavým uhlím, kovaná deska."""
     m = Mesh()
     stone = hexc("#5a4a47")
     for x in (-0.56, 0.56):
         m.box(x, 0, 0.9, 0.27, 0.17, 0.8, tone(stone, 0.85))
+        m.box(x, 0.16, 0.9, 0.215, 0.36, 0.73, tone(stone, 0.62))       # jádro s maltou, spáry nejsou skrz
+        for side in (-1, 1):                                            # ústí na obou dlouhých bocích
+            face = x + side * 0.122
+            m.box(face, 0.17, 0.9, 0.018, 0.2, 0.3, hexc("#1c1416"))
+            m.box(face, 0.17, 0.9, 0.03, 0.055, 0.27, hexc("#d9772f"), top=hexc("#ffc25a"))
+            for dz in (-0.085, 0.0, 0.085):
+                m.box(face, 0.2, 0.9 + dz, 0.034, 0.05, 0.05, hexc("#ffb040" if dz else "#e8562a"))
+            for dz in (-0.175, 0.175):
+                m.box(face, 0.17, 0.9 + dz, 0.045, 0.2, 0.05, tone(stone, 1.3))
+            m.beam((face, 0.36, 0.7), (face, 0.42, 0.9), 0.05, tone(stone, 1.3))
+            m.beam((face, 0.42, 0.9), (face, 0.36, 1.1), 0.05, tone(stone, 1.2))
         for z, k in ((0.705, 1.0), (1.095, 1.13)):
             m.box(x, 0.16, z, 0.25, 0.19, 0.375, tone(stone, k))
         for z, k in ((0.62, 1.08), (0.9, 0.95), (1.17, 1.05)):

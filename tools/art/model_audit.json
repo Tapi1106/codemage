@@ -1465,7 +1465,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 27,
+        "hidden_open_edges": 18,
         "open_edges": 0,
         "see_through": 0
       },
@@ -1482,7 +1482,7 @@
             ],
             "color": "#432c1f",
             "count": 2,
-            "share": 0.07407407
+            "share": 0.11111111
           },
           {
             "center": [
@@ -1492,33 +1492,33 @@
             ],
             "color": "#4d3020",
             "count": 2,
-            "share": 0.07407407
+            "share": 0.11111111
           },
           {
             "center": [
-              -0.148,
-              0.0,
-              -0.124
+              -0.144,
+              0.655,
+              -0.121
             ],
-            "color": "#7e5538",
+            "color": "#916544",
             "count": 1,
-            "share": 0.03703704
+            "share": 0.05555556
           },
           {
             "center": [
-              -0.032,
-              0.0,
-              -0.201
+              -0.033,
+              0.655,
+              -0.185
             ],
-            "color": "#845a3b",
+            "color": "#9e6e4a",
             "count": 1,
-            "share": 0.03703704
+            "share": 0.05555556
           }
         ]
       },
       "no_foundation": "stojí volně",
       "rays": 12288,
-      "sha256": "79754a634a43c392a07229ff3f67dd779588dceed1265d422dba14e010e484d8",
+      "sha256": "c84e2cc73428fae7eb0d87d05aae04e8dfe90c589e0065e6ef3a5c6cb5732627",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -2753,7 +2753,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 166,
+        "hidden_open_edges": 149,
         "open_edges": 0,
         "see_through": 0
       },
@@ -2770,7 +2770,7 @@
             ],
             "color": "#5c4d34",
             "count": 12,
-            "share": 0.07228916
+            "share": 0.08053691
           },
           {
             "center": [
@@ -2780,7 +2780,7 @@
             ],
             "color": "#5c4d34",
             "count": 12,
-            "share": 0.07228916
+            "share": 0.08053691
           },
           {
             "center": [
@@ -2790,7 +2790,7 @@
             ],
             "color": "#715f40",
             "count": 8,
-            "share": 0.04819277
+            "share": 0.05369128
           },
           {
             "center": [
@@ -2800,12 +2800,12 @@
             ],
             "color": "#715f40",
             "count": 8,
-            "share": 0.04819277
+            "share": 0.05369128
           }
         ]
       },
       "rays": 12288,
-      "sha256": "5ac8535027442d549b0775b32b9addb01773a0559b7dc8a1726635537976a37c",
+      "sha256": "236e9b0780c7019c70ec1995cf12c2b7a7874be8145829fd34448c1ef401da8a",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -2817,7 +2817,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 2125,
+          "rays": 2100,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -2846,7 +2846,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 8741,
+          "rays": 8619,
           "vertical": {
             "above": {
               "holes": 0,
@@ -2869,7 +2869,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 190,
+        "hidden_open_edges": 203,
         "open_edges": 0,
         "see_through": 0
       },
@@ -2886,7 +2886,7 @@
             ],
             "color": "#5c4d34",
             "count": 12,
-            "share": 0.06315789
+            "share": 0.0591133
           },
           {
             "center": [
@@ -2896,7 +2896,7 @@
             ],
             "color": "#5c4d34",
             "count": 12,
-            "share": 0.06315789
+            "share": 0.0591133
           },
           {
             "center": [
@@ -2906,7 +2906,7 @@
             ],
             "color": "#23232b",
             "count": 8,
-            "share": 0.04210526
+            "share": 0.03940887
           },
           {
             "center": [
@@ -2916,12 +2916,12 @@
             ],
             "color": "#24242d",
             "count": 8,
-            "share": 0.04210526
+            "share": 0.03940887
           }
         ]
       },
       "rays": 12288,
-      "sha256": "51c6f0d610c974d936cda67fd615dbb8f5dfcc6f1fbddce5d18ed21a2ae8ed6d",
+      "sha256": "c97dca0377447eabffd3355c1c4a8c340253c452f30eae5037eee5074a7747ca",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -2933,7 +2933,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 2125,
+          "rays": 2050,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -2962,7 +2962,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 8741,
+          "rays": 8823,
           "vertical": {
             "above": {
               "holes": 0,
@@ -4321,60 +4321,17 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 15,
+        "hidden_open_edges": 0,
         "open_edges": 0,
         "see_through": 0
       },
       "foundation_ratio": 0.0,
       "grounded": true,
       "hole_ratio": 0.0,
-      "locations": {
-        "hidden_open_edges": [
-          {
-            "center": [
-              -0.418,
-              -0.03,
-              -0.035
-            ],
-            "color": "#39703c",
-            "count": 1,
-            "share": 0.06666667
-          },
-          {
-            "center": [
-              -0.21,
-              -0.03,
-              -0.247
-            ],
-            "color": "#3a723d",
-            "count": 1,
-            "share": 0.06666667
-          },
-          {
-            "center": [
-              -0.043,
-              -0.03,
-              -0.276
-            ],
-            "color": "#3e7b42",
-            "count": 1,
-            "share": 0.06666667
-          },
-          {
-            "center": [
-              -0.283,
-              -0.03,
-              0.224
-            ],
-            "color": "#407d43",
-            "count": 1,
-            "share": 0.06666667
-          }
-        ]
-      },
+      "locations": {},
       "no_foundation": "stejně jako kámen",
       "rays": 12288,
-      "sha256": "7d2a04c95c001ee3f37c54960abd65d7a38747102349ad42b2318a5688015be4",
+      "sha256": "71f6779a6b607a2bafedc88ad04635c3b0b541e31b6d1565e4680dc6021c36dc",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -6835,7 +6792,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 70,
+        "hidden_open_edges": 104,
         "open_edges": 0,
         "see_through": 0
       },
@@ -6846,33 +6803,13 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.479,
-              0.41,
-              -0.22
-            ],
-            "color": "#e8b23a",
-            "count": 4,
-            "share": 0.05714286
-          },
-          {
-            "center": [
-              -0.479,
-              0.41,
+              -0.42,
+              0.43,
               0.22
             ],
             "color": "#e8b23a",
-            "count": 4,
-            "share": 0.05714286
-          },
-          {
-            "center": [
-              0.361,
-              0.41,
-              -0.22
-            ],
-            "color": "#e8b23a",
-            "count": 4,
-            "share": 0.05714286
+            "count": 5,
+            "share": 0.04807692
           },
           {
             "center": [
@@ -6881,13 +6818,149 @@
               0.22
             ],
             "color": "#e8b23a",
+            "count": 5,
+            "share": 0.04807692
+          },
+          {
+            "center": [
+              -0.45,
+              0.09,
+              -0.345
+            ],
+            "color": "#d1b93c",
             "count": 4,
-            "share": 0.05714286
+            "share": 0.03846154
+          },
+          {
+            "center": [
+              -0.45,
+              0.09,
+              -0.265
+            ],
+            "color": "#ffe24a",
+            "count": 4,
+            "share": 0.03846154
           }
         ]
       },
       "rays": 12288,
-      "sha256": "eccd96d3082a07fc5e365e62421322ebb3d1073f870d7487c4dabb1971d8ee3d",
+      "sha256": "a15730f9b8c0b4b1a63b02ba1587e6d9539828a9f3fd31bbb10c773a63a8fc6a",
+      "sphere_ratio": 0.0,
+      "viewpoints": {
+        "camera_45deg": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "close_underhang": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 400,
+          "worst_direction": null
+        },
+        "eye_0.8m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_10m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "eye_3m": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "rays": 3072
+        },
+        "foundation": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 0,
+          "worst_direction": null
+        },
+        "sphere": {
+          "hole_ratio": 0.0,
+          "holes": 0,
+          "points": [],
+          "rays": 7290,
+          "vertical": {
+            "above": {
+              "holes": 0,
+              "rays": 81
+            },
+            "below": {
+              "holes": 0,
+              "rays": 81
+            }
+          },
+          "worst_direction": null
+        }
+      }
+    },
+    "chest_boss_lid": {
+      "close_ratio": 0.0,
+      "counts": {
+        "coplanar": 0,
+        "degenerate": 0,
+        "flipped": 0,
+        "floating": 0,
+        "gaps": 0,
+        "hidden_open_edges": 76,
+        "open_edges": 0,
+        "see_through": 0
+      },
+      "foundation_ratio": 0.0,
+      "grounded": false,
+      "hole_ratio": 0.0,
+      "locations": {
+        "hidden_open_edges": [
+          {
+            "center": [
+              -0.217,
+              0.217,
+              0.513
+            ],
+            "color": "#ffe24a",
+            "count": 8,
+            "share": 0.10526316
+          },
+          {
+            "center": [
+              0.423,
+              0.217,
+              0.513
+            ],
+            "color": "#ffe24a",
+            "count": 8,
+            "share": 0.10526316
+          },
+          {
+            "center": [
+              -0.2,
+              0.2,
+              0.073
+            ],
+            "color": "#d1b93c",
+            "count": 6,
+            "share": 0.07894737
+          },
+          {
+            "center": [
+              0.44,
+              0.2,
+              0.073
+            ],
+            "color": "#d1b93c",
+            "count": 6,
+            "share": 0.07894737
+          }
+        ]
+      },
+      "rays": 12288,
+      "sha256": "6360eb777eb4e81405cca5b5ce7fa637f831ca3961fb013547e4c961fd75714a",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -6943,122 +7016,6 @@
         }
       }
     },
-    "chest_boss_lid": {
-      "close_ratio": 0.0,
-      "counts": {
-        "coplanar": 0,
-        "degenerate": 0,
-        "flipped": 0,
-        "floating": 0,
-        "gaps": 0,
-        "hidden_open_edges": 16,
-        "open_edges": 0,
-        "see_through": 0
-      },
-      "foundation_ratio": 0.0,
-      "grounded": false,
-      "hole_ratio": 0.0,
-      "locations": {
-        "hidden_open_edges": [
-          {
-            "center": [
-              -0.31,
-              0.044,
-              0.073
-            ],
-            "color": "#e8b23a",
-            "count": 2,
-            "share": 0.125
-          },
-          {
-            "center": [
-              0.0,
-              0.14,
-              0.055
-            ],
-            "color": "#973926",
-            "count": 2,
-            "share": 0.125
-          },
-          {
-            "center": [
-              0.31,
-              0.044,
-              0.073
-            ],
-            "color": "#e8b23a",
-            "count": 2,
-            "share": 0.125
-          },
-          {
-            "center": [
-              -0.31,
-              0.044,
-              -0.023
-            ],
-            "color": "#be9230",
-            "count": 1,
-            "share": 0.0625
-          }
-        ]
-      },
-      "rays": 12288,
-      "sha256": "517496ac46efb671573f4c049c18e622794a4ed0e381709bf5355cd7e2150b8d",
-      "sphere_ratio": 0.0,
-      "viewpoints": {
-        "camera_45deg": {
-          "hole_ratio": 0.0,
-          "holes": 0,
-          "rays": 3072
-        },
-        "close_underhang": {
-          "hole_ratio": 0.0,
-          "holes": 0,
-          "points": [],
-          "rays": 100,
-          "worst_direction": null
-        },
-        "eye_0.8m": {
-          "hole_ratio": 0.0,
-          "holes": 0,
-          "rays": 3072
-        },
-        "eye_10m": {
-          "hole_ratio": 0.0,
-          "holes": 0,
-          "rays": 3072
-        },
-        "eye_3m": {
-          "hole_ratio": 0.0,
-          "holes": 0,
-          "rays": 3072
-        },
-        "foundation": {
-          "hole_ratio": 0.0,
-          "holes": 0,
-          "points": [],
-          "rays": 0,
-          "worst_direction": null
-        },
-        "sphere": {
-          "hole_ratio": 0.0,
-          "holes": 0,
-          "points": [],
-          "rays": 7290,
-          "vertical": {
-            "above": {
-              "holes": 0,
-              "rays": 81
-            },
-            "below": {
-              "holes": 0,
-              "rays": 81
-            }
-          },
-          "worst_direction": null
-        }
-      }
-    },
     "chest_boss_open": {
       "close_ratio": 0.0,
       "counts": {
@@ -7067,7 +7024,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 86,
+        "hidden_open_edges": 180,
         "open_edges": 0,
         "see_through": 0
       },
@@ -7078,48 +7035,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.42,
-              0.43,
-              -0.22
+              -0.217,
+              0.89,
+              -0.64
             ],
-            "color": "#e8b23a",
+            "color": "#ffe24a",
+            "count": 8,
+            "share": 0.04444444
+          },
+          {
+            "center": [
+              0.423,
+              0.89,
+              -0.64
+            ],
+            "color": "#ffe24a",
+            "count": 8,
+            "share": 0.04444444
+          },
+          {
+            "center": [
+              -0.2,
+              0.449,
+              -0.522
+            ],
+            "color": "#d1b93c",
             "count": 6,
-            "share": 0.06976744
+            "share": 0.03333333
           },
           {
             "center": [
-              0.361,
-              0.41,
-              -0.22
+              0.44,
+              0.449,
+              -0.522
             ],
-            "color": "#e8b23a",
+            "color": "#d1b93c",
             "count": 6,
-            "share": 0.06976744
-          },
-          {
-            "center": [
-              -0.31,
-              0.396,
-              -0.347
-            ],
-            "color": "#be9230",
-            "count": 5,
-            "share": 0.05813953
-          },
-          {
-            "center": [
-              0.31,
-              0.396,
-              -0.347
-            ],
-            "color": "#be9230",
-            "count": 5,
-            "share": 0.05813953
+            "share": 0.03333333
           }
         ]
       },
       "rays": 12288,
-      "sha256": "b01a757261c7a91e0c9e8a50a50fc7dbd33637af5e931c907607ab566bbb79c3",
+      "sha256": "e1bc01d098badfc938677020271082699f66cfcf2fb9116f9c79642833ba2299",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7131,7 +7088,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 350,
+          "rays": 550,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -7183,7 +7140,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 70,
+        "hidden_open_edges": 114,
         "open_edges": 0,
         "see_through": 0
       },
@@ -7194,23 +7151,33 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.479,
-              0.41,
-              -0.22
-            ],
-            "color": "#a95bd1",
-            "count": 4,
-            "share": 0.05714286
-          },
-          {
-            "center": [
-              -0.479,
+              0.361,
               0.41,
               0.22
             ],
             "color": "#a95bd1",
-            "count": 4,
-            "share": 0.05714286
+            "count": 7,
+            "share": 0.06140351
+          },
+          {
+            "center": [
+              -0.42,
+              0.43,
+              -0.22
+            ],
+            "color": "#a95bd1",
+            "count": 6,
+            "share": 0.05263158
+          },
+          {
+            "center": [
+              -0.42,
+              0.43,
+              0.22
+            ],
+            "color": "#a95bd1",
+            "count": 6,
+            "share": 0.05263158
           },
           {
             "center": [
@@ -7219,23 +7186,13 @@
               -0.22
             ],
             "color": "#a95bd1",
-            "count": 4,
-            "share": 0.05714286
-          },
-          {
-            "center": [
-              0.361,
-              0.41,
-              0.22
-            ],
-            "color": "#a95bd1",
-            "count": 4,
-            "share": 0.05714286
+            "count": 6,
+            "share": 0.05263158
           }
         ]
       },
       "rays": 12288,
-      "sha256": "be8d301e86b3c41f631341bffd132791fe902d2de5dec1c3c1a5a224d1a58957",
+      "sha256": "315798e428fc618213a2eeb5483231364298f0aab088d94eb6ace1746ffec590",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7299,7 +7256,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 16,
+        "hidden_open_edges": 37,
         "open_edges": 0,
         "see_through": 0
       },
@@ -7310,48 +7267,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.31,
-              0.044,
-              0.073
+              -0.212,
+              0.2,
+              0.31
             ],
-            "color": "#a95bd1",
-            "count": 2,
-            "share": 0.125
+            "color": "#a75ac7",
+            "count": 3,
+            "share": 0.08108108
           },
           {
             "center": [
-              0.0,
-              0.14,
-              0.055
+              -0.19,
+              0.2,
+              0.279
             ],
-            "color": "#301941",
-            "count": 2,
-            "share": 0.125
+            "color": "#b763da",
+            "count": 3,
+            "share": 0.08108108
           },
           {
             "center": [
-              0.31,
-              0.044,
-              0.073
+              -0.19,
+              0.2,
+              0.341
             ],
-            "color": "#a95bd1",
-            "count": 2,
-            "share": 0.125
+            "color": "#b863db",
+            "count": 3,
+            "share": 0.08108108
           },
           {
             "center": [
-              -0.31,
-              0.044,
-              -0.023
+              0.206,
+              0.2,
+              0.291
             ],
-            "color": "#8b4bab",
-            "count": 1,
-            "share": 0.0625
+            "color": "#d271f9",
+            "count": 3,
+            "share": 0.08108108
           }
         ]
       },
       "rays": 12288,
-      "sha256": "69e1a701627070001ee7d42ab293f6dda72495702db3f09817c16ab7c792b8b1",
+      "sha256": "23217683acecc4f0ac2d6040547682b47b329ff0138f95fa9ac9860e46a0fdd6",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7363,7 +7320,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 100,
+          "rays": 200,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -7415,7 +7372,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 86,
+        "hidden_open_edges": 151,
         "open_edges": 0,
         "see_through": 0
       },
@@ -7426,13 +7383,33 @@
         "hidden_open_edges": [
           {
             "center": [
+              0.361,
+              0.41,
+              0.22
+            ],
+            "color": "#a95bd1",
+            "count": 7,
+            "share": 0.04635762
+          },
+          {
+            "center": [
               -0.42,
               0.43,
               -0.22
             ],
             "color": "#a95bd1",
             "count": 6,
-            "share": 0.06976744
+            "share": 0.0397351
+          },
+          {
+            "center": [
+              -0.42,
+              0.43,
+              0.22
+            ],
+            "color": "#a95bd1",
+            "count": 6,
+            "share": 0.0397351
           },
           {
             "center": [
@@ -7442,32 +7419,12 @@
             ],
             "color": "#a95bd1",
             "count": 6,
-            "share": 0.06976744
-          },
-          {
-            "center": [
-              -0.31,
-              0.396,
-              -0.347
-            ],
-            "color": "#8b4bab",
-            "count": 5,
-            "share": 0.05813953
-          },
-          {
-            "center": [
-              0.31,
-              0.396,
-              -0.347
-            ],
-            "color": "#8b4bab",
-            "count": 5,
-            "share": 0.05813953
+            "share": 0.0397351
           }
         ]
       },
       "rays": 12288,
-      "sha256": "480106999d667aefa3da21d3ddaa9a0f27468413c17985f236bb98b87d9acfe7",
+      "sha256": "fb7860f7720af96fce967aaab9581ba93d6358ed7a65175deeae290c7d9f74ef",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7531,7 +7488,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 70,
+        "hidden_open_edges": 158,
         "open_edges": 0,
         "see_through": 0
       },
@@ -7548,7 +7505,7 @@
             ],
             "color": "#b07a1c",
             "count": 4,
-            "share": 0.05714286
+            "share": 0.02531646
           },
           {
             "center": [
@@ -7558,32 +7515,32 @@
             ],
             "color": "#b07a1c",
             "count": 4,
-            "share": 0.05714286
+            "share": 0.02531646
           },
           {
             "center": [
-              0.361,
-              0.41,
-              -0.22
+              -0.473,
+              0.258,
+              0.16
             ],
-            "color": "#b07a1c",
+            "color": "#ba8e2e",
             "count": 4,
-            "share": 0.05714286
+            "share": 0.02531646
           },
           {
             "center": [
-              0.361,
-              0.41,
-              0.22
+              -0.459,
+              0.258,
+              0.2
             ],
-            "color": "#b07a1c",
+            "color": "#e09b24",
             "count": 4,
-            "share": 0.05714286
+            "share": 0.02531646
           }
         ]
       },
       "rays": 12288,
-      "sha256": "15770802981f1ce284ebd50b94886d426e0911765f43fdf825c6950d67efa466",
+      "sha256": "0305bf09d3a57415bf3811aeeb73041f9cec356edb17d80a1f843f4e276d9374",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7647,7 +7604,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 16,
+        "hidden_open_edges": 46,
         "open_edges": 0,
         "see_through": 0
       },
@@ -7658,48 +7615,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.31,
-              0.044,
-              0.073
+              -0.47,
+              0.227,
+              0.227
             ],
-            "color": "#b07a1c",
-            "count": 2,
-            "share": 0.125
+            "color": "#e8b23a",
+            "count": 5,
+            "share": 0.10869565
           },
           {
             "center": [
-              0.31,
-              0.044,
-              0.073
+              0.47,
+              0.227,
+              0.227
             ],
-            "color": "#b07a1c",
-            "count": 2,
-            "share": 0.125
+            "color": "#e8b23a",
+            "count": 5,
+            "share": 0.10869565
           },
           {
             "center": [
-              0.0,
-              0.14,
-              0.055
+              0.47,
+              0.097,
+              0.618
             ],
-            "color": "#be9230",
-            "count": 2,
-            "share": 0.125
+            "color": "#e8b23a",
+            "count": 4,
+            "share": 0.08695652
           },
           {
             "center": [
-              -0.31,
-              0.044,
-              -0.023
+              -0.48,
+              0.05,
+              0.64
             ],
-            "color": "#906417",
-            "count": 1,
-            "share": 0.0625
+            "color": "#e09b24",
+            "count": 2,
+            "share": 0.04347826
           }
         ]
       },
       "rays": 12288,
-      "sha256": "f7be4827d54877715c0c65678ba61e8ccc1c45d6aef6001d5ba89d8ed9b88f41",
+      "sha256": "e2931d59b91609c86046331667c6b5d9669b04f64f06a8187f57dbad34644ff2",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7711,7 +7668,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 100,
+          "rays": 200,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -7763,8 +7720,8 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 86,
-        "open_edges": 0,
+        "hidden_open_edges": 202,
+        "open_edges": 2,
         "see_through": 0
       },
       "foundation_ratio": 0.0,
@@ -7774,48 +7731,70 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.42,
-              0.43,
+              0.37,
+              0.277,
               -0.22
             ],
-            "color": "#b07a1c",
-            "count": 6,
-            "share": 0.06976744
+            "color": "#e8b23a",
+            "count": 5,
+            "share": 0.0245098
           },
           {
             "center": [
-              0.361,
+              -0.479,
               0.41,
               -0.22
             ],
             "color": "#b07a1c",
-            "count": 6,
-            "share": 0.06976744
+            "count": 4,
+            "share": 0.01960784
           },
           {
             "center": [
-              -0.31,
-              0.396,
-              -0.347
+              -0.47,
+              0.404,
+              -0.329
             ],
-            "color": "#906417",
-            "count": 5,
-            "share": 0.05813953
+            "color": "#e8b23a",
+            "count": 4,
+            "share": 0.01960784
           },
           {
             "center": [
-              0.31,
-              0.396,
-              -0.347
+              -0.479,
+              0.41,
+              0.22
             ],
-            "color": "#906417",
-            "count": 5,
-            "share": 0.05813953
+            "color": "#b07a1c",
+            "count": 4,
+            "share": 0.01960784
+          }
+        ],
+        "open_edges": [
+          {
+            "center": [
+              -0.42,
+              0.669,
+              -0.617
+            ],
+            "color": "#e09b24",
+            "count": 1,
+            "share": 0.00490196
+          },
+          {
+            "center": [
+              0.42,
+              0.669,
+              -0.617
+            ],
+            "color": "#b77f1d",
+            "count": 1,
+            "share": 0.00490196
           }
         ]
       },
       "rays": 12288,
-      "sha256": "d0138d2da6c37d19f6fada6041cc7f4482139550da83ffd4c1086bc66e90fa69",
+      "sha256": "c87d3d53c87483d076ade891aa31a2b409b15963334da811b98fa9c7b2d1757d",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7879,7 +7858,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 70,
+        "hidden_open_edges": 150,
         "open_edges": 0,
         "see_through": 0
       },
@@ -7890,48 +7869,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.479,
-              0.41,
-              -0.22
+              -0.425,
+              0.266,
+              -0.331
             ],
-            "color": "#2a2a36",
-            "count": 4,
-            "share": 0.05714286
+            "color": "#353545",
+            "count": 10,
+            "share": 0.06666667
           },
           {
             "center": [
-              -0.479,
-              0.41,
-              0.22
+              -0.425,
+              0.266,
+              0.331
             ],
-            "color": "#2a2a36",
-            "count": 4,
-            "share": 0.05714286
+            "color": "#353545",
+            "count": 10,
+            "share": 0.06666667
           },
           {
             "center": [
-              0.361,
-              0.41,
-              -0.22
+              0.412,
+              0.253,
+              -0.331
             ],
-            "color": "#2a2a36",
-            "count": 4,
-            "share": 0.05714286
+            "color": "#353545",
+            "count": 10,
+            "share": 0.06666667
           },
           {
             "center": [
-              0.361,
-              0.41,
-              0.22
+              0.412,
+              0.253,
+              0.331
             ],
-            "color": "#2a2a36",
-            "count": 4,
-            "share": 0.05714286
+            "color": "#353545",
+            "count": 10,
+            "share": 0.06666667
           }
         ]
       },
       "rays": 12288,
-      "sha256": "29019b7ba194f7b800b895fc131149f903830402d9b2d4f6946f6c6c6ab7e7ea",
+      "sha256": "e83e1ac7f2db60676d9ec862743c07d7294d76f0ddff6b732e46d6d48694c17c",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -7943,7 +7922,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 200,
+          "rays": 400,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -7995,7 +7974,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 16,
+        "hidden_open_edges": 28,
         "open_edges": 0,
         "see_through": 0
       },
@@ -8006,48 +7985,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.31,
-              0.044,
-              0.073
+              -0.2,
+              0.08,
+              0.003
             ],
-            "color": "#2a2a36",
+            "color": "#353545",
             "count": 2,
-            "share": 0.125
+            "share": 0.07142857
           },
           {
             "center": [
-              0.31,
-              0.044,
-              0.073
+              -0.2,
+              0.08,
+              0.605
             ],
-            "color": "#2a2a36",
+            "color": "#353545",
             "count": 2,
-            "share": 0.125
+            "share": 0.07142857
           },
           {
             "center": [
               0.0,
-              0.14,
-              0.055
+              0.006,
+              0.1
             ],
-            "color": "#4c4c5a",
+            "color": "#28282f",
             "count": 2,
-            "share": 0.125
+            "share": 0.07142857
           },
           {
             "center": [
-              -0.31,
-              0.044,
-              -0.023
+              0.2,
+              0.08,
+              0.003
             ],
-            "color": "#22222c",
-            "count": 1,
-            "share": 0.0625
+            "color": "#353545",
+            "count": 2,
+            "share": 0.07142857
           }
         ]
       },
       "rays": 12288,
-      "sha256": "e50978e2f6086e950c9b83466686addaba72cb2b298e0c934ac933e6204bbf7f",
+      "sha256": "b382006b48bb04e0eec206d3f7193311bd82451f37ceacf457c7b65fe36636af",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -8059,7 +8038,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 100,
+          "rays": 150,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -8111,7 +8090,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 86,
+        "hidden_open_edges": 178,
         "open_edges": 0,
         "see_through": 0
       },
@@ -8122,48 +8101,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.42,
-              0.43,
-              -0.22
+              -0.425,
+              0.266,
+              -0.331
             ],
-            "color": "#2a2a36",
-            "count": 6,
-            "share": 0.06976744
+            "color": "#353545",
+            "count": 12,
+            "share": 0.06741573
           },
           {
             "center": [
-              0.361,
-              0.41,
-              -0.22
+              0.412,
+              0.253,
+              -0.331
             ],
-            "color": "#2a2a36",
-            "count": 6,
-            "share": 0.06976744
+            "color": "#353545",
+            "count": 12,
+            "share": 0.06741573
           },
           {
             "center": [
-              -0.31,
-              0.396,
-              -0.347
+              -0.425,
+              0.266,
+              0.331
             ],
-            "color": "#22222c",
-            "count": 5,
-            "share": 0.05813953
+            "color": "#353545",
+            "count": 10,
+            "share": 0.05617978
           },
           {
             "center": [
-              0.31,
-              0.396,
-              -0.347
+              0.412,
+              0.253,
+              0.331
             ],
-            "color": "#22222c",
-            "count": 5,
-            "share": 0.05813953
+            "color": "#353545",
+            "count": 10,
+            "share": 0.05617978
           }
         ]
       },
       "rays": 12288,
-      "sha256": "b51f376c9eece38b59d47a39b2226531d3532bdeea09f136dde5d3e5a7355650",
+      "sha256": "7a71de7742194f73d30e6ad01e2be9760d49441e66827aa96db55612c56e41c1",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -8175,7 +8154,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 350,
+          "rays": 550,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -8227,7 +8206,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 70,
+        "hidden_open_edges": 141,
         "open_edges": 0,
         "see_through": 0
       },
@@ -8238,48 +8217,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.479,
-              0.41,
-              -0.22
-            ],
-            "color": "#5e3b27",
-            "count": 4,
-            "share": 0.05714286
-          },
-          {
-            "center": [
-              -0.479,
-              0.41,
+              0.37,
+              0.277,
               0.22
             ],
-            "color": "#5e3b27",
-            "count": 4,
-            "share": 0.05714286
+            "color": "#9c6a46",
+            "count": 6,
+            "share": 0.04255319
           },
           {
             "center": [
-              0.361,
-              0.41,
+              -0.43,
+              0.256,
+              0.333
+            ],
+            "color": "#9c6a46",
+            "count": 5,
+            "share": 0.03546099
+          },
+          {
+            "center": [
+              0.37,
+              0.277,
               -0.22
             ],
-            "color": "#5e3b27",
-            "count": 4,
-            "share": 0.05714286
+            "color": "#9c6a46",
+            "count": 5,
+            "share": 0.03546099
           },
           {
             "center": [
-              0.361,
-              0.41,
-              0.22
+              -0.43,
+              0.207,
+              -0.322
             ],
-            "color": "#5e3b27",
-            "count": 4,
-            "share": 0.05714286
+            "color": "#9c6a46",
+            "count": 3,
+            "share": 0.0212766
           }
         ]
       },
       "rays": 12288,
-      "sha256": "7bcff3d9fc6b51e338f7302b45035b83aadb2020485bfd76e764dd70393a4018",
+      "sha256": "bed7e2b6051e54baa0d6931cd562bac001d2d59365d8d5e43cda95beec310b47",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -8291,7 +8270,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 200,
+          "rays": 400,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -8355,47 +8334,47 @@
           {
             "center": [
               -0.31,
-              0.044,
-              0.073
+              0.1,
+              0.065
             ],
-            "color": "#5e3b27",
-            "count": 2,
-            "share": 0.125
-          },
-          {
-            "center": [
-              0.31,
-              0.044,
-              0.073
-            ],
-            "color": "#5e3b27",
-            "count": 2,
-            "share": 0.125
-          },
-          {
-            "center": [
-              0.0,
-              0.14,
-              0.055
-            ],
-            "color": "#805739",
+            "color": "#30303b",
             "count": 2,
             "share": 0.125
           },
           {
             "center": [
               -0.31,
-              0.044,
-              -0.023
+              0.1,
+              0.095
             ],
-            "color": "#4d3020",
-            "count": 1,
-            "share": 0.0625
+            "color": "#3a3a48",
+            "count": 2,
+            "share": 0.125
+          },
+          {
+            "center": [
+              -0.31,
+              0.1,
+              0.525
+            ],
+            "color": "#30303b",
+            "count": 2,
+            "share": 0.125
+          },
+          {
+            "center": [
+              -0.31,
+              0.1,
+              0.555
+            ],
+            "color": "#3a3a48",
+            "count": 2,
+            "share": 0.125
           }
         ]
       },
       "rays": 12288,
-      "sha256": "b8f9bb6bc09358ddf3d3141a53f88968a8a5ad3e9bdce66e261fa405f5172dc6",
+      "sha256": "2d07f3cc25cbb34b7e6441c03fcc4bb8968addeb96a5ee105a7441c7df588d96",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -8407,7 +8386,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 100,
+          "rays": 150,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -8459,7 +8438,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 86,
+        "hidden_open_edges": 157,
         "open_edges": 0,
         "see_through": 0
       },
@@ -8470,48 +8449,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.42,
-              0.43,
+              0.37,
+              0.277,
+              0.22
+            ],
+            "color": "#9c6a46",
+            "count": 6,
+            "share": 0.03821656
+          },
+          {
+            "center": [
+              -0.43,
+              0.256,
+              0.333
+            ],
+            "color": "#9c6a46",
+            "count": 5,
+            "share": 0.03184713
+          },
+          {
+            "center": [
+              0.37,
+              0.277,
               -0.22
             ],
-            "color": "#5e3b27",
-            "count": 6,
-            "share": 0.06976744
-          },
-          {
-            "center": [
-              0.361,
-              0.41,
-              -0.22
-            ],
-            "color": "#5e3b27",
-            "count": 6,
-            "share": 0.06976744
-          },
-          {
-            "center": [
-              -0.31,
-              0.396,
-              -0.347
-            ],
-            "color": "#4d3020",
+            "color": "#9c6a46",
             "count": 5,
-            "share": 0.05813953
+            "share": 0.03184713
           },
           {
             "center": [
-              0.31,
-              0.396,
-              -0.347
+              -0.43,
+              0.207,
+              -0.322
             ],
-            "color": "#4d3020",
-            "count": 5,
-            "share": 0.05813953
+            "color": "#9c6a46",
+            "count": 3,
+            "share": 0.01910828
           }
         ]
       },
       "rays": 12288,
-      "sha256": "194c2debcebfe240cf3508d5e248e0a382771370d6518ff1c46b27ed3869af92",
+      "sha256": "f9535de4dbc0d494a58890928c0cefe4f068a2c960d71a67b67f729d1d89a0de",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -8523,7 +8502,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 350,
+          "rays": 500,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -8575,7 +8554,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 88,
+        "hidden_open_edges": 286,
         "open_edges": 0,
         "see_through": 0
       },
@@ -8586,48 +8565,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.316,
-              0.272,
-              -0.4
+              -0.868,
+              1.32,
+              -0.547
             ],
-            "color": "#402a1e",
-            "count": 2,
-            "share": 0.02272727
+            "color": "#3a3a48",
+            "count": 7,
+            "share": 0.02447552
           },
           {
             "center": [
-              -0.316,
-              0.228,
-              -0.38
+              0.902,
+              1.32,
+              -0.547
             ],
-            "color": "#4e3324",
-            "count": 2,
-            "share": 0.02272727
+            "color": "#3a3a48",
+            "count": 7,
+            "share": 0.02447552
           },
           {
             "center": [
-              -0.005,
-              1.845,
-              0.37
+              -1.055,
+              1.21,
+              -0.562
             ],
-            "color": "#8e899d",
-            "count": 2,
-            "share": 0.02272727
+            "color": "#3a3a48",
+            "count": 4,
+            "share": 0.01398601
           },
           {
             "center": [
-              0.0,
-              0.15,
-              0.185
+              -0.66,
+              0.98,
+              -0.56
             ],
-            "color": "#67617a",
-            "count": 2,
-            "share": 0.02272727
+            "color": "#bdb8cc",
+            "count": 4,
+            "share": 0.01398601
           }
         ]
       },
       "rays": 12288,
-      "sha256": "92fbdd07cd06c8da47b7522cf42dab6e0cbc9daa75218a47fa7910a4599507f9",
+      "sha256": "009ad6f7abca537b40657ebcf0fcd72410ea35d36b46a541b449f439e28d37a3",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -8639,7 +8618,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 200,
+          "rays": 325,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -8668,7 +8647,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5388,
+          "rays": 5383,
           "vertical": {
             "above": {
               "holes": 0,
@@ -9156,7 +9135,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 144,
+        "hidden_open_edges": 128,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9173,7 +9152,7 @@
             ],
             "color": "#a4714c",
             "count": 6,
-            "share": 0.04166667
+            "share": 0.046875
           },
           {
             "center": [
@@ -9183,7 +9162,7 @@
             ],
             "color": "#a4714c",
             "count": 6,
-            "share": 0.04166667
+            "share": 0.046875
           },
           {
             "center": [
@@ -9193,7 +9172,7 @@
             ],
             "color": "#996a47",
             "count": 4,
-            "share": 0.02777778
+            "share": 0.03125
           },
           {
             "center": [
@@ -9203,13 +9182,13 @@
             ],
             "color": "#ae7951",
             "count": 4,
-            "share": 0.02777778
+            "share": 0.03125
           }
         ]
       },
       "no_foundation": "stojí volně",
       "rays": 12288,
-      "sha256": "a9e9ee37b805adb41ce4c9299bfd35b7845082c64b4aa96cc95e2138d038affb",
+      "sha256": "625d953a16a2746746dc160b7f11a310567ba9e12c5b62248d9eaca4f013ec7b",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -9273,7 +9252,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 114,
+        "hidden_open_edges": 102,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9290,7 +9269,7 @@
             ],
             "color": "#437531",
             "count": 3,
-            "share": 0.02631579
+            "share": 0.02941176
           },
           {
             "center": [
@@ -9300,7 +9279,7 @@
             ],
             "color": "#589739",
             "count": 3,
-            "share": 0.02631579
+            "share": 0.02941176
           },
           {
             "center": [
@@ -9310,7 +9289,7 @@
             ],
             "color": "#477a2e",
             "count": 3,
-            "share": 0.02631579
+            "share": 0.02941176
           },
           {
             "center": [
@@ -9320,13 +9299,13 @@
             ],
             "color": "#518a34",
             "count": 3,
-            "share": 0.02631579
+            "share": 0.02941176
           }
         ]
       },
       "no_foundation": "řádky sledují sklon a samy sahají pod zem",
       "rays": 12288,
-      "sha256": "6a9b814fc0e289e31ef22a3070017c93e5005e5905d1f00d2b8c08ca0cc5799a",
+      "sha256": "79788e70f31885aa695980f3589bdd5c2bac160018dfab93eb8c6fd51cb0effd",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -9390,7 +9369,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 44,
+        "hidden_open_edges": 36,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9407,7 +9386,7 @@
             ],
             "color": "#572d67",
             "count": 2,
-            "share": 0.04545455
+            "share": 0.05555556
           },
           {
             "center": [
@@ -9417,33 +9396,33 @@
             ],
             "color": "#572d67",
             "count": 2,
-            "share": 0.04545455
+            "share": 0.05555556
           },
           {
             "center": [
-              0.0,
-              -1.0,
-              -0.48
+              0.059,
+              0.515,
+              0.27
             ],
-            "color": "#4d3020",
+            "color": "#4e295c",
             "count": 2,
-            "share": 0.04545455
+            "share": 0.05555556
           },
           {
             "center": [
-              0.0,
-              -1.0,
-              0.42
+              0.083,
+              0.515,
+              0.336
             ],
-            "color": "#4d3020",
+            "color": "#572d67",
             "count": 2,
-            "share": 0.04545455
+            "share": 0.05555556
           }
         ]
       },
       "no_foundation": "řádky sledují sklon a samy sahají pod zem",
       "rays": 12288,
-      "sha256": "f29f1530b5096b3c3877aebf79898847636cc157e23273b6c12fe76069e4fba2",
+      "sha256": "0432d61631669b6b3d5d1ea62284db29b5c006b85d4a0a77f5f0b73ff245e699",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -9507,7 +9486,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 140,
+        "hidden_open_edges": 81,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9518,49 +9497,49 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.422,
-              0.413,
-              -0.396
+              -0.392,
+              0.439,
+              0.306
             ],
-            "color": "#c1aa64",
-            "count": 3,
-            "share": 0.02142857
+            "color": "#e2c775",
+            "count": 4,
+            "share": 0.04938272
           },
           {
             "center": [
-              -0.382,
-              0.413,
-              -0.38
+              -0.017,
+              0.393,
+              -0.32
             ],
-            "color": "#b69b4d",
+            "color": "#bda662",
             "count": 2,
-            "share": 0.01428571
+            "share": 0.02469136
           },
           {
             "center": [
-              -0.41,
+              -0.216,
+              0.388,
+              -0.001
+            ],
+            "color": "#bea762",
+            "count": 2,
+            "share": 0.02469136
+          },
+          {
+            "center": [
+              -0.399,
               0.413,
               -0.344
             ],
-            "color": "#bda762",
+            "color": "#c1aa64",
             "count": 2,
-            "share": 0.01428571
-          },
-          {
-            "center": [
-              -0.434,
-              0.413,
-              -0.38
-            ],
-            "color": "#c5ae66",
-            "count": 2,
-            "share": 0.01428571
+            "share": 0.02469136
           }
         ]
       },
       "no_foundation": "řádky sledují sklon a samy sahají pod zem",
       "rays": 12288,
-      "sha256": "4c935ad89bfb196b8c9d17707be52d743923462cee93002d1a9aede0fa658573",
+      "sha256": "31140cfe0fb4dbf8784b21ff1d116c3245affc6e8f791a857d8000fb751b46ee",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -9572,7 +9551,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 125,
+          "rays": 0,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -9601,7 +9580,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5068,
+          "rays": 5085,
           "vertical": {
             "above": {
               "holes": 0,
@@ -9624,7 +9603,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 26,
+        "hidden_open_edges": 15,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9635,49 +9614,49 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.29,
-              -0.071,
-              -0.08
-            ],
-            "color": "#693982",
-            "count": 2,
-            "share": 0.07692308
-          },
-          {
-            "center": [
-              -0.242,
+              -0.073,
               -0.071,
               -0.016
             ],
-            "color": "#763f92",
-            "count": 2,
-            "share": 0.07692308
-          },
-          {
-            "center": [
-              -0.178,
-              -0.28,
-              -0.1
-            ],
-            "color": "#4c485e",
+            "color": "#8c4bad",
             "count": 1,
-            "share": 0.03846154
+            "share": 0.06666667
           },
           {
             "center": [
-              -0.167,
+              -0.045,
               -0.071,
-              -0.041
+              0.085
             ],
-            "color": "#7e449c",
+            "color": "#9a53be",
             "count": 1,
-            "share": 0.03846154
+            "share": 0.06666667
+          },
+          {
+            "center": [
+              -0.107,
+              -0.071,
+              0.072
+            ],
+            "color": "#9b53c0",
+            "count": 1,
+            "share": 0.06666667
+          },
+          {
+            "center": [
+              -0.133,
+              -0.071,
+              0.116
+            ],
+            "color": "#9d55c3",
+            "count": 1,
+            "share": 0.06666667
           }
         ]
       },
       "no_foundation": "krystaly samy sahají pod zem",
       "rays": 12288,
-      "sha256": "2a0ba3140bd0cd0da3fdb832b9cf7db4bce0941044b78ae61b9f61d611b8ade4",
+      "sha256": "582b56517f9a8e8e0f3a8659516a91a4cb24d537980d9e00db948a0300d37a80",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -9741,7 +9720,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 26,
+        "hidden_open_edges": 15,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9758,7 +9737,7 @@
             ],
             "color": "#4d91a7",
             "count": 2,
-            "share": 0.07692308
+            "share": 0.13333333
           },
           {
             "center": [
@@ -9768,33 +9747,33 @@
             ],
             "color": "#458195",
             "count": 1,
-            "share": 0.03846154
+            "share": 0.06666667
           },
           {
             "center": [
-              -0.172,
-              -0.28,
-              -0.08
+              -0.088,
+              -0.071,
+              -0.081
             ],
-            "color": "#4c485e",
+            "color": "#5cacc6",
             "count": 1,
-            "share": 0.03846154
+            "share": 0.06666667
           },
           {
             "center": [
-              -0.005,
-              -0.28,
-              -0.177
+              -0.008,
+              -0.071,
+              -0.132
             ],
-            "color": "#504c63",
+            "color": "#60b4d0",
             "count": 1,
-            "share": 0.03846154
+            "share": 0.06666667
           }
         ]
       },
       "no_foundation": "krystaly samy sahají pod zem",
       "rays": 12288,
-      "sha256": "93c8ba7e4ecbfc46392357fb83c5ad22f254a4281cf898be446d4717ef5e27f2",
+      "sha256": "6931cf5f7724b69ed102fb444234b9d58ed9ff048c9a38be06b97ca4b8b7c081",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -9858,7 +9837,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 26,
+        "hidden_open_edges": 20,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9875,7 +9854,7 @@
             ],
             "color": "#8e598f",
             "count": 2,
-            "share": 0.07692308
+            "share": 0.1
           },
           {
             "center": [
@@ -9885,17 +9864,7 @@
             ],
             "color": "#a064a0",
             "count": 2,
-            "share": 0.07692308
-          },
-          {
-            "center": [
-              -0.163,
-              -0.28,
-              -0.104
-            ],
-            "color": "#4c485e",
-            "count": 1,
-            "share": 0.03846154
+            "share": 0.1
           },
           {
             "center": [
@@ -9905,13 +9874,23 @@
             ],
             "color": "#ab6bab",
             "count": 1,
-            "share": 0.03846154
+            "share": 0.05
+          },
+          {
+            "center": [
+              -0.008,
+              -0.071,
+              -0.068
+            ],
+            "color": "#bd77be",
+            "count": 1,
+            "share": 0.05
           }
         ]
       },
       "no_foundation": "krystaly samy sahají pod zem",
       "rays": 12288,
-      "sha256": "ea1c94eaa07860b17c4687748d11a639b7662476b5f4c3b95175aa4873756ec3",
+      "sha256": "ec6eeb9353905ae80f9bd1a73a0dc7799f3d11bb1526fe03895928a22d73c14f",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -9975,7 +9954,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 68,
+        "hidden_open_edges": 59,
         "open_edges": 0,
         "see_through": 0
       },
@@ -9992,7 +9971,7 @@
             ],
             "color": "#3f3b4f",
             "count": 3,
-            "share": 0.04411765
+            "share": 0.05084746
           },
           {
             "center": [
@@ -10002,7 +9981,7 @@
             ],
             "color": "#454056",
             "count": 3,
-            "share": 0.04411765
+            "share": 0.05084746
           },
           {
             "center": [
@@ -10012,7 +9991,7 @@
             ],
             "color": "#3e3a4d",
             "count": 3,
-            "share": 0.04411765
+            "share": 0.05084746
           },
           {
             "center": [
@@ -10022,13 +10001,13 @@
             ],
             "color": "#413d52",
             "count": 3,
-            "share": 0.04411765
+            "share": 0.05084746
           }
         ]
       },
       "no_foundation": "stojí jen na rovné podlaze podzemí",
       "rays": 12288,
-      "sha256": "48800b451314a78c61d723d3ce8582addacd70aaadba88f3480578f014377595",
+      "sha256": "6fce2cb91c32f769e06092c630f3cd1a78e5b18a408e96a89ed1d4d0401a1608",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -10092,7 +10071,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 104,
+        "hidden_open_edges": 100,
         "open_edges": 0,
         "see_through": 0
       },
@@ -10109,7 +10088,7 @@
             ],
             "color": "#454154",
             "count": 2,
-            "share": 0.01923077
+            "share": 0.02
           },
           {
             "center": [
@@ -10119,7 +10098,7 @@
             ],
             "color": "#56516a",
             "count": 2,
-            "share": 0.01923077
+            "share": 0.02
           },
           {
             "center": [
@@ -10129,7 +10108,7 @@
             ],
             "color": "#343140",
             "count": 2,
-            "share": 0.01923077
+            "share": 0.02
           },
           {
             "center": [
@@ -10139,13 +10118,13 @@
             ],
             "color": "#413d50",
             "count": 2,
-            "share": 0.01923077
+            "share": 0.02
           }
         ]
       },
       "no_foundation": "stojí jen na rovné podlaze podzemí",
       "rays": 12288,
-      "sha256": "7212e8e92c69c1573dab2ffe2cde7bebb7657c4cded74ed9b5c94df10ffa5277",
+      "sha256": "ba8fdcf1bb58dbe5993450a998fa09ac04aa4d253e63c5b35134953a6622b252",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -11144,7 +11123,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 64,
+        "hidden_open_edges": 256,
         "open_edges": 0,
         "see_through": 0
       },
@@ -11155,48 +11134,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.56,
-              -3.0,
-              0.5
+              -0.657,
+              0.366,
+              0.807
             ],
-            "color": "#433735",
-            "count": 2,
-            "share": 0.03125
+            "color": "#75605c",
+            "count": 5,
+            "share": 0.01953125
           },
           {
             "center": [
-              -0.56,
-              0.16,
-              0.892
+              0.463,
+              0.366,
+              0.807
             ],
-            "color": "#5a4a47",
-            "count": 2,
-            "share": 0.03125
+            "color": "#75605c",
+            "count": 5,
+            "share": 0.01953125
           },
           {
             "center": [
-              -0.56,
-              0.16,
-              1.283
+              -0.415,
+              0.37,
+              0.725
             ],
-            "color": "#665450",
-            "count": 2,
-            "share": 0.03125
+            "color": "#604f4c",
+            "count": 4,
+            "share": 0.015625
           },
           {
             "center": [
-              -0.56,
-              0.57,
-              0.545
+              -0.463,
+              0.366,
+              0.807
             ],
-            "color": "#474759",
-            "count": 2,
-            "share": 0.03125
+            "color": "#75605c",
+            "count": 4,
+            "share": 0.015625
           }
         ]
       },
       "rays": 12288,
-      "sha256": "bfa1cf071cfdf575e7debce51b9a469392af9807071a80e0490cdf5b7083bb95",
+      "sha256": "d25b70a4d0ce8892808a4ad41ce7131ce14333678c219bfd050d03b404a6bfeb",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -11237,7 +11216,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 4667,
+          "rays": 4654,
           "vertical": {
             "above": {
               "holes": 0,
@@ -12421,7 +12400,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 800,
+        "hidden_open_edges": 791,
         "open_edges": 1,
         "see_through": 0
       },
@@ -12438,7 +12417,7 @@
             ],
             "color": "#363e4f",
             "count": 5,
-            "share": 0.0062422
+            "share": 0.00631313
           },
           {
             "center": [
@@ -12448,7 +12427,7 @@
             ],
             "color": "#c1b8cf",
             "count": 4,
-            "share": 0.00499376
+            "share": 0.00505051
           },
           {
             "center": [
@@ -12458,7 +12437,7 @@
             ],
             "color": "#a8a0b4",
             "count": 3,
-            "share": 0.00374532
+            "share": 0.00378788
           },
           {
             "center": [
@@ -12468,7 +12447,7 @@
             ],
             "color": "#c1b8cf",
             "count": 3,
-            "share": 0.00374532
+            "share": 0.00378788
           }
         ],
         "open_edges": [
@@ -12480,13 +12459,13 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00124844
+            "share": 0.00126263
           }
         ]
       },
       "no_foundation": "kulisa za hranicí světa",
       "rays": 12288,
-      "sha256": "4fe939d0511eba1bc267b34d28bb0a6099ac818b23bdffe27fdde549ae7fca21",
+      "sha256": "aba2a41abf2720c5f4c446905b81294bfe8b7533b8d66763e24ed32f307268a0",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -12550,7 +12529,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 792,
+        "hidden_open_edges": 783,
         "open_edges": 1,
         "see_through": 0
       },
@@ -12567,7 +12546,7 @@
             ],
             "color": "#5f2e23",
             "count": 5,
-            "share": 0.00630517
+            "share": 0.00637755
           },
           {
             "center": [
@@ -12577,7 +12556,7 @@
             ],
             "color": "#c1b8cf",
             "count": 4,
-            "share": 0.00504414
+            "share": 0.00510204
           },
           {
             "center": [
@@ -12587,7 +12566,7 @@
             ],
             "color": "#a8a0b4",
             "count": 3,
-            "share": 0.0037831
+            "share": 0.00382653
           },
           {
             "center": [
@@ -12597,7 +12576,7 @@
             ],
             "color": "#c1b8cf",
             "count": 3,
-            "share": 0.0037831
+            "share": 0.00382653
           }
         ],
         "open_edges": [
@@ -12609,13 +12588,13 @@
             ],
             "color": "#622f24",
             "count": 1,
-            "share": 0.00126103
+            "share": 0.00127551
           }
         ]
       },
       "no_foundation": "kulisa za hranicí světa",
       "rays": 12288,
-      "sha256": "292427648008ddb5f966e4f2d08e5b1d5a33e717ed56e31f7cc1ce9d9be932cf",
+      "sha256": "fa5eb44fa729ca72e21bc7b8fbf52a0b440f1890cc2f1a46cd019bcb33e673c2",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -12679,7 +12658,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 485,
+        "hidden_open_edges": 462,
         "open_edges": 0,
         "see_through": 0
       },
@@ -12696,7 +12675,7 @@
             ],
             "color": "#4e3120",
             "count": 2,
-            "share": 0.00412371
+            "share": 0.004329
           },
           {
             "center": [
@@ -12706,33 +12685,33 @@
             ],
             "color": "#4e3120",
             "count": 2,
-            "share": 0.00412371
+            "share": 0.004329
           },
           {
             "center": [
-              -44.552,
-              0.0,
-              1.988
+              -40.763,
+              1.606,
+              -1.79
             ],
-            "color": "#405932",
+            "color": "#4b2f1f",
             "count": 1,
-            "share": 0.00206186
+            "share": 0.0021645
           },
           {
             "center": [
-              -42.153,
-              0.0,
-              -3.494
+              -40.763,
+              1.606,
+              -1.51
             ],
-            "color": "#405932",
+            "color": "#4e3120",
             "count": 1,
-            "share": 0.00206186
+            "share": 0.0021645
           }
         ]
       },
       "no_foundation": "kulisa za hranicí světa",
       "rays": 12288,
-      "sha256": "2a9731fb524f1219899c97d73f396f9a3d9b2519ae8c98d71745f91a7b412993",
+      "sha256": "448a34dbb42d71570cf38b8d84761bd64c208d57808e30b2a9dd64c699f36921",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -12796,7 +12775,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 489,
+        "hidden_open_edges": 460,
         "open_edges": 0,
         "see_through": 0
       },
@@ -12807,33 +12786,13 @@
         "hidden_open_edges": [
           {
             "center": [
-              -48.23,
-              0.0,
-              -2.162
-            ],
-            "color": "#38522f",
-            "count": 1,
-            "share": 0.00204499
-          },
-          {
-            "center": [
-              -45.727,
-              0.0,
-              -7.868
-            ],
-            "color": "#38522f",
-            "count": 1,
-            "share": 0.00204499
-          },
-          {
-            "center": [
               -45.692,
               1.189,
               -5.199
             ],
             "color": "#4b2f1f",
             "count": 1,
-            "share": 0.00204499
+            "share": 0.00217391
           },
           {
             "center": [
@@ -12843,13 +12802,33 @@
             ],
             "color": "#4e3120",
             "count": 1,
-            "share": 0.00204499
+            "share": 0.00217391
+          },
+          {
+            "center": [
+              -45.692,
+              3.189,
+              -5.199
+            ],
+            "color": "#4b2f1f",
+            "count": 1,
+            "share": 0.00217391
+          },
+          {
+            "center": [
+              -45.692,
+              3.189,
+              -4.919
+            ],
+            "color": "#4e3120",
+            "count": 1,
+            "share": 0.00217391
           }
         ]
       },
       "no_foundation": "kulisa za hranicí světa",
       "rays": 12288,
-      "sha256": "afc5d4f7f61b5a86f3318e4cff172cca624c44188bb26fac2343365133ddc336",
+      "sha256": "cdb848fce4958548881ba29d4395823149812cdf34aba6cc06c27b5df3f60a3e",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -12913,7 +12892,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 153,
+        "hidden_open_edges": 151,
         "open_edges": 0,
         "see_through": 0
       },
@@ -12930,43 +12909,43 @@
             ],
             "color": "#635e75",
             "count": 2,
-            "share": 0.0130719
+            "share": 0.01324503
           },
           {
             "center": [
-              -41.435,
-              0.0,
-              -2.594
-            ],
-            "color": "#504c5e",
-            "count": 1,
-            "share": 0.00653595
-          },
-          {
-            "center": [
-              -40.554,
-              0.0,
-              1.584
+              -38.024,
+              1.989,
+              2.564
             ],
             "color": "#565264",
             "count": 1,
-            "share": 0.00653595
+            "share": 0.00662252
           },
           {
             "center": [
-              -39.044,
-              0.0,
-              4.325
+              -35.617,
+              3.998,
+              1.405
             ],
-            "color": "#5b576b",
+            "color": "#645f75",
             "count": 1,
-            "share": 0.00653595
+            "share": 0.00662252
+          },
+          {
+            "center": [
+              -35.314,
+              -0.02,
+              3.049
+            ],
+            "color": "#484554",
+            "count": 1,
+            "share": 0.00662252
           }
         ]
       },
       "no_foundation": "kulisa za hranicí světa",
       "rays": 12288,
-      "sha256": "084adf4d234bd67c263bbb9619f39e23dfa9309755921ff32910b34f1384879c",
+      "sha256": "19861ce0cb061c09c8d64d260282346aa05417cb198dd2ee544b6ef15075fa22",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -13030,7 +13009,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 152,
+        "hidden_open_edges": 142,
         "open_edges": 0,
         "see_through": 0
       },
@@ -13041,49 +13020,49 @@
         "hidden_open_edges": [
           {
             "center": [
-              -32.688,
-              0.0,
-              -1.847
+              -30.123,
+              1.231,
+              1.69
             ],
-            "color": "#504c5e",
+            "color": "#5d596d",
             "count": 1,
-            "share": 0.00657895
+            "share": 0.00704225
           },
           {
             "center": [
-              -32.788,
-              0.0,
-              0.801
+              -29.754,
+              -0.012,
+              2.246
             ],
-            "color": "#545063",
+            "color": "#484554",
             "count": 1,
-            "share": 0.00657895
+            "share": 0.00704225
           },
           {
             "center": [
-              -31.589,
-              0.0,
-              4.552
+              -28.071,
+              1.231,
+              1.801
             ],
-            "color": "#5b576b",
+            "color": "#625d73",
             "count": 1,
-            "share": 0.00657895
+            "share": 0.00704225
           },
           {
             "center": [
-              -30.595,
-              0.0,
-              0.761
+              -27.077,
+              1.754,
+              6.36
             ],
-            "color": "#595568",
+            "color": "#514e5f",
             "count": 1,
-            "share": 0.00657895
+            "share": 0.00704225
           }
         ]
       },
       "no_foundation": "kulisa za hranicí světa",
       "rays": 12288,
-      "sha256": "d99989c268ef6f882046f89119a7f7ca6c3eab8e8d667a96fbf66fab4847ad36",
+      "sha256": "5b8a79e08086a404328792c692f45bc98c960634f9d842f04cad8161863e98b4",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -13147,7 +13126,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 149,
+        "hidden_open_edges": 155,
         "open_edges": 0,
         "see_through": 0
       },
@@ -13158,49 +13137,49 @@
         "hidden_open_edges": [
           {
             "center": [
-              -39.587,
-              0.0,
-              -3.331
-            ],
-            "color": "#534f61",
-            "count": 1,
-            "share": 0.00671141
-          },
-          {
-            "center": [
-              -38.697,
-              0.0,
-              -6.974
-            ],
-            "color": "#504c5e",
-            "count": 1,
-            "share": 0.00671141
-          },
-          {
-            "center": [
-              -37.939,
-              0.0,
-              0.384
-            ],
-            "color": "#5a5669",
-            "count": 1,
-            "share": 0.00671141
-          },
-          {
-            "center": [
-              -35.978,
-              0.0,
-              -0.956
+              -33.573,
+              1.731,
+              -1.351
             ],
             "color": "#5c586c",
             "count": 1,
-            "share": 0.00671141
+            "share": 0.00645161
+          },
+          {
+            "center": [
+              -32.732,
+              3.478,
+              -3.089
+            ],
+            "color": "#676278",
+            "count": 1,
+            "share": 0.00645161
+          },
+          {
+            "center": [
+              -31.34,
+              -0.016,
+              -2.132
+            ],
+            "color": "#484554",
+            "count": 1,
+            "share": 0.00645161
+          },
+          {
+            "center": [
+              -31.31,
+              2.049,
+              2.377
+            ],
+            "color": "#524e60",
+            "count": 1,
+            "share": 0.00645161
           }
         ]
       },
       "no_foundation": "kulisa za hranicí světa",
       "rays": 12288,
-      "sha256": "71195f3b4894d1ba690d954817ee11c35c60f865a266bb0b3dac2dc67a738cd0",
+      "sha256": "a5d0782e9c0ce8a62746ca57def15cbcf0b984a2c57bcc94273634db3970f958",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -13380,7 +13359,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 205,
+        "hidden_open_edges": 153,
         "open_edges": 0,
         "see_through": 0
       },
@@ -13397,7 +13376,7 @@
             ],
             "color": "#cab771",
             "count": 7,
-            "share": 0.03414634
+            "share": 0.04575163
           },
           {
             "center": [
@@ -13407,7 +13386,7 @@
             ],
             "color": "#3e6429",
             "count": 6,
-            "share": 0.02926829
+            "share": 0.03921569
           },
           {
             "center": [
@@ -13417,7 +13396,7 @@
             ],
             "color": "#47722f",
             "count": 6,
-            "share": 0.02926829
+            "share": 0.03921569
           },
           {
             "center": [
@@ -13427,13 +13406,13 @@
             ],
             "color": "#477a31",
             "count": 6,
-            "share": 0.02926829
+            "share": 0.03921569
           }
         ]
       },
       "no_foundation": "sleduje sklon a sám sahá pod zem",
       "rays": 12288,
-      "sha256": "2951a6506658f0934dd19c8f54416402fa1d71de18fa7d2a1575a063b807756a",
+      "sha256": "e488a53458d9e1b04dbc10375a6a185cf4d931fe8a69b033ed1813afb4e3f859",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -13506,7 +13485,7 @@
       "hole_ratio": 0.0,
       "locations": {},
       "rays": 12288,
-      "sha256": "a80df362368ae68dcb304b7e45e7123fef62b349f05dae2a16e5e2d119ca2b77",
+      "sha256": "21cf252e07ba0798864c6c245cd2dc67c28dd0beaa0a62dce83e3056025abb16",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -13540,7 +13519,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 824,
+          "rays": 1328,
           "worst_direction": null
         },
         "sphere": {
@@ -13686,7 +13665,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 202,
+        "hidden_open_edges": 242,
         "open_edges": 0,
         "see_through": 0
       },
@@ -13703,7 +13682,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01652893
           },
           {
             "center": [
@@ -13713,7 +13692,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01652893
           },
           {
             "center": [
@@ -13723,7 +13702,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01652893
           },
           {
             "center": [
@@ -13733,12 +13712,12 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01652893
           }
         ]
       },
       "rays": 12288,
-      "sha256": "f180aba409e4900e9767f297d4a9a4c8a17c86b34b1b4b422c395e1200fd158f",
+      "sha256": "e3be2b0aec394bcf99ae2f8157a110bd04bc6bc0ba51b13113ebf583e5e2e7aa",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -13779,7 +13758,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5219,
+          "rays": 5331,
           "vertical": {
             "above": {
               "holes": 0,
@@ -13802,7 +13781,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 202,
+        "hidden_open_edges": 225,
         "open_edges": 0,
         "see_through": 0
       },
@@ -13819,7 +13798,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01777778
           },
           {
             "center": [
@@ -13829,7 +13808,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01777778
           },
           {
             "center": [
@@ -13839,7 +13818,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01777778
           },
           {
             "center": [
@@ -13849,12 +13828,12 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01777778
           }
         ]
       },
       "rays": 12288,
-      "sha256": "3ae510634cb9c4496e2e91b422aefe1c4af69c561c6969c65f35c5ddd1d8bcfd",
+      "sha256": "75409c2dc473349ae8f266000f586be07d0d12676cc3615a13b7c60625164000",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -13895,7 +13874,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5219,
+          "rays": 5089,
           "vertical": {
             "above": {
               "holes": 0,
@@ -13918,7 +13897,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 202,
+        "hidden_open_edges": 206,
         "open_edges": 0,
         "see_through": 0
       },
@@ -13935,7 +13914,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01941748
           },
           {
             "center": [
@@ -13945,7 +13924,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01941748
           },
           {
             "center": [
@@ -13955,7 +13934,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01941748
           },
           {
             "center": [
@@ -13965,12 +13944,12 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.01941748
           }
         ]
       },
       "rays": 12288,
-      "sha256": "3feb8af07e55c2b8e4b82953ff0688e87d888ff547395f0efd0b261314624b50",
+      "sha256": "1f475220da7ddc3f9437f97539435f7ad2a788731535da0f6b4be5f9f10514fc",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -14011,7 +13990,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5219,
+          "rays": 5563,
           "vertical": {
             "above": {
               "holes": 0,
@@ -14034,7 +14013,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 202,
+        "hidden_open_edges": 230,
         "open_edges": 0,
         "see_through": 0
       },
@@ -14051,7 +14030,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.0173913
           },
           {
             "center": [
@@ -14061,7 +14040,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.0173913
           },
           {
             "center": [
@@ -14071,7 +14050,7 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.0173913
           },
           {
             "center": [
@@ -14081,12 +14060,12 @@
             ],
             "color": "#bfe3f2",
             "count": 4,
-            "share": 0.01980198
+            "share": 0.0173913
           }
         ]
       },
       "rays": 12288,
-      "sha256": "ca7a0b8fd9703ecb31891727304146f59a7a10e9e07403f31986708a2d372fb3",
+      "sha256": "d898151efe46c14fbe7ccc6b11095ea17523173a389d4b703ce6f9c209b89ce3",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -14098,7 +14077,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 800,
+          "rays": 825,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -14127,7 +14106,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5219,
+          "rays": 5696,
           "vertical": {
             "above": {
               "holes": 0,
@@ -14535,7 +14514,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 958,
+        "hidden_open_edges": 1444,
         "open_edges": 2,
         "see_through": 0
       },
@@ -14548,11 +14527,11 @@
             "center": [
               -1.293,
               1.98,
-              -0.835
+              0.835
             ],
             "color": "#afa9c2",
             "count": 7,
-            "share": 0.00729167
+            "share": 0.00484094
           },
           {
             "center": [
@@ -14562,7 +14541,7 @@
             ],
             "color": "#bdb8cc",
             "count": 6,
-            "share": 0.00625
+            "share": 0.00414938
           },
           {
             "center": [
@@ -14572,7 +14551,7 @@
             ],
             "color": "#bdb8cc",
             "count": 6,
-            "share": 0.00625
+            "share": 0.00414938
           },
           {
             "center": [
@@ -14582,34 +14561,34 @@
             ],
             "color": "#bdb8cc",
             "count": 6,
-            "share": 0.00625
+            "share": 0.00414938
           }
         ],
         "open_edges": [
           {
             "center": [
-              -1.46,
-              1.984,
+              -1.105,
+              3.244,
               -0.882
             ],
-            "color": "#8c889c",
+            "color": "#a5a0b7",
             "count": 1,
-            "share": 0.00104167
+            "share": 0.00069156
           },
           {
             "center": [
-              -1.218,
-              3.664,
-              0.882
+              1.179,
+              3.248,
+              0.884
             ],
-            "color": "#8c889c",
+            "color": "#afa9c2",
             "count": 1,
-            "share": 0.00104167
+            "share": 0.00069156
           }
         ]
       },
       "rays": 14616,
-      "sha256": "915e248b36a5bd531c59d64e64e721c6233b67baeac2700c9fedd7f2341c4b7b",
+      "sha256": "8cd58e621e9e1b5cb1c4cae24bdb112cb9563be9b794bd5af5d6588bddf87cb2",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -14621,7 +14600,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 1775,
+          "rays": 1900,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -14643,18 +14622,18 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 932,
+          "rays": 992,
           "worst_direction": null
         },
         "sphere": {
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 13569,
+          "rays": 15195,
           "vertical": {
             "above": {
               "holes": 0,
-              "rays": 81
+              "rays": 90
             },
             "below": {
               "holes": 0,
@@ -16858,7 +16837,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 12,
+        "hidden_open_edges": 115,
         "open_edges": 0,
         "see_through": 0
       },
@@ -16869,49 +16848,49 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.12,
-              0.522,
-              0.065
+              -0.177,
+              0.68,
+              -0.154
             ],
-            "color": "#87583a",
+            "color": "#8d723f",
+            "count": 3,
+            "share": 0.02608696
+          },
+          {
+            "center": [
+              -0.144,
+              0.66,
+              -0.153
+            ],
+            "color": "#bd9854",
+            "count": 3,
+            "share": 0.02608696
+          },
+          {
+            "center": [
+              -0.35,
+              0.27,
+              0.369
+            ],
+            "color": "#997b44",
             "count": 2,
-            "share": 0.16666667
+            "share": 0.0173913
           },
           {
             "center": [
-              -0.428,
-              -0.043,
-              -0.096
+              -0.425,
+              0.496,
+              0.128
             ],
-            "color": "#8e7240",
-            "count": 1,
-            "share": 0.08333333
-          },
-          {
-            "center": [
-              -0.192,
-              -0.043,
-              -0.377
-            ],
-            "color": "#917541",
-            "count": 1,
-            "share": 0.08333333
-          },
-          {
-            "center": [
-              -0.338,
-              -0.043,
-              0.267
-            ],
-            "color": "#977943",
-            "count": 1,
-            "share": 0.08333333
+            "color": "#c9a25a",
+            "count": 2,
+            "share": 0.0173913
           }
         ]
       },
       "no_foundation": "leží na zemi",
       "rays": 12288,
-      "sha256": "3878eab313b6e920a2fa6def960ed9135e93e36bcd6fede31470de98c4d753bb",
+      "sha256": "b0cd74c2e26015f57e1d4488911ac62a1c2f102c96a1618a5f2dce5e72e258d4",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -16952,7 +16931,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 4987,
+          "rays": 4921,
           "vertical": {
             "above": {
               "holes": 0,
@@ -24175,8 +24154,8 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 763,
-        "open_edges": 34,
+        "hidden_open_edges": 750,
+        "open_edges": 33,
         "see_through": 0
       },
       "foundation_ratio": 0.0,
@@ -24186,13 +24165,23 @@
         "hidden_open_edges": [
           {
             "center": [
+              0.203,
+              3.27,
+              1.135
+            ],
+            "color": "#4e3324",
+            "count": 14,
+            "share": 0.01787995
+          },
+          {
+            "center": [
               -0.361,
               1.85,
               -1.285
             ],
             "color": "#4e3324",
             "count": 10,
-            "share": 0.01254705
+            "share": 0.01277139
           },
           {
             "center": [
@@ -24202,39 +24191,29 @@
             ],
             "color": "#4e3324",
             "count": 9,
-            "share": 0.01129235
-          },
-          {
-            "center": [
-              0.305,
-              2.725,
-              1.042
-            ],
-            "color": "#5f9a3a",
-            "count": 8,
-            "share": 0.01003764
+            "share": 0.01149425
           },
           {
             "center": [
               0.203,
-              3.045,
-              0.935
+              2.97,
+              1.135
             ],
             "color": "#4e3324",
             "count": 8,
-            "share": 0.01003764
+            "share": 0.01021711
           }
         ],
         "open_edges": [
           {
             "center": [
-              -1.17,
-              3.058,
-              0.894
+              0.42,
+              3.546,
+              1.17
             ],
-            "color": "#937949",
+            "color": "#826b41",
             "count": 2,
-            "share": 0.00250941
+            "share": 0.00255428
           },
           {
             "center": [
@@ -24244,17 +24223,7 @@
             ],
             "color": "#937949",
             "count": 2,
-            "share": 0.00250941
-          },
-          {
-            "center": [
-              1.61,
-              3.058,
-              0.894
-            ],
-            "color": "#937949",
-            "count": 2,
-            "share": 0.00250941
+            "share": 0.00255428
           },
           {
             "center": [
@@ -24264,7 +24233,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24274,7 +24243,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24284,7 +24253,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24294,7 +24263,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24304,7 +24273,17 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
+          },
+          {
+            "center": [
+              -1.17,
+              3.476,
+              0.596
+            ],
+            "color": "#937949",
+            "count": 1,
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24314,7 +24293,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24324,7 +24303,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24334,7 +24313,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24344,17 +24323,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
-          },
-          {
-            "center": [
-              0.03,
-              3.31,
-              0.97
-            ],
-            "color": "#826b41",
-            "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24364,7 +24333,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24374,7 +24343,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24384,7 +24353,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24394,7 +24363,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24404,7 +24373,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24414,7 +24383,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24424,7 +24393,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24434,7 +24403,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24444,7 +24413,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24454,7 +24423,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24464,7 +24433,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24474,7 +24443,17 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
+          },
+          {
+            "center": [
+              1.61,
+              3.476,
+              0.596
+            ],
+            "color": "#937949",
+            "count": 1,
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24484,7 +24463,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24494,7 +24473,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24504,7 +24483,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24514,7 +24493,7 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24524,7 +24503,7 @@
             ],
             "color": "#937949",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           },
           {
             "center": [
@@ -24534,12 +24513,12 @@
             ],
             "color": "#826b41",
             "count": 1,
-            "share": 0.00125471
+            "share": 0.00127714
           }
         ]
       },
       "rays": 12288,
-      "sha256": "0a97ba6ae79d59bedbfc7ad4a059e47b750e1d41e2f696c48b497d14dcc8d1bf",
+      "sha256": "4f7b30487d700f4128a46c1e43dca20e08d90fa50ddf2eedbfc2e06cc03ec79f",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -24551,7 +24530,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 1550,
+          "rays": 1575,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -30516,8 +30495,8 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.298,
-              0.218,
+              -0.299,
+              0.188,
               -0.011
             ],
             "color": "#69462e",
@@ -30526,8 +30505,8 @@
           },
           {
             "center": [
-              -0.324,
-              0.218,
+              -0.325,
+              0.188,
               0.043
             ],
             "color": "#583b26",
@@ -30536,8 +30515,8 @@
           },
           {
             "center": [
-              -0.282,
-              0.182,
+              -0.281,
+              0.152,
               0.063
             ],
             "color": "#5b3d28",
@@ -30546,8 +30525,8 @@
           },
           {
             "center": [
-              -0.256,
-              0.182,
+              -0.255,
+              0.152,
               0.009
             ],
             "color": "#6c492f",
@@ -30558,7 +30537,7 @@
       },
       "no_foundation": "leží na zemi",
       "rays": 12288,
-      "sha256": "a942960758231f10787f98be56d6ff436c78ebd65ed2ca78dc599be6aa206a6d",
+      "sha256": "3a3a5d19af154a04c7fd5b59d55b693fc8cd6d16dbd7e6ac77a9f3d7342a0d83",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -30599,7 +30578,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 4662,
+          "rays": 4608,
           "vertical": {
             "above": {
               "holes": 0,
@@ -30738,7 +30717,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 214,
+        "hidden_open_edges": 210,
         "open_edges": 0,
         "see_through": 0
       },
@@ -30755,7 +30734,7 @@
             ],
             "color": "#8a5a3b",
             "count": 8,
-            "share": 0.03738318
+            "share": 0.03809524
           },
           {
             "center": [
@@ -30765,32 +30744,32 @@
             ],
             "color": "#8a5a3b",
             "count": 5,
-            "share": 0.02336449
+            "share": 0.02380952
           },
           {
             "center": [
-              -0.5,
-              0.89,
-              0.357
+              -0.38,
+              0.94,
+              0.15
             ],
-            "color": "#4d3020",
-            "count": 4,
-            "share": 0.01869159
+            "color": "#b5323b",
+            "count": 5,
+            "share": 0.02380952
           },
           {
             "center": [
-              -0.214,
-              0.89,
-              0.37
+              -0.62,
+              0.94,
+              0.249
             ],
-            "color": "#5e3b27",
+            "color": "#a42d35",
             "count": 4,
-            "share": 0.01869159
+            "share": 0.01904762
           }
         ]
       },
       "rays": 12288,
-      "sha256": "0938f6358757fb4aa4bdc76ec04bd2a31ef5a88d32260dee30d7be8c85bcda79",
+      "sha256": "8b44e3abf7085ca135bf3d79fa1a4833ca8533d5d5a4d4065c7c7a6466820be6",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -30802,7 +30781,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 350,
+          "rays": 300,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -30854,7 +30833,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 214,
+        "hidden_open_edges": 80,
         "open_edges": 0,
         "see_through": 0
       },
@@ -30865,48 +30844,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              0.29,
-              0.915,
-              0.38
+              -0.62,
+              -8.0,
+              -0.212
             ],
-            "color": "#8a5a3b",
-            "count": 8,
-            "share": 0.03738318
-          },
-          {
-            "center": [
-              -0.5,
-              0.94,
-              0.38
-            ],
-            "color": "#8a5a3b",
-            "count": 5,
-            "share": 0.02336449
-          },
-          {
-            "center": [
-              -0.5,
-              0.89,
-              0.357
-            ],
-            "color": "#4d3020",
+            "color": "#3b271b",
             "count": 4,
-            "share": 0.01869159
+            "share": 0.05
           },
           {
             "center": [
-              -0.214,
-              0.89,
-              0.37
+              -0.655,
+              -8.0,
+              -0.24
             ],
-            "color": "#5e3b27",
+            "color": "#452d20",
             "count": 4,
-            "share": 0.01869159
+            "share": 0.05
+          },
+          {
+            "center": [
+              0.76,
+              -8.0,
+              -0.32
+            ],
+            "color": "#3b271b",
+            "count": 4,
+            "share": 0.05
+          },
+          {
+            "center": [
+              0.72,
+              -8.0,
+              -0.36
+            ],
+            "color": "#452d20",
+            "count": 4,
+            "share": 0.05
           }
         ]
       },
       "rays": 12288,
-      "sha256": "8e26414758e7c57d53f193a18f96d0d5f6186f447044a826f32d1ff9f0b1b8d6",
+      "sha256": "fc6ef1cf0a2048bf95f2e49821b8a189467cb5a98f8da4e8994d22b134481cbd",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -30918,7 +30897,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 350,
+          "rays": 750,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -30940,14 +30919,14 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 736,
+          "rays": 780,
           "worst_direction": null
         },
         "sphere": {
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5498,
+          "rays": 5493,
           "vertical": {
             "above": {
               "holes": 0,
@@ -30970,7 +30949,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 214,
+        "hidden_open_edges": 202,
         "open_edges": 0,
         "see_through": 0
       },
@@ -30981,48 +30960,48 @@
         "hidden_open_edges": [
           {
             "center": [
-              0.29,
+              0.16,
               0.915,
-              0.38
+              0.36
             ],
             "color": "#8a5a3b",
-            "count": 8,
-            "share": 0.03738318
+            "count": 4,
+            "share": 0.01980198
           },
           {
             "center": [
-              -0.5,
+              0.246,
               0.94,
-              0.38
+              0.09
             ],
-            "color": "#8a5a3b",
-            "count": 5,
-            "share": 0.02336449
+            "color": "#996934",
+            "count": 4,
+            "share": 0.01980198
           },
           {
             "center": [
-              -0.5,
-              0.89,
-              0.357
+              0.404,
+              0.94,
+              0.091
             ],
-            "color": "#4d3020",
+            "color": "#a16f37",
             "count": 4,
-            "share": 0.01869159
+            "share": 0.01980198
           },
           {
             "center": [
-              -0.214,
-              0.89,
-              0.37
+              0.263,
+              0.94,
+              0.141
             ],
-            "color": "#5e3b27",
+            "color": "#a47138",
             "count": 4,
-            "share": 0.01869159
+            "share": 0.01980198
           }
         ]
       },
       "rays": 12288,
-      "sha256": "89f4bda55fd1fc8cebefed9948baf208c023b76aff7d6c14e1a96258b181142f",
+      "sha256": "600152f86eebed811821c5b7e8a2a2b17713ef0a9f10af4e8f370792fc4aa38d",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -31034,7 +31013,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 350,
+          "rays": 425,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -31056,14 +31035,14 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 736,
+          "rays": 752,
           "worst_direction": null
         },
         "sphere": {
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5498,
+          "rays": 5469,
           "vertical": {
             "above": {
               "holes": 0,
@@ -31551,7 +31530,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 62,
+        "hidden_open_edges": 57,
         "open_edges": 0,
         "see_through": 0
       },
@@ -31562,13 +31541,13 @@
         "hidden_open_edges": [
           {
             "center": [
-              -0.077,
-              1.27,
-              -0.104
+              -0.128,
+              1.43,
+              0.161
             ],
-            "color": "#e1ac39",
+            "color": "#d3a235",
             "count": 3,
-            "share": 0.0483871
+            "share": 0.05263158
           },
           {
             "center": [
@@ -31578,32 +31557,32 @@
             ],
             "color": "#88593a",
             "count": 2,
-            "share": 0.03225806
+            "share": 0.03508772
           },
           {
             "center": [
-              -0.136,
-              1.335,
-              -0.184
+              -0.18,
+              1.43,
+              0.177
             ],
-            "color": "#c79932",
+            "color": "#bc902f",
             "count": 2,
-            "share": 0.03225806
+            "share": 0.03508772
           },
           {
             "center": [
-              -0.002,
-              1.235,
-              0.226
+              -0.226,
+              1.51,
+              -0.091
             ],
-            "color": "#d3a235",
+            "color": "#dfaa38",
             "count": 2,
-            "share": 0.03225806
+            "share": 0.03508772
           }
         ]
       },
       "rays": 12288,
-      "sha256": "b33ce20e7becbae03dde86b82795bf976ef259df0e31dc1dcd688920c39da5ad",
+      "sha256": "b3f0a3fcd8c7e1f370af04b79168a072a5f1659abf3348cd4f0fba3521b0458f",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -31615,7 +31594,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 400,
+          "rays": 150,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -31644,7 +31623,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 5575,
+          "rays": 5867,
           "vertical": {
             "above": {
               "holes": 0,
@@ -32133,60 +32112,17 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 6,
+        "hidden_open_edges": 0,
         "open_edges": 0,
         "see_through": 0
       },
       "foundation_ratio": 0.0,
       "grounded": true,
       "hole_ratio": 0.0,
-      "locations": {
-        "hidden_open_edges": [
-          {
-            "center": [
-              -0.257,
-              -0.18,
-              -0.12
-            ],
-            "color": "#6b676e",
-            "count": 1,
-            "share": 0.16666667
-          },
-          {
-            "center": [
-              -0.053,
-              -0.18,
-              -0.305
-            ],
-            "color": "#7e7981",
-            "count": 1,
-            "share": 0.16666667
-          },
-          {
-            "center": [
-              -0.239,
-              -0.18,
-              0.186
-            ],
-            "color": "#747078",
-            "count": 1,
-            "share": 0.16666667
-          },
-          {
-            "center": [
-              -0.023,
-              -0.18,
-              0.31
-            ],
-            "color": "#7e7981",
-            "count": 1,
-            "share": 0.16666667
-          }
-        ]
-      },
+      "locations": {},
       "no_foundation": "kámen je zapuštěný a sklon mu dorovná hra (settle_round)",
       "rays": 12288,
-      "sha256": "862e26fdd85da815310b3024ac7b4830a836b21482a97a0f9bc1c4267ad6ec79",
+      "sha256": "87de8ad53fe0058cfb5ae0ca9db4551b0a34bc37c07ae3c35a4602842ada374c",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -32250,60 +32186,17 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 13,
+        "hidden_open_edges": 0,
         "open_edges": 0,
         "see_through": 0
       },
       "foundation_ratio": 0.0,
       "grounded": true,
       "hole_ratio": 0.0,
-      "locations": {
-        "hidden_open_edges": [
-          {
-            "center": [
-              -0.527,
-              -0.18,
-              -0.308
-            ],
-            "color": "#6b676e",
-            "count": 1,
-            "share": 0.07692308
-          },
-          {
-            "center": [
-              -0.531,
-              -0.18,
-              0.355
-            ],
-            "color": "#747078",
-            "count": 1,
-            "share": 0.07692308
-          },
-          {
-            "center": [
-              -0.094,
-              -0.18,
-              -0.659
-            ],
-            "color": "#7e7981",
-            "count": 1,
-            "share": 0.07692308
-          },
-          {
-            "center": [
-              -0.094,
-              -0.18,
-              0.649
-            ],
-            "color": "#7e7981",
-            "count": 1,
-            "share": 0.07692308
-          }
-        ]
-      },
+      "locations": {},
       "no_foundation": "kámen je zapuštěný a sklon mu dorovná hra (settle_round)",
       "rays": 12288,
-      "sha256": "0d6d35894f53edcd2f8c4b6f987a4b6e9ce18adfcf19a5dad1dbcf3a67b247a2",
+      "sha256": "314420ab20fda942749a87e86411e08074e407b0e2f0bf1d645c5892c10e7478",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -32344,7 +32237,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 4771,
+          "rays": 4739,
           "vertical": {
             "above": {
               "holes": 0,
@@ -33721,7 +33614,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 57,
+        "hidden_open_edges": 55,
         "open_edges": 0,
         "see_through": 0
       },
@@ -33738,7 +33631,17 @@
             ],
             "color": "#6fd0f0",
             "count": 6,
-            "share": 0.10526316
+            "share": 0.10909091
+          },
+          {
+            "center": [
+              0.198,
+              -3.0,
+              -0.195
+            ],
+            "color": "#6a647e",
+            "count": 3,
+            "share": 0.05454545
           },
           {
             "center": [
@@ -33748,32 +33651,22 @@
             ],
             "color": "#49889d",
             "count": 3,
-            "share": 0.05263158
+            "share": 0.05454545
           },
           {
             "center": [
-              -0.263,
+              -0.169,
               -3.0,
-              0.011
+              -0.001
             ],
             "color": "#6a647e",
             "count": 2,
-            "share": 0.03508772
-          },
-          {
-            "center": [
-              -0.175,
-              0.083,
-              0.137
-            ],
-            "color": "#6a647e",
-            "count": 2,
-            "share": 0.03508772
+            "share": 0.03636364
           }
         ]
       },
       "rays": 12288,
-      "sha256": "216b3c5750e6275969ef75a55a8483bee2c85be9c4d0ff04f34b6b72ebb9a3c9",
+      "sha256": "ce6a2f5bd6a22ec216e7385d5426b2e96ffea3049be96db13642c0121cdb09cd",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -33807,7 +33700,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 690,
+          "rays": 692,
           "worst_direction": null
         },
         "sphere": {
@@ -33868,28 +33761,28 @@
           },
           {
             "center": [
-              -0.274,
-              0.083,
-              0.126
+              0.2,
+              -3.0,
+              -0.19
             ],
-            "color": "#5f5971",
-            "count": 2,
-            "share": 0.03571429
+            "color": "#6a647e",
+            "count": 3,
+            "share": 0.05357143
           },
           {
             "center": [
-              -0.082,
-              0.58,
-              0.185
+              -0.173,
+              -3.0,
+              0.001
             ],
-            "color": "#8b4bab",
+            "color": "#6a647e",
             "count": 2,
             "share": 0.03571429
           }
         ]
       },
       "rays": 12288,
-      "sha256": "b0b6bbeec5ba29e0bf96c0893d6ac91c82755c1546de902df8d3db76988132b7",
+      "sha256": "6a5f3dd8958b2d1f026a62be21d4f7a1e6b569ae8e887cc1a32608775ba73014",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -33923,7 +33816,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 680,
+          "rays": 690,
           "worst_direction": null
         },
         "sphere": {
@@ -33953,7 +33846,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 56,
+        "hidden_open_edges": 55,
         "open_edges": 0,
         "see_through": 0
       },
@@ -33964,23 +33857,13 @@
         "hidden_open_edges": [
           {
             "center": [
-              0.262,
-              -3.0,
-              -0.03
-            ],
-            "color": "#5c566d",
-            "count": 3,
-            "share": 0.05357143
-          },
-          {
-            "center": [
               0.004,
               0.856,
               0.191
             ],
             "color": "#9bd45c",
             "count": 3,
-            "share": 0.05357143
+            "share": 0.05454545
           },
           {
             "center": [
@@ -33990,22 +33873,32 @@
             ],
             "color": "#9bd45c",
             "count": 3,
-            "share": 0.05357143
+            "share": 0.05454545
           },
           {
             "center": [
-              -0.264,
+              -0.175,
               -3.0,
-              0.013
+              0.003
             ],
             "color": "#6a647e",
             "count": 2,
-            "share": 0.03571429
+            "share": 0.03636364
+          },
+          {
+            "center": [
+              -0.175,
+              0.115,
+              0.136
+            ],
+            "color": "#6a647e",
+            "count": 2,
+            "share": 0.03636364
           }
         ]
       },
       "rays": 12288,
-      "sha256": "cab09831aaf8b1e03043229be73b9243c1883d70b41e951a6e5b74affa306f74",
+      "sha256": "d9597551777471c935d5a93aa59087d0b096ec9e386edc9119bbd2d35d231700",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -34039,7 +33932,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 690,
+          "rays": 692,
           "worst_direction": null
         },
         "sphere": {
@@ -34069,7 +33962,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 67,
+        "hidden_open_edges": 63,
         "open_edges": 0,
         "see_through": 0
       },
@@ -34086,7 +33979,7 @@
             ],
             "color": "#716d83",
             "count": 3,
-            "share": 0.04477612
+            "share": 0.04761905
           },
           {
             "center": [
@@ -34096,7 +33989,7 @@
             ],
             "color": "#9f99b4",
             "count": 3,
-            "share": 0.04477612
+            "share": 0.04761905
           },
           {
             "center": [
@@ -34106,7 +33999,7 @@
             ],
             "color": "#807b92",
             "count": 2,
-            "share": 0.02985075
+            "share": 0.03174603
           },
           {
             "center": [
@@ -34116,13 +34009,13 @@
             ],
             "color": "#9f99b4",
             "count": 2,
-            "share": 0.02985075
+            "share": 0.03174603
           }
         ]
       },
       "no_foundation": "stojí jen na rovné podlaze podzemí",
       "rays": 12288,
-      "sha256": "6a83d399290e908cad55249a8e0e14bea9b3dea731460ca26e699afca2787b17",
+      "sha256": "4962ca56055dcb35e5deb9aca78743beb6b5fcf9f4863d127b4ab9340aad90ea",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -36049,7 +35942,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 588,
+        "hidden_open_edges": 913,
         "open_edges": 0,
         "see_through": 0
       },
@@ -36060,13 +35953,23 @@
         "hidden_open_edges": [
           {
             "center": [
+              -1.254,
+              7.98,
+              -0.735
+            ],
+            "color": "#6c4632",
+            "count": 5,
+            "share": 0.00547645
+          },
+          {
+            "center": [
               -0.894,
               3.32,
               0.964
             ],
             "color": "#bdb8cc",
             "count": 5,
-            "share": 0.0085034
+            "share": 0.00547645
           },
           {
             "center": [
@@ -36076,7 +35979,7 @@
             ],
             "color": "#bdb8cc",
             "count": 5,
-            "share": 0.0085034
+            "share": 0.00547645
           },
           {
             "center": [
@@ -36086,22 +35989,12 @@
             ],
             "color": "#bdb8cc",
             "count": 5,
-            "share": 0.0085034
-          },
-          {
-            "center": [
-              0.894,
-              3.32,
-              -0.964
-            ],
-            "color": "#bdb8cc",
-            "count": 5,
-            "share": 0.0085034
+            "share": 0.00547645
           }
         ]
       },
       "rays": 12288,
-      "sha256": "2d9cf254d2dbb5c91411dda144d17002ac799c5cb12100a6545afbf1990a872d",
+      "sha256": "ecf92f832f477f76b2e272e8ee8b2ba45868ec54f6a3edea27ba7d5d64cdac01",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -36113,7 +36006,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 1575,
+          "rays": 1525,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -36135,14 +36028,14 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 904,
+          "rays": 984,
           "worst_direction": null
         },
         "sphere": {
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 16329,
+          "rays": 17516,
           "vertical": {
             "above": {
               "holes": 0,
@@ -37273,8 +37166,8 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 4723,
-        "open_edges": 50,
+        "hidden_open_edges": 5077,
+        "open_edges": 33,
         "see_through": 0
       },
       "foundation_ratio": 0.0,
@@ -37290,7 +37183,7 @@
             ],
             "color": "#aeb0b8",
             "count": 8,
-            "share": 0.00167609
+            "share": 0.00156556
           },
           {
             "center": [
@@ -37300,7 +37193,7 @@
             ],
             "color": "#aeb0b8",
             "count": 8,
-            "share": 0.00167609
+            "share": 0.00156556
           },
           {
             "center": [
@@ -37310,7 +37203,7 @@
             ],
             "color": "#aeb0b8",
             "count": 8,
-            "share": 0.00167609
+            "share": 0.00156556
           },
           {
             "center": [
@@ -37320,20 +37213,10 @@
             ],
             "color": "#aeb0b8",
             "count": 8,
-            "share": 0.00167609
+            "share": 0.00156556
           }
         ],
         "open_edges": [
-          {
-            "center": [
-              -3.54,
-              9.122,
-              0.78
-            ],
-            "color": "#313848",
-            "count": 2,
-            "share": 0.00041902
-          },
           {
             "center": [
               3.54,
@@ -37342,17 +37225,7 @@
             ],
             "color": "#313848",
             "count": 2,
-            "share": 0.00041902
-          },
-          {
-            "center": [
-              3.54,
-              9.122,
-              0.78
-            ],
-            "color": "#313848",
-            "count": 2,
-            "share": 0.00041902
+            "share": 0.00039139
           },
           {
             "center": [
@@ -37362,7 +37235,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37372,17 +37245,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              -3.54,
-              7.261,
-              2.32
-            ],
-            "color": "#5a3d28",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37392,27 +37255,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              -3.54,
-              7.843,
-              1.887
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              -3.54,
-              7.523,
-              2.163
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37422,27 +37265,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              -3.54,
-              8.482,
-              1.333
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              -3.54,
-              8.163,
-              1.61
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37452,7 +37275,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37462,17 +37285,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              -3.54,
-              8.802,
-              1.057
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37482,7 +37295,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37492,17 +37305,17 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
               -3.54,
-              9.761,
+              9.735,
               0.227
             ],
-            "color": "#313848",
+            "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37512,17 +37325,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              -3.42,
-              7.123,
-              2.44
-            ],
-            "color": "#5a3d28",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37532,7 +37335,7 @@
             ],
             "color": "#2b313f",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37542,7 +37345,7 @@
             ],
             "color": "#2b313f",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37552,17 +37355,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.42,
-              7.123,
-              2.44
-            ],
-            "color": "#5a3d28",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37572,7 +37365,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37582,17 +37375,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.54,
-              7.261,
-              2.32
-            ],
-            "color": "#5a3d28",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37602,7 +37385,7 @@
             ],
             "color": "#313848",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37612,7 +37395,7 @@
             ],
             "color": "#313848",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37622,27 +37405,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.54,
-              7.843,
-              1.887
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.54,
-              7.523,
-              2.163
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37652,17 +37415,7 @@
             ],
             "color": "#313848",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.54,
-              8.137,
-              -1.71
-            ],
-            "color": "#373f51",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37672,7 +37425,7 @@
             ],
             "color": "#313848",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37682,27 +37435,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.54,
-              8.482,
-              1.333
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.54,
-              8.163,
-              1.61
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37712,7 +37445,7 @@
             ],
             "color": "#313848",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37722,7 +37455,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37732,17 +37465,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
-          },
-          {
-            "center": [
-              3.54,
-              8.802,
-              1.057
-            ],
-            "color": "#313848",
-            "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37752,7 +37475,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37762,7 +37485,17 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
+          },
+          {
+            "center": [
+              3.54,
+              9.441,
+              0.503
+            ],
+            "color": "#313848",
+            "count": 1,
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37772,7 +37505,7 @@
             ],
             "color": "#313848",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37782,7 +37515,7 @@
             ],
             "color": "#373f51",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
           },
           {
             "center": [
@@ -37792,12 +37525,22 @@
             ],
             "color": "#313848",
             "count": 1,
-            "share": 0.00020951
+            "share": 0.00019569
+          },
+          {
+            "center": [
+              3.54,
+              9.735,
+              0.227
+            ],
+            "color": "#373f51",
+            "count": 1,
+            "share": 0.00019569
           }
         ]
       },
       "rays": 12288,
-      "sha256": "497c6bbff49daeb7efabc54d203d588bcf15d20c141ef71f6d5a515a6133a844",
+      "sha256": "61b81c10e2be3b3d7a51b9755649934d4ceb5c193ea4fe57e766fdd1bbb5031b",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -37809,7 +37552,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 2100,
+          "rays": 2075,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -37831,18 +37574,18 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 1788,
+          "rays": 1868,
           "worst_direction": null
         },
         "sphere": {
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 31968,
+          "rays": 33778,
           "vertical": {
             "above": {
               "holes": 0,
-              "rays": 192
+              "rays": 216
             },
             "below": {
               "holes": 0,
@@ -37861,7 +37604,7 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 4739,
+        "hidden_open_edges": 4762,
         "open_edges": 50,
         "see_through": 0
       },
@@ -37878,7 +37621,7 @@
             ],
             "color": "#dfd8ca",
             "count": 8,
-            "share": 0.00167049
+            "share": 0.00166251
           },
           {
             "center": [
@@ -37888,7 +37631,7 @@
             ],
             "color": "#dfd8ca",
             "count": 8,
-            "share": 0.00167049
+            "share": 0.00166251
           },
           {
             "center": [
@@ -37898,17 +37641,17 @@
             ],
             "color": "#dfd8ca",
             "count": 8,
-            "share": 0.00167049
+            "share": 0.00166251
           },
           {
             "center": [
-              0.87,
-              8.6,
-              1.34
+              0.241,
+              15.85,
+              1.221
             ],
             "color": "#dfd8ca",
             "count": 8,
-            "share": 0.00167049
+            "share": 0.00166251
           }
         ],
         "open_edges": [
@@ -37920,7 +37663,7 @@
             ],
             "color": "#274269",
             "count": 2,
-            "share": 0.00041762
+            "share": 0.00041563
           },
           {
             "center": [
@@ -37930,7 +37673,7 @@
             ],
             "color": "#274269",
             "count": 2,
-            "share": 0.00041762
+            "share": 0.00041563
           },
           {
             "center": [
@@ -37940,7 +37683,7 @@
             ],
             "color": "#274269",
             "count": 2,
-            "share": 0.00041762
+            "share": 0.00041563
           },
           {
             "center": [
@@ -37950,7 +37693,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -37960,7 +37703,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -37970,7 +37713,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -37980,7 +37723,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -37990,7 +37733,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38000,7 +37743,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38010,7 +37753,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38020,7 +37763,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38030,7 +37773,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38040,7 +37783,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38050,7 +37793,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38060,7 +37803,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38070,7 +37813,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38080,7 +37823,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38090,7 +37833,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38100,7 +37843,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38110,7 +37853,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38120,7 +37863,7 @@
             ],
             "color": "#223a5c",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38130,7 +37873,7 @@
             ],
             "color": "#223a5c",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38140,7 +37883,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38150,7 +37893,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38160,7 +37903,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38170,7 +37913,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38180,7 +37923,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38190,7 +37933,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38200,7 +37943,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38210,7 +37953,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38220,7 +37963,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38230,7 +37973,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38240,7 +37983,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38250,7 +37993,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38260,7 +38003,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38270,7 +38013,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38280,7 +38023,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38290,7 +38033,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38300,7 +38043,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38310,7 +38053,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38320,7 +38063,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38330,7 +38073,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38340,7 +38083,7 @@
             ],
             "color": "#5a3d28",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38350,7 +38093,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38360,7 +38103,7 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38370,7 +38113,7 @@
             ],
             "color": "#2c4a76",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           },
           {
             "center": [
@@ -38380,12 +38123,12 @@
             ],
             "color": "#274269",
             "count": 1,
-            "share": 0.00020881
+            "share": 0.00020781
           }
         ]
       },
       "rays": 12288,
-      "sha256": "e610cccd2d774cecdec2c2c25180ed209339c72b7f8b607b8cfe262262226900",
+      "sha256": "55082d0ccf20c5d4f33541a0f8eda8b19e4fd10d8934c5fc55fc2d09e9c80b44",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -38397,7 +38140,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 1975,
+          "rays": 1900,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -42418,60 +42161,17 @@
         "flipped": 0,
         "floating": 0,
         "gaps": 0,
-        "hidden_open_edges": 24,
+        "hidden_open_edges": 0,
         "open_edges": 0,
         "see_through": 0
       },
       "foundation_ratio": 0.0,
       "grounded": true,
       "hole_ratio": 0.0,
-      "locations": {
-        "hidden_open_edges": [
-          {
-            "center": [
-              -0.605,
-              0.0,
-              0.045
-            ],
-            "color": "#4e3324",
-            "count": 2,
-            "share": 0.08333333
-          },
-          {
-            "center": [
-              -0.441,
-              -0.004,
-              -0.282
-            ],
-            "color": "#cf9d69",
-            "count": 2,
-            "share": 0.08333333
-          },
-          {
-            "center": [
-              -0.441,
-              -0.004,
-              0.258
-            ],
-            "color": "#cf9d69",
-            "count": 2,
-            "share": 0.08333333
-          },
-          {
-            "center": [
-              0.147,
-              -0.004,
-              -0.278
-            ],
-            "color": "#cf9d69",
-            "count": 2,
-            "share": 0.08333333
-          }
-        ]
-      },
+      "locations": {},
       "no_foundation": "leží na zemi",
       "rays": 12288,
-      "sha256": "18c76a0ff9485a0529d5b6315772064c7795bc8296dac2441a5df9d795f7767f",
+      "sha256": "8c9af488e36007e8ca2ef4a9612939ca45703ed726158f8de7e4254da8b20930",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {

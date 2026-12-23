@@ -8,7 +8,7 @@ import zlib
 
 from common import out
 from kingdom_models import STYLES, shade
-from lowpoly import facing, hexc
+from lowpoly import facing, hexc, tone
 from models import IRON, TIMBER, WOOD, WOOD_DARK, Mesh, write_glb
 
 
@@ -290,26 +290,27 @@ def drawbridge() -> Mesh:
 
 
 def ford() -> Mesh:
+    """Brod z devíti velkých balvanů: nepravidelný obrys, oblé hrany, temena skoro v rovině, pata až pod dnem."""
     mesh, rnd = Mesh(), rng("ford_stones")
+    rows = (((-1, -0.36), (-0.31, 0.3), (0.35, 1)), ((-1, -0.55), (-0.5, 0.17), (0.22, 1)), ((-1, -0.2), (-0.15, 0.5), (0.55, 1)))
     for lane in range(3):
         left, right = (-1.20, -0.43, 0.38)[lane], (-0.43, 0.38, 1.20)[lane]
-        for row, (front, back) in enumerate(((-1, -0.44), (-0.40, 0.35), (0.39, 1))):
-            left_edge, right_edge = left + (0.018 if lane else 0), right - (0.018 if lane < 2 else 0)
-            # Na hranách pole má každý pás stejný řez i výšku.
-            y = (-0.015, 0.0, -0.045)[lane]
-            if row == 1:
-                y -= rnd.uniform(0.0, 0.012)
-            front_l, front_r = (0.075, 0.075) if row == 0 else (rnd.uniform(0.06, 0.18), rnd.uniform(0.06, 0.18))
-            back_l, back_r = (0.075, 0.075) if row == 2 else (rnd.uniform(0.06, 0.18), rnd.uniform(0.06, 0.18))
-            outline = [(left_edge + front_l, front), (left_edge, front + front_l),
-                       (left_edge, back - back_l), (left_edge + back_l, back),
-                       (right_edge - back_r, back), (right_edge, back - back_r),
-                       (right_edge, front + front_r), (right_edge - front_r, front)]
-            center_x = (left + right) / 2
-            bottom = [(center_x + (x - center_x) * 0.90, -3.0, z) for x, z in outline]      # balvan sahá až pod dno
-            top = [(x, y, z) for x, z in outline]
-            loft(mesh, bottom, top, shade(SLATE["stone"], rnd.uniform(0.85, 1.06)),
-                 shade(STONE["top"], rnd.uniform(0.76, 0.91)))
+        for row, (front, back) in enumerate(rows[lane]):
+            cx, cz = (left + right) / 2, (front + back) / 2
+            hx, hz = (right - left) / 2 * rnd.uniform(0.98, 1.06), (back - front) / 2 * rnd.uniform(0.98, 1.05)
+            y = (-0.015, 0.0, -0.045)[lane] - (rnd.uniform(0.0, 0.012) if row == 1 else 0.0)
+            sides, turn = 9, rnd.uniform(0, 0.6)
+            rim = []
+            for k in range(sides):                                  # zaoblený obdélník s mírně nestejnými rohy
+                a = turn + k * math.tau / sides
+                c, s = math.cos(a), math.sin(a)
+                r = (abs(c) ** 3.2 + abs(s) ** 3.2) ** (-1 / 3.2) * rnd.uniform(0.95, 1.0)
+                rim.append((c * r, s * r))
+            color = shade(SLATE["stone"], rnd.uniform(0.85, 1.06))
+            rings = [[(cx + u * hx * k, yy, cz + v * hz * k) for u, v in rim]
+                     for yy, k in ((-3.0, 0.86), (y - 0.3, 1.0), (y - 0.1, 0.98), (y - 0.03, 0.88), (y, 0.7))]
+            for a, b, light in zip(rings, rings[1:], (0.66, 0.74, 0.84, 0.92)):
+                loft(mesh, a, b, tone(color, light), tone(color, rnd.uniform(0.95, 1.03)))
     return mesh
 
 

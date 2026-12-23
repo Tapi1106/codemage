@@ -178,6 +178,8 @@ func _shoot(model_name: String) -> Dictionary:
 	# díly zavěšené pod počátkem (pavučina, opěrná zeď) by jinak zmizely pod zemí
 	if box.end.y < 0.2 and box.position.y < -0.2:
 		ground_y = box.position.y - 0.02
+	if model_name == "ford_stones":
+		ground_y = -0.45                 # dno brodu; hlubší pata balvanů je ve hře pod dnem
 	if box.position.y < ground_y:
 		box = AABB(Vector3(box.position.x, ground_y, box.position.z), Vector3(box.size.x, box.end.y - ground_y, box.size.z))
 	_ground.position.y = ground_y - 0.002
@@ -205,7 +207,7 @@ func _shoot(model_name: String) -> Dictionary:
 	_figure.visible = false
 
 	# 5: zespodu
-	var under := _under_view(box, colliders, ground_y)
+	var under := _under_view(box, colliders, ground_y, min_y)
 	_ground.visible = under.ground
 	_cam.fov = UNDER_FOV
 	_cam.look_at_from_position(under.from, under.to, under.up)
@@ -266,7 +268,7 @@ func _frame_side(corners: Array[Vector3], target: Vector3, yaw: float, small: bo
 
 ## Najde pohled zdola: pod převisem (střecha, plachta, mostovka, koruna), jinak u drobností přímo zespodu
 ## bez země a u vysokých plných modelů od paty vzhůru.
-func _under_view(box: AABB, colliders: Array, ground_y: float) -> Dictionary:
+func _under_view(box: AABB, colliders: Array, ground_y: float, min_y: float) -> Dictionary:
 	var center := box.get_center()
 	var best_score := 0.0
 	var best_from := Vector3.ZERO
@@ -312,7 +314,9 @@ func _under_view(box: AABB, colliders: Array, ground_y: float) -> Dictionary:
 		# drobnost: pohled přímo zespodu (zem skrytá) – ukáže, jestli má dno
 		var radius := maxf(box.size.x, box.size.z) * 0.5 + 0.1
 		var dist := maxf(radius / tan(deg_to_rad(UNDER_FOV) * 0.5) * 1.25, 0.35)
-		var from := Vector3(center.x, box.position.y - dist, center.z + dist * 0.45)
+		# mělce zapuštěná drobnost (kámen, keř): kamera musí být až pod její patou, ne uvnitř
+		var low := min_y if min_y > -1.0 else box.position.y
+		var from := Vector3(center.x, low - dist, center.z + dist * 0.45)
 		return {"mode": "zdola bez země", "from": from, "to": center, "up": Vector3.BACK * -1.0, "ground": false}
 	var foot := Vector3(center.x + box.size.x * 0.25, eye_y, box.end.z + 0.35)
 	return {"mode": "od paty vzhůru", "from": foot, "to": Vector3(center.x, box.end.y * 0.8, box.end.z - 0.3),
