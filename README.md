@@ -6,12 +6,12 @@ vybereš programovací jazyk nové hry, uložené pozice si ho pamatují.
 
 ## Stáhnout a hrát
 
-Hra pro Windows a Linux (x86-64) obsahuje obě dějství. Instalátory stáhnou hru a zajistí kompilátor C++20 pro druhé dějství režimu C++. Dostupné funkce instalovaných verzí uvádějí poznámky k vydání. Spouštěč kontroluje aktualizace na GitHubu při každém startu.
+**[⬇ Stáhnout hru](https://github.com/Tapi1106/codemage/releases)** – zdarma, pro Windows a Linux (x86-64), bez účtu na GitHubu.
 
-- **Windows 10/11** – spusť `CodeMage-Instalator-Windows.exe`, vyber umístění a rozhodni, jestli chceš zástupce na ploše. Zástupce v nabídce Start se vytvoří vždy. [Zdroj instalátoru](tools/install/windows)
-- **Linux** – spusť `bash CodeMage-Instalator-Linux.sh`, vyber umístění v instalačním okně a případně přidej hru do nabídky aplikací. [Zdroj instalátoru](tools/install/linux)
+- **Windows 10/11** – stáhni a spusť `CodeMage-Instalator-Windows.exe`, vyber umístění a rozhodni, jestli chceš zástupce na ploše. Instalátor není digitálně podepsaný, proto Windows může zobrazit upozornění: klikni na **Další informace → Přesto spustit**. [Zdroj instalátoru](tools/install/windows)
+- **Linux** – stáhni a spusť `bash CodeMage-Instalator-Linux.sh`, vyber umístění v instalačním okně a případně přidej hru do nabídky aplikací. [Zdroj instalátoru](tools/install/linux)
 
-[Vydání ke stažení](https://github.com/Tapi1106/codemage/releases) · [Podrobný návod](docs/HRANI.md)
+Instalátor stáhne hru, ověří ji a připraví kompilátor C++20 pro druhé dějství. Další verze si hra stahuje sama, uložené pozice zůstávají. [Podrobný návod a řešení potíží](docs/HRANI.md)
 
 ## Co tě čeká ve hře
 
@@ -27,7 +27,7 @@ Hra pro Windows a Linux (x86-64) obsahuje obě dějství. Instalátory stáhnou 
 
 ## Jak fungují aktualizace
 
-Spouštěj hru přes zástupce vytvořeného grafickým instalátorem. Na Linuxu můžeš použít i `./CodeMage.sh --play` v instalační složce. Spouštěč kontroluje [seznam verzí](tools/install/release.tsv) na GitHubu, ověří stažený balíček pro tvůj systém a přepne na novou verzi. Uložené pozice zůstávají. Přenosný ZIP nebo TAR.GZ aktualizuješ ručním stažením nového vydání.
+Spouštěj hru přes zástupce vytvořeného grafickým instalátorem. Na Linuxu můžeš použít i `./CodeMage.sh --play` v instalační složce. Spouštěč při startu kontroluje [seznam verzí](tools/install/release.tsv) na GitHubu, ověří stažený balíček pro tvůj systém a přepne na novou verzi. Bez internetu nebo po chybě stahování spustí verzi, kterou už máš. Uložené pozice zůstávají. Pokud se tvoje starší instalace sama neaktualizuje, nainstaluj jednou novou verzi instalátorem do stejné složky. Přenosný ZIP nebo TAR.GZ aktualizuješ ručním stažením nového vydání.
 
 Aby se změna ze zdrojového kódu dostala k hráčům, nejdřív z ní exportuj hru, nahraj balíčky Windows a Linux pod novým tagem v GitHub Releases a potom přepni seznam verzí na tento tag s kontrolními součty SHA-256 obou balíčků. Samotný commit na GitHubu nainstalovanou hru neaktualizuje.
 
@@ -78,7 +78,7 @@ python tools/art/build_all.py
 godot --path game
 ```
 
-Vydání se sestavují a ověřují místně podle [postupu vydávání](docs/RELEASE_LOCAL.md). Hotové balíčky jsou v [Releases soukromého repozitáře](https://github.com/Tapi1106/codemage/releases). Plán a postup vývoje jsou v [PLAN.md](PLAN.md) a [docs/CurrentState.md](docs/CurrentState.md).
+Vydání se sestavují a ověřují místně podle [postupu vydávání](docs/RELEASE_LOCAL.md). Hotové balíčky jsou v [Releases](https://github.com/Tapi1106/codemage/releases). Plán a postup vývoje jsou v [PLAN.md](PLAN.md) a [docs/CurrentState.md](docs/CurrentState.md).
 
 ## Licence
 

@@ -23,15 +23,18 @@ global uniform float focus_strength;    // 0 = vypnuto, 1 = plně
 uniform bool occlusion_fade = true;
 uniform float occlusion_radius = 0.14;  // podíl výšky obrazovky
 uniform float terrain_glow = 0.0;
+uniform float ground_bounce = 0.12;
 uniform float near_cut = 0.0;           // D-255: hrubý terén dálky se blízko kamery nekreslí (byl by vidět pod vodou)
 
 varying vec3 world_pos;
 varying vec3 prop_pos;
 varying vec3 prop_normal;
+varying float facing_up;                // složka y normály ve světě
 
 void vertex() {
 	prop_pos = VERTEX;
 	prop_normal = NORMAL;
+	facing_up = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -197,4 +200,8 @@ void light() {
 	float shadow = ATTENUATION;
 	vec3 lit = LIGHT_COLOR * lvl * shadow;
 	DIFFUSE_LIGHT += lit * 0.62;
+	if (LIGHT_IS_DIRECTIONAL) {
+		// D-259: slunce odražené od země, aby podhledy a spodky nebyly černé jako díra
+		DIFFUSE_LIGHT += LIGHT_COLOR * ground_bounce * (0.5 - 0.5 * facing_up);
+	}
 }

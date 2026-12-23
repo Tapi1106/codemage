@@ -15,9 +15,10 @@ Kouzla, vybavení a hackování kouzel bossů jsou funkce, které hráč píše 
 
 Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
 
-## Soukromá vydání CodeMage
+## Veřejná vydání CodeMage
 
-- Jediným repozitářem hry a vydání je soukromý `Tapi1106/codemage`. Vydání a aktualizace jsou určené účtům s přístupem k němu.
+- Jediným repozitářem hry a vydání je veřejný `Tapi1106/codemage`. Hru stáhne a aktualizuje kdokoli bez účtu (D-260). Všechno, co se sem commitne nebo přiloží k vydání, je veřejné: žádná hesla, tokeny, osobní údaje, cesty s uživatelským jménem ani soubory, které se nesmějí šířit.
+- Manifest `tools/install/release.tsv` ve větvi `main` určuje, co dostanou hráči. Jeho cestu, tři pole ani jména balíčků neměň, čtou je i starší spouštěče. Nové vydání publikuj jen se souhlasem zadavatele.
 - Sestavuj a ověřuj vydání na autorově PC podle [postupu vydávání](docs/RELEASE_LOCAL.md). GitHub Actions spouštěj jen ručně, pokud si to uživatel vyžádá.
 - Po ověření nahrávej pouze hotové balíčky, instalátory a soubor s údaji o vydání. Dočasné sestavení a testovací profil odstraň automaticky. Uložené hry a vývojové soubory při úklidu zůstanou.
 

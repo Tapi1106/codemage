@@ -1,5 +1,25 @@
 # Troubleshooting
 
+## Pod hradbami a věžemi byly trojúhelníkové mezery (D-259)
+
+![Hradba Citadely před opravou a po ní](model_audit/hradby_pred_po.jpg)
+
+Základ byl v datech, ale vidět nebyl: funkce `foundation()` skládala každou stěnu z bodů v pořadí, které druhému trojúhelníku otočilo normálu dovnitř, a hra zadní strany nekreslí. Ze zdi pod zemí proto zbyly jen zuby. Na svahu, kde terén klesal víc než soklem hradby, bylo skrz ně vidět pod stavbu. Kontrola výšek to neodhalila, protože počítala s vrcholy, ne s viditelnými plochami.
+
+Oprava: základ je uzavřený hranol z téže funkce jako ostatní tělesa (`hull`) a sahá 8 m, u velkých hradů 12 m. Kontrola teď střílí paprsky na viditelné plochy a prochází celý svět (`test_model_audit`, `test_foundations`).
+
+Stejná příčina (jen horní plocha bez spodku) dělala průhledné střechy stánku, kovárny a studny:
+
+![Stánek na tržišti před opravou a po ní](model_audit/stanek_pred_po.jpg)
+
+## Po změně modelu selže test_model_audit
+
+Test porovnává otisk .glb s `tools/art/model_audit.json`. Spusť `py -3.12 tools/art/audit_models.py --write` (asi 2,5 minuty) a commitni report s modely.
+
+## `world.py --finish` mění už hotový svět
+
+Dodělávka není opakovatelná: na dokončených datech posune asi milion vrcholů. Pro změnu světa spusť celé `kingdoms.py` a `world.py`, pro samotné lodě a mola `harbours.py`.
+
 ## Osiřelé uzly po testech světa (D-245)
 
 Pokud GUT hlásí TabContainer po uvolnění světa, ověř, že se záložky vytvářejí pouze pro mapu se dvěma kartami. Při spuštění s --verbose ukáže Godot i typy zbylých objektů. Hlášení 17 GridWorld během testů terénu zachycuje datové mapy mimo strom, které ještě používají bloky terénu. Test test_terrain_releases_sector_grids_with_last_chunk ověřuje jejich zánik po uvolnění posledního bloku.

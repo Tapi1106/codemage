@@ -3,7 +3,7 @@
 Návod pro čistý Windows 11 (x64). Příkazy se píšou do **PowerShellu** (Start → „Terminal“).
 Po každé instalaci přes `winget` **zavři a znovu otevři terminál**, aby se načetla nová `PATH`.
 
-> Repozitář: `https://github.com/Tapi1106/codemage` (soukromý). Zdroj pravdy je vždy GitHub + složka `docs/`.
+> Repozitář: `https://github.com/Tapi1106/codemage`. Zdroj pravdy je vždy GitHub + složka `docs/`.
 
 ---
 

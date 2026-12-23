@@ -941,7 +941,7 @@ PLAN §3 přepsán.
 ## D-144 – Čitelnější nastavení kláves · 2026-12-03 · přijato
 D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má omezenou šířku, posuvný seznam a tlačítka viditelná i při 640 × 480.
 
-## D-145 – Soukromá vydání a místní sestavení
+## D-145 – Soukromá vydání a místní sestavení · nahrazeno D-260 (vydání jsou veřejná, sestavuje se dál místně)
 Vydání patří do stejného soukromého repozitáře jako zdroj. Spouštěč využívá přihlášení GitHub CLI, případně instalátor použije archiv a manifest stažený uživatelem.
 
 ## D-146 – Vesnice před zkouškou a divočina po ní
@@ -1574,3 +1574,31 @@ Krajina světa nemá svislé schody: `relax_slopes` (water.py) rozloží skoky m
 Silnice (roads.py) hledá trasu po souši s mírným stoupáním a odstupem od vody. Řeku přejde jen v místě, které `crossings.candidates` uznalo za vhodné: osa nejvýš 16° od kolmice na proud, pevné břehy, další most nejblíž 70 m. Vedlejší cesty království se napojují na nejbližší silnici. Odlehlé kusy přírody spojí `crossings.link` brodem, kládou nebo lávkou, jezera se obcházejí. `tools/maps/audit.py` data kontroluje (mosty, řeky, domy, cesty, sklony, dosažitelnost).
 
 Hladina se počítá najednou pro celou síť (`settle_water`): voda klesá po proudu, prudší místo je peřej (`RAPIDS`, u mostů zakázaná), jezero je vodní plocha s poloměrem nad 11 m (`LAKE`) a řeka nestojí nad sousední zemí regionu (`RIM`). Tok drží údolí i na bočním svahu (`course_level`) a pramen má tůň s kameny. Kořist a efekty kouzel vzniklé pod mostem zůstanou pod ním (`GridWorld.grounded_below`). Uložená pozice ve zdi, ve vodě nebo na hraně mostu se posune na nejbližší volné místo (`nearest_walkable`).
+
+## D-259 – Modely jako uzavřená tělesa a stavby se základem hluboko v zemi
+
+Model se skládá jen z uzavřených vypuklých těles (`tools/art/lowpoly.py`: box, cylinder, tube, beam, rod, loft, prism, sheet, blob, gable_roof). `cull_disabled` ani obrácená druhá plocha se na silných věcech nepoužívá. Při zápisu `prune` vyřadí jen plochy zakryté jiným tělesem, `settle` rozsune plochy ležící v jedné rovině a `foundation` prodlouží půdorys každého tělesa stojícího na zemi jako plný hranol: domy, hradby, věže a brány 8 m, velké hrady a katedrály 12 m, drobnosti 3 m. Nová stavba základ dostane sama; výjimky jsou vyjmenované s důvodem v `LOOSE`.
+
+Střecha má bednění, krokve, řady krytiny po spádu, okapovou hranu, hřeben a štíty. Zeď pod zemí a sokl mají v shaderu kamenné řady, sluneční světlo se od země mírně odráží zespodu (`ground_bounce`), takže podhled ve stínu není černý.
+
+Dům stojí ve výšce terénu před dveřmi (`GridWorld.house_base`), nejvýš 0,9 m nad nejnižším rohem, vodní mlýn 2 m. Generátor mapy mu při větším rozdílu srovná plácek (`door_pads`).
+
+Hlídají to dvě trvalé kontroly:
+- `tools/art/audit_models.py` pouští na každý model paprsky z 90 směrů koule a zblízka pod převisy. Test `test_model_audit` selže, když je díra nad 0, nebo když se .glb změní bez nového auditu.
+- `game/tests/foundation_survey.gd` (test `test_foundations`, výpis `game/tools/foundation_check.gd`) projde všechny stavby světa, asi 916 tisíc, a porovná jejich spodek s terénem i s hrubým terénem dálky.
+
+## D-260 – Veřejné aktualizace bez účtu
+
+Spouštěč i instalátory čtou manifest `tools/install/release.tsv` z veřejné větve `main` a archivy z GitHub Releases přes HTTPS, bez GitHub CLI a bez přihlášení. Manifest má dál přesně tři pole oddělená tabulátorem (tag, SHA-256 archivu Windows, SHA-256 archivu Linux) a cesta ani jména balíčků se nemění, protože je čtou i starší spouštěče. Oba archivy obsahují v `CodeMage/launcher` novou verzi spouštěče; hra ho při startu vymění, takže další změny spouštěče dojdou k hráčům samy. Neúplné stažení nebo špatný součet se zahodí a spustí se poslední funkční verze.
+
+Spouštěč v0.1.17 až v0.1.35 stahoval přes `gh`. Kdo `gh` nemá, potřebuje jednou nový instalátor do stejné složky; uložené hry jsou mimo ni. Spouštěče v0.1.10 až v0.1.16 čtou veřejnou adresu a aktualizují se samy.
+
+Před vydáním se spouští `python tools/install/test_update.py`, který projde aktualizace proti místnímu serveru (`CODEMAGE_UPDATE_BASE`).
+
+## D-261 – Lodě, mola a přístavy
+
+Trup je skořápka z příčných řezů s překládanými prkny (`tools/art/boat_models.py`): veslice, nákladní prám, rybářská loď a kupecká loď podle hanzovní kogy, každá ve 2–3 variantách. Molo se skládá jako most z polí na kůlech, které sahají pod dno (`jetty`, `jetty_pier`).
+
+O umístění rozhoduje `tools/maps/harbours.py` z hloubky, šířky a směru vody a zapisuje `world.harbour.json`: loď kotví u břehu nebo mola po proudu a je uvázaná lanem ke kolíku. Stožár nesmí tam, kde by neprošel pod mostem. Znaky `\uE1B0`/`\uE1B1` v mapách krajů zůstávají jako kotviště a ve světě se mění na vodu. Po jezerech pomalu krouží několik lodí s napnutou plachtou.
+
+Ve hře loď staví `Boat` (`game/scripts/world/boat.gd`). Houpe se jen model, kolize stojí, aby hráče neodhodila. Lano vede ke skutečné špičce modelu. Na veslici a prám se dá vylézt.

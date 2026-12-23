@@ -1,5 +1,9 @@
 # CurrentState
 
+## Modely, základy, lodě a veřejné aktualizace (D-259 až D-261)
+
+Všechny modely jsou uzavřené ze všech stran, stavby stojí na základech hluboko v zemi (kontrola světa: 0 mezer). Vodu oživují nové lodě a mola na kůlech. Spouštěč se umí aktualizovat z veřejné adresy bez účtu. Stav každého modelu je v [ModelAudit.md](ModelAudit.md). Repozitář je zatím soukromý, zveřejnění čeká na schválení.
+
 ## Mosty, řeky, hrady a silnice (D-256 až D-258)
 
 Každý most vede kolmo přes řeku od břehu k břehu a je jeden záznam v `<mapa>.bridges.json`. Řeky tečou údolím od pramene s tůní, v rovině meandrují. Hradní kopce mají širokou mírnou patu, města stojí na rovině. Data kontroluje `py -3.12 tools/maps/audit.py world`. Známé meze: břeh sleduje mřížku 1 m, v Městě Funkcí má 9 starých domů vchod do zástavby.
@@ -10,7 +14,7 @@ Každý most vede kolmo přes řeku od břehu k břehu a je jeden záznam v `<ma
 
 ## Cesty ve světě (D-249)
 
-Na všechny cesty, dlažbu a mosty v otevřeném světě jde vyjít (sklon ≤ ≈ 30°). Pro změnu jen sklonů stačí `py -3.12 tools/maps/world.py --finish`.
+Na všechny cesty, dlažbu a mosty v otevřeném světě jde vyjít (sklon ≤ ≈ 30°).
 
 ## Sudy na svahu (D-254)
 
@@ -485,7 +489,7 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
 
 - D-144 zvětšuje popisky, tlačítka a stavový text Ovládání. Dialog má omezenou šířku, posuvný seznam a tlačítka viditelná i při 640 × 480.
 
-- **D-145:** soukromý repozitář a místní ověřování vydání. Automatické aktualizace používají přihlášení GitHub CLI.
+- **D-145 a D-260:** sestavuje se a ověřuje místně, vydání a aktualizace jsou veřejné a nepotřebují účet.
 
 - **D-146:** první oblast se po porážce Strážce rozšíří o divočinu se třemi úkoly a Lesním portálem. Efekt bossovy truhly dobíhá i při zobrazeném menu.
 

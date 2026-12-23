@@ -1,6 +1,6 @@
 # Jak nainstalovat a spustit CodeMage
 
-Všechno ke stažení je na stránce **[GitHub Releases](https://github.com/Tapi1106/codemage/releases)** po přihlášení účtem s přístupem k soukromému CodeMage. Hra je pro 64bitové počítače s procesorem Intel nebo AMD (x86-64).
+Všechno ke stažení je na stránce **[GitHub Releases](https://github.com/Tapi1106/codemage/releases)**. Účet na GitHubu nepotřebuješ. Hra je pro 64bitové počítače s procesorem Intel nebo AMD (x86-64).
 
 **Co je potřeba:**
 - **1. dějství** (prolog a regiony 1–8): jen samotná hra. C++ spouští vestavěný interpret, nic dalšího se neinstaluje.
@@ -14,11 +14,11 @@ Godot, Visual Studio, VS Code, Python ani Docker ke hraní **nepotřebuješ**.
 
 ### Způsob A – instalátor (doporučeno, hra i kompilátor najednou)
 
-1. Z jednoho vydání stáhni `CodeMage-Instalator-Windows.exe`, `CodeMage-Windows-x86_64.zip` a `release.tsv` do stejné složky.
-2. Spusť instalátor, vyber cílovou složku a případně zaškrtni zástupce na ploše.
+1. Stáhni [CodeMage-Instalator-Windows.exe](https://github.com/Tapi1106/codemage/releases).
+2. Spusť ho, vyber cílovou složku a případně zaškrtni zástupce na ploše. Hru si stáhne sám. Bez internetu ji nainstaluje z `CodeMage-Windows-x86_64.zip` a `release.tsv`, když leží ve stejné složce.
 3. Po dokončení otevři **CodeMage** z nabídky Start. Instalace obsahuje soukromou kopii GCC pro druhé dějství.
 
-Výchozí složka je `%LOCALAPPDATA%\CodeMage`. Instalátor je nepodepsaný, proto může Windows zobrazit upozornění.
+Výchozí složka je `%LOCALAPPDATA%\CodeMage`. Instalátor není digitálně podepsaný, proto Windows může ukázat modré okno „Systém Windows ochránil váš počítač“. Klikni na **Další informace** a **Přesto spustit**. Stahuj ho jen z odkazu výše.
 Při ručním odebrání smaž instalační složku a zástupce. Uložené hry najdeš v `%APPDATA%\Godot\app_userdata\CodeMage`.
 
 ### Způsob B – jen hra (ručně, bez kompilátoru)
@@ -39,14 +39,10 @@ Při ručním odebrání smaž instalační složku a zástupce. Uložené hry n
 
 ### Grafický instalátor
 
-1. Z jednoho vydání stáhni `CodeMage-Instalator-Linux.sh`, `CodeMage-Linux-x86_64.tar.gz` a `release.tsv` do stejné složky.
+1. Stáhni [CodeMage-Instalator-Linux.sh](https://github.com/Tapi1106/codemage/releases). Hru si stáhne sám, bez internetu použije `CodeMage-Linux-x86_64.tar.gz` a `release.tsv` ze stejné složky.
 2. V terminálu v adresáři se staženým souborem spusť `bash CodeMage-Instalator-Linux.sh`.
 3. V okně vyber umístění hry a případně zástupce v nabídce aplikací. Při instalaci chybějících balíčků může správce balíčků vyžádat heslo.
 4. Spusť hru z nabídky nebo souborem `codemage` v instalační složce.
-
-### Aktualizace
-
-Pro automatické aktualizace nainstaluj GitHub CLI a jednou spusť `gh auth login` pod účtem s přístupem k CodeMage. Spouštěč pak při startu zkontroluje vydání. Pokud přístup nebo stažení selže, spustí dostupnou nainstalovanou verzi. Ruční aktualizaci provedeš stejným postupem jako instalaci. Uložené pozice jsou v uživatelském adresáři Godotu.
 
 ### Přenosný balíček
 
@@ -77,6 +73,14 @@ Většina distribucí ho má v repozitáři. Do terminálu zadej příkaz pro sv
 | openSUSE | `sudo zypper install gcc-c++` |
 
 Ověření: `g++ --version` musí ukázat verzi **10 nebo novější**. Hra kompilátor najde sama (umí i `clang++`); případně ho vybereš v **Nastavení → Kompilátor C++ → Hledat**. Na Linuxu hra navíc hlídá paměť sanitizerem (Kovárna Paměti, Mistrovské dílo) – s GCC z repozitáře to funguje bez dalšího nastavení.
+
+---
+
+## Aktualizace
+
+Hru spouštěj zástupcem, který vytvořil instalátor. Při každém startu se podívá po nové verzi, stáhne ji, ověří a spustí. Uložené hry zůstávají. Bez internetu nebo při nepovedeném stažení se spustí verze, kterou už máš.
+
+**Hra se sama neaktualizuje?** Máš starší spouštěč, který potřeboval GitHub CLI. Stáhni jednou nový instalátor a nainstaluj hru **do stejné složky**. O uložené hry nepřijdeš a další aktualizace už přijdou samy. Přenosný ZIP nebo TAR.GZ se neaktualizuje, stáhni si nový.
 
 ---
 
