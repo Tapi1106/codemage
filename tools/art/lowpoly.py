@@ -31,6 +31,15 @@ def _cross(a, b):
     return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 
 
+def facing(points, outward) -> list:
+    """Pořadí vrcholů stěny tak, aby její líc mířil ve směru outward."""
+    n = [0.0, 0.0, 0.0]
+    for i in range(1, len(points) - 1):
+        c = _cross([points[i][k] - points[0][k] for k in range(3)], [points[i + 1][k] - points[0][k] for k in range(3)])
+        n = [n[k] + c[k] for k in range(3)]
+    return list(points) if sum(n[k] * outward[k] for k in range(3)) >= 0 else list(points)[::-1]
+
+
 class Mesh:
     def __init__(self) -> None:
         self.pos: list[tuple[float, float, float]] = []
@@ -158,6 +167,26 @@ class Mesh:
         tilt = math.degrees(math.atan2(horiz, dy))
         yaw = math.degrees(math.atan2(dx, dz))
         return self.merge(part, offset=a, rot_x=tilt, rot_y=yaw)
+
+    def rod(self, a, b, r, color, sides=6, r_end=None) -> "Mesh":
+        """Kulatá tyč, ráhno nebo lano z bodu a do bodu b."""
+        d = [b[i] - a[i] for i in range(3)]
+        length = math.sqrt(sum(x * x for x in d))
+        part = Mesh().cylinder(0, 0, 0, r, length, color, sides=sides, r_top=r_end)
+        horiz = math.hypot(d[0], d[2])
+        return self.merge(part, offset=a, rot_x=math.degrees(math.atan2(horiz, d[1])), rot_y=math.degrees(math.atan2(d[0], d[2])))
+
+    def loft(self, rings, color) -> "Mesh":
+        """Pás (okrajník, kýl, žebro, lano): stejné průřezy za sebou spojí uzavřenými díly. color = barva nebo barvy dílů."""
+        for k, (a, b) in enumerate(zip(rings, rings[1:])):
+            col = color[k % len(color)] if isinstance(color, list) else color
+            mid = [sum(p[i] for p in [*a, *b]) / (2 * len(a)) for i in range(3)]
+            faces = [(list(a), tone(col, 0.85)), (list(b), tone(col, 0.85))]
+            for i in range(len(a)):
+                j = (i + 1) % len(a)
+                faces.append(([a[i], a[j], b[j], b[i]], col))
+            self.hull([(facing(q, [sum(p[i] for p in q) / len(q) - mid[i] for i in range(3)]), c) for q, c in faces])
+        return self
 
     def prism(self, section, x0, x1, color, colors=None) -> "Mesh":
         """Hranol podél osy X z vypuklého průřezu [(z, y)] proti směru hodinových ručiček při pohledu od +X
