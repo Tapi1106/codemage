@@ -20,10 +20,11 @@ WOOD_DARK = hexc("#5e3b27")
 
 
 def _faceted(m: Mesh, profile, color, rnd, *, sides=6, phase=0.0) -> None:
-    """Vypukl? t?leso z vodorovn?ch ?ez? (x, y, z, polom?r x, polom?r z).
+    """Vypuklé těleso z vodorovných řezů (x, y, z, poloměr x, poloměr z).
 
-    V?echny ?ezy sd?lej? stejn? obrys, tak?e mezi nimi vznikaj? rovinn? st?ny.
-    Polom?r m??e na prvn?m nebo posledn?m ?ezu klesnout na nulu.
+    Všechny řezy sdílejí stejný obrys, takže mezi nimi vznikají rovinné stěny.
+    Poloměr může na prvním nebo posledním řezu klesnout na nulu. Aby bylo těleso vypuklé, musí se
+    sklon poloměru směrem vzhůru jen zmenšovat.
     """
     rim = []
     for i in range(sides):
@@ -40,50 +41,32 @@ def _faceted(m: Mesh, profile, color, rnd, *, sides=6, phase=0.0) -> None:
     m.hull(faces)
 
 
-def _foliage(m: Mesh, x, y, z, rx, ry, rz, color, rnd, sides=6) -> None:
-    # Vystoupl? bok a posunut? vr?ek d?vaj? korun? nepravideln? obrys.
-    _faceted(m, [(x - rx * 0.12, y - ry, z, 0, 0), (x, y, z, rx, rz),
-                 (x + rx * 0.17, y + ry, z - rz * 0.12, rx * 0.37, rz * 0.37)],
-             color, rnd, sides=sides, phase=rnd.uniform(-0.2, 0.2))
+def _clump(m: Mesh, x, y, z, rx, ry, rz, color, rnd) -> None:
+    """Oblý chomáč listí: zaoblený spodek, nejširší střed a kulatý vršek."""
+    _faceted(m, [(x, y - ry, z, rx * 0.55, rz * 0.55), (x, y - ry * 0.5, z, rx * 0.93, rz * 0.93),
+                 (x, y + ry * 0.3, z, rx * 0.93, rz * 0.93), (x, y + ry, z, rx * 0.46, rz * 0.46)],
+             color, rnd, sides=6, phase=rnd.uniform(-0.45, 0.45))
 
 
 def tree(seed: int, autumn: bool = False) -> Mesh:
     rnd = random.Random(seed)
     variant = seed % 10
     m = Mesh()
-    # ?irok? koruna, vy??? ?pi?ka a koruna vych?len? po v?tru.
-    lean, fork, crowns = (
-        (-0.08, 1.42, [(-0.45, 2.30, 0.03, 0.58, 0.56, 0.94),
-                       (0.50, 2.38, 0.03, 0.61, 0.60, 0.74),
-                       (-0.12, 2.83, -0.10, 0.68, 0.51, 0.69)]),
-        (0.11, 1.63, [(-0.27, 2.18, 0.04, 0.72, 0.45, 0.87),
-                      (0.46, 2.43, -0.09, 0.56, 0.55, 0.92),
-                      (0.07, 2.93, -0.02, 0.56, 0.66, 0.58)]),
-        (0.36, 1.46, [(-0.53, 2.19, 0.03, 0.46, 0.51, 0.68),
-                      (0.12, 2.21, -0.10, 0.69, 0.59, 0.87),
-                      (0.51, 2.67, 0.04, 0.50, 0.68, 0.68),
-                      (0.20, 2.41, 0.47, 0.52, 0.45, 0.46)]),
+    # Tři různé koruny: rozložitá, vyšší a vychýlená po větru. Chomáč = (x, y, z, rx, ry, rz).
+    lean, crowns = (
+        (-0.07, [(-0.48, 2.10, 0.18, 0.74, 0.66, 0.74), (0.50, 2.22, 0.04, 0.72, 0.66, 0.76),
+                 (-0.06, 2.76, -0.20, 0.80, 0.66, 0.76)]),
+        (0.08, [(-0.32, 2.12, -0.18, 0.77, 0.68, 0.72), (0.38, 2.34, 0.22, 0.70, 0.70, 0.72),
+                (0.0, 3.00, -0.02, 0.66, 0.66, 0.66)]),
+        (0.26, [(-0.34, 2.06, 0.02, 0.66, 0.60, 0.70), (0.56, 2.30, -0.22, 0.72, 0.68, 0.70),
+                (0.24, 2.66, 0.24, 0.80, 0.70, 0.74)]),
     )[variant]
-    green = ("#5aa346", "#4e9a52", "#6bb04a")
-    fall = ("#e8b23a", "#f28c6b", "#d9772f")
-    color = hexc((fall if autumn else green)[variant])
-    depth = 1.08 if autumn else (1.10, 1.11, 0.91)[variant]
-    width = (1.04, 1.0, 1.0)[variant] if autumn else (0.91, 0.98, 0.94)[variant]
-    _faceted(m, [(0, 0, 0, 0.195, 0.195), (lean * 0.3, fork * 0.55, 0.025, 0.155, 0.155),
-                 (lean, fork + 0.73, 0, 0.069, 0.069)], WOOD, rnd, sides=5)
-    for i in range(3):
-        a = i * math.tau / 3 + rnd.uniform(-0.18, 0.18)
-        x, z = math.cos(a), math.sin(a)
-        m.rod((x * 0.06, 0.31, z * 0.06), (x * 0.32, 0.066, z * 0.32), 0.091,
-              tone(WOOD, 0.83), sides=3, r_end=0.0)
+    color = hexc((("#b9851f", "#ac501d", "#943c1d") if autumn else ("#569a42", "#468c4a", "#639f40"))[variant])
+    _faceted(m, [(0, 0, 0, 0.25, 0.25), (lean, 1.8, 0, 0.105, 0.105)], WOOD, rnd, sides=6)
+    for x, y, z, _, ry, _ in crowns[:2]:                        # větve nesoucí spodní chomáče
+        m.rod((lean * 0.6, 1.1, 0), (x, y - ry * 0.4, z), 0.085, WOOD, sides=3, r_end=0.04)
     for i, (x, y, z, rx, ry, rz) in enumerate(crowns):
-        if i < (2 if variant == 2 else 3):
-            m.rod((lean * 0.67, fork + i * 0.13, 0.012), (x * width, y - ry * 0.23, z * depth),
-                  0.095 - i * 0.01, WOOD, sides=4, r_end=0.032)
-        if autumn:
-            y += (0.12, -0.13, 0.08)[variant]
-        _foliage(m, x * width, y, z * depth, rx * width, ry, rz * depth,
-                 tone(color, (0.9, 1.0, 1.11, 0.96)[i]), rnd, sides=4 if i == 3 else 5)
+        _clump(m, x, y, z * 1.12, rx, ry, rz * 1.14, tone(color, (0.9, 1.02, 1.12)[i]), rnd)
     return m
 
 
@@ -95,9 +78,11 @@ def bush(seed: int) -> Mesh:
     rnd = random.Random(seed)
     m = Mesh()
     color = hexc("#4e9a52")
-    _foliage(m, -0.19, 0.22, 0.035, 0.28, 0.31, 0.36, tone(color, 0.9), rnd, sides=5)
-    _foliage(m, 0.14, 0.28, -0.07, 0.33, 0.34, 0.43, color, rnd, sides=5)
-    _foliage(m, 0.06, 0.18, 0.22, 0.31, 0.24, 0.24, tone(color, 1.08), rnd, sides=4)
+    for x, z, r, h, k in ((-0.17, 0.0, 0.32, 0.56, 0.9), (0.16, -0.12, 0.34, 0.68, 1.0), (0.12, 0.22, 0.28, 0.44, 1.1)):
+        rings = [(x, -0.03, z, r * 0.93, r * 0.93), (x, h * 0.45, z, r, r), (x, h, z, r * 0.4, r * 0.4)]
+        if h < 0.5:                                             # nejmenší chomáč vystačí s jedním řezem
+            rings = [(x, -0.03, z, r, r), (x, h, z, r * 0.5, r * 0.5)]
+        _faceted(m, rings, tone(color, k), rnd, sides=5, phase=rnd.uniform(-0.6, 0.6))
     return m
 
 
@@ -107,11 +92,33 @@ def _boulder(m: Mesh, x, y, z, rx, height, rz, color, rnd, *, sides=7, phase=0.0
              color, rnd, sides=sides, phase=phase)
 
 
+def _stone(m: Mesh, x, z, rx, height, rz, color, rnd, *, sides=6, deep=-0.18) -> None:
+    """Balvan zapuštěný do země: nejširší u paty, nepravidelné hrany, vyoseny šikmý vršek."""
+    rim = []
+    for i in range(sides):
+        a = i * math.tau / sides + rnd.uniform(-0.16, 0.16)
+        k = rnd.uniform(0.86, 1.13)
+        rim.append((math.cos(a) * k, math.sin(a) * k))
+    levels = [(deep, 0.94, 0.0), (height * 0.12, 1.0, 0.0), (height * 0.68, 0.80, 0.07), (height, 0.40, 0.16)]
+    rings = [[(x + u * rx * s + lean * rx, y, z + v * rz * s - lean * rz * 0.5) for u, v in rim] for y, s, lean in levels]
+    faces = [(rings[0], tone(color, 0.6)), (rings[-1][::-1], tone(color, 1.1))]
+    for level, (low, high) in enumerate(zip(rings, rings[1:])):
+        for i in range(sides):
+            j = (i + 1) % sides
+            light = (0.86, 0.96, 1.04)[level] + 0.07 * ((i * 2) % 3 - 1)
+            faces.append(([low[j], low[i], high[i], high[j]], tone(color, light)))
+    m.hull(faces)
+
+
 def rock(seed: int, big: bool = False) -> Mesh:
     rnd = random.Random(seed)
     m = Mesh()
-    radius, ground, height = (0.77, -0.12, 0.98) if big else (0.35, -0.058, 0.42)
-    _boulder(m, 0, ground, 0, radius, height, radius, STONE_DARK, rnd, phase=0.21 if big else 0.05)
+    if big:
+        _stone(m, -0.05, 0.0, 0.68, 0.90, 0.77, STONE_DARK, rnd)
+        _faceted(m, [(0.50, -0.15, 0.36, 0.30, 0.30), (0.46, 0.36, 0.33, 0.14, 0.14)],
+                 tone(STONE_DARK, 0.9), rnd, sides=5, phase=0.3)
+    else:
+        _stone(m, -0.01, 0.0, 0.33, 0.39, 0.41, STONE_DARK, rnd)
     return m
 
 
@@ -124,32 +131,60 @@ def wall() -> Mesh:
 
 
 def low_wall() -> Mesh:
+    """Nízká zídka z lomového kamene: dvě vrstvy různě velkých kvádrů a krycí desky se spárami."""
     m = Mesh()
-    m.box(0, 0, 0, 1.0, 0.45, 1.0, STONE, top=hexc("#c9c3dc"))
+    stones = (
+        # x0, x1, y0, y1, hloubka, z, barva
+        (-0.50, -0.07, 0.0, 0.20, 0.90, 0.00, tone(STONE_DARK, 0.92)),
+        (-0.052, 0.50, 0.0, 0.185, 0.95, -0.01, tone(STONE, 0.78)),
+        (-0.48, -0.23, 0.18, 0.345, 0.92, 0.015, tone(STONE, 0.86)),
+        (-0.212, 0.19, 0.17, 0.352, 0.86, -0.01, tone(STONE_DARK, 1.06)),
+        (0.208, 0.488, 0.165, 0.34, 0.91, 0.006, tone(STONE, 0.72)),
+        (-0.50, 0.075, 0.325, 0.45, 0.98, 0.0, tone(CASTLE, 0.94)),
+        (0.096, 0.50, 0.318, 0.425, 0.96, 0.008, tone(CASTLE, 0.84)),
+    )
+    for x0, x1, y0, y1, depth, z, color in stones:
+        m.box((x0 + x1) / 2, y0, z, x1 - x0, y1 - y0, depth, color)
+    return m
+
+
+def _column(stone, trim, low, high, radius) -> Mesh:
+    m = Mesh()
+    m.box(0, 0, 0, 0.9, 0.14, 0.9, trim)
+    m.cylinder(0, 0.126, 0, 0.45, 0.20, trim, sides=8, r_top=radius + 0.045)
+    m.cylinder(0, min(low, 0.313), 0, radius, high - min(low, 0.313), stone, sides=8, r_top=radius * 0.86)
+    for y, r in ((0.29, radius + 0.05), (high - 0.07, radius + 0.025)):
+        m.cylinder(0, y, 0, r, 0.078, trim, sides=8)
+    m.cylinder(0, high, 0, radius * 0.93, 0.15, stone, sides=8, r_top=0.43)
+    m.box(0, high + 0.14, 0, 0.9, 0.12, 0.9, trim)
     return m
 
 
 def pillar() -> Mesh:
-    m = Mesh()
-    m.box(0, 0, 0, 0.9, 0.25, 0.9, STONE_DARK, top=STONE)
-    m.cylinder(0, 0.25, 0, 0.3, 2.4, STONE, sides=8)
-    m.box(0, 2.65, 0, 0.9, 0.25, 0.9, STONE, top=hexc("#e2dcef"))
-    return m
+    return _column(STONE, CASTLE_TOP, 0.25, 2.64, 0.30)
 
 
 def torch() -> Mesh:
     m = Mesh()
-    m.cylinder(0, 0, 0, 0.07, 1.25, WOOD_DARK, sides=5)
-    m.cylinder(0, 1.25, 0, 0.12, 0.12, hexc("#3a3352"), sides=6, r_top=0.15)
+    m.cylinder(0, 0, 0, 0.044, 1.26, WOOD, sides=5, r_top=0.071)
+    m.tube(0, 1.19, 0, 0.144, 0.18, 0.041, IRON, sides=6, depth=0.064, floor=TIMBER)
+    for i in range(3):
+        m.cylinder(0, 0.97 + i * 0.06, 0, 0.071 + i * 0.004, 0.03, hexc("#c9b48a"), sides=5)
     return m
 
 
 def bench() -> Mesh:
     m = Mesh()
     for x in (-0.55, 0.55):
-        m.box(x, 0, 0, 0.1, 0.35, 0.35, hexc("#3a3352"))
-    m.box(0, 0.35, 0, 1.4, 0.08, 0.4, WOOD, top=hexc("#b07a52"))
-    m.box(0, 0.45, -0.17, 1.4, 0.35, 0.06, WOOD)
+        for z in (-0.134, 0.139):
+            m.beam((x * 1.06, 0.004, z * 1.05), (x, 0.38, z * 0.87), 0.082, TIMBER)
+        m.box(x, 0.29, 0.008, 0.12, 0.055, 0.315, WOOD_DARK)
+        m.beam((x, 0.34, -0.13), (x * 1.03, 0.797, -0.161), 0.056, TIMBER)
+    m.box(0, 0.16, -0.126, 1.17, 0.061, 0.075, WOOD_DARK)
+    for i in range(3):
+        m.box(0, 0.342 + 0.008 * (i % 2), 0.132 * (i - 1), 1.4, 0.073, 0.126, tone(WOOD, 1 + i * 0.07))
+    for i in range(2):
+        m.box(0, 0.51 + i * 0.158, -0.138 + i * -0.008, 1.38, 0.123, 0.044, tone(WOOD, 1.13 + i * 0.07))
     return m
 
 
@@ -383,8 +418,8 @@ def tavern() -> Mesh:
     m.box(1.72, 2.36, 1.67, 0.09, 0.06, 0.24, hexc("#fff0c8"))
     m.box(1.72, 2.16, 1.81, 0.05, 0.16, 0.06, hexc("#e8b23a"))
     # sudy u vchodu
-    m.merge(barrel(), offset=(-1.95, 0, 1.0))
-    m.merge(barrel(), offset=(-1.95, 0, 0.35))
+    m.merge(_plain_barrel(), offset=(-1.95, 0, 1.0))
+    m.merge(_plain_barrel(), offset=(-1.95, 0, 0.35))
     return m
 
 
@@ -434,7 +469,7 @@ def smithy() -> Mesh:
     for x, h in ((0.25, 0.34), (0.45, 0.26), (0.68, 0.38)):
         m.box(x, 1.94 - h, -1.02, 0.03, h, 0.03, hexc("#5d5d6e"))
         m.box(x, 1.9 - h, -1.02, 0.11, 0.06, 0.04, IRON)
-    m.merge(barrel(), offset=(1.0, 0.12, -0.7))
+    m.merge(_plain_barrel(), offset=(1.0, 0.12, -0.7))
     return m
 
 
@@ -502,20 +537,22 @@ def market_stall(seed: int) -> Mesh:
             m.cylinder(x - 0.12 + (k % 3) * 0.12, 0.94, z - 0.075 + (k // 3) * 0.15, 0.058, 0.1,
                        tone(fruit, 0.9 + 0.1 * (k % 2)), sides=5, r_top=0.035)
     m.box(-0.45, 0.89, -0.16, 0.3, 0.16, 0.18, hexc("#c9a25a"))
-    m.merge(barrel(), offset=(1.02, 0, 0.2), scale=0.8)
+    m.merge(_plain_barrel(), offset=(1.02, 0, 0.2), scale=0.8)
     return m
 
 
 def fence() -> Mesh:
     m = Mesh()
     for x in (-0.45, 0.45):
-        m.box(x, 0, 0, 0.1, 0.8, 0.1, TIMBER)
-    m.box(0, 0.35, 0, 1.0, 0.07, 0.05, hexc("#8a5a3b"))
-    m.box(0, 0.62, 0, 1.0, 0.07, 0.05, hexc("#8a5a3b"))
+        m.box(x, 0, 0, 0.1, 0.73, 0.106, TIMBER)
+        m.prism([(0.053, 0.725), (-0.053, 0.725), (0.006, 0.822)], x - 0.048, x + 0.048, WOOD)
+    m.beam((-0.498, 0.36, 0.016), (0.498, 0.39, 0.016), 0.062, WOOD)
+    m.beam((-0.497, 0.666, -0.012), (0.496, 0.62, -0.012), 0.067, tone(WOOD, 1.12))
     return m
 
 
-def barrel() -> Mesh:
+def _plain_barrel() -> Mesh:
+    # Původní malý sud uvnitř hotového modelu kovárny.
     m = Mesh()
     m.cylinder(0, 0, 0, 0.26, 0.7, hexc("#9c6a46"), sides=8, top=hexc("#b07a52"))
     for y in (0.12, 0.55):
@@ -523,32 +560,84 @@ def barrel() -> Mesh:
     return m
 
 
+def barrel() -> Mesh:
+    m = Mesh()
+    wood = hexc("#9c6a46")
+    _faceted(m, [(0, 0, 0, 0.218, 0.218), (0, 0.18, 0, 0.256, 0.256),
+                 (0, 0.43, 0, 0.261, 0.261), (0, 0.67, 0, 0.222, 0.222)],
+             wood, random.Random(3), sides=9)
+    for y, r in ((0.092, 0.257), (0.295, 0.283), (0.557, 0.26)):
+        m.cylinder(0, y, 0, r, 0.052, IRON, sides=9)
+    m.cylinder(0, 0.655, 0, 0.20, 0.024, hexc("#b07a52"), sides=9)
+    m.box(0, 0.673, 0.021, 0.31, 0.014, 0.023, WOOD_DARK)
+    m.cylinder(0.074, 0.665, -0.071, 0.035, 0.03, TIMBER, sides=5)
+    return m
+
+
 def crate_m() -> Mesh:
     m = Mesh()
-    m.box(0, 0, 0, 0.7, 0.7, 0.7, hexc("#b07a52"), top=hexc("#c48d63"))
-    for y in (0.0, 0.62):
-        m.box(0, y, 0.355, 0.72, 0.08, 0.02, hexc("#6b4430"))
-    m.beam((-0.33, 0.06, 0.36), (0.33, 0.64, 0.36), 0.05, hexc("#6b4430"))
+    m.box(0, 0.027, 0, 0.659, 0.636, 0.659, TIMBER)
+    for i in range(4):
+        offset = (i - 1.5) * 0.17
+        color = tone(hexc("#b07a52"), (0.87, 0.99, 0.93, 1.07)[i])
+        for z in (-0.332, 0.335):
+            m.box(0, 0.345 + offset, z, 0.676, 0.158, 0.029, color)
+        for x in (-0.333, 0.336):
+            m.box(x, 0.345 + offset, 0, 0.029, 0.158, 0.676, color)
+        m.box(offset, 0.652, 0, 0.161, 0.05, 0.677, color)
+    for x in (-0.334, 0.334):
+        for z in (-0.336, 0.339):
+            m.box(x, 0, z, 0.053, 0.68, 0.065, WOOD_DARK)
+    for sign in (-1, 1):
+        m.beam((-0.332, 0.064 if sign > 0 else 0.625, sign * 0.349),
+               (0.332, 0.625 if sign > 0 else 0.064, sign * 0.349), 0.049, WOOD_DARK)
     return m
 
 
 def wheel() -> Mesh:
+    """Uzavřený osmiúhelníkový věnec a čtyři loukotě, s osou kola podél z."""
     m = Mesh()
-    m.cylinder(0, -0.04, 0, 0.32, 0.08, hexc("#6b4430"), sides=8, top=hexc("#8a5a3b"))
+    ring = [(math.sin(a * math.tau / 8), math.cos(a * math.tau / 8)) for a in range(8)]
+    front, back = 0.028, -0.028
+    # Tělesa výsečí registrujeme pro ořez skrytých ploch. Stěny mezi
+    # sousedními výsečemi jsou uvnitř společného věnce.
+    for i, (x0, y0) in enumerate(ring):
+        x1, y1 = ring[(i + 1) % len(ring)]
+        xy = [(x0 * 0.319, y0 * 0.319), (x1 * 0.319, y1 * 0.319),
+              (x1 * 0.253, y1 * 0.253), (x0 * 0.253, y0 * 0.253)]
+        a, b = [[(x, y, z) for x, y in xy] for z in (back, front)]
+        section = Mesh().loft([a, b], WOOD)
+        points, planes = section.solids[0]
+        color = tone(WOOD, 0.96 + 0.12 * (i % 2))
+        start = len(m.owner)
+        for normal_index, q in enumerate((a, b, [a[0], a[1], b[1], b[0]], [a[2], a[3], b[3], b[2]])):
+            direction = planes[(0, 1, 2, 4)[normal_index]][1]
+            m.poly(facing(q, direction), color if normal_index == 1 else tone(color, 0.82))
+        m.owner[start:] = [len(m.solids)] * (len(m.owner) - start)
+        m.solids.append((points, planes))
+        m.tint.append(color)
+    for a in (0.14, 0.14 + math.pi / 2):
+        x, y = math.cos(a) * 0.279, math.sin(a) * 0.279
+        m.beam((-x, -y, 0), (x, y, 0), 0.046, WOOD)
+    m.rod((0, 0, -0.044), (0, 0, 0.046), 0.09, WOOD_DARK, sides=5)
     return m
 
 
 def cart() -> Mesh:
     m = Mesh()
-    m.box(0, 0.35, 0, 1.6, 0.12, 0.9, hexc("#8a5a3b"), top=hexc("#a8744c"))
-    for z in (-0.45, 0.45):
-        m.box(0, 0.47, z, 1.6, 0.3, 0.06, hexc("#8a5a3b"))
-    m.box(-0.8, 0.47, 0, 0.06, 0.3, 0.9, hexc("#8a5a3b"))
-    for z in (-0.5, 0.5):
-        m.merge(wheel(), offset=(0.25, 0.32, z), rot_x=90)
-    m.beam((0.8, 0.4, -0.2), (1.6, 0.25, -0.2), 0.06, TIMBER)
-    m.beam((0.8, 0.4, 0.2), (1.6, 0.25, 0.2), 0.06, TIMBER)
-    m.box(-0.3, 0.59, 0.1, 0.5, 0.35, 0.5, THATCH)                     # seno
+    m.rod((0.25, 0.319, -0.55), (0.25, 0.319, 0.55), 0.047, IRON, sides=5)
+    for z in (-0.495, 0.495):
+        m.merge(wheel(), offset=(0.25, 0.319, z), rot_y=180 if z < 0 else 0)
+        m.beam((-0.77, 0.375, z * 0.55), (1.60, 0.245, z * 0.70), 0.071, TIMBER)
+    m.box(0.25, 0.29, 0, 0.116, 0.126, 0.86, WOOD_DARK)
+    for i in range(3):
+        m.box(0, 0.402 + 0.009 * (i % 2), (i - 1) * 0.293, 1.62, 0.067, 0.288, tone(WOOD, 1.08 + 0.06 * (i % 2)))
+    for z in (-0.435, 0.435):
+        side = [(z - 0.027, 0.42), (z + 0.027, 0.42), (z + 0.038, 0.762), (z - 0.032, 0.751)][::-1]
+        m.prism(side, -0.808, 0.78, tone(WOOD, 1.07))
+        m.box(-0.02, 0.566, z * 1.051, 1.615, 0.036, 0.032, WOOD_DARK)
+        m.box(0.707, 0.424, z * 1.022, 0.086, 0.376, 0.082, TIMBER)
+    m.box(-0.8, 0.444, 0, 0.061, 0.316, 0.86, WOOD)
     return m
 
 
@@ -570,8 +659,35 @@ def conifer(seed: int) -> Mesh:
     return m
 
 
+def _billet(length, radius, color, *, sides=6, back_ring=True) -> Mesh:
+    """Poleno podél osy X se středem v počátku: kůra a na čelech světlé dřevo s letokruhem."""
+    wood, core = hexc("#cf9d69"), hexc("#94603a")
+    rims = [[(x, radius * math.sin(i * math.tau / sides), radius * math.cos(i * math.tau / sides))
+             for i in range(sides)] for x in (-length / 2, length / 2)]
+    faces = []
+    for side, outer in zip((-1, 1), rims):
+        if side > 0 or back_ring:
+            inner = [(x, y * 0.6, z * 0.6) for x, y, z in outer]
+            for i in range(sides):
+                j = (i + 1) % sides
+                faces.append((facing([outer[i], outer[j], inner[j], inner[i]], (side, 0, 0)), wood))
+            faces.append((facing(inner, (side, 0, 0)), core))
+        else:
+            faces.append((facing(outer, (side, 0, 0)), wood))
+    a, b = rims
+    for i in range(sides):
+        j = (i + 1) % sides
+        out_dir = (0, a[i][1] + a[j][1], a[i][2] + a[j][2])
+        faces.append((facing([a[i], a[j], b[j], b[i]], out_dir), tone(color, 0.86 + 0.07 * (i % 3))))
+    return Mesh().hull(faces)
+
+
 def log() -> Mesh:
-    return Mesh().merge(Mesh().cylinder(0, -0.6, 0, 0.16, 1.2, WOOD, sides=6, top=hexc("#c48d63")), offset=(0, 0.1, 0), rot_z=90)
+    bark = hexc("#6e4a30")
+    m = Mesh().merge(_billet(1.2, 0.15, bark, sides=8), offset=(0, 0.13, 0))
+    m.rod((-0.29, 0.20, 0.026), (-0.19, 0.345, 0.074), 0.06, bark, sides=4, r_end=0.045)
+    m.rod((0.29, 0.18, -0.068), (0.37, 0.27, -0.12), 0.045, bark, sides=3, r_end=0.032)
+    return m
 
 
 def bridge() -> Mesh:
@@ -665,41 +781,69 @@ def gate(opened: bool = False) -> Mesh:
     return m
 
 
+def _arch_blocks(m: Mesh, x, y, z, radius, rise, band, depth, stone, trim, count=7) -> None:
+    for i in range(count):
+        a, b = i * math.pi / count, (i + 1) * math.pi / count
+        corners = [(x + math.cos(angle) * (radius + trim_size), y + math.sin(angle) * (rise + trim_size))
+                   for angle, trim_size in ((a, 0), (a, band), (b, band), (b, 0))]
+        key = i == count // 2
+        half = depth / 2 + (0.022 if key else 0)
+        m.loft([[(u, v, side) for u, v in corners] for side in (z - half, z + half)],
+               trim if key else tone(stone, 0.91 + 0.055 * (i % 3)))
+
+
 def city_arcade() -> Mesh:
     m = Mesh()
     m.box(0, 0, 0, 2.82, 0.16, 1.15, CASTLE)
-    m.box(0, 0.16, -0.44, 2.74, 1.73, 0.20, CASTLE)
+    m.box(0, 0.15, -0.44, 2.74, 2.15, 0.20, CASTLE)
     for x in (-1.12, 0.0, 1.12):
-        m.box(x, 0.16, 0.37, 0.34, 1.7, 0.34, CASTLE_TOP)
-        m.box(x, 1.78, 0.37, 0.46, 0.16, 0.45, CASTLE_TOP)
+        m.box(x, 0.15, 0.37, 0.37, 0.21, 0.37, STONE_DARK)
+        m.box(x, 0.34, 0.37, 0.31, 1.42, 0.34, CASTLE_TOP)
+        m.box(x, 1.72, 0.37, 0.46, 0.14, 0.45, CASTLE_TOP)
     for x in (-0.56, 0.56):
-        for side in (-1, 1):
-            m.beam((x + side * 0.53, 1.84, 0.37), (x + side * 0.26, 2.14, 0.37), 0.25, CASTLE_TOP)
-        m.box(x, 2.06, 0.38, 0.58, 0.28, 0.42, CASTLE)
-        m.box(x, 0.45, -0.13, 0.62, 0.10, 0.37, WOOD_DARK)
+        _arch_blocks(m, x, 1.845, 0.37, 0.361, 0.28, 0.194, 0.36, CASTLE, CASTLE_TOP)
+        m.box(x, 0.44, -0.118, 0.66, 0.103, 0.46, WOOD_DARK)
+        for side in (1,):
+            m.beam((x + side * 0.244, 0.25, -0.39), (x + side * 0.244, 0.44, 0.015), 0.048, TIMBER)
     m.box(0, 2.28, 0, 2.94, 0.19, 1.28, hexc("#8b564d"), top=hexc("#ab7055"))
-    m.box(-0.56, 1.96, 0.65, 0.35, 0.34, 0.04, hexc("#9f573c"))
-    m.box(-0.56, 2.03, 0.68, 0.10, 0.16, 0.03, hexc("#edc47a"))
     return m
+
 
 def mountain_cairn() -> Mesh:
     m = Mesh()
-    for y, r, h, color in [(0, 0.88, 0.36, "#696676"), (0.32, 0.64, 0.40, "#827d88"),
-                           (0.67, 0.48, 0.42, "#9691a0"), (1.03, 0.3, 0.48, "#a9a5ad")]:
-        m.cylinder(0, y, 0, r, h, hexc(color), sides=6, r_top=r * 0.85)
-    m.box(0, 1.11, 0.27, 0.12, 0.28, 0.06, hexc("#ffd074"))
+    rnd = random.Random(66)
+    for x, y, z, r, h, phase, color in (
+        (0, -0.025, 0, 0.88, 0.50, 0.06, "#696676"),
+        (-0.09, 0.37, 0.025, 0.64, 0.43, 0.39, "#827d88"),
+        (0.09, 0.69, -0.07, 0.50, 0.42, -0.24, "#9691a0"),
+        (0.016, 1.01, 0.035, 0.36, 0.31, 0.46, "#a9a5ad"),
+        (-0.05, 1.245, 0.06, 0.21, 0.27, 0.19, "#a9a5ad"),
+    ):
+        _boulder(m, x, y, z, r, h, r * 0.91, hexc(color), rnd, sides=6, phase=phase)
+    m.box(0.026, 0.782, 0.35, 0.075, 0.23, 0.053, hexc("#e3be79"))
     return m
 
 
 def forge_chimney() -> Mesh:
     m = Mesh()
+    stone, trim = hexc("#625360"), hexc("#494551")
     m.box(0, 0, 0, 1.28, 0.23, 1.28, hexc("#545160"))
-    m.box(0, 0.23, 0, 0.98, 1.25, 0.98, hexc("#625360"))
-    m.box(0, 1.48, 0, 0.66, 1.46, 0.66, hexc("#584c56"))
-    m.box(0, 2.83, 0, 0.82, 0.25, 0.82, hexc("#494551"))
-    for z in (-0.53, 0.53):
-        m.box(0, 0.33, z, 0.5, 0.55, 0.10, hexc("#372c32"))
-        m.box(0, 0.39, z * 1.12, 0.42, 0.19, 0.05, hexc("#ff9a42"))
+    m.box(0, 0.21, 0, 0.98, 1.22, 0.98, stone)
+    _faceted(m, [(0, 1.41, 0, 0.688, 0.688), (0, 1.89, 0, 0.444, 0.444)],
+             stone, random.Random(14), sides=4, phase=math.pi / 4)
+    m.box(0, 1.85, 0, 0.64, 1.02, 0.64, hexc("#584c56"))
+    m.box(0, 2.82, 0, 0.78, 0.067, 0.78, trim)
+    m.box(0, 2.872, 0, 0.57, 0.021, 0.57, hexc("#2b2433"))
+    for a in range(4):
+        mouth = Mesh().box(0, 2.88, 0.31, 0.82, 0.19, 0.19, trim)
+        for k in range(2):
+            mouth.box((-0.18, 0.04)[k], 2.0 + 0.31 * k, 0.327, 0.29, 0.13, 0.031, tone(stone, 0.83 + k * 0.25))
+            mouth.box((0.23, -0.19)[k], 0.97 + 0.24 * k, 0.495, 0.47, 0.143, 0.033, tone(stone, 1.11 + k * 0.13))
+        m.merge(mouth, rot_y=a * 90)
+    for z in (-0.506, 0.506):
+        m.box(0, 0.32, z, 0.51, 0.55, 0.055, hexc("#372c32"))
+        m.box(0, 0.32, z * 1.14, 0.59, 0.077, 0.16, trim)
+        m.box(0, 0.397, z * 1.073, 0.37, 0.14, 0.059, hexc("#d9772f"))
     return m
 
 
@@ -707,15 +851,21 @@ def travel_arch(trial: bool = False) -> Mesh:
     m = Mesh()
     stone = hexc("#60577e") if trial else CASTLE
     inlay = hexc("#b49bff") if trial else hexc("#e3be79")
-    for x in (-0.93, 0.93):
-        m.box(x, 0, 0, 0.47, 0.24, 0.70, stone)
-        m.box(x, 0.23, 0, 0.32, 1.65, 0.47, stone, top=CASTLE_TOP)
-        m.box(x, 0.83, 0.24, 0.08, 0.53, 0.035, inlay)
-        m.beam((x, 1.82, 0), (x * 0.55, 2.24, 0), 0.34, stone)
-    m.box(0, 2.09, 0, 1.24, 0.32, 0.44, stone, top=CASTLE_TOP, bottom=True)
-    m.box(0, 2.12, 0.23, 0.24, 0.24, 0.06, inlay)
+    trim = tone(stone, 1.18)
+    for side in (-1, 1):
+        x = side * 0.93
+        m.box(x, 0, 0, 0.47, 0.23, 0.70, stone)
+        m.box(x, 0.21, 0, 0.32, 1.54, 0.47, stone)
+        m.box(x, 1.70, 0, 0.404, 0.14, 0.53, trim)
+        for z in (-1, 1):
+            m.box(x, 0.70, z * 0.238, 0.15, 0.64, 0.032, STONE_DARK)
+            m.box(x, 0.76, z * 0.257, 0.046, 0.51, 0.017, inlay)
+            m.box(x, 0.97, z * 0.262, 0.116, 0.051, 0.016, inlay)
+    _arch_blocks(m, 0, 1.826, 0, 0.79, 0.422, 0.31, 0.489, stone, trim, count=7)
+    for z in (-1, 1):
+        m.box(0, 2.32, z * 0.264, 0.11, 0.12, 0.02, inlay)
     if trial:
-        m.cylinder(0, -0.02, 0, 0.88, 0.06, stone, sides=10, top=inlay)
+        m.cylinder(0, -0.02, 0, 0.88, 0.074, stone, sides=10, top=inlay)
     return m
 
 
@@ -795,20 +945,24 @@ def town_church() -> Mesh:
 
 def dungeon_wall() -> Mesh:
     m = Mesh()
-    m.box(0, 0, 0, 1.0, 2.8, 1.0, DUNGEON, top=hexc("#3a3650"))
-    for i in range(5):
-        m.box(-0.2 + (i % 2) * 0.3, 0.25 + i * 0.5, 0.505, 0.4, 0.2, 0.02, hexc("#5f5a75"))
-    if True:
-        m.box(0.35, 0.0, 0.45, 0.25, 0.3, 0.12, MOSS)
+    m.box(0, 0, 0, 0.96, 2.77, 0.96, DUNGEON)
+    m.box(0, 2.66, 0, 1.0, 0.14, 1.0, hexc("#5f5a75"))
+    for side in range(4):
+        face = Mesh()
+        for row in range(3):
+            seam = 0.11 if row % 2 else -0.11
+            for i, (left, right) in enumerate(((-0.474, seam - 0.018), (seam + 0.018, 0.476))):
+                face.box((left + right) / 2, 0.075 + row * 0.86, 0.489 + i * 0.007,
+                         right - left, 0.811, 0.05, tone(hexc("#5f5a75"), 0.83 + 0.09 * ((row + i + side) % 4)))
+        m.merge(face, rot_y=side * 90)
     return m
 
 
 def dungeon_pillar() -> Mesh:
-    m = Mesh()
-    m.box(0, 0, 0, 0.9, 0.3, 0.9, DUNGEON)
-    m.cylinder(0, 0.3, 0, 0.32, 2.4, hexc("#5f5a75"), sides=8)
-    m.box(0, 2.7, 0, 0.9, 0.3, 0.9, DUNGEON)
-    m.box(0.2, 0.3, 0.3, 0.2, 0.5, 0.12, MOSS)
+    m = _column(hexc("#5f5a75"), DUNGEON, 0.31, 2.74, 0.34)
+    for y in (0.84, 1.49, 2.14):
+        m.cylinder(0, y, 0, 0.34 - 0.016 * (y - 0.8), 0.068, tone(DUNGEON, 1.1), sides=8)
+    _boulder(m, 0.252, -0.013, 0.235, 0.18, 0.35, 0.18, MOSS, random.Random(42), sides=5)
     return m
 
 
@@ -861,118 +1015,223 @@ def cobweb() -> Mesh:
 
 def sarcophagus() -> Mesh:
     m = Mesh()
-    m.box(0, 0, 0, 0.9, 0.6, 1.8, hexc("#6d6880"), top=hexc("#8a85a0"))
-    m.box(0, 0.6, 0, 0.95, 0.12, 1.85, hexc("#8a85a0"), top=hexc("#a29cb8"))
-    m.box(0, 0.72, 0.2, 0.3, 0.05, 0.8, hexc("#6fd0f0"))              # runa
+    dark, body, lid = hexc("#6d6880"), hexc("#8a85a0"), hexc("#a29cb8")
+    m.box(0, 0, 0, 0.94, 0.13, 1.84, dark)
+    m.box(0, 0.11, 0, 0.84, 0.48, 1.74, body)
+    m.box(0, 0.574, 0, 0.95, 0.063, 1.85, dark)
+    _faceted(m, [(0, 0.627, 0, 0.638, 1.248), (0, 0.72, 0, 0.535, 1.151)],
+             lid, random.Random(37), sides=4, phase=math.pi / 4)
+    for z in (-0.88, 0.88):
+        m.box(0, 0.24, z, 0.40, 0.06, 0.04, lid)
+    # Sepjaté ruce a hlava na polštáři jako mělký náhrobní reliéf.
+    m.box(0, 0.701, -0.57, 0.29, 0.052, 0.29, body)
+    m.cylinder(0, 0.736, -0.58, 0.101, 0.072, lid, sides=7, r_top=0.077)
+    m.cylinder(0, 0.707, -0.43, 0.081, 0.057, lid, sides=6)
+    m.beam((0, 0.744, -0.39), (0, 0.736, 0.12), 0.205, lid)
+    for side in (-1, 1):
+        m.rod((side * 0.13, 0.742, -0.33), (side * 0.05, 0.794, -0.03), 0.057, lid, sides=5, r_end=0.034)
+        m.rod((side * 0.066, 0.743, 0.069), (side * 0.051, 0.736, 0.57), 0.085, lid, sides=5, r_end=0.055)
     return m
 
 
 def rune_stone(seed: int) -> Mesh:
+    """Menhir: tři různé obrysy (špičatý, široký oblý, ulomený šikmo), rovné čelo s runami a kameny u paty."""
     rnd = random.Random(seed)
+    kind = seed % 10
     m = Mesh()
-    m.box(0, 0, 0, 0.7, 1.6 + rnd.uniform(0, 0.4), 0.4, hexc("#7d7695"), top=hexc("#9c97ad"))
-    rune = hexc(rnd.choice(["#6fd0f0", "#a95bd1", "#9bd45c"]))
-    for i in range(3):
-        y = 0.4 + i * 0.4
-        m.box(0, y, 0.205, 0.32 if i % 2 else 0.12, 0.08, 0.02, rune)
-        m.box(0, y, 0.205, 0.08, 0.3, 0.02, rune)
+    outline = (
+        [(-0.27, -0.02), (0.30, -0.02), (0.35, 0.75), (0.23, 1.55), (0.02, 1.98), (-0.17, 1.62), (-0.31, 0.92)],
+        [(-0.33, -0.02), (0.34, -0.02), (0.37, 0.88), (0.28, 1.36), (0.09, 1.58), (-0.18, 1.53), (-0.35, 1.12)],
+        [(-0.25, -0.02), (0.31, -0.02), (0.33, 1.24), (0.29, 1.84), (0.14, 1.86), (-0.27, 1.30), (-0.34, 0.60)],
+    )[kind]
+    front = 0.192
+    rings = [[(x * k, y * (0.5 + 0.5 * k) if y > 0 else y, z) for x, y in outline]
+             for z, k in ((-0.215, 0.74), (-0.04, 1.0), (front, 0.93))]
+    m.loft(rings, STONE_DARK)
+    for x, z, r, h in ((-0.23, 0.07, 0.11, 0.20), (0.21, -0.09, 0.13, 0.27)):
+        _boulder(m, x, -0.05, z, r, h, r, tone(STONE_DARK, 0.86), rnd, sides=5, phase=x)
+    rune = hexc(("#6fd0f0", "#a95bd1", "#9bd45c")[kind])
+    marks = (((0.0, 0.52), (0.01, 0.99), (0.01, 1.40)), ((-0.10, 0.58), (0.11, 0.90), (-0.04, 1.22)),
+             ((0.02, 0.45), (0.05, 0.92), (0.10, 1.38)))[kind]
+    for i, (x, y) in enumerate(marks):
+        m.box(x, y - 0.132, front + 0.01, 0.037, 0.264, 0.034, rune)
+        for side in (-1, 1):
+            up = (i + kind) % 2 == 0
+            z = front + 0.018 + side * 0.003
+            m.beam((x, y, z), (x + side * 0.113, y + (0.104 if up else -0.104), z), 0.032, rune)
     return m
 
 
 def waystone() -> Mesh:
-    """Kompilační obelisk (fast travel): kamenný hranol se svítící runovou hlavicí."""
     m = Mesh()
-    m.box(0, 0, 0, 1.3, 0.25, 1.3, CASTLE, top=CASTLE_TOP)
-    m.box(0, 0.25, 0, 1.0, 0.25, 1.0, CASTLE_TOP)
-    m.cylinder(0, 0.5, 0, 0.42, 2.5, hexc("#7d7695"), sides=4, r_top=0.26)
-    m.cylinder(0, 3.0, 0, 0.26, 0.45, hexc("#6fd0f0"), sides=4, r_top=0.0)
-    for y in (1.1, 1.7, 2.3):
-        m.box(0, y, 0.33 - (y - 1.1) * 0.05, 0.2, 0.06, 0.02, hexc("#6fd0f0"))
+    m.box(0, 0, 0, 1.3, 0.18, 1.3, CASTLE, top=CASTLE_TOP)
+    _faceted(m, [(0, 0.166, 0, 0.58, 0.58), (0, 0.41, 0, 0.48, 0.48)],
+             CASTLE_TOP, random.Random(67), sides=8)
+    m.cylinder(0, 0.4, 0, 0.42, 2.38, STONE_DARK, sides=8, r_top=0.253)
+    m.cylinder(0, 2.71, 0, 0.296, 0.21, CASTLE_TOP, sides=8)
+    _faceted(m, [(0, 2.87, 0, 0.13, 0.13), (0, 3.13, 0, 0.26, 0.26), (0, 3.45, 0, 0, 0)],
+             hexc("#6fd0f0"), random.Random(4), sides=6)
+    for a in range(4):
+        strip = Mesh().beam((0, 0.53, 0.403), (0, 2.73, 0.269), 0.078, CASTLE)
+        for y in (1.13, 1.72, 2.31):
+            z = 0.403 - (y - 0.53) * 0.061
+            strip.box(0, y, z + 0.035, 0.135, 0.044, 0.032, hexc("#6fd0f0"))
+        m.merge(strip, rot_y=a * 90)
     return m
 
 
 def altar_self() -> Mesh:
-    """Oltář Sebe (DESIGN 3.8): kamenný stupňovitý oltář s otevřenou knihou a dvěma svícny, fialové runy."""
     m = Mesh()
     rune = hexc("#a95bd1")
-    m.box(0, 0, 0, 1.8, 0.2, 1.4, CASTLE, top=CASTLE_TOP)
-    m.box(0, 0.2, 0, 1.4, 0.2, 1.0, CASTLE_TOP)
-    m.box(0, 0.4, 0, 1.0, 0.6, 0.6, hexc("#7d7695"), top=hexc("#9c97ad"))
-    m.box(0, 1.0, 0, 1.2, 0.12, 0.75, hexc("#9c97ad"))
-    # runy na čelní straně
-    for x in (-0.3, 0.0, 0.3):
-        m.box(x, 0.55, 0.305, 0.08, 0.3, 0.02, rune)
-    m.box(0, 0.7, 0.305, 0.7, 0.05, 0.02, rune)
-    # otevřená kniha
-    m.box(-0.17, 1.12, 0, 0.32, 0.06, 0.42, hexc("#efe2c0"))
-    m.box(0.17, 1.12, 0, 0.32, 0.06, 0.42, hexc("#e4d2a6"))
-    m.box(0, 1.1, 0, 0.7, 0.04, 0.46, hexc("#6b2f2a"))
-    # svícny se svíčkami
-    for x in (-0.5, 0.5):
-        m.cylinder(x, 1.12, -0.22, 0.07, 0.12, hexc("#c8a24a"), sides=6)
-        m.cylinder(x, 1.24, -0.22, 0.05, 0.22, hexc("#f4f1ea"), sides=6)
-        m.cylinder(x, 1.46, -0.22, 0.03, 0.08, hexc("#ffd15c"), sides=4, r_top=0.0)
-    # krystal nad oltářem
-    m.cylinder(0, 1.5, -0.2, 0.0, 0.08, rune, sides=4, r_top=0.12)
-    m.cylinder(0, 1.58, -0.2, 0.12, 0.3, rune, sides=4, r_top=0.0)
+    m.box(0, 0, 0, 1.8, 0.17, 1.4, CASTLE, top=CASTLE_TOP)
+    m.box(0, 0.153, 0, 1.47, 0.19, 1.08, CASTLE_TOP)
+    m.box(0, 0.33, 0, 1.19, 0.18, 0.84, STONE_DARK)
+    m.box(0, 0.48, 0, 0.96, 0.55, 0.65, STONE_DARK)
+    for x in (-0.38, 0.38):
+        m.cylinder(x, 0.48, 0.266, 0.155, 0.61, CASTLE, sides=6, r_top=0.131)
+    m.box(0, 0.967, 0, 1.21, 0.142, 0.83, CASTLE_TOP)
+    m.box(0, 1.08, 0, 1.24, 0.072, 0.87, CASTLE_TOP)
+    m.box(0, 0.58, 0.329, 0.41, 0.33, 0.026, CASTLE)
+    m.box(0, 0.62, 0.35, 0.064, 0.237, 0.022, rune)
+    m.box(0, 0.72, 0.356, 0.292, 0.045, 0.019, rune)
+    m.box(0, 1.147, 0.123, 0.68, 0.038, 0.45, hexc("#6b2f2a"))
+    for side in (-1, 1):
+        page = Mesh().box(side * 0.16, 0, 0, 0.318, 0.054, 0.401, hexc("#efe2c0" if side > 0 else "#e4d2a6"))
+        m.merge(page, offset=(0, 1.164, 0.121), rot_z=side * 9)
+        x = side * 0.49
+        m.cylinder(x, 1.144, -0.18, 0.076, 0.09, hexc("#c8a24a"), sides=6, r_top=0.059)
+        m.cylinder(x, 1.223, -0.18, 0.046, 0.253, hexc("#f4f1ea"), sides=6)
+        m.cylinder(x, 1.47, -0.18, 0.026, 0.077, hexc("#ffd15c"), sides=4, r_top=0.0)
+    m.cylinder(0, 1.144, -0.307, 0.133, 0.18, CASTLE, sides=6, r_top=0.078)
+    _faceted(m, [(0, 1.303, -0.307, 0.038, 0.038), (0, 1.511, -0.307, 0.119, 0.119),
+                 (0.026, 1.855, -0.31, 0, 0)], rune, random.Random(34), sides=5)
     return m
 
 
 def notice_board() -> Mesh:
-    """Nástěnka ve vesnici (DESIGN_ONBOARDING §7): dva sloupky, deska se stříškou a připíchnuté lístky výzev."""
     m = Mesh()
-    post = hexc("#5c3b24")
-    m.box(-0.62, 0, 0, 0.12, 1.9, 0.12, post)
-    m.box(0.62, 0, 0, 0.12, 1.9, 0.12, post)
-    m.box(0, 0.7, 0, 1.4, 1.0, 0.08, hexc("#8a5a34"), top=hexc("#9c6a46"))
-    m.box(0, 1.72, 0, 1.6, 0.08, 0.36, hexc("#6b2f2a"))
-    for (x, y, col) in [(-0.38, 1.25, "#efe2c0"), (0.05, 1.3, "#f4e6c4"), (0.4, 1.15, "#e4d2a6"), (-0.2, 0.85, "#f4f1ea"),
-                        (0.3, 0.8, "#efe2c0")]:
-        m.box(x, y - 0.18, 0.05, 0.3, 0.32, 0.02, hexc(col))
-        m.box(x, y + 0.09, 0.065, 0.04, 0.04, 0.02, hexc("#c2353f"))
+    for x in (-0.62, 0.62):
+        m.box(x, 0, -0.017, 0.12, 1.75, 0.12, TIMBER)
+        m.box(x, 0, -0.017, 0.17, 0.19, 0.165, CASTLE)
+    m.box(0, 0.711, -0.009, 1.4, 0.969, 0.06, TIMBER)
+    for i in range(4):
+        m.box(0, 0.73 + i * 0.237, 0.024, 1.37, 0.222, 0.032, tone(WOOD, 1.0 + 0.12 * (i % 2)))
+    for y in (0.75, 1.54):
+        m.box(0, y, -0.055, 1.43, 0.076, 0.053, WOOD_DARK)
+    m.beam((-0.57, 0.79, -0.064), (0.58, 1.57, -0.064), 0.060, TIMBER)
+    roof = [(-0.174, 1.71), (0.183, 1.635), (0.183, 1.71), (-0.174, 1.818)][::-1]
+    m.prism(roof, -0.8, 0.8, SHINGLE)
+    for i, (x, y, col) in enumerate(((-0.39, 1.07, "#efe2c0"), (0.02, 1.12, "#f4e6c4"),
+                                      (0.40, 0.99, "#e4d2a6"), (-0.18, 0.76, "#f4f1ea"))):
+        width = 0.23 + i * 0.017
+        note = Mesh().box(0, -0.097, 0, width, 0.21, 0.013, hexc(col))
+        note.box(0.012, 0.085, 0.01, 0.034, 0.031, 0.013, hexc("#9f573c"))
+        note.box(-0.017, 0.03, 0.009, width * 0.61, 0.016, 0.011, hexc("#9c6a46"))
+        note.box(-0.032, -0.016, 0.014, width * 0.48, 0.016, 0.015, hexc("#9c6a46"))
+        m.merge(note, offset=(x, y + 0.13, 0.041), rot_z=(-1) ** i * (4 + 2 * i))
     return m
 
 
 def crystal(seed: int) -> Mesh:
     rnd = random.Random(seed)
     m = Mesh()
-    col = hexc(rnd.choice(["#a95bd1", "#6fd0f0", "#e590e6"]))
-    for i in range(5):
-        h = rnd.uniform(0.5, 1.3)
-        part = Mesh().cylinder(0, -0.35, 0, 0.13, h + 0.35, col, sides=5, r_top=0.0)
-        m.merge(part, offset=(rnd.uniform(-0.25, 0.25), 0, rnd.uniform(-0.25, 0.25)),
-                rot_x=rnd.uniform(-25, 25), rot_z=rnd.uniform(-25, 25))
-    m.blob(0, 0.0, 0, 0.3, hexc("#5f5a75"), seed, squash=0.6)
+    kind = seed % 10
+    color = hexc(("#a95bd1", "#6fd0f0", "#e590e6")[kind])
+    formations = (
+        [(-0.22, -0.08, -0.36, -0.12, 0.70, 0.128), (0.01, 0.02, 0.055, 0.08, 0.91, 0.172),
+         (0.16, 0.07, 0.32, 0.35, 0.64, 0.122), (-0.09, 0.11, -0.16, 0.38, 0.49, 0.083)],
+        [(-0.17, 0.04, -0.32, 0.24, 0.71, 0.118), (-0.015, -0.052, -0.062, -0.234, 1.09, 0.159),
+         (0.2, 0.07, 0.40, 0.26, 0.83, 0.134), (0.055, 0.16, 0.12, 0.42, 0.53, 0.105)],
+        [(-0.13, -0.07, -0.25, -0.25, 0.62, 0.116), (0.07, -0.04, 0.31, -0.025, 1.12, 0.160),
+         (0.20, 0.05, 0.529, 0.14, 0.73, 0.135), (-0.013, 0.136, -0.037, 0.35, 0.55, 0.098)],
+    )
+    _boulder(m, 0.035 if kind == 2 else 0, -0.28, 0.025, (0.306, 0.305, 0.335)[kind],
+             0.469, (0.391, 0.311, 0.384)[kind], hexc("#5f5a75"), rnd, sides=6)
+    for i, (x, z, tip_x, tip_z, h, r) in enumerate(formations[kind]):
+        pivot_x, pivot_z = (x + tip_x) / 2, (z + tip_z) / 2
+        _faceted(m, [(x, -0.071, z, r * 0.64, r * 0.64), (pivot_x, h * 0.64, pivot_z, r, r),
+                     (tip_x, h, tip_z, 0, 0)], tone(color, (0.76, 1.03, 0.94, 1.13)[i]),
+                 rnd, sides=5, phase=i * 0.38)
     return m
 
 
 def haystack() -> Mesh:
-    return Mesh().blob(0, 0.35, 0, 0.6, THATCH, 3, squash=0.75)
+    m = Mesh()
+    rnd = random.Random(3)
+    _faceted(m, [(0, -0.043, 0, 0.48, 0.478), (0, 0.114, 0, 0.59, 0.59),
+                 (-0.039, 0.33, 0.019, 0.555, 0.555)],
+             tone(THATCH, 0.88), rnd, sides=7, phase=0.22)
+    _faceted(m, [(-0.023, 0.24, 0.013, 0.505, 0.505), (-0.037, 0.45, 0.023, 0.488, 0.488),
+                 (-0.087, 0.68, 0.035, 0.235, 0.235), (-0.106, 0.755, 0.043, 0.079, 0.079)],
+             THATCH, rnd, sides=7, phase=0.46)
+    m.rod((-0.095, 0.525, 0.038), (-0.142, 0.915, 0.032), 0.045, WOOD, sides=5, r_end=0.028)
+    return m
 
 
 def woodpile() -> Mesh:
+    """Hranice polen čely dopředu: čtyři dole, tři v prohlubních, po stranách zarážky."""
     m = Mesh()
-    for i, (y, z) in enumerate([(0, -0.2), (0, 0.15), (0.3, -0.02)]):
-        m.merge(log(), offset=(0, y, z))
+    r = 0.147
+    bark = (hexc("#6e4a30"), hexc("#7d5637"), hexc("#5e3b27"))
+    spots = [(-0.441, 0), (-0.147, 0), (0.147, 0), (0.441, 0), (-0.294, 1), (0.0, 1), (0.294, 1)]
+    for i, (x, row) in enumerate(spots):
+        piece = _billet(0.54 + 0.02 * (i % 3), r, bark[i % 3], back_ring=False)
+        m.merge(piece, offset=(x, r * 0.866 - 0.004 + row * r * 1.725, 0.012 * (i % 3 - 1)), rot_y=-90)
+    for side in (-1, 1):
+        m.box(side * 0.605, 0, 0, 0.055, 0.40, 0.09, TIMBER)
     return m
 
 
 def lantern_post() -> Mesh:
     m = Mesh()
-    m.box(0, 0, 0, 0.12, 2.2, 0.12, TIMBER)
-    m.beam((0, 2.1, 0), (0.45, 2.1, 0), 0.07, TIMBER)
-    m.box(0.45, 1.75, 0, 0.2, 0.28, 0.2, IRON)
-    m.box(0.45, 1.79, 0, 0.14, 0.2, 0.21, hexc("#ffd15c"))
+    m.box(0, 0, 0, 0.12, 2.168, 0.12, TIMBER)
+    m.cylinder(0, 2.14, 0, 0.075, 0.1, WOOD, sides=4, r_top=0.025)
+    m.beam((0, 2.095, 0), (0.471, 2.102, 0), 0.061, WOOD_DARK)
+    m.beam((0.04, 1.855, 0), (0.295, 2.083, 0), 0.055, TIMBER)
+    m.rod((0.442, 2.105, 0), (0.442, 1.97, 0), 0.026, IRON, sides=5)
+    m.box(0.442, 1.745, 0, 0.122, 0.197, 0.122, hexc("#ffd15c"))
+    for x in (0.375, 0.509):
+        for z in (-0.066, 0.066):
+            m.box(x, 1.719, z, 0.022, 0.204, 0.022, IRON)
+    m.box(0.442, 1.722, 0, 0.172, 0.033, 0.172, IRON)
+    m.merge(Mesh().cylinder(0, 1.914, 0, 0.146, 0.083, IRON, sides=4, r_top=0.042),
+            offset=(0.442, 0, 0), rot_y=45)
     return m
 
 
 def banner(seed: int) -> Mesh:
-    rnd = random.Random(seed)
-    col = hexc(rnd.choice(["#c2353f", "#3b4f9e"]))
+    kind = seed % 10
+    col = hexc(("#c2353f", "#3b4f9e", "#3b6b4f")[kind])
+    gold = hexc(("#e8b23a", "#efe2c0", "#f7c66a")[kind])
     m = Mesh()
-    m.box(0, 0, 0, 0.08, 2.6, 0.08, TIMBER)
-    m.box(0.3, 1.6, 0, 0.5, 0.9, 0.03, col)
-    m.box(0.3, 1.95, 0, 0.18, 0.18, 0.04, hexc("#e8b23a"))
+    m.cylinder(0, 0, 0, 0.041, 2.53, TIMBER, sides=6, r_top=0.032)
+    m.cylinder(0, 2.518, 0, 0.047, 0.107, gold, sides=6, r_top=0.016)
+    m.rod((-0.047, 2.45, 0), (0.556, 2.45, 0), 0.026, WOOD_DARK, sides=6)
+    left, right, low, high, z = 0.058, 0.532, 1.79, 2.46, 0.009
+    if kind == 0:
+        m.sheet([(left, 1.59, z), (0.30, low, z), (0.30, high, z), (left, high, z)], 0.021, col)
+        z -= 0.007
+        m.sheet([(0.295, low, z), (right, 1.59, z), (right, high, z), (0.295, high, z)], 0.021, tone(col, 0.92))
+    else:
+        m.sheet([(left, low, z), (right, low, z), (right, high, z), (left, high, z)], 0.021, col)
+        for i in range(6):
+            x = left + 0.040 + i * 0.078
+            m.box(x, 1.64 + 0.035 * (i % 2), 0.002, 0.055, 0.15 - 0.035 * (i % 2) + 0.006, 0.018, gold)
+    for side in (-1, 1):
+        crest = Mesh()
+        if kind == 0:  # Meč.
+            crest.sheet([(0.275, 1.992, 0.019), (0.315, 1.992, 0.019), (0.315, 2.221, 0.019),
+                         (0.297, 2.263, 0.019), (0.275, 2.221, 0.019)], 0.014, gold)
+            crest.box(0.295, 2.032, 0.021, 0.169, 0.039, 0.017, gold)
+        elif kind == 1:  # Bílá hora.
+            crest.sheet([(0.142, 1.989, 0.022), (0.455, 1.989, 0.022), (0.297, 2.254, 0.022)], 0.017, gold)
+            crest.box(0.297, 1.937, 0.015, 0.329, 0.023, 0.017, gold)
+        else:  # Tři obilné klasy.
+            for x, y in ((0.225, 2.10), (0.297, 2.166), (0.37, 2.10)):
+                crest.box(x, 1.959, 0.015, 0.024, y - 1.954, 0.019, gold)
+                crest.sheet([(x - 0.033, y, 0.019), (x, y - 0.046, 0.019), (x + 0.033, y, 0.019),
+                             (x, y + 0.058, 0.019)], 0.014, gold)
+        m.merge(crest, rot_y=0 if side > 0 else 180, offset=(0, 0, 0) if side > 0 else (0.59, 0, -0.009 if kind == 0 else -0.003))
     return m
 
 
