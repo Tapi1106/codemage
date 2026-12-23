@@ -81,7 +81,7 @@ static func prop_surface(model_name: String) -> int:
 			break
 	# D-223: modely království a krajiny
 	for pair in [["khouse_", 3], ["castle_wall_", 7], ["tower_", 1], ["gatehouse_", 1], ["grand_castle_", 1],
-			["cathedral_", 1], ["town_hall_", 3], ["fountain_", 1], ["statue_", 1], ["crop_", 4], ["orchard_tree", 4],
+			["cathedral_", 1], ["ford_stones", 1], ["retaining_wall", 1], ["town_hall_", 3], ["fountain_", 1], ["statue_", 1], ["crop_", 4], ["orchard_tree", 4],
 			["far_mountain", 7], ["far_castle", 1], ["far_hills", 4]]:
 		if model_name.begins_with(pair[0]):
 			return pair[1]

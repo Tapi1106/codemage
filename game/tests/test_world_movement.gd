@@ -168,7 +168,7 @@ static func _find_char(grid: GridWorld, ch: String) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-func test_mountain_relief_keeps_ground_and_bridge_collision() -> void:
+func test_mountain_relief_keeps_ground_collision() -> void:
 	var mountains := preload("res://scenes/main/mountains.tscn").instantiate()
 	add_child_autofree(mountains)
 	await wait_physics_frames(3)
@@ -181,19 +181,23 @@ func test_mountain_relief_keeps_ground_and_bridge_collision() -> void:
 	assert_false(hit.is_empty(), "Na hřebeni je průchozí kolize")
 	if not hit.is_empty():
 		assert_almost_eq(hit.position.y, crest.y, 0.05)
-	var bridge := Vector3.INF
-	for z in grid.map_size.y:
-		for x in grid.map_size.x:
-			if grid.cell_char(x, z) == "B":
-				bridge = grid.grounded(Vector3(x + 0.5, 0, z + 0.5))
-				break
-		if bridge != Vector3.INF:
-			break
-	assert_ne(bridge, Vector3.INF)
-	if bridge != Vector3.INF:
-		ray.from = bridge + Vector3.UP
-		ray.to = bridge + Vector3.DOWN
-		hit = grid.get_world_3d().direct_space_state.intersect_ray(ray)
-		assert_false(hit.is_empty(), "Most přes rovnou vodu má vlastní podlahu")
+
+
+func test_city_relief_keeps_bridge_collision() -> void:
+	var grid := GridWorld.new()
+	grid.load_file("res://data/maps/city.txt")
+	add_child_autofree(grid)
+	await wait_physics_frames(3)
+	assert_true(grid.has_relief(), "Město má výškový terén")
+	var bridges := Bridges.read("city")
+	assert_false(bridges.is_empty(), "Město má most se záznamem")
+	for bridge: Dictionary in bridges:
+		var center: Vector2 = (bridge.a + bridge.b) * 0.5
+		var top := Vector3(center.x, Bridges.profile(bridge, 0.5), center.y)
+		var ray := PhysicsRayQueryParameters3D.create(top + Vector3.UP, top + Vector3.DOWN, 1)
+		var hit := grid.get_world_3d().direct_space_state.intersect_ray(ray)
+		assert_false(hit.is_empty(), "%s má vlastní kolizi paluby" % bridge.id)
 		if not hit.is_empty():
-			assert_almost_eq(hit.position.y, bridge.y, 0.05)
+			assert_eq(hit.collider.get_parent(), grid.get_node_or_null("Bridge_" + bridge.id),
+				"%s: paprsek zasáhl most" % bridge.id)
+			assert_almost_eq(hit.position.y, top.y, 0.05, "%s: kolize leží ve výšce paluby" % bridge.id)

@@ -33,6 +33,7 @@ var ground_tint := Color.WHITE
 var hide_gate_model := false
 var streamed_height := Callable()
 var streamed_tile := Callable()
+var in_world := false            ## výřez nebo blok otevřeného světa (bridge_offset = jeho roh ve světě)
 var streamed_castle_style := 0
 ## D-181: barva světla kompilačního obelisku podle regionu (každý region má „svůj“ obelisk)
 var waystone_color := Color("#6fd0f0")
@@ -158,6 +159,9 @@ var style_name := ""
 var data_only := false
 ## mimo obdélník regionu (příroda kolem) se výška ptá světa
 var outside_height := Callable()
+## D-256: paluby mostů {pole mapy: záznam}. Ve světě sdílené z WorldTerrain, bridge_offset = počátek výřezu.
+var bridge_cells: Dictionary = {}
+var bridge_offset := Vector2i.ZERO
 ## D-227: oblast pro navigaci a mapu – ve světě region i s okolní přírodou (může začínat v záporných souřadnicích)
 var view_rect := Rect2i()
 
@@ -194,6 +198,9 @@ func load_world_crop(path: String, ox: int, oz: int) -> void:
 			row += ch if ch >= "\uE190" and ch <= "\uE192" else WorldTerrain.tile_at(ox + x, oz + z)
 		rows.append(row)
 	streamed_height = func(x: int, z: int): return WorldTerrain.vertex_height(ox + x, oz + z)
+	bridge_cells = WorldTerrain.bridge_cells
+	bridge_offset = Vector2i(ox, oz)
+	in_world = true
 	load_text("\n".join(rows))
 	streamed_height = Callable()
 
@@ -228,6 +235,10 @@ func load_text(text: String) -> void:
 	_batches.clear()
 	_collider_shapes.clear()
 	_read_rows(text)
+	var own_bridges := [] if streamed_height.is_valid() else Bridges.read(_map_name)
+	if not streamed_height.is_valid():
+		bridge_cells = Bridges.cells(own_bridges)
+		bridge_offset = Vector2i.ZERO
 	if streamed_height.is_valid():
 		_heights.resize((map_size.x + 1) * (map_size.y + 1))
 		for z in map_size.y + 1:
@@ -253,6 +264,8 @@ func load_text(text: String) -> void:
 		for x in _rows[z].length():
 			_place(_rows[z][x], x, z)
 	_build_batches()
+	for b: Dictionary in own_bridges:
+		add_child(Bridges.build(b))
 	for i in range(portals.size() - 1, -1, -1):
 		if portals[i] != null:
 			break
@@ -337,6 +350,58 @@ func safe_spawn(requested: Vector3) -> Vector3:
 	return grounded(requested) if is_walkable(cell) else player_start
 
 
+## Nejbližší místo, odkud se dá odejít. Uložená pozice může po změně mapy ležet ve zdi, v řece nebo v uzavřeném dvorku.
+func nearest_walkable(requested: Vector3, radius := 48) -> Vector3:
+	var start := Vector2i(floori(requested.x), floori(requested.z))
+	if _has_room(start):
+		var under: Variant = bridge_cells.get(start + bridge_offset)
+		if under == null:
+			if _is_steady(start):
+				return grounded(requested)
+		else:
+			if requested.y != 0.0 and is_under_bridge(requested):
+				return requested      # plavec pod mostem při přechodu mezi regiony
+			var spot := Bridges.onto_deck(under, Vector2(requested.x, requested.z) + Vector2(bridge_offset)) - Vector2(bridge_offset)
+			return grounded(Vector3(spot.x, 0.0, spot.y))
+	var cells: Array[Vector2i] = []
+	for dz in range(-radius, radius + 1):
+		for dx in range(-radius, radius + 1):
+			if is_walkable(start + Vector2i(dx, dz)) and _is_steady(start + Vector2i(dx, dz)):
+				cells.append(Vector2i(dx, dz))
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.length_squared() < b.length_squared())
+	var closed := {}
+	for offset in cells:
+		if not closed.has(start + offset) and _has_room(start + offset, closed):
+			return grounded(Vector3(start.x + offset.x + 0.5, 0.0, start.y + offset.y + 0.5))
+	return player_start
+
+
+## Dá se na poli stát, aniž by hráč sjel dolů?
+func _is_steady(cell: Vector2i) -> bool:
+	var corners := [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE].map(
+		func(d: Vector2i) -> float: return terrain_height(cell.x + d.x, cell.y + d.y))
+	return corners.max() - corners.min() < 1.0
+
+
+## Navazuje na pole aspoň 300 průchozích polí? Projitá pole malého kouta zapíše do `closed`.
+func _has_room(cell: Vector2i, closed := {}) -> bool:
+	if not is_walkable(cell):
+		return false
+	var seen := {cell: true}
+	var queue: Array[Vector2i] = [cell]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_back()
+		for side in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = at + side
+			if not seen.has(next) and is_walkable(next):
+				seen[next] = true
+				queue.append(next)
+		if seen.size() >= 300:
+			return true
+	closed.merge(seen)
+	return false
+
+
 func cell_char(x: int, z: int) -> String:
 	if z < 0 or z >= _rows.size() or x < 0 or x >= _rows[z].length():
 		return streamed_tile.call(x, z) if streamed_tile.is_valid() else " "
@@ -399,8 +464,23 @@ func _height_vertex(x: int, z: int) -> float:
 	return _heights[z * (map_size.x + 1) + x] if has_relief() else 0.0
 
 
-## Stejná úhlopříčka dlaždice jako v síti a kolizi.
+## Kam se v místě postaví postava: na mostě paluba, jinak terén.
 func height_at(x: float, z: float) -> float:
+	return maxf(terrain_height(x, z), Bridges.deck(bridge_cells, x + bridge_offset.x, z + bridge_offset.y))
+
+
+## Pole mostu, který má vlastní záznam (D-256); ostatní „B“ v malých mapách kreslí _bridge po polích.
+func has_bridge(x: int, z: int) -> bool:
+	return bridge_cells.has(Vector2i(x, z) + bridge_offset)
+
+
+## Stojí bod pod palubou mostu (plavec v řece pod mostem)?
+func is_under_bridge(pos: Vector3) -> bool:
+	return pos.y < Bridges.deck(bridge_cells, pos.x + bridge_offset.x, pos.z + bridge_offset.y) - 0.6
+
+
+## Stejná úhlopříčka dlaždice jako v síti a kolizi.
+func terrain_height(x: float, z: float) -> float:
 	if outside_height.is_valid() and (x < 0.0 or z < 0.0 or x > map_size.x or z > map_size.y):
 		return outside_height.call(x, z)
 	if not has_relief() or x < 0.0 or z < 0.0 or x > map_size.x or z > map_size.y:
@@ -418,6 +498,13 @@ func height_at(x: float, z: float) -> float:
 
 func grounded(point: Vector3, offset := 0.0) -> Vector3:
 	return Vector3(point.x, height_at(point.x, point.z) + offset, point.z)
+
+
+## Zem pro kořist a efekty: co vzniklo pod mostem, zůstane pod ním a nevyskočí na palubu.
+func grounded_below(point: Vector3, offset := 0.0) -> Vector3:
+	if is_under_bridge(point):
+		return Vector3(point.x, terrain_height(point.x, point.z) + offset, point.z)
+	return grounded(point, offset)
 
 
 static func terrain_of(node: Node) -> GridWorld:
@@ -527,11 +614,18 @@ static func _hill(p: Vector2, center: Vector2, width: Vector2) -> float:
 
 ## Výška hladiny v místě (−INF, když tu voda není nebo mapa nemá dno). Na mostě a molu počítá s vodou pod nimi.
 func water_surface(x: float, z: float) -> float:
-	if ground_char(floori(x), floori(z)) != "~" or _style() == "memory_forge":
+	if ground_char(floori(x), floori(z)) != "~":
+		return -INF
+	if is_lava(floori(x), floori(z)):
 		return -INF
 	if not has_relief() and not outside_height.is_valid():
 		return -INF
-	return height_at(x, z) - WATER_DEPTH
+	return terrain_height(x, z) - WATER_DEPTH
+
+
+## Je pole vody ve skutečnosti láva?
+func is_lava(x: int, z: int) -> bool:
+	return WorldTerrain.lava_at(x + bridge_offset.x, z + bridge_offset.y) if in_world else _style() == "memory_forge"
 
 
 ## Vztlak: v hluboké vodě drží tělo ponořené o SWIM_DEPTH pod hladinou. Vrací svislou rychlost.
@@ -589,7 +683,7 @@ func _rows_have_water() -> bool:
 ## Obvod pole vody: rohy a u úzkých potoků i středy hran k další vodě. [[bod na úrovni břehu, hloubka vidět, hloubka kolize]]
 func _bed_outline(x: int, z: int) -> Array:
 	var w := map_size.x + 1
-	var lava := _style() == "memory_forge"
+	var lava := is_lava(x, z)
 	var look := 0.3 if lava else 1.0
 	var out := []
 	for i in 4:
@@ -606,6 +700,7 @@ func _bed_outline(x: int, z: int) -> Array:
 
 ## Dno, hladina a kolize jednoho pole vody.
 func _water_with_bed(tools: Dictionary, faces: PackedVector3Array, x: int, z: int, color: Color) -> void:
+	var lava := is_lava(x, z)
 	var outline := _bed_outline(x, z)
 	var center := Vector3.ZERO
 	var look := 0.0
@@ -620,20 +715,20 @@ func _water_with_bed(tools: Dictionary, faces: PackedVector3Array, x: int, z: in
 		+ _shore[(z + 1) * (map_size.x + 1) + x] + _shore[(z + 1) * (map_size.x + 1) + x + 1] == 0
 	look = DIP_LOOK if shallow else look / outline.size()
 	walk = DIP_WALK if shallow else walk / outline.size()
-	if shallow and _style() == "memory_forge":
+	if shallow and lava:
 		look *= 0.3
 		walk *= 0.3
 	var bed := Color("#8b7a55")
 	if _style() in ["swamp", "boss_r5"]:
 		bed = Color("#5d5b3c")
-	elif _style() == "memory_forge":
+	elif lava:
 		bed = Color("#514038")
 	if not tools.has("sand"):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tools["sand"] = st
 	var ground: SurfaceTool = tools["sand"]
-	var water: SurfaceTool = tools["water"]
+	var water: SurfaceTool = tools["lava" if lava else "water"]
 	for i in outline.size():
 		var a: Array = outline[i]
 		var b: Array = outline[(i + 1) % outline.size()]
@@ -669,10 +764,11 @@ func _build_ground() -> void:
 				continue
 			var info: Array = GROUND[g]
 			var kind: String = info[0]
-			if not tools.has(kind):
+			var layer: String = "lava" if kind == "water" and is_lava(x, z) else kind
+			if not tools.has(layer):
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
-				tools[kind] = st
+				tools[layer] = st
 			var col := Color(info[1]) * ground_tint
 			if style == "forest" and kind == "path":
 				col = col.lerp(Color("#c5a27b"), 0.62)
@@ -700,10 +796,10 @@ func _build_ground() -> void:
 			var d := Vector3(x, _height_vertex(x, z + 1) + y, z + 1)
 			if kind == "water":
 				var water_color := Color("#315d58") if style in ["swamp", "boss_r5"] else Color(info[1])
-				if style == "memory_forge":
+				if layer == "lava":
 					water_color = Color("#d43a17")
 				if _shore.is_empty():
-					_water_surface(tools[kind], a, b, c, d, x, z, water_color)
+					_water_surface(tools[layer], a, b, c, d, x, z, water_color)
 				else:
 					_water_with_bed(tools, faces, x, z, water_color)
 			elif has_relief():
@@ -720,7 +816,7 @@ func _build_ground() -> void:
 			else:
 				_quad(tools[kind], a, b, c, d, Vector3.UP, col)
 			if kind == "water":
-				if has_relief() and cell_char(x, z) == "B":
+				if has_relief() and cell_char(x, z) == "B" and not has_bridge(x, z):
 					var deck := Vector3.UP * WATER_DEPTH
 					faces.append_array(PackedVector3Array([a + deck, b + deck, c + deck, a + deck, c + deck, d + deck]))
 				if _shore.is_empty():
@@ -742,16 +838,16 @@ func _build_ground() -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = "Ground_" + kind
 		mi.mesh = st.commit()
-		if kind == "water":
+		if kind in ["water", "lava"]:
 			var water := ShaderMaterial.new()
 			water.shader = preload("res://shaders/river_surface.gdshader")
-			water.set_shader_parameter("clear", 0.0 if _shore.is_empty() or style == "memory_forge" else 1.0)
-			if style in ["swamp", "boss_r5"]:
-				water.set_shader_parameter("shallows", Color("#648972"))
-			elif style == "memory_forge":
+			water.set_shader_parameter("clear", 0.0 if _shore.is_empty() or kind == "lava" else 1.0)
+			if kind == "lava":
 				water.set_shader_parameter("shallows", Color("#ff7820"))
 				water.set_shader_parameter("ripple_tint", Color("#ffbd4b"))
 				water.set_shader_parameter("glow_strength", 1.1)
+			elif style in ["swamp", "boss_r5"]:
+				water.set_shader_parameter("shallows", Color("#648972"))
 			mi.material_override = water
 		else:
 			mi.material_override = Visual.world_material(patterns[kind], noise[kind], Color(0.25, 0.2, 0.35, 0.25), false)
@@ -849,7 +945,7 @@ func _water_surface(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 
 func _water_banks(tools: Dictionary, x: int, z: int) -> void:
 	var bank := Color("#53694d") if _style() in ["swamp", "boss_r5"] else Color("#746349")
-	if _style() == "memory_forge":
+	if is_lava(x, z):
 		bank = Color("#514038")
 	if not tools.has("path"):
 		var st := SurfaceTool.new()
@@ -1045,7 +1141,8 @@ func _place(ch: String, x: int, z: int) -> void:
 			_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(bsize.x, 2.0, bsize.y))
 		return
 	if kind == "bridge":
-		_bridge(x, z, center)
+		if not has_bridge(x, z):
+			_bridge(x, z, center)
 		return
 	if kind in HOUSE_KINDS:
 		center = house_base(center)
@@ -1073,7 +1170,7 @@ func _place(ch: String, x: int, z: int) -> void:
 	node.position = center
 	if kind == "riverboat":
 		node.position.y -= WATER_DEPTH - 0.12
-	if kind == "town_house" and ground_char(x, z - 2) in ["c", "s", "="] and ground_char(x, z + 2) not in ["c", "s", "="]:
+	if kind == "town_house" and _opens_to_street(x, z, -1) and not _opens_to_street(x, z, 1):
 		node.rotation.y = PI
 	if kind in ["tree", "autumn_tree", "conifer", "rock", "rock_big", "bush", "crystal", "haystack", "barrel"]:
 		node.rotation_degrees.y = float(seed_value % 360)
@@ -1361,6 +1458,20 @@ func styled(model_name: String) -> String:
 	return model_name
 
 
+## Vede před severní (−1) nebo jižní (1) průčelí městského domu ulice? Dvorek souseda ani zeď ulice nejsou.
+func _opens_to_street(x: int, z: int, side: int) -> bool:
+	return is_walkable(Vector2i(x, z + side * 2)) and ground_char(x, z + side * 2) in ["c", "s", "="]
+
+
+## Mlýn stojí kolem (místní +X) k nejbližší vodě.
+func _mill_rotation(x: int, z: int) -> float:
+	for reach in range(1, 7):
+		for side in BRIDGE_SIDES:
+			if ground_char(x + side[0].x * reach, z + side[0].y * reach) == "~":
+				return side[1]
+	return street_rotation(x, z)
+
+
 ## Natočení domu průčelím do ulice: hledá cestu těsně za půdorysem 3×3 (jih, východ, západ, sever).
 func street_rotation(x: int, z: int) -> float:
 	var best := 0.0
@@ -1369,6 +1480,8 @@ func street_rotation(x: int, z: int) -> float:
 		var dir: Vector2i = side[0]
 		var score := 0
 		for k in [2, 3]:
+			if cell_char(x + dir.x * k, z + dir.y * k) in ["h", "#", "Q", "T", "Y", "A", "R"]:
+				break      # dvorek souseda, hradba ani strom nejsou ulice
 			var g := ground_char(x + dir.x * k, z + dir.y * k)
 			score += 3 if g in ["c", "=", "s"] else (1 if g in ["p", "."] else 0)
 		if score > best_score:
@@ -1421,7 +1534,9 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 			if kind == "crop_vine" and (ground_char(x - 1, z) == "\uE199" or ground_char(x + 1, z) == "\uE199") \
 					and not (ground_char(x, z - 1) == "\uE199" or ground_char(x, z + 1) == "\uE199"):
 				yaw = 90.0
-			elif kind in ["windmill", "barn", "watermill"]:
+			elif kind == "watermill":
+				yaw = _mill_rotation(x, z)
+			elif kind in ["windmill", "barn"]:
 				yaw = street_rotation(x, z)
 			elif kind == "sailboat":
 				yaw = 90.0 if (ground_char(x - 3, z) == "~" and ground_char(x + 3, z) == "~") else 0.0

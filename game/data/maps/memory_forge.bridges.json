@@ -1,0 +1,4 @@
+{"version": 1, "bridges": [
+{"id": "memory_forge_00", "type": "draw", "a": [36.7, 10.5], "b": [41.05, 10.5], "width": 3.2, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -1.84, "spans": 1},
+{"id": "memory_forge_01", "type": "draw", "a": [36.7, 20.5], "b": [41.05, 20.5], "width": 3.2, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -1.84, "spans": 1}
+]}

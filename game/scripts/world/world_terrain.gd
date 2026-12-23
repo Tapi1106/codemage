@@ -30,10 +30,14 @@ static var _rows := PackedStringArray()
 static var _heights := PackedFloat32Array()
 static var size := Vector2i.ZERO
 static var meta: Dictionary = {}
+static var bridges: Array = []              ## záznamy mostů (D-256)
+static var bridge_cells: Dictionary = {}    ## {pole světa: záznam}
+static var _bridge_chunks: Dictionary = {}  ## {blok: [index mostu]} – most může ležet přes hranice bloků
 
 var target: Node3D
 var torch_energy := 2.2
 var chunks := {}
+var _bridge_nodes := {}       ## {index: Node3D}; most stojí, dokud je postavený aspoň jeden jeho blok
 var _queue: Array[Vector2i] = []
 var _center := Vector2i(-999, -999)
 var _tree_lods := {}
@@ -50,6 +54,14 @@ static func load_data() -> bool:
 	meta = JSON.parse_string(FileAccess.get_file_as_string(META))
 	_rows = FileAccess.get_file_as_string(MAP).replace("\r", "").strip_edges(false, true).split("\n")
 	size = Vector2i(int(meta.size[0]), int(meta.size[1]))
+	bridges = Bridges.read("world")
+	bridge_cells = Bridges.cells(bridges)
+	_bridge_chunks.clear()
+	for i in bridges.size():
+		var r := Bridges.bounds(bridges[i])
+		for z in range(floori(float(r.position.y) / CHUNK), floori(float(r.end.y - 1) / CHUNK) + 1):
+			for x in range(floori(float(r.position.x) / CHUNK), floori(float(r.end.x - 1) / CHUNK) + 1):
+				_bridge_chunks.get_or_add(Vector2i(x, z), []).append(i)
 	var data := FileAccess.get_file_as_bytes(HEIGHTS)
 	var w := data.decode_u16(4)
 	var h := data.decode_u16(6)
@@ -110,6 +122,21 @@ static func tile_at(x: int, z: int) -> String:
 	if z < 0 or z >= _rows.size() or x < 0 or x >= _rows[z].length():
 		return "Y"
 	return _rows[z][x]
+
+
+## Láva teče jen tam, kde ji má mapa Paměťové výhně. Řeky, které k výhni přitekly z krajiny, jsou voda.
+static var _forge_rows := PackedStringArray()
+static func lava_at(x: int, z: int) -> bool:
+	var forge := sector_named("memory_forge")
+	if forge.is_empty():
+		return false
+	x -= int(forge.origin[0])
+	z -= int(forge.origin[1])
+	if x < 0 or z < 0 or x >= int(forge.size[0]) or z >= int(forge.size[1]):
+		return false
+	if _forge_rows.is_empty():
+		_forge_rows = FileAccess.get_file_as_string("res://data/maps/memory_forge.txt").replace("\r", "").split("\n")
+	return z < _forge_rows.size() and x < _forge_rows[z].length() and _forge_rows[z][x] in ["~", "B"]
 
 
 static func vertex_height(x: int, z: int) -> float:
@@ -200,6 +227,7 @@ func _update_window(world_pos: Vector3) -> void:
 		if d.x > RADIUS + 1 or d.y > RADIUS + 1:
 			chunks[key].queue_free()
 			chunks.erase(key)
+			_drop_bridges(key)
 			_set_lod_visible(key, true)
 	_tree_queue.clear()
 	for z in range(center.y - TREE_LOD_RADIUS, center.y + TREE_LOD_RADIUS + 1):
@@ -235,6 +263,10 @@ func _build(key: Vector2i) -> void:
 		grid.ground_tint = Color("#b5a69c")
 	grid.streamed_height = func(x: int, z: int): return vertex_height(offset.x + x, offset.y + z)
 	grid.streamed_tile = func(x: int, z: int): return tile_at(offset.x + x, offset.y + z)
+	grid.outside_height = func(x: float, z: float): return height(offset.x + x, offset.y + z)
+	grid.in_world = true
+	grid.bridge_cells = bridge_cells
+	grid.bridge_offset = offset
 	grid.load_text("\n".join(rows))
 	for child in grid.get_children():
 		if child is MultiMeshInstance3D and TREE_BATCHES.any(func(prefix: String): return child.name.begins_with(prefix)):
@@ -243,7 +275,19 @@ func _build(key: Vector2i) -> void:
 			child.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(grid)
 	chunks[key] = grid
+	for i: int in _bridge_chunks.get(key, []):
+		if not _bridge_nodes.has(i):
+			_bridge_nodes[i] = Bridges.build(bridges[i])
+			add_child(_bridge_nodes[i])
 	_set_lod_visible(key, false)
+
+
+## Blok zmizel: odstraň mosty, ze kterých už nestojí žádný blok.
+func _drop_bridges(key: Vector2i) -> void:
+	for i: int in _bridge_chunks.get(key, []):
+		if _bridge_nodes.has(i) and not chunks.keys().any(func(k: Vector2i): return i in _bridge_chunks.get(k, [])):
+			_bridge_nodes[i].queue_free()
+			_bridge_nodes.erase(i)
 
 
 func _set_lod_visible(key: Vector2i, visible_lod: bool) -> void:
@@ -428,6 +472,9 @@ func _build_landmarks() -> void:
 		grid.style_name = sector_name_at(x, z)
 		grid.streamed_height = func(lx: int, lz: int): return vertex_height(x + lx, z + lz)
 		grid.streamed_tile = func(lx: int, lz: int): return tile_at(x + lx, z + lz)
+		grid.outside_height = func(lx: float, lz: float): return height(x + lx, z + lz)
+		grid.in_world = true
+		grid.bridge_offset = Vector2i(x, z)
 		grid.load_text(tile_at(x, z))
 		add_child(grid)
 		_landmarks.append({"node": grid, "chunk": chunk_of(Vector3(x, 0, z))})

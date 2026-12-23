@@ -1,0 +1,9 @@
+{"version": 1, "bridges": [
+{"id": "headers_city_00", "type": "stone", "a": [128.0, 217.7], "b": [128.0, 223.05], "width": 4.0, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -2.09, "spans": 1},
+{"id": "headers_city_01", "type": "stone", "a": [102.0, 217.7], "b": [102.0, 223.05], "width": 4.0, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -2.09, "spans": 1},
+{"id": "headers_city_02", "type": "stone", "a": [166.0, 217.7], "b": [166.0, 223.05], "width": 4.0, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -2.09, "spans": 1},
+{"id": "headers_city_03", "type": "stone", "a": [145.7, 206.0], "b": [151.05, 206.0], "width": 4.0, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -2.09, "spans": 1},
+{"id": "headers_city_04", "type": "stone", "a": [145.7, 238.0], "b": [151.05, 238.0], "width": 4.0, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -2.09, "spans": 1},
+{"id": "headers_city_05", "type": "stone", "a": [145.7, 180.0], "b": [151.05, 180.0], "width": 4.0, "ha": 0.0, "hb": 0.0, "crown": 0.0, "water": -0.35, "bed": -2.09, "spans": 1},
+{"id": "headers_city_06", "type": "stone", "a": [181.7, 206.0], "b": [207.05, 206.0], "width": 4.0, "ha": 0.0, "hb": 0.0, "crown": 1.5, "water": -0.35, "bed": -2.35, "spans": 4}
+]}

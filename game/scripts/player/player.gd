@@ -201,7 +201,7 @@ func surface_under() -> String:
 		return "grass"
 	var cx := int(floor(global_position.x))
 	var cz := int(floor(global_position.z))
-	if world.cell_char(cx, cz) == "B":
+	if world.cell_char(cx, cz) == "B" and not world.is_under_bridge(global_position):
 		return "wood"
 	var g := world.ground_char(cx, cz)
 	if not GridWorld.GROUND.has(g):
@@ -247,7 +247,7 @@ func jump_height() -> float:
 	if world == null:
 		return maxf(0.0, global_position.y)
 	var surface := world.water_surface(global_position.x, global_position.z)
-	var base := surface - GridWorld.SWIM_DEPTH if surface > -INF and world.cell_char(floori(global_position.x), floori(global_position.z)) != "B" \
+	var base := surface - GridWorld.SWIM_DEPTH if surface > -INF and (world.cell_char(floori(global_position.x), floori(global_position.z)) != "B" or world.is_under_bridge(global_position)) \
 		else world.height_at(global_position.x, global_position.z)
 	return maxf(0.0, global_position.y - base)
 
@@ -315,7 +315,7 @@ func is_wading() -> bool:
 		return false
 	var x := floori(global_position.x)
 	var z := floori(global_position.z)
-	return world.cell_char(x, z) != "B" and world.ground_char(x, z) == "~"
+	return (world.cell_char(x, z) != "B" or world.is_under_bridge(global_position)) and world.ground_char(x, z) == "~"
 
 
 func screen_to_world(input: Vector2) -> Vector3:

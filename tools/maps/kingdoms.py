@@ -30,6 +30,7 @@ from scipy import ndimage
 SQRT2 = 2 ** 0.5
 
 from build_maps import Grid, OUT, _walkable
+import crossings
 
 W, H = 256, 304
 CORE_W, CORE_H = 128, 97
@@ -76,6 +77,13 @@ class Kingdom:
         for z, row in enumerate(self.core):
             for x, ch in enumerate(row):
                 self.g.g[z][x] = ch
+        core = np.array(self.core, dtype=object)
+        core = np.array([list(r) for r in core], dtype="<U1")
+        self.bridges = crossings.refit(core, _walkable, name)      # mosty jádra: kolmo přes potok (D-256)
+        crossings.link(core, self.bridges, _walkable, name, min_size=12, reach=22.0)
+        for z in range(CORE_H):
+            for x in range(CORE_W):
+                self.g.g[z][x] = str(core[z, x])
         self.land = np.zeros((H + 1, W + 1))        # tvar krajiny (kopce, hory) na vrcholech
         self.protect = np.zeros((H, W), dtype=bool)  # buňky, které se už nemají přepisovat
         self.protect[:CORE_H, :CORE_W] = True
@@ -113,8 +121,14 @@ class Kingdom:
     def free(self, x, z):
         return self.inside(x, z) and not self.core_cell(x, z) and not self.protect[z, x] and self.get(x, z) in FREE
 
+    STEEP = 1.35     ## dům smí stát jen tam, kde se terén kolem (9×9 m) nezvedá víc (D-257)
+
+    def mild(self, cx, cz, reach=4, limit=None):
+        part = self.land[max(0, cz - reach):cz + reach + 2, max(0, cx - reach):cx + reach + 2]
+        return float(np.ptp(part)) <= (self.STEEP if limit is None else limit)
+
     def area_free(self, x0, z0, x1, z1):
-        return all(self.free(x, z) for z in range(z0, z1 + 1) for x in range(x0, x1 + 1))
+        return self.mild((x0 + x1) // 2, (z0 + z1) // 2) and all(self.free(x, z) for z in range(z0, z1 + 1) for x in range(x0, x1 + 1))
 
     def stamp(self, cx, cz, ch, rx, rz, protect=True):
         """Velký objekt: středový znak + neprůchozí půdorys 'h'."""
@@ -133,7 +147,7 @@ class Kingdom:
         self.set(cx, cz, ch, force=True)
 
     def road(self, pts, width=3, ch="c", force=False):
-        """Lomená cesta přes body (4-souvislá), šířka v políčkách."""
+        """Lomená cesta přes body (4-souvislá), šířka v políčkách. Vodu vynechá – přes ni vede jen crossing (D-256)."""
         cells = []
         pts = [(round(p[0]), round(p[1])) for p in pts]
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
@@ -151,9 +165,9 @@ class Kingdom:
             for dz in range(r0, r0 + width):
                 for dx in range(r0, r0 + width):
                     c = self.get(x + dx, z + dz)
-                    if c == "~":
-                        self.set(x + dx, z + dz, "B", force=True)
-                    elif force or c in FREE + "TYAkrR=c_" or c == FURROWS or c == CROPS:
+                    if c in "~B":
+                        continue
+                    if force or c in FREE + "TYAkrR=c_" or c == FURROWS or c == CROPS:
                         if c not in "Bh#Q" and c != GATEHOUSE:
                             self.set(x + dx, z + dz, ch, force=force)
         return cells
@@ -173,6 +187,17 @@ class Kingdom:
                 out.append((round(x), round(z)))
         out.append((round(pts[-1][0]), round(pts[-1][1])))
         return out
+
+    def smooth_line(self, pts, step=0.6):
+        """Hladká křivka přes body v desetinných souřadnicích (koryto řeky bez schodů)."""
+        p = np.array([pts[0]] + list(pts) + [pts[-1]], dtype=float)
+        out = []
+        for i in range(1, len(p) - 2):
+            n = max(2, int(np.hypot(*(p[i + 1] - p[i])) / step))
+            t = (np.arange(n) / n)[:, None]
+            out.append(0.5 * (2 * p[i] + (p[i + 1] - p[i - 1]) * t + (2 * p[i - 1] - 5 * p[i] + 4 * p[i + 1] - p[i + 2]) * t ** 2
+                              + (3 * p[i] - p[i - 1] - 3 * p[i + 1] + p[i + 2]) * t ** 3))
+        return np.vstack(out + [p[-1:]])
 
     # ------------------------------------------------------------ opevnění
     def ellipse_cells(self, cx, cz, rx, rz):
@@ -315,14 +340,14 @@ class Kingdom:
     def river(self, pts, width, bridges=(), quays=()):
         """Řeka podél bodů (šířka v políčkách); bridges = indexy vzorků, kde vede most."""
         line = self.curve(pts, 10)
+        fine = np.array(self.smooth_line(pts), dtype=float)
         water = set()
-        for i, (x, z) in enumerate(line):
-            w = width + 1.5 * math.sin(i / 13.0)
-            r = int(w / 2 + 0.5)
-            for dz in range(-r - 1, r + 2):
-                for dx in range(-r - 1, r + 2):
-                    if dx * dx + dz * dz <= (w / 2) ** 2:
-                        water.add((x + dx, z + dz))
+        for i, (x, z) in enumerate(fine):
+            r = (width + 1.5 * math.sin(i / 60.0) + 0.6 * math.sin(i / 23.0)) / 2
+            for zz in range(int(z - r - 1), int(z + r + 2)):
+                for xx in range(int(x - r - 1), int(x + r + 2)):
+                    if (xx + 0.5 - x) ** 2 + (zz + 0.5 - z) ** 2 <= r * r:
+                        water.add((xx, zz))
         for x, z in water:
             if self.inside(x, z) and not self.core_cell(x, z):
                 self.set(x, z, "~", force=True)
@@ -338,25 +363,62 @@ class Kingdom:
                     self.set(x, z, "~", force=True)
                     self.mark(x, z)
 
-    def bridge(self, x0, z0, x1, z1, width=3):
-        """Most přes vodu: kde je voda, položí most, jinak dlažbu."""
-        cells = self.road([(x0, z0), (x1, z1)], width=width, ch="c", force=True)
-        for x, z in cells:
-            for d in range(-(width // 2), width // 2 + 1):
-                for xx, zz in ((x + d, z), (x, z + d)):
-                    pass
-        return cells
+    def water_mask(self):
+        return np.isin(np.array(self.g.g, dtype="<U1"), ["~", "B"])
 
-    def bridge_cells(self, x0, z0, x1, z1, width=3):
-        steps = max(abs(x1 - x0), abs(z1 - z0), 1)
-        for i in range(steps + 1):
-            x = round(x0 + (x1 - x0) * i / steps)
-            z = round(z0 + (z1 - z0) * i / steps)
-            for d in range(-(width // 2), width // 2 + 1):
-                xx, zz = (x + d, z) if abs(z1 - z0) > abs(x1 - x0) else (x, z + d)
-                c = self.get(xx, zz)
-                self.set(xx, zz, "B" if c in "~B" else "c", force=True)
-                self.mark(xx, zz)
+    def crossing(self, x, z, kind="stone", radius=14, axis=None, reach=8.0):
+        """Most přes vodu kolmo na proud v nejlepším místě poblíž bodu (axis = pevný směr, např. v ose brány).
+        Vrací body za oběma konci mostu, na které má navázat cesta: (západní/severní, východní/jižní)."""
+        water = self.water_mask()
+        if axis:
+            b = crossings.straight(water, x - axis[0] * reach, z - axis[1] * reach, x + axis[0] * reach, z + axis[1] * reach, kind, "")
+        else:
+            firm = ~water & ~np.isin(np.array(self.g.g, dtype="<U1"), list("#Qh" + GATEHOUSE + HOUSE))
+            zone = np.zeros((H, W), dtype=bool)
+            zone[max(0, z - radius):z + radius + 1, max(0, x - radius):x + radius + 1] = True
+            found = crossings.near(crossings.candidates(water, firm, reach=26.0, spacing=1, width=crossings.KINDS[kind][0], zone=zone), x, z, radius)
+            assert found, f"{self.name}: u ({x},{z}) nejde postavit most"
+            b = crossings.make(found[0], kind, "")
+        b["id"] = f"{self.name}_{len(self.bridges):02d}"
+        self.bridges.append(b)
+        zone, mask, _, _ = crossings.rectangle(b, (H, W), extra=0.0, beyond=2.5)
+        for zz, xx in zip(*np.nonzero(mask)):
+            xx, zz = int(xx) + zone[1].start, int(zz) + zone[0].start
+            if self.get(xx, zz) in "#Q" + GATEHOUSE:
+                continue
+            self.set(xx, zz, "B" if water[zz, xx] else "c" if kind in ("stone", "draw") else "=", force=True)
+            self.mark(xx, zz)
+        ends = crossings.ends(b, 2.0)
+        return tuple(sorted(((round(ex - 0.5), round(ez - 0.5)) for ex, ez in ends), key=lambda p: p[0] * abs(b["b"][0] - b["a"][0]) + p[1] * abs(b["b"][1] - b["a"][1])))
+
+    def watermill(self, rows, side=1):
+        """Vodní mlýn těsně u řeky, aby kolo stálo v proudu: první vhodné místo v daných řádcích (side 1 = východní břeh)."""
+        for z in rows:
+            wet = [x for x in range(130, 230) if self.get(x, z) == "~"]
+            if not wet:
+                continue
+            x = max(wet) + 2 if side > 0 else min(wet) - 2
+            if all(self.get(x - 2 * side, z + d) == "~" for d in (-1, 0, 1)) and all(
+                    self.free(x + dx, z + dz) for dx in (-1, 0, 1) for dz in range(-2, 3)):
+                self.stamp(x, z, WATERMILL, 1, 2)
+                return x, z
+        return None
+
+    def slopes(self, away, center, rock=0.42):
+        """Hradní vrch: strmé stráně skála, traviny a keře, mírné jižní stráně vinice a sady (domy tam nesmějí)."""
+        gz, gx = np.gradient(self.land)
+        grade = np.hypot(gx, gz)[:H, :W]
+        for z in range(H):
+            for x in range(W):
+                if not (1.0 < away[z, x] < 46.0) or not self.free(x, z) or self.land[z, x] < 1.0:
+                    continue
+                r = self.rnd.random()
+                if grade[z, x] > rock:
+                    self.set(x, z, "R" if r < 0.16 else "r" if r < 0.3 else "k" if r < 0.4 else ",")
+                elif grade[z, x] > 0.13 and z > center[1] + 24 and away[z, x] > 5:
+                    self.set(x, z, VINE if z % 3 == 0 else ",")
+                elif grade[z, x] > 0.13:
+                    self.set(x, z, ORCHARD if x % 4 == 0 and z % 4 == 0 else "k" if r < 0.03 else "," if r < 0.6 else ".")
 
     def quay(self, water, step=1):
         """Nábřeží: dlážděný pás podél vody, sem tam molo a loď."""
@@ -366,7 +428,17 @@ class Kingdom:
                 if self.free(nx, nz) or self.get(nx, nz) in GRASS:
                     self.set(nx, nz, "c", force=True)
 
+    def courtyard(self, cx, cz, rx, rz):
+        """Nádvoří uvnitř hradeb: udusaná tráva bez lesa, keřů a skal."""
+        for z in range(cz - rz, cz + rz + 1):
+            for x in range(cx - rx, cx + rx + 1):
+                if ((x - cx) / (rx - 0.5)) ** 2 + ((z - cz) / (rz - 0.5)) ** 2 < 1 and self.free(x, z):
+                    self.set(x, z, ",", force=True)
+                    self.mark(x, z)
+
     def boats(self, water, count):
+        spans = [((b["a"][0] + b["b"][0]) / 2, (b["a"][1] + b["b"][1]) / 2, crossings.geometry(b)[4] / 2) for b in self.bridges]
+        water = {c for c in water if all(math.hypot(c[0] - x, c[1] - z) > r + 9 for x, z, r in spans)}
         cand = [c for c in water if all((c[0] + dx, c[1] + dz) in water for dx in range(-2, 3) for dz in range(-4, 5))]
         self.rnd.shuffle(cand)
         used = []
@@ -493,6 +565,9 @@ class Kingdom:
         out = self.limit_roads(out)
         out = self.level_footings(out)
         out[vwater] = np.minimum(out[vwater], 0.0)
+        grid = np.array(g.g, dtype="<U1")
+        crossings.bank_levels(out, grid, self.bridges)
+        crossings.settle(out, self.bridges, fixed=vwater)
         self.h = out
         return out
 
@@ -600,7 +675,63 @@ class Kingdom:
         out[street] = orig[street]
         return out
 
+    def doors(self):
+        """Dveře každého domu vedou na místo, kam se dá dojít (hra otáčí průčelí do ulice, GridWorld.street_rotation).
+        Kde ulice chybí, prošlápne se k průčelí dvorek; dům bez jakéhokoli přístupu se nestaví."""
+        def walk(c):
+            return _walkable(c) or c in GATEHOUSE + WHEAT + VEG + VINE + FLOWERS + FURROWS + CROPS
+        paved, soft = "c=s", GRASS + ",.*dkTYAp" + VEG + FLOWERS + HEDGE
+        sides = ((0, 1), (1, 0), (-1, 0), (0, -1))
+        homes = [(x, z) for z in range(3, H - 3) for x in range(3, W - 3) if self.g.g[z][x] == HOUSE]
+        start = next((x, z) for z in range(H) for x in range(W) if self.g.g[z][x] == "@")
+        gone = 0
+        for _ in range(8):
+            seen = np.zeros((H, W), dtype=bool)
+            seen[start[1], start[0]] = True
+            free = np.array([[walk(c) for c in line] for line in self.g.g])
+            seen = ndimage.binary_propagation(seen, mask=free)
+            changed = False
+            for x, z in homes:
+                if self.g.g[z][x] != HOUSE:
+                    continue
+                def score(d):
+                    total = 0
+                    for i in (2, 3):
+                        c = self.g.g[z + d[1] * i][x + d[0] * i]
+                        if c in tuple("h#QTYAR"):
+                            break
+                        total += 3 if c in paved else (1 if c in ".p" else 0)
+                    return total
+                def reached(d):
+                    for s in (-1, 0, 1):
+                        for i in (2, 3, 4):
+                            nx, nz = x + d[0] * i - d[1] * s, z + d[1] * i + d[0] * s
+                            if not free[nz, nx]:
+                                break
+                            if seen[nz, nx]:
+                                return True
+                    return False
+                if reached(max(sides, key=score)):
+                    continue
+                changed = True
+                for d in sides:
+                    cells = [(x + d[0] * i, z + d[1] * i) for i in (2, 3)]
+                    if reached(d) and all(self.g.g[cz][cx] in soft + paved for cx, cz in cells) and all(score(o) < 6 for o in sides if o != d):
+                        for cx, cz in cells:
+                            self.g.g[cz][cx] = "c"
+                        break
+                else:
+                    gone += 1
+                    for dz in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            if self.g.g[z + dz][x + dx] in "h" + HOUSE:
+                                self.g.g[z + dz][x + dx] = VEG if dz == 0 else ","
+            if not changed:
+                break
+        print(self.name, "domy bez přístupu nahrazené zahradou:", gone, "z", len(homes))
+
     def save(self):
+        self.doors()
         _ensure_reachable_all(self)
         self.g.save(self.name + ".txt")
         data = bytearray(b"CMH1")
@@ -608,6 +739,7 @@ class Kingdom:
         cm = np.clip(np.round(self.h * 100), -32000, 32000).astype("<i2")
         data += cm.tobytes()
         (OUT / f"{self.name}.heights").write_bytes(bytes(data))
+        crossings.save(OUT / f"{self.name}.bridges.json", self.bridges)
 
     def relocate_east_exit(self):
         """Východní výstup regionu přesune na nový východní okraj (stejná výška z), cestu prodlouží."""
@@ -621,7 +753,13 @@ class Kingdom:
         x, z, ch = moved
         self.g.g[z][x] = "="
         # cesta z jádra na nový okraj
-        self.road([(x, z), (W - 5, z)], 3, "=", force=False)
+        row = [xx for xx in range(CORE_W, W) if self.get(xx, z) == "~"]
+        if row:
+            west, east = self.crossing((min(row) + max(row)) // 2, z, "stone", 16)
+            self.road(self.curve([(x, z), (CORE_W + 6, z), (west[0] - 8, west[1]), west]), 3, "=")
+            self.road(self.curve([east, (east[0] + 8, east[1]), (min(W - 12, east[0] + 26), z), (W - 5, z)]), 3, "=")
+        else:
+            self.road([(x, z), (W - 5, z)], 3, "=", force=False)
         for xx in range(CORE_W - 6, CORE_W):
             for dz in (-1, 0, 1):
                 c = self.g.g[z + dz][xx]
@@ -671,31 +809,10 @@ def _ensure_reachable_all(k: Kingdom):
             if n not in seen and 0 <= n[0] < W and 0 <= n[1] < H and walk(g.g[n[1]][n[0]]):
                 seen.add(n)
                 q.append(n)
-    targets = [(x, z) for z in range(H) for x in range(W) if g.g[z][x] in GATEHOUSE + TRAVEL and (x, z) not in seen]
-    for t in targets:
-        best = min(seen, key=lambda s: abs(s[0] - t[0]) + abs(s[1] - t[1]))
-        x, z = t
-        while (x, z) != best:
-            if x != best[0]:
-                x += 1 if best[0] > x else -1
-            else:
-                z += 1 if best[1] > z else -1
-            if k.core_cell(x, z):
-                continue
-            c = g.g[z][x]
-            if c == "~":
-                g.g[z][x] = "B"
-            elif not walk(c):
-                g.g[z][x] = "="
-        q = deque([t])
-        seen.add(t)
-        while q:
-            x, z = q.popleft()
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                n = (x + dx, z + dz)
-                if n not in seen and 0 <= n[0] < W and 0 <= n[1] < H and walk(g.g[n[1]][n[0]]):
-                    seen.add(n)
-                    q.append(n)
+    missing = [(x, z) for z in range(H) for x in range(W) if g.g[z][x] in GATEHOUSE + TRAVEL + CASTLE
+               and not any((x + dx, z + dz) in seen for dx in range(-14 if g.g[z][x] == CASTLE else 0, 15 if g.g[z][x] == CASTLE else 1)
+                           for dz in range(-14 if g.g[z][x] == CASTLE else 0, 15 if g.g[z][x] == CASTLE else 1))]
+    assert not missing, f"{k.name}: nedosažitelné {missing}"
 
 
 def border(k: Kingdom, kinds="TYR"):
@@ -721,7 +838,7 @@ def connect_core(k: Kingdom, south_x: int, east_z: int):
             x = south_x + dx
             c = k.g.g[z][x] if z < H else "."
             if c in "TYARrk,.d#Qw" or (z >= CORE_H - 1):
-                k.g.g[z][x] = "c" if c not in "~" else "B"
+                k.g.g[z][x] = "c" if c not in "~B" else c
     for x in range(CORE_W - 4, CORE_W + 2):
         for dz in (-1, 0, 1):
             z = east_z + dz
@@ -731,22 +848,42 @@ def connect_core(k: Kingdom, south_x: int, east_z: int):
 
 
 # ====================================================================== Město Funkcí
+def spur(cx, cz, ax, az, top, height, feet, xs, zs, warp=0.0):
+    """Hradní vrch (D-257): plochý vrchol tvaru elipsy ax × az, který klesá do okolí. feet = {úhel ve stupních: délka
+    úpatí v m} – mírné svahy mají dlouhé úpatí, skalní stěna krátké; mezi směry se plynule přechází, takže vrch není
+    kruhový. Úhel 0 = východ, 90 = jih. warp = nepravidelnost obrysu (m) ve vrcholech mapy. top = okraj vrcholu navíc."""
+    dx, dz = xs - cx, zs - cz
+    r = np.hypot(dx / ax, dz / az)
+    reach = np.hypot(dx, dz)
+    out = reach * (1 - 1 / np.maximum(r, 1e-6)) - top + warp        # vzdálenost od okraje plošiny
+    angle = np.degrees(np.arctan2(dz, dx)) % 360
+    keys = sorted(feet)
+    foot = np.interp(angle, keys + [keys[0] + 360], [feet[k] for k in keys] + [feet[keys[0]]], period=None) if keys[0] == 0 else None
+    u = np.clip(out / foot, 0.0, 1.0)
+    # nahoře zaoblený okraj, dole dlouhé ploché úpatí (ne kužel): nejstrmější je horní polovina
+    fall = 1 - (1 - u) ** 2.2 * (1 + 1.2 * u)
+    return height * (1 - np.clip(fall, 0.0, 1.0)), out
+
+
+# ====================================================================== Město Funkcí
 def build_city():
     k = Kingdom("city", 4401)
     rnd = k.rnd
-    land = np.zeros((H + 1, W + 1))
     zs, xs = np.mgrid[0:H + 1, 0:W + 1]
-    # hradní kopec na východním břehu
-    hill_c = (206, 196)
-    d = np.hypot(xs - hill_c[0], (zs - hill_c[1]) * 1.1)
-    # D-250: plochý vrchol pokryje hrad i hradby (poloměr 24 × 20); svah končí před řekou (≈ 45 polí od středu),
-    # jinak ho srovnání břehu na hladinu useklo do srázu a cesta od mostu k bráně byla krpál
-    land += 7.0 * (1 - smoothstep(27.0, 50.0, d))
-    # mírné návrší Starého města a kopce na okrajích
-    land += 2.2 * (1 - smoothstep(20.0, 60.0, np.hypot(xs - 82, zs - 196)))
-    land += 6.0 * smoothstep(0.55, 0.95, k.noise2) * smoothstep(30.0, 0.0, np.minimum(np.minimum(xs, W - xs), H - zs))
-    # řeka: od severovýchodu přes střed k jihu
-    river_pts = [(196, 0), (182, 40), (166, 92), (150, 140), (150, 190), (162, 240), (150, 280), (146, 304)]
+    # --- krajina nejdřív (D-257): řeka v nivě, na východě hřbet, který končí ostrohem nad řekou; na něm hrad
+    river_pts = [(196, 0), (186, 40), (166, 88), (150, 132), (147, 170), (152, 204), (163, 240), (156, 276), (146, 304)]
+    cc = (214, 190)
+    warp = (k.noise2 - 0.5) * 14 + (k.noise - 0.5) * 4
+    warp *= smoothstep(1.0, 1.5, np.hypot((xs - cc[0]) / 25, (zs - cc[1]) / 21))
+    feet = {0: 90, 40: 76, 90: 62, 115: 62, 140: 64, 165: 32, 190: 24, 215: 34, 250: 60, 300: 76}
+    hill, away = spur(cc[0], cc[1] + 2, 25, 21, 2.0, 13.0, feet, xs, zs, warp)
+    ridge = 10.5 * np.exp(-(((zs - 180 + (xs - 214) * 0.3) / 46.0) ** 2)) * smoothstep(205.0, 244.0, xs)
+    land = np.maximum(hill, ridge)
+    land = np.where(away > 4, ndimage.gaussian_filter(land, 4.0), land)
+    # mírné návrší Starého města a zvlněná krajina při okrajích
+    land += 2.2 * (1 - smoothstep(16.0, 74.0, np.hypot(xs - 80, (zs - 196) * 1.1)))
+    land += 4.0 * smoothstep(0.5, 0.95, k.noise2) * smoothstep(46.0, 0.0, np.minimum(np.minimum(xs, W - xs), H - zs)) * (zs > 60)
+    k.land = land
     line, water = k.river(river_pts, 9)
     # Staré město – oválné hradby na západním břehu
     oc = (84, 196)
@@ -754,6 +891,16 @@ def build_city():
     inside_old = lambda x, z: ((x - oc[0]) / 48.5) ** 2 + ((z - oc[1]) / 42.5) ** 2 < 1
     for g_ in gates.values():
         k.through_gate(g_)
+    # hrad na ostrohu: jediná brána z přístupné jižní strany, na západě skála nad řekou
+    k.square(cc[0], cc[1], 12, 10, "s")
+    k.stamp(cc[0], cc[1], CASTLE, 10, 8)
+    k.courtyard(cc[0], cc[1] + 2, 24, 20)
+    castle_gates = k.wall_ring(cc[0], cc[1] + 2, 24, 20, gates=("s",), tower_every=9)
+    k.through_gate(castle_gates["s"])
+    # mosty: kamenný u východní brány, dřevěné na venkovských cestách
+    old_w, old_e = k.crossing(148, 197, "stone", 12)
+    north_w, north_e = k.crossing(156, 118, "wood", 14)
+    south_w, south_e = k.crossing(160, 262, "wood", 14)
     # hlavní ulice: kříž bran + okružní ulice + paprsky
     main_ns = k.road(k.curve([gates["n"][1], (86, 175), (82, 196), (84, 220), gates["s"][1]]), 3, "c", force=True)
     main_ew = k.road(k.curve([gates["w"][1], (60, 192), (84, 196), (110, 200), gates["e"][1]]), 3, "c", force=True)
@@ -779,32 +926,31 @@ def build_city():
     for street, dens in ((main_ns, 1.0), (main_ew, 1.0), (ring_cells, 0.95), (spokes, 0.9), (lanes, 0.85)):
         k.house_rows(street, dens, inside_old)
     k.fill_block(oc[0] - 46, oc[1] - 40, oc[0] + 46, oc[1] + 40, inside_old)
-    # nábřeží a přístav Starého města (řeka je za východní branou)
-    k.road(k.curve([gates["e"][0], (gates["e"][0][0] + 6, 198), (146, 198)]), 3, "c", force=True)
-    k.quay({c for c in water if 150 <= c[1] <= 236})
-    k.boats({c for c in water if c[1] >= 120}, 5)
-    for z in range(170, 232, 6):
-        for x in range(120, 160):
+    # nábřeží a přístav Starého města (řeka je za východní branou), mola mimo most
+    k.road([gates["e"][0], old_w], 3, "c", force=True)
+    k.quay({c for c in water if 158 <= c[1] <= 236 and c[0] < 158})
+    k.boats({c for c in water if c[1] >= 130}, 5)
+    for z in range(166, 234, 9):
+        if abs(z - old_w[1]) < 8:
+            continue
+        for x in range(120, 170):
             if k.get(x, z) == "~" and k.get(x - 1, z) == "c":
-                for j in range(4):
+                for j in range(3):
                     if k.get(x + j, z) == "~":
                         k.set(x + j, z, PIER, force=True)
                 break
-    # kamenné mosty
-    k.bridge_cells(134, 196, 176, 196, 3)
-    k.bridge_cells(150, 120, 186, 120, 3)
-    k.bridge_cells(128, 262, 174, 262, 3)
-    # hrad na kopci za řekou
-    k.square(206, 192, 12, 10, "s")
-    k.stamp(206, 192, CASTLE, 10, 8)
-    castle_gates = k.wall_ring(206, 194, 24, 20, gates=("w", "s"), tower_every=9)
-    for g_ in castle_gates.values():
-        k.through_gate(g_)
-    k.road(k.curve([(176, 196), (186, 205), (184, 216), gates_s := castle_gates["s"][0], castle_gates["s"][1]]), 3, "c", force=True)
-    k.road(k.curve([(176, 196), castle_gates["w"][0], castle_gates["w"][1]]), 3, "c", force=True)
-    # podhradí – Malá strana mezi řekou a hradem
-    for z in range(172, 236, 7):
-        k.house_rows(k.road([(170, z), (182, z + 2)], 1, "c"), 0.8)
+    # podhradí: ulice po nivě pod skálou, dál k jihu se rozšiřuje; k hradu stoupá cesta od jihu po mírném svahu
+    foot = k.road(k.curve([old_e, (old_e[0] + 5, old_e[1] + 8), (170, 224), (177, 246), (180, 262)]), 3, "c", force=True)
+    climb = k.road(k.curve([(177, 246), (194, 250), (212, 246), (222, 234), castle_gates["s"][0], castle_gates["s"][1]]), 3, "c", force=True)
+    upstream = k.road(k.curve([old_e, (old_e[0] + 4, old_e[1] - 10), (163, 168), (165, 146), north_e]), 2, "=")
+    back = k.road(k.curve([(177, 246), (186, 232), (182, 220), (172, 224)]), 2, "c")
+    lane = k.road(k.curve([(180, 262), (196, 264), (208, 262)]), 2, "c")
+    south = k.road(k.curve([(178, 262), (186, 276), (202, 277), (216, 268)]), 2, "c")
+    cross = k.road([(196, 250), (196, 277)], 2, "c") + k.road([(172, 230), (171, 252), (178, 254)], 2, "c")
+    k.road(k.curve([(180, 262), (178, 266), south_e]), 3, "=")
+    k.market(186, 256, 4, 3) if k.area_free(182, 253, 190, 259) else None
+    for street, dens in ((foot, 1.0), (back, 0.9), (lane, 1.0), (south, 0.95), (cross, 0.95), (climb[:len(climb) // 3], 0.9), (upstream, 0.35)):
+        k.house_rows(street, dens)
     # Nové město – pravidelné ulice na jihozápadě s vlastní hradbou
     nc = (70, 272)
     new_gates = k.wall_ring(nc[0], nc[1], 46, 22, gates=("n", "e", "w"), tower_every=12)
@@ -819,18 +965,22 @@ def build_city():
         k.house_rows(k.road([(30, z), (110, z)], 2, "c"), 0.9, inside_new)
     k.market(70, 272, 5, 3)
     k.road([gates["s"][0], new_gates["n"][0]], 3, "c", force=True)
+    k.road(k.curve([new_gates["e"][0], (134, 270), south_w]), 3, "=")
     # venkov: pole, sady, mlýny, osady, lesy
     k.road(k.curve([gates["w"][0], (24, 200), (10, 230), (4, 260)]), 2, "=")
     k.road(k.curve([gates["n"][0], (84, 140), (64, 110), (64, 96)]), 3, "=")
-    k.road(k.curve([(186, 120), (210, 110), (236, 96), (252, 70)]), 2, "=")
-    k.road(k.curve([(174, 262), (206, 270), (240, 282)]), 2, "=")
-    k.hamlet(222, 60, 6)
-    k.hamlet(226, 282, 4)
-    k.stamp(214, 96, WINDMILL, 1, 1)
-    k.stamp(236, 128, WINDMILL, 1, 1)
-    for x, z in ((172, 150), (172, 238)):
-        if k.area_free(x - 1, z - 2, x + 1, z + 2):
-            k.stamp(x, z, WATERMILL, 1, 2)
+    k.road(k.curve([(84, 142), (110, 134), north_w]), 2, "=")
+    k.road(k.curve([north_e, (196, 112), (222, 104), (240, 88), (240, 62)]), 2, "=")
+    k.road(k.curve([(208, 262), (226, 272), (240, 284)]), 2, "=")
+    k.hamlet(222, 78, 6)
+    k.hamlet(228, 284, 4)
+    # větrný mlýn na otevřeném návrší, vodní mlýn přímo u řeky (kolo v proudu)
+    for spot in ((226, 118), (236, 132), (214, 92)):
+        if k.area_free(spot[0] - 2, spot[1] - 2, spot[0] + 2, spot[1] + 2):
+            k.stamp(*spot, WINDMILL, 1, 1)
+    k.watermill(range(136, 156), side=1)
+    k.watermill(range(228, 246), side=1)
+    k.slopes(away, cc)
     k.farmland(130, 4, 250, 92, 45)
     k.farmland(190, 236, 250, 296, 20)
     k.farmland(8, 106, 120, 150, 26, kinds=(WHEAT, VEG, ORCHARD, ORCHARD))
@@ -839,7 +989,6 @@ def build_city():
     border(k)
     k.relocate_east_exit()
     connect_core(k, 84, 59)
-    land = land
     k.heights(land)
     return k
 
@@ -850,70 +999,85 @@ def build_citadel():
     rnd = k.rnd
     zs, xs = np.mgrid[0:H + 1, 0:W + 1]
     mc = (150, 206)
-    d = np.hypot((xs - mc[0]) * 0.95, (zs - mc[1]) * 1.12)
-    # D-250: tři plošiny spojené mírnými svahy (max. ≈ 28°). Hradby stojí na rovné hraně plošiny (vnější d ≈ 75,
-    # střední ≈ 44, hradní ≈ 23), svah začíná až za nimi. Dřív byly terasy schody 6–10 m na 6 polích přímo pod
-    # hradbami (hradby visely, cesty přes brány se nedaly vyjít).
-    land = 4.0 * (1 - smoothstep(77.0, 90.0, d)) + 6.0 * (1 - smoothstep(46.0, 72.0, d)) + 6.0 * (1 - smoothstep(25.0, 42.0, d))
-    land += 9.0 * smoothstep(0.5, 0.95, k.noise2) * smoothstep(84.0, 100.0, d)   # horské hřbety mimo město
-    land += 14.0 * smoothstep(40.0, 0.0, np.minimum(W - xs, H - zs))             # pohoří na jihovýchodě
+    # D-257: město na ostrohu, kterým končí jihovýchodní pohoří. Dolní město stojí na povlovném úpatí, střední hradby na
+    # širokém hřbetu a hrad na skále, která padá strmě jen k severu a východu; k jihu a západu klesá mírně k cestě.
+    cc = (150, 197)                                             # hrad blíž k severní hraně skály
+    dx, dz = xs - mc[0], zs - mc[1]
+    ring = np.hypot(dx / 78.0, dz / 68.0)                      # 1 = vnější hradby, 0,59 = střední
+    angle = np.arctan2(dz, dx)
+    wobble = (k.noise2 - 0.5) * 0.12 + 0.03 * np.sin(2 * angle + 0.7) + 0.02 * np.sin(3 * angle + 2.0)
+    r_ = ring + wobble * smoothstep(0.9, 1.3, ring) * smoothstep(1.9, 1.4, ring)
+    land = np.interp(r_, [0.0, 0.57, 0.62, 1.0, 1.3, 2.0], [6.6, 6.5, 5.8, 3.9, 1.9, 0.0])
+    land = ndimage.gaussian_filter(land, 1.5)
+    feet = {0: 27, 45: 32, 90: 34, 135: 32, 180: 30, 210: 29, 240: 19, 270: 10, 300: 15, 330: 25}
+    rock, away = spur(cc[0], cc[1], 25, 22, 1.5, 7.0, feet, xs, zs, (k.noise - 0.5) * 3 * smoothstep(1.0, 1.4, np.hypot((xs - cc[0]) / 25, (zs - cc[1]) / 22)))
+    land += rock
+    # hřbet k jihovýchodu: ostroh navazuje na pohoří (vně hradeb)
+    axis = (dx * 0.78 + dz * 0.62, -dx * 0.62 + dz * 0.78)
+    outside = smoothstep(1.05, 1.8, ring)
+    land = np.maximum(land, 9.0 * np.exp(-(axis[1] / 40.0) ** 2) * smoothstep(60.0, 112.0, axis[0]) * outside)
+    land += 8.0 * smoothstep(0.5, 0.95, k.noise2) * smoothstep(1.2, 1.6, ring) * (zs > 100)     # horské hřbety mimo město
+    land += 12.0 * smoothstep(58.0, 0.0, np.minimum(W - xs, H - zs)) * outside                   # pohoří na jihovýchodě
+    k.land = land
     # tři prstence hradeb
     g1 = k.wall_ring(mc[0], mc[1], 78, 68, gates=("n", "w", "e", "s"), tower_every=10)
     g2 = k.wall_ring(mc[0], mc[1], 46, 40, gates=("n", "s"), tower_every=8)
-    g3 = k.wall_ring(mc[0], mc[1], 24, 21, gates=("s",), tower_every=6)
+    outer = lambda x, z: ((x - mc[0]) / 76.5) ** 2 + ((z - mc[1]) / 66.5) ** 2 < 1 and ((x - mc[0]) / 47.5) ** 2 + ((z - mc[1]) / 41.5) ** 2 > 1
+    middle = lambda x, z: ((x - mc[0]) / 44.5) ** 2 + ((z - mc[1]) / 38.5) ** 2 < 1 and ((x - cc[0]) / 25.5) ** 2 + ((z - cc[1]) / 22.5) ** 2 > 1
+    # vše uvnitř vnějších hradeb (nesmí zarůst lesem)
+    walled = lambda x, z: ((x - mc[0]) / 78.5) ** 2 + ((z - mc[1]) / 68.5) ** 2 < 1
+    # hrad na vrcholu
+    k.square(cc[0], cc[1], 13, 11)
+    k.stamp(cc[0], cc[1] - 2, CASTLE, 10, 8)
+    k.courtyard(cc[0], cc[1], 24, 21)
+    g3 = k.wall_ring(cc[0], cc[1], 24, 21, gates=("s",), tower_every=6)
     for gg in (g1, g2, g3):
         for g_ in gg.values():
             k.through_gate(g_)
-    outer = lambda x, z: ((x - mc[0]) / 76.5) ** 2 + ((z - mc[1]) / 66.5) ** 2 < 1 and ((x - mc[0]) / 47.5) ** 2 + ((z - mc[1]) / 41.5) ** 2 > 1
-    middle = lambda x, z: ((x - mc[0]) / 44.5) ** 2 + ((z - mc[1]) / 38.5) ** 2 < 1 and ((x - mc[0]) / 25.5) ** 2 + ((z - mc[1]) / 22.5) ** 2 > 1
-    # vše uvnitř vnějších hradeb (serpentiny k hradu se nesmí vrátit trávě ani zarůst lesem)
-    walled = lambda x, z: ((x - mc[0]) / 78.5) ** 2 + ((z - mc[1]) / 68.5) ** 2 < 1
-    # hrad na vrcholu
-    k.square(mc[0], mc[1], 13, 11)
-    k.stamp(mc[0], mc[1] - 2, CASTLE, 10, 8)
-    # serpentina: severní brána → okruh → střední brána → jižní hradní brána
-    k.road(k.curve([g1["n"][1], (150, 150), (196, 170), (200, 210), (176, 246), g2["s"][0]]), 3, "c", force=True)
-    k.road(k.curve([g2["s"][1], (128, 236), (118, 206), (132, 176), (166, 178), (176, 210), g3["s"][0]]), 3, "c", force=True)
-    k.road([g3["s"][1], (mc[0], mc[1] + 9)], 3, "c", force=True)
-    # pravidelné ulice dolního města (bastida) – mřížka v prstenci
+    # pravidelné ulice dolního města (bastida) – mřížka jen v prstenci dolního města
     streets = []
     for x in range(78, 226, 10):
         streets += k.road([(x, 140), (x, 274)], 2, "c")
     for z in range(144, 274, 9):
         streets += k.road([(74, z), (228, z)], 2, "c")
-    # dlažbu mimo prstenec vrať trávě (mřížka jen uvnitř dolního města)
     for z in range(130, 285):
         for x in range(66, 236):
-            if k.get(x, z) == "c" and not outer(x, z) and not walled(x, z) and not k.protect[z, x]:
+            if k.get(x, z) == "c" and not outer(x, z) and not k.protect[z, x]:
                 k.set(x, z, ",")
-    for z in range(130, 285):
-        for x in range(66, 236):
-            if k.get(x, z) == "c" and not outer(x, z) and not middle(x, z):
-                pass
+    streets = [c for c in streets if outer(*c)]
+    # severní brána → dolní město → jižní střední brána → serpentina po mírné straně → hradní brána
+    k.road(k.curve([g1["n"][1], (150, 150), (196, 170), (200, 210), (176, 246), g2["s"][0]]), 3, "c", force=True)
+    climb = k.road(k.curve([g2["s"][1], (158, 239), (170, 233), (166, 227), (152, 226), g3["s"][0]]), 3, "c", force=True)
+    k.road([g3["s"][1], (cc[0], cc[1] + 9)], 3, "c", force=True)
+    # stavby dolního města: tržiště u severní brány s radnicí, katedrála na západě, cvičiště na východě
+    k.market(150, 149, 8, 4)
+    k.square(168, 150, 6, 4)
+    k.stamp(168, 150, HALL, 3, 2)
+    k.square(90, 226, 7, 11)
+    k.stamp(90, 226, CATHEDRAL, 4, 8)
+    for x, z in ((208, 186), (210, 226)):
+        k.square(x, z, 5, 3)
+        for ddx in (-3, 0, 3):
+            k.set(x + ddx, z, "+", force=True)
     k.house_rows(streets, 0.95, outer)
     k.fill_block(72, 138, 228, 276, outer)
-    # střední terasa: kasárny, cvičiště, katedrála, radnice
-    k.square(150, 246, 8, 4)
-    k.stamp(150, 246, HALL, 3, 2)
-    k.square(118, 206, 5, 9)
-    k.stamp(118, 206, CATHEDRAL, 4, 8)
-    for x, z in ((180, 196), (182, 214)):
-        k.square(x, z, 5, 3)
-        for dx in (-3, 0, 3):
-            k.set(x + dx, z, "+", force=True)
-    k.house_rows(k.road(k.curve([(128, 170), (150, 166), (172, 172)]), 2, "c"), 0.9, middle)
-    k.fill_block(108, 168, 192, 244, middle, gardens=False)
-    # tržiště u severní brány a jezero
-    k.market(150, 150, 8, 4)
-    k.lake(214, 62, 22, 14)
+    # střední hradby: ulice podél zdi, domy jen na rovném hřbetu pod skálou
+    lane = [(mc[0] + math.cos(a) * 39, mc[1] + math.sin(a) * 33.5) for a in [math.radians(80 + i * 8) for i in range(43)]]
+    k.STEEP = 2.2                   # uvnitř středních hradeb je místa málo, domy tu stojí na podezdívce i na povlovné stráni
+    k.house_rows(k.road(k.curve([(round(x), round(z)) for x, z in lane], 3), 2, "c"), 0.9, middle)
+    del k.STEEP
+    k.road([g2["n"][1], (150, 172)], 3, "c", force=True)
+    k.lake(220, 90, 24, 13)        # horské jezero; silnice k východu ho obchází
     k.lake(40, 270, 16, 10)
     # venkov: pastviny, horské osady, jehličnaté lesy, skály
     k.road(k.curve([(g1["n"][0]), (150, 120), (120, 100), (64, 96)]), 3, "=")
     k.road(k.curve([g1["w"][0], (40, 210), (20, 240), (6, 290)]), 2, "=")
+    k.road(k.curve([g1["s"][0], (150, 284), (143, 294), (144, 303)]), 3, "=")
     k.road(k.curve([g1["e"][0], (238, 200), (250, 160)]), 2, "=")
-    k.road(k.curve([(150, 120), (180, 90), (200, 50), (236, 30)]), 2, "=")
-    k.hamlet(186, 34, 5)
+    k.road(k.curve([(150, 120), (174, 96), (184, 60), (200, 44), (236, 30)]), 2, "=")
+    k.hamlet(206, 40, 5)
     k.hamlet(40, 160, 4)
+    k.slopes(np.where(ring < 0.6, away, 0.0), cc)
     k.farmland(130, 4, 250, 110, 30, kinds=(WHEAT, VEG, WHEAT))
     k.forest(128, 0, 255, 303, 0.7, kinds="YYYT", noise_cut=0.42, skip=walled)
     k.forest(0, 97, 127, 303, 0.65, kinds="YYTR", noise_cut=0.45, skip=walled)
@@ -932,7 +1096,10 @@ def build_headers():
     rnd = k.rnd
     zs, xs = np.mgrid[0:H + 1, 0:W + 1]
     land = 4.5 * smoothstep(0.45, 0.95, k.noise2)                       # vinicemi porostlé pahorky
-    land += 8.0 * smoothstep(36.0, 0.0, np.minimum(xs, H - zs)) * (xs < 120)
+    land += 6.0 * smoothstep(48.0, 0.0, np.minimum(xs, H - zs)) * smoothstep(150.0, 80.0, xs)
+    # město stojí na rovném poloostrově, pahorky začínají až za hradbami
+    land *= smoothstep(1.05, 1.6, np.hypot((xs - 128) / 50.0, (zs - 206) / 48.0))
+    k.land = land
     # velké jezero na jihovýchodě, město na poloostrově
     k.lake(196, 236, 58, 52, wobble=0.12)
     cc = (128, 206)
@@ -963,8 +1130,10 @@ def build_headers():
     # hlavní ulice a mosty přes kanály
     k.road([gates["n"][1], (cc[0], cc[1] + 44)], 3, "c", force=True)
     k.road([gates["w"][1], gates["e"][1]], 3, "c", force=True)
-    for x, z in ((cc[0], cc[1] + 14), (cc[0] + 20, cc[1]), (cc[0] - 26, cc[1] + 14), (cc[0] + 20, cc[1] + 30), (cc[0] + 20, cc[1] - 26)):
-        k.bridge_cells(x - 2, z, x + 2, z, 3) if abs(z - (cc[1] + 14)) > 2 else k.bridge_cells(x, z - 2, x, z + 2, 3)
+    for x, z in ((cc[0], cc[1] + 14), (cc[0] - 26, cc[1] + 14), (cc[0] + 38, cc[1] + 14)):
+        k.crossing(x, z, "stone", axis=(0, 1), reach=4.5)
+    for x, z in ((cc[0] + 20, cc[1]), (cc[0] + 20, cc[1] + 32), (cc[0] + 20, cc[1] - 26)):
+        k.crossing(x, z, "stone", axis=(1, 0), reach=4.5)
     streets = []
     for z in range(cc[1] - 40, cc[1] + 44, 8):
         streets += k.road([(cc[0] - 46, z), (cc[0] + 46, z)], 2, "c")
@@ -991,15 +1160,22 @@ def build_headers():
     k.fill_block(cc[0] - 46, cc[1] - 44, cc[0] + 46, cc[1] + 44, inside)
     # palác na ostrově v jezeře se mostem
     k.lake(214, 214, 2, 2)
-    for z in range(196, 236):
+    for z in range(196, 240):
         for x in range(196, 234):
-            if ((x - 215) / 16) ** 2 + ((z - 216) / 15) ** 2 < 1:
+            if ((x - 215) / 16) ** 2 + ((z - 218) / 17) ** 2 < 1:
                 k.set(x, z, ".", force=True)
                 k.protect[z, x] = False
-    k.square(216, 218, 12, 10)
-    k.stamp(216, 217, CASTLE, 10, 8)
-    k.bridge_cells(gates["e"][0][0], cc[1], 202, cc[1], 3)
-    k.road([(202, cc[1]), (204, 216)], 3, "c", force=True)
+    k.square(216, 220, 12, 11)
+    k.stamp(216, 220, CASTLE, 10, 8)      # nárožní věž nesmí stát v nájezdu mostu
+    for z in range(cc[1] - 4, cc[1] + 5):           # před branou kus pevné země, ať opěra mostu nestojí v průchodu
+        for x in range(cc[0] + 51, cc[0] + 55):
+            if k.get(x, z) == "~":
+                k.set(x, z, ".", force=True)
+    town_end, palace_end = k.crossing(191, cc[1], "stone", axis=(1, 0), reach=17.0)
+    k.through_gate(gates["e"])
+    k.road([(cc[0] + 46, cc[1]), gates["e"][1]], 3, "c", force=True)
+    k.road([gates["e"][0], town_end], 3, "c", force=True)
+    k.road([palace_end, (206, 212), (205, 220)], 3, "c", force=True)
     lake_water = {(x, z) for z in range(170, 300) for x in range(130, 256) if k.get(x, z) == "~"}
     k.boats(lake_water, 9)
     for z in range(262, 300, 7):
@@ -1012,6 +1188,7 @@ def build_headers():
     # venkov: vinice na pahorcích, sady, mlýny, osady
     k.road(k.curve([gates["n"][0], (128, 130), (90, 110), (64, 96)]), 3, "=")
     k.road(k.curve([gates["w"][0], (50, 210), (20, 250), (6, 296)]), 2, "=")
+    k.road(k.curve([gates["s"][0], (128, 272), (120, 288), (122, 303)]), 3, "=")
     k.road(k.curve([(128, 130), (180, 120), (220, 100), (250, 60)]), 2, "=")
     k.hamlet(200, 60, 6)
     k.hamlet(40, 150, 5)

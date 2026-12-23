@@ -229,7 +229,7 @@ static func telegraph(parent: Node, from: Vector3, to: Vector3, width: float, se
 
 static func _ground_at(parent: Node, pos: Vector3, offset: float) -> Vector3:
 	var world := GridWorld.terrain_of(parent)
-	return world.grounded(pos, offset) if world != null else Vector3(pos.x, offset, pos.z)
+	return world.grounded_below(pos, offset) if world != null else Vector3(pos.x, offset, pos.z)
 
 
 static func _slope_ring(parent: Node, world: GridWorld, pos: Vector3, radius: float, color: Color, seconds: float) -> void:
@@ -249,7 +249,7 @@ static func _slope_ring(parent: Node, world: GridWorld, pos: Vector3, radius: fl
 			var b := Vector3(cos(TAU * (index + 1) / 40.0), 0, sin(TAU * (index + 1) / 40.0))
 			var inner := maxf(0.1, reach - 0.12)
 			for offset: Vector3 in [a * inner, a * reach, b * reach, a * inner, b * reach, b * inner]:
-				shape.surface_add_vertex(world.grounded(pos + offset, 0.12) - pos)
+				shape.surface_add_vertex(world.grounded_below(pos + offset, 0.12) - pos)
 		shape.surface_end()
 	var surface := instance.material_override as StandardMaterial3D
 	surface.cull_mode = BaseMaterial3D.CULL_DISABLED

@@ -164,9 +164,8 @@ func _ready() -> void:
 	var gate_arrival := GameState.pending_gate_arrival
 	GameState.pending_gate_arrival = false
 	player.position = world.safe_spawn(requested) + Vector3(0, 0.05, 0)
-	if world_mode and requested is Vector3 and not world.is_walkable(Vector2i(floori(requested.x), floori(requested.z))):
-		# cesta mezi regiony leží mimo obdélník regionu – výška ze světa
-		player.position = Vector3(requested.x, world.height_at(requested.x, requested.z) + 0.05, requested.z)
+	if world_mode:
+		player.position = world.nearest_walkable(requested) + Vector3(0, 0.05, 0)      # stará uložená pozice může být ve zdi či řece
 	_entry_spawn = player.position
 	_safe_point = player.position
 	root3d.add_child(player)
@@ -576,21 +575,24 @@ func _build_gateway_landmark(landmark: Node3D, inward: int) -> void:
 			landmark.add_child(crest)
 
 
+## Lucerny tam, kde cesta vede těsně podél vody nebo přes most.
 func _light_swamp_crossings() -> void:
 	var lamps: Array[Vector2i] = []
 	for z in world.map_size.y:
 		for x in world.map_size.x:
-			if world.cell_char(x, z) != "B":
+			var shore := Vector2i(x, z)
+			if world.cell_char(x, z) not in [".", ",", "d", "m"]:
 				continue
-			for side in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var shore: Vector2i = Vector2i(x, z) + side
-				if world.cell_char(shore.x, shore.y) not in [".", ",", "d", "m"]:
-					continue
-				if lamps.any(func(other: Vector2i): return other.distance_to(shore) < 9.0):
-					continue
-				lamps.append(shore)
-				_add_swamp_lantern(world, world.grounded(Vector3(shore.x + 0.5, 0, shore.y + 0.5), 1.35))
-				break
+			var around := ""
+			for dz in range(-1, 2):
+				for dx in range(-1, 2):
+					around += world.cell_char(x + dx, z + dz)
+			if not (("=" in around and "~" in around) or "B" in around):
+				continue
+			if lamps.any(func(other: Vector2i): return other.distance_to(shore) < 9.0):
+				continue
+			lamps.append(shore)
+			_add_swamp_lantern(world, world.grounded(Vector3(x + 0.5, 0, z + 0.5), 1.35))
 
 
 func _add_swamp_lantern(parent: Node3D, at: Vector3) -> void:

@@ -31,3 +31,22 @@ func test_every_map_has_solid_borders_against_void() -> void:
 		map.queue_free()
 		await wait_process_frames(1)
 	assert_gt(checked, 100, "test pokryl obvod herních map")
+
+
+func test_old_saved_position_moves_out_of_walls_water_and_pockets() -> void:
+	var map := GridWorld.new()
+	map.load_file("res://data/maps/city.txt")
+	add_child_autofree(map)
+	var moved := 0
+	for z in range(2, map.map_size.y, 23):
+		for x in range(2, map.map_size.x, 23):
+			var wanted := Vector3(x + 0.5, 0.0, z + 0.5)
+			var spot := map.nearest_walkable(wanted)
+			var cell := Vector2i(floori(spot.x), floori(spot.z))
+			assert_true(map._has_room(cell), "z (%d, %d) na průchozí místo %s" % [x, z, cell])
+			assert_almost_eq(spot.y, map.height_at(spot.x, spot.z), 0.01)
+			if cell == Vector2i(x, z):
+				assert_true(map.is_walkable(cell))
+			else:
+				moved += 1
+	assert_gt(moved, 5, "vzorek zahrnuje i zdi a řeku")

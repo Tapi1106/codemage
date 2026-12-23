@@ -123,7 +123,7 @@ func test_rural_plots_and_town_houses_keep_different_footprints() -> void:
 func test_three_kingdoms_have_reachable_hill_castles() -> void:
 	# D-223: obří království – hrad na kopci nad řekou (Město Funkcí), hradní skála se třemi prstenci hradeb
 	# (Citadela) a palác na ostrově v jezeře (Město Hlaviček); ke každému vede cesta od vstupu do regionu
-	var hills := {"city": 6.5, "citadel": 15.0, "headers_city": -1.0}
+	var hills := {"city": 6.5, "citadel": 13.0, "headers_city": -1.0}
 	for name in hills:
 		var map := GridWorld.new()
 		map.load_file("res://data/maps/%s.txt" % name)

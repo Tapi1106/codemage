@@ -677,7 +677,7 @@ func _die() -> void:
 			for direction in [Vector3.BACK, Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT]:
 				var candidate: Vector3 = landing + direction * 0.7
 				if p.world and p.world.is_walkable(Vector2i(floori(candidate.x), floori(candidate.z))):
-					landing = p.world.grounded(candidate, 0.3)
+					landing = p.world.grounded_below(candidate, 0.3)
 					break
 			LootPickup.spawn(get_parent(), landing, p, 0, drop, 0, "", position_on_ground)
 		if _core_trophy:

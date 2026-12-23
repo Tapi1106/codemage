@@ -5,6 +5,7 @@ Výška vrcholu, kterého se dotýká voda, je úroveň břehu; hladinu kreslí 
 from __future__ import annotations
 
 import heapq
+import math
 
 import numpy as np
 from scipy import ndimage, optimize, sparse
@@ -12,7 +13,10 @@ from scipy.sparse import csgraph
 
 WATER_CHARS = "~B"   # voda, mosty a věci stojící ve vodě
 BAND = 3.0           # délka úseku řeky se společnou hladinou (m), pak se vyhladí
-FALL = 0.28          # nejvyšší spád řeky (m/m)
+FALL = 0.28          # nejvyšší spád klidné řeky (m/m), prudší místo je peřej
+RAPIDS = 40.0        # cena metru peřeje navíc (kolik pole·metrů terénu se kvůli ní vyplatí nehýbat)
+LAKE = 11.0          # poloměr (m), od kterého je voda jezero; řeky mají do 14 m, na soutoku víc
+RIM = 4                # do jaké dálky (m) od vody se hlídá nižší země regionu
 BANK_UP = 0.55       # nejstrmější břeh nad vodou (m/m ≈ 29°)
 BANK_DOWN = 0.45     # svah hráze, když je krajina pod úrovní řeky
 BANK_REACH = 130     # jak daleko (m) smí břeh zasáhnout do kopce
@@ -139,10 +143,9 @@ def settle_water(out, grid, region):
     on_edge = np.zeros(n + 1, dtype=bool)
     border = np.concatenate([comp[0], comp[-1], comp[:, 0], comp[:, -1]])
     on_edge[np.unique(border)] = True
-    # jezera: široká voda (otevření kruhem o poloměru 6) a malé samostatné tůně
-    disk = np.hypot(*np.mgrid[-6:7, -6:7]) <= 6.3
-    near = ndimage.distance_transform_edt(todo) > 6.3
-    wide = (ndimage.distance_transform_edt(~near) <= 6.3) & todo
+    # jezera: voda širší než nejširší řeka i její soutok (otevření kruhem LAKE) a malé samostatné tůně
+    near = ndimage.distance_transform_edt(todo) > LAKE
+    wide = (ndimage.distance_transform_edt(~near) <= LAKE) & todo
     pond = todo & ((sizes < 400) & ~anchored & ~on_edge)[comp]
     lake_id, n_lake = ndimage.label(wide | pond, EIGHT)
 
@@ -176,6 +179,14 @@ def settle_water(out, grid, region):
     count, node = csgraph.connected_components(links, directed=False)
     node_dist = ndimage.minimum(dist, node, np.arange(count))
     want = ndimage.median(flat, node, np.arange(count)) + 0.2
+    # řeka nesmí stát nad sousední zemí regionu (ta je daná): hladina nejvýš po její dolní desetinu
+    rim = np.where(region & ~wv, out, np.inf)
+    rim = np.minimum.reduce([rim[:-1, :-1], rim[:-1, 1:], rim[1:, :-1], rim[1:, 1:]])
+    rim = ndimage.minimum_filter(rim, size=2 * RIM + 1, mode="nearest")[zz, xx]
+    near_rim = np.nonzero(np.isfinite(rim) & (lake_id[zz, xx] == 0))[0]      # jezero by kvůli jednomu cípu kleslo celé
+    near_rim = near_rim[np.lexsort((rim[near_rim], node[near_rim]))]
+    owner, first, many = np.unique(node[near_rim], return_index=True, return_counts=True)
+    want[owner] = np.minimum(want[owner], rim[near_rim[first + many // 10]] + 0.1)
     pinned = np.full(count, np.nan)
     pin = np.nonzero(fixed_cell[zz, xx])[0]
     fixed_level = np.where(fixed & wv, out, np.nan)
@@ -190,9 +201,14 @@ def settle_water(out, grid, region):
     up = order[a] > order[b]
     high, low = a[up], b[up]                         # high teče do low
     run = np.maximum(np.abs(node_dist[high] - node_dist[low]), 1.0) * FALL
+    calm = np.zeros(count, dtype=bool)                     # u mostů voda nepadá v peřejích (opěry by stály na schodu)
+    calm[node[ndimage.binary_dilation(grid == "B", iterations=7)[zz, xx]]] = True
+    calm = calm[high] & calm[low]
+    run[calm] *= 0.1
 
-    # nejmenší celková změna krajiny (L1, váha = počet polí), při které voda nikde neteče do kopce ani nepadá prudčeji
-    # než FALL; hladiny regionů mají obrovskou váhu
+    # nejmenší celková změna krajiny (L1, váha = počet polí), při které voda nikde neteče do kopce a prudčeji než FALL
+    # padá jen v peřejích (steep, stojí RAPIDS za metr); jinak by jeden schod zvedl celou řeku nad krajinu.
+    # Hladiny regionů mají obrovskou váhu.
     has_pin = np.isfinite(pinned)
     want = np.where(has_pin, pinned, want)
     weight = np.bincount(node, minlength=count).astype(float) + np.where(has_pin, 1e5, 0.0)
@@ -200,11 +216,12 @@ def settle_water(out, grid, region):
     line = np.arange(m)
     diff = sparse.csr_matrix((np.concatenate([np.ones(m), -np.ones(m)]), (np.concatenate([line, line]), np.concatenate([low, high]))), shape=(m, count))
     # v = want + plus − minus
-    rules = sparse.vstack([sparse.hstack([diff, -diff]), sparse.hstack([-diff, diff])]).tocsr()
+    steep = -sparse.identity(m, format="csr")
+    rules = sparse.vstack([sparse.hstack([diff, -diff, 0 * steep]), sparse.hstack([-diff, diff, steep])]).tocsr()
     slack = np.concatenate([-(diff @ want), run + diff @ want])
-    best = optimize.linprog(np.concatenate([weight, weight]), A_ub=rules, b_ub=slack, method="highs")
+    best = optimize.linprog(np.concatenate([weight, weight, np.where(calm, 50.0 * RAPIDS, RAPIDS)]), A_ub=rules, b_ub=slack, method="highs")
     assert best.success, best.message
-    level = want + best.x[:count] - best.x[count:]
+    level = want + best.x[:count] - best.x[count:2 * count]
     off = int((np.abs(level - want)[has_pin] > 0.01).sum())
 
     # zpět na pole a vrcholy: řeky lehce vyhladit, jezera a regiony přesně
@@ -235,16 +252,183 @@ def settle_water(out, grid, region):
     print("voda:", n_lake, "stojatých hladin,", count, "úseků,", off, "napojení regionů proti spádu")
 
 
-def level_pads(out, grid, buildings, keep, reach=2):
-    """Domy, stodoly a mlýny v přírodě stojí na srovnaném plácku, okolí na něj navazuje mírným svahem."""
+def spread_min(f, slope, rounds):
+    """Dolní obálka: nejnižší výška, ke které se dá dojít se stoupáním nejvýš slope na metr."""
+    g = f.copy()
+    for _ in range(rounds):
+        before = g.copy()
+        for dz, dx, length in ((0, 1, 1.0), (1, 0, 1.0), (1, 1, math.sqrt(2.0)), (1, -1, math.sqrt(2.0))):
+            a = (slice(0, g.shape[0] - dz), slice(max(0, -dx), g.shape[1] - max(0, dx)))
+            b = (slice(dz, g.shape[0]), slice(max(0, dx), g.shape[1] + min(0, dx)))
+            g[a] = np.minimum(g[a], g[b] + slope[a] * length)
+            g[b] = np.minimum(g[b], g[a] + slope[b] * length)
+        if not (g < before - 0.01).any():
+            break
+    return g
+
+
+def relax_slopes(out, fixed, rounds=60):
+    """D-258: krajina bez svislých schodů. Kde se sousední vrcholy liší víc, než snese přirozený svah (hlína kolem 45°,
+    v horách podle okolí strměji), rozloží se schod do svahu na obě strany. fixed = voda, cesty a stavby (nemění se)."""
+    soft = ndimage.gaussian_filter(out, 6.0)
+    slope = np.clip(1.35 * np.hypot(*np.gradient(soft)), 0.95, 2.0)
+    far = np.where(fixed, out, np.inf)
+    upper = spread_min(far, slope, rounds)
+    lower = -spread_min(np.where(fixed, -out, np.inf), slope, rounds)
+    swap = lower > upper
+    middle = (np.where(swap, lower, 0.0) + np.where(swap, upper, 0.0)) / 2.0
+    upper, lower = np.where(swap, middle, upper), np.where(swap, middle, lower)
+    land = ~fixed
+    shaped = np.where(land, np.clip(out, lower, upper), out)
+    shaped = np.where(land, (spread_min(shaped, slope, rounds) - spread_min(-shaped, slope, rounds)) / 2.0, out)
+    out[land] = np.clip(shaped, lower, upper)[land]
+
+
+def level_pads(out, grid, buildings, keep, reach=2, town=None):
+    """Domy, stodoly a mlýny v přírodě stojí na srovnaném plácku, okolí na něj navazuje mírným svahem.
+    town = vrcholy regionů, které se smí upravit jen u domu na opravdu strmém místě."""
     H, W = out.shape
     for z, x in zip(*np.nonzero(np.isin(grid, list(buildings)))):
-        z0, z1, x0, x1 = max(z - 7, 0), min(z + 9, H), max(x - 7, 0), min(x + 9, W)
+        z0, z1, x0, x1 = max(z - 16, 0), min(z + 18, H), max(x - 16, 0), min(x + 18, W)
         zs, xs = np.mgrid[z0:z1, x0:x1]
         d = np.maximum(np.maximum(np.maximum(z - reach + 1 - zs, zs - z - reach), np.maximum(x - reach + 1 - xs, xs - x - reach)), 0)
         part = out[z0:z1, x0:x1]
         free = ~keep[z0:z1, x0:x1]
+        if town is not None and np.ptp(part[d <= 3]) > 2.4:
+            free |= town[z0:z1, x0:x1]                 # na hranici regionu se okolí přizpůsobilo krajině, dům ne
         if not (free & (d == 0)).any():
             continue
         level = float(np.median(part[d == 0]))
         part[free] = np.clip(part, level - 0.3 * d, level + 0.3 * d)[free]
+
+
+# ------------------------------------------------------------------ tok řek (D-258)
+
+def river_width(acc):
+    """Šířka koryta (m) podle povodí (počet polí hrubé mřížky 2×2)."""
+    return np.clip(0.034 * np.sqrt(acc), 2.4, 14.0)
+
+
+def trace_courses(parent, acc, active, cut=()):
+    """Rozloží strom odtoku na toky: hlavní tok vede od ústí proti proudu za největším povodím, přítoky začínají u něj.
+    cut = pole, kde řeka končí (vtéká do regionu). → [{"cells": [... po proudu], "join": pole hlavního toku nebo None}]"""
+    kids = {}
+    for c in np.flatnonzero(active):
+        p = int(parent[c])
+        if p >= 0 and c not in cut:
+            kids.setdefault(p, []).append(int(c))
+    mouths = [int(c) for c in np.flatnonzero(active) if parent[c] < 0 or c in cut or not active[parent[c]]]
+    mouths.sort(key=lambda c: -acc[c])
+    todo = [(m, None) for m in mouths]
+    out = []
+    while todo:
+        c, join = todo.pop(0)
+        path = [c]
+        while kids.get(c):
+            branch = sorted(kids[c], key=lambda k: -acc[k])
+            for other in branch[1:]:
+                todo.append((other, c))
+            c = branch[0]
+            path.append(c)
+        out.append({"cells": path[::-1], "join": join})
+    return out
+
+
+def shape_courses(courses, acc, gw, C, slope, calm, rnd, target=None, minimum=None):
+    """Z buněk mřížky udělá hladké řeky: bez schodů, v rovině s meandry, šířka roste po proudu a přítok se vlévá šikmo
+    ve směru toku. slope = místní sklon krajiny, calm = 0–1 kde smí meandrovat (ne u regionů a jezer).
+    target = {pole: bod}, kam má tok na konci (nebo začátku) dosáhnout. → [(body, šířky)] po 1 m."""
+    target = target or {}
+    minimum = minimum or {}
+    where = {}
+    done = []
+    for course in courses:
+        cells = course["cells"]
+        if course["join"] is not None and len(cells) < 14 and not any(c in target for c in cells):
+            continue                                     # krátké čárky do sítě nepatří
+        pts = np.array([((c % gw) * C + C / 2, (c // gw) * C + C / 2) for c in cells], dtype=float)
+        width = river_width(np.array([acc[c] for c in cells], dtype=float))
+        width = np.maximum(width, max([minimum.get(c, 0.0) for c in cells]))
+        if cells[0] in target and "head" in target[cells[0]]:
+            pts, width = np.vstack([target[cells[0]]["head"], pts]), np.append(width[0], width)
+        end = None
+        if course["join"] is not None:
+            if course["join"] not in where:
+                continue
+            k, at = where[course["join"]]
+            main = done[k][0]
+            end = main[min(len(main) - 1, at + 9)]       # vlévá se o kus níž po proudu
+        elif cells[-1] in target and "tail" in target[cells[-1]]:
+            end = target[cells[-1]]["tail"]
+        if end is not None:
+            pts, width = np.vstack([pts, end]), np.append(width, width[-1])
+        if len(pts) < 3:
+            continue
+        d = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+        n = int(d[-1]) + 1
+        at = np.linspace(0, d[-1], n)
+        line = np.stack([np.interp(at, d, pts[:, a]) for a in (0, 1)], axis=1)
+        w = ndimage.gaussian_filter1d(np.interp(at, d, width), 14.0, mode="nearest")
+        edge = np.minimum(np.arange(n), np.arange(n)[::-1]).astype(float)
+        hold = np.exp(-(edge / 9.0) ** 2)[:, None]
+        soft = np.stack([ndimage.gaussian_filter1d(line[:, a], 11.0, mode="nearest") for a in (0, 1)], axis=1)
+        line = soft * (1 - hold) + line * hold
+        # meandry: v rovině široké oblouky, ve svahu skoro žádné
+        ix, iz = np.clip(line[:, 0].astype(int), 0, slope.shape[1] - 1), np.clip(line[:, 1].astype(int), 0, slope.shape[0] - 1)
+        flat = 1.0 - smoothstep((slope[iz, ix] - 0.05) / 0.22)
+        size = ndimage.gaussian_filter1d((1.6 * w + 4.0) * flat * calm[iz, ix], 12.0, mode="nearest") * smoothstep(edge / 30.0)
+        wave = 9.0 * w + 34.0
+        drift = ndimage.gaussian_filter1d(rnd.standard_normal(n), 25.0, mode="nearest")
+        drift *= 1.1 / (drift.std() + 1e-9) if n > 60 else 0.0
+        phase = np.cumsum(2 * np.pi / wave) + drift + rnd.random() * 6.28
+        tangent = np.gradient(line, axis=0)
+        tangent = np.stack([ndimage.gaussian_filter1d(tangent[:, a], 8.0, mode="nearest") for a in (0, 1)], axis=1)
+        tangent /= np.maximum(np.hypot(*tangent.T), 1e-6)[:, None]
+        line = line + np.stack([-tangent[:, 1], tangent[:, 0]], axis=1) * (size * np.sin(phase))[:, None]
+        w = w * (1.0 + 0.10 * np.sin(phase * 0.5) + 0.05 * np.sin(phase * 1.7)) * (0.82 + 0.18 * flat)
+        spread = np.interp(at, d, np.arange(len(pts)))   # pole mřížky → místo na hotové čáře
+        first = len(pts) - len(cells) - (1 if end is not None else 0)
+        for i, c in enumerate(cells):
+            where[c] = (len(done), int(np.searchsorted(spread, i + first)))
+        done.append((line, w))
+    return done
+
+
+def draw_courses(rivers, shape):
+    """Koryta do mřížky polí. → (voda, vnitřní strany zákrutů pro štěrk)"""
+    H, W = shape
+    wet = np.zeros(shape, dtype=bool)
+    bar = np.zeros(shape, dtype=bool)
+    for line, width in rivers:
+        t = np.gradient(ndimage.gaussian_filter1d(line, 3.0, axis=0, mode="nearest"), axis=0)
+        turn = ndimage.gaussian_filter1d(np.gradient(np.unwrap(np.arctan2(t[:, 1], t[:, 0]))), 4.0, mode="nearest")
+        for (x, z), w, k, (tx, tz) in zip(line, width, turn, t):
+            r = max(w / 2, 1.2)
+            for zz in range(int(z - r - 3), int(z + r + 4)):
+                for xx in range(int(x - r - 3), int(x + r + 4)):
+                    if 0 <= xx < W and 0 <= zz < H:
+                        dx, dz = xx + 0.5 - x, zz + 0.5 - z
+                        d = dx * dx + dz * dz
+                        if d <= r * r:
+                            wet[zz, xx] = True
+                        elif abs(k) > 0.035 and d <= (r + 1.0 + 14 * abs(k)) ** 2 and (tx * dz - tz * dx) * k > 0:
+                            bar[zz, xx] = True
+    return wet, bar & ~wet
+
+
+def shape_valley(out, rivers, level, keep, width):
+    """Řeka teče nejnižším místem údolí: podél ní je plochá niva, za ní se země mírně zvedá; nikde poblíž není níž než
+    řeka. rivers = pole řek, level = hladina v jejich polích, width = místní šířka, keep = vrcholy, které se nemění."""
+    dist, (iz, ix) = ndimage.distance_transform_edt(~rivers, return_indices=True)
+    base, w = level[iz, ix], width[iz, ix]
+    base = ndimage.gaussian_filter(base, 4.0)
+    w = ndimage.gaussian_filter(w, 4.0)
+    plain = 2.0 + 1.3 * w                                 # poloviční šířka nivy
+    past = np.maximum(dist - plain, 0.0)
+    ceiling = base + 0.35 + 0.05 * np.minimum(dist, plain) + 0.24 * past + 0.004 * past ** 2
+    floor = base + 0.25 + 0.03 * np.minimum(dist, 40.0) - 0.16 * np.maximum(dist - 40.0, 0.0)
+    pad = lambda m: np.pad(m, ((0, 1), (0, 1)), mode="edge")
+    dist, ceiling, floor = pad(dist), pad(ceiling), pad(floor)
+    near = (dist > 0) & (dist < 110.0) & ~keep
+    shaped = np.maximum(np.minimum(out, ceiling), floor)
+    out[near] = shaped[near]
