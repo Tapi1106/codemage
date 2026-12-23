@@ -15,7 +15,7 @@ VIEWS = [("1_front", "zepředu"), ("2_right", "zprava"), ("3_back", "zezadu"),
          ("4_left", "zleva"), ("5_under", "zespodu"), ("6_fp", "1. osoba")]
 TILE = (480, 270)
 HEADER = 26
-MAX_BYTES = 90_000
+MAX_BYTES = 70_000
 CONTACT_TILE = (240, 135)
 CONTACT_GRID = (4, 5)          # modelů vedle sebe / pod sebou na jednom archu
 CONTACT_VIEWS = ["1_front", "5_under"]
@@ -119,7 +119,9 @@ def main():
         return
     args.out.mkdir(parents=True, exist_ok=True)
     for model in names:
-        if compare:
+        if compare and not (args.before / f"{model}_1_front.png").is_file():
+            sheet = block(args.after, model, f"{model} – nový model")
+        elif compare:
             top = block(args.before, model, f"{model} – před")
             bottom = block(args.after, model, f"{model} – po")
             sheet = Image.new("RGB", (top.width, top.height + bottom.height + 6), "#e0b030")

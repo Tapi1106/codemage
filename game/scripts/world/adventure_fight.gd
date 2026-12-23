@@ -269,31 +269,30 @@ func _behind_cover(player_at: Vector3) -> bool:
 
 
 func _build_hall() -> void:
-	var floor_mesh := _block(Vector3(0, -0.28, 0), Vector3(13.0, 0.55, 14.0), Color("#65536f"), true)
-	var floor_surface := floor_mesh.material_override as StandardMaterial3D
-	Visual.prop_detail(floor_surface, preload("res://assets/textures/tiles/stone_floor.png"))
-	for x in [-5.4, 5.4]:
-		for z in [-5.5, 5.3]:
-			_block(Vector3(x, 1.0, z), Vector3(0.65, 2.0, 0.65), Color("#716580"), true)
-			_block(Vector3(x, 1.96, z), Vector3(0.83, 0.18, 0.83), Color("#bb9b64"), false)
+	add_child(Visual.model("event_hall", false))
+	_solid(Vector3(0, -0.28, 0), Vector3(13.0, 0.55, 14.0))
+	for x: float in [-5.4, 5.4]:
+		for z: float in [-5.5, 5.3]:
+			_solid(Vector3(x, 1.0, z), Vector3(0.65, 2.0, 0.65))
 			var brazier := OmniLight3D.new()
-			brazier.position = Vector3(x, 2.24, z)
+			brazier.position = Vector3(x, 2.5, z)
 			brazier.omni_range = 4.8
 			brazier.light_color = Color("#ffc887")
 			brazier.light_energy = 1.3
 			add_child(brazier)
-	for x in [-6.4, 6.4]:
-		_block(Vector3(x, 0.78, 0), Vector3(0.4, 1.55, 14), Color("#a49aaf"), true)
-	for z in [-6.8, 6.8]:
-		_block(Vector3(0, 0.78, z), Vector3(13, 1.55, 0.4), Color("#a49aaf"), true)
+	for x: float in [-6.4, 6.4]:
+		_solid(Vector3(x, 0.78, 0), Vector3(0.4, 1.55, 14))
+	for z: float in [-6.8, 6.8]:
+		_solid(Vector3(0, 0.78, z), Vector3(13, 1.55, 0.4))
 	if region_key == "memory_forge" and flooded:
-		_block(Vector3(0, 0.018, 0), Vector3(12.45, 0.035, 13.2), Color("#327389"), false)
+		var water := _block(Vector3(0, 0.018, 0), Vector3(12.45, 0.035, 13.2), Color("#7fb6c8"))
+		(water.material_override as StandardMaterial3D).albedo_texture = preload("res://assets/textures/tiles/water_0.png")
 		for x: float in FORGE_PAD_X:
 			for z: float in FORGE_PAD_Z:
-				_pads.append(_block(Vector3(x, 0.05, z), Vector3(FORGE_PAD_HALF * 2.0, 0.1, FORGE_PAD_HALF * 2.0), Color("#b2a49d"), false))
+				_pads.append(_block(Vector3(x, 0.05, z), Vector3(FORGE_PAD_HALF * 2.0, 0.1, FORGE_PAD_HALF * 2.0), Color("#b2a49d")))
 	for i in (3 if region_key == "court" else 0):
 		var at := Vector3((i - 1) * 3.25, 0.035, 2.0)
-		var pad := _block(at, Vector3(2.5, 0.07, 2.6), _color.darkened(0.28), false)
+		var pad := _block(at, Vector3(2.5, 0.07, 2.6), _color.darkened(0.28))
 		var material := pad.material_override as StandardMaterial3D
 		material.emission_enabled = true
 		material.emission = _color
@@ -313,25 +312,29 @@ func _abandon() -> void:
 		abandoned.emit.call_deferred()
 
 
-func _block(at: Vector3, extent: Vector3, color: Color, solid: bool) -> MeshInstance3D:
+func _block(at: Vector3, extent: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = extent
 	mesh.mesh = box
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
+	Visual.prop_detail(material, preload("res://assets/textures/tiles/stone_floor.png"))
 	mesh.material_override = material
 	mesh.position = at
 	add_child(mesh)
-	if solid:
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		var bounds := BoxShape3D.new()
-		bounds.size = extent
-		shape.shape = bounds
-		body.add_child(shape)
-		mesh.add_child(body)
 	return mesh
+
+
+func _solid(at: Vector3, extent: Vector3) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var bounds := BoxShape3D.new()
+	bounds.size = extent
+	shape.shape = bounds
+	body.position = at
+	body.add_child(shape)
+	add_child(body)
 
 
 func _light(at: Vector3, color: Color) -> void:

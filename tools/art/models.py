@@ -15,6 +15,7 @@ from lowpoly import Mesh, facing, finish, gable_ends as _gable_ends, hexc, tone,
 
 STONE = hexc("#a9a3bd")
 STONE_DARK = hexc("#7d7695")
+ROCK = hexc("#87828b")          # volné balvany: skoro neutrální šeď, ať na louce nesvítí fialově
 WOOD = hexc("#8a5a3b")
 WOOD_DARK = hexc("#5e3b27")
 
@@ -114,11 +115,11 @@ def rock(seed: int, big: bool = False) -> Mesh:
     rnd = random.Random(seed)
     m = Mesh()
     if big:
-        _stone(m, -0.05, 0.0, 0.68, 0.90, 0.77, STONE_DARK, rnd)
+        _stone(m, -0.05, 0.0, 0.68, 0.90, 0.77, ROCK, rnd)
         _faceted(m, [(0.50, -0.15, 0.36, 0.30, 0.30), (0.46, 0.36, 0.33, 0.14, 0.14)],
-                 tone(STONE_DARK, 0.9), rnd, sides=5, phase=0.3)
+                 tone(ROCK, 0.9), rnd, sides=5, phase=0.3)
     else:
-        _stone(m, -0.01, 0.0, 0.33, 0.39, 0.41, STONE_DARK, rnd)
+        _stone(m, -0.01, 0.0, 0.33, 0.39, 0.41, ROCK, rnd)
     return m
 
 
@@ -1094,7 +1095,8 @@ def royal_castle(style: int) -> Mesh:
             m.cylinder(x, y, z, radius + 0.08, 0.13, trim, sides=10)
         m.cylinder(x, height, z, radius + 0.14, 1.8 if style == 1 else 2.45, roof, sides=10, r_top=0.03)
         for y in (2.4, 4.2, height - 1.4):
-            m.box(x, y, z + radius, 0.13, 0.48, 0.04, hexc("#4d4136"))
+            for side, yaw in ((1, 0), (-1, 180)):                   # stěna desetibokého válce je blíž než jeho poloměr
+                _slit(m, x, y, z + side * (radius * 0.951 + 0.02), yaw)
     dark = hexc("#614734")
     for x, z, width, depth, height in (                        # okna i vzadu a na bocích křídel
             (-0.5, -0.75, 4.1, 4.1, 7.7), (-3.15, 0.1, 3.0, 4.9, 4.9 + style * 0.3), (2.65, 0.4, 3.1, 4.5, 5.9 - style * 0.35)):

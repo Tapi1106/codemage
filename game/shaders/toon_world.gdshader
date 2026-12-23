@@ -74,6 +74,8 @@ float prop_detail(vec3 color) {
 	float scale = 1.2;
 	float strength = 0.55;
 	bool timber = color.r > color.b * 1.65 && color.g < color.r * 0.78;
+	float peak = max(max(color.r, color.g), color.b);
+	bool vivid = peak - min(min(color.r, color.g), color.b) > peak * 0.6 && (!timber || (peak > 0.25 && color.g < color.r * 0.25));
 	bool building = prop_surface == 1 || prop_surface == 3 || prop_surface == 8;
 	if (prop_pos.y < 0.0 && axis.y < 0.5 && !timber && prop_surface != 4 && prop_surface != 5) {
 		tile = vec2(0, 2); // D-259: foundation courses under every building
@@ -88,10 +90,12 @@ float prop_detail(vec3 color) {
 		tile = vec2(3, 2); // boards under the roof and the jetty
 		strength = 0.30;
 	} else if (prop_surface == 1) {
-		if (max(max(color.r, color.g), color.b) < 0.16) {
+		if (peak < 0.16) {
 			tile = vec2(2, 1); // smooth iron
 			scale = 4.0;
 			strength = 0.23;
+		} else if (vivid) {
+			return 1.0; // stained glass, banners and gilding have no masonry on them
 		} else if (timber) {
 			tile = vec2(0, 4);
 			strength = 0.24;

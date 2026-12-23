@@ -545,7 +545,8 @@ LOOSE = {
     "crate": "stojí volně", "bench": "stojí volně", "cart": "stojí volně", "chest_": "stojí volně",
     "crop_": "řádky sledují sklon a samy sahají pod zem", "flowerbed": "sleduje sklon a sám sahá pod zem", "crystal": "krystaly samy sahají pod zem",
     "bridge": "podpěry staví bridge_models.py", "jetty": "stojí na kůlech jetty_pier", "mooring_post": "kůl sahá pod zem sám", "chains": "visí", "cobweb": "výdřeva stojí jen na rovné podlaze podzemí", "torch": "visí na zdi",
-    "boat_": "plave",
+    "boat_": "plave", "event_bell": "zvon visí", "event_book": "leží na pultu", "event_lectern": "stojí na ochozu",
+    "event_plank": "prkno na trámech", "event_rune_bridge": "kouzelná lávka", "event_hall": "samostatná místnost s vlastní podlahou",
     "dungeon_": "stojí jen na rovné podlaze podzemí", "sarcophagus": "stojí jen na rovné podlaze podzemí",
     "far_mountain": "kulisa za hranicí světa", "far_hills": "kulisa za hranicí světa", "far_castle": "kulisa za hranicí světa",
 }

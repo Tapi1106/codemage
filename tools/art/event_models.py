@@ -346,11 +346,60 @@ def lantern() -> Mesh:
     return m
 
 
+def hall() -> Mesh:
+    """Kamenná síň souboje 13 × 14 m: dlažba z desek, obvodová zeď s krycími kameny a čtyři pilíře s ohništi.
+
+    Podlaha je ve výšce 0. Kolize staví adventure_fight.gd ze stejných rozměrů."""
+    rnd = random.Random(52)
+    m = Mesh()
+    floor, wall, gold = hexc("#6f6478"), hexc("#968da3"), hexc("#bb9b64")
+    m.box(0, -0.55, 0, 13.0, 0.52, 14.0, tone(floor, 0.62), bottom=True)
+    for i in range(9):                                              # dlažba na vazbu
+        z = -6.6 + (i + 0.5) * 13.2 / 9
+        x, k = -6.2, 0
+        while x < 6.2 - 0.01:
+            w = min(0.8 if i % 2 and k == 0 else rnd.choice((1.4, 1.6, 1.75)), 6.2 - x)
+            if 6.2 - x - w < 0.6:
+                w = 6.2 - x
+            m.box(x + w / 2, -0.1, z, w - 0.05, 0.1, 13.2 / 9 - 0.05, tone(floor, rnd.choice((0.9, 0.97, 1.04, 1.12))))
+            x, k = x + w, k + 1
+    for yaw, length, off in ((0, 13.0, -6.8), (180, 13.0, -6.8), (90, 14.0, -6.4), (-90, 14.0, -6.4)):
+        part = Mesh()
+        part.box(0, -0.4, 0, length, 1.85, 0.36, wall)
+        part.box(0, -0.4, 0, length, 0.58, 0.46, tone(wall, 0.78), top=wall)
+        for row in range(3):                                        # líc i rub z kvádrů
+            y = 0.2 + row * 0.42
+            for side in (-1, 1):
+                for _ in range(7):
+                    w = rnd.uniform(0.6, 1.1)
+                    part.box(rnd.uniform(-length / 2 + 0.7, length / 2 - 0.7), y, side * 0.18, w, 0.36, 0.07, tone(wall, rnd.choice((0.88, 0.94, 1.07))))
+        n = 11
+        for k in range(n):                                          # krycí kameny
+            part.box(length * ((k + 0.5) / n - 0.5), 1.45, 0, length / n - 0.03, 0.12, 0.5, tone(wall, rnd.choice((1.1, 1.18, 1.24))))
+        a = math.radians(yaw)
+        m.merge(part, offset=(math.sin(a) * off, 0, math.cos(a) * off), rot_y=yaw)
+    for x in (-5.4, 5.4):
+        for z in (-5.5, 5.3):                                       # pilíř ze čtyř bubnů, hlavice a mísa s ohněm
+            m.box(x, 0, z, 0.86, 0.2, 0.86, tone(wall, 0.8))
+            for k in range(4):
+                m.box(x, 0.2 + k * 0.4, z, 0.6 + 0.04 * (k % 2), 0.38, 0.6 + 0.04 * (k % 2), tone(wall, (0.9, 1.0, 0.94, 1.04)[k]))
+                m.box(x, 0.56 + k * 0.4, z, 0.54, 0.06, 0.54, tone(wall, 0.7))
+            m.box(x, 1.8, z, 0.7, 0.1, 0.7, tone(wall, 1.1))
+            m.box(x, 1.9, z, 0.83, 0.15, 0.83, gold)
+            m.cylinder(x, 2.05, z, 0.16, 0.08, IRON, sides=8)
+            m.cylinder(x, 2.13, z, 0.2, 0.16, IRON, sides=8, r_top=0.32)
+            m.cylinder(x, 2.22, z, 0.26, 0.09, hexc("#e2632a"), sides=8, r_top=0.2)
+            for k in range(3):
+                a = k * 2.1
+                m.cylinder(x + math.cos(a) * 0.09, 2.26, z + math.sin(a) * 0.09, 0.09, 0.3 - 0.05 * k, hexc(("#ffb347", "#ff8a3a", "#ffd86b")[k]), sides=5, r_top=0.0)
+    return m
+
+
 GROUNDED = {"event_belfry": bell_frame, "event_stump": stump, "event_nest": nest,
             "event_crystal_socket": crystal_socket, "event_forge_blocks": forge_blocks, "event_crane": crane,
             "event_cargo": cargo, "event_court_steps": court_steps, "event_lantern": lantern}
 # Visí, kýve se nebo leží na jiném modelu: základ pod zemí nemají a spodek je vidět.
-FREE = {"event_bell": bell, "event_bridge": bridge, "event_plank": plank, "event_walkway_platform": walkway_platform,
+FREE = {"event_hall": hall, "event_bell": bell, "event_bridge": bridge, "event_plank": plank, "event_walkway_platform": walkway_platform,
         "event_book": book, "event_rune_bridge": rune_bridge}
 
 
