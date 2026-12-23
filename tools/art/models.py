@@ -743,24 +743,21 @@ def wheel() -> Mesh:
     for a in (0.14, 0.14 + math.pi / 2):
         x, y = math.cos(a) * 0.279, math.sin(a) * 0.279
         m.beam((-x, -y, 0), (x, y, 0), 0.046, WOOD)
-    m.rod((0, 0, -0.044), (0, 0, 0.046), 0.09, WOOD_DARK, sides=5)
+    m.rod((0, 0, -0.044), (0, 0, 0.046), 0.09, WOOD_DARK, sides=4)
     return m
 
 
 def cart() -> Mesh:
     m = Mesh()
-    m.rod((0.25, 0.319, -0.55), (0.25, 0.319, 0.55), 0.047, IRON, sides=5)
+    m.rod((0.25, 0.319, -0.55), (0.25, 0.319, 0.55), 0.047, IRON, sides=3)
     for z in (-0.495, 0.495):
         m.merge(wheel(), offset=(0.25, 0.319, z), rot_y=180 if z < 0 else 0)
         m.beam((-0.77, 0.375, z * 0.55), (1.60, 0.245, z * 0.70), 0.071, TIMBER)
-    m.box(0.25, 0.29, 0, 0.116, 0.126, 0.86, WOOD_DARK)
-    for i in range(3):
-        m.box(0, 0.402 + 0.009 * (i % 2), (i - 1) * 0.293, 1.62, 0.067, 0.288, tone(WOOD, 1.08 + 0.06 * (i % 2)))
+    for i in range(2):                                           # dno ze dvou širokých prken na nápravě
+        m.box(0, 0.355 + 0.009 * i, (i - 0.5) * 0.44, 1.62, 0.112, 0.437, tone(WOOD, 1.08 + 0.08 * i))
     for z in (-0.435, 0.435):
         side = [(z - 0.027, 0.42), (z + 0.027, 0.42), (z + 0.038, 0.762), (z - 0.032, 0.751)][::-1]
         m.prism(side, -0.808, 0.78, tone(WOOD, 1.07))
-        m.box(-0.02, 0.566, z * 1.051, 1.615, 0.036, 0.032, WOOD_DARK)
-        m.box(0.707, 0.424, z * 1.022, 0.086, 0.376, 0.082, TIMBER)
     m.box(-0.8, 0.444, 0, 0.061, 0.316, 0.86, WOOD)
     return m
 

@@ -4381,7 +4381,7 @@
       },
       "no_foundation": "stojí volně",
       "rays": 12288,
-      "sha256": "40c36f2a9da3ca0d16803cf611dc6e95bf43d1b1a371e7132fe1ed93f841702e",
+      "sha256": "46cad4247570923479089be04980ea76b123dc109361728768cf610efb2159d3",
       "sphere_ratio": 0.0,
       "viewpoints": {
         "camera_45deg": {
@@ -4393,7 +4393,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 200,
+          "rays": 150,
           "worst_direction": null
         },
         "eye_0.8m": {
@@ -4422,7 +4422,7 @@
           "hole_ratio": 0.0,
           "holes": 0,
           "points": [],
-          "rays": 4536,
+          "rays": 4516,
           "vertical": {
             "above": {
               "holes": 0,
