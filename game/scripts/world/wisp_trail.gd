@@ -132,16 +132,8 @@ func _process(delta: float) -> void:
 
 
 func _build_den() -> void:
-	var stump := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.35
-	cyl.bottom_radius = 0.45
-	cyl.height = 0.5
-	stump.mesh = cyl
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#4a3a2a")
-	stump.material_override = m
-	stump.position = den + Vector3(0, 0.25, 0)
+	var stump := Visual.model("event_stump")
+	stump.position = den
 	add_child(stump)
 
 
@@ -149,18 +141,7 @@ func _build_nest() -> void:
 	_nest_node = Node3D.new()
 	_nest_node.position = nest
 	add_child(_nest_node)
-	for i in 6:
-		var a := TAU * i / 6.0
-		var twig := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = Vector3(0.08, 0.08, 0.6)
-		twig.mesh = b
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color("#6b5a3a")
-		twig.material_override = m
-		twig.position = Vector3(cos(a) * 0.3, 0.1, sin(a) * 0.3)
-		twig.rotation.y = a + PI / 2.0
-		_nest_node.add_child(twig)
+	_nest_node.add_child(Visual.model("event_nest"))
 	var glow := MeshInstance3D.new()
 	var sp := SphereMesh.new()
 	sp.radius = 0.18

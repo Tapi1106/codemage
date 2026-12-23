@@ -86,6 +86,18 @@ static func prop_surface(model_name: String) -> int:
 		if model_name.begins_with(pair[0]):
 			return pair[1]
 	match model_name:
+		"event_bell":
+			return 6
+		"event_book":
+			return 5
+		"event_rune_bridge":
+			return 1
+		"event_belfry", "event_bridge", "event_plank", "event_lectern", "event_crane", "event_cargo", "event_lantern":
+			return 2
+		"event_walkway_platform", "event_crystal_socket", "event_forge_blocks", "event_court_steps":
+			return 1
+		"event_stump", "event_nest":
+			return 4
 		"windmill", "watermill", "barn":
 			return 3
 		"hedge", "flowerbed":

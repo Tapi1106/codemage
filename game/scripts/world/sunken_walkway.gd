@@ -31,50 +31,21 @@ func _ready() -> void:
 	_platform = Node3D.new()
 	_platform.position.y = -0.9
 	add_child(_platform)
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color("#6d7272")
-	Visual.prop_detail(stone, preload("res://assets/textures/tiles/wall_side.png"))
-	var slab := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.96, 0.2, 0.96)
-	slab.mesh = box
-	slab.material_override = stone
-	_platform.add_child(slab)
-	for x in [-0.44, 0.44]:   # zábradlí ochozu
-		var rail := MeshInstance3D.new()
-		var rb := BoxMesh.new()
-		rb.size = Vector3(0.08, 0.55, 0.9)
-		rail.mesh = rb
-		rail.material_override = stone
-		rail.position = Vector3(x, 0.35, 0)
-		_platform.add_child(rail)
-	_lectern = Node3D.new()
+	_platform.add_child(Visual.model("event_walkway_platform"))   # ochoz se zábradlím
+	_lectern = Visual.model("event_lectern")
 	_lectern.position = Vector3(0, 0.1, -0.25)
 	_platform.add_child(_lectern)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color("#6b4a2b")
-	Visual.prop_detail(wood, preload("res://assets/textures/tiles/bark.png"))
-	var stand := MeshInstance3D.new()
-	var sb := BoxMesh.new()
-	sb.size = Vector3(0.14, 0.7, 0.14)
-	stand.mesh = sb
-	stand.material_override = wood
-	stand.position.y = 0.35
-	_lectern.add_child(stand)
-	var book := MeshInstance3D.new()
-	var bb := BoxMesh.new()
-	bb.size = Vector3(0.42, 0.06, 0.3)
-	book.mesh = bb
-	var bm := StandardMaterial3D.new()
-	bm.albedo_color = Color("#d9c08a")
-	Visual.prop_detail(bm, preload("res://assets/textures/tiles/code_stone.png"))
-	bm.emission_enabled = true
-	bm.emission = Color("#ffd98a")
-	bm.emission_energy_multiplier = 0.6
-	book.material_override = bm
-	book.position.y = 0.74
-	book.rotation.x = -0.4
+	var book := Visual.model("event_book")
+	book.position = Vector3(0, 0.74, 0.02)
+	book.rotation.x = 0.4
 	_lectern.add_child(book)
+	var glow := StandardMaterial3D.new()          # kniha svítí
+	glow.vertex_color_use_as_albedo = true
+	glow.emission_enabled = true
+	glow.emission = Color("#ffd98a")
+	glow.emission_energy_multiplier = 0.35
+	for mesh: MeshInstance3D in book.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = glow
 	_blocker = StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()

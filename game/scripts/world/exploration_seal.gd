@@ -9,7 +9,7 @@ var _marker: Label3D
 var _model: Node3D
 var _shape: CollisionShape3D
 var _span_shape: CollisionShape3D
-var _bridge: MeshInstance3D
+var _bridge: Node3D
 var _cache: Node3D
 
 
@@ -96,15 +96,14 @@ func _build_crossing() -> void:
 	_span_shape.shape = blocker
 	_span_shape.position = Vector3(0, 0.9, -1)
 	add_child(_span_shape)
-	_bridge = MeshInstance3D.new()
-	var slab := BoxMesh.new()
-	slab.size = Vector3(0.94, 0.16, 1.08)
-	_bridge.mesh = slab
+	_bridge = Visual.model("event_rune_bridge")
 	_bridge.position = Vector3(0, -0.035, -1)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
 	mat.albedo_color = Color("#82dce9") if kind == "floodgate" else Color("#f0daff")
-	_bridge.material_override = mat
+	for mesh: MeshInstance3D in _bridge.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = mat
 	add_child(_bridge)
 	_bridge.hide()
 	_cache = Chest.make_model("wood")
