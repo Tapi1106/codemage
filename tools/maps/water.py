@@ -11,7 +11,7 @@ import numpy as np
 from scipy import ndimage, optimize, sparse
 from scipy.sparse import csgraph
 
-WATER_CHARS = "~B"   # voda, mosty a věci stojící ve vodě
+WATER_CHARS = "~B"   # voda, mosty, kotviště a věci stojící ve vodě
 BAND = 3.0           # délka úseku řeky se společnou hladinou (m), pak se vyhladí
 FALL = 0.28          # nejvyšší spád klidné řeky (m/m), prudší místo je peřej
 RAPIDS = 40.0        # cena metru peřeje navíc (kolik pole·metrů terénu se kvůli ní vyplatí nehýbat)
@@ -300,6 +300,25 @@ def level_pads(out, grid, buildings, keep, reach=2, town=None):
             continue
         level = float(np.median(part[d == 0]))
         part[free] = np.clip(part, level - 0.3 * d, level + 0.3 * d)[free]
+
+
+def door_pads(out, grid, buildings, keep, road, reach=3, limit=0.9):
+    """Dům, u kterého se terén pod půdorysem a metr před ním liší o víc než limit, dostane rovný plácek ve výšce cesty
+    (nebo okolí), aby dveře nebyly zasypané ani ve vzduchu (D-259). keep = vrcholy, které se nesmí změnit."""
+    H, W = out.shape
+    for z, x in zip(*np.nonzero(np.isin(grid, list(buildings)))):
+        far = reach + 9
+        z0, z1, x0, x1 = max(z - far, 0), min(z + far + 2, H), max(x - far, 0), min(x + far + 2, W)
+        zs, xs = np.mgrid[z0:z1, x0:x1]
+        d = np.maximum(np.maximum(np.maximum(z - reach + 1 - zs, zs - z - reach), np.maximum(x - reach + 1 - xs, xs - x - reach)), 0)
+        part, fixed = out[z0:z1, x0:x1], keep[z0:z1, x0:x1]
+        pad = (d == 0) & ~fixed
+        if not pad.any() or np.ptp(part[pad]) <= limit:
+            continue
+        paved = road[z0:z1, x0:x1] & (d <= 1)
+        level = float(np.median(part[paved] if paved.any() else part[pad]))
+        free = ~fixed & ~road[z0:z1, x0:x1]
+        part[free] = np.clip(part, level - 0.45 * d, level + 0.45 * d)[free]
 
 
 # ------------------------------------------------------------------ tok řek (D-258)

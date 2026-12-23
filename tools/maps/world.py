@@ -26,6 +26,7 @@ import numpy as np
 from scipy import ndimage
 
 import crossings
+import harbours
 import roads as roadnet
 import water as hydro
 
@@ -45,7 +46,7 @@ BOSS = ""
 HOUSE = ""
 WHEAT, VEG, FURROWS, BARN, MILL = "", "", "", "", ""
 LANDMARKS = set("")
-BLOCKING = set("]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!"
+BLOCKING = set("]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!"
                "")
 WILD_QUEST_ACTIONS = ("scout", "hunt", "cache", "trial")
 WILD_QUESTS_PER_REGION = 6
@@ -883,6 +884,7 @@ def build():
     grid[bare & (rand < 0.12)] = "R"
     crossings.save(MAPS / "world.bridges.json", bridges)
     write_heights(MAPS / "world.heights", out)
+    harbours.save(harbours.Harbour(grid, out, bridges).place())      # mola a lodě (D-261)
     (MAPS / "world.txt").write_text("\n".join("".join(r) for r in grid) + "\n", encoding="utf-8", newline="\n")
     write_lod_colors(grid, out, W, H)
 
@@ -1235,7 +1237,7 @@ def verify(grid, owner, sectors, guards, field_sites, W, H):
 
 LOD_STEP = 4
 LOD_COLORS = [
-    ("~", "#2c6c80"), ("=B+$", "#8f7352"),
+    ("~", "#2c6c80"), ("=B+$", "#8f7352"),
     ("cs#QED", "#7c7468"), ("HJV", "#8a4f3c"),
     ("TYdk", "#3d4a22"), ("A", "#6e5a26"), ("Rr", "#77706a"), ("_", "#c9aa78"),
     ("", "#795037"), ("", "#a39a48"),
@@ -1301,6 +1303,7 @@ def finish_terrain(out, grid, has, bridges):
         solid |= ndimage.binary_dilation(hydro.touching(grid == footprint), iterations=half, structure=np.ones((3, 3)))
     hydro.relax_slopes(out, solid)
     limit_road_slope(out, grid)
+    hydro.door_pads(out, grid, HOUSE + BARN + MILL + "HJ", wet, road)
     crossings.settle(out, bridges, wet)
 
 
@@ -1332,6 +1335,8 @@ def finish_files():
     finish_terrain(out, grid, region_vertices(load_sectors()), bridges)
     crossings.save(MAPS / "world.bridges.json", bridges)
     write_heights(MAPS / "world.heights", out)
+    harbours.save(harbours.Harbour(grid, out, bridges).place())
+    (MAPS / "world.txt").write_text("\n".join("".join(r) for r in grid) + "\n", encoding="utf-8", newline="\n")
     write_lod_colors(grid, out, W, H)
 
 

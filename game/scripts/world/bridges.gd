@@ -11,14 +11,15 @@ const KINDS := {
 	"wood": ["bridge_wood", 4.0, "bridge_wood_pier", "bridge_wood_end", 0.9],
 	"stone": ["bridge_stone", 6.0, "bridge_stone_pier", "bridge_stone_end", 0.75],
 	"draw": ["bridge_draw", 4.0, "", "bridge_stone_end", 0.0],
+	"jetty": ["jetty", 2.0, "jetty_pier", "", 0.0],      # molo: jen konec a stojí na břehu (D-261)
 }
 const DECK := 0.3        ## tloušťka paluby pro kolizi
 const PIER := {"wood": Vector2(3.0, 0.4), "stone": Vector2(5.6, 1.2)}   ## kolize pilíře (napříč, podél)
 
 
 ## Záznamy mapy: Array slovníků s a, b jako Vector2 (souřadnice mapy v metrech).
-static func read(map_name: String) -> Array:
-	var path := "res://data/maps/%s.bridges.json" % map_name
+static func read(map_name: String, file := "bridges") -> Array:
+	var path := "res://data/maps/%s.%s.json" % [map_name, file]
 	if map_name == "" or not FileAccess.file_exists(path):
 		return []
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -129,7 +130,7 @@ static func build(b: Dictionary) -> Node3D:
 			_haunch(body, from, to, side)
 			_haunch(body, to, from, side)
 	if kind[2] != "":
-		for i in range(1, n):
+		for i in range(1, n + (1 if b.type == "jetty" else 0)):
 			var pier := Visual.model(kind[2], false)
 			pier.transform = Transform3D(Basis(side, Vector3.UP, Vector3(axis.x, 0, axis.y)), points[i])
 			root.add_child(pier)

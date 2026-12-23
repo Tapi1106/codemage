@@ -15,6 +15,8 @@ from scipy import ndimage as ndi, sparse
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
+import crossings
+
 
 MAPS = Path(__file__).resolve().parents[2] / "game/data/maps"
 FOUR = ndi.generate_binary_structure(2, 1)
@@ -25,10 +27,10 @@ PAVING = "=cs"
 ROADS = PAVING + "p"
 GATES = "EP\ue16b\ue1a0"
 WALLISH = "#QDYRkw" + GATES
-WATER = "~B\ue16a\ue173\ue175\ue178\ue19d\ue1b0\ue1b1"
+WATER = "~B\ue16a\ue173\ue175\ue178\ue1b0\ue1b1"
 BLOCKING = (
-    " ]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!\ue196\ue197\ue198\ue19b\ue19c\ue19d"
-    "\ue1a1\ue1a2\ue1a3\ue1a4\ue1a5\ue1a6\ue1a7\ue1a8\ue1a9\ue1ad\ue1ae\ue1b1"
+    " ]¶#QKwDIHJVFhOM~xuCTYARoNZyzq!\ue196\ue197\ue198\ue19b\ue19c"
+    "\ue1a1\ue1a2\ue1a3\ue1a4\ue1a5\ue1a6\ue1a7\ue1a8\ue1a9\ue1ad\ue1ae"
 )
 WATER_DEPTH = 0.35
 # Poloměry značek stamp() a rozměry COLLIDER v GridWorld; počítáme středy polí.
@@ -194,12 +196,15 @@ class MapAudit:
             w, h = sector["size"]
             self.region_ids[z:z + h, x:x + w] = index
         self.bridge_data = self.read_json("bridges.json", optional=True)
+        for jetty in (self.read_json("harbour.json", optional=True) or {}).get("bridges", []):      # molo není most: pro kontrolu vody je pod ním řeka
+            zone, mask, _, _ = crossings.rectangle(jetty, self.grid.shape)
+            self.grid[zone][mask & (self.grid[zone] == "B")] = "~"
         self.vertices = self.read_heights()
         self.water = membership(self.grid, WATER)
         self.road = membership(self.grid, ROADS)
         self.paving = membership(self.grid, PAVING)
         self.walk = ~membership(self.grid, BLOCKING)
-        self.walk[self.water & ~membership(self.grid, "B\ue1b0")] = False
+        self.walk[self.water & ~(self.grid == "B")] = False
         self.buildings = []
         for x, z in points(membership(self.grid, FOOTPRINT)):
             x, z = int(x), int(z)

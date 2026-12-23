@@ -9,6 +9,7 @@ extends Node3D
 const MAP := "res://data/maps/world.txt"
 const HEIGHTS := "res://data/maps/world.heights"
 const META := "res://data/maps/world.json"
+const HARBOUR := "res://data/maps/world.harbour.json"
 const SCENE := "res://scenes/main/world.tscn"
 const CHUNK := 32
 const RADIUS := 4            ## bloky v plném detailu kolem hráče (±4 → 288 m čtverec)
@@ -33,6 +34,8 @@ static var meta: Dictionary = {}
 static var bridges: Array = []              ## záznamy mostů (D-256)
 static var bridge_cells: Dictionary = {}    ## {pole světa: záznam}
 static var _bridge_chunks: Dictionary = {}  ## {blok: [index mostu]} – most může ležet přes hranice bloků
+static var boats: Array = []                ## záznamy lodí (D-261), mola jsou mezi mosty
+static var _boat_chunks: Dictionary = {}    ## {blok: [index lodě]}
 
 var target: Node3D
 var torch_energy := 2.2
@@ -54,7 +57,7 @@ static func load_data() -> bool:
 	meta = JSON.parse_string(FileAccess.get_file_as_string(META))
 	_rows = FileAccess.get_file_as_string(MAP).replace("\r", "").strip_edges(false, true).split("\n")
 	size = Vector2i(int(meta.size[0]), int(meta.size[1]))
-	bridges = Bridges.read("world")
+	bridges = Bridges.read("world") + Bridges.read("world", "harbour")
 	bridge_cells = Bridges.cells(bridges)
 	_bridge_chunks.clear()
 	for i in bridges.size():
@@ -62,6 +65,11 @@ static func load_data() -> bool:
 		for z in range(floori(float(r.position.y) / CHUNK), floori(float(r.end.y - 1) / CHUNK) + 1):
 			for x in range(floori(float(r.position.x) / CHUNK), floori(float(r.end.x - 1) / CHUNK) + 1):
 				_bridge_chunks.get_or_add(Vector2i(x, z), []).append(i)
+	var harbour: Variant = JSON.parse_string(FileAccess.get_file_as_string(HARBOUR)) if FileAccess.file_exists(HARBOUR) else null
+	boats = harbour.boats if harbour is Dictionary else []
+	_boat_chunks.clear()
+	for i in boats.size():
+		_boat_chunks.get_or_add(chunk_of(Vector3(boats[i].x, 0.0, boats[i].z)), []).append(i)
 	var data := FileAccess.get_file_as_bytes(HEIGHTS)
 	var w := data.decode_u16(4)
 	var h := data.decode_u16(6)
@@ -279,7 +287,20 @@ func _build(key: Vector2i) -> void:
 		if not _bridge_nodes.has(i):
 			_bridge_nodes[i] = Bridges.build(bridges[i])
 			add_child(_bridge_nodes[i])
+	for i: int in _boat_chunks.get(key, []):
+		_add_boat(grid, boats[i])
 	_set_lod_visible(key, false)
+
+
+## Loď patří bloku, ve kterém má střed; kůl na břehu stojí s ní.
+static func _add_boat(grid: GridWorld, record: Dictionary) -> void:
+	var boat := Boat.build(record)
+	boat.place(grid.position)
+	grid.add_child(boat)
+	if record.get("stake", false):
+		var stake := Visual.model("mooring_post", false)
+		stake.position = Vector3(record.post[0], height(record.post[0], record.post[2]), record.post[2]) - grid.position
+		grid.add_child(stake)
 
 
 ## Blok zmizel: odstraň mosty, ze kterých už nestojí žádný blok.
@@ -303,7 +324,7 @@ func _set_lod_visible(key: Vector2i, visible_lod: bool) -> void:
 ## Barva hrubého terénu podle políčka (stejné tóny jako podrobný terén, les tmavší).
 static func _lod_color(ch: String) -> Color:
 	match ch:
-		"~", "B", "", "", "":
+		"~", "B":
 			return Color("#2c6c80")
 		"=", "+", "$":
 			return Color("#8f7352")

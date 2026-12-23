@@ -87,7 +87,14 @@ func test_bridge_records_match_terrain_and_water() -> void:
 						"%s má sklon pole %d nejvýš 0,45 m/m" % [id, joint])
 				previous = height
 
-		var covered := Bridges.cells(valid_records)
+		var jetties := Bridges.read(map_name, "harbour")
+		for jetty: Dictionary in jetties:
+			assert_almost_eq(Bridges.profile(jetty, 0.0), grid.terrain_height(jetty.a.x, jetty.a.y), 0.1,
+				"%s navazuje na břeh" % jetty.id)
+			assert_ne(_cell(grid, jetty.a), "B", "%s začíná na souši" % jetty.id)
+			assert_eq(_cell(grid, jetty.b.lerp(jetty.a, 0.1)), "B", "%s končí nad vodou" % jetty.id)
+			assert_gt(Bridges.profile(jetty, 1.0), grid.water_surface(jetty.b.x, jetty.b.y) + 0.3, "%s je nad hladinou" % jetty.id)
+		var covered := Bridges.cells(valid_records + jetties)
 		var missing: Array[Vector2i] = []
 		for z in grid.map_size.y:
 			for x in grid.map_size.x:

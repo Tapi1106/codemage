@@ -49,24 +49,24 @@ const OBJECTS := {
 	"Z": "sarcophagus", "o": "waystone", "\uE196": "waystone", "N": "rune_stone", "X": "crystal", "!": "altar_self", "]": "notice_board", "¶": "notice_board",
 	"\uE197": "city_arcade",
 	"\uE198": "town_house",
-	"\uE19B": "royal_castle", "\uE19C": "town_church", "\uE19D": "riverboat",
+	"\uE19B": "royal_castle", "\uE19C": "town_church",
 	# D-223: království a venkov
 	"\uE1A0": "gatehouse", "\uE1A1": "khouse", "\uE1A2": "grand_castle", "\uE1A3": "cathedral", "\uE1A4": "town_hall",
 	"\uE1A5": "fountain", "\uE1A6": "statue", "\uE1A7": "windmill", "\uE1A8": "watermill", "\uE1A9": "barn",
 	"\uE1AA": "crop_wheat", "\uE1AB": "crop_veg", "\uE1AC": "crop_vine", "\uE1AD": "orchard_tree", "\uE1AE": "hedge",
-	"\uE1AF": "flowerbed", "\uE1B0": "pier", "\uE1B1": "sailboat",
+	"\uE1AF": "flowerbed",
 }
 ## D-223: stavební styl map (domy, hradby, věže, brány, kašny…)
 const MAP_STYLE := {"city": "river", "citadel": "slate", "headers_city": "white", "village": "rural", "village_core": "rural",
 	"wild": "rural"}
 ## D-223: modely kreslené dávkově (MultiMesh) – statická architektura a pole; počítá se natočení
 const ARCH_BATCHED := ["khouse", "castle_wall", "tower", "crop_wheat", "crop_veg", "crop_vine", "orchard_tree", "hedge",
-	"flowerbed", "fence", "low_wall", "haystack", "woodpile", "barrel", "crate", "bench", "pier"]
+	"flowerbed", "fence", "low_wall", "haystack", "woodpile", "barrel", "crate", "bench"]
 ## podklad pod objekty a postavami
 const UNDER := {
 	"\uE197": "c",
 	"\uE198": "c",
-	"\uE19B": "s", "\uE19C": "s", "\uE19D": "~",
+	"\uE19B": "s", "\uE19C": "s",
 	"#": "s", "Q": "s", "E": "c", "K": "s", "w": "s", "D": "s", "I": "s", "q": "s", "W": "s", "Z": "s",
 	"\uE16A": "~", "\uE16B": "=", "\uE172": "c", "\uE173": "~", "\uE175": "~", "\uE178": "~", "\uE176": ".", "\uE177": ".", "\uE174": ".", "o": "c", "!": "c", "]": "c", "¶": "c", "+": "=", "P": "c", "$": "=", "%": "s", "^": "s", "&": "d", "¤": "=", "\uE160": "=", "\uE161": "=", "H": "=", "J": "=", "V": "=", "F": "c", "h": "=", "O": "c", "M": "c", "n": "c", "l": "c",
 	"u": "c", "x": "c", "C": "=", "B": "~", "G": "s", "t": "s", "f": "c", "N": ".", "X": "d", "Y": "d", "L": "d",
@@ -75,18 +75,18 @@ const UNDER := {
 	"\uE1AD": ",", "\uE1AE": ",", "\uE1AF": "s", "\uE1B0": "~", "\uE1B1": "~",
 }
 const BLOCKING := ["]", "¶", "#", "Q", "K", "w", "D", "I", "H", "J", "V", "F", "h", "O", "M", "~", "x", "u", "C", "T", "Y",
-	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197", "\uE198", "\uE19B", "\uE19C", "\uE19D",
-	"\uE1A1", "\uE1A2", "\uE1A3", "\uE1A4", "\uE1A5", "\uE1A6", "\uE1A7", "\uE1A8", "\uE1A9", "\uE1AD", "\uE1AE", "\uE1B1"]
+	"A", "R", "o", "N", "Z", "y", "z", "q", "!", "\uE196", "\uE197", "\uE198", "\uE19B", "\uE19C",
+	"\uE1A1", "\uE1A2", "\uE1A3", "\uE1A4", "\uE1A5", "\uE1A6", "\uE1A7", "\uE1A8", "\uE1A9", "\uE1AD", "\uE1AE"]
 ## rozměr kolize (x, z) pro velké / tenké objekty
 const COLLIDER := {"house_thatch": Vector2(3, 3), "house_shingle": Vector2(3, 3), "tavern": Vector2(3.6, 3),
-	"royal_castle": Vector2(10.2, 6.7), "town_church": Vector2(2.8, 4.3), "riverboat": Vector2(1.0, 3.2),
+	"royal_castle": Vector2(10.2, 6.7), "town_church": Vector2(2.8, 4.3),
 	"smithy": Vector2(3, 2.6), "town_house": Vector2(2.85, 2.9), "tower": Vector2(2.6, 2.6), "keep": Vector2(4.4, 4.4), "tree": Vector2(0.5, 0.5),
 	"conifer": Vector2(0.5, 0.5), "autumn_tree": Vector2(0.5, 0.5), "market_stall": Vector2(1.6, 1.0),
 	"cart": Vector2(1.8, 1.0), "well": Vector2(1.2, 1.2), "altar_self": Vector2(1.6, 1.2), "pillar": Vector2(0.7, 0.7), "waystone": Vector2(1.2, 1.2),
 	"city_arcade": Vector2(2.94, 1.28),
 	"khouse": Vector2(2.9, 2.9), "grand_castle": Vector2(20.5, 16.5), "cathedral": Vector2(9.0, 17.0), "town_hall": Vector2(7.0, 5.0),
 	"fountain": Vector2(2.6, 2.6), "statue": Vector2(1.2, 1.2), "windmill": Vector2(2.4, 2.4), "watermill": Vector2(3.0, 4.0),
-	"barn": Vector2(3.0, 4.6), "orchard_tree": Vector2(0.4, 0.4), "hedge": Vector2(1.0, 0.7), "sailboat": Vector2(2.0, 6.0)}
+	"barn": Vector2(3.0, 4.6), "orchard_tree": Vector2(0.4, 0.4), "hedge": Vector2(1.0, 0.7)}
 const CHESTS := {"$": "wood", "%": "iron", "^": "gold", "&": "cursed", "¤": "guarded", "\uE160": "guarded", "\uE161": "guarded", "\uE167": "guarded", "\uE168": "guarded"}
 const HUNT_SIGNS := {"\uE164": 0, "\uE165": 1, "\uE166": 2}
 const BROKEN_THINGS := {"\uE172": "bell", "\uE173": "bridge", "\uE174": "guard_golem"}   ## D-149
@@ -1037,11 +1037,20 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 
 ## D-248: domy nemají podlahu ani základy, takže na svahu visela spodní strana ve vzduchu a hráč (v první osobě)
 ## viděl zespodu do nitra. Dům stojí na nejnižším bodu svého půdorysu, vyšší terén se zarývá do stěn.
-const HOUSE_KINDS := ["house_thatch", "house_shingle", "tavern", "smithy", "town_house", "khouse", "windmill", "watermill", "barn"]
+const HOUSE_KINDS := ["house_thatch", "house_shingle", "tavern", "smithy", "town_house", "khouse", "windmill", "watermill", "barn", "keep"]
 const HOUSE_FOOTPRINT := 1.7   ## polovina půdorysu modelu (největší model má ~3,5 m)
 
-func house_base(center: Vector3) -> Vector3:
-	return footprint_base(center, HOUSE_FOOTPRINT)
+const HOUSE_RISE := 0.9        ## nejvýš o tolik se dům kvůli dveřím zvedne nad nejnižší roh (odkrytý kus je kamenný základ)
+
+const BANK_RISE := 2.0         ## vodní mlýn: jeho nejnižší roh je až v korytě, základ tvoří břehovou zeď
+
+## Dům stojí ve výšce terénu před dveřmi (průčelí míří k místnímu +Z), nejvýš HOUSE_RISE nad nejnižším rohem.
+## Dveře tak nejsou zasypané a na svahu je vidět základ, který sahá hluboko pod zem (D-259).
+func house_base(center: Vector3, yaw := 0.0, rise := HOUSE_RISE) -> Vector3:
+	var base := footprint_base(center, HOUSE_FOOTPRINT)
+	var front := center + Vector3(sin(yaw), 0.0, cos(yaw)) * (HOUSE_FOOTPRINT + 0.6)
+	base.y = clampf(height_at(front.x, front.z), base.y, base.y + rise)
+	return base
 
 
 ## D-254: svislé drobné předměty (sud, bedna, lavička, vozík, studna, stánek …) stojí na nejnižším bodu půdorysu,
@@ -1145,7 +1154,7 @@ func _place(ch: String, x: int, z: int) -> void:
 			_bridge(x, z, center)
 		return
 	if kind in HOUSE_KINDS:
-		center = house_base(center)
+		center = house_base(center, PI if kind == "town_house" and _opens_to_street(x, z, -1) and not _opens_to_street(x, z, 1) else 0.0)
 	var node: Node3D
 	match kind:
 		"tree": node = Visual.model("tree_%d" % (seed_value % 3))
@@ -1168,8 +1177,6 @@ func _place(ch: String, x: int, z: int) -> void:
 	if kind in ["tree", "autumn_tree", "conifer"]:
 		node.add_to_group("trees")
 	node.position = center
-	if kind == "riverboat":
-		node.position.y -= WATER_DEPTH - 0.12
 	if kind == "town_house" and _opens_to_street(x, z, -1) and not _opens_to_street(x, z, 1):
 		node.rotation.y = PI
 	if kind in ["tree", "autumn_tree", "conifer", "rock", "rock_big", "bush", "crystal", "haystack", "barrel"]:
@@ -1537,7 +1544,7 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 			model_name = "orchard_tree_%d" % (seed_value % 2)
 			yaw = float(seed_value % 360)
 			scale = 0.85 + float(seed_value % 4) * 0.08
-		"crop_wheat", "crop_veg", "crop_vine", "hedge", "flowerbed", "windmill", "watermill", "barn", "pier", "sailboat":
+		"crop_wheat", "crop_veg", "crop_vine", "hedge", "flowerbed", "windmill", "watermill", "barn":
 			model_name = kind
 			if kind == "crop_vine" and (ground_char(x - 1, z) == "\uE199" or ground_char(x + 1, z) == "\uE199") \
 					and not (ground_char(x, z - 1) == "\uE199" or ground_char(x, z + 1) == "\uE199"):
@@ -1546,8 +1553,6 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 				yaw = _mill_rotation(x, z)
 			elif kind in ["windmill", "barn"]:
 				yaw = street_rotation(x, z)
-			elif kind == "sailboat":
-				yaw = 90.0 if (ground_char(x - 3, z) == "~" and ground_char(x + 3, z) == "~") else 0.0
 			elif kind == "hedge" and (cell_char(x, z - 1) == ch or cell_char(x, z + 1) == ch):
 				yaw = 90.0
 		_:
@@ -1558,9 +1563,7 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 	if kind in SLOPE_FOLLOWERS:
 		xf.basis = slope_basis(xf.origin, xf.basis)
 	if kind in HOUSE_KINDS:
-		xf.origin = house_base(xf.origin)
-	if kind in ["sailboat"]:
-		xf.origin.y -= WATER_DEPTH * 0.6
+		xf.origin = house_base(xf.origin, deg_to_rad(yaw), BANK_RISE if kind == "watermill" else HOUSE_RISE)
 	if kind in ARCH_BATCHED:
 		batch_model(model_name, xf)
 	else:
@@ -1591,9 +1594,9 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 ## D-253: plot, nízká zídka, živý plot a záhon plodin jsou rovný pruh přes celé pole. Na svahu stály ve výšce středu, takže jeden konec
 ## visel ve vzduchu a druhý byl zapuštěný. Zkosení (svislé sloupky zůstanou svislé) je skloní s terénem:
 ## výška se mění s x a z přesně podle rozdílu terénu na okrajích pole.
-const SLOPE_FOLLOWERS := ["fence", "low_wall", "hedge", "crop_wheat", "crop_veg", "crop_vine"]
+const SLOPE_FOLLOWERS := ["fence", "low_wall", "hedge", "log", "flowerbed", "crop_wheat", "crop_veg", "crop_vine"]
 ## Kámen a keř: zkosení nejvýš ROUND_MAX_SHEAR (víc by z kamene udělalo placku), zbytek sklonu se dorovná
-## zapuštěním o sklon × poloměr – dolní okraj nikde nevisí. Poloměry podle tools/art/models.py.
+## zapuštěním podle nejnižšího místa pod obvodem – dolní okraj nikde nevisí. Poloměry podle tools/art/models.py.
 const ROUND_RADIUS := {"rock": 0.35, "rock_big": 0.75, "bush": 0.45}
 const ROUND_MAX_SHEAR := 0.5
 
@@ -1606,12 +1609,14 @@ func slope_basis(center: Vector3, basis: Basis) -> Basis:
 
 func settle_round(xf: Transform3D, radius: float) -> Transform3D:
 	var c := xf.origin
-	var sx := height_at(c.x + 0.5, c.z) - height_at(c.x - 0.5, c.z)
-	var sz := height_at(c.x, c.z + 0.5) - height_at(c.x, c.z - 0.5)
-	var cx := clampf(sx, -ROUND_MAX_SHEAR, ROUND_MAX_SHEAR)
-	var cz := clampf(sz, -ROUND_MAX_SHEAR, ROUND_MAX_SHEAR)
+	var cx := clampf(height_at(c.x + 0.5, c.z) - height_at(c.x - 0.5, c.z), -ROUND_MAX_SHEAR, ROUND_MAX_SHEAR)
+	var cz := clampf(height_at(c.x, c.z + 0.5) - height_at(c.x, c.z - 0.5), -ROUND_MAX_SHEAR, ROUND_MAX_SHEAR)
 	xf.basis = Basis(Vector3(1, cx, 0), Vector3.UP, Vector3(0, cz, 1)) * xf.basis
-	xf.origin.y -= (absf(sx - cx) + absf(sz - cz)) * radius
+	var gap := 0.0
+	for i in 8:
+		var d := Vector2.RIGHT.rotated(i * TAU / 8.0) * radius
+		gap = maxf(gap, c.y + d.x * cx + d.y * cz - height_at(c.x + d.x, c.z + d.y))
+	xf.origin.y -= gap
 	return xf
 
 

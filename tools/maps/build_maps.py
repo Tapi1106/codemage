@@ -1567,7 +1567,7 @@ def detail_capital(g: Grid, name: str, center: int, west: int, east: int, start:
         g.set(x, start + 7, "Q")
         g.set(x, start + 48, "Q")
     if name == "city":
-        # A bend in the river with a quay, a wagon bridge, and moored boats.
+        # A bend in the river with a quay and a wagon bridge.
         for z in range(start + 2, start + 54):
             shore = east + 6 + round(2.0 * math.sin((z - start) / 8.0))
             for x in range(shore, shore + 8):
@@ -1580,7 +1580,6 @@ def detail_capital(g: Grid, name: str, center: int, west: int, east: int, start:
                 g.rect(shore + 8, z, shore + 14, z, "=")
             if z in (start + 13, start + 23):
                 g.set(shore, z, "p")
-                g.set(shore + 2, z, "\ue19d")
         for x, z, tile in [(east + 2, start + 15, "u"), (east + 3, start + 21, "C"), (east + 1, start + 22, "l")]:
             g.set(x, z, tile)
 

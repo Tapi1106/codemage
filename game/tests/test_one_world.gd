@@ -41,7 +41,7 @@ func test_regions_keep_all_their_content_in_an_irregular_outline() -> void:
 	# D-228: okraje regionů ustoupily přírodě (nepravidelný obrys); postavy, nepřátelé, truhly, stavby a cesty
 	# k východům zůstaly na stejných místech
 	WorldTerrain.load_data()
-	const NATURE := ".,*dTYAkrR_m=~|cspXLt \uE199\uE19A\uE1AA\uE1AB\uE1AC\uE1AD\uE1AE\uE1AF\uE190\uE191\uE192"
+	const NATURE := ".,*dTYAkrR_m=~|cspXLt \uE199\uE19A\uE1AA\uE1AB\uE1AC\uE1AD\uE1AE\uE1AF\uE190\uE191\uE192\uE1B0\uE1B1"  # kotviště → voda, lodě a mola určí harbours.py
 	for name in ["village", "city", "court", "swamp"]:
 		var s := WorldTerrain.sector_named(name)
 		assert_lt(float(s.coverage), 0.97, name + ": region není obdélník")
