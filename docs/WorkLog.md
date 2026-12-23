@@ -1,5 +1,14 @@
 # WorkLog
 
+## 2026-12-23 · Modely bez děr, stavby v zemi, lodě a příprava veřejných aktualizací (D-259 až D-262)
+
+- Všech 200 modelů je složených z uzavřených těles, přibyly modely předmětů událostí (`event_*`), lodí, mol a mostů. Audit před změnami našel díru u 132 ze 172 modelů, teď u žádného z 200. Řádek ke každému modelu je v [ModelAudit.md](ModelAudit.md).
+- Mezera pod hradbami: základ měl stěny obrácené dovnitř, viz Troubleshooting. Celosvětová kontrola projde 915 813 staveb: 0 mezer.
+- Lodě, mola a přístavy (`boat_models.py`, `harbours.py`, `boat.gd`).
+- Spouštěč i instalátory stahují přes HTTPS bez `gh`, hra si vymění i starší spouštěč. Ověřeno místním serverem (`test_update.py`, 15 situací).
+- Vzhled všech listů dvakrát prošla druhá firma (Codex Astra a Sol): stejné truhly, stánky, kašny a radnice dostaly vlastní tvar, dna kamenů a keřů se zachovávají, do podloubí radnice se dá vejít.
+- Plynulost před a po (1280 × 720, město, Citadela, Město Hlaviček): snímek 6,9 ms před i po (strop 144 Hz), 95. percentil 8,1 → 8,2, 9,0 → 9,3 a 8,8 → 9,0 ms. Grafická karta 1,4 → 1,6, 2,2 → 2,7 a 2,2 → 2,8 ms, počet vykreslení stejný, trojúhelníků o 22 až 43 % víc. Stavba bloku světa beze změny.
+
 ## 2026-12-23 · Mosty, řeky, hrady a terén jako ve středověku (D-256 až D-258)
 
 - Mosty jsou samostatné objekty od břehu k břehu (bridges.gd, crossings.py, nové díly v bridge_models.py), 49 ve světě. Řeky, silnice, hradní kopce a domy přegenerované (water.py, roads.py, kingdoms.py, world.py). Nový audit map `tools/maps/audit.py`: před změnami 3984 nálezů, po nich 429, žádný most podél řeky ani bez břehu, žádný dům s převýšením přes 2,5 m, největší terénní zlom mimo skály 2,4 m.

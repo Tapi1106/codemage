@@ -19,11 +19,13 @@ Instalátor stáhne hru, ověří ji a připraví kompilátor C++20 pro druhé d
 - **Druhé dějství** v režimu C++ pracuje se skutečným kompilátorem C++20 a více soubory. V režimu Python používáš vestavěný interpret, konzoli, algoritmy, výjimky a testy s assert.
 - **Po dohrání** přijdou generované výzvy v Režimu Mistra s odděleným žebříčkem pro každý jazyk.
 
-| Prolog s Adou | Lavinový Golem |
+| Město Funkcí | Přístav pod Citadelou |
 | --- | --- |
-| ![Ada v prologu](docs/screenshots/playtest/prolog.jpg) | ![Souboj s Lavinovým Golemem](docs/screenshots/playtest/lavinovy-golem.jpg) |
-| **Citadela Tříd** | **Město Hlaviček · druhé dějství** |
-| ![Vyvolaná sova v Citadele Tříd](docs/screenshots/playtest/citadela-trid.jpg) | ![Herní editor s více zdrojovými soubory v Městě Hlaviček](docs/screenshots/playtest/mesto-hlavicek.png) |
+| ![Tržiště a radnice ve Městě Funkcí](docs/screenshots/playtest/mesto-funkci.jpg) | ![Kupecká loď u mola na jezeře](docs/screenshots/playtest/pristav.jpg) |
+| **Citadela Tříd** | **Město Hlaviček** |
+| ![Hradby a katedrála Citadely Tříd](docs/screenshots/playtest/citadela-hradby.jpg) | ![Kamenný most do Města Hlaviček](docs/screenshots/playtest/mesto-hlavicek-ulice.jpg) |
+| **Prolog s Adou** | **Druhé dějství · herní editor** |
+| ![Ada v prologu](docs/screenshots/playtest/prolog.jpg) | ![Herní editor s více zdrojovými soubory v Městě Hlaviček](docs/screenshots/playtest/mesto-hlavicek.png) |
 
 ## Jak fungují aktualizace
 

@@ -1609,6 +1609,8 @@ Podrobnosti patří tam, kde se na ně hráč dívá zblízka: dům má 1 300 a�
 
 Varianty se liší tvarem, ne jen barvou. Platí to i pro truhly (každý druh má vlastní stavbu a víko), stánky, kašny, vršky radnic, venkovskou bránu a věž, veslice a ovocné stromy. U domů: Vesnice má šest vlastních stavení (chalupa, patrový dům, chalupa s chlívkem, dům se zápražím, s pavlačí a s chlebovou pecí) a městské domy mají zadní průčelí podle varianty. Co stojí ve světě jako předmět, je model z `tools/art/` (`event_models.py` pro předměty událostí a síň souboje), ne hranoly skládané ve skriptu; skript přidává jen kolizi, světlo a pohyb.
 
+Kolize odpovídá tomu, co je vidět: do podloubí radnice se dá vejít, má proto samostatné sloupy, sokl a tělo za nimi (`_add_town_hall_colliders`), ne jeden kvádr.
+
 Volné věci bez základu (`LOOSE` v `lowpoly.py`) mají dno a kameny s keři sahají 0,35 až 0,55 m pod zem, aby na prudkém svahu neodstávaly.
 
 Pořadí generátorů: `models.py`, `kingdom_models.py`, `bridge_models.py`, `boat_models.py`, `event_models.py`, potom import a `audit_models.py --write`. Syté barvy (vitráže, praporce, zlacení) nedostávají v shaderu kamennou texturu.
