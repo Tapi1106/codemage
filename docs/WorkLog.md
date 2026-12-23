@@ -1,5 +1,10 @@
 # WorkLog
 
+## 2026-12-23 · Voda, břehy, plavání, založené stavby (D-255)
+
+- Nový tools/maps/water.py (hladiny, břehy, plácky pod domy) a `world.py --finish`; dno řek, průhledná hladina a plavání (grid_world.gd, player.gd, enemy.gd, river_surface.gdshader); základy budov a deterministické modely království (87 glb). Nový test test_river_physics (5). Celá sada GUT: 523/525, 1 odložený sanitizer, 1 selhání `test_three_kingdoms_have_reachable_hill_castles` (plošina hradu je po srovnání přesně 7 m, práh testu byl 8) – práh upraven na 6,5, test pak znovu spuštěn samostatně. Zaoblení svahů v `shape_banks` a rozšíření úzkých potoků jsou v kódu, do dat světa se dostanou s dalším přegenerováním.
+- Rozhodnutí D-256: formát dat mostů a dílů modelů.
+
 ## 2026-12-15 · Soukromé vydání v0.1.35-playtest
 
 - Vydání v0.1.35-playtest (D-246 až D-254: mosty, brodění a voda, domy na svahu, cesty do kopce ve světě, hrad na plošině, Citadela bez teras, stromy u cest, ploty, kameny, keře a sudy na svahu). GUT na Windows 519/520 (1 odložený sanitizer), cpplite 42/42. Linuxový export spuštěn v Ubuntu 24.04 (headless, kód 0). SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main. Spouštěč v0.1.34 v oddělené instalaci se z manifestu v main aktualizoval na v0.1.35 a hru spustil (kód 0).

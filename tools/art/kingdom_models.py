@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import random
+import zlib
 
 from common import out
 from models import Mesh, hexc, write_glb, _gable_ends, PLASTER, TIMBER, THATCH, IRON, WOOD, WOOD_DARK, STONE_DARK
@@ -106,7 +107,7 @@ def kingdom_house(style: str, v: int) -> Mesh:
     """Městský dům 3×3 políčka; průčelí na +z. Varianty: 0 úzký štít do ulice, 1 vysunutá patra, 2 široký s vikýři,
     3 obchod s podloubím, 4 vysoký s arkýřem, 5 nárožní s věžičkou."""
     st = STYLES[style]
-    rnd = random.Random(hash((style, v)) & 0xFFFF)
+    rnd = random.Random(zlib.crc32(f"{style}{v}".encode()))   # hash() se mezi běhy mění
     m = Mesh()
     plaster = hexc(st["plaster"][v % len(st["plaster"])])
     roof_c = hexc(st["roof"][v % len(st["roof"])])
@@ -239,7 +240,7 @@ def ktower(style: str) -> Mesh:
     for i in range(12):
         a = i / 12 * math.tau
         if i % 2 == 0:
-            m.box(math.cos(a) * (r + 0.08), h + 0.2, math.sin(a) * (r + 0.08), 0.38, 0.5, 0.38, st["stone"], top=st["top"])
+            m.box(math.cos(a) * (r + 0.02), h + 0.2, math.sin(a) * (r + 0.02), 0.34, 0.5, 0.34, st["stone"], top=st["top"])
     for y in (2.4, 4.2, 5.8):
         for a in (0.4, 2.5, 4.4):
             m.box(math.cos(a) * r, y, math.sin(a) * r, 0.1 if abs(math.sin(a)) > 0.7 else 0.14, 0.5, 0.1, GLASS_DARK)
@@ -249,7 +250,8 @@ def ktower(style: str) -> Mesh:
         m.box(0, h + 2.7, 0, 0.05, 1.2, 0.05, IRON)
         m.box(0.28, h + 3.4, 0, 0.5, 0.35, 0.02, st["banner"])
     else:
-        m.cylinder(0, h + 0.15, 0, r + 0.3, 2.9 if style == "white" else 2.4, st["cone"], sides=12, r_top=0.0)
+        # střecha stojí uvnitř cimbuří (D-255: dřív skrz ni zuby prorůstaly)
+        m.cylinder(0, h + 0.15, 0, r - 0.2, 2.9 if style == "white" else 2.4, st["cone"], sides=12, r_top=0.0)
         tip = h + (3.05 if style == "white" else 2.55)
         m.cylinder(0, tip - 0.15, 0, 0.06, 0.8, st["trim"], sides=4, r_top=0.0)
         if style == "white":
@@ -292,7 +294,7 @@ def grand_castle(style: str) -> Mesh:
     st = STYLES[style]
     m = Mesh()
     stone, top, roof = st["stone"], st["top"], st["cone"]
-    m.box(0, -1.0, 0, 20.5, 1.6, 16.5, st["base"], top=stone)
+    m.box(0, 0, 0, 21.5, 0.6, 17.5, st["base"], top=stone)   # podstava širší než hradby (D-255)
     # hradby kolem nádvoří
     for x0, z0, x1, z1 in ((-10, -8, 10, -8), (-10, 8, 10, 8), (-10, -8, -10, 8), (10, -8, 10, 8)):
         length = math.hypot(x1 - x0, z1 - z0)
@@ -305,7 +307,7 @@ def grand_castle(style: str) -> Mesh:
                 m.box(cx + (t if horiz else 0), 5.2, cz + (0 if horiz else t), 0.5 if horiz else 1.15, 0.55, 1.15 if horiz else 0.5, stone, top=top)
     corner = Mesh().merge(ktower(style), scale=1.35)
     for x, z in ((-10, -8), (10, -8), (-10, 8), (10, 8)):
-        m.merge(corner, offset=(x, 0.4, z))
+        m.merge(corner, offset=(x, 0.0, z))   # patky věží stojí na zemi
     # palácová křídla
     wings = {
         "river": [(-5.5, -4.5, 8.0, 5.5, 8.5), (5.0, -3.5, 7.0, 7.0, 10.0), (-6.0, 3.5, 6.0, 5.0, 7.0)],
@@ -370,6 +372,8 @@ def grand_castle(style: str) -> Mesh:
     m.box(0, 4.2, 8.85, 1.0, 1.0, 0.04, st["banner"])
     for x in (-1.4, 1.4):
         m.box(x, 6.6, 8.0, 0.6, 0.6, 1.6, stone)
+    for i in range(3):   # schody k bráně
+        m.box(0, 0, 8.95 + i * 0.38, 2.6, 0.45 - i * 0.15, 0.4, st["base"], top=top)
     return m
 
 
@@ -540,7 +544,7 @@ def barn() -> Mesh:
 def crop(kind: str) -> Mesh:
     """Jedno políčko pole: řádky obilí / zelí / vinice (průchozí)."""
     m = Mesh()
-    rnd = random.Random(hash(kind) & 0xFFF)
+    rnd = random.Random(zlib.crc32(kind.encode()))
     if kind == "wheat":
         for row in range(3):
             z = -0.33 + row * 0.33
@@ -601,7 +605,7 @@ def pier() -> Mesh:
     for k in range(5):
         m.box(0, 0.05, -0.4 + k * 0.2, 1.0, 0.07, 0.18, hexc("#8a6a4a" if k % 2 else "#7a5a3c"))
     for x in (-0.45, 0.45):
-        m.cylinder(x, -0.8, 0.4, 0.07, 1.1, WOOD_DARK, sides=6)
+        m.cylinder(x, -2.4, 0.4, 0.07, 2.7, WOOD_DARK, sides=6)
     return m
 
 
@@ -682,6 +686,11 @@ def far_hills(seed: int) -> Mesh:
     return m
 
 
+## stavby se základy pod zemí (D-255)
+FOUNDED = ("khouse", "castle_wall", "tower", "gatehouse", "fountain", "statue", "grand_castle", "cathedral", "town_hall",
+           "windmill", "watermill", "barn")
+
+
 def build_all() -> list[str]:
     models = {}
     for style in STYLES:
@@ -704,6 +713,9 @@ def build_all() -> list[str]:
         "far_mountain_0": far_mountain(1), "far_mountain_1": far_mountain(2), "far_mountain_2": far_mountain(3),
         "far_castle_0": far_castle(4), "far_castle_1": far_castle(5), "far_hills_0": far_hills(6), "far_hills_1": far_hills(7),
     })
+    for name in models:
+        if name.startswith(FOUNDED):
+            models[name].foundation(4.0 if name.startswith(("grand_castle", "cathedral")) else 2.5)
     for name, mesh in models.items():
         write_glb(out(f"models/{name}.glb"), mesh)
     return [f"models/{n}.glb" for n in models]

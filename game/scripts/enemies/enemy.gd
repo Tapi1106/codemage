@@ -239,6 +239,8 @@ func _physics_process(delta: float) -> void:
 			elif _attack_cd <= 0.0:
 				_begin_attack(to_target)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
+	if target is Player and target.world != null:
+		velocity.y = target.world.buoyancy(global_position, velocity.y)   # v řece plave jako hráč (D-255)
 	move_and_slide()
 
 

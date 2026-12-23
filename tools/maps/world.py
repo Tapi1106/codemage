@@ -1,7 +1,8 @@
 """Jeden velký svět (D-223, D-227): všechny regiony v jedné mapě a volná příroda mezi nimi.
 
 Spuštění (po build_maps.py a kingdoms.py; výšky původních regionů z tools/heights_dump.gd v heights_cache/):
-    python tools/maps/world.py
+    python tools/maps/world.py            (celý svět, přes 15 minut)
+    python tools/maps/world.py --finish   (jen voda, břehy, sklon cest a plácky pod domy na hotových datech)
 Výstup do game/data/maps/: world.txt, world.heights (CMH1), world.json (regiony, stráže, místa v přírodě,
 arény, dominanty), world_lod.png (barvy dálky a mapy světa) a world_field_sites.json (úkoly v přírodě).
 
@@ -23,6 +24,8 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+
+import water
 
 ROOT = Path(__file__).resolve().parents[2]
 MAPS = ROOT / "game" / "data" / "maps"
@@ -461,8 +464,10 @@ def build():
             z = int(round(z0 + (z1 - z0) * t / 3))
             if 0 <= x < W and 0 <= z < H:
                 lines[w_][z, x] = True
-    rivers = lines[1] | ndimage.binary_dilation(lines[2], iterations=1) | ndimage.binary_dilation(lines[3], iterations=2)
+    rivers = ndimage.binary_dilation(lines[1]) | ndimage.binary_dilation(lines[2], np.ones((3, 3))) | ndimage.binary_dilation(lines[3], iterations=2)
     rivers = ndimage.gaussian_filter(rivers.astype(float), 0.8) > 0.33   # zaoblené břehy
+    square = np.ones((3, 3))
+    rivers |= ndimage.binary_dilation(rivers & ~ndimage.binary_opening(rivers, square), square)   # žádná zúžení na jedno pole
     rivers &= ~inside & ~lake
     # spojení od kraje vody regionu k síti (rovně pár polí)
     for i, ends in connections:
@@ -727,8 +732,7 @@ def build():
     out = np.where(has, region_h, out)
 
     connect_islands(grid, inside, sectors)
-    out = np.round(out * 100) / 100     # výšky se ukládají v cm; stejný vstup má i limit_slopes_in_files
-    limit_road_slope(out, grid)      # D-249: na cesty (i mosty z connect_islands) musí jít vyjít
+    finish_terrain(out, grid, has)
     write_heights(MAPS / "world.heights", out)
     (MAPS / "world.txt").write_text("\n".join("".join(r) for r in grid) + "\n", encoding="utf-8", newline="\n")
     write_lod_colors(grid, out, W, H)
@@ -871,7 +875,7 @@ def limit_road_slope(out, grid):
        Lipschitzových obálek (shora a zdola), tedy nejmenší možná největší změna – cesta zůstane tam, kde už
        sklon stačil, a strmý schod se rozloží do pozvolné rampy.
     2) Okolní terén o stejnou změnu sleduje a s rostoucí vzdáleností od cesty se jí zbavuje (násyp / zářez), aby
-       vedle cesty nevznikl nový útes. Vrcholy uprostřed vody se nehýbou."""
+       vedle cesty nevznikl nový útes. Vrcholy u vody se nehýbou."""
     H, W = grid.shape
     road = np.isin(grid, list(ROAD_CHARS))
     if not (road & (cell_slopes(out)[:H, :W] > ROAD_TRIGGER)).any():
@@ -895,23 +899,23 @@ def limit_road_slope(out, grid):
             cost.append(np.full(len(p), ROAD_SLOPE * length))
     edges_i, edges_j, cost = np.concatenate(edges_i), np.concatenate(edges_j), np.concatenate(cost)
     f = out[rv]
+    # vrcholy u vody (mosty, nábřeží) drží úroveň břehu, cesta k nim sjede plynule (D-255)
+    fixed = water.touching(np.isin(grid, ["~", "B"]))
+    pin = fixed[rv]
+    f = np.minimum(f, _lipschitz_floor(np.where(pin, f, 1e9), edges_i, edges_j, cost))
+    f = np.maximum(f, -_lipschitz_floor(np.where(pin, -f, 1e9), edges_i, edges_j, cost))
     floor = _lipschitz_floor(f, edges_i, edges_j, cost)
     ceil = -_lipschitz_floor(-f, edges_i, edges_j, cost)
     delta = np.zeros_like(out)
-    delta[rv] = (floor + ceil) / 2.0 - f
+    delta[rv] = (floor + ceil) / 2.0 - out[rv]
     # okolní terén: změna nejbližšího vrcholu cesty, která s odstupem mizí (tím pomaleji, čím je větší)
     dist, (iz, ix) = ndimage.distance_transform_edt(~rv, return_indices=True)
     near = delta[iz, ix]
     reach = np.clip(ROAD_TAPER * np.abs(near), 3.0, 40.0)
     weight = 1.0 - smoothstep(0.0, 1.0, dist / reach)
-    water = np.isin(grid, ["~", "B"])
-    wv = np.ones(rv.shape, dtype=bool)          # vrchol obklopený jen vodou se nemění (hladiny jezer a řek)
-    for dz in (0, 1):
-        for dx in (0, 1):
-            wv[dz:H + dz, dx:W + dx] &= water
-    weight[wv & ~rv] = 0.0
+    weight[fixed & ~rv] = 0.0                    # hladiny jezer a řek se nemění
     spread = np.where(rv, delta, near * weight)
-    spread = np.where(rv | wv, spread, ndimage.gaussian_filter(spread, 2.0))   # bez švů mezi sousedními cestami
+    spread = np.where(rv | fixed, spread, ndimage.gaussian_filter(spread, 2.0))   # bez švů mezi sousedními cestami
     out += spread
 
 
@@ -1097,10 +1101,31 @@ def write_heights(path, arr):
     path.write_bytes(bytes(data))
 
 
-def limit_slopes_in_files():
-    """D-249: sklony cest na hotových datech světa, bez nového generování krajiny (to trvá přes 15 minut a na jiných
-    verzích numpy/scipy se v pásu hor liší průseky connect_islands): načte world.txt a world.heights, omezí sklon
-    cest a přepíše world.heights, world_lod.png a world_map.png."""
+def finish_terrain(out, grid, has):
+    """Konečná úprava výšek nad hotovými znaky: voda a břehy, sklon cest, plácky pod domy (D-249, D-255)."""
+    water.settle_water(out, grid, has)
+    limit_road_slope(out, grid)
+    road = water.touching(np.isin(grid, list(ROAD_CHARS)))
+    water.shape_banks(out, grid, has, road)
+    water.level_pads(out, grid, HOUSE + BARN + MILL, has | road | water.touching(water.water_cells(grid)))
+
+
+def region_vertices(sectors):
+    """Vrcholy, které patří regionům (jejich výšky jsou dané mapou regionu)."""
+    rnd = random.Random(22701)
+    W, H = layout(sectors)
+    field = json.loads((ROOT / "game" / "data" / "field_quests.json").read_text(encoding="utf-8"))
+    travel = json.loads((MAPS / "travel.json").read_text(encoding="utf-8"))
+    cells = np.zeros((H, W), dtype=bool)
+    for s in sectors:
+        shape, _ = region_shape(s, field, travel, rnd)
+        cells[s["oz"]:s["oz"] + s["h"], s["ox"]:s["ox"] + s["w"]] |= shape
+    return water.touching(cells)
+
+
+def finish_files():
+    """Zopakuje jen finish_terrain na hotových datech světa (celé generování trvá přes 15 minut): načte world.txt
+    a world.heights a přepíše world.heights, world_lod.png a world_map.png."""
     rows = [r for r in (MAPS / "world.txt").read_text(encoding="utf-8").split("\n") if r]
     grid = np.array([list(r) for r in rows], dtype="<U1")
     H, W = grid.shape
@@ -1109,17 +1134,14 @@ def limit_slopes_in_files():
     assert (hw, hh) == (W + 1, H + 1), "world.heights neodpovídá world.txt"
     out = np.frombuffer(data[8:8 + hw * hh * 2], dtype="<i2").reshape(hh, hw) / 100.0
     out = out.copy()
-    before = int((np.isin(grid, list(ROAD_CHARS)) & (cell_slopes(out)[:H, :W] > ROAD_TRIGGER)).sum())
-    limit_road_slope(out, grid)
-    after = int((np.isin(grid, list(ROAD_CHARS)) & (cell_slopes(out)[:H, :W] > ROAD_TRIGGER)).sum())
-    print(f"pole cest strmější než {ROAD_TRIGGER}: {before} -> {after}")
+    finish_terrain(out, grid, region_vertices(load_sectors()))
     write_heights(MAPS / "world.heights", out)
     write_lod_colors(grid, out, W, H)
 
 
 if __name__ == "__main__":
     import sys
-    if "--slopes" in sys.argv:
-        limit_slopes_in_files()
+    if "--finish" in sys.argv:
+        finish_files()
     else:
         build()

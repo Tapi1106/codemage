@@ -130,7 +130,15 @@ const NPCS := {"1": "npc_elder", "2": "npc_smith", "3": "npc_villager", "4": "np
 	"ǎ": "npc_elder|dean", "ǐ": "npc_monk|lecturer", "ǒ": "npc_ada|student", "ǔ": "npc_knight|examiner",
 	# 2. dějství – Finále 2: Síň Mistrů
 	"ȁ": "npc_elder|grandmaster", "ȅ": "npc_ada|artisan"}
-const WATER_DEPTH := 0.35
+const WATER_DEPTH := 0.35       ## hladina leží o tolik níž než břeh
+## D-255: skutečné dno. Hloubka pod úrovní břehu podle vzdálenosti vrcholu od souše (v polích). Kolize klesá
+## nejvýš 0,55 m na metr, takže se z vody dá vyjít všude; viditelný břeh je o něco strmější, ať řeka není užší.
+const BED_WALK := [0.0, 0.55, 1.1, 1.6, 2.0]
+const BED_LOOK := [0.0, 0.8, 1.35, 1.8, 2.15]
+const DIP_WALK := 0.42          ## střed potoka širokého jedno pole
+const DIP_LOOK := 1.0
+const SWIM_DEPTH := 0.72        ## ponoření plavce: hlouběji už postava nestojí na dně, ale plave
+var _shore := PackedByteArray() ## vzdálenost vrcholu od souše v polích (0 = břeh); jen s vodou a výškami
 
 var player_start := Vector3.ZERO
 var spawns: Array = []          ## [{kind, pos}]
@@ -517,8 +525,138 @@ static func _hill(p: Vector2, center: Vector2, width: Vector2) -> float:
 	return exp(-((p - center) / width).length_squared())
 
 
+## Výška hladiny v místě (−INF, když tu voda není nebo mapa nemá dno). Na mostě a molu počítá s vodou pod nimi.
+func water_surface(x: float, z: float) -> float:
+	if ground_char(floori(x), floori(z)) != "~" or _style() == "memory_forge":
+		return -INF
+	if not has_relief() and not outside_height.is_valid():
+		return -INF
+	return height_at(x, z) - WATER_DEPTH
+
+
+## Vztlak: v hluboké vodě drží tělo ponořené o SWIM_DEPTH pod hladinou. Vrací svislou rychlost.
+func buoyancy(pos: Vector3, vertical: float) -> float:
+	var under := water_surface(pos.x, pos.z) - pos.y
+	if under < SWIM_DEPTH - 0.12 or vertical > 3.0:
+		return vertical
+	return clampf((under - SWIM_DEPTH) * 8.0, -3.0, 3.0)
+
+
+func _measure_shore() -> void:
+	_shore.clear()
+	if not has_relief() or not _rows_have_water():
+		return
+	var w := map_size.x + 1
+	var h := map_size.y + 1
+	var reach := BED_WALK.size() - 1
+	var pw := w + reach * 2       # okraj navíc: břeh může ležet v sousedním bloku světa
+	var ph := h + reach * 2
+	var ring := PackedByteArray()
+	ring.resize(pw * ph)
+	ring.fill(reach)
+	for z in ph - 1:
+		for x in pw - 1:
+			var g := ground_char(x - reach, z - reach)
+			if g != "~" and not (g == " " and not streamed_tile.is_valid()):
+				var i := z * pw + x
+				ring[i] = 0
+				ring[i + 1] = 0
+				ring[i + pw] = 0
+				ring[i + pw + 1] = 0
+	for step in range(1, reach):
+		for z in range(1, ph - 1):
+			for x in range(1, pw - 1):
+				var i := z * pw + x
+				if ring[i] > step:
+					for n in [-pw - 1, -pw, -pw + 1, -1, 1, pw - 1, pw, pw + 1]:
+						if ring[i + n] == step - 1:
+							ring[i] = step
+							break
+	_shore.resize(w * h)
+	for z in h:
+		for x in w:
+			_shore[z * w + x] = ring[(z + reach) * pw + x + reach]
+
+
+func _rows_have_water() -> bool:
+	for z in _rows.size():
+		for x in _rows[z].length():
+			if ground_char(x, z) == "~":
+				return true
+	return false
+
+
+## Obvod pole vody: rohy a u úzkých potoků i středy hran k další vodě. [[bod na úrovni břehu, hloubka vidět, hloubka kolize]]
+func _bed_outline(x: int, z: int) -> Array:
+	var w := map_size.x + 1
+	var lava := _style() == "memory_forge"
+	var look := 0.3 if lava else 1.0
+	var out := []
+	for i in 4:
+		var p: Vector2i = Vector2i(x, z) + [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)][i]
+		var q: Vector2i = Vector2i(x, z) + [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(0, 0)][i]
+		var n: Vector2i = Vector2i(x, z) + [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)][i]
+		var rp := _shore[p.y * w + p.x]
+		out.append([Vector3(p.x, _height_vertex(p.x, p.y), p.y), BED_LOOK[rp] * look, BED_WALK[rp] * look])
+		if rp == 0 and _shore[q.y * w + q.x] == 0 and ground_char(n.x, n.y) == "~":
+			var mid := Vector3((p.x + q.x) * 0.5, (_height_vertex(p.x, p.y) + _height_vertex(q.x, q.y)) * 0.5, (p.y + q.y) * 0.5)
+			out.append([mid, DIP_LOOK * look, DIP_WALK * look])
+	return out
+
+
+## Dno, hladina a kolize jednoho pole vody.
+func _water_with_bed(tools: Dictionary, faces: PackedVector3Array, x: int, z: int, color: Color) -> void:
+	var outline := _bed_outline(x, z)
+	var center := Vector3.ZERO
+	var look := 0.0
+	var walk := 0.0
+	for p in outline:
+		center += p[0]
+		look += p[1]
+		walk += p[2]
+	center /= outline.size()
+	center = Vector3(x + 0.5, center.y, z + 0.5)
+	var shallow := _shore[z * (map_size.x + 1) + x] + _shore[z * (map_size.x + 1) + x + 1] \
+		+ _shore[(z + 1) * (map_size.x + 1) + x] + _shore[(z + 1) * (map_size.x + 1) + x + 1] == 0
+	look = DIP_LOOK if shallow else look / outline.size()
+	walk = DIP_WALK if shallow else walk / outline.size()
+	if shallow and _style() == "memory_forge":
+		look *= 0.3
+		walk *= 0.3
+	var bed := Color("#8b7a55")
+	if _style() in ["swamp", "boss_r5"]:
+		bed = Color("#5d5b3c")
+	elif _style() == "memory_forge":
+		bed = Color("#514038")
+	if not tools.has("sand"):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools["sand"] = st
+	var ground: SurfaceTool = tools["sand"]
+	var water: SurfaceTool = tools["water"]
+	for i in outline.size():
+		var a: Array = outline[i]
+		var b: Array = outline[(i + 1) % outline.size()]
+		var c: Array = [center, look, walk]
+		var tri := []
+		for p in [a, b, c]:
+			tri.append(p[0] + Vector3.DOWN * p[1])
+			faces.append(p[0] + Vector3.DOWN * p[2])
+			water.set_normal(Vector3.UP)
+			water.set_color(color.srgb_to_linear())
+			water.set_uv(Vector2(1.0 - (p[1] - WATER_DEPTH) / 0.9, 1.0))   # 1 = čára, kde se hladina dotýká břehu
+			water.add_vertex(p[0] + Vector3.DOWN * WATER_DEPTH)
+		var normal: Vector3 = (tri[2] - tri[0]).cross(tri[1] - tri[0]).normalized().lerp(Vector3.UP, 0.7).normalized()   # odvrácený břeh by jinak byl černý
+		for k in 3:
+			var depth: float = [a, b, c][k][1]
+			ground.set_normal(normal)
+			ground.set_color(bed.lerp(bed.darkened(0.45), clampf(depth / 2.0, 0.0, 1.0)).srgb_to_linear())
+			ground.add_vertex(tri[k])
+
+
 func _build_ground() -> void:
 	var style := _style()
+	_measure_shore()
 	_prepare_normals()
 	var tools := {}
 	var faces := PackedVector3Array()
@@ -564,9 +702,10 @@ func _build_ground() -> void:
 				var water_color := Color("#315d58") if style in ["swamp", "boss_r5"] else Color(info[1])
 				if style == "memory_forge":
 					water_color = Color("#d43a17")
-				_water_surface(tools[kind], a, b, c, d, x, z, water_color)
-				if has_relief() and cell_char(x, z) != "B":
-					faces.append_array(PackedVector3Array([a, b, c, a, c, d]))   # D-247: vodou se dá brodit
+				if _shore.is_empty():
+					_water_surface(tools[kind], a, b, c, d, x, z, water_color)
+				else:
+					_water_with_bed(tools, faces, x, z, water_color)
 			elif has_relief():
 				if style == "mountains" and kind in ["grass", "forest"]:
 					var grade := maxf(absf(a.y - c.y), absf(b.y - d.y))
@@ -584,7 +723,8 @@ func _build_ground() -> void:
 				if has_relief() and cell_char(x, z) == "B":
 					var deck := Vector3.UP * WATER_DEPTH
 					faces.append_array(PackedVector3Array([a + deck, b + deck, c + deck, a + deck, c + deck, d + deck]))
-				_water_banks(tools, x, z)
+				if _shore.is_empty():
+					_water_banks(tools, x, z)
 			if g == "*" and rnd.randf() < 0.7:
 				_flowers(x, z, rnd)
 	if not faces.is_empty():
@@ -605,6 +745,7 @@ func _build_ground() -> void:
 		if kind == "water":
 			var water := ShaderMaterial.new()
 			water.shader = preload("res://shaders/river_surface.gdshader")
+			water.set_shader_parameter("clear", 0.0 if _shore.is_empty() or style == "memory_forge" else 1.0)
 			if style in ["swamp", "boss_r5"]:
 				water.set_shader_parameter("shallows", Color("#648972"))
 			elif style == "memory_forge":
@@ -1296,7 +1437,7 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 	if kind in HOUSE_KINDS:
 		xf.origin = house_base(xf.origin)
 	if kind in ["sailboat"]:
-		xf.origin.y = -WATER_DEPTH * 0.6
+		xf.origin.y -= WATER_DEPTH * 0.6
 	if kind in ARCH_BATCHED:
 		batch_model(model_name, xf)
 	else:
@@ -1311,6 +1452,10 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 			size = Vector2(size.y, size.x)
 		var height := 3.0 if kind not in ["grand_castle", "cathedral"] else 10.0
 		_add_box_collider(xf.origin + Vector3(0, height * 0.5, 0), Vector3(size.x, height, size.y))
+	if kind == "grand_castle":
+		for sx in [-10.0, 10.0]:   # nárožní věže přesahují půdorys (D-255)
+			for sz in [-8.0, 8.0]:
+				_add_box_collider(xf * Vector3(sx, 5.0, sz), Vector3(3.8, 10.0, 3.8))
 	if kind == "gatehouse":
 		# boční věže brány blokují, průchod uprostřed zůstává volný
 		var across := Vector3(1, 0, 0) if absf(yaw) < 1.0 else Vector3(0, 0, 1)

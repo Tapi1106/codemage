@@ -286,7 +286,8 @@ func _build_lod_ground() -> void:
 	var holder := Node3D.new()
 	holder.name = "FarTerrain"
 	add_child(holder)
-	var material := Visual.world_material(0, 0.25, Color(0, 0, 0, 0), false)
+	var material := Visual.world_material(0, 0.25, Color(0, 0, 0, 0), false).duplicate() as ShaderMaterial
+	material.set_shader_parameter("near_cut", 60.0)
 	# barvy z generátoru (tools/maps/world.py): průměr 4×4 polí, ať dálka nešumí
 	var tex := load("res://data/maps/world_lod.png") as Texture2D
 	var palette: Image = tex.get_image() if tex else null

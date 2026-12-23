@@ -123,6 +123,13 @@ class Kingdom:
                 self.set(x, z, "h", force=True)
                 if protect:
                     self.mark(x, z)
+        if ch == CASTLE:   # nárožní věže přesahují obdélník (D-255) – jejich pole jsou také neprůchozí
+            for tx in (cx - 10, cx + 10):
+                for tz in (cz - 8, cz + 8):
+                    for z in range(tz - 1, tz + 2):
+                        for x in range(tx - 1, tx + 2):
+                            self.set(x, z, "h", force=True)
+                            self.mark(x, z)
         self.set(cx, cz, ch, force=True)
 
     def road(self, pts, width=3, ch="c", force=False):
@@ -526,10 +533,27 @@ class Kingdom:
         h = np.where(reach & ~road, np.clip(h, lo, hi), h)
         return h
 
+    CASTLE_PAD = (12, 10)   ## polovina rovné plochy pod velkým hradem: nárožní věže a schody přesahují půdorys 21×17
+
+    def level_castles(self, out):
+        """D-255: velký hrad stojí celý (i s nárožními věžemi a schody) na rovné plošině a okolní terén – i ulice – na ni
+        navazuje svahem. Dřív se srovnal jen půdorys 21×17, takže věže přes něj přečnívaly a visely ve vzduchu."""
+        zs, xs = np.mgrid[0:H + 1, 0:W + 1]
+        for z in range(H):
+            for x in range(W):
+                if self.g.g[z][x] != CASTLE:
+                    continue
+                rx, rz = self.CASTLE_PAD
+                d = np.hypot(np.maximum(np.maximum(x - rx - xs, xs - x - rx - 1), 0), np.maximum(np.maximum(z - rz - zs, zs - z - rz - 1), 0))
+                level = np.median(out[d == 0])
+                out = np.where(d <= 14, np.clip(out, level - 0.28 * d, level + 0.28 * d), out)
+        return out
+
     def level_footings(self, out):
         """D-250: hradby, věže, brány a půdorys hradu stojí na rovném základu ve výšce nejvyššího rohu.
         Dřív stály ve svahu a z nižší strany visely ve vzduchu (model leží ve výšce středu pole)."""
         g = self.g
+        out = self.level_castles(out)
         orig = out.copy()
         street = np.zeros((H + 1, W + 1), dtype=bool)   # vrcholy ulic a cest se nemění (jinak by na nich vznikly schody)
         for z in range(H):
@@ -543,19 +567,6 @@ class Kingdom:
             for x in range(W):
                 if row[x] in "#Q" + GATEHOUSE + CASTLE:
                     walls[z, x] = True
-        # půdorys hradu (stamp 'h' kolem znaku hradu) – celý na úroveň nejvyššího bodu
-        for z in range(H):
-            for x in range(W):
-                if g.g[z][x] == CASTLE:
-                    zone = np.zeros((H, W), dtype=bool)
-                    zone[max(0, z - 9):z + 10, max(0, x - 11):x + 12] = True
-                    foot = ndimage.label(np.isin(np.array(g.g, dtype=object), ["h", CASTLE]) & zone)[0]
-                    mask = foot == foot[z, x]
-                    v = np.zeros((H + 1, W + 1), dtype=bool)
-                    for dz in (0, 1):
-                        for dx in (0, 1):
-                            v[dz:H + dz, dx:W + dx] |= mask
-                    out[v] = out[v].max()
         # domy a velké stavby: půdorys (znak + okolní 'h') na výšku nejnižšího rohu – stavba nikdy nevisí, do svahu se zapustí
         # (sdílený roh dvou domů dostane vyšší z jejich úrovní a vrcholy ulic zůstávají – pod rohem nikdy není mezera)
         level = np.full(out.shape, -np.inf)
@@ -985,8 +996,8 @@ def build_headers():
             if ((x - 215) / 16) ** 2 + ((z - 216) / 15) ** 2 < 1:
                 k.set(x, z, ".", force=True)
                 k.protect[z, x] = False
-    k.square(215, 216, 12, 10)
-    k.stamp(215, 214, CASTLE, 10, 8)
+    k.square(216, 218, 12, 10)
+    k.stamp(216, 217, CASTLE, 10, 8)
     k.bridge_cells(gates["e"][0][0], cc[1], 202, cc[1], 3)
     k.road([(202, cc[1]), (204, 216)], 3, "c", force=True)
     lake_water = {(x, z) for z in range(170, 300) for x in range(130, 256) if k.get(x, z) == "~"}

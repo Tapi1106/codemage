@@ -153,7 +153,7 @@ func _physics_process(delta: float) -> void:
 		_dash_left -= delta
 		velocity = _dash_dir * dash_speed
 	else:
-		var pace := speed * (WADE_SPEED if is_wading() else 1.0)
+		var pace := speed * (SWIM_SPEED if is_swimming() else (WADE_SPEED if is_wading() else 1.0))
 		velocity.x = world_dir.x * pace
 		velocity.z = world_dir.z * pace
 	var grounded := is_on_floor()
@@ -163,10 +163,15 @@ func _physics_process(delta: float) -> void:
 			_land()
 	else:
 		velocity.y -= GRAVITY * delta
+	if world != null:
+		velocity.y = world.buoyancy(global_position, velocity.y)
+		if _airborne and velocity.y <= 0.0 and is_swimming():
+			_airborne = false      # dopad do vody
+			DustPuff.spawn(get_parent(), global_position + Vector3.UP * GridWorld.SWIM_DEPTH, "water", true)
 	if Input.is_action_just_pressed("jump") and _stun_time <= 0.0:
 		jump()
 	move_and_slide()
-	if world != null and global_position.y < -2.0:
+	if world != null and global_position.y < world.height_at(global_position.x, global_position.z) - 5.0:
 		global_position = world.player_start + Vector3.UP * 0.05
 		velocity = Vector3.ZERO
 		_dash_left = 0.0
@@ -214,7 +219,7 @@ var _sprite_base := Vector3.ZERO
 
 ## Skok (mezerník): jen ze země. Ve vzduchu přeskočíš kouzla bosse a nízké střely nestvůr.
 func jump() -> bool:
-	if is_dead or _airborne or not (is_on_floor() or jump_height() <= 0.08):
+	if is_dead or _airborne or not (is_on_floor() or is_swimming() or jump_height() <= 0.08):
 		return false
 	velocity.y = JUMP_VELOCITY
 	_airborne = true
@@ -237,9 +242,14 @@ func is_jumping() -> bool:
 	return _airborne
 
 
-## Výška nad zemí (pro kouzla, která mají přeletět pod hráčem).
+## Výška nad zemí, ve vodě nad polohou plavce (pro kouzla, která mají přeletět pod hráčem).
 func jump_height() -> float:
-	return maxf(0.0, global_position.y - (world.height_at(global_position.x, global_position.z) if world != null else 0.0))
+	if world == null:
+		return maxf(0.0, global_position.y)
+	var surface := world.water_surface(global_position.x, global_position.z)
+	var base := surface - GridWorld.SWIM_DEPTH if surface > -INF and world.cell_char(floori(global_position.x), floori(global_position.z)) != "B" \
+		else world.height_at(global_position.x, global_position.z)
+	return maxf(0.0, global_position.y - base)
 
 
 func _land() -> void:
@@ -291,7 +301,14 @@ func is_dashing() -> bool:
 
 ## Směr ze vstupu obrazovky do světa podle natočení kamery.
 ## D-247: vodou se dá brodit, jen pomaleji – most je pořád rychlejší cesta.
-const WADE_SPEED := 0.55
+const WADE_SPEED := 0.65
+const SWIM_SPEED := 0.6
+
+
+## D-255: v hluboké vodě hráč plave – drží se u hladiny, dá se přeplavat i vylézt kterýmkoli břehem.
+func is_swimming() -> bool:
+	return world != null and world.water_surface(global_position.x, global_position.z) - global_position.y > GridWorld.SWIM_DEPTH - 0.12
+
 
 func is_wading() -> bool:
 	if world == null:

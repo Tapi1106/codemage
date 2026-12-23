@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, specular_schlick_ggx;
+render_mode cull_disabled, specular_schlick_ggx, depth_draw_always;
 
 // D-247: hladina bez pravidelného vzoru – vlny ze šumu, odlesk oblohy podle úhlu pohledu (Fresnel),
 // pěna u břehu a drobné sluneční jiskry. UV.x = blízkost břehu (0 = hluboko, 1 = u břehu).
@@ -8,26 +8,34 @@ uniform vec4 ripple_tint : source_color = vec4(0.60, 0.80, 0.78, 1.0);
 uniform vec4 sky_tint : source_color = vec4(0.62, 0.74, 0.86, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.88, 0.93, 0.92, 1.0);
 uniform float glow_strength = 0.13;
+uniform float clear = 1.0;   // D-255: 1 = průhledná voda nad dnem, 0 = neprůhledná (mapy bez dna, láva)
 
 varying vec2 world_xz;
 
+// celočíselný hash: verze se sin() dávala na hranici buněk pokaždé trochu jinou hodnotu (rovné čáry na vodě)
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	uvec2 q = uvec2(ivec2(p) + 100000) * uvec2(1597334677u, 3812015801u);
+	uint n = (q.x ^ q.y) * 1597334677u;
+	n ^= n >> 15u;
+	return float((n * 2246822519u) >> 8u) / 16777215.0;
 }
 
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);   // spojitá i křivost – v odlesku nejsou vidět čtverce mřížky
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
 		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
 // dvě vrstvy šumu, které se posouvají různým směrem
 float waves(vec2 p, float t) {
-	float a = noise(p * 0.55 + vec2(t * 0.22, t * 0.09));
-	float b = noise(p * 1.3 + vec2(-t * 0.15, t * 0.27) + 17.0);
-	float c = noise(p * 3.1 + vec2(t * 0.4, -t * 0.31) + 41.0);
+	// každá vrstva je jinak pootočená, ať vlny nejdou podél os mapy
+	vec2 q = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)) * p;
+	vec2 r = mat2(vec2(0.33, 0.94), vec2(-0.94, 0.33)) * p;
+	float a = noise(q * 0.55 + vec2(t * 0.22, t * 0.09));
+	float b = noise(r * 1.3 + vec2(-t * 0.15, t * 0.27) + 17.0);
+	float c = noise(p.yx * 1.9 + q * 1.7 + vec2(t * 0.4, -t * 0.31) + 41.0);
 	return a * 0.55 + b * 0.32 + c * 0.13;
 }
 
@@ -64,4 +72,6 @@ void fragment() {
 	ROUGHNESS = 0.12;
 	SPECULAR = 0.55;
 	EMISSION = ALBEDO * glow_strength;
+	float cover = mix(0.95, 0.6, smoothstep(0.3, 1.0, UV.x));
+	ALPHA = mix(1.0, clamp(max(cover, foam * 0.8) + fresnel * 0.3, 0.0, 1.0), clear);
 }

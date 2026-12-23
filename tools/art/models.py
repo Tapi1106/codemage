@@ -73,6 +73,17 @@ class Mesh:
                 self.tri((cx, y1, cz), q1, q0, top)
         return self
 
+    def foundation(self, depth=2.5) -> "Mesh":
+        """D-255: základy – každou spodní hranu stavby protáhne pod zem, takže na svahu nikdy nevisí a není vidět dovnitř."""
+        for i in range(0, len(self.pos), 3):
+            t, c = self.pos[i:i + 3], self.col[i]
+            for k in range(3):
+                a, b = t[k], t[(k + 1) % 3]
+                if abs(a[1] - b[1]) > 1e-4 or a[1] > 0.06 or t[(k + 2) % 3][1] <= a[1] + 1e-4:
+                    continue
+                self.quad((a[0], -depth, a[2]), (b[0], -depth, b[2]), a, b, tuple(v * 0.9 for v in c[:3]))
+        return self
+
     def merge(self, other: "Mesh", offset=(0.0, 0.0, 0.0), rot_y=0.0, rot_x=0.0, rot_z=0.0, scale=1.0) -> "Mesh":
         """Vloží jiný mesh s rotací (stupně, pořadí Z→X→Y), měřítkem a posunem."""
         def rot(v):
@@ -587,7 +598,7 @@ def bridge() -> Mesh:
         z = -0.4 + i * 0.2
         m.box(0, 0.0, z, 1.1, 0.08, 0.17, hexc("#9c6a46"), top=hexc("#b07a52"))
     for x in (-0.55, 0.55):
-        m.box(x, -0.5, 0, 0.12, 1.4, 0.12, TIMBER)
+        m.box(x, -2.4, 0, 0.12, 3.3, 0.12, TIMBER)
         m.box(x, 0.65, 0, 0.08, 0.06, 1.0, hexc("#8a5a3b"))
     return m
 
@@ -604,7 +615,8 @@ def bridge_deck() -> Mesh:
 def bridge_rail() -> Mesh:
     """Jedna strana zábradlí mostu na kraji pole (+X), podél osy Z (D-246)."""
     m = Mesh()
-    m.box(0.47, -0.5, 0, 0.12, 1.4, 0.12, TIMBER)
+    m.box(0.47, -2.4, 0, 0.12, 3.3, 0.12, TIMBER)          # sloup až na dno (D-255)
+    m.box(0.47, -0.16, 0, 0.1, 0.16, 1.02, hexc("#7d5338"))  # podélný trám pod palubou
     m.box(0.47, 0.65, 0, 0.08, 0.06, 1.04, hexc("#8a5a3b"))
     return m
 
@@ -978,6 +990,11 @@ def banner(seed: int) -> Mesh:
     return m
 
 
+## stavby se základy pod zemí (D-255)
+FOUNDED = ("house_", "town_house", "town_church", "royal_castle", "tavern", "smithy", "well", "castle_wall", "tower",
+           "gate", "keep", "low_wall", "pillar", "city_arcade", "forge_chimney", "waystone", "altar_self")
+
+
 def build_all() -> list[str]:
     models = {
         "low_wall": low_wall(), "pillar": pillar(), "torch": torch(), "bench": bench(),
@@ -1014,6 +1031,9 @@ def build_all() -> list[str]:
         models[f"rune_stone_{i}"] = rune_stone(70 + i)
         models[f"crystal_{i}"] = crystal(80 + i)
         models[f"banner_{i}"] = banner(90 + i)
+    for name in models:
+        if name.startswith(FOUNDED):
+            models[name].foundation()
     for name, mesh in models.items():
         write_glb(out(f"models/{name}.glb"), mesh)
     return [f"models/{n}.glb" for n in models]

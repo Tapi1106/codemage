@@ -1,8 +1,12 @@
 # CurrentState
 
+## Voda, břehy a plavání (D-255)
+
+Řeky klesají jen po proudu, jezera mají rovnou hladinu, z vody jde vyplavat na břeh kdekoli. Hráč i nepřátelé ve vodě plavou. Stavby mají základy pod zemí, hrady stojí celé na rovné plošině. Mosty se předělávají podle D-256 (jeden most = jeden záznam v `<mapa>.bridges.json`).
+
 ## Cesty ve světě (D-249)
 
-Na všechny cesty, dlažbu a mosty v otevřeném světě jde vyjít (sklon ≤ ≈ 30°). Pro změnu jen sklonů stačí `py -3.12 tools/maps/world.py --slopes`.
+Na všechny cesty, dlažbu a mosty v otevřeném světě jde vyjít (sklon ≤ ≈ 30°). Pro změnu jen sklonů stačí `py -3.12 tools/maps/world.py --finish`.
 
 ## Sudy na svahu (D-254)
 

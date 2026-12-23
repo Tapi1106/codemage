@@ -23,6 +23,7 @@ global uniform float focus_strength;    // 0 = vypnuto, 1 = plně
 uniform bool occlusion_fade = true;
 uniform float occlusion_radius = 0.14;  // podíl výšky obrazovky
 uniform float terrain_glow = 0.0;
+uniform float near_cut = 0.0;           // D-255: hrubý terén dálky se blízko kamery nekreslí (byl by vidět pod vodou)
 
 varying vec3 world_pos;
 varying vec3 prop_pos;
@@ -118,6 +119,9 @@ float prop_detail(vec3 color) {
 void fragment() {
 	// stínový průchod směrového světla má ortogonální projekci – tam neřezat (jinak „děravé“ stíny)
 	bool shadow_pass = PROJECTION_MATRIX[3][3] > 0.5;
+	if (near_cut > 0.0 && distance(CAMERA_POSITION_WORLD, world_pos) < near_cut) {
+		discard;
+	}
 	if (occlusion_fade && !shadow_pass && world_pos.y > 0.15) {
 		float cut = see_through(SCREEN_UV, -VERTEX.z, player_screen, player_depth, occlusion_radius, VIEWPORT_SIZE, 0.6);
 		if (focus_strength > 0.0) {

@@ -1517,3 +1517,44 @@ Sudy, bedny, kupky sena, hranice dřeva, lavičky, vozíky, studny a stánky st�
 ## D-249 – Na cesty ve světě jde vyjít
 
 Cesty (`=`, `c`, `s`, `p`) a mosty (`B`) v otevřeném světě měly místy převýšení až 3,89 m na metr (243 polí `=` a 550 polí `c` přes 45°), takže je postava (floor_max_angle 45°) nevyšla, např. na silnici za západním východem ze Smyčkových hor. Krok `limit_road_slope` v tools/maps/world.py omezí převýšení po hranách polí cest na 0,40 m/m (sklon trojúhelníku ≤ 0,40·√2 ≈ 29,5°): výšky vrcholů pod cestou jsou průměr dvou Lipschitzových obálek, takže se mění jen to, co limit porušuje, a strmý schod se rozloží do rampy. Okolní terén změnu sleduje a s odstupem ji ztrácí (násyp, zářez), vrcholy uprostřed vody se nehýbou. Krok běží po `connect_islands` (mosty). Režim `world.py --slopes` upraví hotová data bez nového generování krajiny (6 s místo 18 min). Plný běh je na stejném počítači deterministický (dva běhy bajtově shodné); na jiných verzích numpy/scipy se ve `world.txt` liší průseky `connect_islands` v pásu hor u okraje mapy. Cesty v královstvích omezuje stejným limitem už kingdoms.py (D-251), takže krok základy staveb nemění. Test test_road_slope.gd hlídá sklon všech polí cest ve world.heights.
+
+## D-255 – Voda podle fyziky, plavání a založené stavby
+
+Hladina ve světě byla příčně nakloněná, tekla i do kopce a břehy byly kolmé stěny, ze kterých se nedalo vylézt. Úprava výšek je v novém tools/maps/water.py (volá ji `finish_terrain` ve world.py): jezera a rybníky mají jednu hladinu, řeky klesají jen po proudu (nejvýš 0,28 m/m) a napříč jsou rovné, voda v regionech zůstává daná mapou regionu. Směr toku určuje zaplavení od odtoků a hladiny nejmenší celková změna krajiny (lineární program, scipy `highs`). `shape_banks` srovná břehy na sklon do 0,55 m/m a zaoblí svahy nad nimi, `level_pads` dá domům, stodolám a mlýnům v přírodě rovný plácek. `world.py --finish` zopakuje jen tuto úpravu na hotových souborech (nahrazuje `--slopes`).
+
+Ve hře má řeka opravdové dno (`GridWorld._bed_outline`, `_water_with_bed`), hladina je průhledná a hráč i nepřátelé v ní plavou (`water_surface`, `buoyancy`, `Player.is_swimming`): vztlak drží postavu na hladině, z vody jde vyskočit a po dně dojít na břeh. Mapy bez výšek zůstávají beze změny.
+
+Stavby mají základ pod zemí (`Mesh.foundation` v tools/art/models.py, 2,5 m, hrady a katedrály 4 m) a velký hrad stojí celý i s nárožními věžemi na rovné plošině (`Kingdom.level_castles`). Náhoda v kingdom_models.py jde přes `zlib.crc32`, takže se modely generují pokaždé stejně.
+
+## D-256 – Most je jeden objekt: formát dat mostů
+
+Most byl jen znak `B` v mapě a hra kladla samostatný dílek paluby na každé pole; směr a zábradlí hádala ze sousedů. Silnice navíc každé pole vody, kterého se dotkly, přepsaly na `B`, takže mosty vedly podél řeky nebo úhlopříčně korytem. Nově je každý most jeden záznam v souboru vedle mapy: `game/data/maps/<mapa>.bridges.json` (`world.bridges.json`, `city.bridges.json`, …). Soubor píše jen generátor map (tools/maps/crossings.py).
+
+```json
+{"version": 1, "bridges": [
+  {"id": "world_012", "type": "wood", "a": [612.5, 334.0], "b": [612.5, 348.0], "width": 3.0,
+   "ha": 12.31, "hb": 12.40, "crown": 0.45, "water": 11.6, "bed": 10.2, "spans": 4}]}
+```
+
+- Souřadnice jsou v metrech mapy (x, z), pole (x, z) má střed v x + 0,5 a z + 0,5. `a` a `b` jsou konce paluby v ose mostu, oba na souši 1–2 m za hranou vody. Osa je kolmá na proud (odchylka nejvýš 20°) a může mít libovolný úhel.
+- `ha`, `hb` = výška terénu na koncích, `crown` = převýšení středu nad spojnicí konců, `water` = hladina, `bed` = nejnižší dno pod mostem.
+- Výška paluby v místě t (0 u `a`, 1 u `b`) je ha + (hb − ha)·t + crown·4t(1 − t), počítaná na hranicích `spans` stejně dlouhých polí; mezi nimi je rovná. Stejnou lomenou čáru používá model i kolize.
+- `type`: `ford` (brod s plochými kameny, do 8 m), `log` (kláda, do 5 m), `plank` (prkenná lávka, do 9 m), `wood` (dřevěný most na pilotách, do 26 m), `stone` (kamenný obloukový most s pilíři, do 60 m), `draw` (padací most hradního příkopu, do 8 m). Šířky: 2,4 / 1,0 / 1,4 / 3,0 / 4,0 / 3,2 m.
+- Znak `B` zůstává v mapě jen jako půdorys nad vodou (chůze, minimapa, testy). Je to vždy souvislý pruh šířky mostu mezi oběma břehy a každé `B` patří právě jednomu záznamu.
+
+**Díly modelů** (tools/art/bridge_models.py → game/assets/models/). Osa mostu je místní Z, šířka X, Y = 0 je horní plocha paluby. Díl pole sahá v Z od −S/2 do +S/2 a na obou koncích navazuje na další bez mezery. Hra ho podél osy natáhne nejvýš o ±20 % a zkosí podle sklonu paluby (svislice zůstanou svislé). Pilíř má střed v z = 0 a stojí na hranici dvou polí. Opěra má hranu mostu v z = 0 a pokračuje do břehu ve směru +Z.
+
+| Díl | S | Obsah |
+|---|---|---|
+| `bridge_log` | 4 | dvě až tři otesané klády, šířka 1,0 |
+| `bridge_plank` | 3 | dva trámy, prkna napříč, zábradlí na jedné straně, šířka 1,4 |
+| `bridge_plank_pier` | – | dva kůly do −5 |
+| `bridge_wood` | 4 | podélné trámy, prkna napříč, jednoduché zábradlí po stranách, šířka 3,0 |
+| `bridge_wood_pier` | – | řada pilot do −8, příčný práh, vzpěry |
+| `bridge_wood_end` | – | opěra z trámů a kamene, z 0 až 1,2, do −3 |
+| `bridge_stone` | 6 | jedna klenba (spodek vrcholu −0,45, pata −2,2), čelní zdi, dlažba, parapet 0,75 m; průchozí šířka 4,0, vnější 4,7 |
+| `bridge_stone_pier` | – | pilíř tloušťky 1,2 s ledolamy na obou stranách do −9 |
+| `bridge_stone_end` | – | opěra s křídly a koncovými sloupky parapetu, z 0 až 2, do −4 |
+| `bridge_draw` | 4 | dřevěná deska s kováním, u z = −2 dva sloupy s řetězy k desce, šířka 3,2 |
+| `ford_stones` | 2 | ploché kameny, horní plochy v Y 0 až −0,06, šířka 2,4 |
+| `retaining_wall` | – | nízká opěrná zeď, délka 2 podél X, koruna Y = 0, do −2,5 |
