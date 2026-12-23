@@ -18,11 +18,12 @@ ICON = ROOT / "game" / "assets" / "branding" / "codemage.ico"
 GUIDE = ROOT / "docs" / "HRANI.md"
 
 
-def files(folder):
+def files(folder, launcher, launcher_name):
     yield from (
         (path, "CodeMage/" + path.relative_to(folder).as_posix())
         for path in sorted(folder.rglob("*")) if path.is_file()
     )
+    yield launcher, "CodeMage/launcher/" + launcher_name
     yield GUIDE, "CodeMage/JAK-HRAT.md"
 
 
@@ -42,16 +43,16 @@ def package(exports, output, rcedit):
         subprocess.run([rcedit, str(windows / "CodeMage.exe"), "--set-icon", str(ICON)], check=True)
     win = output / "CodeMage-Windows-x86_64.zip"
     with zipfile.ZipFile(win, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path, name in files(windows):
+        for path, name in files(windows, output / "CodeMage-Instalator-Windows.exe", "CodeMage Launcher.exe"):
             archive.write(path, name)
     with zipfile.ZipFile(win) as archive:
         if archive.testzip() is not None:
             raise RuntimeError("Poškozený ZIP")
     lin = output / "CodeMage-Linux-x86_64.tar.gz"
     with tarfile.open(lin, "w:gz") as archive:
-        for path, name in files(linux):
+        for path, name in files(linux, output / "CodeMage-Instalator-Linux.sh", "CodeMage.sh"):
             info = archive.gettarinfo(str(path), name)
-            info.mode = 0o755 if path.name == "CodeMage.x86_64" else 0o644
+            info.mode = 0o755 if name in ("CodeMage/CodeMage.x86_64", "CodeMage/launcher/CodeMage.sh") else 0o644
             with path.open("rb") as stream:
                 archive.addfile(info, stream)
     return win, lin
@@ -72,7 +73,6 @@ def main():
     compiler = windir / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    win, lin = package(args.exports.resolve(), output, args.rcedit)
     subprocess.run([
         str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/codepage:65001",
         "/win32icon:" + str(ICON), "/out:" + str(output / "CodeMage-Instalator-Windows.exe"),
@@ -81,6 +81,7 @@ def main():
         str(INSTALL / "windows" / "Installer.cs"),
     ], check=True)
     shutil.copyfile(INSTALL / "linux" / "CodeMage-Instalator-Linux.sh", output / "CodeMage-Instalator-Linux.sh")
+    win, lin = package(args.exports.resolve(), output, args.rcedit)
     (output / "release.tsv").write_text(
         f"{args.version}\t{digest(win)}\t{digest(lin)}\n", encoding="ascii", newline="\n"
     )

@@ -1,4 +1,4 @@
-"""Sestavi a overi CodeMage v docasnem adresari."""
+"""Sestaví a ověří CodeMage v dočasném adresáři."""
 
 import argparse
 import os
@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -15,13 +16,30 @@ def run(*args, env=None):
     subprocess.run([str(arg) for arg in args], cwd=ROOT, env=env, check=True)
 
 
+def verify_packages(output):
+    with zipfile.ZipFile(output / "CodeMage-Windows-x86_64.zip") as archive:
+        launcher = archive.read("CodeMage/launcher/CodeMage Launcher.exe")
+        if not launcher or launcher != (output / "CodeMage-Instalator-Windows.exe").read_bytes():
+            raise RuntimeError("Spouštěč v balíčku pro Windows neodpovídá instalátoru.")
+    with tarfile.open(output / "CodeMage-Linux-x86_64.tar.gz", "r:gz") as archive:
+        for name in ("CodeMage.x86_64", "CodeMage.pck", "libcpplite.linux.template_release.x86_64.so"):
+            if archive.getmember("CodeMage/" + name).size <= 0:
+                raise RuntimeError(f"Prázdný soubor v linuxovém balíčku: {name}")
+        member = archive.getmember("CodeMage/launcher/CodeMage.sh")
+        if not member.isfile() or not member.size or member.mode != 0o755:
+            raise RuntimeError("Linuxový spouštěč je prázdný nebo nemá práva 0755.")
+        with archive.extractfile(member) as launcher:
+            if launcher.read() != (output / "CodeMage-Instalator-Linux.sh").read_bytes():
+                raise RuntimeError("Linuxový spouštěč neodpovídá instalátoru.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version")
     parser.add_argument("--godot", default="Godot_v4.7.2-stable_win64_console.exe")
     parser.add_argument("--rcedit", type=Path)
-    parser.add_argument("--cmake-generator", help="NapÄąâ„˘Ä‚Â­klad Ninja s GCC z MSYS2 v PATH.")
-    parser.add_argument("--keep-packages", type=Path, help="Nova slozka pro overene balicky.")
+    parser.add_argument("--cmake-generator", help="Například Ninja s GCC z MSYS2 v PATH.")
+    parser.add_argument("--keep-packages", type=Path, help="Nová složka pro ověřené balíčky.")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="codemage-release-") as work:
         work = Path(work)
@@ -44,13 +62,10 @@ def main():
         run(*pack)
         binary = exports / "windows" / "CodeMage.exe"
         run(binary, "--headless", "--quit-after", "8", env=env)
-        with tarfile.open(output / "CodeMage-Linux-x86_64.tar.gz", "r:gz") as archive:
-            for name in ("CodeMage.x86_64", "CodeMage.pck", "libcpplite.linux.template_release.x86_64.so"):
-                if archive.getmember("CodeMage/" + name).size <= 0:
-                    raise RuntimeError(f"PrÄ‚Ë‡zdnÄ‚Ëť soubor v linuxovÄ‚Â©m balÄ‚Â­Ă„Ĺ¤ku: {name}")
+        verify_packages(output)
         if args.keep_packages:
             shutil.copytree(output, args.keep_packages.resolve())
-    print("OvĂ„â€şÄąâ„˘enÄ‚Â­ dokonĂ„Ĺ¤eno. DoĂ„Ĺ¤asnÄ‚Â© vÄ‚Ëťstupy byly odstranĂ„â€şny.")
+    print("Ověření dokončeno. Dočasné výstupy byly odstraněny.")
 
 
 if __name__ == "__main__":
