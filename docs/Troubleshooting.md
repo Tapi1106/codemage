@@ -14,7 +14,7 @@ Stejná příčina (jen horní plocha bez spodku) dělala průhledné střechy s
 
 ## Po změně modelu selže test_model_audit
 
-Test porovnává otisk .glb s `tools/art/model_audit.json`. Spusť `py -3.12 tools/art/audit_models.py --write` (asi 2,5 minuty) a commitni report s modely.
+Test porovnává otisk .glb s `tools/art/model_audit.json`. Spusť `py -3.12 tools/art/audit_models.py --write` (asi 10 minut, jen vybrané modely: připiš jejich jména) a commitni report s modely.
 
 ## `world.py --finish` mění už hotový svět
 

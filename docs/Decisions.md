@@ -1602,3 +1602,13 @@ Trup je skořápka z příčných řezů s překládanými prkny (`tools/art/boa
 O umístění rozhoduje `tools/maps/harbours.py` z hloubky, šířky a směru vody a zapisuje `world.harbour.json`: loď kotví u břehu nebo mola po proudu a je uvázaná lanem ke kolíku. Stožár nesmí tam, kde by neprošel pod mostem. Znaky `\uE1B0`/`\uE1B1` v mapách krajů zůstávají jako kotviště a ve světě se mění na vodu. Po jezerech pomalu krouží několik lodí s napnutou plachtou.
 
 Ve hře loď staví `Boat` (`game/scripts/world/boat.gd`). Houpe se jen model, kolize stojí, aby hráče neodhodila. Lano vede ke skutečné špičce modelu. Na veslici a prám se dá vylézt.
+
+## D-262 – Kolik detailu modely unesou a kdy je předmět model
+
+Podrobnosti patří tam, kde se na ně hráč dívá zblízka: dům má 1 300 až 3 800 trojúhelníků, brána 2 600, katedrála asi 12 000, velký hrad 29 000 až 36 000. Věci kreslené po tisících (stromy, keře, pole, živý plot, hradba) zůstávají zhruba na původním počtu a detail nese tvar: chomáče listí, trsy obilí, kvádry v řadách.
+
+Varianty se liší tvarem, ne jen barvou. Platí to i pro truhly (každý druh má vlastní stavbu a víko), stánky, kašny, vršky radnic, venkovskou bránu a věž, veslice a ovocné stromy. U domů: Vesnice má šest vlastních stavení (chalupa, patrový dům, chalupa s chlívkem, dům se zápražím, s pavlačí a s chlebovou pecí) a městské domy mají zadní průčelí podle varianty. Co stojí ve světě jako předmět, je model z `tools/art/` (`event_models.py` pro předměty událostí a síň souboje), ne hranoly skládané ve skriptu; skript přidává jen kolizi, světlo a pohyb.
+
+Volné věci bez základu (`LOOSE` v `lowpoly.py`) mají dno a kameny s keři sahají 0,35 až 0,55 m pod zem, aby na prudkém svahu neodstávaly.
+
+Pořadí generátorů: `models.py`, `kingdom_models.py`, `bridge_models.py`, `boat_models.py`, `event_models.py`, potom import a `audit_models.py --write`. Syté barvy (vitráže, praporce, zlacení) nedostávají v shaderu kamennou texturu.
