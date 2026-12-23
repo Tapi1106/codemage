@@ -58,6 +58,11 @@ def package(exports, output, rcedit):
     return win, lin
 
 
+def native(path):
+    """csc.exe bere dopředná lomítka jako přepínače; Python z MSYS2 je vrací i na Windows."""
+    return str(path).replace("/", "\\")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version")
@@ -75,10 +80,10 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     subprocess.run([
         str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/codepage:65001",
-        "/win32icon:" + str(ICON), "/out:" + str(output / "CodeMage-Instalator-Windows.exe"),
+        "/win32icon:" + native(ICON), "/out:" + native(output / "CodeMage-Instalator-Windows.exe"),
         "/reference:System.IO.Compression.dll", "/reference:System.IO.Compression.FileSystem.dll",
         "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll", "/reference:Microsoft.CSharp.dll",
-        str(INSTALL / "windows" / "Installer.cs"),
+        native(INSTALL / "windows" / "Installer.cs"),
     ], check=True)
     shutil.copyfile(INSTALL / "linux" / "CodeMage-Instalator-Linux.sh", output / "CodeMage-Instalator-Linux.sh")
     win, lin = package(args.exports.resolve(), output, args.rcedit)
