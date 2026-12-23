@@ -158,7 +158,7 @@
 - D-197: porovnání kouzel přes F5, krokování posledního seslání, receptář v uložené pozici, doprovod a zvukové tajemství.
 
 ## 2026-12-13
-- D-196 (Claude): Daniel si všiml, že brána v Citadele stojí podél zdi, takže průchod vedl podél zdi, ne skrz ni.
+- D-196 (Claude): zadavatel si všiml, že brána v Citadele stojí podél zdi, takže průchod vedl podél zdi, ne skrz ni.
   - **Příčina:** natočení řešil jen otevřený typ brány a jen mezi znaky „#“. Zavřené brány „E“ v Citadele (5,15 a 38,22) zůstaly na 0°, přestože zeď vede sever–jih.
   - **Oprava:**
     - `GridWorld.gate_rotation` natočí každou bránu (E, P, otevřená) podle zdi kolem; za zeď se počítají „#“, věže, zdi kobek, kameny a další brány.
@@ -167,10 +167,10 @@
     - Prošel jsem všechny mapy (19 bran a 43 oblouků) a vyfotil brány v Citadele, Městě, Vesnici, Bráně překladače, Prologu a arénách (`tools/gate_tour.gd`).
     - Špatně byly jen obě brány v Citadele, ostatní byly v pořádku.
   - **Test:** `test_gates_line_up_with_walls`.
-- D-195 (Claude): hudba, zvuky a zpětná vazba v boji (Daniel: „udělej to, i hudbu od Gemini klidně změň“).
+- D-195 (Claude): hudba, zvuky a zpětná vazba v boji (zadavatel: „udělej to, i hudbu od Gemini klidně změň“).
   - **Hudba:**
     - Nové skladby regionů vlastní syntézou (`tools/music/region_themes.py`): vesnice, les, hory, bažina, věž, propast, jádro, rada, dílna. Nahrazují skladby od Gemini.
-    - `realm` (Danielova Hra.mp3) zůstala.
+    - `realm` (zadavatelova Hra.mp3) zůstala.
     - Bažina, Věž, Propast a Jádro mají vlastní skladbu.
     - Hlasitost srovnaná (`tools/music/normalize.py`): regiony −18 LUFS, bossové −15 LUFS. Dřív vesnice −21 a bossové −11.
     - `boss.ogg` zkrácena ze 43 min na 3min bezešvou smyčku (28 MB → 2,5 MB).
@@ -187,7 +187,7 @@
     - rudé okraje při zásahu a tlukot srdce pod 30 % životů (`DangerOverlay`).
   - **Grafika:** Citadela, Věž a Kovárna mají za okrajem nižší kamenný val s víc kameny místo šedé stěny. Hory jsou ještě o něco kontrastnější.
   - **Testy:** `test_audio_feedback.gd` (9); `test_music` upraven na smyčku boss.ogg. Celá sada na Linuxu 468/468.
-- D-194 (Claude): opravy a vylepšení z revize celé hry (Daniel: „udělej všechno“).
+- D-194 (Claude): opravy a vylepšení z revize celé hry (zadavatel: „udělej všechno“).
   - **Chyby:**
     - Bažina: nepřítel z mapy stál u místa příchodu a hráč dostával zásahy. Nepřátelé teď nestojí blíž než 6 m od místa příchodu (`Game.away_from_entry`).
     - Město Funkcí: hráče schovala brána. Hradby, brány, věže a cestovní oblouky teď mají průhled kolem hráče, dřív byly záměrně vyjmuté.
@@ -211,7 +211,7 @@
     - Grimoár: tlačítko „Zkusit (F5)“ – rychlá zkouška na figuríně, výsledek je ve stavovém řádku.
     - U jména regionu je „úkoly x/y“ (podle `rN_main.requires`), totéž v mapě na záložce Regiony.
   - **Testy:** `test_review_fixes.gd` (11); celá sada na Linuxu 459/459.
-- D-193 (Claude): přehlednější okna ve středověkém stylu podle Danielova zadání („minimalistické, přehledné a intuitivní“, ale v současném středověkém stylu).
+- D-193 (Claude): přehlednější okna ve středověkém stylu podle zadavatelova zadání („minimalistické, přehledné a intuitivní“, ale v současném středověkém stylu).
   - **Grimoár:**
     - sloty jako svislý seznam vlevo s ikonou elementu, typem a jménem;
     - kód uprostřed bez zalamování;
@@ -244,7 +244,7 @@
     - Krok času je omezený na 1/30 s, takže zásek snímku cinematic jen zpomalí.
     - Efekty se předkompilují na začátku.
   - **Test:** `test_flyover_is_smooth_without_jumps_in_every_arena` hlídá zrychlení, otočení i FOV u všech 9 arén. Stará verze mu neprošla (skok 4,4–5,0 m).
-- D-191 (Claude), úpravy cinematicu podle Daniela (průlet byl „trhaný a rychlý“, vlk zněl „jak motorová pila“):
+- D-191 (Claude), úpravy cinematicu podle zadavatele (průlet byl „trhaný a rychlý“, vlk zněl „jak motorová pila“):
   - **Průlet:** jeden plynulý pohyb 4,8 s (dřív 3 s a pak střih) po oblouku kolem bosse. Bez střihu přejde do blízkého záběru, kamera se dívá na zem a pak sleduje, jak se boss zvedá. Otřesy jsou plynulý šum místo náhodného škubání. Celý úvod trvá ~10,8 s.
   - **Nové příchody:**
     - Ze země: prasklina na zemi, trhavé vylézání 1,9 s s úlomky, nakonec se boss narovná.
@@ -268,7 +268,7 @@
     - `tools/music/orchestra.py` je syntezátor (vlnové tabulky, Karplus-Strong, bicí, konvoluční dozvuk, bezešvá smyčka);
     - `tools/music/boss_themes.py` obsahuje 9 témat s vlastní tóninou, tempem, leitmotivem a barvami;
     - `tools/music/cinematic_sfx.py` generuje dunění, svist, dopad a 6 druhů řevu.
-  - Po Danielově připomínce „víc epicky“ přibyl čtyřhlasý sbor, soubor taiko bubnů, žesťová sforzanda, tremolo, gradace a filmové údery.
+  - Po zadavatelově připomínce „víc epicky“ přibyl čtyřhlasý sbor, soubor taiko bubnů, žesťová sforzanda, tremolo, gradace a filmové údery.
   - Předloha Hra.mp3 je jako `realm.ogg` pro města (dřív tam hrála vesnická hudba).
   - Testy: `test_boss_intro.gd` (8) a rozšířený `test_music.gd`. Snímky: `game/tools/intro_shots.gd` (u r9 původně zakrýval bosse sloup, proto přibyl výběr úhlu).
 - D-188: kompaktní HUD, směrovky regionálních bran, odlišené hranice a vstupy, nasvícení lávek v bažině a výraznější signály útoků a odrazu u bossů.
@@ -367,7 +367,7 @@
 - D-060 test-first (`test_m7b_containers.cpp`, 3 testy): std::map (vč. map<int, vector<int>>), set, unordered_map, make_pair, structured bindings, inicializace seznamem, chyby. Hodnoty z g++ (201853110, 247553310). cpplite 402/402 (GCC, GCC+ASan/UBSan, Clang), GUT 160/160. Commit lokálně.
 - D-061 test-first (`test_m7b_optional.cpp`, 2 testy): std::optional (hodnota z g++ 31517110), explicit operator bool v podmínkách, chyba při bool b = x. cpplite 404/404 (GCC, GCC+ASan/UBSan, Clang), GUT 160/160. **M7b dokončeno.** Commit lokálně.
 - 2026-11-30 ráno: push D-054–D-061; CI zelené všude kromě cpplite na Windows (Stack overflow v testu rekurze metody). Oprava D-062 (noinline pomocných funkcí, zásobník na volání 5520 → 2496 B podle GCC). cpplite 404/404 (GCC, Clang).
-- D-063: repo veřejné (Daniel), CI pro D-062 celé zelené. D-064: Region 2 „Les Podmínek“ – 15 questů, 5 postav, boss Dvouhlavý Vlk, Kodex, nový GUT test `test_m8_region2.gd` (postavy v lese, celý průchod přes dialogy, aréna, porážka Vlka → fáze 3). Testy prošly všechny questy přes referenční řešení; opraveno: hack quest potřebuje 2 parametry (hráč, sesílatel), predikce s pomocnou funkcí nejde (funkce až fáze 4). cpplite 404/404, GUT 163/163.
+- D-063: repo veřejné (zadavatel), CI pro D-062 celé zelené. D-064: Region 2 „Les Podmínek“ – 15 questů, 5 postav, boss Dvouhlavý Vlk, Kodex, nový GUT test `test_m8_region2.gd` (postavy v lese, celý průchod přes dialogy, aréna, porážka Vlka → fáze 3). Testy prošly všechny questy přes referenční řešení; opraveno: hack quest potřebuje 2 parametry (hráč, sesílatel), predikce s pomocnou funkcí nejde (funkce až fáze 4). cpplite 404/404, GUT 163/163.
 - D-065: Region 3 „Smyčkové hory“ – 14 questů, 5 postav, Lavinový Golem, nová mapa a scény, GUT `test_m8_region3.gd` (postavy, brány, celý průchod, porážka Golema → fáze 4). Opraveno ověřování hack questů s cykly. cpplite 404/404, GUT 166/166.
 - D-066: Region 4 „Město Funkcí“ – 15 questů, 5 postav, Archivář, mapa a scény, GUT `test_m8_region4.gd`. Nalezeno a opraveno: přetížení f(int)/f(double) se znakem volalo double (C++: int). cpplite 405/405 (GCC, Clang), GUT 169/169. CI D-065 zelené.
 - D-067: Region 5 „Bažina Polí“ – 15 questů, 5 postav, Hydra, mapa a scény, GUT `test_m8_region5.gd`. Nalezeno a opraveno: `s[s.size()]` u std::string hra hlásila jako Segfault (C++11: platné, vrací '\0'). cpplite 406/406 (GCC, GCC+ASan/UBSan), GUT 172/172. CI D-066 zelené.
@@ -379,7 +379,7 @@
 - D-073: M10 část 2 – rozbor chyb g++/clang/MSVC s českým vysvětlením, quest typu `native` (projekt z více souborů, záložky, konzole). CI D-072: Linux zelený, na Windows selhal MSVC (přepínače) a starý clang s novým VS – opraveno. GUT 207/207.
 - D-074: Brána Překladače (11 questů typu native, 5 postav, zkouška programem), opravy záložek, dialogu, uvozovek g++ a duplicit v Kodexu. CI D-073: Windows zelené (MSVC opraven), Linux selhal na uvozovkách ‘’ – opraveno. GUT 212/212.
 - D-075: výběr kompilátoru v nastavení, překlad ve vlákně, odevzdání bez druhého překladu. **M10 dokončeno.** GUT 214/214. CI D-074 zelené na Linuxu i Windows.
-- D-076: ruční kontrola M10 na Danielově PC – MSYS2 g++ 15.2 nalezen, 26/26 testů M10 prošlo, screenshoty okna questu; opravy palety dílků, nadpisu chyby linkeru a verze s \r.
+- D-076: ruční kontrola M10 na zadavatelově PC – MSYS2 g++ 15.2 nalezen, 26/26 testů M10 prošlo, screenshoty okna questu; opravy palety dílků, nadpisu chyby linkeru a verze s \r.
 - D-077: Město Hlaviček – 8 questů s projekty z více souborů, pravidla `constraints.files`, zkouška projektem ze 3 souborů. GUT 218/218. CI D-076 zelené.
 - D-078: Sklady STL – výkonové testy relativně k referenčnímu řešení, 6 questů, zkouška ceníkem. GUT 221/221.
 - D-079: Kovárna Paměti – 5 questů + zkouška, kontrola paměti sanitizerem (g++ na Linuxu), oprava výkonového questu r12_q03 (CI D-078 selhalo: fronta intů byla i s erase(begin) dost rychlá). GUT 226/226. **M11 dokončeno.**
@@ -594,7 +594,7 @@
 - D-164 (Claude): skok na mezerníku, přeskočení kouzel bosse a výpadů nestvůr, nápověda v HUD a příručce, test_jump.gd.
 - D-165 (Claude): oprava mixování – reakce bez uzlu, příklad bez wait(), hláška první reakce. Rebase D-149–D-164 na práci ChatGPT (0.1.17–0.1.19): znaky map přečíslované na U+E172–E178, protože U+E16B teď znamená otevřenou bránu.
 - 2026-12-03 D-166 (Claude): přečíslování rozhodnutí Claude D-143–D-159 → D-149–D-165 kvůli shodě čísel s ChatGPT. Místní sestavení GDExtension (MinGW, debug i release) kvůli nové hodnotě `Event::PreciseHit`, protože CI se spouští jen ručně.
-- 2026-12-03 D-166 ověření na Danielově PC: GDExtension debug i release přeložena MinGW (UCRT64 g++, Ninja; release v nové `gdextension/build-mingw-release`), linuxové `.so` debug i release přeloženy v Ubuntu 24.04 (glibc ≤ 2.38). cpplite testy prošly, úplný GUT na Windows 346 prošlo a jeden přeskočen kvůli nedostupnému nativnímu sanitizeru.
+- 2026-12-03 D-166 ověření na zadavatelově PC: GDExtension debug i release přeložena MinGW (UCRT64 g++, Ninja; release v nové `gdextension/build-mingw-release`), linuxové `.so` debug i release přeloženy v Ubuntu 24.04 (glibc ≤ 2.38). cpplite testy prošly, úplný GUT na Windows 346 prošlo a jeden přeskočen kvůli nedostupnému nativnímu sanitizeru.
 - 2026-12-03 D-167 (Claude): dokončení velikostí písma a ovládání v pauze po ChatGPT podle snímků z notebooku (běžela tam verze 0.1.19 jen s 22/33 px a malým oknem ovládání). Test-first: 3 nové testy v test_controls.gd. Úplný GUT na Linuxu 350/350, snímky 1920×1280 a 1280×720 (`game/tools/pause_shots.gd`).
 - 2026-12-03 D-168 (Claude): záložka Postup ve Stromu Znalostí (`scripts/systems/learning_progress.gd`), rozšířená příručka (`tools/data/guide_content.py`, 11 kapitol) a volba obtížnosti v Nastavení. Test-first: nový `test_progress.gd` (7 testů) a 4 nové testy úplnosti v `test_guide_book.gd`. Opraven test příručky, který hledal Výbavu na pevném indexu. Úplný GUT na Linuxu 361/361. Snímky: `game/tools/progress_shots.gd`, `guide_shots.gd`.
 - 2026-12-03 D-169 (Claude): kapitola Programování výbavy v příručce, hlášky o zamčeném elementu, svitku a části jazyka s místem odemknutí, návody a příklady ke 43 uzlům Stromu dovedností, šedé nekoupené uzly. Nový `test_locks.gd` (7 testů). Příklady výbavy se v testu příručky překládají i s `Mage.recoverMana`. Testy nastavují fázi výslovně, protože `GameState.reset()` fázi nevrací. Znaky ◆ ◇ ○ herní písmo neumí, nahrazeny ★ a +. Úplný GUT na Linuxu 368/368.
@@ -725,10 +725,10 @@
 - 2026-12-15 (D-222): Rozšířeny tři hradní čtvrti a venkovské pozemky. Přidány odlišné hrady, nové typy domů, kostel a říční člun. Pořízeny záběry kampaně i vývojového průchodu.
 
 - 2026-12-15 (D-223–D-226): Mapy ChatGPT D-197–D-222 zkontrolovány a zachovány. Města Funkcí, Citadela a Město Hlaviček předělána na obří království s odlišným půdorysem a slohem (72 nových modelů). Vytvořen jeden svět ze všech 17 regionů se silnicemi, statky, strážemi a dálkovým výhledem, a hra do něj přepnuta. Opravena Citadela (serpentiny k hradu zarůstaly lesem). Dva testy ChatGPT pro hradní kopce upraveny na nová města. Přidány testy test_one_world (7/7). Selhání test_programmed_range_limits_both_languages (cpp) na Linuxu je stejné i bez těchto změn.
-- 2026-12-15 (D-227): Podle Daniela regiony rozmístěny do kruhu kolem Síně Rady a mezi nimi vytvořena průchozí příroda. Obsahuje 12 osad, tábory, zříceniny, smečky, poklady, jezera a řeky. Do přírody přesunuto 102 polních úkolů. Stráže hlídají každý vstup do regionu. Mapa a navigace pokrývají i okolí regionu, mřížka a mapa regionu se pamatují mezi návštěvami. Ověřeno generátorem (dosažitelnost, uzavřenost regionů) a testy test_one_world 8/8.
+- 2026-12-15 (D-227): Podle zadavatele regiony rozmístěny do kruhu kolem Síně Rady a mezi nimi vytvořena průchozí příroda. Obsahuje 12 osad, tábory, zříceniny, smečky, poklady, jezera a řeky. Do přírody přesunuto 102 polních úkolů. Stráže hlídají každý vstup do regionu. Mapa a navigace pokrývají i okolí regionu, mřížka a mapa regionu se pamatují mezi návštěvami. Ověřeno generátorem (dosažitelnost, uzavřenost regionů) a testy test_one_world 8/8.
 - 2026-12-15 (D-228): Regiony dostaly nepravidelné obrysy (78–89 % obdélníku), všechen obsah zachován (kontrola pro všech 17 regionů). Region ve světě čte obrys a výšky ze světa.
-- 2026-12-15 (D-229): Podle Daniela odstraněny stráže a otevřeny hranice regionů. Příroda se na obrysu prolíná a pěšiny pokračují ven.
-- 2026-12-15 (D-230): Podle Daniela přepracována krajina: pohoří a údolí, říční síť podle spádu napojená na řeku Města Funkcí a vodu regionů, okolí podle regionu a odstraněny rovné okraje. Testy 496/497 (jediné selhání je známý test C++ na Linuxu).
+- 2026-12-15 (D-229): Podle zadavatele odstraněny stráže a otevřeny hranice regionů. Příroda se na obrysu prolíná a pěšiny pokračují ven.
+- 2026-12-15 (D-230): Podle zadavatele přepracována krajina: pohoří a údolí, říční síť podle spádu napojená na řeku Města Funkcí a vodu regionů, okolí podle regionu a odstraněny rovné okraje. Testy 496/497 (jediné selhání je známý test C++ na Linuxu).
 - 2026-12-15 (D-231): Krajina méně „plastová“ (skvrny trávy, kamenné svahy, jehličnany na svazích, méně skal a kvítí, plynulé řeky). Ostrá mapa okolí z world_map.png a skutečná mapa světa v záložce Svět.
 - 2026-12-15 (D-232): Mapa ve hře je jedna a přes celou obrazovku (celý svět, přiblížená na hráče), záložka Okolí zrušena. Natočen nový průlet jedním světem do hlavní nabídky.
 - 2026-12-15 · vydání v0.1.32-playtest (D-223 až D-232: jeden velký svět, obří království, volná příroda s úkoly, řeky a terén, mapa přes celou obrazovku, nový průlet v menu). GUT na Windows 496/497 (1 přeskočený), cpplite prošel. SHA-256 obou archivů souhlasí s release.tsv, manifest aktualizací je v main.

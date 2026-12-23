@@ -2,7 +2,7 @@
 
 # Jeden velký svět (D-223 a dál) – plán
 
-Daniel (15. 12. 2026): celá hra jako **jedna velká mapa**, ne jednotlivé mapy. Království musí být obří
+Zadavatel (15. 12. 2026): celá hra jako **jedna velká mapa**, ne jednotlivé mapy. Království musí být obří
 a epická (hradby, domy, hrad), každé jiné layoutem i stylem. Vesnice mají propracované cesty, lesy a pole.
 Mapa je větší, kolem je obří scenérie a z cest je hezký výhled.
 

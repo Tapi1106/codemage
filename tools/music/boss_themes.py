@@ -1,6 +1,6 @@
 """Bossové skladby CodeMage (D-190) – každý boss má vlastní téma ve středověkém, hrdinském a epickém stylu.
 
-Předloha: Boss.mp3 od Daniela (rychlé ostinato ~150 BPM, moll, hutné bicí, žestě a sbor).
+Předloha: Boss.mp3 od zadavatele (rychlé ostinato ~150 BPM, moll, hutné bicí, žestě a sbor).
 Spuštění:  python tools/music/boss_themes.py [boss_id ...]   → game/assets/music/boss_<id>.ogg
 
 Stavba každé skladby (smyčka bez švu):

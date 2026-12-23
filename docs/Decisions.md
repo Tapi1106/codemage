@@ -434,7 +434,7 @@ PLAN §3 přepsán.
 - Pořadí jako v C++: členy v pořadí deklarace (inicializační seznam → výchozí hodnota členu → výchozí inicializace), pak tělo. Jiné pořadí v seznamu je upozornění `init_order`. Člen bez inicializace v konstruktoru zůstane neinicializovaný; `S s{}` s uživatelským konstruktorem objekt nenuluje.
 - Agregát podle C++17: třída přestane být agregátem s uživatelským (ne `= default`) nebo explicit konstruktorem. Konstruktor s parametry potlačí implicitní výchozí (`no_default_ctor` u `S s;`, `S s{}`, `std::vector<S>(n)`, `new S`, člen bez inicializace).
 - Konvertující konstruktor (ne-explicit, jeden argument) dělá uživatelský převod: `S s = 3;`, `f(3)` pro `f(S)`, `f(const S&)`; v přetěžování má nižší prioritu než standardní převody.
-- Objekt deklarovaný jako proměnná (i globální), přes `new` a `std::make_unique/shared` vzniká přímo na svém místě, takže `this` uložený v konstruktoru ukazuje na hotový objekt. Dočasné objekty (`S(1)` ve výrazu, `push_back(S(1))`, návrat z funkce) vznikají v pomocném bloku a přesunou se – rozhodnuto bez Daniela – ke kontrole (C++17 by u `S s = S(1);` vynechal kopii, `this` uložený z takového konstruktoru je ve hře zaniklý).
+- Objekt deklarovaný jako proměnná (i globální), přes `new` a `std::make_unique/shared` vzniká přímo na svém místě, takže `this` uložený v konstruktoru ukazuje na hotový objekt. Dočasné objekty (`S(1)` ve výrazu, `push_back(S(1))`, návrat z funkce) vznikají v pomocném bloku a přesunou se – rozhodnuto bez zadavatele – ke kontrole (C++17 by u `S s = S(1);` vynechal kopii, `this` uložený z takového konstruktoru je ve hře zaniklý).
 - Globální `S g(9);` se čte jako objekt (ne deklarace funkce), pokud za `(` nenásleduje typ.
 - Vlastní kopírovací konstruktor je zatím `not_implemented` (přijde s pravidlem 0/3/5 spolu s destruktory); `S(const S&) = default` je totéž jako implicitní kopie. Destruktory zatím `not_implemented`.
 - Kodex: nový záznam „Konstruktory a inicializační seznam“, tooltip `explicit`, vysvětlení 7 nových chyb.
@@ -443,7 +443,7 @@ PLAN §3 přepsán.
 - Destruktor `~S()` (i `= default`) se volá jako v C++: konec rozsahu (lokální proměnné v opačném pořadí, parametry na konci funkce), `delete` / `delete[]` (prvky pole od konce), zánik posledního `unique_ptr`/`shared_ptr`, `pop_back`/`clear`/`erase`/`resize` u vectoru, zánik vectoru (prvky od začátku jako libstdc++), dočasný objekt nepoužitý v příkazu (`make();`, `S(1);`), globální objekty na konci programu (opačné pořadí). Po těle destruktoru zanikají členy od posledního.
 - Kopírovací konstruktor `S(const S&)`, kopírovací `operator=`, přesouvací `S(S&&)` a `operator=(S&&)`, `= default` / `= delete`, `noexcept`. Parametry `T&&` (i u volných funkcí) se váží jen na dočasnou hodnotu nebo `std::move(x)` (`rvalue_ref_needs_rvalue`); `std::move(x)` předá původní objekt (xvalue). Přetěžování dává pro dočasné hodnoty přednost `&&` před `const&`.
 - Implicitní kopie/přiřazení po členech volá uživatelské kopírování členů a prvků vectoru. Uživatelský přesun potlačí implicitní kopírování (`deleted_function`), uživatelský kopírovací/přesouvací konstruktor potlačí implicitní výchozí konstruktor.
-- Zjednodušení – rozhodnuto bez Daniela – ke kontrole: (1) `return lokální_objekt;` předá objekt vždy bez kopie a bez destruktoru (NRVO jako GCC/Clang/MSVC, standard to nezaručuje); (2) vector nemá kapacitu, `reserve` nic nemění a prvky se při růstu nepřesouvají (v C++ by se volaly přesouvací/kopírovací konstruktory); (3) `erase` zničí přímo smazaný prvek (C++ posune prvky přiřazením a zničí poslední); (4) dočasný objekt předaný hodnotou do parametru zaniká na konci volané funkce; (5) dočasné objekty uvnitř složitějšího výrazu (`S(1).x + 2`) destruktor nevolají.
+- Zjednodušení – rozhodnuto bez zadavatele – ke kontrole: (1) `return lokální_objekt;` předá objekt vždy bez kopie a bez destruktoru (NRVO jako GCC/Clang/MSVC, standard to nezaručuje); (2) vector nemá kapacitu, `reserve` nic nemění a prvky se při růstu nepřesouvají (v C++ by se volaly přesouvací/kopírovací konstruktory); (3) `erase` zničí přímo smazaný prvek (C++ posune prvky přiřazením a zničí poslední); (4) dočasný objekt předaný hodnotou do parametru zaniká na konci volané funkce; (5) dočasné objekty uvnitř složitějšího výrazu (`S(1).x + 2`) destruktor nevolají.
 - `std::vector::emplace_back(args…)` staví prvek přímo ve vectoru, `reserve(n)` je bez efektu (viz výše).
 - Diferenční sada s g++ pro destruktory a kopie (NRVO, předání const&, kopie vectoru, pořadí členů, delete, globální objekt, unique_ptr) beze rozdílů.
 - Kodex: záznam „Destruktor a pravidlo 0/3/5“, tooltip `noexcept`, vysvětlení `bad_destructor`, `bad_copy_ctor`, `rvalue_ref_needs_rvalue`.
@@ -453,12 +453,12 @@ PLAN §3 přepsán.
 - Konstruktor potomka nejdřív zavolá konstruktor předka (`D(…) : B(…)`, jinak výchozí), pak vlastní členy. Člen předka v seznamu potomka je chyba `base_member_init`. Destruktory: tělo potomka, jeho členy, pak předek.
 - `virtual` / `override` / `= 0`: volání přes ukazatel, referenci nebo implicitní `this` se rozhodne podle skutečného typu objektu, `obj.B::f()` / `B::f()` volá konkrétní verzi. `override` bez virtuální metody předka se stejnou hlavičkou je `override_nothing`, jiný návratový typ `override_return`. Třída s neimplementovanou `= 0` je abstraktní (`abstract_class` u proměnné, `new`, dočasného objektu i parametru hodnotou). V konstruktoru a destruktoru předka volá virtuální metoda verzi předka (přímé volání v těle).
 - Kopie potomka do proměnné předka ořízne objekt (slicing). `delete` přes ukazatel na předka bez virtuálního destruktoru, když objekt je potomek, je běhová chyba UB (jinak by se v C++ nezavolal destruktor potomka).
-- Rozhodnuto bez Daniela – ke kontrole: třída s předkem není ve hře agregát (C++17 dovoluje `D d{{…}, …}`), neveřejná, vícenásobná a virtuální dědičnost nejsou podporované (`not_implemented` / `unsupported`), virtuální volání z metody volané nepřímo z konstruktoru předka se rozhodne podle hotového typu.
+- Rozhodnuto bez zadavatele – ke kontrole: třída s předkem není ve hře agregát (C++17 dovoluje `D d{{…}, …}`), neveřejná, vícenásobná a virtuální dědičnost nejsou podporované (`not_implemented` / `unsupported`), virtuální volání z metody volané nepřímo z konstruktoru předka se rozhodne podle hotového typu.
 - Kodex: „Dědičnost a virtuální metody“, tooltipy virtual/override/protected, 4 nová vysvětlení chyb.
 
 ## D-055 – M7b: přetěžování operátorů · 2026-11-30 · přijato
 - Členské i volné operátory: aritmetické, porovnávací, unární (`-`, `!`, `~`), `++`/`--` (prefix, postfix `operator++(int)`), složené přiřazení (`+=` …, jen členské), `operator[]` (jen členský), `operator=` (D-053) a `std::ostream& operator<<(std::ostream&, const T&)` pro `std::cout`. Operátor vracející referenci je lvalue (`a[1] = 9`, `++++p`). Virtuální členský operátor se rozhodne podle skutečného typu.
-- Rozhodnuto bez Daniela – ke kontrole: hra zkouší nejdřív členský operátor levého operandu a teprve když žádný nesedí, volné funkce (C++ porovnává obě skupiny najednou – rozdíl jen u nejednoznačných kombinací). `std::ostream` je jediný globální proud, do funkcí se předává hodnotou a `std::ostream&` návrat se vrací hodnotou (pro cout se chová stejně). `operator()`, `operator->` a operátory pro `std::istream` zatím nejsou (přijdou s lambdami / podle potřeby).
+- Rozhodnuto bez zadavatele – ke kontrole: hra zkouší nejdřív členský operátor levého operandu a teprve když žádný nesedí, volné funkce (C++ porovnává obě skupiny najednou – rozdíl jen u nejednoznačných kombinací). `std::ostream` je jediný globální proud, do funkcí se předává hodnotou a `std::ostream&` návrat se vrací hodnotou (pro cout se chová stejně). `operator()`, `operator->` a operátory pro `std::istream` zatím nejsou (přijdou s lambdami / podle potřeby).
 - Členský operátor s více parametry je chyba `bad_operator`; chybějící operátor je `bad_operands` s nápovědou, jak ho napsat.
 - Kodex: „Přetěžování operátorů“, tooltip `operator`.
 
@@ -467,98 +467,98 @@ PLAN §3 přepsán.
 - Implementace: parser uloží tokeny definice, sémantika při prvním použití dosadí typy do tokenů a instanci rozparsuje a zkontroluje jako samostatnou třídu/funkci (jako v C++; tělo šablony se kontroluje až s typem). Chyby v těle ukazují na řádek šablony, poznámka `template_instance_note` na místo volání.
 - Při shodě vyhrává obyčejná funkce nad instancí šablony (C++ [over.match.best]).
 - Opravy nalezené při testech: `>>` v `Box<Box<int>>` se při zkušebním parsování rozdělil jen jednou (teď se vloží druhý token), skalární `int{}` / `double{x}` (s kontrolou zúžení), tělo funkce kontrolované zevnitř jiné funkce (auto návrat, instance) vidí jen globální jména.
-- Rozhodnuto bez Daniela – ke kontrole: nepodporováno – netypové parametry (`template<int N>`), výchozí argumenty šablon, specializace, variadické šablony, metody šablony mimo třídu. Jména v těle šablony se hledají až při dosazení (C++ hledá nezávislá jména už v místě definice – rozdíl jen když se obyčejné přetížení deklaruje až za šablonou). Chyby `template_args`, `template_deduction`, `template_instance`.
+- Rozhodnuto bez zadavatele – ke kontrole: nepodporováno – netypové parametry (`template<int N>`), výchozí argumenty šablon, specializace, variadické šablony, metody šablony mimo třídu. Jména v těle šablony se hledají až při dosazení (C++ hledá nezávislá jména už v místě definice – rozdíl jen když se obyčejné přetížení deklaruje až za šablonou). Chyby `template_args`, `template_deduction`, `template_instance`.
 - Kodex „Šablony“ s odchylkami, tooltipy `template`, `typename`, vysvětlení chyb v `mistakes.json`.
 
 ## D-057 – M7b: lambdy a std::function · 2026-11-30 · přijato
 - Lambdy se zachytáváním `[x]` (kopie jen pro čtení), `[&x]`, `[=]`, `[&]`, `[this]` (i implicitně přes `[=]`/`[&]` v metodě), návratový typ odvozený nebo `-> T`, `std::function<R(A&…)>` včetně referenčních parametrů, lambdy jako argumenty šablon, ve `std::vector`, vrácené z funkcí, vnořené a rekurzivní (`std::function<int(int)> fib = [&fib](…)` – proměnná existuje už ve svém inicializátoru jako v C++).
 - Implementace: lambda je funkce se skrytými parametry (zachycené proměnné); hodnota za běhu = id funkce + zachycené kopie/adresy. Reference na zaniklou proměnnou se pozná jako přístup do zaniklé paměti (běhová chyba místo UB). Volání prázdné `std::function` je běhová chyba (C++: `std::bad_function_call`).
-- Rozhodnuto bez Daniela – ke kontrole: typ lambdy je ve hře přímo `std::function<…>` (v C++ vlastní nepojmenovaný typ); `[=]`/`[&]` zachytí kandidáty podle jmen v těle (může zachytit i nepoužité jméno – bez vlivu na výsledek). Zatím nepodporováno: `mutable`, generické lambdy s `auto` parametry, zachycení objektu s destruktorem / chytrého ukazatele hodnotou (hláška radí `[&x]`), ukazatele na funkce.
+- Rozhodnuto bez zadavatele – ke kontrole: typ lambdy je ve hře přímo `std::function<…>` (v C++ vlastní nepojmenovaný typ); `[=]`/`[&]` zachytí kandidáty podle jmen v těle (může zachytit i nepoužité jméno – bez vlivu na výsledek). Zatím nepodporováno: `mutable`, generické lambdy s `auto` parametry, zachycení objektu s destruktorem / chytrého ukazatele hodnotou (hláška radí `[&x]`), ukazatele na funkce.
 - Chyby `lambda_capture`, `lambda_capture_const`, varování `lambda_capture_global`; Kodex „Lambdy“, tooltip `mutable`.
 
 ## D-058 – M7b: algoritmy <algorithm> a <numeric> · 2026-11-30 · přijato
 - `std::sort`, `stable_sort`, `find`, `find_if`, `count`, `count_if`, `accumulate`, `transform`, `for_each`, `reverse`, `fill`, `min_element`, `max_element`, `any_of`, `all_of`, `none_of`, `iota` nad iterátory `std::vector` / `std::array` i C poli (`std::sort(a, a + n)`); s lambdou, `std::function` i bez ní (porovnání `<`, `==`, `+` – i uživatelské operátory). `->` na iterátoru, `pole + n` → ukazatel.
 - Implementace: nativně v interpretu; chybějící volatelný argument sémantika doplní jako lambdu vytvořenou z tokenů (stejný mechanismus jako šablony), takže chybějící `operator<` pro vlastní typ hlásí `bad_operands` na řádku volání. Kontroly rozsahu: iterátory z různých kontejnerů, obrácený rozsah, `transform` za konec cíle → běhová chyba (v C++ UB).
-- Rozhodnuto bez Daniela – ke kontrole: řazení je vždy stabilní (merge sort) – u `std::sort` může skutečné C++ seřadit stejné prvky jinak (pořadí není určené); špatné porovnání (`<=`) nezpůsobí pád. Prvky se přesouvají bez volání vlastního `operator=`/kopírovacího konstruktoru. `count` vrací `int`. Nepodporováno: iterátory `std::string`, `std::back_inserter`, ukazatele na funkce, verze se dvěma vstupními rozsahy.
+- Rozhodnuto bez zadavatele – ke kontrole: řazení je vždy stabilní (merge sort) – u `std::sort` může skutečné C++ seřadit stejné prvky jinak (pořadí není určené); špatné porovnání (`<=`) nezpůsobí pád. Prvky se přesouvají bez volání vlastního `operator=`/kopírovacího konstruktoru. `count` vrací `int`. Nepodporováno: iterátory `std::string`, `std::back_inserter`, ukazatele na funkce, verze se dvěma vstupními rozsahy.
 - Chyby `algo_iterators`, `algo_callable`, `algo_args`; Kodex „Algoritmy“, tooltipy `sort`, `find_if`, `count_if`, `accumulate`, `transform`.
 
 ## D-059 – M7b: výjimky try/catch/throw · 2026-11-30 · přijato
 - `throw výraz;`, `throw;` (znovu vyhodí stejný objekt), `try { } catch (T) / (const T&) / (...) { }`, výběr handleru podle typu i předka, odvíjení zásobníku s destruktory lokálních objektů v pořadí jako v C++, nezachycená výjimka = nový druh běhové chyby `UncaughtException` (GDExtension `uncaught_exception`) se zprávou z `what()`.
 - `std::exception`, `logic_error`, `runtime_error`, `out_of_range`, `invalid_argument`, `length_error`, `domain_error`, `overflow_error`, `underflow_error`, `range_error` – zapsané jako obyčejné třídy (stejný mechanismus jako instance šablon), takže od nich jde dědit (`struct MaloMany : std::runtime_error { … }`). `v.at(i)` / `s.at(i)` / `std::array::at` mimo rozsah vyhodí `std::out_of_range` se zprávou jako libstdc++ (dřív běhová chyba Segfault – test M7a upraven). `std::string("…")` jako výraz.
-- Rozhodnuto bez Daniela – ke kontrole: `what()` vrací ve hře `std::string` (v C++ `const char*`), proto vlastní `what()` s `const char*` nejde – zpráva se předává konstruktoru. Úklid při odvíjení (try/catch v interpretu) běží jen u programů, které výjimky používají (kvůli hloubce nativního zásobníku v MSVC, viz D-047); jinak výjimka rovnou ukončí program jako `std::terminate`. Nepodporováno: kontrola `noexcept`, function-try-block, `std::exception_ptr`, výjimky z destruktorů.
+- Rozhodnuto bez zadavatele – ke kontrole: `what()` vrací ve hře `std::string` (v C++ `const char*`), proto vlastní `what()` s `const char*` nejde – zpráva se předává konstruktoru. Úklid při odvíjení (try/catch v interpretu) běží jen u programů, které výjimky používají (kvůli hloubce nativního zásobníku v MSVC, viz D-047); jinak výjimka rovnou ukončí program jako `std::terminate`. Nepodporováno: kontrola `noexcept`, function-try-block, `std::exception_ptr`, výjimky z destruktorů.
 - Chyby `catch_all_last`, `bad_throw`, varování `catch_by_value`; Kodex „Výjimky“, tooltipy `try`, `catch`, `throw`.
 
 ## D-060 – M7b: std::map, std::set, std::unordered_*, std::pair, structured bindings · 2026-11-30 · přijato
 - `std::map<K, V>` (`[]`, `at` s `std::out_of_range("map::at")`, `insert({k, v})`, `emplace`, `find`, `count`, `erase`, `size`, `empty`, `clear`, seřazený průchod), `std::set<T>`, `std::unordered_map` / `unordered_set`, `std::pair`, `std::make_pair`, inicializace seznamem (`std::set<int> s{5, 1, 3}`, `std::map<…> m{{k, v}, …}`) přes konstruktor s `std::initializer_list` (ve hře jako `std::vector`; C++ pravidlo: seznam má přednost). C++17 structured bindings `auto [a, b] = x;`, `auto& [a, b]`, `for (const auto& [k, v] : m)` – jména jsou reference na členy skryté proměnné jako v C++.
 - Implementace: kontejnery jsou knihovní šablony napsané v C++ (seřazený `std::vector` + hledání půlením) a překládají se stejně jako šablony hráče; jejich vnitřní proměnné se nezapisují do panelu proměnných.
-- Rozhodnuto bez Daniela – ke kontrole: `unordered_*` prochází seřazeně (v C++ nedefinované pořadí) a místo hashe potřebuje `<`; iterátor se po vložení může posunout (v C++ u map zůstává platný); klíč páru jde změnit (v C++ `const K`); `insert` vrací `void`; typ `std::map<…>::iterator` nejde napsat (použij `auto`). Chybí `multimap`, `lower_bound`, vlastní porovnání a `std::optional` (další krok).
+- Rozhodnuto bez zadavatele – ke kontrole: `unordered_*` prochází seřazeně (v C++ nedefinované pořadí) a místo hashe potřebuje `<`; iterátor se po vložení může posunout (v C++ u map zůstává platný); klíč páru jde změnit (v C++ `const K`); `insert` vrací `void`; typ `std::map<…>::iterator` nejde napsat (použij `auto`). Chybí `multimap`, `lower_bound`, vlastní porovnání a `std::optional` (další krok).
 - Chyba `structured_binding`; Kodex „std::map, std::set a std::pair“, tooltipy `map`, `set`, `pair`.
 
 ## D-061 – M7b: std::optional, explicit operator bool · 2026-11-30 · přijato
 - `std::optional<T>` (knihovní šablona jako D-060): `has_value`, `if (o)`, `!o`, `*o`, `value()` s výjimkou `std::bad_optional_access`, `value_or`, `reset`, přiřazení hodnoty, `return i;` / `return std::nullopt;` / `return {};`.
 - Obecně: převodní funkce `explicit operator bool() const` u vlastních tříd funguje v podmínkách (`if`, `while`, `?:`, `!`, `&&`, `||`), ne v `bool b = x;` (jako v C++). Konvertující konstruktor teď přijme i jiný struct (`Optional(std::nullopt_t)`), dřív jen základní typy. `int()` = 0 (inicializace hodnotou).
-- Rozhodnuto bez Daniela – ke kontrole: T musí mít výchozí konstruktor; chybí `operator->`, porovnání `o == x`, `emplace`, implicitní (ne-explicit) převodní operátory; `*o` u prázdného optional nehlásí chybu (v C++ UB).
+- Rozhodnuto bez zadavatele – ke kontrole: T musí mít výchozí konstruktor; chybí `operator->`, porovnání `o == x`, `emplace`, implicitní (ne-explicit) převodní operátory; `*o` u prázdného optional nehlásí chybu (v C++ UB).
 - Tím je M7b podle PLAN.md hotové (třídy, OOP, šablony, lambdy, STL kontejnery a algoritmy, optional, výjimky). Kodex „std::optional“, tooltipy `optional`, `nullopt`.
 
 ## D-062 – Oprava: přetečení nativního zásobníku na Windows (MSVC) · 2026-11-30 · přijato
 - CI po D-054–D-061 selhalo jen v `cpplite tests (windows-latest)`: test nekonečné rekurze metody (limit 256 volání, D-047) spadl na Stack overflow. Příčina: kompilátor vložil nové pomocné funkce (operátory, lambdy, výjimky, algoritmy, převod `operator bool`) do `eval`/`evalValue`/`evalCall`, takže každé volání interpretu bralo víc nativního zásobníku.
 - Oprava: makro `CPPLITE_NOINLINE` na pomocných funkcích mimo hlavní cestu rekurze; převod `operator bool` přesunut z `eval` do samostatné funkce. Měřeno GCC `-fstack-usage` (součet rámců na cestě rekurze): D-053 4592 B, D-061 5520 B, po opravě 2496 B. Pravidlo do budoucna: nové větve v `eval`/`exec` volat přes funkci s `CPPLITE_NOINLINE`.
 
-## D-063 – Repo veřejné · 2026-11-30 · přijato (rozhodl Daniel)
-- GitHub Actions v soukromém repu vyčerpaly měsíční limit minut (joby GUT a Windows setup se nespustily: „spending limit“). Daniel rozhodl repo zveřejnit (MIT licence, historie vyčištěná v D-048). Od teď CI bez limitu; běh pro D-062 je celý zelený.
+## D-063 – Repo veřejné · 2026-11-30 · přijato (rozhodl zadavatel)
+- GitHub Actions v soukromém repu vyčerpaly měsíční limit minut (joby GUT a Windows setup se nespustily: „spending limit“). Zadavatel rozhodl repo zveřejnit (MIT licence, historie vyčištěná v D-048). Od teď CI bez limitu; běh pro D-062 je celý zelený.
 
 ## D-064 – M8: Region 2 „Les Podmínek“ · 2026-11-30 · přijato
 - Obsah generuje `tools/data/region2_content.py` (volá ho `region1_content.py`, sdílí texty a CSV): 15 questů (Ukázka, Předpověz, Doplň, Napiš, Uprav, Seřaď, Oprav, cvičný hack) pro if/else, else if, &&, ||, !, zkratové vyhodnocení, De Morgana a switch; hlavní quest `r2_main` (hraničářka Vela) a boss `r2_boss`. Kodex: else if, switch, &&/|| a zkratové vyhodnocení, De Morganova pravidla. Dialogy `data/dialogs/region2.json`.
 - Les (`forest.txt`): hraničářka, dřevorubec, bylinkářka, zvěd u brodu, poustevník (nové znaky mapy `i ( ) { }` = postava|klíč dialogu) a brána k mýtině. Aréna `boss_r2.tscn` (lesní varianta mapy Regionu 1). Boss **Dvouhlavý Vlk**: 3 hackovatelná kouzla – `r2_kousnuti` (|| místo &&), `r2_vyti` (switch bez break), `r2_obe_hlavy` (! a De Morgan); porážka odemkne fázi 3. Bossy se nastavují z exportu scény `boss_config` (id, jméno, sprite, HP, fáze), `Quests.on_boss_defeated` hledá boss quest podle `boss_id`.
 - Obecné změny: dialogy ze všech `data/dialogs/*.json`, questy regionu se nabízejí po startu `rN_main`, `{missing}` v dialogu podle pole `boss`; cpplite: test questu smí předat znak jako jednopísmenný řetězec (`"h"` → `'h'`).
-- Rozhodnuto bez Daniela – ke kontrole: Vlk zatím používá sprite obyčejného vlka zvětšený 1,8× (vlastní dvouhlavý sprite patří do M9 – polish); postavy Regionu 2 sdílejí sprity s vesnicí (rytíř, kovář, vesničanka, strážný, mnich); bez světového puzzle (Region 1 má studnu) – místo něj cvičný hack u poustevníka. Pořadí regionů 3–8 a jejich obsah podle tabulky DESIGN_QUESTS_SPELLS §4.
+- Rozhodnuto bez zadavatele – ke kontrole: Vlk zatím používá sprite obyčejného vlka zvětšený 1,8× (vlastní dvouhlavý sprite patří do M9 – polish); postavy Regionu 2 sdílejí sprity s vesnicí (rytíř, kovář, vesničanka, strážný, mnich); bez světového puzzle (Region 1 má studnu) – místo něj cvičný hack u poustevníka. Pořadí regionů 3–8 a jejich obsah podle tabulky DESIGN_QUESTS_SPELLS §4.
 
 ## D-065 – M8: Region 3 „Smyčkové hory“ · 2026-11-30 · přijato
 - `tools/data/region3_content.py` (regiony M8 se teď generují smyčkou v `region1_content.py`): 14 questů pro for, while, do-while, break, continue, chybu o jedna, nekonečnou smyčku, vnořené cykly a jednoduché algoritmy (součet, počítání, zdvojování); hlavní quest `r3_main` (horský mudrc Orm), boss `r3_boss`. Kodex: cykly, chyba o jedna, nekonečná smyčka, break/continue, vnořené cykly, do-while.
 - Mapa `mountains.txt` z generátoru (serpentina vzhůru, důl, tábořiště, jezero, golemové a brouci), postavy mudrc, horník, pastevkyně, stavitel mostů, strážce průsmyku (znaky `? < > ; :`). Z lesa vede cesta do hor až po porážce Vlka. Aréna `boss_r3.tscn` (skalní varianta).
 - Boss **Lavinový Golem**: `r3_lavina` (cyklus, který neproběhne), `r3_valouny` (nekonečná smyčka – hra ji zastaví limitem kroků a kouzlo se rozpadne), `r3_otresy` (vnořený cyklus); porážka odemkne fázi 4.
 - Oprava: hack questy se překládají s fází questu (`flags_for`), ne jen s fází hráče – jinak cvičný hack s cyklem nešel ověřit.
-- Rozhodnuto bez Daniela – ke kontrole: Golem používá sprite běžného golema zvětšený 1,6×; postavy sdílejí sprity; hudba lesa (vlastní horská hudba patří do M9).
+- Rozhodnuto bez zadavatele – ke kontrole: Golem používá sprite běžného golema zvětšený 1,6×; postavy sdílejí sprity; hudba lesa (vlastní horská hudba patří do M9).
 
 ## D-066 – M8: Region 4 „Město Funkcí“ · 2026-11-30 · přijato
 - `tools/data/region4_content.py`: 15 questů pro vlastní funkce, parametry hodnotou a referencí, výchozí parametry, přetěžování, scope, namespace a rekurzi (faktoriál, chybějící základní případ, Hanojská věž); hlavní quest `r4_main` (knihovnice Lexa), boss `r4_boss`. Kodex: funkce, reference, výchozí parametry, přetěžování, scope, namespace, rekurze. Deníkový quest „Kouzlo bez magie“ (r4_program) zůstává bez zadavatele.
 - Mapa `city.txt` z generátoru (hradby, ulice, náměstí se studnou, cechy, Velká knihovna), postavy knihovnice, písař, alchymistka, posel, architekt (znaky mapy: pomlčka, lomítko, hranatá závorka, zpětné lomítko, obrácený apostrof). Z hor vede cesta do města až po porážce Golema. Aréna `boss_r4.tscn` (síň s pilíři).
 - Boss **Archivář**: `r4_katalog` (rekurze – menší argument), `r4_odkaz` (kopie místo reference – přidej &), `r4_pretizeni` (přetížení – zavolej verzi s double); porážka odemkne fázi 5.
 - Věrnost C++: char/bool → int je teď integrální povýšení a vyhrává nad převodem na double (`vaz('a')` volá `vaz(int)`, ověřeno g++; dřív hra volala double). Nový test v cpplite.
-- Rozhodnuto bez Daniela – ke kontrole: vlastní reference (`int&`) jsou podle plánu až fáze 6, ale Region 4 je učí u parametrů – questy a kouzlo bosse si je zapínají přes `features_required` / `features` (stejně jako r1_q03 podmínky). Archivář zatím používá sprite Strážce Typů; hudba vesnice.
+- Rozhodnuto bez zadavatele – ke kontrole: vlastní reference (`int&`) jsou podle plánu až fáze 6, ale Region 4 je učí u parametrů – questy a kouzlo bosse si je zapínají přes `features_required` / `features` (stejně jako r1_q03 podmínky). Archivář zatím používá sprite Strážce Typů; hudba vesnice.
 
 ## D-067 – M8: Region 5 „Bažina Polí“ · 2026-11-30 · přijato
 - `tools/data/region5_content.py`: 15 questů pro pole, std::vector, range-based for, std::string, přístup mimo rozsah a 2D pole (součet a maximum ve vectoru, `i <= v.size()`, byliny podle prvního písmene s prázdným jménem, obrácení řetězce, palindrom, hloubky řeky v 2D poli, vodní pole ve `vector<string>`, přeskočení záporných hodnot); hlavní quest `r5_main` (čarodějnice Runa), boss `r5_boss`. Kodex: pole, vector a range-for, string, přístup mimo rozsah, 2D pole.
 - Mapa `swamp.txt` z generátoru (bažina s vodou, ostrůvky, chatrče), postavy čarodějnice, rybář, obchodník, převozník, runař (znaky mapy á é í ó ú). Z města (západní brána) vede cesta do bažiny až po porážce Archiváře. Aréna `boss_r5.tscn` (tůň).
 - Boss **Hydra**: `r5_hlavy` (cyklus přes pole hlav – změň mez, i mimo pole), `r5_jed` (délka řetězce – prázdný řetězec), `r5_utoky` (vector – zeslab nebo vynech druhý úder); porážka odemkne fázi 6. Boss vyžaduje pojmy arrays, vector, string.
 - Věrnost C++: čtení `s[s.size()]` u std::string je od C++11 platné a vrátí `'\0'` (dřív hra hlásila Segfault); `s[s.size() + 1]` zůstává UB. Nový test v cpplite.
-- Rozhodnuto bez Daniela – ke kontrole: názvy regionů ve Stromu Znalostí upraveny podle PLAN (5 „Bažina Polí“ místo „Knihovna Polí“, 6 „Propast Ukazatelů“ místo „Ukazatelové bažiny“). Hydra používá sprite modrého slizu (zvětšený 2,2×), hudbu lesa.
+- Rozhodnuto bez zadavatele – ke kontrole: názvy regionů ve Stromu Znalostí upraveny podle PLAN (5 „Bažina Polí“ místo „Knihovna Polí“, 6 „Propast Ukazatelů“ místo „Ukazatelové bažiny“). Hydra používá sprite modrého slizu (zvětšený 2,2×), hudbu lesa.
 
 ## D-068 – M8: Region 6 „Propast Ukazatelů“ · 2026-11-30 · přijato
 - `tools/data/region6_content.py`: 14 questů pro ukazatele (&, *, přesměrování, prohození přes ukazatele), nullptr (kontrola před dereferencí), haldu (new/delete, new[]/delete[]), dangling pointer, únik paměti a RAII, std::unique_ptr (make_unique, std::move) a std::shared_ptr (use_count); hlavní quest `r6_main` (strážkyně Vesna), boss `r6_boss`. Kodex: ukazatele, nullptr, halda, dangling pointer, RAII, chytré ukazatele.
 - Nové omezení testů `no_leaks` (cpplite `TestConstraints::noLeaks`, GDExtension `constraints.no_leaks`): test, po kterém zůstane neuvolněná paměť na haldě, selže se zprávou „únik paměti“ (`RuntimeErrorKind::MemoryLeak`, jen v test runneru). Používají ho questy s haldou (r6_q07–r6_q09). Testy v `test_m8_memory.cpp` a GUT.
 - Mapa `abyss.txt` z generátoru (kamenné římsy nad propastí, lávky, sloupy, pochodně, krystaly, kostlivci), postavy strážkyně, kartograf, lampář, kovářka haldy, sběratel (znaky ě š č ř ž). Z bažiny (jižní lávka) vede cesta do propasti až po porážce Hydry. Aréna `boss_r6.tscn` (síň kobky).
 - Boss **Stín Dangling**: `r6_stin` (rána přes ukazatel – přesměruj na nullptr), `r6_halda` (pole ran z new[] – vynuluj), `r6_presun` (úder vlastní unique_ptr – přesuň vlastnictví std::move, pak dereference prázdného ukazatele); porážka odemkne fázi 7. Boss vyžaduje pojmy pointers, heap, smart_pointers.
-- Rozhodnuto bez Daniela – ke kontrole: RAII se v Regionu 6 učí jen přes chytré ukazatele (vlastní třídy s destruktorem až v Regionu 7). Stín Dangling zatím používá sprite Strážce Typů (1,7×), hudbu lesa; odměna za bosse je zbroj (slot armor). Hack „Vlastněný úder“ má 8 Hack Points (přepis make_unique na std::move je víc tokenů).
+- Rozhodnuto bez zadavatele – ke kontrole: RAII se v Regionu 6 učí jen přes chytré ukazatele (vlastní třídy s destruktorem až v Regionu 7). Stín Dangling zatím používá sprite Strážce Typů (1,7×), hudbu lesa; odměna za bosse je zbroj (slot armor). Hack „Vlastněný úder“ má 8 Hack Points (přepis make_unique na std::move je víc tokenů).
 
 ## D-069 – M8: Region 7 „Citadela Tříd“ · 2026-11-30 · přijato
 - `tools/data/region7_content.py`: 14 questů pro struct/class a kopie objektů, metody, konstruktory (zakrytý člen `sila = sila`), destruktory a pořadí zániku, zapouzdření (private, const metody, měšec, který nejde do mínusu), dědičnost, virtual/override (Lancelot volá metodu předka), abstraktní třídu (napiš potomka Led), přetěžování operátoru +, pravidlo nuly (prapor s ukazatelem a dvojitým delete po kopii); hlavní quest `r7_main` (kastelánka Ilsa), boss `r7_boss`. Kodex: třídy, konstruktory, zapouzdření, dědičnost, virtual, pravidlo 0/3/5, přetěžování operátorů.
 - Mapa `citadel.txt` z generátoru (hradby s věžemi, západní brána, nádvoří, donjon s trůnním sálem, cvičiště s figurínami, zbrojnice, studna), postavy kastelánka, panoš, zbrojíř, hlasatel, učenec (znaky ů ý ť ď ň). Z propasti (východní lávka) vede cesta do citadely až po porážce Stínu Dangling. Aréna `boss_r7.tscn`.
 - Boss **Rytíř Dědičnosti**: `r7_uder` (virtuální volání přes referenci na předka – hack: kopie do předka = slicing), `r7_pancir` (síla z konstruktoru), `r7_dedictvi` (přepsaná metoda volá `Predek::rana()`); porážka odemkne fázi 8. Boss vyžaduje pojmy classes, inheritance, virtual.
-- Rozhodnuto bez Daniela – ke kontrole: název regionu 7 ve Stromu Znalostí sjednocen s PLAN.md („Citadela Tříd“ místo „Akademie Tříd“). Familiárové (DESIGN_QUESTS_SPELLS §3.6) zatím nejsou – jsou to herní systém navíc, ne obsah regionu; zařadit do pozdějšího milníku. Rytíř zatím používá sprite Strážce Typů (1,9×).
+- Rozhodnuto bez zadavatele – ke kontrole: název regionu 7 ve Stromu Znalostí sjednocen s PLAN.md („Citadela Tříd“ místo „Akademie Tříd“). Familiárové (DESIGN_QUESTS_SPELLS §3.6) zatím nejsou – jsou to herní systém navíc, ne obsah regionu; zařadit do pozdějšího milníku. Rytíř zatím používá sprite Strážce Typů (1,9×).
 
 ## D-070 – M8: Region 8 „Věž Šablon“ · 2026-11-30 · přijato
 - `tools/data/region8_content.py`: 14 questů pro šablony funkcí a tříd (obecné maximum pro čísla i řetězce, `Truhla<int>` vs `Truhla<double>`), lambdy (zachytávání hodnotou vs. referencí), `std::count_if` bez cyklu (omezení `forbidden: loops`), `std::sort` s porovnávací lambdou, `std::map` (počty run, seřazené klíče, `[]` zakládá klíč), `std::set`, `std::optional` (návrat `std::nullopt` místo 0), `std::transform` + `std::accumulate`; hlavní quest `r8_main` (arcimág Tobiáš), boss `r8_boss`. Kodex: šablony, lambdy, map/set/unordered_map, STL algoritmy, std::optional.
 - Mapa `tower.txt` z generátoru (prostranství kolem věže, kruhy runových kamenů, krystaly, sloupy, golemové), postavy arcimág, učeň, zaklínačka, kovář golemů, věštkyně (znaky à è ì ò ù). Z citadely vede východní branka k věži až po porážce Rytíře. Aréna `boss_r8.tscn`.
 - Boss **Generický Mág**: `r8_sablona` (šablona – vnuť typ `zdvoj<int>(0.5)`), `r8_lambda` (lambda s `[&nasobek]` vidí pozdější změnu), `r8_mapa` (`at()` s chybějícím klíčem → nezachycená výjimka). Boss vyžaduje pojmy templates, lambdas, stl_algorithms.
-- Rozhodnuto bez Daniela – ke kontrole: porážka Mága už neodemyká další fázi jazyka (fáze 8 je poslední, kterou cpplite zná; výjimky jsou dostupné vždy). Jádro (finále 1. dějství, výjimky, boss Undefined Behavior) se otevře přes `quest_done:r8_boss`. Mág zatím používá sprite Strážce Typů (2×).
+- Rozhodnuto bez zadavatele – ke kontrole: porážka Mága už neodemyká další fázi jazyka (fáze 8 je poslední, kterou cpplite zná; výjimky jsou dostupné vždy). Jádro (finále 1. dějství, výjimky, boss Undefined Behavior) se otevře přes `quest_done:r8_boss`. Mág zatím používá sprite Strážce Typů (2×).
 - Známá mezera interpretu (otevřené): `std::set<int> s(v.begin(), v.end())` (konstrukce kontejneru z rozsahu) zatím nejde – Kodex na to upozorňuje, questy vkládají v cyklu. Doplnit v rámci věrnosti cpplite.
 
 ## D-071 – M8: finále 1. dějství „Jádro“ · 2026-11-30 · přijato
 - `tools/data/region9_content.py`: 12 questů pro výjimky (throw/try/catch, tok programu po výjimce, vlastní kontrola vstupu, správný typ v catch, at() a std::out_of_range, odvíjení zásobníku s destruktory, vlastní výjimka z std::runtime_error, RAII při výjimce s `no_leaks`) a opakování nedefinovaného chování (neinicializované počítadlo, dělení nulou → výjimka); hlavní quest `r9_main` (Strážce Jádra), boss `r9_boss`. Kodex: výjimky (včetně rozdílu výjimka × nedefinované chování).
 - Mapa `core.txt` z generátoru (podzemní chrám ze zdí kobky, čtyři síně, sarkofágy, oltář, runy, krystaly), postavy Strážce, poutnice, ladička, kronikář, hlídka (znaky ô â ê î û). Od Věže Šablon vede jižní sestup do Jádra až po porážce Mága. Aréna `boss_r9.tscn`.
 - Boss **Undefined Behavior** (sprite brouka 2,6× – „bug“): `r9_nahoda` (neinicializovaná proměnná), `r9_vyjimka` (výjimka do catch vynuluje poškození), `r9_preteceni` (index za koncem pole). Porážka nastaví příznak `act1_done`. Boss vyžaduje pojem exceptions.
-- Rozhodnuto bez Daniela – ke kontrole: Jádro má ve hře interní číslo regionu 9 (questy `r9_*`, kvůli `available()` a kořistí); ve Stromu Znalostí zůstává sloupec „jadro“ a regiony 2. dějství mají v Kodexu klíče "9"–"15" – ve hře (scény) dostanou čísla 10+. Fáze jazyka zůstává 8.
+- Rozhodnuto bez zadavatele – ke kontrole: Jádro má ve hře interní číslo regionu 9 (questy `r9_*`, kvůli `available()` a kořistí); ve Stromu Znalostí zůstává sloupec „jadro“ a regiony 2. dějství mají v Kodexu klíče "9"–"15" – ve hře (scény) dostanou čísla 10+. Fáze jazyka zůstává 8.
 - **M8 dokončeno.** Další podle PLAN.md je M10 (2. dějství: skutečný kompilátor, Region „Brána Překladače“).
 
 ## D-072 – M10 část 1: CompilerBackend · 2026-11-30 · přijato
@@ -569,85 +569,85 @@ PLAN §3 přepsán.
   - spuštění: stdin ze souboru (program čtoucí do EOF se ho dočká; Linux `sh -c 'exec …'`, aby se při limitu ukončil přímo program; Windows dávka + `taskkill /T`), limit 3 s, výstup max. 64 KiB (čtou ho vlákna, aby se roura nezaplnila), UTF-8.
   - projekty: `user://projects/<quest>/` jako běžné složky, překládají se všechny `.cpp`; testy stdin → stdout (porovnání bez koncových mezer a prázdných řádků) + návratový kód.
 - Testy `test_m10_compiler.gd`: čisté funkce vždy; integrační (stdin, čtení do EOF, projekt ze 3 souborů, chyba překladu, nekonečný cyklus s limitem a ořezem výstupu) pro každý nalezený kompilátor, bez kompilátoru „pending“. Ověřeno lokálně s g++ 13 a clang++ 18.
-- Rozhodnuto bez Daniela – ke kontrole: doporučený balík pro Windows je WinLibs (UCRT, POSIX vlákna) přes winget – jeden příkaz bez MSYS2; MSYS2 a MSVC zůstávají podporované. Ověření na Windows obstará CI (GUT na windows-latest).
+- Rozhodnuto bez zadavatele – ke kontrole: doporučený balík pro Windows je WinLibs (UCRT, POSIX vlákna) přes winget – jeden příkaz bez MSYS2; MSYS2 a MSVC zůstávají podporované. Ověření na Windows obstará CI (GUT na windows-latest).
 
 ## D-073 – M10 část 2: chyby kompilátoru a quest „native“ · 2026-11-30 · přijato
 - `CompilerErrors` (`game/scripts/systems/compiler_errors.gd`) rozebere výstup g++ / clang++ / MSVC na hlášky {soubor, řádek, sloupec, chyba/varování, kompilátor/linker, poznámky} a přidá české i anglické vysvětlení podle `game/data/compiler/error_rules.json` (17 pravidel: chybějící středník/závorka/include, std:: bez hlavičky nebo prefixu, nedeklarované jméno, nesedící volání, převod typu, nedefinovaná reference a vícenásobná definice v linkeru, chybějící return, neinicializovaná proměnná, nepoužitá proměnná, porovnání signed/unsigned …). Hráč vidí originální hlášku i vysvětlení. Testy na skutečných výstupech g++ 13, clang 18 a MSVC a na živém překladu každým nalezeným kompilátorem.
 - Nový typ questu `native`: řešení je text se značkami souborů (`// ===== soubor: jméno =====`, bez značek = main.cpp), Quests ho přeloží `CompilerBackend` a testy {input, expect_output, expect_exit} porovnají stdout a návratový kód; chybí-li kompilátor, quest to oznámí s příkazem k instalaci. Okno questu má záložky souborů, konzoli „spustit s vlastním vstupem“ a pro skutečné C++ vypíná kontrolu herním interpretem.
 - Oprava D-072 podle CI na Windows: přepínače MSVC se v dávce nepřepisovaly správně (`/W4` → `\W4`), cl teď běží ve složce projektu (vcvars mění pracovní složku); clang++ na Windows se použije jen tehdy, když přeloží zkušební program (starší clang nezvládne hlavičky nového Visual Studia).
-- Rozhodnuto bez Daniela – ke kontrole: překlad v okně questu zatím běží synchronně (hra na 1–3 s zamrzne); přesun do vlákna s ukazatelem průběhu patří do části s UI Kovárny Překladače.
+- Rozhodnuto bez zadavatele – ke kontrole: překlad v okně questu zatím běží synchronně (hra na 1–3 s zamrzne); přesun do vlákna s ukazatelem průběhu patří do části s UI Kovárny Překladače.
 
 ## D-074 – M10 část 3: Brána Překladače · 2026-11-30 · přijato
 - `tools/data/region10_content.py`: první region 2. dějství (ve Stromu Znalostí „9“, ve hře region 10, questy `r10_*`), všechny questy typu `native`: Kovárna Překladače (hotový „Ahoj, světe!“ – ověří instalaci kompilátoru; příkazy pro apt/pacman/dnf a winget), první program s std::cout, std::cin (součet a součin, getline se jménem s mezerami, čtení do konce vstupu), oprava chyb kompilátoru, chyba linkeru v projektu ze 3 souborů (deklarace `sila(int)` × definice `sila(double)`), kouzlo z grimoáru jako funkce s vlastním main, návratový kód a std::cerr. Zkouška `r10_boss` je program (N čísel → min, max, součet; skryté testy s jednou hodnotou, zápornými a velkými čísly) – bez arény, podle DESIGN_ONBOARDING §14.3. Kodex: překlad a spuštění, chyby kompilátoru vs. linkeru, std::cin.
 - Mapa `compiler_gate.txt` (hradba s bránou, nádvoří, Kovárna Překladače, věž spojovače), postavy strážkyně brány, kovář překladače, tlumočnice, spojovač, kurýr (znaky ä ö ü ë ï). Z Jádra vede východní cesta k Bráně až po porážce Undefined Behavior. Porážka zkoušky nastaví příznak `compiler_gate_open`.
 - Opravy nalezené testy: přidání záložek souborů v okně questu přepsalo nový projekt starým kódem; dialog nenabízel otevření questu typu `native`; hlášky g++ v UTF-8 prostředí mají typografické uvozovky (CI Linux) – kompilátory se teď spouštějí s `LC_ALL=C` a MSVC s `VSLANG=1033` (anglické hlášky), parser navíc převede ‘’„“ na apostrofy. Kodex: záznam se stejným id z více regionů se generuje jen jednou (dřív se např. „classes“ a „exceptions“ zobrazily dvakrát a jejich texty si přepisovaly překladové klíče).
 - CI Windows: po testech s MSVC se v CI ukončí vctip.exe/mspdbsrv.exe (`CompilerBackend.ci_cleanup`, jen s proměnnou CI) – držely výstup kroku a GUT na Windows pak čekal ~14 minut.
-- Rozhodnuto bez Daniela – ke kontrole: zkouška Brány je program místo souboje v aréně (souboje s hackováním kouzel patří herní magii 1. dějství); test „výchozí kód nesmí projít“ má výjimku `starter_passes` pro Kovárnu. Hra zatím po instalaci kompilátoru vyžaduje restart (detekce jednou za běh).
+- Rozhodnuto bez zadavatele – ke kontrole: zkouška Brány je program místo souboje v aréně (souboje s hackováním kouzel patří herní magii 1. dějství); test „výchozí kód nesmí projít“ má výjimku `starter_passes` pro Kovárnu. Hra zatím po instalaci kompilátoru vyžaduje restart (detekce jednou za běh).
 
 ## D-075 – M10 dokončení: výběr kompilátoru, překlad ve vlákně · 2026-11-30 · přijato
 - Nastavení má řádek „Kompilátor C++“: tlačítko Hledat znovu vyhledá kompilátory (po instalaci bez restartu hry), výběr se uloží do `Settings.compiler_path` („Automaticky“ = první nalezený); bez kompilátoru ukáže příkaz k instalaci. `Quests.rescan_compilers()` / `select_compiler()`.
 - Okno questu typu `native` překládá a testuje ve vlákně (`run_tests_async`, stav „Překládám a spouštím testy…“, tlačítka se zatím zablokují) – hra nezamrzne. Odevzdání kódu, který právě prošel testy, už znovu nepřekládá (`Quests.submit_result`).
 - CI D-074 celé zelené, GUT na Windows po úklidu vctip.exe trvá zase ~11 minut. **M10 dokončeno** (akceptační kritérium: program se vstupem přeložený a ověřený testy na Linuxu i Windows – v CI s g++, clang++, MinGW a MSVC).
 
-## D-076 – M10: ruční kontrola na Danielově PC (Windows) · 2026-11-30 · přijato
-- Na Danielově PC (Windows, Godot 4.7.2, GDExtension z CI) hra našla MSYS2 g++ 15.2 (`C:\msys64\ucrt64\bin\g++.exe`) a všech 26 testů M10 prošlo včetně celého průchodu Bránou Překladače se skutečným překladem. Visual Studio ani clang tam nejsou.
+## D-076 – M10: ruční kontrola na zadavatelově PC (Windows) · 2026-11-30 · přijato
+- Na zadavatelově PC (Windows, Godot 4.7.2, GDExtension z CI) hra našla MSYS2 g++ 15.2 (`C:\msys64\ucrt64\bin\g++.exe`) a všech 26 testů M10 prošlo včetně celého průchodu Bránou Překladače se skutečným překladem. Visual Studio ani clang tam nejsou.
 - Screenshoty okna questu (nástroj `game/tools/m10_shots.gd`, v CI se nespouští – otevírá okno hry): záložky souborů, hláška linkeru s českým vysvětlením a úspěšné testy fungují. Nalezeno a opraveno: v editoru skutečného C++ se nabízely dílky 1. dějství (`print`, `výstřel`), které do C++ nepatří – u questů `native` je paleta vypnutá; u chyb jen z linkeru nadpis říká „Překlad prošel, ale linker nesestavil program“ místo „Kód se nezkompiloval“; verze kompilátoru na Windows měla na konci `\r`.
-- Poznámka pro příští kontroly: screenshoty otevírají okno hry na ploše – spouštět jen po domluvě s Danielem, ne během jeho práce.
+- Poznámka pro příští kontroly: screenshoty otevírají okno hry na ploše – spouštět jen po domluvě s zadavatelem, ne během jeho práce.
 
 ## D-077 – M11 část 1: Město Hlaviček · 2026-11-30 · přijato
 - `tools/data/region11_content.py` (ve Stromu Znalostí „10“, ve hře region 11, questy `r11_*`, všechny `native`): rozdělení funkce do .h/.cpp, include guard / `#pragma once` (struktura vložená dvakrát), definice v hlavičce → multiple definition (oprava `inline`), chybějící definice → undefined reference, dvě funkce stejného jména → `namespace sever/jih`, pomocné funkce dvou cechů → `static`/anonymní namespace, třída rozdělená do sklad.h a sklad.cpp (`Sklad::pridej`). Zkouška `r11_boss`: projekt ze 3 souborů (statistika.h s `#pragma once` a `namespace stat`, statistika.cpp, hotový main.cpp) se skrytými testy včetně prázdného vstupu (návratový kód 1). Kodex: více souborů, include guards, deklarace vs. definice a linkování.
 - Nové pravidlo questů `constraints.files` = [{file, contains_any, forbid, message}] (`Quests.file_rule_violations`): testy ověří chování, pravidla ověří, že je kód opravdu rozdělený (jinak by šlo nechat vše v main.cpp).
 - Mapa `headers_city.txt` (čtvrti jako bloky domů, hlavní třída, řeka s mostem, radnice), postavy starostka Ota, notářka, strážný, mostař, zeměměřička (znaky ç ñ ł ő ű). Z Brány Překladače vede severní cesta do města až po zkoušce Brány; příznak `city_of_headers_done`.
-- Rozhodnuto bez Daniela – ke kontrole: soubory projektu dává quest (záložky); vlastní přidávání nových souborů v editoru zatím není – přijde s CMake v Dílně Nástrojů.
+- Rozhodnuto bez zadavatele – ke kontrole: soubory projektu dává quest (záložky); vlastní přidávání nových souborů v editoru zatím není – přijde s CMake v Dílně Nástrojů.
 
 ## D-078 – M11 část 2: Sklady STL a výkonové testy · 2026-11-30 · přijato
 - Výkonové testy questů `native` (DESIGN_ONBOARDING §14.3, PLAN M11): test `{perf: true, generator: "<C++>", factor: 5}`. Generátor (C++ s pevným semínkem) vyrobí velký vstup, referenční řešení questu přeložené **stejným kompilátorem na stejném počítači** dá očekávaný výstup a čas (lepší ze dvou běhů); limit = 5 × čas reference + 0,5 s. Test tak nezávisí na rychlosti počítače. Generátor i reference se překládají jen jednou (`CompilerBackend.cached_build`, mezipaměť podle obsahu).
 - `tools/data/region12_content.py` (ve Stromu Znalostí „11“, ve hře region 12): různé kódy (unordered_set), nejčastější slovo (map), fronta (vector.erase(begin) → deque), součty úseků (prefixové součty), „kolik stojí nejvýš x“ (sort + upper_bound); zkouška: ceník se 100 000 položkami a dotazy (unordered_map + partial_sort). Kodex: složitost (Big-O), výběr kontejneru. Pomalé, ale správné řešení projde malé testy a neprojde výkonový – test to ověřuje.
 - Mapa `warehouses.txt` (řady skladišť kolem dvora výdejny), postavy správkyně Mira, písař, výdejčí, účetní (znaky ğ ş ţ ŕ). Z Města Hlaviček vede východní cesta do Skladů po zkoušce města; příznak `stl_warehouses_done`.
-- Rozhodnuto bez Daniela – ke kontrole: faktor 5× a rezerva 0,5 s (stejný počítač, -O0) – dost volné pro šum, dost přísné, aby O(n²) na 10^5–2·10^5 prvků neprošlo.
+- Rozhodnuto bez zadavatele – ke kontrole: faktor 5× a rezerva 0,5 s (stejný počítač, -O0) – dost volné pro šum, dost přísné, aby O(n²) na 10^5–2·10^5 prvků neprošlo.
 
 ## D-079 – M11 část 3: Kovárna Paměti, sanitizer a oprava výkonového questu · 2026-11-30 · přijato
 - Questy `native` mohou mít `constraints.sanitize: true`: s g++ na Linuxu/macOS (ověřeno zkušebním překladem, výsledek v mezipaměti) se program přeloží s `-fsanitize=address,undefined`, LeakSanitizer je zapnutý a nález vrací kód 86 → test neprojde s českým vysvětlením (únik, use-after-free, double free, přetečení). Bez sanitizeru (Windows/MSVC, MinGW) se quest hodnotí jen testy výstupu a hráč dostane informační poznámku, že kontrola paměti neproběhla.
 - `tools/data/region13_content.py` (ve Stromu Znalostí „12“, ve hře region 13): RAII, unique_ptr, shared_ptr/weak_ptr, pravidlo 0/3/5, move sémantika; zkouška: správa zdrojů bez úniku. Mapa `memory_forge.txt`, postavy ŧ ŋ đ ħ, cesta ze Skladů STL po jejich zkoušce.
 - Oprava D-078 (CI selhalo na Linuxu i Windows): fronta v r12_q03 držela `int` a `vector::erase(begin())` je jen memmove, takže pomalé řešení prošlo výkonovým testem. Nově fronta jmen (`std::string`), 100 000 příchodů a 100 000 výdejů – pomalé řešení trvá desítky sekund, `deque` setiny.
-- Rozhodnuto bez Daniela – ke kontrole: sanitizer jen jako doplněk (na Windows se nevyžaduje), aby šlo hru dohrát na obou OS; akceptační „program bez úniků“ na Windows ověřují testy výstupu a omezení kódu.
+- Rozhodnuto bez zadavatele – ke kontrole: sanitizer jen jako doplněk (na Windows se nevyžaduje), aby šlo hru dohrát na obou OS; akceptační „program bez úniků“ na Windows ověřují testy výstupu a omezení kódu.
 
 ## D-080 – M12 část 1: Soud Výjimek · 2026-11-30 · přijato
 - `tools/data/region14_content.py` (ve Stromu Znalostí „13“, ve hře region 14), questy typu `native`: nezachycená výjimka z `std::stoi` ukončí program (zachyť `invalid_argument` i `out_of_range`), vlastní výjimka z `std::runtime_error`, `std::optional` místo výjimky (včetně pasti `stoi("4x") == 4` → kontrola počtu přečtených znaků), RAII při výjimce (počítadlo otevřených spisů), `noexcept` u přesunu (bez něj `std::vector` při růstu kopíruje – počítadlo kopií). Zkouška: soudní kniha, která nespadne na žádný vstup (překlepy, chybějící slova, obří i záporná čísla, prázdné řádky).
 - Kodex `error_handling` (výjimky vs. optional, `std::expected` z C++23 jen zmínka, noexcept). Boss vyžaduje pojem `error_handling` (4 questy).
 - Mapa `court.txt` (soudní budova na kopci, nádvoří se sloupy a lavicemi), postavy soudkyně Lex, zapisovatel, advokát, soudní sluha (znaky ĉ ĝ ĥ ĵ). Z Kovárny Paměti vede cesta po její zkoušce; příznak `court_done`.
-- Rozhodnuto bez Daniela – ke kontrole: `std::expected` jen v Kodexu (GCC 12+/MSVC 2022 ho mají, ale starší MinGW ne – hra nesmí vyžadovat C++23); výstupy questů nezávisí na strategii růstu vectoru (vypisuje se jen počet kopií, který je s noexcept vždy 0).
+- Rozhodnuto bez zadavatele – ke kontrole: `std::expected` jen v Kodexu (GCC 12+/MSVC 2022 ho mají, ale starší MinGW ne – hra nesmí vyžadovat C++23); výstupy questů nezávisí na strategii růstu vectoru (vypisuje se jen počet kopií, který je s noexcept vždy 0).
 
 ## D-081 – M12 část 2: Dílna Nástrojů (debugger, varování, CMake, unit testy) · 2026-11-30 · přijato
 - `tools/data/region15_content.py` (ve Stromu Znalostí „14“, ve hře region 15): tajný kód zámku zjištěný v debuggeru (hodnota se nikde nevypisuje; pravidlo `matches` vyžaduje číselnou konstantu), pád na `std::out_of_range` (catch throw + bt), přetečení int (watch), překlad s `-Werror`/`/WX`, oprava CMakeLists.txt (chybějící .cpp, C++20), oprava kódu podle selhaných testů doctestu, psaní testů ověřené mutanty. Zkouška: rozbitý stroj na statistiku (oprava kódu, CMake se dvěma programy, testy mediánu, které odhalí medián bez řazení; vše s -Werror).
 - Nové možnosti questů `native`: `constraints.werror`; pravidlo souboru `matches` (regex); `bundled` (soubory z `data/compiler/`, které hráč v editoru nevidí – doctest.h); test `sources` (které .cpp se překládají – projekt se dvěma programy); test `expect_contains`; test `mutant` ({soubor: chybná verze} – hráčovy testy musí selhat). Testy se překládají po skupinách podle `sources`/`mutant`.
 - doctest 2.4.11 (MIT, jeden hlavičkový soubor) přibalen v `game/data/compiler/doctest.h`, uvedeno v CREDITS.md.
-- Rozhodnuto bez Daniela – ke kontrole: hra neověřuje, že hráč opravdu použil debugger (nejde to); úloha je postavená tak, že hodnotu zjistí debuggerem nebo dočasným výpisem. CMake se nespouští – CMakeLists.txt se kontroluje pravidly a hra překládá sama (CMake nemusí být nainstalovaný a na Windows by volil jiný kompilátor). Při exportu hry (M9) přidat do filtru exportu `data/compiler/doctest.h` (není to Godot resource).
+- Rozhodnuto bez zadavatele – ke kontrole: hra neověřuje, že hráč opravdu použil debugger (nejde to); úloha je postavená tak, že hodnotu zjistí debuggerem nebo dočasným výpisem. CMake se nespouští – CMakeLists.txt se kontroluje pravidly a hra překládá sama (CMake nemusí být nainstalovaný a na Windows by volil jiný kompilátor). Při exportu hry (M9) přidat do filtru exportu `data/compiler/doctest.h` (není to Godot resource).
 
 ## D-082 – M12 část 3: Akademie Moderního C++ · 2026-11-30 · přijato
 - `tools/data/region16_content.py` (ve Stromu Znalostí „15“, ve hře region 16): constexpr a static_assert (starý kód se nepřeloží), structured bindings při průchodu mapou, `std::string_view` + `starts_with`, `std::span<const int>` + `std::ranges::max` místo dvou přetížení, `views::filter | views::transform` + `ranges::sort`, pokladna s `constexpr`, `ranges::count_if`, `ranges::max_element` s projekcí a rozbalením. Zkouška: refaktor kódu ve stylu C (char pole, new[]/delete[], #define, qsort, strcpy/strcmp, scanf/printf) na moderní C++ se stejným chováním.
 - Úlohy „Uprav“ a zkouška: starý kód projde testy, pravidla souborů (`forbid`, `matches`) vyžadují moderní zápis – hráč vidí, že refaktor nemění chování. Boss vyžaduje pojem `ranges` (3 questy).
 - Mapa `academy.txt` (alej, hlavní budova, věže kateder), postavy děkanka Moderna, docent, studentka, zkoušející (znaky ǎ ǐ ǒ ǔ); cesta z Dílny Nástrojů po její zkoušce; příznak `academy_done`.
-- Rozhodnuto bez Daniela – ke kontrole: ranges vyžadují GCC 10+/Clang 16+/MSVC 2019 16.10+ – stejné minimum jako `-std=c++20`, které hra už používá; `std::print`/`std::expected` (C++23) se ve hře nepoužívají.
+- Rozhodnuto bez zadavatele – ke kontrole: ranges vyžadují GCC 10+/Clang 16+/MSVC 2019 16.10+ – stejné minimum jako `-std=c++20`, které hra už používá; `std::print`/`std::expected` (C++23) se ve hře nepoužívají.
 
 ## D-083 – M12 část 4: Finále 2 „Mistrovské dílo“ · 2026-11-30 · přijato
 - `tools/data/region17_content.py` (ve Stromu Znalostí „finale2“, ve hře region 17, Síň Mistrů): dílo ve třech krocích, aby šel pojem `masterwork` zvládnout (3 questy): 1) předměty – abstraktní třída Predmet (čistě virtuální metody, virtuální destruktor), Zbran a Lektvar; main drží `vector<unique_ptr<Predmet>>`; 2) testy hotového inventáře ověřené dvěma mutanty; 3) celé dílo z kostry – správce inventáře podle zadání v main.cpp (příkazy, chybové stavy), Inventar s `vector<unique_ptr<Predmet>>`, unit testy (≥ 5 CHECK), CMakeLists.txt se dvěma programy, C++20, bez new/delete.
 - Kontrola kvality díla: testy chování (vlastní sada, i skryté), doctest, `-Werror` (MSVC `/WX`), sanitizer, kde je, a pravidla souborů. Boss vyžaduje zvládnuté `unit_tests`, `smart_pointers`, `virtual`. Odměna: příznaky `masterwork_done`, `act2_done`.
 - Titul „Arcimág C++“ už počítá `Knowledge.archmage()` (celý strom zvládnutý); pojmy, které questy nepokrývají třikrát, se dozvládají přes nástěnku výzev.
-- Rozhodnuto bez Daniela – ke kontrole: zadání díla je jedno pevné (správce inventáře), ne volba ze tří (DESIGN uvádí příklady) – jde automaticky a spravedlivě ověřit. Režim Mistra (generované výzvy se žebříčkem) jako další samostatná část.
+- Rozhodnuto bez zadavatele – ke kontrole: zadání díla je jedno pevné (správce inventáře), ne volba ze tří (DESIGN uvádí příklady) – jde automaticky a spravedlivě ověřit. Režim Mistra (generované výzvy se žebříčkem) jako další samostatná část.
 
 ## D-084 – M12 část 5: Režim Mistra · 2026-11-30 · přijato
 - `MasterMode` (`game/scripts/systems/master_mode.gd`) a okno Tabule Mistrů (`MasterModeUI`) v Síni Mistrů (znak mapy `¶`, interakce `master`), odemčené příznakem `masterwork_done`. 8 algoritmických výzev v `game/data/master/challenges.json` (generuje `tools/data/master_content.py`, CI kontroluje shodu): prvočísla v intervalu (síto), nejdelší rostoucí úsek, závorky (zásobník), dvojice se součtem (hash), ostrovy (DFS), nejkratší cesta bludištěm (BFS), batoh (DP), nejdelší rostoucí podposloupnost (O(n log n)).
 - Kolo výzvy: generátor (C++, semínko na stdin) a referenční řešení se přeloží hráčovým kompilátorem (`cached_build`), 4 skryté testy z různých semínek, očekávané výstupy spočítá reference na stejném počítači – každé kolo je jiné a nezávisí na rychlosti počítače. Pomalé řešení neprojde limitem 3 s.
 - Body: 100 × obtížnost + až 100 za rychlost (klesá do 30 minut) − 10 za každý neúspěšný běh testů, nejméně polovina základu. Místní žebříček (5 nejlepších na výzvu) v `user://master_mode.json`; testy používají vlastní soubor, aby hráčův žebříček nesmazaly.
-- Rozhodnuto bez Daniela – ke kontrole: žebříček jen lokálně (DESIGN §14.5), bez jména hráče; výzvy jsou pevné šablony s generovanými vstupy, ne generované zadání.
+- Rozhodnuto bez zadavatele – ke kontrole: žebříček jen lokálně (DESIGN §14.5), bez jména hráče; výzvy jsou pevné šablony s generovanými vstupy, ne generované zadání.
 - M12 tím splňuje §14.4 obsahem (CMake a více souborů, STL, třídy, RAII a move, výjimky/optional, chyby kompilátoru a debugger, unit testy, UB). Zjištěno: titul „Arcimág C++“ (celý strom zvládnutý) je zatím prakticky nedosažitelný – 27 pojmů má méně než 3 questy a nástěnka má jen 6 šablon výzev. Další krok: doplnit šablony výzev nástěnky tak, aby každý pojem šel zvládnout.
 
 ## D-085 – Titul „Arcimág C++“ dosažitelný: výzvy nástěnky pro všechny pojmy · 2026-11-30 · přijato
 - Nástěnka měla 6 šablon výzev a 27 pojmů mělo méně než 3 questy – celý Strom Znalostí (a tím titul) nešel zvládnout. Přidáno 19 šablon (funkce, středníky, char, auto, static_cast, bloky a rozsah, Element, UB – neinicializovaná proměnná, enum class, do-while, výchozí parametry, přetěžování, namespace, iterátory, 2D pole, nullptr, zapouzdření, pravidlo 0/3/5 – hluboká kopie, přetěžování operátorů); výzvy se opakují a každá splněná se počítá.
 - Pojmy 2. dějství doplněny přímo u questů, které je opravdu procvičují: `main_cout` (r10_q02), `compiler_errors` (r11_q04 – oprava chyby linkeru), `warnings` (r17_q01 – překlad s -Werror).
 - Nový GUT test `test_knowledge_coverage.gd`: každý pojem má ≥ 3 questy nebo šablonu výzvy; každá šablona má funkční řešení a kostra neprojde.
-- Rozhodnuto bez Daniela – ke kontrole: výzvy na nástěnce jsou jen pro interpret (1. dějství); pojmy 2. dějství se zvládají questy.
+- Rozhodnuto bez zadavatele – ke kontrole: výzvy na nástěnce jsou jen pro interpret (1. dějství); pojmy 2. dějství se zvládají questy.
 - Oprava CI D-084: `master_content.py` padal ve „Windows setup check“ na výpisu „→“ do konzole cp1252 – výstup přepnut na UTF-8 jako u `build_maps.py`.
 
 ## D-086 – M9 část 1: velikost a rychlost textu dialogů · 2026-11-30 · přijato
@@ -807,45 +807,45 @@ PLAN §3 přepsán.
 - Smrt pozastaví hru a nabídne obnovu aktuální oblasti od příchozího bodu s plným HP a manou. Obnoví se stav souboje, dosavadní postup postavy zůstane. Brány a přeskočení prologu ukládají po příchodu. Ruční pozice jsou oddělené od autosavu.
 
 ## D-119 – Strážce Typů: omráčení jen odrazem, návod k souboji · 2026-12-01 · přijato
-- Na přání Daniela: rozbité kouzlo Strážce (poškození 0, běhová chyba, minutí) se jen zruší – hráče nezraní, ale Typový štít drží. Omráčí ho jen odraz: kouzla Strážce mají druhý parametr `Target& strazce` a editovatelný řádek `s.target = t;`. Odražené kouzlo se vrátí, ubere Strážci svou sílu mimo štít a omráčí ho na 3,5 s. Ostatní bossové se chovají jako dřív (omráčení po rozbitém kouzle).
+- Na přání zadavatele: rozbité kouzlo Strážce (poškození 0, běhová chyba, minutí) se jen zruší – hráče nezraní, ale Typový štít drží. Omráčí ho jen odraz: kouzla Strážce mají druhý parametr `Target& strazce` a editovatelný řádek `s.target = t;`. Odražené kouzlo se vrátí, ubere Strážci svou sílu mimo štít a omráčí ho na 3,5 s. Ostatní bossové se chovají jako dřív (omráčení po rozbitém kouzle).
 - Dvojitý náboj: přetížený náboj (víc než 40) se neodrazí – odraz chce dvě úpravy (cíl + jeden dělitel). Zneškodnění obou dělitelů ho jen zruší.
 - Nové: `BossSpellDef.meta.reflectable` (druhý argument = id sesílatele), výsledek hacku `reflected`, `Boss.on_spell_reflected`, `Balance.boss.type_guardian.stun_only_on_reflect`, `Boss.hold` (boss nesesílá). Simulace vyvážení počítá odhad poškození odrazem 25.
 - Návod „Jak porazit Strážce Typů“ se ukáže při prvním příchodu do arény (příznak `guardian_guide_seen`), Strážce do zavření čeká. Stejný text je v Příručce, dialogu starosty, zadání zkoušky a nápovědách hacku.
-- Rozhodnuto bez Daniela – ke kontrole: odraz dává plné poškození kouzla (Tlak 33, Obr 25, Přesná rána 18, náboj 40); omráčení 3,5 s jako dřív.
+- Rozhodnuto bez zadavatele – ke kontrole: odraz dává plné poškození kouzla (Tlak 33, Obr 25, Přesná rána 18, náboj 40); omráčení 3,5 s jako dřív.
 
 ## D-120 – Vlastní hudba jen lokálně · 2026-12-01 · přijato
-- Daniel připravil hudbu (smyčky pro oblasti a bossovskou skladbu). `Audio.music_stream()` nejdřív hledá `res://assets/music_local/<stopa>.ogg|.mp3|.wav` (village, forest, mountains, council, workshop, boss), jinak hraje vestavěnou hudbu z `assets/audio`.
-- Složka `game/assets/music_local/` je v `.gitignore` – soubory, které nemají být v repu, hrají jen na Danielově PC.
+- Zadavatel připravil hudbu (smyčky pro oblasti a bossovskou skladbu). `Audio.music_stream()` nejdřív hledá `res://assets/music_local/<stopa>.ogg|.mp3|.wav` (village, forest, mountains, council, workshop, boss), jinak hraje vestavěnou hudbu z `assets/audio`.
+- Složka `game/assets/music_local/` je v `.gitignore` – soubory, které nemají být v repu, hrají jen na zadavatelově PC.
 
 ## D-121 – Velké oblasti (open world) · 2026-12-01 · přijato
-- Na přání Daniela („aspoň 10× větší, jako open world“): 15 velkých oblastí (Vesnice až Akademie) má teď plochu ≈ 10× větší – 128 × 96 políček (Vesnice 141 × 102), napříč asi 32 s chůze. Prolog, arény bossů, Jádro a Síň Mistrů (interiéry) zůstaly.
+- Na přání zadavatele („aspoň 10× větší, jako open world“): 15 velkých oblastí (Vesnice až Akademie) má teď plochu ≈ 10× větší – 128 × 96 políček (Vesnice 141 × 102), napříč asi 32 s chůze. Prolog, arény bossů, Jádro a Síň Mistrů (interiéry) zůstaly.
 - Ručně navržené jádro oblasti zůstává vlevo nahoře na stejných souřadnicích – portály, postavy, úkoly, uložené pozice i testy platí dál. Kolem něj `tools/maps/build_maps.py` (`expand_all`) vygeneruje divočinu podle biomu (louka, les, bažina, hory, skály): souvislé lesy a louky ze šumu, jezera, okrajový val a body zájmu – tábory (bedna, stráž), ruiny (železná bedna, kostlivci), svatyně (krystaly, zlatá bedna, strážce), jezero s mostkem, mýtina se studnou, statky. Z pravého a dolního okraje jádra vedou průchody a cesty ke všem bodům zájmu; vše důležité je dosažitelné ze startu (kontrola v generátoru i v testu `test_open_world.gd`). Ve Vesnici jsou v divočině jen slizové a brouci.
 - Výkon: stromy, keře a kameny se kreslí dávkově (MultiMesh po blocích 24 × 24) místo tisíců samostatných uzlů; kolize vody jsou v mapě podle buňky (most ji odstraní bez procházení všech kolizí). Načtení oblasti v testu 0,25–0,6 s, ve světě ~300–450 uzlů.
 - Oprava: Citadela Tříd a Město Hlaviček měly výplň „g“ = skřet – místo trávy se v nich objevilo 243, resp. 731 skřetů. Výplň je teď tráva.
-- Rozhodnuto bez Daniela – ke kontrole: velikost 3,2× v každém směru (plocha ≈ 10×), nepřátelé ~1 smečka na 520 políček divočiny; jádro zůstává v rohu (žádná změna souřadnic). Další krok podle hraní: víc ručně navrženého obsahu v divočině (vedlejší úkoly, tábory s bossy, výzvy).
+- Rozhodnuto bez zadavatele – ke kontrole: velikost 3,2× v každém směru (plocha ≈ 10×), nepřátelé ~1 smečka na 520 políček divočiny; jádro zůstává v rohu (žádná změna souřadnic). Další krok podle hraní: víc ručně navrženého obsahu v divočině (vedlejší úkoly, tábory s bossy, výzvy).
 
 
 ## D-122 – Elementy, svitky, Strom dovedností, reakce, jmenovky NPC · 2026-12-01 · přijato
-- Na přání Daniela: 9 elementů (`enum class Element { Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow }` v cpplite i exportu grimoáru). Hráč začíná s Ohněm a Ledem, Arkánu umí vždy. Kouzlo s neznámým elementem se nesešle (`element_locked`, hláška s radou), v doplňování kódu je zámek 🔒.
+- Na přání zadavatele: 9 elementů (`enum class Element { Arcane, Fire, Ice, Lightning, Earth, Poison, Wind, Light, Shadow }` v cpplite i exportu grimoáru). Hráč začíná s Ohněm a Ledem, Arkánu umí vždy. Kouzlo s neznámým elementem se nesešle (`element_locked`, hláška s radou), v doplňování kódu je zámek 🔒.
 - Odemykání: Svitek elementu (bedna 30 %, nestvůra 2 %, boss vždy; dá další element v pořadí Elementální brány) nebo uzel Elementální brány (Blesk úr. 3, Země 4, Jed 6, Vítr 7, Světlo 9, Stín 10). Svitek vědění = +1 bod dovedností. Bojový úkol, který element učí (r1_q07 Blesk), ho dá hráči při převzetí.
 - Strom dovedností (klávesa N, `SkillTreeUI`, data `tools/data/skills_content.py` → `data/skills/skill_tree.json`, autoload `Skills`): 2 body za úroveň (oddělené od bodů statistik), 11 větví, 43 uzlů – mj. Hořící zem, Výbuch, Peklo, Zmrazení, Roztříštění, Ledová nova, Přetížení, Bouře, Otřes, Rozsedlina, Kamenná kůže, Jedový mrak, Tornádo, Svatozář, Pijavice many, Kritický zásah, Mixování elementů, Velká syntéza.
 - Mixování: s uzlem Mixování elementů zásah elementem označí cíl na 4 s; zásah jiným elementem spustí jednu ze 16 reakcí (Pára, Plazma, Magma, Supravodič, Vánice, Bouře, Zatmění, Černý oheň…) – násobič poškození a výbuch / hořící či jedová oblast / omráčení / šíření / řetěz.
 - Vzhled: střely mají barvu elementu (stopa, světlo), zásah hráčova kouzla dělá záblesk, rázovou vlnu a jiskry, blesk kreslí klikatý výboj, oblasti (oheň, jed, bažina) mají disk, stoupající částice a světlo, nad nepřítelem plovoucí texty (reakce, krit, zmrazení).
 - Jmenovky nad NPC (Pekař, Kovář, Učitel magie…) podle jmen z dialogů.
-- Rozhodnuto bez Daniela – ke kontrole: startovní elementy Oheň + Led; čísla (šance svitků, násobiče reakcí 1,4–2,2×, úrovně uzlů); staré uložené hry dostanou elementy, jejichž uzel brány má úroveň ≤ jejich úrovni; učitel v Regionu 1 dá Blesk kvůli úkolu r1_q07. Vzhled kouzel ověřen jen testy (headless), ne očima.
+- Rozhodnuto bez zadavatele – ke kontrole: startovní elementy Oheň + Led; čísla (šance svitků, násobiče reakcí 1,4–2,2×, úrovně uzlů); staré uložené hry dostanou elementy, jejichž uzel brány má úroveň ≤ jejich úrovni; učitel v Regionu 1 dá Blesk kvůli úkolu r1_q07. Vzhled kouzel ověřen jen testy (headless), ne očima.
 
 ## D-123 – Hudba oblastí v repu · 2026-12-01 · přijato
-- Na přání Daniela jsou smyčky pro oblasti v `game/assets/music/` (village, forest, mountains, council, workshop) a hrají i z čistého klonu a z vydané hry. Uvedeno v CREDITS.md.
+- Na přání zadavatele jsou smyčky pro oblasti v `game/assets/music/` (village, forest, mountains, council, workshop) a hrají i z čistého klonu a z vydané hry. Uvedeno v CREDITS.md.
 - Pořadí v `Audio.music_stream()`: `assets/music_local/` (jen PC) → `assets/music/` (repo) → vestavěná `music_<stopa>.wav`.
 - Bossovská skladba zůstává jen lokálně. `assets/music_local/*` je navíc vyloučené z exportu, aby se do vydání nedostala.
 
 ## D-124 – Epičtí bossové, nová monstra, útoky a nabíjený útok · 2026-12-01 · přijato
-- Na přání Daniela (reference: kamenný golem, obrněný válečník, přízrak – jen jako styl, žádné kopie): nový renderer `tools/art/sculpt.py`. Postava = části (mnohoúhelníky, končetiny, elipsy) s materiálovou rampou z palety; renderer odhadne objem, nasvítí zleva shora, dělí kámen na desky (fazety se spárami), kreslí vnitřní obrysy, svítící prvky rozsvítí okolí. Jen barvy palety (kontrola v build_all).
+- Na přání zadavatele (reference: kamenný golem, obrněný válečník, přízrak – jen jako styl, žádné kopie): nový renderer `tools/art/sculpt.py`. Postava = části (mnohoúhelníky, končetiny, elipsy) s materiálovou rampou z palety; renderer odhadne objem, nasvítí zleva shora, dělí kámen na desky (fazety se spárami), kreslí vnitřní obrysy, svítící prvky rozsvítí okolí. Jen barvy palety (kontrola v build_all).
 - 9 bossů znovu (`tools/art/bosses.py`, 128 × 128 místo 96 / 64 / 48): Strážce Typů (kamenný kolos, runové jádro, žíly), Dvouhlavý Vlk, Lavinový Golem (led, krystaly, rampouchy), Archivář (kápě, svitek, létající knihy), Hydra (tři zahnuté krky), Stín Dangling (přízrak s chapadly a řetězy), Rytíř Dědičnosti (rohatá helmice, štít s erbem dědičnosti, runový meč), Generický Mág (hůl s krystalem, obíhající runy), Undefined Behavior (brouk-monstrum s glitchem). Animace: idle 4, move 4, attack 6 (nápřah → úder s obloukem a aurou), hit 2, death 8 (rozpad s jiskrami), nová **charge** 4 (aura, energie se stahuje).
 - Monstra znovu (`tools/art/monsters.py`): sliz, modrý sliz, bug, vlk, golem – 5snímkový útok a 6snímková smrt. Humanoidní nepřátelé (kostlivec, skřet, bandita) mají sprity postav beze změny.
 - Útok monster v kódu: nápřah (0,26–0,62 s podle druhu, nepřítel zčervená, na zemi varovný pruh), pak výpad, sek (svítící srpek) a zvuk švihu. Poškození jen když je hráč pořád v dosahu ×1,5 – útoku se dá uhnout; zásah během nápřahu ho přeruší.
 - Nabíjený útok bosse: animace charge, stoupající hučení, varovný pruh ke hráči, částice se stahují do bosse, světlo sílí, boss se třese a kamera se chvěje čím dál víc; výstřel = úder, zvuk exploze, rázová vlna, záblesk a otřes kamery. Nové zvuky `sfx_swing`, `sfx_charge`, `sfx_boom`, otřes kamery `FollowCamera.shake`.
-- Rozhodnuto bez Daniela – ke kontrole: měřítka bossů v arénách (1,0–1,3) a kamera v aréně posunutá o 0,6 m výš, aby byl velký boss celý v záběru; nabíjený útok zatím má jen Strážce (Dvojitý náboj) – ostatním bossům jsem nové nabíjené útoky nepřidával, protože by se změnila jejich hackovací mechanika. Vzhled ověřen snímky přes xvfb (`game/tools/d124_shots.gd`), ne hraním.
+- Rozhodnuto bez zadavatele – ke kontrole: měřítka bossů v arénách (1,0–1,3) a kamera v aréně posunutá o 0,6 m výš, aby byl velký boss celý v záběru; nabíjený útok zatím má jen Strážce (Dvojitý náboj) – ostatním bossům jsem nové nabíjené útoky nepřidával, protože by se změnila jejich hackovací mechanika. Vzhled ověřen snímky přes xvfb (`game/tools/d124_shots.gd`), ne hraním.
 
 ## D-125 – Playtest výuky, výkon velkých map a boss hudba · 2026-12-02 · přijato
 
@@ -968,7 +968,7 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 ## D-152 – Noc: světluška a prozrazující světlo · přijato
 - V nočních oblastech (Bažina, Propast) tma skrývá – nestvůry tě zahlédnou na 70 % běžné vzdálenosti. Svítící kouzlo (Oheň, Blesk, Světlo) tě na 3 s prozradí (dohled ×1,8); při prvním výskytu hra vysvětlí proč.
 - Světluška putuje od nory k hnízdu na druhém konci oblasti a nechává stopy, které se rozsvítí, když jimi proletí, a hasnou zhruba za 20 s. Stopy jsou vidět jen do ~12 m, takže je opravdu musíš sledovat. Hnízdo dá jednou Svitek vědění a 20 zl.
-- Rozhodnuto bez Daniela – ke kontrole: koeficienty tmy (0,7) a světla (1,8), délka stopy (celá oblast).
+- Rozhodnuto bez zadavatele – ke kontrole: koeficienty tmy (0,7) a světla (1,8), délka stopy (celá oblast).
 
 ## D-153 – Ruiny: zamrzlý přepad zvedne ochoz se starým návodem · přijato
 - V ruinách Bažiny po zamrazení přepadu (runa Ledem, D-134) voda odteče jinudy a ze zatopené jámy vystoupá kamenný ochoz. Na pultíku leží starý návod lovců Hydry: radí rozbíjet kouzla hlav a v souboji s Hydrou dává omráčené Hydře +25 % poškození (+15 XP při prvním čtení).
@@ -988,7 +988,7 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 - „Těžší prut“ (if) nahradil úkol „Dva stejné pruty“ (průměr, závorky) a „Zámek studny“ chce jen porovnání `hloubka >= 3` (&& se učí v Lese, r2_q04). Podmínky tak poprvé přicházejí až v Lese Podmínek.
 - Nový opakovací úkol r1_q09 „Večer na trhu“ u strážného (proměnná + výraz + zbytek) před bossem; je v požadavcích hlavního úkolu.
 - Úkoly psaní a opravy v 1. regionu mají `guided_template` – hráč píše jen do zlatých okének jako v prologu, zbytek funkce je zamčený. Jen ve fázi 1 a jen pro čerstvě otevřený úkol.
-- Rozhodnuto bez Daniela – ke kontrole: náhrada if/&& úkolů v 1. regionu a nový úkol u strážného.
+- Rozhodnuto bez zadavatele – ke kontrole: náhrada if/&& úkolů v 1. regionu a nový úkol u strážného.
 
 ## D-158 – Scénka výsledku ve světě · přijato
 - Úkoly 1. a 2. regionu mají `showcase`: výsledky testů ukážou větu, co kód udělal (obchodník napíše cenu, bochníky, vozy, strážný u brány…), i při chybě (s vtipným důsledkem). Po odevzdání vyskočí scénka nad zadavatelem ve světě se zvukem a jiskrami.
@@ -1009,16 +1009,16 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 - Každé funkční uložené kouzlo se zapíše pod svým jménem do deníku (záložka Moje kouzla) a jde vrátit do libovolného slotu. Ukládá se v savu (`spellbook`).
 
 ## D-164 – Skok na mezerníku · přijato
-- Na přání Daniela: mezerník = skok (akce `jump`, jde přemapovat). Výška ≈ 1,3 m, ve vzduchu ≈ 0,7 s, skočit jde jen ze země; při odrazu a dopadu se postavička zmáčkne, při dopadu zvíří prach.
+- Na přání zadavatele: mezerník = skok (akce `jump`, jde přemapovat). Výška ≈ 1,3 m, ve vzduchu ≈ 0,7 s, skočit jde jen ze země; při odrazu a dopadu se postavička zmáčkne, při dopadu zvíří prach.
 - Kouzla bosse letí nízko nad zemí (0,6 m); když je hráč ve vzduchu výš než 0,45 m, proletí pod ním („Přeskočeno!“, výsledek `jumped`) – platí i pro nabitý útok. Výpad nestvůry ve chvíli úderu skákajícího hráče mine. Zdi a voda mají kolize vysoké 2 m, takže je skokem nejde obejít.
-- Rozhodnuto bez Daniela – ke kontrole: výška a délka skoku, to, že skok přeskočí i nabitý útok.
+- Rozhodnuto bez zadavatele – ke kontrole: výška a délka skoku, to, že skok přeskočí i nabitý útok.
 
 ## D-165 – Mixování elementů funguje od začátku · přijato
-- Hlášení Daniela: mixování nefunguje. Příčiny: (1) reakce vyžadovaly uzel „Mixování elementů“ (úroveň 3, 2 body), o kterém hráč nevěděl; (2) příklad v příručce používal `wait(0.3)`, které je ve fázi 1 za svitkem („Svitek ještě nemáš“).
+- Hlášení zadavatele: mixování nefunguje. Příčiny: (1) reakce vyžadovaly uzel „Mixování elementů“ (úroveň 3, 2 body), o kterém hráč nevěděl; (2) příklad v příručce používal `wait(0.3)`, které je ve fázi 1 za svitkem („Svitek ještě nemáš“).
 - Oprava: reakce fungují od začátku (hráč začíná s Ohněm a Ledem). Uzel v Alchymii se jmenuje „Zesílené mixování“ a reakce zesílí o 20 %. Příklad v příručce = dvě střely v jednom kouzle bez `wait` (nebo dvě kouzla ve slotech rychle po sobě). Při první reakci hra vysvětlí, co se stalo.
 - Test: kouzlo se dvěma střelami (Led, Oheň) ve fázi 1 opravdu spustí reakci.
 
-## D-166 – Přečíslování rozhodnutí Claude po souběžné práci · přijato · rozhodnuto bez Daniela – ke kontrole
+## D-166 – Přečíslování rozhodnutí Claude po souběžné práci · přijato · rozhodnuto bez zadavatele – ke kontrole
 - ChatGPT a Claude pracovali souběžně a oba použili čísla D-143 až D-148. Čísla ChatGPT zůstávají, rozhodnutí Claude jsou posunutá o 6: dřívější D-143–D-159 jsou teď D-149–D-165 (v dokumentaci i komentářích kódu, skripty snímků `game/tools/d149_shots.gd` a `d155_shots.gd`).
 - Názvy už pushnutých commitů (a4da35a, 57e095a, ecc2598, 6a45488) uvádějí stará čísla; historie se kvůli tomu nepřepisuje.
 - Nové rozhodnutí si před přidáním ověří poslední číslo v `main`.
@@ -1028,7 +1028,7 @@ Editor, grimoár a dialogy mají stejnou sadu voleb a samostatná nastavení. Ov
 - Pauza zvýrazní otevřenou sekci (Nastavení / Ovládání). Nastavení na širokém displeji začíná nahoře, takže tlačítko Pokračovat zůstane vidět.
 - Tlačítka kláves jsou širší (250 px), aby se vešel celý název, například „Mezerník“.
 
-## D-168 – Postup učení, úplná příručka a volba obtížnosti · přijato · rozhodnuto bez Daniela – ke kontrole
+## D-168 – Postup učení, úplná příručka a volba obtížnosti · přijato · rozhodnuto bez zadavatele – ke kontrole
 - Strom Znalostí má záložku „Postup a co umím“ (`LearningProgress`). Ukazuje fáze jazyka 1–8 jako Odemčeno/Zamčeno, region, kde se věc učí, jestli tam hráč už byl, a bosse, který ji odemkne. Pod tím je každý ze 17 regionů: hotové úkoly, každý pojem se stavem, rozpracované úkoly, boss, co chce znát a co odemkne. Postup je ve Stromu Znalostí, protože tam hráč už pojmy po regionech hledá.
 - Příručka má nové kapitoly Ovládání, Úkoly a učení, Svět a průzkum a Pokročilé a 2. dějství. Postup a Kouzlení mají nové oddíly (fáze jazyka, regiony a bossové, typy kouzel, sloty, hůlky, svitky API, ceny akcí, hackování). Text se rozrostl z asi 25 000 na 54 000 znaků. Úplnost hlídá test podle dat hry: regiony, události prstenů, vzácnosti, obtížnosti, typy kouzel, vstupní funkce výbavy, svitky API a klávesy všech akcí. Příklady kódu v příručce se musí přeložit.
 - Tři režimy obtížnosti existovaly, ale nešly zvolit. Nastavení má teď řádek Obtížnost s popisem režimu v tooltipu.
@@ -1052,7 +1052,7 @@ V každém hlavním regionu jsou tři dvoukrokové řetězce s rozdílnými stan
 
 Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle druhu modelu. Hradby mají kamenné řady v geometrii ze všech stran. Modely sdružené v MultiMesh používají stejný materiál jako samostatné instance.
 
-## D-173 – Terénních úkolů je 20 na mapu, lov a předměty za řetězce · přijato · rozhodnuto bez Daniela – ke kontrole
+## D-173 – Terénních úkolů je 20 na mapu, lov a předměty za řetězce · přijato · rozhodnuto bez zadavatele – ke kontrole
 - Navazuje na D-172 od ChatGPT a plní zadání „na každé mapě jich je požehnaně“: každá ze 17 map má 8 zadavatelů s řetězci 2–3 kroků, celkem 20 úkolů na mapu a 340 celkem. Prvních 102 úkolů z D-172 má stejná ID, místa i druh kroku, takže uložené hry platí dál.
 - Nový druh kroku Lov (`hunt`): u praporu se objeví 2–5 nestvůr regionu a po poslední se úkol hlásí k odevzdání. Mezi opravami přibyl převrácený vůz (`cart`).
 - Cvičení vybírá banka `tools/data/field_bank.py` (36 úloh, každá s referenčním řešením v Pythonu a dvěma chybnými variantami). Testy se počítají z referenčního řešení. V jednom regionu se cvičení neopakuje a obtížnost odpovídá fázi jazyka, kterou hráč v regionu má (regiony 1–2 nejvýš podmínky, od regionu 3 cykly).
@@ -1065,9 +1065,9 @@ Brány, budovy a předměty používají povrchy ze stávajícího atlasu podle 
 
 ## D-175 – Rozepsaná kouzla v grimoáru a export při uložení · přijato
 - Grimoár si pamatuje rozepsaný kód a jméno každého slotu (`GameState.spell_drafts`). Přepnutí slotu, zavření grimoáru ani uložení a načtení hry je nesmaže. Rozepsaná verze zmizí jen po Uložit nebo po tlačítku Vrátit uložené. Informační řádek ukazuje, že je slot rozepsaný a neuložený. V prologu se rozepsané verze neřeší, tam platí zamčená šablona.
-- Uložit exportovalo .cpp už od 1. 12., ale samostatné tlačítko Export do .cpp budilo dojem, že je potřeba ho mačkat zvlášť. Tlačítko je odstraněné, a na Danielovu žádost i krátce zkoušené tlačítko Složka .cpp. Hláška po uložení říká, že kouzla jsou v grimoar.cpp.
+- Uložit exportovalo .cpp už od 1. 12., ale samostatné tlačítko Export do .cpp budilo dojem, že je potřeba ho mačkat zvlášť. Tlačítko je odstraněné, a na zadavatelovu žádost i krátce zkoušené tlačítko Složka .cpp. Hláška po uložení říká, že kouzla jsou v grimoar.cpp.
 
-## D-176 – Epický vzhled, animace a zvuky kouzel · přijato · rozhodnuto bez Daniela – ke kontrole
+## D-176 – Epický vzhled, animace a zvuky kouzel · přijato · rozhodnuto bez zadavatele – ke kontrole
 - Střela má tvar podle elementu (`scripts/combat/spell_look.gd`): arkána rotující runový prstenec, oheň plameny a jiskry, led rotující krystal a mráz, blesk praskající výboje, země rotující balvan a prach, jed bubliny a kapky, vítr dvě kroužící koule, světlo hvězdná záře, stín temné jádro a kouř. Výstřel má záblesk u hůlky a zásah má vlastní efekt elementu (ohnivý sloup, ledové střepy, blesk, prachový otřes, cákanec jedu, vír, světelný sloup, imploze stínu).
 - Sesílání: pod mágem se vykreslí magický kruh, vyletí sloup jisker a rázová vlna, hůlka blikne. Kruh roste s typem kouzla (reflex, rituál, velký rituál, prastaré). Velký rituál a prastaré kouzlo zatřesou kamerou.
 - Zvuky (`tools/art/audio.py`): 3 zvuky sesílání (reflex, rituál, prastaré) a pro 9 elementů zvuk výstřelu a zásahu. Vrstvený švih, úder a textura elementu prochází měkkým zkreslením (tanh), aby zněly drsněji. Stejný zvuk se nepřehraje častěji než jednou za 70 ms, aby kouzlo v cyklu nevrstvilo desítky stejných zvuků.
@@ -1091,15 +1091,15 @@ U západního vstupu do lesa, hlídky a zkušební runy nahradila část vysoký
 
 Pergamen zachovává ozdobný rám a tlumí kresbu pod textem. Strom dovedností má širší uzly s ikonami. V aréně je zřetelný směr střely, dosah hacku a okraj nebezpečného pruhu při nabíjení. Výzva používá přemapovanou klávesu.
 
-## D-180 – Příchod branou, osady a podloubí · přijato · rozhodnuto bez Daniela – ke kontrole
+## D-180 – Příchod branou, osady a podloubí · přijato · rozhodnuto bez zadavatele – ke kontrole
 - Dokončení rozpracované práce ChatGPT (převzal Claude). Při průchodu branou mezi regiony se hráč objeví na cestě uvnitř mapy, 2–4 políčka od brány (`travel.json` → `arrivals`), a kamera se otočí a předsadí do nové oblasti (`GameState.pending_gate_arrival`, `FollowCamera.snap_to_target(lead)`). Při načtení uložené hry se kamera neotáčí.
 - Orientační model stojí u vstupů na obou okrajích mapy. Brány do arén se za regionální bránu nepočítají.
 - `build_maps.py` přidal úpravu osad (`paint_settlement`), podloubí ve Městě Funkcí (nový znak U+E197 `city_arcade`, blokuje průchod) a zídky v horách. Brána Překladače a Kovárna Paměti mají tlumenější odstín země (`GridWorld.ground_tint`). Upraveno osvětlení lesa a Brány Překladače. Nová postava posla (`npc_messenger`) ve Městě Funkcí. Nový tvar domů, kovárny a krčmy.
 - Kvůli změněné mapě Jádra se znovu vygenerovaly pozice 14 terénních questů v Jádru (`field_quests.py`). Ostatní regiony se nezměnily.
 
 
-## D-181 – Grafické vylepšení po průchodu hrou · přijato · rozhodnuto bez Daniela – ke kontrole
-- Daniel schválil všechny navržené body. Konkrétní podobu jsem zvolil sám.
+## D-181 – Grafické vylepšení po průchodu hrou · přijato · rozhodnuto bez zadavatele – ke kontrole
+- Zadavatel schválil všechny navržené body. Konkrétní podobu jsem zvolil sám.
 - **Průhled:**
   - Okraj kruhu kolem hráče je plynulý (Bayerův dither 4×4).
   - Druhý průhled patří cíli „[E]“, jinak nejbližšímu NPC do 7 m.
@@ -1165,11 +1165,11 @@ Generátor terénních úkolů označí pro každý region existující opravu s
 
 Přehled kláves je dostupný na štítku Zkratky i po úvodní nápovědě. Kontextová bojová nápověda má přednost. Hlavní cíl se zalamuje do dvou řádků a názvy destinací zůstávají u bran. Regionální siluety, lampy a vstupní objekty používají stávající geometrii map a průchody. Odraz střely používá signál při otočení k bossovi. Obrys nabíjeného útoku vyznačuje stávající trajektorii.
 
-## D-189 – Testy nepoužívají hráčovo nastavení · přijato · rozhodnuto bez Daniela – ke kontrole
+## D-189 – Testy nepoužívají hráčovo nastavení · přijato · rozhodnuto bez zadavatele – ke kontrole
 Při běhu GUT (`gut_cmdln` v argumentech) `Settings` nečte ani nezapisuje `user://settings.json`, ale `user://settings_gut.json`, který se na začátku smaže. Testy tak běží z výchozích hodnot nezávisle na tom, jak má hráč hru nastavenou (pohled z první osoby, FOV, velikosti písma, klávesy), a nemůžou hráči nastavení přepsat.
 
-## D-190 – Cinematic příchodu bossů a hudba bossů · přijato · rozhodnuto bez Daniela – ke kontrole
-- Daniel chtěl:
+## D-190 – Cinematic příchodu bossů a hudba bossů · přijato · rozhodnuto bez zadavatele – ke kontrole
+- Zadavatel chtěl:
   - průlet kamerou, krutou animaci příchodu bosse (např. vyleze ze země) a přechod do zvoleného pohledu (1. i 3. osoba);
   - vlastní hudbu pro každého bosse ve středověkém, hrdinském a epickém stylu podle předlohy od Gemini;
   - podle uvážení i předělat hudbu ve hře.
@@ -1186,13 +1186,13 @@ Při běhu GUT (`gut_cmdln` v argumentech) `Settings` nečte ani nezapisuje `use
 - **Hudba:**
   - Generuje se vlastní syntézou (deterministicky, reprodukovatelně ze skriptu), ne z cizích nahrávek.
   - Předloha Boss.mp3 posloužila jako vzor tempa, hutnosti a nástrojů.
-  - Danielovy skladby od Gemini zůstávají v regionech. Novou Hra.mp3 jsem nasadil do měst a citadely jako `realm`, protože jejich hudba byla zatím vesnická.
+  - Zadavatelovy skladby od Gemini zůstávají v regionech. Novou Hra.mp3 jsem nasadil do měst a citadely jako `realm`, protože jejich hudba byla zatím vesnická.
 
-## D-191 – Plynulejší cinematic, nové příchody a zvuky bossů · přijato · rozhodnuto bez Daniela – ke kontrole
+## D-191 – Plynulejší cinematic, nové příchody a zvuky bossů · přijato · rozhodnuto bez zadavatele – ke kontrole
 Časová osa: průlet 0–4,8 s, příchod 5,2 s, řev a titulek 7,3 s, přechod do pohledu hráče 9,0–10,8 s. Zkrácená verze začíná ve 4,4 s. Hydra má vlastní řev (`sfx_roar_hydra`). Kamera se v blízkém záběru dívá nejdřív na zem a sleduje odhalení bosse.
 
-## D-193 – Přehlednější okna ve středověkém stylu · přijato · rozhodnuto bez Daniela – ke kontrole
-Daniel schválil návrh minimalističtějších oken s podmínkou zachovat středověký styl. Konkrétní podoba je moje rozhodnutí:
+## D-193 – Přehlednější okna ve středověkém stylu · přijato · rozhodnuto bez zadavatele – ke kontrole
+Zadavatel schválil návrh minimalističtějších oken s podmínkou zachovat středověký styl. Konkrétní podoba je moje rozhodnutí:
 - **Rámy:** místo tří rámů (kniha, dřevo, pergamen) jsou jen dva. Pergamen zůstává pro čtení, ostatní okna mají štíhlý rám s tenkým kováním, který nechává víc místa obsahu. Vlastní tlačítka (dřevěná) se neměnila.
 - **Grimoár:**
   - Nápověda je místo dlouhého textu seznam volání. Klik vkládá do kódu. Typy kouzel a mana jsou v Příručce a v bublině stavového řádku.
@@ -1206,8 +1206,8 @@ Daniel schválil návrh minimalističtějších oken s podmínkou zachovat stře
   - Konkrétní řádek chyby už hra měla a teď je i přímo u řádku. Očekávanou a skutečnou hodnotu výsledky ukazovaly už dřív.
   - Rychlé „zkusit seslat“ zůstává přes Střelnici. Samostatné tlačítko jsem nepřidal, aby okno zůstalo klidné.
 
-## D-194 – Opravy z revize hry · přijato · rozhodnuto bez Daniela – ke kontrole
-Daniel schválil všech 14 bodů revize. Způsob provedení je moje rozhodnutí:
+## D-194 – Opravy z revize hry · přijato · rozhodnuto bez zadavatele – ke kontrole
+Zadavatel schválil všech 14 bodů revize. Způsob provedení je moje rozhodnutí:
 - **Nepřátelé u příchodu:** ty, kteří stojí blíž než 6 m od místa příchodu, posouvám po mapě dál od něj. Nemažu je, aby počty pro úkoly zůstaly stejné.
 - **Průhled:** hradby a brány měly průhled záměrně vypnutý. Zapnul jsem ho, protože průhled působí jen v kruhu kolem hráče a před ním. Kdyby se hradby zdály „děravé“, lze vrátit jednou řádkou v `grid_world.gd`.
 - **Jmenovky:** stálá velikost odpovídá dřívější velikosti při běžné vzdálenosti kamery.
@@ -1215,8 +1215,8 @@ Daniel schválil všech 14 bodů revize. Způsob provedení je moje rozhodnutí:
 - **Pokrok regionu:** počítá se z úkolů potřebných k bossovi (`rN_main.requires`), ne ze všech vedlejších úkolů.
 - **Pozadí menu:** je statický snímek vesnice vykreslený hrou (bez cizích obrázků). Živá 3D scéna by zdržovala spuštění.
 
-## D-195 – Vlastní hudba regionů, zvuky a zpětná vazba v boji · přijato · rozhodnuto bez Daniela – ke kontrole
-- **Hudba od Gemini:** Daniel ji dovolil změnit, tak jsem regionální skladby nahradil vlastními (syntéza, reprodukovatelná ze skriptu). Danielovu Hra.mp3 (`realm`) jsem nechal, protože ji Daniel výslovně dodal.
+## D-195 – Vlastní hudba regionů, zvuky a zpětná vazba v boji · přijato · rozhodnuto bez zadavatele – ke kontrole
+- **Hudba od Gemini:** zadavatel ji dovolil změnit, tak jsem regionální skladby nahradil vlastními (syntéza, reprodukovatelná ze skriptu). Zadavatelovu Hra.mp3 (`realm`) jsem nechal, protože ji zadavatel výslovně dodal.
 - **Hlasitost:** regiony −18 LUFS, bossové −15 LUFS. Boss je o 3 dB výraznější, už ne o 10.
 - **boss.ogg:** zkrácená na 3min smyčku. Hraje jen ve vyčištěné aréně, Jádro má teď vlastní skladbu.
 - **Ztišení hudby:** při rozhovoru, v grimoáru a v herních oknech, ne při cinematicu a hackování v boji.
@@ -1336,30 +1336,30 @@ Vývojový průchod lze spustit příkazem `godot --path game --script res://too
 Město Funkcí, Citadela Tříd a Město Hlaviček mají odlišné modely hradů, městské kostely, další řady domů a ulice spojující podhradí s pevností. Město Funkcí dostalo nábřeží, most a přivázané čluny. Sdílené modely domů a hostince mají členěné podezdívky, okenní příčky a dveřní kování. Okraje vesnických polí doplňují drobné stavby a stromy. Vývojový souvislý svět vykresluje stejné hrady a používá oplocené dvory v osadách mezi regiony.
 
 
-## D-223 – Obří království (rozhodnuto bez Daniela – ke kontrole)
+## D-223 – Obří království (rozhodnuto bez zadavatele – ke kontrole)
 
 Města Funkcí, Citadela Tříd a Město Hlaviček mají 256 × 304 polí. Původní jádro 128 × 97 (D-219) zůstává beze změny, aby platily souřadnice úkolů. Generátor `tools/maps/kingdoms.py` staví hradby s věžemi a branami, ulice s domy natočenými do ulice, náměstí s kašnou, katedrálu, radnici a velký hrad. Každé město má jiný půdorys i sloh (říční město, horská citadela, jezerní město). Venkov tvoří pole, sady, vinice, mlýny, statky, lesy a potoky. Výšky terénu ukládá do `<mapa>.heights`. Nové modely pochází z `tools/art/kingdom_models.py`. Původní mapy ChatGPT jsou uložené v `tools/maps/kingdom_cores/`.
 
-## D-224 – Jedna velká mapa místo jednotlivých map (podle zadání Daniela)
+## D-224 – Jedna velká mapa místo jednotlivých map (podle zadání zadavatele)
 
-`tools/maps/world.py` skládá regiony za sebou (od západu k východu) do `world.txt` a doplní krajinu. Mezi regiony vede 46 polí divočiny, silnice a statek. Divočina je kulisa: neprostupný pás lesa podél cesty a uzavřené okraje regionů. Generátor ověří, že se dojde do všech regionů, že nejde utéct do divočiny a že stráž nejde obejít. Stráž (`road_guard.gd`) převezme podmínku dřívější brány do dalšího regionu. Arény zůstávají zvlášť (podle Daniela).
+`tools/maps/world.py` skládá regiony za sebou (od západu k východu) do `world.txt` a doplní krajinu. Mezi regiony vede 46 polí divočiny, silnice a statek. Divočina je kulisa: neprostupný pás lesa podél cesty a uzavřené okraje regionů. Generátor ověří, že se dojde do všech regionů, že nejde utéct do divočiny a že stráž nejde obejít. Stráž (`road_guard.gd`) převezme podmínku dřívější brány do dalšího regionu. Arény zůstávají zvlášť (podle zadavatele).
 
-Rozhodnuto bez Daniela – ke kontrole:
+Rozhodnuto bez zadavatele – ke kontrole:
 
 - Síně Jádra a Rady mají východ proražený ve zdi k silnici.
 - Ve světě se nepoužívá zmenšená vesnice před první zkouškou (village_core), cestu dál hlídá stráž.
 
-## D-225 – Kreslení po blocích a dálkový pohled (rozhodnuto bez Daniela – ke kontrole)
+## D-225 – Kreslení po blocích a dálkový pohled (rozhodnuto bez zadavatele – ke kontrole)
 
 `WorldTerrain` staví bloky 32 × 32 (stejný GridWorld) v okruhu 4 bloků. Za ním je hrubý terén (krok 4 m, barvy `world_lod.png`), kuželové stromy do 14 bloků a dominanty jako samostatné modely. Mlha ve světě je 0,22× hustoty regionu (0,0035–0,011), kamera dohlédne 900 m. Části dávkových modelů jsou v mezipaměti, normály terénu se počítají jednou a navazují přes švy bloků.
 
-## D-226 – Přechod mezi kraji výměnou dat regionu (rozhodnuto bez Daniela – ke kontrole)
+## D-226 – Přechod mezi kraji výměnou dat regionu (rozhodnuto bez zadavatele – ke kontrole)
 
 Postavy, úkoly, mapy a okna hry jsou svázané s regionem. Proto se na hranici kraje vymění scéna se stejným světem. Terén se přenese (`WorldTerrain.kept`), hráč pokračuje na stejném místě se stejným natočením kamery, zdravím a manou. Na hranici se krátce prolne obraz, zobrazí se jméno kraje a hra se uloží. Souřadnice uvnitř scény jsou souřadnice regionu (terén je posunutý o počátek regionu). Klíče uložených truhel, pečetí a pozic se proto nemění. Plynulý přechod bez prolnutí by vyžadoval přepojit všechna okna a úkoly na světové souřadnice. Zůstává jako možný další krok.
 
-## D-227 – Regiony v kruhu a volná příroda (podle zadání Daniela)
+## D-227 – Regiony v kruhu a volná příroda (podle zadání zadavatele)
 
-Daniel chtěl regiony rozházet po mapě a okolí s přírodou a úkoly, kam se dá jít. `tools/maps/world.py` proto skládá regiony do kruhu kolem Síně Rady a mezi ně generuje průchozí krajinu:
+Zadavatel chtěl regiony rozházet po mapě a okolí s přírodou a úkoly, kam se dá jít. `tools/maps/world.py` proto skládá regiony do kruhu kolem Síně Rady a mezi ně generuje průchozí krajinu:
 
 - lesy s průchody, louky, jezera s rovnou hladinou, řeky s mosty, kopce a horský okraj;
 - osady u silnic, tábory, zříceniny, smečky a poklady (`wild` ve `world.json`);
@@ -1371,7 +1371,7 @@ Silnice hledá A* v hrubé mřížce. Hranice regionů jsou uzavřené, kromě p
 - se do žádného regionu nedá vejít mimo stráž,
 - příroda je souvislá a místa úkolů v ní jsou dosažitelná.
 
-Rozhodnuto bez Daniela – ke kontrole:
+Rozhodnuto bez zadavatele – ke kontrole:
 
 - Území regionu = nejbližší region (s rezervou 8 m proti přepínání).
 - Stráž je u každého vstupu do regionu, ne na půli cesty.
@@ -1380,21 +1380,21 @@ Rozhodnuto bez Daniela – ke kontrole:
 - Zvolené úkoly v přírodě jsou typu průzkum, lov, skrýš a zkouška.
 - Mapa regionu ukazuje i okolní přírodu, podklad z barev dálky.
 
-## D-228 – Nepravidelné obrysy regionů (podle zadání Daniela)
+## D-228 – Nepravidelné obrysy regionů (podle zadání zadavatele)
 
 `world.py` vytváří každému regionu obrys uvnitř jeho obdélníku: zaoblený tvar s vlnitým okrajem. Ten se rozšíří o vše důležité (vše kromě trávy, lesa, kamení, dlažby, cest a polí), o místa a zadavatele polních úkolů, obelisk a cesty k východům. Odtržené části se k hlavnímu tvaru připojí pásem. Za obrysem je krajina světa a podél obrysu pás stromů, kromě průchodů se strážemi. Regiony zabírají 78–89 % svého obdélníku (Jádro a Síň Rady jsou síně se zdmi a zůstávají celé). Data regionu ve světě se berou z `world.txt` (výřez + cestovní značky z mapy regionu) a výšky ze světa, takže mapa a navigace odpovídají obrysu.
 
-Rozhodnuto bez Daniela – ke kontrole: pěšiny vedoucí k okraji mapy regionu teď končí u stromového pásu na obrysu. Uvnitř regionu se nic nepřesunulo.
+Rozhodnuto bez zadavatele – ke kontrole: pěšiny vedoucí k okraji mapy regionu teď končí u stromového pásu na obrysu. Uvnitř regionu se nic nepřesunulo.
 
-## D-229 – Otevřený svět bez stráží (podle zadání Daniela)
+## D-229 – Otevřený svět bez stráží (podle zadání zadavatele)
 
 Stráže jsou zrušené (`road_guard.gd` odstraněn). Hráč chodí, kam chce, a postup vedou úkoly, navigace a podmínky portálů do arén. Hranice regionu už není pás stromů: v pásu 8 polí kolem obrysu se příroda regionu a krajina světa náhodně prolínají a směrem ven řídnou. Pěšiny regionu pokračují až 14 polí za obrys. Generátor ověří, že aspoň čtvrtina hranice každého regionu je průchozí (kromě síní Jádra a Rady).
 
-Rozhodnuto bez Daniela – ke kontrole: do pozdějších regionů a jejich okolí se dá dojít hned. Silnější nepřátelé tam nejsou nijak zamčení, a pokud by to vadilo, zvážit varování nebo úrovně oblastí.
+Rozhodnuto bez zadavatele – ke kontrole: do pozdějších regionů a jejich okolí se dá dojít hned. Silnější nepřátelé tam nejsou nijak zamčení, a pokud by to vadilo, zvážit varování nebo úrovně oblastí.
 
-## D-230 – Krajina jako ve skutečnosti: terén, řeky a okolí podle regionu (podle připomínek Daniela)
+## D-230 – Krajina jako ve skutečnosti: terén, řeky a okolí podle regionu (podle připomínek zadavatele)
 
-Daniel upozornil na tři věci: řeka Města Funkcí končila uříznutá, vodní plochy byly nespojené a na hranicích byly rovné čáry. Generátor (`tools/maps/world.py`) proto:
+Zadavatel upozornil na tři věci: řeka Města Funkcí končila uříznutá, vodní plochy byly nespojené a na hranicích byly rovné čáry. Generátor (`tools/maps/world.py`) proto:
 
 - **Terén:** kopce z šumu, pohoří z „hřebenového“ šumu (do ~90 m, mimo okolí regionů), hory na okraji s průlomem na jihu a mírný sklon celého kraje k průlomu.
 - **Regiony v terénu:** sedí na průměrné výšce svého okolí, vlastní reliéf mají zachovaný (posun výšek).
@@ -1404,9 +1404,9 @@ Daniel upozornil na tři věci: řeka Města Funkcí končila uříznutá, vodn�
 - **Rovné čáry:** původní pásy stromů na okrajích map regionů a okraj jádra v královstvích nahradila krajina.
 - **Průchodnost:** ostrovy souše odříznuté vodou se napojí lávkou nebo průsekem.
 
-Rozhodnuto bez Daniela – ke kontrole: odtok vody je na jihu světa a hory na okraji zůstávají neprostupné.
+Rozhodnuto bez zadavatele – ke kontrole: odtok vody je na jihu světa a hory na okraji zůstávají neprostupné.
 
-## D-231 – Ostřejší a méně „plastová“ krajina a mapy (podle připomínky Daniela)
+## D-231 – Ostřejší a méně „plastová“ krajina a mapy (podle připomínky zadavatele)
 
 - **Terén:** v přírodě jemné nerovnosti (šum 5 m) na vyhlazeném terénu, bez schodů po zaplavení kotlin.
 - **Řeky:** plynulé čáry mezi buňkami povodí se zaoblenými břehy a hladinou klesající po proudu (vyhlazená výška).
@@ -1414,26 +1414,26 @@ Rozhodnuto bez Daniela – ke kontrole: odtok vody je na jihu světa a hory na o
 - **Barva země:** `GridWorld._land_tint` v blocích světa míchá do trávy skvrny tmavší a sušší trávy (šum ve světových souřadnicích) a strmé svahy do kamene.
 - **Mapy:** mapa okolí ve hře používá `world_map.png` (1 pixel = 1 pole, stínovaný reliéf), takže je ostrá i v přírodě a nemá obdélník regionu. Záložka Svět ukazuje v jednom světě skutečnou mapu s názvy regionů a hráčem (dřív schéma karet).
 
-Rozhodnuto bez Daniela – ke kontrole: vzdálená krajina (nad ~150 m) zůstává hrubá s barvami po 4 m. Doostření by stálo výkon.
+Rozhodnuto bez zadavatele – ke kontrole: vzdálená krajina (nad ~150 m) zůstává hrubá s barvami po 4 m. Doostření by stálo výkon.
 
-## D-232 – Mapa přes celou obrazovku a nový průlet v menu (podle zadání Daniela)
+## D-232 – Mapa přes celou obrazovku a nový průlet v menu (podle zadání zadavatele)
 
 - **Mapa:** okno mapy v jednom světě nemá záložky (Okolí a Svět). Je to jedna mapa celého světa přes celou obrazovku, přiblížená na okolí hráče (šířka ~650 m nebo víc), s názvy regionů, trasami a značkami úkolů. Navigace k úkolům dál počítá s okolím regionu. Minimapa je výřez ~190 m kolem hráče. Ve scénách regionů (testy, starší postup) zůstává původní okno se záložkami.
 - **Průlet v menu:** `tools/world_flythrough.gd` zachytí 7 záběrů po 150 snímcích (960 × 540, 30 fps) bez postav, s oblohou a čistším vzduchem. `tools/art/build_menu_flythrough.py --world --frames-dir …` z nich složí `assets/ui/menu_flythrough.ogv` s prolínačkami. Pohled je posunutý tak, aby motiv ležel vpravo od nabídky.
 
-Rozhodnuto bez Daniela – ke kontrole: výběr a pořadí záběrů, denní světlo ve všech záběrech.
+Rozhodnuto bez zadavatele – ke kontrole: výběr a pořadí záběrů, denní světlo ve všech záběrech.
 
-## D-233 – Ostrý průlet v menu v plném HD (podle připomínky Daniela)
+## D-233 – Ostrý průlet v menu v plném HD (podle připomínky zadavatele)
 
-Video v menu bylo v 960 × 540 a přes celou obrazovku vypadalo rozmazaně. Průlet se proto zachytává v 1920 × 1080 s vyhlazováním hran (MSAA 4×), na vlastní plátno (SubViewport), takže nezáleží na velikosti okna. Kolem kamery je víc podrobného terénu (7 bloků). Natáčí se na Danielově PC (grafická karta, software ve vývojovém kontejneru by to renderoval hodiny). Kóduje ffmpeg (prolínačky `xfade`, Theora kvalita 6 – kvalita 8 dala 127 MB, přes limit GitHubu 100 MB; 6 je na pohled stejně ostrá a má zhruba poloviční velikost), Pillow už není potřeba.
+Video v menu bylo v 960 × 540 a přes celou obrazovku vypadalo rozmazaně. Průlet se proto zachytává v 1920 × 1080 s vyhlazováním hran (MSAA 4×), na vlastní plátno (SubViewport), takže nezáleží na velikosti okna. Kolem kamery je víc podrobného terénu (7 bloků). Natáčí se na zadavatelově PC (grafická karta, software ve vývojovém kontejneru by to renderoval hodiny). Kóduje ffmpeg (prolínačky `xfade`, Theora kvalita 6 – kvalita 8 dala 127 MB, přes limit GitHubu 100 MB; 6 je na pohled stejně ostrá a má zhruba poloviční velikost), Pillow už není potřeba.
 
-Rozhodnuto bez Daniela – ke kontrole: kvalita videa 6 místo 8 kvůli velikosti (limit souboru na GitHubu 100 MB, menší stahování).
+Rozhodnuto bez zadavatele – ke kontrole: kvalita videa 6 místo 8 kvůli velikosti (limit souboru na GitHubu 100 MB, menší stahování).
 
-## D-234 – Minimapa ve světě se kreslí jen do svého rámečku (podle hlášení Daniela)
+## D-234 – Minimapa ve světě se kreslí jen do svého rámečku (podle hlášení zadavatele)
 
 Po startu „znám základy“ (hra rovnou v otevřeném světě) zabírala minimapa pravou třetinu obrazovky. Ve světě je podkladem celá mapa světa přiblížená na okolí hráče a minimapa se neořezávala (`clip_contents` jen u velké mapy), takže přiblížený podklad přetékal přes HUD i 3D pohled. Ořez celé minimapy nešel, protože jméno kraje, hlavní cíl a šipka jsou její děti a leží pod ní. Minimapa proto kreslí do vnitřního ořezaného plátna (`MapView`, interní dítě pod popisky). Popisek kraje s pokrokem („· úkoly 0/9“) má šířku jako řádek cíle a při přetečení se zkrátí. Odkaz „Statistiky“ a přepínač pohledu jsou v jedné řadě, pevná pozice přepínače překrývala konec slova.
 
-## D-235 – Ruce v první osobě se nepřekrývají s logem a lištou kouzel (podle zadání Daniela)
+## D-235 – Ruce v první osobě se nepřekrývají s logem a lištou kouzel (podle zadání zadavatele)
 
 Ruce se kreslí pod HUDem: lišta kouzel přeřízla rukáv a hůl a log zpráv při sesílání zakrýval levou ruku. Ruka s holí se teď drží vlevo od lišty kouzel (podle skutečné polohy slotů), ale nepřekročí střed obrazu. Na úzkých oknech (1280 × 720) tak rukáv pod lištu ještě trochu zasáhne. Log v první osobě končí před levou rukou (šířka 320–560 px), ve třetí osobě má plnou šířku. Hlavice hole může při sesílání v 720p krátce zasáhnout šipku cíle, která se ale kreslí nad ní.
 
@@ -1450,11 +1450,11 @@ Pozadí bylo barvou mlhy (`fog_sky_affect` 1,0), takže obloha byla jednolitě h
 - Napojení HUDu a hry na signály autoloadů jsou metody místo lambd, lambda cíle se v `_exit_tree` odpojí. Únik se v Godotu 4.7.2 nepotvrdil (lambdy se po uvolnění odpojí samy), změna je pojistka a čitelnější kód.
 - Testy: `game/tests/test_logic_fixes.gd`.
 
-## D-238 – Čitelné jmenovky NPC (podle zadání Daniela)
+## D-238 – Čitelné jmenovky NPC (podle zadání zadavatele)
 
 Jméno nad NPC mělo na obrazovce asi 10 px a na světlé zdi vesnice se ztrácelo. Navíc se útlum počítal z 3D vzdálenosti od chodidel hráče ke jmenovce ve výšce 2,3 m, takže jméno blednulo už u NPC 3–4 m daleko. Jméno je teď asi 2,4× větší (`NAME_SCALE` 0,011 místo 0,0045, stále stálá velikost na obrazovce) a má silnější obrys. Útlum se počítá z vodorovné vzdálenosti, dosah (3,5–6,5 m, D-214) zůstal, aby se jména v davu nepřekrývala.
 
-## D-239 – Vyšší listnáče u cest (podle zadání Daniela)
+## D-239 – Vyšší listnáče u cest (podle zadání zadavatele)
 
 Spodek koruny listnáče byl zhruba ve výšce očí v první osobě (1,15 m), takže strom u cesty zakryl velkou část výhledu. Listnáče (`tree`, `autumn_tree`) do dvou polí od cesty, dlažby, náměstí nebo lávek jsou při skládání dávek protažené na výšku (`WALKWAY_TREE_STRETCH` 1,4), koruna začíná nad hlavou hráče. Model ani generátor se nemění, jehličnany a stromy dál od cest zůstávají jak byly.
 
@@ -1488,7 +1488,7 @@ Každé pole mostu (`B`) dřív neslo celý model `bridge` se sloupky a zábradl
 
 ## D-247 – Brodění vodou a nová hladina
 
-Podle Daniela se dá vodou brodit. Pole vody (`~`) už nemají krabicovou kolizi, hráč jde po hladině 0,35 m pod okolním terénem, takže to vypadá jako brodění, a ve vodě jde rychlostí 55 % (`Player.WADE_SPEED`). Most je proto pořád rychlejší. `is_walkable` vodu dál nepočítá jako pochozí, takže se do ní nic nestaví a navigace i bezpečná místa ji obcházejí. Střed každého pole hladiny byl napevno ve výšce −0,35 m místo ve výšce rohů, takže v krajině s výškami tvořilo každé pole jámu a vznikal vzor mřížky. Hladina má nově vlny ze šumu, odlesk oblohy podle úhlu pohledu, pěnu u břehu a jiskry na hřebenech.
+Podle zadavatele se dá vodou brodit. Pole vody (`~`) už nemají krabicovou kolizi, hráč jde po hladině 0,35 m pod okolním terénem, takže to vypadá jako brodění, a ve vodě jde rychlostí 55 % (`Player.WADE_SPEED`). Most je proto pořád rychlejší. `is_walkable` vodu dál nepočítá jako pochozí, takže se do ní nic nestaví a navigace i bezpečná místa ji obcházejí. Střed každého pole hladiny byl napevno ve výšce −0,35 m místo ve výšce rohů, takže v krajině s výškami tvořilo každé pole jámu a vznikal vzor mřížky. Hladina má nově vlny ze šumu, odlesk oblohy podle úhlu pohledu, pěnu u břehu a jiskry na hřebenech.
 
 ## D-250 – Hrad na plošině, stavby na rovném základu
 

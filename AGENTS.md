@@ -18,7 +18,7 @@ Jazyk komunikace s uživatelem, dokumentace a herních textů: **čeština**.
 ## Soukromá vydání CodeMage
 
 - Jediným repozitářem hry a vydání je soukromý `Tapi1106/codemage`. Vydání a aktualizace jsou určené účtům s přístupem k němu.
-- Sestavuj a ověřuj vydání na Danielově PC podle [postupu vydávání](docs/RELEASE_LOCAL.md). GitHub Actions spouštěj jen ručně, pokud si to uživatel vyžádá.
+- Sestavuj a ověřuj vydání na autorově PC podle [postupu vydávání](docs/RELEASE_LOCAL.md). GitHub Actions spouštěj jen ručně, pokud si to uživatel vyžádá.
 - Po ověření nahrávej pouze hotové balíčky, instalátory a soubor s údaji o vydání. Dočasné sestavení a testovací profil odstraň automaticky. Uložené hry a vývojové soubory při úklidu zůstanou.
 
 ## Pořadí čtení dokumentů

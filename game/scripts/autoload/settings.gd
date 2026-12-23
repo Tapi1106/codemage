@@ -9,7 +9,7 @@ enum Graphics { PERFORMANCE, BALANCED, HIGH }
 const FONT_SIZES := [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 36, 38, 44, 50, 55, 64, 72, 80]
 const PATH := "user://settings.json"
 ## Při běhu testů (GUT) se nastavení hráče nečte ani nepřepisuje – testy začínají z výchozích hodnot
-## a ukládají do vlastního souboru (dřív Danielovo FOV / pohled z první osoby rozbíjely testy kamery).
+## a ukládají do vlastního souboru (dřív zadavatelovo FOV / pohled z první osoby rozbíjely testy kamery).
 const TEST_PATH := "user://settings_gut.json"
 var file_path := PATH
 

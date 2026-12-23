@@ -147,7 +147,7 @@ F5 v grimoáru porovnává koncept s uloženým kouzlem na střelnici s voliteln
 ## Hudba, zvuky a zpětná vazba v boji (D-195)
 
 - **Hudba:**
-  - Každý region má vlastní středověkou skladbu (vlastní syntéza), města hrají Danielovu Hra.mp3.
+  - Každý region má vlastní středověkou skladbu (vlastní syntéza), města hrají zadavatelovu Hra.mp3.
   - Hlasitost je srovnaná, skladby se prolínají a při rozhovoru a v oknech se hudba ztiší.
 - **Zvuky:**
   - Pod hudbou hraje zvuková kulisa prostředí.
@@ -189,8 +189,8 @@ F5 v grimoáru porovnává koncept s uloženým kouzlem na střelnici s voliteln
   - „vyrenderuje se z chyb“: Undefined Behavior.
 - Po řevu se ukáže titulek se jménem a přízviskem bosse.
 - Jakákoli klávesa úvod přeskočí. Při dalším příchodu do stejné arény se hraje zkrácená verze. Pod GUTem se úvod sám nespouští.
-- Každý boss má vlastní skladbu `boss_<id>.ogg` (orchestrální syntéza v `tools/music/`, styl podle Danielovy předlohy Boss.mp3). Úvodní 4 takty skladby hrají pod cinematicem.
-- Města, Citadela, Soud, Sklady, Město hlaviček a Brána překladače hrají Danielovu skladbu Hra.mp3 jako `realm.ogg`.
+- Každý boss má vlastní skladbu `boss_<id>.ogg` (orchestrální syntéza v `tools/music/`, styl podle zadavatelovy předlohy Boss.mp3). Úvodní 4 takty skladby hrají pod cinematicem.
+- Města, Citadela, Soud, Sklady, Město hlaviček a Brána překladače hrají zadavatelovu skladbu Hra.mp3 jako `realm.ogg`.
 
 ## Čitelnější HUD a orientace ve světě (D-188)
 
@@ -300,7 +300,7 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
 - **D-073:** M10 část 2 – chyby kompilátoru s českým vysvětlením, quest typu `native` (více souborů, testy stdin → stdout + návratový kód).
 - **D-074:** Brána Překladače (2. dějství, ve hře region 10) – 11 questů se skutečným kompilátorem, zkouška programem. GUT 212/212.
 - **D-075:** výběr kompilátoru v nastavení (hledání bez restartu), překlad ve vlákně. **M10 dokončeno.** GUT 214/214.
-- **D-076:** M10 ověřeno ručně na Danielově PC (Windows, MSYS2 g++ 15.2): testy i okno questu fungují; drobné opravy UI.
+- **D-076:** M10 ověřeno ručně na zadavatelově PC (Windows, MSYS2 g++ 15.2): testy i okno questu fungují; drobné opravy UI.
 - **D-077:** Město Hlaviček (2. dějství, ve hře region 11) – více souborů, include guards, linkování, namespace; zkouška projektem ze 3 souborů.
 - **D-078:** Sklady STL (2. dějství, ve hře region 12) – výkonové testy relativně k referenci na stejném počítači; složitost a výběr kontejneru.
 - **D-079:** Kovárna Paměti (2. dějství, ve hře region 13) – RAII, smart pointery, move sémantika; kontrola úniků sanitizerem (g++ na Linuxu; na Windows jen testy + poznámka). Oprava výkonového questu r12_q03. **M11 dokončeno.** GUT 226/226.
@@ -434,9 +434,9 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
 - **D-119:** Strážce Typů omráčí jen odražené kouzlo (`s.target = strazce`), rozbité se jen zruší; návod k souboji při prvním vstupu do arény. GUT 290/290.
 - **D-120:** vlastní hudba jen lokálně z `game/assets/music_local/` (mimo git kvůli licenci).
 - **D-121:** velké oblasti ≈ 10× (128 × 96) – původní jádro + generovaná divočina s tábory, ruinami, svatyněmi, jezery a bednami; příroda kreslená přes MultiMesh. GUT 292/292.
-- **D-122:** 9 elementů (start Oheň + Led), Svitky elementů/vědění, Strom dovedností (N, 11 větví, 43 uzlů, 2 body za úroveň), 16 reakcí (mixování), hořící/jedové oblasti, výbuchy, nový vzhled kouzel, jmenovky NPC. GUT 301/301. Další krok: Daniel vyzkouší vyvážení a vzhled; 
+- **D-122:** 9 elementů (start Oheň + Led), Svitky elementů/vědění, Strom dovedností (N, 11 větví, 43 uzlů, 2 body za úroveň), 16 reakcí (mixování), hořící/jedové oblasti, výbuchy, nový vzhled kouzel, jmenovky NPC. GUT 301/301. Další krok: zadavatel vyzkouší vyvážení a vzhled; 
 - **D-123:** hudba oblastí v repu (`game/assets/music/`); boss skladba jen lokálně a vyloučená z exportu. GUT 303/303.
-- **D-124:** noví epičtí bossové (128 px, renderer `tools/art/sculpt.py`), nová monstra, útoky s nápřahem a sekem, vyladěný nabíjený útok (varování, aura, rázová vlna, otřes kamery). GUT 305/305. Další krok: Daniel zkontroluje vzhled ve hře; případně nabíjené útoky i pro další bossy.
+- **D-124:** noví epičtí bossové (128 px, renderer `tools/art/sculpt.py`), nová monstra, útoky s nápřahem a sekem, vyladěný nabíjený útok (varování, aura, rázová vlna, otřes kamery). GUT 305/305. Další krok: zadavatel zkontroluje vzhled ve hře; případně nabíjené útoky i pro další bossy.
 
 - **D-125:** playtest výuky a výkonu po D-124. Chyby vedou na řádek a uvádějí postup opravy, editorům nepřekáží HUD. Kolize velkých map sdílejí tvary, dál od kamery se nekreslí trsy trávy a obě mapy sdílejí texturu. Boss hudba je přibalená po potvrzení práv. [Report z playtestu](Playtest-2026-12-02.md).
 
@@ -492,8 +492,8 @@ Deník se přizpůsobuje obrazovce, mapa rozlišuje hlavní cíl a vedlejší na
 - **D-147:** truhly mají plné odklápěcí víko, fyzické odměny a uložení nezvednutých předmětů. Ruční sloty i autosave ukazují datum a čas.
 
 - **D-148:** editor, grimoár a dialogy mají 12 velikostí písma. Ovládání v pauze je součástí hlavního panelu.
-- **D-149–D-154:** porouchané věci (zvon, most, golem) jako dobrovolné lekce, runa nabíjení a dokonalý úskok, zvuk a tvar každé reakce, noc se světluškou a prozrazujícím světlem, ochoz se starým návodem k Hydře, prsten na přesný zásah. Další krok: Daniel vyzkouší nové lekce a noc v Bažině.
-- **D-155–D-163:** minilekce před novým pojmem, nápověda „kde hledat“, lehčí 1. region se zlatými okénky, scénky výsledků, rady po neúspěchu s krokováním, odznaky, kódový souboj, opakování ×2, Kniha mých kouzel. Další krok: Daniel projde 1. region a řekne, jestli je tempo a vysvětlení dobré.
+- **D-149–D-154:** porouchané věci (zvon, most, golem) jako dobrovolné lekce, runa nabíjení a dokonalý úskok, zvuk a tvar každé reakce, noc se světluškou a prozrazujícím světlem, ochoz se starým návodem k Hydře, prsten na přesný zásah. Další krok: zadavatel vyzkouší nové lekce a noc v Bažině.
+- **D-155–D-163:** minilekce před novým pojmem, nápověda „kde hledat“, lehčí 1. region se zlatými okénky, scénky výsledků, rady po neúspěchu s krokováním, odznaky, kódový souboj, opakování ×2, Kniha mých kouzel. Další krok: zadavatel projde 1. region a řekne, jestli je tempo a vysvětlení dobré.
 - **D-164:** skok (mezerník) – přeskočí kouzla bosse i výpady nestvůr.
 - **D-165:** mixování elementů funguje od začátku (dřív ho zamykal uzel ve Stromu dovedností), příručka má příklad bez wait().
 - **D-166:** rozhodnutí Claude přečíslována na D-149–D-165 (ChatGPT už měl D-143–D-148). Nativní knihovny se sestavují místně (Windows MinGW: `gdextension/build-mingw` a `build-mingw-release`), protože CI běží jen ručně. GUT 346 prošlo, 1 přeskočen.

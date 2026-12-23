@@ -20,7 +20,7 @@ func test_boss_music_is_available_in_public_assets() -> void:
 
 
 func test_boss_themes_loop_and_cities_use_realm_track() -> void:
-	# D-190: každý boss má vlastní skladbu, města a citadela hrají „realm“ (Danielova předloha Hra)
+	# D-190: každý boss má vlastní skladbu, města a citadela hrají „realm“ (zadavatelova předloha Hra)
 	for id in ["type_guardian", "two_headed_wolf", "avalanche_golem", "archivist", "hydra", "dangling_shadow",
 			"inheritance_knight", "generic_mage", "undefined_behavior"]:
 		var st := Audio.music_stream("boss_" + id)
