@@ -599,23 +599,11 @@ def wheel() -> Mesh:
     m = Mesh()
     ring = [(math.sin(a * math.tau / 8), math.cos(a * math.tau / 8)) for a in range(8)]
     front, back = 0.028, -0.028
-    # Tělesa výsečí registrujeme pro ořez skrytých ploch. Stěny mezi
-    # sousedními výsečemi jsou uvnitř společného věnce.
     for i, (x0, y0) in enumerate(ring):
         x1, y1 = ring[(i + 1) % len(ring)]
         xy = [(x0 * 0.319, y0 * 0.319), (x1 * 0.319, y1 * 0.319),
               (x1 * 0.253, y1 * 0.253), (x0 * 0.253, y0 * 0.253)]
-        a, b = [[(x, y, z) for x, y in xy] for z in (back, front)]
-        section = Mesh().loft([a, b], WOOD)
-        points, planes = section.solids[0]
-        color = tone(WOOD, 0.96 + 0.12 * (i % 2))
-        start = len(m.owner)
-        for normal_index, q in enumerate((a, b, [a[0], a[1], b[1], b[0]], [a[2], a[3], b[3], b[2]])):
-            direction = planes[(0, 1, 2, 4)[normal_index]][1]
-            m.poly(facing(q, direction), color if normal_index == 1 else tone(color, 0.82))
-        m.owner[start:] = [len(m.solids)] * (len(m.owner) - start)
-        m.solids.append((points, planes))
-        m.tint.append(color)
+        m.loft([[(x, y, z) for x, y in xy] for z in (back, front)], tone(WOOD, 0.96 + 0.12 * (i % 2)))
     for a in (0.14, 0.14 + math.pi / 2):
         x, y = math.cos(a) * 0.279, math.sin(a) * 0.279
         m.beam((-x, -y, 0), (x, y, 0), 0.046, WOOD)
