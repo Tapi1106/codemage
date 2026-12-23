@@ -286,6 +286,7 @@ CASTLE_TOP = hexc("#bdb8cc")
 DUNGEON = hexc("#4f4a63")
 IRON = hexc("#3a3a48")
 MOSS = hexc("#5f7f3a")
+THATCH_SHADE = hexc("#6e5530")
 
 
 def door(m: Mesh, x, y, z, w, h, color, frame, step=None) -> None:
@@ -318,6 +319,135 @@ def dormer(m: Mesh, x, y, z, w, h, depth, color, roof) -> None:
     m.merge(top, offset=(x, y + h, z - depth / 2), rot_y=90)
 
 
+def _thatch_roof(m: Mesh, w, d, y, rise) -> None:
+    """Došky: silná zaoblená vrstva s tlustým okrajem a hřeben převázaný tyčemi."""
+    hw, hd = w / 2 + 0.3, d / 2 + 0.3
+    slope = rise / (d / 2)
+    under = lambda z: y + rise - slope * z
+    top = y + rise
+    section = [(0, top), (hd, under(hd)), (hd + 0.08, under(hd) + 0.11), (hd + 0.01, under(hd) + 0.26),
+               (hd * 0.55, under(hd * 0.55) + 0.34), (0, top + 0.36)]
+    for sign in (-1, 1):
+        for k, light in enumerate((1.0, 0.91, 1.05, 0.94, 1.02, 0.89)):
+            x0, x1 = -hw + hw * k / 3, -hw + hw * (k + 1) / 3
+            m.loft([[(x, v, sign * z) for z, v in section] for x in (x0, x1)], tone(THATCH, light))
+    eave = [(hd - 0.22, under(hd - 0.22) + 0.22), (hd, under(hd) + 0.08), (hd + 0.083, under(hd) + 0.115),
+            (hd + 0.016, under(hd) + 0.275), (hd - 0.22, under(hd - 0.22) + 0.35)]
+    for sign in (-1, 1):                                         # ztmavlý spodní snop zvýrazní okraj
+        m.loft([[(x, v, sign * z) for z, v in eave] for x in (-hw - 0.012, hw + 0.012)], tone(THATCH, 0.74))
+    roll = [(-0.21, 0.2), (0.21, 0.2), (0.18, 0.39), (0.07, 0.48), (-0.07, 0.48), (-0.18, 0.39)]
+    m.loft([[(x, top + v, z) for z, v in roll] for x in (-hw - 0.04, hw + 0.04)], tone(THATCH, 0.76))
+    low = under(0.45) + 0.37                                     # povrch došků kousek pod hřebenem
+    for k in range(5):
+        x = -hw * 0.82 + hw * 0.41 * k
+        for sign in (-1, 1):
+            m.beam((x - 0.13 * sign, low, sign * 0.45), (x + 0.04 * sign, top + 0.51, 0), 0.045, WOOD_DARK)
+    for sign in (-1, 1):
+        m.beam((-hw * 0.93, low + 0.04, sign * 0.4), (hw * 0.93, low + 0.04, sign * 0.4), 0.05, WOOD_DARK)
+    m._rafters(w, d, y, rise, 0.3, False, THATCH_SHADE)
+
+
+def _casement(wide, high, lit=False, shutters=False) -> Mesh:
+    """Okno na stěně z = 0, lícem k +z."""
+    part = Mesh()
+    part.box(0, 0, 0.005, wide, high, 0.04, hexc("#f7c66a" if lit else "#2b2433"))
+    part.box(0, -0.06, 0.035, wide + 0.12, 0.075, 0.12, TIMBER)
+    part.box(0, high, 0.026, wide + 0.1, 0.06, 0.072, TIMBER)
+    part.box(0, 0, 0.029, 0.04, high, 0.024, TIMBER)
+    for dx in (-1, 1):
+        if shutters:
+            part.box(dx * (wide / 2 + 0.09), 0, 0.012, 0.16, high, 0.05, hexc("#3b6b4f"))
+        else:
+            part.box(dx * (wide / 2 + 0.02), 0, 0.022, 0.05, high, 0.062, TIMBER)
+    return part
+
+
+def _firewood(m: Mesh, count, length, offset, rot_y) -> None:
+    """Narovnaná polena (nejdřív spodní řada, pak v prohlubních); čela míří k místní ose +x."""
+    r = 0.095
+    row = (count + 2) // 2
+    pile = Mesh()
+    for i in range(count):
+        upper = i >= row
+        z = (i - row + 0.5 if upper else i) * 2 * r - (row - 1) * r
+        piece = _billet(length, r, hexc(("#6e4a30", "#7d5637", "#5e3b27")[i % 3]), back_ring=False)
+        pile.merge(piece, offset=(0, r * 0.866 - 0.004 + upper * r * 1.725, z))
+    m.merge(pile, offset=offset, rot_y=rot_y)
+
+
+def _backyard(m: Mesh, kit, side, w, d, y1, belt, two) -> None:
+    """Zadní a boční stěny: každý dům má jinou sestavu dveří, oken a věcí u zdi. side = strana (±x) hlavního prvku."""
+    back = -d / 2
+    x = side * w * 0.27
+
+    def wall_window(at, y, wide=0.42, high=0.56, lit=False, shutters=False):
+        m.merge(_casement(wide, high, lit, shutters), offset=(at, y, back), rot_y=180)
+
+    if "door" in kit:
+        part = Mesh()
+        door(part, 0, 0.3, 0, 0.68, 1.86, hexc("#5e3b27"), TIMBER)
+        m.merge(part, offset=(x, 0, back), rot_y=180)
+        m.box(x, 0, back - 0.17, 0.86, 0.17, 0.3, CASTLE)
+    if "shed" not in kit and "door" not in kit:
+        wall_window(x, 1.2, shutters="windows" in kit, lit="windows" in kit)
+    wall_window(-x, 1.2, shutters=True)
+    if two:
+        for k in (-1, 1):
+            if "bay" in kit and k == side:
+                continue
+            wall_window(k * w * 0.27, belt + (y1 - belt) * 0.28, 0.4, 0.62, lit=k < 0)
+    if "bay" in kit:                                            # arkýř na krakorcích
+        y = belt + 0.14
+        m.box(x, y, back - 0.13, 0.8, 0.95, 0.28, PLASTER)
+        for y_beam in (y - 0.05, y + 0.91):
+            m.box(x, y_beam, back - 0.14, 0.88, 0.09, 0.32, TIMBER)
+        for dx in (-0.36, 0.36):
+            m.box(x + dx, y, back - 0.245, 0.09, 0.95, 0.07, TIMBER)
+            m.beam((x + dx, y - 0.44, back + 0.01), (x + dx, y - 0.02, back - 0.22), 0.08, TIMBER)
+        m.merge(_casement(0.34, 0.5, True), offset=(x, y + 0.22, back - 0.27), rot_y=180)
+        m.prism([(back + 0.04, y + 0.99), (back - 0.36, y + 0.99), (back + 0.04, y + 1.3)], x - 0.5, x + 0.5, SHINGLE)
+    if "shed" in kit:                                           # pultový přístřešek s dřívím
+        for dx in (-0.46, 0.46):
+            m.box(x + dx, 0, back - 0.36, 0.09, 1.52, 0.09, TIMBER)
+            m.beam((x + dx, 1.5, back), (x + dx, 1.45, back - 0.4), 0.07, TIMBER)
+        for k in range(4):
+            m.sheet([(x - 0.58 + k * 0.29, 1.78, back + 0.01), (x - 0.30 + k * 0.29, 1.78, back + 0.01),
+                     (x - 0.30 + k * 0.29, 1.52, back - 0.47), (x - 0.58 + k * 0.29, 1.52, back - 0.47)],
+                    0.05, tone(WOOD, 0.85 + 0.09 * (k % 2)))
+        _firewood(m, 9, 0.3, (x, 0, back - 0.16), 90)
+    if "awning" in kit:                                         # stříška nad zadními dveřmi
+        m.sheet([(x - 0.56, 2.44, back + 0.01), (x + 0.56, 2.44, back + 0.01),
+                 (x + 0.56, 2.26, back - 0.42), (x - 0.56, 2.26, back - 0.42)], 0.06, SHINGLE)
+        for dx in (-0.45, 0.45):
+            m.beam((x + dx, 1.98, back + 0.01), (x + dx, 2.26, back - 0.34), 0.06, TIMBER)
+    if "ladder" in kit:
+        at = lambda t: (back - 0.36 + 0.3 * t, (y1 - 0.4) * t)
+        for dx in (-0.2, 0.2):
+            z0, v0 = at(0.0)
+            z1, v1 = at(1.0)
+            m.beam((-x + dx, v0, z0), (-x + dx, v1, z1), 0.06, WOOD)
+        for k in range(1, 8):
+            z, v = at(k / 8)
+            m.box(-x, v, z, 0.42, 0.045, 0.045, WOOD_DARK)
+    if "stock" in kit:
+        m.merge(_plain_barrel(), offset=(-x - 0.18, 0, back - 0.26), scale=0.85)
+        if two:
+            m.merge(_plain_barrel(), offset=(-x + 0.3, 0, back - 0.22), scale=0.66)
+    if "wood" in kit:                                           # dříví u boční stěny
+        _firewood(m, 7, 0.28, (side * (w / 2 + 0.16), 0, d * 0.18), 0 if side > 0 else 180)
+    if "bench" in kit:
+        m.box(x, 0.42, back - 0.22, 0.95, 0.07, 0.28, WOOD)
+        for dx in (-0.36, 0.36):
+            m.box(x + dx, 0, back - 0.22, 0.08, 0.43, 0.22, WOOD_DARK)
+
+
+BACKYARDS = {                                                    # podle semínka domu: (strana, prvky)
+    41: (1, ("shed",)), 42: (-1, ("door", "ladder")), 43: (-1, ("windows", "bench", "wood")),
+    44: (1, ("door", "stock")), 51: (-1, ("door", "awning")), 54: (1, ("shed",)),
+    55: (-1, ("windows", "ladder", "wood")), 57: (1, ("bay", "stock", "bench")), 77: (-1, ("door", "awning", "stock", "wood")),
+}
+
+
 def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2, h: float = 2.2) -> Mesh:
     """Hrázděný dům: kamenná podezdívka, omítka s tmavými trámy, došková nebo šindelová střecha."""
     rnd = random.Random(seed)
@@ -330,6 +460,7 @@ def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2
     belt = y0 + (2.16 if two else h * 0.52)                       # stropní trám, u přízemních domů vodorovná vzpěra
     door_x = rnd.choice([-0.65, 0.65])
     win_x = -door_x
+    side_back, kit = BACKYARDS[seed]
     # trámy na průčelí (+z), zadní a bočních stěnách; dveře a okna zůstávají volné
     for z in (-hd, hd):
         for x in (-w / 2, 0.0, w / 2):
@@ -341,10 +472,14 @@ def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2
     else:
         side = math.copysign(1.0, win_x)                          # příčka jen v poli bez dveří, pod oknem
         m.beam((0, y0 + 0.62, hd), (side * w / 2, y0 + 0.62, hd), 0.07, TIMBER)
-        m.beam((-w / 2, belt, -hd), (w / 2, belt, -hd), 0.08, TIMBER)
+        if "door" in kit:                                         # vzpěra nesmí vést přes zadní dveře
+            m.beam((0, belt, -hd), (-side_back * w / 2, belt, -hd), 0.08, TIMBER)
+        else:
+            m.beam((-w / 2, belt, -hd), (w / 2, belt, -hd), 0.08, TIMBER)
     for sx in (-1, 1):
         m.beam((sx * w / 2, y1 - 0.42, hd), (sx * (w / 2 - 0.3), y1 - 0.06, hd), 0.07, TIMBER)
-        m.beam((sx * w / 2, y0 + 0.45, -hd), (sx * w / 4, y0, -hd), 0.07, TIMBER)
+        if not ("door" in kit and sx == side_back):
+            m.beam((sx * w / 2, y0 + 0.45, -hd), (sx * w / 4, y0, -hd), 0.07, TIMBER)
         for z in (-d / 2, 0.0, d / 2):
             m.beam((sx * hw, y0, z), (sx * hw, y1, z), 0.09, TIMBER)
         m.beam((sx * hw, belt, -d / 2), (sx * hw, belt, d / 2), 0.09, TIMBER)
@@ -387,8 +522,9 @@ def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2
                 m.box(sx * (hw + 0.02), y, z + dz, 0.06, 0.55, 0.05, TIMBER)
     # střecha
     rise = {"thatch": 0.92, "tile": 1.37}.get(roof, 1.16)
+    _backyard(m, kit, side_back, w, d, y1, belt, two)
     if roof == "thatch":
-        m.gable_roof(w, d, y1, rise, THATCH, overhang=0.3, thickness=0.22, steps=4)
+        _thatch_roof(m, w, d, y1, rise)
     elif roof == "tile":
         m.gable_roof(w, d, y1, rise, hexc("#b85438"), overhang=0.25, thickness=0.07, steps=8, tiles=10)
         dormer(m, -0.45, y1 + rise * 0.24, d * 0.40, 0.56, 0.5, 0.8, PLASTER, hexc("#843e32"))
@@ -402,7 +538,7 @@ def timber_house(seed: int, roof: str = "thatch", w: float = 2.6, d: float = 2.2
     _gable_ends(m, w, d, y1, rise, PLASTER)
     # komín
     cx = rnd.choice([-w / 3, w / 3])
-    chimney(m, cx, -d / 4, y1 + 0.2, y1 + rise + 0.42, 0.35, CASTLE, CASTLE_TOP)
+    chimney(m, cx, -d / 4, y1 + 0.2, y1 + rise + (0.72 if roof == "thatch" else 0.42), 0.35, CASTLE, CASTLE_TOP)
     return m
 
 
@@ -727,6 +863,9 @@ def castle_wall() -> Mesh:
                 m.box(center, y, side, width, 0.335, 0.035, color)
                 m.box(side, y, center, 0.035, 0.335, width, color)
     m.box(0, 2.6, 0, 0.52, 0.42, 0.92, CASTLE_TOP, top=hexc("#d8d3e6"))
+    for x in (-0.25, 0.25):
+        for side in (-1, 1):
+            m.box(x, 2.28, side * 0.545, 0.14, 0.18, 0.09, hexc("#817989"))
     m.box(0, 0, 0, 1.0, 0.13, 1.19, hexc("#5f5967"))
     m.box(0, 0.13, 0, 1.0, 0.10, 1.12, hexc("#817989"))
     return m
@@ -742,8 +881,14 @@ def tower() -> Mesh:
     m.cylinder(0, 4.25, 0, 1.0, 1.6, SLATE, sides=10, r_top=0.0)
     m.cylinder(0, 0, 0, 1.30, 0.23, hexc("#645d6e"), sides=10, top=CASTLE)
     m.cylinder(0, 3.92, 0, 1.25, 0.12, CASTLE_TOP, sides=10)
-    for y in (1.6, 2.8):
-        m.box(0, y, 1.18, 0.14, 0.4, 0.05, hexc("#1f1a2e"))          # střílna
+    apothem = 1.2 * math.cos(math.pi / 10)
+    for k, y in enumerate((2.7, 1.5, 2.3, 1.8, 2.9)):             # střílny dokola
+        a = math.radians(90 + 72 * k)
+        _slit(m, math.cos(a) * apothem, y, math.sin(a) * apothem, -72 * k)
+    for i in range(10):                                           # krakorce pod římsou
+        a = (i + 0.5) / 10 * math.tau
+        part = Mesh().box(0, 3.66, apothem + 0.04, 0.16, 0.27, 0.12, hexc("#817989"))
+        m.merge(part, rot_y=90 - math.degrees(a))
     return m
 
 
@@ -761,6 +906,13 @@ def gate(opened: bool = False) -> Mesh:
             m.beam((side * 0.77, 2.4, z), (side * 0.39, 2.73, z), 0.16, CASTLE_TOP)
         m.box(side * 1.1, 0, 0, 0.88, 0.13, 1.34, hexc("#655d6b"))
     m.box(0, 2.4, 0, 1.4, 1.0, 1.2, CASTLE, top=CASTLE_TOP)
+    for z in (-1, 1):
+        m.box(0, 3.27, z * 0.63, 3.0, 0.14, 0.1, CASTLE_TOP)          # římsa
+        m.box(0, 2.5, z * 0.63, 0.22, 0.34, 0.09, CASTLE_TOP)         # klenák se znakem
+        m.box(0, 2.93, z * 0.605, 0.34, 0.3, 0.04, hexc("#9d3b3b"))
+        m.box(0, 3.0, z * 0.625, 0.12, 0.16, 0.03, hexc("#e8b23a"))
+        for x in (-1.1, 1.1):
+            _slit(m, x, 1.55, z * 0.6, 0 if z > 0 else 180)
     rise = 2.05 if opened else 0.0
     for x in (-0.5, -0.17, 0.17, 0.5):
         m.box(x, 0.35 + rise, 0.3, 0.07, 0.8 if opened else 2.05, 0.07, IRON)
@@ -857,18 +1009,59 @@ def travel_arch(trial: bool = False) -> Mesh:
     return m
 
 
+def _slit(m: Mesh, x, y, z, rot_y) -> None:
+    """Střílna s kamenným ostěním na stěně otočené do směru rot_y."""
+    part = Mesh().box(0, 0, 0, 0.1, 0.55, 0.05, hexc("#1f1a2e"))
+    part.box(0, -0.06, 0.015, 0.26, 0.07, 0.07, CASTLE_TOP)
+    part.box(0, 0.55, 0.012, 0.22, 0.07, 0.065, CASTLE_TOP)
+    m.merge(part, offset=(x, y, z), rot_y=rot_y)
+
+
 def keep() -> Mesh:
-    """Hradní věž/citadela 4×4."""
+    """Hradní věž/citadela 4×4: patka, střílny, ochoz se zuby na krakorcích, čtyři nárožní věžičky a schody."""
     m = Mesh()
+    dark = hexc("#77717f")
     m.box(0, 0, 0, 3.6, 5.5, 3.6, CASTLE, top=CASTLE_TOP)
+    base = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+    m.loft([[(x * r, y, z * r) for x, z in base] for y, r in ((0.0, 1.98), (0.7, 1.8))], dark)
+    m.box(0, 2.62, 0, 3.72, 0.13, 3.72, CASTLE_TOP)
+    for side in range(4):
+        rot = side * 90
+        face = Mesh()
+        for x in (-0.62, 0.0, 0.62):                            # krakorce
+            face.prism([(1.79, 4.9), (2.04, 5.3), (1.79, 5.3)][::-1], x - 0.09, x + 0.09, dark)
+        face.box(0, 5.27, 1.9, 2.3, 0.16, 0.34, CASTLE_TOP)
+        face.box(0, 5.42, 1.97, 2.2, 0.42, 0.2, CASTLE)
+        for x in (-0.76, 0.0, 0.76):                            # cimbuří
+            face.box(x, 5.84, 1.97, 0.42, 0.4, 0.22, CASTLE_TOP, top=hexc("#d8d3e6"))
+        for x, y in ((-0.6, 1.4), (0.6, 3.7)) if side else ():
+            _slit(face, x, y, 1.82, 0)
+        m.merge(face, rot_y=rot)
     for x in (-1.6, 1.6):
         for z in (-1.6, 1.6):
             m.cylinder(x, 0, z, 0.55, 6.6, CASTLE_TOP, sides=8)
-            m.cylinder(x, 6.6, z, 0.6, 1.0, SLATE, sides=8, r_top=0.0)
-    m.box(0, 0, 1.81, 0.9, 1.5, 0.05, hexc("#4e3324"))
-    for y in (2.5, 4.0):
-        for x in (-0.8, 0.8):
-            m.box(x, y, 1.81, 0.25, 0.5, 0.05, hexc("#f7c66a"))
+            m.cylinder(x, 0, z, 0.63, 0.62, dark, sides=8, r_top=0.57)
+            for y in (2.62, 6.38):
+                m.cylinder(x, y, z, 0.61, 0.14, dark, sides=8)
+            m.cylinder(x, 6.6, z, 0.66, 0.98, SLATE, sides=8, r_top=0.0)
+            m.box(x, 7.55, z, 0.045, 0.34, 0.045, IRON)
+            if z > 0:
+                _slit(m, x, 4.6, z + 0.52, 0)
+    roof = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+    m.loft([[(x * r, y, z * r) for x, z in roof] for y, r in ((5.48, 1.3), (6.55, 0.06))], tone(SLATE, 0.92))
+    # vstup po schodech
+    for k in range(3):
+        m.box(0, 0, 2.2 - k * 0.14, 1.5 - k * 0.14, 0.15 * (k + 1), 0.28, CASTLE_TOP)
+    m.box(0, 0, 1.86, 1.25, 0.45, 0.2, dark)
+    door(m, 0, 0.45, 1.93, 0.95, 1.9, hexc("#4e3324"), dark)
+    _arch_blocks(m, 0, 2.44, 1.9, 0.5, 0.34, 0.2, 0.22, CASTLE_TOP, CASTLE_TOP, count=5)
+    for y in (3.25, 4.25):
+        for x in (-0.66, 0.66):
+            m.box(x, y, 1.81, 0.28, 0.52, 0.05, hexc("#f7c66a"))
+            m.box(x, y - 0.07, 1.84, 0.4, 0.08, 0.11, dark)
+    m.box(0, 3.3, 1.83, 0.5, 0.9, 0.04, hexc("#9d3b3b"))
+    m.box(0, 3.6, 1.855, 0.18, 0.3, 0.025, hexc("#e8b23a"))
+    m.box(0, 4.18, 1.85, 0.66, 0.06, 0.07, WOOD_DARK)
     return m
 
 
@@ -905,6 +1098,38 @@ def royal_castle(style: int) -> Mesh:
         m.cylinder(x, height, z, radius + 0.14, 1.8 if style == 1 else 2.45, roof, sides=10, r_top=0.03)
         for y in (2.4, 4.2, height - 1.4):
             m.box(x, y, z + radius, 0.13, 0.48, 0.04, hexc("#4d4136"))
+    dark = hexc("#614734")
+    for x, z, width, depth, height in (                        # okna i vzadu a na bocích křídel
+            (-0.5, -0.75, 4.1, 4.1, 7.7), (-3.15, 0.1, 3.0, 4.9, 4.9 + style * 0.3), (2.65, 0.4, 3.1, 4.5, 5.9 - style * 0.35)):
+        for floor in range(2, int(height), 1 if width > 4 else 2):
+            for dx in (-0.62, 0.62):
+                m.box(x + dx, floor, z - depth / 2 - 0.02, 0.27, 0.53, 0.05, dark)
+                m.box(x + dx, floor - 0.07, z - depth / 2 - 0.05, 0.4, 0.07, 0.1, trim)
+        if width < 4:
+            edge = x + math.copysign(width / 2 + 0.02, x)
+            for floor in (2, 3.6):
+                for dz in (-0.7, 0.7):
+                    m.box(edge, floor, z + dz, 0.05, 0.53, 0.27, dark)
+    # cimbuří na hraně podezdívky (vpředu mimo bránu)
+    for k in range(17):
+        x = -4.8 + k * 0.6
+        if abs(x) > 1.3:
+            m.box(x, 0.88, 3.22, 0.34, 0.34, 0.24, stone, top=trim)
+        m.box(x, 0.88, -3.22, 0.34, 0.34, 0.24, stone, top=trim)
+    for k in range(9):
+        for x in (-4.92, 4.92):
+            m.box(x, 0.88, -2.4 + k * 0.6, 0.24, 0.34, 0.34, stone, top=trim)
+    for y, depth in ((0.0, 0.34), (0.3, 0.22), (0.6, 0.1)):    # schodiště k bráně
+        m.box(0, y, 3.34 + depth / 2, 2.1, 0.3, depth, trim)
+    m.box(0, 0, -3.37, 0.9, 0.75, 0.06, TIMBER)                # zadní branka
+    _arch_blocks(m, 0, 2.98, 2.95, 0.88, 0.62, 0.3, 0.36, stone, trim, count=7)
+    m.box(0, 3.05, 2.9, 0.6, 0.55, 0.14, hexc("#9d3b3b"))
+    m.box(0, 3.17, 2.98, 0.24, 0.3, 0.05, hexc("#e8b23a"))
+    for x in (-1.45, 1.45):
+        m.box(x, 1.55, 3.0, 0.46, 1.25, 0.05, hexc("#9d3b3b"))
+        m.box(x, 2.0, 3.035, 0.18, 0.3, 0.03, hexc("#e8b23a"))
+        m.box(x, 2.78, 3.0, 0.6, 0.07, 0.1, WOOD_DARK)
+        m.box(x, 0.85, 2.92, 0.14, 2.0, 0.14, trim)
     for x in (-1.0, 1.0):
         m.box(x, 0.88, 2.95, 0.27, 2.25, 0.35, trim)
     m.box(0, 2.58, 2.95, 2.35, 0.45, 0.38, trim)
@@ -914,20 +1139,89 @@ def royal_castle(style: int) -> Mesh:
     return m
 
 
+def _lancet(wide, high, glass) -> Mesh:
+    """Vysoké okno s lomeným obloukem na stěně z = 0, lícem k +z."""
+    hw = wide / 2
+    part = Mesh()
+    part.loft([[(x, y, z) for x, y in ((-hw, 0), (hw, 0), (hw, high * 0.74), (0, high), (-hw, high * 0.74))]
+               for z in (-0.01, 0.035)], glass)
+    part.box(0, -0.09, 0.04, wide + 0.16, 0.1, 0.11, CASTLE_TOP)
+    for side in (-1, 1):
+        part.box(side * (hw + 0.035), 0, 0.02, 0.08, high * 0.73, 0.075, CASTLE_TOP)
+        part.beam((side * (hw + 0.035), high * 0.71, 0.03), (0, high + 0.05, 0.03), 0.075, CASTLE_TOP)
+    return part
+
+
+def _rose(radius) -> Mesh:
+    """Kruhové okno s kamenným rámem a křížením na stěně z = 0, lícem k +z."""
+    part = Mesh()
+    part.rod((0, 0, -0.01), (0, 0, 0.035), radius, hexc("#8fb6d8"), sides=8)
+    for i in range(8):
+        a, b = i * math.tau / 8, (i + 1) * math.tau / 8
+        ring = [(math.cos(t) * r, math.sin(t) * r) for t, r in
+                ((a, radius - 0.02), (a, radius + 0.09), (b, radius + 0.09), (b, radius - 0.02))]
+        part.loft([[(x, y, z) for x, y in ring] for z in (0.0, 0.075)], CASTLE_TOP)
+    for angle in (0, 60, 120):
+        a = math.radians(angle)
+        x, y = math.cos(a) * radius, math.sin(a) * radius
+        part.beam((-x, -y, 0.046), (x, y, 0.046), 0.032, CASTLE_TOP)
+    return part
+
+
+def _cross_finial(m: Mesh, x, y, z, high) -> None:
+    gold = hexc("#d9a83a")
+    m.box(x, y, z, 0.07, high, 0.07, gold)
+    m.box(x, y + high * 0.6, z, high * 0.6, 0.07, 0.06, gold)
+
+
 def town_church() -> Mesh:
     m = Mesh()
+    buttress = hexc("#8d8897")
     m.box(0, 0, 0, 2.8, 3.1, 4.3, CASTLE)
-    nave = Mesh().gable_roof(4.3, 2.8, 3.1, 1.5, SHINGLE, steps=7, tiles=10)
+    m.box(0, 0, 0, 2.94, 0.28, 4.44, buttress, top=CASTLE_TOP)
+    nave = Mesh().gable_roof(4.3, 2.8, 3.1, 1.5, SHINGLE, steps=7, tiles=8)
     _gable_ends(nave, 4.3, 2.8, 3.1, 1.5, CASTLE)
     m.merge(nave, rot_y=90)
+    for side in (-1, 1):                                        # opěráky se šikmou hlavou
+        for z in (-2.05, -0.92, 0.17):
+            foot, head = side * 1.63, side * 1.38
+            for lower, upper, out in ((0.0, 1.45, foot), (1.45, 2.35, side * 1.54)):
+                m.loft([[(head, lower, q), (out, lower, q), (out, upper, q), (head, upper + 0.3, q)]
+                        for q in (z - 0.15, z + 0.15)], buttress)
+        for z in (-1.49, -0.38):
+            m.merge(_lancet(0.34, 1.45, hexc("#c9954f")), offset=(side * 1.4, 0.95, z), rot_y=side * 90)
+    m.merge(_rose(0.42), offset=(0, 2.45, -2.15), rot_y=180)
+    for x in (-0.82, 0.82):
+        m.merge(_lancet(0.3, 1.2, hexc("#c9954f")), offset=(x, 0.95, -2.15), rot_y=180)
+    _cross_finial(m, 0, 4.6, -2.2, 0.55)
+    # zvonice
     m.box(0, 0, 1.65, 1.75, 5.8, 1.55, CASTLE_TOP)
-    m.cylinder(0, 5.8, 1.65, 1.08, 2.6, SLATE, sides=4, r_top=0.0)
-    for side in (-1, 1):
-        for z in (-1.5, -0.45, 0.6):
-            m.box(side * 1.41, 1.25, z, 0.05, 1.02, 0.33, hexc("#ac8658"))
-            m.box(side * 1.46, 1.4, z, 0.11, 0.05, 0.37, CASTLE_TOP)
-    door(m, 0, 0, 2.43, 0.95, 2.0, WOOD_DARK, CASTLE_TOP)
-    m.box(0, 4.85, 2.44, 0.38, 0.67, 0.08, hexc("#443c3a"))
+    for y in (4.45, 5.72):
+        m.box(0, y, 1.65, 1.93, 0.13, 1.73, buttress, top=CASTLE_TOP)
+    for x in (-0.82, 0.82):                                     # nárožní lizény průčelí
+        m.box(x, 0, 2.43, 0.2, 4.45, 0.14, buttress)
+    for rot, half in ((0, 0.775), (180, 0.775), (90, 0.875), (-90, 0.875)):
+        opening = Mesh().box(0, 4.68, half + 0.005, 0.72, 0.86, 0.05, hexc("#2b2433"))
+        opening.box(0, 5.5, half + 0.05, 0.86, 0.1, 0.12, buttress)
+        for side in (-1, 1):
+            opening.box(side * 0.4, 4.68, half + 0.04, 0.09, 0.83, 0.1, buttress)
+        if rot == 0:                                            # zvon na trámu v čelním okně
+            opening.box(0, 5.34, half + 0.07, 0.72, 0.07, 0.08, TIMBER)
+            opening.cylinder(0, 4.92, half + 0.1, 0.23, 0.12, hexc("#b8893a"), sides=8, r_top=0.16)
+            opening.cylinder(0, 5.04, half + 0.1, 0.16, 0.26, hexc("#c99a45"), sides=8, r_top=0.09)
+            opening.box(0, 5.29, half + 0.09, 0.07, 0.07, 0.07, IRON)
+            opening.cylinder(0, 4.82, half + 0.1, 0.05, 0.11, IRON, sides=6)
+        else:                                                   # dřevěné žaluzie
+            for k in range(3):
+                opening.sheet([(-0.36, 4.86 + k * 0.25, half + 0.02), (0.36, 4.86 + k * 0.25, half + 0.02),
+                               (0.36, 4.75 + k * 0.25, half + 0.12), (-0.36, 4.75 + k * 0.25, half + 0.12)][::-1],
+                              0.04, WOOD)
+        m.merge(opening, offset=(0, 0, 1.65), rot_y=rot)
+    m.cylinder(0, 5.83, 1.65, 1.16, 0.24, SLATE, sides=4, r_top=0.93)
+    m.cylinder(0, 6.05, 1.65, 0.94, 2.3, tone(SLATE, 1.08), sides=4, r_top=0.03)
+    _cross_finial(m, 0, 8.3, 1.65, 0.62)
+    door(m, 0, 0.13, 2.43, 0.95, 2.0, WOOD_DARK, CASTLE_TOP, step=buttress)
+    m.merge(_rose(0.34), offset=(0, 3.35, 2.425))
     return m
 
 
