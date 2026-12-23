@@ -98,3 +98,28 @@ func test_barrel_stands_on_lowest_point() -> void:
 	assert_almost_eq(base.y, w.height_at(5.5 - half, 5.5), 0.001)
 	assert_lt(base.y, c.y)
 	w.free()
+
+
+func test_town_hall_arcade_is_open() -> void:
+	# podloubí vypadá průchozí, tak v něm nesmí být neviditelná zeď; dům za ním a pilíře drží dál
+	for yaw: float in [0.0, 90.0, 180.0, -90.0]:
+		var w := GridWorld.new()
+		w.map_size = Vector2i(20, 20)
+		w._body = StaticBody3D.new()
+		w.add_child(w._body)
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), Vector3(10, 0, 10))
+		w._add_town_hall_colliders(xf, absf(yaw) == 90.0)
+		var hit := func(local: Vector3) -> bool:
+			var p := xf * local
+			for id in w._body.get_shape_owners():
+				var at: Vector3 = w._body.shape_owner_get_transform(id).origin
+				var half: Vector3 = (w._body.shape_owner_get_shape(id, 0) as BoxShape3D).size * 0.5
+				if absf(p.x - at.x) < half.x and absf(p.y - at.y) < half.y and absf(p.z - at.z) < half.z:
+					return true
+			return false
+		assert_false(hit.call(Vector3(0.62, 1.2, 1.3)), "podloubí je volné (%d°)" % yaw)
+		assert_false(hit.call(Vector3(0.0, 1.2, 2.0)), "střední oblouk je volný (%d°)" % yaw)
+		assert_true(hit.call(Vector3(0.62, 1.2, 2.0)), "pilíř drží (%d°)" % yaw)
+		assert_true(hit.call(Vector3(0.0, 1.2, 0.0)), "dům drží (%d°)" % yaw)
+		assert_true(hit.call(Vector3(0.0, 0.2, 1.3)), "podlaha podloubí drží (%d°)" % yaw)
+		w.free()

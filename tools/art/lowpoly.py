@@ -551,7 +551,7 @@ LOOSE = {
     "far_mountain": "kulisa za hranicí světa", "far_hills": "kulisa za hranicí světa", "far_castle": "kulisa za hranicí světa",
 }
 # Modely, které visí, plavou, otáčejí se nebo je jde podejít: jejich dno ve výšce 0 je vidět.
-SEEN_BELOW = ("bridge", "chains", "torch", "boat_", "chest_", "jetty")
+SEEN_BELOW = ("event_crystal_socket", "bridge", "chains", "torch", "boat_", "chest_", "jetty")
 
 
 def finish(path, name: str, mesh: Mesh, stone=None) -> None:

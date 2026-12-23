@@ -1570,7 +1570,9 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 		var node := Visual.model(model_name)
 		node.transform = xf
 		add_child(node)
-	if ch in BLOCKING:
+	if kind == "town_hall":
+		_add_town_hall_colliders(xf, absf(posmod(int(yaw), 180) - 90.0) < 1.0)
+	elif ch in BLOCKING:
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
 		if kind == "castle_wall" or kind == "tower":
 			size = COLLIDER.get(kind, Vector2(1, 1))
@@ -1588,6 +1590,16 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 		for side in [-1.0, 1.0]:
 			_add_rooted_collider(xf.origin + across * 1.25 * side, Vector3(1.0, 4.0, 1.0))
 	return true
+
+
+## Radnice blokuje dům za podloubím, pilíře a zvýšenou podlahu. Pod oblouky se dá vejít (na sokl se vyskočí).
+func _add_town_hall_colliders(xf: Transform3D, turned: bool) -> void:
+	var parts: Array = [[Vector3(0, 0, -0.9), Vector3(7.0, 3.0, 3.2)], [Vector3(0, 0, 1.6), Vector3(7.0, 0.4, 1.8)]]
+	for k in 6:
+		parts.append([Vector3(-3.1 + k * 1.24, 0, 2.0), Vector3(0.42, 3.0, 0.42)])
+	for part: Array in parts:
+		var size: Vector3 = part[1]
+		_add_rooted_collider(xf * (part[0] as Vector3), Vector3(size.z, size.y, size.x) if turned else size)
 
 
 ## Původní drobné objekty (plot, sud…) v mapách se stylem kreslené dávkově, se stejným natočením a kolizí.

@@ -62,6 +62,8 @@ def tree(seed: int, autumn: bool = False) -> Mesh:
         (0.26, [(-0.34, 2.06, 0.02, 0.66, 0.60, 0.70), (0.56, 2.30, -0.22, 0.72, 0.68, 0.70),
                 (0.24, 2.66, 0.24, 0.80, 0.70, 0.74)]),
     )[variant]
+    if autumn:                                                  # podzimní koruna je širší a plošší
+        crowns = [(x * 1.18, y - 0.06, z * 1.1, rx * 1.05, ry * 0.8, rz * 1.02) for x, y, z, rx, ry, rz in crowns]
     color = hexc((("#b9851f", "#ac501d", "#943c1d") if autumn else ("#569a42", "#468c4a", "#639f40"))[variant])
     _faceted(m, [(0, 0, 0, 0.25, 0.25), (lean, 1.8, 0, 0.105, 0.105)], WOOD, rnd, sides=6)
     for x, y, z, _, ry, _ in crowns[:2]:                        # větve nesoucí spodní chomáče
@@ -843,9 +845,9 @@ def market_stall(kind: int) -> Mesh:
             goods.rod((x, y, -0.12), (x, y, 0.4), 0.075, hexc(bolts[k]), sides=8)
             goods.rod((x, y, -0.15), (x, y, 0.43), 0.02, WOOD, sides=5)
         for k in range(4):                                                   # složené látky ve dvou komínkách
-            goods.box(0.12, 0.89 + 0.055 * k, 0.12, 0.3 - 0.02 * (k % 2), 0.05, 0.36, hexc(bolts[(k + 2) % 6]))
+            goods.box(0.12, 0.89 + 0.055 * k, 0.12, 0.3 - 0.02 * (k % 2), 0.055, 0.36, hexc(bolts[(k + 2) % 6]))
             if k < 3:
-                goods.box(0.5, 0.89 + 0.055 * k, 0.16, 0.28, 0.05, 0.34 - 0.03 * (k % 2), hexc(bolts[(k + 5) % 6]))
+                goods.box(0.5, 0.89 + 0.055 * k, 0.16, 0.28, 0.055, 0.34 - 0.03 * (k % 2), hexc(bolts[(k + 5) % 6]))
         goods.box(0.46, 0.44, 0.46, 0.5, 0.45, 0.02, cloth)                   # ukázka přes hranu pultu
         goods.box(0.46, 0.44, 0.474, 0.5, 0.06, 0.012, cream)
         for k in range(3):
@@ -865,7 +867,7 @@ def market_stall(kind: int) -> Mesh:
             m.sheet([(-0.88, ya, za), (0.88, ya, za), (0.88, yb, zb), (-0.88, yb, zb)], 0.035, tone(hexc("#8a5a3b"), (1.0, 0.88, 1.1)[k % 3]))
         for i in range(4):                                                   # krátký barevný volán
             x0, x1 = -0.8 + i * 0.4, -0.4 + i * 0.4
-            m.sheet([(x0, 1.96, 0.76), (x0, 1.82, 0.78), ((x0 + x1) / 2, 1.76, 0.78), (x1, 1.82, 0.78), (x1, 1.96, 0.76)], 0.02,
+            m.sheet([(x0, 1.99, 0.78), (x0, 1.84, 0.79), ((x0 + x1) / 2, 1.78, 0.79), (x1, 1.84, 0.79), (x1, 1.99, 0.78)], 0.02,
                     cloth if i % 2 == 0 else cream)
         m.rod((-0.76, 1.8, -0.36), (0.76, 1.8, -0.36), 0.025, IRON, sides=6)
         for k, x in enumerate((-0.52, -0.24, 0.3, 0.56)):                     # kýty a klobásy na háku

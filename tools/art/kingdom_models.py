@@ -1816,7 +1816,7 @@ def orchard_tree(seed: int) -> Mesh:
     for k in range(11):
         x, y, z, rx, ry, rz = crowns[k % 3]
         a = k * 2.4
-        px, pz, py = x + math.cos(a) * rx * 0.95, z + math.sin(a) * rz * 0.95, y - ry * 0.25 + 0.1 * (k % 3)
+        px, pz, py = x + math.cos(a) * rx * 0.88, z + math.sin(a) * rz * 0.88, y - ry * 0.25 + 0.1 * (k % 3)
         if pear:
             _faceted(m, [(px, py - 0.08, pz, 0.035, 0.035), (px, py - 0.03, pz, 0.068, 0.068), (px, py + 0.03, pz, 0.045, 0.045), (px, py + 0.1, pz, 0.018, 0.018)], fruit, rnd, sides=5)
         else:
