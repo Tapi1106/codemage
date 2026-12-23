@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repository=Tapi1106/codemage
-export GH_PROMPT_DISABLED=1
+manifest_url=https://raw.githubusercontent.com/Tapi1106/codemage/main/tools/install/release.tsv
+release_url=https://github.com/Tapi1106/codemage/releases/download
+package=CodeMage-Linux-x86_64.tar.gz
 source_script=$(readlink -f -- "$0")
 play=false
 gui=false
@@ -59,8 +60,19 @@ fi
 
 mkdir -p -- "$target"
 target=$(cd -- "$target" && pwd -P)
+# Zbytky po pádu poznáme podle vlastní značky. Živý proces (i znovu
+# přidělené PID) má přednost před úklidem. Bez /proc raději neuklízíme.
+if [[ -d /proc/$$ ]]; then
+    for old in "$target"/.setup-????????; do
+        owner="$old/.codemage-setup.pid"
+        [[ -d $old && -O $old && ! -L $old && -f $owner && ! -L $owner ]] || continue
+        pid=$(<"$owner") || continue
+        if [[ $pid =~ ^[1-9][0-9]*$ && ! -d /proc/$pid ]]; then rm -rf -- "$old" || :; fi
+    done
+fi
 stage=$(mktemp -d -- "$target/.setup-XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
+printf '%s\n' "$$" > "$stage/.codemage-setup.pid"
 
 cat > "$stage/probe.cpp" <<'EOF'
 #include <concepts>
@@ -78,9 +90,20 @@ probe_compiler() {
     return 1
 }
 
+source_directory=$(dirname -- "$source_script")
+local_archive="$source_directory/$package"
+use_local=false
+curl_args=(-q --proto =https --proto-redir =https --tlsv1.2 --max-redirs 5 -fsSL)
+if ! $play && [[ ! -v CODEMAGE_UPDATE_BASE && -f $source_directory/release.tsv && -f $local_archive ]]; then
+    use_local=true
+fi
+
 if ! $play; then
-    if ! command -v curl >/dev/null; then install_packages curl ca-certificates; fi
+    if ! $use_local && ! command -v curl >/dev/null; then
+        install_packages curl ca-certificates
+    fi
     if ! probe_compiler; then
+        if $test_install && [[ -v CODEMAGE_UPDATE_BASE ]]; then fail 'Pro zkoušku chybí kompilátor C++20.'; fi
         printf 'Instaluji kompilátor C++20 pro druhé dějství…\n'
         if command -v pacman >/dev/null; then install_packages gcc
         elif command -v dnf >/dev/null || command -v zypper >/dev/null; then install_packages gcc-c++
@@ -93,56 +116,77 @@ active="$target/active.txt"
 version_pattern='^v[0-9]+\.[0-9]+\.[0-9]+(-[[:alnum:]][[:alnum:].-]*)?$'
 old_version=''
 if [[ -f $active ]]; then old_version=$(<"$active"); fi
-source_directory=$(dirname -- "$source_script")
-local_archive="$source_directory/CodeMage-Linux-x86_64.tar.gz"
-if [[ -n ${CODEMAGE_MANIFEST_FILE:-} && $test_install == true ]]; then
-    manifest=$(<"$CODEMAGE_MANIFEST_FILE")
-elif [[ -f $source_directory/release.tsv && -f $local_archive ]]; then
-    manifest=$(<"$source_directory/release.tsv")
-elif ! manifest=$(gh api "repos/$repository/contents/tools/install/release.tsv" \
-    -H 'Accept: application/vnd.github.raw+json' 2>/dev/null); then
-    [[ $old_version =~ $version_pattern && -x "$target/$old_version/CodeMage.x86_64" ]] ||
-        fail 'Aktualizace vyžaduje přístup k CodeMage a přihlášení přes gh auth login.'
-    manifest=''
-fi
+fetch_game() {
+    local archive=$local_archive
+    if ! $use_local; then
+        archive="$stage/game.tar.gz"
+        curl "${curl_args[@]}" --connect-timeout 10 --max-time 1800 --speed-limit 1 --speed-time 30 \
+            "$release_url/$version/$package" -o "$archive" || return 1
+    fi
+    printf '%s  %s\n' "$linux_hash" "$archive" | sha256sum --check --status &&
+    tar --force-local --extract --gzip --file "$archive" --directory "$stage" &&
+    test -x "$stage/CodeMage/CodeMage.x86_64" &&
+    test -s "$stage/CodeMage/CodeMage.pck" &&
+    test -s "$stage/CodeMage/libcpplite.linux.template_release.x86_64.so" &&
+    mv -T -- "$stage/CodeMage" "$target/$version"
+}
 
-version=$old_version
-if [[ -n $manifest ]]; then
-    IFS=$'\t' read -r version windows_hash linux_hash <<< "$manifest"
-    [[ $version =~ $version_pattern && $linux_hash =~ ^[a-f0-9]{64}$ ]] || fail 'Seznam vydání je neplatný.'
-    if [[ ! -x "$target/$version/CodeMage.x86_64" ]]; then
-        fetch_game() {
-            local archive=$local_archive
-            if [[ ! -f $source_directory/release.tsv || ! -f $archive ]]; then
-                archive="$stage/game.tar.gz"
-                gh release download "$version" --repo "$repository" \
-                    --pattern CodeMage-Linux-x86_64.tar.gz --output "$archive" || return 1
-            fi
-            printf '%s  %s\n' "$linux_hash" "$archive" | sha256sum --check --status &&
-            tar --extract --gzip --file "$archive" --directory "$stage" &&
-            test -x "$stage/CodeMage/CodeMage.x86_64" &&
-            test -s "$stage/CodeMage/CodeMage.pck" &&
-            test -s "$stage/CodeMage/libcpplite.linux.template_release.x86_64.so" &&
-            mv -T -- "$stage/CodeMage" "$target/$version"
-        }
-        installed=false
-        if $gui; then
-            if (printf '# Stahuji a ověřuji hru…\n'; fetch_game; result=$?; printf '100\n'; exit "$result") |
-               zenity --progress --pulsate --auto-close --no-cancel --title='CodeMage'; then installed=true; fi
-        elif fetch_game; then installed=true
+update() {
+    local base manifest file="$stage/release.tsv"
+    if [[ -v CODEMAGE_UPDATE_BASE ]]; then
+        base=$CODEMAGE_UPDATE_BASE
+        if [[ ! $base =~ ^http://(127\.0\.0\.1|localhost):([1-9][0-9]{0,4})$ ]] || (( BASH_REMATCH[2] > 65535 )); then
+            printf 'Neplatná místní adresa aktualizací.\n' >&2
+            return 1
         fi
-        if ! $installed; then
-            [[ $old_version =~ $version_pattern && -x "$target/$old_version/CodeMage.x86_64" ]] ||
-                fail 'Hru se nepodařilo stáhnout nebo ověřit.'
-            version=$old_version
+        manifest_url="$base/release.tsv"
+        release_url=$base
+        curl_args=(-q --proto =http --noproxy '*' -fsS)
+    fi
+    if [[ -n ${CODEMAGE_MANIFEST_FILE:-} && $test_install == true && ! -v CODEMAGE_UPDATE_BASE ]]; then
+        file=$CODEMAGE_MANIFEST_FILE
+    elif $use_local; then
+        file="$source_directory/release.tsv"
+    else
+        curl "${curl_args[@]}" --connect-timeout 5 --max-time 10 --max-filesize 4096 \
+            "$manifest_url" -o "$file" || return 1
+    fi
+    # read -d '' odmítne vložený NUL, regulární výraz vyžaduje právě dva tabulátory.
+    local format=$'^([^\t]+)\t([a-f0-9]{64})\t([a-f0-9]{64})\r?\n?$'
+    if IFS= read -r -d '' manifest < "$file" || [[ ! $manifest =~ $format ]]; then
+        printf 'Seznam vydání je neplatný.\n' >&2
+        return 1
+    fi
+    version=${BASH_REMATCH[1]}
+    linux_hash=${BASH_REMATCH[3]}
+    [[ $version =~ $version_pattern ]] || { printf 'Neplatná verze hry.\n' >&2; return 1; }
+    if [[ ! -x "$target/$version/CodeMage.x86_64" ]]; then
+        if $gui; then
+            (printf '# Stahuji a ověřuji hru…\n'; fetch_game; result=$?; printf '100\n'; exit "$result") |
+                zenity --progress --pulsate --auto-close --no-cancel --title='CodeMage' || return 1
+        else
+            fetch_game || return 1
         fi
     fi
-    printf '%s\n' "$version" > "$stage/active.txt"
-    mv -fT -- "$stage/active.txt" "$active"
+    if [[ $old_version != "$version" ]]; then
+        printf '%s\n' "$version" > "$stage/active.txt" && mv -fT -- "$stage/active.txt" "$active" || return 1
+    fi
+}
+
+if ! update; then
+    if $play && [[ $old_version =~ $version_pattern && -x "$target/$old_version/CodeMage.x86_64" ]]; then
+        printf 'Aktualizace se nezdařila. Spouštím nainstalovanou verzi…\n' >&2
+        version=$old_version
+    else
+        fail 'Hru se nepodařilo stáhnout nebo ověřit.'
+    fi
 fi
 
 if ! $play; then
-    if [[ "$source_script" != "$target/CodeMage.sh" ]]; then install -m 755 -- "$source_script" "$target/CodeMage.sh"; fi
+    if [[ "$source_script" != "$target/CodeMage.sh" ]]; then
+        install -m 755 -- "$source_script" "$stage/CodeMage.sh"
+        mv -fT -- "$stage/CodeMage.sh" "$target/CodeMage.sh"
+    fi
     if $menu; then
         menu_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
         mkdir -p -- "$menu_dir"
@@ -164,7 +208,7 @@ EOF
 fi
 
 if [[ -f "$target/$version/CodeMage.png" ]]; then
-    install -m 644 -- "$target/$version/CodeMage.png" "$target/CodeMage.png"
+    install -m 644 -- "$target/$version/CodeMage.png" "$target/CodeMage.png" || :
 fi
 rm -rf -- "$stage"
 trap - EXIT

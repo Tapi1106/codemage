@@ -12,7 +12,9 @@ using System.Windows.Forms;
 
 internal static class Installer
 {
-    private const string Repository = "Tapi1106/codemage";
+    private const string Manifest = "https://raw.githubusercontent.com/Tapi1106/codemage/main/tools/install/release.tsv";
+    private const string Release = "https://github.com/Tapi1106/codemage/releases/download";
+    private const string Package = "CodeMage-Windows-x86_64.zip";
     private const string CompilerUrl = "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip";
     private const string CompilerHash = "3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1";
     private const string CompilerDirectory = "gcc-16.2.0";
@@ -24,13 +26,16 @@ internal static class Installer
     private static int Main(string[] args)
     {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        if ((args.Length == 2 || args.Length == 3) && args[0] == "--test")
+        bool testPlay = args.Length == 2 && args[0] == "--play" && args[1] == "--test";
+        if (testPlay || ((args.Length == 2 || args.Length == 3) && args[0] == "--test"))
         {
             try
             {
                 string manifest = args.Length == 3 ? File.ReadAllText(args[2]) : null;
-                var game = Install(args[1], Console.WriteLine, manifest);
-                using (var process = Process.Start(GameProcess(args[1], game, "--headless --quit-after 8")))
+                string root = testPlay ? Path.GetDirectoryName(ThisExe) : Path.GetFullPath(args[1]);
+                var game = InstallOrPlay(root, testPlay, Console.WriteLine, manifest);
+                if (!testPlay) CopyLauncher(root);
+                using (var process = Process.Start(GameProcess(root, game, "--headless --quit-after 8")))
                 {
                     if (!process.WaitForExit(30000)) throw new IOException("Hra se při zkoušce neukončila.");
                     return process.ExitCode;
@@ -45,20 +50,65 @@ internal static class Installer
         return 0;
     }
 
-    private sealed class DownloadClient : WebClient
+    private static string UpdateBase()
     {
-        protected override WebRequest GetWebRequest(Uri address)
+        string value = Environment.GetEnvironmentVariable("CODEMAGE_UPDATE_BASE");
+        if (value == null) return null;
+        if (!Regex.IsMatch(value, @"\Ahttp://(?:127\.0\.0\.1|localhost):[1-9][0-9]{0,4}\z") ||
+            int.Parse(value.Substring(value.LastIndexOf(':') + 1)) > 65535)
+            throw new IOException("Neplatná místní adresa aktualizací.");
+        return value;
+    }
+
+    private static void Download(string url, string file, bool manifest = false)
+    {
+        Uri address = new Uri(url);
+        bool local = address.Scheme == "http";
+        var elapsed = Stopwatch.StartNew();
+        int limit = manifest ? 10000 : 1800000;
+        for (int i = 0; i <= 5; i++)
         {
-            WebRequest request = base.GetWebRequest(address);
-            request.Timeout = 10000;
-            return request;
+            var request = (HttpWebRequest)WebRequest.Create(address);
+            if (local) request.Proxy = null;
+            request.AllowAutoRedirect = false;
+            request.Timeout = Math.Min(manifest ? 10000 : 30000, Math.Max(1, limit - (int)elapsed.ElapsedMilliseconds));
+            request.ReadWriteTimeout = request.Timeout;
+            using (var response = (HttpWebResponse)request.GetResponse())
+            {
+                if ((int)response.StatusCode >= 300 && (int)response.StatusCode < 400)
+                {
+                    Uri next;
+                    if (!Uri.TryCreate(address, response.Headers["Location"], out next) ||
+                        (local ? next.Authority != address.Authority || next.Scheme != "http" : next.Scheme != "https"))
+                        throw new IOException("Nepovolené přesměrování aktualizace.");
+                    address = next;
+                    continue;
+                }
+                if (response.StatusCode != HttpStatusCode.OK) break;
+                using (var input = response.GetResponseStream())
+                using (var output = File.Create(file))
+                {
+                    byte[] buffer = new byte[65536];
+                    int count;
+                    while ((count = input.Read(buffer, 0, buffer.Length)) != 0)
+                    {
+                        if (elapsed.ElapsedMilliseconds > limit) throw new IOException("Čas pro stažení vypršel.");
+                        if (manifest && output.Length + count > 4096) throw new IOException("Seznam vydání je příliš dlouhý.");
+                        output.Write(buffer, 0, count);
+                    }
+                    if (response.ContentLength >= 0 && output.Length != response.ContentLength)
+                        throw new IOException("Stahování bylo přerušeno.");
+                }
+                return;
+            }
         }
+        throw new IOException("Stažení aktualizace se nezdařilo.");
     }
 
     private static void Extract(string url, string hash, string archive, string destination, string local = null)
     {
         if (local == null)
-            using (var client = new DownloadClient()) client.DownloadFile(url, archive);
+            Download(url, archive);
         else
             archive = local;
         string actual;
@@ -69,31 +119,23 @@ internal static class Installer
         ZipFile.ExtractToDirectory(archive, destination);
     }
 
-    private static string GitHub(string arguments)
+    // Zámek vznikne až po vytvoření složky. Bez naší značky se nic nemaže.
+    private const string Owner = ".codemage-setup.lock";
+
+    private static void CleanStage(string stage, bool stale)
     {
-        var start = new ProcessStartInfo("gh.exe", arguments) {
-            UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true
-        };
-        start.EnvironmentVariables["GH_PROMPT_DISABLED"] = "1";
-        const string access = "Aktualizace vyžaduje přístup k CodeMage a přihlášení přes gh auth login.";
         try
         {
-            using (var process = Process.Start(start))
+            if ((File.GetAttributes(stage) & FileAttributes.ReparsePoint) != 0) return;
+            if (stale)
             {
-                var output = process.StandardOutput.ReadToEndAsync();
-                process.ErrorDataReceived += delegate { };
-                process.BeginErrorReadLine();
-                if (!process.WaitForExit(300000))
-                {
-                    process.Kill();
-                    throw new IOException("Stažení aktualizace z GitHubu vypršelo.");
-                }
-                if (process.ExitCode != 0) throw new IOException(access);
-                return output.GetAwaiter().GetResult();
+                if (!Regex.IsMatch(Path.GetFileName(stage), @"\A\.setup-[0-9a-f]{32}\z")) return;
+                using (File.Open(Path.Combine(stage, Owner), FileMode.Open, FileAccess.Read, FileShare.None)) { }
             }
+            Directory.Delete(stage, true);
         }
-        catch (System.ComponentModel.Win32Exception error) { throw new IOException(access, error); }
+        catch (IOException) { } // Živý instalátor má značku výhradně otevřenou.
+        catch (UnauthorizedAccessException) { }
     }
 
     private static string CompilerBin(string root)
@@ -121,81 +163,90 @@ internal static class Installer
         }
     }
 
-    private static string Install(string root, Action<string> status, string manifest = null)
+    private static string Install(string root, bool play, Action<string> status, string manifest)
     {
         if (!Environment.Is64BitOperatingSystem)
             throw new InvalidOperationException("CodeMage vyžaduje 64bitový systém Windows.");
-        root = Path.GetFullPath(root);
         Directory.CreateDirectory(root);
+        foreach (string old in Directory.EnumerateDirectories(root, ".setup-*")) CleanStage(old, true);
+        string stage = Path.Combine(root, ".setup-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(stage);
+        try
+        {
+            using (File.Open(Path.Combine(stage, Owner), FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                return Update(root, stage, play, status, manifest);
+        }
+        finally { CleanStage(stage, false); }
+    }
+
+    private static string Update(string root, string stage, bool play, Action<string> status, string manifest)
+    {
         string active = Path.Combine(root, "active.txt");
         string sourceDirectory = Path.GetDirectoryName(ThisExe);
         string localManifest = Path.Combine(sourceDirectory, "release.tsv");
-        string localArchive = Path.Combine(sourceDirectory, "CodeMage-Windows-x86_64.zip");
-        bool useLocal = File.Exists(localManifest) && File.Exists(localArchive);
+        string localArchive = Path.Combine(sourceDirectory, Package);
+        string testBase = UpdateBase();
+        bool useLocal = !play && testBase == null && File.Exists(localManifest) && File.Exists(localArchive);
         if (manifest == null && useLocal) manifest = File.ReadAllText(localManifest);
         if (manifest == null)
         {
             status("Kontroluji aktualizace…");
-            try { manifest = GitHub("api repos/" + Repository + "/contents/tools/install/release.tsv -H Accept:application/vnd.github.raw+json"); }
-            catch (IOException)
-            {
-                if (!File.Exists(active)) throw;
-                string old = File.ReadAllText(active).Trim();
-                if (Version.IsMatch(old) && File.Exists(Path.Combine(root, old, "CodeMage.exe")) &&
-                    File.Exists(Path.Combine(CompilerBin(root), "g++.exe"))) return Path.Combine(root, old);
-                throw;
-            }
+            string path = Path.Combine(stage, "release.tsv");
+            Download(testBase == null ? Manifest : testBase + "/release.tsv", path, true);
+            manifest = File.ReadAllText(path);
         }
-        string[] fields = manifest.Trim().Split('\t');
-        if (fields.Length != 3 || !Version.IsMatch(fields[0]) || !Hash.IsMatch(fields[1]))
+        string[] fields = Regex.Replace(manifest, @"\r?\n\z", "").Split('\t');
+        if (fields.Length != 3 || !Version.IsMatch(fields[0]) || !Hash.IsMatch(fields[1]) || !Hash.IsMatch(fields[2]))
             throw new IOException("Neplatný seznam vydání.");
         string game = Path.Combine(root, fields[0]);
         string compiler = Path.Combine(CompilerBin(root), "g++.exe");
         if (File.Exists(Path.Combine(game, "CodeMage.exe")) && File.Exists(compiler) &&
             File.Exists(active) && File.ReadAllText(active).Trim() == fields[0]) return game;
-        string stage = Path.Combine(root, ".setup-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(stage);
-        try
+        if (!File.Exists(compiler))
         {
-            if (!File.Exists(compiler))
-            {
-                status("Stahuji a ověřuji kompilátor C++20…");
-                string compilerStage = Path.Combine(stage, "toolchain");
-                Extract(CompilerUrl, CompilerHash, Path.Combine(stage, "compiler.zip"), compilerStage);
-                string bin = Path.Combine(compilerStage, "mingw64", "bin");
-                string source = Path.Combine(stage, "probe.cpp");
-                string program = Path.Combine(stage, "probe.exe");
-                File.WriteAllText(source, "#include <concepts>\nstatic_assert(std::integral<int>);\nint main() {}\n");
-                RunProbe(Path.Combine(bin, "g++.exe"), "-std=c++20 \"" + source + "\" -o \"" + program + "\"", bin);
-                RunProbe(program, "", bin);
-                Directory.Move(compilerStage, Path.Combine(root, CompilerDirectory));
-            }
-            if (!File.Exists(Path.Combine(game, "CodeMage.exe")))
-            {
-                status("Stahuji a ověřuji hru…");
-                string archive = useLocal ? localArchive : Path.Combine(stage, "game.zip");
-                if (!useLocal)
-                    GitHub("release download " + fields[0] + " --repo " + Repository +
-                        " --pattern CodeMage-Windows-x86_64.zip --output \"" + archive + "\"");
-                Extract(null, fields[1], archive, stage, archive);
-                string extracted = Path.Combine(stage, "CodeMage");
-                foreach (string file in new[] { "CodeMage.exe", "CodeMage.pck", "libcpplite.windows.template_release.x86_64.dll" })
-                    if (!File.Exists(Path.Combine(extracted, file))) throw new IOException("V balíčku chybí " + file);
-                Directory.Move(extracted, game);
-            }
-            string marker = Path.Combine(stage, "active.txt");
-            File.WriteAllText(marker, fields[0]);
-            if (File.Exists(active)) File.Replace(marker, active, null);
-            else File.Move(marker, active);
-            return game;
+            status("Stahuji a ověřuji kompilátor C++20…");
+            string compilerStage = Path.Combine(stage, "toolchain");
+            Extract(CompilerUrl, CompilerHash, Path.Combine(stage, "compiler.zip"), compilerStage);
+            string bin = Path.Combine(compilerStage, "mingw64", "bin");
+            string source = Path.Combine(stage, "probe.cpp");
+            string program = Path.Combine(stage, "probe.exe");
+            File.WriteAllText(source, "#include <concepts>\nstatic_assert(std::integral<int>);\nint main() {}\n");
+            RunProbe(Path.Combine(bin, "g++.exe"), "-std=c++20 \"" + source + "\" -o \"" + program + "\"", bin);
+            RunProbe(program, "", bin);
+            Directory.Move(compilerStage, Path.Combine(root, CompilerDirectory));
         }
-        finally
+        if (!File.Exists(Path.Combine(game, "CodeMage.exe")))
         {
-            string resolved = Path.GetFullPath(stage);
-            if (Path.GetDirectoryName(resolved) == root &&
-                Directory.Exists(resolved) && (File.GetAttributes(resolved) & FileAttributes.ReparsePoint) == 0)
-                Directory.Delete(resolved, true);
+            status("Stahuji a ověřuji hru…");
+            string url = (testBase ?? Release) + "/" + fields[0] + "/" + Package;
+            Extract(url, fields[1], Path.Combine(stage, "game.zip"), stage, useLocal ? localArchive : null);
+            string extracted = Path.Combine(stage, "CodeMage");
+            foreach (string file in new[] { "CodeMage.exe", "CodeMage.pck", "libcpplite.windows.template_release.x86_64.dll" })
+                if (!File.Exists(Path.Combine(extracted, file))) throw new IOException("V balíčku chybí " + file);
+            Directory.Move(extracted, game);
         }
+        string marker = Path.Combine(stage, "active.txt");
+        File.WriteAllText(marker, fields[0]);
+        if (File.Exists(active)) File.Replace(marker, active, null);
+        else File.Move(marker, active);
+        return game;
+    }
+
+    private static string CopyLauncher(string root)
+    {
+        string launcher = Path.Combine(root, "CodeMage Launcher.exe");
+        if (!String.Equals(ThisExe, launcher, StringComparison.OrdinalIgnoreCase))
+        {
+            string temp = launcher + "." + Guid.NewGuid().ToString("N");
+            try
+            {
+                File.Copy(ThisExe, temp);
+                if (File.Exists(launcher)) File.Replace(temp, launcher, null);
+                else File.Move(temp, launcher);
+            }
+            finally { File.Delete(temp); }
+        }
+        return launcher;
     }
 
     private static void Shortcut(string folder, string launcher)
@@ -270,8 +321,7 @@ internal static class Installer
                 string game = await Task.Run(() => InstallOrPlay(root, play, text => Invoke(new Action(() => status.Text = text))));
                 if (!play)
                 {
-                    string launcher = Path.Combine(root, "CodeMage Launcher.exe");
-                    if (!String.Equals(ThisExe, launcher, StringComparison.OrdinalIgnoreCase)) File.Copy(ThisExe, launcher, true);
+                    string launcher = CopyLauncher(root);
                     Shortcut(Environment.GetFolderPath(Environment.SpecialFolder.Programs), launcher);
                     if (desktop.Checked) Shortcut(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), launcher);
                 }
@@ -292,12 +342,17 @@ internal static class Installer
         }
     }
 
-    private static string InstallOrPlay(string root, bool play, Action<string> status)
+    private static string InstallOrPlay(string root, bool play, Action<string> status, string manifest = null)
     {
-        try { return Install(root, status); }
+        try { return Install(root, play, status, manifest); }
         catch (Exception ex)
         {
-            if (!play || !(ex is IOException || ex is WebException)) throw;
+            if (!play)
+            {
+                if (ex is WebException) throw new IOException("Stažení se nezdařilo. Zkontroluj připojení k internetu.", ex);
+                throw;
+            }
+            status("Aktualizace se nezdařila. Spouštím nainstalovanou verzi…");
             string active = Path.Combine(root, "active.txt");
             if (!File.Exists(active)) throw;
             string old = File.ReadAllText(active).Trim();

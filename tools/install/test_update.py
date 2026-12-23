@@ -1,0 +1,195 @@
+"""Místní zkouška instalace a aktualizací bez GitHubu, bez skutečné hry a zástupců."""
+
+import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import threading
+import uuid
+
+from release_local import verify_packages
+
+HERE = Path(__file__).resolve().parent
+WINDOWS = os.name == "nt"
+PACKAGE = "CodeMage-Windows-x86_64.zip" if WINDOWS else "CodeMage-Linux-x86_64.tar.gz"
+LAUNCHER = "CodeMage Launcher.exe" if WINDOWS else "CodeMage.sh"
+FIRST, NEXT, BROKEN = ("v0.0.%d-test" % i for i in range(1, 4))
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        server = self.server
+        server.requests.append(self.path)
+        if self.path == "/release.tsv":
+            data = server.manifest
+        elif self.path == f"/{server.version}/{PACKAGE}":
+            data = server.archive
+        else:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        if server.cut and self.path != "/release.tsv":
+            data = data[:len(data) // 2]
+        self.wfile.write(data)
+
+
+def fixtures(work, source):
+    """Na Windows přitom ověří oba skutečné postupy balení."""
+    exports = work / "exports"
+    linux = exports / "linux"
+    linux.mkdir(parents=True)
+    for name in ("CodeMage.png", "CodeMage.pck", "libcpplite.linux.template_release.x86_64.so"):
+        (linux / name).write_bytes(b"test")
+    game = linux / "CodeMage.x86_64"
+    game.write_bytes(b'#!/bin/sh\nprintf "%s" "$PWD" > ../ran\n')
+    game.chmod(0o755)
+    if WINDOWS:
+        windows = exports / "windows"
+        windows.mkdir()
+        for name in ("CodeMage.png", "CodeMage.pck", "libcpplite.windows.template_release.x86_64.dll"):
+            (windows / name).write_bytes(b"test")
+        stub = work / "Stub.cs"
+        stub.write_text('using System.IO; class Stub { static void Main() {'
+                        'File.WriteAllText("../ran", Directory.GetCurrentDirectory()); }}')
+        csc = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+        subprocess.run([csc, "/nologo", "/target:winexe", "/out:" + str(windows / "CodeMage.exe"), stub], check=True)
+        subprocess.run([sys.executable, HERE / "build_release.py", FIRST, exports, source], check=True)
+        verify_packages(source)
+        print("OK  Obsah spouštěčů v obou archivech a práva 0755")
+        return source / "CodeMage-Instalator-Windows.exe"
+    source.mkdir()
+    installer = source / "CodeMage-Instalator-Linux.sh"
+    shutil.copyfile(HERE / "linux" / installer.name, installer)
+    installer.chmod(0o755)
+    with tarfile.open(source / PACKAGE, "w:gz") as archive:
+        archive.add(linux, "CodeMage")
+        archive.add(installer, "CodeMage/launcher/CodeMage.sh")
+    return installer
+
+
+def exercise(work, server):
+    source = work / "source"
+    installer = fixtures(work, source)
+    root = work / "instalace s mezerami"
+    profile = work / "profile"
+    profile.mkdir()
+    env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile), XDG_DATA_HOME=str(profile),
+               HOME=str(profile), CODEMAGE_INSTALL_ROOT=str(root))
+    env.pop("CODEMAGE_MANIFEST_FILE", None)
+    if WINDOWS:
+        compiler = root / "gcc-16.2.0/mingw64/bin/g++.exe"
+        compiler.parent.mkdir(parents=True)
+        compiler.touch()
+        env["PATH"] = str(Path(env["WINDIR"]) / "System32")
+        assert not shutil.which("gh", path=env["PATH"])
+        install = [installer, "--test", root]
+        play = [root / LAUNCHER, "--play", "--test"]
+    else:
+        install = ["bash", installer, "--cli", "--no-menu"]
+        play = ["bash", root / LAUNCHER, "--play", "--cli"]
+        for command in ("curl", "g++", "bash"):
+            if not shutil.which(command):
+                raise RuntimeError(f"Pro místní zkoušku chybí {command}.")
+    base = f"http://127.0.0.1:{server.server_port}"
+    env["CODEMAGE_UPDATE_BASE"] = base
+    server.archive = (source / PACKAGE).read_bytes()
+    server.cut = False
+    server.requests = []
+
+    def publish(version, checksum=None):
+        server.version = version
+        checksum = checksum or hashlib.sha256(server.archive).hexdigest()
+        server.manifest = f"{version}\t{checksum}\t{checksum}\n".encode()
+
+    def check(title, version, command=play, requests=("/release.tsv",)):
+        marker = root / "ran"
+        marker.unlink(missing_ok=True)
+        server.requests.clear()
+        subprocess.run(command, cwd=work, env=env, check=True, timeout=40)
+        assert server.requests == list(requests), (title, server.requests)
+        assert (root / "active.txt").read_text().strip() == version
+        if WINDOWS or command == play:
+            assert Path(marker.read_text(encoding="utf-8")).name == version
+        assert not (root / BROKEN).exists()
+        assert not [p for p in root.glob(".setup-*") if p not in kept]
+        assert all(p.exists() for p in kept)
+        print("OK ", title)
+
+    kept = set()
+    publish(FIRST)
+    check("Čistá instalace", FIRST, install, ["/release.tsv", f"/{FIRST}/{PACKAGE}"])
+    publish(NEXT)
+    env["CODEMAGE_UPDATE_BASE"] = base.replace("127.0.0.1", "localhost")
+    check("Aktualizace přes localhost", NEXT, play, ["/release.tsv", f"/{NEXT}/{PACKAGE}"])
+    env["CODEMAGE_UPDATE_BASE"] = base
+    check("Opakované spuštění bez stahování balíčku", NEXT)
+    publish(BROKEN)
+    server.cut = True
+    failed = ["/release.tsv", f"/{BROKEN}/{PACKAGE}"]
+    check("Přerušené stahování", NEXT, play, failed)
+    server.cut = False
+    publish(BROKEN, "0" * 64)
+    check("Chybný SHA-256", NEXT, play, failed)
+    publish(BROKEN)
+    server.manifest = server.manifest.rstrip() + b"\textra\n"
+    check("Čtvrté pole v manifestu", NEXT)
+    server.manifest = b""
+    check("Prázdný manifest", NEXT)
+    server.manifest = b"../cizi\t" + b"0" * 64 + b"\t" + b"0" * 64
+    check("Neplatná verze", NEXT)
+    publish(BROKEN)
+    env["CODEMAGE_UPDATE_BASE"] = base + "/cizi"
+    check("Odmítnutí nepovolené adresy", NEXT, play, [])
+    env["CODEMAGE_UPDATE_BASE"] = base
+    publish(NEXT)
+
+    def stage():
+        folder = root / (".setup-" + uuid.uuid4().hex[:32 if WINDOWS else 8])
+        folder.mkdir()
+        return folder
+
+    stale, live, foreign = stage(), stage(), stage()
+    kept = {live, foreign}
+    if WINDOWS:
+        lock = ".codemage-setup.lock"
+        (stale / lock).touch()
+        with (live / lock).open("wb"):
+            check("Úklid po pádu, zachování cizí a používané složky", NEXT)
+        kept.remove(live)
+    else:
+        lock = ".codemage-setup.pid"
+        (stale / lock).write_text("99999999")
+        (live / lock).write_text(str(os.getpid()))
+        check("Úklid po pádu, zachování cizí a používané složky", NEXT)
+    assert not stale.exists()
+    server.shutdown()
+    server.server_close()
+    check("Nedostupný server", NEXT, play, [])
+    env.pop("CODEMAGE_UPDATE_BASE")
+    publish("v0.0.4-test")
+    (source / "release.tsv").write_bytes(server.manifest)
+    check("Místní instalace vedle archivu bez sítě", server.version, install, [])
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="codemage-test-") as work:
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                exercise(Path(work), server)
+            finally:
+                server.shutdown()
+
+
+if __name__ == "__main__":
+    main()
