@@ -1,8 +1,12 @@
 # CurrentState
 
+## Mosty, řeky, hrady a silnice (D-256 až D-258)
+
+Každý most vede kolmo přes řeku od břehu k břehu a je jeden záznam v `<mapa>.bridges.json`. Řeky tečou údolím od pramene s tůní, v rovině meandrují. Hradní kopce mají širokou mírnou patu, města stojí na rovině. Data kontroluje `py -3.12 tools/maps/audit.py world`. Známé meze: břeh sleduje mřížku 1 m, v Městě Funkcí má 9 starých domů vchod do zástavby.
+
 ## Voda, břehy a plavání (D-255)
 
-Řeky klesají jen po proudu, jezera mají rovnou hladinu, z vody jde vyplavat na břeh kdekoli. Hráč i nepřátelé ve vodě plavou. Stavby mají základy pod zemí, hrady stojí celé na rovné plošině. Mosty se předělávají podle D-256 (jeden most = jeden záznam v `<mapa>.bridges.json`).
+Řeky klesají jen po proudu, jezera mají rovnou hladinu, z vody jde vyplavat na břeh kdekoli. Hráč i nepřátelé ve vodě plavou. Stavby mají základy pod zemí, hrady stojí celé na rovné plošině. 
 
 ## Cesty ve světě (D-249)
 

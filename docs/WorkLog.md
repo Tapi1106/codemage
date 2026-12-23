@@ -1,5 +1,11 @@
 # WorkLog
 
+## 2026-12-23 · Mosty, řeky, hrady a terén jako ve středověku (D-256 až D-258)
+
+- Mosty jsou samostatné objekty od břehu k břehu (bridges.gd, crossings.py, nové díly v bridge_models.py), 49 ve světě. Řeky, silnice, hradní kopce a domy přegenerované (water.py, roads.py, kingdoms.py, world.py). Nový audit map `tools/maps/audit.py`: před změnami 3984 nálezů, po nich 429, žádný most podél řeky ani bez břehu, žádný dům s převýšením přes 2,5 m, největší terénní zlom mimo skály 2,4 m.
+- Nálezy nezávislé kontroly (Codex) opravené: stavby na hranici bloků v zemi, láva v řece, řeky na hřbetech, kolize zábradlí a oblouků, uložená pozice na hraně mostu, mlýnské kolo nad vodou, kořist pod mostem.
+- Celá sada GUT 536/537 (1 odložený sanitizer). Po poslední úpravě hladin znovu prošly testy mostů, řek, cest, hranic map, základů domů a otevřeného světa. test_medieval_world „spousta objektů“ dál selhává jen při samostatném spuštění.
+
 ## 2026-12-23 · Voda, břehy, plavání, založené stavby (D-255)
 
 - Nový tools/maps/water.py (hladiny, břehy, plácky pod domy) a `world.py --finish`; dno řek, průhledná hladina a plavání (grid_world.gd, player.gd, enemy.gd, river_surface.gdshader); základy budov a deterministické modely království (87 glb). Nový test test_river_physics (5). Celá sada GUT: 523/525, 1 odložený sanitizer, 1 selhání `test_three_kingdoms_have_reachable_hill_castles` (plošina hradu je po srovnání přesně 7 m, práh testu byl 8) – práh upraven na 6,5, test pak znovu spuštěn samostatně. Zaoblení svahů v `shape_banks` a rozšíření úzkých potoků jsou v kódu, do dat světa se dostanou s dalším přegenerováním.

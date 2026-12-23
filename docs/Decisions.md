@@ -1558,3 +1558,19 @@ Most byl jen znak `B` v mapě a hra kladla samostatný dílek paluby na každé 
 | `bridge_draw` | 4 | dřevěná deska s kováním, u z = −2 dva sloupy s řetězy k desce, šířka 3,2 |
 | `ford_stones` | 2 | ploché kameny, horní plochy v Y 0 až −0,06, šířka 2,4 |
 | `retaining_wall` | – | nízká opěrná zeď, délka 2 podél X, koruna Y = 0, do −2,5 |
+
+## D-257 – Hradní kopce, reliéf a domy jako ve skutečném středověku
+
+Města stojí na rovině, hrad na přirozené ostrožně (`spur` v kingdoms.py): široká mírná pata, cesta k bráně z přístupné strany, strmá nejvýš jedna až dvě strany. Na strmém svahu jsou skály, sad a vinice, ne domy (`mild`, hranice STEEP). Hrad Města Funkcí je na východním břehu řeky, město pod ním má most v ose brány. Citadela má dál tři okruhy hradeb, dolní město je skoro ploché. Palác Hlavičkova města stojí na ostrově s kamenným obloukovým mostem od východní brány. Z jižních bran Citadely a Hlavičkova města vede silnice ven.
+
+Průčelí domu nesmí mířit do dvorku souseda, do hradby ani do stromu (`GridWorld.street_rotation`; dvorek `h` se dřív počítal jako ulice a dveře stovek domů vedly do zdi). Stejné pravidlo má audit i `Kingdom.doors`, který domu bez přístupu prošlápne vchod, nebo ho nahradí zahradou.
+
+Krajina světa nemá svislé schody: `relax_slopes` (water.py) rozloží skoky mezi sousedními vrcholy do svahu, voda, cesty a stavby se přitom nehýbou. Šum reliéfu se pokroutí, aby jezera a hřbety neměly rovné hrany podle os. Svah přes 1,1 m/m je kamenitý. Osady stojí nejblíž 34 m od řeky a 60 m od jezera.
+
+## D-258 – Řeky a silnice světa
+
+Řeky (water.py `trace_courses`, `shape_courses`, `draw_courses`, `shape_valley`) jsou hladké čáry nad sítí odtoku: v rovině meandrují, v horách jsou užší a rovnější, šířka roste s povodím, přítok se vlévá šikmo po proudu, vnitřní strana zákrutu má štěrk a podél řeky je niva. Tok se drží dál od hranic a výjezdů regionů. Řeka, která regionem protéká, začíná z přirozeného toku (`capture_rivers`), ne z ničeho. Tůňky vznikají jen na rovině s odstupem od řek a svahů. Láva je jen v samotné Paměťové výhni, řeky kolem ní jsou voda.
+
+Silnice (roads.py) hledá trasu po souši s mírným stoupáním a odstupem od vody. Řeku přejde jen v místě, které `crossings.candidates` uznalo za vhodné: osa nejvýš 16° od kolmice na proud, pevné břehy, další most nejblíž 70 m. Vedlejší cesty království se napojují na nejbližší silnici. Odlehlé kusy přírody spojí `crossings.link` brodem, kládou nebo lávkou, jezera se obcházejí. `tools/maps/audit.py` data kontroluje (mosty, řeky, domy, cesty, sklony, dosažitelnost).
+
+Hladina se počítá najednou pro celou síť (`settle_water`): voda klesá po proudu, prudší místo je peřej (`RAPIDS`, u mostů zakázaná), jezero je vodní plocha s poloměrem nad 11 m (`LAKE`) a řeka nestojí nad sousední zemí regionu (`RIM`). Tok drží údolí i na bočním svahu (`course_level`) a pramen má tůň s kameny. Kořist a efekty kouzel vzniklé pod mostem zůstanou pod ním (`GridWorld.grounded_below`). Uložená pozice ve zdi, ve vodě nebo na hraně mostu se posune na nejbližší volné místo (`nearest_walkable`).
