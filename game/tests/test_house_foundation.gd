@@ -13,15 +13,13 @@ func _slope_world() -> GridWorld:
 	return w
 
 
-func test_house_stands_on_lowest_point_of_footprint() -> void:
+func test_house_stands_level_with_its_door() -> void:
 	var w := _slope_world()
 	var center := w.grounded(Vector3(5.5, 0, 5.5))
-	var base := w.house_base(center)
-	assert_almost_eq(base.y, w.height_at(5.5 - GridWorld.HOUSE_FOOTPRINT, 5.5), 0.001)
-	assert_lt(base.y, center.y - 0.5, "základ je pod středem půdorysu, ne ve vzduchu nad nižším rohem")
-	for dx in [-1.7, 0.0, 1.7]:
-		for dz in [-1.7, 0.0, 1.7]:
-			assert_gte(w.height_at(5.5 + dx, 5.5 + dz), base.y - 0.001, "terén není nikde pod základem domu")
+	var low := w.height_at(5.5 - GridWorld.HOUSE_FOOTPRINT, 5.5)
+	assert_almost_eq(w.house_base(center, -PI / 2).y, low, 0.001, "dveře dolů ze svahu: dům stojí na nejnižším rohu")
+	assert_almost_eq(w.house_base(center).y, center.y, 0.001, "dveře podél svahu: práh je v úrovni terénu")
+	assert_almost_eq(w.house_base(center, PI / 2).y, low + GridWorld.HOUSE_RISE, 0.001, "dveře do svahu: dům se zvedne jen o HOUSE_RISE")
 	w.free()
 
 
