@@ -59,7 +59,8 @@ float atlas_detail(vec2 uv, vec2 tile) {
 }
 
 float prop_detail(vec3 color) {
-	vec3 axis = abs(normalize(prop_normal));
+	vec3 facing = normalize(prop_normal);
+	vec3 axis = abs(facing);
 	vec2 uv = prop_pos.xy;
 	if (axis.y > max(axis.x, axis.z)) {
 		uv = prop_pos.xz;
@@ -70,11 +71,27 @@ float prop_detail(vec3 color) {
 	float scale = 1.2;
 	float strength = 0.55;
 	bool timber = color.r > color.b * 1.65 && color.g < color.r * 0.78;
-	if (prop_surface == 1) {
+	bool building = prop_surface == 1 || prop_surface == 3 || prop_surface == 8;
+	if (prop_pos.y < 0.0 && axis.y < 0.5 && !timber && prop_surface != 4 && prop_surface != 5) {
+		tile = vec2(0, 2); // D-259: foundation courses under every building
+		strength = 0.55;
+	} else if (building && prop_pos.y > 1.2 && facing.y > 0.28 && facing.y < 0.97) {
+		// D-259: krytina běží po spádu střechy – řady vodorovně, délka měřená po sklonu
+		uv = vec2(dot(prop_pos.xz, normalize(vec2(-facing.z, facing.x))), prop_pos.y / sqrt(1.0 - facing.y * facing.y));
+		tile = prop_surface == 8 ? vec2(0, 4) : vec2(0, 2); // straw or staggered tiles
+		scale = prop_surface == 8 ? 1.6 : 2.2;
+		strength = prop_surface == 8 ? 0.55 : 0.42;
+	} else if (building && prop_pos.y > 1.2 && facing.y < -0.28 && (timber || prop_surface != 1)) {
+		tile = vec2(3, 2); // boards under the roof and the jetty
+		strength = 0.30;
+	} else if (prop_surface == 1) {
 		if (max(max(color.r, color.g), color.b) < 0.16) {
-			tile = vec2(2, 1); // iron bars
+			tile = vec2(2, 1); // smooth iron
 			scale = 4.0;
 			strength = 0.23;
+		} else if (timber) {
+			tile = vec2(0, 4);
+			strength = 0.24;
 		} else if (axis.y > 0.85) {
 			tile = vec2(2, 3); // coping stone
 		}
@@ -82,15 +99,8 @@ float prop_detail(vec3 color) {
 		tile = vec2(3, 2); // planks
 		strength = 0.34;
 	} else if (prop_surface == 3 || prop_surface == 8) {
-		if (axis.y > 0.38 && prop_pos.y > 1.5) {
-			tile = prop_surface == 8 ? vec2(3, 0) : vec2(0, 3); // thatch or shingles
-			uv = prop_pos.xz;
-			scale = 1.45;
-			strength = 0.70;
-		} else {
-			tile = timber ? vec2(0, 4) : vec2(2, 1); // beams or plaster
-			strength = 0.24;
-		}
+		tile = timber ? vec2(0, 4) : vec2(1, 1); // beams or plaster
+		strength = timber ? 0.24 : 0.16;
 	} else if (prop_surface == 4) {
 		tile = timber ? vec2(0, 4) : vec2(1, 4); // bark or foliage
 		scale = 1.8;

@@ -1138,7 +1138,7 @@ func _place(ch: String, x: int, z: int) -> void:
 		_batch(kind, x, z, seed_value)
 		if ch in BLOCKING:
 			var bsize: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
-			_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(bsize.x, 2.0, bsize.y))
+			_add_rooted_collider(center, Vector3(bsize.x, 2.0, bsize.y))
 		return
 	if kind == "bridge":
 		if not has_bridge(x, z):
@@ -1197,7 +1197,7 @@ func _place(ch: String, x: int, z: int) -> void:
 			_add_box_collider(center + Vector3.UP * bounds.y * 0.5, bounds)
 			return
 		var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
-		_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
+		_add_rooted_collider(center, Vector3(size.x, 2.0, size.y))
 
 
 ## D-246: pole mostu = paluba + zábradlí jen na stranách k otevřené vodě. Dřív měl každý díl zábradlí na obou
@@ -1325,6 +1325,14 @@ func _torch() -> Node3D:
 	light.set_script(load("res://scripts/world/flicker.gd"))
 	t.add_child(light)
 	return t
+
+
+## D-259: kolize stavby pokračuje pod zem stejně jako její základ – na svahu nejde projít jeho odkrytou částí.
+const COLLIDER_ROOT := 4.0
+
+
+func _add_rooted_collider(base: Vector3, size: Vector3) -> void:
+	_add_box_collider(base + Vector3(0, (size.y - COLLIDER_ROOT) * 0.5, 0), size + Vector3(0, COLLIDER_ROOT, 0))
 
 
 func _add_box_collider(pos: Vector3, size: Vector3) -> void:
@@ -1566,16 +1574,16 @@ func _place_kingdom(ch: String, kind: String, x: int, z: int, center: Vector3, s
 		if absf(posmod(int(yaw), 180) - 90.0) < 1.0:
 			size = Vector2(size.y, size.x)
 		var height := 3.0 if kind not in ["grand_castle", "cathedral"] else 10.0
-		_add_box_collider(xf.origin + Vector3(0, height * 0.5, 0), Vector3(size.x, height, size.y))
+		_add_rooted_collider(xf.origin, Vector3(size.x, height, size.y))
 	if kind == "grand_castle":
 		for sx in [-10.0, 10.0]:   # nárožní věže přesahují půdorys (D-255)
 			for sz in [-8.0, 8.0]:
-				_add_box_collider(xf * Vector3(sx, 5.0, sz), Vector3(3.8, 10.0, 3.8))
+				_add_rooted_collider(xf * Vector3(sx, 0.0, sz), Vector3(3.8, 10.0, 3.8))
 	if kind == "gatehouse":
 		# boční věže brány blokují, průchod uprostřed zůstává volný
 		var across := Vector3(1, 0, 0) if absf(yaw) < 1.0 else Vector3(0, 0, 1)
 		for side in [-1.0, 1.0]:
-			_add_box_collider(xf.origin + across * 1.25 * side + Vector3(0, 2, 0), Vector3(1.0, 4.0, 1.0) if absf(yaw) < 1.0 else Vector3(1.0, 4.0, 1.0))
+			_add_rooted_collider(xf.origin + across * 1.25 * side, Vector3(1.0, 4.0, 1.0))
 	return true
 
 
@@ -1626,7 +1634,7 @@ func _batch_simple(ch: String, kind: String, x: int, z: int, center: Vector3, se
 			_add_box_collider(grounded(center) + Vector3.UP * 0.35, Vector3(width, 0.7, width))
 		else:
 			var size: Vector2 = COLLIDER.get(kind, Vector2(1, 1))
-			_add_box_collider(center + Vector3(0, 1.0, 0), Vector3(size.x, 2.0, size.y))
+			_add_rooted_collider(center, Vector3(size.x, 2.0, size.y))
 	return true
 
 
