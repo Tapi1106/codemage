@@ -11,7 +11,7 @@ var _key := ""
 var _caption: Label3D
 var _timer := 0.0
 var _bell: Node3D
-var _gap: MeshInstance3D
+var _gap: Node3D
 var _blocker: StaticBody3D
 var _bridge_patrol: AnimatedSprite3D
 var _golem: AnimatedSprite3D
@@ -97,41 +97,11 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ zvon
 func _build_bell() -> void:
 	_caption.position.y = 3.3
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color("#6b4a2b")
-	Visual.prop_detail(wood, preload("res://assets/textures/tiles/bark.png"))
-	for x in [-0.7, 0.7]:
-		var post := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = Vector3(0.18, 2.6, 0.18)
-		post.mesh = b
-		post.material_override = wood
-		post.position = Vector3(x, 1.3, 0)
-		add_child(post)
-	var beam := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.7, 0.2, 0.24)
-	beam.mesh = bm
-	beam.material_override = wood
-	beam.position.y = 2.6
-	add_child(beam)
+	add_child(Visual.model("event_belfry"))
 	_bell = Node3D.new()
 	_bell.position.y = 2.5
 	add_child(_bell)
-	var bell := MeshInstance3D.new()
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.22
-	cone.bottom_radius = 0.48
-	cone.height = 0.7
-	bell.mesh = cone
-	var bronze := StandardMaterial3D.new()
-	bronze.albedo_color = Color("#c9902f")
-	Visual.prop_detail(bronze, preload("res://assets/textures/tiles/stone_floor.png"))
-	bronze.metallic = 0.8
-	bronze.roughness = 0.35
-	bell.material_override = bronze
-	bell.position.y = -0.4
-	_bell.add_child(bell)
+	_bell.add_child(Visual.model("event_bell"))
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -166,28 +136,11 @@ func _tick_bell(delta: float) -> void:
 # ------------------------------------------------------------------ most
 func _build_bridge() -> void:
 	_caption.position = Vector3(0, 1.6, 0.5)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color("#8a5f36")
-	Visual.prop_detail(wood, preload("res://assets/textures/tiles/bark.png"))
 	# most leží přes dvě políčka vody (tohle a jižní), prkna napříč
-	for i in 6:
-		var plank := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = Vector3(1.1, 0.1, 0.28)
-		plank.mesh = b
-		plank.material_override = wood
-		plank.position = Vector3(0, 0.02, -0.4 + i * 0.33)
-		if i == 3:
-			_gap = plank          # chybějící prkno
-		add_child(plank)
-	for x in [-0.55, 0.55]:
-		var rail := MeshInstance3D.new()
-		var rb := BoxMesh.new()
-		rb.size = Vector3(0.08, 0.5, 2.1)
-		rail.mesh = rb
-		rail.material_override = wood
-		rail.position = Vector3(x, 0.3, 0.5)
-		add_child(rail)
+	add_child(Visual.model("event_bridge"))
+	_gap = Visual.model("event_plank")          # chybějící prkno
+	_gap.position = Vector3(0, 0.02, -0.4 + 3 * 0.33)
+	add_child(_gap)
 	_blocker = StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()

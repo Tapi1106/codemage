@@ -18,7 +18,7 @@ from common import ASSETS  # noqa: E402
 from palette import check_image  # noqa: E402
 
 # pořadí: paleta a textury první
-MODULES = ["tiles", "characters", "enemies", "monsters", "bestiary", "bosses", "effects", "models", "kingdom_models", "bridge_models", "boat_models", "font", "ui", "audio"]
+MODULES = ["tiles", "characters", "enemies", "monsters", "bestiary", "bosses", "effects", "models", "kingdom_models", "bridge_models", "boat_models", "event_models", "font", "ui", "audio"]
 OPTIONAL: list[str] = []
 # soubory, které záměrně obsahují poloprůhlednost / barvy mimo paletu
 PALETTE_EXEMPT = {"textures/shadow.png", "textures/noise.png", "fonts/codemage_pixel.png"}

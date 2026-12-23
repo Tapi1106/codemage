@@ -547,28 +547,16 @@ func _build_gateway_landmark(landmark: Node3D, inward: int) -> void:
 			forge.light_energy = 2.8
 			forge.omni_range = 5.2
 			landmark.add_child(forge)
-			for side in [-1.0, 1.0]:
-				_landmark_beam(landmark, Vector3(side * 0.56, 0.3, 0.9), Vector3(0.26, 0.55, 0.78), Color("#483835"))
+			landmark.add_child(Visual.model("event_forge_blocks"))
 		12:
 			# Jeřáb s břemenem je vidět nad vozem od brány.
-			var wood := Color("#694530")
-			_landmark_beam(landmark, Vector3(0, 1.65, 0.55), Vector3(0.28, 3.3, 0.28), wood)
-			_landmark_beam(landmark, Vector3(0.52 * inward, 3.05, 0.55), Vector3(1.45, 0.23, 0.26), wood)
-			_landmark_beam(landmark, Vector3(1.05 * inward, 2.52, 0.55), Vector3(0.045, 0.92, 0.045), Color("#30272a"))
-			_landmark_beam(landmark, Vector3(1.05 * inward, 1.97, 0.55), Vector3(0.43, 0.4, 0.38), Color("#ab794b"))
-			_landmark_beam(landmark, Vector3(1.05 * inward, 3.03, 0.55), Vector3(0.26, 0.35, 0.31), Color("#67534d"))
-			_landmark_beam(landmark, Vector3(1.05 * inward, 1.90, 0.55), Vector3(0.46, 0.075, 0.4), Color("#4e3630"))
-			for x in [-0.62, 0.38]:
-				_landmark_beam(landmark, Vector3(x, 0.28, 1.25), Vector3(0.51, 0.56, 0.50), Color("#8c684e"))
+			var crane := Visual.model("event_crane")
+			crane.position = Vector3(0, 0, 0.55)
+			crane.rotation.y = 0.0 if inward > 0 else PI
+			landmark.add_child(crane)
+			landmark.add_child(Visual.model("event_cargo"))
 		14:
-			for step in range(3):
-				_landmark_beam(landmark, Vector3(0, 0.1 + step * 0.1, 0.9 - step * 0.23),
-					Vector3(2.2 - step * 0.2, 0.2 + step * 0.2, 0.33), Color("#c3b9ab"))
-				for side in [-1.0, 1.0]:
-					_landmark_beam(landmark, Vector3(side * 0.45, 0.195 + step * 0.2, 0.94 - step * 0.23),
-						Vector3(0.027, 0.015, 0.29), Color("#827975"))
-			for side in [-1.0, 1.0]:
-				_landmark_beam(landmark, Vector3(side * 1.02, 0.38, 0.49), Vector3(0.25, 0.76, 0.87), Color("#978b83"))
+			landmark.add_child(Visual.model("event_court_steps"))
 		11, 15, 16, 17:
 			var crest := Visual.model("banner_2", false)
 			crest.position = Vector3(0.6 * inward, 0, 0.6)
@@ -596,27 +584,15 @@ func _light_swamp_crossings() -> void:
 
 
 func _add_swamp_lantern(parent: Node3D, at: Vector3) -> void:
-	_landmark_beam(parent, at - Vector3.UP * 0.55, Vector3(0.12, 1.3, 0.12), Color("#47352b"))
-	_landmark_beam(parent, at, Vector3(0.17, 0.23, 0.17), Color("#e5aa54"))
-	_landmark_beam(parent, at + Vector3.UP * 0.15, Vector3(0.28, 0.08, 0.28), Color("#47352b"))
+	var lantern := Visual.model("event_lantern")
+	lantern.position = at - Vector3.UP * 1.35     # počátek modelu je na zemi, světlo 1,35 nad ní
+	parent.add_child(lantern)
 	var glow := OmniLight3D.new()
 	glow.position = at
 	glow.light_color = Color("#ffd086")
 	glow.light_energy = 1.8
 	glow.omni_range = 4.3
 	parent.add_child(glow)
-
-
-func _landmark_beam(parent: Node3D, center: Vector3, extent: Vector3, color: Color) -> void:
-	var piece := MeshInstance3D.new()
-	var shape := BoxMesh.new()
-	shape.size = extent
-	piece.mesh = shape
-	var surface := StandardMaterial3D.new()
-	surface.albedo_color = color
-	piece.material_override = surface
-	piece.position = center
-	parent.add_child(piece)
 
 
 func _place_side_encounters(village_before_trial: bool) -> void:

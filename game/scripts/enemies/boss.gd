@@ -80,19 +80,11 @@ func _build_shield_crystal() -> void:
 	_shield_crystal.name = "ShieldCrystal"
 	_shield_crystal.position = Vector3(1.7, 0, 0.25)
 	add_child(_shield_crystal)
-	var stone := CylinderMesh.new()
-	stone.bottom_radius = 0.41
-	stone.top_radius = 0.32
-	stone.radial_segments = 8
-	stone.height = 0.17
-	var socket := MeshInstance3D.new()
+	var socket := Visual.model("event_crystal_socket", false)
 	socket.name = "StoneSocket"
-	socket.mesh = stone
-	socket.material_override = Visual.world_material(1, 0.14, Color("#6a6279"), false)
-	socket.position.y = stone.height * 0.5
 	_shield_crystal.add_child(socket)
 	var crystal := Visual.model("crystal_1", false)
-	crystal.position.y = stone.height * 0.65
+	crystal.position.y = 0.11
 	_shield_crystal.add_child(crystal)
 
 
