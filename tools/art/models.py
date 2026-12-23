@@ -8,7 +8,7 @@ import math
 import random
 
 from common import out
-from lowpoly import Mesh, finish, gable_ends as _gable_ends, hexc, tone, write_glb
+from lowpoly import Mesh, facing, finish, gable_ends as _gable_ends, hexc, tone, write_glb
 
 
 # ---------------------------------------------------------------- modely (vlastní design)
@@ -19,34 +19,100 @@ WOOD = hexc("#8a5a3b")
 WOOD_DARK = hexc("#5e3b27")
 
 
-def tree(seed: int) -> Mesh:
+def _faceted(m: Mesh, profile, color, rnd, *, sides=6, phase=0.0) -> None:
+    """Vypukl? t?leso z vodorovn?ch ?ez? (x, y, z, polom?r x, polom?r z).
+
+    V?echny ?ezy sd?lej? stejn? obrys, tak?e mezi nimi vznikaj? rovinn? st?ny.
+    Polom?r m??e na prvn?m nebo posledn?m ?ezu klesnout na nulu.
+    """
+    rim = []
+    for i in range(sides):
+        angle = phase + i * math.tau / sides
+        radius = rnd.uniform(0.94, 1.06)
+        rim.append((math.cos(angle) * radius, math.sin(angle) * radius))
+    rings = [[(x + rx * u, y, z + rz * v) for u, v in rim] for x, y, z, rx, rz in profile]
+    faces = [(rings[0], tone(color, 0.72)), (rings[-1][::-1], tone(color, 1.12))]
+    for level, (lower, upper) in enumerate(zip(rings, rings[1:])):
+        for i in range(sides):
+            j = (i + 1) % sides
+            light = 0.89 + 0.09 * math.cos(i * math.tau / sides + phase) + 0.05 * level
+            faces.append(([lower[j], lower[i], upper[i], upper[j]], tone(color, light)))
+    m.hull(faces)
+
+
+def _foliage(m: Mesh, x, y, z, rx, ry, rz, color, rnd, sides=6) -> None:
+    # Vystoupl? bok a posunut? vr?ek d?vaj? korun? nepravideln? obrys.
+    _faceted(m, [(x - rx * 0.12, y - ry, z, 0, 0), (x, y, z, rx, rz),
+                 (x + rx * 0.17, y + ry, z - rz * 0.12, rx * 0.37, rz * 0.37)],
+             color, rnd, sides=sides, phase=rnd.uniform(-0.2, 0.2))
+
+
+def tree(seed: int, autumn: bool = False) -> Mesh:
     rnd = random.Random(seed)
+    variant = seed % 10
     m = Mesh()
-    h = rnd.uniform(1.4, 1.9)
-    m.cylinder(0, 0, 0, 0.16, h, WOOD, sides=6, r_top=0.11)
-    green = rnd.choice(["#5aa346", "#6bb04a", "#4e9a52", "#7cb342"])
-    m.blob(0, h + 0.45, 0, rnd.uniform(0.85, 1.05), hexc(green), seed, squash=0.85)
-    m.blob(rnd.uniform(-0.35, 0.35), h + 0.95, rnd.uniform(-0.3, 0.3), 0.6, hexc(green, 1.12), seed + 1, squash=0.9)
+    # ?irok? koruna, vy??? ?pi?ka a koruna vych?len? po v?tru.
+    lean, fork, crowns = (
+        (-0.08, 1.42, [(-0.45, 2.30, 0.03, 0.58, 0.56, 0.94),
+                       (0.50, 2.38, 0.03, 0.61, 0.60, 0.74),
+                       (-0.12, 2.83, -0.10, 0.68, 0.51, 0.69)]),
+        (0.11, 1.63, [(-0.27, 2.18, 0.04, 0.72, 0.45, 0.87),
+                      (0.46, 2.43, -0.09, 0.56, 0.55, 0.92),
+                      (0.07, 2.93, -0.02, 0.56, 0.66, 0.58)]),
+        (0.36, 1.46, [(-0.53, 2.19, 0.03, 0.46, 0.51, 0.68),
+                      (0.12, 2.21, -0.10, 0.69, 0.59, 0.87),
+                      (0.51, 2.67, 0.04, 0.50, 0.68, 0.68),
+                      (0.20, 2.41, 0.47, 0.52, 0.45, 0.46)]),
+    )[variant]
+    green = ("#5aa346", "#4e9a52", "#6bb04a")
+    fall = ("#e8b23a", "#f28c6b", "#d9772f")
+    color = hexc((fall if autumn else green)[variant])
+    depth = 1.08 if autumn else (1.10, 1.11, 0.91)[variant]
+    width = (1.04, 1.0, 1.0)[variant] if autumn else (0.91, 0.98, 0.94)[variant]
+    _faceted(m, [(0, 0, 0, 0.195, 0.195), (lean * 0.3, fork * 0.55, 0.025, 0.155, 0.155),
+                 (lean, fork + 0.73, 0, 0.069, 0.069)], WOOD, rnd, sides=5)
+    for i in range(3):
+        a = i * math.tau / 3 + rnd.uniform(-0.18, 0.18)
+        x, z = math.cos(a), math.sin(a)
+        m.rod((x * 0.06, 0.31, z * 0.06), (x * 0.32, 0.066, z * 0.32), 0.091,
+              tone(WOOD, 0.83), sides=3, r_end=0.0)
+    for i, (x, y, z, rx, ry, rz) in enumerate(crowns):
+        if i < (2 if variant == 2 else 3):
+            m.rod((lean * 0.67, fork + i * 0.13, 0.012), (x * width, y - ry * 0.23, z * depth),
+                  0.095 - i * 0.01, WOOD, sides=4, r_end=0.032)
+        if autumn:
+            y += (0.12, -0.13, 0.08)[variant]
+        _foliage(m, x * width, y, z * depth, rx * width, ry, rz * depth,
+                 tone(color, (0.9, 1.0, 1.11, 0.96)[i]), rnd, sides=4 if i == 3 else 5)
     return m
 
 
 def autumn_tree(seed: int) -> Mesh:
-    rnd = random.Random(seed)
-    m = Mesh()
-    h = rnd.uniform(1.5, 2.0)
-    m.cylinder(0, 0, 0, 0.17, h, WOOD, sides=6, r_top=0.12)
-    col = rnd.choice(["#e8b23a", "#f28c6b", "#d9772f"])
-    m.blob(0, h + 0.5, 0, 1.0, hexc(col), seed, squash=0.85)
-    m.blob(0.3, h + 1.0, -0.2, 0.6, hexc(col, 1.1), seed + 3, squash=0.9)
-    return m
+    return tree(seed, autumn=True)
 
 
 def bush(seed: int) -> Mesh:
-    return Mesh().blob(0, 0.3, 0, 0.45, hexc("#4e9a52"), seed, squash=0.7)
+    rnd = random.Random(seed)
+    m = Mesh()
+    color = hexc("#4e9a52")
+    _foliage(m, -0.19, 0.22, 0.035, 0.28, 0.31, 0.36, tone(color, 0.9), rnd, sides=5)
+    _foliage(m, 0.14, 0.28, -0.07, 0.33, 0.34, 0.43, color, rnd, sides=5)
+    _foliage(m, 0.06, 0.18, 0.22, 0.31, 0.24, 0.24, tone(color, 1.08), rnd, sides=4)
+    return m
 
 
-def rock(seed: int) -> Mesh:
-    return Mesh().blob(0, 0.15, 0, 0.35, STONE_DARK, seed, squash=0.6)
+def _boulder(m: Mesh, x, y, z, rx, height, rz, color, rnd, *, sides=7, phase=0.0) -> None:
+    _faceted(m, [(x, y, z, rx * 0.75, rz * 0.75), (x, y + height * 0.33, z, rx, rz),
+                 (x + rx * 0.19, y + height, z - rz * 0.13, rx * 0.61, rz * 0.61)],
+             color, rnd, sides=sides, phase=phase)
+
+
+def rock(seed: int, big: bool = False) -> Mesh:
+    rnd = random.Random(seed)
+    m = Mesh()
+    radius, ground, height = (0.77, -0.12, 0.98) if big else (0.35, -0.058, 0.42)
+    _boulder(m, 0, ground, 0, radius, height, radius, STONE_DARK, rnd, phase=0.21 if big else 0.05)
+    return m
 
 
 def wall() -> Mesh:
@@ -489,12 +555,18 @@ def cart() -> Mesh:
 def conifer(seed: int) -> Mesh:
     rnd = random.Random(seed)
     m = Mesh()
-    m.cylinder(0, 0, 0, 0.13, 0.7, WOOD, sides=5)
-    green = hexc(rnd.choice(["#2f5d3a", "#35683f", "#2a5236"]))
-    h = 0.5
-    for i, r in enumerate((0.95, 0.75, 0.5)):
-        m.cylinder(0, h, 0, r, 1.0, tuple(min(1, c * (1 + 0.08 * i)) for c in green), sides=7, r_top=0.0)
-        h += 0.65
+    green = hexc(("#2f5d3a", "#35683f", "#2a5236")[seed % 10])
+    wide, tall, shift = ((1.00, 0.95, -0.02), (0.95, 1.16, 0.05), (1.04, 1.02, -0.11))[seed % 10]
+    m.cylinder(0, 0, 0, 0.148, 1.26, WOOD, sides=5, r_top=0.069)
+    for i, (y, r, h) in enumerate(((0.57, 0.99, 0.94), (1.02, 0.78, 0.90),
+                                   (1.49, 0.60, 0.89), (1.93, 0.40, 0.96))):
+        x = i * shift * 0.34
+        z = (-1) ** i * 0.045
+        r *= wide
+        _faceted(m, [(x, y * tall, z, r * 0.74, r * 0.74),
+                     (x, (y + 0.14) * tall, z, r, r),
+                     (x + shift * 0.8, (y + h) * tall, z * 0.32, 0, 0)],
+                 tone(green, 0.90 + i * 0.075), rnd, sides=5, phase=i * 0.58)
     return m
 
 
@@ -907,7 +979,7 @@ def banner(seed: int) -> Mesh:
 def build_all() -> list[str]:
     models = {
         "low_wall": low_wall(), "pillar": pillar(), "torch": torch(), "bench": bench(),
-        "bush": bush(5), "rock": rock(7), "rock_big": Mesh().blob(0, 0.35, 0, 0.75, STONE_DARK, 11, squash=0.65),
+        "bush": bush(5), "rock": rock(7), "rock_big": rock(11, big=True),
     }
     for i in range(3):
         models[f"tree_{i}"] = tree(10 + i)
