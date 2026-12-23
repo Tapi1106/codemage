@@ -77,6 +77,27 @@ def fixtures(work, source):
     return installer
 
 
+def check_replacement(root, env):
+    """Skutečný pomocný režim Windows nesmí nahradit soubor poškozenou kopií."""
+    helper = root / FIRST / "launcher" / LAUNCHER
+    target = root / LAUNCHER
+    temp = root / (LAUNCHER + ".tmp-123")
+    old = b"old"
+    target.write_bytes(old)
+
+    def replace():
+        return subprocess.run([helper, "--replace-launcher", "123"], cwd=root, env=env, timeout=10).returncode
+
+    temp.write_bytes(b"damaged")
+    assert replace() != 0 and target.read_bytes() == old
+    shutil.copyfile(helper, temp)
+    with target.open("rb"):
+        assert replace() != 0 and target.read_bytes() == old
+    assert replace() == 0 and target.read_bytes() == helper.read_bytes()
+    assert not temp.exists() and not (root / (LAUNCHER + ".bak")).exists()
+    print("OK  Odmítnutí poškozené kopie, zámek a následná výměna spouštěče")
+
+
 def exercise(work, server):
     source = work / "source"
     installer = fixtures(work, source)
@@ -109,7 +130,8 @@ def exercise(work, server):
     def publish(version, checksum=None):
         server.version = version
         checksum = checksum or hashlib.sha256(server.archive).hexdigest()
-        server.manifest = f"{version}\t{checksum}\t{checksum}\n".encode()
+        windows, linux = (checksum, "f" * 64) if WINDOWS else ("f" * 64, checksum)
+        server.manifest = f"{version}\t{windows}\t{linux}\n".encode()
 
     def check(title, version, command=play, requests=("/release.tsv",)):
         marker = root / "ran"
@@ -128,6 +150,8 @@ def exercise(work, server):
     kept = set()
     publish(FIRST)
     check("Čistá instalace", FIRST, install, ["/release.tsv", f"/{FIRST}/{PACKAGE}"])
+    if WINDOWS:
+        check_replacement(root, env)
     publish(NEXT)
     env["CODEMAGE_UPDATE_BASE"] = base.replace("127.0.0.1", "localhost")
     check("Aktualizace přes localhost", NEXT, play, ["/release.tsv", f"/{NEXT}/{PACKAGE}"])
@@ -140,6 +164,9 @@ def exercise(work, server):
     server.cut = False
     publish(BROKEN, "0" * 64)
     check("Chybný SHA-256", NEXT, play, failed)
+    publish(BROKEN)
+    server.manifest = server.manifest.replace(b"f" * 64, b"x" * 64)
+    check("Neplatný součet druhé platformy", NEXT)
     publish(BROKEN)
     server.manifest = server.manifest.rstrip() + b"\textra\n"
     check("Čtvrté pole v manifestu", NEXT)

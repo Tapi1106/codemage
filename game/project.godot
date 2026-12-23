@@ -40,6 +40,7 @@ Quests="*res://scripts/autoload/quests.gd"
 Settings="*res://scripts/autoload/settings.gd"
 Knowledge="*res://scripts/autoload/knowledge.gd"
 Tutorial="*res://scripts/autoload/tutorial.gd"
+LauncherUpdate="*res://scripts/autoload/launcher_update.gd"
 
 [shader_globals]
 

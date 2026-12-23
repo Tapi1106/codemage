@@ -26,6 +26,11 @@ internal static class Installer
     private static int Main(string[] args)
     {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+        if (args.Length == 2 && args[0] == "--replace-launcher")
+        {
+            try { return ReplaceLauncher(args[1]); }
+            catch (Exception error) { Console.Error.WriteLine(error.Message); return 1; }
+        }
         bool testPlay = args.Length == 2 && args[0] == "--play" && args[1] == "--test";
         if (testPlay || ((args.Length == 2 || args.Length == 3) && args[0] == "--test"))
         {
@@ -230,6 +235,34 @@ internal static class Installer
         if (File.Exists(active)) File.Replace(marker, active, null);
         else File.Move(marker, active);
         return game;
+    }
+
+    // Godot na Windows při přejmenování může nejprve odstranit cíl.
+    // Pomocný režim přibalené kopie proto použije systémové ReplaceFile se zálohou.
+    private static int ReplaceLauncher(string pid)
+    {
+        if (!Regex.IsMatch(pid, @"\A[0-9]+\z")) return 1;
+        var folder = new FileInfo(ThisExe).Directory;
+        if (folder.Name != "launcher" || !Version.IsMatch(folder.Parent.Name)) return 1;
+        string root = folder.Parent.Parent.FullName;
+        if (File.ReadAllText(Path.Combine(root, "active.txt")).Trim() != folder.Parent.Name) return 1;
+        string launcher = Path.Combine(root, "CodeMage Launcher.exe");
+        string temp = launcher + ".tmp-" + pid;
+        string backup = launcher + ".bak";
+        if (!File.Exists(launcher) || !File.Exists(temp)) return 1;
+        using (var sha = SHA256.Create())
+        using (var source = File.OpenRead(ThisExe))
+        using (var copy = File.OpenRead(temp))
+            if (BitConverter.ToString(sha.ComputeHash(source)) != BitConverter.ToString(sha.ComputeHash(copy)))
+                return 1;
+        try { File.Replace(temp, launcher, backup); }
+        catch
+        {
+            if (!File.Exists(launcher) && File.Exists(backup)) File.Move(backup, launcher);
+            throw;
+        }
+        File.Delete(backup);
+        return 0;
     }
 
     private static string CopyLauncher(string root)
