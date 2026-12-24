@@ -18,6 +18,11 @@ def quote(name):
     return '"%s"' % name.replace('"', '""')
 
 
+def column(spec):
+    """Sloupec tabulky úkolu: jen jméno, nebo jméno s typem a pravidlem (id INTEGER PRIMARY KEY)."""
+    return spec if " " in spec else quote(spec)
+
+
 def statements(script):
     """Rozdělí skript po příkazech; středník v textu ani v triggeru nedělí."""
     buffer = ""
@@ -42,6 +47,7 @@ def text(value):
 
 def execute(job, case):
     db = sqlite3.connect(":memory:", isolation_level=None)
+    db.execute("PRAGMA foreign_keys = ON")   # hra REFERENCES vynucuje
     db.create_function("RANDOM_BETWEEN", 2, lambda low, high: low)
     try:
         tables = case.tables
@@ -50,7 +56,7 @@ def execute(job, case):
             tables["actions"] = {"columns": ACTIONS.split(), "rows": []}
         for name, table in tables.items():
             columns = table["columns"]
-            db.execute("CREATE TABLE %s (%s)" % (quote(name), ", ".join(map(quote, columns))))
+            db.execute("CREATE TABLE %s (%s)" % (quote(name), ", ".join(map(column, columns))))
             db.executemany("INSERT INTO %s VALUES (%s)" % (quote(name), ", ".join("?" * len(columns))), table["rows"])
         deadline = time.monotonic() + RUN_SECONDS
         db.set_progress_handler(lambda: time.monotonic() > deadline, 1000)

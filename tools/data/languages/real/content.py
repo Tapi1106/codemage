@@ -46,14 +46,14 @@ def function_jobs(job_id, source, code, entry, tests, language):
     return [Job(job_id, source, code, "call", entry, function_cases(tests, language == "sql"))]
 
 
-def run_job(job_id, source, code, entry, expect, language):
+def run_job(job_id, source, code, entry, expect, language, tables=None):
     """Program bez testů funkce. Lekce může mít místo programu funkci, která výsledek vrací."""
     kind = "program"
     if expect[0] == "example" and language in ("java", "csharp", "c"):
         found = signature(code, entry)
         if found and found[0] != "void" and not (language == "c" and entry == "main"):
             kind = "call"
-    return Job(job_id, source, code, kind, entry, [Case("spuštění", expect)])
+    return Job(job_id, source, code, kind, entry, [Case("spuštění", expect, tables=whole(tables or {}))])
 
 
 def quest_jobs(job_id, q, language):
@@ -62,9 +62,9 @@ def quest_jobs(job_id, q, language):
         return [Job(job_id, "quests", solution, "program", entry,
                     [Case(label(i, t), ("stdout", t["expect_output"]), stdin=t.get("input", "")) for i, t in enumerate(q["tests"])])]
     if kind == "predict_output":
-        return [run_job(job_id, "quests", q["code"], entry, ("stdout_trim", solution), language)]
+        return [run_job(job_id, "quests", q["code"], entry, ("stdout_trim", solution), language, q.get("tables"))]
     if kind == "demo":
-        return [run_job(job_id, "quests", solution or q.get("starter_code", ""), entry, ("ran", None), language)]
+        return [run_job(job_id, "quests", solution or q.get("starter_code", ""), entry, ("ran", None), language, q.get("tables"))]
     if kind == "hack":
         return [compile_job(job_id, "quests", solution, entry)]
     return function_jobs(job_id, "quests", solution, entry, q.get("tests", []), language)
