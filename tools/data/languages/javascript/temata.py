@@ -472,6 +472,29 @@ def fill(js):
             const pridej = (x) => x + 3;
         """)
 
+    tema("js_async", 16, ("Sliby a čekání", "Promises and waiting"),
+        ("Promise (slib) představuje výsledek, který může přijít později, nebo chybu. await v async funkci počká na výsledek, než funkce pokračuje, a zbytek programu mezitím běží dál. Časovače ve hře jen určují pořadí, skutečný čas neubíhá.",
+         "A Promise represents a result that may arrive later, or an error. Inside an async function, await waits for the result before the function continues, while the rest of the program keeps running. In the game, timers only determine order and no real time passes."),
+        ("Když zapomeneš await, pracuješ se slibem místo s jeho výsledkem.",
+         "If you forget await, you are working with the promise instead of its result."),
+        """
+            async function secti(n) {
+                const cislo = await Promise.resolve(n);
+                console.log(cislo + 2);
+            }
+            secti({v});
+        """, 5, ["5", "7", "[object Promise]2"], 1,
+        ("await ze splněného slibu získá pět a pak se přičtou dvě.",
+         "await gets five from the fulfilled promise, then two is added."),
+        ("Funkce dopln(n) k zadanému číslu přičte jedna. Použij ji a vrať její výsledek, i když n je nula.",
+         "The function dopln(n) adds one to the given number. Use it and return its result, even when n is zero."),
+        "return dopln(n);", helpers="""
+            async function dopln(n) {
+                const cislo = await Promise.resolve(n);
+                return cislo + 1;
+            }
+        """)
+
     # ---- oblast 17
     tema("js_records", 17, ("Evidence: záznamy a přehled", "A register: records and report"),
         ("Záznamy drž v Map podle čísla, před vložením zkontroluj a chyby hlas vlastním druhem. Přehled pak jen projde mapu.",

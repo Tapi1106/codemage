@@ -194,9 +194,9 @@ def fill(lang):
         "r16_q01": ["js_composition", "js_closures", "js_destructuring"],
         "r16_q02": ["js_composition", "js_array_methods", "js_destructuring"],
         "r16_q03": ["js_composition", "js_array_methods", "js_destructuring"],
-        "r16_q04": ["js_array_methods", "js_destructuring", "js_undefined"],
+        "r16_q04": ["js_async"],
         "r16_q05": ["js_composition", "js_undefined", "arrays"],
-        "r16_q06": ["js_composition", "conditions", "string"],
+        "r16_q06": ["js_async", "string"],
         # oblast 17
         "r17_boss": ["js_records", "js_input", "js_map_set"],
         "r17_q01": ["js_records", "js_validation", "js_map_set"],
