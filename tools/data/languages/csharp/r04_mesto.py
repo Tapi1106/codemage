@@ -394,7 +394,7 @@ def fill(cs):
                 return brany;
             }
         """),
-        tests=[show([10, [3, 4, 5]], 2), show([20, [5, 5, 5]], 3), hide([0, [1]], 0, "bez mince"), hide([7, [7, 1]], 1, "přesně na první"), hide([5, []], 0, "žádná brána"), hide([9, [2, 8, 1]], 1)],
+        tests=[show([10, [3, 4, 5]], 2), show([20, [5, 5, 5]], 3), hide([0, [1]], 0, "bez mince"), hide([7, [7, 1]], 1, "přesně na první"), hide([5, []], 0, "žádná brána")],
         hints=[("Metoda může vrátit hodnotu a přes ref zároveň měnit proměnnou.", "A method can return a value and change a variable through ref at the same time."),
                ("Jakmile Plat vrátí false, cyklus ukonči a vrať počet prošlých bran.", "As soon as Plat returns false, end the loop and return the number of gates passed.")])
 

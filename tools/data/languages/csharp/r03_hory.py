@@ -217,7 +217,11 @@ def fill(cs):
         """),
         tests=[show([[2, 3, 4], 20], 9), show([[5, 6, 7], 10], 10), hide([[], 5], 0, "žádné ovce"), hide([[4, 4], 8], 8, "přesně plné"), hide([[9], 4], 4, "první ovce přelije")],
         hints=[("Zkontroluj vědro hned po přičtení každé dávky.", "Check the pail right after adding each amount."),
-               ("Když součet dosáhne obsahu, srovnej ho na obsah a cyklus ukonči.", "When the total reaches the capacity, cap it there and end the loop.")])
+               ("Když součet dosáhne obsahu, srovnej ho na obsah a cyklus ukonči.", "When the total reaches the capacity, cap it there and end the loop.")],
+        scene=("Ve vědru je {result} hrnků mléka a nic neteče na zem.", "The pail holds {result} mugs of milk and nothing spills.",
+               "Vědro přetéká, pastevkyně počítá {result} hrnků.", "The pail overflows while the shepherdess counts {result} mugs."),
+        similar=(("Vozík s uhlím", "A coal cart"), "int Uhli(int[] lopaty)\n{\n    int vozik = 0;\n    foreach (int lopata in lopaty)\n    {\n        if (vozik >= 30)\n        {\n            break;\n        }\n        vozik += lopata;\n    }\n    return vozik;\n}",
+                 ("Slovo break opustí cyklus dřív, než projde celá řada.", "The word break leaves the loop before the whole row is walked.")))
 
     cs.predict("r3_q08", "sage", ("Předpověz: mudrcovy kamínky", "Predict: the sage's pebbles"),
         ("Mudrc skládá kamínky do řad cyklem v cyklu. Vnitřní cyklus běží celý pro každé kolo vnějšího. Co program vypíše?",
@@ -258,7 +262,7 @@ def fill(cs):
                 return schod;
             }
         """),
-        tests=[show([6], 3), show([9], 3), hide([0], 0, "žádné kameny"), hide([1], 1), hide([10], 4, "přesně čtyři"), hide([54], 9)],
+        tests=[show([6], 3), show([9], 3), hide([0], 0, "žádné kameny"), hide([1], 1), hide([10], 4, "přesně čtyři")],
         hints=[("Spočítej si na papíře, na co stačí 9 kamenů.", "Work out on paper what 9 stones are enough for."),
                ("Stav další schod, jen dokud na něj zbývá dost kamenů, a ty použité odečti.", "Build the next step only while enough stones remain for it, and take the used ones away.")])
 

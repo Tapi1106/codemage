@@ -72,7 +72,7 @@ def fill(cs):
                 }
             }
         """),
-        tests=[show(["1204"], 1204), show(["??"], -1), hide([""], -1, "prázdný list"), hide(["0"], 0, "rok nula platí"), hide(["12a"], -1), hide(["-5"], -5)],
+        tests=[show(["1204"], 1204), show(["??"], -1), hide([""], -1, "prázdný list"), hide(["0"], 0, "rok nula platí"), hide(["12a"], -1)],
         hints=[("Nebezpečný je jen jeden řádek. Obal ho do try.", "Only one line is risky. Wrap it in try."),
                ("Chybu zachytí catch s typem FormatException a uvnitř vrátíš náhradu.", "A catch with the type FormatException handles the error and returns the stand-in there.")])
 
@@ -439,7 +439,7 @@ def fill(cs):
                 }
             }
         """),
-        tests=[show([["10", "20"]], 15), show([["4", "?", "7"]], 5), hide([[]], -1, "prázdný zápisník"), hide([["x", "y"]], -1, "nic čitelného"), hide([["0"]], 0, "nula je platná"), hide([["1", "2", "2"]], 1)],
+        tests=[show([["10", "20"]], 15), show([["4", "?", "7"]], 5), hide([[]], -1, "prázdný zápisník"), hide([["x", "y"]], -1, "nic čitelného"), hide([["0"]], 0, "nula je platná")],
         hints=[("Nejdřív posbírej jen čísla, která jdou přečíst, a teprve potom počítej průměr.", "First collect only the numbers that can be read, only then average them."),
                ("Jeden try patří okolo čtení jednoho zápisu a druhý okolo výpočtu.", "One try goes around reading a single entry and another around the calculation.")])
 

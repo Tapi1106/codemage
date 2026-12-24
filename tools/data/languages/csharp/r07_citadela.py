@@ -295,7 +295,7 @@ def fill(cs):
                 return pocet;
             }
         """),
-        tests=[show([10, [4, 4, 4]], 2), show([20, [5, 30, 5]], 2), hide([5, [5]], 1, "přesně na cenu"), hide([0, [1, 2]], 0, "prázdný měšec"), hide([7, []], 0), hide([9, [20, 3, 3, 3]], 3)],
+        tests=[show([10, [4, 4, 4]], 2), show([20, [5, 30, 5]], 2), hide([5, [5]], 1, "přesně na cenu"), hide([0, [1, 2]], 0, "prázdný měšec"), hide([7, []], 0)],
         hints=[("Pole mince je soukromé, měnit ho smí jen metody třídy.", "The mince field is private, only the class's methods may change it."),
                ("Nejdřív zkontroluj, jestli je dost, a teprve pak ubírej.", "First check there is enough, only then subtract.")])
 

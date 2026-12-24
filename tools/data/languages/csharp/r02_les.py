@@ -191,7 +191,9 @@ def fill(cs):
         """),
         tests=[show([12], True), show([22], False), show([3], False), hide([8], True, "přesně v osm"), hide([18], True, "poslední hodina"), hide([19], False)],
         hints=[("Zkus dosadit 22. Která z obou podmínek pro ni platí?", "Try 22. Which of the two conditions holds for it?"),
-               ("|| stačí jedna splněná strana, && chce obě. Rozmezí znamená obě meze najednou.", "|| needs only one side, && wants both. A range means both limits at once.")])
+               ("|| stačí jedna splněná strana, && chce obě. Rozmezí znamená obě meze najednou.", "|| needs only one side, && wants both. A range means both limits at once.")],
+        similar=(("Kdy je otevřená brána", "When the gate is open"), "bool Otevrena(int hodina)\n{\n    return hodina >= 6 && hodina < 20;\n}",
+                 ("Obě meze musí platit zároveň.", "Both limits must hold at once.")))
 
     cs.predict("r2_q08", "ranger", ("Předpověz: kdo se vůbec ozve", "Predict: who speaks up at all"),
         ("Dva hlídači hlásí, že byli zavoláni. Operátory && a || druhou stranu někdy vůbec nevyhodnotí. Co program vypíše?",
@@ -260,7 +262,11 @@ def fill(cs):
         """),
         tests=[show([8], 1), show([30], 2), show([75], 1), hide([12], 2, "přesně dvanáct"), hide([70], 1, "přesně sedmdesát"), hide([69], 2)],
         hints=[("Menší dávku teď dostávají dvě různé skupiny lidí.", "Two different groups now get the smaller dose."),
-               ("Spoj obě skupiny operátorem „nebo“ a teprve pak vybírej hodnotu.", "Join both groups with the \"or\" operator and only then pick the value.")])
+               ("Spoj obě skupiny operátorem „nebo“ a teprve pak vybírej hodnotu.", "Join both groups with the \"or\" operator and only then pick the value.")],
+        scene=("Bylinkářka odměří {result} lžíci pro věk {0} a schová lahvičku.", "The herbalist measures out {result} spoon for age {0} and puts the bottle away.",
+               "Bylinkářka váhá: {result} lžíce pro věk {0}? To by nedopadlo dobře.", "The herbalist hesitates: {result} spoons for age {0}? That would not end well."),
+        similar=(("Vstupné na trh", "Entry to the market"), "int Vstupne(int vek)\n{\n    return vek < 6 || vek > 80 ? 0 : 3;\n}",
+                 ("Dvě skupiny spojené operátorem „nebo“ dostanou stejnou hodnotu.", "Two groups joined by \"or\" get the same value.")))
 
     cs.hack("r2_q11", "hermit", ("Cvičný hack: poustevníkův blesk", "Practice hack: the hermit's bolt"),
         ("Poustevník zkouší, jestli umíš číst podmínky. Přepsat smíš jen řádky s [EDIT]. Dosáhni toho, aby tě blesk nezasáhl.",
