@@ -1,11 +1,11 @@
-extends "res://scripts/systems/lang/js_machine.gd"
+extends "res://scripts/systems/lang/js_members.gd"
 ## Interpret výukové podmnožiny JavaScriptu (docs/LANGUAGES.md). Kód přeloží js_parser.gd na strom, který se při každém
 ## běhu projde znovu: nejdřív příkazy mimo funkce, pak vstupní funkce hry a nakonec fronta setTimeout a queueMicrotask.
 
 const Parser := preload("res://scripts/systems/lang/js_parser.gd")
 const MAX_CONVERTED := 100000       ## hodnot při převodu do hry; jedno pole vložené mnohokrát by jinak narostlo bez mezí
 
-var _program: Nodes.FunctionNode = null
+var _program: Defs.FunctionNode = null
 var _functions := {}                ## funkce na nejvyšší úrovni: jméno -> FunctionNode
 var _microtasks: Array = []
 var _timers: Array = []             ## [čas v ms, pořadí, funkce, argumenty, objekt pro clearTimeout]

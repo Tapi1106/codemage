@@ -1,10 +1,11 @@
 extends RefCounted
-## Výrazy a rozklady JavaScriptu a společné zázemí překladu. Příkazy, funkce a třídy přidává potomek js_parser.gd.
+## Výrazy a rozklady JavaScriptu a společné zázemí překladu. Funkce a třídy přidává js_class_parser.gd, příkazy js_parser.gd.
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Lexer := preload("res://scripts/systems/lang/js_lexer.gd")
 const Names := preload("res://scripts/systems/lang/js_scope.gd")
 const Nodes := preload("res://scripts/systems/lang/js_nodes.gd")
+const Defs := preload("res://scripts/systems/lang/js_definitions.gd")
 const St := preload("res://scripts/systems/lang/js_statements.gd")
 const Hints := preload("res://scripts/systems/lang/js_hints.gd")
 const Builtins := preload("res://scripts/systems/lang/js_builtins.gd")
@@ -19,7 +20,7 @@ const PRIORITY := {"??": 1, "||": 2, "&&": 3, "|": 4, "^": 5, "&": 6, "==": 7, "
 
 ## Funkce, kterou parser právě čte.
 class Context extends RefCounted:
-	var node: Nodes.FunctionNode
+	var node: Defs.FunctionNode
 	var kind := "function"          ## program, function, arrow, method, constructor nebo fields
 	var is_static := false
 	var loops := 0
@@ -67,11 +68,11 @@ func _function_expression(_first: Lexer.Token) -> Nodes.Expr:
 	return null
 
 
-func _method(_name: String, _kind: String, _first: Lexer.Token, _owner := "", _is_static := false) -> Nodes.FunctionNode:
+func _method(_name: String, _kind: String, _first: Lexer.Token, _owner := "", _is_static := false) -> Defs.FunctionNode:
 	return null
 
 
-func _class(_first: Lexer.Token, _name: Lexer.Token) -> Nodes.ClassNode:
+func _class(_first: Lexer.Token, _name: Lexer.Token) -> Defs.ClassNode:
 	return null
 
 
@@ -233,10 +234,10 @@ func _name_value(value: Nodes.Expr, target: RefCounted) -> void:
 
 
 func _give_name(value: Nodes.Expr, name: String) -> void:
-	if value is Nodes.FunctionNode and value.name.is_empty():
+	if value is Defs.FunctionNode and value.name.is_empty():
 		value.name = name
 		value.label = name
-	elif value is Nodes.ClassNode and value.name.is_empty():
+	elif value is Defs.ClassNode and value.name.is_empty():
 		value.name = name
 
 
@@ -281,7 +282,7 @@ func _array_pattern(kind: String) -> RefCounted:
 		if not _accept(","):
 			break
 	_expect("]", "", "", "Zbytek (…) musí být poslední.", "The rest (…) must come last.")
-	return Nodes.ArrayPattern.new(items, rest)
+	return Defs.ArrayPattern.new(items, rest)
 
 
 func _object_pattern(kind: String) -> RefCounted:
@@ -306,7 +307,7 @@ func _object_pattern(kind: String) -> RefCounted:
 		if not _accept(","):
 			break
 	_expect("}")
-	return Nodes.ObjectPattern.new(entries, rest)
+	return Defs.ObjectPattern.new(entries, rest)
 
 
 func _with_default(kind: String) -> RefCounted:
@@ -318,13 +319,13 @@ func _default_of(target: RefCounted) -> RefCounted:
 		return target
 	var value := _assignment()
 	_name_value(value, target)
-	return Nodes.WithDefault.new(target, value)
+	return Defs.WithDefault.new(target, value)
 
 
 func _note_assignment(target: RefCounted, token: Lexer.Token) -> void:
 	if target is Nodes.Name:
 		_assigned.append([target, token])
-	elif not (target is Nodes.Access or target is Nodes.ArrayPattern or target is Nodes.ObjectPattern) and not _broken:
+	elif not (target is Nodes.Access or target is Defs.ArrayPattern or target is Defs.ObjectPattern) and not _broken:
 		_error(token, "assign_target", "Do tohohle výrazu nejde nic uložit.", "You cannot assign to this expression.",
 			"Vlevo od = patří proměnná, prvek pole nebo vlastnost. Porovnání se píše ===.", "Put a variable, an array item or a property left of =. Compare with ===.")
 
@@ -761,6 +762,6 @@ func _object_entry() -> Nodes.Property:
 	return entry
 
 
-func _check_accessor(kind: String, node: Nodes.FunctionNode, token: Lexer.Token) -> void:
+func _check_accessor(kind: String, node: Defs.FunctionNode, token: Lexer.Token) -> void:
 	if node.params.size() != (0 if kind == "get" else 1) and not _broken:
 		_error(token, "syntax", "get nemá žádný parametr." if kind == "get" else "set má právě jeden parametr.", "get takes no parameters." if kind == "get" else "set takes exactly one parameter.")

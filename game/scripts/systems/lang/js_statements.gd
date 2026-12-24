@@ -4,6 +4,7 @@ extends RefCounted
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Nodes := preload("res://scripts/systems/lang/js_nodes.gd")
+const Defs := preload("res://scripts/systems/lang/js_definitions.gd")
 
 enum { NORMAL, BREAK, CONTINUE, RETURN, FAIL }
 
@@ -48,7 +49,7 @@ class Declaration extends Statement:
 		parts = targets
 		for part in parts:
 			over(part)
-			if part[1] != null and (part[0] is Nodes.ArrayPattern or part[0] is Nodes.ObjectPattern):
+			if part[1] != null and (part[0] is Defs.ArrayPattern or part[0] is Defs.ObjectPattern):
 				part[0].source = part[1].describe()
 
 	func exec(rt, scope: V.Scope) -> int:
@@ -64,9 +65,9 @@ class Declaration extends Statement:
 
 class ClassDeclaration extends Statement:
 	var target: Nodes.Name
-	var node: Nodes.ClassNode
+	var node: Defs.ClassNode
 
-	func _init(name: Nodes.Name, what: Nodes.ClassNode) -> void:
+	func _init(name: Nodes.Name, what: Defs.ClassNode) -> void:
 		target = name
 		node = what
 		over([node])
