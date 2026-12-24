@@ -1614,3 +1614,40 @@ Kolize odpovídá tomu, co je vidět: do podloubí radnice se dá vejít, má pr
 Volné věci bez základu (`LOOSE` v `lowpoly.py`) mají dno a kameny s keři sahají 0,35 až 0,55 m pod zem, aby na prudkém svahu neodstávaly.
 
 Pořadí generátorů: `models.py`, `kingdom_models.py`, `bridge_models.py`, `boat_models.py`, `event_models.py`, potom import a `audit_models.py --write`. Syté barvy (vitráže, praporce, zlacení) nedostávají v shaderu kamennou texturu.
+
+## D-263 – Testy a nástroje nikdy nesahají na data hráče
+
+Hra spuštěná se skriptem (`-s`, `--script`) ukládá do `user://nastroje/`, testy GUT do vlastních souborů. Platí to pro uložené hry, nastavení, grimoár i projekty překladače (`Settings.data_root()`). Nový nástroj se proto smí pustit i na počítači, kde se hraje.
+
+## D-264 – Hra pro slabší notebooky
+
+Cílový stroj je notebook s grafikou v procesoru (Dell Latitude 7320 Detachable, 1920×1280). Pravidla:
+
+- **Jeden vykreslovač pro všechny** (Mobile). Shadery světa jsou rozdělené podle toho, co opravdu potřebují (`toon_solid`, `toon_ground`, `toon_grass`, `toon_far`, společný základ `toon_core.gdshaderinc`).
+- **Tři kvality v jedné tabulce** (`GraphicsDetail.LEVELS`): rozlišení 3D obrazu, dohledy, hustota trávy, zjednodušení modelů. Text a rozhraní mají vždy plné rozlišení. Nový drobný předmět dostává dohled přes `Visual.vanishing`, nic se nevypíná natvrdo ve scéně.
+- **Volba kvality**: první spuštění na grafice v procesoru přepne Vyváženou na Výkon, a to jednou i u starších nastavení (`graphics_detected`). Další volbu hráče už hra nemění.
+- **Plynulost hlídá `SmoothFrames`**: když grafika nestíhá 60 snímků, sníží rozlišení 3D obrazu (nejníž 0,45), po čase ho zkusí vrátit. Na tahání z procesoru nereaguje, tam by nižší rozlišení nepomohlo.
+- **Svět staví vlákno na pozadí** (`WorldTerrain`). Vlákno nikdy nečte z disku a nesahá na sdílené materiály, vše načte předem hlavní vlákno; mezipaměť `Visual` chrání zámek. V režimu bez obrazovky se staví rovnou, protože náhradní vykreslovač Godotu 4.7 není pro vlákna bezpečný.
+- Vykreslovač Mobile zvládne na jeden model nejvýš 8 světel. Zem se proto při více než třech lampách dělí na díly 8×8 m, do počtu patří i lampy těsně za hranicí bloku.
+- Nepřátelé daleko od hráče odpočívají, mimo boj a dohled se nepočítá jejich pohyb ani animace.
+
+Měří `game/tools/perf_bench.gd`. Síně soubojů (soud, Paměťová výheň) stojí mimo krajinu; výšku v nich určuje `GridWorld.hall`, jinak pojistka proti propadnutí vracela hráče na začátek oblasti.
+
+## D-265 – Uložené hry jako v ostatních hrách
+
+- Pozic je libovolně mnoho, každá má obrázek z hry, místo, úroveň, odehraný čas, datum a volitelné jméno. Seznam se řadí od nejnovější a záložky oddělí vlastní uložení od automatických.
+- **Pokračovat** v hlavním menu načte nejnovější pozici. Rychlé uložení F5 a načtení F9 (klávesy jdou změnit) mají vlastní místo a F9 se neptá. Ovladač tyto dvě akce nemá, uloží přes pauzu.
+- Automatické uložení zůstává jedno pro každý jazyk. Když by nová hra přepsala rozehranou, nebo je poslední uložení starší než 10 minut, dosavadní se odloží mezi tři zálohy. Přednostně ustoupí nejstarší záloha stejné hry.
+- Starší uložené hry se otevřou beze změny, jen jejich odehraný čas začíná na nule a obrázek přibude při příštím uložení.
+- Mazání a přepsání se ptá, přepsání jde vždy z tlačítka u vybrané pozice.
+
+## D-266 – Jednotný vzhled všech oken
+
+Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém okně, jedna lišta oddílů, seznam vlevo a podrobnosti vpravo, nejvýš jedna hlavní akce, písmo jen 22/33/44/66. Postava má sloty kolem postavy a kartu vybraného předmětu s porovnáním. V obchodě se nejdřív vybírá a teprve potom kupuje, takže jedno kliknutí neutratí zlato.
+
+## D-267 – Velikost rozhraní na každém monitoru
+
+- Rozhraní je navržené pro 1920×1080 a musí se vejít do 1280×720. Větší obrazovce ho zvětší celé `content_scale_factor` (`Settings.fit_interface`): podle výšky okna a podle zvětšení, které má hráč ve Windows. 4K monitor má 2×, 2560×1440 1,5×, malý jemný displej notebooku 1,5×.
+- Násobek jde po polovinách, aby pixelové písmo zůstalo ostré, a nikdy nenechá oknům méně než 1280×720. Totéž platí pro ruční volbu, takže si hráč nemůže nastavení zvětšit mimo obrazovku.
+- Kód rozhraní počítá v logických jednotkách (`get_viewport_rect().size`), nikdy ne ve skutečných pixelech okna.
+- Stav, kouzla, mapa, úkol a zprávy mají vlastní velikost (`Settings.hud_size`, 50 až 200 %). Když se nastavené velikosti na obrazovku nevejdou, HUD je zmenší, části se nikdy nepřekryjí.

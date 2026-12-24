@@ -379,54 +379,71 @@ func _ready() -> void:
 		journal.tracked_id = func(): return _quest_navigation.selected_id
 		windows.append(region_map)
 		sections.map = region_map
-		var mini := LocalMap.new()
-		hud.add_child(mini)
-		mini.bind(world, player, _quest_navigation)
+		var sidebar := VBoxContainer.new()
+		sidebar.name = "HudMap"
+		sidebar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sidebar.add_theme_constant_override("separation", 6)
+		hud.add_child(sidebar)
+
 		var location := Label.new()
+		location.name = "LocationName"
 		location.text = RegionTravel.label_for(scene_path)
 		if location.text.is_empty() and scene_path.get_file().begins_with("boss_"):
 			location.text = boss.display_name if boss else ""
-		location.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		location.add_theme_font_size_override("font_size", 22)
-		location.add_theme_color_override("font_color", Color("#ffe4aa"))
-		location.add_theme_color_override("font_outline_color", Color("#171923"))
-		location.add_theme_constant_override("outline_size", 7)
-		location.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		location.clip_text = true
+		location.add_theme_stylebox_override("normal", Hud.hud_frame())
+		location.add_theme_color_override("font_color", UiTheme.ACCENT)
 		location.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		mini.add_child(location)
+		location.mouse_filter = Control.MOUSE_FILTER_PASS
+		location.visible = not location.text.is_empty()
+		sidebar.add_child(location)
+
+		var mini := LocalMap.new()
+		mini.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		mini.custom_minimum_size.y = 42
+		sidebar.add_child(mini)
+		mini.bind(world, player, _quest_navigation)
+		mini.resized.connect(mini.refresh)
+
+		var tasks := VBoxContainer.new()
+		tasks.name = "HudQuests"
+		tasks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tasks.add_theme_constant_override("separation", int(Hud.COLUMN_GAP))
+		hud.add_child(tasks)
+
+		var objective_card := PanelContainer.new()
+		objective_card.name = "MainObjective"
+		objective_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		objective_card.add_theme_stylebox_override("panel", Hud.hud_frame())
+		tasks.add_child(objective_card)
+		var objective_row := HBoxContainer.new()
+		objective_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		objective_row.add_theme_constant_override("separation", 6)
+		objective_card.add_child(objective_row)
 		var objective := Label.new()
-		objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		objective.max_lines_visible = 2
+		objective.max_lines_visible = 3
 		objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		objective.add_theme_font_size_override("font_size", 22)   # D-194: čitelné pixelové písmo
-		objective.add_theme_color_override("font_color", Color("#82defe"))
-		objective.add_theme_color_override("font_outline_color", Color("#171923"))
-		objective.add_theme_constant_override("outline_size", 8)
-		var objective_back := StyleBoxFlat.new()
-		objective_back.bg_color = Color("#171923df")
-		objective_back.set_corner_radius_all(4)
-		objective_back.content_margin_left = 9
-		objective_back.content_margin_right = 9
-		objective_back.content_margin_top = 3
-		objective_back.content_margin_bottom = 3
-		objective.add_theme_stylebox_override("normal", objective_back)
-		mini.add_child(objective)
+		objective.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		objective.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		objective.mouse_filter = Control.MOUSE_FILTER_PASS
+		objective_row.add_child(objective)
 		objective_arrow = ObjectiveArrow.new()
 		objective_arrow.navigation = _quest_navigation
 		objective_arrow.player = player
 		objective_arrow.camera = camera
-		mini.add_child(objective_arrow)
+		objective_arrow.hide()
+		objective_row.add_child(objective_arrow)
+
 		var region_name := location.text
 		var refresh_objective := func(_id := "", _state := ""):
-			# D-194: pokrok regionu u jména („3/7 úkolů“), ať hráč ví, kolik zbývá do strážce
+			# D-194: pokrok regionu u jména ukazuje, kolik úkolů zbývá do strážce.
 			var progress := Quests.region_progress(region) if region > 0 else Vector2i.ZERO
 			if progress.y > 0 and not region_name.is_empty():
-				location.text = ("%s · úkoly %d/%d" if Loc.language == "cs" else "%s · quests %d/%d") % [region_name, progress.x, progress.y]
+				location.text = "%s  %d/%d" % [region_name, progress.x, progress.y]
+				location.tooltip_text = ("%s · hotové úkoly %d z %d" if Loc.language == "cs" else "%s · %d of %d quests done") % [region_name, progress.x, progress.y]
 			var route: Dictionary = _quest_navigation.main_route()
 			objective.text = "" if route.is_empty() else ("Hlavní: " if Loc.language == "cs" else "Main: ") + str(route.detail)
-			objective.visible = not route.is_empty()
+			objective_card.visible = mini.visible and not route.is_empty()
 			objective.tooltip_text = "" if route.is_empty() else str(route.title) + " · " + str(route.detail)
 		_objective_refresh = refresh_objective
 		Quests.quest_changed.connect(_objective_refresh)
@@ -435,32 +452,30 @@ func _ready() -> void:
 		_minimap = mini
 		Quests.quest_changed.connect(_refresh_quest_map)
 		Quests.quest_changed.connect(_quest_sound)
-		_quest_scrolls = QuestScrolls.new()
-		hud.add_child(_quest_scrolls)
+
+		var shortcuts := hud.shortcut_hint()
+		shortcuts.reparent(tasks, false)
+		shortcuts.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		shortcuts.max_lines_visible = 2
+		shortcuts.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var scrolls := QuestScrolls.new()
+		_quest_scrolls = scrolls
+		scrolls.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tasks.add_child(scrolls)
 		var fit_scrolls := func():
-			var viewport := get_viewport()
-			if viewport == null:
-				return
-			var view := viewport.get_visible_rect().size
-			var width := clampf(view.x * 0.37, 290.0, minf(view.x - 28.0, 570.0))
-			var compact := view.y < 650.0
-			var map_top := 149.0 if compact else 166.0
-			var map_size := Vector2(178, 96) if compact else Vector2(250, 158)
-			Hud.place(mini, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 14.0, map_top), map_size)
-			var caption_width := width   # jméno kraje s pokrokem („· úkoly 0/9“) se do 340 px nevešlo a přetékalo z obrazovky
-			Hud.place(location, Control.PRESET_TOP_RIGHT, Vector2(-caption_width, map_size.y + 2.0), Vector2(caption_width, 29))
-			Hud.place(objective, Control.PRESET_TOP_RIGHT, Vector2(-width, map_size.y + 30.0), Vector2(width, 52))
-			# D-244: ?ipka i vzd?lenost z?stanou vedle mapy nad dr?hou hole.
-			Hud.place(objective_arrow, Control.PRESET_TOP_RIGHT, Vector2(-map_size.x - 64.0, 0), Vector2(52, 52))
-			mini.queue_redraw()
-			var scroll_top := map_top + map_size.y + 84.0
-			Hud.place(_quest_scrolls, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, scroll_top), Vector2(width, 0))
-			var available_height := maxf(76.0, view.y - scroll_top - 102.0)
-			_quest_scrolls.pivot_offset.x = width
-			var height := maxf(1.0, _quest_scrolls.get_combined_minimum_size().y)
-			_quest_scrolls.scale = Vector2.ONE * minf(1.0, available_height / height)
-		hud.resized.connect(fit_scrolls)
-		_quest_scrolls.minimum_size_changed.connect(fit_scrolls, CONNECT_DEFERRED)
+			var map_rect: Rect2 = hud.layout.map
+			var quest_rect: Rect2 = hud.layout.quest
+			Hud.place(sidebar, Control.PRESET_TOP_LEFT, map_rect.position, map_rect.size)
+			var task_top := quest_rect.position.y if mini.visible else map_rect.position.y
+			location.visible = mini.visible and not location.text.is_empty()
+			objective_card.visible = mini.visible and not objective.text.is_empty()
+			Hud.place(tasks, Control.PRESET_TOP_LEFT, Vector2(quest_rect.position.x, task_top),
+				Vector2(quest_rect.size.x, quest_rect.end.y - task_top))
+			objective.add_theme_font_size_override("font_size", hud.layout.quest_font)
+			objective_arrow.set_display_size(hud.layout.quest_font)
+			scrolls.set_label_size(hud.layout.quest_font)
+		hud.layout_changed.connect(fit_scrolls)
+		mini.visibility_changed.connect(fit_scrolls)
 		fit_scrolls.call()
 	sections.guide = guide_book
 	SectionBar.link(sections)
@@ -1197,17 +1212,19 @@ func _spawn_arena_bonus(arena: String, point: Vector3) -> void:
 
 
 func _build_boss_bar() -> void:
-	# lišta bosse nahoře v HUDu (železný rám), jméno zlatě se stínem – nepřekrývá jeho tělo
 	var panel := PanelContainer.new()
 	panel.name = "BossBar"
-	panel.add_theme_stylebox_override("panel", UiTheme.iron_style())
-	Hud.place(panel, Control.PRESET_CENTER_TOP, Vector2(-330, 12), Vector2(660, 86))
+	panel.add_theme_stylebox_override("panel", Hud.hud_frame(10))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
 	var label := Label.new()
 	label.name = "BossName"
 	label.text = "%s · 100 %% HP" % boss.display_name
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.max_lines_visible = 2
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", UiTheme.ACCENT)
 	label.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -1216,12 +1233,19 @@ func _build_boss_bar() -> void:
 	box.add_child(label)
 	boss_bar = ProgressBar.new()
 	boss_bar.show_percentage = false
-	boss_bar.custom_minimum_size = Vector2(620, 26)
+	boss_bar.custom_minimum_size.y = 14
+	boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_bar.add_theme_stylebox_override("background", Hud.vital_track())
 	boss_bar.max_value = boss.max_hp
 	boss_bar.value = boss.hp
-	boss_bar.add_theme_stylebox_override("fill", UiTheme.bar_fill(UiTheme.HP))
+	boss_bar.add_theme_stylebox_override("fill", Hud.vital_fill(UiTheme.HP))
 	box.add_child(boss_bar)
 	hud.add_child(panel)
+	var fit_bar := func():
+		var rect: Rect2 = hud.layout.boss
+		Hud.place(panel, Control.PRESET_TOP_LEFT, rect.position, Vector2(rect.size.x, 0))
+	hud.layout_changed.connect(fit_bar)
+	fit_bar.call()
 	boss.health_changed.connect(func(hp, mx):
 		boss_bar.max_value = mx
 		boss_bar.value = hp

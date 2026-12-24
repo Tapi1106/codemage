@@ -10,21 +10,31 @@ var angle := 0.0          ## úhel šipky na obrazovce (0 = nahoru), v radiánec
 var distance := -1.0
 var _label: Label
 var _check := 0.0
+var _glyph_scale := 1.0
+var _line := 24.0
 
 
 func _init() -> void:
 	name = "ObjectiveArrow"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(52, 52)
+	custom_minimum_size = Vector2(90, 52)
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 22)
-	_label.add_theme_color_override("font_color", Color("#82defe"))
-	_label.add_theme_color_override("font_outline_color", Color("#171923"))
-	_label.add_theme_constant_override("outline_size", 7)
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label.position = Vector2(-96, 14)
-	_label.size = Vector2(90, 26)
+	_label.add_theme_color_override("font_color", UiTheme.DIM)
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_label.offset_top = -23
+	_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(_label)
+
+
+func set_display_size(font_size: int) -> void:
+	_glyph_scale = font_size / float(UiTheme.FONT_SIZE)
+	_line = font_size * 12.0 / 11.0
+	_label.add_theme_font_size_override("font_size", font_size)
+	_label.offset_top = -_line
+	custom_minimum_size = Vector2(80.0 * _glyph_scale, 26.0 * _glyph_scale + _line)
+	queue_redraw()
 
 
 ## Další bod trasy kousek před hráčem (ne až konečný cíl – šipka pak vede kolem zdí).
@@ -74,12 +84,12 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var c := size / 2.0
-	var tip := Vector2(0, -20).rotated(angle)
-	var left := Vector2(-13, 14).rotated(angle)
-	var right := Vector2(13, 14).rotated(angle)
-	var notch := Vector2(0, 6).rotated(angle)
+	var c := Vector2(size.x * 0.5, size.y - _line - 13.0 * _glyph_scale)
+	var tip := Vector2(0, -13).rotated(angle) * _glyph_scale
+	var left := Vector2(-9, 9).rotated(angle) * _glyph_scale
+	var right := Vector2(9, 9).rotated(angle) * _glyph_scale
+	var notch := Vector2(0, 4).rotated(angle) * _glyph_scale
 	var shape := PackedVector2Array([c + tip, c + right, c + notch, c + left])
 	draw_colored_polygon(shape, Color("#171923df"))
 	var inner := PackedVector2Array([c + tip * 0.8, c + right * 0.8, c + notch * 0.8, c + left * 0.8])
-	draw_colored_polygon(inner, Color("#82defe"))
+	draw_colored_polygon(inner, UiTheme.ACCENT)

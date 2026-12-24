@@ -95,10 +95,24 @@ Hru spouštěj zástupcem, který vytvořil instalátor. Při každém startu se
 
 Myš otáčí kamerou kolem postavy vodorovně. Její výšku nastavíš v menu. W tě vede dopředu a A/D do stran. Drž Ctrl pro uvolnění kurzoru a kliknutí na svitky. Nastavení, editor a ostatní herní okna uvolní kurzor automaticky.
 
-Na slabším počítači zvol **Nastavení → Kvalita grafiky → Výkon**. Tato volba sníží interní rozlišení 3D scény a vypne dynamické stíny. Text a rozhraní se vykreslují v plném rozlišení.
+## Slabší počítač nebo notebook
+
+Notebook s grafikou v procesoru začne sám v kvalitě **Výkon**. Změníš ji v **Nastavení → Obraz a výkon**. Text a rozhraní zůstanou ostré v každé kvalitě. Když se hra stejně trhá:
+
+1. Zapni **Ukázat FPS** a nech zapnuté **Hlídat plynulost**. Hra pak sama sníží rozlišení 3D obrazu.
+2. Připoj nabíječku a ve Windows zvol režim napájení **Nejlepší výkon**. Na baterii notebook zpomaluje.
+3. Nastav **Limit snímků** na 30 FPS. Obraz bude pravidelnější a notebook se méně zahřeje.
+
+## Velikost písma, oken a mapy
+
+Hra velikost rozhraní zvolí podle monitoru. V **Nastavení → Velikost** ji můžeš změnit a zvlášť upravit stav postavy, kouzla, mapu, úkol a zprávy. Tlačítko **Obnovit výchozí velikosti** vše vrátí.
 
 Velikost kódu změníš přes **Nastavení → Velikost kódu v grimoáru**. V menším okně otevřeš nápovědu k funkcím tlačítkem **Herní API**.
 
+
+## Uložené hry
+
+Hra se ukládá sama při příchodu do oblasti a po důležitých událostech. V pauze otevři **Uložit / načíst hru**: pozic můžeš mít kolik chceš, každá má obrázek, místo, úroveň, odehraný čas a můžeš ji pojmenovat. **F5** hru rychle uloží, **F9** poslední rychlé uložení načte. V hlavním menu tě **Pokračovat** vrátí k poslední pozici. Uložení ze starší verze hry fungují dál.
 
 ## Navigace k úkolům
 
@@ -124,7 +138,7 @@ Po výcviku u Ady začínáš ve Vesnici Proměnných. Po porážce Strážce Ty
 
 Do arény bosse vstoupíš samostatným fialovým portálem. Po vítězství tě vrátí do regionu a odměna čeká u portálu. Cestovní obelisky jsou označené modrým kosočtvercem na mapě. Použij obelisk u osady, abys ho zpřístupnil pro příští cestu. Jeho nabídka tě přenese k dříve použitým obeliskům.
 
-V pauze jsou tři ruční sloty a poslední automatické uložení s datem a časem. Když otevřeš truhlu, kořist dopadne vedle ní. Přibliž se k předmětům, aby se sebraly. Nezvednutá kořist se uloží s pozicí.
+Když otevřeš truhlu, kořist dopadne vedle ní. Přibliž se k předmětům, aby se sebraly. Nezvednutá kořist se uloží s pozicí.
 
 Zlato získáš z odměn za úkoly i sběrem kořisti po nestvůrách. Zůstatek ukazuje **Deník** a okno obchodu. U obchodníka ve Vesnici Proměnných nebo u obchodníka s bylinami v Bažině Polí vyber **Prohlédnout výstroj**. Nakoupené předměty přibudou do inventáře. V Bažině Polí a Propasti Ukazatelů je stálá noc.
 
@@ -146,7 +160,7 @@ Lišta ukazuje procenta HP bosse. Typový štít Strážce propustí jen 20 % tv
 
 Tlak a Přesná rána letí rovně, Obr se navádí. Při prvním vstupu do arény se ukáže krátký návod a Strážce počká, než ho zavřeš. Stejný návod je v Příručce v kapitole Boj s bossy.
 
-Po smrti zvol **Oživit se**. Vrátíš se ke vstupu do aktuální oblasti s plným zdravím a manou. Průchod branou automaticky uloží pozici v cíli. Pro ruční uložení otevři pauzu a vyber jednu ze tří pozic.
+Po smrti zvol **Oživit se**. Vrátíš se ke vstupu do aktuální oblasti s plným zdravím a manou. Průchod branou automaticky uloží pozici v cíli. Vlastní uložení najdeš v kapitole Uložené hry.
 
 ### Tábory a nové styly výstroje
 

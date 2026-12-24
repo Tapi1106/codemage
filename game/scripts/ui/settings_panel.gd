@@ -8,6 +8,7 @@ var _section: VBoxContainer
 var _first_person: CheckBox
 var _scale_pick: OptionButton
 var _hud_preview: HudPreview
+var _hud_limit: Label
 var _hud_sliders: Dictionary[String, HSlider] = {}
 var _hud_hover := ""
 var _hud_focus := ""
@@ -156,6 +157,12 @@ func _size_options() -> void:
 		slider.focus_entered.connect(func(): _hud_focus = part; _highlight_hud())
 		slider.focus_exited.connect(func(): _hud_focus = ""; _highlight_hud())
 
+	_hud_limit = Label.new()
+	_hud_limit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hud_limit.add_theme_color_override("font_color", UiTheme.DIM)
+	_section.add_child(_hud_limit)
+	_refresh_preview()
+
 	var reset := Button.new()
 	reset.name = "ResetSizes"
 	reset.text = Loc.t("ui.hud_reset_sizes")
@@ -189,15 +196,25 @@ func _refresh_scale_options() -> void:
 	if Settings.ui_scale > 0.0 and _scale_pick.selected == 0:
 		_scale_pick.select(-1)
 		_scale_pick.text = "%d %%" % roundi(effective * 100.0)
-	if is_instance_valid(_hud_preview):
-		_hud_preview.queue_redraw()
+	_refresh_preview()
 
 
 func _sync_hud_sizes() -> void:
 	for part in _hud_sliders:
 		_hud_sliders[part].value = Settings.hud_size(part)
-	if is_instance_valid(_hud_preview):
-		_hud_preview.queue_redraw()
+	_refresh_preview()
+
+
+## Překreslí náhled a řekne, které části hra musela zmenšit, aby se na obrazovku vešly.
+func _refresh_preview() -> void:
+	if not is_instance_valid(_hud_preview) or not is_instance_valid(_hud_limit):
+		return
+	_hud_preview.queue_redraw()
+	var fit: Dictionary = _hud_preview.layout().fit
+	var limited: Array = Settings.HUD_PARTS.filter(func(part: String): return fit[part] < Settings.hud_size(part))
+	_hud_limit.visible = not limited.is_empty()
+	_hud_limit.text = Loc.t("ui.hud_size_limit") % ", ".join(limited.map(func(part: String):
+		return "%s %d %%" % [Loc.t("ui.hud_size_" + part), roundi(fit[part] * 100.0)]))
 
 
 func _highlight_hud() -> void:

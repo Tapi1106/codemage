@@ -11,20 +11,21 @@ var boxes: Dictionary = {}     ## jméno → {value, type, history}
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", UiTheme.panel_style(Color("#2a2034"), Color("#6b5a3a"), 2))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	add_child(v)
+	add_theme_stylebox_override("panel", UiTheme.section_style())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	add_child(row)
 	_title = Label.new()
-	_title.text = "Krabičky (proměnné)" if Loc.language == "cs" else "Boxes (variables)"
-	_title.add_theme_color_override("font_color", UiTheme.ACCENT)
-	_title.add_theme_font_size_override("font_size", 20)
-	v.add_child(_title)
+	_title.text = "Krabičky\n(proměnné)" if Loc.language == "cs" else "Boxes\n(variables)"
+	_title.add_theme_color_override("font_color", UiTheme.DIM)
+	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_title)
 	_flow = HFlowContainer.new()
-	_flow.add_theme_constant_override("h_separation", 10)
-	_flow.add_theme_constant_override("v_separation", 8)
-	v.add_child(_flow)
-	custom_minimum_size = Vector2(0, 96)
+	_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_flow.add_theme_constant_override("h_separation", 8)
+	_flow.add_theme_constant_override("v_separation", 6)
+	row.add_child(_flow)
+	custom_minimum_size = Vector2(0, 84)
 
 
 ## trace = pole záznamů {line, name, type, value, declaration, depth, function}.
@@ -64,49 +65,53 @@ func _rebuild(order: Array, note: String) -> void:
 		l.text = note if note != "" else (("Zatím žádné krabičky – vytvoř proměnnou, např. %s" if cs else
 			"No boxes yet – create a variable, e.g. %s") % example)
 		l.add_theme_color_override("font_color", UiTheme.DIM)
-		l.add_theme_font_size_override("font_size", 18)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.custom_minimum_size.x = 200.0
 		_flow.add_child(l)
 		return
 	for key in order:
 		_flow.add_child(_box(key, boxes[key]))
 
 
+## Krabička: nahoře „jméno [typ]  hodnota“, pod tím historie hodnot (u cyklu).
 func _box(key: String, b: Dictionary) -> Control:
 	var p := PanelContainer.new()
 	p.name = "Box_" + key.validate_node_name()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#8a5a2e")
-	sb.border_color = Color("#3d2321")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(2)
+	sb.bg_color = UiTheme.FIELD
+	sb.border_color = UiTheme.LINE
+	sb.set_border_width_all(2)
 	sb.content_margin_left = 10
 	sb.content_margin_right = 10
 	sb.content_margin_top = 4
-	sb.content_margin_bottom = 6
+	sb.content_margin_bottom = 4
+	sb.anti_aliasing = false
 	p.add_theme_stylebox_override("panel", sb)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	p.add_child(v)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	v.add_child(head)
 	var name_l := Label.new()
-	name_l.text = "%s  [%s]" % [key, b.type] if b.type != "" else key
-	name_l.add_theme_color_override("font_color", Color("#f4e6c4"))
-	name_l.add_theme_font_size_override("font_size", 16)
-	v.add_child(name_l)
+	name_l.text = "%s [%s]" % [key, b.type] if b.type != "" else key
+	name_l.add_theme_color_override("font_color", UiTheme.DIM)
+	head.add_child(name_l)
 	var val := Label.new()
 	val.name = "Value"
 	val.text = str(b.value)
-	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	val.add_theme_color_override("font_color", Color("#ffe28a") if b.value != "?" else UiTheme.ERROR)
-	val.add_theme_font_size_override("font_size", 28)
-	v.add_child(val)
+	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val.add_theme_color_override("font_color", UiTheme.ACCENT if b.value != "?" else UiTheme.ERROR)
+	head.add_child(val)
 	var h: Array = b.history
 	if h.size() > 1:
 		var shown := h.slice(maxi(0, h.size() - MAX_HISTORY))
 		var hl := Label.new()
 		hl.name = "History"
 		hl.text = ("… → " if h.size() > MAX_HISTORY else "") + " → ".join(shown)
-		hl.add_theme_color_override("font_color", Color("#e8d7b0"))
-		hl.add_theme_font_size_override("font_size", 15)
+		hl.add_theme_color_override("font_color", UiTheme.TEXT)
 		v.add_child(hl)
 	return p
 

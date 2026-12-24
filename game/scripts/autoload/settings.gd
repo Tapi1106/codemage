@@ -13,6 +13,7 @@ const FPS_LIMITS := [0, 30, 60]
 const UI_SCALES := [0.0, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0]
 ## Na menší ploše se okna nemusí vejít – rozhraní se proto nikdy nezvětší víc, než kolik sem zbude.
 const UI_ROOM := Vector2(1280, 720)
+const MIN_WINDOW := Vector2i(960, 600)
 ## Části herní obrazovky, kterým hráč nastaví vlastní velikost (D-267).
 const HUD_PARTS := ["status", "spells", "map", "quest", "messages"]
 const HUD_SIZES := [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
@@ -67,6 +68,9 @@ func _ready() -> void:
 	load_settings()
 	get_window().size_changed.connect(fit_interface)
 	if DisplayServer.get_name() != "headless":
+		get_window().min_size = MIN_WINDOW
+		if file_path == PATH:
+			_place_window()
 		_smooth = SmoothFrames.new()
 		add_child(_smooth)
 		if not graphics_detected and file_path == PATH:
@@ -134,6 +138,21 @@ func apply() -> void:
 		_last_appearance = appearance
 		UiTheme.refresh_appearance()
 		appearance_changed.emit()
+
+
+## Hra v okně zabere tři čtvrtiny obrazovky; pevných 1280×720 by na 4K monitoru bylo jen malé okénko.
+func _place_window() -> void:
+	var window := get_window()
+	var screen := DisplayServer.screen_get_usable_rect(window.current_screen)
+	var size := window_size(screen.size)
+	if size != window.size:
+		window.size = size
+		window.position = screen.position + (screen.size - size) / 2
+
+
+static func window_size(screen: Vector2i) -> Vector2i:
+	var width := maxf(UI_ROOM.x, minf(screen.x * 0.75, screen.y * 0.75 * 16.0 / 9.0))
+	return Vector2i(roundi(width), roundi(width * 9.0 / 16.0))
 
 
 ## Zvětší celé rozhraní podle okna, ve kterém hra právě běží.

@@ -99,3 +99,27 @@ func test_interface_options_include_only_sizes_that_fit_this_window() -> void:
 		var factor: float = Settings.UI_SCALES[index]
 		var fits := is_equal_approx(factor, Settings.interface_factor(window.size, dpi, factor))
 		assert_eq(pick.get_item_index(index) >= 0, fits, str(factor))
+
+
+func test_window_starts_large_enough_but_inside_the_screen() -> void:
+	assert_eq(Settings.window_size(Vector2i(3840, 2080)), Vector2i(2773, 1560))
+	assert_eq(Settings.window_size(Vector2i(1366, 728)), Vector2i(1280, 720))
+	for screen: Vector2i in [Vector2i(1920, 1040), Vector2i(1920, 1240), Vector2i(3440, 1400), Vector2i(1080, 1880), Vector2i(5120, 2840)]:
+		var size: Vector2i = Settings.window_size(screen)
+		assert_lte(size.y, screen.y, str(screen))
+		assert_gte(size.x, 1280)
+
+
+## Náhled kreslí totéž rozvržení, které potom uvidí hráč, a řekne, když se nastavená velikost nevejde.
+func test_preview_uses_the_real_layout_and_tells_what_does_not_fit() -> void:
+	var panel := SettingsPanel.new()
+	add_child_autofree(panel)
+	assert_false(panel._hud_limit.visible)
+	for part: String in Settings.HUD_PARTS:
+		Settings.set_hud_size(part, 2.0)
+	var expected := Hud.calculate_layout(panel.get_viewport_rect().size, Settings.hud_sizes, true, GameState.wand_slot_count())
+	assert_eq(panel._hud_preview.layout().map, expected.map)
+	assert_true(panel._hud_limit.visible)
+	assert_string_contains(panel._hud_limit.text, Loc.t("ui.hud_size_map"))
+	Settings.reset_hud_sizes()
+	assert_false(panel._hud_limit.visible)

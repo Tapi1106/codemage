@@ -30,6 +30,7 @@ ui.hud_size_spells,Kouzla,Spells
 ui.hud_size_map,Mapa,Map
 ui.hud_size_quest,Úkol a nápověda,Quest and hints
 ui.hud_size_messages,Zprávy,Messages
+ui.hud_size_limit,"Aby se vše vešlo, hra ukáže: %s","To fit everything, the game will show: %s"
 ui.hud_reset_sizes,Obnovit výchozí velikosti,Reset sizes
 ui.settings_audio,Zvuk,Audio
 ui.settings_camera,Kamera,Camera

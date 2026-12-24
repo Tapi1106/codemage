@@ -130,7 +130,8 @@ func _follow_player() -> void:
 	var ratio := minf((size.x - 12.0) / dims.x, (size.y - 12.0) / dims.y)
 	if ratio <= 0.0:
 		return
-	_zoom = clampf((size.x / 190.0) / ratio, 1.0, 60.0)
+	# Výřez vždy vyplní celou minimapu, i když je kraj menší než 190 m nebo jiného tvaru.
+	_zoom = clampf(maxf(size.x / 190.0, maxf(size.x / dims.x, size.y / dims.y)) / ratio, 1.0, 60.0)
 	var extent := dims * ratio * _zoom
 	_offset = size * 0.5 - _v(Vector2(player.position.x, player.position.z)) * ratio * _zoom - (size - extent) * 0.5
 
@@ -222,7 +223,7 @@ func _marker_at(point: Vector2) -> String:
 func _paint() -> void:
 	if _terrain == null:
 		return
-	if in_world() and not detailed:
+	if not detailed:
 		_follow_player()
 	var map := _map_rect()
 	var ratio := map.size.x / _display().size.x
@@ -230,14 +231,7 @@ func _paint() -> void:
 		return
 	var base := map.position - Vector2(_display().position) * ratio      # bod mapy na obrazovku: base + bod × ratio
 	_view.draw_rect(Rect2(Vector2.ZERO, size), INK)
-	_view.draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#9c7750"), false, 2.0)
 	_view.draw_texture_rect(_terrain, map, false)
-	if not detailed:
-		# D-181: kovový rámeček s nýty v rozích (minimapa ladí s rámy HUDu)
-		_view.draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#e8b23a", 0.55), false, 1.0)
-		for corner in [Vector2(0, 0), Vector2(size.x - 8, 0), Vector2(0, size.y - 8), size - Vector2(8, 8)]:
-			_view.draw_rect(Rect2(corner, Vector2(8, 8)), INK)
-			_view.draw_rect(Rect2(corner + Vector2(2, 2), Vector2(4, 4)), Color("#c9a35a"))
 	for npc in world.npcs:
 		var pos := base + Vector2(npc.pos.x, npc.pos.z) * ratio
 		_view.draw_circle(pos, 3.5 if detailed else 2.5, INK, true, -1.0, true)
@@ -272,7 +266,7 @@ func _paint() -> void:
 			var gate_pos: Vector2 = base + gate.point * ratio
 			if _zoom >= 1.5:
 				_view.draw_string(get_theme_default_font(), gate_pos + Vector2(9, -6), gate.title,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffe4aa") if gate.open else Color("#bcadb7"))
+					HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SIZE, UiTheme.TEXT if gate.open else UiTheme.DIM)
 		for route in navigation.routes():
 			if not route.get("available", false) and not route.get("main", false):
 				continue
@@ -295,7 +289,7 @@ func _paint() -> void:
 				float(sector.origin[1]) + float(sector.size[1]) * 0.5) - Vector2(origin)
 			var at := base + center * ratio
 			var text := RegionTravel.label_for(str(sector.scene))
-			var font_size := 18 if _zoom < 6.0 else 22
+			var font_size := UiTheme.FONT_SIZE
 			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			_view.draw_rect(Rect2(at - Vector2(width * 0.5 + 5, font_size * 0.75), Vector2(width + 10, font_size + 6)), Color("#171923c8"))
 			_view.draw_string(font, at + Vector2(-width * 0.5, font_size * 0.45), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#ffe4aa"))
@@ -307,6 +301,9 @@ func _paint() -> void:
 	_view.draw_colored_polygon(arrow, Color.WHITE)
 	arrow.append(arrow[0])
 	_view.draw_polyline(arrow, INK, 1.5, true)
+
+	_view.draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), INK, false, 2.0)
+	_view.draw_rect(Rect2(Vector2(2, 2), size - Vector2(4, 4)), Color(UiTheme.ACCENT, 0.7), false, 1.0)
 
 
 func _get_tooltip(at_position: Vector2) -> String:

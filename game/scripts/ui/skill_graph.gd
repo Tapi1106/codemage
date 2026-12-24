@@ -75,8 +75,9 @@ func _layout_branch() -> void:
 			breadth = maxi(breadth, ids.size())
 		var cells := Vector2(breadth, columns.size()) if vertical else Vector2(columns.size(), breadth)
 		var gap := Vector2.ONE * GAP
-		if not vertical and cells.x > 1:
-			gap.x = clampf((size.x - 60 - cells.x * CARD.x) / (cells.x - 1), GAP, 84)
+		if not vertical:
+			gap.x = clampf((size.x - 60 - cells.x * CARD.x) / maxf(cells.x - 1, 1), GAP, 84)
+			gap.y = clampf((size.y - 80 - cells.y * CARD.y) / cells.y, GAP, 72)
 		var extent := cells * (CARD + gap) - gap
 		for depth: int in columns:
 			var ids: Array = columns[depth]
@@ -118,6 +119,14 @@ func refresh(selected: String) -> void:
 		button.tooltip_text = title.text + "\n" + (Skills.txt(node.desc) if reason.is_empty() else reason)
 		_style_node(button, tint, id == _selected, known)
 	queue_redraw()
+
+
+## Kolik uzlů větve už hráč umí a kolik jich je.
+func progress(branch: String) -> Vector2i:
+	var done := Vector2i.ZERO
+	for ids: Array in _lanes[branch].values():
+		done += Vector2i(ids.filter(_known).size(), ids.size())
+	return done
 
 
 func _known(id: String) -> bool:

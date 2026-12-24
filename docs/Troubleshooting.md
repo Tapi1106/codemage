@@ -127,3 +127,21 @@ objekty blíž ke kameře než hráč. Uniformy `player_screen`/`player_depth` p
 ## Windows hlásí při linkování GDExtension `Permission denied`
 
 Pokud chyba ukazuje na `game/bin/libcpplite.windows.template_debug.x86_64.dll`, běžící Godot může mít tuto DLL načtenou. Počkej na konec GUT nebo zavři hru a editor Godotu. Potom zopakuj sestavení GDExtension. Ověřeno při souběhu lokálního GUT a kompilace přes MinGW.
+
+## Vykreslovač Mobile: část země je v noci tmavá, i když u ní stojí lampa
+- Příčina: na jeden model svítí nejvýš 8 světel, další se zahodí bez varování.
+- Řešení: velkou plochu rozdělit na menší modely (`GridWorld._ground_cell`). Počítat i lampy za hranicí bloku.
+
+## Pády nebo chyby „mem is null“ jen v testech bez obrazovky, když svět staví vlákno
+- Příčina: náhradní vykreslovač (`--headless`) v Godotu 4.7 zakládá sítě mimo zámek. Skutečný vykreslovač to umí.
+- Řešení: `WorldTerrain._threads()` v tomto režimu vlákno nepoužije.
+
+## Trhnutí při chůzi, přestože bloky staví vlákno
+- Příčina: vlákno poprvé načetlo shader nebo model z disku, hlavní vlákno na něj čekalo.
+- Řešení: vše potřebné načíst předem v hlavním vlákně (`Visual`), sdílené materiály měnit jen ve `Visual.refit()`.
+
+## Pixelové písmo je poloviční nebo rozsypané
+- Písmo má výšku 11 px a zvětšuje se jen celočíselně. Používej 22, 33, 44 a 66. Násobek rozhraní jde po polovinách (`Settings.UI_SCALES`), protože 22 px × 1,5 je zase celý násobek.
+
+## Snímek okna většího než monitor
+- Okno s rámečkem Windows zmenší na plochu. V nástroji nastav `DisplayServer.window_set_flag(WINDOW_FLAG_BORDERLESS, true)`, počkej snímek a potom `DisplayServer.window_set_size(Vector2i(3840, 2160))`.
