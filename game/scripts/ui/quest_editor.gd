@@ -11,6 +11,8 @@ var _story: Label
 var _compiler_check: Button
 var _meta: Label
 var _results: RichTextLabel
+var _tables: RichTextLabel         ## SQL: tabulky, se kterými úkol začíná
+var _tables_heading: Label
 var _results_column: VBoxContainer
 var _hints: RichTextLabel
 var _replay_case := -1
@@ -139,6 +141,15 @@ func _init() -> void:
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 6)
 	_split.add_child(right)
+	_tables_heading = _heading("Tabulky" if Loc.language == "cs" else "Tables")
+	right.add_child(_tables_heading)
+	_tables = RichTextLabel.new()
+	_tables.bbcode_enabled = true
+	_tables.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tables.custom_minimum_size.y = 130
+	_tables.add_theme_stylebox_override("normal", UiTheme.parchment_style())
+	_tables.add_theme_color_override("default_color", UiTheme.INK)
+	right.add_child(_tables)
 	right.add_child(_heading("Výsledky testů" if Loc.language == "cs" else "Test results"))
 	_results = RichTextLabel.new()
 	_results.bbcode_enabled = true
@@ -422,6 +433,10 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	last_result = {}
 	title_label.text = title
 	_story.text = story
+	_tables.text = SqlTables.of_quest(q)
+	_tables.scroll_to_line(0)
+	_tables.visible = not _tables.text.is_empty()
+	_tables_heading.visible = _tables.visible
 	_compiler_check.visible = q.type == "native" and str(q.get("id", "")) == "r10_kovarna"
 	if _compiler_check.visible:
 		_update_compiler_status.call_deferred(false)
@@ -876,6 +891,8 @@ func format_results(r: Dictionary) -> String:
 				lines.append(("Očekáváno: " if Loc.language == "cs" else "Expected: ") + "[code]%s[/code]" % str(t.expect).c_escape().replace("[", "[lb]"))
 				if not t.message.is_empty():
 					lines.append(str(t.message).replace("[", "[lb]"))
+		elif t.visible and t.has("tables"):
+			lines.append(_table_result(t, mark))
 		elif t.visible:
 			var call := "%s(%s)" % [entry, ", ".join(t.args.map(func(a): return _fmt(a)))]
 			if ok:
@@ -1015,6 +1032,22 @@ func _on_result_meta(meta: Variant) -> void:
 		if not select_file(file) and not select_file(file.get_file()):
 			return
 	code_panel.go_to_line(int(link.get_slice(":", 1)), int(link.get_slice(":", 2)))
+
+
+## Výsledek testu v SQL: co dotaz vrátil, při chybě i co měl vrátit a z jakých tabulek.
+func _table_result(t: Dictionary, mark: String) -> String:
+	var cs := Loc.language == "cs"
+	var got: String = SqlTables.rows(t.columns, t.actual) if t.actual is Array else "[color=#7a1f2b][b]%s[/b][/color]" % str(t.actual).replace("[", "[lb]")
+	if t.passed:
+		return "%s [b]%s %d[/b]\n%s" % [mark, "Test", int(t.index), got]
+	var expected := SqlTables.rows(t.columns if t.actual is Array and _same_width(t) else [], t.expect)
+	return "%s [b]%s %d[/b]\n%s\n%s\n[color=#2f6b3a][b]%s[/b][/color]\n%s\n[color=#7a1f2b][b]%s[/b][/color]\n%s" % [mark, "Test", int(t.index),
+		"Pro tyto tabulky:" if cs else "For these tables:", SqlTables.view(t.tables), "očekáváno:" if cs else "expected:", expected,
+		"dostal jsi:" if cs else "you got:", got]
+
+
+static func _same_width(t: Dictionary) -> bool:
+	return t.expect.is_empty() or t.expect[0].size() == t.columns.size()
 
 
 ## Čísla z JSONu jsou float – celá čísla vypisuj bez „.0“.

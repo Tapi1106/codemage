@@ -192,11 +192,11 @@ class Language:
         self.quests[quest_id]["signature"] = "" if self.id == "sql" else self._signature(solution, entry)
 
     def predict(self, quest_id, giver, title, story, source, output, **more):
-        """Předpověz výpis programu. output je přesný výpis bez posledního konce řádku."""
+        """Předpověz výpis programu. output je přesný výpis bez posledního konce řádku. V SQL můžou být tables={…}."""
         self._quest(quest_id, "predict_output", giver, title, story, entry="main", code=source, solution=output, **more)
 
     def demo(self, quest_id, giver, title, story, source, **more):
-        """Ukázka: hotový program, který hráč jen spustí."""
+        """Ukázka: hotový program, který hráč jen spustí. V SQL můžou být tables={…}, nad kterými ukázka běží."""
         self._quest(quest_id, "demo", giver, title, story, entry="main", starter_code=source, solution=source, **more)
 
     def program(self, quest_id, giver, title, story, starter="", solution="", tests=(), **more):
