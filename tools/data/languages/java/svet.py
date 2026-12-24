@@ -454,7 +454,8 @@ def prolog(data):
                 krok["trigger"]["code"] = "syntax"
             case "predict":
                 for option in krok["predict"]["options"]:
-                    option["code"] = zapis_javy(option["code"])
+                    if option["code"]:
+                        option["code"] = f"void cast(Mage me, World world) {{\n    {zapis_javy(option['code'])}\n}}"
             case "own_line":
                 krok["solution"]["holes"] = [zapis_javy(text) for text in krok["solution"]["holes"]]
             case "parsons":
