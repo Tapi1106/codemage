@@ -1,0 +1,945 @@
+### r1_q01
+function pokladnice(chalupy, uloha) {
+    const zChalupy = 3;
+    return uloha + chalupy * zChalupy; // každá chalupa dá tři
+}
+### r1_q01
+function pokladnice(chalupy, uloha) {
+    let soucet = uloha;
+    for (let i = 0; i < chalupy; i++) {
+        soucet += 3;
+    }
+    return soucet;
+}
+### r1_e3
+function kone(hrebiky) {
+    const naPodkovu = 6;
+    const podkovy = Math.floor(hrebiky / naPodkovu);
+    const pocetKoni = Math.floor(podkovy / 4);
+    return pocetKoni;
+}
+### r1_e3
+function kone(hrebiky) {
+    let zbyva = hrebiky;
+    let kone = 0;
+    while (zbyva >= 24) {
+        zbyva = zbyva - 24;
+        kone = kone + 1;
+    }
+    return kone;
+}
+### r1_e4
+function cas(minuty) {
+    const hodiny = Math.floor(minuty / 60);
+    const zbytek = minuty % 60;
+    return `${hodiny} h ${zbytek} min`;
+}
+### r1_e4
+function cas(minuty) {
+    const zbytek = minuty % 60;
+    const hodiny = (minuty - zbytek) / 60;
+    return hodiny + " h " + zbytek + " min";
+}
+### r1_q02
+function prodane(slepice, dny) {
+    const zaDen = slepice - 2;
+    return zaDen * dny;
+}
+### r1_q02
+function prodane(slepice, dny) {
+    let celkem = 0;
+    for (let den = 1; den <= dny; den++) {
+        celkem += slepice - 2;
+    }
+    return celkem;
+}
+### r1_q03
+function zbyvaHodin(celkem, hotovo, zaHodinu) {
+    let zbyva = celkem - hotovo;
+    let hodiny = zbyva / zaHodinu;
+    return hodiny;
+}
+### r1_q03
+function zbyvaHodin( celkem, hotovo, zaHodinu )
+{
+    return (celkem - hotovo) / zaHodinu;
+}
+### r1_q04
+function cedulka(kusy, zaKus) {
+    const cena = kusy * zaKus;
+    return `Cena: ${cena} zl.`;
+}
+### r1_q04
+function cedulka(kusy, zaKus) {
+    const cena = kusy * zaKus;
+    return "Cena: " + cena + " zl.";
+}
+### r1_v2
+function naBrane(posily) {
+    let straze = 2;
+    straze = straze + posily;
+    return straze;
+}
+### r1_v2
+function naBrane(posily) {
+    var straze = 2;
+    straze = straze + posily;
+    return straze;
+}
+### r1_q09
+function trzba(jablka, hrusky) {
+    const grose = jablka * 3 + hrusky * 4;
+    const zlataky = Math.floor(grose / 12);
+    const zbytek = grose - zlataky * 12;
+    return zlataky + " zl. " + zbytek + " gr.";
+}
+### r1_q09
+function trzba(jablka, hrusky) {
+    let grose = jablka * 3 + hrusky * 4;
+    let zlataky = 0;
+    while (grose >= 12) {
+        grose -= 12;
+        zlataky++;
+    }
+    return `${zlataky} zl. ${grose} gr.`;
+}
+### r1_road_lanterns
+function doStridani(minuta) {
+    const uplynulo = minuta % 90;
+    return 90 - uplynulo;
+}
+### r1_road_lanterns
+function doStridani(minuta) {
+    let stridani = 90;
+    while (stridani <= minuta) {
+        stridani += 90;
+    }
+    return stridani - minuta;
+}
+### r1_shrine_ward
+function muzeKalit(voda, cepele) {
+    return voda + cepele * 7 < 100;
+}
+### r1_shrine_ward
+function muzeKalit(voda, cepele) {
+    let teplota = voda;
+    for (let i = 0; i < cepele; i++) {
+        teplota += 7;
+    }
+    if (teplota >= 100) {
+        return false;
+    } else {
+        return true;
+    }
+}
+### field_01_1
+function pozdrav(jmeno) {
+    return "Vítej, " + jmeno + "!";
+}
+### field_01_2
+function plneKrabice(svicky) {
+    return Math.floor(svicky / 8);
+}
+### field_01_3
+function nakup(kusy, cena) {
+    let celkem = kusy * cena;
+    celkem += 2;
+    return celkem;
+}
+### field_01_4
+function posledniDve(cislo) {
+    const stovky = Math.floor(cislo / 100);
+    return cislo - stovky * 100;
+}
+### field_01_5
+function naVoziku(bedny, vaha) {
+    const vozik = 5;
+    return vozik + vaha * bedny;
+}
+### field_01_6
+function pulka(mince) {
+    return mince * 0.5;
+}
+### field_01_7
+function jizdy(baliky) {
+    return Math.ceil(baliky / 6);
+}
+### r2_q02
+function signal(dym, ohen) {
+    if (dym && ohen) {
+        return 2;
+    }
+    if (dym || ohen) {
+        return 1;
+    }
+    return 0;
+}
+### r2_q02
+function signal(dym, ohen) {
+    if (dym === true && ohen === true) return 2;
+    else if (dym === true || ohen === true) return 1;
+    else return 0;
+}
+### r2_q03
+function stavBylin(dny) {
+    if (dny === 0) {
+        return "čerstvá";
+    } else if (dny <= 3) {
+        return "dobrá";
+    } else if (dny <= 7) {
+        return "suchá";
+    } else {
+        return "k vyhození";
+    }
+}
+### r2_q03
+function stavBylin(dny) {
+    let stav = "k vyhození";
+    if (dny < 8) stav = "suchá";
+    if (dny < 4) stav = "dobrá";
+    if (dny == 0) stav = "čerstvá";
+    return stav;
+}
+### r2_q04
+function smiLovit(zvire, rije) {
+    if (zvire === "kanec") {
+        return true;
+    }
+    if (zvire === "jelen" && !rije) {
+        return true;
+    }
+    return false;
+}
+### r2_q04
+function smiLovit(zvire, rije) {
+    switch (zvire) {
+        case "kanec":
+            return true;
+        case "jelen":
+            return rije === false;
+        default:
+            return false;
+    }
+}
+### r2_q09
+function hlaseni(lidi, ohen, noc) {
+    if (lidi === 0) {
+        return "klid";
+    }
+    if (noc && !ohen) {
+        return "poplach";
+    }
+    if (lidi > 10) {
+        return "poplach";
+    }
+    return "pozor";
+}
+### r2_q09
+function hlaseni(lidi, ohen, noc) {
+    let zprava = "pozor";
+    const plizi = noc === true && ohen === false;
+    if (lidi == 0) zprava = "klid";
+    else if (plizi || lidi >= 11) zprava = "poplach";
+    return zprava;
+}
+### r2_q06
+function snidane(den) {
+    let jidlo = "";
+    switch (den) {
+        case "pondělí":
+            jidlo = "kaše";
+            break;
+        case "pátek":
+            jidlo = "půst";
+            break;
+        default:
+            jidlo = "chléb";
+            break;
+    }
+    return jidlo;
+}
+### r2_q06
+function snidane(den) {
+    switch (den) {
+        case "pondělí":
+            return "kaše";
+        case "pátek":
+            return "půst";
+        default:
+            return "chléb";
+    }
+}
+### r2_q07
+function odvoz(stav) {
+    if (stav === "suché") {
+        return "naložit";
+    }
+    return "nechat";
+}
+### r2_q07
+function odvoz(stav) {
+    return stav == "suché" ? "naložit" : "nechat";
+}
+### r2_q10
+function pozdrav(hodina) {
+    if (hodina >= 22 || hodina < 5) {
+        return "Nechte mě spát";
+    }
+    return hodina < 12 ? "Dobré ráno" : "Dobrý večer";
+}
+### r2_q10
+function pozdrav(hodina) {
+    let text;
+    if (hodina <= 4 || hodina > 21) {
+        text = "Nechte mě spát";
+    } else if (hodina < 12) {
+        text = "Dobré ráno";
+    } else {
+        text = "Dobrý večer";
+    }
+    return text;
+}
+### field_02_1
+function cenaSeSlevou(cena) {
+    const sleva = cena >= 100 ? 10 : 0;
+    return cena - sleva;
+}
+### field_02_2
+function pustit(klic, zakazany) {
+    if (zakazany) {
+        return false;
+    }
+    return klic;
+}
+### field_02_3
+function znamenko(n) {
+    if (n > 0) {
+        return "kladné";
+    } else {
+        return "záporné nebo nula";
+    }
+}
+### field_02_4
+function jeSude(n) {
+    return !(n % 2);
+}
+### field_02_5
+function semafor(barva) {
+    if (barva === "zelená") return "jdi";
+    if (barva === "červená") return "stůj";
+    return "čekej";
+}
+### field_02_6
+function osloveni(jmeno) {
+    return jmeno || "cizinec";
+}
+### field_02_7
+function zastavit(druh) {
+    let ano = false;
+    switch (druh) {
+        case "vlk": ano = true; break;
+    }
+    return ano;
+}
+### field_02_8
+function cena(pytle) {
+    let celkem = pytle * 4;
+    if (pytle >= 5) celkem -= 2;
+    return celkem;
+}
+### r3_q02
+function kvadry(n) {
+    let soucet = 0;
+    for (let i = 1; i <= n; i += 1) {
+        soucet = soucet + i;
+        // poznámka: přičteme počet kvádrů na tomto schodu
+    }
+    return soucet;
+}
+### r3_q02
+function kvadry(n) {
+    let soucet = 0;
+    let i = 1;
+    while (i <= n) {
+        soucet += i;
+        i++;
+    }
+    return soucet;
+}
+### r3_q03
+function hlasky(delka, rozestup) {
+    let pocet = 0;
+    for (let misto = 0; misto <= delka; misto += rozestup) {
+        pocet++;
+    }
+    return pocet;
+}
+### r3_q03
+function hlasky(delka, rozestup) {
+    return Math.floor(delka / rozestup) + 1;
+}
+### r3_q04
+function ryze(hrsti) {
+    let dny = 0;
+    while (true) {
+        const davka = dny % 2 === 0 ? 1 : 2;
+        if (hrsti < davka) {
+            break;
+        }
+        hrsti -= davka;
+        dny++;
+    }
+    return dny;
+}
+### r3_q04
+function ryze(hrsti) {
+    let dny = 0;
+    let davka = 1;
+    while (hrsti >= davka) {
+        hrsti = hrsti - davka;
+        dny = dny + 1;
+        if (davka === 1) davka = 2;
+        else davka = 1;
+    }
+    return dny;
+}
+### r3_q05
+function hodinySvetla(olej) {
+    let hodiny = 0;
+    let spotreba = 7;
+    while (olej >= spotreba) {
+        olej -= spotreba;
+        spotreba++;
+        hodiny++;
+    }
+    return hodiny;
+}
+### r3_q05
+function hodinySvetla(olej) {
+    let spaleno = 0;
+    for (let h = 0; ; h++) {
+        spaleno += 7 + h;
+        if (spaleno > olej) return h;
+    }
+}
+### r3_q07
+function nyty(prken) {
+    let pocet = 0;
+    for (let i = 1; i <= prken; i++) {
+        if (i === 1 || i === prken) {
+            pocet += 4;
+        } else {
+            pocet += 2;
+        }
+    }
+    return pocet;
+}
+### r3_q07
+function nyty(prken) {
+    if (prken === 0) return 0;
+    if (prken === 1) return 4;
+    return 8 + (prken - 2) * 2;
+}
+### r3_q09
+function schody(radky) {
+    let text = "";
+    for (let i = 1; i <= radky; i++) {
+        if (i > 1) text += "\n";
+        for (let j = 0; j < i; j++) {
+            text += "*";
+        }
+    }
+    return text;
+}
+### r3_q09
+function schody(radky) {
+    const pole = [];
+    let hvezdy = "";
+    while (pole.length < radky) {
+        hvezdy += "*";
+        pole.push(hvezdy);
+    }
+    return pole.join("\n");
+}
+### r3_q10
+function nejbohatsiChodba(chodby, mista) {
+    let nejvic = 0;
+    for (let c = 1; c <= chodby; c++) {
+        let ruda = 0;
+        for (let m = 1; m <= mista; m++) {
+            ruda += (c * m) % 5;
+        }
+        if (ruda > nejvic) {
+            nejvic = ruda;
+        }
+    }
+    return nejvic;
+}
+### r3_q10
+function rudaVChodbe(c, mista) {
+    let celkem = 0;
+    for (let m = 1; m <= mista; m++) celkem = celkem + (c * m) % 5;
+    return celkem;
+}
+
+function nejbohatsiChodba(chodby, mista) {
+    let nejvic = 0;
+    for (let c = 1; c <= chodby; c++) {
+        nejvic = Math.max(nejvic, rudaVChodbe(c, mista));
+    }
+    return nejvic;
+}
+### r3_grand_ritual
+function svitiveDvojice(n) {
+    let pocet = 0;
+    for (let a = 1; a <= n; a++) {
+        for (let b = a + 1; b <= n; b++) {
+            if ((a + b) % 3 === 0) pocet++;
+        }
+    }
+    return pocet;
+}
+### r3_grand_ritual
+function svitiveDvojice(n) {
+    let vsechny = 0;
+    for (let a = 1; a <= n; a++) {
+        for (let b = 1; b <= n; b++) {
+            if (a !== b && (a + b) % 3 === 0) {
+                vsechny++;
+            }
+        }
+    }
+    return vsechny / 2;
+}
+### field_03_1
+function soucetDo(n) {
+    return (n * (n + 1)) / 2;
+}
+### field_03_2
+function puleni(n) {
+    let kroky = 0;
+    while (n > 1) {
+        n = Math.floor(n / 2);
+        kroky++;
+    }
+    return kroky;
+}
+### field_03_3
+function prvniVetsi(mez) {
+    for (let i = 1; ; i++) {
+        if (i * i > mez) {
+            return i;
+        }
+    }
+}
+### field_03_4
+function cara(n) {
+    return "-".repeat(n);
+}
+### field_03_5
+function sudeDo(n) {
+    let s = 0;
+    let i = 2;
+    while (i <= n) {
+        s = s + i;
+        i = i + 2;
+    }
+    return s;
+}
+### field_03_6
+function denNakupu(cena) {
+    return Math.ceil(cena / 5);
+}
+### field_03_7
+function lampy(pocet) {
+    let n = 0;
+    for (let patro = 3; patro <= pocet; patro += 3) n++;
+    return n;
+}
+### field_03_8
+function pulzy(pocet) {
+    let soucet = 0;
+    while (pocet > 0) {
+        soucet += pocet;
+        pocet--;
+    }
+    return soucet;
+}
+### r4_program
+const dny = Number(readline());
+const zaDen = Number(readline());
+if (dny === 0) {
+    console.log("Nic nedlužíš.");
+} else {
+    console.log(`Pokuta: ${dny * zaDen} gr.`);
+}
+### r4_program
+function pokuta(d, z) {
+    return d * z;
+}
+const dny = readline();
+const zaDen = readline();
+if (Number(dny) > 0) {
+    console.log("Pokuta: " + pokuta(Number(dny), Number(zaDen)) + " gr.");
+} else {
+    console.log("Nic nedlužíš.");
+}
+### r4_q02
+function zaokrouhli(castka) {
+    return Math.trunc((castka + 9) / 10) * 10;
+}
+
+function cenaDavky(byliny, destilat) {
+    const zaByliny = zaokrouhli(byliny * 7);
+    const zaDestilat = zaokrouhli(destilat * 4);
+    return zaByliny + zaDestilat;
+}
+### r4_q02
+function zaokrouhli(castka) {
+    return Math.trunc((castka + 9) / 10) * 10;
+}
+
+function cenaDavky(byliny, destilat) {
+    const cena = (kusy, zaKus) => zaokrouhli(kusy * zaKus);
+    return cena(byliny, 7) + cena(destilat, 4);
+}
+### r4_q03
+function plocha(sirka, delka) {
+    return sirka * delka;
+}
+
+function dlazdice(sirka, delka) {
+    return plocha(sirka, delka) * 4;
+}
+### r4_q03
+function plocha(sirka, delka) {
+    const vysledek = sirka * delka;
+    return vysledek;
+}
+
+function dlazdice(sirka, delka) {
+    return 4 * plocha(sirka, delka);
+}
+### r4_q05
+function dopis(komu, od = 'pošty', spech = false) {
+    return `${komu} od ${od}${spech ? "!" : "."}`;
+}
+### r4_q05
+function dopis(komu, od = "pošty", spech = 0) {
+    return komu + " od " + od + (spech ? "!" : ".");
+}
+### r4_q06
+const stran = (listy) => listy * 2;
+
+function stranky(archy) {
+    return stran(archy * 8) + 2;
+}
+### r4_q06
+const stran = (listy) => listy * 2;
+
+function stranky(archy) {
+    return stran(8 * archy) + 2;
+}
+### r4_q07
+function kalamare(stran, radkuNaStrane = 24) {
+    const radku = stran * radkuNaStrane;
+    return Math.ceil(radku / 100);
+}
+### r4_q07
+function kalamare(stran, radkuNaStrane) {
+    if (radkuNaStrane === undefined) {
+        radkuNaStrane = 24;
+    }
+    let zbyva = stran * radkuNaStrane;
+    let pocet = 0;
+    while (zbyva > 0) {
+        zbyva -= 100;
+        pocet++;
+    }
+    return pocet;
+}
+### r4_q09
+function destilace(kapky) {
+    if (kapky <= 1) {
+        return 0;
+    }
+    return 1 + destilace(Math.floor(kapky / 2));
+}
+### r4_q09
+function destilace(kapky, pocet = 0) {
+    // zbyla nejvýš jedna kapka, konec
+    return kapky > 1 ? destilace(Math.trunc(kapky / 2), pocet + 1) : pocet;
+}
+### r4_q10
+function useky(mile) {
+    if (mile <= 0) {
+        return 0;
+    }
+    return 1 + useky(mile - 3);
+}
+### r4_q10
+function useky(mile) {
+    return mile > 0 ? useky(mile - 3) + 1 : 0;
+}
+### r4_q11
+function vez(n) {
+    if (n === 0) return "";
+    if (n === 1) return "1";
+    return n + " " + vez(n - 1) + " " + n;
+}
+### r4_q11
+function patra(n) {
+    if (n === 1) {
+        return [1];
+    }
+    return [n, ...patra(n - 1), n];
+}
+
+function vez(n) {
+    if (n < 1) return "";
+    return patra(n).join(" ");
+}
+### r4_q12
+function razitko(od) {
+    let cislo = od;
+    return () => {
+        const ted = cislo;
+        cislo++;
+        return `${ted}`;
+    };
+}
+
+function otiskni(pismeno, od, kolik) {
+    const dalsi = razitko(od);
+    let radek = "";
+    for (let i = 0; i < kolik; i++) {
+        if (i > 0) {
+            radek += " ";
+        }
+        radek += pismeno + "-" + dalsi();
+    }
+    return radek;
+}
+### r4_q12
+function razitko(pismeno, od) {
+    let cislo = od - 1;
+    return () => {
+        cislo++;
+        return `${pismeno}-${cislo}`;
+    };
+}
+
+function otiskni(pismeno, od, kolik) {
+    const dalsi = razitko(pismeno, od);
+    const listky = [];
+    for (let i = 0; i < kolik; i++) {
+        listky.push(dalsi());
+    }
+    return listky.join(" ");
+}
+### field_04_1
+const zdvoj = (x) => x + x;
+### field_04_2
+function pricti(a, b = 1) {
+    return a + b;
+}
+### field_04_3
+function faktorial(n) {
+    let vysledek = 1;
+    for (let i = 2; i <= n; i++) {
+        vysledek *= i;
+    }
+    return vysledek;
+}
+### field_04_4
+function obdelnik(a, b) {
+    return a * b;
+}
+
+function ctverec(a) {
+    return obdelnik(a, a);
+}
+### field_04_5
+function cifry(n) {
+    if (n < 10) {
+        return n;
+    }
+    const posledni = n % 10;
+    return posledni + cifry((n - posledni) / 10);
+}
+### field_04_6
+function rozdil(a, b) {
+    if (a > b) {
+        return a - b;
+    }
+    return b - a;
+}
+### field_04_7
+function svazky(n) {
+    let celkem = 0;
+    let naRegalu = 3;
+    for (let i = 0; i < n; i++) {
+        celkem += naRegalu;
+        naRegalu += 2;
+    }
+    return celkem;
+}
+### r5_q02
+function zisk(platby) {
+    let celkem = 0;
+    for (const castka of platby) {
+        celkem += castka - 1;
+    }
+    return celkem;
+}
+### r5_q02
+function zisk(platby) {
+    return platby.reduce((soucet, p) => soucet + p, 0) - platby.length;
+}
+### r5_q03
+function nejdelsi(slova) {
+    let nejlepsi = "";
+    for (let i = 0; i < slova.length; i++) {
+        if (slova[i].length > nejlepsi.length) {
+            nejlepsi = slova[i];
+        }
+    }
+    return nejlepsi;
+}
+### r5_q03
+function nejdelsi(slova) {
+    if (slova.length === 0) return "";
+    const serazena = [...slova].sort((a, b) => b.length - a.length);
+    return serazena[0];
+}
+### r5_q04
+function silaRun(runy) {
+    let sila = 0;
+    for (let i = 0; i < runy.length; i++) {
+        sila += runy[i];
+    }
+    return sila;
+}
+### r5_q04
+function silaRun(runy) {
+    let sila = 0;
+    for (const runa of runy) {
+        sila = sila + runa;
+    }
+    return sila;
+}
+### r5_q05
+function naPolici(byliny, pismeno) {
+    const police = [];
+    for (const bylina of byliny) {
+        if (bylina.startsWith(pismeno)) {
+            police.push(bylina);
+        }
+    }
+    return police;
+}
+### r5_q05
+function naPolici(byliny, pismeno) {
+    return byliny.filter(b => b[0] === pismeno);
+}
+### r5_q07
+function zkratka(nazev) {
+    if (nazev === "") return "";
+    const slova = nazev.split(" ");
+    let vysledek = "";
+    for (const slovo of slova) {
+        vysledek += slovo.charAt(0).toUpperCase();
+    }
+    return vysledek;
+}
+### r5_q07
+function zkratka(nazev) {
+    return nazev.split(" ").map(s => s.slice(0, 1)).join("").toUpperCase();
+}
+### r5_q08
+function nalodit(zastup, mist) {
+    return zastup.slice(0, mist);
+}
+### r5_q08
+function nalodit(zastup, mist) {
+    const lod = [];
+    for (let i = 0; i < zastup.length && i < mist; i++) {
+        lod.push(zastup[i]);
+    }
+    return lod;
+}
+### r5_q10
+function nejsussiRadek(mapa) {
+    let nejlepsi = -1;
+    let nejvic = -1;
+    for (let r = 0; r < mapa.length; r++) {
+        let tecky = 0;
+        for (const znak of mapa[r]) {
+            if (znak === ".") tecky++;
+        }
+        if (tecky > nejvic) {
+            nejvic = tecky;
+            nejlepsi = r;
+        }
+    }
+    return nejlepsi;
+}
+### r5_q10
+function nejsussiRadek(mapa) {
+    if (mapa.length === 0) {
+        return -1;
+    }
+    const tecky = mapa.map(radek => radek.split(".").length - 1);
+    return tecky.indexOf(Math.max(...tecky));
+}
+### r5_q11
+function nalozit(kose, mez) {
+    let pocet = 0;
+    let vaha = 0;
+    for (const kos of kose) {
+        if (kos <= mez) {
+            pocet++;
+            vaha += kos;
+        }
+    }
+    return [pocet, vaha];
+}
+### r5_q11
+function nalozit(kose, mez) {
+    const lehke = kose.filter(kos => !(kos > mez));
+    const vaha = lehke.reduce((a, b) => a + b, 0);
+    return [lehke.length, vaha];
+}
+### field_05_1
+function posledni(pole) {
+    return pole[pole.length - 1];
+}
+### field_05_2
+function soucet(pole) {
+    return pole.reduce((s, x) => s + x, 0);
+}
+### field_05_3
+function bezPrvniho(pole) {
+    const [prvni, ...zbytek] = pole;
+    return zbytek;
+}
+### field_05_4
+function kladna(pole) {
+    return pole.filter((x) => x > 0);
+}
+### field_05_5
+function uvnitr(text) {
+    let vysledek = "";
+    for (let i = 1; i < text.length - 1; i++) {
+        vysledek += text[i];
+    }
+    return vysledek;
+}
+### field_05_6
+function obsahuje(pole, co) {
+    return pole.includes(co);
+}
+### field_05_7
+function pocet(byliny, jmeno) {
+    return byliny.filter(b => b === jmeno).length;
+}
