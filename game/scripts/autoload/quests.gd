@@ -1115,8 +1115,12 @@ func _riddle_nodes(id: String) -> Array:
 	var right := {"id": "right", "only_next": true}
 	var wrong := {"id": "wrong", "only_next": true, "choices": [
 		{"cs": "Zkusím to znovu.", "en": "Let me try again.", "next": "ask"}, {"cs": "Později.", "en": "Later.", "next": ""}]}
+	var shown := str(riddle.code).strip_edges(false)
+	for table: String in riddle.get("tables", {}):   # SQL: dotaz bez tabulky by nešel rozluštit
+		var rows: Array = [riddle.tables[table].columns] + riddle.tables[table].rows
+		shown += "\n\n%s:\n%s" % [table, "\n".join(rows.map(func(row): return " | ".join(row.map(func(cell): return str(json_value(cell))))))]
 	for lang in ["cs", "en"]:
-		ask[lang] = "%s\n\n%s" % [riddle.question[lang], str(riddle.code).strip_edges(false)]
+		ask[lang] = "%s\n\n%s" % [riddle.question[lang], shown]
 		right[lang] = "%s\n\n%s" % [riddle.why[lang], defs[id].thanks[lang]]
 		wrong[lang] = str(riddle.hint[lang])
 	for i in riddle.answers.size():
