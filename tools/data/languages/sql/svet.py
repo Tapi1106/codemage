@@ -256,16 +256,16 @@ def uvod(data):
                 s["trigger"]["code_regex"] = r"(?i)'shoot'\s*,\s*'\w+'\s*,\s*sila\b"
                 s["solution"]["holes"] = ["sila", "7"]
             case "own_line":
-                s["template"] = "[[]]\n"
-                s["ada"] = pair("Teď to napíšeš sám, od nuly. Do prázdného okénka napiš výstřel. Začíná slovy INSERT INTO actions a pak přijdou sloupce a VALUES.",
-                                "Now write it yourself, from scratch. In the empty box type a shot. It starts with INSERT INTO actions, then come the columns and VALUES.")
-                s["goal"] = pair("Napiš INSERT, který přidá do actions střelu.", "Write an INSERT that adds a shot to actions.")
-                s["help"] = pair("V závorce jsou sloupce (action, element, power), za VALUES jejich hodnoty ve stejném pořadí. Texty patří do apostrofů.",
-                                 "The first parentheses name the columns (action, element, power), after VALUES come their values in the same order. Texts go in apostrophes.")
-                s["show"] = pair(strela("fire", 8), strela("fire", 8))
-                s["done"] = pair("Tvůj první vlastní příkaz. Zapiš si ho do paměti i do grimoáru.", "Your first own statement. Put it in your memory and your grimoire.")
+                s["template"] = HLAVA + "[[]]\n"
+                s["ada"] = pair("Teď napíšeš celý řádek sám. První řádek říká, kam a do kterých sloupců se vkládá. Ty dopiš hodnoty: slovo VALUES a za ním v závorce druh, živel a síla.",
+                                "Now write a whole line yourself. The first line says where the row goes and into which columns. You add the values: the word VALUES and then the kind, the element and the power in parentheses.")
+                s["goal"] = pair("Dopiš řádek VALUES (…);, který vystřelí.", "Add a VALUES (…); line that shoots.")
+                s["help"] = pair("Hodnoty jdou ve stejném pořadí jako sloupce nad nimi: action, element, power. Texty patří do apostrofů, číslo ne. Na konci je středník.",
+                                 "The values follow the order of the columns above them: action, element, power. Texts go in apostrophes, the number does not. A semicolon comes last.")
+                s["show"] = pair("VALUES ('shoot', 'fire', 8);", "VALUES ('shoot', 'fire', 8);")
+                s["done"] = pair("Tvůj první vlastní řádek. Zapiš si ho do paměti i do grimoáru.", "Your first own line. Put it in your memory and your grimoire.")
                 s["trigger"]["code_regex"] = r"(?is)insert\s+into\s+actions.+'shoot'"
-                s["solution"]["holes"] = [strela("fire", 8)]
+                s["solution"]["holes"] = ["VALUES ('shoot', 'fire', 8);"]
             case "parsons":
                 s["ada"] = pair("Vítr mi rozfoukal svitek. Seřaď řádky kouzla myší: klikni na řádek v zásobě a táhni ho na správné místo. Pozor, dva řádky jsou falešné.",
                                 "The wind scattered my scroll. Put the lines of the spell in order with the mouse: click a line in the pool and drag it into place. Careful, two lines are fake.")
