@@ -1058,6 +1058,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pause"):
 		pause_menu.open()
+	elif event.is_action_pressed("quick_save") or event.is_action_pressed("quick_load"):
+		get_viewport().set_input_as_handled()
+		GameState.quick_key(self, event.is_action_pressed("quick_save"))
 
 
 func _after_boss_intro() -> void:

@@ -30,6 +30,8 @@ const DEFAULT_BINDINGS := {
 	"character_stats": [KEY_P],
 	"knowledge": [KEY_K],
 	"skills": [KEY_N],
+	"quick_save": [KEY_F5],
+	"quick_load": [KEY_F9],
 }
 
 const PAD_BUTTONS := {
