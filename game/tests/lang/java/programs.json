@@ -1,0 +1,275 @@
+{
+  "compiler": "eclipse-temurin:25-jdk",
+  "programs": [
+    {
+      "name": "roundTrip",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(1.0/3); System.out.println(0.1+0.2); System.out.println(1e-4); System.out.println(1e-5); System.out.println(1e7); System.out.println(1e17); System.out.println(-0.0);\n    }\n}\n",
+      "output": "0.3333333333333333\n0.30000000000000004\n1.0E-4\n1.0E-5\n1.0E7\n1.0E17\n-0.0\n"
+    },
+    {
+      "name": "truncation",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int x=-17; x/=3; System.out.println(x); x%=2; System.out.println(x);\n    }\n}\n",
+      "output": "-5\n-1\n"
+    },
+    {
+      "name": "utf",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(\"code\"+'A'); System.out.println((int)'Z'); System.out.println('Z'-'A');\n    }\n}\n",
+      "output": "codeA\n90\n25\n"
+    },
+    {
+      "name": "division",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(-17/5); System.out.println(-17%5); System.out.println(17%-5); System.out.println(-17/-5);\n    }\n}\n",
+      "output": "-3\n-2\n2\n3\n"
+    },
+    {
+      "name": "precedence",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(1+2*3); System.out.println((1+2)*3); System.out.println(1<<2+1);\n    }\n}\n",
+      "output": "7\n9\n8\n"
+    },
+    {
+      "name": "double",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        double d=2; System.out.println(d/2); System.out.println(d/4); System.out.println(-7.5%2.0);\n    }\n}\n",
+      "output": "1.0\n0.5\n-1.5\n"
+    },
+    {
+      "name": "overflow",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int i=2147483647; i++; System.out.println(i); System.out.println(i-1);\n    }\n}\n",
+      "output": "-2147483648\n2147483647\n"
+    },
+    {
+      "name": "long",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        long a=9223372036854775807L; System.out.println(a+1); System.out.println(a/3);\n    }\n}\n",
+      "output": "-9223372036854775808\n3074457345618258602\n"
+    },
+    {
+      "name": "bits",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int i=-11; System.out.println(i>>2); System.out.println(5^3); System.out.println(~5); System.out.println(3&1|4);\n    }\n}\n",
+      "output": "-3\n6\n-6\n5\n"
+    },
+    {
+      "name": "cast",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        double n=-3.75; System.out.println((int)n); System.out.println((double)7/4);\n    }\n}\n",
+      "output": "-3\n1.75\n"
+    },
+    {
+      "name": "character",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        char c='A'; System.out.println(c+2); System.out.println((char)(c+1)); System.out.println(\"x\"+c+4);\n    }\n}\n",
+      "output": "67\nB\nxA4\n"
+    },
+    {
+      "name": "bool",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int a=3; System.out.println(a>2 && a!=7); System.out.println(!(a==3)); System.out.println(a==2 ? 8 : 9);\n    }\n}\n",
+      "output": "true\nfalse\n9\n"
+    },
+    {
+      "name": "lazy",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int i=0; if (i==0 || ++i>0) System.out.println(i); if (i!=0 && ++i>1) System.out.println(7); System.out.println(i);\n    }\n}\n",
+      "output": "0\n0\n"
+    },
+    {
+      "name": "increments",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int i=1; int x=i++ + ++i; System.out.println(x); System.out.println(i);\n    }\n}\n",
+      "output": "4\n3\n"
+    },
+    {
+      "name": "text",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(\"a\"+1+2); System.out.println(1+2+\"a\"); System.out.println(\"x\\n\\\"\\\\\\t\");\n    }\n}\n",
+      "output": "a12\n3a\nx\n\"\\\t\n"
+    },
+    {
+      "name": "for",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int sum=0; for(int i=1;i<=9;i++){if(i==2)continue;if(i>5)break;sum+=i;} System.out.println(sum);\n    }\n}\n",
+      "output": "13\n"
+    },
+    {
+      "name": "while",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int n=13; int k=0; while(n>0){n/=2;k++;} System.out.println(k);\n    }\n}\n",
+      "output": "4\n"
+    },
+    {
+      "name": "do",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int i=10; do {i--;} while(i>15); System.out.println(i);\n    }\n}\n",
+      "output": "9\n"
+    },
+    {
+      "name": "nested",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int v=0; for(int i=1;i<5;i++){for(int j=0;j<i;++j) v+=j;} System.out.println(v);\n    }\n}\n",
+      "output": "10\n"
+    },
+    {
+      "name": "scope",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        {int x=4; System.out.println(x);} {int x=8; System.out.println(x);}\n    }\n}\n",
+      "output": "4\n8\n"
+    },
+    {
+      "name": "array",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int[] a={3,4,5}; a[1]+=a[0]; System.out.println(a[1]); int[] b=a; b[2]=9; System.out.println(a[2]);\n    }\n}\n",
+      "output": "7\n9\n"
+    },
+    {
+      "name": "switch",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int v=2; switch(v){case 1:System.out.println(3);break; case 2:System.out.println(7);break; default:System.out.println(8);break;}\n    }\n}\n",
+      "output": "7\n"
+    },
+    {
+      "name": "math",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(Math.max(7,3)); System.out.println(Math.abs(-9)); System.out.println(Math.sqrt(16.0));\n    }\n}\n",
+      "output": "7\n9\n4.0\n"
+    },
+    {
+      "name": "recursion",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(fact(6));\n    }\n    static int fact(int n){return n<=1 ? 1 : n*fact(n-1);}\n}\n",
+      "output": "720\n"
+    },
+    {
+      "name": "overload",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(f(4)); System.out.println(f(2.5));\n    }\n    static int f(int n){return n+1;} static double f(double n){return n*2;}\n}\n",
+      "output": "5\n5.0\n"
+    },
+    {
+      "name": "finally",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(run());\n    }\n    static int run(){try{return 3;}finally{System.out.println(1);}}\n}\n",
+      "output": "1\n3\n"
+    },
+    {
+      "name": "arraySize",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int[] a=new int[4]; a[1]=7; System.out.println(a[0]+a[1]); System.out.println(a.length);\n    }\n}\n",
+      "output": "7\n4\n"
+    },
+    {
+      "name": "format",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        double d=1.5; System.out.println(String.format(\"%s=%d %.2f\",\"x\",4,d));\n    }\n}\n",
+      "output": "x=4 1.50\n"
+    },
+    {
+      "name": "substring",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        String s=\" abcde \".trim().toUpperCase(); System.out.println(s.substring(1,3)); System.out.println(s.charAt(3)); System.out.println(s.length());\n    }\n}\n",
+      "output": "BC\nD\n5\n"
+    },
+    {
+      "name": "split",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        var a=\"a,b,,\".split(\",\"); System.out.println(a.length); System.out.println(String.join(\"/\",a));\n    }\n}\n",
+      "output": "2\na/b\n"
+    },
+    {
+      "name": "builder",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        var b=new StringBuilder(); b.append(\"a\").append(4); System.out.println(b.toString());\n    }\n}\n",
+      "output": "a4\n"
+    },
+    {
+      "name": "sort",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int[] a={9,-2,7,4}; Arrays.sort(a); System.out.println(Arrays.toString(a));\n    }\n}\n",
+      "output": "[-2, 4, 7, 9]\n"
+    },
+    {
+      "name": "list",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        List<Integer> a=new ArrayList<>(); a.add(4); a.add(1); a.add(3); Collections.sort(a); for(int x:a) System.out.println(x);\n    }\n}\n",
+      "output": "1\n3\n4\n"
+    },
+    {
+      "name": "streams",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        var a=List.of(4,1,3,2); System.out.println(a.stream().filter(x->x%2==0).map(x->x*x).mapToInt(x->x).sum()); System.out.println(a.stream().filter(x->x>2).toList());\n    }\n}\n",
+      "output": "20\n[4, 3]\n"
+    },
+    {
+      "name": "deferred",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        List<Integer> xs=new ArrayList<>(); xs.add(1); var q=xs.stream().mapToInt(x->x*2); xs.add(4); System.out.println(q.sum()); try {System.out.println(q.sum());} catch(IllegalStateException e){System.out.println(\"used\");}\n    }\n}\n",
+      "output": "10\nused\n"
+    },
+    {
+      "name": "streamRef",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        System.out.println(List.of(\"a\",\"bbb\").stream().mapToInt(String::length).sum());\n    }\n}\n",
+      "output": "4\n"
+    },
+    {
+      "name": "map",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Map<String,Integer> m=new HashMap<>(); m.put(\"z\",3); m.putIfAbsent(\"a\",5); m.merge(\"a\",3,Integer::sum); System.out.println(m.getOrDefault(\"b\",7)); for(var k:m.keySet()) System.out.println(k); System.out.println(m.values());\n    }\n}\n",
+      "output": "7\na\nz\n[8, 3]\n"
+    },
+    {
+      "name": "entry",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Map<Integer,String> m=new HashMap<>(); m.put(9,\"a\"); m.put(3,\"b\"); for(var e:m.entrySet()) System.out.println(e.getKey()+e.getValue());\n    }\n}\n",
+      "output": "3b\n9a\n"
+    },
+    {
+      "name": "set",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Set<Integer> s=new HashSet<>(); System.out.println(s.add(8)); System.out.println(s.add(8)); System.out.println(s.size());\n    }\n}\n",
+      "output": "true\nfalse\n1\n"
+    },
+    {
+      "name": "queue",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        ArrayDeque<Integer> q=new ArrayDeque<>(); q.add(1); q.add(2); System.out.println(q.poll()); q.push(4); System.out.println(q.pop());\n    }\n}\n",
+      "output": "1\n4\n"
+    },
+    {
+      "name": "equals",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        String s=\"a\"; System.out.println(s+\"b\"==\"ab\"); System.out.println(\"ab\".equals(s+\"b\")); System.out.println(\"a\"+\"b\"==\"ab\"); System.out.println(new String(\"ab\")==\"ab\");\n    }\n}\n",
+      "output": "false\ntrue\ntrue\nfalse\n"
+    },
+    {
+      "name": "optional",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Optional<String> a=Optional.of(\"ab\"); System.out.println(a.map(x->x.length()).orElse(0)); System.out.println(Optional.empty().isPresent());\n    }\n}\n",
+      "output": "2\nfalse\n"
+    },
+    {
+      "name": "closure",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int x=3; Function<Integer,Integer> f=y->x+y; System.out.println(f.apply(2)); Runnable g=()->System.out.println(1); g.run();\n    }\n}\n",
+      "output": "5\n1\n"
+    },
+    {
+      "name": "functional",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Predicate<Integer> p=x->x>0; BiFunction<Integer,Integer,Integer> sum=(x,y)->x+y; Supplier<Integer> s=()->4; System.out.println(p.test(s.get())); System.out.println(sum.apply(2,3));\n    }\n}\n",
+      "output": "true\n5\n"
+    },
+    {
+      "name": "exception",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        int z=0; try{System.out.println(1/z);}catch(ArithmeticException e){System.out.println(42);}finally{System.out.println(8);}\n    }\n}\n",
+      "output": "42\n8\n"
+    },
+    {
+      "name": "record",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        var a=new Point(2,3); System.out.println(a); System.out.println(a.x()); System.out.println(a.equals(new Point(2,3)));\n    }\n}\nrecord Point(int x,int y){}\n",
+      "output": "Point[x=2, y=3]\n2\ntrue\n"
+    },
+    {
+      "name": "object",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        var b=new Counter(2); b.n++; System.out.println(b.twice());\n    }\n}\nclass Counter {int n; Counter(int n){this.n=n;} int twice(){return n*2;}}\n",
+      "output": "6\n"
+    },
+    {
+      "name": "virtual",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Base b=new Child(); System.out.println(b.value());\n    }\n}\nabstract class Base {abstract int value();} class Child extends Base {@Override int value(){return 7;}}\n",
+      "output": "7\n"
+    },
+    {
+      "name": "enum",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Color c=Color.BLUE; int n=switch(c){case RED->3;case BLUE->6;}; System.out.println(n);\n    }\n}\nenum Color {RED,BLUE}\n",
+      "output": "6\n"
+    },
+    {
+      "name": "generic",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Cell<Integer> a=new Cell<>(8); System.out.println(id(a.get()));\n    }\n    static <T> T id(T x){return x;}\n}\nclass Cell<T> {T x; Cell(T x){this.x=x;} T get(){return x;}}\n",
+      "output": "8\n"
+    },
+    {
+      "name": "resource",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        try(var r=new Resource()){System.out.println(1);}\n    }\n}\nclass Resource implements AutoCloseable {public void close(){System.out.println(2);}}\n",
+      "output": "1\n2\n"
+    },
+    {
+      "name": "custom",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        try{throw new Oops(\"bad\");}catch(Oops e){System.out.println(9);}\n    }\n}\nclass Oops extends RuntimeException{Oops(String s){super(s);}}\n",
+      "output": "9\n"
+    },
+    {
+      "name": "interface",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Twice t=x->x*2; System.out.println(t.eval(4));\n    }\n}\ninterface Twice{int eval(int x);}\n",
+      "output": "8\n"
+    },
+    {
+      "name": "static",
+      "code": "import java.util.*;\nimport java.util.function.*;\nclass Main {\n    public static void main(String[] args) {\n        Counter.inc(); Counter.inc(); System.out.println(Counter.n);\n    }\n}\nclass Counter {static int n=0; static void inc(){n++;}}\n",
+      "output": "2\n"
+    }
+  ]
+}
