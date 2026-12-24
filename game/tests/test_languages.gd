@@ -39,6 +39,22 @@ func test_every_quest_solution_passes_and_template_fails() -> void:
 				assert_false(Quests.evaluate_def(quest, quest.starter_code).passed, "%s %s: šablona projde" % [language, id])
 
 
+## Hráč nemusí psát totéž co autor: jiná správná řešení (ověřená skutečným překladačem) musí projít taky.
+func test_other_good_solutions_pass_too() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		var tasks: Dictionary = CodeLanguage.of(language).data("field_quests").tasks
+		for pair in CheckContent.alternatives(language):
+			var id: String = pair[0]
+			var quest: Dictionary = Quests.defs.get(id, {})
+			if quest.is_empty():
+				var place := id.split("_")
+				var task: Dictionary = tasks[str(int(place[1]))][int(place[2]) - 1]
+				quest = _exercise(language, task.entry, task.tests)
+			var solved := Quests.evaluate_def(quest, pair[1])
+			assert_true(solved.passed, "%s %s: %s" % [language, id, _why(solved)])
+
+
 func test_field_lessons_and_repairs() -> void:
 	for language in _languages():
 		GameState.new_game(language)

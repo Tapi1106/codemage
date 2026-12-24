@@ -1,6 +1,6 @@
 """Ověří vzorová řešení úkolů skutečnými překladači (docs/LANGUAGES.md, Obsah jazyka).
 
-py -3.12 tools/data/languages/verify.py <javascript|csharp|java|c|sql> [id …] [--data <složka>]
+py -3.12 tools/data/languages/verify.py <javascript|csharp|java|c|sql> [id …] [--data <složka>] [--alternatives]
 
 id je úkol, polní úkol, oprava (entry), výzva Mistrů, lekce, výzva nástěnky nebo kouzlo bosse.
 --data je složka s podsložkami <jazyk>/*.json místo game/data/languages. Kód 1 = neshoda.
@@ -27,9 +27,11 @@ def main():
     parser.add_argument("language", choices=LANGUAGES)
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--data", type=Path, help="složka s <jazyk>/*.json místo game/data/languages")
+    parser.add_argument("--alternatives", action="store_true", help="jiná správná řešení z game/tests/lang/alternatives místo vzorových")
     options = parser.parse_args()
 
-    jobs, problems, found = content.load(options.language, options.data, set(options.ids))
+    load = content.load_alternatives if options.alternatives else content.load
+    jobs, problems, found = load(options.language, options.data, set(options.ids))
     problems += ["%s: takový úkol v datech není" % i for i in options.ids if i not in found]
     if not jobs and not problems:
         problems.append("%s: žádný obsah k ověření" % options.language)
