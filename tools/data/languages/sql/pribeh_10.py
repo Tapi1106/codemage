@@ -9,10 +9,11 @@ def fill(s):
     s.main("r10_main", ("Brána a prázdný řádek", "The Gate and the Empty Line"),
         ("Za Jádrem stojí Brána Překladače a za ní už se nepředstírá nic: co se napíše, to se opravdu stane. Kancelář tu poprvé nebude knihu prohlížet, ale založí novou. "
          "Strážkyně Brány tě pustí dál, až ti půjde celý skript od začátku do konce.",
-         "Beyond the Core stands the Compiler Gate, and past it nothing is pretence: what gets written really happens. Here, for the first time, the Office will not read a book but start one. "
+         "Beyond the Core stands the Compiler Gate, and past it nothing is pretence: what gets written really happens. Here, for the first time, the Office will not "
+         "read a book but start one. "
          "The Gatekeeper lets you through once you can run a whole script from beginning to end."))
 
-    s.chain(10, OTYLIE, ("Kdo chce chytit samotáře, nenastraží klec. Nastraží židli.", "To catch a lonely man you do not set a cage. You set a chair."), [
+    s.chain(10, OTYLIE, ("Na samotáře se nestaví klec. Postaví se mu židle.", "You do not build a cage for a lonely man. You set out a chair."), [
         cache(("Pozvánka bez jména", "An Invitation without a Name"),
             ("Písař maže lidi, aby s ním někdo seděl. Tak mu nabídneme místo dřív. Založ novou knihu, zapiš do ní hosty a na konec jeden řádek beze jména. "
              "Čisté listy jsou v bedně u Brány a lapkové na ní sedí.",
@@ -23,11 +24,14 @@ def fill(s):
             enemy="bandit", guards=3, found=("Nová kniha leží na pultu. Pod hosty je jeden řádek: jméno prázdné, stav volné místo.",
                 "The new book lies on the counter. Below the guests is one line: name empty, note: a free place."),
             own=task(("Založ tabulku kniha se sloupci jmeno a stav. Zapiš do ní všechny z tabulky hoste se stavem zapsán a potom jeden řádek s jménem NULL a stavem volné místo.",
-                      "Create a table kniha with the columns jmeno (name) and stav (state). Write everyone from the table hoste into it with the state zapsán, then one row with a NULL name and the state volné místo."),
+                      "Create a table kniha with the columns jmeno (name) and stav (state). Write everyone from the table hoste into it with the state zapsán, then "
+                      "one row with a NULL name and the state volné místo."),
                 starter="CREATE TABLE kniha (jmeno TEXT, stav TEXT);\nINSERT INTO kniha (jmeno, stav)\nSELECT jmeno, 'zapsán' FROM hoste;\n",
-                solution="CREATE TABLE kniha (jmeno TEXT, stav TEXT);\nINSERT INTO kniha (jmeno, stav)\nSELECT jmeno, 'zapsán' FROM hoste;\nINSERT INTO kniha (jmeno, stav)\nVALUES (NULL, 'volné místo');\n",
+                solution="CREATE TABLE kniha (jmeno TEXT, stav TEXT);\nINSERT INTO kniha (jmeno, stav)\nSELECT jmeno, 'zapsán' FROM hoste;\nINSERT INTO kniha "
+                "(jmeno, stav)\nVALUES (NULL, 'volné místo');\n",
                 tests=[show_rows({"hoste": table("jmeno", ["Prokop"])}, [["Prokop", "zapsán"], [None, "volné místo"]], check="SELECT jmeno, stav FROM kniha"),
-                       show_rows({"hoste": table("jmeno", ["Šimon"], ["Zuzana"])}, [["Šimon", "zapsán"], ["Zuzana", "zapsán"], [None, "volné místo"]], check="SELECT jmeno, stav FROM kniha"),
+                       show_rows({"hoste": table("jmeno", ["Šimon"], ["Zuzana"])}, [["Šimon", "zapsán"], ["Zuzana", "zapsán"], [None, "volné místo"]], check="SELECT "
+                       "jmeno, stav FROM kniha"),
                        hide_rows({"hoste": table("jmeno")}, [[None, "volné místo"]], "žádní hosté", check="SELECT jmeno, stav FROM kniha")]),
             goal=("Bedna s čistými listy", "The chest of clean pages")),
         defend(("Noc u knihy", "A Night by the Book"),
@@ -58,32 +62,33 @@ def fill(s):
             code="CREATE TABLE brana (kdo TEXT);\nINSERT INTO brana VALUES ('vůz'), ('posel'), (NULL);\nSELECT COUNT(*), COUNT(kdo) FROM brana;",
             answers=["3|2", "3|3", "2|2", "2|3"],
             hint=("Hvězdička počítá řádky, jméno sloupce jen vyplněné hodnoty.", "The star counts rows, a column name counts only filled values."),
-            why=("Řádky jsou tři, ale jeden pocestný nemá jméno, takže sloupec kdo má jen dva záznamy.", "There are three rows, but one traveller has no name, so the column kdo holds only two."),
+            why=("Řádky jsou tři, ale jeden pocestný nemá jméno, takže sloupec kdo má jen dva záznamy.", "There are three rows, but one traveller has no name, so "
+            "the column kdo holds only two."),
             thanks=("Tři prošli, dva se představili. Toho třetího zapíšu jako Někoho.", "Three went by, two gave their names. I shall put the third down as Somebody.")),
-        repair(("Závora s kládou", "The Barrier and the Log"),
-            ("Kláda spadla rovnou na závoru a fronta roste. Syn ji chce odkouzlit a závora mu jen mává.",
-             "A log has landed right on the barrier and the queue grows. My son is trying to spell it away and the barrier only waves at him."),
-            by=person("Radovanův syn Péťa", "Radovan's son Pete", "npc_villager"), obstacle="log", prompt=("Opravit Péťovo kouzlo", "Fix Pete's spell")),
+        repair(("Kláda u mýta", "The Log at the Toll"),
+            ("Kláda spadla přes cestu, kde vybírám mýto, a fronta roste. Syn ji chce odkouzlit a kláda mu jen mává větví.",
+             "A log has landed across the road where I take the toll and the queue grows. My son is trying to spell it away and it only waves a branch at him."),
+            by=person("Radovanův syn Miloš", "Radovan's son Miles", "npc_villager"), obstacle="log", prompt=("Opravit Milošovo kouzlo", "Fix Miles's spell")),
     ])
 
     s.chain(10, person("Kolářka Marta", "Martha the Wheelwright", "npc_smith"),
         ("Kulaté kolo, rovné účty. To druhé se mi nedaří.", "A round wheel and straight accounts. I am better at the first."), [
-        repair(("Vůz bez kola v bráně", "A Wheelless Cart in the Gate"),
-            ("Vůz bez kola se zasekl v bráně. Kamarádka ho zvedá kouzlem, ale kouzlo má díru a vůz padá.",
-             "A cart without a wheel is stuck in the gate. My friend is lifting it with a spell, but the spell has a hole and the cart drops."),
+        repair(("Vůz bez kola", "A Cart without a Wheel"),
+            ("Vůz bez kola se zasekl na cestě k bráně. Kamarádka ho zvedá kouzlem, ale kouzlo má díru a vůz padá.",
+             "A cart without a wheel is stuck on the way to the gate. My friend is lifting it with a spell, but the spell has a hole and the cart drops."),
             by=person("Kovářka Ludiše", "Ludmilla the Smith", "npc_smith"), obstacle="cart", prompt=("Opravit Ludišino kouzlo", "Fix Ludmilla's spell")),
         gather(("Špice po kraji", "Spokes about the Place"),
             ("Náklad špic se mi rozsypal po celé cestě. Bez nich nevykoulím ani jedno kolo. Posbírej je.",
              "A load of spokes has scattered all over the road. I cannot roll out a single wheel without them. Gather them."),
-            ("Všechny jsou tu. Na jedné je vyrytý podpis: Pro vůz toho, co má jen lucernu. Koho jsem to vezla?",
-             "All here. One has words carved in it: For the cart of the man with only a lantern. Whom did I carry?"),
-            object="log", prompt=("Sebrat špici", "Pick up the spoke"), count=4, goal=("Rozsypané špice", "The scattered spokes")),
+            ("Všechny jsou tu. Na jedné je vyrytý podpis: Pro vůz toho, co má jen lucernu. Komu jsem to kola dělala?",
+             "All here. One has words carved in it: For the cart of the man with only a lantern. Whose wheels did I make?"),
+            object="woodpile", prompt=("Sebrat špice", "Pick up the spoke"), count=4, goal=("Rozsypané špice", "The scattered spokes")),
     ])
 
     s.chain(10, person("Kovářský učeň Jonáš", "Jonas the Smith's Boy", "npc_smith"),
         ("Mistr říká, že kováři se nepletou. Proto mě neučí.", "My master says smiths never err. That is why he does not teach me."), [
         hunt(("Struska a její čeleď", "Slag and his Household"),
-            ("Skřeti si udělali z vysypaných strusek hrad a jeden je jeho král. Mistr po mně chce, abych je vyhnal, a já mám jen kladivo. Pomoz mi.",
+            ("Skřeti si z vysypané strusky udělali hrad a jeden z nich mu kraluje. Mistr po mně chce, abych je vyhnal, a já mám jen kladivo. Pomoz mi.",
              "Goblins have built a castle of the slag heap and one is its king. My master wants me to drive them out and all I have is a hammer. Help me."),
             ("Hrad z trosek rozebrán. Na trůnu ležel otisk bochníku, ještě teplý. Tady se někdo stravuje.",
              "The slag castle is in pieces. On the throne lay the print of a loaf, still warm. Somebody eats here."),
@@ -114,17 +119,17 @@ def fill(s):
 
     s.chain(10, person("Strážný Bartoš", "Bart the Gate Guard", "npc_guard"),
         ("Kdo nemá jméno, neprojde. Až na jednoho, toho jsem pustil.", "No name, no passing. Except one, I let him by."), [
-        scout(("Zářez na sloupku", "The Notch on the Post"),
-            ("V noci mi prošel kolem brány někdo, koho nemám v žádné listině. Udělal jsem si zářez na sloupku, ale nevím, jestli to nebylo ve snu. Koukni.",
-             "Somebody in no list of mine walked past the gate last night. I cut a notch in the post, but I cannot say I did not dream it. Have a look."),
+        scout(("Zářez na kůlu", "The Notch on the Post"),
+            ("V noci mi prošel kolem brány někdo, koho nemám v žádné listině. Udělal jsem si zářez do kůlu u cesty, ale nevím, jestli to nebylo ve snu. Koukni.",
+             "Somebody in no list of mine walked past the gate last night. I cut a notch in a post by the road, but I cannot say I did not dream it. Have a look."),
             ("Zářez tu je, takže to nebyl sen. A pod ním drobná lodička, jako by mi ji dal za to, že jsem se neptal dál.",
              "The notch is there, so it was no dream. And beneath it a small boat, as if he had paid me for asking nothing more."),
-            object="mooring_post", prompt=("Prohlédnout sloupek", "Check the post"),
-            found=("Na sloupku je čerstvý zářez a pod ním zastrčená pergamenová lodička.",
+            object="mooring_post", prompt=("Prohlédnout kůl", "Check the post"),
+            found=("Na kůlu je čerstvý zářez a pod ním zastrčená pergamenová lodička.",
                    "A fresh notch marks the post, with a parchment boat tucked under it."),
-            goal=("Sloupek u brány", "The post by the gate")),
-        repair(("Balvan u brány", "The Boulder at the Gate"),
-            ("Vedle závory spadl balvan a brána se nezavře. Kamarád na něj čaruje a balvan se jen uraženě kroutí.",
-             "A boulder fell beside the barrier and the gate will not shut. My mate is casting at it and the boulder only squirms in offence."),
+            goal=("Kůl se zářezem", "The notched post")),
+        repair(("Balvan před branou", "The Boulder before the Gate"),
+            ("Na cestu k bráně spadl balvan a vozy neprojedou. Kamarád na něj čaruje a balvan se jen uraženě kroutí.",
+             "A boulder fell on the road to the gate and no cart can pass. My mate is casting at it and the boulder only squirms in offence."),
             by=person("Bartošův kamarád Libor", "Bart's mate Lionel", "npc_guard"), obstacle="rock_big", prompt=("Opravit kamarádovo kouzlo", "Fix the mate's spell")),
     ])

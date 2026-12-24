@@ -10,9 +10,11 @@ BEZ_DOMU = "SELECT jmeno, dum FROM obyvatele"
 
 def fill(s):
     s.main("r17_main", ("Kniha, která nezapomíná", "The Book that Does Not Forget"),
-        ("Rada zasedá v Síni Mistrů a chce knihu, ze které se už nikdo potichu neztratí. Potřebuje tabulky, které si samy hlídají pravidla, deník, kam se zapíše každá změna, a přehledy, ve kterých je chyba hned vidět. "
+        ("Rada zasedá v Síni Mistrů a chce knihu, ze které se už nikdo potichu neztratí. Potřebuje tabulky, které si samy hlídají pravidla, deník, kam se zapíše "
+        "každá změna, a přehledy, ve kterých je chyba hned vidět. "
          "A potřebuje jedno jméno, které do ní zapíše jako první.",
-         "The Council sits in the Hall of Masters and wants a book nobody can quietly vanish from. It needs tables that keep their own rules, a log that takes down every change and overviews where a fault shows at once. "
+         "The Council sits in the Hall of Masters and wants a book nobody can quietly vanish from. It needs tables that keep their own rules, a log that takes down "
+         "every change and overviews where a fault shows at once. "
          "And it needs one name to write into it first."))
 
     s.chain(17, OTYLIE, ("Dnes mám slavnostní brýle. Vypadají stejně jako ty ostatní.", "I am wearing my best glasses today. They look just like the others."), [
@@ -39,7 +41,7 @@ def fill(s):
                 ("List ze sešitu, který schoval Mikuláš: celá stránka jednoho písmene. i, i, i, na konci už pěkné.",
                  "The exercise book page Nicholas kept: a whole page of one letter. i, i, i, quite neat by the end."),
                 ("Dětská bota od Rozálie: na patě vyšité E. Stejné E má lžička, kterou našel Hynek.",
-                 "A child's boot from Rosalie: an E stitched on the heel. The spoon Hugo found has the same E."),
+                 "A child's boot from Rosalie: an E stitched on the heel. The spoon Harry found has the same E."),
                 ("Nejstarší lodička, kterou písař nikdy nerozložil. Uvnitř mámina slova: l, ať vždycky doplaveš domů.",
                  "The oldest boat, which the Scribe never unfolded. Inside, his mother's words: l, may you always sail home."),
                 ("Druhý hrnek z Rozáliina stolu. Zespodu vyškrábané m.", "The second cup from Rosalie's table. An m scratched underneath.")],
@@ -61,12 +63,12 @@ def fill(s):
 
     s.chain(17, person("Pekař Prokop", "Baker Prokop", "npc_baker"),
         ("Od té doby, co mě zase vidí, chtějí všichni rohlíky.", "Ever since people can see me again, they all want rolls."), [
-        gather(("Mouka po síni", "Flour about the Hall"),
-            ("Mladí radní mi pytle s moukou rozvezli po celé síni, aby si na nich sedli. Posbírej je, nebo bude slavnost bez chleba.",
-             "The young councillors have dragged my flour sacks all over the hall to sit on. Gather them or the feast will have no bread."),
+        gather(("Roznesená mouka", "The Carried-off Flour"),
+            ("Mladí radní mi pytlíky s moukou roznosili po okolí, aby si na ně sedli. Posbírej je, nebo bude slavnost bez chleba.",
+             "The young councillors have carried my bags of flour all over the place to sit on. Gather them or the feast will have no bread."),
             ("Mouka zpátky. A na každém pytli moje jméno. Kdo ho chce vyškrábnout, ten se upráší.",
              "The flour is back. My name on every sack. Whoever wants to scrape it off will get floury."),
-            object="crate", prompt=("Zvednout pytel", "Lift the sack"), count=4, goal=("Pytle s moukou", "The flour sacks")),
+            object="find_pouch", prompt=("Zvednout pytel", "Lift the sack"), count=4, goal=("Pytlíky s moukou", "The bags of flour")),
         delivery(("Bochník pro předsedkyni", "A Loaf for the Chair"),
             ("Rada zasedá od rána a hladová rada píše hlouposti. Odnes předsedkyni bochník, ať nepíše nic, co nechce.",
              "The Council has sat since morning and a hungry council writes nonsense. Take the chair a loaf so she writes nothing she does not mean."),
@@ -78,8 +80,8 @@ def fill(s):
     s.chain(17, person("Hajný Šimon", "Simon the Gamekeeper", "npc_guard"),
         ("Broček mě hlídá. Od té doby, co jsme se oba ztratili, mě nepustí z očí.", "Brock keeps watch over me. Since we both got lost, he will not let me out of his sight."), [
         hunt(("Smečka u Síně", "The Pack at the Hall"),
-            ("K Síni táhne smečka z lesa a Broček na ni štěká z okna tak, že se nedá zapisovat. Vede ji starý šedivý vlk.",
-             "A pack from the forest is closing on the Hall and Brock barks at it from the window so loud nobody can write. An old grey wolf leads it."),
+            ("K Síni táhne smečka z lesa a Broček na ni štěká tak, že se nedá zapisovat. Vede ji starý šedivý vlk.",
+             "A pack from the forest is closing on the Hall and Brock barks at it so loud nobody can write. An old grey wolf leads it."),
             ("Smečka pryč. Broček je na sebe tak pyšný, že mě pustil na záchod samotného.",
              "The pack is gone. Brock is so proud of himself that he let me go to the privy alone."),
             enemy="wolf", count=4, champion=("Šedivák", "Greyback"), strength=4, goal=("Cesta k Síni", "The road to the Hall")),
@@ -106,7 +108,7 @@ def fill(s):
             enemy="golem", guards=2, goal=("Truhla se zvonci", "The bell chest")),
     ])
 
-    s.chain(17, person("Mistrová Vela", "Artisan Vera", "npc_villager"),
+    s.chain(17, person("Truhlářka Zdislava", "Zdislava the Joiner", "npc_villager"),
         ("Dobrá kniha se pozná podle toho, co do ní nejde zapsat špatně.", "A good book is known by what cannot be written into it wrongly."), [
         cache(("Nová kniha obyvatel", "The New Book of Residents"),
             ("Truhla s čistou knihou chce, aby v ní každý měl dům, i když ho zatím nikdo neví. Skřeti kolem ní dělají rámus.",
@@ -115,17 +117,19 @@ def fill(s):
              "From today everybody in the book has a house, even if only for the time being. That should have been the rule forty years ago."),
             enemy="goblin", guards=4, found=("V truhle leží kniha s prázdnými linkami.", "In the chest lies a book with blank ruled lines."),
             own=task(("Vytvoř tabulku obyvatele se sloupci jmeno (TEXT NOT NULL) a dum (TEXT NOT NULL, výchozí hodnota 'zatím bez domu'). Pak do ní vlož jména z tabulky prichozi.",
-                      "Create the table obyvatele with the columns jmeno (TEXT NOT NULL) and dum (TEXT NOT NULL, defaulting to 'zatím bez domu'). Then insert the names from the table prichozi."),
+                      "Create the table obyvatele with the columns jmeno (TEXT NOT NULL) and dum (TEXT NOT NULL, defaulting to 'zatím bez domu'). Then insert the "
+                      "names from the table prichozi."),
                 starter="CREATE TABLE obyvatele (\n  jmeno TEXT,\n  dum TEXT\n);\nINSERT INTO obyvatele (jmeno)\nSELECT jmeno FROM prichozi;\n",
-                solution="CREATE TABLE obyvatele (\n  jmeno TEXT NOT NULL,\n  dum TEXT NOT NULL DEFAULT 'zatím bez domu'\n);\nINSERT INTO obyvatele (jmeno)\nSELECT jmeno FROM prichozi;\n",
+                solution="CREATE TABLE obyvatele (\n  jmeno TEXT NOT NULL,\n  dum TEXT NOT NULL DEFAULT 'zatím bez domu'\n);\nINSERT INTO obyvatele (jmeno)\nSELECT "
+                "jmeno FROM prichozi;\n",
                 tests=[show_rows({"prichozi": table("jmeno", ["Vít"], ["Hanka"])},
                                  [["Vít", "zatím bez domu"], ["Hanka", "zatím bez domu"]], check=BEZ_DOMU),
                        show_rows({"prichozi": table("jmeno", ["Prokop"])}, [["Prokop", "zatím bez domu"]], check=BEZ_DOMU),
-                       hide_rows({"prichozi": table("jmeno", ["Ota"], ["Judita"], ["Šimon"])},
-                                 [["Ota", "zatím bez domu"], ["Judita", "zatím bez domu"], ["Šimon", "zatím bez domu"]], "víc příchozích", check=BEZ_DOMU)]),
+                       hide_rows({"prichozi": table("jmeno", ["Augustin"], ["Judita"], ["Šimon"])},
+                                 [["Augustin", "zatím bez domu"], ["Judita", "zatím bez domu"], ["Šimon", "zatím bez domu"]], "víc příchozích", check=BEZ_DOMU)]),
             goal=("Truhla s čistou knihou", "The chest with the clean book")),
-        repair(("Kláda v sále", "The Log in the Hall"),
-            ("Trám z nového patra spadl doprostřed sálu a radní se k sobě nedostanou. Učeň zkouší kouzlo, ale kláda se jen kutálí k předsedkyni.",
-             "A beam from the new floor has fallen in the middle of the hall and the councillors cannot reach each other. My apprentice tries a spell, but the log only rolls at the chair."),
-            by=person("Velin učeň Ruda", "Vera's apprentice Rudy", "npc_villager"), obstacle="log", prompt=("Opravit Rudovo kouzlo", "Fix Rudy's spell")),
+        repair(("Trám před síní", "The Beam before the Hall"),
+            ("Trám z nového patra spadl před síň a radní se nedostanou dovnitř. Učeň zkouší kouzlo, ale kláda se jen kutálí za předsedkyní.",
+             "A beam from the new floor has fallen before the hall and the councillors cannot get in. My apprentice tries a spell, but the log only rolls after the chair."),
+            by=person("Zdislavin učeň Ruda", "Zdislava's apprentice Rudy", "npc_villager"), obstacle="log", prompt=("Opravit Rudovo kouzlo", "Fix Rudy's spell")),
     ])
