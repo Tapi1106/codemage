@@ -11,18 +11,18 @@ def fill(j):
         ("Soud nařídil, aby sestry postavily zkušební stanici spolu. Dílna Nástrojů je jediné místo, kde se rozbité věci neopravují hádáním, ale nástroji. Mistryně Ida ukáže, jak se hledá chyba a jak se hlídá, aby se opravené znovu nerozbilo.",
          "The court ordered the sisters to build a trial station together. The Tool Workshop is the one place where broken things are fixed not by guessing but with tools. Master Ida shows how to find a fault and keep a fix from breaking again."))
 
-    j.chain(15, JOHANA, ("Sestra jí tu ručně navíjí lano. To dělala jako malá.", "My sister is winding rope by hand. She did that as a child."), [
+    j.chain(15, JOHANA, ("Sestra tu ručně navíjí lano. To dělávala jako malá.", "My sister is winding rope by hand. She did that as a child."), [
         gather(("Díly kávovaru", "Parts of the Brewer"),
             ("Po soudu jsme dostali jeden společný kávovar a ten se cestou rozpadl. Posbírej díly, než si je sestry rozdělí na moje a tvoje.",
              "After the court we got one shared brewer and it fell apart on the road. Gather the parts before the sisters split them into mine and yours."),
-            ("Sedm dílů, jeden navíc. Rozálie říká, že ten navíc byl od maminky a patří vždycky doprostřed.",
-             "Seven parts and one spare. Rosalie says the spare was mother's and always goes in the middle."),
-            object="barrel", prompt=("Zvednout díl", "Pick up a part"), count=5, goal=("Rozházené díly", "Scattered parts")),
-        riddle(("Kávovar, který kontroluje sám sebe", "The Brewer that Checks Itself"),
+            ("Všechno je tady a jeden díl přebývá. Rozálie říká, že ten byl od maminky a patří vždycky doprostřed.",
+             "It is all here, with one part to spare. Rosalie says that one was mother's and always goes in the middle."),
+            object="find_gear", prompt=("Zvednout díl", "Pick up a part"), count=5, goal=("Rozházené díly", "Scattered parts")),
+        riddle(("Náhodou správně", "Right by Accident"),
             ("Kontrolorka Věra zkouší kávovar krátkým programem. Výsledek jí vyšel, a přesto mu nevěří. Zeptej se jí, než si sestry začnou vyčítat, kdo to pokazil.",
              "Inspector Vera tests the brewer with a short program. The result came out right, yet she does not trust it. Ask her before the sisters blame each other."),
             by=person("Kontrolorka Věra Lupová", "Vera Glass the Inspector", "npc_teacher"),
-            question=("Cyklus má mez o jedničku menší. Co vyjde?", "The loop bound is one too small. What comes out?"),
+            question=("Cyklus končí o jeden prvek dřív. Co program vypíše?", "The loop stops one element early. What does the program print?"),
             code="""
 void main() {
     int[] davky = {4, 8, 2};
@@ -38,8 +38,8 @@ void main() {
             why=("Přesně. Vynechá se jen dvojka, takže největší zůstane osm.", "Exactly. Only the two is skipped, so the largest stays eight."),
             thanks=("Šlo to kolem chyby náhodou. Příště už to náhoda nezachrání.", "It slid past the bug by luck. Next time luck will not save it.")),
         repair(("Trám od kladky", "The Pulley Beam"),
-            ("Trám od kladky spadl rovnou na cestu k naší zkušební stanici. Sestra na ni volá kouzlo a je na to sama. Pomoz jí, ať to není jen její chyba.",
-             "The pulley beam fell onto the path to our trial station. My sister casts at it all alone. Help her so it is not only her fault."),
+            ("Trám od kladky spadl rovnou na cestu k naší zkušební stanici. Sestra na něj zkouší kouzlo sama a nejde jí to. Pomoz jí, ať v tom není sama.",
+             "The pulley beam fell right onto the path to our trial station. My sister tries a spell on it alone and it will not work. Help her so she is not alone in it."),
             by=ROZALIE, obstacle="log", prompt=("Opravit Rozáliino kouzlo", "Fix Rosalie's spell")),
     ], guild=True)
 
@@ -58,8 +58,8 @@ void main() {
                      tests=[show([[1, 5, 9]], 9), show([[7, 2]], 7), hide([[3]], 3)]),
             goal=("Bedna s maticemi", "The nut box")),
         delivery(("Olej pro kávovar", "Oil for the Brewer"),
-            ("Kávovar bez oleje skřípe jako kostlivec na schodech. Dones olej do dílny Bertě.",
-             "A brewer without oil squeaks like a skeleton on stairs. Take the oil to Bertha."),
+            ("Kávovar bez oleje skřípe jako kostlivec na schodech. Dones olej Bertě, co zkouší stroje.",
+             "A brewer without oil squeaks like a skeleton on stairs. Take the oil to Bertha, who tests the machines."),
             to=person("Zkoušečka strojů Berta", "Bertha the Machine Tester", "npc_ada"), prompt=("Předat olej", "Hand over the oil"),
             found=("Berta: Tak, už neskřípe. Teď skřípe jen Madam, a to z nervů.", "Bertha: There, no more squeaking. Only Madame squeaks now, from nerves.")),
     ])
@@ -67,15 +67,15 @@ void main() {
     j.chain(15, person("Nástrojářka Dobromila Pilníková", "Dora File the Toolmaker", "npc_ada"),
         ("Každý pilník má jméno. Ten hrubý se jmenuje Ludvík.", "Every file has a name. The coarse one is Louis."), [
         repair(("Vůz s nářadím", "The Tool Cart"),
-            ("Vůz s nářadím uvízl před dílnou a učeň na něj volá kouzlo, které dělá jenom hluk.",
-             "A tool cart is stuck before the workshop and the apprentice's spell only makes noise."),
+            ("Vůz s nářadím uvízl cestou do dílny a učeň na něj volá kouzlo, které dělá jenom hluk.",
+             "A tool cart is stuck on the way to the workshop and the apprentice's spell only makes noise."),
             by=person("Učeň Hynek", "Henry the Apprentice", "npc_villager"), obstacle="cart", prompt=("Opravit Hynkovo kouzlo", "Fix Henry's spell")),
         scout(("Podpis na rámu", "A Signature on the Frame"),
-            ("Kávovar od Levné ruky má na rámu vyryté cosi, co nikdo nečetl. Podívej se tam, ať vím, kdo ho stavěl.",
-             "The Cheap Hand brewer has something carved on its frame that no one has read. Look so I know who built it."),
-            ("Dvě iniciály a vlnka. To postavily dvě holky, když ještě kreslily do všeho. Rozálie to smazat nestihla.",
+            ("Na rámu starého kávovaru od Levné ruky je něco vyryté a nikdo to nečetl. Podívej se tam, ať vím, kdo ho stavěl.",
+             "Something is carved on the frame of the old Cheap Hand brewer and nobody has read it. Take a look so I know who built it."),
+            ("Dvě písmena a vlnka. To vyryly dvě holky, co kreslily do všeho. Rozálie to smazat nestihla.",
              "Two initials and a wave. Two girls built it when they drew on everything. Rosalie never got round to erasing it."),
-            object="rock_big", prompt=("Prohlédnout rám", "Inspect the frame"),
+            object="event_forge_blocks", prompt=("Prohlédnout rám", "Inspect the frame"),
             found=("Do rámu je vyrytá vlnka a písmena J a R.", "A wave and the letters J and R are carved into the frame."),
             goal=("Rám kávovaru", "The brewer frame")),
     ])
@@ -83,14 +83,14 @@ void main() {
     j.chain(15, person("Kontrolor Ctibor Pečlivý", "Steadfast Ctibor the Controller", "npc_guard"),
         ("Dvakrát zkontroluju, potřetí se zeptám, jestli to někdo už zkontroloval.", "I check twice, then ask if someone has checked already."), [
         hunt(("Havěť v dílně", "Vermin in the Workshop"),
-            ("Do skladu nářadí vlezli slizové a polykají šroubky. Kávovar bez nich nepojede. Vyžeň je.",
-             "Slimes crept into the tool store and swallow screws. The brewer will not run without them. Drive them out."),
+            ("Slizové mi rozvlekli nářadí a polykají šroubky. Kávovar bez nich nepojede. Vyžeň je.",
+             "Slimes have dragged my tools about and are swallowing screws. The brewer will not run without them. Drive them out."),
             ("Šroubky se dají sebrat z jejich zbytků. Nebudu vysvětlovat jak.",
              "The screws can be picked from the remains. I shall not explain how."),
-            enemy="slime", count=5, champion=("Šroubohlt", "Screw Gulper"), strength=3.1, goal=("Sklad nářadí", "The tool store")),
+            enemy="slime", count=5, champion=("Šroubohlt", "Screw Gulper"), strength=3.1, goal=("Slizí doupě", "The slime den")),
         cache(("Měrky v šuplíku", "Gauges in the Drawer"),
-            ("Přesné měrky mám v bedně a ta si mě přestala pamatovat. Sedí na ní golem. Zámek otevři kouzlem.",
-             "My gauges are in a box that forgot me. A golem sits on it. Break the lock with a spell."),
+            ("Přesné měrky mám v bedně, jejíž zámek mě přestal poznávat, a sedí na ní golem. Otevři ho kouzlem.",
+             "My gauges are in a box whose lock no longer knows me, and a golem sits on it. Open it with a spell."),
             ("Měrky jsou přesné. Kávovar bude dávat každému stejně. To je nejvíc, co od stroje čekám.",
              "The gauges are true. The brewer will give everyone the same. That is all I ask of a machine."),
             enemy="golem", guards=1, goal=("Bedna s měrkami", "The gauge box")),
@@ -106,11 +106,11 @@ void main() {
             object="lantern_post", prompt=("Rozsvítit lucernu stanice", "Light the station lantern"),
             waves=[("bandit", 3), ("goblin", 3), ("bandit", 3)], goal=("Zkušební stanice", "The trial station")),
         gather(("Lžičky na trávě", "Spoons in the Grass"),
-            ("Vysypal jsem všechny lžičky, když jsem uviděl ty sestry vedle sebe. Posbírej je, než si z nich někdo udělá kladivo.",
-             "I spilled all the spoons on seeing the sisters side by side. Gather them before someone makes a hammer of them."),
+            ("Uviděl jsem ty dvě sestry stát vedle sebe a vysypaly se mi všechny lžičky. Posbírej je, než si z nich někdo udělá kladívko.",
+             "I saw those two sisters standing side by side and dropped every spoon. Gather them before someone makes a little hammer of them."),
             ("Jsou všechny čisté, jen jedna má vyrytou vlnku. Tu dám Rozálii.",
              "All clean, one carved with a wave. That I give to Rosalie."),
-            object="bush", prompt=("Sebrat lžičku", "Pick up a spoon"), count=3, goal=("Rozsypané lžičky", "Spilled spoons")),
+            object="find_tools", prompt=("Sebrat lžičku", "Pick up a spoon"), count=3, goal=("Rozsypané lžičky", "Spilled spoons")),
     ])
 
     j.chain(15, person("Sklenářka Růžena Tabulka", "Rosa Pane the Glazier", "npc_teacher"),
@@ -121,7 +121,7 @@ void main() {
             to=person("Pražič Kilián Zrno", "Kilian Bean the Roaster", "npc_baker"), prompt=("Předat sklenice", "Hand over the glasses"),
             found=("Kilián: Průhledné! V tomhle se piliny neschovají. To je lepší než jakákoli pečeť.", "Kilian: Clear! No sawdust hides in these. Better than any seal.")),
         repair(("Praskající sklo", "Cracking Glass"),
-            ("Kmen se svalil k mé peci a sklo mi praská horkem. Můj syn na něj kouzlí, ale kmen se jen zavrtí.",
-             "A log fell by my kiln and glass cracks in the heat. My son casts at it and it merely wriggles."),
+            ("Kmen se svalil na cestu k mé peci, nedostanu se k ní a sklo mi v žáru praská. Můj syn na kmen kouzlí, ale ten se jen zavrtí.",
+             "A log has fallen across the way to my kiln, I cannot reach it and the glass is cracking in the heat. My son casts at the log but it merely wriggles."),
             by=person("Sklenářčin syn Radek", "Ray the Glazier's Son", "npc_villager"), obstacle="log", prompt=("Opravit Radkovo kouzlo", "Fix Ray's spell")),
     ])
