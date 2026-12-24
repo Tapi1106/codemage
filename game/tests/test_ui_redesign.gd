@@ -136,3 +136,40 @@ func test_skill_tree_keeps_reaction_table_in_tooltip() -> void:
 	assert_string_contains(ui._detail.tooltip_text, "=")
 	assert_lt(ui._detail.get_parsed_text().split("\n").size(), 5)
 	ui.close()
+
+
+func test_whole_code_line_is_visible_and_help_gives_way() -> void:
+	var before := Settings.grimoire_font_size
+	Settings.grimoire_font_size = 33
+	for wide: Array in [[Vector2i(1280, 720), false], [Vector2i(1280, 853), false], [Vector2i(1920, 1080), true]]:
+		var editor: SpellEditor = _editor_in(wide[0])[1]
+		await wait_process_frames(2)
+		editor.open(0)
+		await wait_process_frames(2)
+		assert_eq(editor._api_column.visible, wide[1], "%s: nápověda vedle kódu" % wide[0])
+		assert_eq(editor._api_button.visible, not wide[1], "%s: tlačítko nápovědy" % wide[0])
+		var edit := editor.code_panel.editor
+		var line := "    me.shoot(Element::Fire, me.facing(), sila);"
+		var width := edit.get_theme_font("font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 33).x
+		assert_gt(edit.size.x - edit.get_total_gutter_width(), width, "%s: řádek se vejde celý" % wide[0])
+		if not wide[1]:
+			editor._api_button.pressed.emit()
+			assert_true(editor._api_column.visible, "nápověda jde otevřít")
+			editor.insert_snippet("me.heal(10)")
+			assert_true(editor._main_column.visible, "po vložení je zase vidět kód")
+			assert_string_contains(editor.code_panel.get_code(), "me.heal(10)")
+		editor.close()
+	Settings.grimoire_font_size = before
+
+
+func test_spell_summary_speaks_the_chosen_language() -> void:
+	var before := Loc.language
+	var spell := SpellData.new()
+	spell.code = "void cast(Mage& me, World& world) { me.shoot(Element::Fire, me.facing(), 5); }"
+	spell.compile(GameState.feature_flags(), GameState.language)
+	Loc.set_language("en")
+	assert_string_contains(spell.summary(5), "Type: Reflex  ·  Power ×1.0  ·  Cooldown 0.5 s")
+	assert_string_contains(SpellRules.explain("reflex", {}), "loop")
+	Loc.set_language("cs")
+	assert_string_contains(spell.summary(5), "Typ: Reflex  ·  Síla ×1,0  ·  Cooldown 0,5 s")
+	Loc.set_language(before)

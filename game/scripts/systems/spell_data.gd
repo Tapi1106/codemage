@@ -63,13 +63,21 @@ func analyze(caster: Node3D = null) -> Dictionary:
 ## Řádek pro editor: „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“.
 func summary(limit: int) -> String:
 	if not analysis.get("ok", false):
-		return "Suchý běh: " + str(analysis.get("error", ""))
+		return ("Suchý běh: " if Loc.language == "cs" else "Dry run: ") + str(analysis.get("error", ""))
 	var t: String = analysis.type
+	var czech: bool = Loc.language == "cs"
 	var detail := ""
 	match t:
-		"ritual": detail = " (cyklus, %d iterací)" % int(analysis.stats.loop_iterations)
-		"grand_ritual": detail = " (vnořené cykly)"
-		"ancient": detail = " (rekurze, hloubka %d)" % int(analysis.stats.recursion_depth)
-	var mult := str(snappedf(analysis.mult, 0.01)).replace(".", ",")   # násobek typu; magie je v tooltipu
-	return "Typ: %s%s  ·  Síla ×%s  ·  Cooldown %s s  ·  Mana %s  ·  Řádky %d/%d" % [SpellRules.type_name(t), detail, mult,
-		str(snappedf(analysis.cooldown, 0.1)).replace(".", ","), "—" if analysis.get("power_was_limited", false) else str(int(analysis.mana)), statements, limit]
+		"ritual": detail = (" (cyklus, %d iterací)" if czech else " (loop, %d iterations)") % int(analysis.stats.loop_iterations)
+		"grand_ritual": detail = " (vnořené cykly)" if czech else " (nested loops)"
+		"ancient": detail = (" (rekurze, hloubka %d)" if czech else " (recursion, depth %d)") % int(analysis.stats.recursion_depth)
+	var mult := _number(analysis.mult, 0.01)   # násobek typu; magie je v tooltipu
+	return ("Typ: %s%s  ·  Síla ×%s  ·  Cooldown %s s  ·  Mana %s  ·  Řádky %d/%d" if czech
+			else "Type: %s%s  ·  Power ×%s  ·  Cooldown %s s  ·  Mana %s  ·  Lines %d/%d") % [SpellRules.type_name(t), detail, mult,
+		_number(analysis.cooldown, 0.1), "—" if analysis.get("power_was_limited", false) else str(int(analysis.mana)), statements, limit]
+
+
+## Číslo pro hráče: česky s desetinnou čárkou, anglicky s tečkou.
+static func _number(value: float, step: float) -> String:
+	var text := str(snappedf(value, step))
+	return text.replace(".", ",") if Loc.language == "cs" else text

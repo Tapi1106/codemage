@@ -46,6 +46,9 @@ static func validate(type: String, stats: Dictionary) -> String:
 	var max_actions := int(Balance.spells.types[type].max_actions)
 	var actions := int(stats.get("actions", 0))
 	if actions > max_actions:
+		if Loc.language != "cs":
+			var advice := " Use a loop (Ritual) for more shots." if type == "reflex" else ""
+			return "%s allows at most %d actions, this spell has %d.%s" % [type_name(type), max_actions, actions, advice]
 		if type == "reflex":
 			return "%s smí mít nejvýš %d akce, kouzlo jich má %d. Na víc střel použij cyklus (Rituál)." % [type_name(type), max_actions, actions]
 		return "%s smí mít nejvýš %d akcí, kouzlo jich má %d." % [type_name(type), max_actions, actions]
@@ -90,13 +93,18 @@ static func slot_allows(slot_type: String, spell_type: String) -> bool:
 
 ## Vysvětlení pro tooltip editoru: proč je kouzlo daného typu a co by ho změnilo.
 static func explain(type: String, stats: Dictionary) -> String:
+	var czech: bool = Loc.language == "cs"
 	match type:
 		"reflex":
-			return "Reflex: kouzlo nemá cyklus, který by proběhl s akcí aspoň 2×. Rychlé (cooldown 0,5 s), ale max. 3 akce. Cyklus s akcemi z něj udělá Rituál."
+			return "Reflex: kouzlo nemá cyklus, který by proběhl s akcí aspoň 2×. Rychlé (cooldown 0,5 s), ale max. 3 akce. Cyklus s akcemi z něj udělá Rituál." if czech \
+				else "Reflex: no loop ran an action at least twice. Fast (0.5 s cooldown), but at most 3 actions. A loop with actions turns it into a Ritual."
 		"ritual":
-			return "Rituál: cyklus proběhl s akcí %d×. Síla ×1,6, ale delší cooldown a sesílání 0,4 s (stojíš)." % int(stats.get("loop_iterations", 0))
+			return ("Rituál: cyklus proběhl s akcí %d×. Síla ×1,6, ale delší cooldown a sesílání 0,4 s (stojíš)." if czech \
+				else "Ritual: the loop ran an action %d times. Power ×1.6, but a longer cooldown and a 0.4 s cast (you stand still).") % int(stats.get("loop_iterations", 0))
 		"grand_ritual":
-			return "Velký rituál: vnořené cykly, oba aspoň 2 produktivní iterace. Síla ×1,9, cooldown 5 s."
+			return "Velký rituál: vnořené cykly, oba aspoň 2 produktivní iterace. Síla ×1,9, cooldown 5 s." if czech \
+				else "Grand Ritual: nested loops, both with at least 2 productive iterations. Power ×1.9, 5 s cooldown."
 		"ancient":
-			return "Prastaré kouzlo: rekurze hloubky %d s akcemi uvnitř. Síla ×2,5, max. 2× za souboj." % int(stats.get("recursion_depth", 0))
+			return ("Prastaré kouzlo: rekurze hloubky %d s akcemi uvnitř. Síla ×2,5, max. 2× za souboj." if czech \
+				else "Ancient spell: recursion %d deep with actions inside. Power ×2.5, at most twice per fight.") % int(stats.get("recursion_depth", 0))
 	return ""

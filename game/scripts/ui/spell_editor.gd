@@ -179,7 +179,6 @@ func _ready() -> void:
 	_panel.minimum_size_changed.connect(_fit_window, CONNECT_DEFERRED)
 	Settings.appearance_changed.connect(_apply_code_size)
 	_apply_code_size()
-	_fit_window()
 
 
 func _note_label(color: Color) -> Label:
@@ -299,10 +298,22 @@ func _filter_reference(query: String) -> void:
 ## Vloží text do kódu na místo kurzoru (klik v nápovědě).
 func insert_snippet(text: String) -> void:
 	code_panel.insert_snippet(text)
+	if _show_compact_api:   # nápověda překrývala kód – po vložení ať je vidět, co přibylo
+		_show_compact_api = false
+		_fit_window()
+		code_panel.editor.grab_focus()
 
 
 func _apply_code_size() -> void:
 	code_panel.editor.add_theme_font_size_override("font_size", Settings.grimoire_font_size)
+	_fit_window()
+
+
+## Místo pro nejdelší řádek z úvodních kouzel i s číslem řádku, posuvníkem a okraji okna.
+func _code_line_width() -> float:
+	var font := code_panel.editor.get_theme_font("font")
+	var line := "    me.shoot(Element::Fire, me.facing(), sila);"
+	return font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, Settings.grimoire_font_size).x + 150.0
 
 
 func _fit_window() -> void:
@@ -314,13 +325,16 @@ func _fit_window() -> void:
 		scale_factor = maxf(1.0, floorf(minf(viewport_size.x / 1920.0, viewport_size.y / 1080.0)))
 	var outer_margin := Vector2(12.0, 12.0) * scale_factor
 	var panel_size := (viewport_size - 2.0 * outer_margin).max(Vector2.ONE) / scale_factor
-	var compact := viewport_size.x < 1050.0 or panel_size.x < 1050.0
+	var slots_width := clampf(panel_size.x * 0.18, 240.0, 260.0)
+	var api_width := clampf(panel_size.x * 0.26, 320.0, 440.0)
+	# Nápověda stojí vedle kódu, jen když se do něj pořád vejde celý běžný řádek; jinak je pod tlačítkem
+	var compact := panel_size.x - slots_width - api_width < _code_line_width() or panel_size.x < 1050.0
 	var allow_api := not Tutorial.active
 	_panel.position = outer_margin
 	_panel.scale = Vector2.ONE * scale_factor
-	_api_column.custom_minimum_size.x = 0.0 if compact else clampf(panel_size.x * 0.26, 320.0, 440.0)
+	_api_column.custom_minimum_size.x = 0.0 if compact else api_width
 	_slots_column.visible = _main_column.visible if compact else true
-	_slots_column.custom_minimum_size.x = 220.0 if compact else clampf(panel_size.x * 0.18, 220.0, 260.0)
+	_slots_column.custom_minimum_size.x = slots_width
 	_api_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	_api_button.visible = compact and allow_api
 	_api_back.visible = compact
@@ -518,13 +532,13 @@ func refresh_summary() -> String:
 		_summary.text = "⚠ " + str(a.power_error) + "  ·  " + _summary.text.trim_prefix("✓ ")
 		tip += "\n" + str(a.power_error)
 	if GameState.magic() > 0.0:
-		tip += "\nMagie %d: všechny efekty navíc ×%s." % [int(GameState.magic()), str(snappedf(Balance.magic_scale(GameState.magic()), 0.01)).replace(".", ",")]
+		tip += ("\nMagie %d: všechny efekty navíc ×%s." if Loc.language == "cs" else "\nMagic %d: all effects also ×%s.") % [int(GameState.magic()), str(snappedf(Balance.magic_scale(GameState.magic()), 0.01)).replace(".", ",")]
 	if str(a.get("invalid", "")) != "":
-		_summary.text += "  ·  ⚠ neplatné"
+		_summary.text += "  ·  ⚠ neplatné" if Loc.language == "cs" else "  ·  ⚠ not allowed"
 		tip += "\n" + str(a.invalid)
 	var slot_type: String = SpellRules.slot_types(GameState.wand_tier)[_slot] if _slot < GameState.wand_slot_count() else "reflex"
 	if a.get("ok", false) and not SpellRules.slot_allows(slot_type, a.type):
-		_summary.text += "  ·  ⚠ slot je jen pro %s" % SpellRules.type_name(slot_type)
+		_summary.text += ("  ·  ⚠ slot je jen pro %s" if Loc.language == "cs" else "  ·  ⚠ this slot only takes %s") % SpellRules.type_name(slot_type)
 	_summary.tooltip_text = tip
 	return _summary.text
 
