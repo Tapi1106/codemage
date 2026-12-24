@@ -161,10 +161,10 @@ func _adapt_progression(language: CodeLanguage) -> void:
 			var topic: String = curriculum.aliases.get(id, id)
 			if curriculum.lessons.has(topic) and not topic in topics:
 				topics.append(topic)
-		q.concepts = topics
+		q.concepts = q.get("topics", topics)
 		if _adapted(q):
 			if q.hints.is_empty():
-				q.hints = [curriculum.lessons[primary].tip]
+				q.hints = [curriculum.lessons[q.concepts[0]].tip]
 			if q.has("starter_code") and q.type not in ["predict_output", "demo"]:
 				if q.hints.size() < 2:
 					q.hints.append({"cs": "Zkontroluj výsledek pro každý z viditelných testů.",
