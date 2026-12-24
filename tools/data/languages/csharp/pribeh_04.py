@@ -12,8 +12,8 @@ def fill(c):
          "The fourth banner is guarded by the library and the discipline is called the relay: each leg is run by someone else and the result is passed on. Librarian Lexa sees that nobody claims "
          "another's leg. Help the city's guilds, then challenge the Archivist, who keeps the tourney records locked in catalogues."))
     c.main("r4_boss", ("Zápas v katalozích", "A Bout among the Catalogues"),
-        ("Archivář počítá sílu přes pomocné metody. Při sesílání stiskni F. Katalogu zadej méně polic, u Oslab přidej ref k parametru i k volání, aby se změnila původní proměnná, a u Uder zkus desetinný argument, který vybere druhou verzi metody.",
-         "The Archivist works out his spells' strength with helper methods. Press F while he casts. Give the catalogue fewer shelves. Add ref to both the Oslab parameter and its call to change the original variable. Try a decimal argument to pick the other Uder overload."))
+        ("Archivář počítá sílu přes pomocné metody. Při sesílání stiskni F. Katalogu zadej nula polic, u Oslab přidej ref k parametru i k volání, aby se změnila původní proměnná, a u Uder zkus desetinný argument, který vybere druhou verzi metody.",
+         "The Archivist works out his spells' strength with helper methods. Press F while he casts. Give the catalogue zero shelves. Add ref to both the Oslab parameter and its call to change the original variable. Try a decimal argument to pick the other Uder overload."))
 
     c.chain(4, KORDULA, ("Paragraf třináct: štafetu nesmí běžet kolega za kolegu. Bohužel to tu nikdo nečte.", "Paragraph thirteen: no colleague may run another's leg. Sadly nobody here reads it."), [
         repair(("Vůz s pohárem uvízl", "The Trophy Cart Stuck"),

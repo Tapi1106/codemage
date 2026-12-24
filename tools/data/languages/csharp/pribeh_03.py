@@ -12,8 +12,8 @@ def fill(c):
          "The third banner waits in the mountains, where the discipline is called stamina: whoever starts must climb to the top and not forget which step they are on. "
          "Coach Sylvie says that whoever cannot repeat cannot train. Help the mountain folk and challenge the Avalanche Golem at the summit."))
     c.main("r3_boss", ("Kámen za kamenem", "Stone after Stone"),
-        ("Lavinový golem zesiluje rány každým průchodem smyčkou. Při sesílání stiskni F. U laviny a otřesů zkrať smyčku, která přičítá sílu. U valounů zvětši krok, o který v každém kole klesne výška.",
-         "The Avalanche Golem adds strength to its strikes on every loop iteration. Press F while it casts. Shorten the loop that adds strength to the avalanche or tremors. For the boulders, increase the amount subtracted from the height each time."))
+        ("Lavinový golem zesiluje rány každým průchodem smyčkou. Při sesílání stiskni F. U laviny a otřesů nastav mez tak, aby smyčka přičítající sílu vůbec nezačala. U valounů zvětši krok, o který v každém kole klesne výška.",
+         "The Avalanche Golem adds strength to its strikes on every loop iteration. Press F while it casts. Stop the loop that powers the avalanche or tremors from running even once. For the boulders, increase the amount subtracted from the height each time."))
 
     c.chain(3, SILVIE, ("Koleno mi předpovídá počasí a tvoje chyby. Obojí vychází.", "My knee forecasts the weather and your mistakes. Both come true."), [
         trial(("Tři pulzy do kopce", "Three Pulses Uphill"),

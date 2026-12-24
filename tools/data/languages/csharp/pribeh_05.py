@@ -12,8 +12,8 @@ def fill(c):
          "No banner bout is held in the swamp, because competitors' gear spoils before the bouts: straps snap, helmets have holes and shields turn out to be planks. "
          "Witch Runa gives the tourney half a day. Help the swamp folk, then face the Hydra in the pool."))
     c.main("r5_boss", ("Hydra, hlava za hlavou", "Hydra, Head by Head"),
-        ("Hydra sčítá kousnutí z pole, sílu jedu odvozuje z délky textu a další ránu ze dvou položek seznamu. Při sesílání stiskni F. Zmenši hodnoty v poli, vyprázdni text jedu nebo sniž sílu obou útoků v seznamu.",
-         "The Hydra adds up bites from an array, takes its venom strength from a string's length and combines two list entries for another strike. Press F while it casts. Reduce the array entries, empty the venom string or lower the strength of both strikes in the list."))
+        ("Hydra sčítá kousnutí z pole, sílu jedu odvozuje z délky textu a další ránu ze dvou položek seznamu. Při sesílání stiskni F. Vynuluj položky v poli, vyprázdni text jedu nebo nastav obě hodnoty v seznamu na nulu.",
+         "The Hydra adds up bites from an array, takes its venom strength from a string's length and combines two list entries for another strike. Press F while it casts. Set the array entries to zero, empty the venom string or set both strikes in the list to zero."))
 
     c.chain(5, VAVRINEC, ("Blatem jdu jen po špičkách, jinak by mi zašlo brnění.", "I tiptoe through the mire or my armour would dim."), [
         scout(("Přeřezané řemeny", "Cut Straps"),

@@ -12,8 +12,8 @@ def fill(c):
          "Before the final the seven banners are carried to the old temple at the Core, where one swears the bouts will be fair. The Keeper of the Core lets in only those who know what to do "
          "when something goes wrong. Walk the temple, help its people and face what dwells deep behind the altar."))
     c.main("r9_boss", ("Soupeř bez pravidel", "The Opponent without Rules"),
-        ("Tvor v Jádru zdvojnásobuje nastavenou sílu a u dvou ran zachytává výjimky. Při sesílání stiskni F. Zmenši nastavenou sílu, u Přetečení použij index mimo pole nebo metodě Utok předej číslo nad deset, aby se spustila větev catch.",
-         "The creature in the Core doubles its assigned strength and catches exceptions in two other strikes. Press F while it casts. Lower the assigned strength, use an out-of-range index for Overflow or pass a number greater than ten to Utok to make the catch block run."))
+        ("Tvor v Jádru zdvojnásobuje nastavenou sílu a u dvou ran zachytává výjimky. Při sesílání stiskni F. Nastav sílu na nulu, u Přetečení použij index mimo pole nebo metodě Utok předej číslo nad deset, aby se spustila větev catch.",
+         "The creature in the Core doubles its assigned strength and catches exceptions in two other strikes. Press F while it casts. Set the assigned strength to zero, use an out-of-range index for Overflow or pass a number greater than ten to Utok to make the catch block run."))
 
     c.chain(9, NIKDO, ("Jmenuju se Nikdo. Zeptej se za deset dní a možná se ani to nedozvíš.", "My name is Nobody. Ask again in ten days and you may not even learn that."), [
         defend(("Přepadení u praporů", "Ambush at the Banners"),

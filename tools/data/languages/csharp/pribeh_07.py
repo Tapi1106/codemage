@@ -12,8 +12,8 @@ def fill(c):
          "At the Citadel they joust in the courtyard, where each knight builds his own line and claims it is the oldest. Castellan Ilsa keeps the honour of the bout "
          "and Sir Lawrence has not smiled much since the abyss. Help the castle folk, then enter the throne hall to meet the Knight of Inheritance."))
     c.main("r7_boss", ("Zděděný úder", "The Inherited Blow"),
-        ("Rytíř dědičnosti si bere sílu z tříd a přepsaných metod. Při sesílání stiskni F. U Dědictví sniž násobek v metodě potomka, u Pancéře uber pláty a u Úderu změň nové Kopi na základní Utok, který vrací nulovou sílu.",
-         "The Knight of Inheritance draws strength from classes and overridden methods. Press F while he casts. Lower the multiplier in the derived method, give the armour fewer plates or replace the new Kopi in the strike with a base Utok, which has zero strength."))
+        ("Rytíř dědičnosti si bere sílu z tříd a přepsaných metod. Při sesílání stiskni F. U Dědictví nastav násobek v metodě potomka na nulu, u Pancéře zadej nula plátů a u Úderu změň nové Kopi na základní Utok, který vrací nulovou sílu.",
+         "The Knight of Inheritance draws strength from classes and overridden methods. Press F while he casts. Set the multiplier in the derived method to zero, give the armour zero plates or replace the new Kopi in the strike with a base Utok, which has zero strength."))
 
     c.chain(7, VAVRINEC, ("Dneska leštím jen levou polovinu brnění. Na pravou nemám náladu.", "Today I polish only the left half of my armour. I have no heart for the right."), [
         delivery(("Dopis s pečetí", "A Sealed Letter"),

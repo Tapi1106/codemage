@@ -12,8 +12,8 @@ def fill(c):
          "The seventh and last tourney banner flies over the Tower, where the referee accepts any weapon and any discipline. Archmage Tobias lets in only those who can "
          "prepare a bout for any opponent. Help the scholars of the Tower and challenge the Generic Mage at the top."))
     c.main("r8_boss", ("Soupeř pro každého", "An Opponent for Anyone"),
-        ("Generický mág si pomáhá lambdou, filtrem a generickou metodou. Při sesílání stiskni F. Zmenši násobek, který lambda čte při zavolání, nech podmínku ve Where vyřadit silné runy nebo metodě Predano předej menší číslo.",
-         "The Generic Mage uses a lambda, a filter and a generic method. Press F while he casts. Lower the multiplier the lambda reads when called, make the Where condition reject the strong runes or pass a smaller number to Predano."))
+        ("Generický mág si pomáhá lambdou, filtrem a generickou metodou. Při sesílání stiskni F. Vynuluj násobek, který lambda čte při zavolání, nastav filtr Where tak, aby nevybral žádnou runu, nebo metodě Predano předej 0.0.",
+         "The Generic Mage uses a lambda, a filter and a generic method. Press F while he casts. Set the multiplier read by the lambda to zero, make Where filter out every rune or pass 0.0 to Predano."))
 
     c.chain(8, SILVIE, ("Ta věž má pět set schodů a já s holí. Nahoru jdu jen jednou a pomalu.", "This tower has five hundred steps and I have a stick. I climb it once, slowly."), [
         cache(("Pořadí soupeřů", "The Order of Opponents"),

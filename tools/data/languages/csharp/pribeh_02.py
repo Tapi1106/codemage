@@ -14,7 +14,7 @@ def fill(c):
          "and Sir Lawrence Gleam claims he knows the forest like his own armour. Help the forest folk, then face the Two-Headed Wolf on the north-eastern clearing."))
     c.main("r2_boss", ("Dvě hlavy, dva rozhodčí", "Two Heads, Two Referees"),
         ("Dvouhlavý vlk kouzlí pomocí podmínek. Při sesílání stiskni F. U kousnutí můžeš změnit ",
-         "| na &&, aby k zásahu musely platit obě podmínky. U skoku zkus odstranit zápor a u vytí uber sílu ve větvi pro měsíc 2.|The Two-Headed Wolf casts spells controlled by conditions. Press F while it casts. On the bite, change || to && so both conditions must hold. Try removing the negation on the leap, and reduce the strength in the howl's branch for moon value 2."))
+         "| na &&, aby k zásahu musely platit obě podmínky. U skoku zkus odstranit zápor a u vytí nastav nulovou sílu ve větvi pro měsíc 2.|The Two-Headed Wolf casts spells controlled by conditions. Press F while it casts. On the bite, change || to && so both conditions must hold. Try removing the negation on the leap, and set the howl's strength to zero for moon value 2."))
 
     c.chain(2, KORDULA, ("Paragraf dvanáct: kdo se ptá, kde je prapor, ten se ptá správně.", "Paragraph twelve: whoever asks where the banner is, asks correctly."), [
         scout(("Výsledky bez razítka", "Results without a Seal"),
