@@ -25,11 +25,13 @@ def fill(c):
                    "At the bottom is a socket shaped like a breastplate, and beneath it the words: THE KEEPER LENDS ONLY WHAT IT HAS, AND KNOWS WHO OWES."),
             goal=("Lůžko strážce", "The keeper's socket")),
         gather(("Čtyři vzkazy", "Four Messages"),
-            ("Požádala jsem o radu a ani mi neztuhly ruce. Ludmila, Olovnice, Toník a Vilma mi nechali vzkazy v lucernách kolem poklopu. DOTAZ: posbíráš je se mnou?",
-             "I asked for advice and my hands did not even seize. Ludmila, Plumbline, Tony and Wilma left me messages in lanterns round the hatch. QUERY: will you gather them with me?"),
+            ("Požádala jsem o radu a ani mi neztuhly ruce. Ludmila, Olovnice, Toník a Vilma mi nechali dopisy kolem "
+             "poklopu. DOTAZ: posbíráš je se mnou?",
+             "I asked for advice and my hands didn't even stiffen. Ludmila, Plumbline, Tony and Vilma left letters "
+             "round the hatch. QUESTION: will you gather them with me?"),
             ("ZÁVĚR: do lůžka patří moje destička a pravidlo, ne celá já. DOTAZ: proč mám z toho takovou radost?",
              "CONCLUSION: the socket needs my plate and a rule, not the whole of me. QUERY: why does that make me so glad?"),
-            object="event_lantern", prompt=("Přečíst vzkaz", "Read the message"), notes=[
+            object="find_letter", prompt=("Přečíst vzkaz", "Read the message"), notes=[
                 ("Ludmila: Kladivo se nestane kovadlinou tím, že na ní leží. Nemusíš v tom lůžku zůstat.",
                  "Ludmila: A hammer does not become an anvil by lying on one. You need not stay in that socket."),
                 ("Olovnice: Změřil jsem to dvakrát. Na dně je zářez přesně na tvou destičku.",
@@ -38,7 +40,7 @@ def fill(c):
                  "Tony: If you stay down there, who will call me private? Come back."),
                 ("Vilma: Vojtův kámen jsem vrátila jako poslední. Slyšela jsem ho a stačilo to. Teď se vrať ty.",
                  "Wilma: I gave Voyta's stone back last of all. I heard him and it was enough. Now you come back.")],
-            goal=("Lucerny se vzkazy", "The message lanterns")),
+            goal=("Dopisy u poklopu", "Letters by the hatch")),
         cache(("Pravidlo strážce", "The Keeper's Rule"),
             ("Než destičku vložím, musí Srdcostroj dostat správné pravidlo půjčování. To staré je zamčené ve skříňce a hlídají ji golemové. DOTAZ: vyženeš je a pomůžeš mi ho opravit?",
              "Before I set the plate in, the Heart-engine must be given the right rule of lending. The old one is locked in a box that golems guard. QUERY: will you drive them off and help me mend it?"),
@@ -82,7 +84,10 @@ int main(void) {
 }
 """,
             answers=["3 9", "4 8", "3 8", "9 3"],
-            hint=("Funkce dostane adresu ukazatele. Rozmysli si, kam ukazatel míří, když se k němu přičítá.", "The function gets the address of the pointer. Work out where the pointer points when one is added."),
+            hint=("Funkce dostane adresu ukazatele. Rozmysli si, kam ukazatel míří ve chvíli, kdy se k hodnotě na té "
+                  "adrese přičítá jednička.",
+                  "The function receives the address of the pointer. Work out where the pointer points when one is "
+                  "added to the value at that address."),
             why=("Funkce přes dvojitý ukazatel přesměruje ukazatel na stroj, takže se zvětší stroj a sklad zůstane.",
                  "Through the double pointer the function redirects the pointer to stroj, so stroj grows and sklad stays put."),
             thanks=("Přesně tak. Uchazeči vrátím dílo s poznámkou, že jeden člověk mu už rozumí.", "Exactly. I shall return the work with a note that one person understands it now.")),
@@ -101,11 +106,15 @@ int main(void) {
              "The cart of records is stuck on the way to the Hall, and without them the Council has nothing to sit over. The messenger boy knows of a spell to shift it, just not how to write it."),
             by=person("Poslíček Vendelín", "Wendel the Messenger Boy", "npc_villager"), obstacle="cart", prompt=("Opravit Vendelínovo kouzlo", "Fix Wendel's spell")),
         delivery(("Zpráva pro soudkyni", "Word for the Judge"),
-            ("Vilma Dlužná vrátila i poslední kámen a já to mám černé na bílém. Soudkyně Lex čeká přede dveřmi Síně. Dones jí to, dřív než to Rada začne projednávat.",
-             "Wilma Owing has returned even the last stone and I have it in black and white. Judge Lex waits outside the Hall. Take it to her before the Council starts debating it."),
+            ("Mám zprávu o několika kamenech, které už jsou na svých místech. Dones ji soudkyni Lex, ať může tyhle "
+             "položky odškrtnout dřív, než se spisem začne zabývat Rada.",
+             "I've a report on several stones that are back in place. Take it to Judge Lex so she can mark them off "
+             "before the Council takes up the case."),
             to=LEX, prompt=("Předat zprávu", "Hand over the report"),
-            found=("Soudkyně Lex: „Splněno. Takový spis se mi zavírá rád.“ A na desky udělá jedinou čárku.",
-                   "Judge Lex: \"Fulfilled. That is a file I close gladly.\" And she draws a single stroke on the cover.")),
+            found=("Soudkyně Lex: „Tyhle kameny jsou tedy doma. Přidám to do spisu, ať máme při jednání z čeho "
+                   "vycházet.“",
+                   "Judge Lex: ‘So these stones are home. I'll add that to the file so we have it to hand for the "
+                   "hearing.’")),
     ])
 
     c.chain(17, ALFONS, ("Do Síně pustím každého, kdo si otře boty. Mágy hlídám dvojnásob.", "I let anyone into the Hall who wipes their boots. Mages I watch twice as hard."), [
@@ -120,8 +129,10 @@ int main(void) {
              "Since the last tremor a boulder has lain below the steps and the elder mages cannot get round it. I tried a spell and the boulder was not even embarrassed. Find the fault."),
             by=ALFONS, obstacle="rock_big", prompt=("Opravit Alfonsovo kouzlo", "Fix Alfons's spell")),
         scout(("Němý zvon", "The Silent Bell"),
-            ("Zvonem se svolává Rada a od rána nevydal ani cink. Po žebříku mě už kolena nepustí. Mrkni, co mu je.",
-             "The bell calls the Council together and it has not given a single clink all morning. My knees will not take the ladder. Go and see what ails it."),
+            ("Zvonem svolávám Radu a od rána nevydal ani cink. Mně už kolena neslouží. Dojdi k němu a mrkni, co mu "
+             "je.",
+             "I use the bell to call the Council and it hasn't made a sound all morning. My knees aren't up to the "
+             "walk. Go and see what's wrong with it."),
             ("Vrabec! Tak Rada počká, dokud nevyvede mladé. Nikdo si nebude stěžovat.",
              "A sparrow! Then the Council waits until the chicks have flown. Nobody will complain."),
             object="event_bell", prompt=("Nahlédnout do zvonu", "Peer into the bell"),

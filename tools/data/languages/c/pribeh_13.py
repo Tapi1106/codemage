@@ -24,8 +24,10 @@ def fill(c):
                    "Tony's helmet lies in the dust beside prints with patched soles. They lead from the shaft upwards and out."),
             goal=("Okraj šachty 13", "The rim of shaft 13")),
         cache(("Kovová schránka v popelu", "A Metal Box in the Ash"),
-            ("V popelu pod kovadlinou je schránka Dlužníků a zámek na ní počítá z vypůjčené paměti. Vrátí se to, jen když po sobě kouzlo uklidí. Zažeň stráže a otevři ji.",
-             "In the ash under the anvil lies the Debtors' box, and its lock counts in borrowed memory. It opens only if the spell cleans up after itself. Drive off the guards and open it."),
+            ("V popelu, který vítr zanesl až k cestě, leží schránka Dlužníků. Zámek si na součet půjčuje paměť a po "
+             "práci ji musí vrátit. Zažeň stráže a otevři ho.",
+             "The Debtors' box lies in ash blown down to the road. Its lock borrows memory to calculate a sum and has "
+             "to give it back when it's done. Drive off the guards and open it."),
             ("Uvnitř list papíru, na každém řádku jméno jednoho kamene. A na konci ruční písmo, které znám od dětství. Vilmino.",
              "Inside is a sheet with one stone named on every line. And at the end a hand I have known since childhood. Wilma's."),
             enemy="golem", guards=2, prompt=("Uklidit po kouzle a otevřít", "Clean up after the spell and open it"),
@@ -38,7 +40,7 @@ def fill(c):
                        {"args": [1], "expect": 1, "visible": False}, {"args": [10], "expect": 55, "visible": False}]),
             found=("Ve schránce je seznam kamenů a u každého datum. Na konci stojí: „Vrátím, až ho uslyším. Vilma.“",
                    "The box holds a list of stones with a date by each. At the end it says: \"I shall give them back once I hear him. Wilma.\""),
-            goal=("Schránka pod kovadlinou", "The box under the anvil")),
+            goal=("Schránka v popelu u cesty", "Box in the ash by the road")),
         delivery(("Vojtova přilba", "Voyta's Helmet"),
             ("Vojta byl Vilmin bratr a šachta si ho vzala. Jeho přilbu jsem celé roky schovávala, protože jsem nevěděla, jak s ní za Vilmou přijít. Dones ji Vilmě. Já zatím nemůžu.",
              "Voyta was Wilma's brother, and a shaft took him. I kept his helmet all these years because I did not know how to give it to her. Take it to Wilma. I cannot yet."),
@@ -50,21 +52,28 @@ def fill(c):
     c.chain(13, person("Tavič Zbyšek", "Zeb the Smelter", "npc_smith"),
         ("Tavím jen to, co si nikdo nenárokuje. Nenárokovaného je málo.", "I melt only what nobody claims. Very little is unclaimed."), [
         repair(("Vůz s rudou", "The Ore Cart"),
-            ("Vůz s rudou se mi zasekl před pecí. Pomocník na něj zakouzlil a z kouzla nezbylo nic, ani ten vůz se nepohnul. Oprav mu ho.",
-             "My ore cart is stuck in front of the furnace. My helper cast at it, nothing was left of the spell and nothing moved of the cart. Mend it for him."),
+            ("Vůz s rudou se mi zasekl cestou k peci. Libor na něj zakouzlil, ale vůz se ani nepohnul. Oprav mu "
+             "kouzlo, ať můžu rudu dovézt.",
+             "The ore cart got stuck on the way to the furnace. Libor cast a spell on it and it didn't move. Fix his "
+             "spell so I can deliver the ore."),
             by=person("Pomocník Libor", "Libor the Helper", "npc_villager"), obstacle="cart", prompt=("Opravit Liborovo kouzlo", "Fix Libor's spell")),
         hunt(("Golem, který zapomněl", "The Golem that Forgot"),
-            ("Golem se odtrhl od výhně a s ním dva mladší. Ten starý neví, komu patří, a tak bere všechno. Zastav je, než odnesou kovadlinu.",
-             "A golem has broken away from the hearth with two younger ones. The old one forgets whom it belongs to, so it takes everything. Stop them before they carry off the anvil."),
-            ("Kovadlina stojí a golem spí v koutě. Až se probudí, řeknu mu, že je náš. Zase.",
-             "The anvil stands and the golem sleeps in the corner. When it wakes I shall tell it that it is ours. Again."),
-            enemy="golem", count=3, champion=("Starý Zapomínač", "Old Forgetter"), strength=3.4, goal=("Golemové u výhně", "Golems by the hearth")),
+            ("Golem z výhně se utrhl a vyrazil na cestu se dvěma mladšími. Ten starý neví, komu patří, a tak bere "
+             "všechno. Zastav je, než se vrátí pro kovadlinu.",
+             "A golem broke loose from the forge and took to the road with two younger ones. The old one can't "
+             "remember who he belongs to, so he takes everything. Stop them before they come back for the anvil."),
+            ("Kovadlinu mám pořád. Až se ten golem vzpamatuje, řeknu mu, že patří k nám. Zase.",
+             "I've still got my anvil. When the golem comes round, I'll tell him he belongs with us. Again."),
+            enemy="golem", count=3, champion=("Starý Zapomínač", "Old Forgetter"), strength=3.4, goal=("Golemové na cestě",
+                                                                                                          "Golems on the road")),
     ])
 
     c.chain(13, VLASTA, ("Každý kámen do prstenu si pamatuju. Jména zákazníků ne.", "I remember every stone I set. Customers' names, not so much."), [
         riddle(("Dva prsteny, jedna paměť", "Two Rings, One Memory"),
-            ("Vystřihla jsem z jednoho vzoru dvě kopie a teď se mi mění obě najednou. Řekni mi, co to udělá.",
-             "I made two copies from one pattern and now they both change at once. Tell me what it does."),
+            ("Chtěla jsem si udělat dva vzory na prsteny. Změním jeden a vypadá to, že se změnily oba. Řekni mi, co "
+             "tenhle program vypíše.",
+             "I wanted two templates for rings. I change one and it looks as though I've changed both. Tell me what "
+             "this program prints."),
             by=VLASTA, question=("Co program vypíše?", "What does the program print?"),
             code="""
 #include <stdio.h>
@@ -77,16 +86,19 @@ int main(void) {
 }
 """,
             answers=["0 5 5", "0 0 5", "5 0 5", "1 5 5"],
-            hint=("calloc nenechává v paměti smetí. A pozor, kolik kusů paměti tu vlastně vzniklo.", "calloc leaves no junk in memory. And mind how many pieces of memory were actually made."),
+            hint=("calloc paměť vynuluje. Najdi, kolikrát se volá, a pak sleduj přiřazení ukazatelů.",
+                  "calloc zeroes the memory. Count the calls and follow the pointer assignment."),
             why=("calloc vynuluje paměť. b ukazuje na stejný kus jako a, takže obě jména vidí stejnou změnu.",
                  "calloc zeroes the memory. b points at the same piece as a, so both names see the same change."),
             thanks=("Jeden kus paměti a dvě jména. Zákazníkům to asi vysvětlím, až si je zapamatuju.", "One piece of memory with two names. I shall explain it to customers once I remember who they are.")),
-        cache(("Šperkovnice v popelu", "The Jewel Case in the Cinders"),
-            ("Vypadla mi šperkovnice do popela pod výhní a teď nad ní sedí lapek. Zažeň ho a otevři ji, ať zjistíme, co v ní zbylo.",
-             "My jewel case fell into the ash bin below the hearth and now a bandit perches over it. Chase him off and open it, so we know what is left."),
-            ("Všechny prsteny! Jen jeden kamínek chybí a na jeho místě je lístek „vrátím“. Ten už mi ani nevadí, ten sliby plní.",
-             "Every ring! Only one little stone is gone, with a slip reading \"I will return it\" in its place. I hardly mind, that one keeps promises."),
-            enemy="bandit", guards=2, goal=("Šperkovnice v popelu", "The jewel case in the cinders")),
+        cache(("Ztracená šperkovnice", "The Mislaid Jewellery Box"),
+            ("Šperkovnice mi cestou vypadla a teď u ní sedí lapka. Zažeň ho a otevři ji, ať zjistím, jestli se něco "
+             "nevysypalo.",
+             "I dropped my jewellery box on the way and now a bandit's sitting by it. Drive him off and open it so I "
+             "can see if anything fell out."),
+            ("Prsteny jsou všechny. Jen jeden kamínek se uvolnil a zůstal v přihrádce. Ten zasadím znovu.",
+             "All the rings are here. One stone came loose and stayed in the tray. I'll set it again."),
+            enemy="bandit", guards=2, goal=("Šperkovnice u polí", "Jewellery box by the fields")),
     ])
 
     c.chain(13, person("Zkoušeč Bohdan", "Bogdan the Assayer", "npc_elder"),
@@ -97,22 +109,25 @@ int main(void) {
             to=VLASTA, prompt=("Předat vzorek", "Hand over the sample"),
             found=("Vlasta: Tohle je paměťový kámen. Bzučí, jako by si něco broukal. Bohdanovi řekni, ať do něj raději nekouše.",
                    "Vera: This is a memory stone. It hums as if it were singing to itself. Tell Bogdan not to bite it.")),
-        defend(("Zkušebna v obležení", "The Assay Room Besieged"),
-            ("Kámen přilákal golemy, co na něj mají chuť. Zapal louč ve zkušebně a ubraň ji, než ho zamknu do bedny.",
-             "The stone has drawn golems with an appetite for it. Light the torch in the assay room and hold it while I lock it in the chest."),
-            ("Zamčeno. Golemové se vrátili do pece smutní. Do bedny jsem pro jistotu kousl.",
-             "Locked. The golems trudged back to the furnace, downcast. I bit the chest, to be sure."),
-            object="torch", prompt=("Zapálit louč a bránit zkušebnu", "Light the torch and guard the assay room"),
-            waves=[("golem", 2), ("golem", 3), ("bandit", 3)], goal=("Zkušebna", "The assay room")),
+        defend(("Golemové za vzorkem", "Golems after the Sample"),
+            ("Kámen přilákal golemy a ženou se za ním až k polím. Zůstaň u vzorku a drž je od něj, než donesu bednu.",
+             "The stone has drawn the golems all the way to the fields. Stay with the sample and keep them off it "
+             "while I fetch a box."),
+            ("Vzorek je pod zámkem a golemové odtáhli. Do bedny jsem pro jistotu kousl.",
+             "The sample's locked up and the golems have gone. I bit the box to make sure."),
+            object="crystal_0", prompt=("Bránit vzorek kamene", "Guard the stone sample"),
+            waves=[("golem", 2), ("golem", 3), ("bandit", 3)], goal=("Vzorek u polí", "The sample by the fields")),
     ])
 
     c.chain(13, person("Uhlíř Radek", "Rowan the Charcoal Burner", "npc_villager"),
         ("Kouř čtu jako písmo. Dnes píše dlouhou větu.", "I read smoke like writing. Today it writes a long sentence."), [
-        gather(("Uhlí po lese", "Charcoal through the Woods"),
-            ("Otřes rozkutálel polena od mého milíře po celém okolí a bez nich Kovárna nevyhřeje. Posbírej je, ať nezhasne.",
-             "The tremor scattered logs from my charcoal kiln all round, and without them the Forge will not heat. Gather them so it does not go out."),
-            ("Pět polínek zpátky. Kouř píše „díky“, i když to dost koktá.",
-             "Five logs back. The smoke spells out \"thank you\", stammering a fair bit."),
+        gather(("Polena pro milíř", "Logs for the Charcoal Clamp"),
+            ("Otřes rozkutálel připravené dřevo od milíře až k cestě. Posbírej je, ať mám z čeho vypálit další várku "
+             "uhlí.",
+             "The tremor sent my prepared wood rolling from the charcoal clamp down to the road. Gather it so I've "
+             "enough for the next firing."),
+            ("Pět hromádek zpátky. Teď se může z milíře zase kouřit.",
+             "Five piles back. Now I can get smoke out of the clamp again."),
             object="woodpile", prompt=("Sebrat polena", "Pick up the logs"), count=5, goal=("Rozsypaná polena", "The scattered logs")),
         repair(("Balvan u milíře", "A Boulder by the Kiln"),
             ("Balvan stojí v cestě od milíře k výhni. Můj kluk na něj zakouzlil a balvan se uraženě otočil zády. Najdi v jeho kouzle chybu.",

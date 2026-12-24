@@ -35,8 +35,10 @@ def fill(c):
                        {"args": [4, 2], "expect": 1, "visible": False}, {"args": [0, 3], "expect": 0, "visible": False}]),
             goal=("Skříň s přepínači", "The switch cabinet")),
         scout(("Prázdné místo na výkresu", "The Blank on the Drawing"),
-            ("Na stojanu v knihovně leží starý výkres Srdcostroje. Jedno místo na něm je prázdné a já nevím proč. DOTAZ: podíváš se na to se mnou?",
-             "On a stand in the library lies an old drawing of the Heart-engine. One place on it is blank, and I do not know why. QUERY: will you look at it with me?"),
+            ("Na stojanu u akademických budov leží starý výkres Srdcostroje. Jedno místo na něm je prázdné a já nevím "
+             "proč. DOTAZ: podíváš se na to se mnou?",
+             "An old drawing of the Heart Engine sits on a stand near the Academy buildings. One place on it is empty "
+             "and I don't know why. QUESTION: will you look with me?"),
             ("Tvar jako hruď. Moje hruď. DOTAZ: proč mi to přijde tak povědomé? Toto se musím ještě naučit unést.",
              "A shape like a chest. My chest. QUERY: why does it look so familiar? I still have to learn how to bear this."),
             object="event_lectern", prompt=("Prohlédnout výkres", "Study the drawing"),
@@ -79,7 +81,7 @@ int main(void) {
             object="notice_board", prompt=("Přečíst tabuli", "Read the board"),
             found=("Na tabuli stojí hranatým písmem: „Půjčila jsem. Vrátila jsem. DOTAZ: stačí to?“",
                    "On the board, in square letters: \"I borrowed. I returned. QUERY: is that enough?\""),
-            goal=("Venkovní učebna", "The open-air classroom")),
+            goal=("Venkovní tabule u polí", "Outdoor board by the fields")),
     ])
 
     c.chain(16, person("Zkoušející Dobroslav", "Examiner Goodwin", "npc_elder"),
@@ -89,28 +91,35 @@ int main(void) {
              "A block fell from the arch and blocks the doorway to the great hall. A student cast at it and earned only the mark \"almost\". Show him where the fault lies."),
             by=person("Student Vavřinec", "Lawrence the Student", "npc_villager"), obstacle="rock_big", prompt=("Opravit Vavřincovo kouzlo", "Fix Lawrence's spell")),
         hunt(("Rušitelé zkoušky", "Disturbers of the Exam"),
-            ("Do zkušebny se vtrhli slizové a šustí na lavicích. Ten hlavní má na sobě čepici jako profesor. Vyžeň je, než odevzdá vlastní test.",
-             "Slimes have burst into the exam room and are rustling over the benches. Their leader wears a cap like a professor. Drive them out before it hands in a paper."),
+            ("Slizové vtrhli mezi studenty při zkoušce a ti se rozutekli. Slizové zůstali v lese a ten největší má "
+             "pořád profesorskou čepici. Vyžeň je, než ji spolkne.",
+             "Slimes burst in on the students during an exam and everyone scattered. The slimes stayed in the woods "
+             "and the biggest is still wearing the professor's cap. Drive them off before it swallows it."),
             ("Ticho jako před zkouškou. Profesorskou čepici si nechám, bude mi slušet.",
              "Quiet as before an exam. I shall keep the professor's cap, it will suit me."),
-            enemy="slime_blue", count=5, champion=("Profesor Slizoň", "Professor Ooze"), strength=3.6, goal=("Zkušebna se slizy", "The slimy exam room")),
+            enemy="slime_blue", count=5, champion=("Profesor Slizoň", "Professor Ooze"), strength=3.6, goal=("Slizové v lese",
+                                                                                                              "Slimes in the woods")),
     ])
 
     c.chain(16, person("Školnice Alžběta", "Elsie the Caretaker", "npc_baker"),
         ("Koště půjčuju jen proti podpisu. I sama sobě.", "I only lend my broom against a signature. Even to myself."), [
-        cache(("Skříň na košťata", "The Broom Cupboard"),
-            ("Zmizelo mi koště a u mé skříně stojí kostlivci, kteří předvádějí, jak se má správně zametat. Zažeň je a otevři ji, třeba tam bude.",
-             "My broom has gone missing and skeletons stand by my cupboard showing how sweeping ought to be done. Chase them off and open it, it may be in there."),
+        cache(("Koště ve střežené truhle", "A Broom under Guard"),
+            ("Zmizelo mi koště a u truhly poblíž cesty stojí kostlivci. Předvádějí, jak se má správně zametat. Zažeň "
+             "je a truhlu otevři, třeba tam bude.",
+             "My broom's gone missing and skeletons are standing by the chest near the road, showing one another how "
+             "to sweep. Chase them off and open the chest. It might be in there."),
             ("Koště je tady! A vedle něj lístek „vrátím“, který jsem napsala já. Aha.",
              "The broom is here! With a slip saying \"I will return it\" which I wrote myself. Ah."),
-            enemy="skeleton", guards=2, goal=("Školnická skříň", "The caretaker's cupboard")),
-        defend(("Noc v knihovně", "A Night in the Library"),
-            ("Golemové si chtějí půjčit celou knihovnu a neumějí číst. Rozsviť lucernu a nepusť je k policím až do rána.",
-             "Golems mean to borrow the whole library and cannot read. Light the lantern and keep them from the shelves till morning."),
-            ("Knihy jsou v policích a golemové zpátky v přízemí. Jeden si odnesl jen záložku. Tu mu nechám.",
-             "The books are on the shelves and the golems back downstairs. One took only a bookmark. I shall let it keep that."),
-            object="lantern_post", prompt=("Rozsvítit lucernu a bránit police", "Light the lantern and guard the shelves"),
-            waves=[("golem", 2), ("golem", 2), ("golem", 3)], goal=("Police knihovny", "The library shelves")),
+            enemy="skeleton", guards=2, goal=("Truhla u cesty", "The chest by the road")),
+        defend(("Knihy na zpáteční cestě", "Books on Their Way Back"),
+            ("Položila jsem u cesty knihy, které mám vrátit do knihovny. Golemové kolem nich krouží, jako by uměli "
+             "číst. Pohlídej je, než si donesu brašnu.",
+             "I put the books I'm taking back to the library down by the road. Golems are circling them as though "
+             "they can read. Guard the books while I fetch my bag."),
+            ("Knihy mám všechny. Jeden golem si odnesl jen záložku. Tu mu nechám.",
+             "I've got every book. One golem took a bookmark. He can keep that."),
+            object="find_book", prompt=("Hlídat knihy", "Guard the books"),
+            waves=[("golem", 2), ("golem", 2), ("golem", 3)], goal=("Knihy u cesty", "The books by the road")),
     ])
 
     c.chain(16, person("Zahradník akademie Leoš", "Leo the Academy Gardener", "npc_monk"),
@@ -121,8 +130,10 @@ int main(void) {
             ("Šest kousků! Nejtvrdší kedluben si nechám na obranu, nejlepší mrkev je tvoje.",
              "Six of them! The hardest turnip stays with me for defence, the best carrot is yours."),
             object="crop_veg", prompt=("Zvednout zeleninu", "Pick up the vegetable"), count=6, goal=("Zahrada Akademie", "The Academy garden")),
-        repair(("Zatarasená branka", "The Blocked Garden Gate"),
-            ("Přes zahradní branku leží kmen a s konví se tam neprotáhnu. Zkusil jsem kouzlo z učebnice, jenže učebnice je letošní a chyba v ní taky. Najdi ji.",
-             "A trunk lies across the garden gate and I cannot squeeze through with my watering can. I tried a spell from the textbook, but it is this year's textbook and so is the mistake. Find it."),
+        repair(("Kmen cestou k záhonům", "A Fallen Tree on the Garden Track"),
+            ("Přes cestu k záhonům leží kmen a s konví se kolem něj neprotáhnu. Zkusil jsem kouzlo z učebnice, jenže "
+             "učebnice je letošní a chyba v ní taky. Najdi ji.",
+             "A tree's fallen across the path to the beds and I can't squeeze past it with the watering can. I tried "
+             "a spell from this year's textbook. The mistake's new as well. See if you can find it."),
             by=person("Zahradník akademie Leoš", "Leo the Academy Gardener", "npc_monk"), obstacle="log", prompt=("Opravit kouzlo z učebnice", "Fix the textbook spell")),
     ])

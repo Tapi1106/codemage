@@ -15,16 +15,18 @@ def fill(c):
 
     c.chain(14, TONIK, ("Vytáhla mě ze šachty. To si nenechám vymazat ze spisu.", "She pulled me out of the shaft. Nobody is striking that from the record."), [
         gather(("Vilminy úpisy", "Wilma's IOUs"),
-            ("Když si Vilma něco půjčila, pokaždé to napsala. Úpisy poletují po soudní zahradě, protože jí je při zatýkání vytrhli z ruky. Posbírej je, ať soud vidí, jak to bylo.",
-             "Whenever Wilma borrowed, she wrote it down. Her IOUs are fluttering about the court garden, torn from her hand when she was taken. Gather them, so the court sees how it was."),
+            ("Když si Vilma půjčila kámen, pokaždé to zapsala. Cestou k soudu se jí listy rozletěly a vítr je žene po "
+             "trávě. Posbírej je, ať soud vidí, jak to bylo.",
+             "Vilma wrote down every stone she borrowed. The pages slipped from her hands on the way to court and the "
+             "wind is carrying them over the grass. Gather them so the court can see what happened."),
             ("Skoro u každého je datum. A u dvou stojí „vráceno“. Ona některé vracela! To nikdo nevěděl, ani my.",
              "Nearly every one is dated. And two say \"returned\". She did give some back! Nobody knew, not even us."),
-            object="bush", prompt=("Sebrat úpis", "Pick up the IOU"), notes=[
+            object="find_papers", prompt=("Sebrat úpis", "Pick up the IOU"), notes=[
                 ("Úpis: „Kámen ze šachty dvě. Půjčen v únoru. Vrátím, až uslyším bratra.“", "IOU: \"Stone from shaft two. Borrowed in February. I will return it when I hear my brother.\""),
                 ("Úpis: „Kámen ze šachty tři. Vráceno v dubnu, nezněl jako on.“", "IOU: \"Stone from shaft three. Returned in April, it did not sound like him.\""),
                 ("Úpis: „Kámen ze šachty šest. Vráceno. Byl tam jen vítr.“", "IOU: \"Stone from shaft six. Returned. There was only wind in it.\""),
                 ("Úpis: „Kámen ze šachty devět. Zatím u mě. Omlouvám se.“", "IOU: \"Stone from shaft nine. Still with me. I am sorry.\"")],
-            goal=("Soudní zahrada s úpisy", "The court garden")),
+            goal=("Rozfoukané úpisy", "Windblown loan records")),
         cache(("Zapečetěný spis", "The Sealed File"),
             ("Soudní truhlu s protokolem o Vilmě hlídají lapkové, kterým se nelíbí, že by Dlužníci nebyli všichni za mřížemi. Zámek vrací chybové číslo, když je něco špatně. Vyžeň je a otevři.",
              "Bandits guard the court chest with Wilma's protocol, unhappy that not every Debtor should end behind bars. The lock returns an error number when something is wrong. Run them off and open it."),
@@ -83,16 +85,21 @@ int main(void) { int kod = spis(-1); printf("%d", kod); }
             ("Vůz se zákoníky se převrátil před vchodem. Písař na něj zkusil kouzlo a teď leží zákony všude. Vůz ne. Pomoz.",
              "The cart of law books has overturned by the entrance. A clerk tried a spell on it and now laws are lying everywhere. The cart is not. Help."),
             by=person("Písař Mikuláš", "Nicholas the Clerk", "npc_monk"), obstacle="cart", prompt=("Opravit Mikulášovo kouzlo", "Fix Nicholas's spell")),
-        defend(("Dav před soudem", "Beasts at the Court Door"),
-            ("Ke dveřím soudu se ženou skřeti, kteří si myslí, že se uvnitř rozdává zlato. Zazvoň na zvonec a nepusť je, dokud nedozní rozsudek.",
-             "Goblins are rushing the court door, convinced gold is being handed out inside. Ring the bell and keep them out until the verdict has been read."),
-            ("Rozsudek dozněl a dveře vydržely. Jeden skřet se ptal, jestli může taky svědčit. Nemůže.",
-             "The verdict is read and the door held. One goblin asked if he might testify too. He may not."),
-            object="event_bell", prompt=("Zazvonit a bránit dveře", "Ring the bell and guard the door"),
-            waves=[("goblin", 3), ("goblin", 4)], goal=("Dveře soudu", "The court door")),
-        repair(("Kláda na schodech soudu", "A Log on the Court Steps"),
-            ("Do schodů soudu se opřela padlá kláda a soudkyně nemůže dolů na oběd. Vrátný na ni zkusil kouzlo a kláda se ani nezachvěla. Vyřiď to.",
-             "A fallen log leans on the court steps and the judge cannot get down to lunch. The porter tried a spell on it and the log did not even quiver. Sort it out."),
+        defend(("Zvonec proti skřetům", "A Bell to Fend Off Goblins"),
+            ("Skřeti jdou k soudu, protože si myslí, že tam rozdávají zlato. Zazvoň na výstrahu a zadrž je mezi "
+             "stromy, dokud lidi nedojdou do bezpečí.",
+             "Goblins are heading for the courthouse because they think there's gold being handed out. Ring the "
+             "warning bell and hold them in the woods until people are safe."),
+            ("Lidé jsou v bezpečí. Jeden skřet se ptal, jestli může podat stížnost. Ukázal jsem mu cestu do lesa.",
+             "Everyone's safe. One goblin asked if he could lodge a complaint. I showed him the way into the woods."),
+            object="event_bell", prompt=("Zazvonit na výstrahu", "Ring the warning bell"),
+            waves=[("goblin", 3), ("goblin", 4)], goal=("Výstražný zvonec mezi stromy",
+                                                        "Warning bell in the woods")),
+        repair(("Kláda cestou od soudu", "A Log on the Road from Court"),
+            ("Na cestě od soudu leží padlá kláda a soudkyně se přes ni nedostane na oběd. Šimek na ni zkusil kouzlo a "
+             "kláda se ani nezachvěla. Vyřiď to.",
+             "A fallen log blocks the road from court, and the judge can't get past it for lunch. Šimek tried a spell "
+             "and it didn't even shake. See to it, will you?"),
             by=person("Vrátný Šimek", "Porter Simmons", "npc_guard"), obstacle="log", prompt=("Opravit Šimkovo kouzlo", "Fix Simmons's spell")),
     ])
 
@@ -101,32 +108,42 @@ int main(void) { int kod = spis(-1); printf("%d", kod); }
         cache(("Spíž pro svědky", "The Witness Larder"),
             ("Jídlo pro svědky mám zamčené v truhle a teď u ní čichají kostlivci, kteří nemají co jíst a taky nemají čím. Zažeň je a otevři ji.",
              "The witnesses' food is locked in a chest, and skeletons are sniffing round it, with nothing to eat and nothing to eat it with. Chase them off and open it."),
-            ("Chleba, sýr a okurky. Toník dostane dvojitou porci, protože mluvil pravdu. To je u mě jediný důvod.",
-             "Bread, cheese and gherkins. Tony gets a double helping for telling the truth. It is my only reason for one."),
+            ("Chleba, sýr a okurky. Dám porci každému, kdo čeká na výslech. S kručícím žaludkem se špatně vzpomíná.",
+             "Bread, cheese and cucumbers. I'll feed everyone waiting to be heard. It's hard to remember anything on "
+             "an empty stomach."),
             enemy="skeleton", guards=2, goal=("Truhla s jídlem", "The food chest")),
-        scout(("Kde stála obžalovaná", "Where the Accused Stood"),
-            ("Vilma po soudu zmizela ze síně a nechala po sobě jen věc na lavici. Podívej se, co to je. Kuchařky nemají před soudem mluvit.",
-             "After the hearing Wilma vanished from the hall and left only a thing on the bench. Go and see what. Cooks are not meant to speak in court."),
-            ("Krabička s křídou? Prý už ji nebude potřebovat. To jsou první dobré zprávy za celý den.",
-             "A box of chalk? She says she will not need it any more. That is the first good news all day."),
+        scout(("Krabička na lavici", "The Box on the Bench"),
+            ("Když jsem nesla jídlo svědkům, zahlédla jsem na lavici u cesty krabičku. Podívej se, jestli je na ní "
+             "jméno. Nerada bych ji dala nesprávnému člověku.",
+             "I spotted a little box on a bench by the road while taking food to the witnesses. See if it has a name "
+             "on it. I'd hate to hand it to the wrong person."),
+            ("Tak to bude pro písaře. Minule si zaznamenával pořadí svědků špičkou nože do lavice.",
+             "That'll be for the clerk. Last time he scratched the names of the witnesses into the bench with his "
+             "knife."),
             object="bench", prompt=("Prohlédnout lavici", "Look at the bench"),
-            found=("Na lavici leží krabička s křídou a lístek: „Na čárky už nebude potřeba.“",
-                   "On the bench lies a box of chalk and a slip: \"I will not need it for tallies any more.\""),
-            goal=("Lavice obžalovaných", "The bench of the accused")),
+            found=("V krabičce je křída a lístek: „Pro toho, kdo zapisuje výpovědi.“",
+                   "The little box holds chalk and a note: ‘For whoever writes down the testimony.’"),
+            goal=("Lavice u cesty", "Bench by the road")),
     ])
 
     c.chain(14, person("Archivář Bořivoj", "Bernard the Archivist", "npc_teacher"),
         ("Každý spis voní jinak. Ten o Dlužnících po kouři.", "Every file smells different. The Debtors' one smells of smoke."), [
-        hunt(("Brouci v archivu", "Bugs in the Archive"),
-            ("Do archivu se nahrnuli brouci a ten největší už snědl půlku písmene D. Mezi nimi je i Dluh a Dlužná. Zbav mě jich.",
-             "Bugs have flooded into the archive and the biggest has already eaten half of the letter D. Debt and Owing are filed there. Rid me of them."),
-            ("Písmeno D je zachráněné. Jen ve slově „dlužník“ chybí háček. Nevadí, poznám ho i bez něj.",
-             "The letter D is saved. Only one little mark is missing from the word for debtor. No matter, I know him without it."),
-            enemy="bug", count=5, champion=("Kousač spisů", "The File Muncher"), strength=3.4, goal=("Archiv", "The archive")),
+        hunt(("Brouci u soudních lejster", "Beetles in the Court Papers"),
+            ("Brouci se slétli na lejstra, která mi vypadla cestou do archivu. Jeden už ohlodal půlku nadpisu. Zbav "
+             "mě jich, ať aspoň poznám, který spis je který.",
+             "Beetles swarmed over papers I dropped on the way to the archive. One's already chewed through half a "
+             "heading. Get rid of them while I can still tell the files apart."),
+            ("Spisy se ještě dají přečíst. Jen na jednom zbyla z celého nadpisu tři písmena. S tím si poradím.",
+             "The papers are still readable. One heading is down to three letters, but I'll manage."),
+            enemy="bug", count=5, champion=("Kousač spisů", "The File Muncher"), strength=3.4, goal=("Brouci u ztracených lejster",
+                                                                                                       "Beetles by the lost papers")),
         gather(("Krabice se spisy", "Boxes of Files"),
-            ("Otřes shodil ze skříní krabice se spisy a rozkutálely se po chodbách. Posbírej je, dokud si je brouci nespletou se svačinou.",
-             "The tremor threw the file boxes off the shelves and they tumbled down the corridors. Gather them before the bugs mistake them for lunch."),
+            ("Po otřesu se mi z nákladu sesypaly krabice se spisy. Posbírej je, dokud si je brouci nespletou se "
+             "svačinou.",
+             "The tremor sent boxes of records tumbling off my load. Gather them before the beetles mistake them for "
+             "lunch."),
             ("Čtyři krabice. V té poslední leží starý spis o šachtě 13 a jméno Vojta. Ten založím zvlášť, s úctou.",
              "Four boxes. In the last lies an old file on shaft 13 bearing the name Voyta. I shall file that one apart, with respect."),
-            object="crate", prompt=("Sebrat krabici se spisy", "Pick up the file box"), count=4, goal=("Chodby se spisy", "The file corridors")),
+            object="crate", prompt=("Sebrat krabici se spisy", "Pick up the file box"), count=4, goal=("Popadané krabice se spisy",
+                                                                                                       "Fallen boxes of records")),
     ])
