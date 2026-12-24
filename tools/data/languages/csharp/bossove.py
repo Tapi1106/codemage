@@ -20,7 +20,7 @@ def fill(lang):
         int stit = 3; // [EDIT]
         int sila = 100 / stit; // [EDIT]
         Target smer = cil; // [EDIT]
-    """, "sila", ("Při dělení dvou int zůstane jen celá část. Cíl můžeš změnit na strážce.",
+    """, "sila", ("Při dělení dvou čísel typu int zůstane jen celá část. Cíl můžeš změnit na strážce.",
                   "Dividing two ints leaves only the whole part. You can redirect the hit to the guardian."),
           target="smer", guardian=True)
     spell("r1_naboj", "Naboj", "Fire", """
@@ -178,7 +178,7 @@ def fill(lang):
         int nasobek = 4;
         Func<int, int> uder = x => x * nasobek;
         nasobek = 5; // [EDIT]
-    """, "uder(4)", ("Lambda čte hodnotu nasobek až při zavolání.", "The lambda reads nasobek when called."))
+    """, "uder(4)", ("Lambda čte proměnnou nasobek až ve chvíli, kdy ji zavoláš.", "The lambda reads the variable nasobek only when you call it."))
     spell("r8_mapa", "Mapa", "Fire", """
         int[] runy = {12, 9};
         int sila = runy.Where(x => x > 0).Sum(); // [EDIT]

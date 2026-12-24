@@ -90,7 +90,7 @@ def fill(cs):
                ("Začni s indexem 0 a přepiš ho jen u ostře menší hodnoty.", "Start with index 0 and replace it only on a strictly smaller value.")])
 
     cs.fix("r5_q04", "fisher", ("Oprav: rybářova síť", "Fix: the fisher's net"),
-        ("Rybář sčítá váhy ryb v síti. Funkce ale spadne hned na konci pole. Oprav ji.",
+        ("Rybář sčítá váhy ryb v síti. Funkce ale na konci pole spadne. Oprav ji.",
          "The fisher adds up the weights of the fish in the net. The function crashes right at the end of the array. Fix it."),
         entry="Ulovek",
         starter=code("""
@@ -214,8 +214,8 @@ def fill(cs):
                ("Text v C# nejde změnit na místě. Metody vracejí nový a je potřeba si ho uložit.", "A string in C# cannot be changed in place. Methods return a new one that you must keep.")])
 
     cs.parsons("r5_q09", "trader", ("Seřaď: poslední tři objednávky", "Put in order: the last three orders"),
-        ("Kupec chce vidět poslední tři objednávky, od nejstarší z nich po nejnovější. Když jich má méně, vrátí všechny. Seřaď řádky, jeden nepatří nikam.",
-         "The trader wants to see the last three orders, from the oldest of them to the newest. With fewer orders he gets all of them. Order the lines, one belongs nowhere."),
+        ("Kupec chce vidět poslední tři objednávky, od nejstarší z nich po nejnovější. Když jich je méně než tři, funkce vrátí všechny. Seřaď řádky, jeden nepatří nikam.",
+         "The trader wants to see the last three orders, from the oldest of them to the newest. With fewer than three orders the function returns all of them. Order the lines, one belongs nowhere."),
         entry="Posledni",
         lines=["List<int> Posledni(List<int> objednavky)", "{", "    var vybrane = new List<int>();", "    int start = objednavky.Count > 3 ? objednavky.Count - 3 : 0;", "    for (int i = start; i < objednavky.Count; i++)", "    {", "        vybrane.Add(objednavky[i]);", "    }", "    return vybrane;", "}"],
         distractors=["        vybrane.Add(i);"],
@@ -224,8 +224,8 @@ def fill(cs):
                ("Záporný index neexistuje, proto při krátkém seznamu začíná cyklus od nuly.", "There is no negative index, so with a short list the loop starts at zero.")])
 
     cs.write("r5_q10", "ferryman", ("Napiš: bezpečný pruh řeky", "Write: a safe lane in the river"),
-        ("Řeka je pole pruhů a každý pruh pole hloubek v decimetrech. Vrať index prvního pruhu, kde je všude nejvýš 9. Když takový není, vrať -1.",
-         "The river is an array of lanes and each lane an array of depths in decimetres. Return the index of the first lane where every depth is at most 9. If there is none, return -1."),
+        ("Řeka je pole pruhů a každý pruh pole hloubek v decimetrech, takže reka[0] je celý první pruh. Vrať index prvního pruhu, kde žádná hloubka nepřesahuje 9. Když takový není, vrať -1.",
+         "The river (reka) is an array of lanes and each lane an array of depths in decimetres, so reka[0] is the whole first lane. Return the index of the first lane where no depth is greater than 9. If there is none, return -1."),
         entry="Pruh",
         starter=code("""
             int Pruh(int[][] reka)
@@ -259,8 +259,8 @@ def fill(cs):
                ("Příznak založ pro každý pruh znovu a přepni ho, když narazíš na hloubku nad 9.", "Create a flag anew for every lane and flip it when you meet a depth above 9.")])
 
     cs.modify("r5_q11", "runesmith", ("Uprav: nápis na meči", "Modify: the inscription on the sword"),
-        ("Runař teď spojuje slova mezerami. Chce jinak: každé slovo s velkým prvním písmenem a mezi slovy hvězdičku. Slova nejsou nikdy prázdná. Kus od jistého místa vrátí Substring(1) s jedním číslem.",
-         "At the moment the runesmith joins the words with spaces. He wants it otherwise: every word with a capital first letter and an asterisk between words. Words are never empty. Substring(1) with one number returns everything from that position on."),
+        ("Runař teď spojuje slova mezerami, ale na čepel je chce jinak: každé s velkým prvním písmenem a mezi nimi hvězdičku. Žádné slovo není prázdné. Substring(1) s jediným číslem vrátí všechno od druhého znaku dál.",
+         "At the moment the runesmith joins the words with spaces, but he wants them differently on the blade: each with a capital first letter and an asterisk between them. No word is empty. Substring(1) with a single number returns everything from the second character on."),
         entry="Napis",
         starter=code("""
             string Napis(string[] slova)
@@ -329,7 +329,7 @@ def fill(cs):
 
     # ---- malé úlohy polních úkolů
 
-    cs.field(5, ("Vrať první a poslední prvek sečtené. Řada má aspoň jeden prvek.", "Return the first and last item added together. The row has at least one item."),
+    cs.field(5, ("Sečti první a poslední prvek řady. Řada má aspoň jeden prvek.", "Add the first and last item of the row. The row has at least one item."),
         entry="Kraje",
         starter="int Kraje(int[] a)\n{\n    return a[0] + a[a.Length];\n}\n",
         solution="int Kraje(int[] a)\n{\n    return a[0] + a[a.Length - 1];\n}\n",

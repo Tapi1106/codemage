@@ -134,7 +134,7 @@ def fill(cs):
                ("Výraz a && b je pravdivý, jen když platí obě strany.", "a && b is true only when both sides are true.")])
 
     cs.parsons("r2_q05", "ranger", ("Seřaď: čí je to stopa", "Put in order: whose track is it"),
-        ("Hraničářka pozná zvíře podle počtu otisků prstů: 2 jelen, 4 vlk, 5 medvěd, jinak „neznámé“. Výraz switch vybere jednu větev a vrátí ji. Seřaď řádky, dva nepatří nikam.",
+        ("Hraničářka pozná zvíře podle počtu prstů ve stopě: 2 znamenají „jelen“, 4 „vlk“, 5 „medvěd“ a cokoli jiného „neznámé“. Výraz switch vybere jednu větev a vrátí ji. Seřaď řádky, dva nepatří nikam.",
          "The ranger knows an animal by the toe prints: 2 is a deer, 4 a wolf, 5 a bear, anything else is \"neznámé\". A switch expression picks one arm and returns it. Order the lines, two belong nowhere."),
         entry="Zvire",
         lines=["string Zvire(int prsty)", "{", "    return prsty switch", "    {", "        2 => \"jelen\",", "        4 => \"vlk\",", "        5 => \"medvěd\",", "        _ => \"neznámé\"", "    };", "}"],
@@ -174,7 +174,7 @@ def fill(cs):
                ("Zbytek po dělení sedmi je od 0 do 6. Větev, která čeká na sedmičku, se nikdy nevybere.", "The remainder after dividing by seven runs from 0 to 6. An arm waiting for seven is never picked.")])
 
     cs.fix("r2_q07", "hermit", ("Oprav: hodiny ticha", "Fix: the quiet hours"),
-        ("Poustevník přijímá hosty jen od 8 do 18 hodin včetně. Funkce ale pustí kohokoli v kteroukoli hodinu. Oprav ji.",
+        ("Poustevník přijímá hosty jen od 8 do 18 hodin včetně. Funkce ale pouští hosty v kteroukoli hodinu. Oprav ji.",
          "The hermit receives guests only from 8 to 18 o'clock, both included. The function lets anyone in at any hour. Fix it."),
         entry="Prijima",
         starter=code("""
@@ -196,8 +196,8 @@ def fill(cs):
                  ("Obě meze musí platit zároveň.", "Both limits must hold at once.")))
 
     cs.predict("r2_q08", "ranger", ("Předpověz: kdo se vůbec ozve", "Predict: who speaks up at all"),
-        ("Dva hlídači hlásí, že byli zavoláni. Operátory && a || druhou stranu někdy vůbec nevyhodnotí. Co program vypíše?",
-         "Two lookouts announce that they were called. The && and || operators sometimes never evaluate the right side. What does the program print?"),
+        ("Hlídač a jeho pes dají vědět, kdykoli jsou zavoláni. Operátory && a || druhou stranu někdy vůbec nevyhodnotí. Co program vypíše?",
+         "A lookout and a dog announce whenever they are called. The && and || operators sometimes never evaluate the right side. What does the program print?"),
         code("""
             bool Vidi()
             {
@@ -245,7 +245,7 @@ def fill(cs):
                ("&& váže těsněji než ||, proto dej dvojici s „nebo“ do závorky.", "&& binds tighter than ||, so put the \"or\" pair in brackets.")])
 
     cs.modify("r2_q10", "herbalist", ("Uprav: dávka odvaru", "Modify: the dose of brew"),
-        ("Dnes dostane dítě do 12 let 1 lžíci a ostatní 2. Od 70 let má být dávka zase jen 1 lžíce. Uprav funkci. Krátký zápis podmínka ? ano : ne vybere jednu ze dvou hodnot.",
+        ("Dnes dostane dítě mladší 12 let 1 lžíci a ostatní 2. Od 70 let má být dávka zase jen 1 lžíce. Uprav funkci. Krátký zápis podmínka ? ano : ne vybere jednu ze dvou hodnot.",
          "At the moment a child under 12 gets 1 spoon and everyone else 2. From 70 years up the dose should be 1 spoon again. Change the function. The short form condition ? yes : no picks one of two values."),
         entry="Davka",
         starter=code("""
@@ -292,7 +292,7 @@ def fill(cs):
                 return new Spell { Hit = zasah, Damage = sila, Element = Element.Lightning, Target = t };
             }
         """),
-        hints=[("Jeden znak ve jménu operátoru rozhodne, jestli blesk vůbec dosáhne.", "One operator decides whether the bolt reaches you at all."),
+        hints=[("O tom, jestli tě blesk zasáhne, rozhoduje jeden operátor.", "A single operator decides whether the bolt strikes you."),
                ("Jsi šest kroků daleko. Jaká spojka udělá z podmínky nepravdu?", "You are six steps away. Which connective makes the condition false?")])
 
     cs.demo("r2_s1", "scout", ("Ukázka: výraz switch", "Demo: the switch expression"),
@@ -365,12 +365,12 @@ def fill(cs):
         starter="int Znamenko(int x)\n{\n    if (x < 0) { return -1; }\n    return 1;\n}\n",
         solution="int Znamenko(int x)\n{\n    if (x < 0) { return -1; }\n    if (x == 0) { return 0; }\n    return 1;\n}\n",
         tests=[show([-4], -1), show([7], 1), show([0], 0), hide([1], 1)])
-    cs.field(2, ("Teploměr mimo rozmezí 0 až 40 hlásí poplach. Krajní hodnoty jsou v pořádku.", "A thermometer outside the range 0 to 40 raises an alarm. The limits themselves are fine."),
+    cs.field(2, ("Teplota mimo rozmezí 0 až 40 spouští poplach, krajní hodnoty jsou v pořádku. Vrať, zda se má poplach spustit.", "A temperature outside the range 0 to 40 raises an alarm, the limits themselves are fine. Return whether the alarm should go off."),
         entry="Poplach",
         starter="bool Poplach(int t)\n{\n    return t < 0 && t > 40;\n}\n",
         solution="bool Poplach(int t)\n{\n    return t < 0 || t > 40;\n}\n",
         tests=[show([50], True), show([20], False), show([-3], True), hide([40], False), hide([0], False)])
-    cs.field(2, ("Runa 1 je „oheň“, runa 2 je „led“, ostatní jsou „prach“.", "Rune 1 is \"oheň\", rune 2 is \"led\", all others are \"prach\"."),
+    cs.field(2, ("Vrať jméno runy: číslo 1 je „oheň“, číslo 2 je „led“ a všechna ostatní jsou „prach“.", "Return the name of the rune: number 1 is \"oheň\" (fire), number 2 is \"led\" (ice) and all others are \"prach\" (dust)."),
         entry="Runa",
         starter="string Runa(int cislo)\n{\n    return cislo switch\n    {\n        1 => \"oheň\",\n        _ => \"prach\"\n    };\n}\n",
         solution="string Runa(int cislo)\n{\n    return cislo switch\n    {\n        1 => \"oheň\",\n        2 => \"led\",\n        _ => \"prach\"\n    };\n}\n",

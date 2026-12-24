@@ -4,8 +4,8 @@ from kit import code, hide, show
 
 def fill(lang):
     lang.demo("r13_q01", "assayer", ("Ryska na zkušebním odlitku", "A mark on the test casting"),
-        ("Zkoušeč si zapíše míru do struktury a zkopíruje ji. Sleduj starou rysku po změně kopie.",
-         "The assayer writes the measurement into a struct and copies it. Watch the original mark after the copy changes."),
+        ("Zkoušeč si zapíše míru do struktury a zkopíruje ji. struct je hodnota, takže přiřazení ji zkopíruje celou. Sleduj, co se po změně kopie stane s původní mírou.",
+         "The assayer writes a measurement into a struct and copies it. A struct is a value, so assigning it copies the whole thing. Watch what happens to the original measurement when the copy changes."),
         code("""
             var forma = new Forma();
             forma.Vyska = 9;
@@ -26,11 +26,12 @@ def fill(lang):
         class Odlitek { public int Hmotnost; }
     """)
     lang.fix("r13_q02", "jeweler", ("Záznam bez promáčknutí", "An undented record"),
-        ("Klenotnice zkusí v kopii záznamu jinou hmotnost, ale původní údaj se mění s ní. Vrať původní hmotnost. Vzor má po zkoušce zůstat stejný, i když je jedna z hmotností nula.",
-         "The jeweller tries a different weight in the copy, but the original changes too. Return the original weight. The original must stay intact even when either weight is zero."),
+        ("Klenotnice si na kopii vzoru zkouší jinou hmotnost, jenže s ní se mění i sám vzor. Oprav to, aby vzor zůstal, jaký byl, a funkce vrátila jeho původní hmotnost.",
+         "The jeweller tries a different weight on a copy of the sample, but the sample itself changes with it. Fix it so that the sample stays as it was and the function returns its original weight."),
         "Zkouska", source, source.replace("class Odlitek", "struct Odlitek"),
         [show([8, 3], 8), show([3, 8], 3), hide([0, 9], 0), hide([6, 0], 6)],
-        hints=[("Typ záznamu rozhoduje, co přiřazení zkopíruje.", "The record's type determines what assignment copies.")])
+        hints=[("Kolik odlitků po řádku var kopie = vzor vlastně existuje?", "How many castings are there really after var kopie = vzor?"),
+               ("U class přiřazení zkopíruje jen odkaz, u struct celé hodnoty.", "For a class assignment copies only the reference, for a struct the values themselves.")])
 
     source = code("""
         int Rozdil(int cena, int novaCena) {
@@ -68,8 +69,8 @@ def fill(lang):
         hints=[("Zkus rozhodnout pořadí už při sestavování nové kopie.", "Try setting the order as you build the new copy.")])
 
     lang.write("r13_q05", "jeweler", ("Dvojí vosková tabulka", "Twin wax tablets"),
-        ("Do nové kopie seznamu změň všechna záporná čísla na nulu. Vrať součet původního seznamu a součet změněné kopie jako dvouprvkové pole. Prázdný seznam dává dvě nuly.",
-         "Make a new list copy and replace every negative value with zero. Return the original sum and the adjusted sum as a two-element array. An empty list gives two zeroes."),
+        ("Klenotnice opisuje rysky z jedné voskové tabulky na druhou a záporné hodnoty přitom nahrazuje nulou. První tabulka se měnit nesmí. Vrať pole dvou čísel: součet původních rysek a součet opsaných. Prázdná řada dá dvě nuly.",
+         "The jeweller copies marks from one wax tablet to another and replaces negative values with zero as she goes. The first tablet must not change. Return an array of two numbers: the total of the original marks and the total of the copied ones. An empty row gives two zeroes."),
         "Soucty", "int[] Soucty(int[] rysky) {\n    return new int[2];\n}", code("""
             int[] Soucty(int[] rysky) {
                 var kopie = rysky.ToList();
@@ -79,11 +80,12 @@ def fill(lang):
                 return new[] { rysky.Sum(), kopie.Sum() };
             }
         """), [show([[4, -1, 6]], [9, 10]), show([[-4]], [-4, 0]), hide([[]], [0, 0]), hide([[0, -3, 2]], [-1, 2])],
-        hints=[("Kopie musí mít vlastní úložiště pro čísla.", "The copy needs its own storage for the numbers.")])
+        hints=[("Kopie musí mít vlastní úložiště pro čísla.", "The copy needs its own storage for the numbers."),
+               ("Prosté přiřazení pole jen přidá druhé jméno. ToList udělá nový seznam se stejnými čísly.", "Plain assignment of an array only adds a second name. ToList makes a new list with the same numbers.")])
 
     lang.write("r13_boss", "memsmith", ("Nový ceník pro výheň", "A new price list for the forge"),
-        ("Pro každou původní cenu vytvoř záznam s cenou a pevnou přirážkou. V nové verzi záznamu zlevni jen cenu o slevu. Cena nesmí klesnout pod nulu. Vrať pole obsahující nejprve součet původních částek včetně přirážek a potom nový součet. Ceny, sleva i přirážka jsou nezáporné.",
-         "For each original price make a record with its price and a fixed surcharge. In a new version of the record, discount the price alone. It cannot fall below zero. Return an array with the original total including surcharges first and the new total second. Prices, the discount and the surcharge are nonnegative."),
+        ("Mistr kovář chystá nový ceník a starý chce mít vedle něj. Z každé ceny udělej záznam s cenou a pevnou přirážkou a v nové verzi záznamu zlevni o slevu jen cenu, nejméně na nulu. Vrať pole dvou čísel: starý součet a nový součet, oba i s přirážkami. Žádné číslo na vstupu není záporné.",
+         "The master smith is preparing a new price list and wants the old one beside it. Make a record with a price and a fixed surcharge from each price, and in a new version of the record discount the price alone, to no less than zero. Return an array of two numbers: the old total and the new total, both with surcharges. No input number is negative."),
         "Ceniky", "int[] Ceniky(int[] ceny, int sleva, int prirazka) {\n    return new int[2];\n}", code("""
             int[] Ceniky(int[] ceny, int sleva, int prirazka) {
                 int puvodni = 0;
@@ -99,14 +101,15 @@ def fill(lang):
             record Polozka(int Cena, int Prirazka);
         """), [show([[10, 4], 3, 2], [18, 12]), show([[2, 6, 0], 5, 1], [11, 4]),
                hide([[], 7, 3], [0, 0]), hide([[5], 5, 0], [5, 0]), hide([[7, 1], 0, 1], [10, 10])],
-        hints=[("Sečti oba ceníky zvlášť. Položka pod hranicí slevy má pořád přirážku.",
-                "Add the two price lists separately. An item below the discount threshold still has its surcharge.")])
+        hints=[("Sečti oba ceníky zvlášť. I když sleva cenu smaže celou, přirážka zůstává.",
+                "Add up the two price lists separately. Even when the discount wipes out a price, the surcharge stays."),
+               ("Zlevněnou verzi udělá with a Math.Max nepustí cenu pod nulu.", "A with expression makes the discounted version and Math.Max keeps the price from going below zero.")])
 
     def field(desc, entry, source, broken, good, tests):
         solution = code(source)
         lang.field(13, desc, entry, solution.replace(good, broken, 1), solution, tests)
 
-    field(("Vrať původní rysku i po změně kopie.", "Return the original mark after altering the copy."), "Ryska", """
+    field(("Po změně kopie musí funkce vrátit původní rysku.", "After the copy changes, the function must return the original mark."), "Ryska", """
         int Ryska(int n) {
             var a = new Merka();
             a.Cislo = n;
@@ -125,8 +128,8 @@ def fill(lang):
         }
         record Plisek(int Sirka, int Vyska);
     """, "Vyska = n + 2", "Sirka = n + 2", [show([3], 5), show([10], 12), hide([0], 2)])
-    field(("Oprav kopii seznamu a vrať první číslo z původního seznamu.",
-           "Change the list copy and return the first number from the original list."), "Puvodni", """
+    field(("Změna v kopii seznamu nesmí zasáhnout originál. Vrať první číslo z původního seznamu.",
+           "A change in the list copy must not reach the original. Return the first number of the original list."), "Puvodni", """
         int Puvodni(int n) {
             var a = new List<int> { n };
             var b = a.ToList();
@@ -134,8 +137,8 @@ def fill(lang):
             return a[0];
         }
     """, "var b = a;", "var b = a.ToList();", [show([4], 4), show([7], 7), hide([0], 0)])
-    field(("Vrať novou hmotnost a zachovej původní číslo pečeti. Sečti tyto dvě hodnoty.",
-           "Return the new weight plus the unchanged seal number."), "Pecet", """
+    field(("Do nové verze vzorku zapiš hmotnost n a číslo pečeti nech být. Vrať součet obou.",
+           "Write weight n into the new version of the sample and leave the seal number alone. Return the sum of the two."), "Pecet", """
         int Pecet(int n, int znak) {
             var kus = new Vzorek(1, znak);
             var novy = kus with { Hmotnost = n };

@@ -40,7 +40,7 @@ def fill(lang):
          "Arrange n coins in rows of three. Return the number left outside complete rows."),
         "return n % 3;", tests=[show([5], 2), show([6], 0), hide(["{a}"], None)])
     topic("cs_interpolation", 1, ("Proměnná v textu", "A variable in text"),
-        ('V textu s úvodním $ nahradí C# obsah složených závorek jeho hodnotou. Zkus $"Zásoba: {n}".',
+        ('V textu s úvodním $ nahradí C# výraz ve složených závorkách jeho hodnotou. Zkus $"Zásoba: {n}".',
          'In a string with a leading $, C# replaces the braces and their content with the value. Try $"Stock: {n}".'),
         ("Bez znaku $ zůstanou závorky součástí výpisu.", "Without $, the braces remain in the output."),
         'var n = {v};\nConsole.WriteLine($"#{n}");', 4, ["#4", "#n", "#{n}"],
@@ -52,13 +52,13 @@ def fill(lang):
          "An if statement runs its block only if the expression in parentheses is true. Use else for the other branch."),
         ("Podmínka n > 4 nezahrnuje n rovno 4.", "The condition n > 4 leaves out n equal to 4."),
         "int n = {v};\nif (n >= 6) Console.WriteLine(1);\nelse Console.WriteLine(0);", 6, ["1", "0", "6"],
-        ("Vrať 2 při nejméně pěti kusech. Při menším počtu vrať 1.",
+        ("Pro pět a víc kusů vrať 2, pro menší počet vrať 1.",
          "Return 2 for at least five pieces. Return 1 for fewer."),
         "if (n >= 5) return 2;\nreturn 1;")
     topic("short_circuit", 2, ("Podmínky s && a ||", "Conditions with && and ||"),
         ("U && se pravá strana zkouší teprve, když levá platí. U || se pravá strana zkouší, až když levá neplatí.",
          "With && the right side is checked only if the left side is true. With || the right side is checked only if the left side is false."),
-        ("Před dělením proměnnou ověř, že není nula, na levé straně &&.",
+        ("Když proměnnou dělíš, ověř nejdřív na levé straně &&, že není nula.",
          "Before dividing by a variable, check that it is nonzero on the left side of &&."),
         "int n = {v};\nConsole.WriteLine(n != 0 && 12 / n > 2);", 0, ["False", "True", "0"],
         ("Vrať true, když lze číslo 12 dělit n beze zbytku. Pro n rovno nule vrať false.",
@@ -74,7 +74,7 @@ def fill(lang):
          "Return the price by token number. Token 2 costs 11, token 3 costs 15, and all others cost 1."),
         "return n switch { 2 => 11, 3 => 15, _ => 1 };")
     topic("loops", 3, ("Opakování s for", "Repetition with for"),
-        ("V for (int i = 0; i < n; i++) nastavíš počáteční hodnotu, mez a krok. Pro kladné n proběhne tělo právě nkrát.",
+        ("V for (int i = 0; i < n; i++) nastavíš počáteční hodnotu, mez a krok. Pro kladné n proběhne tělo právě n-krát.",
          "In for (int i = 0; i < n; i++), set the initial value, the limit and the step. For positive n, the body runs n times."),
         ("Podmínka i <= n by při startu na nule přidala jeden průchod.",
          "Starting at zero with i <= n would add an extra pass."),
@@ -84,8 +84,8 @@ def fill(lang):
          "Add the numbers from 1 through n. Return zero for n equal to zero."),
         "int soucet = 0;\nfor (int i = 1; i <= n; i++) soucet += i;\nreturn soucet;")
     topic("functions", 4, ("Metody a argumenty", "Methods and arguments"),
-        ("Metoda se jménem a parametry oddělí samostatný výpočet. Parametru int sazba předáš hodnotu při volání.",
-         "A named method with parameters separates out a calculation. You pass a value for the int sazba parameter at the call."),
+        ("Metoda se jménem a parametry oddělí samostatný výpočet. Parametru int sazba předáš hodnotu při volání. S výchozí hodnotou (int sazba = 2) ho volání smí vynechat a zápisem sazba: 3 ho předáš jménem.",
+         "A named method with parameters separates out a calculation. You pass a value for the int sazba parameter at the call. With a default value (int sazba = 2) a call may leave it out, and sazba: 3 passes it by name."),
         ("Při volání pohlídej pořadí argumentů.", "Check the order of the arguments at the call."),
         "Console.WriteLine(Clo({v}, 2));\nint Clo(int kusy, int sazba) { return kusy * sazba; }", 4, ["8", "4", "2"],
         ("Použij metodu Clo se sazbou 2 a přičti jednu minci za doklad.",
@@ -105,7 +105,7 @@ def fill(lang):
          "An array has a fixed length. Its first element has index 0 and its last has index Length − 1."),
         ("Index rovný Length už je mimo pole.", "An index equal to Length is outside the array."),
         "int[] rysky = {3, {v}, 10};\nConsole.WriteLine(rysky[1]);", 6, ["6", "3", "10"],
-        ("Z pole n, n + 1 a 9 vrať první a poslední prvek sečtené.",
+        ("V poli jsou čísla n, n + 1 a 9. Sečti první a poslední prvek a vrať výsledek.",
          "From the array n, n + 1 and 9, return the sum of its first and last elements."),
         "int[] rysky = {n, n + 1, 9};\nreturn rysky[0] + rysky[rysky.Length - 1];")
     topic("string", 5, ("Text a jeho délka", "Text and its length"),
@@ -142,7 +142,7 @@ def fill(lang):
         ("Místní proměnná se každým voláním vytvoří znovu.", "A local variable is created again on each call."),
         'var stav = new Dictionary<string, int>();\nstav["kroky"] = {v};\nPridej(stav);\nPridej(stav);\nConsole.WriteLine(stav["kroky"]);\nvoid Pridej(Dictionary<string, int> s) { s["kroky"]++; }',
         3, ["5", "4", "3"],
-        ("Založ paměť se stavem n. Zavolej Přidej třikrát a vrať uložený počet.",
+        ("Založ paměť, ve které je pod klíčem kroky číslo n. Zavolej Pridej třikrát a vrať uložený počet.",
          "Create memory starting at n. Call Pridej three times and return the saved count."),
         'var stav = new Dictionary<string, int>();\nstav["kroky"] = n;\nPridej(stav);\nPridej(stav);\nPridej(stav);\nreturn stav["kroky"];',
         helpers='void Pridej(Dictionary<string, int> s) { s["kroky"]++; }')
@@ -210,7 +210,7 @@ def fill(lang):
          "A using var declaration cleans up at the end of its enclosing block."),
         "var s = new Zdroj({v});\nusing (var vypujceny = s) { }\nConsole.WriteLine(s.Pocet);\nclass Zdroj : IDisposable { public int Pocet; public Zdroj(int n) { Pocet = n; } public void Dispose() { Pocet++; } }",
         3, ["4", "3", "0"],
-        ("Vytvoř zdroj s počitadlem n. Nech using provést úklid a vrať počitadlo až po něm.",
+        ("Vytvoř zdroj s počítadlem n. Nech using uklidit a počítadlo vrať až potom.",
          "Make a resource with counter n. Let using clean it up and then return its counter."),
         "var s = new Zdroj(n);\nusing (var vypujceny = s) { }\nreturn s.Pocet;",
         helpers="class Zdroj : IDisposable { public int Pocet; public Zdroj(int n) { Pocet = n; } public void Dispose() { Pocet++; } }")
@@ -225,8 +225,8 @@ def fill(lang):
         "return n >= 5;", signature="bool Cviceni(int n)", starter="return n > 5;",
         tests=[show([5], True), show([6], True), hide([4], False)])
     topic("cs_enums", 16, ("Pojmenované hodnoty ve výčtu", "Named values in an enum"),
-        ("Enum pojmenovává možnosti, třeba stavy objednávky. Výraz switch může každému stavu přiřadit výsledek.",
-         "An enum names the alternatives, such as order states. A switch expression can give each state its own result."),
+        ("Enum pojmenovává možnosti, třeba stavy objednávky. Výraz switch může každému stavu přiřadit výsledek. Větev umí i vzor s mezí, třeba >= 10, a dvě možnosti spojí slovo or.",
+         "An enum names the alternatives, such as order states. A switch expression can give each state its own result. An arm can also hold a pattern with a limit, such as >= 10, and the word or joins two options."),
         ("Vstupní číslo může být mimo známé členy výčtu. Větev _ dá bezpečný výchozí výsledek.",
          "An input number can fall outside the named enum members. The _ arm supplies a safe default."),
         "var stav = {v} == 1 ? Stav.Hotovo : Stav.Ceka;\nConsole.WriteLine(stav switch { Stav.Hotovo => 4, _ => 0 });\nenum Stav { Ceka, Hotovo }",
