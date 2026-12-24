@@ -46,8 +46,10 @@ def fill(c):
              "Sealed. One called as he fled: \"We will return it someday!\" QUERY: what is \"someday\"? Not even the machine knows when that is."),
             object="lantern_post", prompt=("Zapálit lucernu a bránit kámen", "Light the lantern and guard the stone"),
             waves=[("bandit", 2), ("golem", 2), ("bandit", 3)],
-            found=("Víko drží a kámen zůstává. Na zemi leží provázek se sedmi uzlíky, pro každý kámen jeden.",
-                   "The lid holds and the stone stays put. On the ground lies a string with seven knots, one for each stone."),
+            found=("Víko drží a kámen zůstává. Na zemi leží provázek se sedmi uzlíky, stejný, jakým se v Bratrstvu "
+                   "kdysi značily směny.",
+                   "The lid holds and the stone stays put. On the ground lies a string with seven knots, like the "
+                   "ones the Brotherhood used to mark its shifts."),
             goal=("Víko kamene 8", "The lid of stone 8")),
     ], guild=True)
 
@@ -85,8 +87,10 @@ int main(void) {
 """,
             answers=["8 7", "8 8", "7 7", "7 8"],
             hint=("Ukazatel může mířit na jinou funkci. Sleduj, na kterou míří při každém volání.", "A pointer can aim at another function. Watch which one it aims at on each call."),
-            why=("Ukazatel na funkci se chová jako proměnná. Nejdřív volá dvakrat a po přiřazení plus3.",
-                 "A function pointer behaves like a variable. First it calls dvakrat and after the assignment plus3."),
+            why=("Při prvním volání ukazuje kouzlo na dvakrat, takže čtyřku zdvojnásobí. Po přiřazení ukazuje na "
+                 "plus3, která přičte tři.",
+                 "At the first call, kouzlo points to dvakrat, which doubles four. After the assignment it points to "
+                 "plus3, which adds three."),
             thanks=("Osm a sedm! Vyhrála jsem. Učeň teď tři dny čistí kotlík.", "Eight and seven! I win. The apprentice scrubs the cauldron for three days.")),
         gather(("Runy vysypané u cesty", "Runes Spilled by the Road"),
             ("Otřes mi u cesty vysypal krabičku run. Posbírej je, než si na ně někdo šlápne a omylem se změní v žábu.",

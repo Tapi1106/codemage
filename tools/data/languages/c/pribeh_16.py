@@ -15,14 +15,18 @@ def fill(c):
 
     c.chain(16, CTRNACTKA, ("DOTAZ: smím se na něco zeptat? DOTAZ: už se ptám?", "QUERY: may I ask something? QUERY: am I asking already?"), [
         delivery(("Půjčené kladivo", "The Borrowed Hammer"),
-            ("Dnes jsem si poprvé sama něco půjčila: Ludmilino kladivo. Slíbila jsem, že ho do setmění vrátím. ROZKAZ i DOTAZ: doneseš ho? Ruce mi při tom ještě tuhnou.",
-             "Today I borrowed something on my own for the first time: Ludmila's hammer. I promised to return it by dusk. ORDER and QUERY: will you carry it? My hands still seize up at it."),
+            ("Dnes jsem si poprvé sama něco půjčila: Ludmilino kladivo. Slíbila jsem, že ho do setmění vrátím. DOTAZ: "
+             "doneseš jí ho? Ještě jí to nedokážu říct do očí.",
+             "Today I borrowed something myself for the first time: Ludmila's hammer. I promised to return it by "
+             "dusk. QUERY: will you take it to her? I can't quite face her yet."),
             to=LUDMILA, prompt=("Vrátit kladívko", "Return the hammer"),
             found=("Ludmila potěžká kladívko. „Vrácené a umyté. To umí málokdo. Řekni Čtrnáctce, že si ho může půjčit znovu, když se zeptá.“",
                    "Ludmila weighs the hammer in her hand. \"Returned and washed. Few manage that. Tell Fourteen it may borrow it again, so long as it asks.\"")),
         cache(("Příznaky kamenů", "The Stone Flags"),
-            ("Akademie má skříň, kde má každý kámen svůj přepínač: půjčený, nebo doma. Zámek se ptá na jeden konkrétní kámen. Kolem jsou brouci. DOTAZ: vyženeš je a otevřeš?",
-             "The Academy has a cabinet where each stone has its own switch, borrowed or home. The lock asks about one stone in particular. There are bugs about. QUERY: will you drive them off and open it?"),
+            ("V akademické skříni má každý kámen svůj přepínač: půjčený, nebo doma. Zámek se ptá na jeden konkrétní "
+             "kámen. Kolem jsou brouci. DOTAZ: vyženeš je a otevřeš?",
+             "Each stone has a switch in the Academy's cabinet: out on loan or back home. The lock asks about one "
+             "stone in particular. There are beetles round it. QUERY: will you drive them off and open it?"),
             ("Skříň říká, že všechny kameny jsou doma kromě jednoho. DOTAZ: kterého? ODPOVĚĎ skříně: „strážce“.",
              "The cabinet says every stone is home but one. QUERY: which one? The cabinet ANSWERS: \"keeper\"."),
             enemy="bug", guards=3, prompt=("Zeptat se skříně", "Ask the cabinet"),
@@ -37,8 +41,8 @@ def fill(c):
         scout(("Prázdné místo na výkresu", "The Blank on the Drawing"),
             ("Na stojanu u akademických budov leží starý výkres Srdcostroje. Jedno místo na něm je prázdné a já nevím "
              "proč. DOTAZ: podíváš se na to se mnou?",
-             "An old drawing of the Heart Engine sits on a stand near the Academy buildings. One place on it is empty "
-             "and I don't know why. QUESTION: will you look with me?"),
+             "An old drawing of the Heart-engine sits on a stand near the Academy buildings. One place on it is empty "
+             "and I don't know why. QUERY: will you look with me?"),
             ("Tvar jako hruď. Moje hruď. DOTAZ: proč mi to přijde tak povědomé? Toto se musím ještě naučit unést.",
              "A shape like a chest. My chest. QUERY: why does it look so familiar? I still have to learn how to bear this."),
             object="event_lectern", prompt=("Prohlédnout výkres", "Study the drawing"),
@@ -62,7 +66,7 @@ int main(void) {
     printf("%d", priznaky);
 }
 """,
-            answers=["1", "5", "4", "3"],
+            answers=["1", "5", "4", "0"],
             hint=("Posun 1 o dvě místa dá čtyřku. Zjisti, který z bitů na konci zůstane zapnutý.", "Shifting 1 by two places gives four. Find which bits are still set at the end."),
             why=("Zapnou se bity 2 a 0, to je pětka. Potom se bit 2 vypne a zbude jen bit 0, tedy jednička.",
                  "Bits 2 and 0 are set, which makes five. Then bit 2 is cleared and only bit 0 remains, which is one."),

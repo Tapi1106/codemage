@@ -18,7 +18,7 @@ def fill(c):
             ("Nástroj na hlídání půjček potřebuje krystaly, které si pamatují, kdo co má. Vysypaly se mi po dlažbě "
              "poblíž domu. Jeden z nich nosil Vojta na krku. Posbírej je, prosím.",
              "The tool to track loans needs crystals that remember who has what. I spilt them on the paving near the "
-             "house. Vojta used to wear one round his neck. Please gather them."),
+             "house. Voyta used to wear one round his neck. Please gather them."),
             ("Všechny jsou tady, i ten Vojtův. Myslela jsem, že ho do nástroje dát nedokážu. Dokážu.",
              "All here, Voyta's too. I thought I could never put that one into the tool. I can."),
             object="crystal_2", prompt=("Sebrat krystal", "Pick up the crystal"), count=5, goal=("Krystaly na dlažbě",
@@ -49,9 +49,9 @@ def fill(c):
         ("Když něco skřípe, poslouchám. Když to přestane, utíkám.", "When something squeaks I listen. When it stops, I run."), [
         repair(("Vůz se součástkami", "The Parts Cart"),
             ("Vozík se šroubky uvízl cestou do dílny a tovaryš ho nedostal z místa ani kouzlem. Oprav mu ho, než se "
-             "nám schyluje k další práci.",
+             "nám v dílně zastaví práce.",
              "The cartload of screws got stuck on the way to the workshop and my apprentice couldn't shift it with a "
-             "spell. Fix it for him before the next job comes in."),
+             "spell. Fix it for him before work grinds to a halt."),
             by=person("Tovaryš Rosťa", "Ross the Journeyman", "npc_villager"), obstacle="cart", prompt=("Opravit Rosťovo kouzlo", "Fix Ross's spell")),
         defend(("Ozubená kolečka v ohrožení", "Cogs under Siege"),
             ("Golemové si myslí, že naše ozubená kolečka jsou bonbony. Vysypala se u lesa. Hlídej je, než se vrátím s "
@@ -85,10 +85,11 @@ int main(void) {
     printf("%d", soucet);
 }
 """,
-            answers=["18", "20", "12", "14"],
+            answers=["18", "20", "14", "10"],
             hint=("Podívej se, na kterém indexu pole začíná a kde cyklus začne počítat.", "Look at which index an array starts and where the loop starts counting."),
-            why=("Pole začíná na indexu 0, ale cyklus začíná na 1, takže první zub se vynechá.",
-                 "Arrays start at index 0, but the loop starts at 1, so the first tooth is left out."),
+            why=("Pole začíná na indexu 0, ale cyklus začne na 1. Vynechá první hodnotu, tedy 2, a sečte 4, 6 a 8.",
+                 "The array starts at index 0, but the loop starts at 1. It skips the first value, 2, and adds 4, 6 "
+                 "and 8."),
             thanks=("Takže chybí dvojka. Zapíšu to do protokolu a mechanikovi pod nos.", "So a two is missing. Into the report it goes, and under the mechanic's nose.")),
         cache(("Skříňka s protokoly", "The Report Box"),
             ("Kontrolní protokoly jsou zamčené ve skříňce a kolem ní krouží kostlivci, kteří je nejspíš chtějí opravit. Vyžeň je a otevři ji.",

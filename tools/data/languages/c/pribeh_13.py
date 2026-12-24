@@ -85,7 +85,7 @@ int main(void) {
     free(a);
 }
 """,
-            answers=["0 5 5", "0 0 5", "5 0 5", "1 5 5"],
+            answers=["0 5 5", "0 0 5", "5 0 0", "0 0 0"],
             hint=("calloc paměť vynuluje. Najdi, kolikrát se volá, a pak sleduj přiřazení ukazatelů.",
                   "calloc zeroes the memory. Count the calls and follow the pointer assignment."),
             why=("calloc vynuluje paměť. b ukazuje na stejný kus jako a, takže obě jména vidí stejnou změnu.",

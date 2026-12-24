@@ -58,18 +58,18 @@ def fill(c):
 
     c.chain(5, KRYSPIN, ("Na pramici vezu přesně tolik, kolik spočítám. Ani o komára víc.", "I carry exactly as much as I count on my punt. Not one gnat more."), [
         delivery(("Zpráva přes bažinu", "A Message across the Swamp"),
-            ("Oldřich mi poslal účet za pijavice a jedna položka mi nesedí. Dones mu moje poznámky, ať si to "
-             "přepočítá. Na moje počty stejně nikdy nedá.",
-             "Oldřich sent me the leech bill and one line looks wrong. Take him my notes so he can check the figures. "
-             "He never takes my word for it anyway."),
+            ("Sběrač pijavic mi poslal účet a jedna položka mi nesedí. Dones mu moje poznámky, ať si to přepočítá. Na "
+             "moje počty stejně nikdy nedá.",
+             "The leech gatherer sent me a bill and one line looks wrong. Take him my notes so he can check the "
+             "figures. He never takes my word for it anyway."),
             to=OLDRICH, prompt=("Předat poznámky", "Hand over the notes"),
             found=("Oldřich: Tady píše devět, ale pět a pět je deset. Jedna pijavice mu utekla z účtu. Pošlu mu nový.",
-                   "Oldřich: He's put nine here, but five and five make ten. One leech slipped out of his reckoning. "
+                   "Ulric: He's put nine here, but five and five make ten. One leech slipped out of his reckoning. "
                    "I'll send a new bill.")),
         repair(("Kláda na blátivé cestě", "A Log on the Muddy Track"),
             ("Po posledním zachvění zůstala přes blátivou cestu kláda. S pytli ji nepřelezu. Lída na ni zkusila "
              "kouzlo a kláda se ani nehnula.",
-             "After the last tremor, a log ended up across the muddy track. I can't climb over it with sacks. Lída "
+             "After the last tremor, a log ended up across the muddy track. I can't climb over it with sacks. Lydia "
              "tried a spell and it didn't move."),
             by=person("Sestřenice Lída", "Cousin Lydia", "npc_ada"), obstacle="log", prompt=("Opravit Lídino kouzlo", "Fix Lydia's spell")),
     ])
@@ -82,7 +82,7 @@ def fill(c):
              "A wave tore my net loose, leaving coils of rope along the bank. Gather them so I've something to tie it "
              "with when I pull it out."),
             ("Čtyři smotky. Teď vytáhnu síť a kapr Vojtěch mi může zase klidně uplavat.",
-             "Four coils. Now I can haul in the net and let Vojtěch the carp swim away again."),
+             "Four coils. Now I can haul in the net and let Adalbert the carp swim away again."),
             object="find_rope", prompt=("Sebrat smotek lana", "Pick up a coil of rope"), count=4, goal=("Smotky lana u vody",
                                                                                                                      "Coils of rope by the water")),
         hunt(("Bahňák u tůně", "The Mudlump by the Pool"),
@@ -116,8 +116,8 @@ int main(void) {
         scout(("Stopy v rákosí", "Prints in the Reeds"),
             ("Když jsem minule hvízdal, něco mi odpovědělo z rákosí. Podívej se, co tam po sobě nechalo, já už mám plné ruce sklenic.",
              "Last time I whistled, something whistled back from the reeds. Go and see what it left behind, my hands are full of jars."),
-            ("Boty s podrážkou na záplaty? Ten, kdo tam chodí, šetří. A chodí tam pravidelně.",
-             "Patched soles? Whoever walks there is thrifty. And they walk there regularly."),
+            ("Podrážka se záplatou? Ten, kdo tam chodí, šetří. A chodí tam pravidelně.",
+             "A patched sole? Whoever comes here makes things last. And they come here a lot."),
             object="event_stump", prompt=("Prohlédnout pařez v rákosí", "Search the stump in the reeds"),
             found=("Na pařezu sedí hromádka pláten a kolem jsou hluboké stopy se záplatovanou podrážkou. Vedou od šachty a zpátky.",
                    "A pile of sacking lies on a stump, and deep prints with patched soles surround it. They lead from the shaft and back again."),
@@ -149,10 +149,11 @@ int main(void) {
              "jílem.",
              "The water rose and beetles started burrowing into the bank. Ring the warning bell and keep them off it "
              "while I pack the holes with clay."),
-            ("Hráz drží a voda klesá. Ta rákoska to říká jasně.",
-             "The dyke holds and the water is falling. The reed says so plainly."),
-            object="event_bell", prompt=("Zazvonit a bránit hráz", "Ring the bell and guard the dyke"),
-            waves=[("bug", 3), ("bug", 4)], goal=("Hráz", "The dyke")),
+            ("Díry drží. Voda už se jimi netlačí a brouci si našli měkčí práci jinde.",
+             "The clay's holding. The water has stopped seeping through, and the beetles have found softer work "
+             "elsewhere."),
+            object="event_bell", prompt=("Zazvonit na výstrahu u břehu", "Ring the warning bell by the bank"),
+            waves=[("bug", 3), ("bug", 4)], goal=("Výstražný zvonec u vody", "Warning bell by the water")),
         repair(("Káry s jílem", "The Clay Cart"),
             ("Vůz s jílem se zabořil přesně tam, kde ho potřebuju. Vozka na něj použil kouzlo a vůz se zabořil ještě o kousek hlouběji. Oprav ho, ať vyjede.",
              "The clay cart sank exactly where I need it. The carter used a spell and the cart sank a little deeper. Mend it so it drives out."),

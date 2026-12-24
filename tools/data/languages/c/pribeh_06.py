@@ -47,8 +47,10 @@ def fill(c):
         defend(("Probouzení trvá", "Waking Takes a While"),
             ("Čtrnáctka se ještě zapíná a kostlivci z propasti to slyší. Zazvoň na zvonec na římse a nepusť je k ní, dokud nebude mít otevřené oči.",
              "Fourteen is still booting up and the skeletons from the abyss can hear it. Ring the bell on the ledge and keep them off until its eyes are open."),
-            ("Vstala a řekla: „ROZKAZ: stroj se nesmí zastavit ani zrychlit.“ Pak spočítala lůžka a zeptala se: „Kde je pět kamenů?“ Zatím jsem jí nic nevysvětlil.",
-             "It stood up and said: \"ORDER: the machine must neither stop nor speed up.\" Then it counted the beds and asked: \"Where are five stones?\" I have explained nothing to it yet."),
+            ("Vstala a řekla: „ROZKAZ: stroj se nesmí zastavit ani zrychlit.“ Pak si přepočítala záznamy o kamenech. "
+             "„STAV: pět kamenů chybí.“ Ke každému znala číslo šachty.",
+             "She stood up and said, “ORDER: the machine must neither stop nor speed up.” Then she counted the stones "
+             "in her records. “STATUS: five stones missing.” She knew each shaft number."),
             object="event_bell", prompt=("Zazvonit a bránit Čtrnáctku", "Ring the bell and guard Fourteen"),
             waves=[("skeleton", 2), ("skeleton", 3), ("skeleton", 2)],
             found=("Čtrnáctka se narovnává, z hledí jí proudí modré světlo a poprvé se ozve: „ROZKAZ PŘIJAT.“",
@@ -110,8 +112,10 @@ int main(void) {
 """,
             answers=["7 5", "5 5", "7 7", "5 7"],
             hint=("Zjisti, které z jmen ukazuje na původní lano a které dostalo jen číslo.", "Find which name points at the original rope and which only received a number."),
-            why=("Ukazatel míří na lano, takže zápis přes něj změní lano. Kopie dostala hodnotu dřív a o změně neví.",
-                 "The pointer aims at the rope, so writing through it changes the rope. The copy got its value earlier and knows nothing of the change."),
+            why=("Ukazatel uzel míří na proměnnou lano. Zápis přes *uzel změní lano z pěti na sedm. Hodnota v kopie "
+                 "zůstane pět.",
+                 "The pointer uzel points to the variable lano. Writing through *uzel changes lano from five to "
+                 "seven. The value in kopie stays five."),
             thanks=("Takže uzel táhne originál a kopie si visí bokem. Lana jsou na tom stejně.",
                     "So the knot pulls the original and the copy just hangs off to one side. Ropes are much the same.")),
         delivery(("Lano pro kovářku", "A Rope for the Smith"),

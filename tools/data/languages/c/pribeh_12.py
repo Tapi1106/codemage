@@ -55,7 +55,7 @@ def fill(c):
         repair(("Zadrhlý skladnický vozík", "The Storehand's Stuck Cart"),
             ("Vozík cestou ze skladu uvízl a přes něj se nikam nedá. Kamil na něj poslal kouzlo, které ani "
              "nezablikalo. Pomoz mu, mě už z tlačení bolí záda.",
-             "The cart got stuck on its way from the storehouse and nobody can get past. Kamil's spell didn't even "
+             "The cart got stuck on its way from the storehouse and nobody can get past. Ken's spell didn't even "
              "flicker. Give him a hand. My back's had enough of pushing."),
             by=person("Kolega Kamil", "Ken the Mate", "npc_merchant"), obstacle="cart", prompt=("Opravit Kamilovo kouzlo", "Fix Ken's spell")),
         hunt(("Skřetí schovávaná", "Goblin Hide-and-seek"),
@@ -83,12 +83,12 @@ int main(void) {
     printf("%d %d", bedny[n - 1], n);
 }
 """,
-            answers=["6 3", "9 3", "9 4", "4 2"],
+            answers=["6 3", "9 3", "9 4", "8 2"],
             hint=("Nahoře je bedna na místě n minus jedna. Spočítej, jaké n zůstane po posledním řádku se dvěma minusy.",
                   "The top crate is at position n minus one. Work out what n is left after the line with the two minus signs."),
-            why=("Po dvou vloženích je n čtyři. Příkaz --n ho sníží na tři. Na vrcholu je pak prvek s indexem 2, tedy "
+            why=("Po dvou vloženích je n čtyři. Příkaz n-- ho sníží na tři. Na vrcholu je pak prvek s indexem 2, tedy "
                  "šestka.",
-                 "After two pushes, n is four. The expression --n drops it to three. The new top is at index 2 and "
+                 "After two pushes, n is four. The expression n-- drops it to three. The new top is at index 2 and "
                  "holds six."),
             thanks=("Šestka a tři bedny. Nosič mi dluží pivo, takže teď zase někdo něco dluží.", "Six on top, three crates. The porter owes me a beer, so now someone owes something again.")),
         delivery(("Účet pro Miru", "A Bill for Mira"),

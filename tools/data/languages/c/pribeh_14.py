@@ -53,8 +53,10 @@ def fill(c):
 
     c.chain(14, OSKAR, ("Píšu rychleji, než lidé mluví, takže někdy zapíšu, co teprve řeknou.", "I write faster than people speak, so sometimes I take down what they are about to say."), [
         riddle(("Spis, který zůstal otevřený", "The File Left Open"),
-            ("Napsal jsem program, který spis otevře písmenem A a zavře písmenem C. Jenže se chybnému zápisu něco děje a soud čeká. Co z toho vyjde?",
-             "I wrote a program that opens a file with the letter A and closes it with C. But something happens to a bad entry, and the court is waiting. What comes out?"),
+            ("V programu značí A otevření spisu a C jeho zavření. Když je zápis chybný, funkce skončí dřív. Podívej "
+             "se, jestli se při tom stihne spis zavřít.",
+             "In my program, A means opening the file and C means closing it. The function leaves early if an entry "
+             "is invalid. See whether it closes the file first."),
             by=OSKAR, question=("Co program vypíše?", "What does the program print?"),
             code="""
 #include <stdio.h>
@@ -98,8 +100,8 @@ int main(void) { int kod = spis(-1); printf("%d", kod); }
         repair(("Kláda cestou od soudu", "A Log on the Road from Court"),
             ("Na cestě od soudu leží padlá kláda a soudkyně se přes ni nedostane na oběd. Šimek na ni zkusil kouzlo a "
              "kláda se ani nezachvěla. Vyřiď to.",
-             "A fallen log blocks the road from court, and the judge can't get past it for lunch. Šimek tried a spell "
-             "and it didn't even shake. See to it, will you?"),
+             "A fallen log blocks the road from court, and the judge can't get past it for lunch. Simmons tried a "
+             "spell and it didn't even shake. See to it, will you?"),
             by=person("Vrátný Šimek", "Porter Simmons", "npc_guard"), obstacle="log", prompt=("Opravit Šimkovo kouzlo", "Fix Simmons's spell")),
     ])
 

@@ -86,13 +86,13 @@ def fill(c):
 
     c.chain(4, MASA, ("Na každý bochník vyryju svoje iniciály, ať je jasné, komu chutnal.", "I carve my initials into every loaf, so it is clear who enjoyed it."), [
         delivery(("Bochník s podpisem", "A Signed Loaf"),
-            ("Vilém drží hlídku na cestě a já nemůžu od pece. Dones mu bochník. Iniciály má nahoře, ať si ho nesplete "
+            ("Vilém drží hlídku na cestě a já nemůžu od pece. Dones mu bochník. Iniciála je nahoře, ať si ho nesplete "
              "s cizím.",
-             "William's on watch by the road and I can't leave the oven. Take him a loaf. His initials are on top so "
-             "he knows it's his."),
+             "Will's on watch by the road and I can't leave the oven. Take him a loaf. His initial is on top so he "
+             "knows it's his."),
             to=person("Hlídač brány Vilém", "Will the Gate Warden", "npc_guard"), prompt=("Předat bochník", "Hand over the loaf"),
             found=("Vilém: V.! Konečně chleba s podpisem. Řekni Máše, že mě s ním na hlídce hlad nepřemůže.",
-                   "William: W.! A signed loaf at last. Tell Masha this will keep hunger off my watch.")),
+                   "Will: W.! A signed loaf at last. Tell Masha this will keep hunger off my watch.")),
         riddle(("Počítadlo na peci", "The Counter on the Oven"),
             ("Na pec jsem si napsala počítadlo pečení. Hádáme se s dcerou, co ukáže po třech bochnících.",
              "I wrote a baking counter on the oven. My daughter and I are arguing about what it shows after three loaves."),
@@ -119,7 +119,7 @@ int main(void) { pec(); pec(); pec(); }
             ("Vůz s okny do knihovny se zaklínil cestou a jeden otřes mi z něj udělá střepy. Kamarád Bořek zkusil "
              "kouzlo na vyproštění, ale vůz zůstal, kde byl. Pomoz mu.",
              "The cart carrying the library windows got stuck on the way. One more tremor and it's all shards. My "
-             "friend Bořek tried a spell to free it, but it stayed put. Give him a hand."),
+             "friend Bore tried a spell to free it, but it stayed put. Give him a hand."),
             by=person("Kamarád Bořek", "Bore the Friend", "npc_villager"), obstacle="cart", prompt=("Opravit Bořkovo kouzlo", "Fix Bore's spell")),
         cache(("Písek do tavicí pece", "Sand for the Furnace"),
             ("Jemný písek na sklo mi přivezli v okované bedně a u ní teď okouní lapkové. Myslí si, že je tam zlato. Zažeň je a otevři ji.",

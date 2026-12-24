@@ -87,10 +87,10 @@ int main(void) {
 
     c.chain(10, person("Spojovač Kazimír", "Casimir the Linker", "npc_teacher"),
         ("Deklarace hledá definici a definice deklaraci. Já je jen seznamuju.", "A declaration looks for its definition and vice versa. I merely introduce them."), [
-        repair(("Kmen přes cestu se spojkami", "A Fallen Tree on the Fittings Run"),
+        repair(("Spojky na druhé straně kmene", "Fittings beyond the Fallen Tree"),
             ("Vítr shodil kmen přes cestu, kudy nosím spojky k potrubí. Arnošt se ho pokusil odvalit kouzlem. Pomoz "
              "mu, ať stihnu zakázku.",
-             "The wind brought a tree down across the track I use to carry the pipe fittings. Arnošt tried to roll it "
+             "The wind brought a tree down across the track I use to carry the pipe fittings. Ernie tried to roll it "
              "clear with a spell. Give him a hand so I can finish the job."),
             by=person("Pomocník Arnošt", "Ernie the Helper", "npc_villager"), obstacle="log", prompt=("Opravit Arnoštovo kouzlo", "Fix Ernie's spell")),
         cache(("Truhla se spojkami", "The Chest of Couplings"),

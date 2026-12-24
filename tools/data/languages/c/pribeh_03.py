@@ -87,8 +87,8 @@ int main(void) {
         repair(("Kláda v cestě k dolu", "A Log on the Way to the Mine"),
             ("Výdřeva povolila a jedna kláda zůstala ležet přes přístup k dolu. Kamarád Tonda na ni kouzlil, ale "
              "kláda drží. Mrkni na to, ať se dostanu k práci.",
-             "The timbering gave way and one log ended up across the approach to the mine. My friend Tony tried a "
-             "spell and the log held fast. Take a look so I can get back to work."),
+             "The timbering gave way and one log ended up across the approach to the mine. My mate Tom tried a spell "
+             "and it held fast. Take a look so I can get back to work."),
             by=person("Kamarád Tonda", "Tom the Mate", "npc_guard"), obstacle="log", prompt=("Opravit Tondovo kouzlo", "Fix Tom's spell")),
         cache(("Dynamit, nebo sýr", "Dynamite or Cheese"),
             ("U cesty stojí moje bedna a kolem se motá golem. Buď je v ní dynamit, nebo můj sýr. Obojí tam zraje. "

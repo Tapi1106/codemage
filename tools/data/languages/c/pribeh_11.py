@@ -106,7 +106,7 @@ int main(void) {
         repair(("Kláda na cestě mezi čtvrtěmi", "A Log between Districts"),
             ("Na cestu mezi čtvrtěmi spadla kláda a lidé ji musí obcházet. Metoděj na ni vyzkoušel kouzlo, ale kláda "
              "zůstala ležet. Oprav ho.",
-             "A log fell across the route between districts and people have to walk round it. Metoděj tried a spell "
+             "A log fell across the route between districts and people have to walk round it. Matthew tried a spell "
              "on it, but it stayed put. Can you fix it?"),
             by=person("Kovář Metoděj", "Matthew the Smith", "npc_smith"), obstacle="log", prompt=("Opravit Metodějovo kouzlo", "Fix Matthew's spell")),
         hunt(("Vlci mezi domy a vodou", "Wolves between the Houses and the Water"),
@@ -125,8 +125,9 @@ int main(void) {
         gather(("Kolíky po čtvrtích", "Pegs about the Districts"),
             ("Otřes mi vytrhal měřicí kolíky a bez nich město netuší, kde která čtvrť končí. Posbírej je.",
              "The tremor tore my survey pegs out, and without them the city has no idea where one district ends. Gather them."),
-            ("Pět kolíků, pět hranic. Radnice ti poděkuje, sousedé méně, protože se jim vrací plot.",
-             "Five pegs, five boundaries. The town hall thanks you, the neighbours less so, as their fences are coming back."),
+            ("Pět kolíků, pět hranic. Radnice ti poděkuje. Sousedé možná míň, zjistí totiž, že si posunuli ploty.",
+             "Five stakes, five boundaries. Town hall will thank you. The neighbours might be less pleased when they "
+             "find out where their fences belong."),
             object="mooring_post", prompt=("Vytáhnout kolík", "Pull up the peg"), count=5, goal=("Měřicí kolíky", "The survey pegs")),
         scout(("Kámen, který popošel", "The Stone that Moved"),
             ("Mezní kámen v lese se přes noc posunul o dvě stopy. Jdi se podívat, jestli mu někdo pomohl, nebo to "

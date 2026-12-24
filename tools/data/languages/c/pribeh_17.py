@@ -27,8 +27,8 @@ def fill(c):
         gather(("Čtyři vzkazy", "Four Messages"),
             ("Požádala jsem o radu a ani mi neztuhly ruce. Ludmila, Olovnice, Toník a Vilma mi nechali dopisy kolem "
              "poklopu. DOTAZ: posbíráš je se mnou?",
-             "I asked for advice and my hands didn't even stiffen. Ludmila, Plumbline, Tony and Vilma left letters "
-             "round the hatch. QUESTION: will you gather them with me?"),
+             "I asked for advice and my hands didn't even stiffen. Ludmila, Plumbline, Tony and Wilma left letters "
+             "round the hatch. QUERY: will you gather them with me?"),
             ("ZÁVĚR: do lůžka patří moje destička a pravidlo, ne celá já. DOTAZ: proč mám z toho takovou radost?",
              "CONCLUSION: the socket needs my plate and a rule, not the whole of me. QUERY: why does that make me so glad?"),
             object="find_letter", prompt=("Přečíst vzkaz", "Read the message"), notes=[
@@ -56,8 +56,10 @@ def fill(c):
                        {"args": [[3], [1], 3], "expect_args": [[0], [4], 3], "visible": False}, {"args": [[4], [2], -1], "expect_args": [[4], [2], -1], "visible": False}]),
             goal=("Skříňka s pravidlem", "The rule box")),
         defend(("Tři rovné údery", "Three Even Beats"),
-            ("Destička jde do lůžka a stroj se rozbíhá. To vyplaší všechno, co v šachtě spalo. ROZKAZ i DOTAZ: udržíš to od lůžka, než uslyšíme tři rovné údery?",
-             "The plate goes into the socket and the engine starts up. That will startle everything that slept in the shaft. ORDER and QUERY: will you hold it off the socket until we hear three even beats?"),
+            ("Vložím destičku do lůžka. Až stroj srovná krok, vyplaší to všechno, co v šachtě spí. DOTAZ: udržíš to "
+             "od lůžka, než uslyšíme tři údery ve stejném rytmu?",
+             "I'll fit the plate into its seat. When the machine finds its rhythm, it'll startle everything asleep in "
+             "the shaft. QUERY: will you keep it clear of the seat until we hear three steady beats?"),
             ("Ludmila ti podá Lampu Hlubiny a řekne: „Zítra v šest na šachtě, Vilma i Toník taky.“ DOTAZ: a já? „Jestli budeš chtít.“",
              "Ludmila hands you the Lamp of the Deep and says: \"Six tomorrow at the shaft, Wilma and Tony too.\" QUERY: and me? \"If you like.\""),
             object="event_crystal_socket", prompt=("Vložit destičku a bránit lůžko", "Set the plate in and guard the socket"),
@@ -124,9 +126,11 @@ int main(void) {
             ("Pečeť zůstala v Síni. Klobouk si nechám na mokré boty, je dost hluboký.",
              "The seal stays in the Hall. I am keeping the hat for wet boots, it is deep enough."),
             enemy="bandit", count=5, champion=("Arcimág Samozvanec", "Archmage Self-Appointed"), strength=4.0, goal=("Lapkové před Síní", "Cutthroats before the Hall")),
-        repair(("Balvan pod schody", "The Boulder below the Steps"),
-            ("Od posledního otřesu mi pod schody leží balvan a starší mágové ho neobejdou. Zkusil jsem kouzlo a balvan se ani nezastyděl. Najdi chybu.",
-             "Since the last tremor a boulder has lain below the steps and the elder mages cannot get round it. I tried a spell and the boulder was not even embarrassed. Find the fault."),
+        repair(("Balvan na přístupu k Síni", "A Boulder on the Way to the Hall"),
+            ("Po posledním otřesu zůstal na přístupu k Síni balvan. Starší mágové ho neobejdou. Zkusil jsem kouzlo a "
+             "balvan se ani nezachvěl. Najdi chybu.",
+             "The last tremor left a boulder blocking the way to the Hall. The older mages can't get past. I tried a "
+             "spell and it didn't shift an inch. Find the fault."),
             by=ALFONS, obstacle="rock_big", prompt=("Opravit Alfonsovo kouzlo", "Fix Alfons's spell")),
         scout(("Němý zvon", "The Silent Bell"),
             ("Zvonem svolávám Radu a od rána nevydal ani cink. Mně už kolena neslouží. Dojdi k němu a mrkni, co mu "

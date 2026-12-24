@@ -78,8 +78,8 @@ def fill(c):
              "neztratím.",
              "The tremor scattered the pebbles I use to mark my route. Gather them so I won't get lost on my next "
              "round."),
-            ("Všech pět. Jeden byl mnohem větší, to nebyl můj. Vypadá jako kus stroje.",
-             "All five. One was far bigger and was not mine. It looks like a bit of the machine."),
+            ("Všech pět. Počkej, ten největší není můj. Vypadá jako kus stroje.",
+             "All five. Hang on, the biggest one isn't mine. It looks like a machine part."),
             object="rock", prompt=("Sebrat kamínek", "Pick up the pebble"), count=5, goal=("Rozsypané kamínky",
                                                                                             "Scattered pebbles")),
     ])
@@ -145,8 +145,10 @@ int main(void) {
             object="torch", prompt=("Zapálit oheň a bránit schody", "Light the fire and guard the stairs"),
             waves=[("bug", 3), ("bug", 4), ("bug", 3)], goal=("Schodiště", "The stairway")),
         cache(("Bedna se svíčkami", "The Candle Chest"),
-            ("Svíčky na noční hlídku mám v bedně pod schody, jenže u ní sedí kostlivci a drží si je za své. Zažeň je a otevři ji, než dohoří ta poslední.",
-             "My candles for the night watch are in a chest under the stairs, but skeletons sit by it and hold it as their own. Chase them off and open it before the last one burns out."),
+            ("Svíčky na noční hlídku mám v bedně na nádvoří. Jenže u ní sedí kostlivci a nechtějí mě k ní pustit. "
+             "Zažeň je a otevři bednu, než mi dohoří ta poslední.",
+             "My candles for the night watch are in a chest in the courtyard. Skeletons are sitting by it and won't "
+             "let me near. Chase them off and open the chest before my last candle burns out."),
             ("Svíčky jsou celé. Zapálila jsem tu poslední a zívla jsem, zase přesně.",
              "The candles are whole. I lit the last one and yawned, right on time again."),
             enemy="skeleton", guards=2, goal=("Bedna se svíčkami", "The candle chest")),

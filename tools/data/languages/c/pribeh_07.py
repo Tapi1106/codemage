@@ -51,11 +51,15 @@ def fill(c):
                    "Debtors’."),
             goal=("Truhla Dlužníků", "The Debtors' chest")),
         delivery(("Úpis pro Čtrnáctku", "The IOU for Fourteen"),
-            ("Čtrnáctka má stroj v hlavě celý, ale co je to slib, to se ještě neučila. Dones jí ten úpis. Jsem zvědavá, co řekne, když v něm není ani jeden rozkaz.",
-             "Fourteen has the whole machine in its head but has not yet learnt what a promise is. Take it that IOU. I am curious what it says when there is not one order in it."),
+            ("Čtrnáctka si pamatuje, jak Srdcostroj pracuje, ale slib zatím nikdy nedostala. Dones jí úpis. Jsem "
+             "zvědavá, co řekne, když v něm není ani jeden rozkaz.",
+             "Fourteen remembers how the Heart-engine works, but nobody's ever made her a promise. Take her the IOU. "
+             "I'd like to hear what she makes of it without an order to follow."),
             to=CTRNACTKA, prompt=("Ukázat úpis", "Show the IOU"),
-            found=("Čtrnáctka dlouho čte a potom tiše řekne: „DOTAZ: když se nevrátí, co pak začne chybět?“ Je to poprvé, co se na něco ptá.",
-                   "Fourteen reads for a long while and then says quietly: \"QUERY: if it is never returned, what goes missing next?\" It has never asked anything before.")),
+            found=("Čtrnáctka dlouho čte a potom tiše řekne: „DOTAZ: když kameny nevrátí, co pak začne chybět?“ Je to "
+                   "poprvé, co se na něco ptá.",
+                   "Fourteen reads for a long time and then says, “QUERY: if the stones aren't returned, what goes "
+                   "missing next?” It's the first question she's ever asked.")),
     ], guild=True)
 
     c.chain(7, person("Panoš Hynek", "Hal the Squire", "npc_villager"),
@@ -64,7 +68,7 @@ def fill(c):
             ("Otřes mi převrátil vůz s brněním. Rytíři se v tom hrabou a každý hledá svou levou rukavici. Vítek "
              "zkusil vůz zvednout kouzlem. Pomoz mu, ať se zase dostaneme na cestu.",
              "The tremor overturned my armour cart. The knights are rooting through it, each looking for his own left "
-             "gauntlet. Vítek tried a spell to lift the cart. Help him get us back on the road."),
+             "gauntlet. Wick tried a spell to lift the cart. Help him get us back on the road."),
             by=person("Kamarád Vítek", "Wick the Friend", "npc_guard"), obstacle="cart", prompt=("Opravit Vítkovo kouzlo", "Fix Wick's spell")),
         delivery(("Vzkaz zbrojířce", "A Note for the Armourer"),
             ("Jedné přilbě chybí číslo a zbrojířka bez čísel nespí. Dones jí moje omluvy, než si ho vymyslí.",

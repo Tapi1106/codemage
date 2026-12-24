@@ -29,10 +29,10 @@ def fill(c):
 
     c.chain(1, LUDMILA, ("Polož dlaň na zem. Cítíš to? Zase o kousek pomaleji než včera.", "Put your palm on the ground. Feel that? A touch slower than yesterday."), [
         scout(("Tep pod studnou", "The Pulse under the Well"),
-            ("Slyšíš to? Každých pár vteřin to pod vesnicí bouchne, jako by tam dole bilo srdce. Na kraji vesnice trčí ze země starý kámen "
-             "a při každém úderu se chvěje. Prohlédni ho a řekni mi, co je na něm vyryté.",
-             "Hear that? Every few seconds something thumps under the village, like a heart. An old stone sticks out of the ground at the edge of the village "
-             "and shivers with every beat. Take a look and tell me what is carved on it."),
+            ("Slyšíš to? Každých pár vteřin to pod vesnicí bouchne, jako by tam dole bilo srdce. U cesty poblíž vody "
+             "trčí ze země starý kámen. Prohlédni ho a řekni mi, co je na něm vyryté.",
+             "Hear that? Every few seconds something thumps under the village, like a heart. An old stone sticks out "
+             "of the ground by the road near the water. Go and see what's carved on it."),
             ("Adresa! Děda přísahal, že celé království stojí na jednom velkém stroji. Smáli se mu i na pohřbu. Tak už se nesmějeme.",
              "An address! My grandfather swore the whole kingdom stands on one great machine. They laughed at him even at his funeral. Nobody is laughing now."),
             object="rune_stone_0", prompt=("Přečíst nápis na kameni", "Read the carving"),
