@@ -4,6 +4,7 @@ extends PanelContainer
 ## U cyklu ukáže hodnoty po krocích („0 → 1 → 3 → 6“). Data jsou trace z interpretu (run s limits.trace).
 
 const MAX_HISTORY := 8
+const MAX_VALUE := 72
 const MAX_HEIGHT := 150.0       ## víc krabiček se posouvá, jinak by vytlačily editor
 
 var _flow: HFlowContainer
@@ -27,6 +28,7 @@ func _init() -> void:
 	_flow.add_theme_constant_override("v_separation", 6)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE  # jinak lišta přeskládá krabičky a zase zmizí, donekonečna
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_flow)
 	row.add_child(scroll)
@@ -101,12 +103,12 @@ func _box(key: String, b: Dictionary) -> Control:
 	head.add_theme_constant_override("separation", 12)
 	v.add_child(head)
 	var name_l := Label.new()
-	name_l.text = "%s [%s]" % [key, b.type] if b.type != "" else key
+	name_l.text = _short("%s [%s]" % [key, b.type] if b.type != "" else key, 48)
 	name_l.add_theme_color_override("font_color", UiTheme.DIM)
 	head.add_child(name_l)
 	var val := Label.new()
 	val.name = "Value"
-	val.text = str(b.value)
+	val.text = _short(str(b.value), MAX_VALUE)
 	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val.add_theme_color_override("font_color", UiTheme.ACCENT if b.value != "?" else UiTheme.ERROR)
@@ -116,10 +118,18 @@ func _box(key: String, b: Dictionary) -> Control:
 		var shown := h.slice(maxi(0, h.size() - MAX_HISTORY))
 		var hl := Label.new()
 		hl.name = "History"
-		hl.text = ("… → " if h.size() > MAX_HISTORY else "") + " → ".join(shown)
+		hl.text = ("… → " if h.size() > MAX_HISTORY else "") + " → ".join(shown.map(func(x): return _short(str(x), MAX_VALUE / shown.size())))
 		hl.add_theme_color_override("font_color", UiTheme.TEXT)
 		v.add_child(hl)
+	# celé hodnoty (objekt, slovník, dlouhý text) ukáže nápověda pod myší
+	p.tooltip_text = "\n".join(h) if h.size() > 1 else str(b.value)
 	return p
+
+
+## Dlouhá hodnota nesmí roztáhnout celé okno úkolu.
+static func _short(text: String, longest: int) -> String:
+	text = text.replace("\n", " ")
+	return text if text.length() <= longest else text.left(longest - 1) + "…"
 
 
 func value_of(name: String) -> String:
