@@ -8,6 +8,10 @@ const MAX_CONVERTED := 100000       ## hodnot při převodu do hry; jedno pole v
 var _program: Defs.FunctionNode = null
 var _functions := {}                ## funkce na nejvyšší úrovni: jméno -> FunctionNode
 var _converted := 0
+var _group := 0                     ## vnoření console.group
+var _counts := {}                   ## console.count
+var _clocks := {}                   ## console.time
+var _patterns := {}                 ## přeložené regulární výrazy
 
 
 func _notification(what: int) -> void:
@@ -65,12 +69,17 @@ func _begin(opts: Dictionary) -> void:
 	_queued = 0
 	_converted = 0
 	_label = ""
+	_group = 0
+	_counts = {}
+	_clocks = {}
 
 
 func _call(name: String, args: Array, _opts: Dictionary) -> Variant:
 	var given := args.map(from_game)
 	var out: Variant = _execute(name, given)
 	_drain()
+	if out is V.JsPromise:
+		out = out.result if out.state == V.JsPromise.DONE else null
 	var value: Variant = to_game(out)
 	if not _failed:
 		_ref_args = given.map(to_game)
@@ -133,6 +142,9 @@ func _reachable(from: Variant) -> Dictionary:
 	var waiting := [from]
 	while not waiting.is_empty():
 		var item: Variant = waiting.pop_back()
+		if item is Array:
+			waiting.append_array(item)
+			continue
 		if not item is Object or found.has(item):
 			continue
 		if item is V.Accessor:
@@ -220,26 +232,35 @@ func to_game(value: Variant) -> Variant:
 		return null
 	if value is float:
 		return int(value) if value == floorf(value) and absf(value) <= V.MAX_SAFE else value
+	if value is PackedInt32Array:
+		var small: Variant = Big.to_int(value)
+		return small if small != null else Big.to_float(value)
+	if value is StringName:
+		return symbol_text(value)
+	if value is V.JsDate:
+		return Builtins.Dates.iso(value.time) if not is_nan(value.time) else null
 	if not value is V.JsObject:
 		return value
 	if value.kind == "Vec2":
 		return _vector_of(value)
-	var out: Variant = null
-	if enter_structure():
-		if value is V.JsArray:
-			out = range(value.items.size()).map(func(i): return to_game(item_at(value.items, i)))
-		elif value is V.JsMap and value.kind == "Set":
-			out = value.entries.keys().map(to_game)
-		elif value is V.JsMap:
-			out = {}
-			for key in value.entries:
-				out[to_game(key)] = to_game(value.entries[key])
-		else:
-			out = {}
-			for key in own_keys(value):
-				out[key] = to_game(get_member(value, key))
+	var out: Variant = nested(5, _structure_to_game.bind(value)) if enter_structure() else null
 	leave_structure()
 	return null if _failed else out
+
+
+func _structure_to_game(value: V.JsObject) -> Variant:
+	if value is V.JsArray:
+		return range(value.items.size()).map(func(i): return to_game(item_at(value.items, i)))
+	if value is V.JsMap and value.kind.ends_with("Set"):
+		return value.entries.keys().map(to_game)
+	var out := {}
+	if value is V.JsMap:
+		for key in value.entries:
+			out[to_game(key)] = to_game(value.entries[key])
+	else:
+		for key in own_keys(value):
+			out[key] = to_game(get_member(value, key))
+	return out
 
 
 ## Vector2 z objektu s čísly x a y, jinak null.

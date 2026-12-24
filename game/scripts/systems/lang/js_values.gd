@@ -54,6 +54,9 @@ class JsObject extends RefCounted:
 	var privates: Variant = null    ## soukromá pole #x podle třídy
 	var proto: JsObject
 	var frozen := false
+	var closed := false             ## vlastnosti nejde přidávat
+	var sealed := false             ## ani mazat
+	var locked: Variant = null      ## omezení z defineProperty: klíč -> 1 nejde změnit, 2 nejde smazat, 3 obojí
 
 	func _init(prototype: JsObject) -> void:
 		proto = prototype

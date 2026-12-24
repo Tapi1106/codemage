@@ -5,11 +5,10 @@ extends RefCounted
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Texts := preload("res://scripts/systems/lang/js_text.gd")
 
-const METHODS := {"at": 1, "concat": 1, "entries": 0, "every": 1, "fill": 1, "filter": 1, "find": 1, "findIndex": 1, "findLast": 1,
+const METHODS := {"at": 1, "copyWithin": 2, "toLocaleString": 0, "concat": 1, "entries": 0, "every": 1, "fill": 1, "filter": 1, "find": 1, "findIndex": 1, "findLast": 1,
 	"findLastIndex": 1, "flat": 0, "flatMap": 1, "forEach": 1, "includes": 1, "indexOf": 1, "join": 1, "keys": 0, "lastIndexOf": 1,
 	"map": 1, "pop": 0, "push": 1, "reduce": 1, "reduceRight": 1, "reverse": 0, "shift": 0, "slice": 2, "some": 1, "sort": 1, "splice": 2,
 	"toReversed": 0, "toSorted": 1, "toSpliced": 2, "toString": 0, "unshift": 1, "values": 0, "with": 2}
-const UNSUPPORTED := ["copyWithin", "toLocaleString"]
 
 
 static func arg(args: Array, at: int) -> Variant:
@@ -172,7 +171,7 @@ static func _flatten(rt, items: Array, depth: int, out: Array) -> void:
 		return
 	for item in items:
 		if item is V.JsArray and depth > 0:
-			_flatten(rt, item.items, depth - 1, out)
+			rt.nested(3, _flatten.bind(rt, item.items, depth - 1, out))
 		elif not is_hole(item):
 			out.append(item)
 		if not rt.tick() or not rt.fits_items(out.size()):
@@ -252,7 +251,7 @@ static func join(rt, list: V.JsArray, args: Array) -> Variant:
 	var total := 0
 	if rt.enter_structure():
 		for item in list.items:
-			parts.append("" if item == null or item is Vector2i else rt.to_text(item))
+			parts.append("" if item == null or item is Vector2i else (rt.to_text(item) if not item is Object else rt.nested(8, rt.to_text.bind(item))))
 			total += parts[-1].length() + gap.length()
 			if rt._failed or total > rt.MAX_TEXT + gap.length():
 				break
@@ -267,9 +266,30 @@ static func toString(rt, list: V.JsArray, _args: Array) -> Variant:
 	return join(rt, list, [])
 
 
+static func toLocaleString(rt, list: V.JsArray, args: Array) -> Variant:
+	var parts := PackedStringArray()
+	for item in list.items:
+		var shown: Variant = "" if item == null or item is Vector2i else rt.get_member(item, "toLocaleString")
+		parts.append(rt.to_text(rt.call_function(shown, item, args)) if shown is V.JsFunction else "")
+		if rt._failed or not rt.tick():
+			return null
+	return ",".join(parts)
+
+
+static func copyWithin(rt, list: V.JsArray, args: Array) -> Variant:
+	if not _open(rt, list, "copyWithin", "Cannot assign to read only property '0' of object '[object Array]'"):
+		return null
+	var size := list.items.size()
+	var to := Texts.bound(rt, arg(args, 0), size, 0)
+	var part := list.items.slice(Texts.bound(rt, arg(args, 1), size, 0), Texts.bound(rt, arg(args, 2), size, size))
+	for i in mini(part.size(), size - to):
+		list.items[to + i] = part[i]
+	return list
+
+
 ## Zmrazené pole nejde měnit. Vrací true, když se smí pokračovat.
 static func _open(rt, list: V.JsArray, what: String, message: String) -> bool:
-	if not list.frozen:
+	if not list.frozen and (not list.closed or what in ["sort", "reverse", "fill", "copyWithin"] or (not list.sealed and what in ["pop", "shift"])):
 		return true
 	rt.throw_js("TypeError", message, "Pole je zmrazené, %s ho nemůže změnit." % what, "The array is frozen, %s cannot change it." % what,
 		"Vytvoř změněnou kopii: [...pole].", "Make a changed copy: [...list].")

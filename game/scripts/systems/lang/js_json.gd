@@ -59,12 +59,14 @@ func _write(holder: Variant, key: String, value: Variant, indent: String) -> Var
 		var own: Variant = _rt.get_member(value, "toJSON")
 		if own is V.JsFunction:
 			value = _rt.call_function(own, value, [key])
+	elif value is PackedInt32Array:
+		_rt.throw_js("TypeError", "Do not know how to serialize a BigInt", "BigInt do JSON zapsat nejde.", "A BigInt cannot be written as JSON.", "Převeď ho na text: String(x).", "Convert it to a text: String(x).")
 	if _replacer != null:
 		value = _rt.call_function(_replacer, holder, [key, value])
 	if _rt._failed:
 		return null
 	match typeof(value):
-		TYPE_NIL:
+		TYPE_NIL, TYPE_STRING_NAME:
 			return null
 		TYPE_STRING:
 			return _measure(quote(value))
@@ -81,7 +83,7 @@ func _write(holder: Variant, key: String, value: Variant, indent: String) -> Var
 			_circular(i, key)
 			return null
 	_path.append([value, key])
-	var out: Variant = _structure(value, indent) if _rt.enter_structure() else null
+	var out: Variant = _rt.nested(2, _structure.bind(value, indent)) if _rt.enter_structure() else null
 	_rt.leave_structure()
 	_path.pop_back()
 	return out
@@ -145,10 +147,6 @@ func _constructor(object: V.JsObject) -> String:
 # ---------------------------------------------------------------- čtení
 
 static func parse(rt, args: Array) -> Variant:
-	if args.size() > 1 and args[1] is V.JsFunction:
-		rt.abort("JSON.parse s druhým argumentem neumím.", "JSON.parse with a second argument is not supported.",
-			"Hodnoty uprav až po načtení.", "Change the values after reading them.")
-		return null
 	var reader := new()
 	reader._rt = rt
 	reader._text = rt.to_text(args[0] if not args.is_empty() else null)
@@ -159,7 +157,26 @@ static func parse(rt, args: Array) -> Variant:
 	reader._skip()
 	if not rt._failed and reader._i < reader._text.length():
 		reader._fail("Unexpected non-whitespace character after JSON")
+	if args.size() > 1 and args[1] is V.JsFunction and not rt._failed:
+		var holder: V.JsObject = rt.new_object()
+		holder.props[""] = out
+		out = _revive(rt, holder, "", args[1])
 	return null if rt._failed else out
+
+
+## Druhý argument JSON.parse: funkce dostane každou hodnotu od nejhlubší a vrátí její náhradu.
+static func _revive(rt, holder: V.JsObject, key: String, change: V.JsFunction) -> Variant:
+	var value: Variant = rt.get_member(holder, key)
+	if value is V.JsObject and rt.tick():
+		for inner in rt.own_keys(value):
+			var made: Variant = rt.nested(4, _revive.bind(rt, value, inner, change))
+			if rt._failed:
+				return null
+			if made == null:
+				rt.delete_member(value, inner)
+			else:
+				rt.set_member(value, inner, made)
+	return rt.call_function(change, holder, [key, value])
 
 
 func _skip() -> void:
@@ -200,7 +217,7 @@ func _read() -> Variant:
 		"{", "[":
 			var out: Variant = null
 			if _rt.enter_structure():
-				out = _read_object() if c == "{" else _read_array()
+				out = _rt.nested(3, _read_object if c == "{" else _read_array)
 			_rt.leave_structure()
 			return out
 		'"':

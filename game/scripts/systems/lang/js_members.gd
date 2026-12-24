@@ -98,14 +98,14 @@ func _find(object: V.JsObject, key: String) -> Variant:
 			var found := prototype_of(at)
 			return found if found != null else V.MISSING
 		at = parent_of(at)
-	if object is V.JsMap and key == "size":
+	if key == "size" and object is V.JsMap and not object.kind.begins_with("Weak"):
 		return float(object.entries.size())
 	if key == "constructor":
 		return Builtins.constructor_of(object)
 	return V.MISSING
 
 
-## Vestavěná funkce na Function.prototype neukazuje, protože ten drží další vestavěné funkce a paměť by se neuvolnila.
+## Totéž co Builtins.parent_of, kvůli rychlosti opsané sem.
 func parent_of(object: V.JsObject) -> V.JsObject:
 	return Builtins.FUNCTION if object.proto == null and object is V.JsFunction and object.node == null else object.proto
 
@@ -188,6 +188,8 @@ func _set_item(array: V.JsArray, at: int, value: Variant) -> void:
 			_not_extensible(str(at))
 	elif at < items.size():
 		items[at] = value
+	elif array.closed:
+		_not_extensible(str(at))
 	elif fits_items(at + 1):
 		while items.size() < at:
 			items.append(V.HOLE)
@@ -195,11 +197,7 @@ func _set_item(array: V.JsArray, at: int, value: Variant) -> void:
 
 
 func _write(object: V.JsObject, key: String, value: Variant) -> void:
-	if object.frozen:
-		if has_own(object, key):
-			_read_only(object, key)
-		else:
-			_not_extensible(key)
+	if (object.frozen or object.closed or object.locked != null) and _refuses(object, key):
 		return
 	if object.props.has(key) and not object.props[key] is V.Accessor:
 		object.props[key] = value
@@ -230,13 +228,27 @@ func _write(object: V.JsObject, key: String, value: Variant) -> void:
 		object.props[key] = value
 
 
+## Zamčený objekt změnu odmítne. Setter smí zavolat i tak.
+func _refuses(object: V.JsObject, key: String) -> bool:
+	var own := has_own(object, key)
+	if own and not object.frozen and (object.locked == null or not object.locked.get(key, 0) & 1):
+		return false
+	if (not own and not object.frozen and not object.closed) or _find(object, key) is V.Accessor:
+		return false
+	if own:
+		_read_only(object, key)
+	else:
+		_not_extensible(key)
+	return true
+
+
 func _read_only(object: V.JsObject, key: String) -> void:
-	throw_js("TypeError", "Cannot assign to read only property '%s' of object '%s'" % [key, _shape(object)], "Objekt je zmrazený, %s změnit nejde." % key, "The object is frozen, %s cannot be changed." % key,
+	throw_js("TypeError", "Cannot assign to read only property '%s' of object '%s'" % [key, _shape(object)], "%s je jen ke čtení, změnit nejde." % shown_key(key), "%s is read-only and cannot be changed." % shown_key(key),
 		"Vytvoř změněnou kopii: { ...objekt } nebo [...pole].", "Make a changed copy: { ...object } or [...list].")
 
 
 func _not_extensible(key: String) -> void:
-	throw_js("TypeError", "Cannot add property %s, object is not extensible" % key, "Objekt je zmrazený, %s přidat nejde." % key, "The object is frozen, %s cannot be added." % key,
+	throw_js("TypeError", "Cannot add property %s, object is not extensible" % key, "Objekt je zamčený, %s přidat nejde." % shown_key(key), "The object is locked, %s cannot be added." % shown_key(key),
 		"Vytvoř změněnou kopii: { ...objekt } nebo [...pole].", "Make a changed copy: { ...object } or [...list].")
 
 
@@ -246,8 +258,8 @@ func delete_member(target: Variant, key: String) -> bool:
 		return false
 	if not target is V.JsObject:
 		return true
-	if target.frozen and has_own(target, key):
-		throw_js("TypeError", "Cannot delete property '%s' of %s" % [key, _shape(target)], "Objekt je zmrazený, %s smazat nejde." % key, "The object is frozen, %s cannot be deleted." % key)
+	if (target.frozen or target.sealed or (target.locked != null and target.locked.get(key, 0) & 2)) and has_own(target, key):
+		throw_js("TypeError", "Cannot delete property '%s' of %s" % [key, _shape(target)], "Objekt je zamčený, %s smazat nejde." % shown_key(key), "The object is locked, %s cannot be deleted." % shown_key(key))
 		return false
 	if target is V.JsArray and to_position(key) >= 0:
 		if to_position(key) < target.items.size():
@@ -285,12 +297,12 @@ func own_keys(value: Variant) -> Array:
 ## Klíče pro for…in: i zděděné, metody tříd ne.
 func enumerable_keys(value: Variant) -> Array:
 	var keys := own_keys(value)
-	var at: V.JsObject = value.proto if value is V.JsObject else null
+	var at := parent_of(value) if value is V.JsObject else null
 	while at != null:
 		for key in own_keys(at):
 			if not key in keys:
 				keys.append(key)
-		at = at.proto
+		at = parent_of(at)
 	return keys
 
 
