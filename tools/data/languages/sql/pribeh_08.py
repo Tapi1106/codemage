@@ -85,7 +85,7 @@ def fill(s):
 
     s.chain(8, person("Nosič Rupert", "Rupert the Porter", "npc_merchant"),
         ("Nahoru dvě stě schodů, dolů dvě stě jedna. Jeden se vždycky ztratí.", "Two hundred stairs up, two hundred and one down. One always goes missing."), [
-        repair(("Vůz s knihami", "The Book Cart"),
+        repair(("Knihy cestou k věži", "Books Bound for the Tower"),
             ("Vůz s knihami uvízl cestou k věži a já ho neunesu. Známá čarodějka mi půjčila kouzlo, ale v něm se něco zpřeházelo.",
              "A cart of books is stuck on the way to the tower and I cannot carry it. A mage I know lent me a spell, but something in it got shuffled."),
             by=person("Kouzelnice Líba", "Mage Libby", "npc_ada"), obstacle="cart", prompt=("Opravit Líbino kouzlo", "Fix Libby's spell")),
