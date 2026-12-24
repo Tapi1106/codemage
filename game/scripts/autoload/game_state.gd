@@ -62,16 +62,16 @@ static func save_dir() -> String:
 
 const SAVE_NAME_LENGTH := 48
 const PYTHON_AUTOSAVE := -1
-## Sloty: ≥ 1 ruční (slot_%d.json), 0 a -1 automatické, -2…-4 starší automatické, -5 rychlé uložení.
+## Každý jazyk má vlastní automatické uložení.
+const AUTOSAVES := {"cpp": 0, "python": PYTHON_AUTOSAVE, "javascript": -6, "csharp": -7, "java": -8, "c": -9, "sql": -10}
+const LOWEST_SLOT := -10
+## Sloty: ≥ 1 ruční (slot_%d.json), AUTOSAVES automatické, -2…-4 starší automatické, -5 rychlé uložení.
 const OLD_AUTOSAVES := [-2, -3, -4]
 const QUICK_SAVE := -5
 const NO_SAVE := -100
 ## Automatické uložení starší než tohle se před přepsáním odloží stranou.
 const AUTOSAVE_KEEP_SECONDS := 600
 const THUMBNAIL_SIZE := Vector2i(480, 270)
-const PythonRuntime = preload("res://scripts/systems/python_runtime.gd")
-const PYTHON_STARTER := "def cast(me, world):\n    me.shoot(Element.FIRE, me.facing(), 5)\n"
-const PYTHON_BUILD := "def build():\n    return {\"hp\": 0, \"speed\": 0, \"magic\": 0, \"mana\": 0, \"regen\": 0}\n"
 var coding_language := "cpp"
 var game_id := ""                 ## náhodné číslo rozehrané hry – podle něj se pozná, že autosave patří jinam
 var play_time := 0.0              ## odehrané sekundy (bez hlavního menu a pauzy)
@@ -81,11 +81,12 @@ var _last_thumbnail_key := ""
 
 
 func code_runtime() -> RefCounted:
-	return PythonRuntime.new() if coding_language == "python" else CppLiteRuntime.new()
+	return CodeLanguage.of(coding_language).runtime()
 
 
-static func coding_language_label(id: String) -> String:
-	return "Python" if id == "python" else "C++"
+## Výchozí build() v jazyce hry.
+func default_build() -> String:
+	return str(Balance.build.default_code) if coding_language == "cpp" else CodeLanguage.of(coding_language).build
 
 
 func _ready() -> void:
@@ -126,7 +127,7 @@ func reset() -> void:
 	hint_runes = 3
 	stars = {}
 	flags = []
-	build_code = PYTHON_BUILD if coding_language == "python" else str(Balance.build.default_code)
+	build_code = default_build()
 	player_stats = {}
 	codex.clear()
 	templates.clear()
@@ -140,7 +141,7 @@ func reset() -> void:
 	for i in SLOT_COUNT:
 		var s := SpellData.new()
 		s.name = starter_spell_name() if i == 0 else ("Prázdný slot %d" if Loc.language == "cs" else "Empty slot %d") % (i + 1)
-		s.code = (PYTHON_STARTER if coding_language == "python" else STARTER_SPELL) if i == 0 else ""
+		s.code = CodeLanguage.of(coding_language).starter if i == 0 else ""
 		grimoire.append(s)
 	recompile_all()
 
@@ -240,7 +241,7 @@ func unlock_codex(id: String) -> void:
 ## Nová hra: fáze 1, základní hůlka a róba s ukázkovým kódem.
 func new_game(code_language := "cpp") -> void:
 	var previous_language := coding_language
-	coding_language = "python" if code_language == "python" else "cpp"
+	coding_language = CodeLanguage.valid_id(code_language)
 	language_phase = 1
 	reset()
 	game_id = "%08x%08x" % [randi(), randi()]
@@ -252,7 +253,7 @@ func new_game(code_language := "cpp") -> void:
 		if has_node("/root/Knowledge"):
 			get_node("/root/Knowledge").load_curriculum()
 		if has_node("/root/Tutorial"):
-			get_node("/root/Tutorial").load_curriculum(coding_language == "python")
+			get_node("/root/Tutorial").load_curriculum(coding_language)
 	if has_node("/root/Quests"):
 		if previous_language != coding_language:
 			get_node("/root/Quests").load_defs(coding_language)
@@ -274,16 +275,17 @@ func ensure_starter_gear() -> void:
 # ---------------------------------------------------------------- ukládání (user://saves/)
 
 static func save_path(slot: int) -> String:
+	var language: Variant = AUTOSAVES.find_key(slot)
+	if language != null:
+		return save_dir() + ("autosave.json" if slot == 0 else "autosave_%s.json" % language)
 	match slot:
-		PYTHON_AUTOSAVE: return save_dir() + "autosave_python.json"
-		0: return save_dir() + "autosave.json"
 		QUICK_SAVE: return save_dir() + "quicksave.json"
 		-2, -3, -4: return save_dir() + "autosave_old_%d.json" % (-slot - 1)
 		_: return save_dir() + "slot_%d.json" % slot
 
 
 func current_autosave_slot() -> int:
-	return PYTHON_AUTOSAVE if coding_language == "python" else 0
+	return AUTOSAVES[coding_language]
 
 
 static func thumbnail_path(slot: int) -> String:
@@ -306,7 +308,7 @@ static func _slots_on_disk() -> Array[int]:
 		return found
 	for file in folder.get_files():
 		var slot := NO_SAVE
-		for special: int in [0, PYTHON_AUTOSAVE, QUICK_SAVE] + OLD_AUTOSAVES:
+		for special: int in AUTOSAVES.values() + [QUICK_SAVE] + OLD_AUTOSAVES:
 			if file == save_path(special).get_file():
 				slot = special
 		if slot == NO_SAVE and file.begins_with("slot_"):
@@ -378,7 +380,7 @@ func save_game(slot: int, save_name := "", picture := true) -> bool:
 	if slot <= 0:
 		var previous := save_slot_info(slot)
 		title = str(previous.save_name) if previous.game_id == game_id else ""
-	if (slot == 0 or slot == PYTHON_AUTOSAVE) and not _set_aside_autosave(slot):
+	if slot in AUTOSAVES.values() and not _set_aside_autosave(slot):
 		push_warning("Automatické uložení přeskočeno: pozici jiné hry se nepodařilo odložit.")
 		return false
 	if not title.is_empty():
@@ -451,7 +453,7 @@ func capture_thumbnail() -> Image:
 ## Více automatických uložení těsně po sobě (odměna za úkol) sdílí jeden snímek.
 func _capture_for(slot: int) -> Image:
 	var key := "%s|%s|%d" % [game_id, region_scene, Time.get_ticks_msec() / 5000]
-	if (slot == 0 or slot == PYTHON_AUTOSAVE) and key == _last_thumbnail_key and _last_thumbnail:
+	if slot in AUTOSAVES.values() and key == _last_thumbnail_key and _last_thumbnail:
 		return _last_thumbnail.duplicate()
 	var image := capture_thumbnail()
 	_last_thumbnail = image.duplicate() if image else null
@@ -512,7 +514,7 @@ func quick_key(game: Node, saving: bool) -> void:
 
 
 static func rename_save(slot: int, new_name: String) -> bool:
-	if slot < QUICK_SAVE:
+	if slot < LOWEST_SLOT:
 		return false
 	var path := save_path(slot)
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -529,7 +531,7 @@ static func rename_save(slot: int, new_name: String) -> bool:
 
 
 static func delete_save(slot: int) -> bool:
-	if slot < QUICK_SAVE or DirAccess.remove_absolute(save_path(slot)) != OK:
+	if slot < LOWEST_SLOT or DirAccess.remove_absolute(save_path(slot)) != OK:
 		return false
 	flush_thumbnails()
 	DirAccess.remove_absolute(thumbnail_path(slot))
@@ -607,7 +609,7 @@ static func save_file_info(path: String) -> Dictionary:
 	info.region = int(data.region) if _save_number(data.get("region")) else 0
 	info.level = int(data.level) if _save_number(data.get("level")) else 1
 	info.save_name = _clean_save_name(data.get("save_name", ""))
-	info.coding_language = "python" if str(data.get("coding_language")) == "python" else "cpp"
+	info.coding_language = CodeLanguage.valid_id(data.get("coding_language"))
 	info.damaged = not _valid_save(data)
 	info.play_time = int(data.play_time) if _save_number(data.get("play_time")) else 0
 	info.game_id = str(data.get("game_id", ""))
@@ -691,10 +693,10 @@ func load_data(slot: int) -> bool:
 	if not d is Dictionary or not _valid_save(d):
 		return false
 	var previous_language := coding_language
-	coding_language = "python" if str(d.get("coding_language")) == "python" else "cpp"
+	coding_language = CodeLanguage.valid_id(d.get("coding_language"))
 	if previous_language != coding_language:
 		Knowledge.load_curriculum()
-		Tutorial.load_curriculum(coding_language == "python")
+		Tutorial.load_curriculum(coding_language)
 		Quests.load_defs(coding_language)
 	reset()
 	# starší uložení číslo hry nemá; náhradní zaručí, že se autosave jiné hry před přepsáním odloží

@@ -798,9 +798,9 @@ func _show_guardian_guide() -> void:
 	w.name = "GuardianGuide"
 	w.pauses = false
 	var hack := Controls.key_caption("hack")
-	var python := GameState.coding_language == "python"
-	var target := "[code]target = t[/code]" if python else "[code]s.target = t;[/code]"
-	var reflection := "[code]target = strazce[/code]" if python else "[code]s.target = strazce;[/code]"
+	var language := CodeLanguage.current()
+	var target := "[code]%s[/code]" % language.profile.hack_target
+	var reflection := "[code]%s[/code]" % language.profile.hack_reflection
 	var lines := [
 		"První střela je cvičná a nezraní tě. Až poletí, stiskni [b]%s[/b]." % hack,
 		"V editoru najdi řádek %s. Určuje, koho střela zasáhne. Zkus ji vrátit Strážci." % target,

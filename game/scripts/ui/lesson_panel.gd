@@ -48,7 +48,7 @@ func _init() -> void:
 	_code.custom_minimum_size = Vector2(340, 200)
 	_code.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_code.syntax_highlighter = CppHighlighter.new()
+	_code.syntax_highlighter = LanguageHighlighter.new(CodeLanguage.current())
 	_code.gutters_draw_line_numbers = true
 	_code.add_theme_font_size_override("font_size", Settings.editor_font_size)
 	var dark := StyleBoxFlat.new()

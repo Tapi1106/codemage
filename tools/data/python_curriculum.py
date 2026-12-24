@@ -127,7 +127,7 @@ def main():
             "question":{"q":loc(f"Co vrátí ukázka pro vstup {start}?",f"What does the example return for input {start}?"),
                         "options":options,"correct":0,"why":loc(desc,desc_en)}}
         source = function("cviceni",args,body)
-        templates.append({"id":"py_"+id,"python":True,"entry":"cviceni","phase":min(region,8),"concepts":[id],
+        templates.append({"id":"py_"+id,"code_language": "python","entry":"cviceni","phase":min(region,8),"concepts":[id],
             "signature":f"def cviceni({args}):","title":loc(cs,en),"story":loc(task,task_en),
             "starter_code":function("cviceni",args,"pass"),"solution":source,
             "params":{"a":[0,3],"b":[4,8],"c":[9,12]},

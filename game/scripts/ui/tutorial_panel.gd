@@ -257,7 +257,7 @@ func show_predict(p: Dictionary) -> void:
 			var code := CodeEdit.new()
 			code.editable = false
 			code.text = str(o.code)
-			code.syntax_highlighter = CppHighlighter.new()
+			code.syntax_highlighter = LanguageHighlighter.new(CodeLanguage.current())
 			code.custom_minimum_size = Vector2(0, 120)
 			code.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			code.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY

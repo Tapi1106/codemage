@@ -229,7 +229,7 @@ func test_appearance_settings_update_open_editor() -> void:
 	var previous := Settings.to_dict()
 	var editor := CodePanel.new()
 	add_child_autofree(editor)
-	var syntax := editor.editor.syntax_highlighter as CppHighlighter
+	var syntax := editor.editor.syntax_highlighter as LanguageHighlighter
 	var parchment := UiTheme.parchment_style()
 	var original := parchment.texture
 	Settings.readable_font = true

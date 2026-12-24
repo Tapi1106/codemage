@@ -27,7 +27,6 @@ var _preview := SpellData.new()
 var _range: GameWindow
 var _recipes: GameWindow
 var _loading := false   ## D-175: při načítání slotu se nezapisuje rozepsaná verze
-const EMPTY_SPELL := "void cast(Mage& me, World& world) {\n    \n}\n"
 
 
 func _ready() -> void:
@@ -240,15 +239,8 @@ var _reference_list: VBoxContainer
 
 ## [skupina, vkládaný text, popis] – podle jazyka kouzel.
 func reference_entries() -> Array:
-	if GameState.coding_language == "python":
-		return [["me", "me.shoot(Element.FIRE, me.facing(), 5, 12)", "výstřel: element, směr, síla, volitelný dosah v metrech"],
-			["me", "me.heal(10)", "vyléčení"], ["me", "me.shield(10, 1.0)", "štít: síla, sekundy"],
-			["me", "me.dash(me.facing())", "úskok"], ["me", "me.hp()", "tvoje životy"], ["me", "me.mana()", "tvoje mana"],
-			["me", "me.pos()", "kde stojíš"], ["me", "me.facing()", "kam se díváš"],
-			["world", "world.nearest_enemy()", "nejbližší nepřítel (nebo None)"],
-			["world", "world.distance(a, b)", "vzdálenost dvou bodů"],
-			["enemy", "enemy.pos()", "pozice nepřítele"], ["enemy", "enemy.hp()", "životy nepřítele"],
-			["další", "wait(0.2)", "počkej (s)"], ["další", "print(hodnota)", "vypiš"], ["další", "vec2(0, 0)", "bod / směr"]]
+	if not CodeLanguage.current().is_cpp():
+		return CodeLanguage.current().command_reference()
 	var out: Array = []
 	var groups := {"Mage": "me.", "World": "world.", "Enemy": "e->"}
 	for group in groups:
@@ -344,19 +336,13 @@ func _fit_window() -> void:
 
 
 func _api_help() -> String:
-	if GameState.coding_language == "python":
-		return """[b]Python · herní API[/b]
-def cast(me, world):
-    me.shoot(Element.FIRE, me.facing(), 5)
-
-me.heal(amount)  ·  me.shield(strength, seconds)
-me.dash(direction)  ·  me.hp()  ·  me.mana()
-enemy = world.nearest_enemy()
-if enemy is not None:
-    direction = enemy.pos() - me.pos()
-
-wait(seconds) · print(value) · vec2(x, y)
-%s""" % ("\nworld.summon() volá update(owl, world, state)." if GameState.language_phase >= 7 else "")
+	var language := CodeLanguage.current()
+	if not language.is_cpp():
+		var cs := Loc.language == "cs"
+		var help := "[b]%s · %s[/b]\n%s\n" % [language.label, "herní API" if cs else "game API", str(language.profile.help).replace("[", "[lb]")]
+		if GameState.language_phase >= 7:
+			help += "\n" + ("Vyvolaný pomocník volá %s." if cs else "A summoned helper calls %s.") % str(language.profile.familiar).replace("[", "[lb]")
+		return help
 	return """[color=#7a1f2b]HERNÍ API[/color]
 [color=#1d3b2a]void cast(Mage& me, World& world)[/color]
 
@@ -397,7 +383,7 @@ func open(slot := -1) -> void:
 	visible = true
 	get_tree().paused = true
 	code_panel.flags = GameState.feature_flags()
-	code_panel.python_mode = GameState.coding_language == "python"
+	code_panel.code_language = CodeLanguage.current()
 	code_panel.language = GameState.language
 	code_panel.statement_limit = GameState.wand_statement_limit()
 	code_panel.refresh_palette()
@@ -464,7 +450,7 @@ func select_slot(i: int) -> void:
 
 ## D-175: rozepsaný kód (i jméno) se pamatuje pro každý slot zvlášť – přepnutí slotu, Esc ani uložení hry ho nesmaže.
 func _empty_spell() -> String:
-	return "def cast(me, world):\n    pass\n" if GameState.coding_language == "python" else EMPTY_SPELL
+	return CodeLanguage.current().empty_spell
 
 
 func _remember_draft() -> void:
@@ -661,7 +647,7 @@ func save() -> bool:
 	_loading = false
 	var path := GrimoireExport.export_files()
 	var told := "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
-	var filename := "grimoar.py" if GameState.coding_language == "python" else "grimoar.cpp"
+	var filename := "grimoar." + CodeLanguage.current().extension
 	told += (" Exportováno do %s." if path != "" else " Export do %s se nepovedl.") % filename if Loc.language == "cs" \
 		else (" Exported to %s." if path != "" else " Export to %s failed.") % filename
 	_say(told, path, UiTheme.OK if r.ok and path != "" else UiTheme.WARN)
@@ -673,14 +659,7 @@ func save() -> bool:
 
 func open_field_practice(trial: String) -> void:
 	open(0)
-	var example := "void cast(Mage& me, World& world) {\n    if (me.mana() >= 20) me.shoot(Element::Fire, me.facing(), 5);\n}\n"
-	if trial == "beacons":
-		example = "void cast(Mage& me, World& world) {\n    int sila = 0;\n    for (int i = 1; i <= 3; i++) sila += i;\n    me.shoot(Element::Fire, me.facing(), sila);\n}\n"
-	if GameState.coding_language == "python":
-		example = "def cast(me, world):\n    if me.mana() >= 20:\n        me.shoot(Element.FIRE, me.facing(), 5)\n"
-		if trial == "beacons":
-			example = "def cast(me, world):\n    sila = 0\n    for i in range(1, 4):\n        sila += i\n    me.shoot(Element.FIRE, me.facing(), sila)\n"
-	_open_range(example)
+	_open_range(CodeLanguage.current().profile["practice_beacons" if trial == "beacons" else "practice_mana"])
 
 
 func _open_range(example := "") -> void:

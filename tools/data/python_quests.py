@@ -61,10 +61,10 @@ LESSONS = {
 
 def chapter_trial(entry, args, body, cs, en, cases, prerequisite=""):
     return {
-        "type": "write_function", "python": True, "entry": entry, "constraints": {},
+        "type": "write_function", "code_language": "python", "entry": entry, "constraints": {},
         "prerequisites": [prerequisite] if prerequisite else [],
         "signature": f"def {entry}({args}):", "starter_code": function(entry, args, "pass"),
-        "solution": function(entry, args, body), "python_story": {"cs": cs, "en": en},
+        "solution": function(entry, args, body), "own_story": {"cs": cs, "en": en},
         "tests": [{"args": arguments, "expect": result, "visible": i < 2}
                   for i, (arguments, result) in enumerate(cases)],
     }
@@ -138,11 +138,11 @@ def main():
         original = json.loads((DATA / "quests" / (qid + ".json")).read_text(encoding="utf-8"))
         entry = original["entry"]
         variants[qid] = {
-            "type": "write_function", "python": True, "constraints": {},
+            "type": "write_function", "code_language": "python", "constraints": {},
             "signature": f"def {entry}({args}):",
             "starter_code": function(entry, args, "pass"),
             "solution": function(entry, args, body),
-            "python_story": {"cs": cs, "en": en},
+            "own_story": {"cs": cs, "en": en},
         }
     variants.update(python_chapters())
     variants["r1_q08"] = chapter_trial("cvicne", "damage", "return 0",
@@ -154,11 +154,11 @@ def main():
         ("r1_e2", "hadej", "a = 7 // 2\nprint(a)", "3"),
         ("r1_c1", "cedulka", "pocet = 3\npismeno = 'B'\nprint(pismeno)\nprint(pocet * 2)", "B\n6"),
     ]:
-        variants[qid] = {"type": "predict_output", "python": True, "entry": entry, "code": function(entry, "", body),
-                         "solution": choice, "python_story": {"cs": "Předpověz, co funkce vypíše.", "en": "Predict what the function prints."}}
+        variants[qid] = {"type": "predict_output", "code_language": "python", "entry": entry, "code": function(entry, "", body),
+                         "solution": choice, "own_story": {"cs": "Předpověz, co funkce vypíše.", "en": "Predict what the function prints."}}
     demo = function("ukazka", "", "print(7 // 2)\nprint(7 / 2)\nprint(7 % 2)")
-    variants["r1_e1"] = {"type": "demo", "python": True, "starter_code": demo, "solution": demo, "constraints": {},
-                        "python_story": {"cs": "Porovnej výsledek //, / a % v Pythonu.", "en": "Compare the results of //, / and % in Python."}}
+    variants["r1_e1"] = {"type": "demo", "code_language": "python", "starter_code": demo, "solution": demo, "constraints": {},
+                        "own_story": {"cs": "Porovnej výsledek //, / a % v Pythonu.", "en": "Compare the results of //, / and % in Python."}}
     defs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (DATA / "quests").glob("*.json")}
     variants.update(supplemental(defs, function, chapter_trial))
     for qid, titles in {
@@ -168,9 +168,9 @@ def main():
         "r12_main": ("Sklady Algoritmů","Algorithm Warehouses"),
         "r16_main": ("Akademie Pythonu","Python Academy"),
     }.items():
-        variants.setdefault(qid, {})["python_title"] = dict(zip(("cs","en"), titles))
+        variants.setdefault(qid, {})["own_title"] = dict(zip(("cs","en"), titles))
     for qid, variant in variants.items():
-        if variant.get("python") and variant.get("type", defs[qid]["type"]) in {"demo", "predict_output"}:
+        if variant.get("code_language") and variant.get("type", defs[qid]["type"]) in {"demo", "predict_output"}:
             variant["tests"] = []
     (DATA / "python_quests.json").write_text(json.dumps(variants, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 

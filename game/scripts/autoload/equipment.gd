@@ -134,7 +134,7 @@ func call_hook(equip_slot: String, args: Array, player: Node3D) -> Dictionary:
 		message.emit(line, "print")
 	_active_hooks.erase(equip_slot)
 	r.guard_recovery = host.guard_recovery
-	if GameState.coding_language == "python" and equip_slot in ["helmet", "gloves"]:
+	if not CodeLanguage.current().is_cpp() and equip_slot in ["helmet", "gloves"]:   # C++ mění kouzlo přes referenci
 		var change: Variant = r.return_value
 		r.ref_args = [change] if change is Dictionary and change.get("damage") is int else []
 	return r

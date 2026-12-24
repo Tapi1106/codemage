@@ -1,6 +1,6 @@
 {
   "uderu": {
-    "python": true,
+    "code_language": "python",
     "template": "def uderu(hodina):\n    pocet = 0\n    while True:\n        pocet += 1\n    return pocet\n",
     "solution": "def uderu(hodina):\n    pocet = 0\n    while pocet < hodina:\n        pocet += 1\n    return pocet\n",
     "story": {
@@ -9,7 +9,7 @@
     }
   },
   "prkna": {
-    "python": true,
+    "code_language": "python",
     "template": "def prkna(delka):\n    polozeno = 0\n    for i in range(1, delka):\n        polozeno += 1\n    return polozeno\n",
     "solution": "def prkna(delka):\n    polozeno = 0\n    for i in range(1, delka + 1):\n        polozeno += 1\n    return polozeno\n",
     "story": {
@@ -18,7 +18,7 @@
     }
   },
   "utocit": {
-    "python": true,
+    "code_language": "python",
     "template": "def utocit(pritel, hp):\n    return pritel\n",
     "solution": "def utocit(pritel, hp):\n    return not pritel and hp > 0\n",
     "story": {
@@ -27,7 +27,7 @@
     }
   },
   "kroky": {
-    "python": true,
+    "code_language": "python",
     "template": "def kroky():\n    return 3\n",
     "solution": "def kroky():\n    return 10\n",
     "story": {
@@ -36,7 +36,7 @@
     }
   },
   "stit": {
-    "python": true,
+    "code_language": "python",
     "template": "def stit(hp):\n    return hp < 0\n",
     "solution": "def stit(hp):\n    return hp < 30\n",
     "story": {
@@ -45,7 +45,7 @@
     }
   },
   "reaguj": {
-    "python": true,
+    "code_language": "python",
     "template": "def reaguj(hp, mana):\n    return 0\n",
     "solution": "def reaguj(hp, mana):\n    if mana < 6:\n        return 0\n    if hp < 30:\n        return 1\n    return 2\n",
     "story": {

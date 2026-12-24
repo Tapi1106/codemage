@@ -119,7 +119,7 @@ static func region_status(region: int) -> String:
 static func language_rows() -> Array:
 	var cs := _cs()
 	var out: Array = []
-	var python := GameState.coding_language == "python"
+	var language := CodeLanguage.current()
 	for l in LANGUAGE:
 		var region := int(l.region)
 		var unlocked := GameState.language_phase >= int(l.phase)
@@ -136,8 +136,8 @@ static func language_rows() -> Array:
 				% [region - 1, region_name(region - 1)]
 		var what: String = l.what[0 if cs else 1]
 		var example: String = l.example
-		if python:
-			var topic: String = Knowledge.python_curriculum().primary[str(region)]
+		if not language.is_cpp():
+			var topic: String = language.curriculum().primary[str(region)]
 			var lesson := Lessons.lesson(topic)
 			what = Lessons.txt(lesson.text)
 			example = str(lesson.example.code).replace("{v}", str(lesson.example.start))
@@ -186,11 +186,12 @@ static func bbcode(only_region := 0) -> String:
 	var gold := "#e8b23a"
 	var lines: Array = []
 	var phase := GameState.language_phase
-	var python := GameState.coding_language == "python"
+	var language := CodeLanguage.current()
+	var own := not language.is_cpp()
 	lines.append("[font_size=30][b]%s[/b][/font_size]" % ("Co už smíš psát v kódu" if cs else "What you can write in code"))
-	if python:
-		lines.append("[color=%s]%s[/color]" % [dim, ("Fáze %d z 8 odemyká herní API. Pythonové příklady jsou seřazené podle regionů." if cs
-			else "Phase %d of 8 unlocks game APIs. Python examples are ordered by region.") % phase])
+	if own:
+		lines.append("[color=%s]%s[/color]" % [dim, ("Fáze %d z 8 odemyká herní API. Příklady (%s) jsou seřazené podle regionů." if cs
+			else "Phase %d of 8 unlocks game APIs. The %s examples are ordered by region.") % [phase, language.label]])
 	else:
 		lines.append("[color=%s]%s[/color]" % [dim, (
 			"Kouzla, úkoly i předměty běží v jazyce, který jsi už poznal. Když použiješ něco zamčeného (třeba if dřív, než projdeš Les Podmínek), kód se nespustí a editor napíše, kde se to naučíš. Teď máš fázi jazyka %d z 8." if cs else
@@ -204,7 +205,7 @@ static func bbcode(only_region := 0) -> String:
 		lines.append("%s  [b]%s %d[/b] – %s" % [tag, "Fáze" if cs else "Phase", row.phase, row.what])
 		lines.append("    [color=%s]%s[/color]" % [dim, row.where])
 		if row.unlocked:
-			lines.append("    [code]%s[/code]" % str(row.example).strip_edges().replace("[", "[lb]") if python else str(row.example).replace("\n", "  "))
+			lines.append("    [code]%s[/code]" % str(row.example).strip_edges().replace("[", "[lb]") if own else str(row.example).replace("\n", "  "))
 	var act2_open := GameState.region >= 10 or Quests.state("r9_boss") == "done"
 	if only_region == 0 or only_region >= 9:
 		lines.append("")
@@ -212,8 +213,8 @@ static func bbcode(only_region := 0) -> String:
 		(("[color=%s][b]Odemčeno[/b][/color]" if cs else "[color=%s][b]Unlocked[/b][/color]") % ok) if act2_open
 			else (("[color=%s][b]Zamčeno[/b][/color]" if cs else "[color=%s][b]Locked[/b][/color]") % lock),
 		"2. dějství" if cs else "Act 2",
-		("samostatné programy, vstup, výstup, algoritmy a testy v Pythonu" if cs
-				else "standalone Python programs, input, output, algorithms and tests") if python
+		(("samostatné programy, algoritmy a testy, vše v jazyce %s" if cs
+				else "standalone programs, algorithms and tests, all in %s") % language.label) if own
 			else ("skutečný kompilátor C++ (g++ / clang / MSVC), celé C++20, více souborů, cin a main()" if cs
 				else "a real C++ compiler (g++ / clang / MSVC), full C++20, multiple files, cin and main()")])
 		lines.append("    [color=%s]%s[/color]" % [dim, (

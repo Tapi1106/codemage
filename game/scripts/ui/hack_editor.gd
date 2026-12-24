@@ -97,7 +97,7 @@ func open_session(def: BossSpellDef, code: String, time_limit: float) -> void:
 	_deadline_ms = Time.get_ticks_msec() + int(time_limit * 1000.0) if time_limit > 0.0 else 0
 	_title.text = "HACK: %s" % def.display_name()
 	_hint.text = str(def.meta.get("hint", ""))
-	code_panel.python_mode = def.python_mode
+	code_panel.code_language = def.language
 	code_panel.flags = def.flags()
 	code_panel.entry_function = def.entry
 	code_panel.locked_lines = def.locked_lines()

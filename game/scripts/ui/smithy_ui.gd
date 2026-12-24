@@ -42,9 +42,13 @@ func open_smithy() -> void:
 				GameState.wand_tier = target_item.tier
 			Equipment.changed.emit()
 	var challenge := CHALLENGE
-	if GameState.coding_language == "python":
-		challenge = CHALLENGE.duplicate()
-		challenge.merge({"python": true, "template": "def onHit(incoming, me):\n    return {'amount': incoming['amount']}\n"}, true)
+	var language := CodeLanguage.current()
+	if not language.is_cpp():
+		challenge = CHALLENGE.duplicate(true)
+		challenge.code_language = language.id
+		challenge.template = language.profile.smithy
+		for test in challenge.tests:
+			test.partial = true   # typové jazyky vrátí celou strukturu, úkol sleduje jen amount
 	_show_upgrade(idx, cost)
 	open_function(Loc.t("ui.upgrade"), desc, challenge, challenge.template, solved)
 	_turn_in.text = "Vylepšit" if Loc.language == "cs" else "Upgrade"

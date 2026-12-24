@@ -1,626 +1,626 @@
 {
   "r1_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def poklad():",
     "starter_code": "def poklad():\n    pass\n",
     "solution": "def poklad():\n    zlataki = 10\n    return zlataki\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať počet 10 pomocí proměnné.",
       "en": "Return the count 10 using a variable."
     }
   },
   "r1_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def cena(kusy, zaKus):",
     "starter_code": "def cena(kusy, zaKus):\n    pass\n",
     "solution": "def cena(kusy, zaKus):\n    return kusy * zaKus\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať počet kusů krát cenu za kus.",
       "en": "Return the number of items times the unit price."
     }
   },
   "r1_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def prumer(a, b):",
     "starter_code": "def prumer(a, b):\n    pass\n",
     "solution": "def prumer(a, b):\n    return (a + b) // 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať průměr zaokrouhlený dolů. V Pythonu k celočíselnému dělení slouží //.",
       "en": "Return the average rounded down. Use // for floor division."
     }
   },
   "r1_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def polovina(x):",
     "starter_code": "def polovina(x):\n    pass\n",
     "solution": "def polovina(x):\n    return x / 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať přesnou polovinu. Operátor / dává v Pythonu desetinný výsledek.",
       "en": "Return the exact half. In Python / produces a floating-point result."
     }
   },
   "r1_q06": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def otevri(hloubka):",
     "starter_code": "def otevri(hloubka):\n    pass\n",
     "solution": "def otevri(hloubka):\n    return hloubka >= 3\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať True, pokud je hloubka alespoň 3, jinak False.",
       "en": "Return True when the depth is at least 3 and False otherwise."
     }
   },
   "r1_q09": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def pokladna(jablka, hrusky):",
     "starter_code": "def pokladna(jablka, hrusky):\n    pass\n",
     "solution": "def pokladna(jablka, hrusky):\n    trzba = jablka * 3 + hrusky * 4\n    return trzba % 3\n",
-    "python_story": {
+    "own_story": {
       "cs": "Jablko stojí 3 a hruška 4. Vrať zbytek po rozdělení tržby mezi tři osoby.",
       "en": "Apples cost 3 and pears 4. Return the remainder after dividing the takings among three people."
     }
   },
   "r1_road_lanterns": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def olej(lucerny, naLucernu):",
     "starter_code": "def olej(lucerny, naLucernu):\n    pass\n",
     "solution": "def olej(lucerny, naLucernu):\n    return lucerny * naLucernu\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať celkovou spotřebu oleje ze spotřeby jedné lucerny a jejich počtu.",
       "en": "Return total oil use from the number of lanterns and oil per lantern."
     }
   },
   "r1_shrine_ward": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def drzi(sila, minimum):",
     "starter_code": "def drzi(sila, minimum):\n    pass\n",
     "solution": "def drzi(sila, minimum):\n    return sila >= minimum\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať, zda síla dosáhne požadovaného minima.",
       "en": "Return whether power meets the required minimum."
     }
   },
   "r1_e3": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def prumer(a, b):",
     "starter_code": "def prumer(a, b):\n    pass\n",
     "solution": "def prumer(a, b):\n    return (a + b) / 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať přesný aritmetický průměr dvou čísel.",
       "en": "Return the exact arithmetic mean of the two numbers."
     }
   },
   "r1_e4": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def zbyde(kusy):",
     "starter_code": "def zbyde(kusy):\n    pass\n",
     "solution": "def zbyde(kusy):\n    return kusy % 4 + 1\n",
-    "python_story": {
+    "own_story": {
       "cs": "Ke zbytku po rozdělení kusů do čtveřic přičti 1.",
       "en": "Add 1 to the remainder after dividing the pieces into groups of four."
     }
   },
   "r1_e5": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def celkem(kusy, cena):",
     "starter_code": "def celkem(kusy, cena):\n    pass\n",
     "solution": "def celkem(kusy, cena):\n    return kusy * cena + 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "K součinu ceny a počtu kusů přičti poplatek 2.",
       "en": "Add a fee of 2 to the unit price times the quantity."
     }
   },
   "r1_v1": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def hlidka():",
     "starter_code": "def hlidka():\n    pass\n",
     "solution": "def hlidka():\n    strazni = 4\n    strazni += 2\n    return strazni\n",
-    "python_story": {
+    "own_story": {
       "cs": "Hlídka měla čtyři strážné a přišli další dva. Vrať konečný počet.",
       "en": "The patrol had four guards and two more joined. Return the final count."
     }
   },
   "r1_v2": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def posila():",
     "starter_code": "def posila():\n    pass\n",
     "solution": "def posila():\n    vojaci = 0\n    vojaci += 3\n    return vojaci\n",
-    "python_story": {
+    "own_story": {
       "cs": "Začni s nulou, přičti tři vojáky a vrať počet.",
       "en": "Start at zero, add three soldiers, and return the count."
     }
   },
   "r2_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def cesta(vlci):",
     "starter_code": "def cesta(vlci):\n    pass\n",
     "solution": "def cesta(vlci):\n    if vlci >= 3:\n        return 2\n    return 1\n",
-    "python_story": {
+    "own_story": {
       "cs": "Při alespoň třech vlcích zvol brod (2), jinak stezku (1).",
       "en": "Choose the ford (2) for at least three wolves, otherwise the path (1)."
     }
   },
   "r2_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def naklad(polena):",
     "starter_code": "def naklad(polena):\n    pass\n",
     "solution": "def naklad(polena):\n    if polena == 0:\n        return 0\n    elif polena <= 10:\n        return 1\n    elif polena <= 25:\n        return 2\n    return 3\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať kategorii nákladu: prázdný 0, do 10 je 1, do 25 je 2, jinak 3.",
       "en": "Return the load category: empty 0, up to 10 is 1, up to 25 is 2, otherwise 3."
     }
   },
   "r2_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def kacet(vyska, chraneny):",
     "starter_code": "def kacet(vyska, chraneny):\n    pass\n",
     "solution": "def kacet(vyska, chraneny):\n    return vyska > 8 and not chraneny\n",
-    "python_story": {
+    "own_story": {
       "cs": "Kácej, jen když je strom vyšší než 8 a není chráněný.",
       "en": "Cut down only trees taller than 8 that are not protected."
     }
   },
   "r2_q06": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def ucinek(den):",
     "starter_code": "def ucinek(den):\n    pass\n",
     "solution": "def ucinek(den):\n    dny = {1: 5, 2: 8, 3: 12}\n    return dny.get(den, 1)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Najdi účinek ve slovníku. Dny 1, 2 a 3 mají hodnoty 5, 8 a 12, ostatní mají 1.",
       "en": "Look up the effect. Days 1, 2 and 3 give 5, 8 and 12; other days give 1."
     }
   },
   "r2_q07": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def pustit(heslo, znak):",
     "starter_code": "def pustit(heslo, znak):\n    pass\n",
     "solution": "def pustit(heslo, znak):\n    return heslo == 42 and znak\n",
-    "python_story": {
+    "own_story": {
       "cs": "Pusť pouze toho, kdo zná heslo 42 a má znak.",
       "en": "Allow only someone with password 42 and the badge."
     }
   },
   "r2_q09": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def brod(voda, naklad, kun):",
     "starter_code": "def brod(voda, naklad, kun):\n    pass\n",
     "solution": "def brod(voda, naklad, kun):\n    return (voda <= 3 and naklad <= 20) or (kun and voda <= 5)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přechod je možný při vodě nejvýš 3 a nákladu do 20, nebo s koněm při vodě nejvýš 5.",
       "en": "Cross with water up to 3 and load up to 20, or with a horse and water up to 5."
     }
   },
   "r2_q10": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def klid(vitr, dest):",
     "starter_code": "def klid(vitr, dest):\n    pass\n",
     "solution": "def klid(vitr, dest):\n    return not (vitr or dest)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať True, pokud nefouká ani neprší.",
       "en": "Return True if there is neither wind nor rain."
     }
   },
   "r3_grand_ritual": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def runy(kruhy, runy_v_kruhu):",
     "starter_code": "def runy(kruhy, runy_v_kruhu):\n    pass\n",
     "solution": "def runy(kruhy, runy_v_kruhu):\n    pocet = 0\n    for kruh in range(kruhy):\n        for runa in range(runy_v_kruhu + kruh):\n            pocet += 1\n    return pocet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej runy ve všech kruzích. Každý další má o jednu runu více.",
       "en": "Count the runes in all circles. Each successive circle has one additional rune."
     }
   },
   "r3_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def vozik(n):",
     "starter_code": "def vozik(n):\n    pass\n",
     "solution": "def vozik(n):\n    soucet = 0\n    for i in range(1, n + 1):\n        soucet += i\n    return soucet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti kameny očíslované od 1 do n včetně.",
       "en": "Add the stones numbered from 1 through n."
     }
   },
   "r3_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def sloupy(delka):",
     "starter_code": "def sloupy(delka):\n    pass\n",
     "solution": "def sloupy(delka):\n    pocet = 0\n    for metr in range(delka + 1):\n        pocet += 1\n    return pocet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej sloupy po metrech včetně začátku a konce.",
       "en": "Count one pillar per meter including both endpoints."
     }
   },
   "r3_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def sestup(vyska):",
     "starter_code": "def sestup(vyska):\n    pass\n",
     "solution": "def sestup(vyska):\n    kroky = 0\n    while vyska > 0:\n        vyska -= 3\n        kroky += 1\n    return kroky\n",
-    "python_story": {
+    "own_story": {
       "cs": "Počítej kroky, každý sníží výšku o tři. Zastav se v údolí.",
       "en": "Count steps, each lowering the height by three. Stop in the valley."
     }
   },
   "r3_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def zimy(ovce):",
     "starter_code": "def zimy(ovce):\n    pass\n",
     "solution": "def zimy(ovce):\n    zimy = 0\n    while ovce < 100:\n        ovce *= 2\n        zimy += 1\n    return zimy\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej zimy potřebné k dosažení alespoň 100 ovcí. Za každou zimu se stádo zdvojnásobí.",
       "en": "Count winters until there are at least 100 sheep. The flock doubles each winter."
     }
   },
   "r3_q07": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def pevna(prkna):",
     "starter_code": "def pevna(prkna):\n    pass\n",
     "solution": "def pevna(prkna):\n    dobrych = 0\n    for i in range(1, prkna + 1):\n        if i % 3 == 0:\n            continue\n        dobrych += 1\n    return dobrych\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej zdravá prkna. Každé třetí prkno přeskoč.",
       "en": "Count the sound planks. Skip every third plank."
     }
   },
   "r3_q09": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def schody(n):",
     "starter_code": "def schody(n):\n    pass\n",
     "solution": "def schody(n):\n    kameny = 0\n    for rada in range(1, n + 1):\n        for kamen in range(rada):\n            kameny += 1\n    return kameny\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej kameny v n řadách. V každé řadě je tolik kamenů, kolik je její číslo.",
       "en": "Count stones in n rows. Each row has as many stones as its row number."
     }
   },
   "r3_q10": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def policka(radky, sloupce):",
     "starter_code": "def policka(radky, sloupce):\n    pass\n",
     "solution": "def policka(radky, sloupce):\n    pocet = 0\n    for r in range(radky):\n        for s in range(sloupce):\n            pocet += 1\n    return pocet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Projdi obdélníkovou mapu vnořenými cykly a spočítej všechna políčka.",
       "en": "Visit every cell of a rectangular map with nested loops and count them."
     }
   },
   "r4_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def nejvetsi(a, b, c):",
     "starter_code": "def nejvetsi(a, b, c):\n    pass\n",
     "solution": "def nejvetsi(a, b, c):\n    return vetsi(vetsi(a, b), c)\n\n\ndef vetsi(a, b):\n    if a > b:\n        return a\n    return b\n",
-    "python_story": {
+    "own_story": {
       "cs": "Pomocnou funkcí vyber větší ze dvou hodnot. Použij ji k nalezení největší ze tří.",
       "en": "Write a helper selecting the larger of two values. Use it to find the largest of three."
     }
   },
   "r4_q09": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def faktorial(n):",
     "starter_code": "def faktorial(n):\n    pass\n",
     "solution": "def faktorial(n):\n    if n <= 1:\n        return 1\n    return n * faktorial(n - 1)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vypočti faktoriál rekurzí. Pro n nejvýš 1 vrať 1.",
       "en": "Calculate the factorial recursively. Return 1 when n is at most 1."
     }
   },
   "r4_q10": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def soucet(n):",
     "starter_code": "def soucet(n):\n    pass\n",
     "solution": "def soucet(n):\n    if n <= 0:\n        return 0\n    return n + soucet(n - 1)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej součet 1 až n rekurzí. Pro n nejvýš 0 vrať 0.",
       "en": "Recursively sum 1 through n. Return 0 when n is at most 0."
     }
   },
   "r4_q11": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def hanoj(n):",
     "starter_code": "def hanoj(n):\n    pass\n",
     "solution": "def hanoj(n):\n    if n == 0:\n        return 0\n    return 2 * hanoj(n - 1) + 1\n",
-    "python_story": {
+    "own_story": {
       "cs": "Použij vztah hanoj(n) = 2 × hanoj(n − 1) + 1 a základ hanoj(0) = 0.",
       "en": "Use hanoj(n) = 2 × hanoj(n − 1) + 1 with base case hanoj(0) = 0."
     }
   },
   "r5_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def ulovek(ryby):",
     "starter_code": "def ulovek(ryby):\n    pass\n",
     "solution": "def ulovek(ryby):\n    soucet = 0\n    for hmotnost in ryby:\n        soucet += hmotnost\n    return soucet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Projdi seznam ryb a sečti jejich váhy.",
       "en": "Visit the fish in the list and sum their weights."
     }
   },
   "r5_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def nejvetsi(ryby):",
     "starter_code": "def nejvetsi(ryby):\n    pass\n",
     "solution": "def nejvetsi(ryby):\n    nejvetsi = ryby[0]\n    for ryba in ryby:\n        if ryba > nejvetsi:\n            nejvetsi = ryba\n    return nejvetsi\n",
-    "python_story": {
+    "own_story": {
       "cs": "Najdi nejvyšší váhu v neprázdném seznamu.",
       "en": "Find the largest weight in a nonempty list."
     }
   },
   "r5_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def pytle(vahy):",
     "starter_code": "def pytle(vahy):\n    pass\n",
     "solution": "def pytle(vahy):\n    celkem = 0\n    for i in range(len(vahy)):\n        celkem += vahy[i]\n    return celkem\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti váhy pytlů pomocí indexů seznamu.",
       "en": "Sum the bag weights using list indices."
     }
   },
   "r5_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def bylinky(jmena, pismeno):",
     "starter_code": "def bylinky(jmena, pismeno):\n    pass\n",
     "solution": "def bylinky(jmena, pismeno):\n    pocet = 0\n    for jmeno in jmena:\n        if jmeno and jmeno[0] == pismeno:\n            pocet += 1\n    return pocet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej názvy začínající zadaným písmenem. Přeskoč prázdné.",
       "en": "Count names starting with the given letter. Skip empty names."
     }
   },
   "r5_q07": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def zrcadlo(s):",
     "starter_code": "def zrcadlo(s):\n    pass\n",
     "solution": "def zrcadlo(s):\n    vysledek = ''\n    for i in range(len(s) - 1, -1, -1):\n        vysledek += s[i]\n    return vysledek\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať text pozpátku. Zkus range se záporným krokem.",
       "en": "Return the text backwards. Try range with a negative step."
     }
   },
   "r5_q08": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def palindrom(s):",
     "starter_code": "def palindrom(s):\n    pass\n",
     "solution": "def palindrom(s):\n    for i in range(len(s)):\n        if s[i] != s[-1 - i]:\n            return False\n    return True\n",
-    "python_story": {
+    "own_story": {
       "cs": "Zjisti, zda se text čte stejně zepředu i zezadu.",
       "en": "Determine whether the text reads the same forward and backward."
     }
   },
   "r5_q10": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def vodni_pole(mapa):",
     "starter_code": "def vodni_pole(mapa):\n    pass\n",
     "solution": "def vodni_pole(mapa):\n    voda = 0\n    for radek in mapa:\n        for znak in radek:\n            if znak == '~':\n                voda += 1\n    return voda\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej vodní políčka označená ~ v každém řádku mapy.",
       "en": "Count water cells marked ~ in every row of the map."
     }
   },
   "r5_q11": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def naklad(bedny):",
     "starter_code": "def naklad(bedny):\n    pass\n",
     "solution": "def naklad(bedny):\n    celkem = 0\n    for hmotnost in bedny:\n        if hmotnost < 0:\n            continue\n        celkem += hmotnost\n    return celkem\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti váhy beden a přeskoč neplatné záporné hodnoty.",
       "en": "Sum the crate weights and skip invalid negative values."
     }
   },
   "r6_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def presun(a, b):",
     "starter_code": "def presun(a, b):\n    pass\n",
     "solution": "def presun(a, b):\n    return b * 10 + a\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vyměň pořadí dvou hodnot. Vrať druhou krát deset plus první.",
       "en": "Reverse the order of the values. Return the second times ten plus the first."
     }
   },
   "r6_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def zkouska(k):",
     "starter_code": "def zkouska(k):\n    pass\n",
     "solution": "def zkouska(k):\n    if k <= 0:\n        plamen = None\n    else:\n        plamen = k\n    if plamen is None:\n        return 0\n    return plamen * 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Nehořící plamen představ None. Hořící plamen má výsledek dvojnásobný.",
       "en": "Represent a non-burning flame with None. Double the value of a burning flame."
     }
   },
   "r6_q08": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def ctverce(n):",
     "starter_code": "def ctverce(n):\n    pass\n",
     "solution": "def ctverce(n):\n    ctverce = []\n    for i in range(n):\n        ctverce.append(i * i)\n    soucet = 0\n    for cislo in ctverce:\n        soucet += cislo\n    return soucet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vytvoř seznam čtverců čísel od 0 do n−1 a sečti je.",
       "en": "Build a list of the squares from 0 to n−1 and sum it."
     }
   },
   "r7_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def vycvik(sila):",
     "starter_code": "def vycvik(sila):\n    pass\n",
     "solution": "def vycvik(sila):\n    panos = {'sila': sila}\n    return panos['sila'] + 1\n",
-    "python_story": {
+    "own_story": {
       "cs": "Ulož sílu panoše do slovníku a vrať ji zvýšenou o jedna.",
       "en": "Store the squire's strength in a dictionary and return that value plus one."
     }
   },
   "r7_q11": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def vlajky(barva):",
     "starter_code": "def vlajky(barva):\n    pass\n",
     "solution": "def vlajky(barva):\n    prapor = {'barva': barva}\n    return prapor['barva'] * 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Zapiš barvu do slovníku a sečti barvu dvou stejných praporů.",
       "en": "Record the color in a dictionary and add the colors of the two matching banners."
     }
   },
   "r8_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def zkouska(a, b, c):",
     "starter_code": "def zkouska(a, b, c):\n    pass\n",
     "solution": "def zkouska(a, b, c):\n    return 10 * nejvetsi([a, b, c]) + len(nejvetsi(['a', 'bb', 'ccc']))\n\n\ndef nejvetsi(v):\n    nej = v[0]\n    for hodnota in v:\n        if hodnota > nej:\n            nej = hodnota\n    return nej\n",
-    "python_story": {
+    "own_story": {
       "cs": "Najdi největší prvek pro čísla i text. Vrať desetinásobek maxima z a, b, c plus délku abecedně posledního z textů a, bb a ccc.",
       "en": "Find a maximum for both numbers and text. Return ten times the maximum of a, b, c plus the length of the alphabetically last of a, bb and ccc."
     }
   },
   "r8_q09": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def ruzne(vize):",
     "starter_code": "def ruzne(vize):\n    pass\n",
     "solution": "def ruzne(vize):\n    unikatni = []\n    for vize_id in vize:\n        if vize_id not in unikatni:\n            unikatni.append(vize_id)\n    return len(unikatni)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať počet různých vizí. Každé číslo počítej jen jednou.",
       "en": "Return the number of distinct visions. Count each number only once."
     }
   },
   "r8_q11": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def sila_kruhu(runy):",
     "starter_code": "def sila_kruhu(runy):\n    pass\n",
     "solution": "def sila_kruhu(runy):\n    soucet = 0\n    for runa in runy:\n        soucet += runa * runa\n    return soucet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti druhé mocniny všech run.",
       "en": "Sum the squares of all runes."
     }
   },
   "r9_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def policko(mapa, i):",
     "starter_code": "def policko(mapa, i):\n    pass\n",
     "solution": "def policko(mapa, i):\n    if 0 <= i < len(mapa):\n        return mapa[i]\n    return -1\n",
-    "python_story": {
+    "own_story": {
       "cs": "Před přístupem k políčku ověř rozsah indexu. Mimo mapu vrať −1.",
       "en": "Check the index before reading the tile. Return −1 outside the map."
     }
   },
   "r9_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def soucet_brany(kameny):",
     "starter_code": "def soucet_brany(kameny):\n    pass\n",
     "solution": "def soucet_brany(kameny):\n    soucet = 0\n    for kamen in kameny:\n        soucet += kamen\n    return soucet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti hodnoty všech kamenů u brány.",
       "en": "Sum the values of all stones by the gate."
     }
   },
   "r9_q09": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "constraints": {},
     "signature": "def hlidka(pocet):",
     "starter_code": "def hlidka(pocet):\n    pass\n",
     "solution": "def hlidka(pocet):\n    kroky = 0\n    for i in range(1, pocet + 1):\n        kroky += i\n    return kroky\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti kroky od 1 do zadaného počtu včetně.",
       "en": "Sum steps from 1 through the given count."
     }
   },
   "r10_kovarna": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "zapali",
     "constraints": {},
     "prerequisites": [],
     "signature": "def zapali(palivo):",
     "starter_code": "def zapali(palivo):\n    pass\n",
     "solution": "def zapali(palivo):\n    return palivo > 0\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať True, pokud je v kovárně kladné množství paliva.",
       "en": "Return True when the forge has positive fuel."
     },
@@ -647,14 +647,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Kovárna Pythonu",
       "en": "Python Forge"
     }
   },
   "r10_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "precti",
     "constraints": {},
     "prerequisites": [
@@ -663,7 +663,7 @@
     "signature": "def precti(text):",
     "starter_code": "def precti(text):\n    pass\n",
     "solution": "def precti(text):\n    return int(text)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Převeď číselný štítek z textu na celé číslo pomocí int().",
       "en": "Convert the numeric label from text to an integer with int()."
     },
@@ -693,7 +693,7 @@
   },
   "r10_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "objednavka",
     "constraints": {},
     "prerequisites": [
@@ -702,7 +702,7 @@
     "signature": "def objednavka(kusy, cena, poplatek):",
     "starter_code": "def objednavka(kusy, cena, poplatek):\n    pass\n",
     "solution": "def objednavka(kusy, cena, poplatek):\n    if kusy <= 0:\n        return 0\n    return kusy * cena + poplatek\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej cenu objednávky včetně pevného poplatku. Prázdná objednávka stojí 0.",
       "en": "Return total order cost with a flat fee. An empty order costs zero."
     },
@@ -738,14 +738,14 @@
   },
   "r11_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "oznac",
     "constraints": {},
     "prerequisites": [],
     "signature": "def oznac(jmeno):",
     "starter_code": "def oznac(jmeno):\n    pass\n",
     "solution": "def oznac(jmeno):\n    return 'runy:' + jmeno\n",
-    "python_story": {
+    "own_story": {
       "cs": "Připoj ke jménu předponu runy: bez mezery.",
       "en": "Prefix the name with runy: and no space."
     },
@@ -775,7 +775,7 @@
   },
   "r11_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "obsah",
     "constraints": {},
     "prerequisites": [
@@ -784,7 +784,7 @@
     "signature": "def obsah(tituly, hledany):",
     "starter_code": "def obsah(tituly, hledany):\n    pass\n",
     "solution": "def obsah(tituly, hledany):\n    for i in range(len(tituly)):\n        if tituly[i] == hledany:\n            return i\n    return -1\n",
-    "python_story": {
+    "own_story": {
       "cs": "Najdi index prvního výskytu hledaného názvu v seznamu. Chybějící název označ −1.",
       "en": "Find the index of the first matching title, or −1 if it is missing."
     },
@@ -823,14 +823,14 @@
   },
   "r12_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "zasoba",
     "constraints": {},
     "prerequisites": [],
     "signature": "def zasoba(baliky):",
     "starter_code": "def zasoba(baliky):\n    pass\n",
     "solution": "def zasoba(baliky):\n    total = 0\n    for balik in baliky:\n        total += balik\n    return total\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti počet surovin ve všech balících.",
       "en": "Sum the amount of supplies in all packages."
     },
@@ -866,7 +866,7 @@
   },
   "r12_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "sklad",
     "constraints": {},
     "prerequisites": [
@@ -875,7 +875,7 @@
     "signature": "def sklad(objednavky, limit):",
     "starter_code": "def sklad(objednavky, limit):\n    pass\n",
     "solution": "def sklad(objednavky, limit):\n    total = 0\n    for obj in objednavky:\n        if obj > 0 and total + obj <= limit:\n            total += obj\n    return total\n",
-    "python_story": {
+    "own_story": {
       "cs": "Procházej objednávky v pořadí. Přijmi kladnou objednávku jen tehdy, když se vejde do zbývající kapacity.",
       "en": "Process orders in order, accepting a positive order only if it fits the remaining capacity."
     },
@@ -920,14 +920,14 @@
   },
   "r13_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "bezpecna_runa",
     "constraints": {},
     "prerequisites": [],
     "signature": "def bezpecna_runa(hodnoty, i):",
     "starter_code": "def bezpecna_runa(hodnoty, i):\n    pass\n",
     "solution": "def bezpecna_runa(hodnoty, i):\n    if 0 <= i < len(hodnoty):\n        return hodnoty[i]\n    return 0\n",
-    "python_story": {
+    "own_story": {
       "cs": "Načti runu podle nezáporného indexu. Mimo seznam vrať 0.",
       "en": "Read the rune at a nonnegative index, or return 0 outside the list."
     },
@@ -965,7 +965,7 @@
   },
   "r13_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "vzor",
     "constraints": {},
     "prerequisites": [
@@ -974,7 +974,7 @@
     "signature": "def vzor(hodnoty):",
     "starter_code": "def vzor(hodnoty):\n    pass\n",
     "solution": "def vzor(hodnoty):\n    original = []\n    for hodnota in hodnoty:\n        if hodnota not in original:\n            original.append(hodnota)\n    return original\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať nový seznam bez duplicit. Zachovej pořadí prvního výskytu.",
       "en": "Return a new list with duplicates removed, retaining first-occurrence order."
     },
@@ -1021,14 +1021,14 @@
   },
   "r14_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "pocet",
     "constraints": {},
     "prerequisites": [],
     "signature": "def pocet(druhy, druh):",
     "starter_code": "def pocet(druhy, druh):\n    pass\n",
     "solution": "def pocet(druhy, druh):\n    soucet = 0\n    for polozka in druhy:\n        if polozka == druh:\n            soucet += 1\n    return soucet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej výskyty požadovaného druhu v seznamu.",
       "en": "Count occurrences of the requested type in the list."
     },
@@ -1068,7 +1068,7 @@
   },
   "r14_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "vyber",
     "constraints": {},
     "prerequisites": [
@@ -1077,7 +1077,7 @@
     "signature": "def vyber(hodnoty, prahy):",
     "starter_code": "def vyber(hodnoty, prahy):\n    pass\n",
     "solution": "def vyber(hodnoty, prahy):\n    splneno = 0\n    for prah in prahy:\n        for hodnota in hodnoty:\n            if hodnota >= prah:\n                splneno += 1\n                break\n    return splneno\n",
-    "python_story": {
+    "own_story": {
       "cs": "Za každý práh započítej bod, pokud ho alespoň jedna hodnota dosahuje. Prahy se hodnotí nezávisle.",
       "en": "Score one point for each threshold reached by at least one value. Evaluate thresholds independently."
     },
@@ -1125,14 +1125,14 @@
   },
   "r15_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "v_mezich",
     "constraints": {},
     "prerequisites": [],
     "signature": "def v_mezich(x, minimum, maximum):",
     "starter_code": "def v_mezich(x, minimum, maximum):\n    pass\n",
     "solution": "def v_mezich(x, minimum, maximum):\n    return minimum <= x <= maximum\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať, zda je x v uzavřeném rozsahu.",
       "en": "Return whether x belongs in the inclusive range."
     },
@@ -1168,7 +1168,7 @@
   },
   "r15_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "kontrola",
     "constraints": {},
     "prerequisites": [
@@ -1177,7 +1177,7 @@
     "signature": "def kontrola(vstupy, minimum, maximum):",
     "starter_code": "def kontrola(vstupy, minimum, maximum):\n    pass\n",
     "solution": "def kontrola(vstupy, minimum, maximum):\n    chyby = []\n    for i in range(len(vstupy)):\n        if not minimum <= vstupy[i] <= maximum:\n            chyby.append(i)\n    return chyby\n",
-    "python_story": {
+    "own_story": {
       "cs": "Jako výsledek kontroly vrať seznam indexů všech neplatných měření.",
       "en": "Return a list of the indices of all out-of-range readings."
     },
@@ -1224,14 +1224,14 @@
   },
   "r16_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "etiketa",
     "constraints": {},
     "prerequisites": [],
     "signature": "def etiketa(udaje, klic):",
     "starter_code": "def etiketa(udaje, klic):\n    pass\n",
     "solution": "def etiketa(udaje, klic):\n    return udaje.get(klic, 'nezname')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Načti štítek ze slovníku. Když klíč chybí, vrať text nezname.",
       "en": "Look up a label in a dictionary. Return the string nezname when the key is absent."
     },
@@ -1269,7 +1269,7 @@
   },
   "r16_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "vedeni",
     "constraints": {},
     "prerequisites": [
@@ -1278,7 +1278,7 @@
     "signature": "def vedeni(kandidati, minimum):",
     "starter_code": "def vedeni(kandidati, minimum):\n    pass\n",
     "solution": "def vedeni(kandidati, minimum):\n    nej = ''\n    skore = minimum\n    for kandidat in kandidati:\n        body = kandidat['body']\n        if body >= minimum and (not nej or body > skore):\n            nej = kandidat['jmeno']\n            skore = body\n    return nej\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať jméno kandidáta s nejvyšším skóre nejméně minimum. Při shodě rozhodne první. Pokud nikdo nevyhoví, vrať prázdný text.",
       "en": "Return the name of the highest-scoring candidate meeting minimum. Keep the first on a tie, or return an empty string if none qualify."
     },
@@ -1325,14 +1325,14 @@
   },
   "r17_q01": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "zkratka",
     "constraints": {},
     "prerequisites": [],
     "signature": "def zkratka(schvaleni):",
     "starter_code": "def zkratka(schvaleni):\n    pass\n",
     "solution": "def zkratka(schvaleni):\n    for hlas in schvaleni:\n        if not hlas:\n            return False\n    return len(schvaleni) > 0\n",
-    "python_story": {
+    "own_story": {
       "cs": "Rada schválí návrh, jen pokud všichni hlasují pro a někdo hlasoval.",
       "en": "Approve only if at least one person votes and every vote is in favor."
     },
@@ -1368,7 +1368,7 @@
   },
   "r17_boss": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "zapis",
     "constraints": {},
     "prerequisites": [
@@ -1377,7 +1377,7 @@
     "signature": "def zapis(navrhy, minimum):",
     "starter_code": "def zapis(navrhy, minimum):\n    pass\n",
     "solution": "def zapis(navrhy, minimum):\n    prijate = []\n    for navrh in navrhy:\n        pro = 0\n        for hlas in navrh['hlasy']:\n            if hlas:\n                pro += 1\n        if pro >= minimum:\n            prijate.append(navrh['nazev'])\n    return prijate\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať názvy návrhů s dostatečným počtem hlasů pro. Zachovej pořadí projednání.",
       "en": "Return the names of proposals with enough yes votes, in their original order."
     },
@@ -1438,7 +1438,7 @@
   },
   "r1_q08": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "cvicne",
     "constraints": {},
     "prerequisites": [
@@ -1447,7 +1447,7 @@
     "signature": "def cvicne(damage):",
     "starter_code": "def cvicne(damage):\n    pass\n",
     "solution": "def cvicne(damage):\n    return 0\n",
-    "python_story": {
+    "own_story": {
       "cs": "Zneškodni cvičný zásah. Funkce má vrátit výsledné poškození 0 pro každou vstupní hodnotu.",
       "en": "Neutralize the training hit. Return zero damage for every input."
     },
@@ -1477,11 +1477,11 @@
   },
   "r1_q05": {
     "type": "predict_output",
-    "python": true,
+    "code_language": "python",
     "entry": "ukaz",
     "code": "def ukaz():\n    a = 7\n    a = a % 3\n    print(a)\n",
     "solution": "1",
-    "python_story": {
+    "own_story": {
       "cs": "Předpověz, co funkce vypíše.",
       "en": "Predict what the function prints."
     },
@@ -1489,11 +1489,11 @@
   },
   "r1_e2": {
     "type": "predict_output",
-    "python": true,
+    "code_language": "python",
     "entry": "hadej",
     "code": "def hadej():\n    a = 7 // 2\n    print(a)\n",
     "solution": "3",
-    "python_story": {
+    "own_story": {
       "cs": "Předpověz, co funkce vypíše.",
       "en": "Predict what the function prints."
     },
@@ -1501,11 +1501,11 @@
   },
   "r1_c1": {
     "type": "predict_output",
-    "python": true,
+    "code_language": "python",
     "entry": "cedulka",
     "code": "def cedulka():\n    pocet = 3\n    pismeno = 'B'\n    print(pismeno)\n    print(pocet * 2)\n",
     "solution": "B\n6",
-    "python_story": {
+    "own_story": {
       "cs": "Předpověz, co funkce vypíše.",
       "en": "Predict what the function prints."
     },
@@ -1513,21 +1513,21 @@
   },
   "r1_e1": {
     "type": "demo",
-    "python": true,
+    "code_language": "python",
     "starter_code": "def ukazka():\n    print(7 // 2)\n    print(7 / 2)\n    print(7 % 2)\n",
     "solution": "def ukazka():\n    print(7 // 2)\n    print(7 / 2)\n    print(7 % 2)\n",
     "constraints": {},
-    "python_story": {
+    "own_story": {
       "cs": "Porovnej výsledek //, / a % v Pythonu.",
       "en": "Compare the results of //, / and % in Python."
     },
     "tests": []
   },
   "r2_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    vlci = 4\n    if vlci >= 3:\n        print('brod')\n    else:\n        print('stezka')\n",
     "starter_code": "def ukazka():\n    vlci = 4\n    if vlci >= 3:\n        print('brod')\n    else:\n        print('stezka')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spusť ukázku a pak zkus změnit počet vlků. Všimni si dvojtečky a odsazení.",
       "en": "Run the demo and change the wolf count. Notice the colon and indentation."
     },
@@ -1535,10 +1535,10 @@
     "tests": []
   },
   "r2_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def stopa():\n    hloubka = 4\n    if hloubka > 3:\n        print('vlk')\n    else:\n        print('zajic')\n",
     "starter_code": "def stopa():\n    hloubka = 4\n    if hloubka > 3:\n        print('vlk')\n    else:\n        print('zajic')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Čí bude stopa v blátě?",
       "en": "Whose track is in the mud?"
     },
@@ -1546,10 +1546,10 @@
     "tests": []
   },
   "r2_q08": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    vlci = 0\n    if vlci > 0 and 12 // vlci > 2:\n        print('dost')\n    else:\n        print('klid')\n",
     "starter_code": "def hadej():\n    vlci = 0\n    if vlci > 0 and 12 // vlci > 2:\n        print('dost')\n    else:\n        print('klid')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vyhodnotí se pravá strana and? Napiš výstup zvěda.",
       "en": "Will the right side of and run? Predict the scout's output."
     },
@@ -1557,25 +1557,25 @@
     "tests": []
   },
   "r2_s1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    bylina = 'm'\n    if bylina == 'h':\n        print(2)\n    elif bylina == 'm':\n        print(3)\n    else:\n        print(0)\n",
     "starter_code": "def ukazka():\n    bylina = 'm'\n    if bylina == 'h':\n        print(2)\n    elif bylina == 'm':\n        print(3)\n    else:\n        print(0)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spusť větvení if, elif, else. Pak zkus bylinu 'p'.",
       "en": "Run the if, elif, else branches. Then try herb 'p'."
     },
     "solution": "def ukazka():\n    bylina = 'm'\n    if bylina == 'h':\n        print(2)\n    elif bylina == 'm':\n        print(3)\n    else:\n        print(0)\n",
-    "python_title": {
+    "own_title": {
       "cs": "Ukázka: větvení elif",
       "en": "Demo: branching with elif"
     },
     "tests": []
   },
   "r2_s2": {
-    "python": true,
+    "code_language": "python",
     "code": "def pocasi():\n    den = 2\n    if den == 1:\n        print('dest')\n    elif den == 2:\n        print('slunce')\n    else:\n        print('mlha')\n",
     "starter_code": "def pocasi():\n    den = 2\n    if den == 1:\n        print('dest')\n    elif den == 2:\n        print('slunce')\n    else:\n        print('mlha')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Jaké počasí kouzlo vypíše?",
       "en": "What weather does the spell print?"
     },
@@ -1584,7 +1584,7 @@
   },
   "r2_q05": {
     "type": "parsons",
-    "python": true,
+    "code_language": "python",
     "entry": "cena",
     "constraints": {},
     "prerequisites": [
@@ -1593,7 +1593,7 @@
     "signature": "def cena(bylina):",
     "starter_code": "def cena(bylina):\n    pass\n",
     "solution": "def cena(bylina):\n    if bylina == 'h':\n        return 2\n    if bylina == 'm':\n        return 3\n    return 0\n",
-    "python_story": {
+    "own_story": {
       "cs": "Seřaď ceník. Heřmánek h stojí 2, máta m stojí 3, ostatní 0.",
       "en": "Order the price list. Chamomile h costs 2, mint m costs 3, everything else 0."
     },
@@ -1634,10 +1634,10 @@
     ]
   },
   "r3_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    soucet = 0\n    for i in range(1, 4):\n        soucet += i\n    print(soucet)\n",
     "starter_code": "def ukazka():\n    soucet = 0\n    for i in range(1, 4):\n        soucet += i\n    print(soucet)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Krokuj sčítání v range. Horní mez 4 se do cyklu nepočítá.",
       "en": "Step through range. Its upper bound 4 is excluded."
     },
@@ -1645,10 +1645,10 @@
     "tests": []
   },
   "r3_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def stoupani():\n    vyska = 0\n    for i in range(4):\n        vyska += 2\n    print(vyska)\n",
     "starter_code": "def stoupani():\n    vyska = 0\n    for i in range(4):\n        vyska += 2\n    print(vyska)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Jak vysoko dojdeš po čtyřech krocích?",
       "en": "How high do you get after four steps?"
     },
@@ -1656,10 +1656,10 @@
     "tests": []
   },
   "r3_q08": {
-    "python": true,
+    "code_language": "python",
     "code": "def hlidky():\n    hlidky = 0\n    for vez in range(3):\n        for straz in range(2):\n            hlidky += 1\n    print(hlidky)\n",
     "starter_code": "def hlidky():\n    hlidky = 0\n    for vez in range(3):\n        for straz in range(2):\n            hlidky += 1\n    print(hlidky)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Kolik stráží je na třech věžích?",
       "en": "How many guards are on the three towers?"
     },
@@ -1667,15 +1667,15 @@
     "tests": []
   },
   "r3_q11": {
-    "python": true,
+    "code_language": "python",
     "code": "def branka():\n    pokusy = 0\n    while pokusy > 5:\n        pokusy += 1\n    print(pokusy)\n",
     "starter_code": "def branka():\n    pokusy = 0\n    while pokusy > 5:\n        pokusy += 1\n    print(pokusy)\n",
-    "python_story": {
+    "own_story": {
       "cs": "While kontroluje podmínku před tělem. Co se vypíše?",
       "en": "While checks the condition before its body. What prints?"
     },
     "solution": "0",
-    "python_title": {
+    "own_title": {
       "cs": "Předpověz: branka while",
       "en": "Predict: the while gate"
     },
@@ -1683,7 +1683,7 @@
   },
   "r3_q06": {
     "type": "parsons",
-    "python": true,
+    "code_language": "python",
     "entry": "most",
     "constraints": {},
     "prerequisites": [
@@ -1692,7 +1692,7 @@
     "signature": "def most(limit):",
     "starter_code": "def most(limit):\n    pass\n",
     "solution": "def most(limit):\n    most = 0\n    for prkno in range(1, limit + 1):\n        if most + prkno > limit:\n            break\n        most += prkno\n    return most\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přidávej prkna délek 1, 2, 3… dokud se vejdou. Vrať celkovou délku.",
       "en": "Add planks of lengths 1, 2, 3… until the next would exceed the limit. Return total length."
     },
@@ -1734,10 +1734,10 @@
     ]
   },
   "r4_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    print(dvoj(3))\n    print(dvoj(5))\n\n\ndef dvoj(x):\n    return x * 2\n",
     "starter_code": "def ukazka():\n    print(dvoj(3))\n    print(dvoj(5))\n\n\ndef dvoj(x):\n    return x * 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Krokuj dvě volání funkce dvoj a sleduj hodnotu x.",
       "en": "Step through two calls to dvoj and watch x."
     },
@@ -1745,25 +1745,25 @@
     "tests": []
   },
   "r4_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    zlato = 5\n    print(pridej(zlato))\n    print(zlato)\n\n\ndef pridej(x):\n    x += 2\n    return x\n",
     "starter_code": "def hadej():\n    zlato = 5\n    print(pridej(zlato))\n    print(zlato)\n\n\ndef pridej(x):\n    x += 2\n    return x\n",
-    "python_story": {
+    "own_story": {
       "cs": "Změní přiřazení do parametru proměnnou volajícího?",
       "en": "Does assigning to a parameter change the caller's variable?"
     },
     "solution": "7\n5",
-    "python_title": {
+    "own_title": {
       "cs": "Předpověz: místní proměnná",
       "en": "Predict: a local variable"
     },
     "tests": []
   },
   "r4_q04": {
-    "python": true,
+    "code_language": "python",
     "code": "def inkoust():\n    inkoust = 3\n    if inkoust > 0:\n        inkoust = 7\n    print(inkoust)\n",
     "starter_code": "def inkoust():\n    inkoust = 3\n    if inkoust > 0:\n        inkoust = 7\n    print(inkoust)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Je přiřazení uvnitř if ve stejné funkci vidět i po něm?",
       "en": "Is assignment inside if visible after the block in the same function?"
     },
@@ -1771,15 +1771,15 @@
     "tests": []
   },
   "r4_q08": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    print(int(3.9))\n    print(int(-3.9))\n",
     "starter_code": "def hadej():\n    print(int(3.9))\n    print(int(-3.9))\n",
-    "python_story": {
+    "own_story": {
       "cs": "Při převodu int() se desetinná část zahodí. Napiš oba řádky výstupu.",
       "en": "int() drops the fractional part. Write both output lines."
     },
     "solution": "3\n-3",
-    "python_title": {
+    "own_title": {
       "cs": "Předpověz: převod na celé číslo",
       "en": "Predict: integer conversion"
     },
@@ -1787,7 +1787,7 @@
   },
   "r4_q03": {
     "type": "fix_bug",
-    "python": true,
+    "code_language": "python",
     "entry": "zkouska",
     "constraints": {},
     "prerequisites": [
@@ -1796,7 +1796,7 @@
     "signature": "def zkouska(a, b):",
     "starter_code": "def zkouska(a, b):\n    return [a, b]\n",
     "solution": "def zkouska(a, b):\n    return [b, a]\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať stránky v opačném pořadí jako seznam.",
       "en": "Return the pages in reverse order as a list."
     },
@@ -1838,7 +1838,7 @@
   },
   "r4_q05": {
     "type": "fill_blanks",
-    "python": true,
+    "code_language": "python",
     "entry": "sbirka",
     "constraints": {},
     "prerequisites": [
@@ -1847,7 +1847,7 @@
     "signature": "def sbirka(archiv, sklad):",
     "starter_code": "def sbirka(archiv, sklad):\n    return archiv + ____\n",
     "solution": "def sbirka(archiv, sklad):\n    return archiv + sklad\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti svazky v archivu a ve skladu.",
       "en": "Add the books in the archive and store."
     },
@@ -1880,7 +1880,7 @@
   },
   "r4_q06": {
     "type": "fill_blanks",
-    "python": true,
+    "code_language": "python",
     "entry": "objednavka",
     "constraints": {},
     "prerequisites": [
@@ -1889,7 +1889,7 @@
     "signature": "def objednavka(kusy, sleva):",
     "starter_code": "def objednavka(kusy, sleva):\n    if sleva is None:\n        sleva = ____\n    return kusy * 10 - sleva\n",
     "solution": "def objednavka(kusy, sleva):\n    if sleva is None:\n        sleva = 0\n    return kusy * 10 - sleva\n",
-    "python_story": {
+    "own_story": {
       "cs": "Když sleva chybí (None), dosaď 0. Jinak ji odečti od ceny 10 za kus.",
       "en": "Use 0 for an absent discount (None). Subtract the discount from a price of 10 per unit."
     },
@@ -1922,7 +1922,7 @@
   },
   "r4_q07": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "recept",
     "constraints": {},
     "prerequisites": [
@@ -1931,7 +1931,7 @@
     "signature": "def recept(tvar, a, b):",
     "starter_code": "def recept(tvar, a, b):\n    pass\n",
     "solution": "def recept(tvar, a, b):\n    if tvar == 'banka':\n        return 3 * a * a\n    return a * b\n",
-    "python_story": {
+    "own_story": {
       "cs": "Pro tvar 'banka' vrať 3 × a × a, pro lahev a × b.",
       "en": "Return 3 × a × a for 'banka', otherwise a × b."
     },
@@ -1967,7 +1967,7 @@
   },
   "r4_q12": {
     "type": "modify",
-    "python": true,
+    "code_language": "python",
     "entry": "stavba",
     "constraints": {},
     "prerequisites": [
@@ -1976,7 +1976,7 @@
     "signature": "def stavba(cihly, spotreba):",
     "starter_code": "def stavba(cihly, spotreba):\n    return cihly\n",
     "solution": "def stavba(cihly, spotreba):\n    return max(0, cihly - spotreba)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Odečti spotřebu cihel. Záporný sklad nahraď nulou.",
       "en": "Subtract brick use. Clamp negative stock to zero."
     },
@@ -2008,10 +2008,10 @@
     ]
   },
   "r5_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    vahy = [2, 5]\n    vahy.append(7)\n    for vaha in vahy:\n        print(vaha)\n",
     "starter_code": "def ukazka():\n    vahy = [2, 5]\n    vahy.append(7)\n    for vaha in vahy:\n        print(vaha)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přidej prvek na konec seznamu pomocí append.",
       "en": "Append an element to the end of the list."
     },
@@ -2019,10 +2019,10 @@
     "tests": []
   },
   "r5_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    lahvicky = [4, 9, 2, 7]\n    print(lahvicky[0])\n    print(lahvicky[-1])\n",
     "starter_code": "def hadej():\n    lahvicky = [4, 9, 2, 7]\n    print(lahvicky[0])\n    print(lahvicky[-1])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Které lahvičky vyberou indexy 0 a −1?",
       "en": "Which bottles do indices 0 and −1 select?"
     },
@@ -2030,10 +2030,10 @@
     "tests": []
   },
   "r5_q06": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    runa = 'kos'\n    runa += 't'\n    print(runa)\n",
     "starter_code": "def hadej():\n    runa = 'kos'\n    runa += 't'\n    print(runa)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Co se vypíše po připojení posledního písmene?",
       "en": "What prints after appending the last letter?"
     },
@@ -2041,10 +2041,10 @@
     "tests": []
   },
   "r5_q13": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    mapa = [[2, 6], [7, 3]]\n    print(mapa[1][0])\n",
     "starter_code": "def hadej():\n    mapa = [[2, 6], [7, 3]]\n    print(mapa[1][0])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vyber řádek a pak sloupec. Jaká hodnota se vypíše?",
       "en": "Select a row, then a column. What value prints?"
     },
@@ -2053,7 +2053,7 @@
   },
   "r5_q09": {
     "type": "parsons",
-    "python": true,
+    "code_language": "python",
     "entry": "hloubka",
     "constraints": {},
     "prerequisites": [
@@ -2062,7 +2062,7 @@
     "signature": "def hloubka(hloubky, prah):",
     "starter_code": "def hloubka(hloubky, prah):\n    pass\n",
     "solution": "def hloubka(hloubky, prah):\n    pocet = 0\n    for radek in hloubky:\n        for misto in radek:\n            if misto > prah:\n                pocet += 1\n    return pocet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Seřaď vnořené cykly a spočítej místa hlubší než práh.",
       "en": "Arrange the nested loops and count cells deeper than the threshold."
     },
@@ -2123,40 +2123,40 @@
     ]
   },
   "r6_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    truhla = [5]\n    druha = truhla\n    druha[0] = 9\n    print(truhla[0])\n",
     "starter_code": "def ukazka():\n    truhla = [5]\n    druha = truhla\n    druha[0] = 9\n    print(truhla[0])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Dvě jména mohou odkazovat na stejný seznam. Změň druhý a sleduj první.",
       "en": "Two names can refer to the same list. Change through the second and watch the first."
     },
     "solution": "def ukazka():\n    truhla = [5]\n    druha = truhla\n    druha[0] = 9\n    print(truhla[0])\n",
-    "python_title": {
+    "own_title": {
       "cs": "Ukázka: sdílený seznam",
       "en": "Demo: a shared list"
     },
     "tests": []
   },
   "r6_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    lano = [3]\n    akce = lano\n    akce = [7]\n    print(lano[0])\n",
     "starter_code": "def hadej():\n    lano = [3]\n    akce = lano\n    akce = [7]\n    print(lano[0])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Změní přiřazení nového seznamu proměnnou lano?",
       "en": "Does assigning a new list change lano?"
     },
     "solution": "3",
-    "python_title": {
+    "own_title": {
       "cs": "Předpověz: dvě jména seznamu",
       "en": "Predict: two names for a list"
     },
     "tests": []
   },
   "r6_q06": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    ingot = [4]\n    kopie = [ingot[0]]\n    kopie[0] += 3\n    print(ingot[0])\n    print(kopie[0])\n",
     "starter_code": "def hadej():\n    ingot = [4]\n    kopie = [ingot[0]]\n    kopie[0] += 3\n    print(ingot[0])\n    print(kopie[0])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Dva různé seznamy mohou začít stejnou hodnotou. Co se vypíše po změně kopie?",
       "en": "Two distinct lists can start with the same value. What prints after changing the copy?"
     },
@@ -2164,10 +2164,10 @@
     "tests": []
   },
   "r6_q10": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    poklad = {'zlato': 9}\n    truhla = poklad\n    poklad = None\n    print(truhla['zlato'])\n",
     "starter_code": "def hadej():\n    poklad = {'zlato': 9}\n    truhla = poklad\n    poklad = None\n    print(truhla['zlato'])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Co zůstane v truhle, když původní jméno dostane None?",
       "en": "What stays in the chest when the original name is assigned None?"
     },
@@ -2176,7 +2176,7 @@
   },
   "r6_q03": {
     "type": "fill_blanks",
-    "python": true,
+    "code_language": "python",
     "entry": "kotva",
     "constraints": {},
     "prerequisites": [
@@ -2185,7 +2185,7 @@
     "signature": "def kotva(lano):",
     "starter_code": "def kotva(lano):\n    kotva = ____\n    kotva[0] = ____\n    return lano[0]\n",
     "solution": "def kotva(lano):\n    kotva = lano\n    kotva[0] = 9\n    return lano[0]\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přiřaď seznam lano proměnné kotva a přes ni změň první hodnotu na 9.",
       "en": "Assign lano to kotva and change its first value to 9 through kotva."
     },
@@ -2222,7 +2222,7 @@
   },
   "r6_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "lampy",
     "constraints": {},
     "prerequisites": [
@@ -2231,7 +2231,7 @@
     "signature": "def lampy(plamen):",
     "starter_code": "def lampy(plamen):\n    pass\n",
     "solution": "def lampy(plamen):\n    if plamen is None:\n        return 0\n    return plamen * 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Zhaslá lampa má None a jas 0. Jinak vrať dvojnásobek plamene.",
       "en": "An unlit lamp has None and brightness 0. Otherwise double the flame."
     },
@@ -2261,7 +2261,7 @@
   },
   "r6_q07": {
     "type": "fix_bug",
-    "python": true,
+    "code_language": "python",
     "entry": "kovani",
     "constraints": {},
     "prerequisites": [
@@ -2270,7 +2270,7 @@
     "signature": "def kovani(ingot):",
     "starter_code": "def kovani(ingot):\n    return ingot + 2\n",
     "solution": "def kovani(ingot):\n    if ingot is None:\n        return 0\n    return ingot + 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Oprav kovárnu. Pokud ingot chybí, vrať 0, jinak přičti 2.",
       "en": "Repair the forge. Return 0 for a missing ingot, otherwise add 2."
     },
@@ -2300,7 +2300,7 @@
   },
   "r6_q09": {
     "type": "modify",
-    "python": true,
+    "code_language": "python",
     "entry": "naklad",
     "constraints": {},
     "prerequisites": [
@@ -2309,7 +2309,7 @@
     "signature": "def naklad(bedny, limit):",
     "starter_code": "def naklad(bedny, limit):\n    return bedny\n",
     "solution": "def naklad(bedny, limit):\n    prijate = []\n    for bedna in bedny:\n        if bedna <= limit:\n            prijate.append(bedna)\n    return prijate\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať seznam přijatých beden v pořadí. Těžší než limit vynech.",
       "en": "Return accepted crates in order. Exclude crates heavier than the limit."
     },
@@ -2355,7 +2355,7 @@
   },
   "r6_q11": {
     "type": "fill_blanks",
-    "python": true,
+    "code_language": "python",
     "entry": "sdileni",
     "constraints": {},
     "prerequisites": [
@@ -2364,7 +2364,7 @@
     "signature": "def sdileni(mapa):",
     "starter_code": "def sdileni(mapa):\n    sdilena = ____\n    sdilena['cil'] = ____\n    return mapa['cil']\n",
     "solution": "def sdileni(mapa):\n    sdilena = mapa\n    sdilena['cil'] = 'vez'\n    return mapa['cil']\n",
-    "python_story": {
+    "own_story": {
       "cs": "Druhé jméno má odkazovat na stejný slovník. Uprav cíl na 'vez'.",
       "en": "Make the other name refer to the same dictionary. Change the destination to 'vez'."
     },
@@ -2397,25 +2397,25 @@
     ]
   },
   "r7_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    rytiri = [{'sila': 3}, {'sila': 7}]\n    for rytir in rytiri:\n        print(rytir['sila'])\n",
     "starter_code": "def ukazka():\n    rytiri = [{'sila': 3}, {'sila': 7}]\n    for rytir in rytiri:\n        print(rytir['sila'])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Slovník seskupí údaje jedné postavy. Projdi dva záznamy.",
       "en": "A dictionary groups the details of a character. Visit two records."
     },
     "solution": "def ukazka():\n    rytiri = [{'sila': 3}, {'sila': 7}]\n    for rytir in rytiri:\n        print(rytir['sila'])\n",
-    "python_title": {
+    "own_title": {
       "cs": "Ukázka: záznamy ve slovníku",
       "en": "Demo: dictionary records"
     },
     "tests": []
   },
   "r7_familiar": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    sova = {'kroky': 0}\n    for i in range(3):\n        sova['kroky'] += 1\n    print(sova['kroky'])\n",
     "starter_code": "def hadej():\n    sova = {'kroky': 0}\n    for i in range(3):\n        sova['kroky'] += 1\n    print(sova['kroky'])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sova používá stejný záznam při každé aktualizaci. Jaký bude počet kroků?",
       "en": "The owl keeps the same record across updates. What is the step count?"
     },
@@ -2423,10 +2423,10 @@
     "tests": []
   },
   "r7_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    hnedka = {'krok': 4}\n    vranik = {'krok': hnedka['krok']}\n    vranik['krok'] += 2\n    print(hnedka['krok'])\n    print(vranik['krok'])\n",
     "starter_code": "def hadej():\n    hnedka = {'krok': 4}\n    vranik = {'krok': hnedka['krok']}\n    vranik['krok'] += 2\n    print(hnedka['krok'])\n    print(vranik['krok'])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vraník má vlastní slovník. Co se vypíše po zrychlení?",
       "en": "Vranik has a separate dictionary. What prints after the speed increase?"
     },
@@ -2434,10 +2434,10 @@
     "tests": []
   },
   "r7_q05": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    pochodne = [1, 2, 3]\n    for cislo in pochodne:\n        print(cislo)\n    for i in range(2, -1, -1):\n        print(-pochodne[i])\n",
     "starter_code": "def hadej():\n    pochodne = [1, 2, 3]\n    for cislo in pochodne:\n        print(cislo)\n    for i in range(2, -1, -1):\n        print(-pochodne[i])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Pochodně zhasni v opačném pořadí. Napiš výstup obou cyklů.",
       "en": "Extinguish torches in reverse order. Write the output of both loops."
     },
@@ -2445,15 +2445,15 @@
     "tests": []
   },
   "r7_q07": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    bojovnik = {'sila': 5}\n    lucistnik = {'sila': bojovnik['sila'], 'dostrel': 9}\n    print(lucistnik['sila'])\n    print(lucistnik['dostrel'])\n",
     "starter_code": "def hadej():\n    bojovnik = {'sila': 5}\n    lucistnik = {'sila': bojovnik['sila'], 'dostrel': 9}\n    print(lucistnik['sila'])\n    print(lucistnik['dostrel'])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Jaké dvě hodnoty má záznam lučištníka?",
       "en": "What two values does the archer's record contain?"
     },
     "solution": "5\n9",
-    "python_title": {
+    "own_title": {
       "cs": "Předpověz: záznam lučištníka",
       "en": "Predict: the archer's record"
     },
@@ -2461,7 +2461,7 @@
   },
   "r7_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "zasah",
     "constraints": {},
     "prerequisites": [
@@ -2470,7 +2470,7 @@
     "signature": "def zasah(stit, uder):",
     "starter_code": "def zasah(stit, uder):\n    pass\n",
     "solution": "def zasah(stit, uder):\n    return max(0, uder - stit['odolnost'])\n",
-    "python_story": {
+    "own_story": {
       "cs": "Odečti od úderu odolnost štítu. Výsledek nesmí klesnout pod nulu.",
       "en": "Subtract shield durability from the hit. Clamp to zero."
     },
@@ -2509,7 +2509,7 @@
   },
   "r7_q04": {
     "type": "fill_blanks",
-    "python": true,
+    "code_language": "python",
     "entry": "obchod",
     "constraints": {},
     "prerequisites": [
@@ -2518,7 +2518,7 @@
     "signature": "def obchod(pokladna, vklad):",
     "starter_code": "def obchod(pokladna, vklad):\n    if ____:\n        pokladna['zlato'] += vklad\n    return pokladna['zlato']\n",
     "solution": "def obchod(pokladna, vklad):\n    if vklad > 0:\n        pokladna['zlato'] += vklad\n    return pokladna['zlato']\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přijmi pouze kladný vklad. Vrať nový stav pokladny.",
       "en": "Accept only positive deposits. Return the new balance."
     },
@@ -2557,7 +2557,7 @@
   },
   "r7_q06": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "nakup",
     "constraints": {},
     "prerequisites": [
@@ -2566,7 +2566,7 @@
     "signature": "def nakup(mesec, cena):",
     "starter_code": "def nakup(mesec, cena):\n    pass\n",
     "solution": "def nakup(mesec, cena):\n    if cena <= mesec['zlato']:\n        return mesec['zlato'] - cena\n    return mesec['zlato']\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať zůstatek po nákupu. Pokud zlato nestačí, vrať původní stav.",
       "en": "Return the balance after buying. If gold is insufficient, keep the old balance."
     },
@@ -2605,7 +2605,7 @@
   },
   "r7_q08": {
     "type": "fix_bug",
-    "python": true,
+    "code_language": "python",
     "entry": "turnaj",
     "constraints": {},
     "prerequisites": [
@@ -2614,7 +2614,7 @@
     "signature": "def turnaj(jednotka):",
     "starter_code": "def turnaj(jednotka):\n    return 1\n",
     "solution": "def turnaj(jednotka):\n    return jednotka.get('utok', 1)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přečti útok konkrétní jednotky, při chybějícím klíči použij 1.",
       "en": "Read the specific unit's attack, defaulting to 1."
     },
@@ -2648,7 +2648,7 @@
   },
   "r7_q09": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "souboj",
     "constraints": {},
     "prerequisites": [
@@ -2657,7 +2657,7 @@
     "signature": "def souboj(kouzlo):",
     "starter_code": "def souboj(kouzlo):\n    pass\n",
     "solution": "def souboj(kouzlo):\n    return kouzlo['sila']\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať sílu přímo ze záznamu kouzla.",
       "en": "Return power directly from the spell record."
     },
@@ -2690,14 +2690,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Napiš: síla zaklínadla",
       "en": "Write: spell power"
     }
   },
   "r7_q10": {
     "type": "parsons",
-    "python": true,
+    "code_language": "python",
     "entry": "poklad",
     "constraints": {},
     "prerequisites": [
@@ -2706,7 +2706,7 @@
     "signature": "def poklad(a, b):",
     "starter_code": "def poklad(a, b):\n    pass\n",
     "solution": "def poklad(a, b):\n    celkem = a['mince'] + b['mince']\n    return {'mince': celkem}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti mince ze dvou záznamů a vrať nový záznam.",
       "en": "Add coins from two records and return a new record."
     },
@@ -2765,10 +2765,10 @@
     ]
   },
   "r8_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    print(zdvoj(3))\n    print(zdvoj('led'))\n\n\ndef zdvoj(x):\n    return x + x\n",
     "starter_code": "def ukazka():\n    print(zdvoj(3))\n    print(zdvoj('led'))\n\n\ndef zdvoj(x):\n    return x + x\n",
-    "python_story": {
+    "own_story": {
       "cs": "Stejná funkce sečte čísla nebo spojí dva řetězce.",
       "en": "One function adds numbers or joins strings."
     },
@@ -2776,10 +2776,10 @@
     "tests": []
   },
   "r8_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    print(2 + 2)\n    print('2' + '2')\n",
     "starter_code": "def hadej():\n    print(2 + 2)\n    print('2' + '2')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Porovnej součet čísla a spojení textu.",
       "en": "Compare numeric addition with string concatenation."
     },
@@ -2787,25 +2787,25 @@
     "tests": []
   },
   "r8_q04": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    nasobek = 3\n    print(sila(2, nasobek))\n    nasobek = 5\n    print(sila(2, nasobek))\n\n\ndef sila(x, faktor):\n    return x * faktor\n",
     "starter_code": "def hadej():\n    nasobek = 3\n    print(sila(2, nasobek))\n    nasobek = 5\n    print(sila(2, nasobek))\n\n\ndef sila(x, faktor):\n    return x * faktor\n",
-    "python_story": {
+    "own_story": {
       "cs": "Funkce dostane hodnotu faktoru při každém volání zvlášť. Co vypíše?",
       "en": "The function receives the factor separately on every call. What prints?"
     },
     "solution": "6\n10",
-    "python_title": {
+    "own_title": {
       "cs": "Předpověz: dva násobky",
       "en": "Predict: two multipliers"
     },
     "tests": []
   },
   "r8_q07": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    sklad = {'kamen': 4}\n    sklad['kamen'] += 2\n    print(sklad.get('kamen', 0))\n    print(sklad.get('zlato', 0))\n",
     "starter_code": "def hadej():\n    sklad = {'kamen': 4}\n    sklad['kamen'] += 2\n    print(sklad.get('kamen', 0))\n    print(sklad.get('zlato', 0))\n",
-    "python_story": {
+    "own_story": {
       "cs": "Co vrátí get pro známý a chybějící klíč?",
       "en": "What does get return for present and missing keys?"
     },
@@ -2814,7 +2814,7 @@
   },
   "r8_q03": {
     "type": "fix_bug",
-    "python": true,
+    "code_language": "python",
     "entry": "lektvar",
     "constraints": {},
     "prerequisites": [
@@ -2823,7 +2823,7 @@
     "signature": "def lektvar(objem):",
     "starter_code": "def lektvar(objem):\n    return objem // 2\n",
     "solution": "def lektvar(objem):\n    return objem / 2\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať přesnou polovinu objemu.",
       "en": "Return the exact half of the volume."
     },
@@ -2853,7 +2853,7 @@
   },
   "r8_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "silna",
     "constraints": {},
     "prerequisites": [
@@ -2862,7 +2862,7 @@
     "signature": "def silna(kouzla, prah):",
     "starter_code": "def silna(kouzla, prah):\n    pass\n",
     "solution": "def silna(kouzla, prah):\n    pocet = 0\n    for sila in kouzla:\n        if sila > prah:\n            pocet += 1\n    return pocet\n",
-    "python_story": {
+    "own_story": {
       "cs": "Počítej síly ostře větší než práh.",
       "en": "Count strengths strictly greater than the threshold."
     },
@@ -2903,7 +2903,7 @@
   },
   "r8_q06": {
     "type": "fill_blanks",
-    "python": true,
+    "code_language": "python",
     "entry": "seradit",
     "constraints": {},
     "prerequisites": [
@@ -2912,7 +2912,7 @@
     "signature": "def seradit(kouzla):",
     "starter_code": "def seradit(kouzla):\n    serazene = sorted(kouzla)\n    vysledek = []\n    for i in range(len(serazene) - 1, -1, ____):\n        vysledek.append(serazene[i])\n    return vysledek\n",
     "solution": "def seradit(kouzla):\n    serazene = sorted(kouzla)\n    vysledek = []\n    for i in range(len(serazene) - 1, -1, -1):\n        vysledek.append(serazene[i])\n    return vysledek\n",
-    "python_story": {
+    "own_story": {
       "cs": "Doplň krok zpětného průchodu, aby nejsilnější kouzlo bylo první.",
       "en": "Fill in the reverse traversal step so the strongest spell comes first."
     },
@@ -2958,7 +2958,7 @@
   },
   "r8_q08": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "nejcastejsi",
     "constraints": {},
     "prerequisites": [
@@ -2967,7 +2967,7 @@
     "signature": "def nejcastejsi(runy):",
     "starter_code": "def nejcastejsi(runy):\n    pass\n",
     "solution": "def nejcastejsi(runy):\n    cetnosti = {}\n    nej = 0\n    for runa in runy:\n        pocet = cetnosti.get(runa, 0) + 1\n        cetnosti[runa] = pocet\n        nej = max(nej, pocet)\n    return nej\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spočítej četnost nejběžnější runy. Pro prázdný seznam vrať 0.",
       "en": "Return the largest rune frequency, or 0 for an empty list."
     },
@@ -3006,7 +3006,7 @@
   },
   "r8_q10": {
     "type": "fix_bug",
-    "python": true,
+    "code_language": "python",
     "entry": "vestba",
     "constraints": {},
     "prerequisites": [
@@ -3015,7 +3015,7 @@
     "signature": "def vestba(vize, hledana):",
     "starter_code": "def vestba(vize, hledana):\n    for i in range(len(vize)):\n        if vize[i] == hledana:\n            return i\n    return 0\n",
     "solution": "def vestba(vize, hledana):\n    for i in range(len(vize)):\n        if vize[i] == hledana:\n            return i\n    return None\n",
-    "python_story": {
+    "own_story": {
       "cs": "Při chybějící vizi vrať None. Nula je platný index.",
       "en": "Return None when the vision is absent. Zero is a valid index."
     },
@@ -3055,10 +3055,10 @@
     ]
   },
   "r9_d1": {
-    "python": true,
+    "code_language": "python",
     "code": "def ukazka():\n    try:\n        print(6 // 0)\n    except ZeroDivisionError:\n        print('bez poutniku')\n",
     "starter_code": "def ukazka():\n    try:\n        print(6 // 0)\n    except ZeroDivisionError:\n        print('bez poutniku')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Python při dělení nulou vyvolá ZeroDivisionError. Sleduj, kam přejde běh programu.",
       "en": "Python raises ZeroDivisionError for division by zero. Follow where execution resumes."
     },
@@ -3066,10 +3066,10 @@
     "tests": []
   },
   "r9_q01": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    try:\n        print(1)\n        raise ValueError('neplatna runa')\n        print(2)\n    except ValueError:\n        print(3)\n    print(4)\n",
     "starter_code": "def hadej():\n    try:\n        print(1)\n        raise ValueError('neplatna runa')\n        print(2)\n    except ValueError:\n        print(3)\n    print(4)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Které řádky se vypíšou při vyvolání a zachycení chyby?",
       "en": "Which lines print when the error is raised and caught?"
     },
@@ -3077,10 +3077,10 @@
     "tests": []
   },
   "r9_q06": {
-    "python": true,
+    "code_language": "python",
     "code": "def hadej():\n    try:\n        print('svicka')\n        raise ValueError('pruvan')\n    except ValueError:\n        print('pruvan')\n    finally:\n        print('zhasnuto')\n",
     "starter_code": "def hadej():\n    try:\n        print('svicka')\n        raise ValueError('pruvan')\n    except ValueError:\n        print('pruvan')\n    finally:\n        print('zhasnuto')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Kdy se provede úklid ve finally? Napiš výstup.",
       "en": "When does finally run? Write the output."
     },
@@ -3089,7 +3089,7 @@
   },
   "r9_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "bezpecne",
     "constraints": {},
     "prerequisites": [
@@ -3098,7 +3098,7 @@
     "signature": "def bezpecne(zasoby, poutnici):",
     "starter_code": "def bezpecne(zasoby, poutnici):\n    pass\n",
     "solution": "def bezpecne(zasoby, poutnici):\n    try:\n        return zasoby // poutnici\n    except ZeroDivisionError:\n        return 0\n",
-    "python_story": {
+    "own_story": {
       "cs": "Rozděl zásoby. Zachyť ZeroDivisionError a v tom případě vrať 0.",
       "en": "Divide supplies. Catch ZeroDivisionError and return 0 in that case."
     },
@@ -3131,7 +3131,7 @@
   },
   "r9_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "brana",
     "constraints": {},
     "prerequisites": [
@@ -3140,7 +3140,7 @@
     "signature": "def brana(vek):",
     "starter_code": "def brana(vek):\n    pass\n",
     "solution": "def brana(vek):\n    try:\n        if vek < 0:\n            raise ValueError('vek')\n        return vek\n    except ValueError:\n        return None\n",
-    "python_story": {
+    "own_story": {
       "cs": "Záporný věk odmítni pomocí ValueError a v obsluze vrať None. Jinak vrať věk.",
       "en": "Reject negative ages with ValueError and return None in the handler. Otherwise return the age."
     },
@@ -3170,7 +3170,7 @@
   },
   "r9_q07": {
     "type": "fill_blanks",
-    "python": true,
+    "code_language": "python",
     "entry": "kronika",
     "constraints": {},
     "prerequisites": [
@@ -3179,7 +3179,7 @@
     "signature": "def kronika(runa):",
     "starter_code": "def kronika(runa):\n    try:\n        if runa == '':\n            ____ ValueError('prazdna runa')\n        return runa\n    except ____:\n        return 'chyba'\n",
     "solution": "def kronika(runa):\n    try:\n        if runa == '':\n            raise ValueError('prazdna runa')\n        return runa\n    except ValueError:\n        return 'chyba'\n",
-    "python_story": {
+    "own_story": {
       "cs": "Doplň vyvolání a zachycení ValueError pro prázdnou runu.",
       "en": "Fill in how to raise and catch ValueError for an empty rune."
     },
@@ -3206,14 +3206,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Doplň: neplatná runa",
       "en": "Complete: invalid rune"
     }
   },
   "r9_q08": {
     "type": "modify",
-    "python": true,
+    "code_language": "python",
     "entry": "obrad",
     "constraints": {},
     "prerequisites": [
@@ -3222,7 +3222,7 @@
     "signature": "def obrad(pruvan):",
     "starter_code": "def obrad(pruvan):\n    stavy = ['zapnuto']\n    try:\n        if pruvan:\n            raise ValueError('pruvan')\n        stavy.append('obrad')\n    except ValueError:\n        stavy.append('pruvan')\n    return stavy\n",
     "solution": "def obrad(pruvan):\n    stavy = ['zapnuto']\n    try:\n        if pruvan:\n            raise ValueError('pruvan')\n        stavy.append('obrad')\n    except ValueError:\n        stavy.append('pruvan')\n    finally:\n        stavy.append('zhasnuto')\n    return stavy\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přidej finally se zhasnutím svíce při úspěchu i při průvanu.",
       "en": "Add a finally block extinguishing the candle on success and in a draft."
     },
@@ -3253,7 +3253,7 @@
   },
   "r9_q10": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "zaznam",
     "constraints": {},
     "prerequisites": [
@@ -3263,7 +3263,7 @@
     "signature": "def zaznam(kroky):",
     "starter_code": "def zaznam(kroky):\n    pass\n",
     "solution": "def zaznam(kroky):\n    if not kroky:\n        return None\n    celkem = 0\n    for krok in kroky:\n        celkem += krok\n    return celkem / len(kroky)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať přesný průměr kroků, při prázdném seznamu vrať None.",
       "en": "Return the exact average step count, or None for an empty list."
     },
@@ -3297,85 +3297,85 @@
     ]
   },
   "r2_q11": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def osten(t, ucitel):\n    vzdalenost = 6\n    vidi = True\n    hit = vidi or vzdalenost < 4  # [EDIT]\n    damage = 15\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
     "solution": "def osten(t, ucitel):\n    vzdalenost = 6\n    vidi = True\n    hit = vidi and vzdalenost < 4  # [EDIT]\n    damage = 15\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Změň operátor tak, aby osten minul i při viditelnosti na šest sáhů.",
       "en": "Change the operator so the spike misses at six paces even with visibility."
     }
   },
   "r3_q12": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def lavinka(t, ucitel):\n    hit = True\n    damage = 0\n    for i in range(4):  # [EDIT]\n        damage += 5\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
     "solution": "def lavinka(t, ucitel):\n    hit = True\n    damage = 0\n    for i in range(0):  # [EDIT]\n        damage += 5\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Uprav range tak, aby se smyčka neprovedla.",
       "en": "Change range so the loop never runs."
     }
   },
   "r4_q13": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def regal(t, ucitel):\n    hit = True\n    damage = knihy(4)  # [EDIT]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n\ndef knihy(patra):\n    return patra * 5\n",
     "solution": "def regal(t, ucitel):\n    hit = True\n    damage = knihy(0)  # [EDIT]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n\ndef knihy(patra):\n    return patra * 5\n",
-    "python_story": {
+    "own_story": {
       "cs": "Změň počet padajících pater v argumentu funkce.",
       "en": "Change the number of falling shelves in the function argument."
     }
   },
   "r5_q12": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def hejno(t, ucitel):\n    hit = True\n    damage = 0\n    komari = [3, 5, 6]\n    for i in range(3):  # [EDIT]\n        damage += komari[i]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
     "solution": "def hejno(t, ucitel):\n    hit = True\n    damage = 0\n    komari = [3, 5, 6]\n    for i in range(0):  # [EDIT]\n        damage += komari[i]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Uprav počet průchodů tak, aby žádný komár nekousl.",
       "en": "Change the number of iterations so no mosquito bites."
     }
   },
   "r6_q12": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def propad(t, ucitel):\n    hit = True\n    hloubky = {'propad': 24, 'stezka': 0}\n    cesta = 'propad'  # [EDIT]\n    damage = hloubky[cesta]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
     "solution": "def propad(t, ucitel):\n    hit = True\n    hloubky = {'propad': 24, 'stezka': 0}\n    cesta = 'stezka'  # [EDIT]\n    damage = hloubky[cesta]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přesměruj kouzlo na bezpečnou stezku.",
       "en": "Redirect the spell to the safe path."
     }
   },
   "r7_q12": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def vypad(t, ucitel):\n    hit = True\n    zbrane = {'kopi': 20, 'cvicna': 0}\n    vybrana = 'kopi'  # [EDIT]\n    damage = zbrane[vybrana]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
     "solution": "def vypad(t, ucitel):\n    hit = True\n    zbrane = {'kopi': 20, 'cvicna': 0}\n    vybrana = 'cvicna'  # [EDIT]\n    damage = zbrane[vybrana]\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vyber cvičnou zbraň místo kopí.",
       "en": "Select the training weapon instead of the spear."
     }
   },
   "r8_q12": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def zkouska(t, ucitel):\n    hit = True\n    nasobek = 4  # [EDIT]\n    damage = 6 * nasobek\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
     "solution": "def zkouska(t, ucitel):\n    hit = True\n    nasobek = 0  # [EDIT]\n    damage = 6 * nasobek\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Změň jediný token v násobku, aby kouzlo neublížilo.",
       "en": "Change one token in the multiplier so the spell cannot hurt you."
     }
   },
   "r9_q11": {
-    "python": true,
+    "code_language": "python",
     "starter_code": "def zkouska(t, ucitel):\n    hit = True\n    try:\n        past = False  # [EDIT]\n        if past:\n            raise ValueError('past')\n        damage = 30\n    except ValueError:\n        damage = 0\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
     "solution": "def zkouska(t, ucitel):\n    hit = True\n    try:\n        past = True  # [EDIT]\n        if past:\n            raise ValueError('past')\n        damage = 30\n    except ValueError:\n        damage = 0\n    return {\"hit\": hit, \"damage\": damage, \"target\": t}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Spusť past. Zachycená výjimka odkloní běh od poškození.",
       "en": "Trigger the trap. The caught exception skips the damage."
     }
   },
   "r4_program": {
     "type": "program",
-    "python": true,
+    "code_language": "python",
     "entry": "main",
     "constraints": {},
     "starter_code": "def main():\n    pass\n",
     "solution": "def main():\n    radky = int(input())\n    sloupce = int(input())\n    print(radky * sloupce)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Načti počet řádků a sloupců na dvou řádcích pomocí int(input()). Vypiš počet dlaždic.",
       "en": "Read row and column counts from two lines with int(input()). Print the tile count."
     },
@@ -3399,12 +3399,12 @@
   },
   "r10_q02": {
     "type": "program",
-    "python": true,
+    "code_language": "python",
     "entry": "main",
     "constraints": {},
     "starter_code": "def main():\n    pass\n",
     "solution": "def main():\n    a = int(input())\n    b = int(input())\n    print(a + b)\n    print(a * b)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Načti dva číselné řádky. Vypiš součet a součin na samostatné řádky.",
       "en": "Read two numeric lines. Print the sum and product on separate lines."
     },
@@ -3428,12 +3428,12 @@
   },
   "r10_q03": {
     "type": "program",
-    "python": true,
+    "code_language": "python",
     "entry": "main",
     "constraints": {},
     "starter_code": "def main():\n    pass\n",
     "solution": "def main():\n    jmeno = input()\n    print('Vitej, ' + jmeno)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Načti celé jméno pomocí input(). Vypiš 'Vitej, ' a celé jméno včetně vnitřních mezer.",
       "en": "Read the full name with input(). Print 'Vitej, ' and the complete name including internal spaces."
     },
@@ -3457,12 +3457,12 @@
   },
   "r10_q04": {
     "type": "program",
-    "python": true,
+    "code_language": "python",
     "entry": "main",
     "constraints": {},
     "starter_code": "def main():\n    pass\n",
     "solution": "def main():\n    celkem = 0\n    while True:\n        try:\n            celkem += int(input())\n        except EOFError:\n            break\n    print(celkem)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti čísla z jednotlivých řádků až do konce vstupu. input() na konci vyvolá EOFError.",
       "en": "Sum numbers one per line until input ends. At the end input() raises EOFError."
     },
@@ -3486,12 +3486,12 @@
   },
   "r10_q05": {
     "type": "program",
-    "python": true,
+    "code_language": "python",
     "entry": "main",
     "constraints": {},
     "starter_code": "def main():\n    n = int(input())\n    if n > 0\n        print(n * 2\n    else:\n        print(0)\n",
     "solution": "def main():\n    n = int(input())\n    if n > 0:\n        print(n * 2)\n    else:\n        print(0)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Oprav chybějící dvojtečku a uzavření závorky. Program vypíše dvojnásobek kladného čísla, jinak 0.",
       "en": "Fix the missing colon and closing parenthesis. Print double a positive input or 0 otherwise."
     },
@@ -3512,14 +3512,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Oprav: chyby syntaxe Pythonu",
       "en": "Fix: Python syntax errors"
     }
   },
   "r10_q06": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3528,7 +3528,7 @@
     "signature": "def reseni(n):",
     "starter_code": "def reseni(n):\n    return utok(n)\n\n\ndef uder(n):\n    return n * 3\n",
     "solution": "def reseni(n):\n    return uder(n)\n\n\ndef uder(n):\n    return n * 3\n",
-    "python_story": {
+    "own_story": {
       "cs": "Oprav jméno volané funkce. Existující pomocná funkce uder násobí třemi.",
       "en": "Fix the called function name. The existing helper uder multiplies by three."
     },
@@ -3555,14 +3555,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Oprav: chybné jméno funkce",
       "en": "Fix: the wrong function name"
     }
   },
   "r10_q07": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3571,7 +3571,7 @@
     "signature": "def reseni(sila, many):",
     "starter_code": "def reseni(sila, many):\n    pass\n",
     "solution": "def reseni(sila, many):\n    return max(0, sila - many)\n",
-    "python_story": {
+    "own_story": {
       "cs": "Napiš samostatnou funkci bez herního API. Od síly odečti cenu many, nejméně však na 0.",
       "en": "Write a standalone function without the game API. Subtract the mana cost from power, with a minimum of 0."
     },
@@ -3604,12 +3604,12 @@
   },
   "r10_q08": {
     "type": "program",
-    "python": true,
+    "code_language": "python",
     "entry": "main",
     "constraints": {},
     "starter_code": "def main():\n    pass\n",
     "solution": "def main():\n    try:\n        print(int(input()) * 2)\n    except ValueError:\n        print('chyba')\n",
-    "python_story": {
+    "own_story": {
       "cs": "Načti číslo. Pro neplatný text vypiš 'chyba', pro platný dvojnásobek.",
       "en": "Read a number. Print 'chyba' for invalid text, or double the number."
     },
@@ -3633,7 +3633,7 @@
   },
   "r11_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3642,7 +3642,7 @@
     "signature": "def reseni(brany):",
     "starter_code": "def reseni(brany):\n    return brany\n",
     "solution": "def reseni(brany):\n    videne = []\n    for brana in brany:\n        if brana not in videne:\n            videne.append(brana)\n    return videne\n",
-    "python_story": {
+    "own_story": {
       "cs": "Každou bránu ponech jen jednou, v pořadí prvního výskytu.",
       "en": "Keep each gate only once, in first-seen order."
     },
@@ -3681,14 +3681,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Oprav: brána započítaná dvakrát",
       "en": "Fix: a gate counted twice"
     }
   },
   "r11_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3697,7 +3697,7 @@
     "signature": "def reseni(cena):",
     "starter_code": "def reseni(cena):\n    return cena + clo(cena) + clo(cena)\n\n\ndef clo(cena):\n    return cena // 10\n",
     "solution": "def reseni(cena):\n    return cena + clo(cena)\n\n\ndef clo(cena):\n    return cena // 10\n",
-    "python_story": {
+    "own_story": {
       "cs": "Clo přičti právě jednou. Funkce clo počítá desetinu ceny zaokrouhlenou dolů.",
       "en": "Add the customs fee exactly once. The helper computes one tenth rounded down."
     },
@@ -3727,7 +3727,7 @@
   },
   "r11_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3736,7 +3736,7 @@
     "signature": "def reseni(sirka, delka):",
     "starter_code": "def reseni(sirka, delka):\n    pass\n",
     "solution": "def reseni(sirka, delka):\n    return sirka * delka\n",
-    "python_story": {
+    "own_story": {
       "cs": "Doplň chybějící pomocný výpočet plochy mostovky.",
       "en": "Complete the missing deck area calculation."
     },
@@ -3769,7 +3769,7 @@
   },
   "r11_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3778,7 +3778,7 @@
     "signature": "def reseni(sever, jih):",
     "starter_code": "def reseni(sever, jih):\n    return dan(sever) + dan(jih)\n\n\ndef dan(cena):\n    return cena // 10\n\ndef dan(cena):\n    return cena // 5\n",
     "solution": "def reseni(sever, jih):\n    return dan_sever(sever) + dan_jih(jih)\n\n\ndef dan_sever(cena):\n    return cena // 10\n\ndef dan_jih(cena):\n    return cena // 5\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sever a jih mají různé sazby. Rozliš pomocné funkce a zavolej obě.",
       "en": "North and south have different rates. Distinguish the helpers and call both."
     },
@@ -3811,7 +3811,7 @@
   },
   "r11_q06": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3820,7 +3820,7 @@
     "signature": "def reseni(pekar, kovar):",
     "starter_code": "def reseni(pekar, kovar):\n    pass\n",
     "solution": "def reseni(pekar, kovar):\n    return zaokrouhli(pekar, 5) + zaokrouhli(kovar, 10)\n\n\ndef zaokrouhli(x, krok):\n    return (x + krok - 1) // krok * krok\n",
-    "python_story": {
+    "own_story": {
       "cs": "Použij jednu pomocnou funkci s parametrem. Pekař zaokrouhluje nahoru po 5, kovář po 10.",
       "en": "Use one parameterized helper. Bakers round up to multiples of 5, smiths to 10."
     },
@@ -3853,7 +3853,7 @@
   },
   "r11_q07": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3862,7 +3862,7 @@
     "signature": "def reseni(sklad, polozka, pocet):",
     "starter_code": "def reseni(sklad, polozka, pocet):\n    pass\n",
     "solution": "def reseni(sklad, polozka, pocet):\n    sklad[polozka] = sklad.get(polozka, 0) + pocet\n    return sklad\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přičti dodávku do slovníku skladu. Chybějící položka začíná na 0.",
       "en": "Add the delivery to the stock dictionary. Missing entries start at zero."
     },
@@ -3909,7 +3909,7 @@
   },
   "r12_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3918,7 +3918,7 @@
     "signature": "def reseni(zbozi):",
     "starter_code": "def reseni(zbozi):\n    pass\n",
     "solution": "def reseni(zbozi):\n    pocty = {}\n    for kus in zbozi:\n        pocty[kus] = pocty.get(kus, 0) + 1\n    return pocty\n",
-    "python_story": {
+    "own_story": {
       "cs": "Sečti výskyty podle názvu zboží a vrať slovník četností.",
       "en": "Count occurrences by item name and return the frequency dictionary."
     },
@@ -3960,7 +3960,7 @@
   },
   "r12_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -3969,7 +3969,7 @@
     "signature": "def reseni(fronta, obslouzene):",
     "starter_code": "def reseni(fronta, obslouzene):\n    return fronta\n",
     "solution": "def reseni(fronta, obslouzene):\n    zbyva = []\n    for i in range(obslouzene, len(fronta)):\n        zbyva.append(fronta[i])\n    return zbyva\n",
-    "python_story": {
+    "own_story": {
       "cs": "Procházej frontu od indexu prvního neobslouženého člověka. Vrať zbývající pořadí.",
       "en": "Walk from the index of the first unserved customer. Return the remaining queue."
     },
@@ -4017,7 +4017,7 @@
   },
   "r12_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4026,7 +4026,7 @@
     "signature": "def reseni(kniha, dotazy):",
     "starter_code": "def reseni(kniha, dotazy):\n    pass\n",
     "solution": "def reseni(kniha, dotazy):\n    prefix = [0]\n    celkem = 0\n    for castka in kniha:\n        celkem += castka\n        prefix.append(celkem)\n    vysledky = []\n    for dotaz in dotazy:\n        vysledky.append(prefix[dotaz[1] + 1] - prefix[dotaz[0]])\n    return vysledky\n",
-    "python_story": {
+    "own_story": {
       "cs": "Předpočítej prefixové součty. Pro každý dotaz [l, r] vrať součet včetně obou mezí.",
       "en": "Precompute prefix sums. For each [l, r], return the inclusive sum."
     },
@@ -4084,7 +4084,7 @@
   },
   "r12_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4093,7 +4093,7 @@
     "signature": "def reseni(ceny, limit):",
     "starter_code": "def reseni(ceny, limit):\n    pass\n",
     "solution": "def reseni(ceny, limit):\n    ceny = sorted(ceny)\n    lo = 0\n    hi = len(ceny)\n    while lo < hi:\n        i = (lo + hi) // 2\n        if ceny[i] <= limit:\n            lo = i + 1\n        else:\n            hi = i\n    return lo\n",
-    "python_story": {
+    "own_story": {
       "cs": "Seřaď ceník a binárním hledáním najdi počet cen nejvýš limit.",
       "en": "Sort prices and use binary search to count items at or below the limit."
     },
@@ -4134,7 +4134,7 @@
   },
   "r13_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4143,7 +4143,7 @@
     "signature": "def reseni(ingoty, novy):",
     "starter_code": "def reseni(ingoty, novy):\n    ingoty.append(novy)\n    return ingoty[-1]\n",
     "solution": "def reseni(ingoty, novy):\n    ingoty.append(novy)\n    return ingoty[0]\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přidej ingot a první kus čti podle indexu. V Pythonu název seznamu po append stále odkazuje na stejný seznam.",
       "en": "Append an ingot and read the first by index. In Python the list name still refers to the same list after append."
     },
@@ -4181,7 +4181,7 @@
   },
   "r13_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4190,7 +4190,7 @@
     "signature": "def reseni(ingoty):",
     "starter_code": "def reseni(ingoty):\n    return ingoty\n",
     "solution": "def reseni(ingoty):\n    kopie = []\n    for ingot in ingoty:\n        kopie.append(ingot)\n    kopie.append(0)\n    return kopie\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vytvoř nezávislý seznam a přidej do něj značku 0.",
       "en": "Create an independent list and append marker 0."
     },
@@ -4231,14 +4231,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Uprav: nezávislá kopie ingotů",
       "en": "Modify: an independent ingot list"
     }
   },
   "r13_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4247,7 +4247,7 @@
     "signature": "def reseni(mec):",
     "starter_code": "def reseni(mec):\n    pass\n",
     "solution": "def reseni(mec):\n    return {'cepel': mec['cepel'], 'stav': mec['stav']}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať nový slovník meče se stejnou čepelí a stavem.",
       "en": "Return a new sword dictionary with the same blade and condition."
     },
@@ -4293,14 +4293,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Napiš: nový záznam meče",
       "en": "Write: a fresh sword record"
     }
   },
   "r13_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4309,7 +4309,7 @@
     "signature": "def reseni(truhla, ingot):",
     "starter_code": "def reseni(truhla, ingot):\n    pass\n",
     "solution": "def reseni(truhla, ingot):\n    truhla.append(ingot)\n    return truhla\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vlož hmotnost ingotu na konec seznamu.",
       "en": "Append the ingot's weight to the list."
     },
@@ -4356,7 +4356,7 @@
   },
   "r14_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4365,7 +4365,7 @@
     "signature": "def reseni(platna):",
     "starter_code": "def reseni(platna):\n    pass\n",
     "solution": "def reseni(platna):\n    try:\n        if not platna:\n            raise ValueError('neplatna zaloba')\n        return 'prijato'\n    except ValueError:\n        return 'namitka'\n",
-    "python_story": {
+    "own_story": {
       "cs": "Neplatnou žalobu odmítni vyvoláním ValueError a v obsluze vrať 'namitka'.",
       "en": "Raise ValueError for invalid claims and return 'namitka' in the handler."
     },
@@ -4388,7 +4388,7 @@
   },
   "r14_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4397,7 +4397,7 @@
     "signature": "def reseni(zapis):",
     "starter_code": "def reseni(zapis):\n    return int(zapis)\n",
     "solution": "def reseni(zapis):\n    try:\n        return int(zapis)\n    except ValueError:\n        return None\n",
-    "python_story": {
+    "own_story": {
       "cs": "Převeď zápis na číslo. Pokud převod selže, vrať None.",
       "en": "Convert the record to an integer, or return None on invalid input."
     },
@@ -4427,7 +4427,7 @@
   },
   "r14_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4436,7 +4436,7 @@
     "signature": "def reseni(chyba):",
     "starter_code": "def reseni(chyba):\n    stav = ['otevren']\n    try:\n        if chyba:\n            raise ValueError('spis')\n        stav.append('cteni')\n    except ValueError:\n        stav.append('chyba')\n    return stav\n",
     "solution": "def reseni(chyba):\n    stav = ['otevren']\n    try:\n        if chyba:\n            raise ValueError('spis')\n        stav.append('cteni')\n    except ValueError:\n        stav.append('chyba')\n    finally:\n        stav.append('zavren')\n    return stav\n",
-    "python_story": {
+    "own_story": {
       "cs": "Přidej zavření spisu do finally, aby proběhlo vždy.",
       "en": "Close the record in finally so it always runs."
     },
@@ -4467,7 +4467,7 @@
   },
   "r14_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4476,7 +4476,7 @@
     "signature": "def reseni(nazvy):",
     "starter_code": "def reseni(nazvy):\n    return nazvy\n",
     "solution": "def reseni(nazvy):\n    platne = []\n    for nazev in nazvy:\n        if nazev:\n            platne.append(nazev)\n    return platne\n",
-    "python_story": {
+    "own_story": {
       "cs": "Odlož prázdné názvy a zachovej pořadí platných spisů.",
       "en": "Omit empty names and preserve valid record order."
     },
@@ -4512,14 +4512,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Uprav: platné názvy spisů",
       "en": "Modify: valid record names"
     }
   },
   "r15_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4528,7 +4528,7 @@
     "signature": "def reseni(rada, i):",
     "starter_code": "def reseni(rada, i):\n    return rada[i]\n",
     "solution": "def reseni(rada, i):\n    if 0 <= i < len(rada):\n        return rada[i]\n    return None\n",
-    "python_story": {
+    "own_story": {
       "cs": "Krokuj výpočet a oprav čtení mimo seznam. Vyžaduj nezáporný platný index.",
       "en": "Step the program and fix out-of-bounds reads. Require a valid nonnegative index."
     },
@@ -4565,7 +4565,7 @@
   },
   "r15_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4574,7 +4574,7 @@
     "signature": "def reseni(energie):",
     "starter_code": "def reseni(energie):\n    celkem = 0\n    for davka in energie:\n        celkem = davka\n    return celkem\n",
     "solution": "def reseni(energie):\n    celkem = 0\n    for davka in energie:\n        celkem += davka\n    return celkem\n",
-    "python_story": {
+    "own_story": {
       "cs": "V kroku sleduj celkem. Oprav přepočet, aby se nesmazal součet předchozích dávek.",
       "en": "Watch celkem while stepping. Preserve the running energy total."
     },
@@ -4607,14 +4607,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Oprav: měřič ztracené energie",
       "en": "Fix: the missing energy total"
     }
   },
   "r15_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4623,7 +4623,7 @@
     "signature": "def reseni(vaha):",
     "starter_code": "def reseni(vaha):\n    if vaha >= 0:\n        return 'platne'\n    if vaha == 0:\n        return 'prazdne'\n    return 'chyba'\n",
     "solution": "def reseni(vaha):\n    if vaha == 0:\n        return 'prazdne'\n    if vaha > 0:\n        return 'platne'\n    return 'chyba'\n",
-    "python_story": {
+    "own_story": {
       "cs": "Rozliš nulu, kladnou váhu a zápornou chybu. Každá větev musí být dosažitelná.",
       "en": "Distinguish zero, positive weight, and a negative error. Every branch must be reachable."
     },
@@ -4653,7 +4653,7 @@
   },
   "r15_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4662,7 +4662,7 @@
     "signature": "def reseni(vstup, pomer):",
     "starter_code": "def reseni(vstup, pomer):\n    return spojka(vstup, pomer)\n\n\ndef prevod(vstup, pomer):\n    return vstup * pomer\n",
     "solution": "def reseni(vstup, pomer):\n    return prevod(vstup, pomer)\n\n\ndef prevod(vstup, pomer):\n    return vstup * pomer\n",
-    "python_story": {
+    "own_story": {
       "cs": "Zapoj správnou pomocnou funkci převodovky.",
       "en": "Connect the correct gearbox helper."
     },
@@ -4695,7 +4695,7 @@
   },
   "r15_q06": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4704,7 +4704,7 @@
     "signature": "def reseni(minuty):",
     "starter_code": "def reseni(minuty):\n    return minuty // 60\n",
     "solution": "def reseni(minuty):\n    return minuty % 60\n",
-    "python_story": {
+    "own_story": {
       "cs": "Prohlédni si hraniční testy. Vrať minutu právě běžící hodiny (0 až 59).",
       "en": "Inspect the boundary tests. Return the minute in the current hour (0 to 59)."
     },
@@ -4741,10 +4741,10 @@
   },
   "r15_q07": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "testy",
     "constraints": {},
-    "python_story": {
+    "own_story": {
       "cs": "Napiš tři assert pro váhu zaokrouhlující nahoru na 5 kg. Ověř 0, 5 a 6 kg. Herní zkoušečka pustí stejné testy na správné váze a na dvou rozbitých verzích.",
       "en": "Write three asserts for the scale rounding up to multiples of 5 kg. Check 0, 5 and 6 kg. The game runs your tests against the correct scale and two faulty versions."
     },
@@ -4776,7 +4776,7 @@
   },
   "r16_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4785,7 +4785,7 @@
     "signature": "def reseni(dvojice):",
     "starter_code": "def reseni(dvojice):\n    return dvojice\n",
     "solution": "def reseni(dvojice):\n    jmeno = dvojice[0]\n    body = dvojice[1]\n    return {'jmeno': jmeno, 'body': body}\n",
-    "python_story": {
+    "own_story": {
       "cs": "Z dvojice jméno a body vytvoř pojmenovaný záznam.",
       "en": "Turn a name-score pair into a named record."
     },
@@ -4833,7 +4833,7 @@
   },
   "r16_q03": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4842,7 +4842,7 @@
     "signature": "def reseni(radek):",
     "starter_code": "def reseni(radek):\n    return radek\n",
     "solution": "def reseni(radek):\n    znacka = ''\n    for i in range(min(4, len(radek))):\n        znacka += radek[i]\n    return znacka\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vrať první nejvýš čtyři znaky textu.",
       "en": "Return at most the first four characters."
     },
@@ -4869,14 +4869,14 @@
         "visible": false
       }
     ],
-    "python_title": {
+    "own_title": {
       "cs": "Uprav: značka z řádku",
       "en": "Modify: the label from a line"
     }
   },
   "r16_q04": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4885,7 +4885,7 @@
     "signature": "def reseni(cisla):",
     "starter_code": "def reseni(cisla):\n    return cisla[0] + cisla[1]\n",
     "solution": "def reseni(cisla):\n    celkem = 0\n    for x in cisla:\n        celkem += x\n    return celkem\n",
-    "python_story": {
+    "own_story": {
       "cs": "Použij jeden průchod pro seznam jakékoli délky.",
       "en": "Use one pass for a list of any length."
     },
@@ -4922,7 +4922,7 @@
   },
   "r16_q05": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4931,7 +4931,7 @@
     "signature": "def reseni(sily, minimum):",
     "starter_code": "def reseni(sily, minimum):\n    return sily\n",
     "solution": "def reseni(sily, minimum):\n    vysledky = []\n    for sila in sily:\n        if sila >= minimum:\n            vysledky.append(sila * 2)\n    return vysledky\n",
-    "python_story": {
+    "own_story": {
       "cs": "Vyfiltruj síly menší než minimum a zbylé zdvojnásob.",
       "en": "Filter out strengths below the minimum, then double the rest."
     },
@@ -4977,7 +4977,7 @@
   },
   "r16_q06": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "reseni",
     "constraints": {},
     "prerequisites": [
@@ -4987,7 +4987,7 @@
     "signature": "def reseni(polozky):",
     "starter_code": "def reseni(polozky):\n    return 0\n",
     "solution": "def reseni(polozky):\n    limit = 100\n    celkem = 0\n    for polozka in polozky:\n        if polozka['cena'] <= limit:\n            celkem += polozka['cena']\n    return celkem\n",
-    "python_story": {
+    "own_story": {
       "cs": "Pojmenuj limit 100. Sečti ceny položek, které jej nepřekračují.",
       "en": "Name the limit 100. Sum prices of items that do not exceed it."
     },
@@ -5031,10 +5031,10 @@
   },
   "r17_q02": {
     "type": "write_function",
-    "python": true,
+    "code_language": "python",
     "entry": "testy",
     "constraints": {},
-    "python_story": {
+    "own_story": {
       "cs": "Napiš assert pro inventář. Ověř prázdný sklad, existující položku s více kusy a chybějící klíč v neprázdném skladu.",
       "en": "Write inventory asserts for empty stock, an existing entry with multiple items, and a missing key in nonempty stock."
     },
@@ -5065,25 +5065,25 @@
     ]
   },
   "r10_main": {
-    "python_title": {
+    "own_title": {
       "cs": "Brána Programů",
       "en": "Program Gate"
     }
   },
   "r11_main": {
-    "python_title": {
+    "own_title": {
       "cs": "Město Funkčních Cechů",
       "en": "City of Function Guilds"
     }
   },
   "r12_main": {
-    "python_title": {
+    "own_title": {
       "cs": "Sklady Algoritmů",
       "en": "Algorithm Warehouses"
     }
   },
   "r16_main": {
-    "python_title": {
+    "own_title": {
       "cs": "Akademie Pythonu",
       "en": "Python Academy"
     }
