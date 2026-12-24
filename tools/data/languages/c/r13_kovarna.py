@@ -7,8 +7,8 @@ STDLIB = "#include <stdlib.h>\n\n"
 
 def fill(c):
     c.predict("r13_q01", "assayer", ("Dva otisky razidla", "Two die impressions"),
-        ("Puncíř porovnává otisk z původní destičky s pracovní kopií. Co ukážou obě váhy na jednom řádku?",
-         "The assayer compares the mark on the original plate with a working copy. What do the two readings show on one line?"),
+        ("Zkoušeč porovnává hmotnost původní destičky s pracovní kopií. Co ukážou obě váhy na jednom řádku?",
+         "The assayer compares the weight of the original plate with that of a working copy. What do the two readings show on one line?"),
         code(r"""
             #include <stdlib.h>
             #include <stdio.h>
@@ -79,8 +79,8 @@ def fill(c):
         return posledni;
     """
     c.modify("r13_q04", "assayer", ("Párová razidla", "Paired dies"),
-        ("Puncíř dřív značil destičky čísly 1 až n a vracel poslední značku. Teď potřebuje jen sudé značky od 2 dál. Vrať poslední značku, pro n nejvýš 0 vrať 0 a při selhání alokace −1.",
-         "The assayer used to mark plates from 1 to n and return the last mark. Now he wants even marks starting at 2. Return the last mark, 0 for n at most 0 and −1 if allocation fails."),
+        ("Zkoušeč dřív značil destičky čísly 1 až n. Teď potřebuje n sudých značek od 2 dál. Vrať poslední značku, pro n nejvýš 0 vrať 0 a při selhání alokace vrať −1.",
+         "The assayer used to mark plates from 1 to n. He now wants n even marks starting at 2. Return the last mark, 0 if n is at most 0, or −1 if allocation fails."),
         "velikost_rytiny", funkce(podpis, puvodni, STDLIB),
         funkce(podpis, puvodni.replace("= i + 1;", "= 2 * (i + 1);"), STDLIB),
         pripady(([4], 8), ([7], 14), ([1], 2), ([0], 0)),
@@ -88,8 +88,8 @@ def fill(c):
 
     podpis = "int brus(const int *kameny, int n, int o_kolik)"
     c.write("r13_q05", "jeweler", ("Brusná zkouška", "A polishing trial"),
-        ("Klenotnice nechce poškodit vzorové kameny. Zkopíruj n hmotností do vlastní paměti, od každé odečti o_kolik, nejméně však na 0. Vrať součet upravených hmotností. Prázdná sada dá 0, selhání alokace −1.",
-         "The jeweller wants to preserve the reference stones. Copy n weights into your own storage and subtract o_kolik from each, down to a minimum of 0. Return their new total. An empty set gives 0 and allocation failure gives −1."),
+        ("Klenotnice nechce poškodit vzorové kameny. Zkopíruj n hmotností do pracovní paměti. Od každé odečti o_kolik, výsledek má být nejméně 0. Vrať součet upravených hmotností a pracovní paměť po použití uvolni. Pro prázdnou sadu vrať 0, při selhání alokace −1.",
+         "The jeweller wants to preserve the reference stones. Copy the n weights into working storage. Subtract o_kolik from each, stopping at zero. Return the new total and release the working storage once finished. Return 0 for an empty set or −1 if allocation fails."),
         "brus", funkce(podpis, "(void)kameny;\n(void)n;\n(void)o_kolik;\nreturn 0;", STDLIB),
         funkce(podpis, """
             if (n == 0) return 0;
@@ -109,11 +109,12 @@ def fill(c):
 
     podpis = "int buben(const int *davky, int n, int mist)"
     c.write("r13_boss", "memsmith", ("Zkouška: licí buben", "Trial: the casting drum"),
-        ("Buben má mist prázdných komor. Dávky přidávej postupně do komor, po poslední pokračuj zase v první. Dávka se přičte k obsahu komory. Vrať největší konečnou hmotnost komory. Dávky jsou nezáporné, prázdný vstup dá 0, pro mist menší než 1 nebo selhání alokace vrať −1.",
-         "The drum has mist empty chambers. Add each batch to the next chamber, wrapping to the first after the last. Each batch adds to the chamber's contents. Return the heaviest final chamber weight. Batches are non-negative, empty input gives 0, and a chamber count below 1 or allocation failure gives −1."),
+        ("Buben má mist prázdných komor. Nejdřív ověř, že má aspoň jednu, jinak vrať −1. Nezáporné dávky přičítej k obsahu komor po řadě. Po poslední komoře pokračuj zase v první. Vrať největší konečnou hmotnost komory, nebo 0, pokud nepřišla žádná dávka. Při selhání alokace vrať −1 a pracovní paměť po použití uvolni.",
+         "The drum has mist empty chambers. First check there is at least one, or return −1. Add the non-negative batches to the chambers in order, wrapping to the first after the last. Return the heaviest final chamber weight, or 0 if there were no batches. Return −1 if allocation fails and release working storage after use."),
         "buben", funkce(podpis, "(void)davky;\n(void)n;\n(void)mist;\nreturn 0;", STDLIB),
         funkce(podpis, """
             if (mist < 1) return -1;
+            if (n == 0) return 0;
             int *komory = calloc(mist, sizeof(int));
             if (komory == NULL) return -1;
             for (int i = 0; i < n; i++) komory[i % mist] += davky[i];
@@ -124,18 +125,19 @@ def fill(c):
             free(komory);
             return nejvic;
         """, STDLIB), pripady(([[3, 2, 7, 9], 4, 3], 12), ([[4, 9, 3, 8], 4, 2], 17),
-            ([[], 0, 2], 0), ([[9], 1, 0], -1), ([[4, 2], 2, 1], 6)),
+            ([[], 0, 2], 0), ([[9], 1, 0], -1), ([[], 0, 0], -1), ([[4, 2], 2, 1], 6)),
         hints=[("Po poslední komoře se číslování opakuje.", "Chamber numbers repeat after the final chamber."),
                ("Rozliš, kdo dodal vstupní data, a kdo vlastní komory.", "Distinguish who supplied the inputs from who owns the chambers.")])
 
-    pole(c, 13, ("Uvolni pomocný otisk dřív, než vrátíš číslo razidla.", "Release the scratch impression before returning the die number."),
-        "int razidlo(int cislo)", "int *otisk = malloc(sizeof(int));\nif (!otisk) return -1;\n*otisk = cislo;\nreturn *otisk;",
-        "int *otisk = malloc(sizeof(int));\nif (!otisk) return -1;\nfree(otisk);\nreturn cislo;",
+    pole(c, 13, ("Zkoušeč potřebuje číslo razidla. Funkce má přečíst číslo z pomocného otisku, paměť uvolnit právě jednou a vrátit přečtenou hodnotu. Při selhání alokace vrať −1.",
+                 "The assayer needs the die number. Read the number from the working impression, release its storage exactly once and return the value read. Return −1 if allocation fails."),
+        "int razidlo(int cislo)", "int *otisk = malloc(sizeof(int));\nif (!otisk) return -1;\n*otisk = cislo;\nint vysledek = *otisk;\nfree(otisk);\nfree(otisk);\nreturn vysledek;",
+        "int *otisk = malloc(sizeof(int));\nif (!otisk) return -1;\n*otisk = cislo;\nint vysledek = *otisk;\nfree(otisk);\nreturn vysledek;",
         pripady(([6], 6), ([2], 2), ([0], 0)), STDLIB)
-    pole(c, 13, ("Vrať první hodnotu nulovaného pracovního pole o n prvcích, n je kladné. Při selhání vrať −1.",
-                 "Return the first value in a zeroed scratch array of positive length n. Return −1 on failure."),
-        "int nula(int n)", "int *p = malloc(n * sizeof(int));\nif (!p) return -1;\nint x = p[0]; free(p);\nreturn x;",
-        "int *p = calloc(n, sizeof(int));\nif (!p) return -1;\nint x = p[0]; free(p);\nreturn x;",
+    pole(c, 13, ("Zkušební deska potřebuje n nulovaných hodnot typu int, kde n je kladné. Vrať hodnotu poslední kontrolky a paměť uvolni. Při selhání alokace vrať −1. Program teď vyhradí příliš málo bajtů.",
+                 "The test panel needs n zero-initialised int values, where n is positive. Return the last reading and release the storage. Return −1 if allocation fails. At present the program allocates too few bytes."),
+        "int nula(int n)", "int *p = calloc(n, sizeof(char));\nif (!p) return -1;\nint x = p[n - 1];\nfree(p);\nreturn x;",
+        "int *p = calloc(n, sizeof(int));\nif (!p) return -1;\nint x = p[n - 1];\nfree(p);\nreturn x;",
         pripady(([2], 0), ([5], 0), ([1], 0)), STDLIB)
     pole(c, 13, ("Po uložení značky ji přečti ještě před uvolněním paměti. Při selhání vrať −1.",
                  "Read the stored mark before releasing the storage. Return −1 on failure."),
