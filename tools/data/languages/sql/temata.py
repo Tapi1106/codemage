@@ -59,13 +59,13 @@ def fill(s):
          "WHERE lets through only rows for which the condition holds. You compare with =, <>, <, <=, > and >=. The condition goes after FROM."),
         ("Podmínka s NULL: porovnání = NULL nikdy neplatí.", "A condition with NULL: comparing = NULL never holds."),
         "SELECT COUNT(*) FROM (SELECT 3 AS x UNION ALL SELECT 8 UNION ALL SELECT 12) WHERE x > {v};\n", 5, ["3", "2", "1"],
-        ("Nad 5 jsou dvě čísla, 8 a 12.", "Two numbers are above 5, 8 and 12."),
+        ("Nad 5 jsou dvě čísla, 8 a 12, a COUNT(*) spočítá, kolik řádků prošlo.", "Two numbers are above 5, 8 and 12, and COUNT(*) counts the rows that passed."),
         ("Tabulka veci má sloupec cena. Vypiš ceny vyšší než mez z tabulky vstup (sloupec n).", "The table veci has the column cena. Print the prices above the limit in the table vstup (column n)."),
         "SELECT cena\nFROM veci;\n", "SELECT cena\nFROM veci\nWHERE cena > (SELECT n FROM vstup);\n",
         correct=1, tests=tests(lambda v: {**column("veci", "cena", 2, 6, 9, 15), **one("vstup", "n", v)}))
 
     s.topic("short_circuit", 2, ("Spojování podmínek", "Combining conditions"),
-        ("AND vyžaduje obě podmínky, OR stačí jednu a NOT obrací. BETWEEN a AND b zahrnuje obě meze, IN (…) znamená jedna z hodnot a LIKE porovnává vzor, kde % je cokoli.",
+        ("AND vyžaduje obě podmínky, u OR stačí jedna z nich a NOT podmínku obrací. BETWEEN a AND b zahrnuje obě meze, IN (…) znamená jedna z hodnot a LIKE porovnává vzor, kde % je cokoli.",
          "AND needs both conditions, OR needs one and NOT flips. BETWEEN a AND b includes both limits, IN (…) means one of the values and LIKE matches a pattern where % is anything."),
         ("AND má přednost před OR. Složenou podmínku dej do závorek.", "AND binds tighter than OR. Put a combined condition in brackets."),
         "SELECT {v} BETWEEN 3 AND 7;\n", 7, ["0", "1", "7"],
@@ -85,7 +85,7 @@ def fill(s):
         correct=1, tests=tests(lambda v: {**column("body", "skore", 12, 3, 30, 8, 21, 5, 17, 25), **one("vstup", "n", v)}))
 
     s.topic("sql_aggregates", 3, ("Počítání řádků", "Counting rows"),
-        ("COUNT spočítá řádky, SUM sečte, MIN a MAX najdou kraje. Z mnoha řádků vznikne jeden. DISTINCT vypustí opakované hodnoty.",
+        ("COUNT spočítá řádky, SUM sečte hodnoty, MIN a MAX najdou nejmenší a největší. Z mnoha řádků vznikne jeden. DISTINCT vypustí opakované hodnoty.",
          "COUNT counts rows, SUM adds them up, MIN and MAX find the ends. Many rows become one. DISTINCT drops repeated values."),
         ("SUM z prázdné tabulky je NULL, COUNT je 0.", "SUM of an empty table is NULL, COUNT is 0."),
         "SELECT COUNT(DISTINCT x) FROM (SELECT 1 AS x UNION ALL SELECT {v} UNION ALL SELECT 2);\n", 1, ["2", "3", "1"],
@@ -130,7 +130,7 @@ def fill(s):
         ("Sloupec bez agregace patří do GROUP BY.", "A column without an aggregate belongs in GROUP BY."),
         "SELECT SUM(x) FROM (SELECT 'a' AS k, 2 AS x UNION ALL SELECT 'a', {v} UNION ALL SELECT 'b', 9) GROUP BY k HAVING k = 'a';\n", 5, ["7", "16", "5"],
         ("Ve skupině a jsou 2 a 5.", "Group a holds 2 and 5."),
-        ("Tabulka prodeje má sloupce druh a kusy. Vypiš pro každý druh součet kusů zvětšený o n z tabulky vstup.", "The table prodeje has the columns druh and kusy. For each druh print the sum of kusy plus n from the table vstup."),
+        ("Tabulka prodeje má sloupce druh a kusy. Vypiš každý druh a k němu součet jeho kusů zvětšený o n z tabulky vstup.", "The table prodeje has the columns druh and kusy. Print every druh with the sum of its kusy plus n from the table vstup."),
         "SELECT druh, kusy\nFROM prodeje;\n", "SELECT druh, SUM(kusy) + (SELECT n FROM vstup)\nFROM prodeje\nGROUP BY druh;\n",
         tests=tests(lambda v: {"prodeje": table("druh kusy", ["lano", 2], ["sůl", 5], ["lano", 3]), **one("vstup", "n", v)}))
 
@@ -155,7 +155,7 @@ def fill(s):
         correct=1, tests=tests(lambda v: {"lide": table("id jmeno", [1, "Ida"], [2, "Lex"], [3, "Ota"]), "mince": table("clovek pocet", [1, 4], [2, 9], [3, 15]), **one("vstup", "n", v)}))
 
     s.topic("sql_null", 6, ("Prázdné místo: NULL", "The empty spot: NULL"),
-        ("NULL znamená, že hodnota chybí. Hledá se přes IS NULL, COALESCE ji nahradí a LEFT JOIN jí doplní řádky, kterým se vpravo nic nenašlo.",
+        ("NULL znamená, že hodnota chybí. Hledá se přes IS NULL, COALESCE ji nahradí a LEFT JOIN ji dosadí řádkům, kterým se vpravo nic nenašlo.",
          "NULL means a value is missing. Find it with IS NULL, replace it with COALESCE, and LEFT JOIN fills it in for rows that found nothing on the right."),
         ("Podmínka = NULL nikdy neplatí.", "The condition = NULL never holds."),
         "SELECT COALESCE(NULLIF({v}, 0), 99);\n", 0, ["0", "NULL", "99"],
@@ -200,7 +200,7 @@ def fill(s):
         ("Oba dotazy musí mít stejný počet sloupců.", "Both queries need the same number of columns."),
         "SELECT COUNT(*) FROM (SELECT 1 UNION SELECT 2 UNION SELECT {v});\n", 2, ["2", "3", "1"],
         ("Dvojka se v UNION objeví jen jednou.", "The two appears only once in a UNION."),
-        ("Tabulky a (x) a b (x). Vypiš čísla z a, která v b nejsou, a jsou menší než n z tabulky vstup.", "Tables a (x) and b (x). Print numbers of a that are not in b and are smaller than n from the table vstup."),
+        ("Tabulky a (x) a b (x). Vypiš čísla z a, která v b nejsou a jsou menší než n z tabulky vstup.", "Tables a (x) and b (x). Print numbers of a that are not in b and are smaller than n from the table vstup."),
         "SELECT x\nFROM a;\n", "SELECT x FROM a WHERE x < (SELECT n FROM vstup)\nEXCEPT\nSELECT x FROM b;\n",
         tests=tests(lambda v: {**column("a", "x", 1, 3, 4, 6, 8, 12), **column("b", "x", 3, 6), **one("vstup", "n", v)}))
 
@@ -257,8 +257,8 @@ def fill(s):
         correct=1, tests=tests(lambda v: {"ucet": table("kdo castka", ["A", 40], ["B", 1]), **one("vstup", "n", v)}))
 
     s.topic("sql_trigger", 14, ("Triggery", "Triggers"),
-        ("Trigger je kus skriptu, který se spustí sám po INSERT, UPDATE nebo DELETE, případně před nimi. Nový řádek je NEW, starý OLD a WHEN určuje, kdy se má spustit.",
-         "A trigger is a piece of script that runs by itself after, or before, an INSERT, UPDATE or DELETE. The new row is NEW, the old one OLD, and WHEN decides when it runs."),
+        ("Trigger je kus skriptu, který se spustí sám po INSERT, UPDATE nebo DELETE, případně před nimi. Nový řádek je NEW, starý OLD a WHEN určuje, kdy se má spustit. SELECT RAISE(IGNORE) uvnitř triggeru BEFORE řádek tiše zahodí.",
+         "A trigger is a piece of script that runs by itself after, or before, an INSERT, UPDATE or DELETE. The new row is NEW, the old one OLD, and WHEN decides when it runs. SELECT RAISE(IGNORE) inside a BEFORE trigger silently drops the row."),
         ("Trigger založený až po vložení se k dřívějším řádkům nevrátí.", "A trigger created after an insert does not go back to earlier rows."),
         "CREATE TABLE a (x INTEGER);\nCREATE TABLE b (y INTEGER);\nCREATE TRIGGER t AFTER INSERT ON a BEGIN INSERT INTO b VALUES (NEW.x * 2); END;\nINSERT INTO a VALUES ({v});\nSELECT y FROM b;\n", 4, ["4", "2", "8"],
         ("Trigger zapsal dvojnásobek nové hodnoty.", "The trigger wrote twice the new value."),
@@ -304,7 +304,7 @@ def fill(s):
         ("Všechno v jedné tabulce: jména se pak opakují a rozcházejí.", "Everything in one table: names repeat and drift apart."),
         "CREATE TABLE t (x INTEGER UNIQUE);\nINSERT OR IGNORE INTO t VALUES (1), ({v}), (1);\nSELECT COUNT(*) FROM t;\n", 2, ["3", "1", "2"],
         ("Druhá jednička se přeskočí, protože sloupec je UNIQUE.", "The second one is skipped because the column is UNIQUE."),
-        ("Tabulka hlasy (clen, volba) a tabulka vstup (n). Vypiš, kolik členů hlasovalo pro aspoň n krát.", "Table hlasy (clen, volba) and table vstup (n). Print how many members voted pro at least n times."),
+        ("Tabulka hlasy (clen, volba) a tabulka vstup (n). Vypiš, kolik členů hlasovalo pro alespoň n-krát.", "Table hlasy (clen, volba) and table vstup (n). Print how many members voted pro at least n times."),
         "SELECT COUNT(*)\nFROM hlasy;\n",
         "SELECT COUNT(*)\nFROM (\n    SELECT clen FROM hlasy WHERE volba = 'pro'\n    GROUP BY clen HAVING COUNT(*) >= (SELECT n FROM vstup)\n);\n",
         correct=2, tests=tests(lambda v: {"hlasy": table("clen volba", ["Ada", "pro"], ["Ada", "pro"], ["Ada", "pro"], ["Orm", "pro"], ["Orm", "proti"], ["Lex", "pro"], ["Lex", "pro"]), **one("vstup", "n", v)}))
