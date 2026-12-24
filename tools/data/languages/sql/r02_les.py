@@ -19,12 +19,12 @@ def fill(s):
         tables={"stopy": table("zvire velikost cerstva", ["medvěd", 22, 0], ["vlk", 10, 1], ["liška", 5, 0], ["zajíc", 4, 1])})
 
     s.predict("r2_q01", "scout", ("Předpověz: kdo šel v noci", "Predict: who walked at night"),
-        ("Zvěd zapisuje, kdo v kterou hodinu přešel brod. Noc začíná ve 20 a končí před šestou. Vypsané řádky jdou ve stejném pořadí jako v tabulce. Co skript vypíše?",
-         "The scout notes who crossed the ford at which hour. Night starts at 20 and ends before six. Printed rows keep the order of the table. What does the script print?"),
+        ("Zvěd zapisuje, kdo v kterou hodinu přešel brod. Noc začíná ve 20 a končí před šestou. ORDER BY hodina na konci dotazu seřadí vypsané řádky od nejmenší hodiny. Co skript vypíše?",
+         "The scout notes who crossed the ford at which hour. Night starts at 20 and ends before six. ORDER BY hodina at the end of a query sorts the printed rows from the smallest hour up. What does the script print?"),
         code("""
-            SELECT kdo FROM pruchody WHERE hodina >= 20 OR hodina < 6;
-            SELECT kdo, hodina FROM pruchody WHERE pes = 1 AND NOT hodina >= 20;
-        """), "tulák\npytlák\npytlák|5\nbylinář|11",
+            SELECT kdo FROM pruchody WHERE hodina >= 20 OR hodina < 6 ORDER BY hodina;
+            SELECT kdo, hodina FROM pruchody WHERE pes = 1 AND NOT hodina >= 20 ORDER BY hodina;
+        """), "pytlák\ntulák\npytlák|5\nbylinář|11",
         tables={"pruchody": table("kdo hodina pes", ["kupec", 9, 0], ["tulák", 20, 0], ["pytlák", 5, 1], ["bylinář", 11, 1])},
         hints=[("Projdi tabulku řádek po řádku a u každého řekni, jestli podmínka platí.", "Go through the table row by row and decide whether the condition holds."),
                ("U OR stačí jedna strana, u AND musí platit obě. Hodina 20 už do noci patří.", "For OR one side is enough, for AND both must hold. Hour 20 already counts as night.")])
@@ -143,19 +143,19 @@ def fill(s):
                  ("Závorky drží obě možnosti pohromadě a podmínka o nákladu platí pro obě.", "The parentheses keep both options together and the load condition applies to both.")))
 
     s.predict("r2_q08", "ranger", ("Předpověz: pravda jako číslo", "Predict: truth as a number"),
-        ("Vela ti ukazuje, co vrátí samotná podmínka: 1 nebo 0. LIKE porovnává texty a nehledí na velká a malá písmena. Co skript vypíše?",
-         "Vela shows you what a bare condition returns: 1 or 0. LIKE compares texts and ignores letter case. What does the script print?"),
+        ("Vela ti ukazuje, co vrátí samotná podmínka: 1 nebo 0. LIKE porovnává texty a u písmen bez háčků a čárek nerozlišuje velká a malá. Co skript vypíše?",
+         "Vela shows you what a bare condition returns: 1 or 0. LIKE compares texts and ignores the case of letters without accents. What does the script print?"),
         code("""
             SELECT 5 BETWEEN 1 AND 5, NOT 3 > 4;
             SELECT 'Vlk' = 'vlk', 'Vlk' LIKE 'vlk';
             SELECT 1 = 1 OR 1 = 2 AND 1 = 2;
         """), "1|1\n0|1\n1",
         hints=[("Každou podmínku si přečti jako otázku a odpověz ano (1) nebo ne (0).", "Read each condition as a question and answer yes (1) or no (0)."),
-               ("Znaménko = velikost písmen rozlišuje, LIKE ne. A AND se počítá dřív než OR.", "The = sign cares about letter case, LIKE does not. And AND is evaluated before OR.")])
+               ("Znaménko = velikost písmen rozlišuje, LIKE tady ne. Operátor AND se vyhodnotí dřív než OR.", "The = sign cares about letter case, LIKE here does not. The AND operator is evaluated before OR.")])
 
     s.write("r2_q09", "herbalist", ("Listy do čaje", "Leaves for tea"),
-        ("Police v chalupě jsou popsané všelijak. Z tabulky police (nazev, hrsti) vypiš názvy, ve kterých je kdekoli slovo list a zároveň je z nich aspoň 3 hrsti. LIKE '%med%' najde text, který má med kdekoli, znak % zastupuje cokoli.",
-         "The shelves in the cottage are labelled every which way. From the table police (nazev, hrsti = handfuls) print the names that contain the word list (leaf) anywhere and have at least 3 handfuls. LIKE '%med%' finds text with med anywhere inside, the % sign stands for anything."),
+        ("Police v chalupě jsou popsané všelijak. Z tabulky police (nazev, hrsti) vypiš názvy, ve kterých se kdekoli objeví list (třeba i listy nebo listový) a zároveň je z nich aspoň 3 hrsti. LIKE '%med%' najde text, který má med kdekoli, znak % zastupuje cokoli.",
+         "The shelves in the cottage are labelled every which way. From the table police (nazev, hrsti = handfuls) print the names that contain list (leaf) anywhere, even inside listy or listový, and have at least 3 handfuls. LIKE '%med%' finds text with med anywhere inside, the % sign stands for anything."),
         starter=code("""
             SELECT nazev
             FROM police
@@ -171,7 +171,7 @@ def fill(s):
                show_rows({"police": table("nazev hrsti", ["Listový čaj", 3], ["list břízy", 1])}, [["Listový čaj"]]),
                hide_rows({"police": table("nazev hrsti", ["květ lípy", 8], ["plody hlohu", 3])}, [], "nic listového"),
                hide_rows({"police": table("nazev hrsti", ["list ostružiny", 2], ["sušený list", 3])}, [["sušený list"]], "málo hrstí")],
-        hints=[("Slovo může být na začátku, uprostřed i na konci názvu.", "The word can be at the start, in the middle or at the end of the name."),
+        hints=[("Hledaný kousek může být na začátku, uprostřed i na konci názvu.", "The piece you look for can be at the start, in the middle or at the end of the name."),
                ("% dej před i za hledané slovo a přidej druhou podmínku s hrstmi.", "Put % both before and after the word and add a second condition for the handfuls.")],
         scene=("Bylinkářka sundá z police sklenici se štítkem {result}.", "The herbalist takes the jar labelled {result} off the shelf.",
                "Bylinkářka otevře {result}, přičichne a zavrtí hlavou.", "The herbalist opens {result}, sniffs and shakes her head."))
@@ -226,10 +226,10 @@ def fill(s):
         tables={"tabor": table("kdo vek odkud", ["Bořek", 45, "hory"], ["Iva", 20, "město"], ["Eva", 33, "bažina"], ["Bruno", 40, "les"])})
 
     s.predict("r2_s2", "woodcutter", ("Předpověz: přebraná hranice", "Predict: sorting the woodpile"),
-        ("Dřevorubec třídí polena: délka je v palcích, mokre je 1 u mokrého dřeva. Řádky se vypíšou v pořadí z tabulky. Co skript vypíše?",
-         "The woodcutter sorts his logs: delka is the length in inches, mokre is 1 for wet wood. Rows print in the order of the table. What does the script print?"),
+        ("Dřevorubec třídí polena: délka je v palcích, mokre je 1 u mokrého dřeva. ORDER BY delka seřadí vypsané řádky od nejkratšího polena. Co skript vypíše?",
+         "The woodcutter sorts his logs: delka is the length in inches, mokre is 1 for wet wood. ORDER BY delka sorts the printed rows from the shortest log up. What does the script print?"),
         code("""
-            SELECT druh FROM drevo WHERE delka NOT BETWEEN 10 AND 20;
+            SELECT druh FROM drevo WHERE delka NOT BETWEEN 10 AND 20 ORDER BY delka;
             SELECT druh, delka FROM drevo WHERE druh LIKE '%k' AND NOT mokre = 1;
         """), "bříza\nbuk\nbuk|24",
         tables={"drevo": table("druh delka mokre", ["dub", 20, 1], ["bříza", 8, 0], ["buk", 24, 0], ["smrk", 10, 1])},
@@ -248,22 +248,22 @@ def fill(s):
         tests=[show_rows({"pasti": table("misto nastrazena ulovek", ["sever", 1, 0], ["jih", 1, 1], ["západ", 0, 0])}, [["sever"]]),
                show_rows({"pasti": table("misto nastrazena ulovek", ["brod", 1, 0])}, [["brod"]]),
                hide_rows({"pasti": table("misto nastrazena ulovek", ["háj", 0, 1])}, [])])
-    s.field(2, ("Tabulka klice: vypiš cislo klíčů, které nejsou rezavé (stav se nerovná rezavý).", "Table klice: print cislo of the keys that are not rusty (stav is not rezavý)."),
+    s.field(2, ("Tabulka klice: vypiš sloupec cislo u klíčů, které nejsou rezavé (stav se nerovná rezavý).", "Table klice: print cislo of the keys that are not rusty (stav is not rezavý)."),
         starter="SELECT cislo\nFROM klice\nWHERE stav = 'rezavý';\n", solution="SELECT cislo\nFROM klice\nWHERE NOT stav = 'rezavý';\n",
         tests=[show_rows({"klice": table("cislo stav", [1, "rezavý"], [2, "lesklý"])}, [[2]]),
                show_rows({"klice": table("cislo stav", [3, "nový"], [4, "lesklý"])}, [[3], [4]]),
                hide_rows({"klice": table("cislo stav", [5, "rezavý"])}, [])])
-    s.field(2, ("Tabulka svitky: vypiš nazev svitků, které začínají slovem Oheň.", "Table svitky: print nazev of the scrolls that start with the word Oheň."),
+    s.field(2, ("Tabulka svitky: vypiš sloupec nazev u svitků, které začínají slovem Oheň.", "Table svitky: print nazev of the scrolls that start with the word Oheň."),
         starter="SELECT nazev\nFROM svitky\nWHERE nazev = 'Oheň%';\n", solution="SELECT nazev\nFROM svitky\nWHERE nazev LIKE 'Oheň%';\n",
         tests=[show_rows({"svitky": table("nazev", ["Oheň lesa"], ["Led"])}, [["Oheň lesa"]]),
                show_rows({"svitky": table("nazev", ["Oheň"], ["Malý oheň"])}, [["Oheň"]]),
                hide_rows({"svitky": table("nazev", ["Voda"])}, [])])
-    s.field(2, ("Tabulka truhly: vypiš cislo truhel, které mají zamek dřevěný nebo měděný.", "Table truhly: print cislo of the chests whose zamek is dřevěný or měděný."),
+    s.field(2, ("Tabulka truhly: vypiš sloupec cislo u truhel, jejichž zamek je dřevěný nebo měděný.", "Table truhly: print cislo of the chests whose zamek is dřevěný or měděný."),
         starter="SELECT cislo\nFROM truhly\nWHERE zamek IN ('dřevěný');\n", solution="SELECT cislo\nFROM truhly\nWHERE zamek IN ('dřevěný', 'měděný');\n",
         tests=[show_rows({"truhly": table("cislo zamek", [1, "měděný"], [2, "zlatý"], [3, "dřevěný"])}, [[1], [3]]),
                show_rows({"truhly": table("cislo zamek", [4, "měděný"])}, [[4]]),
                hide_rows({"truhly": table("cislo zamek", [5, "železný"])}, [])])
-    s.field(2, ("Tabulka svice: vypiš barva svíček s délkou od 3 do 7 včetně.", "Table svice: print barva of the candles whose delka is 3 to 7 inclusive."),
+    s.field(2, ("Tabulka svice: vypiš sloupec barva u svíček s délkou od 3 do 7 včetně.", "Table svice: print barva of the candles whose delka is 3 to 7 inclusive."),
         starter="SELECT barva\nFROM svice\nWHERE delka > 3 AND delka < 7;\n", solution="SELECT barva\nFROM svice\nWHERE delka BETWEEN 3 AND 7;\n",
         tests=[show_rows({"svice": table("barva delka", ["rudá", 3], ["bílá", 9])}, [["rudá"]]),
                show_rows({"svice": table("barva delka", ["žlutá", 7], ["modrá", 5])}, [["žlutá"], ["modrá"]]),
