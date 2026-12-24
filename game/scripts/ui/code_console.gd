@@ -47,9 +47,9 @@ func _build_ui() -> void:
 	_phase.max_value = 8
 	_phase.value = 8
 	bar.add_child(_phase)
-	var run_button := Button.new()
+	var run_button: Button = UiTheme.make_primary(Button.new())
 	run_button.name = "RunButton"
-	run_button.text = "Spustit ▶"
+	run_button.text = "Spustit ▶" if Loc.language == "cs" else "Run ▶"
 	run_button.pressed.connect(run_code)
 	bar.add_child(run_button)
 
