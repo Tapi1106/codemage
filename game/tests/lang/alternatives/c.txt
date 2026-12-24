@@ -1,0 +1,4547 @@
+### r1_q01
+int zbytek(void) {
+    int zlataky = 40;
+    int oprava = 28;
+    int zbude = zlataky - oprava;
+    return zbude;
+}
+### r1_q01
+int zbytek(void)
+{
+    int zlataky = 40, oprava = 28;
+    zlataky -= oprava; // zaplatime
+    return zlataky;
+}
+### r1_e3
+int cesta(int tam) {
+    int zpet = tam;
+    int voda = 5;
+    return tam + zpet + voda;
+}
+### r1_e3
+int cesta(int tam) {
+    tam *= 2;
+    tam += 5;
+    return tam;
+}
+### r1_e4
+int zbyla(int vejce) {
+    int krabicky = vejce / 6;
+    return vejce - krabicky * 6;
+}
+### r1_e4
+int zbyla(int vejce) {
+    while (vejce >= 6) {
+        vejce -= 6;
+    }
+    return vejce;
+}
+### r1_q02
+int upect(int rodiny, int kazda) {
+    int celkem = 1;
+    for (int i = 0; i < rodiny; i++) {
+        celkem += kazda;
+    }
+    return celkem;
+}
+### r1_q02
+int upect(int rodiny, int kazda)
+{
+    int housky = rodiny*kazda;
+    ++housky;
+    return housky;
+}
+### r1_q03
+int plot(int delka, int sirka) {
+    int obvod = 2 * (delka + sirka);
+    return obvod - 2;
+}
+### r1_q03
+int obvod(int a, int b) {
+    return a + a + b + b;
+}
+
+int plot(int delka, int sirka) {
+    const int branka = 2;
+    return obvod(delka, sirka) - branka;
+}
+### r1_q04
+double pulka(int cena) {
+    return cena / 2.0;
+}
+### r1_q04
+double pulka(int cena) {
+    double presne = cena;
+    return presne * 0.5;
+}
+### r1_v2
+int na_hradbach(int posily) {
+    int pocet = 2;
+    pocet += posily;
+    return pocet;
+}
+### r1_v2
+int na_hradbach(int posily) {
+    int pocet;
+    pocet = 2;
+    pocet = pocet + posily;
+    return pocet;
+}
+### r1_q09
+int sloupky(int mince) {
+    int plne = mince / 10;
+    if (mince % 10 != 0) {
+        plne++;
+    }
+    return plne;
+}
+### r1_q09
+int sloupky(int mince) {
+    int pocet = 0;
+    while (mince > 0) {
+        mince = mince - 10;
+        pocet = pocet + 1;
+    }
+    return pocet;
+}
+### r1_road_lanterns
+int lucerny(int metry) {
+    int pocet = 1;
+    for (int m = 8; m <= metry; m += 8) {
+        pocet++;
+    }
+    return pocet;
+}
+### r1_road_lanterns
+int lucerny(int metry) {
+    int useky = (metry - metry % 8) / 8;
+    return useky + 1; // jedna na zacatku
+}
+### r1_shrine_ward
+#include <stdbool.h>
+
+bool drzi(int stupne, int krystaly) {
+    if (stupne > 12) {
+        if (krystaly >= 1) {
+            return true;
+        }
+    }
+    return false;
+}
+### r1_shrine_ward
+#include <stdbool.h>
+
+bool drzi(int stupne, int krystaly) {
+    bool teplo = 12 < stupne;
+    bool nabito = krystaly != 0 && krystaly > 0;
+    return teplo && nabito;
+}
+### field_01_1
+int sleva(int svicky) {
+    int zdarma = 0;
+    while (svicky >= 5) {
+        svicky -= 5;
+        zdarma++;
+    }
+    return zdarma;
+}
+### field_01_2
+int do_cele(int minuta) {
+    int zbyva = 60 - minuta;
+    if (zbyva == 60) {
+        zbyva = 0;
+    }
+    return zbyva;
+}
+### field_01_3
+double prumer(int a, int b) {
+    double soucet = a + a + b;
+    double vysledek = soucet / 3;
+    return vysledek;
+}
+### field_01_4
+int posledni(int cislo) {
+    while (cislo >= 10) {
+        cislo = cislo - 10;
+    }
+    return cislo;
+}
+### field_01_5
+int nakup(int kusy, int cena) {
+    int celkem = 0;
+    int zlevnena = cena - 2;
+    for (int i = 0; i < kusy; i++) {
+        celkem += zlevnena;
+    }
+    return celkem;
+}
+### r2_q02
+int stezka(int dymy) {
+    if (dymy <= 0) {
+        return 1;
+    } else if (dymy <= 3) {
+        return 2;
+    }
+    return 3;
+}
+### r2_q02
+int stezka(int dymy) {
+    if (dymy == 0) { return 1; }
+    else if (dymy <= 3) { return 2; }
+    return 3;
+}
+### r2_q03
+int seno(int teplota, int snih) {
+    int baliky = 1;
+    baliky += teplota < 0;
+    baliky += snih > 20;
+    return baliky;
+}
+### r2_q03
+int seno(int teplota, int snih) {
+    if (teplota < 0 && snih > 20) {
+        return 3;
+    } else if (teplota < 0 || snih > 20) {
+        return 2;
+    } else {
+        return 1;
+    }
+}
+### r2_q04
+int kacet(int obvod, int hnizdo) {
+    if (hnizdo == 1) {
+        return 0;
+    }
+    if (obvod < 100) {
+        return 0;
+    }
+    return 1;
+}
+### r2_q04
+int kacet(int obvod, int hnizdo) {
+    return obvod >= 100 && !hnizdo ? 1 : 0;
+}
+### r2_q06
+int minuty(int bylina) {
+    int cas = 0;
+    switch (bylina) {
+        case 1:
+            cas = 3;
+            break;
+        case 2:
+            cas = 5;
+            break;
+        default:
+            cas = 10;
+            break;
+    }
+    return cas;
+}
+### r2_q06
+int minuty(int bylina) {
+    if (bylina == 1) {
+        return 3;
+    } else if (bylina == 2) {
+        return 5;
+    }
+    return 10;
+}
+### r2_q07
+int pustit(int propustka, int znamy) {
+    if (propustka == 1 || znamy == 1) {
+        return 1;
+    }
+    return 0;
+}
+### r2_q07
+int pustit(int propustka, int znamy) {
+    if (1 == propustka) return 1;
+    if (znamy == 1) return 1;
+    return 0;
+}
+### r2_q09
+#include <stdbool.h>
+
+bool brod(int hloubka, int proud, bool kun) {
+    if (kun) {
+        return hloubka <= 120;
+    } else {
+        return hloubka <= 50 && proud <= 3;
+    }
+}
+### r2_q09
+#include <stdbool.h>
+
+bool brod(int hloubka, int proud, bool kun) {
+    bool projde = false;
+    if (kun == true && hloubka < 121) {
+        projde = true;
+    }
+    if (hloubka < 51 && proud < 4) {
+        projde = true;
+    }
+    return projde;
+}
+### r2_q10
+int nebezpeci(int zvire, int noc) {
+    int body;
+    switch (zvire) {
+        case 1: body = 0; break;
+        case 2:
+        case 4: body = 2; break;
+        case 3: body = 3; break;
+        default: body = 1; break;
+    }
+    if (noc == 1 && body != 0) {
+        body += 2;
+    }
+    return body;
+}
+### r2_q10
+int zaklad(int zvire) {
+    if (zvire == 1) return 0;
+    if (zvire == 2 || zvire == 4) return 2;
+    if (zvire == 3) return 3;
+    return 1;
+}
+
+int nebezpeci(int zvire, int noc) {
+    int b = zaklad(zvire);
+    return (b > 0 && noc) ? b + 2 : b;
+}
+### field_02_1
+int sude(int n) {
+    int zbytek = n % 2;
+    if (zbytek == 0) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+### field_02_2
+int v_rozmezi(int x) {
+    if (x < 10) return 0;
+    if (x > 20) return 0;
+    return 1;
+}
+### field_02_3
+int rozdil(int a, int b) {
+    if (a > b) {
+        return a - b;
+    }
+    return b - a;
+}
+### field_02_4
+int znamenko(int x) {
+    int vysledek = 0;
+    if (x > 0) {
+        vysledek = 1;
+    } else if (x < 0) {
+        vysledek = -1;
+    }
+    return vysledek;
+}
+### field_02_5
+int projde(int klic, int heslo) {
+    if (klic == 1) {
+        return 1;
+    }
+    if (heslo == 1) {
+        return 1;
+    }
+    return 0;
+}
+### field_02_6
+int body(int barva) {
+    int b = 0;
+    if (barva == 1) b = 5;
+    if (barva == 2) b = 8;
+    return b;
+}
+### field_02_7
+int tahni(int sucho, int lana) {
+    if (sucho == 1 && lana >= 2) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+### field_02_8
+int zastavit(int nohy, int obojek) {
+    return (nohy == 4) && !obojek;
+}
+### r3_q02
+int sul(int n) {
+    int soucet = 0;
+    for (int i = 1; i < n + 1; i++) {
+        soucet += i;
+    }
+    return soucet;
+}
+### r3_q02
+int sul(int n) {
+    int soucet = 0;
+    for (int i = 0; i != n; i++) {
+        soucet += i + 1;
+    }
+    return soucet;
+}
+### r3_q03
+int nosnost(int tramy) {
+    int celkem = 0;
+    for (int i = 1; i <= tramy; i++) {
+        celkem = celkem + i * 10;
+    }
+    return celkem;
+}
+### r3_q03
+int nosnost(int tramy) {
+    int celkem = 0;
+    int i = tramy;
+    while (i > 0) {
+        celkem += 10 * i;
+        i--;
+    }
+    return celkem;
+}
+### r3_q04
+int kroky(int teplota) {
+    int pocet = 0;
+    while (teplota > 40) {
+        teplota = teplota - 8;
+        pocet++;
+    }
+    return pocet;
+}
+### r3_q04
+int kroky(int teplota) {
+    int pocet;
+    for (pocet = 0; !(teplota <= 40); pocet++) {
+        teplota -= 8;
+    }
+    return pocet;
+}
+### r3_q05
+int zimy(int ovci, int cil) {
+    int roky = 0;
+    for (; ovci < cil; roky++) {
+        int nove = ovci / 2;
+        ovci += nove;
+    }
+    return roky;
+}
+### r3_q05
+int zimy(int ovci, int cil) {
+    if (ovci >= cil) {
+        return 0;
+    }
+    int roky = 0;
+    do {
+        ovci = ovci + ovci / 2;
+        roky++;
+    } while (ovci < cil);
+    return roky;
+}
+### r3_q07
+int unese(int prken) {
+    int celkem = 0;
+    for (int i = 1; i <= prken; i++) {
+        if (i % 3 == 0) {
+            celkem += 15;
+        } else {
+            celkem += 40;
+        }
+    }
+    return celkem;
+}
+### r3_q07
+int unese(int prken) {
+    int prasklych = prken / 3;
+    return (prken - prasklych) * 40 + prasklych * 15;
+}
+### r3_q09
+int kvadry(int pater) {
+    int celkem = 0;
+    while (pater > 0) {
+        celkem += pater * pater;
+        pater--;
+    }
+    return celkem;
+}
+### r3_q09
+int patro(int n) {
+    int kusy = 0;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            kusy++;
+        }
+    }
+    return kusy;
+}
+
+int kvadry(int pater) {
+    int suma = 0;
+    for (int p = 1; p <= pater; ++p) suma += patro(p);
+    return suma;
+}
+### r3_q10
+int obarvit(int radky, int sirka) {
+    int pocet = 0;
+    for (int i = 0; i < radky; i++) {
+        for (int j = 0; j < sirka; ++j) {
+            if ((i + j) % 2 == 0) {
+                pocet += 1;
+            }
+        }
+    }
+    return pocet;
+}
+### r3_q10
+int obarvit(int radky, int sirka) {
+    int pocet = 0;
+    int i = 0;
+    while (i < radky) {
+        int j = 0;
+        while (j < sirka) {
+            if (i % 2 == j % 2) pocet++;
+            j++;
+        }
+        i++;
+    }
+    return pocet;
+}
+### r3_grand_ritual
+int sviti(int kruhy) {
+    int cislo = 0;
+    int sviti_run = 0;
+    for (int k = 1; k <= kruhy; k++) {
+        for (int r = 0; r < 3 * k; r++) {
+            cislo++;
+            if (cislo % 7 != 0) {
+                sviti_run++;
+            }
+        }
+    }
+    return sviti_run;
+}
+### r3_grand_ritual
+int sviti(int kruhy) {
+    int celkem = 0;
+    int i = 1;
+    while (i <= kruhy) {
+        celkem += i * 3;
+        i++;
+    }
+    return celkem - celkem / 7;
+}
+### field_03_1
+int soucet(int n) {
+    int s = 0;
+    while (n > 0) {
+        s += n;
+        n--;
+    }
+    return s;
+}
+### field_03_2
+int mocnina(int n) {
+    int v = 1;
+    while (n > 0) {
+        v = v * 2;
+        n--;
+    }
+    return v;
+}
+### field_03_3
+int dalsi(int n) {
+    int zbytek = n % 7;
+    if (zbytek != 0) {
+        n += 7 - zbytek;
+    }
+    return n;
+}
+### field_03_4
+int cislic(int n) {
+    int pocet = 0;
+    do {
+        n = n / 10;
+        pocet++;
+    } while (n != 0);
+    return pocet;
+}
+### field_03_5
+int sudych(int n) {
+    int pocet = 0;
+    for (int den = 1; den <= n; den++) {
+        if (den % 2 == 0) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+### field_03_6
+int soucin(int n) {
+    int s = 1;
+    while (n > 1) {
+        s *= n;
+        n--;
+    }
+    return s;
+}
+### field_03_7
+int pulzy(int start) {
+    int prvni = start;
+    int druha = start + 1;
+    int treti = start + 2;
+    return prvni + druha + treti;
+}
+### r4_program
+#include <stdio.h>
+
+int main(void) {
+    int knihy = 0;
+    int na_polici = 1;
+    scanf("%d", &knihy);
+    scanf("%d", &na_polici);
+    int police = knihy / na_polici;
+    int zbytek = knihy - police * na_polici;
+    printf("%d %d\n", police, zbytek);
+    return 0;
+}
+### r4_program
+#include <stdio.h>
+
+int main(void) {
+    int knihy, na_polici, police = 0;
+    scanf("%d %d", &knihy, &na_polici);
+    while (knihy >= na_polici) {
+        knihy -= na_polici;
+        police++;
+    }
+    printf("%d", police);
+    printf(" %d", knihy);
+    printf("\n");
+    return 0;
+}
+### r4_q02
+int vetsi(int a, int b);
+
+int nejtezsi(int a, int b, int c) {
+    int max = vetsi(a, b);
+    max = vetsi(max, c);
+    return max;
+}
+
+int vetsi(int a, int b) {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+### r4_q02
+int vetsi(int a, int b);
+
+int nejtezsi(int a, int b, int c) {
+    return vetsi(a, vetsi(b, c));
+}
+
+int vetsi(int a, int b) {
+    return a > b ? a : b;
+}
+### r4_q03
+int pridej_poplatek(int suma) {
+    return suma + 3;
+}
+
+int celkem(int pokuta) {
+    pokuta = pridej_poplatek(pokuta);
+    return pokuta;
+}
+### r4_q03
+void pridej_poplatek(int *suma) {
+    *suma += 3;
+}
+
+int celkem(int pokuta) {
+    pridej_poplatek(&pokuta);
+    return pokuta;
+}
+### r4_q05
+int pridej(int cihly) {
+    static int celkem = 0;
+    celkem = celkem + cihly;
+    return celkem;
+}
+
+int dve_dodavky(int prvni, int druha) {
+    pridej(prvni);
+    return pridej(druha);
+}
+### r4_q05
+int celkem = 0;
+
+int pridej(int cihly) {
+    celkem += cihly;
+    return celkem;
+}
+
+int dve_dodavky(int prvni, int druha) {
+    pridej(prvni);
+    return pridej(druha);
+}
+### r4_q06
+int sleva(int);
+
+int objednavka(int kusy, int cena) {
+    int suma = kusy * cena;
+    return sleva(suma);
+}
+
+int sleva(int suma) {
+    if (suma > 100) {
+        return suma - 10;
+    }
+    return suma;
+}
+### r4_q06
+int sleva(int suma);
+
+int objednavka(int kusy, int cena) {
+    int suma = kusy * cena;
+    int po_sleve = sleva(suma);
+    return po_sleve;
+}
+
+int sleva(int suma) {
+    if (suma > 100) {
+        return suma - 10;
+    }
+    return suma;
+}
+### r4_q07
+int cest(int dopisy, int brasna) {
+    int pocet = 0;
+    while (dopisy > 0) {
+        dopisy -= brasna;
+        pocet++;
+    }
+    return pocet;
+}
+
+int cas(int dopisy, int brasna, int minuty) {
+    int c = cest(dopisy, brasna);
+    if (c == 0) {
+        return 0;
+    }
+    return c * minuty * 2 - minuty;
+}
+### r4_q07
+int cest(int dopisy, int brasna) {
+    return (dopisy + brasna - 1) / brasna;
+}
+
+int cas(int dopisy, int brasna, int minuty) {
+    if (dopisy == 0) return 0;
+    int tam = cest(dopisy, brasna);
+    int zpet = tam - 1;
+    return (tam + zpet) * minuty;
+}
+### r4_q09
+int soucet_cifer(int cislo) {
+    if (cislo < 10) {
+        return cislo;
+    }
+    int posledni = cislo % 10;
+    return posledni + soucet_cifer(cislo / 10);
+}
+### r4_q09
+int soucet_cifer(int cislo) {
+    return cislo == 0 ? 0 : soucet_cifer(cislo / 10) + cislo % 10;
+}
+### r4_q10
+int svitky(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    return svitky(n - 1) + n;
+}
+### r4_q10
+int svitky(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    int mensi = n;
+    mensi--;
+    return n + svitky(mensi);
+}
+### r4_q11
+int zpusoby(int pricek) {
+    if (pricek == 0 || pricek == 1) {
+        return 1;
+    }
+    return zpusoby(pricek - 1) + zpusoby(pricek - 2);
+}
+### r4_q11
+int zpusoby(int pricek) {
+    if (pricek < 0) return 0;
+    if (pricek == 0) return 1;
+    int po_jedne = zpusoby(pricek - 1);
+    int po_dvou = zpusoby(pricek - 2);
+    return po_jedne + po_dvou;
+}
+### r4_q12
+int cihly(int dole, int pater) {
+    if (pater == 0 || dole <= 0) {
+        return 0;
+    }
+    return dole + cihly(dole - 2, pater - 1);
+}
+### r4_q12
+int cihly(int dole, int pater) {
+    int celkem = 0;
+    for (int p = 0; p < pater && dole > 0; p++) {
+        celkem += dole;
+        dole -= 2;
+    }
+    return celkem;
+}
+### field_04_1
+int soucet(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    if (n % 2 == 1) {
+        return 1 + soucet(n - 1);
+    }
+    return soucet(n - 1);
+}
+### field_04_2
+int ctverec(int);
+
+int vysledek(int strana) {
+    return ctverec(strana);
+}
+
+int ctverec(int strana) {
+    int plocha = strana * strana;
+    return plocha;
+}
+### field_04_3
+int pocitadlo = 0;
+
+int pocitej(void) {
+    pocitadlo++;
+    return pocitadlo;
+}
+
+int trikrat(int navic) {
+    pocitej();
+    pocitej();
+    return pocitej() + navic;
+}
+### field_04_4
+int delka(int n) {
+    if (n / 10 == 0) {
+        return 1;
+    }
+    int zbytek = n / 10;
+    return delka(zbytek) + 1;
+}
+### field_04_5
+int zdvoj(int x) {
+    return x + x;
+}
+
+int vysledek(int x) {
+    int dvojnasobek = zdvoj(x);
+    return dvojnasobek;
+}
+### field_04_6
+int rozdil(int velke, int male) {
+    return velke - male;
+}
+
+int rozpeti(int dole, int nahore) {
+    int vysledek = rozdil(nahore, dole);
+    return vysledek;
+}
+### field_04_7
+int stran(int n) {
+    if (n == 0) return 0;
+    return n + stran(n - 1);
+}
+### r5_q02
+int ulovek(const int *vahy, int pocet) {
+    int soucet = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (vahy[i] < 20) {
+            continue;
+        }
+        soucet += vahy[i];
+    }
+    return soucet;
+}
+### r5_q02
+int ulovek(const int *vahy, int pocet) {
+    int soucet = 0;
+    const int *konec = vahy + pocet;
+    while (vahy < konec) {
+        if (*vahy >= 20) soucet = soucet + *vahy;
+        vahy++;
+    }
+    return soucet;
+}
+### r5_q03
+int nejdrazsi(const int *ceny, int pocet) {
+    int index = 0;
+    int max = ceny[0];
+    for (int i = 1; i < pocet; i++) {
+        if (ceny[i] > max) {
+            max = ceny[i];
+            index = i;
+        }
+    }
+    return index;
+}
+### r5_q03
+int nejdrazsi(const int *ceny, int pocet) {
+    int nej = pocet - 1;
+    for (int i = pocet - 2; i >= 0; --i) {
+        if (ceny[i] >= ceny[nej]) nej = i;
+    }
+    return nej;
+}
+### r5_q04
+int v_sitich(const int *ryby, int site) {
+    int soucet = 0;
+    for (int i = 0; i < site; i++) {
+        soucet += ryby[i];
+    }
+    return soucet;
+}
+### r5_q04
+int v_sitich(const int *ryby, int site) {
+    int soucet = 0;
+    for (int i = 0; i <= site - 1; i++) {
+        soucet = soucet + *(ryby + i);
+    }
+    return soucet;
+}
+### r5_q05
+#include <string.h>
+
+int kolikrat(const char *slovo, char pismeno) {
+    int pocet = 0;
+    int delka = strlen(slovo);
+    for (int i = 0; i < delka; i++) {
+        if (slovo[i] == pismeno) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+### r5_q05
+int kolikrat(const char *slovo, char pismeno) {
+    int pocet = 0;
+    while (*slovo != '\0') {
+        pocet += (*slovo == pismeno);
+        slovo++;
+    }
+    return pocet;
+}
+### r5_q07
+#include <string.h>
+
+void obrat(char *text) {
+    int i = 0;
+    int j = (int)strlen(text) - 1;
+    while (i < j) {
+        char pom = text[i];
+        text[i] = text[j];
+        text[j] = pom;
+        i++;
+        j--;
+    }
+}
+### r5_q07
+#include <string.h>
+
+void obrat(char *text) {
+    char kopie[100];
+    strcpy(kopie, text);
+    size_t delka = strlen(kopie);
+    for (size_t i = 0; i < delka; i++) {
+        text[i] = kopie[delka - 1 - i];
+    }
+}
+### r5_q08
+#include <stdbool.h>
+#include <string.h>
+
+bool palindrom(const char *slovo) {
+    int delka = strlen(slovo);
+    for (int i = 0; i < delka / 2; i++) {
+        if (slovo[i] != slovo[delka - 1 - i]) {
+            return false;
+        }
+    }
+    return true;
+}
+### r5_q08
+#include <stdbool.h>
+#include <string.h>
+
+bool palindrom(const char *slovo) {
+    int levy = 0;
+    int pravy = strlen(slovo) - 1;
+    while (levy < pravy) {
+        if (slovo[levy++] != slovo[pravy--]) return false;
+    }
+    return true;
+}
+### r5_q10
+int nejsilnejsi(int deska[][3], int radku) {
+    int nej = 0;
+    int nejvic = deska[0][0] + deska[0][1] + deska[0][2];
+    for (int r = 1; r < radku; r++) {
+        int s = deska[r][0] + deska[r][1] + deska[r][2];
+        if (s > nejvic) {
+            nejvic = s;
+            nej = r;
+        }
+    }
+    return nej;
+}
+### r5_q10
+int radek(const int *r) {
+    int s = 0;
+    for (int j = 0; j < 3; j++) s += r[j];
+    return s;
+}
+
+int nejsilnejsi(int deska[][3], int radku) {
+    int nej = 0;
+    for (int i = 0; i < radku; i++) {
+        if (radek(deska[i]) > radek(deska[nej])) {
+            nej = i;
+        }
+    }
+    return nej;
+}
+### r5_q11
+int naklad(const int *vahy, const int *dira, int pocet) {
+    int celkem = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (dira[i] == 1) {
+            celkem += vahy[i] / 2;
+        } else {
+            celkem += vahy[i];
+        }
+    }
+    return celkem;
+}
+### r5_q11
+int naklad(const int *vahy, const int *dira, int pocet) {
+    int celkem = 0;
+    int i = 0;
+    while (i < pocet) {
+        int vaha = vahy[i];
+        if (dira[i]) vaha /= 2;
+        celkem += vaha;
+        i++;
+    }
+    return celkem;
+}
+### field_05_1
+int prvni(const int *pole, int n) {
+    if (n > 0) {
+        return *pole;
+    }
+    return -1;
+}
+### field_05_2
+int posledni(const int *pole, int n) {
+    int index = n - 1;
+    return pole[index];
+}
+### field_05_3
+int nejvetsi(const int *pole, int n) {
+    int max = pole[0];
+    int i = 1;
+    while (i < n) {
+        max = pole[i] > max ? pole[i] : max;
+        i++;
+    }
+    return max;
+}
+### field_05_4
+int delka(const char *text) {
+    int n;
+    for (n = 0; *(text + n); n++) {
+    }
+    return n;
+}
+### field_05_5
+double prumer(const int *pole, int n) {
+    double s = 0;
+    for (int i = 0; i < n; i++) {
+        s = s + pole[i];
+    }
+    return s / n;
+}
+### field_05_6
+void zdvoj(int *pole, int n) {
+    int i = 0;
+    while (i < n) {
+        pole[i] = pole[i] + pole[i];
+        i++;
+    }
+}
+### field_05_7
+int prazdnych(const int luzka[], int n) {
+    int plnych = 0;
+    for (int i = 0; i < n; i++) plnych += luzka[i];
+    return n - plnych;
+}
+### r6_q02
+void prohod(int *a, int *b) {
+    int stare_a = *a;
+    int stare_b = *b;
+    *a = stare_b;
+    *b = stare_a;
+}
+### r6_q02
+void prohod(int *a, int *b) {
+    *a = *a + *b;
+    *b = *a - *b;
+    *a = *a - *b;
+}
+### r6_q03
+int kotva(int poloha) {
+    int *p = &poloha;
+    *p = *p + 5;
+    return poloha;
+}
+### r6_q03
+int kotva(int poloha)
+{
+    int* p = & poloha;
+    * p = * p + 5;
+    return poloha;
+}
+### r6_q04
+#include <stddef.h>
+
+int plamen(const int *lampa) {
+    if (lampa == NULL) {
+        return -1;
+    }
+    return *lampa;
+}
+### r6_q04
+#include <stddef.h>
+
+int plamen(const int *lampa) {
+    return lampa ? *lampa : -1;
+}
+### r6_q05
+void obchuzka(const int *lampy, int pocet, int *sviti, int *nejvic) {
+    int s = 0;
+    int m = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (lampy[i] > 0) s++;
+        if (lampy[i] > m) m = lampy[i];
+    }
+    *sviti = s;
+    *nejvic = m;
+}
+### r6_q05
+void obchuzka(const int *lampy, int pocet, int *sviti, int *nejvic) {
+    *sviti = 0;
+    *nejvic = 0;
+    while (pocet > 0) {
+        pocet--;
+        if (*lampy != 0) {
+            (*sviti)++;
+            if (*nejvic < *lampy) {
+                *nejvic = *lampy;
+            }
+        }
+        lampy++;
+    }
+}
+### r6_q07
+int zdvojeny(int zar) {
+    int vysledek = zar * 2;
+    return vysledek;
+}
+
+int kovani(int zar) {
+    return zdvojeny(zar);
+}
+### r6_q07
+void zdvojeny(int zar, int *vysledek) {
+    *vysledek = zar * 2;
+}
+
+int kovani(int zar) {
+    int x = 0;
+    zdvojeny(zar, &x);
+    return x;
+}
+### r6_q08
+int stezka(const int *useky) {
+    int celkem = 0;
+    const int *p = useky;
+    while (*p != 0) {
+        celkem += *p;
+        p++;
+    }
+    return celkem;
+}
+### r6_q08
+int stezka(const int *useky) {
+    int delka = 0;
+    for (; *useky; useky++) delka = delka + *useky;
+    return delka;
+}
+### r6_q09
+void presun(int *vyhen, int *sklad, int kusy) {
+    if (kusy > *vyhen) {
+        kusy = *vyhen;
+    }
+    *vyhen -= kusy;
+    *sklad += kusy;
+}
+### r6_q09
+void presun(int *vyhen, int *sklad, int kusy) {
+    int opravdu = *vyhen < kusy ? *vyhen : kusy;
+    *sklad = *sklad + opravdu;
+    *vyhen = *vyhen - opravdu;
+}
+### r6_q11
+void dolij(int *olej, int kolik) {
+    *olej += kolik;
+}
+
+int vecer(int zbytek) {
+    dolij(&zbytek, 5);
+    return zbytek;
+}
+### r6_q11
+void dolij(int* olej, int kolik) {
+    (*olej) += kolik;
+}
+
+int vecer(int zbytek) {
+    dolij(& zbytek, 5);
+    return zbytek;
+}
+### field_06_1
+void vynuluj(int *x) {
+    *x = 0;
+}
+### field_06_2
+#include <stddef.h>
+
+int hodnota(const int *p) {
+    if (!p) {
+        return 0;
+    }
+    return *p;
+}
+### field_06_3
+void vymen(int *a, int *b) {
+    int pom = *b;
+    *b = *a;
+    *a = pom;
+}
+### field_06_4
+int konec(const int *p, int n) {
+    const int *posledni = p;
+    for (int i = 1; i < n; i++) {
+        posledni++;
+    }
+    return *posledni;
+}
+### field_06_5
+void zdvoj(int *v) {
+    *v *= 2;
+}
+
+int vysledek(int x) {
+    int *adresa = &x;
+    zdvoj(adresa);
+    return *adresa;
+}
+### field_06_6
+void pricti(int *p, int krok) {
+    int stara = *p;
+    *p = stara + krok;
+}
+### field_06_7
+int probud(int *stav) {
+    int puvodni = stav[0];
+    stav[0] = 1;
+    return puvodni;
+}
+### r7_q02
+typedef struct {
+    int vyhry;
+    int prohry;
+} Rytir;
+
+int body(Rytir r) {
+    int b = r.vyhry * 3 - r.prohry;
+    if (b < 0) {
+        b = 0;
+    }
+    return b;
+}
+### r7_q02
+typedef struct {
+    int vyhry;
+    int prohry;
+} Rytir;
+
+int body(Rytir r) {
+    int soucet = 0;
+    for (int i = 0; i < r.vyhry; i++) soucet += 3;
+    soucet -= r.prohry;
+    return soucet > 0 ? soucet : 0;
+}
+### r7_q03
+typedef struct {
+    int sila;
+    int unava;
+} Panos;
+
+void vycvik(Panos *p) {
+    p->sila += 2;
+    p->unava += 1;
+}
+
+int trenink(int sila) {
+    Panos p = {sila, 0};
+    vycvik(&p);
+    return p.sila;
+}
+### r7_q03
+typedef struct {
+    int sila;
+    int unava;
+} Panos;
+
+Panos vycvik(Panos p) {
+    p.sila = p.sila + 2;
+    p.unava++;
+    return p;
+}
+
+int trenink(int sila) {
+    Panos p = {sila, 0};
+    p = vycvik(p);
+    return p.sila;
+}
+### r7_q04
+#include <stdbool.h>
+
+typedef struct {
+    int zlato;
+    bool zamceno;
+} Pokladna;
+
+void vyber(Pokladna *p, int castka) {
+    if (!p->zamceno && p->zlato >= castka) {
+        p->zlato -= castka;
+    }
+}
+
+int zustatek(int zlato, bool zamceno, int castka) {
+    Pokladna p = {zlato, zamceno};
+    Pokladna *adresa = &p;
+    vyber(adresa, castka);
+    return p.zlato;
+}
+### r7_q04
+#include <stdbool.h>
+
+typedef struct {
+    int zlato;
+    bool zamceno;
+} Pokladna;
+
+void vyber(Pokladna *p, int castka) {
+    if (!(*p).zamceno && (*p).zlato >= castka) {
+        (*p).zlato -= castka;
+    }
+}
+
+int zustatek(int zlato, bool zamceno, int castka) {
+    Pokladna p;
+    p.zlato = zlato;
+    p.zamceno = zamceno;
+    vyber(&p, castka);
+    return p.zlato;
+}
+### r7_q06
+typedef struct {
+    int koupeno;
+    int zbylo;
+} Nakup;
+
+Nakup nakup(int zlato, int cena, int kusu) {
+    Nakup n = {0, zlato};
+    while (n.koupeno < kusu && n.zbylo >= cena) {
+        n.zbylo -= cena;
+        n.koupeno++;
+    }
+    return n;
+}
+### r7_q06
+typedef struct {
+    int koupeno;
+    int zbylo;
+} Nakup;
+
+Nakup nakup(int zlato, int cena, int kusu) {
+    int mozno = zlato / cena;
+    int pocet = mozno < kusu ? mozno : kusu;
+    Nakup vysledek;
+    vysledek.koupeno = pocet;
+    vysledek.zbylo = zlato - pocet * cena;
+    return vysledek;
+}
+### r7_q08
+typedef struct {
+    int vydrz;
+} Stit;
+
+void opotrebit(Stit *stity, int pocet) {
+    for (int i = 0; i < pocet; i++) {
+        if (stity[i].vydrz > 0) {
+            stity[i].vydrz--;
+        }
+    }
+}
+### r7_q08
+typedef struct {
+    int vydrz;
+} Stit;
+
+void opotrebit(Stit *stity, int pocet) {
+    for (int i = 0; i < pocet; i++) {
+        Stit *s = &stity[i];
+        if (s->vydrz > 0) {
+            s->vydrz -= 1;
+        }
+    }
+}
+### r7_q09
+typedef struct {
+    int sila;
+    int zraneny;
+} Rytir;
+
+int vyber(const Rytir *r, int pocet) {
+    int nej = -1;
+    for (int i = 0; i < pocet; i++) {
+        if (r[i].zraneny) continue;
+        if (nej == -1 || r[i].sila > r[nej].sila) {
+            nej = i;
+        }
+    }
+    return nej;
+}
+### r7_q09
+typedef struct {
+    int sila;
+    int zraneny;
+} Rytir;
+
+int vyber(const Rytir *r, int pocet) {
+    int index = -1;
+    int max = -1;
+    int i = 0;
+    while (i < pocet) {
+        const Rytir *k = r + i;
+        if (k->zraneny == 0 && k->sila > max) {
+            max = k->sila;
+            index = i;
+        }
+        i++;
+    }
+    return index;
+}
+### r7_q11
+typedef struct {
+    int sirka;
+    int vyska;
+    int dvojity;
+} Prapor;
+
+int platno(Prapor p) {
+    int plocha = p.sirka * p.vyska;
+    if (p.dvojity == 1) {
+        plocha *= 2;
+    }
+    return plocha;
+}
+### r7_q11
+#include <stdbool.h>
+
+typedef struct {
+    int sirka;
+    int vyska;
+    bool dvojity;
+} Prapor;
+
+int platno(Prapor p) {
+    return p.sirka * p.vyska * (p.dvojity ? 2 : 1);
+}
+### field_07_1
+typedef struct {
+    int a;
+    int b;
+} Obdelnik;
+
+int obsah(Obdelnik o) {
+    int plocha = o.a * o.b;
+    return plocha;
+}
+### field_07_2
+typedef struct {
+    int rok;
+} Kniha;
+
+int stari(const Kniha *k) {
+    return 1500 - (*k).rok;
+}
+### field_07_3
+typedef struct {
+    int pocet;
+} Sklad;
+
+void pridej(Sklad *s) {
+    s->pocet++;
+}
+### field_07_4
+typedef struct {
+    int vaha;
+} Balik;
+
+int vaha(const Balik *b, int n) {
+    int s = 0;
+    while (n > 0) {
+        s += b->vaha;
+        b++;
+        n--;
+    }
+    return s;
+}
+### field_07_5
+enum Barva { CERVENA, MODRA, ZELENA };
+typedef struct {
+    enum Barva barva;
+} Vlajka;
+
+int cervena(Vlajka v) {
+    switch (v.barva) {
+        case CERVENA:
+            return 1;
+        default:
+            return 0;
+    }
+}
+### field_07_6
+typedef struct {
+    int kamen;
+    int vraceno;
+} Pujcka;
+
+int nevraceno(const Pujcka p[], int n) {
+    int vracenych = 0;
+    for (int i = 0; i < n; i++) vracenych += p[i].vraceno;
+    return n - vracenych;
+}
+### r8_q02
+int ctyrikrat(int x) {
+    return x * 4;
+}
+
+int opakuj(int (*kouzlo)(int), int x, int kolikrat) {
+    for (int i = 0; i < kolikrat; i++) {
+        x = kouzlo(x);
+    }
+    return x;
+}
+
+int zkouska(int x, int kolikrat) {
+    return opakuj(ctyrikrat, x, kolikrat);
+}
+### r8_q02
+int ctyrikrat(int x) {
+    return x * 4;
+}
+
+int opakuj(int (*kouzlo)(int), int x, int kolikrat) {
+    if (kolikrat == 0) {
+        return x;
+    }
+    return opakuj(kouzlo, (*kouzlo)(x), kolikrat - 1);
+}
+
+int zkouska(int x, int kolikrat) {
+    return opakuj(ctyrikrat, x, kolikrat);
+}
+### r8_q03
+void serad(int *lahve, int pocet) {
+    for (int i = 0; i < pocet - 1; i++) {
+        for (int j = 0; j < pocet - i - 1; j++) {
+            if (lahve[j] > lahve[j + 1]) {
+                int t = lahve[j];
+                lahve[j] = lahve[j + 1];
+                lahve[j + 1] = t;
+            }
+        }
+    }
+}
+### r8_q03
+void serad(int *lahve, int pocet) {
+    for (int i = 0; i + 1 < pocet; i++) {
+        for (int j = i + 1; j < pocet; j++) {
+            if (lahve[i] > lahve[j]) {
+                int t = lahve[i];
+                lahve[i] = lahve[j];
+                lahve[j] = t;
+            }
+        }
+    }
+}
+### r8_q05
+int najdi(const int *roky, int pocet, int rok) {
+    int levy = 0;
+    int pravy = pocet - 1;
+    while (levy <= pravy) {
+        int prostredni = (levy + pravy) / 2;
+        if (roky[prostredni] == rok) {
+            return prostredni;
+        } else if (roky[prostredni] > rok) {
+            pravy = prostredni - 1;
+        } else {
+            levy = prostredni + 1;
+        }
+    }
+    return -1;
+}
+### r8_q05
+int hledej(const int *roky, int od, int po, int rok) {
+    if (od >= po) return -1;
+    int s = od + (po - od) / 2;
+    if (roky[s] == rok) return s;
+    if (roky[s] < rok) return hledej(roky, s + 1, po, rok);
+    return hledej(roky, od, s, rok);
+}
+
+int najdi(const int *roky, int pocet, int rok) {
+    return hledej(roky, 0, pocet, rok);
+}
+### r8_q06
+#include <stdlib.h>
+
+int od_nejsilnejsiho(const void *a, const void *b) {
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (x < y) - (x > y);
+}
+
+void seradit(int *sily, int pocet) {
+    qsort(sily, pocet, sizeof(int), od_nejsilnejsiho);
+}
+### r8_q06
+#include <stdlib.h>
+
+int od_nejsilnejsiho(const void *a, const void *b) {
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (y > x) - (y < x);
+}
+
+void seradit(int *sily, int pocet) {
+    qsort(sily, pocet, sizeof(int), &od_nejsilnejsiho);
+}
+### r8_q08
+int tezky(int vaha) {
+    return vaha > 100;
+}
+
+int sudy(int vaha) {
+    return vaha % 2 == 0;
+}
+
+int spocitej(const int *vahy, int pocet, int (*vyhovuje)(int)) {
+    int vyhovujici = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (vyhovuje(vahy[i]) == 1) {
+            vyhovujici++;
+        }
+    }
+    return vyhovujici;
+}
+
+int kontrola(const int *vahy, int pocet, int druh) {
+    if (druh == 1) {
+        return spocitej(vahy, pocet, tezky);
+    }
+    return spocitej(vahy, pocet, sudy);
+}
+### r8_q08
+int tezky(int vaha) {
+    return vaha > 100;
+}
+
+int sudy(int vaha) {
+    return vaha % 2 == 0;
+}
+
+int spocitej(const int *vahy, int pocet, int (*vyhovuje)(int)) {
+    int n = 0;
+    while (pocet--) n += (*vyhovuje)(*vahy++);
+    return n;
+}
+
+int kontrola(const int *vahy, int pocet, int druh) {
+    if (druh == 1) {
+        return spocitej(vahy, pocet, tezky);
+    }
+    return spocitej(vahy, pocet, sudy);
+}
+### r8_q09
+#include <stdlib.h>
+
+int porovnej(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;
+}
+
+int ruzne(int *runy, int pocet) {
+    if (pocet == 0) return 0;
+    qsort(runy, pocet, sizeof(runy[0]), porovnej);
+    int ruznych = 1;
+    for (int i = 1; i < pocet; i++) {
+        if (runy[i] != runy[i - 1]) ruznych++;
+    }
+    return ruznych;
+}
+### r8_q09
+int ruzne(int *runy, int pocet) {
+    int ruznych = 0;
+    for (int i = 0; i < pocet; i++) {
+        int uz_byla = 0;
+        for (int j = 0; j < i; j++) {
+            if (runy[j] == runy[i]) {
+                uz_byla = 1;
+                break;
+            }
+        }
+        if (!uz_byla) {
+            ruznych++;
+        }
+    }
+    return ruznych;
+}
+### r8_q10
+int vestba(const int *roky, int pocet, int rok) {
+    int lo = 0;
+    int hi = pocet - 1;
+    while (lo <= hi) {
+        int stred = lo + (hi - lo) / 2;
+        if (roky[stred] == rok) {
+            return stred;
+        }
+        if (roky[stred] < rok) {
+            lo = stred + 1;
+        } else {
+            hi = stred - 1;
+        }
+    }
+    return -1;
+}
+### r8_q10
+int vestba(const int *roky, int pocet, int rok) {
+    int lo = 0;
+    int hi = pocet;
+    while (lo < hi) {
+        int stred = (lo + hi) / 2;
+        if (roky[stred] == rok) return stred;
+        if (roky[stred] < rok) lo = ++stred;
+        else hi = stred;
+    }
+    return -1;
+}
+### r8_q11
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int vaha;
+} Golem;
+
+int porovnej(const void *a, const void *b) {
+    const Golem *x = a;
+    const Golem *y = b;
+    if (x->vaha != y->vaha) {
+        return y->vaha - x->vaha;
+    }
+    return x->id - y->id;
+}
+
+void serad(Golem *golemove, int pocet) {
+    qsort(golemove, pocet, sizeof(Golem), porovnej);
+}
+### r8_q11
+typedef struct {
+    int id;
+    int vaha;
+} Golem;
+
+void serad(Golem *golemove, int pocet) {
+    for (int i = 0; i < pocet; i++) {
+        for (int j = 0; j < pocet - 1 - i; j++) {
+            Golem a = golemove[j];
+            Golem b = golemove[j + 1];
+            if (a.vaha < b.vaha || (a.vaha == b.vaha && a.id > b.id)) {
+                golemove[j] = b;
+                golemove[j + 1] = a;
+            }
+        }
+    }
+}
+### field_08_1
+#include <stdlib.h>
+
+int porovnej(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;
+}
+
+void serad(int *p, int n) {
+    qsort(p, n, sizeof *p, porovnej);
+}
+### field_08_2
+int je_tam(const int *p, int n, int x) {
+    for (int i = 0; i < n; i++) {
+        if (p[i] == x) return 1;
+    }
+    return 0;
+}
+### field_08_3
+int mensi(int a, int b) {
+    return a < b ? a : b;
+}
+
+int vetsi(int a, int b) {
+    return a > b ? a : b;
+}
+
+int vyber(int a, int b) {
+    int (*f)(int, int);
+    f = &vetsi;
+    return (*f)(a, b);
+}
+### field_08_4
+int zdvoj(int x) {
+    return x * 2;
+}
+
+int pouzij(int (*f)(int), int x) {
+    int y = (*f)(x);
+    return y;
+}
+
+int vysledek(int x) {
+    return pouzij(zdvoj, x);
+}
+### field_08_5
+void srovnej(int *a, int *b) {
+    if (*a > *b) {
+        int t = *a;
+        *a = *b;
+        *b = t;
+    }
+}
+### field_08_6
+int vpred(int poloha, int kroky) { return poloha + kroky; }
+int vzad(int poloha, int kroky) { return poloha - kroky; }
+
+int posun(int poloha, int kroky, int kam) {
+    int (*funkce)(int, int) = kam > 0 ? vpred : vzad;
+    return funkce(poloha, kroky);
+}
+### r9_q02
+typedef struct {
+    int kod;
+    int hodnota;
+} Vysledek;
+
+int precti(const int *pole, int pocet, int index, int *hodnota) {
+    if (index < 0 || index >= pocet) {
+        return -1;
+    }
+    *hodnota = pole[index];
+    return 0;
+}
+
+Vysledek zkus(const int *pole, int pocet, int index) {
+    Vysledek v = {0, -99};
+    v.kod = precti(pole, pocet, index, &v.hodnota);
+    return v;
+}
+### r9_q02
+typedef struct {
+    int kod;
+    int hodnota;
+} Vysledek;
+
+int precti(const int *pole, int pocet, int index, int *hodnota) {
+    if (index >= 0 && index <= pocet - 1) {
+        *hodnota = *(pole + index);
+        return 0;
+    } else {
+        return -1;
+    }
+}
+
+Vysledek zkus(const int *pole, int pocet, int index) {
+    Vysledek v = {0, -99};
+    v.kod = precti(pole, pocet, index, &v.hodnota);
+    return v;
+}
+### r9_q03
+int kontrola(int vek, int propustka, int zlato) {
+    if (vek < 16) {
+        return 1;
+    } else if (!propustka) {
+        return 2;
+    } else if (zlato < 5) {
+        return 3;
+    } else {
+        return 0;
+    }
+}
+### r9_q03
+int kontrola(int vek, int propustka, int zlato) {
+    int kod = 0;
+    if (zlato < 5) kod = 3;
+    if (propustka == 0) kod = 2;
+    if (vek < 16) kod = 1;
+    return kod;
+}
+### r9_q04
+int policko(const int *mapa, int delka, int i) {
+    if (i < 0 || i >= delka) {
+        return -1;
+    }
+    return mapa[i];
+}
+### r9_q04
+int policko(const int *mapa, int delka, int i) {
+    if (i >= 0 && i < delka) {
+        return mapa[i];
+    }
+    return -1;
+}
+### r9_q05
+int precti(const int *pole, int pocet, int i, int *hodnota) {
+    if (i < 0 || i >= pocet) {
+        return -1;
+    }
+    *hodnota = pole[i];
+    return 0;
+}
+
+int soucet(const int *pole, int pocet, const int *mista, int kolik) {
+    int celkem = 0;
+    for (int k = 0; k < kolik; k++) {
+        int hodnota;
+        if (precti(pole, pocet, mista[k], &hodnota) == 0) {
+            celkem += hodnota;
+        }
+    }
+    return celkem;
+}
+### r9_q05
+int precti(const int *pole, int pocet, int i, int *hodnota) {
+    if (i < 0 || i >= pocet) {
+        return -1;
+    }
+    *hodnota = pole[i];
+    return 0;
+}
+
+int soucet(const int *pole, int pocet, const int *mista, int kolik) {
+    int celkem = 0;
+    for (int k = 0; k < kolik; k++) {
+        int hodnota = 0;
+        int chyba = precti(pole, pocet, mista[k], &hodnota);
+        if (chyba != 0) {
+            continue;
+        }
+        celkem = celkem + hodnota;
+    }
+    return celkem;
+}
+### r9_q07
+typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;
+
+typedef struct {
+    int kod;
+    int stran;
+} Vysledek;
+
+Chyba zapis(int *stran, int kapacita, int nove) {
+    if (nove <= 0) {
+        return CHYBI_STRANA;
+    }
+    if (*stran + nove > kapacita) {
+        return PLNA_KRONIKA;
+    }
+    *stran += nove;
+    return OK;
+}
+
+Vysledek zkus(int stran, int kapacita, int nove) {
+    Vysledek v = {0, stran};
+    v.kod = zapis(&v.stran, kapacita, nove);
+    return v;
+}
+### r9_q07
+typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;
+
+typedef struct {
+    int kod;
+    int stran;
+} Vysledek;
+
+Chyba zapis(int *stran, int kapacita, int nove) {
+    if (nove <= 0) {
+        return 1;
+    }
+    if (*stran + nove > kapacita) {
+        return 2;
+    }
+    (*stran) += nove;
+    return OK;
+}
+
+Vysledek zkus(int stran, int kapacita, int nove) {
+    Vysledek v = {0, stran};
+    v.kod = zapis(&v.stran, kapacita, nove);
+    return v;
+}
+### r9_q08
+int rozpis(int hodin, int strazi) {
+    if (strazi <= 0) {
+        return -1;
+    }
+    if (hodin < 0 || hodin > 24) {
+        return -2;
+    }
+    int na_osobu = hodin / strazi;
+    if (hodin % strazi != 0) {
+        na_osobu++;
+    }
+    return na_osobu;
+}
+### r9_q08
+int rozpis(int hodin, int strazi) {
+    if (strazi < 1) return -1;
+    else if (!(hodin >= 0 && hodin <= 24)) return -2;
+    return (hodin + strazi - 1) / strazi;
+}
+### r9_q09
+int najdi(const int *roky, int pocet, int rok, int *kde) {
+    for (int i = 0; i < pocet; i++) {
+        if (roky[i] == rok) {
+            *kde = i;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+int kde_je(const int *roky, int pocet, int rok) {
+    int kde = 0;
+    if (najdi(roky, pocet, rok, &kde) != 0) {
+        return -1;
+    }
+    return kde;
+}
+### r9_q09
+int najdi(const int *roky, int pocet, int rok, int *kde) {
+    int chyba = -1;
+    for (int i = 0; i < pocet && chyba == -1; i++) {
+        if (roky[i] == rok) {
+            *kde = i;
+            chyba = 0;
+        }
+    }
+    return chyba;
+}
+
+int kde_je(const int *roky, int pocet, int rok) {
+    int kde = 0;
+    if (najdi(roky, pocet, rok, &kde) != 0) {
+        return -1;
+    }
+    return kde;
+}
+### r9_q10
+typedef struct {
+    int kod;
+    double prumer;
+} Vysledek;
+
+int prumer(const int *zaznamy, int pocet, double *vysledek) {
+    int soucet = 0;
+    int platnych = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (zaznamy[i] >= 0) {
+            soucet += zaznamy[i];
+            platnych++;
+        }
+    }
+    if (platnych == 0) {
+        return -1;
+    }
+    *vysledek = (double)soucet / platnych;
+    return 0;
+}
+
+Vysledek zkus(const int *zaznamy, int pocet) {
+    Vysledek v = {0, -1.0};
+    v.kod = prumer(zaznamy, pocet, &v.prumer);
+    return v;
+}
+### r9_q10
+typedef struct {
+    int kod;
+    double prumer;
+} Vysledek;
+
+int prumer(const int *zaznamy, int pocet, double *vysledek) {
+    double soucet = 0.0;
+    int n = 0;
+    int i = 0;
+    while (i < pocet) {
+        int x = zaznamy[i++];
+        if (x < 0) continue;
+        soucet += x;
+        ++n;
+    }
+    if (!n) return -1;
+    *vysledek = soucet / n;
+    return 0;
+}
+
+Vysledek zkus(const int *zaznamy, int pocet) {
+    Vysledek v = {0, -1.0};
+    v.kod = prumer(zaznamy, pocet, &v.prumer);
+    return v;
+}
+### field_09_1
+int podil(int a, int b) {
+    if (b == 0) {
+        return -1;
+    }
+    return a / b;
+}
+### field_09_2
+int prvek(const int *p, int n, int i) {
+    if (i >= 0 && i < n) return p[i];
+    return -1;
+}
+### field_09_3
+int over(int x) {
+    if (x > 0) {
+        return 0;
+    }
+    return -1;
+}
+
+int stav(int x) {
+    int kod = over(x);
+    if (kod == 0) {
+        return 1;
+    }
+    return 0;
+}
+### field_09_4
+int soucet(const int *p, int n) {
+    int s = 0;
+    while (n > 0) {
+        n--;
+        s += p[n];
+    }
+    return s;
+}
+### field_09_5
+int pulka(int x, int *kam) {
+    if (x % 2 != 0) {
+        return -1;
+    }
+    *kam = x / 2;
+    return 0;
+}
+
+int vysledek(int x) {
+    int v = 0;
+    if (pulka(x, &v) != 0) {
+        return -1;
+    }
+    return v;
+}
+### field_09_6
+int pujc(int sklad, int chci) {
+    if (chci < 1) {
+        return 2;
+    } else if (chci > sklad) {
+        return 1;
+    }
+    return 0;
+}
+### field_09_7
+int najdi(const int kameny[], int n, int hledany) {
+    int i = 0;
+    while (i < n) {
+        if (kameny[i] == hledany) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
+### r10_kovarna
+#include <stdio.h>
+
+int main(void) {
+    int ingoty = 0;
+    scanf("%d", &ingoty);
+    int uhli = ingoty * 3;
+    printf("ingoty: %d\nuhli: %d\n", ingoty, uhli);
+    return 0;
+}
+### r10_kovarna
+#include <stdio.h>
+
+int main(void) {
+    int ingoty;
+    int *adresa = &ingoty;
+    if (scanf("%d", adresa) != 1) {
+        return 1;
+    }
+    printf("ingoty: %d\n", *adresa);
+    printf("uhli: %d\n", 3 * ingoty);
+    return 0;
+}
+### r10_q01
+#include <stdio.h>
+
+int main(void) {
+    int pocet = 0;
+    scanf("%d", &pocet);
+    int celkem = 0;
+    for (int i = 0; i < pocet; i++) {
+        int vaha;
+        scanf("%d", &vaha);
+        celkem += vaha;
+    }
+    int vozu = celkem / 100;
+    if (celkem % 100 > 0) {
+        vozu++;
+    }
+    printf("celkem: %d kg\n", celkem);
+    printf("vozu: %d\n", vozu);
+    return 0;
+}
+### r10_q01
+#include <stdio.h>
+
+int main(void) {
+    int pocet = 0, celkem = 0, vaha = 0;
+    scanf("%d", &pocet);
+    while (pocet > 0 && scanf("%d", &vaha) == 1) {
+        celkem = celkem + vaha;
+        pocet--;
+    }
+    printf("celkem: %d kg\n", celkem);
+    printf("vozu: %d\n", (celkem + 99) / 100);
+    return 0;
+}
+### r10_q02
+#include <stdio.h>
+
+int main(void) {
+    double clanek = 0.0;
+    int pocet = 0;
+    scanf("%lf", &clanek);
+    scanf("%d", &pocet);
+    double cena = clanek * pocet;
+    printf("cena: %.2f\n", cena);
+    return 0;
+}
+### r10_q02
+#include <stdio.h>
+
+int main(void) {
+    float clanek;
+    int pocet;
+    scanf("%f %d", &clanek, &pocet);
+    printf("cena: %.2lf\n", clanek * pocet);
+    return 0;
+}
+### r10_q04
+#include <stdio.h>
+
+int main(void) {
+    int pocet = 0;
+    int nejtezsi = 0;
+    int vaha = 0;
+    while (scanf("%d", &vaha) == 1) {
+        pocet++;
+        if (vaha > nejtezsi) {
+            nejtezsi = vaha;
+        }
+    }
+    printf("pocet: %d\n", pocet);
+    printf("nejtezsi: %d\n", nejtezsi);
+    return 0;
+}
+### r10_q04
+#include <stdio.h>
+
+int vetsi(int a, int b) {
+    return a > b ? a : b;
+}
+
+int main(void) {
+    int n = 0, max = 0, x;
+    for (;;) {
+        int precteno = scanf("%d", &x);
+        if (precteno == EOF) break;
+        n += 1;
+        max = vetsi(max, x);
+    }
+    printf("pocet: %d\nnejtezsi: %d\n", n, max);
+    return 0;
+}
+### r10_q05
+#include <stdio.h>
+
+int main(void) {
+    int a = 0;
+    int b = 0;
+    char znak = ' ';
+    scanf("%d %c %d", &a, &znak, &b);
+    switch (znak) {
+        case '+':
+            printf("%d\n", a + b);
+            break;
+        case '-':
+            printf("%d\n", a - b);
+            break;
+        case '*':
+            printf("%d\n", a * b);
+            break;
+    }
+    return 0;
+}
+### r10_q05
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    char znak;
+    scanf("%d", &a);
+    scanf(" %c", &znak);
+    scanf("%d", &b);
+    int vysledek = 0;
+    if (znak == '+') vysledek = a + b;
+    if (znak == '-') vysledek = a - b;
+    if (znak == '*') vysledek = a * b;
+    printf("%d\n", vysledek);
+    return 0;
+}
+### r10_q06
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char jmeno[64] = "";
+    fgets(jmeno, 64, stdin);
+    int delka = strlen(jmeno);
+    if (delka > 0 && jmeno[delka - 1] == '\n') {
+        jmeno[delka - 1] = '\0';
+        delka--;
+    }
+    printf("Vitej, %s! (%d znaku)\n", jmeno, delka);
+    return 0;
+}
+### r10_q06
+#include <stdio.h>
+
+int main(void) {
+    char jmeno[64];
+    int delka = 0;
+    int c = getchar();
+    while (c != EOF && c != '\n' && delka < 63) {
+        jmeno[delka] = c;
+        delka++;
+        c = getchar();
+    }
+    jmeno[delka] = '\0';
+    printf("Vitej, %s! (%d znaku)\n", jmeno, delka);
+    return 0;
+}
+### r10_q08
+#include <stdio.h>
+
+int main(void) {
+    int soucet = 0;
+    int pocet = 0;
+    int cislo = 0;
+    int r = scanf("%d", &cislo);
+    while (r == 1) {
+        soucet += cislo;
+        pocet++;
+        r = scanf("%d", &cislo);
+    }
+    if (r == EOF) {
+        printf("soucet: %d\n", soucet);
+    } else {
+        printf("chyba po %d cislech\n", pocet);
+    }
+    return 0;
+}
+### r10_q08
+#include <stdio.h>
+
+int main(void) {
+    int soucet = 0, pocet = 0, cislo, precteno;
+    while ((precteno = scanf("%d", &cislo)) != EOF) {
+        if (precteno == 0) {
+            printf("chyba po %d cislech\n", pocet);
+            return 0;
+        }
+        soucet += cislo;
+        ++pocet;
+    }
+    printf("soucet: %d\n", soucet);
+    return 0;
+}
+### r10_boss
+#include <stdio.h>
+
+int main(void) {
+    int bilance = 0;
+    int nejvetsi = 0;
+    int odmitnuto = 0;
+    char druh;
+    int kusy, cena;
+    while (scanf(" %c %d %d", &druh, &kusy, &cena) == 3) {
+        int hodnota = kusy * cena;
+        if (druh == 'p') {
+            bilance += hodnota;
+        } else if (druh == 'n') {
+            bilance -= hodnota;
+        } else {
+            odmitnuto++;
+            continue;
+        }
+        if (hodnota > nejvetsi) {
+            nejvetsi = hodnota;
+        }
+    }
+    printf("bilance: %d\n", bilance);
+    printf("nejvetsi: %d\n", nejvetsi);
+    printf("odmitnuto: %d\n", odmitnuto);
+    return 0;
+}
+### r10_boss
+#include <stdio.h>
+#include <stdbool.h>
+
+int main(void) {
+    int bilance = 0, nejvetsi = 0, odmitnuto = 0;
+    while (true) {
+        char pismeno = ' ';
+        int pocet = 0;
+        int cena = 0;
+        if (scanf(" %c", &pismeno) != 1) break;
+        if (scanf("%d", &pocet) != 1) break;
+        if (scanf("%d", &cena) != 1) break;
+        bool prodej = pismeno == 'p';
+        bool nakup = pismeno == 'n';
+        if (!prodej && !nakup) {
+            odmitnuto += 1;
+        } else {
+            int obchod = pocet * cena;
+            bilance += prodej ? obchod : -obchod;
+            nejvetsi = obchod > nejvetsi ? obchod : nejvetsi;
+        }
+    }
+    printf("bilance: %d\nnejvetsi: %d\nodmitnuto: %d\n", bilance, nejvetsi, odmitnuto);
+    return 0;
+}
+### field_10_1
+int hodnota(char znak) {
+    int cislo = znak - 48;
+    return cislo;
+}
+### field_10_2
+#include <string.h>
+
+int delka(const char *radek) {
+    int n = strlen(radek);
+    if (n > 0 && radek[n - 1] == '\n') {
+        n--;
+    }
+    return n;
+}
+### field_10_3
+#include <stdbool.h>
+
+bool obe(int nacteno) {
+    if (nacteno == 2) {
+        return true;
+    }
+    return false;
+}
+### field_10_4
+int cislic(const char *text) {
+    int n = 0;
+    for (int i = 0; text[i] != '\0'; i++) {
+        if (text[i] >= '0' && text[i] <= '9') { n++; }
+    }
+    return n;
+}
+### field_10_5
+char volba(const char *odpoved) {
+    char c = odpoved[0];
+    if (c >= 'a' && c <= 'z') {
+        c = c - 'a' + 'A';
+    }
+    return c;
+}
+### field_10_6
+int celkem(const int vahy[], int n) {
+    int soucet = 0;
+    while (n > 0) {
+        soucet += vahy[--n];
+    }
+    return soucet;
+}
+### r11_q01
+int smeny(int hodin);
+
+int straze(int hodin) {
+    return 2 * smeny(hodin);
+}
+
+int smeny(int hodin) {
+    return (hodin + 2) / 3;
+}
+### r11_q01
+int smeny(int);
+
+int straze(int hodin) {
+    return smeny(hodin) * 2;
+}
+
+int smeny(int hodin) {
+    int pocet = hodin / 3;
+    if (hodin % 3 != 0) pocet++;
+    return pocet;
+}
+### r11_q02
+int dalsi_parcela(void) {
+    static int cislo = 96;
+    cislo += 5;
+    return cislo;
+}
+
+int parcela(int kolik) {
+    int posledni = 0;
+    for (int i = 0; i < kolik; i++) {
+        posledni = dalsi_parcela();
+    }
+    return posledni;
+}
+### r11_q02
+int dalsi_parcela(void) {
+    static int pridelenych = 0;
+    int cislo = 101 + 5 * pridelenych;
+    pridelenych++;
+    return cislo;
+}
+
+int parcela(int kolik) {
+    int posledni = 0;
+    for (int i = 0; i < kolik; i++) {
+        posledni = dalsi_parcela();
+    }
+    return posledni;
+}
+### r11_q03
+#include <stdbool.h>
+
+static int na_mostu = 0;
+
+static bool vpust(int vaha) {
+    if (na_mostu + vaha > 500) {
+        return false;
+    }
+    na_mostu += vaha;
+    return true;
+}
+
+int provoz(const int udalosti[], int n) {
+    for (int i = 0; i < n; i++) {
+        if (udalosti[i] > 0) {
+            vpust(udalosti[i]);
+        } else {
+            na_mostu += udalosti[i];
+        }
+    }
+    return na_mostu;
+}
+### r11_q03
+static int na_mostu = 0;
+
+static void odjezd(int vaha) {
+    na_mostu -= vaha;
+}
+
+static void vpust(int vaha) {
+    if (na_mostu + vaha <= 500) na_mostu = na_mostu + vaha;
+}
+
+int provoz(const int udalosti[], int n) {
+    na_mostu = 0;
+    for (int i = 0; i < n; i++) {
+        int u = udalosti[i];
+        if (u > 0) vpust(u);
+        if (u < 0) odjezd(-u);
+    }
+    return na_mostu;
+}
+### r11_q04
+double cena_zapisu(int stran);
+
+double zaplatit(int stran) {
+    return cena_zapisu(stran) * 2;
+}
+
+double cena_zapisu(int stran) {
+    return stran * 2.5 + 1.0;
+}
+### r11_q04
+double cena_zapisu(int);
+
+double zaplatit(int stran) {
+    return 2 * cena_zapisu(stran);
+}
+
+double cena_zapisu(int stran) {
+    double cena = 2.5 * stran;
+    cena += 1;
+    return cena;
+}
+### r11_q06
+static int plocha(int sirka, int delka);
+
+int vymera(const int sirky[], const int delky[], int n) {
+    int celkem = 0;
+    for (int i = 0; i < n; i++) {
+        celkem += plocha(sirky[i], delky[i]);
+    }
+    return celkem;
+}
+
+static int plocha(int sirka, int delka) {
+    if (sirka <= 0 || delka <= 0) {
+        return 0;
+    }
+    return sirka * delka;
+}
+### r11_q06
+static int plocha(int sirka, int delka);
+
+int vymera(const int sirky[], const int delky[], int n) {
+    int celkem = 0;
+    int i = 0;
+    while (i < n) {
+        if (sirky[i] > 0 && delky[i] > 0) celkem = celkem + plocha(sirky[i], delky[i]);
+        i++;
+    }
+    return celkem;
+}
+
+static int plocha(int sirka, int delka) {
+    int vysledek = sirka * delka;
+    return vysledek;
+}
+### r11_q07
+static int pocty[5];
+
+static void zapis(int ctvrt) {
+    if (ctvrt >= 1 && ctvrt <= 4) {
+        pocty[ctvrt]++;
+    }
+}
+
+static int nejplnejsi(void) {
+    int nej = 0;
+    int max = 0;
+    for (int c = 1; c <= 4; c++) {
+        if (pocty[c] > max) {
+            max = pocty[c];
+            nej = c;
+        }
+    }
+    return nej;
+}
+
+int nejlidnatejsi(const int ctvrti[], int n) {
+    for (int i = 0; i < n; i++) {
+        zapis(ctvrti[i]);
+    }
+    return nejplnejsi();
+}
+### r11_q07
+static int pocty[5];
+
+static void zapis(int ctvrt) {
+    if (ctvrt < 1 || ctvrt > 4) return;
+    pocty[ctvrt] += 1;
+}
+
+static int nejplnejsi(void) {
+    int nej = 4;
+    for (int c = 3; c > 0; c--) {
+        if (pocty[c] >= pocty[nej]) nej = c;
+    }
+    return pocty[nej] == 0 ? 0 : nej;
+}
+
+int nejlidnatejsi(const int ctvrti[], int n) {
+    for (int c = 0; c < 5; c++) pocty[c] = 0;
+    for (int i = 0; i < n; i++) zapis(ctvrti[i]);
+    return nejplnejsi();
+}
+### r11_boss
+typedef struct {
+    int stav;
+    int odmitnuto;
+    int nejvyssi;
+} Pokladna;
+
+static Pokladna pokladna;
+
+static void proved(char druh, int castka);
+
+Pokladna den(const char *druhy, const int castky[], int n) {
+    pokladna.stav = 0;
+    pokladna.odmitnuto = 0;
+    pokladna.nejvyssi = 0;
+    for (int i = 0; i < n; i++) {
+        proved(druhy[i], castky[i]);
+    }
+    return pokladna;
+}
+
+static void proved(char druh, int castka) {
+    if (castka <= 0) {
+        pokladna.odmitnuto++;
+    } else if (druh == 'v') {
+        pokladna.stav += castka;
+        if (pokladna.stav > pokladna.nejvyssi) {
+            pokladna.nejvyssi = pokladna.stav;
+        }
+    } else if (druh == 'y' && castka <= pokladna.stav) {
+        pokladna.stav -= castka;
+    } else {
+        pokladna.odmitnuto++;
+    }
+}
+### r11_boss
+typedef struct {
+    int stav;
+    int odmitnuto;
+    int nejvyssi;
+} Pokladna;
+
+static Pokladna pokladna;
+
+static void proved(char druh, int castka);
+
+Pokladna den(const char *druhy, const int castky[], int n) {
+    Pokladna prazdna = {0, 0, 0};
+    pokladna = prazdna;
+    int i = 0;
+    while (i < n) {
+        proved(druhy[i], castky[i]);
+        i++;
+    }
+    return pokladna;
+}
+
+static void proved(char druh, int castka) {
+    int ok = 0;
+    if (castka > 0) {
+        switch (druh) {
+            case 'v':
+                pokladna.stav += castka;
+                ok = 1;
+                break;
+            case 'y':
+                if (pokladna.stav >= castka) {
+                    pokladna.stav -= castka;
+                    ok = 1;
+                }
+                break;
+        }
+    }
+    if (!ok) pokladna.odmitnuto += 1;
+    if (pokladna.stav > pokladna.nejvyssi) pokladna.nejvyssi = pokladna.stav;
+}
+### field_11_1
+int soucet(int a, int b);
+
+int obvod(int a, int b) {
+    return 2 * soucet(a, b);
+}
+
+int soucet(int a, int b) {
+    return a + b;
+}
+### field_11_2
+static int n = 0;
+
+static int dalsi(void) {
+    n = n + 1;
+    return n;
+}
+
+int po_volanich(int kolik) {
+    int posledni = 0;
+    for (int i = 0; i < kolik; i++) { posledni = dalsi(); }
+    return posledni;
+}
+### field_11_3
+double polovina(int x);
+
+double polovina(int x) {
+    return (double)x / 2;
+}
+### field_11_4
+static int rozdil(int od, int kolik) {
+    return od - kolik;
+}
+
+int zbyva(int mam, int cena) {
+    int zustane = rozdil(mam, cena);
+    return zustane;
+}
+### field_11_5
+static int omez(int x, int mez) {
+    if (x > mez) {
+        return mez;
+    }
+    return x;
+}
+
+int nalozeno(int pytlu) {
+    return omez(pytlu, 12);
+}
+### field_11_6
+int prazdne(const int hlavicky[], const int tela[], int n) {
+    int pocet = 0;
+    for (int i = 0; i < n; i++) {
+        if (hlavicky[i] == 0) continue;
+        if (tela[i] == 0) pocet++;
+    }
+    return pocet;
+}
+### r12_q01
+int nejcastejsi(const int kody[], int n) {
+    int pocty[10] = {0};
+    for (int i = 0; i < n; i++) {
+        pocty[kody[i]]++;
+    }
+    int nej = -1;
+    int max = 0;
+    for (int k = 0; k < 10; k++) {
+        if (pocty[k] > max) {
+            max = pocty[k];
+            nej = k;
+        }
+    }
+    return nej;
+}
+### r12_q01
+int nejcastejsi(const int kody[], int n) {
+    if (n == 0) return -1;
+    int pocty[10] = {0};
+    int i = 0;
+    while (i < n) {
+        int kod = kody[i];
+        pocty[kod] = pocty[kod] + 1;
+        i++;
+    }
+    int nej = 9;
+    for (int k = 8; k >= 0; k--) {
+        if (pocty[k] >= pocty[nej]) nej = k;
+    }
+    return nej;
+}
+### r12_q02
+int nahore(const int udalosti[], int n) {
+    int komin[32];
+    int vyska = 0;
+    for (int i = 0; i < n; i++) {
+        if (udalosti[i] > 0) {
+            komin[vyska] = udalosti[i];
+            vyska++;
+        } else if (vyska > 0) {
+            vyska--;
+        }
+    }
+    if (vyska <= 0) {
+        return -1;
+    }
+    return komin[vyska - 1];
+}
+### r12_q02
+int nahore(const int udalosti[], int n) {
+    int komin[32];
+    int vyska = 0;
+    for (int i = 0; i < n; i++) {
+        if (udalosti[i] > 0) {
+            komin[vyska++] = udalosti[i];
+        } else {
+            if (vyska == 0) continue;
+            --vyska;
+        }
+    }
+    return vyska == 0 ? -1 : komin[vyska - 1];
+}
+### r12_q03
+typedef struct {
+    int prvni;
+    int ve_fronte;
+    int odmitnuto;
+} Stav;
+
+Stav obsluha(const int udalosti[], int n) {
+    int mista[4];
+    int zacatek = 0;
+    Stav s = {-1, 0, 0};
+    for (int i = 0; i < n; i++) {
+        if (udalosti[i] > 0) {
+            if (s.ve_fronte == 4) {
+                s.odmitnuto++;
+            } else {
+                mista[(zacatek + s.ve_fronte) % 4] = udalosti[i];
+                s.ve_fronte++;
+            }
+        } else if (s.ve_fronte > 0) {
+            zacatek = (zacatek + 1) % 4;
+            s.ve_fronte--;
+        }
+    }
+    if (s.ve_fronte > 0) {
+        s.prvni = mista[zacatek];
+    }
+    return s;
+}
+### r12_q03
+typedef struct {
+    int prvni;
+    int ve_fronte;
+    int odmitnuto;
+} Stav;
+
+Stav obsluha(const int udalosti[], int n) {
+    int mista[4];
+    int zacatek = 0;
+    int konec = 0;
+    int pocet = 0;
+    Stav s = {-1, 0, 0};
+    for (int i = 0; i < n; i++) {
+        int u = udalosti[i];
+        if (u == 0) {
+            if (pocet == 0) continue;
+            zacatek++;
+            if (zacatek == 4) zacatek = 0;
+            pocet--;
+        } else if (pocet < 4) {
+            mista[konec] = u;
+            konec++;
+            if (konec == 4) konec = 0;
+            pocet++;
+        } else {
+            s.odmitnuto += 1;
+        }
+    }
+    s.ve_fronte = pocet;
+    s.prvni = pocet ? mista[zacatek] : -1;
+    return s;
+}
+### r12_q04
+#include <stddef.h>
+
+typedef struct Uzel {
+    int vaha;
+    struct Uzel *dalsi;
+} Uzel;
+
+int prvni_tezky(const int vahy[], int n, int mez) {
+    Uzel uzly[16];
+    Uzel *hlava = NULL;
+    for (int i = n - 1; i >= 0; i--) {
+        uzly[i].vaha = vahy[i];
+        uzly[i].dalsi = hlava;
+        hlava = &uzly[i];
+    }
+    for (Uzel *u = hlava; u != NULL; u = u->dalsi) {
+        if (u->vaha > mez) {
+            return u->vaha;
+        }
+    }
+    return 0;
+}
+### r12_q04
+#include <stddef.h>
+
+typedef struct Uzel {
+    int vaha;
+    struct Uzel *dalsi;
+} Uzel;
+
+int prvni_tezky(const int vahy[], int n, int mez) {
+    Uzel uzly[16];
+    Uzel *hlava = NULL;
+    Uzel *ocas = NULL;
+    for (int i = 0; i < n; i++) {
+        uzly[i].vaha = vahy[i];
+        uzly[i].dalsi = NULL;
+        if (hlava == NULL) {
+            hlava = &uzly[i];
+        } else {
+            ocas->dalsi = &uzly[i];
+        }
+        ocas = &uzly[i];
+    }
+    Uzel *u = hlava;
+    while (u) {
+        if (u->vaha > mez) return u->vaha;
+        u = u->dalsi;
+    }
+    return 0;
+}
+### r12_q05
+#include <stddef.h>
+
+typedef struct Polozka {
+    int kod;
+    struct Polozka *dalsi;
+} Polozka;
+
+Polozka *odstran(Polozka *hlava, int kod) {
+    while (hlava != NULL && hlava->kod == kod) {
+        hlava = hlava->dalsi;
+    }
+    Polozka *p = hlava;
+    while (p != NULL && p->dalsi != NULL) {
+        if (p->dalsi->kod == kod) {
+            p->dalsi = p->dalsi->dalsi;
+        } else {
+            p = p->dalsi;
+        }
+    }
+    return hlava;
+}
+
+int zbytek(const int kody[], int n, int kod) {
+    Polozka polozky[8];
+    for (int i = 0; i < n; i++) {
+        polozky[i].kod = kody[i];
+        polozky[i].dalsi = i + 1 < n ? &polozky[i + 1] : NULL;
+    }
+    Polozka *hlava = n > 0 ? &polozky[0] : NULL;
+    int slozene = 0;
+    for (Polozka *p = odstran(hlava, kod); p != NULL; p = p->dalsi) {
+        slozene = slozene * 10 + p->kod;
+    }
+    return slozene;
+}
+### r12_q05
+#include <stddef.h>
+
+typedef struct Polozka {
+    int kod;
+    struct Polozka *dalsi;
+} Polozka;
+
+Polozka *odstran(Polozka *hlava, int kod) {
+    if (hlava == NULL) return NULL;
+    hlava->dalsi = odstran(hlava->dalsi, kod);
+    if (hlava->kod == kod) return hlava->dalsi;
+    return hlava;
+}
+
+int zbytek(const int kody[], int n, int kod) {
+    Polozka polozky[8];
+    for (int i = 0; i < n; i++) {
+        polozky[i].kod = kody[i];
+        polozky[i].dalsi = i + 1 < n ? &polozky[i + 1] : NULL;
+    }
+    Polozka *hlava = n > 0 ? &polozky[0] : NULL;
+    int slozene = 0;
+    for (Polozka *p = odstran(hlava, kod); p != NULL; p = p->dalsi) {
+        slozene = slozene * 10 + p->kod;
+    }
+    return slozene;
+}
+### r12_boss
+typedef struct {
+    int vydano;
+    int ceka;
+    int na_sklade;
+    int nejstarsi;
+} Zprava;
+
+Zprava provoz(const int udalosti[], int n) {
+    Zprava z = {0, 0, 0, 0};
+    int sklad[10] = {0};
+    int fronta[16];
+    int delka = 0;
+    for (int i = 0; i < n; i++) {
+        int u = udalosti[i];
+        if (u < 0) {
+            int kod = -u;
+            if (sklad[kod] > 0) {
+                sklad[kod]--;
+                z.vydano++;
+            } else {
+                fronta[delka] = kod;
+                delka++;
+            }
+        } else {
+            int nalez = -1;
+            for (int j = 0; j < delka; j++) {
+                if (fronta[j] == u) {
+                    nalez = j;
+                    break;
+                }
+            }
+            if (nalez >= 0) {
+                for (int j = nalez; j < delka - 1; j++) {
+                    fronta[j] = fronta[j + 1];
+                }
+                delka--;
+                z.vydano++;
+            } else {
+                sklad[u]++;
+            }
+        }
+    }
+    z.ceka = delka;
+    for (int k = 1; k <= 9; k++) z.na_sklade += sklad[k];
+    if (delka > 0) z.nejstarsi = fronta[0];
+    return z;
+}
+### r12_boss
+typedef struct {
+    int vydano;
+    int ceka;
+    int na_sklade;
+    int nejstarsi;
+} Zprava;
+
+static int sklad[10];
+static int cekaci[16];
+static int pocet_cekajicich;
+
+static int vyrid(int kod) {
+    for (int i = 0; i < pocet_cekajicich; i++) {
+        if (cekaci[i] == kod) {
+            cekaci[i] = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+Zprava provoz(const int udalosti[], int n) {
+    Zprava z = {0, 0, 0, 0};
+    for (int i = 0; i < n; i++) {
+        if (udalosti[i] > 0) {
+            if (vyrid(udalosti[i])) z.vydano++;
+            else sklad[udalosti[i]]++;
+        } else if (sklad[-udalosti[i]] > 0) {
+            sklad[-udalosti[i]]--;
+            z.vydano++;
+        } else {
+            cekaci[pocet_cekajicich++] = -udalosti[i];
+        }
+    }
+    for (int i = 0; i < pocet_cekajicich; i++) {
+        if (cekaci[i] != 0) {
+            if (z.ceka == 0) z.nejstarsi = cekaci[i];
+            z.ceka++;
+        }
+    }
+    for (int k = 0; k < 10; k++) z.na_sklade += sklad[k];
+    return z;
+}
+### field_12_1
+int vrchol(const int zasobnik[], int pocet) {
+    if (pocet > 0) {
+        return zasobnik[pocet - 1];
+    }
+    return -1;
+}
+### field_12_2
+int dalsi_misto(int i) {
+    return (i + 1) % 5;
+}
+### field_12_3
+int vyskyty(const int data[], int n, int kod) {
+    int pocet = 0;
+    for (int i = 0; i < n; i++) {
+        pocet += data[i] == kod;
+    }
+    return pocet;
+}
+### field_12_4
+int vitez(const int pocty[], int n) {
+    int nej = 0;
+    int max = pocty[0];
+    for (int i = 1; i < n; i++) {
+        if (max < pocty[i]) {
+            max = pocty[i];
+            nej = i;
+        }
+    }
+    return nej;
+}
+### field_12_5
+int vyber(const int zasobnik[], int pocet) {
+    int cislo = 0;
+    while (pocet > 0) {
+        pocet--;
+        cislo = 10 * cislo + zasobnik[pocet];
+    }
+    return cislo;
+}
+### field_12_6
+int zbylo(const int udalosti[], int n) {
+    int vyska = 0;
+    for (int i = 0; i < n; i++) {
+        if (udalosti[i] > 0) {
+            vyska += 1;
+        } else if (vyska != 0) {
+            vyska -= 1;
+        }
+    }
+    return vyska;
+}
+### r13_q02
+#include <stdlib.h>
+
+int zhasnute(int n, int rozsvitit) {
+    if (n == 0) return 0;
+    int *diody = calloc(n, sizeof(int));
+    if (diody == NULL) return -1;
+    for (int i = 0; i < rozsvitit; i++) diody[i] = 1;
+    int zhasnute = 0;
+    for (int i = 0; i < n; i++) {
+        if (diody[i] == 0) zhasnute++;
+    }
+    free(diody);
+    return zhasnute;
+}
+### r13_q02
+#include <stdlib.h>
+
+int zhasnute(int n, int rozsvitit) {
+    if (n == 0) return 0;
+    int *diody = malloc(sizeof *diody * n);
+    if (!diody) return -1;
+    for (int i = 0; i < n; i++) {
+        diody[i] = i < rozsvitit ? 1 : 0;
+    }
+    int pocet = 0;
+    for (int i = 0; i < n; i++) {
+        pocet += !diody[i];
+    }
+    free(diody);
+    return pocet;
+}
+### r13_q03
+#include <stdlib.h>
+
+static int *otisk(const int *vahy, int n) {
+    int *kopie = malloc(n * sizeof(int));
+    if (kopie == NULL) return NULL;
+    for (int i = 0; i < n; i++) kopie[i] = vahy[i];
+    return kopie;
+}
+
+int soucet_odlitku(const int *vahy, int n) {
+    if (n == 0) return 0;
+    int *kopie = otisk(vahy, n);
+    if (kopie == NULL) return -1;
+    int celkem = 0;
+    for (int i = 0; i < n; i++) celkem += kopie[i];
+    free(kopie);
+    kopie = NULL;
+    return celkem;
+}
+### r13_q03
+#include <stdlib.h>
+#include <string.h>
+
+static int *otisk(const int *vahy, int n) {
+    int *kopie = malloc(n * sizeof *kopie);
+    if (kopie) memcpy(kopie, vahy, n * sizeof *kopie);
+    return kopie;
+}
+
+static int secti(const int *p, int n) {
+    int s = 0;
+    while (n--) s += *p++;
+    return s;
+}
+
+int soucet_odlitku(const int *vahy, int n) {
+    if (n == 0) return 0;
+    int *kopie = otisk(vahy, n);
+    if (!kopie) return -1;
+    int celkem = secti(kopie, n);
+    free(kopie);
+    return celkem;
+}
+### r13_q04
+#include <stdlib.h>
+
+int velikost_rytiny(int n) {
+    if (n <= 0) return 0;
+    int *rytiny = malloc(n * sizeof(int));
+    if (rytiny == NULL) return -1;
+    for (int i = 0; i < n; i++) rytiny[i] = 2 * (i + 1);
+    int posledni = rytiny[n - 1];
+    free(rytiny);
+    return posledni;
+}
+### r13_q04
+#include <stdlib.h>
+
+int velikost_rytiny(int n) {
+    if (n < 1) return 0;
+    int *rytiny = calloc(n, sizeof(int));
+    if (!rytiny) return -1;
+    int znacka = 2;
+    for (int i = 0; i < n; i++) {
+        rytiny[i] = znacka;
+        znacka += 2;
+    }
+    int vysledek = *(rytiny + n - 1);
+    free(rytiny);
+    return vysledek;
+}
+### r13_q05
+#include <stdlib.h>
+
+int brus(const int *kameny, int n, int o_kolik) {
+    if (n == 0) {
+        return 0;
+    }
+    int *kopie = malloc(n * sizeof(int));
+    if (kopie == NULL) {
+        return -1;
+    }
+    int soucet = 0;
+    for (int i = 0; i < n; i++) {
+        kopie[i] = kameny[i] - o_kolik;
+        if (kopie[i] < 0) {
+            kopie[i] = 0;
+        }
+        soucet += kopie[i];
+    }
+    free(kopie);
+    return soucet;
+}
+### r13_q05
+#include <stdlib.h>
+#include <string.h>
+
+static int nejmene_nula(int x) {
+    return x > 0 ? x : 0;
+}
+
+int brus(const int *kameny, int n, int o_kolik) {
+    if (n <= 0) return 0;
+    int *prace = calloc(n, sizeof *prace);
+    if (!prace) return -1;
+    memcpy(prace, kameny, n * sizeof *prace);
+    for (int i = 0; i < n; i++) prace[i] = nejmene_nula(prace[i] - o_kolik);
+    int celkem = 0;
+    for (int i = 0; i < n; i++) celkem += prace[i];
+    free(prace);
+    return celkem;
+}
+### r13_boss
+#include <stdlib.h>
+
+int buben(const int *davky, int n, int mist) {
+    if (mist < 1) return -1;
+    int *komory = calloc(mist, sizeof(int));
+    if (komory == NULL) return -1;
+    for (int i = 0; i < n; i++) {
+        komory[i % mist] += davky[i];
+    }
+    int nejvic = 0;
+    for (int k = 0; k < mist; k++) {
+        if (komory[k] > nejvic) nejvic = komory[k];
+    }
+    free(komory);
+    return nejvic;
+}
+### r13_boss
+#include <stdlib.h>
+
+int buben(const int *davky, int n, int mist) {
+    if (mist <= 0) {
+        return -1;
+    }
+    int *komory = malloc(mist * sizeof(int));
+    if (!komory) return -1;
+    for (int k = 0; k < mist; k++) komory[k] = 0;
+    int kde = 0;
+    int max = 0;
+    for (int i = 0; i < n; i++) {
+        komory[kde] += davky[i];
+        if (komory[kde] > max) max = komory[kde];
+        kde++;
+        if (kde == mist) kde = 0;
+    }
+    free(komory);
+    return max;
+}
+### field_13_1
+#include <stdlib.h>
+
+int razidlo(int cislo) {
+    int *otisk = malloc(sizeof(int));
+    if (otisk == NULL) return -1;
+    *otisk = cislo;
+    int vysledek = *otisk;
+    free(otisk);
+    otisk = NULL;
+    return vysledek;
+}
+### field_13_2
+#include <stdlib.h>
+
+int nula(int n) {
+    int *p = malloc(n * sizeof(int));
+    if (p == NULL) return -1;
+    for (int i = 0; i < n; i++) p[i] = 0;
+    int x = p[n - 1];
+    free(p);
+    return x;
+}
+### field_13_3
+#include <stdlib.h>
+
+int znacka(int x) {
+    int *p = malloc(sizeof(int));
+    if (!p) return -1;
+    *p = x;
+    int prectena = *p;
+    free(p);
+    return prectena;
+}
+### field_13_4
+int rozdil(int x) {
+    int kopie = x;
+    kopie += 1;
+    return x - kopie;
+}
+### field_13_5
+int bajty(int n) {
+    return sizeof(double) * n;
+}
+### field_13_6
+#include <stdlib.h>
+
+int soucet_do(int n) {
+    int *cisla = calloc(n, sizeof(int));
+    int soucet = 0;
+    for (int i = 0; i < n; i++) {
+        cisla[i] = i + 1;
+    }
+    for (int i = 0; i < n; i++) {
+        soucet += cisla[i];
+    }
+    free(cisla);
+    return soucet;
+}
+### r14_q02
+int kauce(int cena, int *vysledek) {
+    if (cena < 0) return -1;
+    *vysledek = cena / 4;
+    return 0;
+}
+### r14_q02
+int kauce(int cena, int *vysledek) {
+    if (cena >= 0) {
+        int ctvrtina = cena / 4;
+        *vysledek = ctvrtina;
+        return 0;
+    }
+    return -1;
+}
+### r14_q03
+#include <stdlib.h>
+
+int spis(const int *listy, int n) {
+    if (n <= 0) return -1;
+    int *kopie = malloc(n * sizeof(int));
+    if (kopie == NULL) return -2;
+    for (int i = 0; i < n; i++) {
+        if (listy[i] < 1) {
+            free(kopie);
+            return -3;
+        }
+        kopie[i] = listy[i];
+    }
+    int prvni = kopie[0];
+    free(kopie);
+    return prvni;
+}
+### r14_q03
+#include <stdlib.h>
+
+int spis(const int *listy, int n) {
+    if (n <= 0) return -1;
+    int *kopie = malloc(n * sizeof(int));
+    if (kopie == NULL) return -2;
+    int vysledek = 0;
+    for (int i = 0; i < n; i++) {
+        if (listy[i] < 1) {
+            vysledek = -3;
+            break;
+        }
+        kopie[i] = listy[i];
+    }
+    if (vysledek == 0) {
+        vysledek = kopie[0];
+    }
+    free(kopie);
+    return vysledek;
+}
+### r14_q04
+int poradnik(int misto, int n) {
+    if (n == 0) return -2;
+    if (misto < 1 || misto > n) return -1;
+    return misto - 1;
+}
+### r14_q04
+int poradnik(int misto, int n) {
+    if (misto >= 1 && misto <= n) {
+        return misto - 1;
+    }
+    return n == 0 ? -2 : -1;
+}
+### r14_q05
+int pecet(const int *otisky, int n) {
+    int videno[9] = {0};
+    for (int i = 0; i < n; i++) {
+        int c = otisky[i];
+        if (c < 1 || c > 8) return -1;
+        if (videno[c]) return -2;
+        videno[c] = 1;
+    }
+    return 0;
+}
+### r14_q05
+int pecet(const int *otisky, int n) {
+    for (int i = 0; i < n; i++) {
+        if (!(otisky[i] >= 1 && otisky[i] <= 8)) {
+            return -1;
+        }
+        for (int j = 0; j < i; j++) {
+            if (otisky[j] == otisky[i]) {
+                return -2;
+            }
+        }
+    }
+    return 0;
+}
+### r14_boss
+#include <stdlib.h>
+
+int ulozeno(const int *vklady, int n, int limit) {
+    if (n == 0) return 0;
+    int *kniha = malloc(n * sizeof(int));
+    if (kniha == NULL) return -3;
+    int soucet = 0;
+    for (int i = 0; i < n; i++) {
+        kniha[i] = vklady[i];
+        if (kniha[i] < 0) {
+            free(kniha);
+            return -1;
+        }
+        if (kniha[i] > limit - soucet) {
+            free(kniha);
+            return -2;
+        }
+        soucet += kniha[i];
+    }
+    free(kniha);
+    return soucet;
+}
+### r14_boss
+#include <stdlib.h>
+
+int ulozeno(const int *vklady, int n, int limit) {
+    int *kniha = calloc(n > 0 ? n : 1, sizeof *kniha);
+    if (!kniha) return -3;
+    for (int i = 0; i < n; i++) kniha[i] = vklady[i];
+    long long soucet = 0;
+    int kod = 0;
+    int i = 0;
+    while (i < n && kod == 0) {
+        if (kniha[i] < 0) {
+            kod = -1;
+        } else {
+            soucet += kniha[i];
+            if (soucet > limit) kod = -2;
+        }
+        i++;
+    }
+    free(kniha);
+    if (kod != 0) return kod;
+    return (int)soucet;
+}
+### field_14_1
+int strop(int x, int mez) {
+    if (x > mez) {
+        return mez;
+    }
+    return 0;
+}
+### field_14_2
+int podil(int a, int b) {
+    if (b != 0) {
+        return a / b;
+    }
+    return -1;
+}
+### field_14_3
+int kontrola(int x) {
+    if (x < 0) return -1;
+    else if (x > 9) return -2;
+    else return 0;
+}
+### field_14_4
+int konec(const int *a, int n) {
+    return n > 0 ? a[n - 1] : -1;
+}
+### field_14_5
+#include <stdlib.h>
+
+int zavri(int stav) {
+    int *p = malloc(sizeof(int));
+    if (p == NULL) {
+        return -1;
+    }
+    *p = stav;
+    int vysledek = *p;
+    free(p);
+    return vysledek;
+}
+### field_14_6
+int zapis(int kamen, int stav) {
+    if (kamen < 1 || kamen > 17) return 1;
+    if (!(stav == 0 || stav == 1)) return 2;
+    return 0;
+}
+### r15_q02
+int zarez(const int *zarezy, int n, int pozice) {
+    if (pozice < 0 || pozice >= n) return -1;
+    return zarezy[pozice];
+}
+### r15_q02
+int zarez(const int *zarezy, int n, int pozice) {
+    if (pozice >= 0 && pozice <= n - 1) {
+        return zarezy[pozice];
+    }
+    return -1;
+}
+### r15_q03
+int beh(const int *tlaky, int n, int mez) {
+    int bezpecne = 0;
+    for (int i = 0; i < n; i++) {
+        if (tlaky[i] > mez) break;
+        bezpecne++;
+    }
+    return bezpecne;
+}
+### r15_q03
+int beh(const int *tlaky, int n, int mez) {
+    int i = 0;
+    while (i < n && tlaky[i] <= mez) {
+        i++;
+    }
+    return i;
+}
+### r15_q05
+int kalibrace(const int *mereni, int n) {
+    int soucet = 0;
+    int pocet = 0;
+    for (int i = 0; i < n; i++) {
+        if (mereni[i] != -1) {
+            soucet += mereni[i];
+            pocet++;
+        }
+    }
+    if (pocet == 0) return 0;
+    return soucet / pocet;
+}
+### r15_q05
+int kalibrace(const int *mereni, int n) {
+    int soucet = 0, platnych = n;
+    for (int i = 0; i < n; i++) {
+        if (mereni[i] < 0) {
+            platnych--;
+            continue;
+        }
+        soucet = soucet + mereni[i];
+    }
+    return platnych > 0 ? soucet / platnych : 0;
+}
+### r15_q06
+int otacky(int n) {
+    return n % 24;
+}
+### r15_q06
+int otacky(int n) {
+    while (n >= 24) {
+        n -= 24;
+    }
+    return n;
+}
+### field_15_1
+int prvni(const int *a, int n) {
+    if (n == 0) return -1;
+    return *a;
+}
+### field_15_2
+int soucet(const int *a, int n) {
+    int s = 0;
+    while (n > 0) s += a[--n];
+    return s;
+}
+### field_15_3
+int rozsah(int x) {
+    if (x >= 2) {
+        if (x <= 8) return 1;
+    }
+    return 0;
+}
+### field_15_4
+int zavada(const int *a, int n) {
+    int i = 0;
+    while (i < n) {
+        if (!a[i]) return i;
+        i++;
+    }
+    return -1;
+}
+### field_15_5
+int mensi(int a, int b) {
+    if (a < b) {
+        return a;
+    }
+    return b;
+}
+### field_15_6
+int dluh(const int zaznamy[], int n) {
+    int pocet = 0;
+    for (int i = 0; i < n; i++) {
+        pocet += zaznamy[i];
+        if (pocet < 0) return -1;
+    }
+    return pocet;
+}
+### r16_q02
+unsigned zhasni(unsigned maska, int i) {
+    return maska & ~(1u << i);
+}
+### r16_q02
+unsigned zhasni(unsigned maska, int i) {
+    unsigned bit = 1u << i;
+    if (maska & bit) {
+        maska -= bit;
+    }
+    return maska;
+}
+### r16_q03
+int pristup(unsigned prukaz, unsigned nutne) {
+    return (prukaz & nutne) == nutne;
+}
+### r16_q03
+int pristup(unsigned prukaz, unsigned nutne) {
+    unsigned chybi = nutne & ~prukaz;
+    if (chybi == 0) {
+        return 1;
+    }
+    return 0;
+}
+### r16_q04
+unsigned hodnost(unsigned pecet) {
+    return (pecet >> 3) & 7u;
+}
+### r16_q04
+unsigned hodnost(unsigned pecet) {
+    return (pecet >> 3) & 0x7;
+}
+### r16_q05
+int odznaky(const unsigned *svitky, int n, unsigned povinne) {
+    if (n == 0) return 0;
+    unsigned spolecne = povinne;
+    for (int i = 0; i < n; i++) {
+        spolecne &= svitky[i];
+    }
+    return spolecne;
+}
+### r16_q05
+int odznaky(const unsigned *svitky, int n, unsigned povinne) {
+    unsigned vysledek = 0;
+    for (int bit = 0; bit < 32 && n > 0; bit++) {
+        unsigned m = 1u << bit;
+        if (!(povinne & m)) continue;
+        int maji = 1;
+        for (int i = 0; i < n; i++) {
+            if ((svitky[i] & m) == 0) maji = 0;
+        }
+        if (maji) vysledek |= m;
+    }
+    return (int)vysledek;
+}
+### r16_q06
+unsigned vloz(unsigned zapis, unsigned hodnota, int posun) {
+    unsigned maska = 3u << posun;
+    zapis &= ~maska;
+    zapis |= hodnota << posun;
+    return zapis;
+}
+### r16_q06
+unsigned vloz(unsigned zapis, unsigned hodnota, int posun) {
+    unsigned dolni = zapis & ((1u << posun) - 1u);
+    unsigned horni = (zapis >> (posun + 2)) << (posun + 2);
+    return horni | ((hodnota & 3u) << posun) | dolni;
+}
+### r16_boss
+unsigned rozhlas(const unsigned *peceti, int n, unsigned vstup) {
+    unsigned kanaly = 0;
+    for (int i = 0; i < n; i++) {
+        unsigned potreba = peceti[i] & 0xFu;
+        if ((vstup & potreba) == potreba) {
+            kanaly |= (peceti[i] >> 4) & 0xFu;
+        }
+    }
+    return kanaly;
+}
+### r16_boss
+static int smi(unsigned pecet, unsigned vstup) {
+    return (pecet & 15) == (pecet & vstup & 15);
+}
+
+unsigned rozhlas(const unsigned *peceti, int n, unsigned vstup) {
+    unsigned maska = 0;
+    int i = 0;
+    while (i < n) {
+        if (smi(peceti[i], vstup)) {
+            maska = maska | ((peceti[i] & 240u) >> 4);
+        }
+        i++;
+    }
+    return maska;
+}
+### field_16_1
+int prvni_bit(unsigned x) {
+    return x % 2;
+}
+### field_16_2
+unsigned rozsvit(unsigned x, int i) {
+    x |= 1u << i;
+    return x;
+}
+### field_16_3
+unsigned dva_bity(unsigned x) {
+    return x % 4;
+}
+### field_16_4
+unsigned bit(unsigned x, int i) {
+    if (x & (1u << i)) {
+        return 1;
+    }
+    return 0;
+}
+### field_16_5
+unsigned ruzne(unsigned a, unsigned b) {
+    return (a & ~b) | (~a & b);
+}
+### field_16_6
+int pujceny(int priznaky, int kamen) {
+    return (priznaky >> kamen) & 1;
+}
+### r15_q04
+static int soucastka_0(int paka, int pojistka) {
+    return paka >= 3 && pojistka == 1;
+}
+static int soucastka_1(int paka, int pojistka) {
+    return paka > 3 && pojistka == 1;
+}
+static int soucastka_2(int paka, int pojistka) {
+    (void)pojistka;
+    return paka >= 3;
+}
+static int over(int (*zmer)(int paka, int pojistka)) {
+    if (zmer(3, 1) != 1) return 0;
+    if (zmer(2, 1) != 0) return 0;
+    if (zmer(3, 0) != 0) return 0;
+    return 1;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_q04
+static int soucastka_0(int paka, int pojistka) {
+    return paka >= 3 && pojistka == 1;
+}
+static int soucastka_1(int paka, int pojistka) {
+    return paka > 3 && pojistka == 1;
+}
+static int soucastka_2(int paka, int pojistka) {
+    (void)pojistka;
+    return paka >= 3;
+}
+static int over(int (*zmer)(int paka, int pojistka)) {
+    int presne = zmer(3, 1) == 1;
+    int bez_pojistky = zmer(5, 0) == 0;
+    int pod_mezi = !zmer(0, 1);
+    return presne && bez_pojistky && pod_mezi;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_q07
+static int soucastka_0(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : (cil > 12 ? 12 : cil);
+}
+static int soucastka_1(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil > 12 ? 12 : cil;
+}
+static int soucastka_2(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : cil;
+}
+static int over(int (*zmer)(int odkud, int krok)) {
+    int ok = 1;
+    if (zmer(5, 2) != 7) ok = 0;
+    if (zmer(2, -5) != 0) ok = 0;
+    if (zmer(10, 9) != 12) ok = 0;
+    return ok;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_q07
+static int soucastka_0(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : (cil > 12 ? 12 : cil);
+}
+static int soucastka_1(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil > 12 ? 12 : cil;
+}
+static int soucastka_2(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : cil;
+}
+static int over(int (*zmer)(int odkud, int krok)) {
+    int odkud[] = {6, 0, 12};
+    int krok[] = {-1, -1, 1};
+    int cekam[] = {5, 0, 12};
+    for (int i = 0; i < 3; i++) {
+        if (zmer(odkud[i], krok[i]) != cekam[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_boss
+static int soucastka_0(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_1(int hmotnost) {
+    if (hmotnost < 0 || hmotnost >= 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_2(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return hmotnost / 4;
+}
+static int soucastka_3(int hmotnost) {
+    if (hmotnost < 0) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int over(int (*zmer)(int hmotnost)) {
+    if (zmer(0) != 0) return 0;
+    if (zmer(1) != 1) return 0;
+    if (zmer(5) != 2) return 0;
+    if (zmer(12) != 3) return 0;
+    if (zmer(13) != -1) return 0;
+    if (zmer(-1) != -1) return 0;
+    return 1;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    if (verze == 3) return over(soucastka_3);
+    return over(soucastka_0);
+}
+### r15_boss
+static int soucastka_0(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_1(int hmotnost) {
+    if (hmotnost < 0 || hmotnost >= 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_2(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return hmotnost / 4;
+}
+static int soucastka_3(int hmotnost) {
+    if (hmotnost < 0) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int over(int (*zmer)(int hmotnost)) {
+    const int hmotnosti[5] = {0, 9, 12, 20, -4};
+    const int zdvihy[5] = {0, 3, 3, -1, -1};
+    int chyb = 0;
+    for (int i = 0; i < 5; i++) {
+        int vyslo = zmer(hmotnosti[i]);
+        if (vyslo != zdvihy[i]) {
+            chyb++;
+        }
+    }
+    return chyb == 0 ? 1 : 0;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    if (verze == 3) return over(soucastka_3);
+    return over(soucastka_0);
+}
+### r17_q01
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+Zakazka opis(int cislo, int kusy) {
+    Zakazka zaznam = {0, 0};
+    int stav = prijem(&zaznam, cislo, kusy);
+    if (stav != 0) zaznam.cislo = stav;
+    return zaznam;
+}
+### r17_q01
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    int stav = 0;
+    if (cislo <= 0) {
+        stav = -1;
+    } else if (!(kusy >= 1 && kusy <= 100)) {
+        stav = -2;
+    } else {
+        Zakazka nova = {cislo, kusy};
+        *cil = nova;
+    }
+    return stav;
+}
+Zakazka opis(int cislo, int kusy) {
+    Zakazka zaznam = {0, 0};
+    int stav = prijem(&zaznam, cislo, kusy);
+    if (stav != 0) zaznam.cislo = stav;
+    return zaznam;
+}
+### r17_q02
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    for (int i = 0; i < pocet; i++) {
+        if (kniha[i].cislo == nova.cislo) {
+            kniha[i].kusy += nova.kusy;
+            return pocet;
+        }
+    }
+    if (pocet >= kapacita) return -1;
+    kniha[pocet] = nova;
+    return pocet + 1;
+}
+int prijmi_do_knihy(Zakazka *kniha, int kapacita, int pocet, int cislo, int kusy) {
+    Zakazka nova = {0, 0};
+    if (prijem(&nova, cislo, kusy) != 0) return -2;
+    return pridej(kniha, pocet, kapacita, nova);
+}
+### r17_q02
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+static int najdi(const Zakazka *kniha, int pocet, int cislo) {
+    int i = 0;
+    while (i < pocet) {
+        if (kniha[i].cislo == cislo) return i;
+        i++;
+    }
+    return -1;
+}
+
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    int kde = najdi(kniha, pocet, nova.cislo);
+    if (kde >= 0) {
+        Zakazka *stara = &kniha[kde];
+        stara->kusy = stara->kusy + nova.kusy;
+        return pocet;
+    }
+    if (pocet < kapacita) {
+        kniha[pocet++] = nova;
+        return pocet;
+    }
+    return -1;
+}
+int prijmi_do_knihy(Zakazka *kniha, int kapacita, int pocet, int cislo, int kusy) {
+    Zakazka nova = {0, 0};
+    if (prijem(&nova, cislo, kusy) != 0) return -2;
+    return pridej(kniha, pocet, kapacita, nova);
+}
+### r17_boss
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    for (int i = 0; i < pocet; i++) {
+        if (kniha[i].cislo == nova.cislo) {
+            kniha[i].kusy += nova.kusy;
+            return pocet;
+        }
+    }
+    if (pocet == kapacita) return -1;
+    kniha[pocet] = nova;
+    return pocet + 1;
+}
+int main(void) {
+    int kapacita = 0;
+    int podani = 0;
+    scanf("%d %d", &kapacita, &podani);
+    Zakazka *kniha = malloc((kapacita > 0 ? kapacita : 1) * sizeof(Zakazka));
+    if (kniha == NULL) {
+        printf("chyba\n");
+        return 1;
+    }
+    int pocet = 0;
+    int odmitnuto = 0;
+    for (int i = 0; i < podani; i++) {
+        int cislo, kusy;
+        scanf("%d %d", &cislo, &kusy);
+        Zakazka nova = {0, 0};
+        if (prijem(&nova, cislo, kusy) != 0) {
+            odmitnuto++;
+            continue;
+        }
+        int novy_pocet = pridej(kniha, pocet, kapacita, nova);
+        if (novy_pocet == -1) {
+            odmitnuto++;
+        } else {
+            pocet = novy_pocet;
+        }
+    }
+    for (int i = 0; i < pocet; i++) {
+        printf("%d %d\n", kniha[i].cislo, kniha[i].kusy);
+    }
+    printf("odmitnuto %d\n", odmitnuto);
+    free(kniha);
+    return 0;
+}
+### r17_boss
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    for (int i = 0; i < pocet; i++) {
+        if (kniha[i].cislo == nova.cislo) {
+            kniha[i].kusy += nova.kusy;
+            return pocet;
+        }
+    }
+    if (pocet == kapacita) return -1;
+    kniha[pocet] = nova;
+    return pocet + 1;
+}
+int main(void) {
+    int kapacita, podani;
+    if (scanf("%d%d", &kapacita, &podani) != 2) return 0;
+    Zakazka kniha[30];
+    int pocet = 0, spatne = 0;
+    while (podani > 0) {
+        podani--;
+        int cislo = 0, kusy = 0;
+        scanf("%d", &cislo);
+        scanf("%d", &kusy);
+        Zakazka z;
+        int ok = prijem(&z, cislo, kusy) == 0;
+        if (ok) {
+            int vysledek = pridej(kniha, pocet, kapacita, z);
+            if (vysledek < 0) ok = 0;
+            else pocet = vysledek;
+        }
+        if (!ok) spatne += 1;
+    }
+    int i = 0;
+    while (i < pocet) {
+        printf("%d %d\n", kniha[i].cislo, kniha[i].kusy);
+        i++;
+    }
+    printf("odmitnuto %d\n", spatne);
+    return 0;
+}
+### field_17_1
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int obsazeno(Zakazka z) {
+    if (z.cislo == 0) {
+        return 0;
+    }
+    return 1;
+}
+### field_17_2
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+Zakazka dopis(Zakazka z, int kusy) {
+    Zakazka nova = {z.cislo, z.kusy + kusy};
+    return nova;
+}
+### field_17_3
+int volno(int kapacita, int pocet) {
+    int zbyva = kapacita - pocet;
+    if (zbyva < 0) zbyva = 0;
+    return zbyva;
+}
+### field_17_4
+int over_cislo(int x) {
+    if (x >= 1) return 0;
+    return -1;
+}
+### field_17_5
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int kusu(const Zakazka *kniha, int n) {
+    int s = 0;
+    const Zakazka *z = kniha;
+    while (z < kniha + n) {
+        s += z->kusy;
+        z++;
+    }
+    return s;
+}
+### field_17_6
+void pujc(int *stroj, int *dluh, int kolik) {
+    if (kolik <= 0 || *stroj < kolik) return;
+    *stroj = *stroj - kolik;
+    *dluh = *dluh + kolik;
+}
+### r1_e4
+#define KRABICKA 6
+int zbyla(int vejce) {
+    return vejce % KRABICKA;
+}
+### r1_q09
+int sloupky(int mince) {
+    return mince / 10 + (mince % 10 > 0 ? 1 : 0);
+}
+### field_02_3
+#include <stdlib.h>
+int rozdil(int a, int b) {
+    return abs(a - b);
+}
+### field_05_4
+#include <string.h>
+int delka(const char *text) {
+    const char *konec = strchr(text, '\0');
+    return konec - text;
+}
+### field_05_5
+#include <stddef.h>
+double prumer(const int *pole, int n) {
+    long long s = 0;
+    for (size_t i = 0; i < (size_t)n; i++) s += pole[i];
+    return (double)s / (double)n;
+}
+### r5_q03
+#include <limits.h>
+int nejdrazsi(const int *ceny, int pocet) {
+    int max = INT_MIN, index = 0;
+    for (int i = 0; i < pocet; i++)
+        if (ceny[i] > max) max = ceny[i], index = i;
+    return index;
+}
+### r5_q07
+#include <string.h>
+static void prohod(char *a, char *b) { char t = *a; *a = *b; *b = t; }
+void obrat(char *text) {
+    size_t n = strlen(text);
+    if (n == 0) return;
+    for (char *a = text, *b = text + n - 1; a < b; a++, b--) prohod(a, b);
+}
+### r7_q06
+typedef struct {
+    int koupeno;
+    int zbylo;
+} Nakup;
+
+Nakup nakup(int zlato, int cena, int kusu) {
+    int k = 0;
+    while (k < kusu && (k + 1) * cena <= zlato) k++;
+    return (Nakup){ .koupeno = k, .zbylo = zlato - k * cena };
+}
+### r8_q09
+#include <string.h>
+int ruzne(int *runy, int pocet) {
+    int videne[100];
+    int n = 0;
+    memset(videne, 0, sizeof(videne));
+    for (int i = 0; i < pocet; i++) {
+        int j = 0;
+        while (j < n && videne[j] != runy[i]) j++;
+        if (j == n) videne[n++] = runy[i];
+    }
+    return n;
+}
+### r10_q02
+#include <stdio.h>
+int main(void) {
+    double clanek;
+    int pocet;
+    if (scanf("%lf%d", &clanek, &pocet) != 2) return 1;
+    char text[32];
+    snprintf(text, sizeof text, "cena: %.2f", clanek * pocet);
+    puts(text);
+    return 0;
+}
+### field_10_1
+int hodnota(char znak) {
+    return znak - '0';
+}
+### field_10_4
+#include <ctype.h>
+int cislic(const char *text) {
+    int n = 0;
+    while (*text) n += isdigit((unsigned char)*text++) != 0;
+    return n;
+}
+### field_10_5
+#include <ctype.h>
+char volba(const char *odpoved) {
+    return (char)toupper((unsigned char)*odpoved);
+}
+### r12_q03
+#define MIST 4
+typedef struct {
+    int prvni;
+    int ve_fronte;
+    int odmitnuto;
+} Stav;
+
+Stav obsluha(const int udalosti[], int n) {
+    int mista[MIST] = {0};
+    int zacatek = 0;
+    Stav s = { .prvni = -1 };
+    for (int i = 0; i < n; ++i) {
+        if (!udalosti[i]) {
+            if (s.ve_fronte) { zacatek = (zacatek + 1) % MIST; --s.ve_fronte; }
+        } else if (s.ve_fronte < MIST) {
+            mista[(zacatek + s.ve_fronte++) % MIST] = udalosti[i];
+        } else ++s.odmitnuto;
+    }
+    s.prvni = s.ve_fronte > 0 ? mista[zacatek] : -1;
+    return s;
+}
+### r12_q01
+#include <string.h>
+int nejcastejsi(const int kody[], int n) {
+    int pocty[10];
+    memset(pocty, 0, sizeof pocty);
+    for (const int *k = kody; k != kody + n; k++) ++pocty[*k];
+    int nej = -1;
+    for (int i = 0; i < (int)(sizeof pocty / sizeof pocty[0]); i++)
+        if (pocty[i] && (nej < 0 || pocty[i] > pocty[nej])) nej = i;
+    return nej;
+}
+### r13_boss
+#include <stdlib.h>
+#include <assert.h>
+int buben(const int *davky, int n, int mist) {
+    if (mist <= 0) return -1;
+    int *komory = NULL;
+    komory = realloc(komory, mist * sizeof *komory);
+    if (komory == NULL) { return -1; }
+    int i = 0;
+    do { komory[i] = 0; } while (++i < mist);
+    for (i = 0; i < n; i++) komory[i % mist] += davky[i];
+    int max = 0;
+    for (i = 0; i < mist; i++) max = max < komory[i] ? komory[i] : max;
+    free(komory);
+    return max;
+}
+### r9_q03
+enum { OK = 0, MLADY, BEZ_PROPUSTKY, CHUDY };
+int kontrola(int vek, int propustka, int zlato) {
+    if (vek < 16) return MLADY;
+    if (!propustka) return BEZ_PROPUSTKY;
+    return zlato < 5 ? CHUDY : OK;
+}
+### r2_q06
+int minuty(int bylina) {
+    static const int casy[] = {10, 3, 5};
+    if (bylina == 1 || bylina == 2) return casy[bylina];
+    return casy[0];
+}
+### r2_q10
+int nebezpeci(int zvire, int noc) {
+    int tabulka[5] = {1, 0, 2, 3, 2};
+    int body = (zvire >= 1 && zvire <= 4) ? tabulka[zvire] : tabulka[0];
+    if (noc && body) body += 2;
+    return body;
+}
+### r4_q07
+#include <math.h>
+int cest(int dopisy, int brasna) {
+    return (int)ceil((double)dopisy / brasna);
+}
+int cas(int dopisy, int brasna, int minuty) {
+    int c = cest(dopisy, brasna);
+    return c ? (2 * c - 1) * minuty : 0;
+}
+### r3_q09
+#include <math.h>
+int kvadry(int pater) {
+    int s = 0;
+    for (int i = 1; i <= pater; i++) s += (int)pow(i, 2);
+    return s;
+}
+### r6_q05
+void obchuzka(const int *lampy, int pocet, int *sviti, int *nejvic) {
+    for (*sviti = *nejvic = 0; pocet-- > 0; ++lampy) {
+        *sviti += *lampy > 0;
+        *nejvic = *lampy > *nejvic ? *lampy : *nejvic;
+    }
+}
