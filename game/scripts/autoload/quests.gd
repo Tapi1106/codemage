@@ -1097,8 +1097,8 @@ func _earlier_step(npc: String) -> String:
 		var step := ""
 		while not prerequisites_met(id):
 			id = defs[id].prerequisites.filter(func(before): return state(before) != "done")[0]
-			if not defs.has(id) or defs[id].type != "field":
-				return ""
+			if defs[id].type != "field":
+				break
 			step = id
 		return step if step != "" and defs[step].giver != npc else ""
 	return ""
