@@ -366,7 +366,7 @@ static func with_item(rt, list: V.JsArray, args: Array) -> Variant:
 	var position: int = rt.to_whole(arg(args, 0))
 	var at_index := position + list.items.size() if position < 0 else position
 	if at_index < 0 or at_index >= list.items.size():
-		rt.throw_js("RangeError", "Invalid index : %d" % position, "Pole nemá pozici %d." % position, "The array has no position %d." % position)
+		rt.throw_js("RangeError", "Invalid index : %s" % rt.to_text(arg(args, 0)), "Pole nemá pozici %d." % position, "The array has no position %d." % position)
 		return null
 	var copy := _plain_copy(rt, list)
 	copy.items[at_index] = arg(args, 1)
