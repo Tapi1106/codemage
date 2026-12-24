@@ -8,7 +8,9 @@ Hráč si v nové hře vybere jazyk: C++, Python, JavaScript, C#, Java, C nebo S
 |---|---|
 | Popis jazyka (název, startovní kód, háčky, cesty k datům) | `game/data/languages/<id>/language.json`, čte ho `CodeLanguage` |
 | Obsah jazyka | `game/data/languages/<id>/*.json`, generuje `tools/data/languages/` |
-| Interprety | `game/scripts/systems/lang/` |
+| Interprety | `game/scripts/systems/lang/`: `js_runtime.gd`, `typed_runtime.gd` (C# a Java), `c_runtime.gd`, `sql_runtime.gd` |
+| Společný základ interpretů (limity, hlášky, volání hry) | `game/scripts/systems/lang/lang_runtime.gd` |
+| Porovnání se skutečnými překladači | `game/tests/lang/<id>/` |
 | C++ | `cpplite` (GDExtension), data v `game/data/quests` a dalších původních souborech |
 | Python | `python_runtime.gd` |
 
@@ -16,7 +18,7 @@ Kód hry se neptá na konkrétní jazyk. Ptá se `CodeLanguage.of(id)` nebo prac
 
 ## Rozhraní interpretu
 
-Všechny interprety mají stejné metody jako `python_runtime.gd`. Nikdy nespouštějí proces, soubory ani kód Godotu.
+Všechny interprety mají stejné metody jako `python_runtime.gd` a dědí je z `lang_runtime.gd`. Nikdy nespouštějí proces, soubory ani kód Godotu.
 
 - `compile(code, flags := {}, language := "cs") -> {ok, diagnostics, statements}`. Diagnostika: `{line, col, length, severity, code, message, hint}`, řádky a sloupce od 1, text v jazyce `language` (`cs` nebo `en`). Zpráva řekne, co je špatně, `hint` jak to opravit. `flags.api` je seznam povolených volání hry, prázdný znamená všechna.
 - `has_function(name)`, `is_compiled()`, `count_statements(fn := "") -> int`, `explain_line(line) -> String`, `set_host(callable)`.
@@ -24,12 +26,13 @@ Všechny interprety mají stejné metody jako `python_runtime.gd`. Nikdy nespou�
 - `stats`: `actions`, `loop_iterations` (průchody cyklem, které něco seslaly), `nested_loops`, `recursion_depth`, `recursive_actions`. Podle nich hra pozná druh kouzla.
 - `trace`: `{line, name, type, value, declaration, depth, function}` pro každé přiřazení, s `trace_statements` i `{line, statement: true}` pro každý příkaz.
 - `run("cast", [mág, svět])` dostane čísla a předá kódu objekty. Volání hry jde přes `host.call(api, args)`, jména a pořadí argumentů jako v `python_runtime.gd` (`Mage.shoot`, `World.nearestEnemy`, …).
-- `familiar_step(host, finish)`: pomocník vyvolaný přes `summon` volá `update(owl, world, state)` a na konci `on_finish(state)`.
+- `familiar_step(host, finish)`: pomocník vyvolaný přes `summon` volá `update(owl, world, state)` a na konci `on_finish(state)`. Paměť `state` je na začátku prázdná: v JavaScriptu objekt, v C# `Dictionary<string, int>`, v Javě `Map<String, Integer>`, v C `int state[8]` samých nul.
+- Argumenty úkolů přijdou jako hodnoty hry (celá a desetinná čísla, text, `bool`, pole, slovníky, `null`) a převedou se podle parametrů funkce. Návratová hodnota jde stejnou cestou zpět: celé číslo zůstane celé i v JavaScriptu, seznam, pole a množina je `Array`, mapa, objekt a struktura `Dictionary`, znak text. `ref_args` jsou argumenty po doběhnutí, takže úkol může zkontrolovat pole změněné na místě.
 - Vrácené struktury (Damage, Spell, Stats) jsou `Dictionary` s klíči `amount, element, critical, pierce`, `hit, damage, element, target, speed, count` a `hp, speed, magic, mana, regen`, ať se v jazyce jmenují jakkoli. `element` je celé číslo 0 až 8, `target` číslo cíle.
 
 ## JavaScript, C#, Java a C
 
-Jeden lexer, parser, kontrola a vyhodnocení, rozdíly drží nářečí (`dialect`). Podmnožina musí být platný kód skutečného jazyka (ES2023, C# 13, Java 25 s funkcemi mimo třídu, C17) a dávat stejný výsledek.
+Podmnožina musí být platný kód skutečného jazyka (ES2023, C# 13, Java 25 s funkcemi mimo třídu, C17) a dávat stejný výsledek.
 
 Společné: proměnné, `if`/`else`, `switch`, `?:`, `while`, `do`, `for`, `break`, `continue`, funkce, rekurze, `// …` a `/* … */`, řetězce s únikovými znaky, operátory včetně `++`, `+=`, `&&`, `||`, `!`, bitových a zkráceného vyhodnocení. Chyby mluví řečí daného jazyka: chybějící středník (C, C#, Java), neznámé jméno, špatný počet argumentů, nespárovaná závorka.
 
@@ -47,6 +50,8 @@ Společné: proměnné, `if`/`else`, `switch`, `?:`, `while`, `do`, `for`, `brea
 
 `#include` v C, `using` v C# a `import` v Javě se přijmou a nic nenačítají. Neznámá hlavička je chyba.
 
+Program (`main`) je v JavaScriptu a C# řada příkazů mimo funkce (v C# i `static void Main()`), v Javě `void main()`, v C `int main(void)`. Příkazy mimo funkce se provedou na začátku každého běhu.
+
 ### Herní API
 
 | | JavaScript, Java | C# | C |
@@ -61,7 +66,20 @@ Společné: proměnné, `if`/`else`, `switch`, `?:`, `while`, `do`, `for`, `brea
 
 Hra volá vstupní body jménem `cast`, `build`, `onHit`, `onSpellIncoming`, `onCast`, `onDash`, `onTick`, `onEvent`, `update`, `on_finish`. C# je hledá s velkým písmenem (`Cast`, `OnHit`, `OnFinish`), C malými písmeny s podtržítky (`on_hit`, `on_spell_incoming`), JavaScript a Java `onFinish`.
 
-Struktury: JavaScript vrací objekt `{hit: true, damage: 10, element: Element.FIRE, target: t}`. Java a C# mají předem známé typy `Spell`, `Damage`, `Stats` a `Event`, Java `new Spell(true, 10, Element.FIRE, t)`, C# `new Spell { Hit = true, Damage = 10, Element = Element.Fire, Target = t }`. V C jsou to `struct` se stejnými poli malými písmeny a `(Spell){true, 10, ELEMENT_FIRE, t}`. Háčky helmy a rukavic vrací upravené kouzlo, háček brnění upravené poškození.
+Struktury: JavaScript vrací objekt `{hit: true, damage: 10, element: Element.FIRE, target: t}`. Java a C# mají předem známé typy `Spell`, `Damage`, `Stats` a `Event`, Java `new Spell(true, 10, Element.FIRE, t)`, C# `new Spell { Hit = true, Damage = 10, Element = Element.Fire, Target = t }`. V C jsou to `struct` se stejnými poli malými písmeny a `(Spell){true, 10, ELEMENT_FIRE, t}`. Háčky helmy a rukavic vrací upravené kouzlo, háček brnění upravené poškození. Kouzlo bosse dostane cíl typu `Target` (v C `Target *`), se kterým jde jen zacházet jako s hodnotou.
+
+| Háček | JavaScript | C# | Java | C |
+|---|---|---|---|---|
+| brnění | `onHit(incoming, me)` | `Damage OnHit(Damage incoming, Mage me)` | `Damage onHit(Damage incoming, Mage me)` | `Damage on_hit(Damage incoming, Mage *me)` |
+| helma | `onSpellIncoming(spell, me)` | `Spell OnSpellIncoming(Spell spell, Mage me)` | `Spell onSpellIncoming(Spell spell, Mage me)` | `Spell on_spell_incoming(Spell spell, Mage *me)` |
+| rukavice | `onCast(spell, me)` | `Spell OnCast(Spell spell, Mage me)` | `Spell onCast(Spell spell, Mage me)` | `Spell on_cast(Spell spell, Mage *me)` |
+| boty | `onDash(me)` | `void OnDash(Mage me)` | `void onDash(Mage me)` | `void on_dash(Mage *me)` |
+| amulet | `onTick(me, dt)` | `void OnTick(Mage me, double dt)` | `void onTick(Mage me, double dt)` | `void on_tick(Mage *me, double dt)` |
+| prsten | `onEvent(event, me)` | `void OnEvent(Event e, Mage me)` | `void onEvent(Event event, Mage me)` | `void on_event(Event event, Mage *me)` |
+| sestavení | `build()` | `Stats Build()` | `Stats build()` | `Stats build(void)` |
+| pomocník | `update(owl, world, state)` | `void Update(Familiar owl, World world, Dictionary<string, int> state)` | `void update(Familiar owl, World world, Map<String, Integer> state)` | `void update(Familiar *owl, World *world, int state[8])` |
+
+Pořadí hodnot: `Damage(amount, element, critical, pierce)`, `Spell(hit, damage, element, target)`, `Stats(hp, speed, magic, mana, regen)`.
 
 ## SQL
 
@@ -88,9 +106,9 @@ SELECT 'shoot', 'fire', id, 8 FROM enemies ORDER BY distance LIMIT 1;
 
 Vynechaný směr znamená kam se hráč dívá, vyplněný `target` míří na nepřítele. Víc řádků z jednoho `INSERT … SELECT` je cyklus, `WITH RECURSIVE` je rekurze, dva nezávislé zdroje řádků (`CROSS JOIN`) vnořený cyklus.
 
-Výbava, sestavení a kouzla bossů upravují připravenou tabulku s jedním řádkem: `UPDATE incoming SET amount = amount * 8 / 10;`, `UPDATE spell SET damage = damage - 2;`, `UPDATE stats SET hp = 3, magic = 2;`. V kouzlu bosse je `target` text `'player'` nebo `'guardian'`. Prsten čte tabulku `event(name)`, pomocník je `CREATE TRIGGER … AFTER INSERT ON ticks`.
+Výbava, sestavení a kouzla bossů upravují připravenou tabulku s jedním řádkem: `UPDATE incoming SET amount = amount * 8 / 10;`, `UPDATE spell SET damage = damage - 2;`, `UPDATE stats SET hp = 3, magic = 2;`. V kouzlu bosse je `target` text `'player'` nebo `'guardian'`. Prsten čte tabulku `event(name)`, například `shield_block`. Pomocník je `CREATE TRIGGER … AFTER INSERT ON ticks`, s tabulkou `owl(x, y)` a pamětí `state(key, value)`, konec hlásí `AFTER INSERT ON finish`.
 
-`has_function(name)` platí pro neprázdný skript. Úkoly mají místo argumentů tabulky, viz níže.
+`has_function(name)` platí pro neprázdný skript. Úkoly mají místo argumentů tabulky: `run("query", [], {"tables": …, "check": …})` vrátí řádky posledního `SELECT` (nebo dotazu `check`) jako pole polí a jména sloupců v `columns`. `output` obsahuje výpis každého `SELECT` jako `sqlite3` se zapnutým `.nullvalue NULL`: hodnoty oddělené `|`.
 
 ## Obsah jazyka
 
