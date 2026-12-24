@@ -233,7 +233,7 @@ func test_native_project_rejects_all_names_before_writing() -> void:
 	var id := "test_audit_invalid_" + str(Time.get_ticks_usec())
 	var sources := CompilerBackend.write_project(id, {"main.cpp": "int main() {}", "AUX.h": ""})
 	assert_true(sources.is_empty())
-	assert_false(FileAccess.file_exists("user://projects/" + id + "/main.cpp"))
+	assert_false(FileAccess.file_exists(Settings.data_root() + "projects/" + id + "/main.cpp"))
 	assert_true(CompilerBackend.project_file_allowed("notes-2.hpp"))
 	assert_true(CompilerBackend.project_file_allowed("CMakeLists.txt"))
 

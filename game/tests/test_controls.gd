@@ -606,3 +606,10 @@ func test_journal_tracks_an_available_main_quest_on_map() -> void:
 	assert_true(game.region_map.visible)
 	assert_eq(game._quest_navigation.selected_id, "r2_main")
 	game.region_map.close()
+
+
+func test_tools_and_tests_never_touch_player_saves() -> void:
+	# D-263: testy i měření běží se skriptem (-s) a ukládají stranou; hráčovy pozice leží v user://saves/
+	for slot: int in [GameState.PYTHON_AUTOSAVE, 0, 1, 2, 3]:
+		assert_false(GameState.save_path(slot).begins_with("user://saves/"), "slot %d" % slot)
+	assert_false(CompilerBackend.project_dir("test_isolation").contains("/CodeMage/projects/"))

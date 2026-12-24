@@ -56,6 +56,15 @@ static func running_tests() -> bool:
 	return false
 
 
+## Kořen hráčových dat. Testy a nástroje (spuštění se skriptem -s) mají vlastní složku, aby nikdy nepřepsaly
+## uložené hry a projekty hráče na počítači, kde se hra vyvíjí (D-263).
+static func data_root() -> String:
+	for arg: String in OS.get_cmdline_args():
+		if arg == "-s" or arg == "--script":
+			return "user://nastroje/"
+	return "user://"
+
+
 func apply() -> void:
 	Audio.music_volume_db = linear_to_db(maxf(0.001, music)) - 8.0
 	Audio.sfx_volume_db = linear_to_db(maxf(0.001, sfx)) - 4.0

@@ -55,7 +55,11 @@ var tutorial_step := -1           ## krok prologu (−1 = mimo prolog / hotovo)
 signal saved(slot: int)
 signal codex_unlocked(id: String)
 
-const SAVE_DIR := "user://saves/"
+## Složka uložených her; testy a nástroje mají vlastní (Settings.data_root).
+static func save_dir() -> String:
+	return Settings.data_root() + "saves/"
+
+
 const SAVE_NAME_LENGTH := 48
 const PYTHON_AUTOSAVE := -1
 const PythonRuntime = preload("res://scripts/systems/python_runtime.gd")
@@ -241,9 +245,9 @@ func ensure_starter_gear() -> void:
 
 static func save_path(slot: int) -> String:
 	match slot:
-		PYTHON_AUTOSAVE: return SAVE_DIR + "autosave_python.json"
-		0: return SAVE_DIR + "autosave.json"
-		_: return SAVE_DIR + "slot_%d.json" % slot
+		PYTHON_AUTOSAVE: return save_dir() + "autosave_python.json"
+		0: return save_dir() + "autosave.json"
+		_: return save_dir() + "slot_%d.json" % slot
 
 
 func current_autosave_slot() -> int:
@@ -284,7 +288,7 @@ func snapshot() -> Dictionary:
 
 
 func save_game(slot: int, save_name := "") -> bool:
-	if DirAccess.make_dir_recursive_absolute(SAVE_DIR) != OK:
+	if DirAccess.make_dir_recursive_absolute(save_dir()) != OK:
 		return false
 	var data := snapshot()
 	var title := _clean_save_name(save_name) if slot > 0 else str(save_slot_info(slot).save_name)

@@ -257,7 +257,7 @@ static func _msvc_arg(a: String) -> String:
 
 
 static func _tmp_dir() -> String:
-	var d := ProjectSettings.globalize_path("user://projects/_tmp")
+	var d := ProjectSettings.globalize_path(Settings.data_root() + "projects/_tmp")
 	DirAccess.make_dir_recursive_absolute(d)
 	return d
 
@@ -363,7 +363,7 @@ static func join_files(files: Dictionary) -> String:
 
 ## Složka projektu questu (normální složka – jde otevřít i ve VS Code).
 static func project_dir(quest_id: String) -> String:
-	var d := ProjectSettings.globalize_path("user://projects/" + quest_id)
+	var d := ProjectSettings.globalize_path(Settings.data_root() + "projects/" + quest_id)
 	DirAccess.make_dir_recursive_absolute(d)
 	return d
 
@@ -388,7 +388,8 @@ static func write_project(quest_id: String, files: Dictionary) -> Array:
 		if not project_file_allowed(filename) or seen.has(lower):
 			return []
 		seen[lower] = true
-	var root := DirAccess.open("user://")
+	DirAccess.make_dir_recursive_absolute(Settings.data_root())
+	var root := DirAccess.open(Settings.data_root())
 	for component in PackedStringArray(["projects"]) + quest_id.split("/"):
 		if root.is_link(component):
 			return []
@@ -419,7 +420,7 @@ static func write_project(quest_id: String, files: Dictionary) -> Array:
 static func cached_build(c: Dictionary, files: Dictionary) -> Dictionary:
 	var key := str(c.path).md5_text().left(8) + "_" + JSON.stringify(files).md5_text()
 	var id := "_cache/" + key
-	var exe := ProjectSettings.globalize_path("user://projects/" + id + "/build/program" + (".exe" if is_windows() else ""))
+	var exe := ProjectSettings.globalize_path(Settings.data_root() + "projects/" + id + "/build/program" + (".exe" if is_windows() else ""))
 	if FileAccess.file_exists(exe):
 		return {"ok": true, "exe": exe, "output": ""}
 	return compile(c, write_project(id, files), exe)
