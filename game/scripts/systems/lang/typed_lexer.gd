@@ -1,7 +1,7 @@
 extends RefCounted
 ## Lexikální analýza. Interpolace uchová původní pozice i uvnitř výrazu.
 
-const TOKEN := r"""(?s)\G(?:\s+|//[^\n]*|/\*.*?\*/|[\p{L}_][\p{L}\d_]*|0[xX][a-fA-F0-9_]+[lL]?|0[bB][01_]+[lL]?|(?:\d[\d_]*(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?[lLdD]?|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\+\+|--|=>|->|::|\?\?|\?\.|&&|\|\||[-+*/%!=<>&|^]=|.)"""
+const TOKEN := r"""(?s)\G(?:\s+|//[^\n]*|/\*.*?\*/|[\p{L}_][\p{L}\d_]*|0[xX][a-fA-F0-9_]+[lL]?|0[bB][01_]+[lL]?|(?:\d[\d_]*(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?[lLdDfFmM]?|\.{2,3}|\?\?=|"{3}.*?"{3}|@"(?:""|[^"])*"|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\+\+|--|=>|->|::|\?\?|\?\.|&&|\|\||[-+*/%!=<>&|^]=|.)"""
 var lexer := RegEx.create_from_string(TOKEN)
 var tokens: Array[Dictionary] = []
 var index := 0
@@ -26,7 +26,25 @@ func lex(code: String, line := 1, col := 1, inner := false) -> void:
 			fail(t, "Neznámý znak.", "Unknown character.")
 			break
 		var s := found.get_string()
+		var next := found.get_end()
+		if s.begins_with('"') and not java and not tokens.is_empty() and tokens.back().s == "$":
+			next = interpolation_end(code,pos)
+			s = code.substr(pos,next-pos)
 		t.s = s
+		if s.begins_with('"""'):
+			var lines := s.substr(3,s.length()-6).split("\n")
+			if lines.size() > 1:
+				var indent := lines[-1]
+				lines.remove_at(0)
+				for i in lines.size():
+					lines[i] = lines[i].trim_prefix(indent)
+				if not java:
+					lines.resize(lines.size()-1)
+			var body := "\n".join(lines)
+			t.s = '"' + (body if java else body.c_escape()) + '"'
+		elif not java and s.begins_with('@"'):
+			t.raw = s.substr(2,s.length()-3).replace('""','"')
+			t.s = '""'
 		if s in ["\"", "'"] or (s == "/" and code.substr(pos, 2) == "/*"):
 			fail(t, "Chybí konec textu nebo komentáře.", "Close the string or comment.")
 		elif not s.strip_edges().is_empty() and not s.begins_with("//") and not s.begins_with("/*"):
@@ -34,11 +52,33 @@ func lex(code: String, line := 1, col := 1, inner := false) -> void:
 				interpolate(s, line, col)
 			else:
 				tokens.append(t)
-		pos = found.get_end()
+		pos = next
 		line += s.count("\n")
 		col = col + s.length() if not "\n" in s else s.length() - s.rfind("\n")
 	if not inner:
 		tokens.append({"s": "", "l": line, "c": col})
+
+
+func interpolation_end(code: String,pos: int) -> int:
+	var i := pos+1
+	var braces := 0
+	var quoted := false
+	while i < code.length():
+		if code[i] == "\\" or (braces == 0 and code.substr(i,2) in ["{{","}}"]):
+			i += 2
+			continue
+		if code[i] == '"':
+			if braces == 0:
+				return i+1
+			quoted = not quoted
+		elif not quoted:
+			if code[i] == "{":
+				braces += 1
+			elif code[i] == "}":
+				braces -= 1
+		i += 1
+	fail(here(),"Chybí konec textu.","Unterminated string.")
+	return code.length()
 
 
 func interpolate(s: String, line: int, col: int) -> void:

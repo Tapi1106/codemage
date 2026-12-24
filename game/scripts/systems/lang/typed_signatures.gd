@@ -12,6 +12,20 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 	any.resize(count)
 	any.fill("*")
 	if java:
+		match obj+"."+name:
+			"System.out.printf": return ["printf","PrintStream","string"] + any.slice(1)
+			"Integer.valueOf": return ["valueOfInt","int","*"]
+			"Integer.compare": return ["compare","int","int","int"]
+			"Integer.sum": return ["sumInt","int","int","int"]
+			"Integer.toString","Integer.toBinaryString": return [m+"Int","string","int"]
+			"Objects.equals": return ["objectsEqual","bool","*","*"]
+			"Objects.hash": return ["hash","int"]+any
+			"Arrays.deepToString": return ["str","string","*"]
+			"Math.floorMod","Math.addExact","Math.multiplyExact","Math.subtractExact": return [m,"int","int","int"]
+			"Scanner.hasNextInt","Scanner.hasNext": return [m,"bool"]
+			"Scanner.nextInt": return [m,"int"]
+			"Scanner.next": return [m,"string"]
+			"Scanner.close": return [m,"void"]
 		match obj + "." + name:
 			"System.out.println","IO.println": return ["line","void"] if count == 0 else ["line","void","*"]
 			"System.out.print","IO.print": return ["print","void","*"]
@@ -36,8 +50,29 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 			"int.Parse","double.Parse","long.Parse": return ["parse",obj,"string"]
 			"string.Join","String.Join": return ["join","string","*","*"]
 			"Array.Sort": return ["sort","void","*"]
+		match obj+"."+name:
+			"int.TryParse","double.TryParse","long.TryParse": return ["tryParse","bool","string","out "+obj]
+			"string.IsNullOrEmpty","string.IsNullOrWhiteSpace": return [m,"bool","string"]
+			"string.Compare": return ["compare","int","string","string"]
+			"string.Concat": return ["concat","string","*"]
+			"Convert.ToInt32": return ["convertInt","int","*"]
+			"Math.Round":
+				if count == 2:
+					return ["round","double","double","int"]
+		if m == "getType":
+			return ["getType","Type"]
+		if obj.ends_with("?") and m == "getValueOrDefault":
+			return ["nullableDefault",obj.left(-1)]
 		if name != upper(name):
 			return []
+	if obj in ["Character","char"] and m in ["isLetter","isDigit","isLetterOrDigit","isWhiteSpace","isWhitespace","isUpper","isLower","toUpper","toLower","toUpperCase","toLowerCase","getNumericValue"]:
+		return ["character","int" if m == "getNumericValue" else ("char" if m.begins_with("to") else "bool"),"char"]
+	if m == "compareTo" and obj in NUM+["string"]:
+		return ["compareTo","int",obj]
+	if m == "toString" and not java and count == 1 and obj in NUM:
+		return ["render","string","string"]
+	if m == "equals" and not java and obj == "string" and count == 2:
+		return ["ignoreCase","bool","string","StringComparison"]
 	if m == "toString":
 		return ["text","string"]
 	if m == "equals":
@@ -46,6 +81,8 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 		return {"add":[m,obj,obj],"sub":[m,obj,obj],"scale":[m,obj,"double"],"length":[m,"double"],
 			"normalized":[m,obj],"dot":[m,"double",obj]}.get(m,[])
 	if obj == "Math":
+		if m == "clamp":
+			return [m,"infer","double","double","double"]
 		if m in ["min","max"]:
 			return [m,"infer","double","double"]
 		if m == "abs":
@@ -55,11 +92,33 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 		if m == "pow":
 			return [m,"double","double","double"]
 	if obj == "StringBuilder":
+		match m:
+			"insert": return [m,obj,"int","*"]
+			"setLength": return [m,"void","int"]
+			"setCharAt": return [m,"void","int","char"]
+			"deleteCharAt": return [m,obj,"int"]
+			"charAt": return [m,"char","int"]
+			"reverse": return ["builderReverse",obj]
+			"indexOf": return [m,"int","string"]
+			"clear": return ["builderClear",obj]
 		if m == "append" or (not java and m == "appendLine"):
 			return [m,obj,"*"]
 		if java and m == "length":
 			return ["length","int"]
 	if obj == "string":
+		match m:
+			"formatted": return ["formatted","string"] + any
+			"strip","trimStart","trimEnd": return [m,"string"]
+			"isBlank": return [m,"bool"]
+			"lastIndexOf": return [m,"int","*"]
+			"repeat": return [m,"string","int"]
+			"toCharArray": return [m,"char[]"]
+			"chars": return [m,"IntStream<int>"]
+			"equalsIgnoreCase": return ["ignoreCase","bool","string"]
+			"padLeft","padRight": return [m,"string","int"] if count == 1 else [m,"string","int","char"]
+			"insert": return [m,"string","int","string"]
+			"remove": return ["removeText","string","int"] if count == 1 else ["removeText","string","int","int"]
+			"reverse": return ["reverseChars","IEnumerable<char>"]
 		if java:
 			match name:
 				"length": return [m,"int"]
@@ -80,18 +139,29 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 			"replace": return [m,"string","*","*"]
 	if obj in EXCEPTIONS and java and name == "getMessage":
 		return ["message","string"]
+	if key == "Iterator":
+		if m == "hasNext":
+			return ["iteratorNext","bool"]
+		if m == "next":
+			return ["iteratorGet",t]
+	if key == "Matrix" and m == "getLength":
+		return [m,"int","int"]
 	if key == "Entry" and args.size() == 2:
 		if m in ["getKey","getValue"]:
 			return [m,args[int(m == "getValue")]]
 	if key == "Optional" and java:
 		match m:
 			"orElse": return [m,t,t]
+			"ifPresent": return [m,"void","Action<%s>" % t]
+			"getAsInt","getAsDouble": return ["optionalGet",t]
 			"get": return ["optionalGet",t]
 			"isPresent","isEmpty": return [m,"bool"]
 			"map": return ["optionalMap","infer","Func<%s,*>" % t]
 			"filter": return ["optionalFilter",obj,"Func<%s,bool>" % t]
 	if key not in MAP + LIST + ["[]"]:
 		return []
+	if m == "clone" and key == "[]":
+		return ["clone",obj if java else "object"]
 	if java and key == "[]":
 		return []
 	if java and key != "Stream":
@@ -103,6 +173,12 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 		return [m,"void"]
 	if key in MAP and args.size() == 2:
 		var v: String = args[1]
+		if not java and m == "getValueOrDefault":
+			return ["mapDefault",v,t] if count == 1 else ["getOrDefault",v,t,v]
+		if java and m in ["firstKey","lastKey"] and key == "TreeMap":
+			return [m,t]
+		if java and m == "computeIfAbsent":
+			return [m,v,t,"Func<%s,%s>" % [t,v]]
 		if m == "containsKey":
 			return [m,"bool",t]
 		if java:
