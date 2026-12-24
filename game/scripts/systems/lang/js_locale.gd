@@ -247,8 +247,8 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 	if _refuse(rt, options, FOREIGN_NUMBER_OPTIONS):
 		return ""
 	var currency := ""
-	if style == "currency":
-		given = option(rt, options, "currency")
+	given = option(rt, options, "currency")
+	if style == "currency" or given != null:
 		if given == null:
 			rt.throw_js("TypeError", "Currency code is required with currency style.", "Ke stylu currency patří měna.",
 				"The style currency needs a currency.", "Doplň currency: \"CZK\".", "Add currency: \"USD\".")
@@ -258,7 +258,7 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 			rt.throw_js("RangeError", "Invalid currency code : " + rt.to_text(given), "Měna se píše třemi písmeny, třeba CZK.", "A currency has three letters, for example USD.")
 			return ""
 	var normal := [0, 3]
-	if style == "percent" or currency == "JPY":
+	if style == "percent" or (style == "currency" and currency == "JPY"):
 		normal = [0, 0]
 	elif style == "currency":
 		normal = [2, 2]

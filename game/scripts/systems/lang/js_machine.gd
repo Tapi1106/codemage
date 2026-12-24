@@ -336,9 +336,8 @@ func to_primitive(value: Variant, as_text := false, hint := "number") -> Variant
 		var made: Variant = call_function(own, value, ["string" if as_text else hint])
 		if not made is Object or _failed:
 			return made
-	else:
-		as_text = as_text or (value is V.JsDate and hint == "default")
-	for name in (["toString", "valueOf"] if as_text else ["valueOf", "toString"]):
+	as_text = as_text or (value is V.JsDate and hint == "default")
+	for name in ([] if own is V.JsFunction else ["toString", "valueOf"] if as_text else ["valueOf", "toString"]):
 		var function: Variant = get_member(value, name)
 		if _failed:
 			return null

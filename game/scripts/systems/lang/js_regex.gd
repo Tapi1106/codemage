@@ -54,6 +54,8 @@ static func problem(pattern: String, flags: String) -> Array:
 	for i in flags.length():
 		if not FLAGS.contains(flags[i]) or flags.find(flags[i]) != i:
 			return ["Invalid flags supplied to RegExp constructor '%s'" % flags, "přepínače %s neplatí" % flags, "the flags %s are not valid" % flags]
+	if flags.contains("d"):
+		return ["Invalid flags supplied to RegExp constructor '%s'" % flags, "přepínač d s pozicemi skupin tady neumím", "the flag d with group positions is not supported here"]
 	var reader := new()
 	reader._translate(pattern, flags)
 	if reader._error.is_empty() and not reader._engine(flags).regex(FAST, false).is_valid():
