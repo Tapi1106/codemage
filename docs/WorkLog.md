@@ -1,5 +1,13 @@
 # WorkLog
 
+## 2026-12-24 · Slabší notebooky, uložené hry, nové rozhraní a velikosti (D-263 až D-267)
+
+- Výkon (stolní PC, kvalita Výkon, 1366×768): snímek 2,9 až 3,4 → 1,0 až 1,2 ms, grafická karta 1,3 až 1,5 → 0,3 až 0,5 ms, 1700 až 1890 → 600 až 765 vykreslení. Při chůzi světem nejdelší snímek 54 → 20 ms, snímků nad 33 ms 59 → 0 z 15 791. **Na cílovém notebooku neměřeno.**
+- Síně soudu a Paměťové výhně: pojistka proti propadnutí vracela hráče na začátek oblasti, souboj se nedal dohrát. Opraveno (`GridWorld.hall`).
+- Uložené hry: `SaveBrowser` a `MenuPages`, libovolný počet pozic s obrázky, F5 a F9.
+- Rozhraní přepracovali pomocníci od obou firem po částech (deník a znalosti, postava a obchod, úkoly a rozhovory, HUD, nastavení), HUD a nastavení dokončil hlavní agent.
+- Velikosti: 14 monitorů od 960×600 po 5120×1440 a 3840×2160, na výšku i se zvětšením 150 %, česky i anglicky; všechna okna uvnitř obrazu, části HUDu se nepřekrývají v žádné velikosti 50 až 200 %. Okno hry se poprvé otevře na 3/4 obrazovky.
+
 ## 2026-12-24 · Veřejný repozitář a vydání v0.1.36-playtest
 
 - Repozitář je veřejný, vydání v0.1.36-playtest (D-255 až D-262) je na commitu aae14d5. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.

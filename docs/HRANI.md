@@ -72,7 +72,7 @@ Většina distribucí ho má v repozitáři. Do terminálu zadej příkaz pro sv
 | Arch, Manjaro, CachyOS, EndeavourOS | `sudo pacman -S gcc` |
 | openSUSE | `sudo zypper install gcc-c++` |
 
-Ověření: `g++ --version` musí ukázat verzi **10 nebo novější**. Hra kompilátor najde sama (umí i `clang++`); případně ho vybereš v **Nastavení → Kompilátor C++ → Hledat**. Na Linuxu hra navíc hlídá paměť sanitizerem (Kovárna Paměti, Mistrovské dílo) – s GCC z repozitáře to funguje bez dalšího nastavení.
+Ověření: `g++ --version` musí ukázat verzi **10 nebo novější**. Hra kompilátor najde sama (umí i `clang++`); případně ho vybereš v **Nastavení → Programování → Kompilátor C++ → Hledat**. Na Linuxu hra navíc hlídá paměť sanitizerem (Kovárna Paměti, Mistrovské dílo) – s GCC z repozitáře to funguje bez dalšího nastavení.
 
 ---
 
@@ -88,7 +88,7 @@ Hru spouštěj zástupcem, který vytvořil instalátor. Při každém startu se
 
 - **Hra se nespustí / černé okno (Windows):** aktualizuj ovladače grafiky; v rozbalené složce nesmí chybět `CodeMage.pck` ani `libcpplite…dll`.
 - **Instalátor hlásí „Kontrolní součet nesouhlasí“:** stažení se pokazilo – spusť ho znovu.
-- **Ve 2. dějství hra píše, že nenašla kompilátor:** nainstaluj ho podle návodu výše a v **Nastavení** klikni na **Hledat**. Na Windows po ruční instalaci restartuj hru.
+- **Ve 2. dějství hra píše, že nenašla kompilátor:** nainstaluj ho podle návodu výše a v **Nastavení → Programování** klikni na **Hledat**. Na Windows po ruční instalaci restartuj hru.
 - **Chyba nebo nápad:** napiš do [Issues](https://github.com/Tapi1106/codemage/issues) – pomůže, když přidáš systém, verzi hry a co jsi zrovna dělal.
 
 ## Kamera a kurzor
@@ -105,9 +105,9 @@ Notebook s grafikou v procesoru začne sám v kvalitě **Výkon**. Změníš ji 
 
 ## Velikost písma, oken a mapy
 
-Hra velikost rozhraní zvolí podle monitoru. V **Nastavení → Velikost** ji můžeš změnit a zvlášť upravit stav postavy, kouzla, mapu, úkol a zprávy. Tlačítko **Obnovit výchozí velikosti** vše vrátí.
+Hra velikost rozhraní zvolí podle monitoru. V **Nastavení → Velikost** ji můžeš změnit a zvlášť upravit stav postavy, kouzla, mapu, úkol a zprávy (50 až 200 %). Malý náhled vedle ukáže výsledek a hra napíše, když se zvolená velikost na obrazovku nevejde. Tlačítko **Obnovit výchozí velikosti** vše vrátí.
 
-Velikost kódu změníš přes **Nastavení → Velikost kódu v grimoáru**. V menším okně otevřeš nápovědu k funkcím tlačítkem **Herní API**.
+Velikost kódu, písmo a barvy změníš v **Nastavení → Čitelnost**. Na menší obrazovce dostane v grimoáru místo kód a nápovědu k funkcím otevřeš tlačítkem **Nápověda**.
 
 
 ## Uložené hry
