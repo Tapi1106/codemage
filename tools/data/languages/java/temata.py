@@ -12,7 +12,7 @@ def fill(lang):
 
     lesson(lang, "variables", 1, ("Proměnné a final", "Variables and final"),
         ("`int bedny = 5;` pojmenuje celé číslo. `final int` navíc zakáže pozdější přiřazení do proměnné.", "`int bedny = 5;` names an integer. `final int` also prevents a later assignment to the variable."),
-        ("`final` nemění hodnotu na text.", "`final` does not turn a value into text."),
+        ("`final` s hodnotou nic nedělá, jen zakazuje do proměnné přiřadit znovu.", "`final` leaves the value alone and only forbids assigning to the variable again."),
         """\
             final int kusy = {v};
             IO.println(kusy + 2);
@@ -29,7 +29,7 @@ def fill(lang):
         """\
             IO.println({v} / 2);
         """, 7, ["3","3.5","4"],
-        ("Vrať počet celých párů z n svící.", "Return the number of complete pairs from n candles."),
+        ("Z `n` svíček skládáš páry. Vrať, kolik celých párů vyjde.", "You are making pairs out of `n` candles. Return how many complete pairs you get."),
         """\
             return n / 2;
         """)
@@ -40,7 +40,7 @@ def fill(lang):
         """\
             IO.println({v} % 4);
         """, 10, ["2","4","2.5"],
-        ("Vrať počet destiček, které zbývají po jejich balení po pěti.", "Return the number of tiles left after packing them in groups of five."),
+        ("`n` destiček se balí po pěti. Vrať, kolik jich do žádného balíčku nevyjde.", "`n` tiles are packed in groups of five. Return how many do not make it into any pack."),
         """\
             return n % 5;
         """)
@@ -56,7 +56,7 @@ def fill(lang):
                 IO.println(1);
             }
         """, 6, ["9","1","6"],
-        ("Vrať hodnocení 8 od pěti kusů včetně, jinak 2.", "Return a score of 8 for at least five items, or 2 otherwise."),
+        ("Když je kusů `n` aspoň pět, vrať hodnocení 8, jinak 2.", "Return a score of 8 if there are at least five items `n`, otherwise 2."),
         """\
             if (n >= 5) {
                 return 8;
@@ -71,7 +71,7 @@ def fill(lang):
             int kusy = {v};
             IO.println(kusy != 0 && 12 / kusy >= 3);
         """, 0, ["false","true","ArithmeticException"],
-        ("Vrať 1, pokud je n kladné a 24 / n dosahuje 4. Jinak vrať 0.", "Return 1 if n is positive and 24 / n is at least 4. Otherwise return 0."),
+        ("Vrať 1, pokud je `n` kladné a zároveň `24 / n` je aspoň 4. Jinak vrať 0.", "Return 1 if n is positive and 24 / n is at least 4. Otherwise return 0."),
         """\
             return n > 0 && 24 / n >= 4 ? 1 : 0;
         """)
@@ -97,7 +97,7 @@ def fill(lang):
 
     lesson(lang, "java_while", 3, ("Smyčka podle stavu", "Loops driven by state"),
         ("`while` pracuje, dokud platí podmínka. Hodnota v podmínce se může měnit přímo v těle cyklu.", "`while` works while its condition holds. The value in the condition can change inside the loop body."),
-        ("Sleduj, jestli se cyklus přiblíží k nepravdivé podmínce.", "Check that each pass brings the loop closer to a false condition."),
+        ("Hlídej, aby se s každým průchodem blížil konec, tedy chvíle, kdy podmínka přestane platit.", "Check that each pass brings the loop closer to a false condition."),
         """\
             int zbyva = {v};
             int pocet = 0;
@@ -123,7 +123,7 @@ def fill(lang):
         """\
             IO.println(rozsah({v}, 2));
         """, 4, ["6","4","2"],
-        ("Přetížená `cena` umí sečíst dva poplatky. Vrať cenu n s dodatečným poplatkem 4.", "The overloaded `cena` method can add two charges. Return charge n with a fee of 4."),
+        ("Přetížená metoda `cena` umí k ceně přičíst poplatek. Vrať cenu `n` s poplatkem 4.", "The overloaded `cena` (price) method can add a fee to a price. Return price `n` with a fee of 4."),
         """\
             return cena(n, 4);
         """,
@@ -152,7 +152,7 @@ def fill(lang):
         """\
             IO.println(soucet({v}));
         """, 4, ["10","4","24"],
-        ("Vrať rekurzivně součet n sudých čísel 2, 4, …, 2n. Nula dává nulu.", "Recursively sum n even numbers 2, 4, …, 2n. Zero gives zero."),
+        ("Rekurzí sečti prvních `n` sudých čísel 2, 4 a tak dál až po `2 * n`. Pro nulu vrať nulu.", "Recursively sum n even numbers 2, 4, …, 2n. Zero gives zero."),
         """\
             if (n <= 0) {
                 return 0;
@@ -218,7 +218,7 @@ def fill(lang):
             String cislo = new String("A" + {v});
             IO.println(cislo.equals("A5"));
         """, 5, ["true","false","A5"],
-        ("Připoj n k `run` a vrať 1, pokud je výsledek obsahem shodný s `run6`. Jinak vrať 2.", "Append n to `run` and return 1 if the result has the same contents as `run6`. Otherwise return 2."),
+        ("Připoj číslo `n` za text `run`. Vrať 1, když má výsledek stejný obsah jako `run6`, jinak 2.", "Append n to `run` and return 1 if the result has the same contents as `run6`. Otherwise return 2."),
         """\
             String zapis = "run" + n;
             return zapis.equals("run6") ? 1 : 2;
@@ -298,7 +298,7 @@ def fill(lang):
                 IO.println(-1);
             }
         """, 0, ["-1","0","12"],
-        ("Vrať celočíselný podíl 20 a n. Při výjimce z dělení nulou vrať −1.", "Return the integer result of 20 divided by n. Return −1 if division by zero throws."),
+        ("Vrať celočíselný podíl 20 a `n`. Když dělení nulou vyhodí výjimku, vrať -1.", "Return the integer result of 20 divided by `n`. Return -1 if division by zero throws."),
         """\
             try {
                 return 20 / n;
@@ -315,7 +315,7 @@ def fill(lang):
             int cislo = Integer.parseInt(radek);
             IO.println(cislo + 2);
         """, 12, ["14","122","12"],
-        ("Přečti dvojici `cislo,4` z textu, kde `cislo` zastupuje n. Vrať součet obou čísel.", "Read `number,4` from a string, where `number` is n. Return the sum of both numbers."),
+        ("Slož text z čísla `n`, čárky a čísla 4, rozděl ho zase na dvě čísla a vrať jejich součet.", "Build a text from the number `n`, a comma and the number 4, split it back into two numbers and return their sum."),
         """\
             String radek = n + ",4";
             String[] casti = radek.split(",");
@@ -410,7 +410,7 @@ def fill(lang):
             int skutecne = {v} >= mez ? 1 : 0;
             IO.println(skutecne);
         """, 4, ["1","0","4"],
-        ("Vrať 1 od hodnoty 4 včetně a 2 pod ní. Zvlášť zkontroluj n = 3 a n = 4.", "Return 1 from 4 upwards and 2 below 4. Check n = 3 and n = 4 separately."),
+        ("Když je `n` aspoň 4, vrať 1, jinak 2. Vyzkoušej zvlášť n = 3 a n = 4.", "Return 1 from 4 upwards and 2 below 4. Check n = 3 and n = 4 separately."),
         """\
             return n >= 4 ? 1 : 2;
         """)
@@ -442,7 +442,7 @@ def fill(lang):
             var zasoby = List.of(new Prijem({v}), new Prijem(-1), new Prijem(5));
             IO.println(zasoby.stream().filter(p -> p.kusy() >= 0).mapToInt(p -> p.kusy()).sum());
         """, 6, ["11","10","6"],
-        ("Ze záznamů s počty n, −2 a 7 sečti jen kladné počty. Vrať výsledek.", "From records with counts n, −2 and 7, sum only positive counts. Return the total."),
+        ("Ze záznamů s počty `n`, -2 a 7 sečti jen kladné a vrať výsledek.", "From records with counts `n`, -2 and 7, add up only the positive ones and return the total."),
         """\
             var zasoby = List.of(new Prijem(n), new Prijem(-2), new Prijem(7));
             return zasoby.stream().filter(p -> p.kusy() > 0).mapToInt(p -> p.kusy()).sum();
