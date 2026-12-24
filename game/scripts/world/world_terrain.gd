@@ -77,6 +77,8 @@ static func load_data() -> bool:
 	_heights.resize(w * h)
 	for i in w * h:
 		_heights[i] = data.decode_s16(8 + i * 2) / 100.0
+	# Čte ji i stavba bloků ve vedlejším vlákně, proto se nesmí načítat až tam.
+	_forge_rows = FileAccess.get_file_as_string("res://data/maps/memory_forge.txt").replace("\r", "").split("\n")
 	return true
 
 
@@ -143,8 +145,6 @@ static func lava_at(x: int, z: int) -> bool:
 	z -= int(forge.origin[1])
 	if x < 0 or z < 0 or x >= int(forge.size[0]) or z >= int(forge.size[1]):
 		return false
-	if _forge_rows.is_empty():
-		_forge_rows = FileAccess.get_file_as_string("res://data/maps/memory_forge.txt").replace("\r", "").split("\n")
 	return z < _forge_rows.size() and x < _forge_rows[z].length() and _forge_rows[z][x] in ["~", "B"]
 
 

@@ -1636,7 +1636,7 @@ Měří `game/tools/perf_bench.gd`. Síně soubojů (soud, Paměťová výheň) 
 ## D-265 – Uložené hry jako v ostatních hrách
 
 - Pozic je libovolně mnoho, každá má obrázek z hry, místo, úroveň, odehraný čas, datum a volitelné jméno. Seznam se řadí od nejnovější a záložky oddělí vlastní uložení od automatických.
-- **Pokračovat** v hlavním menu načte nejnovější pozici. Rychlé uložení F5 a načtení F9 (klávesy jdou změnit) mají vlastní místo a F9 se neptá. Ovladač tyto dvě akce nemá, uloží přes pauzu.
+- **Pokračovat** v hlavním menu načte nejnovější pozici. Rychlé uložení F5 a načtení F9 (klávesy jdou změnit) mají vlastní místo a F9 se neptá. Na ovladači tyto dvě akce nejsou.
 - Automatické uložení zůstává jedno pro každý jazyk. Když by nová hra přepsala rozehranou, nebo je poslední uložení starší než 10 minut, dosavadní se odloží mezi tři zálohy. Přednostně ustoupí nejstarší záloha stejné hry.
 - Starší uložené hry se otevřou beze změny, jen jejich odehraný čas začíná na nule a obrázek přibude při příštím uložení.
 - Mazání a přepsání se ptá, přepsání jde vždy z tlačítka u vybrané pozice.

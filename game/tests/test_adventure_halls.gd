@@ -52,3 +52,16 @@ func test_forge_hall_keeps_the_player() -> void:
 	game.expedition._leave_forge(false)
 	await wait_physics_frames(20)
 	assert_lt(game.player.global_position.distance_to(from), 1.0)
+
+
+## Pojistka vrací hráče na začátek kraje. Když odešel daleko, jeho bloky už nestojí a propadával by se pořád dokola.
+func test_fall_returns_the_player_to_built_ground() -> void:
+	var game: Node = await _enter("city")
+	var start: Vector3 = game.world.player_start
+	game.terrain.set_process(false)      # okolí začátku se smí postavit jen při návratu
+	game.terrain.ensure_around(start + game.sector_origin + Vector3(400.0, 0.0, 0.0), 1)
+	assert_false(game.terrain.chunks.has(game.terrain.chunk_of(start + game.sector_origin)), "začátek kraje mezitím zmizel")
+	game.player.global_position = start + Vector3.DOWN * 20.0
+	await wait_physics_frames(60)
+	assert_almost_eq(game.player.global_position.y, start.y, 0.5, "stojí na zemi u začátku kraje")
+	assert_lt(game.player.global_position.distance_to(start), 3.0)

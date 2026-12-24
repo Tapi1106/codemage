@@ -173,6 +173,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if world != null and global_position.y < world.height_at(global_position.x, global_position.z) - 5.0:
 		global_position = world.player_start + Vector3.UP * 0.05
+		for terrain: WorldTerrain in get_tree().get_nodes_in_group("world_terrain"):
+			terrain.ensure_around(terrain.world_position(self), 1)      # ať nepropadne znovu nepostavenou zemí
 		velocity = Vector3.ZERO
 		_dash_left = 0.0
 		if camera:
