@@ -6,14 +6,14 @@ def fill(lang):
     lang.demo("r13_q01",
         "jeweler",
         ("Otisk matrice", "The die impression"),
-        ("Zlatník porovnává otisk a matrici. Sleduj kopírování hodnot: každý prvek přejde do nového pole, takže změna otisku nepřepíše předlohu.", "The jeweller compares a die and its impression. Watch the elements move into a separate array so a change to the impression leaves the die intact."),
+        ("Zlatník porovnává otisk a matrici. Sleduj kopírování hodnot: každý prvek se opíše do nového pole, takže změna otisku nepřepíše předlohu.", "The jeweller compares a die and its impression. Watch the elements being copied into a separate array, so a change to the impression leaves the die intact."),
         code("void main() {\n    int[] matrice = {6, 8};\n    int[] otisk = new int[matrice.length];\n    for (int i = 0; i < matrice.length; i++) {\n        otisk[i] = matrice[i];\n    }\n    otisk[0] = 9;\n    IO.println(matrice[0]);\n}"))
 
     method(lang, "fix",
         "r13_q02",
         "assayer",
         ("Zapečetěný vzorek", "The sealed sample"),
-        ("Prubíř převzal neprázdné pole zkoušek. Chce uložit snímek, přepsat první údaj v původním poli na novou hodnotu a vrátit první údaj snímku. Oprav sdílený odkaz.", "The assayer receives a nonempty array of readings. Save a snapshot, put the new value into the first position of the original and return the first reading from the snapshot. Fix the shared reference."),
+        ("Prubíř má neprázdné pole naměřených hodnot. Než první z nich přepíše na novou hodnotu `oprava`, chce si udělat snímek původních údajů a z něj pak vrátit ten první. Teď ale vrací už tu novou. Najdi proč a oprav to.", "The assayer has a nonempty array of readings. Before overwriting the first one with the new value `oprava`, he wants a snapshot of the original readings and to return the first value from it. Right now it returns the new value instead. Find out why and fix it."),
         "vzorek",
         "int vzorek(int[] hodnoty, int oprava) {\n    int[] snimek = hodnoty;\n    hodnoty[0] = oprava;\n    return snimek[0];\n}",
         "int vzorek(int[] hodnoty, int oprava) {\n    int[] snimek = new int[hodnoty.length];\n    for (int j = 0; j < hodnoty.length; j++) {\n        snimek[j] = hodnoty[j];\n    }\n    hodnoty[0] = oprava;\n    return snimek[0];\n}",
@@ -24,7 +24,7 @@ def fill(lang):
         "r13_q03",
         "melter",
         ("Tři přísady", "Three ingredients"),
-        ("Tavič už má pevnou dvojici přísad. Rozšiř recept o třetí přísadu a vrať počet jedinečných kódů. Kódy jsou celá čísla a můžou se opakovat.", "The smelter has a fixed pair of ingredients. Extend the recipe with the third ingredient and return the number of distinct codes. Codes are integers and can repeat."),
+        ("Tavič už má pevnou dvojici přísad. Rozšiř recept o třetí přísadu a vrať, kolik různých kódů v receptu je. Kódy jsou celá čísla a můžou se opakovat.", "The smelter has a fixed pair of ingredients. Extend the recipe with the third ingredient and return how many different codes the recipe has. Codes are integers and can repeat."),
         "prisady",
         "int prisady(int prvni, int druha, int treti) {\n    List<Integer> recept = List.of(prvni, druha);\n    Set<Integer> ruzne = new HashSet<>();\n    for (int kod : recept) {\n        ruzne.add(kod);\n    }\n    return ruzne.size();\n}",
         "int prisady(int prvni, int druha, int treti) {\n    List<Integer> recept = List.of(prvni, druha, treti);\n    Set<Integer> ruzne = new HashSet<>();\n    for (int kod : recept) {\n        ruzne.add(kod);\n    }\n    return ruzne.size();\n}",
@@ -35,7 +35,7 @@ def fill(lang):
         "r13_q04",
         "memsmith",
         ("Nová cedulka k odlitku", "A fresh label for the cast"),
-        ("V evidenci má odlitek číslo a hmotnost. Vytvoř `Odlitek` z nezáporných vstupů. Pak vytvoř opravený záznam s vyšší hmotností o 4 g a stejným číslem. Vrať text `cislo:puvodni:nova`. Hmotnost nula značí nedokončený kus.", "The register tracks the number and weight of each cast. Create an `Odlitek` from the non-negative inputs. Create a corrected record with 4 g more and the same number. Return `number:old:new`. A weight of zero marks an unfinished cast."),
+        ("V evidenci má odlitek číslo a hmotnost. Vytvoř z nezáporných vstupů záznam `Odlitek`. Váha ale ukazovala o 4 g méně, proto pak vytvoř opravený záznam se stejným číslem a hmotností o 4 g vyšší. Vrať text `cislo:puvodni:nova`. Hmotnost nula značí nedokončený kus.", "The register tracks the number and weight of each cast. Create an `Odlitek` from the non-negative inputs. The scales read 4 g too light, so then create a corrected record with the same number and 4 g more. Return `number:old:new`. A weight of zero marks an unfinished cast."),
         "cedulka",
         "String cedulka(int cislo, int gramy) {\n    return \"\";\n}\n\nrecord Odlitek(int cislo, int gramy) {}",
         "String cedulka(int cislo, int gramy) {\n    Odlitek stary = new Odlitek(cislo, gramy);\n    Odlitek novy = new Odlitek(stary.cislo(), stary.gramy() + 4);\n    return novy.cislo() + \":\" + stary.gramy() + \":\" + novy.gramy();\n}\n\nrecord Odlitek(int cislo, int gramy) {}",
@@ -46,7 +46,7 @@ def fill(lang):
         "r13_q05",
         "jeweler",
         ("Kopie řady oček", "A copy of the eyelet row"),
-        ("Zlatník očísloval očka nové spony. Vrať samostatné pole se stejnými hodnotami, jen vybrané očko (platný index) posuň o 1. Vstup ponech beze změny. I s jedním očkem musí vzniknout samostatný návrh.", "The jeweller numbered the eyelets of a new clasp. Return a separate array with the same values but increase the chosen eyelet (a valid index) by 1. Leave the input unchanged. Even a single eyelet needs a separate design."),
+        ("Zlatník očísloval očka nové spony. Vrať samostatné pole se stejnými hodnotami, jen hodnotu na daném platném indexu zvětši o 1. Vstup ponech beze změny. I s jedním očkem musí vzniknout samostatný návrh.", "The jeweller numbered the eyelets of a new clasp. Return a separate array with the same values but increase the chosen eyelet (a valid index) by 1. Leave the input unchanged. Even a single eyelet needs a separate design."),
         "spona",
         "int[] spona(int[] ocka, int index) {\n    return new int[0];\n}",
         "int[] spona(int[] ocka, int index) {\n    int[] navrh = new int[ocka.length];\n    for (int j = 0; j < ocka.length; j++) {\n        navrh[j] = ocka[j];\n    }\n    navrh[index]++;\n    return navrh;\n}",
@@ -72,7 +72,7 @@ def fill(lang):
         [[[[2, 4]], [1, 4]], [[[0]], [-1]], [[[3, 1, 7]], [2, 1, 7]]])
 
     field(lang, 13,
-        ("Vrať počet všech tří položek neměnného seznamu včetně opakování.", "Return the number of entries in the immutable list, including repeats."),
+        ("Vlož všechna tři čísla do neměnného seznamu a vrať jeho délku. Opakované hodnoty se počítají zvlášť.", "Put all three numbers into an immutable list and return its size. Repeated values count separately."),
         "int delka(int a, int b, int c)",
         "return List.of(a, b).size();",
         "return List.of(a, b, c).size();",
@@ -86,14 +86,14 @@ def fill(lang):
         [[[2, 7, 9, 1], 7], [[5, 4, 3, 2], 3], [[0, 4, 9, 0], 0]])
 
     field(lang, 13,
-        ("Vrať kopii řetězců se stejnou délkou a pořadím.", "Return a copy of the strings with the same length and order."),
+        ("Vrať samostatnou kopii pole textů se stejnými položkami ve stejném pořadí.", "Return a separate copy of the string array with the same items in the same order."),
         "String[] seznam(String[] text)",
         "return new String[0];",
         "String[] kopie = new String[text.length]; for (int i = 0; i < text.length; i++) kopie[i] = text[i]; return kopie;",
         [[[["b", "a"]], ["b", "a"]], [[["x"]], ["x"]], [[[]], []]])
 
     field(lang, 13,
-        ("Vrať původní hodnotu i po změně prvního čísla v kopii.", "Return the original value after the first number is changed in a copy."),
+        ("Do kopie se zapisuje nové číslo, ale předloha se změnit nesmí. Vrať hodnotu, která v ní zůstala.", "A new number is written into the copy, but the original must not change. Return the value left in the original."),
         "int zachovej(int puvodni, int nove)",
         "int[] vzor = {puvodni}; int[] kopie = vzor; kopie[0] = nove; return vzor[0];",
         "int[] vzor = {puvodni}; int[] kopie = {vzor[0]}; kopie[0] = nove; return vzor[0];",
