@@ -265,3 +265,15 @@ Console.WriteLine(xs.Select(x=>12/x).First());
 	assert_false(r.compile("var a=new List<int>(); a.Push(1);").ok)
 	assert_false(r.compile("Array.Sort(2);").ok)
 
+
+
+func test_reference_programs() -> void:
+	var examples = JSON.parse_string(FileAccess.get_file_as_string("res://tests/lang/csharp/probe.json"))
+	for example in examples:
+		var r := Runtime.new()
+		var result := r.compile(example.code)
+		assert_true(result.ok,example.name + str(result.diagnostics))
+		if result.ok:
+			var run := r.run("main",[],{"max_steps":20000})
+			assert_true(run.ok,example.name + str(run.errors))
+			assert_eq(run.output,example.output,example.name)
