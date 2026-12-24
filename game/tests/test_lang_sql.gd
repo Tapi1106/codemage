@@ -224,6 +224,18 @@ func test_deep_and_huge_code() -> void:
 	assert_true(Runtime.new().compile("").ok)
 
 
+## Dlouhá kaskáda a řetěz triggerů nesmí přetéct zásobník GDScriptu.
+func test_deep_cascade_and_triggers() -> void:
+	var tree := "CREATE TABLE t (id INTEGER PRIMARY KEY, up INTEGER REFERENCES t (id) ON DELETE CASCADE);"
+	tree += "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < %d) INSERT INTO t SELECT x, nullif(x - 1, 0) FROM n; DELETE FROM t WHERE id = 1; SELECT count(*) FROM t;"
+	assert_eq(_compiled(tree % 200).run("query", [], {"tables": {}, "max_steps": 20000}).value, [[0]])
+	assert_false(_compiled(tree % 400).run("query", [], {"tables": {}, "max_steps": 20000}).ok)
+	var chain := "CREATE TABLE t0 (x);"
+	for i in range(1, 101):
+		chain += "CREATE TABLE t%d (x); CREATE TRIGGER g%d AFTER INSERT ON t%d BEGIN INSERT INTO t%d SELECT NEW.x + 1; END;" % [i, i, i - 1, i]
+	assert_eq(_rows(chain + "INSERT INTO t0 VALUES (1); SELECT x FROM t100;"), [[101]])
+
+
 func test_statement_count() -> void:
 	assert_eq(Runtime.new().compile("SELECT 1; -- nic\n;; SELECT 2;").statements, 2)
 	assert_eq(Runtime.new().compile("CREATE TRIGGER t AFTER INSERT ON a BEGIN DELETE FROM b; SELECT 1; END;").statements, 3)

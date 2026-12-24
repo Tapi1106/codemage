@@ -11,6 +11,7 @@ const Database = preload("res://scripts/systems/lang/sql_database.gd")
 const Binder = preload("res://scripts/systems/lang/sql_binder.gd")
 
 enum { FITS, SKIP }
+const FRESH_STACK := 16            ## po kolika vnořených triggerech a kaskádách je potřeba nový zásobník GDScriptu
 
 
 ## Připravené podmínky CHECK a výchozí hodnoty tabulky.
@@ -364,23 +365,35 @@ func _follow(table: Table, old: Array, fresh: Array) -> void:
 			return
 		var outer := _policy
 		_policy = "ABORT"
-		for row: Array in _children(link, old):
-			if rt._failed or not rt.tick():
-				break
-			if action == "CASCADE" and fresh.is_empty():
-				delete_row(link.child, row.back())
-				continue
-			var changed: Array = (link.child.rows.get(row.back(), row) as Array).duplicate()
-			for i in link.columns.size():
-				var at: int = link.columns[i]
-				if action == "CASCADE":
-					changed[at] = fresh[link.parent_columns[i]]
-				else:
-					changed[at] = default_of(guard_of(link.child), at) if action == "SET DEFAULT" else null
-			if link.child.rows.has(row.back()):
-				change_row(link.child, row.back(), changed, link.columns, "")
+		_nested(_follow_link.bind(link, action, old, fresh))
 		_policy = outer
 		rt.leave_function()
+
+
+func _follow_link(link: Link, action: String, old: Array, fresh: Array) -> void:
+	for row: Array in _children(link, old):
+		if rt._failed or not rt.tick():
+			break
+		if action == "CASCADE" and fresh.is_empty():
+			delete_row(link.child, row.back())
+			continue
+		var changed: Array = (link.child.rows.get(row.back(), row) as Array).duplicate()
+		for i in link.columns.size():
+			var at: int = link.columns[i]
+			if action == "CASCADE":
+				changed[at] = fresh[link.parent_columns[i]]
+			else:
+				changed[at] = default_of(guard_of(link.child), at) if action == "SET DEFAULT" else null
+		if link.child.rows.has(row.back()):
+			change_row(link.child, row.back(), changed, link.columns, "")
+
+
+## Změny, které vyvolala jiná změna.
+func _nested(work: Callable) -> void:
+	if rt._stack.size() % FRESH_STACK == 0:
+		Runtime.on_fresh_stack(work)
+	else:
+		work.call()
 
 
 ## Na konci příkazu musí všechny změněné odkazy mířit na existující řádek.
@@ -447,16 +460,7 @@ func _run_trigger(trigger: Dictionary, table: Table, rows: Array) -> bool:
 	if not rt.enter_function("trigger " + trigger.name):
 		return false
 	_active.append(trigger.key)
-	for i in plan.steps.size():
-		_place = trigger.body[i]
-		rt.trace_statement(_place.line)
-		if not rt.tick():
-			break
-		var serial := db.run.begin()
-		_run_step(plan.steps[i])
-		db.run.serial = serial
-		if rt._failed:
-			break
+	_nested(_run_body.bind(trigger, plan))
 	_active.pop_back()
 	rt.leave_function()
 	if rt._failed:
@@ -467,6 +471,19 @@ func _run_trigger(trigger: Dictionary, table: Table, rows: Array) -> bool:
 	_place = outer
 	rt._line = outer.get("line", rt._line)
 	return true
+
+
+func _run_body(trigger: Dictionary, plan: Dictionary) -> void:
+	for i in plan.steps.size():
+		_place = trigger.body[i]
+		rt.trace_statement(_place.line)
+		if not rt.tick():
+			return
+		var serial := db.run.begin()
+		_run_step(plan.steps[i])
+		db.run.serial = serial
+		if rt._failed:
+			return
 
 
 func _trigger_plan(trigger: Dictionary, table: Table) -> Dictionary:
