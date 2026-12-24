@@ -68,8 +68,8 @@ def fill(c):
             ("Mé leštidlo zůstalo u rybářky u brodu a bez něj jsem jen obyčejný muž v plechu. Dones jí tuhle minci a ona ti ho vydá. Nikomu neříkej, k čemu je.",
              "My polish was left with the fishwife at the ford and without it I am just an ordinary man in tin. Give her this coin and she will hand it over. Do not tell anyone what it is for."),
             to=person("Rybářka Brona", "Fishwife Bronwen", "npc_baker"), prompt=("Předat minci", "Give the coin"),
-            found=("Brona: Leštidlo pro Blýskavého? Tady. A vyřiď mu, že mi dluží za minulé a že prý prodává zápasy. Ne on. Ten s tou úsměvavou tváří.",
-                   "Bronwen: Polish for Sir Gleam? Here. And tell him he owes me for last time, and that someone is selling bouts. Not him. The one with the smiling face.")),
+            found=("Brona: Leštidlo pro Blýskavého? Tady. A vyřiď mu, že mi dluží za minulé. A ať se má na pozoru, chodí tu takový s úsměvavou tváří a prodává zápasy.",
+                   "Bronwen: Polish for Sir Gleam? Here. And tell him he owes me for last time. He should watch out too, a man with a smiling face is going round selling bouts.")),
     ])
 
     c.chain(2, person("Stopařka Jolana", "Jolana the Tracker", "npc_guard"),

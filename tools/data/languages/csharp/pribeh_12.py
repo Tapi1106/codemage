@@ -14,8 +14,8 @@ def fill(c):
 
     c.chain(12, KORDULA, ("Paragraf čtyřicet: co není spočítáno, neexistuje. To platí i o meči.", "Paragraph forty: what has not been counted does not exist. That goes for swords too."), [
         gather(("Záměny na policích", "Swaps on the Shelves"),
-            ("Pod štítkem meč leží kopí, pod štítkem kopí pohrabáč. Obejdi regály a zapiš mi, co jsi kde našel. Paragraf čtyřicet, písemně.",
-             "Under the label sword lies a lance, under lance a poker. Walk the shelves and note down what you find where. Paragraph forty, in writing."),
+            ("Pod štítkem meč leží kopí, pod štítkem kopí pohrabáč. Obejdi regály a zapiš mi, co kde doopravdy leží. Paragraf čtyřicet, písemně.",
+             "Under the label sword lies a lance, under lance a poker. Walk the shelves and note down what really lies where. Paragraph forty, in writing."),
             ("Pět záměn a vždycky stejná ruka. Kdo vyměňoval štítky, psal rovně, ale se stejným chybným y.",
              "Five swaps and always the same hand. Whoever switched the labels wrote neatly, but with the same odd misshapen y."),
             object="crate", prompt=("Zkontrolovat bednu", "Check the crate"), notes=[

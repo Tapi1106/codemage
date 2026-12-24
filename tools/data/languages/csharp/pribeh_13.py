@@ -14,7 +14,7 @@ def fill(c):
 
     c.chain(13, SILVIE, ("Poznám meč podle zvuku a lháře podle toho, jak se dívá stranou.", "I can tell a sword by its sound and a liar by the way they look sideways."), [
         cache(("Formy v tajné skříni", "The Moulds in the Secret Box"),
-            ("Ve skříni za výhní leží dvě formy na stejný meč, jedna lepší a jedna horší. Stráží ji golem a zámek chce, abys ukázal, že úprava kopie nezmění originál. Otevři.",
+            ("Ve skříni za výhní leží dvě formy na stejný meč, jedna lepší a jedna horší. Stráží ji golem a zámek chce důkaz, že úprava kopie nezmění originál. Otevři.",
              "In a box behind the forge lie two moulds for one sword, one good and one poor. A golem guards it and the lock wants proof that changing the copy leaves the original alone. Open it."),
             ("Dvě formy. Jedna má prasklinu přesně tam, kde se meč láme. To není chyba kovářská, to je objednávka.",
              "Two moulds. One is cracked just where a sword would break. That is no smith's mistake, that is an order."),
@@ -108,7 +108,7 @@ record Kov(int Vaha);
             ("Kůže je celá. Dmychám a zpívám, tentokrát s koncem.", "The leather is whole. I pump and sing, and this time the song ends."),
             enemy="goblin", guards=3, goal=("Skříňka s kůží", "The leather box")),
         scout(("Stopa masti", "A Trace of Liniment"),
-            ("Ráno smrdí celá kovárna koňskou mastí a na lavičce je kulatý důlek. Silvie tvrdí, že tu nebyla. Jdi se podívat sám, já mlčím.",
+            ("Ráno smrdí celá kovárna koňskou mastí a na lavičce je kulatý důlek. Silvie tvrdí, že tu nebyla. Podívej se na vlastní oči, já mlčím.",
              "The whole forge reeks of horse liniment this morning and there is a round dent in the bench. Sylvie says she was not here. Look for yourself, I say nothing."),
             ("Takže tu byla a ptala se, jestli umím kovat i pro zápasníka, který nechce být poznán. Říkal jsem ti to tajně, neznáš mě.",
              "So she was here, asking if I can forge for a fighter who does not wish to be known. I told you in secret, you do not know me."),

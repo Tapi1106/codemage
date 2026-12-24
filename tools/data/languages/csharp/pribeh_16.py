@@ -41,7 +41,7 @@ def fill(c):
                 """),
                 tests=[show([12], "mistr"), show([7], "dobrý"), hide([10], "mistr"), hide([4], "učeň")])),
         defend(("Poslední společný trénink", "The Last Training Together"),
-            ("Teď, když to víš, budeme cvičit spolu a já na tebe pošlu všechno, co mám. Kdo přijde, ať přijde. Vydrž a přemýšlej, kterou ranou bys mě porazil.",
+            ("Teď, když to víš, budeme cvičit spolu a já na tebe pošlu všechno, co mám. Kdo přijde, ať přijde. Vydrž a přemýšlej, kterou ranou mě dostaneš.",
              "Now that you know, we train together and I send at you everything I have. Whoever comes, let them come. Hold out and think which blow would beat me."),
             ("Tak takhle. Ve finále nebudu couvat a ty taky ne. A jestli mě porazíš, nebudu si ani vymýšlet slunce v očích.",
              "So that is how. In the final I will not give ground and neither will you. And if you beat me, I will not even invent sun in my eyes."),

@@ -19,10 +19,10 @@ def fill(c):
 
     c.chain(8, SILVIE, ("Ta věž má pět set schodů a já s holí. Nahoru jdu jen jednou a pomalu.", "This tower has five hundred steps and I have a stick. I climb it once, slowly."), [
         cache(("Pořadí soupeřů", "The Order of Opponents"),
-            ("Losování do posledního kola leží v truhle pod schody a golemí stráž ji nechce pustit. Zámek chce nejlepší skóre z řady, abys viděl, proti komu se jde. Otevři ji.",
-             "The draw for the last round lies in a chest under the stairs and a golem guard will not give it up. The lock wants the best score in a row, so you see whom you face. Open it."),
-            ("Soupeř: maskovaný zápasník Nikdo. To jméno se mi nelíbí. A nejvíc se mi nelíbí, že ho píšou rukou, která se mi třese.",
-             "Your opponent: the masked fighter Nobody. I do not care for that name. Least of all that it is written in a hand that shakes like mine."),
+            ("Losování do posledního kola leží v truhle pod schody a golemí stráž ji nechce pustit. Zámek chce nejlepší skóre z řady a pak se dozvíme, proti komu se jde. Otevři ji.",
+             "The draw for the last round lies in a chest under the stairs and a golem guard will not give it up. The lock wants the best score in a row, and then we learn whom you face. Open it."),
+            ("Soupeř: maskovaný zápasník Nikdo. To jméno se mi nelíbí. A nejvíc se mi nelíbí, že ho někdo napsal roztřesenou rukou. Jako tou mojí.",
+             "Your opponent: the masked fighter Nobody. I do not care for that name. Least of all that somebody wrote it in a shaky hand. Like mine."),
             enemy="golem", guards=1, found=("V truhle je los se jménem Nikdo a k němu žlutý lístek s prohrou tvého jména.", "The chest holds the draw with the name Nobody and a yellow slip betting on your loss."),
             goal=("Truhla s losy", "The draw chest"), own=task(("Vrať nejvyšší skóre v řadě, pro prázdnou řadu nulu.", "Return the highest score in the row, zero for an empty row."),
                 entry="Nejlepsi",

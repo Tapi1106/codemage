@@ -85,16 +85,16 @@ Console.WriteLine($"{seznam.Count} {stity.Length}");
     ])
 
     c.chain(5, person("Prodejkyně bylin Viktorie", "Victoria the Herb Seller", "npc_merchant"),
-        ("Bylinky voním do kapes, ať vím, co kde mám.", "I perfume my pockets with herbs so I know what is where."), [
+        ("Do každé kapsy dávám jinou bylinku, ať po čichu vím, co kde mám.", "I keep a different herb in each pocket so I can tell by smell what is where."), [
         gather(("Rozbité helmy", "Broken Helmets"),
-            ("Po bažině plavou helmy s dírami, a když do nich prší, vyrůstají v nich leknín. Posbírej je dřív, než si z nich žáby udělají domy.",
+            ("Po bažině plavou helmy s dírami, a když do nich prší, vyrůstají v nich lekníny. Posbírej je dřív, než si z nich žáby udělají domy.",
              "Helmets with holes are floating about the swamp and water lilies grow in them when it rains. Collect them before the frogs move in."),
             ("Čtyři helmy a žádná nedrží. Tenhle důkaz si nechám do soudu, bude-li nějaký.", "Four helmets and none hold water. I shall keep this evidence for court, if there is one."),
             object="barrel", prompt=("Vylovit helmu", "Fish out the helmet"), count=4, goal=("Plovoucí helmy", "Floating helmets")),
         defend(("Zbrojnice na chůdách", "The Stilted Armoury"),
             ("Zbrojnici na chůdách napadají hmyzí roje, a když ji prokoušou, spadne do bahna i s poslední výzbrojí. Ubraň ji do soumraku.",
              "Insect swarms attack the armoury on stilts, and if they chew through it, it falls into the mud with the last of the gear. Hold it until dusk."),
-            ("Stojí! I když jeden chůdák se trochu naklonil. Říkáme mu teď Šikmá zbrojnice a prodáváme vstupenky.",
+            ("Stojí! I když jedna chůda se trochu nahnula. Říkáme mu teď Šikmá zbrojnice a prodáváme vstupenky.",
              "Still standing! Though one stilt leans a bit. We call it the Leaning Armoury now and sell tickets."),
             object="mooring_post", prompt=("Strhnout sítě a bránit zbrojnici", "Pull the nets down and defend"), waves=[("bug", 4), ("slime", 3)],
             goal=("Zbrojnice na chůdách", "The stilted armoury")),
