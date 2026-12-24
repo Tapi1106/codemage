@@ -469,34 +469,28 @@ func test_main_menu_hides_saves_under_saved_games_button() -> void:
 	await wait_process_frames(1)
 	assert_false(menu.saves_panel.visible)
 	for l in menu.find_children("*", "Label", true, false):
-		assert_false(l.is_visible_in_tree() and l.text.begins_with("Uloženo"), "stav pozic není v hlavním sloupci")
+		assert_false(l.is_visible_in_tree() and l.text.begins_with("dnes "), "uložení nejsou v hlavním sloupci")
 	menu.saves_button.pressed.emit()
 	assert_true(menu.saves_panel.visible)
 	assert_true(menu.saves_button.button_pressed)
-	for slot in [0, 1, 2, 3]:
-		var row: Control = menu.saves_panel.get_node("Slot%d" % slot)
-		var info := GameState.save_slot_info(slot)
-		var date: Label = row.find_child("Date", true, false)
-		assert_eq(date.text, str(info.date))
-		assert_eq(row.find_child("Load", true, false).disabled, not info.exists or info.damaged)
+	assert_eq(menu.saves_browser._list.get_child_count(), GameState.saves().size())
 	menu.saves_button.pressed.emit()
 	assert_false(menu.saves_panel.visible)
 
 
 func test_saved_games_can_rename_and_confirm_deletion() -> void:
-	var slot := 2
+	var slot := 902
 	var path := GameState.save_path(slot)
-	var existed := GameState.has_save(slot)
-	var backup := FileAccess.get_file_as_bytes(path) if existed else PackedByteArray()
 	assert_true(GameState.save_game(slot, "Před bojem"))
 	var before: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var original_modified := FileAccess.get_modified_time(path)
 	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
 	add_child_autofree(menu)
 	menu.toggle_saves()
-	var card: Control = menu.saves_panel.get_node("Slot2")
-	card.find_child("Rename", true, false).pressed.emit()
-	var rename: ConfirmationDialog = menu.get_node("RenameSaveDialog")
+	var browser: SaveBrowser = menu.saves_browser
+	browser.select(slot)
+	browser.find_child("Rename", true, false).pressed.emit()
+	var rename: ConfirmationDialog = browser.get_node("RenameSaveDialog")
 	var field: LineEdit = rename.get_node("SaveName")
 	assert_eq(field.text, "Před bojem")
 	field.text = "Po boji"
@@ -507,23 +501,16 @@ func test_saved_games_can_rename_and_confirm_deletion() -> void:
 	before.save_name = "Po boji"
 	assert_eq(after, before)
 	assert_eq(GameState.save_slot_info(slot).modified, original_modified)
-	card = menu.saves_panel.get_node("Slot2")
-	card.find_child("Delete", true, false).pressed.emit()
-	var deletion: ConfirmationDialog = menu.get_node("DeleteSaveDialog")
+	browser.find_child("Delete", true, false).pressed.emit()
+	var deletion: ConfirmationDialog = browser.get_node("DeleteSaveDialog")
 	assert_string_contains(deletion.dialog_text, "Po boji")
 	deletion.get_cancel_button().pressed.emit()
 	await wait_process_frames(1)
 	assert_true(GameState.has_save(slot))
-	card.find_child("Delete", true, false).pressed.emit()
-	deletion = menu.get_node("DeleteSaveDialog")
-	deletion.get_ok_button().pressed.emit()
+	browser.find_child("Delete", true, false).pressed.emit()
+	browser.get_node("DeleteSaveDialog").get_ok_button().pressed.emit()
 	assert_false(GameState.has_save(slot))
-	assert_true(menu.saves_panel.get_node("Slot2").find_child("Load", true, false).disabled)
-	await wait_process_frames(2)
-	if existed:
-		var file := FileAccess.open(path, FileAccess.WRITE)
-		file.store_buffer(backup)
-		file.close()
+	assert_null(browser.find_child("Save%d" % slot, true, false))
 
 
 func test_save_file_info_reads_date_time_region_and_level() -> void:
@@ -542,36 +529,37 @@ func test_save_file_info_reads_date_time_region_and_level() -> void:
 
 
 func test_named_save_is_optional_and_visible_in_both_menus() -> void:
-	var path := GameState.save_path(3)
-	var existed := FileAccess.file_exists(path)
-	var backup := FileAccess.get_file_as_bytes(path) if existed else PackedByteArray()
 	var pause := PauseMenu.new()
 	add_child_autofree(pause)
 	pause.open()
-	pause._slots[3].save_button.pressed.emit()
-	var field: LineEdit = pause._slots[3].field
+	var browser: SaveBrowser = pause.saves_browser
+	var slot := GameState.next_slot()
+	browser.open_new_save()
+	var field: LineEdit = browser._name_field
 	field.text = "  Před Strážcem  "
 	field.text_submitted.emit(field.text)
-	assert_eq(GameState.save_slot_info(3).save_name, "Před Strážcem")
-	assert_string_contains(pause._slots[3].heading.text, "Před Strážcem")
+	assert_eq(GameState.save_slot_info(slot).save_name, "Před Strážcem")
+	var title: Label = browser.find_child("Save%d" % slot, true, false).find_child("Title", true, false)
+	assert_eq(title.text, "Před Strážcem")
 	var main := preload("res://scenes/main/main_menu.tscn").instantiate()
 	add_child_autofree(main)
 	main.toggle_saves()
-	var card: Control = main.saves_panel.get_node("Slot3")
-	assert_string_contains(card.get_child(0).get_child(0).get_child(0).text, "Před Strážcem")
-	pause._begin_save_name(3)
-	assert_eq(field.text, "Před Strážcem")
+	assert_not_null(main.saves_browser.find_child("Save%d" % slot, true, false))
+	browser.open_new_save()
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	pause._input(escape)
+	assert_true(pause.visible, "Escape nejdřív zavře zadávání názvu")
+	assert_false(browser._editor.visible)
+	browser.open_new_save()
 	field.text = "  "
 	field.text_submitted.emit(field.text)
-	assert_eq(GameState.save_slot_info(3).save_name, "")
-	assert_eq(pause._slots[3].heading.text, "Slot 3 · C++")
+	assert_eq(GameState.save_slot_info(slot + 1).save_name, "")
 	pause.close()
-	if existed:
-		var file := FileAccess.open(path, FileAccess.WRITE)
-		file.store_buffer(backup)
-		file.close()
-	else:
-		DirAccess.remove_absolute(path)
+	GameState.delete_save(slot)
+	GameState.delete_save(slot + 1)
+
 
 func test_python_quest_draft_survives_escape_and_reopening() -> void:
 	GameState.new_game("python")

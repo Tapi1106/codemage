@@ -24,6 +24,8 @@ const LABELS := {
 	"knowledge": ["Strom Znalostí", "Knowledge tree"],
 	"skills": ["Strom dovedností", "Skill tree"],
 	"toggle_map": ["Mapa", "Map"],
+	"quick_save": ["Rychlé uložení", "Quick save"],
+	"quick_load": ["Rychlé načtení", "Quick load"],
 }
 
 var _buttons: Dictionary = {}

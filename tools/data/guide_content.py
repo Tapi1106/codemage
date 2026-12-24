@@ -258,8 +258,8 @@ WORLD = ("Svět a průzkum", "World and exploration", [
      "Když padneš, hra ukáže poslední události boje, abys viděl, co tě zabilo. Pak se vrátíš na začátek oblasti. Nic neztratíš a hra tě po návratu automaticky uloží.",
      "When you fall the game shows the last combat events so you see what killed you. You then return to the start of the area. You lose nothing and the game autosaves on arrival."),
     ("Ukládání", "Saving",
-     "V pauze máš 3 ruční sloty a automatické uložení. Hra ukládá sama při přechodu do jiné oblasti, při nasazení výbavy a po dobrovolných objevech. Sloty ukazují datum a čas uložení. Načíst jde kterýkoli slot z pauzy i z hlavního menu.",
-     "The pause menu has 3 manual slots and an autosave. The game saves on its own when you change area, equip gear and after optional discoveries. Slots show the save date and time. Load any slot from the pause or main menu."),
+     "V pauze zvol Uložit / načíst hru. Ručních uložení můžeš mít kolik chceš: + Nové uložení, pojmenuj ho a potvrď Enterem. F5 rychle uloží, F9 rychlé uložení načte. Hra ukládá i sama při přechodu do jiné oblasti, při nasazení výbavy a po dobrovolných objevech; tři starší automatická uložení si nechává stranou. Seznam ukazuje náhled, region, úroveň, čas uložení a odehraný čas. Enter nebo dvojklik načte, Delete smaže. Pokračovat v hlavním menu otevře nejnovější uložení.",
+     "In the pause menu choose Save / load game. Keep as many manual saves as you like: + New save, name it and press Enter. F5 quick saves, F9 loads the quick save. The game also saves on its own when you change area, equip gear and after optional discoveries, and keeps three older autosaves aside. The list shows a preview, region, level, save time and play time. Enter or double click loads, Delete removes. Continue in the main menu opens the newest save."),
 ])
 
 ADVANCED = ("Pokročilé a 2. dějství", "Advanced and Act 2", [
