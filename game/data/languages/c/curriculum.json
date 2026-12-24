@@ -1,0 +1,104 @@
+{
+ "lessons": {},
+ "aliases": {
+  "expressions": "variables",
+  "vector": "arrays",
+  "game_vs_cpp": "variables",
+  "hacking": "conditions",
+  "nested_loops": "loops",
+  "logic": "short_circuit",
+  "string_index": "string"
+ },
+ "primary": {},
+ "concepts": [],
+ "regions": {
+  "1": {
+   "cs": "Vesnice Proměnných",
+   "en": "Village of Variables"
+  },
+  "2": {
+   "cs": "Les Podmínek",
+   "en": "Forest of Conditions"
+  },
+  "3": {
+   "cs": "Smyčkové hory",
+   "en": "Loop Mountains"
+  },
+  "4": {
+   "cs": "Město Funkcí",
+   "en": "City of Functions"
+  },
+  "5": {
+   "cs": "Bažina Polí",
+   "en": "Swamp of Arrays"
+  },
+  "6": {
+   "cs": "Propast Ozvěn",
+   "en": "Abyss of Echoes"
+  },
+  "7": {
+   "cs": "Citadela Záznamů",
+   "en": "Citadel of Records"
+  },
+  "8": {
+   "cs": "Věž Algoritmů",
+   "en": "Tower of Algorithms"
+  },
+  "jadro": {
+   "cs": "Jádro",
+   "en": "The Core"
+  },
+  "9": {
+   "cs": "Brána Programů",
+   "en": "Program Gate"
+  },
+  "10": {
+   "cs": "Město Funkčních Cechů",
+   "en": "City of Function Guilds"
+  },
+  "11": {
+   "cs": "Sklady Algoritmů",
+   "en": "Algorithm Warehouses"
+  },
+  "12": {
+   "cs": "Kovárna Paměti",
+   "en": "Memory Forge"
+  },
+  "13": {
+   "cs": "Soud Výjimek",
+   "en": "Court of Exceptions"
+  },
+  "14": {
+   "cs": "Dílna Nástrojů",
+   "en": "Tool Workshop"
+  },
+  "15": {
+   "cs": "Akademie Pythonu",
+   "en": "Python Academy"
+  },
+  "finale2": {
+   "cs": "Finále 2: Mistrovské dílo",
+   "en": "Finale 2: Masterwork"
+  }
+ },
+ "region_order": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "jadro",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "finale2"
+ ],
+ "challenges": []
+}

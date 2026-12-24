@@ -103,6 +103,14 @@ def code(source):
 
 
 class Language:
+    """Obsah jednoho jazyka.
+
+    Volitelné údaje každého úkolu: hints=[(cs, en), …] (nejvýš dvě), uses/avoid=[rule(…)], max_steps (výchozí 10000),
+    after=[id] (co musí být hotové dřív, jinak platí pořadí z C++), concepts=[id tématu], statements (třetí hvězda
+    za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek,
+    similar=((cs, en), kód, (cs, en)) podobný vyřešený příklad.
+    """
+
     def __init__(self, language_id):
         self.id = language_id
         self.quests, self.field, self.topics = {}, {}, []
@@ -122,8 +130,17 @@ class Language:
         hints = [pair(h) for h in fields.pop("hints", [])]
         rules = {key: fields.pop(key) for key in ("uses", "avoid", "max_steps") if key in fields}
         prerequisites = fields.pop("after", None)
+        stars = {"no_hints": True, "first_try": True}
+        if "statements" in fields:   # třetí hvězda za krátké řešení
+            stars["statements_le"] = fields.pop("statements")
+        scene, similar = fields.pop("scene", None), fields.pop("similar", None)
         q = {"type": kind, "code_language": self.id, "own_title": pair(title), "own_story": pair(story), "hints": hints,
-             "constraints": rules, "tests": fields.pop("tests", []), **fields}
+             "constraints": rules, "stars": stars, "tests": fields.pop("tests", []), **fields}
+        if scene:
+            q["showcase"] = dict(zip(("cs", "en", "bad_cs", "bad_en"), scene))
+        if similar:
+            name, source, explain = similar
+            q["similar"] = {"title": pair(name), "code": source.strip("\n"), "explain": pair(explain)}
         if giver:
             q["giver"] = giver
         if prerequisites is not None:

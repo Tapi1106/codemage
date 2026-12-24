@@ -151,6 +151,9 @@ func load_defs(code_language := "cpp") -> void:
 			if variants[id].has("solution"):   # celý úkol v jiném jazyce, ne jen upravené prerekvizity
 				for key in ["guided_template", "similar", "features_required", "choices"]:
 					q.erase(key)
+				if variants[id].has("own_title"):   # vlastní příběh, takže neplatí ani scénka a soubory původního úkolu
+					for key in ["showcase", "solution_order", "bundled", "starter_needs_sanitizer", "starter_passes"]:
+						q.erase(key)
 				q.hints = []
 				q.code_language = language.id
 			q.merge(variants[id].duplicate(true), true)
