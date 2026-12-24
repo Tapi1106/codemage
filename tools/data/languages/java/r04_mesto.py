@@ -98,11 +98,11 @@ def fill(lang):
              ("Celý výdej jde rozdělit na poslední lahvičku a menší výdej před ní.", "Split the total into the last vial and the smaller batch before it."))
 
     exercise(lang.modify, "r4_q12", "messenger", ("Rozvoz přes všechny brány", "Deliveries through all gates"),
-             ("Posel na bráně číslo `brana` nechá stejný počet obálek jako číslo brány. Změň metodu, aby sečetla obálky pro všechny brány od `brana` dolů až po bránu 1. Vstup 0 znamená žádnou bránu.",
-              "At gate `brana` the messenger leaves as many envelopes as the gate number. Change the method to total the envelopes for every gate from `brana` down to gate 1. Input 0 means no gate."),
-             "int rozvoz(int brana)", "return brana;", "if (brana == 0) { return 0; }\nreturn brana + rozvoz(brana - 1);",
-             [([4], 10), ([6], 21)], [([0], 0), ([1], 1)],
-             ("Nesčítej číslo poslední brány dvakrát. Další volání už má řešit kratší trasu.", "Count the last gate once. The next call handles the shorter route."))
+             ("Posel objíždí brány od čísla `brana` dolů až po bránu 1, ale metoda ohlásí jen tu první. Uprav ji, aby rekurzí složila celou trasu jako text, například `3>2>1`. Za poslední bránou už šipka není. Pro 0 vrať prázdný text.",
+              "The messenger visits the gates from number `brana` down to gate 1, but the method reports only the first one. Change it to build the whole route as text using recursion, for example `3>2>1`. No arrow follows the last gate. For 0 return empty text."),
+             "String rozvoz(int brana)", 'return "" + brana;', 'if (brana == 0) { return ""; }\nif (brana == 1) { return "1"; }\nreturn brana + ">" + rozvoz(brana - 1);',
+             [([3], "3>2>1"), ([1], "1")], [([0], "", "žádná brána"), ([5], "5>4>3>2>1")],
+             ("Celá trasa je první brána, šipka a kratší trasa, která začíná o bránu níž.", "The whole route is the first gate, an arrow and the shorter route starting one gate lower."))
 
     lang.program("r4_program", None, ("Noční sklad lístků", "Night ticket store"),
                  ("Sklad čte na prvním řádku nezáporný počet lístků a na druhém kladnou velikost balíčku. Vypiš počet plných balíčků, lomítko a počet volných lístků na jednom řádku bez mezer. `Integer.parseInt(IO.readln())` přečte řádek jako celé číslo.",
