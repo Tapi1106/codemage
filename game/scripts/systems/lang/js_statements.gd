@@ -48,6 +48,8 @@ class Declaration extends Statement:
 		parts = targets
 		for part in parts:
 			over(part)
+			if part[1] != null and (part[0] is Nodes.ArrayPattern or part[0] is Nodes.ObjectPattern):
+				part[0].source = part[1].describe()
 
 	func exec(rt, scope: V.Scope) -> int:
 		if not rt.step(line):

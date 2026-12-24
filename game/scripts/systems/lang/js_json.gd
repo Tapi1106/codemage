@@ -125,8 +125,8 @@ func _circular(from: int, key: String) -> void:
 	var lines := ["Converting circular structure to JSON", "    --> starting at object with constructor " + _constructor(_path[from][0])]
 	var middle := range(from + 1, _path.size())
 	for n in middle.size():
-		if middle.size() > 2 and n > 0 and n < middle.size() - 1:
-			if n == 1:
+		if middle.size() > 3 and n > 1 and n < middle.size() - 1:
+			if n == 2:
 				lines.append("    |     ...")
 			continue
 		lines.append("    |     %s -> object with constructor %s" % [_place(middle[n] - 1, _path[middle[n]][1]), _constructor(_path[middle[n]][0])])
@@ -158,7 +158,7 @@ static func parse(rt, args: Array) -> Variant:
 	var out: Variant = reader._read()
 	reader._skip()
 	if not rt._failed and reader._i < reader._text.length():
-		reader._fail("Unexpected non-whitespace character after JSON", true)
+		reader._fail("Unexpected non-whitespace character after JSON")
 	return null if rt._failed else out
 
 
@@ -173,16 +173,18 @@ func _peek() -> String:
 
 
 ## Bez zprávy ohlásí nečekaný znak.
-func _fail(message := "", with_place := false) -> void:
+func _fail(message := "") -> void:
 	if _rt._failed:
 		return
-	if _i >= _text.length() and not message.begins_with("Unterminated") and not message.begins_with("No number") and not message.begins_with("Exponent"):
+	if not message.is_empty():
+		message += " at position %d (line %d column %d)" % [_i, _text.count("\n", 0, _i) + 1 if _i > 0 else 1, _i - _text.rfind("\n", _i - 1) if _i > 0 else 1]
+	elif _i >= _text.length():
 		message = "Unexpected end of JSON input"
-	elif not message.is_empty():
-		if with_place:
-			message += " at position %d (line %d column %d)" % [_i, _text.count("\n", 0, _i) + 1 if _i > 0 else 1, _i - _text.rfind("\n", _i - 1) if _i > 0 else 1]
 	else:
 		var shown := '"%s"' % _text
+		if _text in ["undefined", "[object Object]", "NaN", "Infinity"]:
+			_rt.throw_js("SyntaxError", shown + " is not valid JSON", "JSON.parse čeká text, dostalo %s." % _text, "JSON.parse expects a text, got %s." % _text)
+			return
 		if _text.length() > 20:
 			shown = '%s"%s"%s' % ["..." if _i > 10 else "", _text.substr(maxi(_i - 10, 0), mini(_i, 10) + 10), "..." if _i + 10 < _text.length() else ""]
 		message = "Unexpected token '%s', %s is not valid JSON" % [_text[_i], shown]
@@ -239,7 +241,7 @@ func _read_array() -> Variant:
 			_i += 1
 			return _rt.new_array(items)
 		if c != ",":
-			_fail("Expected ',' or ']' after array element in JSON", true)
+			_fail("Expected ',' or ']' after array element in JSON")
 			return null
 		_i += 1
 	return null
@@ -254,12 +256,12 @@ func _read_object() -> Variant:
 	var first := true
 	while true:
 		if _peek() != '"':
-			_fail("Expected property name or '}' in JSON" if first else "Expected double-quoted property name in JSON", true)
+			_fail("Expected property name or '}' in JSON" if first else "Expected double-quoted property name in JSON")
 			return null
 		first = false
 		var key: Variant = _read_text()
 		if not _rt._failed and _peek() != ":":
-			_fail("Expected ':' after property name in JSON", true)
+			_fail("Expected ':' after property name in JSON")
 		if _rt._failed:
 			return null
 		_i += 1
@@ -271,7 +273,7 @@ func _read_object() -> Variant:
 			_i += 1
 			return out
 		if c != ",":
-			_fail("Expected ',' or '}' after property value in JSON", true)
+			_fail("Expected ',' or '}' after property value in JSON")
 			return null
 		_i += 1
 	return null
@@ -287,7 +289,7 @@ func _read_text() -> Variant:
 			_i += 1
 			return _join_pairs(out + _text.substr(from, _i - from - 1))
 		if c.unicode_at(0) < 32:
-			_fail("Bad control character in string literal in JSON", true)
+			_fail("Bad control character in string literal in JSON")
 			return null
 		if c == "\\":
 			out += _text.substr(from, _i - from)
@@ -299,18 +301,18 @@ func _read_text() -> Variant:
 					_i += 1
 					var digit: int = V.Num.DIGITS.find(_text[_i].to_lower()) if _i < _text.length() else -1
 					if digit < 0 or digit > 15:
-						_fail("Bad Unicode escape in JSON", true)
+						_fail("Bad Unicode escape in JSON")
 						return null
 					code = code * 16 + digit
 				out += _unit(code)
 			elif ESCAPES.has(next):
 				out += ESCAPES[next]
 			else:
-				_fail("Bad escaped character in JSON", true)
+				_fail("Bad escaped character in JSON")
 				return null
 			from = _i + 1
 		_i += 1
-	_fail("Unterminated string in JSON", true)
+	_fail("Unterminated string in JSON")
 	return null
 
 
@@ -348,22 +350,22 @@ func _read_number() -> Variant:
 	if _i < _text.length() and _text[_i] == "0":
 		_i += 1
 		if _i < _text.length() and _text[_i] >= "0" and _text[_i] <= "9":
-			_fail("Unexpected number in JSON", true)
+			_fail("Unexpected number in JSON")
 			return null
 	elif _digits() == 0:
-		_fail("No number after minus sign in JSON", true)
+		_fail("No number after minus sign in JSON")
 		return null
 	if _i < _text.length() and _text[_i] == ".":
 		_i += 1
 		if _digits() == 0:
-			_fail("Unterminated fractional number in JSON", true)
+			_fail("Unterminated fractional number in JSON")
 			return null
 	if _i < _text.length() and _text[_i].to_lower() == "e":
 		_i += 1
 		if _i < _text.length() and _text[_i] in ["+", "-"]:
 			_i += 1
 		if _digits() == 0:
-			_fail("Exponent part is missing a number in JSON", true)
+			_fail("Exponent part is missing a number in JSON")
 			return null
 	var value: float = V.Num.parse(_text.substr(from, _i - from))
 	return -value if minus else value

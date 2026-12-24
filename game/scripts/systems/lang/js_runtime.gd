@@ -234,7 +234,7 @@ func to_game(value: Variant) -> Variant:
 	if _failed or value == null or value is Vector2i or value is V.JsFunction:
 		return null
 	if value is float:
-		return int(value) if value == floorf(value) and absf(value) <= NUMBER_LIMIT else value
+		return int(value) if value == floorf(value) and absf(value) <= V.MAX_SAFE else value
 	if not value is V.JsObject:
 		return value
 	if value.kind == "Vec2":

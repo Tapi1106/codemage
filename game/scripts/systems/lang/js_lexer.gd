@@ -254,7 +254,7 @@ func _escape() -> String:
 			hex = _code.substr(_at + 3, end - _at - 3) if end > 0 and end - _at <= 9 else ""
 			length = hex.length() + 4
 		else:
-			hex = _code.substr(_at + 2, 4)
+			hex = _code.substr(_at + 2, 4) if _at + 6 <= size else ""
 			length = 6
 		var value := hex.hex_to_int() if hex.is_valid_hex_number() else -1
 		if value >= 0xD800 and value < 0xDC00 and _code.substr(_at + 6, 2) == "\\u" and _code.substr(_at + 8, 4).is_valid_hex_number():
@@ -262,7 +262,7 @@ func _escape() -> String:
 			if second >= 0xDC00 and second < 0xE000:
 				value = 0x10000 + ((value - 0xD800) << 10) + second - 0xDC00
 				length = 12
-		if value <= 0 or value > 0x10FFFF or (value >= 0xD800 and value < 0xE000) or (length == 6 and hex.length() < 4) or (c == "x" and hex.length() < 2):
+		if value <= 0 or value > 0x10FFFF or (value >= 0xD800 and value < 0xE000) or (c == "x" and hex.length() < 2):
 			_fail(2, "text", "Únikový znak \\%s tady nejde přečíst." % c, "The escape \\%s cannot be read here." % c, "Piš třeba \\u0041 nebo znak napiš přímo.", "Write for example \\u0041, or type the character itself.")
 			return ""
 		_at += length

@@ -6,7 +6,8 @@ constant RangeError: mimo
 text jen text
 object { code: 7 }
 iterable TypeError: 5 is not iterable
-spread TypeError: {} is not iterable
+spread TypeError: o is not iterable
+wide TypeError: Spread syntax requires ...iterable[Symbol.iterator] to be a function
 repeat RangeError: Invalid count value: -1
 fixed RangeError: toFixed() digits argument must be between 0 and 100
 json SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)

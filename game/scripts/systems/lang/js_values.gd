@@ -11,6 +11,8 @@ const HOLE := Vector2i(2, 0)        ## vynechané místo v poli
 const SHORT := Vector2i(3, 0)       ## zbytek řetězu za ?. se přeskočí
 const MISSING := Vector2i(4, 0)     ## vlastnost neexistuje
 
+const MAX_SAFE := 9007199254740991 * 1.0   ## zápis s tečkou by GDScript přečetl o jedničku menší
+
 enum Op { ADD, SUB, MUL, LESS, GREATER, LESS_EQUAL, GREATER_EQUAL, SAME, NOT_SAME, DIV, MOD, POW, EQUAL, NOT_EQUAL,
 	BIT_AND, BIT_OR, BIT_XOR, SHIFT_LEFT, SHIFT_RIGHT, SHIFT_UNSIGNED, IN, INSTANCE_OF }
 const OPERATORS := {"+": Op.ADD, "-": Op.SUB, "*": Op.MUL, "<": Op.LESS, ">": Op.GREATER, "<=": Op.LESS_EQUAL,

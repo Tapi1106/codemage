@@ -1,7 +1,7 @@
 const attempts = {
 	nothing: () => null.x, method: () => undefined.f(), call: () => { const o = {}; o.go(); }, notFunction: () => { const n = 5; n(); },
 	constant: () => { throw new RangeError("mimo"); }, text: () => { throw "jen text"; }, object: () => { throw { code: 7 }; },
-	iterable: () => { for (const x of 5) ; }, spread: () => [...{}], repeat: () => "a".repeat(-1), fixed: () => (1).toFixed(101),
+	iterable: () => { for (const x of 5) ; }, spread: () => { const o = {}; return [...o]; }, wide: () => Math.max(...5), repeat: () => "a".repeat(-1), fixed: () => (1).toFixed(101),
 	json: () => JSON.parse("{bad}"), radix: () => (5).toString(1), instance: () => ({}) instanceof 5, inOperator: () => "a" in "abc", newer: () => new (() => 1)(),
 	deep: () => { const o = { a: {} }; return o.a.b.c; }, setter: () => { null.x = 1; }, callback: () => [1].map(3), entries: () => new Map([1]),
 };

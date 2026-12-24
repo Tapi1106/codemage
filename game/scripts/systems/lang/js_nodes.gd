@@ -271,7 +271,7 @@ class Member extends Access:
 		rt.set_member(target, name, value)
 
 	func describe() -> String:
-		return object.describe() + "." + key
+		return object.describe() + ("?." if optional else ".") + key
 
 
 class Index extends Access:
@@ -342,6 +342,22 @@ class Private extends Access:
 		return object.describe() + "." + name
 
 
+## #x in objekt
+class PrivateIn extends Expr:
+	var name: String
+	var key: String                 ## jméno a třída, které pole patří
+	var value: Expr
+
+	func _init(text: String, object: Expr) -> void:
+		name = text
+		value = object
+		over([value])
+
+	func eval(rt, scope: V.Scope) -> Variant:
+		var object: Variant = value.eval(rt, scope) if rt.tick() else null
+		return object is V.JsObject and object.privates != null and object.privates.has(key)
+
+
 ## super.metoda uvnitř třídy.
 class SuperMember extends Expr:
 	var key: String
@@ -396,7 +412,7 @@ class Call extends Expr:
 				return function
 			if optional:
 				return V.SHORT
-		var values: Array = rt.eval_list(args, scope)
+		var values: Array = rt.eval_list(args, scope, true)
 		if rt._failed:
 			return null
 		if not function is V.JsFunction:
@@ -426,7 +442,7 @@ class SuperCall extends Expr:
 		if not rt.tick():
 			return null
 		var cls: V.JsFunction = owner.peek(rt, scope)
-		var values: Array = rt.eval_list(args, scope)
+		var values: Array = rt.eval_list(args, scope, true)
 		if rt._failed:
 			return null
 		var made: Variant = rt.construct(cls.parent, values, target.peek(rt, scope))
@@ -459,7 +475,7 @@ class New extends Expr:
 		var function: Variant = callee.eval(rt, scope)
 		if rt._failed:
 			return null
-		var values: Array = rt.eval_list(args, scope)
+		var values: Array = rt.eval_list(args, scope, true)
 		if rt._failed:
 			return null
 		if not rt.is_constructor(function):
@@ -517,6 +533,8 @@ class Delete extends Expr:
 		var key: Variant = target.key_of(rt, scope) if not rt._failed else null
 		if rt._failed:
 			return null
+		if (target.optional and (object == null or object is Vector2i)) or (object is Vector2i and object == V.SHORT):
+			return true
 		var done: bool = rt.delete_member(object, rt.to_key(key))
 		return rt.locate(self) if rt._failed else done
 
@@ -667,6 +685,7 @@ class AssignPattern extends Expr:
 
 	func _init(to: RefCounted, what: Expr) -> void:
 		pattern = to
+		pattern.source = what.describe()
 		value = what
 		over([pattern, value])
 
@@ -777,6 +796,7 @@ class WithDefault extends RefCounted:
 class ArrayPattern extends RefCounted:
 	var items: Array                ## null = přeskočená hodnota
 	var rest: RefCounted
+	var source := ""                ## odkud hodnota je, pro hlášku
 	var height := 1
 
 	func _init(targets: Array, tail: RefCounted) -> void:
@@ -787,7 +807,7 @@ class ArrayPattern extends RefCounted:
 				height = maxi(height, item.height + 1)
 
 	func assign_to(rt, scope: V.Scope, value: Variant, declaration: bool) -> void:
-		var cursor: V.Cursor = rt.iterate(value)
+		var cursor: V.Cursor = rt.iterate(value, source)
 		if cursor == null:
 			return
 		var more := true
@@ -807,6 +827,7 @@ class ArrayPattern extends RefCounted:
 class ObjectPattern extends RefCounted:
 	var entries: Array              ## [klíč, výraz klíče nebo null, cíl]
 	var rest: RefCounted
+	var source := ""                ## odkud hodnota je, pro hlášku
 	var height := 1
 
 	func _init(targets: Array, tail: RefCounted) -> void:
@@ -819,9 +840,9 @@ class ObjectPattern extends RefCounted:
 		if value == null or value is Vector2i:
 			var what := "null" if value != null else "undefined"
 			if entries.is_empty() or entries[0][1] != null:
-				rt.throw_js("TypeError", "Cannot destructure '%s' as it is %s." % [what, what], "Z hodnoty %s nejde nic rozložit." % what, "There is nothing to destructure in %s." % what)
+				rt.throw_js("TypeError", "Cannot destructure '%s' as it is %s." % [source if not source.is_empty() else what, what], "Z hodnoty %s nejde nic rozložit." % what, "There is nothing to destructure in %s." % what)
 			else:
-				rt.throw_js("TypeError", "Cannot destructure property '%s' of '%s' as it is %s." % [entries[0][0], what, what],
+				rt.throw_js("TypeError", "Cannot destructure property '%s' of '%s' as it is %s." % [entries[0][0], source if not source.is_empty() else what, what],
 					"Vlastnost %s nejde vzít z hodnoty %s." % [entries[0][0], what], "%s has no property %s to take." % [what, entries[0][0]])
 			return
 		var taken := {}

@@ -452,8 +452,9 @@ func _prefix(token: Lexer.Token, value: Nodes.Expr) -> Nodes.Expr:
 		"++", "--":
 			return _update(value, token, true)
 		"delete":
-			if value is Nodes.Access and not value is Nodes.Private:
-				return _put(Nodes.Delete.new(value), token)
+			var target: Nodes.Expr = value.value if value is Nodes.Chain else value
+			if target is Nodes.Access and not target is Nodes.Private:
+				return _put(Nodes.Delete.new(target), token)
 			_error(token, "syntax", "delete umí smazat jen vlastnost objektu.", "delete can only remove a property of an object.", "Napiš delete objekt.vlastnost.", "Write delete object.property.")
 			return value
 		"typeof":
@@ -508,14 +509,19 @@ func _postfix() -> Nodes.Expr:
 	return _put(Nodes.Chain.new(value), start) if chained and not _broken else value
 
 
+## Soukromé pole najde svou třídu, až se přečte celá.
+func _wait_for_class(node: Nodes.Expr, token: Lexer.Token) -> void:
+	if _classes.is_empty():
+		_fail(token, "private", "Soukromé pole %s jde použít jen uvnitř třídy." % token.text, "The private field %s can only be used inside a class." % token.text)
+	else:
+		_classes.back().waiting.append([node, token])
+
+
 func _member(value: Nodes.Expr) -> Nodes.Expr:
 	var token := _next()
 	if token.type == Lexer.PRIVATE:
-		if _classes.is_empty():
-			_fail(token, "private", "Soukromé pole %s jde použít jen uvnitř třídy." % token.text, "The private field %s can only be used inside a class." % token.text)
-			return value
 		var private := Nodes.Private.new(value, token.text)
-		_classes.back().waiting.append([private, token])
+		_wait_for_class(private, token)
 		return _put(private, token)
 	if token.type != Lexer.WORD and token.type != Lexer.KEYWORD:
 		_fail(token, "syntax", "Za tečkou chybí jméno vlastnosti.", "A property name is missing after the dot.")
@@ -586,6 +592,11 @@ func _primary() -> Nodes.Expr:
 				_unsupported(token, "arguments", "arguments", "Použij zbytkový parametr: function f(...hodnoty).", "Use a rest parameter: function f(...values).")
 			return _use(token)
 		Lexer.PRIVATE:
+			if _is("in"):
+				_next()
+				var node := Nodes.PrivateIn.new(token.text, _binary(9))
+				_wait_for_class(node, token)
+				return _put(node, token)
 			_unsupported(token, "Zápis %s bez objektu" % token.text, "%s without an object" % token.text, "Napiš this.%s." % token.text, "Write this.%s." % token.text)
 			return _nothing()
 		Lexer.KEYWORD:

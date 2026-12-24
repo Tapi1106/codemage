@@ -137,7 +137,7 @@ static func object_isFrozen(_rt, _this: Variant, args: Array) -> Variant:
 
 static func object_fromEntries(rt, _this: Variant, args: Array) -> Variant:
 	var out: V.JsObject = rt.new_object()
-	var items: V.Cursor = rt.iterate(arg(args, 0), rt.to_text(arg(args, 0)) if not arg(args, 0) is Object else "")
+	var items: V.Cursor = rt.iterate(arg(args, 0), "undefined" if arg(args, 0) == null else "")
 	while items != null and rt.tick() and items.next(rt):
 		if not items.current is V.JsObject:
 			_not_an_entry(rt, items.current)
@@ -307,7 +307,7 @@ static func number_isNaN(_rt, _this: Variant, args: Array) -> Variant:
 
 
 static func number_isSafeInteger(rt, _this: Variant, args: Array) -> Variant:
-	return number_isInteger(rt, null, args) and absf(args[0]) <= 9007199254740991.0
+	return number_isInteger(rt, null, args) and absf(args[0]) <= V.MAX_SAFE
 
 
 ## Počet míst v mezích, jinak chyba a -1.
@@ -339,7 +339,7 @@ static func number_toString(rt, this: float, args: Array) -> Variant:
 		return null
 	if base == 10 or not is_finite(this):
 		return Num.to_text(this)
-	if this != floorf(this) or absf(this) > 9007199254740991.0:
+	if this != floorf(this) or absf(this) > V.MAX_SAFE:
 		rt.abort("Desetinné nebo obrovské číslo v jiné než desítkové soustavě neumím.", "Fractions and huge numbers in a base other than ten are not supported.",
 			"Nejdřív ho zaokrouhli přes Math.trunc.", "Round it first with Math.trunc.")
 		return null

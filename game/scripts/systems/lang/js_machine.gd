@@ -456,7 +456,7 @@ func _calculate(op: int, a: float, b: float) -> Variant:
 		V.Op.MUL: return a * b
 		V.Op.DIV: return a / b
 		V.Op.MOD: return fmod(a, b)
-		V.Op.POW: return Builtins.Maths.power(a, b)
+		V.Op.POW: return Builtins.Maths.Precise.power(a, b)
 		V.Op.LESS: return a < b
 		V.Op.GREATER: return a > b
 		V.Op.LESS_EQUAL: return a <= b
@@ -771,18 +771,20 @@ func iterate(value: Variant, text := "") -> V.Cursor:
 		return V.Cursor.new(value, "entries" if value.kind == "Map" else "values")
 	if value is V.JsIterator:
 		return value.cursor
-	if text.is_empty() or text == "(intermediate value)":
-		text = "undefined" if value == null else ("object" if value is V.JsObject else Inspect.line(self, value))
+	var message := text + " is not iterable"
+	if text.is_empty():
+		text = to_text(value) if value == null or value is Vector2i else ("object" if value is Object else "%s %s" % [type_name(value), to_text(value)])
+		message = text + " is not iterable (cannot read property Symbol(Symbol.iterator))"
 	var hint := ["Projít jde pole, text, Map nebo Set.", "You can loop over an array, a text, a Map or a Set."]
 	if value is V.JsObject:
 		hint = ["Objekt projdeš přes Object.keys(…) nebo Object.entries(…).", "Loop over an object with Object.keys(…) or Object.entries(…)."]
 	elif value is float:
 		hint = ["Počítání zapiš for (let i = 0; i < n; i++).", "Count with for (let i = 0; i < n; i++)."]
-	throw_js("TypeError", text + " is not iterable", "%s nejde procházet po prvcích." % text, "%s cannot be looped over." % text, hint[0], hint[1])
+	throw_js("TypeError", message, "%s nejde procházet po prvcích." % text, "%s cannot be looped over." % text, hint[0], hint[1])
 	return null
 
 
-func iterate_all(value: Variant) -> Array:
+func iterate_all(value: Variant, text := "") -> Array:
 	if value is V.JsArray:
 		var items: Array = value.items.duplicate()
 		charge(items.size())
@@ -791,7 +793,7 @@ func iterate_all(value: Variant) -> Array:
 				items[i] = null
 		return items
 	var out := []
-	var cursor := iterate(value)
+	var cursor := iterate(value, text)
 	while cursor != null and not _failed and cursor.next(self):
 		out.append(cursor.current)
 	charge(out.size())
@@ -799,7 +801,7 @@ func iterate_all(value: Variant) -> Array:
 
 
 ## Hodnoty argumentů nebo prvků pole včetně ...rozbalení.
-func eval_list(items: Array, scope: V.Scope) -> Array:
+func eval_list(items: Array, scope: V.Scope, for_call := false) -> Array:
 	var out := []
 	for item in items:
 		if item == null:
@@ -807,7 +809,10 @@ func eval_list(items: Array, scope: V.Scope) -> Array:
 		elif item is Nodes.Spread:
 			var list: Variant = item.value.eval(self, scope)
 			if not _failed:
-				out.append_array(iterate_all(list))
+				if for_call and not (list == null or list is Vector2i or list is V.JsArray or list is String or list is V.JsMap or list is V.JsIterator):
+					throw_js("TypeError", "Spread syntax requires ...iterable[Symbol.iterator] to be a function", "Rozbalit přes ... jde pole, text, Map nebo Set.",
+						"Only an array, a text, a Map or a Set can be spread with ....")
+				out.append_array(iterate_all(list, item.value.describe()))
 			if _failed or not fits_items(out.size()):
 				locate(item)
 		else:

@@ -47,6 +47,7 @@ static var ITERATOR := _prototype("Object", OBJECT)
 static var VECTOR := _prototype("Vec2", OBJECT)
 static var HANDLES := {}            ## druh objektu hry -> prototyp s jeho metodami
 static var _errors := {}
+static var _classes := {}
 static var _globals := {"undefined": null, "NaN": NAN, "Infinity": INF}
 
 
@@ -176,7 +177,7 @@ static func constructor_of(object: V.JsObject) -> Variant:
 	var at := object
 	while at != null:
 		if at.kind.begins_with(PROTOTYPE):
-			return _globals[at.kind.trim_prefix(PROTOTYPE)]
+			return _classes[at.kind.trim_prefix(PROTOTYPE)]
 		at = at.proto
 	return V.MISSING
 
@@ -230,7 +231,7 @@ static func _class(name: String, prototype: V.JsObject, call: Callable, arity: i
 	var out := _native(name, call, arity)
 	out.builds = name
 	out.prototype = prototype
-	_globals[name] = out
+	_classes[name] = out
 	return out
 
 
@@ -249,14 +250,14 @@ static func _fill_classes() -> void:
 	var number := _class("Number", NUMBER, func(rt, _this, args): return rt.to_number(args[0]) if not args.is_empty() else 0.0, 1)
 	_add(number, Library, "number_", {"isFinite": 1, "isInteger": 1, "isNaN": 1, "isSafeInteger": 1})
 	_add(number, Library, "global_", {"parseFloat": 1, "parseInt": 2})
-	for item in [["MAX_SAFE_INTEGER", 9007199254740991.0], ["MIN_SAFE_INTEGER", -9007199254740991.0], ["EPSILON", pow(2.0, -52.0)],
+	for item in [["MAX_SAFE_INTEGER", V.MAX_SAFE], ["MIN_SAFE_INTEGER", -V.MAX_SAFE], ["EPSILON", pow(2.0, -52.0)],
 			["MAX_VALUE", Num.parse("1.7976931348623157e308")], ["MIN_VALUE", Num.parse("5e-324")], ["NaN", NAN], ["POSITIVE_INFINITY", INF], ["NEGATIVE_INFINITY", -INF]]:
 		number.hide(item[0], item[1])
 	_class("Boolean", BOOLEAN, func(rt, _this, args): return rt.truthy(args[0] if not args.is_empty() else null), 1)
 	_class("Map", MAP, _needs_new.bind("Map"), 0)
 	_class("Set", SET, _needs_new.bind("Set"), 0)
 	_class("Vec2", VECTOR, _needs_new.bind("Vec2"), 2)
-	_unsupported(_globals["Map"], ["groupBy"])
+	_unsupported(_classes["Map"], ["groupBy"])
 	for type: String in ERRORS:
 		var prototype := _prototype(type, _errors["Error"] if type != "Error" else OBJECT)
 		prototype.hide("name", type)
@@ -264,12 +265,14 @@ static func _fill_classes() -> void:
 		_errors[type] = prototype
 		var made := _class(type, prototype, func(rt, _this, args): return Library.build(rt, type, args, prototype), 1)
 		if type != "Error":
-			made.proto = _globals["Error"]
+			made.proto = _classes["Error"]
 	_add(_errors["Error"], Library, "error_", {"toString": 0})
 	var stack := V.Accessor.new()
 	stack.getter = _native("stack", _not_here.bind("stack"), -1)
 	_errors["Error"].hide("stack", stack)
-	_add(_globals["Error"], Library, "error_", {"captureStackTrace": 2})
+	_add(_classes["Error"], Library, "error_", {"captureStackTrace": 2})
+	_globals.merge(_classes)
+	_class("Function", FUNCTION, _not_here.bind("Function"), 1)
 
 
 static func _needs_new(rt, _this: Variant, _args: Array, name: String) -> Variant:

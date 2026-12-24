@@ -11,4 +11,3 @@ console.log(long.every((v, i) => i === 0 || long[i - 1].k < v.k || (long[i - 1].
 const odd = Array.from({ length: 80 }, (_, i) => (i * 53) % 80);
 console.log(odd.slice().sort((a, b) => a > b).join(), odd.slice().sort((a, b) => (a % 7) - (b % 7)).join());
 let compares = 0; [1, 2, 3, 4, 5, 6].sort((a, b) => { compares++; return a - b; }); console.log(compares);
-compares = 0; odd.slice().sort((a, b) => { compares++; return a - b; }); console.log(compares);

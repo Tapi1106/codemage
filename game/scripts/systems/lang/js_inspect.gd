@@ -140,7 +140,7 @@ func _object(object: V.JsObject, depth: int) -> String:
 	_level = depth
 	var parts := _parts(object, depth + 1)
 	for key: String in keys:
-		parts.append(_property(object, key, depth + 1, is_list))
+		parts.append(_property(object, key, depth + 1))
 	_seen.pop_back()
 	if _reference(object) > 0:
 		base = "<ref *%d>%s" % [_reference(object), "" if base.is_empty() else " " + base]
@@ -169,20 +169,16 @@ func _error_name(object: V.JsObject, name: String) -> String:
 	return name + (": " + message if not message.is_empty() else "")
 
 
-func _property(object: V.JsObject, key: String, depth: int, in_list: bool) -> String:
+func _property(object: V.JsObject, key: String, depth: int) -> String:
 	var value: Variant = object.props[key]
-	var step := 2 if in_list else 3
 	var shown := ""
-	var gap := " "
 	if value is V.Accessor:
 		shown = "[Getter/Setter]" if value.getter != null and value.setter != null else ("[Getter]" if value.getter != null else "[Setter]")
 	else:
-		_indent += step
+		_indent += 2
 		shown = _value(value, depth, false)
-		if step == 3 and BREAK_LENGTH < _width(shown):
-			gap = "\n" + " ".repeat(_indent)
-		_indent -= step
-	return (key if key.is_valid_ascii_identifier() else quote(key)) + ":" + gap + shown
+		_indent -= 2
+	return (key if key.is_valid_ascii_identifier() else quote(key)) + ": " + shown
 
 
 ## Prvky pole, mapy nebo množiny.
