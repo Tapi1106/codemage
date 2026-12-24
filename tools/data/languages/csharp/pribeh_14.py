@@ -122,3 +122,23 @@ class Spis : IDisposable
              "A smiling face, engraved in mirror image. It fits every slip. I shall save my apple, I want my full attention for this."),
             enemy="golem", guards=1, goal=("Skřínka ve sklepě", "The cellar box")),
     ])
+
+    c.chain(14, person("Kantýnská Zuzana", "Susan of the Court Kitchen", "npc_baker"),
+        ("Před přelíčením vařím kmínovou, po rozsudku sladké.", "Before a hearing I cook caraway soup, after the verdict something sweet."), [
+        repair(("Vůz s obědem pro porotu", "The Jury's Dinner Cart"),
+            ("Vůz s polévkou pro porotu uvízl před branou a hladová porota soudí přísně. Dcera kouzlí, ale zachytává úplně jiný druh chyby, než jaký padá. Poraď jí.",
+             "The cart with the jury's soup is stuck before the gate and a hungry jury judges harshly. My daughter is casting, but catches a quite different kind of error from the one thrown. Advise her."),
+            by=person("Zuzanina dcera Stázka", "Stacy, Susan's Daughter", "npc_villager"), obstacle="cart", prompt=("Opravit Stázčino kouzlo", "Fix Stacy's spell")),
+        delivery(("Polévka pro paní Blýskavou", "Soup for Mother Gleam"),
+            ("Na lavici před síní sedí stará paní a od rána nejedla. Bojí se o dům. Zanes jí misku, peníze nechci.",
+             "An old lady sits on the bench outside the hall and has not eaten since morning. She fears for her house. Take her a bowl, I want no money."),
+            to=person("Paní Blýskavá", "Mother Gleam", "npc_elder"), prompt=("Podat misku", "Hand her the bowl"),
+            found=("Paní Blýskavá: Syn mi to konečně řekl sám. Dům je jedna věc, ale tohle jsem chtěla slyšet víc.",
+                   "Mother Gleam: My son has told me himself at last. The house is one thing, but this is what I wanted to hear.")),
+        hunt(("Hmyz ve spíži soudu", "Bugs in the Court Pantry"),
+            ("Ve spíži se usadili brouci a žerou kmín i přílohy ke spisům, co tam někdo zapomněl. Vyžeň je.",
+             "Beetles have moved into the pantry and eat the caraway along with some enclosures somebody left there. Get them out."),
+            ("Kmín je zachráněný a jedna příloha taky, jen trochu okousaná. Soudkyně řekla, že i tak platí.",
+             "The caraway is saved and so is one enclosure, only a little nibbled. The judge says it still counts."),
+            enemy="bug", count=4, champion=("Kmínožrout", "The Caraway Muncher"), strength=3.0, goal=("Soudní spíž", "The court pantry")),
+    ])
