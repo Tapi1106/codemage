@@ -185,7 +185,7 @@ func mirror(t: String, v: Variant, original: Variant) -> Variant:
 		return null
 	if elem in OPAQUE or not (size(elem) or open_array(elem)):
 		return original
-	if halt or not _readable(v,1) or v in visiting or visiting.size() > 32:
+	if halt or not _readable(v,0) or v in visiting or visiting.size() > 32:
 		return null
 	if elem == "char" and (original is String or original == null):
 		return c_string(v)
