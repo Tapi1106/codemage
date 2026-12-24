@@ -60,7 +60,7 @@ func test_python_quest_references_pass() -> void:
 	GameState.new_game("python")
 	var count := 0
 	for q in Quests.defs.values():
-		if not q.get("python", false):
+		if not q.has("code_language"):
 			continue
 		count += 1
 		var result := Quests.evaluate_def(q, q.solution)
@@ -80,7 +80,7 @@ func test_python_boss_spells_preserve_unedited_combat() -> void:
 	GameState.new_game("python")
 	for id in variants:
 		var definition := BossSpellDef.load_def(id)
-		assert_true(definition.python_mode)
+		assert_eq(definition.language.id, "python")
 		var result := definition.evaluate(definition.source, 80, host, 81)
 		assert_true(result.ok, "%s: %s" % [id, result])
 		if result.ok and cpp[id].ok:
@@ -133,10 +133,10 @@ func test_python_main_quests_do_not_require_unported_cpp_exercises() -> void:
 	for region in range(1, 18):
 		var main: Dictionary = Quests.defs["r%d_main" % region]
 		assert_false(main.requires.is_empty(), main.id)
-		assert_true(main.requires.any(func(id): return Quests.defs[id].get("python", false)), main.id)
+		assert_true(main.requires.any(func(id): return Quests.defs[id].has("code_language")), main.id)
 		for id in main.requires:
 			var q: Dictionary = Quests.defs[id]
-			assert_true(q.get("python", false) or q.type in ["talk", "combat", "boss"], id)
+			assert_true(q.has("code_language") or q.type in ["talk", "combat", "boss"], id)
 
 
 func test_programming_language_is_per_save_and_legacy_defaults_cpp() -> void:
@@ -165,8 +165,8 @@ func test_python_field_lessons_keep_original_tests() -> void:
 		if lesson.is_empty():
 			continue
 		count += 1
-		assert_true(lesson.get("python", false), quest.id)
-		var exercise := {"type": "write_function", "python": true, "tests": lesson.tests, "entry": lesson.entry}
+		assert_true(lesson.has("code_language"), quest.id)
+		var exercise := {"type": "write_function", "code_language": "python", "tests": lesson.tests, "entry": lesson.entry}
 		assert_true(Quests.evaluate_def(exercise, lesson.solution).passed, quest.id)
 		assert_false(Quests.evaluate_def(exercise, lesson.template).passed, quest.id)
 	assert_eq(count, 155)
@@ -196,7 +196,7 @@ func test_all_code_quests_use_python_and_solutions_are_playable() -> void:
 		if not Quests.is_code_quest(id):
 			continue
 		var quest: Dictionary = Quests.defs[id]
-		assert_true(quest.get("python", false), id)
+		assert_true(quest.has("code_language"), id)
 		assert_ne(quest.type, "native", id)
 		if quest.type == "demo":
 			continue
@@ -221,15 +221,15 @@ func test_python_lessons_codex_and_board_share_curriculum() -> void:
 		assert_eq(output.text, str(lesson.question.options[lesson.question.correct]), topic)
 		assert_true(Codex.bbcode(topic).contains("def ukazka"))
 		var challenge := Knowledge.instantiate(template, rng)
-		assert_true(challenge.python)
+		assert_true(challenge.code_language == "python")
 		assert_true(Quests.evaluate_def(challenge, challenge.solution).passed, topic)
 		assert_false(Quests.evaluate_def(challenge, challenge.starter_code).passed, topic)
 		Lessons.mark_seen(topic)
 	assert_eq(Knowledge.refresh_board(3).size(), 3)
-	assert_true(Knowledge.make_duel(4).python)
+	assert_true(Knowledge.make_duel(4).code_language == "python")
 	GameState.new_game("cpp")
 	assert_true(Codex.has_entry("pointers"))
-	assert_false(Knowledge.templates[0].get("python", false))
+	assert_false(Knowledge.templates[0].has("code_language"))
 
 
 func test_python_master_rounds_are_seeded_and_independent_of_cpp() -> void:
@@ -243,7 +243,7 @@ func test_python_master_rounds_are_seeded_and_independent_of_cpp() -> void:
 			assert_false(round_def.has("error"), "%s: %s" % [challenge.id, round_def.get("error", "")])
 			if round_def.has("error"):
 				continue
-			assert_true(round_def.python)
+			assert_true(round_def.code_language == "python")
 			assert_eq(round_def.tests.size(), 6)
 			assert_true(Quests.evaluate_def(round_def, round_def.solution).passed, challenge.id)
 			assert_false(Quests.evaluate_def(round_def, round_def.starter_code).passed, challenge.id)
@@ -263,8 +263,8 @@ func test_python_repairs_and_skip_quiz() -> void:
 	var workshop: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/forest_golem.json"))
 	for original in repairs.values() + workshop:
 		var repair := Tutorial.repair_lesson(original)
-		assert_true(repair.python, repair.entry)
-		var q := {"type": "write_function", "python": true, "entry": repair.entry, "tests": repair.tests}
+		assert_true(repair.code_language == "python", repair.entry)
+		var q := {"type": "write_function", "code_language": "python", "entry": repair.entry, "tests": repair.tests}
 		assert_true(Quests.evaluate_def(q, repair.solution).passed, repair.entry)
 		assert_false(Quests.evaluate_def(q, repair.template).passed, repair.entry)
 

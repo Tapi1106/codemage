@@ -6,14 +6,6 @@ const STYLE_COUNT := 6
 enum WandStyle { BASIC, WOODLAND, RUNIC, CROWN, ECLIPSE, EMBER }
 const STYLES := [["", ""], ["Lesní", "Woodland"], ["Runová", "Runic"], ["Korunní", "Crown"], ["Zatměná", "Eclipse"], ["Žhavá", "Ember"]]
 const SLOTS := ["armor", "helmet", "gloves", "boots", "amulet", "ring", "wand"]
-const PYTHON_HOOKS := {
-	"armor": ["def onHit(incoming, me):", 'return {"amount": incoming["amount"] * 8 // 10}'],
-	"helmet": ["def onSpellIncoming(spell, me):", 'return {"damage": spell["damage"] - 2}'],
-	"gloves": ["def onCast(spell, me):", 'return {"damage": spell["damage"] + 1}'],
-	"boots": ["def onDash(me):", "me.shield(3, 0.5)"],
-	"amulet": ["def onTick(me, dt):", "print(me.hp())"],
-	"ring": ["def onEvent(event, me):", "me.heal(2)"],
-}
 
 @export var id := ""
 @export var slot := "armor"
@@ -97,15 +89,16 @@ func entry() -> String:
 
 
 func signature() -> String:
-	if GameState.coding_language == "python" and PYTHON_HOOKS.has(slot):
-		return PYTHON_HOOKS[slot][0]
-	return str(templates().slots[slot].signature)
+	return str(CodeLanguage.current().hook(slot).get("signature", templates().slots[slot].signature))
 
 
 func sample_code() -> String:
-	if GameState.coding_language == "python" and PYTHON_HOOKS.has(slot):
-		return "%s\n    %s\n" % PYTHON_HOOKS[slot]
-	return str(templates().slots[slot].sample)
+	return str(CodeLanguage.current().hook(slot).get("sample", templates().slots[slot].sample))
+
+
+## Kód čerstvého předmětu, do kterého hráč ještě nic nenapsal.
+func empty_code() -> String:
+	return str(CodeLanguage.current().hook(slot).get("empty", signature() + " {\n    \n}\n"))
 
 
 func info() -> Dictionary:
@@ -145,7 +138,7 @@ func compile() -> bool:
 		return false
 	var r: Dictionary = runtime.compile(code, code_flags(), GameState.language)
 	diagnostics = r.diagnostics
-	statements = int(r.statements) if GameState.coding_language == "python" else runtime.count_statements("")
+	statements = runtime.count_statements("") if CodeLanguage.current().is_cpp() else int(r.statements)
 	if not r.ok:
 		return false
 	if not runtime.has_function(entry()):

@@ -76,9 +76,9 @@ func _fit_reading_column() -> void:
 
 func _on_open() -> void:
 	if _chapters.is_empty():
-		var path := "res://data/guidebook_python.json" if GameState.coding_language == "python" else CONTENT
-		_chapters = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if GameState.coding_language == "python":
+		var language := CodeLanguage.current()
+		_chapters = JSON.parse_string(FileAccess.get_file_as_string(CONTENT)) if language.is_cpp() else language.data("guidebook").duplicate()
+		if language.id == "python":
 			_chapters.push_front(_python_chapter())
 		var group := ButtonGroup.new()
 		for i in _chapters.size():
@@ -174,9 +174,10 @@ func _render_sections(sections: Array) -> void:
 		var example: String = section.get("code", "")
 		if not slot.is_empty():
 			var template: Dictionary = ItemData.templates().slots[slot]
-			if GameState.coding_language == "python":
-				if ItemData.PYTHON_HOOKS.has(slot) and example.is_empty():
-					example = str(ItemData.PYTHON_HOOKS[slot][0])
+			var hook := CodeLanguage.current().hook(slot)
+			if not CodeLanguage.current().is_cpp():
+				if example.is_empty():
+					example = str(hook.get("signature", ""))
 			else:
 				example = str(template.sample if slot == "armor" else template.signature)
 		if not example.is_empty():
@@ -189,7 +190,7 @@ func _python_chapter() -> Dictionary:
 		{"heading_cs": "Funkce a odsazení", "heading_en": "Functions and indentation",
 			"text_cs": "Po hlavičce def následuje dvojtečka. Odsazené řádky tvoří tělo funkce. Název proměnné typ nepředepisuje.",
 			"text_en": "A def header ends with a colon. Indented lines are the function body. Assign a value without declaring a variable type.",
-			"code": GameState.PYTHON_STARTER},
+			"code": CodeLanguage.of("python").starter},
 		{"heading_cs": "Dělení a cykly", "heading_en": "Division and loops",
 			"text_cs": "Operátor / dává desetinný výsledek, // zaokrouhluje dolů. range(stop) končí před hodnotou stop.",
 			"text_en": "/ gives a floating-point result. // rounds down. range(stop) stops before the stop value.",

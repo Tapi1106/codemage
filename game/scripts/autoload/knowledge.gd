@@ -7,7 +7,6 @@ signal concept_changed(id: String, status: String)
 signal board_refreshed
 
 const DATA := "res://data/knowledge/concepts.json"
-const PYTHON_DATA := "res://data/knowledge/python.json"
 const CHALLENGES := "res://data/knowledge/challenges.json"
 const BOARD_SIZE := 3
 const REVIEW_AGE := 6        ## D-162: po kolika dokončených úlohách je pojem „dávno“ (opakování ×2)
@@ -26,22 +25,15 @@ var progress: Dictionary = {}
 var clock := 0                 ## počítadlo dokončených úloh (stáří pojmů)
 var board: Array = []          ## aktuální výzvy na nástěnce (definice ve formátu questu)
 var board_round := 0
-var _python_data: Dictionary = {}
 
 
 func _ready() -> void:
 	load_curriculum()
 
 
-func python_curriculum() -> Dictionary:
-	if _python_data.is_empty():
-		_python_data = JSON.parse_string(FileAccess.get_file_as_string(PYTHON_DATA))
-	return _python_data
-
-
 func load_curriculum() -> void:
-	var python := GameState.coding_language == "python"
-	var d: Dictionary = python_curriculum() if python else JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	var language := CodeLanguage.current()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if language.is_cpp() else language.curriculum()
 	by_id.clear()
 	concepts = d.concepts
 	mastery_quests = int(d.get("mastery_quests", 3))
@@ -50,7 +42,7 @@ func load_curriculum() -> void:
 	region_order = d.get("region_order", [])
 	for c in concepts:
 		by_id[c.id] = c
-	var ch: Dictionary = d if python else JSON.parse_string(FileAccess.get_file_as_string(CHALLENGES))
+	var ch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHALLENGES)) if language.is_cpp() else d
 	templates = ch.challenges
 
 
@@ -177,6 +169,14 @@ func refresh_board(seed_value := -1) -> Array:
 	return board
 
 
+## Text s dosazenou hodnotou; samotné číslo zůstane číslem.
+func _filled(cell: Variant, sub: Callable) -> Variant:
+	if not cell is String or not cell.contains("{"):
+		return cell
+	var value: String = sub.call(cell)
+	return int(value) if value.is_valid_int() else value
+
+
 ## Šablona výzvy → konkrétní úloha: dosadí čísla a dopočítá očekávané výsledky referenčním řešením.
 func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var vals := {}
@@ -189,20 +189,28 @@ func instantiate(t: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 		return s
 	var solution: String = sub.call(str(t.solution))
 	var tests: Array = []
-	var rt: RefCounted = GameState.PythonRuntime.new() if t.get("python", false) else CppLiteRuntime.new()
+	var rt := CodeLanguage.for_quest(t).runtime()
 	rt.compile(solution, CppLiteRuntime.flags_for_phase(8), "cs")
 	rt.set_host(func(_fn, _a): return null)
 	for tt in t.tests:
 		var args: Array = []
 		for a in tt.get("args", []):
 			args.append(int(sub.call(str(a))) if typeof(a) == TYPE_STRING else a)
-		var r: Dictionary = rt.run(str(t.entry), args, {"max_steps": 10000})
-		tests.append({"args": args, "expect": r.return_value, "visible": tt.get("visible", true), "category": tt.get("category", "")})
+		var test: Dictionary = tt.duplicate(true)
+		test.args = args
+		test.visible = tt.get("visible", true)
+		test.category = tt.get("category", "")
+		if tt.has("tables"):   # SQL: čísla výzvy se dosadí i do řádků tabulek
+			for table in test.tables.values():
+				table.rows = table.rows.map(func(row): return row.map(func(cell): return _filled(cell, sub)))
+		var r: Dictionary = rt.run(str(t.entry), args, Quests.run_options(test, 10000))
+		test.expect = r.return_value
+		tests.append(test)
 	# D-162: pojem dlouho nepoužitý → „Opakování“ s dvojnásobnou odměnou
 	var stale: bool = t.concepts.all(func(c): return progress.has(c) and clock - int(progress[c].last_used) >= REVIEW_AGE)
 	var title_prefix := ("Opakování ×2: " if Loc.language == "cs" else "Review ×2: ") if stale else ""
 	return {"id": "board_%s_%d" % [t.id, board_round], "template": t.id, "type": "write_function", "entry": t.entry, "review": stale,
-		"python": t.get("python", false), "signature": t.signature, "phase": int(t.get("phase", 1)), "concepts": t.concepts,
+		"code_language": t.get("code_language", "cpp"), "signature": t.signature, "phase": int(t.get("phase", 1)), "concepts": t.concepts,
 		"title": title_prefix + sub.call(Tutorial.txt(t.title)), "story": sub.call(Tutorial.txt(t.story)),
 		"starter_code": sub.call(str(t.starter_code)), "solution": solution, "tests": tests, "constraints": {}}
 

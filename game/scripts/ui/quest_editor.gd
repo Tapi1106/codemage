@@ -11,6 +11,8 @@ var _story: Label
 var _compiler_check: Button
 var _meta: Label
 var _results: RichTextLabel
+var _tables: RichTextLabel         ## SQL: tabulky, se kterými úkol začíná
+var _tables_heading: Label
 var _results_column: VBoxContainer
 var _hints: RichTextLabel
 var _replay_case := -1
@@ -123,7 +125,7 @@ func _init() -> void:
 	_code_view = CodeEdit.new()
 	_code_view.editable = false
 	_code_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_code_view.syntax_highlighter = CppHighlighter.new()
+	_code_view.syntax_highlighter = LanguageHighlighter.new()
 	_code_view.gutters_draw_line_numbers = true
 	_answer_box.add_child(_code_view)
 	var al := label("Co se vypíše?" if Loc.language == "cs" else "What is printed?")
@@ -139,6 +141,15 @@ func _init() -> void:
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 6)
 	_split.add_child(right)
+	_tables_heading = _heading("Tabulky" if Loc.language == "cs" else "Tables")
+	right.add_child(_tables_heading)
+	_tables = RichTextLabel.new()
+	_tables.bbcode_enabled = true
+	_tables.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tables.custom_minimum_size.y = 130
+	_tables.add_theme_stylebox_override("normal", UiTheme.parchment_style())
+	_tables.add_theme_color_override("default_color", UiTheme.INK)
+	right.add_child(_tables)
 	right.add_child(_heading("Výsledky testů" if Loc.language == "cs" else "Test results"))
 	_results = RichTextLabel.new()
 	_results.bbcode_enabled = true
@@ -260,7 +271,7 @@ func run_program() -> Dictionary:
 		return _run_native_program()
 	if qdef.get("type") != "program":
 		return {}
-	var rt: RefCounted = GameState.PythonRuntime.new() if qdef.get("python", false) else CppLiteRuntime.new()
+	var rt := CodeLanguage.for_quest(qdef).runtime()
 	var c: Dictionary = rt.compile(current_code(), Quests.flags_for(qdef), GameState.language)
 	_program_output.text = ""
 	_program_status.text = ""
@@ -311,7 +322,7 @@ func open_quest(id: String) -> void:
 	var q: Dictionary = Quests.defs[id]
 	var starter := str(q.get("starter_code", ""))
 	var code := str(Quests.solutions.get(id, starter))
-	if q.get("python", false) and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
+	if CodeLanguage.for_quest(q).id == "python" and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
 		code = starter
 	_open(q, Quests.title(id), Quests.story(id), code)
 	_maybe_lesson(q)
@@ -362,7 +373,7 @@ func open_function(title: String, desc: String, fdef: Dictionary, code: String, 
 	_field_draft_id = field_draft_id
 	code = str(Quests.solutions.get(field_draft_id, code)) if not field_draft_id.is_empty() else code
 	var q := {"id": "", "type": "write_function", "entry": fdef.entry, "phase": int(fdef.get("phase", 1)),
-		"python": fdef.get("python", false), "starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
+		"code_language": fdef.get("code_language", "cpp"), "starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
 	_open(q, title, desc, code)
 	on_solved = solved
 
@@ -408,7 +419,8 @@ func _update_compiler_status(rescan: bool) -> void:
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	_retire_build()
 	qdef = q
-	code_panel.python_mode = q.get("python", false)
+	code_panel.code_language = CodeLanguage.for_quest(q)
+	(_code_view.syntax_highlighter as LanguageHighlighter).language = code_panel.code_language
 	duel_left = 0.0
 	_main.visible = true
 	lesson_panel.visible = false
@@ -421,6 +433,10 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	last_result = {}
 	title_label.text = title
 	_story.text = story
+	_tables.text = SqlTables.of_quest(q)
+	_tables.scroll_to_line(0)
+	_tables.visible = not _tables.text.is_empty()
+	_tables_heading.visible = _tables.visible
 	_compiler_check.visible = q.type == "native" and str(q.get("id", "")) == "r10_kovarna"
 	if _compiler_check.visible:
 		_update_compiler_status.call_deferred(false)
@@ -452,7 +468,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		_parsons.setup(q.lines, q.get("distractors", []), hash(q.id) % 1000)
 		if Quests.solutions.has(quest_id):
 			for line in str(Quests.solutions[quest_id]).split("\n", false):
-				_parsons.add_line(line if q.get("python", false) else line.strip_edges())
+				_parsons.add_line(line if CodeLanguage.for_quest(q).id == "python" else line.strip_edges())
 	elif predict:
 		_code_view.text = q.code
 		_answer.text = str(Quests.solutions.get(quest_id, "")) if quest_id != "" else ""
@@ -693,19 +709,22 @@ func _can_replay_case() -> bool:
 func _quest_trace(rt: RefCounted, statements: bool) -> Dictionary:
 	if qdef.is_empty() or not qdef.has("entry"):
 		return {}
-	var args: Array = []
+	var case := {}
 	var tests: Array = qdef.get("tests", [])
 	if _replay_case >= 0:
-		args = tests[_replay_case].get("args", [])
+		case = tests[_replay_case]
 	else:
 		for t in tests:
 			if t.get("visible", true):
-				args = t.get("args", [])
+				case = t
 				break
-	if qdef.get("python", false):
-		args = Quests._python_argument(args)
+	var args: Array = case.get("args", [])
+	var options := {"max_steps": 20000, "trace": true, "trace_statements": statements, "max_trace": 200}
+	if not CodeLanguage.for_quest(qdef).is_cpp():
+		args = Quests.json_value(args)
+		options.merge(Quests.run_options(case, 20000))
 	rt.set_host(func(_fn, _a): return null)
-	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "trace_statements": statements, "max_trace": 200})
+	return rt.run(str(qdef.entry), args, options)
 
 
 func _on_run_pressed() -> void:
@@ -872,6 +891,8 @@ func format_results(r: Dictionary) -> String:
 				lines.append(("Očekáváno: " if Loc.language == "cs" else "Expected: ") + "[code]%s[/code]" % str(t.expect).c_escape().replace("[", "[lb]"))
 				if not t.message.is_empty():
 					lines.append(str(t.message).replace("[", "[lb]"))
+		elif t.visible and t.has("tables"):
+			lines.append(_table_result(t, mark))
 		elif t.visible:
 			var call := "%s(%s)" % [entry, ", ".join(t.args.map(func(a): return _fmt(a)))]
 			if ok:
@@ -941,9 +962,15 @@ static func showcase_text(q: Dictionary, r: Dictionary) -> String:
 	var key := ("cs" if cs else "en") if ok or not sc.has("bad_cs") else ("bad_cs" if cs else "bad_en")
 	var text := str(sc.get(key, ""))
 	var args: Array = t.get("args", [])
-	for i in args.size():
-		text = text.replace("{%d}" % i, _fmt(args[i]))
 	var actual: Variant = t.get("actual")
+	if t.has("tables"):   # SQL: první řádek první tabulky a poslední sloupec prvního řádku výsledku
+		var first: Dictionary = t.tables.values()[0] if not t.tables.is_empty() else {}
+		args = first.rows[0] if not first.get("rows", []).is_empty() else []
+		if actual is Array:
+			actual = actual[0][-1] if not actual.is_empty() else ("nic" if cs else "nothing")
+	for i in args.size():
+		var shown := _fmt(args[i])
+		text = text.replace("{%d}" % i, shown.trim_prefix("\"").trim_suffix("\"") if t.has("tables") else shown)
 	text = text.replace("{result}", _fmt(actual).trim_prefix("\"").trim_suffix("\""))
 	if sc.has("words") and typeof(actual) == TYPE_BOOL:
 		var w: Array = sc.words["true" if actual else "false"]
@@ -1011,6 +1038,22 @@ func _on_result_meta(meta: Variant) -> void:
 		if not select_file(file) and not select_file(file.get_file()):
 			return
 	code_panel.go_to_line(int(link.get_slice(":", 1)), int(link.get_slice(":", 2)))
+
+
+## Výsledek testu v SQL: co dotaz vrátil, při chybě i co měl vrátit a z jakých tabulek.
+func _table_result(t: Dictionary, mark: String) -> String:
+	var cs := Loc.language == "cs"
+	var got: String = SqlTables.rows(t.columns, t.actual) if t.actual is Array else "[color=#7a1f2b][b]%s[/b][/color]" % str(t.actual).replace("[", "[lb]")
+	if t.passed:
+		return "%s [b]%s %d[/b]\n%s" % [mark, "Test", int(t.index), got]
+	var expected := SqlTables.rows(t.columns if t.actual is Array and _same_width(t) else [], t.expect)
+	return "%s [b]%s %d[/b]\n%s\n%s\n[color=#2f6b3a][b]%s[/b][/color]\n%s\n[color=#7a1f2b][b]%s[/b][/color]\n%s" % [mark, "Test", int(t.index),
+		"Pro tyto tabulky:" if cs else "For these tables:", SqlTables.view(t.tables), "očekáváno:" if cs else "expected:", expected,
+		"dostal jsi:" if cs else "you got:", got]
+
+
+static func _same_width(t: Dictionary) -> bool:
+	return t.expect.is_empty() or t.expect[0].size() == t.columns.size()
 
 
 ## Čísla z JSONu jsou float – celá čísla vypisuj bez „.0“.

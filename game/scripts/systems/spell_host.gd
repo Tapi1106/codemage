@@ -119,7 +119,7 @@ func call_api(fn: String, args: Array) -> Variant:
 		"Mage.maxHp": return caster.max_hp if is_instance_valid(caster) else 100
 		"Mage.recoverMana":
 			if not accepts_guard_recovery:
-				var event_name := "Event.SHIELD_BLOCK" if GameState.coding_language == "python" else "Event::ShieldBlock"
+				var event_name := CodeLanguage.current().event("SHIELD_BLOCK")
 				return {"_error": ("Mana se takto vrací jen z prstenu při %s." if Loc.language == "cs"
 					else "Only a ring can recover mana this way, during %s.") % event_name}
 			guard_recovery = clampi(guard_recovery + clampi(int(args[1]), 0, 4), 0, 4)

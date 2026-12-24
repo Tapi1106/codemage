@@ -41,13 +41,13 @@ static func _is_ident(c: String) -> bool:
 
 ## Token na pozici (sloupec 0-based) v textu řádku: identifikátor, číslo, operátor nebo závorka.
 ## „Fire“ v „Element::Fire“ vrací „Element::Fire“.
-static func token_at(line_text: String, col: int, python := false) -> String:
+static func token_at(line_text: String, col: int, language := CodeLanguage.of("cpp")) -> String:
 	if col < 0 or col >= line_text.length():
 		return ""
 	# komentář
-	var comment := line_text.find("#" if python else "//")
+	var comment := line_text.find(language.comment)
 	if comment >= 0 and col >= comment:
-		return "#" if python else "//"
+		return language.comment
 	var c := line_text[col]
 	if _is_ident(c):
 		var a := col
@@ -65,7 +65,7 @@ static func token_at(line_text: String, col: int, python := false) -> String:
 				s -= 1
 			return line_text.substr(s, a - 2 - s) + "::" + word
 		return word
-	if c == "\"" or (python and c == "'"):
+	if c == "\"" or (c == "'" and not language.is_cpp()):
 		return "#string"
 	for start in [col - 1, col]:
 		if start >= 0 and start + 2 <= line_text.length():
@@ -91,12 +91,14 @@ static func explain_token(token: String) -> Dictionary:
 	return {"text": str(e.get(lang, e.get("cs", ""))), "codex": str(e.get("codex", "")), "token": token}
 
 
-static func tooltip(line_text: String, col: int, python := false) -> String:
-	var tok := token_at(line_text, col, python)
-	var e := explain_token(tok) if not python else {}
-	if python and PYTHON_TOPICS.has(tok):
-		var id: String = PYTHON_TOPICS[tok]
-		e = {"text": Lessons.tip(id), "codex": id}
+static func tooltip(line_text: String, col: int, language := CodeLanguage.of("cpp")) -> String:
+	var tok := token_at(line_text, col, language)
+	var e := explain_token(tok) if language.is_cpp() else {}
+	if not language.is_cpp():
+		var topics: Dictionary = PYTHON_TOPICS if language.id == "python" else language.curriculum().get("tokens", {})
+		var id := str(topics.get(tok, topics.get(tok.to_upper(), "")))
+		if id != "":
+			e = {"text": Lessons.tip(id), "codex": id}
 	if e.is_empty():
 		return ""
 	var shown := tok

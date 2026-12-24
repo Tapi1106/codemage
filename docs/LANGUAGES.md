@@ -112,17 +112,67 @@ Výbava, sestavení a kouzla bossů upravují připravenou tabulku s jedním ř�
 
 ## Obsah jazyka
 
-`game/data/languages/<id>/` obsahuje `quests.json`, `curriculum.json`, `dialogue.json`, `guidebook.json`, `prologue.json`, `repairs.json`, `boss_spells.json`, `field_lessons.json` a `master.json` ve stejném tvaru jako data Pythonu. Úkol má navíc `giver` (jiný zadavatel) a u SQL testy:
+`game/data/languages/<id>/*.json` se needituje ručně. Píše se v `tools/data/languages/<id>/*.py`: každý modul má funkci `fill(lang)` a volá metody třídy `Language` z `kit.py` (popis je u nich). Pak:
 
-```json
-{"tables": {"zasoby": {"columns": ["nazev", "kusy"], "rows": [["chleba", 4]]}}, "expect": [["chleba", 4]], "ordered": false, "check": "", "visible": true}
+```bash
+py -3.12 tools/data/languages/build.py javascript    # sestaví JSON a vypíše, co chybí nebo nesedí
+py -3.12 tools/data/languages/verify.py javascript   # řešení a výpisy spustí ve skutečném překladači
 ```
 
-`check` je dotaz, kterým se po úkolu s `INSERT`, `UPDATE` nebo `CREATE` přečte výsledek. Prázdný znamená výsledek posledního `SELECT`.
+Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 repair topics]`, hotové jazyky celé `game/tests/test_languages.gd`. Vzor úkolů je `tools/data/languages/c/r01_vesnice.py`, pro SQL `tools/data/languages/sql/r01_vesnice.py`.
 
-Pravidla obsahu:
+Jazyk má:
 
-- Čeština i angličtina, tykání, konkrétní zadání, které řekne vstup, výstup a hraniční případ. Zadání nesmí prozradit řešení.
-- Učí to, co je pro jazyk typické. Pozdní oblasti nejsou přepis C++.
-- Vzorové řešení projde všemi testy ve hře i ve skutečném překladači (`tools/data/languages/verify.py`), šablona neprojde.
-- Vidět jsou aspoň dva testy, skryté pokrývají hranice.
+| Část | Volání | Počet |
+|---|---|---|
+| úkoly oblastí | `write`, `fix`, `modify`, `blanks`, `parsons`, `predict`, `demo`, `program`, `hack`, `puzzle` | 181, každý kódový úkol z `game/data/quests` |
+| malé úlohy polních úkolů | `field` | aspoň 5 na oblast, rozdělí se jejím polním úkolům |
+| témata (Kodex, minilekce, Strom Znalostí, nástěnka) | `topic` | aspoň 23, každá oblast aspoň jedno |
+| oblasti ve Stromu Znalostí | `region` | 17, kde se jméno liší |
+| repliky | `say` | všude, kde původní replika mluví o C++ nebo o jiném tématu |
+| rozbité věci ve vesnici a dílna golema | `repair` | 6 |
+| kouzla bossů | `boss_spell` | 29 |
+| Tabule Mistrů | `challenge` | 8 |
+| příručka | `guide_section` | každý oddíl, který mluví o C++ nebo ukazuje kód |
+| prolog | `prologue` | 1 |
+
+### Pravidla
+
+- Čeština i angličtina. Hráči se tyká. Zadání řekne vstup, výstup a hraniční případ, neprozradí řešení a nemluví o rozhraní hry.
+- Úkol patří k postavě: pekař řeší pečivo, kartograf mapy. Zadavatele (`giver`) vybírej z postav oblasti. Aspoň 60 úkolů má jiného zadavatele než C++, žádná postava oblasti nezůstane bez práce.
+- Úkol je vlastní, ne přepis z C++ ani z jiného jazyka: jiný název, jiný příběh a pokud to jde i jiné čísla a jiný problém. Oblast drží své téma z osnovy níže a obtížnost roste.
+- Druh úkolu se smí proti C++ změnit. V každé oblasti zůstanou aspoň tři různé druhy.
+- Učí to, co je pro jazyk typické. Začátečník v prvních oblastech nepotřebuje nic, co se ještě neučilo.
+- Vzorové řešení projde ve hře i ve skutečném překladači, šablona neprojde. `fix` má v šabloně jednu skutečnou chybu, kterou hráč opravdu dělá.
+- Dva a víc testů je vidět, skryté hlídají hranice (nula, prázdno, jeden prvek, rovnost, záporné číslo).
+- `uses` a `avoid` jen tam, kde má hráč procvičit určitý zápis (`filter`, `JOIN`). Řešení jinou správnou cestou jinak musí projít.
+- První nápověda řekne, na co se zaměřit, druhá pojmenuje princip. Celé řešení přidá hra sama jako poslední.
+- Jména v kódu jsou česky bez háčků (`pocet`, `cenaHusy`) podle zvyku jazyka.
+
+### Osnovy
+
+| Oblast | JavaScript | C# | Java | C | SQL |
+|---|---|---|---|---|---|
+| 1 Vesnice | `let`, `const`, čísla, `/`, `Math.trunc`, `%`, `` `${x}` `` | `int`, `double`, `var`, dělení, `%`, `$"{x}"` | `int`, `double`, `final`, dělení, `%`, spojení textu | `int`, `double`, `char`, `const`, dělení, `%`, `printf` | `SELECT`, výrazy, `AS`, dělení, `%`, `\|\|` |
+| 2 Les | `if`, `===`, pravdivost, `&&`, `\|\|`, `?:`, `switch` | `if`, `&&`, `\|\|`, `?:`, výraz `switch` | `if`, `&&`, `\|\|`, `?:`, `switch` se šipkou | `if`, nula je nepravda, `&&`, `\|\|`, `switch` s `break` | `WHERE`, `AND`, `OR`, `NOT`, `IN`, `BETWEEN`, `LIKE` |
+| 3 Hory | `for`, `while`, `break`, vnořené cykly | `for`, `while`, `foreach`, vnořené cykly | `for`, `while`, for-each, vnořené cykly | `for`, `while`, `do`, vnořené cykly, `printf` v cyklu | `ORDER BY`, `LIMIT`, `OFFSET`, `DISTINCT`, `COUNT`, `SUM`, `MIN`, `MAX` |
+| 4 Město | funkce, výchozí parametry, `=>`, uzávěry, rekurze | metody, výchozí a pojmenované parametry, `out`, `ref`, přetížení, rekurze | metody, přetížení, rozsah platnosti, rekurze | prototypy, předání hodnotou, `static`, rozsah platnosti, rekurze | `CASE`, `ROUND`, `ABS`, `LENGTH`, `SUBSTR`, `UPPER`, `REPLACE`, `CAST` |
+| 5 Bažina | pole, `push`, `slice`, `for…of`, řetězce | `int[]`, `List<T>`, dvourozměrné pole, `string` | `int[]`, `ArrayList`, dvourozměrné pole, `String`, `StringBuilder` | pole s délkou, `char[]` a koncová nula, `strlen`, dvourozměrné pole | `GROUP BY`, `HAVING`, `AVG`, `GROUP_CONCAT` |
+| 6 Propast | sdílené objekty, kopie `...`, `null`, `undefined`, `?.`, `??` | hodnotové a odkazové typy, `null`, `?.`, `??`, `int?` | odkazy, `null`, `==` proti `equals`, kopie | ukazatele, `&`, `*`, `NULL`, změna přes ukazatel, posun ukazatele | `JOIN`, `LEFT JOIN`, `NULL`, `IS NULL`, `COALESCE`, spojení tabulky se sebou |
+| 7 Citadela | objekty, `class`, `this`, `extends`, metody | třídy, vlastnosti, `private`, dědičnost, `override`, `interface` | třídy, `private`, konstruktory, `extends`, `interface`, `@Override` | `struct`, `enum`, `typedef`, `->`, pole struktur | `CREATE TABLE`, `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `DEFAULT`, `CHECK` |
+| 8 Věž | `map`, `filter`, `reduce`, `sort` s porovnáním, funkce vracející funkci | generika, lambdy, LINQ | generika, lambdy, proudy, `Comparator` | ukazatele na funkci, vlastní řazení, půlení intervalu | vnořené dotazy, `EXISTS`, `UNION`, `INTERSECT`, `EXCEPT` |
+| 9 Jádro | `throw`, `try`, `catch`, `finally`, vlastní chyba | `throw`, `try`, `catch`, `finally`, vlastní výjimka | `throw`, `try`, `catch`, `finally`, vlastní výjimka | návratové kódy, výsledek přes ukazatel, kontrola mezí, `assert` | `INSERT`, `UPDATE`, `DELETE`, `INSERT … SELECT`, porušené pravidlo tabulky |
+| 10 Brána | programy: `readline`, `Number`, `split`, výpis | programy: `Console.ReadLine`, `int.Parse`, `Split` | programy: `IO.readln`, `Integer.parseInt`, `split` | programy: `scanf`, `printf` a jejich formáty | skripty: založ tabulku, naplň ji, vypiš přehled |
+| 11 Hlavičky | rozklad `{a, b}` a `[a, b]`, zbytek `...`, malé funkce s jasným rozhraním | `static` třídy, rozhraní jako dohoda, `record` | `static` metody, rozhraní jako dohoda, `record`, výčet | prototypy, `static` funkce a stav, rozhraní modulu | rozdělení dat do tabulek, `REFERENCES`, `CREATE VIEW` |
+| 12 Sklady | `Map`, `Set`, `Object.entries`, kolik kroků to stojí | `Dictionary`, `HashSet`, `Queue`, `Stack` | `HashMap`, `HashSet`, `ArrayDeque` | zásobník, fronta, spojový seznam, tabulka četností | okna: `ROW_NUMBER`, `RANK`, `SUM(…) OVER`, `LAG` |
+| 13 Kovárna | neměnnost, mělká a hluboká kopie, uzávěr jako paměť | `struct` proti `class`, `record` s `with`, kopie seznamu | obranné kopie, `List.of`, `record`, sdílený stav | `malloc`, `calloc`, `free`, kdo paměť vlastní | `BEGIN`, `COMMIT`, `ROLLBACK`, převod mezi účty |
+| 14 Soud | kontrola vstupu, vlastní druh chyby, úklid ve `finally` | `using` a `IDisposable`, `Try…` vzor, `catch … when` | `try` se zdrojem, `Optional`, vlastní výjimka s údaji | úklid při chybě, chybové kódy, žádný únik | `CREATE TRIGGER`, `REFERENCES`, záznam o změnách |
+| 15 Dílna | hledání chyby, testy s `throw new Error` | hledání chyby, testy s `Debug.Assert` | hledání chyby, testy s `assert` | hledání chyby, testy s `assert`, meze polí | kontrolní dotazy, které najdou špatná data |
+| 16 Akademie | skládání funkcí, `flatMap`, `Object.fromEntries`, generické pomocníky | vzory v `switch`, `GroupBy`, `Zip`, výčty | `switch` se vzory a `record`, `Collectors.groupingBy`, `sealed` | bity: masky, posuny, příznaky, obecné funkce | `WITH`, `WITH RECURSIVE`, okna nad skupinami |
+| 17 Dílo | evidence Rady: objekty, `Map`, kontrola, přehled | evidence Rady: záznamy, rozhraní, LINQ, výjimky | evidence Rady: `record`, rozhraní, proudy, výjimky | evidence Rady: struktury, paměť, chybové kódy | evidence Rady: návrh tabulek, triggery, přehledy |
+
+Témata mají v první polovině stejná jména klíčů jako Python (`variables`, `integer_division`, `modulo`, `conditions`, `short_circuit`, `loops`, `functions`, `recursion`, `arrays`, `string`), protože na ně odkazují původní úkoly, a téma `familiar` (pomocník). Ostatní klíče začínají zkratkou jazyka: `js_`, `cs_`, `java_`, `c_`, `sql_`.
+
+### Místa
+
+Polní zadavatelé a jejich cíle si v každém jazyce vymění místa v rámci mapy (`Quests._place_field_quests`), C++ a Python mají původní. Hlavní úkoly se stěhují s postavou: kdo úkol zadává, u toho stojí značka.

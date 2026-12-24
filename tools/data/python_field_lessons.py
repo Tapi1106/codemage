@@ -62,7 +62,7 @@ def main():
         lesson = quest.get("lesson")
         if lesson:
             variants[quest["id"]] = {
-                "python": True,
+                "code_language": "python",
                 "template": convert(lesson["template"]),
                 "solution": convert(lesson["solution"]),
             }

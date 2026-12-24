@@ -31,8 +31,8 @@ def supplemental(defs, function, trial):
         with contextlib.redirect_stdout(output):
             exec(compile(ast.parse(source), "<curriculum>", "exec"), namespace)
             namespace[entry]()
-        variants[id] = {"python": True, "code": source, "starter_code": source,
-                        "python_story": {"cs": cs, "en": en},
+        variants[id] = {"code_language": "python", "code": source, "starter_code": source,
+                        "own_story": {"cs": cs, "en": en},
                         "solution": source if original["type"] == "demo" else output.getvalue().strip()}
 
     show("r2_d1", "vlci = 4\nif vlci >= 3:\n    print('brod')\nelse:\n    print('stezka')",
@@ -110,9 +110,9 @@ def supplemental(defs, function, trial):
         q = defs[id]
         tail = '\nreturn {"hit": hit, "damage": damage, "target": t}'
         source = function(q["entry"], "t, ucitel", body.replace(line, line + "  # [EDIT]") + tail)
-        variants[id] = {"python": True, "starter_code": source,
+        variants[id] = {"code_language": "python", "starter_code": source,
             "solution": source.replace(line + "  # [EDIT]", fixed + "  # [EDIT]"),
-            "python_story": {"cs": cs, "en": en}}
+            "own_story": {"cs": cs, "en": en}}
 
     hack("r2_q11","vzdalenost = 6\nvidi = True\nhit = vidi or vzdalenost < 4\ndamage = 15","hit = vidi or vzdalenost < 4","hit = vidi and vzdalenost < 4","Změň operátor tak, aby osten minul i při viditelnosti na šest sáhů.","Change the operator so the spike misses at six paces even with visibility.")
     hack("r3_q12","hit = True\ndamage = 0\nfor i in range(4):\n    damage += 5","for i in range(4):","for i in range(0):","Uprav range tak, aby se smyčka neprovedla.","Change range so the loop never runs.")
@@ -127,7 +127,7 @@ def supplemental(defs, function, trial):
 
     advanced(defs, variants, add, function)
     for id, (cs, en) in TITLES.items():
-        variants[id]["python_title"] = {"cs":cs,"en":en}
+        variants[id]["own_title"] = {"cs":cs,"en":en}
     return variants
 
 TITLES = {
@@ -155,9 +155,9 @@ TITLES = {
 
 def advanced(defs, variants, add, function):
     def program(id, cs, en, body, cases, starter="pass"):
-        variants[id] = {"type":"program", "python":True, "entry":"main", "constraints":{},
+        variants[id] = {"type":"program", "code_language": "python", "entry":"main", "constraints":{},
             "starter_code":function("main", "", starter), "solution":function("main", "", body),
-            "python_story":{"cs":cs,"en":en},
+            "own_story":{"cs":cs,"en":en},
             "tests":[{"input":given,"expect_output":want + "\n","visible":i < 2}
                      for i,(given,want) in enumerate(cases)]}
 
@@ -238,8 +238,8 @@ def advanced(defs, variants, add, function):
 
 
 def unit_trial(variants, id, subject, args, implementations, cases, cs, en, function):
-    variants[id] = {"type":"write_function","python":True,"entry":"testy","constraints":{},
-        "python_story":{"cs":cs,"en":en},
+    variants[id] = {"type":"write_function","code_language": "python","entry":"testy","constraints":{},
+        "own_story":{"cs":cs,"en":en},
         "starter_code":function("testy","","pass"),
         "solution":function("testy","","\n".join(f"assert {subject}({given}) == {expected}" for given,expected in cases)),
         "tests":[{"args":[],"fixture":function(subject,args,body),"expect_failure":i > 0,

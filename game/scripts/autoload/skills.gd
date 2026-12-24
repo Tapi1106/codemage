@@ -19,7 +19,7 @@ var _reactions: Dictionary = {}   ## "a|b" (seřazené) → reakce
 
 
 static func element_code(enum_name: String) -> String:
-	return "Element." + enum_name.to_upper() if GameState.coding_language == "python" else "Element::" + enum_name
+	return CodeLanguage.current().element(enum_name)
 
 
 func _ready() -> void:

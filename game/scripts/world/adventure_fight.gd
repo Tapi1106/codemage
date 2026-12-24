@@ -176,7 +176,7 @@ func _warn_seal() -> void:
 	_countdown = 3.2
 	var seal_number := _round % 6 + 4
 	_seal = seal_number % 3
-	var first := "int pecet = %d %% 3;" if GameState.coding_language == "cpp" else "pecet = %d %% 3"
+	var first: String = CodeLanguage.current().profile.modulo
 	var code := first % seal_number
 	if Loc.language != "cs":
 		code = code.replace("pecet", "seal")

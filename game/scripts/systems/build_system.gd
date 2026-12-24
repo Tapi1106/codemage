@@ -47,7 +47,7 @@ static func evaluate(code: String, available := -1) -> Dictionary:
 				out.errors.append("řádek %d: %s" % [d.line, d.message])
 		return out
 	if not rt.has_function("build"):
-		out.errors.append("chybí funkce def build():" if GameState.coding_language == "python" else "chybí funkce Stats build()")
+		out.errors.append(CodeLanguage.current().missing("build"))
 		return out
 	rt.set_host(func(fn, _a): return GameState.level if fn == "level" else null)
 	var r: Dictionary = rt.run("build", [], {"max_steps": int(Balance.build.max_steps)})
@@ -55,7 +55,7 @@ static func evaluate(code: String, available := -1) -> Dictionary:
 		out.errors.append(r.errors[0].message if not r.errors.is_empty() else r.error_kind)
 		return out
 	if not r.return_value is Dictionary:
-		out.errors.append("build() musí vrátit slovník s celými počty bodů.")
+		out.errors.append("build() musí vrátit body všech vlastností." if Loc.language == "cs" else "build() must return points for all stats.")
 		return out
 	var pts: Dictionary = r.return_value
 	var cost := 0
@@ -120,5 +120,5 @@ static func apply_neutral() -> void:
 static func apply_saved() -> void:
 	var r := evaluate(GameState.build_code)
 	if not r.ok:
-		r = evaluate(GameState.PYTHON_BUILD if GameState.coding_language == "python" else str(Balance.build.default_code))
+		r = evaluate(GameState.default_build())
 	apply(r)

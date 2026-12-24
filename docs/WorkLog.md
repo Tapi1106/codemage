@@ -1,5 +1,12 @@
 # WorkLog
 
+## 2026-12-24 · Vydání v0.1.37-playtest
+
+- Vydání (D-263 až D-267) je na commitu ffc23b1. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.
+- `release_local.py`: cpplite prošlo, GUT 616/617 (1 odložený sanitizer), Windows export se spustil. `test_update.py` prošel na Windows.
+- Zkouška z veřejné adresy, Windows 8/8: v0.1.36 se spouštěčem, spouštěč v0.1.12 včetně výměny, nová instalace bez `gh` i překladače. Čisté Ubuntu 24.04 (headless) 7/7: totéž a nová instalace. Uložené hry beze změny.
+- Neověřeno: plynulost na cílovém notebooku (Latitude 7320 Detachable), úplně čistý počítač s Windows, Linux s grafickým oknem instalátoru.
+
 ## 2026-12-24 · Slabší notebooky, uložené hry, nové rozhraní a velikosti (D-263 až D-267)
 
 - Výkon (stolní PC, kvalita Výkon, 1366×768): snímek 2,9 až 3,4 → 1,0 až 1,2 ms, grafická karta 1,3 až 1,5 → 0,3 až 0,5 ms, 1700 až 1890 → 600 až 765 vykreslení. Při chůzi světem nejdelší snímek 54 → 20 ms, snímků nad 33 ms 59 → 0 z 15 791. **Na cílovém notebooku neměřeno.**

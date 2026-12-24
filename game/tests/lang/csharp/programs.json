@@ -1,0 +1,270 @@
+{
+  "compiler": "mcr.microsoft.com/dotnet/sdk:9.0",
+  "programs": [
+    {
+      "name": "roundTrip",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(1.0/3); Console.WriteLine(0.1+0.2); Console.WriteLine(1e-4); Console.WriteLine(1e-5); Console.WriteLine(1e7); Console.WriteLine(1e17); Console.WriteLine(-0.0);\n    }\n}\n",
+      "output": "0.3333333333333333\n0.30000000000000004\n0.0001\n1E-05\n10000000\n1E+17\n-0\n"
+    },
+    {
+      "name": "truncation",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int x=-17; x/=3; Console.WriteLine(x); x%=2; Console.WriteLine(x);\n    }\n}\n",
+      "output": "-5\n-1\n"
+    },
+    {
+      "name": "utf",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(\"code\"+'A'); Console.WriteLine((int)'Z'); Console.WriteLine('Z'-'A');\n    }\n}\n",
+      "output": "codeA\n90\n25\n"
+    },
+    {
+      "name": "division",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(-17/5); Console.WriteLine(-17%5); Console.WriteLine(17%-5); Console.WriteLine(-17/-5);\n    }\n}\n",
+      "output": "-3\n-2\n2\n3\n"
+    },
+    {
+      "name": "precedence",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(1+2*3); Console.WriteLine((1+2)*3); Console.WriteLine(1<<2+1);\n    }\n}\n",
+      "output": "7\n9\n8\n"
+    },
+    {
+      "name": "double",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        double d=2; Console.WriteLine(d/2); Console.WriteLine(d/4); Console.WriteLine(-7.5%2.0);\n    }\n}\n",
+      "output": "1\n0.5\n-1.5\n"
+    },
+    {
+      "name": "overflow",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int i=2147483647; i++; Console.WriteLine(i); Console.WriteLine(i-1);\n    }\n}\n",
+      "output": "-2147483648\n2147483647\n"
+    },
+    {
+      "name": "long",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        long a=9223372036854775807L; Console.WriteLine(a+1); Console.WriteLine(a/3);\n    }\n}\n",
+      "output": "-9223372036854775808\n3074457345618258602\n"
+    },
+    {
+      "name": "bits",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int i=-11; Console.WriteLine(i>>2); Console.WriteLine(5^3); Console.WriteLine(~5); Console.WriteLine(3&1|4);\n    }\n}\n",
+      "output": "-3\n6\n-6\n5\n"
+    },
+    {
+      "name": "cast",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        double n=-3.75; Console.WriteLine((int)n); Console.WriteLine((double)7/4);\n    }\n}\n",
+      "output": "-3\n1.75\n"
+    },
+    {
+      "name": "character",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        char c='A'; Console.WriteLine(c+2); Console.WriteLine((char)(c+1)); Console.WriteLine(\"x\"+c+4);\n    }\n}\n",
+      "output": "67\nB\nxA4\n"
+    },
+    {
+      "name": "bool",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int a=3; Console.WriteLine(a>2 && a!=7); Console.WriteLine(!(a==3)); Console.WriteLine(a==2 ? 8 : 9);\n    }\n}\n",
+      "output": "True\nFalse\n9\n"
+    },
+    {
+      "name": "lazy",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int i=0; if (i==0 || ++i>0) Console.WriteLine(i); if (i!=0 && ++i>1) Console.WriteLine(7); Console.WriteLine(i);\n    }\n}\n",
+      "output": "0\n0\n"
+    },
+    {
+      "name": "increments",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int i=1; int x=i++ + ++i; Console.WriteLine(x); Console.WriteLine(i);\n    }\n}\n",
+      "output": "4\n3\n"
+    },
+    {
+      "name": "text",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(\"a\"+1+2); Console.WriteLine(1+2+\"a\"); Console.WriteLine(\"x\\n\\\"\\\\\\t\");\n    }\n}\n",
+      "output": "a12\n3a\nx\n\"\\\t\n"
+    },
+    {
+      "name": "for",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int sum=0; for(int i=1;i<=9;i++){if(i==2)continue;if(i>5)break;sum+=i;} Console.WriteLine(sum);\n    }\n}\n",
+      "output": "13\n"
+    },
+    {
+      "name": "while",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int n=13; int k=0; while(n>0){n/=2;k++;} Console.WriteLine(k);\n    }\n}\n",
+      "output": "4\n"
+    },
+    {
+      "name": "do",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int i=10; do {i--;} while(i>15); Console.WriteLine(i);\n    }\n}\n",
+      "output": "9\n"
+    },
+    {
+      "name": "nested",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int v=0; for(int i=1;i<5;i++){for(int j=0;j<i;++j) v+=j;} Console.WriteLine(v);\n    }\n}\n",
+      "output": "10\n"
+    },
+    {
+      "name": "scope",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        {int x=4; Console.WriteLine(x);} {int x=8; Console.WriteLine(x);}\n    }\n}\n",
+      "output": "4\n8\n"
+    },
+    {
+      "name": "array",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int[] a={3,4,5}; a[1]+=a[0]; Console.WriteLine(a[1]); int[] b=a; b[2]=9; Console.WriteLine(a[2]);\n    }\n}\n",
+      "output": "7\n9\n"
+    },
+    {
+      "name": "switch",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int v=2; switch(v){case 1:Console.WriteLine(3);break; case 2:Console.WriteLine(7);break; default:Console.WriteLine(8);break;}\n    }\n}\n",
+      "output": "7\n"
+    },
+    {
+      "name": "math",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(Math.Max(7,3)); Console.WriteLine(Math.Abs(-9)); Console.WriteLine(Math.Sqrt(16.0));\n    }\n}\n",
+      "output": "7\n9\n4\n"
+    },
+    {
+      "name": "recursion",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(fact(6));\n    }\n    static int fact(int n){return n<=1 ? 1 : n*fact(n-1);}\n}\n",
+      "output": "720\n"
+    },
+    {
+      "name": "overload",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(f(4)); Console.WriteLine(f(2.5));\n    }\n    static int f(int n){return n+1;} static double f(double n){return n*2;}\n}\n",
+      "output": "5\n5\n"
+    },
+    {
+      "name": "finally",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Console.WriteLine(run());\n    }\n    static int run(){try{return 3;}finally{Console.WriteLine(1);}}\n}\n",
+      "output": "1\n3\n"
+    },
+    {
+      "name": "arraySize",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int[] a=new int[4]; a[1]=7; Console.WriteLine(a[0]+a[1]); Console.WriteLine(a.Length);\n    }\n}\n",
+      "output": "7\n4\n"
+    },
+    {
+      "name": "format",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        double x=2.375; Console.WriteLine($\"sum={x:F2} ({3+4})\");\n    }\n}\n",
+      "output": "sum=2.38 (7)\n"
+    },
+    {
+      "name": "substring",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        string s=\"  abcde \".Trim().ToUpper(); Console.WriteLine(s.Substring(1,3)); Console.WriteLine(s[3]); Console.WriteLine(s.Length);\n    }\n}\n",
+      "output": "BCD\nD\n5\n"
+    },
+    {
+      "name": "split",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var a=\"a,b,,\".Split(','); Console.WriteLine(a.Length); Console.WriteLine(string.Join(\"/\",a));\n    }\n}\n",
+      "output": "4\na/b//\n"
+    },
+    {
+      "name": "builder",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var b=new StringBuilder(); b.Append(\"a\").Append(4); Console.WriteLine(b.ToString());\n    }\n}\n",
+      "output": "a4\n"
+    },
+    {
+      "name": "sort",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int[] a={9,-2,7,4}; Array.Sort(a); Console.WriteLine(string.Join(\",\",a));\n    }\n}\n",
+      "output": "-2,4,7,9\n"
+    },
+    {
+      "name": "list",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var a=new List<int>{4,2,7}; a.Add(1); a.Sort(); foreach(var x in a) Console.WriteLine(x);\n    }\n}\n",
+      "output": "1\n2\n4\n7\n"
+    },
+    {
+      "name": "linq",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var a=new[]{4,1,3,2}; Console.WriteLine(a.Where(x=>x%2==0).Select(x=>x*x).Sum()); Console.WriteLine(a.Count(x=>x>1)); Console.WriteLine(a.Min()); Console.WriteLine(a.Max());\n    }\n}\n",
+      "output": "20\n3\n1\n4\n"
+    },
+    {
+      "name": "deferred",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var xs=new List<int>{2,0}; int k=2; var q=xs.Where(x=>x!=0).Select(x=>x*k); xs.Add(3); k=3; Console.WriteLine(q.Sum()); Console.WriteLine(xs.Select(x=>12/x).First());\n    }\n}\n",
+      "output": "15\n6\n"
+    },
+    {
+      "name": "linqOrder",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int[] a={5,2,4,3}; Console.WriteLine(a.OrderBy(x=>x).ToList().First()); Console.WriteLine(a.Any(x=>x==2)); Console.WriteLine(a.All(x=>x>1)); Console.WriteLine(a.ToArray().Length);\n    }\n}\n",
+      "output": "2\nTrue\nTrue\n4\n"
+    },
+    {
+      "name": "map",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var m=new Dictionary<string,int>(); m[\"b\"]=3; m.Add(\"a\",5); Console.WriteLine(m.ContainsKey(\"b\")); if(m.TryGetValue(\"a\",out int n)) Console.WriteLine(n); foreach(var k in m.Keys) Console.WriteLine(k);\n    }\n}\n",
+      "output": "True\n5\nb\na\n"
+    },
+    {
+      "name": "set",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var s=new HashSet<int>(); Console.WriteLine(s.Add(8)); Console.WriteLine(s.Add(8)); Console.WriteLine(s.Count);\n    }\n}\n",
+      "output": "True\nFalse\n1\n"
+    },
+    {
+      "name": "queue",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var q=new Queue<int>(); q.Enqueue(1); q.Enqueue(2); Console.WriteLine(q.Dequeue()); var s=new Stack<int>(); s.Push(4); s.Push(7); Console.WriteLine(s.Pop());\n    }\n}\n",
+      "output": "1\n7\n"
+    },
+    {
+      "name": "equals",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        string s=\"a\"; Console.WriteLine(s+\"b\"==\"ab\"); Console.WriteLine(\"ab\".Equals(s+\"b\"));\n    }\n}\n",
+      "output": "True\nTrue\n"
+    },
+    {
+      "name": "nullable",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int? a=null; Console.WriteLine(a??9); a=3; Console.WriteLine(a.Value); string s=null; Console.WriteLine(s?.Length??4);\n    }\n}\n",
+      "output": "9\n3\n4\n"
+    },
+    {
+      "name": "closure",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int x=3; Func<int,int> f=y=>x+y; x=8; Console.WriteLine(f(2)); Action<int> g=z=>Console.WriteLine(z+3); g(5);\n    }\n}\n",
+      "output": "10\n8\n"
+    },
+    {
+      "name": "ref",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int a=2; bump(ref a,out int b); Console.WriteLine(a); Console.WriteLine(b);\n    }\n    static void bump(ref int a,out int b){a++; b=a*2;}\n}\n",
+      "output": "3\n6\n"
+    },
+    {
+      "name": "exception",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        int z=0; try{Console.WriteLine(1/z);}catch(DivideByZeroException){Console.WriteLine(42);}finally{Console.WriteLine(8);}\n    }\n}\n",
+      "output": "42\n8\n"
+    },
+    {
+      "name": "record",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var a=new Point(2,3); var b=a with { X=4 }; Console.WriteLine(a); Console.WriteLine(b); Console.WriteLine(a==new Point(2,3));\n    }\n}\nrecord Point(int X,int Y);\n",
+      "output": "Point { X = 2, Y = 3 }\nPoint { X = 4, Y = 3 }\nTrue\n"
+    },
+    {
+      "name": "struct",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Pair a=new Pair(); a.X=7; Pair b=a; b.X=9; Console.WriteLine(a.X); Console.WriteLine(b.X);\n    }\n}\nstruct Pair {public int X;}\n",
+      "output": "7\n9\n"
+    },
+    {
+      "name": "object",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var b=new Counter(2); b.N++; Console.WriteLine(b.Twice);\n    }\n}\nclass Counter { public int N {get;set;} public Counter(int n){this.N=n;} public int Twice=>N*2; }\n",
+      "output": "6\n"
+    },
+    {
+      "name": "virtual",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Base b=new Child(); Console.WriteLine(b.Value());\n    }\n}\nabstract class Base { public abstract int Value(); } class Child:Base {public override int Value(){return 7;}}\n",
+      "output": "7\n"
+    },
+    {
+      "name": "enum",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Color c=Color.Blue; int n=c switch {Color.Red=>3,Color.Blue=>6,_=>0}; Console.WriteLine(n);\n    }\n}\nenum Color {Red,Blue}\n",
+      "output": "6\n"
+    },
+    {
+      "name": "generic",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        var a=new Cell<int>(8); Console.WriteLine(Id(a.Get()));\n    }\n    static T Id<T>(T x){return x;}\n}\nclass Cell<T> {T x; public Cell(T x){this.x=x;} public T Get(){return x;}}\n",
+      "output": "8\n"
+    },
+    {
+      "name": "using",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        using(var r=new Resource()){Console.WriteLine(1);}\n    }\n}\nclass Resource:IDisposable{public void Dispose(){Console.WriteLine(2);}}\n",
+      "output": "1\n2\n"
+    },
+    {
+      "name": "custom",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        try{throw new Oops(\"bad\");}catch(Oops e){Console.WriteLine(9);}\n    }\n}\nclass Oops:Exception{public Oops(string s):base(s){}}\n",
+      "output": "9\n"
+    },
+    {
+      "name": "static",
+      "code": "using System;\nusing System.Linq;\nusing System.Text;\nusing System.Collections.Generic;\nclass Program {\n    static void Main() {\n        Counter.Inc(); Counter.Inc(); Console.WriteLine(Counter.N);\n    }\n}\nclass Counter {public static int N=0; public static void Inc(){N++;}}\n",
+      "output": "2\n"
+    }
+  ]
+}

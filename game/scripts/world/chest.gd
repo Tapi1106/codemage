@@ -27,13 +27,11 @@ const RITUAL := {"entry": "ritual", "phase": 1,
 	"desc_en": "Three crystals power the ritual. Return their combined input a + b + c reduced by 10. The guards remain even after the ritual is disabled.",
 	"template": "int ritual(int a, int b, int c) {\n    return a + b + c;\n}\n",
 	"tests": [{"args": [8, 2, 0], "expect": 0}, {"args": [12, 4, 3], "expect": 9}, {"args": [10, 4, 2], "expect": 6, "visible": false}]}
-const PYTHON_LOCKS := {
-	"iron": {"desc_cs": "Vrať kombinaci a krát b plus 7 z funkce unlock.",
-		"desc_en": "Return a times b plus 7 from unlock.",
-		"template": "def unlock(a, b):\n    return 0\n"},
-	"gold": {"desc_cs": "Vrať celočíselný průměr tří čísel. Použij dělení //.",
-		"desc_en": "Return the integer average of three numbers. Use // division.",
-		"template": "def unlock(a, b, c):\n    return 0\n"},
+## Zadání pro ostatní jazyky: nesmí jmenovat typy ani hlavičku z C++.
+const PLAIN_LOCKS := {
+	"iron": {"desc_cs": "Železný zámek: kombinace je a krát b plus 7.", "desc_en": "Iron lock: the combination is a times b plus 7."},
+	"gold": {"desc_cs": "Zlatý zámek: kombinace je průměr tří čísel. Desetinnou část zahoď.",
+		"desc_en": "Golden lock: the combination is the average of three numbers. Drop the fraction."},
 }
 const SOURCES := {"guarded": "chest_guarded", "wood": "chest_wood", "iron": "chest_iron", "gold": "chest_gold", "cursed": "chest_cursed", "boss": "boss_chest"}
 
@@ -121,8 +119,7 @@ func interact(game: Node) -> void:
 			_complete_objective()
 			open_now(game)
 		var ritual := RITUAL.duplicate()
-		if GameState.coding_language == "python":
-			ritual.merge({"python": true, "template": "def ritual(a, b, c):\n    return a + b + c\n"}, true)
+		_translate(ritual, ["a", "b", "c"], "a + b + c")
 		game.quest_editor.open_function(_objective_name(), Loc.pick(ritual, "desc"), ritual, ritual.template, solved)
 		return
 	if is_instance_valid(_escort):
@@ -150,12 +147,19 @@ func interact(game: Node) -> void:
 		return
 	if LOCKS.has(kind):
 		var lock: Dictionary = LOCKS[kind].duplicate()
-		if GameState.coding_language == "python":
-			lock.merge(PYTHON_LOCKS[kind], true)
-			lock.python = true
+		if not CodeLanguage.current().is_cpp():
+			lock.merge(PLAIN_LOCKS[kind], true)
+			_translate(lock, ["a", "b", "c"].slice(0, lock.tests[0].args.size()), "0")
 		game.quest_editor.open_function(Loc.t("ui.locked_chest"), Loc.pick(lock, "desc"), lock, lock.template, func(): open_now(game))
 	else:
 		open_now(game)
+
+
+## Přepíše úlohu zámku do jazyka hry; v C++ zůstává původní.
+func _translate(lock: Dictionary, params: Array, result: String) -> void:
+	var language := CodeLanguage.current()
+	if not language.is_cpp():
+		lock.merge(language.puzzle(lock.entry, params, lock.tests.map(func(t): return [t.args, t.expect, t.get("visible", true)]), result), true)
 
 
 func _escort_finished(success: bool, game: Node) -> void:

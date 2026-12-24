@@ -1,0 +1,32 @@
+"""Přepočítá očekávané výstupy uložených programů pomocí GCC, i s kontrolou UB."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+
+def verify() -> None:
+    path = Path(__file__).with_name("programs.json")
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as work:
+        source = Path(work) / "main.c"
+        binary = Path(work) / "main.exe"
+        for case in cases:
+            source.write_text(case["code"] + "\n", encoding="utf-8")
+            results = []
+            for flags in ([], ["-fsanitize=undefined", "-fsanitize-undefined-trap-on-error"]):
+                subprocess.run(["gcc", "-std=c17", "-Wall", "-Wextra", *flags, str(source),
+                                "-lm", "-o", str(binary)], check=True)
+                result = subprocess.run([str(binary)], input=case.get("input", ""),
+                                        capture_output=True, text=True, timeout=3, check=True)
+                results.append(result.stdout)
+            if results[0] != results[1]:
+                raise ValueError(case["name"])
+            case["output"] = results[0]
+    path.write_text(json.dumps(cases, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8", newline="\n")
+    print(f"GCC: {len(cases)} programů, obě sestavení souhlasí.")
+
+
+if __name__ == "__main__":
+    verify()

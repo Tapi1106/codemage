@@ -7,8 +7,8 @@ static var _data: Dictionary = {}
 
 
 static func data() -> Dictionary:
-	if GameState.coding_language == "python":
-		return Knowledge.python_curriculum()
+	if not CodeLanguage.current().is_cpp():
+		return CodeLanguage.current().curriculum()
 	if _data.is_empty():
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/lessons.json"))
 		_data = d if d is Dictionary else {"lessons": {}, "aliases": {}}
@@ -95,5 +95,5 @@ static func _fmt(v: Variant) -> String:
 	if typeof(v) == TYPE_FLOAT and is_equal_approx(v, round(v)) and absf(v) < 1e9:
 		return str(int(v)) + (".0" if typeof(v) == TYPE_FLOAT else "")
 	if typeof(v) == TYPE_BOOL:
-		return ("True" if v else "False") if GameState.coding_language == "python" else ("true" if v else "false")
+		return CodeLanguage.current().profile["true" if v else "false"]
 	return str(v)
