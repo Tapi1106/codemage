@@ -19,7 +19,7 @@ def fill(s):
         UPDATE spell SET element = 'earth';
         UPDATE spell SET damage = 100 / 3;         -- [EDIT]
         UPDATE spell SET target = 'player';        -- [EDIT]
-        """, "Odraz (omráčí Strážce): target = 'guardian'. Jinak zmenši sílu: celočíselné dělení zahodí zbytek.",
+        """, "Když kouzlo odrazíš přes target = 'guardian', omráčíš Strážce. Nebo zmenši sílu, celočíselné dělení zahodí zbytek.",
         "Reflect it (stuns the Guardian): target = 'guardian'. Or shrink the power: whole number division drops the remainder.")
 
     spell("r1_naboj", "naboj", """
@@ -30,7 +30,7 @@ def fill(s):
             + 240 / MAX(1, 12);                    -- [EDIT]
         UPDATE spell SET target = 'player';        -- [EDIT]
         UPDATE spell SET target = 'player' WHERE damage > 40;  -- přetížený náboj se neodrazí
-        """, "Zvětši dělitele, aby síla klesla nejvýš na 40, a teprve pak se náboj dá odrazit: target = 'guardian'.",
+        """, "Zvětši dělitele, aby síla klesla na 40 nebo méně, a teprve pak se náboj dá odrazit: target = 'guardian'.",
         "Raise the divisors so the power drops to at most 40, only then can the charge be reflected: target = 'guardian'.")
 
     spell("r1_obr", "obr", """
@@ -58,7 +58,7 @@ def fill(s):
         UPDATE spell SET damage = 20;
         UPDATE spell SET hit = 0;
         UPDATE spell SET hit = 1 WHERE 6.0 < 4 OR 40 < 50;   -- [EDIT]
-        """, "OR stačí jedna pravdivá strana. Které porovnání je pravdivé a jak ho zrušit?",
+        """, "U OR stačí, aby platila jedna strana. Které porovnání platí a jak to změnit?",
         "OR needs only one true side. Which comparison is true and how do you break it?")
 
     spell("r2_obe_hlavy", "skok", """
@@ -132,7 +132,7 @@ def fill(s):
         -- Archivář: Přetížená kletba
         UPDATE spell SET element = 'lightning';
         UPDATE spell SET damage = CASE WHEN 10 = CAST(10.0 AS INTEGER) THEN 30 ELSE 0 END;   -- [EDIT]
-        """, "CAST udělá z desetinného čísla celé. Porovnej, kdy větev s nulou vyhraje.",
+        """, "CAST udělá z desetinného čísla celé. Zjisti, kdy vyhraje větev s nulou.",
         "CAST turns a decimal into a whole number. See when the zero branch wins.")
 
     # ---- oblast 5: skupiny
@@ -176,8 +176,8 @@ def fill(s):
         INSERT INTO halda VALUES (1), (2), (3);    -- [EDIT]
         UPDATE spell SET element = 'fire';
         UPDATE spell SET damage = COALESCE((SELECT SUM(r.sila) FROM rany AS r JOIN halda AS h ON h.id = r.id), 0);
-        """, "JOIN sčítá jen rány, které mají v haldě svého dvojníka.",
-        "The JOIN only adds wounds that have a partner in the heap.")
+        """, "JOIN nechá jen rány, které mají v haldě svého dvojníka, a jen ty se sečtou.",
+        "The JOIN keeps only the blows that have a partner in the heap, and only those are added up.")
 
     spell("r6_presun", "presun", """
         -- Stín: Vlastněný úder
@@ -185,7 +185,7 @@ def fill(s):
         INSERT INTO udery VALUES (1, 25), (2, 0);
         UPDATE spell SET element = 'lightning';
         UPDATE spell SET damage = COALESCE((SELECT sila FROM udery WHERE id = 1), 0);   -- [EDIT]
-        """, "Který řádek tabulky si kouzlo bere? Jiný id znamená jinou sílu.",
+        """, "Který řádek tabulky si kouzlo bere? Jiné id znamená jinou sílu.",
         "Which row does the spell take? A different id means a different strength.")
 
     spell("r6_stin", "stin", """
@@ -196,8 +196,8 @@ def fill(s):
         INSERT INTO volba VALUES ('stín');         -- [EDIT]
         UPDATE spell SET element = 'arcane';
         UPDATE spell SET damage = COALESCE((SELECT r.sila FROM volba AS v LEFT JOIN rany AS r ON r.nazev = v.nazev), 0);
-        """, "Ke každé volbě se dohledá rána. Když nic nenajde, vyjde NULL a z něj nula.",
-        "Every choice looks up a wound. Finding nothing gives NULL, which becomes zero.")
+        """, "Ke každé volbě se dohledá rána. Když se žádná nenajde, vyjde NULL a z něj nula.",
+        "Every choice looks up a blow. Finding nothing gives NULL, which becomes zero.")
 
     # ---- oblast 7: tabulky s pravidly
 
@@ -208,7 +208,7 @@ def fill(s):
         INSERT INTO predek (zaklad) VALUES (6);
         UPDATE spell SET element = 'fire';
         UPDATE spell SET damage = (SELECT zaklad * nasobek FROM predek);
-        """, "DEFAULT doplní hodnotu, kterou nikdo nezadal. Uber násobek.",
+        """, "DEFAULT doplní hodnotu, kterou nikdo nezadal. Zmenši násobek.",
         "DEFAULT fills in a value nobody gave. Lower the multiplier.")
 
     spell("r7_pancir", "pancir", """
@@ -226,7 +226,7 @@ def fill(s):
         INSERT INTO zbrane VALUES ('kopí', 20), ('cvičná', 0);
         UPDATE spell SET element = 'lightning';
         UPDATE spell SET damage = (SELECT sila FROM zbrane WHERE nazev = 'kopí');   -- [EDIT]
-        """, "Rytíř vybírá zbraň podle jména. V tabulce je i tupější.",
+        """, "Rytíř vybírá zbraň podle jména. V tabulce je i tupější zbraň.",
         "The knight picks a weapon by name. There is a blunter one in the table.")
 
     # ---- oblast 8: poddotazy
@@ -238,7 +238,7 @@ def fill(s):
         INSERT INTO nasobky VALUES (5);            -- [EDIT]
         UPDATE spell SET element = 'lightning';
         UPDATE spell SET damage = 4 * (SELECT MAX(n) FROM nasobky);
-        """, "Poddotaz bere největší násobek. Když ten velký zmizí nebo zmenší, zásah klesne.",
+        """, "Poddotaz bere největší násobek. Když ten velký zmizí nebo se zmenší, zásah klesne.",
         "The subquery takes the largest multiplier. Remove or shrink it and the hit drops.")
 
     spell("r8_mapa", "mapa", """
@@ -248,14 +248,14 @@ def fill(s):
         UPDATE spell SET element = 'fire';
         UPDATE spell SET damage = COALESCE((SELECT SUM(sila) FROM runy WHERE nazev IN (
             SELECT 'oheň' UNION SELECT 'led')), 0);  -- [EDIT]
-        """, "IN se ptá seznamu z poddotazu. Co v seznamu není, do součtu nejde.",
+        """, "IN hledá v seznamu z poddotazu. Co v seznamu není, do součtu nejde.",
         "IN asks a list from a subquery. What is not in the list is not added.")
 
     spell("r8_sablona", "sablona", """
         -- Generický Mág: Kouzlo pro každý typ
         UPDATE spell SET element = 'arcane';
         UPDATE spell SET damage = (SELECT CAST(MAX(x) * 2 AS INTEGER) FROM (SELECT 9.5 AS x));   -- [EDIT]
-        """, "Desetinné číslo se vynásobí a teprve pak usekne. Změň vstup poddotazu.",
+        """, "Desetinné číslo se vynásobí a teprve pak usekne. Změň číslo v poddotazu.",
         "The decimal is multiplied and only then cut off. Change the subquery's input.")
 
     # ---- oblast 9: změny dat
@@ -277,7 +277,7 @@ def fill(s):
         UPDATE spell SET element = 'lightning';
         UPDATE spell SET damage = COALESCE((SELECT SUM(sila) * 3 FROM rany), 0);
         """, "DELETE rozhoduje, které rány v tabulce zůstanou.",
-        "DELETE decides which wounds stay in the table.")
+        "DELETE decides which blows stay in the table.")
 
     spell("r9_vyjimka", "vyjimka", """
         -- Undefined Behavior: Odražená výjimka
