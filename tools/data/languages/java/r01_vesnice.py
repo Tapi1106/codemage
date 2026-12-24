@@ -65,7 +65,7 @@ def fill(lang):
               "The shrine keeper adds two grammes of resin for each coal. The bowl already holds `zaklad` grammes. Return the total weight of resin. With no coals, only the base amount remains."),
              "int pryskyrice(int zaklad, int uhliky)", "return 0;",
              "final int naUhlik = 2;\nreturn zaklad + uhliky * naUhlik;",
-             [([3, 4], 11), ([7, 2], 11), ([1, 5], 11)], [([6, 0], 6, "bez uhlíků"), ([0, 1], 2, "bez základu")],
+             [([3, 4], 11), ([7, 3], 13)], [([6, 0], 6, "bez uhlíků"), ([0, 1], 2, "bez základu")],
              ("Misku přičti jen jednou. Dávka za uhlík se opakuje.", "Count the bowl once. The dose per coal is repeated."))
 
     exercise(lang.fix, "r1_q04", "meadow_patrol", ("Údaj na měřicí šňůře", "The reading on the survey cord"),

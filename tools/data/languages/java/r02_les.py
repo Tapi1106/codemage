@@ -125,9 +125,10 @@ def fill(lang):
     field(lang, 2, ("Otevři víko jen s klíčem a bez závory.", "Open the lid only with a key and no latch."),
           "boolean viko(boolean klic, boolean zavora)", "return klic && zavora;", "return klic && !zavora;",
           [([True, False], True), ([True, True], False)], [([False, False], False)])
-    field(lang, 2, ("Vrať 3, když je šňůra mokrá, a 7, když je suchá.", "Return 3 when the cord is wet and 7 when it is dry."),
-          "int silaSnury(boolean mokra)", "return mokra ? 7 : 3;", "return mokra ? 3 : 7;",
-          [([True], 3), ([False], 7)], [([True], 3)])
+    field(lang, 2, ("Vrať nosnost 3 pro vlhkost alespoň 6. Při nižší vlhkosti vrať 7.",
+                    "Return a load limit of 3 for moisture of at least 6. At lower moisture, return 7."),
+          "int silaSnury(int vlhkost)", "return vlhkost > 6 ? 3 : 7;", "return vlhkost >= 6 ? 3 : 7;",
+          [([8], 3), ([5], 7)], [([6], 3)])
     field(lang, 2, ("Zvon udeří při nárazu nebo zatáhnutí. Vrať, zda udeří.", "The bell rings when bumped or pulled. Return whether it rings."),
           "boolean zvoni(boolean naraz, boolean tah)", "return naraz && tah;", "return naraz || tah;",
           [([True, False], True), ([False, True], True)], [([False, False], False), ([True, True], True)])
