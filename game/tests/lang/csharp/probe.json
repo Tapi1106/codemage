@@ -1,0 +1,267 @@
+[
+  {
+    "name": "arrays2",
+    "code": "int[] a = new int[3]; Array.Fill(a, 4); a[0]--; Console.WriteLine(a.Sum() + \" \" + a.Length + \" \" + a.Max()); var b = (int[])a.Clone(); b[0] = 100; Console.WriteLine(a[0]); Array.Resize(ref a, 5); Console.WriteLine(a.Length); int[] c = a; c[1] = 9; Console.WriteLine(a[1]); Console.WriteLine(a.SequenceEqual(c)); Array.Copy(b, a, 2); Console.WriteLine(a[0]);",
+    "output": "11 3 4\n3\n5\n9\nTrue\n100\n"
+  },
+  {
+    "name": "bool",
+    "code": "bool a = true, b = false; Console.WriteLine(a && !b || b); Console.WriteLine(a ^ b); Console.WriteLine(!a); Console.WriteLine(a ? \"ano\" : \"ne\"); Console.WriteLine(5 & 3 | 8); Console.WriteLine(1 << 4 >> 1);",
+    "output": "True\nTrue\nFalse\nano\n9\n8\n"
+  },
+  {
+    "name": "builder",
+    "code": "var sb = new System.Text.StringBuilder(); for (int i = 0; i < 3; i++) sb.Append(i).Append(','); sb.Length--; sb.AppendLine(\"!\"); sb.Insert(0, \"[\"); Console.Write(sb.ToString()); Console.WriteLine(sb.Length);",
+    "output": "[0,1,2!\n8\n"
+  },
+  {
+    "name": "chars",
+    "code": "char c = 'a'; c++; Console.WriteLine(c); Console.WriteLine((char)(c + 1)); Console.WriteLine(c - 'a'); int[] p = new int[26]; foreach (var x in \"hrad\") p[x - 'a']++; Console.WriteLine(p.Sum()); var arr = \"kolo\".ToCharArray(); Array.Reverse(arr); Console.WriteLine(new string(arr)); Console.WriteLine(string.Concat(\"kolo\".Reverse())); Console.WriteLine(\"7\"[0] - '0');",
+    "output": "b\nc\n1\n4\nolok\nolok\n7\n"
+  },
+  {
+    "name": "classprops",
+    "code": "var u = new Ucet(\"Jan\") { Limit = 5 }; u.Vloz(10); Console.WriteLine($\"{u.Majitel} {u.Stav} {u.Limit} {u.Prazdny}\");\nclass Ucet { public string Majitel { get; } public int Stav { get; private set; } public int Limit { get; set; } = 3; public bool Prazdny => Stav == 0; public Ucet(string m) { Majitel = m; } public void Vloz(int c) => Stav += c; }",
+    "output": "Jan 10 5 False\n"
+  },
+  {
+    "name": "collectionexpr",
+    "code": "List<int> l = [1, 2, 3]; int[] a = [.. l, 4]; Console.WriteLine(a.Length); int[] e = []; Console.WriteLine(e.Length);",
+    "output": "4\n0\n"
+  },
+  {
+    "name": "dict",
+    "code": "var d = new Dictionary<string, int> { [\"a\"] = 1, [\"b\"] = 2 }; d[\"c\"] = 3; d.Remove(\"a\");\nforeach (var (k, v) in d) Console.WriteLine(k + v); foreach (var p in d) Console.WriteLine(p.Key + \"=\" + p.Value);\nif (d.TryGetValue(\"z\", out int z)) Console.WriteLine(z); else Console.WriteLine(\"neni\"); Console.WriteLine(d.ContainsKey(\"b\") + \" \" + d.Keys.Count + \" \" + d.Values.Sum() + \" \" + d.GetValueOrDefault(\"q\"));",
+    "output": "b2\nc3\nb=2\nc=3\nneni\nTrue 2 5 0\n"
+  },
+  {
+    "name": "enum",
+    "code": "Den d = Den.Ut; Console.WriteLine(d + \" \" + (int)d); Console.WriteLine((Den)0); switch (d) { case Den.Po: Console.WriteLine(\"po\"); break; case Den.Ut: Console.WriteLine(\"ut\"); break; } foreach (Den x in Enum.GetValues<Den>()) Console.Write(x + \" \"); Console.WriteLine();\nenum Den { Po, Ut, St }",
+    "output": "Ut 1\nPo\nut\nPo Ut St \n"
+  },
+  {
+    "name": "equalsover",
+    "code": "var a = new P(1); var b = new P(1); Console.WriteLine(a.Equals(b) + \" \" + (a == b)); var h = new HashSet<P> { a }; Console.WriteLine(h.Contains(b)); class P { int x; public P(int x) { this.x = x; } public override bool Equals(object? o) => o is P p && p.x == x; public override int GetHashCode() => x; }",
+    "output": "True False\nTrue\n"
+  },
+  {
+    "name": "exceptions",
+    "code": "try { int[] a = new int[1]; a[1] = 2; } catch (IndexOutOfRangeException) { Console.WriteLine(\"index\"); } finally { Console.WriteLine(\"konec\"); }\ntry { throw new ArgumentException(\"spatne\"); } catch (Exception e) when (e.Message.Length > 3) { Console.WriteLine(e.Message + \" \" + e.GetType().Name); }\ntry { int z = 0; Console.WriteLine(5 / z); } catch (DivideByZeroException) { Console.WriteLine(\"deleni\"); } try { int.Parse(\"x\"); } catch (FormatException) { Console.WriteLine(\"format\"); }\ntry { throw new Moje(3); } catch (Moje e) { Console.WriteLine(e.Kod); }\nclass Moje : Exception { public int Kod { get; } public Moje(int k) : base(\"kod \" + k) { Kod = k; } }",
+    "output": "index\nkonec\nspatne ArgumentException\ndeleni\nformat\n3\n"
+  },
+  {
+    "name": "firstdefault",
+    "code": "Console.WriteLine(new[] { 1, 2 }.FirstOrDefault(x => x > 5));\nConsole.WriteLine(new List<string>().FirstOrDefault() ?? \"nic\");",
+    "output": "0\nnic\n"
+  },
+  {
+    "name": "format",
+    "code": "double x = 3.14159; int n = 7;\nConsole.WriteLine($\"{x:F2} {n:D3} {n,5}| {n,-5}| {x:0.0}\");\nConsole.WriteLine(x.ToString(\"F1\") + \" \" + n.ToString());",
+    "output": "3.14 007     7| 7    | 3.1\n3.1 7\n"
+  },
+  {
+    "name": "func",
+    "code": "Func<int, int, int> plus = (a, b) => a + b; Action<string> pis = s => Console.WriteLine(\"> \" + s); Predicate<int> sude = x => x % 2 == 0;\npis(plus(2, 3).ToString()); Console.WriteLine(sude(4));\nint pocet = 0; Action dal = () => pocet++; dal(); dal(); Console.WriteLine(pocet);",
+    "output": "> 5\nTrue\n2\n"
+  },
+  {
+    "name": "generic",
+    "code": "T Vetsi<T>(T a, T b) where T : IComparable<T> => a.CompareTo(b) > 0 ? a : b;\nConsole.WriteLine(Vetsi(3, 5) + Vetsi(\"a\", \"b\"));\nvar k = new Krabice<int>(7); Console.WriteLine(k.Obsah);\nclass Krabice<T> { public T Obsah; public Krabice(T o) { Obsah = o; } }",
+    "output": "5b\n7\n"
+  },
+  {
+    "name": "groupby",
+    "code": "string[] w = { \"les\", \"hrad\", \"lom\", \"hora\" };\nforeach (var g in w.GroupBy(x => x[0]).OrderBy(g => g.Key)) Console.WriteLine(g.Key + \": \" + g.Count() + \" \" + string.Join(\",\", g));",
+    "output": "h: 2 hrad,hora\nl: 2 les,lom\n"
+  },
+  {
+    "name": "indexer",
+    "code": "var g = new Mrizka(); g[2] = 7; Console.WriteLine(g[2]); class Mrizka { int[] d = new int[5]; public int this[int i] { get => d[i]; set => d[i] = value; } }",
+    "output": "7\n"
+  },
+  {
+    "name": "inherit",
+    "code": "Zvire[] z = { new Pes(), new Kocka() }; foreach (var x in z) Console.WriteLine(x.Zvuk() + x.Popis());\nabstract class Zvire { public abstract string Zvuk(); public virtual string Popis() => \"zvire\"; }\nclass Pes : Zvire { public override string Zvuk() => \"haf \"; public override string Popis() => \"pes \" + base.Popis(); }\nclass Kocka : Zvire { public override string Zvuk() { return \"mnau \"; } }",
+    "output": "haf pes zvire\nmnau zvire\n"
+  },
+  {
+    "name": "interface",
+    "code": "IPocitadlo p = new Krok(); p.Dalsi(); p.Dalsi(); Console.WriteLine(p.Hodnota);\ninterface IPocitadlo { int Hodnota { get; } void Dalsi(); }\nclass Krok : IPocitadlo { public int Hodnota { get; private set; } public void Dalsi() { Hodnota += 2; } }",
+    "output": "4\n"
+  },
+  {
+    "name": "isnull",
+    "code": "object? o = null; if (o is null) Console.WriteLine(\"null\"); object p = 5; if (p is int i && i > 3) Console.WriteLine(i); if (p is not string) Console.WriteLine(\"ne\");",
+    "output": "null\n5\nne\n"
+  },
+  {
+    "name": "join",
+    "code": "int[] a = { 3, 1, 2 };\nConsole.WriteLine(string.Join(\", \", a));\nArray.Sort(a);\nConsole.WriteLine(string.Join(\"-\", a) + \" \" + Array.IndexOf(a, 2));",
+    "output": "3, 1, 2\n1-2-3 1\n"
+  },
+  {
+    "name": "linq2",
+    "code": "var q = Enumerable.Range(1, 5).Select((x, i) => x * i).Where(x => x > 0);\nConsole.WriteLine(q.Sum() + \" \" + q.Average() + \" \" + q.Last() + \" \" + q.Skip(1).Take(2).Sum() + \" \" + q.Reverse().First());\nConsole.WriteLine(new[] { 1, 1, 2 }.Distinct().Count() + \" \" + new[] { 1, 2 }.Concat(new[] { 3 }).Max() + \" \" + new[] { 1, 2 }.Contains(2) + \" \" + new[]{1,2,3}.Aggregate((x, y) => x * y));",
+    "output": "40 10 20 18 20\n2 3 True 6\n"
+  },
+  {
+    "name": "listops",
+    "code": "var l = new List<int> { 5, 3 }; l.Add(9); l.Insert(0, 1); l.RemoveAt(1); l.AddRange(new[] { 7, 7 }); l.Remove(7); Console.WriteLine(string.Join(\",\", l) + \" \" + l.IndexOf(9) + \" \" + l.Contains(3)); l.Reverse(); Console.WriteLine(l[0]); l.RemoveAll(x => x > 5); Console.WriteLine(l.Count + \" \" + l.Exists(x => x == 3) + \" \" + l.Find(x => x < 3)); l.Clear(); Console.WriteLine(l.Count);",
+    "output": "1,3,9,7 2 True\n7\n2 True 1\n0\n"
+  },
+  {
+    "name": "localvar",
+    "code": "var x = 5; var s = \"a\"; const int K = 3; readonly_test(); void readonly_test() { Console.WriteLine(x * K + s); }",
+    "output": "15a\n"
+  },
+  {
+    "name": "loops",
+    "code": "int i = 0; do { i++; if (i == 2) continue; if (i > 4) break; Console.Write(i); } while (true); Console.WriteLine(); for (int a = 0, b = 5; a < b; a++, b--) Console.Write(a * b); Console.WriteLine(); while (i-- > 2) Console.Write(i); Console.WriteLine();",
+    "output": "134\n046\n432\n"
+  },
+  {
+    "name": "math",
+    "code": "Console.WriteLine(Math.Max(3, 7) + Math.Abs(-2) + Math.Min(1, 2)); Console.WriteLine(Math.Pow(2, 10) + \" \" + Math.Sqrt(16) + \" \" + Math.Round(2.5) + \" \" + Math.Round(3.14159, 2) + \" \" + Math.Ceiling(1.2) + \" \" + Math.Floor(-1.2) + \" \" + Math.Clamp(15, 0, 10)); Console.WriteLine(7 / 2 + \" \" + 7 / 2.0 + \" \" + 7 % 3 + \" \" + (double)7 / 2 + \" \" + (int)3.99 + \" \" + Convert.ToInt32(\"12\")); Console.WriteLine(int.MaxValue + \" \" + long.MaxValue); Console.WriteLine(1_000_000); decimal m = 1.10m; Console.WriteLine(m * 2);",
+    "output": "10\n1024 4 2 3.14 2 -2 10\n3 3.5 1 3.5 3 12\n2147483647 9223372036854775807\n1000000\n2.20\n"
+  },
+  {
+    "name": "matrix",
+    "code": "int[,] m = new int[2, 3]; m[1, 2] = 5; Console.WriteLine(m.GetLength(0) + \" \" + m.GetLength(1) + \" \" + m[1, 2] + \" \" + m.Length); int[][] j = { new[] { 1 }, new[] { 2, 3 } }; Console.WriteLine(j[1][1] + j.Length); int[,] k = { { 1, 2 }, { 3, 4 } }; Console.WriteLine(k[1, 0]);",
+    "output": "2 3 5 6\n5\n3\n"
+  },
+  {
+    "name": "multiline",
+    "code": "string s = \"\"\"\n  raw\n    text\n  \"\"\"; Console.WriteLine(s); Console.WriteLine(@\"c:\\a\" + \"\\t|\" + \"\\u0041\" + \"\\\\\"); Console.WriteLine(\"a\" + 1 + 2 + 'c' + true + 1.5);",
+    "output": "raw\n  text\nc:\\a\t|A\\\na12cTrue1.5\n"
+  },
+  {
+    "name": "nullops",
+    "code": "string? s = null; Console.WriteLine(s?.Length ?? -1); s ??= \"ahoj\"; Console.WriteLine(s.Length);\nint? n = null; Console.WriteLine(n.HasValue + \" \" + (n ?? 3)); n = 4; Console.WriteLine(n.Value + n.GetValueOrDefault());",
+    "output": "-1\n4\nFalse 3\n8\n"
+  },
+  {
+    "name": "orderby",
+    "code": "var l = new[] { (\"Ada\", 3), (\"Bob\", 1), (\"Cyr\", 3) }.OrderByDescending(x => x.Item2).ThenBy(x => x.Item1).Select(x => x.Item1); Console.WriteLine(string.Join(\",\", l)); Console.WriteLine(new[] { 3, 1 }.MinBy(x => x) + \" \" + new[] { \"aa\", \"b\" }.MaxBy(x => x.Length) + \" \" + new[]{1,2,3,4}.Chunk(2).Count() + \" \" + new[]{1,2}.Zip(new[]{3,4}, (a, b) => a * b).Sum() + \" \" + new[]{1,2,3}.All(x => x > 0) + new[]{new[]{1},new[]{2,3}}.SelectMany(x => x).Count());",
+    "output": "Ada,Cyr,Bob\n1 aa 2 11 True3\n"
+  },
+  {
+    "name": "overflow",
+    "code": "int x = int.MaxValue; x++; Console.WriteLine(x); try { checked { int y = int.MaxValue; y++; } } catch (OverflowException) { Console.WriteLine(\"pretekl\"); } long l = 1L * int.MaxValue * 2; Console.WriteLine(l); uint u = 5; Console.WriteLine(u - 3); byte bb = 250; bb += 10; Console.WriteLine(bb);",
+    "output": "-2147483648\npretekl\n4294967294\n2\n4\n"
+  },
+  {
+    "name": "params",
+    "code": "int Soucet(params int[] c) => c.Sum(); Console.WriteLine(Soucet(1, 2, 3) + Soucet()); int Moc(int z, int e = 2) { int r = 1; for (int i = 0; i < e; i++) r *= z; return r; } Console.WriteLine(Moc(3) + Moc(e: 3, z: 2));",
+    "output": "6\n17\n"
+  },
+  {
+    "name": "patternprop",
+    "code": "object[] v = { new Bod(0, 3), new Bod(2, 2), \"text\", 7, null }; foreach (var o in v) Console.WriteLine(o switch { Bod { X: 0 } => \"osa\", Bod(var x, var y) when x == y => \"diagonala\", string s => s.ToUpper(), int n => (n + 1).ToString(), null => \"null\", _ => \"?\" }); record Bod(int X, int Y);",
+    "output": "osa\ndiagonala\nTEXT\n8\nnull\n"
+  },
+  {
+    "name": "primaryctor",
+    "code": "var k = new Kruh(2); Console.WriteLine(k.Obsah());\nclass Kruh(int r) { public int Obsah() => 3 * r * r; }",
+    "output": "12\n"
+  },
+  {
+    "name": "querysyntax",
+    "code": "var r = from x in new[] { 5, 3, 8 } where x > 3 orderby x select x * 2;\nConsole.WriteLine(string.Join(\" \", r));",
+    "output": "10 16\n"
+  },
+  {
+    "name": "ranges",
+    "code": "int[] a = { 1, 2, 3, 4, 5 };\nConsole.WriteLine(a[^1] + \" \" + a[1..3].Length + \" \" + \"kouzlo\"[^2] + \" \" + \"kouzlo\"[..3]);",
+    "output": "5 2 l kou\n"
+  },
+  {
+    "name": "readline",
+    "code": "Console.WriteLine(\"Jmeno?\"); string? r = Console.ReadLine(); Console.WriteLine(r ?? \"konec\");",
+    "output": "Jmeno?\nkonec\n"
+  },
+  {
+    "name": "recordwith",
+    "code": "var a = new Bod(1, 2); var b = a with { Y = 5 }; Console.WriteLine(a == new Bod(1, 2)); Console.WriteLine(b); Console.WriteLine(b.X + b.Y);\nrecord Bod(int X, int Y);",
+    "output": "True\nBod { X = 1, Y = 5 }\n6\n"
+  },
+  {
+    "name": "refout",
+    "code": "void Zdvoj(ref int x) { x *= 2; } void Del(int a, int b, out int p, out int z) { p = a / b; z = a % b; } int n = 5; Zdvoj(ref n); Del(n, 3, out int p, out int z); Console.WriteLine($\"{n} {p} {z}\");",
+    "output": "10 3 1\n"
+  },
+  {
+    "name": "sets",
+    "code": "var h = new HashSet<int> { 1, 2, 2 }; Console.WriteLine(h.Add(2) + \" \" + h.Count); h.UnionWith(new[] { 5 }); Console.WriteLine(h.Contains(5));\nvar q = new Queue<int>(); q.Enqueue(1); q.Enqueue(2); Console.WriteLine(q.Dequeue() + q.Peek() + q.Count); var st = new Stack<char>(\"abc\"); Console.WriteLine(st.Pop());\nvar pq = new PriorityQueue<string, int>(); pq.Enqueue(\"b\", 2); pq.Enqueue(\"a\", 1); Console.WriteLine(pq.Dequeue());",
+    "output": "False 2\nTrue\n4\nc\na\n"
+  },
+  {
+    "name": "sortlambda",
+    "code": "var l = new List<string> { \"hrad\", \"les\", \"studna\" };\nl.Sort((x, y) => y.Length - x.Length);\nConsole.WriteLine(string.Join(\" \", l));",
+    "output": "studna hrad les\n"
+  },
+  {
+    "name": "static",
+    "code": "Citac.Dalsi(); Citac.Dalsi(); Console.WriteLine(Citac.Pocet + \" \" + Citac.Max);\nstatic class Citac { public const int Max = 9; public static int Pocet = 0; public static void Dalsi() { Pocet++; } }",
+    "output": "2 9\n"
+  },
+  {
+    "name": "strings",
+    "code": "string s = \"  Ahoj Svete  \"; Console.WriteLine(s.Trim().ToLower() + \"|\" + s.Replace(\"o\", \"0\").Trim() + \"|\" + s.Contains(\"Svet\") + s.IndexOf(\"Svete\") + s.Trim().StartsWith(\"Ah\") + s.TrimEnd().EndsWith(\"te\"));\nConsole.WriteLine(\"a,b,,c\".Split(',').Length + \" \" + \"a b\".Split(' ')[1] + \" \" + \"ab\".PadLeft(4, '.') + \"ab\".PadRight(4) + \"|\" + string.IsNullOrEmpty(\"\") + \" \" + new string('x', 3) + \" \" + \"abc\".Substring(1) + \"abc\".Insert(1, \"-\") + \"abc\".Remove(1));\nforeach (char c in \"a1 B\") Console.Write((char.IsDigit(c) ? \"D\" : char.IsLetter(c) ? \"L\" : \"_\") + char.ToUpper(c)); Console.WriteLine();\nConsole.WriteLine(string.Compare(\"a\", \"b\") + \" \" + \"b\".CompareTo(\"a\") + \" \" + \"Ab\".Equals(\"ab\", StringComparison.OrdinalIgnoreCase) + \" \" + (\"a\" == \"a\"));",
+    "output": "ahoj svete|Ah0j Svete|True7TrueTrue\n4 b ..abab  |True xxx bca-bca\nLAD1_ LB\n-1 1 True True\n"
+  },
+  {
+    "name": "struct",
+    "code": "var a = new V { X = 1 }; var b = a; b.X = 5; Console.WriteLine(a.X + \" \" + b.X); Console.WriteLine((a + b).X);\nstruct V { public int X; public static V operator +(V p, V q) => new V { X = p.X + q.X }; }",
+    "output": "1 5\n6\n"
+  },
+  {
+    "name": "swap",
+    "code": "int a = 1, b = 2; (a, b) = (b, a); Console.WriteLine($\"{a}{b}\");",
+    "output": "21\n"
+  },
+  {
+    "name": "switchexpr",
+    "code": "string Druh(int t) => t switch { < 0 => \"led\", 0 => \"nula\", > 0 and < 100 => \"voda\", _ => \"para\" };\nConsole.WriteLine(Druh(-5) + Druh(0) + Druh(50) + Druh(100));",
+    "output": "lednulavodapara\n"
+  },
+  {
+    "name": "switchstmt",
+    "code": "int d = 3;\nswitch (d) { case 1: Console.WriteLine(\"po\"); break; case 2: case 3: Console.WriteLine(\"stred\"); break; default: Console.WriteLine(\"jiny\"); break; }",
+    "output": "stred\n"
+  },
+  {
+    "name": "throwexpr",
+    "code": "string Jmeno(string? s) => s ?? throw new ArgumentNullException(nameof(s)); try { Jmeno(null); } catch (ArgumentNullException e) { Console.WriteLine(e.ParamName); }",
+    "output": "s\n"
+  },
+  {
+    "name": "todict",
+    "code": "var d = new[] { \"a\", \"bb\" }.ToDictionary(x => x, x => x.Length);\nConsole.WriteLine(d[\"bb\"] + d.Count);",
+    "output": "4\n"
+  },
+  {
+    "name": "tostring",
+    "code": "Console.WriteLine(new Mec { Sila = 3 }); class Mec { public int Sila; public override string ToString() => $\"Mec({Sila})\"; }",
+    "output": "Mec(3)\n"
+  },
+  {
+    "name": "tryparse",
+    "code": "if (int.TryParse(\"42\", out int n)) Console.WriteLine(n + 1);\nif (!int.TryParse(\"x4\", out var m)) Console.WriteLine(\"ne \" + m);",
+    "output": "43\nne 0\n"
+  },
+  {
+    "name": "tuple",
+    "code": "(int soucet, int max) Spocti(int[] a) { int s = 0, m = a[0]; foreach (int x in a) { s += x; if (x > m) m = x; } return (s, m); }\nvar (s, m) = Spocti(new[] { 4, 9, 2 });\nConsole.WriteLine($\"{s} {m}\");\nvar t = Spocti(new int[] { 1 }); Console.WriteLine(t.soucet + t.max);",
+    "output": "15 9\n2\n"
+  },
+  {
+    "name": "using",
+    "code": "using (var r = new Zdroj(\"a\")) { Console.WriteLine(\"prace\"); } { using var q = new Zdroj(\"b\"); Console.WriteLine(\"dal\"); }\nclass Zdroj : IDisposable { string n; public Zdroj(string n) { this.n = n; Console.WriteLine(\"+\" + n); } public void Dispose() { Console.WriteLine(\"-\" + n); } }",
+    "output": "+a\nprace\n-a\n+b\ndal\n-b\n"
+  },
+  {
+    "name": "yield",
+    "code": "IEnumerable<int> Suda(int n) { for (int i = 0; i <= n; i += 2) yield return i; } Console.WriteLine(string.Join(\" \", Suda(6)));",
+    "output": "0 2 4 6\n"
+  }
+]

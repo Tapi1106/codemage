@@ -1,0 +1,207 @@
+[
+  {
+    "name": "arrays2",
+    "code": "void main() { int[] a = new int[3]; Arrays.fill(a, 4); a[0]--; IO.println(a.length + \" \" + Arrays.stream(a).sum()); int[] b = a.clone(); b[0] = 100; IO.println(a[0]); int[] c = Arrays.copyOf(a, 5); IO.println(c.length); IO.println(Arrays.equals(a, a.clone())); int[] d = Arrays.copyOfRange(a, 1, 3); IO.println(d.length); System.arraycopy(b, 0, a, 0, 2); IO.println(a[0]); String[] s = {\"b\", \"a\"}; Arrays.sort(s, Comparator.reverseOrder()); IO.println(String.join(\"\", s)); IO.println(List.of(s)); IO.println(Arrays.asList(1, 2).contains(2)); }",
+    "output": "3 11\n3\n5\ntrue\n2\n100\nba\n[b, a]\ntrue\n"
+  },
+  {
+    "name": "boxing",
+    "code": "void main() { Integer a = 127, b = 127; IO.println(a == b); Integer c = 1000, d = 1000; IO.println(c.equals(d)); IO.println(a.compareTo(b)); Integer n = null; try { int x = n; } catch (NullPointerException e) { IO.println(\"rozbaleni\"); } List<Integer> l = new ArrayList<>(); l.add(3); int s = 0; for (int x : l) s += x; IO.println(s); IO.println(Integer.compare(3, 5) + Integer.toString(9) + Integer.toBinaryString(5)); }",
+    "output": "true\ntrue\n0\nrozbaleni\n3\n-19101\n"
+  },
+  {
+    "name": "builder",
+    "code": "void main() { StringBuilder sb = new StringBuilder(); for (int i = 0; i < 3; i++) sb.append(i).append(','); sb.setLength(sb.length() - 1); sb.insert(0, \"[\"); sb.deleteCharAt(1); sb.setCharAt(0, '('); IO.println(sb + \" \" + sb.length() + sb.charAt(1) + sb.indexOf(\"2\")); IO.println(sb.toString().isEmpty()); }",
+    "output": "(,1,2 5,4\nfalse\n"
+  },
+  {
+    "name": "chars",
+    "code": "void main() { char c = 'a'; c++; IO.println(c); IO.println((char) (c + 1)); IO.println(c - 'a'); IO.println(c + 1); int[] p = new int[26]; for (char x : \"hrad\".toCharArray()) p[x - 'a']++; IO.println(p[7]); IO.println(\"7\".charAt(0) - '0'); IO.println(Character.getNumericValue('8')); IO.println((int) 'A'); }",
+    "output": "b\nc\n1\n99\n1\n7\n8\n65\n"
+  },
+  {
+    "name": "class",
+    "code": "class Ucet { private int stav; private final String majitel; static int pocet = 0; Ucet(String m) { this.majitel = m; pocet++; } void vloz(int c) { stav += c; } int getStav() { return stav; } @Override public String toString() { return majitel + \":\" + stav; } }\nvoid main() { Ucet u = new Ucet(\"Jan\"); u.vloz(10); IO.println(u); IO.println(u.getStav() + Ucet.pocet); }",
+    "output": "Jan:10\n11\n"
+  },
+  {
+    "name": "comparable",
+    "code": "class Hrac implements Comparable<Hrac> { String jm; int b; Hrac(String j, int b) { jm = j; this.b = b; } public int compareTo(Hrac o) { return Integer.compare(o.b, b); } String getJm() { return jm; } int getB() { return b; } }\nvoid main() { List<Hrac> l = new ArrayList<>(List.of(new Hrac(\"Ada\", 1), new Hrac(\"Bob\", 5))); Collections.sort(l); IO.println(l.get(0).jm); l.sort(Comparator.comparing(Hrac::getJm)); IO.println(l.get(0).jm); l.sort(Comparator.comparingInt(Hrac::getB).reversed()); IO.println(l.get(0).getJm()); }",
+    "output": "Bob\nAda\nBob\n"
+  },
+  {
+    "name": "enum",
+    "code": "enum Den { PO, UT, ST; Den dalsi() { return values()[(ordinal() + 1) % values().length]; } }\nenum Ruda { ZELEZO(3), ZLATO(9); final int cena; Ruda(int c) { cena = c; } }\nvoid main() { Den d = Den.UT; IO.println(d + \" \" + d.ordinal() + d.name() + d.dalsi() + Den.valueOf(\"PO\")); switch (d) { case PO -> IO.println(\"po\"); case UT -> IO.println(\"ut\"); default -> {} } IO.println(Ruda.ZLATO.cena); for (Ruda r : Ruda.values()) IO.print(r + \" \"); IO.println(); EnumMap<Den, Integer> m = new EnumMap<>(Den.class); m.put(Den.ST, 1); IO.println(m); }",
+    "output": "UT 1UTSTPO\nut\n9\nZELEZO ZLATO \n{ST=1}\n"
+  },
+  {
+    "name": "equals",
+    "code": "class P { int x; P(int x) { this.x = x; } @Override public boolean equals(Object o) { if (!(o instanceof P)) return false; P p = (P) o; return p.x == x; } @Override public int hashCode() { return Objects.hash(x); } }\nvoid main() { P a = new P(1), b = new P(1); IO.println(a.equals(b) + \" \" + (a == b)); Set<P> h = new HashSet<>(); h.add(a); IO.println(h.contains(b)); IO.println(Objects.equals(null, null)); }",
+    "output": "true false\ntrue\ntrue\n"
+  },
+  {
+    "name": "exceptions",
+    "code": "class Moje extends Exception { final int kod; Moje(int k) { super(\"kod \" + k); kod = k; } }\nvoid hod() throws Moje { throw new Moje(3); }\nvoid main() { try { int[] a = new int[1]; a[1] = 2; } catch (ArrayIndexOutOfBoundsException e) { IO.println(\"index \" + e.getMessage()); } finally { IO.println(\"konec\"); } try { hod(); } catch (Moje e) { IO.println(e.kod + e.getMessage()); } try { int z = 0; IO.println(5 / z); } catch (ArithmeticException | NullPointerException e) { IO.println(e.getMessage()); } try { String s = null; s.length(); } catch (NullPointerException e) { IO.println(\"null\"); } try { Object o = \"a\"; Integer i = (Integer) o; } catch (ClassCastException e) { IO.println(\"cast\"); } }",
+    "output": "index Index 1 out of bounds for length 1\nkonec\n3kod 3\n/ by zero\nnull\ncast\n"
+  },
+  {
+    "name": "format",
+    "code": "void main() { double x = 3.14159; int n = 7; IO.println(String.format(\"%.2f %03d %5d| %-5d| %s %b %c\", x, n, n, n, \"a\", true, 'z')); System.out.printf(\"%d%%%n\", 50); IO.println(\"%d kusů\".formatted(3)); }",
+    "output": "3.14 007     7| 7    | a true z\n50%\n3 kusů\n"
+  },
+  {
+    "name": "func",
+    "code": "void main() { Function<Integer, Integer> f = x -> x * 2; BiFunction<Integer, Integer, Integer> plus = (a, b) -> a + b; Predicate<Integer> sude = x -> x % 2 == 0; Supplier<String> s = () -> \"ahoj\"; Consumer<String> p = IO::println; p.accept(s.get()); IO.println(f.apply(4) + plus.apply(1, 2)); IO.println(sude.test(4)); UnaryOperator<String> u = String::toUpperCase; IO.println(u.apply(\"a\")); IntBinaryOperator m = (a, b) -> a * b; IO.println(m.applyAsInt(3, 4)); Runnable r = () -> IO.println(\"run\"); r.run(); IO.println(f.andThen(x -> x + 1).apply(1)); }",
+    "output": "ahoj\n11\ntrue\nA\n12\nrun\n3\n"
+  },
+  {
+    "name": "generic",
+    "code": "<T extends Comparable<T>> T vetsi(T a, T b) { return a.compareTo(b) > 0 ? a : b; }\nclass Krabice<T> { T obsah; Krabice(T o) { obsah = o; } T get() { return obsah; } }\nvoid main() { IO.println(vetsi(3, 5) + vetsi(\"a\", \"b\")); Krabice<Integer> k = new Krabice<>(7); int x = k.get(); IO.println(x + 1); }",
+    "output": "5b\n8\n"
+  },
+  {
+    "name": "immut",
+    "code": "void main() { try { List.of(1).add(2); } catch (UnsupportedOperationException e) { IO.println(\"nemenny\"); } try { List<Integer> l = new ArrayList<>(); l.get(0); } catch (IndexOutOfBoundsException e) { IO.println(\"index\"); } }",
+    "output": "nemenny\nindex\n"
+  },
+  {
+    "name": "inherit",
+    "code": "abstract class Zvire { abstract String zvuk(); String popis() { return \"zvire\"; } }\nclass Pes extends Zvire { String zvuk() { return \"haf \"; } @Override String popis() { return \"pes \" + super.popis(); } }\nclass Kocka extends Zvire { String zvuk() { return \"mnau \"; } }\nvoid main() { Zvire[] z = { new Pes(), new Kocka() }; for (Zvire x : z) IO.println(x.zvuk() + x.popis()); List<Zvire> l = new ArrayList<>(); l.add(new Pes()); IO.println(l.get(0) instanceof Pes); }",
+    "output": "haf pes zvire\nmnau zvire\ntrue\n"
+  },
+  {
+    "name": "inner",
+    "code": "class Strom { class Uzel { int v; Uzel l, p; Uzel(int v) { this.v = v; } } Uzel koren; void vloz(int v) { koren = vloz(koren, v); } Uzel vloz(Uzel u, int v) { if (u == null) return new Uzel(v); if (v < u.v) u.l = vloz(u.l, v); else u.p = vloz(u.p, v); return u; } int hloubka(Uzel u) { return u == null ? 0 : 1 + Math.max(hloubka(u.l), hloubka(u.p)); } static class Par { int a = 1; } }\nvoid main() { Strom s = new Strom(); for (int x : new int[]{5, 2, 8, 1}) s.vloz(x); IO.println(s.hloubka(s.koren)); IO.println(new Strom.Par().a); }",
+    "output": "3\n1\n"
+  },
+  {
+    "name": "interface",
+    "code": "interface Tvar { int obsah(); default String popis() { return \"obsah \" + obsah(); } }\nrecord Ctverec(int a) implements Tvar { public int obsah() { return a * a; } }\nvoid main() { Tvar t = new Ctverec(3); IO.println(t.popis()); Tvar u = () -> 7; IO.println(u.obsah()); }",
+    "output": "obsah 9\n7\n"
+  },
+  {
+    "name": "iterator",
+    "code": "class Rada implements Iterable<Integer> { int n; Rada(int n) { this.n = n; } public Iterator<Integer> iterator() { return new Iterator<>() { int i = 0; public boolean hasNext() { return i < n; } public Integer next() { return i++; } }; } }\nvoid main() { for (int x : new Rada(3)) IO.print(x); IO.println(); Iterator<String> it = List.of(\"a\", \"b\").iterator(); while (it.hasNext()) IO.print(it.next()); IO.println(); }",
+    "output": "012\nab\n"
+  },
+  {
+    "name": "join",
+    "code": "void main() { int[] a = {3, 1, 2}; Arrays.sort(a); IO.println(Arrays.toString(a)); IO.println(String.join(\", \", List.of(\"a\", \"b\"))); System.out.println(Arrays.asList(1, 2)); }",
+    "output": "[1, 2, 3]\na, b\n[1, 2]\n"
+  },
+  {
+    "name": "listops",
+    "code": "void main() { List<Integer> l = new ArrayList<>(List.of(5, 3)); l.add(9); l.add(0, 1); l.remove(1); l.remove(Integer.valueOf(9)); l.set(0, 8); IO.println(l + \" \" + l.indexOf(3) + l.contains(3)); Collections.sort(l); IO.println(l); Collections.reverse(l); IO.println(l.getFirst() + l.getLast()); l.sort((a, b) -> a - b); l.sort(Comparator.comparing(x -> -x)); IO.println(l); l.removeIf(x -> x > 5); IO.println(l.size() + \" \" + l.isEmpty() + Collections.max(List.of(1, 7))); l.clear(); for (Integer x : List.of(1, 2)) l.add(x * 2); IO.println(l.subList(0, 1)); l.forEach(x -> IO.print(x + \";\")); IO.println(); }",
+    "output": "[8, 3] 1true\n[3, 8]\n11\n[8, 3]\n1 false7\n[2]\n2;4;\n"
+  },
+  {
+    "name": "loops",
+    "code": "void main() { int i = 0; do { i++; if (i == 2) continue; if (i > 4) break; IO.print(i); } while (true); IO.println(); for (int a = 0, b = 5; a < b; a++, b--) IO.print(a * b); IO.println(); vnejsi: for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) { if (b == 2) continue vnejsi; if (a == 2) break vnejsi; IO.print(a + b); } IO.println(); while (i-- > 2) IO.print(i); IO.println(); }",
+    "output": "134\n046\n0112\n432\n"
+  },
+  {
+    "name": "map",
+    "code": "void main() { Map<String, Integer> m = new HashMap<>(); m.put(\"a\", 1); m.put(\"b\", 2); m.put(\"a\", m.get(\"a\") + 5); m.merge(\"b\", 3, Integer::sum); m.putIfAbsent(\"c\", 9); IO.println(m.getOrDefault(\"z\", 0) + \" \" + m.containsKey(\"a\") + \" \" + m.size()); for (Map.Entry<String, Integer> e : m.entrySet()) IO.println(e.getKey() + \"=\" + e.getValue()); for (String k : m.keySet()) IO.print(k); IO.println(); int s = 0; for (int v : m.values()) s += v; IO.println(s); IO.println(m); m.remove(\"a\"); IO.println(m.get(\"a\")); m.computeIfAbsent(\"q\", k -> 4); IO.println(m.get(\"q\")); }",
+    "output": "0 true 3\na=6\nb=5\nc=9\nabc\n20\n{a=6, b=5, c=9}\nnull\n4\n"
+  },
+  {
+    "name": "math",
+    "code": "void main() { IO.println(Math.max(3, 7) + Math.abs(-2) + Math.min(1, 2)); IO.println(Math.pow(2, 10) + \" \" + Math.sqrt(16) + \" \" + Math.round(2.5) + \" \" + Math.ceil(1.2) + \" \" + Math.floor(-1.2) + \" \" + Math.floorMod(-3, 5) + \" \" + Math.clamp(15, 0, 10)); IO.println(7 / 2 + \" \" + 7 / 2.0 + \" \" + -7 % 3 + \" \" + (double) 7 / 2 + \" \" + (int) 3.99); IO.println(Integer.MAX_VALUE + \" \" + Long.MAX_VALUE + \" \" + 1_000); IO.println(1.0f / 3 + \" \" + 1.0 / 3 + \" \" + 100.0 + \" \" + 1e10 + \" \" + 0.1f); }",
+    "output": "10\n1024.0 4.0 3 2.0 -2.0 2 10\n3 3.5 -1 3.5 3\n2147483647 9223372036854775807 1000\n0.33333334 0.3333333333333333 100.0 1.0E10 0.1\n"
+  },
+  {
+    "name": "matrix",
+    "code": "void main() { int[][] m = new int[2][3]; m[1][2] = 5; IO.println(m.length + \" \" + m[0].length + \" \" + m[1][2]); int[][] j = {{1}, {2, 3}}; IO.println(j[1][1]); IO.println(Arrays.deepToString(j)); for (int[] r : j) for (int x : r) IO.print(x); IO.println(); }",
+    "output": "2 3 5\n3\n[[1], [2, 3]]\n123\n"
+  },
+  {
+    "name": "oldmain",
+    "code": "public class Main { static int zdvoj(int x) { return x * 2; } public static void main(String[] args) { System.out.println(zdvoj(4)); System.out.print(\"a\"); System.out.println(); } }",
+    "output": "8\na\n"
+  },
+  {
+    "name": "optional",
+    "code": "void main() { Optional<String> o = Optional.of(\"a\"); IO.println(o.isPresent() + o.get() + o.map(x -> x + \"b\").orElse(\"z\")); Optional<String> p = Optional.empty(); IO.println(p.orElse(\"nic\") + p.isEmpty()); o.ifPresent(x -> IO.println(x)); IO.println(o + \" \" + p); }",
+    "output": "trueaab\nnictrue\na\nOptional[a] Optional.empty\n"
+  },
+  {
+    "name": "overflow",
+    "code": "void main() { int x = Integer.MAX_VALUE; x++; IO.println(x); long l = 1L * Integer.MAX_VALUE * 2; IO.println(l); byte b = (byte) 250; IO.println(b); short s = 5; s += 3; IO.println(s); try { Math.addExact(Integer.MAX_VALUE, 1); } catch (ArithmeticException e) { IO.println(e.getMessage()); } IO.println(5 & 3 | 8 ^ 1); IO.println(-16 >> 2); IO.println(-16 >>> 28); }",
+    "output": "-2147483648\n4294967294\n-6\n8\ninteger overflow\n9\n-4\n15\n"
+  },
+  {
+    "name": "parse",
+    "code": "void main() { try { IO.println(Integer.parseInt(\"42\") + 1); Integer.parseInt(\"x\"); } catch (NumberFormatException e) { IO.println(\"ne\"); } IO.println(Double.parseDouble(\"2.5\") * 2); IO.println(Integer.valueOf(5).equals(5)); }",
+    "output": "43\nne\n5.0\ntrue\n"
+  },
+  {
+    "name": "readln",
+    "code": "void main() { IO.println(\"Jmeno?\"); String r = IO.readln(); IO.println(r == null ? \"konec\" : r); }",
+    "output": "Jmeno?\nkonec\n"
+  },
+  {
+    "name": "record",
+    "code": "record Bod(int x, int y) { Bod { if (x < 0) throw new IllegalArgumentException(\"zaporne\"); } int soucet() { return x + y; } static Bod nula() { return new Bod(0, 0); } }\nvoid main() { var a = new Bod(1, 2); IO.println(a); IO.println(a.equals(new Bod(1, 2)) + \" \" + a.soucet() + \" \" + a.x() + Bod.nula()); try { new Bod(-1, 0); } catch (IllegalArgumentException e) { IO.println(e.getMessage()); } }",
+    "output": "Bod[x=1, y=2]\ntrue 3 1Bod[x=0, y=0]\nzaporne\n"
+  },
+  {
+    "name": "scanner",
+    "code": "void main() { Scanner sc = new Scanner(System.in); IO.println(sc.hasNextInt() ? \"ma\" : \"nema\"); }",
+    "output": "nema\n"
+  },
+  {
+    "name": "sealed",
+    "code": "sealed interface Tvar permits Kruh, Ctv {} record Kruh(int r) implements Tvar {} record Ctv(int a) implements Tvar {}\nint obsah(Tvar t) { return switch (t) { case Kruh k -> 3 * k.r() * k.r(); case Ctv(int a) -> a * a; }; }\nvoid main() { IO.println(obsah(new Kruh(2)) + obsah(new Ctv(3))); Object o = \"ahoj\"; if (o instanceof String s && s.length() > 2) IO.println(s.toUpperCase()); }",
+    "output": "21\nAHOJ\n"
+  },
+  {
+    "name": "sets",
+    "code": "void main() { Set<Integer> h = new HashSet<>(); h.add(1); IO.println(h.add(1) + \" \" + h.size() + h.contains(1)); Deque<Integer> d = new ArrayDeque<>(); d.push(1); d.addLast(2); d.offer(3); IO.println(d.pop() + \" \" + d.peek() + d.pollLast() + d.size() + d.isEmpty()); Queue<String> q = new LinkedList<>(); q.add(\"a\"); IO.println(q.poll() + q.poll()); PriorityQueue<Integer> p = new PriorityQueue<>(); p.add(5); p.add(1); IO.println(p.poll()); PriorityQueue<Integer> r = new PriorityQueue<>(Comparator.reverseOrder()); r.addAll(List.of(1, 9, 4)); IO.println(r.poll()); }",
+    "output": "false 1true\n1 231false\nanull\n1\n9\n"
+  },
+  {
+    "name": "streams",
+    "code": "void main() { List<String> w = List.of(\"les\", \"hrad\", \"lom\"); IO.println(w.stream().filter(s -> s.length() == 3).map(String::toUpperCase).toList()); IO.println(w.stream().mapToInt(String::length).sum() + \" \" + w.stream().mapToInt(s -> s.length()).max().getAsInt() + \" \" + w.stream().collect(Collectors.joining(\"+\"))); IO.println(IntStream.rangeClosed(1, 5).filter(x -> x % 2 == 1).sum() + \" \" + IntStream.range(0, 3).mapToObj(i -> \"x\" + i).toList()); IO.println(w.stream().collect(Collectors.groupingBy(s -> s.charAt(0), Collectors.counting()))); IO.println(w.stream().sorted().findFirst().get() + w.stream().anyMatch(s -> s.isEmpty()) + w.stream().count()); IO.println(Arrays.stream(new int[]{1, 2, 3}).average().getAsDouble() + \" \" + Stream.of(1, 2, 3).reduce(0, Integer::sum) + \" \" + w.stream().sorted(Comparator.comparing(String::length).thenComparing(Comparator.reverseOrder())).toList()); IO.println(w.stream().collect(Collectors.toMap(s -> s, String::length)).size() + \" \" + Stream.of(1, 1, 2).distinct().count()); }",
+    "output": "[LES, LOM]\n10 4 les+hrad+lom\n9 [x0, x1, x2]\n{h=1, l=2}\nhradfalse3\n2.0 6 [lom, les, hrad]\n3 2\n"
+  },
+  {
+    "name": "streams2",
+    "code": "void main() { IO.println(Stream.of(3, 1, 2).max(Integer::compare).get() + \" \" + Stream.of(1, 2).mapToInt(Integer::intValue).sum() + \" \" + IntStream.of(1, 2).boxed().toList() + \" \" + Stream.of(List.of(1), List.of(2, 3)).flatMap(List::stream).toList() + \" \" + Stream.iterate(1, x -> x * 2).limit(5).toList() + \" \" + IntStream.range(0, 3).toArray().length); IO.println(\"ahoj\".chars().filter(c -> c == 'a').count()); IO.println(Stream.of(1, 2, 3, 4).collect(Collectors.partitioningBy(x -> x > 2))); IO.println(Stream.of(1,2,3).takeWhile(x -> x < 3).toList()); }",
+    "output": "3 3 [1, 2] [1, 2, 3] [1, 2, 4, 8, 16] 3\n1\n{false=[1, 2], true=[3, 4]}\n[1, 2]\n"
+  },
+  {
+    "name": "strings",
+    "code": "void main() { String s = \"  Ahoj Svete  \"; IO.println(s.trim().toLowerCase() + \"|\" + s.replace(\"o\", \"0\").strip() + \"|\" + s.contains(\"Svet\") + s.indexOf(\"Svete\") + s.trim().startsWith(\"Ah\")); IO.println(\"a,b,c\".split(\",\").length + \" \" + \"ab\".repeat(2) + \" \" + \"abc\".substring(1) + \"abc\".substring(0, 2) + \"abc\".charAt(1) + \" \" + \"\".isEmpty() + \" \".isBlank() + \"abc\".lastIndexOf(\"c\")); for (char c : \"a1 B\".toCharArray()) IO.print((Character.isDigit(c) ? \"D\" : Character.isLetter(c) ? \"L\" : \"_\") + Character.toUpperCase(c)); IO.println(); IO.println(\"a\".compareTo(\"b\") + \" \" + \"Ab\".equalsIgnoreCase(\"ab\") + \" \" + \"a\".equals(\"a\") + \" \" + new String(\"a\").equals(\"a\") + (new String(\"a\") == \"a\")); IO.println(new StringBuilder(\"kolo\").reverse()); IO.println(String.valueOf(5) + String.valueOf(new char[]{'a', 'b'})); }",
+    "output": "ahoj svete|Ah0j Svete|true7true\n3 abab bcabb truetrue2\nLAD1_ LB\n-1 true true truefalse\nolok\n5ab\n"
+  },
+  {
+    "name": "switchexpr",
+    "code": "String druh(int t) { return switch (t) { case 0 -> \"nula\"; case 1, 2 -> \"malo\"; default -> { String s = \"hod\"; yield s + \"ne\"; } }; }\nvoid main() { IO.println(druh(0) + druh(2) + druh(9)); }",
+    "output": "nulamalohodne\n"
+  },
+  {
+    "name": "switchstmt",
+    "code": "void main() { int d = 3; switch (d) { case 1: IO.println(\"po\"); break; case 2: case 3: IO.println(\"stred\"); break; default: IO.println(\"jiny\"); } switch (\"a\") { case \"a\" -> IO.println(\"text\"); default -> {} } }",
+    "output": "stred\ntext\n"
+  },
+  {
+    "name": "textblock",
+    "code": "void main() { String s = \"\"\"\n    raw\n      text\n    \"\"\"; IO.print(s); IO.println(\"c:\\\\a\\t|\\u0041\" + 1 + 2 + 'c' + true + 1.5 + null); }",
+    "output": "raw\n  text\nc:\\a\t|A12ctrue1.5null\n"
+  },
+  {
+    "name": "treemap",
+    "code": "void main() { TreeMap<String, Integer> t = new TreeMap<>(); t.put(\"b\", 1); t.put(\"a\", 2); IO.println(t.firstKey() + t); TreeSet<Integer> s = new TreeSet<>(List.of(3, 1, 2)); IO.println(s.first() + \" \" + s); LinkedHashMap<String, Integer> l = new LinkedHashMap<>(); l.put(\"z\", 1); l.put(\"a\", 2); IO.println(l); Map<String, List<Integer>> g = new TreeMap<>(); g.computeIfAbsent(\"x\", k -> new ArrayList<>()).add(5); IO.println(g); Map<String,Integer> c = Map.of(\"k\", 1); IO.println(c.get(\"k\")); }",
+    "output": "a{a=2, b=1}\n1 [1, 2, 3]\n{z=1, a=2}\n{x=[5]}\n1\n"
+  },
+  {
+    "name": "trywith",
+    "code": "class Zdroj implements AutoCloseable { String n; Zdroj(String n) { this.n = n; IO.println(\"+\" + n); } public void close() { IO.println(\"-\" + n); } }\nvoid main() { try (var a = new Zdroj(\"a\"); var b = new Zdroj(\"b\")) { IO.println(\"prace\"); } }",
+    "output": "+a\n+b\nprace\n-b\n-a\n"
+  },
+  {
+    "name": "varargs",
+    "code": "int soucet(int... c) { int s = 0; for (int x : c) s += x; return s; }\nvoid main() { IO.println(soucet(1, 2, 3) + soucet()); }",
+    "output": "6\n"
+  }
+]
