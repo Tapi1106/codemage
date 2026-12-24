@@ -25,6 +25,19 @@ class Iter extends V.Thing:
 	func close(_rt) -> void:
 		pass
 
+	func has(rt) -> bool:
+		if not ready and not done:
+			ready = move(rt)
+			done = not ready
+		return ready
+
+	func next(rt) -> Variant:
+		if not has(rt):
+			rt.no_element()
+			return null
+		ready = false
+		return cur
+
 	func remove(rt) -> void:
 		rt.fail("UnsupportedOperationException", "remove", "Tady se mazat nedá.", "Removing is not possible here.")
 
@@ -91,6 +104,7 @@ var _constants := {}
 var _templates := {}
 var _maps := {}
 var _found := {}
+var _exited := false
 
 
 func begin_program() -> void:
@@ -101,6 +115,7 @@ func begin_program() -> void:
 	_want = null
 	_thrown = null
 	_closing = false
+	_exited = false
 	_room = MAX_ROOM
 
 
@@ -493,10 +508,18 @@ func construct(info: V.Info, method: V.Method, o: V.Obj, args: Array) -> void:
 		method.fn.call(self, o, args)
 		return
 	var made: Variant = call_library(method, null, args)
-	if made is V.Thing and not _failed:
+	if made is V.Thing and not made is V.Obj and not _failed:
 		o.ext.base = made
 		if "owner" in made:
 			made.owner = weakref(o)
+
+
+## Konstruktor bez parametrů, který volá new T().
+func plain_constructor(info: V.Info) -> V.Method:
+	for m: V.Method in L.members(info).ctors:
+		if m.params.is_empty():
+			return m
+	return info.get_meta("plain") if info.has_meta("plain") else null
 
 
 ## Kopie struktury nebo n-tice.
@@ -916,6 +939,16 @@ func suppress(a: V.Obj, b: Variant) -> void:
 func null_error() -> void:
 	fail("NullPointerException" if java else "NullReferenceException", null if java else "Object reference not set to an instance of an object.",
 		"Hodnota je null, nic z ní přečíst nejde.", "The value is null, nothing can be read from it.", "Nejdřív ověř, že není null.", "Check that it is not null first.")
+
+
+func no_element(message: Variant = null) -> void:
+	fail("NoSuchElementException", message, "Další prvek už není.", "There is no next element.", "Nejdřív ověř hasNext() nebo isEmpty().", "Check hasNext() or isEmpty() first.")
+
+
+## System.exit a Environment.Exit: program skončí bez chyby.
+func exit_program() -> void:
+	abort("", "")
+	_exited = true
 
 
 func no_value() -> void:

@@ -10,9 +10,13 @@ extends "res://scripts/systems/lang/typed_types.gd"
 ## Zástupce Javy: +T je ? extends T, -T je ? super T, * je ?.
 
 const TEXTS := {true: preload("res://scripts/systems/lang/typed_library_java.gd"), false: preload("res://scripts/systems/lang/typed_library_csharp.gd")}
-const FUNCTIONS := [preload("res://scripts/systems/lang/typed_lib_text.gd"), preload("res://scripts/systems/lang/typed_lib_numbers.gd"),
-	preload("res://scripts/systems/lang/typed_lib_lists.gd"), preload("res://scripts/systems/lang/typed_lib_maps.gd"),
-	preload("res://scripts/systems/lang/typed_lib_sequences.gd"), preload("res://scripts/systems/lang/typed_lib_objects.gd")]
+const FUNCTIONS := [preload("res://scripts/systems/lang/typed_lib_text.gd"), preload("res://scripts/systems/lang/typed_lib_strings.gd"),
+	preload("res://scripts/systems/lang/typed_lib_numbers.gd"), preload("res://scripts/systems/lang/typed_lib_math.gd"),
+	preload("res://scripts/systems/lang/typed_lib_lists.gd"), preload("res://scripts/systems/lang/typed_lib_arrays.gd"),
+	preload("res://scripts/systems/lang/typed_lib_maps.gd"), preload("res://scripts/systems/lang/typed_lib_sequences.gd"),
+	preload("res://scripts/systems/lang/typed_lib_streams.gd"), preload("res://scripts/systems/lang/typed_lib_functions.gd"),
+	preload("res://scripts/systems/lang/typed_lib_console.gd"), preload("res://scripts/systems/lang/typed_lib_objects.gd"),
+	preload("res://scripts/systems/lang/typed_lib_game.gd")]
 const KINDS := ["class", "interface", "struct", "delegate", "enum", "exception", "static"]
 
 static var _shared := {}

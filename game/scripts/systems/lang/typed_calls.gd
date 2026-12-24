@@ -365,7 +365,7 @@ func _library_call(c: Choice, target: Expr, ret: Type, at: Dictionary) -> CallLi
 	n.a = target if not m.is_static else null
 	n.fn = m.fn
 	n.unwrap = m.unwrap
-	n.wrap = java and ret.key == "String"
+	n.wrap = java and ret.key == "String" and m.name != "intern"
 	var wanted := ret
 	if m.tparams.size() == 1 and (m.ret.kind in [PRIM, VOID] or m.ret.key in ["String", "String[1]"]):
 		wanted = c.map.get(m.tparams[0].key, ret)

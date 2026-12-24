@@ -227,8 +227,13 @@ class Assert extends Stmt:
 	var a: Expr
 	var b: Expr = null
 
-	func exec(_rt, _f: Array) -> int:
-		return NORMAL                  # Java bez přepínače -ea kontroly přeskakuje
+	func exec(rt, f: Array) -> int:
+		var test: Variant = a.eval(rt, f)
+		if not rt._failed and not test:
+			var message: Variant = b.eval(rt, f) if b != null else null
+			rt._line = l
+			rt.fail("AssertionError", rt.text(message) if b != null else null, "Podmínka za assert neplatí.", "The assert condition is false.")
+		return FAIL if rt._failed else NORMAL
 
 
 class Labeled extends Stmt:
@@ -413,7 +418,7 @@ class YieldReturn extends Stmt:
 	func exec(rt, f: Array) -> int:
 		if f[slot] != null:
 			f[slot] = null
-			return NORMAL
+			return RETURN if rt._closing else NORMAL
 		rt._value = a.eval(rt, f)
 		if rt._failed:
 			return FAIL

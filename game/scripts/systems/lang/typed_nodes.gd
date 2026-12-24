@@ -232,8 +232,12 @@ class PropertyAt extends Place:
 	func fetch(rt, _f: Array, r: Variant) -> Variant:
 		return rt.call_method(getter, r[0], r[1], direct)
 
-	func store(rt, _f: Array, r: Variant, v: Variant) -> void:
+	func store(rt, f: Array, r: Variant, v: Variant) -> void:
 		rt._line = l
+		if r[0] is Vector2:                    # Vec2 je struktura: uloží se zpátky celá
+			if a is Place:
+				a.store(rt, f, a.ref(rt, f), setter.fn.call(rt, r[0], [v]))
+			return
 		rt.call_method(setter, r[0], r[1] + [v], direct)
 		if rt._trace_limit > 0 and not rt._failed:
 			rt.note(name, t, r[0] if not args.is_empty() else v)
@@ -1312,14 +1316,14 @@ class CallLib extends Call:
 			if refs:
 				finish(rt, f)
 			return v
+		var v: Variant
 		if rt._frames > rt.LIB_LIMIT:
-			var call := func() -> Variant: return fn.call(rt, o, given)
-			var out: Variant = rt.on_empty_stack(call)
-			finish(rt, f)
-			return out
-		rt._frames += rt.LIB_FRAMES
-		var v: Variant = fn.call(rt, o.s if o is JStr else o, given)
-		rt._frames -= rt.LIB_FRAMES
+			var call := func() -> Variant: return fn.call(rt, o.s if o is JStr else o, given)
+			v = rt.on_empty_stack(call)
+		else:
+			rt._frames += rt.LIB_FRAMES
+			v = fn.call(rt, o.s if o is JStr else o, given)
+			rt._frames -= rt.LIB_FRAMES
 		if refs:
 			finish(rt, f)
 		if wrap and v is String:
@@ -1456,13 +1460,14 @@ class NewObject extends Call:
 		rt._line = l
 		var type: Type = kind.eval(rt, f)
 		var o: Variant
+		var maker := method if method != null else rt.plain_constructor(type.info) as Method
 		if type.info.lib:
 			rt._want = type
-			for i in method.unwrap:
+			for i in maker.unwrap:
 				if given[i] is JStr:
 					given[i] = given[i].s
 			rt._frames += rt.LIB_FRAMES
-			o = method.fn.call(rt, null, given)
+			o = maker.fn.call(rt, null, given)
 			rt._frames -= rt.LIB_FRAMES
 			if o is Obj and o.t == null:
 				o.t = type
@@ -1473,7 +1478,7 @@ class NewObject extends Call:
 			o.outer = holder
 			for c in caps:
 				o.cap[c[0]] = c[1].eval(rt, f)
-			rt.construct(type.info, method, o, given)
+			rt.construct(type.info, maker, o, given)
 		if refs:
 			finish(rt, f)
 		if rt._failed:

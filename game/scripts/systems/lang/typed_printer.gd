@@ -82,6 +82,11 @@ func object_text(o: V.Obj, quiet: bool) -> String:
 		if m != null and m.code != null:
 			var s: Variant = invoke(m.code, o, [])
 			return text(s) if s != null else ("null" if java else "")
+	return plain_object_text(o, quiet)
+
+
+## Text objektu bez hráčovy metody toString: volá ho i super.toString().
+func plain_object_text(o: V.Obj, quiet: bool) -> String:
 	if o is V.EnumVal:
 		return enum_text(o)
 	if o.ext.has("message"):
@@ -481,6 +486,10 @@ func _object_hash(o: V.Obj) -> int:
 	if m != null and m.code != null:
 		var h: Variant = invoke(m.code, o, [])
 		return h if h is int else 0
+	return plain_hash(o)
+
+
+func plain_hash(o: V.Obj) -> int:
 	if o.t != null and o.t.info.kind in ["record", "struct", "record struct", "anonymous"]:
 		return list_hash(o.f, 0)
 	if o.ext.has("base") and java:

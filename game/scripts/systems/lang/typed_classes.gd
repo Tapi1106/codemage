@@ -14,7 +14,7 @@ func declare_type(d: Dictionary, outer: Info, home: Context) -> Info:
 	infos.append(info)
 	trash.append(info)
 	info.name = d.name
-	info.key = "%s#%d" % [d.name, infos.size()]
+	info.key = "%s#%s" % [d.name, L.fresh()]
 	info.kind = d.kind
 	info.mods = d.mods.duplicate()
 	info.ast = d

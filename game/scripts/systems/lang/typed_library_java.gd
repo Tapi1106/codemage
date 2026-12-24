@@ -223,7 +223,7 @@ static IO = io
 class Scanner : Iterator<String>, Closeable = scanner @java.util
 	new(InputStream); new(String); nextInt(): int; nextLong(): long; nextDouble(): double; nextBoolean(): bool; next(): String; nextLine(): String; hasNext(): bool; hasNextInt(): bool; hasNextDouble(): bool; hasNextLong(): bool = scanner_hasNextInt; hasNextLine(): bool; close() = console_nothing
 class Random = random @java.util
-	new(); new(long); nextInt(): int = random_nextAny; nextInt(int): int = random_next; nextInt(int, int): int = random_next; nextDouble(): double; nextBoolean(): bool; nextLong(): long = random_nextAny; nextGaussian(): double; ints(long, int, int): IntStream
+	new(); new(long); nextInt(): int = random_nextAny; nextInt(int): int = random_next; nextInt(int, int): int = random_next; nextDouble(): double; nextBoolean(): bool; nextLong(): long; nextGaussian(): double; ints(long, int, int): IntStream
 class ThreadLocalRandom : Random = random @java.util.concurrent
 	.current(): ThreadLocalRandom = random_shared
 static Thread = thread
@@ -308,6 +308,10 @@ exception OutOfMemoryError : VirtualMachineError
 exception NoSuchElementException : RuntimeException @java.util
 exception InputMismatchException : NoSuchElementException @java.util
 exception ConcurrentModificationException : RuntimeException @java.util
+exception IllegalFormatException : IllegalArgumentException @java.util
+exception MissingFormatArgumentException : IllegalFormatException @java.util
+exception IllegalFormatConversionException : IllegalFormatException @java.util
+exception UnknownFormatConversionException : IllegalFormatException @java.util
 exception EmptyStackException : RuntimeException @java.util
 exception DateTimeException : RuntimeException @java.time
 exception IOException : Exception @java.io
