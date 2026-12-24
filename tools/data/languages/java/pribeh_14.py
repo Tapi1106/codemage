@@ -64,7 +64,7 @@ void main() {
     }
 }
 """,
-            answers=["chybi", "2", "1", "3"],
+            answers=["chybi", "2", "1", "0"],
             hint=("Pole má dvě hodnoty a indexy začínají nulou.", "The array has two values and indices start at zero."),
             why=("Přesně. Index dva je za koncem a výjimku chytne catch.", "Exactly. Index two is past the end and the catch takes the exception."),
             thanks=("Takže chybí důkaz. Budeme si ho muset opatřit.", "So evidence is missing. We must get some.")),
