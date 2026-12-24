@@ -4,8 +4,8 @@ from kit import code, hide, io, show
 
 def fill(js):
     js.demo("r10_kovarna", "forgemaster", ("Ukázka: program a jeho vstup", "Demo: a program and its input"),
-        ("Program je řada příkazů mimo funkce a readline() mu podá další řádek vstupu. Spusť ukázku bez vstupu a sleduj, co readline() vrátí, když nic nepřišlo.",
-         "A program is a list of statements outside functions and readline() hands it the next input line. Run the demo with no input and watch what readline() returns when nothing came."),
+        ("Tento program začíná příkazy mimo funkce. Herní funkce readline() přečte další řádek vstupu. Spusť ukázku bez vstupu a sleduj, co readline() vrátí, když nic nepřišlo.",
+         "This program starts with statements outside any function. The game's readline() function reads the next input line. Run the demo with no input and watch what readline() returns when nothing came."),
         code("""
             const mistr = "Ada";
             console.log("Výheň hoří.");
@@ -37,7 +37,7 @@ def fill(js):
                ("Délku textu dá vlastnost length. Čísla se sečtou, teprve potom je vlož do textu.", "The length property gives the size of a text. Add the numbers first, then put the sum into the text.")])
 
     js.program("r10_q02", "linker", ("Kupecká směnárna", "The merchants' exchange"),
-        ("Na jednom řádku přijdou dvě celá čísla oddělená mezerou: zlaté a stříbrné. Zlatý je dvanáct stříbrných. Vypiš „Stříbrných: N“ (všechno přepočtené na stříbrné) a potom „Po směně: X zl Y st“, kde Y je menší než 12. Řádek rozdělíš pomocí radek.split(\" \").",
+        ("Na jednom řádku přijdou dvě celá čísla oddělená mezerou: zlaté a stříbrné. Jeden zlaťák má hodnotu dvanácti stříbrných. Vypiš „Stříbrných: N“ (všechno přepočtené na stříbrné) a potom „Po směně: X zl Y st“, kde Y je menší než 12. Řádek rozdělíš pomocí radek.split(\" \").",
          "One line holds two whole numbers separated by a space: gold and silver coins. A gold coin is twelve silver. Print „Stříbrných: N“ (everything counted in silver) and then „Po směně: X zl Y st“, where Y is below 12. Split the line with radek.split(\" \")."),
         starter=code("""
             const casti = readline().split(" ");
@@ -220,8 +220,8 @@ def fill(js):
                ("Cyklus skončí dvěma způsoby: přijde konec, nebo vstup dojde. Obě podmínky patří do hlavičky.", "The loop ends in two ways: the word arrives or the input ends. Both conditions belong in the loop header.")])
 
     js.program("r10_boss", "gatekeeper", ("Zkouška: váha u brány", "Trial: the scales at the gate"),
-        ("Na prvním řádku jsou váhy vozů u brány oddělené mezerou (řádek může být prázdný). Další řádky jsou příkazy, dokud vstup neskončí: „pridej V“ přidá vůz s váhou V, „nad M“ vypíše počet vozů těžších než M, „soucet“ vypíše součet vah, „nejtezsi“ nejvyšší váhu nebo „-“, když žádný vůz není. Na cokoli jiného odpověz „neznámý příkaz“. Když za příkazem pridej nebo nad není číslo, vypiš „chybné číslo“ a nic nepřidávej.",
-         "The first line holds the weights of the wagons at the gate, separated by spaces (the line may be empty). The following lines are commands until the input ends: „pridej V“ adds a wagon of weight V, „nad M“ prints how many wagons are heavier than M, „soucet“ prints the sum of weights, „nejtezsi“ the largest weight or „-“ when there is no wagon. Answer anything else with „neznámý příkaz“. When pridej or nad is not followed by a number, print „chybné číslo“ and add nothing."),
+        ("Na prvním řádku jsou váhy vozů u brány oddělené mezerou (řádek může být prázdný). Další řádky jsou příkazy, dokud vstup neskončí: „pridej V“ přidá vůz s váhou V, „nad M“ vypíše počet vozů těžších než M, „soucet“ vypíše součet vah, „nejtezsi“ nejvyšší váhu nebo „-“, když žádný vůz není. Na cokoli jiného odpověz „neznámý příkaz“. Když za příkazem pridej nebo nad chybí konečné číslo, vypiš „chybné číslo“ a nic nepřidávej.",
+         "The first line holds the weights of the wagons at the gate, separated by spaces (the line may be empty). The following lines are commands until the input ends: „pridej V“ adds a wagon of weight V, „nad M“ prints how many wagons are heavier than M, „soucet“ prints the sum of weights, „nejtezsi“ the largest weight or „-“ when there is no wagon. Answer anything else with „neznámý příkaz“. When pridej or nad is not followed by a finite number, print „chybné číslo“ and add nothing."),
         starter=code("""
             const prvni = readline();
             const vahy = [];
@@ -260,7 +260,7 @@ def fill(js):
                 const [slovo, hodnota] = radek.split(" ");
                 if (slovo === "pridej" || slovo === "nad") {
                     const cislo = Number(hodnota);
-                    if (hodnota === undefined || Number.isNaN(cislo)) {
+                    if (hodnota === undefined || hodnota.trim() === "" || !Number.isFinite(cislo)) {
                         console.log("chybné číslo");
                     } else if (slovo === "pridej") {
                         vahy.push(cislo);
@@ -289,6 +289,7 @@ def fill(js):
                io("3 3\nnad 3\npridej tuna\nsoucet\n", "0\nchybné číslo\n6\n", False),
                io("8\nnad\npridej 2\nnad 2\n", "chybné číslo\n1\n", False),
                io("-4 -9\nnejtezsi\nsoucet\n", "-4\n-13\n", False),
+               io("\npridej \nnad \npridej Infinity\nnejtezsi\n", "chybné číslo\nchybné číslo\nchybné číslo\n-\n", False),
                io("10 20\n", "", False)],
         hints=[("Prázdný první řádek rozdělený podle mezery dá jeden prázdný kus. Nesmí z něj vzniknout vůz.", "An empty first line split on spaces gives one empty piece. It must not become a wagon."),
                ("Rozděl si práci: načti váhy, pak v cyklu čti příkaz a rozhodni podle prvního slova.", "Split the work: read the weights, then in a loop read a command and decide by its first word.")])
