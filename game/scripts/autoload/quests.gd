@@ -73,13 +73,53 @@ func use_world_sites(enabled: bool) -> void:
 	if not FileAccess.file_exists(path):
 		return
 	var sites: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	for id in sites:
-		if not defs.has(id):
-			continue
+	for id in field_place:
 		var q: Dictionary = defs[id]
+		if not sites.has(field_place[id]):
+			continue
 		if not q.has("region_site"):
 			q.region_site = q.site
-		q.site = sites[id] if enabled else q.region_site
+		q.site = sites[field_place[id]] if enabled else q.region_site
+
+
+## D-268: s jiným jazykem čekají polní zadavatelé i jejich cíle jinde. Místa si vymění úkoly stejného druhu
+## na stejné mapě, takže každé zůstává dostupné. C++ a Python mají místa původní kvůli uloženým hrám.
+var field_place := {}   ## úkol → úkol, na jehož místě se odehrává
+func _place_field_quests(field: Array, language: CodeLanguage) -> void:
+	field_place.clear()
+	var sites := {}      # mapa a druh úkolu → úkoly
+	var contacts := {}   # mapa → {zadavatel: místo}
+	var fixed := {}
+	for q in field:
+		field_place[q.id] = q.id
+		if q.has("shared_contact") or q.has("handoff_giver") or q.has("trial"):
+			fixed[q.giver] = true
+			continue
+		if not q.has("patrol_crossing"):
+			sites.get_or_add([q.map, q.action], []).append(q)
+		contacts.get_or_add(q.map, {})[q.giver] = q.contact
+	var turn := CodeLanguage.IDS.find(language.id) - 2
+	if turn < 0:
+		return
+	for group: Array in sites.values():
+		var places: Array = group.map(func(q): return [q.id, q.site])
+		for i in group.size():
+			var place: Array = places[_turned(i, turn, group.size())]
+			field_place[group[i].id] = place[0]
+			group[i].site = place[1]
+	var moved := {}
+	for map in contacts:
+		var givers: Array = contacts[map].keys().filter(func(giver): return not fixed.has(giver))
+		for i in givers.size():
+			moved[givers[i]] = contacts[map][givers[_turned(i, turn, givers.size())]]
+	for q in field:
+		if moved.has(q.giver):
+			q.contact = moved[q.giver]
+
+
+## Posun o 1 až size − 1 míst, takže nikdo nezůstane, kde byl.
+func _turned(index: int, turn: int, size: int) -> int:
+	return (index + 1 + turn % maxi(size - 1, 1)) % size
 
 
 func load_defs(code_language := "cpp") -> void:
@@ -92,6 +132,7 @@ func load_defs(code_language := "cpp") -> void:
 	_world_sites_on = false
 	var field: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
 	var language := CodeLanguage.of(code_language)
+	_place_field_quests(field, language)
 	var field_lessons: Dictionary = {} if language.is_cpp() else language.data("field_lessons")
 	for q in field:
 		if field_lessons.has(q.id):
