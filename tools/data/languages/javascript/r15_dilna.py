@@ -106,12 +106,12 @@ def fill(js):
                ("reduce bez počáteční hodnoty na prázdném poli selže.", "reduce without a starting value fails on an empty array.")])
 
     js.fix("r15_q04", "toolmaster", ("Oprav: kontrolní lístek", "Fix: the inspection slip"),
-        ("Mistryně Ida chce spočítat dobré a vadné součástky { vada }. Lístek má klíče dobrych a vadnych. Kód má tři chyby, spouštěj testy po každé opravě a čti, co hlásí.",
-         "Master Ida wants to count good and faulty parts { vada }. The slip has keys dobrych and vadnych. The code has three bugs, run the tests after each fix and read what they say."),
+        ("Mistryně Ida chce spočítat dobré a vadné součástky { vada }. Lístek má klíče dobrych a vadnych. Zkouška ale označí za vadnou i dobrou součástku. Oprav chybu v kódu a ověř změnu na bedně, kde jsou oba druhy.",
+         "Master Ida wants to count good and faulty parts { vada }. The slip has keys dobrych and vadnych. The inspection marks good parts as faulty too. Fix the bug and check your change on a crate containing both kinds."),
         entry="prohlidka",
         starter=code("""
             function prohlidka(kusy) {
-                const dobrych = 0;
+                let dobrych = 0;
                 let vadnych = 0;
                 for (const kus of kusy) {
                     if (kus.vada = true) {
@@ -120,7 +120,7 @@ def fill(js):
                         dobrych++;
                     }
                 }
-                return { dobrych, vadny: vadnych };
+                return { dobrych, vadnych };
             }
         """),
         solution=code("""
@@ -141,12 +141,12 @@ def fill(js):
                show([[{"vada": False}]], {"dobrych": 1, "vadnych": 0}),
                hide([[]], {"dobrych": 0, "vadnych": 0}, "prázdná bedna"),
                hide([[{"vada": True}, {"vada": True}]], {"dobrych": 0, "vadnych": 2})],
-        hints=[("Jedna chyba je v podmínce, jedna u proměnné, která se mění, a jedna v klíčích výsledku.", "One bug is in the condition, one in a variable that changes, one in the result keys."),
-               ("Jedno rovnítko přiřazuje. Počítadlo, které roste, nesmí být const.", "A single equals sign assigns. A growing counter must not be const.")])
+        hints=[("Sleduj hodnotu kus.vada před podmínkou a po ní.", "Watch kus.vada before and after the condition runs."),
+               ("Jedno rovnítko zapisuje hodnotu. Na porovnání použij ===.", "A single equals sign assigns a value. Use === to compare.")])
 
     testing("r15_q05", "mechanic", ("Zkoušky balicího stroje", "Testing the packing machine"),
-        ("Balicí stroj dostane počet kusů a kapacitu bedny a vrátí, kolik beden je potřeba. Napiš do zkus kontroly pro balicky(kusy, vBedne). Správná verze musí projít, každá pokažená musí ve zkus vyhodit chybu. Kusů je nula a víc, kapacita aspoň 1.",
-         "The packing machine takes a number of pieces and a crate capacity and returns how many crates are needed. Write checks in zkus for balicky(pieces, perCrate). The correct version must pass, every broken one must make zkus throw. Pieces are zero or more, capacity at least 1."),
+        ("Balicí stroj dostane počet kusů a kapacitu bedny a vrátí, kolik beden je potřeba. Napiš do zkus kontroly pro balicky(kusy, vBedne). Správná verze musí projít, každá pokažená musí ve zkus vyhodit chybu. Kusů je nula a víc, kapacita aspoň 1. Doplň jen tělo funkce zkus a zbytek šablony včetně funkce balicky a objektu stolice nech beze změny. Když některá kontrola nevyjde, vyhoď new Error se zprávou.",
+         "The packing machine takes a number of pieces and a crate capacity and returns how many crates are needed. Write checks in zkus for balicky(pieces, perCrate). The correct version must pass, every broken one must make zkus throw. Pieces are zero or more, capacity at least 1. Edit only the body of zkus and leave the rest of the starter code unchanged, including balicky and the stolice test bench. If a check fails, throw a new Error with a message."),
         "balicky", "kusy, vBedne",
         "return Math.ceil(kusy / vBedne);",
         [("return Math.floor(kusy / vBedne);", "zbytek zůstane venku"),
@@ -169,8 +169,8 @@ def fill(js):
          ("Jedna kontrola na jeden druh chyby. Ptej se, co by pokažený kód udělal jinak.", "One check per kind of mistake. Ask what broken code would do differently.")])
 
     testing("r15_q06", "inspector", ("Zkoušky věžních hodin", "Testing the tower clock"),
-        ("Hodiny posunou hodinu (0 až 23) o nezáporný počet hodin a vrátí novou hodinu 0 až 23. Napiš do zkus kontroly pro posun(hodina, o). Správná verze musí projít a pokažené musí odhalit.",
-         "The clock advances an hour (0 to 23) by a non-negative number of hours and returns the new hour 0 to 23. Write checks in zkus for posun(hour, by). The correct version must pass and the broken ones must be caught."),
+        ("Hodiny posunou hodinu (0 až 23) o nezáporný počet hodin a vrátí novou hodinu 0 až 23. Napiš do zkus kontroly pro posun(hodina, o). Správná verze musí projít a pokažené musí odhalit. Doplň jen tělo funkce zkus a zbytek šablony včetně funkce posun a objektu stolice nech beze změny. Když některá kontrola nevyjde, vyhoď new Error se zprávou.",
+         "The clock advances an hour (0 to 23) by a non-negative number of hours and returns the new hour 0 to 23. Write checks in zkus for posun(hour, by). The correct version must pass and the broken ones must be caught. Edit only the body of zkus and leave the rest of the starter code unchanged, including posun and the stolice test bench. If a check fails, throw a new Error with a message."),
         "posun", "hodina, o",
         "return (hodina + o) % 24;",
         [("return hodina + o;", "nepřetočí se"),
@@ -193,8 +193,8 @@ def fill(js):
          ("Nejcennější kontrola leží na hranici, kde výsledek přeskočí na nulu.", "The most valuable check sits where the result wraps to zero.")])
 
     testing("r15_q07", "tester", ("Zkoušky třídiče zásilek", "Testing the parcel sorter"),
-        ("Třídič dostane váhu v kilogramech a křehkost. Vrací { trida, priplatek }: trida je „lehká“ do 10 kg včetně, jinak „těžká“. priplatek je 5 za křehkou zásilku a navíc 3 za těžkou. Napiš do zkus kontroly pro zarad(vaha, krehka) a ohlas každou špatnou hodnotu.",
-         "The sorter takes a weight in kilograms and fragility. It returns { trida, priplatek }: trida is „lehká“ up to 10 kg inclusive, otherwise „těžká“. priplatek is 5 for a fragile parcel plus 3 for a heavy one. Write checks in zkus for zarad(weight, fragile) and report every wrong value."),
+        ("Třídič dostane váhu v kilogramech a křehkost. Vrací { trida, priplatek }: trida je „lehká“ do 10 kg včetně, jinak „těžká“. priplatek je 5 za křehkou zásilku a navíc 3 za těžkou. Napiš do zkus kontroly pro zarad(vaha, krehka) a ohlas každou špatnou hodnotu. Doplň jen tělo funkce zkus a zbytek šablony včetně funkce zarad a objektu stolice nech beze změny. Když některá kontrola nevyjde, vyhoď new Error se zprávou.",
+         "The sorter takes a weight in kilograms and fragility. It returns { trida, priplatek }: trida is „lehká“ up to 10 kg inclusive, otherwise „těžká“. priplatek is 5 for a fragile parcel plus 3 for a heavy one. Write checks in zkus for zarad(weight, fragile) and report every wrong value. Edit only the body of zkus and leave the rest of the starter code unchanged, including zarad and the stolice test bench. If a check fails, throw a new Error with a message."),
         "zarad", "vaha, krehka",
         """
             const tezka = vaha > 10;
@@ -225,11 +225,11 @@ def fill(js):
             }
         """,
         [("Zkoušej i hodnotu přesně na hranici a zásilku, u které platí oba příplatky.", "Also try the value exactly on the limit and a parcel with both surcharges."),
-         ("Objekt neporovnáš celý, zkontroluj jeho vlastnosti zvlášť.", "You cannot compare a whole object, check its properties one by one.")])
+         ("Operátor === porovnává odkazy na objekty. Tady porovnej očekávané hodnoty jednotlivých vlastností.", "The === operator compares object references. Here, check the expected value of each property.")])
 
     testing("r15_boss", "toolmaster", ("Zkouška: stroj na medián", "Trial: the median machine"),
-        ("Mistryně Ida chce zkoušky k funkci median(cisla). Správná vrátí prostřední číslo podle velikosti, u sudého počtu průměr dvou prostředních, pro prázdné pole null a vstup nechá beze změny. Napiš je do zkus. Čtyři pokažené verze musí všechny selhat.",
-         "Master Ida wants tests for median(numbers). The correct one returns the middle value by size, the average of the two middle ones for an even count, null for an empty array and leaves the input untouched. Write them in zkus. All four broken versions must fail."),
+        ("Mistryně Ida chce zkoušky k funkci median(cisla). Správná vrátí prostřední číslo podle velikosti, u sudého počtu průměr dvou prostředních, pro prázdné pole null a vstup nechá beze změny. Napiš je do zkus. Čtyři pokažené verze musí všechny selhat. Doplň jen tělo funkce zkus a zbytek šablony včetně funkce median a objektu stolice nech beze změny. Když některá kontrola nevyjde, vyhoď new Error se zprávou.",
+         "Master Ida wants tests for median(numbers). The correct one returns the middle value by size, the average of the two middle ones for an even count, null for an empty array and leaves the input untouched. Write them in zkus. All four broken versions must fail. Edit only the body of zkus and leave the rest of the starter code unchanged, including median and the stolice test bench. If a check fails, throw a new Error with a message."),
         "median", "cisla",
         """
             if (cisla.length === 0) return null;
@@ -271,9 +271,10 @@ def fill(js):
                 if (median([]) !== null) {
                     throw new Error("prázdné pole");
                 }
-                const vstup = [3, 1, 2];
+                const puvodni = [3, 1, 2];
+                const vstup = [...puvodni];
                 median(vstup);
-                if (vstup[0] !== 3 || vstup[1] !== 1) {
+                if (vstup.length !== puvodni.length || !puvodni.every((x, i) => vstup[i] === x)) {
                     throw new Error("vstup se změnil");
                 }
             }
