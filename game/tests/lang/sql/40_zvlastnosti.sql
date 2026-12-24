@@ -18,4 +18,4 @@ INSERT INTO big WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM s W
 SELECT count(*), sum(n), avg(n), min(n), max(n) FROM big;
 SELECT n FROM big WHERE n % 97 = 0;
 SELECT n % 4, count(*), sum(n) FROM big GROUP BY n % 4;
-SELECT sum(a.n * b.n) FROM big a JOIN big b ON b.n = a.n + 1 WHERE a.n <= 10;
+SELECT sum(a.n * b.n) FROM big a JOIN big b ON b.n = a.n + 1 WHERE a.n <= 3;

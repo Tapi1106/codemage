@@ -172,7 +172,7 @@ class Rule extends RefCounted:
 		else:
 			coll = right.coll
 
-	func convert(value: Variant, other: Variant) -> Variant:
+	func adapt(value: Variant, other: Variant) -> Variant:
 		if affinity >= Values.AFF_NUMERIC:
 			return Values.numeric_if_possible(value) if value is String else value
 		if affinity == Values.AFF_TEXT and other is String and value != null:
@@ -183,8 +183,8 @@ class Rule extends RefCounted:
 	func order(x: Variant, y: Variant) -> int:
 		if affinity > Values.AFF_BLOB:
 			var kept: Variant = x
-			x = convert(x, y)
-			y = convert(y, kept)
+			x = adapt(x, y)
+			y = adapt(y, kept)
 		return Values.compare(x, y, coll)
 
 

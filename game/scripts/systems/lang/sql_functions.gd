@@ -103,8 +103,14 @@ static func _math(_rt: Runtime, a: Array, _coll: String, kind: String) -> Varian
 		return null
 	match kind:
 		"ln": return log(x)
-		"log10": return log(x) / log(10.0)
-	return log(x) / log(2.0)
+		"log10": return _log(x, 10.0)
+	return _log(x, 2.0)
+
+
+## Podíl logaritmů není u mocnin základu přesný, log10(1000) by vyšel 2.9999999999999996.
+static func _log(x: float, base: float) -> float:
+	var out := log(x) / log(base)
+	return roundf(out) if pow(base, roundf(out)) == x else out
 
 
 static func _math2(_rt: Runtime, a: Array, _coll: String, kind: String) -> Variant:
