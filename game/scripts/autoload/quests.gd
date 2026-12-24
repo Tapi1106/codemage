@@ -766,7 +766,7 @@ func _evaluate_demo(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
 	if not c.ok:
 		return out
 	rt.set_host(func(_fn, _a): return null)
-	var r: Dictionary = rt.run(q.entry, [], {"max_steps": 10000})
+	var r: Dictionary = rt.run(q.entry, [], run_options(q, 10000))
 	out.results.append({"passed": r.ok, "visible": true, "index": 1, "args": [], "expect": "",
 		"actual": r.output if r.ok else (r.errors[0].message if not r.errors.is_empty() else r.error_kind), "category": "", "output": r.output})
 	out.passed = r.ok
@@ -777,7 +777,7 @@ func _evaluate_prediction(q: Dictionary, answer: String, out: Dictionary) -> Dic
 	var rt := CodeLanguage.for_quest(q).runtime()
 	rt.compile(q.code, flags_for(q), GameState.language)
 	rt.set_host(func(_fn, _a): return null)
-	var r: Dictionary = rt.run(q.entry, [], {"max_steps": 10000})
+	var r: Dictionary = rt.run(q.entry, [], run_options(q, 10000))
 	var expected: String = r.output if r.ok else ""
 	var ok := answer.strip_edges() == expected.strip_edges()
 	out.results.append({"passed": ok, "visible": true, "index": 1, "args": [], "expect": expected.strip_edges(),

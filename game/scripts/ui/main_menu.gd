@@ -209,14 +209,19 @@ func _new_game_page() -> Control:
 	_note(_choice, "V jakém jazyce budeš psát kouzla?" if cs else "Which language will you write spells in?", UiTheme.TEXT)
 	var languages := GridContainer.new()
 	languages.name = "Languages"
-	languages.columns = 2
+	languages.columns = 4
 	languages.add_theme_constant_override("h_separation", 12)
 	languages.add_theme_constant_override("v_separation", 12)
 	_choice.add_child(languages)
+	languages.resized.connect(func(): languages.columns = clampi(int((page.size.x + 12.0) / 217.0), 2, 4))
+	var about := _note(_choice, "", UiTheme.TEXT)
+	about.name = "LanguageAbout"
+	about.custom_minimum_size.y = 56   # dva řádky, aby tlačítka pod popisem neposkakovala
 	var group := ButtonGroup.new()
 	for id: String in CodeLanguage.playable():
-		var language := CodeLanguage.of(id)
-		languages.add_child(_language_card(id, language.label, Loc.pick(language.profile, "about"), group))
+		languages.add_child(_language_card(id, about, group))
+	_note(_choice, "Podle jazyka se mění úkoly, jejich místa, příručka i kouzla bossů." if cs
+		else "The language changes the quests, their places, the guide and the boss spells.")
 	_choice.add_child(_gap())
 	var start := UiTheme.make_primary(_button(_choice, "Začít od prologu" if cs else "Start with the prologue",
 		func(): Tutorial.start_new_game(_new_game_language)))
@@ -234,26 +239,22 @@ func _new_game_page() -> Control:
 	return page
 
 
-func _language_card(id: String, title: String, description: String, group: ButtonGroup) -> Button:
+func _language_card(id: String, about: Label, group: ButtonGroup) -> Button:
+	var language := CodeLanguage.of(id)
 	var card := Button.new()
 	card.name = "Language_" + id
 	card.theme_type_variation = "Card"
+	card.text = language.label
+	card.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	card.toggle_mode = true
 	card.button_group = group
-	card.button_pressed = id == _new_game_language
+	card.custom_minimum_size.y = 64
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.pressed.connect(func(): _new_game_language = id)
-	var text := VBoxContainer.new()
-	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
-	card.add_child(text)
-	var caption := SaveBrowser.line(title, UiTheme.ACCENT)
-	caption.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
-	text.add_child(caption)
-	_note(text, description, UiTheme.TEXT)
-	SaveBrowser.ignore_mouse(text)
-	var grow := func(): card.custom_minimum_size.y = text.get_combined_minimum_size().y + 28.0
-	text.minimum_size_changed.connect(grow)
-	grow.call()
+	card.toggled.connect(func(on: bool):
+		if on:
+			_new_game_language = id
+			about.text = Loc.pick(language.profile, "about"))
+	card.button_pressed = id == _new_game_language
 	return card
 
 

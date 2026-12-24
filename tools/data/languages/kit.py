@@ -84,6 +84,16 @@ def query(tables, expect, ordered=False, check="", visible=True, category=""):
             "visible": visible, **({"category": category} if category else {})}
 
 
+def show_rows(tables, expect, ordered=False, check=""):
+    """Viditelný test SQL. ordered=True, když zadání chce pořadí řádků."""
+    return query(tables, expect, ordered, check)
+
+
+def hide_rows(tables, expect, category="", ordered=False, check=""):
+    """Skrytý test SQL. category říká hráči, jaký případ nesedí."""
+    return query(tables, expect, ordered, check, False, category)
+
+
 # ---------------------------------------------------------------- texty
 
 def pair(text):
@@ -109,7 +119,8 @@ class Language:
 
     Volitelné údaje každého úkolu: hints=[(cs, en), …] (nejvýš dvě), uses/avoid=[rule(…)], max_steps (výchozí 10000),
     after=[id] (co musí být hotové dřív, jinak platí pořadí z C++), concepts=[id tématu], statements (třetí hvězda
-    za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek,
+    za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek
+    (v SQL je {0} první sloupec prvního řádku první tabulky a {result} poslední sloupec prvního řádku výsledku),
     similar=((cs, en), kód, (cs, en)) podobný vyřešený příklad.
     """
 
@@ -192,11 +203,11 @@ class Language:
         self.quests[quest_id]["signature"] = "" if self.id == "sql" else self._signature(solution, entry)
 
     def predict(self, quest_id, giver, title, story, source, output, **more):
-        """Předpověz výpis programu. output je přesný výpis bez posledního konce řádku."""
+        """Předpověz výpis programu. output je přesný výpis bez posledního konce řádku. V SQL můžou být tables={…}."""
         self._quest(quest_id, "predict_output", giver, title, story, entry="main", code=source, solution=output, **more)
 
     def demo(self, quest_id, giver, title, story, source, **more):
-        """Ukázka: hotový program, který hráč jen spustí."""
+        """Ukázka: hotový program, který hráč jen spustí. V SQL můžou být tables={…}, nad kterými ukázka běží."""
         self._quest(quest_id, "demo", giver, title, story, entry="main", starter_code=source, solution=source, **more)
 
     def program(self, quest_id, giver, title, story, starter="", solution="", tests=(), **more):
