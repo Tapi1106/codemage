@@ -3,7 +3,7 @@ extends "res://scripts/systems/lang/js_promises.gd"
 ## běhu projde znovu: nejdřív příkazy mimo funkce, pak vstupní funkce hry a nakonec fronta setTimeout a queueMicrotask.
 
 const Parser := preload("res://scripts/systems/lang/js_parser.gd")
-const MAX_CONVERTED := 100000       ## hodnot při převodu do hry; jedno pole vložené mnohokrát by jinak narostlo bez mezí
+const MAX_CONVERTED := 50000       ## hodnot při převodu do hry; jedno pole vložené mnohokrát by jinak narostlo bez mezí
 
 var _program: Defs.FunctionNode = null
 var _functions := {}                ## funkce na nejvyšší úrovni: jméno -> FunctionNode
@@ -235,6 +235,8 @@ func to_game(value: Variant) -> Variant:
 	if value is PackedInt32Array:
 		var small: Variant = Big.to_int(value)
 		return small if small != null else Big.to_float(value)
+	if value is String:
+		return Builtins.Texts.shown(value)
 	if value is StringName:
 		return symbol_text(value)
 	if value is V.JsDate:

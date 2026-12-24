@@ -126,6 +126,8 @@ static func _parse_loose(text: String) -> float:
 	var zone := 0.0
 	var half := ""
 	var tokens := []
+	if text.length() > 200:
+		return NAN
 	for found in _loose.search_all(text.get_slice("(", 0)):
 		tokens.append(found.get_string())
 	for i in tokens.size():

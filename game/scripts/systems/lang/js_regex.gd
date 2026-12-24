@@ -1,7 +1,9 @@
 extends RefCounted
 ## Regulární výrazy JavaScriptu nad třídou RegEx z Godotu (PCRE). Zápis se nejdřív ověří a přeloží: co obě řeči chápou
-## jinak (\d, \s, \b, ., ^, $, prázdný odkaz na skupinu, [^]), se rozepíše přesně podle JavaScriptu. Hledání má strop
-## pokusů, takže ani výraz jako (a+)+$ hru nezdrží.
+## jinak (\d, \s, \b, ., ^, $, prázdný odkaz na skupinu, [^]), se rozepíše přesně podle JavaScriptu.
+## PCRE počítá pokusy pro každé místo textu zvlášť, takže .*x by nad dlouhým textem hledalo minuty. Začátek hledání proto
+## posouvá sám výraz (\G…*?\K) a strop pokusů platí pro celé hledání.
+## Bez přepínače u hledá JavaScript po 16bitových kódech; text i zápis se na ně převedou přes Texts.split_halves.
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Texts := preload("res://scripts/systems/lang/js_text.gd")
@@ -14,24 +16,31 @@ const SPACE := "\\x09-\\x0d\\x20\\x{a0}\\x{1680}\\x{2000}-\\x{200a}\\x{2028}\\x{
 const NOT_SPACE := "\\x{0}-\\x08\\x0e-\\x1f\\x21-\\x{9f}\\x{a1}-\\x{167f}\\x{1681}-\\x{1fff}\\x{200b}-\\x{2027}\\x{202a}-\\x{202e}\\x{2030}-\\x{205e}\\x{2060}-\\x{2fff}\\x{3001}-\\x{fefe}\\x{ff00}-\\x{10ffff}"
 const LINE_END := "\\n\\r\\x{2028}\\x{2029}"
 const CONTROLS := {"n": "\\n", "r": "\\r", "t": "\\t", "v": "\\x0b", "f": "\\f"}
-const FAST := 20000                 ## pokusů napoprvé
-const SLOW := 600000                ## a podruhé, potom se hledání vzdá
+const TRIES := [2000, 20000, 200000, 2000000]  ## strop pokusů napoprvé, podruhé…; potom se hledání vzdá
+const MAX_KEPT := 200               ## kolik přeložených výrazů si běh pamatuje
+const MAX_PATTERN := 5000           ## nejdelší zápis; delší by se překládal příliš dlouho
 
 
 ## Hotový výraz. Hledá se vždy celým výrazem, nebo (pro příznak y) jen od daného místa.
 class Translated extends RefCounted:
+	var start := ""                 ## nastavení na začátku výrazu
 	var body := ""
 	var groups := 0
 	var names := {}                 ## jméno skupiny -> číslo
 	var global := false
 	var sticky := false
+	var unicode := false
+	var plain := false              ## bez opakování a skupin, na každém místě skončí po pár znacích
+	var looks := false              ## opakování za sebou a výhled (?=…), jehož průchod se do pokusů nepočítá
+	var repeats_group := false      ## odkaz na skupinu, ten porovnává celý její text
 	var _made := {}
 
 	func regex(limit: int, at_start: bool) -> RegEx:
 		var key := limit * 2 + int(at_start)
 		if not _made.has(key):
 			# Druhá možnost uspěje na konci textu, když první nenajde nic. Bez výsledku tak zůstane jen vyčerpaný strop.
-			_made[key] = RegEx.create_from_string("(*LIMIT_MATCH=%d)%s" % [limit, body % ("\\G" if at_start else "")], false)
+			var shape := "\\G(?:%s|())" if at_start else ("%s|(?![\\x{0}-\\x{10ffff}])()" if plain else "\\G[\\x{0}-\\x{10ffff}]*?\\K(?:%s|\\z())")
+			_made[key] = RegEx.create_from_string("(*LIMIT_MATCH=%d)(*NO_AUTO_POSSESS)%s%s" % [limit, start, shape % body], false)
 		return _made[key]
 
 
@@ -58,7 +67,7 @@ static func problem(pattern: String, flags: String) -> Array:
 		return ["Invalid flags supplied to RegExp constructor '%s'" % flags, "přepínač d s pozicemi skupin tady neumím", "the flag d with group positions is not supported here"]
 	var reader := new()
 	reader._translate(pattern, flags)
-	if reader._error.is_empty() and not reader._engine(flags).regex(FAST, false).is_valid():
+	if reader._error.is_empty() and not reader._engine(flags).regex(TRIES[0], false).is_valid():
 		reader._fail("Invalid regular expression", "tenhle zápis neumím", "this pattern is not supported")
 	if not reader._error.is_empty():
 		reader._error[0] = "Invalid regular expression: /%s/%s: %s" % [pattern, flags, reader._error[0]]
@@ -80,7 +89,13 @@ func _engine(flags: String) -> Translated:
 				start = "(*UTF)(*UCP)"
 				break
 		start += "(?i)"
-	out.body = start + "%s(?:" + _out.replace("%", "%%") + ")|(?![\\x{0}-\\x{10ffff}])()"
+	out.start = start
+	out.body = "(?:%s)" % _out
+	var repeats := _text.contains("*") or _text.contains("+") or _text.contains("{")
+	out.plain = not (repeats or _text.length() > 60 or _text.contains("(") or _text.contains("?") or _text.contains("|"))
+	out.looks = repeats and (_out.contains("(?=") or _out.contains("(?!"))
+	out.repeats_group = _out.contains("(?(")
+	out.unicode = _unicode
 	out.groups = _groups
 	out.names = _names
 	out.global = flags.contains("g")
@@ -99,8 +114,8 @@ func _peek(offset := 0) -> String:
 
 
 func _translate(pattern: String, flags: String) -> void:
-	_text = pattern
 	_unicode = flags.contains("u") or flags.contains("v")
+	_text = pattern if _unicode else Texts.split_units(pattern)
 	_multiline = flags.contains("m")
 	_dot_all = flags.contains("s")
 	_find_groups()
@@ -189,6 +204,7 @@ func _lazy() -> void:
 
 
 static func _literal(code: int) -> String:
+	code = Texts.stored(code)
 	return String.chr(code) if (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122) else "\\x{%x}" % code
 
 
@@ -348,7 +364,7 @@ func _escaped_code() -> int:
 				_fail("Invalid Unicode escape", "\\u{…} potřebuje číslo znaku", "\\u{…} needs a character number")
 				return 0
 			var code := _hex(4, c)
-			if code >= 0xD800 and code < 0xDC00 and _peek() == "\\" and _peek(1) == "u":
+			if _unicode and code >= 0xD800 and code < 0xDC00 and _peek() == "\\" and _peek(1) == "u":
 				var from := _i
 				_i += 2
 				var low := _hex(4, c)
@@ -387,7 +403,7 @@ func _class() -> void:
 			if from is int and to is int:
 				if from > to:
 					_fail("Range out of order in character class", "rozsah v [ ] je obráceně", "a range in [ ] is the wrong way round")
-				out += "\\x{%x}-\\x{%x}" % [from, to]
+				out += "\\x{%x}-\\x{%x}" % [Texts.stored(from) if from > 0 else 0, Texts.stored(to)] + ("\\x{e7ff}" if from == 0 else "")
 				continue
 			out += _class_part(from) + "\\x{2d}" + _class_part(to)
 		else:
@@ -400,7 +416,7 @@ func _class() -> void:
 
 
 static func _class_part(atom: Variant) -> String:
-	return "\\x{%x}" % atom if atom is int else atom
+	return "\\x{%x}" % Texts.stored(atom) if atom is int else atom
 
 
 ## Kód znaku, nebo text množiny jako \d.
@@ -424,6 +440,8 @@ func _class_atom() -> Variant:
 static func create(rt, pattern: String, flags: String) -> V.JsRegExp:
 	var key := pattern + "/" + flags
 	if not rt._patterns.has(key):
+		if rt._patterns.size() >= MAX_KEPT:
+			rt._patterns.clear()
 		rt._patterns[key] = compile(pattern, flags)
 	var out := V.JsRegExp.new(rt.Builtins.REGEXP)
 	out.source = pattern
@@ -440,13 +458,16 @@ static func build(rt, args: Array, proto: V.JsObject) -> Variant:
 	var pattern: String = from.source if from is V.JsRegExp else ("" if from == null else rt.to_text(from))
 	var given: Variant = args[1] if args.size() > 1 else null
 	var flags: String = rt.to_text(given) if given != null else (from.flags if from is V.JsRegExp else "")
-	if rt._failed:
+	if rt._failed or not rt.charge(pattern.length() * 32):
+		return null
+	if pattern.length() > MAX_PATTERN:
+		rt.abort("Regulární výraz je příliš dlouhý, nejvýš smí mít %d znaků." % MAX_PATTERN, "The regular expression is too long; the limit is %d characters." % MAX_PATTERN)
 		return null
 	pattern = pattern.replace("\n", "\\n") if not pattern.is_empty() else "(?:)"
 	var clean := ""
 	for i in pattern.length():
 		clean += "\\/" if pattern[i] == "/" and (i == 0 or pattern[i - 1] != "\\") and not from is V.JsRegExp else pattern[i]
-	var wrong := problem(pattern, flags)
+	var wrong := problem(pattern, flags) if not rt._patterns.has(clean + "/" + flags) else []
 	if not wrong.is_empty():
 		rt.throw_js("SyntaxError", wrong[0], "Regulární výraz je zapsaný špatně: %s." % wrong[1], "The regular expression is wrong: %s." % wrong[2])
 		return null
@@ -455,21 +476,42 @@ static func build(rt, args: Array, proto: V.JsObject) -> Variant:
 	return out
 
 
+## Text, ve kterém se hledá: bez přepínače u je každý znak nad U+FFFF rozdělený na dvě půlky.
+static func _subject(rt, re: V.JsRegExp, text: String) -> String:
+	return text if re.engine.unicode else Texts.split_halves(rt, text)
+
+
+## Pozice v prohledávaném textu na pozici JavaScriptu.
+static func _units(re: V.JsRegExp, subject: String, at: int) -> float:
+	return float(Texts.to_units(subject, at) if re.engine.unicode else at)
+
+
+## Kus prohledávaného textu, ve kterém půlky vedle sebe zase tvoří jeden znak.
+static func _piece(re: V.JsRegExp, subject: String, text: String, piece: String) -> String:
+	return piece if re.engine.unicode or subject.length() == text.length() else Texts.join_halves(piece)
+
+
 ## Najde výraz od pozice from (počítané po znacích Godotu), nebo vrátí null.
 static func _find(rt, re: V.JsRegExp, text: String, from: int, sticky := false) -> RegExMatch:
 	if from > text.length() or rt._failed or not rt.tick():
 		return null
-	rt.charge(text.length() - from)
 	var engine: Translated = re.engine
-	var found: RegExMatch = engine.regex(FAST, sticky).search(text, from)
-	if found == null:
-		rt._steps += 1000
-		found = engine.regex(SLOW, sticky).search(text, from)
-	if found == null:
-		rt.abort("Regulární výraz /%s/ zkouší příliš mnoho možností." % re.source, "The regular expression /%s/ tries too many possibilities." % re.source,
-			"Vyhni se opakování v opakování, třeba (a+)+.", "Avoid a repetition inside a repetition, such as (a+)+.")
+	var left := text.length() - from
+	if engine.looks and not rt.charge(left * left >> 11):
 		return null
-	return found if found.get_start(engine.groups + 1) < 0 else null
+	var weight := 1 + left / 1024 if engine.repeats_group else 1
+	for tries: int in TRIES:
+		var found: RegExMatch = engine.regex(tries / weight if tries > TRIES[0] else tries, sticky).search(text, from)
+		if found != null:
+			var missing := found.get_start(engine.groups + 1) >= 0
+			if engine.plain:
+				rt.charge((left if missing else found.get_start() - from) >> 2)
+			return found if not missing else null
+		if not rt.charge(tries / 40):
+			return null
+	rt.abort("Regulární výraz /%s/ zkouší příliš mnoho možností." % re.source, "The regular expression /%s/ tries too many possibilities." % re.source,
+		"Vyhni se opakování v opakování, třeba (a+)+.", "Avoid a repetition inside a repetition, such as (a+)+.")
+	return null
 
 
 ## Všechny výskyty od pozice from.
@@ -485,57 +527,75 @@ static func _find_all(rt, re: V.JsRegExp, text: String, from := 0) -> Array:
 	return out if not rt._failed else []
 
 
-static func _group(found: RegExMatch, at: int) -> Variant:
-	return found.get_string(at) if found.get_start(at) >= 0 else null
+## Text skupiny, nebo undefined, když se nepoužila. Skupina 0 je celý nález.
+static func _group(re: V.JsRegExp, subject: String, text: String, found: RegExMatch, at: int) -> Variant:
+	return _piece(re, subject, text, found.get_string(at)) if found.get_start(at) >= 0 else null
 
 
-static func _groups_of(rt, re: V.JsRegExp, found: RegExMatch) -> Variant:
+static func _all_groups(rt, re: V.JsRegExp, subject: String, text: String, found: RegExMatch) -> Array:
+	rt.charge(re.engine.groups * 16 + found.get_end() - found.get_start())
+	return range(re.engine.groups + 1).map(func(i): return _group(re, subject, text, found, i))
+
+
+static func _named(rt, re: V.JsRegExp, groups: Array) -> Variant:
 	if re.engine.names.is_empty():
 		return null
 	var out: V.JsObject = rt.new_object()
 	out.proto = null
 	for name in re.engine.names:
-		out.props[name] = _group(found, re.engine.names[name])
+		out.props[name] = groups[re.engine.names[name]]
 	return out
 
 
 ## Pole, které vrací exec: celý text, skupiny a k tomu index, input a groups.
-static func _match_object(rt, re: V.JsRegExp, text: String, found: RegExMatch) -> V.JsArray:
-	var out: V.JsArray = rt.new_array(range(re.engine.groups + 1).map(func(i): return _group(found, i)))
-	out.props = {"index": float(Texts.to_units(text, found.get_start())), "input": text, "groups": _groups_of(rt, re, found)}
+static func _match_object(rt, re: V.JsRegExp, subject: String, text: String, found: RegExMatch) -> V.JsArray:
+	var groups := _all_groups(rt, re, subject, text, found)
+	var out: V.JsArray = rt.new_array(groups)
+	out.props = {"index": _units(re, subject, found.get_start()), "input": text, "groups": _named(rt, re, groups)}
 	return out
 
 
+## Kde má hledání začít: s příznakem g nebo y od lastIndex. -1 znamená až za koncem textu.
+static func _start(rt, re: V.JsRegExp, subject: String) -> int:
+	var from: int = maxi(rt.to_whole(re.hidden["lastIndex"]), 0)
+	if from > (Texts.length(subject) if re.engine.unicode else subject.length()):
+		return -1
+	return Texts.from_units(subject, from) if re.engine.unicode else from
+
+
 ## Další výskyt; s příznakem g nebo y pokračuje od lastIndex.
-static func _step(rt, re: V.JsRegExp, text: String) -> RegExMatch:
+static func _step(rt, re: V.JsRegExp, subject: String) -> RegExMatch:
 	var moves: bool = re.engine.global or re.engine.sticky
-	var from: int = rt.to_whole(re.hidden["lastIndex"]) if moves else 0
-	var found: RegExMatch = _find(rt, re, text, Texts.from_units(text, from), re.engine.sticky) if from <= Texts.length(text) else null
+	var from := _start(rt, re, subject) if moves else 0
+	var found: RegExMatch = _find(rt, re, subject, from, re.engine.sticky) if from >= 0 else null
 	if moves and not rt._failed:
-		re.hidden["lastIndex"] = float(Texts.to_units(text, found.get_end())) if found != null else 0.0
+		re.hidden["lastIndex"] = _units(re, subject, found.get_end()) if found != null else 0.0
 	return found
 
 
 static func exec(rt, re: V.JsRegExp, text: String) -> Variant:
-	var found := _step(rt, re, text)
-	return _match_object(rt, re, text, found) if found != null else V.NULL
+	var subject := _subject(rt, re, text)
+	var found := _step(rt, re, subject)
+	return _match_object(rt, re, subject, text, found) if found != null else V.NULL
 
 
 static func test(rt, re: V.JsRegExp, text: String) -> bool:
-	return _step(rt, re, text) != null
+	return _step(rt, re, _subject(rt, re, text)) != null
 
 
 static func find_first(rt, re: V.JsRegExp, text: String) -> float:
-	var found := _find(rt, re, text, 0, re.engine.sticky)
-	return float(Texts.to_units(text, found.get_start())) if found != null else -1.0
+	var subject := _subject(rt, re, text)
+	var found := _find(rt, re, subject, 0, re.engine.sticky)
+	return _units(re, subject, found.get_start()) if found != null else -1.0
 
 
 static func match_text(rt, re: V.JsRegExp, text: String) -> Variant:
 	if not re.engine.global:
 		return exec(rt, re, text)
 	re.hidden["lastIndex"] = 0.0
-	var all := _find_all(rt, re, text)
-	return rt.new_array(all.map(func(found): return found.get_string())) if not all.is_empty() else V.NULL
+	var subject := _subject(rt, re, text)
+	var all := _find_all(rt, re, subject)
+	return rt.new_array(all.map(func(found): return _group(re, subject, text, found, 0))) if not all.is_empty() else V.NULL
 
 
 static func match_all(rt, re: V.JsRegExp, text: String) -> Variant:
@@ -543,99 +603,92 @@ static func match_all(rt, re: V.JsRegExp, text: String) -> Variant:
 		rt.throw_js("TypeError", "String.prototype.matchAll called with a non-global RegExp argument", "matchAll potřebuje výraz s přepínačem g.", "matchAll needs an expression with the flag g.",
 			"Napiš /…/g.", "Write /…/g.")
 		return null
-	var all := _find_all(rt, re, text, Texts.from_units(text, rt.to_whole(re.hidden["lastIndex"])))
-	return rt.Builtins.new_iterator(rt, "RegExp String Iterator", rt.new_array(all.map(func(found): return _match_object(rt, re, text, found))), "values")
+	var subject := _subject(rt, re, text)
+	var from := _start(rt, re, subject)
+	var out := []
+	for found in (_find_all(rt, re, subject, from) if from >= 0 else []):
+		out.append(_match_object(rt, re, subject, text, found))
+		if rt._failed:
+			return null
+	return rt.Builtins.new_iterator(rt, "RegExp String Iterator", rt.new_array(out), "values")
 
 
 static func replace(rt, re: V.JsRegExp, text: String, by: Variant) -> Variant:
 	var pattern: String = "" if by is V.JsFunction else rt.to_text(by)
+	var subject := _subject(rt, re, text)
 	var all: Array = []
 	if re.engine.global:
-		all = _find_all(rt, re, text)
+		all = _find_all(rt, re, subject)
 		re.hidden["lastIndex"] = 0.0
 	else:
-		var found := _step(rt, re, text) if re.engine.sticky else _find(rt, re, text, 0)
+		var found := _step(rt, re, subject) if re.engine.sticky else _find(rt, re, subject, 0)
 		all = [found] if found != null else []
+	if all.is_empty():
+		return text if not rt._failed else null
 	var out := ""
 	var done := 0
 	for found: RegExMatch in all:
 		var piece := pattern
 		if by is V.JsFunction:
-			var args := range(re.engine.groups + 1).map(func(i): return _group(found, i))
-			args.append_array([float(Texts.to_units(text, found.get_start())), text])
+			var groups := _all_groups(rt, re, subject, text, found)
+			var args := groups + [_units(re, subject, found.get_start()), text]
 			if not re.engine.names.is_empty():
-				args.append(_groups_of(rt, re, found))
+				args.append(_named(rt, re, groups))
 			piece = rt.to_text(rt.call_function(by, null, args))
 		elif pattern.contains("$"):
-			piece = _expand(re, pattern, text, found)
-		out += text.substr(done, found.get_start() - done) + piece
+			piece = Texts.expand(rt, pattern, func(mark: String) -> Variant: return _mark(re, subject, found, mark))
+		out += subject.substr(done, found.get_start() - done) + piece
 		done = found.get_end()
-		if rt._failed or not rt.tick() or not rt.fits_text(out):
+		if rt._failed or not rt.charge_text(out.length()) or not rt.tick() or not rt.fits_text(out):
 			return null
-	out += text.substr(done)
-	return out if not rt._failed and rt.fits_text(out) else null
+	out += subject.substr(done)
+	if not rt.fits_text(out):
+		return null
+	return Texts.mend(rt, out) if subject.length() == text.length() else Texts.join_halves(out)
 
 
-## Zástupné znaky v náhradě: $1, $<jméno>, $&, $`, $' a $$.
-static func _expand(re: V.JsRegExp, pattern: String, text: String, found: RegExMatch) -> String:
-	var out := ""
-	var i := 0
-	while i < pattern.length():
-		if pattern[i] != "$" or i + 1 >= pattern.length():
-			out += pattern[i]
-			i += 1
-			continue
-		var next := pattern[i + 1]
-		var used := 2
-		match next:
-			"$": out += "$"
-			"&": out += found.get_string()
-			"`": out += text.left(found.get_start())
-			"'": out += text.substr(found.get_end())
-			"<":
-				var end := pattern.find(">", i)
-				if re.engine.names.is_empty() or end < 0:
-					out += "$<"
-				else:
-					var name := pattern.substr(i + 2, end - i - 2)
-					out += found.get_string(re.engine.names[name]) if re.engine.names.has(name) else ""
-					used = end + 1 - i
-			_:
-				var digits := next if next >= "0" and next <= "9" else ""
-				var second := pattern.substr(i + 2, 1)
-				if not digits.is_empty() and not second.is_empty() and second >= "0" and second <= "9" and int(digits + second) <= re.engine.groups:
-					digits += second
-				if digits.is_empty() or int(digits) == 0 or int(digits) > re.engine.groups:
-					out += "$" + next
-				else:
-					out += found.get_string(int(digits))
-					used = 1 + digits.length()
-		i += used
-	return out
+## Zástupné znaky v náhradě: $1, $<jméno>, $&, $`, $' a $$. Viz Texts.expand.
+static func _mark(re: V.JsRegExp, subject: String, found: RegExMatch, mark: String) -> Variant:
+	match mark[0]:
+		"$": return ["$", 1]
+		"&": return [found.get_string(), 1]
+		"`": return [subject.left(found.get_start()), 1]
+		"'": return [subject.substr(found.get_end()), 1]
+		"<":
+			var end := mark.find(">")
+			if re.engine.names.is_empty() or end < 0:
+				return null
+			var name := mark.substr(1, end - 1)
+			return [found.get_string(re.engine.names[name]) if re.engine.names.has(name) else "", end + 1]
+	for count: int in [2, 1]:
+		var digits := mark.left(count)
+		if digits.length() == count and digits.is_valid_int() and not digits[0] in ["-", "+"] and int(digits) > 0 and int(digits) <= re.engine.groups:
+			return [found.get_string(int(digits)), count]
+	return null
 
 
+## Nejvýš limit částí.
 static func split(rt, re: V.JsRegExp, text: String, limit: int) -> Array:
 	if text.is_empty():
 		return [] if _find(rt, re, text, 0) != null else [""]
+	var subject := _subject(rt, re, text)
 	var out := []
 	var from := 0
 	var at := 0
-	while at < text.length() and rt.fits_items(out.size() + 1):
-		var found := _find(rt, re, text, at)
-		if found == null or found.get_start() >= text.length():
+	while at < subject.length() and out.size() < limit and rt.fits_items(out.size() + 1):
+		var found := _find(rt, re, subject, at)
+		if found == null or found.get_start() >= subject.length():
 			break
 		if found.get_end() == from:
 			at = maxi(found.get_start(), at) + 1
 			continue
-		out.append(text.substr(from, found.get_start() - from))
-		for i in re.engine.groups:
-			out.append(_group(found, i + 1))
+		out.append(_piece(re, subject, text, subject.substr(from, found.get_start() - from)))
+		if re.engine.groups > 0:
+			out.append_array(_all_groups(rt, re, subject, text, found).slice(1))
 		from = found.get_end()
 		at = from
-		if limit >= 0 and out.size() >= limit:
-			return out.slice(0, limit)
-	out.append(text.substr(from))
-	return out if limit < 0 else out.slice(0, limit)
+	out.append(_piece(re, subject, text, subject.substr(from)))
+	return out
 
 
 # ---------------------------------------------------------------- metody RegExp.prototype

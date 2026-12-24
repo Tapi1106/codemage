@@ -39,7 +39,7 @@ static func fill_new(rt, cls: V.JsFunction, items: Array, args: Array) -> Varian
 ## with_holes projde i vynechaná místa.
 static func _each(rt, list: V.JsArray, args: Array, with_holes: bool, step: Callable, backwards := false) -> void:
 	var function: Variant = arg(args, 0)
-	if not rt.need_function(function):
+	if not rt.need_function(function) or rt._failed:
 		return
 	var receiver: Variant = arg(args, 1)
 	var count := list.items.size()
@@ -70,6 +70,7 @@ static func at(rt, list: V.JsArray, args: Array) -> Variant:
 
 static func concat(rt, list: V.JsArray, args: Array) -> Variant:
 	var out := list.items.duplicate()
+	rt.charge(args.size() * 2)
 	for value in args:
 		if value is V.JsArray and value.kind == "Array":
 			out.append_array(value.items)
@@ -156,6 +157,7 @@ static func forEach(rt, list: V.JsArray, args: Array) -> Variant:
 
 static func map(rt, list: V.JsArray, args: Array) -> Variant:
 	var made := []
+	rt.charge(list.items.size())
 	made.resize(list.items.size())
 	made.fill(V.HOLE)
 	_each(rt, list, args, false, func(out, _item, i):
@@ -168,7 +170,8 @@ static func flatMap(rt, list: V.JsArray, args: Array) -> Variant:
 	var made := []
 	_each(rt, list, args, false, func(out, _item, _i):
 		if out is V.JsArray:
-			made.append_array(out.items.filter(func(item): return not is_hole(item)))
+			if rt.charge(out.items.size() * 2):
+				made.append_array(out.items.filter(func(item): return not is_hole(item)))
 		else:
 			made.append(out)
 		return not rt.fits_items(made.size()))
@@ -198,26 +201,27 @@ static func _flatten(rt, items: Array, depth: int, out: Array) -> void:
 static func _reduce(rt, list: V.JsArray, args: Array, backwards: bool) -> Variant:
 	if not rt.need_function(arg(args, 0)):
 		return null
-	var items := list.items
-	var order := range(items.size())
-	if backwards:
-		order.reverse()
-	order = order.filter(func(i): return not is_hole(items[i]))
+	var count := list.items.size()
 	var total: Variant = arg(args, 1)
-	if args.size() < 2:
-		if order.is_empty():
-			rt.throw_js("TypeError", "Reduce of empty array with no initial value", "reduce na prázdném poli nemá čím začít.", "reduce has nothing to start with on an empty array.",
-				"Přidej počáteční hodnotu, třeba reduce((a, b) => a + b, 0).", "Add a starting value, for example reduce((a, b) => a + b, 0).")
-			return null
-		total = items[order.pop_front()]
+	var started := args.size() > 1
 	rt.enter_loop()
-	for i in order:
-		var before: int = rt._stats.actions
-		total = rt.call_function(args[0], null, [total, rt.item_at(list.items, i), float(i), list])
-		rt.loop_pass(before)
+	for n in count:
+		var i := count - 1 - n if backwards else n
+		# Funkce smí pole měnit; smazané a vynechané prvky se přeskočí.
+		if i < list.items.size() and not is_hole(list.items[i]):
+			if started:
+				var before: int = rt._stats.actions
+				total = rt.call_function(args[0], null, [total, list.items[i], float(i), list])
+				rt.loop_pass(before)
+			else:
+				total = list.items[i]
+				started = true
 		if rt._failed or not rt.tick():
 			break
 	rt.leave_loop()
+	if not started:
+		rt.throw_js("TypeError", "Reduce of empty array with no initial value", "reduce na prázdném poli nemá čím začít.", "reduce has nothing to start with on an empty array.",
+			"Přidej počáteční hodnotu, třeba reduce((a, b) => a + b, 0).", "Add a starting value, for example reduce((a, b) => a + b, 0).")
 	return total
 
 
@@ -229,9 +233,15 @@ static func reduceRight(rt, list: V.JsArray, args: Array) -> Variant:
 	return _reduce(rt, list, args, true)
 
 
+## Hledání prochází prvky po jednom a dlouhé texty stejné délky porovnává celé.
+static func _charge_search(rt, list: V.JsArray, wanted: Variant) -> bool:
+	return rt.charge(list.items.size() * 2) and (not wanted is String or rt.charge_text(list.items.size() * wanted.length()))
+
+
 static func includes(rt, list: V.JsArray, args: Array) -> Variant:
 	var wanted: Variant = arg(args, 0)
-	rt.charge(list.items.size())
+	if not _charge_search(rt, list, wanted):
+		return null
 	for i in range(Texts.bound(rt, arg(args, 1), list.items.size(), 0), list.items.size()):
 		var item: Variant = rt.item_at(list.items, i)
 		if rt.same(item, wanted) or (item is float and wanted is float and is_nan(item) and is_nan(wanted)):
@@ -240,42 +250,51 @@ static func includes(rt, list: V.JsArray, args: Array) -> Variant:
 
 
 static func indexOf(rt, list: V.JsArray, args: Array) -> Variant:
-	rt.charge(list.items.size())
+	var wanted: Variant = arg(args, 0)
+	if not _charge_search(rt, list, wanted):
+		return null
 	for i in range(Texts.bound(rt, arg(args, 1), list.items.size(), 0), list.items.size()):
-		if not is_hole(list.items[i]) and rt.same(list.items[i], arg(args, 0)):
+		if not is_hole(list.items[i]) and rt.same(list.items[i], wanted):
 			return float(i)
 	return -1.0
 
 
 static func lastIndexOf(rt, list: V.JsArray, args: Array) -> Variant:
-	rt.charge(list.items.size())
+	var wanted: Variant = arg(args, 0)
+	if not _charge_search(rt, list, wanted):
+		return null
 	var size := list.items.size()
-	var from: int = rt.to_whole(arg(args, 1), size - 1) if args.size() > 1 else size - 1
+	var from: int = rt.to_whole(args[1]) if args.size() > 1 else size - 1
 	for i in range(mini(from + size if from < 0 else from, size - 1), -1, -1):
-		if not is_hole(list.items[i]) and rt.same(list.items[i], arg(args, 0)):
+		if not is_hole(list.items[i]) and rt.same(list.items[i], wanted):
 			return float(i)
 	return -1.0
 
 
 static func join(rt, list: V.JsArray, args: Array) -> Variant:
 	var gap: String = "," if arg(args, 0) == null else rt.to_text(args[0])
-	# Pole, které obsahuje samo sebe, se podruhé vypíše jako prázdný text.
-	if rt._joining.any(func(other): return is_same(other, list)):
+	return _join(rt, list, gap, func(item: Variant) -> String:
+		return rt.to_text(item) if not item is Object else (rt.nested(8, rt.to_text.bind(item)) if rt.tick() else ""))
+
+
+## Pole, které obsahuje samo sebe, se podruhé vypíše jako prázdný text.
+static func _join(rt, list: V.JsArray, gap: String, change: Callable) -> Variant:
+	if rt._joining.has(list) or not rt.charge(list.items.size() * 2):
 		return ""
-	rt._joining.append(list)
+	rt._joining[list] = true
 	var parts := PackedStringArray()
 	var total := 0
 	if rt.enter_structure():
 		for item in list.items:
-			parts.append("" if item == null or item is Vector2i else (rt.to_text(item) if not item is Object else rt.nested(8, rt.to_text.bind(item))))
+			parts.append("" if item == null or item is Vector2i else change.call(item))
 			total += parts[-1].length() + gap.length()
 			if rt._failed or total > rt.MAX_TEXT + gap.length():
 				break
 	rt.leave_structure()
-	rt._joining.pop_back()
-	rt.charge(total)
+	rt._joining.erase(list)
+	rt.charge(total >> 2)
 	var out := gap.join(parts) if not rt._failed else ""
-	return out if rt.fits_text(out) else null
+	return Texts.mend(rt, out) if rt.fits_text(out) else null
 
 
 static func toString(rt, list: V.JsArray, _args: Array) -> Variant:
@@ -283,13 +302,9 @@ static func toString(rt, list: V.JsArray, _args: Array) -> Variant:
 
 
 static func toLocaleString(rt, list: V.JsArray, args: Array) -> Variant:
-	var parts := PackedStringArray()
-	for item in list.items:
-		var shown: Variant = "" if item == null or item is Vector2i else rt.get_member(item, "toLocaleString")
-		parts.append(rt.to_text(rt.call_function(shown, item, args)) if shown is V.JsFunction else "")
-		if rt._failed or not rt.tick():
-			return null
-	return ",".join(parts)
+	return _join(rt, list, ",", func(item: Variant) -> String:
+		var shown: Variant = rt.get_member(item, "toLocaleString") if rt.tick() else null
+		return rt.to_text(rt.call_function(shown, item, args)) if shown is V.JsFunction else "")
 
 
 static func copyWithin(rt, list: V.JsArray, args: Array) -> Variant:
@@ -298,6 +313,7 @@ static func copyWithin(rt, list: V.JsArray, args: Array) -> Variant:
 	var size := list.items.size()
 	var to := Texts.bound(rt, arg(args, 0), size, 0)
 	var part := list.items.slice(Texts.bound(rt, arg(args, 1), size, 0), Texts.bound(rt, arg(args, 2), size, size))
+	rt.charge(part.size() * 2)
 	for i in mini(part.size(), size - to):
 		list.items[to + i] = part[i]
 	return list
@@ -373,9 +389,10 @@ static func fill(rt, list: V.JsArray, args: Array) -> Variant:
 	if not _open(rt, list, "fill", "Cannot modify frozen array elements"):
 		return null
 	var size := list.items.size()
+	var value: Variant = arg(args, 0)
 	rt.charge(size)
 	for i in range(Texts.bound(rt, arg(args, 1), size, 0), Texts.bound(rt, arg(args, 2), size, size)):
-		list.items[i] = arg(args, 0)
+		list.items[i] = value
 	return list
 
 
@@ -415,6 +432,7 @@ static func set_length(rt, list: V.JsArray, value: Variant) -> void:
 	if not _open(rt, list, "length", "Cannot assign to read only property 'length' of object '[object Array]'") or not valid_length(rt, size):
 		return
 	var before := list.items.size()
+	rt.charge(int(size) - before)
 	list.items.resize(int(size))
 	for i in range(before, int(size)):
 		list.items[i] = V.HOLE
@@ -446,7 +464,8 @@ static func sort(rt, list: V.JsArray, args: Array) -> Variant:
 			empty += 1
 		else:
 			items.append(item)
-	rt.charge(items.size())
+	rt.charge(list.items.size() * 2)
+	var size := list.items.size()
 	if compare == null:
 		items = _sort_as_text(rt, items)
 	else:
@@ -460,17 +479,36 @@ static func sort(rt, list: V.JsArray, args: Array) -> Variant:
 		items.append(null)
 	for i in holes:
 		items.append(V.HOLE)
-	list.items = items
+	# Co porovnávací funkce mezitím přidala na konec pole, tam zůstane.
+	list.items = items + list.items.slice(size)
 	return list
 
 
-## Výchozí sort řadí podle textu, takže 10 je před 9.
+## Výchozí sort řadí podle textu, takže 10 je před 9. Každý text se porovná asi tolikrát, kolik bitů má počet prvků.
 static func _sort_as_text(rt, items: Array) -> Array:
 	var pairs := []
+	var letters := 0
+	var bits := 1
+	while items.size() >> bits > 0:
+		bits += 1
+	for item in items:
+		if not item is String:
+			letters = -1
+			break
+		letters += item.length()
+	if letters >= 0:
+		if rt.charge(items.size() * bits) and rt.charge_text(letters * bits):
+			items.sort()
+		return items
+	letters = 0
+	rt.charge(items.size() * 16)
 	for i in items.size():
 		pairs.append([rt.to_text(items[i]), i])
-		if rt._failed:
+		letters += pairs[-1][0].length()
+		if rt._failed or not rt.tick():
 			return []
+	if not rt.charge_text(letters * bits):
+		return []
 	pairs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	return pairs.map(func(pair): return items[pair[1]])
 

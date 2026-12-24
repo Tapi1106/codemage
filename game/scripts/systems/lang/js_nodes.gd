@@ -165,7 +165,8 @@ class Template extends Expr:
 			out += rt.to_text(value) + texts[i + 1]
 			if rt._failed or not rt.fits_text(out):
 				return rt.locate(self)
-		return out
+		rt.charge_text(out.length())
+		return rt.Builtins.Texts.mend(rt, out)
 
 	func describe() -> String:
 		return "".join(values.map(shown)) if not values.is_empty() else JSON.stringify(texts[0])
