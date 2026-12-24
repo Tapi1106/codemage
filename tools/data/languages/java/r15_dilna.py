@@ -6,14 +6,14 @@ def fill(lang):
     lang.demo("r15_q01",
         "toolmaster",
         ("Zkušební závaží", "The test weight"),
-        ("Mistr zavěsí na dvojitou kladku zkušební závaží 4 a zkontroluje, co kladka udělá. Kontrola se ozve výjimkou jen tehdy, když výsledek nesedí. Sleduj, jak se výsledek porovnává s očekáváním.", "The toolmaster hangs a test weight of 4 on a double pulley and checks what it does. The check complains with an exception only when the result is wrong. Watch how the result is compared with what was expected."),
+        ("Mistryně zavěsí na dvojitou kladku zkušební závaží 4 a zkontroluje, co kladka udělá. Kontrola se ozve výjimkou jen tehdy, když výsledek nesedí. Sleduj, jak se výsledek porovnává s očekáváním.", "The toolmaster hangs a test weight of 4 on a double pulley and checks what it does. The check complains with an exception only when the result is wrong. Watch how the result is compared with what was expected."),
         code("void main() {\n    int zaber = 4 * 2;\n    if (zaber != 8) {\n        throw new IllegalStateException(\"kladka\");\n    }\n    IO.println(zaber);\n}"))
 
     method(lang, "fix",
         "r15_q02",
         "inspector",
         ("Chybějící poslední nýtek", "The missing last rivet"),
-        ("Inspektor hledá prasklé nýty v poli měření. Záporné číslo označuje prasklý nýt. Oprav metodu tak, aby spočítala celý vzorek, včetně posledního kusu. Bez měření vrať 0.", "The inspector looks for cracked rivets in an array of readings. A negative reading marks a cracked rivet. Fix the method to count the entire sample, including the last rivet. Return 0 for no readings."),
+        ("Kontrolor hledá prasklé nýty v poli měření. Záporné číslo označuje prasklý nýt. Oprav metodu tak, aby spočítala celý vzorek, včetně posledního kusu. Bez měření vrať 0.", "The inspector looks for cracked rivets in an array of readings. A negative reading marks a cracked rivet. Fix the method to count the entire sample, including the last rivet. Return 0 for no readings."),
         "praskle",
         "int praskle(int[] mereni) {\n    int pocet = 0;\n    for (int i = 0; i < mereni.length - 1; i++) {\n        if (mereni[i] < 0) {\n            pocet++;\n        }\n    }\n    return pocet;\n}",
         "int praskle(int[] mereni) {\n    int pocet = 0;\n    for (int i = 0; i < mereni.length; i++) {\n        if (mereni[i] < 0) {\n            pocet++;\n        }\n    }\n    return pocet;\n}",
@@ -46,7 +46,7 @@ def fill(lang):
         "r15_q05",
         "inspector",
         ("Pruhy na protokolu", "Stripes on the inspection sheet"),
-        ("Inspektor čte zápis z měřidla. Závadu značí jen velké `X`, všechny ostatní znaky, i malé `x`, jsou v pořádku. Metoda teď počítá špatné písmeno. Oprav ji. Prázdný zápis dá 0.", "The inspector reads a gauge record. Only a capital `X` marks a fault, while every other character, including a lowercase `x`, is fine. The method counts the wrong letter. Fix it. An empty record gives 0."),
+        ("Kontrolor čte zápis z měřidla. Závadu značí jen velké `X`, všechny ostatní znaky, i malé `x`, jsou v pořádku. Metoda teď počítá špatné písmeno. Oprav ji. Prázdný zápis dá 0.", "The inspector reads a gauge record. Only a capital `X` marks a fault, while every other character, including a lowercase `x`, is fine. The method counts the wrong letter. Fix it. An empty record gives 0."),
         "zavady",
         "int zavady(String protokol) {\n    int pocet = 0;\n    for (int i = 0; i < protokol.length(); i++) {\n        if (protokol.charAt(i) == 'x') {\n            pocet++;\n        }\n    }\n    return pocet;\n}",
         "int zavady(String protokol) {\n    int pocet = 0;\n    for (int i = 0; i < protokol.length(); i++) {\n        if (protokol.charAt(i) == 'X') {\n            pocet++;\n        }\n    }\n    return pocet;\n}",
@@ -80,7 +80,7 @@ def fill(lang):
          mezery("otisk", "0", "otisk.length()", "return pocet + 1;")])
 
     kontrola(lang, "r15_boss", "toolmaster", ("Přejímka nového posuvu", "Accepting the new feed"),
-        ("Mistr chce prověřit nový posuv, metodu `posuv(int[] kroky, int doraz)`. Jezdec začíná na nule, "
+        ("Mistryně chce prověřit nový posuv, metodu `posuv(int[] kroky, int doraz)`. Jezdec začíná na nule, "
          "každé číslo v `kroky` ho posune dopředu nebo, když je záporné, zpátky a po každém kroku ho zarážky udrží mezi nulou a `doraz` včetně. "
          "Metoda vrací konečnou polohu. Napiš do `zkus` kontroly s `IllegalStateException`: prázdný plán, obě meze i jízdu zpátky od dorazu. "
          "Metodu pod `zkus` neupravuj, zkouška ji nahradí.",
