@@ -1,5 +1,6 @@
 extends "res://scripts/systems/lang/c_memory.gd"
 const Format := preload("res://scripts/systems/lang/c_format.gd")
+var input_bytes := PackedByteArray()
 
 # Implementuje vyhodnocení funkcí včetně komparátoru qsort.
 func invoke(_id: int, _args: Array, _node: Dictionary) -> Variant:
@@ -111,21 +112,19 @@ func library(name: String, args: Array, node: Dictionary) -> Variant:
 			if rt._input_at >= rt._input.length():
 				return -1
 			rt._input_at += 1
-			return rt._input.unicode_at(rt._input_at-1)
+			return input_bytes[rt._input_at-1]
 		"fgets":
 			if c != 1:
 				rt.abort("Jako vstup použij stdin.","Use stdin for input.")
 				return 0
 			if b < 1 or rt._input_at >= rt._input.length():
 				return 0
-			var text := ""
-			while rt._input_at < rt._input.length() and text.length() < b-1:
-				var ch: String = rt._input[rt._input_at]
+			var start: int = rt._input_at
+			while rt._input_at < input_bytes.size() and rt._input_at-start < b-1:
 				rt._input_at += 1
-				text += ch
-				if ch == "\n":
+				if input_bytes[rt._input_at-1] == 10:
 					break
-			var bytes := text.to_utf8_buffer()
+			var bytes := input_bytes.slice(start,rt._input_at)
 			bytes.append(0)
 			put_bytes(a,bytes)
 			return a
@@ -147,7 +146,7 @@ func output(name: String, args: Array, parts: Array) -> int:
 			var v: Variant = args[i]
 			i += 1
 			if part.spec == "s":
-				v = c_bytes(v,part.prec if part.prec >= 0 else MAX_BYTES+1).get_string_from_utf8()
+				v = decode(c_bytes(v,part.prec if part.prec >= 0 else MAX_BYTES+1))
 			text += Format.render(part,v)
 		if text.length() > rt.MAX_OUTPUT:
 			rt.abort("Výstup je příliš dlouhý.","Output too long.")
@@ -231,7 +230,7 @@ func scan(args: Array, parts: Array) -> int:
 		if part.spec in ["s","c"]:
 			while n < s.length() and (part.spec == "c" or s[n] not in SPACE):
 				n += 1
-			var bytes := s.left(n).to_utf8_buffer()
+			var bytes := input_bytes.slice(rt._input_at,rt._input_at+n)
 			if part.spec == "s":
 				bytes.append(0)
 			put_bytes(p,bytes)

@@ -67,7 +67,13 @@ func base_type() -> String:
 	if eat("const"):
 		constant = true
 	depth -= 1
-	return plain(t)+"!" if constant else t
+	return qualify(t,token) if constant else t
+
+
+func qualify(t: String, token: Dictionary) -> String:
+	if t in arrays:
+		return array_type(qualify(sub(t),token),arrays[t].n,token)
+	return plain(t)+"!"
 
 
 func tag_type(kind: String) -> String:
@@ -212,6 +218,10 @@ func declaration(global := false) -> Dictionary:
 			bind(d,persistent)
 			if eat("="):
 				d.init = initializer(d.t)
+				if persistent and not bad and not static_initializer(d.init):
+					error(d.token,"Statická nebo globální proměnná potřebuje konstantní inicializaci.",
+						"Static and global variables need constant initializers.",
+						"Výpočet přesuň do těla funkce.","Move the calculation into the function body.")
 				if d.t.ends_with("[0]"):
 					d.t = d.init.t
 			if not size(d.t):
@@ -225,6 +235,43 @@ func declaration(global := false) -> Dictionary:
 	elif node.items:
 		rt._statements += 1
 	return node
+
+
+func static_initializer(root: Dictionary) -> bool:
+	var pending := [root]
+	while pending:
+		var e: Dictionary = pending.pop_back()
+		match e.k:
+			"num","fn","str","text": pass
+			"var":
+				if not e.persistent or plain(e.t) not in arrays:
+					return false
+			"init":
+				for item in e.items:
+					pending.append(item.e)
+			"unary":
+				if e.op == "&":
+					var v: Dictionary = e.a
+					while v.k in ["index","field"]:
+						if v.k == "index":
+							pending.append(v.b)
+						elif v.through:
+							return false
+						v = v.a
+					if v.k != "str" and not v.get("persistent",false):
+						return false
+				elif e.op == "*":
+					return false
+				else:
+					pending.append(e.a)
+			"cast": pending.append(e.a)
+			"binary":
+				if e.op == ",":
+					return false
+				pending.append_array([e.a,e.b])
+			"cond": pending.append_array([e.a,e.yes,e.no])
+			_: return false
+	return true
 
 
 func function_decl(d: Dictionary) -> void:
@@ -284,6 +331,9 @@ func returns(n: Dictionary) -> bool:
 func block(scope := true, selection := false) -> Dictionary:
 	var n := {"k":"block","body":[],"cases":{},"line":tok().line}
 	expect("{")
+	var local_aliases := aliases.duplicate()
+	var local_tags := tags.duplicate()
+	var local_constants := constants.duplicate()
 	if scope:
 		scopes.append({})
 	while peek() and peek() != "}":
@@ -303,6 +353,9 @@ func block(scope := true, selection := false) -> Dictionary:
 	expect("}")
 	if scope:
 		scopes.pop_back()
+	aliases = local_aliases
+	tags = local_tags
+	constants = local_constants
 	return n
 
 
@@ -387,6 +440,8 @@ func _statement() -> Dictionary:
 			var t: String = functions[current].t
 			if peek() != ";":
 				n.e = expr(1)
+				if t == "void":
+					error(token,"Funkce void nevrací hodnotu.","A void function cannot return a value.")
 				compatible(t,n.e,token)
 			elif t != "void":
 				error(token,"Za return doplň hodnotu.","Add a value after return.")
@@ -461,6 +516,14 @@ func _initializer(t: String) -> Dictionary:
 
 
 func const_int(e: Dictionary, token: Dictionary) -> int:
+	if not enter():
+		return 0
+	var n := constant_value(e,token)
+	depth -= 1
+	return n
+
+
+func constant_value(e: Dictionary, token: Dictionary) -> int:
 	if not bad and integer(e.t):
 		if e.k == "num":
 			return e.v
@@ -527,7 +590,10 @@ func prefix() -> Dictionary:
 		var t: String
 		if peek() == "(" and type_start(peek(1)):
 			at += 1
-			t = declarator(base_type(),true).t
+			var abstract_type := declarator(base_type(),true)
+			if abstract_type.name or abstract_type.has("args"):
+				error(abstract_type.token,"V sizeof napiš jen typ nebo výraz.","Use just a type or an expression in sizeof.")
+			t = abstract_type.t
 			expect(")")
 		else:
 			t = expr(14).t
@@ -614,7 +680,7 @@ func prefix() -> Dictionary:
 			var f: Dictionary = fields[key.s]
 			var ft: String = f.t
 			if t.ends_with("!"):
-				ft = plain(ft)+"!"
+				ft = qualify(ft,key)
 			a = {"k":"field","line":key.line,"t":ft,"a":a,"through":through,
 				"offset":f.offset,"lv":through or a.get("lv",false),"name":key.s}
 		elif eat("++") or eat("--"):
@@ -648,7 +714,8 @@ func primary() -> Dictionary:
 		var bytes := unescape(token)
 		while peek().begins_with('"'):
 			bytes.append_array(unescape(take()))
-		var text := bytes.get_string_from_ascii()
+		var end := bytes.find(0)
+		var text := decode(bytes.slice(0,end) if end >= 0 else bytes)
 		bytes.append(0)
 		return {"k":"str","t":array_type("char",bytes.size(),token),"bytes":bytes,
 			"text":text,"line":token.line,"id":at,"lv":true}
@@ -666,6 +733,8 @@ func primary() -> Dictionary:
 		require_header(token,"stdio.h")
 	if s == "stdin":
 		return literal(1,token,"FILE*")
+	if s in ["INT_MIN","INT_MAX","CHAR_BIT"]:
+		require_header(token,"limits.h")
 	if s in constants:
 		return literal(constants[s],token)
 	var names := []

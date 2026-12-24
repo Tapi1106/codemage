@@ -43,9 +43,15 @@ func setup() -> void:
 		if api == "World.enemies":
 			spec += " Enemy** int"
 		else:
+			var optional := false
 			for arg in rt.API[api]:
-				if arg != "?":
-					spec += " Vec2" if arg == "v" else (" int" if arg == "e" or api == "rand" else " double")
+				match arg:
+					"?": optional = true
+					"v": spec += " Vec2"
+					"e": spec += " int"
+					"n":
+						var real: bool = optional or api == "wait" or (api == "Mage.shield" and spec.ends_with(" int"))
+						spec += " double" if real else " int"
 		builtin(name,spec,"codemage.h")
 
 

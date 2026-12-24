@@ -29,9 +29,9 @@ const LIB := {
 	"stdbool.h":{}, "stdint.h":{}, "stddef.h":{}, "limits.h":{}, "codemage.h":{}
 }
 const GAME_TYPES := {
-	"Vec2":"double x double y", "Damage":"int amount int element bool critical bool pierce",
+	"Vec2":"double x double y", "Damage":"int amount int element bool critical int pierce",
 	"Spell":"bool hit int damage int element Target* target double speed int count",
-	"Stats":"int hp double speed int magic int mana double regen"
+	"Stats":"int hp int speed int magic int mana int regen"
 }
 const GAME_RET := {"hp":"int","maxHp":"int","mana":"int","maxMana":"int","pos":"Vec2","facing":"Vec2",
 	"nearestEnemy":"Enemy*","enemies":"int","time":"double","distance":"double","weakness":"int",
@@ -119,7 +119,10 @@ func record(t: String, fields: Dictionary) -> void:
 
 
 static func label(t: String) -> String:
-	return t.replace("ull","unsigned long long").replace("ll","long long").replace("ulong","unsigned long").replace("uint","unsigned int").replace("uchar","unsigned char").replace("ushort","unsigned short")
+	var base := t.get_slice("*",0).get_slice("[",0).trim_suffix("!")
+	var names := {"ull":"unsigned long long","ll":"long long","ulong":"unsigned long","uint":"unsigned int",
+		"uchar":"unsigned char","ushort":"unsigned short"}
+	return names.get(base,base)+t.substr(base.length())
 
 
 static func fit(n: int, t: String) -> int:
@@ -135,3 +138,25 @@ static func fit(n: int, t: String) -> int:
 
 static func api_label(api: String) -> String:
 	return "rand_between" if api == "rand" else api.replace(".", "_").to_snake_case()
+
+
+## Godot při neplatném UTF-8 vypisuje chybu i u jinak platného pole bajtů.
+## Pro binární data použijeme jednobajtový převod.
+static func decode(bytes: PackedByteArray) -> String:
+	var i := 0
+	while i < bytes.size():
+		var lead := bytes[i]
+		i += 1
+		if lead < 128:
+			continue
+		var extra := 1 if lead < 224 else (2 if lead < 240 else 3)
+		if lead < 194 or lead > 244 or i+extra > bytes.size():
+			return bytes.get_string_from_ascii()
+		var second := bytes[i]
+		if (lead == 224 and second < 160) or (lead == 237 and second >= 160) or (lead == 240 and second < 144) or (lead == 244 and second >= 144):
+			return bytes.get_string_from_ascii()
+		for j in extra:
+			if bytes[i] < 128 or bytes[i] >= 192:
+				return bytes.get_string_from_ascii()
+			i += 1
+	return bytes.get_string_from_utf8()

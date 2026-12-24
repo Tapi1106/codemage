@@ -158,8 +158,8 @@ func load_at(p: int, t: String) -> Variant:
 			rt.abort("Čteš neinicializovanou hodnotu.","Reading an uninitialized value.","Nejdřív hodnotu přiřaď.","Assign a value first.")
 			return 0
 	match t:
-		"float": return b.bytes.decode_float(i)
-		"double": return b.bytes.decode_double(i)
+		"float": return coerce(b.bytes.decode_float(i),"double")
+		"double": return coerce(b.bytes.decode_double(i),"double")
 		"char": return b.bytes.decode_s8(i)
 		"bool","uchar": return b.bytes.decode_u8(i)
 		"short": return b.bytes.decode_s16(i)
@@ -218,7 +218,7 @@ func c_bytes(p: int, limit := MAX_BYTES+1) -> PackedByteArray:
 
 
 func c_string(p: int) -> String:
-	return c_bytes(p).get_string_from_utf8()
+	return decode(c_bytes(p))
 
 
 func string_ptr(bytes: PackedByteArray, readonly := false) -> int:

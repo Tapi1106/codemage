@@ -9,6 +9,9 @@ var names := []
 
 func run(program: RefCounted, runtime: RefCounted, name: String, args: Array) -> Variant:
 	rt = runtime
+	# scanf, fgets a getchar sdílejí pozici v bajtech, i pro český text.
+	input_bytes = rt._input.to_utf8_buffer()
+	rt._input = input_bytes.get_string_from_ascii()
 	records = program.records
 	arrays = program.arrays
 	functions = program.functions
@@ -60,6 +63,9 @@ func invoke(id: int, args: Array, node: Dictionary) -> Variant:
 		return 0
 	var name: String = names[id-1]
 	var fn: Dictionary = functions[name]
+	if node.is_empty() and not rt._stack.is_empty() and (fn.sig != "@cmp" or fn.has("header")):
+		rt.abort("Pro qsort použij porovnávací funkci.","Use a comparison function with qsort.")
+		return 0
 	if node and (node.params != fn.params or node.t != fn.t):
 		rt.abort("Nesouhlasí typ ukazatele na funkci.","Incompatible function pointer.")
 		return 0
@@ -67,7 +73,7 @@ func invoke(id: int, args: Array, node: Dictionary) -> Variant:
 		if name in api_names or name in VECTORS:
 			return game_call(name,args)
 		return library(name,args,node)
-	if not fn.has("body") or fn.params.size() != args.size() or (node.is_empty() and not rt._stack.is_empty() and fn.sig != "@cmp"):
+	if not fn.has("body") or fn.params.size() != args.size():
 		rt.abort("Neplatné volání funkce.","Invalid function call.")
 		return 0
 	if not rt.enter_function(name):
@@ -133,7 +139,10 @@ func execute(n: Dictionary) -> void:
 				env[d.slot] = p
 				if "init" in d:
 					initialize(p,d.t,d.init)
-				if p and d.t.ends_with("!"):
+				var elem: String = d.t
+				while elem in arrays:
+					elem = sub(elem)
+				if p and elem.ends_with("!"):
 					blocks[p >> 32].readonly = true
 				if not stopped() and ("init" in d or d.persistent) and rt._trace.size() < rt._trace_limit:
 					rt._line = d.token.line
@@ -236,7 +245,9 @@ func inner(e: Dictionary, address: bool) -> Variant:
 					v = coerce(v,e.params[i],decay(arg.t))
 				args.append(v)
 			rt._line = e.line
-			return invoke(id,args,e)
+			var result: Variant = invoke(id,args,e)
+			rt._line = e.line
+			return result
 		"unary":
 			if e.op == "&":
 				return evaluate(e.a,true)
@@ -248,7 +259,7 @@ func inner(e: Dictionary, address: bool) -> Variant:
 				match e.op:
 					"!": return int(not a)
 					"~": return fit(~a,e.t)
-					"-": return arithmetic("-",0,a,e.t)
+					"-": return -a if a is float else arithmetic("-",0,a,e.t)
 					"+": return a
 		"inc","assign":
 			var p: int = evaluate(e.a,true)
