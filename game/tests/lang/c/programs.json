@@ -1762,5 +1762,65 @@
     "code": "#include <stdio.h>\nstruct ctx { int sum; int max; };\ntypedef void visitor(int value, void *ctx);\nstatic void sum_v(int v, void *c) { ((struct ctx *)c)->sum += v; }\nstatic void max_v(int v, void *c) { struct ctx *x = c; if (v > x->max) x->max = v; }\nstatic void each(const int *a, int n, visitor *f, void *c) { while (n-- > 0) f(*a++, c); }\nint main(void) {\n\tint a[] = { 4, 8, 15, 16, 23, 42 };\n\tstruct ctx c = { 0, a[0] };\n\tvisitor *fs[] = { sum_v, max_v };\n\tfor (int i = 0; i < 2; i++) each(a, 6, fs[i], &c);\n\tprintf(\"%d %d\\n\", c.sum, c.max);\n\treturn 0;\n}",
     "input": "",
     "output": "108 42\n"
+  },
+  {
+    "name": "switch duff like",
+    "code": "#include <stdio.h>\nint main(void) { int n = 7, c = 0, i = (n+3)/4; switch (n%4) { case 0: do { c++; case 3: c++; case 2: c++; case 1: c++; } while (--i > 0); } printf(\"%d\\n\", c); return 0; }",
+    "input": "",
+    "output": "7\n"
+  },
+  {
+    "name": "goto nested loops",
+    "code": "#include <stdio.h>\nint main(void) {\n\tint m[3][3] = {{1,2,3},{4,5,6},{7,8,9}}, i, j;\n\tfor (i = 0; i < 3; i++) for (j = 0; j < 3; j++) if (m[i][j] == 6) goto found;\n\tputs(\"no\");\n\treturn 1;\nfound:\n\tprintf(\"found at %d,%d\\n\", i, j);\n\t{ int k = 0; loop: k++; if (k < 4) goto loop; printf(\"%d\\n\", k); }\n\treturn 0;\n}",
+    "input": "",
+    "output": "found at 1,2\n4\n"
+  },
+  {
+    "name": "union float bits",
+    "code": "#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\nunion fb { float f; uint32_t u; struct { uint32_t m : 23, e : 8, s : 1; } p; unsigned char b[4]; };\nint main(void) {\n\tunion fb x = { .f = -6.25f };\n\tprintf(\"%08x %u %u %#x\\n\", x.u, x.p.s, x.p.e, x.p.m);\n\tx.p.s = 0; printf(\"%.2f %d\\n\", x.f, x.b[3]);\n\tuint32_t u; float g = 1.0f; memcpy(&u, &g, sizeof u); printf(\"%x\\n\", u);\n\treturn 0;\n}",
+    "input": "",
+    "output": "c0c80000 1 129 0x480000\n6.25 64\n3f800000\n"
+  },
+  {
+    "name": "strtok nested csv",
+    "code": "#include <stdio.h>\n#include <string.h>\n#include <stdlib.h>\nint main(void) {\n\tchar s[] = \"a=1;b=22;;c=333;bad\";\n\tfor (char *t = strtok(s, \";\"); t; t = strtok(NULL, \";\")) {\n\t\tchar *eq = strchr(t, '=');\n\t\tif (!eq) { printf(\"[%s]?\\n\", t); continue; }\n\t\t*eq++ = 0;\n\t\tprintf(\"%s -> %d (%zu)\\n\", t, atoi(eq), strspn(eq, \"0123456789\"));\n\t}\n\treturn 0;\n}",
+    "input": "",
+    "output": "a -> 1 (1)\nb -> 22 (2)\nc -> 333 (3)\n[bad]?\n"
+  },
+  {
+    "name": "scanf formats 2",
+    "code": "#include <stdio.h>\nint main(void) {\n\tint a, b; unsigned h; char w[10], c; double d; long long ll; int n;\n\tint r = scanf(\"%d , %i %x %9s %c %lf %lld%n\", &a, &b, &h, w, &c, &d, &ll, &n);\n\tprintf(\"%d: %d %d %u %s %c %g %lld %d\\n\", r, a, b, h, w, c, d, ll, n);\n\tchar set[8]; int skip;\n\tr = scanf(\" %7[a-f0-9]%*d%d\", set, &skip);\n\tprintf(\"%d %s\\n\", r, set);\n\treturn 0;\n}",
+    "input": "12 , 0x1f ff hello Z 2.5e2 -9000000000\nabc12-7 5\n",
+    "output": "7: 12 31 255 hello Z 250 -9000000000 38\n2 abc12\n"
+  },
+  {
+    "name": "vla and sizeof side effects",
+    "code": "#include <stdio.h>\nstatic int sum(int n, int m, const int a[n][m]) { int s = 0; for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) s += a[i][j]; return s; }\nint main(void) {\n\tint n = 3; int v[n++]; printf(\"%zu %d\\n\", sizeof v, n);\n\tint a[2][3] = {{1,2,3},{4,5,6}}; printf(\"%d\\n\", sum(2, 3, a));\n\tfor (int k = 1; k <= 3; k++) { char b[k*2]; snprintf(b, sizeof b, \"%d\", 123456); printf(\"%s \", b); }\n\tputchar('\\n');\n\treturn 0;\n}",
+    "input": "",
+    "output": "12 4\n21\n1 123 12345 \n"
+  },
+  {
+    "name": "designated nested",
+    "code": "#include <stdio.h>\nstruct p { int x, y; }; struct l { struct p a, b; const char *n; int w[4]; };\nint main(void) {\n\tstruct l q = { .b = { .y = 4 }, .a.x = 1, .n = \"ab\", .w = { [1] = 5, 6 } }, *r = &q;\n\tint a[] = { [3] = 7, [0] = 1, 2 };\n\tprintf(\"%d %d %d %d %s %d %d %d\\n\", q.a.x, q.a.y, q.b.x, r->b.y, r->n, r->w[1], r->w[2], r->w[3]);\n\tprintf(\"%zu %d %d\\n\", sizeof a / sizeof *a, a[1], a[2]);\n\tstruct l c = q; c.w[1]++; printf(\"%d %d\\n\", q.w[1], c.w[1]);\n\treturn 0;\n}",
+    "input": "",
+    "output": "1 0 0 4 ab 5 6 0\n4 2 0\n5 6\n"
+  },
+  {
+    "name": "integer conversions",
+    "code": "#include <stdio.h>\nint main(void) {\n\tshort s = (short)70000; unsigned char u = (unsigned char)-1; signed char c = (signed char)200;\n\tunsigned x = 5; int y = -10;\n\tprintf(\"%d %d %d\\n\", s, u, c);\n\tprintf(\"%u %d\\n\", x + y, (int)(x + y));\n\tprintf(\"%d %d %d %d\\n\", -7 / 2, -7 % 2, 7 / -2, 7 % -2);\n\tprintf(\"%d %d\\n\", 'A' + 1, '\\x41' == 0101);\n\tprintf(\"%lld %u\\n\", 1LL << 40, 1u << 31);\n\treturn 0;\n}",
+    "input": "",
+    "output": "4464 255 -56\n4294967291 -5\n-3 -1 -3 1\n66 1\n1099511627776 2147483648\n"
+  },
+  {
+    "name": "mutual recursion prototypes 2",
+    "code": "#include <stdio.h>\n#include <stdbool.h>\nstatic bool is_odd(unsigned n);\nstatic bool is_even(unsigned n) { return n == 0 ? true : is_odd(n - 1); }\nstatic bool is_odd(unsigned n) { return n == 0 ? false : is_even(n - 1); }\nstatic int ack(int m, int n) { return !m ? n + 1 : !n ? ack(m - 1, 1) : ack(m - 1, ack(m, n - 1)); }\nint main(void) { printf(\"%d %d %d\\n\", is_even(200), is_odd(33), ack(2, 3)); return 0; }",
+    "input": "",
+    "output": "1 1 9\n"
+  },
+  {
+    "name": "puts fputs putc stdout",
+    "code": "#include <stdio.h>\nint main(void) {\n\tfputs(\"no newline\", stdout); putc('!', stdout); fputc('\\n', stdout);\n\tfprintf(stdout, \"%5s|%-5s|%05d|%+.1e|%%|%c\\n\", \"ab\", \"cd\", -42, 12345.678, 65);\n\tfprintf(stderr, \"ignored\\n\");\n\tint n = printf(\"%s\", \"\"); printf(\"%d\\n\", n); fflush(stdout);\n\tprintf(\"%.*f %*d|%-*d|\\n\", 2, 3.14159, 6, 42, 4, 7);\n\treturn 0;\n}",
+    "input": "",
+    "output": "no newline!\n   ab|cd   |-0042|+1.2e+04|%|A\n0\n3.14     42|7   |\n"
   }
 ]
