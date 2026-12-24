@@ -2,14 +2,16 @@ extends "res://scripts/systems/lang/typed_values.gd"
 ## Přeložené výrazy C# a Javy. Každý uzel zná svůj typ (t), řádek (l) a výšku stromu (h), podle které stroj hlídá zásobník.
 ## eval(rt, f) vrátí hodnotu; f je rámec metody: slot 0 je this, pak parametry a místní proměnné. Po chybě je rt._failed.
 
+const V = preload("res://scripts/systems/lang/typed_values.gd")
 
-class Node extends RefCounted:
+
+class Expr extends RefCounted:
 	var t: Type
 	var l := 1
 	var h := 1
 	var cv: Variant = null          ## hodnota konstantního výrazu
 	var name := ""                  ## proměnná, kterou výraz mění, pro záznam běhu
-	var loose := false              ## typ volání se dá upřesnit podle toho, kam výsledek patří
+	var shape: Type = null          ## typ volání s neurčenými argumenty, upřesní ho místo, kam výsledek patří
 
 	func eval(_rt, _f: Array) -> Variant:
 		return null
@@ -19,14 +21,14 @@ class Node extends RefCounted:
 		pass
 
 
-class Const extends Node:
+class Const extends Expr:
 	func eval(rt, _f: Array) -> Variant:
 		rt._steps += 1
 		return cv
 
 
 ## Hodnota null nebo jiná pevná hodnota, která není konstantou jazyka.
-class Fixed extends Node:
+class Fixed extends Expr:
 	var v: Variant = null
 
 	func eval(rt, _f: Array) -> Variant:
@@ -37,11 +39,13 @@ class Fixed extends Node:
 # ---------------------------------------------------------------- místa, do kterých jde přiřadit
 
 ## ref() připraví objekt a index jen jednou, load() a store() s nimi pracují. Místní proměnná nic nepřipravuje.
-class Place extends Node:
+class Place extends Expr:
+	var local: Local = null         ## místní proměnná, kterou místo je
+
 	func ref(_rt, _f: Array) -> Variant:
 		return null
 
-	func load(_rt, _f: Array, _r: Variant) -> Variant:
+	func fetch(_rt, _f: Array, _r: Variant) -> Variant:
 		return null
 
 	func store(_rt, _f: Array, _r: Variant, _v: Variant) -> void:
@@ -50,7 +54,7 @@ class Place extends Node:
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var r: Variant = ref(rt, f)
-		return null if rt._failed else load(rt, f, r)
+		return null if rt._failed else fetch(rt, f, r)
 
 
 class Get extends Place:
@@ -61,7 +65,7 @@ class Get extends Place:
 		rt._steps += 1
 		return f[slot][0] if cell else f[slot]
 
-	func load(_rt, f: Array, _r: Variant) -> Variant:
+	func fetch(_rt, f: Array, _r: Variant) -> Variant:
 		return f[slot][0] if cell else f[slot]
 
 	func store(rt, f: Array, _r: Variant, v: Variant) -> void:
@@ -80,26 +84,26 @@ class Far extends Place:
 	func eval(rt, f: Array) -> Variant:
 		return inner.eval(rt, f[1])
 
-	func load(rt, f: Array, r: Variant) -> Variant:
-		return inner.load(rt, f[1], r)
+	func fetch(rt, f: Array, r: Variant) -> Variant:
+		return inner.fetch(rt, f[1], r)
 
 	func store(rt, f: Array, r: Variant, v: Variant) -> void:
 		inner.store(rt, f[1], r, v)
 
 
-class Frame extends Node:
+class Frame extends Expr:
 	func eval(_rt, f: Array) -> Variant:
 		return f
 
 
-class This extends Node:
+class This extends Expr:
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		return f[0]
 
 
 ## this vnější třídy z vnitřní třídy Javy.
-class Outer extends Node:
+class Outer extends Expr:
 	var hops := 1
 
 	func eval(_rt, f: Array) -> Variant:
@@ -113,18 +117,14 @@ class Outer extends Node:
 
 ## Zachycená proměnná v metodě místní nebo anonymní třídy.
 class Captured extends Place:
-	var owner: Node                 ## objekt, který ji drží
-	var local: Local
+	var owner: Expr                 ## objekt, který ji drží
 
-	func load(rt, f: Array, _r: Variant) -> Variant:
+	func fetch(rt, f: Array, _r: Variant) -> Variant:
 		return owner.eval(rt, f).cap.get(local)
-
-	func wipe() -> void:
-		local = null
 
 
 class FieldAt extends Place:
-	var a: Node
+	var a: Expr
 	var slot := 0
 	var event := false
 
@@ -145,7 +145,7 @@ class FieldAt extends Place:
 			return null
 		return o.f[slot]
 
-	func load(_rt, _f: Array, r: Variant) -> Variant:
+	func fetch(_rt, _f: Array, r: Variant) -> Variant:
 		return r.f[slot]
 
 	func store(rt, _f: Array, r: Variant, v: Variant) -> void:
@@ -161,7 +161,7 @@ class OwnField extends Place:
 		rt._steps += 1
 		return f[0].f[slot]
 
-	func load(_rt, f: Array, _r: Variant) -> Variant:
+	func fetch(_rt, f: Array, _r: Variant) -> Variant:
 		return f[0].f[slot]
 
 	func store(rt, f: Array, _r: Variant, v: Variant) -> void:
@@ -177,7 +177,7 @@ class StaticAt extends Place:
 	func ref(rt, _f: Array) -> Variant:
 		return rt.statics_of(info)
 
-	func load(_rt, _f: Array, r: Variant) -> Variant:
+	func fetch(_rt, _f: Array, r: Variant) -> Variant:
 		return r[slot]
 
 	func store(rt, _f: Array, r: Variant, v: Variant) -> void:
@@ -190,7 +190,7 @@ class StaticAt extends Place:
 
 
 ## Konstanta výčtu.
-class EnumAt extends Node:
+class EnumAt extends Expr:
 	var info: Info
 	var which := ""
 
@@ -204,7 +204,7 @@ class EnumAt extends Node:
 
 ## Vlastnost nebo indexer s vlastním kódem, i knihovní.
 class PropertyAt extends Place:
-	var a: Node = null              ## null = statická
+	var a: Expr = null              ## null = statická
 	var args: Array = []
 	var getter: Method
 	var setter: Method
@@ -221,14 +221,14 @@ class PropertyAt extends Place:
 				rt.null_error()
 				return null
 		var values := []
-		for x: Node in args:
+		for x: Expr in args:
 			values.append(x.eval(rt, f))
 			if rt._failed:
 				return null
 		rt._line = l
 		return [o, values]
 
-	func load(rt, _f: Array, r: Variant) -> Variant:
+	func fetch(rt, _f: Array, r: Variant) -> Variant:
 		return rt.call_method(getter, r[0], r[1], direct)
 
 	func store(rt, _f: Array, r: Variant, v: Variant) -> void:
@@ -243,8 +243,8 @@ class PropertyAt extends Place:
 
 
 class ElementAt extends Place:
-	var a: Node
-	var i: Node
+	var a: Expr
+	var i: Expr
 
 	func ref(rt, f: Array) -> Variant:
 		var o: Variant = a.eval(rt, f)
@@ -281,7 +281,7 @@ class ElementAt extends Place:
 			return null
 		return o.a[at]
 
-	func load(_rt, _f: Array, r: Variant) -> Variant:
+	func fetch(_rt, _f: Array, r: Variant) -> Variant:
 		return r[0].a[r[1]]
 
 	func store(rt, _f: Array, r: Variant, v: Variant) -> void:
@@ -296,7 +296,7 @@ class ElementAt extends Place:
 
 ## Prvek pole o více rozměrech C# [,].
 class ElementMany extends Place:
-	var a: Node
+	var a: Expr
 	var args: Array = []
 
 	func ref(rt, f: Array) -> Variant:
@@ -319,7 +319,7 @@ class ElementMany extends Place:
 			at = at * o.dims[k] + i
 		return [o, at]
 
-	func load(_rt, _f: Array, r: Variant) -> Variant:
+	func fetch(_rt, _f: Array, r: Variant) -> Variant:
 		return r[0].a[r[1]]
 
 	func store(rt, _f: Array, r: Variant, v: Variant) -> void:
@@ -329,13 +329,13 @@ class ElementMany extends Place:
 
 
 class TupleItem extends Place:
-	var a: Node
+	var a: Expr
 	var i := 0
 
 	func ref(rt, f: Array) -> Variant:
 		return a.eval(rt, f)
 
-	func load(_rt, _f: Array, r: Variant) -> Variant:
+	func fetch(_rt, _f: Array, r: Variant) -> Variant:
 		return r.a[i]
 
 	func store(_rt, _f: Array, r: Variant, v: Variant) -> void:
@@ -349,9 +349,9 @@ class Discard extends Place:
 
 # ---------------------------------------------------------------- přiřazení
 
-class Assign extends Node:
+class Assign extends Expr:
 	var to: Place
-	var a: Node
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -366,10 +366,10 @@ class Assign extends Node:
 
 
 ## a += b a podobné; op počítá nad pomocnými sloty.
-class Compound extends Node:
+class Compound extends Expr:
 	var to: Place
-	var a: Node
-	var op: Node
+	var a: Expr
+	var op: Expr
 	var left := 0
 	var right := 0
 	var post := false               ## x++ vrací starou hodnotu
@@ -379,7 +379,7 @@ class Compound extends Node:
 		var r: Variant = to.ref(rt, f)
 		if rt._failed:
 			return null
-		var old: Variant = to.load(rt, f, r)
+		var old: Variant = to.fetch(rt, f, r)
 		if rt._failed:
 			return null
 		var b: Variant = a.eval(rt, f)
@@ -396,41 +396,46 @@ class Compound extends Node:
 
 
 ## i++, --i a i += konstanta u místní proměnné int: nejčastější krok cyklu.
-class Step extends Node:
+class Step extends Expr:
 	var slot := 0
-	var by: Node
+	var cell := false
+	var by: Expr
 	var sign := 1
 	var post := false
 	var checked := false
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
-		var old: int = f[slot]
-		var v: int = old + sign * by.eval(rt, f)
+		var add: Variant = by.eval(rt, f)
 		if rt._failed:
 			return null
+		var old: int = f[slot][0] if cell else f[slot]
+		var v: int = old + sign * add
 		if v > 2147483647 or v < -2147483648:
 			if checked:
 				rt._line = l
 				rt.overflow()
 				return null
-			v = wrap32(v)
-		f[slot] = v
+			v = V.wrap32(v)
+		if cell:
+			f[slot][0] = v
+		else:
+			f[slot] = v
 		if rt._trace_limit > 0:
 			rt.note(name, t, v)
 		return old if post else v
 
 
-class AssignMissing extends Node:       ## a ??= b
+class AssignMissing extends Expr:       ## a ??= b
 	var to: Place
-	var a: Node
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var r: Variant = to.ref(rt, f)
 		if rt._failed:
 			return null
-		var old: Variant = to.load(rt, f, r)
+		var old: Variant = to.fetch(rt, f, r)
 		if rt._failed or old != null:
 			return old
 		var v: Variant = a.eval(rt, f)
@@ -440,9 +445,9 @@ class AssignMissing extends Node:       ## a ??= b
 
 
 ## (a, b) = hodnota
-class Unpack extends Node:
+class Unpack extends Expr:
 	var to: Array = []              ## Place, Unpack nebo null
-	var a: Node                     ## u vnořeného rozkladu null
+	var a: Expr                     ## u vnořeného rozkladu null
 	var convert: Array = []         ## převody prvků, čtou slot temp
 	var temp := 0
 	var method: Method = null       ## Deconstruct
@@ -501,7 +506,7 @@ class Fresh extends Place:
 
 
 ## Argument ref nebo out: metoda dostane buňku a po volání se hodnota uloží zpátky.
-class RefArgument extends Node:
+class RefArgument extends Expr:
 	var to: Place
 	var slot := 0                   ## pomocný slot s připraveným místem
 	var out := false
@@ -510,7 +515,7 @@ class RefArgument extends Node:
 		var r: Variant = to.ref(rt, f)
 		if rt._failed:
 			return null
-		f[slot] = [r, [null if out else to.load(rt, f, r)]]
+		f[slot] = [r, [null if out else to.fetch(rt, f, r)]]
 		return f[slot][1]
 
 	func finish(rt, f: Array) -> void:
@@ -519,36 +524,36 @@ class RefArgument extends Node:
 
 # ---------------------------------------------------------------- řízení uvnitř výrazu
 
-class And extends Node:
-	var a: Node
-	var b: Node
+class And extends Expr:
+	var a: Expr
+	var b: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		return a.eval(rt, f) and not rt._failed and b.eval(rt, f)
 
 
-class Or extends Node:
-	var a: Node
-	var b: Node
+class Or extends Expr:
+	var a: Expr
+	var b: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		return a.eval(rt, f) or not rt._failed and b.eval(rt, f)
 
 
-class Not extends Node:
-	var a: Node
+class Not extends Expr:
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		return not a.eval(rt, f)
 
 
-class Ternary extends Node:
-	var a: Node
-	var b: Node
-	var d: Node
+class Ternary extends Expr:
+	var a: Expr
+	var b: Expr
+	var d: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -558,9 +563,9 @@ class Ternary extends Node:
 		return b.eval(rt, f) if test else d.eval(rt, f)
 
 
-class Coalesce extends Node:
-	var a: Node
-	var b: Node
+class Coalesce extends Expr:
+	var a: Expr
+	var b: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -569,9 +574,9 @@ class Coalesce extends Node:
 
 
 ## a?.b: hodnota před otazníkem se uloží do slotu, zbytek výrazu ji odtud čte.
-class Conditional extends Node:
-	var a: Node
-	var b: Node
+class Conditional extends Expr:
+	var a: Expr
+	var b: Expr
 	var slot := 0
 
 	func eval(rt, f: Array) -> Variant:
@@ -583,8 +588,8 @@ class Conditional extends Node:
 		return b.eval(rt, f)
 
 
-class ThrowIt extends Node:
-	var a: Node
+class ThrowIt extends Expr:
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		var v: Variant = a.eval(rt, f)
@@ -595,10 +600,10 @@ class ThrowIt extends Node:
 
 
 ## Operace nad int?: když jedna strana chybí, chybí i výsledek (u porovnání je nepravda).
-class Lift extends Node:
-	var a: Node
-	var b: Node = null
-	var op: Node
+class Lift extends Expr:
+	var a: Expr
+	var b: Expr = null
+	var op: Expr
 	var left := 0
 	var right := 0
 	var missing: Variant = null
@@ -623,9 +628,9 @@ class Lift extends Node:
 
 # ---------------------------------------------------------------- počítání
 
-class Pair extends Node:
-	var a: Node
-	var b: Node
+class Pair extends Expr:
+	var a: Expr
+	var b: Expr
 
 
 class AddInt extends Pair:
@@ -636,7 +641,7 @@ class AddInt extends Pair:
 		if rt._failed:
 			return null
 		var v: int = x + y
-		return v if v <= 2147483647 and v >= -2147483648 else wrap32(v)
+		return v if v <= 2147483647 and v >= -2147483648 else V.wrap32(v)
 
 
 class SubInt extends Pair:
@@ -647,7 +652,7 @@ class SubInt extends Pair:
 		if rt._failed:
 			return null
 		var v: int = x - y
-		return v if v <= 2147483647 and v >= -2147483648 else wrap32(v)
+		return v if v <= 2147483647 and v >= -2147483648 else V.wrap32(v)
 
 
 class MulInt extends Pair:
@@ -658,7 +663,7 @@ class MulInt extends Pair:
 		if rt._failed:
 			return null
 		var v: int = x * y
-		return v if v <= 2147483647 and v >= -2147483648 else wrap32(v)
+		return v if v <= 2147483647 and v >= -2147483648 else V.wrap32(v)
 
 
 ## Dělení a zbytek celých čísel; name je typ výsledku.
@@ -685,7 +690,7 @@ class DivInt extends Pair:
 				rt._line = l
 				rt.overflow()
 				return null
-			return narrow(-x, kind)
+			return V.narrow(-x, kind)
 		return x % y if rest else x / y
 
 
@@ -742,23 +747,38 @@ class Whole extends Pair:
 				return x | y
 			"^":
 				return x ^ y
-			"<<":
-				return narrow(x << (y & (63 if kind in ["long", "ulong"] else 31)), kind)
-			">>":
-				y = y & (63 if kind in ["long", "ulong"] else 31)
-				return x >> y if x >= 0 or y == 0 else ~(~x >> y)
-			">>>":
-				y = y & (63 if kind == "long" else 31)
-				if y == 0:
-					return x
-				if kind == "long":
-					return (x >> y) & (9223372036854775807 >> (y - 1))
-				return narrow((x & 4294967295) >> y, "int")
+			"<<", ">>", ">>>":
+				return shifted(x, y)
 		if checked and (rt.outside(v, kind) or kind == "long" and rt.long_overflow(op, x, y, v)):
 			rt._line = l
 			rt.overflow()
 			return null
-		return narrow(v, kind)
+		return V.narrow(v, kind)
+
+	func shifted(x: int, y: int) -> int:
+		y = y & (63 if kind in ["long", "ulong"] else 31)
+		if y == 0:
+			return x
+		match op:
+			"<<":
+				return V.narrow(x << y, kind)
+			">>":
+				return x >> y if x >= 0 else ~(~x >> y)
+		if kind == "long":
+			return (x >> y) & (9223372036854775807 >> (y - 1))
+		return V.narrow((x & 4294967295) >> y, "int")
+
+
+class BoolOp extends Pair:              ## &, | a ^ nad pravdivostí
+	var op := ""
+
+	func eval(rt, f: Array) -> Variant:
+		rt._steps += 1
+		var x: Variant = a.eval(rt, f)
+		var y: Variant = b.eval(rt, f)
+		if rt._failed:
+			return null
+		return x and y if op == "&" else (x or y if op == "|" else x != y)
 
 
 class FloatOp extends Pair:
@@ -810,8 +830,8 @@ class VectorOp extends Pair:
 		return x + y if op == "+" else (x - y if op == "-" else x * y)
 
 
-class Negate extends Node:
-	var a: Node
+class Negate extends Expr:
+	var a: Expr
 	var kind := ""
 	var bits := false
 	var checked := false
@@ -828,7 +848,7 @@ class Negate extends Node:
 				rt._line = l
 				rt.overflow()
 				return null
-			return narrow(~v if bits else -v, kind)
+			return V.narrow(~v if bits else -v, kind)
 		return rt.negated(v)
 
 
@@ -904,13 +924,13 @@ class Identical extends Pair:
 
 
 ## Spojení textů v řadě.
-class Concat extends Node:
+class Concat extends Expr:
 	var parts: Array = []
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var out := ""
-		for p: Node in parts:
+		for p: Expr in parts:
 			var v: Variant = p.eval(rt, f)
 			if rt._failed:
 				return null
@@ -927,8 +947,8 @@ class Concat extends Node:
 		return JStr.new(out) if rt.java else out
 
 
-class Holes extends Node:               ## $"…{x,5:F2}…"
-	var parts: Array = []           ## String nebo [Node, šířka, formát]
+class Holes extends Expr:               ## $"…{x,5:F2}…"
+	var parts: Array = []           ## String nebo [Expr, šířka, formát]
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -953,8 +973,8 @@ class Holes extends Node:               ## $"…{x,5:F2}…"
 
 # ---------------------------------------------------------------- převody
 
-class ToDouble extends Node:
-	var a: Node
+class ToDouble extends Expr:
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		var v: Variant = a.eval(rt, f)
@@ -963,8 +983,15 @@ class ToDouble extends Node:
 		return float(v.x) if v != null and not v is float else v
 
 
-class Cast extends Node:                ## číselné převody, které mění zápis hodnoty
-	var a: Node
+class Retype extends Expr:              ## stejná hodnota pod jiným typem
+	var a: Expr
+
+	func eval(rt, f: Array) -> Variant:
+		return a.eval(rt, f)
+
+
+class Cast extends Expr:                ## číselné převody, které mění zápis hodnoty
+	var a: Expr
 	var from := ""
 	var to := ""
 	var checked := false
@@ -978,8 +1005,8 @@ class Cast extends Node:                ## číselné převody, které mění z�
 		return rt.cast_number(v, from, to, checked)
 
 
-class Box extends Node:                 ## long do Object
-	var a: Node
+class Box extends Expr:                 ## long do Object
+	var a: Expr
 	var as_type: Type
 
 	func eval(rt, f: Array) -> Variant:
@@ -987,21 +1014,40 @@ class Box extends Node:                 ## long do Object
 		return Boxed.new(v, as_type) if v is int else v
 
 
-## Rozbalení obalu Javy nebo object v C#. to = null: jen kontrola null.
-class Unbox extends Node:
-	var a: Node
+## Rozbalení obalu Javy, u C# hodnota z int?.
+class Unbox extends Expr:
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		var v: Variant = a.eval(rt, f)
 		if v == null and not rt._failed:
 			rt._line = l
-			rt.null_error()
+			if rt.java:
+				rt.null_error()
+			else:
+				rt.no_value()
 		return v.v if v is Boxed else v
 
 
-class CastTo extends Node:              ## (Typ)hodnota s kontrolou za běhu
-	var a: Node
-	var kind: Node                  ## Actual
+class EnumToInt extends Expr:           ## číslo za konstantou výčtu C#
+	var a: Expr
+
+	func eval(rt, f: Array) -> Variant:
+		var v: Variant = a.eval(rt, f)
+		return v.v if v != null else null
+
+
+class IntToEnum extends Expr:
+	var a: Expr
+
+	func eval(rt, f: Array) -> Variant:
+		var v: Variant = a.eval(rt, f)
+		return rt.enum_value(t.info, v) if v != null else null
+
+
+class CastTo extends Expr:              ## (Typ)hodnota s kontrolou za běhu
+	var a: Expr
+	var kind: Expr                  ## Actual
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1021,9 +1067,9 @@ class CastTo extends Node:              ## (Typ)hodnota s kontrolou za běhu
 		return v.v if v is Boxed and to.kind in [PRIM, NULLABLE] else v
 
 
-class IsType extends Node:
-	var a: Node
-	var kind: Node
+class IsType extends Expr:
+	var a: Expr
+	var kind: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1031,9 +1077,9 @@ class IsType extends Node:
 		return v != null and not rt._failed and rt.is_type(v, kind.eval(rt, f))
 
 
-class AsType extends Node:
-	var a: Node
-	var kind: Node
+class AsType extends Expr:
+	var a: Expr
+	var kind: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1043,8 +1089,8 @@ class AsType extends Node:
 		return v.v if v is Boxed else v
 
 
-class Copy extends Node:                ## struktura se při přiřazení kopíruje
-	var a: Node
+class Copy extends Expr:                ## struktura se při přiřazení kopíruje
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		var v: Variant = a.eval(rt, f)
@@ -1052,8 +1098,8 @@ class Copy extends Node:                ## struktura se při přiřazení kopír
 
 
 ## Převod přes uživatelský operátor nebo metodu ToString apod.
-class CallOne extends Node:
-	var a: Node
+class CallOne extends Expr:
+	var a: Expr
 	var method: Method
 
 	func eval(rt, f: Array) -> Variant:
@@ -1067,8 +1113,8 @@ class CallOne extends Node:
 		method = null
 
 
-class Pairs extends Node:               ## převod n-tice po prvcích
-	var a: Node
+class Pairs extends Expr:               ## převod n-tice po prvcích
+	var a: Expr
 	var items: Array = []
 	var temp := 0
 
@@ -1085,9 +1131,9 @@ class Pairs extends Node:               ## převod n-tice po prvcích
 
 
 ## Skutečný typ za běhu: u typů s typovou proměnnou ji dosadí podle objektu nebo argumentů metody.
-class Actual extends Node:
+class Actual extends Expr:
 	var of: Type
-	var types: Node = null          ## skrytý parametr generické metody
+	var types: Expr = null          ## skrytý parametr generické metody
 
 	func eval(rt, f: Array) -> Variant:
 		if not of.open:
@@ -1100,7 +1146,7 @@ class Actual extends Node:
 		return rt.L.subst(of, map)
 
 
-class TypesOf extends Node:             ## skrytý argument generické metody C#
+class TypesOf extends Expr:             ## skrytý argument generické metody C#
 	var keys: Array = []
 	var kinds: Array = []
 
@@ -1111,15 +1157,15 @@ class TypesOf extends Node:             ## skrytý argument generické metody C#
 		return out
 
 
-class DefaultOf extends Node:
-	var kind: Node
+class DefaultOf extends Expr:
+	var kind: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		return rt.default_of(kind.eval(rt, f))
 
 
-class TypeObject extends Node:          ## typeof(T), Typ.class
-	var kind: Node
+class TypeObject extends Expr:          ## typeof(T), Typ.class
+	var kind: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		return rt.type_object(kind.eval(rt, f))
@@ -1127,14 +1173,14 @@ class TypeObject extends Node:          ## typeof(T), Typ.class
 
 # ---------------------------------------------------------------- volání
 
-class Call extends Node:
+class Call extends Expr:
 	var args: Array = []
 	var method: Method
 	var refs := false               ## mezi argumenty je ref nebo out
 
 	func values(rt, f: Array) -> Array:
 		var out := []
-		for x: Node in args:
+		for x: Expr in args:
 			out.append(x.eval(rt, f))
 			if rt._failed:
 				return out
@@ -1142,7 +1188,7 @@ class Call extends Node:
 
 	func finish(rt, f: Array) -> void:
 		if refs and not rt._failed:
-			for x: Node in args:
+			for x: Expr in args:
 				if x is RefArgument:
 					x.finish(rt, f)
 
@@ -1166,7 +1212,7 @@ class CallStatic extends Call:
 
 ## Místní funkce C#: home vrátí rámec metody, ve které je napsaná.
 class CallLocal extends Call:
-	var home: Node
+	var home: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		var given := values(rt, f)
@@ -1181,7 +1227,7 @@ class CallLocal extends Call:
 
 
 class CallMethod extends Call:
-	var a: Node
+	var a: Expr
 	var direct := false             ## super.x(), soukromé metody
 
 	func eval(rt, f: Array) -> Variant:
@@ -1207,11 +1253,11 @@ class CallMethod extends Call:
 
 ## Knihovní metoda. wrap: Java vytvoří nový text.
 class CallLib extends Call:
-	var a: Node = null
+	var a: Expr = null
 	var fn: Callable
 	var unwrap: Array = []
 	var wrap := false
-	var extra: Node = null          ## skutečný typ výsledku, když ho funkce potřebuje
+	var extra: Expr = null          ## skutečný typ výsledku, když ho funkce potřebuje
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1253,7 +1299,7 @@ class CallLib extends Call:
 
 
 class CallDelegate extends Call:
-	var a: Node
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		var o: Variant = a.eval(rt, f)
@@ -1273,7 +1319,7 @@ class CallDelegate extends Call:
 
 
 class CallGame extends Call:
-	var a: Node = null
+	var a: Expr = null
 	var result := ""
 
 	func eval(rt, f: Array) -> Variant:
@@ -1292,9 +1338,9 @@ class CallGame extends Call:
 
 
 ## Pole hodnot pro proměnný počet argumentů.
-class Values extends Node:
+class Values extends Expr:
 	var items: Array = []
-	var element: Node
+	var element: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1311,8 +1357,8 @@ class Values extends Node:
 		return rt.new_array(element.eval(rt, f), data)
 
 
-class Spread extends Node:
-	var a: Node
+class Spread extends Expr:
+	var a: Expr
 
 	func into(rt, f: Array, out: Array) -> void:
 		var v: Variant = a.eval(rt, f)
@@ -1325,15 +1371,15 @@ class Spread extends Node:
 		out.append_array(rt.all(v))
 
 
-class NewArray extends Node:
+class NewArray extends Expr:
 	var sizes: Array = []
-	var element: Node               ## typ prvku celého výsledku
+	var element: Expr               ## typ prvku celého výsledku
 	var rank := 1
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var given := []
-		for x: Node in sizes:
+		for x: Expr in sizes:
 			var n: Variant = x.eval(rt, f)
 			if rt._failed:
 				return null
@@ -1346,7 +1392,7 @@ class NewArray extends Node:
 		return rt.make_array(element.eval(rt, f), given, rank)
 
 
-class ListOf extends Node:              ## [1, 2, ..x] jako List<T>
+class ListOf extends Expr:              ## [1, 2, ..x] jako List<T>
 	var items: Values
 
 	func eval(rt, f: Array) -> Variant:
@@ -1355,11 +1401,11 @@ class ListOf extends Node:              ## [1, 2, ..x] jako List<T>
 
 
 class NewObject extends Call:
-	var kind: Node
-	var outer: Node = null
+	var kind: Expr
+	var outer: Expr = null
 	var sets: Array = []            ## počáteční hodnoty za závorkou: Assign a volání nad slotem
 	var slot := -1
-	var caps: Array = []            ## [Local, Node]
+	var caps: Array = []            ## [Local, Expr]
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1402,7 +1448,7 @@ class NewObject extends Call:
 		if slot >= 0:
 			var before: Variant = f[slot]
 			f[slot] = o
-			for s: Node in sets:
+			for s: Expr in sets:
 				s.eval(rt, f)
 				if rt._failed:
 					return null
@@ -1414,8 +1460,8 @@ class NewObject extends Call:
 		caps = []
 
 
-class With extends Node:                ## záznam with { … }
-	var a: Node
+class With extends Expr:                ## záznam with { … }
+	var a: Expr
 	var sets: Array = []
 	var slot := 0
 
@@ -1429,21 +1475,21 @@ class With extends Node:                ## záznam with { … }
 			rt.null_error()
 			return null
 		f[slot] = rt.copied(v)
-		for s: Node in sets:
+		for s: Expr in sets:
 			s.eval(rt, f)
 			if rt._failed:
 				return null
 		return f[slot]
 
 
-class NewTuple extends Node:
+class NewTuple extends Expr:
 	var items: Array = []
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var out := Tup.new()
 		out.t = t
-		for x: Node in items:
+		for x: Expr in items:
 			out.a.append(x.eval(rt, f))
 			if rt._failed:
 				return null
@@ -1451,14 +1497,14 @@ class NewTuple extends Node:
 
 
 ## Anonymní objekt C#: new { Jmeno = … }
-class NewAnonymous extends Node:
+class NewAnonymous extends Expr:
 	var items: Array = []
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
 		var out := Obj.new()
 		out.t = t
-		for x: Node in items:
+		for x: Expr in items:
 			out.f.append(x.eval(rt, f))
 			if rt._failed:
 				return null
@@ -1466,12 +1512,12 @@ class NewAnonymous extends Node:
 		return out
 
 
-class MakeLambda extends Node:
+class MakeLambda extends Expr:
 	var code: Code
 	var caps: Array = []            ## uzly, které vrátí zachycené buňky nebo hodnoty
 	var slots: Array = []
 	var key: Method = null          ## odkaz na metodu
-	var self_from: Node = null
+	var self_from: Expr = null
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1479,7 +1525,7 @@ class MakeLambda extends Node:
 		out.t = t
 		out.code = code
 		out.self_value = f[0]
-		for c: Node in caps:
+		for c: Expr in caps:
 			out.caps.append(c.eval(rt, f))
 		out.slots = slots
 		if key != null:
@@ -1492,15 +1538,15 @@ class MakeLambda extends Node:
 
 
 ## Buňka nebo hodnota místní proměnné pro lambdu.
-class Cell extends Node:
+class Cell extends Expr:
 	var slot := 0
 
 	func eval(_rt, f: Array) -> Variant:
 		return f[slot]
 
 
-class FarCell extends Node:
-	var inner: Node
+class FarCell extends Expr:
+	var inner: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		return inner.eval(rt, f[1])
@@ -1517,22 +1563,22 @@ class Combine extends Pair:
 
 
 ## Hodnota s vedlejším výrazem před ní.
-class Sequence extends Node:
+class Sequence extends Expr:
 	var first: Array = []
-	var a: Node
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
-		for x: Node in first:
+		for x: Expr in first:
 			x.eval(rt, f)
 			if rt._failed:
 				return null
 		return a.eval(rt, f)
 
 
-class Slice extends Node:               ## text[1..^1]
-	var a: Node
-	var from: Node = null           ## FromEnd nebo výraz
-	var to: Node = null
+class Slice extends Expr:               ## text[1..^1]
+	var a: Expr
+	var from: Expr = null           ## FromEnd nebo výraz
+	var to: Expr = null
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1560,17 +1606,17 @@ class Slice extends Node:               ## text[1..^1]
 		return rt.sliced(o, x, y, size)
 
 
-class FromEnd extends Node:
-	var a: Node
+class FromEnd extends Expr:
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		return a.eval(rt, f)
 
 
 ## a[^1]: index od konce potřebuje délku toho, co je před závorkou.
-class IndexFromEnd extends Node:
+class IndexFromEnd extends Expr:
 	var slot := 0
-	var a: Node
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		var o: Variant = f[slot]
@@ -1580,18 +1626,18 @@ class IndexFromEnd extends Node:
 		return (o.length() if o is String else o.a.size()) - n
 
 
-class Remember extends Node:
+class Remember extends Expr:
 	var slot := 0
-	var a: Node
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		f[slot] = a.eval(rt, f)
 		return f[slot]
 
 
-class RangeValue extends Node:          ## 1..3 jako hodnota typu Range
-	var from: Node = null
-	var to: Node = null
+class RangeValue extends Expr:          ## 1..3 jako hodnota typu Range
+	var from: Expr = null
+	var to: Expr = null
 
 	func eval(rt, f: Array) -> Variant:
 		var out := Holder.new()
@@ -1600,8 +1646,8 @@ class RangeValue extends Node:          ## 1..3 jako hodnota typu Range
 		return out
 
 
-class ArrayLength extends Node:
-	var a: Node
+class ArrayLength extends Expr:
+	var a: Expr
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1614,10 +1660,10 @@ class ArrayLength extends Node:
 		return o.a.size()
 
 
-class SwitchValue extends Node:         ## výraz switch
-	var a: Node
+class SwitchValue extends Expr:         ## výraz switch
+	var a: Expr
 	var slot := 0
-	var arms: Array = []            ## [vzory, podmínka, výsledek (Node nebo blok)]
+	var arms: Array = []            ## [vzory, podmínka, výsledek (Expr nebo blok)]
 	var blocks := false
 
 	func eval(rt, f: Array) -> Variant:
@@ -1637,7 +1683,7 @@ class SwitchValue extends Node:         ## výraz switch
 			if hit and (arm[1] == null or arm[1].eval(rt, f)):
 				if rt._failed:
 					return null
-				if arm[2] is Node:
+				if arm[2] is Expr:
 					return arm[2].eval(rt, f)
 				rt._line = l
 				var end: int = arm[2].exec(rt, f)

@@ -1,0 +1,670 @@
+extends "res://scripts/systems/lang/typed_convert.gd"
+## Výběr metody podle argumentů a odvození typových argumentů, i z těla lambdy a z místa, kam výsledek patří.
+
+const TARGETED := ["lambda", "mref", "list"]
+
+
+class Arg extends RefCounted:
+	var a := {}                     ## místo pro hlášku
+	var e := {}                     ## výraz
+	var n: Expr = null              ## hotový uzel, null = potřebuje znát typ parametru
+	var kind := ""                  ## lambda, group, loose, target
+	var mode := ""
+	var name := ""
+
+
+class Choice extends RefCounted:
+	var m: Method
+	var map := {}
+	var spread := false
+	var order: Array = []           ## argument -> parametr
+	var types: Array = []           ## argument -> typ parametru po dosazení
+	var missing := ""               ## proč metoda nesedí
+
+
+# ---------------------------------------------------------------- argumenty
+
+func arguments(list: Array) -> Array:
+	var out := []
+	for item in list:
+		var x := Arg.new()
+		x.a = item.e
+		x.e = item.e
+		x.mode = item.get("mode", "")
+		x.name = item.get("name", "")
+		if x.mode == "in":
+			x.mode = ""
+		if x.mode == "out" and x.e.k == "decl_e":
+			x.kind = "declared"
+		elif x.e.k == "lambda":
+			x.kind = "lambda"
+		elif _needs_target(x.e):
+			x.kind = "group" if x.e.k == "mref" else "target"
+		else:
+			x.n = operand(x.e)
+			if x.mode != "":
+				_check_reference(x)
+			elif x.n is Group:
+				x.kind = "group"
+			elif x.n is TypeName:
+				err(x.a, "Jméno typu %s není hodnota." % show(x.n.of), "The type name %s is not a value." % show(x.n.of), "Vytvoř objekt: new %s(…)." % show(x.n.of), "Create an object: new %s(…)." % show(x.n.of))
+				x.n = bad()
+			elif x.n.shape != null:
+				x.kind = "loose"
+		out.append(x)
+	return out
+
+
+## Výraz, který bez typu z okolí nedává smysl.
+func _needs_target(e: Dictionary) -> bool:
+	if e.k in TARGETED or e.k in ["new", "default"] and not e.has("ty"):
+		return true
+	if e.k == "tern":
+		return _needs_target(e.b) or _needs_target(e.d) or not java and "null" in [e.b.k, e.d.k]
+	return e.k == "switch_e" and e.arms.any(func(arm): return arm.has("e") and _needs_target(arm.e))
+
+
+func _check_reference(x: Arg) -> void:
+	if x.n.t.kind == ERR:
+		return
+	if not x.n is Place or x.n is PropertyAt:
+		err(x.a, "Za %s patří proměnná." % x.mode, "%s needs a variable." % x.mode, "Ulož hodnotu do proměnné a předej ji.", "Store the value in a variable and pass that.")
+		x.n = bad()
+
+
+## Zkusí práci bez hlášek. Vrátí [výsledek, jestli se něco pokazilo]. Stav proměnných zůstane, jaký byl.
+func attempt(work: Callable) -> Array:
+	var saved := [trouble, u, split, _statement_failed, yes, no]
+	silent += 1
+	trouble = false
+	_statement_failed = false
+	var out: Variant = work.call()
+	var wrong := trouble
+	silent -= 1
+	trouble = saved[0]
+	u = saved[1]
+	split = saved[2]
+	_statement_failed = saved[3]
+	yes = saved[4]
+	no = saved[5]
+	return [out, wrong]
+
+
+# ---------------------------------------------------------------- funkční typy
+
+## Podpis delegátu nebo funkčního rozhraní: [typy parametrů, typ výsledku, Method], prázdné pole = typ není funkční.
+func signature(t: Type) -> Array:
+	if t.kind != CLASS:
+		return []
+	var info := t.info
+	L.members(info)
+	if info.kind == "delegate":
+		var m: Method = info.methods["Invoke"][0]
+		return _signature_of(m, L.mapping(t))
+	if not java or info.kind != "interface":
+		return []
+	if info.single == null:
+		info.single = _single_method(info)
+	if info.single is bool:
+		return []
+	var sup := L.as_super(t, info.single.owner)
+	return _signature_of(info.single, L.mapping(sup if sup != null else t))
+
+
+func _signature_of(m: Method, map: Dictionary) -> Array:
+	var clean := {}
+	for key in map:
+		var x: Type = map[key]
+		clean[key] = x if x.kind != WILD else (x.args[0] if not x.args.is_empty() else L.object_t)
+	return [m.params.map(func(p): return L.subst(p.type, clean)), L.subst(m.ret, clean), m]
+
+
+func _single_method(info: Info) -> Variant:
+	var found := []
+	var hidden := []
+	var queue := [info]
+	while not queue.is_empty():
+		var i: Info = queue.pop_front()
+		L.members(i)
+		for name in i.methods:
+			for m: Method in i.methods[name]:
+				if m.is_static or m in hidden or name in ["equals", "hashCode", "toString"]:
+					continue
+				hidden.append_array(m.over)
+				if m.is_abstract and not found.any(func(f): return f.name == m.name and f.params.size() == m.params.size()):
+					found.append(m)
+				elif not m.is_abstract:
+					found = found.filter(func(f): return not (f.name == m.name and f.params.size() == m.params.size()))
+		for parent: Type in i.ifaces:
+			queue.append(parent.info)
+	return found[0] if found.size() == 1 else false
+
+
+func has_hole(t: Type) -> bool:
+	return t.kind == HOLE or t.args.any(has_hole)
+
+
+## Co vrací tělo lambdy nebo metoda, když jsou vstupy těchto typů: {type, value, plain, wrong}.
+func body_info(x: Arg, inputs: Array) -> Dictionary:
+	var memo: Dictionary = x.e.get_or_add("memo", {})
+	var key := ""
+	for t: Type in inputs:
+		key += t.id + ","
+	if not memo.has(key):
+		var out := attempt(func(): return closure(x, inputs, null, null, null))
+		var info: Dictionary = out[0]
+		info.wrong = out[1]
+		memo[key] = info
+	return memo[key]
+
+
+## VIRTUAL: přeloží lambdu nebo odkaz na metodu. ret = null jen zjistí typ výsledku.
+func closure(_x: Arg, _inputs: Array, _ret: Type, _goal: Type, _m: Method) -> Dictionary:
+	return {}
+
+
+## Hodí se lambda nebo odkaz na metodu do parametru typu p?
+func _function_fits(x: Arg, p: Type) -> bool:
+	if p.kind in [HOLE, ERR]:
+		return true
+	var sig := signature(p)
+	if sig.is_empty():
+		return not java and p.kind == CLASS and p.info.name == "Delegate"
+	if x.kind == "lambda":
+		if x.e.params.size() != sig[0].size():
+			return false
+		for i in x.e.params.size():
+			if x.e.params[i].has("ty") and x.e.params[i].ty.get("s", "") != "var":
+				var own: Array = attempt(func(): return type_of(x.e.params[i].ty))
+				if own[0].kind != ERR and not has_hole(sig[0][i]) and own[0].key != sig[0][i].key:
+					return false
+	if sig[0].any(has_hole):
+		return true
+	var info := body_info(x, sig[0])
+	if info.wrong:
+		return x.kind == "lambda"
+	if sig[1].kind == VOID:
+		return info.plain
+	if not info.value:
+		return false
+	return has_hole(sig[1]) or info.type.kind == HOLE or L.conversion(info.type, sig[1]) != NO \
+		or not java and info.get("literal") != null and convertible(info.literal, sig[1]) != NO
+
+
+# ---------------------------------------------------------------- odvození typových argumentů
+
+## Doplní do map typy za vars. Vrátí false, když nejdou zjistit.
+func _infer(m: Method, vars: Array, args: Array, choice: Choice, want: Type, result: Type) -> bool:
+	var bounds := {}
+	for v: Type in vars:
+		if not choice.map.has(v.key):
+			bounds[v.key] = {"eq": [], "lo": [], "up": []}
+	if bounds.is_empty():
+		return true
+	var pending := []
+	for i in args.size():
+		var x: Arg = args[i]
+		var p := _parameter_type(m, choice, i)
+		if not p.open:
+			continue
+		if x.n != null and x.kind == "":
+			L.infer(p, x.n.t, 0 if x.mode != "" else 1, bounds)
+		elif x.kind != "declared":
+			pending.append([x, p])
+	if java and want != null and want.kind not in [VOID, HOLE, ERR] and result != null:
+		L.infer(L.subst(result, choice.map), want, -1, bounds)
+	while not pending.is_empty():
+		var left := []
+		for item in pending:
+			if not _infer_from(item[0], item[1], bounds, false):
+				left.append(item)
+		if left.size() == pending.size():
+			if java:
+				for item in left:
+					_infer_from(item[0], item[1], bounds, true)
+			break
+		pending = left
+	for v: Type in vars:
+		if choice.map.has(v.key):
+			continue
+		var t := L.solve(v, bounds)
+		if t != null and has_hole(t):
+			t = _refined(t, _bound_of(v, choice.map, bounds))
+		if t == null:
+			if not java:
+				choice.missing = v.name
+				return false
+			t = _bound_of(v, choice.map, bounds)
+			choice.map["?" + v.key] = true
+		choice.map[v.key] = t
+	return true
+
+
+func _bound_of(v: Type, map: Dictionary, bounds: Dictionary) -> Type:
+	if v.bounds.is_empty():
+		return L.object_t
+	var out := L.subst(v.bounds[0], map.merged(_solved(bounds)))
+	return L.erase(out) if out.args.any(func(x): return x.kind == HOLE or x.kind == VAR and x.key == v.key) else out
+
+
+## Doplní neznámé argumenty typu podle typu, na který se má dát převést.
+func _refined(t: Type, goal: Type) -> Type:
+	if t.kind != CLASS or t.args.is_empty():
+		return t if t.kind != HOLE else goal
+	var bounds := {}
+	for v: Type in t.info.tparams:
+		bounds[v.key] = {"eq": [], "lo": [], "up": []}
+	if goal != null:
+		L.infer(t.info.self_type, goal, -1, bounds)
+	var args := []
+	for i in t.args.size():
+		var x: Type = t.args[i]
+		if x.kind == HOLE:
+			x = L.solve(t.info.tparams[i], bounds)
+			if x == null:
+				x = L.object_t
+		elif has_hole(x):
+			x = _refined(x, null)
+		args.append(x)
+	return L.make(t.info, args)
+
+
+func _solved(bounds: Dictionary) -> Dictionary:
+	var out := {}
+	for key in bounds:
+		var v := Type.new()
+		v.key = key
+		var t := L.solve(v, bounds)
+		out[key] = t if t != null else L.hole_t
+	return out
+
+
+func _infer_from(x: Arg, p: Type, bounds: Dictionary, force: bool) -> bool:
+	var map := _solved(bounds)
+	var goal := L.subst(p, map)
+	if x.kind == "loose" or x.kind == "target":
+		var out := attempt(func(): return operand(x.e, goal))
+		var n: Expr = out[0]
+		if n.t != null and not out[1]:
+			L.infer(p, n.shape if n.shape != null else n.t, 1, bounds)
+		return true
+	var open := signature(p)
+	var closed := signature(goal)
+	if open.is_empty() or closed.is_empty():
+		return true
+	var inputs: Array = closed[0]
+	if x.kind == "lambda" and x.e.params.size() == inputs.size():
+		inputs = inputs.duplicate()
+		for i in inputs.size():
+			if x.e.params[i].has("ty") and x.e.params[i].ty.get("s", "") != "var":
+				inputs[i] = attempt(func(): return type_of(x.e.params[i].ty))[0]
+				L.infer(open[0][i], inputs[i], 0, bounds)
+	if inputs.any(has_hole):
+		if x.kind == "group" and java and _infer_receiver(x, open, inputs, bounds):
+			return true
+		if not force:
+			return false
+		inputs = inputs.map(func(t): return _filled(t))
+	var info := body_info(x, inputs)
+	if info.has("value") and info.value and info.type != null and not (info.wrong and x.kind == "group"):
+		L.infer(open[1], info.type, 1, bounds)
+	return true
+
+
+## Comparator.comparing(Kniha::getCena): typ před :: řekne, jaký je vstup.
+func _infer_receiver(x: Arg, open: Array, inputs: Array, bounds: Dictionary) -> bool:
+	if inputs.is_empty():
+		return false
+	var before: Array = attempt(func(): return operand(x.e.a))
+	if not before[0] is TypeName or before[0].of.kind != CLASS or not before[0].of.info.tparams.is_empty() and before[0].of.args.is_empty() or x.e.s == "new":
+		return false
+	var methods := methods_of(before[0].of, x.e.s)
+	if methods.any(func(m): return m.is_static and m.params.size() == inputs.size()):
+		var m: Method = methods.filter(func(o): return o.is_static and o.params.size() == inputs.size())[0]
+		for i in inputs.size():
+			L.infer(open[0][i], m.params[i].type, -1, bounds)
+	elif not methods.is_empty():
+		L.infer(open[0][0], before[0].of, 1, bounds)
+	else:
+		return false
+	var again := signature_inputs(open[0], bounds)
+	if again.any(has_hole):
+		return false
+	var info := body_info(x, again)
+	if info.has("value") and info.value and not info.wrong:
+		L.infer(open[1], info.type, 1, bounds)
+	return true
+
+
+func signature_inputs(types: Array, bounds: Dictionary) -> Array:
+	var map := _solved(bounds)
+	return types.map(func(t): return L.subst(t, map))
+
+
+func _filled(t: Type) -> Type:
+	if t.kind == HOLE:
+		return L.object_t
+	return _refined(t, null) if has_hole(t) else t
+
+
+# ---------------------------------------------------------------- výběr
+
+## Metody typu se jménem name, i zděděné. Přepsaná metoda se vynechá.
+func methods_of(t: Type, name: String) -> Array:
+	var out := []
+	if t.kind == VAR:
+		for b: Type in t.bounds:
+			out.append_array(methods_of(b, name))
+		if t.bounds.is_empty():
+			out = methods_of(L.object_t, name)
+		return out
+	var info := L.info_of(t)
+	if info == null:
+		return out
+	_collect(info, name, out, {})
+	if info.kind == "interface" or info.kind == "delegate":
+		_collect(L.object_t.info, name, out, {})
+	return out
+
+
+func _collect(info: Info, name: String, out: Array, seen: Dictionary) -> void:
+	if seen.has(info):
+		return
+	seen[info] = true
+	L.members(info)
+	for m: Method in info.methods.get(name, []):
+		if not out.any(func(o): return m in o.over or o.owner != m.owner and same_signature(o, m)):
+			out.append(m)
+	if info.base != null:
+		_collect(info.base.info, name, out, seen)
+	for i: Type in info.ifaces:
+		_collect(i.info, name, out, seen)
+
+
+func same_signature(a: Method, b: Method) -> bool:
+	if a.params.size() != b.params.size() or a.is_static != b.is_static:
+		return false
+	for i in a.params.size():
+		if a.params[i].mode != b.params[i].mode or L.erase(a.params[i].type).key != L.erase(b.params[i].type).key:
+			return false
+	return true
+
+
+## Dosazení typových argumentů třídy, na které se metoda volá.
+func _receiver_map(m: Method, from: Type) -> Dictionary:
+	if from == null or m.owner == null or m.owner.tparams.is_empty():
+		return {}
+	if from.kind == ARRAY and not java:
+		return {m.owner.tparams[0].key: from.args[0]} if m.owner.tparams.size() == 1 else {}
+	var sup := L.as_super(from, m.owner)
+	if sup == null:
+		return {}
+	var out := L.mapping(sup)
+	if java and sup.args.is_empty():
+		for v: Type in m.owner.tparams:            # surový typ
+			out[v.key] = L.erase(v)
+	return out
+
+
+func _parameter_type(m: Method, choice: Choice, i: int) -> Type:
+	var at: int = choice.order[i]
+	var t: Type = m.params[at].type
+	if choice.spread and at == m.params.size() - 1:
+		t = t.args[0]
+	return L.subst(t, choice.map)
+
+
+## Zkusí metodu. phase 0 = bez obalů Javy, 1 = s obaly, 2 = s proměnným počtem argumentů.
+func _applicable(m: Method, from: Type, args: Array, targs: Array, want: Type, phase: int, vars: Array, result: Type) -> Choice:
+	var c := Choice.new()
+	c.m = m
+	c.spread = phase == 2
+	var n := args.size()
+	if n < m.least or (n > m.params.size() and not c.spread):
+		return null
+	if c.spread and not m.variadic():
+		return null
+	for i in n:
+		var at := i
+		if args[i].name != "":
+			at = m.params.find_custom(func(p): return p.name == args[i].name)
+			if at < 0:
+				return null
+		at = mini(at, m.params.size() - 1)
+		if at in c.order and not (c.spread and at == m.params.size() - 1):
+			return null
+		c.order.append(at)
+		if m.params[at].mode != args[i].mode and not (m.params[at].mode == "in" and args[i].mode == ""):
+			return null
+	for i in m.params.size():
+		if not i in c.order and not m.params[i].optional and not m.params[i].variadic:
+			return null
+	c.map = _receiver_map(m, from)
+	if not targs.is_empty():
+		if targs.size() != vars.size():
+			return null
+		for i in vars.size():
+			c.map[vars[i].key] = targs[i]
+	elif not vars.is_empty() and not _infer(m, vars, args, c, want, result):
+		return c
+	for i in n:
+		var p := _parameter_type(m, c, i)
+		if java and p.kind == WILD:
+			p = L.lower(p)
+		c.types.append(p)
+		if not _fits(args[i], p, phase):
+			return null
+	for v: Type in vars:
+		var t: Type = c.map[v.key]
+		if not L.allowed(v, t, c.map) and not c.map.has("?" + v.key) or "new" in v.rules and not has_default_constructor(t):
+			c.missing = "!" + v.name
+			return c
+	return c
+
+
+func _fits(x: Arg, p: Type, phase: int) -> bool:
+	if x.mode != "":
+		if x.kind == "declared":
+			return x.e.ty.get("s", "") == "var" or attempt(func(): return type_of(x.e.ty))[0].key == p.key
+		return x.n.t.kind == ERR or x.n.t.key == p.key
+	match x.kind:
+		"lambda", "group":
+			return _function_fits(x, p)
+		"target":
+			if x.e.k == "list":
+				return p.kind == ARRAY or p.kind in [HOLE, ERR] or p.kind == CLASS and p.info.kind != "enum" and p.key not in ["String", "Object"]
+			if x.e.k == "tern" or x.e.k == "switch_e":
+				return not attempt(func(): return coerce(operand(x.e, p), p, x.e))[1]
+			return true
+		"loose":
+			return p.kind in [HOLE, ERR] or L.conversion(x.n.shape, p) != NO or L.conversion(x.n.t, p) != NO
+	if java:
+		var kind := L.conversion(x.n.t, p)
+		return kind != NO and (phase > 0 or kind in [SAME, SUB, NUM])
+	return convertible(x.n, p) != NO
+
+
+## Vybere metodu, nebo nahlásí, proč žádná nesedí. vars a result: u konstruktoru odvození typů třídy.
+func choose(methods: Array, from: Type, args: Array, targs: Array, want: Type, at: Dictionary, vars: Variant = null, result: Type = null) -> Choice:
+	var found := []
+	var failed: Choice = null
+	for phase in ([0, 1, 2] if java else [1, 2]):
+		for m: Method in methods:
+			var c := _applicable(m, from, args, targs, want, phase, vars if vars != null else m.tparams, result if result != null else m.ret)
+			if c != null and c.missing != "":
+				failed = c
+			elif c != null and not found.any(func(o): return o.m == m):
+				found.append(c)
+		if java and not found.is_empty():
+			break
+	if found.is_empty():
+		_no_match(methods, from, args, targs, failed, at, vars)
+		return null
+	if found.size() == 1:
+		return found[0]
+	return _best(found, args, at)
+
+
+func _best(found: Array, args: Array, at: Dictionary) -> Choice:
+	for c: Choice in found:
+		if found.all(func(o): return is_same(o, c) or _better(c, o, args) > 0):
+			return c
+	var best: Choice = found[0]
+	for c: Choice in found:
+		if _better(c, best, args) > 0:
+			best = c
+	var rivals := found.filter(func(o): return not is_same(o, best) and _better(best, o, args) == 0 and o.m.owner == best.m.owner)
+	if not rivals.is_empty() and not best.m.owner.lib and args.all(func(x): return x.kind == ""):
+		err(at, "Není jasné, kterou metodu %s zavolat." % best.m.name, "It is not clear which method %s to call." % best.m.name, "Přetypuj argument na typ, který chceš.", "Cast the argument to the type you want.")
+	return best
+
+
+## 1 = a je lepší, -1 = b je lepší, 0 = nerozhodně.
+func _better(a: Choice, b: Choice, args: Array) -> int:
+	var wins := 0
+	var losses := 0
+	for i in args.size():
+		var c := _better_type(args[i], a.types[i], b.types[i])
+		wins += int(c > 0)
+		losses += int(c < 0)
+	if wins > 0 and losses == 0:
+		return 1
+	if losses > 0 and wins == 0:
+		return -1
+	if wins > 0:
+		return 0
+	for score in [int(b.spread) - int(a.spread), mini(b.m.tparams.size(), 1) - mini(a.m.tparams.size(), 1), b.m.params.size() - a.m.params.size() if a.spread == b.spread and not a.spread else a.m.params.size() - b.m.params.size()]:
+		if score != 0:
+			return signi(score)
+	for i in args.size():                        # obecný parametr T prohraje s konkrétním typem
+		var x: Type = a.m.params[a.order[i]].type
+		var y: Type = b.m.params[b.order[i]].type
+		if x.open != y.open:
+			return 1 if y.open else -1
+	return 1 if a.m.owner != b.m.owner and L.as_super(a.m.owner.self_type, b.m.owner) != null else 0
+
+
+func _better_type(x: Arg, p: Type, q: Type) -> int:
+	if p.key == q.key:
+		return 0
+	if x.kind in ["lambda", "group"]:
+		return _better_function(x, p, q)
+	if x.n != null and x.n.t.key in [p.key, q.key] and not java:
+		return 1 if x.n.t.key == p.key else -1
+	var forward := L.conversion(p, q) != NO
+	var back := L.conversion(q, p) != NO
+	if forward != back:
+		return 1 if forward else -1
+	if not java and p.kind == PRIM and q.kind == PRIM:
+		var signed := ["sbyte", "short", "int", "long"]
+		if p.name in signed and q.name in ["byte", "ushort", "uint", "ulong"]:
+			return 1
+		if q.name in signed and p.name in ["byte", "ushort", "uint", "ulong"]:
+			return -1
+	return 0
+
+
+func _better_function(x: Arg, p: Type, q: Type) -> int:
+	var a := signature(p)
+	var b := signature(q)
+	if a.is_empty() or b.is_empty() or a[0].size() != b[0].size() or a[1].key == b[1].key or a[0].any(has_hole):
+		return 0
+	if a[1].kind == VOID or b[1].kind == VOID:
+		return 1 if b[1].kind == VOID else -1
+	var info := body_info(x, a[0])
+	if info.wrong or info.type == null:
+		return 0
+	if info.type.key in [a[1].key, b[1].key]:
+		return 1 if info.type.key == a[1].key else -1
+	var forward := L.conversion(a[1], b[1]) != NO
+	var back := L.conversion(b[1], a[1]) != NO
+	return int(forward) - int(back)
+
+
+# ---------------------------------------------------------------- hlášky
+
+func _no_match(methods: Array, from: Type, args: Array, targs: Array, failed: Choice, at: Dictionary, vars: Variant) -> void:
+	if args.any(func(x): return x.n != null and x.n.t.kind == ERR):
+		trouble = true
+		return
+	var name: String = methods[0].name
+	var label := name if not methods[0].ctor else "new " + name
+	var n := args.size()
+	var close := methods.filter(func(m): return n >= m.least and (n <= m.params.size() or m.variadic()))
+	if failed != null and close.size() <= 1:
+		if failed.missing.begins_with("!"):
+			var v := failed.missing.substr(1)
+			err(at, "Typ dosazený za %s v metodě %s nesplňuje její omezení." % [v, name], "The type used for %s in %s does not satisfy its constraint." % [v, name], "Podívej se, co po něm hlavička metody chce.", "Look at what the method header requires.")
+		else:
+			err(at, "Typ %s v metodě %s nejde z argumentů poznat." % [failed.missing, name], "The type %s of the method %s cannot be inferred." % [failed.missing, name],
+				"Napiš ho za jméno: %s<int>(…)." % name, "Write it after the name: %s<int>(…)." % name)
+		return
+	if not targs.is_empty() and close.all(func(m): return m.tparams.size() != targs.size()):
+		err(at, "Metoda %s má jiný počet typů v <>." % name, "The method %s takes a different number of type arguments." % name, "Smaž <…>, typ se pozná sám.", "Remove <…>, the type is inferred.")
+		return
+	for x: Arg in args:
+		if x.name != "" and not methods.any(func(m): return m.params.any(func(p): return p.name == x.name)):
+			err(x.a, "Metoda %s nemá parametr %s." % [name, x.name], "The method %s has no parameter %s." % [name, x.name], "Zkontroluj jméno před dvojtečkou.", "Check the name before the colon.")
+			return
+	if close.is_empty():
+		_wrong_count(methods, args, label, at)
+		return
+	if close.size() == 1 and n <= close[0].params.size():
+		var m: Method = close[0]
+		for i in n:
+			if m.params[i].mode != args[i].mode and args[i].name == "":
+				var mode: String = m.params[i].mode
+				if mode == "":
+					err(args[i].a, "Tenhle argument se předává bez %s." % args[i].mode, "This argument is passed without %s." % args[i].mode, "Smaž %s." % args[i].mode, "Remove %s." % args[i].mode)
+				else:
+					err(args[i].a, "Před argument patří %s." % mode, "This argument must be passed with %s." % mode, "Napiš %s před proměnnou." % mode, "Write %s before the variable." % mode)
+				return
+		var c := Choice.new()
+		c.m = m
+		c.map = _receiver_map(m, from)
+		for i in n:
+			c.order.append(i)
+		if (m.tparams if vars == null else vars).is_empty():
+			for i in n:
+				_report_argument(args[i], _parameter_type(m, c, i))
+			if _statement_failed or silent > 0:
+				trouble = true
+				return
+	var shown := ", ".join(args.map(func(x): return show(x.n.t) if x.n != null and x.n.t != null else ("lambda" if x.kind == "lambda" else "…")))
+	var offer := ", ".join(close.slice(0, 3).map(_header))
+	err(at, "Metoda %s neumí vzít hodnoty (%s)." % [label, shown], "The method %s cannot take the values (%s)." % [label, shown], "Umí: %s." % offer, "It can take: %s." % offer)
+
+
+func _header(m: Method) -> String:
+	return "%s(%s)" % [m.name, ", ".join(m.params.map(func(p): return (p.mode + " " if p.mode != "" else "") + show(p.type)))]
+
+
+func _report_argument(x: Arg, p: Type) -> void:
+	if x.kind == "lambda":
+		if signature(p).is_empty():
+			err(x.a, "Sem patří %s, ne lambda." % show(p), "%s belongs here, not a lambda." % show(p))
+		elif signature(p)[0].size() != x.e.params.size():
+			err(x.a, "Lambda tu má mít %d parametrů." % signature(p)[0].size(), "The lambda needs %d parameter(s) here." % signature(p)[0].size(), "Uprav závorku před šipkou.", "Change the brackets before the arrow.")
+		else:
+			closure(x, signature(p)[0], signature(p)[1], p, signature(p)[2])
+	elif x.n != null and x.kind == "" and x.mode == "":
+		coerce(x.n, p, x.a, not java)
+	elif x.mode != "" and x.n != null and x.n.t.key != p.key:
+		err(x.a, "Proměnná musí mít přesně typ %s." % show(p), "The variable must have exactly the type %s." % show(p))
+
+
+func _wrong_count(methods: Array, args: Array, label: String, at: Dictionary) -> void:
+	var counts := {}
+	for m: Method in methods:
+		counts[m.params.size()] = true
+	var shown := counts.keys()
+	shown.sort()
+	var n := args.size()
+	var cs := "%s dostalo %s, ale chce %s." % [label, _values(n), " nebo ".join(shown.map(str))]
+	var en := "%s got %d value(s) but needs %s." % [label, n, " or ".join(shown.map(str))]
+	var offer := ", ".join(methods.slice(0, 3).map(_header))
+	err(at, cs, en, "Zavolej %s." % offer, "Call %s." % offer)
+
+
+func _values(n: int) -> String:
+	return "%d %s" % [n, "hodnotu" if n == 1 else ("hodnoty" if n > 1 and n < 5 else "hodnot")]

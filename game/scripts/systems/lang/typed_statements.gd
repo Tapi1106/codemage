@@ -29,7 +29,7 @@ class Block extends Stmt:
 
 
 class Run extends Stmt:                 ## výraz jako příkaz
-	var a: Node
+	var a: Expr
 
 	func exec(rt, f: Array) -> int:
 		a.eval(rt, f)
@@ -37,7 +37,7 @@ class Run extends Stmt:                 ## výraz jako příkaz
 
 
 class Declare extends Stmt:
-	var a: Node = null
+	var a: Expr = null
 	var slot := 0
 	var cell := false
 	var name := ""
@@ -81,7 +81,7 @@ class If extends Stmt:
 
 ## Cyklus. label je návěstí, na které smí mířit break a continue v Javě.
 class Loop extends Stmt:
-	var a: Node = null
+	var a: Expr = null
 	var body: Block
 	var steps: Array = []
 	var label := ""
@@ -110,7 +110,7 @@ class Loop extends Stmt:
 					break
 				else:
 					break
-			for s: Node in steps:
+			for s: Expr in steps:
 				s.eval(rt, f)
 			if rt._failed:
 				break
@@ -119,9 +119,9 @@ class Loop extends Stmt:
 
 
 class Each extends Stmt:
-	var a: Node
-	var to: Node                    ## Fresh nebo Unpack
-	var convert: Node               ## převod prvku, čte slot temp
+	var a: Expr
+	var to: Expr                    ## Fresh nebo Unpack
+	var convert: Expr               ## převod prvku, čte slot temp
 	var temp := 0
 	var body: Block
 	var label := ""
@@ -196,7 +196,7 @@ class Jump extends Stmt:
 
 
 class Return extends Stmt:
-	var a: Node = null
+	var a: Expr = null
 
 	func exec(rt, f: Array) -> int:
 		rt._value = a.eval(rt, f) if a != null else null
@@ -204,7 +204,7 @@ class Return extends Stmt:
 
 
 class Give extends Stmt:                ## yield hodnota ve switch Javy
-	var a: Node
+	var a: Expr
 
 	func exec(rt, f: Array) -> int:
 		rt._value = a.eval(rt, f)
@@ -212,7 +212,7 @@ class Give extends Stmt:                ## yield hodnota ve switch Javy
 
 
 class Throw extends Stmt:
-	var a: Node = null
+	var a: Expr = null
 	var slot := -1                  ## samotné throw; hodí znovu zachycenou výjimku
 
 	func exec(rt, f: Array) -> int:
@@ -224,8 +224,8 @@ class Throw extends Stmt:
 
 
 class Assert extends Stmt:
-	var a: Node
-	var b: Node = null
+	var a: Expr
+	var b: Expr = null
 
 	func exec(_rt, _f: Array) -> int:
 		return NORMAL                  # Java bez přepínače -ea kontroly přeskakuje
@@ -244,7 +244,7 @@ class Labeled extends Stmt:
 
 
 class Switch extends Stmt:
-	var a: Node
+	var a: Expr
 	var slot := 0
 	var arms: Array = []            ## [vzory, podmínka, Block, výchozí]
 	var arrows := false
@@ -289,7 +289,7 @@ class Switch extends Stmt:
 
 
 class Goto extends Stmt:                ## goto case x; goto default;
-	var a: Node = null
+	var a: Expr = null
 
 	func exec(rt, f: Array) -> int:
 		rt._value = a.eval(rt, f) if a != null else []
@@ -298,7 +298,7 @@ class Goto extends Stmt:                ## goto case x; goto default;
 
 class Try extends Stmt:
 	var body: Block
-	var catches: Array = []         ## [typy, Declare slot nebo -1, buňka, podmínka, Block, jméno]
+	var catches: Array = []         ## [typy, Fresh nebo null, slot pro samotné throw, podmínka, Block]
 	var cleanup: Block = null
 
 	func exec(rt, f: Array) -> int:
@@ -314,8 +314,9 @@ class Try extends Stmt:
 			if not c[0].is_empty() and not c[0].any(func(t): return rt.is_type(rt._thrown, t)):
 				continue
 			var saved: Array = rt.take_error()
-			if c[1] >= 0:
-				f[c[1]] = [saved[0]] if c[2] else saved[0]
+			f[c[2]] = saved[0]
+			if c[1] != null:
+				c[1].store(rt, f, null, saved[0])
 			if c[3] != null:
 				var fits: Variant = c[3].eval(rt, f)
 				if rt._failed or not fits:
@@ -383,7 +384,7 @@ class Using extends Stmt:
 ## Metoda s yield return se vrací s PAUSE a po dalším zavolání exec pokračuje tam, kde skončila. Kde to je, drží slot.
 
 class YieldReturn extends Stmt:
-	var a: Node
+	var a: Expr
 	var slot := 0
 
 	func exec(rt, f: Array) -> int:
@@ -444,7 +445,7 @@ class YieldIf extends Stmt:
 
 
 class YieldLoop extends Stmt:
-	var a: Node = null
+	var a: Expr = null
 	var start: Array = []           ## počáteční příkazy for
 	var body: Stmt
 	var steps: Array = []
@@ -480,7 +481,7 @@ class YieldLoop extends Stmt:
 			if end != NORMAL and end != CONTINUE:
 				f[slot] = null
 				return end
-			for s: Node in steps:
+			for s: Expr in steps:
 				s.eval(rt, f)
 			if rt._failed:
 				return FAIL
@@ -589,7 +590,7 @@ class IsNull extends Pattern:
 
 
 class IsConst extends Pattern:
-	var a: Node
+	var a: Expr
 
 	func test(rt, f: Array, v: Variant) -> bool:
 		if v == null:
@@ -605,7 +606,7 @@ class IsConst extends Pattern:
 
 
 class Relation extends Pattern:
-	var a: Node
+	var a: Expr
 	var op := 0
 
 	func test(rt, f: Array, v: Variant) -> bool:
@@ -640,11 +641,11 @@ class IsNot extends Pattern:
 
 ## Typ, proměnná, rozklad a vlastnosti dohromady.
 class Matches extends Pattern:
-	var kind: Node = null           ## Actual, null = jen se hodnota nesmí rovnat null
-	var convert: Node = null        ## rozbalení hodnoty, čte slot temp
+	var kind: Expr = null           ## Actual, null = jen se hodnota nesmí rovnat null
+	var convert: Expr = null        ## rozbalení hodnoty, čte slot temp
 	var temp := 0
 	var to: Fresh = null
-	var parts: Array = []           ## [Node čtoucí slot temp, Pattern]
+	var parts: Array = []           ## [Expr čtoucí slot temp, Pattern]
 	var positions: Array = []       ## Pattern pro prvky n-tice nebo Deconstruct
 	var method: Method = null
 	var nulls := false              ## var x bere i null
@@ -718,8 +719,8 @@ class IsList extends Pattern:
 		return true
 
 
-class IsExpression extends Node:
-	var a: Node
+class IsExpression extends Expr:
+	var a: Expr
 	var p: Pattern
 
 	func eval(rt, f: Array) -> Variant:

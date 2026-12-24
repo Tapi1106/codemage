@@ -2,6 +2,8 @@ extends RefCounted
 ## Popis typů, tříd a proměnných, se kterým pracuje překlad C# a Javy. Vztahy mezi typy řeší typed_types.gd.
 
 enum {PRIM, CLASS, ARRAY, VAR, NULL, VOID, NULLABLE, WILD, HOLE, ERR, TUPLE}
+## Druhy implicitního převodu. NO = nejde to.
+enum {NO = -1, SAME, SUB, NUM, BOX, UNBOX, WRAP, LIFT, PAIRS, USER, LITERAL}
 
 
 class Type extends RefCounted:
@@ -177,6 +179,7 @@ class Code extends RefCounted:
 	var cells: Array = []           ## sloty parametrů, které sdílí lambda
 	var pinned: Array = []          ## sloty proměnných sdílených s místní funkcí
 	var body: RefCounted = null
+	var value: RefCounted = null    ## výraz místo těla (lambda a metoda se šipkou)
 	var height := 1
 	var iterator := false
 	var result: Type = null
@@ -189,6 +192,7 @@ class Code extends RefCounted:
 
 	func wipe() -> void:
 		body = null
+		value = null
 		before = []
 		result = null
 		tparams = []

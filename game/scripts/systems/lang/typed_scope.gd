@@ -58,12 +58,45 @@ var infos: Array = []           ## všechny třídy hráče
 var spaces := {}                ## načtené jmenné prostory C#
 var imported: Array = []        ## třídy z using static
 var trash: Array = []           ## objekty s kruhovými odkazy, které se po použití programu rozpojí
-var u: Variant = {}             ## nepřiřazené proměnné; null = sem se program nedostane
-var split: Variant = null       ## [stav, když výraz platí, stav, když neplatí]
+var u: Variant = {}             ## nepřiřazené proměnné; false = možná přiřazená, null = sem se program nedostane
+var split: Variant = null       ## [stav, když poslední výraz platí, stav, když neplatí]
+var yes: Variant = null         ## totéž po test()
+var no: Variant = null
 var silent := 0                 ## zkouška: chyby se jen počítají
 var trouble := false            ## ve zkoušce nastala chyba
 var errors: Array = []
 var _statement_failed := false
+
+
+## Jméno typu ve výrazu, před tečkou.
+class TypeName extends Expr:
+	var of: Type
+
+
+## Jméno metody bez závorek nebo to, co se právě volá.
+class Group extends Expr:
+	var methods: Array = []
+	var target: Expr = null         ## objekt před tečkou
+	var from: Type = null           ## typ, na kterém se metoda hledala
+	var direct := false             ## base.X
+	var static_only := false
+	var instance := true            ## je k dispozici this
+	var hops := 0
+
+
+# ---------------------------------------------------------------- co doplní potomci
+
+func expr(_a: Dictionary, _want: Type = null) -> Expr:
+	return null
+
+
+## Jako expr, ale vrátí i jméno typu nebo metody.
+func operand(_a: Dictionary, _want: Type = null) -> Expr:
+	return null
+
+
+func block(_list: Array, _own := true) -> Block:
+	return null
 
 
 # ---------------------------------------------------------------- hlášky
@@ -87,8 +120,8 @@ func warn(at: Dictionary, cs: String, en: String, hint_cs: String, hint_en: Stri
 	err(at, cs, en, hint_cs, hint_en, "warning", "warning")
 
 
-func bad() -> Node:
-	var n := Node.new()
+func bad() -> Expr:
+	var n := Expr.new()
 	n.t = L.err_t
 	return n
 
@@ -126,7 +159,7 @@ func _is_swap(a: String, b: String) -> bool:
 # ---------------------------------------------------------------- uzly
 
 ## Doplní uzlu typ, řádek a výšku podle dětí.
-func made(n: Node, a: Dictionary, t: Type, kids: Array = []) -> Node:
+func made(n: Expr, a: Dictionary, t: Type, kids: Array = []) -> Expr:
 	n.t = t
 	n.l = a.get("l", 1)
 	for k in kids:
@@ -135,19 +168,19 @@ func made(n: Node, a: Dictionary, t: Type, kids: Array = []) -> Node:
 	return n
 
 
-func const_node(v: Variant, t: Type, a: Dictionary) -> Node:
+func const_node(v: Variant, t: Type, a: Dictionary) -> Expr:
 	var n := Const.new()
 	n.cv = v
 	return made(n, a, t)
 
 
-func pair(n: Pair, a: Node, b: Node, at: Dictionary, t: Type) -> Node:
+func pair(n: Pair, a: Expr, b: Expr, at: Dictionary, t: Type) -> Expr:
 	n.a = a
 	n.b = b
 	return made(n, at, t, [a, b])
 
 
-func get_slot(slot: int, t: Type) -> Node:
+func get_slot(slot: int, t: Type) -> Expr:
 	var n := Get.new()
 	n.slot = slot
 	n.t = t
@@ -161,6 +194,7 @@ func new_slot() -> int:
 
 func fresh_place(v: Local) -> Fresh:
 	var n := Fresh.new()
+	n.local = v
 	n.slot = v.slot
 	n.cell = v.cell
 	n.t = v.type
@@ -174,9 +208,15 @@ func fresh_place(v: Local) -> Fresh:
 func join(a: Variant, b: Variant) -> Variant:
 	if a == null:
 		return b
-	if b == null or b.is_empty() or is_same(a, b):
+	if b == null or is_same(a, b) or a.is_empty() and b.is_empty():
 		return a
-	return b if a.is_empty() else a.merged(b)
+	var out := {}
+	for v in a:
+		out[v] = a[v] and b.get(v, false)
+	for v in b:
+		if not a.has(v):
+			out[v] = false
+	return out
 
 
 func is_set(v: RefCounted) -> bool:
@@ -224,7 +264,15 @@ func push() -> void:
 
 
 func pop() -> void:
-	ctx.scopes.pop_back()
+	var gone: Dictionary = ctx.scopes.pop_back()
+	if java or ctx.scopes.is_empty():
+		return
+	# C# nedovolí založit proměnnou se jménem, které už použil vnitřní blok.
+	var inner: Dictionary = ctx.scopes[-1].get_or_add("$inner", {})
+	for name in gone:
+		if gone[name] is Local:
+			inner[name] = true
+	inner.merge(gone.get("$inner", {}))
 
 
 ## Založí místní proměnnou. at = místo jména.
@@ -247,12 +295,15 @@ func declare(name: String, t: Type, at: Dictionary, fixed := "") -> Local:
 
 func _check_shadow(name: String, at: Dictionary) -> void:
 	var c := ctx
+	if c.scopes[-1].has("$inner") and c.scopes[-1]["$inner"].has(name):
+		err(at, "Jméno %s už používá blok nad tímto řádkem." % name, "A block above already uses the name %s." % name,
+			"Zvol jiné jméno, nebo proměnnou založ před blokem.", "Choose another name or declare the variable before the block.", "name")
+		return
 	while c != null:
 		for scope: Dictionary in c.scopes:
 			var other: Variant = scope.get(name)
 			if other is Local and not (java and other.pattern and u != null and u.has(other)):
-				if c != ctx and not java and ("static" in c.code.name or true):
-					# C# od verze 8 dovolí lambdě a místní funkci překrýt vnější jméno.
+				if c != ctx and not java:           # lambda a místní funkce C# smí vnější jméno překrýt
 					return
 				err(at, "Jméno %s už v této metodě je." % name, "The name %s is already used in this method." % name,
 					"Zvol jiné jméno, nebo smaž typ a proměnnou jen přiřaď.", "Choose another name, or remove the type to assign the existing variable.", "name")
@@ -280,6 +331,12 @@ func find_local(name: String, from: Context) -> Array:
 
 ## Uzel, který čte a zapisuje proměnnou, ať je v kterékoli okolní metodě.
 func reach(v: Local, from: Context) -> Place:
+	var out := _reach(v, from)
+	out.local = v
+	return out
+
+
+func _reach(v: Local, from: Context) -> Place:
 	if v.home == from:
 		var n := Get.new()
 		n.slot = v.slot
@@ -332,7 +389,7 @@ func _make_cell(v: Local) -> void:
 
 
 ## Metoda místní třídy najde proměnnou v objektu, který si ji při vzniku uložil.
-func _captured_owner(v: Local, from: Context) -> Node:
+func _captured_owner(v: Local, from: Context) -> Expr:
 	var hops := 0
 	var info := from.info
 	while info != null:
@@ -370,7 +427,7 @@ func capture_nodes(c: Context, into: Context) -> Array:
 	return out
 
 
-func _cell_of(v: Local, from: Context) -> Node:
+func _cell_of(v: Local, from: Context) -> Expr:
 	if v.home == from:
 		var n := Cell.new()
 		n.slot = v.slot
@@ -388,7 +445,7 @@ func _cell_of(v: Local, from: Context) -> Node:
 
 
 ## Rámec metody home z metody from.
-func frame_of(home: Context, from: Context) -> Node:
+func frame_of(home: Context, from: Context) -> Expr:
 	if home == from:
 		return Frame.new()
 	if from.kind == "local":
@@ -530,11 +587,11 @@ func find_type(name: String, count := 0) -> Info:
 				rest = rest.substr(part.length() + 1) if "." in rest else ""
 				outer = _nested(outer, part)
 			return outer
-		var whole := L.generic(name, count) if L.known(name) else null
+		var whole: Info = L.generic(name, count) if L.known(name) else null
 		if whole != null:
 			return whole
 		var last := name.get_slice(".", name.get_slice_count(".") - 1)     # System.Text.StringBuilder
-		var full := L.generic(last, count)
+		var full: Info = L.generic(last, count)
 		return full if full != null and full.full.get_slice("`", 0) == name else null
 	var c := ctx
 	while c != null:
@@ -554,7 +611,7 @@ func find_type(name: String, count := 0) -> Info:
 		c = info.home if info != null else null
 	if globals.has(name):
 		return globals[name]
-	var lib := L.generic(name, count)
+	var lib: Info = L.generic(name, count)
 	if lib != null and (lib.name != name or name == "Functions" or name in ["Enumerable", "KeyCollection", "ValueCollection", "CollectionExtensions"] and name != "Enumerable" or "." in lib.key and java):
 		if not L.aliases.has(name):
 			return null

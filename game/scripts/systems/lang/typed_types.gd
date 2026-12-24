@@ -1,9 +1,6 @@
 extends "res://scripts/systems/lang/typed_model.gd"
 ## Vztahy mezi typy C# a Javy: dědičnost, implicitní převody, dosazení a odvození typových argumentů.
 
-## Druhy implicitního převodu. NO = nejde to.
-enum {NO = -1, SAME, SUB, NUM, BOX, UNBOX, WRAP, LIFT, PAIRS, USER, LITERAL}
-
 const JAVA_BOXES := {"int": "Integer", "long": "Long", "double": "Double", "float": "Float", "short": "Short", "byte": "Byte",
 	"char": "Character", "bool": "Boolean"}
 const JAVA_WIDER := {"byte": ["short", "int", "long", "float", "double"], "short": ["int", "long", "float", "double"],
@@ -439,8 +436,8 @@ func same_args(s: Type, b: Type) -> bool:
 
 # ---------------------------------------------------------------- implicitní převody
 
-func convert(a: Type, b: Type) -> int:
-	if a == b or a.key == b.key or a.kind == ERR or b.kind == ERR or b.kind == HOLE:
+func conversion(a: Type, b: Type) -> int:
+	if a == b or a.key == b.key or a.kind in [ERR, HOLE] or b.kind in [ERR, HOLE]:
 		return SAME
 	if a.kind == VOID or b.kind == VOID:
 		return NO
@@ -451,20 +448,20 @@ func convert(a: Type, b: Type) -> int:
 			return BOX if sub(boxed(a), b) else NO
 		if b.kind == PRIM:
 			var inner := unboxed(a)
-			return UNBOX if inner != null and convert(inner, b) != NO else NO
+			return UNBOX if inner != null and conversion(inner, b) != NO else NO
 		return SUB if sub(a, b) else NO
 	if a.kind == NULL:
 		return SUB if is_ref(b) or b.kind == NULLABLE else NO
 	if b.kind == NULLABLE:
 		var inner: Type = b.args[0]
 		if a.kind == NULLABLE:
-			return LIFT if convert(a.args[0], inner) in [SAME, NUM] else NO
-		return WRAP if convert(a, inner) in [SAME, NUM, PAIRS] else NO
+			return LIFT if conversion(a.args[0], inner) in [SAME, NUM] else NO
+		return WRAP if conversion(a, inner) in [SAME, NUM, PAIRS] else NO
 	if a.kind == TUPLE and b.kind == TUPLE:
 		if a.args.size() != b.args.size():
 			return NO
 		for i in a.args.size():
-			if convert(a.args[i], b.args[i]) == NO:
+			if conversion(a.args[i], b.args[i]) == NO:
 				return NO
 		return PAIRS
 	if is_ref(a) or a.kind == VAR:
@@ -495,7 +492,7 @@ func castable(a: Type, b: Type) -> bool:
 		if a.kind == NULLABLE or b.kind == NULLABLE:
 			var x: Type = a.args[0] if a.kind == NULLABLE else a
 			var y: Type = b.args[0] if b.kind == NULLABLE else b
-			return convert(x, y) != NO or castable(x, y)
+			return conversion(x, y) != NO or castable(x, y)
 		var from_enum: bool = a.kind == CLASS and a.info.kind == "enum"
 		var to_enum: bool = b.kind == CLASS and b.info.kind == "enum"
 		if from_enum or to_enum:
@@ -505,12 +502,12 @@ func castable(a: Type, b: Type) -> bool:
 		return true
 	if java:
 		if a.kind == PRIM:
-			return convert(a, b) != NO
+			return conversion(a, b) != NO
 		if b.kind == PRIM:
 			var inner := unboxed(a)
 			return inner.key == b.key if inner != null else sub(boxed(b), a)
 	elif not is_ref(b) and b.kind != VAR:
-		return sub(b, a) or convert(b, a) != NO
+		return sub(b, a) or conversion(b, a) != NO
 	if a.kind == PRIM or b.kind == PRIM or a.kind == TUPLE or b.kind == TUPLE:
 		return false
 	if a.kind == VAR or b.kind == VAR or sub(b, a) or sub(a, b):
@@ -559,9 +556,9 @@ func common(types: Array) -> Type:
 			continue
 		if t.kind == NULL or out.key == t.key:
 			continue
-		if convert(t, out) != NO:
+		if conversion(t, out) != NO:
 			continue
-		if convert(out, t) != NO:
+		if conversion(out, t) != NO:
 			out = t
 		elif java:
 			out = lub(boxed(out), boxed(t))
@@ -694,7 +691,7 @@ func allowed(v: Type, t: Type, map: Dictionary) -> bool:
 		if java:
 			if not sub(upper(t), bound):
 				return false
-		elif convert(t, bound) in [NO, NUM, WRAP, LIFT]:
+		elif conversion(t, bound) in [NO, NUM, WRAP, LIFT]:
 			return false
 	if "struct" in v.rules and (is_ref(t) or t.kind == NULLABLE):
 		return false

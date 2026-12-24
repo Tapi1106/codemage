@@ -596,7 +596,7 @@ func _keyword(t: Token) -> Dictionary:
 			return node("this", take())
 		"base", "super":
 			var n := node("base", take())
-			if peek() not in [".", "[", "::"] or t.s != ("super" if java else "base"):
+			if peek() not in ([".", "::", "("] if java else [".", "["]) or t.s != ("super" if java else "base"):
 				fail(t, "Za %s patří tečka a jméno." % t.s, "%s must be followed by a dot and a name." % t.s)
 			return n
 		"new":
