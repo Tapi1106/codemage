@@ -34,7 +34,7 @@ def main():
         language = build(language_id)
         errors = language.check()
         failed = failed or bool(errors)
-        print("%s: %d úkolů, %d polních úloh, %d témat, %d chyb" % (language_id, len(language.quests), len(language.field), len(language.topics), len(errors)))
+        print("%s: %d úkolů, %d polních úloh, %d témat, %d chyb" % (language_id, len(language.quests), sum(len(p) for p in language.pools.values()), len(language.topics), len(errors)))
         for error in errors:
             print("  " + error)
     sys.exit(1 if failed else 0)

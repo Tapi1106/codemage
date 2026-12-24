@@ -119,14 +119,14 @@ py -3.12 tools/data/languages/build.py javascript    # sestaví JSON a vypíše,
 py -3.12 tools/data/languages/verify.py javascript   # řešení i šablony spustí ve skutečném překladači
 ```
 
-Ve hře totéž zkouší `game/tests/test_languages.gd` pro všechny jazyky s hotovým obsahem.
+Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 repair topics]`, hotové jazyky celé `game/tests/test_languages.gd`. Vzor úkolů je `tools/data/languages/c/r01_vesnice.py`.
 
 Jazyk má:
 
 | Část | Volání | Počet |
 |---|---|---|
-| úkoly oblastí | `write`, `fix`, `modify`, `blanks`, `parsons`, `predict`, `demo`, `program`, `hack` | 181, každý kódový úkol z `game/data/quests` |
-| polní úlohy | `lesson` | 155 |
+| úkoly oblastí | `write`, `fix`, `modify`, `blanks`, `parsons`, `predict`, `demo`, `program`, `hack`, `puzzle` | 181, každý kódový úkol z `game/data/quests` |
+| malé úlohy polních úkolů | `field` | aspoň 5 na oblast, rozdělí se jejím polním úkolům |
 | témata (Kodex, minilekce, Strom Znalostí, nástěnka) | `topic` | aspoň 23, každá oblast aspoň jedno |
 | oblasti ve Stromu Znalostí | `region` | 17, kde se jméno liší |
 | repliky | `say` | všude, kde původní replika mluví o C++ nebo o jiném tématu |

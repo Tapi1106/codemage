@@ -33,6 +33,8 @@ def load(path):
 BASE = {q["id"]: q for q in (load("quests/" + f.name) for f in sorted((DATA / "quests").glob("*.json")))}
 FIELD = {q["id"]: q for q in load("field_quests.json") if "lesson" in q}
 SLOTS = [i for i, q in BASE.items() if q["type"] in CODE_TYPES]
+# Zadavatel, kterého drží dialog, zámek studny nebo zkouška oblasti.
+FIXED_GIVER = {"r1_q01", "r1_q06", "r4_program", *("r%d_d1" % r for r in range(2, 10)), *("r%d_boss" % r for r in range(10, 18))}
 
 
 def region_of(quest_id):
@@ -113,7 +115,7 @@ class Language:
 
     def __init__(self, language_id):
         self.id = language_id
-        self.quests, self.field, self.topics = {}, {}, []
+        self.quests, self.pools, self.topics = {}, {}, []
         self.regions, self.dialogue, self.repairs, self.boss_spells = {}, {}, {}, {}
         self.challenges, self.guide, self.prologue_edit = {}, {}, None
         self.errors = []
@@ -125,7 +127,9 @@ class Language:
             self.errors.append("%s: dvakrát" % quest_id)
         base = BASE[quest_id]
         region = region_of(quest_id)
-        if giver not in givers(region) and not (giver is None and not base.get("giver")):
+        if quest_id in FIXED_GIVER and giver != base.get("giver"):
+            self.errors.append("%s: zadavatel musí zůstat %s" % (quest_id, base.get("giver")))
+        elif giver not in givers(region) and not (giver is None and not base.get("giver")):
             self.errors.append("%s: %s v oblasti %d úkoly nezadává (%s)" % (quest_id, giver, region, ", ".join(sorted(givers(region)))))
         hints = [pair(h) for h in fields.pop("hints", [])]
         rules = {key: fields.pop(key) for key in ("uses", "avoid", "max_steps") if key in fields}
@@ -170,6 +174,10 @@ class Language:
         """Uprav hotový fungující kód podle nového zadání."""
         self._function("modify", quest_id, giver, title, story, entry, starter, solution, list(tests), more)
 
+    def puzzle(self, quest_id, giver, title, story, entry="main", starter="", solution="", tests=(), **more):
+        """Zámek studny (r1_q06): jako write, po vyřešení se studna otevře."""
+        self._function("puzzle", quest_id, giver, title, story, entry, starter, solution, list(tests), more)
+
     def blanks(self, quest_id, giver, title, story, entry="main", starter="", solution="", tests=(), **more):
         """Doplň místa označená ____ (čtyři podtržítka)."""
         if "____" not in starter:
@@ -205,18 +213,24 @@ class Language:
 
     # ------------------------------------------------------------ ostatní části
 
-    def lesson(self, quest_id, template, solution, desc=None, tests=None, entry=None, story=None):
-        """Malá úloha u polního úkolu. Bez desc, tests a entry platí původní zadání z field_quests.json."""
-        q = {"template": template, "solution": solution}
-        if desc:
-            q["desc_cs"], q["desc_en"] = desc
-        if tests is not None:
-            q["tests"] = list(tests)
-        if entry:
-            q["entry"] = entry
-        if quest_id in self.field or quest_id not in FIELD:
-            self.errors.append("%s: polní úkol je dvakrát nebo neexistuje" % quest_id)
-        self.field[quest_id] = q
+    def field(self, region, desc, entry="main", starter="", solution="", tests=()):
+        """Malá úloha pro polní úkoly oblasti (zámek bedny, oprava kouzla u překážky): krátká chyba nebo doplnění.
+
+        Úlohy oblasti se rozdělí jejím polním úkolům po řadě dokola, proto jich má být v oblasti aspoň pět
+        a nesmějí mluvit o konkrétním místě ani postavě.
+        """
+        self.pools.setdefault(region, []).append({"template": starter, "solution": solution, "entry": entry,
+            "desc_cs": desc[0], "desc_en": desc[1], "tests": list(tests)})
+
+    def _field_lessons(self):
+        out, used = {}, {}
+        for quest_id, q in FIELD.items():
+            pool = self.pools.get(q["region"], [])
+            if pool:
+                at = used.get(q["region"], 0)
+                out[quest_id] = pool[at % len(pool)]
+                used[q["region"]] = at + 1
+        return out
 
     def topic(self, topic_id, region, name, text, mistake, example, start, options, why, task, starter, solution,
               entry="cviceni", tests=None, params=None, correct=0, note=None, main=True, columns="n"):
@@ -320,7 +334,13 @@ class Language:
         """Kontroly, které nepotřebují spustit kód. Vrací seznam chyb."""
         errors = list(self.errors)
         errors += ["chybí úkol %s" % i for i in SLOTS if i not in self.quests]
-        errors += ["chybí polní úloha %s" % i for i in FIELD if i not in self.field]
+        for region in range(1, 18):
+            pool = self.pools.get(region, [])
+            if len(pool) < 5:
+                errors.append("oblast %d má %d polních úloh, má jich být aspoň 5" % (region, len(pool)))
+            for lesson in pool:
+                if sum(t["visible"] for t in lesson["tests"]) < 2 or lesson["template"] == lesson["solution"]:
+                    errors.append("polní úloha %s v oblasti %d: chce 2 viditelné testy a šablonu jinou než řešení" % (lesson["entry"], region))
         for quest_id, q in self.quests.items():
             region = region_of(quest_id)
             for other in q.get("prerequisites", []):
@@ -353,7 +373,7 @@ class Language:
     def save(self):
         out = DATA / "languages" / self.id
         out.mkdir(parents=True, exist_ok=True)
-        files = {"quests": self.quests, "field_lessons": self.field, "curriculum": self._curriculum(), "dialogue": self.dialogue,
+        files = {"quests": self.quests, "field_lessons": self._field_lessons(), "curriculum": self._curriculum(), "dialogue": self.dialogue,
                  "repairs": self.repairs, "boss_spells": self.boss_spells, "master": self._master(), "guidebook": self._guidebook()}
         if self.prologue_edit:
             files["prologue"] = self.prologue_edit(load("tutorial/prologue.json"))

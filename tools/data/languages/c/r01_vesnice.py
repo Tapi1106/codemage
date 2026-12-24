@@ -204,27 +204,27 @@ def fill(c):
         hints=[("Druhý řádek změní, kolik hus v proměnné je.", "The second line changes how many geese the variable holds."),
                ("Text ve formátu se opíše, jen místo %d přijde číslo.", "The text in the format is copied, only %d is replaced by a number.")])
 
-    c._function("puzzle", "r1_q06", "well", ("Zámek studny: prasklé vědro", "The well lock: a cracked bucket"),
+    c.puzzle("r1_q06", "well", ("Zámek studny: prasklé vědro", "The well lock: a cracked bucket"),
         ("Studna pustí rumpál, jen když vědro po cestě nahoru nevyteče. Vědro nabere daný počet litrů a každý sáh hloubky ztratí jeden. Vrať, zda nahoře zbude aspoň litr.",
          "The well only lets the winch turn if the bucket does not run dry on the way up. It draws the given number of litres and loses one per fathom. Return whether at least one litre is left at the top."),
-        "nezbude_prazdne",
-        code("""
+        entry="zbude",
+        starter=code("""
             #include <stdbool.h>
 
-            bool nezbude_prazdne(int litry, int sahy) {
+            bool zbude(int litry, int sahy) {
                 return false;
             }
         """),
-        code("""
+        solution=code("""
             #include <stdbool.h>
 
-            bool nezbude_prazdne(int litry, int sahy) {
+            bool zbude(int litry, int sahy) {
                 return litry - sahy >= 1;
             }
         """),
-        [show([12, 5], True), show([5, 5], False), hide([6, 5], True, "přesně litr"), hide([3, 9], False, "vyteče dřív"), hide([1, 0], True, "voda až po okraj")],
-        {"hints": [("Spočítej, kolik litrů zbude, a porovnej to s jedničkou.", "Work out how many litres remain and compare that with one."),
-                   ("Porovnání jako a >= b je samo hodnota pravda, nebo nepravda. Jde rovnou vrátit.", "A comparison such as a >= b is itself true or false. You can return it directly.")]})
+        tests=[show([12, 5], True), show([5, 5], False), hide([6, 5], True, "přesně litr"), hide([3, 9], False, "vyteče dřív"), hide([1, 0], True, "voda až po okraj")],
+        hints=[("Spočítej, kolik litrů zbude, a porovnej to s jedničkou.", "Work out how many litres remain and compare that with one."),
+                   ("Porovnání jako a >= b je samo hodnota pravda, nebo nepravda. Jde rovnou vrátit.", "A comparison such as a >= b is itself true or false. You can return it directly.")])
 
     c.hack("r1_q08", "teacher", ("Cvičný hack: učitelova střela", "Practice hack: the teacher's bolt"),
         ("Učitel na tebe sesílá cvičnou střelu. Měnit smíš jen řádky s [EDIT]. Uprav je, aby ti střela neublížila, nebo ji pošli zpátky.",
@@ -346,3 +346,31 @@ def fill(c):
         tests=[show([20, 2], True), show([12, 5], False), hide([13, 1], True, "těsně nad hranicí"), hide([30, 0], False, "bez krystalů")],
         hints=[("Teplejší než 12 znamená, že 12 už nestačí.", "Warmer than 12 means that 12 is not enough."),
                ("Výraz a && b platí, jen když platí obě části.", "a && b is true only when both parts are true.")])
+
+    # ---- malé úlohy polních úkolů
+
+    c.field(1, ("Od ceny 100 a víc platí sleva 15 zlatých, jinak se cena nemění.", "From 100 gold up there is a 15 gold discount, otherwise the price stays."),
+        entry="sleva",
+        starter="int sleva(int cena) {\n    if (cena > 100) { return cena - 15; }\n    return cena;\n}\n",
+        solution="int sleva(int cena) {\n    if (cena >= 100) { return cena - 15; }\n    return cena;\n}\n",
+        tests=[show([120], 105), show([100], 85), hide([99], 99), hide([40], 40)])
+    c.field(1, ("Vrať, kolik minut zbývá do celé hodiny. V celou hodinu vrať 0.", "Return how many minutes remain to the full hour. On the hour return 0."),
+        entry="do_cele",
+        starter="int do_cele(int minuta) {\n    return 60 - minuta;\n}\n",
+        solution="int do_cele(int minuta) {\n    return (60 - minuta) % 60;\n}\n",
+        tests=[show([45], 15), show([0], 0), hide([59], 1)])
+    c.field(1, ("Vrať průměr dvou vážení i s desetinami.", "Return the average of two weighings including the fraction."),
+        entry="prumer",
+        starter="double prumer(int a, int b) {\n    return (a + b) / 2;\n}\n",
+        solution="double prumer(int a, int b) {\n    return (a + b) / 2.0;\n}\n",
+        tests=[show([3, 4], 3.5), show([10, 20], 15), hide([0, 1], 0.5)])
+    c.field(1, ("Vrať poslední číslici čísla na zámku.", "Return the last digit of the number on the lock."),
+        entry="posledni",
+        starter="int posledni(int cislo) {\n    return cislo / 10;\n}\n",
+        solution="int posledni(int cislo) {\n    return cislo % 10;\n}\n",
+        tests=[show([347], 7), show([20], 0), hide([5], 5)])
+    c.field(1, ("Cena za kus se nejdřív zlevní o 2 a teprve pak se násobí počtem kusů.", "The price per piece is first lowered by 2 and only then multiplied by the count."),
+        entry="nakup",
+        starter="int nakup(int kusy, int cena) {\n    return kusy * cena - 2;\n}\n",
+        solution="int nakup(int kusy, int cena) {\n    return kusy * (cena - 2);\n}\n",
+        tests=[show([3, 10], 24), show([1, 5], 3), hide([0, 9], 0), hide([4, 2], 0)])
