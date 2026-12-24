@@ -6,7 +6,13 @@ class Box extends RefCounted:
 	var source: Box
 	var stages := []
 	var consumed := false
+	var outer: Box
+	var comparator: Box
+	var width := 0
+	var group_key: Variant
+	var extra: Variant
 
+var checked := 0
 var java: bool
 var rt: RefCounted
 var heap: Array[Box] = []
@@ -27,6 +33,10 @@ func release() -> void:
 	for obj in heap:
 		obj.d = null
 		obj.source = null
+		obj.outer = null
+		obj.comparator = null
+		obj.group_key = null
+		obj.extra = null
 		obj.stages.clear()
 	heap.clear()
 	rt = null
@@ -51,9 +61,23 @@ func unbox(v: Variant) -> Variant:
 
 
 func number(v: Variant) -> Variant:
+	if v is Box and v.t == "float":
+		return v.d
+	if v is Box and v.t == "decimal":
+		return v.d[0]
 	if v is Box and v.t == "char":
 		return v.d.unicode_at(0) if not v.d.is_empty() else 0
 	return v
+
+
+func instance_of(v: Variant,t: String) -> bool:
+	if v == null:
+		return false
+	if t == "object":
+		return true
+	if v is Box:
+		return t == v.t or t in rt.classes.get(root(v.t),{}).get("lineage",[])
+	return (v is int and t in ["int","long","short","byte","uint"]) or (v is float and t in ["float","double"]) or (v is String and t == "string") or (v is bool and t == "bool")
 
 
 func null_error() -> void:
@@ -90,7 +114,7 @@ func bounds(array := true) -> void:
 
 func default_value(t: String,depth := 0) -> Variant:
 	match t:
-		"int","long","Element","Event","Target": return 0
+		"byte","uint","short","int","long","Element","Event","Target": return 0
 		"double": return 0.0
 		"char": return box("char","")
 		"bool": return false
@@ -124,10 +148,20 @@ func coerce(v: Variant,t: String) -> Variant:
 		return null
 	if t.ends_with("?"):
 		t = t.left(-1)
+	if t == "decimal" and v is Box and v.t == "decimal":
+		return v
 	if t in NUM:
 		var x: Variant = number(v)
 		if x is int or x is float:
+			if checked and t == "int" and (x < -2147483648 or x > 2147483647):
+				rt.throw_error("OverflowException","Přetečení celého čísla.","Integer overflow.")
+				return null
 			match t:
+				"decimal": return box(t,[float(x),0])
+				"float": return box(t,PackedFloat32Array([x])[0])
+				"byte": return ((int(x)+128)&255)-128 if java else int(x)&255
+				"short": return ((int(x)+32768)&65535)-32768
+				"uint": return int(x)&4294967295
 				"double": return float(x)
 				"long": return int(x)
 				"int":
@@ -230,6 +264,9 @@ func equal(a: Variant,b: Variant,content := false,depth := 0) -> bool:
 			return true
 		if a.t == "char":
 			return a.d == b.d
+		var idx: int = rt.classes.get(root(a.t),{}).get("methods",{}).get("equals" if java else "Equals",-1)
+		if content and idx >= 0 and rt.funcs[idx].params.size() == 1:
+			return bool(rt.invoke(idx,[b],a))
 		if (content or not java) and rt.classes.get(a.t,{}).get("k") == "record":
 			for key in a.d:
 				if not rt.tick() or not equal(a.d[key],b.d.get(key),true,depth+1):
@@ -281,8 +318,24 @@ func text(v: Variant,depth := 0) -> String:
 			return "Infinity" if v > 0 else "-Infinity"
 		return decimal(v)
 	if v is Box:
+		if v.t == "float":
+			for digits in range(1,10):
+				var scale := pow(10,digits-1-floor(log(absf(v.d))/log(10))) if v.d != 0 and is_finite(v.d) else 1.0
+				var x := roundf(v.d*scale)/scale
+				if PackedFloat32Array([x])[0] == v.d:
+					return decimal(x)
+			return text(v.d)
+		if v.t == "decimal":
+			return "%.*f" % [v.d[1],v.d[0]]
 		if v.d is String:
 			return v.d
+		if root(v.t) == "Optional":
+			return "Optional.empty" if v.d.is_empty() else "Optional["+text(v.d[0],depth+1)+"]"
+		if v.d is Dictionary and v.d.has("$name"):
+			return v.d["$name"]
+		var idx: int = rt.classes.get(root(v.t),{}).get("methods",{}).get("toString" if java else "ToString",-1)
+		if idx >= 0 and rt.funcs[idx].params.is_empty():
+			return text(rt.invoke(idx,[],v),depth+1)
 		if rt.classes.get(v.t,{}).get("k") == "record":
 			var fields := []
 			for key in v.d:
@@ -337,7 +390,12 @@ func ordered(data: Array) -> Array:
 
 
 func keys(v: Box) -> Array:
-	return ordered(v.d.keys()) if java else v.d.keys()
+	var result: Array = v.d.keys()
+	if root(v.t) == "TreeMap":
+		result.sort()
+	elif java and root(v.t) in ["HashMap","Map"]:
+		return ordered(result)
+	return result
 
 
 func items(v: Variant) -> Array:
@@ -350,6 +408,21 @@ func items(v: Variant) -> Array:
 			data.append(box("char",s))
 		return data
 	if v is Box:
+		if v.t == "string":
+			return items(v.d)
+		var methods: Dictionary = rt.classes.get(root(v.t),{}).get("methods",{})
+		if methods.has("iterator"):
+			var it: Variant = rt.invoke(methods.iterator,[],v,true)
+			if not it is Box:
+				return []
+			var ops: Dictionary = rt.classes.get(root(it.t),{}).get("methods",{})
+			if not ops.has("hasNext") or not ops.has("next"):
+				rt.abort("Chybí metody iterátoru.","Missing iterator methods.")
+				return []
+			var result := []
+			while rt.tick() and rt.invoke(ops.hasNext,[],it) and reserve(1):
+				result.append(rt.invoke(ops.next,[],it))
+			return result
 		if root(v.t) in MAP:
 			var data := []
 			for k in keys(v):
@@ -373,11 +446,18 @@ func binary(op: String,a: Variant,b: Variant,t: String,constant := false) -> Var
 	if op == "+" and t == "string":
 		var s := text(a) + text(b)
 		return s if constant and reserve(s.length()) else string_value(s)
+	var places := 0
+	if t == "decimal":
+		var left: int = a.d[1] if a is Box and a.t == "decimal" else 0
+		var right: int = b.d[1] if b is Box and b.t == "decimal" else 0
+		places = mini(28,left+right if op == "*" else maxi(left,right))
 	a = number(a)
 	b = number(b)
 	if op in ["==","!="]:
 		return equal(a,b) == (op == "==")
 	if a == null or b == null:
+		if not java and op in ["<",">","<=",">="]:
+			return false
 		null_error()
 		return null
 	if a is bool and b is bool:
@@ -401,9 +481,10 @@ func binary(op: String,a: Variant,b: Variant,t: String,constant := false) -> Var
 			if a is float or b is float:
 				if b == 0:
 					return NAN if a == 0 or op == "%" else (INF if a > 0 else -INF)
-				return float(a)/b if op == "/" else fmod(a,b)
+				value = float(a)/b if op == "/" else fmod(a,b)
+				return coerce(value,t)
 			if b == 0:
-				rt.throw_error("ArithmeticException" if java else "DivideByZeroException","Dělení nulou.","Division by zero.","Zkontroluj dělitele.","Check the divisor.")
+				rt.throw_error("ArithmeticException" if java else "DivideByZeroException","/ by zero" if java else "Dělení nulou.","/ by zero" if java else "Division by zero.","Zkontroluj dělitele.","Check the divisor.")
 				return null
 			if b == -1 and a == (-2147483648 if t == "int" else -9223372036854775807-1):
 				if not java:
@@ -422,4 +503,4 @@ func binary(op: String,a: Variant,b: Variant,t: String,constant := false) -> Var
 				"<<": value = a << shift
 				">>": value = a >> shift
 				">>>": value = ((a >> 1) & 9223372036854775807) >> (shift-1) if t == "long" and shift else ((a & 4294967295) >> shift if t == "int" else a)
-	return coerce(value,t)
+	return box(t,[value,places]) if t == "decimal" else coerce(value,t)

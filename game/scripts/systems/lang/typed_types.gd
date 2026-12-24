@@ -1,9 +1,9 @@
 extends RefCounted
 
 const ALIAS := {"String":"string","Integer":"int","Double":"double","Long":"long","Character":"char","Boolean":"bool","boolean":"bool","Object":"object"}
-const NUM := ["char","int","long","double"]
-const MAP := ["Map","HashMap","Dictionary"]
-const LIST := ["List","ArrayList","HashSet","Set","Queue","Stack","Deque","ArrayDeque","Stream","Collection","IEnumerable"]
+const NUM := ["byte","short","char","int","uint","long","float","double","decimal"]
+const MAP := ["Map","HashMap","Dictionary","TreeMap","LinkedHashMap","EnumMap"]
+const LIST := ["List","ArrayList","HashSet","Set","Queue","Stack","Deque","ArrayDeque","Stream","Collection","IEnumerable","PriorityQueue","LinkedList","TreeSet","LinkedHashSet","Iterable","Grouping","IntStream"]
 const GAME := {
 	"Damage":{"amount":"int","element":"Element","critical":"bool","pierce":"int"},
 	"Spell":{"hit":"bool","damage":"int","element":"Element","target":"Target","speed":"double","count":"int"},
@@ -13,8 +13,18 @@ const EXCEPTIONS := ["Exception","RuntimeException","IllegalArgumentException","
 	"ArgumentException","InvalidOperationException","ArithmeticException","DivideByZeroException","OverflowException","FormatException",
 	"IndexOutOfBoundsException","ArrayIndexOutOfBoundsException","StringIndexOutOfBoundsException","IndexOutOfRangeException",
 	"ArgumentOutOfRangeException","NullPointerException","NullReferenceException","KeyNotFoundException","NoSuchElementException",
-	"UnsupportedOperationException","NegativeArraySizeException"]
-const FUNCTIONS := ["Func","Action","Function","Predicate","BiFunction","Supplier","Runnable","Consumer"]
+	"UnsupportedOperationException","NegativeArraySizeException","ArgumentNullException","ClassCastException","InvalidCastException",
+	"IOException","FileNotFoundException","NumberFormatException","IllegalFormatException","InputMismatchException","InvalidOperationException",
+	"SystemException","NotSupportedException","NullReferenceException","TimeoutException","NotImplementedException","ApplicationException",
+	"ConcurrentModificationException","SecurityException","UnsupportedOperationException","IllegalAccessException","InterruptedException"]
+const PARENTS := {
+	"ArgumentNullException":"ArgumentException","ArgumentOutOfRangeException":"ArgumentException",
+	"DivideByZeroException":"ArithmeticException","OverflowException":"ArithmeticException",
+	"NumberFormatException":"IllegalArgumentException","IllegalFormatException":"IllegalArgumentException",
+	"ArrayIndexOutOfBoundsException":"IndexOutOfBoundsException","StringIndexOutOfBoundsException":"IndexOutOfBoundsException",
+	"InputMismatchException":"NoSuchElementException","FileNotFoundException":"IOException"
+}
+const FUNCTIONS := ["Func","Action","Function","Predicate","BiFunction","Supplier","Runnable","Consumer","UnaryOperator","IntBinaryOperator","Comparator"]
 
 
 static func root(t: String) -> String:
@@ -64,7 +74,7 @@ static func lower(s: String) -> String:
 
 
 static func promote(x: String, y: String) -> String:
-	return NUM[maxi(1,maxi(NUM.find(x),NUM.find(y)))]
+	return NUM[maxi(NUM.find("int"),maxi(NUM.find(x),NUM.find(y)))]
 
 
 static func substitute(t: String, key: String, value: String) -> String:
@@ -80,3 +90,24 @@ static func substitute(t: String, key: String, value: String) -> String:
 	for i in parts.size():
 		parts[i] = substitute(parts[i],key,value)
 	return root(t) + "<" + ",".join(parts) + ">"
+
+
+static func exception_is(t: String,actual: String,classes: Dictionary,java: bool) -> bool:
+	if t == actual or t in classes.get(actual,{}).get("lineage",[]):
+		return true
+	for base in classes.get(actual,{}).get("lineage",[actual]):
+		var current: String = base
+		while current in EXCEPTIONS:
+			if current == t:
+				return true
+			if current == "Exception":
+				break
+			if current in PARENTS:
+				current = PARENTS[current]
+			elif java and current not in ["RuntimeException","IOException","IllegalAccessException","InterruptedException"]:
+				current = "RuntimeException"
+			elif not java and current not in ["ApplicationException","SystemException"]:
+				current = "SystemException"
+			else:
+				current = "Exception"
+	return false
