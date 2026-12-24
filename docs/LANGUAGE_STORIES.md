@@ -7,7 +7,7 @@ Tady je kostra, podle které se píšou soubory `tools/data/languages/<id>/pribe
 ## Společná pravidla
 
 - V každé oblasti je 5 až 7 zadavatelů a 12 až 16 kroků. Právě jeden zadavatel je z cechu (`guild=True`) a posouvá velký příběh, ostatní jsou místní s vlastní malou starostí.
-- Kapitola cechu má 2 až 4 kroky, dává smysl i sama o sobě a skončí náznakem, co bude dál. Poslední v oblasti 17 příběh uzavře a hráč za ni dostane památku cechu.
+- Kapitola cechu má 2 až 4 kroky, otevře se po dokončení předchozí a skončí náznakem, co bude dál. Hráč mezi nimi může být dlouho jinde, proto její text připomene, o co jde. Poslední v oblasti 17 příběh uzavře a hráč za ni dostane památku cechu.
 - Místní lidé patří k místu (v horách pastevci a horníci, v bažině převozníci) a jejich příběhy se jazyka dotýkají náladou, ne výkladem. Zhruba třetina z nich na cech narazí: vidí následky toho, co cech řeší.
 - Postavy mají jméno, povolání a jeden zvyk, podle kterého je hráč pozná. Žádná není jen „vesničan“.
 - Žádný text se neopakuje a nikdo nemluví o tlačítkách ani o kódu tam, kde kód není. Humor ano, školometství ne.

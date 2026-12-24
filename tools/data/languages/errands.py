@@ -174,7 +174,8 @@ def build(language_id, chains, guild, pools, errors):
                 q = {"id": quest_id, "type": "field", "action": action, "region": region, "map": spots["map"], "place": place["id"],
                      "giver": giver, "giver_cs": chain["who"]["cs"], "giver_en": chain["who"]["en"], "sprite": chain["who"]["sprite"],
                      "contact": contact, "site": place["site"], "rewards": {}, "last": at == len(chain["steps"])}
-                q["prerequisites"] = [previous] if previous else (["r1_q02" if early else "r1_boss"] if region == 1 else [])
+                before = guild_ends[-1:] if chain["guild"] else []   # kapitoly cechu jdou po sobě
+                q["prerequisites"] = [previous] if previous else before or (["r1_q02" if early else "r1_boss"] if region == 1 else [])
                 for lang, text in _pair(step["title"], quest_id + " název", errors, 4).items():
                     q["title_" + lang] = text
                 for lang, text in _pair(step["story"], quest_id + " příběh", errors, 60).items():
@@ -202,8 +203,6 @@ def build(language_id, chains, guild, pools, errors):
     if guild and len(guild_ends) == len(PLACES):
         final = next(q for q in quests if q["id"] == guild_ends[-1])
         final["rewards"]["relic"] = guild["relic"]
-        first = next(q for q in quests if q["giver"] == final["giver"])
-        first["prerequisites"] = first["prerequisites"] + guild_ends[:-1]   # závěr příběhu chce všechny předchozí kapitoly
     for q in quests:
         del q["last"]
     return quests, tasks

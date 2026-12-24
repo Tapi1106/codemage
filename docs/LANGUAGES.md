@@ -195,4 +195,4 @@ Polní úkoly má každý jazyk vlastní, C++ a Python společné (D-269). Pří
 | `defend` | spustí obranu místa a odrazí 2 až 4 vlny |
 | `trial` | zkušební runa, jen oblasti 2 a 3 |
 
-Kroky jednoho zadavatele jdou za sebou. Kapitoly cechu na sobě nezávisí, jen závěrečná v oblasti 17 chce všechny předchozí. V oblasti 1 začíná cech po úkolu `r1_q02`, ostatní zadavatelé po Strážci Typů.
+Kroky jednoho zadavatele jdou za sebou. Kapitoly cechu jdou po sobě: další se otevře, až hráč dokončí předchozí. Kdo ji přeskočil, tomu člen cechu řekne, jak se zmeškaný krok jmenuje a ve které oblasti čeká. V oblasti 1 začíná cech po úkolu `r1_q02`, ostatní zadavatelé po Strážci Typů.

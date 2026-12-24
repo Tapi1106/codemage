@@ -99,6 +99,32 @@ func test_every_language_has_its_own_field_story() -> void:
 		Quests.use_world_sites(false)
 
 
+func test_guild_chapters_follow_each_other() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		Loc.language = "cs"
+		var field: Array = Quests.defs.values().filter(func(q): return q.type == "field")
+		var last: Dictionary = field.filter(func(q): return q.rewards.has("relic"))[0]
+		var chapters: Array[String] = []   # od závěru k začátku
+		var id: String = last.id
+		while Quests.defs.has(id) and Quests.defs[id].type == "field":
+			if not Quests.defs[id].giver in chapters:
+				chapters.append(Quests.defs[id].giver)
+			assert_eq(Quests.defs[id].prerequisites.size(), 1, id)
+			id = Quests.defs[id].prerequisites[0]
+		assert_eq(chapters.size(), 17, language)
+		assert_eq(id, "r1_q02", language)
+		# kdo kapitolu přeskočil, dozví se, kam se má vrátit
+		var first: Dictionary = field.filter(func(q): return q.giver == chapters[16])[0]
+		assert_string_contains(Quests.pick_node(chapters[13]).cs, first.title_cs)
+		for quest in field:
+			if quest.giver in chapters.slice(14):
+				Quests.states[quest.id] = "done"
+		GameState.region = 4
+		assert_true(str(Quests.pick_node(chapters[13]).id).begins_with("offer_"), language)
+		assert_eq(Quests.pick_node(chapters[14]).id, "idle", language)
+
+
 func test_riddles_print_the_right_answer_and_finish_the_quest() -> void:
 	for language in _languages():
 		GameState.new_game(language)
