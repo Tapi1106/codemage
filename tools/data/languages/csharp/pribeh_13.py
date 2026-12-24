@@ -62,7 +62,7 @@ def fill(c):
             ("Mám kartu o slitině a zkouším z ní udělat kopii s jinou váhou. Než ji použiju, řekni mi, jestli jsem změnil i původní kartu. Co program vypíše?",
              "I have a card describing an alloy and I'm making a copy with a different weight. Before I use it, tell me whether I changed the original card as well. What does the program print?"),
             by=person("Tavič Sebestián", "Sebastian the Smelter", "npc_smith"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaké dvě váhy program vypíše?", "Which two weights does the program print?"),
             code="""
 var a = new Kov(5);
 var b = a with { Vaha = 8 };
@@ -81,8 +81,8 @@ record Kov(int Vaha);
         gather(("Ztracené kusy vsázky", "The Missing Pieces of Charge"),
             ("Ze zásilky kovu na finálové zbraně někdo vytrousil kusy vsázky. Posbírej je, ať je můžu roztavit a nemusím shánět kov po lžících.",
              "Someone dropped pieces of the metal charge for the final's weapons. Gather them so I can melt them down. I'd rather not have to make up the weight with spoons."),
-            ("Čtyři kusy mají stejnou váhu a pátý je lehčí. Někdo mezi ně přimíchal jiný kov. Ještě že jsme tu vsázku neroztavili celou.",
-             "Four pieces weigh the same, and the fifth is lighter. Someone slipped a different metal in. I'm glad we didn't melt the whole lot down."),
+            ("Čtyři kusy vypadají stejně, ale jeden je lehčí. Někdo mezi ně přimíchal jiný kov. Ještě že jsme tu vsázku neroztavili celou.",
+             "The four pieces look alike, but one is lighter. Someone slipped a different metal in. I'm glad we didn't melt the whole lot down."),
             object="find_shards", prompt=("Sebrat kus kovu", "Pick up the metal fragment"), count=4, goal=("Poztrácený kov", "The scattered metal")),
     ])
 
@@ -94,7 +94,7 @@ record Kov(int Vaha);
             to=person("Trenérka Silvie", "Coach Sylvie", "npc_ada"), prompt=("Předat lem", "Hand over the hem"),
             found=("Silvie: Můj lem na mou rukavici. Objednala jsem ho před třiceti lety a zapomněla si pro něj. Neptej se.",
                    "Sylvie: My hem for my glove. I ordered it thirty years ago and forgot to collect it. Do not ask.")),
-        repair(("Balvan přes přístupovou cestu", "A Boulder on the Approach"),
+        repair(("Zkoušeč a balvan v cestě", "The Assayer and the Boulder"),
             ("Balvan zahradil cestu k mým dveřím. Zkoušeč kouzlí a je přesvědčený, že chyba je v balvanu. Pomoz mu ji najít.",
              "A boulder blocks the way to my door. My assayer is casting and is convinced the fault lies with the boulder. Set him straight."),
             by=person("Zkoušeč Konrád", "Conrad the Assayer", "npc_elder"), obstacle="rock_big", prompt=("Opravit Konrádovo kouzlo", "Fix Conrad's spell")),
@@ -120,7 +120,7 @@ record Kov(int Vaha);
     c.chain(13, person("Uhlíř Bohuslav", "Bruno the Charcoal Burner", "npc_elder"),
         ("Uhlí pálím v noci a ve dne ho počítám.", "I burn charcoal by night and count it by day."), [
         repair(("Zapadlé uhlí pro finále", "Charcoal for the Final"),
-            ("Vůz s uhlím uvízl se zásobou pro výheň a bez něj finále nebude mít meče. Můj vnuk kouzlí, ale vůz se jen zhoupne a zapadne o kus hlouběji. Pomoz mu.",
+            ("Vůz s uhlím uvízl cestou k výhni a bez něj finále nebude mít meče. Můj vnuk kouzlí, ale vůz se jen zhoupne a zapadne o kus hlouběji. Pomoz mu.",
              "The charcoal cart is stuck on its way to the forge, and without it the final has no swords. My grandson is casting, but the cart only rocks and sinks a little deeper. Help him."),
             by=person("Vnuk Kristián", "Christian the Grandson", "npc_villager"), obstacle="cart", prompt=("Opravit Kristiánovo kouzlo", "Fix Christian's spell")),
         hunt(("Vlci a uhlířovy pytle", "Wolves and the Burner's Sacks"),
@@ -128,7 +128,7 @@ record Kov(int Vaha);
              "Wolves dragged my sacks away from the charcoal kiln. One rolled in them so thoroughly I barely recognised it. Drive them off before they scatter the rest of my charcoal."),
             ("Smečka utekla. Teď abych prošel, kudy mi ty pytle roznesla.", "The pack's gone. Now I'd better see where they dragged those sacks."),
             enemy="wolf", count=3, champion=("Vlk Sazíř", "The Soot Wolf"), strength=2.8, goal=("Místo vlčího nájezdu", "The spot raided by wolves")),
-        gather(("Rozházené uhlí", "Scattered Charcoal"),
+        gather(("Pytlíky s uhlím u polí", "Charcoal Sacks by the Fields"),
             ("Vlci mi rozvlekli pytlíky s uhlím k polím a teď mi tam vlhnou. Seber je, ať mám čím přiložit, než výheň do rána vyhasne.",
              "The wolves dragged my charcoal sacks towards the fields and they're getting damp. Gather them up so I can feed the forge before it goes cold overnight."),
             ("Dost na celé finále a ještě na čaj. Ten si dám.", "Enough for the whole final and a cup of tea besides. I shall have it."),

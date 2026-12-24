@@ -13,10 +13,8 @@ def fill(c):
          "The second banner hangs in the Forest of Conditions, where the discipline is called deciding: whom to help and whom to stop. Ranger Vela watches for fair play "
          "and Sir Lawrence Gleam claims he knows the forest like his own armour. Help the forest folk, then face the Two-Headed Wolf on the north-eastern clearing."))
     c.main("r2_boss", ("Dvě hlavy, dva rozhodčí", "Two Heads, Two Referees"),
-        ("Dvouhlavý Vlk je lesní kolo turnaje a každá jeho hlava sesílá kouzlo s jinou podmínkou. Když ho chytíš při seslání, rozbij podmínku klávesou F: "
-         "prohoď „a zároveň“ s „nebo“, odstraň zápor, anebo oprav rozcestí s větvemi. Rozbité kouzlo vlka omráčí.",
-         "The Two-Headed Wolf is the forest round of the tourney and each head casts a spell with a different condition. Catch it casting and break the condition with F: "
-         "swap \"and\" with \"or\", remove the negation or fix the switch with its branches. A broken spell stuns the wolf."))
+        ("Dvouhlavý vlk kouzlí pomocí podmínek. Při sesílání stiskni F. U kousnutí můžeš změnit ",
+         "| na &&, aby k zásahu musely platit obě podmínky. U skoku zkus odstranit zápor a u vytí uber sílu ve větvi pro měsíc 2.|The Two-Headed Wolf casts spells controlled by conditions. Press F while it casts. On the bite, change || to && so both conditions must hold. Try removing the negation on the leap, and reduce the strength in the howl's branch for moon value 2."))
 
     c.chain(2, KORDULA, ("Paragraf dvanáct: kdo se ptá, kde je prapor, ten se ptá správně.", "Paragraph twelve: whoever asks where the banner is, asks correctly."), [
         scout(("Výsledky bez razítka", "Results without a Seal"),
@@ -67,7 +65,7 @@ def fill(c):
              "My polish was left with Bronwen the fishmonger and without it I am just an ordinary man in tin. Give her this coin and she will hand it over. Do not tell anyone what it is for."),
             to=person("Rybářka Brona", "Fishwife Bronwen", "npc_baker"), prompt=("Předat minci", "Give the coin"),
             found=("Brona: Leštidlo pro Blýskavého? Tady. A vyřiď mu, že mi dluží za minulé. A ať se má na pozoru, chodí tu takový s úsměvavou tváří a prodává zápasy.",
-                   "Bronwen: Polish for Sir Gleam? Here. And tell him he owes me for last time. He should watch out too, a man with a smiling face is going round selling bouts.")),
+                   "Bronwen: Polish for Sir Lawrence Gleam? Here. And tell him he owes me for last time. He should watch out too, a man with a smiling face is going round selling bouts.")),
     ])
 
     c.chain(2, person("Stopařka Jolana", "Jolana the Tracker", "npc_guard"),
@@ -116,7 +114,7 @@ def fill(c):
             ("Napsal jsem si na kůru, kterým hostům turnaje prodat dřevo a komu ne. Jenže sám nevím, co z toho vyjde. Rozlušti to dřív, než přijdou.",
              "I scratched on a bit of bark which tourney guests to sell wood to and which not. Trouble is, I cannot tell what comes out. Work it out before they arrive."),
             by=person("Dřevorubec Matyáš", "Matthias the Woodcutter", "npc_smith"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaký pokyn k prodeji program vypíše?", "What instruction does the program print for the wood sale?"),
             code="""
 int polena = 8;
 bool mokra = false;

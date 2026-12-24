@@ -12,10 +12,8 @@ def fill(c):
          "No banner bout is held in the swamp, because competitors' gear spoils before the bouts: straps snap, helmets have holes and shields turn out to be planks. "
          "Witch Runa gives the tourney half a day. Help the swamp folk, then face the Hydra in the pool."))
     c.main("r5_boss", ("Hydra, hlava za hlavou", "Hydra, Head by Head"),
-        ("Hydra útočí celými řadami: hlava za hlavou, jed z řetězce a útoky ze seznamu. Když ji chytíš při seslání, rozbij kouzlo klávesou F: "
-         "změň meze cyklu, vyprázdni řetězec, anebo nech kouzlo sáhnout mimo řadu.",
-         "The Hydra attacks with whole rows: head after head, poison from a string and strikes from a list. Catch it casting and break the spell with F: "
-         "change the bounds of the loop, empty the string or make the spell reach outside the row."))
+        ("Hydra sčítá kousnutí z pole, sílu jedu odvozuje z délky textu a další ránu ze dvou položek seznamu. Při sesílání stiskni F. Zmenši hodnoty v poli, vyprázdni text jedu nebo sniž sílu obou útoků v seznamu.",
+         "The Hydra adds up bites from an array, takes its venom strength from a string's length and combines two list entries for another strike. Press F while it casts. Reduce the array entries, empty the venom string or lower the strength of both strikes in the list."))
 
     c.chain(5, VAVRINEC, ("Blatem jdu jen po špičkách, jinak by mi zašlo brnění.", "I tiptoe through the mire or my armour would dim."), [
         scout(("Přeřezané řemeny", "Cut Straps"),
@@ -26,7 +24,7 @@ def fill(c):
             object="find_helmet", prompt=("Prohlédnout přilbu", "Inspect the helmet"),
             found=("Podbradník je napůl naříznutý, aby povolil až při zápase. Vedle se válí žlutý lístek.",
                    "The chinstrap is cut halfway through, so it would give way during the bout. A yellow slip lies beside it."),
-            goal=("Stojan se zbrojí", "The armour stand")),
+            goal=("Vavřincova přilba s řemenem", "Sir Lawrence's helmet and strap")),
         cache(("Záložní zbroj", "Spare Gear"),
             ("Náhradní zbroj jsem uložil do truhly v bažině. Teď se kolem ní plazí slizy. Zažeň je a spočítej pro zámek, kolik kusů zbroje zůstalo nepoškozených.",
              "I put my spare armour in a chest in the marsh. Slimes are oozing all over it now. Drive them off and tell the lock how many pieces of armour are still intact."),
@@ -66,7 +64,7 @@ def fill(c):
             ("Kordula chce seznam štítů a já mám jen tenhle program na prkně. Buď počítá správně, anebo mi vlnka zase něco připsala. Co vypíše?",
              "Cordula wants a list of shields and all I have is this program on a plank. Either it counts right or a wave has added something. What does it print?"),
             by=person("Převozník Hubert", "Hubert the Ferryman", "npc_smith"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Které dvě hodnoty se objeví ve výpisu štítů?", "Which two values appear in the shield tally?"),
             code="""
 int[] stity = { 4, 7, 2 };
 var seznam = new List<int>(stity);
@@ -91,14 +89,14 @@ Console.WriteLine($"{seznam.Count} {stity.Length}");
             ("U vody se povalují samé promáčknuté přilby. Až je posbíráš, zjistím, jestli se jen pomačkaly cestou, nebo je někdo poškodil schválně.",
              "Dented helmets are strewn by the water. Gather them up and I'll see if they were knocked about in transit or damaged on purpose."),
             ("Čtyři helmy a žádná nedrží. Tenhle důkaz si nechám do soudu, bude-li nějaký.", "Four helmets and none hold water. I shall keep this evidence for court, if there is one."),
-            object="find_helmet", prompt=("Sebrat promáčknutou přilbu", "Pick up the dented helmet"), count=4, goal=("Plovoucí helmy", "Floating helmets")),
+            object="find_helmet", prompt=("Sebrat promáčknutou přilbu", "Pick up the dented helmet"), count=4, goal=("Promáčknuté přilby u vody", "The dented helmets by the water")),
         defend(("Hlídka u výzbroje", "Guarding the Spare Kit"),
             ("U vody jsem schovala poslední zásobu výzbroje do bedny. Už kolem ní bzučí brouci. Jestli se prokoušou dovnitř, najdeme v ní zítra jen kousky řemenů. Pohlídej ji.",
              "I put the last of the spare kit in a chest by the water. Beetles are buzzing round it already. If they chew their way in, there'll be nothing but scraps of leather left tomorrow. Guard it for me."),
-            ("Stojí! I když jedna chůda se trochu nahnula. Říkáme mu teď Šikmá zbrojnice a prodáváme vstupenky.",
-             "Still standing! Though one stilt leans a bit. We call it the Leaning Armoury now and sell tickets."),
+            ("Bedna drží. V jednom rohu je díra, ale ještě jí žádný brouk neproleze. Zítra ji přelepím vlastní cenovkou.",
+             "The chest held. There's a hole in one corner, but you'd need a very small beetle to fit through it. I'll patch it with a price tag tomorrow."),
             object="chest_wood", prompt=("Ubránit bednu s výzbrojí", "Defend the armour chest"), waves=[("bug", 4), ("slime", 3)],
-            goal=("Zbrojnice na chůdách", "The stilted armoury")),
+            goal=("Bedna na břehu s výzbrojí", "The armour chest by the bank")),
         hunt(("Obří sliz s brněním", "The Armoured Slime"),
             ("Jeden sliz pojídá kusy zbroje a už má v břiše celou přilbu s chocholem. Uvařil si z toho pancíř a chodí po bažině jako šampion. Ukonči mu kariéru.",
              "A slime has been eating pieces of armour and now has a whole plumed helmet in its belly. It has made a carapace of it and struts about like a champion. End its career."),
@@ -123,18 +121,19 @@ Console.WriteLine($"{seznam.Count} {stity.Length}");
 
     c.chain(5, person("Žabařka Lenka", "Lena the Frog Keeper", "npc_villager"),
         ("Žáby mi hlásí počasí a ceny sázek, ale u sázek lžou.", "My frogs report the weather and the betting odds, though about the odds they lie."), [
-        scout(("Co zbylo v kotlíku", "What's Left in the Pot"),
-            ("Žáby od rána kuňkají u vody, kde někdo nechal kotlík. Ještě večer tam nebyl. Podívej se, co v něm zbylo, mně to žáby nevyklopí.",
-             "The frogs have been croaking all morning by a pot someone left near the water. It wasn't there last night. See what's left in it. The frogs won't tell me a thing."),
+        scout(("Sud s olověnými odlitky", "The Barrel of Lead Castings"),
+            ("Žáby od rána kuňkají kolem sudu u vody. Někdo ho tam nechal přes noc. Nahlédni dovnitř. Od žab se nic nedozvím, každá kuňká něco jiného.",
+             "The frogs have been croaking around a barrel by the water all morning. Someone left it there overnight. Have a look inside. The frogs are no use to me. Each one tells a different story."),
             ("Pájka a stejná přezka jako na Vavřincově brnění. Někdo tu vyrábí přezky na zakázku, a ne nadarmo.",
              "Solder, and a buckle just like the one on Sir Lawrence's armour. Somebody is making buckles to order, and not for nothing."),
-            object="barrel", prompt=("Nahlédnout do kotlíku", "Look into the pot"),
-            found=("V kotlíku tuhne olovo a kolem leží naříznuté řemeny.", "Lead is setting in the pot and half-cut straps lie around it."),
-            goal=("Opuštěná pec", "The abandoned kiln")),
+            object="barrel", prompt=("Nahlédnout do sudu s odlitky", "Look inside the casting barrel"),
+            found=("V sudu jsou olověné odlitky na zatížení padělků a pár napůl naříznutých řemenů.",
+                   "The barrel holds lead castings to weigh down the fakes, and several straps cut halfway through."),
+            goal=("Opuštěný sud u vody", "The abandoned barrel by the water")),
         defend(("Stráž u žabího břehu", "The Frogs' Bank"),
             ("Na břehu jsem vyvěsila praporek, že tu mají žáby klid. Skřeti už si na něj brousí zuby a nesou si vědra. Vyžeň je, než mi žáby odnesou na trh.",
              "I put up a pennant by the bank to give my frogs some peace. The goblins have taken a dislike to it and they're bringing buckets. Chase them off before they cart my frogs to market."),
             ("Rybník je celý. Žáby vyhlásily remízu, to je u nich nejvyšší pocta.", "The pond is safe. The frogs have declared a draw, their highest honour."),
             object="banner_2", prompt=("Ubránit žabí praporek", "Guard the frogs' pennant"), waves=[("goblin", 3), ("goblin", 4)],
-            goal=("Žabí rybník", "The frog pond")),
+            goal=("Praporek pro žáby", "The frogs' pennant")),
     ])

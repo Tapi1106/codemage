@@ -12,10 +12,8 @@ def fill(c):
          "At the Citadel they joust in the courtyard, where each knight builds his own line and claims it is the oldest. Castellan Ilsa keeps the honour of the bout "
          "and Sir Lawrence has not smiled much since the abyss. Help the castle folk, then enter the throne hall to meet the Knight of Inheritance."))
     c.main("r7_boss", ("Zděděný úder", "The Inherited Blow"),
-        ("Rytíř Dědičnosti je hradní kolo turnaje a útočí kouzly po předcích: úderem přes odkaz na předka, pancířem ze stavby a ranou, kterou po předkovi přepsal. "
-         "Když ho chytíš při seslání, rozbij kouzlo klávesou F: uřízni rytíře na jeho předka, postav pancíř jinak, anebo změň přepsanou metodu.",
-         "The Knight of Inheritance is the castle round of the tourney and attacks with ancestral spells: a blow through a link to the ancestor, armour from building and a strike he rewrote. "
-         "Catch him casting and break it with F: cut the knight down to his ancestor, build the armour differently or change the rewritten method."))
+        ("Rytíř dědičnosti si bere sílu z tříd a přepsaných metod. Při sesílání stiskni F. U Dědictví sniž násobek v metodě potomka, u Pancéře uber pláty a u Úderu změň nové Kopi na základní Utok, který vrací nulovou sílu.",
+         "The Knight of Inheritance draws strength from classes and overridden methods. Press F while he casts. Lower the multiplier in the derived method, give the armour fewer plates or replace the new Kopi in the strike with a base Utok, which has zero strength."))
 
     c.chain(7, VAVRINEC, ("Dneska leštím jen levou polovinu brnění. Na pravou nemám náladu.", "Today I polish only the left half of my armour. I have no heart for the right."), [
         delivery(("Dopis s pečetí", "A Sealed Letter"),
@@ -25,8 +23,8 @@ def fill(c):
             found=("Paní Blýskavá: Píše, že dům zůstane náš. A to se ho nikdo neptal. Ať mi řekne, komu za to platí.",
                    "Mother Gleam: He writes that the house stays ours. Nobody asked him. Let him tell me whom he pays for it.")),
         hunt(("Cvičný turnaj", "A Practice Joust"),
-            ("Musím se rozhýbat. V blátě řádí banda, co si říká Cvičení rytíři, a žádný z nich neumí sedět na koni. Sejmi je, ať vím, jestli mám co dělat.",
-             "I need to loosen up. A gang calling themselves the Practice Knights is rampaging in the mud and none of them can sit a horse. Take them down so I know if I still can."),
+            ("Musím se rozhýbat, než zase nastoupím. V blátě řádí banda, co si říká Cvičení rytíři, a žádný z nich neumí sedět na koni. Rozežeň je a já se podívám, co se můžu přiučit.",
+             "I need to loosen up before my next bout. A gang calling themselves the Practice Knights is rampaging in the mud and none of them can sit a horse. Scatter them and I'll see what I can learn."),
             ("Dobrá rána. Já bych dal lepší, kdyby mi nevadilo, že se dneska nemůžu soustředit. Nechci o tom mluvit.",
              "A good strike. I would have struck better if I could concentrate today. I do not want to talk about it."),
             enemy="bandit", count=3, champion=("Pan Falešný Erb", "Sir Fake Arms"), strength=2.4, goal=("Cvičiště v blátě", "The muddy practice ground")),
@@ -35,7 +33,7 @@ def fill(c):
              "The winner's cup lies in a chest near the gate with papers beside it. Goblins mean to carry it off. See them off and open the lock, the papers matter more to me than the cup."),
             ("Listiny o mém domě. Kdosi koupil dluh mé matky a já to věděl už měsíc. Schovej to, prosím, ještě to není můj den.",
              "Papers about my house. Somebody bought my mother's debt and I have known it for a month. Keep it, please, today is not yet my day."),
-            enemy="goblin", guards=3, found=("Listina: dluh paní Blýskavé koupil P. K. a splatnost je den po finále.", "A deed: Mother Gleam's debt was bought by P. C. and falls due the day after the final."),
+            enemy="goblin", guards=3, found=("Listina: dluh paní Blýskavé koupil P. K. a splatnost je den po finále.", "A deed: Mother Gleam's debt was bought by P. K. and falls due the day after the final."),
             goal=("Truhla s pohárem", "The winner's cup chest")),
     ], guild=True)
 
@@ -77,7 +75,7 @@ def fill(c):
             ("Pro kroniku jsem sepsal jeden rod jako program, ale metody si v něm pletou jména. Řekni mi, co vypíše, ať to zapíšu správně.",
              "I set out a family for the chronicle as a program, but the methods muddle the names. Tell me what it prints so I can record it properly."),
             by=person("Kronikář Bohumír", "Godfrey the Chronicler", "npc_monk"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Který pozdrav se objeví na výstupu?", "Which greeting does the program print?"),
             code="""
 Rytir r = new Dedic();
 Console.WriteLine(r.Pozdrav());

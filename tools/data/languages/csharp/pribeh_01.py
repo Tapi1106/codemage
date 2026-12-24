@@ -66,8 +66,8 @@ def fill(c):
         defend(("Noc před prvním kláním", "The Night before the First Bout"),
             ("U cesty jsme vyznačili místo pro stany soutěžících. Kolem praporu teď šmejdí všelijaká havěť. Pohlídej ho, ať mají soutěžící kde složit hlavu.",
              "We marked out a campsite by the road, but all sorts of vermin are prowling round the banner. Guard it so the competitors have somewhere to sleep."),
-            ("Stany stojí a všichni spali, i ten, co chrápe. Paní Silvie si prohlédla tvůj postoj a prý to jde zlepšit. To u ní znamená pochvalu.",
-             "The tents are standing and everyone slept, even the one who snores. Lady Sylvie watched your stance and says it can be improved. From her that counts as praise."),
+            ("Prapor zůstal stát a soutěžící mají kde složit hlavu. Paní Silvie říká, že tvůj postoj se dá zlepšit. To u ní znamená pochvalu.",
+             "The banner's still standing and the competitors have somewhere to sleep. Sylvie says your stance could be better. That's praise coming from her."),
             object="banner_0", prompt=("Pohlídat táborový prapor", "Guard the camp banner"),
             waves=[("slime", 2), ("bug", 3)], goal=("Táborový prapor", "The camp banner")),
     ], guild=True)
@@ -107,7 +107,7 @@ def fill(c):
             ("Vítěz prvního klání dostane víno, ale vítězů je najednou pět. Napsal jsem si program na rozdělení a soused tvrdí, že šidím. Rozsuď nás.",
              "The winner of the first bout gets the wine, but suddenly there are five winners. I wrote a program to share it out and my neighbour says I am cheating. Judge between us."),
             by=person("Bednář Šimon", "Simon the Cooper", "npc_merchant"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaký výpis ukáže rozdělení džbánů?", "What does the program print for the share of the jugs?"),
             code="""
 int dzbany = 17;
 int lide = 5;
@@ -126,7 +126,7 @@ Console.WriteLine($"{dzbany / lide} a {dzbany % lide}");
             enemy="goblin", count=3, champion=("Obručový král", "The Hoop King"), strength=1.6, goal=("Skřetí turnajiště", "The goblins' tourney ground")),
     ])
 
-    c.chain(1, person("Mlynářka Dorotka", "Dorothy the Miller", "npc_baker"),
+    c.chain(1, person("Mlynářka Dorotka", "Dorothy Millbrook", "npc_baker"),
         ("Mouku měřím po hrstích a ještě nikdy mi nevyšla stejně.", "I measure flour by the handful and it has never once come out the same."), [
         gather(("Praporky do větru", "Pennants in the Wind"),
             ("Šila jsem praporky na turnaj a vítr mi je roznesl po celé louce. Posbírej je, ať vesnice nevypadá před hosty jako prádelní šňůra po bouřce.",

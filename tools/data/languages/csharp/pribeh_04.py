@@ -12,10 +12,8 @@ def fill(c):
          "The fourth banner is guarded by the library and the discipline is called the relay: each leg is run by someone else and the result is passed on. Librarian Lexa sees that nobody claims "
          "another's leg. Help the city's guilds, then challenge the Archivist, who keeps the tourney records locked in catalogues."))
     c.main("r4_boss", ("Zápas v katalozích", "A Bout among the Catalogues"),
-        ("Archivář je městské kolo turnaje a útočí skládanými kouzly: katalogem, který volá sám sebe, kopií místo originálu a kletbou se stejným jménem v několika podobách. "
-         "Když ho chytíš při seslání, rozbij ho klávesou F: změň předanou hodnotu, předej originál místo kopie, nebo nech zavolat jinou podobu funkce.",
-         "The Archivist is the city round of the tourney and attacks with composed spells: a catalogue that calls itself, a copy instead of the original and a curse with one name in several shapes. "
-         "Catch him casting and break it with F: change the value passed in, pass the original instead of a copy, or make it call another shape of the function."))
+        ("Archivář počítá sílu přes pomocné metody. Při sesílání stiskni F. Katalogu zadej méně polic, u Oslab přidej ref k parametru i k volání, aby se změnila původní proměnná, a u Uder zkus desetinný argument, který vybere druhou verzi metody.",
+         "The Archivist works out his spells' strength with helper methods. Press F while he casts. Give the catalogue fewer shelves. Add ref to both the Oslab parameter and its call to change the original variable. Try a decimal argument to pick the other Uder overload."))
 
     c.chain(4, KORDULA, ("Paragraf třináct: štafetu nesmí běžet kolega za kolegu. Bohužel to tu nikdo nečte.", "Paragraph thirteen: no colleague may run another's leg. Sadly nobody here reads it."), [
         repair(("Vůz s pohárem uvízl", "The Trophy Cart Stuck"),
@@ -78,7 +76,7 @@ def fill(c):
             ("Pro běžce jsem namíchal odvar a k němu program, který počítá dávku. Jenže metoda s ním nakládá po svém a já mu nevěřím. Co vypíše?",
              "I mixed a draught for the runners and a program to work out the dose. But the method does as it likes with the number and I do not trust it. What does it print?"),
             by=person("Alchymista Gervás", "Gervase the Alchemist", "npc_elder"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jakou dávku program nakonec vypíše?", "What dose does the program print in the end?"),
             code="""
 int davka = 4;
 Zdvoj(davka);
@@ -100,7 +98,7 @@ void Zdvoj(int x)
              "Coloured ink and copies of the sheets by the hundred. So the slips are printed before the bouts. That is a production line."),
             object="crate", prompt=("Nahlédnout do bedny", "Look into the crate"),
             found=("V bedně leží celé archy žlutých lístků, ještě vlhké od barvy.", "The crate holds whole sheets of yellow slips, still wet with ink."),
-            goal=("Kouřící dílna", "The smoking workshop")),
+            goal=("Bedna se žlutými archy", "The crate of yellow sheets")),
         repair(("Kmen v cestě pro vodu", "A Fallen Tree on the Water Run"),
             ("Na cestě, kudy mi nosí vodu na lektvary, leží kmen. Sousedka na něj kouzlí, ale on se jí snad vysmívá. Pomoz jí, ať můžu zase míchat.",
              "A tree is blocking the road we use to fetch water for my draughts. My neighbour keeps trying her spell, but you'd think the tree was laughing at her. Give her a hand so I can get back to mixing."),

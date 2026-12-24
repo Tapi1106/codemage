@@ -21,7 +21,7 @@ def fill(c):
             object="find_papers", prompt=("Sebrat ohořelý útržek", "Pick up the charred scrap"), notes=[
                 ("Útržek se slovy: prohraješ nad propastí.", "A scrap reading: you will lose above the abyss."),
                 ("Útržek se slovy: dluh tvé matky mám já.", "A scrap reading: I hold your mother's debt."),
-                ("Útržek s usměvavou pečetí a podpisem P. K.", "A scrap with a smiling seal, signed P. C.")],
+                ("Útržek s usměvavou pečetí a podpisem P. K.", "A scrap with a smiling seal, signed P. K.")],
             goal=("Ohořelé útržky u polí", "The charred scraps by the fields")),
         cache(("Truhla s dlužním úpisem", "The Chest with the Note of Debt"),
             ("Kurzův člověk zamkl úpis na náš dům do truhly na kraji lesa a postavil k ní stráž. Zámek počítá, kolik z dluhu ještě zbývá, a počítá to v Kurzův prospěch. Prolom ho.",
@@ -60,7 +60,7 @@ def fill(c):
             ("Mám program, který otevírá spisy, a soudkyně chce vědět, v jakém pořadí se co stane. Řekni mi, co vypíše.",
              "I have a program that opens files, and the judge wants to know in what order things happen. Tell me what it prints."),
             by=person("Spisovatelka Hermína", "Hermina the Copyist", "npc_teacher"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("V jakém pořadí se ve výpisu objeví zprávy o spisu?", "In what order does the program print the messages about the case file?"),
             code="""
 using (var spis = new Spis())
 {
@@ -131,10 +131,10 @@ class Spis : IDisposable
             by=person("Zuzanina dcera Stázka", "Stacy, Susan's Daughter", "npc_villager"), obstacle="cart", prompt=("Opravit Stázčino kouzlo", "Fix Stacy's spell")),
         delivery(("Polévka pro paní Blýskavou", "Soup for Mother Gleam"),
             ("Paní Blýskavá se šla na chvíli projít mezi stromy. Od rána nejedla a o dům má starost. Zanes jí misku, peníze nechci.",
-             "Lady Gleam went to get some air in the woods. She hasn't eaten since morning and she's worried about her house. Take her a bowl. I don't want payment."),
+             "Mother Gleam went to get some air in the woods. She hasn't eaten since morning and she's worried about her house. Take her a bowl. I don't want payment."),
             to=person("Paní Blýskavá", "Mother Gleam", "npc_elder"), prompt=("Podat misku", "Hand her the bowl"),
             found=("Paní Blýskavá: Od rána mi kručí v břiše. Říkala jsem si, že si dám až doma, ale kdo ví, jestli se tam ještě dnes dostanu. Děkuju.",
-                   "Lady Gleam: My stomach's been rumbling all morning. I thought I'd wait till I got home, but who knows whether I'll get there today. Thank you.")),
+                   "Mother Gleam: My stomach's been rumbling all morning. I thought I'd wait till I got home, but who knows whether I'll get there today. Thank you.")),
         hunt(("Brouci v zásobách pro soud", "Beetles in the Court Supplies"),
             ("Brouci našli zásoby, které jsem cestou složila, a žerou i kmín. Někdo k němu přidal přílohy ke spisům a teď chroupou i ty. Vyžeň je odtamtud.",
              "The beetles found the supplies I set down along the way and they're eating even the caraway. Someone left court papers with it and now they're chewing on those too. Get the beetles out of there."),

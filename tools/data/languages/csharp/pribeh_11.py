@@ -42,7 +42,7 @@ def fill(c):
             ("Sepsala jsem pravidlo pro dvě čtvrti, ale nevím, která odpověď vyjde. Ověř mi to před pečetí.",
              "I wrote a rule for two quarters but I do not know which answer comes out. Check it before I seal."),
             by=person("Notářka Simona", "Simone the Notary", "npc_teacher"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jak se vypíše výsledek porovnání obou zápisů?", "How does the program print the result of comparing the two records?"),
             code="""
 var a = new Zaznam("Lojzík", 3);
 var b = new Zaznam("Lojzík", 3);
@@ -130,5 +130,5 @@ record Zaznam(string Jmeno, int Poradi);
              "I've lost the slips where I write down who passed and when. Gather them up, or I'll have to remember whether I was counting people or sheep yesterday."),
             ("Takže někdo prošel dvakrát ve stejnou chvíli. Buď má dvojče, nebo dvojí kopii.",
              "So someone passed twice at the same minute. Either they have a twin, or a second copy."),
-            object="find_papers", prompt=("Sebrat lístek", "Pick up the slip"), count=3, goal=("Záznamy pobřežní hlídky", "The scattered watch records")),
+            object="find_papers", prompt=("Sebrat lístek", "Pick up the slip"), count=3, goal=("Poházené záznamy stráže", "The scattered watch records")),
     ])

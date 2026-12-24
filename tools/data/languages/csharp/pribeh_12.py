@@ -61,7 +61,7 @@ def fill(c):
             ("Výdej jde přesně podle pořadí, jenže dnes se hádají. Řekni, co program vypíše, ať mě nikdo nepokárá.",
              "Issue goes strictly in order, but today they are arguing. Tell me what the program prints so nobody scolds me."),
             by=person("Fronťák Blažej", "Blaise the Queue Master", "npc_guard"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Která jména program vypíše a v jakém pořadí?", "Which names does the program print, and in what order?"),
             code="""
 var fronta = new Queue<string>();
 fronta.Enqueue("Eva");
@@ -79,7 +79,7 @@ Console.WriteLine(fronta.Peek());
              "A cart is blocking the road. My assistant tried a spell and it just rolled back a little. Help him get it out of the way before we end up with a second queue."),
             by=person("Pomocník Čeněk", "Vincent the Helper", "npc_villager"), obstacle="cart", prompt=("Opravit Čeňkovo kouzlo", "Fix Vincent's spell")),
         defend(("Výdej pod stráží", "Guarding the Weapon Issue"),
-            ("K bedenám s výzbrojí se žene parta, která chce zbraně bez čekání a hlavně bez stvrzenky. Ubraň zásoby, než se o výdej zase můžeme postarat sami.",
+            ("K bednám s výzbrojí se žene parta, která chce zbraně bez čekání a hlavně bez stvrzenky. Ubraň zásoby, než se o výdej zase můžeme postarat sami.",
              "A crowd is heading for the weapon crates. They want their kit without queuing and without signing for it. Guard the supplies until we can take over again."),
             ("Pořadí obnoveno. To je nejkrásnější slovo, které znám.", "Order restored. The loveliest phrase I know."),
             object="crate", prompt=("Postavit se k bedně se zbraněmi", "Stand by the weapons crate"), waves=[("bandit", 3), ("goblin", 3)],

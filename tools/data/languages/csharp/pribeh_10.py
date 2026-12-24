@@ -33,7 +33,7 @@ def fill(c):
             ("Zapsala jsem zbraně do programu, co čte čísla z jednoho řádku. Řekni mi, co vypíše, ať to mohu podepsat.",
              "I entered the weapons into a program that reads numbers from one line. Tell me what it prints so I can sign it."),
             by=KORDULA,
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Co se z jedné řádky přihlášky vypíše?", "What does the program print from this line of the entry form?"),
             code="""
 string radek = "3 5 2";
 int soucet = 0;
@@ -110,7 +110,7 @@ Console.WriteLine(soucet);
              "Someone is leading the messengers astray and the referees aren't getting their news. Light the lantern so the messengers know where to go, then hold the post until they're through."),
             ("Zprávy chodí. První z nich říká, že se koupil zítřek. Znovu. Tentokrát ho neprodali.",
              "Messages flow. The first says tomorrow has been bought again. This time it was not sold."),
-            object="lantern_post", prompt=("Zvednout lucernu a bránit", "Raise the lantern and defend"), waves=[("bandit", 2), ("skeleton", 3), ("bandit", 3)],
+            object="lantern_post", prompt=("Rozsvítit poselskou lucernu", "Light the messengers' lantern"), waves=[("bandit", 2), ("skeleton", 3), ("bandit", 3)],
             goal=("Stanoviště zpráv", "The message post")),
     ])
 
@@ -128,8 +128,8 @@ Console.WriteLine(soucet);
             ("Zanes ten lepenkový opasek kováři, on pozná řemeslo po zápachu. A nedej ho nikomu jinému, já už nevěřím ani poště.",
              "Take the cardboard belt to the smith, he can tell workmanship by smell. And give it to nobody else, I no longer trust even the post."),
             to=person("Kovář Radim", "Radim the Gate Smith", "npc_smith"), prompt=("Předat opasek", "Hand over the belt"),
-            found=("Radim: Lepidlo, barva a spěch. Tohle se vyrábí ve velkém, a ne u mě.",
-                   "Radim: Glue, paint and haste. This is made in bulk, and not by me.")),
+            found=("Radim: Lepidlo, barva a spěch. Těch padělků musí být víc. Mnou prošla jen poctivá kůže.",
+                   "Radim: Glue, paint and haste. There must be more of these fakes. The only belts I made were good leather.")),
         hunt(("Vlci po stopě zásilek", "Wolves on the Parcel Trail"),
             ("Cestou mě přepadají vlci. Ten největší mi už dvakrát roztrhl brašnu, jako by v ní nosili uzené. Vyžeň smečku, ať můžu znovu roznášet zásilky.",
              "Wolves keep ambushing me on the road. The biggest has torn my satchel twice, as if someone had packed it with smoked meat. Drive the pack away so I can deliver parcels again."),

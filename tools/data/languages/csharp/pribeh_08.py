@@ -7,15 +7,13 @@ SILVIE = person("Trenérka Silvie Jestřábová", "Coach Sylvie Hawke", "npc_ada
 
 def fill(c):
     c.main("r8_main", ("Prapor Orla", "The Eagle Banner"),
-        ("Sedmý a poslední kvalifikační prapor vlaje nad Věží, kde platí, že rozhodčí bere každou zbraň a každou disciplínu. Arcimág Tobiáš pouští dovnitř jen ty, kdo umí "
+        ("Sedmý a poslední turnajový prapor vlaje nad Věží, kde platí, že rozhodčí bere každou zbraň a každou disciplínu. Arcimág Tobiáš pouští dovnitř jen ty, kdo umí "
          "zápas připravit pro libovolného soupeře. Pomoz učencům Věže a vyzvi Generického Mága na vrcholu.",
-         "The seventh and last qualifying banner flies over the Tower, where the referee accepts any weapon and any discipline. Archmage Tobias lets in only those who can "
+         "The seventh and last tourney banner flies over the Tower, where the referee accepts any weapon and any discipline. Archmage Tobias lets in only those who can "
          "prepare a bout for any opponent. Help the scholars of the Tower and challenge the Generic Mage at the top."))
     c.main("r8_boss", ("Soupeř pro každého", "An Opponent for Anyone"),
-        ("Generický Mág je věžové kolo turnaje a kouzlí tvarem, do kterého se vejde jakýkoli typ, krátkou funkcí s půjčenou proměnnou a runami ze slovníku. "
-         "Když ho chytíš při seslání, rozbij kouzlo klávesou F: vnuť tvaru jiný typ, změň půjčenou proměnnou, anebo hledej runu, která ve slovníku není.",
-         "The Generic Mage is the tower round of the tourney. He casts with a shape that fits any type, a short function with a borrowed variable and runes from a dictionary. "
-         "Catch him casting and break the spell with F: force another type on the shape, change the borrowed variable or look up a rune that is not in the dictionary."))
+        ("Generický mág si pomáhá lambdou, filtrem a generickou metodou. Při sesílání stiskni F. Zmenši násobek, který lambda čte při zavolání, nech podmínku ve Where vyřadit silné runy nebo metodě Predano předej menší číslo.",
+         "The Generic Mage uses a lambda, a filter and a generic method. Press F while he casts. Lower the multiplier the lambda reads when called, make the Where condition reject the strong runes or pass a smaller number to Predano."))
 
     c.chain(8, SILVIE, ("Ta věž má pět set schodů a já s holí. Nahoru jdu jen jednou a pomalu.", "This tower has five hundred steps and I have a stick. I climb it once, slowly."), [
         cache(("Pořadí soupeřů", "The Order of Opponents"),
@@ -44,8 +42,8 @@ def fill(c):
                    "There are round dents by the stone and a drop of horse liniment along its top edge."),
             goal=("Kámen u kulatých stop", "The stone by the round prints")),
         hunt(("Zkouška před Orlem", "The Eagle's Test"),
-            ("Než tě pustím na vrchol, ukaž mi, že umíš bojovat v jednom kuse. Podél cesty se potulují Kamenní učedníci a jejich mistr, který nikdy neprohrál ve vlastní hlavě.",
-             "Before I let you to the summit, show me you can fight in one go. Stone Apprentices roam the roadside, with a master who has never lost, inside his own head."),
+            ("Než půjdeš dál, ukaž mi, že vydržíš celý zápas. Podél cesty se potulují Kamenní učedníci a jejich mistr. Prý nikdy neprohrál. Aspoň co si pamatuje on.",
+             "Before you go on, show me you can last a whole bout. The Stone Apprentices and their master are wandering by the road. He says he's never lost. Not that he remembers, anyway."),
             ("Dobrá rána. Stojíš líp než já v nejlepší sezoně. To už je taková nespravedlnost, že ji nevyslovím.",
              "Well struck. You stand better than I did in my best season. So unfair that I will not say it."),
             enemy="golem", count=2, champion=("Mistr z kamene", "The Stone Master"), strength=2.8, goal=("Stanoviště Kamenných učedníků", "The Stone Apprentices' post")),
@@ -57,7 +55,7 @@ def fill(c):
             ("Vymyslel jsem, jak rychle přehlédnout tabulku bodů. Než to předám rozhodčím, řekni mi, co to vypíše.",
              "I have devised a quick way to look over a table of scores. Before I hand it to the referees, tell me what it prints."),
             by=person("Učenec Ladislav", "Ladislas the Scholar", "npc_teacher"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaký počet a součet sudých bodů program vypíše?", "What count and total does the program print for the even scores?"),
             code="""
 int[] body = { 4, 7, 10, 3 };
 var sude = body.Where(b => b % 2 == 0);

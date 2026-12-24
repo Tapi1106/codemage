@@ -12,22 +12,20 @@ def fill(c):
          "The knockout rounds begin above the abyss, where the discipline is balance: if you point at an opponent, you had better know he is still standing there. Warden Vesna watches the ledges "
          "and Sir Lawrence is expected to win easily. Help the people of the ledges, then go down after the Shadow lurking below."))
     c.main("r6_boss", ("Stín za praporem", "The Shadow behind the Banner"),
-        ("Stín je propastné kolo turnaje. Útočí ranami přes odkazy: ránou přes adresu, zásobou ran uloženou stranou a úderem, který smí držet jen jeden. "
-         "Když ho chytíš při seslání, rozbij kouzlo klávesou F: přesměruj odkaz jinam, vyprázdni zásobu ran, anebo předej držení úderu někomu jinému.",
-         "The Shadow is the abyss round of the tourney. It strikes through links: a wound aimed by address, a store of wounds kept aside and a blow that only one may hold. "
-         "Catch it casting and break the spell with F: point the link elsewhere, empty the store of wounds or hand the blow to someone else."))
+        ("Stín používá dvě jména pro stejné pole. Když v upravitelném řádku snížíš položku v kopie nebo ozvena, snížíš zároveň hodnotu, ze které se počítá rána. U Přesunu zkus přepsat uder na null. Operátor ?? pak vezme zbytek, který je nula.",
+         "The Shadow uses two names for the same array. Lower the entry through kopie or ozvena on the editable line and you also lower the value used for the strike. For Shift, set uder to null. The ?? operator then uses zbytek, which is zero."))
 
     c.chain(6, LOJZIK, ("Účet od Tří žejdlíků mi došel, teď píšu na ubrousek.", "My bill from the Three Tankards is full, I now write on a napkin."), [
         scout(("Co zbylo po souboji", "What the Bout Left Behind"),
             ("Vavřinec prohrál dřív, než jsem si stihl ořezat tužku, a přitom měl vyhrát. U vody po souboji zbyl kus žlutého papíru. Přečti ho, třeba zjistíme, proč ten zápas skončil tak rychle.",
              "Sir Lawrence lost before I could sharpen my pencil, and he was the favourite. There's a scrap of yellow paper by the water where they fought. Read it and see if it tells us why the bout ended so quickly."),
-            ("Takže nic. Lana jsou napjatá, prkna celá. Vavřinec prohrál dobrovolně, a to je nejhorší zpráva, kterou jsem kdy psal na ubrousek.",
-             "So nothing. Ropes taut, planks whole. Sir Lawrence lost on purpose, the worst news I ever wrote on a napkin."),
+            ("Na žlutém lístku někdo napsal „prohra“ i jeho jméno. Výmluvy si Vavřinec obvykle chystá sám. Tuhle mu někdo napsal předem.",
+             "Someone put ‘loss’ on the yellow slip, with his name. Sir Lawrence usually makes his own excuses. This time someone wrote one for him in advance."),
             object="find_papers", prompt=("Přečíst žlutý lístek", "Read the yellow slip"),
             found=("Na lístku je Vavřincovo jméno a pod ním jediné slovo: prohra.",
                    "The slip bears Sir Lawrence's name and a single word beneath it: loss."),
-            goal=("Kotva visutého mostu", "The bridge anchor")),
-        gather(("Sázkové lístky z římsy", "Betting Slips on the Ledges"),
+            goal=("Lístek po Vavřincově souboji", "The slip from Sir Lawrence's bout")),
+        gather(("Lístky mezi krystaly", "Betting Slips among the Crystals"),
             ("Po zápase se rozletěly mezi krystaly lístky. Když je všechny seberu, uvidím, kolik lidí vsadilo na Vavřincovu prohru ještě před zápasem. Pomoz mi.",
              "After the bout slips scattered among the crystals. If I gather them all I shall see how many staked on Sir Lawrence losing before it began. Help me."),
             ("Čtyři lístky, všechny na prohru, všechny s razítkem usměvavé tváře. To razítko znám. Pankrác se usmívá i když prohrává, a teď prý nikdy.",
@@ -37,7 +35,7 @@ def fill(c):
                 ("Lístek zaklíněný v trhlině skály, čerstvě vytištěný.", "A slip wedged in a crack, freshly printed."),
                 ("Na rubu dalšího lístku zůstal otisk prstu od inkoustu.", "There's an inky fingerprint on the back of another slip."),
                 ("Poslední lístek někdo místo podpisu opatřil usměvavou tváří.", "Someone drew a smiling face on the last slip in place of a signature.")],
-            goal=("Poletující lístky", "Fluttering slips")),
+            goal=("Rozlétlé sázky z bojiště", "The scattered wagers")),
         defend(("Výsledky pod stráží", "Results under Guard"),
             ("Kdosi se chce zmocnit výsledkové tabule, aby ji přepsal. Když zmizí, nikdo nezjistí, kdo vsadil na co. Ubraň ji, než z ní někdo strhne listinu.",
              "Somebody wants to seize the results board and rewrite it. If it disappears nobody will know who staked what. Guard it before someone tears the results down."),
@@ -81,7 +79,7 @@ def fill(c):
             ("Vavřinec chtěl mapu trasy a já mu ji dala, ale pak jsme oba tvrdili, že ta druhá je špatně. Vypiš, co vlastně program ukáže.",
              "Sir Lawrence wanted a map of the course and I gave him one, then we both claimed the other's was wrong. Tell me what the program shows."),
             by=person("Kartografka Rozálie", "Rosalie the Mapmaker", "npc_monk"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaké počty položek program vypíše u obou map?", "What counts does the program print for the two maps?"),
             code="""
 var moje = new List<int> { 1, 2, 3 };
 var jeho = moje;

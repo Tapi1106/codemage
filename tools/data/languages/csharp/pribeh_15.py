@@ -59,7 +59,7 @@ def fill(c):
             ("Napsal jsem si zkoušku, co má hlídat loukotě. Než jí uvěřím, řekni mi, co vypíše.",
              "I wrote a test to keep an eye on the spokes. Before I believe it, tell me what it prints."),
             by=person("Kolář Oldřich", "Ulrich the Wheelwright", "npc_smith"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jak dopadne výpis ze zkoušky loukotí?", "What does the spoke test print?"),
             code="""
 int[] loukote = { 8, 8, 7, 8 };
 int chyby = 0;

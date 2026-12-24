@@ -12,10 +12,8 @@ def fill(c):
          "The third banner waits in the mountains, where the discipline is called stamina: whoever starts must climb to the top and not forget which step they are on. "
          "Coach Sylvie says that whoever cannot repeat cannot train. Help the mountain folk and challenge the Avalanche Golem at the summit."))
     c.main("r3_boss", ("Kámen za kamenem", "Stone after Stone"),
-        ("Lavinový Golem je horské kolo turnaje a valí na tebe kameny pořád dokola. Když ho chytíš při seslání, stiskni F a rozbij jeho cyklus: "
-         "buď ať neproběhne ani jednou, nebo ho zacykli navždy. Nekonečnou smyčku hra zastaví a kouzlo se rozpadne.",
-         "The Avalanche Golem is the mountain round of the tourney and keeps rolling stones at you. Catch it casting, press F and break its loop: "
-         "either make it not run even once, or make it run for ever. The game stops an endless loop and the spell falls apart."))
+        ("Lavinový golem zesiluje rány každým průchodem smyčkou. Při sesílání stiskni F. U laviny a otřesů zkrať smyčku, která přičítá sílu. U valounů zvětši krok, o který v každém kole klesne výška.",
+         "The Avalanche Golem adds strength to its strikes on every loop iteration. Press F while it casts. Shorten the loop that adds strength to the avalanche or tremors. For the boulders, increase the amount subtracted from the height each time."))
 
     c.chain(3, SILVIE, ("Koleno mi předpovídá počasí a tvoje chyby. Obojí vychází.", "My knee forecasts the weather and your mistakes. Both come true."), [
         trial(("Tři pulzy do kopce", "Three Pulses Uphill"),
@@ -57,8 +55,8 @@ def fill(c):
         gather(("Zaběhlé ovce", "Strayed Sheep"),
             ("Praporový pochod vyplašil stádo. Jehňatům jsem uvázal na krk barevné stuhy, abych je rozeznal, a teď jich pár leží v trávě. Najdi je, třeba podle nich poznám, kudy šla.",
              "The banner march startled my flock. I tied coloured ribbons round the lambs' necks to tell them apart, and now some are lying in the grass. Find them and I might be able to tell which way the lambs went."),
-            ("Tak k seníku! Všechna tři jsou v seně a jedno spí v Vavřincově přilbici. Ať si ji nechá, mně je jedno jedno.",
-             "So, to the hay barn! All three are in the hay and one is asleep in Sir Lawrence's helmet. Let him keep it, one lamb is nothing to me."),
+            ("Podle stuh poznám, že se jehňata stočila ze svahu dolů. Půjdu pro ně, než jim vlci vymyslí vlastní turnaj.",
+             "The ribbons tell me the lambs turned downhill. I'll go after them before the wolves arrange a tourney of their own."),
             object="find_cloth", prompt=("Zvednout ovčí stuhu", "Pick up the lamb's ribbon"), notes=[
                 ("Na první stuze ulpěl chomáček vlny.", "A tuft of wool is caught on the first ribbon."),
                 ("Druhá stuha leží mezi kamínky, které se sesypaly ze svahu.", "The second ribbon lies among pebbles that tumbled down the slope."),
@@ -90,7 +88,7 @@ def fill(c):
             ("Když mi do štoly přijde rozhodčí, chce počet vozíků. Napsal jsem si na to smyčku, ale řekl bych, že počítá jinak než já. Co vypíše?",
              "When the referee comes into my gallery, he wants the cart count. I wrote a loop for it, but I suspect it counts differently from me. What does it print?"),
             by=person("Horník Ignác", "Ignatius the Miner", "npc_smith"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaký součet vypíše smyčka?", "What total does the loop print?"),
             code="""
 int soucet = 0;
 for (int i = 0; i < 5; i += 2)
@@ -154,8 +152,8 @@ Console.WriteLine(soucet);
     c.chain(3, person("Stavitelka lávek Agáta", "Agatha the Footbridge Builder", "npc_villager"),
         ("Každé prkno si nejdřív prošlápnu, než mu uvěřím.", "I step on every plank before I believe in it."), [
         repair(("Kmen v trase běhu", "A Fallen Tree on the Course"),
-            ("Do trasy horského běhu se sesunul kmen a horský běh nemůže dál. Syn souseda na něj kouzlí od rána, ale kmen se jen pootočí a vrátí zpátky. Pomoz mu.",
-             "A tree has slid onto the course and the mountain run cannot go on. The neighbour's son has been casting since morning, but the trunk only turns a little and rolls back. Help him."),
+            ("Do trasy běhu se sesunul kmen a závodníci přes něj neprojdou. Sousedův Mikuláš na něj kouzlí od rána. Kmen se jen pootočí a sklouzne zpátky. Pomoz mu.",
+             "A tree slid onto the race course, blocking the runners. Nicholas next door has been casting at it all morning. It just turns a little and slides back. Lend him a hand."),
             by=person("Sousedův Mikuláš", "Nicholas next door", "npc_villager"), obstacle="log", prompt=("Opravit Mikulášovo kouzlo", "Fix Nicholas's spell")),
         delivery(("Zpráva pro trenérku", "Word for the Coach"),
             ("Silvie čeká na zprávu, jestli je trasa pro horský běh zase volná. Řekni jí, že je. Já si zatím sednu, už toho chození mám za dnešek dost.",

@@ -12,10 +12,8 @@ def fill(c):
          "Before the final the seven banners are carried to the old temple at the Core, where one swears the bouts will be fair. The Keeper of the Core lets in only those who know what to do "
          "when something goes wrong. Walk the temple, help its people and face what dwells deep behind the altar."))
     c.main("r9_boss", ("Soupeř bez pravidel", "The Opponent without Rules"),
-        ("V Jádru čeká tvor, který se nedrží žádných pravidel turnaje. Jeho kouzla stojí na tom, co jazyk nezaručuje, a na výjimkách. Když ho chytíš při seslání, "
-         "stiskni F a rozbij je: nech proměnnou bez hodnoty, vyhoď výjimku, aby ji zachytil, anebo sáhni za konec pole.",
-         "A creature that keeps no rules of the tourney waits in the Core. Its spells rest on what the language does not guarantee and on exceptions. Catch it casting, "
-         "press F and break them: leave a variable without a value, throw an exception for it to catch or reach past the end of an array."))
+        ("Tvor v Jádru zdvojnásobuje nastavenou sílu a u dvou ran zachytává výjimky. Při sesílání stiskni F. Zmenši nastavenou sílu, u Přetečení použij index mimo pole nebo metodě Utok předej číslo nad deset, aby se spustila větev catch.",
+         "The creature in the Core doubles its assigned strength and catches exceptions in two other strikes. Press F while it casts. Lower the assigned strength, use an out-of-range index for Overflow or pass a number greater than ten to Utok to make the catch block run."))
 
     c.chain(9, NIKDO, ("Jmenuju se Nikdo. Zeptej se za deset dní a možná se ani to nedozvíš.", "My name is Nobody. Ask again in ten days and you may not even learn that."), [
         defend(("Přepadení u praporů", "Ambush at the Banners"),
@@ -31,7 +29,7 @@ def fill(c):
              "Behind the altar lies a chest with papers saying who wanted you to fail. Skeletons guard it. Open it and read for yourself, I will not make it public."),
             ("Takže to máš. Ten, kdo platil za přepadení, se podepsal jen dvěma písmeny. Tvoje finále se už koupit nedá, protože já ho koupím dřív.",
              "So you have it. Whoever paid for the ambush signed with only two letters. Your final can no longer be bought, because I will buy it first."),
-            enemy="skeleton", guards=3, found=("Listina: úhrada za přepadení, podpis P. K., a přiložený žlutý lístek.", "A receipt: payment for the ambush, signed P. C., with a yellow slip pinned to it."),
+            enemy="skeleton", guards=3, found=("Listina: úhrada za přepadení, podpis P. K., a přiložený žlutý lístek.", "A receipt: payment for the ambush, signed P. K., with a yellow slip pinned to it."),
             goal=("Truhla za oltářem", "The altar chest")),
     ], guild=True)
 
@@ -41,7 +39,7 @@ def fill(c):
             ("Než mě pustili, dali mi hádanku. Říkají, že kdo ji neuhodne, spí venku. Venku je zima. Pomoz mi.",
              "Before letting me in they set a puzzle. Whoever misses it sleeps outside. It is cold outside. Help me."),
             by=person("Poutnice Františka", "Francesca the Pilgrim", "npc_villager"),
-            question=("Co program vypíše?", "What does the program print?"),
+            question=("Jaká slova program vypíše a v jakém pořadí?", "Which words does the program print, and in what order?"),
             code="""
 try
 {
@@ -124,7 +122,7 @@ finally { Console.Write("konec"); }
 
     c.chain(9, person("Poutní vrátný Kuneš", "Kunesh the Gatekeeper", "npc_knight"),
         ("Klíče nosím v botě, ať mi je nikdo nevezme.", "I carry the keys in my boot so no one can take them."), [
-        repair(("Balvan na nádvoří", "A Boulder in the Courtyard"),
+        repair(("Kunešův balvan u oltáře", "Kunesh's Boulder near the Altar"),
             ("Balvan se skutálel na nádvoří. Můj syn kouzlí, ale kouzlo se mu v půlce sesype na hromádku jisker. Pomoz mu.",
              "A boulder has rolled onto the courtyard. My son is casting, but halfway through the spell collapses into a heap of sparks. Help him."),
             by=person("Vrátného syn Ondra", "Andy the Gatekeeper's Son", "npc_villager"), obstacle="rock_big", prompt=("Opravit Ondrovo kouzlo", "Fix Andy's spell")),
