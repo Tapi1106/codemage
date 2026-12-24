@@ -64,6 +64,13 @@ func _init() -> void:
 			_branch.set_item_metadata(index, branch.id)
 			var item := UiTheme.make_menu_item(Button.new())
 			item.text = Skills.txt(branch.name)
+			var element_index := Skills.element_index(branch.id)
+			if element_index >= 0:
+				var element := Skills.element_info(element_index)
+				item.tooltip_text = "%s – %s" % [Skills.element_code(element.enum), Skills.txt(element.effect)]
+				_branch.set_item_tooltip(index, item.tooltip_text)
+				if index == 0:
+					_branch.tooltip_text = item.tooltip_text
 			item.toggle_mode = true
 			item.button_group = group
 			item.set_pressed_no_signal(index == 0)
@@ -121,6 +128,7 @@ func _change_branch(index: int) -> void:
 
 func _set_branch(index: int) -> void:
 	_branch.select(index)
+	_branch.tooltip_text = _branch.get_item_tooltip(index)
 	for i in _branch_list.get_child_count():
 		_branch_list.get_child(i).set_pressed_no_signal(i == index)
 	_graph.show_branch(_branch.get_item_metadata(index))

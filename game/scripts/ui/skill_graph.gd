@@ -1,7 +1,7 @@
 extends "res://scripts/ui/graph_canvas.gd"
 ## Vždy zobrazí celou jednu větev; názvy uzlů se vejdou i při čitelném písmu.
 
-const CARD := Vector2(178, 60)
+const CARD := Vector2(188, 68)
 const GAP := 20.0
 
 var _positions := {}
@@ -38,7 +38,7 @@ func _add_node(node: Dictionary) -> void:
 	button.pressed.connect(chosen.emit.bind(str(node.id)))
 	var marker := TextureRect.new()
 	marker.name = "NodeState"
-	marker.position = Vector2(6, 22)
+	marker.position = Vector2(6, (CARD.y - 16) / 2.0)
 	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(marker)
 	var title := Label.new()
