@@ -145,3 +145,7 @@ Pokud chyba ukazuje na `game/bin/libcpplite.windows.template_debug.x86_64.dll`, 
 
 ## Snímek okna většího než monitor
 - Okno s rámečkem Windows zmenší na plochu. V nástroji nastav `DisplayServer.window_set_flag(WINDOW_FLAG_BORDERLESS, true)`, počkej snímek a potom `DisplayServer.window_set_size(Vector2i(3840, 2160))`.
+
+## Hra zamrzne při přechodu mezi oblastmi (hlavní vlákno čeká na vedlejší)
+- Příčina: `ShaderMaterial.duplicate()` a podobná volání ve vedlejším vlákně čekají na odpověď vykreslovače z hlavního vlákna. Když hlavní vlákno zrovna čeká přes `WorkerThreadPool.wait_for_task_completion`, čekají obě navždy.
+- Řešení: hlavní vlákno čeká jen přes `WorldTerrain._serve_until()`, které mezitím odpovídá (`RenderingServer.force_sync()`). Nikdy nečekej na úlohu se stavbou světa přímo.
