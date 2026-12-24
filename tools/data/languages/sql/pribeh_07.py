@@ -47,7 +47,7 @@ def fill(s):
             enemy="skeleton", guards=3, found=("Truhla je plná rukávů s datem. Poslední končí: ten pátý čte, co si píšu.",
                 "The chest is full of dated sleeves. The last one ends: the fifth one reads what I write."),
             own=task(("Založ tabulku rukavy se sloupci jmeno (text, klíč) a kdo (text, který je sám „posel“, když ho nikdo nevyplní). Pak do ní z tabulky listky přidej všechna jména.",
-                      "Create a table rukavy with the columns jmeno (text, the key) and kdo (text that is by itself „posel“, messenger, when nobody fills it in). "
+                      "Create a table rukavy with the columns jmeno (text, the key) and kdo (text that is by itself “posel”, messenger, when nobody fills it in). "
                       "Then add every name from the table listky into it."),
                 starter="CREATE TABLE rukavy (\n    jmeno TEXT PRIMARY KEY,\n    kdo TEXT\n);\nINSERT INTO rukavy (jmeno)\nSELECT jmeno FROM listky;\n",
                 solution="CREATE TABLE rukavy (\n    jmeno TEXT PRIMARY KEY,\n    kdo TEXT DEFAULT 'posel'\n);\nINSERT INTO rukavy (jmeno)\nSELECT jmeno FROM listky;\n",
