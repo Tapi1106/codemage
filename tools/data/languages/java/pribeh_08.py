@@ -32,7 +32,7 @@ def fill(j):
             question=("Sítem projdou jen dlouhá jména. Kolik jich zbyde?", "Only long names pass the sieve. How many remain?"),
             code="""
 void main() {
-    var byliny = java.util.List.of("mata", "hermanek", "anyz");
+    var byliny = List.of("mata", "hermanek", "anyz");
     long n = byliny.stream()
         .filter(b -> b.length() > 4)
         .count();
