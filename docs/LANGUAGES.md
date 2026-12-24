@@ -6,11 +6,12 @@ Hráč si v nové hře vybere jazyk: C++, Python, JavaScript, C#, Java, C nebo S
 
 | Část | Soubor |
 |---|---|
-| Popis jazyka (název, startovní kód, háčky, cesty k datům) | `game/data/languages/<id>/language.json`, čte ho `CodeLanguage` |
-| Obsah jazyka | `game/data/languages/<id>/*.json`, generuje `tools/data/languages/` |
-| Interprety | `game/scripts/systems/lang/`: `js_runtime.gd`, `typed_runtime.gd` (C# a Java), `c_runtime.gd`, `sql_runtime.gd` |
+| Popis jazyka (název, startovní kód, háčky, klíčová slova) | `game/scripts/systems/lang/profile_<id>.gd`, čte ho `CodeLanguage` |
+| Obsah jazyka | `game/data/languages/<id>/*.json`, generuje `tools/data/languages/`. Jazyk se v menu nabídne, až když existuje jeho `quests.json` |
+| Interprety | `game/scripts/systems/lang/`: `js_*.gd`, `typed_*.gd` s `csharp_runtime.gd` a `java_runtime.gd`, `c_*.gd`, `sql_*.gd` |
 | Společný základ interpretů (limity, hlášky, volání hry) | `game/scripts/systems/lang/lang_runtime.gd` |
-| Porovnání se skutečnými překladači | `game/tests/lang/<id>/` |
+| Porovnání interpretů se skutečnými překladači | `game/tests/lang/<id>/` |
+| Ověření obsahu skutečnými překladači | `tools/data/languages/verify.py` |
 | C++ | `cpplite` (GDExtension), data v `game/data/quests` a dalších původních souborech |
 | Python | `python_runtime.gd` |
 
