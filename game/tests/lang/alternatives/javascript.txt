@@ -3694,3 +3694,383 @@ function vysledek(hlasy) {
     }
     return ano + ":" + ne;
 }
+### r14_q01
+function castka(text) {
+    const t = text.trim();
+    if (!/^\d+$/.test(t)) return null;
+    return Number(t);
+}
+### r5_q07
+function zkratka(nazev) {
+    return nazev.split(/\s+/).filter(Boolean).map(s => s[0].toUpperCase()).join("");
+}
+### r10_q06
+const polozky = readline().split(/\s*,\s*/).map(s => s.trim()).filter(Boolean)
+polozky.forEach((p, i) => console.log(`${i + 1}. ${p}`))
+console.log(`Celkem: ${polozky.length}`)
+### r1_q09
+const HODNOTA = 12
+
+function trzba(jablka, hrusky) {
+  let a = jablka * 3, b = hrusky * 4
+  let celkem = a + b
+  let zl = ~~(celkem / HODNOTA)
+  return zl.toString() + " zl. " + String(celkem % HODNOTA) + " gr."
+}
+
+console.log(trzba(5, 2))
+### r2_q03
+function stavBylin(dny) {
+    switch (true) {
+        case dny === 0: return "čerstvá"
+        case dny <= 3: return "dobrá"
+        case dny <= 7: return "suchá"
+        default: return "k vyhození"
+    }
+}
+### r2_q09
+const hlaseni = (lidi, ohen, noc) => lidi === 0 ? "klid" : (noc && !ohen) || lidi > 10 ? "poplach" : "pozor";
+### r3_q05
+function hodinySvetla(olej) {
+    let hodiny = 0, davka = 7;
+    ven: while (true) {
+        if (olej < davka) break ven;
+        olej -= davka++;
+        ++hodiny;
+    }
+    return hodiny;
+}
+### r3_q09
+function schody(radky) {
+    return Array.from({ length: radky }, (_, i) => "*".repeat(i + 1)).join("\n");
+}
+### r3_q09
+function schody(radky) {
+    return [...Array(radky).keys()].map(i => "".padStart(i + 1, "*")).join(`\n`);
+}
+### r3_grand_ritual
+function svitiveDvojice(n) {
+    let pocet = 0;
+    const runy = new Array(n).fill(0).map((x, i) => i + 1);
+    for (const [i, a] of runy.entries()) {
+        pocet += runy.slice(i + 1).filter(b => !((a + b) % 3)).length;
+    }
+    return pocet;
+}
+### r5_q03
+function nejdelsi(slova) {
+    return slova.reduce((a, b) => b.length > a.length ? b : a, "");
+}
+### r5_q10
+function nejsussiRadek(mapa) {
+    let index = -1, max = -Infinity;
+    for (const i in mapa) {
+        const pocet = [...mapa[i]].filter(z => z == '.').length;
+        if (pocet > max) { max = pocet; index = Number(i); }
+    }
+    return index;
+}
+### r5_q02
+function zisk(platby) {
+    var celkem = 0
+    var i = 0
+    do {
+        if (platby.length === 0) break
+        celkem += platby[i] - 1
+        i++
+    } while (i < platby.length)
+    return celkem
+}
+### r6_q05
+function hloubka(rimsa) {
+    return typeof rimsa?.hloubka === "number" ? rimsa.hloubka : -1;
+}
+### r6_q08
+function jmenoBrodu(kraj) {
+    let jmeno
+    try {
+        jmeno = kraj.reka.brod.jmeno
+    } catch (e) {
+        jmeno = undefined
+    }
+    jmeno ??= "neznámý"
+    return jmeno
+}
+### r12_q01
+function vracejiciSe(jmena) {
+    const videne = new Set()
+    return jmena.filter((j, i) => {
+        const podruhe = videne.has(j) && jmena.slice(0, i).filter(x => x === j).length === 1
+        videne.add(j)
+        return podruhe
+    })
+}
+### r12_q02
+function zasoby(pohyby) {
+    const sklad = new Map();
+    pohyby.forEach(([k, v]) => sklad.set(k, (sklad.get(k) ?? 0) + v));
+    return new Map([...sklad].filter(([, v]) => v !== 0));
+}
+### r12_q05
+function nejcennejsi(sklad) {
+    const serazene = Object.entries(sklad)
+        .map(([nazev, z]) => [nazev, z.kusy * z.cena])
+        .sort(([a, x], [b, y]) => y - x || (a < b ? -1 : a > b ? 1 : 0));
+    return serazene[0]?.[0] ?? "";
+}
+### r11_boss
+function kniha(zaznamy) {
+    const celkem = zaznamy.reduce((s, z) => (s += z.castka), 0);
+    const nejvic = [...zaznamy].sort((a, b) => b.castka - a.castka)[0]?.jmeno ?? null;
+    const ctvrti = Object.fromEntries(
+        [...new Set(zaznamy.map(z => z.ctvrt))].map(c => [c, zaznamy.filter(z => z.ctvrt === c).reduce((s, z) => s + z.castka, 0)]));
+    const nadPrumer = zaznamy.filter(z => z.castka > celkem / zaznamy.length).map(({ jmeno }) => jmeno);
+    return { celkem, nejvic, ctvrti, nadPrumer };
+}
+### r9_q02
+function rokZapisu(text) {
+    try {
+        const { rok = -1 } = JSON.parse(text) || {};
+        return rok;
+    } catch {
+        return -1;
+    }
+}
+### r14_boss
+function kniha(zapisy) {
+    const dluhy = {}, zamitnute = []
+    for (const [i, zapis] of zapisy.entries()) {
+        const [jmeno, prikaz, n, ...dalsi] = zapis.split(" ")
+        const zamitni = duvod => zamitnute.push({ radek: i + 1, duvod })
+        if (!jmeno || !n || dalsi.length || !/^(dluží|platí)$/.test(prikaz)) { zamitni("tvar"); continue }
+        if (!/^[1-9]\d*$/.test(n)) { zamitni("částka"); continue }
+        dluhy[jmeno] ||= 0
+        if (prikaz === "platí" && +n > dluhy[jmeno]) zamitni("přeplatek")
+        else dluhy[jmeno] += prikaz === "platí" ? -n : +n
+        if (!dluhy[jmeno]) delete dluhy[jmeno]
+    }
+    return { dluhy, zamitnute }
+}
+### r4_q11
+function vez(n) {
+    // bez cyklů (for i while nejsou potřeba)
+    return n <= 0 ? "" : n === 1 ? `${n}` : `${n} ${vez(n - 1)} ${n}`
+}
+### r10_boss
+let vahy = readline().split(" ").filter(x => x !== "").map(Number);
+const prikazy = {
+    pridej: v => { vahy.push(v); },
+    nad: m => console.log(vahy.filter(v => v > m).length),
+};
+let r;
+while ((r = readline()) !== null) {
+    const [p, x] = r.split(" ");
+    if (p in prikazy) {
+        if (!x || !Number.isFinite(+x)) console.log("chybné číslo");
+        else prikazy[p](+x);
+    } else if (p === "soucet") console.log(vahy.reduce((a, b) => a + b, 0));
+    else if (p === "nejtezsi") console.log(vahy.length ? Math.max(...vahy) : "-");
+    else console.log("neznámý příkaz");
+}
+### r8_q09
+const vetsiNez = mez => x => x > mez;
+
+function vyber(sily, mez) {
+    return sily.filter(vetsiNez(mez));
+}
+### r13_q05
+function vyloha(kameny) {
+    const nej = kameny.toSorted((a, b) => b.cena - a.cena).slice(0, 3);
+    return [nej.map(k => k.nazev), kameny.map(k => k.nazev)];
+}
+### r13_q02
+function odlitek(forma, radek, sloupec, znak) {
+    return [forma, forma.map((r, i) => r.map((z, j) => i === radek && j === sloupec ? znak : z))];
+}
+### field_10_7
+function soucet(radek) {
+    return radek.split(" ").map(Number).reduce((s, x) => s + x, 0);
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    const testy = [[0, 1, 0], [5, 2, 3], [4, 2, 2]];
+    testy.forEach(([k, v, c]) => {
+        if (balicky(k, v) != c) throw new Error(`chyba pro ${k}/${v}`);
+    });
+}
+### r14_q01
+function castka(text) {
+    const shoda = text.trim().match(/^(\d+)$/);
+    return shoda ? parseInt(shoda[1], 10) : null;
+}
+### r14_boss
+function kniha(zapisy) {
+    const dluhy = {}, zamitnute = [];
+    zapisy.forEach((zapis, i) => {
+        const m = /^(\S+) (dluží|platí) (\S+)$/.exec(zapis);
+        if (!m) { zamitnute.push({ radek: i + 1, duvod: "tvar" }); return; }
+        const [, jmeno, prikaz, text] = m;
+        const n = Number(text);
+        if (!Number.isInteger(n) || n <= 0) { zamitnute.push({ radek: i + 1, duvod: "částka" }); return; }
+        const stav = dluhy[jmeno] || 0;
+        const novy = prikaz === "dluží" ? stav + n : stav - n;
+        if (novy < 0) { zamitnute.push({ radek: i + 1, duvod: "přeplatek" }); return; }
+        if (novy === 0) delete dluhy[jmeno]; else dluhy[jmeno] = novy;
+    });
+    return { dluhy, zamitnute };
+}
+### r3_q09
+function schody(radky) {
+    let vysledek = "";
+    for (let i = 1; i <= radky; i++) vysledek += "*".repeat(i) + "\n";
+    return vysledek.replace(/\n$/, "");
+}
+### r5_q07
+function zkratka(nazev) {
+    return (nazev.match(/(?<=^| )\S/g) || []).join("").toLocaleUpperCase("cs");
+}
+### r12_q05
+function nejcennejsi(sklad) {
+    let nej = "", max = -1;
+    for (const nazev of Object.keys(sklad).sort()) {
+        const h = sklad[nazev].kusy * sklad[nazev].cena;
+        if (h > max) [nej, max] = [nazev, h];
+    }
+    return nej;
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    const testy = [{ kusy: 0, v: 4, cekam: 0 }, { kusy: 9, v: 4, cekam: 3 }, { kusy: 8, v: 4, cekam: 2 }];
+    for (const { kusy, v, cekam } of testy) {
+        const dostal = balicky(kusy, v);
+        if (!Object.is(dostal, cekam)) throw new Error(String.raw`chyba` + JSON.stringify({ kusy, v }));
+    }
+}
+### r15_boss
+const stolice = {};
+
+function median(cisla) {
+    return stolice.dil(cisla);
+}
+
+function zkus() {
+    const testy = [
+        [[], null],
+        [[1, 100, 9], 9],
+        [[9, 1], 5],
+    ];
+    testy.forEach(([vstup, cekam]) => {
+        const kopie = [...vstup];
+        const dostal = median(vstup);
+        if (dostal !== cekam || vstup.toString() !== kopie.toString()) {
+            throw new Error("medián nesedí");
+        }
+    });
+}
+### r2_q03
+function stavBylin(dny) {
+    const meze = [[0, "čerstvá"], [3, "dobrá"], [7, "suchá"]];
+    return meze.find(([m]) => dny <= m)?.[1] ?? "k vyhození";
+}
+### r8_q05
+function naOpravu(golemove, mez) {
+    return golemove
+        .filter(({ vydrz }) => vydrz < mez)
+        .map(({ jmeno }) => jmeno);
+}
+### r10_q01
+const [jmeno, obec] = [readline(), readline()]
+const n = [...jmeno, ...obec].length
+console.log(`Komu: ${jmeno}
+Kam: ${obec}
+Znaků: ${n}`)
+### r10_q07
+let n = parseInt(readline()), soucet = 0, max = -1, kde = "žádný"
+while (n--) {
+    let [m, d] = readline().split(" ")
+    d = parseInt(d)
+    soucet += d
+    if (d > max) max = d, kde = m
+}
+console.log("Celkem: %d", soucet)
+console.log("Nejdelší úsek: %s", kde)
+### r1_q03
+function zbyvaHodin(celkem, hotovo, zaHodinu) {
+    return Number(((celkem - hotovo) / zaHodinu).toFixed(2));
+}
+### r6_q09
+function pridej(fronta, { co, spech }) {
+    return spech ? [co].concat(fronta) : fronta.concat([co]);
+}
+### r3_q03
+function hlasky(delka, rozestup) {
+    let pocet = 0;
+    for (let metr = 0; metr <= delka; metr++) {
+        if (metr % rozestup === 0) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+### r1_road_lanterns
+function doStridani(minuta) {
+    let zbyva = 90;
+    for (let i = 0; i < minuta; i++) {
+        zbyva--;
+        if (zbyva === 0) zbyva = 90;
+    }
+    return zbyva;
+}
+### r7_q04
+class Stit {
+    constructor(odolnost) {
+        this.odolnost = odolnost;
+    }
+
+    zasah(rana) {
+        this.odolnost = this.odolnost - rana;
+        return this.odolnost > 0;
+    }
+}
+
+function vydrzi(odolnost, rany) {
+    const stit = new Stit(odolnost);
+    for (const rana of rany) {
+        if (!stit.zasah(rana)) {
+            return false;
+        }
+    }
+    return true;
+}
+### r9_q07
+class ChybaRuny extends Error {
+    constructor(runa) {
+        super("vadná runa " + runa);
+        this.name = "ChybaRuny";
+        this.runa = runa;
+    }
+}
+
+function zkontroluj(runa) {
+    try {
+        if (runa === "x") {
+            const chyba = new ChybaRuny(runa);
+            throw chyba;
+        }
+        return "v pořádku";
+    } catch (chyba) {
+        return `${chyba.name}: ${chyba.message}`;
+    }
+}
