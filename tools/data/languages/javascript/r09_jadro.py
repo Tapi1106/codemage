@@ -4,8 +4,8 @@ from kit import code, hide, show
 
 def fill(js):
     js.demo("r9_d1", "keeper", ("Ukázka: past a záchrana", "Demo: a trap and a rescue"),
-        ("Strážce Jádra ti ukáže, jak throw vyhodí chybu, try ji zkusí provést, catch ji chytí a finally proběhne vždy. Spusť ukázku a zkus poslat jiné číslo.",
-         "The Keeper of the Core shows how throw raises an error, try attempts it, catch takes it and finally runs every time. Run the demo and try another number."),
+        ("Strážce Jádra ti ukáže práci s chybami. Pomocí throw vyhodíš chybu. Do try vložíš kód, který může selhat, a v catch zachytíš chybu. Blok finally proběhne po úspěchu i po chybě. Spusť ukázku a zkus poslat jiné číslo.",
+         "The Keeper of the Core shows how to handle errors. Use throw to raise an error, try around code that may fail, and catch to handle the error. The finally block runs whether the code succeeds or fails. Run the demo and try another number."),
         code("""
             function otevri(klic) {
                 if (klic !== 7) {
@@ -49,8 +49,8 @@ def fill(js):
                ("Chyba opustí blok try hned v místě, kde vznikla.", "An error leaves the try block right where it happened.")])
 
     js.write("r9_q02", "chronicler", ("Napiš: rozbitý zápis", "Write: a broken record"),
-        ("Kronikář čte zápisy ve formátu JSON. JSON.parse(text) z nich udělá objekt, na rozbitý text ale vyhodí chybu. Vrať vlastnost rok, a když se zápis nedá přečíst, vrať -1.",
-         "The chronicler reads records in JSON format. JSON.parse(text) turns them into an object but raises an error on broken text. Return the property rok, or -1 when the record cannot be read."),
+        ("Kronikář čte zápisy ve formátu JSON. JSON.parse(text) načte z textu hodnotu a při porušeném zápisu vyhodí chybu. Vrať vlastnost rok. Když se zápis nedá přečíst nebo rok chybí, vrať -1. Rok 0 platí.",
+         "The chronicler reads records in JSON format. JSON.parse(text) reads a value from the string and throws on invalid JSON. Return the property rok (year). Return -1 if the record cannot be read or the year is missing. Zero is a valid year."),
         entry="rokZapisu",
         starter=code("""
             function rokZapisu(text) {
@@ -60,13 +60,13 @@ def fill(js):
         solution=code("""
             function rokZapisu(text) {
                 try {
-                    return JSON.parse(text).rok;
+                    return JSON.parse(text)?.rok ?? -1;
                 } catch (chyba) {
                     return -1;
                 }
             }
         """),
-        tests=[show(['{"rok":1204}'], 1204), show(["{rok: 1}"], -1), hide([""], -1, "prázdný zápis"), hide(['{"rok":0}'], 0, "rok nula"), hide(["{"], -1, "useknutý zápis")],
+        tests=[show(['{"rok":1204}'], 1204), show(["{rok: 1}"], -1), hide([""], -1, "prázdný zápis"), hide(['{"rok":0}'], 0, "rok nula"), hide(["{"], -1, "useknutý zápis"), hide(["{}"], -1, "chybí rok"), hide(["null"], -1, "chybí záznam")],
         hints=[("Čtení, které může selhat, dej do bloku try.", "Put the reading that may fail inside a try block."),
                ("V catch rozhodneš, co vrátit místo výsledku.", "In catch you decide what to return instead of the result.")])
 
@@ -272,8 +272,8 @@ def fill(js):
                ("Chyba se vyhazuje jiným slovem, než se vrací hodnota.", "An error is raised with a different word from the one that returns a value.")])
 
     js.modify("r9_q08", "sentinel", ("Uprav: obřad, který vždy skončí", "Modify: a rite that always ends"),
-        ("Obřad zapisuje kroky do deníku a krok past vyhodí chybu. Uprav funkci, ať po pasti zapíše poplach, zbytek kroků přeskočí a na konci vždy zapíše zavřeno.",
-         "The rite writes its steps into a log and the step past raises an error. Change the function so that after a trap it logs poplach, skips the rest and always logs zavřeno at the end."),
+        ("Obřad zapisuje kroky do deníku a krok past vyhodí chybu. Uprav funkci, ať po pasti zapíše poplach, zbytek kroků přeskočí a v bloku finally vždy zapíše zavřeno.",
+         "The rite writes its steps into a log and the step past raises an error. Change the function so that after a trap it logs poplach, skips the rest and always logs zavřeno in a finally block."),
         entry="obrad",
         starter=code("""
             function obrad(kroky) {
