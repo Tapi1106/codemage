@@ -20,7 +20,7 @@ def fill(s):
         gather(("Matěj po kouskách", "Matthew in Pieces"),
             ("Brok říká, že záznam se kuje jen z celého materiálu. Kousky mě leží po celé Kovárně, každý si o mně něco napsal. Pomoz mi je posbírat.",
              "Brok says a record is only forged from all of its material. Bits of me lie all over the Forge, everybody wrote something about me. Help me gather them."),
-            ("Takže dlužím rohlíky, strážím nevěřím a vím, jak pije čaj Otýlie. Slušný život. Beru ho.",
+            ("Takže dlužím rohlíky, stráž mi nevěří a vím, jak pije čaj Otýlie. Slušný život. Beru ho.",
              "So I owe for rolls, the guard does not believe me and I know how Ottilie takes her tea. A decent life. I will take it."),
             object="crate", prompt=("Prohledat bednu", "Search the crate"), notes=[
                 ("Kuchařčin účet: Matěj, tři rohlíky na dluh.", "The cook's bill: Matthew, three rolls on credit."),

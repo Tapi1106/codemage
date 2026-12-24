@@ -25,8 +25,8 @@ def fill(s):
         scout(("Řádek bez jména", "The Line with No Name"),
             ("Kniha Rady leží otevřená na pultu. Zapisovatel do ní přenesl všechno, co jsme našli. Nahlédni, co v tom řádku chybí.",
              "The Council's book lies open on the stand. The clerk has copied in everything we found. Look what that line still lacks."),
-            ("Čtyřicet osm let. Tolik mu dnes je, a osmačtyřicet let nebyl v žádné knize.",
-             "Forty eight. That is his age today, and for all those years he has been in no book."),
+            ("Čtyřicet osm let. Tolik mu dnes je a čtyřicet z nich nebyl v žádné knize.",
+             "Forty eight. That is his age today, and for forty of those years he has been in no book."),
             object="event_lectern", prompt=("Nahlédnout do knihy", "Look into the book"),
             found=("Dům u brodu v Polnu. Matka Rozálie. Věk 48 let. Jméno:", "The house by the ford in Polno. Mother Rosalie. Age 48. Name:"),
             goal=("Pult s knihou Rady", "The Council's book stand")),
@@ -102,7 +102,7 @@ def fill(s):
             ("Zvonce, co nám tehdy zůstaly, leží v truhle u dveří a golemové z dílny si z ní udělali stoličku. Vyžeň je a otevři ji.",
              "The bells left to us from that night lie in a chest by the door, and golems from the workshop have made a stool of it. Drive them off and open it."),
             ("Zvonce zvoní. Bělka a Strakatá přiběhly a jedna mi snědla rukáv. Matěj by to pochopil.",
-             "The bells ring. Whitey and Patches came running and one ate my sleeve. Matthew would understand."),
+             "The bells ring. Snowy and Speckle came running and one ate my sleeve. Matthew would understand."),
             enemy="golem", guards=2, goal=("Truhla se zvonci", "The bell chest")),
     ])
 

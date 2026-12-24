@@ -16,7 +16,7 @@ def fill(s):
         delivery(("Předvolání pro notářku", "A Summons for the Notary"),
             ("Judita nikdy nelhala, jen uměla mlčet. Odnes jí předvolání. Bude se tvářit, že ho nevidí.",
              "Judith never lied, she only knew how to keep silent. Take her the summons. She will act as if she does not see it."),
-            to=person("Notářka Judita Pečetní", "Judith Seal the Notary", "npc_teacher"), prompt=("Předat předvolání", "Serve the summons"),
+            to=person("Notářka Judita Pečetní", "Judith Seal the Notary", "npc_villager"), prompt=("Předat předvolání", "Serve the summons"),
             found=("Judita: Předvolání na moje jméno. Dobře, že zase nějaké mám. Přijdu a tentokrát budu mluvit.",
                    "Judith: A summons in my name. Good to have one again. I will come, and this time I will speak.")),
         gather(("Čtyři výpovědi", "Four Testimonies"),
