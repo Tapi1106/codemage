@@ -207,6 +207,8 @@ static func _format_value(rt, mark: String, value: Variant) -> String:
 		"O":
 			return rt.inspect(value)
 		"o":
+			if not value is Object:
+				return rt.inspect(value)
 			rt.abort("%o v console.log neumím.", "%o in console.log is not supported.", "Napiš %O.", "Write %O.")
 			return ""
 		"d":

@@ -334,7 +334,8 @@ static func date(rt, fields: Array, language: String, options: Variant, what: St
 		if wanted.timeStyle != "short":
 			parts.second = "2-digit"
 		var time := _time(fields, language, parts, clock)
-		return time if day.is_empty() else day + _between(language, wanted.dateStyle in ["long", "full"]) + time
+		var in_words: bool = wanted.get("dateStyle", "") in ["long", "full"]
+		return time if day.is_empty() else day + (", " if language == "sk" and not in_words else _between(language, in_words)) + time
 	var with_date := DATE_PARTS.any(func(part: String) -> bool: return wanted.has(part))
 	var with_time := TIME_PARTS.any(func(part: String) -> bool: return wanted.has(part))
 	if (what == "date" and not with_date) or (what == "any" and not with_date and not with_time):

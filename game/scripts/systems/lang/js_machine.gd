@@ -636,7 +636,7 @@ func _bits_big(op: int, a: PackedInt32Array, b: PackedInt32Array) -> Variant:
 
 
 func _instance_of(value: Variant, cls: Variant) -> bool:
-	if cls is V.JsObject and not (cls is V.JsFunction and cls.node == null and cls.bound.is_empty()):
+	if cls is V.JsObject and not (cls is V.JsFunction and not cls.native.is_null()):
 		var own: Variant = get_member(cls, V.HAS_INSTANCE)
 		if _failed:
 			return false

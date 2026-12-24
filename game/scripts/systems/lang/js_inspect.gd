@@ -123,11 +123,13 @@ func _object(object: V.JsObject, depth: int) -> String:
 		keys = object.props.keys()
 		bare = keys.is_empty() and symbols.is_empty()
 		opening = "[" if name == "Array" and tag.is_empty() else "%s(%d) %s[" % [name, object.items.size(), tag]
-		if object.kind == "Arguments":
-			opening = "[Arguments] ["
 		closing = "]"
+		if object.kind == "Arguments":
+			opening = "[Arguments] {"
+			closing = "}"
+			is_list = false
 		if object.items.is_empty() and bare:
-			return opening + "]"
+			return opening + closing
 	elif object.kind.begins_with("Weak"):
 		return "%s { <items unknown> }" % name
 	elif object is V.JsMap:
@@ -244,7 +246,7 @@ func _property(object: V.JsObject, key: String, depth: int) -> String:
 		shown = _value(value, depth, false)
 		_indent -= 2
 	if key.begins_with(V.SYMBOL):
-		return "[%s]: %s" % [_rt.symbol_text(key), shown]
+		return "%s: %s" % [_rt.symbol_text(key), shown]
 	return (key if key.is_valid_ascii_identifier() else quote(key)) + ": " + shown
 
 
@@ -264,7 +266,7 @@ func _parts(object: V.JsObject, depth: int) -> Array:
 				out.append("<%d empty item%s>" % [i - from, "s" if i - from > 1 else ""])
 				continue
 			_indent += 2
-			out.append(_value(item, depth, false))
+			out.append(("'%d': " % i if object.kind == "Arguments" else "") + _value(item, depth, false))
 			_indent -= 2
 			i += 1
 		left = size - i

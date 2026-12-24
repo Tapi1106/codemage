@@ -118,11 +118,16 @@ static func array_isArray(_rt, _this: Variant, args: Array) -> Variant:
 	return arg(args, 0) is V.JsArray and args[0].kind == "Array"
 
 
-static func array_of(rt, _this: Variant, args: Array) -> Variant:
-	return rt.new_array(args)
+static func array_of(rt, this: Variant, args: Array) -> Variant:
+	return _new_list(rt, this, args)
 
 
-static func array_from(rt, _this: Variant, args: Array) -> Variant:
+## Array.from a Array.of zavolané na potomkovi vytvoří potomka.
+static func _new_list(rt, cls: Variant, items: Array) -> Variant:
+	return Lists.fill_new(rt, cls, items, []) if cls is V.JsFunction and cls.class_node != null and not rt._failed else rt.new_array(items)
+
+
+static func array_from(rt, this: Variant, args: Array) -> Variant:
 	var source: Variant = arg(args, 0)
 	var change: Variant = arg(args, 1)
 	if change != null and not rt.need_function(change):
@@ -153,7 +158,7 @@ static func array_from(rt, _this: Variant, args: Array) -> Variant:
 		if not rt.tick() or not rt.fits_items(out.size()):
 			break
 	rt.leave_loop()
-	return rt.new_array(out)
+	return _new_list(rt, this, out)
 
 
 static func text_fromCharCode(rt, _this: Variant, args: Array) -> Variant:

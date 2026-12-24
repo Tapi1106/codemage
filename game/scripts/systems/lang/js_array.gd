@@ -19,6 +19,22 @@ static func is_hole(value: Variant) -> bool:
 	return value is Vector2i and value == V.HOLE
 
 
+## Nové pole pro výsledek. U potomka třídy Array je to zase potomek; vytvoří ho jeho konstruktor s délkou size.
+static func _same_class(rt, list: V.JsArray, items: Array, size: int) -> Variant:
+	if is_same(list.proto, rt.Builtins.ARRAY) or rt._failed:
+		return rt.new_array(items)
+	var cls: Variant = rt.get_member(list, "constructor")
+	return fill_new(rt, cls, items, [float(size)]) if cls is V.JsFunction and cls.class_node != null else rt.new_array(items)
+
+
+## Potomek třídy Array s danými prvky.
+static func fill_new(rt, cls: V.JsFunction, items: Array, args: Array) -> Variant:
+	var out: Variant = rt.construct(cls, args, cls)
+	if out is V.JsArray and not rt._failed:
+		out.items = items + out.items.slice(items.size())
+	return out if not rt._failed else null
+
+
 ## Zavolá funkci pro každý prvek od začátku nebo od konce. step dostane (výsledek, prvek, pozice) a vrátí true, když má skončit.
 ## with_holes projde i vynechaná místa.
 static func _each(rt, list: V.JsArray, args: Array, with_holes: bool, step: Callable, backwards := false) -> void:
@@ -55,14 +71,14 @@ static func at(rt, list: V.JsArray, args: Array) -> Variant:
 static func concat(rt, list: V.JsArray, args: Array) -> Variant:
 	var out := list.items.duplicate()
 	for value in args:
-		if value is V.JsArray:
+		if value is V.JsArray and value.kind == "Array":
 			out.append_array(value.items)
 		else:
 			out.append(value)
 		if not rt.fits_items(out.size()):
 			return null
 	rt.charge(out.size())
-	return rt.new_array(out)
+	return _same_class(rt, list, out, 0)
 
 
 static func _iterator(rt, list: V.JsArray, mode: String) -> V.JsIterator:
@@ -130,7 +146,7 @@ static func filter(rt, list: V.JsArray, args: Array) -> Variant:
 		if rt.truthy(out):
 			found.append(item)
 		return false)
-	return rt.new_array(found)
+	return _same_class(rt, list, found, 0)
 
 
 static func forEach(rt, list: V.JsArray, args: Array) -> Variant:
@@ -145,7 +161,7 @@ static func map(rt, list: V.JsArray, args: Array) -> Variant:
 	_each(rt, list, args, false, func(out, _item, i):
 		made[i] = out
 		return false)
-	return rt.new_array(made)
+	return _same_class(rt, list, made, made.size())
 
 
 static func flatMap(rt, list: V.JsArray, args: Array) -> Variant:
@@ -156,13 +172,13 @@ static func flatMap(rt, list: V.JsArray, args: Array) -> Variant:
 		else:
 			made.append(out)
 		return not rt.fits_items(made.size()))
-	return rt.new_array(made)
+	return _same_class(rt, list, made, 0)
 
 
 static func flat(rt, list: V.JsArray, args: Array) -> Variant:
 	var out := []
 	_flatten(rt, list.items, rt.to_whole(arg(args, 0), 1), out)
-	return rt.new_array(out)
+	return _same_class(rt, list, out, 0)
 
 
 static func _flatten(rt, items: Array, depth: int, out: Array) -> void:
@@ -329,7 +345,7 @@ static func slice(rt, list: V.JsArray, args: Array) -> Variant:
 	var from := Texts.bound(rt, arg(args, 0), size, 0)
 	var to := Texts.bound(rt, arg(args, 1), size, size)
 	rt.charge(maxi(to - from, 0))
-	return rt.new_array(list.items.slice(from, to) if to > from else [])
+	return _same_class(rt, list, list.items.slice(from, to) if to > from else [], maxi(to - from, 0))
 
 
 static func splice(rt, list: V.JsArray, args: Array) -> Variant:
@@ -343,7 +359,7 @@ static func splice(rt, list: V.JsArray, args: Array) -> Variant:
 	rt.charge(size)
 	var removed := list.items.slice(from, from + count)
 	list.items = list.items.slice(0, from) + args.slice(2) + list.items.slice(from + count)
-	return rt.new_array(removed)
+	return _same_class(rt, list, removed, count)
 
 
 static func reverse(rt, list: V.JsArray, _args: Array) -> Variant:

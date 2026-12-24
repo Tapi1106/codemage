@@ -163,6 +163,9 @@ class Template extends Expr:
 				return rt.locate(self)
 		return out
 
+	func describe() -> String:
+		return "".join(values.map(shown)) if not values.is_empty() else JSON.stringify(texts[0])
+
 
 ## Proměnná, this nebo vestavěné jméno.
 class Name extends Expr:
@@ -240,6 +243,9 @@ class ArrayLiteral extends Expr:
 		var out: Array = rt.eval_list(items, scope)
 		return null if rt._failed else rt.new_array(out)
 
+	func describe() -> String:
+		return "[%s]" % ",".join(items.map(func(item): return shown(item) if item != null else ""))
+
 
 class Spread extends Expr:
 	var value: Expr
@@ -264,6 +270,9 @@ class ObjectLiteral extends Expr:
 	func _init(properties: Array) -> void:
 		entries = properties
 		over(entries)
+
+	func describe() -> String:
+		return "{%s}" % "(intermediate value)".repeat(entries.size()) if entries.size() < 20 else "(intermediate value)"
 
 	func eval(rt, scope: V.Scope) -> Variant:
 		if not rt.tick():
@@ -725,6 +734,9 @@ class Conditional extends Expr:
 		if rt._failed:
 			return null
 		return yes.eval(rt, scope) if rt.truthy(value) else no.eval(rt, scope)
+
+	func describe() -> String:
+		return "(intermediate value)".repeat(3)
 
 
 class Assign extends Expr:

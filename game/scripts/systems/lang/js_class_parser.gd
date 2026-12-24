@@ -258,7 +258,7 @@ func _class_member(node: Defs.ClassNode, context: ClassContext) -> void:
 			_class_field(node, member, token)
 			return
 	var mode := _method_mode()
-	if _is("function") or _is("let") or _is("const"):
+	if (_is("function") or _is("let") or _is("const")) and _peek().text != "(":
 		_fail(_token, "syntax", "Ve třídě se %s nepíše." % _token.text, "Do not write %s inside a class." % _token.text,
 			"Metoda je jen jméno(…) { … }, pole jen jméno = hodnota.", "A method is just name(…) { … }, a field just name = value.")
 		return

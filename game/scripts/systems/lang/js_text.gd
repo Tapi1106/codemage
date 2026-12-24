@@ -187,7 +187,7 @@ static func replaceAll(rt, text: String, args: Array) -> Variant:
 	if arg(args, 0) is V.JsRegExp:
 		if args[0].flags.contains("g"):
 			return rt.Builtins.Regex.replace(rt, args[0], text, arg(args, 1))
-		rt.throw_js("TypeError", "replaceAll must be called with a global RegExp", "replaceAll potřebuje výraz s přepínačem g.", "replaceAll needs an expression with the flag g.", "Napiš /…/g.", "Write /…/g.")
+		rt.throw_js("TypeError", "String.prototype.replaceAll called with a non-global RegExp argument", "replaceAll potřebuje výraz s přepínačem g.", "replaceAll needs an expression with the flag g.", "Napiš /…/g.", "Write /…/g.")
 		return null
 	return _replace(rt, text, args, true)
 
