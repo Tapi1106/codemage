@@ -17,7 +17,10 @@ func test_shop_opens_from_npc_and_buys_only_when_affordable() -> void:
 	assert_false(shop.buy(0))
 	assert_eq(GameState.inventory.size(), items)
 	GameState.gold = 32
+	# řádek nabídky jen vybírá, kupuje se tlačítkem na kartě
 	shop._stock.get_child(0).pressed.emit()
+	assert_eq(GameState.gold, 32)
+	shop._buy_btn.pressed.emit()
 	assert_eq(GameState.gold, 0)
 	assert_eq(GameState.inventory.size(), items + 1)
 	assert_eq(GameState.inventory.back().slot, "wand")
