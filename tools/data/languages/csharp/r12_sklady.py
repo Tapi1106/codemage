@@ -4,7 +4,7 @@ from kit import code, hide, show
 
 def fill(lang):
     lang.demo("r12_q01", "dispatcher", ("Vozíky podle příchodu", "Carts in arrival order"),
-        ("Dispečer připíše dva vozíky do fronty a jeden vypraví. Queue<int> je fronta čísel: Enqueue přidá na konec a Dequeue odebere z čela. Sleduj, který vozík vyjede první.",
+        ("Výdejčí připíše dva vozíky do fronty a jeden vypraví. Queue<int> je fronta čísel: Enqueue přidá na konec a Dequeue odebere z čela. Sleduj, který vozík vyjede první.",
          "The dispatcher puts two carts in a queue and sends one out. Queue<int> is a queue of numbers: Enqueue adds at the back and Dequeue takes from the front. Watch which cart leaves first."),
         code("""
             var fronta = new Queue<int>();
@@ -49,7 +49,7 @@ def fill(lang):
                ("Když klíč ve slovníku ještě není, TryGetValue dá do proměnné za out nulu.", "When the key is not in the dictionary yet, TryGetValue puts zero into the variable after out.")])
 
     lang.modify("r12_q04", "dispatcher", ("Lístky popořadě", "Tickets in turn"),
-        ("Dispečer dával lístky na hromádku, takže první přišel na řadu ten poslední. Teď je musí odbavovat od nejstaršího: přestav hromádku na frontu a vrať číslo prvního odbaveného lístku. Pro prázdné pole vrať -1.",
+        ("Výdejčí dával lístky na hromádku, takže první přišel na řadu ten poslední. Teď je musí odbavovat od nejstaršího: přestav hromádku na frontu a vrať číslo prvního odbaveného lístku. Pro prázdné pole vrať -1.",
          "The dispatcher used to stack tickets, so the latest one was served first. Now they must be handled oldest first: turn the stack into a queue and return the number of the first ticket served. Return -1 for an empty array."),
         "Odbav", code("""
             int Odbav(int[] listky) {
@@ -68,7 +68,7 @@ def fill(lang):
                ("Queue vkládá přes Enqueue a vydává přes Dequeue, v pořadí příchodu.", "A Queue takes items with Enqueue and hands them out with Dequeue in the order they came.")])
 
     lang.write("r12_q05", "quartermaster", ("Složené přepravky", "Nested crates"),
-        ("Skladmistr si značí otevření přepravky kladným číslem a její zavření stejným záporným číslem. Zavřít lze jen naposled otevřenou přepravku. Vstup nemá nuly. Vrať, zda jsou nakonec všechny zavřené. Prázdný záznam je v pořádku.",
+        ("Správkyně skladů si značí otevření přepravky kladným číslem a její zavření stejným záporným číslem. Zavřít lze jen naposled otevřenou přepravku. Vstup nemá nuly. Vrať, zda jsou nakonec všechny zavřené. Prázdný záznam je v pořádku.",
          "The quartermaster marks opening a crate with a positive number and closing it with its negative. Only the most recently opened crate can close. The input contains no zeroes. Return whether all crates end closed. An empty record is valid."),
         "Uzavreno", "bool Uzavreno(int[] ruch) {\n    return false;\n}", code("""
             bool Uzavreno(int[] ruch) {
