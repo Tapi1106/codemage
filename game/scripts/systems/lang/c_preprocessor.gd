@@ -328,13 +328,13 @@ func _body(name: String) -> Array:
 
 
 ## Rozvine makra. Jméno, které vzniklo rozvinutím sebe sama, už se znovu nerozvíjí.
-func expand(words: Array) -> Array:
+func expand(words: Array, use := {"s":"#","line":1,"col":1}) -> Array:
 	var out := []
 	var rest := words.duplicate()
 	rest.reverse()
 	depth += 1
 	if depth > MAX_NESTING:
-		error(words[0] if words else {"s":"#","line":1,"col":1},"Makra jsou příliš vnořená.","The macros are nested too deeply.")
+		error(words[0] if words else use,"Makra jsou příliš vnořená.","The macros are nested too deeply.")
 	while rest and not bad:
 		var w: Dictionary = rest.pop_back()
 		if w.k != WORD or (not w.s in macros and w.s not in ["__LINE__","__FILE__"]) or (w.has("hide") and w.s in w.hide):
@@ -433,7 +433,7 @@ func _substitute(body: Array, values: Dictionary, use: Dictionary, hide: Diction
 				part = value.raw
 			else:
 				if not value.has("full"):
-					value.full = expand(value.raw)
+					value.full = expand(value.raw,use)
 				part = value.full
 			@warning_ignore("integer_division")
 			if not toil(part.size()*(1+hide.size()/8),use):

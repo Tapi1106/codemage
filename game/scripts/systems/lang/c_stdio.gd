@@ -420,7 +420,7 @@ func _scan_one(from: Reader, part: Dictionary, p: int, skip: bool) -> bool:
 		if not skip:
 			put_bytes(p,bytes)
 		return true
-	var real: bool = part.spec in "feEgGF"
+	var real: bool = part.spec in "feEgGFaA"
 	var base: int = 0 if part.spec == "i" else (16 if part.spec in "xX" else (8 if part.spec == "o" else 10))
 	width = mini(width,4096)
 	while bytes.size() < width:
@@ -557,8 +557,12 @@ func parse_real(s: String) -> Dictionary:
 	if s.substr(i,1) in ["+","-"]:
 		i += 1
 	var word := s.substr(i,3).to_lower()
-	if word in ["inf","nan"]:
-		return {"value":(NAN if word == "nan" else (-INF if s.substr(start,1) == "-" else INF)),"end":i+(8 if s.substr(i,8).to_lower() == "infinity" else 3)}
+	if word == "inf":
+		return {"value":-INF if s.substr(start,1) == "-" else INF,"end":i+(8 if s.substr(i,8).to_lower() == "infinity" else 3)}
+	if word == "nan":
+		var note := s.substr(i+3,64)
+		var close := note.find(")") if note.begins_with("(") else -1
+		return {"value":NAN,"end":i+3+(close+1 if close > 0 and ("a"+note.substr(1,close-1)).is_valid_ascii_identifier() else 0)}
 	if word.begins_with("0x"):
 		var number := _hexa_real(s,i+2)
 		if number:

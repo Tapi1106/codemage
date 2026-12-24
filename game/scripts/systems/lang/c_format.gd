@@ -97,7 +97,7 @@ static func _wanted(spec: String, length: String, scanning: bool, scanset: bool)
 	if spec in "diuxXo":
 		var t: String = LENGTHS.get(length,"")
 		return "u"+t if t and not spec in "di" else t
-	if spec in "feEgGF":
+	if spec in "feEgGFaA":
 		if scanning:
 			return {"":"float","l":"double","L":"double"}.get(length,"")
 		return "double" if length in ["","l","L"] else ""
@@ -356,6 +356,29 @@ static func decimal(n: float, spec: String, precision: int, alternate := false) 
 	return d+suffix
 
 
+## Šestnáctkový zápis %a bez znaménka a 0x: 1.8p+1.
+static func sixteen(n: float, precision: int, alternate: bool) -> String:
+	var whole := bits(n) & 0x7fffffffffffffff
+	var exponent := whole >> 52
+	whole &= (1 << 52)-1
+	if exponent:
+		whole |= 1 << 52
+	elif whole:
+		exponent = 1
+	else:
+		exponent = 1023
+	if precision >= 0 and precision < 13:
+		var cut := 4*(13-precision)
+		var rest := whole & ((1 << cut)-1)
+		whole >>= cut
+		if rest > 1 << (cut-1) or (rest == 1 << (cut-1) and whole & 1):
+			whole += 1
+		whole <<= cut
+	var tail := "%013x" % (whole & ((1 << 52)-1))
+	tail = tail.rstrip("0") if precision < 0 else tail.left(precision).rpad(precision,"0")
+	return "%d%s%sp%+d" % [whole >> 52,"." if tail or alternate else "",tail,exponent-1023]
+
+
 ## Bajty jedné hodnoty. value je číslo, u %s už bajty textu.
 static func render(part: Dictionary, value: Variant, width: int, prec: int, flags: String) -> PackedByteArray:
 	var spec: String = part.spec
@@ -366,16 +389,20 @@ static func render(part: Dictionary, value: Variant, width: int, prec: int, flag
 	var sign := ""
 	var s := ""
 	var zero := "0" in flags and not "-" in flags
-	if spec in "feEgGF":
+	if spec in "feEgGFaA":
 		var v: float = value
 		sign = "-" if v < 0 or (v == 0 and bits(v) < 0) else ("+" if "+" in flags else (" " if " " in flags else ""))
-		if is_finite(v):
+		if is_finite(v) and spec in "aA":
+			s = sixteen(v,prec,"#" in flags)
+			sign += "0x"
+		elif is_finite(v):
 			s = decimal(absf(v),spec.to_lower(),prec,"#" in flags)
 		else:
 			s = "nan" if is_nan(v) else "inf"
 			zero = false
-		if spec in "EGF":
+		if spec in "EGFA":
 			s = s.to_upper()
+			sign = sign.to_upper()
 	elif spec == "p":
 		s = "0x"+digits(value,16) if value else "(nil)"
 		zero = false
