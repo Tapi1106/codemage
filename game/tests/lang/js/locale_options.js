@@ -1,0 +1,6 @@
+const d=new Date(1e12);
+for (const o of [{day:'numeric',month:'2-digit',year:'numeric'},{day:'2-digit',month:'numeric',year:'numeric'},{day:'numeric',month:'numeric',year:'numeric'},{day:'numeric',month:'numeric'},{day:'numeric',month:'2-digit'},{month:'2-digit',year:'numeric'},{month:'numeric',year:'numeric'},{day:'numeric',month:'numeric',year:'2-digit'},{day:'2-digit',month:'2-digit',year:'2-digit'},{month:'numeric'},{day:'numeric'},{day:'numeric',month:'long'},{day:'2-digit',month:'short',year:'numeric'},{weekday:'long',day:'numeric',month:'numeric'},{month:'x'},{dateStyle:'x'},{year:'long'}])
+  for (const l of ['en-GB','en','cs','de','sk']) try { console.log(l, d.toLocaleDateString(l,o)); } catch(e) { console.log(e.name, e.message); }
+for (const o of [{style:'currency',currency:'xx'},{style:'currency',currency:'usd'},{signDisplay:'never'},{signDisplay:'always'}]) try { console.log((-5.5).toLocaleString('en',o),(5).toLocaleString('cs',o)); } catch(e) { console.log(e.name, e.message); }
+console.table(); console.table(undefined); console.table(null); console.table(5, ["a"]);
+console.log("a😀".codePointAt(2), "a😀".codePointAt(1), "😀".codePointAt(1), "😀b".codePointAt(1), "ab".codePointAt(1), "ab".codePointAt(2));

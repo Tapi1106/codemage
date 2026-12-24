@@ -217,8 +217,15 @@ func _use(token: Lexer.Token, name := "") -> Nodes.Name:
 	return node
 
 
+func _check_own_name(token: Lexer.Token) -> void:
+	if token.text in ["arguments", "eval"]:
+		_error(token, "name", "Jméno %s má v JavaScriptu pevný význam, jako vlastní ho použít nejde." % token.text, "%s has a fixed meaning in JavaScript and cannot be your own name." % token.text,
+			"Zvol jiné jméno.", "Choose another name.")
+
+
 ## Nová proměnná v tomto bloku.
 func _declare(token: Lexer.Token, kind: String, ready_at := LATER) -> Nodes.Name:
+	_check_own_name(token)
 	if kind == "var":
 		_declare_var(token)
 	elif _names.declare(token.text, kind, token.line, ready_at) == null:

@@ -111,8 +111,11 @@ static func codePointAt(rt, text: String, args: Array) -> Variant:
 	var units := text.to_utf16_buffer()
 	if position < 0 or position * 2 >= units.size():
 		return null
-	var pair := part(text, position, position + 2)
-	return float(pair.unicode_at(0) if pair.length() == 1 or length(pair) == 2 and pair.unicode_at(0) != 0xFFFD else units.decode_u16(position * 2))
+	var unit := units.decode_u16(position * 2)
+	var next := units.decode_u16(position * 2 + 2) if position * 2 + 2 < units.size() else 0
+	if unit & 0xFC00 == 0xD800 and next & 0xFC00 == 0xDC00:
+		unit = 0x10000 + ((unit & 0x3FF) << 10) + (next & 0x3FF)
+	return float(unit)
 
 
 static func concat(rt, text: String, args: Array) -> Variant:

@@ -112,7 +112,11 @@ static func console_timeEnd(rt, _this: Variant, args: Array) -> Variant:
 static func console_table(rt, _this: Variant, args: Array) -> Variant:
 	var data: Variant = arg(args, 0)
 	if not data is V.JsObject or data is V.JsFunction:
-		return console_log(rt, null, args.slice(0, 1))
+		return console_log(rt, null, [data])
+	if arg(args, 1) != null and not args[1] is V.JsArray:
+		rt.throw_js("TypeError", "The \"properties\" argument must be an instance of Array.", "Druhá hodnota u console.table je pole se jmény sloupců.",
+			"The second value of console.table is an array of column names.")
+		return null
 	var head := []
 	var rows := []
 	if data is V.JsMap:

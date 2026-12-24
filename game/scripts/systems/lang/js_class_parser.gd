@@ -52,6 +52,7 @@ func _function_declaration(is_async := false) -> void:
 	var node := Defs.FunctionNode.new()
 	node.name = name.text
 	node.label = name.text
+	_check_own_name(name)
 	var binding := _names.declare(name.text, "function", name.line, 0)
 	if binding == null:
 		binding = _repeated_function(name)

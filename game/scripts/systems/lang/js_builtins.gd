@@ -363,6 +363,7 @@ static func _fill_classes() -> void:
 	_add(_errors["Error"], Library, "error_", {"toString": 0})
 	_getter(_errors["Error"], "stack", Library.error_stack, Needs.ERROR)
 	_add(_classes["Error"], Library, "error_", {"captureStackTrace": 2})
+	_classes["Error"].props["stackTraceLimit"] = 10.0
 	for name: String in _classes:
 		if not _globals["Intl"].hidden.has(name):
 			_globals[name] = _classes[name]

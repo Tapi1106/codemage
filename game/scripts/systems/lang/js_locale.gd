@@ -64,6 +64,11 @@ const DAYS := {
 }
 const DATE_PARTS := ["weekday", "year", "month", "day"]
 const TIME_PARTS := ["hour", "minute", "second"]
+const PART_STYLES := {"weekday": ["long", "short"], "month": ["numeric", "2-digit", "long", "short"],
+	"dateStyle": ["full", "long", "medium", "short"], "timeStyle": ["full", "long", "medium", "short"]}
+## Volby, které by se jinak potichu přešly.
+const FOREIGN_NUMBER_OPTIONS := ["currencyDisplay", "currencySign", "minimumSignificantDigits", "roundingMode", "roundingIncrement", "trailingZeroDisplay", "unit"]
+const FOREIGN_DATE_OPTIONS := ["era", "dayPeriod", "timeZoneName", "hourCycle", "fractionalSecondDigits"]
 
 static var _parts := _read_accents()   ## znak -> [základ, pořadí diakritiky, kód diakritiky]
 static var _joined := _read_joined()   ## základ a znaménko -> znak
@@ -110,6 +115,15 @@ static func choose(rt, locales: Variant) -> String:
 
 static func option(rt, options: Variant, name: String) -> Variant:
 	return rt.get_member(options, name) if options is V.JsObject else null
+
+
+## Volbu, kterou převod nezná, radši ohlásí.
+static func _refuse(rt, options: Variant, names: Array) -> bool:
+	for name: String in names:
+		if option(rt, options, name) != null:
+			rt.abort("Volbu %s tady neumím." % name, "The option %s is not supported here." % name)
+			return true
+	return false
 
 
 static func _is_option(rt, options: Variant, name: String, wanted: String) -> bool:
@@ -230,6 +244,8 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 		rt.abort("Tenhle zápis čísla tady neumím.", "This number format is not supported here.",
 			"Umím style decimal, percent a currency.", "The styles decimal, percent and currency are supported.")
 		return ""
+	if _refuse(rt, options, FOREIGN_NUMBER_OPTIONS):
+		return ""
 	var currency := ""
 	if style == "currency":
 		given = option(rt, options, "currency")
@@ -238,6 +254,9 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 				"The style currency needs a currency.", "Doplň currency: \"CZK\".", "Add currency: \"USD\".")
 			return ""
 		currency = rt.to_text(given).to_upper()
+		if currency.length() != 3 or not currency.is_valid_ascii_identifier() or currency.contains("_"):
+			rt.throw_js("RangeError", "Invalid currency code : " + rt.to_text(given), "Měna se píše třemi písmeny, třeba CZK.", "A currency has three letters, for example USD.")
+			return ""
 	var normal := [0, 3]
 	if style == "percent" or currency == "JPY":
 		normal = [0, 0]
@@ -293,7 +312,11 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 		out = whole + (NUMBERS[short][1] + fraction if not fraction.is_empty() else "")
 	if style == "percent":
 		out += "%" if short == "en" else NBSP + "%"
-	var sign_text := "-" if minus else ("+" if _is_option(rt, options, "signDisplay", "always") else "")
+	var signs: Variant = option(rt, options, "signDisplay")
+	if signs != null and not (signs is String and signs in ["auto", "always", "never"]):
+		rt.abort("U signDisplay umím jen auto, always a never.", "Only auto, always and never are supported for signDisplay.")
+		return ""
+	var sign_text := "" if signs == "never" else ("-" if minus else ("+" if signs == "always" else ""))
 	if style != "currency":
 		return sign_text + out
 	var mark: String = CURRENCIES[short].get(currency, currency)
@@ -320,11 +343,21 @@ static func date(rt, fields: Array, language: String, options: Variant, what: St
 	if zone != null and not rt.to_text(zone) in ["UTC", "GMT"]:
 		rt.abort("Časové pásmo %s tady neumím, čas je vždy UTC." % rt.to_text(zone), "The time zone %s is not supported here, the time is always UTC." % rt.to_text(zone))
 		return ""
+	if _refuse(rt, options, FOREIGN_DATE_OPTIONS):
+		return ""
 	var wanted := {}
 	for part: String in DATE_PARTS + TIME_PARTS + ["dateStyle", "timeStyle"]:
 		var value: Variant = option(rt, options, part)
 		if value != null:
 			wanted[part] = rt.to_text(value)
+			if wanted[part] == "narrow":
+				rt.abort("Zápis narrow tady neumím.", "The style narrow is not supported here.", "Použij short nebo long.", "Use short or long.")
+				return ""
+			if not wanted[part] in PART_STYLES.get(part, ["numeric", "2-digit"]):
+				var method: String = {"date": "toLocaleDateString", "time": "toLocaleTimeString"}.get(what, "toLocaleString")
+				rt.throw_js("RangeError", "Value %s out of range for Date.prototype.%s options property %s" % [wanted[part], method, part],
+					"%s nemůže být %s." % [part, wanted[part]], "%s cannot be %s." % [part, wanted[part]])
+				return ""
 	var clock: Variant = option(rt, options, "hour12")
 	if wanted.has("dateStyle") or wanted.has("timeStyle"):
 		var day := _styled_date(fields, language, wanted.get("dateStyle", ""))
@@ -347,6 +380,11 @@ static func date(rt, fields: Array, language: String, options: Variant, what: St
 	elif what == "time" and not with_time:
 		wanted.merge({"hour": "numeric", "minute": "2-digit", "second": "2-digit"})
 		with_time = true
+	# Kombinace s mezerou, třeba den a rok bez měsíce, píše každý jazyk po svém.
+	if not wanted.has("month") and wanted.has("day") and (wanted.has("weekday") or wanted.has("year")) \
+			or not wanted.has("day") and wanted.has("weekday") and (wanted.has("month") or wanted.has("year")):
+		rt.abort("Datum složené jen z těchhle částí tady neumím.", "A date made of just these parts is not supported here.", "Přidej i den a měsíc.", "Add the day and the month too.")
+		return ""
 	if not with_time:
 		return _date(fields, language, wanted)
 	if not with_date:
@@ -389,20 +427,23 @@ static func _date(fields: Array, language: String, wanted: Dictionary) -> String
 	var has_day := wanted.has("day")
 	var month_style: String = wanted.get("month", "")
 	var in_words := month_style == "long" or month_style == "short"
-	# Čeština a slovenština krátký název vedle čísla dne nepíšou.
-	if month_style == "short" and slavic and has_day:
+	# Čeština a slovenština krátký název vedle čísla dne nepíšou, leda s celým názvem dne a rokem.
+	var short_name: bool = has_day and wanted.has("year") and wanted.get("weekday", "") == "long"
+	if month_style == "short" and slavic and not short_name and (has_day or short == "sk" and wanted.has("year")):
 		in_words = false
 	var british := language == "en-GB"
-	var padded := month_style == "2-digit" or (british and (has_day or wanted.has("year")))
+	# Britové doplňují nuly jen tehdy, když si o jinou podobu dne nebo měsíce nikdo neřekl.
+	var filled: bool = british and not in_words and (wanted.has("weekday") or month_style == "numeric" and wanted.get("day", "numeric") == "numeric")
+	var padded := month_style == "2-digit" or (filled and (has_day or wanted.has("year")))
 	var day := ""
 	if has_day:
-		day = _two(fields[2]) if wanted.day == "2-digit" or (british and padded and not in_words) else str(fields[2])
+		day = _two(fields[2]) if wanted.day == "2-digit" or filled or (short == "de" and month_style == "2-digit" and not wanted.has("year") and not wanted.has("weekday")) else str(fields[2])
 	var year := ""
 	if wanted.has("year"):
 		year = _two(fields[0] % 100) if wanted.year == "2-digit" else str(fields[0])
 	var month := ""
 	if in_words:
-		var full := month_style == "long" or (slavic and not year.is_empty())
+		var full := month_style == "long" or (slavic and not year.is_empty() and not has_day)
 		if full:
 			month = MONTHS_OF[short][fields[1]] if slavic and has_day else MONTHS[short][fields[1]]
 		elif british and fields[1] == 8:
@@ -426,6 +467,8 @@ static func _date(fields: Array, language: String, wanted: Dictionary) -> String
 	elif in_words:
 		out = " ".join(_filled([day + "." if has_day else "", month, year]))
 	elif has_day or (short == "sk" and year.is_empty() and not month.is_empty()):
+		if short == "de" and month.is_empty():
+			return day
 		var tight := short == "de"
 		out = ("." if tight else ". ").join(_filled([day, month])) + "."
 		if not year.is_empty():
@@ -441,7 +484,7 @@ static func _date(fields: Array, language: String, wanted: Dictionary) -> String
 		return name
 	if short == "de":
 		return name + (".," if wanted.weekday != "long" else ",") + " " + out
-	return name + (", " if language == "en" or (british and (not year.is_empty() or not in_words)) else " ") + out
+	return name + (", " if language == "en" or (british and not year.is_empty()) else " ") + out
 
 
 static func _time(fields: Array, language: String, wanted: Dictionary, clock: Variant) -> String:

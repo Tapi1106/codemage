@@ -574,7 +574,7 @@ func _check_assignments() -> void:
 		if node.kind in ["const", "inner"]:
 			_error(item[1], "const", "%s je konstanta, její hodnotu změnit nejde." % node.name, "%s is a constant, its value cannot change." % node.name,
 				"Pokud se má měnit, vytvoř ji přes let.", "Create it with let if it has to change.")
-		elif node.hops < 0 and (node.constant != null or node.name == "undefined"):
+		elif node.hops < 0 and (node.constant != null or node.name == "undefined") or node.kind == "hidden":
 			_error(item[1], "const", "%s je vestavěné jméno, přepsat ho nejde." % node.name, "%s is a built-in name and cannot be changed." % node.name,
 				"Zvol pro proměnnou jiné jméno.", "Choose another name for the variable.")
 

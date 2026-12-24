@@ -61,6 +61,6 @@ for (const enemy of world.enemies()) {
 		[6, "=>", "const jmeno = (x) => x * 2;"]],
 	"keywords": ["let", "const", "function", "return", "if", "else", "for", "of", "in", "while", "do", "switch", "case", "default",
 		"break", "continue", "new", "class", "extends", "super", "this", "static", "get", "set", "typeof", "instanceof", "delete",
-		"null", "undefined", "true", "false", "try", "catch", "finally", "throw"],
-	"types": ["Element", "Event", "Vec2", "Math", "Map", "Set", "Object", "Array", "JSON", "Number", "String", "Error", "console"],
+		"null", "undefined", "true", "false", "try", "catch", "finally", "throw", "async", "await", "yield"],
+	"types": ["Element", "Event", "Vec2", "Math", "Map", "Set", "Object", "Array", "JSON", "Number", "String", "Error", "console", "Promise", "Date", "RegExp", "Symbol", "BigInt", "Intl"],
 }
