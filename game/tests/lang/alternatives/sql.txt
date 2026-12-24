@@ -495,3 +495,337 @@ SELECT REPLACE(slova, '!', '') AS slova FROM listy
 
 ### field_04_7
 SELECT UPPER(klice.jmeno) FROM klice;
+
+### r5_q02
+SELECT bylina, SUM(gramy) AS celkem
+FROM vykup
+GROUP BY bylina
+ORDER BY celkem DESC;
+
+### r5_q02
+SELECT DISTINCT v.bylina,
+       (SELECT SUM(gramy) FROM vykup WHERE bylina = v.bylina)
+FROM vykup AS v;
+
+### r5_q03
+SELECT prisada
+FROM spiz
+GROUP BY prisada
+HAVING SUM(gramy) < 50;
+
+### r5_q03
+SELECT prisada FROM spiz group by prisada having SUM(gramy) < 50
+
+### r5_q04
+SELECT material, COUNT(*) AS pocet
+FROM runy
+GROUP BY material;
+
+### r5_q04
+SELECT material, COUNT(nazev)
+FROM runy
+GROUP BY 1
+ORDER BY material;
+
+### r5_q05
+SELECT kdo, SUM(grose)
+FROM plavby
+GROUP BY kdo
+HAVING SUM(grose) >= 10;
+
+### r5_q05
+SELECT kdo, utrata
+FROM (SELECT kdo, SUM(grose) AS utrata FROM plavby GROUP BY kdo)
+WHERE utrata > 9;
+
+### r5_q07
+SELECT rybar, ROUND(AVG(vaha), 1) AS prumer
+FROM ulovky
+GROUP BY rybar
+HAVING COUNT(*) >= 3;
+
+### r5_q07
+SELECT rybar, ROUND(SUM(vaha) * 1.0 / COUNT(*), 1)
+FROM ulovky
+GROUP BY rybar
+HAVING COUNT(vaha) > 2;
+
+### r5_q08
+SELECT kdo, SUM(cena)
+FROM nakupy
+WHERE zaplaceno = 1
+GROUP BY kdo
+HAVING SUM(cena) > 20;
+
+### r5_q08
+SELECT kdo, SUM(CASE WHEN zaplaceno = 1 THEN cena ELSE 0 END) AS utrata
+FROM nakupy
+GROUP BY kdo
+HAVING utrata > 20;
+
+### r5_q10
+SELECT lektvar, COUNT(*), GROUP_CONCAT('|', '')
+FROM lahve
+GROUP BY lektvar;
+
+### r5_q10
+SELECT lektvar,
+       COUNT(*) AS pocet,
+       REPLACE(GROUP_CONCAT('|'), ',', '') AS carky
+FROM lahve
+GROUP BY lektvar;
+
+### r5_q11
+SELECT tun
+FROM ulovky
+GROUP BY tun
+ORDER BY AVG(vaha) DESC
+LIMIT 1;
+
+### r5_q11
+WITH prumery AS (
+    SELECT tun, AVG(vaha) AS p FROM ulovky GROUP BY tun
+)
+SELECT tun FROM prumery WHERE p = (SELECT MAX(p) FROM prumery);
+
+### field_05_1
+SELECT druh, COUNT(druh) AS pytlu FROM pytle GROUP BY druh;
+
+### field_05_2
+SELECT kdo
+FROM sbery
+GROUP BY kdo
+HAVING COUNT(kdo) > 1;
+
+### field_05_3
+SELECT misto, AVG(metry) FROM hloubky GROUP BY misto;
+
+### field_05_4
+SELECT GROUP_CONCAT(zvuk, '-') FROM zvony;
+
+### field_05_5
+SELECT druh
+FROM mince
+GROUP BY druh
+HAVING SUM(kusy) >= 10;
+
+### field_05_6
+SELECT zakaznik, SUM(castka) AS celkem FROM ucty GROUP BY zakaznik;
+
+### r6_q02
+SELECT p.nazev, l.jmeno
+FROM predmety p
+INNER JOIN lide l ON p.majitel = l.id;
+
+### r6_q02
+SELECT nazev, jmeno
+FROM predmety, lide
+WHERE lide.id = predmety.majitel;
+
+### r6_q03
+SELECT k.nazev, m.kov
+FROM kusy AS k
+JOIN kovy AS m ON m.id = k.kov_id;
+
+### r6_q03
+SELECT k.nazev, m.kov
+FROM kusy AS k
+inner join kovy AS m on m.id = k.kov_id;
+
+### r6_q04
+SELECT nazev
+FROM mosty
+WHERE strazce IS NULL;
+
+### r6_q04
+SELECT m.nazev FROM mosty AS m WHERE NOT m.strazce IS NOT NULL;
+
+### r6_q05
+SELECT l.cislo, COALESCE(n.jmeno, 'nikdo')
+FROM lampy AS l
+LEFT JOIN nosici AS n ON n.id = l.nosic;
+
+### r6_q05
+SELECT cislo,
+       IFNULL((SELECT jmeno FROM nosici WHERE nosici.id = lampy.nosic), 'nikdo') AS kdo
+FROM lampy;
+
+### r6_q07
+SELECT o.nazev, COUNT(c.osada)
+FROM osady AS o
+LEFT JOIN cesty AS c ON c.osada = o.id
+GROUP BY o.id;
+
+### r6_q07
+SELECT nazev, (SELECT COUNT(*) FROM cesty WHERE cesty.osada = osady.id) AS navstevy
+FROM osady;
+
+### r6_q08
+SELECT popis
+FROM truhly
+WHERE id NOT IN (SELECT truhla FROM klice);
+
+### r6_q08
+SELECT t.popis
+FROM truhly AS t
+LEFT JOIN klice AS k ON k.truhla = t.id
+WHERE k.truhla IS NULL;
+
+### r6_q09
+SELECT p.jmeno, COALESCE(t.misto, 'venku')
+FROM poutnici AS p
+LEFT JOIN tabory AS t ON t.id = p.tabor;
+
+### r6_q09
+SELECT p.jmeno,
+       CASE WHEN t.misto IS NULL THEN 'venku' ELSE t.misto END AS kde
+FROM poutnici AS p
+LEFT OUTER JOIN tabory AS t ON p.tabor = t.id;
+
+### r6_q10
+SELECT a.cislo, b.cislo
+FROM lampy AS a
+JOIN lampy AS b ON a.ulice = b.ulice
+WHERE a.cislo < b.cislo;
+
+### r6_q10
+SELECT x.cislo AS prvni, y.cislo AS druha
+FROM lampy x, lampy y
+WHERE x.ulice = y.ulice AND y.cislo > x.cislo
+ORDER BY 1, 2;
+
+### field_06_1
+SELECT nazev FROM veci WHERE cena IS NULL;
+
+### field_06_2
+SELECT IFNULL(castka, 0) FROM dluhy;
+
+### field_06_3
+SELECT barvy.barva
+FROM koule, barvy
+WHERE koule.barva_id = barvy.id;
+
+### field_06_4
+SELECT cislo, (SELECT COUNT(*) FROM pochodne WHERE dum = domy.cislo)
+FROM domy;
+
+### field_06_5
+SELECT id FROM kruhy WHERE spojeny IS NOT NULL;
+
+### field_06_6
+SELECT jmeno
+FROM lezci
+WHERE NOT EXISTS (SELECT 1 FROM lana WHERE komu = lezci.jmeno);
+
+### r7_q02
+CREATE TABLE katalog (cislo INTEGER PRIMARY KEY, nazev TEXT);
+INSERT OR IGNORE INTO katalog SELECT cislo, nazev FROM zapisy ORDER BY rok;
+
+### r7_q02
+CREATE TABLE katalog (
+    cislo INTEGER,
+    nazev TEXT,
+    UNIQUE (cislo)
+);
+INSERT OR IGNORE INTO katalog SELECT cislo, nazev FROM zapisy ORDER BY rok;
+
+### r7_q03
+CREATE TABLE klice (mistnost TEXT, cislo INTEGER UNIQUE);
+INSERT OR IGNORE INTO klice SELECT mistnost, cislo FROM prijem ORDER BY mistnost;
+
+### r7_q03
+CREATE TABLE klice (
+    mistnost TEXT,
+    cislo INTEGER PRIMARY KEY
+);
+INSERT OR IGNORE INTO klice SELECT mistnost, cislo FROM prijem ORDER BY mistnost;
+
+### r7_q04
+CREATE TABLE zbroj (
+    cislo INTEGER PRIMARY KEY,
+    kus TEXT,
+    stav TEXT DEFAULT 'špinavá'
+);
+INSERT OR IGNORE INTO zbroj (cislo, kus) SELECT cislo, kus FROM prijem ORDER BY kus;
+
+### r7_q04
+CREATE TABLE zbroj (
+    cislo INTEGER primary KEY,
+    kus TEXT,
+    stav TEXT default 'špinavá'
+);
+INSERT OR IGNORE INTO zbroj (cislo, kus) SELECT cislo, kus FROM prijem ORDER BY kus;
+
+### r7_q06
+CREATE TABLE sluzby (
+    jmeno TEXT NOT NULL,
+    hodiny INTEGER NOT NULL CHECK (hodiny BETWEEN 1 AND 12)
+);
+INSERT OR IGNORE INTO sluzby SELECT jmeno, hodiny FROM navrhy;
+
+### r7_q06
+CREATE TABLE sluzby (
+    jmeno TEXT CHECK (jmeno IS NOT NULL),
+    hodiny INTEGER,
+    CHECK (hodiny IS NOT NULL AND hodiny >= 1 AND hodiny <= 12)
+);
+INSERT OR IGNORE INTO sluzby SELECT jmeno, hodiny FROM navrhy;
+
+### r7_q08
+CREATE TABLE lucerny (lucerna TEXT, olej INTEGER CHECK (olej >= 0));
+INSERT OR IGNORE INTO lucerny SELECT lucerna, olej FROM mereni;
+
+### r7_q08
+CREATE TABLE lucerny (lucerna TEXT, olej INTEGER CHECK (NOT olej < 0));
+INSERT OR IGNORE INTO lucerny SELECT lucerna, olej FROM mereni;
+
+### r7_q09
+CREATE TABLE vypujcky (
+    rytir TEXT,
+    zbran TEXT,
+    UNIQUE (rytir, zbran)
+);
+INSERT OR IGNORE INTO vypujcky SELECT rytir, zbran FROM zadosti;
+
+### r7_q09
+CREATE TABLE vypujcky (rytir TEXT NOT NULL, zbran TEXT NOT NULL, PRIMARY KEY (rytir, zbran));
+INSERT OR IGNORE INTO vypujcky SELECT rytir, zbran FROM zadosti;
+
+### r7_q11
+CREATE TABLE staje (jmeno TEXT NOT NULL UNIQUE, oves INTEGER DEFAULT 2);
+INSERT OR IGNORE INTO staje (jmeno) SELECT jmeno FROM prijem;
+
+### r7_q11
+CREATE TABLE staje (
+    jmeno TEXT PRIMARY KEY NOT NULL,
+    oves INT NOT NULL DEFAULT (2)
+);
+INSERT OR IGNORE INTO staje (jmeno) SELECT jmeno FROM prijem;
+
+### field_07_1
+CREATE TABLE erby (erb TEXT PRIMARY KEY);
+INSERT OR IGNORE INTO erby SELECT erb FROM navrhy;
+
+### field_07_2
+CREATE TABLE pece (nazev TEXT CHECK (nazev IS NOT NULL));
+INSERT OR IGNORE INTO pece SELECT nazev FROM navrhy;
+
+### field_07_3
+CREATE TABLE straze (jmeno TEXT, sipy INTEGER);
+INSERT INTO straze (jmeno, sipy) SELECT jmeno, 20 FROM navrhy;
+
+### field_07_4
+CREATE TABLE vahy (kg INTEGER CHECK (kg >= 1));
+INSERT OR IGNORE INTO vahy SELECT kg FROM navrhy;
+
+### field_07_5
+CREATE TABLE jezdci (cislo INTEGER UNIQUE, jmeno TEXT);
+INSERT OR IGNORE INTO jezdci SELECT cislo, jmeno FROM navrhy ORDER BY jmeno;
+
+### field_07_6
+CREATE TABLE rukavy (
+    jmeno TEXT,
+    kdo TEXT DEFAULT 'posel',
+    PRIMARY KEY (jmeno)
+);
+INSERT INTO rukavy (jmeno) SELECT jmeno FROM listky;
