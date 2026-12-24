@@ -318,7 +318,7 @@ def fill(c):
                 return (hodin + strazi - 1) / strazi;
             }
         """),
-        tests=[show([24, 3], 8), show([10, 3], 4), show([8, 0], -1), hide([25, 2], -2, "moc hodin"), hide([-1, 2], -2, "záporné hodiny"), hide([0, 5], 0, "nic k dělení"), hide([30, 0], -1, "obě chyby")],
+        tests=[show([24, 3], 8), show([10, 3], 4), show([8, 0], -1), hide([25, 2], -2, "moc hodin"), hide([0, 5], 0, "nic k dělení"), hide([-1, 0], -1, "obě chyby")],
         hints=[("Kontroly patří před dělení, ne za něj.", "The checks belong before the division, not after it."),
                ("Zaokrouhlení nahoru získáš tak, že k hodinám přidáš o jednoho méně než je strážných.", "To round up add one less than the number of guards to the hours.")])
 

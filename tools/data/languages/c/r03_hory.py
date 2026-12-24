@@ -206,9 +206,9 @@ def fill(c):
                ("Třetí, šesté a deváté číslo mají po dělení třemi zbytek nula. Rozhoduj o tom uvnitř cyklu.",
                 "The third, sixth and ninth numbers leave no remainder when divided by three. Decide that inside the loop.")])
 
-    c.predict("r3_q08", "sage", ("Předpověz: kamenné znaky", "Predict: marks in stone"),
-        ("Mudrc vyrývá do skály řádky značek. Vnitřní cyklus kreslí jeden řádek, vnější počítá řádky. Co program vypíše?",
-         "The sage carves rows of marks into the rock. The inner loop draws one row, the outer one counts the rows. What does the program print?"),
+    c.predict("r3_q08", "pass_guard", ("Předpověz: čárky na zdi", "Predict: tally marks on the wall"),
+        ("Strážce průsmyku ryje do zdi řádky čárek za hlídky. Vnitřní cyklus kreslí jeden řádek, vnější počítá řádky. Co program vypíše?",
+         "The pass guard scratches rows of marks into the wall for the watches. The inner loop draws one row, the outer one counts the rows. What does the program print?"),
         code(r"""
             #include <stdio.h>
 
