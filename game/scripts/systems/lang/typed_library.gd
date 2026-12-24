@@ -12,8 +12,10 @@ extends "res://scripts/systems/lang/typed_types.gd"
 const TEXTS := {true: preload("res://scripts/systems/lang/typed_library_java.gd"), false: preload("res://scripts/systems/lang/typed_library_csharp.gd")}
 const FUNCTIONS := [preload("res://scripts/systems/lang/typed_lib_text.gd"), preload("res://scripts/systems/lang/typed_lib_strings.gd"),
 	preload("res://scripts/systems/lang/typed_lib_numbers.gd"), preload("res://scripts/systems/lang/typed_lib_math.gd"),
-	preload("res://scripts/systems/lang/typed_lib_lists.gd"), preload("res://scripts/systems/lang/typed_lib_arrays.gd"),
-	preload("res://scripts/systems/lang/typed_lib_maps.gd"), preload("res://scripts/systems/lang/typed_lib_sequences.gd"),
+	preload("res://scripts/systems/lang/typed_lib_lists.gd"), preload("res://scripts/systems/lang/typed_lib_queues.gd"),
+	preload("res://scripts/systems/lang/typed_lib_arrays.gd"),
+	preload("res://scripts/systems/lang/typed_lib_maps.gd"), preload("res://scripts/systems/lang/typed_lib_sets.gd"),
+	preload("res://scripts/systems/lang/typed_lib_sequences.gd"),
 	preload("res://scripts/systems/lang/typed_lib_streams.gd"), preload("res://scripts/systems/lang/typed_lib_functions.gd"),
 	preload("res://scripts/systems/lang/typed_lib_console.gd"), preload("res://scripts/systems/lang/typed_lib_objects.gd"),
 	preload("res://scripts/systems/lang/typed_lib_game.gd")]

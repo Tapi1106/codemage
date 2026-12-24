@@ -197,7 +197,7 @@ static Convert = conv
 	ToInt64(String): long = num_parseLongNull; ToInt64(double): long; ToInt64(int): long = conv_same; ToInt64(long): long = conv_same; ToInt64(Object): long = conv_any; ToInt64(String, int): long = conv_fromBase
 	ToDouble(String): double = num_parseDoubleNull; ToDouble(int): double = conv_float; ToDouble(double): double = conv_same; ToDouble(decimal): double = conv_decToDouble; ToDouble(Object): double = conv_anyDouble; ToDouble(String, IFormatProvider): double = num_parseDoubleNull
 	ToDecimal(String): decimal = dec_parse; ToDecimal(int): decimal = conv_decimal; ToDecimal(double): decimal = conv_decimal; ToDecimal(decimal): decimal = conv_same
-	ToString(Object): String = conv_text; ToString(int): String = obj_text; ToString(double): String = obj_text; ToString(char): String = obj_text; ToString(bool): String = obj_text; ToString(int, int): String = conv_toBase; ToString(long, int): String = conv_toBase
+	ToString(Object): String = conv_text; ToString(int): String = obj_text; ToString(double): String = obj_text; ToString(char): String = obj_text; ToString(bool): String = obj_text; ToString(int, int): String = conv_toBase; ToString(long, int): String = conv_toBaseLong
 	ToChar(int): char; ToChar(String): char = chr_parse; ToBoolean(String): bool = num_parseBoolNull; ToBoolean(int): bool = conv_truth; ToByte(int): byte = conv_byte; ToByte(String): byte = num_parseByte
 class Random = random
 	new(); new(int); .Shared: Random; Next(): int; Next(int): int; Next(int, int): int; NextDouble(): double; NextInt64(long, long): long = random_next; Shuffle<T>(T[]); GetItems<T>(T[], int): T[]

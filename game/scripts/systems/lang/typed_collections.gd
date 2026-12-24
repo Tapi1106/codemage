@@ -1,4 +1,4 @@
-extends "res://scripts/systems/lang/typed_iterators.gd"
+extends "res://scripts/systems/lang/typed_steps.gd"
 ## Práce s kolekcemi C# a Javy: procházení, klíče slovníků, řazení, text a rovnost.
 
 
@@ -49,7 +49,7 @@ func iterate(source: Variant) -> Iter:
 		out.list = source
 		out.version = source.version
 	elif source is Seq:
-		out = source.start.call(self)
+		out = guarded(source)
 	elif source is Iter:
 		return source
 	elif source is MapOf or source is Bag or source is View:

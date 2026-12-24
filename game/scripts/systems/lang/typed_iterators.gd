@@ -72,7 +72,7 @@ class Table extends RefCounted:
 		known = null
 
 	## Uloží hodnotu a vrátí původní položku, nebo null, když klíč ve slovníku nebyl.
-	func put(rt, k: Variant, v: Variant) -> Entry:
+	func put(rt, k: Variant, v: Variant, grow := true) -> Entry:
 		if not rt.reserve(1):
 			return null
 		var e := Entry.new()
@@ -104,11 +104,17 @@ class Table extends RefCounted:
 				e.at = free.pop_back()
 				order[e.at] = e
 		elif mode == HASH:
-			while rows.size() * 4 > cap * 3:
+			while grow and rows.size() * 4 > cap * 3:
 				cap *= 2
 			loose = loose or rt.has_loose_hash(k)
 		changed()
 		return null
+
+	## compute, computeIfAbsent a merge v Javě zvětšují tabulku až před dalším vložením.
+	func widen(size := -1) -> void:
+		while mode == HASH and maxi(rows.size(), size) * 4 > cap * 3:
+			cap *= 2
+			known = null
 
 	## Java hodnotu přepíše, C# položku vymění, protože KeyValuePair je kopie.
 	func replace(rt, old: Entry, e: Entry) -> Entry:

@@ -43,6 +43,7 @@ class Lst extends Thing:
 	var a: Array = []
 	var version := 0
 	var ro := 0
+	var cap := 0                    ## List.Capacity v C#
 
 	func drop() -> void:
 		a = []
