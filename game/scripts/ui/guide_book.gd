@@ -14,7 +14,7 @@ var _selected := 0
 
 
 func _init() -> void:
-	super("Příručka mága" if Loc.language == "cs" else "Mage's Guide", "book", Vector2(1240, 680))
+	super("Příručka mága" if Loc.language == "cs" else "Mage's Guide", "book", MAIN_SIZE)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 14)
@@ -58,13 +58,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	resized.connect(_fit_window)
-	_fit_window()
 
 
 func _fit_window() -> void:
 	var available := (get_viewport_rect().size - Vector2(30, 30)).max(Vector2.ONE)
-	var factor := clampf(minf(available.x / 680.0, available.y / 500.0), 0.45, 1.65)
+	var factor := clampf(minf(available.x / 680.0, available.y / 500.0), 0.45, 1.0)
 	var target := (available / factor).min(win_size)
 	panel.scale = Vector2.ONE * factor
 	panel.pivot_offset = target / 2.0

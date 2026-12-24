@@ -76,9 +76,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	resized.connect(_fit_window)
 	panel.minimum_size_changed.connect(_fit_window, CONNECT_DEFERRED)
-	_fit_window()
 
 
 func _fit_window() -> void:

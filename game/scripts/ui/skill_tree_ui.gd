@@ -15,7 +15,7 @@ var buttons: Dictionary = {}     ## id uzlu → Button (testy)
 
 
 func _init() -> void:
-	super("Strom dovedností" if Loc.language == "cs" else "Skill tree", "book", Vector2(1780, 980))
+	super("Strom dovedností" if Loc.language == "cs" else "Skill tree", "book", MAIN_SIZE)
 	var toolbar := HBoxContainer.new()
 	body.add_child(toolbar)
 	_points = label("", 24)

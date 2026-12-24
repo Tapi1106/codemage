@@ -28,19 +28,24 @@ def _noise(img: Image.Image, colors: list[str], density: float, seed: int, box=N
 
 
 def parchment() -> Image.Image:
-    """Pergamen s potrhaným okrajem a tmavší obrubou."""
+    """Pergamen: čistý list s tenkou dvojitou linkou a zlatými růžky, klidný podklad pro delší text (D-266)."""
     img = blank(S, S)
     d = ImageDraw.Draw(img)
-    rnd = random.Random(4)
-    d.rectangle([2, 2, S - 3, S - 3], fill=c("cream"))
-    for i in range(2, S - 2):          # roztřepené okraje
-        for edge in ((i, 2), (i, S - 3), (2, i), (S - 3, i)):
-            if rnd.random() < 0.35:
-                img.putpixel(edge, (0, 0, 0, 0))
-    _noise(img, ["peach", "tan"], 0.08, 5)
-    d.rectangle([4, 4, S - 5, S - 5], outline=c("tan"))
-    d.rectangle([5, 5, S - 6, S - 6], outline=c("peach"))
+    d.rectangle([0, 0, S - 1, S - 1], fill=c("umber"))
+    d.rectangle([1, 1, S - 2, S - 2], fill=c("tan"))
+    d.rectangle([2, 2, S - 3, S - 3], fill=(246, 230, 199, 255))
+    d.rectangle([4, 4, S - 5, S - 5], outline=c("peach"))
+    _corners(d, "rust", "tan", 3)
     return img
+
+
+def _corners(d: ImageDraw.ImageDraw, color: str, inner: str, at: int) -> None:
+    """Rohová kování: úhelník a nýt. Stejný motiv mají všechna okna, tlačítka i pergamen."""
+    e = S - 1 - at
+    for x, y, sx, sy in [(at, at, 1, 1), (e, at, -1, 1), (at, e, 1, -1), (e, e, -1, -1)]:
+        d.line([(x, y), (x + 4 * sx, y)], fill=c(color))
+        d.line([(x, y), (x, y + 4 * sy)], fill=c(color))
+        d.point((x + 2 * sx, y + 2 * sy), fill=c(inner))
 
 
 def wood_panel() -> Image.Image:
@@ -94,44 +99,113 @@ def book() -> Image.Image:
 
 
 def frame() -> Image.Image:
-    """D-193: štíhlý středověký rám oken – tenké zlaté kování a úzký kožený pruh, uvnitř tmavá plocha.
-    Okraj 6 px (místo 12 px u knihy), takže okno působí klidněji a víc místa zbude obsahu."""
+    """Rám oken: jedna zlatá linka, tmavá klidná plocha a kované rohy (D-193, D-266)."""
     img = blank(S, S)
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, S - 1, S - 1], fill=c("wine"))
-    _noise(img, ["umber", "brick"], 0.06, 11)
-    d.rectangle([0, 0, S - 1, S - 1], outline=c("black"))
-    d.rectangle([1, 1, S - 2, S - 2], outline=c("gold"))
-    d.rectangle([4, 4, S - 5, S - 5], fill=c("black"))
-    d.rectangle([5, 5, S - 6, S - 6], fill=c("night"))
-    _noise_rect(img, (6, 6, S - 7, S - 7), ["slate"], 0.012, 13)
-    for (x, y) in [(1, 1), (S - 4, 1), (1, S - 4), (S - 4, S - 4)]:
-        d.rectangle([x, y, x + 2, y + 2], fill=c("gold"))
-        d.point((x + 1, y + 1), fill=c("umber"))
+    d.rectangle([0, 0, S - 1, S - 1], fill=c("black"))
+    d.rectangle([1, 1, S - 2, S - 2], outline=c("bark"))
+    d.rectangle([2, 2, S - 3, S - 3], fill=(23, 19, 33, 255))
+    _corners(d, "gold", "amber", 1)
     return img
-
-
-def _noise_rect(img, box, colors, amount, seed):
-    import random
-    r = random.Random(seed)
-    x0, y0, x1, y1 = box
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            if r.random() < amount:
-                img.putpixel((x, y), c(r.choice(colors)))
 
 
 def button(state: str) -> Image.Image:
+    """Tlačítko: tmavá kůže s linkou; pod myší zlatá linka, stisknuté vínové. „primary“ je hlavní akce okna."""
+    fill, line, top = {
+        "normal": ((44, 36, 52, 255), c("bark"), (62, 51, 70, 255)),
+        "hover": ((62, 49, 58, 255), c("gold"), (84, 66, 70, 255)),
+        "pressed": ((74, 28, 38, 255), c("gold"), (52, 20, 30, 255)),
+        "disabled": ((29, 25, 38, 255), (48, 42, 58, 255), (29, 25, 38, 255)),
+        "primary": ((176, 124, 38, 255), c("yellow"), c("gold")),
+        "primary_hover": ((206, 150, 48, 255), c("cream"), c("yellow")),
+        "primary_pressed": ((140, 92, 30, 255), c("gold"), (120, 78, 26, 255)),
+    }[state]
     img = blank(S, S)
     d = ImageDraw.Draw(img)
-    base = {"normal": "bark", "hover": "clay", "pressed": "umber", "disabled": "slate"}[state]
-    d.rectangle([0, 0, S - 1, S - 1], fill=c(base))
-    d.line([(2, 2), (S - 3, 2)], fill=c("rust" if state != "disabled" else "dusk"))
-    d.line([(2, S - 3), (S - 3, S - 3)], fill=c("umber" if state != "pressed" else "rust"))
-    d.rectangle([0, 0, S - 1, S - 1], outline=c("black"))
-    if state == "hover":
-        d.rectangle([1, 1, S - 2, S - 2], outline=c("gold"))
+    d.rectangle([0, 0, S - 1, S - 1], fill=c("black"))
+    d.rectangle([1, 1, S - 2, S - 2], fill=fill, outline=line)
+    d.line([(2, 2), (S - 3, 2)], fill=top)
+    for x, y in [(0, 0), (S - 1, 0), (0, S - 1), (S - 1, S - 1)]:
+        d.point((x, y), fill=(0, 0, 0, 0))      # seříznuté rohy
     return img
+
+
+BUTTONS = ("normal", "hover", "pressed", "disabled", "primary", "primary_hover", "primary_pressed")
+
+
+def widgets() -> Image.Image:
+    """Ovládací prvky 16×16 v řadě: zaškrtnuto, nezaškrtnuto, volba ano, volba ne, šipka dolů, jezdec, jezdec pod myší,
+    zavřít, šipka vpravo, odrážka."""
+    cells = [blank(16, 16) for _ in range(10)]
+    dark, line = (15, 12, 22, 255), c("bark")
+    for k, on in ((0, True), (1, False)):
+        d = ImageDraw.Draw(cells[k])
+        d.rectangle([2, 2, 13, 13], fill=dark, outline=c("gold") if on else line)
+        if on:
+            d.line([(5, 8), (7, 10), (11, 5)], fill=c("yellow"))
+            d.line([(5, 9), (7, 11), (11, 6)], fill=c("gold"))
+    for k, on in ((2, True), (3, False)):
+        d = ImageDraw.Draw(cells[k])
+        d.ellipse([2, 2, 13, 13], fill=dark, outline=c("gold") if on else line)
+        if on:
+            d.ellipse([5, 5, 10, 10], fill=c("yellow"))
+    d = ImageDraw.Draw(cells[4])
+    for i in range(4):
+        d.line([(4 + i, 6 + i), (11 - i, 6 + i)], fill=c("gold"))
+    for k, col in ((5, "gold"), (6, "yellow")):
+        d = ImageDraw.Draw(cells[k])
+        d.polygon([(8, 1), (14, 7), (8, 13), (2, 7)], fill=c(col), outline=c("umber"))
+        d.polygon([(8, 4), (11, 7), (8, 10), (5, 7)], fill=c("cream"))
+    d = ImageDraw.Draw(cells[7])
+    for o in (0, 1):
+        d.line([(4 + o, 4), (11 + o, 11)], fill=c("cream"))
+        d.line([(11 + o, 4), (4 + o, 11)], fill=c("cream"))
+    d = ImageDraw.Draw(cells[8])
+    for i in range(4):
+        d.line([(6 + i, 4 + i), (6 + i, 11 - i)], fill=c("gold"))
+    d = ImageDraw.Draw(cells[9])
+    d.polygon([(8, 5), (11, 8), (8, 11), (5, 8)], fill=c("gold"))
+    sheet = blank(16 * len(cells), 16)
+    for k, cell in enumerate(cells):
+        sheet.alpha_composite(cell, (k * 16, 0))
+    return sheet
+
+
+SECTION_ICONS = {      # . průhledná, # tmavý obrys doplní outline()
+    "journal": ["", "", "..rcccccccccr", "..rcccccccccr", "...ctttttttc", "...ccccccccc", "...ctttttccc", "...ccccccccc",
+                "...ctttttttc", "...ccccccccc", "...ctttccccc", "..rcccccccccr", "..rcccccccccr"],
+    "character": ["", ".......v", "......vvv", ".....vvvvv", ".....vvvvvv", "....vvpppvv", "....vpkpkpv", "....vpppppv",
+                  ".....ppppp", "....bbgggbb", "...bbbbgbbbb", "...bbbbgbbbb", "...bbbbgbbbb", "...bbbbbbbbb"],
+    "skills": ["", ".......y", ".......y", "......yyy", "......yyy", ".yyyyyyyyyyyyy", "...yyycccyyy", "....yyycyyy",
+               "....yyyyyyy", "...yyyy.yyyy", "...yyy...yyy", "..yy.......yy"],
+    "knowledge": ["", "......lll", "....lllllll", "...llglllgll", "...lllllllll", "..llgllllllgl", "..lllllgllll", "...lllllllll",
+                  "....llrrrll", "......rr", "......rr", "......rr", ".....rrrr", "...rrrrrrrr"],
+    "map": ["", "", "..ccc....ccc", "..cclcccclcc", "..clllcctlcc", "..ccllccttcc", "..ccccccctcc", "..ccrcrcttcc", "..cccrcctccc",
+            "..ccrcrctccc", "..cbbccctccc", "..cbbbcccccc", "..ccc....ccc"],
+    "guide": ["", "", "..wwwwwwwwww", "..wrrrrrrrrw", "..wrryyyyrrw", "..wrryrryrrw", "..wrrrryyrrw", "..wrrrryrrrw", "..wrrrrrrrrw",
+              "..wrrrryrrrw", "..wrrrrrrrrw", "..wwwwwwwwww", "..wcccccccccw", "..wwwwwwwwwww"],
+    "grimoire": ["", "", ".vvvvv.vvvvvv", ".vccccvccccv", ".vcttcvcttcv", ".vccccvccccv", ".vctttvctttv", ".vccccvccccv", ".vcttcvcttcv",
+                 ".vccccvccccv", ".vvvvvvvvvvv", "......v"],
+    "save": ["", "", "..bbbbbbbbbb", "..bccccccbkb", "..bccccccbbb", "..bccccccbbb", "..bbbbbbbbbb", "..bbmmmmmmbb", "..bbmkkmmmbb",
+             "..bbmkkmmmbb", "..bbmmmmmmbb", "..bbbbbbbbbb"],
+    "settings": ["", "", "......mmm", "...mm.mmm.mm", "...mmmmmmmmm", "....mmkkkmm", "..mmmk...kmmm", "..mmmk...kmmm", "..mmmk...kmmm",
+                 "....mmkkkmm", "...mmmmmmmmm", "...mm.mmm.mm", "......mmm"],
+    "keys": ["", "", "", "..mmmmmmmmmm", "..mkkmkkmkkm", "..mkkmkkmkkm", "..mmmmmmmmmm", "..mkmkkkkmkm", "..mkmkkkkmkm", "..mmmmmmmmmm"],
+}
+LEGEND = {"c": "cream", "b": "denim", "t": "tan", "v": "violet", "p": "peach", "k": "black", "g": "gold", "y": "yellow",
+          "l": "leaf", "r": "brick", "w": "clay", "m": "mist"}
+
+
+def section_icons() -> Image.Image:
+    """Ikony oddílů knihy mága 16×16 v pořadí SECTION_ICONS (deník, postava, dovednosti, znalosti, mapa, příručka,
+    grimoár, uložení, nastavení, ovládání)."""
+    from common import from_ascii, outline
+    sheet = blank(16 * len(SECTION_ICONS), 16)
+    for k, rows in enumerate(SECTION_ICONS.values()):
+        cell = blank(16, 16)
+        cell.alpha_composite(from_ascii([r.ljust(16, ".")[:16] for r in rows], LEGEND))
+        sheet.alpha_composite(outline(cell, "black"), (k * 16, 0))
+    return sheet
 
 
 def portrait_frame() -> Image.Image:
@@ -219,9 +293,9 @@ def build_all() -> list[str]:
     files = {
         "ui/parchment.png": parchment(), "ui/wood_panel.png": wood_panel(), "ui/iron_frame.png": iron_frame(),
         "ui/book.png": book(), "ui/portrait_frame.png": portrait_frame(), "ui/element_icons.png": element_icons(),
-        "ui/frame.png": frame(),
+        "ui/frame.png": frame(), "ui/widgets.png": widgets(), "ui/section_icons.png": section_icons(),
     }
-    for st in ("normal", "hover", "pressed", "disabled"):
+    for st in BUTTONS:
         files[f"ui/button_{st}.png"] = button(st)
     for path, img in files.items():
         img.save(out(path))

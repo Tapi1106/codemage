@@ -370,6 +370,7 @@ func _ready() -> void:
 	_build_death_screen()
 	player.died.connect(_show_death_screen)
 	player.damaged.connect(_on_combat_damage)
+	var sections := {"journal": journal, "character": character_menu, "skills": skill_tree_ui, "knowledge": knowledge_tree}
 	if hud.map_available:
 		_quest_navigation = QuestNavigation.new(world, player, self)
 		region_map = RegionMap.new(world, player, region, _quest_navigation)
@@ -377,6 +378,7 @@ func _ready() -> void:
 		journal.trackable = func(id): return _quest_navigation.routes().any(func(route): return route.id == id)
 		journal.tracked_id = func(): return _quest_navigation.selected_id
 		windows.append(region_map)
+		sections.map = region_map
 		var mini := LocalMap.new()
 		hud.add_child(mini)
 		mini.bind(world, player, _quest_navigation)
@@ -460,6 +462,8 @@ func _ready() -> void:
 		hud.resized.connect(fit_scrolls)
 		_quest_scrolls.minimum_size_changed.connect(fit_scrolls, CONNECT_DEFERRED)
 		fit_scrolls.call()
+	sections.guide = guide_book
+	SectionBar.link(sections)
 	if boss:
 		boss.announce.connect(hud.log_message)
 		boss.shield_absorbed.connect(_on_boss_shield)

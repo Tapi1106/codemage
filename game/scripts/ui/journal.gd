@@ -15,7 +15,7 @@ var _quest_list: ScrollContainer
 
 
 func _init() -> void:
-	super(Loc.t("ui.journal"), "parchment", Vector2(1500, 860))
+	super(Loc.t("ui.journal"), "parchment", MAIN_SIZE)
 	var tabs := HFlowContainer.new()
 	body.add_child(tabs)
 	for t in [["quests", "ui.quests"], ["codex", "ui.codex"], ["spells", ""]]:

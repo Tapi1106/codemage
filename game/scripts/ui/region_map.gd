@@ -14,7 +14,7 @@ var _routes_menu: OptionButton
 
 
 func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefCounted) -> void:
-	super("Mapa" if Loc.language == "cs" else "Map", "parchment", Vector2(1420, 860))
+	super("Mapa" if Loc.language == "cs" else "Map", "parchment", MAIN_SIZE)
 	world = p_world
 	player = p_player
 	_navigation = navigation

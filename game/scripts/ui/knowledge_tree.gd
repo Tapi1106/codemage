@@ -18,7 +18,7 @@ var _tab_progress: Button
 
 
 func _init() -> void:
-	super("Strom Znalostí" if Loc.language == "cs" else "Tree of Knowledge", "book", Vector2(1780, 960))
+	super("Strom Znalostí" if Loc.language == "cs" else "Tree of Knowledge", "book", MAIN_SIZE)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
 	body.add_child(tabs)

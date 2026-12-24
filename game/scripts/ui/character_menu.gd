@@ -17,7 +17,7 @@ var _opened_pages := {}
 
 func _init(p_inventory: InventoryUI, p_stats: BuildEditor) -> void:
 	var cs := Loc.language == "cs"
-	super("Postava" if cs else "Character", "book", Vector2(1570, 900))
+	super("Postava" if cs else "Character", "book", MAIN_SIZE)
 	inventory_page = p_inventory
 	stats_page = p_stats
 	inventory_page.page_host = self
@@ -75,8 +75,6 @@ func _init(p_inventory: InventoryUI, p_stats: BuildEditor) -> void:
 func _ready() -> void:
 	super()
 	Equipment.changed.connect(_refresh_preview)
-	resized.connect(_fit_window)
-	_fit_window()
 
 
 func _fit_window() -> void:

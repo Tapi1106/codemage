@@ -5,6 +5,9 @@ extends Control
 
 signal closed
 
+## Hlavní okna (lišta oddílů) mají jednu velikost, takže při přepínání nic neposkakuje.
+const MAIN_SIZE := Vector2(1640, 920)
+
 var body: VBoxContainer
 var title_label: Label
 var panel: PanelContainer
@@ -19,6 +22,7 @@ var _close_button: Button
 var page_host: Control
 var _embedded := false
 var win_size := Vector2(1200, 760)
+var sections: SectionBar      ## lišta oddílů, jen u hlavních oken (D-266)
 
 
 func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760), as_page := false) -> void:
@@ -45,7 +49,7 @@ func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760), 
 	Hud.place(panel, Control.PRESET_CENTER, -p_size / 2.0, p_size)
 	add_child(panel)
 	body = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 10)
+	body.add_theme_constant_override("separation", 12)
 	panel.add_child(body)
 	var head := HBoxContainer.new()
 	head.name = "Head"
@@ -53,11 +57,15 @@ func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760), 
 	title_label = Label.new()
 	title_label.text = p_title
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_label.add_theme_font_size_override("font_size", 28)
+	title_label.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title_label.add_theme_color_override("font_color", UiTheme.INK if style == "parchment" else UiTheme.ACCENT)
 	head.add_child(title_label)
 	_close_button = Button.new()
-	_close_button.text = "×"
+	_close_button.name = "Close"
+	_close_button.icon = UiTheme.icon("widgets", 7, 2)
+	_close_button.theme_type_variation = "IconButton"
+	_close_button.tooltip_text = "Zavřít (Esc)" if Loc.language == "cs" else "Close (Esc)"
+	_close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_close_button.visible = dismissible
 	_close_button.pressed.connect(close)
 	_close_button.focus_mode = Control.FOCUS_NONE
@@ -73,6 +81,34 @@ func _init(p_title := "", p_style := "parchment", p_size := Vector2(1200, 760), 
 
 func _ready() -> void:
 	theme = UiTheme.get_theme()
+	if panel:
+		resized.connect(_fit_window)
+		_fit_window()
+
+
+## Lišta oddílů nahradí titulek: název otevřeného oddílu je v ní zvýrazněný.
+func show_sections(bar: SectionBar) -> void:
+	sections = bar
+	title_label.hide()
+	body.get_node("Head").add_child(bar)
+	body.get_node("Head").move_child(bar, 0)
+
+
+func _fit_window() -> void:
+	fit_panel(win_size)
+
+
+## Okno doprostřed obrazovky. Na větší ploše dostane víc místa obsah, písmo zůstává v celočíselné velikosti a ostré.
+## Teprve když se nevejde ani nejmenší použitelná velikost, okno se zmenší celé.
+func fit_panel(smallest: Vector2) -> void:
+	var usable := (get_viewport_rect().size - Vector2(32, 32)).max(Vector2.ONE)
+	var factor := minf(usable.x / smallest.x, usable.y / smallest.y)
+	if factor >= 1.0:
+		factor = maxf(1.0, floorf(minf(usable.x / win_size.x, usable.y / win_size.y)))
+	var target := (usable / factor).min(win_size)
+	panel.pivot_offset = target * 0.5
+	panel.scale = Vector2.ONE * factor
+	Hud.place(panel, Control.PRESET_CENTER, -target * 0.5, target)
 
 
 func ink() -> Color:
@@ -117,6 +153,9 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if sections and visible and sections.handle_key(event):
+		get_viewport().set_input_as_handled()
+		return
 	if dismissible and not _embedded and visible and (event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE)):
 		close()
 		get_viewport().set_input_as_handled()
