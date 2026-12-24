@@ -12,6 +12,10 @@ Stejná příčina (jen horní plocha bez spodku) dělala průhledné střechy s
 
 ![Stánek na tržišti před opravou a po ní](model_audit/stanek_pred_po.jpg)
 
+## Instalátor pro Windows skončí na PathTooLongException
+
+Rozbalený překladač má dlouhé vnitřní cesty a Windows je omezují na 260 znaků. Ve výchozí složce to nevadí, selže to jen v hodně zanořené. Nainstaluj hru do kratší cesty. Při zkouškách nepoužívej hlubokou dočasnou složku.
+
 ## Po změně modelu selže test_model_audit
 
 Test porovnává otisk .glb s `tools/art/model_audit.json`. Spusť `py -3.12 tools/art/audit_models.py --write` (asi 10 minut, jen vybrané modely: připiš jejich jména) a commitni report s modely.

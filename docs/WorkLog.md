@@ -1,5 +1,13 @@
 # WorkLog
 
+## 2026-12-24 · Veřejný repozitář a vydání v0.1.36-playtest
+
+- Repozitář je veřejný, vydání v0.1.36-playtest (D-255 až D-262) je na commitu aae14d5. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.
+- `release_local.py`: cpplite prošlo, GUT 556/557 (1 odložený sanitizer), Windows export se spustil. `test_update.py` prošel na Windows i v Ubuntu 24.04.
+- Zkouška z veřejné adresy, Windows 13/13: v0.1.35 se skutečným `gh`, v0.1.35 bez `gh` (zůstane, nový instalátor do stejné složky ji převede), v0.1.35 s novým spouštěčem, spouštěč v0.1.12 včetně výměny, nová instalace bez `gh` i překladače. Uložené hry beze změny.
+- Zkouška v čistém Ubuntu 24.04 (headless): totéž z veřejné adresy 7/7, nový instalátor do složky v0.1.35, s místním serverem přerušené stažení, špatný součet a výpadek sítě 16/16.
+- Neověřeno: úplně čistý počítač s Windows, Linux s grafickým oknem instalátoru.
+
 ## 2026-12-23 · Modely bez děr, stavby v zemi, lodě a příprava veřejných aktualizací (D-259 až D-262)
 
 - Všech 200 modelů je složených z uzavřených těles, přibyly modely předmětů událostí (`event_*`), lodí, mol a mostů. Audit před změnami našel díru u 132 ze 172 modelů, teď u žádného z 200. Řádek ke každému modelu je v [ModelAudit.md](ModelAudit.md).

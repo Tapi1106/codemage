@@ -2,7 +2,7 @@
 
 ## Modely, základy, lodě a veřejné aktualizace (D-259 až D-262)
 
-Všech 200 modelů je uzavřených ze všech stran a mají detail i zblízka, varianty se liší tvarem. Stavby stojí na základech hluboko v zemi (kontrola 915 813 staveb světa: 0 mezer). Vodu oživují nové lodě a mola na kůlech. Předměty herních událostí jsou skutečné modely. Spouštěč se umí aktualizovat z veřejné adresy bez účtu. Stav každého modelu je v [ModelAudit.md](ModelAudit.md). Repozitář je zatím soukromý, zveřejnění čeká na schválení.
+Všech 200 modelů je uzavřených ze všech stran a mají detail i zblízka, varianty se liší tvarem. Stavby stojí na základech hluboko v zemi (kontrola 915 813 staveb světa: 0 mezer). Vodu oživují nové lodě a mola na kůlech. Předměty herních událostí jsou skutečné modely. Spouštěč se umí aktualizovat z veřejné adresy bez účtu. Stav každého modelu je v [ModelAudit.md](ModelAudit.md). Repozitář je od 24. 12. 2026 veřejný a hráčům se nabízí v0.1.36-playtest.
 
 ## Mosty, řeky, hrady a silnice (D-256 až D-258)
 
