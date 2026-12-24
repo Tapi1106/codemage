@@ -13,26 +13,26 @@ def fill(j):
          "After the sawdust sacks in the swamp came worse news: a company caravan vanished on the ledges above the Abyss of Pointers. Warden Vesna says the Shadow waits below, along with spells pointing at what is gone. "
          "Learn to point safely and help the ledge folk."))
     j.main("r6_boss", ("Stín na cestě karavan", "The Shadow on the Caravan Road"),
-        ("Stín bere povozy, které se chtějí vrátit. Útočí ukazováním: ranou přes odkaz, celou řadou ran z paměti a úderem, který má jediného majitele. Stiskni F a kouzla rozbij: "
-         "přesměruj odkaz, vyprázdni pole, nebo dej útok někomu jinému.",
-         "The Shadow takes the carts that try to turn back. It attacks by pointing: a wound through a reference, a whole row of wounds from memory and a blow with a single owner. Press F and break the spells: "
-         "redirect the reference, empty the array, or give the attack to someone else."))
+        ("Stín bere povozy, které se chtějí vrátit. Útočí ukazováním: ranou přes odkaz, celou řadou ran z paměti a úderem, který porovnává text. "
+         "Stiskni F a kouzla rozbij: přesměruj odkaz, vyprázdni pole, nebo porovnej texty přes == místo equals.",
+         "The Shadow takes the carts that try to turn back. It attacks by pointing: a wound through a reference, a whole row of wounds from memory and a blow that "
+         "compares text. Press F and break the spells: redirect the reference, empty the array, or compare the texts with == instead of equals."))
 
     j.chain(6, FELIX, ("Na sever ukazuju palcem. Když se spletu, omluvím se oběma palci.", "I point north with my thumb. When wrong, I apologise with both."), [
         scout(("Stopa karavany", "The Caravan's Trail"),
-            ("Pytle v bažině šly po mé druhé mapě a teď zmizela i karavana. Johana je na cestě ke mně. Jdi k roztrženému praporu na římse, odtamtud karavana naposled zamávala.",
-             "The swamp sacks followed my second map and now the caravan has vanished too. Joanna is on her way to me. Go to the torn banner on the ledge, the caravan last waved from there."),
-            ("Stopy se rozdvojují a hned zase spojí. Dvě mapy, jedno místo. Nakreslil jsem je sám a vůbec mi to nedošlo.",
+            ("Pytle v bažině šly podle mé druhé mapy a teď zmizela i karavana. Johana je na cestě ke mně. Jdi k roztrženému praporu, odtamtud karavana naposled zamávala.",
+             "The swamp sacks followed my second map and now the caravan has vanished too. Joanna is on her way to me. Go to the torn banner, the caravan last waved from there."),
+            ("Stopy se rozdvojují a hned zase spojí. Dvě mapy, jedno místo. Obě jsem nakreslil sám a vůbec mi to nedošlo.",
              "The tracks fork and at once rejoin. Two maps, one place. I drew them both myself and never noticed."),
             object="banner_0", prompt=("Prohlédnout stopy", "Study the tracks"),
-            found=("Koleje se rozejdou a po třech krocích splynou. Kdo šel podle první mapy, i podle druhé skončil na téže římse.",
-                   "The ruts part and merge again after three paces. Whoever followed either map ended on the same ledge."),
+            found=("Koleje se rozejdou a po třech krocích zase splynou. Kdo šel podle první mapy i podle druhé, skončil na stejném místě.",
+                   "The ruts part and merge again after three paces. Whoever followed either map ended up in the same place."),
             goal=("Roztržený prapor", "The torn banner")),
         riddle(("Dvě jména pro jednu mapu", "Two Names for One Map"),
             ("Kopista Matyáš mi kopíroval mapy a tvrdí, že má dvě. Poslechni si, co udělal s druhou. Ať to víme, než ji pošleme dalším povozům.",
              "Matthias the copyist copied my maps and claims he has two. Hear what he did with the second before we send it to more carts."),
             by=person("Kopista Matyáš", "Matthias the Copyist", "npc_messenger"),
-            question=("Matyáš dal druhému jménu tutéž mapu a přepsal jednu hodnotu. Co se vypíše?", "Matthias gave the second name the same map and changed one value. What is printed?"),
+            question=("Matyáš pojmenoval tutéž mapu podruhé a jedno číslo přepsal. Co se vypíše?", "Matthias gave the same map a second name and changed one number. What is printed?"),
             code="""
 void main() {
     int[] prvni = {3, 5};
@@ -44,26 +44,26 @@ void main() {
             answers=["9 9", "3 9", "3 3", "9 3"],
             hint=("Přiřazení pole nedělá kopii. Kolik polí tu doopravdy je?", "Assigning an array makes no copy. How many arrays are there really?"),
             why=("Přesně. Obě jména drží stejnou mapu, takže změna je vidět z obou.", "Exactly. Both names hold the same map, so the change shows from both."),
-            thanks=("Takže jsme měli jednu mapu ve dvou kapsách. Udělám pořádnou kopii.", "So we had one map in two pockets. I will make a proper copy.")),
+            thanks=("Takže jsme měli jednu mapu se dvěma jmény. Udělám pořádnou kopii.", "So we had one map with two names. I will make a proper copy.")),
         gather(("Roztroušený náklad", "The Strewn Cargo"),
-            ("Po římse se válejí pytle a lahve z karavany. Posbírej, co po lidech zbylo, ať víme, co se s nimi stalo.",
-             "Sacks and flasks from the caravan litter the ledge. Gather what the people left so we know what became of them."),
+            ("Na římse se povalují věci z karavany. Posbírej, co tam vozkové nechali, ať víme, co se s nimi stalo.",
+             "Things from the caravan lie about the ledge. Gather what the drivers left there so we know what became of them."),
             ("Vozkové jsou v pořádku a spí v jeskyni. Dostali zadarmo hrnek, a teď netuší, jaký byl včerejšek. To mi nedá spát.",
              "The drivers are well and asleep in a cave. They got a free mug and now have no notion what yesterday was. That keeps me awake."),
-            object="crate", prompt=("Zvednout věc z karavany", "Pick up caravan gear"), notes=[
+            object="find_cup", prompt=("Zvednout věc z karavany", "Pick up caravan gear"), notes=[
                 ("Prázdný hrnek s nakreslenou rukou.", "An empty mug painted with a hand."),
                 ("Lístek: Zdarma pro unavené vozky.", "A slip: Free for weary drivers."),
-                ("Kapitánčin klobouk nikde. Tuhle karavanu nevedla.", "Joanna's hat is not here. The captain did not lead this one.")],
+                ("Zpocená vozkovská čepice. Kapitánčin klobouk nikde, tuhle karavanu nevedla.", "A sweaty driver's cap. No sign of Joanna's hat, the captain did not lead this one.")],
             goal=("Římsa s nákladem", "The ledge of cargo")),
     ], guild=True)
 
     j.chain(6, person("Kartografka Eleonora Azimut", "Eleanor Azimuth the Surveyor", "npc_ada"),
-        ("Měřím dvakrát a kreslím jednou. Jednou jsem kreslila dvakrát, vyšly dvě Prahy.", "I measure twice and draw once. I once drew twice and got two capitals."), [
-        repair(("Balvan na římse", "The Boulder on the Ledge"),
-            ("Na úzké římse leží balvan a kompanie nemůže k táboru. Pomocník na něj čaruje a kámen se jen třese. Zkus mu pomoct.",
-             "A boulder sits on the narrow ledge and the company cannot reach the camp. My helper casts at it and the stone only trembles. Lend him a hand."),
+        ("Měřím dvakrát a kreslím jednou. Jednou jsem kreslila dvakrát a vyšla dvě hlavní města.", "I measure twice and draw once. I once drew twice and got two capitals."), [
+        repair(("Balvan před táborem", "The Boulder before the Camp"),
+            ("Na úzké cestě leží balvan a kompanie se nedostane k táboru. Pomocník na něj čaruje a kámen se jen třese. Zkus mu pomoct.",
+             "A boulder sits on the narrow road and the company cannot reach the camp. My helper casts at it and the stone only trembles. Lend him a hand."),
             by=person("Pomocník Radovan", "Roland the Helper", "npc_villager"), obstacle="rock_big", prompt=("Opravit Radovanovo kouzlo", "Fix Roland's spell")),
-        cache(("Mapová tubus", "The Map Tube"),
+        cache(("Mapový tubus", "The Map Tube"),
             ("Tubus s původními mapami zůstal v bedně u propasti a usadili se u ní kostlivci. Zámek prolom, ať máme pravý originál.",
              "A tube with the original maps is in a box by the abyss and bony creatures have settled near. Break the lock so we have a true original."),
             ("Originál! Teď se dá zjistit, která mapa byla kopie a která jen druhé jméno téže věci.",
@@ -92,52 +92,52 @@ void main() {
             enemy="goblin", count=4, champion=("Houpavý Kaz", "Swingy Kaz"), strength=2.2, goal=("Skřetí houpačka", "The goblin swing")),
     ])
 
-    j.chain(6, person("Strážkyně majáku Rozálie Kahanová", "Rosalie Wickham the Beacon Keeper", "npc_villager"),
+    j.chain(6, person("Strážkyně majáku Božena Kahanová", "Beatrice Flare the Beacon Keeper", "npc_villager"),
         ("Zapaluju maják, i když žádné moře nevidím. Někdo jednou pluje i po skalách.", "I light a beacon though I see no sea. Someone may one day sail over rocks."), [
         defend(("Maják nad hlubinou", "The Beacon over the Deep"),
-            ("Po setmění vyletují z propasti stíny a zhášejí maják. Bez světla se povozy zřítí. Ubraň ho a nenech oheň zhasnout.",
-             "After dark, shadows rise from the abyss and snuff the beacon. Without light the carts plunge. Hold it and keep the flame."),
-            ("Oheň hoří a dole se mihne povoz, který sem jinak nechtěl. Dnes ho uvidí.",
-             "The fire burns and below a cart passes that would not otherwise come. Today it will see."),
+            ("Po setmění vylézají z propasti kostlivci a zhášejí maják. Bez světla se povozy zřítí. Ubraň ho, ať oheň nezhasne.",
+             "After dark, skeletons crawl up from the abyss to snuff the beacon. Without its light the carts plunge. Defend it and keep the flame alive."),
+            ("Oheň hoří a dole projíždí povoz, který by jinak jel poslepu. Dnes cestu uvidí.",
+             "The fire burns and below a cart passes that would otherwise drive blind. Tonight it can see the road."),
             object="torch", prompt=("Zapálit maják a bránit ho", "Light the beacon and defend it"),
             waves=[("skeleton", 2), ("skeleton", 3), ("golem", 1)], goal=("Maják nad propastí", "The beacon")),
-        repair(("Kláda místo mostu", "The Log that Was a Bridge"),
-            ("Spadlý kmen mi zahradil stezku k majáku. Posel na něj kouzlí a vždycky odkutálí jen sebe. Oprav mu to.",
-             "A fallen trunk bars the path to the beacon. A courier casts at it and always rolls only himself away. Fix it."),
+        repair(("Kmen u majáku", "The Trunk by the Beacon"),
+            ("Spadlý kmen mi zahradil stezku k majáku. Posel na něj kouzlí a pokaždé se skutálí jen on sám. Oprav mu to.",
+             "A fallen trunk bars the path to the beacon. A courier casts at it and every time only he goes rolling. Fix it."),
             by=person("Kurýr Metod", "Method the Courier", "npc_messenger"), obstacle="log", prompt=("Opravit Metodovo kouzlo", "Fix Method's spell")),
     ])
 
     j.chain(6, person("Sběratel klíčů Alois Kroužek", "Louis Ring the Key Collector", "npc_merchant"),
         ("Klíče mám i od zámků, které už nejsou. Na ukázku.", "I have keys to locks that no longer exist. For show."), [
         cache(("Klíč od ničeho", "A Key to Nothing"),
-            ("Jeden zámek na téhle bedně má klíč, který ukazuje do prázdna. Stráží ji slizové. Prolom ji, ať vím, jestli v ní kdy něco bylo.",
-             "One lock on this box has a key that points to nothing. Slimes guard it. Break it so I learn whether anything was ever inside."),
-            ("Prázdná! A na dně stojí ADRESA ZRUŠENA. To si nechám na poličku k prvnímu klíči.",
-             "Empty! And on the bottom: ADDRESS REMOVED. That goes on the shelf beside my first key."),
-            enemy="slime", guards=2, found=("Uvnitř je jen lístek s adresou přeškrtnutou tužkou.", "Inside is only a slip with an address struck out in pencil."),
+            ("K téhle bedně mám klíč, který ukazuje do prázdna, protože zámek dávno vyměnili. Hlídají ji slizové. Prolom ji, ať vím, jestli v ní někdy něco bylo.",
+             "I have a key to this box that points at nothing, because the lock was changed long ago. Slimes guard it. Break it open so I learn whether anything was ever inside."),
+            ("Prázdná! Jen přeškrtnutá adresa. Ten lístek si dám na poličku vedle prvního klíče.",
+             "Empty! Just a struck-out address. That slip goes on the shelf beside my first key."),
+            enemy="slime", guards=2, found=("Na dně leží jen lístek s přeškrtnutou adresou.", "At the bottom lies only a slip with an address struck out."),
             goal=("Bedna s prázdným klíčem", "The box with a key to nothing")),
         scout(("Vyrytý nápis", "The Scratched Notice"),
-            ("Na skále u římsy stojí nápis a turisté se hádají, na co ukazuje. Přečti ho, než se o to vsadí o drahou kávu.",
-             "On the cliff by the ledge is a notice and travellers argue what it points to. Read it before they bet a pricey coffee on it."),
+            ("Na kameni u cesty je vyrytý nápis a pocestní se hádají, kam ukazuje. Přečti ho, než se o to vsadí o drahou kávu.",
+             "There is an inscription on a stone by the road and travellers argue about what it points to. Read it before they bet a pricey coffee on it."),
             ("Takže šipka ukazuje k místu, které tu už dávno není? To je jako moje sbírka.",
              "So the arrow points to a place that is long gone? Just like my collection."),
             object="rune_stone_2", prompt=("Přečíst vyrytý nápis", "Read the notice"),
-            found=("STANICE U VISUTÉ LÁVKY. Lávka tu není už deset let.", "STATION AT THE HANGING BRIDGE. No bridge for ten years."),
-            goal=("Skalní nápis", "The rock notice")),
+            found=("Na kameni stojí: STANICE U VISUTÉ LÁVKY. Jenže ta lávka už deset let neexistuje.", "The stone says: STATION AT THE HANGING BRIDGE. Only there has been no bridge for ten years."),
+            goal=("Nápis na kameni", "The inscribed stone")),
     ])
 
     j.chain(6, person("Kamenický mistr Hynek Dlabal", "Henry Gouge the Mason", "npc_smith"),
         ("Kámen poslouchám uchem. Ten, co mlčí, je prasklý.", "I put my ear to stone. The silent one is cracked."), [
         gather(("Mosazné značky", "Brass Markers"),
-            ("Kdysi jsem na římse rozmístil mosazné značky, aby povozy věděly, kudy. Skřeti je rozházeli. Posbírej je, než povoz zabočí do vzduchu.",
-             "I once set brass markers on the ledge so carts would know the way. Goblins scattered them. Gather them before a cart turns into thin air."),
-            ("Vracím je na místo a do každé vyryju i šipku dolů. Na té je napsáno NE.",
-             "I am putting them back with a downward arrow cut into each. It says NO."),
-            object="rock", prompt=("Zvednout značku", "Pick up a marker"), count=4, goal=("Rozházené značky", "Scattered markers")),
-        cache(("Dláta v jeskyni", "Chisels in the Cave"),
-            ("Dláta mám v bedně v jeskyni a ta mi od té doby, co si v ní udělal pelech vlk, nechce otevřít. Jdi do toho s kouzlem.",
-             "My chisels are in a box in a cave that will not open since a wolf made his bed there. Go at it with a spell."),
-            ("Dláta jsou ostrá. Vytesám z nich nápis pro propast, ať nikdo nepadne.",
+            ("Kdysi jsem podél cesty rozmístil mosazné značky, aby povozy věděly, kudy jet. Skřeti je rozházeli. Posbírej je, než někdo zabočí do propasti.",
+             "I once set brass markers along the road so carts would know the way. Goblins scattered them. Gather them before somebody turns off into the abyss."),
+            ("Vracím je na místo a na tu u srázu vyryju velké TUDY NE.",
+             "I am putting them back, and into the one by the drop I shall carve a big NOT THIS WAY."),
+            object="find_coins", prompt=("Zvednout značku", "Pick up a marker"), count=4, goal=("Rozházené značky", "Scattered markers")),
+        cache(("Vlk u dlát", "The Wolf by the Chisels"),
+            ("Dláta mám v bedně, u které si udělal pelech vlk, a zámek mi nechce povolit. Jdi na to kouzlem.",
+             "My chisels are in a box that a wolf has made his bed beside, and the lock will not give. Go at it with a spell."),
+            ("Dláta jsou ostrá. Vytesám jimi varování nad propast, ať tam nikdo nespadne.",
              "The chisels are sharp. I will carve a warning for the abyss, so nobody falls."),
-            enemy="wolf", guards=2, prompt=("Prolomit bednu s dláty", "Break open the chisel box"), goal=("Jeskynní bedna", "The cave box")),
+            enemy="wolf", guards=2, prompt=("Prolomit bednu s dláty", "Break open the chisel box"), goal=("Bedna s dláty", "The chisel box")),
     ])
