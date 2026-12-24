@@ -421,15 +421,15 @@ def fill(js):
                ("Obě chyby se vyhazují stejně, jen se liší text zprávy.", "Both errors are thrown the same way, only the message differs.")])
 
     js.hack("r9_q11", "keeper", ("Cvičný hack: poslední slovo", "Practice hack: the last word"),
-        ("Past chce vrátit sílu patnáct, ale finally má poslední slovo. Změň jen řádek s [EDIT], ať past vrátí nulu.",
-         "The trap wants to return a power of fifteen, but finally gets the last word. Change only the [EDIT] line so the trap returns zero."),
+        ("Past chce vrátit sílu patnáct. Ve finally čeká return, který se ale zatím nikdy neprovede. Změň jen řádek s [EDIT], ať past vrátí nulu.",
+         "The trap wants to return a power of fifteen. A return waits in finally but never runs yet. Change only the [EDIT] line so the trap returns zero."),
         "past",
         code("""
             function sila() {
                 try {
                     return 15;
                 } finally {
-                    ;   // [EDIT]
+                    if (false) return 0;   // [EDIT]
                 }
             }
 
@@ -442,14 +442,14 @@ def fill(js):
                 try {
                     return 15;
                 } finally {
-                    return 0;   // [EDIT]
+                    if (true) return 0;   // [EDIT]
                 }
             }
 
             function past(t, strazce) {
                 return { hit: true, damage: sila(), element: Element.ARCANE, target: t };
             }
-        """), points=2,
+        """), points=1,
         hints=[("Co se stane, když i blok finally obsahuje return?", "What happens if the finally block has a return too?"),
                ("return ve finally přebije return z try.", "A return in finally overrides the return from try.")])
 

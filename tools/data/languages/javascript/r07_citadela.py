@@ -280,8 +280,8 @@ def fill(js):
                ("Objekt si hlídá svoje meze sám, ve dvou metodách.", "The object guards its own limits, in two methods.")])
 
     js.predict("r7_q07", "armorer", ("Předpověz: meč a palcát", "Predict: sword and mace"),
-        ("Palcat dědí z Zbran (extends), takže umí všechno, co předek. Metodu utok si ale přepsal. Co se vypíše?",
-         "Palcat extends Zbran, so it can do everything its parent can. But it overrides the utok method. What gets printed?"),
+        ("Palcat dědí z Zbran (extends), takže umí všechno, co předek. Metodu utok si ale přepsal. instanceof se ptá, jestli objekt vznikl z dané třídy. Potomek s vlastním constructorem ho začíná voláním super(…). Co se vypíše?",
+         "Palcat extends Zbran, so it can do everything its parent can. But it overrides the utok method. instanceof asks whether an object comes from a class. A child with its own constructor starts it with super(…). What gets printed?"),
         code("""
             class Zbran {
                 utok() {

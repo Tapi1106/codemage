@@ -116,8 +116,8 @@ def fill(js):
                ("Přiřazení = objekt nekopíruje. Kopii udělá { ...objekt }.", "Assigning with = does not copy an object. { ...object } does.")])
 
     js.write("r6_q05", "warden", ("Napiš: hloubka u římsy", "Write: the depth at a ledge"),
-        ("Vesna se ptá, jak hluboko je pod římsou. Funkce dostane záznam o římse, ale ten může chybět (null) a nemusí mít hloubku. V obou případech vrať -1. Hloubka 0 je platná.",
-         "Vesna asks how deep it is below a ledge. The function gets the ledge record, which may be missing (null) and may lack a depth. In both cases return -1. A depth of 0 is valid."),
+        ("Vesna se ptá, jak hluboko je pod římsou. Funkce dostane záznam o římse, ale ten může chybět (null) a nemusí mít hloubku. V obou případech vrať -1. Hloubka 0 je platná. Zápis a?.b dá undefined, když a chybí, a x ?? y sáhne po y jen místo null a undefined.",
+         "Vesna asks how deep it is below a ledge. The function gets the ledge record, which may be missing (null) and may lack a depth. In both cases return -1. A depth of 0 is valid. a?.b gives undefined when a is missing, and x ?? y takes y only instead of null or undefined."),
         entry="hloubka",
         starter=code("""
             function hloubka(rimsa) {
@@ -171,8 +171,8 @@ def fill(js):
                ("?? nahradí jen null a undefined, číslo nula nechá být.", "?? replaces only null and undefined and leaves zero alone.")])
 
     js.write("r6_q08", "cartographer", ("Napiš: jméno brodu", "Write: the name of the ford"),
-        ("Kartograf má záznam o kraji, v něm řeku a v ní brod. Cokoli z toho může chybět nebo být null. Vrať jméno brodu, jinak text neznámý.",
-         "The cartographer has a region record, with a river inside it and a ford inside that. Any of them may be missing or null. Return the ford's name, otherwise the text neznámý."),
+        ("Kartograf má záznam o kraji, v něm řeku a v ní brod. Cokoli z toho může chybět nebo být null a ?. jde řetězit, třeba a?.b?.c. Vrať jméno brodu, jinak text neznámý.",
+         "The cartographer has a region record, with a river inside it and a ford inside that. Any of them may be missing or null and ?. can be chained, such as a?.b?.c. Return the ford's name, otherwise the text neznámý."),
         entry="jmenoBrodu",
         starter=code("""
             function jmenoBrodu(kraj) {

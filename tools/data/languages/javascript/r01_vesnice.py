@@ -202,8 +202,8 @@ def fill(js):
                ("% dá zbytek po dělení. Malé číslo dělené větším zůstane celé jako zbytek.", "% gives the remainder. A small number divided by a bigger one stays whole as the remainder.")])
 
     js.puzzle("r1_q06", "well", ("Zámek studny: obětina hloubce", "The well lock: an offering to the depth"),
-        ("Runy na roubení se rozsvítí, jen když mincí je aspoň dvakrát víc než sáhů hloubky. Vrať, zda obětina stačí.",
-         "The runes on the rim light up only if there are at least twice as many coins as fathoms of depth. Return whether the offering is enough."),
+        ("Runy na roubení se rozsvítí, jen když mincí je aspoň dvakrát víc než sáhů hloubky. Porovnání jako a >= b je samo true, nebo false. Vrať, zda obětina stačí.",
+         "The runes on the rim light up only if there are at least twice as many coins as fathoms of depth. A comparison such as a >= b is itself true or false. Return whether the offering is enough."),
         entry="otevri",
         starter=code("""
             function otevri(mince, hloubka) {
@@ -271,6 +271,8 @@ def fill(js):
         tests=[show([3], 5), show([0], 2), hide([8], 10)],
         hints=[("Která proměnná se má během funkce měnit?", "Which variable needs to change during the function?"),
                ("const znamená, že jméno nedostane novou hodnotu. Když ji potřebuješ měnit, použij let.", "const means the name cannot receive a new value. When you need to change it, use let.")],
+        similar=(("Dřevo na zimu", "Wood for winter"), "function drevo(navic) {\n    let polena = 10;\n    polena = polena + navic;\n    return polena;\n}",
+                 ("Hodnota, která se má měnit, se zakládá přes let.", "A value that is meant to change is declared with let.")),
         scene=("Strážný napočítá u brány {result} kopí.", "The guard counts {result} spears at the gate.",
                "Strážný vidí u brány {result} a volá poplach.", "The guard sees {result} at the gate and raises the alarm."))
 

@@ -146,8 +146,8 @@ def fill(js):
                ("toUpperCase nic nepřepíše, jen vrátí nový text.", "toUpperCase overwrites nothing, it just returns a new text.")])
 
     js.write("r5_q07", "fisher", ("Napiš: zkratka z cedule", "Write: the short sign"),
-        ("Rybář píše na ceduli jen první písmena slov, velká. Z textu štika obecná má být ŠO. Slova dělí jedna mezera. Prázdný text dá prázdnou zkratku.",
-         "The fisher writes only the first letters of the words, in capitals, on his sign. From štika obecná you get ŠO. Words are separated by a single space. An empty text gives an empty short form."),
+        ("Rybář píše na ceduli jen první písmena slov, velká. Z textu štika obecná má být ŠO. Slova dělí jedna mezera a split(\" \") z textu udělá pole slov. Prázdný text dá prázdnou zkratku.",
+         "The fisher writes only the first letters of the words, in capitals, on his sign. From štika obecná you get ŠO. Words are separated by a single space and split(\" \") turns the text into an array of words. An empty text gives an empty short form."),
         entry="zkratka",
         starter=code("""
             function zkratka(nazev) {

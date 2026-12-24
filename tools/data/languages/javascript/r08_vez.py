@@ -33,8 +33,8 @@ def fill(js):
                ("reduce začíná nulou a k ní přičítá každý prvek po řadě.", "reduce starts at zero and adds each element in turn.")])
 
     js.write("r8_q02", "enchanter", ("Napiš: popisky run", "Write: labels for the runes"),
-        ("Zaklínačka chce popisky jako 1. LED. Vrať nové pole, kde každé jméno runy je velkými písmeny a před ním je jeho pořadí od jedné, tečka a mezera. Funkce v map umí dostat i index.",
-         "The enchantress wants labels like 1. LED. Return a new array where each rune name is in capitals, preceded by its number from one, a full stop and a space. The function in map can also receive the index."),
+        ("Zaklínačka chce popisky jako 1. LED. Vrať nové pole, kde každé jméno runy je velkými písmeny a před ním je jeho pořadí od jedné, tečka a mezera. Funkce v map umí dostat i index od nuly: map((prvek, i) => …).",
+         "The enchantress wants labels like 1. LED. Return a new array where each rune name is in capitals, preceded by its number from one, a full stop and a space. The function in map can also receive the index from zero: map((item, i) => …)."),
         entry="popisky",
         starter=code("""
             function popisky(runy) {
@@ -47,7 +47,9 @@ def fill(js):
             }
         """),
         uses=[rule(r"\.map\(", "Popisky vyrob metodou map.", "Make the labels with map.")],
-        tests=[show([["led", "blesk"]], ["1. LED", "2. BLESK"]), show([["sova"]], ["1. SOVA"]), hide([[]], [], "žádné runy"), hide([["a", "b", "c"]], ["1. A", "2. B", "3. C"])])
+        tests=[show([["led", "blesk"]], ["1. LED", "2. BLESK"]), show([["sova"]], ["1. SOVA"]), hide([[]], [], "žádné runy"), hide([["a", "b", "c"]], ["1. A", "2. B", "3. C"])],
+        hints=[("Potřebuješ z každé runy udělat nový text, a to v novém poli.", "You need a new text for every rune, in a new array."),
+               ("Funkce v map dostane jako druhý argument index od nuly.", "The function in map gets the index from zero as its second argument.")])
 
     js.fix("r8_q03", "oracle", ("Oprav: roky ve špatném pořadí", "Fix: years in the wrong order"),
         ("Věštkyně řadí roky od nejstaršího, ale z 9, 10 a 100 udělá 10, 100, 9. sort bez porovnávací funkce totiž řadí jako text. Oprav ho.",

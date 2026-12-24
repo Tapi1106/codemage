@@ -87,7 +87,9 @@ def fill(js):
         hints=[("Zkus si projít cyklus pro delka = 200 a rozestup = 100.", "Walk the loop through for delka = 200 and rozestup = 100."),
                ("Konec cesty je taky místo. Porovnání < ho vynechá.", "The end of the road is a place too. < leaves it out.")],
         scene=("Na cestě dlouhé {0} metrů stojí {result} hlásek.", "A {0} metre road holds {result} watch posts.",
-               "Strážce napočítá {result} hlásek a na konci cesty zeje díra.", "The guard counts {result} posts and the far end is unguarded."))
+               "Strážce napočítá {result} hlásek a na konci cesty zeje díra.", "The guard counts {result} posts and the far end is unguarded."),
+        similar=(("Zarážky na plotě", "Posts on a fence"), "function kuly(delka) {\n    let pocet = 0;\n    for (let m = 0; m <= delka; m += 5) {\n        pocet++;\n    }\n    return pocet;\n}",
+                 ("Porovnání <= počítá i poslední místo.", "The <= comparison counts the last spot too.")))
 
     js.fix("r3_q04", "sage", ("Oprav: dny půstu", "Fix: the days of fasting"),
         ("Mudrc sčítá, kolik hrstí rýže snědl za n dní půstu: první den jednu, druhý dvě a tak dál. Funkce ale spadne na tom, že jméno soucet venku nikdo nezná.",
@@ -136,9 +138,13 @@ def fill(js):
                 return hodiny;
             }
         """),
-        tests=[show([15], 2), show([30], 3), hide([7], 1, "přesně na hodinu"), hide([6], 0, "kahan nezačne"), hide([0], 0, "suchý kahan"), hide([100], 9)],
+        tests=[show([15], 2), show([30], 3), hide([7], 1, "přesně na hodinu"), hide([6], 0, "kahan nezačne"), hide([100], 9)],
         hints=[("Dokud je oleje dost na další hodinu, odečti ji a počítej.", "While there is enough oil for the next hour, subtract it and count."),
-               ("Kolik kol bude, předem nevíš, takže se hodí while.", "You don't know the number of rounds in advance, so while fits.")])
+               ("Kolik kol bude, předem nevíš, takže se hodí while.", "You don't know the number of rounds in advance, so while fits.")],
+        scene=("S {0} ml oleje svítil kahan celé hodiny: {result}.", "With {0} ml of oil the lamp burned for whole hours: {result}.",
+               "Horník čeká {result} hodin světla a sedí po tmě.", "The miner expects {result} hours of light and sits in the dark."),
+        similar=(("Zásoba chleba", "A store of bread"), "function dny(chleba) {\n    let den = 0;\n    while (chleba >= 2) {\n        chleba -= 2;\n        den++;\n    }\n    return den;\n}",
+                 ("Dokud je dost, ubere se a připočte den.", "While there is enough, take it away and count a day.")))
 
     js.parsons("r3_q06", "sage", ("Seřaď: první schod k oltáři", "Put in order: the first altar step"),
         ("Mudrc hledá první číslo od od nahoru, které je dělitelné k. Funkce ho vrátí. Sestav ji z řádků, dva jsou navíc.",
@@ -220,7 +226,9 @@ def fill(js):
         """),
         tests=[show([3], "*\n**\n***"), show([1], "*"), hide([0], "", "žádný řádek"), hide([5], "*\n**\n***\n****\n*****")],
         hints=[("Vnější cyklus vybírá řádek, vnitřní sype hvězdičky.", "The outer loop picks the row, the inner one drops the stars."),
-               ("Nový řádek patří mezi řádky, ne za poslední.", "A new line goes between rows, not after the last one.")])
+               ("Nový řádek patří mezi řádky, ne za poslední.", "A new line goes between rows, not after the last one.")],
+        similar=(("Řada teček", "A row of dots"), "function tecky(n) {\n    let text = \"\";\n    for (let i = 0; i < n; i++) {\n        text += \".\";\n    }\n    return text;\n}",
+                 ("Text se skládá po znaku v cyklu.", "The text is built one character at a time in a loop.")))
 
     js.fix("r3_q10", "miner", ("Oprav: nejbohatší chodba", "Fix: the richest corridor"),
         ("Na místě m chodby c leží (c · m) % 5 kusů rudy. Funkce vrátí, kolik rudy má nejbohatší chodba. Jenže vrací víc, než v kterékoli chodbě je.",
@@ -303,7 +311,7 @@ def fill(js):
                 return pocet;
             }
         """),
-        tests=[show([5], 4), show([2], 1), hide([1], 0, "jediná runa"), hide([0], 0, "žádná runa"), hide([6], 5), hide([20], 64)],
+        tests=[show([5], 4), show([2], 1), hide([1], 0, "jediná runa"), hide([6], 5), hide([20], 64)],
         hints=[("Druhou runu začni hledat za první, ať dvojici nepočítáš dvakrát.", "Start looking for the second rune after the first so a pair is not counted twice."),
                ("Dva cykly v sobě projdou všechny dvojice, podmínka pak vybere ty správné.", "Two nested loops visit every pair, a condition picks the right ones.")],
         scene=("Kámen se rozzáří {result} paprsky a Orm se usměje.", "The stone glows with {result} beams and Orm smiles.",

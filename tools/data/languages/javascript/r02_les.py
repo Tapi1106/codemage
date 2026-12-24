@@ -87,11 +87,13 @@ def fill(js):
                 return "k vyhození";
             }
         """),
-        tests=[show([0], "čerstvá"), show([2], "dobrá"), show([10], "k vyhození"), hide([3], "dobrá", "poslední dobrý den"), hide([4], "suchá"), hide([7], "suchá", "poslední suchý den"), hide([8], "k vyhození")],
+        tests=[show([0], "čerstvá"), show([2], "dobrá"), show([10], "k vyhození"), hide([3], "dobrá", "poslední dobrý den"), hide([7], "suchá", "poslední suchý den"), hide([8], "k vyhození")],
         hints=[("Ověřuj od nejmladší po nejstarší, každá větev už vyřadí ty před ní.", "Check from youngest to oldest, each branch rules out the ones before."),
                ("Na hranicích rozhoduje, jestli píšeš <, nebo <=.", "At the boundaries it matters whether you write < or <=.")],
         scene=("Bylinkářka položí svazek na poličku s nápisem {result}.", "The herbalist puts the bundle on the shelf marked {result}.",
-               "Bylinkářka svazek očichá a štítek {result} strhne.", "The herbalist sniffs the bundle and tears off the {result} label."))
+               "Bylinkářka svazek očichá a štítek {result} strhne.", "The herbalist sniffs the bundle and tears off the {result} label."),
+        similar=(("Velikost ryby", "The size of a fish"), 'function ryba(cm) {\n    if (cm < 10) {\n        return "malá";\n    } else if (cm <= 30) {\n        return "střední";\n    }\n    return "velká";\n}',
+                 ("Větve se zkoušejí shora a každá vrací hned.", "The branches are tried from the top and each returns at once.")))
 
     js.modify("r2_q04", "ranger", ("Uprav: co se smí lovit", "Modify: what may be hunted"),
         ("Velina funkce pouští jen lov kanců. Uprav ji: smí se i jelen, ale jen když není říje. Jiná zvěř se nelovit nesmí vůbec.",
@@ -135,7 +137,11 @@ def fill(js):
         """),
         tests=[show([0, False, True], "klid"), show([3, False, True], "poplach"), show([3, True, True], "pozor"), hide([11, True, False], "poplach", "velká tlupa"), hide([10, False, False], "pozor", "přesně deset, ve dne"), hide([0, True, False], "klid", "nikdo, jen oheň")],
         hints=[("Nejdřív vyřeš prázdný les, ten rozhoduje před vším ostatním.", "Settle the empty forest first, it comes before everything else."),
-               ("Dvě cesty k poplachu jde spojit || a jednu z nich si dát do závorek.", "The two roads to poplach can be joined with || with one of them in parentheses.")])
+               ("Dvě cesty k poplachu jde spojit || a jednu z nich si dát do závorek.", "The two roads to poplach can be joined with || with one of them in parentheses.")],
+        scene=("Zvěd spočítá siluety, je jich {0}, a píše: {result}.", "The scout counts {0} figures and writes: {result}.",
+               "Zvěd napíše {result} a velitel kroutí hlavou.", "The scout writes {result} and the captain shakes his head."),
+        similar=(("Stráž u studny", "A guard at the well"), 'function hlidej(lidi, noc) {\n    if (lidi === 0) {\n        return "nikdo";\n    }\n    return noc || lidi > 5 ? "vzbudit" : "sledovat";\n}',
+                 ("Nejdřív prázdný případ, potom spojené podmínky.", "The empty case first, then the combined conditions.")))
 
     js.demo("r2_s1", "herbalist", ("Ukázka: switch", "Demo: switch"),
         ("switch skočí na case se stejnou hodnotou a pokračuje, dokud nenarazí na break. Spusť ukázku. Pak smaž první break a spusť znovu.",
@@ -296,7 +302,7 @@ def fill(js):
                 return hodina < 12 ? "Dobré ráno" : "Dobrý večer";
             }
         """),
-        tests=[show([7], "Dobré ráno"), show([13], "Dobrý večer"), show([23], "Nechte mě spát"), hide([22], "Nechte mě spát", "právě deset večer"), hide([4], "Nechte mě spát"), hide([5], "Dobré ráno", "už svítá"), hide([21], "Dobrý večer"), hide([12], "Dobrý večer", "poledne")],
+        tests=[show([7], "Dobré ráno"), show([13], "Dobrý večer"), show([23], "Nechte mě spát"), hide([22], "Nechte mě spát", "právě deset večer"), hide([4], "Nechte mě spát"), hide([5], "Dobré ráno", "už svítá")],
         hints=[("Spánek se rozhodne dřív než ráno a večer.", "Sleep is decided before morning and evening."),
                ("Noc překračuje půlnoc, takže jsou to dvě podmínky spojené ||.", "The night crosses midnight, so it is two conditions joined with ||.")])
 
