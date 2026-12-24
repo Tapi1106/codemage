@@ -209,6 +209,27 @@ func test_damaged_programs() -> void:
 			assert_gt(result.diagnostics.size(),0)
 
 
+func test_capture_and_dialect_rules() -> void:
+	var r := Runtime.new()
+	assert_false(r.compile("void main(){int x=3; Supplier<Integer> s=()->x; x++;}").ok)
+	assert_false(r.compile("void main(){int x=2; x++; Runnable f=()->IO.println(x);}").ok)
+	assert_false(r.compile("void main(){bool x=true;}").ok)
+	assert_false(r.compile("int f(){return 1;} int f(){return 2;}").ok)
+	var result := r.compile("""
+enum Color {RED,GREEN}
+void main(){
+    final String s="a";
+    IO.println(s+"b"=="ab");
+    IO.println(Color.GREEN);
+    Optional<String> value=Optional.ofNullable(null);
+    IO.println(value.orElse("empty"));
+    var items=new ArrayList<>(List.of(1,2));
+    IO.println(items.get(0)+1);
+}""")
+	assert_true(result.ok,str(result))
+	assert_eq(r.run("main",[]).output,"true\nGREEN\nempty\n2\n")
+
+
 func test_round_trip_digits() -> void:
 	var r := Runtime.new()
 	assert_true(r.compile("void main(){IO.println(1.0/3); IO.println(0.1+0.2);}").ok)

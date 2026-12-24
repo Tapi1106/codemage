@@ -14,6 +14,10 @@ var depth := 0
 var bad := false
 var sig := Signatures.new()
 var enums := {}
+var lambda_level := 0
+var next_slot := 0
+var modified := {}
+var captured := {}
 
 
 func error(n: Dictionary, cs: String, en: String, hc := "Zkontroluj typ a název.", he := "Check the type and name.") -> String:
@@ -62,10 +66,16 @@ func check(runtime: RefCounted, top: Array) -> void:
 					pending.append_array(classes.get(parent,{}).get("bases",[]))
 		for f in cl.fields.values():
 			f.ty = norm(f.ty)
+	var signatures := {}
 	for fn in funcs:
 		fn.ty = norm(fn.ty)
 		for p in fn.params:
 			p.ty = norm(p.ty)
+		var signature := "%s.%s(%s)" % [fn.owner,fn.name,",".join(fn.params.map(func(p): return p.mode + p.ty))]
+		if signature in signatures:
+			error(fn,"Funkce se stejn?mi parametry u? existuje.","A function with the same parameters already exists.")
+			return
+		signatures[signature] = true
 	for cl in classes.values():
 		owner = cl.name
 		for f in cl.fields.values():
@@ -97,6 +107,7 @@ func check(runtime: RefCounted, top: Array) -> void:
 			var base: String = classes[owner].bases[0]
 			if base in classes:
 				fn.parent_call = {"s":base,"l":fn.l,"c":fn.c,"args":fn.base_args}
+				fn.parent_call.base_call = true
 				constructor(fn.parent_call,base,env)
 			else:
 				for a in fn.base_args:
@@ -129,6 +140,8 @@ func validate(n: Dictionary,t: String) -> void:
 
 
 func compatible(t: String, actual: String) -> bool:
+	if t.ends_with(",*>") and root(actual) in FUNCTIONS:
+		return params(t).slice(0,-1) == params(actual).slice(0,-1)
 	if t == actual or t == "*" or (t == "object" and actual != "void"):
 		return true
 	if actual == "null":
@@ -154,7 +167,9 @@ func require(n: Dictionary,t: String,actual: String) -> void:
 func declare(n: Dictionary,env: Dictionary,ready := true) -> void:
 	if env.has(n.name):
 		error(n,"Jméno %s už používáš." % n.name,"Name %s is already in use." % n.name)
-	env[n.name] = {"ty":n.ty,"ready":ready,"fixed":n.get("fixed",false)}
+	next_slot += 1
+	env[n.name] = {"ty":n.ty,"ready":ready,"fixed":n.get("fixed",false),"slot":next_slot,"level":lambda_level,
+		"constant":n.get("fixed",false) and n.get("a",{}).get("constant",false)}
 
 
 func condition(n: Dictionary,env: Dictionary) -> void:
@@ -265,7 +280,7 @@ func arms(n: Dictionary,env: Dictionary,expression: bool) -> String:
 		elif java and test in enums and arm.key.get("name") in enums[test]:
 			arm.key.k = "literal"
 			arm.key.ty = test
-			arm.key.v = enums[test].find(arm.key.name)
+			arm.key.v = enums[test].find(arm.key.name) if test in ["Element","Event"] else arm.key.name
 		else:
 			require(arm.key,test,infer(arm.key,env))
 		if expression:
@@ -305,6 +320,11 @@ func expression(n: Dictionary,env: Dictionary,want: String) -> String:
 				if not local.ready and not n.get("write",false):
 					return error(n,"Proměnná %s nemá hodnotu." % n.name,"Variable %s has no value." % n.name,"Nejdřív do ní něco přiřaď.","Assign a value first.")
 				n.fixed = local.fixed
+				n.constant = local.get("constant",false)
+				if java and local.get("level",lambda_level) < lambda_level:
+					captured[local.slot] = true
+					if local.slot in modified:
+						return capture_error(n)
 				return local.ty
 			if n.name == "this" and owner != "":
 				return owner
@@ -342,7 +362,10 @@ func expression(n: Dictionary,env: Dictionary,want: String) -> String:
 				if "<" in want:
 					t = root(t) + want.substr(want.find("<"))
 				elif not n.args.is_empty():
-					t = root(t) + "<" + infer(n.args[0],env) + ">"
+					var param := infer(n.args[0],env)
+					if root(t) in LIST and root(param) in LIST:
+						param = first(param)
+					t = root(t) + "<" + param + ">"
 			if t == "var[]" and not n.items.is_empty():
 				t = infer(n.items[0],env) + "[]"
 			validate(n,t)
@@ -426,7 +449,17 @@ func writable(n: Dictionary,env: Dictionary) -> void:
 	if n.k not in ["member","index","name"] or n.get("static_type",false) or n.get("fixed",false) or n.s == "?.":
 		error(n,"Tuto hodnotu nelze změnit.","This value cannot be changed.","Použij proměnnou bez const nebo final.","Use a variable without const or final.")
 	if n.k == "name" and n.name in env:
-		env[n.name].ready = true
+		var local: Dictionary = env[n.name]
+		if java and local.ready and local.has("slot"):
+			modified[local.slot] = true
+			if local.slot in captured:
+				capture_error(n)
+		local.ready = true
+
+
+func capture_error(n: Dictionary) -> String:
+	return error(n,"Lambda zachycuje prom?nnou, kter? se m?n?.","Lambda captures a variable that changes.",
+		"Ulo? hodnotu do nov? prom?nn? final.","Copy the value into a final variable.")
 
 
 func binary(n: Dictionary,op: String,x: String,y: String) -> String:
@@ -468,7 +501,7 @@ func property_type(n: Dictionary,obj: String) -> String:
 	var name: String = n.name
 	n.fixed = true
 	if obj in enums and name in enums[obj]:
-		n.v = enums[obj].find(name)
+		n.v = enums[obj].find(name) if obj in ["Element","Event"] else name
 		return obj
 	if obj == "System" and name == "out":
 		n.static_type = true
@@ -543,7 +576,7 @@ func constructor(n: Dictionary,t: String,env: Dictionary) -> void:
 	var types := []
 	if key in classes:
 		var cl: Dictionary = classes[key]
-		if cl.k in ["interface","enum"] or "abstract" in cl.mods:
+		if not n.get("base_call",false) and (cl.k in ["interface","enum"] or "abstract" in cl.mods):
 			error(n,"Tento typ nelze vytvořit.","Cannot instantiate this type.")
 			return
 		if cl.k == "record":
@@ -677,8 +710,10 @@ func lambda_type(n: Dictionary,env: Dictionary,want: String) -> String:
 	if n.names.size() != types.size():
 		return mismatch(n,"lambda")
 	var local := env.duplicate(true)
+	lambda_level += 1
 	for i in types.size():
-		local[n.names[i]] = {"ty":types[i],"fixed":false,"ready":true}
+		next_slot += 1
+		local[n.names[i]] = {"ty":types[i],"fixed":false,"ready":true,"level":lambda_level,"slot":next_slot}
 	n.result = result
 	if n.has("a"):
 		n.result = infer(n.a,local,result)
@@ -690,6 +725,7 @@ func lambda_type(n: Dictionary,env: Dictionary,want: String) -> String:
 		if not statements(n.body,local) and result != "void":
 			error(n,"V lambdě chybí return.","Missing return in lambda.")
 		expected_return = old
+	lambda_level -= 1
 	return want
 
 
@@ -768,6 +804,10 @@ func call_type(n: Dictionary,env: Dictionary,want: String) -> String:
 			require(arg,n.args[0].ty,arg.ty)
 	if result == "infer":
 		result = sig.inferred(n)
+		if obj == "Optional" and root(want) == "Optional" and result == "Optional<null>":
+			result = want
+		if obj == "List" and want.begins_with("List<") and n.args.is_empty():
+			result = want
 		if result == "":
 			return mismatch(n,name)
 	if n.get("safe",false) and result in NUM + ["bool"]:

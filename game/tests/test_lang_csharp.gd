@@ -209,6 +209,21 @@ func test_damaged_programs() -> void:
 			assert_gt(result.diagnostics.size(),0)
 
 
+func test_delegate_and_dialect_rules() -> void:
+	var r := Runtime.new()
+	assert_false(r.compile("boolean x=true;").ok)
+	assert_false(r.compile("int F(){return 1;} int F(){return 2;}").ok)
+	var result := r.compile("""
+Func<int,int> twice=n=>2*n;
+int[] values={1,2,3};
+Console.WriteLine(values.Select(twice).Sum());
+Console.WriteLine(Color.Green);
+enum Color {Red,Green}
+""")
+	assert_true(result.ok,str(result))
+	assert_eq(r.run("main",[]).output,"12\nGreen\n")
+
+
 func test_round_trip_digits() -> void:
 	var r := Runtime.new()
 	assert_true(r.compile("Console.WriteLine(1.0/3); Console.WriteLine(0.1+0.2);").ok)

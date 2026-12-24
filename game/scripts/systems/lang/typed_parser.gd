@@ -97,6 +97,8 @@ func type_name() -> String:
 	if not descend():
 		return ""
 	var s := ident()
+	if (java and s in ["bool","string","object","Dictionary","Func","Action"]) or (not java and s in ["boolean","Integer","ArrayList","HashMap","ArrayDeque"]):
+		fail(here(-1),"Tento typ pat?? do jin?ho jazyka.","This type belongs to another language.")
 	if java and s == "Map" and eat("."):
 		need("Entry")
 		s = "Entry"
