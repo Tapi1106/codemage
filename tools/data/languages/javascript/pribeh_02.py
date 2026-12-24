@@ -96,7 +96,7 @@ def fill(js):
             ("Loutkáři po zkoušce skřípou jako nenamazaná kola. Odnes mu sklenici medu, ať vydrží alespoň do Města.",
              "The puppeteer is creaking like an ungreased wheel after rehearsal. Take him a jar of honey so he lasts at least until the City."),
             to=person("Kašpar u vozu", "Kaspar at the Cart", "npc_villager"), prompt=("Podat sklenici medu", "Hand over the jar of honey"),
-            found=("Kašpar: Med! Děkuju, vlk se zrovna ptal, kdo ho posílá. Poslal ho pan Med, povím mu.", "Kaspar: Honey! Thank you, the wolf was just asking who sent it. A Mr Honey, I shall tell him.")),
+            found=("Kašpar: Med! Děkuju. Vlk se ptá, jestli je i pro něj, a já mu vysvětluju, že dřevo nemlsá.", "Kaspar: Honey! Thank you. The wolf is asking whether some is for him, and I am explaining that wood does not nibble.")),
     ])
 
     js.chain(2, person("Houbař Alois Křemen", "Aloysius the Mushroom Picker", "npc_elder"),
