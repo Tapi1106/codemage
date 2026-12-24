@@ -9,8 +9,8 @@ def fill(lang):
           "The teacher divides seven pieces of wax between two tables. Run the example and compare 2 with 2.0. Dividing two `int` values discards the fraction."),
          "int vosk = 7;\nIO.println(vosk / 2);\nIO.println(vosk / 2.0);", "3\n3.5")
     predict(lang, "r1_e2", "baker", ("Zápis na zásilce", "Label for a delivery"),
-            ("Pekař nechává do dvou beden otisknout počty bochníků. Co přesně se objeví na štítku? Znak + dokáže spojit text s číslem.",
-             "The baker stamps the loaf counts from two crates on a label. What exactly appears on it? The + sign can join text and a number."),
+            ("Pekař tiskne na štítek, kolik bochníků je ve dvou bednách. Co přesně se na štítku objeví? Znak + dokáže spojit text s číslem.",
+             "The baker prints on a label how many loaves are in two crates. What exactly appears on it? The + sign can join text and a number."),
             'int prvni = 6;\nint druha = 4;\nIO.println("Chleb: " + prvni + druha);', "Chleb: 64",
             ("Jakmile má + vlevo text, připojí k němu další hodnotu.", "Once + has text on its left, it appends the next value."))
 
@@ -33,8 +33,8 @@ def fill(lang):
              ("Počítej články mimo hotové kusy.", "Count the links outside the complete lengths."))
 
     lang.parsons("r1_e5", "villager", ("Rám na sušení", "A drying frame"),
-                 ("Vesničanka počítá laťky na obdélníkový rám. Seřaď řádky, aby metoda z délek dvou stran vrátila celý obvod. Když je jedna délka nula, započítej jen obě delší laťky.",
-                  "A villager counts slats for a rectangular frame. Arrange the lines so the method returns the perimeter from the two side lengths. If one side is zero, count only the two longer slats."),
+                 ("Vesničanka chystá laťky na obdélníkový rám na sušení. Seřaď řádky, aby metoda ze šířky a výšky vrátila, kolik měří všechny čtyři strany dohromady. I složený rám s šířkou nula má dvě dlouhé laťky.",
+                  "A villager is preparing slats for a rectangular drying frame. Arrange the lines so the method returns the total length of all four sides from the width and height. Even a folded frame of width zero has two long slats."),
                  entry="obvod", lines=["int obvod(int sirka, int vyska) {", "    int pulka = sirka + vyska;",
                                         "    int celek = 2 * pulka;", "    return celek;", "}"],
                  distractors=["    int celek = sirka * vyska;"],
@@ -113,7 +113,7 @@ def fill(lang):
              ("Nejdřív jsou oba zbytky jedna hromada. Každá mísa může dostat i zlomek gramu.", "First the two scraps form one pile. Each bowl can receive a fraction of a gramme."))
 
     exercise(lang.write, "r1_road_lanterns", "meadow_patrol", ("Značka na lucerně", "A lantern label"),
-             ("Hlídka značí lucerny podle celé trojice a pozice v ní. Z nezáporného čísla `cislo` vrať text `skupina/pozice`. Obě části se číslují od nuly, takže třetí lucerna s číslem 2 má značku 0/2.",
+             ("Hlídka rozděluje lucerny do trojic. Z nezáporného čísla lucerny `cislo` vrať značku `skupina/pozice`. Skupiny i pozice se číslují od nuly, takže lucerna s číslem 2 má značku 0/2.",
               "The patrol labels lanterns by group of three and position in it. Given a non-negative `cislo`, return `group/position`. Both counts start at zero, so the third lantern, numbered 2, has label 0/2."),
              "String znackaLucerny(int cislo)", 'return "";', 'return (cislo / 3) + "/" + (cislo % 3);',
              [([2], "0/2"), ([7], "2/1")], [([0], "0/0", "první lucerna"), ([3], "1/0", "nová skupina")],
@@ -127,7 +127,7 @@ def fill(lang):
              ("Zásoba se zmenší o všechny použité dlaždice.", "Subtract all the used tiles from the stock."))
 
     lang.parsons("r1_v1", "merchant", ("Složený účet", "Putting the bill together"),
-                 ("Na účtu se rozsypaly řádky. Seřaď je, aby metoda po zaplacení `kusy` kusů po `zaKus` mincích vrátila zbytek měšce. Nákup se do měšce vždy vejde a může mít nula kusů.",
+                 ("Na účtu se rozsypaly řádky. Seřaď je, aby metoda po zaplacení `kusy` kusů po `zaKus` mincích vrátila počet mincí, které v měšci zůstanou. Na nákup mince vždy stačí a kusů může být i nula.",
                   "The lines of the bill have fallen out of order. Arrange them so the method returns the money left after buying `kusy` items at `zaKus` coins each. The purse always covers the bill and the order may be empty."),
                  entry="mesec", lines=["int mesec(int mince, int kusy, int zaKus) {", "    int utrata = kusy * zaKus;",
                                        "    int zbyva = mince - utrata;", "    return zbyva;", "}"],
@@ -136,15 +136,15 @@ def fill(lang):
                  hints=[("Než můžeš odečíst útratu, potřebuješ ji spočítat.", "You need to calculate the cost before subtracting it.")])
 
     exercise(lang.fix, "r1_v2", "villager", ("Výška vrstvy", "The height of a layer"),
-             ("Vesničanka vrství na police stejně vysoké balíky. Spodní police je už `sokl` centimetrů nad zemí. Oprav výšku hromady s `patra` balíky výšky `balik`. Bez balíků má zůstat výška police.",
-              "A villager stacks equally tall bundles on shelves. The lowest shelf is already `sokl` centimetres above ground. Fix the height of a stack of `patra` bundles of height `balik`. With no bundles, the height is that of the shelf."),
+             ("Vesničanka skládá na polici stejně vysoké balíky na sebe. Police je `sokl` centimetrů nad zemí. Oprav výpočet, jak vysoko sahá hromada `patra` balíků, z nichž každý měří `balik` centimetrů. Bez balíků zbude jen výška police.",
+              "A villager stacks equally tall bundles on top of each other on a shelf. The shelf is `sokl` centimetres above the ground. Fix the calculation of how high a stack of `patra` bundles reaches when each is `balik` centimetres tall. With no bundles, the height is that of the shelf."),
              "int vrsek(int sokl, int patra, int balik)", "return (sokl + balik) * patra;", "return sokl + balik * patra;",
              [([12, 3, 5], 27), ([5, 2, 7], 19)], [([9, 0, 4], 9, "prázdná police")],
              ("Kolikrát stojí pod hromadou spodní police?", "How many times does the bottom shelf occur beneath the stack?"))
 
     predict(lang, "r1_c1", "smith", ("Otisk na výkovku", "A stamp on the forging"),
-            ("Kovář střídá otisky 0 až 3 a číslo série drží zvlášť. Co přesně vytiskne jeho počitadlo u tohoto výkovku?",
-             "The smith cycles through stamps 0 to 3 and keeps the batch number separately. What exactly does his counter print for this forging?"),
+            ("Kovář značí výkovky po čtveřicích: před dvojtečku napíše číslo čtveřice a za ni pořadí v ní, obojí od nuly. Co přesně vytiskne počitadlo u tohoto výkovku?",
+             "The smith marks forgings in groups of four: the group number before the colon and the position in the group after it, both starting at zero. What exactly does the counter print for this forging?"),
             'int cislo = 19;\nIO.println(cislo / 4 + ":" + cislo % 4);', "4:3",
             ("Vlevo od dvojtečky čti celé čtveřice, vpravo zbylé kusy.", "Read whole groups of four to the left of the colon and leftover pieces to the right."))
 
@@ -152,17 +152,17 @@ def fill(lang):
                     "Return the number of pairs from a non-negative clasp count. An odd clasp stays aside."),
           "int dvojice(int spony)", "return spony % 2;", "return spony / 2;",
           [([9], 4), ([6], 3)], [([1], 0)])
-    field(lang, 1, ("Proměň nezáporné půllitry na litry včetně poloviny.", "Convert non-negative half litres to litres, keeping any half."),
+    field(lang, 1, ("Převeď nezáporný počet půllitrů na litry, i s případnou polovinou.", "Convert non-negative half litres to litres, keeping any half."),
           "double nalev(int pullitry)", "return pullitry / 2;", "return pullitry / 2.0;",
           [([3], 1.5), ([8], 4.0)], [([1], 0.5)])
-    field(lang, 1, ("Vrať zbytek z nezáporného počtu korálků po navlečení celých pětic.",
+    field(lang, 1, ("Vrať, kolik korálků zbude po navlečení celých pětic. Počet korálků není záporný.",
                     "Return the beads left from a non-negative count after threading complete groups of five."),
           "int volneKoralky(int koralky)", "return koralky / 5;", "return koralky % 5;",
           [([18], 3), ([10], 0)], [([4], 4)])
     field(lang, 1, ("Na štítku spoj `K` a pořadí zvětšené o jedna.", "On the label, join `K` to the index increased by one."),
           "String kod(int poradi)", 'return "K" + poradi + 1;', 'return "K" + (poradi + 1);',
           [([3], "K4"), ([9], "K10")], [([0], "K1")])
-    field(lang, 1, ("Stojan stojí 7 mincí. Za každý hák přičti 3, i když je háků nula.",
+    field(lang, 1, ("Stojan stojí 7 mincí a za každý hák se platí další 3. Háků může být i nula.",
                     "The stand costs 7 coins. Add 3 per hook, even when there are no hooks."),
           "int stojan(int haky)", "return (7 + 3) * haky;", "return 7 + 3 * haky;",
           [([2], 13), ([4], 19)], [([0], 7)])

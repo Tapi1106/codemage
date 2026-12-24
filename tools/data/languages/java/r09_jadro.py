@@ -5,7 +5,7 @@ from java._pisarna import demo, exercise, field, hack, method, predict
 
 def fill(lang):
     demo(lang, "r9_d1", "keeper", ("Zarovnaný spínač", "An aligned switch"),
-         ("Strážce zkouší spínač, který při záporném nastavení vyhodí výjimku. `throw new IllegalArgumentException(...)` skončí mimo běžnou cestu. `catch` spustí náhradní větev pro tento typ.",
+         ("Strážce zkouší spínač, který při záporném nastavení vyhodí výjimku. `throw new IllegalArgumentException(...)` opustí běžný průběh programu. `catch` pro tento typ výjimky spustí náhradní větev.",
           "The keeper tests a switch that throws an exception for a negative setting. `throw new IllegalArgumentException(...)` leaves the normal path. `catch` runs the fallback for that type."),
          'try {\n    nastav(-1);\n    IO.println("hotovo");\n} catch (IllegalArgumentException chyba) {\n    IO.println("odmitnuto");\n}',
          "odmitnuto", prefix=method("void nastav(int poloha)", 'if (poloha < 0) { throw new IllegalArgumentException("poloha"); }') + "\n")
@@ -59,22 +59,22 @@ def fill(lang):
         }
     """) + "\n"
 
-    predict(lang, "r9_q06", "sentinel", ("Zavřená rouna", "The closed wraps"),
-            ("Hlídka má vlastní výjimku `Odmitnuto`, odvozenou od RuntimeException. Co zapíše obsluha, pokud se otevření zarazí na výjimce s textem `pecet`?",
-             "The guard has a custom `Odmitnuto` exception extending RuntimeException. What does the handler print if opening is stopped by an exception carrying `pecet`?"),
+    predict(lang, "r9_q06", "sentinel", ("Zapečetěná brána", "The sealed gate"),
+            ("Hlídka má vlastní výjimku `Odmitnuto`, odvozenou od RuntimeException. Co vypíše blok `catch`, když otevírání přeruší tato výjimka s textem `pecet` (pečeť)?",
+             "The guard has a custom `Odmitnuto` exception extending RuntimeException. What does the `catch` block print when opening is interrupted by this exception carrying `pecet` (seal)?"),
             'try {\n    throw new Odmitnuto("pecet");\n} catch (Odmitnuto chyba) {\n    IO.println(chyba.getMessage());\n}', "pecet",
             ("getMessage() čte text předaný konstruktoru výjimky.", "getMessage() reads the text passed to the exception constructor."), prefix=predpis)
 
     exercise(lang.blanks, "r9_q07", "debugger", ("Křída pro vadné záznamy", "Chalk for faulty entries"),
-             ("Ladička čte nezáporné číslo záznamu. Záporné číslo vyřadí pomocí Odmitnuto. Doplň vyvolání výjimky. Metoda má vrátit text `zruseno` při vyřazení a jinak číslo za písmenem `K`.",
-              "The debugger reads a non-negative record number. She excludes a negative one with Odmitnuto. Complete the throw. The method should return `zruseno` if excluded and otherwise the number after `K`."),
+             ("Ladička čte čísla záznamů. Záporné číslo je vadné a vyřadí ho výjimkou `Odmitnuto`. Doplň slovo, které výjimku vyhodí. Metoda má vrátit text `zruseno` při vyřazení a jinak číslo za písmenem `K`.",
+              "The debugger reads record numbers. A negative number is faulty and she rejects it with the `Odmitnuto` exception. Fill in the word that throws it. The method should return `zruseno` if excluded and otherwise the number after `K`."),
              "String cetba(int cislo)", 'try {\n    if (cislo < 0) { ____ new Odmitnuto("zruseno"); }\n    return "K" + cislo;\n} catch (Odmitnuto e) {\n    return e.getMessage();\n}',
              'try {\n    if (cislo < 0) { throw new Odmitnuto("zruseno"); }\n    return "K" + cislo;\n} catch (Odmitnuto e) {\n    return e.getMessage();\n}',
              [([-10], "zruseno"), ([3], "K3")], [([0], "K0"), ([-1], "zruseno")],
              ("Samotné new výjimku jen vytvoří. Musíš ji ještě vyhodit.", "The new expression only creates the exception. You also need to throw it."), prefix=predpis)
 
     exercise(lang.modify, "r9_q08", "pilgrim", ("Poslední tah zámku", "The final stroke of the lock"),
-             ("Poutnice zatím zaznamená otevření jako `O` a chybu jako `X`. Kód `klic` musí být kladný. Přidej `Z` za oba výsledky, protože zámek nakonec vždy zaklapne. Použij finally.",
+             ("Poutnice si zatím za otevření zapíše `O` a za chybu `X`. Číslo `klic` musí být kladné. Zámek nakonec vždy zaklapne, proto za oba výsledky připiš `Z`. Použij `finally`.",
               "The pilgrim currently records `O` for opening and `X` for failure. The `klic` code has to be positive. Append `Z` in both cases because the lock always snaps shut at the end. Use finally."),
              "String zaklapnuti(int klic)",
              'String zapis = "";\ntry {\n    if (klic <= 0) { throw new IllegalStateException("klic"); }\n    zapis += "O";\n} catch (IllegalStateException e) {\n    zapis += "X";\n}\nreturn zapis;',
@@ -82,7 +82,7 @@ def fill(lang):
              [([3], "OZ"), ([-1], "XZ")], [([0], "XZ"), ([1], "OZ")],
              ("Úklid je společný oběma větvím, ale běží až po záznamu výsledku.", "Both branches share the clean-up, which runs after the result is recorded."))
 
-    exercise(lang.fix, "r9_q09", "chronicler", ("Přehozené vzkazy pro správce", "Mixed-up messages for the keeper"),
+    exercise(lang.fix, "r9_q09", "chronicler", ("Přehozené kódy v kronice", "Mixed-up codes in the chronicle"),
              ("Kronikář rozlišuje porušenou pečeť a záporné číslo štítku. Vrací kód 1 pro pečeť a 2 pro číslo. Oprav chybný kód v obsluze neplatného čísla. Platný zápis má kód 0.",
               "The chronicler distinguishes a broken seal from a negative tag number. Return code 1 for the seal and 2 for the number. Fix the code in the invalid-number handler. A valid entry has code 0."),
              "int stavZapisu(boolean pecet, int cislo)",
@@ -102,7 +102,7 @@ def fill(lang):
               "A bad row must not stop the whole loop. Handle errors around the conversion of the current value."))
 
     hack(lang, "r9_q11", "sentinel", ("Odmítnutá tlaková střela", "Rejected pressure bolt"),
-         ("Hlídka postavila cvičné kouzlo s pojistkou. Tlak pod 2 vyvolá v hlavní větvi výjimku a pojistka vrátí střelu bez poškození. Uprav [EDIT], aby zareagovala.",
+         ("Hlídka postavila cvičné kouzlo s pojistkou. Tlak pod 2 vyvolá v hlavní větvi výjimku a pojistka vrátí střelu bez poškození. Uprav řádek [EDIT], aby pojistka zasáhla.",
           "The guard built a practice spell with a safety catch. Pressure below 2 throws an exception on the normal path and the catch returns a harmless bolt. Edit [EDIT] so it triggers."),
          "tlakovaStrela", code("""
              Spell tlakovaStrela(Target hrac, Target hlidka) {
@@ -133,7 +133,7 @@ def fill(lang):
           "String duvod(String text)", "try { throw new Odmitnuto(text); } catch (Odmitnuto e) { return text + text; }",
           "try { throw new Odmitnuto(text); } catch (Odmitnuto e) { return e.getMessage(); }",
           [(["mimo"], "mimo"), (["uzamceno"], "uzamceno")], [(["0"], "0")], prefix=predpis)
-    field(lang, 9, ("Po změně počtu v try přičti ve finally právě 2 a pak vrať výsledek.",
-                    "After changing the count in try, add exactly 2 in finally and then return the result."),
+    field(lang, 9, ("Blok `try` počet zdvojnásobí. Ve `finally` k němu přičti 2 a výsledek pak vrať.",
+                    "The `try` block doubles the count. Add 2 to it in `finally`, then return the result."),
           "int uklid(int n)", "try { n *= 2; } finally { n -= 2; }\nreturn n;",
           "try { n *= 2; } finally { n += 2; }\nreturn n;", [([3], 8), ([7], 16)], [([0], 2)])

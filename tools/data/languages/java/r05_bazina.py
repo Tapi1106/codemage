@@ -16,7 +16,7 @@ def fill(lang):
             ("Přiřazení do jednoho políčka nemění ostatní.", "Assigning to one slot leaves the others alone."))
 
     exercise(lang.write, "r5_q02", "ferryman", ("Poslední bezpečná mělčina", "The last safe shoal"),
-             ("Převozník měří hloubku podél břehu. Vrať index posledního měření alespoň 6. Pokud není bezpečné žádné místo nebo je pole prázdné, vrať -1.",
+             ("Převozník měří hloubku podél břehu. Vrať index posledního měření, které ukazuje aspoň 6. Pokud není bezpečné žádné místo nebo je pole prázdné, vrať -1.",
               "The ferryman measures depth along the bank. Return the index of the last reading at least 6. Return -1 if no place is safe or the array is empty."),
              "int melcina(int[] hloubky)", "return -1;",
              "for (int i = hloubky.length - 1; i >= 0; i--) {\n    if (hloubky[i] >= 6) { return i; }\n}\nreturn -1;",
@@ -32,7 +32,7 @@ def fill(lang):
              ("U každého koše po prvním se podívej i na jeho levého souseda.", "For every basket after the first, look at its neighbour on the left."))
 
     exercise(lang.fix, "r5_q04", "fisher", ("Kbelík bez víka", "A bucket without a lid"),
-             ("Rybář má pole úlovků. Metoda má vrátit počet neprázdných kbelíků, v nichž je víc než nula ryb. Oprav hranici cyklu, aby fungovalo i prázdné pole.",
+             ("Rybář má pole úlovků. Metoda má vrátit, v kolika kbelících je aspoň jedna ryba. Oprav hranici cyklu, aby fungovalo i prázdné pole.",
               "The fisher has an array of catches. The method should count non-empty buckets, meaning those with more than zero fish. Fix the loop bound so it also works for an empty array."),
              "int plneKbeliky(int[] ryby)",
              "int n = 0;\nfor (int i = 0; i <= ryby.length; i++) {\n    if (ryby[i] > 0) { n++; }\n}\nreturn n;",
@@ -41,8 +41,8 @@ def fill(lang):
              ("Délka pole je o jedna větší než index posledního prvku.", "The array length is one larger than the last index."))
 
     exercise(lang.write, "r5_q05", "witch", ("Sběr stříbrných listů", "Gathering silver leaves"),
-             ("Runa odloží z každého košíku počty stříbrných listů alespoň tři. Vrať jen tyto počty v původním pořadí jako `ArrayList<Integer>`. Přidávej přes `seznam.add(hodnota)`. Bez vhodných košíků vrať prázdný seznam.",
-              "Runa keeps the counts from baskets with at least three silver leaves. Return only those counts in their original order as an `ArrayList<Integer>`. Append with `seznam.add(value)`. Return an empty list if no baskets qualify."),
+             ("Runa má u každého košíku napsáno, kolik je v něm stříbrných listů, a zajímají ji jen košíky s aspoň třemi. Vrať jen jejich počty v původním pořadí jako `ArrayList<Integer>`. Přidávej přes `seznam.add(hodnota)`. Bez vhodných košíků vrať prázdný seznam.",
+              "Runa has noted the number of silver leaves in each basket and cares only about baskets with at least three. Return only those counts in their original order as an `ArrayList<Integer>`. Append with `seznam.add(value)`. Return an empty list if no baskets qualify."),
              "ArrayList<Integer> stribrneListy(int[] pocty)", "return new ArrayList<>();",
              "ArrayList<Integer> vyber = new ArrayList<>();\nfor (int pocet : pocty) {\n    if (pocet >= 3) { vyber.add(pocet); }\n}\nreturn vyber;",
              [([[4, 1, 3, 7]], [4, 3, 7]), ([[2, 5]], [5])], [([[]], []), ([[0, 2]], []), ([[3, 3]], [3, 3])],
@@ -88,8 +88,8 @@ def fill(lang):
              ("Vnější cyklus čte celé řádky, vnitřní jejich hodnoty.", "The outer loop reads rows, the inner loop reads their values."))
 
     exercise(lang.modify, "r5_q11", "fisher", ("Známky na vrších sítí", "Tags along the tops of nets"),
-             ("Rybář dosud čte jen jednu řadu značek na každé síti. Uprav metodu, aby vrátila součet prvních značek ve všech řádcích. Prázdné řádky přeskoč. Prázdná mřížka vrátí 0.",
-              "The fisher currently reads one line of tags on each net. Change the method to sum the first tag from every row. Skip empty rows. An empty grid gives 0."),
+             ("Rybář zatím přečte jen první značku v první řadě sítě. Uprav metodu, aby sečetla první značky všech řad. Prázdné řádky přeskoč. Prázdná mřížka vrátí 0.",
+              "The fisher currently reads only the first tag in the first row of a net. Change the method to add up the first tag of every row. Skip empty rows. An empty grid gives 0."),
              "int okrajeSiti(int[][] radky)", "if (radky.length == 0 || radky[0].length == 0) { return 0; }\nreturn radky[0][0];",
              "int soucet = 0;\nfor (int[] radek : radky) {\n    if (radek.length != 0) { soucet += radek[0]; }\n}\nreturn soucet;",
              [([[[4, 5], [2, 9]]], 6), ([[[], [7]]], 7)], [([[]], 0), ([[[], []]], 0)],
@@ -105,10 +105,10 @@ def fill(lang):
                  return new Spell(true, sily[pole], Element.ICE, hrac);
              }
          """), "int pole = 0;", "int pole = 1;",
-         ("U nulové síly nečti hodnotu na indexu nula. Index a hodnota jsou dvě různé věci.", "Zero strength is not necessarily at index zero. Index and value are separate."))
+         ("Nulová síla neleží na indexu nula. Index a hodnota jsou dvě různé věci.", "Zero strength is not necessarily at index zero. Index and value are separate."))
 
     predict(lang, "r5_q13", "witch", ("Měkké okraje svitku", "The soft edges of a scroll"),
-            ("Runa skládá štítek z prostředku dvou popisů. Co přesně vypíše? Jen jeden z řádků `append` přidává oddělovač.",
+            ("Runa skládá štítek z vnitřků dvou popisů. Co přesně vypíše? Jen jeden z řádků `append` přidává oddělovač.",
              "Runa makes a label from the middle of two captions. What exactly does it print? Only one `append` line adds a separator."),
             'StringBuilder zapis = new StringBuilder();\nzapis.append("[mlha]".substring(1, 5));\nzapis.append("/");\nzapis.append("[dno]".substring(1, 4));\nIO.println(zapis.toString());',
             "mlha/dno", ("U každého řezu odpočítej první i vyloučený koncový index.", "For each slice, identify the included start and excluded end."))
@@ -116,14 +116,14 @@ def fill(lang):
     field(lang, 5, ("Vrať poslední číslo neprázdného pole.", "Return the last number of a non-empty array."),
           "int koncovyZnak(int[] znacky)", "return znacky[0];", "return znacky[znacky.length - 1];",
           [([[3, 7]], 7), ([[6, 1, 4]], 4)], [([[9]], 9)])
-    field(lang, 5, ("Vrať počet znaků ASCII textu kromě první značky. Text má aspoň jeden znak.",
+    field(lang, 5, ("Vrať, kolik znaků má text ASCII bez své první značky. Text má aspoň jeden znak.",
                     "Return the length of ASCII text excluding the first mark. The text has at least one character."),
           "int delkaBezZnacky(String zapis)", "return zapis.length();", "return zapis.length() - 1;",
           [(["*sul"], 3), (["#ab"], 2)], [(["#"], 0)])
     field(lang, 5, ("Přidej hodnotu do seznamu a vrať počet jeho položek.", "Append a value to the list and return its item count."),
           "int pridej(ArrayList<Integer> seznam, int hodnota)", "return seznam.size();",
           "seznam.add(hodnota);\nreturn seznam.size();", [([[1, 2], 8], 3), ([[5], 0], 2)], [([[], 7], 1)])
-    field(lang, 5, ("Vrať šířku druhého řádku v mřížce nejméně o dvou řádcích.", "Return the width of the second row in a grid of at least two rows."),
+    field(lang, 5, ("Vrať, kolik čísel má druhý řádek mřížky. Mřížka má aspoň dva řádky.", "Return how many numbers the second row holds. The grid has at least two rows."),
           "int druhaSirka(int[][] radky)", "return radky[0].length;", "return radky[1].length;",
           [([[[1], [2, 3]]], 2), ([[[], [2]]], 1)], [([[[1, 2], []]], 0)])
     field(lang, 5, ("Obal popis kulatými závorkami, i když je prázdný.", "Wrap the label in round brackets, even when it is empty."),

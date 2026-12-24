@@ -10,7 +10,7 @@ def fill(lang):
          "int[] prvni = {6, 8};\nint[] druha = prvni;\ndruha[0] = 2;\nIO.println(prvni[0]);", "2")
 
     predict(lang, "r6_q01", "collector", ("Dvě stejné rytiny", "Two matching engravings"),
-            ("Sběratel nadvakrát vytvořil znak z textu `A7`. Co vypíše srovnání odkazů a co srovnání obsahu? `new String` vyrobí nový objekt i pro stejný text.",
+            ("Sběratel dvakrát vyrobil znak s textem `A7`. Co vypíše srovnání odkazů a co srovnání obsahu? `new String` vyrobí nový objekt i pro stejný text.",
              "The collector makes two marks from the text `A7`. What do the reference comparison and the content comparison print? `new String` creates a fresh object even for identical text."),
             'String prvni = new String("A7");\nString druha = new String("A7");\nIO.println(prvni == druha);\nIO.println(prvni.equals(druha));', "false\ntrue",
             ("Dvě rytiny mohou nést stejný nápis, i když jde o jiné kusy.", "Two engravings can carry the same words on separate pieces."))
@@ -23,15 +23,15 @@ def fill(lang):
              ("Na chybějícím objektu nejde zavolat metodu. Ověř ho před čtením délky.", "A missing object has no method to call. Check it before reading the length."))
 
     exercise(lang.blanks, "r6_q03", "warden", ("Povolenka k propasti", "A permit for the chasm"),
-             ("Vesna uznává přesný text `VSTUP` z libovolné cedulky. Doplň kontrolu tak, aby i chybějící cedulka `null` bezpečně vrátila false.",
-              "Vesna accepts exactly `VSTUP` from any sign. Complete the check so a missing sign, `null`, safely returns false as well."),
+             ("Vesna pustí dál jen toho, kdo má na cedulce přesně text `VSTUP`. Doplň kontrolu tak, aby i chybějící cedulka `null` bezpečně vrátila false.",
+              "Vesna only lets through a sign that reads exactly `VSTUP` (entry). Complete the check so a missing sign, `null`, safely returns false as well."),
              "boolean povoleno(String cedule)", 'return "VSTUP".____(cedule);', 'return "VSTUP".equals(cedule);',
              [(["VSTUP"], True), (["vstup"], False)], [([None], False), ([""], False), (["VSTUP "], False)],
              ("Zkus obsahové porovnání volat na textu, o kterém víš, že existuje.", "Call the content comparison on the text you know is present."))
 
     exercise(lang.fix, "r6_q04", "cartographer", ("Dvakrát zapsaný průchod", "A passage recorded twice"),
-             ("Kartograf přepisuje značky do čistopisu. Stejná značka může přijít jako jiný objekt. Oprav porovnání obsahu dvou neprázdných odkazů na text. Text sám může mít nulovou délku.",
-              "The cartographer copies marks into a clean ledger. The same mark may arrive as a different object. Fix content comparison for two non-null text references. Either string may be empty."),
+             ("Kartograf přepisuje značky do čistopisu. Stejná značka může přijít jako jiný objekt. Oprav porovnání obsahu dvou textů. Žádný z nich není `null`, mohou ale být prázdné.",
+              "The cartographer copies marks into a clean ledger. The same mark may arrive as a different object. Fix the content comparison of two strings. Neither is `null`, but either may be empty."),
              "boolean shodnaZnacka(String leva, String prava)", "return new String(leva) == prava;", "return new String(leva).equals(prava);",
              [(["K18", "K18"], True), (["K18", "k18"], False)], [(["", ""], True), (["a", ""], False)],
              ("Znak == u textových objektů porovnává odkazy.", "The == operator compares references for strings."))
@@ -92,13 +92,13 @@ def fill(lang):
                         "Create a new list and append each entry in turn.")])
 
     predict(lang, "r6_q10", "warden", ("Prázdné místo po značce", "A gap left by a marker"),
-            ("Vesna odloží svůj odkaz na značku. Jiná hlídka si odkaz předtím schovala. Co ukážou oba výpisy?",
-             "Vesna clears her reference to a marker. Another guard saved the reference earlier. What do the two lines show?"),
+            ("Vesna svůj odkaz na značku nastaví na `null`. Jiná hlídka si ho ale předtím uložila. Co ukážou oba výpisy?",
+             "Vesna sets her reference to a marker to `null`. Another guard saved it beforehand. What do the two lines show?"),
             'String znak = "A";\nString zaloha = znak;\nznak = null;\nIO.println(znak == null);\nIO.println(zaloha);', "true\nA",
             ("Přiřazení null samo nepřepíše obsah objektu ani jiná jména.", "Assigning null does not overwrite the object or any other names."))
 
     exercise(lang.blanks, "r6_q11", "cartographer", ("Dva záznamy jedné polohy", "Two records of one position"),
-             ("Kartograf potřebuje porovnat dva volitelné texty. Vrať true při stejném obsahu i když oba chybí. Při právě jednom null vrať false. Zápis za || se vyhodnotí až při nepravdivé levé části.",
+             ("Kartograf potřebuje porovnat dva volitelné texty. Vrať `true`, když mají stejný obsah nebo když chybí oba. Když je `null` jen jeden, vrať `false`. Část za || se vyhodnotí, jen když levá část neplatí.",
               "The cartographer needs to compare two optional strings. Return true for identical contents or if both are missing. Return false when exactly one is null. The expression after || is evaluated only if its left side is false."),
              "boolean stejnaPoloha(String a, String b)", "return a == b || (a ____ null && a.equals(b));",
              "return a == b || (a != null && a.equals(b));",
@@ -106,8 +106,8 @@ def fill(lang):
              ("Než použiješ a.equals, potřebuješ mít jistotu, že a je text.", "Before calling a.equals, make sure a holds a string."))
 
     hack(lang, "r6_q12", "collector", ("Stín ve dvou lucernách", "A shadow in two lanterns"),
-         ("Sběratelův stín čte sílu z políčka `jiskra[0]`. Označený řádek vybere, jestli další zápis změní totéž pole, nebo zálohu. Spoj odkazy tak, aby se vynulovala síla střely.",
-          "The collector's shadow reads its strength from `jiskra[0]`. The marked line decides whether the next assignment changes that array or the spare. Link the references so the bolt's strength becomes zero."),
+         ("Sběratelův stín čte sílu z políčka `jiskra[0]`. Označený řádek vybere, jestli následující zápis změní pole `jiskra`, nebo zálohu. Spoj odkazy tak, aby se vynulovala síla střely.",
+          "The collector's shadow reads its strength from `jiskra[0]`. The marked line decides whether the next assignment changes the `jiskra` array or the spare. Link the references so the bolt's strength becomes zero."),
          "stin", code("""
              Spell stin(Target hrac, Target sberatel) {
                  int[] jiskra = {14};
@@ -123,7 +123,7 @@ def fill(lang):
                     "Replace a missing string with `nic`. Keep an empty string."),
           "String vypln(String text)", 'return text == null ? "" : text;', 'return text == null ? "nic" : text;',
           [([None], "nic"), (["kamen"], "kamen")], [([""], "")])
-    field(lang, 6, ("Porovnej obsah s textem `OK`, včetně možnosti null.", "Compare the contents with `OK`, including null."),
+    field(lang, 6, ("Vrať `true`, jen když je text přesně `OK`. Pro `null` vrať `false`.", "Return `true` only if the text is exactly `OK`. Return `false` for `null`."),
           "boolean potvrzeno(String text)", 'return "OK" == text;', 'return "OK".equals(text);',
           [(["OK"], True), (["ok"], False)], [([None], False)])
     field(lang, 6, ("Vrať délku pole, nebo -1 u chybějícího pole. Prázdné pole existuje a má délku 0.",
@@ -134,6 +134,6 @@ def fill(lang):
                     "Return the first text if present. Otherwise return the second, even if it is null as well."),
           "String zalozniText(String a, String b)", "return a == null ? a : b;", "return a != null ? a : b;",
           [(["a", "b"], "a"), ([None, "b"], "b")], [([None, None], None), (["", "b"], "")])
-    field(lang, 6, ("Vrať kopii první hodnoty z neprázdného pole zvýšenou o jedna.",
-                    "Return a copy of the first value of a non-empty array increased by one."),
+    field(lang, 6, ("Vrať první hodnotu neprázdného pole zvětšenou o jedna.",
+                    "Return the first value of a non-empty array increased by one."),
           "int oJednu(int[] puvodni)", "return puvodni[0];", "return puvodni[0] + 1;", [([[4, 8]], 5), ([[0]], 1)], [([[-1]], 0)])
