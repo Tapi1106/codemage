@@ -203,6 +203,9 @@ func _declaration(in_loop := false) -> St.Declaration:
 		var target := _pattern(keyword.text)
 		var declared := _names.current.bindings.keys().slice(before)
 		if in_loop and (_is("in") or (_token.type == Lexer.WORD and _token.text == "of")):
+			if not parts.is_empty():
+				_fail(token, "syntax", "Cyklus for (… of …) a for (… in …) má jen jednu proměnnou.", "A for (… of …) or for (… in …) loop has only one variable.",
+					"Víc hodnot najednou vezmeš rozkladem: for (const [a, b] of pole).", "Take several values with a pattern: for (const [a, b] of list).")
 			return St.Declaration.new([[target, null]])
 		var value: Nodes.Expr = null
 		if _accept("="):
@@ -224,14 +227,16 @@ func _declaration(in_loop := false) -> St.Declaration:
 			break
 	if not functions_only and not _broken:
 		_count()
-	return St.Declaration.new(parts if not _broken else [])
+	var out := St.Declaration.new(parts if not _broken else [])
+	out.is_var = keyword.text == "var"
+	return out
 
 
 ## const f = () => … je pro hráče funkce f stejně jako function f.
 func _declared_function(name: String, node: Defs.FunctionNode) -> void:
 	var binding: Names.Binding = _names.current.bindings.get(name)
 	if binding == null:
-		binding = _contexts.back().names.bindings.get(name)
+		binding = _contexts.back().home.bindings.get(name)
 	if binding == null:
 		return
 	if binding.kind != "var":

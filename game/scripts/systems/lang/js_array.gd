@@ -497,9 +497,11 @@ static func _sort_as_text(rt, items: Array) -> Array:
 			break
 		letters += item.length()
 	if letters >= 0:
-		if rt.charge(items.size() * bits) and rt.charge_text(letters * bits):
+		if not rt.charge(items.size() * bits) or not rt.charge_text(letters * bits):
+			return []
+		if is_same(Texts.sortable(rt, items), items):
 			items.sort()
-		return items
+			return items
 	letters = 0
 	rt.charge(items.size() * 16)
 	for i in items.size():
@@ -509,6 +511,9 @@ static func _sort_as_text(rt, items: Array) -> Array:
 			return []
 	if not rt.charge_text(letters * bits):
 		return []
+	var texts := Texts.sortable(rt, pairs.map(func(pair): return pair[0]))
+	for i in pairs.size():
+		pairs[i][0] = texts[i]
 	pairs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	return pairs.map(func(pair): return items[pair[1]])
 

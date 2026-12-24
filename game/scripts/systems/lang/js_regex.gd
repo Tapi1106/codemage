@@ -22,6 +22,8 @@ const MAX_KEPT := 200               ## kolik přeložených výrazů si běh pam
 const MAX_PATTERN := 5000           ## nejdelší zápis; delší by se překládal příliš dlouho
 
 
+const DOUBLED := "&!#$%*+,.:;<=>?@^`~"  ## s přepínačem v nesmí stát v [ ] dvakrát za sebou
+
 ## Hotový výraz. Hledá se vždy celým výrazem, nebo (pro příznak y) jen od daného místa.
 class Translated extends RefCounted:
 	var start := ""                 ## nastavení na začátku výrazu
@@ -51,6 +53,7 @@ var _text := ""
 var _i := 0
 var _out := ""
 var _unicode := false
+var _sets := false                  ## přepínač v: v hranatých závorkách mají některé znaky další význam
 var _multiline := false
 var _dot_all := false
 var _groups := 0
@@ -62,7 +65,7 @@ var _open := 0
 ## Chyba v zápisu jako [zpráva Node, česky, anglicky], jinak prázdné pole.
 static func problem(pattern: String, flags: String) -> Array:
 	for i in flags.length():
-		if not FLAGS.contains(flags[i]) or flags.find(flags[i]) != i:
+		if not FLAGS.contains(flags[i]) or flags.find(flags[i]) != i or (flags.contains("u") and flags.contains("v")):
 			return ["Invalid flags supplied to RegExp constructor '%s'" % flags, "přepínače %s neplatí" % flags, "the flags %s are not valid" % flags]
 	if flags.contains("d"):
 		return ["Invalid flags supplied to RegExp constructor '%s'" % flags, "přepínač d s pozicemi skupin tady neumím", "the flag d with group positions is not supported here"]
@@ -115,7 +118,8 @@ func _peek(offset := 0) -> String:
 
 
 func _translate(pattern: String, flags: String) -> void:
-	_unicode = flags.contains("u") or flags.contains("v")
+	_sets = flags.contains("v")
+	_unicode = flags.contains("u") or _sets
 	_text = pattern if _unicode else Texts.split_units(pattern)
 	_multiline = flags.contains("m")
 	_dot_all = flags.contains("s")
@@ -425,8 +429,14 @@ func _class_atom() -> Variant:
 	var c := _peek()
 	_i += 1
 	if c != "\\":
+		if _sets and ("()[]{}/-|".contains(c) or (DOUBLED.contains(c) and _peek() == c)):
+			_fail("Invalid character in character class", "s přepínačem v potřebuje %s v [ ] zpětné lomítko, počítání s množinami znaků tady neumím" % c,
+				"with the flag v, %s inside [ ] needs a backslash; operations with character sets are not supported here" % c)
 		return c.unicode_at(0) if not c.is_empty() else 0
 	c = _peek()
+	if _sets and not c.is_empty() and (DOUBLED + "-").contains(c):
+		_i += 1
+		return c.unicode_at(0)
 	var sets := {"d": "0-9", "D": NOT_DIGIT, "w": WORD, "W": NOT_WORD, "s": SPACE, "S": NOT_SPACE, "b": 8}
 	if sets.has(c):
 		_i += 1

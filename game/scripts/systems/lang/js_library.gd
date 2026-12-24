@@ -259,6 +259,7 @@ static func number_toExponential(rt, this: float, args: Array) -> Variant:
 	if not is_finite(this):
 		return Num.to_text(this)
 	var places := _places(rt, "toExponential() argument", args[0], 0, 100, this * 1.1) if arg(args, 0) != null else -1
+	rt.charge(Num.effort(this) << 5)
 	return Num.exponential(this, places) if not rt._failed else null
 
 

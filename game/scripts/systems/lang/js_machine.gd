@@ -536,6 +536,10 @@ func binary(op: int, a: Variant, b: Variant) -> Variant:
 	if _failed:
 		return null
 	if a is String and b is String:
+		if op in [V.Op.LESS, V.Op.GREATER, V.Op.LESS_EQUAL, V.Op.GREATER_EQUAL]:
+			var both := Builtins.Texts.sortable(self, [a, b])
+			a = both[0]
+			b = both[1]
 		match op:
 			V.Op.LESS: return a < b
 			V.Op.GREATER: return a > b

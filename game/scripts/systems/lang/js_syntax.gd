@@ -27,7 +27,9 @@ class Context extends RefCounted:
 	var loops := 0
 	var switches := 0
 	var labels: Array = []          ## [jméno, patří cyklu] okolo právě čteného místa
-	var names: Names.NameScope
+	var names: Names.NameScope      ## parametry, u jednoduchých i celé tělo
+	var home: Names.NameScope       ## tělo funkce, sem patří var
+	var copies: Array = []          ## [jméno v těle, parametr] u var se jménem parametru
 
 
 class ClassContext extends RefCounted:
@@ -226,8 +228,11 @@ func _check_own_name(token: Lexer.Token) -> void:
 ## Nová proměnná v tomto bloku.
 func _declare(token: Lexer.Token, kind: String, ready_at := LATER) -> Nodes.Name:
 	_check_own_name(token)
+	var context: Context = _contexts.back()
 	if kind == "var":
 		_declare_var(token)
+	elif _names.current == context.home and _hides_parameter(context, token.text):
+		_duplicate(token, context.names.bindings[token.text].line)
 	elif _names.declare(token.text, kind, token.line, ready_at) == null:
 		_duplicate(token)
 	var node := Nodes.Name.new(token.text)
@@ -238,7 +243,8 @@ func _declare(token: Lexer.Token, kind: String, ready_at := LATER) -> Nodes.Name
 
 ## var patří celé funkci, ne bloku, a smí se opakovat.
 func _declare_var(token: Lexer.Token) -> void:
-	var home: Names.NameScope = _contexts.back().names
+	var context: Context = _contexts.back()
+	var home := context.home
 	var at := _names.current
 	while true:
 		var old: Names.Binding = at.bindings.get(token.text)
@@ -248,8 +254,21 @@ func _declare_var(token: Lexer.Token) -> void:
 		if at == home:
 			break
 		at = at.parent
-	if not home.bindings.has(token.text) or home.bindings[token.text].kind in ["inner", "hidden"]:
-		_names.declare_in(home, token.text, "var", token.line)
+	if home.bindings.has(token.text) and not home.bindings[token.text].kind in ["inner", "hidden"]:
+		return
+	_names.declare_in(home, token.text, "var", token.line)
+	if _hides_parameter(context, token.text):
+		var before := _names.current
+		_names.current = home
+		context.copies.append([_put(Nodes.Name.new(token.text), token), _put(Nodes.Name.new(token.text), token)])
+		_names.refer(context.copies[-1][0], LATER)
+		_names.current = context.names
+		_names.refer(context.copies[-1][1], LATER)
+		_names.current = before
+
+
+func _hides_parameter(context: Context, name: String) -> bool:
+	return context.home != context.names and context.names.bindings.has(name) and context.names.bindings[name].kind == "param"
 
 
 func _duplicate(token: Lexer.Token, old := 0) -> void:
@@ -670,6 +689,8 @@ func _new() -> Nodes.Expr:
 		else:
 			callee = _put(Nodes.Index.new(callee, _expression()), mark)
 			_expect("]")
+	if _is("?."):
+		_fail(_token, "syntax", "Za new nejde použít ?.", "?. cannot be used after new.", "Napiš new objekt.Trida(…).", "Write new object.Name(…).")
 	var args := _arguments() if _is("(") else []
 	return _put(Nodes.New.new(callee, args), token)
 
@@ -829,8 +850,13 @@ func _object(token: Lexer.Token) -> Nodes.Expr:
 	var in_for := _no_in
 	_no_in = false
 	var entries := []
+	var protos := 0
 	while not _is("}") and not _broken:
+		var start := _token
 		entries.append(_object_entry())
+		protos += int(entries[-1].kind == "proto")
+		if protos == 2 and entries[-1].kind == "proto" and not _broken:
+			_error(start, "duplicate", "__proto__ smí být v objektu jen jednou.", "__proto__ can be in an object only once.")
 		if not _accept(","):
 			break
 	_no_in = in_for

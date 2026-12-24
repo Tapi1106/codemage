@@ -18,6 +18,7 @@ func _open_function(node: Defs.FunctionNode, kind: String, is_static := false, m
 	context.kind = kind
 	context.is_static = is_static
 	context.names = _names.enter(true)
+	context.home = context.names
 	node.data = context.names.data
 	node.is_arrow = kind == "arrow"
 	node.is_async = mode[0]
@@ -69,7 +70,7 @@ func _function_declaration(is_async := false) -> void:
 ## Druhá funkce se stejným jménem na začátku funkce nebo programu nahradí první. V bloku je to chyba.
 func _repeated_function(name: Lexer.Token) -> Names.Binding:
 	var old: Names.Binding = _names.current.bindings[name.text]
-	if not old.kind in ["function", "var", "param"] or _names.current != _contexts.back().names:
+	if not old.kind in ["function", "var", "param"] or _names.current != _contexts.back().home:
 		_duplicate(name)
 		return null
 	if old.kind == "function":
@@ -118,11 +119,30 @@ func _function_rest(node: Defs.FunctionNode, kind: String, mode: Array, own: Lex
 	_close_function(context)
 
 
+## Výchozí hodnoty parametrů nevidí proměnné z těla, takže tělo za nimi má vlastní jména.
 func _function_body(node: Defs.FunctionNode) -> void:
+	var context: Context = _contexts.back()
+	if not node.simple:
+		_check_directives()
+		context.home = _names.enter(false)
 	_expect("{")
 	while not _is("}") and _token.type != Lexer.END:
 		_add_statement(node.body)
 	_expect("}")
+	if context.home != context.names:
+		_names.leave()
+		if not context.home.bindings.is_empty():
+			var copies := context.copies.filter(func(pair: Array) -> bool: return context.home.bindings[pair[0].name].node == null)
+			node.body = [St.FunctionBody.new(node.body, context.home.data, copies)]
+
+
+func _check_directives() -> void:
+	var at := _i + 1
+	while at < _tokens.size() and _tokens[at].type == Lexer.TEXT:
+		if _tokens[at].text == "use strict":
+			_error(_tokens[at], "syntax", "\"use strict\" nesmí být ve funkci s výchozími hodnotami, rozkladem nebo ... v parametrech.",
+				"\"use strict\" is not allowed in a function with default values, destructuring or ... in its parameters.", "Řádek smaž, přísný režim platí vždy.", "Delete the line, strict mode is always on.")
+		at += 2 if _tokens[at + 1].text == ";" else 1
 
 
 func _parameters(node: Defs.FunctionNode) -> void:
@@ -277,6 +297,7 @@ func _class_member(node: Defs.ClassNode, context: ClassContext) -> void:
 		member.computed = key[1]
 	if _broken:
 		return
+	_check_member_name(member, name, mode)
 	if _is("("):
 		_class_method(node, context, member, name, mode)
 	elif member.computed != null or member.kind != "method":
@@ -284,6 +305,18 @@ func _class_member(node: Defs.ClassNode, context: ClassContext) -> void:
 	else:
 		_class_field(node, member, name)
 		_end_statement()
+
+
+## Jména constructor a prototype mají ve třídě pevný význam.
+func _check_member_name(member: Defs.ClassMember, token: Lexer.Token, mode: Array) -> void:
+	if member.computed != null:
+		return
+	if member.key == "#constructor" or (member.key == "constructor" and not _is("(")):
+		_error(token, "syntax", "Pole se nemůže jmenovat constructor.", "A field cannot be named constructor.", "Konstruktor se píše constructor(…) { … }.", "Write a constructor as constructor(…) { … }.")
+	elif member.key == "constructor" and not member.is_static and (mode[0] or mode[1] or member.kind != "method"):
+		_error(token, "syntax", "constructor nemůže být async, generátor, get ani set.", "constructor cannot be async, a generator, get or set.")
+	elif member.key == "prototype" and member.is_static:
+		_error(token, "syntax", "Statický člen třídy se nemůže jmenovat prototype.", "A static class member cannot be named prototype.", "Zvol jiné jméno.", "Choose another name.")
 
 
 func _class_method(node: Defs.ClassNode, context: ClassContext, member: Defs.ClassMember, name: Lexer.Token, mode: Array) -> void:

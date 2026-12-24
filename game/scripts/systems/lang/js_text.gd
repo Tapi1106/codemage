@@ -17,6 +17,7 @@ static var _escaped := RegEx.create_from_string("[\\x01-\\x1f\\x{e7ff}-\\x{efff}
 static var _escaped_all := RegEx.create_from_string("[\\x01-\\x1f\\x7f-\\x{9f}\\x{e7ff}-\\x{efff}]")
 static var _pairs := RegEx.create_from_string("[\\x{e800}-\\x{ebff}][\\x{ec00}-\\x{efff}]")
 static var _lone := RegEx.create_from_string("[\\x{e800}-\\x{efff}]")
+static var _high := RegEx.create_from_string("[\\x{e000}-\\x{10ffff}]")
 static var _last_sigma := RegEx.create_from_string("(?<=\\p{L})Σ(?!\\p{L})")
 
 const METHODS := {"at": 1, "charAt": 1, "charCodeAt": 1, "codePointAt": 1, "concat": 1, "endsWith": 1, "includes": 1, "indexOf": 1,
@@ -164,6 +165,21 @@ static func escape_controls(text: String, shape: String, upper: bool) -> String:
 		found = wanted.search(text, done)
 	out.append(text.substr(done))
 	return "".join(out)
+
+
+## Texty, které se v Godotu porovnají stejně jako v JavaScriptu. Ten řadí podle 16bitových kódů, takže 😀 je před ～ (U+FF5E).
+static func sortable(rt, texts: Array) -> Array:
+	if texts.all(func(text: String) -> bool: return _high.search(text) == null):
+		return texts
+	return texts.map(func(text: String) -> String:
+		if not rt.charge(text.length() * 4):
+			return ""
+		var codes := split_units(text).to_utf32_buffer().to_int32_array()
+		for i in codes.size():
+			var code := codes[i]
+			# Půlky zůstanou na svém místě mezi U+D7FF a U+E000, znak 0 jde před všechny.
+			codes[i] = 1 if code == ZERO else (code + 0x10000 if code >= 0xF000 or (code >= 0xE000 and code < ZERO) else (code if code > ZERO else mini(code + 1, 0xD7FF)))
+		return codes.to_byte_array().get_string_from_utf32())
 
 
 ## Text pro výpis a pro hru, která půlky nezná.
