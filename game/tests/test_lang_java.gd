@@ -24,3 +24,187 @@ func test_compiler_examples() -> void:
 			assert_true(run.ok,label + " " + str(run.errors))
 			assert_eq(run.output,example.output,label)
 
+
+func test_compile_errors() -> void:
+	var r := Runtime.new()
+	for body in ["int x = 2.5;", "int x; return x;", "if (n) return 2;", "if (n = 1) return 2;",
+			"if(n==0) return 1;", "return 3; n++;", "return f();", "return f(true);",
+			"return n.missing();", "int x = 2\nreturn x;", "if(n > 0 {return 1;}", "final int x=4; x++;",
+			"return " + "(".repeat(500) + "0" + ")".repeat(500) + ";", "return " + "9".repeat(200) + ";"]:
+		var compiled := r.compile("int f(int n) {\n" + body + "\n}")
+		assert_false(compiled.ok,body.left(50))
+		if not compiled.ok:
+			var diag: Dictionary = compiled.diagnostics[0]
+			assert_gt(diag.col,0)
+			assert_gt(diag.line,0)
+			assert_ne(diag.hint,"")
+	var typo := r.compile("int f(int count) {\nreturn coutn;\n}",{},"en")
+	assert_false(typo.ok)
+	assert_eq(typo.diagnostics[0].line,2)
+	assert_eq(typo.diagnostics[0].col,8)
+	assert_string_contains(typo.diagnostics[0].hint,"count")
+	assert_string_contains(typo.diagnostics[0].message,"Unknown")
+	assert_eq(r.run("f",[2]).error_kind,"compile")
+
+
+func test_input_output_trace() -> void:
+	var r := Runtime.new()
+	var result := r.compile("void main(){int n=Integer.parseInt(IO.readln()); n=(n+1)*2; IO.println(n);}")
+	assert_true(result.ok,str(result))
+	var log := []
+	r.set_host(func(api,args): log.append([api,args]))
+	var run := r.run("main",[],{"input":"7\r\n","trace":true,"trace_statements":true})
+	assert_true(run.ok,str(run))
+	assert_eq(run.output,"16\n")
+	assert_eq(log,[["print",["16"]]])
+	assert_true(run.trace.any(func(t): return t.get("name") == "n" and t.declaration))
+	assert_true(run.trace.any(func(t): return t.get("name") == "n" and t.value == "16" and not t.declaration))
+	assert_true(run.trace.any(func(t): return t.get("statement",false)))
+	assert_eq(r.count_statements(),3)
+
+
+func test_runtime_errors_and_limits() -> void:
+	var r := Runtime.new()
+	var result := r.compile("int f(int n){\nreturn 8/n;\n}\nint g(int[] a){\nreturn a[1];\n}")
+	assert_true(result.ok,str(result))
+	var run := r.run("f",[0])
+	assert_eq(run.exception,"ArithmeticException")
+	assert_eq(run.errors[0].line,2)
+	run = r.run("g",[[1]])
+	assert_eq(run.exception,"ArrayIndexOutOfBoundsException")
+	assert_eq(run.errors[0].line,5)
+	assert_eq(r.run("g",[null]).exception,"NullPointerException")
+	assert_true(r.compile("void spin(){while(true){}}").ok)
+	var start := Time.get_ticks_usec()
+	run = r.run("spin",[],{"max_steps":10000})
+	print("10 000 java: ",Time.get_ticks_usec()-start," us")
+	assert_eq(run.steps,10000)
+	assert_eq(run.error_kind,"step_limit")
+	assert_true(r.compile("int bad(){return bad();}").ok)
+	assert_false(r.run("bad",[]).ok)
+	assert_true(r.compile("int[] large(){return new int[2147483647];}").ok)
+	assert_false(r.run("large",[]).ok)
+	assert_true(r.compile("class Link { public Link next; } Link cycle(){Link a=new Link(); a.next=a; return a;}").ok)
+	assert_false(r.run("cycle",[]).ok)
+
+
+func test_values_and_refs() -> void:
+	var r := Runtime.new()
+	var result := r.compile("int[] change(int[] a, char c, boolean b, double x){ if(b) a[0]=c+(int)x; return a; }\nMap<String,Integer> bump(Map<String,Integer> m){m.put(\"x\",m.get(\"x\")+1); return m;}\nchar echo(char c){return c;}")
+	assert_true(result.ok,str(result))
+	var original := [2,3]
+	var run := r.run("change",[original,"A",true,1.5])
+	assert_eq(run.value,[66,3])
+	assert_eq(run.ref_args,[[66,3],"A",true,1.5])
+	assert_eq(original,[2,3])
+	assert_eq(r.run("echo",["Z"]).value,"Z")
+	assert_eq(r.run("bump",[{"x":3}]).value,{"x":4})
+
+
+func test_cast_stats_and_api() -> void:
+	var r := Runtime.new()
+	var code := """
+void rec(Mage m,int n){if(n==0)return; m.heal(1); rec(m,n-1);}
+void cast(Mage m, World w) {
+    for(int i=0;i<2;i++){
+        for(int j=0;j<2;j++) m.shoot(Element.ARCANE,m.facing(),5);
+    }
+    rec(m,3);
+    Enemy e=w.nearestEnemy();
+    if(e!=null && e.isBoss()) m.dash(e.pos().sub(m.pos()).normalized());
+    wait(0.25);
+}"""
+	var result := r.compile(code)
+	assert_true(result.ok,str(result))
+	var calls := []
+	r.set_host(func(api,args):
+		calls.append([api,args])
+		match api:
+			"Mage.facing": return Vector2.RIGHT
+			"World.nearestEnemy": return 7
+			"Enemy.isBoss": return true
+			"Enemy.pos": return Vector2(0,5)
+			"Mage.pos": return Vector2.ZERO
+		return null)
+	var run := r.run("cast",[3,5])
+	assert_true(run.ok,str(run.errors))
+	assert_eq(run.stats.actions,8)
+	assert_eq(run.stats.loop_iterations,6)
+	assert_true(run.stats.nested_loops)
+	assert_eq(run.stats.recursion_depth,4)
+	assert_eq(run.stats.recursive_actions,2)
+	assert_has(calls,["Mage.shoot",[3,0,Vector2.RIGHT,5]])
+	assert_has(calls,["Mage.dash",[3,Vector2.DOWN]])
+	assert_has(calls,["wait",[0.25]])
+	assert_false(r.compile(code,{"api":["Mage.heal"]}).ok)
+
+
+func test_build_hooks_and_target() -> void:
+	var r := Runtime.new()
+	var result := r.compile("""
+Stats build(){return new Stats(1,2,3,4,5);}
+Damage onHit(Damage d,Mage m){d.amount/=2;return d;}
+Spell onCast(Spell s,Mage m){s.damage+=3;return s;}
+Spell onSpellIncoming(Spell s,Mage m){s.damage--;return s;}
+void onDash(Mage m){m.heal(1);}
+void onTick(Mage m,double dt){m.shield(2,dt);}
+void onEvent(Event e,Mage m){if(e==Event.SHIELD_BLOCK)m.recoverMana(1);}
+Spell boss(Target t){return new Spell(true,10,Element.FIRE,t);}
+""")
+	assert_true(result.ok,str(result))
+	assert_eq(r.run("build",[]).value,{"hp":1,"speed":2,"magic":3,"mana":4,"regen":5})
+	var opts := {"gear_hook":true}
+	assert_eq(r.run("onHit",[{"amount":7},5],opts).value.amount,3)
+	assert_eq(r.run("onCast",[{"damage":2},5],opts).value.damage,5)
+	assert_eq(r.run("onSpellIncoming",[{"damage":4},5],opts).value.damage,3)
+	var boss := r.run("boss",[8])
+	assert_eq(boss.value.target,8)
+	assert_eq(boss.value.element,1)
+	var calls := []
+	r.set_host(func(api,args): calls.append([api,args]))
+	assert_true(r.run("onDash",[5],opts).ok)
+	assert_true(r.run("onTick",[5,0.5],opts).ok)
+	assert_true(r.run("onEvent",[7,5],opts).ok)
+	assert_eq(calls,[["Mage.heal",[5,1]],["Mage.shield",[5,2,0.5]],["Mage.recoverMana",[5,1]]])
+
+
+func test_familiar() -> void:
+	var r := Runtime.new()
+	var result := r.compile("""
+void cast(Mage m,World w){w.summon();}
+void update(Familiar owl,World w,Map<String,Integer> m){m.put("n",m.getOrDefault("n",0)+1);}
+void onFinish(Map<String,Integer> m){IO.println(m.get("n"));}
+""")
+	assert_true(result.ok,str(result))
+	var calls := []
+	var host := func(api,args): calls.append([api,args])
+	r.set_host(host)
+	var run := r.run("cast",[1,2],{"keep_familiar":true})
+	assert_true(run.has("familiar"),str(run))
+	if not run.has("familiar"):
+		return
+	r.compile("")
+	for i in 2:
+		var step: Dictionary = run.familiar.familiar_step(host,false)
+		assert_true(step.ok,str(step.errors))
+	assert_true(run.familiar.familiar_step(host,true).ok)
+	assert_has(calls,["print",["2"]])
+
+
+func test_damaged_programs() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 147
+	var r := Runtime.new()
+	var cases = JSON.parse_string(FileAccess.get_file_as_string("res://tests/lang/java/programs.json"))
+	var chars := "(){}[]+-*/%&|.;,$<>:?=0129 abc\n\"'"
+	for i in 420:
+		var source: String = cases.programs[rng.randi_range(0,cases.programs.size()-1)].code
+		for j in rng.randi_range(1,4):
+			var at := rng.randi_range(0,source.length()-1)
+			source = source.left(at) + chars[rng.randi_range(0,chars.length()-1)] + source.substr(at+1)
+		var result := r.compile(source)
+		if result.ok:
+			r.run("main",[],{"max_steps":200})
+		else:
+			assert_gt(result.diagnostics.size(),0)
+
