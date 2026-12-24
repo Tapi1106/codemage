@@ -15,11 +15,11 @@ def fill(c):
 
     c.chain(15, VILMA, ("Ludmila mi dala kladívko. Neklepu s ním, jen ho držím, ať si zvyknu.", "Ludmila gave me a hammer. I do not tap with it, I just hold it, to get used to it."), [
         gather(("Díly pro půjčovací nástroj", "Parts for the Loan Tool"),
-            ("Nástroj na hlídání půjček potřebuje ozubená kolečka, a moje mi vypadla z kapsy někde po dvoře dílny. Jedno z nich nosil Vojta jako přívěsek. Posbírej je, prosím.",
-             "The loan-watching tool needs cogwheels, and mine fell out of my pocket somewhere in the workshop yard. Voyta wore one of them as a pendant. Please gather them."),
-            ("Všechna jsou tady, i to Vojtovo. Myslela jsem, že bez něj to nesložím. Složím.",
-             "All here, Voyta's too. I thought I could not build it without that one. I can."),
-            object="crystal_2", prompt=("Sebrat kolečko", "Pick up the cog"), count=5, goal=("Dvůr dílny", "The workshop yard")),
+            ("Nástroj na hlídání půjček potřebuje krystaly, které si pamatují, kdo co má. Vysypaly se mi po dvoře dílny a jeden z nich nosil Vojta na krku. Posbírej je, prosím.",
+             "The loan-watching tool needs crystals that remember who has what. Mine spilled across the workshop yard, and Voyta used to wear one of them round his neck. Please gather them."),
+            ("Všechny jsou tady, i ten Vojtův. Myslela jsem, že ho do nástroje dát nedokážu. Dokážu.",
+             "All here, Voyta's too. I thought I could never put that one into the tool. I can."),
+            object="crystal_2", prompt=("Sebrat krystal", "Pick up the crystal"), count=5, goal=("Dvůr dílny", "The workshop yard")),
         cache(("Zkušební skříňka", "The Test Box"),
             ("Ida nám dala skříňku na zkoušku. Zámek pustí, jen když nástroj pozná, že někdo vrátil víc, než si půjčil, hned jak se to stane. Kolem jsou brouci. Zažeň je a otevři ji.",
              "Ida gave us a box for the test. The lock opens only if the tool spots someone returning more than they borrowed, the moment it happens. Bugs are about. Drive them off and open it."),
@@ -55,6 +55,12 @@ def fill(c):
              "The doors are shut and the cogs safe. I had to give one golem a burnt-out screw to calm it down."),
             object="torch", prompt=("Zapálit oheň a bránit dílnu", "Light the fire and guard the workshop"),
             waves=[("golem", 2), ("golem", 3), ("bug", 3)], goal=("Vrata dílny", "The workshop doors")),
+        delivery(("Olej pro dmychadlo", "Oil for the Bellows"),
+            ("Dmychadlo u Zdislavy píská tak, že ho slyším až sem a nemůžu poslouchat nic jiného. Zanes jí konvičku s olejem.",
+             "Zdislava's bellows whistle so loud that I hear them from here and can hear nothing else. Take her this can of oil."),
+            to=person("Kovářka Zdislava", "Zdislava the Smith", "npc_smith"), prompt=("Předat konvičku", "Hand over the oil can"),
+            found=("Zdislava nakape a dmychadlo ztichne. „Alois poslouchá moc dobře. Řekni mu, že teď mu skřípe levá bota.“",
+                   "Zdislava oils the bellows and they fall silent. \"Alois listens too well. Tell him his left boot is squeaking now.\"")),
     ])
 
     c.chain(15, JITKA, ("Kontroluju všechno dvakrát. Ty druhé kontroly kontroluju třikrát.", "I check everything twice. The second checks I check three times."), [
@@ -107,7 +113,13 @@ int main(void) {
         hunt(("Zloději kladiv", "Hammer Thieves"),
             ("Skřeti si chodí pro nářadí a vůbec nepodepisují půjčky. Vůdce nosí za pasem moje nejlepší kladivo. Vyžeň je.",
              "Goblins drop by for tools and never sign the loan book. Their chief wears my best hammer in his belt. Drive them out."),
-            ("Kladivo je zpátky na háčku. Jmenuje se Bětka a je dojatá.",
-             "The hammer is back on its hook. Her name is Betty and she is quite overcome."),
+            ("Kladivo je zpátky na háčku. Jmenuje se Růžena a je dojatá.",
+             "The hammer is back on its hook. Her name is Rose and she is quite overcome."),
             enemy="goblin", count=4, champion=("Kladivář", "Hammerhand"), strength=3.6, goal=("Skřeti s nářadím", "Goblins with tools")),
+        gather(("Bedny bez jmenovky", "Crates without Name Tags"),
+            ("Po dvoře se válejí bedny s nářadím, které někdo vrátil a neřekl to. V knize je mám pořád jako půjčené. Posbírej je, ať nikomu nekřivdím.",
+             "Crates of tools lie about the yard, returned by someone who never said so. My book still has them as borrowed. Gather them, so that I wrong nobody."),
+            ("Pět beden a pět škrtnutých dluhů. Jednomu tovaryši se půjdu omluvit ještě dnes.",
+             "Five crates and five debts struck off. There is a journeyman I shall apologise to today."),
+            object="crate", prompt=("Zvednout bednu", "Pick up the crate"), count=5, goal=("Dvůr s bednami", "The yard with crates")),
     ])
