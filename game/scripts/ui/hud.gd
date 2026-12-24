@@ -4,6 +4,7 @@ extends Control
 
 signal character_stats_requested
 signal camera_perspective_requested
+signal layout_changed
 
 var _perspective_button: Button
 
@@ -17,7 +18,12 @@ var _level_label: Label
 var _xp_bar: ProgressBar
 var _shown_xp := -1
 var _hp_warning := false
+var layout: Dictionary
 var _slot_row: GridContainer
+var _vitals: PanelContainer
+var _face: TextureRect
+var _log_right := INF
+var _banner_font_size := 66
 var _stats_button: Button
 var _portrait_texture: AtlasTexture
 var _slots: Array = []
@@ -34,7 +40,6 @@ var _hint: Label
 var _combat_tip := ""
 var _log: RichTextLabel
 const EDGE := 18.0
-const COMPACT_WIDTH := 1120.0
 const COLUMN_GAP := 12.0
 const LOG_WIDTH := 560.0
 var _log_lines: Array[String] = []
@@ -105,8 +110,7 @@ func _ready() -> void:
 		_slot_row.add_child(p)
 		_slots.append({"panel": p, "title": title, "key": key, "type": spell_type, "icon": ia, "shade": shade, "cd_max": 0.0})
 
-	resized.connect(_fit_bottom)
-	_slot_row.minimum_size_changed.connect(_fit_bottom, CONNECT_DEFERRED)
+	_slot_row.minimum_size_changed.connect(_fit_slots, CONNECT_DEFERRED)
 
 	# --- herní konzole (výstup print a chyby) vlevo nad portrétem
 	_log = RichTextLabel.new()
@@ -117,8 +121,7 @@ func _ready() -> void:
 	# D-194: panel jen tak vysoký jako text, roste nahoru a po chvíli zmizí (dřív velký prázdný box navždy)
 	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(EDGE, -144), Vector2(LOG_WIDTH, 0))
 	_log.add_theme_stylebox_override("normal", hud_frame(10))
-	_log.fit_content = true
-	_log.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_log.scroll_active = true
 	_log.custom_minimum_size.y = 0
 	_log.visible = false
 	add_child(_log)
@@ -142,17 +145,18 @@ func _ready() -> void:
 	Controls.keyboard_changed.connect(_refresh_shortcuts)
 	if not map_available:
 		_fit_hint = func():
+			var rect: Rect2 = layout.quest
 			var font := _hint.get_theme_font("font")
 			var text_width := font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 				_hint.get_theme_font_size("font_size")).x + 16.0
-			var width := minf(text_width, clampf(size.x - 2.0 * EDGE, 1.0, 680.0))
-			var top := clampf(size.y * 0.075, 12.0, 52.0)
-			place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - EDGE, top), Vector2(width, 0))
-		resized.connect(_fit_hint)
+			var width := minf(text_width, rect.size.x)
+			place(_hint, Control.PRESET_TOP_LEFT, Vector2(rect.end.x - width, rect.position.y), Vector2(width, 0))
 		_hint.minimum_size_changed.connect(func(): _hint.size.y = _hint.get_minimum_size().y)
+	resized.connect(_fit_layout)
+	Settings.hud_changed.connect(_fit_layout)
+	_fit_layout()
 	_refresh_shortcuts()
 	GameState.grimoire_changed.connect(_on_grimoire_changed)
-	_fit_bottom()
 
 
 # Stejný tmavý rám pro krátké údaje v HUDu. Kompaktní okraje nechávají místo písmu.
@@ -187,7 +191,8 @@ static func _label(color: Color) -> Label:
 
 
 func _build_vitals() -> void:
-	var panel := PanelContainer.new()
+	_vitals = PanelContainer.new()
+	var panel := _vitals
 	panel.name = "Vitals"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", hud_frame())
@@ -199,7 +204,8 @@ func _build_vitals() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	panel.add_child(row)
-	var face := TextureRect.new()
+	_face = TextureRect.new()
+	var face := _face
 	_portrait_texture = AtlasTexture.new()
 	_portrait_texture.atlas = load("res://assets/sprites/characters/player.png")
 	_portrait_texture.region = Rect2(13, 8, 38, 38)
@@ -270,14 +276,104 @@ func _bar_caption(bar: ProgressBar) -> Label:
 	return label
 
 
-func _fit_bottom() -> void:
-	_slot_row.columns = 2 if size.x < COMPACT_WIDTH else GameState.SLOT_COUNT
+## Rozvržení v logických jednotkách okna. Spodní řada sdílí šířku, mapa s úkoly
+## využijí výšku nad kouzly a konzole končí nad stavem hráče.
+static func calculate_layout(view: Vector2, parts: Dictionary, with_map := true) -> Dictionary:
+	# Malý náhradní viewport při startu headless Godotu ještě nemá rozměry okna.
+	view = view.max(Vector2(640, 480))
+	var status_size := float(parts.get("status", 1.0))
+	var spell_size := float(parts.get("spells", 1.0))
+	var map_size := float(parts.get("map", 1.0))
+	var quest_size := float(parts.get("quest", 1.0))
+	var message_size := float(parts.get("messages", 1.0))
+	var right := view.x - EDGE
+	var bottom := view.y - EDGE
+	var status_width := roundf(clampf(286.0 + 66.0 * (status_size - 0.5), 286.0, view.x * 0.46))
+	var status_height := 120.0 if status_size < 1.5 or view.x < 800.0 else 148.0
+	var spell_width := roundf(156.0 + 52.0 * (spell_size - 0.5))
+	var spell_space := right - EDGE - status_width - COLUMN_GAP
+	var columns := 4 if 4.0 * spell_width + 18.0 <= spell_space else 2
+	spell_width = minf(spell_width, floorf((spell_space - 6.0 * (columns - 1)) / columns))
+	var spell_font := 33 if spell_size >= 1.5 and spell_width >= 184.0 else UiTheme.FONT_SIZE
+	var rows := ceilf(4.0 / columns)
+	var card_height := (88.0 if spell_font == 33 else 74.0) + roundf(8.0 * (spell_size - 0.5))
+	var bar_height := rows * card_height + (rows - 1) * 6.0
+	var bar_width := columns * spell_width + (columns - 1) * 6.0
+	var spell_rect := Rect2(right - bar_width, bottom - bar_height, bar_width, bar_height)
+	var status_rect := Rect2(EDGE, bottom - status_height, status_width, status_height)
+
+	var right_width := clampf(roundf(264.0 + 112.0 * (map_size - 0.5)), 232.0, view.x * 0.4)
+	var right_bottom := spell_rect.position.y - COLUMN_GAP
+	var sidebar_height := right_bottom - EDGE
+	var quest_font := 33 if quest_size >= 1.5 and sidebar_height >= 420.0 else UiTheme.FONT_SIZE
+	var quest_height := (246.0 if quest_font == 33 else 180.0) + 32.0 * (quest_size - 0.5)
+	var map_height := clampf(roundf(110.0 + 134.0 * (map_size - 0.5)), 92.0,
+		maxf(92.0, sidebar_height - COLUMN_GAP - quest_height))
+	var map_rect := Rect2(right - right_width, EDGE, right_width, map_height)
+	var quest_top := map_rect.end.y + COLUMN_GAP
+	var quest_rect := Rect2(map_rect.position.x, quest_top, right_width, right_bottom - quest_top)
+	if not with_map:
+		map_rect = Rect2()
+		quest_rect = Rect2(right - minf(680.0, view.x - EDGE * 2.0), clampf(view.y * 0.075, 12.0, 52.0),
+			minf(680.0, view.x - EDGE * 2.0), 0)
+
+	var log_width := minf(roundf(280.0 + (LOG_WIDTH - 280.0) * (message_size - 0.5)), floorf(view.x * 0.42))
+	var log_height := minf(roundf(84.0 + 116.0 * (message_size - 0.5)), status_rect.position.y - EDGE - COLUMN_GAP)
+	var log_rect := Rect2(EDGE, status_rect.position.y - COLUMN_GAP - log_height, log_width, log_height)
+	# Diegetické výzvy zůstávají co nejblíž středu, mimo navigaci a levou konzoli.
+	var center_right := map_rect.position.x - COLUMN_GAP if with_map else right
+	var center_left := minf(log_rect.end.x + COLUMN_GAP, center_right - 180.0)
+	if center_left < log_rect.end.x + COLUMN_GAP:
+		log_rect.size.x = center_left - COLUMN_GAP - log_rect.position.x
+	var center_width := center_right - center_left
+	var boss_width := minf(580.0, center_width)
+	var boss_left := clampf((view.x - boss_width) * 0.5, center_left, center_right - boss_width)
+	var prompt_top := minf(floorf(view.y * 0.64), spell_rect.position.y - 66.0 - COLUMN_GAP)
+
+	return {
+		"status": status_rect, "spells": spell_rect, "map": map_rect, "quest": quest_rect,
+		"messages": log_rect, "boss": Rect2(boss_left, EDGE, boss_width, 82.0),
+		"banner": Rect2(center_left, 112.0, center_width, 104.0),
+		"prompt": Rect2(center_left, prompt_top, center_width, 66.0),
+		"slot_columns": columns, "slot_width": spell_width, "slot_height": card_height,
+		"slot_font": spell_font, "quest_font": quest_font,
+		"message_font": 33 if message_size >= 1.5 else UiTheme.FONT_SIZE,
+		"status_font": 33 if status_height == 148.0 else UiTheme.FONT_SIZE,
+	}
+
+
+func _fit_layout() -> void:
+	var parts := {}
+	for part in ["status", "spells", "map", "quest", "messages"]:
+		parts[part] = Settings.hud_size(part)
+	layout = calculate_layout(size, parts, map_available)
+	var status_rect: Rect2 = layout.status
+	place(_vitals, Control.PRESET_TOP_LEFT, status_rect.position, status_rect.size)
+	_face.custom_minimum_size.x = 72.0 if layout.status_font == 33 else 54.0
+	for label in [_hp_label, _mana_label, _level_label]:
+		label.add_theme_font_size_override("font_size", layout.status_font)
+	var height := 35.0 if layout.status_font == 33 else 28.0
+	for bar in [_hp_ghost, _hp_bar, _mana_bar]:
+		bar.custom_minimum_size.y = height
+	_slot_row.columns = layout.slot_columns
+	_refresh_slots()
+	_fit_slots()
+	_log.add_theme_font_size_override("normal_font_size", layout.message_font)
+	_fit_log()
+	_hint.add_theme_font_size_override("font_size", layout.quest_font)
+	if _fit_hint.is_valid():
+		_fit_hint.call()
+	if _banner:
+		_fit_banner()
+	if _prompt:
+		_fit_prompt()
+	layout_changed.emit()
+
+
+func _fit_slots() -> void:
+	var bounds: Rect2 = layout.spells
 	var row_size := _slot_row.get_combined_minimum_size()
-	place(_slot_row, Control.PRESET_BOTTOM_RIGHT, Vector2(-EDGE - row_size.x, -EDGE - row_size.y), row_size)
-
-
-static func sidebar_width(view_width: float) -> float:
-	return clampf(view_width * 0.25, 300.0, 380.0)
+	place(_slot_row, Control.PRESET_TOP_LEFT, bounds.end - row_size, row_size)
 
 
 func _refresh_xp() -> void:
@@ -342,7 +438,6 @@ func shortcut_hint() -> Label:
 	return _hint
 
 
-## Umístí prvek ke kotvě (offsety relativně ke kotvě).
 func show_camera_perspective(first_person: bool) -> void:
 	var alternate_view: String
 	if Loc.language == "cs":
@@ -354,6 +449,7 @@ func show_camera_perspective(first_person: bool) -> void:
 	_perspective_button.tooltip_text = "%s · %s" % [Controls.key_caption("toggle_perspective"), alternate_view]
 
 
+## Umístí prvek ke kotvě (offsety relativně ke kotvě).
 static func place(c: Control, preset: int, offset: Vector2, size: Vector2) -> void:
 	c.set_anchors_preset(preset)
 	c.offset_left = offset.x
@@ -411,7 +507,9 @@ func _refresh_slots() -> void:
 		var locked := i >= GameState.wand_slot_count()
 		var tname := SpellRules.type_name(types[i]) if i < types.size() else ""
 		_slots[i].title.visible = not locked
-		_slots[i].panel.custom_minimum_size = Vector2(48, 48) if locked else Vector2(182, 0)
+		_slots[i].panel.custom_minimum_size = Vector2(48, 48) if locked else Vector2(layout.slot_width, layout.slot_height)
+		_slots[i].key.add_theme_font_size_override("font_size", layout.slot_font)
+		_slots[i].title.add_theme_font_size_override("font_size", layout.slot_font)
 		_slots[i].title.text = s.name if not s.is_empty() else ("volný slot" if Loc.language == "cs" else "empty slot")
 		_slots[i].icon.region = Rect2(slot_icon(s, locked) * 32, 0, 32, 32)
 		_slots[i].panel.self_modulate = Color(0.6, 0.6, 0.66) if locked else Color.WHITE
@@ -473,6 +571,7 @@ func log_message(text: String, kind := "info") -> void:
 	_log.clear()
 	_log.append_text("\n".join(_log_lines))
 	_log.visible = true
+	_fit_log.call_deferred()
 	_log.modulate.a = 1.0
 	if _log_tween:
 		_log_tween.kill()
@@ -496,9 +595,20 @@ func slots_left() -> float:
 
 ## V první osobě končí log zpráv před levou rukou (dřív ji při sesílání překrýval); INF = plná šířka.
 func set_log_limit(right_x: float) -> void:
-	var width := LOG_WIDTH if right_x == INF else clampf(right_x - _log.offset_left - COLUMN_GAP, 160.0, LOG_WIDTH)
-	if not is_equal_approx(_log.offset_right - _log.offset_left, width):
-		_log.offset_right = _log.offset_left + width
+	if _log_right != right_x:
+		_log_right = right_x
+		_fit_log()
+
+
+func _fit_log() -> void:
+	var rect: Rect2 = layout.messages
+	var width := rect.size.x
+	if _log_right != INF:
+		width = clampf(_log_right - rect.position.x - COLUMN_GAP, minf(width * 0.75, 160.0), width)
+	# get_content_height se po změně šířky přepočítá z nového zalomení.
+	_log.size.x = width
+	var height := minf(rect.size.y, maxf(32.0, _log.get_content_height()))
+	place(_log, Control.PRESET_TOP_LEFT, Vector2(rect.position.x, rect.end.y - height), Vector2(width, height))
 
 
 func _fade_log() -> void:
@@ -519,11 +629,13 @@ func show_banner(text: String, color := UiTheme.ACCENT, seconds := 2.5, font_siz
 		_banner.name = "Banner"
 		_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_banner.max_lines_visible = 2
+		_banner.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_banner.add_theme_stylebox_override("normal", hud_frame(10))
 		add_child(_banner)
-		resized.connect(_fit_banner)
 	_banner.text = text
-	_banner.add_theme_font_size_override("font_size", font_size)
+	_banner_font_size = font_size
 	_banner.add_theme_color_override("font_color", color)
 	_banner.modulate.a = 1.0
 	_fit_banner()
@@ -534,17 +646,16 @@ func show_banner(text: String, color := UiTheme.ACCENT, seconds := 2.5, font_siz
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
 
 
-# Uprostřed, pokud se nápis vejde vedle mapy. Jinak využije volné místo nalevo od ní.
 func _fit_banner() -> void:
-	var font_size := _banner.get_theme_font_size("font_size")
+	var bounds: Rect2 = layout.banner
+	var requested := 22 if layout.message_font == 22 and Settings.hud_size("messages") < 1.0 else _banner_font_size
+	var font_size := clampi(requested, UiTheme.FONT_SIZE, 44 if bounds.size.x >= 410.0 else 33)
 	var font := _banner.get_theme_font("font")
-	var right := size.x - EDGE
-	if map_available:
-		right -= sidebar_width(size.x) + COLUMN_GAP
-	var width := minf(font.get_multiline_string_size(_banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 20.0,
-		maxf(1.0, right - EDGE))
-	var left := maxf(EDGE, minf((size.x - width) * 0.5, right - width))
-	place(_banner, Control.PRESET_TOP_LEFT, Vector2(roundf(left), 108), Vector2(ceilf(width), 0))
+	_banner.add_theme_font_size_override("font_size", font_size)
+	var width := minf(ceilf(font.get_multiline_string_size(_banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) + 22.0,
+		bounds.size.x)
+	var left := clampf(roundf((size.x - width) * 0.5), bounds.position.x, bounds.end.x - width)
+	place(_banner, Control.PRESET_TOP_LEFT, Vector2(left, bounds.position.y), Vector2(width, 0))
 
 
 func banner_text() -> String:
@@ -556,14 +667,23 @@ func set_prompt(text: String) -> void:
 	if _prompt == null:
 		_prompt = Label.new()
 		_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_prompt.max_lines_visible = 2
+		_prompt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_prompt.add_theme_color_override("font_color", UiTheme.ACCENT)
 		_prompt.add_theme_color_override("font_shadow_color", Color.BLACK)
 		_prompt.add_theme_constant_override("shadow_offset_x", 2)
 		_prompt.add_theme_constant_override("shadow_offset_y", 2)
 		_prompt.add_theme_font_size_override("font_size", 33)
-		place(_prompt, Control.PRESET_CENTER_BOTTOM, Vector2(-300, -260), Vector2(600, 40))
 		add_child(_prompt)
+		_fit_prompt()
 	_prompt.text = text.replace("[E]", "[%s]" % Controls.key_caption("interact"))
+
+
+func _fit_prompt() -> void:
+	var bounds: Rect2 = layout.prompt
+	place(_prompt, Control.PRESET_TOP_LEFT, bounds.position, bounds.size)
 
 
 func console_text() -> String:

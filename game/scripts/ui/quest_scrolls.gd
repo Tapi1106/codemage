@@ -4,6 +4,7 @@ const RollingScroll = preload("res://scripts/ui/rolling_scroll.gd")
 
 var _rows: VBoxContainer
 var _expanded: Dictionary = {}
+var _label_size := UiTheme.FONT_SIZE
 
 
 func _ready() -> void:
@@ -21,6 +22,12 @@ func _ready() -> void:
 	_refresh()
 
 
+func set_label_size(font_size: int) -> void:
+	if _label_size != font_size:
+		_label_size = font_size
+		_refresh()
+
+
 func _refresh(_id := "", _state := "") -> void:
 	for child in _rows.get_children():
 		child.free()
@@ -33,7 +40,7 @@ func _refresh(_id := "", _state := "") -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var header := Button.new()
 		header.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		header.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE)
+		header.add_theme_font_size_override("font_size", _label_size)
 		header.icon = UiTheme.icon("widgets", 4)
 		header.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		header.text = Quests.title(id)
@@ -49,7 +56,7 @@ func _refresh(_id := "", _state := "") -> void:
 		parchment.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var description := Label.new()
 		description.text = Quests.story(id)
-		description.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE)
+		description.add_theme_font_size_override("font_size", _label_size)
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		description.add_theme_color_override("font_color", UiTheme.INK)
 		parchment.add_child(description)

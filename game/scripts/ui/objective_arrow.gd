@@ -10,6 +10,7 @@ var angle := 0.0          ## úhel šipky na obrazovce (0 = nahoru), v radiánec
 var distance := -1.0
 var _label: Label
 var _check := 0.0
+var _glyph_scale := 1.0
 
 
 func _init() -> void:
@@ -24,6 +25,12 @@ func _init() -> void:
 	_label.offset_top = -23
 	_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(_label)
+
+
+func set_display_size(factor: float) -> void:
+	_glyph_scale = clampf(0.75 + factor * 0.25, 0.875, 1.25)
+	custom_minimum_size = Vector2(roundf(82.0 + factor * 8.0), ceilf(26.0 + 26.0 * _glyph_scale))
+	queue_redraw()
 
 
 ## Další bod trasy kousek před hráčem (ne až konečný cíl – šipka pak vede kolem zdí).
@@ -73,11 +80,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var c := Vector2(size.x * 0.5, size.y * 0.5 - 12.0)
-	var tip := Vector2(0, -13).rotated(angle)
-	var left := Vector2(-9, 9).rotated(angle)
-	var right := Vector2(9, 9).rotated(angle)
-	var notch := Vector2(0, 4).rotated(angle)
+	var c := Vector2(size.x * 0.5, size.y - 24.0 - 13.0 * _glyph_scale)
+	var tip := Vector2(0, -13).rotated(angle) * _glyph_scale
+	var left := Vector2(-9, 9).rotated(angle) * _glyph_scale
+	var right := Vector2(9, 9).rotated(angle) * _glyph_scale
+	var notch := Vector2(0, 4).rotated(angle) * _glyph_scale
 	var shape := PackedVector2Array([c + tip, c + right, c + notch, c + left])
 	draw_colored_polygon(shape, Color("#171923df"))
 	var inner := PackedVector2Array([c + tip * 0.8, c + right * 0.8, c + notch * 0.8, c + left * 0.8])

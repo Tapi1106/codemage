@@ -380,9 +380,9 @@ func _ready() -> void:
 		windows.append(region_map)
 		sections.map = region_map
 		var sidebar := VBoxContainer.new()
-		sidebar.name = "HudNavigation"
+		sidebar.name = "HudMap"
 		sidebar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sidebar.add_theme_constant_override("separation", int(Hud.COLUMN_GAP))
+		sidebar.add_theme_constant_override("separation", 6)
 		hud.add_child(sidebar)
 
 		var location := Label.new()
@@ -400,15 +400,23 @@ func _ready() -> void:
 		sidebar.add_child(location)
 
 		var mini := LocalMap.new()
+		mini.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		mini.custom_minimum_size.y = 42
 		sidebar.add_child(mini)
 		mini.bind(world, player, _quest_navigation)
 		mini.resized.connect(mini.refresh)
+
+		var tasks := VBoxContainer.new()
+		tasks.name = "HudQuests"
+		tasks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tasks.add_theme_constant_override("separation", int(Hud.COLUMN_GAP))
+		hud.add_child(tasks)
 
 		var objective_card := PanelContainer.new()
 		objective_card.name = "MainObjective"
 		objective_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		objective_card.add_theme_stylebox_override("panel", Hud.hud_frame())
-		sidebar.add_child(objective_card)
+		tasks.add_child(objective_card)
 		var objective_row := HBoxContainer.new()
 		objective_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		objective_row.add_theme_constant_override("separation", 6)
@@ -437,7 +445,7 @@ func _ready() -> void:
 			location.tooltip_text = location.text
 			var route: Dictionary = _quest_navigation.main_route()
 			objective.text = "" if route.is_empty() else ("Hlavní: " if Loc.language == "cs" else "Main: ") + str(route.detail)
-			objective_card.visible = not route.is_empty()
+			objective_card.visible = mini.visible and not route.is_empty()
 			objective.tooltip_text = "" if route.is_empty() else str(route.title) + " · " + str(route.detail)
 		_objective_refresh = refresh_objective
 		Quests.quest_changed.connect(_objective_refresh)
@@ -448,19 +456,28 @@ func _ready() -> void:
 		Quests.quest_changed.connect(_quest_sound)
 
 		var shortcuts := hud.shortcut_hint()
-		shortcuts.reparent(sidebar, false)
+		shortcuts.reparent(tasks, false)
 		shortcuts.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_quest_scrolls = QuestScrolls.new()
-		_quest_scrolls.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		sidebar.add_child(_quest_scrolls)
+		shortcuts.max_lines_visible = 2
+		shortcuts.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var scrolls := QuestScrolls.new()
+		_quest_scrolls = scrolls
+		scrolls.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tasks.add_child(scrolls)
 		var fit_scrolls := func():
-			var view := hud.size
-			var width := Hud.sidebar_width(view.x)
-			var bottom := 182.0 if view.x < Hud.COMPACT_WIDTH else 116.0
-			mini.custom_minimum_size.y = clampf(view.y * 0.18, 88.0, 164.0)
-			Hud.place(sidebar, Control.PRESET_TOP_RIGHT, Vector2(-width - Hud.EDGE, Hud.EDGE),
-				Vector2(width, maxf(0.0, view.y - Hud.EDGE - bottom)))
-		hud.resized.connect(fit_scrolls)
+			var map_rect: Rect2 = hud.layout.map
+			var quest_rect: Rect2 = hud.layout.quest
+			Hud.place(sidebar, Control.PRESET_TOP_LEFT, map_rect.position, map_rect.size)
+			var task_top := quest_rect.position.y if mini.visible else map_rect.position.y
+			location.visible = mini.visible and not location.text.is_empty()
+			objective_card.visible = mini.visible and not objective.text.is_empty()
+			Hud.place(tasks, Control.PRESET_TOP_LEFT, Vector2(quest_rect.position.x, task_top),
+				Vector2(quest_rect.size.x, quest_rect.end.y - task_top))
+			objective.add_theme_font_size_override("font_size", hud.layout.quest_font)
+			objective_arrow.set_display_size(Settings.hud_size("map"))
+			scrolls.set_label_size(hud.layout.quest_font)
+		hud.layout_changed.connect(fit_scrolls)
+		mini.visibility_changed.connect(fit_scrolls)
 		fit_scrolls.call()
 	sections.guide = guide_book
 	SectionBar.link(sections)
@@ -1227,13 +1244,9 @@ func _build_boss_bar() -> void:
 	box.add_child(boss_bar)
 	hud.add_child(panel)
 	var fit_bar := func():
-		var right := hud.size.x - Hud.EDGE
-		if hud.map_available:
-			right -= Hud.sidebar_width(hud.size.x) + Hud.COLUMN_GAP
-		var width := clampf(right - Hud.EDGE, 1.0, 580.0)
-		var left := maxf(Hud.EDGE, minf((hud.size.x - width) * 0.5, right - width))
-		Hud.place(panel, Control.PRESET_TOP_LEFT, Vector2(roundf(left), Hud.EDGE), Vector2(width, 0))
-	hud.resized.connect(fit_bar)
+		var rect: Rect2 = hud.layout.boss
+		Hud.place(panel, Control.PRESET_TOP_LEFT, rect.position, Vector2(rect.size.x, 0))
+	hud.layout_changed.connect(fit_bar)
 	fit_bar.call()
 	boss.health_changed.connect(func(hp, mx):
 		boss_bar.max_value = mx
