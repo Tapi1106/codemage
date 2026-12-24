@@ -209,6 +209,12 @@ func test_damaged_programs() -> void:
 			assert_gt(result.diagnostics.size(),0)
 
 
+func test_round_trip_digits() -> void:
+	var r := Runtime.new()
+	assert_true(r.compile("Console.WriteLine(1.0/3); Console.WriteLine(0.1+0.2);").ok)
+	assert_eq(r.run("main",[]).output,"0.3333333333333333\n0.30000000000000004\n")
+
+
 func test_lazy_query_and_short_circuit() -> void:
 	var r := Runtime.new()
 	var result := r.compile("""

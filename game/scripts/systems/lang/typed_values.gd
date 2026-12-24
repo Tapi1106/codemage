@@ -219,6 +219,33 @@ func equal(a: Variant,b: Variant,content := false,depth := 0) -> bool:
 	return typeof(a) == typeof(b) and a == b
 
 
+# Plná přesnost JSON zachová nejkratší zápis s návratem ke stejnému double.
+# Jazyky se liší v mezích pro exponent, jeho znaménku a koncovém .0.
+func decimal(value: float) -> String:
+	var raw := JSON.stringify(value,"",true,true).to_lower()
+	var sign := "-" if raw.begins_with("-") or (value == 0 and atan2(value,-1.0) < 0) else ""
+	var significand := raw.trim_prefix("-").get_slice("e",0)
+	var digits := significand.replace(".","").lstrip("0").rstrip("0")
+	if digits == "":
+		return sign + ("0.0" if java else "0")
+	var exponent := raw.get_slice("e",1).to_int() if "e" in raw else 0
+	exponent += significand.get_slice(".",0).length() - 1
+	var all_digits := significand.replace(".","")
+	exponent -= all_digits.length() - all_digits.lstrip("0").length()
+	if exponent < (-3 if java else -4) or exponent >= (7 if java else 17):
+		var fraction := digits.substr(1)
+		if java and fraction == "":
+			fraction = "0"
+		var exp_text := str(exponent) if java else ("%+03d" % exponent)
+		return sign + digits[0] + ("." + fraction if fraction != "" else "") + "E" + exp_text
+	var point := exponent+1
+	if point <= 0:
+		return sign + "0." + "0".repeat(-point) + digits
+	if point >= digits.length():
+		return sign + digits + "0".repeat(point-digits.length()) + (".0" if java else "")
+	return sign + digits.left(point) + "." + digits.substr(point)
+
+
 func text(v: Variant,depth := 0) -> String:
 	if depth > 16 or rt._failed:
 		return "..."
@@ -231,10 +258,7 @@ func text(v: Variant,depth := 0) -> String:
 			return "NaN"
 		if is_inf(v):
 			return "Infinity" if v > 0 else "-Infinity"
-		var s := String.num(v,15).trim_suffix(".0")
-		if java and not "." in s:
-			s += ".0"
-		return s
+		return decimal(v)
 	if v is Box:
 		if v.d is String:
 			return v.d
