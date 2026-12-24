@@ -112,8 +112,11 @@ func test_window_starts_large_enough_but_inside_the_screen() -> void:
 
 ## Náhled kreslí totéž rozvržení, které potom uvidí hráč, a řekne, když se nastavená velikost nevejde.
 func test_preview_uses_the_real_layout_and_tells_what_does_not_fit() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	add_child_autofree(viewport)
 	var panel := SettingsPanel.new()
-	add_child_autofree(panel)
+	viewport.add_child(panel)
 	assert_false(panel._hud_limit.visible)
 	for part: String in Settings.HUD_PARTS:
 		Settings.set_hud_size(part, 2.0)
