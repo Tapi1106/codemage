@@ -5,11 +5,13 @@ from kit import code, load
 def fill(c):
     original = {row["id"]: row for row in load("master/python.json")["challenges"]}
 
-    def challenge(challenge_id, params, solution):
+    def challenge(challenge_id, params, solution, story=None):
         row = original[challenge_id]
         entry = row["entry"]
         head = "function %s(%s) {\n" % (entry, params)
-        c.challenge(challenge_id, entry, (row["story"]["cs"], row["story"]["en"]), head + "    \n}\n",
+        if story is None:
+            story = (row["story"]["cs"], row["story"]["en"])
+        c.challenge(challenge_id, entry, story, head + "    \n}\n",
                     code(solution), row["samples"])
 
     challenge("m_primes", "a, b", """
@@ -104,7 +106,8 @@ def fill(c):
             }
             return -1;
         }
-    """)
+    """, ("Vrať počet kroků nejkratší cesty z levého horního do pravého dolního rohu. Po tečkách smíš chodit vodorovně a svisle. Oba rohy jsou průchozí. Bez cesty vrať -1.",
+          "Return the number of steps in the shortest path from the top left to the bottom right. Move horizontally or vertically through cells marked with a dot. Both corner cells are open. Return -1 if there is no path."))
     challenge("m_knapsack", "vahy, hodnoty, kapacita", """
         function batoh(vahy, hodnoty, kapacita) {
             const nej = new Array(kapacita + 1).fill(0);
@@ -115,7 +118,8 @@ def fill(c):
             }
             return nej[kapacita];
         }
-    """)
+    """, ("Vyber předměty tak, aby součet jejich vah nepřekročil kapacitu batohu. Každý předmět smíš vzít nejvýš jednou. Vrať nejvyšší dosažitelný součet hodnot.",
+          "Choose items whose total weight fits within the bag's capacity. You can take each item at most once. Return the greatest total value you can carry."))
     challenge("m_lis", "cisla", """
         function podposloupnost(cisla) {
             const delky = [];

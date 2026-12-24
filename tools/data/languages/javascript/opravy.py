@@ -58,8 +58,8 @@ def fill(js):
                 return !pritel && hp > 0;
             }
         """),
-        ("Golem má útočit jen na toho, kdo není přítel a ještě žije. Teď to má přesně obráceně.",
-         "The golem must attack only someone who is not a friend and is still alive. Right now it has it backwards."))
+        ("Golem má útočit jen na toho, kdo není přítel a ještě žije. Teď útočí na přátele a zdraví vůbec nekontroluje.",
+         "The golem must attack only someone who is not a friend and is still alive. At present it attacks friends and never checks their health."))
 
     js.repair("kroky",
         code("""
@@ -107,5 +107,5 @@ def fill(js):
                 return 2;
             }
         """),
-        ("Napiš golemovi pravidla. Pod 6 many čeká (0). Jinak se při zdraví pod 30 kryje (1), jinak střílí (2).",
-         "Write the golem its rules. Below 6 mana it waits (0). Otherwise it shields below 30 health (1) and shoots at higher health (2)."))
+        ("Napiš golemovi pravidla. Pod 6 many čeká (0). S dostatkem many se při zdraví pod 30 kryje (1) a od 30 výš střílí (2).",
+         "Write the golem its rules. Below 6 mana it waits (0). With enough mana, it shields below 30 health (1) and shoots at 30 health or more (2)."))
