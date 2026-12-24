@@ -16,16 +16,16 @@ var check_elements := false   ## D-169: kód hráče (kouzla, výbava) – eleme
 var _show_diagnostic_details := false
 var variables: VariablesPanel
 var runtime: RefCounted = CppLiteRuntime.new()
-var python_mode := false:
-	set(enabled):
-		if python_mode != enabled:
-			python_mode = enabled
-			runtime = GameState.PythonRuntime.new() if enabled else CppLiteRuntime.new()
+## Jazyk upravovaného kódu: interpret, barvy, našeptávání, odsazení.
+var code_language := CodeLanguage.of("cpp"):
+	set(value):
+		if code_language != value:
+			code_language = value
+			runtime = value.runtime()
 			if is_instance_valid(variables):
-				variables.python_mode = enabled
+				variables.language = value
 			if is_instance_valid(editor):
-				editor.syntax_highlighter = _create_highlighter()
-				editor.indent_automatic_prefixes = [":"] if enabled else ["{", "[", "("]
+				_apply_language()
 var flags: Dictionary = {"phase": 8}
 var language := "cs"
 var statement_limit := -1          ## -1 = bez limitu
@@ -156,7 +156,7 @@ func _ready() -> void:
 
 	editor = CodeEdit.new()
 	editor.name = "Code"
-	editor.syntax_highlighter = _create_highlighter()
+	editor.syntax_highlighter = LanguageHighlighter.new(code_language)
 	editor.gutters_draw_line_numbers = true
 	editor.indent_automatic = true
 	editor.indent_size = 4
@@ -164,6 +164,7 @@ func _ready() -> void:
 	editor.auto_brace_completion_enabled = true
 	editor.code_completion_enabled = true
 	editor.code_completion_prefixes = [".", ">", ":"]
+	_apply_language()
 	editor.caret_blink = true
 	editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	editor.text_changed.connect(_on_text_changed)
@@ -182,7 +183,7 @@ func _ready() -> void:
 	editor.add_child(_overlay)
 
 	variables = VariablesPanel.new()
-	variables.python_mode = python_mode
+	variables.language = code_language
 	variables.name = "Variables"
 	variables.visible = false
 	add_child(variables)
@@ -397,7 +398,7 @@ func compile_now() -> Dictionary:
 			_diags.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_entry",
 				"message": "chybí funkce %s(…)" % entry_function, "hint": ""})
 			last_result.ok = false
-		if check_elements and not python_mode:
+		if check_elements and code_language.is_cpp():
 			for d in element_locks(editor.text):
 				_diags.append(d)
 				last_result.ok = false
@@ -681,7 +682,7 @@ func tooltip_at(line: int, col: int) -> String:
 			return str(d.message) + ("\nJak opravit: " + str(d.hint) if str(d.hint) != "" else "")
 	if line < 0 or line >= editor.get_line_count():
 		return ""
-	return EditorHelp.tooltip(editor.get_line(line), col, python_mode)
+	return EditorHelp.tooltip(editor.get_line(line), col, code_language)
 
 
 func show_tip_at(line: int, col: int) -> String:
@@ -878,9 +879,9 @@ func explain_line(line: int) -> String:
 		t = runtime.explain_line(line + 1)
 	if t == "":
 		var src := editor.get_line(line).strip_edges()
-		if not python_mode and src in ["{", "}", "};"]:
+		if src in code_language.profile.blocks_end:
 			t = "Složená závorka ohraničuje blok – příkazy, které patří k sobě (tělo funkce, if, cyklu)."
-		elif src.begins_with("#" if python_mode else "//"):
+		elif src.begins_with(code_language.comment):
 			t = "Komentář – poznámka pro lidi, počítač ho přeskočí."
 		elif src == "":
 			t = "Prázdný řádek – nic nedělá, jen dělá kód přehlednější."
@@ -907,8 +908,7 @@ func refresh_palette() -> void:
 	if has_template() or not palette_enabled:
 		return
 	var phase := int(flags.get("phase", 8))
-	var snippets := [[1, "Python print", "print(0)"], [1, "Ohnivá střela", "me.shoot(Element.FIRE, me.facing(), 5)"],
-		[2, "if", "if True:\n    pass"], [3, "for", "for i in range(3):\n    pass"]] if python_mode else SNIPPETS
+	var snippets: Array = SNIPPETS if code_language.is_cpp() else code_language.profile.snippets
 	for s in snippets:
 		if int(s[0]) > phase:
 			continue
@@ -964,18 +964,8 @@ func _api_allowed(key: String) -> bool:
 
 func _on_completion_requested() -> void:
 	var line := editor.get_line(editor.get_caret_line()).substr(0, editor.get_caret_column())
-	if python_mode:
-		var options := ["def ", "if ", "for ", "while ", "return ", "range(", "print(", "len("]
-		if RegEx.create_from_string("Element\\.\\w*$").search(line):
-			options = []
-			for element in GameState.PythonRuntime.ELEMENTS:
-				if Skills.knows_element(GameState.PythonRuntime.ELEMENTS.find(element)):
-					options.append(element)
-		elif RegEx.create_from_string("me\\.\\w*$").search(line):
-			options = ["shoot(", "facing()", "pos()", "heal(", "shield(", "hp()", "mana()"]
-		elif RegEx.create_from_string("world\\.\\w*$").search(line):
-			options = ["nearest_enemy()", "enemies()", "time()"]
-		for option in options:
+	if not code_language.is_cpp():
+		for option: String in code_language.completions(line):
 			editor.add_code_completion_option(CodeEdit.KIND_PLAIN_TEXT, option, option)
 		editor.update_code_completion_options(true)
 		return
@@ -1013,17 +1003,7 @@ func error_count() -> int:
 	return _diags.filter(func(d): return d.severity == "error").size()
 
 
-func _create_highlighter() -> SyntaxHighlighter:
-	if not python_mode:
-		return CppHighlighter.new()
-	var highlighter := CodeHighlighter.new()
-	highlighter.number_color = Color("#ffc990")
-	highlighter.symbol_color = Color("#cfc2dd")
-	highlighter.function_color = Color("#a5e5e3")
-	highlighter.member_variable_color = Color("#e8d6ed")
-	for keyword in ["def", "return", "pass", "if", "elif", "else", "for", "in", "while", "and", "or", "not", "is", "None", "True", "False", "break", "continue", "try", "except", "finally", "raise", "assert"]:
-		highlighter.add_keyword_color(keyword, Color("#91c8ff"))
-	highlighter.add_color_region("#", "", Color("#9bab92"), true)
-	highlighter.add_color_region("\"", "\"", Color("#bedd91"))
-	highlighter.add_color_region("'", "'", Color("#bedd91"))
-	return highlighter
+func _apply_language() -> void:
+	(editor.syntax_highlighter as LanguageHighlighter).language = code_language
+	editor.indent_automatic_prefixes = [":"] if code_language.profile.block == ":" else ["{", "[", "("]
+	editor.delimiter_comments = [code_language.comment] if code_language.id in ["python", "sql"] else ["//", "/* */"]

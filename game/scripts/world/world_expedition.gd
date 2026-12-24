@@ -288,15 +288,12 @@ func interact_at(marker: Marker) -> void:
 
 
 func _repair() -> void:
-	var py := GameState.coding_language == "python"
-	var template := "def smer(registrace, nouzovy):\n    return 0\n" if py else "int smer(int registrace, int nouzovy) {\n    return 0;\n}\n"
-	var tests := [{"args": [12, 4], "expect": 12}, {"args": [0, 4], "expect": 4},
-		{"args": [-1, 13], "expect": 13}, {"args": [5, 12], "expect": 5}]
-	var definition := {"entry": "smer", "phase": 2, "python": py, "template": template, "tests": tests}
+	var definition := CodeLanguage.current().puzzle("smer", ["registrace", "nouzovy"], [[[12, 4], 12], [[0, 4], 4], [[-1, 13], 13], [[5, 12], 5]])
+	definition.phase = 2
 	game.quest_editor.open_function(_text("Směrování obelisku", "Obelisk routing"),
 		_text("Vrať kladné registrační číslo cíle. Jestli je nulové nebo záporné, vrať nouzové číslo.",
 			"Return the positive registered destination ID. If it is zero or negative, return the fallback ID."),
-		definition, template, func(): _flag(FIXED), "expedition_obelisk_draft")
+		definition, definition.template, func(): _flag(FIXED), "expedition_obelisk_draft")
 
 
 func _choose(action: String) -> void:

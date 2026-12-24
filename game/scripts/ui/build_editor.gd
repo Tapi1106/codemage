@@ -30,13 +30,7 @@ func _init(as_page := false) -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
-	var intro_text := ""
-	if GameState.coding_language == "python":
-		intro_text = "Funkce build() vrací slovník s body vlastností." if cs else "The build() function returns a dictionary of stat points."
-	else:
-		intro_text = ("Tlačítka + utrácejí body za úrovně. Další vlastnosti můžeš nastavit funkcí Stats build(), která smí číst level()." if cs
-			else "The + buttons spend level points. You can set further stats with the Stats build() function, which may read level().")
-	var intro := label(intro_text)
+	var intro := label(Loc.pick(CodeLanguage.current().profile, "build_intro"))
 	intro.add_theme_color_override("font_color", UiTheme.DIM)
 	content.add_child(intro)
 	var points := HFlowContainer.new()
@@ -86,7 +80,7 @@ func _init(as_page := false) -> void:
 	_apply.pressed.connect(apply_build)
 	buttons.add_child(_apply)
 	for ex in ["tank", "runner", "mage"]:
-		if GameState.coding_language == "python":
+		if not CodeLanguage.current().is_cpp():
 			break
 		var b := Button.new()
 		b.text = {"tank": "Vzor: tank", "runner": "Vzor: běžec", "mage": "Vzor: mág"}[ex] if cs else {
@@ -131,7 +125,7 @@ func open_altar() -> void:
 
 
 func _on_open() -> void:
-	code_panel.python_mode = GameState.coding_language == "python"
+	code_panel.code_language = CodeLanguage.current()
 	code_panel.flags = {"phase": GameState.language_phase, "api": ["level"]}
 	code_panel.language = GameState.language
 	code_panel.set_code(GameState.build_code if _draft.is_empty() else _draft)

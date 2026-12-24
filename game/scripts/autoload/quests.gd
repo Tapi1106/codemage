@@ -19,7 +19,6 @@ var attempts: Dictionary = {}      ## id → počet neúspěšných odevzdání
 var hint_level: Dictionary = {}    ## id → nejvyšší odhalená nápověda (0–3)
 var test_failures: Dictionary = {} ## id → neúspěšná spuštění testů (adaptivní pomoc, DESIGN_ONBOARDING §6)
 var _dialogs: Dictionary = {}
-var _python_dialogue: Dictionary = {}
 var field_by_map: Dictionary = {}
 var _combat_kills: Dictionary = {} ## cast_id → počet zabitých panáků
 var _cast_statements: Dictionary = {}
@@ -31,7 +30,6 @@ func _ready() -> void:
 	set_process(false)
 	load_defs()
 	_dialogs = {}
-	_python_dialogue = JSON.parse_string(FileAccess.get_file_as_string("res://data/python_dialogue.json"))
 	for f in DirAccess.get_files_at("res://data/dialogs/"):   # region1.json, region2.json … (NPC mají různé klíče)
 		if f.ends_with(".json"):
 			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogs/" + f))
@@ -93,36 +91,42 @@ func load_defs(code_language := "cpp") -> void:
 	field_by_map.clear()
 	_world_sites_on = false
 	var field: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
-	var field_lessons: Dictionary = {}
-	if code_language == "python":
-		field_lessons = JSON.parse_string(FileAccess.get_file_as_string("res://data/python_field_lessons.json"))
+	var language := CodeLanguage.of(code_language)
+	var field_lessons: Dictionary = {} if language.is_cpp() else language.data("field_lessons")
 	for q in field:
 		if field_lessons.has(q.id):
-			q.lesson.merge(field_lessons[q.id], true)
+			q.lesson.merge(field_lessons[q.id].duplicate(true), true)
+			q.lesson.code_language = language.id
 		defs[q.id] = q
 		if not field_by_map.has(q.map):
 			field_by_map[q.map] = []
 		field_by_map[q.map].append(q)
-	if code_language == "python":
-		var variants: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/python_quests.json"))
+	if not language.is_cpp():
+		var variants: Dictionary = language.data("quests")
 		for id in variants:
 			if not defs.has(id):
 				continue
 			var q: Dictionary = defs[id]
-			if variants[id].get("python", false):
+			if variants[id].has("solution"):   # celý úkol v jiném jazyce, ne jen upravené prerekvizity
 				for key in ["guided_template", "similar", "features_required", "choices"]:
 					q.erase(key)
 				q.hints = []
-			q.merge(variants[id], true)
-		_python_progression()
+				q.code_language = language.id
+			q.merge(variants[id].duplicate(true), true)
+		_adapt_progression(language)
 	order = defs.keys()
 	order.sort()
 
 
-func _python_progression() -> void:
-	var curriculum := Knowledge.python_curriculum()
+## Úkol přeložený do jazyka hry (ne původní v C++).
+func _adapted(q: Dictionary) -> bool:
+	return q.has("code_language")
+
+
+func _adapt_progression(language: CodeLanguage) -> void:
+	var curriculum := language.curriculum()
 	for q in defs.values():
-		if not q.get("python", false) and q.type not in ["field", "boss", "combat"]:
+		if not _adapted(q) and q.type not in ["field", "boss", "combat"]:
 			continue
 		var primary := str(curriculum.primary.get(str(int(q.get("region", 1))), "variables"))
 		var topics := [primary]
@@ -131,29 +135,32 @@ func _python_progression() -> void:
 			if curriculum.lessons.has(topic) and not topic in topics:
 				topics.append(topic)
 		q.concepts = topics
-		if q.get("python", false):
-			q.hints = [curriculum.lessons[primary].tip]
+		if _adapted(q):
+			if q.hints.is_empty():
+				q.hints = [curriculum.lessons[primary].tip]
 			if q.has("starter_code") and q.type not in ["predict_output", "demo"]:
-				q.hints.append({"cs": "Zkontroluj výsledek pro každý z viditelných testů.",
-					"en": "Check the result for each visible test."})
+				if q.hints.size() < 2:
+					q.hints.append({"cs": "Zkontroluj výsledek pro každý z viditelných testů.",
+						"en": "Check the result for each visible test."})
 				q.hints.append({"cs": q.solution, "en": q.solution})
 	var combat: Dictionary = defs.r1_q07
-	combat.python_story = {"cs": "Poraz tři cvičné terče jediným sesláním. Blesk Element.LIGHTNING přeskočí mezi blízkými cíli.",
-		"en": "Defeat three dummies with a single cast. Element.LIGHTNING chains between nearby targets."}
+	var lightning := language.element("Lightning")
+	combat.own_story = {"cs": "Poraz tři cvičné terče jediným sesláním. Blesk %s přeskočí mezi blízkými cíli." % lightning,
+		"en": "Defeat three dummies with a single cast. %s chains between nearby targets." % lightning}
 	combat.hints = []
 	for id in defs:
 		var quest: Dictionary = defs[id]
-		if quest.get("python", false) and quest.has("prerequisites"):
-			quest.prerequisites = quest.prerequisites.filter(_python_required_quest)
+		if _adapted(quest) and quest.has("prerequisites"):
+			quest.prerequisites = quest.prerequisites.filter(_adapted_requirement)
 		if id.ends_with("_main") and quest.has("requires"):
-			quest.requires = quest.requires.filter(_python_required_quest)
-			quest.python_story = {"cs": "Dokonči hlavní úkoly oblasti. Pak se vrať pro místní zkoušku.",
+			quest.requires = quest.requires.filter(_adapted_requirement)
+			quest.own_story = {"cs": "Dokonči hlavní úkoly oblasti. Pak se vrať pro místní zkoušku.",
 				"en": "Complete the region's main assignments, then return for the regional trial."}
 
 
-func _python_required_quest(id: String) -> bool:
+func _adapted_requirement(id: String) -> bool:
 	var quest: Dictionary = defs.get(id, {})
-	return quest.get("python", false) or quest.get("type", "") in ["talk", "combat", "boss"]
+	return _adapted(quest) or quest.get("type", "") in ["talk", "combat", "boss"]
 
 
 func reset() -> void:
@@ -174,15 +181,15 @@ func state(id: String) -> String:
 
 func title(id: String) -> String:
 	var q: Dictionary = defs[id]
-	if q.has("python_title"):
-		return Tutorial.txt(q.python_title)
+	if q.has("own_title"):
+		return Tutorial.txt(q.own_title)
 	return Loc.pick(q, "title") if q.type == "field" else Loc.t(q.title_key)
 
 
 func story(id: String) -> String:
 	var q: Dictionary = defs[id]
-	if q.has("python_story"):
-		return Loc.pick(q.python_story, "text")
+	if q.has("own_story"):
+		return Loc.pick(q.own_story, "text")
 	if q.type != "field":
 		return Loc.t(q.story_key)
 	if state(id) == "ready":
@@ -305,8 +312,8 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 		return evaluate_hack(q, code)
 	if q.type == "demo":
 		return _evaluate_demo(q, code, out)
-	if q.get("python", false):
-		return _evaluate_python(q, code, out)
+	if not CodeLanguage.for_quest(q).is_cpp():
+		return _evaluate_adapted(q, code, out)
 	if q.type == "native":
 		return _evaluate_native(q, code, out)
 	if q.type == "fill_blanks" and code.contains(BLANK):
@@ -340,53 +347,118 @@ func evaluate_def(q: Dictionary, code: String) -> Dictionary:
 	return out
 
 
-func _evaluate_python(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
-	var rt = GameState.PythonRuntime.new()
-	var compiled: Dictionary = rt.compile(code)
-	out.compile_errors = compiled.diagnostics
+## Úkol v jiném jazyce než C++: spustí vestavěný interpret a porovná hodnoty.
+func _evaluate_adapted(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
+	var language := CodeLanguage.for_quest(q)
+	var rt := language.runtime()
+	var compiled: Dictionary = rt.compile(code, {}, GameState.language)
+	out.compile_errors = compiled.diagnostics.filter(func(d): return d.severity == "error")
 	out.statements = compiled.statements
 	if not compiled.ok:
 		return out
 	if not rt.has_function(q.entry):
-		out.violations.append("Chybí funkce %s." % q.entry)
+		out.violations.append(("Chybí funkce %s." if Loc.language == "cs" else "Function %s is missing.") % q.entry)
 		return out
+	out.violations.append_array(_rule_violations(q, code, language))
 	if q.type == "program":
-		return _evaluate_program(q, rt, out)
+		_evaluate_program(q, rt, out)
+		out.passed = out.passed and out.violations.is_empty()
+		return out
 	if not q.tests.is_empty() and q.tests[0].has("fixture"):
-		return _evaluate_python_unit_tests(q, code, out)
-	out.passed = not q.tests.is_empty()
+		return _evaluate_adapted_unit_tests(q, code, out)
+	out.passed = not q.tests.is_empty() and out.violations.is_empty()
 	for i in q.tests.size():
 		var test: Dictionary = q.tests[i]
-		# JSON ukládá čísla jako float; hodnoty bez desetinné části jsou zde celočíselné vstupy.
-		var arguments: Array = test.args.map(_python_argument)
-		var result: Dictionary = rt.run(q.entry, arguments)
-		var expected: Variant = _python_argument(test.expect)
-		var actual: Variant = result.return_value
-		var numbers := typeof(expected) in [TYPE_INT, TYPE_FLOAT] and typeof(actual) in [TYPE_INT, TYPE_FLOAT]
-		var same: bool = is_equal_approx(float(expected), float(actual)) if numbers else (typeof(expected) == typeof(actual) and expected == actual)
-		var passed: bool = result.ok and same
+		var result: Dictionary = rt.run(q.entry, json_value(test.get("args", [])), run_options(test, int(q.get("constraints", {}).get("max_steps", 10000))))
+		# úkol, který mění pole na místě, porovnává argumenty po doběhnutí
+		var in_place := test.has("expect_args")
+		var expected: Variant = json_value(test.expect_args if in_place else test.expect)
+		var actual: Variant = result.get("ref_args", []) if in_place else result.return_value
+		if test.get("partial", false) and expected is Dictionary and actual is Dictionary:
+			var whole: Dictionary = actual
+			actual = {}
+			for key in expected:
+				actual[key] = whole.get(key)
+		var passed: bool = result.ok and same_value(expected, actual, test.has("tables") and not test.get("ordered", false))
 		out.passed = out.passed and passed
-		out.results.append({"passed": passed, "visible": test.get("visible", true), "index": i + 1,
-			"args": test.args, "expect": expected, "actual": actual if result.ok else result.errors[0].message,
-			"category": test.get("category", ""), "output": result.output})
+		var shown := {"passed": passed, "visible": test.get("visible", true), "index": i + 1,
+			"args": test.get("args", []), "expect": expected, "actual": actual if result.ok else result.errors[0].message,
+			"category": test.get("category", ""), "output": result.output}
+		if test.has("tables"):
+			shown.tables = json_value(test.tables)
+			shown.columns = result.get("columns", [])
+		out.results.append(shown)
 	return out
 
 
-func _evaluate_python_unit_tests(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
+## Volby běhu jednoho testu: SQL dostane tabulky, háčky výbavy skutečného mága.
+static func run_options(test: Dictionary, max_steps: int) -> Dictionary:
+	var options := {"max_steps": max_steps, "gear_hook": true}
+	for key in ["tables", "check"]:
+		if test.has(key):
+			options[key] = json_value(test[key])
+	return options
+
+
+## Pravidla úkolu: constraints.uses / avoid = [{pattern, cs, en}] hledá v kódu bez komentářů a textů.
+func _rule_violations(q: Dictionary, code: String, language: CodeLanguage) -> Array:
+	var rules: Dictionary = q.get("constraints", {})
+	var out: Array = []
+	if not rules.has("uses") and not rules.has("avoid"):
+		return out
+	var plain := language.without_comments(code)
+	for key in ["uses", "avoid"]:
+		for rule in rules.get(key, []):
+			var found := RegEx.create_from_string(str(rule.pattern)).search(plain) != null
+			if found != (key == "uses"):
+				out.append(Loc.pick(rule, "text"))
+	return out
+
+
+## Stejná hodnota: celé a desetinné číslo se rovnají, u nesetříděných řádků nezáleží na pořadí.
+static func same_value(expected: Variant, actual: Variant, any_order := false) -> bool:
+	if typeof(expected) in [TYPE_INT, TYPE_FLOAT] and typeof(actual) in [TYPE_INT, TYPE_FLOAT]:
+		return is_equal_approx(float(expected), float(actual))
+	if typeof(expected) != typeof(actual):
+		return false
+	if expected is Array:
+		if expected.size() != actual.size():
+			return false
+		var rest: Array = actual.duplicate()
+		for i in expected.size():
+			var at: int = i
+			if any_order:
+				at = rest.find_custom(func(row): return same_value(expected[i], row))
+			if at < 0 or not same_value(expected[i], rest[at]):
+				return false
+			if any_order:
+				rest.remove_at(at)
+		return true
+	if expected is Dictionary:
+		if expected.size() != actual.size():
+			return false
+		for key in expected:
+			if not actual.has(key) or not same_value(expected[key], actual[key]):
+				return false
+		return true
+	return expected == actual
+
+
+func _evaluate_adapted_unit_tests(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
 	var cs := Loc.language == "cs"
 	out.passed = true
 	for i in q.tests.size():
 		var test: Dictionary = q.tests[i]
-		var runtime := GameState.PythonRuntime.new()
-		var compiled: Dictionary = runtime.compile(code + "\n\n" + str(test.fixture))
+		var runtime := CodeLanguage.for_quest(q).runtime()
+		var compiled: Dictionary = runtime.compile(code + "\n\n" + str(test.fixture), {}, GameState.language)
 		if not compiled.ok:
 			out.passed = false
 			out.compile_errors = compiled.diagnostics
 			return out
 		var result: Dictionary = runtime.run(q.entry, [])
-		var failed_assert: bool = result.exception == "AssertionError"
+		var failed_assert: bool = str(result.exception) != ""
 		var passed: bool = failed_assert if test.expect_failure else result.ok
-		var expected := ("assert musí selhat" if cs else "assert must fail") if test.expect_failure else ("testy musí projít" if cs else "tests must pass")
+		var expected := ("testy musí najít chybu" if cs else "tests must catch the bug") if test.expect_failure else ("testy musí projít" if cs else "tests must pass")
 		var actual := ("Testy prošly" if cs else "Tests passed") if result.ok else str(result.errors[0].message)
 		out.results.append({"passed": passed, "visible": test.visible, "index": i + 1,
 			"args": [], "expect": expected, "actual": actual, "category": test.category, "output": result.output})
@@ -394,13 +466,14 @@ func _evaluate_python_unit_tests(q: Dictionary, code: String, out: Dictionary) -
 	return out
 
 
-func _python_argument(value: Variant) -> Variant:
+## JSON ukládá čísla jako float; hodnoty bez desetinné části jsou v úkolech celočíselné.
+static func json_value(value: Variant) -> Variant:
 	if value is Array:
-		return value.map(_python_argument)
+		return value.map(json_value)
 	if value is Dictionary:
 		var result := {}
 		for key in value:
-			result[key] = _python_argument(value[key])
+			result[key] = json_value(value[key])
 		return result
 	return int(value) if value is float and value == floorf(value) else value
 
@@ -643,7 +716,7 @@ func program_error(r: Dictionary) -> String:
 
 ## Ukázka (žebřík §4, krok 1): hotový kód se jen spustí a hráč vidí výstup.
 func _evaluate_demo(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
-	var rt: RefCounted = GameState.PythonRuntime.new() if q.get("python", false) else CppLiteRuntime.new()
+	var rt := CodeLanguage.for_quest(q).runtime()
 	var c: Dictionary = rt.compile(code, flags_for(q), GameState.language)
 	out.compile_errors = c.diagnostics.filter(func(d): return d.severity == "error")
 	if not c.ok:
@@ -657,7 +730,7 @@ func _evaluate_demo(q: Dictionary, code: String, out: Dictionary) -> Dictionary:
 
 
 func _evaluate_prediction(q: Dictionary, answer: String, out: Dictionary) -> Dictionary:
-	var rt: RefCounted = GameState.PythonRuntime.new() if q.get("python", false) else CppLiteRuntime.new()
+	var rt := CodeLanguage.for_quest(q).runtime()
 	rt.compile(q.code, flags_for(q), GameState.language)
 	rt.set_host(func(_fn, _a): return null)
 	var r: Dictionary = rt.run(q.entry, [], {"max_steps": 10000})
@@ -682,10 +755,10 @@ func evaluate_hack(q: Dictionary, code: String) -> Dictionary:
 			if not a[i].contains("[EDIT]") and a[i] != b[i]:
 				out.violations.append("řádek %d je zamčený" % (i + 1))
 				break
-	if q.get("python", false):
+	if not CodeLanguage.for_quest(q).is_cpp():
 		var spell := BossSpellDef.new()
 		spell.source = src
-		spell.python_mode = true
+		spell.language = CodeLanguage.for_quest(q)
 		for i in a.size():
 			if a[i].contains("[EDIT]"):
 				spell.editable_lines.append(i)
@@ -694,7 +767,7 @@ func evaluate_hack(q: Dictionary, code: String) -> Dictionary:
 		out.changes = CppLiteRuntime.token_diff(src, code)
 	if out.changes > int(q.hack_points):
 		out.violations.append("moc úprav: %d / %d Hack Points" % [out.changes, int(q.hack_points)])
-	var rt: RefCounted = GameState.PythonRuntime.new() if q.get("python", false) else CppLiteRuntime.new()
+	var rt := CodeLanguage.for_quest(q).runtime()
 	var c: Dictionary = rt.compile(code, flags_for(q), GameState.language)   # fáze questu (r3: cykly)
 	out.compile_errors = c.diagnostics.filter(func(d): return d.severity == "error")
 	if not c.ok:
@@ -919,7 +992,7 @@ func complete(id: String, stars := 1) -> void:
 	GameState.stars[id] = maxi(int(GameState.stars.get(id, 0)), stars)
 	var topics: Array = defs[id].get("concepts", [])
 	Knowledge.on_quest_completed(id, topics, int(hint_level.get(id, 0)), defs[id].type == "demo")
-	if GameState.coding_language == "python":
+	if not CodeLanguage.current().is_cpp():
 		for topic in topics:
 			if Codex.has_entry(topic):
 				GameState.unlock_codex(topic)
@@ -961,11 +1034,13 @@ func _give_rewards(q: Dictionary, stars: int) -> void:
 func dialog_for(npc: String) -> Array:
 	# nejdřív nabídky a rozpracované questy NPC, pak uzly z dat (úvod, čekání, předání bosse)
 	var nodes: Array = _quest_nodes(npc)
+	var language := CodeLanguage.current()
+	var own: Dictionary = {} if language.is_cpp() else language.data("dialogue")
 	for node in _dialogs.get(npc, []):
 		var key := npc + "." + str(node.id)
-		if GameState.coding_language == "python" and _python_dialogue.has(key):
+		if own.has(key):
 			var localized: Dictionary = node.duplicate()
-			localized.merge(_python_dialogue[key], true)
+			localized.merge(own[key], true)
 			nodes.append(localized)
 		else:
 			nodes.append(node)

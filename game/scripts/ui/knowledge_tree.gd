@@ -134,7 +134,7 @@ func refresh() -> void:
 	_summary.text = ("Zvládnuto %d z %d · Seznámení %d" if Loc.language == "cs" else
 		"Mastered %d of %d · Familiar %d") % [n.mastered, Knowledge.concepts.size(), n.familiar]
 	var title := "Arcimág %s" if Loc.language == "cs" else "%s Archmage"
-	_summary.tooltip_text = title % GameState.coding_language_label(GameState.coding_language)
+	_summary.tooltip_text = title % CodeLanguage.current().label
 	_summary.tooltip_text += (" · získán" if Loc.language == "cs" else " · earned") if Knowledge.archmage() else (
 		" · zvládni celý strom pojmů" if Loc.language == "cs" else " · master the whole concept tree")
 	_summary.accessibility_description = _summary.tooltip_text

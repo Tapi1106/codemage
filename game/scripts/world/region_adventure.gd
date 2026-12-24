@@ -297,32 +297,30 @@ func use_point(point: Point) -> void:
 
 
 func _open_repair() -> void:
-	var py := GameState.coding_language == "python"
 	var entry := ""
-	var parameters := ""
+	var parameters: Array = []
 	var instruction := ""
 	var cases: Array = []
 	match region_key:
 		"swamp":
 			entry = "zapal"
-			parameters = "mana" if py else "int mana"
+			parameters = ["mana"]
 			instruction = _text("Vrať 1 při nejméně 8 manách, jinak 0.", "Return 1 with at least 8 mana, otherwise 0.")
 			cases = [[[0], 0], [[7], 0], [[8], 1], [[21], 1]]
 		"mountains":
 			entry = "dalsi"
-			parameters = "zvon" if py else "int zvon"
+			parameters = ["zvon"]
 			instruction = _text("Vrať číslo dalšího zvonu v pořadí 1 → 2 → 3 → 1.", "Return the next bell in the sequence 1 → 2 → 3 → 1.")
 			cases = [[[1], 2], [[2], 3], [[3], 1]]
 		"warehouses":
 			entry = "vyber"
-			parameters = "a, b, c" if py else "int a, int b, int c"
+			parameters = ["a", "b", "c"]
 			instruction = _text("Vrať číslo bedny s nejvyšší hmotností. Bedny mají různou hmotnost, A = 1, B = 2, C = 3.",
 				"Return the number of the heaviest crate. Weights differ, A = 1, B = 2, C = 3.")
 			cases = [[[9, 3, 5], 1], [[3, 11, 6], 2], [[2, 4, 9], 3], [[29, 3, 15], 1]]
-	var template := ("def %s(%s):\n    return 0\n" if py else "int %s(%s) {\n    return 0;\n}\n") % [entry, parameters]
-	var tests := cases.map(func(pair): return {"args": pair[0], "expect": pair[1]})
-	var definition := {"entry": entry, "phase": 2, "python": py, "template": template, "tests": tests}
-	game.quest_editor.open_function(_title(), instruction, definition, template, _on_repaired, _key("draft"))
+	var definition := CodeLanguage.current().puzzle(entry, parameters, cases)
+	definition.phase = 2
+	game.quest_editor.open_function(_title(), instruction, definition, definition.template, _on_repaired, _key("draft"))
 
 
 func _on_repaired() -> void:

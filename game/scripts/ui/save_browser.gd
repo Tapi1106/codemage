@@ -529,7 +529,7 @@ static func summary_of(entry: Dictionary) -> String:
 	var cs := Loc.language == "cs"
 	if entry.damaged:
 		return "Poškozené uložení – nejde načíst" if cs else "Damaged save – cannot be loaded"
-	var parts := [region_of(entry), level_of(entry), GameState.coding_language_label(entry.coding_language)]
+	var parts := [region_of(entry), level_of(entry), CodeLanguage.of(entry.coding_language).label]
 	return " · ".join(parts.filter(func(part): return not part.is_empty()))
 
 

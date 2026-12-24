@@ -484,7 +484,7 @@ func _keep_draft() -> void:
 func _saved_code(item: ItemData) -> String:
 	if item.code != "":
 		return item.code
-	return item.signature() + ("\n    pass\n" if GameState.coding_language == "python" else " {\n    \n}\n")
+	return item.empty_code()
 
 
 func select(item: ItemData) -> void:
@@ -495,7 +495,7 @@ func select(item: ItemData) -> void:
 	if item == null or item.slot == "wand":
 		return
 	_info.text = _describe(item) + "\n" + item.signature()
-	code_panel.python_mode = GameState.coding_language == "python"
+	code_panel.code_language = CodeLanguage.current()
 	code_panel.flags = item.code_flags()
 	code_panel.entry_function = item.entry()
 	code_panel.statement_limit = item.max_statements()

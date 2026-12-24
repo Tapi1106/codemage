@@ -29,7 +29,7 @@ func compile(flags: Dictionary, language := "cs") -> bool:
 		analyze()
 	if result.ok and not runtime.has_function("cast"):
 		diagnostics.append({"line": 1, "col": 1, "length": 1, "severity": "error", "code": "missing_cast",
-			"message": "chybí funkce def cast(me, world):" if GameState.coding_language == "python" else "chybí funkce void cast(Mage& me, World& world)", "hint": ""})
+			"message": CodeLanguage.current().missing("cast"), "hint": ""})
 	return ok
 
 

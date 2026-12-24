@@ -365,7 +365,7 @@ func defeat_tip() -> String:
 				hits += 1
 				charged_hit = charged_hit or entry.spell == "r1_naboj"
 	if stuns_only_on_reflect() and broken > 0 and reflected == 0:
-		var reflection := "target = strazce" if GameState.coding_language == "python" else "s.target = strazce"
+		var reflection := str(CodeLanguage.current().profile.hack_reflection).trim_suffix(";")
 		return ("Zrušením ses ubránil. Štít sundáš odrazem. V hacku nastav %s." if cs else
 			"Canceling protected you. To drop the shield, reflect a spell by setting %s.") % reflection
 	if charged_hit:

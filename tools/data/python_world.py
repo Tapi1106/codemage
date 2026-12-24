@@ -26,7 +26,7 @@ def repair_data():
     ]
     for original,args,starter,answer,cs,en in exercises:
         entry=original["entry"]
-        variants[entry]={"python":True,"template":function(entry,args,starter),
+        variants[entry]={"code_language": "python","template":function(entry,args,starter),
                          "solution":function(entry,args,answer),"story":{"cs":cs,"en":en}}
     save("tutorial/python_repairs.json", variants)
 

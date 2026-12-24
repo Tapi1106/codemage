@@ -23,7 +23,7 @@ func request_open(id: String) -> void:
 
 
 func visible_entries() -> Array:
-	if GameState.coding_language == "python":
+	if not CodeLanguage.current().is_cpp():
 		return Knowledge.concepts
 	return entries
 
@@ -33,20 +33,20 @@ func has_entry(id: String) -> bool:
 
 
 func entry(id: String) -> Dictionary:
-	if GameState.coding_language == "python":
+	if not CodeLanguage.current().is_cpp():
 		return Lessons.lesson(id)
 	return _by_id.get(id, {})
 
 
 func title(id: String) -> String:
-	if GameState.coding_language == "python":
+	if not CodeLanguage.current().is_cpp():
 		return Lessons.txt(entry(id).get("title", id))
 	return Loc.t(_by_id[id].title_key) if _by_id.has(id) else id
 
 
 ## Text záznamu pro RichTextLabel (BBCode).
 func bbcode(id: String) -> String:
-	if GameState.coding_language == "python":
+	if not CodeLanguage.current().is_cpp():
 		var lesson := entry(id)
 		if lesson.is_empty():
 			return ""

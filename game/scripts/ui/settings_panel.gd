@@ -46,7 +46,7 @@ func _build() -> void:
 	_add_section("ui.settings_game", group, _game_options)
 	_add_section("ui.settings_readability", group, _readability_options)
 	_add_section("ui.settings_developer", group, _compiler_row)
-	_tabs.get_child(-1).visible = GameState.coding_language != "python"
+	_tabs.get_child(-1).visible = CodeLanguage.current().is_cpp()
 	if group.get_pressed_button() == null:
 		_tabs.get_child(0).set_pressed_no_signal(true)
 		_show_section(_sections.get_child(0), "ui.settings_display")
@@ -67,7 +67,7 @@ func _add_section(key: String, group: ButtonGroup, build: Callable) -> void:
 	_sections.add_child(_section)
 	tab.pressed.connect(_show_section.bind(_section, key))
 	build.call()
-	if key == _active_key and (key != "ui.settings_developer" or GameState.coding_language != "python"):
+	if key == _active_key and (key != "ui.settings_developer" or CodeLanguage.current().is_cpp()):
 		tab.set_pressed_no_signal(true)
 		_show_section(_section, key)
 

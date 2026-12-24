@@ -207,16 +207,16 @@ func _new_game_page() -> Control:
 	_choice.add_theme_constant_override("separation", 12)
 	page.add_child(_choice)
 	_note(_choice, "V jakém jazyce budeš psát kouzla?" if cs else "Which language will you write spells in?", UiTheme.TEXT)
-	var languages := HBoxContainer.new()
-	languages.add_theme_constant_override("separation", 12)
+	var languages := GridContainer.new()
+	languages.name = "Languages"
+	languages.columns = 2
+	languages.add_theme_constant_override("h_separation", 12)
+	languages.add_theme_constant_override("v_separation", 12)
 	_choice.add_child(languages)
 	var group := ButtonGroup.new()
-	for option in [
-		["cpp", "C++", "Přesný a rychlý. Určuješ typy a ve druhém dějství pracuješ se skutečným překladačem.",
-			"Precise and fast. You declare types and use a real compiler in the second act."],
-		["python", "Python", "Stručný a čitelný. Bez typů a středníků, všechno spouští vestavěný interpret.",
-			"Short and readable. No types or semicolons, everything runs in the built-in interpreter."]]:
-		languages.add_child(_language_card(option[0], option[1], option[2] if cs else option[3], group))
+	for id: String in CodeLanguage.playable():
+		var language := CodeLanguage.of(id)
+		languages.add_child(_language_card(id, language.label, Loc.pick(language.profile, "about"), group))
 	_choice.add_child(_gap())
 	var start := UiTheme.make_primary(_button(_choice, "Začít od prologu" if cs else "Start with the prologue",
 		func(): Tutorial.start_new_game(_new_game_language)))

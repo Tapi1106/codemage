@@ -123,7 +123,7 @@ func _init() -> void:
 	_code_view = CodeEdit.new()
 	_code_view.editable = false
 	_code_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_code_view.syntax_highlighter = CppHighlighter.new()
+	_code_view.syntax_highlighter = LanguageHighlighter.new()
 	_code_view.gutters_draw_line_numbers = true
 	_answer_box.add_child(_code_view)
 	var al := label("Co se vypíše?" if Loc.language == "cs" else "What is printed?")
@@ -260,7 +260,7 @@ func run_program() -> Dictionary:
 		return _run_native_program()
 	if qdef.get("type") != "program":
 		return {}
-	var rt: RefCounted = GameState.PythonRuntime.new() if qdef.get("python", false) else CppLiteRuntime.new()
+	var rt := CodeLanguage.for_quest(qdef).runtime()
 	var c: Dictionary = rt.compile(current_code(), Quests.flags_for(qdef), GameState.language)
 	_program_output.text = ""
 	_program_status.text = ""
@@ -311,7 +311,7 @@ func open_quest(id: String) -> void:
 	var q: Dictionary = Quests.defs[id]
 	var starter := str(q.get("starter_code", ""))
 	var code := str(Quests.solutions.get(id, starter))
-	if q.get("python", false) and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
+	if CodeLanguage.for_quest(q).id == "python" and q.type not in ["predict_output", "demo"] and _legacy_cpp_draft(code):
 		code = starter
 	_open(q, Quests.title(id), Quests.story(id), code)
 	_maybe_lesson(q)
@@ -362,7 +362,7 @@ func open_function(title: String, desc: String, fdef: Dictionary, code: String, 
 	_field_draft_id = field_draft_id
 	code = str(Quests.solutions.get(field_draft_id, code)) if not field_draft_id.is_empty() else code
 	var q := {"id": "", "type": "write_function", "entry": fdef.entry, "phase": int(fdef.get("phase", 1)),
-		"python": fdef.get("python", false), "starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
+		"code_language": fdef.get("code_language", "cpp"), "starter_code": fdef.template, "tests": fdef.tests, "constraints": {}, "hints": fdef.get("hints", [])}
 	_open(q, title, desc, code)
 	on_solved = solved
 
@@ -408,7 +408,8 @@ func _update_compiler_status(rescan: bool) -> void:
 func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	_retire_build()
 	qdef = q
-	code_panel.python_mode = q.get("python", false)
+	code_panel.code_language = CodeLanguage.for_quest(q)
+	(_code_view.syntax_highlighter as LanguageHighlighter).language = code_panel.code_language
 	duel_left = 0.0
 	_main.visible = true
 	lesson_panel.visible = false
@@ -452,7 +453,7 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 		_parsons.setup(q.lines, q.get("distractors", []), hash(q.id) % 1000)
 		if Quests.solutions.has(quest_id):
 			for line in str(Quests.solutions[quest_id]).split("\n", false):
-				_parsons.add_line(line if q.get("python", false) else line.strip_edges())
+				_parsons.add_line(line if CodeLanguage.for_quest(q).id == "python" else line.strip_edges())
 	elif predict:
 		_code_view.text = q.code
 		_answer.text = str(Quests.solutions.get(quest_id, "")) if quest_id != "" else ""
@@ -693,19 +694,22 @@ func _can_replay_case() -> bool:
 func _quest_trace(rt: RefCounted, statements: bool) -> Dictionary:
 	if qdef.is_empty() or not qdef.has("entry"):
 		return {}
-	var args: Array = []
+	var case := {}
 	var tests: Array = qdef.get("tests", [])
 	if _replay_case >= 0:
-		args = tests[_replay_case].get("args", [])
+		case = tests[_replay_case]
 	else:
 		for t in tests:
 			if t.get("visible", true):
-				args = t.get("args", [])
+				case = t
 				break
-	if qdef.get("python", false):
-		args = Quests._python_argument(args)
+	var args: Array = case.get("args", [])
+	var options := {"max_steps": 20000, "trace": true, "trace_statements": statements, "max_trace": 200}
+	if not CodeLanguage.for_quest(qdef).is_cpp():
+		args = Quests.json_value(args)
+		options.merge(Quests.run_options(case, 20000))
 	rt.set_host(func(_fn, _a): return null)
-	return rt.run(str(qdef.entry), args, {"max_steps": 20000, "trace": true, "trace_statements": statements, "max_trace": 200})
+	return rt.run(str(qdef.entry), args, options)
 
 
 func _on_run_pressed() -> void:
