@@ -41,8 +41,8 @@ def fill(lang):
         }
     """) + RECORD
     lang.fix("r17_q01", "grandmaster", ("První list evidence", "The first page of the register"),
-        ("Rada zapisuje platné řádky ve tvaru cech:částka. Oprav načtení do záznamu Vydaj a vrať stejný štítek s částkou v běžném zápisu bez úvodních nul. Částka je nezáporná a vejde se do int.",
-         "The Council records valid lines as guild:amount. Fix the read into Vydaj and return the same label with the amount in ordinary decimal form, without leading zeroes. The amount is nonnegative and fits in an int."),
+        ("Rada vede výdaje na řádcích ve tvaru cech:částka a ty všechny jsou platné. Načítání do záznamu Vydaj ale čte částku ze špatného místa. Oprav ho, ať funkce vrátí stejný řádek, jen s částkou bez úvodních nul. Částka není záporná a vejde se do int.",
+         "The Council keeps expenses as lines shaped guild:amount, all of them valid. Reading into the record Vydaj takes the amount from the wrong place. Fix it so the function returns the same line, only with no leading zeroes in the amount. The amount is not negative and fits in an int."),
         "Doklad", source, source.replace("int.Parse(pole[0])", "int.Parse(pole[1])"),
         [show(["kovari:007"], "kovari:7"), show(["pesari:12"], "pesari:12"), hide(["pisari:0"], "pisari:0")],
         hints=[("Podívej se, která část za rozdělením nese číslo.", "Look for the part that contains the number after splitting.")])
@@ -58,8 +58,8 @@ def fill(lang):
         }
     """)
     lang.modify("r17_q02", "artisan", ("Druhý list evidence", "The second page of the register"),
-        ("Předchozí metoda už zpracuje tvar cech:částka a místo vadného záznamu vrátí CHYBA. Rada přidala nezáporný limit. Použij připravené IPravidlo a vrať NAD LIMIT při částce nad mezí. Při shodě s mezí má zůstat jméno cechu. Čísla se vejdou do int.",
-         "The existing method reads guild:amount and returns CHYBA for an invalid entry. The Council has added a nonnegative limit. Use the supplied IPravidlo and return NAD LIMIT for amounts above it. At the limit return the guild name. Numbers fit in an int."),
+        ("Metoda Stav už přečte řádek cech:částka, vrátí jméno cechu a pro vadný řádek CHYBA. Rada teď zavedla limit, který není záporný. Použij připravené rozhraní IPravidlo s třídou Limit: pro částku nad mezí vrať NAD LIMIT, částka přesně na mezi ještě projde. Čísla se vejdou do int.",
+         "The method Stav already reads a guild:amount line, returns the guild name and CHYBA (error) for an invalid line. The Council has now set a limit, which is not negative. Use the supplied IPravidlo interface with its Limit class: return NAD LIMIT (over limit) for an amount above it, while an amount exactly at the limit still passes. Numbers fit in an int."),
         "Stav", source + READ + RECORD + APPROVAL, code("""
             string Stav(string radek, int mez) {
                 try {
@@ -77,8 +77,8 @@ def fill(lang):
                 "The supplied rule's Prijmi method already knows the exact cutoff.")])
 
     lang.write("r17_boss", "grandmaster", ("Přehled vydaný Radě", "The report for the Council"),
-        ("Doplň poslední list evidence. Z řádků cech:částka přijmi jen platné nezáporné částky do meze včetně. Vadné řádky a zamítnuté částky spočítej zvlášť. Na první položku výstupního pole dej CHYBY:počet, na druhou ZAMITNUTO:počet. Pak přidej štítky cech:součet pouze pro přijaté cechy. Seřaď je podle součtu od největšího a při shodě zachovej pořadí prvního přijatého záznamu. Čísla i součty se vejdou do int.",
-         "Complete the final page. In guild:amount lines, accept only valid nonnegative amounts up to and including the limit. Count invalid lines and rejected amounts separately. Start the output with CHYBY:count, then ZAMITNUTO:count. Add guild:total labels for accepted guilds only, largest total first and with ties in order of first accepted entry. Numbers and totals fit in an int."),
+        ("Zbývá poslední list evidence. Z řádků cech:částka přijmi ty, které jdou přečíst a jejichž částka je nejvýš mez. Zvlášť spočítej vadné řádky a zvlášť zamítnuté částky. Výsledkem je pole textů: nejdřív CHYBY:počet, potom ZAMITNUTO:počet a za nimi cech:součet pro každý cech, který má aspoň jednu přijatou částku. Cechy seřaď od největšího součtu, při shodě dřív ten, který byl přijat dřív. Čísla i součty se vejdou do int.",
+         "One page of the register remains. From the guild:amount lines accept those that can be read and whose amount is at most the limit. Count invalid lines and rejected amounts separately. The result is an array of texts: first CHYBY:count (errors), then ZAMITNUTO:count (rejected) and after them guild:total for every guild with at least one accepted amount. Order the guilds by total, largest first, and on a tie the one accepted earlier. Numbers and totals fit in an int."),
         "Rada", "string[] Rada(string[] radky, int mez) {\n    return new string[0];\n}\n" + READ + RECORD + APPROVAL,
         code("""
             string[] Rada(string[] radky, int mez) {
@@ -123,8 +123,8 @@ def fill(lang):
         solution = code(source)
         lang.field(17, desc, entry, solution.replace(good, broken, 1), solution, tests)
 
-    field(("Vrať částku z pozičního záznamu. Cech i n mohou být prázdný řetězec a nula.",
-           "Return the amount from the positional record. The guild may be empty and n may be zero."), "Vydano", """
+    field(("Vrať částku ze záznamu Vydaj. Cech může být prázdný text a částka nula.",
+           "Return the amount from the record Vydaj. The guild may be an empty text and the amount zero."), "Vydano", """
         int Vydano(string cech, int n) {
             var vydaj = new Vydaj(cech, n);
             return vydaj.Castka;
@@ -137,20 +137,20 @@ def fill(lang):
             return castka <= mez;
         }
     """, "castka < mez", "castka <= mez", [show([7, 7], True), show([9, 7], False), hide([0, 0], True)])
-    field(("Přečti částku. U vadného textu vrať −1.", "Read the amount. Return −1 for invalid text."), "Castka", """
+    field(("Přečti částku z textu. Když v něm číslo není, vrať -1.", "Read the amount from the text. When it holds no number, return -1."), "Castka", """
         int Castka(string text) {
             try { return int.Parse(text); }
             catch (FormatException) { return -1; }
         }
     """, "return 0;", "return -1;", [show(["17"], 17), show(["neni"], -1), hide([""], -1)])
-    field(("Vrať názvy přijatých cechů, tedy názvy delší než nula znaků.",
-           "Return accepted guild names, those with more than zero characters."), "Cechy", """
+    field(("Z názvů cechů vrať jen ty, které nejsou prázdné.",
+           "From the guild names return only those that are not empty."), "Cechy", """
         string[] Cechy(string[] nazvy) {
             return nazvy.Where(n => n.Length > 0).ToArray();
         }
     """, "n.Length >= 0", "n.Length > 0", [show([["A", ""]], ["A"]), show([["B", "C"]], ["B", "C"]), hide([[""]], [])])
-    field(("Vrať štítek se součtem dvou částek, například K:9.",
-           "Return a label with the sum of two amounts, for example K:9."), "Stitek", """
+    field(("Vrať štítek ve tvaru cech:součet obou částek, například K:9.",
+           "Return a label shaped like guild:sum of the two amounts, for example K:9."), "Stitek", """
         string Stitek(string cech, int a, int b) {
             return $"{cech}:{a + b}";
         }
