@@ -141,12 +141,17 @@ func unknown(token: Dictionary, names: Array) -> void:
 			"Se soubory a systémem hra nepracuje.","The game does not work with files or the system.","name")
 		return
 	var header := Headers.header_of(token.s)
-	if header:
+	if header and headers.get(header,99999) > token.line:
 		require_header(token,[header])
+		return
+	if token.s in aliases:
+		error(token,"%s je typ, tady čekám hodnotu." % token.s,"%s is a type, a value is expected here." % token.s,"","","type")
 		return
 	var best := ""
 	var score := 0.39
-	for key in names:
+	for key: String in names if token.s.length() < 64 else []:
+		if key.length() > 64:
+			continue
 		var sim: float = token.s.similarity(key)
 		if sim > score:
 			score = sim

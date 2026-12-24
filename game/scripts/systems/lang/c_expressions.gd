@@ -402,9 +402,18 @@ func _builtin_word(token: Dictionary) -> Dictionary:
 			var offset := 0
 			var member := _member({"s":".","line":token.line,"col":token.col},fake)
 			offset += member.get("offset",0)
-			while peek() == "." and not bad:
-				member = _member(take(),member)
-				offset += member.get("offset",0)
+			while peek() in [".","["] and not bad:
+				var op := take()
+				if op.s == ".":
+					member = _member(op,member)
+					offset += member.get("offset",0)
+					continue
+				var i := const_int(expr(),op)
+				expect("]")
+				member = _index(op,member,literal(i,op))
+				if absi(i) > MAX_BYTES:
+					error(op,"Index %d je mimo pole." % i,"Index %d is outside the array." % i)
+				offset += i*size(member.t)
 			expect(")")
 			return literal(offset,token,"ulong")
 	require_header(token,["stdarg.h"])

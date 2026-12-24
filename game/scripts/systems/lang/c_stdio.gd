@@ -38,6 +38,7 @@ var va_lists: Array = []
 var _formats := {}
 var _tail := PackedByteArray()    ## začátek znaku UTF-8, jehož zbytek program ještě nevypsal
 var _errors := ""                 ## rozepsaný řádek chybového výstupu
+var _errors_size := 0
 
 
 func sync() -> void:
@@ -83,7 +84,8 @@ func put(bytes: PackedByteArray, file: int) -> bool:
 		emit(bytes)
 	elif file == 3:
 		_errors += decode(bytes)
-		if _errors.length() > rt.MAX_OUTPUT:
+		_errors_size += bytes.size()
+		if _errors_size > rt.MAX_OUTPUT:
 			fail("Výstup je příliš dlouhý.","Output too long.")
 		var end := _errors.rfind("\n")
 		if end >= 0:

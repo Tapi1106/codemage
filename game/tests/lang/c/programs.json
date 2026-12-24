@@ -2086,5 +2086,41 @@
     "code": "#include <stdio.h>\n#define EMPTY\n#define ID(x) x\n#define CAT(a,b) a##b\n#define XCAT(a,b) CAT(a,b)\n#define STR(x) #x\n#define XSTR(x) STR(x)\n#define PAIR(a,b) (a b)\n#define LOG(f,...) printf(f \"\\n\",##__VA_ARGS__)\n#define COUNT(...) COUNT_(__VA_ARGS__,3,2,1,0)\n#define COUNT_(a,b,c,n,...) n\n#define f(x) (x+f)\nint main(void){\n\tint f=1;int xy=5,x1=6;\n\tprintf(\"%d %d %d\\n\",f(2),CAT(x,y),XCAT(x,ID(1)));\n\tprintf(\"<%s><%s><%s><%s>\\n\",STR(),STR( a  +  b ),XSTR(ID(EMPTY)),STR(\"q\\n\"));\n\tprintf(\"%d %d\\n\",ID() 7,PAIR(,3));\n\tLOG(\"bez\");LOG(\"%d\",4);\n\tprintf(\"%d %d\\n\",COUNT(a,b),COUNT(a));\n\tprintf(\"%d\\n\",CAT(,7)+CAT(8,));\n\treturn 0;}",
     "input": "",
     "output": "3 5 6\n<><a + b><><\"q\\n\">\n7 3\nbez\n4\n2 1\n15\n"
+  },
+  {
+    "name": "offsets of members",
+    "code": "#include <stdio.h>\n#include <stddef.h>\nstruct In{char c;short s[3];};struct S{int n;struct In in[4];double d;};\nint main(void){\n\tprintf(\"%zu %zu %zu %zu\\n\",offsetof(struct S,d),offsetof(struct S,in[2]),offsetof(struct S,in[3].s[1]),offsetof(struct S,in));\n\treturn 0;}",
+    "input": "",
+    "output": "40 20 32 4\n"
+  },
+  {
+    "name": "scaled mathematics",
+    "code": "#include <stdio.h>\n#include <math.h>\nint main(void){\n\tint e;double m=frexp(1e-310,&e);\n\tprintf(\"%.6f %d %g %g\\n\",m,e,ldexp(m,e+1000),hypot(3e200,4e200));\n\tprintf(\"%g %g %g %d\\n\",hypot(3,-4),ldexp(1,-1074),fmod(-7.5,2),(int)lround(-2.5));\n\treturn 0;}",
+    "input": "",
+    "output": "0.575262 -1029 1.07151e-09 5e+200\n5 4.94066e-324 -1.5 -3\n"
+  },
+  {
+    "name": "mixed records and pointers",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\ntypedef struct Node Node;\nstruct Node{int key;Node *kids[2];union{int weight;char tag[4];};unsigned red:1,depth:5;};\nstatic Node *make(int k,int d){Node *n=calloc(1,sizeof*n);n->key=k;n->depth=d;n->red=d&1;n->tag[0]='a'+k%26;return n;}\nstatic Node **find(Node **at,int k){while(*at&&(*at)->key!=k)at=&(*at)->kids[k>(*at)->key];return at;}\nstatic int height(const Node *n){if(!n)return 0;int a=height(n->kids[0]),b=height(n->kids[1]);return 1+(a>b?a:b);}\nstatic void walk(const Node *n,void (*f)(const Node*)){if(n){walk(n->kids[0],f);f(n);walk(n->kids[1],f);}}\nstatic void show(const Node *n){printf(\"%d%c%u%s \",n->key,n->tag[0],n->depth,n->red?\"r\":\"\");}\nstatic void drop(Node *n){if(n){drop(n->kids[0]);drop(n->kids[1]);free(n);}}\nint main(void){\n\tNode *root=NULL;int keys[]={50,20,70,10,30,60,80,25};\n\tfor(size_t i=0;i<sizeof keys/sizeof*keys;i++){Node **p=find(&root,keys[i]);if(!*p)*p=make(keys[i],(int)i);}\n\twalk(root,show);printf(\"| %d %d\\n\",height(root),*find(&root,33)==NULL);\n\tNode copy=*root;copy.key=1;printf(\"%d %d %u\\n\",root->key,copy.key,copy.kids[0]==root->kids[0]);\n\tdrop(root);return 0;}",
+    "input": "",
+    "output": "10k3r 20u1r 25z7r 30e4 50y0 60i5r 70s2 80c6 | 4 1\n50 1 1\n"
+  },
+  {
+    "name": "switch corners",
+    "code": "#include <stdio.h>\nenum Kind{A=-1,B,C=5};\nstatic const char *name(enum Kind k){switch(k){case A:return \"A\";case B:return \"B\";case C:return \"C\";}return \"?\";}\nint main(void){\n\tprintf(\"%s%s%s%s\\n\",name(A),name(B),name(C),name((enum Kind)3));\n\tunsigned char c=200;switch(c){case 200:puts(\"200\");break;default:puts(\"ne\");}\n\tlong long big=5000000000LL;switch(big){case 5000000000LL:puts(\"velke\");}\n\tint n=7;switch(n%4){case 0:do{n--;case 3:n--;case 2:n--;case 1:n--;}while(n>3);}printf(\"%d\\n\",n);\n\tfor(int i=0;i<5;i++){switch(i){case 1:continue;case 3:break;default:printf(\"%d \",i);}if(i==3)break;}\n\tputs(\"\");switch(1);switch(2)case 2:puts(\"sam\");\n\treturn 0;}",
+    "input": "",
+    "output": "ABC?\n200\nvelke\n0\n0 2 \nsam\n"
+  },
+  {
+    "name": "text conversions",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\nint main(void){\n\tchar line[]=\"  jmeno = Karel ; vek=42;vyska= 1.83 \";char *save=line;\n\tfor(char *p=strtok(save,\";\");p;p=strtok(NULL,\";\")){\n\t\tchar key[16],value[16];if(sscanf(p,\" %15[^= ] = %15s\",key,value)==2)printf(\"[%s|%s]\",key,value);}\n\tputs(\"\");\n\tint d,m,y,n=0;char rest[8]=\"-\";printf(\"%d %d\",sscanf(\"24.12.2026x\",\"%2d.%2d.%4d%n%7s\",&d,&m,&y,&n,rest),n);printf(\" %d %d %d %s\\n\",d,m,y,rest);\n\tchar *e;double v=strtod(\"3.5kg\",&e);printf(\"%.1f %s\\n\",v,e);\n\tunsigned h;sscanf(\"ff\",\"%x\",&h);char c;int k=sscanf(\"a\",\"%c%d\",&c,&d);printf(\"%u %c %d\\n\",h,c,k);\n\tchar up[]=\"Kouzlo 1\";for(char *p=up;*p;p++)*p=(char)(islower((unsigned char)*p)?toupper((unsigned char)*p):tolower((unsigned char)*p));puts(up);\n\tchar b[8];int full=snprintf(b,sizeof b,\"%s-%03d\",\"abcdef\",7);printf(\"%s %d\\n\",b,full);\n\treturn 0;}",
+    "input": "",
+    "output": "[jmeno|Karel][vek|42][vyska|1.83]\n4 0 24 12 2026 x\n3.5 kg\n255 a 1\nkOUZLO 1\nabcdef- 10\n"
+  },
+  {
+    "name": "comma and side effects",
+    "code": "#include <stdio.h>\nstatic int log_[8],n;\nstatic int t(int x){log_[n++]=x;return x;}\nint main(void){\n\tint a=(t(1),t(2)),b=t(0)&&t(3),c=t(4)||t(5),d=t(0)?t(6):t(7);\n\tfor(int i=0;i<n;i++)printf(\"%d \",log_[i]);printf(\"| %d %d %d %d\\n\",a,b,c,d);\n\tint x=5,*p=&x;*p++;p--;(*p)++;++*p;x++;\n\tint i=0,arr[3]={0};arr[i++]=7;arr[i]+=i;printf(\"%d %d %d\\n\",arr[0],arr[1],i);\n\tint q=1;q<<=3;q|=1;q^=8;q%=5;q=-q;q>>=1;printf(\"%d %d\\n\",q,!!q);\n\treturn 0;}",
+    "input": "",
+    "output": "1 2 0 4 0 7 | 2 0 1 7\n7 1 1\n-1 1\n"
   }
 ]

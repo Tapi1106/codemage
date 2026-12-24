@@ -154,7 +154,11 @@ func c_remainder(x: float, y: float) -> float:
 
 
 func c_hypot(x: float, y: float) -> float:
-	return sqrt(x*x+y*y)
+	var v := sqrt(x*x+y*y)
+	if is_inf(v) and is_finite(x) and is_finite(y):
+		var most := maxf(absf(x),absf(y))
+		v = most*sqrt(x/most*(x/most)+y/most*(y/most))
+	return _finite(v,x,y)
 
 
 func c_fmin(x: float, y: float) -> float:
@@ -174,7 +178,10 @@ func c_copysign(x: float, y: float) -> float:
 
 
 func c_ldexp(x: float, n: int) -> float:
-	return _finite(x*pow(2.0,n),x)
+	n = clampi(n,-2200,2200)
+	@warning_ignore("integer_division")
+	var half := n/2               # samotné 2 na n by mohlo přetéct, i když výsledek ne
+	return _finite(x*pow(2.0,half)*pow(2.0,n-half),x)
 
 
 func c_modf(x: float, p: int) -> float:

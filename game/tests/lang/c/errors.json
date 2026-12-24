@@ -1331,7 +1331,7 @@
     "name": "array designator in struct",
     "kind": "compile",
     "line": 3,
-    "message": "Expected an expression here.",
+    "message": "[index] belongs in an array.",
     "input": "",
     "code": "struct S{int a;};\nint main(void){\n\tstruct S s={[0]=1};\n\treturn s.a;}"
   },
@@ -1446,6 +1446,38 @@
     "message": "The label 4 appears twice in this switch.",
     "input": "",
     "code": "int main(void){\n\tswitch(3){case 1 ... 5:return 0;case 4:return 1;}\n\treturn 0;}"
+  },
+  {
+    "name": "type as value",
+    "kind": "compile",
+    "line": 4,
+    "message": "bool is a type, a value is expected here.",
+    "input": "",
+    "code": "#include <stdbool.h>\nint main(void){\n\tint a=3;\n\treturn a>bool&&a>1;}"
+  },
+  {
+    "name": "size type as value",
+    "kind": "compile",
+    "line": 3,
+    "message": "size_t is a type, a value is expected here.",
+    "input": "",
+    "code": "#include <stddef.h>\nint main(void){\n\treturn size_t+1;}"
+  },
+  {
+    "name": "file as value",
+    "kind": "compile",
+    "line": 3,
+    "message": "FILE is a type, a value is expected here.",
+    "input": "",
+    "code": "#include <stdio.h>\nint main(void){\n\treturn FILE==0;}"
+  },
+  {
+    "name": "own type as value",
+    "kind": "compile",
+    "line": 3,
+    "message": "cislo is a type, a value is expected here.",
+    "input": "",
+    "code": "typedef int cislo;\nint main(void){\n\treturn cislo+1;}"
   },
   {
     "name": "jump over array value",

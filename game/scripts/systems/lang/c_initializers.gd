@@ -122,7 +122,7 @@ func _braced(a: String, offset: int, items: Array) -> int:
 	var most := 0
 	var excess := false
 	while peek() and peek() != "}":
-		if peek() == "." or (peek() == "[" and a in arrays):
+		if peek() in [".","["]:
 			i = _designated(a,offset,items)
 		elif count and i >= count:
 			if not excess:
