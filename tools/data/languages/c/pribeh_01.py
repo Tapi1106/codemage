@@ -44,8 +44,8 @@ def fill(c):
              "Posbírej je dřív, než si jich všimne někdo s lepkavýma rukama.",
              "I need my tools before I climb down. Tony was carting them here when the last tremor tipped the cart and the crates rolled everywhere. "
              "Gather them up before someone with sticky fingers notices."),
-            ("Kladivo, zarážky, olovnice, všechno je tu. Jen lanovou kličku si někdo přivlastnil. Nevadí, dolů se dá i skočit.",
-             "Hammer, wedges, plumb line, all here. Only the rope winch has walked off with somebody. Never mind, one can always jump."),
+            ("Kladivo, zarážky, olovnice. Jen klika od rumpálu chybí. Bez ní to půjde ztuha, ale půjde.",
+             "Hammer, wedges, plumb line. Only the winch handle is missing. Harder work without it, but we'll manage."),
             object="crate", prompt=("Sebrat bednu s nářadím", "Pick up the tool crate"), count=4,
             goal=("Rozkutálené bedny", "Scattered crates")),
         defend(("Lampa nad poklopem", "The Lamp above the Hatch"),
@@ -61,9 +61,11 @@ def fill(c):
 
     c.chain(1, person("Studnař Havel", "Gavin the Well-digger", "npc_guard"),
         ("Voda chutná po železe. To nikdy nevěstí nic dobrého.", "The water tastes of iron. That never bodes well."), [
-        repair(("Trám přes stružku", "The Beam across the Brook"),
-            ("Otřes shodil dubový trám rovnou na pěšinu ke studni. Dcera už k němu běžela s kouzlem, jenže počítá špatně a trám se ani nehne. Oprav jí ho.",
-             "The tremor dropped an oak beam right across the path to the well. My daughter ran to it with a spell, but it miscalculates and the beam will not budge. Fix it for her."),
+        repair(("Dub přes pěšinu", "An Oak Beam across the Path"),
+            ("Otřes shodil dubový trám přes pěšinu. Bětka ho zkouší odvalit kouzlem, jenže se ani nehne. Podívej se, "
+             "kde dělá chybu.",
+             "The tremor brought an oak beam down across the path. Betty tried to move it with a spell, but it won't "
+             "budge. See where she's going wrong."),
             by=person("Havlova dcera Bětka", "Gavin's Daughter Betty", "npc_ada"), obstacle="log",
             prompt=("Opravit Bětčino kouzlo", "Fix Betty's spell")),
         riddle(("Kolik je to věder", "How Many Buckets"),
@@ -81,11 +83,13 @@ int main(void) {
     return 0;
 }
 """,
-            answers=["4 a 3", "4.6 a 0", "5 a 3", "3 a 4"],
+            answers=["4 a 3", "4.6 a 3", "5 a 3", "3 a 4"],
             hint=("Obě čísla jsou celá. Rozděl vědra poctivě po jednom a spočítej, co zůstane na voze.",
                   "Both numbers are whole. Hand the buckets out one by one and count what stays on the cart."),
-            why=("Přesně tak. Dvě celá čísla se dělí beze zbytku za čárkou a procento řekne, kolik zbylo.",
-                 "Exactly. Dividing two whole numbers drops the fraction, and the percent sign tells you what was left."),
+            why=("Dělení dvou kladných hodnot typu int dá jen celý podíl. Operátor % vrátí zbytek: 23 je čtyřikrát "
+                 "pět a tři navíc.",
+                 "Dividing two positive ints gives the whole-number quotient. The % operator gives the remainder: 23 "
+                 "is four lots of five with three left over."),
             thanks=("Takže tři vědra zbyla! Já věděl, že mě soused šidí.", "So three buckets were left! I knew the neighbour was cheating me.")),
     ])
 
@@ -116,7 +120,7 @@ int main(void) {
              "The watch has stood by the cracks since dawn and nobody has relieved it. I packed a roasting tin with dumplings. Take it over while it steams, and no tasting."),
             to=person("Hlídač Ambrož", "Ambrose the Watchman", "npc_guard"), prompt=("Předat pekáč", "Hand over the tin"),
             found=("Ambrož: Knedlíky! A jeden chybí… No nic, byla to dlouhá cesta.", "Ambrose: Dumplings! And one is missing… Never mind, it was a long way.")),
-        cache(("Sud, který tikal", "The Barrel That Ticked"),
+        cache(("Výměna za soudek", "A Keg for a Chest"),
             ("Ze sklepa mi někdo odnesl soudek a místo něj nechal bednu, která tiká. Vyhodil jsem ji za humna, jenže se kolem ní slezli brouci. "
              "Odežeň je, otevři zámek a pověz mi, jestli to bouchne.",
              "Somebody took a keg from my cellar and left a ticking chest in its place. I threw it out past the barns, but beetles have gathered round it. "
@@ -129,17 +133,22 @@ int main(void) {
 
     c.chain(1, person("Kořenářka Apolena", "Apolena the Herb Woman", "npc_monk"),
         ("Kořeny rostou od středu země pryč. To ještě nikdo neviděl.", "The roots are growing away from the ground's middle. Nobody has ever seen that."), [
-        scout(("Kruh v trávě", "The Ring in the Grass"),
-            ("Za vesnicí se přes noc udělal dokonalý kruh povadlé trávy a uprostřed zůstalo ohniště, které nikdo nezapálil. Jdi se podívat, jestli je ještě horké. Já se tam bojím.",
-             "A perfect ring of wilted grass appeared behind the village overnight, with a fire in the middle that nobody lit. Go and see whether it is still hot. I am afraid to."),
-            ("Teplo zespodu, říkáš? Pak to není oheň. To dýchá ten jejich stroj.",
-             "Heat from below, you say? Then it is no fire. It is that machine of theirs, breathing."),
-            object="torch", prompt=("Sáhnout na popel", "Touch the ashes"),
-            found=("Popel je studený, ale zem pod ním pálí. Ze škvíry stoupá teplý vzduch.", "The ashes are cold, but the ground beneath them burns. Warm air rises from a crack."),
+        scout(("Teplý kámen v trávě", "The Warm Stone in the Grass"),
+            ("U cesty se přes noc udělal kruh povadlé trávy. Uprostřed trčí kámen. Zkus, jestli je ještě teplý. Mně "
+             "se k němu nechce.",
+             "A ring of wilted grass appeared by the path overnight, with a stone sticking up in the middle. See if "
+             "it's still warm. I'd rather keep my distance."),
+            ("Teplo jde zespodu? Potom chci vědět, co se pod námi tak zahřálo.",
+             "Heat from below? Then I'd like to know what's been getting so hot down there."),
+            object="rune_stone_1", prompt=("Sáhnout na kámen", "Touch the stone"),
+            found=("Kámen je na dotek teplý. Ze škvíry pod ním stoupá horký vzduch.",
+                   "The stone is warm to the touch. Hot air rises from a crack beneath it."),
             goal=("Kruh povadlé trávy", "The wilted ring")),
         cache(("Semínka za úsvitu", "Seeds at Dawn"),
-            ("Schovala jsem truhličku se semeny za kamenný plot, aby ji otřesy nerozbily. Teď u ní spí dva slizové a zámek se zadřel. Bez semen nebude na jaře heřmánek.",
-             "I hid a little chest of seeds behind the stone wall to keep it safe from the tremors. Now two slimes sleep beside it and the lock has jammed. Without the seeds there will be no camomile in spring."),
+            ("Schovala jsem truhličku se semeny poblíž pole, aby ji otřesy nerozbily. Teď u ní spí dva slizové a "
+             "zámek se zadřel. Bez semen nebude na jaře heřmánek.",
+             "I hid a little chest of seeds near the field to keep it safe from the tremors. Now two slimes sleep "
+             "beside it and the lock has jammed. Without the seeds there'll be no camomile in spring."),
             ("Všechna jsou v pořádku, i ta modrá. Ta modrá nikdy nesázej po dešti, pamatuj si to.",
              "They are all fine, even the blue ones. Never plant the blue ones after rain, remember that."),
             enemy="slime", guards=2, prompt=("Uvolnit zadřený zámek", "Free the jammed lock"), goal=("Apolenina truhlička", "Apolena's little chest")),
@@ -147,13 +156,17 @@ int main(void) {
 
     c.chain(1, TONIK, ("Ludmila říká, že do šachty smím až za rok. Už ho odpočítávám.", "Ludmila says I may go down the shaft in a year. I am counting."), [
         repair(("Vůz vzhůru koly", "Wheels to the Sky"),
-            ("Ten převržený vůz pořád leží přes cestu a mlynář mi kvůli němu nadává. Bratranec na něj čaruje, ale z kouzla leze samá nula. Podívej se mu na to.",
-             "That tipped cart still blocks the road and the miller keeps shouting at me. My cousin is casting at it, but his spell comes out as zero every time. Have a look at it."),
+            ("Při otřesu jsem převrátil vůz a teď s ním nikdo nehne. Bratranec Jíra to zkusil kouzlem. Můžeš mu "
+             "pomoct, než mi za ten vůz zase někdo vynadá?",
+             "My cart overturned in the tremor and nobody can move it. Cousin George tried with a spell. Can you help "
+             "him before I get another earful about the cart?"),
             by=person("Bratranec Jíra", "Cousin George", "npc_villager"), obstacle="cart", prompt=("Opravit Jírovo kouzlo", "Fix George's spell")),
-        hunt(("Lanová klička", "The Rope Winch"),
-            ("Vím, kdo sebral Ludmile lanovou kličku! Skřeti si z ní udělali kolotoč. Zažeň je a já ji donesu, aby viděla, že k něčemu jsem.",
-             "I know who took Ludmila's rope winch! The goblins made a merry-go-round out of it. Chase them away and I will bring it back, so she can see I am good for something."),
+        hunt(("Klika od rumpálu", "The Winch Handle"),
+            ("Ludmila mi svěřila kliku od rumpálu a skřeti mi ji sebrali. Zkoušejí jí roztáčet všechno, co má díru. "
+             "Zažeň je a já ji Ludmile vrátím.",
+             "Ludmila put me in charge of the winch handle and the goblins pinched it. They're trying to crank "
+             "anything with a hole in it. Drive them off and I'll take it back to her."),
             ("Mám ji! Ludmila neřekla nic, ale dala mi vlastní přilbu. To u ní znamená hodně.",
              "Got it! Ludmila did not say a word, but she gave me a helmet of my own. From her, that means a lot."),
-            enemy="goblin", count=2, goal=("Skřetí kolotoč", "The goblins' merry-go-round")),
+            enemy="goblin", count=2, goal=("Skřeti s klikou", "Goblins with the handle")),
     ])

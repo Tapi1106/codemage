@@ -59,7 +59,7 @@ def fill(c):
 
     c.chain(2, person("Dřevorubec Bohouš", "Barney the Woodcutter", "npc_villager"),
         ("Tenhle pařez má osmdesát tři let a dneska už třikrát zadrnčel.", "This stump is eighty-three years old and it has hummed three times today."), [
-        repair(("Vůz polen v příkopu", "A Cartload in the Ditch"),
+        repair(("Polena napříč cestou", "Logs across the Track"),
             ("Při tom posledním zachvění se mi vůz s poleny svezl přes cestu. Švagr na něj poslal kouzlo, to jen zablikalo a on od té doby tvrdí, "
              "že za to může vůz. Podívej se mu na to.",
              "That last shiver slid my cartload of logs right across the road. My brother-in-law cast a spell at it, it merely flickered, and he has "
@@ -79,16 +79,19 @@ def fill(c):
     c.chain(2, person("Včelařka Dorota", "Dorothy the Beekeeper", "npc_ada"),
         ("Včelám už jsem řekla, že tu jsi, takže se neboj.", "I have already told the bees you are here, so fear not."), [
         gather(("Převrácené kláty", "Toppled Log Hives"),
-            ("Úly mám ve vydlabaných kládách a to věčné třesení je poshazovalo po celé pasece. Posbírej mi je, ať je večer postavím na místo. "
-             "A choď pomalu, včely nemají rády spěch.",
-             "My hives are hollowed-out logs, and all this earth-shaking has tipped them over the whole clearing. Gather them up so I can stand them "
-             "back tonight. And walk slowly, bees dislike a hurry."),
+            ("Úly mám ve vydlabaných kládách a to věčné třesení je poshazovalo mezi stromy. Posbírej mi je, ať je "
+             "večer postavím na místo. A choď pomalu, včely nemají rády spěch.",
+             "My hives are hollowed-out logs, and all that shaking tipped them over among the trees. Gather them up "
+             "so I can set them right this evening. Walk slowly. Bees don't like a fuss."),
             ("Všechny jsou u mě. Včely bzučí, že to nebyl vítr, že se hýbala zem. Ony to poznají dřív než já.",
              "I have them all. The bees buzz that it was no wind, the ground itself moved. They always know before I do."),
-            object="log", prompt=("Zvednout klát", "Pick up the log hive"), count=4, goal=("Včelí paseka", "The bee clearing")),
+            object="log", prompt=("Zvednout klát", "Pick up the log hive"), count=4, goal=("Převrácené úly",
+                                                                                            "Overturned hives")),
         riddle(("Co řeknou včely", "What the Bees Will Say"),
-            ("Po večerech učím včely programovat. Zatím marně. Napsala jsem jim tohle a chci vědět, jestli to chápeš líp než ony.",
-             "In the evenings I teach my bees to program. So far in vain. I wrote them this and I want to see whether you follow it better than they do."),
+            ("Na každý úl píšu, co se z něj bude brát. Napsala jsem na to i krátký program, jenže na mě z něj "
+             "vykouklo víc, než jsem čekala. Podíváš se?",
+             "I mark each hive with what we're taking from it. I wrote a little program for the labels, but it's "
+             "giving me more than I expected. Will you have a look?"),
             by=person("Včelařka Dorota", "Dorothy the Beekeeper", "npc_ada"),
             question=("Máme dva úly. Co program vypíše?", "We have two hives. What does the program print?"),
             code="""
@@ -168,10 +171,13 @@ int main(void) {
             found=("Mezi oky leží lístek: „Na kameny v šachtě nesahejte, ty jsou naše. Dluh počká.“",
                    "Among the snares lies a note: \"Hands off the stones in the shaft, those are ours. The debt can wait.\""),
             goal=("Truhla s oky", "The chest of snares")),
-        hunt(("Smečka u brodu", "The Pack at the Ford"),
-            ("U brodu se sešla celá smečka a na opasku mi na ni nezbývají uzly. Rozežeň ji, ať se dá zase přejít suchou nohou.",
-             "A whole pack has gathered at the ford and I have run out of belt to knot for them. Scatter it, so folk can cross dry-shod again."),
-            ("Brod je volný. Uvážu si jeden velký uzel za celou smečku, ať na to nezapomenu.",
-             "The ford is clear. I shall tie one big knot for the whole pack, so I do not forget."),
-            enemy="wolf", count=4, champion=("Bezocasý", "Stumptail"), strength=2.0, goal=("Brod se smečkou", "The pack's ford")),
+        hunt(("Smečka nad vodou", "The Pack above the Water"),
+            ("V lese nad vodou se sešla celá smečka a na opasku mi na ni nezbývají uzly. Rozežeň ji, ať se zase "
+             "dostanu na obchůzku.",
+             "A whole pack has gathered in the woods above the water, and I've no room left for knots on my belt. "
+             "Drive them off so I can get back to my rounds."),
+            ("Les je zase průchozí. Uvážu si jeden velký uzel za celou smečku, ať na ni nezapomenu.",
+             "I can get through the woods again. I'll tie one big knot for the whole pack so I remember it."),
+            enemy="wolf", count=4, champion=("Bezocasý", "Stumptail"), strength=2.0, goal=("Vlci v lese u vody",
+                                                                                            "Wolves in the woods by the water")),
     ])
