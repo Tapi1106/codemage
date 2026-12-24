@@ -237,7 +237,8 @@ func _find_goal(q: Dictionary, region: int, state: String) -> Dictionary:
 		var objectives := {"scout": ["Rozcestník", "Signpost"], "delivery": ["Čekající hlídka", "Waiting patrol"],
 			"repair": ["Čarodějka u překážky", "Mage by the obstruction"], "cache": ["Střežená bedna", "Guarded chest"],
 			"hunt": ["Prapor nestvůr", "Monster banner"], "trial": ["Zkušební runa", "Trial rune"]}
-		return {"position": site, "detail": objectives[q.action][0 if Loc.language == "cs" else 1]}
+		var goal: String = q.goal_name[Loc.language] if q.has("goal_name") else objectives.get(q.action, [Quests.title(q.id)])[0 if Loc.language == "cs" else -1]
+		return {"position": site, "detail": goal}
 	if q.type == "combat" and state == "active":
 		var kind: String = q.get("goal", {}).get("kind", "")
 		var closest := Vector3.INF

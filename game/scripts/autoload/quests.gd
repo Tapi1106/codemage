@@ -82,44 +82,33 @@ func use_world_sites(enabled: bool) -> void:
 		q.site = sites[field_place[id]] if enabled else q.region_site
 
 
-## D-268: s jiným jazykem čekají polní zadavatelé i jejich cíle jinde. Místa si vymění úkoly stejného druhu
-## na stejné mapě, takže každé zůstává dostupné. C++ a Python mají místa původní kvůli uloženým hrám.
-var field_place := {}   ## úkol → úkol, na jehož místě se odehrává
-func _place_field_quests(field: Array, language: CodeLanguage) -> void:
+var own_idle := {}      ## zadavatel polních úkolů jazyka → co říká, když pro hráče nic nemá
+var field_place := {}   ## polní úkol → úkol z field_quests.json, na jehož místě se odehrává
+
+
+## D-269: každý další jazyk má vlastní polní úkoly a příběh cechu (tools/data/languages/<id>), C++ a Python společné.
+## Místa jsou vždy z field_quests.json, takže zůstávají dostupná.
+func _load_field(language: CodeLanguage) -> Array:
 	field_place.clear()
-	var sites := {}      # mapa a druh úkolu → úkoly
-	var contacts := {}   # mapa → {zadavatel: místo}
-	var fixed := {}
-	for q in field:
+	own_idle = {}
+	if not language.is_cpp() and language.has_data("field_quests"):
+		var own: Dictionary = language.data("field_quests")
+		var field: Array = own.quests.duplicate(true)
+		own_idle = own.idle
+		for q in field:
+			field_place[q.id] = q.place
+			if q.has("task"):
+				q.lesson = own.tasks[str(int(q.region))][int(q.task)].duplicate(true)
+				q.lesson.code_language = language.id
+		return field
+	var shared: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
+	var lessons: Dictionary = {} if language.id != "python" else language.data("field_lessons")
+	for q in shared:
 		field_place[q.id] = q.id
-		if q.has("shared_contact") or q.has("handoff_giver") or q.has("trial"):
-			fixed[q.giver] = true
-			continue
-		if not q.has("patrol_crossing"):
-			sites.get_or_add([q.map, q.action], []).append(q)
-		contacts.get_or_add(q.map, {})[q.giver] = q.contact
-	var turn := CodeLanguage.IDS.find(language.id) - 2
-	if turn < 0:
-		return
-	for group: Array in sites.values():
-		var places: Array = group.map(func(q): return [q.id, q.site])
-		for i in group.size():
-			var place: Array = places[_turned(i, turn, group.size())]
-			field_place[group[i].id] = place[0]
-			group[i].site = place[1]
-	var moved := {}
-	for map in contacts:
-		var givers: Array = contacts[map].keys().filter(func(giver): return not fixed.has(giver))
-		for i in givers.size():
-			moved[givers[i]] = contacts[map][givers[_turned(i, turn, givers.size())]]
-	for q in field:
-		if moved.has(q.giver):
-			q.contact = moved[q.giver]
-
-
-## Posun o 1 až size − 1 míst, takže nikdo nezůstane, kde byl.
-func _turned(index: int, turn: int, size: int) -> int:
-	return (index + 1 + turn % maxi(size - 1, 1)) % size
+		if lessons.has(q.id):
+			q.lesson.merge(lessons[q.id].duplicate(true), true)
+			q.lesson.code_language = language.id
+	return shared
 
 
 func load_defs(code_language := "cpp") -> void:
@@ -130,14 +119,8 @@ func load_defs(code_language := "cpp") -> void:
 			defs[q.id] = q
 	field_by_map.clear()
 	_world_sites_on = false
-	var field: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
 	var language := CodeLanguage.of(code_language)
-	_place_field_quests(field, language)
-	var field_lessons: Dictionary = {} if language.is_cpp() else language.data("field_lessons")
-	for q in field:
-		if field_lessons.has(q.id):
-			q.lesson.merge(field_lessons[q.id].duplicate(true), true)
-			q.lesson.code_language = language.id
+	for q in _load_field(language):
 		defs[q.id] = q
 		if not field_by_map.has(q.map):
 			field_by_map[q.map] = []
@@ -198,8 +181,9 @@ func _adapt_progression(language: CodeLanguage) -> void:
 			quest.prerequisites = quest.prerequisites.filter(_adapted_requirement)
 		if id.ends_with("_main") and quest.has("requires"):
 			quest.requires = quest.requires.filter(_adapted_requirement)
-			quest.own_story = {"cs": "Dokonči hlavní úkoly oblasti. Pak se vrať pro místní zkoušku.",
-				"en": "Complete the region's main assignments, then return for the regional trial."}
+			if not quest.has("own_story"):
+				quest.own_story = {"cs": "Dokonči hlavní úkoly oblasti. Pak se vrať pro místní zkoušku.",
+					"en": "Complete the region's main assignments, then return for the regional trial."}
 
 
 func _adapted_requirement(id: String) -> bool:
@@ -1060,6 +1044,10 @@ func _give_rewards(q: Dictionary, stars: int) -> void:
 		var item := ItemData.create(it.slot, it.tier, true, int(q.get("region", GameState.region)))
 		GameState.inventory.append(item)
 		reward_message.emit("%s: %s" % [Loc.t("ui.new_item"), item.display_name])
+	if r.has("relic"):   # D-269: odměna za příběh cechu
+		var relic := ItemData.make_guild_relic(r.relic)
+		GameState.inventory.append(relic)
+		reward_message.emit("%s: %s" % [Loc.t("ui.new_item"), relic.display_name])
 	for u in r.get("unlocks", []):
 		var kv: PackedStringArray = str(u).split(":")
 		match kv[0]:
@@ -1076,10 +1064,14 @@ func _give_rewards(q: Dictionary, stars: int) -> void:
 # ---------------------------------------------------------------- dialogy
 
 func dialog_for(npc: String) -> Array:
+	if npc.begins_with(RIDDLE):
+		return _riddle_nodes(npc.trim_prefix(RIDDLE))
 	# nejdřív nabídky a rozpracované questy NPC, pak uzly z dat (úvod, čekání, předání bosse)
 	var nodes: Array = _quest_nodes(npc)
 	var language := CodeLanguage.current()
 	var own: Dictionary = {} if language.is_cpp() else language.data("dialogue")
+	if own_idle.has(npc):
+		nodes.append({"id": "idle"}.merged(own_idle[npc]))
 	for node in _dialogs.get(npc, []):
 		var key := npc + "." + str(node.id)
 		if own.has(key):
@@ -1103,8 +1095,8 @@ func _quest_nodes(npc: String) -> Array:
 				"choices": [{"cs": "Pustím se do toho.", "en": "I'm on it.", "action": ("start_quest:%s;open_quest:%s" % [id, id]) if is_code_quest(id) else "start_quest:" + id, "next": ""},
 					{"cs": "Později.", "en": "Later.", "next": ""}]})
 		elif q.type == "field" and state(id) == "ready":
-			out.append({"id": "ready_" + id, "if": "quest_ready:" + id,
-				"cs": "Díky, to nám pomůže. Tady je slíbená odměna.", "en": "Thanks, that will help us. Here's your reward.",
+			var thanks: Dictionary = q.get("thanks", {"cs": "Díky, to nám pomůže. Tady je slíbená odměna.", "en": "Thanks, that will help us. Here's your reward."})
+			out.append({"id": "ready_" + id, "if": "quest_ready:" + id, "cs": thanks.cs, "en": thanks.en,
 				"choices": [{"cs": "Převzít odměnu", "en": "Collect reward", "action": "complete_quest:" + id, "next": ""}]})
 		elif state(id) == "active":
 			var text := story(id) if q.type != "combat" else "%s\n(%d / %d)" % [story(id), int(progress.get(id, 0)), int(q.goal.kills)]
@@ -1113,6 +1105,25 @@ func _quest_nodes(npc: String) -> Array:
 				choices.push_front({"cs": "Ukaž mi úkol.", "en": "Show me the task.", "action": "open_quest:" + id, "next": ""})
 			out.append({"id": "active_" + id, "if": "quest_active:" + id, "cs": text, "en": text, "choices": choices})
 	return out
+
+
+## D-269: hádanka polního úkolu. Postava ukáže kousek kódu a chce vědět, co vypíše.
+const RIDDLE := "riddle_"
+func _riddle_nodes(id: String) -> Array:
+	var riddle: Dictionary = defs[id].riddle
+	var ask := {"id": "ask", "if": "quest_active:" + id, "choices": []}
+	var right := {"id": "right", "only_next": true}
+	var wrong := {"id": "wrong", "only_next": true, "choices": [
+		{"cs": "Zkusím to znovu.", "en": "Let me try again.", "next": "ask"}, {"cs": "Později.", "en": "Later.", "next": ""}]}
+	for lang in ["cs", "en"]:
+		ask[lang] = "%s\n\n%s" % [riddle.question[lang], str(riddle.code).strip_edges(false)]
+		right[lang] = "%s\n\n%s" % [riddle.why[lang], defs[id].thanks[lang]]
+		wrong[lang] = str(riddle.hint[lang])
+	for i in riddle.answers.size():
+		var correct: bool = i == int(riddle.correct)
+		ask.choices.append({"cs": str(riddle.answers[i]), "en": str(riddle.answers[i]),
+			"action": "complete_quest:" + id if correct else "", "next": "right" if correct else "wrong"})
+	return [ask, right, wrong]
 
 
 ## Vybere první uzel dialogu, jehož podmínky platí.

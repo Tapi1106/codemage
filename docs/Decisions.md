@@ -1660,5 +1660,13 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Každý nový jazyk má vlastní interpret v GDScriptu se společným základem `lang_runtime.gd`. Hra nikdy nespouští cizí překladač ani proces, na počítači hráče nemusí být nic nainstalované. C# a Java sdílejí jeden interpret se dvěma nářečími, protože se liší hlavně knihovnou a drobnostmi zápisu.
 - Podmnožina musí být platný kód skutečného jazyka a dávat stejný výsledek. Interprety se porovnávají s node, gcc, JDK 25, .NET 9 a SQLite, vzorová řešení a výpisy úkolů ověřuje `verify.py`. JavaScript nemá `Promise` a `async`, ve hře není na co čekat.
 - Obsah se nepřekládá z C++. Každý jazyk má osnovu podle toho, co je pro něj typické (C ukazatele a paměť, C# LINQ, Java kolekce a rozhraní, JavaScript uzávěry a objekty, SQL spojování a okna). Píše se v `tools/data/languages/<id>/*.py`, JSON ve hře je vygenerovaný.
-- Polní úkoly drží mapu a druh akce, ale u nových jazyků si v rámci mapy vymění místa a kontakty. C++ a Python mají místa původní, aby se nerozbily uložené hry.
+- C++ a Python mají polní úkoly původní, aby se nerozbily uložené hry. Ostatní jazyky viz D-269.
 - SQL nemá funkce ani cykly: kouzlo čte tabulky světa a akce vkládá do tabulky `actions`, více řádků z jednoho dotazu hra bere jako cyklus. Pořadí řádků se v úkolech hodnotí, jen když je zadání chce.
+
+## D-269 – Další jazyk je jiná hra
+
+- Kdo dohraje jeden jazyk, nemá v dalším hrát totéž s jiným zápisem. Svět, mapy, bossové a hlavní postavy zůstávají, protože drží hru pohromadě. Mění se všechno kolem nich: kódové úkoly, jejich příběhy, polní zadavatelé, místa a velký příběh.
+- Každý z pěti nových jazyků má vlastní cech s příběhem přes všech 17 oblastí ([LANGUAGE_STORIES.md](LANGUAGE_STORIES.md)): C stroj pod královstvím, JavaScript putovní divadlo, SQL detektivka, C# turnaj, Java obchodní kompanie. Liší se i tím, co hráč nejčastěji dělá. Za poslední kapitolu je památka, předmět s vlastností, kterou jiné vybavení nemá.
+- Polní úkoly nového jazyka jsou vlastní (`game/data/languages/<id>/field_quests.json`), ne přetextované ze společných. Místa se berou z původního katalogu, protože u nich je ověřená dostupnost, a rozdělí se v každém jazyce jinak. Součet odměn oblasti je stejný, takže obtížnost bossů platí dál.
+- Nové druhy úkolů jsou hledání, obrana a hádanka z kódu (`field_errand.gd`), lov může mít pojmenovaného vůdce. Hádanka jde řešit znovu, po chybě dá radu.
+- C++ a Python se nemění.

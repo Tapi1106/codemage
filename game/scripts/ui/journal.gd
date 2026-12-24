@@ -296,6 +296,10 @@ func _quest_progress(id: String, q: Dictionary) -> String:
 		if not required.is_empty():
 			return ("Splněno %d / %d úkolů." if cs else "Quests completed: %d / %d") % [
 				required.filter(func(quest): return Quests.state(quest) == "done").size(), required.size()]
+	if q.type == "field" and q.action in ["gather", "defend"] and Quests.state(id) == "active":
+		var gather: bool = q.action == "gather"
+		var label := ("Nalezeno: %d / %d" if cs else "Found: %d / %d") if gather else ("Odražené vlny: %d / %d" if cs else "Waves repelled: %d / %d")
+		return label % [int(Quests.progress.get(id, 0)), int(q.count) if gather else q.waves.size()]
 	if q.type == "field" and q.action in ["cache", "hunt"] and Quests.state(id) == "active":
 		return ("Poražení nepřátelé: %d / %d" if cs else "Enemies defeated: %d / %d") % [
 			int(Quests.progress.get(id, 0)), int(q.guards)]
@@ -319,6 +323,8 @@ func _quest_reward(q: Dictionary, stars: int) -> String:
 		var slot: Dictionary = ItemData.templates().slots.get(it.slot, {})
 		var tier: Dictionary = GameState.tiers.tiers.get(it.tier, {})
 		parts.append("%s (%s)" % [slot.get(key, it.slot), str(tier.get(key, it.tier)).to_lower()])
+	if rewards.has("relic"):
+		parts.append(str(rewards.relic[Loc.language]))
 	return "  ·  ".join(parts)
 
 

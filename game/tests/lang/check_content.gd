@@ -1,7 +1,7 @@
 extends SceneTree
 ## Zkouška rozpracovaného obsahu jazyka (tools/data/languages). Pustí ve hře všechno, co už je sestavené,
 ## a vypíše jen chyby. Celek zkouší test_languages.gd.
-##   godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 field_01 …]
+##   godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 field_01 riddles repair topics]
 
 var bad := 0
 var done := 0
@@ -17,17 +17,20 @@ func _initialize() -> void:
 	var dir := "res://data/languages/%s/" % language
 	var variants := _json(dir + "quests.json")
 	for id: String in variants:
-		if not _wanted(id, only):
+		if not _wanted(id, only) or not variants[id].has("solution"):
 			continue
 		var quest := _json("res://data/quests/%s.json" % id)
 		quest.merge(variants[id], true)
 		_solve(id, quest)
-	var lessons := _json(dir + "field_lessons.json")
-	for original in JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json")):
-		if lessons.has(original.id) and _wanted(original.id, only):
-			var lesson: Dictionary = original.lesson
-			lesson.merge(lessons[original.id], true)
-			_solve(original.id, _exercise(language, lesson))
+	var field := _json(dir + "field_quests.json")
+	for region: String in field.get("tasks", {}):
+		for i in field.tasks[region].size():
+			var id := "field_%02d_%d" % [int(region), i + 1]
+			if _wanted(id, only):
+				_solve(id, _exercise(language, field.tasks[region][i]))
+	for quest in field.get("quests", []):
+		if quest.has("riddle") and (_wanted("riddles", only) or _wanted(quest.id, only)):
+			_solve(quest.id, riddle_quest(language, quest.riddle))
 	var repairs := _json(dir + "repairs.json")
 	var things: Array = _json("res://data/tutorial/broken_things.json").values()
 	things.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://data/tutorial/forest_golem.json")))
@@ -52,6 +55,12 @@ func _json(path: String) -> Dictionary:
 func _exercise(language: String, lesson: Dictionary) -> Dictionary:
 	return {"type": "write_function", "code_language": language, "entry": lesson.entry, "tests": lesson.tests,
 		"solution": lesson.solution, "starter_code": lesson.template}
+
+
+## Hádanka polního úkolu jako předpověď výpisu.
+static func riddle_quest(language: String, riddle: Dictionary) -> Dictionary:
+	return {"type": "predict_output", "code_language": language, "entry": "main", "code": riddle.code, "tests": [],
+		"tables": riddle.get("tables", {}), "solution": riddle.answers[int(riddle.correct)]}
 
 
 func _solve(id: String, quest: Dictionary) -> void:

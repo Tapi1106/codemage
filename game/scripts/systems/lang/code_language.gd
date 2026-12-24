@@ -119,6 +119,10 @@ func data(kind: String) -> Variant:
 	return _data[path]
 
 
+func has_data(kind: String) -> bool:
+	return id not in ["cpp", "python"] and FileAccess.file_exists("%s%s/%s.json" % [DIR, id, kind])
+
+
 func curriculum() -> Dictionary:
 	return data("curriculum")
 

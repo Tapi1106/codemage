@@ -22,7 +22,7 @@ func _ready() -> void:
 	add_to_group("interactable")
 	match quest.action:
 		"repair":
-			_add_mage("Čarodějka", "Mage", Vector3.RIGHT * 1.3, "npc_ada")
+			_add_person("Čarodějka", "Mage", Vector3.RIGHT * 1.3, "npc_ada")
 			_add_model(quest.obstacle)
 			_model.rotation_degrees.y = 90.0
 			if Quests.state(quest.id) == "done":
@@ -32,16 +32,15 @@ func _ready() -> void:
 			else:
 				_build_blocker()
 		"scout":
-			_add_model("notice_board")
+			_add_model(quest.get("object", "notice_board"))
 		"delivery":
-			_add_mage("Hlídka", "Patrol", Vector3.ZERO, "npc_guard")
+			_add_person("Hlídka", "Patrol", Vector3.ZERO, "npc_guard", quest.get("handoff_giver", "field_person"))
 			if quest.has("handoff_giver"):
-				_mage.npc_type = quest.handoff_giver
 				_mage.add_to_group("interactable")
 		"cache":
 			_add_model("chest_wood_open" if Quests.state(quest.id) in ["ready", "done"] else "chest_wood")
 		"hunt":
-			_add_model("banner_1")
+			_add_model(quest.get("object", "banner_1"))
 		"trial":
 			_trial = FieldTrialEffect.new()
 			_trial.kind = quest.trial
@@ -58,10 +57,13 @@ func _add_model(model_name: String) -> void:
 	add_child(_model)
 
 
-func _add_mage(cs: String, en: String, offset: Vector3, sprite: String) -> void:
+## Postava u cíle. Úkoly jazyků mají vlastní (quest.person), ostatní výchozí.
+func _add_person(cs: String, en: String, offset: Vector3, sprite: String, talk_as := "field_person") -> void:
+	var person: Dictionary = quest.get("person", {"cs": cs, "en": en, "sprite": sprite})
 	_mage = NpcFigure.new()
-	_mage.sprite_name = sprite
-	_mage.display_name = cs if Loc.language == "cs" else en
+	_mage.sprite_name = person.sprite
+	_mage.display_name = person[Loc.language]
+	_mage.npc_type = talk_as
 	_mage.position = offset
 	add_child(_mage)
 	_mage.remove_from_group("interactable")
@@ -96,7 +98,26 @@ func _refresh(id: String, state: String) -> void:
 		var angle := TAU * float(i) / float(maxi(remaining, 2))
 		var offset := Vector3.RIGHT * (1.0 if i == 0 else -1.0) if quest.action == "cache" else Vector3(cos(angle), 0, sin(angle)) * 1.3
 		var guard: Enemy = game.spawn_enemy(quest.enemy, position + offset)
+		if i == remaining - 1 and quest.has("champion"):
+			_crown(guard)
 		guard.killed.connect(func(_enemy: Enemy): _guard_down())
+
+
+## D-269: vůdce lovu má jméno, víc života a je větší než ostatní.
+func _crown(guard: Enemy) -> void:
+	guard.config = guard.config.duplicate()
+	guard.config.name = quest.champion[Loc.language]
+	guard.max_hp = roundi(guard.max_hp * float(quest.champion.strength))
+	guard.hp = guard.max_hp
+	guard.sprite.scale *= 1.25
+	var title := NameTag.new()
+	title.text = guard.config.name
+	guard.add_child(title)
+
+
+## Text úkolu, když ho má vlastní, jinak společný.
+func _own_text(key: String, cs: String, en: String) -> String:
+	return quest[key][Loc.language] if quest.has(key) else (cs if Loc.language == "cs" else en)
 
 
 ## D-173: stráž bedny nebo nestvůra z lovu padla. Po posledním z lovu se hráč vrací pro odměnu.
@@ -121,15 +142,18 @@ func prompt() -> String:
 		return ("[%s] Zkusit ve střelnici" if cs else "[%s] Try on the range") % Controls.key_caption("interact")
 	if Quests.state(quest.id) != "active":
 		return ""
-	var action := ""
+	var action := _caption()
+	return "" if action.is_empty() else "[%s] %s" % [Controls.key_caption("interact"), action]
+
+
+func _caption() -> String:
 	match quest.action:
-		"scout": action = "Prohlédnout rozcestník" if cs else "Inspect signpost"
-		"delivery": action = "Předat obvazy" if cs else "Hand over bandages"
-		"repair": action = "Opravit kouzlo" if cs else "Fix the spell"
-		"cache": action = "Prolomit zámek" if cs else "Solve the lock"
-		"trial": action = "Seřídit runu" if cs else "Tune the rune"
-		"hunt": return ""
-	return "[%s] %s" % [Controls.key_caption("interact"), action]
+		"scout": return _own_text("prompt", "Prohlédnout rozcestník", "Inspect signpost")
+		"delivery": return _own_text("prompt", "Předat obvazy", "Hand over bandages")
+		"repair": return _own_text("prompt", "Opravit kouzlo", "Fix the spell")
+		"cache": return _own_text("prompt", "Prolomit zámek", "Solve the lock")
+		"trial": return _own_text("prompt", "Seřídit runu", "Tune the rune")
+	return ""
 
 
 func interact(_game: Node) -> void:
@@ -141,9 +165,11 @@ func interact(_game: Node) -> void:
 	var cs := Loc.language == "cs"
 	match quest.action:
 		"scout":
-			game.hud.log_message("Značky jsou poškozené. Vrať se s hlášením." if cs else "The trail marks are damaged. Return with your report.")
+			game.hud.log_message(_own_text("found", "Značky jsou poškozené. Vrať se s hlášením.", "The trail marks are damaged. Return with your report."))
 			Quests.field_report_ready(quest.id)
 		"delivery":
+			if quest.has("found"):
+				game.hud.log_message(_own_text("found", "", ""))
 			Quests.complete(quest.id)
 			if quest.has("handoff_giver"):
 				game.dialog.start(quest.handoff_giver, "npc_guard", "Lesní hlídka" if cs else "Woodland patrol")
@@ -165,7 +191,7 @@ func _solved() -> void:
 		_add_model("chest_wood_open")
 		SpellEffects.shockwave(self, global_position + Vector3.UP * 0.4, 0.9, Color("#ffd15c"))
 		if not quest.get("reward_at_site", false):
-			game.hud.log_message("Obsah bedny je u tebe. Vrať se pro odměnu." if Loc.language == "cs" else "You recovered the contents. Return for your reward.")
+			game.hud.log_message(_own_text("found", "Obsah bedny je u tebe. Vrať se pro odměnu.", "You recovered the contents. Return for your reward."))
 		if quest.get("reward_at_site", false):
 			Quests.complete(quest.id)
 		else:

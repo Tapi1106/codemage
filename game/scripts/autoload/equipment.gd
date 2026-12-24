@@ -194,11 +194,16 @@ var _precise_cd := 0.0
 
 
 ## D-154: zásah do slabiny nepřítele – prsteny dostanou Event::PreciseHit (nejvýš 4× za sekundu).
+var _relic_cd := 0.0
 func on_precise_hit(player: Node3D) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < _precise_cd:
 		return
 	_precise_cd = now + 0.25
+	if has_relic(ItemData.GUILD_RELIC) and now >= _relic_cd:
+		_relic_cd = now + 1.0
+		player.mana = minf(player.max_mana, player.mana + 3.0)
+		player.stats_changed.emit()
 	fire_event(RingEvent.PRECISE_HIT, player)
 
 

@@ -19,6 +19,8 @@ import re
 import textwrap
 from pathlib import Path
 
+import errands
+
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "game" / "data"
 IDS = ["javascript", "csharp", "java", "c", "sql"]
@@ -31,8 +33,8 @@ def load(path):
 
 
 BASE = {q["id"]: q for q in (load("quests/" + f.name) for f in sorted((DATA / "quests").glob("*.json")))}
-FIELD = {q["id"]: q for q in load("field_quests.json") if "lesson" in q}
 SLOTS = [i for i, q in BASE.items() if q["type"] in CODE_TYPES]
+MAINS = [i for i, q in BASE.items() if (q["type"] in ("talk", "boss") or i == "r1_meadow_patrol")]
 # Zadavatel, kterého drží dialog, zámek studny nebo zkouška oblasti.
 FIXED_GIVER = {"r1_q01", "r1_q06", "r4_program", *("r%d_d1" % r for r in range(2, 10)), *("r%d_boss" % r for r in range(10, 18))}
 
@@ -129,6 +131,7 @@ class Language:
         self.quests, self.pools, self.topics = {}, {}, []
         self.regions, self.dialogue, self.repairs, self.boss_spells = {}, {}, {}, {}
         self.challenges, self.guide, self.prologue_edit = {}, {}, None
+        self.chains, self.guild_def, self.mains = [], None, {}
         self.errors = []
 
     # ------------------------------------------------------------ úkoly oblastí
@@ -230,18 +233,31 @@ class Language:
         Úlohy oblasti se rozdělí jejím polním úkolům po řadě dokola, proto jich má být v oblasti aspoň pět
         a nesmějí mluvit o konkrétním místě ani postavě.
         """
-        self.pools.setdefault(region, []).append({"template": starter, "solution": solution, "entry": entry,
-            "desc_cs": desc[0], "desc_en": desc[1], "tests": list(tests)})
+        self.pools.setdefault(region, []).append(errands.task(desc, entry, starter, solution, tests))
 
-    def _field_lessons(self):
-        out, used = {}, {}
-        for quest_id, q in FIELD.items():
-            pool = self.pools.get(q["region"], [])
-            if pool:
-                at = used.get(q["region"], 0)
-                out[quest_id] = pool[at % len(pool)]
-                used[q["region"]] = at + 1
-        return out
+    def guild(self, name, about, relic, slot="amulet"):
+        """Cech, jehož příběh se táhne všemi oblastmi. relic=(cs, en) je předmět za poslední kapitolu."""
+        self.guild_def = {"name": pair(name), "about": pair(about), "relic": {**pair(relic), "slot": slot, "tier": "legendary"}}
+
+    def chain(self, region, who, idle, steps, guild=False):
+        """Zadavatel polních úkolů a jeho kroky za sebou (errands.py). idle říká, když pro hráče nic nemá."""
+        self.chains.append({"region": region, "who": who, "idle": pair(idle), "steps": steps, "guild": guild})
+
+    def main(self, quest_id, title, story):
+        """Příběh hlavního úkolu oblasti (rN_main), bosse (rN_boss oblastí 1 až 9) nebo hlídky r1_meadow_patrol."""
+        if quest_id not in MAINS:
+            self.errors.append("%s: příběh přes main mají jen %s" % (quest_id, ", ".join(MAINS)))
+        self.mains[quest_id] = {"own_title": pair(title), "own_story": pair(story)}
+
+    def _field_story(self):
+        """Polní úkoly jazyka: vlastní řetězce, k nim úlohy z field() a jejich zadavatelé."""
+        errors = []
+        quests, tasks = errands.build(self.id, self.chains, self.guild_def, self.pools, errors)
+        idle = {}
+        for region in range(1, 18):
+            for number, chain in enumerate([c for c in self.chains if c["region"] == region], 1):
+                idle["%s_%02d_%d" % (self.id, region, number)] = chain["idle"]
+        return {"guild": self.guild_def, "idle": idle, "tasks": tasks, "quests": quests}, errors
 
     def topic(self, topic_id, region, name, text, mistake, example, start, options, why, task, starter, solution,
               entry="cviceni", tests=None, params=None, correct=0, note=None, main=True, columns="n"):
@@ -379,12 +395,17 @@ class Language:
         errors += ["chybí výzva %s" % q["id"] for q in load("master/challenges.json")["challenges"] if q["id"] not in self.challenges]
         if self.prologue_edit is None:
             errors.append("chybí prolog")
+        story, broken = self._field_story()
+        errors += broken + errands.check(story["quests"], self.chains)
+        errors += ["chybí příběh %s" % i for i in MAINS if i not in self.mains]
+        if self.guild_def is None:
+            errors.append("chybí cech")
         return errors
 
     def save(self):
         out = DATA / "languages" / self.id
         out.mkdir(parents=True, exist_ok=True)
-        files = {"quests": self.quests, "field_lessons": self._field_lessons(), "curriculum": self._curriculum(), "dialogue": self.dialogue,
+        files = {"quests": {**self.quests, **self.mains}, "field_quests": self._field_story()[0], "curriculum": self._curriculum(), "dialogue": self.dialogue,
                  "repairs": self.repairs, "boss_spells": self.boss_spells, "master": self._master(), "guidebook": self._guidebook()}
         if self.prologue_edit:
             files["prologue"] = self.prologue_edit(load("tutorial/prologue.json"))
