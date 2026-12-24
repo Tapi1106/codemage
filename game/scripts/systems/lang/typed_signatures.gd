@@ -3,7 +3,8 @@ extends "res://scripts/systems/lang/typed_types.gd"
 var java := false
 
 
-func lookup(obj: String,name: String,count: int,want: String) -> Array:
+func lookup(obj: String,name: String,nodes: Array,want: String) -> Array:
+	var count := nodes.size()
 	var key := root(obj)
 	var m := name if java else lower(name)
 	var args := params(obj)
@@ -12,6 +13,34 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 	any.resize(count)
 	any.fill("*")
 	if java:
+		if obj in ["Stream","IntStream"] and name == "of" and count:
+			return ["streamOf","infer"]+any
+		if obj == "IntStream" and name in ["range","rangeClosed"]:
+			return [name,"IntStream<int>","int","int"]
+		if obj == "Map" and name == "of" and count % 2 == 0:
+			return ["mapOf","infer" if count else want]+any
+		if obj == "Comparator":
+			var item := first(want) if root(want) == "Comparator" else ""
+			if item == "" and count and nodes[0].k == "reference":
+				item = norm(nodes[0].a.get("name",""))
+			if item == "" and name == "reverseOrder":
+				item = "object"
+			if item == "":
+				return []
+			var comparator := "Comparator<"+item+">"
+			if name in ["reverseOrder","naturalOrder"]:
+				return [m,comparator]
+			if name in ["comparing","comparingInt"]:
+				return [m,comparator,"Func<%s,%s>" % [item,"int" if m == "comparingInt" else "*"]]
+		if key == "Comparator" and t != "":
+			if name == "reversed":
+				return [m,obj]
+			if name == "thenComparing":
+				return [m,obj,obj]
+		if key == "Function" and m == "andThen" and args.size() == 2:
+			return [m,"infer","Func<%s,*>" % args[1]]
+		if obj == "Collectors" and root(want) == "Collector":
+			return collector(name,first(want),count)
 		match obj+"."+name:
 			"System.out.printf": return ["printf","PrintStream","string"] + any.slice(1)
 			"Integer.valueOf": return ["valueOfInt","int","*"]
@@ -51,6 +80,8 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 			"string.Join","String.Join": return ["join","string","*","*"]
 			"Array.Sort": return ["sort","void","*"]
 		match obj+"."+name:
+			"Enumerable.Range": return ["range","IEnumerable<int>","int","int"]
+			"Enumerable.Repeat": return ["repeatValue","infer","*","int"]
 			"int.TryParse","double.TryParse","long.TryParse": return ["tryParse","bool","string","out "+obj]
 			"string.IsNullOrEmpty","string.IsNullOrWhiteSpace": return [m,"bool","string"]
 			"string.Compare": return ["compare","int","string","string"]
@@ -201,13 +232,33 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 	var predicate := "Func<%s,bool>" % t
 	var selector := "Func<%s,*>" % t
 	if java:
-		if key == "Stream" and m not in ["filter","map","mapToInt","sum","count","toList","sorted","forEach"]:
+		if key in ["Stream","IntStream"]:
+			return stream_method(m,t,obj,count)
+		if m in ["filter","map","mapToInt","sum","count","toList","sorted"]:
 			return []
-		if key != "Stream" and m in ["filter","map","mapToInt","sum","count","toList","sorted"]:
-			return []
+		if m == "iterator":
+			return [m,"Iterator<%s>" % t]
+		if m == "addAll":
+			return [m,"bool","Collection<%s>" % t]
+		if key == "TreeSet" and m in ["first","last"]:
+			return ["getFirst" if m == "first" else "getLast",t]
+		if key in ["List","ArrayList","LinkedList"]:
+			match m:
+				"sort": return [m,"void","Comparator<%s>" % t]
+				"add":
+					if count == 2:
+						return ["insertAt","void","int",t]
+				"subList": return [m,"List<%s>" % t,"int","int"]
+				"removeIf": return [m,"bool",predicate]
+				"getFirst","getLast": return [m,t]
+				"remove":
+					if t != "int" or (count == 1 and nodes[0].get("a",{}).get("name") == "valueOf"):
+						return ["removeValue","bool",t]
+		if key in ["Deque","ArrayDeque","LinkedList"] and m in ["pollLast","pollFirst","peekLast","peekFirst","getFirst","getLast"]:
+			return [m,t]
 		if key not in ["ArrayList","List"] and m in ["get","set","indexOf"]:
 			return []
-		if key not in ["ArrayDeque","Queue","Deque"] and m in ["push","poll","peek","offer","addFirst","addLast","removeFirst","removeLast","pop"]:
+		if key not in ["ArrayDeque","Queue","Deque","LinkedList","PriorityQueue"] and m in ["push","poll","peek","offer","addFirst","addLast","removeFirst","removeLast","pop"]:
 			return []
 		match m:
 			"stream": return [m,"Stream<%s>" % t]
@@ -225,6 +276,46 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 			"remove": return [m,t,"int"] if key in ["ArrayList","List"] else [m,"bool",t]
 			"forEach": return [m,"void","Action<%s>" % t]
 	else:
+		var seq := "IEnumerable<%s>" % t
+		if key == "PriorityQueue":
+			if m == "enqueue" and args.size() == 2:
+				return ["enqueuePriority","void",t,args[1]]
+			if m in ["dequeue","peek"]:
+				return [m,t]
+		if m == "unionWith" and key == "HashSet":
+			return [m,"void",seq]
+		if key == "List":
+			match m:
+				"sort":
+					if count == 1:
+						return [m,"void","Func<%s,%s,int>" % [t,t]]
+				"insert": return ["insertAt","void","int",t]
+				"addRange": return ["addAll","void",seq]
+				"removeAll": return [m,"int",predicate]
+				"exists": return ["any","bool",predicate]
+				"find": return ["firstDefault",t,predicate]
+				"forEach": return [m,"void","Action<%s>" % t]
+		match m:
+			"thenBy","thenByDescending": return [m,seq,selector]
+			"select","where":
+				if count == 1 and nodes[0].get("names",[]).size() == 2:
+					return ["map" if m == "select" else "filter","infer" if m == "select" else seq,"Func<%s,int,%s>" % [t,"*" if m == "select" else "bool"]]
+			"toDictionary": return [m,"infer",selector] if count == 1 else [m,"infer",selector,selector]
+			"groupBy","selectMany": return [m,"infer",selector]
+			"average": return [m,"double"] if count == 0 else [m,"double","Func<%s,double>" % t]
+			"distinct": return [m,seq]
+			"concat": return ["concatSeq",seq,seq]
+			"sequenceEqual": return [m,"bool",seq]
+			"skip","take": return [m,seq,"int"]
+			"chunk": return [m,"IEnumerable<%s[]>" % t,"int"]
+			"aggregate": return ["reduce",t,"Func<%s,%s,%s>" % [t,t,t]] if count == 1 else ["reduce",t,t,"Func<%s,%s,%s>" % [t,t,t]]
+			"minBy","maxBy": return [m,t,selector]
+			"last","firstOrDefault","lastOrDefault":
+				var op := m.replace("OrDefault","Default")
+				return [op,t] if count == 0 else [op,t,predicate]
+			"reverse":
+				if key != "List":
+					return ["reversedSeq",seq]
 		if m in ["add","remove"] and key not in ["List","HashSet"]:
 			return []
 		if m in ["removeAt","sort","indexOf","reverse"] and key != "List":
@@ -264,10 +355,67 @@ func inferred(n: Dictionary) -> String:
 	if n.obj == "Math":
 		return promote(t,a[-1].ty)
 	match n.op:
-		"of","ofNullable": return ("Optional" if n.obj == "Optional" else "List") + "<" + t + ">"
-		"arrayStream": return "Stream<" + first(t) + ">"
+		"mapOf": return "Map<%s,%s>" % [t,a[1].ty]
+		"repeatValue": return "IEnumerable<%s>" % t
+		"streamOf": return n.obj+"<"+t+">"
+		"of","ofNullable":
+			if n.obj in ["List","Arrays"] and root(t) == "[]" and first(t) not in NUM:
+				return "List<"+first(t)+">"
+			return ("Optional" if n.obj == "Optional" else "List") + "<" + t + ">"
+		"arrayStream": return ("IntStream" if first(t) == "int" else "Stream")+"<"+first(t)+">"
 	var ret: String = a[0].get("result",params(t).back() if not params(t).is_empty() else "")
 	match n.op:
-		"map","mapToInt": return ("Stream" if java else "IEnumerable") + "<" + ret + ">"
+		"mapToInt": return "IntStream<int>"
+		"map": return ("Stream" if java else "IEnumerable") + "<" + ret + ">"
+		"andThen": return "Function<%s,%s>" % [first(n.obj),ret]
+		"groupBy": return "IEnumerable<Grouping<%s,%s>>" % [first(n.obj),ret]
+		"toDictionary": return "Dictionary<%s,%s>" % [ret,a[1].result if a.size() == 2 else first(n.obj)]
+		"selectMany","flatMap":
+			return ("Stream" if java else "IEnumerable")+"<"+first(ret)+">" if root(ret) in LIST+["[]"] else ""
+		"collect": return params(t)[1] if params(t).size() == 2 else ""
+		"groupingBy": return "Collector<%s,Map<%s,%s>>" % [n.item,ret,"long" if a.size() == 2 else "List<"+n.item+">"]
+		"toMap": return "Collector<%s,Map<%s,%s>>" % [n.item,ret,a[1].result]
 		"optionalMap": return "Optional<" + ret + ">"
 	return ret
+
+func stream_method(m: String,t: String,obj: String,count: int) -> Array:
+	var primitive := root(obj) == "IntStream"
+	var selector := "Func<%s,*>" % t
+	var predicate := "Func<%s,bool>" % t
+	var comparator := "Comparator<%s>" % t
+	match m:
+		"filter","takeWhile": return [m,obj,predicate]
+		"map","mapToObj","mapToInt":
+			var numeric := m == "mapToInt" or (primitive and m == "map")
+			return ["mapToInt" if numeric else "map","infer","Func<%s,int>" % t if numeric else selector]
+		"flatMap": return [m,"infer",selector]
+		"limit","skip": return [m,obj,"long"]
+		"distinct": return [m,obj]
+		"boxed": return ["boxed","Stream<%s>" % t] if primitive else []
+		"sum": return [m,t] if primitive else []
+		"average": return [m,"Optional<double>"] if primitive else []
+		"count": return [m,"long"]
+		"toList": return [m,"List<%s>" % t]
+		"toArray": return [m,t+"[]"]
+		"sorted": return [m,obj] if count == 0 else [m,obj,comparator]
+		"forEach": return [m,"void","Action<%s>" % t]
+		"findFirst": return [m,"Optional<%s>" % t]
+		"anyMatch","allMatch": return ["any" if m == "anyMatch" else "all","bool",predicate]
+		"max","min": return [m,"Optional<%s>" % t] if primitive else [m,"Optional<%s>" % t,comparator]
+		"reduce":
+			var fn := "Func<%s,%s,%s>" % [t,t,t]
+			return [m,t,t,fn] if count == 2 else [m,"Optional<%s>" % t,fn]
+		"collect": return [m,"infer","Collector<%s>" % t]
+	return []
+
+
+func collector(m: String,t: String,count: int) -> Array:
+	var selector := "Func<%s,*>" % t
+	match m:
+		"joining": return [m,"Collector<%s,string>" % t] if count == 0 else [m,"Collector<%s,string>" % t,"string"]
+		"counting": return [m,"Collector<%s,long>" % t]
+		"toList": return [m,"Collector<%s,List<%s>>" % [t,t]]
+		"groupingBy": return [m,"infer",selector] if count == 1 else [m,"infer",selector,"Collector<%s>" % t]
+		"toMap": return [m,"infer",selector,selector]
+		"partitioningBy": return [m,"Collector<%s,Map<bool,List<%s>>>" % [t,t],"Func<%s,bool>" % t]
+	return []

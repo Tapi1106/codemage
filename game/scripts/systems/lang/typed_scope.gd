@@ -76,6 +76,10 @@ func validate(n: Dictionary,t: String) -> void:
 func compatible(t: String, actual: String) -> bool:
 	if t.ends_with(",*>") and root(actual) in FUNCTIONS:
 		return params(t).slice(0,-1) == params(actual).slice(0,-1)
+	if root(t) == "Collector" and root(actual) == "Collector":
+		return first(t) == first(actual)
+	if root(t) == "Collection" and root(actual) in LIST:
+		return first(t) == first(actual)
 	if t == actual or t == "*" or (t == "object" and actual != "void"):
 		return true
 	if actual == "$throw":

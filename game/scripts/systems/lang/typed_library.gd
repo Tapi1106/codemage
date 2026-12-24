@@ -1,10 +1,45 @@
-extends "res://scripts/systems/lang/typed_text.gd"
+extends "res://scripts/systems/lang/typed_sequences.gd"
 
 func builtin(n: Dictionary,obj: Variant,args: Array) -> Variant:
 	var op: String = n.op
 	var a: Variant = args[0] if not args.is_empty() else null
 	var b: Variant = args[1] if args.size() > 1 else null
+	if op.begins_with("array_"):
+		return array_method(n,args)
+	if n.obj == "Collectors":
+		return box(n.ty,{"op":op,"args":args})
 	match op:
+		"streamOf": return box(n.ty,args)
+		"mapOf":
+			var map := {}
+			for i in range(0,args.size(),2):
+				map[unbox(args[i])] = args[i+1]
+			return box(n.ty,map)
+		"range","rangeClosed","repeatValue":
+			var length: int = b if not java else maxi(0,b-a+int(op == "rangeClosed"))
+			if not reserve(length):
+				return null
+			var data := []
+			for i in length:
+				data.append(copy_value(a) if op == "repeatValue" else wrap32(a+i))
+			return box(n.ty,data)
+		"iterate":
+			var source := box(n.ty,[])
+			source.extra = {"seed":a,"fn":b}
+			return source
+		"andThen":
+			return box("$lambda",{"node":{"k":"composition","first":obj,"second":a}})
+		"reverseOrder","naturalOrder","comparing","comparingInt":
+			return box(n.ty,[[a,-1 if op == "reverseOrder" else 1]])
+		"thenComparing": return box(n.ty,obj.d+a.d)
+		"reversed": return box(n.ty,obj.d.map(func(p): return [p[0],-p[1]]))
+		"iteratorNext": return obj.d.at < obj.d.data.size()
+		"iteratorGet":
+			if obj.d.at >= obj.d.data.size():
+				rt.throw_error("NoSuchElementException","Iterátor je na konci.","No more elements.")
+				return null
+			obj.d.at += 1
+			return obj.d.data[obj.d.at-1]
 		"values":
 			if n.obj in rt.enum_values:
 				return box(n.ty,rt.enum_values[n.obj].duplicate())
@@ -199,106 +234,84 @@ func map_call(n: Dictionary,obj: Box,args: Array) -> Variant:
 		"entrySet": return box(n.ty,items(obj))
 	return null
 
-func index_of(data: Array,needle: Variant) -> int:
-	for i in data.size():
-		if equal(data[i],needle,true):
-			return i
-	return -1
-
-
-# Where/Select i mezikroky streamu čtou kolekci až při průchodu.
-func query(n: Dictionary,src: Box,callback: Variant) -> Variant:
-	if src.stages.size() >= 64:
-		rt.abort("Příliš dlouhý řetězec metod.","Too many chained operations.")
-		return null
-	var next := box(n.ty,[])
-	next.source = src if src.source == null else src.source
-	next.stages = src.stages.duplicate()
-	if n.op != "stream":
-		next.stages.append([n,callback])
-	return next
-
-
-func items(v: Variant) -> Array:
-	if v is Box and v.source != null:
-		return materialize(v)
-	return super.items(v)
-
-
-func materialize(obj: Box,first_only := false) -> Array:
-	var data := super.items(obj.source)
-	var start := 0
-	for end in range(obj.stages.size()+1):
-		var last := end == obj.stages.size()
-		if not last and obj.stages[end][0].op not in ["orderBy","orderByDescending","sorted"]:
-			continue
-		var stage_data := []
-		for value in data:
-			if not rt.tick():
-				return []
-			var keep := true
-			for i in range(start,end):
-				var stage: Array = obj.stages[i]
-				var v: Variant = rt.invoke_lambda(stage[1],[value])
-				if rt._failed:
-					return []
-				if stage[0].op == "filter":
-					if not v:
-						keep = false
-						break
-				else:
-					value = v
-			if keep:
-				stage_data.append(value)
-				if last and first_only:
-					break
-		if last:
-			return stage_data
-		var sort: Array = obj.stages[end]
-		if sort[0].op == "sorted":
-			stage_data.sort_custom(less)
-			data = stage_data
-		else:
-			var sorted: Variant = pipeline(sort[0],stage_data,sort[1])
-			if not sorted is Box:
-				return []
-			data = sorted.d
-		start = end+1
-	return data
-
-
 func sequence(n: Dictionary,obj: Box,args: Array) -> Variant:
 	var data: Array = obj.d
 	var a: Variant = args[0] if not args.is_empty() else null
 	var op: String = n.op
-	if java and root(obj.t) == "Stream":
+	if java and root(obj.t) in ["Stream","IntStream"]:
 		if obj.consumed:
 			rt.throw_error("IllegalStateException","Proud už byl použitý.","Stream already used.")
 			return null
 		obj.consumed = true
-	if op in ["stream","map","mapToInt","filter","sorted","orderBy","orderByDescending"]:
+	if op in ["stream","map","mapToInt","filter","sorted","orderBy","orderByDescending","thenBy","thenByDescending","limit","take","skip","takeWhile","boxed"]:
 		return query(n,obj,a)
-	if obj.source != null:
-		data = materialize(obj,op == "first" and args.is_empty())
+	if obj.source != null or (obj.extra is Dictionary and obj.extra.has("seed")):
+		data = materialize(obj,op in ["first","findFirst","firstDefault"] and args.is_empty())
 		if rt._failed:
 			return null
 		obj = box(n.obj,data)
-	if java and root(obj.t) == "List" and op in ["add","remove","set","clear"]:
+	if java and root(obj.t) == "List" and op in ["add","remove","set","clear","removeValue","insertAt","addAll","sort","removeIf"]:
 		rt.throw_error("UnsupportedOperationException","Tento seznam je jen pro čtení.","This list is read-only.")
 		return null
 	match op:
 		"size": return data.size()
 		"isEmpty": return data.is_empty()
 		"clear": data.clear()
-		"sort": data.sort_custom(less)
+		"sort": sort_data(data,a)
+		"iterator": return box(n.ty,{"at":0,"data":data})
+		"insertAt":
+			if not a is int or a < 0 or a > data.size():
+				bounds(false)
+			elif reserve(1):
+				data.insert(a,copy_value(args[1]))
+		"addAll","unionWith":
+			var extra := items(a).duplicate()
+			if not reserve(extra.size()):
+				return null
+			var before := data.size()
+			for item in extra:
+				if not rt.tick():
+					break
+				if root(obj.t) not in ["HashSet","TreeSet","LinkedHashSet"] or index_of(data,item) == -1:
+					data.append(copy_value(item))
+			if root(obj.t) in ["TreeSet","PriorityQueue"]:
+				sort_data(data,obj.comparator)
+			return data.size() != before
+		"removeAll","removeIf":
+			var before := data.size()
+			var keep := []
+			for item in data.duplicate():
+				if not rt.tick():
+					return null
+				if not rt.invoke_lambda(a,[item]):
+					keep.append(item)
+			data.assign(keep)
+			return before != data.size() if java else before-data.size()
+		"subList":
+			if a < 0 or args[1] > data.size() or args[1] < a:
+				bounds(false)
+				return null
+			return box(n.ty,data.slice(a,args[1])) if reserve(args[1]-a) else null
+		"enqueuePriority":
+			if obj.extra == null:
+				obj.extra = []
+			var pos := 0
+			while pos < data.size() and rt.tick() and compare(obj.extra[pos],args[1]) <= 0:
+				pos += 1
+			obj.extra.insert(pos,args[1])
+			data.insert(pos,a)
 		"reverse": data.reverse()
 		"add","addLast","addFirst","push":
-			if root(obj.t) == "HashSet" and index_of(data,a) >= 0:
+			if root(obj.t) in ["HashSet","TreeSet","LinkedHashSet"] and index_of(data,a) >= 0:
 				return false
+			if not reserve(1):
+				return null
 			if op in ["addFirst","push"]:
 				data.push_front(copy_value(a))
 			else:
 				data.append(copy_value(a))
+			if root(obj.t) in ["TreeSet","PriorityQueue"]:
+				sort_data(data,obj.comparator)
 			return true
 		"get","set","removeAt":
 			if not a is int or a < 0 or a >= data.size():
@@ -310,73 +323,31 @@ func sequence(n: Dictionary,obj: Box,args: Array) -> Variant:
 			if op == "removeAt":
 				data.remove_at(a)
 			return prev
-		"pop","peek","poll","dequeue","removeFirst","removeLast":
+		"pop","peek","poll","dequeue","removeFirst","removeLast","getFirst","getLast","pollFirst","pollLast","peekFirst","peekLast":
 			if data.is_empty():
-				if not java or op not in ["poll","peek"]:
+				if not java or not (op.begins_with("poll") or op.begins_with("peek")):
 					rt.throw_error("NoSuchElementException" if java else "InvalidOperationException","Kolekce je prázdná.","Collection is empty.")
 				return null
-			if op == "peek":
-				return data[-1] if root(obj.t) == "Stack" else data[0]
+			if op in ["peek","getFirst","peekFirst","getLast","peekLast"]:
+				return data[-1] if root(obj.t) == "Stack" or op.ends_with("Last") else data[0]
+			if op == "pollLast":
+				return data.pop_back()
+			if op == "dequeue" and obj.extra is Array:
+				obj.extra.pop_front()
 			return data.pop_back() if op == "removeLast" or root(obj.t) == "Stack" else data.pop_front()
-		"contains","indexOf","remove":
+		"contains","indexOf","remove","removeValue":
 			if op == "remove" and java and root(obj.t) in ["ArrayList","List"]:
 				if a is int and a >= 0 and a < data.size():
 					return data.pop_at(a)
 				bounds(false)
 				return null
 			var i := index_of(data,a)
-			if op == "remove" and i >= 0:
+			if op in ["remove","removeValue"] and i >= 0:
 				data.remove_at(i)
 			return i if op == "indexOf" else i >= 0
 		"toArray","toList":
 			if reserve(data.size()):
 				return box(n.ty,items(obj).duplicate())
 		_:
-			return pipeline(n,items(obj),a)
+			return terminal(n,items(obj),args)
 	return null
-
-
-func pipeline(n: Dictionary,data: Array,callback: Variant) -> Variant:
-	var result := []
-	var acc: Variant = 0.0 if n.ty == "double" else 0
-	var op: String = n.op
-	for i in data.size():
-		if not rt.tick() or i >= data.size():
-			return null
-		var item: Variant = data[i]
-		var value: Variant = rt.invoke_lambda(callback,[item]) if callback != null else item
-		if rt._failed:
-			return null
-		match op:
-			"forEach": pass
-			"sum": acc = binary("+",acc,value,n.ty)
-			"count":
-				if callback == null or value:
-					acc += 1
-			"first","any":
-				if callback == null or value:
-					return item if op == "first" else true
-			"all":
-				if not value:
-					return false
-			"min","max":
-				if i == 0 or (less(value,acc) if op == "min" else less(acc,value)):
-					acc = value
-			"orderBy","orderByDescending":
-				result.append([value,i,item])
-	match op:
-		"sum","count": return acc
-		"all","any": return op == "all"
-		"min","max","first":
-			if data.is_empty() or op == "first":
-				rt.throw_error("InvalidOperationException","Žádný prvek nevyhovuje.","No matching element.")
-				return null
-			return acc
-		"orderBy","orderByDescending":
-			result.sort_custom(func(x,y):
-				if equal(x[0],y[0],true):
-					return x[1] < y[1]
-				return less(x[0],y[0]) if op == "orderBy" else less(y[0],x[0]))
-			result = result.map(func(x): return x[2])
-	return box(n.ty,result)
-

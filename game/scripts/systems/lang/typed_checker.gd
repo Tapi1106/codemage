@@ -554,7 +554,13 @@ func call_type(n: Dictionary,env: Dictionary,want: String) -> String:
 		n.op = "compareTo"
 		n.obj = obj
 		return "int"
-	var decl := sig.lookup(obj,name,n.args.size(),want)
+	if obj in ["Arrays","Array","System","Collections"] or (obj == "Stream" and name == "iterate") or (not java and name == "Zip"):
+		var special := collection_call(n,obj,name,env)
+		if special != "":
+			return special
+	if obj == "Collectors":
+		n.item = first(want)
+	var decl := sig.lookup(obj,name,n.args,want)
 	if decl.is_empty():
 		return unknown(target,name,funcs.map(func(f): return f.name))
 	n.op = decl[0]
@@ -564,7 +570,7 @@ func call_type(n: Dictionary,env: Dictionary,want: String) -> String:
 	check_args(n,types,env)
 	if bad:
 		return ""
-	if n.op in ["sort","arrayStream"] and types.size() == 1:
+	if n.op in ["sort","arrayStream"] and types.size() == 1 and obj in ["Array","Arrays","Collections"]:
 		var collection := root(n.args[0].ty)
 		if collection not in (["List","ArrayList"] if obj == "Collections" else ["[]"]):
 			return mismatch(n,name)
@@ -581,4 +587,59 @@ func call_type(n: Dictionary,env: Dictionary,want: String) -> String:
 			return mismatch(n,name)
 	if n.get("safe",false) and result in NUM + ["bool"]:
 		result += "?"
+	return result
+
+# U těchto přetížení závisí typ dalších parametrů na prvním argumentu.
+func collection_call(n: Dictionary,obj: String,name: String,env: Dictionary) -> String:
+	var m := name if java else lower(name)
+	var args: Array = n.args
+	if args.is_empty() or m not in ["fill","indexOf","copy","resize","copyOf","copyOfRange","arraycopy","equals","reverse","max","min","sort","iterate","zip"]:
+		return ""
+	if (obj == "Array" and java) or (not java and name != upper(name)):
+		return ""
+	n.obj = obj
+	n.op = m
+	var a: String
+	if m == "resize":
+		if args[0].k != "ref" or not env.has(args[0].name):
+			return mismatch(n,name)
+		a = env[args[0].name].ty
+	else:
+		a = infer(args[0],env)
+	if bad:
+		return ""
+	var t := first(a)
+	if m == "iterate":
+		check_args(n,[a,"Func<%s,%s>" % [a,a]],env)
+		return "Stream<%s>" % a
+	if m == "zip" and root(obj) in LIST+["[]"] and root(a) in LIST+["[]"]:
+		check_args(n,[a,"Func<%s,%s,*>" % [first(obj),t]],env)
+		return "IEnumerable<"+args[1].result+">" if not bad else ""
+	if root(a) not in (["List","ArrayList","LinkedList"] if obj == "Collections" else ["[]"]):
+		return mismatch(n,name)
+	var signature := []
+	var result := "void"
+	match m:
+		"fill": signature = [a,t]
+		"indexOf":
+			signature = [a,t]
+			result = "int"
+		"resize": signature = ["ref "+a,"int"]
+		"copy": signature = [a,a,"int"] if args.size() == 3 else [a,"int",a,"int","int"]
+		"arraycopy": signature = [a,"int",a,"int","int"]
+		"copyOf","copyOfRange":
+			signature = [a,"int"] if m == "copyOf" else [a,"int","int"]
+			result = a
+		"equals":
+			signature = [a,a]
+			result = "bool"
+		"reverse": signature = [a]
+		"max","min":
+			signature = [a]
+			result = t
+		"sort":
+			signature = [a] if args.size() == 1 else [a,"Comparator<%s>" % t if java else "Func<%s,%s,int>" % [t,t]]
+		_: return mismatch(n,name)
+	n.op = "array_"+m
+	check_args(n,signature,env)
 	return result
