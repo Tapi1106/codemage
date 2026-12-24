@@ -31,10 +31,10 @@ def fill(c):
                    "Under the roots sits a brass plate: SHAFT 2. A narrow crawlway leads down into the dark beside it."),
             goal=("Starý pařez", "The old stump")),
         repair(("Smrk přes průlez", "A Spruce across the Crawlway"),
-            ("Vichřice položila smrk rovnou přes vchod do šachty. Toník ho chtěl odtáhnout kouzlem, které má zabrat jen za sucha a zároveň "
-             "na dvou lanech. Jenže tahá i v největším lijáku. Oprav mu ho.",
-             "A gale has laid a spruce right across the shaft entrance. Tony tried to haul it off with a spell that should only pull when it is dry "
-             "and on two ropes. Yet it hauls away even in a downpour. Fix it for him."),
+            ("Vichřice položila smrk přes vchod do šachty. Toníkovo kouzlo má zabrat jen za sucha, a jen když drží "
+             "aspoň dvě lana. Jenže tahá i v největším lijáku. Oprav mu ho.",
+             "A gale laid a spruce across the shaft entrance. Tony's spell should only pull in dry weather, and only "
+             "with at least two ropes holding. Yet it hauls away even in a downpour. Fix it for him."),
             by=TONIK, obstacle="log", prompt=("Opravit Toníkovo tažné kouzlo", "Fix Tony's hauling spell"),
             own=task(("Kmen se smí táhnout jen tehdy, když je sucho (sucho je 1) a zároveň drží aspoň dvě lana. Vrať 1, když se smí táhnout, jinak 0.",
                       "The trunk may only be hauled when it is dry (dry is 1) and at least two ropes hold it. Return 1 if it may be hauled, otherwise 0."),

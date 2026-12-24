@@ -150,8 +150,10 @@ int main(void) {
     c.chain(17, person("Kuchařka Božena", "Bozena the Cook", "npc_baker"),
         ("Rada vydrží zasedat do noci. Moje polévka ne.", "The Council can sit into the night. My soup cannot."), [
         gather(("Praporky na hostinu", "Flags for the Feast"),
-            ("Až stroj zase poběží, chci uvařit hostinu a k té patří praporky. Vítr mi je roznesl po celém nádvoří. Posbírej je.",
-             "Once the engine runs again I mean to cook a feast, and a feast wants flags. The wind has scattered mine all over the courtyard. Gather them."),
+            ("Chci uvařit hostinu pro lidi, co se starají o stroj. Mám už i praporky, jenže mi je vítr rozfoukal po "
+             "nádvoří a k polím. Posbírej je.",
+             "I want to cook a feast for the people who look after the machine. I've got flags for it, but the wind "
+             "blew them across the courtyard and towards the fields. Please gather them."),
             ("Čtyři praporky a ani jeden v polévce. To je letos nejlepší výsledek.",
              "Four flags and not one in the soup. That is the best result this year."),
             object="banner_0", prompt=("Zvednout praporek", "Pick up the flag"), count=4, goal=("Nádvoří s praporky", "The flag courtyard")),

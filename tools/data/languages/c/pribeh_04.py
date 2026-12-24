@@ -55,7 +55,7 @@ def fill(c):
              "One name is struck through so hard the paper tore. Ludmila does not want to talk about it. Not yet."),
             object="event_lectern", prompt=("Přečíst seznam členů", "Read the list of members"),
             found=("V seznamu je jedna řádka vyškrtnutá a pod škrtem zbylo jen písmeno V.",
-                   "One line of the list is struck out, and under the scratch only the letter V survives."),
+                   "Someone crossed out a line in the list. Only the letter W can still be read beneath the ink."),
             goal=("Stojan s knihou", "The book stand")),
     ], guild=True)
 

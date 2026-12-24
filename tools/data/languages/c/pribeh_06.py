@@ -122,8 +122,9 @@ int main(void) {
             ("Broňka potřebuje nové lano na měch a slíbila mi za něj háky. Lano je hotové, uzel na něm je taky. Dones jí ho.",
              "Bronwen needs a new rope for her bellows and has promised me hooks for it. The rope is ready, and so is the knot. Take it to her."),
             to=BRONKA, prompt=("Předat lano", "Hand over the rope"),
-            found=("Broňka: Pevné lano a poctivý uzel. Háky mu pošlu zítra. Na slib si ten uzel nechá.",
-                   "Bronwen: A sound rope and an honest knot. I shall send the hooks tomorrow. He can leave the knot on for the promise.")),
+            found=("Broňka: Pevné lano a poctivý uzel. Háky mu pošlu zítra. Tenhle uzel mi říká, že sliby bere vážně.",
+                   "Bronwen: A sound rope and a proper knot. I'll send his hooks tomorrow. A knot like this tells me "
+                   "he takes a promise seriously.")),
     ])
 
     c.chain(6, BRONKA, ("Každý kus železa vracím na tu hromadu, odkud jsem ho vzala. Jinak mi haldu nikdo nezkontroluje.",

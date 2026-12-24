@@ -137,13 +137,18 @@ int main(void) {
 
     c.chain(9, person("Strážná Milada", "Milly the Sentry", "npc_guard"),
         ("Zívám přesně na celou. Kdo mě zná, podle toho řídí hodiny.", "I yawn on the hour exactly. Those who know me set their clocks by it."), [
-        defend(("Schody k hloubce", "The Stairs to the Depths"),
-            ("Ze schodů do nejhlubší šachty lezou brouci. Když projdou, budou v chrámu dřív než ranní modlitba. Zapal signální oheň a drž je dole.",
-             "Bugs are crawling up the stairs from the deepest shaft. If they get through, they will be in the temple before morning prayers. Light the signal fire and keep them down."),
-            ("Schody jsou zase naše. Zívla jsem přesně v sedm, takže to trvalo, jak mělo.",
-             "The stairs are ours again. I yawned at seven sharp, so it took exactly as long as it should."),
-            object="torch", prompt=("Zapálit oheň a bránit schody", "Light the fire and guard the stairs"),
-            waves=[("bug", 3), ("bug", 4), ("bug", 3)], goal=("Schodiště", "The stairway")),
+        defend(("Pochodeň u chrámu", "The Temple Watch Torch"),
+            ("Brouci lezou z nejhlubší šachty a míří přes nádvoří k chrámu. Zapal signální pochodeň a drž je u ní, ať "
+             "se nedostanou mezi lidi.",
+             "Beetles are crawling out of the deepest shaft and crossing the courtyard towards the temple. Light the "
+             "watch torch and hold them there to keep them away from people."),
+            ("Přes nádvoří se nedostali. Ještě jsem stihla zívnout přesně v sedm. Jako vždycky na konci hlídky.",
+             "They didn't cross the courtyard. I still managed to yawn at seven sharp, as I always do at the end of "
+             "my watch."),
+            object="torch", prompt=("Zapálit pochodeň a bránit přístup",
+                                    "Light the torch and guard the approach"),
+            waves=[("bug", 3), ("bug", 4), ("bug", 3)], goal=("Signální pochodeň na nádvoří",
+                                                              "Watch torch in the courtyard")),
         cache(("Bedna se svíčkami", "The Candle Chest"),
             ("Svíčky na noční hlídku mám v bedně na nádvoří. Jenže u ní sedí kostlivci a nechtějí mě k ní pustit. "
              "Zažeň je a otevři bednu, než mi dohoří ta poslední.",

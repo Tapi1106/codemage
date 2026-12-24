@@ -49,9 +49,11 @@ def fill(c):
     ], guild=True)
 
     c.chain(11, ZORA, ("Co není napsané, to se nestalo. Proto píšu i o tom, co se nestalo.", "What is not written did not happen. So I write down what did not happen too."), [
-        delivery(("Listina pro starostku", "A Deed for the Mayor"),
-            ("Po každém otřesu se někomu rozbije dům a já to sepisuju. Dones ten sepis starostce, než ho odnese vítr.",
-             "Each tremor breaks somebody's house and I write it all down. Take this list to the mayor before the wind does."),
+        delivery(("Sčítání škod pro starostku", "A Damage Tally for the Mayor"),
+            ("Po každém otřesu se někomu poškodí dům a já to všechno zapisuju. Dones soupis škod starostce, než ho "
+             "odnese vítr.",
+             "Every tremor damages somebody's house and I write it all down. Take the damage tally to the mayor "
+             "before the wind carries it off."),
             to=person("Starostka Ota", "Mayor Ota", "npc_elder"), prompt=("Předat sepis", "Hand over the list"),
             found=("Ota: Osmadvacet oken a jedna věž. To je na jeden týden dost. Řekni Zoře, že ji mám za hrdinku.",
                    "Ota: Twenty-eight windows and one tower. That is enough for a week. Tell Nora I count her a hero.")),
