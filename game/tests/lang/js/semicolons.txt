@@ -1,0 +1,14 @@
+3
+undefined
+4 5
+AB
+jeden řádek
+5
+1 [ 1, 2, 3 ] { a: 1, b: 2 }
+3
+blok
+0
+1
+po komentáři
+25
+2 10

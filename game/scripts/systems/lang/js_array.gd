@@ -1,0 +1,526 @@
+extends RefCounted
+## Metody polí. Metody s funkcí (map, filter, forEach…) počítají jako cyklus, aby hra poznala kouzlo, které míří na víc
+## nepřátel.
+
+const V := preload("res://scripts/systems/lang/js_values.gd")
+const Texts := preload("res://scripts/systems/lang/js_text.gd")
+
+const METHODS := {"at": 1, "concat": 1, "entries": 0, "every": 1, "fill": 1, "filter": 1, "find": 1, "findIndex": 1, "findLast": 1,
+	"findLastIndex": 1, "flat": 0, "flatMap": 1, "forEach": 1, "includes": 1, "indexOf": 1, "join": 1, "keys": 0, "lastIndexOf": 1,
+	"map": 1, "pop": 0, "push": 1, "reduce": 1, "reduceRight": 1, "reverse": 0, "shift": 0, "slice": 2, "some": 1, "sort": 1, "splice": 2,
+	"toReversed": 0, "toSorted": 1, "toSpliced": 2, "toString": 0, "unshift": 1, "values": 0, "with": 2}
+const UNSUPPORTED := ["copyWithin", "toLocaleString"]
+
+
+static func arg(args: Array, at: int) -> Variant:
+	return args[at] if at < args.size() else null
+
+
+static func is_hole(value: Variant) -> bool:
+	return value is Vector2i and value == V.HOLE
+
+
+## Zavolá funkci pro každý prvek od začátku nebo od konce. step dostane (výsledek, prvek, pozice) a vrátí true, když má skončit.
+## with_holes projde i vynechaná místa.
+static func _each(rt, list: V.JsArray, args: Array, with_holes: bool, step: Callable, backwards := false) -> void:
+	var function: Variant = arg(args, 0)
+	if not rt.need_function(function):
+		return
+	var receiver: Variant = arg(args, 1)
+	var count := list.items.size()
+	rt.enter_loop()
+	for n in count:
+		var i := count - 1 - n if backwards else n
+		# Funkce smí pole měnit, proto se velikost hlídá v každém průchodu.
+		var missing := i >= list.items.size() or is_hole(list.items[i])
+		if missing and not with_holes:
+			if not rt.tick():
+				break
+			continue
+		var item: Variant = null if missing else list.items[i]
+		var before: int = rt._stats.actions
+		var out: Variant = rt.call_function(function, receiver, [item, float(i), list])
+		rt.loop_pass(before)
+		if rt._failed or not rt.tick() or step.call(out, item, i):
+			break
+	rt.leave_loop()
+
+
+static func at(rt, list: V.JsArray, args: Array) -> Variant:
+	var position: int = rt.to_whole(arg(args, 0))
+	if position < 0:
+		position += list.items.size()
+	return rt.item_at(list.items, position) if position >= 0 else null
+
+
+static func concat(rt, list: V.JsArray, args: Array) -> Variant:
+	var out := list.items.duplicate()
+	for value in args:
+		if value is V.JsArray:
+			out.append_array(value.items)
+		else:
+			out.append(value)
+		if not rt.fits_items(out.size()):
+			return null
+	rt.charge(out.size())
+	return rt.new_array(out)
+
+
+static func _iterator(rt, list: V.JsArray, mode: String) -> V.JsIterator:
+	return rt.Builtins.new_iterator(rt, "Array Iterator", list, mode)
+
+
+static func entries(rt, list: V.JsArray, _args: Array) -> Variant:
+	return _iterator(rt, list, "entries")
+
+
+static func keys(rt, list: V.JsArray, _args: Array) -> Variant:
+	return _iterator(rt, list, "keys")
+
+
+static func values(rt, list: V.JsArray, _args: Array) -> Variant:
+	return _iterator(rt, list, "values")
+
+
+static func every(rt, list: V.JsArray, args: Array) -> Variant:
+	var state := [true]
+	_each(rt, list, args, false, func(out, _item, _i):
+		state[0] = rt.truthy(out)
+		return not state[0])
+	return state[0]
+
+
+static func some(rt, list: V.JsArray, args: Array) -> Variant:
+	var state := [false]
+	_each(rt, list, args, false, func(out, _item, _i):
+		state[0] = rt.truthy(out)
+		return state[0])
+	return state[0]
+
+
+static func _search(rt, list: V.JsArray, args: Array, backwards: bool) -> Array:
+	var state := [null, -1.0]
+	_each(rt, list, args, true, func(out, item, i):
+		if not rt.truthy(out):
+			return false
+		state[0] = item
+		state[1] = float(i)
+		return true, backwards)
+	return state
+
+
+static func find(rt, list: V.JsArray, args: Array) -> Variant:
+	return _search(rt, list, args, false)[0]
+
+
+static func findIndex(rt, list: V.JsArray, args: Array) -> Variant:
+	return _search(rt, list, args, false)[1]
+
+
+static func findLast(rt, list: V.JsArray, args: Array) -> Variant:
+	return _search(rt, list, args, true)[0]
+
+
+static func findLastIndex(rt, list: V.JsArray, args: Array) -> Variant:
+	return _search(rt, list, args, true)[1]
+
+
+static func filter(rt, list: V.JsArray, args: Array) -> Variant:
+	var found := []
+	_each(rt, list, args, false, func(out, item, _i):
+		if rt.truthy(out):
+			found.append(item)
+		return false)
+	return rt.new_array(found)
+
+
+static func forEach(rt, list: V.JsArray, args: Array) -> Variant:
+	_each(rt, list, args, false, func(_out, _item, _i): return false)
+	return null
+
+
+static func map(rt, list: V.JsArray, args: Array) -> Variant:
+	var made := []
+	made.resize(list.items.size())
+	made.fill(V.HOLE)
+	_each(rt, list, args, false, func(out, _item, i):
+		made[i] = out
+		return false)
+	return rt.new_array(made)
+
+
+static func flatMap(rt, list: V.JsArray, args: Array) -> Variant:
+	var made := []
+	_each(rt, list, args, false, func(out, _item, _i):
+		if out is V.JsArray:
+			made.append_array(out.items.filter(func(item): return not is_hole(item)))
+		else:
+			made.append(out)
+		return not rt.fits_items(made.size()))
+	return rt.new_array(made)
+
+
+static func flat(rt, list: V.JsArray, args: Array) -> Variant:
+	var out := []
+	_flatten(rt, list.items, rt.to_whole(arg(args, 0), 1), out)
+	return rt.new_array(out)
+
+
+static func _flatten(rt, items: Array, depth: int, out: Array) -> void:
+	if not rt.enter_structure():
+		rt.leave_structure()
+		return
+	for item in items:
+		if item is V.JsArray and depth > 0:
+			_flatten(rt, item.items, depth - 1, out)
+		elif not is_hole(item):
+			out.append(item)
+		if not rt.tick() or not rt.fits_items(out.size()):
+			break
+	rt.leave_structure()
+
+
+static func _reduce(rt, list: V.JsArray, args: Array, backwards: bool) -> Variant:
+	if not rt.need_function(arg(args, 0)):
+		return null
+	var items := list.items
+	var order := range(items.size())
+	if backwards:
+		order.reverse()
+	order = order.filter(func(i): return not is_hole(items[i]))
+	var total: Variant = arg(args, 1)
+	if args.size() < 2:
+		if order.is_empty():
+			rt.throw_js("TypeError", "Reduce of empty array with no initial value", "reduce na prázdném poli nemá čím začít.", "reduce has nothing to start with on an empty array.",
+				"Přidej počáteční hodnotu, třeba reduce((a, b) => a + b, 0).", "Add a starting value, for example reduce((a, b) => a + b, 0).")
+			return null
+		total = items[order.pop_front()]
+	rt.enter_loop()
+	for i in order:
+		var before: int = rt._stats.actions
+		total = rt.call_function(args[0], null, [total, rt.item_at(list.items, i), float(i), list])
+		rt.loop_pass(before)
+		if rt._failed or not rt.tick():
+			break
+	rt.leave_loop()
+	return total
+
+
+static func reduce(rt, list: V.JsArray, args: Array) -> Variant:
+	return _reduce(rt, list, args, false)
+
+
+static func reduceRight(rt, list: V.JsArray, args: Array) -> Variant:
+	return _reduce(rt, list, args, true)
+
+
+static func includes(rt, list: V.JsArray, args: Array) -> Variant:
+	var wanted: Variant = arg(args, 0)
+	rt.charge(list.items.size())
+	for i in range(Texts.bound(rt, arg(args, 1), list.items.size(), 0), list.items.size()):
+		var item: Variant = rt.item_at(list.items, i)
+		if rt.same(item, wanted) or (item is float and wanted is float and is_nan(item) and is_nan(wanted)):
+			return true
+	return false
+
+
+static func indexOf(rt, list: V.JsArray, args: Array) -> Variant:
+	rt.charge(list.items.size())
+	for i in range(Texts.bound(rt, arg(args, 1), list.items.size(), 0), list.items.size()):
+		if not is_hole(list.items[i]) and rt.same(list.items[i], arg(args, 0)):
+			return float(i)
+	return -1.0
+
+
+static func lastIndexOf(rt, list: V.JsArray, args: Array) -> Variant:
+	rt.charge(list.items.size())
+	var size := list.items.size()
+	var from: int = rt.to_whole(arg(args, 1), size - 1) if args.size() > 1 else size - 1
+	for i in range(mini(from + size if from < 0 else from, size - 1), -1, -1):
+		if not is_hole(list.items[i]) and rt.same(list.items[i], arg(args, 0)):
+			return float(i)
+	return -1.0
+
+
+static func join(rt, list: V.JsArray, args: Array) -> Variant:
+	var gap: String = "," if arg(args, 0) == null else rt.to_text(args[0])
+	# Pole, které obsahuje samo sebe, se podruhé vypíše jako prázdný text.
+	if rt._joining.any(func(other): return is_same(other, list)):
+		return ""
+	rt._joining.append(list)
+	var parts := PackedStringArray()
+	var total := 0
+	if rt.enter_structure():
+		for item in list.items:
+			parts.append("" if item == null or item is Vector2i else rt.to_text(item))
+			total += parts[-1].length() + gap.length()
+			if rt._failed or total > rt.MAX_TEXT + gap.length():
+				break
+	rt.leave_structure()
+	rt._joining.pop_back()
+	rt.charge(total)
+	var out := gap.join(parts) if not rt._failed else ""
+	return out if rt.fits_text(out) else null
+
+
+static func toString(rt, list: V.JsArray, _args: Array) -> Variant:
+	return join(rt, list, [])
+
+
+## Zmrazené pole nejde měnit. Vrací true, když se smí pokračovat.
+static func _open(rt, list: V.JsArray, what: String, message: String) -> bool:
+	if not list.frozen:
+		return true
+	rt.throw_js("TypeError", message, "Pole je zmrazené, %s ho nemůže změnit." % what, "The array is frozen, %s cannot change it." % what,
+		"Vytvoř změněnou kopii: [...pole].", "Make a changed copy: [...list].")
+	return false
+
+
+static func push(rt, list: V.JsArray, args: Array) -> Variant:
+	if _open(rt, list, "push", "Cannot add property %d, object is not extensible" % list.items.size()) and rt.fits_items(list.items.size() + args.size()):
+		list.items.append_array(args)
+	return float(list.items.size())
+
+
+static func unshift(rt, list: V.JsArray, args: Array) -> Variant:
+	if _open(rt, list, "unshift", "Cannot add property %d, object is not extensible" % list.items.size()) and rt.fits_items(list.items.size() + args.size()):
+		rt.charge(list.items.size())
+		list.items = args.duplicate() + list.items
+	return float(list.items.size())
+
+
+static func pop(rt, list: V.JsArray, _args: Array) -> Variant:
+	if not _open(rt, list, "pop", "Cannot delete property '%d' of [object Array]" % (list.items.size() - 1)) or list.items.is_empty():
+		return null
+	var out: Variant = list.items.pop_back()
+	return null if is_hole(out) else out
+
+
+static func shift(rt, list: V.JsArray, _args: Array) -> Variant:
+	if not _open(rt, list, "shift", "Cannot remove array elements from a frozen array") or list.items.is_empty():
+		return null
+	rt.charge(list.items.size())
+	var out: Variant = list.items.pop_front()
+	return null if is_hole(out) else out
+
+
+static func slice(rt, list: V.JsArray, args: Array) -> Variant:
+	var size := list.items.size()
+	var from := Texts.bound(rt, arg(args, 0), size, 0)
+	var to := Texts.bound(rt, arg(args, 1), size, size)
+	rt.charge(maxi(to - from, 0))
+	return rt.new_array(list.items.slice(from, to) if to > from else [])
+
+
+static func splice(rt, list: V.JsArray, args: Array) -> Variant:
+	if not _open(rt, list, "splice", "Cannot add/remove sealed array elements"):
+		return null
+	var size := list.items.size()
+	var from := Texts.bound(rt, arg(args, 0), size, 0)
+	var count := clampi(rt.to_whole(args[1]), 0, size - from) if args.size() > 1 else (size - from if args.size() == 1 else 0)
+	if not rt.fits_items(size - count + maxi(args.size() - 2, 0)):
+		return null
+	rt.charge(size)
+	var removed := list.items.slice(from, from + count)
+	list.items = list.items.slice(0, from) + args.slice(2) + list.items.slice(from + count)
+	return rt.new_array(removed)
+
+
+static func reverse(rt, list: V.JsArray, _args: Array) -> Variant:
+	if _open(rt, list, "reverse", "Cannot assign to read only property '0' of object '[object Array]'"):
+		rt.charge(list.items.size())
+		list.items.reverse()
+	return list
+
+
+static func fill(rt, list: V.JsArray, args: Array) -> Variant:
+	if not _open(rt, list, "fill", "Cannot modify frozen array elements"):
+		return null
+	var size := list.items.size()
+	rt.charge(size)
+	for i in range(Texts.bound(rt, arg(args, 1), size, 0), Texts.bound(rt, arg(args, 2), size, size)):
+		list.items[i] = arg(args, 0)
+	return list
+
+
+static func _plain_copy(rt, list: V.JsArray) -> V.JsArray:
+	return rt.new_array(rt.iterate_all(list))
+
+
+static func toReversed(rt, list: V.JsArray, args: Array) -> Variant:
+	return reverse(rt, _plain_copy(rt, list), args)
+
+
+static func toSpliced(rt, list: V.JsArray, args: Array) -> Variant:
+	var copy := _plain_copy(rt, list)
+	splice(rt, copy, args)
+	return copy
+
+
+static func toSorted(rt, list: V.JsArray, args: Array) -> Variant:
+	return sort(rt, _plain_copy(rt, list), args)
+
+
+## pole.with(pozice, hodnota)
+static func with_item(rt, list: V.JsArray, args: Array) -> Variant:
+	var position: int = rt.to_whole(arg(args, 0))
+	var at_index := position + list.items.size() if position < 0 else position
+	if at_index < 0 or at_index >= list.items.size():
+		rt.throw_js("RangeError", "Invalid index : %s" % rt.to_text(arg(args, 0)), "Pole nemá pozici %d." % position, "The array has no position %d." % position)
+		return null
+	var copy := _plain_copy(rt, list)
+	copy.items[at_index] = arg(args, 1)
+	return copy
+
+
+## Změna array.length zkrátí pole, nebo ho doplní vynechanými místy.
+static func set_length(rt, list: V.JsArray, value: Variant) -> void:
+	var size: float = rt.to_number(value)
+	if not _open(rt, list, "length", "Cannot assign to read only property 'length' of object '[object Array]'") or not valid_length(rt, size):
+		return
+	var before := list.items.size()
+	list.items.resize(int(size))
+	for i in range(before, int(size)):
+		list.items[i] = V.HOLE
+
+
+static func valid_length(rt, size: float) -> bool:
+	if size < 0 or size != floorf(size) or size > 4294967295.0:
+		rt.throw_js("RangeError", "Invalid array length", "Délka pole musí být celé nezáporné číslo.", "The array length must be a whole number, zero or more.")
+		return false
+	return rt.fits_items(int(minf(size, 1e9)))
+
+
+# ---------------------------------------------------------------- řazení
+
+static func sort(rt, list: V.JsArray, args: Array) -> Variant:
+	var compare: Variant = arg(args, 0)
+	if compare != null and not compare is V.JsFunction:
+		rt.throw_js("TypeError", "The comparison function must be either a function or undefined: " + rt.inspect(compare), "sort čeká funkci (a, b) => a - b, nebo nic.", "sort expects a function (a, b) => a - b, or nothing.")
+		return null
+	if not _open(rt, list, "sort", "Cannot assign to read only property '0' of object '[object Array]'"):
+		return null
+	var items := []
+	var empty := 0
+	var holes := 0
+	for item in list.items:
+		if is_hole(item):
+			holes += 1
+		elif item == null:
+			empty += 1
+		else:
+			items.append(item)
+	rt.charge(items.size())
+	if compare == null:
+		items = _sort_as_text(rt, items)
+	else:
+		_sort_runs(rt, items, func(a, b):
+			var order: float = rt.to_number(rt.call_function(compare, null, [a, b]))
+			rt.tick()
+			return 0.0 if is_nan(order) else order)
+	if rt._failed:
+		return null
+	for i in empty:
+		items.append(null)
+	for i in holes:
+		items.append(V.HOLE)
+	list.items = items
+	return list
+
+
+## Výchozí sort řadí podle textu, takže 10 je před 9.
+static func _sort_as_text(rt, items: Array) -> Array:
+	var pairs := []
+	for i in items.size():
+		pairs.append([rt.to_text(items[i]), i])
+		if rt._failed:
+			return []
+	pairs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	return pairs.map(func(pair): return items[pair[1]])
+
+
+## Stejný postup jako V8 (TimSort): i špatná porovnávací funkce, třeba a > b, tak dá stejné pořadí jako v Node.
+static func _sort_runs(rt, items: Array, compare: Callable) -> void:
+	var size := items.size()
+	var shortest := size
+	var odd := 0
+	while shortest >= 64:
+		odd |= shortest & 1
+		shortest >>= 1
+	shortest += odd
+	var runs := []
+	var from := 0
+	while from < size and not rt._failed:
+		var count := _run_length(items, from, compare)
+		if count < shortest:
+			var wanted := mini(shortest, size - from)
+			_insert_sorted(rt, items, from, from + count, from + wanted, compare)
+			count = wanted
+		runs.append([from, count])
+		from += count
+		_merge_waiting(rt, items, runs, compare, false)
+	_merge_waiting(rt, items, runs, compare, true)
+
+
+## Délka už seřazeného úseku; klesající úsek rovnou otočí.
+static func _run_length(items: Array, from: int, compare: Callable) -> int:
+	var at_index := from + 1
+	if at_index >= items.size():
+		return 1
+	var falling: bool = compare.call(items[at_index], items[from]) < 0.0
+	at_index += 1
+	while at_index < items.size() and (compare.call(items[at_index], items[at_index - 1]) < 0.0) == falling:
+		at_index += 1
+	if falling:
+		var run := items.slice(from, at_index)
+		run.reverse()
+		for i in run.size():
+			items[from + i] = run[i]
+	return at_index - from
+
+
+static func _insert_sorted(rt, items: Array, from: int, start: int, to: int, compare: Callable) -> void:
+	for i in range(start, to):
+		var item: Variant = items[i]
+		var low := from
+		var high := i
+		while low < high:
+			var middle := low + (high - low) / 2
+			if compare.call(item, items[middle]) < 0.0:
+				high = middle
+			else:
+				low = middle + 1
+		if rt._failed:
+			return
+		items.remove_at(i)
+		items.insert(low, item)
+
+
+static func _merge_waiting(rt, items: Array, runs: Array, compare: Callable, all: bool) -> void:
+	while runs.size() > 1 and not rt._failed:
+		var n := runs.size() - 2
+		if all:
+			if n > 0 and runs[n - 1][1] < runs[n + 1][1]:
+				n -= 1
+		elif (n > 0 and runs[n - 1][1] <= runs[n][1] + runs[n + 1][1]) or (n > 1 and runs[n - 2][1] <= runs[n - 1][1] + runs[n][1]):
+			if runs[n - 1][1] < runs[n + 1][1]:
+				n -= 1
+		elif runs[n][1] > runs[n + 1][1]:
+			return
+		var left := items.slice(runs[n][0], runs[n][0] + runs[n][1])
+		var right := items.slice(runs[n + 1][0], runs[n + 1][0] + runs[n + 1][1])
+		var to: int = runs[n][0]
+		var i := 0
+		var j := 0
+		while i < left.size() or j < right.size():
+			if j < right.size() and (i >= left.size() or compare.call(right[j], left[i]) < 0.0):
+				items[to] = right[j]
+				j += 1
+			else:
+				items[to] = left[i]
+				i += 1
+			to += 1
+			if rt._failed:
+				return
+		runs[n][1] += runs[n + 1][1]
+		runs.remove_at(n + 1)

@@ -1,0 +1,12 @@
+nikdo5 Eva3 nikdo! xnull
+0 1 6 22
+[ 1, [ 2, 3 ], 2 ] [ 1, [], 0 ] 1 0 0 2
+undefined { a: 1 } undefined 7
+1024
+našel 2 nic
+já Jan [ 'Jan' ]
+Cannot read properties of undefined (reading 'name')
+já Eva já Petr já Bára
+11 plus none  bound plus 3
+(a, b) => a + b function none() {}
+[ 1, 2, 3, 4 ]

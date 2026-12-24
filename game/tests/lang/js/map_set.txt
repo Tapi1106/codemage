@@ -1,0 +1,31 @@
+Map(5) {
+  'a' => 1,
+  2 => 'b',
+  'c' => { x: 1 },
+  NaN => 'nan',
+  0 => 'zero'
+} 5 1 undefined true false nan zero
+true false [ 2, 'c', NaN, 0 ] [ 'b', { x: 1 }, 'nan', 'zero' ] [ 2, 'b' ]
+2 b
+c { x: 1 }
+NaN nan
+0 zero
+Set(4) { 3, 1, '1', 9 } 3 true true [ 3, 1, '1', 9 ] 4 [ 1, 2 ]
+1
+1
+9
+1 undefined 2 Map(2) { {} => 1, {} => 2 }
+[ [ 'a', 5 ], [ 'b', 2 ], [ 'r', 2 ], [ 'c', 1 ], [ 'd', 1 ] ] { a: 5, b: 2, r: 2, c: 1, d: 1 }
+živě 1
+živě 3
+živě 4
+živě 1
+živě 1
+živě 1
+živě 1
+živě 1
+živě 1
+{ value: [ 2, 'b' ], done: false } false [Map Entries] { [ 1, 2 ] } [Set Iterator] { 5 } undefined
+Map(0) {} Set(0) {} Map(1) { 'k' => Map(1) { 'i' => [ 1, 2 ] } } Set(2) { [ 1 ], { a: 1 } }
+0 Map(0) {}
+[ 2, 3 ] Set(4) { 1, 2, 3, 4 } [1,2,3] {}

@@ -1,0 +1,14 @@
+uvnitř
+3
+vně
+5
+ReferenceError: Cannot access 'early' before initialization
+Cannot access 'later' before initialization
+5 nahoře
+blok
+jiné
+jiné
+3
+Cannot access 'z' before initialization
+string undefined
+120 fact undefined
