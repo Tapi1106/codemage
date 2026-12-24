@@ -86,8 +86,8 @@ def fill(js):
     js.chain(6, person("Lávkař Prokop Prkno", "Prokop Plank the Bridge Walker", "npc_merchant"),
         ("Šlapu jen na každé druhé prkno. Některá lidem nepatří.", "I step on every second plank only. Some do not belong to people."), [
         repair(("Kmen na lávce", "The Trunk on the Walkway"),
-            ("Bouře hodila kmen přes lávku a průvod s kulisami stojí. Můj bratranec na něj čaruje, ale kouzlo jen hledá někoho, kdo tam vůbec není, a nic se nestane. Opravíš mu ho?",
-             "A storm threw a trunk across the walkway and the procession with the scenery has stopped. My cousin casts at it, but the spell only looks for somebody who is not there, and nothing happens. Will you fix it?"),
+            ("Bouře hodila kmen přes lávku a průvod s kulisami stojí. Můj bratranec na něj čaruje, ale kouzlo jen tak zabzučí a nic se nestane. Opravíš mu ho?",
+             "A storm threw a trunk across the walkway and the procession with the scenery has stopped. My cousin casts at it, but the spell just hums and nothing happens. Will you fix it?"),
             by=person("Bratranec Štěpán", "Stephen the Cousin", "npc_villager"), obstacle="log", prompt=("Opravit Štěpánovo kouzlo", "Fix Stephen's spell")),
         delivery(("Prkna pro kostýmy", "Planks for the Costumes"),
             ("Mám z lávky zbylá prkna a kostymérka by je chtěla na stojan. Doneseš jí je? Kdybych šel já, šlapal bych jen na každé druhé a byl bych tam zítra.",

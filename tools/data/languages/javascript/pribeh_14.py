@@ -54,8 +54,8 @@ console.log(r);
     js.chain(14, person("Vrátný soudu Leopold Závada", "Leopold Snag the Porter", "npc_guard"),
         ("Na jméno se ptám dvakrát. Poprvé obvykle lžou.", "I ask a name twice. The first time people usually lie."), [
         repair(("Trám v soudní bráně", "The Beam in the Court Gate"),
-            ("Ze stropu soudní brány spadl trám a nikdo se nedostane k přelíčení. Kolega to zkouší kouzlem, ale to se zadrhne na prvním špatném vstupu a dál nepokračuje. Opravíš mu ho?",
-             "A beam fell from the court gate roof and nobody can get in for the hearing. A colleague tries a spell, but it chokes on the first bad input and goes no further. Will you mend it?"),
+            ("Ze stropu soudní brány spadl trám a nikdo se nedostane k přelíčení. Kolega to zkouší kouzlem, ale to se v půli zadrhne a dál nepokračuje. Opravíš mu ho?",
+             "A beam fell from the court gate roof and nobody can get in for the hearing. A colleague tries a spell, but it chokes halfway and goes no further. Will you mend it?"),
             by=person("Kolega Vilík", "Willie the Colleague", "npc_villager"), obstacle="log", prompt=("Opravit Vilíkovo kouzlo", "Fix Willie's spell")),
         delivery(("Jméno do seznamu", "A Name for the List"),
             ("Sestřenice stojí ve frontě s ranečkem a nemůže dál, dokud nedostanu její jméno. Ona mi ho ale nechce říct, protože jí ho režisér ukradl z plakátu. Dones jí moji cedulku, ať ho na ni napíše.",

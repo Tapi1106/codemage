@@ -78,8 +78,8 @@ def fill(js):
                 solution="function lampy(pocet) {\n    let n = 0;\n    for (let i = 1; i <= pocet; i++) {\n        if (i % 3 === 0) { n++; }\n    }\n    return n;\n}\n",
                 tests=[show([10], 3), show([9], 3), hide([0], 0), hide([3], 1)])),
         repair(("Balvan u ústí štoly", "The Boulder at the Adit"),
-            ("Lavina zavalila ústí štoly a za ní zůstala svačina. Můj parťák na balvan hází kouzlo v cyklu, ale vždycky to skončí jen prskáním. Spravíš mu to?",
-             "A slide has blocked the adit and my lunch is behind it. My mate keeps throwing a looping spell at the boulder but it only ever fizzes. Can you set it right?"),
+            ("Lavina zavalila ústí štoly a za ní zůstala svačina. Můj parťák na balvan hází jedno kouzlo za druhým, ale vždycky to skončí jen prskáním. Spravíš mu to?",
+             "A slide has blocked the adit and my lunch is behind it. My mate keeps throwing spell after spell at the boulder but they only ever fizz. Can you set it right?"),
             by=person("Parťák Ondra", "Andy the Mate", "npc_villager"), obstacle="rock_big", prompt=("Opravit Ondrovo kouzlo", "Fix Andy's spell")),
     ])
 
