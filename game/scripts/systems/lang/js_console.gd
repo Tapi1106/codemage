@@ -35,7 +35,7 @@ static func _write(rt, text: String) -> void:
 
 static func console_dir(rt, _this: Variant, args: Array) -> Variant:
 	var levels: Variant = rt.get_member(args[1], "depth") if arg(args, 1) is V.JsObject else null
-	_write(rt, rt.inspect(arg(args, 0), rt.to_whole(levels, 2) if not levels is Vector2i else 1000))
+	_write(rt, rt.inspect(arg(args, 0), mini(rt.to_whole(levels, 2), 100) if not levels is Vector2i else 100))
 	return null
 
 

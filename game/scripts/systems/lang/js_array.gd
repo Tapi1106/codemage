@@ -187,7 +187,7 @@ static func _flatten(rt, items: Array, depth: int, out: Array) -> void:
 		return
 	for item in items:
 		if item is V.JsArray and depth > 0:
-			rt.nested(3, _flatten.bind(rt, item.items, depth - 1, out))
+			rt.nested(4, _flatten.bind(rt, item.items, depth - 1, out))
 		elif not is_hole(item):
 			out.append(item)
 		if not rt.tick() or not rt.fits_items(out.size()):

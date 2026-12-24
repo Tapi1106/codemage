@@ -84,7 +84,7 @@ func _value(value: Variant, depth: int, typed: bool) -> String:
 	if value is float:
 		return "-0" if value == 0.0 and 1.0 / value < 0.0 else V.Num.to_text(value)
 	if value is V.JsObject:
-		return _object(value, depth)
+		return _object(value, depth) if depth < 10 else _rt.nested(7, _object.bind(value, depth))
 	if value is Object:
 		return "%s {}" % value.kind
 	if value is PackedInt32Array:

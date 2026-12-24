@@ -409,7 +409,7 @@ static func _clone(rt, value: Variant, done: Dictionary) -> Variant:
 		if rt._thrown is V.JsObject:
 			rt._thrown.hide("name", "DataCloneError")
 		return null
-	var out: Variant = rt.nested(4, _clone_object.bind(rt, value, done)) if rt.tick() and rt.enter_structure() else null
+	var out: Variant = rt.nested(5, _clone_object.bind(rt, value, done)) if rt.tick() and rt.enter_structure() else null
 	rt.leave_structure()
 	return out
 

@@ -83,7 +83,7 @@ func _write(holder: Variant, key: String, value: Variant, indent: String) -> Var
 			_circular(i, key)
 			return null
 	_path.append([value, key])
-	var out: Variant = _rt.nested(2, _structure.bind(value, indent)) if _rt.enter_structure() else null
+	var out: Variant = _rt.nested(5, _structure.bind(value, indent)) if _rt.enter_structure() else null
 	_rt.leave_structure()
 	_path.pop_back()
 	return out
@@ -169,7 +169,7 @@ static func _revive(rt, holder: V.JsObject, key: String, change: V.JsFunction) -
 	var value: Variant = rt.get_member(holder, key)
 	if value is V.JsObject and rt.tick():
 		for inner in rt.own_keys(value):
-			var made: Variant = rt.nested(4, _revive.bind(rt, value, inner, change))
+			var made: Variant = rt.nested(6, _revive.bind(rt, value, inner, change))
 			if rt._failed:
 				return null
 			if made == null:
@@ -217,7 +217,7 @@ func _read() -> Variant:
 		"{", "[":
 			var out: Variant = null
 			if _rt.enter_structure():
-				out = _rt.nested(3, _read_object if c == "{" else _read_array)
+				out = _rt.nested(5, _read_object if c == "{" else _read_array)
 			_rt.leave_structure()
 			return out
 		'"':
