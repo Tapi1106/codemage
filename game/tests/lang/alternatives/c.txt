@@ -1285,3 +1285,594 @@ int probud(int *stav) {
     stav[0] = 1;
     return puvodni;
 }
+### r7_q02
+typedef struct {
+    int vyhry;
+    int prohry;
+} Rytir;
+
+int body(Rytir r) {
+    int b = r.vyhry * 3 - r.prohry;
+    if (b < 0) {
+        b = 0;
+    }
+    return b;
+}
+### r7_q02
+typedef struct {
+    int vyhry;
+    int prohry;
+} Rytir;
+
+int body(Rytir r) {
+    int soucet = 0;
+    for (int i = 0; i < r.vyhry; i++) soucet += 3;
+    soucet -= r.prohry;
+    return soucet > 0 ? soucet : 0;
+}
+### r7_q03
+typedef struct {
+    int sila;
+    int unava;
+} Panos;
+
+void vycvik(Panos *p) {
+    p->sila += 2;
+    p->unava += 1;
+}
+
+int trenink(int sila) {
+    Panos p = {sila, 0};
+    vycvik(&p);
+    return p.sila;
+}
+### r7_q03
+typedef struct {
+    int sila;
+    int unava;
+} Panos;
+
+Panos vycvik(Panos p) {
+    p.sila = p.sila + 2;
+    p.unava++;
+    return p;
+}
+
+int trenink(int sila) {
+    Panos p = {sila, 0};
+    p = vycvik(p);
+    return p.sila;
+}
+### r7_q04
+#include <stdbool.h>
+
+typedef struct {
+    int zlato;
+    bool zamceno;
+} Pokladna;
+
+void vyber(Pokladna *p, int castka) {
+    if (!p->zamceno && p->zlato >= castka) {
+        p->zlato -= castka;
+    }
+}
+
+int zustatek(int zlato, bool zamceno, int castka) {
+    Pokladna p = {zlato, zamceno};
+    Pokladna *adresa = &p;
+    vyber(adresa, castka);
+    return p.zlato;
+}
+### r7_q04
+#include <stdbool.h>
+
+typedef struct {
+    int zlato;
+    bool zamceno;
+} Pokladna;
+
+void vyber(Pokladna *p, int castka) {
+    if (!(*p).zamceno && (*p).zlato >= castka) {
+        (*p).zlato -= castka;
+    }
+}
+
+int zustatek(int zlato, bool zamceno, int castka) {
+    Pokladna p;
+    p.zlato = zlato;
+    p.zamceno = zamceno;
+    vyber(&p, castka);
+    return p.zlato;
+}
+### r7_q06
+typedef struct {
+    int koupeno;
+    int zbylo;
+} Nakup;
+
+Nakup nakup(int zlato, int cena, int kusu) {
+    Nakup n = {0, zlato};
+    while (n.koupeno < kusu && n.zbylo >= cena) {
+        n.zbylo -= cena;
+        n.koupeno++;
+    }
+    return n;
+}
+### r7_q06
+typedef struct {
+    int koupeno;
+    int zbylo;
+} Nakup;
+
+Nakup nakup(int zlato, int cena, int kusu) {
+    int mozno = zlato / cena;
+    int pocet = mozno < kusu ? mozno : kusu;
+    Nakup vysledek;
+    vysledek.koupeno = pocet;
+    vysledek.zbylo = zlato - pocet * cena;
+    return vysledek;
+}
+### r7_q08
+typedef struct {
+    int vydrz;
+} Stit;
+
+void opotrebit(Stit *stity, int pocet) {
+    for (int i = 0; i < pocet; i++) {
+        if (stity[i].vydrz > 0) {
+            stity[i].vydrz--;
+        }
+    }
+}
+### r7_q08
+typedef struct {
+    int vydrz;
+} Stit;
+
+void opotrebit(Stit *stity, int pocet) {
+    for (int i = 0; i < pocet; i++) {
+        Stit *s = &stity[i];
+        if (s->vydrz > 0) {
+            s->vydrz -= 1;
+        }
+    }
+}
+### r7_q09
+typedef struct {
+    int sila;
+    int zraneny;
+} Rytir;
+
+int vyber(const Rytir *r, int pocet) {
+    int nej = -1;
+    for (int i = 0; i < pocet; i++) {
+        if (r[i].zraneny) continue;
+        if (nej == -1 || r[i].sila > r[nej].sila) {
+            nej = i;
+        }
+    }
+    return nej;
+}
+### r7_q09
+typedef struct {
+    int sila;
+    int zraneny;
+} Rytir;
+
+int vyber(const Rytir *r, int pocet) {
+    int index = -1;
+    int max = -1;
+    int i = 0;
+    while (i < pocet) {
+        const Rytir *k = r + i;
+        if (k->zraneny == 0 && k->sila > max) {
+            max = k->sila;
+            index = i;
+        }
+        i++;
+    }
+    return index;
+}
+### r7_q11
+typedef struct {
+    int sirka;
+    int vyska;
+    int dvojity;
+} Prapor;
+
+int platno(Prapor p) {
+    int plocha = p.sirka * p.vyska;
+    if (p.dvojity == 1) {
+        plocha *= 2;
+    }
+    return plocha;
+}
+### r7_q11
+#include <stdbool.h>
+
+typedef struct {
+    int sirka;
+    int vyska;
+    bool dvojity;
+} Prapor;
+
+int platno(Prapor p) {
+    return p.sirka * p.vyska * (p.dvojity ? 2 : 1);
+}
+### field_07_1
+typedef struct {
+    int a;
+    int b;
+} Obdelnik;
+
+int obsah(Obdelnik o) {
+    int plocha = o.a * o.b;
+    return plocha;
+}
+### field_07_2
+typedef struct {
+    int rok;
+} Kniha;
+
+int stari(const Kniha *k) {
+    return 1500 - (*k).rok;
+}
+### field_07_3
+typedef struct {
+    int pocet;
+} Sklad;
+
+void pridej(Sklad *s) {
+    s->pocet++;
+}
+### field_07_4
+typedef struct {
+    int vaha;
+} Balik;
+
+int vaha(const Balik *b, int n) {
+    int s = 0;
+    while (n > 0) {
+        s += b->vaha;
+        b++;
+        n--;
+    }
+    return s;
+}
+### field_07_5
+enum Barva { CERVENA, MODRA, ZELENA };
+typedef struct {
+    enum Barva barva;
+} Vlajka;
+
+int cervena(Vlajka v) {
+    switch (v.barva) {
+        case CERVENA:
+            return 1;
+        default:
+            return 0;
+    }
+}
+### field_07_6
+typedef struct {
+    int kamen;
+    int vraceno;
+} Pujcka;
+
+int nevraceno(const Pujcka p[], int n) {
+    int vracenych = 0;
+    for (int i = 0; i < n; i++) vracenych += p[i].vraceno;
+    return n - vracenych;
+}
+### r8_q02
+int ctyrikrat(int x) {
+    return x * 4;
+}
+
+int opakuj(int (*kouzlo)(int), int x, int kolikrat) {
+    for (int i = 0; i < kolikrat; i++) {
+        x = kouzlo(x);
+    }
+    return x;
+}
+
+int zkouska(int x, int kolikrat) {
+    return opakuj(ctyrikrat, x, kolikrat);
+}
+### r8_q02
+int ctyrikrat(int x) {
+    return x * 4;
+}
+
+int opakuj(int (*kouzlo)(int), int x, int kolikrat) {
+    if (kolikrat == 0) {
+        return x;
+    }
+    return opakuj(kouzlo, (*kouzlo)(x), kolikrat - 1);
+}
+
+int zkouska(int x, int kolikrat) {
+    return opakuj(ctyrikrat, x, kolikrat);
+}
+### r8_q03
+void serad(int *lahve, int pocet) {
+    for (int i = 0; i < pocet - 1; i++) {
+        for (int j = 0; j < pocet - i - 1; j++) {
+            if (lahve[j] > lahve[j + 1]) {
+                int t = lahve[j];
+                lahve[j] = lahve[j + 1];
+                lahve[j + 1] = t;
+            }
+        }
+    }
+}
+### r8_q03
+void serad(int *lahve, int pocet) {
+    for (int i = 0; i + 1 < pocet; i++) {
+        for (int j = i + 1; j < pocet; j++) {
+            if (lahve[i] > lahve[j]) {
+                int t = lahve[i];
+                lahve[i] = lahve[j];
+                lahve[j] = t;
+            }
+        }
+    }
+}
+### r8_q05
+int najdi(const int *roky, int pocet, int rok) {
+    int levy = 0;
+    int pravy = pocet - 1;
+    while (levy <= pravy) {
+        int prostredni = (levy + pravy) / 2;
+        if (roky[prostredni] == rok) {
+            return prostredni;
+        } else if (roky[prostredni] > rok) {
+            pravy = prostredni - 1;
+        } else {
+            levy = prostredni + 1;
+        }
+    }
+    return -1;
+}
+### r8_q05
+int hledej(const int *roky, int od, int po, int rok) {
+    if (od >= po) return -1;
+    int s = od + (po - od) / 2;
+    if (roky[s] == rok) return s;
+    if (roky[s] < rok) return hledej(roky, s + 1, po, rok);
+    return hledej(roky, od, s, rok);
+}
+
+int najdi(const int *roky, int pocet, int rok) {
+    return hledej(roky, 0, pocet, rok);
+}
+### r8_q06
+#include <stdlib.h>
+
+int od_nejsilnejsiho(const void *a, const void *b) {
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (x < y) - (x > y);
+}
+
+void seradit(int *sily, int pocet) {
+    qsort(sily, pocet, sizeof(int), od_nejsilnejsiho);
+}
+### r8_q06
+#include <stdlib.h>
+
+int od_nejsilnejsiho(const void *a, const void *b) {
+    int x = *(const int *)a;
+    int y = *(const int *)b;
+    return (y > x) - (y < x);
+}
+
+void seradit(int *sily, int pocet) {
+    qsort(sily, pocet, sizeof(int), &od_nejsilnejsiho);
+}
+### r8_q08
+int tezky(int vaha) {
+    return vaha > 100;
+}
+
+int sudy(int vaha) {
+    return vaha % 2 == 0;
+}
+
+int spocitej(const int *vahy, int pocet, int (*vyhovuje)(int)) {
+    int vyhovujici = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (vyhovuje(vahy[i]) == 1) {
+            vyhovujici++;
+        }
+    }
+    return vyhovujici;
+}
+
+int kontrola(const int *vahy, int pocet, int druh) {
+    if (druh == 1) {
+        return spocitej(vahy, pocet, tezky);
+    }
+    return spocitej(vahy, pocet, sudy);
+}
+### r8_q08
+int tezky(int vaha) {
+    return vaha > 100;
+}
+
+int sudy(int vaha) {
+    return vaha % 2 == 0;
+}
+
+int spocitej(const int *vahy, int pocet, int (*vyhovuje)(int)) {
+    int n = 0;
+    while (pocet--) n += (*vyhovuje)(*vahy++);
+    return n;
+}
+
+int kontrola(const int *vahy, int pocet, int druh) {
+    if (druh == 1) {
+        return spocitej(vahy, pocet, tezky);
+    }
+    return spocitej(vahy, pocet, sudy);
+}
+### r8_q09
+#include <stdlib.h>
+
+int porovnej(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;
+}
+
+int ruzne(int *runy, int pocet) {
+    if (pocet == 0) return 0;
+    qsort(runy, pocet, sizeof(runy[0]), porovnej);
+    int ruznych = 1;
+    for (int i = 1; i < pocet; i++) {
+        if (runy[i] != runy[i - 1]) ruznych++;
+    }
+    return ruznych;
+}
+### r8_q09
+int ruzne(int *runy, int pocet) {
+    int ruznych = 0;
+    for (int i = 0; i < pocet; i++) {
+        int uz_byla = 0;
+        for (int j = 0; j < i; j++) {
+            if (runy[j] == runy[i]) {
+                uz_byla = 1;
+                break;
+            }
+        }
+        if (!uz_byla) {
+            ruznych++;
+        }
+    }
+    return ruznych;
+}
+### r8_q10
+int vestba(const int *roky, int pocet, int rok) {
+    int lo = 0;
+    int hi = pocet - 1;
+    while (lo <= hi) {
+        int stred = lo + (hi - lo) / 2;
+        if (roky[stred] == rok) {
+            return stred;
+        }
+        if (roky[stred] < rok) {
+            lo = stred + 1;
+        } else {
+            hi = stred - 1;
+        }
+    }
+    return -1;
+}
+### r8_q10
+int vestba(const int *roky, int pocet, int rok) {
+    int lo = 0;
+    int hi = pocet;
+    while (lo < hi) {
+        int stred = (lo + hi) / 2;
+        if (roky[stred] == rok) return stred;
+        if (roky[stred] < rok) lo = ++stred;
+        else hi = stred;
+    }
+    return -1;
+}
+### r8_q11
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int vaha;
+} Golem;
+
+int porovnej(const void *a, const void *b) {
+    const Golem *x = a;
+    const Golem *y = b;
+    if (x->vaha != y->vaha) {
+        return y->vaha - x->vaha;
+    }
+    return x->id - y->id;
+}
+
+void serad(Golem *golemove, int pocet) {
+    qsort(golemove, pocet, sizeof(Golem), porovnej);
+}
+### r8_q11
+typedef struct {
+    int id;
+    int vaha;
+} Golem;
+
+void serad(Golem *golemove, int pocet) {
+    for (int i = 0; i < pocet; i++) {
+        for (int j = 0; j < pocet - 1 - i; j++) {
+            Golem a = golemove[j];
+            Golem b = golemove[j + 1];
+            if (a.vaha < b.vaha || (a.vaha == b.vaha && a.id > b.id)) {
+                golemove[j] = b;
+                golemove[j + 1] = a;
+            }
+        }
+    }
+}
+### field_08_1
+#include <stdlib.h>
+
+int porovnej(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;
+}
+
+void serad(int *p, int n) {
+    qsort(p, n, sizeof *p, porovnej);
+}
+### field_08_2
+int je_tam(const int *p, int n, int x) {
+    for (int i = 0; i < n; i++) {
+        if (p[i] == x) return 1;
+    }
+    return 0;
+}
+### field_08_3
+int mensi(int a, int b) {
+    return a < b ? a : b;
+}
+
+int vetsi(int a, int b) {
+    return a > b ? a : b;
+}
+
+int vyber(int a, int b) {
+    int (*f)(int, int);
+    f = &vetsi;
+    return (*f)(a, b);
+}
+### field_08_4
+int zdvoj(int x) {
+    return x * 2;
+}
+
+int pouzij(int (*f)(int), int x) {
+    int y = (*f)(x);
+    return y;
+}
+
+int vysledek(int x) {
+    return pouzij(zdvoj, x);
+}
+### field_08_5
+void srovnej(int *a, int *b) {
+    if (*a > *b) {
+        int t = *a;
+        *a = *b;
+        *b = t;
+    }
+}
+### field_08_6
+int vpred(int poloha, int kroky) { return poloha + kroky; }
+int vzad(int poloha, int kroky) { return poloha - kroky; }
+
+int posun(int poloha, int kroky, int kam) {
+    int (*funkce)(int, int) = kam > 0 ? vpred : vzad;
+    return funkce(poloha, kroky);
+}
