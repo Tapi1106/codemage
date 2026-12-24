@@ -4,8 +4,8 @@ from kit import code, hide, io, show
 
 def fill(c):
     c.program("r10_kovarna", "forgemaster", ("Uhlí na ingoty", "Coal for ingots"),
-        ("Na každý ingot spálím tři lopaty uhlí. Program má přečíst počet ingotů a vypsat dva řádky: „ingoty: 4“ a „uhli: 12“. Kolega ho psal ve spěchu a načtené číslo se k němu nedostane. Oprav ho.",
-         "Every ingot costs me three shovels of coal. The program should read the number of ingots and print two lines: “ingoty: 4” and “uhli: 12”. My colleague wrote it in a hurry and the number never reaches the variable. Fix it."),
+        ("Na každý ingot spálím tři lopaty uhlí. Oprav načítání počtu ingotů. Pro vstup 4 má program vypsat „ingoty: 4“ a na druhý řádek „uhli: 12“. Čísla se mění podle vstupu.",
+         "Every ingot takes three shovels of coal. Fix how the program reads the number of ingots. For input 4, print “ingoty: 4” and then “uhli: 12” on the next line. The numbers depend on the input."),
         starter=code(r"""
             #include <stdio.h>
 
@@ -34,8 +34,8 @@ def fill(c):
                 "scanf needs to know where to write. That is why it takes the address of the variable, not its value.")])
 
     c.program("r10_q01", "courier", ("Kolik vozů přistavit", "How many wagons to bring"),
-        ("Vezu balíky z brány do města. Na vstupu je nejdřív jejich počet a pak váha každého v kilech. Vypiš „celkem: 120 kg“ a na další řádek „vozu: 2“. Jeden vůz uveze 100 kg a náklad se dá rozdělit libovolně. Bez balíků nepotřebuju žádný vůz.",
-         "I haul parcels from the gate to the town. The input gives their count first and then the weight of each in kilos. Print “celkem: 120 kg” and on the next line “vozu: 2”. One wagon carries 100 kg and the load can be split any way. With no parcels I need no wagon."),
+        ("Vezu balíky z brány do města. Na vstupu je počet balíků a pak jejich nezáporné celočíselné hmotnosti v kilogramech. Vypiš celkovou hmotnost a nejmenší potřebný počet vozů ve formátu „celkem: 120 kg“ a na dalším řádku „vozu: 2“. Jeden vůz uveze 100 kg a náklad se dá libovolně rozdělit. Pro nulový náklad vypiš nula vozů.",
+         "I haul parcels from the gate to town. The input gives the parcel count followed by their non-negative whole-number weights in kilograms. Print the total weight and the minimum number of wagons, for example “celkem: 120 kg” and “vozu: 2” on separate lines. One wagon holds 100 kg and the load can be divided freely. A load of zero needs no wagons."),
         starter=code(r"""
             #include <stdio.h>
 
@@ -76,8 +76,8 @@ def fill(c):
                 "Whole-number division rounds down. Add one less than the divisor before dividing and it rounds up.")])
 
     c.program("r10_q02", "linker", ("Cena řetězu", "The price of a chain"),
-        ("Spojuju věci řetězy a účtuju za články. Na vstupu je cena jednoho článku s desetinnou tečkou a pak počet článků. Vypiš „cena: 10.00“, vždy na dvě desetinná místa.",
-         "I join things with chains and charge by the link. The input gives the price of one link with a decimal point and then the number of links. Print “cena: 10.00”, always with two decimal places."),
+        ("Za řetěz účtuju podle počtu článků. Na vstupu je cena jednoho článku s desetinnou tečkou a pak celočíselný počet článků. Vypiš celkovou cenu ve formátu „cena: 10.00“. Vždy vypiš dvě desetinná místa.",
+         "I charge by the link. The input gives the price of one link with a decimal point, followed by the whole-number count of links. Print the total price in the format “cena: 10.00”, always with two decimal places."),
         starter=code(r"""
             #include <stdio.h>
 
@@ -127,8 +127,8 @@ def fill(c):
                ("Znak je v C také číslo. Písmeno o dvě dál dostaneš přičtením dvojky.", "A character is a number in C too. Adding two gives the letter two places further.")])
 
     c.program("r10_q04", "courier", ("Nejtěžší zásilka dne", "The heaviest delivery of the day"),
-        ("Váhy balíků ti budu diktovat, dokud nepřijde konec vstupu. Kolik jich bude, předem nevím. Vypiš „pocet: 3“ a na další řádek „nejtezsi: 45“. Váhy jsou kladná celá čísla. Když nepřijde nic, obě hodnoty jsou 0.",
-         "I will read you parcel weights until the input ends. I do not know in advance how many there will be. Print “pocet: 3” and on the next line “nejtezsi: 45”. Weights are positive whole numbers. If nothing comes, both values are 0."),
+        ("Hmotnosti balíků ti diktuju až do konce vstupu. Jsou to kladná celá čísla. Vypiš počet balíků a hmotnost nejtěžšího ve formátu „pocet: 3“ a na druhém řádku „nejtezsi: 45“. Když nepřijde žádný balík, obě čísla jsou 0.",
+         "I will read out parcel weights until the input ends. They are positive integers. Print the parcel count and the heaviest weight in the format “pocet: 3” and “nejtezsi: 45” on separate lines. If there are no parcels, both numbers are 0."),
         starter=code(r"""
             #include <stdio.h>
 
@@ -170,8 +170,8 @@ def fill(c):
                 "scanf returns how many values it managed to read. The loop runs while that is 1.")])
 
     c.program("r10_q05", "translator", ("Počty v cizím zápisu", "Sums in a foreign hand"),
-        ("Kupci z jihu mi posílají příklady jako „7 + 5“, s mezerami kolem znaménka. Znaménka jsou +, - a *. Program má vypsat jen výsledek. Teď si splete mezeru se znaménkem. Oprav ho.",
-         "Merchants from the south send me sums like “7 + 5”, with spaces around the sign. The signs are +, - and *. The program should print just the result. Right now it mistakes the space for the sign. Fix it."),
+        ("Kupci z jihu mi posílají příklady jako „7 + 5“ nebo „9+1“. Mezery kolem operátoru jsou volitelné. Na vstupu jsou dvě celá čísla a mezi nimi +, - nebo *. Vypiš jen výsledek. Program teď zaměňuje mezeru za operátor.",
+         "Merchants from the south send me sums like “7 + 5” or “9+1”. Spaces around the operator are optional. The input has two integers with +, - or * between them. Print only the result. The program currently mistakes a space for the operator."),
         starter=code(r"""
             #include <stdio.h>
 
@@ -213,8 +213,8 @@ def fill(c):
                ("Mezera ve formátu scanf znamená „přeskoč všechna bílá místa“.", "A space in a scanf format means “skip all whitespace”.")])
 
     c.program("r10_q06", "forgemaster", ("Jméno do rukojeti", "A name on the hilt"),
-        ("Do rukojeti vyryju celé jméno majitele i s příjmením. Na vstupu je jeden řádek. Vypiš „Vitej, Jana Mala! (9 znaku)“, kde číslo je délka jména bez konce řádku.",
-         "I engrave the owner's full name on the hilt, surname included. The input is a single line. Print “Vitej, Jana Mala! (9 znaku)”, where the number is the length of the name without the line break."),
+        ("Do rukojeti vyryju celé jméno i s příjmením. Na vstupu je jeden řádek s nejvýš 63 znaky ASCII, klidně i prázdný nebo bez závěrečného odřádkování. Vypiš jméno i s mezerami a jeho délku bez znaku konce řádku, například „Vitej, Jana Mala! (9 znaku)“.",
+         "I engrave the full name on the hilt. The input is a single line of up to 63 ASCII characters. It may be empty or have no final newline. Print the name, including any spaces, and its length excluding the newline, for example “Vitej, Jana Mala! (9 znaku)”."),
         starter=code(r"""
             #include <stdio.h>
             #include <string.h>
@@ -245,8 +245,8 @@ def fill(c):
         tests=[io("Jana Mala\n", "Vitej, Jana Mala! (9 znaku)\n"), io("Borek\n", "Vitej, Borek! (5 znaku)\n"),
                io("Ota Stary z Lhoty", "Vitej, Ota Stary z Lhoty! (17 znaku)\n", False), io("\n", "Vitej, ! (0 znaku)\n", False)],
         hints=[("%s skončí u první mezery. Potřebuješ přečíst celý řádek najednou.", "%s stops at the first space. You need to read the whole line at once."),
-               ("fgets(pole, velikost, stdin) přečte řádek i s koncem řádku. Ten pak přepiš ukončovací nulou.",
-                "fgets(array, size, stdin) reads the line including the line break. Then overwrite the break with the terminating zero.")])
+               ("fgets(pole, velikost, stdin) přečte i znak konce řádku, pokud na něj zbývá místo. Pokud ho najdeš na konci textu, nahraď ho koncovou nulou.",
+                "fgets(array, size, stdin) reads the newline if it fits. If the last character is a newline, replace it with a terminating zero.")])
 
     c.parsons("r10_q07", "translator", ("Šifra v číslicích", "A cipher in the digits"),
         ("V kupeckých dopisech bývá schovaný klíč: součet všech číslic v textu. Funkce isdigit z ctype.h pozná, že znak je číslice. Seřaď řádky, dva nepatří nikam.",
@@ -261,8 +261,8 @@ def fill(c):
                ("Znak '7' není číslo 7. Rozdíl od znaku '0' ti dá jeho hodnotu.", "The character '7' is not the number 7. Its distance from '0' gives you the value.")])
 
     c.program("r10_q08", "linker", ("Kde se řetěz přetrhl", "Where the chain broke"),
-        ("Posílám čísla, která se mají sečíst, a cestou se do nich občas vloudí nesmysl. Když přijdou samá čísla, vypiš „soucet: 6“. Narazíš-li na něco, co číslo není, vypiš jen „chyba po 1 cislech“ s počtem čísel načtených před tím. Prázdný vstup má součet 0.",
-         "I send numbers to be added up and now and then some nonsense slips in on the way. If only numbers arrive, print “soucet: 6”. If you hit something that is not a number, print only “chyba po 1 cislech” with the count of numbers read before it. An empty input sums to 0."),
+        ("Posílám ti celá čísla oddělená bílými znaky. Někdy se mezi ně vloudí neplatný údaj. Po úspěšném přečtení celého vstupu vypiš součet ve formátu „soucet: 6“. Pro prázdný vstup je součet 0. Pokud scanf při čtení dalšího čísla narazí na neplatný údaj, vypiš jen hlášku ve formátu „chyba po 1 cislech“ s počtem dosud načtených čísel.",
+         "I send you integers separated by whitespace. Sometimes an invalid entry slips in. If the whole input is read successfully, print the sum in the format “soucet: 6”. The sum of empty input is 0. If scanf encounters an invalid entry while reading the next integer, print only a message in the format “chyba po 1 cislech”, using the number of integers already read."),
         starter=code(r"""
             #include <stdio.h>
 
@@ -306,8 +306,8 @@ def fill(c):
                 "At the end of input scanf returns EOF, on text where a number should be it returns 0. Keep what it returned.")])
 
     c.program("r10_boss", "gatekeeper", ("Kniha brány", "The book of the gate"),
-        ("Zapiš mi celý den obchodů. Každý záznam je písmeno, počet kusů a cena za kus. „p“ je prodej a peníze přibývají, „n“ je nákup a ubývají. Jiné písmeno záznam zneplatní a jen ho započítáš mezi odmítnuté. Neúplný záznam na konci ignoruj. Vypiš tři řádky: „bilance: 20“, „nejvetsi: 30“ (nejdražší uznaný obchod, bez obchodů 0) a „odmitnuto: 0“.",
-         "Write up a whole day of trade for me. Each record is a letter, a number of pieces and a price per piece. “p” is a sale and money comes in, “n” is a purchase and money goes out. Any other letter voids the record and you only count it as rejected. Ignore an incomplete record at the end. Print three lines: “bilance: 20”, “nejvetsi: 30” (the biggest accepted trade, 0 if none) and “odmitnuto: 0”."),
+        ("Zapiš mi celý den obchodů. Každý záznam má písmeno, nezáporný celočíselný počet kusů a nezápornou celočíselnou cenu za kus. Prodej „p“ přidá hodnotu obchodu k bilanci a nákup „n“ ji odečte. Jiné písmeno pouze započítej jako odmítnutý záznam. Neúplný záznam na konci ignoruj. Vypiš tři řádky v tomto formátu: „bilance: 20“, „nejvetsi: 30“ a „odmitnuto: 0“. Největší obchod porovnávej podle ceny všech kusů dohromady, ať jde o nákup nebo prodej. Bez platného obchodu je maximum 0.",
+         "Write up a whole day of trade for me. Each record has a letter, a non-negative whole-number quantity and a non-negative whole-number unit price. A sale “p” adds the value to the balance and a purchase “n” subtracts it. Count any other letter as a rejected record. Ignore an incomplete record at the end. Print three lines in this format: “bilance: 20”, “nejvetsi: 30” and “odmitnuto: 0”. Compare trades by their total price, whether purchases or sales. With no valid trades, the maximum is 0."),
         starter=code(r"""
             #include <stdio.h>
 
@@ -365,7 +365,8 @@ def fill(c):
         starter="int hodnota(char znak) {\n    return znak;\n}\n",
         solution="int hodnota(char znak) {\n    return znak - '0';\n}\n",
         tests=[show(["7"], 7), show(["0"], 0), hide(["9"], 9)])
-    c.field(10, ("Řádek přečtený přes fgets mívá na konci konec řádku. Vrať délku textu bez něj.", "A line read by fgets usually ends with a line break. Return the length of the text without it."),
+    c.field(10, ("Kurýr měří délku zprávy přečtené pomocí fgets. Pokud řádek končí znakem '\\n', do délky ho nezapočítej. Prázdná zpráva má délku 0.",
+                 "The courier measures a message read with fgets. If it ends in '\\n', leave that character out of the length. An empty message has length 0."),
         entry="delka",
         starter="#include <string.h>\n\nint delka(const char *radek) {\n    return (int)strlen(radek);\n}\n",
         solution="#include <string.h>\n\nint delka(const char *radek) {\n    int n = (int)strlen(radek);\n    if (n > 0 && radek[n - 1] == '\\n') { n--; }\n    return n;\n}\n",
@@ -378,10 +379,11 @@ def fill(c):
     c.field(10, ("Funkce počítá číslice v textu, ale počítá něco jiného. Oprav ji.", "The function counts the digits in a text but counts something else. Fix it."),
         entry="cislic",
         starter="#include <ctype.h>\n\nint cislic(const char *text) {\n    int n = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (isalpha(text[i])) { n++; }\n    }\n    return n;\n}\n",
-        solution="#include <ctype.h>\n\nint cislic(const char *text) {\n    int n = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (isdigit(text[i])) { n++; }\n    }\n    return n;\n}\n",
+        solution="#include <ctype.h>\n\nint cislic(const char *text) {\n    int n = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (isdigit((unsigned char)text[i])) { n++; }\n    }\n    return n;\n}\n",
         tests=[show(["a12"], 2), show(["vez"], 0), hide([""], 0), hide(["2026"], 4)])
-    c.field(10, ("Vrať první znak odpovědi jako velké písmeno.", "Return the first character of the answer as a capital letter."),
+    c.field(10, ("Strážkyně bere první písmeno odpovědi. Vrať je jako velké písmeno. Vstup začíná písmenem ASCII.",
+                 "The gatekeeper takes the first letter of an answer. Return it in upper case. The input starts with an ASCII letter."),
         entry="volba",
         starter="#include <ctype.h>\n\nchar volba(const char *odpoved) {\n    return odpoved[0];\n}\n",
-        solution="#include <ctype.h>\n\nchar volba(const char *odpoved) {\n    return (char)toupper(odpoved[0]);\n}\n",
+        solution="#include <ctype.h>\n\nchar volba(const char *odpoved) {\n    return (char)toupper((unsigned char)odpoved[0]);\n}\n",
         tests=[show(["ano"], "A"), show(["Ne"], "N"), hide(["x"], "X")])

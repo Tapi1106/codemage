@@ -38,8 +38,8 @@ def fill(cs):
                ("Počítadlo začíná nulou a tělo cyklu proběhne, jen dokud platí podmínka.", "The counter starts at zero and the body runs only while the condition holds.")])
 
     cs.blanks("r3_q02", "builder", ("Doplň: kameny pro pilíře", "Fill in: stones for the piers"),
-        ("Most má pilíře číslované od 1. Na první padne jeden kámen, na druhý dva, na třetí tři a tak dál. Doplň, ať funkce vrátí kameny pro všechny pilíře.",
-         "The bridge has piers numbered from 1. The first takes one stone, the second two, the third three and so on. Fill in so the function returns the stones for all piers."),
+        ("Most má pilíře číslované od 1. Na první padne jeden kámen, na druhý dva, na třetí tři a tak dál. Doplň, ať funkce vrátí počet kamenů pro všechny pilíře.",
+         "The bridge has piers numbered from 1. The first takes one stone, the second two, the third three and so on. Fill in so the function returns the number of stones for all the piers."),
         entry="Kameny",
         starter=code("""
             int Kameny(int pilire)
@@ -72,8 +72,8 @@ def fill(cs):
                  ("Proměnná založená před cyklem si nese součet z kola do kola.", "A variable created before the loop carries the sum from round to round.")))
 
     cs.fix("r3_q03", "shepherd", ("Oprav: počítání jehňat", "Fix: counting the lambs"),
-        ("Pastevkyně dostane váhy ovcí v kilech a chce vědět, kolik z nich je lehčích než 20. Funkce ale vrací nanejvýš jedničku. Oprav ji.",
-         "The shepherdess gets the weights of her sheep in kilos and wants to know how many are lighter than 20. The function never returns more than one. Fix it."),
+        ("Pastevkyně má zapsané váhy ovcí v kilech. Kdo váží méně než 20, je ještě jehně, a ona chce vědět, kolik jehňat ve stádě je. Funkce ale vrací nanejvýš jedničku. Oprav ji.",
+         "The shepherdess has written down the weights of her sheep in kilos. Anything lighter than 20 is still a lamb, and she wants to know how many lambs there are. The function never returns more than one. Fix it."),
         entry="Jehnata",
         starter=code("""
             int Jehnata(int[] vahy)
@@ -111,7 +111,7 @@ def fill(cs):
                "Pastevkyně odvede jen {result} a ostatní jehňata bečí ve vánici.", "The shepherdess takes only {result} and the other lambs bleat in the blizzard."))
 
     cs.fix("r3_q04", "builder", ("Oprav: olej v lampě na lešení", "Fix: lamp oil on the scaffold"),
-        ("Lampa na lešení spálí za hodinu danou dávku oleje. Hodina se počítá jen tehdy, když na ni oleje je dost, klidně přesně. Funkce vrací o hodinu méně, když olej vyjde beze zbytku. Oprav ji.",
+        ("Lampa na lešení spálí za hodinu danou dávku oleje. Hodina se počítá jen tehdy, když na ni olej vystačí, klidně úplně přesně. Funkce vrací o hodinu méně, když olej vyjde beze zbytku. Oprav ji.",
          "The lamp on the scaffold burns a set amount of oil every hour. An hour counts only if there is enough oil for it, exactly enough included. The function returns one hour too few when the oil comes out even. Fix it."),
         entry="Hodiny",
         starter=code("""
@@ -143,8 +143,8 @@ def fill(cs):
                ("Podmínka cyklu říká, kdy se ještě pokračuje. Patří sem i rovnost.", "The loop condition says when to keep going. Equality belongs there too.")])
 
     cs.write("r3_q05", "miner", ("Napiš: unavený kopáč", "Write: the tiring digger"),
-        ("Horník první den prokope tempo sáhů a každý další den o jeden méně, nejméně však jeden. Vrať, za kolik dní prokope chodbu dané délky.",
-         "The miner digs tempo fathoms on the first day and one fathom fewer on each following day, but never fewer than one. Return how many days it takes to dig a tunnel of the given length."),
+        ("Horník první den prokope tolik sáhů, kolik udává tempo, a každý další den o jeden méně, nejméně však jeden. Vrať, za kolik dní prokope chodbu dané délky.",
+         "On the first day the miner digs as many fathoms as tempo says, and one fathom fewer on each following day, but never fewer than one. Return how many days it takes to dig a tunnel of the given length (delka)."),
         entry="Dny",
         starter=code("""
             int Dny(int delka, int tempo)
@@ -175,8 +175,8 @@ def fill(cs):
                  ("Cyklus while běží, dokud zbývá práce, a počítá kola.", "A while loop runs as long as there is work left and counts the rounds.")))
 
     cs.parsons("r3_q06", "pass_guard", ("Seřaď: první tmavá věž", "Put in order: the first dark tower"),
-        ("Na věžích hoří ohně zapsané jako 1, vyhaslé jako 0. Funkce vrátí pořadové číslo první vyhaslé věže počítané od 1, nebo -1, když hoří všechny. Seřaď řádky, dva nepatří nikam.",
-         "Fires burning on the towers are written as 1, dead ones as 0. The function returns the number of the first dead tower counted from 1, or -1 when all are burning. Order the lines, two belong nowhere."),
+        ("Na věžích mají hořet strážné ohně. V řadě čísel znamená 1 hořící oheň a 0 vyhaslý. Funkce vrátí pořadové číslo první vyhaslé věže počítané od 1, nebo -1, když hoří všechny. Seřaď řádky, dva nepatří nikam.",
+         "Watch fires should burn on the towers. In the row of numbers 1 means a burning fire and 0 a dead one. The function returns the number of the first dead tower counted from 1, or -1 when all are burning. Order the lines, two belong nowhere."),
         entry="Tmava",
         lines=["int Tmava(int[] ohne)", "{", "    int cislo = 0;", "    foreach (int ohen in ohne)", "    {", "        cislo++;", "        if (ohen == 0)", "        {", "            return cislo;", "        }", "    }", "    return -1;", "}"],
         distractors=["            break;", "        return -1;"],
@@ -329,7 +329,7 @@ def fill(cs):
 
             Console.WriteLine($"ruda {ruda}");
         """), "do kope 0\nruda -1",
-        hints=[("Kolikrát se vůbec zeptá první cyklus a splní se?", "Does the first loop's question ever come out true?"),
+        hints=[("Splní se vůbec někdy podmínka prvního cyklu?", "Is the condition of the first loop ever true?"),
                ("Tělo do while proběhne aspoň jednou, i když podmínka neplatí od začátku.", "The body of do while runs at least once, even when the condition is false from the start.")])
 
     cs.hack("r3_q12", "sage", ("Cvičný hack: mudrcova lavina", "Practice hack: the sage's avalanche"),
@@ -362,8 +362,8 @@ def fill(cs):
                ("Sílu jde zastavit dvěma způsoby: cyklus se nespustí, nebo nebude nic přičítat.", "There are two ways to stop the strength: the loop never runs, or it adds nothing.")])
 
     cs.write("r3_grand_ritual", "pass_guard", ("Velký rituál: runové řady", "The grand ritual: rows of runes"),
-        ("Rituál chce pro každé číslo jeden řádek run. Runy jsou „o“, jen každá třetí v řádku je „*“. Vrať řádky spojené znakem \\n, bez něj na konci. Pro [4, 2] tedy „oo*o“ a „oo“.",
-         "The ritual wants one row of runes for every number. The runes are \"o\", except that every third one in a row is \"*\". Return the rows joined by \\n, with none at the end. For [4, 2] that is \"oo*o\" and \"oo\"."),
+        ("Rituál chce pro každé číslo v řadě jeden řádek run, dlouhý tolik znaků, kolik číslo udává. Runa je „o“, jen každá třetí v řádku je „*“. Vrať řádky spojené znakem \\n, bez něj na konci. Pro [4, 2] tedy „oo*o“ a „oo“.",
+         "For every number in the row the ritual wants one line of runes, as many characters long as the number says. A rune is \"o\", except that every third one in a line is \"*\". Return the rows joined by \\n, with none at the end. For [4, 2] that is \"oo*o\" and \"oo\"."),
         entry="Runy",
         starter=code("""
             string Runy(int[] delky)
@@ -395,7 +395,7 @@ def fill(cs):
 
     # ---- malé úlohy polních úkolů
 
-    cs.field(3, ("Vrať součet čísel od 1 do n.", "Return the sum of the numbers from 1 to n."),
+    cs.field(3, ("Vrať součet všech celých čísel od 1 do n včetně.", "Return the sum of all whole numbers from 1 to n inclusive."),
         entry="Soucet",
         starter="int Soucet(int n)\n{\n    int s = 0;\n    for (int i = 1; i < n; i++) { s += i; }\n    return s;\n}\n",
         solution="int Soucet(int n)\n{\n    int s = 0;\n    for (int i = 1; i <= n; i++) { s += i; }\n    return s;\n}\n",

@@ -50,8 +50,8 @@ def fill(s):
                hide_rows({"kouzla": table("nazev sila", ["x", 1], ["y", 2])}, [["y", 2]], "průměr je necelý")],
         hints=[("Nejprve potřebuješ jedno číslo za celou tabulku, teprve pak porovnávat.", "First you need one number for the whole table, only then compare."),
                ("Vnitřní dotaz v závorce vrátí průměr a ten se porovná s každým řádkem.", "The inner query in parentheses returns the average and that is compared with each row.")],
-        scene=("Zaklínačka kývne: {result}. To je nadprůměrná práce.", "The enchantress nods: {result}. Above-average work.",
-               "Zaklínačka zavrtí hlavou nad {result}.", "The enchantress shakes her head at {result}."))
+        scene=("Zaklínačka kývne: kouzlo o síle {result} je nadprůměrné.", "The enchantress nods: a spell of strength {result} is above average.",
+               "Zaklínačka zavrtí hlavou: se silou {result} to do výběru nepatří.", "The enchantress shakes her head: strength {result} does not belong in the selection."))
 
     s.fix("r8_q03", "oracle", ("Oprav: nepřivolaní duchové", "Fix: spirits nobody summoned"),
         ("Věštkyně hledá duchy, které ještě nikdo nepřivolal. Tabulka duchove má sloupec jmeno, tabulka ritualy sloupec duch, který bývá u nevydařených pokusů NULL. Dotaz s NOT IN ale nevypíše nikoho. Oprav ho.",
@@ -74,8 +74,8 @@ def fill(s):
                ("Porovnání s NULL nikdy nevyjde pravda, takže NOT IN s NULL v seznamu neprojde nikdo. Vyřaď ji z poddotazu.", "A comparison with NULL never comes out true, so NOT IN with NULL in the list passes nobody. Remove it from the subquery.")])
 
     s.predict("r8_q04", "apprentice", ("Předpověz: kdo už čaroval", "Predict: who has cast already"),
-        ("Učeň zkouší EXISTS. Vnitřní dotaz se pustí zvlášť pro každý řádek venku a hodnota se vypíše, když najde aspoň jeden řádek. Co skript vypíše?",
-         "The apprentice tries out EXISTS. The inner query runs separately for every outer row, and a row is printed when it finds at least one. What does the script print?"),
+        ("Učeň zkouší EXISTS. Vnitřní dotaz se pustí zvlášť pro každý řádek venku a EXISTS platí, když najde aspoň jeden řádek. Co skript vypíše?",
+         "The apprentice tries out EXISTS. The inner query runs separately for every outer row and EXISTS holds when it finds at least one. What does the script print?"),
         code("""
             SELECT jmeno FROM ucni AS u
             WHERE EXISTS (SELECT 1 FROM kouzla AS k WHERE k.kdo = u.jmeno AND k.sila > 5);
@@ -220,8 +220,8 @@ def fill(s):
                ("Průměr se počítá ze všeho zboží, ne jen z prodaného.", "The average is over all goods, not just the sold ones.")])
 
     s.hack("r8_q12", "oracle", ("Cvičný hack: zesilovač", "Practice hack: the amplifier"),
-        ("Věštkyně na tebe pustí zesilovač. Zasáhne naplno, jen když existuje živel, na který ještě nejsi odolný. Uprav řádek s [EDIT], aby tě zesilovač neporanil.",
-         "The oracle turns an amplifier on you. It strikes at full force only if there is an element you are not yet resistant to. Change the line marked [EDIT] so the amplifier does not hurt you."),
+        ("Věštkyně na tebe pustí zesilovač. Kouzlo si založí tabulky zname a odolne a naplní je příkazem INSERT. Zasáhne naplno, jen když existuje živel, na který ještě nejsi odolný. Uprav řádek s [EDIT], aby tě zesilovač neporanil.",
+         "The oracle turns an amplifier on you. The spell creates the tables zname and odolne and fills them with INSERT. It strikes at full force only if there is an element you are not yet resistant to. Change the line marked [EDIT] so the amplifier does not hurt you."),
         "zkouska",
         code("""
             CREATE TABLE zname (druh);
@@ -244,7 +244,7 @@ def fill(s):
 
     # ---- malé úlohy polních úkolů
 
-    s.field(8, ("Tabulka skore: vypiš jmeno hráčů s body nad průměrem.", "Table skore: print jmeno of players with points above average."),
+    s.field(8, ("Tabulka skore: vypiš sloupec jmeno u hráčů s body nad průměrem.", "Table skore: print jmeno of players with points above average."),
         starter="SELECT jmeno\nFROM skore\nWHERE body < (SELECT AVG(body) FROM skore);\n",
         solution="SELECT jmeno\nFROM skore\nWHERE body > (SELECT AVG(body) FROM skore);\n",
         tests=[show_rows({"skore": table("jmeno body", ["a", 1], ["b", 5])}, [["b"]]),
@@ -268,7 +268,7 @@ def fill(s):
         tests=[show_rows({"prvni": table("jmeno", ["Ola"], ["Ben"]), "druhy": table("jmeno", ["Ben"])}, [["Ola"], ["Ben"]]),
                show_rows({"prvni": table("jmeno", ["Iva"], ["Iva"]), "druhy": table("jmeno", ["Ota"])}, [["Iva"], ["Ota"]]),
                hide_rows({"prvni": table("jmeno", ["a"]), "druhy": table("jmeno")}, [["a"]])])
-    s.field(8, ("Tabulka kameny (druh, vaha): vypiš druh nejtěžšího kamene.", "Table kameny (druh, vaha): print the druh of the heaviest stone."),
+    s.field(8, ("Tabulka kameny (druh, vaha): vypiš druh nejtěžšího kamene. Když je stejně těžkých nejtěžších víc, vypiš druh každého z nich.", "Table kameny (druh, vaha): print the druh of the heaviest stone. If several stones share the top weight, print the druh of each."),
         starter="SELECT druh\nFROM kameny\nWHERE vaha = (SELECT MIN(vaha) FROM kameny);\n",
         solution="SELECT druh\nFROM kameny\nWHERE vaha = (SELECT MAX(vaha) FROM kameny);\n",
         tests=[show_rows({"kameny": table("druh vaha", ["žula", 40], ["křemen", 12])}, [["žula"]]),

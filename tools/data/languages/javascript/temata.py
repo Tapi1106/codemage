@@ -14,8 +14,8 @@ def fill(js):
 
     # ---- oblast 1
     tema("variables", 1, ("Proměnné: let a const", "Variables: let and const"),
-        ("Hodnotu uložíš pod jméno přes let, když se bude měnit, a přes const, když zůstane stejná. Typ se nepíše.",
-         "Store a value under a name with let when it will change and with const when it stays the same. No type is written."),
+        ("Použij let, pokud chceš později přiřadit jinou hodnotu. Pomocí const přiřadíš hodnotu jen při založení proměnné. Typ nepíšeš.",
+         "Use let if you will assign another value later. With const, you assign a value only when declaring the variable. You do not write a type."),
         ("Do const podruhé nepřiřadíš. Spadne to s TypeError.", "You cannot assign a const a second time. It fails with a TypeError."),
         """
             let vaha = {v};
@@ -345,8 +345,8 @@ def fill(js):
 
     # ---- oblast 10
     tema("js_input", 10, ("Vstup programu", "Program input"),
-        ("readline() vrátí další řádek jako text, nebo null, když už žádný není. Na čísla ho převeď přes Number.",
-         "readline() returns the next line as text, or null when there is none. Convert it to a number with Number."),
+        ("Herní funkce readline() vrátí další řádek jako text nebo null, když už žádný není. Na čísla ho převeď přes Number.",
+         "The game's readline() function returns the next line as a string, or null when there are no lines left. Convert it to a number with Number."),
         ("Sečtené texty se spojí: \"2\" + \"3\" je \"23\".", "Added texts are glued: \"2\" + \"3\" is \"23\"."),
         """
             const radek = "{v} 4";
@@ -356,15 +356,15 @@ def fill(js):
         ("Number převede oba texty, a tak se sčítá.", "Number converts both texts, so they are added."),
         ("Z textu, kde je n a číslo 5 oddělené mezerou, vrať jejich součet.", "From a text with n and 5 separated by a space, return their sum."),
         """
-            const [a, b] = `${n} 5`.split(" ");
-            return Number(a) + Number(b);
+            const casti = `${n} 5`.split(" ");
+            return Number(casti[0]) + Number(casti[1]);
         """)
 
     # ---- oblast 11
     tema("js_destructuring", 11, ("Rozklad a tři tečky", "Destructuring and three dots"),
         ("Rozklad vytáhne hodnoty do jmen: const [a, b] = pole nebo const {jmeno} = objekt. Tři tečky posbírají zbytek.",
          "Destructuring pulls values into names: const [a, b] = array or const {jmeno} = object. Three dots collect the rest."),
-        ("V rozkladu objektu musí jméno odpovídat klíči.", "In object destructuring the name must match the key."),
+        ("V zápisu {jmeno} se proměnná jmenuje stejně jako klíč. V zápisu {jmeno: kdo} čteš klíč jmeno do proměnné kdo.", "With {jmeno}, the variable has the same name as the key. With {jmeno: kdo}, you read the jmeno property into a variable called kdo."),
         """
             const [prvni, ...zbytek] = [{v}, 2, 3];
             console.log(prvni + zbytek.length);
@@ -407,12 +407,14 @@ def fill(js):
             console.log(a.perly.length);
         """, 7, ["1", "7", "2"], 2,
         ("Kopie sdílí pole perly, takže i originál má dva prvky.", "The copy shares the perly array, so the original has two items too."),
-        ("Udělej úplnou kopii {perly: [n]}, do kopie přidej prvek a vrať délku originálu plus délku kopie.", "Make a full copy of {perly: [n]}, add an item to the copy and return the original length plus the copy length."),
+        ("Začni s objektem {perly: [1]}. Zkopíruj objekt i jeho pole perly. Do pole v kopii přidej n dalších perel a vrať součet délek obou polí.", "Start with {perly: [1]}. Copy the object and its perly array. Add n pearls to the copied array and return the sum of both array lengths."),
         """
-            const a = { perly: [n] };
+            const a = { perly: [1] };
             const b = { perly: [...a.perly] };
-            b.perly.push(1);
-            return a.perly.length + b.perly.length + n;
+            for (let i = 0; i < n; i++) {
+                b.perly.push(1);
+            }
+            return a.perly.length + b.perly.length;
         """)
 
     # ---- oblast 14

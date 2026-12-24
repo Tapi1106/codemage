@@ -25,7 +25,7 @@ def fill(s):
             SELECT hodina
             FROM vstup;
         """),
-        ("Zvon udeří vždycky jen jednou, ať je kolik chce hodin. V tabulce vstup je ve sloupci hodina čas. Oprav dotaz, ať vyjde počet úderů.",
+        ("Zvon udeří vždycky jen jednou, bez ohledu na to, kolik je hodin. V tabulce vstup je ve sloupci hodina čas. Oprav dotaz, ať vyjde počet úderů.",
          "The bell only ever strikes once, whatever the time. The column hodina of the table vstup holds the hour. Fix the query so the number of strikes comes out."),
         [("Kolik řádků má tabulka vstup?", "How many rows does the table vstup have?"),
          ("COUNT počítá řádky, ne hodnotu, která v nich je.", "COUNT counts rows, not the value inside them."),
@@ -57,7 +57,7 @@ def fill(s):
             SELECT NOT pritel AND hp > 0
             FROM vstup;
         """),
-        ("Golem jiskří po přátelích a vlky nechá být. Tabulka vstup má sloupce pritel (1 ano, 0 ne) a hp. Útočit (1) má jen na cíl, který přítel není a ještě žije, jinak 0.",
+        ("Golem jiskří po přátelích a vlky nechá být. Tabulka vstup má sloupce pritel (1 ano, 0 ne) a hp. Útočit má (1) jen na cíl, který není přítel a ještě žije. Jinak má vyjít 0.",
          "The golem zaps friends and leaves wolves alone. The table vstup has the columns pritel (friend, 1 yes, 0 no) and hp. It should attack (1) only a target that is not a friend and is still alive, otherwise 0."),
         [("Golem teď útočí právě na ty, na které nemá.", "Right now the golem attacks exactly the wrong targets."),
          ("Podmínku o příteli je potřeba obrátit.", "The condition about the friend needs to be turned around."),
@@ -70,7 +70,7 @@ def fill(s):
         code("""
             SELECT 10;
         """),
-        ("Adin golem má vykročit o 10 kroků, ale pořád dělá jen tři. Oprav číslo, které dotaz vrací.",
+        ("Adin golem má ujít 10 kroků, ale pořád udělá jen tři. Oprav číslo, které dotaz vrací.",
          "Ada's golem should take 10 steps but keeps taking three. Fix the number the query returns."),
         [("Podívej se, co stojí za SELECT.", "Look at what follows SELECT."),
          ("Golem udělá tolik kroků, kolik číslo dotaz vrátí.", "The golem takes as many steps as the number the query returns."),
@@ -104,7 +104,7 @@ def fill(s):
                    END
             FROM vstup;
         """),
-        ("Napiš golemovi rozhodování. S méně než 6 manou čeká (0). Jinak se při hp pod 30 kryje (1) a od 30 střílí (2). Sloupce hp a mana jsou v tabulce vstup. Mezi víc možnostmi vybere CASE WHEN podmínka THEN hodnota ELSE jiná END.",
+        ("Napiš golemovi rozhodování. S manou pod 6 čeká (0). Jinak se při hp pod 30 kryje (1) a od 30 hp výš střílí (2). Sloupce hp a mana jsou v tabulce vstup. Mezi více možnostmi vybírá CASE WHEN podmínka THEN hodnota ELSE jiná END.",
          "Write the golem's decisions. With less than 6 mana it waits (0). Otherwise below 30 hp it takes cover (1) and from 30 it shoots (2). The columns hp and mana are in the table vstup. CASE WHEN condition THEN value ELSE other END picks among several options."),
         [("Začni pravidlem, které platí, i když má golem dost hp.", "Start with the rule that applies even when the golem has enough hp."),
          ("CASE skončí u první pravdivé větve, na pořadí proto záleží.", "CASE stops at the first true branch, so the order matters."),

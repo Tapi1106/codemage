@@ -42,8 +42,8 @@ def fill(lang):
             return nejdelsi;
         """, [[[1, 2, 2, 3, 4]], [[]]])
     challenge("m_brackets", "Zavorky",
-        ("Ověř párování a vnoření závorek (), [] a {}. Vstup obsahuje jen závorky. Prázdný text je v pořádku.",
-         "Validate matching and nesting of (), [] and {}. The input contains only brackets. An empty string is valid."),
+        ("Vrať true, když jsou závorky (), [] a {} správně spárované a vnořené. Vstup obsahuje jen závorky. Prázdný text je v pořádku.",
+         "Return true if the brackets (), [] and {} are correctly matched and nested. The input contains only brackets. An empty string is valid."),
         "bool Zavorky(string text)", "false", """
             var konce = new Stack<char>();
             foreach (char znak in text) {
@@ -57,8 +57,8 @@ def fill(lang):
             return konce.Count == 0;
         """, [["{([])}"], ["([)]"]])
     challenge("m_pairs", "Dvojice",
-        ("Spočítej dvojice různých indexů i < j, jejichž hodnoty dávají požadovaný součet. Stejné hodnoty se mohou opakovat.",
-         "Count pairs of distinct indices i < j whose values sum to the target. Values may repeat."),
+        ("Spočítej dvojice různých indexů i < j, jejichž hodnoty dávají dohromady soucet. Stejné hodnoty se mohou opakovat.",
+         "Count pairs of distinct indices i < j whose values add up to soucet, the target sum. Values may repeat."),
         "int Dvojice(int[] cisla, int soucet)", "0", """
             var cetnosti = new Dictionary<int, int>();
             int pocet = 0;
@@ -70,8 +70,8 @@ def fill(lang):
             return pocet;
         """, [[[2, 2, 2], 4], [[-1, 2, 5], 4]])
     challenge("m_islands", "Ostrovy",
-        ("Spočítej ostrovy z polí '1' spojených přes hrany. Mapa je neprázdný obdélník.",
-         "Count islands of '1' cells joined by edges. The grid is a nonempty rectangle."),
+        ("Vrať počet ostrovů. Ostrov tvoří políčka '1', která spolu sousedí stranou, rohem to nestačí. Mapa je neprázdný obdélník.",
+         "Return the number of islands. An island is made of '1' cells that share a side; touching at a corner is not enough. The grid is a nonempty rectangle."),
         "int Ostrovy(string[] mapa)", "0", """
             int sirka = mapa[0].Length;
             var navstiveno = new HashSet<int>();
@@ -96,8 +96,8 @@ def fill(lang):
             }
         """)
     challenge("m_maze", "Cesta",
-        ("Vrať nejmenší počet kroků po '.' z levého horního do pravého dolního rohu. Choď přes hrany. Když cesta chybí, vrať −1.",
-         "Return the fewest steps on '.' from top left to bottom right. Move across edges. If no path exists, return −1."),
+        ("Vrať nejmenší počet kroků po '.' z levého horního do pravého dolního rohu. Chodit se dá jen nahoru, dolů, doleva a doprava. Když cesta neexistuje, vrať −1.",
+         "Return the fewest steps on '.' from top left to bottom right. You may only move up, down, left and right. If no path exists, return −1."),
         "int Cesta(string[] mapa)", "0", """
             int sirka = mapa[0].Length;
             int cil = mapa.Length * sirka - 1;

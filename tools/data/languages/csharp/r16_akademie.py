@@ -1,27 +1,31 @@
-"""Akademie C#: pojmenované skupiny a spárované záznamy."""
-from kit import code, hide, show
+"""Akademie C#: výčty, vzory ve switch, Zip a GroupBy."""
+from kit import code, hide, rule, show
 
 
 def fill(lang):
     lang.demo("r16_q01", "student", ("Barevné víčko", "The coloured lid"),
-        ("Student označí vzorky výčtem. Sleduj, jak switch vybere cenu zkoušky podle jména vzorku.",
-         "The student labels samples with an enum. See how switch picks the test price by sample name."),
+        ("Studentka popisuje vzorky výčtem a hodnotí zkoušky. Větev výrazu switch umí porovnat s hodnotou výčtu i s mezí: vzor >= 50 vezme všechno od padesáti. Sleduj, která větev se vybere.",
+         "The student labels samples with an enum and grades tests. An arm of a switch expression can match an enum value or compare with a limit: the pattern >= 50 takes everything from fifty up. Watch which arm is picked."),
         code("""
             var vzorek = Barva.Modra;
             Console.WriteLine(vzorek switch { Barva.Cervena => 7, Barva.Modra => 4, _ => 0 });
+
+            int body = 72;
+            Console.WriteLine(body switch { >= 90 => "výtečně", >= 50 => "prošla", _ => "neprošla" });
             enum Barva { Bila, Cervena, Modra }
         """), hints=[("Výraz vrací hodnotu z první odpovídající větve.", "The expression gives the value from the first matching arm.")])
 
     lang.predict("r16_q02", "examiner", ("Dva sloupce hodnocení", "Two columns of marks"),
-        ("Zkoušející spáruje členy dvou polí ve stejných pozicích. Co se vypíše, když v jednom sloupci zbude záznam navíc?",
-         "The examiner pairs elements in matching positions. What is printed when one column has an extra entry?"),
+        ("Zkoušející sčítá písemnou a ústní část. Metoda Zip spáruje prvky na stejných místech dvou polí a lambda z každé dvojice udělá jednu hodnotu. V jednom poli je záznam navíc. Co program vypíše?",
+         "The examiner adds up the written and the oral part. Zip pairs the items in matching positions of two arrays and the lambda turns each pair into one value. One array has an extra entry. What does the program print?"),
         code("""
             int[] pisemne = {5, 3, 8};
             int[] ustni = {4, 6};
-            for (int i = 0; i < Math.Min(pisemne.Length, ustni.Length); i++) {
-                Console.WriteLine(pisemne[i] + ustni[i]);
+            foreach (int soucet in pisemne.Zip(ustni, (p, u) => p + u)) {
+                Console.WriteLine(soucet);
             }
-        """), "9\n9", hints=[("Cyklus skončí s kratším sloupcem.", "The loop stops at the end of the shorter column.")])
+        """), "9\n9", hints=[("Kolik úplných dvojic se dá z obou polí sestavit?", "How many complete pairs can be made from the two arrays?"),
+               ("Zip skončí u konce kratšího pole, přebytek zahodí.", "Zip stops at the end of the shorter array and drops the rest.")])
 
     source = code("""
         int[] Soucty(int[] cena, int[] poplatek) {
@@ -33,29 +37,31 @@ def fill(lang):
         }
     """)
     lang.fix("r16_q03", "lecturer", ("Spárované účty", "Paired accounts"),
-        ("Přednášející položí vedle sebe ceny a poplatky. Sečti každou existující dvojici na stejném indexu. Vrať součty v pořadí vstupu. Přebytečné položky z delšího pole vynech.",
-         "The lecturer places prices and fees side by side. Add each pair at the same index and return the sums in input order. Skip leftover entries in the longer array."),
+        ("Docent klade vedle sebe ceny a poplatky a sčítá je po dvojicích. Když je jedno pole kratší, funkce spadne nebo vrátí nesmysl. Oprav ji: sečti jen položky, které mají na stejném indexu protějšek, a zachovej pořadí.",
+         "The lecturer lays prices and fees side by side and adds them in pairs. When one array is shorter, the function crashes. Fix it: add only the entries that have a partner at the same index and keep the order."),
         "Soucty", source, source.replace("i < cena.Length", "i < Math.Min(cena.Length, poplatek.Length)"),
         [show([[8, 3, 9], [2, 1]], [10, 4]), show([[5], [3, 7]], [8]), hide([[], [6]], []), hide([[2], []], [])],
         hints=[("Poslední dvojice existuje jen tehdy, když oba sloupce mají daný index.",
-                "The last pair exists only if both columns contain that index.")])
+                "The last pair exists only if both columns contain that index."),
+               ("Cyklus zastav na kratší délce, nebo nech dvojice sestavit metodu Zip.",
+                "Stop the loop at the shorter length, or let Zip build the pairs.")])
 
     lang.write("r16_q04", "examiner", ("Hlas pro katedru", "A vote for the department"),
-        ("V archivu jsou zkratky kateder, každá položka je jeden hlas. Vrať počty pro A, B a všechny jiné zkratky, v tomto pořadí. Rozlišuj velikost písmen. Z žádných hlasů vzniknou tři nuly. Skupiny mají jména ve výčtu Katedra a zápis (int)Katedra.B dá její pořadí, tedy 1.",
-         "The archive holds one department code per vote. Return counts for A, B and all other codes, in that order. Case matters. No votes gives three zeroes. The enum Katedra (department, Jina means other) names the groups and (int)Katedra.B gives its position, which is 1."),
+        ("Na hlasovacích lístcích je zkratka katedry a každý lístek je jeden hlas. Katedru A píší lidé jako „A“ i „a“, katedru B jako „B“ i „b“. Vrať tři počty: pro A, pro B a pro všechno ostatní. Výčet Katedra skupiny pojmenovává a (int)Katedra.B dá její pořadí, tedy 1. Vzor ve switch umí dvě možnosti spojit slovem or.",
+         "Each voting slip carries a department code and counts as one vote. People write department A as ‘A’ or ‘a’ and department B as ‘B’ or ‘b’. Return three counts: for A, for B and for everything else. The enum Katedra (department, Jina means other) names the groups and (int)Katedra.B gives its position, which is 1. A switch pattern can join two options with the word or."),
         "Hlasy", "int[] Hlasy(string[] zkratky) {\n    return new int[3];\n}\n\nenum Katedra { A, B, Jina }\n", code("""
             int[] Hlasy(string[] zkratky) {
                 var vysledky = new int[3];
                 foreach (string zkratka in zkratky) {
-                    Katedra komu = zkratka switch { "A" => Katedra.A, "B" => Katedra.B, _ => Katedra.Jina };
+                    Katedra komu = zkratka switch { "A" or "a" => Katedra.A, "B" or "b" => Katedra.B, _ => Katedra.Jina };
                     vysledky[(int)komu]++;
                 }
                 return vysledky;
             }
 
             enum Katedra { A, B, Jina }
-        """), [show([["A", "B", "A", "C"]], [2, 1, 1]), show([["B", "b", "B"]], [0, 2, 1]),
-               hide([[]], [0, 0, 0]), hide([[""]], [0, 0, 1])],
+        """), [show([["A", "B", "A", "C"]], [2, 1, 1]), show([["B", "b", "c"]], [0, 2, 1]),
+               hide([[]], [0, 0, 0]), hide([[""]], [0, 0, 1]), hide([["a", "AB"]], [1, 0, 1])],
         hints=[("Výrazem switch převeď zkratku na hodnotu výčtu. Pak přičti hlas na její pořadí.",
                 "Use a switch expression to turn the code into an enum value, then add the vote at its position.")])
 
@@ -70,8 +76,8 @@ def fill(lang):
         record Zapis(int Body, bool Doruceno);
     """)
     lang.modify("r16_q05", "student", ("Známky s doručenkou", "Marks with receipts"),
-        ("Zápisy už mají u bodů příznak doručení. Uprav součet, aby počítal jen body z doručených záznamů. Záznam vzniká z dvojice na stejném indexu. Co nemá protějšek, do součtu nepatří.",
-         "Records now carry a delivery flag next to their marks. Change the total to include delivered marks only. A record is made from entries at the same index. Unpaired entries do not count."),
+        ("Studentka má u bodů i příznak, jestli byla práce odevzdaná. Uprav funkci, ať sečte jen body z odevzdaných prací. Záznam vzniká z dvojice na stejném indexu a co nemá protějšek, do součtu nepatří.",
+         "The student now has a flag next to each mark saying whether the work was handed in. Change the function to add up only the marks of work handed in. A record is made from entries at the same index and unpaired entries do not count."),
         "Soucet", source, source.replace("zapisy.Select", "zapisy.Where(z => z.Doruceno).Select"),
         [show([[5, 9, 3], [True, False, True]], 8), show([[5, 9], [False]], 0),
          hide([[], []], 0), hide([[7], [True, True]], 7)],
@@ -79,39 +85,42 @@ def fill(lang):
                 "Before selecting the number from each record, select the delivered records themselves.")])
 
     lang.write("r16_q06", "dean", ("Do výstavní síně", "Into the exhibition hall"),
-        ("Vrať z pole názvů jen neprázdné názvy s alespoň daným počtem znaků. Seřaď je od nejkratších. U stejné délky zachovej vstupní pořadí. Opakování ponech.",
-         "From the names array, return nonempty names with at least the given number of characters. Order shortest first. For equal lengths keep input order. Keep duplicates."),
-        "Vystav", "string[] Vystav(string[] nazvy, int mez) {\n    return new string[0];\n}", code("""
-            string[] Vystav(string[] nazvy, int mez) {
-                return nazvy.Where(n => n.Length > 0 && n.Length >= mez)
-                            .OrderBy(n => n.Length).ToArray();
+        ("Děkanka řadí exponáty do vitrín podle prvního písmene názvu. Pro každou vitrínu vrať štítek ve tvaru „m: mec, misa“, vitríny v pořadí, v jakém se jejich písmeno objevilo poprvé, a prázdné názvy vynech. Použij GroupBy: nazvy.GroupBy(n => n[0]) udělá skupiny, každá má klíč Key a dá se projít i spojit přes string.Join.",
+         "The dean sorts exhibits into display cases by the first letter of their name. For each case return a label shaped like ‘m: mec, misa’, keep the cases in the order their letter first appeared and leave out empty names. Use GroupBy: nazvy.GroupBy(n => n[0]) makes groups, each with a key called Key, and a group can be walked or joined with string.Join."),
+        "Vitriny", "string[] Vitriny(string[] nazvy) {\n    return new string[0];\n}", code("""
+            string[] Vitriny(string[] nazvy) {
+                return nazvy.Where(n => n.Length > 0)
+                            .GroupBy(n => n[0])
+                            .Select(skupina => $"{skupina.Key}: {string.Join(", ", skupina)}")
+                            .ToArray();
             }
-        """), [show([["brana", "led", "ohe"], 3], ["led", "ohe", "brana"]), show([["", "s"], 0], ["s"]),
-               hide([[], 1], []), hide([["a", "med", "med"], 3], ["med", "med"])],
-        hints=[("Seřaď podle délky až po výběru platných názvů.", "Order by length after selecting valid names.")])
+        """), [show([["mec", "stit", "misa"]], ["m: mec, misa", "s: stit"]), show([["stit"]], ["s: stit"]),
+               hide([[]], []), hide([["", "a", ""]], ["a: a"]), hide([["b", "a", "b"]], ["b: b, b", "a: a"])],
+        uses=[rule(r"\.GroupBy\s*\(", "Rozděl názvy do skupin pomocí GroupBy.", "Split the names into groups with GroupBy.")],
+        hints=[("Nejdřív vyřaď prázdné názvy, ty nemají první písmeno.", "Drop the empty names first, they have no first letter."),
+               ("Z každé skupiny udělej pomocí Select jeden text: klíč, dvojtečka a spojené názvy.", "Turn each group into one text with Select: the key, a colon and the joined names.")])
 
     lang.write("r16_boss", "dean", ("Přehled akademických zásilek", "The academy dispatch report"),
-        ("Dvě pole nesou jména kolejí a počty balíků. Spáruj stejné indexy a ignoruj záznamy bez protějšku. Vynech prázdná jména a nekladné počty. Pro každou kolej sečti balíky. Vrať štítky jméno:počet od nejvyššího součtu. Shody dej v pořadí prvního platného záznamu koleje.",
-         "Two arrays hold college names and parcel counts. Pair matching indices and ignore entries without a partner. Skip blank names and nonpositive counts. Total the parcels for each college. Return name:count labels highest total first. Break ties in the order of the colleges' first valid entries."),
+        ("Jedno pole nese jména kolejí a druhé počty balíků, záznam tvoří dvojice na stejném indexu a co nemá protějšek, se nepočítá. Vynech prázdná jména a počty, které nejsou kladné, a pro každou kolej balíky sečti. Vrať štítky „jméno:počet“ od nejvyššího součtu, při shodě dřív tu kolej, která měla platný záznam dřív. Hodí se Zip, GroupBy a na skupině Sum.",
+         "One array holds college names and the other parcel counts; a record is the pair at the same index and anything without a partner does not count. Skip blank names and counts that are not positive, and total the parcels for each college. Return ‘name:count’ labels, highest total first, and on a tie the college whose first valid record came earlier. Zip, GroupBy and Sum on a group will help."),
         "Prehled", "string[] Prehled(string[] koleje, int[] baliky) {\n    return new string[0];\n}", code("""
             string[] Prehled(string[] koleje, int[] baliky) {
-                var pocty = new Dictionary<string, int>();
-                var poradi = new List<string>();
-                for (int i = 0; i < Math.Min(koleje.Length, baliky.Length); i++) {
-                    string kolej = koleje[i];
-                    if (kolej.Length == 0 || baliky[i] <= 0) continue;
-                    if (!pocty.TryGetValue(kolej, out int pocet)) poradi.Add(kolej);
-                    pocty[kolej] = pocet + baliky[i];
-                }
-                return poradi.OrderByDescending(k => pocty[k])
-                             .Select(k => $"{k}:{pocty[k]}").ToArray();
+                return koleje.Zip(baliky, (kolej, pocet) => new Zasilka(kolej, pocet))
+                             .Where(z => z.Kolej.Length > 0 && z.Pocet > 0)
+                             .GroupBy(z => z.Kolej)
+                             .Select(g => new Zasilka(g.Key, g.Sum(z => z.Pocet)))
+                             .OrderByDescending(z => z.Pocet)
+                             .Select(z => $"{z.Kolej}:{z.Pocet}")
+                             .ToArray();
             }
+
+            record Zasilka(string Kolej, int Pocet);
         """), [show([["B", "A", "B", "C"], [2, 5, 3, 1]], ["B:5", "A:5", "C:1"]),
                show([["C", "", "D", "C"], [0, 7, 3]], ["D:3"]),
                hide([[], [3]], []), hide([["A", "B", "A"], [0, 2, 2]], ["B:2", "A:2"]),
                hide([["A", "B"], [1, 4, 9]], ["B:4", "A:1"])],
-        hints=[("Slovník drží součty. Samostatný seznam může držet pořadí prvních platných zápisů.",
-                "Keep totals in a dictionary. A separate list can track the order of the first valid entries.")])
+        hints=[("Nejdřív udělej z obou polí dvojice a vyhoď neplatné, teprve pak seskupuj.", "First turn the two arrays into pairs and drop the invalid ones, only then group."),
+               ("GroupBy drží skupiny v pořadí prvního výskytu a OrderByDescending shodné součty nepřehází.", "GroupBy keeps groups in order of first appearance and OrderByDescending leaves equal totals in place.")])
 
     def field(desc, entry, source, broken, good, tests):
         solution = code(source)
@@ -148,4 +157,9 @@ def fill(lang):
             return cisla.Where(n => n >= mez).Sum();
         }
     """, "n > mez", "n >= mez", [show([[3, 5, 8], 5], 13), show([[1, 2, 3], 8], 0), hide([[], 0], 0)])
-
+    field(("Podle váhy vrať třídu balíku: od 50 je to 3, od 10 je to 2, jinak 1.",
+           "Return the parcel class by weight: 3 from 50 up, 2 from 10 up, otherwise 1."), "Trida", """
+        int Trida(int vaha) {
+            return vaha switch { >= 50 => 3, >= 10 => 2, _ => 1 };
+        }
+    """, "> 10 => 2", ">= 10 => 2", [show([80], 3), show([10], 2), hide([9], 1)])

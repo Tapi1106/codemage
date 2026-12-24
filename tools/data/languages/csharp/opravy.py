@@ -84,7 +84,7 @@ def fill(cs):
                 return 10;
             }
         """),
-        ("Adin golem má vykročit o 10 kroků, ale dělá jen tři. Oprav číslo, které metoda vrací.",
+        ("Adin golem má ujít 10 kroků, ale ujde jen tři. Oprav číslo, které metoda vrací.",
          "Ada's golem should take 10 steps but only takes three. Fix the number the method returns."))
 
     cs.repair("stit",
@@ -133,5 +133,5 @@ def fill(cs):
                 return 2;
             }
         """),
-        ("Napiš metodu Reaguj. S manou pod 6 golem čeká a vrátí 0. Jinak se při HP pod 30 kryje (1) a při vyšším střílí (2).",
-         "Write the Reaguj method. With less than 6 mana the golem waits and returns 0. Otherwise it shields below 30 HP (1) and shoots at higher health (2)."))
+        ("Napiš metodu Reaguj. Když má golem méně než 6 many, čeká a metoda vrátí 0. Jinak se při HP pod 30 kryje (vrať 1) a od 30 HP střílí (vrať 2).",
+         "Write the Reaguj method. With less than 6 mana the golem waits and returns 0. Otherwise it shields below 30 HP (return 1) and shoots from 30 HP up (return 2)."))

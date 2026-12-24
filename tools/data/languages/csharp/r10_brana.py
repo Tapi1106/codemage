@@ -5,9 +5,9 @@ from kit import code, hide, io, show
 def fill(cs):
     cs.program("r10_kovarna", "forgemaster", ("Zkouška nové výhně", "Trying the new forge"),
         ("Výheň má poprvé přijmout celý program. Přečti z prvního řádku jméno a vypiš jediný řádek „Výheň poznala: JMÉNO“. "
-         "Řádek vstupu přečte string jmeno = Console.ReadLine();",
+         "Řádek vstupu přečteš zápisem string jmeno = Console.ReadLine();",
          "The forge is about to take its first whole program. Read a name from the first line and print a single line "
-         "„Výheň poznala: NAME“. A line of input is read by string jmeno = Console.ReadLine();"),
+         "‘Výheň poznala: NAME’ (the forge recognised NAME). A line of input is read by string jmeno = Console.ReadLine();"),
         starter=code("""
             string jmeno = Console.ReadLine();
             Console.WriteLine("Výheň poznala:");
@@ -56,10 +56,10 @@ def fill(cs):
                ("Každou míru převeď zvlášť a centimetry sečti.", "Convert each measure separately and add the centimetres.")])
 
     cs.program("r10_q03", "courier", ("Štítek na zásilku", "A label for the parcel"),
-        ("Kurýr dostává dva řádky: jméno příjemce a obec. Lidé kolem nich rádi nechávají mezery, ty na začátku a na konci odstraň "
+        ("Kurýr dostává dva řádky: jméno příjemce a obec. Lidé kolem nich rádi nechávají mezery, takže ty na začátku a na konci odstraň "
          "metodou Trim(). Vypiš „Zásilka pro JMÉNO do obce OBEC“.",
          "The courier gets two lines: the name of the recipient and the village. People like to leave spaces around them, so remove "
-         "the ones at the start and end with Trim(). Print „Zásilka pro NAME do obce VILLAGE“."),
+         "the ones at the start and end with Trim(). Print ‘Zásilka pro NAME do obce VILLAGE’ (parcel for NAME to the village of VILLAGE)."),
         starter=code("""
             string jmeno = Console.ReadLine();
             Console.WriteLine($"Zásilka pro {jmeno}");
@@ -106,7 +106,7 @@ def fill(cs):
 
     cs.fix("r10_q05", "translator", ("Sčítání, které lepí", "Adding that glues"),
         ("Funkce Soucet má sečíst čísla oddělená mezerami, ale z „3 4“ udělá 34. Oprav ji. Čísel je vždy aspoň jedno.",
-         "The function Soucet should add up numbers separated by spaces, but it turns „3 4“ into 34. Fix it. There is always at least one number."),
+         "The function Soucet should add up numbers separated by spaces, but it turns ‘3 4’ into 34. Fix it. There is always at least one number."),
         entry="Soucet",
         starter=code("""
             int Soucet(string radek)
@@ -139,7 +139,7 @@ def fill(cs):
          "Pro každý díl vypiš řádek „NÁZEV: KUSY“ ve stejném pořadí. Díly s nulou kusů vynech a na konec vypiš „chybí: N“, "
          "kde N je jejich počet.",
          "The linker gets part names separated by commas on the first line and the same number of amounts separated by spaces on the second. "
-         "For every part print a line „NAME: AMOUNT“ in the same order. Leave out parts with zero pieces and finish with „chybí: N“, "
+         "For every part print a line ‘NAME: AMOUNT’ in the same order. Leave out parts with zero pieces and finish with ‘chybí: N’ (missing), "
          "where N is how many of them there were."),
         starter=code("""
             string[] nazvy = Console.ReadLine().Split(',');
@@ -175,7 +175,7 @@ def fill(cs):
          "Kladnou hodnotu rozdílu vrací Math.Abs.",
          "The linker runs a cable from point 0 0 through the given points in order. It only goes across and up or down, so a stretch "
          "between two points is the difference in x plus the difference in y, both taken as positive. The first line is the number of points N, "
-         "the next N lines look like „x y“. Print the cable length. Math.Abs gives the positive value of a difference."),
+         "the next N lines look like ‘x y’. Print the cable length. Math.Abs gives the positive value of a difference."),
         starter=code("""
             int n = int.Parse(Console.ReadLine());
             int delka = 0;
@@ -211,10 +211,10 @@ def fill(cs):
 
     cs.program("r10_q08", "courier", ("Kurýrova pokladna", "The courier's cash box"),
         ("Kurýr si zapisuje pohyby po řádcích ve tvaru „+ 5“ nebo „- 3“ a zápis končí řádkem „konec“. Program umí jen příjmy. "
-         "Doplň výdaje. Na jiný znak než + a - vypiš „neznámý znak: Z“ a řádek dál nepočítej. Nakonec vypiš „v pokladně: S“.",
-         "The courier writes down movements line by line as „+ 5“ or „- 3“ and the notes end with the line „konec“. The program only "
-         "knows income. Add expenses. For a sign other than + or - print „neznámý znak: Z“ and do not count the line. "
-         "At the end print „v pokladně: S“."),
+         "Doplň výdaje. U jiného znaku Z než + a - vypiš „neznámý znak: Z“ a ten řádek nepočítej. Nakonec vypiš „v pokladně: S“.",
+         "The courier writes down movements line by line as ‘+ 5’ or ‘- 3’ and the notes end with the line ‘konec’ (end). The program only "
+         "knows income. Add expenses. For a sign Z other than + or - print ‘neznámý znak: Z’ (unknown sign) and do not count the line. "
+         "At the end print ‘v pokladně: S’ (in the box: S)."),
         starter=code("""
             int stav = 0;
             string radek = Console.ReadLine();
@@ -260,9 +260,9 @@ def fill(cs):
         ("Brána vede knihu o tom, kdo je uvnitř. Řádky mají tvar „IN jméno“ nebo „OUT jméno“ a zápis končí řádkem „konec“. "
          "Odchází-li někdo, kdo uvnitř není, hned vypiš „chyba: jméno“. Druhý příchod téhož člověka nic nemění. Na konci vypiš "
          "„uvnitř: N“ a pod to jména přítomných podle abecedy, každé na řádek.",
-         "The Gate keeps a book of who is inside. Lines look like „IN name“ or „OUT name“ and the book ends with the line „konec“. "
-         "If somebody leaves who is not inside, print „chyba: name“ right away. A second arrival of the same person changes nothing. "
-         "At the end print „uvnitř: N“ followed by the names of those present in alphabetical order, one per line."),
+         "The Gate keeps a book of who is inside. Lines look like ‘IN name’ or ‘OUT name’ and the book ends with the line ‘konec’ (end). "
+         "If somebody leaves who is not inside, print ‘chyba: name’ (error) right away. A second arrival of the same person changes nothing. "
+         "At the end print ‘uvnitř: N’ (inside: N) followed by the names of those present in alphabetical order, one per line."),
         starter=code("""
             var uvnitr = new List<string>();
             string radek = Console.ReadLine();

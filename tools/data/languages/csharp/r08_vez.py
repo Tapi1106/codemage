@@ -45,8 +45,8 @@ def fill(cs):
                ("Sečíst čísla je něco jiného než slepit texty.", "Adding numbers is not the same as gluing strings together.")])
 
     cs.write("r8_q02", "enchanter", ("Napiš: obrácená dvojice", "Write: the reversed pair"),
-        ("Zaklínačka chce třídu Dvojice<T>, která si drží Prvni a Druhy a umí je vrátit obráceně. Doplň metodu Obracene: vrátí text „druhý první“. Zkus ji i s čísly.",
-         "The enchantress wants a class Dvojice<T> that keeps Prvni and Druhy and can give them back reversed. Add the method Obracene: it returns the text \"second first\". It should work with numbers too."),
+        ("Zaklínačka chce třídu Dvojice<T>, která si drží Prvni a Druhy a umí je vrátit obráceně. Doplň metodu Obracene: vrátí text, ve kterém je nejdřív Druhy, pak mezera a Prvni. Fungovat má pro jakýkoli typ T.",
+         "The enchantress wants a class Dvojice<T> that keeps Prvni and Druhy and can give them back reversed. Add the method Obracene: it returns a text with Druhy first, then a space, then Prvni. It should work for any type T."),
         entry="Obrat",
         starter=code("""
             class Dvojice<T>
@@ -167,7 +167,7 @@ def fill(cs):
                ("Lambda čte proměnnou v okamžiku volání, ne v okamžiku vytvoření.", "A lambda reads the variable when it is called, not when it was created.")])
 
     cs.write("r8_q05", "apprentice", ("Napiš: kouzla nad mez", "Write: spells above the limit"),
-        ("Učeň vybírá z listu síly kouzel ty, které dosáhly meze, a chce je jako seznam ve stejném pořadí. Vyřeš to pomocí Where a ToList.",
+        ("Učeň vybírá ze seznamu sil kouzel ty, které dosáhly meze, a chce je v novém seznamu ve stejném pořadí. Vyřeš to pomocí Where a ToList.",
          "The apprentice picks from a list the spell strengths that reach a limit and wants them as a list in the same order. Solve it with Where and ToList."),
         entry="Silna",
         starter=code("""
@@ -224,7 +224,7 @@ def fill(cs):
                ("Při každém Count nebo Sum projde seznam znovu i s novými prvky.", "Every Count or Sum walks the list again, new items included.")])
 
     cs.write("r8_q08", "oracle", ("Napiš: nejdelší jméno ve věštbě", "Write: the longest name in the prophecy"),
-        ("Věštkyně chce ze jmen to nejdelší. Když je jich víc stejně dlouhých, vyhraje první v pořadí, a z prázdného pole vrať prázdný text. Vyzkoušej OrderByDescending a First.",
+        ("Věštkyně chce ze jmen to nejdelší. Když je jich víc stejně dlouhých, vyhraje první v pořadí, a pro prázdné pole vrať prázdný text. Vyzkoušej OrderByDescending a First.",
          "The oracle wants the longest of the names. If several are equally long, the first in order wins, and for an empty array return an empty string. Try OrderByDescending and First."),
         entry="Nejdelsi",
         starter=code("""
@@ -248,18 +248,18 @@ def fill(cs):
                ("Na prázdném poli First spadne, proto se ptej předem. Řazení stejně dlouhých nechává jejich pořadí.", "First fails on an empty array, so check beforehand. Sorting keeps equal ones in their order.")])
 
     cs.parsons("r8_q09", "enchanter", ("Seřaď: prohlídka run", "Put in order: checking the runes"),
-        ("Zaklínačka chce hlášení „3 silných, poplach False“. Silná runa má sílu nad 5, poplach znamená aspoň jednu runu nad 20. Seřaď řádky, dva nepatří nikam.",
-         "The enchantress wants a report like \"3 silných, poplach False\". A strong rune has strength above 5, an alarm means at least one rune above 20. Order the lines, two belong nowhere."),
+        ("Zaklínačka chce hlášení ve tvaru „silných: 3, poplach: False“. Silná runa má sílu nad 5, poplach znamená aspoň jednu runu nad 20. Seřaď řádky, dva nepatří nikam.",
+         "The enchantress wants a report shaped like \"silných: 3, poplach: False\" (strong: 3, alarm: False). A strong rune has strength above 5, an alarm means at least one rune above 20. Order the lines, two belong nowhere."),
         entry="Hlaseni",
-        lines=["string Hlaseni(int[] runy)", "{", "    int silne = runy.Count(r => r > 5);", "    bool poplach = runy.Any(r => r > 20);", "    return $\"{silne} silných, poplach {poplach}\";", "}"],
+        lines=["string Hlaseni(int[] runy)", "{", "    int silne = runy.Count(r => r > 5);", "    bool poplach = runy.Any(r => r > 20);", "    return $\"silných: {silne}, poplach: {poplach}\";", "}"],
         distractors=["    bool poplach = runy.All(r => r > 20);", "    int silne = runy.Sum(r => r > 5);"],
-        tests=[show([[6, 30, 2]], "2 silných, poplach True"), show([[5, 4]], "0 silných, poplach False"), hide([[]], "0 silných, poplach False", "žádné runy"), hide([[20, 6]], "2 silných, poplach False", "přesně dvacet")],
+        tests=[show([[6, 30, 2]], "silných: 2, poplach: True"), show([[5, 4]], "silných: 0, poplach: False"), hide([[]], "silných: 0, poplach: False", "žádné runy"), hide([[20, 6]], "silných: 2, poplach: False", "přesně dvacet")],
         hints=[("Jedna metoda počítá, jiná se ptá, jestli existuje aspoň jeden.", "One method counts, another asks whether at least one exists."),
                ("Count bere podmínku, Any také. All by chtěl, aby podmínku splnily všechny.", "Count takes a condition and so does Any. All would want every one to satisfy it.")])
 
     cs.fix("r8_q10", "archmage", ("Oprav: hotový kruh", "Fix: the finished circle"),
-        ("Rituál smí začít, jen když svítí všechny runy v kruhu, tedy mají sílu nad nulu. Arcimág ale začne už s jedinou. Oprav podmínku.",
-         "The ritual may begin only when every rune in the circle is lit, that is has strength above zero. The archmage begins with just one. Fix the condition."),
+        ("Rituál smí začít, jen když svítí všechny runy v kruhu, tedy má každá sílu nad nulu. V prázdném kruhu žádná zhaslá není, tam začít smí. Funkce ale rituál pustí už s jedinou svítící runou. Oprav ji.",
+         "The ritual may begin only when every rune in the circle is lit, that is when each has strength above zero. An empty circle holds no dead rune, so there it may begin. The function lets the ritual start with just one lit rune. Fix it."),
         entry="Hotovo",
         starter=code("""
             bool Hotovo(int[] kruh)
@@ -273,7 +273,7 @@ def fill(cs):
                 return kruh.All(r => r > 0);
             }
         """),
-        tests=[show([[3, 2, 1]], True), show([[0, 5]], False), hide([[]], True, "prázdný kruh nic nebrání"), hide([[1, -1]], False), hide([[0, 0]], False)],
+        tests=[show([[3, 2, 1]], True), show([[0, 5]], False), hide([[]], True, "prázdnému kruhu nic nebrání"), hide([[1, -1]], False), hide([[0, 0]], False)],
         hints=[("Stačí arcimágovi jedna svítící runa, nebo je chce všechny?", "Is one lit rune enough for the archmage, or does he want all of them?"),
                ("Any se ptá na aspoň jeden prvek, All na každý.", "Any asks about at least one item, All about every one.")])
 
@@ -299,7 +299,7 @@ def fill(cs):
                ("Where filtruje, Select proměňuje, Sum sečte.", "Where filters, Select transforms, Sum adds up.")])
 
     cs.hack("r8_q12", "enchanter", ("Cvičný hack: zesilovací lambda", "Practice hack: the amplifying lambda"),
-        ("Zaklínačka na tebe sešle paprsek, jehož sílu upraví lambda. Přepsat smíš jen řádky s [EDIT]. Ať tě nezraní.",
+        ("Zaklínačka na tebe sešle paprsek, jehož sílu upraví lambda. Přepsat smíš jen řádky s [EDIT]. Zařiď, ať tě nezraní.",
          "The enchantress casts a ray whose strength is shaped by a lambda. You may rewrite only the lines marked [EDIT]. Make sure it does not wound you."),
         "Zesileni",
         code("""
@@ -321,7 +321,7 @@ def fill(cs):
 
     # ---- malé úlohy polních úkolů
 
-    cs.field(8, ("Vrať jen kladná čísla v poli.", "Return only the positive numbers of the array."),
+    cs.field(8, ("Vrať z pole jen kladná čísla.", "Return only the positive numbers of the array."),
         entry="Kladna",
         starter="int[] Kladna(int[] a)\n{\n    return a.Where(x => x >= 0).ToArray();\n}\n",
         solution="int[] Kladna(int[] a)\n{\n    return a.Where(x => x > 0).ToArray();\n}\n",

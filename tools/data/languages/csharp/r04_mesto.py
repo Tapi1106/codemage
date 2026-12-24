@@ -1,11 +1,11 @@
-"""C#, oblast 4: Město Funkcí. Metody, ref, out, přetížení a rekurze."""
-from kit import code, hide, io, show
+"""C#, oblast 4: Město Funkcí. Metody, výchozí a pojmenované parametry, ref, out, přetížení a rekurze."""
+from kit import code, hide, io, rule, show
 
 
 def fill(cs):
     cs.demo("r4_d1", "librarian", ("Ukázka: vlastní metody", "Demo: your own methods"),
-        ("Spusť program. Metoda má návratový typ, jméno a parametry. Ta s void nic nevrací. Zápis => je zkratka pro metodu s jediným výrazem.",
-         "Run the program. A method has a return type, a name and parameters. One marked void returns nothing. The => form is a shortcut for a method with a single expression."),
+        ("Spusť program. Metoda má návratový typ, jméno a parametry, ta s void nic nevrací. Zápis => je zkratka pro metodu s jediným výrazem. Parametr s = má výchozí hodnotu a při volání se může vynechat. Zápisem jméno: hodnota se argument pojmenuje, takže na pořadí nezáleží.",
+         "Run the program. A method has a return type, a name and parameters, and one marked void returns nothing. The => form is a shortcut for a method with a single expression. A parameter with = has a default value and may be left out of the call. Writing name: value names an argument, so the order no longer matters."),
         code("""
             int Regaly(int knihy)
             {
@@ -14,13 +14,15 @@ def fill(cs):
 
             int Svicky(int stoly) => stoly * 2;
 
-            void Ohlas(string co, int kolik)
+            void Ohlas(string co, int kolik = 1)
             {
                 Console.WriteLine($"{co}: {kolik}");
             }
 
             Ohlas("regálů", Regaly(45));
             Ohlas("svíček", Svicky(3));
+            Ohlas("globusů");
+            Ohlas(kolik: 4, co: "žebříků");
         """))
 
     cs.program("r4_program", None, ("Kouzlo bez magie", "A spell without magic"),
@@ -63,8 +65,8 @@ def fill(cs):
                ("Bez ref se změna ztratí po návratu z metody.", "Without ref the change is lost when the method returns.")])
 
     cs.write("r4_q02", "architect", ("Napiš: dlaždice do dvou síní", "Write: tiles for two halls"),
-        ("Stavíme dvě obdélníkové síně a dlaždice má 1 krát 1 metr. K celkovému počtu přidej deset náhradních. Spočítej plochu jednou metodou Plocha(sirka, delka) a zavolej ji dvakrát.",
-         "We are building two rectangular halls and a tile is 1 by 1 metre. Add ten spares to the total. Work out the area with one method Plocha(width, length) and call it twice."),
+        ("Stavíme dvě obdélníkové síně, dlaždice má 1 krát 1 metr a ke druhé síni chceme navíc 10 náhradních. Spočítej obě jednou metodou Plocha a dej jí třetí parametr int nahradni = 0. U první síně ho vynech, u druhé ho zadej jménem (nahradni: číslo).",
+         "We are building two rectangular halls, a tile is 1 by 1 metre and for the second hall we want 10 spares on top. Work out both with one method Plocha and give it a third parameter int nahradni = 0 (spares). Leave it out for the first hall and pass it by name for the second (nahradni: number)."),
         entry="Dlazdice",
         starter=code("""
             int Plocha(int sirka, int delka)
@@ -78,22 +80,24 @@ def fill(cs):
             }
         """),
         solution=code("""
-            int Plocha(int sirka, int delka)
+            int Plocha(int sirka, int delka, int nahradni = 0)
             {
-                return sirka * delka;
+                return sirka * delka + nahradni;
             }
 
             int Dlazdice(int s1, int d1, int s2, int d2)
             {
-                return Plocha(s1, d1) + Plocha(s2, d2) + 10;
+                return Plocha(s1, d1) + Plocha(s2, d2, nahradni: 10);
             }
         """),
         tests=[show([4, 5, 3, 3], 39), show([10, 2, 1, 1], 31), hide([0, 0, 0, 0], 10, "jen náhradní"), hide([6, 7, 0, 3], 52)],
-        hints=[("Obě síně se počítají stejně. Liší se jen čísla, která metodě předáš.", "Both halls are worked out the same way. Only the numbers you pass differ."),
-               ("Volání metody je hodnota, kterou jde rovnou sečíst s jinou.", "A method call is a value that can be added to another straight away.")])
+        hints=[("Obě síně se počítají stejně. Liší se jen čísla, která metodě předáš, a u druhé i náhradní dlaždice.", "Both halls are worked out the same way. Only the numbers you pass differ, plus the spares for the second one."),
+               ("Parametr s výchozí hodnotou stojí v hlavičce jako poslední a volání ho může úplně vynechat.", "A parameter with a default value goes last in the header and a call may leave it out altogether.")],
+        uses=[rule(r"nahradni\s*=\s*0", "Dej parametru nahradni v hlavičce metody Plocha výchozí hodnotu 0.", "Give the nahradni parameter a default value of 0 in the header of Plocha."),
+              rule(r"nahradni\s*:", "U druhé síně zadej náhradní dlaždice jménem parametru.", "Pass the spares for the second hall by the parameter name.")])
 
     cs.fix("r4_q03", "alchemist", ("Oprav: baňka, která neubývá", "Fix: the flask that never empties"),
-        ("Alchymistka z baňky odlévá dávky. Funkce vrací, kolik zbyde po dvou odlitích, jenže baňka zůstává pořád plná. Oprav metodu Odlij a její volání.",
+        ("Alchymistka z baňky odlévá dávky. Funkce vrací, kolik zbude po dvou odlitích, jenže baňka zůstává pořád plná. Oprav metodu Odlij a její volání.",
          "The alchemist pours doses out of a flask. The function returns what is left after two pours, but the flask stays full. Fix the Odlij method and the way it is called."),
         entry="Zbude",
         starter=code("""
@@ -153,8 +157,8 @@ def fill(cs):
                ("Volaná metoda si vytvoří vlastní proměnné. Po návratu zůstane jen vrácená hodnota.", "A called method makes its own variables. Only the returned value remains after it.")])
 
     cs.blanks("r4_q05", "messenger", ("Doplň: prohozené zásilky", "Fill in: swapped parcels"),
-        ("Posel spletl dvě čísla zásilek. Doplň slovo, díky kterému metoda Prohod změní obě proměnné volajícího. Výsledek vrací zásilky jako text ve správném pořadí.",
-         "The messenger mixed up two parcel numbers. Fill in the word that lets Prohod change both of the caller's variables. The result returns the parcels as text in the right order."),
+        ("Posel spletl dvě čísla zásilek. Doplň slovo, díky kterému metoda Prohod změní obě proměnné volajícího. Funkce Zasilky pak vrátí obě čísla jako text, už prohozená.",
+         "The messenger mixed up two parcel numbers. Fill in the word that lets Prohod change both of the caller's variables. Zasilky then returns the two numbers as text, already swapped."),
         entry="Zasilky",
         starter=code("""
             void Prohod(____ int a, ____ int b)
@@ -202,7 +206,7 @@ def fill(cs):
             string Vazba(int stranky)
             {
                 Rozdel(stranky, ____ int s, ____ int z);
-                return $"{s} svazků a {z} listů";
+                return $"svazky: {s}, listy: {z}";
             }
         """),
         solution=code("""
@@ -215,10 +219,10 @@ def fill(cs):
             string Vazba(int stranky)
             {
                 Rozdel(stranky, out int s, out int z);
-                return $"{s} svazků a {z} listů";
+                return $"svazky: {s}, listy: {z}";
             }
         """),
-        tests=[show([70], "2 svazků a 6 listů"), show([64], "2 svazků a 0 listů"), hide([5], "0 svazků a 5 listů", "ani jeden svazek"), hide([0], "0 svazků a 0 listů", "nic nepsáno")],
+        tests=[show([70], "svazky: 2, listy: 6"), show([64], "svazky: 2, listy: 0"), hide([5], "svazky: 0, listy: 5", "ani jeden svazek"), hide([0], "svazky: 0, listy: 0", "nic nepsáno")],
         hints=[("Proměnné s a z vznikají přímo ve volání. Hodnotu jim dá metoda.", "The variables s and z are born right in the call. The method gives them their value."),
                ("Výstupní parametr má klíčové slovo out a metoda do něj musí zapsat.", "An output parameter is marked out and the method must write into it.")])
 
@@ -275,7 +279,7 @@ def fill(cs):
                ("7 / 2 je dělení dvou celých čísel, takže jde o int.", "7 / 2 divides two whole numbers, so it is an int.")])
 
     cs.write("r4_q09", "librarian", ("Napiš: součet číslic signatury", "Write: the digit sum of a shelf mark"),
-        ("Knihovnice kontroluje signatury součtem číslic. Číslo je vždy nezáporné. Napiš rekurzivní metodu: metoda volá sama sebe s menším číslem. Pro 4072 vrátí 13.",
+        ("Knihovnice kontroluje signatury součtem číslic. Číslo je vždy nezáporné. Napiš rekurzivní metodu, tedy takovou, která volá sama sebe s menším číslem. Pro 4072 vrátí 13.",
          "The librarian checks shelf marks by the sum of their digits. The number is never negative. Write a recursive method, one that calls itself with a smaller number. For 4072 it returns 13."),
         entry="Cislice",
         starter=code("""
@@ -299,8 +303,8 @@ def fill(cs):
                ("Urči nejdřív případ, kdy už není co dělit, a teprve pak volej sebe.", "First settle the case where nothing is left to split, only then call yourself.")])
 
     cs.fix("r4_q10", "messenger", ("Oprav: posel, který zapomíná", "Fix: the forgetful messenger"),
-        ("Posel nese zprávu přes řadu vesnic a v každé vybere jeden groš za každou vesnici, která ho ještě čeká, včetně té, kde stojí. Funkce má vrátit, kolik vybere, ale vrací vždycky nulu. Oprav ji.",
-         "The messenger carries a letter through a row of villages and in each collects one groat for every village still ahead, this one included. The function should return the total but it always returns zero. Fix it."),
+        ("Posel nese zprávu přes řadu vesnic. V každé dostane tolik grošů, kolik vesnic mu ještě zbývá, i s tou, ve které právě je. Funkce má vrátit, kolik grošů dostane celkem, ale vrací vždycky nulu. Oprav ji.",
+         "The messenger carries a letter through a row of villages. In each one they get as many groats as there are villages left, the current one included. The function should return the total but it always returns zero. Fix it."),
         entry="Vyber",
         starter=code("""
             int Vyber(int vesnice)
@@ -327,8 +331,8 @@ def fill(cs):
                ("Rekurze potřebuje nejen zarážku, ale i vlastní příspěvek aktuálního kroku.", "Recursion needs not only a stop but also the contribution of the current step.")])
 
     cs.write("r4_q11", "alchemist", ("Napiš: největší společná odměrka", "Write: the largest common measure"),
-        ("Alchymistka chce jednu odměrku, kterou beze zbytku naplní obě baňky. Vrať největší možnou. Když je druhá baňka prázdná, je to první číslo, jinak stejná úloha pro druhou baňku a zbytek po dělení první druhou. Vyřeš to rekurzí.",
-         "The alchemist wants one measure that fills both flasks with nothing over. Return the largest possible. If the second flask is empty it is the first number, otherwise it is the same task for the second flask and the remainder of the first divided by the second. Solve it with recursion."),
+        ("Alchymistka chce co největší odměrku, kterou jde beze zbytku naplnit obě baňky o objemech a, b. Vrať její objem. Když je b nula, je to a. Jinak vyřeš stejnou úlohu pro dvojici b a zbytek po dělení a číslem b. Použij rekurzi.",
+         "The alchemist wants the largest possible measure that fills both flasks, of volumes a and b, with nothing over. Return its volume. If b is zero it is a. Otherwise solve the same task for the pair b and the remainder of a divided by b. Use recursion."),
         entry="Odmerka",
         starter=code("""
             int Odmerka(int a, int b)
@@ -346,13 +350,13 @@ def fill(cs):
                 return Odmerka(b, a % b);
             }
         """),
-        tests=[show([12, 18], 6), show([40, 16], 8), hide([7, 0], 7, "prázdná druhá baňka"), hide([9, 28], 1, "nic společného"), hide([100, 100], 100)],
+        tests=[show([12, 18], 6), show([40, 16], 8), hide([7, 0], 7, "druhý objem je nula"), hide([9, 28], 1, "nic společného"), hide([100, 100], 100)],
         hints=[("Zadání popisuje dva případy. Napiš je jako podmínku a volání sebe sama.", "The task describes two cases. Write them as a condition and a call to yourself."),
                ("Zarážka je b == 0. V druhém případě si čísla vymění místa.", "The stop is b == 0. In the other case the numbers swap places.")])
 
     cs.modify("r4_q12", "messenger", ("Uprav: mýtné na cestě", "Modify: tolls on the road"),
-        ("Funkce platí mýtné na každé bráně, i když na to peníze nejsou, a vrací zbytek. Uprav ji. Metoda Plat má vrátit false a nic nebrat, když nestačí. Cesta vrátí, kolika branami posel projde, než mu dojdou peníze.",
-         "The function pays the toll at every gate even without the money for it and returns what remains. Change it. Plat should return false and take nothing when the money is not enough. Cesta returns how many gates the messenger gets through before running out."),
+        ("Funkce platí mýtné na každé bráně, i když na to peníze nejsou, a vrací zbytek. Uprav ji. Metoda Plat má vrátit false a nic nebrat, když peníze nestačí, jinak zaplatit a vrátit true. Cesta vrátí, kolika branami posel projde, než mu dojdou peníze.",
+         "The function pays the toll at every gate even without the money for it and returns what remains. Change it. Plat should return false and take nothing when the money is not enough, otherwise pay and return true. Cesta returns how many gates the messenger gets through before running out."),
         entry="Cesta",
         starter=code("""
             void Plat(ref int mince, int myto)
@@ -399,8 +403,8 @@ def fill(cs):
                ("Jakmile Plat vrátí false, cyklus ukonči a vrať počet prošlých bran.", "As soon as Plat returns false, end the loop and return the number of gates passed.")])
 
     cs.hack("r4_q13", "architect", ("Cvičný hack: padající patra", "Practice hack: the falling floors"),
-        ("Architekt na tebe shodí věž, která se sčítá rekurzí patro po patru. Přepsat smíš jen řádky s [EDIT]. Zabraň, aby ti ublížila.",
-         "The architect drops a tower on you that adds up floor by floor through recursion. You may rewrite only the lines marked [EDIT]. Stop it from hurting you."),
+        ("Architekt na tebe shodí věž, jejíž váhu sčítá rekurze patro po patru. Přepsat smíš jen řádky s [EDIT]. Zabraň, aby ti ublížila.",
+         "The architect drops a tower on you, and recursion adds up its weight floor by floor. You may rewrite only the lines marked [EDIT]. Stop it from hurting you."),
         "Zavaleni",
         code("""
             int Patra(int n)
@@ -451,12 +455,12 @@ def fill(cs):
         starter="void Pridej(int x)\n{\n    x += 5;\n}\nint Po(int n)\n{\n    Pridej(n);\n    return n;\n}\n",
         solution="void Pridej(ref int x)\n{\n    x += 5;\n}\nint Po(int n)\n{\n    Pridej(ref n);\n    return n;\n}\n",
         tests=[show([1], 6), show([10], 15), hide([-5], 0)])
-    cs.field(4, ("Doplň zarážku: Faktorial(0) i Faktorial(1) je 1.", "Fill in the stop: Faktorial(0) and Faktorial(1) are both 1."),
+    cs.field(4, ("Oprav zarážku rekurze: Faktorial(0) i Faktorial(1) je 1.", "Fix the stop of the recursion: Faktorial(0) and Faktorial(1) are both 1."),
         entry="Faktorial",
         starter="int Faktorial(int n)\n{\n    if (n <= 1) { return 0; }\n    return n * Faktorial(n - 1);\n}\n",
         solution="int Faktorial(int n)\n{\n    if (n <= 1) { return 1; }\n    return n * Faktorial(n - 1);\n}\n",
         tests=[show([3], 6), show([5], 120), hide([0], 1)])
-    cs.field(4, ("Metoda Rozdil má odečíst druhé číslo od prvního. Volání ji ale plní obráceně.", "The method Rozdil subtracts the second number from the first. The call fills it the wrong way round."),
+    cs.field(4, ("Metoda Rozdil má odečíst druhé číslo od prvního. Volání jí ale čísla předává v opačném pořadí.", "The method Rozdil subtracts the second number from the first. The call passes the numbers in the wrong order."),
         entry="Zbyva",
         starter="int Rozdil(int a, int b) => a - b;\nint Zbyva(int zasoba, int spotreba) => Rozdil(spotreba, zasoba);\n",
         solution="int Rozdil(int a, int b) => a - b;\nint Zbyva(int zasoba, int spotreba) => Rozdil(zasoba, spotreba);\n",

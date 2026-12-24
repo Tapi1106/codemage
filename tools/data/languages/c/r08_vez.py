@@ -1,7 +1,5 @@
 """C, oblast 8: Algoritmická Věž. Ukazatele na funkci, vlastní řazení a půlení intervalu."""
-from kit import changed, code, hide, rule, show
-
-HALVING = rule(r"/\s*2\b|>>\s*1\b", "Hledej půlením: podívej se na prostřední prvek a zahoď polovinu.", "Search by halving: look at the middle item and drop one half.")
+from kit import changed, code, hide, show
 
 
 def fill(c):
@@ -17,7 +15,9 @@ def fill(c):
             }
 
             int vzestupne(const void *a, const void *b) {
-                return *(const int *)a - *(const int *)b;
+                int x = *(const int *)a;
+                int y = *(const int *)b;
+                return (x > y) - (x < y);
             }
 
             int main(void) {
@@ -59,8 +59,8 @@ def fill(c):
                ("Vnitřní volání se spočítá první a jeho výsledek jde dovnitř vnějšího.", "The inner call is computed first and its result goes into the outer one.")])
 
     c.write("r8_q02", "enchanter", ("Napiš: kouzlo několikrát za sebou", "Write: a spell repeated"),
-        ("Zaklínačka chce nějakou funkci použít několikrát po sobě, na výsledek předchozího kroku. Napiš opakuj: dostane funkci, číslo a počet opakování. Funkce zkouska ji jen volá.",
-         "The enchantress wants to apply a function several times in a row, each time to the previous result. Write opakuj: it gets a function, a number and a count. zkouska only calls it."),
+        ("Zaklínačka chce opakovaně použít zvolenou funkci, pokaždé na výsledek předchozího kroku. Dopiš opakuj. Vstupy jsou ukazatel na funkci, počáteční číslo a počet opakování. Při nule vrať počáteční číslo. Funkci zkouska nech beze změny.",
+         "The enchantress wants to apply a chosen function repeatedly, each time to the previous result. Complete opakuj. Its inputs are a function pointer, a starting number and a repeat count. With zero repetitions return the starting number. Leave zkouska unchanged."),
         entry="zkouska",
         starter=code("""
             int ctyrikrat(int x) {
@@ -163,8 +163,8 @@ def fill(c):
                ("ukony[i] vybere funkci a závorky za ní ji zavolají.", "ukony[i] picks a function and the brackets after it call it.")])
 
     c.write("r8_q05", "oracle", ("Napiš: letopočet ve věštbě", "Write: the year in the prophecy"),
-        ("Věštkyně má letopočty seřazené od nejstaršího. Vrať index hledaného roku, nebo -1, když tam není. Hledej půlením: nečti jeden rok po druhém.",
-         "The oracle keeps years sorted from the oldest. Return the index of the wanted year or -1 when it is not there. Search by halving: do not read one year after another."),
+        ("Věštkyně má různé letopočty seřazené vzestupně. Vrať index hledaného roku, počítáno od nuly, nebo -1, když v poli chybí. Po každém porovnání s prostředním rokem zmenši prohledávaný úsek.",
+         "The oracle keeps distinct years in ascending order. Return the zero-based index of the year sought, or -1 if it is absent. Narrow the search interval after each comparison with its middle year."),
         entry="najdi",
         starter=code("""
             int najdi(const int *roky, int pocet, int rok) {
@@ -190,14 +190,13 @@ def fill(c):
             }
         """),
         tests=[show([[800, 900, 1200, 1500, 1700], 5, 1200], 2), show([[800, 900, 1200], 3, 1000], -1), show([[10, 20, 30, 40], 4, 40], 3), hide([[10, 20, 30, 40], 4, 10], 0, "první rok"), hide([[], 0, 5], -1, "prázdná kronika"), hide([[7], 1, 7], 0, "jediný rok")],
-        uses=[HALVING],
         hints=[("Drž si dolní a horní mez úseku, kde rok ještě může být.", "Keep the lower and upper bound of the part where the year can still be."),
                ("Porovnej prostřední prvek. Podle výsledku posuň jednu mez za něj, ne na něj.",
                 "Compare the middle item. Depending on the result move one bound past it, not onto it.")])
 
     c.blanks("r8_q06", "enchanter", ("Doplň: od nejsilnějšího", "Fill in: from the strongest"),
-        ("Zaklínačka řadí síly kouzel od největší po nejmenší. Porovnávací funkce vrací kladné číslo, když má a přijít až po b. Doplň obě strany rozdílu a jméno funkce.",
-         "The enchantress sorts spell strengths from the largest to the smallest. The comparison function returns a positive number when a should come after b. Fill in both sides of the difference and the function name."),
+        ("Zaklínačka řadí kouzla podle síly od nejsilnějšího. Porovnávací funkce vrací kladné číslo, když má a přijít až po b, záporné, když má přijít před b, a nulu při shodě. Doplň dva porovnávací operátory a jméno funkce pro qsort.",
+         "The enchantress sorts spells by strength, strongest first. The comparison function returns a positive number when a comes after b, a negative number when a comes before b, and zero when they are equal. Fill in the two comparison operators and the function name for qsort."),
         entry="seradit",
         starter=code("""
             #include <stdlib.h>
@@ -205,7 +204,7 @@ def fill(c):
             int od_nejsilnejsiho(const void *a, const void *b) {
                 int x = *(const int *)a;
                 int y = *(const int *)b;
-                return ____ - ____;
+                return (x ____ y) - (x ____ y);
             }
 
             void seradit(int *sily, int pocet) {
@@ -218,15 +217,17 @@ def fill(c):
             int od_nejsilnejsiho(const void *a, const void *b) {
                 int x = *(const int *)a;
                 int y = *(const int *)b;
-                return y - x;
+                return (x < y) - (x > y);
             }
 
             void seradit(int *sily, int pocet) {
                 qsort(sily, pocet, sizeof(int), od_nejsilnejsiho);
             }
         """),
-        tests=[changed([[1, 3, 2], 3], [[3, 2, 1], 3]), changed([[5, 9], 2], [[9, 5], 2]), changed([[4, 4, 8], 3], [[8, 4, 4], 3], False), changed([[0, -3, 7], 3], [[7, 0, -3], 3], False)],
-        hints=[("Když má silnější jít dopředu, od koho odečítáš koho?", "If the stronger one should go first, which value do you subtract from which?"),
+        tests=[changed([[1, 3, 2], 3], [[3, 2, 1], 3]), changed([[5, 9], 2], [[9, 5], 2]), changed([[4, 4, 8], 3], [[8, 4, 4], 3], False), changed([[0, -3, 7], 3], [[7, 0, -3], 3], False),
+               changed([[-2147483648, 2147483647], 2], [[2147483647, -2147483648], 2], False)],
+        hints=[("Porovnání v C dá 0 nebo 1. Které porovnání má dát jedničku, když x patří až za y?",
+                "A comparison in C produces 0 or 1. Which comparison should produce 1 when x belongs after y?"),
                ("qsort dostane jméno porovnávací funkce bez závorek.", "qsort is given the comparison function's name without brackets.")])
 
     c.predict("r8_q07", "archmage", ("Předpověz: půlení ve věži", "Predict: halving in the tower"),
@@ -259,8 +260,8 @@ def fill(c):
                ("Po každém neúspěchu zůstane jen ta polovina, kde hledané číslo může být.", "After each miss only the half that can hold the number remains.")])
 
     c.write("r8_q08", "golemsmith", ("Napiš: počítadlo golemů", "Write: counting golems"),
-        ("Kovář golemů chce jednu funkci na různá počítání. Dostane pole vah a podmínku, tedy funkci, která vrátí 1, když golem vyhovuje. Spočítej, kolik jich vyhovuje.",
-         "The golemsmith wants one function for many kinds of counting. It gets an array of weights and a condition, that is a function returning 1 when a golem fits. Count how many fit."),
+        ("Kovář golemů chce jedním počítadlem vyhodnotit různé zkoušky. Dopiš funkci spocitej, která dostane pole vah, jeho délku a ukazatel na funkci. Ta pro jednu váhu vrací 1, pokud golem vyhovuje, jinak 0. Vrať počet vyhovujících golemů. Funkce pro jednotlivé zkoušky a funkci kontrola nech beze změny.",
+         "The golemsmith wants one counter for several checks. Complete spocitej, which receives the weights, their count and a function pointer. The supplied function returns 1 for a matching golem and 0 otherwise. Return the number of matches. Leave the individual checks and kontrola unchanged."),
         entry="kontrola",
         starter=code("""
             int tezky(int vaha) {
@@ -313,8 +314,8 @@ def fill(c):
                ("Funkce spocitej nemusí vědět, co podmínka zkoumá.", "spocitej does not need to know what the condition looks at.")])
 
     c.write("r8_q09", "apprentice", ("Napiš: kolik různých run", "Write: how many different runes"),
-        ("Učeň chce vědět, kolik různých čísel run v poli je. Pole smíš přeházet. Seřaď ho, třeba přes qsort, a spočítej změny mezi sousedy.",
-         "The apprentice wants to know how many different rune numbers the array holds. You may rearrange it. Sort it, with qsort for instance, and count the changes between neighbours."),
+        ("Učeň našel hromadu run a chce zjistit, kolik různých čísel na nich je. Vrať počet různých hodnot, pro prázdné pole 0. Pořadí run můžeš změnit.",
+         "The apprentice has found a heap of runes and wants to know how many different numbers they bear. Return the number of distinct values, or 0 for an empty array. You may change the order of the runes."),
         entry="ruzne",
         starter=code("""
             #include <stdlib.h>
@@ -410,7 +411,7 @@ def fill(c):
             int porovnej(const void *a, const void *b) {
                 const Golem *x = a;
                 const Golem *y = b;
-                return x->vaha - y->vaha;
+                return (x->vaha > y->vaha) - (x->vaha < y->vaha);
             }
 
             void serad(Golem *golemove, int pocet) {
@@ -429,9 +430,9 @@ def fill(c):
                 const Golem *x = a;
                 const Golem *y = b;
                 if (x->vaha != y->vaha) {
-                    return y->vaha - x->vaha;
+                    return (x->vaha < y->vaha) - (x->vaha > y->vaha);
                 }
-                return x->id - y->id;
+                return (x->id > y->id) - (x->id < y->id);
             }
 
             void serad(Golem *golemove, int pocet) {
@@ -492,8 +493,8 @@ def fill(c):
 
     c.field(8, ("Seřaď pole vzestupně. Porovnávací funkce vrací záporné číslo, když má a být dřív.", "Sort the array ascending. The comparison function returns a negative number when a goes first."),
         entry="serad",
-        starter="#include <stdlib.h>\n\nint porovnej(const void *a, const void *b) {\n    return *(const int *)b - *(const int *)a;\n}\n\nvoid serad(int *p, int n) {\n    qsort(p, n, sizeof(int), porovnej);\n}\n",
-        solution="#include <stdlib.h>\n\nint porovnej(const void *a, const void *b) {\n    return *(const int *)a - *(const int *)b;\n}\n\nvoid serad(int *p, int n) {\n    qsort(p, n, sizeof(int), porovnej);\n}\n",
+        starter="#include <stdlib.h>\n\nint porovnej(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x < y) - (x > y);\n}\n\nvoid serad(int *p, int n) {\n    qsort(p, n, sizeof(int), porovnej);\n}\n",
+        solution="#include <stdlib.h>\n\nint porovnej(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x > y) - (x < y);\n}\n\nvoid serad(int *p, int n) {\n    qsort(p, n, sizeof(int), porovnej);\n}\n",
         tests=[changed([[3, 1, 2], 3], [[1, 2, 3], 3]), changed([[9, 5], 2], [[5, 9], 2]), changed([[4], 1], [[4], 1], False)])
     c.field(8, ("Zjisti, zda je číslo v seřazeném poli. Vrať 1, nebo 0.", "Find out whether the number is in the sorted array. Return 1 or 0."),
         entry="je_tam",
@@ -510,7 +511,8 @@ def fill(c):
         starter="int zdvoj(int x) {\n    return x * 2;\n}\n\nint pouzij(int (*f)(int), int x) {\n    return x;\n}\n\nint vysledek(int x) {\n    return pouzij(zdvoj, x);\n}\n",
         solution="int zdvoj(int x) {\n    return x * 2;\n}\n\nint pouzij(int (*f)(int), int x) {\n    return f(x);\n}\n\nint vysledek(int x) {\n    return pouzij(zdvoj, x);\n}\n",
         tests=[show([4], 8), show([11], 22), hide([0], 0)])
-    c.field(8, ("Seřaď dvě hodnoty tak, aby první byla menší.", "Put the two values in order so that the first is the smaller."),
+    c.field(8, ("Učeň chce postavit lehčí ze dvou lahví nalevo. Prohoď hodnoty na předaných adresách, jen když je první větší než druhá. Při shodě obě ponech.",
+                "The apprentice wants the lighter bottle on the left. Swap the values at the supplied addresses only if the first is greater than the second. Leave equal values alone."),
         entry="srovnej",
         starter="void srovnej(int *a, int *b) {\n    if (*a > *b) {\n        *a = *b;\n        *b = *a;\n    }\n}\n",
         solution="void srovnej(int *a, int *b) {\n    if (*a > *b) {\n        int t = *a;\n        *a = *b;\n        *b = t;\n    }\n}\n",

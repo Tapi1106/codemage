@@ -215,16 +215,22 @@ func test_scripted_player_completes_the_whole_prologue() -> void:
 	assert_eq(Knowledge.status("variables"), "familiar", "proměnné: seznámen")
 
 
-func test_scripted_player_completes_python_prologue() -> void:
-	GameState.new_game("python")
-	GameState.tutorial_step = 0
-	await _start_prologue()
-	assert_true(Tutorial.active)
-	for i in Tutorial.steps.size():
-		await _run_step(i)
-	assert_true("prologue_done" in GameState.flags)
-	assert_true(GameState.grimoire[0].ok)
-	assert_true(GameState.grimoire[0].code.begins_with("def cast"))
+## Každý další jazyk má vlastní úvod: stejné kroky, jiný kód.
+func test_scripted_player_completes_the_prologue_in_every_language() -> void:
+	for language in CodeLanguage.IDS.filter(func(id): return id != "cpp"):
+		gut.p("jazyk " + language)
+		GameState.new_game(language)
+		GameState.tutorial_step = 0
+		await _start_prologue()
+		assert_true(Tutorial.active, language)
+		assert_eq(Tutorial.steps.size(), 13, language)
+		for i in Tutorial.steps.size():
+			await _run_step(i)
+		assert_true("prologue_done" in GameState.flags, language)
+		assert_true(GameState.grimoire[0].ok, language)
+		assert_eq(Knowledge.status("variables"), "familiar", language)
+		game.queue_free()
+		await wait_process_frames(2)
 	GameState.new_game()
 
 

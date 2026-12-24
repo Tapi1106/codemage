@@ -4,8 +4,8 @@ from kit import code, hide, show
 
 def fill(c):
     c.demo("r9_d1", "keeper", ("Ukázka: návratový kód", "Demo: a return code"),
-        ("Spusť program. C nemá výjimky. Funkce vrací kód, 0 znamená v pořádku, a výsledek zapíše přes ukazatel. assert z <assert.h> zastaví program, když slib neplatí.",
-         "Run the program. C has no exceptions. A function returns a code, 0 meaning all fine, and writes the result through a pointer. assert from <assert.h> stops the program when a promise is broken."),
+        ("Spusť program. C nemá vestavěné výjimky. Tady funkce vrací kód 0 při úspěchu a výsledek zapíše přes ukazatel. Příkaz assert z <assert.h> ověří, že hodnota po neúspěšném dělení zůstala stejná. Pokud podmínka neplatí, zastaví běh.",
+         "Run the program. C has no built-in exceptions. Here the function returns 0 on success and writes its result through a pointer. The assert from <assert.h> checks that the value is unchanged after a failed division. If the check fails, execution stops."),
         code(r"""
             #include <assert.h>
             #include <stdio.h>
@@ -66,8 +66,8 @@ def fill(c):
                ("Kód chyby z vnitřní funkce se dá poslat dál svým return.", "An error code from an inner function can be passed on with your own return.")])
 
     c.write("r9_q02", "debugger", ("Napiš: bezpečné čtení z pole", "Write: a safe read from an array"),
-        ("Ladička chce funkci, která z pole nikdy nečte mimo meze. Pro platný index zapíše hodnotu přes ukazatel a vrátí 0. Jinak vrátí -1 a na ukazatel nesahá. Funkce zkus ji už volá.",
-         "The debugger wants a function that never reads outside an array. For a valid index it writes the value through the pointer and returns 0. Otherwise it returns -1 and leaves the pointer alone. zkus already calls it."),
+        ("Ladička potřebuje bezpečně číst z pole. Dopiš precti. Pokud je index od 0 do pocet minus 1, zapiš prvek na adresu hodnota a vrať 0. Jinak vrať -1 a výstupní hodnotu neměň. Funkci zkus nech beze změny. Vrací kód (kod) i hodnotu (hodnota), která při chybě zůstane -99.",
+         "The debugger needs a safe way to read an array. Complete precti. If the index is between 0 and pocet minus 1, write the item through hodnota and return 0. Otherwise return -1 and leave the output value alone. Leave zkus unchanged. It returns the status (kod) and the value (hodnota), which stays at -99 on error."),
         entry="zkus",
         starter=code("""
             typedef struct {
@@ -138,8 +138,8 @@ def fill(c):
                ("Pořadí kontrol určuje, která chyba se ohlásí první.", "The order of the checks decides which error is reported first.")])
 
     c.fix("r9_q04", "pilgrim", ("Oprav: díra v kontrole mezí", "Fix: a hole in the bounds check"),
-        ("Poutnice čte z mapy pole podle čísla. Kontrola mezí má chybu a při indexu rovném délce program spadne. Oprav ji.",
-         "The pilgrim reads a square from the map by its number. The bounds check is wrong and an index equal to the length crashes the program. Fix it."),
+        ("Poutnice čte hodnoty z mapy podle indexu. Funkce má vrátit hodnotu políčka nebo -1 pro neplatný index. Oprav kontrolu mezí. Ve hře se běh zastaví, když index dosáhne délky mapy.",
+         "The pilgrim reads map values by index. The function should return the value at that position, or -1 for an invalid index. Fix the bounds check. In the game, reading at an index equal to the map’s length stops execution."),
         entry="policko",
         starter=code("""
             int policko(const int *mapa, int delka, int i) {
@@ -209,8 +209,8 @@ def fill(c):
                ("Hodnotu použij jen tehdy, když volání vrátilo 0.", "Use the value only when the call returned 0.")])
 
     c.predict("r9_q06", "keeper", ("Předpověz: stráž, která propouští chyby", "Predict: the guard passing errors on"),
-        ("Strážce Jádra má tři úrovně kontroly. Chyba se z nejhlubší propadá nahoru. Co program vypíše?",
-         "The keeper of the Core has three levels of checking. An error falls upward from the deepest one. What does the program print?"),
+        ("Strážce Jádra má tři úrovně kontroly. Nejvnitřnější kontrola vrátí chybový kód a ostatní funkce ho předají dál. Co program vypíše?",
+         "The keeper of the Core has three levels of checking. The innermost check returns an error code and the other functions pass it on. What does the program print?"),
         code(r"""
             #include <stdio.h>
 
@@ -241,8 +241,8 @@ def fill(c):
                ("Když druha dostane záporný kód, skončí hned a nic dalšího nevypíše.", "When druha gets a negative code it leaves at once and prints nothing more.")])
 
     c.blanks("r9_q07", "chronicler", ("Doplň: chyby kroniky", "Fill in: errors of the chronicle"),
-        ("Kronikář má vlastní kódy chyb jako enum. Když počet stran není kladný, vrať CHYBI_STRANA. Když by se do kroniky nevešly, vrať PLNA_KRONIKA a nic nezapisuj. Doplň mezery.",
-         "The chronicler keeps his own error codes in an enum. When the page count is not positive return CHYBI_STRANA. When the pages would not fit return PLNA_KRONIKA and write nothing. Fill in the gaps."),
+        ("Kronikář označuje chyby pojmenovanými hodnotami enum. Pro nekladný počet stran vrať CHYBI_STRANA. Jinak vrať PLNA_KRONIKA, pokud se nové strany nevejdou. Při chybě počet zapsaných stran neměň. Doplň mezery v připravené funkci.",
+         "The chronicler names his errors with an enum. Return CHYBI_STRANA for a non-positive page count. Otherwise return PLNA_KRONIKA if the new pages will not fit. On error, leave the number of recorded pages unchanged. Fill the gaps in the supplied function."),
         entry="zkus",
         starter=code("""
             typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;
@@ -299,8 +299,8 @@ def fill(c):
                ("Parametr stran je ukazatel, takže k hodnotě vede hvězdička.", "The parameter stran is a pointer, so a star leads to the value.")])
 
     c.modify("r9_q08", "sentinel", ("Uprav: rozpis hlídek", "Modify: the watch roster"),
-        ("Funkce dělí hodiny mezi strážné. Nově musí hlásit chyby: -1 když strážných není ani jeden, -2 když jsou hodiny mimo rozsah 0 až 24. Jinak vrátí hodiny na osobu zaokrouhlené nahoru.",
-         "The function divides hours among the guards. It must now report errors: -1 when there is not a single guard, -2 when the hours are outside 0 to 24. Otherwise return hours per person rounded up."),
+        ("Hlídka rozděluje službu mezi strážné. Když je jejich počet nula nebo záporný, vrať -1. Jinak vrať -2 pro hodiny mimo rozsah 0 až 24. U platných údajů vrať počet hodin na osobu zaokrouhlený nahoru.",
+         "The sentinel divides the watch among the guards. If their number is zero or negative, return -1. Otherwise return -2 if the hours are outside the range 0 to 24. For valid inputs, return the hours per person rounded up."),
         entry="rozpis",
         starter=code("""
             int rozpis(int hodin, int strazi) {
@@ -315,12 +315,12 @@ def fill(c):
                 if (hodin < 0 || hodin > 24) {
                     return -2;
                 }
-                return (hodin + strazi - 1) / strazi;
+                return hodin / strazi + (hodin % strazi != 0);
             }
         """),
         tests=[show([24, 3], 8), show([10, 3], 4), show([8, 0], -1), hide([25, 2], -2, "moc hodin"), hide([0, 5], 0, "nic k dělení"), hide([-1, 0], -1, "obě chyby")],
         hints=[("Kontroly patří před dělení, ne za něj.", "The checks belong before the division, not after it."),
-               ("Zaokrouhlení nahoru získáš tak, že k hodinám přidáš o jednoho méně než je strážných.", "To round up add one less than the number of guards to the hours.")])
+               ("Když po dělení zbude nenulový zbytek, přidej k celočíselnému podílu jednu hodinu.", "If division leaves a non-zero remainder, add one hour to the integer quotient.")])
 
     c.fix("r9_q09", "chronicler", ("Oprav: hledání, které lže", "Fix: the search that lies"),
         ("Kronikář hledá rok v seznamu. najdi má vrátit 0 a zapsat místo, nebo -1 když rok chybí. Teď ale vrací 0 pokaždé a pro chybějící rok dá nesmysl.",
@@ -369,8 +369,8 @@ def fill(c):
                ("Kód chyby musí říkat pravdu, jinak ho volající nemůže použít.", "An error code has to tell the truth or the caller cannot use it.")])
 
     c.write("r9_q10", "sentinel", ("Napiš: průměr hlídek", "Write: the average watch"),
-        ("Hlídka má délky hlídek v minutách. Záporné číslo je vadný záznam a přeskočí se. Zapiš přes ukazatel průměr platných a vrať 0. Když žádný platný není, vrať -1 a průměr neměň.",
-         "The sentinel has watch lengths in minutes. A negative number is a broken record and is skipped. Write the average of the valid ones through the pointer and return 0. With no valid record return -1 and leave the average alone."),
+        ("Hlídka zapisuje délky obchůzek v minutách. Dopiš prumer. Záporné hodnoty přeskoč a z platných, včetně nul, vypočítej průměr i se zlomkovou částí. Zapiš ho na adresu vysledek a vrať 0. Pokud žádný záznam neplatí, vrať -1 a výstupní hodnotu neměň. Funkci zkus nech beze změny.",
+         "The sentinel logs patrol lengths in minutes. Complete prumer. Skip negative values and calculate the average of the valid ones, including zeroes, with its fractional part. Write it through vysledek and return 0. If there are no valid records, return -1 and leave the output value alone. Leave zkus unchanged."),
         entry="zkus",
         starter=code("""
             typedef struct {
@@ -461,12 +461,14 @@ def fill(c):
         starter="int podil(int a, int b) {\n    return a / b;\n}\n",
         solution="int podil(int a, int b) {\n    if (b == 0) {\n        return -1;\n    }\n    return a / b;\n}\n",
         tests=[show([8, 2], 4), show([5, 0], -1), hide([7, 3], 2)])
-    c.field(9, ("Vrať prvek pole na indexu i, nebo -1 mimo meze.", "Return the item at index i, or -1 when out of bounds."),
+    c.field(9, ("Poutnice čte čísla stanovišť podle indexu i. Vrať číslo z pole, nebo -1, pokud je i záporné nebo dosahuje délky pole.",
+                "The pilgrim reads station numbers by index i. Return the number from the array, or -1 if i is negative or at least the array length."),
         entry="prvek",
         starter="int prvek(const int *p, int n, int i) {\n    if (i >= n) {\n        return -1;\n    }\n    return p[i];\n}\n",
         solution="int prvek(const int *p, int n, int i) {\n    if (i < 0 || i >= n) {\n        return -1;\n    }\n    return p[i];\n}\n",
         tests=[show([[3, 4], 2, 1], 4), show([[3, 4], 2, -1], -1), hide([[3, 4], 2, 2], -1)])
-    c.field(9, ("over vrací 0, když je číslo kladné, jinak -1. stav má kladnému číslu vrátit 1.", "over returns 0 for a positive number, otherwise -1. stav should return 1 for a positive number."),
+    c.field(9, ("Branná kontrola používá over. Ta vrací 0 pro kladný vstup a -1 jinak. Využij ji ve stav, která má pro kladný vstup vrátit 1 a pro ostatní 0.",
+                "The gate check uses over, which returns 0 for positive input and -1 otherwise. Use it in stav, which should return 1 for positive input and 0 otherwise."),
         entry="stav",
         starter="int over(int x) {\n    if (x > 0) {\n        return 0;\n    }\n    return -1;\n}\n\nint stav(int x) {\n    if (over(x)) {\n        return 1;\n    }\n    return 0;\n}\n",
         solution="int over(int x) {\n    if (x > 0) {\n        return 0;\n    }\n    return -1;\n}\n\nint stav(int x) {\n    if (over(x) == 0) {\n        return 1;\n    }\n    return 0;\n}\n",
@@ -476,7 +478,8 @@ def fill(c):
         starter="#include <assert.h>\n\nint soucet(const int *p, int n) {\n    assert(n > 0);\n    int s = 0;\n    for (int i = 0; i < n; i++) {\n        s += p[i];\n    }\n    return s;\n}\n",
         solution="#include <assert.h>\n\nint soucet(const int *p, int n) {\n    assert(n >= 0);\n    int s = 0;\n    for (int i = 0; i < n; i++) {\n        s += p[i];\n    }\n    return s;\n}\n",
         tests=[show([[1, 2], 2], 3), show([[], 0], 0), hide([[5], 1], 5)])
-    c.field(9, ("Zapiš polovinu do výsledku a vrať 0. Liché číslo je chyba, vrať -1.", "Write half of the number to the result and return 0. An odd number is an error: return -1."),
+    c.field(9, ("Kronikář dělí sudé svazky na dva stejné díly. Oprav pulka. Pro sudý vstup zapiš polovinu na adresu kam a vrať 0. Pro lichý vstup vrať -1 a nic nezapisuj. Funkci vysledek nech beze změny.",
+                "The chronicler divides even-sized volumes in two. Fix pulka. For even input, write the half through kam and return 0. For odd input, return -1 and leave the output alone. Leave vysledek unchanged."),
         entry="vysledek",
         starter="int pulka(int x, int *kam) {\n    *kam = x / 2;\n    return 0;\n}\n\nint vysledek(int x) {\n    int v = 0;\n    if (pulka(x, &v) != 0) {\n        return -1;\n    }\n    return v;\n}\n",
         solution="int pulka(int x, int *kam) {\n    if (x % 2 != 0) {\n        return -1;\n    }\n    *kam = x / 2;\n    return 0;\n}\n\nint vysledek(int x) {\n    int v = 0;\n    if (pulka(x, &v) != 0) {\n        return -1;\n    }\n    return v;\n}\n",

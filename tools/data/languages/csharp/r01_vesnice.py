@@ -76,22 +76,22 @@ def fill(cs):
                ("Co se opakuje pro každého, patří do násobení. Pevný kus se jen přičte.", "What repeats for each one goes into the multiplication. A fixed extra is just added.")])
 
     cs.blanks("r1_e4", "merchant", ("Doplň: tucty vajec", "Fill in: eggs by the dozen"),
-        ("Obchodník hlásí vejce po tuctech. Pro 27 vajec má funkce vrátit text „2 tuctu a 3“. Doplň obě znaménka, první pro celé tucty a druhé pro to, co zbylo.",
-         "The merchant reports eggs by the dozen. For 27 eggs the function should return the text \"2 dozen and 3\". Fill in both signs, one for the whole dozens and one for what is left."),
+        ("Obchodník hlásí vejce po tuctech. Pro 27 vajec má funkce vrátit text „tuctů: 2, navíc: 3“. Doplň obě znaménka, první pro celé tucty a druhé pro to, co zbylo.",
+         "The merchant reports eggs by the dozen. For 27 eggs the function should return the text \"tuctů: 2, navíc: 3\" (dozens: 2, extra: 3). Fill in both signs, one for the whole dozens and one for what is left."),
         entry="Tucty",
         starter=code("""
             string Tucty(int vejce)
             {
-                return $"{vejce ____ 12} tuctu a {vejce ____ 12}";
+                return $"tuctů: {vejce ____ 12}, navíc: {vejce ____ 12}";
             }
         """),
         solution=code("""
             string Tucty(int vejce)
             {
-                return $"{vejce / 12} tuctu a {vejce % 12}";
+                return $"tuctů: {vejce / 12}, navíc: {vejce % 12}";
             }
         """),
-        tests=[show([27], "2 tuctu a 3"), show([24], "2 tuctu a 0"), hide([5], "0 tuctu a 5", "ani jeden tucet"), hide([0], "0 tuctu a 0", "prázdný koš")],
+        tests=[show([27], "tuctů: 2, navíc: 3"), show([24], "tuctů: 2, navíc: 0"), hide([5], "tuctů: 0, navíc: 5", "ani jeden tucet"), hide([0], "tuctů: 0, navíc: 0", "prázdný koš")],
         hints=[("Jedno znaménko dá počet celých tuctů, druhé zbytek.", "One sign gives the number of whole dozens, the other the remainder."),
                ("Uvnitř složených závorek v textu s $ může stát celý výpočet.", "Inside the braces of a $ text you can write a whole calculation.")])
 
@@ -129,8 +129,8 @@ def fill(cs):
                "Strážný chce {result} zlaťáků a vozka se hádá.", "The guard asks for {result} coins and the carter argues."))
 
     cs.write("r1_q03", "smith", ("Hřebíky z prutů", "Nails from iron rods"),
-        ("Z jednoho prutu kovář naseká hřebíky po 7 centimetrech. Zbytek prutu je krátký a slepit ho s jiným nejde. Vrať, kolik hřebíků bude z daného počtu stejně dlouhých prutů.",
-         "The smith cuts 7 centimetre nails from a rod. The leftover end is too short and cannot be joined to another. Return how many nails come from the given number of equally long rods."),
+        ("Z jednoho prutu kovář naseká hřebíky po 7 centimetrech. Zbytek prutu je krátký a slepit ho s jiným nejde. Vrať, kolik hřebíků vyjde z daného počtu stejně dlouhých prutů. Délka jednoho prutu je v centimetrech.",
+         "The smith cuts 7 centimetre nails from a rod. The leftover end is too short and cannot be joined to another. Return how many nails come from the given number of equally long rods. The length of one rod is in centimetres."),
         entry="Hrebiky",
         starter=code("""
             int Hrebiky(int pruty, int delka)
@@ -154,7 +154,7 @@ def fill(cs):
                  ("Nejdřív celé kusy z jedné latě, potom krát počet latí.", "First the whole pieces from one lath, then times the number of laths.")))
 
     cs.fix("r1_q04", "merchant", ("Oprav: průměrná cena vlny", "Fix: the average price of wool"),
-        ("Obchodník chce průměrnou cenu jednoho balíku vlny i s desetinami. Funkce ale vždycky vrátí celé číslo. Oprav ji. Balíků je vždy aspoň jeden.",
+        ("Obchodník chce průměrnou cenu jednoho balíku vlny i s desetinami. Z funkce ale vždycky vyjde celé číslo. Oprav ji. Balíků je vždy aspoň jeden.",
          "The merchant wants the average price of one bale of wool, decimals included. The function always returns a whole number. Fix it. There is always at least one bale."),
         entry="Prumer",
         starter=code("""
@@ -252,7 +252,7 @@ def fill(cs):
                ("Proměnná sila určuje, jak to bude bolet, proměnná cil koho to zasáhne.", "The variable sila decides how much it hurts, the variable cil decides whom it hits.")])
 
     cs.parsons("r1_v1", "guard", ("Rozsypaný rozkaz: obě věže", "Scattered order: both towers"),
-        ("Strážný dělí muže rovným dílem mezi dvě věže. Kdo zbyde, hlídá bránu. Funkce vrací počet mužů u brány. Seřaď řádky, jeden nepatří nikam.",
+        ("Strážný dělí muže rovným dílem mezi dvě věže. Kdo zbude, hlídá bránu. Funkce vrací počet mužů u brány. Seřaď řádky, jeden nepatří nikam.",
          "The guard splits the men evenly between two towers. Whoever is left over guards the gate. The function returns the number of men at the gate. Order the lines, one belongs nowhere."),
         entry="UBrany",
         lines=["int UBrany(int muzi, int posily)", "{", "    int vsichni = muzi + posily;", "    int uBrany = vsichni % 2;", "    return uBrany;", "}"],
@@ -262,8 +262,8 @@ def fill(cs):
                ("Lomítko dá muže na jedné věži, procento toho, kdo zbyl.", "The slash gives the men in one tower, the percent sign whoever is left.")])
 
     cs.fix("r1_v2", "guard", ("Oprav: zapomenutá první vlna", "Fix: the forgotten first wave"),
-        ("Na hradbách stojí čtyři muži a ve dvou vlnách k nim dorazí posily. Funkce ale vrátí jen poslední číslo, které do proměnné dostala. Oprav ji, ať vrací všechny.",
-         "Four men stand on the wall and reinforcements arrive in two waves. The function returns only the last number put into the variable. Fix it so that it returns everyone."),
+        ("Na hradbách stojí čtyři muži a ve dvou vlnách k nim dorazí posily. Funkce ale vrátí jen poslední číslo, které do proměnné přišlo. Oprav ji, ať vrací počet všech mužů.",
+         "Four men stand on the wall and reinforcements arrive in two waves. The function returns only the last number put into the variable. Fix it so that it returns the number of all the men."),
         entry="NaHradbach",
         starter=code("""
             int NaHradbach(int prvni, int druha)
@@ -335,8 +335,8 @@ def fill(cs):
                ("Metry jsou celé stovky centimetrů, zbytek zůstane v centimetrech.", "Metres are the whole hundreds of centimetres, the remainder stays in centimetres.")])
 
     cs.write("r1_shrine_ward", "field_keeper", ("Olej ve věčné lampě", "Oil in the ever-burning lamp"),
-        ("Lampa ve svatyni spálí každou noc čtvrt litru oleje, tedy 0.25. Vrať, kolik litrů zbyde po daném počtu nocí. Oleje je vždy dost.",
-         "The lamp in the shrine burns a quarter of a litre of oil every night, that is 0.25. Return how many litres are left after the given number of nights. There is always enough oil."),
+        ("Lampa ve svatyni spálí každou noc čtvrt litru oleje, tedy 0.25. Vrať, kolik litrů z dané zásoby zbude po daném počtu nocí. Oleje je vždy dost.",
+         "The lamp in the shrine burns a quarter of a litre of oil every night, that is 0.25. Return how many litres of the given stock are left after the given number of nights. There is always enough oil."),
         entry="Zbyde",
         starter=code("""
             double Zbyde(double zasoba, int noci)
@@ -356,17 +356,17 @@ def fill(cs):
 
     # ---- malé úlohy polních úkolů
 
-    cs.field(1, ("Obdélníkový rám má dvě strany a a dvě strany b. Vrať jeho obvod.", "A rectangular frame has two sides a and two sides b. Return its perimeter."),
+    cs.field(1, ("Obdélníkový rám má jednu stranu dlouhou a, druhou b. Vrať jeho obvod.", "A rectangular frame has one side of length a and the other of length b. Return its perimeter."),
         entry="Obvod",
         starter="int Obvod(int a, int b)\n{\n    return a + b * 2;\n}\n",
         solution="int Obvod(int a, int b)\n{\n    return (a + b) * 2;\n}\n",
         tests=[show([3, 5], 16), show([4, 1], 10), hide([0, 7], 14)])
-    cs.field(1, ("Vrať, kolik minut je to od půlnoci.", "Return how many minutes that is since midnight."),
+    cs.field(1, ("Dostaneš čas jako hodiny a minuty. Vrať, kolik minut uplynulo od půlnoci.", "You get a time as hours and minutes. Return how many minutes have passed since midnight."),
         entry="OdPulnoci",
         starter="int OdPulnoci(int hodiny, int minuty)\n{\n    return hodiny + minuty;\n}\n",
         solution="int OdPulnoci(int hodiny, int minuty)\n{\n    return hodiny * 60 + minuty;\n}\n",
         tests=[show([2, 15], 135), show([10, 0], 600), hide([0, 0], 0)])
-    cs.field(1, ("Vrať čtvrtinu součtu i s desetinami.", "Return a quarter of the sum, decimals included."),
+    cs.field(1, ("Sečti obě čísla a vrať čtvrtinu součtu i s desetinami.", "Add the two numbers and return a quarter of the sum, decimals included."),
         entry="Ctvrtina",
         starter="double Ctvrtina(int a, int b)\n{\n    return (a + b) / 4;\n}\n",
         solution="double Ctvrtina(int a, int b)\n{\n    return (a + b) / 4.0;\n}\n",

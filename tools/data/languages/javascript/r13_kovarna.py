@@ -106,8 +106,8 @@ def fill(js):
     kameny = [{"nazev": "opál", "cena": 30}, {"nazev": "rubín", "cena": 90}, {"nazev": "jaspis", "cena": 12}, {"nazev": "safír", "cena": 70}]
     poradi = ["opál", "rubín", "jaspis", "safír"]
     js.modify("r13_q05", "jeweler", ("Uprav: tři nejdražší, bez přehazování", "Modify: the top three, without shuffling"),
-        ("Výloha teď vrací všechny kameny od nejdražšího, jenže při tom přehází i regál. Uprav funkci, aby vrátila dvojici: názvy tří nejdražších od nejdražšího a názvy v původním pořadí regálu. Vstupní pole se nesmí změnit.",
-         "The display now returns all gems from the dearest, but it shuffles the shelf along the way. Modify it to return a pair: the names of the three dearest, dearest first, and the names in the original shelf order. The input array must not change."),
+        ("Výloha teď vrací všechny kameny od nejdražšího, jenže při tom přehází i regál. Uprav funkci, aby vrátila dvojici: názvy až tří nejdražších kamenů od nejvyšší ceny a názvy v původním pořadí regálu. Při stejné ceně zachovej pořadí z regálu. Vstupní pole se nesmí změnit.",
+         "The display now returns all gems from the dearest, but it shuffles the shelf along the way. Modify it to return a pair: the names of up to three gems in descending price order, and all names in the original shelf order. Keep the shelf order when prices are equal. The input array must not change."),
         entry="vyloha",
         starter=code("""
             function vyloha(kameny) {

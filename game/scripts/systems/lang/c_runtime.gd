@@ -1,12 +1,17 @@
 extends "res://scripts/systems/lang/lang_runtime.gd"
 
 const Parser := preload("res://scripts/systems/lang/c_parser.gd")
+const Lower := preload("res://scripts/systems/lang/c_lower.gd")
+const Execution := preload("res://scripts/systems/lang/c_execution.gd")
 var program: Parser
 
 
 func _compile(code: String) -> void:
 	program = Parser.new()
 	program.parse(code,self)
+	if not has_errors():
+		program.code = Lower.new()
+		program.code.program(program)
 
 
 func _arity(name: String) -> int:
@@ -37,5 +42,5 @@ func _copy_program(other: RefCounted) -> void:
 
 
 func _call(name: String, args: Array, _opts: Dictionary) -> Variant:
-	var execution := preload("res://scripts/systems/lang/c_execution.gd").new()
+	var execution := Execution.new()
 	return execution.run(program,self,name,args)

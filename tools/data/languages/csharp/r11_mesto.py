@@ -41,7 +41,7 @@ def fill(cs):
         ("Notářka dává každé listině další číslo, první má 1. Funkce Razitka(pocet) vrací čísla spojená čárkou, pro 3 tedy „1,2,3“. "
          "Teď ale začíná od nuly. Oprav počítadlo ve třídě Cislovac.",
          "The notary gives every deed the next number, the first one is 1. The function Razitka(pocet) returns the numbers joined by "
-         "commas, so „1,2,3“ for 3. Right now it starts from zero. Fix the counter in the class Cislovac."),
+         "commas, so ‘1,2,3’ for 3. Right now it starts from zero. Fix the counter in the class Cislovac."),
         entry="Razitka",
         starter=code("""
             string Razitka(int pocet)
@@ -77,7 +77,7 @@ def fill(cs):
 
     cs.modify("r11_q03", "watchman", ("Noční hlídka přes půlnoc", "The night watch past midnight"),
         ("Funkce KdoHlida(hodina) vrací jméno strážného, který má službu v danou hodinu od 0 do 23. Služba začíná v hodinu Od a končí "
-         "před hodinou Do. Nová noční služba Bena trvá od 22 do 6, takže přechází přes půlnoc a funkce ji neumí. Uprav ji.",
+         "před hodinou Do. Benova nová noční služba trvá od 22 do 6, takže přechází přes půlnoc a funkce ji neumí. Uprav ji.",
          "The function KdoHlida(hodina) returns the name of the guard on duty in the given hour from 0 to 23. A shift starts at hour Od "
          "and ends before hour Do. Ben's new night shift runs from 22 to 6, so it crosses midnight and the function cannot handle it. "
          "Change it."),
@@ -110,12 +110,12 @@ def fill(cs):
             record Sluzba(string Jmeno, int Od, int Do);
         """),
         tests=[show([23], "Ben"), show([8], "Ada"), show([3], "Ben"), hide([6], "Ada"), hide([22], "Ben"), hide([0], "Ben"), hide([14], "Cyril")],
-        hints=[("Kterou služku poznáš podle toho, že Od je větší než Do?", "Which shift can you tell by Od being larger than Do?"),
+        hints=[("Kterou službu poznáš podle toho, že Od je větší než Do?", "Which shift can you tell by Od being larger than Do?"),
                ("U služby přes půlnoc stačí, aby hodina splnila jen jednu z obou mezí.", "For a shift over midnight it is enough that the hour meets just one of the two limits.")])
 
     cs.blanks("r11_q04", "bridgekeeper", ("Smlouva o mostech", "The bridge contract"),
         ("Mostař chce, aby každý most uměl říct svou nosnost. Rozhraní IMost je smlouva a třídy Kamenny a Dreveny ji plní. "
-         "Funkce Prejde(vaha) má vrátit, kolik mostů unese danou váhu, i když je váha rovná nosnosti. Doplň tři prázdná místa.",
+         "Funkce Prejde(vaha) má vrátit, kolik mostů danou váhu unese. Váhu přesně rovnou nosnosti most ještě unese. Doplň tři prázdná místa.",
          "The bridgekeeper wants every bridge to tell its load limit. The interface IMost is a contract and the classes Kamenny and Dreveny "
          "fulfil it. The function Prejde(vaha) should return how many bridges carry the given weight, including a weight equal to the limit. "
          "Fill in the three blanks."),
@@ -183,7 +183,7 @@ def fill(cs):
          "celých 100 metrů. Vstup má na každém řádku výměru jednoho pozemku. Vypiš „městu: M“ a „králi: K“, obě jako součty přes všechny pozemky. "
          "Každá daň patří do své statické třídy, Mesto.Dan a Kral.Dan.",
          "The surveyor computes two taxes on a plot and the deeds call both of them Dan. The town tax is 2 coins per metre, the royal tax is "
-         "5 coins for every full 100 metres. Each input line holds the area of one plot. Print „městu: M“ and „králi: K“, both as sums over all "
+         "5 coins for every full 100 metres. Each input line holds the area of one plot. Print ‘městu: M’ (to the town) and ‘králi: K’ (to the king), both as sums over all "
          "plots. Each tax belongs to its own static class, Mesto.Dan and Kral.Dan."),
         starter=code("""
             int mestu = 0;
@@ -232,9 +232,9 @@ def fill(cs):
 
     cs.predict("r11_q06", "notary", ("Předpověz: dvě stejné pečeti", "Predict: two identical seals"),
         ("Notářka porovnává pečeti jako záznamy (record). Záznamy se porovnávají podle obsahu a výpis ukáže všechny vlastnosti. "
-         "Napiš, co program vypíše.",
+         "Zápis with vytvoří upravenou kopii. Co program vypíše?",
          "The notary compares seals as records. Records are compared by their content and printing one shows all its properties. "
-         "Write down what the program prints."),
+         "The with form makes an altered copy. What does the program print?"),
         code("""
             var prvni = new Pecet("modrá", 7);
             var druha = new Pecet("modrá", 7);
@@ -252,7 +252,7 @@ def fill(cs):
         ("Strážný má pro každou událost hlásiče. Funkce Hlaseni(udalosti) dostane slova oddělená čárkou a vrátí hlášky spojené „ | “. "
          "Na „pozar“ se volá „Hoří!“, na „vlk“ se volá „Vlk!“, jiná slova se vynechají. Každý hlásič je třída, která plní rozhraní IHlasic.",
          "The watchman has a crier for every event. The function Hlaseni(udalosti) gets words separated by commas and returns the calls "
-         "joined with „ | “. For „pozar“ the call is „Hoří!“, for „vlk“ it is „Vlk!“, other words are left out. Every crier is a class "
+         "joined with ‘ | ’. For ‘pozar’ (fire) the call is ‘Hoří!’, for ‘vlk’ (wolf) it is ‘Vlk!’, other words are left out. Every crier is a class "
          "that fulfils the interface IHlasic."),
         entry="Hlaseni",
         starter=code("""
@@ -301,12 +301,12 @@ def fill(cs):
                ("Proměnná typu rozhraní přijme kteroukoli třídu, která smlouvu plní.", "A variable of the interface type accepts any class that fulfils the contract.")])
 
     cs.program("r11_boss", "mayor", ("Zkouška Města: sčítání lidu", "The Town trial: the census"),
-        ("Starostka dostává řádky „ulice počet“ (název bez mezer) a končí je „konec“. Vypiš tři řádky: „lidí: N“, „nejvíc: ULICE“ "
+        ("Starostka dostává řádky „ulice počet“ (název bez mezer) a seznam končí řádkem „konec“. Vypiš tři řádky: „lidí: N“, „nejvíc: ULICE“ "
          "(při shodě ta dřívější) a „nad průměrem: K“, kde K je počet ulic s víc lidmi, než je průměr. Bez ulic vypiš „lidí: 0“, "
          "„nejvíc: -“ a „nad průměrem: 0“. Data drž v záznamu Ulice a výpočty ve statické třídě Statistika.",
-         "The mayor gets lines „street count“ (the name has no spaces) ending with „konec“. Print three lines: „lidí: N“, "
-         "„nejvíc: STREET“ (the earlier one on a tie) and „nad průměrem: K“, where K is the number of streets with more people than the "
-         "average. With no streets print „lidí: 0“, „nejvíc: -“ and „nad průměrem: 0“. Keep the data in a record Ulice and the "
+         "The mayor gets lines ‘street count’ (the name has no spaces) ending with the line ‘konec’ (end). Print three lines: ‘lidí: N’ (people), "
+         "‘nejvíc: STREET’ (the most populous, the earlier one on a tie) and ‘nad průměrem: K’ (above average), where K is the number of streets with more people than the "
+         "average. With no streets print ‘lidí: 0’, ‘nejvíc: -’ and ‘nad průměrem: 0’. Keep the data in a record Ulice and the "
          "computations in a static class Statistika."),
         starter=code("""
             var ulice = new List<Ulice>();

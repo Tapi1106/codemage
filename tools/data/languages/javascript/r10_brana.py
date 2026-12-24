@@ -4,8 +4,8 @@ from kit import code, hide, io, show
 
 def fill(js):
     js.demo("r10_kovarna", "forgemaster", ("Ukázka: program a jeho vstup", "Demo: a program and its input"),
-        ("Program je řada příkazů mimo funkce a readline() mu podá další řádek vstupu. Spusť ukázku bez vstupu a sleduj, co readline() vrátí, když nic nepřišlo.",
-         "A program is a list of statements outside functions and readline() hands it the next input line. Run the demo with no input and watch what readline() returns when nothing came."),
+        ("Tento program začíná příkazy mimo funkce. Herní funkce readline() přečte další řádek vstupu. Spusť ukázku bez vstupu a sleduj, co readline() vrátí, když nic nepřišlo.",
+         "This program starts with statements outside any function. The game's readline() function reads the next input line. Run the demo with no input and watch what readline() returns when nothing came."),
         code("""
             const mistr = "Ada";
             console.log("Výheň hoří.");
@@ -17,7 +17,7 @@ def fill(js):
 
     js.program("r10_q01", "courier", ("Štítek na zásilku", "A parcel label"),
         ("Kurýr ti nadiktuje dva řádky: jméno příjemce a jméno obce. Vypiš „Komu: jméno“, pod to „Kam: obec“ a na třetí řádek „Znaků: N“, kde N je počet znaků obou údajů dohromady (i s mezerami uvnitř). Každý řádek vstupu přečte jedno volání readline().",
-         "The courier dictates two lines: the recipient's name and the village. Print „Komu: name“, below it „Kam: village“, and on a third line „Znaků: N“, where N counts the characters of both entries together (spaces included). Each call of readline() reads one input line."),
+         "The courier dictates two lines: the recipient's name and the village. Print “Komu: name”, below it “Kam: village”, and on a third line “Znaků: N”, where N counts the characters of both entries together (spaces included). Each call of readline() reads one input line."),
         starter=code("""
             const jmeno = readline();
             // Načti ještě obec a vypiš štítek.
@@ -37,8 +37,8 @@ def fill(js):
                ("Délku textu dá vlastnost length. Čísla se sečtou, teprve potom je vlož do textu.", "The length property gives the size of a text. Add the numbers first, then put the sum into the text.")])
 
     js.program("r10_q02", "linker", ("Kupecká směnárna", "The merchants' exchange"),
-        ("Na jednom řádku přijdou dvě celá čísla oddělená mezerou: zlaté a stříbrné. Zlatý je dvanáct stříbrných. Vypiš „Stříbrných: N“ (všechno přepočtené na stříbrné) a potom „Po směně: X zl Y st“, kde Y je menší než 12. Řádek rozdělíš pomocí radek.split(\" \").",
-         "One line holds two whole numbers separated by a space: gold and silver coins. A gold coin is twelve silver. Print „Stříbrných: N“ (everything counted in silver) and then „Po směně: X zl Y st“, where Y is below 12. Split the line with radek.split(\" \")."),
+        ("Na jednom řádku přijdou dvě celá čísla oddělená mezerou: zlaté a stříbrné. Jeden zlaťák má hodnotu dvanácti stříbrných. Vypiš „Stříbrných: N“ (všechno přepočtené na stříbrné) a potom „Po směně: X zl Y st“, kde Y je menší než 12. Řádek rozdělíš pomocí radek.split(\" \").",
+         "One line holds two whole numbers separated by a space: gold and silver coins. A gold coin is twelve silver. Print “Stříbrných: N” (everything counted in silver) and then “Po směně: X zl Y st”, where Y is below 12. Split the line with radek.split(\" \")."),
         starter=code("""
             const casti = readline().split(" ");
             const zlate = casti[0];
@@ -60,7 +60,7 @@ def fill(js):
 
     js.program("r10_q03", "forgemaster", ("Oprav: řetěz z dvou kusů", "Fix: a chain from two pieces"),
         ("Kovář spojí dva kusy řetězu jedním novým článkem. Program dostane na dvou řádcích počty článků obou kusů a má vypsat „Článků: N“. Zkus ho se vstupem 3 a 4 a podívej se, co vypisuje dnes.",
-         "The smith joins two pieces of chain with one new link. The program reads the link counts of both pieces on two lines and should print „Článků: N“. Try it with 3 and 4 and see what it prints now."),
+         "The smith joins two pieces of chain with one new link. The program reads the link counts of both pieces on two lines and should print “Článků: N”. Try it with 3 and 4 and see what it prints now."),
         starter=code("""
             const prvni = readline();
             const druhy = readline();
@@ -77,7 +77,7 @@ def fill(js):
 
     js.program("r10_q04", "gatekeeper", ("Svitek u brány", "The scroll at the gate"),
         ("Strážkyně zapisuje jména příchozích, jeden řádek jedno jméno. Jak dlouhý je svitek, se předem neví: readline() vrátí null, až řádky dojdou. Prázdné řádky přeskoč. Vypiš „Přišlo: N“ a „Nejdelší jméno: X“ (při shodě to první). Když nepřišel nikdo, vypiš jen „Nikdo nepřišel“.",
-         "The gatekeeper writes down the names of arrivals, one per line. Nobody knows how long the scroll is: readline() returns null once the lines run out. Skip empty lines. Print „Přišlo: N“ and „Nejdelší jméno: X“ (the first one on a tie). If nobody came, print only „Nikdo nepřišel“."),
+         "The gatekeeper writes down the names of arrivals, one per line. Nobody knows how long the scroll is: readline() returns null once the lines run out. Skip empty lines. Print “Přišlo: N” and “Nejdelší jméno: X” (the first one on a tie). If nobody came, print only “Nikdo nepřišel”."),
         starter=code("""
             let radek = readline();
             let pocet = 0;
@@ -127,7 +127,7 @@ def fill(js):
 
     js.program("r10_q06", "courier", ("Soupis nákladu", "The cargo list"),
         ("Kurýr přinese jeden řádek s položkami oddělenými čárkou. Okolo položek bývají mezery a mezi čárkami může být prázdno. Vypiš každou neprázdnou položku bez okolních mezer jako „1. název“, „2. název“ a tak dál, a na konec „Celkem: N“. Okraje ořízneš metodou trim().",
-         "The courier brings one line of comma-separated items. Items may have spaces around them and some commas may have nothing between. Print every non-empty item, without the surrounding spaces, as „1. name“, „2. name“ and so on, then „Celkem: N“. Trim the edges with trim()."),
+         "The courier brings one line of comma-separated items. Items may have spaces around them and some commas may have nothing between. Print every non-empty item, without the surrounding spaces, as “1. name”, “2. name” and so on, then “Celkem: N”. Trim the edges with trim()."),
         starter=code("""
             const casti = readline().split(",");
             for (const cast of casti) {
@@ -153,7 +153,7 @@ def fill(js):
 
     js.program("r10_q07", "linker", ("Kurýrní trasa", "The courier's route"),
         ("První řádek říká, kolik úseků trasa má. Za ním jdou řádky „místo vzdálenost“ (místo je jedno slovo). Vypiš „Celkem: X“ a „Nejdelší úsek: místo“. Při shodě vyhrává dřívější úsek. Trasa bez úseků vypíše „Celkem: 0“ a „Nejdelší úsek: žádný“.",
-         "The first line says how many legs the route has. Then follow lines „place distance“ (the place is one word). Print „Celkem: X“ and „Nejdelší úsek: place“. On a tie the earlier leg wins. A route with no legs prints „Celkem: 0“ and „Nejdelší úsek: žádný“."),
+         "The first line says how many legs the route has. Then follow lines “place distance” (the place is one word). Print “Celkem: X” and “Nejdelší úsek: place”. On a tie the earlier leg wins. A route with no legs prints “Celkem: 0” and “Nejdelší úsek: žádný”."),
         starter=code("""
             const pocet = Number(readline());
             let celkem = 0;
@@ -186,7 +186,7 @@ def fill(js):
 
     js.program("r10_q08", "gatekeeper", ("Objednávky u brány", "Orders at the gate"),
         ("Kováři posílají objednávky „zboží kusy“, dokud nepřijde řádek „konec“ (nebo nedojde vstup). Platná objednávka má právě dvě části a kusy jsou celé kladné číslo. Platnou vypiš hned jako „zboží: kusy“. Na konec vypiš „Odmítnuto: K“. Number.isInteger(x) řekne, jestli je x celé číslo.",
-         "The smiths send orders „goods pieces“ until a line „konec“ arrives (or the input runs out). A valid order has exactly two parts and the pieces are a whole positive number. Print each valid one at once as „goods: pieces“. At the end print „Odmítnuto: K“. Number.isInteger(x) tells whether x is a whole number."),
+         "The smiths send orders “goods pieces” until a line “konec” arrives (or the input runs out). A valid order has exactly two parts and the pieces are a whole positive number. Print each valid one at once as “goods: pieces”. At the end print “Odmítnuto: K”. Number.isInteger(x) tells whether x is a whole number."),
         starter=code("""
             let radek = readline();
             let odmitnuto = 0;
@@ -220,8 +220,8 @@ def fill(js):
                ("Cyklus skončí dvěma způsoby: přijde konec, nebo vstup dojde. Obě podmínky patří do hlavičky.", "The loop ends in two ways: the word arrives or the input ends. Both conditions belong in the loop header.")])
 
     js.program("r10_boss", "gatekeeper", ("Zkouška: váha u brány", "Trial: the scales at the gate"),
-        ("Na prvním řádku jsou váhy vozů u brány oddělené mezerou (řádek může být prázdný). Další řádky jsou příkazy, dokud vstup neskončí: „pridej V“ přidá vůz s váhou V, „nad M“ vypíše počet vozů těžších než M, „soucet“ vypíše součet vah, „nejtezsi“ nejvyšší váhu nebo „-“, když žádný vůz není. Na cokoli jiného odpověz „neznámý příkaz“. Když za příkazem pridej nebo nad není číslo, vypiš „chybné číslo“ a nic nepřidávej.",
-         "The first line holds the weights of the wagons at the gate, separated by spaces (the line may be empty). The following lines are commands until the input ends: „pridej V“ adds a wagon of weight V, „nad M“ prints how many wagons are heavier than M, „soucet“ prints the sum of weights, „nejtezsi“ the largest weight or „-“ when there is no wagon. Answer anything else with „neznámý příkaz“. When pridej or nad is not followed by a number, print „chybné číslo“ and add nothing."),
+        ("Na prvním řádku jsou váhy vozů u brány oddělené mezerou (řádek může být prázdný). Další řádky jsou příkazy, dokud vstup neskončí: „pridej V“ přidá vůz s váhou V, „nad M“ vypíše počet vozů těžších než M, „soucet“ vypíše součet vah, „nejtezsi“ nejvyšší váhu nebo „-“, když žádný vůz není. Na cokoli jiného odpověz „neznámý příkaz“. Když za příkazem pridej nebo nad chybí konečné číslo, vypiš „chybné číslo“ a nic nepřidávej.",
+         "The first line holds the weights of the wagons at the gate, separated by spaces (the line may be empty). The following lines are commands until the input ends: “pridej V” adds a wagon of weight V, “nad M” prints how many wagons are heavier than M, “soucet” prints the sum of weights, “nejtezsi” the largest weight or “-” when there is no wagon. Answer anything else with “neznámý příkaz”. When pridej or nad is not followed by a finite number, print “chybné číslo” and add nothing."),
         starter=code("""
             const prvni = readline();
             const vahy = [];
@@ -260,7 +260,7 @@ def fill(js):
                 const [slovo, hodnota] = radek.split(" ");
                 if (slovo === "pridej" || slovo === "nad") {
                     const cislo = Number(hodnota);
-                    if (hodnota === undefined || Number.isNaN(cislo)) {
+                    if (hodnota === undefined || hodnota.trim() === "" || !Number.isFinite(cislo)) {
                         console.log("chybné číslo");
                     } else if (slovo === "pridej") {
                         vahy.push(cislo);
@@ -289,6 +289,7 @@ def fill(js):
                io("3 3\nnad 3\npridej tuna\nsoucet\n", "0\nchybné číslo\n6\n", False),
                io("8\nnad\npridej 2\nnad 2\n", "chybné číslo\n1\n", False),
                io("-4 -9\nnejtezsi\nsoucet\n", "-4\n-13\n", False),
+               io("\npridej \nnad \npridej Infinity\nnejtezsi\n", "chybné číslo\nchybné číslo\nchybné číslo\n-\n", False),
                io("10 20\n", "", False)],
         hints=[("Prázdný první řádek rozdělený podle mezery dá jeden prázdný kus. Nesmí z něj vzniknout vůz.", "An empty first line split on spaces gives one empty piece. It must not become a wagon."),
                ("Rozděl si práci: načti váhy, pak v cyklu čti příkaz a rozhodni podle prvního slova.", "Split the work: read the weights, then in a loop read a command and decide by its first word.")])
@@ -305,7 +306,7 @@ def fill(js):
         starter="function polozek(radek) {\n    return radek.split(____).length;\n}\n",
         solution='function polozek(radek) {\n    return radek.split(",").length;\n}\n',
         tests=[show(["sůl,vosk,med"], 3), show(["lano"], 1), hide(["a,b c,d"], 3), hide([",a"], 2)])
-    js.field(10, ("Čas je napsaný jako „hodiny:minuty“. Vrať, kolik je to minut od půlnoci.", "Time is written as „hours:minutes“. Return how many minutes that is since midnight."),
+    js.field(10, ("Čas je napsaný jako „hodiny:minuty“. Vrať, kolik je to minut od půlnoci.", "Time is written as “hours:minutes”. Return how many minutes that is since midnight."),
         entry="minuty",
         starter='function minuty(cas) {\n    const [h, m] = cas.split(":");\n    return Number(h) + Number(m);\n}\n',
         solution='function minuty(cas) {\n    const [h, m] = cas.split(":");\n    return Number(h) * 60 + Number(m);\n}\n',
@@ -315,7 +316,7 @@ def fill(js):
         starter="function hodnota(text) {\n    return Number(text);\n}\n",
         solution="function hodnota(text) {\n    const n = Number(text);\n    return Number.isNaN(n) ? -1 : n;\n}\n",
         tests=[show(["42"], 42), show(["osm"], -1), hide(["3.5"], 3.5), hide(["4x"], -1)])
-    js.field(10, ("Uživatel píše kolem jména mezery. Vrať pozdrav „Ahoj, jméno!“ bez nich.", "The user types spaces around the name. Return „Ahoj, name!“ without them."),
+    js.field(10, ("Uživatel píše kolem jména mezery. Vrať pozdrav „Ahoj, jméno!“ bez nich.", "The user types spaces around the name. Return “Ahoj, name!” without them."),
         entry="pozdrav",
         starter="function pozdrav(jmeno) {\n    return `Ahoj, ${jmeno}!`;\n}\n",
         solution="function pozdrav(jmeno) {\n    return `Ahoj, ${jmeno.trim()}!`;\n}\n",

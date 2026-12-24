@@ -29,7 +29,7 @@ def fill(s):
         """), "NULL|NULL\n1|7\n3|2|70",
         tables={"body": table("nazev vyska", ["skála", 40], ["mlha", None], ["pata", 30])},
         hints=[("NULL není nula ani prázdný text, je to neznámá hodnota.", "NULL is neither zero nor an empty text, it is an unknown value."),
-               ("Souhrnné funkce se sloupcem neznámé hodnoty přeskakují, COUNT(*) počítá všechny řádky.", "Summary functions over a column skip unknown values, COUNT(*) counts all rows.")])
+               ("Souhrnné funkce nad sloupcem neznámé hodnoty přeskakují, COUNT(*) počítá všechny řádky.", "Summary functions over a column skip unknown values, COUNT(*) counts all rows.")])
 
     s.write("r6_q02", "collector", ("Komu patří poklad", "Who owns the treasure"),
         ("Sběratel má předměty v tabulce predmety (nazev, majitel) a lidi v tabulce lide (id, jmeno). Ve sloupci majitel je číslo člověka. Vypiš u každého předmětu, který má majitele, název a jméno majitele. Tabulky se spojí zápisem FROM predmety JOIN lide ON podmínka.",
@@ -50,7 +50,7 @@ def fill(s):
                          [["harfa", "Vít"]], "věc bez majitele")],
         hints=[("Číslo ve sloupci majitel se musí potkat s číslem v druhé tabulce.", "The number in the column majitel has to meet a number in the other table."),
                ("Podmínka za ON říká, které dva sloupce mají být stejné.", "The condition after ON says which two columns must be equal.")],
-        scene=("Sběratel ukáže na {0}: ten patří {result}.", "The collector points at the {0}: it belongs to {result}.",
+        scene=("Sběratel ukáže na {0}: majitelem je {result}.", "The collector points at the {0}: it belongs to {result}.",
                "Sběratel se mračí. {0} a {result}? To k sobě nesedí.", "The collector frowns. {0} and {result}? That does not fit."))
 
     s.blanks("r6_q03", "forger", ("Doplň: kus ke kovadlině", "Fill in: a piece for the anvil"),
@@ -172,7 +172,7 @@ def fill(s):
                ("Truhla bez klíče má ve sloupcích z druhé tabulky NULL.", "A chest without a key has NULL in the columns of the other table.")])
 
     s.modify("r6_q09", "warden", ("Uprav: hlášení i o nepřidělených", "Modify: report the unassigned too"),
-        ("Dotaz vypisuje poutníky a tábor, kde spí. Kdo tábor nemá, z výpisu vypadne. Vesna chce vidět všechny a místo chybějícího tábora slovo venku. Uprav dotaz nad tabulkami poutnici (jmeno, tabor) a tabory (id, misto).",
+        ("Dotaz vypisuje poutníky a tábor, kde spí. Kdo tábor nemá, z výpisu vypadne. Vesna chce vidět všechny a tam, kde tábor chybí, slovo venku. Uprav dotaz nad tabulkami poutnici (jmeno, tabor) a tabory (id, misto).",
          "The query lists pilgrims and the camp where they sleep. Anyone without a camp drops out. Vesna wants to see everybody, with the word venku (outside) in place of a missing camp. Change the query on the tables poutnici (jmeno, tabor) and tabory (id, misto)."),
         starter=code("""
             SELECT p.jmeno, t.misto
@@ -212,7 +212,7 @@ def fill(s):
                ("Lampa se nesmí spárovat sama se sebou a pár 1,3 je stejný jako 3,1.", "A lamp must not pair with itself and the pair 1,3 is the same as 3,1.")])
 
     s.parsons("r6_q11", "cartographer", ("Seřaď: kdo kreslil kterou mapu", "Put in order: who drew which map"),
-        ("Kartograf má mapy (nazev, autor), autory (id, jmeno) a oblasti (mapa, oblast), kde mapa je název mapy. Chce název mapy, jméno autora a oblast. Seřaď řádky spojení tří tabulek, dva nepatří nikam.",
+        ("Kartograf má tabulky mapy (nazev, autor), autori (id, jmeno) a oblasti (mapa, oblast), kde mapa je název mapy. Chce název mapy, jméno autora a oblast. Seřaď řádky spojení tří tabulek, dva nepatří nikam.",
          "The cartographer has maps mapy (nazev, autor), authors autori (id, jmeno) and areas oblasti (mapa, oblast), where mapa is the map's name. He wants the map name, the author's name and the area. Put the lines of the three-table join in order, two do not belong."),
         lines=["SELECT m.nazev, a.jmeno, o.oblast", "FROM mapy AS m", "JOIN autori AS a ON a.id = m.autor", "JOIN oblasti AS o ON o.mapa = m.nazev;"],
         distractors=["JOIN autori AS a ON a.id = m.nazev", "JOIN oblasti AS o;"],
@@ -226,8 +226,8 @@ def fill(s):
                ("Číslo autora se porovnává s číslem, název mapy s názvem.", "The author number is compared with a number, the map name with a name.")])
 
     s.hack("r6_q12", "forger", ("Cvičný hack: propad", "Practice hack: the drop"),
-        ("Kovářka ti pod nohama otevře propad. Sílu si kouzlo hledá spojením lan a uzlů a zásah bere z počtu lan. Uprav řádky s [EDIT], aby ti propad neublížil.",
-         "The smith opens a drop under your feet. The spell finds its force by joining ropes and knots and takes its hit from the number of ropes. Change the lines marked [EDIT] so the drop does not hurt you."),
+        ("Kovářka ti pod nohama otevře propad. Kouzlo si založí tabulky lana a uzly (CREATE TABLE, INSERT), dotazem v závorce si spojením lan a uzlů najde sílu a druhým spočítá, jestli zasáhne. Uprav řádky s [EDIT], aby ti propad neublížil.",
+         "The smith opens a drop under your feet. The spell creates the tables lana (ropes) and uzly (knots) with CREATE TABLE and INSERT, a query in parentheses finds its force by joining ropes and knots and another one counts whether it hits. Change the lines marked [EDIT] so the drop does not hurt you."),
         "propad",
         code("""
             CREATE TABLE lana (id, sila);
@@ -247,17 +247,17 @@ def fill(s):
             UPDATE spell SET damage = (SELECT l.sila FROM uzly AS u JOIN lana AS l ON l.id = u.lano WHERE u.kdo = 'player');  -- [EDIT]
             UPDATE spell SET hit = (SELECT COUNT(*) FROM lana WHERE sila IS NULL);                                        -- [EDIT]
         """),
-        hints=[("Sleduj, která lana se spojí s kterým uzlem. Ne každé lano je slabé a ne každé silné.", "Follow which rope is joined with which knot. Not every rope is weak and not every one is strong."),
+        hints=[("Sleduj, které lano se spojí s kterým uzlem. Jedno lano má sílu a druhé žádnou.", "Follow which rope is joined with which knot. One rope has strength and the other has none."),
                ("Kouzlo se netrefí, když dotaz za hit nenajde jediný řádek.", "The spell misses when the query for hit finds not a single row.")])
 
     # ---- malé úlohy polních úkolů
 
-    s.field(6, ("Tabulka veci: vypiš nazev věcí, které nemají zapsanou cenu.", "Table veci: print nazev of the things with no price recorded."),
+    s.field(6, ("Tabulka veci: vypiš sloupec nazev u věcí, které nemají zapsanou cenu.", "Table veci: print nazev of the things with no price recorded."),
         starter="SELECT nazev\nFROM veci\nWHERE cena = NULL;\n", solution="SELECT nazev\nFROM veci\nWHERE cena IS NULL;\n",
         tests=[show_rows({"veci": table("nazev cena", ["lano", None], ["hák", 3])}, [["lano"]]),
                show_rows({"veci": table("nazev cena", ["klín", None], ["skoba", None])}, [["klín"], ["skoba"]]),
                hide_rows({"veci": table("nazev cena", ["nit", 0])}, [])])
-    s.field(6, ("Tabulka dluhy: vypiš castka, a kde chybí, vypiš 0.", "Table dluhy: print castka, and 0 where it is missing."),
+    s.field(6, ("Tabulka dluhy: vypiš sloupec castka a tam, kde hodnota chybí, vypiš 0.", "Table dluhy: print castka, and 0 where it is missing."),
         starter="SELECT castka\nFROM dluhy;\n", solution="SELECT COALESCE(castka, 0)\nFROM dluhy;\n",
         tests=[show_rows({"dluhy": table("castka", [5], [None])}, [[5], [0]]), show_rows({"dluhy": table("castka", [None])}, [[0]]),
                hide_rows({"dluhy": table("castka", [-2], [8])}, [[-2], [8]])])
@@ -266,7 +266,7 @@ def fill(s):
         tests=[show_rows({"koule": table("barva_id", [2], [1]), "barvy": table("id barva", [1, "rudá"], [2, "bílá"])}, [["bílá"], ["rudá"]]),
                show_rows({"koule": table("barva_id", [3]), "barvy": table("id barva", [3, "modrá"], [4, "černá"])}, [["modrá"]]),
                hide_rows({"koule": table("barva_id"), "barvy": table("id barva", [1, "rudá"])}, [])])
-    s.field(6, ("Tabulky domy (cislo) a pochodne (dum): vypiš cislo všech domů, i těch bez pochodně, a počet jejich pochodní.", "Tables domy (cislo) and pochodne (dum): print cislo of every house, even without a torch, and its number of torches."),
+    s.field(6, ("Tabulky domy (cislo) a pochodne (dum): vypiš sloupec cislo u všech domů, i těch bez pochodně, a počet jejich pochodní.", "Tables domy (cislo) and pochodne (dum): print cislo of every house, even without a torch, and its number of torches."),
         starter="SELECT d.cislo, COUNT(p.dum)\nFROM domy AS d\nJOIN pochodne AS p ON p.dum = d.cislo\nGROUP BY d.cislo;\n",
         solution="SELECT d.cislo, COUNT(p.dum)\nFROM domy AS d\nLEFT JOIN pochodne AS p ON p.dum = d.cislo\nGROUP BY d.cislo;\n",
         tests=[show_rows({"domy": table("cislo", [1], [2]), "pochodne": table("dum", [1], [1])}, [[1, 2], [2, 0]]),

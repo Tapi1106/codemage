@@ -4,8 +4,8 @@ from kit import code, hide_rows, show_rows, table
 
 def fill(s):
     s.demo("r3_d1", "sage", ("Ukázka: seřadit, uříznout, spočítat", "Demo: sort, cut, count"),
-        ("Spusť skript. Orm jím ukazuje, že SQL projde všechny řádky samo: umí je seřadit, vzít jen začátek a shrnout do jediného čísla.",
-         "Run the script. Orm uses it to show that SQL walks through all the rows by itself: it can sort them, take just the start and sum them up into a single number."),
+        ("Spusť skript. Orm jím ukazuje, že SQL projde všechny řádky samo: umí je seřadit, vzít jen začátek a shrnout do pár čísel.",
+         "Run the script. Orm uses it to show that SQL walks through all the rows by itself: it can sort them, take just the start and sum them up into a few numbers."),
         code("""
             -- Od nejvyššího vrcholu. Bez DESC by šly od nejnižšího.
             SELECT nazev FROM vrcholy ORDER BY vyska DESC;
@@ -120,7 +120,7 @@ def fill(s):
         distractors=["SELECT vrchol", "ORDER BY vrchol DESC;"],
         tests=[show_rows({"vystupy": table("vrchol", ["Vlk"], ["Orel"], ["Vlk"], ["Jelen"])}, [["Jelen"], ["Orel"], ["Vlk"]], ordered=True),
                show_rows({"vystupy": table("vrchol", ["Sokol"], ["Sokol"])}, [["Sokol"]], ordered=True),
-               hide_rows({"vystupy": table("vrchol", ["Rys"], ["Bizon"], ["Rys"], ["Medved"], ["Bizon"])}, [["Bizon"], ["Medved"], ["Rys"]], "samá opakování", ordered=True)],
+               hide_rows({"vystupy": table("vrchol", ["Rys"], ["Bizon"], ["Rys"], ["Medvěd"], ["Bizon"])}, [["Bizon"], ["Medvěd"], ["Rys"]], "samá opakování", ordered=True)],
         hints=[("Které slovo vyhazuje opakované řádky?", "Which word throws out repeated rows?"),
                ("Abecední pořadí je obyčejné vzestupné řazení. ORDER BY stojí na konci.", "Alphabetical order is plain ascending sorting. ORDER BY stands at the end.")])
 
@@ -147,8 +147,8 @@ def fill(s):
                ("LIMIT říká, kolik řádků chceš, OFFSET kolik jich předtím přeskočit.", "LIMIT says how many rows you want, OFFSET how many to skip first.")])
 
     s.predict("r3_q08", "builder", ("Předpověz: účet za prkna", "Predict: the plank account"),
-        ("Stavitel si nechal jedním dotazem shrnout celou hromadu prken. Co skript vypíše?",
-         "The builder had the whole pile of planks summed up by a single query. What does the script print?"),
+        ("Stavitel si nechal několika dotazy shrnout celou hromadu prken. Co skript vypíše?",
+         "The builder had the whole pile of planks summed up by a few queries. What does the script print?"),
         code("""
             SELECT COUNT(*), SUM(delka), MIN(delka), MAX(delka) FROM prkna;
             SELECT COUNT(*) FROM prkna WHERE delka > 5;
@@ -212,8 +212,8 @@ def fill(s):
                ("Napiš si různá jména podle abecedy a první z nich přeskoč.", "Write the different names alphabetically and skip the first one.")])
 
     s.hack("r3_q12", "builder", ("Cvičný hack: lavinka", "Practice hack: little avalanche"),
-        ("Stavitel ti posílá lavinku z vlastní hromady kamení. Sílu i zásah si kouzlo počítá z tabulky kameny. Uprav řádky s [EDIT], aby tě lavina neporanila.",
-         "The builder sends a little avalanche from his own pile of stones at you. The spell works out its force and its hit from the table kameny. Change the lines marked [EDIT] so the avalanche does not hurt you."),
+        ("Stavitel ti posílá lavinku z vlastní hromady kamení. Kouzlo si nejdřív založí a naplní tabulku kameny (CREATE TABLE, INSERT) a sílu i zásah z ní počítá dotazem v závorce. Uprav řádky s [EDIT], aby tě lavina neporanila.",
+         "The builder sends a little avalanche from his own pile of stones at you. The spell first creates and fills the table kameny (CREATE TABLE, INSERT) and works out its force and its hit from it with a query in parentheses. Change the lines marked [EDIT] so the avalanche does not hurt you."),
         "lavinka",
         code("""
             CREATE TABLE kameny (vaha);
@@ -255,12 +255,12 @@ def fill(s):
                hide_rows({"runy": table("jmeno sila prasklina", ["Nauthiz", 6, 1], ["Othala", 6, 1])}, [], "všechny prasklé", ordered=True)],
         hints=[("Postupuj po částech: které řádky, v jakém pořadí a kolik jich.", "Go step by step: which rows, in what order and how many."),
                ("Druhé kritérium řazení rozhoduje jen tam, kde se první shoduje.", "The second sorting criterion only decides where the first one is equal.")],
-        scene=("Kruh se rozzáří a v jeho čele pulzuje runa {result}krát silněji.", "The circle lights up and its lead rune pulses with strength {result}.",
+        scene=("Kruh se rozzáří a v jeho čele pulzuje runa o síle {result}.", "The circle lights up and its lead rune pulses with strength {result}.",
                "Kruh zasyčí a zhasne. Síla {result} v jeho čele nesedí.", "The circle hisses and goes dark. A lead strength of {result} is wrong."))
 
     # ---- malé úlohy polních úkolů
 
-    s.field(3, ("Tabulka lana: vypiš delka všech lan od nejkratšího.", "Table lana: print delka of all ropes from the shortest."),
+    s.field(3, ("Tabulka lana: vypiš sloupec delka všech lan od nejkratšího.", "Table lana: print delka of all ropes from the shortest."),
         starter="SELECT delka\nFROM lana\nORDER BY delka DESC;\n", solution="SELECT delka\nFROM lana\nORDER BY delka;\n",
         tests=[show_rows({"lana": table("delka", [8], [3], [5])}, [[3], [5], [8]], ordered=True),
                show_rows({"lana": table("delka", [1], [9])}, [[1], [9]], ordered=True),
@@ -269,16 +269,16 @@ def fill(s):
         starter="SELECT COUNT(litry)\nFROM kbeliky;\n", solution="SELECT SUM(litry)\nFROM kbeliky;\n",
         tests=[show_rows({"kbeliky": table("litry", [5], [8], [2])}, [[15]]), show_rows({"kbeliky": table("litry", [10])}, [[10]]),
                hide_rows({"kbeliky": table("litry", [0], [0])}, [[0]])])
-    s.field(3, ("Tabulka kameny: vypiš váhu nejtěžšího kamene.", "Table kameny: print the weight of the heaviest stone."),
+    s.field(3, ("Tabulka kameny: vypiš váhu nejtěžšího kamene. Když v tabulce žádný není, má vyjít jeden řádek s NULL.", "Table kameny: print the weight of the heaviest stone. If there is no stone, print one row with NULL."),
         starter="SELECT MIN(vaha)\nFROM kameny;\n", solution="SELECT MAX(vaha)\nFROM kameny;\n",
         tests=[show_rows({"kameny": table("vaha", [12], [40], [7])}, [[40]]), show_rows({"kameny": table("vaha", [3], [4])}, [[4]]),
                hide_rows({"kameny": table("vaha")}, [[None]])])
-    s.field(3, ("Tabulka stopy: vypiš, každé jen jednou, která zvirata tu chodila (sloupec zvire).", "Table stopy: print which animals walked here (column zvire), each only once."),
+    s.field(3, ("Tabulka stopy: vypiš, která zvířata tu chodila, každé jen jednou (sloupec zvire).", "Table stopy: print which animals walked here (column zvire), each only once."),
         starter="SELECT zvire\nFROM stopy;\n", solution="SELECT DISTINCT zvire\nFROM stopy;\n",
         tests=[show_rows({"stopy": table("zvire", ["koza"], ["rys"], ["koza"])}, [["koza"], ["rys"]]),
                show_rows({"stopy": table("zvire", ["orel"], ["orel"])}, [["orel"]]),
                hide_rows({"stopy": table("zvire")}, [])])
-    s.field(3, ("Tabulka stupne: vypiš cislo dvou nejvyšších schodů, vyšší první (sloupec vyska).", "Table stupne: print cislo of the two tallest steps, the taller first (column vyska)."),
+    s.field(3, ("Tabulka stupne: vypiš sloupec cislo u dvou nejvyšších schodů, vyšší první (podle sloupce vyska).", "Table stupne: print cislo of the two tallest steps, the taller first (column vyska)."),
         starter="SELECT cislo\nFROM stupne\nORDER BY vyska DESC\nLIMIT 1;\n", solution="SELECT cislo\nFROM stupne\nORDER BY vyska DESC\nLIMIT 2;\n",
         tests=[show_rows({"stupne": table("cislo vyska", [1, 20], [2, 35], [3, 28])}, [[2], [3]], ordered=True),
                show_rows({"stupne": table("cislo vyska", [4, 9], [5, 10])}, [[5], [4]], ordered=True),

@@ -81,8 +81,8 @@ def fill(cs):
                ("Operátor ?? funguje u textu i u čísla s otazníkem.", "The ?? operator works on text and on a number with a question mark alike.")])
 
     cs.fix("r6_q04", "forger", ("Oprav: ingoty bez nálepky", "Fix: ingots without a tag"),
-        ("Kovářka haldy sčítá délky nápisů na ingotech. Některý ingot nálepku nemá a v poli je místo ní null. Program na něm spadne. Ingot bez nálepky ať se počítá jako 0 znaků.",
-         "The heap smith adds up the lengths of the tags on the ingots. Some ingot has no tag and holds null instead. The program crashes on it. An ingot without a tag should count as 0 characters."),
+        ("Kovářka sčítá délky nápisů na ingotech. Některý ingot nálepku nemá a v poli je místo ní null. Program na něm spadne. Ingot bez nálepky ať se počítá jako 0 znaků.",
+         "The smith adds up the lengths of the tags on the ingots. Some ingot has no tag and holds null instead. The program crashes on it. An ingot without a tag should count as 0 characters."),
         entry="Znaky",
         starter=code("""
             int Znaky(string[] nalepky)
@@ -111,8 +111,8 @@ def fill(cs):
                ("Zápis ?. se na null nezeptá a vrátí null. Ten pak nahradíš pomocí ??.", "The ?. form does not ask a null and returns null. You then replace that with ??.")])
 
     cs.write("r6_q05", "lamplighter", ("Napiš: první rozsvícená", "Write: the first one lit"),
-        ("Lampy hlásí jméno strážce, zhaslé hlásí null. Vrať jméno první rozsvícené lampy. Když nesvítí žádná, vrať „tma“.",
-         "Lamps report a keeper's name, dead ones report null. Return the name of the first lit lamp. If none is lit, return \"tma\"."),
+        ("Rozsvícená lampa hlásí jméno svého strážce, zhaslá hlásí null. Vrať jméno od první rozsvícené lampy. Když nesvítí žádná, vrať „tma“.",
+         "A lit lamp reports the name of its keeper, a dead one reports null. Return the name from the first lit lamp. If none is lit, return \"tma\"."),
         entry="Prvni",
         starter=code("""
             string Prvni(string[] lampy)
@@ -302,7 +302,7 @@ def fill(cs):
                ("Operátor ?. čte člen jen u existujícího objektu a ?? řeší, co dělat s null.", "The ?. operator reads a member only from an existing object and ?? decides what to do with null.")])
 
     cs.hack("r6_q12", "cartographer", ("Cvičný hack: dvě jména pro propast", "Practice hack: two names for the pit"),
-        ("Kartograf na tebe posílá propad, jehož sílu drží pole se dvěma jmény. Přepsat smíš jen řádky s [EDIT]. Ať ti neublíží.",
+        ("Kartograf na tebe posílá propad, jehož sílu drží pole se dvěma jmény. Přepsat smíš jen řádky s [EDIT]. Zařiď, ať ti neublíží.",
          "The cartographer sends a collapse at you whose strength is held by an array with two names. You may rewrite only the lines marked [EDIT]. Make sure it does not hurt you."),
         "Propad",
         code("""
@@ -340,7 +340,7 @@ def fill(cs):
         starter="int Delka(string s)\n{\n    return s.Length;\n}\n",
         solution="int Delka(string s)\n{\n    return s?.Length ?? 0;\n}\n",
         tests=[show(["mag"], 3), show([None], 0), hide([""], 0)])
-    cs.field(6, ("Metoda nesmí změnit předané pole. Vrať součet prvního prvku zvětšeného o jedna.", "The method must not change the array it gets. Return the first item increased by one."),
+    cs.field(6, ("Vrať první prvek zvětšený o jedna. Předané pole metoda změnit nesmí.", "Return the first item increased by one. The method must not change the array it gets."),
         entry="Dalsi",
         starter="int Dalsi(int[] a)\n{\n    a[0]++;\n    return a[0];\n}\n",
         solution="int Dalsi(int[] a)\n{\n    return a[0] + 1;\n}\n",

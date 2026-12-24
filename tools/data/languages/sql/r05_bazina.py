@@ -181,25 +181,23 @@ def fill(s):
         hints=[("Části dotazu mají pevné pořadí: řádky, hromádky, výběr hromádek a nakonec řazení.", "The parts of a query have a fixed order: rows, piles, choosing piles and sorting last."),
                ("WHERE nepoužívá souhrnné funkce a HAVING se ptá na celou hromádku.", "WHERE uses no summary functions and HAVING asks about the whole pile.")])
 
-    s.write("r5_q10", "witch", ("Recepty na jeden řádek", "Recipes on one line"),
-        ("Runa má recepty roztrhané po řádcích: tabulka recepty má sloupce lektvar a prisada. Chce pro každý lektvar jeho jméno, počet přísad a všechny přísady spojené čárkou a mezerou, v pořadí z tabulky.",
-         "Runa's recipes are torn into single lines: the table recepty has the columns lektvar (potion) and prisada (ingredient). For every potion print its name, the number of ingredients and all ingredients joined by a comma and a space, in the order of the table."),
+    s.write("r5_q10", "witch", ("Zářezy za lahvičky", "A notch for every vial"),
+        ("Runa si chce udělat přehled zásob jako zářezy na trámu. V tabulce lahve má každá lahvička svůj řádek a ve sloupci lektvar stojí, co v ní je. Vypiš pro každý lektvar jeho jméno, počet lahviček a čárky, za každou lahvičku jednu a bez mezer, třeba |||.",
+         "Runa wants an overview of her stock, like notches on a beam. In the table lahve every vial has its own row and the column lektvar (potion) says what is inside. For every potion print its name, the number of vials and one vertical bar per vial with no spaces, such as |||."),
         starter=code("""
-            SELECT lektvar, prisada
-            FROM recepty;
+            SELECT lektvar
+            FROM lahve;
         """),
         solution=code("""
-            SELECT lektvar, COUNT(*), GROUP_CONCAT(prisada, ', ')
-            FROM recepty
+            SELECT lektvar, COUNT(*), GROUP_CONCAT('|', '')
+            FROM lahve
             GROUP BY lektvar;
         """),
-        tests=[show_rows({"recepty": table("lektvar prisada", ["spánek", "kozlík"], ["síla", "kopřiva"], ["spánek", "meduňka"])},
-                         [["spánek", 2, "kozlík, meduňka"], ["síla", 1, "kopřiva"]]),
-               show_rows({"recepty": table("lektvar prisada", ["hojení", "jitrocel"], ["hojení", "med"], ["hojení", "kostival"])},
-                         [["hojení", 3, "jitrocel, med, kostival"]]),
-               hide_rows({"recepty": table("lektvar prisada")}, [], "prázdný sešit")],
+        tests=[show_rows({"lahve": table("lektvar", ["spánek"], ["síla"], ["spánek"])}, [["spánek", 2, "||"], ["síla", 1, "|"]]),
+               show_rows({"lahve": table("lektvar", ["hojení"], ["hojení"], ["hojení"], ["hojení"])}, [["hojení", 4, "||||"]]),
+               hide_rows({"lahve": table("lektvar")}, [], "prázdný sklep")],
         hints=[("Každý lektvar je jedna hromádka a z ní chceš číslo i text.", "Each potion is one pile and you want both a number and a text from it."),
-               ("Funkce, která lepí hodnoty hromádky, má druhý vstup: oddělovač.", "The function that glues a pile's values takes a second input: the separator.")])
+               ("GROUP_CONCAT umí pro každý řádek hromádky zapsat i pevný text a jeho druhý vstup určuje, co stojí mezi nimi.", "GROUP_CONCAT can also write a fixed text for every row of a pile, and its second input decides what stands between them.")])
 
     s.write("r5_q11", "fisher", ("Nejlepší tůň", "The best pool"),
         ("Rybář chce vědět, do které tůně se má vracet. Tabulka ulovky má sloupce tun a vaha. Vypiš jen název tůně s nejvyšší průměrnou váhou ryb. Žádné dvě tůně nemají průměr stejný. Seřadit hromádky jde i podle souhrnné funkce.",
@@ -232,14 +230,14 @@ def fill(s):
             GROUP BY police
             ORDER BY police;
             SELECT COUNT(DISTINCT police) FROM lahvicky;
-        """), "1|rudá,modrá|7\n2|zelená|1\n3",
-        tables={"lahvicky": table("police barva kusu", [1, "rudá", 4], [2, "zelená", 1], [3, "bílá", 0], [1, "modrá", 3])},
+        """), "1|rudá,rudá|7\n2|zelená|1\n3",
+        tables={"lahvicky": table("police barva kusu", [1, "rudá", 4], [2, "zelená", 1], [3, "bílá", 0], [1, "rudá", 3])},
         hints=[("WHERE vyhodí prázdné lahvičky ještě před hromádkami.", "WHERE drops the empty vials before the piles are built."),
                ("Druhý příkaz se dívá na celou tabulku, i na prázdné.", "The second statement looks at the whole table, empty ones included.")])
 
     s.hack("r5_q12", "ferryman", ("Cvičný hack: hejno komárů", "Practice hack: swarm of mosquitoes"),
-        ("Převozník na tebe vypustí hejna komárů. Kouzlo je sečte po cílech a zaútočí na ten, na který jich letí dost. Uprav řádky s [EDIT], aby tě komáři neporanili.",
-         "The ferryman sets swarms of mosquitoes on you. The spell adds them up by target and attacks the one with enough of them. Change the lines marked [EDIT] so the mosquitoes do not hurt you."),
+        ("Převozník na tebe vypustí hejna komárů. Kouzlo si je zapíše do tabulky hejna (CREATE TABLE, INSERT), dotazy v závorkách je sečtou po cílech a kouzlo zaútočí na ten cíl, na který jich letí dost. Uprav řádky s [EDIT], aby tě komáři neporanili.",
+         "The ferryman sets swarms of mosquitoes on you. The spell writes them into the table hejna (CREATE TABLE, INSERT), queries in parentheses add them up by target and the spell attacks the target with enough of them. Change the lines marked [EDIT] so the mosquitoes do not hurt you."),
         "hejno",
         code("""
             CREATE TABLE hejna (cil, kusy);
@@ -260,7 +258,7 @@ def fill(s):
 
     # ---- malé úlohy polních úkolů
 
-    s.field(5, ("Tabulka pytle: vypiš pro každý druh, kolik pytlů ho obsahuje.", "Table pytle: for every druh print how many sacks hold it."),
+    s.field(5, ("Tabulka pytle: vypiš pro každý druh, kolik je od něj pytlů.", "Table pytle: for every druh print how many sacks hold it."),
         starter="SELECT druh, COUNT(*)\nFROM pytle;\n", solution="SELECT druh, COUNT(*)\nFROM pytle\nGROUP BY druh;\n",
         tests=[show_rows({"pytle": table("druh", ["sůl"], ["mouka"], ["sůl"])}, [["sůl", 2], ["mouka", 1]]),
                show_rows({"pytle": table("druh", ["oves"])}, [["oves", 1]]), hide_rows({"pytle": table("druh")}, [])])
@@ -273,10 +271,10 @@ def fill(s):
         tests=[show_rows({"hloubky": table("misto metry", ["brod", 1], ["brod", 2])}, [["brod", 1.5]]),
                show_rows({"hloubky": table("misto metry", ["tůň", 4], ["kal", 6], ["tůň", 8])}, [["tůň", 6.0], ["kal", 6.0]]),
                hide_rows({"hloubky": table("misto metry", ["x", 0])}, [["x", 0.0]])])
-    s.field(5, ("Tabulka kroky: vypiš všechny hodnoty smer spojené pomlčkou v pořadí z tabulky.", "Table kroky: print all values of smer joined with a hyphen in table order."),
-        starter="SELECT GROUP_CONCAT(smer)\nFROM kroky;\n", solution="SELECT GROUP_CONCAT(smer, '-')\nFROM kroky;\n",
-        tests=[show_rows({"kroky": table("smer", ["S"], ["J"], ["V"])}, [["S-J-V"]]), show_rows({"kroky": table("smer", ["Z"], ["Z"])}, [["Z-Z"]]),
-               hide_rows({"kroky": table("smer", ["S"])}, [["S"]])])
+    s.field(5, ("Tabulka zvony: spoj všechny hodnoty zvuk pomlčkou, jak zvon vyzvání. V tabulce se opakuje jen jeden zvuk.", "Table zvony: join all values of zvuk with hyphens, the way a bell rings. Only one sound repeats in the table."),
+        starter="SELECT GROUP_CONCAT(zvuk)\nFROM zvony;\n", solution="SELECT GROUP_CONCAT(zvuk, '-')\nFROM zvony;\n",
+        tests=[show_rows({"zvony": table("zvuk", ["bim"], ["bim"], ["bim"])}, [["bim-bim-bim"]]), show_rows({"zvony": table("zvuk", ["bum"], ["bum"])}, [["bum-bum"]]),
+               hide_rows({"zvony": table("zvuk", ["cink"])}, [["cink"]])])
     s.field(5, ("Tabulka mince: vypiš druh mincí, kterých je dohromady (kusy) aspoň 10.", "Table mince: print the druh of coins whose total (kusy) is at least 10."),
         starter="SELECT druh\nFROM mince\nWHERE kusy >= 10\nGROUP BY druh;\n", solution="SELECT druh\nFROM mince\nGROUP BY druh\nHAVING SUM(kusy) >= 10;\n",
         tests=[show_rows({"mince": table("druh kusy", ["groš", 6], ["groš", 5], ["dukát", 2])}, [["groš"]]),
