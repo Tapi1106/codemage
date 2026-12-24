@@ -175,7 +175,7 @@ def fill(cs):
          "Kladnou hodnotu rozdílu vrací Math.Abs.",
          "The linker runs a cable from point 0 0 through the given points in order. It only goes across and up or down, so a stretch "
          "between two points is the difference in x plus the difference in y, both taken as positive. The first line is the number of points N, "
-         "the next N lines look like „x y“. Print the cable length. Math.Abs gives the positive value of a difference."),
+         "the next N lines look like ‘x y’. Print the cable length. Math.Abs gives the positive value of a difference."),
         starter=code("""
             int n = int.Parse(Console.ReadLine());
             int delka = 0;
