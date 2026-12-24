@@ -1,0 +1,7 @@
+162.5 [ 'lektvar x5', 'meč x1' ] Shop {}
+ok lektvar
+Error štít není skladem
+RangeError chybí 2 ks
+ok meč
+[ 'lektvar x3' ] 37.50
+{ fire: [ 3, 5 ], ice: [ 1 ] }

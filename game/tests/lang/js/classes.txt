@@ -1,0 +1,11 @@
+Dragon { kind: 'tvor', name: 'Šmak', wings: 2, fire: true } Baby { kind: 'tvor', name: 'Malý', wings: 2, fire: true } Dragon(Šmak, 100) Baby(Malý, 100)
+80 drak Šmak tajné Šmak 2 2 s mládě
+true true true false true function
+[ 'kind', 'name', 'wings', 'fire' ] false true -5 0
+Anon { x: 1 } Anon [class Anon] [class Dragon extends Creature]
+Class constructor Creature cannot be invoked without 'new'
+d.nothing is not a function
+Temp { c: 100 } 212
+Cannot set property f of #<Temp> which has only a getter
+2 P { a: 1, b: 2, m: [Function: m] }
+true true true

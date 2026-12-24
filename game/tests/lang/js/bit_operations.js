@@ -1,0 +1,16 @@
+console.log(5 & 3, 5 | 3, 5 ^ 3, ~5, ~-1, ~~7.9, ~~-7.9);
+console.log(1 << 31, 1 << 32, 1 << 33, -1 >>> 0, -1 >> 31, -16 >> 2, -16 >>> 28, 5 >>> 0);
+console.log(2 ** 31 | 0, 2 ** 32 | 0, 2 ** 32 + 5 | 0, 1e20 | 0, -1e20 | 0, NaN | 0, Infinity | 0, 3.99 | 0, -3.99 | 0);
+console.log("12" & 8, "abc" | 1, null | 7, true << 3, undefined ^ 1);
+let flags = 0;
+const FIRE = 1 << 0, ICE = 1 << 1, WIND = 1 << 2;
+flags |= FIRE | WIND; console.log(flags, (flags & ICE) !== 0, (flags & WIND) !== 0);
+flags &= ~FIRE; console.log(flags);
+flags ^= ICE; console.log(flags);
+flags <<= 4; console.log(flags); flags >>= 1; console.log(flags); flags >>>= 1; console.log(flags);
+let hash = 5381;
+for (const c of "codemage") hash = ((hash << 5) + hash + c.charCodeAt(0)) | 0;
+console.log(hash, hash >>> 0, (hash >>> 0).toString(16));
+let seed = 42;
+const next = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; };
+console.log(next(), next(), next(), next());

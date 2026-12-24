@@ -1,0 +1,15 @@
+console.log(); console.log(""); console.log("a", "", "b"); console.log("text", ["text"], ["it's", 'dvě "uvozovky"', "obě ' \"", "nový\nřádek"]);
+console.log([1.5, -0, NaN, 1e21], [true, null], ["a", 1], [[1, 2], [3, 4]], [{ a: 1 }, { b: 2 }]);
+console.log({ s: "x", n: 1, f: () => 1, g: function () {}, h: class Foo {}, i() {}, u: undefined }, [() => 1, Math.max, class {}]);
+console.log(Array.from({ length: 30 }, (_, i) => i)); console.log(Array.from({ length: 7 }, (_, i) => i * 1000)); console.log(Array.from({ length: 120 }, (_, i) => i));
+console.log(["apple", "banana", "cherry", "dragonfruit", "elderberry", "fig", "grape"]); console.log("abcdefghijklmnopqrstuvwxyz".split(""));
+console.log({ name: "Merlin the Great", title: "Archmage of the Tower", hp: 100, mana: 250, spells: ["fire", "ice"] });
+console.log({ name: "Merlin the Great", title: "Archmage of the Tower", hp: 100, mana: 250, spells: ["fire", "ice", "lightning"], level: 1 });
+console.log([{ id: 1, name: "první položka seznamu" }, { id: 2, name: "druhá položka seznamu" }, { id: 3, name: "třetí položka seznamu" }]);
+console.log({ a: { b: { c: { d: 1 } } }, l: [[[[1]]]], m: new Map([["k", { v: { w: { x: 1 } } }]]) });
+console.log("%s je %d let a %i, %f, %j %%", "Eva", 30.5, 30.9, "1.5", { a: 1 }, "navíc", 1); console.log("100%", 5, "%d"); console.log("%s", "a", "b"); console.log("%s %s", "jen jeden"); console.log("%d%%", 50); console.log("%");
+console.log("%s %s %s", [1, [2, [3]]], { a: { b: { c: 1 } } }, null, undefined); console.log("%d %i %s", "x", "12px", -0); console.log("%O", { a: [1] });
+console.log({ "a-b": 1, 1: 2, b_c: 3, "ž": 4, "": 5, "a b": 6 }, { a: "x".repeat(70) }, ["x".repeat(80)], { k: ["y".repeat(40), "z".repeat(40)] });
+console.log([undefined, , 3], [["a", 1], ["b", 2]], Object.entries({ x: 1, y: [2] }), [1, "2", [3, "4"]], { a: [{ b: 1 }] }, [[]], [{}]);
+console.log([1.25, 10.5, 100, 2000, 3, 44, 555]); console.log([[1, 2, 3], [4, 5, 6], [7, 8, 9]]); console.log(new Array(5), Array.from({ length: 101 }).fill(0));
+print("print", 1, [2]); console.info("info"); console.debug("debug");

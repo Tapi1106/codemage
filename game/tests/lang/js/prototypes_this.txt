@@ -1,0 +1,7 @@
+2 9 [ 1, 2 ] 2
+Cannot read properties of undefined (reading 'n')
+undefined 3 [ 'undefined' ] [ 4 ]
+5 5 5 8
+undefined 10
+x undefined
+[ 30, 40 ] 1

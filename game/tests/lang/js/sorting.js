@@ -1,0 +1,14 @@
+console.log([10, 9, 1, 100, 25].sort(), [3, 20, 100].sort(), ["b", "a", "C", "B"].sort(), [true, false, null, undefined, "x"].sort());
+console.log([10, 9, 1].sort((a, b) => a - b), [10, 9, 1].sort((a, b) => b - a), [-1, -2, 5].sort());
+const people = [{ n: "Eva", a: 30 }, { n: "Jan", a: 25 }, { n: "Ada", a: 30 }, { n: "Bob", a: 25 }];
+console.log(people.sort((x, y) => x.a - y.a).map((p) => p.n), people.sort((x, y) => (x.n < y.n ? -1 : 1)).map((p) => p.n));
+console.log([5, 1, 4, 2, 3].sort((a, b) => a > b), [5, 1, 4, 2, 3].sort(() => 0), [5, 1, 4, 2, 3].sort((a, b) => a < b ? 1 : -1));
+const wrong = [3, 1, 2]; const same = wrong.sort(); console.log(same === wrong, wrong);
+console.log([3, , 1, undefined, 2].sort(), ["ab", "a", "abc", ""].sort(), ["ž", "z", "a", "Á"].sort());
+const long = Array.from({ length: 150 }, (_, i) => ({ k: (i * 37) % 11, i }));
+long.sort((a, b) => a.k - b.k);
+console.log(long.every((v, i) => i === 0 || long[i - 1].k < v.k || (long[i - 1].k === v.k && long[i - 1].i < v.i)));
+const odd = Array.from({ length: 80 }, (_, i) => (i * 53) % 80);
+console.log(odd.slice().sort((a, b) => a > b).join(), odd.slice().sort((a, b) => (a % 7) - (b % 7)).join());
+let compares = 0; [1, 2, 3, 4, 5, 6].sort((a, b) => { compares++; return a - b; }); console.log(compares);
+compares = 0; odd.slice().sort((a, b) => { compares++; return a - b; }); console.log(compares);

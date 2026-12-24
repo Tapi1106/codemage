@@ -1,0 +1,12 @@
+const gcd = (a, b) => (b ? gcd(b, a % b) : a); console.log(gcd(48, 18), gcd(17, 5));
+const fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2)); console.log(fib(12));
+let [a, b] = [0, 1]; for (let i = 0; i < 90; i++) [a, b] = [b, a + b]; console.log(a, b);
+let f = 1; for (let i = 1; i <= 25; i++) f *= i; console.log(f);
+const hanoi = (n, from, to, via) => (n === 0 ? 0 : hanoi(n - 1, from, via, to) + 1 + hanoi(n - 1, via, to, from)); console.log(hanoi(6, "A", "C", "B"));
+const collatz = (n) => { const out = [n]; while (n !== 1) out.push((n = n % 2 ? 3 * n + 1 : n / 2)); return out; }; console.log(collatz(6), collatz(27).length);
+const toBinary = (n) => (n < 2 ? String(n) : toBinary(Math.floor(n / 2)) + (n % 2)); console.log(toBinary(37), parseInt(toBinary(37), 2));
+console.log([153, 370, 9474, 10].filter((n) => [...String(n)].reduce((s, d, _, all) => s + Number(d) ** all.length, 0) === n));
+let pi = 0; for (let k = 0; k < 200; k++) pi += (k % 2 ? -4 : 4) / (2 * k + 1); console.log(pi, pi.toFixed(5));
+let x = 2; for (let i = 0; i < 6; i++) x = (x + 2 / x) / 2; console.log(x, x === Math.SQRT2);
+const digits = (n) => { let s = 0; while (n > 0) { s += n % 10; n = Math.trunc(n / 10); } return s; }; console.log(digits(98765));
+console.log(0.1 + 0.7, (0.1 + 0.7) * 10, Math.floor((0.1 + 0.7) * 10), 1.15 + 2.30, 9.95.toFixed(1), 1.255 * 100);

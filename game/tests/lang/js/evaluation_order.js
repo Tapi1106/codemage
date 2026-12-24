@@ -1,0 +1,11 @@
+const log = []; const t = (n, v = n) => { log.push(n); return v; };
+const o = {}; o[t("k")] = t("v"); t("a", o).x = t("b"); console.log(log.splice(0));
+let i = 0; const arr = [0, 0, 0]; arr[i++] = i; arr[i++] = i++; console.log(arr, i);
+let x = 1; x += (x = 5, 10); console.log(x); x = x++ + x; console.log(x);
+const f = { get a() { log.push("get a"); return 1; }, set a(v) { log.push("set a " + v); } }; f.a++; f.a += 5; f.a ||= 9; console.log(log.splice(0));
+t("f", (...args) => log.push(args.length))(t("1"), ...t("s", [1, 2])); console.log(log.splice(0));
+const { p = t("výchozí"), q = t("nevolá") } = { q: 1 }; console.log(log.splice(0), p, q);
+let y = 3; const z = y * (y = 4) + y; console.log(z, y); console.log((() => { let a = 1; return a + (a = 2) + a; })());
+const m = { v: 1, add(n) { this.v += n; return this; } }; console.log(m.add(m.v).add(m.v).v);
+let c = 0; const g = () => ({ n: c++ }); g().n += 1; console.log(c);
+console.log([t(1), t(2)].length + t(3) * t(4) ** t(5, 1), log.join()); let u; u = u ?? (u = 3) + u; console.log(u);

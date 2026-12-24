@@ -1,0 +1,8 @@
+{ A: 0, B: 3, C: 1, D: 4, E: 7 } { A: Infinity, B: Infinity, C: Infinity, D: 0, E: 3 }
+6
+1
+ 2
+  4
+ 3
+10
+{ v: 1, kids: [ { v: 2, kids: [Array] }, { v: 3, kids: [] } ] }
