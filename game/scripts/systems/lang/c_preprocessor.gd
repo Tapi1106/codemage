@@ -1,0 +1,500 @@
+extends "res://scripts/systems/lang/c_lexer.gd"
+## Direktivy a makra. Z textu programu udělá řadu slov bez maker, na které už pracuje překladač.
+## Slovo z makra nese řádek a sloupec místa, kde ho hráč použil, takže tam ukazují i chyby.
+
+const MAX_MACROS := 2000
+var headers := {}                 ## vložená hlavička a její řádek
+var macros := {}
+var _groups := []                 ## otevřené #if: {"on", "taken", "outer", "else", "token"}
+var _expansions := 0
+
+
+func preprocess(source: String) -> void:
+	# Hru má každý program připravenou, i bez #include "codemage.h".
+	headers["codemage.h"] = 0
+	var input := scan_tokens(source)
+	var i := 0
+	while i < input.size() and not bad:
+		var j := i+1
+		if input[i].start and input[i].s == "#":
+			while j < input.size() and not input[j].start:
+				j += 1
+			_directive(input.slice(i,j))
+		else:
+			while j < input.size() and not (input[j].start and input[j].s == "#"):
+				j += 1
+			if _active():
+				tokens.append_array(expand(input.slice(i,j)))
+		i = j
+	if _groups:
+		error(_groups.back().token,"Chybí #endif.","Missing #endif.")
+	if tokens.size() > MAX_TOKENS:
+		_too_long(tokens.back())
+	var lines := source.trim_suffix("\n").count("\n")+1
+	tokens.append({"s":"","k":MARK,"line":lines,"col":source.length()-source.rfind("\n")})
+
+
+func _too_long(token: Dictionary) -> void:
+	error(token,"Po rozvinutí maker je program moc dlouhý.","The expanded program is too long.")
+
+
+func _active() -> bool:
+	return _groups.is_empty() or _groups.back().on
+
+
+# ---------------------------------------------------------------- direktivy
+
+func _directive(d: Array) -> void:
+	if d.size() == 1:
+		return
+	var name: String = d[1].s
+	match name:
+		"if","ifdef","ifndef":
+			var on := false
+			if _active():
+				on = _condition(d.slice(2),d[1]) if name == "if" else (_macro_name(d) in macros) == (name == "ifdef")
+			_groups.append({"on":on,"taken":on,"outer":_active(),"else":false,"token":d[0]})
+			return
+		"elif","else","endif":
+			if _groups.is_empty():
+				error(d[1],"#%s nemá žádné #if." % name,"#%s without #if." % name)
+				return
+			var group: Dictionary = _groups.back()
+			if name == "endif":
+				_groups.pop_back()
+				return
+			if group.else:
+				error(d[1],"Po #else může být jen #endif.","Only #endif can follow #else.")
+			group.else = name == "else"
+			group.on = false
+			if group.outer and not group.taken:
+				# Podmínka #elif už patří mimo přeskočenou část.
+				group.on = name == "else" or _condition(d.slice(2),d[1])
+				group.taken = group.on
+			return
+	if not _active():
+		return
+	match name:
+		"include": _include(d)
+		"define": _define(d)
+		"undef": macros.erase(_macro_name(d))
+		"error": error(d[1],"#error: "+_join(d.slice(2)),"#error: "+_join(d.slice(2)))
+		"warning": warn(d[1],"#warning: "+_join(d.slice(2)),"#warning: "+_join(d.slice(2)))
+		"pragma","line": pass
+		_: error(d[1],"Neznámá direktiva #%s." % name,"Unknown directive #%s." % name,
+			"Použij #include, #define nebo #if.","Use #include, #define or #if.")
+
+
+func _macro_name(d: Array) -> String:
+	if d.size() < 3 or d[2].k != WORD:
+		error(d[1],"Za #%s napiš jméno makra." % d[1].s,"Write a macro name after #%s." % d[1].s)
+		return ""
+	return d[2].s
+
+
+func _include(d: Array) -> void:
+	if d.size() < 3:
+		error(d[1],"Za #include napiš hlavičku.","Write a header after #include.")
+		return
+	var header := ""
+	var end := 3
+	if d[2].s == "<":
+		while end < d.size() and d[end].s != ">":
+			header += d[end].s
+			end += 1
+		end += 1
+		if end > d.size():
+			error(d[2],"Za jménem hlavičky chybí >.","Missing > after the header name.")
+			return
+	elif d[2].k == TEXT:
+		header = d[2].s.trim_prefix('"').trim_suffix('"')
+	else:
+		error(d[2],"Hlavičku napiš jako <stdio.h>.","Write the header as <stdio.h>.")
+		return
+	if end < d.size():
+		warn(d[end],"Text za #include překladač přeskočí.","Extra text after #include is ignored.","Smaž ho.","Delete it.")
+	if header not in Headers.FUNCTIONS:
+		error(d[2],"Neznámá hlavička %s." % header,"Unknown header %s." % header,"","","header")
+		return
+	for h in [header]+Headers.NESTED.get(header,[]):
+		if not headers.get(h,0):
+			headers[h] = d[2].line
+			for key in Headers.MACROS.get(h,{}):
+				if key not in macros:
+					macros[key] = {"text":Headers.MACROS[h][key]}
+
+
+func _define(d: Array) -> void:
+	var name := _macro_name(d)
+	if bad:
+		return
+	if name == "defined":
+		error(d[2],"Jméno defined nejde předefinovat.","The name defined cannot be a macro.")
+		return
+	var macro := {"body":d.slice(3)}
+	if d.size() > 3 and d[3].s == "(" and not d[3].space:
+		macro.params = []
+		var i := 4
+		while i < d.size() and d[i].s != ")":
+			if d[i].s == "...":
+				macro.variadic = true
+				macro.params.append("__VA_ARGS__")
+			elif d[i].k == WORD and d[i].s not in macro.params and not macro.has("variadic"):
+				macro.params.append(d[i].s)
+			else:
+				error(d[i],"Zkontroluj parametry makra.","Check the macro parameters.")
+				return
+			i += 1
+			if i < d.size() and d[i].s == ",":
+				i += 1
+				if i < d.size() and d[i].s != ")":
+					continue
+			if i >= d.size() or d[i].s != ")":
+				error(d[mini(i,d.size()-1)],"V parametrech makra chybí čárka nebo závorka.","Missing comma or parenthesis in macro parameters.")
+				return
+		if i >= d.size():
+			error(d[3],"Chybí „)“.","Missing ')'.")
+			return
+		macro.body = d.slice(i+1)
+	var body: Array = macro.body
+	if body and (body[0].s == "##" or body.back().s == "##"):
+		error(d[2],"## musí stát mezi dvěma slovy.","## must stand between two tokens.")
+		return
+	if macro.has("params"):
+		for i in body.size():
+			if body[i].s == "#" and (i+1 >= body.size() or body[i+1].s not in macro.params):
+				error(body[i],"Za # v makru patří jméno parametru.","# must be followed by a macro parameter.")
+				return
+	var old: Dictionary = macros.get(name,{})
+	if old and not old.has("text") and (_join(old.body) != _join(body) or old.get("params") != macro.get("params")):
+		warn(d[2],"Makro %s měníš. Nejdřív ho zruš pomocí #undef." % name,"Macro %s is redefined. Use #undef first." % name)
+	macros[name] = macro
+
+
+## Text slov tak, jak je hráč napsal: mezery se zachovají jako jedna.
+func _join(words: Array) -> String:
+	var s := ""
+	for w in words:
+		s += (" " if s and w.space else "")+w.s
+	return s
+
+
+# ---------------------------------------------------------------- podmínky #if
+
+func _condition(words: Array, token: Dictionary) -> bool:
+	if words.is_empty():
+		error(token,"Doplň podmínku.","Add a condition.")
+		return false
+	var plain_words := []
+	var i := 0
+	while i < words.size():
+		if words[i].s != "defined":
+			plain_words.append(words[i])
+			i += 1
+			continue
+		var open: bool = i+1 < words.size() and words[i+1].s == "("
+		var at_name := i+1+int(open)
+		if at_name >= words.size() or words[at_name].k != WORD or (open and (at_name+1 >= words.size() or words[at_name+1].s != ")")):
+			error(words[i],"Napiš defined(JMENO).","Write defined(NAME).")
+			return false
+		var value := words[i].duplicate() as Dictionary
+		value.merge({"s":str(int(words[at_name].s in macros)),"k":NUMBER},true)
+		plain_words.append(value)
+		i = at_name+1+int(open)
+	var rest := expand(plain_words)
+	if bad:
+		return false
+	rest.reverse()
+	var value := _if_value(rest,0,token)
+	if rest:
+		error(rest.back(),"Podmínku #if nejde přečíst.","Cannot read the #if condition.")
+	return value != 0
+
+
+const IF_PRIORITY := {"?":1,"||":2,"&&":3,"|":4,"^":5,"&":6,"==":7,"!=":7,"<":8,">":8,"<=":8,">=":8,"<<":9,">>":9,"+":10,"-":10,"*":11,"/":11,"%":11}
+
+
+func _if_value(rest: Array, minimum: int, token: Dictionary) -> int:
+	if not enter():
+		return 0
+	var a := _if_atom(rest,token)
+	while not bad and rest and IF_PRIORITY.get(rest.back().s,0) > minimum:
+		var op: Dictionary = rest.pop_back()
+		if op.s == "?":
+			var yes := _if_value(rest,0,token)
+			if not rest or rest.pop_back().s != ":":
+				error(op,"Chybí „:“.","Missing ':'.")
+			var no := _if_value(rest,0,token)
+			a = yes if a else no
+			continue
+		var b := _if_value(rest,IF_PRIORITY[op.s],token)
+		match op.s:
+			"||": a = int(a or b)
+			"&&": a = int(a and b)
+			"|": a |= b
+			"^": a ^= b
+			"&": a &= b
+			"==": a = int(a == b)
+			"!=": a = int(a != b)
+			"<": a = int(a < b)
+			">": a = int(a > b)
+			"<=": a = int(a <= b)
+			">=": a = int(a >= b)
+			"+": a += b
+			"-": a -= b
+			"*": a *= b
+			"<<",">>": a = (a << (b & 63)) if op.s == "<<" else (a >> (b & 63))
+			"/","%":
+				if b == 0:
+					error(op,"V podmínce #if dělíš nulou.","Division by zero in #if.")
+				else:
+					@warning_ignore("integer_division")
+					a = a/b if op.s == "/" else a%b
+	depth -= 1
+	return a
+
+
+func _if_atom(rest: Array, token: Dictionary) -> int:
+	if rest.is_empty():
+		error(token,"V podmínce #if chybí hodnota.","Missing value in the #if condition.")
+		return 0
+	var w: Dictionary = rest.pop_back()
+	match w.k:
+		WORD: return 0
+		NUMBER:
+			var number := whole_number(w)
+			return number.get("v",0)
+		LETTER:
+			var bytes := unescape(w)
+			return bytes[0] if bytes else 0
+	match w.s:
+		"(":
+			var v := _if_value(rest,0,token)
+			if not rest or rest.pop_back().s != ")":
+				error(w,"Chybí „)“.","Missing ')'.")
+			return v
+		"!","-","+","~":
+			var v := _if_value(rest,11,token)
+			return {"!":int(not v),"-":-v,"+":v,"~":~v}[w.s]
+	error(w,"Podmínku #if nejde přečíst.","Cannot read the #if condition.")
+	return 0
+
+
+# ---------------------------------------------------------------- makra
+
+func _body(name: String) -> Array:
+	var macro: Dictionary = macros[name]
+	if not macro.has("body"):
+		macro = {"body":scan_tokens(macro.text)}
+		macros[name] = macro
+	return macro.body
+
+
+## Rozvine makra. Jméno, které vzniklo rozvinutím sebe sama, už se znovu nerozvíjí.
+func expand(words: Array) -> Array:
+	var out := []
+	var rest := words.duplicate()
+	rest.reverse()
+	depth += 1
+	if depth > MAX_NESTING:
+		error(words[0],"Makra jsou příliš vnořená.","The macros are nested too deeply.")
+	while rest and not bad:
+		var w: Dictionary = rest.pop_back()
+		if w.k != WORD or (not w.s in macros and w.s not in ["__LINE__","__FILE__"]) or (w.has("hide") and w.s in w.hide):
+			out.append(w)
+			if out.size() > MAX_TOKENS:
+				_too_long(w)
+			continue
+		if w.s not in macros:
+			out.append(_made('"program.c"' if w.s == "__FILE__" else str(w.line),TEXT if w.s == "__FILE__" else NUMBER,w,w.space))
+			continue
+		var name: String = w.s
+		var body := _body(name)
+		var macro: Dictionary = macros[name]
+		var hide: Dictionary = w.get("hide",{}).duplicate()
+		var values := {}
+		if macro.has("params"):
+			if rest.is_empty() or rest.back().s != "(":
+				out.append(w)
+				continue
+			var args := _arguments(rest,macro,w)
+			if bad:
+				break
+			values = args
+		hide[name] = true
+		_expansions += 1
+		if _expansions > MAX_MACROS*10:
+			_too_long(w)
+			break
+		var made := _substitute(body,values,w,hide)
+		if made.size()+rest.size() > MAX_TOKENS*2:
+			_too_long(w)
+			break
+		for i in range(made.size()-1,-1,-1):
+			rest.append(made[i])
+	depth -= 1
+	return out
+
+
+func _made(s: String, kind: int, use: Dictionary, space: bool, hide := {}) -> Dictionary:
+	return {"s":s,"k":kind,"line":use.line,"col":use.col,"space":space,"start":false,"macro":use.get("macro",use.s),"hide":hide}
+
+
+func _arguments(rest: Array, macro: Dictionary, use: Dictionary) -> Dictionary:
+	rest.pop_back()
+	var args := [[]]
+	var level := 0
+	var closed := false
+	while rest:
+		var w: Dictionary = rest.pop_back()
+		if w.s == ")" and level == 0:
+			closed = true
+			break
+		if w.s == "(":
+			level += 1
+		elif w.s == ")":
+			level -= 1
+		if w.s == "," and level == 0 and not (macro.has("variadic") and args.size() >= macro.params.size()):
+			args.append([])
+		else:
+			args.back().append(w)
+	var count: int = macro.params.size()
+	if not closed:
+		error(use,"Volání makra %s nemá „)“." % use.s,"The use of macro %s has no ')'." % use.s)
+		return {}
+	if count == 0 and args.size() == 1 and args[0].is_empty():
+		return {}
+	if macro.has("variadic") and args.size() == count-1:
+		args.append([])
+	if args.size() != count:
+		error(use,"Makro %s čeká %d hodnot." % [use.s,count],"Macro %s expects %d arguments." % [use.s,count])
+		return {}
+	var values := {}
+	for i in count:
+		values[macro.params[i]] = {"raw":args[i]}
+	return values
+
+
+func _substitute(body: Array, values: Dictionary, use: Dictionary, hide: Dictionary) -> Array:
+	var out := []
+	var i := 0
+	while i < body.size() and not bad:
+		var w: Dictionary = body[i]
+		var part := []
+		var paste: bool = i > 0 and body[i-1].s == "##"
+		if w.s == "##":
+			i += 1
+			continue
+		if w.s == "#" and i+1 < body.size() and body[i+1].s in values:
+			i += 1
+			part = [_made('"'+_quote(values[body[i].s].raw)+'"',TEXT,use,w.space)]
+		elif w.k == WORD and w.s in values:
+			var value: Dictionary = values[w.s]
+			if paste or (i+1 < body.size() and body[i+1].s == "##"):
+				part = value.raw
+			else:
+				if not value.has("full"):
+					value.full = expand(value.raw)
+				part = value.full
+			part = part.map(func(p): return _moved(p,use,hide))
+			if part:
+				part[0].space = w.space
+		else:
+			part = [_made(w.s,w.k,use,w.space,hide)]
+		if paste:
+			# GNU: čárka před prázdnými __VA_ARGS__ zmizí.
+			if out and out.back().s == "," and w.s == "__VA_ARGS__":
+				if values[w.s].raw.is_empty():
+					out.pop_back()
+			elif out and part:
+				var left: Dictionary = out.pop_back()
+				var words := scan_tokens(left.s+part[0].s)
+				if words.size() != 1:
+					error(use,"Spojení %s a %s nedá platné slovo." % [left.s,part[0].s],"Pasting %s and %s does not give a valid token." % [left.s,part[0].s])
+					break
+				out.append(_made(words[0].s,words[0].k,use,left.space,hide))
+				part = part.slice(1)
+		elif i+1 < body.size() and body[i+1].s == "##" and part.is_empty():
+			part = [_made("",MARK,use,false,hide)]
+		out.append_array(part)
+		if out.size() > MAX_TOKENS:
+			_too_long(use)
+		i += 1
+	return out.filter(func(p): return p.s != "")
+
+
+func _moved(w: Dictionary, use: Dictionary, hide: Dictionary) -> Dictionary:
+	var all: Dictionary = hide.duplicate()
+	all.merge(w.get("hide",{}))
+	var made := _made(w.s,w.k,use,w.space,all)
+	# Hodnota, kterou napsal hráč, ukazuje na své vlastní místo.
+	if not w.has("macro") and not use.has("macro"):
+		made.merge({"line":w.line,"col":w.col},true)
+		made.erase("macro")
+	return made
+
+
+func _quote(words: Array) -> String:
+	var s := ""
+	for w in words:
+		var text: String = w.s
+		if w.k in [TEXT,LETTER]:
+			text = text.replace("\\","\\\\").replace('"','\\"')
+		s += (" " if s and w.space else "")+text
+	return s
+
+
+# ---------------------------------------------------------------- celá čísla
+
+## Hodnota a typ celého čísla. Volá se i z podmínek #if.
+func whole_number(token: Dictionary) -> Dictionary:
+	var s: String = token.s.to_lower()
+	var base := 10
+	var digits := s
+	if s.begins_with("0x"):
+		base = 16
+		digits = s.substr(2)
+	elif s.begins_with("0b"):
+		base = 2
+		digits = s.substr(2)
+	elif s.begins_with("0"):
+		base = 8
+	var end := digits.length()
+	while end > 0 and digits[end-1] in "ul":
+		end -= 1
+	var suffix := digits.substr(end)
+	digits = digits.left(end)
+	if not suffix in ["","u","l","ll","ul","lu","ull","llu"] or digits.is_empty():
+		error(token,"Číslo %s nejde přečíst." % token.s,"Cannot read the number %s." % token.s)
+		return {}
+	var n := 0
+	for c in digits:
+		var digit := "0123456789abcdef".find(c)
+		if digit < 0 or digit >= base:
+			if base == 8 and digit >= 0:
+				error(token,"Číslo s nulou na začátku je osmičkové, číslice %s v něm není." % c,"A number starting with 0 is octal, it cannot contain %s." % c,
+					"Smaž počáteční nulu.","Remove the leading zero.")
+			else:
+				error(token,"Číslo %s nejde přečíst." % token.s,"Cannot read the number %s." % token.s,
+					"Jméno nesmí začínat číslicí.","A name cannot start with a digit.")
+			return {}
+		@warning_ignore("integer_division")
+		if n < 0 or n > (0x7fffffffffffffff/base)*2+1 or (base == 10 and (n > 1844674407370955161 or (n == 1844674407370955161 and digit > 5))):
+			if base == 10 or n < 0 or (n >> (64-(4 if base == 16 else (3 if base == 8 else 1)))) != 0:
+				error(token,"Číslo je příliš velké.","The number is too large.")
+				return {}
+		n = n*base+digit
+	var unsigned := suffix.contains("u")
+	var t := "ll" if suffix.contains("ll") else ("long" if suffix.contains("l") else "int")
+	if n < 0:
+		if not unsigned and base == 10:
+			error(token,"Číslo se nevejde do long long.","The number does not fit in long long.")
+		unsigned = true
+		if t == "int":
+			t = "long"
+	elif t == "int" and n > 2147483647:
+		if (unsigned or base != 10) and n <= 4294967295:
+			unsigned = true
+		else:
+			t = "long"
+	return {"v":n,"t":("u" if unsigned else "")+t}
