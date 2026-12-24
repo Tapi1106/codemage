@@ -3102,3 +3102,595 @@ function porce(text) {
     const n = Number(text);
     return n >= 0 ? n : -1;
 }
+### r15_q02
+function nejvetsiZatez(mereni) {
+    let nejvic = 0;
+    for (let i = 0; i < mereni.length; i++) {
+        if (mereni[i].zatez > nejvic) {
+            nejvic = mereni[i].zatez;
+        }
+    }
+    return nejvic;
+}
+### r15_q02
+function nejvetsiZatez(mereni) {
+    return mereni.reduce((nejvic, m) => Math.max(nejvic, m.zatez), 0);
+}
+### r15_q03
+function prikon(stroje) {
+    return stroje
+        .filter((s) => s.zapnuto)
+        .map((s) => s.prikon)
+        .reduce((a, b) => a + b, 0);
+}
+### r15_q03
+function prikon(stroje) {
+    let celkem = 0;
+    for (const { zapnuto, prikon } of stroje) {
+        if (zapnuto) celkem += prikon;
+    }
+    return celkem;
+}
+### r15_q04
+function prohlidka(kusy) {
+    let dobrych = 0;
+    let vadnych = 0;
+    for (const kus of kusy) {
+        if (kus.vada === true) {
+            vadnych++;
+        } else {
+            dobrych++;
+        }
+    }
+    return { dobrych, vadnych };
+}
+### r15_q04
+function prohlidka(kusy) {
+    const vadnych = kusy.filter((kus) => kus.vada).length;
+    return { dobrych: kusy.length - vadnych, vadnych: vadnych };
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    if (balicky(10, 5) !== 2) throw new Error("celé bedny");
+    if (balicky(11, 5) !== 3) throw new Error("zbytek potřebuje bednu");
+    if (balicky(0, 5) !== 0) throw new Error("nula kusů");
+}
+### r15_q05
+const stolice = {};
+
+function balicky(kusy, vBedne) {
+    return stolice.dil(kusy, vBedne);
+}
+
+function zkus() {
+    const pripady = [
+        [0, 3, 0],
+        [1, 3, 1],
+        [6, 3, 2],
+        [7, 3, 3],
+    ];
+    for (const [kusy, kapacita, cekam] of pripady) {
+        const vyslo = balicky(kusy, kapacita);
+        if (vyslo !== cekam) {
+            throw new Error(`balicky(${kusy}, ${kapacita}) vrátilo ${vyslo}, čekal jsem ${cekam}`);
+        }
+    }
+}
+### r15_q06
+const stolice = {};
+
+function posun(hodina, o) {
+    return stolice.dil(hodina, o);
+}
+
+function zkus() {
+    if (posun(10, 2) !== 12) throw new Error("obyčejný posun");
+    if (posun(15, 2) !== 17) throw new Error("odpoledne");
+    if (posun(23, 1) !== 0) throw new Error("půlnoc");
+    if (posun(20, 30) !== 2) throw new Error("přes den");
+}
+### r15_q06
+const stolice = {};
+
+function posun(hodina, o) {
+    return stolice.dil(hodina, o);
+}
+
+function zkus() {
+    function over(hodina, o, cekam) {
+        const vyslo = posun(hodina, o);
+        if (vyslo !== cekam) {
+            throw new Error("špatně: " + vyslo);
+        }
+    }
+    for (let o = 0; o < 50; o++) {
+        over(5, o, (5 + o) % 24);
+    }
+}
+### r15_q07
+const stolice = {};
+
+function zarad(vaha, krehka) {
+    return stolice.dil(vaha, krehka);
+}
+
+function zkus() {
+    function over(vaha, krehka, trida, priplatek) {
+        const v = zarad(vaha, krehka);
+        if (v.trida !== trida) throw new Error("třída pro " + vaha);
+        if (v.priplatek !== priplatek) throw new Error("příplatek pro " + vaha);
+    }
+    over(10, false, "lehká", 0);
+    over(11, false, "těžká", 3);
+    over(2, true, "lehká", 5);
+    over(20, true, "těžká", 8);
+}
+### r15_q07
+const stolice = {};
+
+function zarad(vaha, krehka) {
+    return stolice.dil(vaha, krehka);
+}
+
+function zkus() {
+    const a = JSON.stringify(zarad(10, true));
+    if (a !== JSON.stringify({ trida: "lehká", priplatek: 5 })) {
+        throw new Error("hranice deseti kilo");
+    }
+    const b = zarad(15, true);
+    if (b.trida !== "těžká" || b.priplatek !== 8) {
+        throw new Error("těžká a křehká");
+    }
+}
+### r15_boss
+const stolice = {};
+
+function median(cisla) {
+    return stolice.dil(cisla);
+}
+
+function zkus() {
+    if (median([]) !== null) throw new Error("prázdné pole");
+    if (median([3, 1, 2]) !== 2) throw new Error("lichý počet");
+    if (median([4, 1, 3, 2]) !== 2.5) throw new Error("sudý počet");
+    if (median([10, 9, 100]) !== 10) throw new Error("řazení čísel");
+    const vstup = [3, 1, 2];
+    median(vstup);
+    if (vstup[0] !== 3 || vstup[1] !== 1 || vstup[2] !== 2) throw new Error("vstup se změnil");
+}
+### r15_boss
+const stolice = {};
+
+function median(cisla) {
+    return stolice.dil(cisla);
+}
+
+function zkus() {
+    function cekej(pole, vysledek) {
+        const puvodni = pole.join(",");
+        const vyslo = median(pole);
+        if (vyslo !== vysledek) throw new Error(`median [${puvodni}] je ${vyslo}`);
+        if (pole.join(",") !== puvodni) throw new Error("pole bylo přeházeno");
+    }
+    cekej([], null);
+    cekej([5], 5);
+    cekej([200, 3, 40], 40);
+    cekej([8, 2], 5);
+}
+### r17_q01
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    if (!clen.id || evidence.has(clen.id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (clen.jmeno === "") {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(clen.hlasy) || clen.hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(clen.id, { jmeno: clen.jmeno, hlasy: clen.hlasy });
+}
+
+function zkus(clenove) {
+    const evidence = new Map();
+    const chyby = [];
+    for (const clen of clenove) {
+        try {
+            pridej(evidence, clen);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    return { prijati: [...evidence.keys()], chyby };
+}
+### r17_q01
+class ChybaEvidence extends Error {
+    constructor(zprava) {
+        super(zprava);
+        this.name = "ChybaEvidence";
+    }
+}
+
+function chyba(zprava) {
+    throw new ChybaEvidence(zprava);
+}
+
+function pridej(evidence, { id, jmeno, hlasy }) {
+    if (id === "" || evidence.has(id)) chyba("číslo");
+    if (jmeno.length === 0) chyba("jméno");
+    if (hlasy < 1 || hlasy % 1 !== 0) chyba("hlasy");
+    evidence.set(id, { jmeno, hlasy });
+}
+
+function zkus(clenove) {
+    const evidence = new Map();
+    const chyby = [];
+    for (const clen of clenove) {
+        try {
+            pridej(evidence, clen);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    return { prijati: [...evidence.keys()], chyby };
+}
+### r17_q02
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    if (!evidence.has(id)) {
+        throw new ChybaEvidence("neznámý člen");
+    }
+    if (volba !== "pro" && volba !== "proti") {
+        throw new ChybaEvidence("volba");
+    }
+    const zaznam = navrhy.get(navrh) ?? { pro: 0, proti: 0, hlasovali: new Set() };
+    if (zaznam.hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    const vaha = evidence.get(id).hlasy;
+    if (volba === "pro") {
+        zaznam.pro += vaha;
+    } else {
+        zaznam.proti += vaha;
+    }
+    zaznam.hlasovali.add(id);
+    navrhy.set(navrh, zaznam);
+}
+
+function vyhodnot(zaznam) {
+    if (zaznam.pro > zaznam.proti) {
+        return "přijat";
+    }
+    return "zamítnut";
+}
+
+function zkus(clenove, hlasy) {
+    const evidence = new Map();
+    for (const clen of clenove) {
+        pridej(evidence, clen);
+    }
+    const navrhy = new Map();
+    const chyby = [];
+    for (const [id, navrh, volba] of hlasy) {
+        try {
+            hlasuj(evidence, navrhy, id, navrh, volba);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    const vysledky = {};
+    for (const [navrh, zaznam] of navrhy) {
+        vysledky[navrh] = vyhodnot(zaznam);
+    }
+    return { vysledky, chyby };
+}
+### r17_q02
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    const clen = evidence.get(id);
+    if (!clen) throw new ChybaEvidence("neznámý člen");
+    if (!["pro", "proti"].includes(volba)) throw new ChybaEvidence("volba");
+    if (navrhy.has(navrh) && navrhy.get(navrh).hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    if (!navrhy.has(navrh)) {
+        navrhy.set(navrh, { pro: 0, proti: 0, hlasovali: new Set() });
+    }
+    const zaznam = navrhy.get(navrh);
+    zaznam[volba] = zaznam[volba] + clen.hlasy;
+    zaznam.hlasovali.add(id);
+}
+
+function vyhodnot({ pro, proti }) {
+    return pro > proti ? "přijat" : "zamítnut";
+}
+
+function zkus(clenove, hlasy) {
+    const evidence = new Map();
+    for (const clen of clenove) {
+        pridej(evidence, clen);
+    }
+    const navrhy = new Map();
+    const chyby = [];
+    for (const [id, navrh, volba] of hlasy) {
+        try {
+            hlasuj(evidence, navrhy, id, navrh, volba);
+        } catch (chyba) {
+            if (!(chyba instanceof ChybaEvidence)) {
+                throw chyba;
+            }
+            chyby.push(chyba.message);
+        }
+    }
+    const vysledky = {};
+    for (const [navrh, zaznam] of navrhy) {
+        vysledky[navrh] = vyhodnot(zaznam);
+    }
+    return { vysledky, chyby };
+}
+### r17_boss
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    const clen = evidence.get(id);
+    if (clen === undefined) {
+        throw new ChybaEvidence("neznámý člen");
+    }
+    if (volba !== "pro" && volba !== "proti") {
+        throw new ChybaEvidence("volba");
+    }
+    if (!navrhy.has(navrh)) {
+        navrhy.set(navrh, { pro: 0, proti: 0, hlasovali: new Set() });
+    }
+    const zaznam = navrhy.get(navrh);
+    if (zaznam.hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    zaznam.hlasovali.add(id);
+    zaznam[volba] += clen.hlasy;
+}
+const evidence = new Map();
+const navrhy = new Map();
+let radek = readline();
+let cislo = 0;
+while (radek !== null) {
+    cislo++;
+    const casti = radek.split(" ");
+    try {
+        if (casti[0] === "clen" && casti.length === 4) {
+            pridej(evidence, { id: casti[1], jmeno: casti[2], hlasy: Number(casti[3]) });
+        } else if (casti[0] === "hlas" && casti.length === 4) {
+            hlasuj(evidence, navrhy, casti[1], casti[2], casti[3]);
+        } else {
+            console.log(`Řádek ${cislo}: příkaz`);
+        }
+    } catch (chyba) {
+        console.log(`Řádek ${cislo}: ${chyba.message}`);
+    }
+    radek = readline();
+}
+const hlasujici = new Set();
+for (const [navrh, zaznam] of navrhy) {
+    const vysledek = zaznam.pro > zaznam.proti ? "přijat" : "zamítnut";
+    console.log(`${navrh}: pro ${zaznam.pro}, proti ${zaznam.proti}, ${vysledek}`);
+    for (const id of zaznam.hlasovali) hlasujici.add(id);
+}
+const nehlasovali = [];
+for (const [id, clen] of evidence) {
+    if (!hlasujici.has(id)) nehlasovali.push(clen.jmeno);
+}
+console.log("Nehlasovali: " + (nehlasovali.length ? nehlasovali.join(", ") : "nikdo"));
+### r17_boss
+class ChybaEvidence extends Error {}
+
+function pridej(evidence, clen) {
+    const { id, jmeno, hlasy } = clen;
+    if (!id || evidence.has(id)) {
+        throw new ChybaEvidence("číslo");
+    }
+    if (!jmeno) {
+        throw new ChybaEvidence("jméno");
+    }
+    if (!Number.isInteger(hlasy) || hlasy < 1) {
+        throw new ChybaEvidence("hlasy");
+    }
+    evidence.set(id, { jmeno, hlasy });
+}
+
+function hlasuj(evidence, navrhy, id, navrh, volba) {
+    const clen = evidence.get(id);
+    if (clen === undefined) {
+        throw new ChybaEvidence("neznámý člen");
+    }
+    if (volba !== "pro" && volba !== "proti") {
+        throw new ChybaEvidence("volba");
+    }
+    if (!navrhy.has(navrh)) {
+        navrhy.set(navrh, { pro: 0, proti: 0, hlasovali: new Set() });
+    }
+    const zaznam = navrhy.get(navrh);
+    if (zaznam.hlasovali.has(id)) {
+        throw new ChybaEvidence("dvakrát");
+    }
+    zaznam.hlasovali.add(id);
+    zaznam[volba] += clen.hlasy;
+}
+const evidence = new Map();
+const navrhy = new Map();
+
+function zpracuj(radek) {
+    const [prikaz, a, b, c, navic] = radek.split(" ");
+    if (c === undefined || navic !== undefined) {
+        throw new ChybaEvidence("příkaz");
+    }
+    switch (prikaz) {
+        case "clen":
+            pridej(evidence, { id: a, jmeno: b, hlasy: Number(c) });
+            break;
+        case "hlas":
+            hlasuj(evidence, navrhy, a, b, c);
+            break;
+        default:
+            throw new ChybaEvidence("příkaz");
+    }
+}
+
+let n = 0;
+let radek;
+while ((radek = readline()) !== null) {
+    n += 1;
+    try {
+        zpracuj(radek);
+    } catch (e) {
+        console.log("Řádek " + n + ": " + e.message);
+    }
+}
+
+navrhy.forEach((z, nazev) => {
+    console.log(nazev + ": pro " + z.pro + ", proti " + z.proti + ", " + (z.pro > z.proti ? "přijat" : "zamítnut"));
+});
+
+const zbyli = [...evidence.entries()]
+    .filter(([id]) => ![...navrhy.values()].some((z) => z.hlasovali.has(id)))
+    .map(([, clen]) => clen.jmeno);
+console.log(`Nehlasovali: ${zbyli.join(", ") || "nikdo"}`);
+### field_15_1
+function posledni(pole) {
+    if (pole.length === 0) return null;
+    return pole.at(-1);
+}
+### field_15_2
+function nuly(pole) {
+    return pole.filter((x) => x === 0).length;
+}
+### field_15_3
+function nadrz(obsah) {
+    return obsah < 100 ? "volná" : "plná";
+}
+### field_15_4
+function soucet(cisla) {
+    let s = 0;
+    cisla.forEach((c) => (s += c));
+    return s;
+}
+### field_15_5
+function jeHotovo(stav) {
+    return stav === "hotovo";
+}
+### field_15_6
+function vyska(kroky, strop) {
+    let v = 0;
+    for (let i = 0; i < kroky; i++) {
+        v += 3;
+        if (v > strop) v = strop;
+    }
+    return v;
+}
+### field_15_7
+function nejkratsi(delky) {
+    if (!delky.length) return 0;
+    return Math.min(...delky);
+}
+### field_17_1
+function vyssi(clenove) {
+    const jmena = [];
+    for (const clen of clenove) {
+        if (clen.hlasy > 1) jmena.push(clen.jmeno);
+    }
+    return jmena;
+}
+### field_17_2
+function celkem(dvojice) {
+    let vaha = 0;
+    for (const [, hlasy] of new Map(dvojice)) {
+        vaha += hlasy;
+    }
+    return vaha;
+}
+### field_17_3
+function abeceda(jmena) {
+    const s = [...jmena].sort((a, b) => a.localeCompare(b));
+    return [jmena, s];
+}
+### field_17_4
+function vypis(clenove) {
+    let text = "";
+    for (let i = 0; i < clenove.length; i++) {
+        if (i > 0) text += ", ";
+        text += clenove[i].jmeno + ": " + clenove[i].hlasy;
+    }
+    return text;
+}
+### field_17_5
+function platneId(id) {
+    return typeof id === "string" && id.length > 0;
+}
+### field_17_6
+function vysledek(hlasy) {
+    let ano = 0;
+    let ne = 0;
+    for (const h of hlasy) {
+        if (h === "ano") ano++;
+        else ne++;
+    }
+    return ano + ":" + ne;
+}
