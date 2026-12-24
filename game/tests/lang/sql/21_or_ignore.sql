@@ -1,0 +1,13 @@
+-- INSERT OR IGNORE, OR REPLACE a UPDATE OR …
+CREATE TABLE t (id INTEGER PRIMARY KEY, code TEXT UNIQUE, n INTEGER NOT NULL DEFAULT 7 CHECK (n > 0));
+INSERT INTO t VALUES (1, 'a', 1), (2, 'b', 2), (3, 'c', 3);
+INSERT OR IGNORE INTO t VALUES (1, 'x', 9), (4, 'a', 9), (5, 'd', NULL), (6, 'e', -1), (7, 'f', 4);
+SELECT * FROM t;
+INSERT OR REPLACE INTO t VALUES (1, 'b', 9);
+SELECT * FROM t;
+REPLACE INTO t (code, n) VALUES ('c', 30), ('g', NULL);
+SELECT * FROM t;
+UPDATE OR IGNORE t SET code = 'f' WHERE n > 5;
+SELECT * FROM t;
+UPDATE OR REPLACE t SET code = 'f' WHERE id = 1;
+SELECT * FROM t;

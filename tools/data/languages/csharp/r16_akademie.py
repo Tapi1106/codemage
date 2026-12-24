@@ -41,21 +41,23 @@ def fill(lang):
                 "The last pair exists only if both columns contain that index.")])
 
     lang.write("r16_q04", "examiner", ("Hlas pro katedru", "A vote for the department"),
-        ("V archivu jsou zkratky kateder, každá položka je jeden hlas. Vrať počty pro A, B a všechny jiné zkratky, v tomto pořadí. Rozlišuj velikost písmen. Z žádných hlasů vzniknou tři nuly.",
-         "The archive holds one department code per vote. Return counts for A, B and all other codes, in that order. Case matters. No votes gives three zeroes."),
-        "Hlasy", "int[] Hlasy(string[] zkratky) {\n    return new int[3];\n}", code("""
+        ("V archivu jsou zkratky kateder, každá položka je jeden hlas. Vrať počty pro A, B a všechny jiné zkratky, v tomto pořadí. Rozlišuj velikost písmen. Z žádných hlasů vzniknou tři nuly. Skupiny mají jména ve výčtu Katedra a zápis (int)Katedra.B dá její pořadí, tedy 1.",
+         "The archive holds one department code per vote. Return counts for A, B and all other codes, in that order. Case matters. No votes gives three zeroes. The enum Katedra (department, Jina means other) names the groups and (int)Katedra.B gives its position, which is 1."),
+        "Hlasy", "int[] Hlasy(string[] zkratky) {\n    return new int[3];\n}\n\nenum Katedra { A, B, Jina }\n", code("""
             int[] Hlasy(string[] zkratky) {
                 var vysledky = new int[3];
                 foreach (string zkratka in zkratky) {
-                    int skupina = zkratka switch { "A" => 0, "B" => 1, _ => 2 };
-                    vysledky[skupina]++;
+                    Katedra komu = zkratka switch { "A" => Katedra.A, "B" => Katedra.B, _ => Katedra.Jina };
+                    vysledky[(int)komu]++;
                 }
                 return vysledky;
             }
+
+            enum Katedra { A, B, Jina }
         """), [show([["A", "B", "A", "C"]], [2, 1, 1]), show([["B", "b", "B"]], [0, 2, 1]),
                hide([[]], [0, 0, 0]), hide([[""]], [0, 0, 1])],
-        hints=[("Každému hlasu přiřaď index skupiny. Pak přičti hlas právě tam.",
-                "Give each vote a group index, then add the vote there.")])
+        hints=[("Výrazem switch převeď zkratku na hodnotu výčtu. Pak přičti hlas na její pořadí.",
+                "Use a switch expression to turn the code into an enum value, then add the vote at its position.")])
 
     source = code("""
         int Soucet(int[] body, bool[] doruceno) {

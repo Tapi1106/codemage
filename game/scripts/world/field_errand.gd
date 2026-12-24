@@ -98,6 +98,7 @@ func _lay_pieces() -> void:
 		var piece := Piece.new()
 		piece.errand = self
 		piece.position = places[i] - position
+		piece.rotation.y = i * 1.9
 		add_child(piece)
 		piece.add_child(Visual.model(quest.object))
 		_pieces.append(piece)

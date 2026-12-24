@@ -163,6 +163,27 @@ func test_lessons_board_and_codex() -> void:
 		assert_eq(str(Knowledge.make_duel(4).code_language), language)
 
 
+## Strom Znalostí: každá oblast má své téma a úkol procvičuje jen to, co se už učilo.
+func test_quests_practise_topics_taught_so_far() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		var taught := {}
+		for topic in Knowledge.concepts:
+			taught[topic.id] = Knowledge.region_order.find(topic.region) + 1
+			assert_gt(taught[topic.id], 0, "%s %s: oblast %s" % [language, topic.id, topic.region])
+		for region in range(1, 18):
+			assert_true(taught.values().has(region), "%s: oblast %d nemá téma" % [language, region])
+		var practised := {}
+		for quest in Quests.defs.values():
+			if quest.get("code_language", "") != language or not quest.has("topics"):
+				continue
+			assert_eq(quest.concepts, quest.topics, quest.id)
+			for topic in quest.topics:
+				practised[topic] = true
+				assert_between(taught.get(topic, 99), 1, int(quest.region), "%s %s %s" % [language, quest.id, topic])
+		assert_eq(practised.size(), taught.size(), language + ": každé téma má svůj úkol")
+
+
 func test_master_rounds() -> void:
 	for language in _languages():
 		GameState.new_game(language)
@@ -213,6 +234,23 @@ func test_campaign_can_be_finished() -> void:
 					pending.erase(quest)
 			for id in main.requires:
 				assert_true(done.has(id) or Quests.defs[id].type in ["talk", "combat", "boss"], "%s %s" % [language, id])
+
+
+## Úkoly oblastí, polní úkoly i příběh cechu se postupně otevřou všechny, žádný nezůstane zamčený.
+func test_every_quest_opens_in_the_end() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		var pending: Array = Quests.defs.keys()
+		var open := pending
+		while not open.is_empty():
+			open = pending.filter(func(id): return Quests.defs[id].get("main", false) or Quests.prerequisites_met(id))
+			for id in open:
+				if Quests.defs[id].get("requires", []).all(func(other): return Quests.state(other) == "done"):
+					Quests.complete(id)
+			open = open.filter(func(id): return Quests.state(id) == "done")
+			pending = pending.filter(func(id): return Quests.state(id) != "done")
+		assert_eq(pending, [], language + ": nikdy se neotevřou")
+		assert_eq(GameState.inventory.filter(func(item): return item.relic == ItemData.GUILD_RELIC).size(), 1, language)
 
 
 func test_prologue_and_starting_equipment_compile() -> void:

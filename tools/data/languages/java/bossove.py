@@ -21,7 +21,7 @@ def fill(lang):
             }
             return new Spell(true, sila, Element.FIRE, cil);
         }
-    """), ("Větší dělitel zmenší náboj. Přetížený náboj přepíše cíl.", "A larger divisor weakens the charge. An overloaded charge overrides the target."))
+    """), ("Větší dělitel zmenší náboj. Nad 40 si náboj cíl přepíše zpátky, takže na strážce ho obrátíš jen slabší.", "A larger divisor weakens the charge. Above 40 the charge resets its target, so only a weaker one can be turned on the guardian."))
 
     lang.boss_spell("r1_obr", "obr", code("""
         Spell obr(Target t, Target strazce) {
@@ -50,7 +50,7 @@ def fill(lang):
             Target cil = t; // [EDIT]
             return new Spell(true, sila, Element.EARTH, cil);
         }
-    """), ("Tlak dělí dvě celá čísla.", "The pressure divides two integers."))
+    """), ("Tlak je 100 děleno štítem, obě čísla jsou celá. Cíl lze také obrátit na strážce.", "The pressure is 100 divided by the shield, both whole numbers. The target can also be turned on the guardian."))
 
     lang.boss_spell("r2_kousnuti", "kousnuti", code("""
         Spell kousnuti(Target t) {
@@ -238,7 +238,7 @@ def fill(lang):
                 return zaklad() * 3; // [EDIT]
             }
         }
-    """), ("Rytíř přepisuje metodu předka.", "The knight overrides the ancestor's method."))
+    """), ("Potomek přepisuje metodu předka.", "The subclass overrides the ancestor's method."))
 
     lang.boss_spell("r7_pancir", "pancir", code("""
         Spell pancir(Target t) {

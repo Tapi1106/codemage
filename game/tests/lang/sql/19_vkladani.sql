@@ -1,0 +1,28 @@
+-- INSERT: výchozí hodnoty, rowid, INSERT … SELECT
+CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT DEFAULT 'nic', n INTEGER NOT NULL DEFAULT 1, note TEXT, x REAL DEFAULT (1 + 1));
+INSERT INTO item (name) VALUES ('meč');
+INSERT INTO item (id, name, n) VALUES (10, 'štít', 3);
+INSERT INTO item (n, name) VALUES (5, 'luk'), (6, NULL);
+INSERT INTO item DEFAULT VALUES;
+INSERT INTO item VALUES (NULL, 'plášť', 2, 'nový', 7);
+INSERT INTO item VALUES (3, 'prsten', '4', 12, '1.5');
+SELECT * FROM item;
+SELECT rowid, name FROM item WHERE rowid > 10;
+INSERT INTO item (name, n) SELECT name || '+', n + 1 FROM item WHERE n < 3 ORDER BY id;
+SELECT id, name, n FROM item ORDER BY id;
+CREATE TABLE copy AS SELECT id, name, n * 1.5 AS cena FROM item WHERE n > 3;
+SELECT *, typeof(id), typeof(cena) FROM copy;
+CREATE TABLE bez (a, b);
+INSERT INTO bez VALUES (1, 2), (3, 4);
+INSERT INTO bez SELECT b, a FROM bez;
+INSERT INTO bez (rowid, a) VALUES (20, 'dvacet');
+INSERT INTO bez (a) VALUES ('další');
+SELECT rowid, * FROM bez;
+DELETE FROM bez WHERE rowid = 21;
+INSERT INTO bez (a) VALUES ('znovu');
+SELECT max(rowid) FROM bez;
+CREATE TABLE auto (id INTEGER PRIMARY KEY AUTOINCREMENT, v);
+INSERT INTO auto (v) VALUES ('a'), ('b');
+DELETE FROM auto WHERE id = 2;
+INSERT INTO auto (v) VALUES ('c');
+SELECT * FROM auto;

@@ -1,0 +1,24 @@
+-- JOIN, LEFT JOIN, CROSS JOIN, USING, NATURAL
+CREATE TABLE mage (id INTEGER PRIMARY KEY, name TEXT, school_id INTEGER);
+CREATE TABLE school (school_id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE spell (id INTEGER PRIMARY KEY, mage_id INTEGER, title TEXT, power INTEGER);
+INSERT INTO mage VALUES (1, 'Ada', 1), (2, 'Bor', 2), (3, 'Cyr', NULL), (4, 'Dan', 1);
+INSERT INTO school VALUES (1, 'Oheň'), (2, 'Led'), (3, 'Vítr');
+INSERT INTO spell VALUES (1, 1, 'jiskra', 5), (2, 1, 'plamen', 12), (3, 2, 'mráz', 8), (4, 9, 'stín', 3);
+SELECT mage.name, spell.title FROM mage JOIN spell ON spell.mage_id = mage.id ORDER BY spell.id;
+SELECT m.name, s.title FROM mage m LEFT JOIN spell s ON s.mage_id = m.id ORDER BY m.id, s.id;
+SELECT m.name FROM mage m LEFT JOIN spell s ON s.mage_id = m.id WHERE s.id IS NULL ORDER BY m.id;
+SELECT m.name, s.title FROM mage m LEFT JOIN spell s ON s.mage_id = m.id AND s.power > 6 ORDER BY m.id, s.id;
+SELECT m.name, s.title FROM mage m LEFT JOIN spell s ON s.mage_id = m.id WHERE s.power > 6 ORDER BY m.id, s.id;
+SELECT name, title FROM mage JOIN school USING (school_id) ORDER BY id;
+SELECT * FROM mage JOIN school USING (school_id) ORDER BY id;
+SELECT * FROM mage NATURAL JOIN school ORDER BY id;
+SELECT * FROM mage m JOIN school s ON m.school_id = s.school_id ORDER BY m.id;
+SELECT s.title, count(m.id) FROM school s LEFT JOIN mage m USING (school_id) GROUP BY s.school_id ORDER BY s.school_id;
+SELECT count(*) FROM mage CROSS JOIN school;
+SELECT count(*) FROM mage, school WHERE mage.school_id = school.school_id;
+SELECT a.name, b.name FROM mage a JOIN mage b ON a.school_id = b.school_id AND a.id < b.id;
+SELECT m.name, s.title, k.title FROM mage m JOIN school s USING (school_id) LEFT JOIN spell k ON k.mage_id = m.id ORDER BY m.id, k.id;
+SELECT m.*, k.power FROM mage m INNER JOIN spell k ON k.mage_id = m.id WHERE k.power >= 8 ORDER BY k.power;
+SELECT school_id, count(*) FROM mage LEFT JOIN school USING (school_id) GROUP BY school_id;
+SELECT m.name FROM mage m JOIN spell ON 1 WHERE spell.title = 'mráz' ORDER BY m.name DESC;
