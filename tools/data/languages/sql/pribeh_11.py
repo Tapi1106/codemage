@@ -10,16 +10,20 @@ def fill(s):
     s.main("r11_main", ("Čtvrti a jejich kartotéky", "The Districts and their Files"),
         ("Za Branou leží Město Hlaviček, kde má každá čtvrť svou kartotéku a ulice mezi nimi vedou odkazy z jedné do druhé. Starostka Ota potřebuje, aby si čtvrti rozuměly. "
          "Kancelář tudy jde po lodičkách a zjišťuje, z kolika knih písař bral. Nauč se rozdělit data do tabulek, které na sebe drží.",
-         "Beyond the Gate lies the City of Headers, where every district keeps its own files and the streets between them are links from one to another. Mayor Ota needs the districts to understand each other. "
+         "Beyond the Gate lies the City of Headers, where every district keeps its own files and the streets between them are links from one to another. Mayor Ota "
+         "needs the districts to understand each other. "
          "The Office is following the boats through here to learn how many books the Scribe took from. Learn to split data into tables that hold on to one another."))
 
-    s.chain(11, OTYLIE, ("Tři páry brýlí a stejně jsem se ráno ptala, kdo je ten kluk s rukávy.", "Three pairs of spectacles and still I asked this morning who the lad with the sleeves is."), [
+    s.chain(11, OTYLIE, ("Tři páry brýlí a stejně jsem se ráno ptala, kdo je ten kluk s rukávy.", "Three pairs of spectacles and still I asked this morning who the "
+    "lad with the sleeves is."), [
         gather(("Lodičky v ulicích", "Boats in the Streets"),
-            ("Od Brány sem ležely lodičky jedna za druhou. Rozfoukal je vítr po čtvrtích. Posbírej je. Jsou složené z listů, které někdo vytrhl jako vzpomínku, a na každé zbyl kousek knihy.",
-             "Boats lay one after another from the Gate to here, and the wind has scattered them through the districts. Gather them. They are folded from leaves somebody kept as keepsakes, and each holds a bit of a book."),
+            ("Od Brány sem ležely lodičky jedna za druhou. Rozfoukal je vítr po čtvrtích. Posbírej je. Jsou složené z listů, které někdo vytrhl jako vzpomínku, a na "
+            "každé zbyl kousek knihy.",
+             "Boats lay one after another from the Gate to here, and the wind has scattered them through the districts. Gather them. They are folded from leaves "
+             "somebody kept as keepsakes, and each holds a bit of a book."),
             ("Čtyři knihy, ne jedna. Má je všechny pohromadě. A skládá je pořád stejně, i když jsou z různých listů.",
              "Four books, not one. He has them all together. And he folds them the same way every time, whatever the leaf."),
-            object="event_lectern", prompt=("Sebrat lodičku", "Pick up the boat"), notes=[
+            object="find_papers", prompt=("Sebrat lodičku", "Pick up the boat"), notes=[
                 ("Na okraji lodičky zbylo: kniha pekařů, dolní pec.", "Left on the edge of the boat: the bakers' book, lower oven."),
                 ("Tahle je z knihy hajných a je na ní kresba psa.", "This one is from the gamekeepers' book, with a sketch of a dog."),
                 ("Na třetí stojí: soupis salaší, list pátý.", "The third reads: register of sheep folds, fifth leaf."),
@@ -36,7 +40,8 @@ def fill(s):
             goal=("Rýhy v dlažbě", "The ruts in the cobbles")),
         delivery(("Jména na rukáv", "Names for a Sleeve"),
             ("Jména z lodiček jsem opsala na lístek. Dej je tomu klukovi s rukávy, o kterém mi stále vyprávíš. Ať si je zapíše, ať je aspoň někde.",
-             "I have copied the names from the boats onto a slip. Give them to the lad with the sleeves that you keep telling me about. Let him write them down, so they are somewhere."),
+             "I have copied the names from the boats onto a slip. Give them to the lad with the sleeves that you keep telling me about. Let him write them down, so "
+             "they are somewhere."),
             to=MATEJ, prompt=("Předat lístek se jmény", "Hand over the slip of names"),
             found=("Matěj: Prokop, Šimon, Ondřej, Zuzana. A já. Vidíš? I já jsem na lodičce. Takže mě někdo skládal a nezahodil.",
                    "Matthew: Prokop, Simon, Andrew, Susanna. And me. See? I am on a boat too. So somebody folded me and did not throw me away.")),
@@ -49,28 +54,28 @@ def fill(s):
              "The wind has emptied my whole bag over the district. Some letters have nobody to go to, but I must gather them all, you do not throw post away."),
             ("Všechny zpátky. Na jednom je jen čtvrť a pod ní prázdno. Ten dopis schovám, třeba se adresát najde.",
              "All back. One has only the district and below it nothing. I will keep it, perhaps the addressee will turn up."),
-            object="crate", prompt=("Sebrat balíček dopisů", "Pick up the bundle"), count=5, goal=("Rozfoukaná pošta", "The blown post")),
+            object="find_letter", prompt=("Sebrat dopisy", "Pick up the letters"), count=5, goal=("Rozfoukaná pošta", "The blown post")),
         repair(("Kláda před poštou", "The Log before the Post Office"),
             ("Před poštovnou leží kláda a vozíky se vracejí. Bratr ji chce odkouzlit a kláda se mu jen protahuje.",
              "A log lies before the post office and the carts turn back. My brother wants to spell it away and the log only stretches itself."),
-            by=person("Toniččin bratr Hynek", "Toni's brother Hank", "npc_villager"), obstacle="log", prompt=("Opravit Hynkovo kouzlo", "Fix Hank's spell")),
+            by=person("Toniččin bratr Zikmund", "Toni's brother Sigmund", "npc_villager"), obstacle="log", prompt=("Opravit Zikmundovo kouzlo", "Fix Sigmund's spell")),
     ])
 
     s.chain(11, person("Natěrač Ferdinand", "Ferdinand the Painter", "npc_merchant"),
         ("Píšu jména čtvrtí na domy. Jeden dům dnes ráno jméno neměl.", "I paint the district names on houses. One house had no name this morning."), [
         repair(("Vůz s barvami", "The Paint Wagon"),
-            ("Vůz s barvami se vysypal napříč ulicí a fronta se tvoří. Pomocník má kouzlo, jenže plete si směr a vůz tlačí do zdi.",
-             "My paint wagon has spilled across the street and a queue is forming. My helper has a spell, but he mixes up the direction and shoves it into the wall."),
+            ("Vůz s barvami se vysypal napříč cestou a fronta se tvoří. Pomocník má kouzlo, jenže plete si směr a vůz tlačí do škarpy.",
+             "My paint wagon has spilled across the road and a queue is forming. My helper has a spell, but he mixes up the direction and shoves it into the ditch."),
             by=person("Pomocník Vendel", "Helper Wendell", "npc_villager"), obstacle="cart", prompt=("Opravit Vendelovo kouzlo", "Fix Wendell's spell")),
-        scout(("Dům bez čísla", "A House with no Number"),
-            ("Na domě v boční ulici je čerstvá bílá skvrna místo čísla. Já na něj nedosáhnu a netroufám si. Jdi se na něj podívat.",
-             "A house in the side street has a fresh white patch where its number should be. I cannot reach and dare not try. Go and look."),
+        scout(("Zabělené číslo", "The Whitened Number"),
+            ("Na nástěnce s čísly domů je čerstvá bílá skvrna místo jednoho z nich. Netroufám si na ni sám. Jdi se na ni podívat.",
+             "The board that lists the house numbers has a fresh white patch in place of one. I dare not touch it myself. Go and look."),
             ("Pod nátěrem je číslo čtrnáct. Namaluju ho znova. Kdo tam bydlí, ať ví, kam se vrací.",
              "Under the paint is a fourteen. I shall paint it back. Whoever lives there should know where he is coming home to."),
-            object="notice_board", prompt=("Prohlédnout zeď", "Inspect the wall"),
-            found=("Pod bílou skvrnou prosvítá číslo čtrnáct a v okně sedí pletený koš s chlebem.",
-                   "A fourteen shows through the white patch, and a basket of bread sits in the window."),
-            goal=("Dům v boční ulici", "The house in the side street")),
+            object="notice_board", prompt=("Prohlédnout nástěnku", "Inspect the board"),
+            found=("Pod bílou skvrnou prosvítá číslo čtrnáct a pod nástěnkou stojí pletený koš s chlebem.",
+                   "A fourteen shows through the white patch, and a basket of bread stands under the board."),
+            goal=("Nástěnka s čísly", "The house number board")),
     ])
 
     s.chain(11, person("Domovnice Amálie", "Amelia the Concierge", "npc_villager"),
@@ -80,14 +85,16 @@ def fill(s):
              "Slimes have locked my tenants' file in a chest. The lock wants an overview, not the whole file: who lives in which street. Chase them off and open it."),
             ("Kartotéka suchá. A v ní jeden záznam bez nájemníka, jen klíč s vyrytým E. Kdo si vzal byt a neuvedl jméno?",
              "The file is dry. In it one entry with no tenant, only a key scratched with an E. Who takes a flat and gives no name?"),
-            enemy="slime_blue", guards=2, found=("V bedně leží klíč s písmenem E a u něj zápis bez nájemníka.", "In the chest lies a key with the letter E beside an entry with no tenant."),
+            enemy="slime_blue", guards=2, found=("V bedně leží klíč s písmenem E a u něj zápis bez nájemníka.", "In the chest lies a key with the letter E beside an "
+            "entry with no tenant."),
             own=task(("Vytvoř pohled bydliste, který z tabulek lide (jmeno, ulice_id) a ulice (id, nazev) ukáže jméno a název ulice.",
                       "Create a view bydliste that shows the name (jmeno) and street name (nazev) from the tables lide (jmeno, ulice_id) and ulice (id, nazev)."),
                 starter="CREATE VIEW bydliste AS\nSELECT jmeno, ulice_id AS nazev\nFROM lide;\n",
                 solution="CREATE VIEW bydliste AS\nSELECT lide.jmeno, ulice.nazev\nFROM lide\nJOIN ulice ON ulice.id = lide.ulice_id;\n",
                 tests=[show_rows({"lide": table("jmeno ulice_id", ["Eva", 2]), "ulice": table("id nazev", [1, "Kovářská"], [2, "Tkalcovská"])}, [["Eva", "Tkalcovská"]], check="SELECT jmeno, nazev FROM bydliste"),
-                       show_rows({"lide": table("jmeno ulice_id", ["Jan", 1], ["Ota", 1]), "ulice": table("id nazev", [1, "Kovářská"])}, [["Jan", "Kovářská"], ["Ota", "Kovářská"]], check="SELECT jmeno, nazev FROM bydliste"),
-                       hide_rows({"lide": table("jmeno ulice_id", ["Ivo", 9]), "ulice": table("id nazev", [1, "Kovářská"])}, [], "ulice neexistuje", check="SELECT jmeno, nazev FROM bydliste")]),
+                       show_rows({"lide": table("jmeno ulice_id", ["Jan", 1], ["Lev", 1]), "ulice": table("id nazev", [1, "Kovářská"])}, [["Jan", "Kovářská"], ["Lev", "Kovářská"]], check="SELECT jmeno, nazev FROM bydliste"),
+                       hide_rows({"lide": table("jmeno ulice_id", ["Ivo", 9]), "ulice": table("id nazev", [1, "Kovářská"])}, [], "ulice neexistuje", check="SELECT "
+                       "jmeno, nazev FROM bydliste")]),
             goal=("Bedna s kartotékou", "The chest with the file")),
         delivery(("Klíč pro starostku", "A Key for the Mayor"),
             ("Starostka Ota si u mě zapomněla klíč od radnice a teď stojí před dveřmi. Odnes jí ho, než ji někdo zapíše jako tuláka.",
@@ -124,11 +131,11 @@ def fill(s):
             hint=("Spoj studnu se čtvrtí přes číslo a pak počítej po čtvrtích.", "Match each well to its district by number, then count by district."),
             why=("Stará a Nová stojí na Jihu, Mělká na Severu. Nejvíc má Jih, dvě.", "Old and New are in the South, Shallow in the North. The South has the most, two."),
             thanks=("Na Jihu dvě. Takže na Severu kopu další, ať je klid.", "Two in the South. So I dig another one in the North, for peace.")),
-        defend(("Studna pod útokem", "The Well under Attack"),
-            ("Do studny na Jihu se nastěhovaly kostlivé přízraky a kradou vědra. Ubraň ji, než mi ukradnou i rumpál.",
-             "Skeletal wraiths have moved into the South well and are stealing buckets. Defend it before they make off with the windlass."),
-            ("Studna volná. A na dně plave prázdná sklenice s korkem. Žádné jméno, jen bílá stopa po prstu.",
-             "The well is clear. At the bottom floats an empty corked jar. No name, only a white fingerprint."),
-            object="banner_1", prompt=("Postavit se ke studni a bránit ji", "Stand by the well and guard it"),
-            waves=[("skeleton", 3), ("skeleton", 4), ("golem", 1)], goal=("Studna na Jihu", "The South well")),
+        defend(("Vědra pod útokem", "Buckets under Attack"),
+            ("Tam, kde chci kopat příští studnu, se usadily kostlivé přízraky a kradou vědra. Ubraň místo, než mi ukradnou i rumpál.",
+             "Skeletal wraiths have settled where I mean to dig my next well and are stealing buckets. Defend the spot before they make off with the windlass."),
+            ("Místo je volné. A v jednom vědru plave prázdná sklenice s korkem. Žádné jméno, jen bílá stopa po prstu.",
+             "The spot is clear. In one of the buckets floats an empty corked jar. No name, only a white fingerprint."),
+            object="barrel", prompt=("Postavit se k vědrům a bránit je", "Stand by the buckets and guard them"),
+            waves=[("skeleton", 3), ("skeleton", 4), ("golem", 1)], goal=("Místo pro studnu", "The well site")),
     ])

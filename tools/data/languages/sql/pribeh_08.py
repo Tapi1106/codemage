@@ -1,39 +1,40 @@
-"""Kancelář ztracených záznamů, oblast 8: pod dohledem mizí ze záznamů hvězdář Ota i kupec Norbert."""
+"""Kancelář ztracených záznamů, oblast 8: pod dohledem mizí ze záznamů hvězdář Augustin i kupec Norbert."""
 from errands import cache, defend, delivery, gather, hunt, person, repair, riddle, scout, task
 from kit import hide_rows, show_rows, table
 
 OTYLIE = person("Inspektorka Otýlie Rejstříková", "Inspector Ottilie Register", "npc_ada")
 NORBERT = person("Kupec Norbert Váha", "Norbert Scales the Merchant", "npc_merchant")
-OTA = person("Hvězdář Ota Kruh", "Otto Circle the Astronomer", "npc_teacher")
+KRYSPIN = person("Kreslíř map Kryšpín", "Crispin the Mapmaker", "npc_teacher")
 
 
 def fill(s):
     s.main("r8_main", ("Věž, kde se hlídá celou noc", "The Tower of the Long Watch"),
         ("Arcimág Tobiáš střeží Věž a na jejím vrcholu sídlí Generický Mág, jehož kouzla pasují na cokoli. Kancelář tu chce udělat věc, "
-         "která se ještě nezkoušela: na jednu noc posadí všechny čtyři klíčníky do jedné místnosti a bude je hlídat. Pomoz učencům Věže a nauč se ptát tabulky na to, co je v jiné.",
+         "která se ještě nezkoušela: na jednu noc posadí všechny čtyři klíčníky k jedné lucerně a bude je hlídat. Pomoz učencům Věže a nauč se ptát tabulky na to, co je v jiné.",
          "Archmage Tobias guards the Tower, and at its top lives the Generic Mage whose spells fit anything. The Office means to try something never tried: "
-         "for one night all four keyholders will sit in one room under watch. Help the Tower's scholars and learn to ask one table about another."))
+         "for one night all four keyholders will sit round one lantern under watch. Help the Tower's scholars and learn to ask one table about another."))
     s.main("r8_boss", ("Mág, který pasuje všude", "The Mage that Fits Everywhere"),
-        ("Generický Mág kouzlí jedním vzorem pro cokoli, kouzlem s půjčenou hodnotou a runami z knihy run. Stiskni F a rozbij je. Vnuť vzoru jiný druh hodnoty, "
-         "změň půjčenou hodnotu, nebo hledej runu, která v knize není.",
-         "The Generic Mage casts one pattern for anything, a spell with a borrowed value and runes from a rune book. Press F and break them. Force a different kind of value on the pattern, "
-         "change the borrowed value, or look up a rune the book does not hold."))
+        ("Generický Mág si sílu půjčuje poddotazem: největší číslo z tabulky, runy ze seznamu a vzor, do kterého se vejde cokoli. Stiskni F a rozbij je. Uber mu to "
+        "největší číslo, vyškrtni runu ze seznamu, nebo vzoru vnuť menší vstup.",
+         "The Generic Mage borrows his power through subqueries: the largest number in a table, runes from a list and a pattern that takes anything. Press F and "
+         "break them. Take away that largest number, strike a rune off the list, or feed the pattern a smaller input."))
 
     s.chain(8, OTYLIE, ("Nejhorší na hlídání je, že se hlídá i sám hlídač. Proto piju čaj.", "The worst thing about a watch is that the watcher watches too. Hence the tea."), [
         defend(("Noc čtyř klíčníků", "The Night of Four Keyholders"),
-            ("Kolek, Váha, Pečetní a Kruh spí dnes ve věži v jedné místnosti a žádný nesmí ven. Kostlivé stráže Věže ale v noci obcházejí a myslí si, že jsou to zloději. "
+            ("Kolek, Váha, Pečetní a Kruh dnes spí kolem jedné lucerny a žádný se od ní nesmí hnout. Kostlivé stráže Věže ale v noci obcházejí a myslí si, že jsou to zloději. "
              "Nepusť je k nim.",
-             "Peg, Scales, Seal and Circle sleep in one room in the tower tonight and none may leave. But the tower's skeleton guards walk at night and take them for thieves. "
+             "Peg, Scales, Seal and Circle are sleeping round one lantern tonight and none may leave it. But the tower's skeleton guards walk at night and take them for thieves. "
              "Keep them off."),
-            ("Ráno nikdo nechybí, všichni čtyři chrápali. Zapisuju si: nikdo z nich nebyl celou noc na chodbě. A teď jdeme zjistit, co se v knihách změnilo.",
-             "By morning nobody is missing, all four snored through. I note it down: not one of them was in the corridor all night. Now we find out what has changed in the books."),
-            object="lantern_post", prompt=("Rozsvítit lucernu a hlídat dveře", "Light the lantern and guard the door"),
-            waves=[("skeleton", 3), ("skeleton", 2), ("golem", 1)], goal=("Dveře noclehárny", "The dormitory door")),
+            ("Ráno nikdo nechybí, všichni čtyři chrápali. Zapisuju si: nikdo z nich se celou noc nehnul z místa. A teď jdeme zjistit, co se v knihách změnilo.",
+             "By morning nobody is missing, all four snored through. I note it down: not one of them stirred all night. Now we find out what has changed in the books."),
+            object="lantern_post", prompt=("Rozsvítit lucernu a hlídat spáče", "Light the lantern and guard the sleepers"),
+            waves=[("skeleton", 3), ("skeleton", 2), ("golem", 1)], goal=("Nocleh klíčníků", "Where the keyholders sleep")),
         scout(("Katalog hvězd", "The Star Catalogue"),
-            ("Ráno přiběhla stráž Věže, že po observatoři chodí nějaký blázen a tvrdí, že je hvězdář. Ten blázen je Ota. Podívej se do hvězdného katalogu, co tam z něj zbylo.",
-             "This morning a tower guard came running about some madman wandering the observatory and claiming to be the astronomer. The madman is Otto. See what is left of him in the star catalogue."),
-            ("U jeho hvězd chybí objevitel. Ota seděl s námi celou noc, takže se sám vyškrábat nemohl. Jeden klíčník venku z podezření.",
-             "His stars have lost their discoverer. Otto sat with us all night, so he could not have scraped himself. One keyholder cleared."),
+            ("Ráno přiběhla stráž Věže, že kolem věže chodí nějaký blázen a tvrdí, že je hvězdář. Ten blázen je Augustin. Podívej se do hvězdného katalogu, co tam z něj zbylo.",
+             "This morning a tower guard came running about some madman wandering round the tower and claiming to be the astronomer. The madman is Augustine. See what is "
+             "left of him in the star catalogue."),
+            ("U jeho hvězd chybí objevitel. Augustin seděl s námi celou noc, takže se sám vyškrábat nemohl. Jeden klíčník venku z podezření.",
+             "His stars have lost their discoverer. Augustine sat with us all night, so he could not have scraped himself. One keyholder cleared."),
             object="event_lectern", prompt=("Nalistovat hvězdný katalog", "Leaf through the star catalogue"),
             found=("Vedle hvězdy „Kruhova lucerna“ stojí jen bílá skvrna a lodička. Stráž už o hvězdáři Kruhovi neslyšela.",
                    "Beside the star called Circle's Lantern there is only a white patch and a boat. The guard has never heard of Circle the astronomer."),
@@ -60,20 +61,20 @@ def fill(s):
             ("Čočky celé. Na krabičce je napsáno: pro nové hvězdy. Kdo si je objednal, se dozvím, až přijde pro ně.",
              "Lenses whole. The box says: for the new stars. Who ordered them, I will know when he calls."),
             object="crystal_0", prompt=("Vzít čočku", "Take the lens"), count=4, goal=("Rozsypané čočky", "The scattered lenses")),
-        delivery(("Krabička na observatoř", "A Box to the Observatory"),
-            ("Odnes krabičku tomu, co sedí před observatoří a tvrdí, že je hvězdář. Nikdo mu to nevěří, ale čočky sedí na jeho dalekohled.",
-             "Take the box to the man sitting outside the observatory who claims to be the astronomer. Nobody believes him, but the lenses fit his telescope."),
-            to=OTA, prompt=("Předat krabičku", "Hand over the box"),
-            found=("Ota: Moje čočky! Vidíš, ty mi věříš. A já v nich vidím bílou hvězdu nad Jádrem, která tam předevčírem nebyla.",
-                   "Otto: My lenses! You see, you believe me. And through them I see a white star above the Core that was not there the day before yesterday.")),
+        delivery(("Krabička pro kreslíře map", "A Box for the Mapmaker"),
+            ("Odnes krabičku tomu, co posedává venku a tvrdí, že tu kreslí mapy. Nikdo mu to nevěří, ale čočky mu sedí do lupy.",
+             "Take the box to the man sitting outside who says he draws maps here. Nobody believes him, but the lenses fit his glass."),
+            to=KRYSPIN, prompt=("Předat krabičku", "Hand over the box"),
+            found=("Kryšpín: Moje čočky! Vidíš, ty mi věříš. A skrz ně vidím na své mapě bílé místo u Jádra, které tam předevčírem nebylo.",
+                   "Crispin: My lenses! You see, you believe me. And through them I see a white patch on my map by the Core that was not there the day before yesterday.")),
     ])
 
     s.chain(8, person("Holubářka Vlasta", "Vlasta the Pigeon Keeper", "npc_villager"),
         ("Holubi nosí zprávy, které nikdo jiný číst nesmí. Ani já.", "Pigeons carry messages nobody else may read. Not even me."), [
-        repair(("Kámen před holubníkem", "The Stone before the Loft"),
-            ("Balvan se svalil před holubník a holubi nemůžou dovnitř. Bratr na něj zkouší kouzlo a kouzlo jen cuká.",
-             "A boulder has rolled before the loft and the pigeons cannot get in. My brother is trying a spell on it, and the spell merely twitches."),
-            by=person("Vlastin bratr Jiřík", "Vlasta's brother Georgie", "npc_villager"), obstacle="rock_big", prompt=("Opravit Jiříkovo kouzlo", "Fix Georgie's spell")),
+        repair(("Kámen k holubníku", "The Stone on the Loft Path"),
+            ("Balvan se svalil na cestu k holubníku a já se k holubům nedostanu. Bratr na něj zkouší kouzlo a kouzlo jen cuká.",
+             "A boulder has rolled onto the way to the loft and I cannot get to my pigeons. My brother is trying a spell on it, and the spell merely twitches."),
+            by=person("Vlastin bratr Přemek", "Vlasta's brother Prem", "npc_villager"), obstacle="rock_big", prompt=("Opravit Přemkovo kouzlo", "Fix Prem's spell")),
         cache(("Zrní v truhle", "Grain in the Chest"),
             ("Zrní mi hlídají brouci a sami ho jedí. To není hlídání. Zažeň je a truhlu otevři, ať holubi nemají hlad.",
              "Beetles are guarding my grain and eating it too. That is not guarding. Chase them off and open the chest, so my pigeons do not starve."),
@@ -84,30 +85,30 @@ def fill(s):
 
     s.chain(8, person("Nosič Rupert", "Rupert the Porter", "npc_merchant"),
         ("Nahoru dvě stě schodů, dolů dvě stě jedna. Jeden se vždycky ztratí.", "Two hundred stairs up, two hundred and one down. One always goes missing."), [
-        repair(("Vůz pod schodištěm", "The Cart below the Stairs"),
-            ("Vůz s knihami uvízl pod schody a já ho neunesu. Známá čarodějka mi půjčila kouzlo, ale v něm se něco zpřeházelo.",
-             "A cart of books is stuck below the stairs and I cannot carry it. A mage I know lent me a spell, but something in it got shuffled."),
+        repair(("Vůz s knihami", "The Book Cart"),
+            ("Vůz s knihami uvízl cestou k věži a já ho neunesu. Známá čarodějka mi půjčila kouzlo, ale v něm se něco zpřeházelo.",
+             "A cart of books is stuck on the way to the tower and I cannot carry it. A mage I know lent me a spell, but something in it got shuffled."),
             by=person("Kouzelnice Líba", "Mage Libby", "npc_ada"), obstacle="cart", prompt=("Opravit Líbino kouzlo", "Fix Libby's spell")),
         hunt(("Bronzový strážník", "The Bronze Watchman"),
-            ("Na schodišti se probudil bronzový golem a nepouští nikoho, koho nemá v seznamu. A v seznamu už nikdo není. Poraz ho, než mi ztuhnou nohy.",
-             "A bronze golem has woken on the stairs and lets through nobody who is not on his list. And nobody is left on it. Beat him before my legs seize up."),
+            ("Cestou ke schodům se probudil bronzový golem a nepouští nikoho, koho nemá v seznamu. A v seznamu už nikdo není. Poraz ho, než mi ztuhnou nohy.",
+             "A bronze golem has woken on the way to the stairs and lets through nobody who is not on his list. And nobody is left on it. Beat him before my legs seize up."),
             ("Strážník spí. Na jeho seznamu byla jen bílá místa. Buď už nikoho nezná, nebo jsme všichni vyškrábaní.",
              "The watchman sleeps. His list held nothing but blank patches. Either he knows nobody any more, or we have all been scraped."),
-            enemy="golem", count=1, champion=("Bronzový Strážník", "The Bronze Watchman"), strength=3.0, goal=("Schodiště", "The stairway")),
+            enemy="golem", count=1, champion=("Bronzový Strážník", "The Bronze Watchman"), strength=3.0, goal=("Cesta ke schodům", "The way to the stairs")),
     ])
 
-    s.chain(8, person("Strážný observatoře Bořivoj", "Boris the Observatory Guard", "npc_guard"),
+    s.chain(8, person("Strážný observatoře Bořivoj", "Borivoy the Observatory Guard", "npc_guard"),
         ("Vyhazuju jen ty, co sem nepatří. Proč se mi teda nechce?", "I only throw out those who do not belong. So why do I hate doing it?"), [
         delivery(("Deka pro vyhozeného", "A Blanket for the Outcast"),
-            ("Toho hvězdáře jsem vyhodil a od té doby mě hryže svědomí, i když nevím proč. Odnes mu deku, ale neříkej, že je ode mě.",
-             "I threw that astronomer out and my conscience has been gnawing ever since, though I cannot say why. Take him a blanket, but do not say it is from me."),
-            to=OTA, prompt=("Dát mu deku", "Give him the blanket"),
-            found=("Ota: Deka od Bořivoje, že? Deset let jsme spolu po večerech hráli kostky. On si to nepamatuje, já jo. Vyřiď mu, že prohrává.",
-                   "Otto: A blanket from Boris, is it? For ten years we played dice of an evening. He does not remember, I do. Tell him he is losing.")),
-        repair(("Kláda u brány věže", "The Log at the Tower Gate"),
-            ("Ke dveřím věže spadla kláda a já přes ni skáču jako koza. Dcera na ni má kouzlo a to jí pořád píská do uší.",
-             "A log fell by the tower door and I hop over it like a goat. My daughter has a spell for it and it keeps whistling in her ears."),
-            by=person("Bořivojova dcera Bětuška", "Boris's daughter Bessie", "npc_ada"), obstacle="log", prompt=("Opravit Bětuščino kouzlo", "Fix Bessie's spell")),
+            ("Toho kreslíře map jsem vyhodil a od té doby mě hryže svědomí, i když nevím proč. Odnes mu deku, ale neříkej, že je ode mě.",
+             "I threw that mapmaker out and my conscience has been gnawing ever since, though I cannot say why. Take him a blanket, but do not say it is from me."),
+            to=KRYSPIN, prompt=("Dát mu deku", "Give him the blanket"),
+            found=("Kryšpín: Deka od Bořivoje, že? Deset let jsme spolu po večerech hráli kostky. On si to nepamatuje, já jo. Vyřiď mu, že prohrává.",
+                   "Crispin: A blanket from Borivoy, is it? For ten years we played dice of an evening. He does not remember, I do. Tell him he is losing.")),
+        repair(("Kláda cestou k věži", "The Log on the Tower Path"),
+            ("Na cestu k věži spadla kláda a já přes ni skáču jako koza. Dcera na ni má kouzlo a to jí pořád píská do uší.",
+             "A log fell across the path to the tower and I hop over it like a goat. My daughter has a spell for it and it keeps whistling in her ears."),
+            by=person("Bořivojova dcera Kačka", "Borivoy's daughter Kate", "npc_ada"), obstacle="log", prompt=("Opravit Kaččino kouzlo", "Fix Kate's spell")),
     ])
 
     s.chain(8, person("Knihvazačka Ráchel", "Rachel the Bookbinder", "npc_ada"),
@@ -120,10 +121,11 @@ def fill(s):
             enemy="goblin", guards=3, found=("V knize je objednávka zaplacená chlebem a vedle vyškrábané jméno.",
                 "In the book there is an order paid for in bread, with the name scraped away beside it."),
             own=task(("Tabulka zakaznici má sloupec jmeno, tabulka objednavky má sloupec kdo. Vypiš zákazníky, kteří mají aspoň jednu objednávku, každého jen jednou.",
-                      "The table zakaznici (customers) has the column jmeno, the table objednavky (orders) has the column kdo (who). Print the customers with at least one order, each once only."),
+                      "The table zakaznici (customers) has the column jmeno, the table objednavky (orders) has the column kdo (who). Print the customers with at "
+                      "least one order, each once only."),
                 starter="SELECT jmeno\nFROM zakaznici, objednavky\nWHERE objednavky.kdo = zakaznici.jmeno;\n",
                 solution="SELECT jmeno\nFROM zakaznici\nWHERE EXISTS (\n    SELECT 1 FROM objednavky\n    WHERE objednavky.kdo = zakaznici.jmeno);\n",
-                tests=[show_rows({"zakaznici": table("jmeno", ["Ota"], ["Vít"]), "objednavky": table("kdo", ["Ota"], ["Ota"])}, [["Ota"]]),
+                tests=[show_rows({"zakaznici": table("jmeno", ["Anna"], ["Vít"]), "objednavky": table("kdo", ["Anna"], ["Anna"])}, [["Anna"]]),
                        show_rows({"zakaznici": table("jmeno", ["Eva"], ["Jan"]), "objednavky": table("kdo", ["Jan"], ["Eva"])}, [["Eva"], ["Jan"]]),
                        hide_rows({"zakaznici": table("jmeno", ["Hana"]), "objednavky": table("kdo", ["Jan"])}, [], "nikdo neobjednal")]),
             goal=("Bedna s knihou", "The chest with the book")),
