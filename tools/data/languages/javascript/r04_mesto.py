@@ -1,7 +1,7 @@
 """JavaScript, oblast 4: Město Funkcí. Funkce, výchozí parametry, =>, rozsah platnosti, uzávěry a rekurze."""
 from kit import code, hide, io, rule, show
 
-BEZ_CYKLU = [rule(r"\b(for|while|do)\b", "Tady se pracuje bez cyklů, použij rekurzi.", "No loops here, use recursion.")]
+BEZ_CYKLU = [rule(r"\b(?:(?:for|while)\s*\(|do\s*\{)", "Tady se pracuje bez cyklů, použij rekurzi.", "No loops here, use recursion.")]
 
 
 def fill(js):
@@ -21,8 +21,8 @@ def fill(js):
         """))
 
     js.program("r4_program", None, ("Kouzlo bez magie: pokuta v knihovně", "A spell without magic: a library fine"),
-        ("Program dostane dva řádky: počet dní zpoždění a pokutu za den. readline() přečte jeden řádek jako text a Number(...) z něj udělá číslo. Vypiš Pokuta: 6 gr. Když je dní nula, vypiš jen Nic nedlužíš.",
-         "The program reads two lines: days late and the fine per day. readline() reads one line as text and Number(...) turns it into a number. Print Pokuta: 6 gr. If there are zero days, print only Nic nedlužíš."),
+        ("Program dostane dva řádky: počet dní zpoždění a pokutu za den. readline() přečte jeden řádek jako text a Number(...) z něj udělá číslo. Vypiš Pokuta: N gr., kde N je celková výše pokuty. Když je dní nula, vypiš jen Nic nedlužíš.",
+         "The program reads two lines: days late and the fine per day. readline() reads one line as text and Number(...) turns it into a number. Print Pokuta: N gr., where N is the total fine. If there are zero days, print only Nic nedlužíš."),
         starter=code("""
             const dny = readline();
             const zaDen = readline();
@@ -183,8 +183,8 @@ def fill(js):
                ("Šipka => odděluje parametry od výsledku.", "The arrow => separates the parameters from the result.")])
 
     js.write("r4_q07", "scribe", ("Napiš: kolik kalamářů", "Write: how many inkwells"),
-        ("Do jednoho kalamáře jde inkoust na 100 řádků. Písař vypisuje knihu, stránka má běžně 24 řádků. Vrať, kolik kalamářů potřebuje, i když poslední vyčerpá jen z části.",
-         "One inkwell holds enough for 100 lines. The scribe copies a book, a page normally has 24 lines. Return how many inkwells are needed, counting a partly used one."),
+        ("Do jednoho kalamáře jde inkoust na 100 řádků. Písař vypisuje knihu, Počet řádků na stránku dostaneš jako druhý argument. Když chybí, počítej 24 řádků na stránku. Vrať, kolik kalamářů potřebuje, i když poslední vyčerpá jen z části.",
+         "One inkwell holds enough for 100 lines. The scribe copies a book, The second argument is the number of lines per page. Use 24 if it is omitted. Return how many inkwells are needed, counting a partly used one."),
         entry="kalamare",
         starter=code("""
             function kalamare(stran, radkuNaStrane) {
@@ -201,8 +201,8 @@ def fill(js):
                ("Nedokončený kalamář se počítá, takže zaokrouhluj nahoru.", "A partly used inkwell counts, so round up.")])
 
     js.predict("r4_q08", "architect", ("Předpověz: dvě počítadla", "Predict: two counters"),
-        ("Funkce, která vrací jinou funkci, jí nechá přístup ke své proměnné. Té se říká uzávěr a každé zavolání pocitadlo vytvoří vlastní. Co se vypíše?",
-         "A function that returns another function lets it keep access to its variable. That is a closure, and each call of pocitadlo creates its own. What gets printed?"),
+        ("Funkce, která vrací jinou funkci, jí nechá přístup ke své proměnné. Vrácené funkci s přístupem k okolním proměnným se říká uzávěr. Každé volání pocitadlo založí vlastní proměnnou n. Co se vypíše?",
+         "A function that returns another function lets it keep access to its variable. The returned function and the variables it can access form a closure. Each call to pocitadlo creates its own variable n. What gets printed?"),
         code("""
             function pocitadlo(start) {
                 let n = start;
