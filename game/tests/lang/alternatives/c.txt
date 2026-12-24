@@ -4075,3 +4075,473 @@ int testy(int verze) {
     if (verze == 3) return over(soucastka_3);
     return over(soucastka_0);
 }
+### r17_q01
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+Zakazka opis(int cislo, int kusy) {
+    Zakazka zaznam = {0, 0};
+    int stav = prijem(&zaznam, cislo, kusy);
+    if (stav != 0) zaznam.cislo = stav;
+    return zaznam;
+}
+### r17_q01
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    int stav = 0;
+    if (cislo <= 0) {
+        stav = -1;
+    } else if (!(kusy >= 1 && kusy <= 100)) {
+        stav = -2;
+    } else {
+        Zakazka nova = {cislo, kusy};
+        *cil = nova;
+    }
+    return stav;
+}
+Zakazka opis(int cislo, int kusy) {
+    Zakazka zaznam = {0, 0};
+    int stav = prijem(&zaznam, cislo, kusy);
+    if (stav != 0) zaznam.cislo = stav;
+    return zaznam;
+}
+### r17_q02
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    for (int i = 0; i < pocet; i++) {
+        if (kniha[i].cislo == nova.cislo) {
+            kniha[i].kusy += nova.kusy;
+            return pocet;
+        }
+    }
+    if (pocet >= kapacita) return -1;
+    kniha[pocet] = nova;
+    return pocet + 1;
+}
+int prijmi_do_knihy(Zakazka *kniha, int kapacita, int pocet, int cislo, int kusy) {
+    Zakazka nova = {0, 0};
+    if (prijem(&nova, cislo, kusy) != 0) return -2;
+    return pridej(kniha, pocet, kapacita, nova);
+}
+### r17_q02
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+static int najdi(const Zakazka *kniha, int pocet, int cislo) {
+    int i = 0;
+    while (i < pocet) {
+        if (kniha[i].cislo == cislo) return i;
+        i++;
+    }
+    return -1;
+}
+
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    int kde = najdi(kniha, pocet, nova.cislo);
+    if (kde >= 0) {
+        Zakazka *stara = &kniha[kde];
+        stara->kusy = stara->kusy + nova.kusy;
+        return pocet;
+    }
+    if (pocet < kapacita) {
+        kniha[pocet++] = nova;
+        return pocet;
+    }
+    return -1;
+}
+int prijmi_do_knihy(Zakazka *kniha, int kapacita, int pocet, int cislo, int kusy) {
+    Zakazka nova = {0, 0};
+    if (prijem(&nova, cislo, kusy) != 0) return -2;
+    return pridej(kniha, pocet, kapacita, nova);
+}
+### r17_boss
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    for (int i = 0; i < pocet; i++) {
+        if (kniha[i].cislo == nova.cislo) {
+            kniha[i].kusy += nova.kusy;
+            return pocet;
+        }
+    }
+    if (pocet == kapacita) return -1;
+    kniha[pocet] = nova;
+    return pocet + 1;
+}
+int main(void) {
+    int kapacita = 0;
+    int podani = 0;
+    scanf("%d %d", &kapacita, &podani);
+    Zakazka *kniha = malloc((kapacita > 0 ? kapacita : 1) * sizeof(Zakazka));
+    if (kniha == NULL) {
+        printf("chyba\n");
+        return 1;
+    }
+    int pocet = 0;
+    int odmitnuto = 0;
+    for (int i = 0; i < podani; i++) {
+        int cislo, kusy;
+        scanf("%d %d", &cislo, &kusy);
+        Zakazka nova = {0, 0};
+        if (prijem(&nova, cislo, kusy) != 0) {
+            odmitnuto++;
+            continue;
+        }
+        int novy_pocet = pridej(kniha, pocet, kapacita, nova);
+        if (novy_pocet == -1) {
+            odmitnuto++;
+        } else {
+            pocet = novy_pocet;
+        }
+    }
+    for (int i = 0; i < pocet; i++) {
+        printf("%d %d\n", kniha[i].cislo, kniha[i].kusy);
+    }
+    printf("odmitnuto %d\n", odmitnuto);
+    free(kniha);
+    return 0;
+}
+### r17_boss
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int prijem(Zakazka *cil, int cislo, int kusy) {
+    if (cislo < 1) return -1;
+    if (kusy < 1 || kusy > 100) return -2;
+    cil->cislo = cislo;
+    cil->kusy = kusy;
+    return 0;
+}
+int pridej(Zakazka *kniha, int pocet, int kapacita, Zakazka nova) {
+    for (int i = 0; i < pocet; i++) {
+        if (kniha[i].cislo == nova.cislo) {
+            kniha[i].kusy += nova.kusy;
+            return pocet;
+        }
+    }
+    if (pocet == kapacita) return -1;
+    kniha[pocet] = nova;
+    return pocet + 1;
+}
+int main(void) {
+    int kapacita, podani;
+    if (scanf("%d%d", &kapacita, &podani) != 2) return 0;
+    Zakazka kniha[30];
+    int pocet = 0, spatne = 0;
+    while (podani > 0) {
+        podani--;
+        int cislo = 0, kusy = 0;
+        scanf("%d", &cislo);
+        scanf("%d", &kusy);
+        Zakazka z;
+        int ok = prijem(&z, cislo, kusy) == 0;
+        if (ok) {
+            int vysledek = pridej(kniha, pocet, kapacita, z);
+            if (vysledek < 0) ok = 0;
+            else pocet = vysledek;
+        }
+        if (!ok) spatne += 1;
+    }
+    int i = 0;
+    while (i < pocet) {
+        printf("%d %d\n", kniha[i].cislo, kniha[i].kusy);
+        i++;
+    }
+    printf("odmitnuto %d\n", spatne);
+    return 0;
+}
+### field_17_1
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int obsazeno(Zakazka z) {
+    if (z.cislo == 0) {
+        return 0;
+    }
+    return 1;
+}
+### field_17_2
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+Zakazka dopis(Zakazka z, int kusy) {
+    Zakazka nova = {z.cislo, z.kusy + kusy};
+    return nova;
+}
+### field_17_3
+int volno(int kapacita, int pocet) {
+    int zbyva = kapacita - pocet;
+    if (zbyva < 0) zbyva = 0;
+    return zbyva;
+}
+### field_17_4
+int over_cislo(int x) {
+    if (x >= 1) return 0;
+    return -1;
+}
+### field_17_5
+typedef struct {
+    int cislo;
+    int kusy;
+} Zakazka;
+
+int kusu(const Zakazka *kniha, int n) {
+    int s = 0;
+    const Zakazka *z = kniha;
+    while (z < kniha + n) {
+        s += z->kusy;
+        z++;
+    }
+    return s;
+}
+### field_17_6
+void pujc(int *stroj, int *dluh, int kolik) {
+    if (kolik <= 0 || *stroj < kolik) return;
+    *stroj = *stroj - kolik;
+    *dluh = *dluh + kolik;
+}
+### r1_e4
+#define KRABICKA 6
+int zbyla(int vejce) {
+    return vejce % KRABICKA;
+}
+### r1_q09
+int sloupky(int mince) {
+    return mince / 10 + (mince % 10 > 0 ? 1 : 0);
+}
+### field_02_3
+#include <stdlib.h>
+int rozdil(int a, int b) {
+    return abs(a - b);
+}
+### field_05_4
+#include <string.h>
+int delka(const char *text) {
+    const char *konec = strchr(text, '\0');
+    return konec - text;
+}
+### field_05_5
+#include <stddef.h>
+double prumer(const int *pole, int n) {
+    long long s = 0;
+    for (size_t i = 0; i < (size_t)n; i++) s += pole[i];
+    return (double)s / (double)n;
+}
+### r5_q03
+#include <limits.h>
+int nejdrazsi(const int *ceny, int pocet) {
+    int max = INT_MIN, index = 0;
+    for (int i = 0; i < pocet; i++)
+        if (ceny[i] > max) max = ceny[i], index = i;
+    return index;
+}
+### r5_q07
+#include <string.h>
+static void prohod(char *a, char *b) { char t = *a; *a = *b; *b = t; }
+void obrat(char *text) {
+    size_t n = strlen(text);
+    if (n == 0) return;
+    for (char *a = text, *b = text + n - 1; a < b; a++, b--) prohod(a, b);
+}
+### r7_q06
+typedef struct {
+    int koupeno;
+    int zbylo;
+} Nakup;
+
+Nakup nakup(int zlato, int cena, int kusu) {
+    int k = 0;
+    while (k < kusu && (k + 1) * cena <= zlato) k++;
+    return (Nakup){ .koupeno = k, .zbylo = zlato - k * cena };
+}
+### r8_q09
+#include <string.h>
+int ruzne(int *runy, int pocet) {
+    int videne[100];
+    int n = 0;
+    memset(videne, 0, sizeof(videne));
+    for (int i = 0; i < pocet; i++) {
+        int j = 0;
+        while (j < n && videne[j] != runy[i]) j++;
+        if (j == n) videne[n++] = runy[i];
+    }
+    return n;
+}
+### r10_q02
+#include <stdio.h>
+int main(void) {
+    double clanek;
+    int pocet;
+    if (scanf("%lf%d", &clanek, &pocet) != 2) return 1;
+    char text[32];
+    snprintf(text, sizeof text, "cena: %.2f", clanek * pocet);
+    puts(text);
+    return 0;
+}
+### field_10_1
+int hodnota(char znak) {
+    return znak - '0';
+}
+### field_10_4
+#include <ctype.h>
+int cislic(const char *text) {
+    int n = 0;
+    while (*text) n += isdigit((unsigned char)*text++) != 0;
+    return n;
+}
+### field_10_5
+#include <ctype.h>
+char volba(const char *odpoved) {
+    return (char)toupper((unsigned char)*odpoved);
+}
+### r12_q03
+#define MIST 4
+typedef struct {
+    int prvni;
+    int ve_fronte;
+    int odmitnuto;
+} Stav;
+
+Stav obsluha(const int udalosti[], int n) {
+    int mista[MIST] = {0};
+    int zacatek = 0;
+    Stav s = { .prvni = -1 };
+    for (int i = 0; i < n; ++i) {
+        if (!udalosti[i]) {
+            if (s.ve_fronte) { zacatek = (zacatek + 1) % MIST; --s.ve_fronte; }
+        } else if (s.ve_fronte < MIST) {
+            mista[(zacatek + s.ve_fronte++) % MIST] = udalosti[i];
+        } else ++s.odmitnuto;
+    }
+    s.prvni = s.ve_fronte > 0 ? mista[zacatek] : -1;
+    return s;
+}
+### r12_q01
+#include <string.h>
+int nejcastejsi(const int kody[], int n) {
+    int pocty[10];
+    memset(pocty, 0, sizeof pocty);
+    for (const int *k = kody; k != kody + n; k++) ++pocty[*k];
+    int nej = -1;
+    for (int i = 0; i < (int)(sizeof pocty / sizeof pocty[0]); i++)
+        if (pocty[i] && (nej < 0 || pocty[i] > pocty[nej])) nej = i;
+    return nej;
+}
+### r13_boss
+#include <stdlib.h>
+#include <assert.h>
+int buben(const int *davky, int n, int mist) {
+    if (mist <= 0) return -1;
+    int *komory = NULL;
+    komory = realloc(komory, mist * sizeof *komory);
+    if (komory == NULL) { return -1; }
+    int i = 0;
+    do { komory[i] = 0; } while (++i < mist);
+    for (i = 0; i < n; i++) komory[i % mist] += davky[i];
+    int max = 0;
+    for (i = 0; i < mist; i++) max = max < komory[i] ? komory[i] : max;
+    free(komory);
+    return max;
+}
+### r9_q03
+enum { OK = 0, MLADY, BEZ_PROPUSTKY, CHUDY };
+int kontrola(int vek, int propustka, int zlato) {
+    if (vek < 16) return MLADY;
+    if (!propustka) return BEZ_PROPUSTKY;
+    return zlato < 5 ? CHUDY : OK;
+}
+### r2_q06
+int minuty(int bylina) {
+    static const int casy[] = {10, 3, 5};
+    if (bylina == 1 || bylina == 2) return casy[bylina];
+    return casy[0];
+}
+### r2_q10
+int nebezpeci(int zvire, int noc) {
+    int tabulka[5] = {1, 0, 2, 3, 2};
+    int body = (zvire >= 1 && zvire <= 4) ? tabulka[zvire] : tabulka[0];
+    if (noc && body) body += 2;
+    return body;
+}
+### r4_q07
+#include <math.h>
+int cest(int dopisy, int brasna) {
+    return (int)ceil((double)dopisy / brasna);
+}
+int cas(int dopisy, int brasna, int minuty) {
+    int c = cest(dopisy, brasna);
+    return c ? (2 * c - 1) * minuty : 0;
+}
+### r3_q09
+#include <math.h>
+int kvadry(int pater) {
+    int s = 0;
+    for (int i = 1; i <= pater; i++) s += (int)pow(i, 2);
+    return s;
+}
+### r6_q05
+void obchuzka(const int *lampy, int pocet, int *sviti, int *nejvic) {
+    for (*sviti = *nejvic = 0; pocet-- > 0; ++lampy) {
+        *sviti += *lampy > 0;
+        *nejvic = *lampy > *nejvic ? *lampy : *nejvic;
+    }
+}
