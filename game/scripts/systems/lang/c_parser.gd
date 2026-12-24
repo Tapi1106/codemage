@@ -49,7 +49,7 @@ func declaration(global := false) -> Dictionary:
 			unknown(token,aliases.keys())
 	var base := base_type(true)
 	var words := storage
-	if words.has("typedef") and words.size() > 1 or (words.has("static") and words.has("extern")):
+	if words.has("typedef") and words.size() > 1 or (global and (words.has("auto") or words.has("register"))):
 		error(token,"Zkontroluj začátek deklarace.","Check the start of the declaration.")
 	if eat(";"):
 		if not plain(base).begins_with("struct") and not plain(base).begins_with("union") and token.s != "enum":

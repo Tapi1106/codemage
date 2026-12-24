@@ -592,6 +592,46 @@
     "code": "#include <stddef.h>\nint main(void) { int a = 5; int *p = &a; return (int)(a * -NULL); }"
   },
   {
+    "name": "duplicate typedef",
+    "kind": "compile",
+    "line": 1,
+    "message": "Duplicate typedef.",
+    "input": "",
+    "code": "typedef typedef struct { int id; } golem;\nint main(void) { golem g = {1}; return g.id-1; }"
+  },
+  {
+    "name": "duplicate static",
+    "kind": "compile",
+    "line": 1,
+    "message": "Duplicate static.",
+    "input": "",
+    "code": "int next(void) { static static int n; return ++n; }\nint main(void) { return next()-1; }"
+  },
+  {
+    "name": "two storage classes",
+    "kind": "compile",
+    "line": 1,
+    "message": "extern and static do not go together.",
+    "input": "",
+    "code": "extern static int x;\nint main(void) { return 0; }"
+  },
+  {
+    "name": "auto at file scope",
+    "kind": "compile",
+    "line": 1,
+    "message": "Check the start of the declaration.",
+    "input": "",
+    "code": "auto int x = 1;\nint main(void) { return x-1; }"
+  },
+  {
+    "name": "register at file scope",
+    "kind": "compile",
+    "line": 1,
+    "message": "Check the start of the declaration.",
+    "input": "",
+    "code": "register int x;\nint main(void) { return x; }"
+  },
+  {
     "name": "strtok literal",
     "kind": "runtime",
     "line": 5,

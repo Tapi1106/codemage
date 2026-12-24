@@ -3,6 +3,7 @@ extends "res://scripts/systems/lang/c_check.gd"
 
 const TYPE_WORDS := ["int","long","short","char","double","float","void","signed","unsigned","struct","enum","union","const","volatile","_Bool","_Atomic","_Complex"]
 const STORAGE := ["static","extern","typedef","register","auto","inline","_Noreturn","_Thread_local"]
+const STORAGE_CLASSES := ["static","extern","typedef","register","auto"]   ## smí být nejvýš jedno
 var tags := {}                    ## struct, union a enum: {"t", "level"}
 var record_id := 0
 var storage := {}                 ## static, extern a další slova z poslední deklarace
@@ -83,6 +84,7 @@ func base_type(allow_storage := false) -> String:
 	var words := []
 	var t := ""
 	var found := {}
+	var stored := ""
 	while not bad:
 		var s := peek()
 		if s in ["const","volatile","restrict","_Atomic"]:
@@ -91,6 +93,11 @@ func base_type(allow_storage := false) -> String:
 		elif s in STORAGE:
 			if not allow_storage and s != "register":
 				error(tok(),"%s sem nepatří." % s,"%s does not belong here." % s)
+			if s in STORAGE_CLASSES:
+				if stored:
+					error(tok(),"Slova %s a %s vedle sebe nepatří." % [stored,s] if stored != s else "Slovo %s je tu dvakrát." % s,
+						"%s and %s do not go together." % [stored,s] if stored != s else "Duplicate %s." % s)
+				stored = s
 			found[s] = tok()
 			at += 1
 		elif s in ["int","long","short","char","double","float","void","signed","unsigned","_Bool","_Complex"]:
