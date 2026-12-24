@@ -1,0 +1,9 @@
+5 undefined undefined 2 undefined undefined 1
+undefined undefined undefined undefined undefined
+náhradní true jiné
+Cannot read properties of undefined (reading 'y')
+Cannot read properties of undefined (reading 'y')
+Cannot read properties of undefined (reading 'z')
+o.a?.g is not a function
+0
+[ 'Rex', 'nic' ] undefined

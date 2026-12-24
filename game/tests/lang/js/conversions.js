@@ -1,0 +1,11 @@
+console.log(1 + "2", "3" * "4", "10" / 4, "5" - 2, +"7", -"3", +"", +" 12 ", +"1a", +true, +null, +undefined);
+console.log(1 + true, "a" + null, "a" + undefined, 1 + null, 1 + undefined, true + true, [] + [], [] + {}, [1, 2] + "x");
+console.log(Number("0x1f"), Number("1e3"), Number("-5.5"), Number("."), Number("12px"), Number([5]), Number([1, 2]), Number({}), Number("Infinity"), Number("0b11"));
+console.log(parseInt("42px"), parseInt("  -17.9"), parseInt("0x1A"), parseInt("101", 2), parseInt("z", 36), parseInt(""), parseInt("9", 8), parseInt(0.0000005), parseInt(null));
+console.log(parseFloat("3.14abc"), parseFloat(".5."), parseFloat("-1e2x"), parseFloat("abc"), parseFloat("-Infinityx"), parseFloat("1e"));
+console.log(String(123), String(true), String(null), String([1, [2, 3]]), String({}), String([null, undefined, 1]), String(1e21));
+console.log(Number.isInteger(5.0), Number.isInteger("5"), Number.isNaN("a"), isNaN("a"), isFinite("12"), Number.isFinite("12"), Number.isSafeInteger(2 ** 53));
+console.log(["1", "2", "3"].map(Number), ["1", "2", "3"].map(parseInt), [1, 0, 2].map(String), [0, 1, ""].filter(Boolean));
+console.log(typeof 1, typeof "a", typeof true, typeof undefined, typeof null, typeof [], typeof {}, typeof (() => 1), typeof NaN, typeof class {}, typeof missing);
+let s = "5"; s++; console.log(s, typeof s);
+let t = "a"; t += 1; t += null; console.log(t);

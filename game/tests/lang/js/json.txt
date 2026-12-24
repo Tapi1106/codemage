@@ -1,0 +1,61 @@
+{"name":"Ohnivá koule","dmg":12.5,"tags":["fire",null,null,null],"nested":{"ok":true},"n":null,"i":null,"z":0}
+{
+  "name": "Ohnivá koule",
+  "dmg": 12.5,
+  "tags": [
+    "fire",
+    null,
+    null,
+    null
+  ],
+  "nested": {
+    "ok": true
+  },
+  "n": null,
+  "i": null,
+  "z": 0
+}
+[] {} [
+ []
+] "a\"b\\\n\u0001" undefined null [null]
+{"a":1,"c":{"a":3}} {"a":2,"b":"x"} {
+--"a": [
+----1,
+----2
+--]
+}
+{"custom":1} {"1":"a","2":"b","z":1} {}
+{ a: [ 1, 2, { b: null } ], s: 'A\n', n: -150, t: true } null 5 x []
+3 4
+SyntaxError: Unexpected end of JSON input
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+SyntaxError: Unexpected token ']', "[1,]" is not valid JSON
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+SyntaxError: Expected double-quoted property name in JSON at position 7 (line 1 column 8)
+SyntaxError: Unexpected number in JSON at position 1 (line 1 column 2)
+SyntaxError: Unexpected non-whitespace character after JSON at position 2 (line 1 column 3)
+SyntaxError: Unexpected end of JSON input
+SyntaxError: Unterminated string in JSON at position 4 (line 1 column 5)
+SyntaxError: Expected ':' after property name in JSON at position 5 (line 1 column 6)
+SyntaxError: Expected ',' or ']' after array element in JSON at position 3 (line 1 column 4)
+SyntaxError: Expected ',' or '}' after property value in JSON at position 7 (line 1 column 8)
+SyntaxError: Unexpected end of JSON input
+SyntaxError: Bad escaped character in JSON at position 2 (line 1 column 3)
+SyntaxError: No number after minus sign in JSON at position 1 (line 1 column 2)
+SyntaxError: Unterminated fractional number in JSON at position 2 (line 1 column 3)
+SyntaxError: Unexpected token 'b', ..."jklmnop": bad, "x": "... is not valid JSON
+Converting circular structure to JSON
+    --> starting at object with constructor 'Object'
+    |     property 'a' -> object with constructor 'Object'
+    |     property 'b' -> object with constructor 'Object'
+    --- property 'c' closes the circle
+Converting circular structure to JSON
+    --> starting at object with constructor 'Array'
+    --- index 1 closes the circle
+Converting circular structure to JSON
+    --> starting at object with constructor 'Object'
+    |     property 'p' -> object with constructor 'Object'
+    |     property 'q' -> object with constructor 'Object'
+    |     ...
+    |     property 's' -> object with constructor 'Object'
+    --- property 't' closes the circle

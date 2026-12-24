@@ -1,0 +1,16 @@
+lektvar|4
+svitek|2
+hůlka|0
+Ada|59.99
+Bor|12.0
+svitek
+lektvar|2
+svitek|1
+hůlka|0
+hůlka|54.99
+svitek|7.0
+lektvar|2.5
+Ada|lektvar|4|4
+Bor|svitek|1|1
+Bor|lektvar|2|3
+Ada|hůlka|1|5

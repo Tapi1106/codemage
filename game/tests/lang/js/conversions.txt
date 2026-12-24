@@ -1,0 +1,11 @@
+12 12 2.5 3 7 -3 0 12 NaN 1 0 NaN
+2 anull aundefined 1 NaN 2  [object Object] 1,2x
+31 1000 -5.5 NaN NaN 5 NaN NaN Infinity 3
+42 -17 26 5 35 NaN NaN 5 NaN
+3.14 0.5 -100 NaN -Infinity 1
+123 true null 1,2,3 [object Object] ,,1 1e+21
+true false false true true false false
+[ 1, 2, 3 ] [ 1, NaN, NaN ] [ '1', '0', '2' ] [ 1 ]
+number string boolean undefined object object object function number function undefined
+6 number
+a1null

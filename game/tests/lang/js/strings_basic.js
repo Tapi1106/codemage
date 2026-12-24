@@ -1,0 +1,13 @@
+const s = "Hello, Mage!";
+console.log(s.length, s[0], s.at(-1), s.charAt(4), s.charAt(99) === "", s[99], s.charCodeAt(0), "a".codePointAt(0));
+console.log(s.slice(7), s.slice(-5, -1), s.slice(3, 1), s.substring(3, 1), s.substring(-3, 5), s.slice(0, -7));
+console.log(s.indexOf("l"), s.lastIndexOf("l"), s.indexOf("l", 4), s.indexOf("z"), s.includes("Mage"), s.startsWith("Hell"), s.endsWith("!"), s.startsWith("Mage", 7));
+console.log(s.toUpperCase(), s.toLowerCase(), "ß".toUpperCase(), "Žluťoučký kůň".toUpperCase());
+console.log("a,b,,c".split(","), "abc".split(""), "a b c".split(" ", 2), "abc".split(), "".split(","), "".split(""), "aXbXc".split("X"));
+console.log("  x y  ".trim() + "|", "  x".trimStart() + "|", "x  ".trimEnd() + "|", "\t\n z \n".trim());
+console.log("7".padStart(3, "0"), "7".padEnd(3, "ab") + "|", "abc".padStart(2), "x".padStart(6, "123"), "5".padStart(3));
+console.log("ab".repeat(3), "ab".repeat(0) === "", "-".repeat(10));
+console.log("a-b-a".replace("a", "x"), "a-b-a".replaceAll("a", "x"), "abc".replace("b", (m) => m + m), "abc".replace("b", "[$&]"), "abc".replaceAll("", "."), "aaa".replaceAll("a", "$$"));
+console.log("abc".concat(1, null, "d"), "b".concat("a"), "abc" < "abd", "a" + 1 + 2, 1 + 2 + "a");
+console.log([..."hey"].reverse().join(""), "hello world".split(" ").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "));
+console.log("line1\nline2\ttab", 'it\'s', "say \"hi\"", "A\x42\u{43}", "back\\slash");

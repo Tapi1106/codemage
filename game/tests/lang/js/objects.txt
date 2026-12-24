@@ -1,0 +1,42 @@
+{
+  '42': 'answer',
+  name: 'Merlin',
+  hp: 10,
+  'mana-pool': 5,
+  nested: { deep: { deeper: [Object] } }
+} Merlin 5 answer undefined { deeper: { deepest: 1 } }
+[ '42', 'name', 'hp', 'nested', 'level' ] true false true false true
+{ '1': 'one', '2': 'two', b: 1, a: 2, '-1': 'neg', '01': 'str' } [ 'one', 'two', 1, 2, 'neg', 'str' ] [
+  [ '1', 'one' ],
+  [ '2', 'two' ],
+  [ 'b', 1 ],
+  [ 'a', 2 ],
+  [ '-1', 'neg' ],
+  [ '01', 'str' ]
+]
+1 one
+2 two
+b 1
+a 2
+-1 neg
+01 str
+99 8 true { '0': 'x', '1': 'y', a: 1, b: 2 }
+{
+  x: 1,
+  y: 2,
+  computed1: 3,
+  f: [Function: f],
+  g: [Function: g],
+  'quoted key': 1,
+  ok_1: 2
+}
+CD { first: 'C', last: 'D', full: [Getter/Setter] }
+Cannot assign to read only property 'a' of object '#<Object>'
+Cannot add property c, object is not extensible
+Cannot delete property 'a' of #<Object>
+Cannot add property 1, object is not extensible
+{ a: 1, inner: { b: 3 } } true false
+{ a: 1, b: 2 } { m: 1 } [ 'q1' ]
+<ref *1> { v: 1, me: [Circular *1] }
+{} [ {} ] { a: {} } { a: [] } { a: undefined, b: null } [Object: null prototype] {} { a: { b: { c: {} } } } { a: { b: { c: [Object] } } }
+1 [object Object] vlastní 14 t

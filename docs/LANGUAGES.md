@@ -131,6 +131,7 @@ Jazyk má:
 | cech, polní zadavatelé a jejich úkoly | `guild`, `chain` a kroky z `errands.py` | 5 až 7 zadavatelů a 12 až 16 kroků na oblast |
 | příběh hlavních úkolů a bossů | `main` | 27 |
 | témata (Kodex, minilekce, Strom Znalostí, nástěnka) | `topic` | aspoň 23, každá oblast aspoň jedno |
+| která témata úkol procvičuje (`pojmy.py`) | `concepts` | 1 až 4 na úkol, hlavní první, každé téma aspoň ve dvou úkolech |
 | oblasti ve Stromu Znalostí | `region` | 17, kde se jméno liší |
 | repliky | `say` | všude, kde původní replika mluví o C++ nebo o jiném tématu |
 | rozbité věci ve vesnici a dílna golema | `repair` | 6 |

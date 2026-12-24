@@ -1,0 +1,10 @@
+Stack(2) [ 1, 2 ] 2 2 true true
+ManaError chybí 5 many 5 true true false ManaError: chybí 5 many
+Counter(2) [Map] { 'a' => 2, 'b' => 1 }
+Circle 3.14
+Square 4.00
+Shape 0.00
+B { log: [ 'A', 'A.init', 'B.init undefined' ], field: 'B' }
+derived+base Derived { made: true }
+hi Karel Old { name: 'Karel' } true
+ahoj ty [ 'who' ] true false

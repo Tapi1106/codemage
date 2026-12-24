@@ -1,0 +1,11 @@
+Ahoj Ada! 2 = dva hůl,plášť [object Object] null undefined
+první
+druhý	tab 
+ třetí ` ${x} $ {y}
+<HŮL><PLÁŠŤ> vnořený ještě Ada
+***
+***
+***
+
+dlouhé (3) a12b } 2
+1,2,3 () => 1 1.5 true

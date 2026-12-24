@@ -1,0 +1,13 @@
+12 H ! o true undefined 72 97
+Mage! Mage  el Hello Hello
+2 3 -1 -1 true true true true
+HELLO, MAGE! hello, mage! SS ŽLUŤOUČKÝ KŮŇ
+[ 'a', 'b', '', 'c' ] [ 'a', 'b', 'c' ] [ 'a', 'b' ] [ 'abc' ] [ '' ] [] [ 'a', 'b', 'c' ]
+x y| x| x| z
+007 7ab| abc 12312x   5
+ababab true ----------
+x-b-a x-b-x abbc a[b]c .a.b.c. $$$
+abc1nulld ba true a12 3a
+yeh Hello World
+line1
+line2	tab it's say "hi" ABC back\slash

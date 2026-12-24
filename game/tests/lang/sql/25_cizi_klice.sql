@@ -1,0 +1,21 @@
+-- Cizí klíče a jejich akce
+CREATE TABLE guild (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE member (name TEXT, guild_id INTEGER REFERENCES guild (id) ON DELETE CASCADE);
+CREATE TABLE badge (title TEXT, guild TEXT DEFAULT 'žádná' REFERENCES guild (name) ON DELETE SET NULL ON UPDATE CASCADE);
+CREATE TABLE home (guild_id INTEGER DEFAULT 1, city TEXT, FOREIGN KEY (guild_id) REFERENCES guild ON DELETE SET DEFAULT);
+INSERT INTO guild VALUES (1, 'Orli'), (2, 'Vlci'), (3, 'Lišky');
+INSERT INTO member VALUES ('Ada', 1), ('Bor', 2), ('Cyr', 2), ('Dan', NULL);
+INSERT INTO badge VALUES ('zlatý', 'Vlci'), ('stříbrný', 'Orli');
+INSERT INTO home VALUES (2, 'Brno'), (3, 'Praha');
+UPDATE guild SET name = 'Orlice' WHERE id = 1;
+SELECT * FROM badge;
+DELETE FROM guild WHERE id = 2;
+SELECT * FROM member;
+SELECT * FROM badge;
+SELECT * FROM home;
+CREATE TABLE node (id INTEGER PRIMARY KEY, parent INTEGER REFERENCES node ON DELETE CASCADE);
+INSERT INTO node VALUES (3, 2), (2, 1), (1, NULL), (4, 4), (5, 3);
+DELETE FROM node WHERE id = 2;
+SELECT * FROM node;
+DELETE FROM node;
+SELECT count(*) FROM node;

@@ -1,0 +1,35 @@
+nothing TypeError: Cannot read properties of null (reading 'x')
+method TypeError: Cannot read properties of undefined (reading 'f')
+call TypeError: o.go is not a function
+notFunction TypeError: n is not a function
+constant RangeError: mimo
+text jen text
+object { code: 7 }
+iterable TypeError: 5 is not iterable
+spread TypeError: o is not iterable
+wide TypeError: Spread syntax requires ...iterable[Symbol.iterator] to be a function
+repeat RangeError: Invalid count value: -1
+fixed RangeError: toFixed() digits argument must be between 0 and 100
+json SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+radix RangeError: toString() radix argument must be between 2 and 36
+instance TypeError: Right-hand side of 'instanceof' is not an object
+inOperator TypeError: Cannot use 'in' operator to search for 'a' in abc
+newer TypeError: (intermediate value) is not a constructor
+deep TypeError: Cannot read properties of undefined (reading 'c')
+setter TypeError: Cannot set properties of null (setting 'x')
+callback TypeError: number 3 is not a function
+entries TypeError: Iterator value 1 is not an entry object
+finally 0
+finally 1
+finally 2
+návrat catch chyba konec
+2
+i 0
+úklid 0
+úklid 1
+i 2
+úklid 2
+f1
+bez jména
+b a
+Error zpráva Error: zpráva [] true bez new true
