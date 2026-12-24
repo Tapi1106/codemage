@@ -214,12 +214,16 @@ func _literal(value: Variant) -> Expr.Literal:
 func _signed(out: Expr.Expr, kind: String, parts: Array) -> Expr.Expr:
 	out.sig = "%s(%s)" % [kind, ",".join(parts.map(func(part): return part.sig))]
 	if not out.coll_explicit:
-		for part: Expr.Expr in parts:
-			if part.coll_explicit:
-				out.coll = part.coll
-				out.coll_explicit = true
-				break
+		_inherit_collation(out, parts)
 	return out
+
+
+static func _inherit_collation(out: Expr.Expr, parts: Array) -> void:
+	for part: Expr.Expr in parts:
+		if part.coll_explicit:
+			out.coll = part.coll
+			out.coll_explicit = true
+			return
 
 
 func _unary(node: Dictionary, names: Names) -> Expr.Expr:
@@ -375,7 +379,7 @@ func _read(names: Names, source: int, index: int) -> Expr.Column:
 	out.index = index
 	if index < visible.columns.size():
 		out.affinity = visible.columns[index].affinity
-		out.coll = visible.columns[index].coll
+		out.coll = visible.columns[index].coll if not visible.columns[index].coll.is_empty() else "BINARY"
 		# NEW, OLD a excluded se v SQLite porovnávají, jako by sloupec neměl typ.
 		if visible.qualified_only and visible.key == "excluded":
 			out.affinity = Values.AFF_NONE
@@ -505,8 +509,7 @@ func _aggregate(node: Dictionary, names: Names) -> Expr.Expr:
 	var out := Expr.Aggregate.new()
 	out.scope = names.values
 	_signed(out, "%s%s%s%s" % [spec.kind, spec.distinct, spec.filter.sig if spec.filter != null else "", spec.order.map(func(term): return term.desc)], parts)
-	out.coll = ""
-	out.coll_explicit = false
+	_inherit_collation(out, spec.args)
 	for i in target.size():
 		if target[i][0] == out.sig:
 			out.index = i
@@ -544,6 +547,7 @@ func _window(node: Dictionary, names: Names) -> Expr.Expr:
 	out.index = names.windows.size()
 	_unique += 1
 	out.sig = "window%d" % _unique
+	_inherit_collation(out, spec.args)
 	names.windows.append(spec)
 	return out
 
