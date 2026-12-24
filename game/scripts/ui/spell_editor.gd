@@ -415,7 +415,7 @@ func close() -> void:
 	if is_instance_valid(_range) and _range.visible:
 		_range.close()
 	visible = false
-	get_tree().paused = false
+	GameWindow.resume(get_tree())
 	closed.emit()
 
 

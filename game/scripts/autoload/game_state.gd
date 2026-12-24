@@ -397,11 +397,17 @@ func _set_aside_autosave(slot: int) -> void:
 	if info.game_id == game_id and Time.get_unix_time_from_system() - info.modified <= AUTOSAVE_KEEP_SECONDS:
 		return
 	flush_thumbnails()
-	# místo uvolní prázdná pozice, pak nejstarší záloha téže hry a teprve nakonec záloha jiné rozehrané hry
+	# místo uvolní prázdná pozice, pak nejstarší záloha téže hry, potom hry, která jich má víc,
+	# a teprve nakonec jediná záloha jiné rozehrané hry
 	var free := OLD_AUTOSAVES.size() - 1
-	for i in range(OLD_AUTOSAVES.size() - 1, -1, -1):
-		if save_slot_info(OLD_AUTOSAVES[i]).game_id == info.game_id:
-			free = i
+	var games := OLD_AUTOSAVES.map(func(old: int) -> String: return str(save_slot_info(old).game_id))
+	for wanted: Callable in [func(id: String) -> bool: return id == info.game_id, func(id: String) -> bool: return id != "" and games.count(id) > 1]:
+		var last := -1
+		for i in games.size():
+			if wanted.call(games[i]):
+				last = i
+		if last >= 0:
+			free = last
 			break
 	for i in OLD_AUTOSAVES.size():
 		if not has_save(OLD_AUTOSAVES[i]):
@@ -421,20 +427,17 @@ static func _move_save(from: int, to: int) -> void:
 		DirAccess.rename_absolute(thumbnail_path(from), thumbnail_path(to))
 
 
-## Snímek herní scény bez HUD a oken. V headless režimu a mimo hru vrací null.
+## Snímek herní scény bez HUD a oken. V headless režimu a mimo hru vrací null. Rozhraní se jen jednou nevykreslí;
+## skrýt ho nejde, otevřené okno by přišlo o fokus uprostřed psaní nebo nákupu.
 func capture_thumbnail() -> Image:
 	if DisplayServer.get_name() == "headless" or not is_inside_tree() \
 			or get_tree().get_first_node_in_group("game_root") == null:
 		return null
-	var hidden: Array = []
-	for layer: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):
-		if layer.visible:
-			layer.visible = false
-			hidden.append(layer)
+	var screen := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_disable_2d(screen, true)
 	RenderingServer.force_draw(false)
 	var image := get_viewport().get_texture().get_image()
-	for layer: CanvasLayer in hidden:
-		layer.visible = true
+	RenderingServer.viewport_set_disable_2d(screen, false)
 	return image
 
 
@@ -738,7 +741,7 @@ func load_data(slot: int) -> bool:
 
 
 func load_game(slot: int) -> bool:
-	if not load_data(slot):
+	if _region_change_pending or not load_data(slot):
 		return false
 	change_region(region_scene, pending_spawn)
 	return true

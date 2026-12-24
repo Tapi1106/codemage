@@ -207,7 +207,8 @@ func _add_text(parent: VBoxContainer, text: String, font_size: int, color: Color
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("guide_book") and not event.is_echo():
+	var writing := get_viewport().gui_get_focus_owner() is LineEdit
+	if visible and not writing and event.is_action_pressed("guide_book") and not event.is_echo():
 		close()
 		get_viewport().set_input_as_handled()
 		return

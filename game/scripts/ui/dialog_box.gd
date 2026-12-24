@@ -264,7 +264,7 @@ func close() -> void:
 	if visible:
 		visible = false
 		set_process(false)
-		get_tree().paused = false
+		GameWindow.resume(get_tree())
 
 
 func _input(event: InputEvent) -> void:

@@ -133,7 +133,7 @@ func _name_for(action: String) -> String:
 func _refresh() -> void:
 	for action in _buttons:
 		var button: Button = _buttons[action]
-		button.text = Controls.key_caption(action)
+		button.text = Controls.key_caption(action) if not Controls.key_caption(action).is_empty() else "—"
 		for color_name: String in CAPTURE_COLORS:
 			button.remove_theme_color_override(color_name)
 	_status.add_theme_color_override("font_color", UiTheme.DIM)

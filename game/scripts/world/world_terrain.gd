@@ -239,6 +239,7 @@ func _finish_job(keep := true) -> void:
 	if _job_result.is_empty():
 		return
 	if _job >= 0:
+		_serve_until(WorkerThreadPool.is_task_completed.bind(_job))
 		WorkerThreadPool.wait_for_task_completion(_job)
 	_job = -1
 	var made := _job_result
@@ -254,6 +255,14 @@ func _finish_job(keep := true) -> void:
 			_attach_tree_lod(key, made.trees[key])
 		elif made.trees[key]:
 			made.trees[key].free()
+
+
+## Hlavní vlákno čeká a přitom vyřizuje dotazy vlákna na vykreslovač. Kopie materiálu (Visual.vanishing) se ptá na
+## parametry shaderu a odpověď dostane jen odsud; obyčejné čekání proto hru navždy zastavilo.
+static func _serve_until(done: Callable) -> void:
+	while not done.call():
+		RenderingServer.force_sync()
+		OS.delay_usec(100)
 
 
 func _in_window(key: Vector2i, radius: int) -> bool:
@@ -291,6 +300,7 @@ static func in_parallel(count: int, make: Callable) -> Array:
 			results[i] = make.call(i)
 		return results
 	var group := WorkerThreadPool.add_group_task(func(i: int) -> void: results[i] = make.call(i), count, -1, true, "příchod do světa")
+	_serve_until(WorkerThreadPool.is_group_task_completed.bind(group))
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	return results
 

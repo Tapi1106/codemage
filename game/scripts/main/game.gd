@@ -919,20 +919,8 @@ func _respawn() -> void:
 
 
 func _open_codex(id: String) -> void:
-	if not journal.visible and get_tree().paused:
-		journal.closed.connect(_resume_codex_reader, CONNECT_ONE_SHOT)
 	journal.open()
 	journal.show_codex(id)
-
-
-func _resume_codex_reader() -> void:
-	if not any_window_open():
-		return
-	get_tree().paused = true
-	if spell_editor.visible:
-		spell_editor.code_panel.editor.grab_focus()
-	elif quest_editor.visible and quest_editor.code_panel.editor.is_visible_in_tree():
-		quest_editor.code_panel.editor.grab_focus()
 
 
 ## D-195: vlastní zvuky přijetí a splnění úkolu (dřív jen obecné zvuky).

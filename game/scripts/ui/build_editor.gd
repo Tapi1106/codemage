@@ -14,10 +14,12 @@ var _bonus_buttons: Array[Button] = []
 var _split: BoxContainer
 var _table_box: PanelContainer
 var last_eval: Dictionary = {}
+var _draft := ""                ## rozepsaný build, který hráč ještě nevtělil
 
 
 func _init(as_page := false) -> void:
 	super("Statistiky postavy", "book", Vector2(1620, 930), as_page)
+	visibility_changed.connect(_keep_draft)
 	var cs := Loc.language == "cs"
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -118,6 +120,12 @@ func _add_level_point(stat: String) -> void:
 	refresh()
 
 
+## Rozepsaný build přežije odchod do jiného oddílu.
+func _keep_draft() -> void:
+	if not is_visible_in_tree():
+		_draft = code_panel.get_code() if code_panel.get_code() != GameState.build_code else ""
+
+
 func open_altar() -> void:
 	open()
 
@@ -126,7 +134,7 @@ func _on_open() -> void:
 	code_panel.python_mode = GameState.coding_language == "python"
 	code_panel.flags = {"phase": GameState.language_phase, "api": ["level"]}
 	code_panel.language = GameState.language
-	code_panel.set_code(GameState.build_code)
+	code_panel.set_code(GameState.build_code if _draft.is_empty() else _draft)
 	_status.text = ""
 	refresh()
 	code_panel.editor.grab_focus()
@@ -230,6 +238,7 @@ func apply_build() -> bool:
 	if not r.ok:
 		return false
 	GameState.build_code = code_panel.get_code()
+	_draft = ""
 	BuildSystem.apply(r)
 	_refresh_mana_regen()
 	build_applied.emit()

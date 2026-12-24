@@ -118,6 +118,11 @@ func refresh(select_slot := selected_slot) -> void:
 		if row.is_inside_tree():
 			row.focus_neighbor_top = row.get_path_to(_list.get_child(maxi(i - 1, 0)))
 			row.focus_neighbor_bottom = row.get_path_to(_list.get_child(mini(i + 1, _list.get_child_count() - 1)))
+	if in_game and _new_button and _new_button.is_inside_tree() and _list.get_child_count() > 0:
+		var top: Control = _list.get_child(0)
+		if top.is_inside_tree():
+			top.focus_neighbor_top = top.get_path_to(_new_button)
+			_new_button.focus_neighbor_bottom = _new_button.get_path_to(top)
 	_scroll.visible = not _entries.is_empty()
 	_empty.visible = _entries.is_empty()
 	var found := _entries.any(func(e): return e.slot == select_slot)

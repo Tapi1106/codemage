@@ -13,6 +13,7 @@ var title_label: Label
 var panel: PanelContainer
 var style := "parchment"
 var pauses := true
+var _focus_below: Control      ## co mělo fokus v okně pod tímhle (kód úkolu pod kodexem)
 var dismissible := true:
 	set(value):
 		dismissible = value
@@ -133,6 +134,11 @@ func open() -> void:
 	if is_instance_valid(page_host):
 		page_host.open_page(self)
 		return
+	# Psaní nesmí končit v kódu, který tohle okno zakrylo.
+	if not visible:
+		_focus_below = get_viewport().gui_get_focus_owner()
+		if _focus_below:
+			_focus_below.release_focus()
 	visible = true
 	if pauses:
 		get_tree().paused = true
@@ -152,9 +158,21 @@ func close() -> void:
 		return
 	visible = false
 	if pauses:
-		get_tree().paused = false
+		resume(get_tree())
+	if is_instance_valid(_focus_below) and _focus_below.is_visible_in_tree():
+		_focus_below.grab_focus()
+	_focus_below = null
 	Audio.play_sfx("page_close", -11.0)
 	closed.emit()
+
+
+## Po zavření okna hra běží dál, jen když pod ním není otevřené jiné, které ji zastavilo (úkol pod kodexem).
+static func resume(tree: SceneTree) -> void:
+	var game := tree.get_first_node_in_group("game_root")
+	var below: Array = [] if game == null else game.windows.filter(func(w) -> bool: return w.pauses)
+	if game:
+		below += [game.spell_editor, game.dialog]
+	tree.paused = below.any(func(w: Control) -> bool: return is_instance_valid(w) and w.is_visible_in_tree())
 
 
 func _input(event: InputEvent) -> void:

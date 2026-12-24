@@ -166,3 +166,15 @@ func test_settings_sections_keep_hidden_controls_and_wrap_tabs() -> void:
 	assert_true(difficulty.is_visible_in_tree())
 	assert_false(graphics.is_visible_in_tree())
 	assert_false(panel._tabs.get_child(0).button_pressed)
+
+
+## Kopie materiálu ve vlákně se ptá vykreslovače v hlavním vlákně. Obyčejné čekání při odchodu z oblasti hru zastavilo navždy.
+func test_waiting_for_a_worker_answers_its_questions() -> void:
+	var base := Visual.world_material(0, 0.0)
+	var copies := []
+	var task := WorkerThreadPool.add_task(func() -> void: copies.append(base.duplicate()))
+	var deadline := Time.get_ticks_msec() + 5000
+	WorldTerrain._serve_until(func() -> bool: return WorkerThreadPool.is_task_completed(task) or Time.get_ticks_msec() > deadline)
+	assert_true(WorkerThreadPool.is_task_completed(task))
+	WorkerThreadPool.wait_for_task_completion(task)
+	assert_eq(copies.size(), 1)

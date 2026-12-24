@@ -96,6 +96,9 @@ func keyboard_keys(action: String) -> Array:
 			if conflicting_action(action, key).is_empty():
 				return [key]
 		return []
+	# Kdo si F5 nebo F9 dávno přidělil jiné akci, nesmí úskokem načíst starší hru.
+	if action in ["quick_save", "quick_load"] and binding == 0 and defaults[0] in _keyboard_overrides.values():
+		return []
 	var keys := [binding if binding > 0 else defaults[0]]
 	for key in defaults.slice(1):
 		if key not in keys:

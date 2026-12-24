@@ -121,6 +121,20 @@ func test_autosave_older_than_ten_minutes_is_kept_at_most_three_times() -> void:
 	assert_eq([_data(-2).gold, _data(-3).gold, _data(-4).gold], [5.0, 3.0, 2.0])
 
 
+## Tři hry po sobě: místo uvolní hra, která má záloh víc, ne jediná záloha té nejstarší.
+func test_only_copy_of_another_game_survives() -> void:
+	for gold in [1000, 1, 2, 51, 52]:
+		if gold in [1000, 1, 51]:
+			GameState.new_game()
+		GameState.gold = gold
+		assert_true(GameState.save_game(0))
+		_age(0, GameState.AUTOSAVE_KEEP_SECONDS + 60)
+	var kept := GameState.saves().map(func(entry): return int(_data(entry.slot).gold))
+	assert_has(kept, 1000, "první hra má pořád svou zálohu")
+	assert_has(kept, 2, "druhá hra má pořád nejnovější zálohu")
+	assert_has(kept, 52)
+
+
 func test_python_autosave_shares_the_old_pool() -> void:
 	GameState.new_game("python")
 	assert_true(GameState.save_game(GameState.current_autosave_slot()))

@@ -37,6 +37,7 @@ var _slots := {}
 var _item_tiles := {}
 var code_panel: CodePanel
 var selected: ItemData
+var _drafts := {}               ## předmět → rozepsaný kód
 
 static var _silhouettes := {}
 
@@ -272,6 +273,12 @@ func add_slots(column: Container, slots: Array) -> void:
 
 
 func _on_open() -> void:
+	_keep_draft()
+	if is_editing() and _drafts.has(selected):
+		refresh()
+		select(selected)
+		code_panel.editor.grab_focus()
+		return
 	_back_to_bag()
 	refresh()
 	var first: ItemData = Equipment.equipped.armor
@@ -464,7 +471,24 @@ func item_notes(item: ItemData) -> String:
 	return "\n".join(notes)
 
 
+## Rozepsaný a neuložený kód předmětu přežije přepnutí na jiný předmět nebo oddíl (třeba do Příručky).
+func _keep_draft() -> void:
+	if selected == null or selected.slot == "wand" or not is_editing():
+		return
+	if code_panel.get_code() == _saved_code(selected):
+		_drafts.erase(selected)
+	else:
+		_drafts[selected] = code_panel.get_code()
+
+
+func _saved_code(item: ItemData) -> String:
+	if item.code != "":
+		return item.code
+	return item.signature() + ("\n    pass\n" if GameState.coding_language == "python" else " {\n    \n}\n")
+
+
 func select(item: ItemData) -> void:
+	_keep_draft()
 	selected = item
 	_refresh_selection()
 	_info.text = ""
@@ -475,8 +499,9 @@ func select(item: ItemData) -> void:
 	code_panel.flags = item.code_flags()
 	code_panel.entry_function = item.entry()
 	code_panel.statement_limit = item.max_statements()
-	var empty := item.signature() + ("\n    pass\n" if code_panel.python_mode else " {\n    \n}\n")
-	code_panel.set_code(item.code if item.code != "" else empty)
+	code_panel.set_code(_drafts.get(item, _saved_code(item)))
+	if _drafts.has(item):
+		_info.text += "\n" + ("Rozepsaný kód, ještě není uložený." if Loc.language == "cs" else "Unsaved draft.")
 
 
 func _open_code(item: ItemData) -> void:
@@ -493,6 +518,7 @@ func _open_code(item: ItemData) -> void:
 func _back_to_bag() -> void:
 	if not is_editing():
 		return
+	_keep_draft()
 	_editor_view.hide()
 	_bag.show()
 	editing_changed.emit()
@@ -521,6 +547,7 @@ func save_code() -> bool:
 			else "Cannot save: %d statements, the item holds %d.") % [result.statements, selected.max_statements()]
 		return false
 	selected.code = code_panel.get_code()
+	_drafts.erase(selected)
 	selected.compile()
 	_info.text = _describe(selected) + "\n" + selected.signature()
 	GameState.autosave()
