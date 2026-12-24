@@ -7,21 +7,21 @@ SEPTAL = person("Nápověda Šeptal", "Whisper the Prompter", "npc_monk")
 
 def fill(js):
     js.main("r10_main", ("Dvě divadla u jedné Brány", "Two Theatres at One Gate"),
-        ("Režisér postavil svůj stan hned za Bránou a hraje naše hry s našimi slovy. Za Branou už kouzla nepočítá herní svět, ale skutečný stroj ve tvém počítači, "
-         "a skutečné programy čtou vstup a píšou výstup. Strážkyně Brány tě pustí dál, až to zvládneš, a my potřebujeme projít dřív, než prodá všechny lístky.",
-         "The director has pitched his tent just past the Gate and performs our plays with our words. Beyond the Gate spells are no longer computed by the game world but by a real machine in your computer, "
-         "and real programs read input and write output. The Gatekeeper lets you pass once you can do it, and we need to get through before he sells every seat."))
+        ("Režisér postavil svůj stan hned za Bránou a hraje naše hry s našimi slovy. Za Bránou tě čekají samostatné programy, "
+         "které čtou vstup a píšou výstup. Strážkyně Brány tě pustí dál, až to zvládneš, a my potřebujeme projít dřív, než prodá všechny lístky.",
+         "The director has pitched his tent just past the Gate and performs our plays with our words. Beyond the Gate you will tackle whole programs "
+         "that read input and write output. The Gatekeeper lets you pass once you can do it, and we need to get through before he sells every seat."))
 
     js.chain(10, SEPTAL, ("Napovídám potichu i tomu, co už nikdo nehraje.", "I still whisper lines that nobody performs any more."), [
-        scout(("Budka nápovědy u soupeře", "The Rival's Prompt Box"),
-            ("Konkurence hraje O pekaři a hvězdě a z jejich budky někdo šeptá mým hlasem. Já mám hlas jen jeden a sedí mi v krku, tak co tam leží? Jdi se podívat.",
-             "The rivals are playing The Baker and the Star and somebody in their prompt box whispers in my voice. I have but one voice and it sits in my throat, so what lies there? Go and see."),
+        scout(("Šeptalovy sešity u lesa", "Whisper's Notebooks by the Woods"),
+            ("Konkurence hraje O pekaři a hvězdě a zkouší s mým hlasem. Já mám hlas jen jeden a sedí mi v krku. Kousek od cesty jsem zahlédl sešity. Jdi se podívat, jestli jsou moje.",
+             "The rival company is playing The Baker and the Star and rehearsing with my voice. I've got just the one voice and it's still in my throat. I spotted some notebooks off the road. Go and see if they're mine."),
             ("Moje sešity! Všechny moje poznámky od první sezony. Ukradl mi nejen nápovědu, ale i to, kam si dávám pauzy.",
              "My notebooks! All my notes from the very first season. He stole not only my cues but where I put my pauses."),
-            object="bench", prompt=("Nahlédnout do budky", "Look into the prompt box"),
-            found=("Uvnitř leží sešity se Šeptalovým jménem a vedle nich malá trubka, která opakuje zapsané věty.",
-                   "Inside are notebooks bearing Whisper's name, and beside them a little horn that repeats the written lines."),
-            goal=("Cizí budka nápovědy", "The rival prompt box")),
+            object="find_book", prompt=("Prolistovat sešity", "Leaf through the notebooks"),
+            found=("V sešitech je Šeptalovo jméno. Vedle leží malá trubička, která opakuje zapsané věty.",
+                   "Whisper's name is written in the notebooks. Beside them is a little tube that repeats the lines written inside."),
+            goal=("Sešity u lesní cesty", "Notebooks by the woodland path")),
         hunt(("Hlídači cizí opony", "Guards of the Rival Curtain"),
             ("Kolem jejich jeviště se potloukají bandité, co hlídají, aby nikdo neodešel ze sálu dřív než řekne autor. Zaženeš je, abych se k Vendelínovi dostal za oponu?",
              "Bandits loiter round their stage to make sure nobody leaves the hall before the author says so. Will you drive them off so I can get behind the curtain to Wendel?"),
@@ -52,7 +52,7 @@ def fill(js):
              "A draught carried my certificates for sacks and barrels out of the window. Gather them before they turn into advertisements for somebody else's show."),
             ("Pět listů, pět razítek. Šestý byl lístek na jejich představení, a ten jsem hodil do pece.",
              "Five sheets, five stamps. The sixth was a ticket to their show, which I threw into the stove."),
-            object="crate", prompt=("Sebrat potvrzení", "Pick up the certificate"), count=5, goal=("Potvrzení za celnicí", "Certificates behind the customs house")),
+            object="find_papers", prompt=("Sebrat potvrzení", "Pick up the certificate"), count=5, goal=("Rozfoukaná potvrzení", "Windblown receipts")),
     ])
 
     js.chain(10, person("Kupec Kamil Váček", "Camille Purse the Merchant", "npc_merchant"),
@@ -71,8 +71,8 @@ console.log(`${casti.length} ${soucet}`);
             answers=["4 10", "4 37", "2 10", "3 10"],
             hint=("Spočítej, na kolik kousků se řádek rozdělí, a pak sečti čísla jako čísla, ne jako písmena.",
                   "Count how many pieces the line breaks into, then add the numbers as numbers, not as letters."),
-            why=("Ano. Mezery rozdělí řádek na čtyři kusy a Number z textu udělá čísla, takže tři a sedm je deset.",
-                 "Yes. The spaces cut the line into four pieces and Number turns the text into numbers, so three and seven make ten."),
+            why=("Ano. Mezery rozdělí řádek na čtyři části. Number převede „3“ a „7“ na čísla, takže se místo spojení textu sečtou na deset.",
+                 "Yes. The spaces split the line into four parts. Number converts ‘3’ and ‘7’ to numbers, so they're added to make ten instead of being joined as text."),
             thanks=("Deset! Sedmatřicet by bylo lepší, ale to si ještě musím vydělat.", "Ten! Thirty seven would be nicer, but that I still have to earn.")),
         cache(("Truhlička na účty", "The Bill Chest"),
             ("Účty za látky na naše kostýmy mám v truhličce, a u ní dřepí bandité, co sbírají peníze pro cizí divadlo. Zažeň je a otevři ji, než je prodají za lístky.",
@@ -85,27 +85,27 @@ console.log(`${casti.length} ${soucet}`);
     js.chain(10, person("Kovářka Gertruda Výheň", "Gertrude Forge the Smith", "npc_smith"),
         ("Kladivem buším po dvou. Liché údery se mi nelíbí.", "I strike in pairs. Odd blows I cannot abide."), [
         repair(("Kmen u výhně", "The Trunk by the Forge"),
-            ("Dubový kmen se svalil přede dveře mé výhně a kovadlina bez dřeva mlčí. Učnice na něj zkouší kouzlo, ale každý druhý pokus skončí kouřem. Pomoz jí.",
-             "An oak trunk has rolled before my forge door and the anvil is silent without wood. My apprentice tries a spell on it, but every other go ends in smoke. Help her."),
+            ("Dubový kmen se svalil na cestu, kudy nosím dříví k výhni. Učnice ho zkouší odklidit kouzlem, jenže místo pohybu je z něj samý kouř. Pomoz jí.",
+             "An oak trunk fell across the path where I carry fuel to the forge. My apprentice is trying to clear it with a spell, but all she's getting is smoke. Give her a hand."),
             by=person("Učnice Rozálie", "Rosalie the Apprentice", "npc_villager"), obstacle="log", prompt=("Opravit Rozáliino kouzlo", "Fix Rosalie's spell")),
         defend(("Noční výheň", "The Night Forge"),
-            ("Kovám nové háky na naše kulisy, a režisérovi slizi se hrnou k teplu. Buším, dokud je kov rudý, a nemám kdy se otočit. Hlídej mi záda.",
-             "I forge new hooks for our scenery and the director's slimes crowd to the warmth. I hammer while the iron is red and have no time to turn. Watch my back."),
+            ("Kovám nové háky na kulisy a k teplu se hrnou slizové. Buším, dokud je kov rudý, a nemám kdy se otočit. Hlídej mi záda, dokud nedokovu poslední.",
+             "I'm making new hooks for the scenery and the heat is drawing slimes. I have to hammer while the metal's red and can't turn round. Watch my back till I've finished the last one."),
             ("Šest háků, sudý počet, krása. Kdyby jich bylo sedm, nevěděla bych, co s tím.",
              "Six hooks, an even number, lovely. If there were seven I would not know what to do with it."),
             object="event_forge_blocks", prompt=("Rozdmýchat výheň a bránit ji", "Stoke the forge and guard it"),
-            waves=[("slime", 3), ("bandit", 2), ("slime_blue", 3)], goal=("Výheň u Brány", "The forge by the Gate")),
+            waves=[("slime", 3), ("bandit", 2), ("slime_blue", 3)], goal=("Kovářčina venkovní výheň", "Smith's outdoor forge")),
     ])
 
     js.chain(10, person("Muzikant Jaromír Struna", "Jerome String the Fiddler", "npc_elder"),
         ("Ladím podle hluku na ulici. Dnes je to hrozné.", "I tune to the noise of the street. Today it is dreadful."), [
         defend(("Zkušební koncert", "A Rehearsal Concert"),
-            ("Hraju k našemu představení, a cizí diváci mi hází po strunách. Skřeti si myslí, že takhle vypadá potlesk. Ubraň mě, než přetrhnou i smyčec.",
-             "I play for our show and the rival crowd throws things at my strings. Goblins think that is what applause looks like. Defend me before they snap the bow too."),
+            ("Při zkoušce mi skřeti házejí kamínky po strunách. Asi si myslí, že takhle vypadá potlesk. Odložil jsem housle na lavičku. Ubraň je, než mi z nich udělají chrastítko.",
+             "Goblins threw pebbles at my strings while I rehearsed. Perhaps they think that's how you applaud. I put my fiddle on the bench. Guard it before they turn it into a rattle."),
             ("Dohrál jsem. Poslední tón byl čistý, i když jeden ze skřetů pískal mezi tím.",
              "I finished. The last note was clean, though one goblin whistled along."),
-            object="bench", prompt=("Zahrát a bránit muzikanta", "Strike up and defend the fiddler"),
-            waves=[("goblin", 3), ("goblin", 2), ("bandit", 2)], goal=("Hudebníkovo místo", "The fiddler's spot")),
+            object="bench", prompt=("Bránit housle na lavičce", "Guard the fiddle on the bench"),
+            waves=[("goblin", 3), ("goblin", 2), ("bandit", 2)], goal=("Lavička s houslemi", "Bench with the fiddle")),
         cache(("Pouzdro na noty", "The Music Case"),
             ("Noty mi vzali bandité a zavřeli do pouzdra se zámkem. Heslo se skládá z čísel zapsaných za sebou v jednom řádku. Sečti je a pouzdro povolí.",
              "Bandits took my sheet music and locked it in a case. The code is made of numbers written one after another on a line. Add them up and the case gives."),
