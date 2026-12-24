@@ -212,11 +212,16 @@ func run_query(node: Dictionary) -> void:
 		publish(plan.columns, rows)
 
 
+## Řádky z RETURNING se ukážou, až když sedí i cizí klíče.
 func run_data(node: Dictionary) -> void:
+	var mark := db.journal.size()
 	var plan := _bind_step(node, null) as ChangePlan
 	if rt._failed:
 		return
 	var returned := _run_change(plan)
+	_place = node
+	if not rt._failed:
+		check_foreign(mark)
 	if not rt._failed and not plan.outputs.is_empty():
 		publish(plan.columns, returned)
 
@@ -266,19 +271,24 @@ func _run_insert(plan: ChangePlan, policy: String, returned: Array) -> void:
 			origin.count += 1
 			game.origins[added.back()] = origin
 		if added.is_empty() and _conflict != null:
-			added = _resolve_conflict(plan, candidate, policy)
+			added = _resolve_conflict(plan, candidate)
 		_return_row(plan, added, returned)
 
 
 ## ON CONFLICT DO UPDATE: excluded je řádek, který se nevešel.
-func _resolve_conflict(plan: ChangePlan, candidate: Array, policy: String) -> Array:
+func _resolve_conflict(plan: ChangePlan, candidate: Array) -> Array:
 	var id: int = _conflict
 	_conflict = null
 	_fit_types(plan.table, candidate)
 	plan.scope.rows = [plan.table.rows[id], candidate]
 	if not plan.filters.is_empty() and not plan.filters[0].truth(rt):
 		return []
-	return _apply_sets(plan, id, policy)
+	# Triggery změny z UPSERTu chybu nikdy nepřeskakují, ani když v nich stojí OR IGNORE.
+	var outer := _policy
+	_policy = "ABORT"
+	var changed := _apply_sets(plan, id, "ABORT")
+	_policy = outer
+	return changed
 
 
 func _apply_sets(plan: ChangePlan, id: int, policy: String) -> Array:

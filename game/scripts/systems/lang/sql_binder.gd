@@ -25,6 +25,7 @@ class Visible extends RefCounted:
 	var table_key := ""            ## tabulka pod přezdívkou
 	var columns: Array = []        ## Table.Column nebo Sorting.Output
 	var has_rowid := false
+	var rowid_column := -1
 	var hidden := {}               ## sloupce spojené přes USING: samotné jméno patří levé tabulce
 	var qualified_only := false    ## NEW, OLD a excluded jdou jen s tečkou
 
@@ -113,6 +114,7 @@ func add_table(names: Names, target: Table, alias := "") -> Visible:
 	visible.table_key = target.key
 	visible.columns = target.columns
 	visible.has_rowid = true
+	visible.rowid_column = target.rowid_column
 	names.sources.append(visible)
 	names.values.rows.append([])
 	return visible
@@ -273,8 +275,14 @@ func _in(node: Dictionary, names: Names) -> Expr.Expr:
 	out.a = a
 	out.negated = node.neg
 	for item in node.list:
-		out.items.append(expr(item, names))
-		out.rules.append(Expr.Rule.new(a, out.items.back(), true))
+		var before := _resolved + _unique
+		var value := expr(item, names)
+		var rule := Expr.Rule.new(a, value, true)
+		# Text porovnává IN podle levé strany. Jen jediná pevná hodnota je pro SQLite totéž co rovnost.
+		if node.list.size() > 1 or _resolved + _unique > before:
+			rule.coll = a.coll
+		out.items.append(value)
+		out.rules.append(rule)
 	return _signed(out, "in%s" % node.neg, [a] + out.items)
 
 
@@ -368,6 +376,12 @@ func _read(names: Names, source: int, index: int) -> Expr.Column:
 	if index < visible.columns.size():
 		out.affinity = visible.columns[index].affinity
 		out.coll = visible.columns[index].coll
+		# NEW, OLD a excluded se v SQLite porovnávají, jako by sloupec neměl typ.
+		if visible.qualified_only and visible.key == "excluded":
+			out.affinity = Values.AFF_NONE
+			out.coll = "BINARY"
+		elif visible.qualified_only and index != visible.rowid_column:
+			out.affinity = Values.AFF_NONE
 	else:
 		out.affinity = Values.AFF_INTEGER
 		out.coll = "BINARY"

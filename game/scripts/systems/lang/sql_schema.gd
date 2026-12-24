@@ -22,10 +22,7 @@ func _execute(node: Dictionary) -> void:
 	var serial := db.run.begin()
 	match node.k:
 		"select": run_query(node)
-		"insert", "update", "delete":
-			run_data(node)
-			_place = node
-			check_foreign(mark)
+		"insert", "update", "delete": run_data(node)
 		"create_table": _create_table(node)
 		"create_view": _create_view(node)
 		"create_index": _create_index(node)

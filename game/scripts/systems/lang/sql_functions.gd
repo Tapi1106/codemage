@@ -146,7 +146,9 @@ static func _extreme(_rt: Runtime, a: Array, coll: String, side: int) -> Variant
 	for value in a:
 		if value == null:
 			return null
-		if Values.compare(value, best, coll) == side:
+		# Ze stejných čísel (3 a 3.0) nechá SQLite u MIN poslední, u MAX první.
+		var order := Values.compare(value, best, coll)
+		if order == side or (order == 0 and side < 0):
 			best = value
 	return best
 
@@ -203,12 +205,14 @@ static func _trim(_rt: Runtime, a: Array, _coll: String, left: bool, right: bool
 
 
 static func _replace(rt: Runtime, a: Array, _coll: String) -> Variant:
-	if a.has(null):
+	if a[0] == null or a[1] == null:
 		return null
 	var text := Values.to_text(a[0])
 	var what := Values.to_text(a[1])
 	if what.is_empty():
 		return text
+	if a[2] == null:
+		return null
 	var with := Values.to_text(a[2])
 	if with.length() > what.length() and text.length() + text.count(what) * (with.length() - what.length()) > Values.MAX_TEXT:
 		return Errors.too_long(rt)
@@ -257,7 +261,15 @@ static func _hex(rt: Runtime, a: Array, _coll: String) -> Variant:
 static func _quote(_rt: Runtime, a: Array, _coll: String) -> Variant:
 	if a[0] == null:
 		return "NULL"
-	return "'%s'" % a[0].replace("'", "''") if a[0] is String else Values.to_text(a[0])
+	if a[0] is String:
+		return "'%s'" % a[0].replace("'", "''")
+	if a[0] is int:
+		return str(a[0])
+	if is_inf(a[0]):
+		return "9.0e+999" if a[0] > 0 else "-9.0e+999"
+	# QUOTE píše číslo tak, aby se z textu přečetlo úplně stejné.
+	var text := Numbers.format(a[0], "g", 15, true, true)
+	return text if Numbers.parse_float(text).value == a[0] else Numbers.format(a[0], "e", 20, true, true)
 
 
 static func _join(rt: Runtime, parts: Array, separator: String) -> Variant:

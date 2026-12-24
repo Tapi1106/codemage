@@ -232,6 +232,9 @@ static func key(value: Variant, collation := "") -> Variant:
 static func arithmetic(op: String, a: Variant, b: Variant) -> Variant:
 	if a == null or b == null:
 		return null
+	# Zbytek bere z textu jen celé číslo na začátku ('1e2' je 1), typ výsledku ale určí celý text.
+	var raw_a: Variant = a
+	var raw_b: Variant = b
 	if a is String:
 		a = to_number(a)
 	if b is String:
@@ -272,10 +275,10 @@ static func arithmetic(op: String, a: Variant, b: Variant) -> Variant:
 				return null
 			result = x / y
 		"%":
-			var divisor := to_int(b)
+			var divisor := to_int(raw_b)
 			if divisor == 0:
 				return null
-			result = 0.0 if divisor == -1 else float(to_int(a) % divisor)
+			result = 0.0 if divisor == -1 else float(to_int(raw_a) % divisor)
 	return null if is_nan(result) else result
 
 

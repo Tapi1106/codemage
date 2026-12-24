@@ -93,7 +93,8 @@ func change_row(table: Table, id: int, fresh: Array, changed: Array, policy: Str
 	if rt._failed:
 		return []
 	_set_rowid(table, fresh, new_id)
-	if not fire(table, "UPDATE", "BEFORE", [fresh, table.rows[id]], changed) or not table.rows.has(id):
+	var before: Array = table.rows[id]
+	if not fire(table, "UPDATE", "BEFORE", [fresh, before], changed) or not table.rows.has(id):
 		return []
 	# Trigger BEFORE mohl řádek mezitím změnit; příkaz přepíše jen svoje sloupce.
 	var old: Array = table.rows[id]
@@ -108,14 +109,15 @@ func change_row(table: Table, id: int, fresh: Array, changed: Array, policy: Str
 	db.change(table, id, fresh)
 	_trace_change(table, fresh, changed)
 	_follow(table, old, fresh)
-	fire(table, "UPDATE", "AFTER", [fresh, old], changed)
+	fire(table, "UPDATE", "AFTER", [fresh, before], changed)
 	return fresh if not rt._failed else []
 
 
 func delete_row(table: Table, id: int, with_triggers := true) -> bool:
-	if not table.rows.has(id) or (with_triggers and not fire(table, "DELETE", "BEFORE", [table.rows[id]])):
-		return false
 	if not table.rows.has(id):
+		return false
+	var before: Array = table.rows[id]  # OLD zůstává, i když řádek mezitím změní trigger BEFORE
+	if with_triggers and (not fire(table, "DELETE", "BEFORE", [before]) or not table.rows.has(id)):
 		return false
 	var row: Array = table.rows[id]
 	_check_restrict(table, row, [])
@@ -124,7 +126,7 @@ func delete_row(table: Table, id: int, with_triggers := true) -> bool:
 	db.remove(table, id)
 	_follow(table, row, [])
 	if with_triggers:
-		fire(table, "DELETE", "AFTER", [row])
+		fire(table, "DELETE", "AFTER", [before])
 	return not rt._failed
 
 
@@ -366,6 +368,8 @@ func _follow(table: Table, old: Array, fresh: Array) -> void:
 			continue
 		if not rt.enter_function("ON DELETE" if fresh.is_empty() else "ON UPDATE"):
 			return
+		var outer := _policy
+		_policy = "ABORT"
 		for row: Array in _children(link, old):
 			if rt._failed or not rt.tick():
 				break
@@ -381,6 +385,7 @@ func _follow(table: Table, old: Array, fresh: Array) -> void:
 					changed[at] = default_of(guard_of(link.child), at) if action == "SET DEFAULT" else null
 			if link.child.rows.has(row.back()):
 				change_row(link.child, row.back(), changed, link.columns, "")
+		_policy = outer
 		rt.leave_function()
 
 
