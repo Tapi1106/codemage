@@ -196,6 +196,14 @@ static func prop_surface(model_name: String) -> int:
 		if model_name.begins_with(pair[0]):
 			return pair[1]
 	match model_name:
+		"find_blade", "find_gear", "find_helmet", "find_key", "find_coins", "find_cup", "find_bottle", "find_shards":
+			return 6  # drobnosti ke sbírání: kov a sklo
+		"find_arrows", "find_tools", "find_puppet", "find_mask":
+			return 2  # dřevo
+		"find_herbs", "find_mushroom", "find_food", "find_feather", "find_quill":
+			return 4  # rostliny, jídlo a peří
+		"find_book", "find_papers", "find_letter", "find_scroll", "find_cloth", "find_pouch", "find_rope":
+			return 5  # papír, látka a provaz
 		"event_bell":
 			return 6
 		"event_book":
