@@ -1,0 +1,372 @@
+### r1_q01
+int zbytek(void) {
+    int zlataky = 40;
+    int oprava = 28;
+    int zbude = zlataky - oprava;
+    return zbude;
+}
+### r1_q01
+int zbytek(void)
+{
+    int zlataky = 40, oprava = 28;
+    zlataky -= oprava; // zaplatime
+    return zlataky;
+}
+### r1_e3
+int cesta(int tam) {
+    int zpet = tam;
+    int voda = 5;
+    return tam + zpet + voda;
+}
+### r1_e3
+int cesta(int tam) {
+    tam *= 2;
+    tam += 5;
+    return tam;
+}
+### r1_e4
+int zbyla(int vejce) {
+    int krabicky = vejce / 6;
+    return vejce - krabicky * 6;
+}
+### r1_e4
+int zbyla(int vejce) {
+    while (vejce >= 6) {
+        vejce -= 6;
+    }
+    return vejce;
+}
+### r1_q02
+int upect(int rodiny, int kazda) {
+    int celkem = 1;
+    for (int i = 0; i < rodiny; i++) {
+        celkem += kazda;
+    }
+    return celkem;
+}
+### r1_q02
+int upect(int rodiny, int kazda)
+{
+    int housky = rodiny*kazda;
+    ++housky;
+    return housky;
+}
+### r1_q03
+int plot(int delka, int sirka) {
+    int obvod = 2 * (delka + sirka);
+    return obvod - 2;
+}
+### r1_q03
+int obvod(int a, int b) {
+    return a + a + b + b;
+}
+
+int plot(int delka, int sirka) {
+    const int branka = 2;
+    return obvod(delka, sirka) - branka;
+}
+### r1_q04
+double pulka(int cena) {
+    return cena / 2.0;
+}
+### r1_q04
+double pulka(int cena) {
+    double presne = cena;
+    return presne * 0.5;
+}
+### r1_v2
+int na_hradbach(int posily) {
+    int pocet = 2;
+    pocet += posily;
+    return pocet;
+}
+### r1_v2
+int na_hradbach(int posily) {
+    int pocet;
+    pocet = 2;
+    pocet = pocet + posily;
+    return pocet;
+}
+### r1_q09
+int sloupky(int mince) {
+    int plne = mince / 10;
+    if (mince % 10 != 0) {
+        plne++;
+    }
+    return plne;
+}
+### r1_q09
+int sloupky(int mince) {
+    int pocet = 0;
+    while (mince > 0) {
+        mince = mince - 10;
+        pocet = pocet + 1;
+    }
+    return pocet;
+}
+### r1_road_lanterns
+int lucerny(int metry) {
+    int pocet = 1;
+    for (int m = 8; m <= metry; m += 8) {
+        pocet++;
+    }
+    return pocet;
+}
+### r1_road_lanterns
+int lucerny(int metry) {
+    int useky = (metry - metry % 8) / 8;
+    return useky + 1; // jedna na zacatku
+}
+### r1_shrine_ward
+#include <stdbool.h>
+
+bool drzi(int stupne, int krystaly) {
+    if (stupne > 12) {
+        if (krystaly >= 1) {
+            return true;
+        }
+    }
+    return false;
+}
+### r1_shrine_ward
+#include <stdbool.h>
+
+bool drzi(int stupne, int krystaly) {
+    bool teplo = 12 < stupne;
+    bool nabito = krystaly != 0 && krystaly > 0;
+    return teplo && nabito;
+}
+### field_01_1
+int sleva(int svicky) {
+    int zdarma = 0;
+    while (svicky >= 5) {
+        svicky -= 5;
+        zdarma++;
+    }
+    return zdarma;
+}
+### field_01_2
+int do_cele(int minuta) {
+    int zbyva = 60 - minuta;
+    if (zbyva == 60) {
+        zbyva = 0;
+    }
+    return zbyva;
+}
+### field_01_3
+double prumer(int a, int b) {
+    double soucet = a + a + b;
+    double vysledek = soucet / 3;
+    return vysledek;
+}
+### field_01_4
+int posledni(int cislo) {
+    while (cislo >= 10) {
+        cislo = cislo - 10;
+    }
+    return cislo;
+}
+### field_01_5
+int nakup(int kusy, int cena) {
+    int celkem = 0;
+    int zlevnena = cena - 2;
+    for (int i = 0; i < kusy; i++) {
+        celkem += zlevnena;
+    }
+    return celkem;
+}
+### r2_q02
+int stezka(int dymy) {
+    if (dymy <= 0) {
+        return 1;
+    } else if (dymy <= 3) {
+        return 2;
+    }
+    return 3;
+}
+### r2_q02
+int stezka(int dymy) {
+    if (dymy == 0) { return 1; }
+    else if (dymy <= 3) { return 2; }
+    return 3;
+}
+### r2_q03
+int seno(int teplota, int snih) {
+    int baliky = 1;
+    baliky += teplota < 0;
+    baliky += snih > 20;
+    return baliky;
+}
+### r2_q03
+int seno(int teplota, int snih) {
+    if (teplota < 0 && snih > 20) {
+        return 3;
+    } else if (teplota < 0 || snih > 20) {
+        return 2;
+    } else {
+        return 1;
+    }
+}
+### r2_q04
+int kacet(int obvod, int hnizdo) {
+    if (hnizdo == 1) {
+        return 0;
+    }
+    if (obvod < 100) {
+        return 0;
+    }
+    return 1;
+}
+### r2_q04
+int kacet(int obvod, int hnizdo) {
+    return obvod >= 100 && !hnizdo ? 1 : 0;
+}
+### r2_q06
+int minuty(int bylina) {
+    int cas = 0;
+    switch (bylina) {
+        case 1:
+            cas = 3;
+            break;
+        case 2:
+            cas = 5;
+            break;
+        default:
+            cas = 10;
+            break;
+    }
+    return cas;
+}
+### r2_q06
+int minuty(int bylina) {
+    if (bylina == 1) {
+        return 3;
+    } else if (bylina == 2) {
+        return 5;
+    }
+    return 10;
+}
+### r2_q07
+int pustit(int propustka, int znamy) {
+    if (propustka == 1 || znamy == 1) {
+        return 1;
+    }
+    return 0;
+}
+### r2_q07
+int pustit(int propustka, int znamy) {
+    if (1 == propustka) return 1;
+    if (znamy == 1) return 1;
+    return 0;
+}
+### r2_q09
+#include <stdbool.h>
+
+bool brod(int hloubka, int proud, bool kun) {
+    if (kun) {
+        return hloubka <= 120;
+    } else {
+        return hloubka <= 50 && proud <= 3;
+    }
+}
+### r2_q09
+#include <stdbool.h>
+
+bool brod(int hloubka, int proud, bool kun) {
+    bool projde = false;
+    if (kun == true && hloubka < 121) {
+        projde = true;
+    }
+    if (hloubka < 51 && proud < 4) {
+        projde = true;
+    }
+    return projde;
+}
+### r2_q10
+int nebezpeci(int zvire, int noc) {
+    int body;
+    switch (zvire) {
+        case 1: body = 0; break;
+        case 2:
+        case 4: body = 2; break;
+        case 3: body = 3; break;
+        default: body = 1; break;
+    }
+    if (noc == 1 && body != 0) {
+        body += 2;
+    }
+    return body;
+}
+### r2_q10
+int zaklad(int zvire) {
+    if (zvire == 1) return 0;
+    if (zvire == 2 || zvire == 4) return 2;
+    if (zvire == 3) return 3;
+    return 1;
+}
+
+int nebezpeci(int zvire, int noc) {
+    int b = zaklad(zvire);
+    return (b > 0 && noc) ? b + 2 : b;
+}
+### field_02_1
+int sude(int n) {
+    int zbytek = n % 2;
+    if (zbytek == 0) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+### field_02_2
+int v_rozmezi(int x) {
+    if (x < 10) return 0;
+    if (x > 20) return 0;
+    return 1;
+}
+### field_02_3
+int rozdil(int a, int b) {
+    if (a > b) {
+        return a - b;
+    }
+    return b - a;
+}
+### field_02_4
+int znamenko(int x) {
+    int vysledek = 0;
+    if (x > 0) {
+        vysledek = 1;
+    } else if (x < 0) {
+        vysledek = -1;
+    }
+    return vysledek;
+}
+### field_02_5
+int projde(int klic, int heslo) {
+    if (klic == 1) {
+        return 1;
+    }
+    if (heslo == 1) {
+        return 1;
+    }
+    return 0;
+}
+### field_02_6
+int body(int barva) {
+    int b = 0;
+    if (barva == 1) b = 5;
+    if (barva == 2) b = 8;
+    return b;
+}
+### field_02_7
+int tahni(int sucho, int lana) {
+    if (sucho == 1 && lana >= 2) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+### field_02_8
+int zastavit(int nohy, int obojek) {
+    return (nohy == 4) && !obojek;
+}
