@@ -134,7 +134,7 @@ func test_guide_has_contents_list_and_search() -> void:
 	for label in book._page.find_children("*", "Label", true, false):
 		text += (label as Label).text + "\n"
 	assert_string_contains(text.to_lower(), "grimoár")
-	assert_string_contains(text, " › ", "u nálezu je kapitola")
+	assert_string_contains(text, " > ", "u nálezu je kapitola")
 	book.search("")
 	book.close()
 

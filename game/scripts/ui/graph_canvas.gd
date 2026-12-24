@@ -3,9 +3,9 @@ extends Control
 
 signal chosen(id: String)
 
-const PAPER := Color("#171923")
-const GOLD := Color("#efbd73")
-const MUTED := Color("#747584")
+const PAPER := UiTheme.FIELD
+const GOLD := UiTheme.ACCENT
+const MUTED := Color("#8a849a")
 
 var board := Vector2.ONE
 var buttons := {}
@@ -25,23 +25,27 @@ func _ready() -> void:
 	_update_view()
 
 
-func _style_node(button: Button, tint: Color, selected: bool) -> void:
+func _style_node(button: Button, tint: Color, selected: bool, filled := false) -> void:
 	var frame := StyleBoxFlat.new()
-	frame.bg_color = tint.darkened(0.76)
-	frame.border_color = Color("#ffdc99") if selected else tint.darkened(0.26)
-	frame.set_border_width_all(2 if selected else 1)
-	frame.set_corner_radius_all(3)
-	frame.content_margin_left = 6
-	frame.content_margin_right = 6
+	frame.bg_color = tint.darkened(0.63) if filled else PAPER
+	frame.border_color = tint
+	frame.set_border_width_all(2)
+	if selected:
+		frame.border_width_left = 5
+		frame.shadow_color = Color(UiTheme.TEXT, 0.65)
+		frame.shadow_size = 2
+	frame.set_content_margin_all(6)
+	frame.anti_aliasing = false
 	button.add_theme_stylebox_override("normal", frame)
 	var hover := frame.duplicate() as StyleBoxFlat
 	hover.bg_color = frame.bg_color.lightened(0.15)
 	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
 
 
 func _scale() -> float:
 	var room := (size - Vector2(24, 20)).max(Vector2.ONE)
-	return minf(room.x / board.x, room.y / board.y) * _zoom
+	return minf(1.0, minf(room.x / board.x, room.y / board.y)) * _zoom
 
 
 func _update_view() -> void:

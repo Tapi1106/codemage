@@ -87,14 +87,16 @@ func test_skill_tree_greys_locked_nodes_and_shows_usage() -> void:
 	add_child_autofree(ui)
 	ui.open()
 	var locked: Button = ui.buttons["fire_inferno"]
-	assert_lt(locked.get_theme_color("font_color").s, 0.15, "zamčený uzel je šedý")
+	var locked_style := locked.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_lt(locked_style.border_color.s, 0.15, "zamčený uzel má ztlumený okraj")
 	ui.select("fire_heat")
 	assert_string_contains(ui._detail.get_parsed_text(), "Jak to použít")
 	assert_string_contains(ui._detail.get_parsed_text(), "Element::Fire")
-	assert_string_contains(ui._learn.text, "Koupit")
+	assert_eq(ui._learn.text, "Naučit se")
 	assert_true(ui.learn("fire_heat"))
 	var bought: Button = ui.buttons["fire_heat"]
-	assert_gt(bought.get_theme_color("font_color").s, 0.15, "koupený uzel má barvu větve")
+	var bought_style := bought.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_gt(bought_style.bg_color.s, 0.15, "koupený uzel má výplň v barvě větve")
 	ui.select("fire_heat")
 	assert_string_contains(ui._detail.get_parsed_text(), "Koupeno")
 	assert_true(ui._learn.disabled)

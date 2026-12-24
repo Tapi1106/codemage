@@ -1,12 +1,15 @@
 class_name GuideBook
 extends GameWindow
-## Samostatná příručka. Každá záložka má vlastní posuvný obsah.
+## Samostatná příručka se seznamem kapitol a hledáním napříč obsahem.
 
 const CONTENT := "res://data/guidebook.json"
 const GearAppearance = preload("res://scripts/systems/gear_appearance.gd")
-var _tabs: VBoxContainer     ## D-194: obsah vlevo (dřív dvě řady záložek nahoře)
+const READING_WIDTH := 880
+var _tabs: VBoxContainer
 var _search: LineEdit
+var _result_count: Label
 var _scroll: ScrollContainer
+var _margin: MarginContainer
 var _page: VBoxContainer
 var _buttons: Array[Button] = []
 var _chapters: Array = []
@@ -17,56 +20,58 @@ func _init() -> void:
 	super("Příručka mága" if Loc.language == "cs" else "Mage's Guide", "book", MAIN_SIZE)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 14)
+	split.add_theme_constant_override("separation", 20)
 	body.add_child(split)
 	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = 250
+	side.custom_minimum_size.x = 254
 	side.add_theme_constant_override("separation", 6)
 	split.add_child(side)
 	_search = LineEdit.new()
 	_search.name = "Search"
-	_search.placeholder_text = "hledat v příručce…" if Loc.language == "cs" else "search the guide…"
+	_search.placeholder_text = "Hledat…" if Loc.language == "cs" else "Search…"
 	_search.clear_button_enabled = true
-	_search.add_theme_font_size_override("font_size", 20)
 	_search.text_changed.connect(_on_search)
 	side.add_child(_search)
+	_result_count = label("")
+	_result_count.add_theme_color_override("font_color", UiTheme.ACCENT)
+	_result_count.hide()
+	side.add_child(_result_count)
 	var toc := ScrollContainer.new()
 	toc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	toc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	side.add_child(toc)
 	_tabs = VBoxContainer.new()
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tabs.add_theme_constant_override("separation", 0)
+	_tabs.add_theme_constant_override("separation", 2)
 	toc.add_child(_tabs)
 	var paper := PanelContainer.new()
 	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var paper_style := UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 4)
-	paper_style.set_content_margin_all(18)
-	paper.add_theme_stylebox_override("panel", paper_style)
+	paper.add_theme_stylebox_override("panel", UiTheme.parchment_style())
 	split.add_child(paper)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	_scroll.focus_mode = Control.FOCUS_ALL
+	_scroll.resized.connect(_fit_reading_column)
 	paper.add_child(_scroll)
+	_margin = MarginContainer.new()
+	_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_margin)
 	_page = VBoxContainer.new()
 	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_page.add_theme_constant_override("separation", 16)
-	_scroll.add_child(_page)
-
-
-func _ready() -> void:
-	super()
+	_page.add_theme_constant_override("separation", 12)
+	_margin.add_child(_page)
 
 
 func _fit_window() -> void:
-	var available := (get_viewport_rect().size - Vector2(30, 30)).max(Vector2.ONE)
-	var factor := clampf(minf(available.x / 680.0, available.y / 500.0), 0.45, 1.0)
-	var target := (available / factor).min(win_size)
-	panel.scale = Vector2.ONE * factor
-	panel.pivot_offset = target / 2.0
-	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
+	fit_panel(Vector2(640, 500))
+
+
+func _fit_reading_column() -> void:
+	var padding := maxi(0, floori((_scroll.size.x - READING_WIDTH) / 2.0))
+	_margin.add_theme_constant_override("margin_left", padding)
+	_margin.add_theme_constant_override("margin_right", padding)
 
 
 func _on_open() -> void:
@@ -77,49 +82,70 @@ func _on_open() -> void:
 			_chapters.push_front(_python_chapter())
 		var group := ButtonGroup.new()
 		for i in _chapters.size():
-			var button := Button.new()
-			button.text = Loc.pick(_chapters[i], "title")
-			button.add_theme_font_size_override("font_size", 22)
-			UiTheme.style_row(button, false)
+			var button := UiTheme.make_menu_item(Button.new())
+			var heading := label(Loc.pick(_chapters[i], "title"))
+			heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.accessibility_name = heading.text
+			button.tooltip_text = heading.text
 			button.toggle_mode = true
 			button.button_group = group
 			button.pressed.connect(show_chapter.bind(i))
 			_tabs.add_child(button)
+			button.add_child(heading)
+			heading.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			heading.offset_left = 18
+			heading.offset_right = -14
+			heading.offset_top = 6
+			heading.offset_bottom = -6
+			button.custom_minimum_size.y = 42
+			heading.minimum_size_changed.connect(func():
+				button.custom_minimum_size.y = heading.get_combined_minimum_size().y + 12)
 			_buttons.append(button)
 		show_chapter(_selected)
 	_buttons[_selected].grab_focus()
 
 
 func show_chapter(index: int) -> void:
+	if index < 0 or index >= _chapters.size():
+		return
 	_selected = index
-	_buttons[index].set_pressed_no_signal(true)
+	_search.text = ""
+	_result_count.hide()
+	for i in _buttons.size():
+		_buttons[i].set_pressed_no_signal(i == index)
+		_buttons[i].get_child(0).add_theme_color_override("font_color", UiTheme.ACCENT if i == index else UiTheme.TEXT)
 	_render_sections(_chapters[index].sections)
 
 
 ## D-194: hledání napříč všemi kapitolami – ukáže odpovídající oddíly s názvem kapitoly.
-func _on_search(query: String) -> void:
+func _on_search(query: String) -> int:
 	var q := query.strip_edges().to_lower()
 	if q.is_empty():
 		show_chapter(_selected)
-		return
+		return 0
+	for button in _buttons:
+		button.set_pressed_no_signal(false)
+		button.get_child(0).add_theme_color_override("font_color", UiTheme.TEXT)
 	var found: Array = []
 	for chapter: Dictionary in _chapters:
 		for section: Dictionary in chapter.sections:
 			var hay := (Loc.pick(section, "heading") + " " + Loc.pick(section, "text") + " " + str(section.get("code", ""))).to_lower()
 			if hay.contains(q):
 				var copy := section.duplicate()
-				copy["heading_cs"] = Loc.pick(chapter, "title") + " › " + Loc.pick(section, "heading")
+				copy["heading_cs"] = Loc.pick(chapter, "title") + " > " + Loc.pick(section, "heading")
 				copy["heading_en"] = copy["heading_cs"]
 				found.append(copy)
 	_render_sections(found)
+	_result_count.text = ("Nalezené oddíly: %d" if Loc.language == "cs" else "Matching sections: %d") % found.size()
+	_result_count.show()
 	if found.is_empty():
-		_add_text(_page, "Nic nenalezeno." if Loc.language == "cs" else "Nothing found.", 23, UiTheme.INK)
+		_add_text(_page, "Nic nenalezeno." if Loc.language == "cs" else "Nothing found.", UiTheme.FONT_SIZE, UiTheme.INK)
+	return found.size()
 
 
 func search(query: String) -> int:
 	_search.text = query
-	_on_search(query)
-	return _page.get_child_count()
+	return _on_search(query)
 
 
 func _render_sections(sections: Array) -> void:
@@ -143,8 +169,8 @@ func _render_sections(sections: Array) -> void:
 			column = VBoxContainer.new()
 			column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(column)
-		_add_text(column, Loc.pick(section, "heading"), 28, Color("#6c2430"))
-		_add_text(column, Loc.pick(section, "text"), 23, UiTheme.INK)
+		_add_text(column, Loc.pick(section, "heading"), UiTheme.TITLE_SIZE, Color("#6c2430"))
+		_add_text(column, Loc.pick(section, "text"), UiTheme.FONT_SIZE, UiTheme.INK)
 		var example: String = section.get("code", "")
 		if not slot.is_empty():
 			var template: Dictionary = ItemData.templates().slots[slot]
@@ -154,7 +180,7 @@ func _render_sections(sections: Array) -> void:
 			else:
 				example = str(template.sample if slot == "armor" else template.signature)
 		if not example.is_empty():
-			_add_text(column, example, 21, Color("#314c38"))
+			_add_text(column, example, UiTheme.FONT_SIZE, Color("#314c38"))
 	_scroll.scroll_vertical = 0
 
 

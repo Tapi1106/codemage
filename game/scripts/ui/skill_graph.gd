@@ -1,111 +1,122 @@
 extends "res://scripts/ui/graph_canvas.gd"
-## Map of skill requirements.
+## Vždy zobrazí celou jednu větev; názvy uzlů se vejdou i při čitelném písmu.
 
-const NODE_SIZE := Vector2(220, 40)
-const BOARD := Vector2(2680, 470)
-const ROW := 88.0
-const STEP := 232.0
-
+const CARD := Vector2(188, 68)
+const GAP := 20.0
 
 var _positions := {}
-var _branches: Array = []
-var _icons := {}
+var _lanes := {}
+var _branch := "fire"
+var _vertical := false
+var _state := {}
 
 
 func _ready() -> void:
-	board = BOARD
 	super()
-	_build()
-
-
-func _build() -> void:
-	var gates := {}
-	for node in Skills.data.nodes:
-		if node.branch == "gate":
-			gates[node.params.element] = node
 	var depths := {}
-	var index := 0
-	for branch in Skills.data.branches:
-		if branch.id == "gate":
-			continue
-		var lane := Vector2(floorf(index / 5.0) * BOARD.x / 2.0, 56.0 + (index % 5) * ROW)
-		_branches.append({"data": branch, "lane": lane})
-		index += 1
-		var columns := {}
-		if gates.has(branch.id):
-			var gate: Dictionary = gates[branch.id]
-			depths[gate.id] = 0
-			columns[0] = [gate]
-		for node in Skills.data.nodes:
-			if node.branch != branch.id:
-				continue
-			var depth := 0
-			for requirement in node.requires:
-				depth = maxi(depth, int(depths[requirement]) + 1)
-			depths[node.id] = depth
-			var column: Array = columns.get_or_add(depth, [])
-			column.append(node)
-		for depth in columns:
-			var column: Array = columns[depth]
-			for i in column.size():
-				var center := lane + Vector2(265 + depth * STEP, (i - (column.size() - 1) / 2.0) * 42.0)
-				_add_node(column[i], center)
+	for node in Skills.data.nodes:
+		_add_node(node)
+		var columns: Dictionary = _lanes.get_or_add(branch_of(node), {})
+		var depth := 0
+		for requirement in node.requires:
+			depth = maxi(depth, int(depths[requirement]) + 1)
+		depths[node.id] = depth
+		var column: Array = columns.get_or_add(depth, [])
+		column.append(node.id)
+	resized.connect(_layout_branch)
+	_layout_branch()
 
 
-func _add_node(node: Dictionary, center: Vector2) -> void:
-	_positions[node.id] = center
+static func branch_of(node: Dictionary) -> String:
+	return str(node.params.element) if node.branch == "gate" else node.branch
+
+
+func _add_node(node: Dictionary) -> void:
 	var button := Button.new()
-	button.position = center - NODE_SIZE / 2.0
-	button.size = NODE_SIZE
+	button.size = CARD
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.clip_text = true
-	button.add_theme_font_size_override("font_size", 22)
-	button.add_theme_constant_override("icon_max_width", 16)
-	button.add_theme_constant_override("h_separation", 3)
-	button.icon = _branch_icon(str(node.params.get("element", "")) if node.branch == "gate" else node.branch)
-	button.pressed.connect(func(): chosen.emit(node.id))
+	button.pressed.connect(chosen.emit.bind(str(node.id)))
+	var marker := TextureRect.new()
+	marker.name = "NodeState"
+	marker.position = Vector2(6, (CARD.y - 16) / 2.0)
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(marker)
+	var title := Label.new()
+	title.name = "NodeTitle"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.position = Vector2(24, 2)
+	title.size = CARD - Vector2(30, 4)
+	button.add_child(title)
 	_canvas.add_child(button)
 	buttons[node.id] = button
 
 
-func _branch_icon(branch: String) -> Texture2D:
-	if _icons.has(branch):
-		return _icons[branch]
-	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
-	var tint := _branch_color(branch).lightened(0.25)
-	for y in range(2, 14):
-		for x in range(2, 14):
-			var dx := absf(x - 7.5)
-			var dy := absf(y - 7.5)
-			var edge := dx + dy <= 6.5 and dx + dy >= 4.5
-			var stroke := dx < 1.0 or dy < 1.0
-			if branch in ["fire", "lightning", "wind"]:
-				stroke = absf(float(x - y)) < 1.5
-			elif branch in ["earth", "poison", "shadow"]:
-				stroke = dx + dy <= 3.0
-			if edge or stroke and dx + dy < 6.5:
-				img.set_pixel(x, y, tint)
-	_icons[branch] = ImageTexture.create_from_image(img)
-	return _icons[branch]
+func show_branch(branch: String) -> void:
+	if not _lanes.has(branch) or branch == _branch:
+		return
+	_branch = branch
+	_layout_branch()
+	reset_zoom()
+
+
+func _layout_branch() -> void:
+	if _lanes.is_empty():
+		return
+	var current: Dictionary = _lanes[_branch]
+	_vertical = size.x < (CARD.x + GAP) * current.size() + 16
+	for branch: String in _lanes:
+		var columns: Dictionary = _lanes[branch]
+		var vertical := branch == _branch and _vertical
+		var breadth := 1
+		for ids: Array in columns.values():
+			breadth = maxi(breadth, ids.size())
+		var cells := Vector2(breadth, columns.size()) if vertical else Vector2(columns.size(), breadth)
+		var gap := Vector2.ONE * GAP
+		if not vertical and cells.x > 1:
+			gap.x = clampf((size.x - 60 - cells.x * CARD.x) / (cells.x - 1), GAP, 84)
+		var extent := cells * (CARD + gap) - gap
+		for depth: int in columns:
+			var ids: Array = columns[depth]
+			for i in ids.size():
+				var cross := i + (breadth - ids.size()) / 2.0
+				var cell := Vector2(cross, depth) if vertical else Vector2(depth, cross)
+				var id: String = ids[i]
+				var button: Button = buttons[id]
+				button.visible = branch == _branch
+				button.position = cell * (CARD + gap)
+				_positions[id] = button.position + CARD / 2.0
+		if branch == _branch:
+			board = extent
+	_update_view()
 
 
 func focus_node(id: String) -> void:
-	var position_on_board: Vector2 = _positions.get(id, board * Vector2(0.25, 0.35))
-	focus_point(position_on_board, 1.65)
+	if Skills.by_id.has(id):
+		show_branch(branch_of(Skills.by_id[id]))
+	reset_zoom()
 
 
 func refresh(selected: String) -> void:
 	_selected = selected
-	for id in buttons:
+	for id: String in buttons:
 		var node: Dictionary = Skills.by_id[id]
 		var button: Button = buttons[id]
 		var known := _known(id)
-		var available: bool = Skills.blocked_reason(id).is_empty()
-		var tint := _branch_color(node.branch) if known else (GOLD if available else MUTED)
-		button.text = "%s %s" % ["★" if known else ("+" if available else "·"), Skills.txt(node.name)]
-		button.tooltip_text = "%s\n%s" % [Skills.txt(node.name), Skills.txt(node.desc)]
-		button.add_theme_color_override("font_color", tint.lightened(0.25))
-		_style_node(button, tint, id == _selected)
+		var reason := Skills.blocked_reason(id)
+		var tint := _branch_color(branch_of(node)) if known else (GOLD if reason.is_empty() else MUTED)
+		_state[id] = tint
+		var marker := button.get_node("NodeState") as TextureRect
+		marker.texture = UiTheme.icon("widgets", 0 if known else (1 if reason.is_empty() else 9))
+		marker.modulate = UiTheme.DIM if reason.is_empty() and not known else Color.WHITE
+		var title := button.get_node("NodeTitle") as Label
+		title.text = Skills.txt(node.name)
+		title.add_theme_color_override("font_color", UiTheme.TEXT if known or reason.is_empty() else UiTheme.DIM)
+		button.accessibility_name = title.text
+		button.tooltip_text = title.text + "\n" + (Skills.txt(node.desc) if reason.is_empty() else reason)
+		_style_node(button, tint, id == _selected, known)
 	queue_redraw()
 
 
@@ -122,30 +133,20 @@ func _branch_color(id: String) -> Color:
 
 
 func _draw() -> void:
+	if not _lanes.has(_branch):
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
 	var ratio := _scale()
-	var origin := _canvas.position
-	for fraction in [0.25, 0.75]:
-		var center := origin + BOARD * Vector2(fraction, 0.5) * ratio
-		for radius in [105, 166, 221]:
-			draw_arc(center, radius * ratio, 0.0, TAU, 72, Color("#343544"), 1.0, true)
-	var font := get_theme_default_font()
-	for branch in _branches:
-		var lane: Vector2 = branch.lane
-		var color := Color(str(branch.data.color))
-		var left := origin + (lane + Vector2(16, 0)) * ratio
-		draw_rect(Rect2(left - Vector2(3, 39) * ratio, Vector2(1178, 80) * ratio), Color(color, 0.045))
-		draw_rect(Rect2(left - Vector2(3, 30) * ratio, Vector2(3, 60) * ratio), color.darkened(0.18))
-		left.x += 8 * ratio
-		draw_string(font, left + Vector2(0, 6) * ratio, Skills.txt(branch.data.name), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(1, roundi(21 * ratio)), color.lightened(0.2))
-	for id in _positions:
-		var endpoint: Vector2 = _positions[id] - Vector2(NODE_SIZE.x / 2.0, 0)
-		for required in Skills.by_id[id].requires:
-			var start: Vector2 = _positions[required] + Vector2(NODE_SIZE.x / 2.0, 0)
-			var mid := (start.x + endpoint.x) / 2.0
-			var color := GOLD if id == _selected or _known(required) else Color("#5a566b")
-			var path := PackedVector2Array([start, Vector2(mid, start.y), Vector2(mid, endpoint.y), endpoint])
-			for i in path.size():
-				path[i] = origin + path[i] * ratio
-			draw_polyline(path, color, maxf(1.0, ratio * 2.0), true)
-	draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#796041"), false, 2.0)
+	var cap := Vector2(0, CARD.y / 2.0) if _vertical else Vector2(CARD.x / 2.0, 0)
+	for ids: Array in _lanes[_branch].values():
+		for id: String in ids:
+			var endpoint: Vector2 = _positions[id] - cap
+			for required: String in Skills.by_id[id].requires:
+				var start: Vector2 = _positions[required] + cap
+				var middle := (start + endpoint) / 2.0
+				var a := Vector2(start.x, middle.y) if _vertical else Vector2(middle.x, start.y)
+				var b := Vector2(endpoint.x, middle.y) if _vertical else Vector2(middle.x, endpoint.y)
+				var path := PackedVector2Array([start, a, b, endpoint])
+				for i in path.size():
+					path[i] = _canvas.position + path[i] * ratio
+				draw_polyline(path, _state.get(id, MUTED) if _known(required) else UiTheme.BORDER, 2.0)

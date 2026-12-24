@@ -1,60 +1,106 @@
 class_name SkillTreeUI
 extends GameWindow
-## Strom dovedností (D-122, klávesa N): body dovedností za úrovně a Svitky vědění, větve elementů,
-## Arkána a Alchymie (mixování elementů). Nahoře elementy, které hráč umí, a tabulka reakcí.
+## Strom dovedností (D-122): větve elementů, Arkána, Alchymie a nápověda k reakcím.
 
-var _points: Label
-var _elements: HBoxContainer
 const SkillGraph = preload("res://scripts/ui/skill_graph.gd")
 
+var _points: Label
 var _graph: Control
+var _split: BoxContainer
+var _card: VBoxContainer
+var _branch: OptionButton
+var _branch_list: VBoxContainer
+var _help: Button
 var _detail: RichTextLabel
 var _learn: Button
 var _selected := ""
-var buttons: Dictionary = {}     ## id uzlu → Button (testy)
+var buttons: Dictionary = {}     ## id uzlu → Button
 
 
 func _init() -> void:
-	super("Strom dovedností" if Loc.language == "cs" else "Skill tree", "book", MAIN_SIZE)
-	var toolbar := HBoxContainer.new()
+	var cs := Loc.language == "cs"
+	super("Strom dovedností" if cs else "Skill tree", "book", MAIN_SIZE)
+	var toolbar := HFlowContainer.new()
+	toolbar.add_theme_constant_override("h_separation", 20)
+	toolbar.add_theme_constant_override("v_separation", 6)
 	body.add_child(toolbar)
-	_points = label("", 24)
-	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_points.add_theme_color_override("font_color", UiTheme.ACCENT)
+	_points = label("")
+	_points.autowrap_mode = TextServer.AUTOWRAP_OFF
 	toolbar.add_child(_points)
+	for state in [[0, "Naučeno", "Learned", UiTheme.OK], [1, "Dostupné", "Available", UiTheme.ACCENT],
+			[9, "Zamčeno", "Locked", UiTheme.DIM]]:
+		var key := HBoxContainer.new()
+		var marker := TextureRect.new()
+		marker.texture = UiTheme.icon("widgets", state[0])
+		marker.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		key.add_child(marker)
+		var caption := label(state[1] if cs else state[2])
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		caption.add_theme_color_override("font_color", state[3])
+		key.add_child(caption)
+		toolbar.add_child(key)
+	_split = BoxContainer.new()
+	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_split.add_theme_constant_override("separation", 20)
+	body.add_child(_split)
+	_branch_list = VBoxContainer.new()
+	_branch_list.custom_minimum_size.x = 170
+	_branch_list.add_theme_constant_override("separation", 2)
+	_split.add_child(_branch_list)
+	var tree := VBoxContainer.new()
+	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tree.add_theme_constant_override("separation", 6)
+	_split.add_child(tree)
+	var nav := HBoxContainer.new()
+	tree.add_child(nav)
+	_branch = OptionButton.new()
+	_branch.custom_minimum_size.x = 188
+	var group := ButtonGroup.new()
+	for branch: Dictionary in Skills.data.branches:
+		if branch.id != "gate":
+			_branch.add_item(Skills.txt(branch.name))
+			var index := _branch.item_count - 1
+			_branch.set_item_metadata(index, branch.id)
+			var item := UiTheme.make_menu_item(Button.new())
+			item.text = Skills.txt(branch.name)
+			var element_index := Skills.element_index(branch.id)
+			if element_index >= 0:
+				var element := Skills.element_info(element_index)
+				item.tooltip_text = "%s – %s" % [Skills.element_code(element.enum), Skills.txt(element.effect)]
+				_branch.set_item_tooltip(index, item.tooltip_text)
+				if index == 0:
+					_branch.tooltip_text = item.tooltip_text
+			item.toggle_mode = true
+			item.button_group = group
+			item.set_pressed_no_signal(index == 0)
+			item.pressed.connect(_change_branch.bind(index))
+			_branch_list.add_child(item)
+	_branch.item_selected.connect(_change_branch)
+	nav.add_child(_branch)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav.add_child(spacer)
+	_help = Button.new()
+	_help.text = "Reakce elementů" if cs else "Element reactions"
+	_help.pressed.connect(_show_intro)
+	nav.add_child(_help)
 	_graph = SkillGraph.new()
-	for caption in ["-", "+", "1×"]:
-		var zoom := Button.new()
-		zoom.text = caption
-		zoom.pressed.connect(_zoom.bind(caption))
-		toolbar.add_child(zoom)
-	_elements = HBoxContainer.new()
-	_elements.add_theme_constant_override("separation", 10)
-	body.add_child(_elements)
 	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_graph.custom_minimum_size.y = 300
 	_graph.chosen.connect(select)
-	body.add_child(_graph)
-	var help := label("Kolečko přiblíží · pravým nebo prostředním tlačítkem posuneš" if Loc.language == "cs" else
-		"Wheel to zoom · drag with right or middle mouse button", 20)
-	body.add_child(help)
-	var bottom := HBoxContainer.new()
-	body.add_child(bottom)
+	tree.add_child(_graph)
+	_card = VBoxContainer.new()
+	_card.add_theme_constant_override("separation", 6)
+	_split.add_child(_card)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
-	_detail.fit_content = false
-	_detail.scroll_active = true
-	_detail.custom_minimum_size = Vector2(0, 170)
-	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	_detail.add_theme_color_override("default_color", ink())
-	_detail.add_theme_font_size_override("normal_font_size", 21)
-	bottom.add_child(_detail)
-	_learn = Button.new()
-	_learn.custom_minimum_size = Vector2(230, 64)
-	_learn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_card.add_child(_detail)
+	_learn = UiTheme.make_primary(Button.new())
 	_learn.pressed.connect(func(): learn(_selected))
-	bottom.add_child(_learn)
+	_card.add_child(_learn)
 	Skills.changed.connect(_on_skills_changed)
 
 
@@ -63,24 +109,29 @@ func _on_skills_changed() -> void:
 		refresh()
 
 
-func _ready() -> void:
-	super()
-	resized.connect(_fit)
-	_fit()
+func _fit_window() -> void:
+	fit_panel(Vector2(640, 620))
+	var available := get_viewport_rect().size - Vector2(32, 32)
+	_split.vertical = available.x < 1300
+	_branch_list.visible = not _split.vertical
+	_branch.visible = _split.vertical
+	_card.size_flags_vertical = Control.SIZE_FILL if _split.vertical else Control.SIZE_SHRINK_BEGIN
+	_card.custom_minimum_size = Vector2(0, 246) if _split.vertical else Vector2(350, minf(480, available.y - 130))
+	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL if _split.vertical else Control.SIZE_SHRINK_BEGIN
+	_graph.custom_minimum_size.y = clampf(available.y - 394, 180, 400) if available.x < 930 else (160 if _split.vertical else 310)
 
 
-func _fit() -> void:
-	var room := (get_viewport_rect().size - Vector2(36, 36)).max(Vector2.ONE)
-	var factor := minf(1.0, minf(room.x / win_size.x, room.y / win_size.y))
-	panel.pivot_offset = win_size / 2.0
-	panel.scale = Vector2.ONE * factor
+func _change_branch(index: int) -> void:
+	_set_branch(index)
+	_show_intro()
 
 
-func _zoom(caption: String) -> void:
-	if caption == "1×":
-		_graph.reset_zoom()
-	else:
-		_graph.zoom_at(1.25 if caption == "+" else 0.8, _graph.size / 2.0)
+func _set_branch(index: int) -> void:
+	_branch.select(index)
+	_branch.tooltip_text = _branch.get_item_tooltip(index)
+	for i in _branch_list.get_child_count():
+		_branch_list.get_child(i).set_pressed_no_signal(i == index)
+	_graph.show_branch(_branch.get_item_metadata(index))
 
 
 func _on_open() -> void:
@@ -88,38 +139,29 @@ func _on_open() -> void:
 	var focus := _selected
 	if focus.is_empty() and Skills.free_points() > 0:
 		for node in Skills.data.nodes:
-			if Skills.blocked_reason(node.id).is_empty() and not Skills.has(node.id):
+			if Skills.blocked_reason(node.id).is_empty():
 				focus = node.id
 				break
-	_graph.focus_node.call_deferred(focus)
+	if Skills.by_id.has(focus):
+		_choose_branch(focus)
+	_graph.reset_zoom()
 
 
 func refresh() -> void:
 	var cs := Loc.language == "cs"
-	_points.text = ("Body k utracení: %d   ·   ★ naučeno   + dostupné   · zamčeno" if cs else
-		"Points to spend: %d   ·   ★ learned   + available   · locked") % Skills.free_points()
-	_points.add_theme_font_size_override("font_size", 28 if Skills.free_points() > 0 else 24)
-	for c in _elements.get_children():
-		c.queue_free()
-	for i in Skills.data.elements.size():
-		var e: Dictionary = Skills.data.elements[i]
-		var known := Skills.knows_element(i)
-		var chip := Label.new()
-		chip.text = ("★ " if known else "") + Skills.txt(e.name)
-		chip.tooltip_text = "%s – %s" % [Skills.element_code(e.enum), Skills.txt(e.effect)]
-		chip.mouse_filter = Control.MOUSE_FILTER_STOP
-		chip.add_theme_color_override("font_color", Color(str(e.color)) if known else Color(0.45, 0.42, 0.5))
-		chip.add_theme_font_size_override("font_size", 22)
-		_elements.add_child(chip)
+	var points := Skills.free_points()
+	_points.text = ("Body k utracení: %d" if cs else "Points to spend: %d") % points
+	_points.add_theme_color_override("font_color", UiTheme.ACCENT if points > 0 else UiTheme.DIM)
 	buttons = _graph.buttons
-	if _selected == "":
-		_graph.refresh(_selected)
+	if _selected.is_empty():
 		_show_intro()
 	else:
 		select(_selected)
 
 
 func _show_intro() -> void:
+	_selected = ""
+	_graph.refresh("")
 	var cs := Loc.language == "cs"
 	var lines: Array = ["[b]%s[/b]" % ("Mixování elementů (reakce)" if cs else "Element mixing (reactions)")]
 	lines.append(("Zasáhni nepřítele jedním elementem a do %d s jiným – vznikne reakce. Funguje od začátku; uzel „Zesílené mixování“ v Alchymii ji zesílí." if cs else
@@ -135,18 +177,31 @@ func _show_intro() -> void:
 	for part in parts:
 		plain.append(str(part).replace("[b]", "").replace("[/b]", ""))
 	_detail.tooltip_text = "\n".join(plain)
-	_learn.text = "Vyber uzel" if cs else "Pick a node"
+	_help.tooltip_text = _detail.tooltip_text
+	_learn.hide()
+	_detail.scroll_to_line(0)
 	_learn.disabled = true
 
 
+func _choose_branch(id: String) -> void:
+	var branch := SkillGraph.branch_of(Skills.by_id[id])
+	for i in _branch.item_count:
+		if _branch.get_item_metadata(i) == branch:
+			_set_branch(i)
+			return
+
+
 func select(id: String) -> void:
+	if not Skills.by_id.has(id):
+		return
 	_selected = id
+	_choose_branch(id)
 	_detail.tooltip_text = ""
 	_graph.refresh(id)
 	var cs := Loc.language == "cs"
 	var n: Dictionary = Skills.by_id[id]
 	var why: String = Skills.blocked_reason(id)
-	var lines: Array = ["[font_size=28][b]%s[/b][/font_size]   %s %d   ·   %s %d" % [Skills.txt(n.name),
+	var lines: Array = ["[color=#e8b23a][b]%s[/b][/color]\n%s %d   ·   %s %d" % [Skills.txt(n.name),
 		"cena" if cs else "cost", int(n.cost), "úroveň" if cs else "level", int(n.level)]]
 	lines.append(Skills.txt(n.desc))
 	if not n.requires.is_empty():
@@ -160,14 +215,19 @@ func select(id: String) -> void:
 	elif why != "":
 		lines.append("[color=#ef9c87]%s[/color]" % why)
 	else:
-		lines.append("[color=#efbd73][b]%s[/b][/color]" % (("Můžeš koupit za %d %s." if cs else "You can buy it for %d point(s).") % [int(n.cost), _points_word(int(n.cost))]))
+		var cost := int(n.cost)
+		var points_word := _points_word(cost) if cs else ("point" if cost == 1 else "points")
+		lines.append("[color=#efbd73][b]%s[/b][/color]" % (("Můžeš koupit za %d %s." if cs else
+			"You can buy it for %d %s.") % [cost, points_word]))
 	if n.has("use"):
 		lines.append("[b]%s[/b] %s" % ["Jak to použít:" if cs else "How to use it:", Skills.txt(n.use)])
 	if str(n.get("code", "")) != "":
 		lines.append("[code]%s[/code]" % str(n.code).replace("[", "[lb]"))
 	_detail.text = "\n".join(lines)
+	_detail.scroll_to_line(0)
+	_learn.show()
 	_learn.disabled = why != "" or learned
-	_learn.text = ("Koupeno" if cs else "Bought") if learned else (("Koupit (%d)" if cs else "Buy (%d)") % int(n.cost))
+	_learn.text = ("Naučeno" if cs else "Learned") if learned else ("Naučit se" if cs else "Learn")
 
 
 static func _points_word(n: int) -> String:
