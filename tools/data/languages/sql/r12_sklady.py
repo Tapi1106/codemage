@@ -35,7 +35,7 @@ def fill(s):
                ("Po dvou druhých místech má RANK čtyřku, DENSE_RANK trojku.", "After two second places RANK says four, DENSE_RANK says three.")])
 
     s.fix("r12_q03", "accountant", ("Oprav: průběžný stav pokladny", "Fix: the running cash balance"),
-        ("Účetní má v tabulce pohyby sloupce den a zmena (kladná je příjem, záporná výdaj). Chce u každého dne vidět stav pokladny po tomto dni, ale pohled vypisuje na každém řádku stejné číslo. Oprav okno.",
+        ("Účetní má v tabulce pohyby sloupce den a zmena (kladná je příjem, záporná výdaj). Chce u každého dne vidět stav pokladny po tomto dni, ale dotaz vypisuje na každém řádku stejné číslo. Oprav okno.",
          "The accountant keeps a table pohyby (movements) with the columns den (day) and zmena (change, positive is income, negative spending). They want to see the balance after each day, but every row shows the same number. Fix the window."),
         starter=code("""
             SELECT den, SUM(zmena) OVER () AS stav
@@ -88,7 +88,7 @@ def fill(s):
                ("Prvnímu řádku chybí předchůdce a výpočet s prázdnou hodnotou je prázdný.", "The first row has no predecessor, and arithmetic with an empty value gives an empty value.")])
 
     s.write("r12_boss", "quartermaster", ("Zkouška: dva nejlepší z každé police", "Trial: the top two of every shelf"),
-        ("Mira má tabulku zbozi se sloupci police, nazev a prodano. Pro každou polici vypiš dva nejprodávanější kusy zboží: polici, název, pořadí a kolik procent z prodejů celé police to je (celé číslo, dolů). Shodné prodeje dostanou stejné pořadí přes RANK, takže u shody na druhém místě vypíšeš všechny. Police, kde se neprodalo nic, nevypisuj.",
+        ("Mira má tabulku zbozi se sloupci police, nazev a prodano. Pro každou polici vypiš dva nejprodávanější kusy zboží: polici, název, pořadí a kolik procent z prodejů celé police to je (celé číslo zaokrouhlené dolů). Shodné prodeje dostanou stejné pořadí přes RANK, takže u shody na druhém místě vypíšeš všechny. Police, kde se neprodalo nic, nevypisuj.",
          "Mira has a table zbozi with the columns police (shelf), nazev (name) and prodano (sold). For every shelf print its two best-selling goods: the shelf, the name, the rank and what percentage of that shelf's sales it makes (a whole number, rounded down). Equal sales share a rank through RANK, so a tie on second place prints all of them. Leave out shelves where nothing was sold."),
         starter=code("""
             SELECT police, nazev,
@@ -97,14 +97,13 @@ def fill(s):
             FROM zbozi;
         """),
         solution=code("""
-            WITH police_secteny AS (
+            SELECT police, nazev, poradi, prodano * 100 / celkem AS procent
+            FROM (
                 SELECT police, nazev, prodano,
                        RANK() OVER (PARTITION BY police ORDER BY prodano DESC) AS poradi,
                        SUM(prodano) OVER (PARTITION BY police) AS celkem
                 FROM zbozi
             )
-            SELECT police, nazev, poradi, prodano * 100 / celkem AS procent
-            FROM police_secteny
             WHERE poradi <= 2 AND celkem > 0;
         """),
         tests=[show_rows({"zbozi": table("police nazev prodano", ["A", "lano", 30], ["A", "olej", 60], ["A", "sůl", 10], ["B", "svíce", 5])},
@@ -115,11 +114,11 @@ def fill(s):
                          [["D", "vosk", 1, 60], ["D", "pytel", 2, 20], ["D", "knot", 2, 20]], "shoda na druhém místě"),
                hide_rows({"zbozi": table("police nazev prodano", ["E", "křída", 0], ["F", "med", 1])}, [["F", "med", 1, 100]], "police bez prodeje")],
         hints=[("Pořadí i součet se počítají uvnitř jedné police, takže obě okna mají stejné rozdělení.", "The rank and the sum are both worked out inside one shelf, so both windows share the same split."),
-               ("Na výsledek okna se nedá ptát ve WHERE téhož dotazu. Obal ho do WITH nebo poddotazu a filtruj až venku.", "You cannot filter on a window result in the same query's WHERE. Wrap it in WITH or a subquery and filter outside.")])
+               ("Na výsledek okna se nedá ptát ve WHERE téhož dotazu. Obal ho do poddotazu ve FROM a filtruj až venku.", "You cannot filter on a window result in the same query's WHERE. Wrap it in a subquery inside FROM and filter outside.")])
 
     # ---- malé úlohy polních úkolů
 
-    s.field(12, ("Tabulka body (jmeno, skore). Očísluj od nejlepšího.", "Table body (jmeno, skore). Number them from the best."),
+    s.field(12, ("Tabulka body (jmeno, skore). Vypiš jmeno a vedle pořadové číslo, nejlepší dostane 1.", "Table body (jmeno, skore). Print jmeno and a number next to it, the best gets 1."),
         starter="SELECT jmeno, ROW_NUMBER() OVER (ORDER BY skore) FROM body;\n",
         solution="SELECT jmeno, ROW_NUMBER() OVER (ORDER BY skore DESC) FROM body;\n",
         tests=[show_rows({"body": table("jmeno skore", ["Ida", 3], ["Lex", 8])}, [["Lex", 1], ["Ida", 2]]),
@@ -130,7 +129,7 @@ def fill(s):
         solution="SELECT poradi, SUM(kusy) OVER () FROM davky;\n",
         tests=[show_rows({"davky": table("poradi kusy", [1, 4], [2, 6])}, [[1, 10], [2, 10]]), show_rows({"davky": table("poradi kusy", [1, 2], [2, 2], [3, 1])}, [[1, 5], [2, 5], [3, 5]]),
                hide_rows({"davky": table("poradi kusy", [7, 0])}, [[7, 0]])])
-    s.field(12, ("Tabulka cesty (den, mile). Ke dni přidej míle z předchozího dne, první den NULL.", "Table cesty (den, mile). Next to each day add the miles of the previous day, NULL on the first."),
+    s.field(12, ("Tabulka cesty (den, mile). Ke každému dni přidej míle z předchozího dne, u prvního dne NULL.", "Table cesty (den, mile). Next to each day add the miles of the previous day, NULL on the first."),
         starter="SELECT den, LEAD(mile) OVER (ORDER BY den) FROM cesty;\n",
         solution="SELECT den, LAG(mile) OVER (ORDER BY den) FROM cesty;\n",
         tests=[show_rows({"cesty": table("den mile", [1, 5], [2, 9])}, [[1, None], [2, 5]]), show_rows({"cesty": table("den mile", [1, 3], [2, 1], [3, 7])}, [[1, None], [2, 3], [3, 1]]),
@@ -141,7 +140,7 @@ def fill(s):
         tests=[show_rows({"hrac": table("tym jmeno skore", ["A", "Ida", 5], ["B", "Lex", 9], ["A", "Ota", 7])}, [["A", "Ota", 1], ["A", "Ida", 2], ["B", "Lex", 1]]),
                show_rows({"hrac": table("tym jmeno skore", ["C", "Ema", 1])}, [["C", "Ema", 1]]),
                hide_rows({"hrac": table("tym jmeno skore", ["D", "Jan", 3], ["E", "Eva", 3])}, [["D", "Jan", 1], ["E", "Eva", 1]])])
-    s.field(12, ("Tabulka sklad (zbozi, kusy). Ke každému přidej pořadí podle kusů od největšího, shodní mají stejné.", "Table sklad (zbozi, kusy). Add a rank by pieces from the most, ties share."),
+    s.field(12, ("Tabulka sklad (zbozi, kusy). Ke každému zboží přidej pořadí podle kusů od největšího, stejné počty mají stejné pořadí.", "Table sklad (zbozi, kusy). Add a rank by pieces from the most, ties share."),
         starter="SELECT zbozi, ROW_NUMBER() OVER (ORDER BY kusy DESC) FROM sklad;\n",
         solution="SELECT zbozi, RANK() OVER (ORDER BY kusy DESC) FROM sklad;\n",
         tests=[show_rows({"sklad": table("zbozi kusy", ["sůl", 4], ["med", 4], ["lano", 1])}, [["sůl", 1], ["med", 1], ["lano", 3]]),

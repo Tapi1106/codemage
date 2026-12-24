@@ -7,8 +7,8 @@ CHECK_PARCELY = ("SELECT v.jmeno, p.cislo, p.vymera, (SELECT COUNT(*) FROM vlast
 
 def fill(s):
     s.write("r11_q01", "surveyor", ("Rozdělit pozemkovou knihu", "Splitting the land register"),
-        ("Zeměměřička má všechno v jedné tabulce parcely_vse se sloupci cislo, vlastnik a vymera a jména se v ní opakují. Založ tabulku vlastnici (id INTEGER PRIMARY KEY, jmeno TEXT UNIQUE), do které přijde každý vlastník jednou, a tabulku parcely (cislo INTEGER PRIMARY KEY, vlastnik_id, vymera), jejíž vlastnik_id ukazuje na vlastníka. Odkaz zapíšeš jako vlastnik_id INTEGER REFERENCES vlastnici (id).",
-         "The surveyor keeps everything in one table parcely_vse with the columns cislo (number), vlastnik (owner) and vymera (area), and the names repeat. Create a table vlastnici (id INTEGER PRIMARY KEY, jmeno TEXT UNIQUE) holding every owner once, and a table parcely (cislo INTEGER PRIMARY KEY, vlastnik_id, vymera) whose vlastnik_id points at the owner. Write the reference as vlastnik_id INTEGER REFERENCES vlastnici (id)."),
+        ("Zeměměřička má všechno v jedné tabulce parcely_vse se sloupci cislo, vlastnik a vymera a jména se v ní opakují. Skript už zakládá tabulku vlastnici (id, jmeno) a tabulku parcely (cislo, vlastnik_id, vymera), ve které je vlastnik_id zapsaný jako REFERENCES vlastnici (id), tedy odkaz na řádek vlastníka. Naplň je tak, aby v tabulce vlastnici byl každý vlastník jen jednou a každá parcela ukazovala na toho svého.",
+         "The surveyor keeps everything in one table parcely_vse with the columns cislo (number), vlastnik (owner) and vymera (area), and the names repeat. The script already creates the table vlastnici (id, jmeno) and the table parcely (cislo, vlastnik_id, vymera), where vlastnik_id is written as REFERENCES vlastnici (id), a link to the owner's row. Fill them so that every owner appears in vlastnici only once and every parcel points at the right one."),
         starter=code("""
             CREATE TABLE vlastnici (id INTEGER PRIMARY KEY, jmeno TEXT UNIQUE);
             CREATE TABLE parcely (
@@ -73,7 +73,7 @@ def fill(s):
                ("JOIN potřebuje podmínku ON, jinak spojí každý řádek s každým.", "A JOIN needs an ON condition, otherwise it pairs every row with every row.")])
 
     s.fix("r11_q03", "mayor", ("Oprav: domy bez čtvrti", "Fix: houses without a district"),
-        ("Starostka ukládá domy do tabulky, která odkazuje na čtvrti. Skript ale spadne s hláškou o cizím klíči, přestože soupis (sloupce cislo a ctvrt) je v pořádku. Zjisti, co v něm běží moc brzy.",
+        ("Starostka ukládá domy do tabulky, která odkazuje na čtvrti. Skript ale spadne s hláškou o cizím klíči, přestože tabulka soupis (sloupce cislo a ctvrt) je v pořádku. Zjisti, co v něm běží moc brzy.",
          "The mayor stores houses in a table that refers to districts. The script stops with a foreign key message, although the list soupis (columns cislo, number, and ctvrt, district) is fine. Find out what runs too early."),
         starter=code("""
             CREATE TABLE ctvrti (nazev TEXT PRIMARY KEY);
@@ -100,7 +100,7 @@ def fill(s):
                ("Nejdřív rodič, potom potomek.", "The parent first, then the child.")])
 
     s.blanks("r11_q04", "notary", ("Doplň: dluhy poplatníků", "Fill in: what taxpayers owe"),
-        ("Notářka si chce pořádně založit daňovou knihu a mít pohled dluh se součtem dlužných částek pro každého, i kdo nic nedluží (0). Zdrojem jsou tabulky lide (id, jmeno) a vydaje (poplatnik, castka). Doplň chybějící slova.",
+        ("Notářka si chce pořádně založit daňovou knihu a mít pohled dluh se součtem dlužných částek pro každého, i pro toho, kdo nic nedluží (0). Zdrojem jsou tabulky lide (id, jmeno) a vydaje (poplatnik, castka). Doplň chybějící slova.",
          "The notary wants a proper tax book and a view dluh (debt) with the sum each person owes, including people who owe nothing (0). The sources are the tables lide (id, jmeno) and vydaje (poplatnik, castka). Fill in the missing words."),
         starter=code("""
             CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);
@@ -167,7 +167,7 @@ def fill(s):
                ("Potřebuješ spojení, seskupení po mostech a náhradu pro prázdný součet.", "You need a join, grouping by bridge and a replacement for the empty sum.")])
 
     s.predict("r11_q06", "surveyor", ("Předpověz: okno do tabulky", "Predict: a window into the table"),
-        ("Zeměměřička si nad parcelami založila pohled a potom v tabulce ještě škrtala a přidávala. Pohled není kopie, je to uložený dotaz. Co skript vypíše?",
+        ("Zeměměřička si nad parcelami založila pohled a potom v tabulce ještě přidávala a měnila řádky. Pohled není kopie, je to uložený dotaz. Co skript vypíše?",
          "The surveyor made a view over the parcels and then kept adding and changing rows in the table. A view is not a copy, it is a stored query. What does the script print?"),
         code("""
             CREATE TABLE parcely (cislo INTEGER PRIMARY KEY, vymera INTEGER);
@@ -251,7 +251,7 @@ def fill(s):
         solution="CREATE VIEW levne AS SELECT nazev FROM zbozi WHERE cena <= 10;\nSELECT nazev FROM levne;\n",
         tests=[show_rows({"zbozi": table("nazev cena", ["sůl", 3], ["meč", 40])}, [["sůl"]]), show_rows({"zbozi": table("nazev cena", ["chléb", 10])}, [["chléb"]]),
                hide_rows({"zbozi": table("nazev cena", ["zlato", 11])}, [])])
-    s.field(11, ("Vypiš jméno autora ke každé knize. Tabulky autori (id, jmeno) a knihy (nazev, autor_id).", "Print the author's name next to each book. Tables autori (id, jmeno) and knihy (nazev, autor_id)."),
+    s.field(11, ("Vypiš ke každé knize název a jméno autora. Tabulky autori (id, jmeno) a knihy (nazev, autor_id).", "Print the title of every book and its author's name. Tables autori (id, jmeno) and knihy (nazev, autor_id)."),
         starter="SELECT k.nazev, a.jmeno FROM knihy AS k JOIN autori AS a ON a.id = k.nazev;\n",
         solution="SELECT k.nazev, a.jmeno FROM knihy AS k JOIN autori AS a ON a.id = k.autor_id;\n",
         tests=[show_rows({"autori": table("id jmeno", [1, "Ota"]), "knihy": table("nazev autor_id", ["Mapy", 1])}, [["Mapy", "Ota"]]),

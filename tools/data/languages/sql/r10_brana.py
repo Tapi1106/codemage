@@ -69,8 +69,8 @@ def fill(s):
                ("Spojení zachovává všechny řádky zleva a prázdné místo po chybějícím slovu se dá nahradit.", "Use a join that keeps every row on the left, then replace the empty spot of a missing word.")])
 
     s.fix("r10_q03", "linker", ("Oprav: přehozený sklad", "Fix: the swapped warehouse"),
-        ("Spojovač zakládá tabulku sklad z dodávky (sloupce nazev a pocet) a vypisuje, čeho je aspoň kus. Jenže místo názvů vidí čísla a místo čísel názvy. Najdi, kde se to přehodilo.",
-         "The linker builds the table sklad (warehouse) from a delivery (columns nazev and pocet, name and count) and prints what there is at least one of. Instead of names he sees numbers and instead of numbers names. Find where they got swapped."),
+        ("Spojovač plní tabulku sklad z dodávky (tabulka dodavka se sloupci nazev a pocet) a vypisuje, čeho je aspoň kus. Jenže místo názvů vidí čísla a místo čísel názvy. Najdi, kde se to přehodilo.",
+         "The linker fills the table sklad (warehouse) from a delivery (table dodavka with the columns nazev and pocet, name and count) and prints what there is at least one of. Instead of names he sees numbers and instead of numbers names. Find where they got swapped."),
         starter=code("""
             CREATE TABLE sklad (nazev TEXT, kusy INTEGER);
 
@@ -150,8 +150,8 @@ def fill(s):
                ("Vzpomeň si, jak se říká „vlož do“, „seskup podle“ a „nastav“.", "Recall how you say insert into, group by and set.")])
 
     s.parsons("r10_q06", "linker", ("Seřaď: cesty bez koleček", "Put in order: paths without loops"),
-        ("Spojovač opisuje cesty (tabulka cesty se sloupci odkud a cil) do tabulky spoje a maže ty, které vedou tam, kde začaly. Potom je vypíše. Seřaď řádky, dva nepatří nikam.",
-         "The linker copies the paths (table cesty with the columns odkud, from, and cil, destination) into the table spoje and removes those that lead back to where they began. Then he prints them. Order the lines, two do not belong."),
+        ("Spojovač opisuje cesty (tabulka cesty se sloupci odkud a cil) do tabulky spoje a maže z ní ty, které vedou tam, kde začaly. Potom vypíše, co zbylo. Seřaď řádky, dva nepatří nikam.",
+         "The linker copies the paths (table cesty with the columns odkud, from, and cil, destination) into the table spoje and removes from it those that lead back to where they began. Then he prints what is left. Order the lines, two do not belong."),
         lines=["CREATE TABLE spoje (od TEXT, kam TEXT);",
                "INSERT INTO spoje SELECT odkud, cil FROM cesty;",
                "DELETE FROM spoje WHERE od = kam;",
@@ -164,8 +164,8 @@ def fill(s):
                ("Sloupce nové tabulky se jmenují od a kam, ne jako ve zdroji.", "The columns of the new table are od and kam, not the names from the source.")])
 
     s.predict("r10_q07", "courier", ("Předpověz: balíky na cestě", "Predict: parcels on the way"),
-        ("Kurýr si založil tabulku balíků. Sloupec stav má výchozí hodnotu, kterou dostane řádek, když ji nezadáš. COUNT(*) počítá řádky, COUNT(komu) jen neprázdná jména. Co skript vypíše?",
-         "The courier made a parcel table. The column stav (state) has a default value that a row gets when you give none. COUNT(*) counts rows, COUNT(komu) counts only non-empty names. What does the script print?"),
+        ("Kurýr si založil tabulku balíků. Sloupec stav má výchozí hodnotu, kterou dostane řádek, když ji nezadáš. COUNT(*) počítá všechny řádky, COUNT(komu) jen ty s vyplněným jménem. Co skript vypíše?",
+         "The courier made a parcel table. The column stav (state) has a default value that a row gets when you give none. COUNT(*) counts all rows, COUNT(komu) only those with a name filled in. What does the script print?"),
         code("""
             CREATE TABLE baliky (id INTEGER PRIMARY KEY, komu TEXT, stav TEXT DEFAULT 'čeká');
             INSERT INTO baliky (komu) VALUES ('Ota'), ('Lex');
@@ -203,7 +203,7 @@ def fill(s):
                ("Staré se musí odklidit dřív, než vznikne nové.", "The old one has to be cleared away before the new one is made.")])
 
     s.write("r10_boss", "gatekeeper", ("Zkouška: účty Brány", "Trial: the Gate's accounts"),
-        ("Poslední zkouška Brány. Tabulka zaznamy má sloupce jmeno a zlato. Některé záznamy jsou vadné: chybí jméno, chybí částka, nebo je částka záporná. Založ tabulku platne jen s dobrými záznamy a vypiš pro každého jeho jméno, počet záznamů a součet zlata, od nejvyššího součtu, při shodě podle jména. Na konec přidej řádek celkem s počtem a součtem všech platných záznamů (bez záznamů 0 a 0). Když spojíš dva dotazy přes UNION ALL, řadí ORDER BY celek, proto si řádek celkem označ pomocným sloupcem v poddotazu.",
+        ("Poslední zkouška Brány. Tabulka zaznamy má sloupce jmeno a zlato. Některé záznamy jsou vadné: chybí jméno, chybí částka, nebo je částka záporná. Založ tabulku platne jen s dobrými záznamy a vypiš pro každého jeho jméno, počet záznamů a součet zlata, od nejvyššího součtu, při shodě podle jména. Na konec výpisu přidej řádek celkem s počtem a součtem všech platných záznamů (bez záznamů 0 a 0). Když spojíš dva dotazy přes UNION ALL, řadí ORDER BY celek, proto si řádek celkem označ pomocným sloupcem v poddotazu.",
          "The Gate's last trial. The table zaznamy (records) has the columns jmeno (name) and zlato (gold). Some records are faulty: the name is missing, the amount is missing or the amount is negative. Create a table platne (valid) holding only the good records and print each person's name, number of records and total gold, highest total first, ties by name. At the end add a row celkem with the number and sum of all valid records (0 and 0 when there are none). With UNION ALL the ORDER BY sorts the whole result, so mark the celkem row with a helper column inside a subquery."),
         starter=code("""
             CREATE TABLE platne (jmeno TEXT, zlato INTEGER);
@@ -249,7 +249,7 @@ def fill(s):
         starter="CREATE TABLE hodnoty (h INTEGER);\nSELECT x * 2 FROM vstup;\nSELECT h FROM hodnoty;\n",
         solution="CREATE TABLE hodnoty (h INTEGER);\nINSERT INTO hodnoty SELECT x * 2 FROM vstup;\nSELECT h FROM hodnoty;\n",
         tests=[show_rows({"vstup": table("x", [4])}, [[8]]), show_rows({"vstup": table("x", [7])}, [[14]]), hide_rows({"vstup": table("x", [0])}, [[0]])])
-    s.field(10, ("Skript mění všechny řádky, má snížit o 1 jen sklad s druhem olej. Sloupce: druh, kusy.", "The script changes every row, it should lower only the oil stock by 1. Columns: druh, kusy."),
+    s.field(10, ("Skript snižuje všechny zásoby v tabulce stav (druh, kusy), ale o 1 má ubýt jen olej.", "The script lowers every stock in the table stav (druh, kusy), but only the oil (olej) should drop by 1."),
         starter="UPDATE stav SET kusy = kusy - 1;\nSELECT druh, kusy FROM stav;\n",
         solution="UPDATE stav SET kusy = kusy - 1 WHERE druh = 'olej';\nSELECT druh, kusy FROM stav;\n",
         tests=[show_rows({"stav": table("druh kusy", ["olej", 3], ["smůla", 2])}, [["olej", 2], ["smůla", 2]]),
@@ -259,7 +259,7 @@ def fill(s):
         solution="DELETE FROM pokus WHERE hodnota < 0;\nSELECT hodnota FROM pokus;\n",
         tests=[show_rows({"pokus": table("hodnota", [5], [-1])}, [[5]]), show_rows({"pokus": table("hodnota", [-3], [2], [8])}, [[2], [8]]),
                hide_rows({"pokus": table("hodnota", [0], [-9])}, [[0]])])
-    s.field(10, ("Přehled počtu hostí z tabulky hoste (sloupec jmeno) má být v tabulce pocty.", "The guest count from the table hoste (column jmeno) should end up in the table pocty."),
+    s.field(10, ("Do tabulky pocty má přijít počet hostů z tabulky hoste (sloupec jmeno).", "The guest count from the table hoste (column jmeno) should end up in the table pocty."),
         starter="CREATE TABLE pocty (n INTEGER);\nINSERT INTO pocty SELECT jmeno FROM hoste;\nSELECT n FROM pocty;\n",
         solution="CREATE TABLE pocty (n INTEGER);\nINSERT INTO pocty SELECT COUNT(*) FROM hoste;\nSELECT n FROM pocty;\n",
         tests=[show_rows({"hoste": table("jmeno", ["Iva"], ["Jan"])}, [[2]]), show_rows({"hoste": table("jmeno", ["Ema"])}, [[1]]),

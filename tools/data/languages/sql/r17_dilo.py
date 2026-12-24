@@ -9,8 +9,8 @@ PREHLEDY = ("SELECT 'v', cislo, tema, pro, proti, stav, schvalenych FROM vysledk
 
 def fill(s):
     s.blanks("r17_q01", "artisan", ("Dílo 1: kniha Rady", "Work 1: the Council's book"),
-        ("První část díla: tabulky evidence Rady s pravidly, která je ochrání. Jména členů musí být vyplněná a různá, stupeň je 1 až 5, hlas patří existujícímu členovi a zasedání, volba je pro, proti nebo zdržel a jeden člen hlasuje na zasedání jednou. Data z tabulek novi_clenove, nova_zasedani a nove_hlasy se nahrají tak, že vadné řádky se přeskočí. Doplň chybějící slova.",
-         "The first part of the work: the tables of the Council's register with rules that protect them. Member names must be filled in and unique, the rank is 1 to 5, a vote belongs to an existing member and meeting, the choice is pro (for), proti (against) or zdržel (abstain) and a member votes once per meeting. Data from the tables novi_clenove, nova_zasedani and nove_hlasy is loaded so that faulty rows are skipped. Fill in the missing words."),
+        ("První část díla: tabulky evidence Rady s pravidly, která je ochrání. Jména členů musí být vyplněná a různá, stupeň je 1 až 5, hlas patří existujícímu členovi a zasedání, volba je pro, proti nebo zdržel a jeden člen hlasuje na zasedání jednou. Data se nahrávají z tabulek novi_clenove, nova_zasedani a nove_hlasy. Řádky s chybným jménem, stupněm nebo volbou a druhý hlas téhož člena se mají přeskočit. Stupeň i volba jsou v datech vždy vyplněné. Hlasy v datech odkazují jen na řádky, které se opravdu nahrají, protože porušený cizí klíč by skript zastavil i s IGNORE. Doplň chybějící slova.",
+         "The first part of the work: the tables of the Council's register with rules that protect them. Member names must be filled in and unique, the rank is 1 to 5, a vote belongs to an existing member and meeting, the choice is pro (for), proti (against) or zdržel (abstain) and a member votes once per meeting. The data comes from the tables novi_clenove, nova_zasedani and nove_hlasy. Rows with a faulty name, rank or choice and a second vote of the same member should be skipped. The rank and the choice are always filled in. The votes refer only to rows that really get loaded, because a broken foreign key would stop the script even with IGNORE. Fill in the missing words."),
         starter=code("""
             CREATE TABLE clenove (
                 id INTEGER PRIMARY KEY,
@@ -61,9 +61,9 @@ def fill(s):
         hints=[("Každé prázdné místo je jedno z pravidel nebo jedno slovo, které přeskočí vadný řádek.", "Each gap is one of the rules or one word that skips a faulty row."),
                ("Pravidla tabulky: povinná hodnota, kontrola rozsahu, odkaz, jedinečná dvojice.", "Table rules: a required value, a range check, a reference, a unique pair.")])
 
-    s.modify("r17_q02", "grandmaster", ("Dílo 2: neprůstřelná urna", "Work 2: the proof-proof ballot box"),
-        ("Druhá část: hlasy přicházejí po jednom z tabulky prichozi (poradi, zasedani, clen, volba) a skript každý zapíše do deníku. Teď ale zapisuje i nesmysly. Uprav ho: hlas od člena, který v tabulce clenove není, se tiše zahodí, stejně jako druhý hlas téhož člena na tomtéž zasedání. Zahozený hlas se do deníku nedostane. Podmínku, která se ptá do tabulek, napiš dovnitř triggeru: SELECT RAISE(IGNORE) WHERE …;",
-         "The second part: votes arrive one by one from the table prichozi (poradi, order, zasedani, meeting, clen, member, volba, choice) and the script writes every one into the log. Now it records nonsense too. Change it: a vote from a member not in the table clenove is silently dropped, and so is a second vote of the same member at the same meeting. A dropped vote never reaches the log. Put a condition that looks into tables inside the trigger: SELECT RAISE(IGNORE) WHERE …;"),
+    s.modify("r17_q02", "grandmaster", ("Dílo 2: neprůstřelná urna", "Work 2: the tamper-proof ballot box"),
+        ("Druhá část: hlasy přicházejí po jednom z tabulky prichozi (poradi, zasedani, clen, volba) a skript každý zapíše do deníku. Teď ale zapisuje i nesmysly. Uprav ho: hlas od člena, který v tabulce clenove není, se tiše zahodí, stejně jako druhý hlas téhož člena na tomtéž zasedání. Zahozený hlas se do deníku nedostane. Podmínku můžeš napsat za WHEN, nebo dovnitř triggeru jako SELECT RAISE(IGNORE) WHERE …;",
+         "The second part: votes arrive one by one from the table prichozi (poradi, zasedani, clen, volba: order, meeting, member, choice) and the script writes every one into the log. Now it records nonsense too. Change it: a vote from a member not in the table clenove is silently dropped, and so is a second vote of the same member at the same meeting. A dropped vote never reaches the log. You can put the condition after WHEN, or inside the trigger as SELECT RAISE(IGNORE) WHERE …;"),
         starter=code("""
             CREATE TABLE hlasy (zasedani INTEGER, clen INTEGER, volba TEXT);
             CREATE TABLE denik (zapis TEXT);
@@ -80,7 +80,7 @@ def fill(s):
             CREATE TABLE hlasy (zasedani INTEGER, clen INTEGER, volba TEXT);
             CREATE TABLE denik (zapis TEXT);
 
-            -- Podmínka stojí uvnitř triggeru, protože se ptá do tabulek.
+            -- Dva důvody k zahození v jedné podmínce.
             CREATE TRIGGER kontrola BEFORE INSERT ON hlasy
             BEGIN
                 SELECT RAISE(IGNORE)
@@ -107,7 +107,7 @@ def fill(s):
                ("Potřebuješ trigger se dvěma důvody k zahození v jedné podmínce, každý se ptá do jiné tabulky.", "You need a trigger with two reasons to drop a row in one condition, each looking into a different table.")])
 
     s.write("r17_boss", "grandmaster", ("Mistrovské dílo", "The masterwork"),
-        ("Třetí část, která korunuje dílo. Dostaneš tabulky clenove (id, jmeno), zasedani (cislo, tema) a hlasy (zasedani, clen, volba). Založ dva pohledy. vysledky: cislo, tema, pro (počet hlasů pro), proti, stav (schváleno když je pro víc než proti, zamítnuto když naopak, nerozhodnuto při shodě aspoň s jedním hlasem, bez hlasů když nikdo nehlasoval) a schvalenych (kolik zasedání s nejvýš tímto číslem bylo schváleno). ucast: jmeno, hlasovani (kolikrát člen hlasoval, zdržení se počítá) a poradi podle počtu hlasování od nejvyššího, shodní mají stejné pořadí. Do obou patří i zasedání a členové bez hlasů.",
+        ("Třetí část, která korunuje dílo. Dostaneš tabulky clenove (id, jmeno), zasedani (cislo, tema) a hlasy (zasedani, clen, volba). Založ dva pohledy. vysledky: cislo, tema, pro (počet hlasů pro), proti, stav (schváleno, když je pro víc než proti, zamítnuto, když je to naopak, nerozhodnuto při shodě, pokud aspoň někdo hlasoval, třeba i jen zdržením, a bez hlasů, když nehlasoval nikdo) a schvalenych (kolik zasedání od prvního až po toto číslo bylo schváleno, toto včetně). ucast: jmeno, hlasovani (kolikrát člen hlasoval, zdržení se počítá) a poradi podle počtu hlasování od nejvyššího, shodní mají stejné pořadí. Do pohledů patří i zasedání a členové bez hlasů.",
          "The third part, the crown of the work. You get the tables clenove (id, jmeno), zasedani (cislo, tema) and hlasy (zasedani, clen, volba). Create two views. vysledky: cislo, tema, pro (votes for), proti (votes against), stav (schváleno when for beats against, zamítnuto when it is the other way round, nerozhodnuto on a tie with at least one vote, bez hlasů when nobody voted) and schvalenych (how many meetings with a number up to this one were approved). ucast: jmeno, hlasovani (how many times the member voted, abstaining counts) and poradi, the rank by number of votes from the highest, equal ones share a rank. Both include meetings and members with no votes."),
         starter=code("""
             CREATE VIEW vysledky AS
@@ -177,20 +177,20 @@ def fill(s):
         starter="SELECT COUNT(*) FROM hlasy;\n",
         solution="SELECT COUNT(*) FROM hlasy WHERE volba = 'pro';\n",
         tests=[show_rows({"hlasy": table("volba", ["pro"], ["proti"])}, [[1]]), show_rows({"hlasy": table("volba", ["pro"], ["pro"], ["zdržel"])}, [[2]]), hide_rows({"hlasy": table("volba", ["proti"])}, [[0]])])
-    s.field(17, ("Skript má založit tabulku rada(jmeno), do které nesmí prázdné jméno, a vložit vyplněná jména ze vstup(jmeno).", "Create the table rada(jmeno) that refuses an empty name and insert the filled names from vstup(jmeno)."),
+    s.field(17, ("Skript má založit tabulku rada (jmeno), do které se prázdné jméno nedostane, a vložit do ní vyplněná jména z tabulky vstup (jmeno).", "The script should create the table rada (jmeno) that refuses an empty name and insert the filled names from the table vstup (jmeno)."),
         starter="CREATE TABLE rada (jmeno TEXT NOT NULL);\nINSERT INTO rada SELECT jmeno FROM vstup;\nSELECT jmeno FROM rada;\n",
         solution="CREATE TABLE rada (jmeno TEXT NOT NULL);\nINSERT OR IGNORE INTO rada SELECT jmeno FROM vstup;\nSELECT jmeno FROM rada;\n",
         tests=[show_rows({"vstup": table("jmeno", ["Vela"], [None])}, [["Vela"]]), show_rows({"vstup": table("jmeno", ["Orm"], ["Lex"])}, [["Orm"], ["Lex"]]), hide_rows({"vstup": table("jmeno", [None])}, [])])
-    s.field(17, ("Pohled prehled má ukázat členy od nejvyššího stupně. Tabulka clen(jmeno, stupen), při shodě podle jména.", "The view prehled should list members from the highest rank. Table clen(jmeno, stupen), ties by name."),
+    s.field(17, ("Pohled prehled má vypsat jména z tabulky clen (jmeno, stupen) od nejvyššího stupně, při stejném stupni podle abecedy.", "The view prehled should list the names from the table clen (jmeno, stupen) from the highest rank, equal ranks in alphabetical order."),
         starter="CREATE VIEW prehled AS SELECT jmeno FROM clen ORDER BY stupen;\nSELECT jmeno FROM prehled;\n",
         solution="CREATE VIEW prehled AS SELECT jmeno FROM clen ORDER BY stupen DESC, jmeno;\nSELECT jmeno FROM prehled;\n",
         tests=[query_ordered([["Ida", 2], ["Lex", 4]], ["Lex", "Ida"]), query_ordered([["Vela", 3], ["Orm", 3], ["Brok", 1]], ["Orm", "Vela", "Brok"]),
                query_ordered([["Jan", 1]], ["Jan"], visible=False)])
-    s.field(17, ("Trigger má po vložení do hlasy(clen) zapsat do denik(zapis) text hlas: a jméno. Vstup je tabulka vstup(clen).", "After an insert into hlasy(clen) the trigger should write hlas: and the name into denik(zapis). The input is vstup(clen)."),
+    s.field(17, ("Po každém vložení do tabulky hlasy (clen) má trigger zapsat do denik (zapis) text jako hlas: Orm. Jména přicházejí z tabulky vstup (clen).", "After every insert into hlasy (clen) the trigger should write a text such as hlas: Orm into denik (zapis). The names come from the table vstup (clen)."),
         starter="CREATE TABLE hlasy (clen TEXT);\nCREATE TABLE denik (zapis TEXT);\nCREATE TRIGGER t AFTER INSERT ON hlasy BEGIN INSERT INTO denik VALUES ('hlas: ' + NEW.clen); END;\nINSERT INTO hlasy SELECT clen FROM vstup;\nSELECT zapis FROM denik;\n",
         solution="CREATE TABLE hlasy (clen TEXT);\nCREATE TABLE denik (zapis TEXT);\nCREATE TRIGGER t AFTER INSERT ON hlasy BEGIN INSERT INTO denik VALUES ('hlas: ' || NEW.clen); END;\nINSERT INTO hlasy SELECT clen FROM vstup;\nSELECT zapis FROM denik;\n",
         tests=[show_rows({"vstup": table("clen", ["Orm"])}, [["hlas: Orm"]]), show_rows({"vstup": table("clen", ["Lex"], ["Ida"])}, [["hlas: Lex"], ["hlas: Ida"]]), hide_rows({"vstup": table("clen")}, [])])
-    s.field(17, ("Tabulka body(clen, pocet). Vypiš pro každého součet a jen ty se součtem aspoň 5.", "Table body(clen, pocet). Print each member's total, only those with at least 5."),
+    s.field(17, ("Tabulka body (clen, pocet). Vypiš členy, kteří mají v součtu aspoň 5 bodů, a k nim ten součet.", "Table body (clen, pocet). Print the members with at least 5 points in total, together with that total."),
         starter="SELECT clen, SUM(pocet) FROM body WHERE pocet >= 5 GROUP BY clen;\n",
         solution="SELECT clen, SUM(pocet) FROM body GROUP BY clen HAVING SUM(pocet) >= 5;\n",
         tests=[show_rows({"body": table("clen pocet", ["Ida", 3], ["Ida", 3], ["Lex", 4])}, [["Ida", 6]]), show_rows({"body": table("clen pocet", ["Ota", 5])}, [["Ota", 5]]),

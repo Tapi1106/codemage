@@ -59,7 +59,7 @@ def fill(s):
         """, [["{([])}"], ["([)]"]])
 
     challenge("m_pairs", "dvojice", ["cisla", "soucet"],
-        "Tabulka cisla má sloupce poradi a hodnota, sloupec soucet v tabulce vstup cílový součet. Vypiš, kolik dvojic různých řádků (každou jednou) má součet hodnot roven soucet.",
+        "Tabulka cisla má sloupce poradi a hodnota a sloupec soucet v tabulce vstup udává cílový součet. Vypiš, u kolika dvojic různých řádků dávají hodnoty v součtu právě tolik. Každou dvojici počítej jen jednou.",
         "The table cisla has the columns poradi and hodnota, the column soucet in the table vstup holds the target. Print how many pairs of different rows (each counted once) have values adding up to soucet.",
         """
             SELECT COUNT(*)

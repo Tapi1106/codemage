@@ -62,8 +62,8 @@ def fill(s):
                ("Dotaz provede stejný výpočet pro každý řádek tabulky. Cyklus nepotřebuješ.", "The query runs the same calculation for every row of the table. You need no loop.")])
 
     s.blanks("r1_e4", "villager", ("Doplň: cedulky na košíky", "Fill in: labels for the baskets"),
-        ("Každý košík na trhu má mít cedulku se jménem majitele a počtem vajec, třeba Anežka: 12. Texty se v SQL lepí k sobě dvěma svislými čarami, 'pod' || 'kova' dá podkova. Doplň, co chybí.",
-         "Every basket at the market needs a label with the owner's name and the number of eggs, such as Anežka: 12. SQL glues texts together with two vertical bars, 'pod' || 'kova' gives podkova. Fill in what is missing."),
+        ("Každý košík na trhu má mít cedulku se jménem majitele a počtem vajec, třeba Anežka: 12. Texty se v SQL lepí k sobě dvěma svislými čarami: 'pod' || 'kova' dá podkova. Doplň, co chybí.",
+         "Every basket at the market needs a label with the owner's name and the number of eggs, such as Anežka: 12. SQL glues texts together with two vertical bars: 'pod' || 'kova' gives podkova. Fill in what is missing."),
         starter=code("""
             SELECT majitel ____ ': ' ____ vejce
             FROM kosiky;
@@ -79,13 +79,13 @@ def fill(s):
                ("Číslo se při lepení samo změní na text.", "A number turns into text by itself when glued.")])
 
     s.parsons("r1_e5", "smith", ("Seřaď: řetězy z jedné tyče", "Put in order: chains from one bar"),
-        ("Z každé tyče kovář odřízne 3 cm okují a ze zbytku ková oka po 4 cm. Dotaz vypíše označení tyče a kolik celých ok z ní bude. Seřaď řádky, dva nepatří nikam.",
-         "The smith trims 3 cm of scale from every bar and forges links of 4 cm from the rest. The query prints the bar's mark and how many whole links it gives. Order the lines, two do not belong."),
+        ("Kovář z každé tyče nejdřív uřízne 3 cm ohořelého konce a ze zbytku ková oka po 4 cm. Dotaz vypíše označení tyče a kolik celých ok z ní bude. Seřaď řádky, dva nepatří nikam.",
+         "The smith first cuts a burnt 3 cm end off every bar and forges links of 4 cm from the rest. The query prints the bar's mark and how many whole links it gives. Order the lines, two do not belong."),
         lines=["SELECT znacka,", "       (delka - 3) / 4 AS oka", "FROM tyce;"],
         distractors=["       delka - 3 / 4 AS oka", "FROM oka;"],
         tests=[show_rows({"tyce": table("znacka delka", ["A", 43], ["B", 25])}, [["A", 10], ["B", 5]]),
                show_rows({"tyce": table("znacka delka", ["C", 7])}, [["C", 1]]),
-               hide_rows({"tyce": table("znacka delka", ["D", 3], ["E", 102])}, [["D", 0], ["E", 24]], "jen okuje")],
+               hide_rows({"tyce": table("znacka delka", ["D", 3], ["E", 102])}, [["D", 0], ["E", 24]], "samý ohořelý konec")],
         hints=[("Nejdřív se odřízne, teprve potom dělí. Co to zařídí?", "First you trim, only then you divide. What makes that happen?"),
                ("Za AS je jméno výsledku. Tabulka, ze které se čte, stojí za FROM.", "The name after AS belongs to the result. The table you read from follows FROM.")])
 
@@ -112,7 +112,7 @@ def fill(s):
                  ("První sloupec se jen opíše, druhý se spočítá z dalších dvou.", "The first column is copied, the second is computed from two others.")))
 
     s.write("r1_q03", "smith", ("Hřebíky pro stáje", "Nails for the stables"),
-        ("Do tabulky staje kovář zapisuje jméno stáje, počet koní a rezervu hřebíků. Kůň má čtyři podkovy a každá drží na šesti hřebících. Vypiš jméno stáje a sloupec hrebiky s počtem hřebíků pro všechny koně i s rezervou. Sloupec výsledku pojmenuješ slovem AS.",
+        ("Do tabulky staje si kovář zapisuje jméno stáje (jmeno), počet koní (kone) a náhradní hřebíky (rezerva). Kůň má čtyři podkovy a každá drží na šesti hřebících. Vypiš jméno stáje a sloupec hrebiky s počtem hřebíků pro všechny koně i s náhradními. Sloupec výsledku pojmenuješ slovem AS.",
          "In the table staje the smith records the stable's name (jmeno), the number of horses (kone) and spare nails (rezerva). A horse has four shoes and each one takes six nails. Print the stable's name and a column hrebiky with the nails for all horses including the spares. The word AS names a result column."),
         starter=code("""
             SELECT jmeno, kone AS hrebiky
@@ -257,7 +257,7 @@ def fill(s):
                "Pocestný čte na rozcestníku {result} a raději se ptá znovu.", "A traveller reads {result} on the signpost and asks again to be sure."))
 
     s.write("r1_road_lanterns", "road_mender", ("Štěrk do výmolů", "Gravel for the potholes"),
-        ("V tabulce vymoly má cestářka misto, delku a sirku díry v metrech. Na metr čtvereční padnou 3 kbelíky štěrku a na vozík se jich vejde 10. Vypiš misto, kolik plných vozíků je potřeba a kolik kbelíků k tomu zbude donést v ruce.",
+        ("Cestářka má v tabulce vymoly u každé díry místo (misto), délku (delka) a šířku (sirka) v metrech. Na metr čtvereční padnou 3 kbelíky štěrku a na vozík se jich vejde 10. Vypiš misto, kolik plných vozíků je potřeba a kolik kbelíků k tomu zbude donést v ruce.",
          "In the table vymoly the road mender keeps the place (misto), length (delka) and width (sirka) of every pothole in metres. A square metre takes 3 buckets of gravel and a cart holds 10. Print the place, the number of full carts and how many buckets are left to carry by hand."),
         starter=code("""
             SELECT misto, delka * sirka
@@ -308,7 +308,7 @@ def fill(s):
         solution="SELECT cislo % 10\nFROM zamky;\n",
         tests=[show_rows({"zamky": table("cislo", [347])}, [[7]]), show_rows({"zamky": table("cislo", [20], [61])}, [[0], [1]]),
                hide_rows({"zamky": table("cislo", [5])}, [[5]])])
-    s.field(1, ("Tabulka sipy: vypiš text jako Zbývá 7, číslo je ve sloupci kusy.", "Table sipy: print a text such as Zbývá 7 (7 left), the number is in the column kusy."),
+    s.field(1, ("Tabulka sipy: vypiš text jako Zbývá 7. Číslo je ve sloupci kusy.", "Table sipy: print a text such as Zbývá 7 (7 left), the number is in the column kusy."),
         starter="SELECT 'Zbývá ' + kusy\nFROM sipy;\n",
         solution="SELECT 'Zbývá ' || kusy\nFROM sipy;\n",
         tests=[show_rows({"sipy": table("kusy", [7])}, [["Zbývá 7"]]), show_rows({"sipy": table("kusy", [12])}, [["Zbývá 12"]]),
