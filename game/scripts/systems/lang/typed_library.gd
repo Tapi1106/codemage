@@ -13,7 +13,33 @@ func fixed(v: Variant,digits: int) -> String:
 	if not numeric(v) or digits < 0 or digits > 20:
 		rt.abort("Zkontroluj formát čísla.","Check number format.")
 		return ""
-	return "%.*f" % [digits,float(number(v))]
+	var x := float(number(v))
+	if not java or not is_finite(x):
+		return "%.*f" % [digits,x] if is_finite(x) else text(x)
+	# Java Formatter zaokrouhluje poloviny od nuly podle desítkového zápisu.
+	var raw := decimal(absf(x))
+	var exponent := raw.get_slice("E",1).to_int() if "E" in raw else 0
+	var mantissa := raw.get_slice("E",0)
+	var point := mantissa.get_slice(".",0).length() + exponent
+	var positions := mantissa.replace(".","")
+	if point < 1:
+		positions = "0".repeat(1-point) + positions
+		point = 1
+	var cut := point+digits
+	positions = positions.rpad(cut+1,"0")
+	var rounded := positions.left(cut)
+	if positions[cut] >= "5":
+		var i := cut-1
+		while i >= 0 and rounded[i] == "9":
+			rounded[i] = "0"
+			i -= 1
+		if i >= 0:
+			rounded[i] = str(int(rounded[i])+1)
+		else:
+			rounded = "1" + rounded
+			point += 1
+	var sign := "-" if x < 0 or (x == 0 and atan2(x,-1.0) < 0) else ""
+	return sign + rounded.left(point) + ("." + rounded.substr(point) if digits else "")
 
 
 func formatted(args: Array) -> String:
@@ -54,10 +80,10 @@ func property(obj: Variant,name: String) -> Variant:
 	if obj is Vector2:
 		return obj.x if name.to_lower() == "x" else obj.y
 	if obj is String:
-		return obj.length()
+		return unit_count(obj)
 	if obj is Box:
 		match name:
-			"Length","length","Count": return obj.d.length() if obj.d is String else obj.d.size()
+			"Length","length","Count": return unit_count(obj.d) if obj.d is String else obj.d.size()
 			"Keys": return box("Collection",obj.d.keys())
 			"Values": return box("Collection",obj.d.values())
 			"Key","Value","Message": return obj.d.get(name)
@@ -70,7 +96,7 @@ func method_reference(n: Dictionary,args: Array) -> Variant:
 	if args.size() == 1:
 		match n.name:
 			"intValue": return args[0]
-			"length": return text(args[0]).length()
+			"length": return unit_count(text(args[0]))
 			"toUpperCase": return string_value(text(args[0]).to_upper())
 			"toLowerCase": return string_value(text(args[0]).to_lower())
 			"parseInt": return parse_number(text(args[0]),"int")
@@ -202,7 +228,7 @@ func math_call(op: String,args: Array,t: String) -> Variant:
 func string_call(op: String,obj: Variant,a: Variant,b: Variant) -> Variant:
 	var s := text(obj)
 	match op:
-		"length": return s.length()
+		"length": return unit_count(s)
 		"isEmpty": return s.is_empty()
 		"upper": return obj if s == s.to_upper() else string_value(s.to_upper())
 		"lower": return obj if s == s.to_lower() else string_value(s.to_lower())
@@ -214,13 +240,16 @@ func string_call(op: String,obj: Variant,a: Variant,b: Variant) -> Variant:
 					return s.unicode_at(i)-other.unicode_at(i)
 			return s.length()-other.length()
 		"charAt":
-			if a is int and a >= 0 and a < s.length():
-				return box("char",s[a])
+			if a is int:
+				var pos := char_offset(s,a)
+				if pos >= 0 and pos < s.length() and char_offset(s,a+1) >= 0:
+					return box("char",s[pos])
 		"substring":
 			if a is int and (b == null or b is int):
-				var end: int = s.length() if b == null else (b if java else a+b)
-				if a >= 0 and end >= a and end <= s.length():
-					return obj if a == 0 and end == s.length() else string_value(s.substr(a,end-a))
+				var start := char_offset(s,a)
+				var end := s.length() if b == null else char_offset(s,b if java else a+b)
+				if start >= 0 and end >= start:
+					return obj if start == 0 and end == s.length() else string_value(s.substr(start,end-start))
 		"split":
 			var sep := text(a)
 			if java and sep == "\\s+":
@@ -231,7 +260,9 @@ func string_call(op: String,obj: Variant,a: Variant,b: Variant) -> Variant:
 				while not parts.is_empty() and parts.back() == "":
 					parts.pop_back()
 			return box("string[]",parts.map(func(p): return string_value(p)))
-		"indexOf": return s.find(text(a))
+		"indexOf":
+			var at := s.find(text(a))
+			return unit_count(s.left(at)) if at >= 0 else -1
 		"startsWith": return s.begins_with(text(a))
 		"endsWith": return s.ends_with(text(a))
 		"contains": return text(a) in s
@@ -309,7 +340,7 @@ func less(a: Variant,b: Variant) -> bool:
 	return false
 
 
-# Where/Select i mezikroky streamu ?tou kolekci a? p?i pr?chodu.
+# Where/Select i mezikroky streamu čtou kolekci až při průchodu.
 func query(n: Dictionary,src: Box,callback: Variant) -> Variant:
 	if src.stages.size() >= 64:
 		rt.abort("P??li? dlouh? ?et?zec metod.","Too many chained operations.")

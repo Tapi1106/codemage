@@ -476,8 +476,10 @@ func location(n: Dictionary,env: Dictionary,writing: bool) -> Array:
 			return []
 		return [obj.d,key]
 	if key is int and key >= 0:
-		if obj is String and key < obj.length():
-			return [[lib.box("char",obj[key])],0]
+		if obj is String:
+			var offset := lib.char_offset(obj,key)
+			if offset >= 0 and offset < obj.length() and lib.char_offset(obj,key+1) >= 0:
+				return [[lib.box("char",obj[offset])],0]
 		if obj is Box and obj.d is Array and key < obj.d.size():
 			return [obj.d,key]
 	lib.bounds(not obj is Box or obj.t.ends_with("[]"))

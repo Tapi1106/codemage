@@ -60,6 +60,27 @@ func null_error() -> void:
 	rt.throw_error("NullPointerException" if java else "NullReferenceException","Hodnota je null.","The value is null.","Nejdřív ověř, že není null.","Check for null first.")
 
 
+# Godot indexuje kódové body, C# a Java jednotky UTF-16.
+func unit_count(s: String) -> int:
+	return s.to_utf16_buffer().size() >> 1
+
+
+func char_offset(s: String,offset: int) -> int:
+	if offset < 0:
+		return -1
+	if unit_count(s) == s.length():
+		return offset if offset <= s.length() else -1
+	var pos := 0
+	for i in s.length():
+		if pos == offset:
+			return i
+		pos += 2 if s.unicode_at(i) > 65535 else 1
+		if pos > offset:
+			rt.abort("Index rozděluje znak na dvě části.","The index splits a surrogate pair.")
+			return -1
+	return s.length() if pos == offset else -1
+
+
 func bounds(array := true) -> void:
 	var kind := "ArrayIndexOutOfBoundsException" if java else "IndexOutOfRangeException"
 	if not array:
