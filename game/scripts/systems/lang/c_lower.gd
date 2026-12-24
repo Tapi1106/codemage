@@ -27,6 +27,8 @@ class Function extends RefCounted:
 	var single := false           ## varianta pro float (sqrtf)
 
 
+static var _shared := {}          ## funkce knihovny jsou pro všechny programy stejné
+
 var p                             ## překladač s tabulkami typů
 var functions: Array = [null]     ## podle čísla funkce
 var setup: Array = []             ## příprava globálních a statických proměnných
@@ -41,10 +43,10 @@ var _allocates := false           ## blok si bere paměť, na konci ji uvolní
 
 func program(parser: RefCounted) -> void:
 	p = parser
+	functions.resize(p.functions.size()+1)
 	for name in p.functions:
-		functions.append(null)
-	for name in p.functions:
-		functions[p.functions[name].id] = _function(p.functions[name])
+		var fn: Dictionary = p.functions[name]
+		functions[fn.id] = _library_function(fn) if fn.has("header") else _function(fn)
 	var inside := setup
 	setup = []
 	for node in p.globals:
@@ -61,11 +63,6 @@ func _function(fn: Dictionary) -> Function:
 	out.id = fn.id
 	out.signature = fn.sig
 	out.is_void = fn.t == "void"
-	if fn.has("header"):
-		out.library = _library(fn.name)
-		out.single = out.library != "c_"+fn.name
-		out.game = fn.header == "codemage.h"
-		return out
 	if not fn.has("body"):
 		return out
 	for d in fn.args:
@@ -79,6 +76,22 @@ func _function(fn: Dictionary) -> Function:
 	_returns = fn.t
 	out.body = statement(fn.body)
 	out.height = out.body.height+3
+	return out
+
+
+func _library_function(fn: Dictionary) -> Function:
+	var known: Function = _shared.get(fn.name)
+	if known and known.id == fn.id and known.signature == fn.sig:
+		return known
+	var out := Function.new()
+	out.name = fn.name
+	out.id = fn.id
+	out.signature = fn.sig
+	out.is_void = fn.t == "void"
+	out.library = _library(fn.name)
+	out.single = out.library != "c_"+fn.name
+	out.game = fn.header == "codemage.h"
+	_shared[fn.name] = out
 	return out
 
 
