@@ -30,11 +30,10 @@ func _column(title: String) -> VBoxContainer:
 	l.text = title
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override("font_color", UiTheme.ACCENT)
-	l.add_theme_font_size_override("font_size", 20)
 	v.add_child(l)
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(Color("#14111c"), Color("#5d5778"), 2))
+	panel.add_theme_stylebox_override("panel", UiTheme.section_style())
 	v.add_child(panel)
 	var box := _DropBox.new()
 	box.owner_panel = self
@@ -135,6 +134,12 @@ func _rebuild() -> void:
 		_answer_box.add_child(b)
 		if l.ends_with("{"):
 			depth += 1
+	if answer.is_empty():
+		var empty := Label.new()
+		empty.text = "Klikni na řádek vlevo a přidá se sem." if Loc.language == "cs" else "Click a line on the left to add it here."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty.add_theme_color_override("font_color", UiTheme.DIM)
+		_answer_box.add_child(empty)
 	changed.emit(code())
 
 
@@ -145,7 +150,8 @@ func _line_button(text: String, in_answer: bool, index: int) -> Button:
 	b.in_answer = in_answer
 	b.owner_panel = self
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override("font_size", 22)
+	b.clip_text = true
+	b.tooltip_text = text.strip_edges()
 	b.focus_mode = Control.FOCUS_NONE
 	if in_answer:
 		b.pressed.connect(remove_line.bind(index))

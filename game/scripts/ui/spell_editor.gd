@@ -18,7 +18,9 @@ var _show_compact_api := false
 var _name_edit: LineEdit
 var _slot_buttons: Array = []
 var _slot := 0
-var _info: Label
+var _info: Label                 ## zprávy (rozepsané, uloženo, přehrání)
+var _wand: Label                 ## hůlka a fáze jazyka pod sloty
+var _revert_button: Button
 var _save_button: Button
 var _summary: Label              ## „Typ: Rituál (cyklus, 8 iterací) | Síla ×1,6 | Cooldown 3,4 s | Mana 22 | Řádky 5/8“
 var _preview := SpellData.new()
@@ -42,20 +44,20 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", UiTheme.frame_style())
 	add_child(_panel)
-	# D-193: tři sloupce – sloty vlevo, kód uprostřed, nápověda vpravo; dole jeden stavový řádek
+	# D-193: tři sloupce – sloty vlevo, kód uprostřed, nápověda vpravo; dole jedna lišta akcí
 	var root := HBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("separation", 20)
 	_panel.add_child(root)
 
 	var slots := VBoxContainer.new()
 	_slots_column = slots
 	slots.name = "Slots"
-	slots.custom_minimum_size.x = 210
+	slots.custom_minimum_size.x = 250
 	slots.add_theme_constant_override("separation", 6)
 	root.add_child(slots)
 	var title := Label.new()
 	title.text = "Grimoár" if Loc.language == "cs" else "Grimoire"
-	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
 	slots.add_child(title)
 	var rule := ColorRect.new()
@@ -67,38 +69,33 @@ func _ready() -> void:
 		b.name = "Slot%d" % i
 		b.toggle_mode = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 62)
-		b.add_theme_font_size_override("font_size", 18)
+		b.custom_minimum_size = Vector2(0, 74)
+		b.clip_text = true
 		b.expand_icon = false
 		b.focus_mode = Control.FOCUS_ALL
-		b.tooltip_text = "Přepínání slotů: Ctrl+Page Up / Ctrl+Page Down" if Loc.language == "cs" else "Switch slots: Ctrl+Page Up / Ctrl+Page Down"
 		b.pressed.connect(select_slot.bind(i))
 		slots.add_child(b)
 		_slot_buttons.append(b)
 	var grow := Control.new()
 	grow.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	slots.add_child(grow)
-	_info = Label.new()
-	_info.add_theme_color_override("font_color", UiTheme.DIM)
-	_info.add_theme_font_size_override("font_size", 17)
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size = Vector2(120, 0)
-	slots.add_child(_info)
+	_wand = _note_label(UiTheme.DIM)
+	_wand.custom_minimum_size = Vector2(120, 0)
+	slots.add_child(_wand)
 
 	var left := VBoxContainer.new()
 	_main_column = left
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 8)
+	left.add_theme_constant_override("separation", 6)
 	root.add_child(left)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 8)
+	header.add_theme_constant_override("separation", 12)
 	left.add_child(header)
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "jméno kouzla" if Loc.language == "cs" else "spell name"
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.custom_minimum_size.x = 150.0
-	_name_edit.add_theme_font_size_override("font_size", 22)
 	header.add_child(_name_edit)
 	_name_edit.text_changed.connect(func(_t): _remember_draft())
 	_api_button = Button.new()
@@ -108,7 +105,8 @@ func _ready() -> void:
 	header.add_child(_api_button)
 	var close_x := Button.new()
 	close_x.name = "Close"
-	close_x.text = "×"
+	close_x.icon = UiTheme.icon("widgets", 7, 2)
+	close_x.theme_type_variation = "IconButton"
 	close_x.tooltip_text = "Zavřít (Esc)" if Loc.language == "cs" else "Close (Esc)"
 	close_x.focus_mode = Control.FOCUS_NONE
 	close_x.pressed.connect(close)
@@ -125,63 +123,47 @@ func _ready() -> void:
 	code_panel.editor.wrap_mode = TextEdit.LINE_WRAPPING_NONE
 	code_panel.status.visible = false   # stav kompilace je v jednom stavovém řádku dole
 
+	_summary = _note_label(UiTheme.TEXT)
+	_summary.name = "Summary"
+	_summary.mouse_filter = Control.MOUSE_FILTER_STOP
+	left.add_child(_summary)
+	_info = _note_label(UiTheme.WARN)
+	left.add_child(_info)
+
+	# vlevo vedlejší akce, vpravo „Zkusit“ a hlavní „Uložit“ (D-266); v úzkém okně se pravá skupina zalomí celá
 	var bar := HFlowContainer.new()
 	bar.name = "StatusBar"
-	bar.add_theme_constant_override("separation", 10)
-	_summary = Label.new()
-	_summary.name = "Summary"
-	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_summary.clip_text = true
-	_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_summary.mouse_filter = Control.MOUSE_FILTER_STOP
-	_summary.add_theme_color_override("font_color", UiTheme.DIM)
-	_summary.add_theme_font_size_override("font_size", 17)
-	left.add_child(_summary)
+	bar.add_theme_constant_override("h_separation", 6)
+	bar.add_theme_constant_override("v_separation", 6)
 	left.add_child(bar)
-	var bar_space := Control.new()
-	bar_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(bar_space)
 	# D-175: Uložit rovnou exportuje .cpp; vedlejší akce jsou tiché, hlavní je jen Uložit
-	var revert_b := Button.new()
-	revert_b.name = "Revert"
-	revert_b.text = "Vrátit" if Loc.language == "cs" else "Revert"
-	revert_b.flat = true
-	revert_b.focus_mode = Control.FOCUS_ALL
-	revert_b.tooltip_text = "Zahodí rozepsané změny tohoto slotu a vrátí uloženou verzi." if Loc.language == "cs" else "Discard unsaved changes in this slot."
-	revert_b.pressed.connect(revert_draft)
-	bar.add_child(revert_b)
+	_revert_button = _bar_button(bar, "Revert", "Vrátit" if Loc.language == "cs" else "Revert", revert_draft,
+		"Zahodí rozepsané změny tohoto slotu a vrátí uloženou verzi." if Loc.language == "cs" else "Discard unsaved changes in this slot.")
+	_bar_button(bar, "Recipes", "Receptář" if Loc.language == "cs" else "Recipes", _open_recipes,
+		"Uložené recepty kouzel." if Loc.language == "cs" else "Saved spell recipes.")
+	_bar_button(bar, "Replay", "Přehrát seslání" if Loc.language == "cs" else "Replay cast", _replay_cast,
+		"Projde poslední seslání ve světě krok za krokem." if Loc.language == "cs" else "Step through your last cast in the world.")
+	_bar_button(bar, "Practice", "Střelnice" if Loc.language == "cs" else "Range", _open_range,
+		"Vyzkoušej kouzlo na figuríně." if Loc.language == "cs" else "Try the spell on a dummy.")
+	var main_actions := HBoxContainer.new()
+	main_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_actions.alignment = BoxContainer.ALIGNMENT_END
+	main_actions.add_theme_constant_override("separation", 12)
+	bar.add_child(main_actions)
 	var quick := Button.new()
 	quick.name = "QuickTest"
 	quick.text = "Zkusit (F5)" if Loc.language == "cs" else "Try (F5)"
-	quick.flat = true
 	quick.focus_mode = Control.FOCUS_NONE
 	quick.tooltip_text = "Porovnat rozepsané a uložené kouzlo na jednom nebo dvou terčích." if Loc.language == "cs" else "Compare the draft and saved spell against one or two targets."
 	quick.pressed.connect(_open_quick_test)
-	bar.add_child(quick)
-	var recipes := Button.new()
-	recipes.text = "Receptář" if Loc.language == "cs" else "Recipes"
-	recipes.pressed.connect(_open_recipes)
-	bar.add_child(recipes)
-	var replay := Button.new()
-	replay.text = "Přehrát seslání" if Loc.language == "cs" else "Replay cast"
-	replay.pressed.connect(_replay_cast)
-	bar.add_child(replay)
-	var practice := Button.new()
-	practice.name = "Practice"
-	practice.text = "Střelnice" if Loc.language == "cs" else "Range"
-	practice.flat = true
-	practice.focus_mode = Control.FOCUS_ALL
-	practice.tooltip_text = "Vyzkoušej kouzlo na figuríně." if Loc.language == "cs" else "Try the spell on a dummy."
-	practice.pressed.connect(_open_range)
-	bar.add_child(practice)
-	_save_button = Button.new()
+	main_actions.add_child(quick)
+	_save_button = UiTheme.make_primary(Button.new())
 	_save_button.name = "Save"
 	_save_button.text = "Uložit" if Loc.language == "cs" else "Save"
 	_save_button.tooltip_text = "Ctrl+S – uloží a exportuje grimoár" if Loc.language == "cs" else "Ctrl+S – save and export"
 	_save_button.custom_minimum_size.x = 150
-	_save_button.add_theme_color_override("font_color", UiTheme.ACCENT)
 	_save_button.pressed.connect(save)
-	bar.add_child(_save_button)
+	main_actions.add_child(_save_button)
 
 	_api_column = VBoxContainer.new()
 	_api_column.name = "Help"
@@ -200,6 +182,27 @@ func _ready() -> void:
 	_fit_window()
 
 
+func _note_label(color: Color) -> Label:
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+## Tiché vedlejší tlačítko v liště akcí.
+func _bar_button(parent: Control, node_name: String, text: String, action: Callable, tip: String) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.text = text
+	b.tooltip_text = tip
+	b.flat = true
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_color_override("font_color", UiTheme.DIM)
+	b.pressed.connect(func(): action.call())
+	parent.add_child(b)
+	return b
+
+
 ## D-193: nápověda jako hledatelný seznam – klik na položku ji vloží do kódu na místo kurzoru.
 func _build_reference() -> Control:
 	var box := VBoxContainer.new()
@@ -207,13 +210,11 @@ func _build_reference() -> Control:
 	box.add_theme_constant_override("separation", 4)
 	var head := Label.new()
 	head.text = "Nápověda" if Loc.language == "cs" else "Reference"
-	head.add_theme_font_size_override("font_size", 22)
 	head.add_theme_color_override("font_color", UiTheme.ACCENT)
 	box.add_child(head)
 	var search := LineEdit.new()
 	search.name = "Search"
 	search.placeholder_text = "hledat…" if Loc.language == "cs" else "search…"
-	search.add_theme_font_size_override("font_size", 18)
 	search.clear_button_enabled = true
 	box.add_child(search)
 	var scroll := ScrollContainer.new()
@@ -230,7 +231,6 @@ func _build_reference() -> Control:
 	var foot := Label.new()
 	foot.text = "Klik = vložit do kódu" if Loc.language == "cs" else "Click = insert into code"
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	foot.add_theme_font_size_override("font_size", 17)
 	foot.add_theme_color_override("font_color", UiTheme.DIM)
 	box.add_child(foot)
 	return box
@@ -273,7 +273,6 @@ func _fill_reference() -> void:
 			var g := Label.new()
 			g.name = "Group_" + str(last_group)
 			g.text = str(last_group)
-			g.add_theme_font_size_override("font_size", 17)
 			g.add_theme_color_override("font_color", UiTheme.ACCENT)
 			_reference_list.add_child(g)
 		var b := Button.new()
@@ -281,9 +280,8 @@ func _fill_reference() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text = str(entry[1])
 		b.tooltip_text = str(entry[2])
-		b.clip_text = true
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 17)
 		b.set_meta("search", (str(entry[1]) + " " + str(entry[2]) + " " + str(entry[0])).to_lower())
 		b.pressed.connect(insert_snippet.bind(str(entry[1])))
 		_reference_list.add_child(b)
@@ -309,24 +307,27 @@ func _apply_code_size() -> void:
 
 func _fit_window() -> void:
 	var viewport_size := get_viewport_rect().size
-	# D-193: menší zvětšení (dřív základ 1280×720 → ve 1080p obří okno); víc místa pro kód
-	var scale_factor := clampf(minf(viewport_size.x / 1600.0, viewport_size.y / 900.0), 0.60, 2.0)
-	var outer_margin := Vector2(20.0, 16.0) * scale_factor
+	# D-266: písmo se zvětšuje jen celočíselně; teprve v příliš malé ploše se okno zmenší celé
+	var usable := (viewport_size - Vector2(24, 24)).max(Vector2.ONE)
+	var scale_factor := minf(usable.x / 760.0, usable.y / 620.0)
+	if scale_factor >= 1.0:
+		scale_factor = maxf(1.0, floorf(minf(viewport_size.x / 1920.0, viewport_size.y / 1080.0)))
+	var outer_margin := Vector2(12.0, 12.0) * scale_factor
 	var panel_size := (viewport_size - 2.0 * outer_margin).max(Vector2.ONE) / scale_factor
 	var compact := viewport_size.x < 1050.0 or panel_size.x < 1050.0
 	var allow_api := not Tutorial.active
 	_panel.position = outer_margin
 	_panel.scale = Vector2.ONE * scale_factor
-	_api_column.custom_minimum_size.x = 0.0 if compact else clampf(panel_size.x * 0.24, 300.0, 400.0)
+	_api_column.custom_minimum_size.x = 0.0 if compact else clampf(panel_size.x * 0.26, 320.0, 440.0)
 	_slots_column.visible = _main_column.visible if compact else true
-	_slots_column.custom_minimum_size.x = 170.0 if compact else 220.0
+	_slots_column.custom_minimum_size.x = 220.0 if compact else clampf(panel_size.x * 0.18, 220.0, 260.0)
 	_api_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	_api_button.visible = compact and allow_api
 	_api_back.visible = compact
 	_main_column.visible = not (compact and allow_api and _show_compact_api)
 	_slots_column.visible = _main_column.visible
 	_api_column.visible = allow_api and (not compact or _show_compact_api)
-	code_panel.diagnostics_view.custom_minimum_size.y = clampf(panel_size.y * 0.14, 52.0, 110.0)
+	code_panel.diagnostics_view.custom_minimum_size.y = clampf(panel_size.y * 0.16, 80.0, 140.0)
 	_panel.size = panel_size
 
 
@@ -412,8 +413,15 @@ func select_slot(i: int) -> void:
 		_slot_buttons[j].disabled = j >= types.size()
 		var spell: SpellData = GameState.grimoire[j] if j < GameState.grimoire.size() else null
 		var locked := j >= types.size()
-		var spell_name := ("zamčeno" if Loc.language == "cs" else "locked") if locked else (spell.name if spell and not spell.is_empty() else "—")
-		_slot_buttons[j].text = "%d  %s\n    %s" % [j + 1, SpellRules.type_name(types[j]) if not locked else "", spell_name]
+		var cs := Loc.language == "cs"
+		var keys := Controls.key_caption("cast_%d" % (j + 1))
+		if locked:
+			_slot_buttons[j].text = ("%s · zamčeno\nlepší hůlka" if cs else "%s · locked\nbetter wand") % keys
+			_slot_buttons[j].tooltip_text = "Tenhle slot otevře lepší hůlka." if cs else "A better wand opens this slot."
+		else:
+			var spell_name := spell.name if spell and not spell.is_empty() else ("volný slot" if cs else "empty slot")
+			_slot_buttons[j].text = "%s · %s\n%s" % [keys, SpellRules.type_name(types[j]), spell_name]
+			_slot_buttons[j].tooltip_text = "%s\n%s" % [spell_name, "Přepínání slotů: Ctrl+Page Up / Ctrl+Page Down" if cs else "Switch slots: Ctrl+Page Up / Ctrl+Page Down"]
 		var icon := AtlasTexture.new()
 		icon.atlas = UiTheme.ui_texture("element_icons", 2)
 		icon.region = Rect2(Hud.slot_icon(spell, locked) * 32, 0, 32, 32)
@@ -472,11 +480,19 @@ func revert_draft() -> void:
 
 
 func _show_status() -> void:
-	var base := "Fáze jazyka %d · hůlka: %s" % [GameState.language_phase, GameState.tier_info(GameState.wand_tier).name_cs]
-	if has_draft():
-		base += "  ·  rozepsané, neuložené" if Loc.language == "cs" else "  ·  unsaved draft"
-	_info.text = base
-	_info.tooltip_text = ""
+	var cs := Loc.language == "cs"
+	var tier: Dictionary = GameState.tier_info(GameState.wand_tier)
+	_wand.text = ("Hůlka: %s\nFáze jazyka %d" if cs else "Wand: %s\nLanguage phase %d") % [str(tier.get("name_" + Loc.language, tier.name_cs)), GameState.language_phase]
+	_revert_button.disabled = not has_draft()
+	_say(("Rozepsané, neuložené změny." if cs else "Draft with unsaved changes.") if has_draft() else "")
+
+
+## Zpráva pod stavovým řádkem (prázdná se schová).
+func _say(text: String, tip := "", color := UiTheme.WARN) -> void:
+	_info.text = text
+	_info.tooltip_text = tip
+	_info.visible = not text.is_empty()
+	_info.add_theme_color_override("font_color", color)
 
 
 ## Suchý běh aktuálního kódu → živý řádek s typem, silou, cooldownem a manou (DESIGN 3.10.3).
@@ -490,7 +506,7 @@ func refresh_summary() -> String:
 		_summary.add_theme_color_override("font_color", UiTheme.ERROR)
 		_summary.tooltip_text = ""
 		return _summary.text
-	_summary.add_theme_color_override("font_color", UiTheme.DIM)
+	_summary.add_theme_color_override("font_color", UiTheme.TEXT)
 	_summary.text = "✓ " + _preview.summary(limit)
 	var a := _preview.analysis
 	var tip := SpellRules.explain(a.get("type", "reflex"), a.get("stats", {})) if a.get("ok", false) else ""
@@ -539,7 +555,7 @@ func quick_test() -> String:
 func _open_recipes() -> void:
 	if not is_instance_valid(_recipes):
 		var cs := Loc.language == "cs"
-		_recipes = GameWindow.new("Receptář kouzel" if cs else "Spell recipes", "book", Vector2(560, 340))
+		_recipes = SmallWindow.new("Receptář kouzel" if cs else "Spell recipes", "book", Vector2(720, 430))
 		_recipes.pauses = false
 		add_child(_recipes)
 		var recipes := OptionButton.new()
@@ -549,6 +565,7 @@ func _open_recipes() -> void:
 		title.placeholder_text = "Název receptu" if cs else "Recipe name"
 		_recipes.body.add_child(title)
 		var status := _recipes.label("")
+		status.add_theme_color_override("font_color", UiTheme.DIM)
 		_recipes.body.add_child(status)
 		var refresh := func():
 			recipes.clear()
@@ -568,7 +585,7 @@ func _open_recipes() -> void:
 			refresh.call()
 			status.text = "Recept uložen." if cs else "Recipe saved.")
 		_recipes.body.add_child(store)
-		var restore := Button.new()
+		var restore: Button = UiTheme.make_primary(Button.new())
 		restore.text = "Použít recept jako koncept" if cs else "Use recipe as draft"
 		restore.pressed.connect(func():
 			if recipes.selected < 0:
@@ -587,19 +604,29 @@ func _open_recipes() -> void:
 	_recipes.open()
 
 
+## Malé okno nad grimoárem: nezvětšuje se, jen se zmenší, když se nevejde.
+class SmallWindow extends GameWindow:
+	func _fit_window() -> void:
+		var usable := (get_viewport_rect().size - Vector2(32, 32)).max(Vector2.ONE)
+		var factor := minf(1.0, minf(usable.x / win_size.x, usable.y / win_size.y))
+		panel.pivot_offset = win_size * 0.5
+		panel.scale = Vector2.ONE * factor
+		Hud.place(panel, Control.PRESET_CENTER, -win_size * 0.5, win_size)
+
+
 func _replay_cast() -> void:
 	var mage := get_tree().get_first_node_in_group("player") as Player
 	var replay: Dictionary = mage.caster.last_replay if mage else {}
 	if replay.is_empty():
-		_info.text = "Nejdřív sešli kouzlo ve světě." if Loc.language == "cs" else "Cast a spell in the world first."
+		_say("Nejdřív sešli kouzlo ve světě." if Loc.language == "cs" else "Cast a spell in the world first.")
 		return
 	if replay.code != code_panel.get_code():
-		_info.text = ("Přepni na nezměněný kód kouzla ze slotu %d." if Loc.language == "cs" else "Open the unchanged spell from slot %d.") % (replay.slot + 1)
+		_say(("Přepni na nezměněný kód kouzla ze slotu %d." if Loc.language == "cs" else "Open the unchanged spell from slot %d.") % (replay.slot + 1))
 		return
 	code_panel.replay_recording(replay.run)
 	var outcomes: Array = replay.get("outcomes", [])
-	_info.text = str(replay.summary) + (" · " + " · ".join(outcomes) if not outcomes.is_empty() else "")
-	_info.tooltip_text = _info.text
+	var told := str(replay.summary) + (" · " + " · ".join(outcomes) if not outcomes.is_empty() else "")
+	_say(told, told, UiTheme.TEXT)
 
 
 func summary_text() -> String:
@@ -610,10 +637,10 @@ func summary_text() -> String:
 func save() -> bool:
 	var r := code_panel.compile_now()
 	if r.get("over_limit", false):
-		_info.text = ("Nelze uložit: překročen limit příkazů hůlky." if Loc.language == "cs" else "Cannot save: the wand statement limit is exceeded.")
+		_say("Nelze uložit: překročen limit příkazů hůlky." if Loc.language == "cs" else "Cannot save: the wand statement limit is exceeded.", "", UiTheme.ERROR)
 		return false
 	if _preview.ok and _preview.analysis.get("power_was_limited", false):
-		_info.text = "Nelze uložit: " + str(_preview.analysis.power_error) if Loc.language == "cs" else "Cannot save: " + str(_preview.analysis.power_error)
+		_say(("Nelze uložit: " if Loc.language == "cs" else "Cannot save: ") + str(_preview.analysis.power_error), "", UiTheme.ERROR)
 		return false
 	GameState.set_spell(_slot, _name_edit.text.strip_edges() if _name_edit.text.strip_edges() != "" else "Kouzlo %d" % (_slot + 1), code_panel.get_code())
 	GameState.spell_drafts.erase(str(_slot))
@@ -621,11 +648,12 @@ func save() -> bool:
 	_name_edit.text = GameState.grimoire[_slot].name
 	_loading = false
 	var path := GrimoireExport.export_files()
-	_info.text = "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
+	var told := "Uloženo." if r.ok else "Uloženo s chybami – kouzlo nepůjde seslat."
 	var filename := "grimoar.py" if GameState.coding_language == "python" else "grimoar.cpp"
-	_info.text += (" Exportováno do %s." if path != "" else " Export do %s se nepovedl.") % filename if Loc.language == "cs" \
+	told += (" Exportováno do %s." if path != "" else " Export do %s se nepovedl.") % filename if Loc.language == "cs" \
 		else (" Exported to %s." if path != "" else " Export to %s failed.") % filename
-	_info.tooltip_text = path
+	_say(told, path, UiTheme.OK if r.ok and path != "" else UiTheme.WARN)
+	_revert_button.disabled = true
 	code_panel.remember()
 	saved.emit(_slot)
 	return true

@@ -78,35 +78,33 @@ func _ready() -> void:
 	_title = Label.new()
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.add_theme_color_override("font_color", Color("#7a1f2b"))
-	_title.add_theme_font_size_override("font_size", 24)
+	_title.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE)
 	col.add_child(_title)
 	_text = Label.new()
 	_text.name = "AdaText"
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_color_override("font_color", UiTheme.INK)
-	_text.add_theme_font_size_override("font_size", 21)
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_text)
 	_goal = Label.new()
 	_goal.name = "Goal"
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_goal.add_theme_color_override("font_color", Color("#1d3b2a"))
-	_goal.add_theme_font_size_override("font_size", 20)
 	col.add_child(_goal)
 	_offer = Label.new()
 	_offer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_offer.add_theme_color_override("font_color", Color("#7a1f2b"))
-	_offer.add_theme_font_size_override("font_size", 19)
 	_offer.visible = false
 	col.add_child(_offer)
 	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
 	col.add_child(buttons)
 	_help = Button.new()
 	_help.text = "Pomoc" if Loc.language == "cs" else "Help"
 	_help.focus_mode = Control.FOCUS_NONE
 	_help.pressed.connect(func(): help_pressed.emit())
 	buttons.add_child(_help)
-	_continue = Button.new()
+	_continue = UiTheme.make_primary(Button.new())
 	_continue.text = "Pokračovat" if Loc.language == "cs" else "Continue"
 	_continue.visible = false
 	_continue.pressed.connect(func(): _hide_window(); continue_pressed.emit())
@@ -118,13 +116,20 @@ func _ready() -> void:
 	_window = PanelContainer.new()
 	_window.name = "TutorialWindow"
 	_window.add_theme_stylebox_override("panel", UiTheme.frame_style())
-	Hud.place(_window, Control.PRESET_CENTER, Vector2(-640, -330), Vector2(1280, 560))
 	_window.visible = false
 	_window.visibility_changed.connect(window_visibility_changed.emit)
 	add_child(_window)
 	_window_body = VBoxContainer.new()
 	_window_body.add_theme_constant_override("separation", 12)
 	_window.add_child(_window_body)
+	resized.connect(_place_window)
+	_place_window()
+
+
+## Okno skládačky a předpovědi uprostřed; v menší ploše se zúží s ní.
+func _place_window() -> void:
+	var space := Vector2(minf(1280.0, size.x - 32.0), minf(560.0, size.y - 32.0))
+	Hud.place(_window, Control.PRESET_CENTER, -space / 2.0, space)
 
 
 func follow_shortcut_hint(hint: Label) -> void:
@@ -204,7 +209,8 @@ func _open_window(title: String) -> void:
 		c.queue_free()
 	var t := Label.new()
 	t.text = title
-	t.add_theme_font_size_override("font_size", 30)
+	t.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.add_theme_color_override("font_color", UiTheme.ACCENT)
 	_window_body.add_child(t)
 	_window.visible = true
@@ -238,11 +244,14 @@ func show_predict(p: Dictionary) -> void:
 			code.text = str(o.code)
 			code.syntax_highlighter = CppHighlighter.new()
 			code.custom_minimum_size = Vector2(0, 120)
-			code.add_theme_font_size_override("font_size", 24)
+			code.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			code.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+			code.add_theme_font_size_override("font_size", Settings.editor_font_size)
 			v.add_child(code)
 		var b := Button.new()
 		b.name = "Answer%d" % i
-		b.text = ("%s je silnější" % label) if str(o.code) != "" else label.capitalize()
+		b.text = ("%s je silnější" % label) if str(o.code) != "" else label.left(1).to_upper() + label.substr(1)
+		b.custom_minimum_size = Vector2(180, 48)
 		b.pressed.connect(_on_predict.bind(i))
 		buttons.add_child(b)
 	_window_body.add_child(buttons)
@@ -251,7 +260,8 @@ func show_predict(p: Dictionary) -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_color_override("font_color", UiTheme.DIM)
 	_window_body.add_child(note)
-	var cont := Button.new()
+	var cont: Button = UiTheme.make_primary(Button.new())
+	cont.size_flags_horizontal = Control.SIZE_SHRINK_END
 	cont.name = "PredictContinue"
 	cont.text = "Pokračovat" if Loc.language == "cs" else "Continue"
 	cont.visible = false
@@ -277,8 +287,9 @@ func show_parsons(p: Dictionary) -> void:
 	_window_body.add_child(parsons)
 	parsons.setup(p.lines, p.get("distractors", []), 11)
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
 	_window_body.add_child(row)
-	var check := Button.new()
+	var check: Button = UiTheme.make_primary(Button.new())
 	check.name = "ParsonsCheck"
 	check.text = "Zkontrolovat" if Loc.language == "cs" else "Check"
 	check.pressed.connect(check_parsons)

@@ -13,7 +13,7 @@ class RangeLane extends Control:
 	func _draw() -> void:
 		var origin := Vector2(12.0, size.y * 0.5)
 		var unit := (size.x - 24.0) / 32.0
-		draw_line(origin, origin + Vector2(32.0 * unit, 0), Color("#5d567b"), 2.0)
+		draw_line(origin, origin + Vector2(32.0 * unit, 0), UiTheme.LINE, 2.0)
 		for p in paths:
 			var end: Vector2 = p.end
 			var finish := origin + Vector2(end.y, end.x * 0.3) * unit
@@ -40,7 +40,7 @@ var _copy_example: Button
 
 func _init() -> void:
 	var cs := Loc.language == "cs"
-	super("Kouzelnická střelnice" if cs else "Spell practice range", "book", Vector2(780, 470))
+	super("Kouzelnická střelnice" if cs else "Spell practice range", "book", Vector2(880, 640))
 	pauses = false
 	var settings := HFlowContainer.new()
 	settings.add_theme_constant_override("h_separation", 14)
@@ -55,23 +55,29 @@ func _init() -> void:
 	settings.add_child(_second)
 	for i in 2:
 		var lane := label("")
+		lane.add_theme_color_override("font_color", UiTheme.ACCENT if i == 0 else UiTheme.TEXT)
 		body.add_child(lane)
 		_lanes.append(lane)
 		var drawing := RangeLane.new()
-		drawing.custom_minimum_size.y = 48.0
+		drawing.custom_minimum_size.y = 52.0
 		body.add_child(drawing)
 		_drawings.append(drawing)
-	body.add_child(label("Zkouška ukazuje přímé střely a základní poškození na nehybném terči. Stav postavy se nemění." if cs else "This tests direct shots and base damage against a stationary target. Your character's state is unchanged.", 18))
+	body.add_child(label("Zkouška ukazuje přímé střely a základní poškození na nehybném terči. Stav postavy se nemění." if cs else "This tests direct shots and base damage against a stationary target. Your character's state is unchanged."))
+	body.get_child(body.get_child_count() - 1).add_theme_color_override("font_color", UiTheme.DIM)
 	_copy_example = Button.new()
 	_copy_example.text = "Zkopírovat kód příkladu" if cs else "Copy example code"
 	_copy_example.pressed.connect(func():
 		DisplayServer.clipboard_set(_codes[0])
 		_copy_example.text = "Kód zkopírován" if Loc.language == "cs" else "Code copied")
-	body.add_child(_copy_example)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_END
+	actions.add_theme_constant_override("separation", 12)
+	body.add_child(actions)
+	actions.add_child(_copy_example)
 	var exit := Button.new()
 	exit.text = "Zpět do grimoáru" if cs else "Back to grimoire"
 	exit.pressed.connect(close)
-	body.add_child(exit)
+	actions.add_child(exit)
 
 
 func _ready() -> void:
@@ -90,9 +96,9 @@ func _fit_window() -> void:
 
 func _setting(parent: Container, caption: String, low: int, high: int, initial: int) -> SpinBox:
 	var field := VBoxContainer.new()
-	field.custom_minimum_size.x = 170.0
+	field.custom_minimum_size.x = 240.0
 	parent.add_child(field)
-	field.add_child(label(caption, 18))
+	field.add_child(label(caption))
 	var input := SpinBox.new()
 	input.custom_minimum_size.x = 120.0
 	input.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
