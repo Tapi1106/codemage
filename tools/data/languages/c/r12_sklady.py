@@ -36,8 +36,8 @@ def fill(c):
                ("Kód zboží použij rovnou jako index do tabulky: pocty[kod]++.", "Use the goods code directly as an index into the table: counts[code]++.")])
 
     c.fix("r12_q02", "accountant", ("Komín z beden", "A stack of crates"),
-        ("Bedny skládáme na sebe. Kladné číslo je kód bedny, kterou položíme nahoru, nula znamená sundat vrchní. Vrať kód bedny nahoře, nebo -1, když nezbyla žádná. Sundávání z prázdného místa se má prostě ignorovat, jenže program na něm spadne. Oprav ho.",
-         "We stack crates on top of each other. A positive number is the code of a crate put on top, zero means take the top one off. Return the code of the top crate or -1 if none is left. Taking from an empty spot should simply be ignored but the program breaks on it. Fix it."),
+        ("Bedny skládáme na sebe. Kladné číslo je kód nové bedny, nula znamená sundat vrchní. Dostaneš nejvýš 32 událostí. Vrať kód vrchní bedny nebo -1, pokud nezbyla žádná. Sundávání z prázdného zásobníku ignoruj. Teď se při něm špatně změní výška a další bedna se může zapisovat mimo pole.",
+         "We stack crates on top of each other. A positive number is the code of a new crate and zero means take the top one off. There are at most 32 events. Return the code of the top crate, or -1 if none is left. Ignore attempts to remove a crate from an empty stack. At present that changes the height incorrectly and the next crate can be written outside the array."),
         entry="nahore",
         starter=code("""
             int nahore(const int udalosti[], int n) {
@@ -81,8 +81,8 @@ def fill(c):
                ("Zásobník si musí před odebráním ověřit, že v něm něco je.", "A stack has to check that it holds something before removing.")])
 
     c.write("r12_q03", "clerk", ("Fronta u okénka", "The queue at the counter"),
-        ("Před okénkem jsou jen čtyři místa. Kladné číslo je příchozí s tímto lístkem, nula znamená, že obsloužím prvního. Když je plno, příchozího pošlu pryč a započítám ho. Vrať strukturu Stav: lístek prvního ve frontě (-1, když nikdo nečeká), počet čekajících a počet odmítnutých. Frontu drž v kruhu: index za koncem pole se vrací na začátek.",
-         "There are only four places at the counter. A positive number is a newcomer with that ticket, zero means I serve the first one. When it is full I send the newcomer away and count them. Return a Stav structure: the ticket of the first in line (-1 if nobody waits), the number waiting and the number turned away. Keep the queue in a circle: an index past the end of the array goes back to the start."),
+        ("Před okénkem jsou jen čtyři místa. Kladné číslo je lístek příchozího. Nula znamená, že obsloužím prvního čekajícího, pokud tam někdo je. Při plné frontě příchozího odmítni a započítej. Vrať strukturu Stav s lístkem prvního čekajícího (-1, pokud nikdo nečeká), počtem čekajících a počtem odmítnutých. Použij kruhovou frontu: za koncem pole pokračuj od začátku.",
+         "There are only four places at the counter. A positive number is the ticket of a new arrival. Zero means serve the first person waiting, if there is one. When the queue is full, turn the newcomer away and count the rejection. Return a Stav struct with the first ticket (-1 if nobody is waiting), the number waiting and the number turned away. Use a circular queue, wrapping back to the start at the end of the array."),
         entry="obsluha",
         starter=code("""
             typedef struct {
@@ -138,8 +138,8 @@ def fill(c):
                ("Zbytek po dělení čtyřmi vrátí index za koncem zpátky na začátek.", "The remainder after dividing by four brings an index past the end back to the start.")])
 
     c.modify("r12_q04", "dispatcher", ("Řada vozíků", "A line of carts"),
-        ("Vozíky řetězím do spojového seznamu: každý uzel zná váhu a ukazatel na další. Funkce hledá první vozík těžší než mez, jenže nové uzly dávám na začátek, takže vyhraje poslední příchozí. Uprav stavbu seznamu tak, aby uzly šly v pořadí příchodu. Bez těžkého vozíku se vrací 0.",
-         "I chain carts into a linked list: every node knows its weight and a pointer to the next one. The function looks for the first cart heavier than the limit, but I add new nodes at the front, so the last arrival wins. Change how the list is built so that the nodes stay in order of arrival. With no heavy cart it returns 0."),
+        ("Řadím nejvýš 16 vozíků do spojového seznamu. Každý uzel nese váhu a ukazatel na další uzel. Hledám první vozík těžší než mez, jenže nové uzly přidávám na začátek a obracím tím pořadí příjezdu. Uprav stavbu seznamu a vrať váhu prvního vozíku nad mezí v původním pořadí. Pokud žádný nevyhovuje, vrať 0.",
+         "I link up to 16 carts in a list. Each node contains a weight and a pointer to the next node. I need the first cart heavier than the limit, but inserting nodes at the front reverses the arrival order. Change how the list is built and return the weight of the first cart above the limit in arrival order. Return 0 if no cart qualifies."),
         entry="prvni_tezky",
         starter=code("""
             #include <stddef.h>
@@ -202,8 +202,8 @@ def fill(c):
                 "A new node at the end points to NULL and the previous last node starts pointing to it.")])
 
     c.write("r12_q05", "clerk", ("Vyřazené položky", "Struck-off items"),
-        ("Z evidence se někdy ruší celý druh zboží. Napiš odstran: ze seznamu vyřadí všechny položky s daným kódem a vrátí novou hlavu. Pozor na to, že vypadnout může i ta první. Funkce zbytek už seznam postaví a zbylé kódy složí do jednoho čísla.",
-         "Sometimes a whole kind of goods is struck off the records. Write odstran: it removes all items with the given code from the list and returns the new head. Mind that the first one may go too. The function zbytek already builds the list and joins the remaining codes into one number."),
+        ("Ze skladu se stahuje zboží s daným kódem. Dopiš odstran, aby ze spojového seznamu vyřadila všechny položky s tímto kódem a vrátila novou hlavu, nebo NULL, pokud nic nezbylo. Pořadí ostatních položek zachovej. Funkci zbytek nech beze změny. Sestaví seznam z nejvýš osmi jednociferných kódů a po vyřazení z nich složí číslo.",
+         "Goods with a given code are being withdrawn. Complete odstran to unlink every item with that code and return the new head, or NULL if the list is empty. Preserve the order of the rest. Leave zbytek unchanged. It builds the list from at most eight single-digit codes and combines the remaining codes into a number."),
         entry="zbytek",
         starter=code("""
             #include <stddef.h>
@@ -353,7 +353,8 @@ def fill(c):
         starter="int vrchol(const int zasobnik[], int pocet) {\n    if (pocet == 0) { return -1; }\n    return zasobnik[pocet];\n}\n",
         solution="int vrchol(const int zasobnik[], int pocet) {\n    if (pocet == 0) { return -1; }\n    return zasobnik[pocet - 1];\n}\n",
         tests=[show([[4, 9], 2], 9), show([[1], 1], 1), hide([[], 0], -1)])
-    c.field(12, ("Kruhová fronta má pět míst, indexy 0 až 4. Vrať index, který následuje po daném.", "A circular queue has five places, indexes 0 to 4. Return the index that follows the given one."),
+    c.field(12, ("Výdejčí vede kruhovou frontu s pěti místy od 0 do 4. Vrať číslo následujícího místa. Za místem 4 následuje 0.",
+                 "The dispatcher runs a circular queue with five slots numbered 0 to 4. Return the next slot number. Slot 0 follows slot 4."),
         entry="dalsi_misto",
         starter="int dalsi_misto(int i) {\n    return i + 1;\n}\n",
         solution="int dalsi_misto(int i) {\n    return (i + 1) % 5;\n}\n",
