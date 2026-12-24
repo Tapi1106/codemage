@@ -109,7 +109,7 @@ func name_node(a: Dictionary, reading := true) -> Expr:
 				if not has_object(found[3]):
 					_needs_object(name, a, found[2])
 					return bad()
-				if ctx.early and found[3] == 0:
+				if ctx.early and found[3] == 0 and not f.ast.has("primary"):
 					_too_early(name, a)
 					return bad()
 				target = made(outer_this(found[3]), a, found[2].self_type)

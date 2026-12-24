@@ -288,6 +288,29 @@ class Switch extends Stmt:
 		return fallback
 
 
+class MakeConstant extends Stmt:        ## konstanta výčtu Javy, při první práci s výčtem
+	var info: Info                  ## výčet
+	var sub: Info                   ## třída konstanty s vlastním tělem
+	var name := ""
+	var number := 0
+	var method: Method
+	var args: Array = []
+
+	func exec(rt, f: Array) -> int:
+		var given := []
+		for x: Expr in args:
+			given.append(x.eval(rt, f))
+			if rt._failed:
+				return FAIL
+		rt.new_constant(info, sub, name, number, method, given)
+		return FAIL if rt._failed else NORMAL
+
+	func wipe() -> void:
+		info = null
+		sub = null
+		method = null
+
+
 class Goto extends Stmt:                ## goto case x; goto default;
 	var a: Expr = null
 

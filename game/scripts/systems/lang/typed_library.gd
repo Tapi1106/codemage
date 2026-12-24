@@ -243,6 +243,12 @@ func _member(which: Info) -> void:
 		push_error("Knihovna nemá funkci pro %s.%s." % [which.name, name])
 
 
+func function(name: String) -> Callable:
+	if not _functions.has(name):
+		push_error("Knihovna nemá funkci %s." % name)
+	return _functions.get(name, Callable())
+
+
 ## Funkce, která člen provádí: zapsaná za rovnítkem, jinak podle předpony třídy.
 func _function(made_by: String, which: Info, name: String) -> Callable:
 	if made_by != "":
@@ -284,6 +290,7 @@ func _field(which: Info, m: Method) -> void:
 	f.getter.name = f.name
 	f.getter.owner = which
 	f.getter.is_static = f.is_static
+	f.getter.is_abstract = which.kind == "interface"
 	f.getter.ret = f.type
 	f.getter.params = f.parameters
 	f.getter.field = f
@@ -296,6 +303,7 @@ func _field(which: Info, m: Method) -> void:
 		f.setter.name = f.name
 		f.setter.owner = which
 		f.setter.is_static = f.is_static
+		f.setter.is_abstract = which.kind == "interface"
 		f.setter.ret = void_t
 		f.setter.fn = _function("set_" + made_by if made_by != "" else "", which, "set_" + _lower(shown))
 		if not f.setter.fn.is_valid():

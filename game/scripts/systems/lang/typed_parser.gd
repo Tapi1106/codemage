@@ -558,6 +558,12 @@ func _throws(n: Dictionary) -> void:
 
 
 func _method_body(n: Dictionary, may_miss := false) -> void:
+	var before := statements
+	_method_content(n, may_miss)
+	n.count = statements - before
+
+
+func _method_content(n: Dictionary, may_miss: bool) -> void:
 	if peek() == "{":
 		n.body = block()
 		n.end = node("end", here(-1))

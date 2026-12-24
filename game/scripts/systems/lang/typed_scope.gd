@@ -58,6 +58,7 @@ var java := false
 var ctx: Context
 var globals := {}               ## jméno -> Info tříd programu
 var infos: Array = []           ## všechny třídy hráče
+var short := {}                 ## import java.util.Map.Entry: Entry -> Info
 var spaces := {}                ## načtené jmenné prostory C#
 var imported: Array = []        ## třídy z using static
 var trash: Array = []           ## objekty s kruhovými odkazy, které se po použití programu rozpojí
@@ -69,6 +70,7 @@ var silent := 0                 ## zkouška: chyby se jen počítají
 var trouble := false            ## ve zkoušce nastala chyba
 var errors: Array = []
 var _statement_failed := false
+var later: Variant = null       ## omezení typových argumentů se ověří, až budou známí předci všech tříd
 
 
 ## Jméno typu ve výrazu, před tečkou.
@@ -533,6 +535,9 @@ func type_of(a: Dictionary, may_void := false) -> Type:
 
 
 func _check_bounds(info: Info, args: Array, a: Dictionary) -> void:
+	if later != null:
+		later.append([info, args, a])
+		return
 	var map := {}
 	for i in args.size():
 		map[info.tparams[i].key] = args[i]
@@ -615,6 +620,8 @@ func find_type(name: String, count := 0) -> Info:
 		c = info.home if info != null else null
 	if globals.has(name):
 		return globals[name]
+	if short.has(name):
+		return short[name]
 	var lib: Info = L.generic(name, count)
 	if lib != null and (lib.name != name or name == "Functions" or name in ["Enumerable", "KeyCollection", "ValueCollection", "CollectionExtensions"] and name != "Enumerable" or "." in lib.key and java):
 		if not L.aliases.has(name):

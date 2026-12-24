@@ -1511,7 +1511,8 @@ class Chain extends Call:
 		rt._line = l
 		if type != null:
 			rt._want = type.eval(rt, f)
-		rt.construct(info, method, f[0], given)
+		if info != null:
+			rt.construct(info, method, f[0], given)
 		finish(rt, f)
 		if setup != null and rt.java and setup.setup != null and not rt._failed:
 			rt.invoke(setup.setup, f[0], [])

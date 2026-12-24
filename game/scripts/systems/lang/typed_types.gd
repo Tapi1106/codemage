@@ -270,6 +270,8 @@ func show(t: Type) -> String:
 			return ("? extends " if t.variance == "+" else "? super ") + show(t.args[0])
 		CLASS:
 			var name := t.info.name
+			if name == "" and t.info.base != null:
+				return show(t.info.ifaces[0] if not t.info.ifaces.is_empty() else t.info.base)      # anonymní třída
 			if not java and t.info.lib and name in ["String", "Object"]:
 				name = name.to_lower()
 			if t.info.outer != null and t.info.outer.lib:

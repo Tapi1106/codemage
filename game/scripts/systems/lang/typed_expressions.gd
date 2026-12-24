@@ -151,7 +151,7 @@ func _literal(a: Dictionary) -> Expr:
 
 
 func _this(a: Dictionary) -> Expr:
-	if ctx.is_static or ctx.info == null or ctx.info.name == "":
+	if ctx.is_static or ctx.info == null:
 		err(a, "Slovo this tu nemá objekt.", "There is no object for this here.", "Statická metoda patří třídě. Smaž static, nebo objekt předej parametrem.", "A static method belongs to the class. Remove static or pass the object as a parameter.")
 		return bad()
 	if ctx.early:
