@@ -13,10 +13,10 @@ def fill(c):
          "Shaft number 7 lies beneath the Citadel, and Fourteen says its stone is still in place. Castellan Ilsa will let us through only once "
          "we have helped the folk of the castle. And in the throne room waits the Knight of Inheritance, who will not give up an heirloom without a fight."))
     c.main("r7_boss", ("Dědictví, které bolí", "A Painful Inheritance"),
-        ("Rytíř Dědičnosti stojí nad šachtou 7 a útočí kouzly, která převzal po předcích. Rozbij mu je klávesou F. Udělej z dědice obyčejného předka, "
-         "postav pancíř jinak, nebo změň ránu, kterou po předkovi přepsal. Bez zděděné síly nechá kámen být.",
-         "The Knight of Inheritance stands over shaft 7 and strikes with spells taken from his ancestors. Break them with F. Turn the heir into "
-         "a plain ancestor, build the armour differently, or change the blow he overrode. Stripped of his inheritance, he lets the stone be."))
+        ("Rytíř Dědičnosti stojí nad šachtou 7. Klávesou F uprav jeho kouzla. Uber sílu při sestavení rytířova znaku, "
+         "sniž počet plátů pancíře nebo namiř ukazatel na druhou strukturu útoku, v níž je síla nula.",
+         "The Knight of Inheritance stands over shaft 7. Press F to edit his spells. Reduce the power when his crest "
+         "is built, cut the number of armour plates or point to the second attack struct, which has zero power."))
 
     c.chain(7, LUDMILA, ("Kdo si půjčuje kladivo a nevrací ho, ten mi v dílně nezestárne.", "Whoever borrows my hammer and keeps it will not grow old in my workshop."), [
         defend(("Zloději u lůžka", "Thieves at the Bed"),
@@ -26,13 +26,14 @@ def fill(c):
              "The stone is ours. The bandits fled and left a satchel behind. One word is stitched on it, and I shall read that over a mug of kvass."),
             object="lantern_post", prompt=("Zapálit lucernu a bránit kámen", "Light the lantern and guard the stone"),
             waves=[("bandit", 2), ("bandit", 3), ("bandit", 2)],
-            found=("Na brašně je vyšito: DLUŽNÍCI. Uvnitř leží lístek s účtem.", "Stitched on the satchel: THE DEBTORS. Inside lies a slip with an account."),
+            found=("Na brašně je vyšito DLUŽNÍCI. Uvnitř leží lístek, podle kterého se dá najít jejich truhla.",
+                   "The bag is marked DEBTORS. A scrap of paper inside gives the location of their chest."),
             goal=("Lůžko s kamenem 7", "The bed with stone 7")),
-        cache(("Zamčená brašna", "The Locked Satchel"),
-            ("Brašna má na přezce zámek a kolem ní se potulují dva, co si pro ni přišli. Zámek chce vědět, kolik půjčených kamenů Dlužníci nikdy nevrátili. "
-             "Zažeň je, spočítej to a otevři.",
-             "The satchel has a lock on its clasp, and two fellows who came back for it are skulking nearby. The lock wants to know how many borrowed "
-             "stones the Debtors never returned. Chase them off, count and open it."),
+        cache(("Truhla s úpisem Dlužníků", "The Debtors' Ledger Chest"),
+            ("Na brašně je vyšito DLUŽNÍCI. Lístek uvnitř ukazuje na truhlu a dva lapkové už se k ní vracejí. Zažeň "
+             "je a spočítej na zámku půjčky bez záznamu o vrácení.",
+             "The bag is marked DEBTORS. A scrap inside points to a chest, and two bandits are already heading back "
+             "to it. Drive them off and count the loans with no return recorded to open the lock."),
             ("Pět. Přesně tolik, kolik chybí Čtrnáctce. Takže to nejsou krysy ani vichřice. Jsou to lidi, co slibují a nevracejí.",
              "Five. Exactly as many as Fourteen is missing. So it is neither rats nor gales. It is people who promise and do not give back."),
             enemy="bandit", guards=2, prompt=("Spočítat nevrácené kameny", "Count the unreturned stones"),
@@ -45,9 +46,10 @@ def fill(c):
                        {"args": [[{"kamen": 5, "vraceno": 0}], 1], "expect": 1, "visible": True},
                        {"args": [[{"kamen": 1, "vraceno": 1}, {"kamen": 2, "vraceno": 1}], 2], "expect": 0, "visible": False},
                        {"args": [[{"kamen": 9, "vraceno": 0}], 0], "expect": 0, "visible": False}]),
-            found=("V brašně je dlužní úpis: pět kamenů, pět slibů a žádné datum. Dole podpis „Dlužníci“.",
-                   "The satchel holds an IOU: five stones, five promises and no date at all. At the foot it is signed \"The Debtors\"."),
-            goal=("Brašna Dlužníků", "The Debtors' satchel")),
+            found=("V truhle je úpis. Pět kamenů na dluh, pět slibů a žádné datum. Dole podpis „Dlužníci“.",
+                   "There's a ledger in the chest. Five stones on loan, five promises and no date. It's signed ‘The "
+                   "Debtors’."),
+            goal=("Truhla Dlužníků", "The Debtors' chest")),
         delivery(("Úpis pro Čtrnáctku", "The IOU for Fourteen"),
             ("Čtrnáctka má stroj v hlavě celý, ale co je to slib, to se ještě neučila. Dones jí ten úpis. Jsem zvědavá, co řekne, když v něm není ani jeden rozkaz.",
              "Fourteen has the whole machine in its head but has not yet learnt what a promise is. Take it that IOU. I am curious what it says when there is not one order in it."),
@@ -59,8 +61,10 @@ def fill(c):
     c.chain(7, person("Panoš Hynek", "Hal the Squire", "npc_villager"),
         ("Tenhle knoflík leštím od rána. Od ostatních se prý liší.", "I have been polishing this button since morning. They say it differs from the others."), [
         repair(("Vůz s výzbrojí", "The Armoury Cart"),
-            ("Otřes mi převrátil vůz s brněním přímo na nádvoří. Rytíři se v tom hrabou a hledají každý svou levou rukavici. Kamarád na vůz poslal kouzlo, které zkrátka nevyšlo. Pomoz mu.",
-             "A tremor overturned my cart of armour right in the courtyard. Knights are rummaging through it for their own left gauntlets. A friend sent a spell at the cart that simply did not come off. Help him."),
+            ("Otřes mi převrátil vůz s brněním. Rytíři se v tom hrabou a každý hledá svou levou rukavici. Vítek "
+             "zkusil vůz zvednout kouzlem. Pomoz mu, ať se zase dostaneme na cestu.",
+             "The tremor overturned my armour cart. The knights are rooting through it, each looking for his own left "
+             "gauntlet. Vítek tried a spell to lift the cart. Help him get us back on the road."),
             by=person("Kamarád Vítek", "Wick the Friend", "npc_guard"), obstacle="cart", prompt=("Opravit Vítkovo kouzlo", "Fix Wick's spell")),
         delivery(("Vzkaz zbrojířce", "A Note for the Armourer"),
             ("Jedné přilbě chybí číslo a zbrojířka bez čísel nespí. Dones jí moje omluvy, než si ho vymyslí.",
@@ -72,11 +76,13 @@ def fill(c):
 
     c.chain(7, GERTRUDA, ("Každá přilba má číslo. Bez čísla je to jen hrnec s hledím.", "Every helmet has a number. Without one it is just a pot with a visor."), [
         gather(("Rozházené korouhve", "Scattered Banners"),
-            ("Otřes vyhodil korouhve z držáků a dole na nádvoří teď leží jedna přes druhou. Posbírej je, ať vím, kdo vlastně kdo je.",
-             "A tremor flung the banners from their brackets and they lie in the yard, one over another. Gather them up so I know who is who."),
+            ("Otřes shodil korouhve a vítr je odnesl kus od cesty. Posbírej je, ať je můžu rozdat správným družinám.",
+             "The tremor shook the banners loose and the wind carried them off the road. Gather them so I can give "
+             "them back to the right companies."),
             ("Všechny čtyři. Jedna má na sobě otisk boty se záplatovanou podrážkou. Tu přidám do účtu.",
              "All four. One bears the print of a boot with a patched sole. That goes on somebody's bill."),
-            object="banner_0", prompt=("Zvednout korouhev", "Pick up the banner"), count=4, goal=("Nádvoří s korouhvemi", "The banner yard")),
+            object="banner_0", prompt=("Zvednout korouhev", "Pick up the banner"), count=4, goal=("Rozfoukané korouhve",
+                                                                                                  "Windblown banners")),
         riddle(("Dva štíty, jedna rána", "Two Shields, One Blow"),
             ("Panoši mi tvrdí, že když jednou oslabím kopii štítu, oslabí se i ten původní. Napsala jsem to, ať se hádka vyřeší.",
              "The squires insist that weakening a copy of a shield weakens the original too. I wrote it down, so the quarrel can be settled."),
@@ -101,19 +107,23 @@ int main(void) {
 
     c.chain(7, person("Kuchař Bonifác", "Boniface the Cook", "npc_baker"),
         ("Všechno ochutnávám stejnou vařečkou. Chutná po všem.", "I taste everything with the same wooden spoon. It tastes of everything."), [
-        defend(("Spíž pod útokem", "The Larder under Attack"),
-            ("Do spíže se protáhli kostlivci ze sklepení. Nejedí, ale všechno ohryzají. Rozsviť pochodeň u dveří a drž je venku, než zatluču díru ve zdi.",
-             "Skeletons from the undercroft have crept into my larder. They do not eat, but they gnaw everything. Light the torch by the door and keep them out while I board up the hole in the wall."),
-            ("Spíž je zavřená a sýr zachráněný. Hodil jsem po nich vařečku. Ta už stejně pamatovala sedmnáct jídel.",
-             "The larder is shut and the cheese saved. I threw my spoon after them. It had seen seventeen dishes anyway."),
-            object="torch", prompt=("Rozsvítit pochodeň a bránit spíž", "Light the torch and guard the larder"),
-            waves=[("skeleton", 2), ("skeleton", 3)], goal=("Spíž", "The larder")),
+        defend(("Kostlivci a sýr", "Skeletons after the Cheese"),
+            ("Vynesl jsem zásoby na vzduch a už se k nim šinou kostlivci. Nejedí, ale všechno ohryzají. Hlídej jídlo, "
+             "než se vrátím s košem.",
+             "I put our supplies out to air and skeletons are already shambling over. They can't eat, but they'll "
+             "gnaw anything. Guard the food while I fetch a basket."),
+            ("Sýr přežil. Vařečka, kterou jsem po nich hodil, už míň. Ta stejně pamatovala sedmnáct jídel.",
+             "The cheese survived. The spoon I threw at them didn't fare so well. It had seen seventeen meals anyway."),
+            object="find_food", prompt=("Bránit zásoby", "Guard the supplies"),
+            waves=[("skeleton", 2), ("skeleton", 3)], goal=("Jídlo na vzduchu", "Supplies left to air")),
         cache(("Truhla s kořením", "The Spice Chest"),
-            ("Koření mi někdo odtáhl pod schody do truhly a sedí u ní lapek, který si myslí, že tam je poklad. Je tam skořice. Zažeň ho a otevři.",
-             "Somebody dragged my spices into a chest under the stairs, and a bandit sits by it thinking it is treasure. It is cinnamon. Chase him off and open it."),
+            ("Koření mi někdo odtáhl k cestě do truhly. Sedí u ní lapka, který si myslí, že tam je poklad. Je tam "
+             "skořice. Zažeň ho a otevři.",
+             "Someone dragged my spices off in a chest by the road. There's a bandit sitting by it who thinks it's "
+             "treasure. It's cinnamon. Chase him away and open it."),
             ("Skořice, pepř i šafrán! Jen chybí bobkový list. Ten si asi někdo půjčil a nevrátil.",
              "Cinnamon, pepper and saffron! Only the bay leaf is missing. Someone borrowed that and never gave it back, I suppose."),
-            enemy="bandit", guards=1, goal=("Truhla pod schody", "The chest under the stairs")),
+            enemy="bandit", guards=1, goal=("Truhla u cesty", "Chest by the road")),
     ])
 
     c.chain(7, person("Hlasatelka Klárka", "Clara the Herald", "npc_messenger"),
@@ -126,10 +136,12 @@ int main(void) {
             object="notice_board", prompt=("Přečíst cizí papír", "Read the stranger's paper"),
             found=("Na papíře je napsáno: „Půjčujeme si jen to, co nikdo nepočítá. Podepsáni: Dlužníci.“",
                    "The paper reads: \"We borrow only what nobody counts. Signed: The Debtors.\""),
-            goal=("Nástěnka na nádvoří", "The courtyard noticeboard")),
-        repair(("Kláda na stupních", "A Log on the Steps"),
-            ("Otřes uvolnil trám ze střechy a ten se rozvalil přes schody k herolské tribuně. Panoš na něj kouzlil, ale trám se ani nepohnul. Najdi v jeho kouzle chybu.",
-             "A tremor loosened a beam from the roof and it sprawled across the steps to my herald's stand. A squire cast at it, but the beam did not stir. Find the fault in his spell."),
+            goal=("Vývěska u mokřiny", "Noticeboard by the marsh")),
+        repair(("Trám pod hradbou", "A Beam beneath the Wall"),
+            ("Otřes uvolnil trám ze střechy a ten teď překáží pod hradbou. Jindra na něj kouzlil, ale trám se ani "
+             "nepohnul. Najdi v jeho kouzle chybu.",
+             "The tremor shook a beam loose and it's blocking the way below the wall. Jindra tried a spell, but the "
+             "beam didn't budge. Find the fault in his spell."),
             by=person("Panoš Jindra", "Harry the Squire", "npc_villager"), obstacle="log", prompt=("Opravit Jindrovo kouzlo", "Fix Harry's spell")),
     ])
 
@@ -142,9 +154,11 @@ int main(void) {
              "The parapet is clear. The rusty captain saluted me at the last moment, so I shall give him credit for that."),
             enemy="skeleton", count=4, champion=("Rezavý kapitán", "The Rusty Captain"), strength=2.6, goal=("Hlídka na ochozu", "The watch on the parapet")),
         cache(("Zamčený štít", "The Locked Shield"),
-            ("V truhle pod schodištěm mám štít po své babičce. Jenže u ní postává kostlivec a ani nesalutuje. Vyřiď to s ním a truhlu otevři.",
-             "In a chest under the staircase I keep my grandmother's shield. But a skeleton loiters by it and does not even salute. Sort it out and open the chest."),
+            ("V truhle u mokřiny mám štít po své babičce. Jenže u ní postává kostlivec a ani nesalutuje. Vyřiď to s "
+             "ním a truhlu otevři.",
+             "My grandmother's shield is in a chest by the marsh. A skeleton's standing beside it and won't even "
+             "salute. Deal with him and open the chest."),
             ("Babiččin štít! I s dírou po kopí. Tu si nenechám zalepit.",
              "Grandmother's shield! Hole from the lance and all. I shall not have it patched."),
-            enemy="skeleton", guards=1, goal=("Truhla pod schodištěm", "The chest under the stairs")),
+            enemy="skeleton", guards=1, goal=("Truhla u mokřiny", "Chest by the marsh")),
     ])

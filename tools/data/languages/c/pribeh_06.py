@@ -8,28 +8,33 @@ BRONKA = person("Kovářka Broňka", "Bronwen the Smith", "npc_smith")
 
 def fill(c):
     c.main("r6_main", ("Strážce na římse", "The Watcher on the Ledge"),
-        ("Šachta číslo 6 je vytesaná do stěny Propasti Ukazatelů a Toník v ní prý viděl rytíře, který nehýbe ani očima. Strážkyně Vesna "
-         "hlídá římsy a neradí ani kamínek do prázdna. Nauč se ukazovat bezpečně, pomoz lidem z říms a postav se Stínu.",
-         "Shaft number 6 is cut into the wall of the Abyss of Pointers, and Tony says a knight stands in it without moving so much as an eye. "
-         "Warden Vesna watches the ledges and lets not even a pebble point into nothing. Learn to point safely, help the ledge folk and face the Shade."))
+        ("Šachta číslo 6 je v Propasti Ukazatelů a Toník u ní prý viděl rytíře, který nehýbe ani očima. Strážkyně "
+         "Vesna zná cestu. Nauč se pracovat s adresami, pomoz lidem u propasti a postav se Stínu.",
+         "Shaft 6 lies in the Chasm of Pointers, and Tony claims he saw a knight there who didn't so much as blink. "
+         "Vesna the guard knows the way. Learn to work with addresses, help the people by the chasm and face the "
+         "Shade."))
     c.main("r6_boss", ("Stín z prázdna", "The Shade from Nowhere"),
-        ("Stín Dangling hlídá hrdlo šachty a kouzlí ukazateli na místa, kde už nic není. Rozbij mu kouzlo klávesou F. Přesměruj ukazatel, "
-         "vyprázdni pole na haldě, nebo přesuň vlastnictví úderu jinam. Bez čeho ukazovat, Stín zhasne.",
-         "The Shade guards the mouth of the shaft and casts through pointers to places where nothing is left. Break its spell with F. Redirect the pointer, "
-         "empty the array on the heap, or move ownership of the blow somewhere else. With nothing left to point at, the Shade goes out."))
+        ("Stín Dangling hlídá cestu k šachtě a kouzlí pomocí ukazatelů. Klávesou F uprav jeho kouzlo. Zmenši hodnoty "
+         "ve zdrojovém poli, namiř ukazatel na nulu v poli nebo mu dej adresu proměnné slaba. Každé z těch kouzel "
+         "bere sílu z místa, kam ukazatel míří.",
+         "The Dangling Shade guards the way to the shaft and casts using pointers. Press F to edit its spell. Reduce "
+         "the values in the source array, aim the pointer at the zero in the array or give it the address of slaba. "
+         "Each spell reads its power from the location the pointer points to."))
 
     c.chain(6, TONIK, ("Ten rytíř má na prsou číslo čtrnáct. Říkám mu Čtrnáctka, aby neměl smutek.", "That knight has fourteen painted on its chest. I call it Fourteen so it is not lonely."), [
-        repair(("Kámen na římse", "A Stone on the Ledge"),
-            ("K rytíři vede úzká římsa a v půlce na ní sedí balvan. Zkusil jsem na něj kouzlo, které ukazuje, kam s ním. Ukázalo na mě. Spravíš mi ho?",
-             "A narrow ledge leads to the knight, and a boulder sits halfway along it. I tried a spell that points out where to put it. It pointed at me. Will you mend it?"),
+        repair(("Balvan cestou k rytíři", "A Boulder on the Way to the Knight"),
+            ("Cestu k rytíři zatarasil balvan. Zkusil jsem ho odvalit kouzlem a málem jsem odvalil sebe. Spravíš mi "
+             "to kouzlo?",
+             "A boulder blocks the way to the knight. I tried rolling it aside with a spell and nearly rolled myself "
+             "away. Will you fix it for me?"),
             by=TONIK, obstacle="rock_big", prompt=("Opravit Toníkovo kouzlo", "Fix Tony's spell")),
-        cache(("Skříňka na zádech", "The Box on Its Back"),
-            ("Čtrnáctka má na zádech zamčenou skříňku a v ní stav, buď spí, nebo je vzhůru. Aby se probudila, musí kouzlo ten stav opravdu změnit, "
-             "a ne jen jeho kopii. Otevři skříňku a zkus to. Kostlivci kolem asi nejsou z cechu.",
-             "Fourteen carries a locked box on its back, and inside sits its state, asleep or awake. To wake it, the spell must change the state itself, "
-             "not merely a copy. Open the box and try. I doubt the skeletons loitering around belong to the guild."),
-            ("Zacinkalo to v ní! Koukej, zvedá hlavu. Říká, že její stav je odteď jedna a že s tím nesouhlasil.",
-             "Something chimed inside it! Look, it is raising its head. It says its state is now one and that it never agreed to that."),
+        cache(("Skříňka se stavem stráže", "The Guard's Control Box"),
+            ("Čtrnáctka spí a její nastavení je v zamčené skříňce. Otevři ji a přepiš stav přímo tam, kam míří "
+             "ukazatel. Kostlivci kolem asi nejsou z cechu.",
+             "Fourteen's asleep and her settings are in a locked box. Open it and write the new state where the "
+             "pointer points. I doubt the skeletons standing round it are guild members."),
+            ("Ze skříňky se ozvalo cvaknutí a někde v dálce zarachotil pancíř. Pojď, snad se probudila.",
+             "The box clicked and armour rattled somewhere in the distance. Come on. She might be waking up."),
             enemy="skeleton", guards=2, prompt=("Probudit Čtrnáctku", "Wake Fourteen"),
             own=task(("Stav je číslo, které leží tam, kam míří ukazatel. 0 znamená spí, 1 bdí. Přepiš ho na 1 a vrať, jaký byl předtím.",
                       "The state is a number that lives where the pointer points. 0 means asleep, 1 awake. Change it to 1 and return what it was before."),
@@ -46,22 +51,24 @@ def fill(c):
              "It stood up and said: \"ORDER: the machine must neither stop nor speed up.\" Then it counted the beds and asked: \"Where are five stones?\" I have explained nothing to it yet."),
             object="event_bell", prompt=("Zazvonit a bránit Čtrnáctku", "Ring the bell and guard Fourteen"),
             waves=[("skeleton", 2), ("skeleton", 3), ("skeleton", 2)],
-            found=("Čtrnáctka se narovnává, z hledí mu proudí modré světlo a poprvé se ozve: „ROZKAZ PŘIJAT.“",
-                   "Fourteen straightens, blue light pours from its visor, and for the first time it says: \"ORDER ACCEPTED.\""),
+            found=("Čtrnáctka se narovnává, z hledí jí proudí modré světlo a poprvé se ozve: „ROZKAZ PŘIJAT.“",
+                   "Fourteen straightens, blue light streams from her visor and she speaks for the first time: “ORDER "
+                   "RECEIVED.”"),
             goal=("Probouzející se rytíř", "The waking knight")),
     ], guild=True)
 
     c.chain(6, person("Kartografka Hedvika", "Hedda the Mapmaker", "npc_teacher"),
         ("Okraj propasti kreslím červeně. Kdo jde po červené, spadne jen na mapě.", "I draw the edge of the abyss in red. Walk the red line and you only fall on the map."), [
-        scout(("Římsa, která není na mapě", "A Ledge Off the Map"),
-            ("Po otřesech přibyla nad propastí římsa, o které žádná moje mapa neví. Jdi ji obhlédnout. Stačí, když se vrátíš po stejné cestě.",
-             "Since the tremors a ledge has appeared above the abyss that none of my maps know. Go and look it over. Just come back the same way."),
-            ("Nová římsa a na ní staré lano? Ten, kdo ji použil, ji vlastně objevil první. Stejně ji pojmenuju po sobě.",
-             "A new ledge with an old rope on it? Whoever used it found it first, then. I shall still name it after myself."),
-            object="mountain_cairn", prompt=("Obhlédnout novou římsu", "Survey the new ledge"),
-            found=("Na římse je hromádka kamínků a k ní uvázané lano, které někdo nedávno přeřízl.",
-                   "A small cairn stands on the ledge with a rope tied to it, lately cut through."),
-            goal=("Nová římsa", "The new ledge")),
+        scout(("Mohylka mimo mapu", "A Cairn off the Map"),
+            ("U bahna prý někdo navršil mohylku. Žádná moje mapa ji nezná. Jdi ji obhlédnout a dej pozor, kam šlapeš.",
+             "Someone's built a little cairn by the mud, or so I hear. It isn't on any of my maps. Take a look and "
+             "mind where you tread."),
+            ("Mohylka a přeříznuté lano? Tahle cesta už někomu posloužila. Do mapy si ji zapíšu i s tím varováním.",
+             "A cairn and a cut rope? Someone's already used this route. I'll mark it on the map with a warning."),
+            object="mountain_cairn", prompt=("Obhlédnout mohylku", "Inspect the cairn"),
+            found=("U kamenné mohylky leží kus nedávno přeříznutého lana.",
+                   "A length of freshly cut rope lies beside the cairn."),
+            goal=("Mohylka u bahna", "Cairn by the mud")),
         gather(("Značky na okraji", "Markers on the Rim"),
             ("Otřesy mi poshazovaly výstražné pochodně. Posbírej je z okraje, než se někdo vydá k šachtě po tmě.",
              "The tremors have knocked my warning torches down. Gather them off the rim before somebody heads for the shaft in the dark."),
@@ -117,27 +124,33 @@ int main(void) {
 
     c.chain(6, BRONKA, ("Každý kus železa vracím na tu hromadu, odkud jsem ho vzala. Jinak mi haldu nikdo nezkontroluje.",
                         "I put every scrap of iron back on the pile I took it from. Otherwise nobody can check my heap."), [
-        repair(("Balvan u výhně", "A Boulder by the Forge"),
-            ("Kus skály se utrhl a přistál mi přímo před výhní. Tovaryš na něj zkusil kouzlo a balvan se urazil. Najdeš mi v tom chybu?",
-             "A lump of rock broke off and landed right in front of my forge. My journeyman tried a spell on it and the boulder took offence. Can you find the fault?"),
+        repair(("Balvan v cestě k výhni", "A Boulder on the Forge Track"),
+            ("Kus skály se utrhl a zatarasil cestu, kudy mi nosí železo k výhni. Tovaryš ho z místa nedostal ani "
+             "kouzlem. Najdeš mi v něm chybu?",
+             "A piece of rock broke loose and blocked the route my iron takes to the forge. My apprentice couldn't "
+             "shift it with a spell. Can you spot what's wrong?"),
             by=person("Tovaryš Kryštof", "Christopher the Journeyman", "npc_villager"), obstacle="rock_big",
             prompt=("Opravit Kryštofovo kouzlo", "Fix Christopher's spell")),
         cache(("Bedna s polotovary", "The Chest of Blanks"),
-            ("Ze skladu mi zmizela truhla s polotovary a teď leží pod skalou a hlídají ji lapkové. Myslí si, že když ji nevrátí, nikdo si nevšimne. Já si všimnu.",
-             "A chest of iron blanks vanished from my store, and now it lies under a crag with bandits standing guard. They think if they never return it, nobody will notice. I will."),
+            ("Ze skladu mi zmizela truhla s polotovary. Teď je na dlažbě poblíž mostu a hlídají ji lapkové. Myslí si, "
+             "že si toho nikdo nevšimne. Já si všimnu.",
+             "A chest of blanks disappeared from my stores. It's on the paving near the bridge now, with bandits "
+             "guarding it. They think nobody will notice. I will."),
             ("Všechny kusy na místě. Jen na víku je vyřezané V. D. To nejsou moje iniciály.",
              "Every piece is there. Only the lid has V.D. carved into it. Those are not my initials."),
-            enemy="bandit", guards=2, goal=("Truhla pod skalou", "The chest below the crag")),
+            enemy="bandit", guards=2, goal=("Truhla poblíž mostu", "Chest near the bridge")),
     ])
 
     c.chain(6, person("Sběratel Leopold", "Leopold the Collector", "npc_elder"),
         ("Ozvěny chytám do sklenic. Některé jsou po létech ještě teplé.", "I catch echoes in jars. Some are still warm years later."), [
-        cache(("Sklenice s ozvěnou", "The Jar with an Echo"),
-            ("Na dně propastní průrvy mám schovanou skříňku s nejstarší ozvěnou. Od rána z ní slizové slízávají prach. Odežeň je a otevři ji.",
-             "At the bottom of a cleft I keep a box with my oldest echo. Since morning something has been licking the dust off it, namely slimes. Drive them off and open it."),
+        cache(("Ozvěna pod zámkem", "An Echo under Lock"),
+            ("Schoval jsem si do skříňky nejstarší ozvěnu z propasti. Od rána ze skříňky slizové slízávají prach. "
+             "Odežeň je a otevři ji.",
+             "I put the oldest echo from the chasm in a small chest for safekeeping. Slimes have been licking the "
+             "dust off it all morning. Drive them off and open it."),
             ("Ozvěna je celá. Zavolala „vrátíme“, a to jsem tam nikdy neuložil. Někdo ji přepsal.",
              "The echo is whole. It called \"we will return\", which I never put in there. Somebody has written over it."),
-            enemy="slime_blue", guards=2, goal=("Skříňka v průrvě", "The box in the cleft")),
+            enemy="slime_blue", guards=2, goal=("Skříňka s ozvěnou", "The echo chest")),
         hunt(("Ozvěny, které kousají", "Echoes That Bite"),
             ("Kostlivec, který říká, co slyšel, mi přestává připadat jako zábava, když ho slyší celá smečka. Zbav mě ho i s kumpány.",
              "A skeleton that repeats what it has heard stops being fun once a whole pack can hear it. Rid me of it and its cronies."),

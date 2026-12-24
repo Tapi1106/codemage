@@ -13,13 +13,14 @@ def fill(c):
          "Shaft number 5 lies flooded in the middle of the Swamp of Arrays, its stone beds set in one long row. Witch Runa knows how to handle whole "
          "rows of values out here. Help the swamp folk, then face the Hydra that has settled in the pool above the shaft."))
     c.main("r5_boss", ("Hydra nad šachtou", "The Hydra over the Shaft"),
-        ("Hydra sedí v tůni přímo nad pátou šachtou a její kouzla útočí celými řadami. Rozbij je klávesou F. Změň meze cyklu, "
-         "vyprázdni text, nebo nech kouzlo sáhnout mimo pole. Teprve pak bude voda nad šachtou klidná.",
-         "The Hydra squats in the pool right above the fifth shaft, and its spells strike in whole rows. Break them with F. Move the bounds of the loop, "
-         "empty the text, or make the spell reach outside its array. Only then will the water over the shaft lie still."))
+        ("Hydra sedí v tůni nad pátou šachtou a její kouzla útočí celými řadami. Klávesou F uprav kód. Zkrať cyklus, "
+         "zkrať text jedovatého dechu nebo zmenši druhou hodnotu v poli úderů. Druhý prvek má index 1.",
+         "The Hydra sits in a pool above the fifth shaft and casts with arrays. Press F to edit the code. Shorten the "
+         "loop, shorten the text for its poisonous breath or reduce the second number in its array of blows. The "
+         "second element has index 1."))
 
     c.chain(5, OLOVNICE, ("Já počítám od jedničky a stroj od nuly. Jednou se shodneme.", "I count from one and the machine counts from zero. One day we shall agree."), [
-        defend(("Pumpa na hrázi", "The Pump on the Dyke"),
+        defend(("Světlo pro čerpadlo", "A Light for the Pump"),
             ("Než se dostanu k šachtě, musím vyčerpat vodu. Pumpa dělá kravál a kravál v bažině znamená návštěvy. "
              "Zapal u pumpy louče a drž slizy od ní, dokud nebude dno vidět.",
              "Before I can reach the shaft I have to pump the water out. The pump makes a racket, and a racket in the swamp means visitors. "
@@ -57,27 +58,33 @@ def fill(c):
 
     c.chain(5, KRYSPIN, ("Na pramici vezu přesně tolik, kolik spočítám. Ani o komára víc.", "I carry exactly as much as I count on my punt. Not one gnat more."), [
         delivery(("Zpráva přes bažinu", "A Message across the Swamp"),
-            ("Sběrač pijavic má pro mě účet za pijavice a já mu dlužím ahoj od zimy. Dones mu moje poznámky, ať si to spočítá sám.",
-             "The leech collector has a bill for me and I have owed him a hello since winter. Take him my notes so he can work it out for himself."),
+            ("Oldřich mi poslal účet za pijavice a jedna položka mi nesedí. Dones mu moje poznámky, ať si to "
+             "přepočítá. Na moje počty stejně nikdy nedá.",
+             "Oldřich sent me the leech bill and one line looks wrong. Take him my notes so he can check the figures. "
+             "He never takes my word for it anyway."),
             to=OLDRICH, prompt=("Předat poznámky", "Hand over the notes"),
-            found=("Oldřich: Pět a pět je deset, a on tam má devět. Jednu pijavici si spočítal dvakrát. Přesně jako on.",
-                   "Ulric: Five and five makes ten and he wrote nine. He counted one leech twice. Just like him.")),
-        repair(("Kláda na molu", "A Log on the Jetty"),
-            ("Po posledním zachvění mi na molo vylezla kláda a přes ni se s pytli nedá chodit. Sestřenice na ni poslala kouzlo, ale kláda "
-             "si z něj nic nedělá.",
-             "After that last shiver a log crawled up onto my jetty, and you cannot carry sacks past it. My cousin sent a spell at it, but the log "
-             "pays it no heed."),
+            found=("Oldřich: Tady píše devět, ale pět a pět je deset. Jedna pijavice mu utekla z účtu. Pošlu mu nový.",
+                   "Oldřich: He's put nine here, but five and five make ten. One leech slipped out of his reckoning. "
+                   "I'll send a new bill.")),
+        repair(("Kláda na blátivé cestě", "A Log on the Muddy Track"),
+            ("Po posledním zachvění zůstala přes blátivou cestu kláda. S pytli ji nepřelezu. Lída na ni zkusila "
+             "kouzlo a kláda se ani nehnula.",
+             "After the last tremor, a log ended up across the muddy track. I can't climb over it with sacks. Lída "
+             "tried a spell and it didn't move."),
             by=person("Sestřenice Lída", "Cousin Lydia", "npc_ada"), obstacle="log", prompt=("Opravit Lídino kouzlo", "Fix Lydia's spell")),
     ])
 
     c.chain(5, person("Rybářka Stázka", "Stacey the Fisher", "npc_merchant"),
         ("Každou rybu si pojmenuju. Potom mi ji je líto a pouštím ji.", "I name every fish I catch. Then I feel sorry for it and let it go."), [
-        gather(("Plováky v rákosí", "Floats among the Reeds"),
-            ("Vlna ze šachty mi vyhodila síť do rákosí a s ní plováky. Bez nich se síť potopí i s rybami, které jsem ještě nepustila. Posbírej je.",
-             "A wave from the shaft tossed my net into the reeds, floats and all. Without them the net sinks with the fish I have not released yet. Gather them."),
-            ("Čtyři plováky a celá síť. Kapr Vojtěch by ti poděkoval, kdyby to uměl.",
-             "Four floats and the whole net. Carp Adalbert would thank you if he could."),
-            object="barrel", prompt=("Vytáhnout plovák z rákosí", "Pull a float from the reeds"), count=4, goal=("Plováky v rákosí", "The floats in the reeds")),
+        gather(("Smotky u mělčiny", "Coils by the Shallows"),
+            ("Vlna mi strhla síť a na břehu po ní zbyly smotky lana. Posbírej je, ať ji mám čím přivázat, až ji "
+             "vytáhnu.",
+             "A wave tore my net loose, leaving coils of rope along the bank. Gather them so I've something to tie it "
+             "with when I pull it out."),
+            ("Čtyři smotky. Teď vytáhnu síť a kapr Vojtěch mi může zase klidně uplavat.",
+             "Four coils. Now I can haul in the net and let Vojtěch the carp swim away again."),
+            object="find_rope", prompt=("Sebrat smotek lana", "Pick up a coil of rope"), count=4, goal=("Smotky lana u vody",
+                                                                                                                     "Coils of rope by the water")),
         hunt(("Bahňák u tůně", "The Mudlump by the Pool"),
             ("V mělčině se válí slizi a ten největší už spolkl dvě moje vrše. Zbav mě jich, než spolkne i loďku.",
              "Slimes are wallowing in the shallows and the biggest has already swallowed two of my fish traps. Deal with them before it swallows my boat too."),
@@ -119,25 +126,29 @@ int main(void) {
 
     c.chain(5, person("Učednice Amálka", "Amelia the Apprentice", "npc_teacher"),
         ("Na kůly v molu vážu mašličky, ať je vidět, že je někdo má rád.", "I tie ribbons on the mooring posts, so someone can see they are loved."), [
-        repair(("Balvan před chýší", "A Boulder before the Hut"),
-            ("Runa mě poslala pro lektvar a před chýší mezitím přistál balvan. Zkusila jsem na něj kouzlo z učebnice a kámen se tvářil, že o učebnici nikdy neslyšel. Ukaž mi, kde je chyba.",
-             "Runa sent me for a potion and a boulder has landed before the hut meanwhile. I tried a spell from the textbook and the rock acted as if it had never heard of textbooks. Show me where the mistake is."),
+        repair(("Balvan cestou pro lektvar", "A Boulder on the Potion Run"),
+            ("Runa mě poslala pro lektvar a cestu mi mezitím zatarasil balvan. Zkusila jsem na něj kouzlo z učebnice. "
+             "Ukaž mi, kde jsem se spletla, ať Runa nečeká do večera.",
+             "Runa sent me for a potion and a boulder fell across the way. I tried a spell from my textbook. Show me "
+             "where I went wrong so Runa isn't waiting all evening."),
             by=person("Učednice Amálka", "Amelia the Apprentice", "npc_teacher"), obstacle="rock_big", prompt=("Opravit Amálčino kouzlo", "Fix Amelia's spell")),
         cache(("Truhla pod mašličkami", "The Chest under the Ribbons"),
-            ("Na konci mola leží truhla, kterou si Runa odkládá na deštivé dny. Hlídají ji kostry, co do bažiny vůbec nepatří. "
-             "Zažeň je a otevři ji, ať zjistíme, jestli nezmokla.",
-             "At the end of the jetty sits a chest Runa keeps for rainy days. Skeletons guard it, which have no business in a swamp. "
-             "Drive them off and open it, so we know it has not got soaked."),
+            ("U vody leží truhla, kterou si Runa šetří na deštivé dny. Hlídají ji kostry, co do bažiny vůbec nepatří. "
+             "Zažeň je a otevři ji, ať zjistíme, jestli do ní nenateklo.",
+             "Runa keeps that chest by the water for rainy days. Skeletons are standing guard as though they belong "
+             "in the marsh. Drive them off and open it to see if water got in."),
             ("Suchá! Jen uvnitř chybí jedna svíčka. Runa si ji jistě vzala sama. Snad.",
              "Dry! Only one candle is missing. Runa surely took it herself. I hope."),
-            enemy="skeleton", guards=2, goal=("Truhla na molu", "The chest on the jetty")),
+            enemy="skeleton", guards=2, goal=("Truhla u vody", "Chest by the water")),
     ])
 
     c.chain(5, person("Hrázný Jarmil", "Jarvis the Dyke Warden", "npc_guard"),
         ("Každou hodinu píchnu do vody rákosku. Dneska stoupá, a to není déšť.", "Every hour I stick a reed in the water. Today it rises, and it is not the rain."), [
-        defend(("Hráz pod tlakem", "The Dyke under Strain"),
-            ("Od pumpování se hráz namáhá a brouci v ní začali hrabat díry. Zazvoň na zvonec a bráň ji, dokud nezadělám všechny dírky jílem.",
-             "All that pumping strains the dyke, and beetles have started digging holes in it. Ring the bell and guard it while I plug every hole with clay."),
+        defend(("Poplach u hráze", "Alarm at the Bank"),
+            ("Voda stoupla a brouci začali hrabat do břehu. Zazvoň na výstrahu a drž je od něj, dokud díry nevycpu "
+             "jílem.",
+             "The water rose and beetles started burrowing into the bank. Ring the warning bell and keep them off it "
+             "while I pack the holes with clay."),
             ("Hráz drží a voda klesá. Ta rákoska to říká jasně.",
              "The dyke holds and the water is falling. The reed says so plainly."),
             object="event_bell", prompt=("Zazvonit a bránit hráz", "Ring the bell and guard the dyke"),

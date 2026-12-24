@@ -13,10 +13,10 @@ def fill(c):
          "Shaft number 8 lies beneath the Tower, and Fourteen reports that its plate has forgotten which number it bears. Archmage Tobias teaches "
          "general spells that serve for anything, and the Brotherhood will need them. Help the scholars of the Tower, then climb to the Generic Mage."))
     c.main("r8_boss", ("Kouzlo na cokoli", "A Spell for Anything"),
-        ("Generický Mág sídlí na vrcholu a kouzlí na cokoli, co mu pod ruku přijde. Rozbij mu kouzla klávesou F. Vnuť obecnému kouzlu jiný typ čísla, "
-         "změň hodnotu, kterou si půjčil, nebo ho pošli hledat runu, která v seznamu chybí. Půjčovat se má s rozmyslem, a to mu nikdo neřekl.",
-         "The Generic Mage sits at the top and casts on whatever comes to hand. Break his spells with F. Force the general spell onto a different kind of number, "
-         "change the value he borrowed, or send him looking for a rune missing from the list. Borrowing takes some care, and nobody ever told him."))
+        ("Generický Mág sídlí na vrcholu. Klávesou F uprav jeho kouzlo. Přesměruj ukazatel z funkce zesil na potlac, "
+         "zvol nulový prvek v poli run nebo zmenši číslo předané funkci zdvoj.",
+         "The Generic Mage lives at the top. Press F to edit his spell. Point to potlac instead of zesil, select the "
+         "zero element in the rune array or pass a smaller number to zdvoj."))
 
     c.chain(8, CTRNACTKA, ("DOTAZ: kolik je jedna a jedna? Jednu jsem ráno ztratila.", "QUERY: what is one and one? I lost a one this morning."), [
         scout(("Prázdný štítek", "The Blank Plate"),
@@ -88,12 +88,14 @@ int main(void) {
             why=("Ukazatel na funkci se chová jako proměnná. Nejdřív volá dvakrat a po přiřazení plus3.",
                  "A function pointer behaves like a variable. First it calls dvakrat and after the assignment plus3."),
             thanks=("Osm a sedm! Vyhrála jsem. Učeň teď tři dny čistí kotlík.", "Eight and seven! I win. The apprentice scrubs the cauldron for three days.")),
-        gather(("Runy po schodišti", "Runes on the Stairs"),
-            ("Otřes mi vysypal krabičku run na točité schodiště. Posbírej je, než si do nich někdo šlápne a omylem se změní v žábu.",
-             "A tremor spilt my box of runes down the spiral stairs. Gather them before somebody steps on one and turns into a toad by mistake."),
+        gather(("Runy vysypané u cesty", "Runes Spilled by the Road"),
+            ("Otřes mi u cesty vysypal krabičku run. Posbírej je, než si na ně někdo šlápne a omylem se změní v žábu.",
+             "A tremor spilled my box of runes by the road. Gather them before someone treads on one and turns "
+             "themselves into a frog."),
             ("Pět krystalů zpátky v krabičce. Jeden tiše bzučí. Ten byl ze šachty, tam ho radši vrátím.",
              "Five crystals back in the box. One hums quietly. That one came from the shaft, I had better send it home."),
-            object="crystal_1", prompt=("Zvednout runový krystal", "Pick up the rune crystal"), count=5, goal=("Schody s runami", "The rune stairs")),
+            object="crystal_1", prompt=("Zvednout runový krystal", "Pick up the rune crystal"), count=5, goal=("Runové krystaly u cesty",
+                                                                                                                "Rune crystals by the road")),
     ])
 
     c.chain(8, person("Kovář golemů Radim", "Roderick the Golemsmith", "npc_smith"),
@@ -113,14 +115,16 @@ int main(void) {
     c.chain(8, person("Věštkyně Agáta", "Agatha the Seer", "npc_monk"),
         ("Čtu z čajových lístků. Dneska z nich leze samá díra.", "I read tea leaves. Today they show nothing but holes."), [
         scout(("Díra v čajových lístcích", "A Hole in the Tea Leaves"),
-            ("Lístky mi ukazují díru pod starou studnou u věže. Jdi se tam podívat. Když bude prázdná, přiznám, že mám pravdu.",
-             "The leaves show me a hole under the old well by the tower. Go and have a look. If it is empty, I shall admit I was right."),
+            ("Čajové lístky mi ukazují prázdnou kamennou jámu mezi stromy. Jdi se podívat dovnitř. Když bude prázdná, "
+             "přiznám, že mám pravdu.",
+             "The tea leaves show me an empty stone pit among the trees. Go and look inside. If it's empty, I'll "
+             "admit I was right."),
             ("Prázdná! A na dně tikot. Tak já mám pravdu a stroj problém.",
              "Empty! And a ticking at the bottom. So I am right and the machine is in trouble."),
             object="sarcophagus", prompt=("Nahlédnout do hlubiny", "Peer into the depths"),
             found=("Ve staré kamenné jámě není nic, jen z hloubky se ozývá tikot, který občas vynechá.",
                    "The old stone pit is empty, but from below comes a ticking that now and then skips a beat."),
-            goal=("Jáma u věže", "The pit by the tower")),
+            goal=("Kamenná jáma v lese", "Stone pit in the woods")),
         cache(("Skříňka s čaji", "The Tea Box"),
             ("Vzácné čaje si schovávám do skříňky. Teď ji obklopili kostlivci a jeden z nich je očividně fajnšmekr. Zažeň je a otevři ji.",
              "I keep my rare teas in a box. Now skeletons have surrounded it, and one is plainly a connoisseur. Chase them off and open it."),
@@ -131,15 +135,20 @@ int main(void) {
 
     c.chain(8, person("Hvězdář Kvído", "Quentin the Stargazer", "npc_elder"),
         ("Hvězdy počítám na prstech. Od desíti si pomáhám botami.", "I count stars on my fingers. Past ten I enlist my boots."), [
-        defend(("Dalekohled na střeše", "The Telescope on the Roof"),
-            ("Golemové zespoda šplhají na moji střechu a dalekohled jim voní jako zlatý. Rozsviť signální louči a drž je, než zavřu kopuli.",
-             "Golems from below are clambering onto my roof and my telescope smells golden to them. Light the signal torch and hold them off while I close the dome."),
-            ("Kopule je zavřená a dalekohled celý. Hvězdy nám nikdo nepůjčil, takže je nemusíme vracet.",
-             "The dome is shut and the telescope whole. Nobody lent us the stars, so we need not give them back."),
-            object="torch", prompt=("Zapálit louči a bránit kopuli", "Light the torch and guard the dome"),
-            waves=[("golem", 1), ("golem", 2), ("golem", 2)], goal=("Kopule", "The dome")),
-        repair(("Trám u žebříku", "A Beam by the Ladder"),
-            ("Na žebřík k dalekohledu spadl trám a já po něm nemůžu vylézt. Učeň na něj kouzlil a trám zůstal netečný. Mrkni na to.",
-             "A beam has fallen across the ladder to my telescope and I cannot climb past. My pupil cast at it and the beam stayed indifferent. Have a look."),
+        defend(("Dalekohled mezi stromy", "A Telescope among the Trees"),
+            ("Dalekohled jsem schoval do bedny mezi stromy. Golemové po ní jdou, jako by v ní bylo zlato. Zůstaň u "
+             "bedny, dokud se pro ni nevrátím.",
+             "I put my telescope in a crate among the trees. The golems are after it as though it's full of gold. "
+             "Stay with the crate till I come back for it."),
+            ("Bednu jsem odnesl a dalekohled je celý. Teď už mi stačí najít místo, odkud uvidím na oblohu.",
+             "I've moved the crate and the telescope is intact. Now I just need a spot with a view of the sky."),
+            object="crate", prompt=("Hlídat bednu s dalekohledem", "Guard the telescope crate"),
+            waves=[("golem", 1), ("golem", 2), ("golem", 2)], goal=("Bedna s dalekohledem",
+                                                                    "The telescope crate")),
+        repair(("Trám v cestě na vyhlídku", "A Beam on the Lookout Track"),
+            ("Na cestě k vyhlídce leží trám a já přes něj dalekohled nepřenesu. Učeň na něj zkusil kouzlo, ale trám "
+             "drží. Mrkni na to.",
+             "A beam's lying across the lookout track and I can't carry the telescope past it. My apprentice tried a "
+             "spell, but the beam held fast. Take a look."),
             by=person("Žák Matěj", "Matt the Pupil", "npc_villager"), obstacle="log", prompt=("Opravit Matějovo kouzlo", "Fix Matt's spell")),
     ])
