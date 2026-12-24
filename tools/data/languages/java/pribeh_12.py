@@ -80,7 +80,7 @@ void main() {
             waves=[("bandit", 4), ("wolf", 3), ("bandit", 4)], goal=("Zásoby kompanie", "The company's stock")),
         cache(("Poslední bedna v řadě", "The Last Box in Line"),
             ("Bednu úplně vzadu obsadili kostlivci. Přišla poslední, takže jde ven první a otevřeme ji hned.",
-             "Skeletons hold the very back box, It came in last, so it goes out first and we open it now."),
+             "Skeletons are holding the box at the very back. It came in last, so it goes out first and we open it now."),
             ("Uvnitř pečetidla s rukou a lístek: vyrazeno v Kovárně Paměti. To půjde k soudu.",
              "Inside are hand seals and a slip: struck in the Memory Forge. This goes to court."),
             enemy="skeleton", guards=3, found=("Pod slámou leží dvě pečetidla a účtenka z kovárny.", "Under straw lie two seal dies and a forge receipt."),

@@ -44,7 +44,7 @@ def fill(js):
 
     js.write("r16_q02", "examiner", ("Známkový arch", "The grade sheet"),
         ("Zkoušející chce jeden dlouhý arch. Dostane studenty { jmeno, znamky } a vrátí pole textů „jméno: známka“, po studentech a u každého ve stejném pořadí známek. Použij flatMap. Funkce předaná této metodě může pro každý vstupní prvek vrátit pole. Metoda pak tato pole spojí do jednoho.",
-         "The examiner wants one long sheet. It receives students { jmeno, znamky } and returns an array of texts „name: grade“, student by student with grades in their order. Use flatMap. Its callback can return an array for each student, and flatMap combines those arrays into one."),
+         "The examiner wants one long sheet. It receives students { jmeno, znamky } and returns an array of texts “name: grade”, student by student with grades in their order. Use flatMap. Its callback can return an array for each student, and flatMap combines those arrays into one."),
         entry="arch",
         starter=code("""
             function arch(studenti) {

@@ -147,7 +147,7 @@ def fill(js):
 
     js.write("r12_boss", "quartermaster", ("Zkouška: kniha skladu", "Trial: the warehouse ledger"),
         ("Mira ti dá události [druh, zboží, kusy], kde druh je „prijem“ nebo „vydej“. Výdej, na který není dost kusů, se odmítne a sklad nezmění. Vrať { stav, odmitnuto, nejhybanejsi }: stav je objekt zboží: počet jen s kladným počtem, odmitnuto pole pořadí (od nuly) odmítnutých událostí a nejhybanejsi zboží, které přijatými událostmi prošlo nejvíc kusů dohromady (při shodě menší název podle běžného porovnání textů operátorem < v JavaScriptu, bez přijatých null).",
-         "Mira gives you events [kind, goods, pieces], where the kind is „prijem“ (intake) or „vydej“ (issue). An issue without enough pieces is rejected and leaves the stock alone. Return { stav, odmitnuto, nejhybanejsi }: stav is an object goods: count with positive counts only, odmitnuto the positions (from zero) of rejected events and nejhybanejsi the goods with the most pieces moved by accepted events (the smaller name according to JavaScript's < operator on a tie, null without accepted ones)."),
+         "Mira gives you events [kind, goods, pieces], where the kind is “prijem” (intake) or “vydej” (issue). An issue without enough pieces is rejected and leaves the stock alone. Return { stav, odmitnuto, nejhybanejsi }: stav is an object goods: count with positive counts only, odmitnuto the positions (from zero) of rejected events and nejhybanejsi the goods with the most pieces moved by accepted events (the smaller name according to JavaScript's < operator on a tie, null without accepted ones)."),
         entry="inventura",
         starter=code("""
             function inventura(udalosti) {

@@ -29,7 +29,7 @@ def fill(js):
 
     js.write("r14_q02", "recorder", ("Zamítnutá žaloba", "A rejected claim"),
         ("Zapisovatel chce vlastní druh chyby NeplatnaZaloba, který dědí z Error. Napiš funkci podat(zaloba), která ji vyhodí s jednou ze zpráv „chybí žalobce“ (klíč zalobce chybí nebo je prázdný) nebo „částka musí být kladná“. Obě vady najednou hlásí tu první. Jinak nevyhazuj nic. Funkce zkus je hotová.",
-         "The recorder wants its own kind of error NeplatnaZaloba, derived from Error. Write podat(zaloba) which throws it with the message „chybí žalobce“ (key zalobce missing or empty) or „částka musí být kladná“. With both flaws report the first. Otherwise throw nothing. The function zkus is done."),
+         "The recorder wants its own kind of error NeplatnaZaloba, derived from Error. Write podat(zaloba) which throws it with the message “chybí žalobce” (key zalobce missing or empty) or “částka musí být kladná”. With both flaws report the first. Otherwise throw nothing. The function zkus is done."),
         entry="zkus",
         starter=code("""
             class NeplatnaZaloba extends Error {}
@@ -83,7 +83,7 @@ def fill(js):
 
     js.fix("r14_q03", "bailiff", ("Oprav: otevřené spisy", "Fix: the open files"),
         ("Soudní sluha otevírá spisy a zapisuje si, co se děje. Když chybí svědek, jednání se odročí. Jenže odročený spis zůstane otevřený. Každý spis musí po otevření skončit zápisem „zavřen N“, ať jednání dopadlo jakkoli.",
-         "The bailiff opens the files and notes what happens. When a witness is missing the hearing is adjourned. But an adjourned file stays open. After opening, every file must end with the entry „zavřen N“ however the hearing went."),
+         "The bailiff opens the files and notes what happens. When a witness is missing the hearing is adjourned. But an adjourned file stays open. After opening, every file must end with the entry “zavřen N” however the hearing went."),
         entry="jednani",
         starter=code("""
             function jednani(spisy) {
@@ -194,7 +194,7 @@ def fill(js):
 
     js.program("r14_q05", "judge", ("Soudní pokladna", "The court till"),
         ("Soudkyně zadává platby po řádcích „jméno částka“, dokud vstup neskončí. Jméno je jedno neprázdné slovo, po jedné mezeře následuje celé kladné číslo. Řádek se špatným tvarem hlásíš „Řádek N: špatný tvar“, špatnou částku „Řádek N: špatná částka“. Na konec vypiš „Celkem: S“ a „Řádků: K“, kde K počítá všechny řádky.",
-         "The judge enters payments line by line „name amount“ until the input ends. The name is one non-empty word, followed by a single space and a positive integer. Report a wrongly shaped line as „Řádek N: špatný tvar“ and a wrong amount as „Řádek N: špatná částka“. At the end print „Celkem: S“ and „Řádků: K“, where K counts all lines."),
+         "The judge enters payments line by line “name amount” until the input ends. The name is one non-empty word, followed by a single space and a positive integer. Report a wrongly shaped line as “Řádek N: špatný tvar” and a wrong amount as “Řádek N: špatná částka”. At the end print “Celkem: S” and “Řádků: K”, where K counts all lines."),
         starter=code("""
             let radek = readline();
             let soucet = 0;
@@ -245,7 +245,7 @@ def fill(js):
 
     js.write("r14_boss", "judge", ("Zkouška: kniha, která nespadne", "Trial: a book that never falls"),
         ("Soudkyně Lex ti svěří knihu dluhů. Zápisy mají tvar „jméno dluží N“ nebo „jméno platí N“, N je celé kladné číslo. Vrať { dluhy, zamitnute }: dluhy je objekt jméno: dluh jen s dluhem větším než 0, zamitnute pole { radek, duvod } v pořadí knihy, řádky od 1. Důvody: „tvar“ (jiný počet částí, prázdné jméno nebo jiný příkaz), „částka“ (N není celé kladné), „přeplatek“ (platí víc, než dluží). Kontroluj v tomto pořadí. Zamítnutý zápis nic nemění.",
-         "Judge Lex entrusts you with the debt book. Entries read „name dluží N“ (owes) or „name platí N“ (pays), N a whole positive number. Return { dluhy, zamitnute }: dluhy is an object name: debt with debts above 0 only, zamitnute an array of { radek, duvod } in book order, lines from 1. Reasons: „tvar“ (wrong number of parts, empty name or an unknown command), „částka“ (N is not whole positive), „přeplatek“ (paying more than owed). Check in that order. A rejected entry changes nothing."),
+         "Judge Lex entrusts you with the debt book. Entries read “name dluží N” (owes) or “name platí N” (pays), N a whole positive number. Return { dluhy, zamitnute }: dluhy is an object name: debt with debts above 0 only, zamitnute an array of { radek, duvod } in book order, lines from 1. Reasons: “tvar” (wrong number of parts, empty name or an unknown command), “částka” (N is not whole positive), “přeplatek” (paying more than owed). Check in that order. A rejected entry changes nothing."),
         entry="kniha",
         starter=code("""
             function kniha(zapisy) {
@@ -318,7 +318,7 @@ def fill(js):
         starter="function nacti(text) {\n    return JSON.parse(text);\n}\n",
         solution="function nacti(text) {\n    try {\n        return JSON.parse(text);\n    } catch (chyba) {\n        return null;\n    }\n}\n",
         tests=[show(['{"a": 1}'], {"a": 1}), show(["{a:"], None), hide(["[1, 2]"], [1, 2]), hide([""], None)])
-    js.field(14, ("Vrať zprávu zachycené chyby, když je částka záporná. Jinak vrať „ok“.", "Return the caught error's message when the amount is negative. Otherwise return „ok“."),
+    js.field(14, ("Vrať zprávu zachycené chyby, když je částka záporná. Jinak vrať „ok“.", "Return the caught error's message when the amount is negative. Otherwise return “ok”."),
         entry="over",
         starter='function over(castka) {\n    try {\n        if (castka < 0) throw new Error("záporná částka");\n        return "ok";\n    } catch (chyba) {\n        return chyba;\n    }\n}\n',
         solution='function over(castka) {\n    try {\n        if (castka < 0) throw new Error("záporná částka");\n        return "ok";\n    } catch (chyba) {\n        return chyba.message;\n    }\n}\n',
@@ -328,7 +328,7 @@ def fill(js):
         starter="function dospely(vek) {\n    return vek >= 18;\n}\n",
         solution="function dospely(vek) {\n    return Number.isInteger(vek) && vek >= 18;\n}\n",
         tests=[show([20], True), show(["20"], False), hide([18], True), hide([17], False), hide([18.5], False)])
-    js.field(14, ("Funkce zapisuje průběh. Zápis „konec“ musí přibýt i po chybě.", "The function logs the run. The entry „konec“ must be added even after an error."),
+    js.field(14, ("Funkce zapisuje průběh. Zápis „konec“ musí přibýt i po chybě.", "The function logs the run. The entry “konec” must be added even after an error."),
         entry="prubeh",
         starter='function prubeh(chyba) {\n    const log = [];\n    try {\n        if (chyba) throw new Error("!");\n        log.push("ok");\n        log.push("konec");\n    } catch (e) {\n        log.push("chyba");\n    }\n    return log;\n}\n',
         solution='function prubeh(chyba) {\n    const log = [];\n    try {\n        if (chyba) throw new Error("!");\n        log.push("ok");\n    } catch (e) {\n        log.push("chyba");\n    } finally {\n        log.push("konec");\n    }\n    return log;\n}\n',

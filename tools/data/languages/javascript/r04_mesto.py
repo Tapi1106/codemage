@@ -183,8 +183,8 @@ def fill(js):
                ("Šipka => odděluje parametry od výsledku.", "The arrow => separates the parameters from the result.")])
 
     js.write("r4_q07", "scribe", ("Napiš: kolik kalamářů", "Write: how many inkwells"),
-        ("Do jednoho kalamáře jde inkoust na 100 řádků. Písař vypisuje knihu, Počet řádků na stránku dostaneš jako druhý argument. Když chybí, počítej 24 řádků na stránku. Vrať, kolik kalamářů potřebuje, i když poslední vyčerpá jen z části.",
-         "One inkwell holds enough for 100 lines. The scribe copies a book, The second argument is the number of lines per page. Use 24 if it is omitted. Return how many inkwells are needed, counting a partly used one."),
+        ("Do jednoho kalamáře jde inkoust na 100 řádků. Písař opisuje knihu. Počet řádků na stránku dostaneš jako druhý argument, a když chybí, počítej s 24. Vrať, kolik kalamářů potřebuje, i když poslední vyčerpá jen z části.",
+         "One inkwell holds enough for 100 lines. The scribe is copying a book. The second argument is the number of lines per page. If it is missing, use 24. Return how many inkwells are needed, counting a partly used one."),
         entry="kalamare",
         starter=code("""
             function kalamare(stran, radkuNaStrane) {

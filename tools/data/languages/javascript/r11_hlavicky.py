@@ -26,7 +26,7 @@ def fill(js):
 
     js.write("r11_q02", "mayor", ("Pozvánky na slavnost", "Invitations to the feast"),
         ("Starostka posílá pozvánky. Funkce dostane objekt s klíči jmeno, ulice a cislo a vrátí text „jméno, ulice číslo“. Když ulice chybí, je to „Náměstí“. Objekt rozbal rovnou v závorce parametrů: function f({ a, b = 1 }).",
-         "The mayor is sending invitations. The function receives an object with keys jmeno, ulice and cislo and returns the text „name, street number“. A missing street means „Náměstí“. Unpack the object right in the parameter list: function f({ a, b = 1 })."),
+         "The mayor is sending invitations. The function receives an object with keys jmeno, ulice and cislo and returns the text “name, street number”. A missing street means “Náměstí”. Unpack the object right in the parameter list: function f({ a, b = 1 })."),
         entry="pozvanka",
         starter=code("""
             function pozvanka(host) {
@@ -47,7 +47,7 @@ def fill(js):
 
     js.fix("r11_q03", "watchman", ("Oprav: zpráva o směně", "Fix: the watch report"),
         ("Strážný hlásí, kdo hlídá. Funkce dostane objekt s klíči kdo, od a konec a má vrátit „Eva hlídá od 6 do 14“. Dnes ale hlásí „undefined hlídá“. Rozklad objektu bere hodnoty podle jmen klíčů.",
-         "The watchman reports who is on watch. The function gets an object with keys kdo, od and konec and should return „Eva hlídá od 6 do 14“. Right now it says „undefined hlídá“. Object unpacking takes values by key names."),
+         "The watchman reports who is on watch. The function gets an object with keys kdo, od and konec and should return “Eva hlídá od 6 do 14”. Right now it says “undefined hlídá”. Object unpacking takes values by key names."),
         entry="zprava",
         starter=code("""
             function zprava(smena) {
@@ -127,7 +127,7 @@ def fill(js):
 
     js.write("r11_q07", "notary", ("Listina pořadí", "The ranking deed"),
         ("Notářka píše listinu z pole jmen seřazených od vítěze. Vrať { vitez, druhy, dalsich }. Chybějící místo se jmenuje „nikdo“ a dalsich je počet jmen od třetího dál. Rozklad umí obojí najednou: const [a = 1, b, ...zbytek] = pole.",
-         "The notary writes a deed from an array of names ordered from the winner. Return { vitez, druhy, dalsich }. A missing place is called „nikdo“ and dalsich counts the names from the third on. Unpacking can do both at once: const [a = 1, b, ...rest] = array."),
+         "The notary writes a deed from an array of names ordered from the winner. Return { vitez, druhy, dalsich }. A missing place is called “nikdo” and dalsich counts the names from the third on. Unpacking can do both at once: const [a = 1, b, ...rest] = array."),
         entry="listina",
         starter=code("""
             function listina(poradi) {

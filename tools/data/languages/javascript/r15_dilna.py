@@ -194,7 +194,7 @@ def fill(js):
 
     testing("r15_q07", "tester", ("Zkoušky třídiče zásilek", "Testing the parcel sorter"),
         ("Třídič dostane váhu v kilogramech a křehkost. Vrací { trida, priplatek }: trida je „lehká“ do 10 kg včetně, jinak „těžká“. priplatek je 5 za křehkou zásilku a navíc 3 za těžkou. Napiš do zkus kontroly pro zarad(vaha, krehka) a ohlas každou špatnou hodnotu. Doplň jen tělo funkce zkus a zbytek šablony včetně funkce zarad a objektu stolice nech beze změny. Když některá kontrola nevyjde, vyhoď new Error se zprávou.",
-         "The sorter takes a weight in kilograms and fragility. It returns { trida, priplatek }: trida is „lehká“ up to 10 kg inclusive, otherwise „těžká“. priplatek is 5 for a fragile parcel plus 3 for a heavy one. Write checks in zkus for zarad(weight, fragile) and report every wrong value. Edit only the body of zkus and leave the rest of the starter code unchanged, including zarad and the stolice test bench. If a check fails, throw a new Error with a message."),
+         "The sorter takes a weight in kilograms and fragility. It returns { trida, priplatek }: trida is “lehká” up to 10 kg inclusive, otherwise “těžká”. priplatek is 5 for a fragile parcel plus 3 for a heavy one. Write checks in zkus for zarad(weight, fragile) and report every wrong value. Edit only the body of zkus and leave the rest of the starter code unchanged, including zarad and the stolice test bench. If a check fails, throw a new Error with a message."),
         "zarad", "vaha, krehka",
         """
             const tezka = vaha > 10;
@@ -294,7 +294,7 @@ def fill(js):
         starter="function nuly(pole) {\n    const n = 0;\n    for (const x of pole) if (x === 0) n++;\n    return n;\n}\n",
         solution="function nuly(pole) {\n    let n = 0;\n    for (const x of pole) if (x === 0) n++;\n    return n;\n}\n",
         tests=[show([[0, 1, 0]], 2), show([[5]], 0), hide([[]], 0), hide([[0]], 1)])
-    js.field(15, ("Vrať „plná“, když je obsah 100 nebo víc. Jinak „volná“.", "Return „plná“ when the content is 100 or more. Otherwise „volná“."),
+    js.field(15, ("Vrať „plná“, když je obsah 100 nebo víc. Jinak „volná“.", "Return “plná” when the content is 100 or more. Otherwise “volná”."),
         entry="nadrz",
         starter='function nadrz(obsah) {\n    if (obsah > 100) return "plná";\n    return "volná";\n}\n',
         solution='function nadrz(obsah) {\n    if (obsah >= 100) return "plná";\n    return "volná";\n}\n',
@@ -304,7 +304,7 @@ def fill(js):
         starter="function soucet(cisla) {\n    return cisla.reduce((a, b) => a + b);\n}\n",
         solution="function soucet(cisla) {\n    return cisla.reduce((a, b) => a + b, 0);\n}\n",
         tests=[show([[1, 2, 3]], 6), show([[10]], 10), hide([[]], 0)])
-    js.field(15, ("Vrať true jen tehdy, když je stav roven „hotovo“.", "Return true only when the state equals „hotovo“."),
+    js.field(15, ("Vrať true jen tehdy, když je stav roven „hotovo“.", "Return true only when the state equals “hotovo”."),
         entry="jeHotovo",
         starter='function jeHotovo(stav) {\n    if (stav = "hotovo") return true;\n    return false;\n}\n',
         solution='function jeHotovo(stav) {\n    if (stav === "hotovo") return true;\n    return false;\n}\n',
