@@ -186,14 +186,28 @@ func literal(v: Variant, token: Dictionary, t := "int") -> Dictionary:
 
 func number(token: Dictionary) -> Dictionary:
 	var s: String = token.s.to_lower()
+	if s.begins_with("0x") and s.contains("p"):
+		return _hexa_real(token,s)
 	if not s.begins_with("0x") and not s.begins_with("0b") and (s.contains(".") or s.contains("e")):
 		var text := s.trim_suffix("f").trim_suffix("l")
 		if not text.is_valid_float():
 			error(token,"Číslo %s nejde přečíst." % token.s,"Cannot read the number %s." % token.s)
 			return literal(0.0,token,"double")
-		return literal(PackedFloat32Array([float(text)])[0] if s.ends_with("f") else float(text),token,"float" if s.ends_with("f") else "double")
+		return literal(PackedFloat32Array([Format.real(text)])[0] if s.ends_with("f") else Format.real(text),token,"float" if s.ends_with("f") else "double")
 	var whole := whole_number(token)
 	return literal(whole.get("v",0),token,whole.get("t","int"))
+
+
+## Desetinné číslo v šestnáctkové soustavě: 0x1.8p3.
+func _hexa_real(token: Dictionary, s: String) -> Dictionary:
+	var power := s.get_slice("p",1).trim_suffix("f").trim_suffix("l")
+	var digits := s.get_slice("p",0).substr(2)
+	var whole := digits.replace(".","")
+	if not power.is_valid_int() or not whole.is_valid_hex_number() or whole.length() > 14 or digits.count(".") > 1:
+		error(token,"Číslo %s nejde přečíst." % token.s,"Cannot read the number %s." % token.s)
+		return literal(0.0,token,"double")
+	var v := whole.hex_to_int()*pow(2.0,power.to_int()-4*(digits.get_slice(".",1).length() if digits.contains(".") else 0))
+	return literal(v,token,"float" if s.ends_with("f") else "double")
 
 
 func scalar(e: Dictionary, token: Dictionary) -> void:
@@ -364,7 +378,7 @@ func check_call(token: Dictionary, callee: Dictionary, args: Array) -> Dictionar
 	var count: int = fn.params.size()
 	if (args.size() != count and not (fn.get("variadic",false) and args.size() >= count)
 			and not (name == "mage_shoot" and args.size() == count-1)):
-		error(token,"%s čeká %d argumentů, dostává %d." % ["Funkce "+name if name else "Volaná funkce",count,args.size()],
+		error(token,"%s čeká argumentů: %d, dostává: %d." % ["Funkce "+name if name else "Volaná funkce",count,args.size()],
 			"%s expects %d arguments, got %d." % ["Function "+name if name else "The called function",count,args.size()])
 		return n
 	for i in args.size():

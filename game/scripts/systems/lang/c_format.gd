@@ -188,6 +188,63 @@ static func bits(n: float) -> int:
 	return bytes.decode_s64(0)
 
 
+## Číslo z platného desetinného zápisu. String.to_float je u dlouhých zápisů a velkých mocnin o kousek vedle.
+static func real(text: String) -> float:
+	var rough := text.to_float()
+	var number := text.to_lower().trim_prefix("-").trim_prefix("+")
+	var mantissa := number.get_slice("e",0)
+	var power := number.get_slice("e",1).to_int() if number.contains("e") else 0
+	var digits := mantissa.replace(".","").lstrip("0").rstrip("0")
+	if digits.is_empty() or (digits.length() <= 15 and absi(power) <= 15 and mantissa.length() < 22):
+		return rough
+	var whole := mantissa.get_slice(".",0).lstrip("0")
+	var first := whole.length()-1
+	if whole.is_empty():
+		var part := mantissa.get_slice(".",1)
+		first = part.lstrip("0").length()-part.length()-1
+	power += first                ## mocnina deseti u první číslice
+	if power > 308 or power < -324:
+		return rough if power > 0 else 0.0
+	digits = digits.left(34)
+	var head := digits.left(17)
+	var scale := power-head.length()+1
+	var half := clampi(scale,-290,290)
+	var guess := head.to_int()*pow(10.0,half)*pow(10.0,scale-half)
+	if not is_finite(guess):
+		return rough
+	# Z několika sousedních čísel vybere to nejbližší zápisu.
+	var best := guess
+	var least := INF
+	for step in range(-4,5):
+		var raw := bits(guess)+step
+		var near := _from_bits(raw)
+		if raw < 0 or not is_finite(near):
+			continue
+		var expansion := exact(near)
+		var away := _distance(expansion[0],expansion[1],digits,power)
+		if away < least:
+			least = away
+			best = near
+	return -best if text.begins_with("-") else best
+
+
+## Rozdíl dvou čísel zapsaných číslicemi a mocninou první z nich.
+static func _distance(a: String, a_power: int, b: String, b_power: int) -> float:
+	var top := maxi(a_power,b_power)
+	if top-mini(a_power,b_power) > 2:
+		return INF
+	a = ("0".repeat(top-a_power)+a).left(36).rpad(36,"0")
+	b = ("0".repeat(top-b_power)+b).left(36).rpad(36,"0")
+	return absf((a.left(18).to_int()-b.left(18).to_int())*1e18+(a.substr(18).to_int()-b.substr(18).to_int()))
+
+
+static func _from_bits(n: int) -> float:
+	var bytes := PackedByteArray()
+	bytes.resize(8)
+	bytes.encode_s64(0,n)
+	return bytes.decode_double(0)
+
+
 ## Godot zaokrouhluje 1.125 na 1.13, printf ve výchozím režimu na sudou 1.12.
 ## Přesný desetinný rozvoj sestavíme z mantisy a mocniny dvou po devíti číslicích.
 @warning_ignore("integer_division")

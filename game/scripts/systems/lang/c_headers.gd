@@ -68,6 +68,7 @@ const TYPES := {
 	"va_list":["va_list","stdarg.h","stdio.h"], "div_t":["div_t","stdlib.h"], "ldiv_t":["ldiv_t","stdlib.h"],
 }
 
+## Makra na _C mají jeden parametr c.
 const MACROS := {
 	"stddef.h":{"NULL":"((void*)0)"}, "stdio.h":{"NULL":"((void*)0)","EOF":"(-1)","BUFSIZ":"512"},
 	"string.h":{"NULL":"((void*)0)"}, "time.h":{"NULL":"((void*)0)","CLOCKS_PER_SEC":"1000L"},
@@ -84,7 +85,8 @@ const MACROS := {
 	"stdint.h":{"INT8_MIN":"(-128)","INT8_MAX":"127","UINT8_MAX":"255","INT16_MIN":"(-32768)","INT16_MAX":"32767","UINT16_MAX":"65535",
 		"INT32_MIN":"(-2147483647-1)","INT32_MAX":"2147483647","UINT32_MAX":"4294967295U",
 		"INT64_MIN":"(-9223372036854775807L-1L)","INT64_MAX":"9223372036854775807L","UINT64_MAX":"18446744073709551615UL",
-		"INTMAX_MAX":"9223372036854775807L","UINTMAX_MAX":"18446744073709551615UL","SIZE_MAX":"18446744073709551615UL"},
+		"INTMAX_MAX":"9223372036854775807L","UINTMAX_MAX":"18446744073709551615UL","SIZE_MAX":"18446744073709551615UL",
+		"INT32_C":"c","UINT32_C":"c##U","INT64_C":"c##L","UINT64_C":"c##UL"},
 	"inttypes.h":{"PRId8":'"d"',"PRId16":'"d"',"PRId32":'"d"',"PRId64":'"ld"',"PRIi32":'"i"',"PRIi64":'"li"',"PRIu8":'"u"',"PRIu16":'"u"',
 		"PRIu32":'"u"',"PRIu64":'"lu"',"PRIx8":'"x"',"PRIx16":'"x"',"PRIx32":'"x"',"PRIx64":'"lx"',"PRIX32":'"X"',"PRIX64":'"lX"',
 		"PRIdMAX":'"ld"',"PRIuMAX":'"lu"',"SCNd32":'"d"',"SCNu32":'"u"',"SCNd64":'"ld"',"SCNu64":'"lu"'},

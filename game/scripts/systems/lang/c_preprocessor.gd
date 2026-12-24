@@ -3,8 +3,11 @@ extends "res://scripts/systems/lang/c_lexer.gd"
 ## Slovo z makra nese řádek a sloupec místa, kde ho hráč použil, takže tam ukazují i chyby.
 
 const MAX_MACROS := 2000
+const PREDEFINED := {"__STDC__":{"text":"1"},"__STDC_VERSION__":{"text":"201710L"},"__STDC_HOSTED__":{"text":"1"},
+	"__DATE__":{"text":'"Jan  1 2026"'},"__TIME__":{"text":'"12:00:00"'}}
 var headers := {}                 ## vložená hlavička a její řádek
-var macros := {}
+var macros := PREDEFINED.duplicate()
+var _line_shift := 0              ## o kolik čísla řádků posunul #line
 var _groups := []                 ## otevřené #if: {"on", "taken", "outer", "else", "token"}
 var _expansions := 0
 
@@ -80,7 +83,12 @@ func _directive(d: Array) -> void:
 		"undef": macros.erase(_macro_name(d))
 		"error": error(d[1],"#error: "+_join(d.slice(2)),"#error: "+_join(d.slice(2)))
 		"warning": warn(d[1],"#warning: "+_join(d.slice(2)),"#warning: "+_join(d.slice(2)))
-		"pragma","line": pass
+		"line":
+			if d.size() < 3 or not d[2].s.is_valid_int():
+				error(d[1],"Za #line napiš číslo řádku.","Write a line number after #line.")
+			else:
+				_line_shift = d[2].s.to_int()-d[1].line-1
+		"pragma": pass
 		_: error(d[1],"Neznámá direktiva #%s." % name,"Unknown directive #%s." % name,
 			"Použij #include, #define nebo #if.","Use #include, #define or #if.")
 
@@ -287,6 +295,8 @@ func _body(name: String) -> Array:
 	if not macro.has("body"):
 		macro = {"body":scan_tokens(macro.text)}
 		macros[name] = macro
+		if name.ends_with("_C"):
+			macro.params = ["c"]
 	return macro.body
 
 
@@ -306,7 +316,7 @@ func expand(words: Array) -> Array:
 				_too_long(w)
 			continue
 		if w.s not in macros:
-			out.append(_made('"program.c"' if w.s == "__FILE__" else str(w.line),TEXT if w.s == "__FILE__" else NUMBER,w,w.space))
+			out.append(_made('"program.c"' if w.s == "__FILE__" else str(w.line+_line_shift),TEXT if w.s == "__FILE__" else NUMBER,w,w.space))
 			continue
 		var name: String = w.s
 		var body := _body(name)
@@ -367,7 +377,7 @@ func _arguments(rest: Array, macro: Dictionary, use: Dictionary) -> Dictionary:
 	if macro.has("variadic") and args.size() == count-1:
 		args.append([])
 	if args.size() != count:
-		error(use,"Makro %s čeká %d hodnot." % [use.s,count],"Macro %s expects %d arguments." % [use.s,count])
+		error(use,"Makro %s čeká hodnot: %d." % [use.s,count],"Macro %s expects %d arguments." % [use.s,count])
 		return {}
 	var values := {}
 	for i in count:

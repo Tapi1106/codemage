@@ -546,4 +546,4 @@ func parse_real(s: String) -> Dictionary:
 			while j < s.length() and s[j] >= "0" and s[j] <= "9":
 				j += 1
 			i = j
-	return {"value":s.substr(start,i-start).to_float(),"end":i}
+	return {"value":Format.real(s.substr(start,i-start)),"end":i}

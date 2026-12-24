@@ -8,6 +8,8 @@ var _open_blocks := []            ## rozepsané bloky funkce, kvůli návěští
 var _breakable := []              ## cykly a switche kolem právě čteného příkazu
 var _gotos := []
 var _labels := {}
+var _switches := 0
+var _wide := []                   ## platná pole proměnné délky, skočit mezi ně zvenku nejde
 
 
 func parse(source: String, runtime: RefCounted) -> void:
@@ -137,6 +139,7 @@ func _variable_declaration(d: Dictionary, words: Dictionary, global: bool, node:
 		bind(d,persistent)
 		node.items.append(d)
 	if lengths:
+		_wide.append(d.slot)
 		node.lengths = node.get("lengths",[])+lengths
 		lengths = []
 	if eat("="):
@@ -201,6 +204,7 @@ func _function_body(d: Dictionary, fn: Dictionary) -> void:
 	_breakable = []
 	_gotos = []
 	_labels = {}
+	_wide = []
 	var mark := open_scope()
 	scopes[-1] = _parameter_scope
 	for arg in d.args:
@@ -221,6 +225,8 @@ func _function_body(d: Dictionary, fn: Dictionary) -> void:
 	for jump in _gotos:
 		if not _labels.has(jump.name):
 			error(jump.token,"Návěští %s ve funkci není." % jump.name,"There is no label %s in this function." % jump.name)
+		elif _labels[jump.name].any(func(array): return array not in jump.wide):
+			_jump_into_array(jump.token)
 	if fn.t != "void" and fn.name != "main" and not bad and not returns(fn.body):
 		error(tok(-1),"Funkce %s nevrací vždy hodnotu." % fn.name,"Function %s does not always return a value." % fn.name,
 			"Doplň return s hodnotou.","Add return with a value.","return")
@@ -262,6 +268,7 @@ func returns(n: Dictionary) -> bool:
 func block(scope := true) -> Dictionary:
 	var n := {"k":"block","body":[],"marks":{},"direct":{},"line":tok().line}
 	expect("{")
+	var wide := _wide.size()
 	var mark := open_scope() if scope else 0
 	_open_blocks.append(n)
 	while peek() and peek() != "}":
@@ -275,6 +282,7 @@ func block(scope := true) -> Dictionary:
 			n.body.append(statement())
 	expect("}")
 	_open_blocks.pop_back()
+	_wide.resize(wide)
 	if scope:
 		close_scope(mark)
 	return n
@@ -305,11 +313,13 @@ func _label(inside: Dictionary) -> bool:
 				error(token,"Hodnota %s se ve switch opakuje." % str(value),"The label %s appears twice in this switch." % str(value))
 			choice.cases[value] = "%d %s" % [choice.id,value]
 			names.append(choice.cases[value])
+		if choice.wide != _wide:
+			_jump_into_array(token)
 	elif token.k == WORD and peek(1) == ":" and ident(token.s):
 		at += 1
 		if token.s in _labels:
 			error(token,"Návěští %s už ve funkci je." % token.s,"The label %s is already in this function." % token.s)
-		_labels[token.s] = true
+		_labels[token.s] = _wide.duplicate()
 		names.append(token.s)
 	else:
 		return false
@@ -319,6 +329,11 @@ func _label(inside: Dictionary) -> bool:
 		for b in _open_blocks:
 			b.marks[name] = b.body.size()
 	return true
+
+
+func _jump_into_array(token: Dictionary) -> void:
+	error(token,"Skok by přeskočil vznik pole proměnné délky.","The jump would skip the creation of a variable length array.",
+		"Deklaruj pole před skokem, nebo mu dej pevnou délku.","Declare the array before the jump or give it a fixed length.")
 
 
 func condition() -> Dictionary:
@@ -371,7 +386,9 @@ func _statement() -> Dictionary:
 			if not integer(n.cond.t):
 				error(token,"switch potřebuje celé číslo.","switch needs an integer.")
 			n.cases = {}
-			n.id = token.line*1000+token.col
+			_switches += 1
+			n.id = _switches
+			n.wide = _wide.duplicate()
 			_loop_body(n)
 			if n.body.k != "block":
 				n.body = {"k":"block","body":[n.body],"marks":{},"direct":{},"line":n.line}
@@ -398,7 +415,7 @@ func _statement() -> Dictionary:
 			if name.k != WORD:
 				error(name,"Za goto patří jméno návěští.","Write a label name after goto.")
 			n.name = name.s
-			_gotos.append({"name":name.s,"token":name})
+			_gotos.append({"name":name.s,"token":name,"wide":_wide.duplicate()})
 			expect(";")
 		"return": _return(n,token)
 		";":

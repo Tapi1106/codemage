@@ -251,7 +251,10 @@ func _members(own: String, overlay: bool) -> void:
 			members.append(f)
 			if not eat(","):
 				break
-		expect(";")
+		if peek() == "}" and not bad:
+			warn(tok(-1),"Za posledním členem chybí „;“.","Missing ; after the last member.")
+		else:
+			expect(";")
 	expect("}")
 	if bad:
 		return
