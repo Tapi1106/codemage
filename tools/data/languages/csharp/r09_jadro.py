@@ -127,8 +127,8 @@ def fill(cs):
                ("Chybu vyhodíš příkazem throw new s typem a textem zprávy.", "You raise the error with throw new, giving the type and the message text.")])
 
     cs.fix("r9_q04", "pilgrim", ("Oprav: jeden špatný kámen", "Fix: one bad stone"),
-        ("Poutnice sčítá váhy kamenů zapsané textem. Špatný zápis má jen přeskočit, jenže po prvním přestane sčítat. Oprav funkci.",
-         "The pilgrim adds up stone weights written as text. A bad entry should just be skipped, but after the first one she stops adding. Fix the function."),
+        ("Poutnice sčítá váhy kamenů zapsané textem. Špatný zápis má funkce jen přeskočit, jenže po prvním přestane sčítat úplně. Oprav ji.",
+         "The pilgrim adds up stone weights written as text. The function should just skip a bad entry, but after the first one it stops adding altogether. Fix it."),
         entry="Soucet",
         starter=code("""
             int Soucet(string[] vahy)
@@ -169,8 +169,8 @@ def fill(cs):
                ("Blok try má obalit jen jeden krok, ne celý cyklus.", "The try block should wrap just one step, not the whole loop.")])
 
     cs.fix("r9_q05", "debugger", ("Oprav: brána, která zůstala otevřená", "Fix: the gate left open"),
-        ("Brána se při průchodu otevře a po něm má zavřít, i když průchod selže. Záporný počet poutníků ale selže dřív, než se brána zavře. Funkce vrací, kolik bran zůstalo otevřených.",
-         "A gate opens for a passage and must close afterwards even if the passage fails. A negative number of pilgrims fails before the gate closes. The function returns how many gates stayed open."),
+        ("Brána se při průchodu otevře a po něm má zavřít, i když průchod selže. Při záporném počtu poutníků ale vyletí výjimka dřív, než se stihne zavřít. Funkce vrací, kolik bran zůstalo otevřených, a má to být vždycky nula. Oprav metodu Brana.",
+         "A gate opens for a passage and must close afterwards even if the passage fails. With a negative number of pilgrims an exception flies out before the gate can close. The function returns how many gates stayed open and that should always be zero. Fix the Brana method."),
         entry="Otevrene",
         starter=code("""
             int otevrene = 0;
@@ -391,8 +391,8 @@ def fill(cs):
                ("Text se znakem $ pošli konstruktoru předka přes base.", "Send a $ text to the base constructor through base.")])
 
     cs.parsons("r9_q09", "chronicler", ("Seřaď: zápis do kroniky", "Put in order: writing the chronicle"),
-        ("Kronikář zapíše „podíl“, pak při dělení nulou „nelze“ a nakonec vždy „ zapsáno“. Vrací tak text „3 zapsáno“ nebo „nelze zapsáno“. Seřaď řádky, jeden nepatří nikam.",
-         "The chronicler writes the quotient, or \"nelze\" on division by zero, and always \" zapsáno\" at the end. The result is \"3 zapsáno\" or \"nelze zapsáno\". Order the lines, one belongs nowhere."),
+        ("Kronikář dělí dvě čísla a do kroniky zapíše podíl, při dělení nulou místo něj „nelze“. Na konec vždycky přidá „ zapsáno“, takže vznikne třeba „3 zapsáno“ nebo „nelze zapsáno“. Seřaď řádky, jeden nepatří nikam.",
+         "The chronicler divides two numbers and writes the quotient into the chronicle, or \"nelze\" (cannot be done) on division by zero. \" zapsáno\" (recorded) is always added at the end, giving \"3 zapsáno\" or \"nelze zapsáno\". Order the lines, one belongs nowhere."),
         entry="Zapis",
         lines=["string Zapis(int celek, int dilu)", "{", "    string text = \"\";", "    try", "    {", "        text += celek / dilu;", "    }",
                "    catch (DivideByZeroException)", "    {", "        text += \"nelze\";", "    }", "    finally", "    {", "        text += \" zapsáno\";", "    }", "    return text;", "}"],
@@ -402,7 +402,7 @@ def fill(cs):
                ("Poslední kus textu má přibýt, ať dělení vyšlo nebo ne.", "The last piece of text should be added whether the division worked or not.")])
 
     cs.write("r9_q10", "sentinel", ("Napiš: průměr z hlídek", "Write: the average of the patrols"),
-        ("Hlídka zapsala časy obchůzek textem, některé zápisy jsou nečitelné. Vrať celočíselný průměr čitelných. Když není žádný, vyhoď InvalidOperationException, chyť ji a vrať -1.",
+        ("Hlídka zapsala časy obchůzek textem, některé zápisy jsou nečitelné. Vrať celočíselný průměr čitelných. Když není čitelný žádný, vyhoď InvalidOperationException, chyť ji a vrať -1.",
          "The sentry logged patrol times as text and some entries are unreadable. Return the whole-number average of the readable ones. When there are none, throw InvalidOperationException, catch it and return -1."),
         entry="Prumer",
         starter=code("""
@@ -444,7 +444,7 @@ def fill(cs):
                ("Jeden try patří okolo čtení jednoho zápisu a druhý okolo výpočtu.", "One try goes around reading a single entry and another around the calculation.")])
 
     cs.hack("r9_q11", "pilgrim", ("Cvičný hack: past v poli", "Practice hack: the trap in the array"),
-        ("Poutnice na tebe nastražila past, která se spouští jen bez chyby. Přepsat smíš jen řádky s [EDIT]. Využij, že chyba přeruší blok try, ať ti past neublíží.",
+        ("Poutnice na tebe nastražila past, která sklapne jen tehdy, když všechno proběhne bez chyby. Přepsat smíš jen řádky s [EDIT]. Využij, že chyba přeruší blok try, ať ti past neublíží.",
          "The pilgrim has set a trap that only goes off when nothing fails. You may rewrite only the lines marked [EDIT]. Use the fact that an error interrupts the try block so the trap does not hurt you."),
         "Past",
         code("""
@@ -486,22 +486,22 @@ def fill(cs):
 
     # ---- malé úlohy polních úkolů
 
-    cs.field(9, ("Dělení nulou zachyť a vrať 0.", "Catch division by zero and return 0."),
+    cs.field(9, ("Vrať a děleno b. Dělení nulou zachyť a vrať 0.", "Return a divided by b. Catch division by zero and return 0."),
         entry="Podil",
         starter="int Podil(int a, int b)\n{\n    return a / b;\n}\n",
         solution="int Podil(int a, int b)\n{\n    try { return a / b; }\n    catch (DivideByZeroException) { return 0; }\n}\n",
         tests=[show([8, 2], 4), show([5, 0], 0), hide([0, 3], 0)])
-    cs.field(9, ("Text, který není číslo, ať dá 0.", "A text that is not a number should give 0."),
+    cs.field(9, ("Převeď text na číslo. Když v něm číslo není, vrať 0.", "Turn the text into a number. When it holds no number, return 0."),
         entry="Cislo",
         starter="int Cislo(string s)\n{\n    return int.Parse(s);\n}\n",
         solution="int Cislo(string s)\n{\n    try { return int.Parse(s); }\n    catch (FormatException) { return 0; }\n}\n",
         tests=[show(["15"], 15), show(["abc"], 0), hide([""], 0)])
-    cs.field(9, ("Záporný počet má skončit výjimkou a funkce má vrátit „chyba“.", "A negative amount should end in an exception and the function should return \"chyba\"."),
+    cs.field(9, ("Funkce vrací počet jako text. Záporný počet má skončit výjimkou a funkce pak vrátí „chyba“.", "The function returns the amount as text. A negative amount should end in an exception and the function then returns \"chyba\" (error)."),
         entry="Zkus",
         starter="string Zkus(int n)\n{\n    try\n    {\n        return $\"{n}\";\n    }\n    catch (ArgumentException) { return \"chyba\"; }\n}\n",
         solution="string Zkus(int n)\n{\n    try\n    {\n        if (n < 0) { throw new ArgumentException(\"záporné\"); }\n        return $\"{n}\";\n    }\n    catch (ArgumentException) { return \"chyba\"; }\n}\n",
         tests=[show([3], "3"), show([-1], "chyba"), hide([0], "0")])
-    cs.field(9, ("Přístup mimo pole má vrátit -1.", "Reading outside the array should return -1."),
+    cs.field(9, ("Vrať prvek na indexu i. Čtení mimo pole má vrátit -1.", "Return the item at index i. Reading outside the array should return -1."),
         entry="Prvek",
         starter="int Prvek(int[] a, int i)\n{\n    return a[i];\n}\n",
         solution="int Prvek(int[] a, int i)\n{\n    try { return a[i]; }\n    catch (IndexOutOfRangeException) { return -1; }\n}\n",
