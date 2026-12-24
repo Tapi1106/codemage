@@ -204,7 +204,7 @@ FROM truhly
 WHERE zamek = 'dřevěný' OR zamek = 'měděný';
 
 ### field_02_6
-SELECT barva FROM svice WHERE delka BETWEEN 3 AND 7;
+SELECT barva FROM svice WHERE delka >= 3 AND delka <= 7;
 
 ### field_02_7
 SELECT kdo
@@ -323,7 +323,7 @@ FROM stopy
 GROUP BY zvire;
 
 ### field_03_5
-SELECT cislo FROM stupne ORDER BY vyska DESC LIMIT 2;
+SELECT cislo FROM (SELECT cislo, vyska, ROW_NUMBER() OVER (ORDER BY vyska DESC) AS n FROM stupne) WHERE n <= 2 ORDER BY n;
 
 ### field_03_6
 SELECT SUM(CASE WHEN ovce >= 10 THEN 1 ELSE 0 END)
@@ -478,7 +478,7 @@ FROM lahve;
 SELECT upper(napis) AS napis FROM cedule;
 
 ### field_04_2
-SELECT SUBSTR(kod, -3) FROM kody;
+SELECT SUBSTR(kod, LENGTH(kod) - 2, 3) FROM kody;
 
 ### field_04_3
 SELECT CASE WHEN leva > prava THEN leva - prava ELSE prava - leva END
@@ -488,7 +488,7 @@ FROM vahy;
 SELECT IIF(klic = 1, 'otevřeno', 'zavřeno') FROM brany;
 
 ### field_04_5
-SELECT ROUND(cena, 1) FROM mince;
+SELECT ROUND(cena * 10) / 10.0 FROM mince;
 
 ### field_04_6
 SELECT REPLACE(slova, '!', '') AS slova FROM listy
@@ -598,16 +598,13 @@ GROUP BY kdo
 HAVING COUNT(kdo) > 1;
 
 ### field_05_3
-SELECT misto, AVG(metry) FROM hloubky GROUP BY misto;
+SELECT misto, SUM(metry) * 1.0 / COUNT(*) FROM hloubky GROUP BY misto;
 
 ### field_05_4
-SELECT GROUP_CONCAT(zvuk, '-') FROM zvony;
+SELECT REPLACE(GROUP_CONCAT(zvuk), ',', '-') FROM zvony;
 
 ### field_05_5
-SELECT druh
-FROM mince
-GROUP BY druh
-HAVING SUM(kusy) >= 10;
+SELECT druh FROM (SELECT druh, SUM(kusy) AS celkem FROM mince GROUP BY druh) WHERE celkem >= 10;
 
 ### field_05_6
 SELECT zakaznik, SUM(castka) AS celkem FROM ucty GROUP BY zakaznik;
@@ -695,7 +692,7 @@ WHERE x.ulice = y.ulice AND y.cislo > x.cislo
 ORDER BY 1, 2;
 
 ### field_06_1
-SELECT nazev FROM veci WHERE cena IS NULL;
+SELECT nazev FROM veci WHERE COALESCE(cena, -1) = -1;
 
 ### field_06_2
 SELECT IFNULL(castka, 0) FROM dluhy;
@@ -710,7 +707,7 @@ SELECT cislo, (SELECT COUNT(*) FROM pochodne WHERE dum = domy.cislo)
 FROM domy;
 
 ### field_06_5
-SELECT id FROM kruhy WHERE spojeny IS NOT NULL;
+SELECT id FROM kruhy WHERE NOT spojeny IS NULL;
 
 ### field_06_6
 SELECT jmeno
@@ -924,9 +921,7 @@ WHERE cena > (SELECT AVG(cena) FROM zbozi)
 SELECT s.jmeno FROM skore s, (SELECT AVG(body) AS prumer FROM skore) p WHERE s.body > p.prumer;
 
 ### field_08_2
-SELECT runa FROM zname
-EXCEPT
-SELECT runa FROM ztracene;
+SELECT runa FROM zname WHERE runa NOT IN (SELECT runa FROM ztracene);
 
 ### field_08_3
 SELECT DISTINCT hrady.nazev
@@ -934,9 +929,7 @@ FROM hrady
 JOIN vlajky ON vlajky.hrad = hrady.id;
 
 ### field_08_4
-SELECT jmeno FROM prvni
-UNION
-SELECT jmeno FROM druhy;
+SELECT DISTINCT jmeno FROM (SELECT jmeno FROM prvni UNION ALL SELECT jmeno FROM druhy);
 
 ### field_08_5
 SELECT k.druh FROM kameny k, (SELECT MAX(vaha) AS nej FROM kameny) m WHERE k.vaha = m.nej;
@@ -1027,7 +1020,7 @@ LEFT JOIN sklad AS s ON s.nazev = z.nazev
 WHERE s.nazev IS NULL;
 
 ### field_09_1
-DELETE FROM lodky WHERE stav = 'potopená';
+DELETE FROM lodky WHERE stav IN ('potopená');
 
 ### field_09_2
 UPDATE vezaky SET svice = 1 + svice WHERE patro = 3;
@@ -1171,12 +1164,12 @@ INSERT INTO hodnoty SELECT x + x FROM vstup;
 SELECT h FROM hodnoty;
 
 ### field_10_3
-UPDATE stav SET kusy = kusy - 1 WHERE druh = 'olej';
+UPDATE stav SET kusy = CASE WHEN druh = 'olej' THEN kusy - 1 ELSE kusy END;
 SELECT druh, kusy FROM stav;
 
 ### field_10_4
-DELETE FROM pokus WHERE hodnota < 0;
-SELECT hodnota FROM pokus;
+DELETE FROM pokus WHERE NOT hodnota >= 0;
+SELECT * FROM pokus;
 
 ### field_10_5
 CREATE TABLE pocty (n INTEGER);
@@ -1333,8 +1326,8 @@ JOIN ctvrti ON ctvrti.id = ulice.ctvrt_id
 GROUP BY ctvrti.nazev;
 
 ### field_11_1
-CREATE VIEW levne AS SELECT nazev FROM zbozi WHERE cena <= 10;
-SELECT nazev FROM levne;
+CREATE VIEW levne AS SELECT nazev FROM zbozi WHERE NOT cena > 10;
+SELECT * FROM levne;
 
 ### field_11_2
 SELECT knihy.nazev, autori.jmeno FROM knihy, autori WHERE knihy.autor_id = autori.id;
@@ -1342,9 +1335,9 @@ SELECT knihy.nazev, autori.jmeno FROM knihy, autori WHERE knihy.autor_id = autor
 ### field_11_3
 CREATE TABLE cechy (nazev TEXT PRIMARY KEY);
 CREATE TABLE clenove (cech TEXT REFERENCES cechy (nazev), clen TEXT);
-INSERT INTO cechy SELECT DISTINCT cech FROM vstup;
-INSERT INTO clenove SELECT cech, clen FROM vstup;
-SELECT cech, clen FROM clenove;
+INSERT OR IGNORE INTO cechy (nazev) SELECT cech FROM vstup;
+INSERT INTO clenove (cech, clen) SELECT cech, clen FROM vstup;
+SELECT * FROM clenove;
 
 ### field_11_4
 CREATE VIEW pocet AS SELECT COUNT(cislo) AS n FROM domy;
@@ -1445,7 +1438,7 @@ SELECT tym, jmeno,
 FROM hrac;
 
 ### field_12_5
-SELECT zbozi, RANK() OVER (ORDER BY kusy DESC) FROM sklad;
+SELECT zbozi, (SELECT COUNT(*) FROM sklad AS s WHERE s.kusy > sklad.kusy) + 1 AS poradi FROM sklad;
 
 ### field_12_6
 SELECT popisek, ROW_NUMBER() OVER (ORDER BY noc) AS poradi
@@ -1553,9 +1546,9 @@ DROP TABLE prijate;
 COMMIT;
 
 ### field_13_1
-BEGIN;
-UPDATE kov SET kilo = kilo + 2 WHERE nazev = 'měď';
-COMMIT;
+BEGIN TRANSACTION;
+UPDATE kov SET kilo = 2 + kilo WHERE nazev = 'měď';
+COMMIT TRANSACTION;
 
 ### field_13_2
 BEGIN TRANSACTION;
@@ -1563,7 +1556,7 @@ DELETE FROM zapisy;
 ROLLBACK TRANSACTION;
 
 ### field_13_3
-UPDATE sklad SET kusy = kusy - 1 WHERE kusy > 0;
+UPDATE sklad SET kusy = MAX(kusy - 1, 0);
 SELECT kusy FROM sklad;
 
 ### field_13_4
@@ -1733,7 +1726,7 @@ SELECT jmeno FROM kniha;
 CREATE TABLE sklad (kusy INTEGER);
 CREATE TABLE soucet (celkem INTEGER);
 INSERT INTO soucet VALUES (0);
-CREATE TRIGGER t AFTER INSERT ON sklad BEGIN UPDATE soucet SET celkem = celkem + NEW.kusy; END;
+CREATE TRIGGER t AFTER INSERT ON sklad BEGIN UPDATE soucet SET celkem = (SELECT SUM(kusy) FROM sklad); END;
 INSERT INTO sklad SELECT kusy FROM vstup;
 SELECT celkem FROM soucet;
 
@@ -1763,3 +1756,432 @@ BEGIN
     INSERT INTO denik (jmeno) VALUES (NEW.jmeno);
 END;
 INSERT INTO rozsudky (jmeno) SELECT jmeno FROM navrhy;
+
+### r15_q01
+SELECT kod, COUNT(*) AS pocet, MIN(id) AS prvni
+FROM zasilky
+GROUP BY kod
+HAVING COUNT(*) > 1;
+
+### r15_q01
+SELECT kod, pocet, nejmensi
+FROM (
+    SELECT kod, COUNT(id) AS pocet, MIN(id) AS nejmensi
+    FROM zasilky
+    GROUP BY kod
+)
+WHERE pocet >= 2;
+
+### r15_q02
+SELECT nazev
+FROM soucastky
+WHERE stroj_id IS NULL OR stroj_id NOT IN (SELECT id FROM stroje);
+
+### r15_q02
+SELECT s.nazev
+FROM soucastky AS s
+LEFT JOIN stroje AS t ON t.id = s.stroj_id
+WHERE t.id IS NULL;
+
+### r15_q03
+SELECT nazev
+FROM stroje
+WHERE id NOT IN (SELECT stroj_id FROM servis WHERE stroj_id IS NOT NULL);
+
+### r15_q03
+SELECT nazev
+FROM stroje
+WHERE NOT EXISTS (SELECT 1 FROM servis WHERE servis.stroj_id = stroje.id);
+
+### r15_q04
+SELECT cidlo
+FROM mereni
+WHERE teplota IS NULL OR teplota NOT BETWEEN 0 AND 100;
+
+### r15_q04
+SELECT cidlo FROM mereni
+WHERE COALESCE(teplota, -1) < 0 OR teplota > 100;
+
+### r15_q05
+SELECT 'bez ceny' AS pravidlo, COUNT(*) AS pocet FROM sklad WHERE cena IS NULL
+UNION ALL
+SELECT 'zaporne kusy', COUNT(*) FROM sklad WHERE kusy < 0
+UNION ALL
+SELECT 'duplicita', COUNT(*) FROM (SELECT kod FROM sklad GROUP BY kod HAVING COUNT(*) > 1);
+
+### r15_q05
+WITH dvojnici AS (
+    SELECT kod FROM sklad GROUP BY kod HAVING COUNT(kod) >= 2
+)
+SELECT 'bez ceny', IFNULL(SUM(cena IS NULL), 0) FROM sklad
+UNION ALL
+SELECT 'zaporne kusy', IFNULL(SUM(kusy < 0), 0) FROM sklad
+UNION ALL
+SELECT 'duplicita', COUNT(*) FROM dvojnici;
+
+### r15_q06
+SELECT o.zakaznik,
+       SUM(o.cena) AS soucet,
+       SUM((SELECT COUNT(*) FROM polozky AS p WHERE p.objednavka_id = o.id)) AS polozek
+FROM objednavky AS o
+GROUP BY o.zakaznik;
+
+### r15_q06
+WITH pocty AS (
+    SELECT objednavka_id, COUNT(*) AS n FROM polozky GROUP BY objednavka_id
+)
+SELECT o.zakaznik, SUM(o.cena), SUM(COALESCE(pocty.n, 0))
+FROM objednavky AS o
+LEFT JOIN pocty ON pocty.objednavka_id = o.id
+GROUP BY o.zakaznik;
+
+### r15_q07
+CREATE TABLE testy (kg INTEGER, ocekavano INTEGER);
+INSERT INTO testy VALUES (0, 0);
+INSERT INTO testy VALUES (6, 10);
+INSERT INTO testy VALUES (10, 10);
+
+### r15_q07
+CREATE TABLE testy (kg INTEGER, ocekavano INTEGER);
+INSERT INTO testy (kg, ocekavano)
+VALUES (1, 5), (4, 5), (5, 5), (11, 15);
+
+### r15_boss
+CREATE TABLE testy (kg INTEGER, cech INTEGER, ocekavano INTEGER);
+INSERT INTO testy VALUES (10, 0, 5);
+INSERT INTO testy VALUES (11, 0, 22);
+INSERT INTO testy VALUES (3, 1, 2);
+INSERT INTO testy VALUES (20, 1, 20);
+
+### r15_boss
+CREATE TABLE testy (kg INTEGER, cech INTEGER, ocekavano INTEGER);
+INSERT INTO testy (kg, cech, ocekavano) VALUES
+    (1, 0, 5),
+    (10, 1, 2),
+    (15, 0, 30),
+    (15, 1, 15);
+
+### r16_q01
+WITH soucty AS (
+    SELECT jmeno, SUM(body) AS celkem
+    FROM vysledky
+    GROUP BY jmeno
+)
+SELECT jmeno, celkem
+FROM soucty
+WHERE celkem > (SELECT AVG(celkem) FROM soucty);
+
+### r16_q01
+with soucty as (
+    select jmeno, sum(body) as celkem from vysledky group by jmeno
+), prumer as (
+    select sum(celkem) * 1.0 / count(*) as p from soucty
+)
+select s.jmeno, s.celkem
+from soucty as s
+cross join prumer
+where s.celkem > prumer.p;
+
+### r16_q02
+WITH RECURSIVE listky(cislo) AS (
+    SELECT 1 FROM pocet WHERE n >= 1
+    UNION ALL
+    SELECT cislo + 1 FROM listky, pocet WHERE cislo < n
+)
+SELECT cislo FROM listky;
+
+### r16_q02
+WITH RECURSIVE listky(cislo) AS (
+    SELECT 1 FROM pocet WHERE n >= 1
+    UNION ALL
+    SELECT cislo + 1 FROM listky, pocet WHERE cislo <> n
+)
+SELECT cislo FROM listky;
+
+### r16_q03
+WITH RECURSIVE strom(zak, hloubka) AS (
+    SELECT zak, 1 FROM zaci WHERE ucitel = (SELECT jmeno FROM start)
+    UNION ALL
+    SELECT z.zak, s.hloubka + 1
+    FROM strom AS s
+    JOIN zaci AS z ON z.ucitel = s.zak
+)
+SELECT zak, hloubka FROM strom;
+
+### r16_q03
+WITH RECURSIVE r(jmeno, hloubka) AS (
+    SELECT jmeno, 0 FROM start
+    UNION ALL
+    SELECT zaci.zak, r.hloubka + 1 FROM zaci, r WHERE zaci.ucitel = r.jmeno
+)
+SELECT jmeno AS zak, hloubka FROM r WHERE hloubka > 0 ORDER BY hloubka;
+
+### r16_q04
+WITH RECURSIVE dny(den) AS (
+    SELECT od_dne FROM obdobi
+    UNION ALL
+    SELECT den + 1 FROM dny WHERE den < (SELECT do_dne FROM obdobi)
+)
+SELECT den FROM dny;
+
+### r16_q04
+WITH RECURSIVE dny(den) AS (
+    SELECT od_dne FROM obdobi
+    UNION ALL
+    SELECT den + 1 FROM dny, obdobi WHERE den + 1 <= do_dne
+)
+SELECT den FROM dny;
+
+### r16_q05
+SELECT kolej,
+       SUM(zisk) AS soucet,
+       RANK() OVER (ORDER BY SUM(zisk) DESC) AS poradi,
+       SUM(zisk) * 100 / SUM(SUM(zisk)) OVER () AS podil
+FROM body
+GROUP BY kolej;
+
+### r16_q05
+WITH s AS (SELECT kolej, SUM(zisk) AS soucet FROM body GROUP BY kolej)
+SELECT kolej,
+       soucet,
+       RANK() OVER (ORDER BY soucet DESC),
+       CAST(soucet * 100.0 / (SELECT SUM(zisk) FROM body) AS INTEGER)
+FROM s;
+
+### r16_q06
+WITH RECURSIVE dny(den) AS (
+    SELECT 1 WHERE EXISTS (SELECT 1 FROM zapisy)
+    UNION ALL
+    SELECT den + 1 FROM dny WHERE den < (SELECT MAX(den) FROM zapisy)
+)
+SELECT d.den, COALESCE(z.kusu, 0)
+FROM dny AS d
+LEFT JOIN zapisy AS z ON z.den = d.den
+ORDER BY d.den;
+
+### r16_q06
+WITH RECURSIVE posledni(n) AS (
+    SELECT MAX(den) FROM zapisy
+),
+rada(den) AS (
+    SELECT 1 FROM posledni WHERE n IS NOT NULL
+    UNION ALL
+    SELECT rada.den + 1 FROM rada, posledni WHERE rada.den < posledni.n
+)
+SELECT den, IFNULL((SELECT kusu FROM zapisy WHERE zapisy.den = rada.den), 0) AS kusu
+FROM rada;
+
+### r16_boss
+WITH RECURSIVE rozpad(vec, kusu) AS (
+    SELECT vec, 1 FROM zadani
+    UNION ALL
+    SELECT s.soucast, r.kusu * s.kusu
+    FROM rozpad AS r
+    JOIN slozeni AS s ON s.celek = r.vec
+)
+SELECT SUM(r.kusu * c.cena)
+FROM rozpad AS r
+JOIN ceny AS c ON c.vec = r.vec;
+
+### r16_boss
+WITH RECURSIVE casti(nazev, pocet) AS (
+    SELECT (SELECT vec FROM zadani), 1
+    UNION ALL
+    SELECT slozeni.soucast, casti.pocet * slozeni.kusu
+    FROM casti, slozeni
+    WHERE slozeni.celek = casti.nazev
+)
+SELECT SUM(pocet * (SELECT cena FROM ceny WHERE vec = casti.nazev))
+FROM casti
+WHERE nazev NOT IN (SELECT celek FROM slozeni);
+
+### field_16_1
+WITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM r WHERE x < (SELECT n FROM krok)) SELECT x FROM r;
+
+### field_16_2
+WITH soucet(celkem) AS (SELECT IFNULL(SUM(castka), 0) FROM platby) SELECT * FROM soucet;
+
+### field_16_3
+WITH RECURSIVE m(x) AS (
+    SELECT 1
+    UNION ALL
+    SELECT x + x FROM m WHERE x + x <= (SELECT max FROM mez)
+)
+SELECT x FROM m;
+
+### field_16_4
+SELECT hrac, celkem, RANK() OVER (ORDER BY celkem DESC)
+FROM (SELECT hrac, SUM(body) AS celkem FROM hody GROUP BY hrac);
+
+### field_16_5
+WITH RECURSIVE z(x) AS (SELECT n FROM krok UNION ALL SELECT x - 1 FROM z WHERE x >= 2) SELECT x FROM z;
+
+### field_16_6
+WITH RECURSIVE cisla(c) AS (
+    SELECT 1
+    UNION ALL
+    SELECT c + 1 FROM cisla, mez WHERE c < mez.n
+)
+SELECT c FROM cisla ORDER BY c;
+
+### r17_q01
+CREATE TABLE clenove (
+    id INTEGER PRIMARY KEY,
+    jmeno TEXT NOT NULL UNIQUE,
+    stupen INTEGER CHECK (stupen BETWEEN 1 AND 5)
+);
+CREATE TABLE zasedani (cislo INTEGER PRIMARY KEY, tema TEXT NOT NULL);
+CREATE TABLE hlasy (
+    zasedani INTEGER REFERENCES zasedani (cislo),
+    clen INTEGER REFERENCES clenove (id),
+    volba TEXT CHECK (volba IN ('pro', 'proti', 'zdržel')),
+    UNIQUE (zasedani, clen)
+);
+INSERT OR IGNORE INTO clenove SELECT id, jmeno, stupen FROM novi_clenove;
+INSERT INTO zasedani SELECT cislo, tema FROM nova_zasedani;
+INSERT OR IGNORE INTO hlasy SELECT zasedani, clen, volba FROM nove_hlasy;
+
+### r17_q01
+CREATE TABLE clenove (
+    id INTEGER PRIMARY KEY,
+    jmeno TEXT NOT NULL UNIQUE,
+    stupen INTEGER CHECK (stupen BETWEEN 1 AND 5)
+);
+CREATE TABLE zasedani (cislo INTEGER PRIMARY KEY, tema TEXT NOT NULL);
+CREATE TABLE hlasy (
+    zasedani INTEGER REFERENCES zasedani (cislo),
+    clen INTEGER REFERENCES clenove (id),
+    volba TEXT CHECK (volba IN ('pro', 'proti', 'zdržel')),
+    PRIMARY KEY (zasedani, clen)
+);
+INSERT OR IGNORE INTO clenove SELECT id, jmeno, stupen FROM novi_clenove;
+INSERT INTO zasedani SELECT cislo, tema FROM nova_zasedani;
+INSERT OR IGNORE INTO hlasy SELECT zasedani, clen, volba FROM nove_hlasy;
+
+### r17_q02
+CREATE TABLE hlasy (zasedani INTEGER, clen INTEGER, volba TEXT);
+CREATE TABLE denik (zapis TEXT);
+CREATE TRIGGER kontrola BEFORE INSERT ON hlasy
+WHEN NEW.clen NOT IN (SELECT id FROM clenove)
+    OR EXISTS (SELECT 1 FROM hlasy WHERE zasedani = NEW.zasedani AND clen = NEW.clen)
+BEGIN
+    SELECT RAISE(IGNORE);
+END;
+CREATE TRIGGER zapis_hlasu AFTER INSERT ON hlasy
+BEGIN
+    INSERT INTO denik VALUES (NEW.zasedani || ':' || NEW.clen || ':' || NEW.volba);
+END;
+INSERT INTO hlasy
+SELECT zasedani, clen, volba FROM prichozi ORDER BY poradi;
+
+### r17_q02
+CREATE TABLE hlasy (zasedani INTEGER, clen INTEGER, volba TEXT);
+CREATE TABLE denik (zapis TEXT);
+CREATE TRIGGER neznamy BEFORE INSERT ON hlasy
+BEGIN
+    SELECT RAISE(IGNORE) WHERE NOT EXISTS (SELECT 1 FROM clenove WHERE id = NEW.clen);
+    SELECT RAISE(IGNORE) WHERE (SELECT COUNT(*) FROM hlasy WHERE zasedani = NEW.zasedani AND clen = NEW.clen) > 0;
+END;
+CREATE TRIGGER zapis_hlasu AFTER INSERT ON hlasy
+BEGIN
+    INSERT INTO denik VALUES (NEW.zasedani || ':' || NEW.clen || ':' || NEW.volba);
+END;
+INSERT INTO hlasy
+SELECT zasedani, clen, volba FROM prichozi ORDER BY poradi;
+
+### r17_boss
+CREATE VIEW vysledky AS
+WITH secteno AS (
+    SELECT z.cislo, z.tema,
+           COUNT(CASE WHEN h.volba = 'pro' THEN 1 END) AS pro,
+           COUNT(CASE WHEN h.volba = 'proti' THEN 1 END) AS proti,
+           COUNT(h.volba) AS vse
+    FROM zasedani AS z
+    LEFT JOIN hlasy AS h ON h.zasedani = z.cislo
+    GROUP BY z.cislo, z.tema
+)
+SELECT cislo, tema, pro, proti,
+       CASE
+           WHEN vse = 0 THEN 'bez hlasů'
+           WHEN pro > proti THEN 'schváleno'
+           WHEN proti > pro THEN 'zamítnuto'
+           ELSE 'nerozhodnuto'
+       END AS stav,
+       SUM(pro > proti) OVER (ORDER BY cislo) AS schvalenych
+FROM secteno;
+CREATE VIEW ucast AS
+SELECT c.jmeno,
+       COUNT(h.clen) AS hlasovani,
+       RANK() OVER (ORDER BY COUNT(h.clen) DESC) AS poradi
+FROM clenove AS c
+LEFT JOIN hlasy AS h ON h.clen = c.id
+GROUP BY c.id;
+
+### r17_boss
+CREATE VIEW souhrn AS
+SELECT cislo, tema,
+       (SELECT COUNT(*) FROM hlasy WHERE zasedani = cislo AND volba = 'pro') AS pro,
+       (SELECT COUNT(*) FROM hlasy WHERE zasedani = cislo AND volba = 'proti') AS proti,
+       (SELECT COUNT(*) FROM hlasy WHERE zasedani = cislo) AS vse
+FROM zasedani;
+CREATE VIEW vysledky AS
+SELECT s.cislo, s.tema, s.pro, s.proti,
+       IIF(s.vse = 0, 'bez hlasů',
+           IIF(s.pro > s.proti, 'schváleno',
+               IIF(s.pro < s.proti, 'zamítnuto', 'nerozhodnuto'))) AS stav,
+       (SELECT COUNT(*) FROM souhrn AS d WHERE d.cislo <= s.cislo AND d.pro > d.proti) AS schvalenych
+FROM souhrn AS s;
+CREATE VIEW pocty AS
+SELECT jmeno, (SELECT COUNT(*) FROM hlasy WHERE clen = clenove.id) AS hlasovani
+FROM clenove;
+CREATE VIEW ucast AS
+SELECT jmeno, hlasovani,
+       (SELECT COUNT(*) FROM pocty AS q WHERE q.hlasovani > p.hlasovani) + 1 AS poradi
+FROM pocty AS p;
+
+### field_17_1
+SELECT SUM(CASE WHEN volba = 'pro' THEN 1 ELSE 0 END) FROM hlasy;
+
+### field_17_2
+CREATE TABLE rada (jmeno TEXT);
+INSERT INTO rada SELECT jmeno FROM vstup WHERE jmeno IS NOT NULL;
+SELECT jmeno FROM rada;
+
+### field_17_3
+CREATE VIEW prehled AS SELECT jmeno FROM clen ORDER BY stupen DESC, jmeno ASC;
+SELECT jmeno FROM prehled;
+
+### field_17_4
+CREATE TABLE hlasy (clen TEXT);
+CREATE TABLE denik (zapis TEXT);
+CREATE TRIGGER t AFTER INSERT ON hlasy BEGIN INSERT INTO denik (zapis) VALUES (printf('hlas: %s', NEW.clen)); END;
+INSERT INTO hlasy SELECT clen FROM vstup;
+SELECT zapis FROM denik;
+
+### field_17_5
+SELECT clen, SUM(pocet) AS celkem FROM body GROUP BY clen HAVING celkem >= 5;
+
+### field_17_6
+CREATE TABLE obyvatele (
+    jmeno TEXT NOT NULL,
+    dum TEXT NOT NULL DEFAULT 'zatím bez domu'
+);
+INSERT INTO obyvatele (jmeno, dum) SELECT jmeno, 'zatím bez domu' FROM prichozi;
+
+### field_15_1
+SELECT DISTINCT a.id FROM zaznamy AS a WHERE (SELECT COUNT(*) FROM zaznamy AS b WHERE b.id = a.id) > 1;
+
+### field_15_2
+SELECT COUNT(*) - COUNT(jmeno) FROM udaje;
+
+### field_15_3
+SELECT vec FROM ceny WHERE NOT cena > 0;
+
+### field_15_4
+SELECT id FROM stroje EXCEPT SELECT stroj_id FROM zaznam;
+
+### field_15_5
+SELECT COUNT(*) FROM pokladna WHERE castka IS NULL OR castka < 1;
+
+### field_15_6
+SELECT cislo, razitko FROM zaznamy WHERE dum IS NULL ORDER BY cislo ASC;
