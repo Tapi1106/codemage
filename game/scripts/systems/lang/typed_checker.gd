@@ -140,7 +140,7 @@ func compatible(t: String, actual: String) -> bool:
 	var key := root(actual)
 	if t in classes.get(key,{}).get("lineage",[]):
 		return true
-	if t == "Exception" and actual in EXCEPTIONS:
+	if t == "Exception" and (actual in EXCEPTIONS or classes.get(key,{}).get("lineage",[]).any(func(base): return base in EXCEPTIONS)):
 		return true
 	return root(t) in {"HashMap":["Map"],"HashSet":["Set"],"ArrayList":["List","Collection"],"ArrayDeque":["Deque","Queue"]}.get(key,[]) and params(t) == params(actual)
 

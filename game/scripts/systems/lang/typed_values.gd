@@ -226,7 +226,7 @@ func text(v: Variant,depth := 0) -> String:
 			return "NaN"
 		if is_inf(v):
 			return "Infinity" if v > 0 else "-Infinity"
-		var s := String.num(v,15)
+		var s := String.num(v,15).trim_suffix(".0")
 		if java and not "." in s:
 			s += ".0"
 		return s
