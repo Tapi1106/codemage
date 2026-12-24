@@ -274,8 +274,8 @@ def fill(c):
                 "When looking for the largest, replace the winner only when the new count is strictly bigger. The lower number then wins a tie.")])
 
     c.write("r11_boss", "mayor", ("Městská pokladna", "The city treasury"),
-        ("Chci pokladnu, se kterou nikdo nezamává. Každá operace dne má písmeno a částku: „v“ je vklad, „y“ je výdaj. Výdaj vyšší než zůstatek, nekladná částka i neznámé písmeno se odmítnou a jen se spočítají. Vrať strukturu Pokladna: konečný stav, počet odmítnutých a nejvyšší stav během dne. Den začíná s prázdnou pokladnou. Stav drž v static proměnných a měň ho jen funkcí proved.",
-         "I want a treasury nobody can trick. Every operation of the day has a letter and an amount: “v” is a deposit, “y” is an expense. An expense larger than the balance, a non-positive amount or an unknown letter is rejected and only counted. Return a Pokladna structure: final balance, number of rejected and highest balance during the day. The day starts with an empty treasury. Keep the state in static variables and change it only through the function proved."),
+        ("Ráno má městská pokladna zůstatek 0. V poli druhy je pro každou operaci „v“ pro vklad nebo „y“ pro výdaj a v poli castky je její částka. Výdaj nad zůstatek, nekladnou částku nebo neznámé písmeno jen započítej mezi odmítnuté. Vrať strukturu Pokladna s konečným zůstatkem, počtem odmítnutých a nejvyšším dosaženým zůstatkem. Použij připravenou static proměnnou pokladna. V den ji na začátku vynuluj a jednotlivé operace prováděj funkcí proved.",
+         "The city treasury opens with a zero balance each morning. The array druhy stores each operation, with “v” for a deposit or “y” for an expense, and castky holds its amount. Count expenses above the balance, non-positive amounts and unknown letters as rejected operations. Return a Pokladna struct with the closing balance, rejected count and highest balance reached. Use the supplied static variable pokladna. Reset it at the start of den and handle each operation in proved."),
         entry="den",
         starter=code("""
             typedef struct {
@@ -307,6 +307,7 @@ def fill(c):
             static void proved(char druh, int castka);
 
             Pokladna den(const char *druhy, const int castky[], int n) {
+                pokladna = (Pokladna){0, 0, 0};
                 for (int i = 0; i < n; i++) {
                     proved(druhy[i], castky[i]);
                 }
@@ -342,7 +343,8 @@ def fill(c):
         starter="int obvod(int a, int b) {\n    return 2 * soucet(a, b);\n}\n\nint soucet(int a, int b) {\n    return a + b;\n}\n",
         solution="int soucet(int a, int b);\n\nint obvod(int a, int b) {\n    return 2 * soucet(a, b);\n}\n\nint soucet(int a, int b) {\n    return a + b;\n}\n",
         tests=[show([2, 3], 10), show([1, 1], 4), hide([0, 0], 0)])
-    c.field(11, ("Počítadlo má po každém zavolání vrátit číslo o jedna vyšší, pořád ale vrací 1.", "The counter should return a number one higher after every call but keeps returning 1."),
+    c.field(11, ("Zeměměřička čísluje listy od 1. Počítadlo má každým zavoláním vydat následující číslo, ale vydává pořád jedničku. Oprav počítadlo.",
+                 "The surveyor numbers sheets from 1. Each call to the counter should issue the next number, but it keeps issuing 1. Fix the counter."),
         entry="po_volanich",
         starter="static int dalsi(void) {\n    int n = 0;\n    n++;\n    return n;\n}\n\nint po_volanich(int kolik) {\n    int posledni = 0;\n    for (int i = 0; i < kolik; i++) { posledni = dalsi(); }\n    return posledni;\n}\n",
         solution="static int dalsi(void) {\n    static int n = 0;\n    n++;\n    return n;\n}\n\nint po_volanich(int kolik) {\n    int posledni = 0;\n    for (int i = 0; i < kolik; i++) { posledni = dalsi(); }\n    return posledni;\n}\n",
