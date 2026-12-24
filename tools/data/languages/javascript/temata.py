@@ -484,8 +484,8 @@ def fill(js):
             }
             secti({v});
         """, 5, ["5", "7", "[object Promise]2"], 1,
-        ("await ze splněného slibu získá pět a pak se přičtou dvě.",
-         "await gets five from the fulfilled promise, then two is added."),
+        ("await vezme ze slibu číslo 5 a k němu se pak přičtou 2.",
+         "await takes 5 out of the promise, then 2 is added."),
         ("Funkce dopln(n) k zadanému číslu přičte jedna. Použij ji a vrať její výsledek, i když n je nula.",
          "The function dopln(n) adds one to the given number. Use it and return its result, even when n is zero."),
         "return dopln(n);", helpers="""

@@ -60,11 +60,11 @@ func _drain() -> void:
 		_now = maxi(next[0], _now)
 		if next[5] > 0:
 			next[0] = _now + next[5]
-			next[1] = _queued
-			_queued += 1
 		else:
 			_timers.erase(next)
 		call_function(next[2], next[4], next[3])
+		next[1] = _queued   # interval se zařadí znovu až po svém běhu, za časovače, které v něm vznikly
+		_queued += 1
 
 
 func _run_microtask(job: Array) -> void:

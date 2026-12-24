@@ -46,7 +46,8 @@ function context(stdin, output) {
         if (output.text.length > 100000) throw new RangeError("výstup je příliš dlouhý");
     };
     const box = vm.createContext({
-        print, console: {log: print, info: print, warn: print, error: print},
+        print, console: {log: print, info: print, warn: print, error: print, debug: print,
+            assert: (ok, ...rest) => { if (!ok) print(typeof rest[0] === "string" ? "Assertion failed: " + rest.shift() : "Assertion failed" + (rest.length ? ":" : ""), ...rest); }},
         readline: () => at < lines.length ? lines[at++] : null,
     }, {microtaskMode: "afterEvaluate"});
     box.structuredClone = (value, options) => {
