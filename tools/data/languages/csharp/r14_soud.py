@@ -62,8 +62,8 @@ def fill(lang):
         hints=[("Před každým návratem musí mít výstupní parametr hodnotu.", "The out parameter needs a value on every return path.")])
 
     source = code("""
-        int Uklid(bool vadny) {
-            var stav = new Pecet();
+        int Uklid(int predchozi, bool vadny) {
+            var stav = new Pecet { Zavreno = predchozi };
             try {
                 if (vadny) throw new InvalidOperationException("vadny");
                 stav.Dispose();
@@ -73,11 +73,11 @@ def fill(lang):
         }
     """)
     lang.modify("r14_q04", "judge", ("Kniha se musí zavřít", "The book must close"),
-        ("Za dobrého dne se vypůjčená kniha uklidí. Uprav kód tak, aby se uklidila přesně jednou i po odmítnutí vadného případu. Vrať počet provedených úklidů.",
-         "On a good day the borrowed book is put away. Change the code so it is put away exactly once even after an invalid case is rejected. Return the number of cleanups."),
+        ("Za dobrého dne se vypůjčená kniha uklidí. Uprav kód tak, aby se uklidila přesně jednou i po odmítnutí vadného případu. K dosavadnímu počtu přičti provedené úklidy a vrať nový počet.",
+         "On a good day the borrowed book is put away. Change the code so it is put away exactly once even after an invalid case is rejected. Add the cleanup to the running count and return the new value."),
         "Uklid", source + LEDGER, code("""
-            int Uklid(bool vadny) {
-                var stav = new Pecet();
+            int Uklid(int predchozi, bool vadny) {
+                var stav = new Pecet { Zavreno = predchozi };
                 try {
                     using (var vypujcena = stav) {
                         if (vadny) throw new InvalidOperationException("vadny");
@@ -86,7 +86,7 @@ def fill(lang):
                 }
                 return stav.Zavreno;
             }
-        """) + LEDGER, [show([True], 1), show([False], 1), hide([True], 1, "odmítnutý případ")],
+        """) + LEDGER, [show([0, True], 1), show([4, False], 5), hide([7, True], 8, "odmítnutý případ")],
         hints=[("Vypůjčení zapiš do using. Ruční úklid pak zkontroluj, ať není dvojí.",
                 "Express the borrowing with using. Check the manual cleanup so it does not happen twice.")])
 
@@ -119,8 +119,9 @@ def fill(lang):
             int[] Soud(string[] radky) {
                 int soucet = 0;
                 int chyby = 0;
-                var stav = new Pecet();
+                int uklidy = 0;
                 foreach (string radek in radky) {
+                    var stav = new Pecet();
                     try {
                         using (var listina = stav) {
                             int castka = int.Parse(radek);
@@ -130,8 +131,9 @@ def fill(lang):
                     } catch (FormatException) {
                         chyby++;
                     }
+                    uklidy += stav.Zavreno;
                 }
-                return new[] { soucet, chyby, stav.Zavreno };
+                return new[] { soucet, chyby, uklidy };
             }
         """) + LEDGER, [show([["5", "x", "4", "-2"]], [9, 2, 4]),
                         show([["", "0"]], [0, 1, 2]), hide([[]], [0, 0, 0]),

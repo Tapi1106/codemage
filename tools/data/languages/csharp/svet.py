@@ -28,7 +28,9 @@ def _prologue(data):
                 step["trigger"]["code"] = "syntax"
             case "predict":
                 for option in step["predict"]["options"]:
-                    option["code"] = _cast(option["code"])
+                    if option["code"]:
+                        line = _cast(option["code"])
+                        option["code"] = "void Cast(Mage me, World world) {\n    " + line + "\n}\n"
             case "boxes":
                 step["ada"] = pair(("Zápis int sila = 5; založí proměnnou pro celé číslo. Do Shoot místo posledního čísla napiš sila.",
                                     "The declaration int sila = 5; creates a variable for a whole number. In Shoot, replace the last number with sila."))
