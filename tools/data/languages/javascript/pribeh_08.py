@@ -7,65 +7,63 @@ SEPTAL = person("Nápověda Šeptal", "Whisper the Prompter", "npc_monk")
 
 def fill(js):
     js.main("r8_main", ("Představení nad oblaky", "A Show above the Clouds"),
-        ("Vendelín se ztratil a lístky ze sokolího hnízda ukazují nahoru do Věže. Arcimág Tobiáš tě naučí psát obecná kouzla, která poslouží na cokoli, a lidé z věže potřebují pomoc. "
+        ("Vendelín se ztratil. Naposledy ho někdo zahlédl mířit k Věži. Arcimág Tobiáš tě naučí psát obecná kouzla, která poslouží na cokoli, a lidé z věže potřebují pomoc. "
          "Na vrcholu sídlí Generický Mág. Ten umí zahrát jakoukoli roli, a možná i tu, kterou Vendelínovi slíbili.",
-         "Wendel is missing and the slips from the falcon's nest point up into the Tower. Archmage Tobias teaches you to write general spells that serve anything, and the tower folk need help. "
+         "Wendel is missing. He was last seen heading towards the Tower. Archmage Tobias teaches you to write general spells that serve anything, and the tower folk need help. "
          "At the top sits the Generic Mage. He can play any part at all, perhaps even the one Wendel was promised."))
     js.main("r8_boss", ("Mág, který hraje všechny role", "The Mage Who Plays Every Part"),
-        ("Generický Mág kouzlí obecným receptem pro jakýkoli druh hodnoty, malou funkcí, která si půjčila proměnnou, a runami z mapy. Rozbij jeho kouzla (F): "
-         "vnuť receptu jiný druh hodnoty, změň proměnnou, kterou si funkce půjčila, nebo hledej runu, která v mapě není.",
-         "The Generic Mage casts with a general recipe for any kind of value, a small function that borrowed a variable and runes out of a map. Break his spells (F): "
-         "force a different kind of value on the recipe, change the borrowed variable, or look up a rune that is not in the map."))
+        ("Mág má šipkovou funkci, která čte násobek až při zavolání, sčítá runy pomocí reduce a předává funkci jiné funkci. V editoru kouzel (F) změň násobek, pravidlo pro slučování run nebo funkci či sílu předanou do pouzij.",
+         "The Mage uses an arrow function that reads its multiplier when called, combines runes with reduce, and passes a function to another function. In the spell editor (F), change the multiplier, the rule for combining runes, or the function or strength passed to pouzij."))
 
     js.chain(8, SEPTAL, ("Vendelín je pryč a já mu nemám co napovídat.", "Wendel is gone and I have nothing to prompt him with."), [
-        scout(("Buben na schodech", "The Drum on the Stairs"),
-            ("Ráno byl jeho spacák prázdný a v půli cesty do Věže leží jeho buben. Vendelín by buben nenechal ani při požáru. Běž se podívat, jestli na něm něco není.",
-             "This morning his bedroll was empty and halfway up the Tower lies his drum. Wendel would not leave that drum in a fire. Go and see whether there is anything on it."),
+        scout(("Vendelínův vzkaz na sudu", "Wendel's Message on the Barrel"),
+            ("Ráno byla Vendelínova přikrývka prázdná. Na sudu u cesty zůstaly jeho paličky. Buben by neopustil ani při požáru. Běž se podívat, jestli nám na sudu nenechal vzkaz.",
+             "Wendel's blanket was empty this morning. His drumsticks are on a barrel by the road. He wouldn't leave his drum in a fire. Go and see if he left us a message on the barrel."),
             ("Nechce tmu. Takže neutekl od nás, utekl od tmy. To je horší, té se nedá nic vysvětlit.",
              "He does not want the dark. So he did not run from us, he ran from the dark. That is worse, there is no reasoning with it."),
-            object="barrel", prompt=("Prohlédnout buben", "Look at the drum"),
-            found=("Do kůže bubnu je prstem vyryto Nechci tmu a pod tím je otisk opony.", "Scratched in the drum skin is I do not want the dark, with a curtain print under it."),
-            goal=("Buben na schodech", "The drum on the stairs")),
+            object="barrel", prompt=("Prohlédnout sud s paličkami", "Inspect the barrel with the drumsticks"),
+            found=("Do dřeva je vyryto Nechci tmu a pod tím je otisk opony.", "The words I don't want the dark are scratched into the wood. Below them is the mark of a curtain."),
+            goal=("Sud u cesty do Věže", "Barrel by the road to the Tower")),
         gather(("Roztrhaný dopis", "The Torn Letter"),
-            ("Po schodech je rozsypaný papír. Poznám Vendelínovo písmo, je šikmé a s tečkami jak hrách. Posbírej útržky, ať vím, co nám chtěl říct.",
-             "Paper is strewn up the stairs. I know Wendel's hand, slanting with dots like peas. Gather the scraps so we know what he meant to say."),
+            ("U cesty se válí cáry dopisu. Poznám Vendelínovo písmo, je šikmé a tečky má jako hrách. Posbírej útržky, ať vím, co nám chtěl říct.",
+             "Scraps of a letter are lying by the road. I know Wendel's writing, all slanted, with dots like peas. Gather the scraps so I can see what he wanted to tell us."),
             ("Složil jsem to. Bál se, že ve tmě zapomene, jak vypadáme. Šeptal mu to mohl napovědět. Mohl jsem, a nenapověděl jsem.",
              "I have pieced it together. He was afraid he would forget our faces in the dark. A prompter could have whispered it to him. I could, and I did not."),
-            object="crate", prompt=("Sebrat útržek", "Pick up the scrap"), notes=[
+            object="find_papers", prompt=("Sebrat útržek", "Pick up the scrap"), notes=[
                 ("Útržek: Ten pán má lampu, která nezhasne. Řekl mi, že bude svítit, dokud budu hrát.", "Scrap: The man has a lamp that never goes out. He said it will burn as long as I play."),
                 ("Útržek: Kašpar mi nemůže nic říct, Echo říká jen mě. Báru to mrzí, ale nedořekne proč.", "Scrap: Kaspar cannot tell me a thing, Echo only says me. Barbara is sorry but never finishes why."),
                 ("Útržek: Řekněte Šeptalovi, ať mi šeptá dál. Zítra.", "Scrap: Tell Whisper to go on whispering. Tomorrow.")],
-            goal=("Útržky po schodech", "Scraps up the stairs")),
+            goal=("Útržky u cesty", "Scraps by the road")),
         hunt(("Kostlivci na cestě za lampou", "Skeletons on the Lamp Road"),
-            ("Šel po zadním schodišti, kde straší, protože tam je prý nejblíž k lampě. Vyčisti cestu, já půjdu za tebou a budu mu napovídat, kdyby se vrátil.",
-             "He took the back stair, the haunted one, because they say it is closest to the lamp. Clear the way, I follow and prompt him if he comes back."),
+            ("Vydal se mezi stromy, kde jako naschvál straší. Prý tam zahlédl lampu. Vyčisti cestu. Půjdu za tebou a zkusím na něj zavolat, kdyby se vracel.",
+             "He went into the trees, of all places, where the dead walk. He must have seen a lamp there. Clear the way. I'll follow and call out to him in case he's on his way back."),
             ("Viděl jsem ho shora. Šel vedle muže v kabátě slepeném z plakátů a ani se neotočil. Ten kabát měl na jménu prázdno.",
              "I saw him from above. He walked beside a man in a coat pasted together from posters and did not look back. Where the coat bore a name there was a blank."),
-            enemy="skeleton", count=4, champion=("Stínové Páže", "Shadow Page"), strength=2.5, object="torch", goal=("Zadní schodiště", "The back stair")),
+            enemy="skeleton", count=4, champion=("Stínové Páže", "Shadow Page"), strength=2.5, object="torch", goal=("Cesta za světlem", "Path towards the light")),
     ], guild=True)
 
     js.chain(8, person("Zvonařka Kunhuta Měděná", "Kunhuta Copper the Bell Founder", "npc_smith"),
         ("Ťukám na hrnek, než z něj piju. Jinak nevím, jaký má tón.", "I tap my cup before I drink, or I cannot know its pitch."), [
-        repair(("Balvan u licí jámy", "The Boulder by the Casting Pit"),
-            ("Od stěny se odlomil balvan a zavalil cestu k licí jámě. Tovaryš ho zkouší kouzlem odvalit, ale kouzlo jen zazvoní a zhasne. Pomoz mu.",
-             "A boulder broke from the wall and blocks the way to the casting pit. My journeyman tries to roll it with a spell but it only chimes and fades. Help him."),
+        repair(("Balvan na cestě ke zvonařce", "A Boulder on the Road to the Bell Founder"),
+            ("U cesty se usadil balvan a s formou na zvon se kolem něj nedostanu. Tovaryš ho zkouší kouzlem odvalit, jenže kouzlo zazvoní a zhasne. Pomoz mu.",
+             "A boulder has come to rest by the road and I can't get the bell mould past it. My apprentice tries to roll it away with a spell, but the spell rings and fizzles. Help him."),
             by=person("Tovaryš Bořek", "Bruno the Journeyman", "npc_villager"), obstacle="rock_big", prompt=("Opravit Bořkovo kouzlo", "Fix Bruno's spell")),
         defend(("Zvon pro poplach", "The Alarm Bell"),
             ("Nový zvon chladne a kostlivci se shlukují kolem, jako by čekali na první úder. Kdyby ho rozbili, Věž nebude umět křičet. Ubraň ho.",
              "The new bell is cooling and skeletons gather round as though waiting for the first strike. Break it and the Tower forgets how to shout. Hold it."),
             ("Zvon vydržel a ladí v A. Jeden kostlivec mi zazpíval B, ale to nebude přesné.",
              "The bell held and rings an A. One skeleton sang me a B, but that cannot be accurate."),
-            object="event_bell", prompt=("Bránit zvon", "Guard the bell"), waves=[("skeleton", 3), ("golem", 2), ("skeleton", 3)], goal=("Licí jáma", "The casting pit")),
+            object="event_bell", prompt=("Bránit zvon", "Guard the bell"), waves=[("skeleton", 3), ("golem", 2), ("skeleton", 3)], goal=("Chladnoucí zvon", "Cooling bell")),
     ])
 
     js.chain(8, person("Holubářka Vilemína Holubová", "Wilhelmina Dove the Pigeon Keeper", "npc_messenger"),
         ("Holubům mluvím ve verších, jinak nerozumějí.", "I speak to my pigeons in verse or they do not follow."), [
-        gather(("Pírka, na kterých chybí řádky", "Feathers with Missing Lines"),
-            ("Holubi nosí dopisy a od rána v nich chybí celá věta uprostřed. Sesbírej, co mi ztratili po střeše, ať vím, koho se mám omluvit.",
-             "My pigeons carry letters and since morning a whole middle line is missing from each. Collect what they dropped across the roof so I know whom to apologise to."),
+        gather(("Dopisy bez prostřední věty", "Letters Missing Their Middle Line"),
+            ("Holubi nosí poštu a od rána v každém dopise chybí věta uprostřed. Sesbírej obálky, co poztráceli v lese, ať vím, komu se mám omluvit.",
+             "The pigeons carry the post and since this morning every letter has been missing its middle line. Gather the envelopes they dropped in the woods so I know who to apologise to."),
             ("Tři vzkazy, všem chybí to samé: čí jméno to je. Komu se omluvím, když se to neví?",
              "Three messages, all missing the same thing: whose name it is. To whom do I apologise if nobody knows?"),
-            object="event_nest", prompt=("Sebrat vzkaz", "Collect the message"), count=3, goal=("Vzkazy na střeše", "Messages on the roof")),
+            object="find_letter", prompt=("Sebrat vzkaz", "Collect the message"), count=3, goal=("Vzkazy v lese", "Messages in the woods")),
         delivery(("Zpráva pro Tobiáše", "A Note for the Archmage"),
             ("Holubi se bojí letět k vrcholu, kde svítí to nezhasínající světlo. Dones arcimágovu pomocníkovi vzkaz, že okna Věže zkoušejí nové role. Dřív, než ho holubi přečtou sami.",
              "My pigeons will not fly near the top where that endless light burns. Take a note to the Archmage's helper: the Tower windows are rehearsing new parts. Before the pigeons read it themselves."),
@@ -75,9 +73,9 @@ def fill(js):
 
     js.chain(8, person("Schodník Řehoř Stupeň", "Gregory Step the Stair Keeper", "npc_elder"),
         ("Každý schod spočítám nahlas. Jsou jich tisíce, tak mluvím hodně.", "I count every stair aloud. There are thousands, so I talk a lot."), [
-        repair(("Kmen na schodišti", "The Trunk on the Stairway"),
-            ("Kmen od tesařů se vzpříčil napříč schodištěm a herci nemůžou nahoru. Moje neteř se ho snaží zvednout kouzlem, ale neteř nemá trpělivost a kouzlo to ví. Pomůžeš jí?",
-             "A carpenter's trunk is wedged across the stairway and the players cannot get up. My niece tries to lift it with a spell, but she has no patience and the spell knows it. Will you help her?"),
+        repair(("Kmen na cestě k Věži", "A Trunk on the Road to the Tower"),
+            ("Kmen od tesařů se vzpříčil přes cestu a herci nemůžou dál. Neteř se ho snaží zvednout kouzlem, jenže nemá trpělivost a kouzlo to ví. Pomůžeš jí?",
+             "A trunk from the carpenters has wedged itself across the road and the actors can't get through. My niece is trying to lift it with a spell, but she has no patience and the spell knows it. Can you help her?"),
             by=person("Neteř Zuzka", "Susie the Niece", "npc_villager"), obstacle="log", prompt=("Opravit Zuzčino kouzlo", "Fix Susie's spell")),
         cache(("Truhlička s počtem schodů", "The Stair Count Box"),
             ("Truhlička s klíči od pater je zamčená na celkový počet schodů, jak jsou za sebou v úsecích. Obsadili ji kostlivci a mně se ten součet nechce počítat nahlas.",
@@ -95,14 +93,14 @@ def fill(js):
 
     js.chain(8, person("Sklář Prosper Čočka", "Prosper Lens the Glazier", "npc_merchant"),
         ("Všechno si prohlížím skrz čočku. Lidi taky, omlouvám se.", "I look at everything through a lens. People too, I am sorry."), [
-        scout(("Okno s cizím světlem", "The Window with a Strange Light"),
-            ("Jedno okno ve Věži svítí i za dne a nic ho nekrmí. Jdi k němu a podívej se, co je za sklem. Jestli tam někdo hraje, nechci to slyšet.",
-             "One window in the Tower glows even by day with nothing feeding it. Go and look through the pane. If someone is performing in there I do not want to hear it."),
-            ("Kulisy, lampa a jedna prázdná židle pro siláka? Takže už mu chystali místo, než odešel. To je nepěkná hra.",
-             "Scenery, a lamp and one empty chair for a strongman? So they had a place ready before he left. An ugly sort of play."),
-            object="lantern_post", prompt=("Nahlédnout do okna", "Peer through the window"),
-            found=("Za sklem hoří lampa bez oleje a kolem ní stojí malované kulisy naší hry.", "Behind the glass a lamp burns without oil, surrounded by painted scenery from our play."),
-            goal=("Svítící okno", "The glowing window")),
+        scout(("Lampa s cizím světlem", "The Lamp with the Strange Light"),
+            ("Jedna lampa u cesty svítí i za dne a já do ní nenalil ani kapku oleje. Jdi se podívat, co v ní hoří. Jestli tam někdo hraje, nechci to slyšet.",
+             "A lamp by the road burns in broad daylight and I haven't put a drop of oil in it. Go and see what's burning inside. If someone's putting on a show in there, I don't want to hear it."),
+            ("Kulisy a židle pro siláka? Taková lampa mi na práci neposvítí. Ale třeba ještě někoho naláká.",
+             "Scenery and a chair for a strongman? A lamp like that won't light my work. It might still lure someone in, though."),
+            object="lantern_post", prompt=("Nahlédnout do lampy", "Look into the lamp"),
+            found=("Ve skle lampy se míhají malované kulisy a prázdná židle. Na opěradle stojí Silák.", "Painted scenery and an empty chair flicker in the lamp glass. The chair has Strongman written on the back."),
+            goal=("Lampa bez oleje", "Lamp without oil")),
         riddle(("Řazení barevných sklíček", "Sorting the Coloured Panes"),
             ("Učeň mi měl seřadit sklíčka podle velikosti a místo toho je seřadil po svém. Přečti si jeho program dřív, než je vsadím do okna pro představení.",
              "My apprentice was to put the panes in order of size and sorted them his own way instead. Read his program before I set them in the window for the show."),
@@ -121,12 +119,12 @@ console.log(velikosti.join(" "));
 
     js.chain(8, person("Zahradnice Justýna Rosa", "Justine Dew the Roof Gardener", "npc_villager"),
         ("Kytkám čtu básně. Které rostou rychleji, tvrdím nahlas.", "I read poems to my flowers. Which grow faster I say out loud."), [
-        cache(("Truhlík se semeny na střeše", "The Seed Trough on the Roof"),
+        cache(("Zahradničin truhlík se semeny", "The Gardener's Seed Box"),
             ("Semena mám v truhlíku se zámkem a kostlivci si do něj udělali postel. Zažeň je a otevři, než mi ze semen vyrostou kosti místo mrkve.",
              "My seeds are in a locked trough and skeletons have made their bed in it. Drive them out and open it before bones grow from my seeds instead of carrots."),
             ("Všechny sáčky jsou suché. Jeden je nadepsaný Vendelín, opatrně s ním, asi je to hrách.",
              "Every packet is dry. One is marked Wendel, handle it with care, I think it is peas."),
-            enemy="skeleton", guards=2, goal=("Truhlík na střeše", "The seed trough")),
+            enemy="skeleton", guards=2, goal=("Truhlík se semeny", "Seed box")),
         riddle(("Funkce, která si pamatuje pět", "The Function That Remembers Five"),
             ("Vnučka mi ukázala kouzlo na zalévání, které si prý pamatuje, kolik jsme přidali. Já jí nevěřím. Podívej se, co vyjde, než jí dám vědra.",
              "My granddaughter showed me a watering spell that she says remembers how much we added. I do not believe her. See what comes out before I hand her the buckets."),
