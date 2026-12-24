@@ -9,6 +9,7 @@ var _breakable := []              ## cykly a switche kolem právě čteného př
 var _gotos := []
 var _labels := {}
 var _switches := 0
+var _most_wide := 0
 var _wide := []                   ## platná pole proměnné délky, skočit mezi ně zvenku nejde
 
 
@@ -20,6 +21,7 @@ func parse(source: String, runtime: RefCounted) -> void:
 	while peek():
 		if not eat(";"):
 			declaration(true)
+	check_open_calls()
 	for name in called:
 		if not functions[name].has("body"):
 			error(called[name],"Chybí tělo funkce %s." % name,"Missing definition of %s." % name)
@@ -28,7 +30,24 @@ func parse(source: String, runtime: RefCounted) -> void:
 		if d is Dictionary and d.has("external"):
 			error(d.token,"Proměnnou %s nikde nedefinuješ." % name,"The variable %s is not defined anywhere." % name,
 				"Napiš ji jednou i bez extern.","Write it once without extern.")
+		elif d is Dictionary and d.has("persistent") and d.t.ends_with("[0]"):
+			warn(d.token,"Pole %s nemá velikost, dostane jeden prvek." % name,"The array %s has no size, it gets one element." % name,
+				"Napiš počet prvků do závorek.","Write the number of elements in the brackets.")
+			d.t = array_type(sub(d.t),1,d.token)
+	if summons and not bad:
+		_check_helper("update",["Familiar*","World*","int*"])
+		_check_helper("on_finish",["int*"])
 	rt = null
+
+
+## Funkce, které volá hra: void update(Familiar *f, World *w, int state[]) a void on_finish(int state[]).
+func _check_helper(name: String, params: Array) -> void:
+	if not name in functions or not functions[name].has("body"):
+		return
+	var own: Array = functions[name].params.map(func(t): return plain(t))
+	if own != params and own != params.map(func(t): return "int!*" if t == "int*" else t):
+		var shape := ", ".join(params.map(func(t): return label(t)))
+		error(functions[name].token,"Funkce %s pro pomocníka má mít parametry %s." % [name,shape],"The helper function %s needs the parameters %s." % [name,shape],"","","type")
 
 
 # ---------------------------------------------------------------- deklarace
@@ -88,7 +107,7 @@ func _static_assert() -> void:
 
 
 func _type_name(d: Dictionary) -> void:
-	if d.name in scopes.back() or (scopes.size() == 1 and not free_name(d.name)):
+	if d.name in scopes.back() or _constant_level.get(d.name,0) == scopes.size() or (scopes.size() == 1 and not free_name(d.name)):
 		error(d.token,"Jméno %s už používáš." % d.name,"Name %s is already in use." % d.name)
 	var t: String = d.t
 	if "#" in plain(t) and plain(t) not in nicknames:
@@ -102,10 +121,16 @@ func _type_name(d: Dictionary) -> void:
 
 func _variable_declaration(d: Dictionary, words: Dictionary, global: bool, node: Dictionary) -> void:
 	var persistent := global or words.has("static") or words.has("extern")
-	if is_vla(d.t) and persistent:
+	if is_vla(d.t) and persistent and (not words.has("static") or global or not pointer(d.t)):
 		error(d.token,"Statické pole musí mít konstantní délku.","A static array must have a constant size.")
 	if words.has("inline") or words.has("_Noreturn"):
 		error(d.token,"inline patří jen k funkci.","inline belongs only to a function.")
+	if words.has("extern") and peek() == "=":
+		if global:
+			warn(d.token,"extern s hodnotou je obyčejná definice.","extern with a value is an ordinary definition.","Slovo extern vynech.","Leave out extern.")
+		else:
+			error(d.token,"Proměnná extern nemůže mít uvnitř funkce hodnotu.","An extern variable cannot have a value inside a function.",
+				"Hodnotu jí dej tam, kde ji definuješ.","Give it the value where you define it.")
 	d.register = words.has("register")
 	var old: Dictionary = scopes[0].get(d.name,{}) if global or words.has("extern") else {}
 	if old and not old.has("persistent"):
@@ -140,10 +165,11 @@ func _variable_declaration(d: Dictionary, words: Dictionary, global: bool, node:
 		node.items.append(d)
 	if lengths:
 		_wide.append(d.slot)
+		_most_wide = maxi(_most_wide,_wide.size())
 		node.lengths = node.get("lengths",[])+lengths
 		lengths = []
 	if eat("="):
-		if is_vla(d.t):
+		if is_vla(d.t) and not pointer(d.t):
 			error(d.token,"Pole proměnné délky nejde inicializovat.","A variable length array cannot be initialized.",
 				"Naplň ho cyklem.","Fill it with a loop.")
 		d.init = initializer(d.t)
@@ -154,7 +180,7 @@ func _variable_declaration(d: Dictionary, words: Dictionary, global: bool, node:
 		if d.t.ends_with("[0]"):
 			d.t = d.init.t
 	elif d.t.ends_with("[0]") and global:
-		d.t = array_type(sub(d.t),1,d.token)
+		return
 	if d.t.ends_with("[0]") or not size(d.t):
 		if plain(d.t) == "void":
 			error(d.token,"Proměnná nemůže mít typ void.","A variable cannot have type void.")
@@ -180,6 +206,18 @@ func _function(d: Dictionary, words: Dictionary, global: bool) -> bool:
 		functions[d.name] = fn
 	if words.has("_Noreturn"):
 		fn.noreturn = true
+	# Prázdné závorky zatím o parametrech nic neříkají, doplní je pozdější úplná hlavička nebo definice.
+	var open: bool = shape.get("open",false)
+	if open and peek() == "{" and fn.params:
+		error(d.token,"Deklarace funkce %s nesouhlasí s dřívější." % d.name,"Conflicting declaration of the function %s." % d.name)
+	elif open and peek() == "{" and fn.sig == d.t:
+		fn.sig = signature(shape.t,[])
+		fn.erase("open")
+	elif open and fn.sig == d.t:
+		fn.open = true
+	elif fn.get("open",false) and not open:
+		fn.merge({"sig":d.t,"params":shape.params,"variadic":shape.get("variadic",false)},true)
+		fn.erase("open")
 	if peek() != "{":
 		return false
 	if not global:
@@ -198,6 +236,7 @@ func _function(d: Dictionary, words: Dictionary, global: bool) -> bool:
 
 func _function_body(d: Dictionary, fn: Dictionary) -> void:
 	current = fn
+	fn.token = d.token
 	fn.args = d.args
 	fn.pre = _parameter_lengths
 	_open_blocks = []
@@ -205,6 +244,7 @@ func _function_body(d: Dictionary, fn: Dictionary) -> void:
 	_gotos = []
 	_labels = {}
 	_wide = []
+	_most_wide = 0
 	var mark := open_scope()
 	scopes[-1] = _parameter_scope
 	for arg in d.args:
@@ -222,6 +262,7 @@ func _function_body(d: Dictionary, fn: Dictionary) -> void:
 	fn.body = block(false)
 	counts[fn.name] = rt._statements-before
 	fn.slots = slot
+	toil(_gotos.size()*(1+_most_wide),d.token)
 	for jump in _gotos:
 		if not _labels.has(jump.name):
 			error(jump.token,"Návěští %s ve funkci není." % jump.name,"There is no label %s in this function." % jump.name)
@@ -240,11 +281,14 @@ func returns(n: Dictionary) -> bool:
 		"return","goto": return true
 		"block":
 			var reached := true
+			var marked := {}
+			for i in n.marks.values():
+				marked[i] = true
 			for i in n.body.size():
-				reached = reached or i in n.marks.values()
+				reached = reached or i in marked
 				if reached and (returns(n.body[i]) or n.body[i].k in ["break","continue"]):
 					reached = false
-			return not reached and not n.body.size() in n.marks.values()
+			return not reached and not n.body.size() in marked
 		"if":
 			while n.k == "if":
 				if n.no.is_empty() or not returns(n.yes):
@@ -271,9 +315,18 @@ func block(scope := true) -> Dictionary:
 	var wide := _wide.size()
 	var mark := open_scope() if scope else 0
 	_open_blocks.append(n)
+	var labeled := false
 	while peek() and peek() != "}":
+		var token := tok()
 		if _label(n):
+			labeled = true
+			if peek() == "}":
+				warn(token,"Za návěštím chybí příkaz.","A statement is missing after the label.","Stačí prázdný příkaz „;“.","An empty statement ; is enough.")
 			continue
+		if labeled and _declaration_ahead():
+			warn(token,"Za návěštím má být příkaz, ne deklarace.","A label should be followed by a statement, not a declaration.",
+				"Dej za dvojtečku středník, nebo deklaraci zavři do { }.","Put a semicolon after the colon or wrap the declaration in { }.")
+		labeled = false
 		if _declaration_ahead():
 			var d := declaration()
 			if d.items or d.has("lengths"):
@@ -307,7 +360,15 @@ func _label(inside: Dictionary) -> bool:
 		if token.s == "case":
 			var first := const_int(expr(3),token)
 			var last := const_int(expr(3),token) if eat("...") else first
-			values = range(first,mini(last,first+4096)+1).map(func(v): return fit(v,promote(choice.cond.t)))
+			var span := last-first
+			if last > first and (span < 0 or span > 4096):
+				error(token,"Rozsah case je příliš velký.","The case range is too large.")
+				span = 0
+			elif last < first:
+				warn(token,"Prázdný rozsah case.","Empty case range.")
+				span = -1
+			values = range(span+1).map(func(i): return fit(first+i,promote(choice.cond.t)))
+			toil(values.size()*_open_blocks.size(),token)
 		for value in values:
 			if choice.cases.has(value):
 				error(token,"Hodnota %s se ve switch opakuje." % str(value),"The label %s appears twice in this switch." % str(value))
@@ -461,6 +522,8 @@ func _for(n: Dictionary) -> void:
 	var mark := open_scope()
 	expect("(")
 	if _declaration_ahead():
+		if peek() in ["static","extern","typedef"]:
+			warn(tok(),"Do závorek for patří jen obyčejná proměnná.","Only an ordinary variable belongs in the for header.","Deklaraci %s přesuň před cyklus." % peek(),"Move the %s declaration before the loop." % peek())
 		n.init = declaration()
 	elif not eat(";"):
 		n.init = {"k":"expr","e":expr(1),"line":n.line}

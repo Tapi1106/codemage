@@ -9,6 +9,7 @@ var record_id := 0
 var storage := {}                 ## static, extern a další slova z poslední deklarace
 var lengths := []                 ## délky polí proměnné délky, které se mají spočítat před deklarací
 var variadic := false             ## poslední seznam parametrů končil třemi tečkami
+var _in_record := 0               ## čte se tělo struktury, tam smí být poslední pole nulové
 var _constant_level := {}         ## v jakém bloku vznikla hodnota výčtu
 var _undo := []                   ## [tabulka, jméno, původní hodnota] pro konec bloku
 
@@ -54,7 +55,8 @@ func close_scope(mark: int) -> void:
 
 
 func bind(d: Dictionary, persistent: bool) -> void:
-	if d.name in scopes.back() or _constant_level.get(d.name,0) == scopes.size() or (scopes.size() == 1 and not free_name(d.name)):
+	if (d.name in scopes.back() or "typedef "+d.name in scopes.back() or _constant_level.get(d.name,0) == scopes.size()
+			or (scopes.size() == 1 and not free_name(d.name))):
 		error(d.token,"Jméno %s už používáš." % d.name,"Name %s is already in use." % d.name)
 	if d.name in aliases:
 		remember(aliases,d.name,null)
@@ -213,6 +215,8 @@ func _enumerators() -> void:
 			error(token,"Zadej nové jméno hodnoty.","Give the value a new name.")
 		if eat("="):
 			value = const_int(expr(3),token)
+		if value != fit(value,"int"):
+			warn(token,"Hodnota výčtu %s se nevejde do typu int." % name,"The enum value %s does not fit in int." % name)
 		remember(aliases,name,null)
 		remember(constants,name,value)
 		remember(_constant_level,name,scopes.size())
@@ -223,15 +227,19 @@ func _enumerators() -> void:
 
 
 func _members(own: String, overlay: bool) -> void:
+	_in_record += 1
 	var members := []
 	var names := {}
 	while peek() and peek() != "}":
 		if eat(";"):
 			continue
+		var bare_record := peek() in ["struct","union"] and peek(1) == "{"
 		var base := base_type()
-		if peek() == ";" and plain(base) in records:
+		if bare_record and peek() == ";" and plain(base) in records:
 			members.append({"name":"","t":base})
 			for key in records[plain(base)].fields:
+				if key in names:
+					error(tok(),"Člen %s už struktura má." % key,"Duplicate member %s." % key)
 				names[key] = true
 			at += 1
 			continue
@@ -263,6 +271,9 @@ func _members(own: String, overlay: bool) -> void:
 		else:
 			expect(";")
 	expect("}")
+	_in_record -= 1
+	if members.is_empty():
+		error(tok(-1),"Struktura potřebuje aspoň jeden člen.","A struct needs at least one member.")
 	if bad:
 		return
 	record(own,members,overlay)
@@ -308,12 +319,18 @@ func declarator(base: String, optional := false) -> Dictionary:
 			at += 1
 			if level == 0:
 				break
-		var wrapped := _suffix(t,{},optional)
+		toil(at-inside,d.token)
+		var outer := {}
+		var wrapped := _suffix(t,outer,optional)
 		var end := at
 		at = inside
 		d = declarator(wrapped,optional)
 		expect(")")
 		at = end
+		if outer.has("args") and not d.has("args") and d.t == wrapped:
+			# int (f)(int a) je totéž co int f(int a).
+			d.args = outer.args
+			d.variadic = outer.variadic
 	else:
 		if ident(peek()) and not (optional and peek() in aliases and peek(1) not in [",",")","["]):
 			d.name = take().s
@@ -327,13 +344,14 @@ func declarator(base: String, optional := false) -> Dictionary:
 
 func _suffix(t: String, d: Dictionary, parameter: bool) -> String:
 	if eat("("):
+		var open := peek() == ")"
 		d.args = parameters()
 		d.variadic = variadic
 		if plain(t) in signatures or t in arrays:
 			error(tok(-1),"Funkce nemůže vracet funkci ani pole.","A function cannot return a function or an array.")
 			return "int"
-		return signature(plain(t),d.args.map(func(p): return bare(p.t)),variadic)
-	if peek() != "[":
+		return signature(plain(t),d.args.map(func(p): return bare(p.t)),variadic,open)
+	if peek() != "[" or not enter():
 		return t
 	var token := take()
 	while peek() in ["static","const","volatile","restrict"]:
@@ -356,14 +374,15 @@ func _suffix(t: String, d: Dictionary, parameter: bool) -> String:
 			lengths.append({"slot":place,"e":e,"line":token.line})
 		else:
 			n = v
-			if n <= 0 and not (n == 0 and not parameter):
+			if n <= 0 and not (n == 0 and _in_record):
 				error(token,"Velikost pole musí být kladná.","Array size must be positive.")
 	expect("]")
 	var elem := _suffix(t,{},parameter)
+	depth -= 1
 	if elem.ends_with("[0]") or (not size(elem) and not bad):
 		error(token,"Prvky pole nemají úplný typ nebo velikost.","The array elements have an incomplete type or size.")
 		return "int"
-	return vla_type(elem,place) if place >= 0 else array_type(elem,n,token)
+	return vla_type(elem,place,token) if place >= 0 else array_type(elem,n,token)
 
 
 ## Parametry se vážou hned, aby se na ně mohla odkázat délka dalšího parametru: int m[n][n].

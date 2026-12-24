@@ -1070,5 +1070,605 @@
     "message": "Invalid bit shift.",
     "input": "",
     "code": "int main(void) {\n    int n = 40;\n    return 1 << n;\n}"
+  },
+  {
+    "name": "static from call",
+    "kind": "compile",
+    "line": 2,
+    "message": "Static and global variables need constant initializers.",
+    "input": "",
+    "code": "int f(void){return 9;}\nint *p=&(int){f()};\nint main(void){return *p;}"
+  },
+  {
+    "name": "static from call inside struct literal",
+    "kind": "compile",
+    "line": 3,
+    "message": "Static and global variables need constant initializers.",
+    "input": "",
+    "code": "struct S{int a[2];};int f(void){return 1;}\nint main(void){\n\tstatic struct S *p=&(struct S){{1,f()}};\n\treturn p->a[0];}"
+  },
+  {
+    "name": "static division by zero",
+    "kind": "compile",
+    "line": 1,
+    "message": "Static and global variables need constant initializers.",
+    "input": "",
+    "code": "int x=1/0;\nint main(void){return x;}"
+  },
+  {
+    "name": "static remainder by zero",
+    "kind": "compile",
+    "line": 1,
+    "message": "Static and global variables need constant initializers.",
+    "input": "",
+    "code": "static int a[2]={1,5%(3-3)};\nint main(void){return a[0];}"
+  },
+  {
+    "name": "static from variable",
+    "kind": "compile",
+    "line": 2,
+    "message": "Static and global variables need constant initializers.",
+    "input": "",
+    "code": "int n=3;\nint m=n+1;\nint main(void){return m;}"
+  },
+  {
+    "name": "array size division by zero",
+    "kind": "compile",
+    "line": 2,
+    "message": "The size of an array outside functions must be a constant.",
+    "input": "",
+    "code": "enum{Z=0};\nint a[1/Z];\nint main(void){return 0;}"
+  },
+  {
+    "name": "case division by zero",
+    "kind": "compile",
+    "line": 3,
+    "message": "Use an integer constant.",
+    "input": "",
+    "code": "int main(void){\n\tswitch(1){\n\tcase 1%0:return 1;}\n\treturn 0;}"
+  },
+  {
+    "name": "if division by zero",
+    "kind": "compile",
+    "line": 1,
+    "message": "Division by zero in #if.",
+    "input": "",
+    "code": "#if 1 && (1/0)\n#endif\nint main(void){return 0;}"
+  },
+  {
+    "name": "if remainder by zero",
+    "kind": "compile",
+    "line": 1,
+    "message": "Division by zero in #if.",
+    "input": "",
+    "code": "#if 5%0\n#endif\nint main(void){return 0;}"
+  },
+  {
+    "name": "struct with constant member",
+    "kind": "compile",
+    "line": 4,
+    "message": "Cannot write here, the value is const.",
+    "input": "",
+    "code": "int main(void){\n\tstruct S{const int x;};\n\tstruct S a={1},b={2};\n\ta=b;\n\treturn a.x;}"
+  },
+  {
+    "name": "nested constant member",
+    "kind": "compile",
+    "line": 4,
+    "message": "Cannot write here, the value is const.",
+    "input": "",
+    "code": "struct I{int k;const int y[2];};struct O{struct I i;};\nint main(void){\n\tstruct O a={{1,{2,3}}},*p=&a;\n\t*p=(struct O){0};\n\treturn 0;}"
+  },
+  {
+    "name": "extern value inside function",
+    "kind": "compile",
+    "line": 2,
+    "message": "An extern variable cannot have a value inside a function.",
+    "input": "",
+    "code": "int main(void){\n\textern int x=3;\n\treturn x;}"
+  },
+  {
+    "name": "typedef and variable",
+    "kind": "compile",
+    "line": 3,
+    "message": "Name T is already in use.",
+    "input": "",
+    "code": "int main(void){\n\ttypedef int T;\n\tint T=5;\n\treturn T;}"
+  },
+  {
+    "name": "variable and typedef",
+    "kind": "compile",
+    "line": 3,
+    "message": "Name T is already in use.",
+    "input": "",
+    "code": "int main(void){\n\tint T=5;\n\ttypedef int T;\n\treturn 0;}"
+  },
+  {
+    "name": "enum and variable",
+    "kind": "compile",
+    "line": 3,
+    "message": "Name A is already in use.",
+    "input": "",
+    "code": "int main(void){\n\tenum{A,B};\n\tint A=5;\n\treturn A;}"
+  },
+  {
+    "name": "generic duplicate type",
+    "kind": "compile",
+    "line": 2,
+    "message": "The type int appears twice in _Generic.",
+    "input": "",
+    "code": "int main(void){\n\treturn _Generic(3,int:1,int:2);}"
+  },
+  {
+    "name": "generic two defaults",
+    "kind": "compile",
+    "line": 2,
+    "message": "_Generic has two default branches.",
+    "input": "",
+    "code": "int main(void){\n\treturn _Generic(3,default:1,default:2);}"
+  },
+  {
+    "name": "generic without branch",
+    "kind": "compile",
+    "line": 2,
+    "message": "_Generic has no branch for double.",
+    "input": "",
+    "code": "int main(void){\n\treturn _Generic(3.0,int:1,char*:2);}"
+  },
+  {
+    "name": "duplicate anonymous member",
+    "kind": "compile",
+    "line": 1,
+    "message": "Duplicate member a.",
+    "input": "",
+    "code": "struct S{int a;struct{int b;int a;};};\nint main(void){return 0;}"
+  },
+  {
+    "name": "sizeof incomplete array",
+    "kind": "compile",
+    "line": 2,
+    "message": "The size of int[] is not known.",
+    "input": "",
+    "code": "extern int a[];\nint main(void){return (int)sizeof a;}"
+  },
+  {
+    "name": "huge array",
+    "kind": "compile",
+    "line": 1,
+    "message": "Invalid array size.",
+    "input": "",
+    "code": "int a[4294967296];\nint main(void){return 0;}"
+  },
+  {
+    "name": "conflicting open declaration",
+    "kind": "compile",
+    "line": 2,
+    "message": "Conflicting declaration of the function f.",
+    "input": "",
+    "code": "int f(int a,int b);\ndouble f();\nint main(void){return 0;}"
+  },
+  {
+    "name": "open declaration wrong count",
+    "kind": "compile",
+    "line": 2,
+    "message": "Function f expects 2 arguments, got 1.",
+    "input": "",
+    "code": "int f();\nint main(void){return f(1);}\nint f(int a,int b){return a+b;}"
+  },
+  {
+    "name": "open definition against prototype",
+    "kind": "compile",
+    "line": 2,
+    "message": "Conflicting declaration of the function f.",
+    "input": "",
+    "code": "int f(int a);\nint f(){return 1;}\nint main(void){return 0;}"
+  },
+  {
+    "name": "global variable length array",
+    "kind": "compile",
+    "line": 2,
+    "message": "The size of an array outside functions must be a constant.",
+    "input": "",
+    "code": "int n=3;\nint a[n];\nint main(void){return 0;}"
+  },
+  {
+    "name": "static variable length array",
+    "kind": "compile",
+    "line": 3,
+    "message": "A static array must have a constant size.",
+    "input": "",
+    "code": "int main(void){\n\tint n=3;\n\tstatic int a[n];\n\treturn 0;}"
+  },
+  {
+    "name": "variable length array with value",
+    "kind": "compile",
+    "line": 3,
+    "message": "A variable length array cannot be initialized.",
+    "input": "",
+    "code": "int main(void){\n\tint n=3;\n\tint a[n]={1};\n\treturn a[0];}"
+  },
+  {
+    "name": "jump into variable length array",
+    "kind": "compile",
+    "line": 3,
+    "message": "The jump would skip the creation of a variable length array.",
+    "input": "",
+    "code": "int main(void){\n\tint n=3;\n\tgoto in;\n\t{int a[n];in:a[0]=1;}\n\treturn 0;}"
+  },
+  {
+    "name": "switch into variable length array",
+    "kind": "compile",
+    "line": 4,
+    "message": "The jump would skip the creation of a variable length array.",
+    "input": "",
+    "code": "int main(void){\n\tint n=3;\n\tswitch(n){case 1:;int a[n];a[0]=1;\n\tcase 3:return 1;}\n\treturn 0;}"
+  },
+  {
+    "name": "flexible array in the middle",
+    "kind": "compile",
+    "line": 1,
+    "message": "A flexible array must be the last member.",
+    "input": "",
+    "code": "struct S{int n;int a[];int b;};\nint main(void){return 0;}"
+  },
+  {
+    "name": "designator of missing member",
+    "kind": "compile",
+    "line": 3,
+    "message": "Unknown name b.",
+    "input": "",
+    "code": "struct S{int a;};\nint main(void){\n\tstruct S s={.b=1};\n\treturn s.a;}"
+  },
+  {
+    "name": "designator outside array",
+    "kind": "compile",
+    "line": 2,
+    "message": "Index 2 is outside the array.",
+    "input": "",
+    "code": "int main(void){\n\tint a[2]={[2]=1};\n\treturn a[0];}"
+  },
+  {
+    "name": "array designator in struct",
+    "kind": "compile",
+    "line": 3,
+    "message": "[index] belongs in an array.",
+    "input": "",
+    "code": "struct S{int a;};\nint main(void){\n\tstruct S s={[0]=1};\n\treturn s.a;}"
+  },
+  {
+    "name": "paste gives nothing valid",
+    "kind": "compile",
+    "line": 2,
+    "message": "Pasting + and 1 does not give a valid token.",
+    "input": "",
+    "code": "#define C(a,b) a##b\nint main(void){return C(+,1);}"
+  },
+  {
+    "name": "hash without parameter",
+    "kind": "compile",
+    "line": 1,
+    "message": "# must be followed by a macro parameter.",
+    "input": "",
+    "code": "#define S(x) #y\nint main(void){return 0;}"
+  },
+  {
+    "name": "bit field address",
+    "kind": "compile",
+    "line": 4,
+    "message": "A bit-field has no address.",
+    "input": "",
+    "code": "struct S{unsigned a:3;};\nint main(void){\n\tstruct S s={1};\n\treturn *&s.a;}"
+  },
+  {
+    "name": "bit field size",
+    "kind": "compile",
+    "line": 4,
+    "message": "A bit-field has no size in bytes.",
+    "input": "",
+    "code": "struct S{unsigned a:3;};\nint main(void){\n\tstruct S s={1};\n\treturn (int)sizeof s.a;}"
+  },
+  {
+    "name": "bit field too wide",
+    "kind": "compile",
+    "line": 1,
+    "message": "A bit-field cannot have 33 bits.",
+    "input": "",
+    "code": "struct S{unsigned a:33;};\nint main(void){return 0;}"
+  },
+  {
+    "name": "call with too many values",
+    "kind": "compile",
+    "line": 2,
+    "message": "Function f expects 0 arguments, got 1.",
+    "input": "",
+    "code": "static int f(void){return 1;}\nint main(void){return f(2);}"
+  },
+  {
+    "name": "void value 2",
+    "kind": "compile",
+    "line": 3,
+    "message": "A void function returns no value to use.",
+    "input": "",
+    "code": "static void g(void){}\nint main(void){\n\tint x=g();\n\treturn x;}"
+  },
+  {
+    "name": "array of functions",
+    "kind": "compile",
+    "line": 1,
+    "message": "The array elements have an incomplete type or size.",
+    "input": "",
+    "code": "int a[3](void);\nint main(void){return 0;}"
+  },
+  {
+    "name": "function returning array",
+    "kind": "compile",
+    "line": 1,
+    "message": "Missing ';'.",
+    "input": "",
+    "code": "int f(void)[3];\nint main(void){return 0;}"
+  },
+  {
+    "name": "assignment to array",
+    "kind": "compile",
+    "line": 3,
+    "message": "Cannot assign to a whole array.",
+    "input": "",
+    "code": "int main(void){\n\tint a[2]={1,2},b[2];\n\tb=a;\n\treturn b[0];}"
+  },
+  {
+    "name": "cast to struct",
+    "kind": "compile",
+    "line": 3,
+    "message": "Cannot cast to struct S.",
+    "input": "",
+    "code": "struct S{int a;};\nint main(void){\n\tstruct S s=(struct S)1;\n\treturn s.a;}"
+  },
+  {
+    "name": "float bit operation",
+    "kind": "compile",
+    "line": 3,
+    "message": "Invalid types for &: double and int.",
+    "input": "",
+    "code": "int main(void){\n\tdouble d=1.5;\n\treturn d&1;}"
+  },
+  {
+    "name": "pointer sum",
+    "kind": "compile",
+    "line": 3,
+    "message": "The operation + does not work with int * and int *.",
+    "input": "",
+    "code": "int main(void){\n\tint a[2]={1,2},*p=a,*q=a+1;\n\treturn *(p+q);}"
+  },
+  {
+    "name": "duplicate case in range",
+    "kind": "compile",
+    "line": 2,
+    "message": "The label 4 appears twice in this switch.",
+    "input": "",
+    "code": "int main(void){\n\tswitch(3){case 1 ... 5:return 0;case 4:return 1;}\n\treturn 0;}"
+  },
+  {
+    "name": "type as value",
+    "kind": "compile",
+    "line": 4,
+    "message": "bool is a type, a value is expected here.",
+    "input": "",
+    "code": "#include <stdbool.h>\nint main(void){\n\tint a=3;\n\treturn a>bool&&a>1;}"
+  },
+  {
+    "name": "size type as value",
+    "kind": "compile",
+    "line": 3,
+    "message": "size_t is a type, a value is expected here.",
+    "input": "",
+    "code": "#include <stddef.h>\nint main(void){\n\treturn size_t+1;}"
+  },
+  {
+    "name": "file as value",
+    "kind": "compile",
+    "line": 3,
+    "message": "FILE is a type, a value is expected here.",
+    "input": "",
+    "code": "#include <stdio.h>\nint main(void){\n\treturn FILE==0;}"
+  },
+  {
+    "name": "own type as value",
+    "kind": "compile",
+    "line": 3,
+    "message": "cislo is a type, a value is expected here.",
+    "input": "",
+    "code": "typedef int cislo;\nint main(void){\n\treturn cislo+1;}"
+  },
+  {
+    "name": "jump over array value",
+    "kind": "runtime",
+    "line": 6,
+    "message": "Reading an uninitialized value.",
+    "input": "",
+    "code": "#include <stdio.h>\nint main(void){\n\tgoto done;\n\tint a[2]={1,2};\ndone:\n\tprintf(\"%d\",a[0]);\n\treturn 0;}"
+  },
+  {
+    "name": "jump over struct value",
+    "kind": "runtime",
+    "line": 6,
+    "message": "Reading an uninitialized value.",
+    "input": "",
+    "code": "struct S{int a;};\nint main(void){\n\tgoto done;\n\tstruct S s={1};\ndone:\n\treturn s.a;}"
+  },
+  {
+    "name": "smallest long divided",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Overflow of long.",
+    "input": "",
+    "code": "#include <limits.h>\nint main(void){\n\tlong x=LONG_MIN,y=-1;\n\treturn x/y==0;}"
+  },
+  {
+    "name": "smallest long remainder",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Overflow of long.",
+    "input": "",
+    "code": "#include <limits.h>\nint main(void){\n\tlong x=LONG_MIN,y=-1;\n\treturn x%y==0;}"
+  },
+  {
+    "name": "smallest long assigned division",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Overflow of long.",
+    "input": "",
+    "code": "#include <limits.h>\nint main(void){\n\tlong long x=LLONG_MIN;\n\tx/=-1;\n\treturn 0;}"
+  },
+  {
+    "name": "smallest int divided",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Overflow of int.",
+    "input": "",
+    "code": "#include <limits.h>\nint main(void){\n\tint x=INT_MIN,y=-1;\n\treturn x/y;}"
+  },
+  {
+    "name": "ldiv smallest",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Overflow of long.",
+    "input": "",
+    "code": "#include <stdlib.h>\n#include <limits.h>\nint main(void){\n\tldiv_t d=ldiv(LONG_MIN,-1);\n\treturn (int)d.rem;}"
+  },
+  {
+    "name": "div by zero",
+    "kind": "runtime",
+    "line": 3,
+    "message": "Division by zero.",
+    "input": "",
+    "code": "#include <stdlib.h>\nint main(void){\n\tdiv_t d=div(1,0);\n\treturn d.rem;}"
+  },
+  {
+    "name": "wrong qsort callback",
+    "kind": "runtime",
+    "line": 5,
+    "message": "Incompatible function pointer.",
+    "input": "",
+    "code": "#include <stdlib.h>\nstatic int bad(int a,int b,int c){return a+b+c;}\nint main(void){\n\tint a[]={1,2};\n\tqsort(a,2,sizeof*a,(int(*)(const void*,const void*))bad);\n\treturn 0;}"
+  },
+  {
+    "name": "wrong bsearch callback",
+    "kind": "runtime",
+    "line": 5,
+    "message": "Incompatible function pointer.",
+    "input": "",
+    "code": "#include <stdlib.h>\nstatic int bad(double a,double b){return a>b;}\nint main(void){\n\tint a[]={1,2};\n\treturn bsearch(a,a,2,sizeof*a,(int(*)(const void*,const void*))bad)!=NULL;}"
+  },
+  {
+    "name": "wrong atexit callback",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Incompatible function pointer.",
+    "input": "",
+    "code": "#include <stdlib.h>\nstatic void bad(int n){(void)n;}\nint main(void){\n\tatexit((void(*)(void))bad);\n\treturn 0;}"
+  },
+  {
+    "name": "open pointer wrong count",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Function add expects 2 arguments, got 1.",
+    "input": "",
+    "code": "static int add(int a,int b){return a+b;}\nint main(void){\n\tint (*p)()=add;\n\treturn p(1);}"
+  },
+  {
+    "name": "open pointer wrong type",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Function add expects int, got double.",
+    "input": "",
+    "code": "static int add(int a,int b){return a+b;}\nint main(void){\n\tint (*p)()=add;\n\treturn p(1,2.5);}"
+  },
+  {
+    "name": "library through wrong pointer",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Incompatible function pointer.",
+    "input": "",
+    "code": "#include <string.h>\nint main(void){\n\tint (*p)(int)=(int(*)(int))strlen;\n\treturn p(1);}"
+  },
+  {
+    "name": "four dimensions too large",
+    "kind": "runtime",
+    "line": 4,
+    "message": "Allocation too large. Use a smaller array.",
+    "input": "",
+    "code": "#include <stdio.h>\nint main(void){\n\tint n=65536;\n\tint a[n][n][n][n];\n\tprintf(\"%zu\",sizeof a);\n\treturn 0;}"
+  },
+  {
+    "name": "size of variable type too large",
+    "kind": "runtime",
+    "line": 3,
+    "message": "Allocation too large. Use a smaller array.",
+    "input": "",
+    "code": "int main(void){\n\tint n=65536;\n\treturn sizeof(int[n][n][n][n])==0;}"
+  },
+  {
+    "name": "negative variable array",
+    "kind": "runtime",
+    "line": 3,
+    "message": "An array cannot have -2 elements.",
+    "input": "",
+    "code": "int main(void){\n\tint n=-2;\n\tint a[n];\n\treturn a[0];}"
+  },
+  {
+    "name": "slow substring search",
+    "kind": "step_limit",
+    "line": 5,
+    "message": "The program ran out of steps.",
+    "input": "",
+    "code": "#include <string.h>\nchar a[60001],b[30001];\nint main(void){\n\tmemset(a,65,sizeof a-1);memset(b,65,sizeof b-1);b[29999]=66;\n\treturn strstr(a,b)!=NULL;}"
+  },
+  {
+    "name": "long set of letters",
+    "kind": "step_limit",
+    "line": 6,
+    "message": "The program ran out of steps.",
+    "input": "",
+    "code": "#include <string.h>\nchar a[200001],b[200001];\nint main(void){\n\tmemset(a,65,sizeof a-1);memset(b,66,sizeof b-1);\n\tfor(int i=0;i<9;i++)\n\t\tif(strcspn(a,b)==0)return 1;\n\treturn 0;}"
+  },
+  {
+    "name": "library comparator work",
+    "kind": "step_limit",
+    "line": 5,
+    "message": "The program ran out of steps.",
+    "input": "",
+    "code": "#include <stdlib.h>\n#include <string.h>\nchar a[32768];\nint main(void){\n\tqsort(a,sizeof a,1,(int(*)(const void*,const void*))strcmp);\n\treturn 0;}"
+  },
+  {
+    "name": "endless comparator",
+    "kind": "step_limit",
+    "line": 3,
+    "message": "The program ran out of steps.",
+    "input": "",
+    "code": "#include <stdlib.h>\nstatic int c(const void *a,const void *b){\n\tfor(;;);\n\treturn a==b;}\nint main(void){\n\tint a[]={2,1};\n\tqsort(a,2,4,c);\n\treturn 0;}"
+  },
+  {
+    "name": "endless atexit",
+    "kind": "step_limit",
+    "line": 2,
+    "message": "The program ran out of steps.",
+    "input": "",
+    "code": "#include <stdlib.h>\nstatic void h(void){atexit(h);}\nint main(void){\n\tatexit(h);\n\treturn 0;}"
+  },
+  {
+    "name": "uninitialized bit field",
+    "kind": "runtime",
+    "line": 5,
+    "message": "Reading an uninitialized value.",
+    "input": "",
+    "code": "struct S{unsigned a:8,b:3;};\nint main(void){\n\tstruct S s;\n\ts.a=1;\n\treturn s.b;}"
+  },
+  {
+    "name": "unsigned division by zero",
+    "kind": "runtime",
+    "line": 3,
+    "message": "Division by zero.",
+    "input": "",
+    "code": "int main(void){\n\tunsigned long a=5,b=0;\n\treturn (int)(a%b);}"
   }
 ]
