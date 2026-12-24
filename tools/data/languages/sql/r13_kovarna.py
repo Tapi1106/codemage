@@ -73,7 +73,7 @@ def fill(s):
                ("Komu má která změna patřit, říká WHERE s hodnotou z tabulky prikaz.", "WHERE, with a value from the table prikaz, says which account each change belongs to.")])
 
     s.modify("r13_q04", "memsmith", ("Uprav: převod s poplatkem cechu", "Modify: a transfer with a guild fee"),
-        ("Mistr Brok vybírá za převod zlata poplatek 2 zlaťáky. Zaplatí ho odesílatel navíc k posílané částce a přijde na účet Cech. Uprav převod tak, aby se poplatek strhl jen jednou a součet všech zustatek se nezměnil. Tabulky: ucty (jmeno, zustatek) a prikaz (od, komu, castka).",
+        ("Mistr Brok vybírá za převod zlata poplatek 2 zlaťáky. Zaplatí ho odesílatel navíc k posílané částce a přijde na účet Cech. Uprav převod tak, aby se poplatek strhl jen jednou a součet všech zůstatků se nezměnil. Tabulky: ucty (jmeno, zustatek) a prikaz (od, komu, castka).",
          "Master Brok charges a 2 coin fee for moving gold. The sender pays it on top of the sent amount and it goes to the account Cech (guild). Change the transfer so the fee is taken just once and the sum of all balances stays the same. Tables: ucty (jmeno, zustatek) and prikaz (od, komu, castka)."),
         starter=code("""
             BEGIN;
@@ -103,8 +103,8 @@ def fill(s):
                ("Poplatek je třetí změna uvnitř téže transakce.", "The fee is a third change inside the same transaction.")])
 
     s.fix("r13_q05", "assayer", ("Oprav: zlato ze vzduchu", "Fix: gold out of thin air"),
-        ("Zkoušeč chce, aby převod proběhl jen tehdy, když má odesílatel dost. Když nemá, nezmění se nic. Jenže skript mu příjemci stejně přičte a zlato vznikne z ničeho. Tabulky: ucty (jmeno, zustatek) a prikaz (od, komu, castka). Oprav ho.",
-         "The assayer wants a transfer to happen only if the sender has enough. If not, nothing should change. But the script still adds gold to the receiver and gold appears out of nowhere. Tables: ucty (jmeno, zustatek) and prikaz (od, komu, castka). Fix it."),
+        ("Zkoušeč chce, aby převod proběhl jen tehdy, když má odesílatel dost. Když nemá, nezmění se nic. Jenže skript příjemci částku stejně přičte a zlato vznikne z ničeho. Odesílatel a příjemce jsou vždy dva různé účty. Tabulky: ucty (jmeno, zustatek) a prikaz (od, komu, castka). Oprav ho.",
+         "The assayer wants a transfer to happen only if the sender has enough. If not, nothing should change. But the script still adds gold to the receiver and gold appears out of nowhere. The sender and the receiver are always two different accounts. Tables: ucty (jmeno, zustatek) and prikaz (od, komu, castka). Fix it."),
         starter=code("""
             BEGIN;
             UPDATE ucty SET zustatek = zustatek - (SELECT castka FROM prikaz)
@@ -131,7 +131,7 @@ def fill(s):
 
     s.write("r13_boss", "memsmith", ("Zkouška: noční uzávěrka", "Trial: the night closing"),
         ("Mistr Brok má tabulku ucty (jmeno, zustatek) a frontu prikazy (cislo, od, komu, castka). Každý účet posílá nejvýš jednou. Proveď v jedné transakci všechny příkazy, na které měl odesílatel dost peněz už na začátku noci, ostatní nech být. Do tabulky odmitnute (cislo INTEGER) zapiš čísla těch odmítnutých. Změny zapisuj tak, aby se účet, na který míří víc příkazů, navýšil o všechny. Zkouška čte ucty a odmitnute.",
-         "Master Brok has a table ucty (jmeno, zustatek) and a queue prikazy (cislo, number, od, komu, castka). Every account sends at most once. In a single transaction carry out all orders for which the sender had enough money already at the start of the night, leave the rest alone. Write the numbers of the rejected ones into a table odmitnute (cislo INTEGER). An account that receives several orders must grow by all of them. The test reads ucty and odmitnute."),
+         "Master Brok has a table ucty (jmeno, zustatek) and a queue prikazy (cislo, od, komu, castka). Every account sends at most once. In a single transaction carry out all orders for which the sender had enough money already at the start of the night, leave the rest alone. Write the numbers of the rejected ones into a table odmitnute (cislo INTEGER). An account that receives several orders must grow by all of them. The test reads ucty and odmitnute."),
         starter=code("""
             CREATE TABLE odmitnute (cislo INTEGER);
 
@@ -173,7 +173,7 @@ def fill(s):
 
     # ---- malé úlohy polních úkolů
 
-    s.field(13, ("Tabulka kov (nazev, kilo). Přidej 2 kilo mědi a změnu ulož.", "Table kov (nazev, kilo). Add 2 kilos of copper and save the change."),
+    s.field(13, ("Tabulka kov (nazev, kilo). Přidej 2 kila mědi a změnu ulož.", "Table kov (nazev, kilo). Add 2 kilos of copper and save the change."),
         starter="BEGIN;\nUPDATE kov SET kilo = kilo + 2 WHERE nazev = 'měď';\nROLLBACK;\n",
         solution="BEGIN;\nUPDATE kov SET kilo = kilo + 2 WHERE nazev = 'měď';\nCOMMIT;\n",
         tests=[show_rows({"kov": table("nazev kilo", ["měď", 1])}, [["měď", 3]], check="SELECT nazev, kilo FROM kov"),
@@ -185,7 +185,7 @@ def fill(s):
         tests=[show_rows({"zapisy": table("text", ["a"], ["b"])}, [["a"], ["b"]], check="SELECT text FROM zapisy"),
                show_rows({"zapisy": table("text", ["x"])}, [["x"]], check="SELECT text FROM zapisy"),
                hide_rows({"zapisy": table("text")}, [], check="SELECT text FROM zapisy")])
-    s.field(13, ("Ve sklenici sklad(kusy) uber 1 kus, ale jen když tam nějaký je.", "In the stock table sklad(kusy) take 1 piece away, but only if there is one."),
+    s.field(13, ("V tabulce sklad (kusy) uber 1 kus, ale jen když tam nějaký je.", "In the stock table sklad(kusy) take 1 piece away, but only if there is one."),
         starter="UPDATE sklad SET kusy = kusy - 1;\nSELECT kusy FROM sklad;\n",
         solution="UPDATE sklad SET kusy = kusy - 1 WHERE kusy > 0;\nSELECT kusy FROM sklad;\n",
         tests=[show_rows({"sklad": table("kusy", [3])}, [[2]]), show_rows({"sklad": table("kusy", [0])}, [[0]]), hide_rows({"sklad": table("kusy", [1])}, [[0]])])
