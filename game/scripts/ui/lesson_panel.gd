@@ -16,7 +16,7 @@ var _value: SpinBox
 var _result: RichTextLabel
 var _note: Label
 var _question: Label
-var _options: HBoxContainer
+var _options: HFlowContainer
 var _feedback: RichTextLabel
 var _next: Button
 
@@ -28,28 +28,29 @@ func _init() -> void:
 	add_theme_stylebox_override("panel", UiTheme.parchment_style())
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 28)
+		margin.add_theme_constant_override("margin_" + side, 12)
 	add_child(margin)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	margin.add_child(box)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 34)
+	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	_title.add_theme_color_override("font_color", Color("#7a1f2b"))
 	box.add_child(_title)
-	_text = _rich(26)
+	_text = _rich(22)
 	box.add_child(_text)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
+	row.add_theme_constant_override("separation", 20)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(row)
 	_code = CodeEdit.new()
 	_code.editable = false
-	_code.custom_minimum_size = Vector2(760, 240)
+	_code.custom_minimum_size = Vector2(340, 200)
+	_code.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_code.syntax_highlighter = CppHighlighter.new()
 	_code.gutters_draw_line_numbers = true
-	_code.add_theme_font_size_override("font_size", 24)
+	_code.add_theme_font_size_override("font_size", Settings.editor_font_size)
 	var dark := StyleBoxFlat.new()
 	dark.bg_color = Color("#1d1a2e")
 	dark.set_corner_radius_all(6)
@@ -60,13 +61,12 @@ func _init() -> void:
 	_code.add_theme_color_override("font_readonly_color", Color("#e8e2f4"))
 	row.add_child(_code)
 	var side := VBoxContainer.new()
-	side.custom_minimum_size = Vector2(420, 0)
+	side.custom_minimum_size = Vector2(300, 0)
 	side.add_theme_constant_override("separation", 10)
 	row.add_child(side)
 	var try_label := Label.new()
 	try_label.text = "Zkus změnit číslo:" if Loc.language == "cs" else "Try changing the number:"
 	try_label.add_theme_color_override("font_color", UiTheme.INK)
-	try_label.add_theme_font_size_override("font_size", 24)
 	side.add_child(try_label)
 	_value = SpinBox.new()
 	_value.min_value = -50
@@ -74,34 +74,39 @@ func _init() -> void:
 	_value.custom_minimum_size = Vector2(200, 52)
 	_value.value_changed.connect(func(_v): _run())
 	side.add_child(_value)
-	_result = _rich(30)
+	_result = _rich(33)
 	side.add_child(_result)
 	_note = Label.new()
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.add_theme_color_override("font_color", Color("#5b4a33"))
-	_note.add_theme_font_size_override("font_size", 22)
 	side.add_child(_note)
 	_question = Label.new()
 	_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_question.add_theme_font_size_override("font_size", 26)
 	_question.add_theme_color_override("font_color", UiTheme.INK)
 	box.add_child(_question)
-	_options = HBoxContainer.new()
-	_options.add_theme_constant_override("separation", 12)
+	_options = HFlowContainer.new()
+	_options.add_theme_constant_override("h_separation", 12)
+	_options.add_theme_constant_override("v_separation", 6)
 	box.add_child(_options)
-	_feedback = _rich(24)
+	_feedback = _rich(22)
 	box.add_child(_feedback)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
 	box.add_child(buttons)
-	_next = Button.new()
-	_next.custom_minimum_size = Vector2(320, 58)
-	_next.pressed.connect(next)
-	buttons.add_child(_next)
 	var skip := Button.new()
 	skip.text = "Přeskočit lekci" if Loc.language == "cs" else "Skip lesson"
+	skip.flat = true
+	skip.add_theme_color_override("font_color", Color(UiTheme.INK, 0.8))
+	skip.add_theme_color_override("font_hover_color", Color("#7a1f2b"))
 	skip.pressed.connect(finish)
 	buttons.add_child(skip)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buttons.add_child(space)
+	_next = UiTheme.make_primary(Button.new())
+	_next.custom_minimum_size = Vector2(320, 52)
+	_next.pressed.connect(next)
+	buttons.add_child(_next)
 
 
 func _rich(size: int) -> RichTextLabel:

@@ -50,27 +50,39 @@ var duel_left := 0.0               ## D-161: kódový souboj – zbývající č
 var _duel_title := ""
 var lesson_panel: LessonPanel      ## D-155: minilekce před úkolem s novým pojmem
 var _main: VBoxContainer           ## obsah knihy úkolu (schová se, když běží minilekce)
+var _split: BoxContainer           ## kód a výsledky vedle sebe, v úzkém okně pod sebou
+var _code_heading: Label
 
 
 func _init() -> void:
 	super("", "book", Vector2(1840, 1030))
+	# zadání: vlastní podklad, pod ním kód a výsledky jako dva oddíly s nadpisem (D-266)
+	var task := PanelContainer.new()
+	task.add_theme_stylebox_override("panel", UiTheme.section_style())
+	body.add_child(task)
+	var task_box := VBoxContainer.new()
+	task_box.add_theme_constant_override("separation", 6)
+	task.add_child(task_box)
 	_story = label("")
-	_story.add_theme_color_override("font_color", UiTheme.TEXT)
-	body.add_child(_story)
+	task_box.add_child(_story)
 	_compiler_check = Button.new()
 	_compiler_check.hide()
 	_compiler_check.pressed.connect(func(): _update_compiler_status(true))
-	body.add_child(_compiler_check)
+	task_box.add_child(_compiler_check)
 	_meta = label("")
-	_meta.add_theme_color_override("font_color", UiTheme.ACCENT)
-	body.add_child(_meta)
-	var split := HBoxContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 14)
-	body.add_child(split)
+	_meta.add_theme_color_override("font_color", UiTheme.DIM)
+	task_box.add_child(_meta)
+	_split = BoxContainer.new()
+	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_split.add_theme_constant_override("separation", 20)
+	body.add_child(_split)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	split.add_child(left)
+	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 6)
+	_split.add_child(left)
+	_code_heading = _heading("")
+	left.add_child(_code_heading)
 	_native_file_row = HBoxContainer.new()
 	_native_file_row.hide()
 	left.add_child(_native_file_row)
@@ -124,10 +136,15 @@ func _init() -> void:
 	_answer_box.add_child(_choices_box)
 	var right := VBoxContainer.new()
 	_results_column = right
-	split.add_child(right)
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	_split.add_child(right)
+	right.add_child(_heading("Výsledky testů" if Loc.language == "cs" else "Test results"))
 	_results = RichTextLabel.new()
 	_results.bbcode_enabled = true
 	_results.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_results.size_flags_stretch_ratio = 1.4
+	_results.custom_minimum_size.y = 190
 	_results.add_theme_stylebox_override("normal", UiTheme.parchment_style())
 	_results.add_theme_color_override("default_color", UiTheme.INK)
 	_results.meta_clicked.connect(_on_result_meta)
@@ -135,7 +152,8 @@ func _init() -> void:
 	_add_program_console(right)
 	_hints = RichTextLabel.new()
 	_hints.bbcode_enabled = true
-	_hints.fit_content = true
+	_hints.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_hints.custom_minimum_size.y = 110
 	_hints.add_theme_stylebox_override("normal", UiTheme.parchment_style())
 	_hints.add_theme_color_override("default_color", UiTheme.INK)
 	_hints.visible = false
@@ -154,22 +172,33 @@ func _init() -> void:
 	_help_timer.process_callback = Timer.TIMER_PROCESS_IDLE
 	_help_timer.timeout.connect(_offer_timed_help)
 	add_child(_help_timer)
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 12)
+	# vlevo pomoc, vpravo hlavní akce: Spustit testy, po úspěchu Odevzdat
+	var buttons := HFlowContainer.new()
+	buttons.add_theme_constant_override("h_separation", 12)
+	buttons.add_theme_constant_override("v_separation", 6)
 	body.add_child(buttons)
+	_hint_btn = Button.new()
+	_hint_btn.pressed.connect(take_hint)
+	buttons.add_child(_hint_btn)
+	_restore_btn.flat = true
+	_restore_btn.add_theme_color_override("font_color", UiTheme.DIM)
+	buttons.add_child(_restore_btn)
+	var main_actions := HBoxContainer.new()
+	main_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_actions.alignment = BoxContainer.ALIGNMENT_END
+	main_actions.add_theme_constant_override("separation", 12)
+	buttons.add_child(main_actions)
 	_run_btn = Button.new()
 	_run_btn.text = Loc.t("ui.run_tests")
+	_run_btn.custom_minimum_size.x = 200
 	_run_btn.pressed.connect(_on_run_pressed)
-	buttons.add_child(_run_btn)
+	main_actions.add_child(_run_btn)
 	_turn_in = Button.new()
 	_turn_in.text = Loc.t("ui.turn_in")
 	_turn_in.disabled = true
+	_turn_in.custom_minimum_size.x = 200
 	_turn_in.pressed.connect(turn_in)
-	buttons.add_child(_turn_in)
-	_hint_btn = Button.new()
-	_hint_btn.flat = true   # D-193: vedlejší akce je tichá, hlavní jsou Spustit testy / Odevzdat
-	_hint_btn.pressed.connect(take_hint)
-	buttons.add_child(_hint_btn)
+	main_actions.add_child(_turn_in)
 	resized.connect(_resize_quest_panel)
 	panel.minimum_size_changed.connect(_queue_quest_resize)
 	# D-155: obsah do jednoho kontejneru, aby ho minilekce mohla dočasně nahradit
@@ -186,6 +215,18 @@ func _init() -> void:
 	body.add_child(lesson_panel)
 
 
+func _heading(text: String) -> Label:
+	var l := label(text)
+	l.add_theme_color_override("font_color", UiTheme.ACCENT)
+	return l
+
+
+## Jediná zlatá akce: dokud testy neprošly „Spustit testy“, potom „Odevzdat“.
+func _mark_main_action(passed: bool) -> void:
+	_run_btn.theme_type_variation = "" if passed else "PrimaryButton"
+	_turn_in.theme_type_variation = "PrimaryButton" if passed else ""
+
+
 func _add_program_console(parent: VBoxContainer) -> void:
 	var cs := Loc.language == "cs"
 	_program_console = VBoxContainer.new()
@@ -195,7 +236,6 @@ func _add_program_console(parent: VBoxContainer) -> void:
 	_restore_btn = Button.new()
 	_restore_btn.text = "Obnovit zadání" if cs else "Reset starter"
 	_restore_btn.pressed.connect(_confirm_restore_starter)
-	_program_console.get_parent().add_child(_restore_btn)
 	_program_input = TextEdit.new()
 	_program_input.placeholder_text = "Např. 3 4" if cs else "E.g. 3 4"
 	_program_input.custom_minimum_size.y = 70
@@ -453,6 +493,11 @@ func _open(q: Dictionary, title: String, story: String, code: String) -> void:
 	_native_file_row.visible = q.type == "native"
 	_results.text = "[color=#6b3a2e]%s[/color]" % ("Spusť testy. Skryté případy uvidíš jen jako čísla." if Loc.language == "cs" else "Run the tests. Hidden cases appear as numbers.")
 	_turn_in.disabled = true
+	_mark_main_action(false)
+	_code_heading.visible = not parsons
+	var cs := Loc.language == "cs"
+	_code_heading.text = ("Kód" if cs else "Code") if predict else ("Tvůj kód" if cs else "Your code")
+	_resize_quest_panel()
 	_refresh_hints()
 	open()
 	if predict:
@@ -523,15 +568,24 @@ func _queue_quest_resize() -> void:
 
 
 func _resize_quest_panel() -> void:
-	var available_size := get_viewport_rect().size - Vector2(36, 36)
-	var factor := clampf(minf(available_size.x / 1260.0, available_size.y / 700.0), 0.52, 2.0)
-	var target := (available_size / factor).max(Vector2.ONE)
-	_results_column.custom_minimum_size.x = minf(520.0, target.x * 0.29)
+	var available_size := (get_viewport_rect().size - Vector2(36, 36)).max(Vector2.ONE)
+	var narrow := available_size.x < 1180.0
+	_split.vertical = narrow
+	# D-266: zvětšuje se jen celočíselně; když se okno nevejde ani nejmenší, zmenší se celé
+	var smallest := Vector2(760, 820) if narrow else Vector2(1180, 660)
+	var factor := minf(available_size.x / smallest.x, available_size.y / smallest.y)
+	if factor >= 1.0:
+		factor = maxf(1.0, floorf(minf(available_size.x / win_size.x, available_size.y / win_size.y)))
+	var target := (available_size / factor).max(Vector2.ONE).min(win_size)
+	# pod sebou je málo výšky, oddíly si vystačí s menším minimem a posouvají se
+	_results.custom_minimum_size.y = 120.0 if narrow else 190.0
+	_hints.custom_minimum_size.y = 70.0 if narrow else 110.0
+	_results_column.custom_minimum_size = Vector2(0.0, 200.0) if narrow else Vector2(minf(620.0, target.x * 0.33), 0.0)
 	# D-193: obsah (např. minilekce) může chtít víc místa, než je cíl – pak okno zmenšíme, aby nepřeteklo z obrazovky
 	var need := panel.get_combined_minimum_size()
 	if need.x > target.x or need.y > target.y:
 		factor = clampf(minf(available_size.x / maxf(need.x, target.x), available_size.y / maxf(need.y, target.y)), 0.4, factor)
-		target = (available_size / factor).max(need)
+		target = target.max(need)
 	panel.pivot_offset = target / 2.0
 	panel.scale = Vector2.ONE * factor
 	Hud.place(panel, Control.PRESET_CENTER, -target / 2.0, target)
@@ -539,26 +593,30 @@ func _resize_quest_panel() -> void:
 
 func _meta_line(q: Dictionary) -> String:
 	var parts: Array = []
-	var type_names := {"write_function": "Napiš funkci", "fix_bug": "Oprav chybu", "fill_blanks": "Doplň kód",
-		"predict_output": "Předpověz výstup", "puzzle": "Puzzle", "hack": "Hack", "combat": "Bojová výzva",
-		"parsons": "Seřaď řádky", "demo": "Ukázka", "modify": "Uprav kód", "program": "Napiš program" if Loc.language == "cs" else "Write a program",
-		"native": "Skutečný program – přeloží ho tvůj kompilátor" if Loc.language == "cs" else "Real program – your compiler builds it"}
-	parts.append(type_names.get(q.type, q.type))
+	var cs := Loc.language == "cs"
+	var type_names := {"write_function": ["Napiš funkci", "Write a function"], "fix_bug": ["Oprav chybu", "Fix the bug"],
+		"fill_blanks": ["Doplň kód", "Fill in the code"], "predict_output": ["Předpověz výstup", "Predict the output"],
+		"puzzle": ["Puzzle", "Puzzle"], "hack": ["Hack", "Hack"], "combat": ["Bojová výzva", "Combat challenge"],
+		"parsons": ["Seřaď řádky", "Order the lines"], "demo": ["Ukázka", "Demo"], "modify": ["Uprav kód", "Change the code"],
+		"program": ["Napiš program", "Write a program"],
+		"native": ["Skutečný program – přeloží ho tvůj kompilátor", "Real program – your compiler builds it"]}
+	parts.append(type_names[q.type][0 if cs else 1] if type_names.has(q.type) else str(q.type))
 	if q.has("signature"):
 		parts.append(q.signature)
 	var c: Dictionary = q.get("constraints", {})
 	if c.has("max_statements"):
-		parts.append("max. %d příkazů" % int(c.max_statements))
+		parts.append(("max. %d příkazů" if cs else "max. %d statements") % int(c.max_statements))
 	if c.has("max_changes"):
-		parts.append("max. %d úprav" % int(c.max_changes))
+		parts.append(("max. %d úprav" if cs else "max. %d changes") % int(c.max_changes))
 	if q.has("hack_points"):
 		parts.append("%d Hack Points" % int(q.hack_points))
+	var things := {"loops": ["cykly", "cyklus", "loops"], "conditions": ["podmínky", "podmínku", "conditions"]}
 	for f in c.get("forbidden", []):
-		parts.append("zakázáno: " + {"loops": "cykly", "conditions": "podmínky"}.get(f, f))
+		parts.append(("zakázáno: " if cs else "forbidden: ") + str(things[f][0 if cs else 2] if things.has(f) else f))
 	for f in c.get("must_use", []):
-		parts.append("použij: " + {"loops": "cyklus", "conditions": "podmínku"}.get(f, f))
+		parts.append(("použij: " if cs else "use: ") + str(things[f][1 if cs else 2] if things.has(f) else f))
 	if q.get("stars", {}).has("statements_le"):
-		parts.append("★★★ za ≤ %d příkazů" % int(q.stars.statements_le))
+		parts.append(("★★★ za ≤ %d příkazů" if cs else "★★★ for ≤ %d statements") % int(q.stars.statements_le))
 	return "  ·  ".join(parts)
 
 
@@ -659,6 +717,7 @@ func run_tests_async() -> void:
 	_build_code = current_code()
 	_run_btn.disabled = true
 	_turn_in.disabled = true
+	_mark_main_action(false)
 	_results.text = "[color=#6b3a2e]%s[/color]" % ("Překládám a spouštím testy…" if Loc.language == "cs" else "Compiling and running tests…")
 	var q := qdef.duplicate(true)
 	var code := _build_code
@@ -715,6 +774,7 @@ func _apply_result(r: Dictionary, code: String) -> Dictionary:
 		Quests.note_test_failure(quest_id)
 	_results.text = format_results(r)
 	_turn_in.disabled = not r.passed
+	_mark_main_action(r.passed)
 	Audio.play_sfx("tests_pass" if r.passed else "tests_fail", -5.0)   # D-195
 	if r.passed:
 		_help_timer.stop()
@@ -785,8 +845,10 @@ func format_results(r: Dictionary) -> String:
 	var entry: String = qdef.get("entry", "")
 	if not r.results.is_empty() and qdef.type not in ["predict_output"]:
 		var passed_count: int = r.results.filter(func(t): return t.passed).size()
-		lines.append("[b]%s %d / %d[/b]  %s" % ["Testy" if Loc.language == "cs" else "Tests", passed_count, r.results.size(),
-			"[color=#2f6b3a]✓[/color]" if passed_count == r.results.size() else "[color=#7a1f2b]✗[/color]"])
+		var cs := Loc.language == "cs"
+		var verdict := "[color=#2f6b3a]✓ %s[/color]" % ("prošlo" if cs else "passed") if passed_count == r.results.size() \
+			else "[color=#7a1f2b]✗ %s[/color]" % ("neprošlo" if cs else "failed")
+		lines.append("[b]%s %d / %d[/b]  %s\n" % ["Testy" if cs else "Tests", passed_count, r.results.size(), verdict])
 	for t in r.results:
 		var ok: bool = t.passed
 		var mark := "[color=#2f6b3a]✓[/color]" if ok else "[color=#7a1f2b]✗[/color]"
@@ -806,7 +868,8 @@ func format_results(r: Dictionary) -> String:
 			if ok:
 				lines.append("%s %s → %s" % [mark, call, _fmt(t.actual)])
 			else:
-				var wording := "Pro vstup %s měl výsledek být [b]%s[/b]. Kód vrátil [b]%s[/b]." if Loc.language == "cs" else "For %s, we expected [b]%s[/b]. Your code returned [b]%s[/b]."
+				var wording := "[b]Pro vstup %s[/b]\n     očekáváno: [color=#2f6b3a][b]%s[/b][/color]\n     dostal jsi: [color=#7a1f2b][b]%s[/b][/color]" if Loc.language == "cs" \
+					else "[b]For %s[/b]\n     expected: [color=#2f6b3a][b]%s[/b][/color]\n     you got: [color=#7a1f2b][b]%s[/b][/color]"
 				lines.append(mark + " " + wording % [call, _fmt(t.expect), _fmt(t.actual)])
 				if _can_replay_case():
 					var replay := "Přehrát tento případ krok za krokem" if Loc.language == "cs" else "Step through this case"
@@ -835,7 +898,7 @@ func format_results(r: Dictionary) -> String:
 		if failed_runs >= 2 and _can_replay_case():
 			var first := _first_failed_visible(r)
 			if first > 0:
-				lines.append("[url=case:%d][b][color=#653900]» %s[/color][/b][/url]" % [first,
+				lines.append("[url=case:%d][b][color=#653900]> %s[/color][/b][/url]" % [first,
 					"Ukaž mi, co se stalo – projdi kód krok za krokem" if Loc.language == "cs" else "Show me what happened – step through the code"])
 	if r.has("statements") and int(r.statements) > 0:
 		lines.append("\n[color=#6b3a2e]Příkazů: %d[/color]" % int(r.statements))
@@ -994,7 +1057,9 @@ func _refresh_hints() -> void:
 	else:
 		var cost := Quests.hint_cost(level + 1)
 		_hint_btn.disabled = GameState.hint_runes < cost
-		_hint_btn.text = "Nápověda %d/%d (%s)  · runy: %d" % [level + 1, total, "zdarma" if cost == 0 else "%d runa" % cost if cost == 1 else "%d runy" % cost, GameState.hint_runes]
+		var cs := Loc.language == "cs"
+		var price := ("zdarma" if cs else "free") if cost == 0 else (("%d runa" if cost == 1 else "%d runy") if cs else ("%d rune" if cost == 1 else "%d runes")) % cost
+		_hint_btn.text = ("Nápověda %d/%d (%s)  · runy: %d" if cs else "Hint %d/%d (%s)  · runes: %d") % [level + 1, total, price, GameState.hint_runes]
 	var shown := Quests.revealed_hints(quest_id)
 	_hints.visible = not shown.is_empty()
 	code_panel.show_hint_line(Quests.hint_line(qdef) if level >= 1 else -1)

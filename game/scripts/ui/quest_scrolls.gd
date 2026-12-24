@@ -27,13 +27,14 @@ func _refresh(_id := "", _state := "") -> void:
 		header.text = Quests.title(id)
 		header.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		header.toggle_mode = true
+		header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		header.icon = UiTheme.section_icon("journal")
 		header.button_pressed = _expanded.get(id, false)
 		row.add_child(header)
 		var parchment := PanelContainer.new()
 		parchment.add_theme_stylebox_override("panel", UiTheme.parchment_style())
 		var description := Label.new()
 		description.text = Quests.story(id)
-		description.add_theme_font_size_override("font_size", 26)
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		description.add_theme_color_override("font_color", UiTheme.INK)
 		parchment.add_child(description)
