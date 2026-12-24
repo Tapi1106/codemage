@@ -18,6 +18,10 @@ class Expr extends RefCounted:
 		rt._receiver = null
 		return eval(rt, scope)
 
+	## Výraz, ze kterého se vlastnost bere: u a.b[0].c je to a.
+	func innermost() -> Expr:
+		return self
+
 	## Text výrazu pro hlášky.
 	func describe() -> String:
 		return "(intermediate value)"
@@ -315,6 +319,10 @@ class Access extends Expr:
 	var object: Expr
 	var optional := false
 
+	# Dotaz "je to Access?" sem nepatří: třída, která se ptá sama na sebe, drží po skončení hry v paměti svůj skript.
+	func innermost() -> Expr:
+		return object.innermost()
+
 	## Klíč, jednou za vyhodnocení.
 	func key_of(_rt, _scope: V.Scope) -> Variant:
 		return null
@@ -358,9 +366,7 @@ class Access extends Expr:
 		if rt._failed:
 			rt.locate(self)
 		elif rt._trace_limit > 0:
-			var base := object
-			while base is Access:
-				base = base.object
+			var base := innermost()
 			if base is Name:
 				rt.trace_value(base.name, base.peek(rt, scope), false)
 
