@@ -68,12 +68,12 @@ def fill(c):
 int main(void) {
     int ovce = 40;
     do {
-        printf("%d ", ovce);
+        printf("[%d]", ovce);
         ovce += 10;
     } while (ovce < 40);
 }
 """,
-            answers=["40", "40 50", "nic", "50"],
+            answers=["[40]", "[40][50]", "nic", "[50]"],
             hint=("Podívej se, kdy se tenhle cyklus poprvé zeptá na podmínku.", "Look at when this loop first asks its condition."),
             why=("Cyklus do napřed tělo provede a podmínku zkontroluje až potom. Čtyřicítka se tedy vypíše, i když už podmínka neplatí.",
                  "A do loop runs its body first and checks the condition afterwards. So forty is printed even though the condition already fails."),
