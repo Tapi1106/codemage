@@ -5,8 +5,8 @@ from c._ulohy import funkce, pole, pripady
 
 def fill(c):
     c.predict("r16_q01", "student", ("Tři mřížky v jedné pečeti", "Three gates in one seal"),
-        ("Student označí každou otevřenou mřížku jedním bitem. 1u je nezáporná jednička typu unsigned, 1u << 2 ji posune o dvě místa. Operátor | spojí bity, & vybere jen bity nastavené v obou číslech. Co se vytiskne?",
-         "The student marks each open gate with one bit. 1u is an unsigned one and 1u << 2 shifts it two places left. The | operator combines bits and & selects bits set in both operands. What is printed?"),
+        ("Studentka označí každou otevřenou mřížku jedním bitem. Zápis 1u vytvoří hodnotu 1 typu unsigned int a 1u << 2 ji posune o dvě místa doleva. Operátor | nastaví bity z obou hodnot a & ponechá bity nastavené v obou hodnotách. Co se vytiskne?",
+         "The student marks each open gate with one bit. The literal 1u is an unsigned int with value 1, and 1u << 2 shifts it two places to the left. The | operator sets bits present in either value, and & keeps bits set in both. What is printed?"),
         code(r"""
             #include <stdio.h>
             int main(void) {
@@ -42,19 +42,21 @@ def fill(c):
         hints=[("Přesuň hodnost k pravému okraji a zakryj zbytek.", "Move the rank to the right edge and mask off the rest.")])
 
     podpis = "int odznaky(const unsigned *svitky, int n, unsigned povinne)"
-    c.write("r16_q05", "student", ("Svitky do společné sbírky", "Scrolls for a shared collection"),
-        ("Každý svitek nese masku odznaků. Spočítej, kolik svitků obsahuje všechny povinné odznaky. Pokud povinné odznaky nejsou, započítej všechny. Prázdná sbírka dá 0.",
-         "Each scroll carries a badge mask. Count scrolls that contain all required badges. If there are no required badges, count every scroll. An empty collection gives 0."),
+    c.write("r16_q05", "student", ("Společné odznaky sbírky", "Shared badges in the collection"),
+        ("Studentka chce na obal sbírky přenést jen ty povinné odznaky, které má každý svitek. Funkce dostane masky svitků a masku povinne. Vrať masku společných povinných odznaků. Bez svitků vrať 0.",
+         "The student wants to put only the required badges found on every scroll on the cover. The function receives the scroll masks and the required mask povinne. Return the mask of shared required badges. If there are no scrolls, return 0."),
         "odznaky", funkce(podpis, "(void)svitky;\n(void)n;\n(void)povinne;\nreturn 0;"),
         funkce(podpis, """
-            int celkem = 0;
+            if (n == 0) return 0;
+            unsigned spolecne = povinne;
             for (int i = 0; i < n; i++) {
-                if ((svitky[i] & povinne) == povinne) celkem++;
+                spolecne &= svitky[i];
             }
-            return celkem;
-        """), pripady(([[3, 4, 7, 9], 4, 3], 2), ([[2, 0], 2, 0], 2),
-            ([[], 0, 1], 0), ([[8, 11], 2, 10], 1)),
-        hints=[("Podmínka pro jeden svitek je stejná jako pro jediný průkaz.", "The condition for one scroll is the same as for a single pass.")])
+            return (int)spolecne;
+        """), pripady(([[7, 3, 11], 3, 6], 2), ([[7, 13], 2, 15], 5),
+            ([[], 0, 15], 0), ([[7, 15], 2, 0], 0), ([[2, 4], 2, 7], 0), ([[13], 1, 7], 5)),
+        hints=[("Začni povinnými odznaky. Po každém svitku vyřaď ty, které na něm chybějí.",
+                "Start with the required badges. After each scroll, discard any badges it lacks.")])
 
     podpis = "unsigned vloz(unsigned zapis, unsigned hodnota, int posun)"
     c.write("r16_q06", "lecturer", ("Přepiš dva bity", "Rewrite two bits"),

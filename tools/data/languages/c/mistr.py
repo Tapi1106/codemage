@@ -5,11 +5,13 @@ from kit import code, load
 STDLIB = "#include <stdlib.h>\n"
 
 
-def vyzva(c, id, podpis, telo, uvod="", starter=None):
+def vyzva(c, id, podpis, telo, uvod="", starter=None, zadani=None):
     original = next(row for row in load("master/python.json")["challenges"] if row["id"] == id)
     if starter is None:
         starter = "return 0;"
-    c.challenge(id, original["entry"], (original["story"]["cs"], original["story"]["en"]),
+    if zadani is None:
+        zadani = (original["story"]["cs"], original["story"]["en"])
+    c.challenge(id, original["entry"], zadani,
                 funkce(podpis, starter, uvod), funkce(podpis, telo, uvod), original["samples"])
 
 
@@ -78,7 +80,8 @@ def fill(c):
             if (delka > nejdelsi) nejdelsi = delka;
         }
         return nejdelsi;
-    """)
+    """, zadani=("Vrať délku nejdelšího souvislého úseku, ve kterém je každé číslo větší než předchozí. Prázdné pole má délku úseku 0.",
+                 "Return the length of the longest contiguous run in which each number is greater than the previous one. An empty array has a run length of 0."))
     vyzva(c, "m_brackets", "bool zavorky(const char *text)", """
         char *zasobnik = malloc(strlen(text) + 1);
         if (zasobnik == NULL) return false;
@@ -122,12 +125,16 @@ def fill(c):
         free(cekaji);
         return pocet;
     """, MRIZKA)
-    vyzva(c, "m_maze", "int cesta(char **mapa, int vyska)", PRIPRAVA + """
+    vyzva(c, "m_maze", "int cesta(char **mapa, int vyska)", """
+        if (vyska == 0 || mapa[0][0] != '.') return -1;
+    """ + PRIPRAVA + """
         int delka = zapln(mapa, vyska, sirka, '.', 0, cekaji, vzdalenost);
         free(vzdalenost);
         free(cekaji);
         return delka;
-    """, MRIZKA, starter="return -1;")
+    """, MRIZKA, starter="return -1;",
+        zadani=("Najdi nejkratší cestu z levého horního do pravého dolního rohu obdélníkové mapy. Vrať počet kroků mezi políčky. Pohybuj se vodorovně nebo svisle a vstupuj jen na políčka '.'. Pokud cesta neexistuje, vrať −1.",
+                "Find the shortest path from the top left to the bottom right of the rectangular map. Return the number of moves between cells. Move horizontally or vertically, using only '.' cells. Return −1 if there is no path."))
     vyzva(c, "m_knapsack", "int batoh(const int *vahy, int n, const int *hodnoty, int m, int kapacita)", """
         if (n != m || kapacita < 0) return -1;
         int *nej = calloc(kapacita + 1, sizeof(int));
@@ -141,7 +148,9 @@ def fill(c):
         int vysledek = nej[kapacita];
         free(nej);
         return vysledek;
-    """, STDLIB)
+    """, STDLIB,
+        zadani=("Každý předmět má hmotnost a hodnotu na stejném indexu ve dvou polích. Vyber každý předmět nejvýš jednou. Vrať nejvyšší součet hodnot, kterého lze dosáhnout bez překročení celkové kapacity batohu. Prázdný batoh má hodnotu 0.",
+                "An item's weight and value occupy the same index in the two arrays. Choose each item at most once. Return the greatest total value within the knapsack's weight capacity. An empty knapsack has value 0."))
     vyzva(c, "m_lis", "int podposloupnost(const int *cisla, int n)", """
         if (n == 0) return 0;
         int *delky = malloc(n * sizeof(int));

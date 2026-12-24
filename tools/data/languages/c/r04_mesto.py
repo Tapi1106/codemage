@@ -81,8 +81,8 @@ def fill(c):
                 "A parameter is a private copy. Changing the copy never reaches the caller.")])
 
     c.write("r4_q02", "alchemist", ("Napiš: nejtěžší ze tří baněk", "Write: the heaviest of three flasks"),
-        ("Alchymistka váží tři baňky a chce znát váhu té nejtěžší. Funkce vetsi ze dvou čísel už je dole hotová a nahoře má prototyp. Použij ji.",
-         "The alchemist weighs three flasks and wants the weight of the heaviest. The function vetsi, which picks the bigger of two numbers, is ready below and has a prototype above. Use it."),
+        ("Alchymistka porovnává hmotnosti tří baněk po odečtení hmotnosti vážicí misky. Údaje z váhy proto můžou být i záporné. Vrať nejvyšší údaj. Pomocná funkce vetsi vrací větší ze dvou čísel. Její prototyp je nahoře a definice dole.",
+         "The alchemist compares the weights of three flasks after subtracting the weight of the scale pan. The readings can therefore be negative. Return the highest reading. The helper vetsi returns the larger of two numbers. Its prototype is at the top and its definition is below."),
         entry="nejtezsi",
         starter=code("""
             int vetsi(int a, int b);
@@ -249,8 +249,8 @@ def fill(c):
                ("Funkci voláš jejím jménem a v závorce jí předáš hodnotu.", "You call a function by its name and pass it a value inside the brackets.")])
 
     c.write("r4_q07", "messenger", ("Napiš: kolikrát poběžíš", "Write: how many runs"),
-        ("Posel unese do brašny daný počet dopisů a cesta na druhý konec města trvá zadané minuty. Musí roznést všechny. Vrať, kolik minut uběhne, než předá poslední. Zpátky už nespěchá, poslední cestu domů nepočítej.",
-         "The messenger's bag holds a given number of letters and the trip across town takes a given number of minutes. All letters must be delivered. Return the minutes until the last one is handed over. The final walk home does not count."),
+        ("Posel naloží do brašny nejvýš brasna dopisů. Cesta přes město trvá tam i zpátky stejně dlouho v každém směru. Vrať počet minut do doručení posledního dopisu. Poslední návrat se už nepočítá. Bez dopisů vrať 0. Do brašny se vždy vejde aspoň jeden dopis.",
+         "The messenger carries at most brasna letters per trip. Crossing town takes the same number of minutes each way. Return the time until the last letter is delivered. Skip the final trip back. Return 0 if there are no letters. The bag always holds at least one letter."),
         entry="cas",
         starter=code("""
             int cest(int dopisy, int brasna) {
@@ -384,8 +384,8 @@ def fill(c):
                 "The last step was one rung or two. The ways from both places add up.")])
 
     c.modify("r4_q12", "architect", ("Uprav: zužující se věž", "Modify: the tapering tower"),
-        ("Funkce počítá cihly věže, která má v každém patře stejný počet. Architekt teď chce, aby každé vyšší patro mělo o 2 cihly méně než to pod ním. Patro bez cihel už se nestaví.",
-         "The function counts the bricks of a tower with the same number on every floor. The architect now wants each higher floor to have 2 bricks fewer than the one below. A floor with no bricks is not built."),
+        ("Funkce počítá cihly pro věž podle počtu pater a cihel v přízemí. Architekt teď chce, aby každé vyšší patro mělo o dvě cihly méně než to pod ním. Jakmile by na patro připadlo nula cihel nebo méně, další patra se nestaví. Vrať, kolik cihel se spotřebuje.",
+         "The function counts the bricks for a tower given the number of storeys and the bricks on the ground floor. The architect now wants each higher storey to use two fewer bricks. Stop building when a storey would use zero bricks or fewer. Return the total number of bricks used."),
         entry="cihly",
         starter=code("""
             int cihly(int dole, int pater) {
@@ -449,17 +449,20 @@ def fill(c):
 
     # ---- malé úlohy polních úkolů
 
-    c.field(4, ("Sečti čísla od 1 do n rekurzivně.", "Add the numbers from 1 to n recursively."),
+    c.field(4, ("Písař čísluje archy od 1. Na každý lichý arch dá pečeť a sudé nechá volné. Spočítej rekurzivně, kolik pečetí potřebuje pro první n archů. Prázdný svazek potřebuje 0 pečetí.",
+                "The scribe numbers sheets from 1. Odd-numbered sheets get a seal and even-numbered sheets are left blank. Count recursively how many seals the first n sheets need. An empty bundle needs 0 seals."),
         entry="soucet",
-        starter="int soucet(int n) {\n    if (n == 0) {\n        return 1;\n    }\n    return n + soucet(n - 1);\n}\n",
-        solution="int soucet(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return n + soucet(n - 1);\n}\n",
-        tests=[show([3], 6), show([1], 1), hide([0], 0)])
-    c.field(4, ("Dvojnásobek nezáporného čísla i s přidanou jedničkou. Program se nepřeloží, doplň, co chybí.", "Twice a number, plus one. The code does not compile: add what is missing."),
+        starter="int soucet(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return 1 + soucet(n - 1);\n}\n",
+        solution="int soucet(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return n % 2 + soucet(n - 1);\n}\n",
+        tests=[show([3], 2), show([4], 2), hide([1], 1), hide([0], 0)])
+    c.field(4, ("Truhlář vyřezává čtvercové destičky. Funkce vysledek má pro délku strany vrátit plochu. Volá k tomu pomocnou funkci ctverec, kterou překladač ještě nezná. Doplň její prototyp.",
+                "The carpenter cuts square plates. Given the side length, vysledek should return the area. It calls a helper, ctverec, that the compiler has not seen yet. Add its prototype."),
         entry="vysledek",
-        starter="int vysledek(int x) {\n    return dvakrat(x) + 1;\n}\n\nint dvakrat(int x) {\n    return x * 2;\n}\n",
-        solution="int dvakrat(int x);\n\nint vysledek(int x) {\n    return dvakrat(x) + 1;\n}\n\nint dvakrat(int x) {\n    return x * 2;\n}\n",
-        tests=[show([4], 9), show([0], 1), hide([-3], -5)])
-    c.field(4, ("Funkce pocitej si má pamatovat, kolikrát byla zavolaná. trikrat ji volá třikrát a má vrátit 3.", "pocitej should remember how many times it was called. trikrat calls it three times and should return 3."),
+        starter="int vysledek(int strana) {\n    return ctverec(strana);\n}\n\nint ctverec(int strana) {\n    return strana * strana;\n}\n",
+        solution="int ctverec(int strana);\n\nint vysledek(int strana) {\n    return ctverec(strana);\n}\n\nint ctverec(int strana) {\n    return strana * strana;\n}\n",
+        tests=[show([4], 16), show([2], 4), hide([0], 0)])
+    c.field(4, ("Podatelna přiděluje pořadová čísla. Funkce pocitej má při každém volání vrátit další číslo, od jedničky. Funkci trikrat nech beze změny. Třikrát zavolá pocitej a k poslednímu číslu přičte navic.",
+                "The registry issues numbered tickets. Each call to pocitej should issue the next number, starting at one. Leave trikrat alone. It calls pocitej three times and adds navic to the last ticket number."),
         entry="trikrat",
         starter="int pocitej(void) {\n    int n = 0;\n    n++;\n    return n;\n}\n\nint trikrat(int navic) {\n    pocitej();\n    pocitej();\n    return pocitej() + navic;\n}\n",
         solution="int pocitej(void) {\n    static int n = 0;\n    n++;\n    return n;\n}\n\nint trikrat(int navic) {\n    pocitej();\n    pocitej();\n    return pocitej() + navic;\n}\n",
@@ -468,7 +471,7 @@ def fill(c):
         entry="delka",
         starter="int delka(int n) {\n    if (n < 10) {\n        return 1;\n    }\n    return 1 + delka(n % 10);\n}\n",
         solution="int delka(int n) {\n    if (n < 10) {\n        return 1;\n    }\n    return 1 + delka(n / 10);\n}\n",
-        tests=[show([7], 1), show([345], 3), hide([1000], 4)])
+        tests=[show([7], 1), show([345], 3), hide([1000], 4), hide([0], 1)])
     c.field(4, ("vysledek má vrátit číslo zdvojnásobené pomocnou funkcí.", "vysledek should return the number doubled by the helper function."),
         entry="vysledek",
         starter="int zdvoj(int x) {\n    return x * 2;\n}\n\nint vysledek(int x) {\n    zdvoj(x);\n    return x;\n}\n",
