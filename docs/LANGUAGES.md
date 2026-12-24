@@ -116,10 +116,10 @@ Výbava, sestavení a kouzla bossů upravují připravenou tabulku s jedním ř�
 
 ```bash
 py -3.12 tools/data/languages/build.py javascript    # sestaví JSON a vypíše, co chybí nebo nesedí
-py -3.12 tools/data/languages/verify.py javascript   # řešení i šablony spustí ve skutečném překladači
+py -3.12 tools/data/languages/verify.py javascript   # řešení a výpisy spustí ve skutečném překladači
 ```
 
-Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 repair topics]`, hotové jazyky celé `game/tests/test_languages.gd`. Vzor úkolů je `tools/data/languages/c/r01_vesnice.py`.
+Rozpracovaný obsah zkouší ve hře `godot --headless --path game -s res://tests/lang/check_content.gd -- c [r1 r2 repair topics]`, hotové jazyky celé `game/tests/test_languages.gd`. Vzor úkolů je `tools/data/languages/c/r01_vesnice.py`, pro SQL `tools/data/languages/sql/r01_vesnice.py`.
 
 Jazyk má:
 
