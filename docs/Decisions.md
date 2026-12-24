@@ -1637,7 +1637,8 @@ Měří `game/tools/perf_bench.gd`. Síně soubojů (soud, Paměťová výheň) 
 
 - Pozic je libovolně mnoho, každá má obrázek z hry, místo, úroveň, odehraný čas, datum a volitelné jméno. Seznam se řadí od nejnovější a záložky oddělí vlastní uložení od automatických.
 - **Pokračovat** v hlavním menu načte nejnovější pozici. Rychlé uložení F5 a načtení F9 (klávesy jdou změnit) mají vlastní místo a F9 se neptá. Na ovladači tyto dvě akce nejsou.
-- Automatické uložení zůstává jedno pro každý jazyk. Když by nová hra přepsala rozehranou, nebo je poslední uložení starší než 10 minut, dosavadní se odloží mezi tři zálohy. Přednostně ustoupí nejstarší záloha stejné hry.
+- Automatické uložení zůstává jedno pro každý jazyk. Když by nová hra přepsala rozehranou, nebo je poslední uložení starší než 10 minut, dosavadní se odloží mezi tři zálohy. Přednostně ustoupí nejstarší záloha stejné hry. Když pozici jiné hry nejde odložit (soubor drží třeba antivirus), automatické uložení se vynechá a cizí pozice zůstane. Pozice bez čísla hry z dřívějších verzí se berou jako různé hry.
+- Poškozená pozice se buď celá odmítne, nebo celá načte, rozehranou hru nikdy nezmění napůl.
 - Starší uložené hry se otevřou beze změny, jen jejich odehraný čas začíná na nule a obrázek přibude při příštím uložení.
 - Mazání a přepsání se ptá, přepsání jde vždy z tlačítka u vybrané pozice.
 

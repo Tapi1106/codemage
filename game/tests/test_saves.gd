@@ -135,6 +135,103 @@ func test_only_copy_of_another_game_survives() -> void:
 	assert_has(kept, 52)
 
 
+## Soubor zálohy drží jiný program: pozice jiné hry se nesmí přepsat, vlastní hra se uloží dál.
+func test_autosave_of_another_game_is_not_overwritten_when_it_cannot_be_moved() -> void:
+	GameState.gold = 200
+	assert_true(GameState.save_game(0))
+	var blocked := GameState.save_path(GameState.OLD_AUTOSAVES[0])
+	DirAccess.make_dir_recursive_absolute(blocked + "/x")      # složka téhož jména přejmenování zablokuje
+	GameState.new_game()
+	GameState.gold = 300
+	assert_false(GameState.save_game(0))
+	assert_push_warning("nepodařilo odložit")
+	assert_eq(_data(0).gold, 200.0, "cizí hra zůstala na místě")
+	DirAccess.remove_absolute(blocked + "/x")
+	DirAccess.remove_absolute(blocked)
+	assert_true(GameState.save_game(0))
+	assert_eq(_data(-2).gold, 200.0)
+	assert_eq(_data(0).gold, 300.0)
+
+
+## Pozice z verzí bez čísla hry patří různým hrám, i když mají číslo prázdné.
+func test_saves_without_a_game_id_are_different_games() -> void:
+	for language in ["cpp", "python"]:
+		GameState.new_game(language)
+		GameState.gold = 100 if language == "cpp" else 200
+		assert_true(GameState.save_game(GameState.current_autosave_slot()))
+		var data := _data(GameState.current_autosave_slot())
+		data.erase("game_id")
+		_write(GameState.save_path(GameState.current_autosave_slot()), JSON.stringify(data))
+	GameState.new_game()
+	for gold in [1, 2, 3]:
+		GameState.gold = gold
+		assert_true(GameState.save_game(0))
+		_age(0, GameState.AUTOSAVE_KEEP_SECONDS + 60)
+	GameState.new_game("python")
+	assert_true(GameState.save_game(GameState.current_autosave_slot()))
+	var kept := GameState.saves().map(func(entry): return int(_data(entry.slot).gold))
+	assert_has(kept, 100, "stará hra v C++ má pořád svou jedinou zálohu")
+	assert_has(kept, 200, "stará hra v Pythonu také")
+	GameState.new_game()
+
+
+func test_saves_within_one_second_keep_their_order() -> void:
+	assert_true(GameState.save_game(4))
+	assert_true(GameState.save_game(GameState.QUICK_SAVE))
+	assert_eq(GameState.latest_save_slot(), GameState.QUICK_SAVE)
+	assert_true(GameState.rename_save(4, "Přejmenovaná"))
+	assert_eq(GameState.latest_save_slot(), GameState.QUICK_SAVE, "přejmenování pořadí nezmění")
+
+
+func test_autosave_keeps_its_name_after_ten_minutes() -> void:
+	assert_true(GameState.save_game(0))
+	assert_true(GameState.rename_save(0, "Priorita"))
+	_age(0, GameState.AUTOSAVE_KEEP_SECONDS + 60)
+	assert_true(GameState.save_game(0))
+	assert_eq(GameState.save_slot_info(0).save_name, "Priorita")
+	assert_eq(GameState.save_slot_info(-2).save_name, "Priorita")
+
+
+func test_overwritten_picture_is_not_shown_from_memory() -> void:
+	assert_true(GameState.save_game(1))
+	var path := GameState.thumbnail_path(1)
+	var colors := []
+	for color in [Color.RED, Color.BLUE]:
+		var image := Image.create(32, 18, false, Image.FORMAT_RGB8)
+		image.fill(color)
+		image.save_jpg(path)
+		colors.append(SaveBrowser._load_picture(path).get_image().get_pixel(5, 5).b > 0.5)
+	assert_eq(colors, [false, true])
+
+
+## Každý klíč uložení zkusíme odebrat a poškodit. Pozice se buď načte celá, nebo se rozehraná hra nezmění.
+func test_damaged_save_never_changes_the_running_game() -> void:
+	GameState.new_game("python")
+	GameState.gold = 12345
+	assert_true(GameState.save_game(1))
+	var original := _data(1)
+	GameState.new_game()
+	var paths: Array = original.keys().map(func(key): return [key])
+	for key in original:
+		if original[key] is Dictionary:
+			paths.append_array(original[key].keys().slice(0, 12).map(func(inner): return [key, inner]))
+	for path in paths:
+		for damage in ["missing", null, "text", 5.0, [1.0], {"x": 1.0}]:
+			var data := original.duplicate(true)
+			var place: Dictionary = data if path.size() == 1 else data[path[0]]
+			if damage is String and damage == "missing":
+				place.erase(path[-1])
+			else:
+				place[path[-1]] = damage
+			_write(GameState.save_path(1), JSON.stringify(data))
+			GameState.new_game()
+			GameState.gold = 33
+			var id := GameState.game_id
+			if not GameState.load_data(1):
+				assert_eq([GameState.gold, GameState.game_id, GameState.coding_language], [33, id, "cpp"], "%s = %s" % [path, damage])
+	GameState.new_game()
+
+
 func test_python_autosave_shares_the_old_pool() -> void:
 	GameState.new_game("python")
 	assert_true(GameState.save_game(GameState.current_autosave_slot()))

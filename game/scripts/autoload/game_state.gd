@@ -360,7 +360,7 @@ func snapshot() -> Dictionary:
 		"inventory": inventory.map(func(i): return i.to_dict()),
 		"equipment": get_node("/root/Equipment").to_dict(), "quests": get_node("/root/Quests").to_dict(),
 		"knowledge": get_node("/root/Knowledge").to_dict(), "tutorial_step": tutorial_step,
-		"time": Time.get_datetime_string_from_system(), "game_id": game_id, "play_time": int(play_time),
+		"time": Time.get_datetime_string_from_system(), "saved_at": Time.get_unix_time_from_system(), "game_id": game_id, "play_time": int(play_time),
 	}
 	if player:
 		var position: Vector3 = player.get_meta("adventure_save_position", player.global_position)
@@ -373,13 +373,14 @@ func save_game(slot: int, save_name := "", picture := true) -> bool:
 	if DirAccess.make_dir_recursive_absolute(save_dir()) != OK:
 		return false
 	var data := snapshot()
-	if slot == 0 or slot == PYTHON_AUTOSAVE:
-		_set_aside_autosave(slot)
 	# automatické a rychlé uložení si nechá jméno, které mu hráč dal (dokud patří stejné hře)
 	var title := _clean_save_name(save_name)
 	if slot <= 0:
 		var previous := save_slot_info(slot)
 		title = str(previous.save_name) if previous.game_id == game_id else ""
+	if (slot == 0 or slot == PYTHON_AUTOSAVE) and not _set_aside_autosave(slot):
+		push_warning("Automatické uložení přeskočeno: pozici jiné hry se nepodařilo odložit.")
+		return false
 	if not title.is_empty():
 		data["save_name"] = title
 	if not _write_save_file(save_path(slot), data):
@@ -390,18 +391,20 @@ func save_game(slot: int, save_name := "", picture := true) -> bool:
 
 
 ## Autosave jiné rozehrané hry (nebo starší než 10 minut) se odsune mezi starší; drží se nejvýš 3.
-func _set_aside_autosave(slot: int) -> void:
+## false = pozici jiné hry nejde odložit (soubor drží jiný program), takže se nesmí přepsat.
+func _set_aside_autosave(slot: int) -> bool:
 	var info := save_slot_info(slot)
 	if not info.exists or info.damaged:
-		return
-	if info.game_id == game_id and Time.get_unix_time_from_system() - info.modified <= AUTOSAVE_KEEP_SECONDS:
-		return
+		return true
+	var same_game: bool = info.game_id == game_id
+	if same_game and Time.get_unix_time_from_system() - info.modified <= AUTOSAVE_KEEP_SECONDS:
+		return true
 	flush_thumbnails()
 	# místo uvolní prázdná pozice, pak nejstarší záloha téže hry, potom hry, která jich má víc,
 	# a teprve nakonec jediná záloha jiné rozehrané hry
 	var free := OLD_AUTOSAVES.size() - 1
 	var games := OLD_AUTOSAVES.map(func(old: int) -> String: return str(save_slot_info(old).game_id))
-	for wanted: Callable in [func(id: String) -> bool: return id == info.game_id, func(id: String) -> bool: return id != "" and games.count(id) > 1]:
+	for wanted: Callable in [func(id: String) -> bool: return id != "" and id == info.game_id, func(id: String) -> bool: return id != "" and games.count(id) > 1]:
 		var last := -1
 		for i in games.size():
 			if wanted.call(games[i]):
@@ -414,17 +417,21 @@ func _set_aside_autosave(slot: int) -> void:
 			free = i
 			break
 	for i in range(free, 0, -1):
-		_move_save(OLD_AUTOSAVES[i - 1], OLD_AUTOSAVES[i])
-	_move_save(slot, OLD_AUTOSAVES[0])
+		if not _move_save(OLD_AUTOSAVES[i - 1], OLD_AUTOSAVES[i]):
+			return same_game
+	return _move_save(slot, OLD_AUTOSAVES[0]) or same_game
 
 
-## Přejmenování souboru zachová čas změny, takže se nezmění řazení.
-static func _move_save(from: int, to: int) -> void:
-	if not has_save(from) or DirAccess.rename_absolute(save_path(from), save_path(to)) != OK:
-		return
+## Přejmenování souboru zachová čas změny, takže se nezmění řazení. false = soubor zůstal na místě.
+static func _move_save(from: int, to: int) -> bool:
+	if not has_save(from):
+		return true
+	if DirAccess.rename_absolute(save_path(from), save_path(to)) != OK:
+		return false
 	DirAccess.remove_absolute(thumbnail_path(to))
 	if FileAccess.file_exists(thumbnail_path(from)):
 		DirAccess.rename_absolute(thumbnail_path(from), thumbnail_path(to))
+	return true
 
 
 ## Snímek herní scény bez HUD a oken. V headless režimu a mimo hru vrací null. Rozhraní se jen jednou nevykreslí;
@@ -516,7 +523,7 @@ static func rename_save(slot: int, new_name: String) -> bool:
 		data.erase("save_name")
 	else:
 		data["save_name"] = title
-	if not _save_number(data.get("original_modified")):
+	if not _save_number(data.get("original_modified")) and not _save_number(data.get("saved_at")):
 		data["original_modified"] = FileAccess.get_modified_time(path)
 	return _write_save_file(path, data)
 
@@ -591,17 +598,22 @@ static func save_file_info(path: String) -> Dictionary:
 	if not data is Dictionary:
 		info.damaged = true
 		return info
-	info.modified = int(data.original_modified) if _save_number(data.get("original_modified")) else FileAccess.get_modified_time(path)
+	# čas souboru je jen na celé sekundy; ruční a rychlé uložení těsně po sobě by se nedala seřadit
+	info.modified = FileAccess.get_modified_time(path)
+	for key in ["original_modified", "saved_at"]:
+		if _save_number(data.get(key)):
+			info.modified = float(data[key])
+			break
 	info.region = int(data.region) if _save_number(data.get("region")) else 0
 	info.level = int(data.level) if _save_number(data.get("level")) else 1
 	info.save_name = _clean_save_name(data.get("save_name", ""))
-	info.coding_language = "python" if data.get("coding_language") == "python" else "cpp"
+	info.coding_language = "python" if str(data.get("coding_language")) == "python" else "cpp"
 	info.damaged = not _valid_save(data)
 	info.play_time = int(data.play_time) if _save_number(data.get("play_time")) else 0
 	info.game_id = str(data.get("game_id", ""))
 	var saved_time := str(data.get("time", ""))
 	if saved_time.length() < 16 or saved_time[4] != "-" or saved_time[7] != "-" or saved_time[13] != ":":
-		var modified: int = info.modified
+		var modified := int(info.modified)
 		if modified <= 0:
 			return info
 		saved_time = Time.get_datetime_string_from_unix_time(modified)
@@ -647,6 +659,9 @@ static func _valid_save(data: Dictionary) -> bool:
 			return false
 	if not data.get("knowledge", {}).get("progress", {}) is Dictionary:
 		return false
+	for key in ["clock", "board_round"]:
+		if not _save_number(data.get("knowledge", {}).get(key, 0)):
+			return false
 	if data.has("player"):
 		var player_data = data.player
 		if not player_data is Dictionary:
@@ -676,14 +691,14 @@ func load_data(slot: int) -> bool:
 	if not d is Dictionary or not _valid_save(d):
 		return false
 	var previous_language := coding_language
-	coding_language = "python" if d.get("coding_language") == "python" else "cpp"
+	coding_language = "python" if str(d.get("coding_language")) == "python" else "cpp"
 	if previous_language != coding_language:
 		Knowledge.load_curriculum()
 		Tutorial.load_curriculum(coding_language == "python")
 		Quests.load_defs(coding_language)
 	reset()
 	# starší uložení číslo hry nemá; náhradní zaručí, že se autosave jiné hry před přepsáním odloží
-	game_id = str(d.get("game_id", "legacy-%d" % slot))
+	game_id = str(d.get("game_id", "legacy-%d-%d" % [slot, FileAccess.get_modified_time(save_path(slot))]))
 	play_time = float(d.play_time) if _save_number(d.get("play_time")) else 0.0
 	language_phase = int(d.phase)
 	materials = int(d.materials)
@@ -719,7 +734,7 @@ func load_data(slot: int) -> bool:
 	build_code = d.get("build_code", build_code)
 	BuildSystem.apply_saved()
 	codex = d.codex
-	templates = d.templates
+	templates = d.get("templates", {})
 	loot_state = d.loot_state
 	pending_chest_loot = d.get("pending_chest_loot", {})
 	region_scene = d.region_scene

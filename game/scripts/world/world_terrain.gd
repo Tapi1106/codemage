@@ -77,7 +77,8 @@ static func load_data() -> bool:
 	_heights.resize(w * h)
 	for i in w * h:
 		_heights[i] = data.decode_s16(8 + i * 2) / 100.0
-	# Čte ji i stavba bloků ve vedlejším vlákně, proto se nesmí načítat až tam.
+	# Obojí čte i stavba bloků ve vedlejším vlákně, proto se nesmí načítat až tam.
+	GridWorld.Bestiary.entry(char(GridWorld.Bestiary.FIRST_MARKER))
 	_forge_rows = FileAccess.get_file_as_string("res://data/maps/memory_forge.txt").replace("\r", "").split("\n")
 	return true
 

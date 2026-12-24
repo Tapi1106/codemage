@@ -172,11 +172,13 @@ func is_alive() -> bool:
 const SLEEP_DISTANCE := 45.0
 const SLEEP_CHECK := 0.35
 var _sleep_left := 0.0
+var _napping := false
 
 
 func _asleep(delta: float) -> bool:
 	if state != State.IDLE or not is_instance_valid(target):
 		_sleep_left = 0.0
+		_wake()
 		return false
 	if _sleep_left > 0.0:
 		_sleep_left -= delta
@@ -184,13 +186,23 @@ func _asleep(delta: float) -> bool:
 	if burn_time > 0.0 or poison_time > 0.0 or stun_time > 0.0 or fear_time > 0.0 or slow_time > 0.0 \
 			or wet_time > 0.0 or mark_time > 0.0 or _ice_hits_time > 0.0 or _ward_left > 0.0 or _attack_cd > 0.0 \
 			or global_position.distance_squared_to(target.global_position) < SLEEP_DISTANCE * SLEEP_DISTANCE:
+		_wake()
 		return false
 	_sleep_left = SLEEP_CHECK * _rng.randf_range(0.8, 1.2)      # rozložit kontroly do různých snímků
 	velocity = Vector3.ZERO
-	_play("idle")
+	if not _napping:
+		_napping = true
+		_play("idle")
+		sprite.pause()      # i pouhé střídání snímků stojí čas, na tuhle dálku není vidět
 	if _variant_label:
 		_variant_label.hide()
 	return true
+
+
+func _wake() -> void:
+	if _napping:
+		_napping = false
+		sprite.play()
 
 
 func _physics_process(delta: float) -> void:

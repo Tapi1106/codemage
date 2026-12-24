@@ -7,7 +7,7 @@
 - Uložené hry: `SaveBrowser` a `MenuPages`, libovolný počet pozic s obrázky, F5 a F9.
 - Rozhraní přepracovali pomocníci od obou firem po částech (deník a znalosti, postava a obchod, úkoly a rozhovory, HUD, nastavení), HUD a nastavení dokončil hlavní agent.
 - Velikosti: 14 monitorů od 960×600 po 5120×1440 a 3840×2160, na výšku i se zvětšením 150 %, česky i anglicky; všechna okna uvnitř obrazu, části HUDu se nepřekrývají v žádné velikosti 50 až 200 %. Okno hry se poprvé otevře na 3/4 obrazovky.
-- Kontrola před vydáním našla a opravila: zamrznutí při přechodu mezi oblastmi (viz Troubleshooting), hru běžící pod otevřeným úkolem, ztracený rozepsaný kód vybavení a stavby, jedinou zálohu jiné hry vytlačenou z automatických pozic, F5 a F9 proti vlastním klávesám, nápovědu bosse přes jeho lištu a návrat po propadnutí na ještě nepostavenou zem.
+- Kontrola před vydáním našla a opravila: zamrznutí při přechodu mezi oblastmi (viz Troubleshooting), hru běžící pod otevřeným úkolem, ztracený rozepsaný kód vybavení a stavby, jedinou zálohu jiné hry vytlačenou z automatických pozic, F5 a F9 proti vlastním klávesám, nápovědu bosse přes jeho lištu, návrat po propadnutí na ještě nepostavenou zem, pozici jiné hry přepsanou při zamčeném souboru zálohy a rozehranou hru napůl změněnou poškozenou pozicí.
 
 ## 2026-12-24 · Veřejný repozitář a vydání v0.1.36-playtest
 

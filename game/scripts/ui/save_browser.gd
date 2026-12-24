@@ -24,7 +24,7 @@ var _list: VBoxContainer
 var _empty: VBoxContainer
 var _detail: PanelContainer
 var _status: Label
-static var _pictures: Dictionary = {}   ## cesta → [čas souboru, textura]
+static var _pictures: Dictionary = {}   ## cesta → [otisk souboru, textura]
 
 
 func _init(p_in_game := false) -> void:
@@ -501,11 +501,11 @@ static func picture(entry: Dictionary, size_px: Vector2) -> Control:
 static func _load_picture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
-	var stamp := FileAccess.get_modified_time(path)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var stamp := hash(bytes)      # čas souboru nestačí, dvě uložení v jedné sekundě ho mají stejný
 	var cached: Array = _pictures.get(path, [])
 	if cached.size() == 2 and cached[0] == stamp:
 		return cached[1]
-	var bytes := FileAccess.get_file_as_bytes(path)
 	var image := Image.new()
 	if bytes.is_empty() or image.load_jpg_from_buffer(bytes) != OK:
 		return null

@@ -94,10 +94,12 @@ func test_far_enemies_rest_and_wake_near_the_player() -> void:
 	enemy.target = player
 	player.global_position = Vector3(Enemy.SLEEP_DISTANCE + 5.0, 0, 0)
 	assert_true(enemy._asleep(0.016), "daleko od hráče odpočívá")
+	assert_false(enemy.sprite.is_playing(), "v dálce se nestřídají ani snímky")
 	player.global_position = Vector3(5, 0, 0)
 	for i in 40:
 		enemy._asleep(0.016)
 	assert_false(enemy._asleep(0.016), "do půl vteřiny si hráče všimne")
+	assert_true(enemy.sprite.is_playing())
 	player.global_position = Vector3(Enemy.SLEEP_DISTANCE + 5.0, 0, 0)
 	enemy.burn_time = 2.0
 	assert_false(enemy._asleep(0.016), "hořící nepřítel hoří dál i v dálce")
