@@ -5,6 +5,7 @@ extends GutTest
 func after_each() -> void:
 	Settings.reset_hud_sizes()
 	Settings.ui_scale = 0.0
+	Settings.fit_interface()
 
 
 func test_interface_follows_the_screen() -> void:
@@ -46,3 +47,55 @@ func test_part_sizes_survive_saving_and_bad_file() -> void:
 	assert_false(Settings.hud_sizes.has("neznámé"))
 	assert_eq(Settings.ui_scale, 0.0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.file_path))
+
+
+func test_size_tab_controls_and_resets_each_hud_part() -> void:
+	var panel := SettingsPanel.new()
+	add_child_autofree(panel)
+	var tab := panel._tabs.get_node("settings_size") as Button
+	tab.button_pressed = true
+	tab.pressed.emit()
+
+	var sliders := panel.find_children("HUDSize_*", "HSlider", true, false)
+	assert_eq(sliders.size(), Settings.HUD_PARTS.size())
+	watch_signals(Settings)
+	for part: String in Settings.HUD_PARTS:
+		var slider := panel.find_child("HUDSize_" + part, true, false) as HSlider
+		assert_true(slider.is_visible_in_tree())
+		assert_eq(slider.step, 0.25)
+		slider.value = 1.5
+		assert_eq(Settings.hud_size(part), 1.5)
+	assert_signal_emit_count(Settings, "hud_changed", Settings.HUD_PARTS.size())
+
+	var map_slider := panel.find_child("HUDSize_map", true, false) as HSlider
+	map_slider.grab_focus()
+	assert_eq(panel._hud_preview._highlighted, "map")
+	var spells_slider := panel.find_child("HUDSize_spells", true, false) as HSlider
+	spells_slider.mouse_entered.emit()
+	assert_eq(panel._hud_preview._highlighted, "spells")
+	spells_slider.mouse_exited.emit()
+	assert_eq(panel._hud_preview._highlighted, "map")
+
+	Settings.ui_scale = 1.5
+	var reset := panel.find_child("ResetSizes", true, false) as Button
+	reset.pressed.emit()
+	assert_eq(Settings.ui_scale, 0.0)
+	for part: String in Settings.HUD_PARTS:
+		var slider := panel.find_child("HUDSize_" + part, true, false) as HSlider
+		assert_eq(slider.value, 1.0)
+		assert_eq(Settings.hud_size(part), 1.0)
+
+
+func test_interface_options_include_only_sizes_that_fit_this_window() -> void:
+	var panel := SettingsPanel.new()
+	add_child_autofree(panel)
+	var pick := panel.find_child("InterfaceScale", true, false) as OptionButton
+	var window := get_window()
+	var dpi := DisplayServer.screen_get_dpi(window.current_screen)
+	var automatic := Settings.interface_factor(window.size, dpi)
+	assert_eq(pick.get_item_id(0), 0)
+	assert_eq(pick.get_item_text(0), Loc.t("ui.interface_automatic") % roundi(automatic * 100.0))
+	for index in range(1, Settings.UI_SCALES.size()):
+		var factor: float = Settings.UI_SCALES[index]
+		var fits := is_equal_approx(factor, Settings.interface_factor(window.size, dpi, factor))
+		assert_eq(pick.get_item_index(index) >= 0, fits, str(factor))

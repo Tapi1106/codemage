@@ -160,7 +160,7 @@ func test_settings_sections_keep_hidden_controls_and_wrap_tabs() -> void:
 	assert_false(difficulty.is_visible_in_tree())
 	assert_gt(panel._tabs.get_line_count(), 1)
 
-	var game_tab := panel._tabs.get_child(3) as Button
+	var game_tab := panel._tabs.get_node("settings_game") as Button
 	game_tab.button_pressed = true
 	game_tab.pressed.emit()
 	assert_true(difficulty.is_visible_in_tree())

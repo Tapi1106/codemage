@@ -20,6 +20,17 @@ ui.turn_in,Odevzdat,Turn in
 ui.paused,Pauza,Paused
 ui.language,Jazyk,Language
 ui.settings_display,Obraz a výkon,Display & performance
+ui.settings_size,Velikost,Size
+ui.interface_size,Velikost rozhraní,Interface size
+ui.interface_size_help,"Zvětší písmo, okna i ovládání. Hra vybere vhodnou velikost sama.","Scales text, windows and controls. The game can choose a size for you."
+ui.interface_automatic,Podle obrazovky (%d %%),Match the display (%d %%)
+ui.hud_parts,Části herní obrazovky,On-screen elements
+ui.hud_size_status,Stav postavy,Character status
+ui.hud_size_spells,Kouzla,Spells
+ui.hud_size_map,Mapa,Map
+ui.hud_size_quest,Úkol a nápověda,Quest and hints
+ui.hud_size_messages,Zprávy,Messages
+ui.hud_reset_sizes,Obnovit výchozí velikosti,Reset sizes
 ui.settings_audio,Zvuk,Audio
 ui.settings_camera,Kamera,Camera
 ui.settings_game,Hra,Game
@@ -38,6 +49,7 @@ ui.hack_time_normal,×1,×1
 ui.hack_time_hard,"×0,5 (těžké)",×0.5 (hard)
 ui.hack_time_unlimited,Bez limitu,No limit
 ui.compiler,Kompilátor C++,C++ compiler
+ui.compiler_auto,Auto,Auto
 ui.music,Hudba,Music
 ui.sfx,Zvuky,Sound
 ui.fullscreen,Celá obrazovka,Fullscreen
