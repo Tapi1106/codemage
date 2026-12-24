@@ -444,7 +444,7 @@ func _generic(token: Dictionary) -> Dictionary:
 			fallback = expr()
 			continue
 		var option := _fixed_type(token)
-		if not toil(options.size(),token):
+		if not toil(2*options.size(),token):
 			break
 		for other in options:
 			if same_type(option,other):

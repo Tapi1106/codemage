@@ -81,16 +81,9 @@ func _run_hooks() -> void:
 
 func _export_arguments(fn: Dictionary, args: Array, values: Array) -> void:
 	for i in args.size():
-		var t: String = fn.params[i]
-		var v: Variant = args[i]
-		if v is Array and pointer(t):
-			v = export_array(values[i],sub(t),v.size())
-			if is_same(args[i],rt._familiar_state):
-				rt._familiar_state = v
-		elif v is String and t in ["char*","char!*"]:
-			v = c_string(values[i])
-		elif v is Object and "id" in v:
-			v = v.id
+		var v: Variant = mirror(fn.params[i],values[i],args[i])
+		if args[i] is Array and is_same(args[i],rt._familiar_state):
+			rt._familiar_state = v
 		rt._ref_args.append(v)
 
 

@@ -22,7 +22,10 @@ func import_value(t: String, v: Variant, depth := 0) -> Variant:
 		for key in records[t].fields:
 			if key in v:
 				var f: Dictionary = records[t].fields[key]
-				import_object(p+f.offset,f.t,v[key],depth+1)
+				if f.has("bits"):
+					store_bits(p+f.offset,f.shift,f.bits,int(coerce(v[key],f.t)))
+				else:
+					import_object(p+f.offset,f.t,v[key],depth+1)
 		return snapshot(p,size(t))
 	if pointer(t):
 		var elem := plain(sub(t))
@@ -48,9 +51,13 @@ func import_value(t: String, v: Variant, depth := 0) -> Variant:
 			fail("Neznámý typ prvku.","Unknown element type.")
 			return 0
 		var items: Array = v if v is Array else [v]
-		var p := alloc(items.size()*size(elem),"data")
+		var stride := data_size(elem,items[0]) if items else 0
+		var p := alloc(items.size()*stride,"data")
 		for i in items.size():
-			import_object(p+i*size(elem),elem,items[i],depth+1)
+			if open_array(elem) and data_size(elem,items[i]) != stride:
+				fail("Čekám pole se stejně dlouhými řádky.","Expected an array with rows of equal length.")
+				break
+			import_object(p+i*stride,elem,items[i],depth+1)
 			if halt:
 				break
 		return p
@@ -62,13 +69,34 @@ func import_value(t: String, v: Variant, depth := 0) -> Variant:
 func import_object(p: int, t: String, v: Variant, depth: int) -> void:
 	t = plain(t)
 	if t in arrays:
-		if not v is Array or v.size() > arrays[t].n:
+		if not v is Array or (v.size() > arrays[t].n and not open_array(t)):
 			fail("Čekám pole správné délky.","Expected an array of matching length.")
 			return
+		var stride := data_size(sub(t),v[0]) if v else 0
 		for i in v.size():
-			import_object(p+i*size(sub(t)),sub(t),v[i],depth+1)
+			if halt:
+				return
+			import_object(p+i*stride,sub(t),v[i],depth+1)
 	else:
 		store_at(p,t,import_value(t,v,depth))
+
+
+static func open_array(t: String) -> bool:
+	return t.contains("[~") and not pointer(t)
+
+
+## Velikost typu. U pole proměnné délky ji určí data, která do něj přijdou.
+func data_size(t: String, v: Variant) -> int:
+	if not open_array(t):
+		return size(t)
+	if not v is Array or v.is_empty():
+		fail("Čekám pole správné délky.","Expected an array of matching length.")
+		return 0
+	var each := data_size(sub(t),v[0])
+	for part in v:
+		if not halt and data_size(sub(t),part) != each:
+			fail("Čekám pole se stejně dlouhými řádky.","Expected an array with rows of equal length.")
+	return v.size()*each
 
 
 func entity(p: int, kind: String) -> Variant:
@@ -95,7 +123,7 @@ func export_value(t: String, v: Variant, own := false, depth := 0) -> Variant:
 		var data := {}
 		for key in records[t].fields:
 			var f: Dictionary = records[t].fields[key]
-			data[key] = export_value(f.t,load_at(p+f.offset,f.t),own,depth+1)
+			data[key] = export_value(f.t,_field_value(p,f),own,depth+1)
 			if halt:
 				break
 		return data
@@ -120,10 +148,14 @@ func export_value(t: String, v: Variant, own := false, depth := 0) -> Variant:
 		visiting.erase(v)
 		return result
 	if t == "char":
-		return String.chr(int(v) & 255)
+		return _character(v)
 	if t == "bool":
 		return bool(v)
 	return v
+
+
+static func _character(v: int) -> String:
+	return String.chr(v & 255) if v & 255 else ""
 
 
 func export_array(p: int, elem: String, n: int, own := false, depth := 0) -> Array:
@@ -133,6 +165,84 @@ func export_array(p: int, elem: String, n: int, own := false, depth := 0) -> Arr
 		if halt:
 			break
 	return result
+
+
+func _field_value(p: int, f: Dictionary) -> Variant:
+	if f.has("bits"):
+		return load_bits(p+f.offset,f.shift,f.bits,not plain(f.t).begins_with("u") and plain(f.t) != "bool")
+	return load_at(p+f.offset,f.t)
+
+
+## Parametr po doběhnutí programu ve stejném tvaru, v jakém ho hra předala. Kam program mezitím namířil neplatný
+## ukazatel nebo nechal hodnotu nenastavenou, je null.
+func mirror(t: String, v: Variant, original: Variant) -> Variant:
+	if not pointer(t):
+		return original
+	var elem := plain(sub(t))
+	if original is Object and "id" in original:
+		return original.id
+	if v == 0:
+		return null
+	if elem in OPAQUE or not (size(elem) or open_array(elem)):
+		return original
+	if halt or not _readable(v,1) or v in visiting or visiting.size() > 32:
+		return null
+	if elem == "char" and (original is String or original == null):
+		return c_string(v)
+	visiting[v] = true
+	var result: Variant
+	if original is Array:
+		result = []
+		var stride := data_size(elem,original[0]) if original else 0
+		for i in original.size():
+			if not _readable(v+i*stride,stride):
+				break
+			result.append(_mirror_object(v+i*stride,elem,original[i]))
+	else:
+		result = _mirror_object(v,elem,original)
+	visiting.erase(v)
+	return result
+
+
+func _mirror_object(p: int, t: String, original: Variant) -> Variant:
+	t = plain(t)
+	exported += 1
+	if halt or exported > 20000 or not (open_array(t) or _readable(p,size(t))):
+		return null
+	if t in arrays:
+		var row := []
+		var count: int = original.size() if original is Array else maxi(0,arrays[t].n)
+		var stride := data_size(sub(t),original[0]) if original is Array and original else size(sub(t))
+		for i in count:
+			row.append(_mirror_object(p+i*stride,sub(t),original[i] if original is Array else null))
+		return row
+	if t in records:
+		var data := {}
+		for key in records[t].fields:
+			var f: Dictionary = records[t].fields[key]
+			var was: Variant = original.get(key) if original is Dictionary else null
+			if not f.has("bits"):
+				data[key] = _mirror_object(p+f.offset,f.t,was)
+			elif _is_set(p+f.offset,(f.shift+f.bits+7) >> 3):
+				data[key] = _field_value(p,f)
+		return Vector2(data.x,data.y) if original is Vector2 else data
+	if not _is_set(p,size(t)):
+		return null
+	var v: Variant = load_at(p,t)
+	if pointer(t):
+		return mirror(t,v,original)
+	if t == "char" and (original is String or original == null):
+		return _character(v)
+	return bool(v) if t == "bool" else v
+
+
+func _readable(p: int, n: int) -> bool:
+	var id := p >> 32
+	return id > 0 and id < blocks.size() and (p & MASK)+n <= blocks[id].n
+
+
+func _is_set(p: int, n: int) -> bool:
+	return _readable(p,n) and not blocks[p >> 32].init.slice(p & MASK,(p & MASK)+n).has(0)
 
 
 func vector(v: Variant) -> Vector2:

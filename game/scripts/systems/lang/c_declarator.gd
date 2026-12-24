@@ -319,6 +319,7 @@ func declarator(base: String, optional := false) -> Dictionary:
 			at += 1
 			if level == 0:
 				break
+		toil(at-inside,d.token)
 		var outer := {}
 		var wrapped := _suffix(t,outer,optional)
 		var end := at

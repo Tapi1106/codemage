@@ -226,7 +226,9 @@ const IF_PRIORITY := {"?":1,"||":2,"&&":3,"|":4,"^":5,"&":6,"==":7,"!=":7,"<":8,
 
 ## Hodnoty mají 64 bitů. live = false u části, na kterou podle && || ?: nedojde, v té se smí dělit i nulou.
 func _if_value(rest: Array, minimum: int, token: Dictionary, live := true) -> int:
-	if not enter():
+	depth += 1
+	if depth > MAX_NESTING:
+		error(token,"Podmínka #if je příliš složitá.","The #if condition is too complex.")
 		return 0
 	var a := _if_atom(rest,token,live)
 	var unsigned := _unsigned

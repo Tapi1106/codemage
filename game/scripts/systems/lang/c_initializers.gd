@@ -186,7 +186,7 @@ func _designated(a: String, offset: int, items: Array) -> int:
 	var first: int = path[0][2]
 	if last > first:
 		var pattern := items.slice(from)
-		if not toil(pattern.size()*(last-first),tok()):
+		if not toil(2*pattern.size()*(last-first),tok()):
 			return 0
 		for i in range(first+1,last+1):
 			for item in pattern:
