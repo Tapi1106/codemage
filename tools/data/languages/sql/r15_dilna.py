@@ -39,7 +39,7 @@ def fill(s):
                ("Podmínka nad skupinou patří do HAVING.", "A condition on a group belongs in HAVING.")])
 
     s.write("r15_q02", "tester", ("Osamělé součástky", "Orphaned parts"),
-        ("Zkoušečka strojů hledá součástky, které nepatří k žádnému existujícímu stroji. Tabulka stroje má sloupec id, tabulka soucastky sloupce nazev a stroj_id. Vypiš názvy součástek, jejichž stroj_id je prázdné nebo takový stroj neexistuje.",
+        ("Zkoušečka strojů hledá součástky, které nepatří k žádnému existujícímu stroji. Tabulka stroje má sloupec id, tabulka soucastky sloupce nazev a stroj_id. Vypiš názvy součástek, které mají stroj_id prázdné nebo v něm číslo stroje, který neexistuje.",
          "The machine tester is looking for parts that belong to no existing machine. The table stroje (machines) has the column id, the table soucastky (parts) has nazev and stroj_id. Print the names of parts whose stroj_id is empty or whose machine does not exist."),
         starter=code("""
             SELECT nazev
@@ -102,7 +102,7 @@ def fill(s):
 
     s.write("r15_q05", "mechanic", ("Kontrolní list skladu", "The stockroom checklist"),
         ("Mechanik chce jedním skriptem zkontrolovat tabulku sklad (kod, cena, kusy). Vypiš vždy tři řádky (pravidlo, pocet): bez ceny (řádky s prázdnou cenou), zaporne kusy (řádky se záporným počtem) a duplicita (kolik různých kódů je zapsáno víc než jednou). Řádek se vypíše, i když je počet 0.",
-         "The mechanic wants one script to check the table sklad (kod, cena, price, kusy, pieces). Always print three rows (pravidlo, rule, pocet, count): bez ceny (rows with an empty price), zaporne kusy (rows with a negative count) and duplicita (how many different codes are listed more than once). A row is printed even when its count is 0."),
+         "The mechanic wants one script to check the table sklad (kod, cena, kusy: code, price, pieces). Always print three rows with pravidlo (the rule) and pocet (the count): bez ceny (rows with an empty price), zaporne kusy (rows with a negative count) and duplicita (how many different codes are listed more than once). A row is printed even when its count is 0."),
         starter=code("""
             SELECT 'bez ceny', COUNT(*) FROM sklad WHERE cena IS NULL;
         """),
@@ -146,8 +146,8 @@ def fill(s):
                ("Ceny sčítej před spojením, nebo položky spočítej odděleně pro každou objednávku.", "Add up the prices before joining, or count the items separately for each order.")])
 
     s.write("r15_q07", "tester", ("Napiš testy pro váhu", "Write tests for the scale"),
-        ("Váha zaokrouhluje zásilky nahoru na násobek 5 kg (0 zůstane 0, 6 kg je 10 kg). Místo kódu píšeš testy: naplň tabulku testy (kg, ocekavano) řádky se vstupem a správným výsledkem. Zkouška je pustí proti správné váze, kde musí všechny sedět, a proti rozbitým, kde aspoň jeden sedět nesmí. Každý příkaz ukonči středníkem.",
-         "The scale rounds parcels up to a multiple of 5 kg (0 stays 0, 6 kg is 10 kg). Instead of code you write tests: fill the table testy (kg, ocekavano, expected) with rows of an input and the correct result. The trial runs them against the correct scale, where all must match, and against broken ones, where at least one must not. End every statement with a semicolon."),
+        ("Váha zaokrouhluje hmotnost zásilek nahoru na násobek 5 kg (0 zůstane 0, ze 6 kg bude 10 kg). Místo kódu píšeš testy: naplň tabulku testy (kg, ocekavano) řádky se vstupem a správným výsledkem. Zkouška je pustí proti správné váze, kde musí všechny sedět, a proti rozbitým, kde aspoň jeden sedět nesmí. Každý příkaz ukonči středníkem.",
+         "The scale rounds the weight of a parcel up to a multiple of 5 kg (0 stays 0, 6 kg becomes 10 kg). Instead of code you write tests: fill the table testy (kg and ocekavano, the expected value) with rows of an input and the correct result. The trial runs them against the correct scale, where all must match, and against broken ones, where at least one must not. End every statement with a semicolon."),
         starter=code("""
             CREATE TABLE testy (kg INTEGER, ocekavano INTEGER);
 
@@ -164,7 +164,7 @@ def fill(s):
 
     s.write("r15_boss", "toolmaster", ("Zkouška: testy pro poplatek", "Trial: tests for the fee"),
         ("Mistryně Ida ti dá jen pravidlo dopravného: zásilka do 10 kg včetně stojí 5 mincí, těžší stojí 2 mince za kilo. Člen cechu (cech je 1, jinak 0) platí polovinu, zaokrouhlenou dolů. Zkouška běží proti správnému výpočtu a proti čtyřem rozbitým. Naplň tabulku testy (kg, cech, ocekavano) tak, aby správný prošel a každý rozbitý spadl. Každý příkaz ukonči středníkem.",
-         "Master Ida gives you only the rule for shipping: a parcel up to 10 kg inclusive costs 5 coins, a heavier one 2 coins per kilo. A guild member (cech is 1, otherwise 0) pays half, rounded down. The trial runs against the correct calculation and four broken ones. Fill the table testy (kg, cech, ocekavano) so that the correct one passes and every broken one fails. End every statement with a semicolon."),
+         "Master Ida gives you only the rule for shipping: a parcel up to 10 kg inclusive costs 5 coins, a heavier one 2 coins per kilo. A guild member (cech is 1, otherwise 0) pays half, rounded down. The trial runs against the correct calculation and four broken ones. Fill the table testy (kg, cech and ocekavano, the expected fee) so that the correct one passes and every broken one fails. End every statement with a semicolon."),
         starter=code("""
             CREATE TABLE testy (kg INTEGER, cech INTEGER, ocekavano INTEGER);
 
@@ -189,11 +189,11 @@ def fill(s):
 
     # ---- malé úlohy polních úkolů
 
-    s.field(15, ("Vypiš z tabulky zaznamy (id) ta id, která se opakují.", "Print from the table zaznamy (id) the ids that repeat."),
+    s.field(15, ("Vypiš z tabulky zaznamy (id) ta id, která se opakují, každé jen jednou.", "Print from the table zaznamy (id) the ids that repeat, each only once."),
         starter="SELECT id FROM zaznamy GROUP BY id HAVING COUNT(*) > 0;\n",
         solution="SELECT id FROM zaznamy GROUP BY id HAVING COUNT(*) > 1;\n",
         tests=[show_rows({"zaznamy": table("id", [1], [2], [1])}, [[1]]), show_rows({"zaznamy": table("id", [5])}, []), hide_rows({"zaznamy": table("id", [3], [3], [4], [4])}, [[3], [4]])])
-    s.field(15, ("Vypiš z tabulky udaje (jmeno) řádky, kde jméno chybí, a spočítej je.", "Count the rows of the table udaje (jmeno) where the name is missing."),
+    s.field(15, ("Spočítej v tabulce udaje (jmeno) řádky, kde jméno chybí.", "Count the rows of the table udaje (jmeno) where the name is missing."),
         starter="SELECT COUNT(*) FROM udaje WHERE jmeno = NULL;\n",
         solution="SELECT COUNT(*) FROM udaje WHERE jmeno IS NULL;\n",
         tests=[show_rows({"udaje": table("jmeno", ["Ida"], [None])}, [[1]]), show_rows({"udaje": table("jmeno", [None], [None])}, [[2]]), hide_rows({"udaje": table("jmeno", ["Ota"])}, [[0]])])
@@ -201,12 +201,12 @@ def fill(s):
         starter="SELECT vec FROM ceny WHERE cena < 0;\n",
         solution="SELECT vec FROM ceny WHERE cena <= 0;\n",
         tests=[show_rows({"ceny": table("vec cena", ["sůl", 0], ["meč", 5])}, [["sůl"]]), show_rows({"ceny": table("vec cena", ["lano", -2])}, [["lano"]]), hide_rows({"ceny": table("vec cena", ["med", 1])}, [])])
-    s.field(15, ("Tabulka stroje (id) a zaznam (stroj_id). Vypiš stroje bez záznamu.", "Tables stroje (id) and zaznam (stroj_id). Print the machines with no record."),
+    s.field(15, ("Máš tabulky stroje (id) a zaznam (stroj_id). Vypiš čísla strojů bez záznamu.", "You have the tables stroje (id) and zaznam (stroj_id). Print the numbers of the machines with no record."),
         starter="SELECT s.id FROM stroje AS s JOIN zaznam AS z ON z.stroj_id = s.id;\n",
         solution="SELECT s.id FROM stroje AS s LEFT JOIN zaznam AS z ON z.stroj_id = s.id WHERE z.stroj_id IS NULL;\n",
         tests=[show_rows({"stroje": table("id", [1], [2]), "zaznam": table("stroj_id", [1])}, [[2]]), show_rows({"stroje": table("id", [3]), "zaznam": table("stroj_id")}, [[3]]),
                hide_rows({"stroje": table("id", [4]), "zaznam": table("stroj_id", [4])}, [])])
-    s.field(15, ("Tabulka pokladna (castka). Vypiš, kolik řádků má jinou než kladnou částku, prázdné počítej také.", "Table pokladna (castka). Print how many rows do not have a positive amount, empty ones included."),
+    s.field(15, ("Tabulka pokladna (castka). Vypiš, kolik řádků nemá kladnou částku, řádky s prázdnou částkou počítej také.", "Table pokladna (castka). Print how many rows do not have a positive amount, empty ones included."),
         starter="SELECT COUNT(*) FROM pokladna WHERE castka <= 0;\n",
         solution="SELECT COUNT(*) FROM pokladna WHERE castka IS NULL OR castka <= 0;\n",
         tests=[show_rows({"pokladna": table("castka", [4], [None], [-1])}, [[2]]), show_rows({"pokladna": table("castka", [0])}, [[1]]), hide_rows({"pokladna": table("castka", [8], [3])}, [[0]])])
