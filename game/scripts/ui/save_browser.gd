@@ -7,13 +7,14 @@ signal loaded    ## hra se začala načítat
 signal changed   ## uložení přibylo, zmizelo nebo se přejmenovalo
 
 const ROW_HEIGHT := 62
-const VISIBLE_ROWS := 6
+const MIN_ROWS := 3
 const FILTER_FROM := 6   ## přepínač druhů se ukáže až u delšího seznamu
 
 var selected_slot := GameState.NO_SAVE
 var in_game := false
 var _entries: Array = []   ## uložení odpovídající filtru, v pořadí řádků
 var _filter := "all"
+var _head: HBoxContainer        ## vlevo druhy uložení, vpravo Nové uložení
 var _filters: HBoxContainer
 var _new_button: Button
 var _editor: HBoxContainer
@@ -28,39 +29,34 @@ static var _pictures: Dictionary = {}   ## cesta → [čas souboru, textura]
 
 func _init(p_in_game := false) -> void:
 	in_game = p_in_game
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 10)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	add_child(head)
-	var title := _label(_tr("Uložit / načíst hru", "Save / load game") if in_game
-		else _tr("Uložené hry", "Saved games"), 33, UiTheme.ACCENT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.clip_text = true
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	head.add_child(title)
-	if in_game:
-		_new_button = _button(head, _tr("+ Nové uložení", "+ New save"), open_new_save)
-		_new_button.name = "NewSave"
-		_build_name_editor()
+	_head = HBoxContainer.new()
+	_head.name = "Head"
+	add_child(_head)
 	_filters = HBoxContainer.new()
 	_filters.name = "Filters"
-	add_child(_filters)
+	_filters.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_head.add_child(_filters)
 	var group := ButtonGroup.new()
 	for option in [["all", "Vše", "All"], ["manual", "Ruční", "Manual"], ["auto", "Automatická", "Auto"]]:
 		var b := _button(_filters, _tr(option[1], option[2]), _set_filter.bind(option[0]))
 		b.name = "Filter_" + option[0]
+		b.theme_type_variation = "SectionTab"
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = option[0] == _filter
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if in_game:
+		_new_button = UiTheme.make_primary(_button(_head, _tr("+ Nové uložení", "+ New save"), open_new_save))
+		_new_button.name = "NewSave"
+		_build_name_editor()
 	_scroll = ScrollContainer.new()
 	_scroll.name = "List"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.custom_minimum_size.y = VISIBLE_ROWS * (ROW_HEIGHT + 4) - 4
+	_scroll.custom_minimum_size.y = MIN_ROWS * (ROW_HEIGHT + 4) - 4
 	add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -72,15 +68,15 @@ func _init(p_in_game := false) -> void:
 	_empty.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_empty.custom_minimum_size.y = _scroll.custom_minimum_size.y
 	add_child(_empty)
-	var art := _picture({}, Vector2(192, 108))
+	var art := picture({}, Vector2(192, 108))
 	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_empty.add_child(art)
-	for line in [[_tr("Zatím žádná uložená hra", "No saved games yet"), 33, UiTheme.TEXT],
+	for item in [[_tr("Zatím žádná uložená hra", "No saved games yet"), 33, UiTheme.TEXT],
 			[_tr("Uložit můžeš tlačítkem „+ Nové uložení“ nebo klávesou rychlého uložení.",
 				"Use “+ New save” or the quick save key.") if in_game
 			else _tr("Hra se ukládá sama cestou a ručně z pauzy (Esc).",
 				"The game saves itself as you play, or manually from the pause menu (Esc)."), 22, UiTheme.DIM]]:
-		var l := _label(line[0], line[1], line[2])
+		var l := _label(item[0], item[1], item[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_empty.add_child(l)
@@ -104,8 +100,11 @@ func _ready() -> void:
 func refresh(select_slot := selected_slot) -> void:
 	var all := GameState.saves()
 	var automatic := all.filter(func(e): return e.kind in ["auto", "old"]).size()
-	_filters.visible = all.size() >= FILTER_FROM and automatic > 0 and automatic < all.size()
-	if not _filters.visible:
+	var many := all.size() >= FILTER_FROM and automatic > 0 and automatic < all.size()
+	for button: Button in _filters.get_children():
+		button.visible = many
+	_head.visible = many or in_game
+	if not many:
 		_filter = "all"
 		(_filters.get_node("Filter_all") as Button).set_pressed_no_signal(true)
 	_entries = all.filter(func(e): return _filter == "all" or (e.kind in ["auto", "old"]) == (_filter == "auto"))
@@ -206,7 +205,7 @@ func request_load() -> void:
 	if not in_game:
 		_load(entry.slot)
 		return
-	_confirm("LoadSaveDialog", _tr("Načíst hru", "Load game"),
+	confirm("LoadSaveDialog", _tr("Načíst hru", "Load game"),
 		_tr("Načíst „%s“? Neuložený postup bude ztracen.", "Load “%s”? Unsaved progress will be lost.") % title_of(entry),
 		Loc.t("ui.load"), _load.bind(entry.slot))
 
@@ -215,7 +214,7 @@ func request_overwrite() -> void:
 	var entry := _selected()
 	if not in_game or entry.is_empty() or entry.kind != "manual" or entry.damaged:
 		return
-	_confirm("OverwriteSaveDialog", _tr("Přepsat uložení", "Overwrite save"),
+	confirm("OverwriteSaveDialog", _tr("Přepsat uložení", "Overwrite save"),
 		_tr("Přepsat „%s“ současnou hrou?", "Overwrite “%s” with the current game?") % title_of(entry),
 		_tr("Přepsat", "Overwrite"), func():
 			if GameState.save_game(entry.slot, entry.save_name):
@@ -235,7 +234,7 @@ func request_rename() -> void:
 	field.max_length = GameState.SAVE_NAME_LENGTH
 	field.placeholder_text = Loc.t("ui.save_name")
 	field.text = entry.save_name
-	var dialog := _confirm("RenameSaveDialog", _tr("Přejmenovat uložení", "Rename save"), "", Loc.t("ui.save"), func():
+	var dialog := confirm("RenameSaveDialog", _tr("Přejmenovat uložení", "Rename save"), "", Loc.t("ui.save"), func():
 		if GameState.rename_save(entry.slot, field.text):
 			refresh(entry.slot)
 			changed.emit()
@@ -250,7 +249,7 @@ func request_delete() -> void:
 	var entry := _selected()
 	if entry.is_empty():
 		return
-	_confirm("DeleteSaveDialog", _tr("Smazat uložení", "Delete save"),
+	confirm("DeleteSaveDialog", _tr("Smazat uložení", "Delete save"),
 		_tr("Opravdu smazat „%s“? Tuto akci nelze vrátit.", "Delete “%s”? This cannot be undone.") % title_of(entry),
 		_tr("Smazat", "Delete"), func():
 			var index := _entries.find(entry)
@@ -284,7 +283,7 @@ func _selected() -> Dictionary:
 	return {}
 
 
-func _confirm(dialog_name: String, caption: String, text: String, ok: String, action: Callable,
+func confirm(dialog_name: String, caption: String, text: String, ok: String, action: Callable,
 		content: Control = null) -> ConfirmationDialog:
 	var dialog := ConfirmationDialog.new()
 	dialog.name = dialog_name
@@ -292,7 +291,6 @@ func _confirm(dialog_name: String, caption: String, text: String, ok: String, ac
 	dialog.title = caption
 	dialog.ok_button_text = ok
 	dialog.cancel_button_text = _tr("Zrušit", "Cancel")
-	_style_dialog(dialog)
 	if content:
 		content.custom_minimum_size.x = 460
 		dialog.add_child(content)
@@ -312,23 +310,6 @@ func _confirm(dialog_name: String, caption: String, text: String, ok: String, ac
 	dialog.popup_centered(Vector2i(500, 0))
 	dialog.get_cancel_button().grab_focus()
 	return dialog
-
-
-## Rám dialogu v barvách hry místo šedého okna enginu.
-static func _style_dialog(dialog: AcceptDialog) -> void:
-	var frame := UiTheme.panel_style(Color("#3b2a22"), UiTheme.ACCENT, 2)
-	frame.expand_margin_left = 4
-	frame.expand_margin_right = 4
-	frame.expand_margin_bottom = 4
-	frame.expand_margin_top = 40
-	dialog.add_theme_stylebox_override("embedded_border", frame)
-	dialog.add_theme_stylebox_override("embedded_unfocused_border", frame)
-	dialog.add_theme_color_override("title_color", UiTheme.ACCENT)
-	dialog.add_theme_font_size_override("title_font_size", 22)
-	dialog.add_theme_constant_override("title_height", 36)
-	var page := UiTheme.panel_style(Color("#1a1420"), Color("#57412f"), 2)
-	page.set_content_margin_all(14)
-	dialog.add_theme_stylebox_override("panel", page)
 
 
 func _show_status(text: String) -> void:
@@ -369,21 +350,7 @@ func _row(entry: Dictionary) -> Button:
 	row.toggle_mode = true
 	row.custom_minimum_size.y = ROW_HEIGHT
 	row.tooltip_text = title_of(entry)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var box := StyleBoxFlat.new()
-		box.anti_aliasing = false
-		box.bg_color = Color(0.04, 0.03, 0.06, 0.45)
-		box.border_color = Color("#3b2e3a")
-		box.set_border_width_all(2)
-		if state == "hover":
-			box.bg_color = Color(UiTheme.ACCENT, 0.12)
-		elif state in ["pressed", "hover_pressed"]:
-			box.bg_color = Color(UiTheme.ACCENT, 0.24)
-			box.border_color = UiTheme.ACCENT
-		elif state == "focus":
-			box.bg_color = Color.TRANSPARENT
-			box.border_color = UiTheme.TEXT
-		row.add_theme_stylebox_override(state, box)
+	row.theme_type_variation = "Card"
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -392,7 +359,7 @@ func _row(entry: Dictionary) -> Button:
 	h.offset_top = 4
 	h.offset_bottom = -4
 	row.add_child(h)
-	h.add_child(_picture(entry, Vector2(96, 54)))
+	h.add_child(picture(entry, Vector2(96, 54)))
 	var text := VBoxContainer.new()
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_theme_constant_override("separation", 2)
@@ -400,9 +367,10 @@ func _row(entry: Dictionary) -> Button:
 	h.add_child(text)
 	var first := HBoxContainer.new()
 	text.add_child(first)
-	if entry.kind != "manual":
+	first.add_theme_constant_override("separation", 10)
+	if entry.kind != "manual" and not str(entry.save_name).is_empty():   # bez vlastního jména to říká už titulek
 		first.add_child(_badge(_tr("Rychlé", "Quick") if entry.kind == "quick" else "Auto"))
-	var caption := _line(title_of(entry), UiTheme.TEXT)
+	var caption := line(title_of(entry), UiTheme.TEXT)
 	caption.name = "Title"
 	first.add_child(caption)
 	var when := _label(format_when(entry), 22, UiTheme.ACCENT)
@@ -410,13 +378,13 @@ func _row(entry: Dictionary) -> Button:
 	first.add_child(when)
 	var second := HBoxContainer.new()
 	text.add_child(second)
-	var sub := _line(summary_of(entry), UiTheme.ERROR if entry.damaged else UiTheme.DIM)
+	var sub := line(summary_of(entry), UiTheme.ERROR if entry.damaged else UiTheme.DIM)
 	sub.name = "Summary"
 	second.add_child(sub)
 	var played := _label(format_played(entry.play_time), 22, UiTheme.DIM)
 	played.name = "Played"
 	second.add_child(played)
-	_ignore_mouse(h)
+	ignore_mouse(h)
 	row.pressed.connect(func():
 		select(entry.slot)
 		row.grab_focus())
@@ -454,30 +422,32 @@ func _build_detail() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	_detail.add_child(h)
-	var preview := _picture(entry, Vector2(208, 117))
+	var preview := picture(entry, Vector2(208, 117))
 	preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(preview)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 3)
 	h.add_child(info)
-	var caption := _line(title_of(entry), UiTheme.ACCENT)
+	var caption := line(title_of(entry), UiTheme.ACCENT)
 	caption.name = "Title"
 	info.add_child(caption)
-	var summary := _line(summary_of(entry), UiTheme.ERROR if entry.damaged else UiTheme.TEXT)
+	var summary := line(summary_of(entry), UiTheme.ERROR if entry.damaged else UiTheme.TEXT)
 	summary.name = "Summary"
 	info.add_child(summary)
 	var played := format_played(entry.play_time)
 	var when := format_when(entry)
 	if not played.is_empty():
 		when += _tr(" · hráno ", " · played ") + played
-	var date := _line(when, UiTheme.DIM)
+	var date := line(when, UiTheme.DIM)
 	date.name = "When"
 	info.add_child(date)
 	var actions := HFlowContainer.new()
 	actions.name = "Actions"
 	info.add_child(actions)
 	var load_button := _button(actions, Loc.t("ui.load"), request_load)
+	if not in_game:
+		UiTheme.make_primary(load_button)   # v pauze je hlavní akcí Nové uložení
 	load_button.name = "Load"
 	load_button.disabled = entry.damaged
 	if in_game and entry.kind == "manual" and not entry.damaged:
@@ -485,11 +455,13 @@ func _build_detail() -> void:
 	var rename := _button(actions, _tr("Přejmenovat", "Rename"), request_rename)
 	rename.name = "Rename"
 	rename.disabled = entry.damaged
-	_button(actions, _tr("Smazat", "Delete"), request_delete).name = "Delete"
+	var erase := _button(actions, _tr("Smazat", "Delete"), request_delete)
+	erase.name = "Delete"
+	erase.add_theme_color_override("font_color", UiTheme.ERROR)
 
 
 ## Náhled uložení; bez obrázku nakreslená krajinka v barvě regionu.
-func _picture(entry: Dictionary, size_px: Vector2) -> Control:
+static func picture(entry: Dictionary, size_px: Vector2) -> Control:
 	var texture := _load_picture(str(entry.get("thumbnail", "")))
 	var box: Control
 	if texture:
@@ -552,12 +524,16 @@ static func summary_of(entry: Dictionary) -> String:
 	var cs := Loc.language == "cs"
 	if entry.damaged:
 		return "Poškozené uložení – nejde načíst" if cs else "Damaged save – cannot be loaded"
-	var parts: Array = []
-	if int(entry.region) > 0:
-		parts.append(LearningProgress.region_name(int(entry.region)))
-	parts.append(("úroveň %d" if cs else "level %d") % int(entry.level))
-	parts.append(GameState.coding_language_label(entry.coding_language))
-	return " · ".join(parts)
+	var parts := [region_of(entry), level_of(entry), GameState.coding_language_label(entry.coding_language)]
+	return " · ".join(parts.filter(func(part): return not part.is_empty()))
+
+
+static func region_of(entry: Dictionary) -> String:
+	return LearningProgress.region_name(int(entry.region)) if int(entry.region) > 0 else ""
+
+
+static func level_of(entry: Dictionary) -> String:
+	return ("úroveň %d" if Loc.language == "cs" else "level %d") % int(entry.level)
 
 
 ## „dnes 14:32“, „včera 9:05“, jinak celé datum.
@@ -597,7 +573,7 @@ static func _label(text: String, size_px: int, color: Color) -> Label:
 
 
 ## Jednořádkový text, který se při nedostatku místa zkrátí třemi tečkami.
-static func _line(text: String, color: Color) -> Label:
+static func line(text: String, color: Color) -> Label:
 	var l := _label(text, 22, color)
 	l.clip_text = true
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -618,10 +594,10 @@ static func _badge(text: String) -> Label:
 	return badge
 
 
-static func _ignore_mouse(control: Control) -> void:
+static func ignore_mouse(control: Control) -> void:
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for child in control.get_children():
-		_ignore_mouse(child)
+		ignore_mouse(child)
 
 
 static func _button(parent: Control, text: String, callback: Callable) -> Button:

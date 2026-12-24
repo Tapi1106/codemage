@@ -165,7 +165,7 @@ func test_main_menu_has_art_and_narrow_panel() -> void:
 	var panel: Control = menu.get_node("MenuPanel")
 	var bounds := panel.get_global_transform() * Rect2(Vector2.ZERO, panel.size)
 	assert_lt(bounds.end.x, 960.0, "panel je vlevo a pozadí je vidět")
-	menu.toggle_saves()
+	menu.pages.open("saves")
 	await wait_process_frames(3)
 	bounds = panel.get_global_transform() * Rect2(Vector2.ZERO, panel.size)
 	assert_gt(bounds.size.x, 1000.0, "s otevřenými pozicemi se panel rozšíří")

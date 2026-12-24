@@ -98,17 +98,22 @@ func _fit_window() -> void:
 	fit_panel(win_size)
 
 
-## Okno doprostřed obrazovky. Na větší ploše dostane víc místa obsah, písmo zůstává v celočíselné velikosti a ostré.
-## Teprve když se nevejde ani nejmenší použitelná velikost, okno se zmenší celé.
+## Okno doprostřed obrazovky, nejvýš win_size.
 func fit_panel(smallest: Vector2) -> void:
-	var usable := (get_viewport_rect().size - Vector2(32, 32)).max(Vector2.ONE)
+	fit_control(panel, get_viewport_rect().size, smallest, win_size)
+
+
+## Na větší ploše dostane víc místa obsah, písmo zůstává v celočíselné velikosti a ostré.
+## Teprve když se nevejde ani nejmenší použitelná velikost, prvek se zmenší celý.
+static func fit_control(control: Control, view: Vector2, smallest: Vector2, largest: Vector2) -> void:
+	var usable := (view - Vector2(32, 32)).max(Vector2.ONE)
 	var factor := minf(usable.x / smallest.x, usable.y / smallest.y)
 	if factor >= 1.0:
-		factor = maxf(1.0, floorf(minf(usable.x / win_size.x, usable.y / win_size.y)))
-	var target := (usable / factor).min(win_size)
-	panel.pivot_offset = target * 0.5
-	panel.scale = Vector2.ONE * factor
-	Hud.place(panel, Control.PRESET_CENTER, -target * 0.5, target)
+		factor = maxf(1.0, floorf(minf(usable.x / largest.x, usable.y / largest.y)))
+	var target := (usable / factor).min(largest)
+	control.pivot_offset = target * 0.5
+	control.scale = Vector2.ONE * factor
+	Hud.place(control, Control.PRESET_CENTER, -target * 0.5, target)
 
 
 func ink() -> Color:

@@ -368,7 +368,8 @@ func snapshot() -> Dictionary:
 	return data
 
 
-func save_game(slot: int, save_name := "") -> bool:
+## picture = false: náhled se pořídí až později (_refresh_thumbnail).
+func save_game(slot: int, save_name := "", picture := true) -> bool:
 	if DirAccess.make_dir_recursive_absolute(save_dir()) != OK:
 		return false
 	var data := snapshot()
@@ -383,7 +384,7 @@ func save_game(slot: int, save_name := "") -> bool:
 		data["save_name"] = title
 	if not _write_save_file(save_path(slot), data):
 		return false
-	_store_thumbnail(slot, _capture_for(slot))
+	_store_thumbnail(slot, _capture_for(slot) if picture else null)
 	saved.emit(slot)
 	return true
 
@@ -396,7 +397,12 @@ func _set_aside_autosave(slot: int) -> void:
 	if info.game_id == game_id and Time.get_unix_time_from_system() - info.modified <= AUTOSAVE_KEEP_SECONDS:
 		return
 	flush_thumbnails()
+	# místo uvolní prázdná pozice, pak nejstarší záloha téže hry a teprve nakonec záloha jiné rozehrané hry
 	var free := OLD_AUTOSAVES.size() - 1
+	for i in range(OLD_AUTOSAVES.size() - 1, -1, -1):
+		if save_slot_info(OLD_AUTOSAVES[i]).game_id == info.game_id:
+			free = i
+			break
 	for i in OLD_AUTOSAVES.size():
 		if not has_save(OLD_AUTOSAVES[i]):
 			free = i
@@ -470,9 +476,8 @@ static func flush_thumbnails() -> void:
 	_thumbnail_tasks.clear()
 
 
-## Po příchodu do oblasti se autosave vyfotí znovu, až je scéna opravdu vykreslená.
+## Po příchodu do oblasti se autosave vyfotí, až je scéna opravdu vykreslená.
 func _refresh_thumbnail(slot: int) -> void:
-	_last_thumbnail_key = ""   # snímek pořízený při přepínání scény už dál nepoužívat
 	var image := capture_thumbnail()
 	if image and has_save(slot):
 		_store_thumbnail(slot, image)
@@ -536,9 +541,9 @@ static func _write_save_file(path: String, data: Dictionary) -> bool:
 	return true
 
 
-func autosave() -> void:
+func autosave(picture := true) -> void:
 	if is_inside_tree() and get_tree().get_first_node_in_group("player"):
-		save_game(current_autosave_slot())
+		save_game(current_autosave_slot(), "", picture)
 
 
 static func has_save(slot: int) -> bool:
@@ -794,7 +799,7 @@ func _change_region(scene: String, spawn: Variant, save_on_arrival: bool, gate_a
 	await tree.scene_changed
 	_region_change_pending = false
 	if save_on_arrival:
-		autosave()
+		autosave(false)   # scéna ještě není vykreslená, snímek se pořídí za chvíli
 		tree.create_timer(0.8).timeout.connect(_refresh_thumbnail.bind(current_autosave_slot()))
 	if transition:
 		var reveal := shade.create_tween()

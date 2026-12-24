@@ -9,6 +9,7 @@ Cíl: hráč na každé obrazovce hned vidí, kde je, co může udělat a jak od
 | Barvy, písmo, styly prvků | `game/scripts/ui/ui_theme.gd` | Tlačítka, posuvníky, zaškrtávání, záložky, nabídky a dialogy mají vzhled z motivu. V oknech je znovu nestyluj. |
 | Textury a ikony | `tools/art/ui.py` → `game/assets/ui/` | Jen přes generátor. Ikony oddílů `UiTheme.section_icon("journal")`, drobné prvky `UiTheme.icon("widgets", n)`. |
 | Okno | `GameWindow` | Titulek nebo lišta oddílů, zavírací křížek vpravo nahoře, Esc zavírá. Velikost řeší `fit_panel(nejmenší použitelná velikost)`. |
+| Nabídka a oddíly | `MenuPages` | Hlavní menu a pauza: nabídka vlevo, oddíl vpravo, v úzkém okně se střídají a oddíl má tlačítko Zpět. |
 | Lišta oddílů | `SectionBar` | Deník, Postava, Dovednosti, Znalosti, Mapa, Příručka. Všechna tato okna mají `MAIN_SIZE`, aby při přepínání nic neposkakovalo. |
 
 ## Písmo
@@ -21,7 +22,7 @@ Cíl: hráč na každé obrazovce hned vidí, kde je, co může udělat a jak od
 
 - Tmavý rám (`"book"`) mají všechna okna. Pergamen (`UiTheme.parchment_style()`, text `INK`) je jen pro delší čtení: detail úkolu, příručka, rozhovor, lekce.
 - Seznam vlevo, podrobnosti vpravo. Vybraný řádek je zvýrazněný a akce patří k němu, ne ke každému řádku zvlášť.
-- Na obrazovce je nejvýš jedna hlavní akce: `UiTheme.make_primary(tlačítko)`. Ostatní tlačítka jsou obyčejná, svislé nabídky `UiTheme.make_menu_item(tlačítko)`.
+- Na obrazovce je nejvýš jedna hlavní akce: `UiTheme.make_primary(tlačítko)`. Ostatní tlačítka jsou obyčejná, řádky a volby s více údaji mají `theme_type_variation = "Card"`, svislé nabídky `UiTheme.make_menu_item(tlačítko)`.
 - Mezery: 6 px uvnitř skupiny, 12 px mezi prvky, 20 px mezi sekcemi. Oddíly odděluj nadpisem a místem, ne dalším rámečkem v rámečku.
 - Prázdný stav vždy řekne, co tam bude a jak to získat.
 - Klávesa se ukazuje přes `Controls.key_caption(akce)`, nikdy natvrdo.

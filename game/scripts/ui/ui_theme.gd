@@ -80,6 +80,8 @@ static func _contrast_texture(key: String, original: Texture2D) -> Texture2D:
 		var fill := Color("#fff7df") if paper else Color("#111111")
 		if key == "button_hover" or key == "button_pressed":
 			fill = Color("#383838")
+		if key.begins_with("button_primary"):
+			fill = Color("#ffd23f") if key == "button_primary" else Color("#ffe89a")   # tmavý text hlavní akce
 		if key == "button_disabled":
 			fill = Color("#252525")
 		var image := Image.create(original.get_width(), original.get_height(), false, Image.FORMAT_RGBA8)
@@ -141,7 +143,8 @@ static func icon(sheet: String, index: int, scale := 1) -> AtlasTexture:
 
 
 ## Pořadí ikon oddílů v section_icons.png (tools/art/ui.py).
-const SECTIONS := ["journal", "character", "skills", "knowledge", "map", "guide", "grimoire", "save", "settings", "keys"]
+const SECTIONS := ["journal", "character", "skills", "knowledge", "map", "guide", "grimoire", "save", "settings", "keys",
+	"resume", "quit"]
 
 
 static func section_icon(section: String, scale := 2) -> AtlasTexture:
@@ -291,6 +294,21 @@ static func _style_buttons(t: Theme) -> void:
 		item.content_margin_bottom = 9
 		item.anti_aliasing = false
 		t.set_stylebox(state, "MenuItem", item)
+	var item_focus := panel_style(Color(ACCENT, 0.09), Color(ACCENT, 0.55), 0)
+	item_focus.border_width_left = 4
+	t.set_stylebox("focus", "MenuItem", item_focus)
+	# karta: řádek uložené hry, výběr jazyka, Pokračovat v hlavním menu
+	t.set_type_variation("Card", "Button")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var picked: bool = state in ["pressed", "hover_pressed"]
+		var card := panel_style(Color(0.04, 0.03, 0.06, 0.55), LINE, 2)
+		if picked or state == "hover":
+			card.bg_color = Color("#3a2a1c") if picked else Color("#2a2028")
+			card.border_color = ACCENT if picked else Color(ACCENT, 0.6)
+		elif state == "focus":
+			card.draw_center = false
+			card.border_color = TEXT
+		t.set_stylebox(state, "Card", card)
 	# oddíl v záhlaví okna: ikona a název, otevřený má zlatou linku dole
 	t.set_type_variation("SectionTab", "Button")
 	t.set_type_variation("IconButton", "Button")

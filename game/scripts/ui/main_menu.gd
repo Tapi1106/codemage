@@ -1,14 +1,17 @@
 extends Control
-## Hlavní menu: nová hra, pokračovat (nejnovější uložení), Uložené hry, nastavení, konec.
+## Hlavní menu (D-266): nabídka vlevo přes obrázek světa, nahoře pokračování v poslední hře,
+## vpravo otevřený oddíl (nová hra, uložené hry, nastavení, ovládání, o hře).
 
-var _settings: SettingsPanel
-var saves_panel: VBoxContainer   ## D-174: Uložené hry
-var saves_button: Button
+const NAV_WIDTH := 440.0
+
+var pages: MenuPages
 var saves_browser: SaveBrowser
 var _continue_button: Button
-var _menu_scroll: ScrollContainer
-var _menu_row: BoxContainer
-var _menu_panel: PanelContainer
+var _menu_panel: MarginContainer
+var _choice: VBoxContainer          ## nová hra: výběr jazyka a začátku
+var _skip: VBoxContainer            ## nová hra: test „Už znám základy“
+var _skip_answers: Array = []
+var _new_game_language := "cpp"
 
 
 func _ready() -> void:
@@ -30,9 +33,10 @@ func _ready() -> void:
 	_add_flythrough()
 	var shade := TextureRect.new()
 	var grad := Gradient.new()
-	grad.set_color(0, Color(0.06, 0.04, 0.08, 0.88))
-	grad.set_color(1, Color(0.06, 0.04, 0.08, 0.05))
-	grad.add_point(0.45, Color(0.06, 0.04, 0.08, 0.55))
+	grad.set_color(0, Color(0.05, 0.03, 0.07, 0.94))
+	grad.set_color(1, Color(0.05, 0.03, 0.07, 0.0))
+	grad.add_point(0.32, Color(0.05, 0.03, 0.07, 0.78))
+	grad.add_point(0.62, Color(0.05, 0.03, 0.07, 0.18))
 	var gtex := GradientTexture2D.new()
 	gtex.gradient = grad
 	gtex.width = 256
@@ -43,83 +47,61 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.frame_style())
-	add_child(panel)
-	panel.name = "MenuPanel"
-	_menu_panel = panel
-	var scroll := ScrollContainer.new()
-	_menu_scroll = scroll
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	panel.add_child(scroll)
-	var row := BoxContainer.new()
-	_menu_row = row
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 30)
-	scroll.add_child(row)
-	var col := VBoxContainer.new()
-	col.custom_minimum_size = Vector2(420, 0)
-	col.add_theme_constant_override("separation", 12)
-	row.add_child(col)
+	_menu_panel = MarginContainer.new()
+	_menu_panel.name = "MenuPanel"
+	add_child(_menu_panel)
+	_build_menu()
+	resized.connect(_fit_panel)
+	Loc.language_changed.connect(_on_language_changed)
+	_first_item().grab_focus()
+	Audio.play_music("village")
+
+
+func _build_menu() -> void:
+	var cs := Loc.language == "cs"
+	pages = MenuPages.new(NAV_WIDTH, UiTheme.frame_style(), true, UiTheme.TITLE_SIZE)
+	pages.nav.alignment = BoxContainer.ALIGNMENT_CENTER
+	_menu_panel.add_child(pages)
 	var title := Label.new()
 	title.text = "CodeMage"
 	title.add_theme_font_size_override("font_size", 66)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
-	col.add_child(title)
-	var sub := Label.new()
-	sub.text = "Jazyk nové hry" if Loc.language == "cs" else "New game language"
-	sub.add_theme_color_override("font_color", UiTheme.DIM)
-	col.add_child(sub)
-	var language_choice := OptionButton.new()
-	language_choice.add_item("C++")
-	language_choice.add_item("Python")
-	col.add_child(language_choice)
-	language_choice.item_selected.connect(func(index):
-		_new_game_language = "python" if index == 1 else "cpp"
-		if is_instance_valid(_skip) and _skip.visible:
-			_show_skip_test())
-	_button(col, "Nová hra" if Loc.language == "cs" else "New game",
-		func(): Tutorial.start_new_game(_new_game_language))
-	_button(col, "Už znám základy" if Loc.language == "cs" else "I know the basics", _show_skip_test)
-	_continue_button = _button(col, "Pokračovat" if Loc.language == "cs" else "Continue",
-		_continue_latest)
+	title.add_theme_constant_override("outline_size", 8)
+	pages.nav.add_child(title)
+	_continue_button = Button.new()
 	_continue_button.name = "Continue"
-	saves_button = _button(col, "Uložené hry" if Loc.language == "cs" else "Saved games", toggle_saves)
-	saves_button.toggle_mode = true
-	_button(col, Loc.t("ui.settings"), func():
-		if is_instance_valid(_skip):
-			_skip.hide()
-		saves_panel.visible = false
-		saves_button.set_pressed_no_signal(false)
-		_settings.visible = not _settings.visible
-		_fit_panel.call_deferred()
-		if _settings.visible:
-			_scroll_to_details(_settings)
-	)
-	var footer := HBoxContainer.new()
-	col.add_child(footer)
-	_button(footer, Loc.t("ui.keyboard"), func(): KeyboardSettings.open_from(self)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(footer, Loc.t("ui.credits"), _show_credits).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(footer, Loc.t("ui.quit"), func(): get_tree().quit()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_settings = SettingsPanel.new()
-	_settings.visible = false
-	_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_settings)
-	saves_panel = VBoxContainer.new()
-	saves_panel.name = "SavedGames"
-	saves_panel.visible = false
-	saves_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(saves_panel)
+	_continue_button.theme_type_variation = "Card"
+	_continue_button.custom_minimum_size.y = 104
+	_continue_button.pressed.connect(_continue_latest)
+	pages.nav.add_child(_continue_button)
+	pages.add_page("new", "Nová hra" if cs else "New game", _new_game_page(), "", true)
 	saves_browser = SaveBrowser.new()
 	saves_browser.changed.connect(_refresh_continue)
-	saves_panel.add_child(saves_browser)
+	pages.add_page("saves", "Načíst hru" if cs else "Load game", saves_browser)
+	pages.add_page("settings", Loc.t("ui.settings"), SettingsPanel.new(), "", true)
+	var keyboard := KeyboardSettings.new()
+	keyboard.close_requested.connect(pages.close)
+	pages.add_page("keys", Loc.t("ui.keyboard"), keyboard)
+	pages.add_page("credits", Loc.t("ui.credits"), _credits_page(), "", true)
+	pages.add_action("quit", Loc.t("ui.quit"), func(): get_tree().quit())
+	pages.page_changed.connect(_on_page_changed)
 	_refresh_continue()
-	resized.connect(_fit_panel)
-	row.minimum_size_changed.connect(_fit_panel, CONNECT_DEFERRED)
 	_fit_panel()
-	Audio.play_music("village")
+
+
+## Nový jazyk hned přeloží celé menu; otevřený oddíl zůstane otevřený.
+func _on_language_changed(_language: String) -> void:
+	var rebuild := func():
+		var opened := pages.current
+		_menu_panel.remove_child(pages)
+		pages.queue_free()
+		_build_menu()
+		pages.open(opened)
+	rebuild.call_deferred()
+
+
+func _first_item() -> Button:
+	return pages.nav.get_node("new") if _continue_button.disabled else _continue_button
 
 
 func _add_flythrough() -> void:
@@ -145,85 +127,163 @@ func _add_flythrough() -> void:
 
 
 func _fit_panel() -> void:
-	var viewport_size := get_viewport_rect().size
-	var compact := viewport_size.x < 850.0 or viewport_size.aspect() < 1.25
-	_menu_row.vertical = compact
-	# D-194: bez otevřených podrobností je panel úzký vlevo, ať je vidět pozadí (dřív půlka prázdného okna)
-	var details := _settings.visible or saves_panel.visible or (is_instance_valid(_skip) and _skip.visible)
-	var design_size := Vector2(640, 630) if compact else (Vector2(1120, 680) if details else Vector2(500, 560))
-	if saves_panel.visible and not compact:
-		design_size = Vector2(1300, 700)   # seznam uložení potřebuje víc místa
-	var usable_size := (viewport_size - Vector2(36, 36)).max(Vector2.ONE)
-	var factor := minf(usable_size.x / design_size.x, usable_size.y / design_size.y)
-	if not compact and not details:
-		factor = minf(factor, minf(usable_size.x / 1120.0, usable_size.y / 680.0))
-	_menu_panel.pivot_offset = design_size / 2.0
-	_menu_panel.scale = Vector2.ONE * factor
-	Hud.place(_menu_panel, Control.PRESET_CENTER, -design_size / 2.0, design_size)
-	if not compact and not details:
-		var left := viewport_size.x * 0.07 + design_size.x * (factor - 1.0) / 2.0
-		_menu_panel.position.x = left
+	var view := get_viewport_rect().size
+	pages.compact = view.x < 1100.0 or view.aspect() < 1.25
+	var smallest := Vector2(600, maxf(640.0, pages.nav.get_combined_minimum_size().y))
+	var largest := Vector2(720, 860)
+	if not pages.compact:
+		smallest.x = 1200.0
+		largest.x = 1480.0
+	GameWindow.fit_control(_menu_panel, view - Vector2(32, 0), smallest, largest)
+	# bez otevřeného oddílu zůstane nabídka na stejném místě a zbytek patří obrázku
+	if not pages.compact and pages.current.is_empty():
+		_menu_panel.offset_right = _menu_panel.offset_left + NAV_WIDTH
 
 
-## D-174: Uložené hry – seznam všech uložení (SaveBrowser).
-func toggle_saves() -> void:
-	var open_it := not saves_panel.visible
-	_settings.visible = false
-	if is_instance_valid(_skip):
-		_skip.hide()
-	saves_panel.visible = open_it
-	saves_button.set_pressed_no_signal(open_it)
-	_fit_panel.call_deferred()
-	if open_it:
+func _on_page_changed(id: String) -> void:
+	_fit_panel()
+	if id == "saves":
 		saves_browser.reset_view()
 		saves_browser.focus_selected.call_deferred()
-		_scroll_to_details(saves_panel)
+	elif id == "new":
+		_show_choice()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel") or pages.current.is_empty():
+		return
+	get_viewport().set_input_as_handled()
+	if not (pages.is_open("saves") and saves_browser.handle_escape()):
+		pages.close()
+
+
+# ---------------------------------------------------------------- pokračovat
+
+## Karta s náhledem nejnovějšího platného uložení libovolného druhu (ruční, rychlé i automatické).
 func _refresh_continue() -> void:
-	_continue_button.disabled = GameState.latest_save_slot() == GameState.NO_SAVE
+	for child in _continue_button.get_children():
+		_continue_button.remove_child(child)
+		child.queue_free()
+	var slot := GameState.latest_save_slot()
+	_continue_button.disabled = slot == GameState.NO_SAVE
+	_continue_button.visible = not _continue_button.disabled
+	if _continue_button.disabled:
+		return
+	var entry: Dictionary = GameState.saves().filter(func(e): return e.slot == slot)[0]
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	row.add_theme_constant_override("separation", 14)
+	_continue_button.add_child(row)
+	row.add_child(SaveBrowser.picture(entry, Vector2(156, 88)))
+	var text := VBoxContainer.new()
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 0)
+	row.add_child(text)
+	var caption := SaveBrowser.line("Pokračovat" if Loc.language == "cs" else "Continue", UiTheme.ACCENT)
+	caption.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
+	text.add_child(caption)
+	text.add_child(SaveBrowser.line(SaveBrowser.region_of(entry), UiTheme.TEXT))
+	text.add_child(SaveBrowser.line("%s · %s" % [SaveBrowser.level_of(entry), SaveBrowser.format_when(entry)], UiTheme.DIM))
+	SaveBrowser.ignore_mouse(row)
 
 
-## Pokračovat = nejnovější platné uložení libovolného druhu (ruční, rychlé i automatické).
 func _continue_latest() -> void:
 	var slot := GameState.latest_save_slot()
 	if slot != GameState.NO_SAVE and GameState.load_game(slot):
 		return
 	_refresh_continue()
-	if not saves_panel.visible:
-		toggle_saves()
+	pages.open("saves")
+
+
+# ---------------------------------------------------------------- nová hra
+
+func _new_game_page() -> Control:
+	var cs := Loc.language == "cs"
+	var page := VBoxContainer.new()
+	_skip = null
+	_choice = VBoxContainer.new()
+	_choice.name = "Choice"
+	_choice.add_theme_constant_override("separation", 12)
+	page.add_child(_choice)
+	_note(_choice, "V jakém jazyce budeš psát kouzla?" if cs else "Which language will you write spells in?", UiTheme.TEXT)
+	var languages := HBoxContainer.new()
+	languages.add_theme_constant_override("separation", 12)
+	_choice.add_child(languages)
+	var group := ButtonGroup.new()
+	for option in [
+		["cpp", "C++", "Přesný a rychlý. Určuješ typy a ve druhém dějství pracuješ se skutečným překladačem.",
+			"Precise and fast. You declare types and use a real compiler in the second act."],
+		["python", "Python", "Stručný a čitelný. Bez typů a středníků, všechno spouští vestavěný interpret.",
+			"Short and readable. No types or semicolons, everything runs in the built-in interpreter."]]:
+		languages.add_child(_language_card(option[0], option[1], option[2] if cs else option[3], group))
+	_choice.add_child(_gap())
+	var start := UiTheme.make_primary(_button(_choice, "Začít od prologu" if cs else "Start with the prologue",
+		func(): Tutorial.start_new_game(_new_game_language)))
+	start.name = "StartPrologue"
+	_note(_choice, "Mistryně Ada ti ukáže pohyb, boj i první kouzla. Trvá to asi půl hodiny." if cs
+		else "Master Ada shows you movement, combat and your first spells. It takes about half an hour.")
+	_choice.add_child(_gap())
+	_button(_choice, "Už znám základy" if cs else "I know the basics", _show_skip_test).name = "KnowBasics"
+	_note(_choice, "Tři krátké otázky. Když je zvládneš, začneš rovnou ve vesnici." if cs
+		else "Three short questions. Answer them and you start right in the village.")
+	if GameState.latest_save_slot() != GameState.NO_SAVE:
+		_choice.add_child(_gap())
+		_note(_choice, "Rozehrané hry zůstanou uložené, najdeš je v Načíst hru." if cs
+			else "Your current games stay saved under Load game.")
+	return page
+
+
+func _language_card(id: String, title: String, description: String, group: ButtonGroup) -> Button:
+	var card := Button.new()
+	card.name = "Language_" + id
+	card.theme_type_variation = "Card"
+	card.toggle_mode = true
+	card.button_group = group
+	card.button_pressed = id == _new_game_language
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.pressed.connect(func(): _new_game_language = id)
+	var text := VBoxContainer.new()
+	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	card.add_child(text)
+	var caption := SaveBrowser.line(title, UiTheme.ACCENT)
+	caption.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
+	text.add_child(caption)
+	_note(text, description, UiTheme.TEXT)
+	SaveBrowser.ignore_mouse(text)
+	var grow := func(): card.custom_minimum_size.y = text.get_combined_minimum_size().y + 28.0
+	text.minimum_size_changed.connect(grow)
+	grow.call()
+	return card
+
+
+func _show_choice() -> void:
+	_choice.show()
+	if _skip:
+		_skip.queue_free()
+		_skip = null
 
 
 ## „Už znám základy“ (DESIGN_ONBOARDING §3): 3 otázky; kdo projde, začne rovnou ve vesnici.
-var _skip: VBoxContainer
-var _skip_answers: Array = []
-var _new_game_language := "cpp"
-
-
 func _show_skip_test() -> void:
-	_settings.visible = false
-	saves_panel.visible = false
-	saves_button.set_pressed_no_signal(false)
-	if _skip:
-		_skip.queue_free()
+	_show_choice()
+	_choice.hide()
+	var cs := Loc.language == "cs"
 	_skip = VBoxContainer.new()
 	_skip.name = "SkipTest"
 	_skip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skip.add_theme_constant_override("separation", 8)
-	_settings.get_parent().add_child(_skip)
-	_fit_panel.call_deferred()
+	_choice.get_parent().add_child(_skip)
+	pages.scroll_of("new").scroll_vertical = 0
 	var qs := Tutorial.skip_questions(_new_game_language)
 	_skip_answers = []
 	_skip_answers.resize(qs.size())
 	_skip_answers.fill(-1)
 	var feedback := VBoxContainer.new()
+	feedback.add_theme_constant_override("separation", 12)
 	feedback.hide()
 	for i in qs.size():
-		var l := Label.new()
-		l.text = "%d. %s" % [i + 1, Tutorial.txt(qs[i].q)]
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_color_override("font_color", UiTheme.ACCENT)
-		_skip.add_child(l)
+		_note(_skip, "%d. %s" % [i + 1, Tutorial.txt(qs[i].q)], UiTheme.ACCENT)
 		var group := ButtonGroup.new()
 		for j in qs[i].options.size():
 			var b := CheckBox.new()
@@ -234,29 +294,14 @@ func _show_skip_test() -> void:
 					_skip_answers[i] = j
 					feedback.hide())
 			_skip.add_child(b)
-	var go := Button.new()
-	go.text = "Vyhodnotit" if Loc.language == "cs" else "Check"
+	var go := UiTheme.make_primary(_button(_skip, "Vyhodnotit" if cs else "Check", _submit_skip_test.bind(feedback)))
 	go.name = "Evaluate"
-	go.pressed.connect(_submit_skip_test.bind(feedback))
-	_skip.add_child(go)
+	_button(_skip, "Zpět na výběr" if cs else "Back to the choice", _show_choice)
 	_skip.add_child(feedback)
-	var l := Label.new()
-	l.text = "Něco nesedí – nevadí! Prolog s mistryní Adou ti základy ukáže za půl hodiny." if Loc.language == "cs" else "Not quite – the prologue will teach you."
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	feedback.add_child(l)
-	var b := Button.new()
-	b.text = "Začít prologem" if Loc.language == "cs" else "Start the prologue"
-	b.pressed.connect(func(): Tutorial.start_new_game(_new_game_language))
-	feedback.add_child(b)
-	_scroll_to_details(_skip)
-
-
-func _scroll_to_details(details: Control) -> void:
-	if not _menu_row.vertical:
-		return
-	await get_tree().process_frame
-	if is_instance_valid(details) and details.visible:
-		_menu_scroll.scroll_vertical = roundi(details.position.y)
+	_note(feedback, "Něco nesedí – nevadí! Prolog s mistryní Adou ti základy ukáže za půl hodiny." if cs
+		else "Not quite – the prologue will teach you.", UiTheme.WARN)
+	_button(feedback, "Začít od prologu" if cs else "Start with the prologue",
+		func(): Tutorial.start_new_game(_new_game_language))
 
 
 func _submit_skip_test(feedback: VBoxContainer) -> void:
@@ -264,18 +309,30 @@ func _submit_skip_test(feedback: VBoxContainer) -> void:
 		Tutorial.skip_prologue(true, _new_game_language)
 		return
 	feedback.show()
+	pages.scroll_of("new").ensure_control_visible.call_deferred(feedback)
 
 
-func _show_credits() -> void:
-	var credits := AcceptDialog.new()
-	credits.title = Loc.t("ui.credits")
-	credits.dialog_text = Loc.t("ui.credits_text").replace("\\n", "\n")
-	credits.ok_button_text = Loc.t("ui.credits_close")
-	credits.theme = UiTheme.get_theme()
-	credits.confirmed.connect(credits.queue_free)
-	credits.canceled.connect(credits.queue_free)
-	add_child(credits)
-	credits.popup_centered(Vector2i(610, 280))
+# ---------------------------------------------------------------- drobnosti
+
+func _credits_page() -> Control:
+	var page := VBoxContainer.new()
+	_note(page, Loc.t("ui.credits_text").replace("\\n", "\n"), UiTheme.TEXT)
+	return page
+
+
+func _note(parent: Control, text: String, color := UiTheme.DIM) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", color)
+	parent.add_child(l)
+	return l
+
+
+func _gap() -> Control:
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 8
+	return gap
 
 
 func _button(parent: Control, text: String, cb: Callable) -> Button:

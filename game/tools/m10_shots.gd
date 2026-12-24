@@ -49,7 +49,7 @@ func _initialize() -> void:
 	g.quest_editor.close()
 	# nastavení s výběrem kompilátoru (pauza → Nastavení)
 	g.pause_menu.open()
-	g.pause_menu.settings_panel.visible = true
+	g.pause_menu.pages.open("settings")
 	for i in 5: await process_frame
 	g.pause_menu.settings_panel.fill_compilers(g.pause_menu.settings_panel.find_child("CompilerPick", true, false))
 	await _shot(d + "/m10_settings.png")

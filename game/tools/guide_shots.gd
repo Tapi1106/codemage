@@ -19,7 +19,7 @@ func _initialize() -> void:
 		await _shot(out_dir + "/guide_%d.png" % i)
 	v.guide_book.close()
 	v.pause_menu.open()
-	v.pause_menu._toggle_settings()
+	v.pause_menu.pages.open("settings")
 	await create_timer(0.4).timeout
 	await _shot(out_dir + "/settings.png")
 	quit()

@@ -164,7 +164,7 @@ func test_browser_empty_state() -> void:
 	assert_true(browser._empty.visible)
 	assert_false(browser._scroll.visible)
 	assert_false(browser._detail.visible)
-	assert_false(browser._filters.visible)
+	assert_false(browser._head.visible)
 	assert_null(browser.find_child("NewSave", true, false), "v hlavním menu se jen načítá")
 
 

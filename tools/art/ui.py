@@ -191,6 +191,10 @@ SECTION_ICONS = {      # . průhledná, # tmavý obrys doplní outline()
     "settings": ["", "", "......mmm", "...mm.mmm.mm", "...mmmmmmmmm", "....mmkkkmm", "..mmmk...kmmm", "..mmmk...kmmm", "..mmmk...kmmm",
                  "....mmkkkmm", "...mmmmmmmmm", "...mm.mmm.mm", "......mmm"],
     "keys": ["", "", "", "..mmmmmmmmmm", "..mkkmkkmkkm", "..mkkmkkmkkm", "..mmmmmmmmmm", "..mkmkkkkmkm", "..mkmkkkkmkm", "..mmmmmmmmmm"],
+    "resume": ["", "", "....g", "....ggg", "....ggggg", "....ggggggg", "....ggggggggg", "....ggggggggg", "....ggggggg", "....ggggg",
+               "....ggg", "....g"],
+    "quit": ["", "", "..wwwwwww", "..wkkkkkw", "..wkkkkkw..y", "..wkkkkkw..yy", "..wkkyyyyyyyyy", "..wkkyyyyyyyyy", "..wkkkkkw..yy",
+             "..wkkkkkw..y", "..wkkkkkw", "..wkkkkkw", "..wwwwwww"],
 }
 LEGEND = {"c": "cream", "b": "denim", "t": "tan", "v": "violet", "p": "peach", "k": "black", "g": "gold", "y": "yellow",
           "l": "leaf", "r": "brick", "w": "clay", "m": "mist"}
@@ -198,7 +202,7 @@ LEGEND = {"c": "cream", "b": "denim", "t": "tan", "v": "violet", "p": "peach", "
 
 def section_icons() -> Image.Image:
     """Ikony oddílů knihy mága 16×16 v pořadí SECTION_ICONS (deník, postava, dovednosti, znalosti, mapa, příručka,
-    grimoár, uložení, nastavení, ovládání)."""
+    grimoár, uložení, nastavení, ovládání, pokračovat, odejít)."""
     from common import from_ascii, outline
     sheet = blank(16 * len(SECTION_ICONS), 16)
     for k, rows in enumerate(SECTION_ICONS.values()):

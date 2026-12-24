@@ -13,7 +13,7 @@ func _initialize() -> void:
 	root.add_child(menu)
 	await create_timer(0.4).timeout
 	await _shot(out_dir + "/menu.png")
-	menu.saves_button.pressed.emit()
+	menu.pages.open("saves")
 	await create_timer(0.3).timeout
 	await _shot(out_dir + "/saves.png")
 	quit()

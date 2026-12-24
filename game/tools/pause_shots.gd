@@ -12,7 +12,7 @@ func _initialize() -> void:
 	root.add_child(v)
 	await create_timer(0.6).timeout
 	v.pause_menu.open()
-	v.pause_menu._toggle_settings()
+	v.pause_menu.pages.open("settings")
 	await create_timer(0.4).timeout
 	await _shot(out_dir + "/settings.png")
 	var pick: OptionButton = v.pause_menu.settings_panel.find_child("editor_font_size", true, false)
@@ -20,7 +20,7 @@ func _initialize() -> void:
 	await create_timer(0.3).timeout
 	await _shot(out_dir + "/font_popup.png")
 	pick.get_popup().hide()
-	v.pause_menu._toggle_keyboard()
+	v.pause_menu.pages.open("keys")
 	await create_timer(0.4).timeout
 	await _shot(out_dir + "/keyboard.png")
 	quit()
