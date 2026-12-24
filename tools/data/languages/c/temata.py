@@ -52,7 +52,7 @@ def fill(c):
     tema(c, "loops", 3, ("Počítaný průchod", "A counted loop"),
         ("for začne nastavením počítadla. Před každým průchodem ověří podmínku a po něm provede krok.",
          "for starts with a counter initialiser. Before each iteration it checks the condition and afterwards executes the increment."),
-        ("S výchozí nulou a podmínkou i < n proběhne přesně n průchodů.", "Starting at zero with i < n gives exactly n iterations."),
+        ("Pokud i začíná na 0, po každém průchodu vzroste o 1 a n je nezáporné, podmínka i < n dá přesně n průchodů.", "If i starts at zero and increases by one each time and n is non-negative, i < n gives exactly n iterations."),
         "int vysledek = 0;\nfor (int i = 0; i < {v}; i++) vysledek += i;", 4, ["6", "10", "4"],
         ("Přičtou se 0, 1, 2 a 3.", "The loop adds 0, 1, 2 and 3."),
         ("Sečti čísla od 1 do n včetně.", "Sum the numbers from 1 through n."), """
@@ -74,8 +74,8 @@ def fill(c):
         ("Další volání musí změnit vstup směrem k základnímu případu.", "Each call must move the input towards the base case."),
         "int vysledek = vrstvy({v});", 3, ["6", "3", "8"],
         ("Tři vrstvy přidají po dvou, základní případ přidá nulu.", "Three layers add two each and the base case adds zero."),
-        ("Vrať trojnásobek n rekurzivním přičítáním trojek. Pro n rovné nule vrať 0.",
-         "Return three times n by recursively adding threes. Return 0 for n equal to zero."),
+        ("Vrať trojnásobek nezáporného n rekurzivním přičítáním trojek. Pro n rovné nule vrať 0.",
+         "Return three times non-negative n by recursively adding threes. Return 0 for n equal to zero."),
         "if (n == 0) return 0;\nreturn 3 + cviceni(n - 1);",
         uvod=funkce("int vrstvy(int n)", "if (n == 0) return 0;\nreturn 2 + vrstvy(n - 1);"))
     tema(c, "arrays", 5, ("Pole a délka", "Arrays and lengths"),
@@ -87,8 +87,8 @@ def fill(c):
         ("Z pole {2, 4, n} vrať poslední prvek zmenšený o první.", "From array {2, 4, n}, return the last element minus the first."),
         "int cisla[] = {2, 4, n};\nreturn cisla[2] - cisla[0];")
     tema(c, "string", 5, ("Koncová nula v textu", "The terminating zero in a string"),
-        ("Řetězec v C je pole znaků. Znak '\\0' označuje konec. strlen z <string.h> počítá znaky před ním.",
-         "A C string is an array of characters. '\\0' marks the end. strlen from <string.h> counts the characters before it."),
+        ("Řetězec v C je pole znaků. Znak '\\0' označuje konec. strlen z <string.h> počítá bajty před ním. Písmena v této ukázce zabírají po jednom bajtu.",
+         "A C string is an array of characters. '\\0' marks the end. strlen from <string.h> counts the bytes before it. Each letter in this example occupies one byte."),
         ("Koncová nula zabírá místo v poli. Do délky textu se nepočítá.", "The terminating zero occupies a slot in the array. It is not part of the text length."),
         "char napis[] = \"kovarna\";\nnapis[{v}] = '\\0';\nint vysledek = strlen(napis);", 3, ["3", "4", "7"],
         ("Text čtený od začátku končí na indexu 3.", "Text read from the start ends at index 3."),
@@ -168,8 +168,8 @@ def fill(c):
         ("Před použitím nastav počítadla na nulu a zkontroluj rozsah hodnot.", "Zero the counters before use and check the possible value range."),
         "int pocty[4] = {0};\npocty[2]++;\npocty[{v}]++;\nint vysledek = pocty[2];", 2, ["2", "1", "0"],
         ("Obě navýšení míří na stejný index.", "Both increments reach the same index."),
-        ("Přiřaď n a n + 1 do tří přihrádek podle zbytku po dělení třemi. Vrať četnost přihrádky 0.",
-         "Assign n and n + 1 to three bins by their remainder modulo three. Return the count in bin 0."),
+        ("Dostaneš nezáporné n. Přiřaď n a n + 1 do tří přihrádek podle zbytku po dělení třemi. Vrať počet v přihrádce 0.",
+         "Given a non-negative n, assign n and n + 1 to three bins by their remainder modulo three. Return the count in bin 0."),
         "int pocty[3] = {0};\npocty[n % 3]++;\npocty[(n + 1) % 3]++;\nreturn pocty[0];")
     tema(c, "c_allocation", 13, ("Vyhrazení a uvolnění", "Allocation and release"),
         ("malloc vyhradí bajty, calloc vyhradí prvky a nastaví všechny bajty na nulu. Alokace může vrátit NULL. Vlastník paměti ji po použití uvolní voláním free.",
@@ -177,8 +177,8 @@ def fill(c):
         ("Hodnotu potřebnou po free si přečti ještě před ním.", "Read any value you need after free before calling it."),
         "int *p = calloc({v}, sizeof(int));\nif (p == NULL) return 1;\nint vysledek = p[0];\nfree(p);", 4, ["0", "4", "1"],
         ("První prvek nulovaného pole je 0.", "The first element of the zeroed array is 0."),
-        ("Vyhraď pole n hodnot int. Zapiš n do prvního prvku, přečti ho a paměť uvolni. Při selhání vrať −1.",
-         "Allocate an array of n ints. Store n in the first element, read it back and release the storage. Return −1 if allocation fails."),
+        ("Pro kladné n vyhraď pole n hodnot int. Zapiš n do prvního prvku, přečti ho a paměť uvolni. Při selhání vrať −1.",
+         "Given positive n, allocate an array of n ints. Store n in the first element, read it back and release the storage. Return −1 if allocation fails."),
         "int *p = malloc(n * sizeof(int));\nif (p == NULL) return -1;\np[0] = n;\nint x = p[0];\nfree(p);\nreturn x;",
         uvod="#include <stdlib.h>\n")
     tema(c, "c_cleanup", 14, ("Jeden úklid pro různé větve", "One cleanup for several branches"),
@@ -192,8 +192,8 @@ def fill(c):
         "int *p = malloc(sizeof(int));\nif (!p) return -2;\n*p = n;\nint stav = *p > 10 ? -1 : *p;\nfree(p);\nreturn stav;",
         uvod="#include <stdlib.h>\n")
     tema(c, "c_assert", 15, ("Ověření předpokladu", "Checking an assumption"),
-        ("assert z <assert.h> ověří podmínku. Pokud neplatí, běh skončí. Při psaní testu do ní dej očekávaný výsledek.",
-         "assert from <assert.h> checks a condition. A false condition stops execution. In a test, compare the actual result with the expected one."),
+        ("assert z <assert.h> ověří podmínku a ukončí běh, pokud neplatí. V testu pomocí podmínky porovnej skutečný výsledek s očekávaným. Ve skutečném C jde kontroly assert vypnout, pokud je při načtení hlavičky definované makro NDEBUG.",
+         "assert from <assert.h> checks a condition and stops execution if it is false. Use the condition to compare the actual result with the expected one in a test. In standard C, assert checks are disabled if NDEBUG is defined when the header is included."),
         ("assert neslouží k běžnému odmítnutí špatného vstupu. Tam použij dohodnutý chybový kód.",
          "assert isn't for routine rejection of invalid input. Use an agreed error code for that."),
         "int vysledek = {v};\nassert(vysledek < 10);", 8, ["8", "1", "0"],

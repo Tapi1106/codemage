@@ -60,7 +60,8 @@ def fill(c):
         double vzdalenost = 6.0;
         int zivoty = 40;
         int zasah = vzdalenost < 4 || zivoty < 50; // [EDIT]
-        """, ("Které části podmínky stačí platit, aby vlk kousl?", "Which parts of the condition are enough for the wolf to bite?"),
+        """, ("Podívej se, která část podmínky vlkovi právě dovoluje kousnout.",
+              "Find which part of the condition currently lets the wolf bite."),
         hit="zasah", damage="20")
     kouzlo(c, "r2_obe_hlavy", "LIGHTNING", """
         int stit = 0;
@@ -103,8 +104,8 @@ def fill(c):
             sila += 4;
             vyska -= 2; // [EDIT]
         }
-        """, ("Jak dostaneš výšku na nulu menším počtem kroků?",
-              "How can the height reach zero in fewer steps?"))
+        """, ("Jak může výška klesnout na nulu nebo níž za méně průchodů?",
+              "How can the height reach zero or below in fewer iterations?"))
 
     kouzlo(c, "r4_katalog", "ARCANE", "int sila = svazky(6); // [EDIT]",
         ("Nula polic je základní případ rekurze.", "Zero shelves is the recursion's base case."),
@@ -130,7 +131,8 @@ def fill(c):
     kouzlo(c, "r5_jed", "EARTH", """
         char dech[] = "sssss"; // [EDIT]
         int sila = strlen(dech) * 5;
-        """, ("strlen počítá znaky před koncovou nulou.", "strlen counts characters before the terminating zero."),
+        """, ("strlen počítá bajty před koncovou nulou. Každé s tu zabere jeden bajt.",
+              "strlen counts bytes before the terminating zero. Each s here takes up one byte."),
         uvod="#include <string.h>\n")
     kouzlo(c, "r5_utoky", "LIGHTNING", """
         int udery[2] = {7, 9}; // [EDIT]
@@ -154,8 +156,8 @@ def fill(c):
         (void)slaba;
         int *p = &rana; // [EDIT]
         int sila = *p;
-        """, ("& vezme adresu hodnoty, * přečte hodnotu na adrese.",
-              "& takes a value's address and * reads the value at that address."))
+        """, ("Pomocí & získáš adresu proměnné a pomocí * na ní přečteš uloženou hodnotu.",
+              "Use & to obtain a variable's address and * to read the value stored there."))
 
     kouzlo(c, "r7_dedictvi", "FIRE", """
         Znak predek = {6};
