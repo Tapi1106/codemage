@@ -102,7 +102,9 @@ def fill(c):
         """),
         tests=[show([3], 60), show([4], 100), hide([1], 10, "jeden trám"), hide([0], 0, "žádný trám")],
         hints=[("Co zbyde v celkem z předchozího kola, když do ní zapíšeš znovu?", "What is left of the previous round in celkem when you write to it again?"),
-               ("= starou hodnotu přepíše, += k ní přičte.", "= overwrites the old value, += adds to it.")])
+               ("= starou hodnotu přepíše, += k ní přičte.", "= overwrites the old value, += adds to it.")],
+        similar=(("Sudy ve sklepě", "Barrels in the cellar"), "int objem(int sudy) {\n    int celkem = 0;\n    for (int i = 0; i < sudy; i++) {\n        celkem += 50;\n    }\n    return celkem;\n}",
+                 ("Sčítač vznikne před cyklem a v každém kole se k němu jen přičítá.", "The accumulator is created before the loop and each round only adds to it.")))
 
     c.fix("r3_q04", "sage", ("Oprav: mudrcovo sestupování", "Fix: the sage's descent"),
         ("Mudrc Orm schází z hory po třech sázích na jeden krok a počítá kroky. Když výška není násobkem tří, nikdy se nezastaví. Oprav to.",
@@ -243,7 +245,9 @@ def fill(c):
         """),
         tests=[show([2], 5), show([3], 14), show([4], 30), hide([0], 0, "nic nestaví"), hide([1], 1, "jen vrchol"), hide([10], 385)],
         hints=[("Spočítej pyramidu o třech patrech na papíře a všimni si, co se opakuje.", "Work out a three-tier pyramid on paper and notice what repeats."),
-               ("Projdi patra cyklem a v každém přičti plochu toho patra.", "Walk through the tiers with a loop and add the area of each one.")])
+               ("Projdi patra cyklem a v každém přičti plochu toho patra.", "Walk through the tiers with a loop and add the area of each one.")],
+        scene=("Stavitel naskládá pyramidu o {0} patrech z {result} kvádrů.", "The builder stacks a pyramid of {0} tiers from {result} blocks.",
+               "Stavitel si objedná {result} kvádrů a pyramida o {0} patrech z nich nevyjde.", "The builder orders {result} blocks and a {0}-tier pyramid does not work out."))
 
     c.fix("r3_q10", "miner", ("Oprav: šachovnicové pole", "Fix: the chequered floor"),
         ("Horník označuje ve štole políčka jako na šachovnici a chce vědět, kolik jich obarví (to první ano, sousední ne). Smyčka se ale zasekne. Najdi proč.",

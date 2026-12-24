@@ -149,7 +149,9 @@ def fill(c):
         hints=[("Dva druhy sdílejí stejnou polici. Jejich case mohou stát hned pod sebou.",
                 "Two kinds share one shelf. Their case labels can stand right under each other."),
                ("switch skočí na odpovídající case a pokračuje dolů. default chytí všechny ostatní hodnoty.",
-                "switch jumps to the matching case and carries on downwards. default catches every other value.")])
+                "switch jumps to the matching case and carries on downwards. default catches every other value.")],
+        scene=("Bylinkářka uloží druh {0} na polici {result}.", "The herbalist puts kind {0} on shelf {result}.",
+               "Bylinkářka hledá polici {result} a druh {0} tam rozhodně nepatří.", "The herbalist looks for shelf {result}, and kind {0} certainly does not belong there."))
 
     c.fix("r2_q06", "hermit", ("Oprav: čaj, který se louhuje moc dlouho", "Fix: the tea that steeps too long"),
         ("Poustevník louhuje mátu 3 minuty, šípek 5 minut a všechno ostatní 10 minut. Máta je číslo 1, šípek 2. Máta mu ale vychází pětiminutová. Najdi chybu.",
@@ -275,7 +277,9 @@ def fill(c):
                hide([121, 0, True], False, "hluboko i pro koně"), hide([30, 5, False], False, "silný proud")],
         hints=[("Jsou dvě cesty, jak se dostat na druhou stranu. Napiš si je zvlášť.", "There are two ways to get across. Write them down separately."),
                ("Uvnitř jedné cesty musí platit všechno (&&), mezi cestami stačí jedna (||). Závorky to udrží pohromadě.",
-                "Inside one way everything must hold (&&), between the ways one is enough (||). Brackets keep it together.")])
+                "Inside one way everything must hold (&&), between the ways one is enough (||). Brackets keep it together.")],
+        similar=(("Kdo smí do stodoly", "Who may enter the barn"), "#include <stdbool.h>\n\nbool smi(int vek, bool svicka, bool hospodar) {\n    return (vek >= 12 && !svicka) || hospodar;\n}",
+                 ("Dvě cesty spojené ||, uvnitř první cesty musí platit obojí.", "Two ways joined by ||, and inside the first one both things must hold.")))
 
     c.modify("r2_q10", "ranger", ("Uprav: noční stráž", "Modify: the night watch"),
         ("Funkce odhaduje nebezpečí podle zvířete: 1 zajíc, 2 vlk, 3 medvěd, ostatní 1 bod. Přidej divočáka (číslo 4) za 2 body. Když je noc (noc je 1), přičti 2 body všemu, co má víc než 0.",
