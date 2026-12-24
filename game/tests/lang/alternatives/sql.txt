@@ -1,3 +1,497 @@
 ### r3_q05
 SELECT SUM(druh = 'železo'), SUM(CASE WHEN druh = 'železo' THEN vaha END)
 FROM voziky;
+
+### r1_q01
+-- kolik zbyde po koupi vědra
+SELECT truhla.zlataky - truhla.vedro AS zbyde
+FROM truhla;
+
+### r1_q01
+select (zlataky-vedro) "zbývá zlaťáků" from truhla
+
+### r1_e3
+SELECT druh, na_plechu + na_plechu + na_plechu + 2 AS za_den
+FROM pecivo;
+
+### r1_e3
+WITH tri_plechy AS (
+    SELECT druh, 3 * na_plechu AS kusy FROM pecivo
+)
+SELECT druh, kusy + 2 AS celkem
+FROM tri_plechy;
+
+### r1_e4
+SELECT majitel || ': ' || vejce AS cedulka
+FROM kosiky;
+
+### r1_e4
+SELECT majitel||': '||vejce
+FROM kosiky;
+
+### r1_q02
+SELECT kdo, vejce * cena - 2 * cena AS trzba
+FROM kosiky;
+
+### r1_q02
+SELECT k.kdo, k.cena * (k.vejce - 2)
+FROM kosiky AS k;
+
+### r1_q03
+SELECT jmeno, rezerva + kone * 24 AS hrebiky
+FROM staje;
+
+### r1_q03
+SELECT jmeno AS jmeno,
+       kone * 4 * 6 + rezerva AS "hrebiky"
+FROM staje
+
+### r1_q04
+SELECT latka, 1.0 * cena / lokty AS za_loket
+FROM stucky;
+
+### r1_q04
+SELECT latka, CAST(cena AS REAL) / lokty AS za_loket
+FROM stucky;
+
+### r1_v2
+SELECT vec, 4 * kusy AS nyty
+FROM zakazky;
+
+### r1_v2
+SELECT zakazky.vec, kusy + kusy + kusy + kusy AS nyty FROM zakazky;
+
+### r1_q09
+SELECT cil, (minuty / 60) || ' h ' || (minuty - minuty / 60 * 60) || ' min' AS trva
+FROM cesty;
+
+### r1_q09
+WITH c AS (SELECT cil, minuty / 60 AS h, minuty % 60 AS m FROM cesty)
+SELECT cil, printf('%d h %d min', h, m) AS trva
+FROM c;
+
+### r1_road_lanterns
+SELECT misto,
+       (delka * sirka * 3) / 10 AS voziky,
+       (delka * sirka * 3) % 10 AS kbeliky
+FROM vymoly;
+
+### r1_road_lanterns
+WITH potreba AS (
+    SELECT misto, 3 * delka * sirka AS celkem
+    FROM vymoly
+)
+SELECT misto, celkem / 10, celkem - (celkem / 10) * 10
+FROM potreba;
+
+### r1_shrine_ward
+SELECT kamen, CASE WHEN svetlo >= 5 AND praskliny <= 2 THEN 1 ELSE 0 END AS drzi
+FROM kameny;
+
+### r1_shrine_ward
+SELECT kamen, IIF(svetlo < 5 OR praskliny > 2, 0, 1)
+FROM kameny;
+
+### field_01_1
+SELECT (cena - 2) * kusy AS celkem FROM nakup;
+
+### field_01_2
+SELECT (rano + vecer) / 2.0 AS prumer
+FROM vazeni;
+
+### field_01_3
+SELECT cislo - cislo / 10 * 10
+FROM zamky;
+
+### field_01_4
+SELECT printf('Zbývá %d', kusy)
+FROM sipy;
+
+### field_01_5
+SELECT runa, sila + sila
+FROM runy;
+
+### field_01_6
+SELECT lano.metry * 100 AS centimetry FROM lano
+
+### field_01_7
+SELECT format('%s, %s', jmeno, remeslo)
+FROM listek;
+
+### r2_q02
+SELECT znacka
+FROM kmeny
+WHERE prumer >= 30 AND suchy = 1;
+
+### r2_q02
+SELECT znacka
+FROM kmeny
+WHERE NOT prumer < 30 AND suchy = 1;
+
+### r2_q03
+SELECT nazev
+FROM houby
+WHERE jedla = 1 AND cervy = 0;
+
+### r2_q03
+SELECT nazev FROM houby
+WHERE jedla AND NOT cervy;
+
+### r2_q04
+SELECT bylina
+FROM kosik
+WHERE bylina = 'máta' OR bylina = 'meduňka' OR bylina = 'šalvěj';
+
+### r2_q04
+SELECT bylina FROM kosik WHERE bylina IN ('šalvěj', 'meduňka', 'máta');
+
+### r2_q06
+SELECT jmeno
+FROM hoste
+WHERE zvire = 'veverka' OR zvire = 'sýkora';
+
+### r2_q06
+SELECT jmeno
+FROM hoste
+WHERE zvire IN ('veverka', 'sýkora');
+
+### r2_q07
+SELECT znacka
+FROM stromy
+WHERE (druh = 'dub' OR druh = 'buk') AND vek > 80;
+
+### r2_q07
+SELECT znacka FROM stromy WHERE vek >= 81 AND druh IN ('dub','buk');
+
+### r2_q09
+SELECT nazev
+FROM police
+WHERE LOWER(nazev) LIKE '%list%' AND hrsti > 2;
+
+### r2_q09
+SELECT nazev FROM police
+WHERE INSTR(nazev, 'list') > 0 AND hrsti >= 3
+   OR INSTR(nazev, 'List') > 0 AND hrsti >= 3;
+
+### r2_q10
+SELECT jmeno
+FROM pocestni
+WHERE zbran <> 'meč' AND zbran <> 'kuše' AND jmeno NOT LIKE 'Černý%';
+
+### r2_q10
+SELECT jmeno FROM pocestni
+WHERE NOT (zbran IN ('meč', 'kuše') OR SUBSTR(jmeno, 1, 5) = 'Černý');
+
+### field_02_1
+SELECT jmeno FROM brasny WHERE NOT vaha <= 5;
+
+### field_02_2
+SELECT misto
+FROM pasti
+WHERE ulovek = 0 AND nastrazena = 1;
+
+### field_02_3
+SELECT cislo FROM klice WHERE stav != 'rezavý';
+
+### field_02_4
+SELECT nazev
+FROM svitky
+WHERE SUBSTR(nazev, 1, 4) = 'Oheň';
+
+### field_02_5
+SELECT cislo
+FROM truhly
+WHERE zamek = 'dřevěný' OR zamek = 'měděný';
+
+### field_02_6
+SELECT barva FROM svice WHERE delka BETWEEN 3 AND 7;
+
+### field_02_7
+SELECT kdo
+FROM prichozi
+WHERE druh LIKE 'vlk';
+
+### field_02_8
+SELECT jmeno
+FROM kasa
+WHERE medaky >= 3 AND zbozi = 'uhlí';
+
+### r3_q02
+SELECT jmeno
+FROM stado
+ORDER BY vek DESC
+LIMIT 2;
+
+### r3_q02
+SELECT jmeno FROM stado ORDER BY vek desc LIMIT 2
+
+### r3_q03
+SELECT znacka
+FROM tramy
+ORDER BY delka DESC
+LIMIT 3;
+
+### r3_q03
+SELECT znacka
+FROM tramy
+ORDER BY -delka
+LIMIT 0, 3;
+
+### r3_q04
+SELECT COUNT(DISTINCT kupec)
+FROM pruchody;
+
+### r3_q04
+SELECT COUNT(*)
+FROM (SELECT kupec FROM pruchody GROUP BY kupec);
+
+### r3_q05
+SELECT COUNT(*) AS pocet, SUM(vaha) AS celkem FROM voziky WHERE druh = 'železo'
+
+### r3_q05
+WITH zelezne AS (
+    SELECT vaha FROM voziky WHERE druh = 'železo'
+)
+SELECT (SELECT COUNT(*) FROM zelezne), (SELECT SUM(vaha) FROM zelezne);
+
+### r3_q07
+SELECT jmeno
+FROM stado
+ORDER BY vaha DESC
+LIMIT 2 OFFSET 1;
+
+### r3_q07
+SELECT jmeno
+FROM (
+    SELECT jmeno, ROW_NUMBER() OVER (ORDER BY vaha DESC) AS poradi
+    FROM stado
+)
+WHERE poradi IN (2, 3)
+ORDER BY poradi;
+
+### r3_q09
+SELECT MAX(hloubka) - MIN(hloubka)
+FROM sachty
+WHERE zatopena = 0;
+
+### r3_q09
+WITH suche AS (
+    SELECT hloubka FROM sachty WHERE NOT zatopena
+)
+SELECT (SELECT hloubka FROM suche ORDER BY hloubka DESC LIMIT 1)
+     - (SELECT hloubka FROM suche ORDER BY hloubka ASC LIMIT 1) AS rozdil;
+
+### r3_q10
+SELECT cislo, zprava
+FROM hlaseni
+ORDER BY cislo
+LIMIT 3 OFFSET 3;
+
+### r3_q10
+SELECT cislo, zprava FROM hlaseni ORDER BY cislo ASC LIMIT 3, 3;
+
+### r3_grand_ritual
+SELECT jmeno, sila
+FROM runy
+WHERE prasklina = 0
+ORDER BY sila DESC, jmeno ASC
+LIMIT 3;
+
+### r3_grand_ritual
+SELECT jmeno, sila
+FROM (
+    SELECT jmeno, sila,
+           ROW_NUMBER() OVER (ORDER BY sila DESC, jmeno) AS n
+    FROM runy
+    WHERE prasklina <> 1
+) AS serazene
+WHERE n <= 3
+ORDER BY n;
+
+### field_03_1
+SELECT delka FROM lana ORDER BY delka ASC;
+
+### field_03_2
+SELECT TOTAL(litry) FROM kbeliky;
+
+### field_03_3
+SELECT (SELECT vaha FROM kameny ORDER BY vaha DESC LIMIT 1) AS nejtezsi;
+
+### field_03_4
+SELECT zvire
+FROM stopy
+GROUP BY zvire;
+
+### field_03_5
+SELECT cislo FROM stupne ORDER BY vyska DESC LIMIT 2;
+
+### field_03_6
+SELECT SUM(CASE WHEN ovce >= 10 THEN 1 ELSE 0 END)
+FROM louce;
+
+### field_03_7
+SELECT SUM(pulzy) AS celkem FROM runy;
+
+### field_03_8
+SELECT COUNT(olej), SUM(olej)
+FROM lampy
+WHERE olej >= 1;
+
+### r4_program
+CREATE TABLE svice (barva TEXT, kusy INTEGER);
+INSERT INTO svice (barva, kusy) VALUES ('rudá', 2);
+INSERT INTO svice (barva, kusy) VALUES ('bílá', 7);
+INSERT INTO svice (barva, kusy) VALUES ('modrá', 4);
+SELECT barva FROM svice WHERE kusy < 5;
+
+### r4_program
+-- založím sklad
+CREATE TABLE IF NOT EXISTS svice (
+    barva,
+    kusy
+);
+INSERT INTO svice VALUES
+    ('rudá', 2),
+    ('bílá', 7),
+    ('modrá', 4);
+SELECT barva
+FROM svice
+WHERE NOT kusy >= 5
+
+### r4_q02
+SELECT UPPER(SUBSTR(cil, 1, 3)) || '-' || cislo AS stitek
+FROM baliky;
+
+### r4_q02
+SELECT printf('%s-%d', substr(upper(cil), 1, 3), cislo)
+FROM baliky;
+
+### r4_q03
+SELECT nazev,
+       CASE
+           WHEN strany > 500 THEN 'obří'
+           WHEN strany > 100 THEN 'silný'
+           ELSE 'tenký'
+       END
+FROM knihy;
+
+### r4_q03
+SELECT nazev,
+       CASE
+           WHEN strany <= 100 THEN 'tenký'
+           WHEN strany <= 500 THEN 'silný'
+           ELSE 'obří'
+       END AS druh
+FROM knihy;
+
+### r4_q05
+SELECT dum,
+       CASE
+           WHEN ABS(sklon - 45) <= 3 THEN 'sedí'
+           ELSE 'předělat'
+       END
+FROM strechy;
+
+### r4_q05
+SELECT dum, CASE WHEN abs(sklon - 45) <= 3 THEN 'sedí' ELSE 'předělat' END AS verdikt
+FROM strechy;
+
+### r4_q06
+SELECT REPLACE(text, 'STOP', '.'),
+       LENGTH(REPLACE(text, 'STOP', '.'))
+FROM zpravy;
+
+### r4_q06
+SELECT replace(text, 'STOP', '.') AS zprava,
+       length(REPLACE(text, 'STOP', '.')) AS znaku
+FROM zpravy
+
+### r4_q07
+SELECT CASE
+           WHEN LENGTH(nazev) > 10 THEN SUBSTR(nazev, 1, 10) || '...'
+           ELSE nazev
+       END AS hrbet
+FROM svazky;
+
+### r4_q07
+SELECT IIF(length(nazev) <= 10, nazev, substr(nazev, 1, 10) || '...')
+FROM svazky;
+
+### r4_q09
+SELECT nazev,
+       CASE
+           WHEN namereno < cil - 2 THEN 'přidat'
+           WHEN namereno > cil + 2 THEN 'ředit'
+           ELSE 'hotová'
+       END
+FROM tinktury;
+
+### r4_q09
+WITH r AS (SELECT nazev, namereno - cil AS rozdil FROM tinktury)
+SELECT nazev,
+       CASE
+           WHEN ABS(rozdil) <= 2 THEN 'hotová'
+           WHEN rozdil < 0 THEN 'přidat'
+           ELSE 'ředit'
+       END
+FROM r;
+
+### r4_q10
+SELECT usek, ROUND(delka / 3.0, 1)
+FROM hradby;
+
+### r4_q10
+SELECT usek, ROUND(CAST(delka AS REAL) / 3, 1) AS dil
+FROM hradby;
+
+### r4_q11
+SELECT REPLACE(REPLACE(radek, '_', ' '), 'kral', 'král'),
+       LENGTH(REPLACE(REPLACE(radek, '_', ' '), 'kral', 'král'))
+FROM listiny;
+
+### r4_q11
+WITH opravene AS (
+    SELECT REPLACE(REPLACE(radek, 'kral', 'král'), '_', ' ') AS text
+    FROM listiny
+)
+SELECT text, LENGTH(text) FROM opravene;
+
+### r4_q12
+SELECT UPPER(nazev),
+       CASE
+           WHEN ml = 0 THEN 'prázdná'
+           WHEN ml < 100 THEN 'dolít'
+           ELSE 'plná'
+       END
+FROM lahve;
+
+### r4_q12
+SELECT upper(nazev) AS jmeno,
+       CASE
+           WHEN ml >= 100 THEN 'plná'
+           WHEN ml > 0 THEN 'dolít'
+           ELSE 'prázdná'
+       END AS stav
+FROM lahve;
+
+### field_04_1
+SELECT upper(napis) AS napis FROM cedule;
+
+### field_04_2
+SELECT SUBSTR(kod, -3) FROM kody;
+
+### field_04_3
+SELECT CASE WHEN leva > prava THEN leva - prava ELSE prava - leva END
+FROM vahy;
+
+### field_04_4
+SELECT IIF(klic = 1, 'otevřeno', 'zavřeno') FROM brany;
+
+### field_04_5
+SELECT ROUND(cena, 1) FROM mince;
+
+### field_04_6
+SELECT REPLACE(slova, '!', '') AS slova FROM listy
+
+### field_04_7
+SELECT UPPER(klice.jmeno) FROM klice;

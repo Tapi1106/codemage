@@ -269,7 +269,7 @@ def fill(s):
         starter="SELECT COUNT(litry)\nFROM kbeliky;\n", solution="SELECT SUM(litry)\nFROM kbeliky;\n",
         tests=[show_rows({"kbeliky": table("litry", [5], [8], [2])}, [[15]]), show_rows({"kbeliky": table("litry", [10])}, [[10]]),
                hide_rows({"kbeliky": table("litry", [0], [0])}, [[0]])])
-    s.field(3, ("Tabulka kameny: vypiš váhu nejtěžšího kamene.", "Table kameny: print the weight of the heaviest stone."),
+    s.field(3, ("Tabulka kameny: vypiš váhu nejtěžšího kamene. Když v tabulce žádný není, má vyjít jeden řádek s NULL.", "Table kameny: print the weight of the heaviest stone. If there is no stone, print one row with NULL."),
         starter="SELECT MIN(vaha)\nFROM kameny;\n", solution="SELECT MAX(vaha)\nFROM kameny;\n",
         tests=[show_rows({"kameny": table("vaha", [12], [40], [7])}, [[40]]), show_rows({"kameny": table("vaha", [3], [4])}, [[4]]),
                hide_rows({"kameny": table("vaha")}, [[None]])])
