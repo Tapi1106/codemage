@@ -52,8 +52,8 @@ def fill(js):
     js.chain(2, person("Dřevorubkyně Hedvika Sekerka", "Hedwig Hatchet", "npc_villager"),
         ("Každý kmen ťuknu kloubem. Dutý nesvědčí ani o dřevu, ani o lidech.", "I rap every trunk with my knuckle. A hollow one says nothing good about wood or people."), [
         repair(("Buk přes vozovou cestu", "The Beech across the Cart Road"),
-            ("Vítr shodil buk na cestu, po které má jet vůz divadla. Moje sestřenice na něj volá kouzlo, ale to se rozhodne přesně naopak, než má. Pomoz jí.",
-             "The wind has dropped a beech across the road the theatre cart must take. My cousin keeps casting at it, but the spell decides exactly the opposite of what it should. Help her."),
+            ("Vítr shodil buk na cestu, po které má jet vůz divadla. Moje sestřenice na něj volá kouzlo, ale ono se hned zadrhne a buk leží dál. Pomoz jí.",
+             "The wind has dropped a beech across the road the theatre cart must take. My cousin keeps casting at it, but it seizes up at once and the beech stays put. Help her."),
             by=person("Sestřenice Libuše", "Lisbet the Cousin", "npc_ada"), obstacle="log", prompt=("Opravit Libušino kouzlo", "Fix Lisbet's spell")),
         gather(("Na voze chybí dříví", "Short of Firewood"),
             ("V noci bude v lese zima a divadlo si nemá čím přitopit. Posbírej polena, co mi vítr rozmetal po mýtině, ať si loutkáři nepodpálí kulisy.",
@@ -145,7 +145,7 @@ console.log(rada);
                 solution="function cena(pytle) {\n    if (pytle >= 5) { return pytle * 4 - 2; }\n    return pytle * 4;\n}\n",
                 tests=[show([4], 16), show([5], 18), hide([0], 0), hide([9], 34)])),
         repair(("Balvan před milířem", "The Boulder before the Kiln"),
-            ("Ze stráně se skutálel balvan a zavalil cestu k milíři. Učedník na něj čaruje celé dopoledne, ale podmínka v kouzle se mu pořád plete. Spraví ji někdo?",
-             "A boulder has rolled down the slope and blocked the way to the kiln. The apprentice has been casting at it all morning, but the condition in his spell keeps getting muddled. Will somebody set it right?"),
+            ("Ze stráně se skutálel balvan a zavalil cestu k milíři. Učedník na něj čaruje celé dopoledne, ale kouzlo mu pokaždé vyletí do vzduchu. Spraví ho někdo?",
+             "A boulder has rolled down the slope and blocked the way to the kiln. The apprentice has been casting at it all morning, but the spell goes off into the air every time. Will somebody set it right?"),
             by=person("Učedník Jiřík", "Georgie the Apprentice", "npc_villager"), obstacle="rock_big", prompt=("Opravit Jiříkovo kouzlo", "Fix Georgie's spell")),
     ])

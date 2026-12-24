@@ -78,8 +78,8 @@ def fill(js):
                 solution="function lampy(pocet) {\n    let n = 0;\n    for (let i = 1; i <= pocet; i++) {\n        if (i % 3 === 0) { n++; }\n    }\n    return n;\n}\n",
                 tests=[show([10], 3), show([9], 3), hide([0], 0), hide([3], 1)])),
         repair(("Balvan u ústí štoly", "The Boulder at the Adit"),
-            ("Lavina zavalila ústí štoly a za ní zůstala svačina. Můj parťák na balvan hází kouzlo v cyklu, ale pořád mu to skočí o jedno vedle. Spravíš mu to?",
-             "A slide has blocked the adit and my lunch is behind it. My mate keeps throwing a looping spell at the boulder but it always lands one off. Can you set it right?"),
+            ("Lavina zavalila ústí štoly a za ní zůstala svačina. Můj parťák na balvan hází kouzlo v cyklu, ale vždycky to skončí jen prskáním. Spravíš mu to?",
+             "A slide has blocked the adit and my lunch is behind it. My mate keeps throwing a looping spell at the boulder but it only ever fizzes. Can you set it right?"),
             by=person("Parťák Ondra", "Andy the Mate", "npc_villager"), obstacle="rock_big", prompt=("Opravit Ondrovo kouzlo", "Fix Andy's spell")),
     ])
 
@@ -105,8 +105,8 @@ def fill(js):
     js.chain(3, person("Lanovkář Bohumil Kladka", "Bohumil Winch the Ropeman", "npc_elder"),
         ("Lano kontroluju zuby. Zatím drží oboje.", "I test the rope with my teeth. So far both hold."), [
         repair(("Vůz s rekvizitami na lanovce", "The Props Cart on the Cableway"),
-            ("Vůz s rekvizitami se převrátil u spodní stanice a zatarasil nástup na lanovku. Můj synovec na něj zkouší kouzlo, ale to se mu točí dokola a nikdy neskončí. Ukážeš mu, kde?",
-             "A cart of props has overturned at the lower station and blocks the way onto the cableway. My nephew keeps trying a spell on it, but it spins round and never finishes. Will you show him where?"),
+            ("Vůz s rekvizitami se převrátil u spodní stanice a zatarasil nástup na lanovku. Můj synovec na něj zkouší kouzlo, ale pokaždé mu nic nezvedne. Ukážeš mu, kde je chyba?",
+             "A cart of props has overturned at the lower station and blocks the way onto the cableway. My nephew keeps trying a spell on it, but it never lifts a thing. Will you show him where it goes wrong?"),
             by=person("Synovec Kuba", "Jake the Nephew", "npc_villager"), obstacle="cart", prompt=("Opravit Kubovo kouzlo", "Fix Jake's spell")),
         hunt(("Hnízdo ve strojovně", "A Nest in the Winch Room"),
             ("Ve strojovně lanovky se uhnízdili brouci a každou noc mi ohryzou kus lana. Když prasknou dvě poslední vlákna, divadlo poletí dolů dřív, než stihne říct poklona.",
