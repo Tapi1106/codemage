@@ -417,6 +417,12 @@ class AsyncWalker extends V.Cursor:
 	var last: Variant = null
 	var finished := false
 
+	func clear() -> void:
+		super()
+		iterator = null
+		inner = null
+		last = null
+
 	func _init() -> void:
 		super(null, "values")
 

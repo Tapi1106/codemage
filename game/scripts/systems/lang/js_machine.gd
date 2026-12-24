@@ -379,9 +379,9 @@ func to_number(value: Variant) -> float:
 		TYPE_BOOL:
 			return 1.0 if value else 0.0
 		TYPE_STRING:
-			charge(value.length())
+			charge(value.length() * 2)
 			var number := text_to_number(value)
-			_steps += Num.effort(number)
+			charge(Num.effort(number) << 5)
 			return number
 		TYPE_VECTOR2I:
 			return 0.0
@@ -446,7 +446,7 @@ func to_text(value: Variant) -> String:
 			return value
 		TYPE_FLOAT:
 			if value != floorf(value):
-				_steps += Num.effort(value)
+				charge(Num.effort(value) << 5)
 			return Num.to_text(value)
 		TYPE_BOOL:
 			return "true" if value else "false"

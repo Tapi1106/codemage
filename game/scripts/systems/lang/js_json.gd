@@ -368,5 +368,5 @@ func _read_number() -> Variant:
 			_fail("Exponent part is missing a number in JSON")
 			return null
 	var value: float = V.Num.parse(_text.substr(from, _i - from))
-	_rt._steps += V.Num.effort(value)
+	_rt.charge(V.Num.effort(value) << 5)
 	return -value if minus else value

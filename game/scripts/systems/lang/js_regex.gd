@@ -16,7 +16,8 @@ const SPACE := "\\x09-\\x0d\\x20\\x{a0}\\x{1680}\\x{2000}-\\x{200a}\\x{2028}\\x{
 const NOT_SPACE := "\\x{0}-\\x08\\x0e-\\x1f\\x21-\\x{9f}\\x{a1}-\\x{167f}\\x{1681}-\\x{1fff}\\x{200b}-\\x{2027}\\x{202a}-\\x{202e}\\x{2030}-\\x{205e}\\x{2060}-\\x{2fff}\\x{3001}-\\x{fefe}\\x{ff00}-\\x{10ffff}"
 const LINE_END := "\\n\\r\\x{2028}\\x{2029}"
 const CONTROLS := {"n": "\\n", "r": "\\r", "t": "\\t", "v": "\\x0b", "f": "\\f"}
-const TRIES := [2000, 20000, 200000, 2000000]  ## strop pokusů napoprvé, podruhé…; potom se hledání vzdá
+## Strop pokusů napoprvé, podruhé…, a kolik kroků další pokus stojí; potom se hledání vzdá.
+const TRIES := {1000: 0, 4000: 15, 20000: 100, 200000: 700, 2000000: 3000}
 const MAX_KEPT := 200               ## kolik přeložených výrazů si běh pamatuje
 const MAX_PATTERN := 5000           ## nejdelší zápis; delší by se překládal příliš dlouho
 
@@ -67,7 +68,7 @@ static func problem(pattern: String, flags: String) -> Array:
 		return ["Invalid flags supplied to RegExp constructor '%s'" % flags, "přepínač d s pozicemi skupin tady neumím", "the flag d with group positions is not supported here"]
 	var reader := new()
 	reader._translate(pattern, flags)
-	if reader._error.is_empty() and not reader._engine(flags).regex(TRIES[0], false).is_valid():
+	if reader._error.is_empty() and not reader._engine(flags).regex(1000, false).is_valid():
 		reader._fail("Invalid regular expression", "tenhle zápis neumím", "this pattern is not supported")
 	if not reader._error.is_empty():
 		reader._error[0] = "Invalid regular expression: /%s/%s: %s" % [pattern, flags, reader._error[0]]
@@ -501,14 +502,14 @@ static func _find(rt, re: V.JsRegExp, text: String, from: int, sticky := false) 
 		return null
 	var weight := 1 + left / 1024 if engine.repeats_group else 1
 	for tries: int in TRIES:
-		var found: RegExMatch = engine.regex(tries / weight if tries > TRIES[0] else tries, sticky).search(text, from)
+		if not rt.charge(TRIES[tries] * 32):
+			return null
+		var found: RegExMatch = engine.regex(maxi(tries / weight, 1000), sticky).search(text, from)
 		if found != null:
 			var missing := found.get_start(engine.groups + 1) >= 0
 			if engine.plain:
 				rt.charge((left if missing else found.get_start() - from) >> 2)
 			return found if not missing else null
-		if not rt.charge(tries / 40):
-			return null
 	rt.abort("Regulární výraz /%s/ zkouší příliš mnoho možností." % re.source, "The regular expression /%s/ tries too many possibilities." % re.source,
 		"Vyhni se opakování v opakování, třeba (a+)+.", "Avoid a repetition inside a repetition, such as (a+)+.")
 	return null
