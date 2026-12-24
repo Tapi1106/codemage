@@ -70,7 +70,7 @@ def fill(j):
              "The company paid me to announce its coffee and the wind took the decrees. Gather them before someone reads them backwards."),
             ("Tady stojí: první hrnek zdarma. A na té druhé: a hned potom ti z toho nic nezbude. To druhé jsem nepsala.",
              "Here it says: first mug free. And on the other: and right after you lose it all. I did not write that second one."),
-            object="log", prompt=("Zvednout vyhlášku", "Pick up a decree"), count=3, goal=("Vyhlášky na nádvoří", "Decrees in the yard")),
+            object="bush", prompt=("Zvednout vyhlášku", "Pick up a decree"), count=3, goal=("Vyhlášky na nádvoří", "Decrees in the yard")),
         riddle(("Potomek a předek", "Child and Parent"),
             ("Učenec Hroznýš dědí titul po tátovi a tvrdí, že mluví stejně jako on. Zeptej se ho na jeho program.",
              "Scholar Hroznýš inherits a title from his father and says he speaks just as he does. Ask about his program."),

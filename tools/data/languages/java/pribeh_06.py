@@ -133,7 +133,7 @@ void main() {
              "I once set brass markers on the ledge so carts would know the way. Goblins scattered them. Gather them before a cart turns into thin air."),
             ("Vracím je na místo a do každé vyryju i šipku dolů. Na té je napsáno NE.",
              "I am putting them back with a downward arrow cut into each. It says NO."),
-            object="crystal_2", prompt=("Zvednout značku", "Pick up a marker"), count=4, goal=("Rozházené značky", "Scattered markers")),
+            object="rock", prompt=("Zvednout značku", "Pick up a marker"), count=4, goal=("Rozházené značky", "Scattered markers")),
         cache(("Dláta v jeskyni", "Chisels in the Cave"),
             ("Dláta mám v bedně v jeskyni a ta mi od té doby, co si v ní udělal pelech vlk, nechce otevřít. Jdi do toho s kouzlem.",
              "My chisels are in a box in a cave that will not open since a wolf made his bed there. Go at it with a spell."),

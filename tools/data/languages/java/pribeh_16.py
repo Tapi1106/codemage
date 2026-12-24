@@ -19,7 +19,7 @@ def fill(j):
              "Joanna sent a bean from every one of seventeen roads and the courier spilled them on the academy lawn. Gather them, I must hear each alone."),
             ("Jedno šustí jako maminčina kuchyně. To je ono. Smíchám ho s horskou a lesní.",
              "One rustles like a mother's kitchen. That is it. I shall mix it with mountain and forest."),
-            object="crystal_1", prompt=("Sebrat zrnko", "Pick up a bean"), notes=[
+            object="crop_wheat", prompt=("Sebrat zrnko", "Pick up a bean"), notes=[
                 ("Zrnko z vesnice. Voní po studni.", "A bean from the village. Smells of the well."),
                 ("Horské zrnko. Voní po mracích.", "A mountain bean. Smells of clouds."),
                 ("Zrnko z přístavu. Slané.", "A harbour bean. Salty."),

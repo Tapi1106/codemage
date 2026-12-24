@@ -67,7 +67,7 @@ void main() {
              "One lamb wandered into the fog and all I found were tufts of wool and nibbled moss. Gather them so I know which slope she took."),
             ("Po třech stopách šla nahoru ke stanici. Pila tam Kiliánovu kávu z vědra. Od té doby nespí.",
              "By the three traces she went up to the station. She drank Kilian's coffee from a bucket there. She has not slept since."),
-            object="crystal_1", prompt=("Zvednout stopu", "Pick up a trace"), notes=[
+            object="bush", prompt=("Zvednout stopu", "Pick up a trace"), notes=[
                 ("Chomáč bílé vlny na trnu.", "A tuft of white wool on a thorn."),
                 ("Okousaný mech, ještě vlhký.", "Nibbled moss, still damp."),
                 ("Otisk kopýtka míří nahoru.", "A little hoofprint points uphill.")], goal=("Mlžný svah", "The foggy slope")),

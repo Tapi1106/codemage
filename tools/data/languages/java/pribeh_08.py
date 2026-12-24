@@ -24,7 +24,7 @@ def fill(j):
              "Joanna sent me a bag from Rosalie's stall and I spilled it on the way up. Gather the beans and dregs from every landing, I need the whole sample."),
             ("Po zvuku poznám pražírnu, ale tenhle vzorek šustí jako papír. Je v něm sušená bylina.",
              "I can tell a roastery by sound, but this sample rustles like paper. There is a dried herb in it."),
-            object="crystal_0", prompt=("Sebrat vzorek", "Pick up a sample"), count=4, goal=("Rozsypaný vzorek", "The spilled sample")),
+            object="crop_wheat", prompt=("Sebrat vzorek", "Pick up a sample"), count=4, goal=("Rozsypaný vzorek", "The spilled sample")),
         riddle(("Sito na byliny", "The Herb Sieve"),
             ("Učenka Tereza má sito na runy a chce jím protřídit byliny. Poslechni její program, než mi vyhodí tu správnou.",
              "Scholar Teresa has a rune sieve and wants to sort herbs with it. Hear her program before she throws the right one out."),

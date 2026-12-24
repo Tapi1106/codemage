@@ -22,7 +22,7 @@ def fill(j):
                 ("Káva je z pilin. Zapomněnka je navíc. Mzdu mi slíbili až na jaře.", "The coffee is sawdust. The forgetwort is extra. They promised to pay me in spring."),
                 ("Madam Levná večer počítá účty a má červené oči.", "Madame Bargain counts bills at night and her eyes are red."),
                 ("Sklad. Šedesát sudů. A sešit, do kterého píše, co zapomněla.", "Warehouse. Sixty casks. And a notebook where she writes what she forgot.")],
-            goal=("Schránky ve zdech", "Hiding spots in walls")),
+            goal=("Keře se vzkazy", "Bushes with notes")),
         riddle(("Smlouva o dvou podpisech", "A Contract with Two Signatures"),
             ("Písař Ludvík má dohodu, kterou plní dvě čtvrtě, každá po svém. Zeptej se ho, než ji podepíšu místo Johany.",
              "Clerk Louis has an agreement two districts fulfil, each in its own way. Ask him before I sign for Joanna."),

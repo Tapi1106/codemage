@@ -130,5 +130,5 @@ void main() {
              "After the forgers quarrelled, a heap of bent nails from their crate lies about. Gather them before someone pierces a boot."),
             ("Hřebíky jsou pryč a na jednom je kus látky s rukou. Ten dám Benediktovi.",
              "The nails are gone and one carries a scrap of cloth with a hand. That goes to Benedict."),
-            object="woodpile", prompt=("Sebrat hrst hřebíků", "Pick up a handful of nails"), count=3, goal=("Rozsypané hřebíky", "Spilled nails")),
+            object="crate", prompt=("Sebrat hrst hřebíků", "Pick up a handful of nails"), count=3, goal=("Rozsypané hřebíky", "Spilled nails")),
     ])

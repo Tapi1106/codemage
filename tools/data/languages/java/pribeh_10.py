@@ -124,7 +124,7 @@ void main() {
              "After their stall the fishers forgot where they left their nets. They lie tangled along the pier. Gather them before the wind drops them in."),
             ("Tři sítě a v jedné ryba, která má očividně dobrou paměť, pamatuje si, že nechtěla.",
              "Three nets, and in one a fish with clearly good memory, who remembers not wanting to be there."),
-            object="woodpile", prompt=("Vytáhnout síť", "Pull out a net"), count=3, goal=("Zamotané sítě", "Tangled nets")),
+            object="mooring_post", prompt=("Vytáhnout síť", "Pull out a net"), count=3, goal=("Zamotané sítě", "Tangled nets")),
         delivery(("Sušené ryby na cestu", "Dried Fish for the Voyage"),
             ("Slyšela jsem, že ten váš kluk pluje s tou druhou. Ať neumře hlady. Dej mu ryby přes strážného u lodi.",
              "I heard your lad sails with the other lot. May he not starve. Pass him fish through the man by the ship."),

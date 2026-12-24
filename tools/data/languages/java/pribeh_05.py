@@ -24,7 +24,7 @@ def fill(j):
              "The captain sent me because I am small and careful. The second part is true. Sacks with the seal are stuck in the reeds. Gather them so I need not wade."),
             ("Uvnitř jsou piliny. Celé. Čichal jsem k nim a kýchl jsem jako nikdy. Johana to musí vidět.",
              "It is sawdust inside. All of it. I sniffed and sneezed as never before. Joanna must see this."),
-            object="barrel", prompt=("Vytáhnout pytel", "Fish out a sack"), count=4, found=("Z prvního pytle se sype žlutý prach, piliny, a pečeť má místo hrnku ruku.",
+            object="crate", prompt=("Vytáhnout pytel", "Fish out a sack"), count=4, found=("Z prvního pytle se sype žlutý prach, piliny, a pečeť má místo hrnku ruku.",
                    "Yellow dust pours from the first sack, sawdust, and the seal has a hand instead of a mug."), goal=("Rákosí s pytli", "Reeds with sacks")),
         riddle(("Kolik je dřeva v pytlích", "How Much Wood Is in the Sacks"),
             ("Převozník Jetmar zvážil pytle a chce je spočítat programem. Zeptej se ho na to, než ho přemluvím, ať mě radši veze po souši.",

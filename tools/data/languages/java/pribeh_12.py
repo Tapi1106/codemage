@@ -100,7 +100,7 @@ void main() {
              "The wind took Cheap Hand receipts off my desk. Gather them, the truth hides in the total."),
             ("Zaplaceno pilinami a slíbeno kávou. Zapisuju to dvakrát, je to tak kruté.",
              "Paid in sawdust, promised in coffee. I write it down twice, it is that cruel."),
-            object="log", prompt=("Sebrat účtenku", "Pick up a receipt"), count=4, goal=("Rozsypané účtenky", "Scattered receipts")),
+            object="bush", prompt=("Sebrat účtenku", "Pick up a receipt"), count=4, goal=("Rozsypané účtenky", "Scattered receipts")),
     ])
 
     j.chain(12, person("Ponocný skladu Rostislav Chrupík", "Roy Snooze the Night Porter", "npc_elder"),
@@ -131,5 +131,5 @@ void main() {
              "My ball of twine rolled all over the store. Gather the ends so I can tie up the evidence for court."),
             ("Mám je. Svážu s nimi pečetidla, ať se soudci nic neztratí.",
              "Got them. I will tie the seal dies with them so the judge loses nothing."),
-            object="torch", prompt=("Zvednout konec motouzu", "Pick up a twine end"), count=3, goal=("Motouz po zemi", "Twine on the floor")),
+            object="mooring_post", prompt=("Zvednout konec motouzu", "Pick up a twine end"), count=3, goal=("Motouz po zemi", "Twine on the floor")),
     ])
