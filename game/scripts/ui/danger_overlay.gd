@@ -29,6 +29,7 @@ func _init() -> void:
 	tex.width = 256
 	tex.height = 256
 	texture = tex
+	hide()
 	modulate.a = 0.0
 
 
@@ -64,3 +65,4 @@ func _process(delta: float) -> void:
 			_beat = 1.0 / rate
 			Audio.play_sfx("heartbeat", lerpf(-12.0, -3.0, level))
 	modulate.a = maxf(pulse, _flash)
+	visible = modulate.a > 0.0

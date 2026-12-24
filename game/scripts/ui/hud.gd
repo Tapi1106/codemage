@@ -14,6 +14,11 @@ var _mana_bar: ProgressBar
 var _hp_label: Label
 var _mana_label: Label
 var _level_label: Label
+var _xp_bar: ProgressBar
+var _shown_xp := -1
+var _hp_warning := false
+var _slot_row: GridContainer
+var _stats_button: Button
 var _portrait_texture: AtlasTexture
 var _slots: Array = []
 var _hp_ghost: ProgressBar
@@ -28,6 +33,9 @@ const ICON_LOCKED := 12
 var _hint: Label
 var _combat_tip := ""
 var _log: RichTextLabel
+const EDGE := 18.0
+const COMPACT_WIDTH := 1120.0
+const COLUMN_GAP := 12.0
 const LOG_WIDTH := 560.0
 var _log_lines: Array[String] = []
 const MAX_LOG := 7
@@ -38,106 +46,46 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UiTheme.get_theme()
 
-	# --- portrét + HP/mana vlevo dole (jako ve vzoru, středověké železo)
-	var portrait_box := Control.new()
-	place(portrait_box, Control.PRESET_BOTTOM_LEFT, Vector2(20, -150), Vector2(520, 130))
-	add_child(portrait_box)
-	var face := TextureRect.new()
-	var at := AtlasTexture.new()
-	at.atlas = load("res://assets/sprites/characters/player.png")
-	at.region = Rect2(13, 8, 38, 38)
-	face.texture = at
-	_portrait_texture = at
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.position = Vector2(22, 20)
-	face.size = Vector2(84, 84)
-	var frame := TextureRect.new()
-	frame.texture = UiTheme.ui_texture("portrait_frame", 2)
-	frame.position = Vector2(0, 0)
-	frame.size = Vector2(128, 128)
-	portrait_box.add_child(frame)
-	portrait_box.add_child(face)   # obličej až nad tmavým středem rámečku
-	# D-181: „stín“ ztraceného zdraví – světlý pruh, který po zásahu pomalu dojede za skutečným HP
-	_hp_ghost = _make_bar(Color("#f3d2b0"), Vector2(290, 34))
-	_hp_ghost.position = Vector2(132, 26)
-	portrait_box.add_child(_hp_ghost)
-	_hp_bar = _make_bar(UiTheme.HP, Vector2(290, 34))
-	_hp_bar.position = Vector2(132, 26)
-	_hp_bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
-	portrait_box.add_child(_hp_bar)
-	_mana_bar = _make_bar(UiTheme.MANA, Vector2(250, 28))
-	_mana_bar.position = Vector2(132, 66)
-	portrait_box.add_child(_mana_bar)
-	_hp_label = Label.new()
-	_hp_label.position = Vector2(146, 30)
-	portrait_box.add_child(_hp_label)
-	_mana_label = Label.new()
-	_mana_label.position = Vector2(146, 67)
-	_mana_label.add_theme_font_size_override("font_size", 22)
-	portrait_box.add_child(_mana_label)
+	_build_vitals()
 
-	_level_label = Label.new()
-	_level_label.position = Vector2(132, 99)
-	_level_label.add_theme_color_override("font_color", UiTheme.ACCENT)
-	_level_label.add_theme_color_override("font_outline_color", Color("#161720"))
-	_level_label.add_theme_constant_override("outline_size", 5)
-	portrait_box.add_child(_level_label)
-	_show_level(GameState.level)
-	GameState.level_up.connect(_show_level)
-	# tlačítka vedle úrovně v řadě: pevná pozice přepínače pohledu překrývala konec „Statistiky“
-	var link_row := HBoxContainer.new()
-	link_row.position = Vector2(265, 96)
-	link_row.add_theme_constant_override("separation", 6)
-	portrait_box.add_child(link_row)
-	var stats_button := Button.new()
-	stats_button.focus_mode = Control.FOCUS_NONE
-	stats_button.flat = true   # D-194: tichý odkaz u úrovně místo samostatného tlačítka
-	stats_button.add_theme_color_override("font_color", UiTheme.DIM)
-	stats_button.add_theme_color_override("font_hover_color", UiTheme.ACCENT)
-	stats_button.text = "Statistiky" if Loc.language == "cs" else "Stats"
-	stats_button.tooltip_text = ("Otevři statistiky (%s)" if Loc.language == "cs" else "Open stats (%s)") % Controls.key_caption("character_stats")
-	stats_button.pressed.connect(character_stats_requested.emit)
-	link_row.add_child(stats_button)
-
-	_perspective_button = Button.new()
-	_perspective_button.name = "CameraPerspective"
-	_perspective_button.focus_mode = Control.FOCUS_NONE
-	_perspective_button.pressed.connect(camera_perspective_requested.emit)
-	link_row.add_child(_perspective_button)
-	show_camera_perspective(Settings.first_person)
-
-	# --- sloty kouzel vpravo dole
-	var slot_row := HBoxContainer.new()
-	slot_row.name = "Slots"
-	place(slot_row, Control.PRESET_BOTTOM_RIGHT, Vector2(-860, -110), Vector2(840, 92))
-	slot_row.alignment = BoxContainer.ALIGNMENT_END
-	slot_row.add_theme_constant_override("separation", 8)
-	add_child(slot_row)
+	_slot_row = GridContainer.new()
+	_slot_row.name = "Slots"
+	_slot_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slot_row.add_theme_constant_override("h_separation", 6)
+	_slot_row.add_theme_constant_override("v_separation", 6)
+	add_child(_slot_row)
 	for i in GameState.SLOT_COUNT:
 		var p := PanelContainer.new()
-		p.add_theme_stylebox_override("panel", UiTheme.iron_style())
-		p.custom_minimum_size = Vector2(200, 88)
+		p.add_theme_stylebox_override("panel", hud_frame())
+		p.size_flags_horizontal = Control.SIZE_SHRINK_END
+		p.size_flags_vertical = Control.SIZE_SHRINK_END
+		p.mouse_filter = Control.MOUSE_FILTER_PASS
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 2)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var head := HBoxContainer.new()
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.add_theme_constant_override("separation", 6)
 		var icon := TextureRect.new()
 		icon.name = "ElementIcon"
 		var ia := AtlasTexture.new()
 		ia.atlas = UiTheme.ui_texture("element_icons", 2)
 		ia.region = Rect2(32, 0, 32, 32)
 		icon.texture = ia
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.custom_minimum_size = Vector2(32, 32)
 		head.add_child(icon)
-		var key := Label.new()
-		key.add_theme_color_override("font_color", UiTheme.ACCENT)
+		var key := _label(UiTheme.ACCENT)
+		key.custom_minimum_size.x = 34
+		key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		key.add_theme_stylebox_override("normal", vital_track())
+		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(key)
-		var spell_type := Label.new()
-		spell_type.add_theme_color_override("font_color", UiTheme.ACCENT)
+		var spell_type := _label(UiTheme.DIM)
+		spell_type.custom_minimum_size.x = 62
+		spell_type.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		head.add_child(spell_type)
-		var title := Label.new()
-		title.clip_text = true
-		title.custom_minimum_size = Vector2(170, 0)
+		var title := _label(UiTheme.TEXT)
 		v.add_child(head)
 		v.add_child(title)
 		p.add_child(v)
@@ -154,23 +102,11 @@ func _ready() -> void:
 		shade_fill.bg_color = Color(0.02, 0.02, 0.06, 0.62)
 		shade.add_theme_stylebox_override("fill", shade_fill)
 		p.add_child(shade)
-		slot_row.add_child(p)
+		_slot_row.add_child(p)
 		_slots.append({"panel": p, "title": title, "key": key, "type": spell_type, "icon": ia, "shade": shade, "cd_max": 0.0})
 
-	var fit_bottom := func():
-		if not is_inside_tree():
-			return
-		var slot_width := slot_row.get_combined_minimum_size().x
-		var width := get_viewport_rect().size.x
-		var factor := clampf((width - 52.0) / (540.0 + slot_width), 0.05, 1.0)
-		portrait_box.pivot_offset.y = portrait_box.size.y
-		portrait_box.scale = Vector2.ONE * factor
-		slot_row.pivot_offset = slot_row.size
-		slot_row.scale = Vector2.ONE * factor
-	resized.connect(fit_bottom)
-	slot_row.resized.connect(fit_bottom)
-	slot_row.minimum_size_changed.connect(fit_bottom, CONNECT_DEFERRED)
-	fit_bottom.call()
+	resized.connect(_fit_bottom)
+	_slot_row.minimum_size_changed.connect(_fit_bottom, CONNECT_DEFERRED)
 
 	# --- herní konzole (výstup print a chyby) vlevo nad portrétem
 	_log = RichTextLabel.new()
@@ -179,7 +115,8 @@ func _ready() -> void:
 	_log.scroll_following = true
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# D-194: panel jen tak vysoký jako text, roste nahoru a po chvíli zmizí (dřív velký prázdný box navždy)
-	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(20, -180), Vector2(LOG_WIDTH, 10))
+	place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(EDGE, -144), Vector2(LOG_WIDTH, 0))
+	_log.add_theme_stylebox_override("normal", hud_frame(10))
 	_log.fit_content = true
 	_log.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_log.custom_minimum_size.y = 0
@@ -192,18 +129,10 @@ func _ready() -> void:
 	add_child(_log_timer)
 
 	_hint = Label.new()
-	# D-181: tmavý poloprůhledný podklad – nápověda je čitelná i na světlé zemi (Hory, Město)
-	var hint_bg := StyleBoxFlat.new()
-	hint_bg.bg_color = Color(0.05, 0.04, 0.08, 0.55)
-	hint_bg.set_corner_radius_all(4)
-	hint_bg.content_margin_left = 10
-	hint_bg.content_margin_right = 10
-	hint_bg.content_margin_top = 3
-	hint_bg.content_margin_bottom = 3
-	_hint.add_theme_stylebox_override("normal", hint_bg)
-	_hint.add_theme_color_override("font_color", UiTheme.TEXT)
-	_hint.add_theme_color_override("font_outline_color", Color("#161720"))
-	_hint.add_theme_constant_override("outline_size", 5)
+	_hint.name = "ShortcutHint"
+	_hint.add_theme_stylebox_override("normal", hud_frame())
+	_hint.add_theme_color_override("font_color", UiTheme.DIM)
+	_hint.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -211,27 +140,155 @@ func _ready() -> void:
 	_hint.mouse_exited.connect(func(): _hint_hovered = false)
 	add_child(_hint)
 	Controls.keyboard_changed.connect(_refresh_shortcuts)
-	var fit_hint := func():
-		var width := clampf(get_viewport_rect().size.x - 28.0, 1.0, 520.0 if map_available else 680.0)
-		# D-181: podklad jen tak široký jako text (ne pruh přes půl obrazovky)
-		var font := _hint.get_theme_font("font")
-		if font:
-			var text_width := font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _hint.get_theme_font_size("font_size")).x + 24.0
-			width = minf(width, text_width)
-		var top := 108.0 if map_available else 52.0
-		if map_available:
-			_hint.add_theme_font_size_override("font_size", 22)   # D-194: pixelové písmo pod 22 px se zmenší na polovinu
-		else:
-			top = clampf(get_viewport_rect().size.y * 0.075, 12.0, 52.0)
-			_hint.add_theme_font_size_override("font_size", clampi(roundi(width / 34.0), 12, 24))
-		place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - 14.0, top), Vector2(width, 26))
-	resized.connect(fit_hint)
-	_fit_hint = fit_hint
-	fit_hint.call()
-	_hint.minimum_size_changed.connect(func(): _hint.size.y = _hint.get_minimum_size().y)
+	if not map_available:
+		_fit_hint = func():
+			var font := _hint.get_theme_font("font")
+			var text_width := font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				_hint.get_theme_font_size("font_size")).x + 16.0
+			var width := minf(text_width, clampf(size.x - 2.0 * EDGE, 1.0, 680.0))
+			var top := clampf(size.y * 0.075, 12.0, 52.0)
+			place(_hint, Control.PRESET_TOP_RIGHT, Vector2(-width - EDGE, top), Vector2(width, 0))
+		resized.connect(_fit_hint)
+		_hint.minimum_size_changed.connect(func(): _hint.size.y = _hint.get_minimum_size().y)
 	_refresh_shortcuts()
 	GameState.grimoire_changed.connect(_on_grimoire_changed)
-	_refresh_slots()
+	_fit_bottom()
+
+
+# Stejný tmavý rám pro krátké údaje v HUDu. Kompaktní okraje nechávají místo písmu.
+static func hud_frame(padding := 8) -> StyleBoxTexture:
+	var style := UiTheme.frame_style()
+	style.set_content_margin_all(padding)
+	return style
+
+
+static func vital_track() -> StyleBoxFlat:
+	var style := UiTheme.panel_style(UiTheme.FIELD, UiTheme.LINE, 1)
+	style.set_content_margin_all(0)
+	return style
+
+
+static func vital_fill(color: Color) -> StyleBoxFlat:
+	var style := UiTheme.bar_fill(color)
+	style.expand_margin_left = 0
+	style.expand_margin_right = 0
+	style.expand_margin_top = 0
+	style.expand_margin_bottom = 0
+	style.border_width_top = 2
+	return style
+
+
+static func _label(color: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE)
+	label.add_theme_color_override("font_color", color)
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return label
+
+
+func _build_vitals() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "Vitals"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", hud_frame())
+	place(panel, Control.PRESET_BOTTOM_LEFT, Vector2(EDGE, -132), Vector2(322, 114))
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(panel)
+
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	panel.add_child(row)
+	var face := TextureRect.new()
+	_portrait_texture = AtlasTexture.new()
+	_portrait_texture.atlas = load("res://assets/sprites/characters/player.png")
+	_portrait_texture.region = Rect2(13, 8, 38, 38)
+	face.texture = _portrait_texture
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.custom_minimum_size = Vector2(54, 54)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(face)
+
+	var bars := VBoxContainer.new()
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bars.add_theme_constant_override("separation", 4)
+	row.add_child(bars)
+	# Světlá stopa po zásahu pomalu dojíždí za aktuálním zdravím.
+	_hp_ghost = _make_bar(Color("#f3d2b0"), 28)
+	_hp_bar = _make_bar(UiTheme.HP, 28)
+	_hp_bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+	_hp_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hp_ghost.add_child(_hp_bar)
+	bars.add_child(_hp_ghost)
+	_mana_bar = _make_bar(UiTheme.MANA, 28)
+	bars.add_child(_mana_bar)
+
+	_hp_label = _bar_caption(_hp_bar)
+	_mana_label = _bar_caption(_mana_bar)
+
+	var footer := HBoxContainer.new()
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_theme_constant_override("separation", 6)
+	bars.add_child(footer)
+	_level_label = _label(UiTheme.ACCENT)
+	_level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(_level_label)
+	_stats_button = Button.new()
+	_stats_button.icon = UiTheme.section_icon("character", 1)
+	_stats_button.focus_mode = Control.FOCUS_NONE
+	_stats_button.flat = true
+	_stats_button.pressed.connect(character_stats_requested.emit)
+	footer.add_child(_stats_button)
+
+	_perspective_button = Button.new()
+	_perspective_button.name = "CameraPerspective"
+	_perspective_button.focus_mode = Control.FOCUS_NONE
+	_perspective_button.flat = true
+	_perspective_button.add_theme_color_override("font_color", UiTheme.DIM)
+	_perspective_button.pressed.connect(camera_perspective_requested.emit)
+	footer.add_child(_perspective_button)
+	show_camera_perspective(Settings.first_person)
+
+	_xp_bar = _make_bar(UiTheme.ACCENT, 4)
+	_xp_bar.mouse_filter = Control.MOUSE_FILTER_PASS
+	bars.add_child(_xp_bar)
+	_show_level(GameState.level)
+	GameState.level_up.connect(_show_level)
+
+
+func _bar_caption(bar: ProgressBar) -> Label:
+	var label := _label(UiTheme.TEXT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.offset_left = 4
+	label.offset_right = -4
+	bar.add_child(label)
+	return label
+
+
+func _fit_bottom() -> void:
+	_slot_row.columns = 2 if size.x < COMPACT_WIDTH else GameState.SLOT_COUNT
+	var row_size := _slot_row.get_combined_minimum_size()
+	place(_slot_row, Control.PRESET_BOTTOM_RIGHT, Vector2(-EDGE - row_size.x, -EDGE - row_size.y), row_size)
+
+
+static func sidebar_width(view_width: float) -> float:
+	return clampf(view_width * 0.25, 300.0, 380.0)
+
+
+func _refresh_xp() -> void:
+	_shown_xp = GameState.xp
+	var start := GameState.xp_for_level(GameState.level)
+	var target := GameState.xp_for_level(GameState.level + 1)
+	_xp_bar.visible = target > start
+	if _xp_bar.visible:
+		_xp_bar.max_value = target - start
+		_xp_bar.value = _shown_xp - start
+		_xp_bar.tooltip_text = "XP %d/%d" % [int(_xp_bar.value), int(_xp_bar.max_value)]
 
 
 func _on_grimoire_changed(_slot: int) -> void:
@@ -240,9 +297,13 @@ func _on_grimoire_changed(_slot: int) -> void:
 
 func _show_level(level: int) -> void:
 	_level_label.text = ("Úroveň %d" if Loc.language == "cs" else "Level %d") % level
+	_refresh_xp()
 
 
 func _refresh_shortcuts() -> void:
+	_stats_button.tooltip_text = ("Statistiky (%s)" if Loc.language == "cs" else "Stats (%s)") % Controls.key_caption("character_stats")
+	show_camera_perspective(Settings.first_person)
+	_hint.add_theme_color_override("font_color", UiTheme.ACCENT if not _combat_tip.is_empty() else UiTheme.DIM)
 	if not _combat_tip.is_empty():
 		_hint.text = _combat_tip
 	elif _hint_expanded:
@@ -285,12 +346,12 @@ func shortcut_hint() -> Label:
 func show_camera_perspective(first_person: bool) -> void:
 	var alternate_view: String
 	if Loc.language == "cs":
-		_perspective_button.text = "1. osoba" if first_person else "3. osoba"
+		_perspective_button.text = "1." if first_person else "3."
 		alternate_view = "Přepnout na %s osobu. Ctrl uvolní kurzor." % ("3." if first_person else "1.")
 	else:
-		_perspective_button.text = "1st person" if first_person else "3rd person"
+		_perspective_button.text = "1st" if first_person else "3rd"
 		alternate_view = "Switch to %s person. Ctrl releases the cursor." % ("third" if first_person else "first")
-	_perspective_button.tooltip_text = alternate_view
+	_perspective_button.tooltip_text = "%s · %s" % [Controls.key_caption("toggle_perspective"), alternate_view]
 
 
 static func place(c: Control, preset: int, offset: Vector2, size: Vector2) -> void:
@@ -316,13 +377,15 @@ func _refresh_player_portrait() -> void:
 		_portrait_texture.atlas = idle.atlas
 
 
-func _make_bar(color: Color, size_px := Vector2(220, 18)) -> ProgressBar:
-	var b := ProgressBar.new()
-	b.size = size_px
-	b.custom_minimum_size = size_px
-	b.show_percentage = false
-	b.add_theme_stylebox_override("fill", UiTheme.bar_fill(color))
-	return b
+func _make_bar(color: Color, height: float) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size.y = height
+	bar.show_percentage = false
+	bar.step = 0.0
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_theme_stylebox_override("background", vital_track())
+	bar.add_theme_stylebox_override("fill", vital_fill(color))
+	return bar
 
 
 func _refresh_stats() -> void:
@@ -330,28 +393,35 @@ func _refresh_stats() -> void:
 		return
 	_hp_bar.max_value = player.max_hp
 	_hp_bar.value = player.hp
-	_hp_label.text = "%d/%d" % [player.hp, player.max_hp] + (("  +%d štít" if Loc.language == "cs" else "  +%d shield") % player.shield_points if player.shield_points > 0 else "")
+	_hp_label.text = "HP %d/%d" % [player.hp, player.max_hp] + (("  +%d štít" if Loc.language == "cs" else "  +%d shield") % player.shield_points if player.shield_points > 0 else "")
+	var low := player.hp <= player.max_hp * DangerOverlay.LOW
+	if low != _hp_warning:
+		_hp_warning = low
+		_hp_bar.add_theme_stylebox_override("fill", vital_fill(UiTheme.ERROR if low else UiTheme.HP))
+		_hp_label.add_theme_color_override("font_color", Color("#ffe4aa") if low else UiTheme.TEXT)
 	_mana_bar.max_value = player.max_mana
 	_mana_bar.value = player.mana
-	_mana_label.text = "%d/%d" % [int(player.mana), player.max_mana]
+	_mana_label.text = "Mana %d/%d" % [int(player.mana), player.max_mana]
 
 
 func _refresh_slots() -> void:
+	var types := SpellRules.slot_types(GameState.wand_tier)
 	for i in _slots.size():
 		var s: SpellData = GameState.grimoire[i]
 		var locked := i >= GameState.wand_slot_count()
-		var types := SpellRules.slot_types(GameState.wand_tier)
 		var tname := SpellRules.type_name(types[i]) if i < types.size() else ""
 		_slots[i].title.visible = not locked
-		_slots[i].panel.custom_minimum_size = Vector2(62, 54) if locked else Vector2(200, 88)
+		_slots[i].panel.custom_minimum_size = Vector2(48, 48) if locked else Vector2(182, 0)
 		_slots[i].title.text = s.name if not s.is_empty() else ("volný slot" if Loc.language == "cs" else "empty slot")
 		_slots[i].icon.region = Rect2(slot_icon(s, locked) * 32, 0, 32, 32)
 		_slots[i].panel.self_modulate = Color(0.6, 0.6, 0.66) if locked else Color.WHITE
 		var key := Controls.key_caption("cast_%d" % (i + 1))
-		_slots[i].key.text = " " + key if not locked else ""
+		_slots[i].key.visible = not locked
+		_slots[i].key.text = key
 		_slots[i].type.visible = not locked
 		_slots[i].type.text = tname
-		_slots[i].panel.tooltip_text = ("Zamčený slot · " if Loc.language == "cs" else "Locked slot · ") + key if locked else ""
+		_slots[i].panel.tooltip_text = (("Zamčený slot · " if Loc.language == "cs" else "Locked slot · ") + key
+			if locked else "%s · %s · %s" % [key, _slots[i].title.text, tname])
 		var color := UiTheme.DIM if locked or s.is_empty() else (UiTheme.TEXT if s.ok else UiTheme.ERROR)
 		_slots[i].title.add_theme_color_override("font_color", color)
 
@@ -369,8 +439,11 @@ static func slot_icon(s: SpellData, locked: bool) -> int:
 func _process(delta: float) -> void:
 	if not player:
 		return
+	if int(_mana_bar.value) != int(player.mana):
+		_mana_label.text = "Mana %d/%d" % [int(player.mana), player.max_mana]
 	_mana_bar.value = player.mana
-	_mana_label.text = "%d/%d" % [int(player.mana), player.max_mana]
+	if _shown_xp != GameState.xp:
+		_refresh_xp()
 	if _hp_ghost.value < _hp_bar.value or _hp_ghost.max_value != _hp_bar.max_value:
 		_hp_ghost.max_value = _hp_bar.max_value
 		_hp_ghost.value = _hp_bar.value
@@ -382,7 +455,6 @@ func _process(delta: float) -> void:
 		if cd > slot.cd_max or cd <= 0.0:
 			slot.cd_max = cd
 		slot.shade.value = cd / slot.cd_max if slot.cd_max > 0.0 else 0.0
-		slot.panel.modulate = Color(1, 1, 1, 0.8 if cd > 0.0 else 1.0)
 	# nápověda: po minutě hraní ustoupí do pozadí (zůstane čitelná, ale neruší); bojová rada svítí naplno
 	_hint_age += delta
 	var expanded := _hint_age < 12.0
@@ -424,7 +496,7 @@ func slots_left() -> float:
 
 ## V první osobě končí log zpráv před levou rukou (dřív ji při sesílání překrýval); INF = plná šířka.
 func set_log_limit(right_x: float) -> void:
-	var width := LOG_WIDTH if right_x == INF else clampf(right_x - _log.offset_left - 12.0, 320.0, LOG_WIDTH)
+	var width := LOG_WIDTH if right_x == INF else clampf(right_x - _log.offset_left - COLUMN_GAP, 160.0, LOG_WIDTH)
 	if not is_equal_approx(_log.offset_right - _log.offset_left, width):
 		_log.offset_right = _log.offset_left + width
 
@@ -440,25 +512,39 @@ var _banner: Label
 var _banner_tween: Tween
 
 
-## Velký nápis uprostřed obrazovky (např. „Kouzlo rozbito!“), na pár sekund.
+## Krátký nápis v horní části obrazovky (např. „Kouzlo rozbito!“).
 func show_banner(text: String, color := UiTheme.ACCENT, seconds := 2.5, font_size := 66) -> void:
 	if _banner == null:
 		_banner = Label.new()
+		_banner.name = "Banner"
 		_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_banner.add_theme_color_override("font_outline_color", Color("#1a0f0a"))
-		_banner.add_theme_constant_override("outline_size", 14)
-		place(_banner, Control.PRESET_CENTER_TOP, Vector2(-700, 118), Vector2(1400, 80))
+		_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_banner.add_theme_stylebox_override("normal", hud_frame(10))
 		add_child(_banner)
+		resized.connect(_fit_banner)
 	_banner.text = text
 	_banner.add_theme_font_size_override("font_size", font_size)
 	_banner.add_theme_color_override("font_color", color)
 	_banner.modulate.a = 1.0
-	_banner.scale = Vector2.ONE
+	_fit_banner()
 	if _banner_tween:
 		_banner_tween.kill()
 	_banner_tween = create_tween()
 	_banner_tween.tween_interval(seconds)
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
+
+
+# Uprostřed, pokud se nápis vejde vedle mapy. Jinak využije volné místo nalevo od ní.
+func _fit_banner() -> void:
+	var font_size := _banner.get_theme_font_size("font_size")
+	var font := _banner.get_theme_font("font")
+	var right := size.x - EDGE
+	if map_available:
+		right -= sidebar_width(size.x) + COLUMN_GAP
+	var width := minf(font.get_multiline_string_size(_banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 20.0,
+		maxf(1.0, right - EDGE))
+	var left := maxf(EDGE, minf((size.x - width) * 0.5, right - width))
+	place(_banner, Control.PRESET_TOP_LEFT, Vector2(roundf(left), 108), Vector2(ceilf(width), 0))
 
 
 func banner_text() -> String:
