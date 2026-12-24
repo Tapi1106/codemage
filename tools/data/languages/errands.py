@@ -25,7 +25,11 @@ ENEMIES = {"slime", "slime_blue", "bug", "wolf", "skeleton", "goblin", "bandit",
 # Věci, které vypadají dobře volně v krajině. První skupinu jde i sbírat.
 PIECES = {"barrel", "crate", "crystal_0", "crystal_1", "crystal_2", "rock", "torch", "woodpile", "log", "crop_veg", "crop_wheat",
           "flowerbed", "bush", "chest_wood", "event_bell", "event_lantern", "event_lectern", "event_nest", "event_stump",
-          "mooring_post", "banner_0", "banner_1", "banner_2"}
+          "mooring_post", "banner_0", "banner_1", "banner_2",
+          # drobnosti z tools/art/find_models.py
+          "find_papers", "find_letter", "find_scroll", "find_book", "find_quill", "find_key", "find_coins", "find_pouch", "find_cup",
+          "find_food", "find_bottle", "find_herbs", "find_mushroom", "find_feather", "find_cloth", "find_mask", "find_puppet",
+          "find_tools", "find_gear", "find_rope", "find_shards", "find_blade", "find_helmet", "find_arrows"}
 OBJECTS = PIECES | {"notice_board", "rune_stone_0", "rune_stone_1", "rune_stone_2", "cart", "haystack", "sarcophagus", "bench",
                     "lantern_post", "event_cargo", "event_crystal_socket", "event_forge_blocks", "mountain_cairn", "rock_big"}
 OBSTACLES = {"log", "rock_big", "cart"}

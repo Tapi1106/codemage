@@ -1,5 +1,5 @@
 """Osnova C# pro Kodex a výzvy na nástěnce."""
-from kit import code, hide, load, show
+from kit import code, hide, show
 
 
 def fill(lang):
@@ -256,16 +256,3 @@ def fill(lang):
         "15": ("Akademie C#", "C# Academy"),
     }.items():
         lang.region(key, name)
-
-    # Kit používá číselné oblasti i pro uzly stromu. Sloupce od Jádra mají jiné klíče.
-    curriculum = lang._curriculum
-    region_keys = load("knowledge/python.json")["region_order"]
-
-    def curriculum_for_tree():
-        data = curriculum()
-        for concept in data["concepts"]:
-            concept["region"] = region_keys[int(concept["region"]) - 1]
-        return data
-
-    lang._curriculum = curriculum_for_tree
-

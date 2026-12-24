@@ -1,0 +1,147 @@
+"""Bratrstvo Hlubiny, oblast 17: poslední šachta pod Síní Mistrů, chybějící strážce a konec příběhu (docs/LANGUAGE_STORIES.md)."""
+from errands import cache, defend, delivery, gather, hunt, person, repair, riddle, scout, task
+
+CTRNACTKA = person("Čtrnáctka", "Fourteen", "npc_knight")
+LEX = person("Soudkyně Lex", "Judge Lex", "npc_elder")
+VELA = person("Mistrová Vela", "Artisan Vela", "npc_teacher")
+ALFONS = person("Dveřník Alfons", "Alfons the Doorkeeper", "npc_guard")
+
+
+def fill(c):
+    c.main("r17_main", ("Mistrovské dílo Bratrstva", "The Brotherhood's Masterwork"),
+        ("Poslední šachta leží pod Síní Mistrů, kde zasedá Rada mágů a od každého chce mistrovské dílo. Naše dílo je Srdcostroj, "
+         "kterému chybí jediná součást. Pomoz lidem kolem Rady a potom sejdi s Bratrstvem až na dno.",
+         "The last shaft lies beneath the Hall of Masters, where the Council of Mages sits and asks a masterwork of everyone. Ours is the Heart-engine, "
+         "which is missing one single part. Help the folk around the Council, then go down with the Brotherhood to the very bottom."))
+
+    c.chain(17, CTRNACTKA, ("ROZKAZ: žádný. DOTAZ: půjdeš se mnou až dolů?", "ORDER: none. QUERY: will you come all the way down with me?"), [
+        scout(("Poslední poklop", "The Last Hatch"),
+            ("Na výkresu v Akademii bylo prázdné místo ve tvaru mého pancíře. Poklop pod Síní Mistrů je otevřený a mně nechtějí nohy. DOTAZ: podíváš se dolů dřív než já?",
+             "The drawing at the Academy had a blank shaped like my breastplate. The hatch under the Hall of Masters is open and my legs will not go. QUERY: will you look down before I do?"),
+            ("ZÁVĚR: chybějící součást jsem já. DOTAZ: musím tam zůstat navždy? Tentokrát se nejdřív zeptám ostatních.",
+             "CONCLUSION: the missing part is me. QUERY: must I stay down there for ever? This time I shall ask the others first."),
+            object="rune_stone_1", prompt=("Nahlédnout do lůžka", "Look into the socket"),
+            found=("Na dně je lůžko ve tvaru pancíře a pod ním nápis: STRÁŽCE PŮJČÍ JEN TO, CO MÁ, A VÍ, KDO DLUŽÍ.",
+                   "At the bottom is a socket shaped like a breastplate, and beneath it the words: THE KEEPER LENDS ONLY WHAT IT HAS, AND KNOWS WHO OWES."),
+            goal=("Lůžko strážce", "The keeper's socket")),
+        gather(("Čtyři vzkazy", "Four Messages"),
+            ("Požádala jsem o radu a ani mi neztuhly ruce. Ludmila, Olovnice, Toník a Vilma mi nechali vzkazy v lucernách kolem poklopu. DOTAZ: posbíráš je se mnou?",
+             "I asked for advice and my hands did not even seize. Ludmila, Plumbline, Tony and Wilma left me messages in lanterns round the hatch. QUERY: will you gather them with me?"),
+            ("ZÁVĚR: do lůžka patří moje destička a pravidlo, ne celá já. DOTAZ: proč mám z toho takovou radost?",
+             "CONCLUSION: the socket needs my plate and a rule, not the whole of me. QUERY: why does that make me so glad?"),
+            object="event_lantern", prompt=("Přečíst vzkaz", "Read the message"), notes=[
+                ("Ludmila: Kladivo se nestane kovadlinou tím, že na ní leží. Nemusíš v tom lůžku zůstat.",
+                 "Ludmila: A hammer does not become an anvil by lying on one. You need not stay in that socket."),
+                ("Olovnice: Změřil jsem to dvakrát. Na dně je zářez přesně na tvou destičku.",
+                 "Plumbline: I measured it twice. There is a slot at the bottom exactly the size of your plate."),
+                ("Toník: Jestli tam zůstaneš, kdo mi bude říkat vojíne? Vrať se.",
+                 "Tony: If you stay down there, who will call me private? Come back."),
+                ("Vilma: Vojtův kámen jsem vrátila jako poslední. Slyšela jsem ho a stačilo to. Teď se vrať ty.",
+                 "Wilma: I gave Voyta's stone back last of all. I heard him and it was enough. Now you come back.")],
+            goal=("Lucerny se vzkazy", "The message lanterns")),
+        cache(("Pravidlo strážce", "The Keeper's Rule"),
+            ("Než destičku vložím, musí Srdcostroj dostat správné pravidlo půjčování. To staré je zamčené ve skříňce a hlídají ji golemové. DOTAZ: vyženeš je a pomůžeš mi ho opravit?",
+             "Before I set the plate in, the Heart-engine must be given the right rule of lending. The old one is locked in a box that golems guard. QUERY: will you drive them off and help me mend it?"),
+            ("Stroj půjčí jen to, co má, a dluh si zapíše. ZÁVĚR: pravidlo drží. Teď destička.",
+             "The engine lends only what it has and notes the debt down. CONCLUSION: the rule holds. Now the plate."),
+            enemy="golem", guards=4, prompt=("Opravit pravidlo", "Mend the rule"),
+            own=task(("Když je kolik větší než 0 a ve *stroj je tolik kamenů, přesuň je: odečti od *stroj a přičti k *dluh. Jinak neměň nic.",
+                      "If kolik is greater than 0 and *stroj holds that many stones, move them: take them from *stroj and add them to *dluh. Otherwise change nothing."),
+                entry="pujc",
+                starter="void pujc(int *stroj, int *dluh, int kolik) {\n    if (kolik > 0 && kolik <= *stroj) {\n        *stroj -= kolik;\n        dluh += kolik;\n    }\n}\n",
+                solution="void pujc(int *stroj, int *dluh, int kolik) {\n    if (kolik > 0 && kolik <= *stroj) {\n        *stroj -= kolik;\n        *dluh += kolik;\n    }\n}\n",
+                tests=[{"args": [[5], [0], 3], "expect_args": [[2], [3], 3], "visible": True}, {"args": [[2], [1], 5], "expect_args": [[2], [1], 5], "visible": True},
+                       {"args": [[3], [1], 3], "expect_args": [[0], [4], 3], "visible": False}, {"args": [[4], [2], -1], "expect_args": [[4], [2], -1], "visible": False}]),
+            goal=("Skříňka s pravidlem", "The rule box")),
+        defend(("Tři rovné údery", "Three Even Beats"),
+            ("Destička jde do lůžka a stroj se rozbíhá. To vyplaší všechno, co v šachtě spalo. ROZKAZ i DOTAZ: udržíš to od lůžka, než uslyšíme tři rovné údery?",
+             "The plate goes into the socket and the engine starts up. That will startle everything that slept in the shaft. ORDER and QUERY: will you hold it off the socket until we hear three even beats?"),
+            ("Ludmila ti podá Lampu Hlubiny a řekne: „Zítra v šest na šachtě, Vilma i Toník taky.“ DOTAZ: a já? „Jestli budeš chtít.“",
+             "Ludmila hands you the Lamp of the Deep and says: \"Six tomorrow at the shaft, Wilma and Tony too.\" QUERY: and me? \"If you like.\""),
+            object="event_crystal_socket", prompt=("Vložit destičku a bránit lůžko", "Set the plate in and guard the socket"),
+            waves=[("golem", 3), ("skeleton", 4), ("bug", 5)],
+            found=("Ťuk. Ťuk. Ťuk. Poprvé přesně stejně daleko od sebe, a Čtrnáctka stojí vedle lůžka, ne v něm.",
+                   "Tap. Tap. Tap. For the first time exactly evenly spaced, and Fourteen stands beside the socket, not in it."),
+            goal=("Srdce stroje", "The heart of the engine")),
+    ], guild=True)
+
+    c.chain(17, VELA, ("Mistrovské dílo nemusí být velké. Stačí, když ho po tobě nikdo nemusí opravovat.", "A masterwork need not be large. It is enough if nobody has to mend it after you."), [
+        riddle(("Kam teď ukazuje", "Where Does It Point Now"),
+            ("Jeden uchazeč odevzdal jako mistrovské dílo osm řádků a tvrdí, že jim nikdo v Radě nerozumí. Vyvrať mu to.",
+             "One candidate has handed in eight lines as a masterwork and claims nobody on the Council understands them. Prove him wrong."),
+            by=VELA, question=("Co program vypíše?", "What does the program print?"),
+            code="""
+#include <stdio.h>
+void presun(int **p, int *kam) { *p = kam; }
+int main(void) {
+    int sklad = 3, stroj = 8;
+    int *ukazatel = &sklad;
+    presun(&ukazatel, &stroj);
+    *ukazatel += 1;
+    printf("%d %d", sklad, stroj);
+}
+""",
+            answers=["3 9", "4 8", "3 8", "9 3"],
+            hint=("Funkce dostane adresu ukazatele. Rozmysli si, kam ukazatel míří, když se k němu přičítá.", "The function gets the address of the pointer. Work out where the pointer points when one is added."),
+            why=("Funkce přes dvojitý ukazatel přesměruje ukazatel na stroj, takže se zvětší stroj a sklad zůstane.",
+                 "Through the double pointer the function redirects the pointer to stroj, so stroj grows and sklad stays put."),
+            thanks=("Přesně tak. Uchazeči vrátím dílo s poznámkou, že jeden člověk mu už rozumí.", "Exactly. I shall return the work with a note that one person understands it now.")),
+        cache(("Skříň odevzdaných děl", "The Cabinet of Submitted Works"),
+            ("Do skříně, kam Rada zamyká odevzdaná díla, se prokousali brouci a chutná jim cizí práce. Vyžeň je a otevři ji, ať vidím, co zbylo.",
+             "Bugs have gnawed their way into the cabinet where the Council locks up submitted works, and they find other people's labour tasty. Drive them off and open it so I can see what is left."),
+            ("Díla jsou skoro celá. Jedno je tak okousané, že konečně vypadá zajímavě.",
+             "The works are nearly whole. One is so nibbled that at last it looks interesting."),
+            enemy="bug", guards=3, goal=("Skříň s díly", "The cabinet of works")),
+    ])
+
+    c.chain(17, person("Písař Rady Servác", "Servace the Council Scribe", "npc_merchant"),
+        ("Rada mluví dlouho a já zapisuju krátce. Zatím si nikdo nevšiml.", "The Council talks at length and I write it down briefly. Nobody has noticed yet."), [
+        repair(("Vozík se spisy", "The Cart of Records"),
+            ("Vozík se spisy uvízl na cestě k Síni a bez nich Rada nemá nad čím zasedat. Poslíček ví o kouzle na odvalení, jenom ne, jak ho napsat.",
+             "The cart of records is stuck on the way to the Hall, and without them the Council has nothing to sit over. The messenger boy knows of a spell to shift it, just not how to write it."),
+            by=person("Poslíček Vendelín", "Wendel the Messenger Boy", "npc_villager"), obstacle="cart", prompt=("Opravit Vendelínovo kouzlo", "Fix Wendel's spell")),
+        delivery(("Zpráva pro soudkyni", "Word for the Judge"),
+            ("Vilma Dlužná vrátila i poslední kámen a já to mám černé na bílém. Soudkyně Lex čeká přede dveřmi Síně. Dones jí to, dřív než to Rada začne projednávat.",
+             "Wilma Owing has returned even the last stone and I have it in black and white. Judge Lex waits outside the Hall. Take it to her before the Council starts debating it."),
+            to=LEX, prompt=("Předat zprávu", "Hand over the report"),
+            found=("Soudkyně Lex: „Splněno. Takový spis se mi zavírá rád.“ A na desky udělá jedinou čárku.",
+                   "Judge Lex: \"Fulfilled. That is a file I close gladly.\" And she draws a single stroke on the cover.")),
+    ])
+
+    c.chain(17, ALFONS, ("Do Síně pustím každého, kdo si otře boty. Mágy hlídám dvojnásob.", "I let anyone into the Hall who wipes their boots. Mages I watch twice as hard."), [
+        hunt(("Samozvaní arcimágové", "Self-made Archmages"),
+            ("Parta lapků si řekla, že titul se dá získat i bez díla, stačí sebrat Radě pečeť. Jejich šéf už si ušil klobouk. Zastav je.",
+             "A band of cutthroats decided the title can be had without any work, you just take the Council's seal. Their boss has already sewn himself a hat. Stop them."),
+            ("Pečeť zůstala v Síni. Klobouk si nechám na mokré boty, je dost hluboký.",
+             "The seal stays in the Hall. I am keeping the hat for wet boots, it is deep enough."),
+            enemy="bandit", count=5, champion=("Arcimág Samozvanec", "Archmage Self-Appointed"), strength=4.0, goal=("Lapkové před Síní", "Cutthroats before the Hall")),
+        repair(("Balvan pod schody", "The Boulder below the Steps"),
+            ("Od posledního otřesu mi pod schody leží balvan a starší mágové ho neobejdou. Zkusil jsem kouzlo a balvan se ani nezastyděl. Najdi chybu.",
+             "Since the last tremor a boulder has lain below the steps and the elder mages cannot get round it. I tried a spell and the boulder was not even embarrassed. Find the fault."),
+            by=ALFONS, obstacle="rock_big", prompt=("Opravit Alfonsovo kouzlo", "Fix Alfons's spell")),
+        scout(("Němý zvon", "The Silent Bell"),
+            ("Zvonem se svolává Rada a od rána nevydal ani cink. Po žebříku mě už kolena nepustí. Mrkni, co mu je.",
+             "The bell calls the Council together and it has not given a single clink all morning. My knees will not take the ladder. Go and see what ails it."),
+            ("Vrabec! Tak Rada počká, dokud nevyvede mladé. Nikdo si nebude stěžovat.",
+             "A sparrow! Then the Council waits until the chicks have flown. Nobody will complain."),
+            object="event_bell", prompt=("Nahlédnout do zvonu", "Peer into the bell"),
+            found=("Ve zvonu je hnízdo a srdce zvonu je omotané trávou. Vrabec na tebe kouká jako předseda.",
+                   "There is a nest in the bell and the clapper is wrapped in grass. A sparrow eyes you like a chairman."),
+            goal=("Zvon Síně", "The Hall bell")),
+    ])
+
+    c.chain(17, person("Kuchařka Božena", "Bozena the Cook", "npc_baker"),
+        ("Rada vydrží zasedat do noci. Moje polévka ne.", "The Council can sit into the night. My soup cannot."), [
+        gather(("Praporky na hostinu", "Flags for the Feast"),
+            ("Až stroj zase poběží, chci uvařit hostinu a k té patří praporky. Vítr mi je roznesl po celém nádvoří. Posbírej je.",
+             "Once the engine runs again I mean to cook a feast, and a feast wants flags. The wind has scattered mine all over the courtyard. Gather them."),
+            ("Čtyři praporky a ani jeden v polévce. To je letos nejlepší výsledek.",
+             "Four flags and not one in the soup. That is the best result this year."),
+            object="banner_0", prompt=("Zvednout praporek", "Pick up the flag"), count=4, goal=("Nádvoří s praporky", "The flag courtyard")),
+        delivery(("Miska pro Velmistra", "A Bowl for the Grand Master"),
+            ("Velmistr od včerejška nejedl, protože čeká na dokonalé dílo. Zanes mu polévku. Dokonalá není, ale je teplá.",
+             "The Grand Master has eaten nothing since yesterday, for he awaits the perfect work. Take him some soup. It is not perfect, but it is hot."),
+            to=person("Velmistr Teodor", "Grand Master Theodore", "npc_elder"), prompt=("Podat polévku", "Serve the soup"),
+            found=("Velmistr ochutná a dlouho mlčí. „Tohle prošlo,“ řekne a nastaví misku ještě jednou.",
+                   "The Grand Master tastes it and is silent a long while. \"This passes,\" he says, and holds out his bowl again.")),
+    ])

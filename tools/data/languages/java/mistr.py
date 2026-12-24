@@ -4,8 +4,8 @@ from kit import code
 
 def fill(lang):
     vyzva(lang, "m_primes", "int prvocisla(int a, int b)", "0",
-          ("Vrať počet prvočísel včetně obou mezí a a b.",
-           "Count primes from a through b, inclusive."),
+          ("Vrať, kolik prvočísel je od `a` do `b` včetně.",
+           "Return how many primes there are from `a` through `b`, inclusive."),
           [[1, 10], [14, 16]], """
         int pocet = 0;
         for (int n = Math.max(a, 2); n <= b; n++) {
@@ -37,7 +37,7 @@ def fill(lang):
     """)
 
     vyzva(lang, "m_brackets", "boolean zavorky(String text)", "false",
-          ("Ověř párování a vnoření závorek (), [] a {}. Vstup obsahuje jen závorky.",
+          ("Ověř, že jsou závorky (), [] a {} správně spárované a vnořené. Vstup obsahuje jen závorky.",
            "Validate pairing and nesting of (), [] and {}. Input only contains brackets."),
           [["{([])}"], ["([)]"]], """
         ArrayDeque<Character> zasobnik = new ArrayDeque<>();
@@ -58,7 +58,7 @@ def fill(lang):
     """)
 
     vyzva(lang, "m_pairs", "int dvojice(int[] cisla, int soucet)", "0",
-          ("Spočítej dvojice různých indexů i < j, jejichž hodnoty dávají součet.",
+          ("Spočítej dvojice indexů i < j, jejichž hodnoty dají dohromady `soucet`.",
            "Count distinct pairs of indices i < j whose values sum to the target."),
           [[[2, 2, 2], 4], [[-1, 2, 5], 4]], """
         Map<Integer, Integer> videne = new HashMap<>();
@@ -71,8 +71,8 @@ def fill(lang):
     """)
 
     vyzva(lang, "m_islands", "int ostrovy(String[] mapa)", "0",
-          ("Spočítej ostrovy z polí '1' spojených přes hrany. Mapa je neprázdný obdélník.",
-           "Count islands of '1' cells joined by edges. The grid is a nonempty rectangle."),
+          ("Mapa je neprázdný obdélník ze znaků '0' a '1'. Spočítej ostrovy, tedy skupiny polí '1' spojených hranami.",
+           "The grid is a nonempty rectangle of '0' and '1'. Count the islands, that is, groups of '1' cells joined by edges."),
           [[["100", "001", "011"]], [["11", "11"]]], """
         int sirka = mapa[0].length();
         boolean[] videne = new boolean[mapa.length * sirka];
@@ -104,8 +104,8 @@ def fill(lang):
     """)
 
     vyzva(lang, "m_maze", "int cesta(String[] mapa)", "0",
-          ("Najdi nejkratší cestu po '.' z levého horního do pravého dolního rohu. Počítej kroky ve čtyřech směrech. Když cesta chybí, vrať −1.",
-           "Find the shortest path on '.' from top left to bottom right. Count steps in four directions. Return −1 when no path exists."),
+          ("Mapa je obdélník, kde '.' je volné pole a '#' zeď. Vrať, kolik kroků má nejkratší cesta z levého horního do pravého dolního rohu, když se chodí jen nahoru, dolů, doleva a doprava. Když cesta neexistuje, vrať -1.",
+           "The grid is a rectangle where '.' is open ground and '#' a wall. Return the number of steps of the shortest path from top left to bottom right, moving only up, down, left and right. Return -1 when no path exists."),
           [[["...", ".#.", "..."]], [[".#", "#."]]], """
         int sirka = mapa[0].length();
         int cil = mapa.length * sirka - 1;
@@ -144,8 +144,8 @@ def fill(lang):
     """)
 
     vyzva(lang, "m_knapsack", "int batoh(int[] vahy, int[] hodnoty, int kapacita)", "0",
-          ("Vyber každý předmět nejvýš jednou. Vrať nejvyšší hodnotu, která nepřekročí kapacitu.",
-           "Choose each item at most once. Return the greatest value within capacity."),
+          ("Každý předmět má váhu a hodnotu a vzít ho můžeš nejvýš jednou. Vrať nejvyšší celkovou hodnotu, jejíž váha nepřekročí kapacitu.",
+           "Each item has a weight and a value and can be taken at most once. Return the greatest total value whose weight fits the capacity."),
           [[[2, 3], [3, 7], 3], [[4], [9], 2]], """
         int[] nejlepsi = new int[kapacita + 1];
         for (int i = 0; i < vahy.length; i++) {

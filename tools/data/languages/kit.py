@@ -120,8 +120,7 @@ class Language:
     """Obsah jednoho jazyka.
 
     Volitelné údaje každého úkolu: hints=[(cs, en), …] (nejvýš dvě), uses/avoid=[rule(…)], max_steps (výchozí 10000),
-    after=[id] (co musí být hotové dřív, jinak platí pořadí z C++), concepts=[id tématu], statements (třetí hvězda
-    za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek
+    after=[id] (co musí být hotové dřív, jinak platí pořadí z C++), statements (třetí hvězda za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek
     (v SQL je {0} první sloupec prvního řádku první tabulky a {result} poslední sloupec prvního řádku výsledku),
     similar=((cs, en), kód, (cs, en)) podobný vyřešený příklad.
     """
@@ -130,7 +129,7 @@ class Language:
         self.id = language_id
         self.quests, self.pools, self.topics = {}, {}, []
         self.regions, self.dialogue, self.repairs, self.boss_spells = {}, {}, {}, {}
-        self.challenges, self.guide, self.prologue_edit = {}, {}, None
+        self.challenges, self.guide, self.prologue_edit, self.practised = {}, {}, None, {}
         self.chains, self.guild_def, self.mains = [], None, {}
         self.errors = []
 
@@ -261,7 +260,7 @@ class Language:
 
     def topic(self, topic_id, region, name, text, mistake, example, start, options, why, task, starter, solution,
               entry="cviceni", tests=None, params=None, correct=0, note=None, main=True, columns="n"):
-        """Téma: kapitola Kodexu, minilekce s ukázkou, uzel Stromu Znalostí a výzva na nástěnku.
+        """Téma: kapitola Kodexu, minilekce s ukázkou, uzel Stromu Znalostí a výzva na nástěnku. region je oblast 1 až 17.
 
         example obsahuje {v}, místo kterého hráč zkouší hodnoty (začíná na start). options jsou odpovědi na otázku
         „co ukázka vypíše pro start“, správná je correct. V SQL jsou testy výzvy z tables přes query(), jinak z args.
@@ -297,6 +296,10 @@ class Language:
         """Oddíl příručky podle anglického nadpisu v guidebook.json. heading mění nadpis (cs, en)."""
         self.guide[heading_en] = (pair((cs, en)), source, pair(heading) if heading else None)
 
+    def concepts(self, table):
+        """Témata, která úkoly procvičují: {id úkolu: [id tématu, …]}. První je hlavní, z něj je lekce před úkolem."""
+        self.practised.update(table)
+
     def prologue(self, edit):
         """edit(data) upraví kopii game/data/tutorial/prologue.json a vrátí ji."""
         self.prologue_edit = edit
@@ -312,16 +315,15 @@ class Language:
                 "example": {"code": t["example"], "entry": "main", "start": t["start"], "note": t["note"]},
                 "question": {"q": {"cs": "Co ukázka vypíše pro hodnotu %s?" % t["start"], "en": "What does the example print for %s?" % t["start"]},
                              "options": t["options"], "correct": t["correct"], "why": t["why"]}}
-            concepts.append({"id": t["id"], "region": t["region"], "name": t["name"], "requires": previous, "main": t["main"]})
+            concepts.append({"id": t["id"], "region": original["region_order"][int(t["region"]) - 1], "name": t["name"], "requires": previous, "main": t["main"]})
             if t["main"]:
                 previous = [t["id"]]
-            region = int(t["region"]) if t["region"].isdigit() else None
-            if region:
-                primary.setdefault(region, t["id"])
+            region = int(t["region"])
+            primary.setdefault(region, t["id"])
             tests = t["tests"]
             if tests is None:
                 tests = [{"args": ["{a}"], "visible": True}, {"args": [t["start"]], "visible": True}, {"args": ["{b}"], "visible": False}]
-            phase = min(region or 9, 8)
+            phase = min(region, 8)
             challenges.append({"id": "k_%s_%s" % (self.id, t["id"]), "code_language": self.id, "entry": t["entry"],
                 "concepts": [t["id"]], "phase": phase, "title": t["name"], "story": t["task"], "params": t["params"] or {"a": [2, 9], "b": [3, 20]},
                 "signature": "" if self.id == "sql" else self._signature(t["starter"], t["entry"]),
@@ -384,6 +386,7 @@ class Language:
             for lang in ("cs", "en"):
                 if q["type"] not in ("demo", "predict_output") and len(q["own_story"][lang]) < 25:
                     errors.append("%s: zadání (%s) je moc krátké" % (quest_id, lang))
+        errors += self._check_concepts()
         moved = [i for i, q in self.quests.items() if q.get("giver") != BASE[i].get("giver")]
         if len(self.quests) == len(SLOTS) and len(moved) < 60:
             errors.append("jiného zadavatele než v C++ má jen %d úkolů, má jich být aspoň 60" % len(moved))
@@ -402,9 +405,28 @@ class Language:
             errors.append("chybí cech")
         return errors
 
+    def _check_concepts(self):
+        errors, regions = [], {t["id"]: int(t["region"]) for t in self.topics}
+        for quest_id in self.quests:
+            topics = self.practised.get(quest_id, [])
+            if not 1 <= len(topics) <= 4:
+                errors.append("%s: chce 1 až 4 témata (concepts)" % quest_id)
+            for topic in topics:
+                if topic not in regions:
+                    errors.append("%s: téma %s neexistuje" % (quest_id, topic))
+                elif regions[topic] > region_of(quest_id):
+                    errors.append("%s: téma %s se učí až v oblasti %d" % (quest_id, topic, regions[topic]))
+        errors += ["neznámý úkol %s v concepts" % i for i in self.practised if i not in self.quests]
+        used = [topic for topics in self.practised.values() for topic in topics]
+        errors += ["téma %s procvičují jen %d úkoly, mají aspoň 2" % (t, used.count(t)) for t in regions if used.count(t) < (1 if t == "familiar" else 2)]
+        return errors
+
     def save(self):
         out = DATA / "languages" / self.id
         out.mkdir(parents=True, exist_ok=True)
+        for quest_id, topics in self.practised.items():
+            if quest_id in self.quests:
+                self.quests[quest_id]["topics"] = topics
         files = {"quests": {**self.quests, **self.mains}, "field_quests": self._field_story()[0], "curriculum": self._curriculum(), "dialogue": self.dialogue,
                  "repairs": self.repairs, "boss_spells": self.boss_spells, "master": self._master(), "guidebook": self._guidebook()}
         if self.prologue_edit:

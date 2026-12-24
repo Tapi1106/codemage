@@ -271,3 +271,15 @@ void main(){
 	assert_false(r.compile("void main(){var xs=List.of(1,2); xs.push(3);}").ok)
 	assert_false(r.compile("void main(){Arrays.sort(2);}").ok)
 
+
+
+func test_reference_programs() -> void:
+	var examples = JSON.parse_string(FileAccess.get_file_as_string("res://tests/lang/java/probe.json"))
+	for example in examples:
+		var r := Runtime.new()
+		var result := r.compile(example.code)
+		assert_true(result.ok,example.name + str(result.diagnostics))
+		if result.ok:
+			var run := r.run("main",[],{"max_steps":20000})
+			assert_true(run.ok,example.name + str(run.errors))
+			assert_eq(run.output,example.output,example.name)

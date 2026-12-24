@@ -5,8 +5,8 @@ from java._pisarna import demo, exercise, field, hack, method, predict
 
 def fill(lang):
     demo(lang, "r4_d1", "librarian", ("Stejný výpočet pro dva listy", "One calculation for two folios"),
-         ("Lexa schovala výpočet police do vlastní metody. `police(7)` předá číslo 7 jako parametr. Hodnota z `return` pak putuje do výpisu.",
-          "Lexa puts the shelf calculation in its own method. `police(7)` passes 7 as the parameter. The value from `return` goes into the printout."),
+         ("Lexa dala výpočet, na kterou polici list patří, do vlastní metody. `police(7)` předá číslo 7 jako parametr. Hodnota z `return` pak putuje do výpisu.",
+          "Lexa puts the calculation of which shelf a folio belongs on into its own method. `police(7)` passes 7 as the parameter. The value from `return` goes into the printout."),
          "IO.println(police(7));\nIO.println(police(12));", "1\n3",
          prefix=method("int police(int listy)", "return listy / 4;") + "\n")
 
@@ -18,7 +18,7 @@ def fill(lang):
             prefix=method("int posun(int list)", "list += 4;\nreturn list;") + "\n")
 
     exercise(lang.write, "r4_q02", "alchemist", ("Dva nálevy", "Two infusions"),
-             ("Alchymistka používá hotovou metodu `suchyZbytek` pro gramy po odpaření. V metodě `spojNalevy` vrať součet zbytků obou nálevů. Zbytek je původní hmotnost minus odpar, nejméně nula.",
+             ("Alchymistka má hotovou metodu `suchyZbytek`, která spočítá, kolik gramů zbude po odpaření. V metodě `spojNalevy` vrať součet zbytků obou nálevů. Zbytek je původní hmotnost minus odpar, nejméně nula.",
               "The alchemist has a working `suchyZbytek` method for the grammes left after evaporation. In `spojNalevy` return the sum for both infusions. The remainder is the original weight minus evaporation, with a minimum of zero."),
              "int spojNalevy(int prvni, int druhy, int odpar)", "return 0;",
              "return suchyZbytek(prvni, odpar) + suchyZbytek(druhy, odpar);",
@@ -35,7 +35,7 @@ def fill(lang):
              prefix=method("int rozdil(int mereni, int norma)", "return mereni - norma;") + "\n")
 
     predict(lang, "r4_q04", "messenger", ("Stužka v jedné nebo dvou barvách", "One-colour or two-colour ribbon"),
-            ("Posel má dvě metody stejného jména. Jedna bere jednu barvu, druhá dvě. Jaké řádky se vypíší? Java volí přetížení podle počtu a typů argumentů.",
+            ("Posel má dvě metody stejného jména. Jedna bere jednu barvu, druhá dvě. Jaké řádky se vypíší? Java vybere správnou z nich (říká se tomu přetížení) podle počtu a typů argumentů.",
              "The messenger has two methods with the same name. One takes one colour and the other takes two. Which lines are printed? Java chooses an overload by argument count and types."),
             'IO.println(stuzka("zelena"));\nIO.println(stuzka("bila", "modra"));', "zelena\nbila/modra",
             ("Nejdřív přiřaď každé volání k hlavičce se správným počtem hodnot.", "Match each call to the signature with the right number of values."),
@@ -51,16 +51,16 @@ def fill(lang):
              prefix=method("String zapis(String svitek, int police)", 'return police + "/" + svitek;') + "\n")
 
     exercise(lang.write, "r4_q06", "messenger", ("Stálá výplata za výjezd", "A fixed departure payment"),
-             ("Posel má za každý výjezd dvě mince a navíc příplatek `navic`. Napiš metodu `vyplata`, která vrátí základ za `jizdy` plus příplatek jednou. Bez výjezdu má pořád dostat příplatek.",
-              "The messenger earns two coins per trip and a bonus `navic`. Write `vyplata` to return the base pay for `jizdy` plus the bonus once. He still receives the bonus with no trips."),
+             ("Posel dostává za každý výjezd dvě mince a k tomu jednou příplatek `navic`. Napiš metodu `vyplata`, která k základu za `jizdy` výjezdů (spočítá ho hotová metoda `zaklad`) přičte příplatek. Příplatek dostane i bez výjezdu.",
+              "The messenger earns two coins per trip plus a one-off bonus `navic`. Write `vyplata` to add the bonus to the base pay for `jizdy` trips, which the supplied `zaklad` method calculates. He still receives the bonus with no trips."),
              "int vyplata(int jizdy, int navic)", "return 0;", "return zaklad(jizdy) + navic;",
              [([3, 4], 10), ([1, 9], 11)], [([0, 5], 5), ([4, 0], 8)],
              ("Pomocná metoda má použít jen počet výjezdů. Příplatek patří až do celkové částky.", "The helper uses only the trip count. Add the bonus to the total once."),
              prefix=method("int zaklad(int jizdy)", "return jizdy * 2;") + "\n")
 
     exercise(lang.write, "r4_q07", "scribe", ("Protokol pro velkou pečeť", "A docket for the great seal"),
-             ("Písař vrací text `P` a číslo pečeti. Pro čísla od 100 připoj `!`, pro menší čísla použij jednoduchý štítek z připravené metody `pecet`. Na hranici 100 vykřičník patří.",
-              "The scribe returns `P` and the seal number. Append `!` for numbers from 100 up and use the plain label from the supplied `pecet` helper for lower numbers. Include the exclamation mark at 100."),
+             ("Písař píše na protokol písmeno `P` a číslo pečeti. Od čísla 100 přidává na konec `!`, menším číslům stačí jednoduchý štítek z připravené metody `pecet`. Na hranici 100 vykřičník patří.",
+              "The scribe writes the letter `P` and the seal number on a docket. From 100 up he appends `!`, while lower numbers get the plain label from the supplied `pecet` helper. Include the exclamation mark at 100."),
              "String protokol(int cislo)", 'return "";', 'return cislo >= 100 ? pecet(cislo) + "!" : pecet(cislo);',
              [([12], "P12"), ([117], "P117!")], [([100], "P100!"), ([99], "P99")],
              ("První část štítku má stejný tvar na obou stranách hranice.", "The first part of the label has the same form on either side of the threshold."),
@@ -82,8 +82,8 @@ def fill(lang):
              ("Dělením deseti zkrátíš problém o poslední cifru.", "Dividing by ten removes the final digit from the problem."))
 
     exercise(lang.fix, "r4_q10", "scribe", ("Příliš hluboká pečeť", "A seal pressed too deep"),
-             ("Písař hněte kousek vosku, dokud jeho celočíselná síla klesá dělením dvěma až na 1. Vrať počet dělení ze vstupu nejméně 1. Oprav okamžik, kdy rekurze končí.",
-              "The scribe kneads wax while its integer strength falls by repeated division by two until it reaches 1. Return the number of divisions from an input of at least 1. Fix the recursive stopping point."),
+             ("Písař hněte vosk a každým stlačením sníží jeho sílu na polovinu, zlomek zahodí. Jakmile má vosk sílu 1, skončí. Vrať počet stlačení pro počáteční sílu aspoň 1. Oprav místo, kde má rekurze skončit.",
+              "The scribe kneads wax and each press halves its thickness, dropping any fraction. He stops once the thickness is 1. Return the number of presses for a starting value of at least 1. Fix the recursive stopping point."),
              "int hneteni(int sila)", "if (sila == 0) { return 0; }\nreturn 1 + hneteni(sila / 2);",
              "if (sila == 1) { return 0; }\nreturn 1 + hneteni(sila / 2);",
              [([8], 3), ([3], 1)], [([1], 0), ([2], 1)],
@@ -98,11 +98,11 @@ def fill(lang):
              ("Celý výdej jde rozdělit na poslední lahvičku a menší výdej před ní.", "Split the total into the last vial and the smaller batch before it."))
 
     exercise(lang.modify, "r4_q12", "messenger", ("Rozvoz přes všechny brány", "Deliveries through all gates"),
-             ("Posel na bráně číslo `brana` nechá stejný počet obálek jako číslo brány. Změň metodu, aby při sestupu od `brana` přes 1 sečetla obálky pro všechny brány. Vstup 0 znamená žádnou bránu.",
-              "At gate `brana` the messenger leaves as many envelopes as the gate number. Change the method to total the envelopes for all gates from `brana` down to 1. Input 0 means no gate."),
-             "int rozvoz(int brana)", "return brana;", "if (brana == 0) { return 0; }\nreturn brana + rozvoz(brana - 1);",
-             [([4], 10), ([6], 21)], [([0], 0), ([1], 1)],
-             ("Nesčítej číslo poslední brány dvakrát. Další volání už má řešit kratší trasu.", "Count the last gate once. The next call handles the shorter route."))
+             ("Posel objíždí brány od čísla `brana` dolů až po bránu 1, ale metoda ohlásí jen tu první. Uprav ji, aby rekurzí složila celou trasu jako text, například `3>2>1`. Za poslední bránou už šipka není. Pro 0 vrať prázdný text.",
+              "The messenger visits the gates from number `brana` down to gate 1, but the method reports only the first one. Change it to build the whole route as text using recursion, for example `3>2>1`. No arrow follows the last gate. For 0 return empty text."),
+             "String rozvoz(int brana)", 'return "" + brana;', 'if (brana == 0) { return ""; }\nif (brana == 1) { return "1"; }\nreturn brana + ">" + rozvoz(brana - 1);',
+             [([3], "3>2>1"), ([1], "1")], [([0], "", "žádná brána"), ([5], "5>4>3>2>1")],
+             ("Celá trasa je první brána, šipka a kratší trasa, která začíná o bránu níž.", "The whole route is the first gate, an arrow and the shorter route starting one gate lower."))
 
     lang.program("r4_program", None, ("Noční sklad lístků", "Night ticket store"),
                  ("Sklad čte na prvním řádku nezáporný počet lístků a na druhém kladnou velikost balíčku. Vypiš počet plných balíčků, lomítko a počet volných lístků na jednom řádku bez mezer. `Integer.parseInt(IO.readln())` přečte řádek jako celé číslo.",
@@ -142,7 +142,7 @@ def fill(lang):
                     "Add two independent discounts. Each discount is half its original price rounded down."),
           "int slevy(int prvni, int druha)", "return pul(prvni + druha);", "return pul(prvni) + pul(druha);",
           [([3, 5], 3), ([6, 8], 7)], [([1, 1], 0)], prefix=method("int pul(int cena)", "return cena / 2;") + "\n")
-    field(lang, 4, ("Vrať číslo zmenšené o tři. Změna parametru v pomocné metodě se vrací s return.",
-                    "Return the number reduced by three. The changed helper parameter is returned by return."),
+    field(lang, 4, ("Vrať číslo zmenšené o tři. Pomocná metoda výsledek vrací přes `return`, proměnnou volajícího sama nezmění.",
+                    "Return the number reduced by three. The helper gives its result back with `return` and does not change the caller's variable."),
           "int zkrat(int delka)", "zmensi(delka);\nreturn delka;", "return zmensi(delka);",
           [([9], 6), ([3], 0)], [([0], -3)], prefix=method("int zmensi(int delka)", "return delka - 3;") + "\n")
