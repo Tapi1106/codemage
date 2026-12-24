@@ -274,7 +274,7 @@ def fill(s):
         "SELECT COUNT(*) FROM (SELECT 5 AS x UNION ALL SELECT NULL UNION ALL SELECT {v}) WHERE x IS NULL OR x > 10;\n", 20, ["2", "1", "3"],
         ("Vadná je prázdná hodnota i číslo 20.", "Both the empty value and 20 are faulty."),
         ("Tabulka mereni (x). Vypiš, kolik měření je prázdných nebo větších než n z tabulky vstup.", "Table mereni (x). Print how many readings are empty or greater than n from the table vstup."),
-        "SELECT COUNT(*) FROM mereni WHERE x > 0;\n", "SELECT COUNT(*)\nFROM mereni\nWHERE x IS NULL OR x > (SELECT n FROM vstup);\n",
+        "SELECT COUNT(*) FROM mereni WHERE x > (SELECT n FROM vstup);\n", "SELECT COUNT(*)\nFROM mereni\nWHERE x IS NULL OR x > (SELECT n FROM vstup);\n",
         tests=tests(lambda v: {**column("mereni", "x", 3, None, 8, 15), **one("vstup", "n", v)}))
 
     s.topic("sql_cte", 16, ("WITH: pojmenované mezivýsledky", "WITH: named results"),
