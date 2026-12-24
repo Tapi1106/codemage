@@ -20,9 +20,9 @@ def fill(c):
     c.chain(3, LUDMILA, ("Kladivko mi řekne o skále víc než mapa.", "My little hammer tells me more about rock than any map."), [
         repair(("Balvan na štole", "A Boulder across the Adit"),
             ("Cesta k šachtě vede starou štolou a přímo na koleji sedí balvan. Ťukla jsem na něj třikrát, neodpověděl. "
-             "Toník na něj zkouší kouzlo, které ho má po kouskách odsunout, ale zasekne se. Oprav mu ho.",
+             "Toník na něj zkouší kouzlo, ale zasekne se mu v půlce. Oprav mu ho.",
              "The way to the shaft runs through an old adit, and a boulder squats right on the rail. I tapped it three times, it did not answer. "
-             "Tony is trying a spell that should shove it along bit by bit, but it jams. Mend it for him."),
+             "Tony is trying a spell on it, but it jams halfway. Mend it for him."),
             by=TONIK, obstacle="rock_big", prompt=("Opravit Toníkovo posouvací kouzlo", "Fix Tony's shoving spell")),
         trial(("Tři runy u šachty", "Three Runes at the Shaft"),
             ("Ke kolu se nedá přiblížit, dokud nehoří tři hlídací runy. Každá chce o jeden pulz víc než ta před ní. "
@@ -120,9 +120,9 @@ int main(void) {
     c.chain(3, person("Salašnice Běta", "Bett the Cheese Maker", "npc_merchant"),
         ("Sníh poznám po chuti vzduchu. Dneska chutná po železe.", "I can taste snow in the air. Today it tastes of iron."), [
         repair(("Kámen u salaše", "The Stone by the Sheepfold"),
-            ("Ze stráně se utrhl kámen a zastavil se přesně na pěšině k salaši. Synovec na něj poslal kouzlo, které ho má odvalit kus po kuse, "
+            ("Ze stráně se utrhl kámen a zastavil se přesně na pěšině k salaši. Synovec na něj poslal kouzlo, "
              "jenže se kámen nehne ani o chlup.",
-             "A stone broke off the slope and stopped dead on the path to my sheepfold. My nephew sent a spell to roll it away bit by bit, "
+             "A stone broke off the slope and stopped dead on the path to my sheepfold. My nephew sent a spell to roll it away, "
              "and it has not budged a hair."),
             by=person("Synovec Ondra", "Andy the Nephew", "npc_villager"), obstacle="rock_big", prompt=("Opravit Ondrovo kouzlo", "Fix Andy's spell")),
         hunt(("Kulhavec u ohrady", "The Limper at the Pen"),
