@@ -173,10 +173,10 @@ static func _fill_async() -> void:
 static func _fill_date() -> void:
 	for part: String in Dates.PARTS:
 		for zone in ["", "UTC"]:
-			var get_name := "get" + zone + part
+			var get_name: String = "get" + zone + part
 			DATE.hide(get_name, _native(get_name, func(_rt, this, _args): return Dates.get_part(this, part), 0, Needs.DATE))
 			if part != "Day":
-				var set_name := "set" + zone + part
+				var set_name: String = "set" + zone + part
 				DATE.hide(set_name, _native(set_name, func(rt, this, args): return Dates.set_part(rt, this, args, part), 1, Needs.DATE))
 	for what: String in Dates.WRITERS:
 		DATE.hide(what, _native(what, func(rt, this, args): return Dates.write(rt, this, args, what), 0, Needs.DATE))
@@ -337,9 +337,9 @@ static func _fill_classes() -> void:
 	var array := _class("Array", ARRAY, func(rt, _this, args): return Library.build(rt, "Array", args, ARRAY), 1)
 	_add(array, Library, "array_", {"from": 1, "isArray": 1, "of": 0})
 	_unsupported(array, ["fromAsync"])
-	var text := _class("String", TEXT, _to_string, 1)
+	var text := _class("String", TEXT, _call_string, 1)
 	_add(text, Library, "text_", {"fromCharCode": 1, "fromCodePoint": 1, "raw": 1})
-	var number := _class("Number", NUMBER, _to_number, 1)
+	var number := _class("Number", NUMBER, _call_number, 1)
 	_add(number, Library, "number_", {"isFinite": 1, "isInteger": 1, "isNaN": 1, "isSafeInteger": 1})
 	_add(number, Library, "global_", {"parseFloat": 1, "parseInt": 2})
 	for item in [["MAX_SAFE_INTEGER", V.MAX_SAFE], ["MIN_SAFE_INTEGER", -V.MAX_SAFE], ["EPSILON", pow(2.0, -52.0)],
@@ -369,13 +369,13 @@ static func _fill_classes() -> void:
 	_class("Function", FUNCTION, _not_here.bind("Function"), 1)
 
 
-static func _to_string(rt, _this: Variant, args: Array) -> Variant:
+static func _call_string(rt, _this: Variant, args: Array) -> Variant:
 	if args.is_empty():
 		return ""
 	return rt.symbol_text(args[0]) if args[0] is StringName else rt.to_text(args[0])
 
 
-static func _to_number(rt, _this: Variant, args: Array) -> Variant:
+static func _call_number(rt, _this: Variant, args: Array) -> Variant:
 	var value: Variant = rt.to_numeric(args[0]) if not args.is_empty() else 0.0
 	return Library.Big.to_float(value) if value is PackedInt32Array else value
 

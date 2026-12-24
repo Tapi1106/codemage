@@ -19,7 +19,7 @@ const SLOW := 600000                ## a podruhé, potom se hledání vzdá
 
 
 ## Hotový výraz. Hledá se vždy celým výrazem, nebo (pro příznak y) jen od daného místa.
-class Engine extends RefCounted:
+class Translated extends RefCounted:
 	var body := ""
 	var groups := 0
 	var names := {}                 ## jméno skupiny -> číslo
@@ -63,14 +63,14 @@ static func problem(pattern: String, flags: String) -> Array:
 	return reader._error
 
 
-static func compile(pattern: String, flags: String) -> Engine:
+static func compile(pattern: String, flags: String) -> Translated:
 	var reader := new()
 	reader._translate(pattern, flags)
 	return reader._engine(flags)
 
 
-func _engine(flags: String) -> Engine:
-	var out := Engine.new()
+func _engine(flags: String) -> Translated:
+	var out := Translated.new()
 	var start := ""
 	if flags.contains("i"):
 		for i in _text.length():
@@ -458,8 +458,8 @@ static func _find(rt, re: V.JsRegExp, text: String, from: int, sticky := false) 
 	if from > text.length() or rt._failed or not rt.tick():
 		return null
 	rt.charge(text.length() - from)
-	var engine: Engine = re.engine
-	var found := engine.regex(FAST, sticky).search(text, from)
+	var engine: Translated = re.engine
+	var found: RegExMatch = engine.regex(FAST, sticky).search(text, from)
 	if found == null:
 		rt._steps += 1000
 		found = engine.regex(SLOW, sticky).search(text, from)

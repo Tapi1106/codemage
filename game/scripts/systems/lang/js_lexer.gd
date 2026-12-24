@@ -324,6 +324,7 @@ func _template(opening: Token) -> void:
 	token.raw = _code.substr(from + 1, _at - from - (2 if ends else 3))
 	token.opens = opening == null
 	if opening != null:
+		opening.match = tokens.size() - 1
 		_open.pop_back()
 	if not ends:
 		_push(tokens.size() - 1)

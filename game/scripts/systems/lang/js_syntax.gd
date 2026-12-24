@@ -231,7 +231,7 @@ func _declare(token: Lexer.Token, kind: String, ready_at := LATER) -> Nodes.Name
 
 ## var patří celé funkci, ne bloku, a smí se opakovat.
 func _declare_var(token: Lexer.Token) -> void:
-	var home := _contexts.back().names
+	var home: Names.NameScope = _contexts.back().names
 	var at := _names.current
 	while true:
 		var old: Names.Binding = at.bindings.get(token.text)
