@@ -1876,3 +1876,666 @@ int posun(int poloha, int kroky, int kam) {
     int (*funkce)(int, int) = kam > 0 ? vpred : vzad;
     return funkce(poloha, kroky);
 }
+### r9_q02
+typedef struct {
+    int kod;
+    int hodnota;
+} Vysledek;
+
+int precti(const int *pole, int pocet, int index, int *hodnota) {
+    if (index < 0 || index >= pocet) {
+        return -1;
+    }
+    *hodnota = pole[index];
+    return 0;
+}
+
+Vysledek zkus(const int *pole, int pocet, int index) {
+    Vysledek v = {0, -99};
+    v.kod = precti(pole, pocet, index, &v.hodnota);
+    return v;
+}
+### r9_q02
+typedef struct {
+    int kod;
+    int hodnota;
+} Vysledek;
+
+int precti(const int *pole, int pocet, int index, int *hodnota) {
+    if (index >= 0 && index <= pocet - 1) {
+        *hodnota = *(pole + index);
+        return 0;
+    } else {
+        return -1;
+    }
+}
+
+Vysledek zkus(const int *pole, int pocet, int index) {
+    Vysledek v = {0, -99};
+    v.kod = precti(pole, pocet, index, &v.hodnota);
+    return v;
+}
+### r9_q03
+int kontrola(int vek, int propustka, int zlato) {
+    if (vek < 16) {
+        return 1;
+    } else if (!propustka) {
+        return 2;
+    } else if (zlato < 5) {
+        return 3;
+    } else {
+        return 0;
+    }
+}
+### r9_q03
+int kontrola(int vek, int propustka, int zlato) {
+    int kod = 0;
+    if (zlato < 5) kod = 3;
+    if (propustka == 0) kod = 2;
+    if (vek < 16) kod = 1;
+    return kod;
+}
+### r9_q04
+int policko(const int *mapa, int delka, int i) {
+    if (i < 0 || i >= delka) {
+        return -1;
+    }
+    return mapa[i];
+}
+### r9_q04
+int policko(const int *mapa, int delka, int i) {
+    if (i >= 0 && i < delka) {
+        return mapa[i];
+    }
+    return -1;
+}
+### r9_q05
+int precti(const int *pole, int pocet, int i, int *hodnota) {
+    if (i < 0 || i >= pocet) {
+        return -1;
+    }
+    *hodnota = pole[i];
+    return 0;
+}
+
+int soucet(const int *pole, int pocet, const int *mista, int kolik) {
+    int celkem = 0;
+    for (int k = 0; k < kolik; k++) {
+        int hodnota;
+        if (precti(pole, pocet, mista[k], &hodnota) == 0) {
+            celkem += hodnota;
+        }
+    }
+    return celkem;
+}
+### r9_q05
+int precti(const int *pole, int pocet, int i, int *hodnota) {
+    if (i < 0 || i >= pocet) {
+        return -1;
+    }
+    *hodnota = pole[i];
+    return 0;
+}
+
+int soucet(const int *pole, int pocet, const int *mista, int kolik) {
+    int celkem = 0;
+    for (int k = 0; k < kolik; k++) {
+        int hodnota = 0;
+        int chyba = precti(pole, pocet, mista[k], &hodnota);
+        if (chyba != 0) {
+            continue;
+        }
+        celkem = celkem + hodnota;
+    }
+    return celkem;
+}
+### r9_q07
+typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;
+
+typedef struct {
+    int kod;
+    int stran;
+} Vysledek;
+
+Chyba zapis(int *stran, int kapacita, int nove) {
+    if (nove <= 0) {
+        return CHYBI_STRANA;
+    }
+    if (*stran + nove > kapacita) {
+        return PLNA_KRONIKA;
+    }
+    *stran += nove;
+    return OK;
+}
+
+Vysledek zkus(int stran, int kapacita, int nove) {
+    Vysledek v = {0, stran};
+    v.kod = zapis(&v.stran, kapacita, nove);
+    return v;
+}
+### r9_q07
+typedef enum { OK, CHYBI_STRANA, PLNA_KRONIKA } Chyba;
+
+typedef struct {
+    int kod;
+    int stran;
+} Vysledek;
+
+Chyba zapis(int *stran, int kapacita, int nove) {
+    if (nove <= 0) {
+        return 1;
+    }
+    if (*stran + nove > kapacita) {
+        return 2;
+    }
+    (*stran) += nove;
+    return OK;
+}
+
+Vysledek zkus(int stran, int kapacita, int nove) {
+    Vysledek v = {0, stran};
+    v.kod = zapis(&v.stran, kapacita, nove);
+    return v;
+}
+### r9_q08
+int rozpis(int hodin, int strazi) {
+    if (strazi <= 0) {
+        return -1;
+    }
+    if (hodin < 0 || hodin > 24) {
+        return -2;
+    }
+    int na_osobu = hodin / strazi;
+    if (hodin % strazi != 0) {
+        na_osobu++;
+    }
+    return na_osobu;
+}
+### r9_q08
+int rozpis(int hodin, int strazi) {
+    if (strazi < 1) return -1;
+    else if (!(hodin >= 0 && hodin <= 24)) return -2;
+    return (hodin + strazi - 1) / strazi;
+}
+### r9_q09
+int najdi(const int *roky, int pocet, int rok, int *kde) {
+    for (int i = 0; i < pocet; i++) {
+        if (roky[i] == rok) {
+            *kde = i;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+int kde_je(const int *roky, int pocet, int rok) {
+    int kde = 0;
+    if (najdi(roky, pocet, rok, &kde) != 0) {
+        return -1;
+    }
+    return kde;
+}
+### r9_q09
+int najdi(const int *roky, int pocet, int rok, int *kde) {
+    int chyba = -1;
+    for (int i = 0; i < pocet && chyba == -1; i++) {
+        if (roky[i] == rok) {
+            *kde = i;
+            chyba = 0;
+        }
+    }
+    return chyba;
+}
+
+int kde_je(const int *roky, int pocet, int rok) {
+    int kde = 0;
+    if (najdi(roky, pocet, rok, &kde) != 0) {
+        return -1;
+    }
+    return kde;
+}
+### r9_q10
+typedef struct {
+    int kod;
+    double prumer;
+} Vysledek;
+
+int prumer(const int *zaznamy, int pocet, double *vysledek) {
+    int soucet = 0;
+    int platnych = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (zaznamy[i] >= 0) {
+            soucet += zaznamy[i];
+            platnych++;
+        }
+    }
+    if (platnych == 0) {
+        return -1;
+    }
+    *vysledek = (double)soucet / platnych;
+    return 0;
+}
+
+Vysledek zkus(const int *zaznamy, int pocet) {
+    Vysledek v = {0, -1.0};
+    v.kod = prumer(zaznamy, pocet, &v.prumer);
+    return v;
+}
+### r9_q10
+typedef struct {
+    int kod;
+    double prumer;
+} Vysledek;
+
+int prumer(const int *zaznamy, int pocet, double *vysledek) {
+    double soucet = 0.0;
+    int n = 0;
+    int i = 0;
+    while (i < pocet) {
+        int x = zaznamy[i++];
+        if (x < 0) continue;
+        soucet += x;
+        ++n;
+    }
+    if (!n) return -1;
+    *vysledek = soucet / n;
+    return 0;
+}
+
+Vysledek zkus(const int *zaznamy, int pocet) {
+    Vysledek v = {0, -1.0};
+    v.kod = prumer(zaznamy, pocet, &v.prumer);
+    return v;
+}
+### field_09_1
+int podil(int a, int b) {
+    if (b == 0) {
+        return -1;
+    }
+    return a / b;
+}
+### field_09_2
+int prvek(const int *p, int n, int i) {
+    if (i >= 0 && i < n) return p[i];
+    return -1;
+}
+### field_09_3
+int over(int x) {
+    if (x > 0) {
+        return 0;
+    }
+    return -1;
+}
+
+int stav(int x) {
+    int kod = over(x);
+    if (kod == 0) {
+        return 1;
+    }
+    return 0;
+}
+### field_09_4
+int soucet(const int *p, int n) {
+    int s = 0;
+    while (n > 0) {
+        n--;
+        s += p[n];
+    }
+    return s;
+}
+### field_09_5
+int pulka(int x, int *kam) {
+    if (x % 2 != 0) {
+        return -1;
+    }
+    *kam = x / 2;
+    return 0;
+}
+
+int vysledek(int x) {
+    int v = 0;
+    if (pulka(x, &v) != 0) {
+        return -1;
+    }
+    return v;
+}
+### field_09_6
+int pujc(int sklad, int chci) {
+    if (chci < 1) {
+        return 2;
+    } else if (chci > sklad) {
+        return 1;
+    }
+    return 0;
+}
+### field_09_7
+int najdi(const int kameny[], int n, int hledany) {
+    int i = 0;
+    while (i < n) {
+        if (kameny[i] == hledany) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
+### r10_kovarna
+#include <stdio.h>
+
+int main(void) {
+    int ingoty = 0;
+    scanf("%d", &ingoty);
+    int uhli = ingoty * 3;
+    printf("ingoty: %d\nuhli: %d\n", ingoty, uhli);
+    return 0;
+}
+### r10_kovarna
+#include <stdio.h>
+
+int main(void) {
+    int ingoty;
+    int *adresa = &ingoty;
+    if (scanf("%d", adresa) != 1) {
+        return 1;
+    }
+    printf("ingoty: %d\n", *adresa);
+    printf("uhli: %d\n", 3 * ingoty);
+    return 0;
+}
+### r10_q01
+#include <stdio.h>
+
+int main(void) {
+    int pocet = 0;
+    scanf("%d", &pocet);
+    int celkem = 0;
+    for (int i = 0; i < pocet; i++) {
+        int vaha;
+        scanf("%d", &vaha);
+        celkem += vaha;
+    }
+    int vozu = celkem / 100;
+    if (celkem % 100 > 0) {
+        vozu++;
+    }
+    printf("celkem: %d kg\n", celkem);
+    printf("vozu: %d\n", vozu);
+    return 0;
+}
+### r10_q01
+#include <stdio.h>
+
+int main(void) {
+    int pocet = 0, celkem = 0, vaha = 0;
+    scanf("%d", &pocet);
+    while (pocet > 0 && scanf("%d", &vaha) == 1) {
+        celkem = celkem + vaha;
+        pocet--;
+    }
+    printf("celkem: %d kg\n", celkem);
+    printf("vozu: %d\n", (celkem + 99) / 100);
+    return 0;
+}
+### r10_q02
+#include <stdio.h>
+
+int main(void) {
+    double clanek = 0.0;
+    int pocet = 0;
+    scanf("%lf", &clanek);
+    scanf("%d", &pocet);
+    double cena = clanek * pocet;
+    printf("cena: %.2f\n", cena);
+    return 0;
+}
+### r10_q02
+#include <stdio.h>
+
+int main(void) {
+    float clanek;
+    int pocet;
+    scanf("%f %d", &clanek, &pocet);
+    printf("cena: %.2lf\n", clanek * pocet);
+    return 0;
+}
+### r10_q04
+#include <stdio.h>
+
+int main(void) {
+    int pocet = 0;
+    int nejtezsi = 0;
+    int vaha = 0;
+    while (scanf("%d", &vaha) == 1) {
+        pocet++;
+        if (vaha > nejtezsi) {
+            nejtezsi = vaha;
+        }
+    }
+    printf("pocet: %d\n", pocet);
+    printf("nejtezsi: %d\n", nejtezsi);
+    return 0;
+}
+### r10_q04
+#include <stdio.h>
+
+int vetsi(int a, int b) {
+    return a > b ? a : b;
+}
+
+int main(void) {
+    int n = 0, max = 0, x;
+    for (;;) {
+        int precteno = scanf("%d", &x);
+        if (precteno == EOF) break;
+        n += 1;
+        max = vetsi(max, x);
+    }
+    printf("pocet: %d\nnejtezsi: %d\n", n, max);
+    return 0;
+}
+### r10_q05
+#include <stdio.h>
+
+int main(void) {
+    int a = 0;
+    int b = 0;
+    char znak = ' ';
+    scanf("%d %c %d", &a, &znak, &b);
+    switch (znak) {
+        case '+':
+            printf("%d\n", a + b);
+            break;
+        case '-':
+            printf("%d\n", a - b);
+            break;
+        case '*':
+            printf("%d\n", a * b);
+            break;
+    }
+    return 0;
+}
+### r10_q05
+#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    char znak;
+    scanf("%d", &a);
+    scanf(" %c", &znak);
+    scanf("%d", &b);
+    int vysledek = 0;
+    if (znak == '+') vysledek = a + b;
+    if (znak == '-') vysledek = a - b;
+    if (znak == '*') vysledek = a * b;
+    printf("%d\n", vysledek);
+    return 0;
+}
+### r10_q06
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char jmeno[64] = "";
+    fgets(jmeno, 64, stdin);
+    int delka = strlen(jmeno);
+    if (delka > 0 && jmeno[delka - 1] == '\n') {
+        jmeno[delka - 1] = '\0';
+        delka--;
+    }
+    printf("Vitej, %s! (%d znaku)\n", jmeno, delka);
+    return 0;
+}
+### r10_q06
+#include <stdio.h>
+
+int main(void) {
+    char jmeno[64];
+    int delka = 0;
+    int c = getchar();
+    while (c != EOF && c != '\n' && delka < 63) {
+        jmeno[delka] = c;
+        delka++;
+        c = getchar();
+    }
+    jmeno[delka] = '\0';
+    printf("Vitej, %s! (%d znaku)\n", jmeno, delka);
+    return 0;
+}
+### r10_q08
+#include <stdio.h>
+
+int main(void) {
+    int soucet = 0;
+    int pocet = 0;
+    int cislo = 0;
+    int r = scanf("%d", &cislo);
+    while (r == 1) {
+        soucet += cislo;
+        pocet++;
+        r = scanf("%d", &cislo);
+    }
+    if (r == EOF) {
+        printf("soucet: %d\n", soucet);
+    } else {
+        printf("chyba po %d cislech\n", pocet);
+    }
+    return 0;
+}
+### r10_q08
+#include <stdio.h>
+
+int main(void) {
+    int soucet = 0, pocet = 0, cislo, precteno;
+    while ((precteno = scanf("%d", &cislo)) != EOF) {
+        if (precteno == 0) {
+            printf("chyba po %d cislech\n", pocet);
+            return 0;
+        }
+        soucet += cislo;
+        ++pocet;
+    }
+    printf("soucet: %d\n", soucet);
+    return 0;
+}
+### r10_boss
+#include <stdio.h>
+
+int main(void) {
+    int bilance = 0;
+    int nejvetsi = 0;
+    int odmitnuto = 0;
+    char druh;
+    int kusy, cena;
+    while (scanf(" %c %d %d", &druh, &kusy, &cena) == 3) {
+        int hodnota = kusy * cena;
+        if (druh == 'p') {
+            bilance += hodnota;
+        } else if (druh == 'n') {
+            bilance -= hodnota;
+        } else {
+            odmitnuto++;
+            continue;
+        }
+        if (hodnota > nejvetsi) {
+            nejvetsi = hodnota;
+        }
+    }
+    printf("bilance: %d\n", bilance);
+    printf("nejvetsi: %d\n", nejvetsi);
+    printf("odmitnuto: %d\n", odmitnuto);
+    return 0;
+}
+### r10_boss
+#include <stdio.h>
+#include <stdbool.h>
+
+int main(void) {
+    int bilance = 0, nejvetsi = 0, odmitnuto = 0;
+    while (true) {
+        char pismeno = ' ';
+        int pocet = 0;
+        int cena = 0;
+        if (scanf(" %c", &pismeno) != 1) break;
+        if (scanf("%d", &pocet) != 1) break;
+        if (scanf("%d", &cena) != 1) break;
+        bool prodej = pismeno == 'p';
+        bool nakup = pismeno == 'n';
+        if (!prodej && !nakup) {
+            odmitnuto += 1;
+        } else {
+            int obchod = pocet * cena;
+            bilance += prodej ? obchod : -obchod;
+            nejvetsi = obchod > nejvetsi ? obchod : nejvetsi;
+        }
+    }
+    printf("bilance: %d\nnejvetsi: %d\nodmitnuto: %d\n", bilance, nejvetsi, odmitnuto);
+    return 0;
+}
+### field_10_1
+int hodnota(char znak) {
+    int cislo = znak - 48;
+    return cislo;
+}
+### field_10_2
+#include <string.h>
+
+int delka(const char *radek) {
+    int n = strlen(radek);
+    if (n > 0 && radek[n - 1] == '\n') {
+        n--;
+    }
+    return n;
+}
+### field_10_3
+#include <stdbool.h>
+
+bool obe(int nacteno) {
+    if (nacteno == 2) {
+        return true;
+    }
+    return false;
+}
+### field_10_4
+int cislic(const char *text) {
+    int n = 0;
+    for (int i = 0; text[i] != '\0'; i++) {
+        if (text[i] >= '0' && text[i] <= '9') { n++; }
+    }
+    return n;
+}
+### field_10_5
+char volba(const char *odpoved) {
+    char c = odpoved[0];
+    if (c >= 'a' && c <= 'z') {
+        c = c - 'a' + 'A';
+    }
+    return c;
+}
+### field_10_6
+int celkem(const int vahy[], int n) {
+    int soucet = 0;
+    while (n > 0) {
+        soucet += vahy[--n];
+    }
+    return soucet;
+}
