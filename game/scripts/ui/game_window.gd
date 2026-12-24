@@ -104,13 +104,11 @@ func fit_panel(smallest: Vector2) -> void:
 	fit_control(panel, get_viewport_rect().size, smallest, win_size)
 
 
-## Na větší ploše dostane víc místa obsah, písmo zůstává v celočíselné velikosti a ostré.
-## Teprve když se nevejde ani nejmenší použitelná velikost, prvek se zmenší celý.
+## Na větší ploše dostane víc místa obsah. Celé rozhraní zvětšuje jedině Settings.fit_interface (D-267), jinak by se
+## okna při ručně zvolené malé velikosti zvětšila podruhé. Když se nevejde ani nejmenší použitelná velikost, prvek se zmenší.
 static func fit_control(control: Control, view: Vector2, smallest: Vector2, largest: Vector2) -> void:
 	var usable := (view - Vector2(32, 32)).max(Vector2.ONE)
-	var factor := minf(usable.x / smallest.x, usable.y / smallest.y)
-	if factor >= 1.0:
-		factor = maxf(1.0, floorf(minf(usable.x / largest.x, usable.y / largest.y)))
+	var factor := minf(1.0, minf(usable.x / smallest.x, usable.y / smallest.y))
 	var target := (usable / factor).min(largest)
 	control.pivot_offset = target * 0.5
 	control.scale = Vector2.ONE * factor

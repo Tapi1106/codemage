@@ -207,7 +207,7 @@ func _sync_hud_sizes() -> void:
 
 ## Překreslí náhled a řekne, které části hra musela zmenšit, aby se na obrazovku vešly.
 func _refresh_preview() -> void:
-	if not is_instance_valid(_hud_preview) or not is_instance_valid(_hud_limit):
+	if not is_instance_valid(_hud_preview) or not is_instance_valid(_hud_limit) or not _hud_preview.is_inside_tree():
 		return
 	_hud_preview.queue_redraw()
 	var fit: Dictionary = _hud_preview.layout().fit

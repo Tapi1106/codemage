@@ -469,8 +469,10 @@ func _ready() -> void:
 			var task_top := quest_rect.position.y if mini.visible else map_rect.position.y
 			location.visible = mini.visible and not location.text.is_empty()
 			objective_card.visible = mini.visible and not objective.text.is_empty()
-			Hud.place(tasks, Control.PRESET_TOP_LEFT, Vector2(quest_rect.position.x, task_top),
-				Vector2(quest_rect.size.x, quest_rect.end.y - task_top))
+			var task_rect := Rect2(quest_rect.position.x, task_top, quest_rect.size.x, quest_rect.end.y - task_top)
+			if not mini.visible:
+				task_rect = hud.clear_of_boss(task_rect)
+			Hud.place(tasks, Control.PRESET_TOP_LEFT, task_rect.position, task_rect.size)
 			objective.add_theme_font_size_override("font_size", hud.layout.quest_font)
 			objective_arrow.set_display_size(hud.layout.quest_font)
 			scrolls.set_label_size(hud.layout.quest_font)
@@ -1233,7 +1235,7 @@ func _build_boss_bar() -> void:
 		var rect: Rect2 = hud.layout.boss
 		Hud.place(panel, Control.PRESET_TOP_LEFT, rect.position, Vector2(rect.size.x, 0))
 	hud.layout_changed.connect(fit_bar)
-	fit_bar.call()
+	hud._fit_layout()      # i rada vpravo nahoře se musí vyhnout nové liště
 	boss.health_changed.connect(func(hp, mx):
 		boss_bar.max_value = mx
 		boss_bar.value = hp

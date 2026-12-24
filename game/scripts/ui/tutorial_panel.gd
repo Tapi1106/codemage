@@ -28,6 +28,7 @@ var _parsons_result: Label
 var _scroll_host: ScrollContainer
 var _portrait: TextureRect
 var _shortcut_hint: Label
+var _hud: Hud
 var _scroll: Control
 var _scroll_tab: Button
 var _scroll_expanded := true
@@ -132,10 +133,21 @@ func _place_window() -> void:
 	Hud.place(_window, Control.PRESET_CENTER, -space / 2.0, space)
 
 
-func follow_shortcut_hint(hint: Label) -> void:
-	_shortcut_hint = hint
-	hint.resized.connect(_layout_roll)
+## Svitek stojí pod zkratkami a nad kouzly a HUD o něm ví, aby pod něj neschoval výzvu.
+func follow_hud(hud: Hud) -> void:
+	_hud = hud
+	_shortcut_hint = hud.shortcut_hint()
+	_shortcut_hint.resized.connect(_layout_roll)
+	hud.layout_changed.connect(_layout_roll)
+	_scroll_host.visibility_changed.connect(_report_side)
+	_scroll.resized.connect(_report_side)
 	_layout_roll()
+
+
+func _report_side() -> void:
+	if is_instance_valid(_hud) and is_inside_tree():
+		var seen := _scroll_host.get_global_rect().intersection(_scroll.get_global_rect())
+		_hud.set_side_panel(seen if _scroll_host.is_visible_in_tree() else Rect2())
 
 
 func _layout_roll() -> void:
@@ -149,11 +161,14 @@ func _layout_roll() -> void:
 	Hud.place(_scroll_tab, Control.PRESET_TOP_RIGHT, Vector2(-tab_width - margin, tab_y), Vector2(tab_width, tab_height))
 	var panel_y := tab_y + tab_height + 5.0
 	var footer := minf(155.0, maxf(76.0, size.x * 0.12))
+	if is_instance_valid(_hud):
+		footer = maxf(footer, size.y - (_hud.layout.spells as Rect2).position.y + 12.0)
 	var available_height := maxf(0.0, size.y - panel_y - footer)
 	Hud.place(_scroll_host, Control.PRESET_TOP_RIGHT, Vector2(-panel_width - margin, panel_y), Vector2(panel_width, available_height))
 	_portrait.visible = panel_width >= 360.0
 	var portrait_size := minf(112.0, panel_width * 0.21)
 	_portrait.custom_minimum_size = Vector2(portrait_size, portrait_size)
+	_report_side.call_deferred()
 
 
 func show_step(index: int, total: int, title: String, ada: String, goal: String) -> void:

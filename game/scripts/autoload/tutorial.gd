@@ -130,7 +130,7 @@ func attach(g: Node) -> void:
 	panel = TutorialPanel.new()
 	panel.name = "TutorialPanel"
 	g.ui.add_child(panel)
-	panel.follow_shortcut_hint(g.hud.shortcut_hint())
+	panel.follow_hud(g.hud)
 	panel.help_pressed.connect(request_help)
 	panel.continue_pressed.connect(_on_continue)
 	g.player.caster.cast_result.connect(on_cast_result)

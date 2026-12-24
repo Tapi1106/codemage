@@ -318,11 +318,9 @@ func _code_line_width() -> float:
 
 func _fit_window() -> void:
 	var viewport_size := get_viewport_rect().size
-	# D-266: písmo se zvětšuje jen celočíselně; teprve v příliš malé ploše se okno zmenší celé
+	# D-267: zvětšuje jen Settings.fit_interface; v příliš malé ploše se okno zmenší celé
 	var usable := (viewport_size - Vector2(24, 24)).max(Vector2.ONE)
-	var scale_factor := minf(usable.x / 760.0, usable.y / 620.0)
-	if scale_factor >= 1.0:
-		scale_factor = maxf(1.0, floorf(minf(viewport_size.x / 1920.0, viewport_size.y / 1080.0)))
+	var scale_factor := minf(1.0, minf(usable.x / 760.0, usable.y / 620.0))
 	var outer_margin := Vector2(12.0, 12.0) * scale_factor
 	var panel_size := (viewport_size - 2.0 * outer_margin).max(Vector2.ONE) / scale_factor
 	var slots_width := clampf(panel_size.x * 0.18, 240.0, 260.0)

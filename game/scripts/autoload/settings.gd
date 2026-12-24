@@ -112,7 +112,9 @@ func apply() -> void:
 	if Audio._ambient and Audio._ambient.playing:
 		Audio._ambient.volume_db = Audio.sfx_volume_db + Audio.AMBIENT_DB
 	if DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+		# jen při skutečné změně, jinak by se maximalizované okno po každé úpravě nastavení zmenšilo
+		if fullscreen != (DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]):
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	# „Podle obrazovky“ platí i s vypnutým VSync: snímky navíc by jen hřály notebook
 	Engine.max_fps = fps_limit if fps_limit > 0 or vsync else roundi(maxf(0.0, DisplayServer.screen_get_refresh_rate()))

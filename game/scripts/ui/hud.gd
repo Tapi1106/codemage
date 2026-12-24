@@ -19,6 +19,7 @@ var _xp_bar: ProgressBar
 var _shown_xp := -1
 var _hp_warning := false
 var layout: Dictionary
+var _side_panel := Rect2()      ## svitek Ady vpravo, výzva a nápis se mu vyhnou
 var _slot_row: GridContainer
 var _vitals: PanelContainer
 var _face: TextureRect
@@ -152,7 +153,8 @@ func _ready() -> void:
 		_fit_hint = func():
 			var rect: Rect2 = layout.quest
 			var width := minf(_hint_width(), rect.size.x)
-			place(_hint, Control.PRESET_TOP_LEFT, Vector2(rect.end.x - width, rect.position.y), Vector2(width, 0))
+			rect = clear_of_boss(Rect2(rect.end.x - width, rect.position.y, width, 0))
+			place(_hint, Control.PRESET_TOP_LEFT, rect.position, rect.size)
 		_hint.minimum_size_changed.connect(func(): _hint.size.y = _hint.get_minimum_size().y)
 	resized.connect(_fit_layout)
 	Settings.hud_changed.connect(_fit_layout)
@@ -436,6 +438,7 @@ func _fit_layout() -> void:
 	for part: String in Settings.HUD_PARTS:
 		parts[part] = Settings.hud_size(part)
 	layout = calculate_layout(size, parts, map_available, clampi(GameState.wand_slot_count(), 1, GameState.SLOT_COUNT))
+	_avoid_side_panel()
 	var status_rect: Rect2 = layout.status
 	place(_vitals, Control.PRESET_TOP_LEFT, status_rect.position, status_rect.size)
 	var status: float = layout.fit.status
@@ -462,6 +465,34 @@ func _fit_layout() -> void:
 	if _prompt:
 		_fit_prompt()
 	layout_changed.emit()
+
+
+## Rada vpravo nahoře se vedle lišty bosse zalomí do volného místa, v úzkém okně jde pod ni.
+func clear_of_boss(rect: Rect2) -> Rect2:
+	var bar: Control = get_node_or_null("BossBar")
+	var taken: Rect2 = layout.boss
+	if bar == null or not bar.visible or rect.position.x >= taken.end.x + COLUMN_GAP:
+		return rect
+	var room := rect.end.x - taken.end.x - COLUMN_GAP
+	if room >= 260.0:
+		return Rect2(rect.end.x - room, rect.position.y, room, rect.size.y)
+	return Rect2(rect.position.x, taken.end.y + COLUMN_GAP, rect.size.x, rect.size.y)
+
+
+## Svitek Ady zabírá pravou stranu: výzva „[E] Mluvit“ a nápis se vejdou vedle něj, ne za něj.
+func set_side_panel(rect: Rect2) -> void:
+	if rect == _side_panel:
+		return
+	_side_panel = rect
+	_fit_layout()
+
+
+func _avoid_side_panel() -> void:
+	if not _side_panel.has_area():
+		return
+	var taken: Array[Rect2] = [layout.status, layout.spells, layout.messages, _side_panel]
+	layout.prompt = _centered(size, layout.prompt.position.y, 66.0, 760.0, taken)
+	layout.banner = _centered(size, layout.banner.position.y, 104.0, size.x, taken)
 
 
 func _fit_slots() -> void:
@@ -590,7 +621,11 @@ func _refresh_stats() -> void:
 		return
 	_hp_bar.max_value = player.max_hp
 	_hp_bar.value = player.hp
-	_hp_label.text = "HP %d/%d" % [player.hp, player.max_hp] + (("  +%d štít" if Loc.language == "cs" else "  +%d shield") % player.shield_points if player.shield_points > 0 else "")
+	_hp_label.text = "HP %d/%d" % [player.hp, player.max_hp]
+	if player.shield_points > 0:
+		var shield := ("  +%d štít" if Loc.language == "cs" else "  +%d shield") % player.shield_points
+		var width := _hp_label.get_theme_font("font").get_string_size(_hp_label.text + shield, HORIZONTAL_ALIGNMENT_LEFT, -1, layout.status_font).x
+		_hp_label.text += shield if width <= _hp_bar.size.x - 8.0 else "  +%d" % player.shield_points
 	var low := player.hp <= player.max_hp * DangerOverlay.LOW
 	if low != _hp_warning:
 		_hp_warning = low
