@@ -7,7 +7,7 @@ REKURZE = rule(r"(?i)\bWITH\s+RECURSIVE\b", "Použij WITH RECURSIVE.", "Use WITH
 
 def fill(s):
     s.write("r16_q01", "student", ("Kdo je nad průměrem", "Who is above average"),
-        ("Student má tabulku vysledky se sloupci jmeno a body, jeden zkoušený v ní může mít víc řádků. Vypiš jméno a součet bodů jen těch, jejichž součet je větší než průměrný součet na jednoho studenta. Mezivýsledek pojmenuj přes WITH, ať ho nepočítáš dvakrát: WITH soucty AS (SELECT …) SELECT ….",
+        ("Studentka má tabulku vysledky se sloupci jmeno a body, jeden zkoušený v ní může mít víc řádků. Vypiš jméno a součet bodů jen těch, jejichž součet je větší než průměrný součet na jednoho studenta. Mezivýsledek pojmenuj přes WITH, ať ho nepočítáš dvakrát: WITH soucty AS (SELECT …) SELECT ….",
          "The student has a table vysledky with the columns jmeno (name) and body (points), where one examinee can have several rows. Print the name and total points of only those whose total is above the average total per student. Name the intermediate result with WITH so you do not calculate it twice: WITH soucty AS (SELECT …) SELECT …."),
         starter=code("""
             SELECT jmeno, SUM(body)
@@ -58,7 +58,7 @@ def fill(s):
                ("Poslední hodnota, ze které se ještě smí přidávat, je o jednu menší než n.", "The last value you may still add from is one less than n.")])
 
     s.write("r16_q03", "lecturer", ("Rodokmen učitelů", "The teachers' family tree"),
-        ("Lektorka zkoumá, kdo koho učil. Tabulka zaci má sloupce ucitel a zak. V tabulce start je jediný řádek se jménem (sloupec jmeno). Vypiš všechny žáky toho člověka i žáky jejich žáků a tak dál, a ke každému hloubku: přímí žáci mají 1, jejich žáci 2 a tak dál. Vypiš sloupce zak a hloubka.",
+        ("Docent zkoumá, kdo koho učil. Tabulka zaci má sloupce ucitel a zak. V tabulce start je jediný řádek se jménem (sloupec jmeno). Vypiš všechny žáky toho člověka i žáky jejich žáků a tak dál, a ke každému hloubku: přímí žáci mají 1, jejich žáci 2 a tak dál. Vypiš sloupce zak a hloubka.",
          "The lecturer is tracing who taught whom. The table zaci has the columns ucitel (teacher) and zak (pupil). The table start has a single row with a name (column jmeno). Print all pupils of that person, pupils of their pupils and so on, with a depth: direct pupils 1, their pupils 2. Print the columns zak and hloubka."),
         starter=code("""
             SELECT zak, 1 AS hloubka
@@ -111,7 +111,7 @@ def fill(s):
                ("Podmínka potřebuje poslední den z tabulky obdobi.", "The condition needs the last day from the table obdobi.")])
 
     s.write("r16_q05", "student", ("Podíl koleje na bodech", "Each house's share"),
-        ("Student sestavuje žebříček kolejí z tabulky body (kolej, zisk). Pro každou kolej vypiš její součet, pořadí podle součtu (RANK, nejvyšší první) a podíl na všech bodech v celých procentech zaokrouhlených dolů. Okno může stát i nad součtem skupiny: SUM(SUM(zisk)) OVER ().",
+        ("Studentka sestavuje žebříček kolejí z tabulky body (kolej, zisk). Pro každou kolej vypiš její součet, pořadí podle součtu (RANK, nejvyšší první) a podíl na všech bodech v celých procentech zaokrouhlených dolů. Okno může stát i nad součtem skupiny: SUM(SUM(zisk)) OVER ().",
          "The student builds a ranking of houses from the table body (kolej, house, zisk, points won). For each house print its total, its rank by total (RANK, highest first) and its share of all points as a whole percentage rounded down. A window can sit on top of a group sum too: SUM(SUM(zisk)) OVER ()."),
         starter=code("""
             SELECT kolej, SUM(zisk), 1, 0
@@ -134,7 +134,7 @@ def fill(s):
                ("Uvnitř SUM(SUM(zisk)) je vnitřní součet za kolej a vnější za všechny koleje.", "In SUM(SUM(zisk)) the inner sum is per house and the outer across all houses.")])
 
     s.modify("r16_q06", "lecturer", ("Uprav: docházka bez děr", "Modify: attendance without gaps"),
-        ("Lektorka má tabulku zapisy se sloupci den a kusu (kolik studentů ten den přišlo), ale dny bez zápisu v ní chybějí. Dotaz ji zatím jen vypíše. Uprav ho, aby vypsal všechny dny od 1 do posledního zapsaného a u chybějících ukázal 0. Dny si vyrob rekurzí. Když v tabulce nic není, nevypíše se nic.",
+        ("Docent má tabulku zapisy se sloupci den a kusu (kolik studentů ten den přišlo), ale dny bez zápisu v ní chybějí. Dotaz ji zatím jen vypíše. Uprav ho, aby vypsal všechny dny od 1 do posledního zapsaného a u chybějících ukázal 0. Dny si vyrob rekurzí. Když v tabulce nic není, nevypíše se nic.",
          "The lecturer has a table zapisy with den (day) and kusu (how many students came that day), but days with no record are missing. The query just prints it. Change it to print every day from 1 up to the last recorded one, showing 0 for the missing ones. Produce the days by recursion. If the table is empty, nothing is printed."),
         starter=code("""
             SELECT den, kusu
