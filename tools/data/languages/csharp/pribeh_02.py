@@ -74,7 +74,7 @@ def fill(c):
 
     c.chain(2, person("Stopařka Jolana", "Jolana the Tracker", "npc_guard"),
         ("Každou stopu si ověřím dvakrát, jednou vpředu a jednou vzadu.", "I check every track twice, once from the front and once from behind."), [
-        trial(("Lesní zkouška: koho zastavit?", "Forest Trial: Whom to Stop?"),
+        trial(("Vlk, nebo pocestný?", "Wolf or Wayfarer?"),
             ("Na stezce mezi mýtinami stojí runa, kterou si řád půjčil pro lesní kolo. Má zablokovat vlka, ale pocestného nechat projít, jinak nám tu soutěžící i kolemjdoucí "
              "skončí na jedné hromadě. Seřiď ji, ať správně rozhoduje.",
              "On the path between the clearings stands a rune the Order borrowed for the forest round. It must block the wolf but let a traveller pass, or competitors and passers-by "

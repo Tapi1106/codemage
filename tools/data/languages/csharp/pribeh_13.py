@@ -119,7 +119,7 @@ record Kov(int Vaha);
 
     c.chain(13, person("Uhlíř Bohuslav", "Bruno the Charcoal Burner", "npc_elder"),
         ("Uhlí pálím v noci a ve dne ho počítám.", "I burn charcoal by night and count it by day."), [
-        repair(("Vůz s uhlím", "The Charcoal Cart"),
+        repair(("Zapadlé uhlí pro finále", "Charcoal for the Final"),
             ("Vůz s uhlím uvízl před výhní a bez něj finále nebude mít meče. Můj vnuk kouzlí, ale vůz se jen zhoupne a zapadne o kus hlouběji. Pomoz mu.",
              "The charcoal cart is stuck before the forge, and without it the final has no swords. My grandson is casting, but the cart only rocks and sinks a little deeper. Help him."),
             by=person("Vnuk Kristián", "Christian the Grandson", "npc_villager"), obstacle="cart", prompt=("Opravit Kristiánovo kouzlo", "Fix Christian's spell")),

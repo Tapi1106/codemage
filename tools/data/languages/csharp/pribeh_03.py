@@ -18,7 +18,7 @@ def fill(c):
          "either make it not run even once, or make it run for ever. The game stops an endless loop and the spell falls apart."))
 
     c.chain(3, SILVIE, ("Koleno mi předpovídá počasí a tvoje chyby. Obojí vychází.", "My knee forecasts the weather and your mistakes. Both come true."), [
-        trial(("Horská zkouška: tři runy", "Mountain Trial: Three Runes"),
+        trial(("Tři pulzy do kopce", "Three Pulses Uphill"),
             ("Na úbočí stojí tři cvičné runy z časů, kdy jsem ještě vyhrávala. Každá potřebuje o jeden pulz víc než ta předchozí, jinak se výcvik rozsype a ty se naučíš "
              "jen padat. Seřiď je, já si mezitím namažu koleno.",
              "Three practice runes stand on the slope from the days when I still used to win. Each one needs one pulse more than the last, or the training falls apart and all you learn "

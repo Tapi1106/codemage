@@ -120,7 +120,7 @@ void main() {
              "The joint station wants clear glasses so everyone sees what they drink. Take them to Kilian by the brewer."),
             to=person("Pražič Kilián Zrno", "Kilian Bean the Roaster", "npc_baker"), prompt=("Předat sklenice", "Hand over the glasses"),
             found=("Kilián: Průhledné! V tomhle se piliny neschovají. To je lepší než jakákoli pečeť.", "Kilian: Clear! No sawdust hides in these. Better than any seal.")),
-        repair(("Kmen u pece", "The Log by the Kiln"),
+        repair(("Praskající sklo", "Cracking Glass"),
             ("Kmen se svalil k mé peci a sklo mi praská horkem. Můj syn na něj kouzlí, ale kmen se jen zavrtí.",
              "A log fell by my kiln and glass cracks in the heat. My son casts at it and it merely wriggles."),
             by=person("Sklenářčin syn Radek", "Ray the Glazier's Son", "npc_villager"), obstacle="log", prompt=("Opravit Radkovo kouzlo", "Fix Ray's spell")),
