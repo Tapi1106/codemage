@@ -1,0 +1,4 @@
+for (const x of [0, -0, 1e21, 1e-7, 123456789012345680000, 0.000001, 1.5e300, 100, 1 / 3, 5e-324, 2 ** 53, -1e-7, 0xff, 0b11, 0o17, 1_000_000]) console.log(x, String(x), x.toExponential(2), x.toFixed(2), x.toPrecision(3));
+console.log((0.5).toString(2), (0.1).toString(3), (255.75).toString(16), (-7.25).toString(2), (123.456).toString(36), Number.MAX_SAFE_INTEGER, Number.MIN_VALUE, Number.MAX_VALUE, Number.EPSILON);
+console.log(Math.trunc(-4.7), Math.sign(-3), Math.cbrt(27), Math.hypot(3, 4), Math.log2(8), Math.log10(1000), Math.fround === undefined, Math.clz32(1), Math.atan2(1, 1), Math.imul(3, 4), ~~5.7, 5.7 | 0, -5 >>> 0, 1 << 31, 5 & 3, 5 ^ 1, ~5);
+console.log(1.005 * 100, Math.round(1.005 * 100) / 100, (1.005).toFixed(2), (8.345).toFixed(2), 0.1 * 3, 9007199254740993, 1e3, .5, 5., 0.1 + 0.7, 4.35 * 100, 1.1 + 2.2, 10 % 3.5, 2 ** -1, (-2) ** 2, 7 / 2 | 0);

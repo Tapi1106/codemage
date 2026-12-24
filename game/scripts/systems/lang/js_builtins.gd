@@ -446,7 +446,7 @@ static func _fill_tools() -> void:
 	for name: String in Maths.MANY:
 		math.hide(name, _native(name, _math_many.bind(Callable(Maths, "of_" + name)), 2))
 	math.hide("random", _native("random", func(rt, _this, _args): return rt.random()))
-	_unsupported(math, ["fround", "f16round", "sumPrecise"])
+	_unsupported(math, ["f16round", "sumPrecise"])
 	_add(_tool("JSON"), Library, "json_", {"stringify": 3, "parse": 2})
 	var console := _tool("console")
 	for name in ["log", "info", "debug", "warn", "error"]:

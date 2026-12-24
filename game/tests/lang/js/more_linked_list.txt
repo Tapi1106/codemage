@@ -1,0 +1,8 @@
+[ 1, 2, 3, 4 ] 4 [ 4, 3, 2, 1 ] true false [ 4, 2, 1 ]
+Seznam {
+  hlava: Uzel { hodnota: 4, dalsi: Uzel { hodnota: 2, dalsi: [Uzel] } },
+  delka: 3
+} Uzel {
+  hodnota: 4,
+  dalsi: Uzel { hodnota: 2, dalsi: Uzel { hodnota: 1, dalsi: null } }
+}

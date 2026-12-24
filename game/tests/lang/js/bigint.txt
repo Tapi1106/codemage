@@ -1,0 +1,12 @@
+15511210043330985984000000n 265252859812191058636308480000000 19
+18446744073709551616n 3n -3n -1n -3n -3n
+true true false true ne bigint
+12345678901234567891n 9007199254740993n 11 12
+[ 1n, 2n, 3n ] [ 1n, { a: 2n } ] 5 5x
+ff 255n 1180591620717411303424n 1n 13n
+TypeError: Cannot mix BigInt and other types, use explicit conversions
+RangeError: The number 1.5 cannot be converted to a BigInt because it is not an integer
+SyntaxError: Cannot convert abc to a BigInt
+RangeError: Division by zero
+TypeError: Do not know how to serialize a BigInt
+TypeError: Cannot convert a BigInt value to a number

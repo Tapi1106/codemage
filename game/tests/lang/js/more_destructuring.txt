@@ -1,0 +1,14 @@
+1 5 { x: 2, y: 3 } { z: 9, w: 8 }
+1 2 3 [ 4, 5 ]
+2 1
+nikdo undefined 78 nikdo 3 ab null undefined 78
+1 vých
+{ a: 1, b: 2, c: 3 }
+1 a
+2 c
+a 1
+m 2
+Cannot destructure property 'q' of 'null' as it is null.
+undefined is not iterable
+{} is not iterable
+3 [ 1, 2, [] ] 2 1 0

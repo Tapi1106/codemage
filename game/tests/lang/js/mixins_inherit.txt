@@ -1,0 +1,7 @@
+kruh: 3.14 true Kruh
+čtverec: 9.00 cm² false Ctverec
+kruh: 12.57 true Kruh
+Šmak letí Drak { n: 'Šmak' } Drak
+true true [ 'constructor', 'obsah' ] Kruh { n: 'kruh', r: 1 }
+Zasobnik(2) [ 1, 2 ] 2 2 true true
+jsem X Stary { j: 'X' } true

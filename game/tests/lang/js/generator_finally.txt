@@ -1,0 +1,19 @@
+otevřeno
+1
+2
+zavřeno
+otevřeno
+chyba ups
+{ value: 'náhrada', done: false }
+zavřeno
+{ value: undefined, done: true } { value: 9, done: true } { value: undefined, done: true }
+{ value: 5, done: true } { value: undefined, done: true }
+otevřeno
+zavřeno
+1
+otevřeno
+zavřeno
+1
+otevřeno
+zavřeno
+TypeError uvnitř

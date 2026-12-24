@@ -1,0 +1,13 @@
+25 °C { _t: 25, teplota: [Getter/Setter] }
+číslo!
+7 [ '_t', 'teplota' ] { _t: 25, teplota: [Getter/Setter] }
+Cannot assign to read only property 'id' of object '#<Object>'
+Cannot delete property 'id' of #<Object>
+{ value: 7, writable: false, enumerable: false, configurable: false } [ '_t', 'teplota', 'id' ]
+Cannot assign to read only property 'a' of object '#<Object>'
+Cannot add property b, object is not extensible
+{ a: 1, v: [ 1, 2 ] } true false
+Cannot add property b, object is not extensible
+Cannot delete property 'a' of #<Object>
+{ a: 5 } true
+50 { _t: 25, teplota: [Getter/Setter], dvakrat: [Getter] }

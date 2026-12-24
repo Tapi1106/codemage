@@ -48,9 +48,9 @@ static func line(rt, value: Variant) -> String:
 static func class_name_of(rt, object: V.JsObject) -> String:
 	var at := object
 	while at != null:
-		if at.hidden != null and at.hidden.get("constructor") is V.JsFunction:
+		if at.hidden != null and at.hidden.get("constructor") is V.JsFunction and not at.hidden["constructor"].name.is_empty():
 			return at.hidden["constructor"].name
-		at = at.proto
+		at = Builtins.parent_of(at)
 	var made: Variant = Builtins.constructor_of(object)
 	return made.name if made is V.JsFunction else ""
 

@@ -119,7 +119,7 @@ static func array_isArray(_rt, _this: Variant, args: Array) -> Variant:
 
 
 static func array_of(rt, this: Variant, args: Array) -> Variant:
-	return _new_list(rt, this, args)
+	return Lists.fill_new(rt, this, args, [float(args.size())]) if this is V.JsFunction and this.class_node != null else rt.new_array(args)
 
 
 ## Array.from a Array.of zavolané na potomkovi vytvoří potomka.

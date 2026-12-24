@@ -1,0 +1,9 @@
+nelze pauza ze stavu klid
+klid → beh
+beh → pauza
+pauza → beh
+beh → klid
+[ 'červená', 'oranžová', 'zelená', 'červená', 'oranžová' ]
+Symbol(jih) { S: Symbol(sever), J: Symbol(jih) }
+TypeError: směr?
+{ n: 6, log: [ '+1', '+5' ] } { n: 0, log: [] }

@@ -1,0 +1,10 @@
+false Symbol(id) id symbol undefined
+{ jmeno: 'x', Symbol(id): 1, Symbol(): 2 } 1 [ 'jmeno' ] {"jmeno":"x"} true 2
+true a [ Symbol(id) ]
+jmeno
+1
+20 °C 21 true 20 °C [object Teplota]
+true false
+Cannot convert a Symbol value to a string
+Cannot convert a Symbol value to a string
+Symbol is not a constructor

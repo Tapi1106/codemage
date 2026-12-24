@@ -1,0 +1,11 @@
+ChybaKouzla Nejde načíst 42 SyntaxError true true ChybaKouzla: Nejde načíst
+true [ 'name', 'kod' ] ChybaKouzla: Nejde načíst
+b false
+finally
+try
+vyhrál finally
+úklid
+vnitřní
+TypeError Cannot read properties of null (reading 'x')
+Cannot read properties of undefined (reading 'volej')
+{}.volej is not a function

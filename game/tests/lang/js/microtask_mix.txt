@@ -1,0 +1,16 @@
+exec
+sync
+then 1
+chyt R
+fin
+Q1
+ret
+Q2
+g 1
+[ 1, 1 ]
+z objektu 1
+then2 1
+g 2
+T1
+M z T1
+T2

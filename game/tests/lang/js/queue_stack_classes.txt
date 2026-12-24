@@ -1,0 +1,4 @@
+[ true, false, false, true, true, false ]
+14 23
+a Fronta { a: {}, h: 3, t: 2 } b undefined
+[] [ 1, 2, 3, 5, 8, 9 ]

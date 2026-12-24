@@ -1,0 +1,37 @@
+{"jmeno":"Ema","hp":10,"zbran":{"typ":"meč","sila":5.5},"veci":["a",null,null,null],"d":"2001-09-09T01:46:40.000Z","t":true}
+{
+  "jmeno": "Ema",
+  "hp": 10,
+  "zbran": {
+    "typ": "meč",
+    "sila": 5.5
+  },
+  "veci": [
+    "a",
+    null,
+    null,
+    null
+  ],
+  "d": "2001-09-09T01:46:40.000Z",
+  "t": true
+}
+{"jmeno":"Ema","hp":10} {"jmeno":"Ema","hp":20,"zbran":{"typ":"meč","sila":11},"veci":["a",null,null,null],"d":"2001-09-09T01:46:40.000Z","t":true}
+{ a: [ 1, 2, { b: null } ] } { d: 2024-01-01T00:00:00.000Z } 5 x
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+SyntaxError: Unexpected token ']', "[1,]" is not valid JSON
+SyntaxError: Unexpected end of JSON input
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+SyntaxError: Unexpected token 'i', "nic" is not valid JSON
+[{"typ":"P","a":1},{},{},null,0,"ž\n\"",null,1e+21] "a" undefined {}
+TypeError Converting circular structure to JSON
+{
+	"a": [],
+	"b": {}
+} [
+ [
+  1,
+  [
+   2
+  ]
+ ]
+]

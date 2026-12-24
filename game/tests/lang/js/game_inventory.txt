@@ -1,0 +1,14 @@
+prázdno true true false true 1× Meč, 3× Lektvar, 1× Štít 13.5
+ReferenceError Neznámá položka DRAK
+true false 1× Meč, 2× Lektvar, 1× Štít [
+  { nazev: 'Meč', cena: 100, vaha: 5, pocet: 1 },
+  { nazev: 'Lektvar', cena: 25, vaha: 0.5, pocet: 2 },
+  { nazev: 'Štít', cena: 80, vaha: 7, pocet: 1 }
+] 230
+┌─────────┬───────────┬──────┬──────┬───────┐
+│ (index) │ nazev     │ cena │ vaha │ pocet │
+├─────────┼───────────┼──────┼──────┼───────┤
+│ 0       │ 'Meč'     │ 100  │ 5    │ 1     │
+│ 1       │ 'Lektvar' │ 25   │ 0.5  │ 2     │
+│ 2       │ 'Štít'    │ 80   │ 7    │ 1     │
+└─────────┴───────────┴──────┴──────┴───────┘

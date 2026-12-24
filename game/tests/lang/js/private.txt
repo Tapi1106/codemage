@@ -1,0 +1,4 @@
+nejde 5
+Ucet { vlastnik: 'Ema' } 150 1 1.0 true false
+true RangeError: Částka musí být kladná
+[ 'vlastnik' ] {"vlastnik":"Ema"} undefined

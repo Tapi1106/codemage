@@ -1,0 +1,26 @@
+({a:1,b:x}).v() → {(intermediate value)(intermediate value)}.v is not a function
+[1,x].v() → [1,x].v is not a function
+[].v() → [].v is not a function
+[...{}] → {} is not iterable
+const [q]={a:1} → {(intermediate value)} is not iterable
+({a(){}}).v() → {(intermediate value)}.v is not a function
+'a'.v() → "a".v is not a function
+(1).v() → 1.v is not a function
+`a`.v() → "a".v is not a function
+(()=>1).v() → (intermediate value).v is not a function
+(x+1).v() → (x + 1).v is not a function
+x.y.v() → x.y.v is not a function
+x[0].v() → x[0].v is not a function
+x[x].v() → Cannot read properties of undefined (reading 'v')
+new Date().v() → (intermediate value).v is not a function
+(function(){}).v() → (intermediate value).v is not a function
+/a/.v() → /a/.v is not a function
+[1,[2]].v() → [1,[2]].v is not a function
+({a:{}}).v() → {(intermediate value)}.v is not a function
+for (const q of {a:1}); → {(intermediate value)} is not iterable
+null.v → Cannot read properties of null (reading 'v')
+(x?1:2).v() → (intermediate value)(intermediate value)(intermediate value).v is not a function
+`a${x}`.v() → x.v is not a function
+(-x).v() → (-x).v is not a function
+typeof x() → x is not a function
+1n.v() → (intermediate value).v is not a function
