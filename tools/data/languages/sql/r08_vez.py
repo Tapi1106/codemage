@@ -268,7 +268,7 @@ def fill(s):
         tests=[show_rows({"prvni": table("jmeno", ["Ola"], ["Ben"]), "druhy": table("jmeno", ["Ben"])}, [["Ola"], ["Ben"]]),
                show_rows({"prvni": table("jmeno", ["Iva"], ["Iva"]), "druhy": table("jmeno", ["Ota"])}, [["Iva"], ["Ota"]]),
                hide_rows({"prvni": table("jmeno", ["a"]), "druhy": table("jmeno")}, [["a"]])])
-    s.field(8, ("Tabulka kameny (druh, vaha): vypiš druh nejtěžšího kamene.", "Table kameny (druh, vaha): print the druh of the heaviest stone."),
+    s.field(8, ("Tabulka kameny (druh, vaha): vypiš druh nejtěžšího kamene. Když je stejně těžkých nejtěžších víc, vypiš druh každého z nich.", "Table kameny (druh, vaha): print the druh of the heaviest stone. If several stones share the top weight, print the druh of each."),
         starter="SELECT druh\nFROM kameny\nWHERE vaha = (SELECT MIN(vaha) FROM kameny);\n",
         solution="SELECT druh\nFROM kameny\nWHERE vaha = (SELECT MAX(vaha) FROM kameny);\n",
         tests=[show_rows({"kameny": table("druh vaha", ["žula", 40], ["křemen", 12])}, [["žula"]]),

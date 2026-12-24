@@ -829,3 +829,532 @@ CREATE TABLE rukavy (
     PRIMARY KEY (jmeno)
 );
 INSERT INTO rukavy (jmeno) SELECT jmeno FROM listky;
+
+### r8_q02
+SELECT nazev, sila
+FROM kouzla
+WHERE sila > (SELECT AVG(sila) FROM kouzla);
+
+### r8_q02
+WITH prumer AS (SELECT SUM(sila) * 1.0 / COUNT(*) AS p FROM kouzla)
+SELECT k.nazev, k.sila
+FROM kouzla AS k, prumer
+WHERE k.sila > prumer.p;
+
+### r8_q03
+SELECT jmeno
+FROM duchove
+WHERE jmeno NOT IN (SELECT duch FROM ritualy WHERE duch IS NOT NULL);
+
+### r8_q03
+SELECT d.jmeno
+FROM duchove AS d
+WHERE NOT EXISTS (SELECT * FROM ritualy AS r WHERE r.duch = d.jmeno);
+
+### r8_q05
+SELECT dil FROM plan
+EXCEPT
+SELECT dil FROM sklad;
+
+### r8_q05
+SELECT DISTINCT dil
+FROM plan
+WHERE dil NOT IN (SELECT dil FROM sklad);
+
+### r8_q06
+SELECT vize FROM rano
+INTERSECT
+SELECT vize FROM noc;
+
+### r8_q06
+SELECT vize FROM rano
+intersect
+SELECT * FROM noc;
+
+### r8_q07
+SELECT g.jmeno, g.dilna, g.vaha
+FROM golemove AS g
+WHERE g.vaha = (SELECT MAX(vaha) FROM golemove AS h WHERE h.dilna = g.dilna);
+
+### r8_q07
+SELECT g.jmeno, g.dilna, g.vaha
+FROM golemove AS g
+JOIN (SELECT dilna, MAX(vaha) AS nej FROM golemove GROUP BY dilna) AS m
+    ON m.dilna = g.dilna AND m.nej = g.vaha;
+
+### r8_q08
+SELECT jmeno
+FROM zaci
+WHERE mistr IN (SELECT id FROM mistri WHERE vez = 1);
+
+### r8_q08
+SELECT z.jmeno
+FROM zaci AS z
+JOIN mistri AS m ON m.id = z.mistr
+WHERE m.vez = 1;
+
+### r8_q09
+SELECT 'ráno' AS kdy, ukol FROM rano
+UNION ALL
+SELECT 'večer', ukol FROM vecer
+ORDER BY ukol, kdy;
+
+### r8_q09
+SELECT kdy, ukol
+FROM (
+    SELECT 'večer' AS kdy, ukol, 2 AS poradi FROM vecer
+    UNION ALL
+    SELECT 'ráno', ukol, 1 FROM rano
+)
+ORDER BY ukol, poradi;
+
+### r8_q11
+SELECT DISTINCT z.nazev
+FROM zbozi AS z
+JOIN prodeje AS p ON p.zbozi = z.id
+WHERE z.cena > (SELECT AVG(cena) FROM zbozi);
+
+### r8_q11
+SELECT nazev
+FROM zbozi
+WHERE cena > (SELECT AVG(cena) FROM zbozi)
+  AND id IN (SELECT zbozi FROM prodeje);
+
+### field_08_1
+SELECT s.jmeno FROM skore s, (SELECT AVG(body) AS prumer FROM skore) p WHERE s.body > p.prumer;
+
+### field_08_2
+SELECT runa FROM zname
+EXCEPT
+SELECT runa FROM ztracene;
+
+### field_08_3
+SELECT DISTINCT hrady.nazev
+FROM hrady
+JOIN vlajky ON vlajky.hrad = hrady.id;
+
+### field_08_4
+SELECT jmeno FROM prvni
+UNION
+SELECT jmeno FROM druhy;
+
+### field_08_5
+SELECT k.druh FROM kameny k, (SELECT MAX(vaha) AS nej FROM kameny) m WHERE k.vaha = m.nej;
+
+### field_08_6
+SELECT DISTINCT z.jmeno FROM zakaznici z, objednavky o WHERE o.kdo = z.jmeno;
+
+### r9_q02
+DELETE FROM hlaseni
+WHERE stav = 'hotovo' OR stav IS NULL;
+
+### r9_q02
+DELETE FROM hlaseni WHERE COALESCE(stav, 'hotovo') = 'hotovo';
+
+### r9_q03
+UPDATE straze
+SET hodiny = MIN(hodiny + 2, 10)
+WHERE noc = 1;
+
+### r9_q03
+UPDATE straze
+SET hodiny = CASE
+    WHEN noc <> 1 THEN hodiny
+    WHEN hodiny + 2 > 10 THEN 10
+    ELSE hodiny + 2
+END;
+
+### r9_q04
+UPDATE lide SET titul = 'hrdina' WHERE jmeno = 'Ludmila';
+
+### r9_q04
+UPDATE lide
+SET titul = CASE WHEN jmeno = 'Ludmila' THEN 'hrdina' ELSE titul END;
+
+### r9_q05
+CREATE TABLE seznam (jmeno TEXT PRIMARY KEY);
+INSERT INTO seznam VALUES ('Iva');
+INSERT OR IGNORE INTO seznam SELECT jmeno FROM prichozi;
+
+### r9_q05
+CREATE TABLE seznam (jmeno TEXT PRIMARY KEY);
+INSERT INTO seznam VALUES ('Iva');
+INSERT INTO seznam
+SELECT DISTINCT jmeno FROM prichozi
+WHERE jmeno NOT IN (SELECT jmeno FROM seznam);
+
+### r9_q07
+DELETE FROM mereni
+WHERE hodnota < 0 OR hodnota IS NULL;
+
+### r9_q07
+delete FROM mereni
+WHERE hodnota < 0 or hodnota is NULL;
+
+### r9_q08
+CREATE TABLE cesta (den INTEGER, mile INTEGER);
+INSERT INTO cesta SELECT den, kroky / 1000 FROM denik WHERE kroky >= 1000;
+
+### r9_q08
+CREATE TABLE cesta (den INTEGER, mile INTEGER);
+INSERT INTO cesta (den, mile)
+SELECT den, CAST(kroky / 1000 AS INTEGER) FROM denik;
+DELETE FROM cesta WHERE mile < 1;
+
+### r9_q09
+CREATE TABLE kronika (rok INTEGER, udalost TEXT);
+INSERT INTO kronika (rok, udalost) SELECT rok, udalost FROM listky;
+
+### r9_q09
+CREATE TABLE kronika (rok INTEGER, udalost TEXT);
+INSERT INTO kronika (udalost, rok) SELECT udalost, rok FROM listky;
+
+### r9_q10
+UPDATE sklad
+SET kusy = kusy + COALESCE((SELECT z.kusy FROM zasilka AS z WHERE z.nazev = sklad.nazev), 0);
+INSERT INTO sklad (nazev, kusy)
+SELECT nazev, kusy FROM zasilka
+WHERE nazev NOT IN (SELECT nazev FROM sklad);
+
+### r9_q10
+UPDATE sklad
+SET kusy = kusy + (SELECT z.kusy FROM zasilka AS z WHERE z.nazev = sklad.nazev)
+WHERE nazev IN (SELECT nazev FROM zasilka);
+INSERT INTO sklad
+SELECT z.nazev, z.kusy
+FROM zasilka AS z
+LEFT JOIN sklad AS s ON s.nazev = z.nazev
+WHERE s.nazev IS NULL;
+
+### field_09_1
+DELETE FROM lodky WHERE stav = 'potopená';
+
+### field_09_2
+UPDATE vezaky SET svice = 1 + svice WHERE patro = 3;
+
+### field_09_3
+INSERT INTO okno (cislo) SELECT * FROM novy;
+
+### field_09_4
+CREATE TABLE sez (jmeno TEXT UNIQUE);
+INSERT INTO sez SELECT DISTINCT jmeno FROM zaznamy;
+
+### field_09_5
+INSERT INTO kos (kusu, vec) VALUES (1, 'klíč');
+
+### field_09_6
+UPDATE sklad SET kusu = kusu - 12 WHERE zbozi = 'svíčka';
+INSERT INTO sklad (zbozi, kusu) VALUES ('bochník', 12);
+
+### r10_q01
+CREATE TABLE myto (kdo TEXT, poplatek INTEGER);
+INSERT INTO myto
+SELECT kdo, CASE WHEN vozy = 0 THEN 1 ELSE vozy * 3 END
+FROM pruchody;
+
+### r10_q01
+CREATE TABLE myto (kdo TEXT, poplatek INTEGER);
+INSERT INTO myto (kdo, poplatek)
+SELECT kdo, 3 * vozy FROM pruchody WHERE vozy > 0;
+INSERT INTO myto (kdo, poplatek)
+SELECT kdo, 1 FROM pruchody WHERE vozy = 0;
+
+### r10_q02
+CREATE TABLE preklad (poradi INTEGER PRIMARY KEY, slovo TEXT);
+INSERT INTO preklad
+SELECT z.poradi, COALESCE(s.cesky, '?')
+FROM zprava AS z
+LEFT JOIN slovnik AS s ON s.cizi = z.slovo;
+SELECT slovo FROM preklad ORDER BY poradi;
+
+### r10_q02
+CREATE TABLE preklad (poradi INTEGER, slovo TEXT);
+INSERT INTO preklad
+SELECT poradi,
+       IFNULL((SELECT cesky FROM slovnik WHERE cizi = zprava.slovo), '?')
+FROM zprava;
+SELECT slovo
+FROM preklad
+ORDER BY poradi;
+
+### r10_q03
+CREATE TABLE sklad (nazev TEXT, kusy INTEGER);
+INSERT INTO sklad
+SELECT nazev, pocet FROM dodavka;
+SELECT nazev, kusy FROM sklad WHERE kusy > 0;
+
+### r10_q03
+CREATE TABLE sklad (nazev TEXT, kusy INTEGER);
+INSERT INTO sklad (kusy, nazev)
+SELECT pocet, nazev FROM dodavka;
+SELECT nazev, kusy FROM sklad WHERE kusy > 0;
+
+### r10_q04
+CREATE TABLE kniha (jmeno TEXT, dny INTEGER);
+INSERT INTO kniha
+SELECT jmeno, dny FROM prichozi WHERE dny >= 1;
+SELECT jmeno, dny FROM kniha
+UNION ALL
+SELECT 'celkem', COALESCE(SUM(dny), 0) FROM kniha;
+
+### r10_q04
+CREATE TABLE kniha (jmeno TEXT, dny INTEGER);
+INSERT INTO kniha
+SELECT jmeno, dny FROM prichozi;
+DELETE FROM kniha WHERE dny < 1;
+SELECT jmeno, dny FROM kniha
+UNION ALL
+SELECT 'celkem', IFNULL(SUM(dny), 0) FROM kniha;
+
+### r10_q05
+CREATE TABLE odlitky (kov TEXT PRIMARY KEY, kusy INTEGER);
+INSERT INTO odlitky
+SELECT kov, SUM(kusy) FROM smena GROUP BY kov;
+UPDATE odlitky SET kusy = kusy - 1 WHERE kov = 'stříbro';
+SELECT kov, kusy FROM odlitky;
+
+### r10_q05
+CREATE TABLE odlitky (kov TEXT PRIMARY KEY, kusy INTEGER);
+insert into odlitky
+SELECT kov, SUM(kusy) FROM smena group by kov;
+UPDATE odlitky set kusy = kusy - 1 WHERE kov = 'stříbro';
+SELECT kov, kusy FROM odlitky;
+
+### r10_q08
+DROP TABLE IF EXISTS prehled;
+CREATE TABLE prehled (slovo TEXT, pocet INTEGER);
+INSERT INTO prehled
+SELECT slovo, COUNT(*) FROM slova GROUP BY slovo;
+SELECT slovo, pocet FROM prehled;
+
+### r10_q08
+-- nejdřív uklidím včerejší tabulku
+drop table if exists prehled;
+CREATE TABLE prehled (slovo TEXT, pocet INTEGER);
+INSERT INTO prehled (slovo, pocet)
+SELECT slovo, COUNT(slovo) FROM slova GROUP BY slovo;
+SELECT * FROM prehled;
+
+### r10_boss
+CREATE TABLE platne (jmeno TEXT, zlato INTEGER);
+INSERT INTO platne
+SELECT jmeno, zlato FROM zaznamy
+WHERE jmeno IS NOT NULL AND zlato IS NOT NULL AND zlato >= 0;
+SELECT jmeno, pocet, soucet
+FROM (
+    SELECT jmeno, COUNT(*) AS pocet, SUM(zlato) AS soucet, 0 AS konec
+    FROM platne
+    GROUP BY jmeno
+    UNION ALL
+    SELECT 'celkem', COUNT(*), COALESCE(SUM(zlato), 0), 1
+    FROM platne
+)
+ORDER BY konec, soucet DESC, jmeno;
+
+### r10_boss
+CREATE TABLE platne (jmeno TEXT NOT NULL, zlato INTEGER NOT NULL CHECK (zlato >= 0));
+INSERT OR IGNORE INTO platne SELECT jmeno, zlato FROM zaznamy;
+WITH souhrn AS (
+    SELECT 1 AS skupina, jmeno, COUNT(*) AS n, SUM(zlato) AS s FROM platne GROUP BY jmeno
+    UNION ALL
+    SELECT 2, 'celkem', COUNT(*), IFNULL(SUM(zlato), 0) FROM platne
+)
+SELECT jmeno, n, s FROM souhrn ORDER BY skupina ASC, s DESC, jmeno ASC;
+
+### field_10_1
+CREATE TABLE kopie AS SELECT nazev, kusy FROM zasoby;
+SELECT * FROM kopie;
+
+### field_10_2
+CREATE TABLE hodnoty (h INTEGER);
+INSERT INTO hodnoty SELECT x + x FROM vstup;
+SELECT h FROM hodnoty;
+
+### field_10_3
+UPDATE stav SET kusy = kusy - 1 WHERE druh = 'olej';
+SELECT druh, kusy FROM stav;
+
+### field_10_4
+DELETE FROM pokus WHERE hodnota < 0;
+SELECT hodnota FROM pokus;
+
+### field_10_5
+CREATE TABLE pocty (n INTEGER);
+INSERT INTO pocty SELECT COUNT(jmeno) FROM hoste;
+SELECT n FROM pocty;
+
+### field_10_6
+CREATE TABLE kniha (jmeno TEXT, stav TEXT);
+INSERT INTO kniha SELECT jmeno, 'zapsán' FROM hoste;
+INSERT INTO kniha VALUES (NULL, 'volné místo');
+
+### r11_q01
+CREATE TABLE vlastnici (id INTEGER PRIMARY KEY, jmeno TEXT UNIQUE);
+CREATE TABLE parcely (
+    cislo INTEGER PRIMARY KEY,
+    vlastnik_id INTEGER REFERENCES vlastnici (id),
+    vymera INTEGER
+);
+INSERT INTO vlastnici (jmeno) SELECT DISTINCT vlastnik FROM parcely_vse;
+INSERT INTO parcely (cislo, vlastnik_id, vymera)
+SELECT p.cislo, v.id, p.vymera
+FROM parcely_vse AS p
+JOIN vlastnici AS v ON v.jmeno = p.vlastnik;
+
+### r11_q01
+CREATE TABLE vlastnici (id INTEGER PRIMARY KEY, jmeno TEXT UNIQUE);
+CREATE TABLE parcely (
+    cislo INTEGER PRIMARY KEY,
+    vlastnik_id INTEGER REFERENCES vlastnici (id),
+    vymera INTEGER
+);
+INSERT OR IGNORE INTO vlastnici (jmeno) SELECT vlastnik FROM parcely_vse;
+INSERT INTO parcely
+SELECT cislo,
+       (SELECT id FROM vlastnici WHERE jmeno = parcely_vse.vlastnik),
+       vymera
+FROM parcely_vse;
+
+### r11_q02
+CREATE VIEW sluzby AS
+SELECT s.jmeno, b.nazev
+FROM straze AS s
+JOIN brany AS b ON b.id = s.brana_id;
+SELECT jmeno, nazev FROM sluzby;
+
+### r11_q02
+CREATE VIEW sluzby AS
+SELECT straze.jmeno, brany.nazev
+FROM straze, brany
+WHERE straze.brana_id = brany.id;
+SELECT jmeno, nazev FROM sluzby;
+
+### r11_q03
+CREATE TABLE ctvrti (nazev TEXT PRIMARY KEY);
+CREATE TABLE domy (cislo INTEGER, ctvrt TEXT REFERENCES ctvrti (nazev));
+INSERT INTO ctvrti SELECT DISTINCT ctvrt FROM soupis;
+INSERT INTO domy SELECT cislo, ctvrt FROM soupis;
+SELECT cislo, ctvrt FROM domy;
+
+### r11_q03
+CREATE TABLE ctvrti (nazev TEXT PRIMARY KEY);
+CREATE TABLE domy (cislo INTEGER, ctvrt TEXT REFERENCES ctvrti (nazev));
+INSERT OR IGNORE INTO ctvrti SELECT ctvrt FROM soupis;
+INSERT INTO domy SELECT * FROM soupis;
+SELECT * FROM domy;
+
+### r11_q04
+CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);
+CREATE TABLE platby (poplatnik INTEGER REFERENCES poplatnici (id), castka INTEGER);
+INSERT INTO poplatnici SELECT id, jmeno FROM lide;
+INSERT INTO platby SELECT poplatnik, castka FROM vydaje;
+CREATE VIEW dluh AS
+SELECT p.jmeno, COALESCE(SUM(d.castka), 0) AS celkem
+FROM poplatnici AS p
+LEFT JOIN platby AS d ON d.poplatnik = p.id
+GROUP BY p.id;
+SELECT jmeno, celkem FROM dluh;
+
+### r11_q04
+CREATE TABLE poplatnici (id INTEGER PRIMARY KEY, jmeno TEXT);
+CREATE TABLE platby (poplatnik INTEGER REFERENCES poplatnici (id), castka INTEGER);
+INSERT INTO poplatnici SELECT id, jmeno FROM lide;
+INSERT INTO platby SELECT poplatnik, castka FROM vydaje;
+CREATE VIEW dluh AS
+SELECT p.jmeno, COALESCE(SUM(d.castka), 0) AS celkem
+FROM poplatnici AS p
+LEFT OUTER JOIN platby AS d ON d.poplatnik = p.id
+GROUP BY p.id;
+SELECT jmeno, celkem FROM dluh;
+
+### r11_q05
+CREATE VIEW prehled AS
+SELECT m.nazev, COALESCE(SUM(p.mince), 0) AS celkem
+FROM mosty AS m
+LEFT JOIN pruchody AS p ON p.most_id = m.id
+GROUP BY m.id;
+SELECT * FROM prehled;
+
+### r11_q05
+CREATE VIEW prehled AS
+SELECT nazev,
+       (SELECT IFNULL(SUM(mince), 0) FROM pruchody WHERE most_id = mosty.id) AS celkem
+FROM mosty;
+SELECT * FROM prehled;
+
+### r11_q07
+CREATE VIEW unavene AS
+SELECT s.jmeno, SUM(h.hodin) AS hodiny
+FROM straze AS s
+JOIN hlidky AS h ON h.strazny_id = s.id
+GROUP BY s.id
+HAVING SUM(h.hodin) > 10;
+
+### r11_q07
+CREATE VIEW unavene AS
+SELECT jmeno, hodiny
+FROM (
+    SELECT jmeno,
+           (SELECT SUM(hodin) FROM hlidky WHERE strazny_id = straze.id) AS hodiny
+    FROM straze
+)
+WHERE hodiny > 10;
+
+### r11_boss
+CREATE TABLE ctvrti (id INTEGER PRIMARY KEY, nazev TEXT UNIQUE);
+CREATE TABLE ulice (nazev TEXT, ctvrt_id INTEGER REFERENCES ctvrti (id), obyvatele INTEGER);
+INSERT INTO ctvrti (nazev) SELECT DISTINCT ctvrt FROM soupis;
+INSERT INTO ulice
+SELECT s.ulice, c.id, s.obyvatele
+FROM soupis AS s
+JOIN ctvrti AS c ON c.nazev = s.ctvrt;
+CREATE VIEW statistika AS
+SELECT c.nazev AS ctvrt, COUNT(u.nazev) AS ulic, COALESCE(SUM(u.obyvatele), 0) AS lidi
+FROM ctvrti AS c
+JOIN ulice AS u ON u.ctvrt_id = c.id
+GROUP BY c.id;
+
+### r11_boss
+CREATE TABLE ctvrti (id INTEGER PRIMARY KEY, nazev TEXT UNIQUE);
+CREATE TABLE ulice (
+    nazev TEXT,
+    ctvrt_id INTEGER,
+    obyvatele INTEGER,
+    FOREIGN KEY (ctvrt_id) REFERENCES ctvrti (id)
+);
+INSERT OR IGNORE INTO ctvrti (nazev) SELECT ctvrt FROM soupis;
+INSERT INTO ulice (nazev, ctvrt_id, obyvatele)
+SELECT ulice, (SELECT id FROM ctvrti WHERE nazev = soupis.ctvrt), obyvatele
+FROM soupis;
+CREATE VIEW statistika (ctvrt, ulic, lidi) AS
+SELECT ctvrti.nazev, COUNT(*), SUM(IFNULL(ulice.obyvatele, 0))
+FROM ulice
+JOIN ctvrti ON ctvrti.id = ulice.ctvrt_id
+GROUP BY ctvrti.nazev;
+
+### field_11_1
+CREATE VIEW levne AS SELECT nazev FROM zbozi WHERE cena <= 10;
+SELECT nazev FROM levne;
+
+### field_11_2
+SELECT knihy.nazev, autori.jmeno FROM knihy, autori WHERE knihy.autor_id = autori.id;
+
+### field_11_3
+CREATE TABLE cechy (nazev TEXT PRIMARY KEY);
+CREATE TABLE clenove (cech TEXT REFERENCES cechy (nazev), clen TEXT);
+INSERT INTO cechy SELECT DISTINCT cech FROM vstup;
+INSERT INTO clenove SELECT cech, clen FROM vstup;
+SELECT cech, clen FROM clenove;
+
+### field_11_4
+CREATE VIEW pocet AS SELECT COUNT(cislo) AS n FROM domy;
+SELECT n FROM pocet;
+
+### field_11_5
+SELECT nazev, (SELECT COUNT(*) FROM navstevy WHERE misto_id = mista.id) FROM mista;
+
+### field_11_6
+CREATE VIEW bydliste AS
+SELECT l.jmeno, u.nazev
+FROM lide AS l, ulice AS u
+WHERE u.id = l.ulice_id;
