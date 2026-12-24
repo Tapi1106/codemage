@@ -618,8 +618,10 @@ func _meta_line(q: Dictionary) -> String:
 		"parsons": ["Seřaď řádky", "Order the lines"], "demo": ["Ukázka", "Demo"], "modify": ["Uprav kód", "Change the code"],
 		"program": ["Napiš program", "Write a program"],
 		"native": ["Skutečný program – přeloží ho tvůj kompilátor", "Real program – your compiler builds it"]}
+	if q.get("code_language", "") == "sql":
+		type_names.write_function = ["Napiš SQL", "Write SQL"]
 	parts.append(type_names[q.type][0 if cs else 1] if type_names.has(q.type) else str(q.type))
-	if q.has("signature"):
+	if q.get("signature", "") != "":
 		parts.append(q.signature)
 	var c: Dictionary = q.get("constraints", {})
 	if c.has("max_statements"):
