@@ -1,0 +1,6 @@
+ReferenceError Cannot access 'x1' before initialization
+ReferenceError Cannot access 'K' before initialization
+ReferenceError Must call super constructor in derived class before accessing 'this' or returning from derived constructor
+TypeError Class constructor K cannot be invoked without 'new'
+TypeError
+!! TypeError

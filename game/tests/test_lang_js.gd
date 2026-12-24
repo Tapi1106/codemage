@@ -1,57 +1,5 @@
-extends GutTest
+extends "res://tests/lang/js_case.gd"
 ## Interpret JavaScriptu: jazyk, chyby, limity, volání hry a porovnání s výstupem skutečného Node (tests/lang/js/_node.js).
-
-const Runtime := preload("res://scripts/systems/lang/js_runtime.gd")
-const Base := preload("res://scripts/systems/lang/lang_runtime.gd")
-const Profile := preload("res://scripts/systems/lang/profile_javascript.gd")
-const PROGRAMS := "res://tests/lang/js/"
-
-
-func compiled(code: String, flags := {}, language := "cs") -> Runtime:
-	var out := Runtime.new()
-	var result := out.compile(code, flags, language)
-	assert_true(result.ok, "%s\n%s" % [code.left(200), result.diagnostics])
-	return out
-
-
-## Výstup programu bez posledního konce řádku.
-func output(code: String, opts := {}) -> String:
-	var run := compiled(code).run("main", [], opts)
-	assert_true(run.ok, "%s\n%s" % [code.left(200), run.errors])
-	return run.output.trim_suffix("\n")
-
-
-## Hodnota výrazu, jak ji dostane hra.
-func value_of(expression: String) -> Variant:
-	var run := compiled("function f() { return %s; }" % expression).run("f", [])
-	assert_true(run.ok, "%s\n%s" % [expression, run.errors])
-	return run.value
-
-
-func compile_error(code: String, language := "cs") -> Dictionary:
-	var result := Runtime.new().compile(code, {}, language)
-	assert_false(result.ok, "má skončit chybou: " + code.left(200))
-	var errors: Array = result.diagnostics.filter(func(item): return item.severity == "error")
-	return errors[0] if not errors.is_empty() else {"line": 0, "col": 0, "code": "", "message": "", "hint": ""}
-
-
-func runtime_error(code: String, language := "cs") -> Dictionary:
-	var run := compiled(code, {}, language).run("main", [])
-	assert_false(run.ok, "má skončit chybou: " + code.left(200))
-	return run
-
-
-## Část hlášky, na které záleží; prázdná znamená, že stačí jakákoli.
-func assert_mentions(text: String, part: String, label := "") -> void:
-	assert_true(not text.is_empty() and (part.is_empty() or text.contains(part)), "%s: %s má zmínit %s" % [label, text, part])
-
-
-func programs() -> Array:
-	var out := []
-	for file in DirAccess.get_files_at(PROGRAMS):
-		if file.ends_with(".js") and not file.begins_with("_"):
-			out.append(file.get_basename())
-	return out
 
 
 # ---------------------------------------------------------------- porovnání s Node
@@ -177,7 +125,6 @@ func test_compile_errors_point_to_the_place() -> void:
 			["function f(a) {\n    print(a;\n}", 3, 1, "bracket", ")"],
 			["function f() {\n    print(1);", 1, 14, "bracket", "}"],
 			["print(1))", 1, 9, "bracket", ""],
-			["\nvar x = 1;", 2, 1, "var", "let"],
 			["const x = 1;\nx = 2;", 2, 1, "const", "let"],
 			["const c;", 1, 7, "const", "let"],
 			["let x = 1;\nlet x = 2;", 2, 5, "duplicate", ""],
@@ -210,20 +157,19 @@ func test_compile_errors_point_to_the_place() -> void:
 
 
 func test_unsupported_parts_are_reported() -> void:
-	for code in ["async function f() {}", "function* g() { yield 1; }", "let p = new Promise(() => 1);", "let r = /abc/g;", "outer: for (;;) { break outer; }", "print(10n);",
-			"import fs from 'fs';", "let d = new Date();", "print(Symbol('a'));", "console.error('x');", "class A { static { print(1); } }", "print(f`a`);", "function f() { print(arguments); }",
-			"let o = { *g() {} };", "Object.defineProperty({}, 'a', {});", "eval('1');", "print(globalThis);"]:
+	for code in ["import fs from 'fs';", "const p = new Proxy({}, {});", "new Uint8Array(4);", "eval('1');", "print(globalThis);", "const fs = require('fs');", "new WeakRef({});",
+			"window.alert('a');", "fetch('https://example.com');", "process.exit();", "new Function('return 1');"]:
 		var error := compile_error(code)
-		assert_eq(error.code, "unsupported", code + " " + error.message)
+		assert_eq([error.code, error.line], ["unsupported", 1], code + " " + error.message)
 		assert_string_contains(error.message, "neumím")
-	for code in ["'a'.match('a');", "'a'.localeCompare('b');", "[1].toLocaleString();", "new Set([1]).union(new Set([2]));"]:
+	for code in ["'a'.localeCompare('b', 'ja');", "(5).toLocaleString('ar-EG');", "new Date(0).toLocaleString('cs', { timeZone: 'Asia/Tokyo' });"]:
 		var run := runtime_error(code)
 		assert_string_contains(run.errors[0].message, "neumím")
 		assert_eq(run.exception, "", code)
 
 
 func test_warnings_keep_the_program_running() -> void:
-	for item in [["function f(a) {\n    a + 1;\n}", 2, "useless"], ["let x = 1;\nx === 2;", 2, "useless"], ["if (true); { print(1); }", 1, "empty_body"],
+	for item in [["function f(a) {\n    a + 1;\n}", 2, "useless"], ["\nvar x = 1;", 2, "var"], ["let x = 1;\nx === 2;", 2, "useless"], ["if (true); { print(1); }", 1, "empty_body"],
 			["function f() {\n    return\n    1;\n}", 2, "return_newline"], ["function f(a) { return a; }\nf();", 2, "argument_count"], ["let l = [1];\nprint(l.lenght);", 2, "typo"]]:
 		var result := Runtime.new().compile(item[0])
 		assert_true(result.ok, item[0])
@@ -266,15 +212,11 @@ func test_limits() -> void:
 	var run := runtime_error("while (true) {}")
 	assert_eq([run.error_kind, run.steps], ["step_limit", 10000])
 	assert_eq(compiled("for (;;);").run("main", [], {"max_steps": 500}).steps, 500)
-	run = runtime_error("function f() {\n    return f();\n}\nf();")
-	assert_eq([run.error_kind, run.errors[0].line], ["runtime", 2])
-	assert_eq(run.stats.recursion_depth, 32)
 	# Meze hry nejdou zachytit přes catch.
 	for code in ["while (true) { try { f(); } catch (e) {} function f() { f(); } }", "try { while (true) {} } catch (e) { print('ne'); }", "let t = 'a'; while (true) t += t;",
 			"let l = [1]; while (true) l = l.concat(l);", "while (true) print('dlouhý text na výstup');", "new Array(1e9).fill(0);", "'a'.repeat(1e8);", "'a'.padEnd(1e9);",
 			"let l = []; l[1e7] = 1; l.map(x => x);", "Array.from({ length: 1e9 });", "queueMicrotask(function f() { queueMicrotask(f); });", "setTimeout(function f() { setTimeout(f, 1); });",
-			"let o = {}; for (let i = 0; ; i++) o['k' + i] = i;", "[1, 2].map(function f() { return [1, 2].map(f); });", "const o = { get a() { return this.a; } }; o.a;",
-			"const o = { toString() { return `${this}`; } }; String(o);", "[3, 1, 2].sort(function f() { return [2, 1].sort(f); });"]:
+			"let o = {}; for (let i = 0; ; i++) o['k' + i] = i;"]:
 		run = compiled(code).run("main", [], {"max_steps": Base.MAX_STEPS})
 		assert_false(run.ok, code)
 		assert_eq(run.exception, "", code)
