@@ -16,9 +16,9 @@ def fill(j):
 
     j.chain(14, BENEDIKT, ("Zapamatuj si: smlouva bez dvou podpisů je jen dopis.", "Remember: a contract without two signatures is only a letter."), [
         scout(("Truhla po mamince", "Mother's Chest"),
-            ("Formu máme a soud začíná zítra. Jenže Johana si vzpomněla na truhlu po mamince, která prý nikdy nebyla otevřená. Jdi se na ni podívat k soudní lavici, odkud ji přinesli.",
-             "We have the mould and the trial starts tomorrow. Yet Joanna remembered her mother's chest, supposedly never opened. Go see it by the court bench where it was brought."),
-            ("Pod víkem jsou vyryté dvě vlnky a hrnek. A nápis: otevřít spolu. Přinesu Johanu, ta ať přinese sestru.",
+            ("Formu máme a soud začíná zítra. Jenže Johana si vzpomněla na truhlu po mamince, která prý nikdy nebyla otevřená. Přinesli ji k soudní lavici, jdi se na ni podívat.",
+             "We have the mould and the trial starts tomorrow. Yet Joanna remembered her mother's chest, supposedly never opened. It has been brought to the court bench, go and see it."),
+            ("Pod víkem jsou vyryté dvě vlnky a hrnek. A nápis: otevřít spolu. Dojdu pro Johanu a ta ať přivede sestru.",
              "Under the lid two waves and a mug are carved. And: open together. I shall fetch Joanna, let her fetch her sister."),
             object="bench", prompt=("Prohlédnout truhlu", "Inspect the chest"),
             found=("Truhla má dvě klíčové dírky a na víku dvě jména: Johana a Rozálie.", "The chest has two keyholes and two names on the lid: Joanna and Rosalie."),
@@ -116,7 +116,7 @@ void main() {
         scout(("Vrak na pobřeží", "The Wreck on the Shore"),
             ("Po té noci zbyl z Komety kus trupu. Stojí u vysokého mohylníku. Jdi se podívat, co na něm zůstalo.",
              "Of Kometa a piece of hull remains. It stands by the high cairn. Go see what is left on it."),
-            ("Vyryté jméno a pod ním lano s přeřízlým koncem. Někdo ho přeřízl, aby druhou vytáhl. To je důležité.",
+            ("Vyryté jméno a pod ním lano s přeřízlým koncem. Někdo ho přeřízl, aby tu druhou vytáhl. To je důležité.",
              "A carved name and below it a cut rope end. Someone cut it to pull the other out. That matters."),
             object="mountain_cairn", prompt=("Prohlédnout vrak", "Inspect the wreck"),
             found=("Na prkně stojí KOMETA a visí z něj přeříznuté lano.", "A plank reads KOMETA with a cut rope hanging."),

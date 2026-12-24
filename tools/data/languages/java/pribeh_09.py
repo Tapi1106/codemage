@@ -20,7 +20,7 @@ def fill(j):
 
     j.chain(9, JOHANA, ("Kometa. Tak se jmenovala ta loď. Neříkala jsem to ani Kiliánovi.", "Kometa. That was the ship's name. I had not told even Kilian."), [
         delivery(("Vzkaz do chrámu", "A Message into the Temple"),
-            ("Kilián mi řekl o zapomněnce. Neumím si představit, že by ji kupovala sestra, dokud si nevzpomenu, co chce zapomenout. Dones Rozálii tenhle vzkaz.",
+            ("Kilián mi řekl o zapomněnce. Nechtělo se mi věřit, že ji kupuje sestra, dokud mi nedošlo, co chce zapomenout. Dones jí tenhle vzkaz.",
              "Kilian told me about forgetwort. I could not imagine my sister buying it until I remembered what she wants to forget. Take Rosalie this message."),
             to=person("Madam Levná", "Madame Bargain", "npc_merchant"), prompt=("Předat vzkaz", "Hand over the message"),
             found=("Rozálie: Kometa šla ke dnu, protože jsem držela kormidlo já. Kdo si nevzpomene na včerejšek, nemá se za co stydět. Jdi pryč.",
@@ -86,7 +86,7 @@ void main() {
                      tests=[show(["12"], 12), show(["kava"], -1), hide(["0"], 0)]),
             goal=("Chybující bedna", "The faulty box")),
         gather(("Vytržené listy", "Torn Pages"),
-            ("Z deníku lítaly listy po celé nádvoří. Posbírej je. Na nich stojí, co si kdo nechtěl pamatovat.",
+            ("Z deníku lítaly listy po celém nádvoří. Posbírej je. Na nich stojí, co si kdo nechtěl pamatovat.",
              "Pages from the diary flew all over the yard. Gather them. On them is what people did not wish to recall."),
             ("Skoro na všech je totéž datum. To bylo, když šla Kometa ke dnu. Řekni to Johaně opatrně.",
              "Nearly all bear the same date. The day Kometa went down. Tell Joanna gently."),
@@ -99,7 +99,7 @@ void main() {
 
     j.chain(9, person("Kronikář Šimon Brko", "Simon Quill the Chronicler", "npc_teacher"),
         ("Kroniku píšu na ruku. Když dojde místo, pokračuju na druhé.", "I write the chronicle on my hand. When space runs out I move to the other."), [
-        cache(("Kronika v sedadle", "The Chronicle in the Bench"),
+        cache(("Kronika v bedně", "The Chronicle in the Box"),
             ("Kroniku jsem schoval do bedny a brouci v ní začali ohlodávat kapitoly. Vyžeň je a otevři ji.",
              "I hid the chronicle in a box and beetles began gnawing chapters. Drive them out and open it."),
             ("Kapitola o dvou sestrách a jedné lodi je celá. Jen konec chybí. Ten ještě nikdo nenapsal.",

@@ -117,7 +117,7 @@ void main() {
             hint=("Obě čísla jsou celá, takže dělení zahodí zlomek. Zbytek je to, co na hrnek už nestačí.",
                   "Both numbers are whole, so division throws the fraction away. The remainder is what no longer buys a mug."),
             why=("Přesně tak. Pět hrnků a dvě mince zbudou v kapse.", "Exactly. Five mugs, and two coins stay in your pocket."),
-            thanks=("Takže Johana měla pravdu. Nebudu to jí říkat dvakrát.", "So Joanna was right. I will not tell her twice.")),
+            thanks=("Takže Johana měla pravdu. Nebudu jí to říkat dvakrát.", "So Joanna was right. I will not tell her twice.")),
     ])
 
     j.chain(1, person("Zvoník Prokop Hlásný", "Procopius Peal the Bell-ringer", "npc_elder"),

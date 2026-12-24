@@ -31,7 +31,7 @@ def fill(j):
             own=task(("Dostaneš pole s původními údaji pečetě. Vrať první hodnotu po zkoušce, ale originál nesmí zůstat změněný.",
                       "You get an array with the seal's original data. Return the first value after a test, without leaving the original changed."),
                      entry="puvodni", starter="int puvodni(int[] vzor) {\n    int[] zkouska = vzor;\n    zkouska[0] = zkouska[0] + 1;\n    return vzor[0];\n}\n",
-                     solution="int puvodni(int[] vzor) {\n    int[] zkouska = vzor.clone();\n    zkouska[0] = zkouska[0] + 1;\n    return vzor[0];\n}\n",
+                     solution="int puvodni(int[] vzor) {\n    int[] zkouska = new int[] {vzor[0]};\n    zkouska[0] = zkouska[0] + 1;\n    return vzor[0];\n}\n",
                      tests=[show([[7, 2]], 7), show([[0]], 0), hide([[41, 1]], 41)]),
             goal=("Bedna s formou", "The mould box")),
         delivery(("Forma do rukou soudu", "The Mould to Court Hands"),
@@ -69,17 +69,17 @@ def fill(j):
             ("Klenotnice Ludmila potřebuje vědět, jestli jí padělaný prsten zůstane i po opravě pravého. Poslechni si její program.",
              "Jeweller Ludmila needs to know whether her forged ring changes when the real one is mended. Hear her program."),
             by=person("Klenotnice Ludmila Očková", "Ludmila Loop the Jeweller", "npc_merchant"),
-            question=("Seznam je neměnný. Co se vypíše?", "The list is immutable. What is printed?"),
+            question=("Kopie vznikne před přidáním. Co se vypíše?", "The copy is made before the addition. What is printed?"),
             code="""
 void main() {
     var pravy = new ArrayList<>(List.of("hrnek"));
-    var kopie = List.copyOf(pravy);
+    var kopie = new ArrayList<>(pravy);
     pravy.add("ruka");
     IO.println(kopie.size() + " " + pravy.size());
 }
 """,
             answers=["1 2", "2 2", "1 1", "2 1"],
-            hint=("copyOf udělá samostatnou kopii v tu chvíli. Co se změní potom?", "copyOf makes a separate copy at that moment. What changes later?"),
+            hint=("Nový ArrayList si prvky opíše v tu chvíli. Co se změní potom?", "A new ArrayList takes its own copy at that moment. What changes later?"),
             why=("Přesně. Kopie vznikla dřív, než přibyla ruka.", "Exactly. The copy was made before the hand was added."),
             thanks=("Kopie zůstala poctivá. To je víc, než mohu říct o některých prstenech.", "The copy stayed honest. More than I can say of some rings.")),
     ])
@@ -126,8 +126,8 @@ void main() {
              "The prints match. No one in the forge ever cast our mug twice, the hand is foreign."),
             enemy="bug", guards=2, goal=("Bedna s otisky", "The print box")),
         gather(("Zlomené hřebíky", "Bent Nails"),
-            ("Po hádce padělatelů zůstala na zemi fůra zohýbaných hřebíků z jejich bedny. Seber je, ať neproděravíme boty, ani soudu, ani sobě.",
-             "After the forgers quarrelled, a heap of bent nails from their crate lies about. Gather them before they pierce boots, the court's or ours."),
+            ("Po hádce padělatelů zůstala na zemi fůra zohýbaných hřebíků z jejich bedny. Seber je, než si na nich někdo propíchne boty.",
+             "After the forgers quarrelled, a heap of bent nails from their crate lies about. Gather them before someone pierces a boot."),
             ("Hřebíky jsou pryč a na jednom je kus látky s rukou. Ten dám Benediktovi.",
              "The nails are gone and one carries a scrap of cloth with a hand. That goes to Benedict."),
             object="woodpile", prompt=("Sebrat hrst hřebíků", "Pick up a handful of nails"), count=3, goal=("Rozsypané hřebíky", "Spilled nails")),

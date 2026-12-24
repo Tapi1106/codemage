@@ -101,21 +101,21 @@ void main() {
             by=person("Pomocník Slávek", "Stan the Helper", "npc_villager"),
             question=("Pomocník chce za každou noc zvlášť. Co program vypíše?", "The helper charges per night. What does the program print?"),
             code="""
-void main() {
-    int svicky = 3;
+void main() { int svicky = 3;
     String zprava = switch (svicky) {
         case 1 -> "jedna noc";
-        case 2, 3 -> "víkend";
+        case 2 -> "víkend";
+        case 3 -> "tři dny";
         default -> "celý týden";
     };
     IO.println(zprava);
 }
 """,
-            answers=["víkend", "jedna noc", "celý týden", "jedna nocvíkend"],
+            answers=["tři dny", "víkend", "celý týden", "jedna noc"],
             hint=("Šipka u switche sama nepropadá dál. Hledej case, kde je číslo tři.",
                   "The arrow of a switch does not fall through. Look for the case that holds three."),
-            why=("Přesně tak. Dvojka a trojka patří do stejné větve.", "Exactly. Two and three share a branch."),
-            thanks=("Takže víkend. Slávek bude zklamaný, chtěl týden.", "So a weekend. Stan will be disappointed, he wanted a week.")),
+            why=("Přesně tak. Svíčky jsou tři, takže se použije jen větev pro trojku.", "Exactly. There are three candles, so only the branch for three runs."),
+            thanks=("Takže tři dny. A já počítal s týdnem.", "So three days. And I was counting on a week.")),
     ])
 
     j.chain(2, person("Lesní kovář Oldřich Jiskra", "Old Spark the Woodland Smith", "npc_smith"),
@@ -156,7 +156,7 @@ void main() {
     j.chain(2, person("Sběračka borůvek Terezka", "Tess the Bilberry Picker", "npc_villager"),
         ("Jazyk mám fialový od rána do večera. Nikdo mi nevěří, že sbírám do koše.", "My tongue is purple from morning to night. Nobody believes I pick into the basket."), [
         cache(("Džem v kořenech", "Jam among the Roots"),
-            ("Schovala jsem si zásobu džemu do truhličky mezi kořeny a našli ji dva skřeti. Johaně slíbila jsem kelímek ke snídani pro pocestné, tak mi ji vyprosti.",
+            ("Schovala jsem si zásobu džemu do truhličky mezi kořeny a našli ji dva skřeti. Johaně jsem slíbila kelímek ke snídani pro pocestné, tak mi ji vyprosti.",
              "I hid a store of jam in a little chest among the roots and two goblins found it. I promised Joanna a pot for the travellers' breakfast, so please rescue it."),
             ("Džem je celý, jen skřeti ochutnali víčko. Ať se Johaně snídá sladce.",
              "The jam is whole, the goblins only licked the lid. May Joanna breakfast sweetly."),

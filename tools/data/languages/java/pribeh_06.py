@@ -20,10 +20,10 @@ def fill(j):
 
     j.chain(6, FELIX, ("Na sever ukazuju palcem. Když se spletu, omluvím se oběma palci.", "I point north with my thumb. When wrong, I apologise with both."), [
         scout(("Stopa karavany", "The Caravan's Trail"),
-            ("Pytle v bažině šly po mé druhé mapě a teď zmizela i karavana. Johana je na cestě ke mně. Jdi k rozštípenému praporu na římse, odtamtud karavana naposled zamávala.",
+            ("Pytle v bažině šly po mé druhé mapě a teď zmizela i karavana. Johana je na cestě ke mně. Jdi k roztrženému praporu na římse, odtamtud karavana naposled zamávala.",
              "The swamp sacks followed my second map and now the caravan has vanished too. Joanna is on her way to me. Go to the torn banner on the ledge, the caravan last waved from there."),
-            ("Stopy se rozdvojují a hned zase spojí. Dvě mapy, jedno místo. Já to nakreslil, a nevěděl jsem, že je to tatáž.",
-             "The tracks fork and at once rejoin. Two maps, one place. I drew it and did not know it was the same one."),
+            ("Stopy se rozdvojují a hned zase spojí. Dvě mapy, jedno místo. Nakreslil jsem je sám a vůbec mi to nedošlo.",
+             "The tracks fork and at once rejoin. Two maps, one place. I drew them both myself and never noticed."),
             object="banner_0", prompt=("Prohlédnout stopy", "Study the tracks"),
             found=("Koleje se rozejdou a po třech krocích splynou. Kdo šel podle první mapy, i podle druhé skončil na téže římse.",
                    "The ruts part and merge again after three paces. Whoever followed either map ended on the same ledge."),
@@ -46,14 +46,14 @@ void main() {
             why=("Přesně. Obě jména drží stejnou mapu, takže změna je vidět z obou.", "Exactly. Both names hold the same map, so the change shows from both."),
             thanks=("Takže jsme měli jednu mapu ve dvou kapsách. Udělám pořádnou kopii.", "So we had one map in two pockets. I will make a proper copy.")),
         gather(("Roztroušený náklad", "The Strewn Cargo"),
-            ("Z karavany zbyly stopy po římse, pytle, lahve a jeden klobouk. Posbírej, co je na nich, ať víme, co se s lidmi stalo.",
-             "Traces of the caravan lie along the ledge, sacks, flasks and one hat. Gather what they tell us about the people."),
+            ("Po římse se válejí pytle a lahve z karavany. Posbírej, co po lidech zbylo, ať víme, co se s nimi stalo.",
+             "Sacks and flasks from the caravan litter the ledge. Gather what the people left so we know what became of them."),
             ("Vozkové jsou v pořádku a spí v jeskyni. Dostali zadarmo hrnek, a teď netuší, jaký byl včerejšek. To mi nedá spát.",
              "The drivers are well and asleep in a cave. They got a free mug and now have no notion what yesterday was. That keeps me awake."),
             object="crate", prompt=("Zvednout věc z karavany", "Pick up caravan gear"), notes=[
                 ("Prázdný hrnek s nakreslenou rukou.", "An empty mug painted with a hand."),
                 ("Lístek: Zdarma pro unavené vozky.", "A slip: Free for weary drivers."),
-                ("Johanin klobouk tu není. Kapitánka karavanu nevedla.", "Joanna's hat is not here. The captain did not lead this one.")],
+                ("Kapitánčin klobouk nikde. Tuhle karavanu nevedla.", "Joanna's hat is not here. The captain did not lead this one.")],
             goal=("Římsa s nákladem", "The ledge of cargo")),
     ], guild=True)
 
@@ -64,7 +64,7 @@ void main() {
              "A boulder sits on the narrow ledge and the company cannot reach the camp. My helper casts at it and the stone only trembles. Lend him a hand."),
             by=person("Pomocník Radovan", "Roland the Helper", "npc_villager"), obstacle="rock_big", prompt=("Opravit Radovanovo kouzlo", "Fix Roland's spell")),
         cache(("Mapová tubus", "The Map Tube"),
-            ("Tubus s původními mapami zůstal v bedně u propasti a usadili se u něj pavoučí kostlivci. Zámek prolom, ať máme pravý originál.",
+            ("Tubus s původními mapami zůstal v bedně u propasti a usadili se u ní kostlivci. Zámek prolom, ať máme pravý originál.",
              "A tube with the original maps is in a box by the abyss and bony creatures have settled near. Break the lock so we have a true original."),
             ("Originál! Teď se dá zjistit, která mapa byla kopie a která jen druhé jméno téže věci.",
              "The original! Now we can tell which map was a copy and which merely a second name for the same thing."),
@@ -80,7 +80,7 @@ void main() {
     j.chain(6, person("Horolezkyně Olina Lanová", "Olina Rope the Climber", "npc_guard"),
         ("Lano kontroluju i ve spaní. Manžel to snáší špatně.", "I check my rope even asleep. My husband takes it badly."), [
         delivery(("Voda pro vozky", "Water for the Drivers"),
-            ("Vozkové v jeskyni mají žízeň a jen kávu pít nesmí, dokud si nevzpomenou. Vezmi jim džbán vody na horní římse.",
+            ("Vozkové v jeskyni mají žízeň a kávu jim nedám, dokud si nevzpomenou. Dones jim džbán vody, čekají na horní římse.",
              "The drivers in the cave are thirsty and must not drink coffee until their memory returns. Take them a jug of water on the upper ledge."),
             to=person("Vozka Kliment", "Clement the Driver", "npc_merchant"), prompt=("Podat džbán", "Hand over the jug"),
             found=("Kliment: Voda! Teď si vybavuju, že jsme zastavili u stánku s rukou. Pak je bílo.", "Clement: Water! Now I recall we stopped by a stall with a hand. Then it goes white.")),
@@ -95,7 +95,7 @@ void main() {
     j.chain(6, person("Strážkyně majáku Rozálie Kahanová", "Rosalie Wickham the Beacon Keeper", "npc_villager"),
         ("Zapaluju maják, i když žádné moře nevidím. Někdo jednou pluje i po skalách.", "I light a beacon though I see no sea. Someone may one day sail over rocks."), [
         defend(("Maják nad hlubinou", "The Beacon over the Deep"),
-            ("Po setmění vyletují z propasti stíny a zhášejí maják. Bez světla se povozy zřítí. Ubraň ho a nenech ohně zhasnout.",
+            ("Po setmění vyletují z propasti stíny a zhášejí maják. Bez světla se povozy zřítí. Ubraň ho a nenech oheň zhasnout.",
              "After dark, shadows rise from the abyss and snuff the beacon. Without light the carts plunge. Hold it and keep the flame."),
             ("Oheň hoří a dole se mihne povoz, který sem jinak nechtěl. Dnes ho uvidí.",
              "The fire burns and below a cart passes that would not otherwise come. Today it will see."),
@@ -117,7 +117,7 @@ void main() {
             enemy="slime", guards=2, found=("Uvnitř je jen lístek s adresou přeškrtnutou tužkou.", "Inside is only a slip with an address struck out in pencil."),
             goal=("Bedna s prázdným klíčem", "The box with a key to nothing")),
         scout(("Vyrytý nápis", "The Scratched Notice"),
-            ("Na skále u římsy stojí nápis a turisté se hádají, na co ukazuje. Přečti ho, než si na to dají na drahé kávě.",
+            ("Na skále u římsy stojí nápis a turisté se hádají, na co ukazuje. Přečti ho, než se o to vsadí o drahou kávu.",
              "On the cliff by the ledge is a notice and travellers argue what it points to. Read it before they bet a pricey coffee on it."),
             ("Takže šipka ukazuje k místu, které tu už dávno není? To je jako moje sbírka.",
              "So the arrow points to a place that is long gone? Just like my collection."),

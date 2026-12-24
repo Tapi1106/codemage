@@ -25,8 +25,8 @@ def fill(j):
             to=person("Horník Zdeněk Kahanec", "Zdenek Lamp the Miner", "npc_villager"), prompt=("Podat termosku", "Hand over the flask"),
             found=("Zdeněk: Tohle probudí i důl. Beru to, pokud bude každé ráno a nezapomenete cukr.", "Zdenek: This would wake the mine. I will take it, if it comes every morning with sugar.")),
         riddle(("Kolik pytlů na pět dní", "Sacks for Five Days"),
-            ("Skladník Bohouš počítá, kolik pytlů vyveze nahoru za pět dní, a Kilián tvrdí, že mu chybí jeden. Zjisti, co jeho program doopravdy sečte.",
-             "Ben the storekeeper counts how many sacks he hauls up in five days, and I say he is one short. Find out what his program really adds up."),
+            ("Skladník Bohouš počítá, kolik pytlů vyveze nahoru za pět dní, a já tvrdím, že mu jeden den chybí. Zjisti, co jeho program doopravdy sečte.",
+             "Ben the storekeeper counts how many sacks he hauls up in five days, and I say he is a day short. Find out what his program really adds up."),
             by=person("Skladník Bohouš", "Ben the Storekeeper", "npc_merchant"),
             question=("Každý den o pytel víc. Co to vypíše?", "One more sack each day. What does it print?"),
             code="""
@@ -39,11 +39,11 @@ void main() {
 }
 """,
             answers=["10", "15", "5", "4"],
-            hint=("Podmívej se, jestli pátý den do cyklu vůbec vleze.", "Check whether the fifth day ever makes it into the loop."),
+            hint=("Podívej se, jestli pátý den do cyklu vůbec vleze.", "Check whether the fifth day ever makes it into the loop."),
             why=("Přesně. Pětka už podmínku nesplní, takže sečte jen čtyři dny.", "Exactly. Five fails the condition, so only four days are added."),
             thanks=("Takže mi ten jeden den chyběl v hlavě. Zapíšu si pět.", "So the fifth day was missing from my head. I will write down five.")),
         cache(("Bedna v strži", "The Crate in the Gully"),
-            ("Jedna bedna se zrním spadla do strže a u ní se usadili skřeti. Do zámku jsem zavřel pojistku, kterou jsem sám zapomněl. Vyprosti ji, než si zrní upraží po svém.",
+            ("Jedna bedna se zrním spadla do strže a u ní se usadili skřeti. Na zámek jsem dal pojistku a sám jsem zapomněl, jak se odjišťuje. Vyprosti ji, než si zrní upraží po svém.",
              "A crate of beans fell into a gully and goblins have settled beside it. I locked it with a catch I then forgot. Rescue it before they roast the beans their own way."),
             ("Zrnko je suché. Uvnitř jsem našel prázdný pytel, kde je napsáno LEVNÁ RUKA. To není naše značka. Řeknu to Johaně, až budu dole.",
              "The beans are dry. Inside I found an empty sack marked CHEAP HAND. That is not our mark. I will tell Joanna once I am down."),
@@ -65,7 +65,7 @@ void main() {
         gather(("Ovčí stopa do mlhy", "Sheep Tracks into the Fog"),
             ("Jedna ovečka se ztratila za mlhou a já po ní našla jen chomáče vlny a okousané mechy. Posbírej je, ať vím, kterým svahem šla.",
              "One lamb wandered into the fog and all I found were tufts of wool and nibbled moss. Gather them so I know which slope she took."),
-            ("Po tři stopách šla nahoru ke stanici. Pila tam Kiliánovu kávu z vědra. Od té doby nespí.",
+            ("Po třech stopách šla nahoru ke stanici. Pila tam Kiliánovu kávu z vědra. Od té doby nespí.",
              "By the three traces she went up to the station. She drank Kilian's coffee from a bucket there. She has not slept since."),
             object="crystal_1", prompt=("Zvednout stopu", "Pick up a trace"), notes=[
                 ("Chomáč bílé vlny na trnu.", "A tuft of white wool on a thorn."),
@@ -95,7 +95,7 @@ void main() {
             ("Koleje jdou mimo mě. Někdo objíždí průsmyk, aby neplatil clo. A voní to po spálených zrnech.",
              "The ruts skirt round me. Somebody is dodging the pass to avoid duty. And it smells of burnt beans."),
             object="mountain_cairn", prompt=("Prohlédnout mohylník", "Inspect the cairn"),
-            found=("Za mohylníkem jsou hluboké koleje a rozsypaná hrst lacinych zrn.", "Behind the cairn are deep ruts and a spilled handful of cheap beans.")),
+            found=("Za mohylníkem jsou hluboké koleje a rozsypaná hrst laciných zrn.", "Behind the cairn are deep ruts and a spilled handful of cheap beans.")),
         defend(("Stanice před lavinou", "The Station under the Scree"),
             ("Kilián staví kotlík u stěny a skřeti na něj z výšky házejí kamení. Zůstaň u pultu a zažeň je, než něco trefí kávu.",
              "Kilian is setting up the kettle by the cliff and goblins are pelting it with stones from above. Stay at the counter and chase them off before anything hits the coffee."),
@@ -107,7 +107,7 @@ void main() {
 
     j.chain(3, person("Horník Ignác Lopata", "Ignatius Shovel the Miner", "npc_villager"),
         ("Pod zemí se čas měří v hrncích kávy. Teď to šlo pomalu.", "Underground, time is measured in mugs of coffee. It has passed slowly lately."), [
-        hunt(("Netopýří hlídka v dole", "The Guard of the Shaft"),
+        hunt(("Kostlivá parta v dole", "The Bony Crew in the Shaft"),
             ("Ve staré štole se usadila kostlivá parta, co si hrála na horníky. Než tam Kilián uskladní zrní, musí se vystěhovat.",
              "A bony crew playing at miners has moved into the old shaft. Before Kilian stores his beans there, they must move out."),
             ("Štola je volná a suchá. Lepší sklad než tenhle aby člověk pohledal.",

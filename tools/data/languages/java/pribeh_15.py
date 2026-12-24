@@ -19,8 +19,8 @@ def fill(j):
              "Seven parts and one spare. Rosalie says the spare was mother's and always goes in the middle."),
             object="barrel", prompt=("Zvednout díl", "Pick up a part"), count=5, goal=("Rozházené díly", "Scattered parts")),
         riddle(("Kávovar, který kontroluje sám sebe", "The Brewer that Checks Itself"),
-            ("Kontrolorka Věra vložila do kávovaru kontrolu a neví, proč mlčí. Zeptej se jí, než si sestry začnou vyčítat, kdo to pokazil.",
-             "Inspector Vera put a check in the brewer and does not know why it is silent. Ask her before the sisters blame each other."),
+            ("Kontrolorka Věra zkouší kávovar krátkým programem. Výsledek jí vyšel, a přesto mu nevěří. Zeptej se jí, než si sestry začnou vyčítat, kdo to pokazil.",
+             "Inspector Vera tests the brewer with a short program. The result came out right, yet she does not trust it. Ask her before the sisters blame each other."),
             by=person("Kontrolorka Věra Lupová", "Vera Glass the Inspector", "npc_teacher"),
             question=("Cyklus má mez o jedničku menší. Co vyjde?", "The loop bound is one too small. What comes out?"),
             code="""
@@ -37,9 +37,9 @@ void main() {
             hint=("Poslední prvek se vůbec neprojde. Který to je?", "The last element is never visited. Which one is it?"),
             why=("Přesně. Vynechá se jen dvojka, takže největší zůstane osm.", "Exactly. Only the two is skipped, so the largest stays eight."),
             thanks=("Šlo to kolem chyby náhodou. Příště už to náhoda nezachrání.", "It slid past the bug by luck. Next time luck will not save it.")),
-        repair(("Kladka nad stanicí", "The Pulley over the Station"),
-            ("Kladka spadla rovnou na cestu k naší zkušební stanici. Sestra na ni volá kouzlo a je na to sama. Pomoz jí, ať to není jen její chyba.",
-             "A pulley fell onto the path to our trial station. My sister casts at it all alone. Help her so it is not only her fault."),
+        repair(("Trám od kladky", "The Pulley Beam"),
+            ("Trám od kladky spadl rovnou na cestu k naší zkušební stanici. Sestra na ni volá kouzlo a je na to sama. Pomoz jí, ať to není jen její chyba.",
+             "The pulley beam fell onto the path to our trial station. My sister casts at it all alone. Help her so it is not only her fault."),
             by=ROZALIE, obstacle="log", prompt=("Opravit Rozáliino kouzlo", "Fix Rosalie's spell")),
     ], guild=True)
 

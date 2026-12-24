@@ -91,7 +91,7 @@ void main() {
     j.chain(8, person("Studentka Magdaléna Sešítková", "Madge Notebook the Student", "npc_villager"),
         ("Sešity mám podle barev. Obsah už podle nálady.", "My notebooks are sorted by colour. The contents by mood."), [
         gather(("Listy ze zkoušky", "Exam Sheets"),
-            ("Po šoku jsem rozsypala listy na schodech. Po jejím hrnku si nepamatuju, co jsem v noci psala. Posbírej je, ať vím aspoň, co vědět mám.",
+            ("Leknutím jsem rozsypala listy na schodech. Po jejím hrnku si nepamatuju, co jsem v noci psala. Posbírej je, ať vím aspoň, co vědět mám.",
              "I dropped my sheets on the stairs. After her mug I cannot recall what I wrote last night. Gather them so I at least know what I am supposed to know."),
             ("Listy jsou tu. Většinu jsem napsala sama, i když si to nepamatuju. To je děsivé a zároveň milé.",
              "They are all here. I wrote most of it, though I do not remember. That is frightening and also sweet."),
@@ -111,11 +111,11 @@ void main() {
              "The samples are bottled and the bandits gone. One asked what day it was. I said Wednesday."),
             object="event_crystal_socket", prompt=("Rozsvítit krystal", "Light the crystal"),
             waves=[("bandit", 3), ("bandit", 3), ("golem", 1)], goal=("Laboratoř", "The laboratory")),
-        cache(("Lahvičky s paměti", "The Memory Vials"),
+        cache(("Lahvičky s pamětí", "The Memory Vials"),
             ("Do bedny jsem uložila lahvičky, do nichž jsem na pokus chytila zapomenuté dny. Teď ji hlídá slizový strážce a neví, komu patří.",
              "In a box I keep vials in which I tried to catch forgotten days. A slime now guards it and does not know whose they are."),
-            ("Jedna lahvička šumí. Patří pocestnému z rozcestí v lese. Vrátím mu ho.",
-             "One vial hums. It belongs to a traveller from the forest crossroads. I will return it to him."),
+            ("V jedné lahvičce šumí den pocestného z lesního rozcestí. Vrátím mu ho.",
+             "One vial hums with the day of a traveller from the forest crossroads. I will return it to him."),
             enemy="slime_blue", guards=3, goal=("Lahvičky ve skříňce", "Vials in a casket")),
     ])
 

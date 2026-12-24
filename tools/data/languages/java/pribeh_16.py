@@ -25,26 +25,23 @@ def fill(j):
                 ("Zrnko z přístavu. Slané.", "A harbour bean. Salty."),
                 ("Zrnko bez původu. Voní po mamince.", "A bean of no origin. Smells of mother.")],
             goal=("Akademický trávník", "The academy lawn")),
-        riddle(("Směs podle druhu", "A Blend by Kind"),
-            ("Děkanka mi ukázala nový switch a tvrdí, že z něj vypadne přesně jedna směs. Ať to Docentka Lenka potvrdí.",
-             "The dean showed me a new switch and says exactly one blend falls out. Let Dr Lenka confirm."),
+        riddle(("Dvě stejná zrnka", "Two Identical Beans"),
+            ("Děkanka mi ukázala záznam o zrnku a tvrdí, že dva stejné nejsou totéž a přesto si jsou rovny. Ať mi to Docentka Lenka předvede.",
+             "The dean showed me a record of a bean and says two alike are not the same thing and yet are equal. Let Dr Lena show me."),
             by=person("Docentka Lenka Výběrová", "Dr Lena Pick", "npc_teacher"),
-            question=("Vybere se podle typu. Co program vypíše?", "It picks by type. What does the program print?"),
+            question=("Porovnává se dvakrát, pokaždé jinak. Co program vypíše?", "Compared twice, each time differently. What does the program print?"),
             code="""
-record Zrno(int sila) {}
-void main() { Object o = new Zrno(7);
-    String s = switch (o) {
-        case Zrno z when z.sila() > 5 -> "silne";
-        case Zrno z -> "slabe";
-        default -> "nic";
-    };
-    IO.println(s);
+record Zrno(String kraj) {}
+void main() {
+    var a = new Zrno("les");
+    var b = new Zrno("les");
+    IO.println((a == b) + " " + a.equals(b));
 }
 """,
-            answers=["silne", "slabe", "nic", "7"],
-            hint=("Větev se strážcem when se bere jen, když je podmínka pravdivá. Je sedm víc než pět?", "The branch with a when guard is taken only if true. Is seven over five?"),
-            why=("Přesně. Sedm je víc než pět, takže rozhodne první větev.", "Exactly. Seven beats five, so the first branch decides."),
-            thanks=("Silné. Takže k lesní to půjde. Díky.", "Strong. So it goes with the forest one. Thank you.")),
+            answers=["false true", "true true", "false false", "true false"],
+            hint=("Dvě rovnítka se ptají, jestli je to tentýž objekt. Equals u záznamu porovná obsah.", "Two equals signs ask whether it is the same object. On a record, equals compares the contents."),
+            why=("Přesně. Jsou to dva objekty se stejným obsahem.", "Exactly. Two objects with the same contents."),
+            thanks=("Dva objekty a jeden obsah. Kilián ta zrnka může klidně smíchat.", "Two objects, one content. Kilian may mix those beans with a clear conscience.")),
         cache(("Pražička v klenutí", "The Roaster in the Vault"),
             ("Akademie má v bedně starou pražičku, ta umí pražit potichu a u ní sedí golem. Prolom zámek, než si golem udělá kávu.",
              "The academy keeps an old quiet roaster in a box and a golem sits by. Break the lock before the golem brews his own."),
@@ -75,8 +72,8 @@ void main() { Object o = new Zrno(7);
     j.chain(16, person("Student Vlastimil Krabička", "Val Box the Student", "npc_villager"),
         ("Učím se na chodbě, v knihovně mi nechutná.", "I study in the corridor, the library does not suit me."), [
         scout(("Vývěska s recepty", "The Recipe Board"),
-            ("Na vývěsce někdo nechal recept, který se jmenuje Pamatuj. Opiš mi ho, ať vím, jestli ho neukradli i Levné ruce.",
-             "Someone left a recipe named Remember on the board. Copy it so I know the Cheap Hand did not steal it too."),
+            ("Na vývěsce někdo nechal recept, který se jmenuje Pamatuj. Opiš mi ho, ať vím, jestli nepatří Levné ruce.",
+             "Someone left a recipe named Remember on the board. Copy it so I know whether it belongs to the Cheap Hand."),
             ("Stojí tam jen: všechno řekni, nic nezamlč. To není recept, to je smlouva od maminky.",
              "It says only: say everything, hide nothing. That is no recipe but the mother's contract."),
             object="notice_board", prompt=("Opsat recept", "Copy the recipe"),
