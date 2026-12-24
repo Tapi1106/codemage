@@ -93,8 +93,8 @@ def fill(lang):
         [[[{"A":7}, "B"], 0], [[{"A":7}, "A"], 7], [[{}, "A"], 0]])
 
     field(lang, 12,
-        ("Přidej hodnotu do seznamu a vrať jeho novou délku.", "Add the value to the list and return its new size."),
+        ("Zkopíruj seznam, přidej do kopie hodnotu a vrať její novou délku.", "Copy the list, add the value to the copy and return its new size."),
         "int prirustek(List<Integer> sklad, int kod)",
         "return sklad.size();",
-        "sklad.add(kod); return sklad.size();",
+        "List<Integer> kopie = new ArrayList<>(sklad); kopie.add(kod); return kopie.size();",
         [[[[1, 2], 3], 3], [[[], 4], 1], [[[7], 7], 2]])
