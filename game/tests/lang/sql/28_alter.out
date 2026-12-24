@@ -1,0 +1,5 @@
+1|NULL|5|3.0
+2|NULL|5|3.0
+1|y|5|3.0|integer|real
+2|y|5|3.0|integer|real
+3|x|5|3.0|integer|real

@@ -1,0 +1,26 @@
+-- CREATE VIEW, CREATE INDEX, DROP
+CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT, v INTEGER);
+INSERT INTO t (name, v) VALUES ('a', 1), ('b', 5), ('c', 9);
+CREATE VIEW big AS SELECT name, v FROM t WHERE v > 3;
+SELECT * FROM big;
+INSERT INTO t (name, v) VALUES ('d', 7);
+SELECT * FROM big ORDER BY v;
+CREATE VIEW stats (kolik, nejvic) AS SELECT count(*), max(v) FROM big;
+SELECT kolik, nejvic FROM stats;
+SELECT big.name FROM big JOIN stats ON big.v = stats.nejvic;
+DROP VIEW stats;
+CREATE VIEW IF NOT EXISTS big AS SELECT 1;
+SELECT count(*) FROM big;
+CREATE INDEX idx_v ON t (v);
+CREATE UNIQUE INDEX idx_name ON t (name);
+INSERT OR IGNORE INTO t (name, v) VALUES ('a', 100);
+SELECT count(*) FROM t;
+DROP INDEX idx_name;
+INSERT OR IGNORE INTO t (name, v) VALUES ('a', 100);
+SELECT count(*) FROM t;
+DROP TABLE IF EXISTS nic;
+DROP VIEW IF EXISTS nic;
+DROP TABLE t;
+CREATE TABLE t (name, v);
+INSERT INTO t VALUES ('nová', 50);
+SELECT * FROM big;

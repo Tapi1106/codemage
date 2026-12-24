@@ -1,0 +1,25 @@
+-- Agregace, prázdná tabulka a holé sloupce
+CREATE TABLE sales (shop TEXT, item TEXT, amount INTEGER, price REAL);
+SELECT count(*), count(amount), sum(amount), total(amount), avg(amount), min(amount), max(amount), group_concat(item) FROM sales;
+SELECT shop, sum(amount) FROM sales GROUP BY shop;
+INSERT INTO sales VALUES ('A', 'lektvar', 3, 2.5), ('B', 'hůlka', 1, 99.9), ('A', 'svitek', 5, 1.0), ('B', 'lektvar', NULL, 2.5), ('C', 'svitek', 2, 1.0), ('A', 'lektvar', 4, 2.75);
+SELECT shop, count(*), count(amount), sum(amount), avg(amount) FROM sales GROUP BY shop;
+SELECT shop, item, max(amount) FROM sales GROUP BY shop;
+SELECT item, min(price), shop FROM sales GROUP BY item ORDER BY item;
+SELECT max(amount), item FROM sales;
+SELECT count(DISTINCT item), sum(DISTINCT amount), count(DISTINCT shop || item) FROM sales;
+SELECT shop, sum(amount * price) AS total FROM sales GROUP BY shop HAVING total > 10 ORDER BY total DESC;
+SELECT item, sum(amount) FROM sales WHERE shop <> 'C' GROUP BY item HAVING count(*) > 1;
+SELECT group_concat(item), group_concat(item, ' + ') FROM sales WHERE shop = 'A';
+SELECT group_concat(DISTINCT item) FROM sales;
+SELECT group_concat(item, '-' ORDER BY amount DESC) FROM sales WHERE amount IS NOT NULL;
+SELECT string_agg(shop, ''), count(*) FILTER (WHERE amount > 2), sum(amount) FILTER (WHERE shop = 'B') FROM sales;
+SELECT shop FROM sales GROUP BY shop ORDER BY count(*) DESC, shop;
+SELECT length(item) AS delka, count(*) FROM sales GROUP BY delka;
+SELECT substr(item, 1, 1), count(*) FROM sales GROUP BY 1 ORDER BY 2 DESC, 1;
+SELECT sum(price), typeof(sum(amount)), typeof(sum(price)), typeof(total(amount)), sum('3'), sum('x') FROM sales;
+SELECT count(*) > 3, max(amount) - min(amount), round(avg(price), 2) FROM sales;
+SELECT count(*) FROM sales WHERE 0;
+SELECT count(*) FROM sales WHERE 0 GROUP BY shop;
+SELECT sum(amount) FROM sales HAVING count(*) > 100;
+SELECT avg(x), sum(x), avg(y) FROM (SELECT 0.1 AS x, 1 AS y UNION ALL SELECT 0.2, 2 UNION ALL SELECT 0.3, 4);

@@ -1,0 +1,21 @@
+-- Zvláštnosti SQLite pohromadě
+SELECT 1 + '1', '1' + '1', '1' || 1, 1 = '1', 'abc' = 'ABC', 'abc' > 'ABC';
+SELECT 5 IN (1, 2, 3), 5 IN (5.0), 'a' IN ('A' COLLATE NOCASE), 'a' COLLATE NOCASE IN ('A');
+SELECT 1 WHERE NULL;
+SELECT 1 WHERE 'abc';
+SELECT 1 WHERE '1abc';
+SELECT count(*), count(1), count(NULL);
+SELECT sum(1), min(5), max('x'), avg(3);
+SELECT 1 AS a, 2 AS b ORDER BY b;
+SELECT (1), ((2)), (SELECT 3);
+SELECT 1 IS NOT NULL AND 2 NOTNULL, NULL ISNULL, 5 NOT NULL;
+SELECT 1 == 1, 1 != 2, 1 <> 2, 3 >= 3;
+SELECT -5 % 3, 5.5 % 2, -5 / 2, - 5, -(-5), + 5;
+SELECT 'a' < 'á', 'z' < 'á', 'Z' < 'a', '' < 'a', '10' < '9', 10 < 9.5;
+SELECT x, y FROM (SELECT 1 AS x, 'b' AS y UNION ALL SELECT 1, 'a' UNION ALL SELECT 0, 'c') ORDER BY x;
+CREATE TABLE big (n);
+INSERT INTO big WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM s WHERE n < 300) SELECT n FROM s;
+SELECT count(*), sum(n), avg(n), min(n), max(n) FROM big;
+SELECT n FROM big WHERE n % 97 = 0;
+SELECT n % 4, count(*), sum(n) FROM big GROUP BY n % 4;
+SELECT sum(a.n * b.n) FROM big a JOIN big b ON b.n = a.n + 1 WHERE a.n <= 3;

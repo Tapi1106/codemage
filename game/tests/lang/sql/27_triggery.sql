@@ -1,0 +1,25 @@
+-- Triggery
+CREATE TABLE hero (id INTEGER PRIMARY KEY, name TEXT, hp INTEGER);
+CREATE TABLE log (n INTEGER PRIMARY KEY, msg TEXT);
+CREATE TRIGGER t_ins AFTER INSERT ON hero BEGIN INSERT INTO log (msg) VALUES ('nový ' || NEW.name || ' ' || NEW.id); END;
+CREATE TRIGGER t_upd AFTER UPDATE OF hp ON hero WHEN NEW.hp < OLD.hp BEGIN INSERT INTO log (msg) VALUES (NEW.name || ' -' || (OLD.hp - NEW.hp)); END;
+CREATE TRIGGER t_del BEFORE DELETE ON hero FOR EACH ROW BEGIN INSERT INTO log (msg) SELECT 'konec ' || OLD.name; UPDATE hero SET hp = hp + 1 WHERE id <> OLD.id; END;
+INSERT INTO hero (name, hp) VALUES ('Ada', 10), ('Bor', 20);
+UPDATE hero SET hp = 5;
+UPDATE hero SET hp = 50 WHERE id = 1;
+UPDATE hero SET name = 'Eva' WHERE id = 1;
+DELETE FROM hero WHERE id = 1;
+SELECT * FROM log;
+SELECT * FROM hero;
+DROP TRIGGER t_ins;
+INSERT INTO hero (name, hp) VALUES ('Cyr', 1);
+SELECT count(*) FROM log;
+CREATE TABLE num (v INTEGER);
+CREATE TRIGGER skip BEFORE INSERT ON num WHEN NEW.v < 0 BEGIN SELECT RAISE(IGNORE); END;
+CREATE TRIGGER clamp AFTER INSERT ON num WHEN NEW.v > 100 BEGIN UPDATE num SET v = 100 WHERE rowid = NEW.rowid; END;
+INSERT INTO num VALUES (5), (-5), (500), (7);
+SELECT * FROM num;
+CREATE TABLE chain (n INTEGER);
+CREATE TRIGGER again AFTER INSERT ON chain WHEN NEW.n < 5 BEGIN INSERT INTO chain VALUES (NEW.n + 1); END;
+INSERT INTO chain VALUES (1);
+SELECT * FROM chain;

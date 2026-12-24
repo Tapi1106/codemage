@@ -1,0 +1,21 @@
+-- INSERT … ON CONFLICT
+CREATE TABLE bag (item TEXT PRIMARY KEY, n INTEGER DEFAULT 1, note TEXT);
+INSERT INTO bag VALUES ('jablko', 2, 'zelené');
+INSERT INTO bag (item, n) VALUES ('jablko', 5), ('hruška', 1), ('hruška', 1) ON CONFLICT (item) DO UPDATE SET n = n + excluded.n;
+SELECT * FROM bag ORDER BY item;
+INSERT INTO bag (item, n) VALUES ('jablko', 100), ('švestka', 3) ON CONFLICT DO NOTHING;
+SELECT * FROM bag ORDER BY rowid;
+INSERT INTO bag (item, n) VALUES ('jablko', 4) ON CONFLICT (item) DO UPDATE SET n = excluded.n WHERE excluded.n > bag.n;
+INSERT INTO bag (item, n) VALUES ('hruška', 50) ON CONFLICT (item) DO UPDATE SET n = excluded.n, note = 'plný ' || excluded.item WHERE excluded.n > bag.n;
+SELECT * FROM bag ORDER BY rowid;
+CREATE TABLE pos (x INTEGER, y INTEGER, hits INTEGER DEFAULT 1, UNIQUE (x, y));
+INSERT INTO pos (x, y) VALUES (1, 1), (1, 2), (1, 1), (2, 1), (1, 1) ON CONFLICT (y, x) DO UPDATE SET hits = hits + 1;
+SELECT * FROM pos;
+INSERT INTO pos (x, y) SELECT x, y FROM pos WHERE true ON CONFLICT DO NOTHING;
+SELECT count(*) FROM pos;
+CREATE TABLE two (id INTEGER PRIMARY KEY, b UNIQUE);
+INSERT INTO two VALUES (1, 1), (2, 2);
+INSERT INTO two VALUES (1, 2) ON CONFLICT (b) DO UPDATE SET b = 7;
+SELECT * FROM two;
+INSERT INTO two VALUES (1, 7) ON CONFLICT (id) DO UPDATE SET b = 9;
+SELECT * FROM two;
