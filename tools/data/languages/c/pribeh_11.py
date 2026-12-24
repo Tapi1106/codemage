@@ -14,21 +14,27 @@ def fill(c):
 
     c.chain(11, TONIK, ("Lidi mi dávají lístky s nadpisy a nic pod nimi. Jako ty domácí úkoly, co jsem odkládal.", "People hand me slips with headings and nothing beneath. Like the homework I used to put off."), [
         scout(("Vývěska s žádostmi", "The Board of Requests"),
-            ("Na vývěsce před radnicí visí spousta papírů, všechny s nadpisem „Žádost o kámen“. Ludmila říká, ať se podíváš, jestli aspoň jedna má i tělo.",
-             "The board outside the town hall is covered in papers all headed \"Request for a Stone\". Ludmila says to check whether at least one has a body too."),
+            ("Na vývěsce u cesty visí spousta papírů, všechny s nadpisem „Žádost o kámen“. Ludmila říká, ať se "
+             "podíváš, jestli je aspoň na jednom taky nějaký text.",
+             "The board by the road is covered in papers headed ‘Stone Request’. Ludmila wants you to see if any of "
+             "them have anything written below the heading."),
             ("Ani jedna! Jen nadpisy a v rohu vždycky stejná dvojitá vrata. Takže to není náhoda, to je adresa.",
              "Not one! Just headings and always the same double gate in the corner. So it is no accident, it is an address."),
             object="notice_board", prompt=("Prohlédnout vývěsku", "Read the board"),
             found=("Žádosti mají nadpis a podpis, ale prostředek je prázdný. V rohu je vždy nakreslená dvojitá vrata.",
                    "Each request has a heading and a signature, but the middle is blank. A double gate is drawn in every corner."),
-            goal=("Radniční vývěska", "The town hall board")),
-        repair(("Vůz před dvojitými vraty", "The Cart at the Double Gate"),
-            ("Našel jsem ta vrata, jenže před nimi stojí vůz bez koní a nikdo ho nechce pohnout. Zkusil jsem kouzlo a vůz se jen otřásl. Oprav ho.",
-             "I found that gate, but a horseless cart stands in front of it and nobody will shift it. I tried a spell and the cart merely shuddered. Fix it."),
+            goal=("Vývěska u cesty", "Roadside noticeboard")),
+        repair(("Vůz na stopě ke skladu", "A Cart on the Trail to the Storehouse"),
+            ("Na cestě podle značky s vraty stojí vůz bez koní a nikdo s ním nechce hnout. Zkusil jsem kouzlo a vůz "
+             "se jen otřásl. Oprav mi ho.",
+             "There's a horseless cart blocking the route marked with the double doors, and nobody wants to move it. "
+             "I tried a spell and the cart only shook. Can you fix it?"),
             by=TONIK, obstacle="cart", prompt=("Opravit Toníkovo kouzlo", "Fix Tony's spell")),
-        cache(("Truhla za vraty", "The Chest behind the Gate"),
-            ("Za vraty je truhla a kolem ní sedí lapkové. Zámek se ptá, kolik žádostí mělo nadpis a žádné tělo. Vyžeň je a spočítej to.",
-             "Behind the gate is a chest with bandits sitting round it. The lock asks how many requests had a heading and no body. Chase them off and count them."),
+        cache(("Mapa ve střežené truhle", "A Map under Guard"),
+            ("U cesty je truhla a kolem ní sedí lapkové. Na zámku je stejná značka s dvojitými vraty. Vyžeň je a "
+             "spočítej žádosti, které mají nadpis, ale žádný text.",
+             "There's a chest by the road with bandits sitting round it. Its lock bears the same double-door mark. "
+             "Drive them off and count the requests that have a heading with nothing written below it."),
             ("Mapa skladů! Zakroužkované jsou Sklady a u nich stojí: „Vilma ví.“ Já tu Vilmu neznám, ale Ludmila z toho jména asi zbledne.",
              "A map of stores! The Warehouses are circled and beside them: \"Wilma knows.\" I do not know this Wilma, but I suspect Ludmila will turn pale at the name."),
             enemy="bandit", guards=2, prompt=("Spočítat prázdné žádosti", "Count the empty requests"),
@@ -39,7 +45,7 @@ def fill(c):
                 solution="int prazdne(const int hlavicky[], const int tela[], int n) {\n    int pocet = 0;\n    for (int i = 0; i < n; i++) {\n        if (hlavicky[i] > 0 && tela[i] == 0) pocet++;\n    }\n    return pocet;\n}\n",
                 tests=[{"args": [[1, 2, 0], [0, 3, 0], 3], "expect": 1, "visible": True}, {"args": [[1, 1], [0, 0], 2], "expect": 2, "visible": True},
                        {"args": [[0], [0], 1], "expect": 0, "visible": False}, {"args": [[3], [2], 1], "expect": 0, "visible": False}]),
-            goal=("Truhla za vraty", "The chest behind the gate")),
+            goal=("Truhla se značkou vrat", "Chest with the double-door mark")),
     ], guild=True)
 
     c.chain(11, ZORA, ("Co není napsané, to se nestalo. Proto píšu i o tom, co se nestalo.", "What is not written did not happen. So I write down what did not happen too."), [
@@ -60,8 +66,10 @@ def fill(c):
     c.chain(11, person("Strážný Ferda", "Freddie the Watchman", "npc_guard"),
         ("Bránu otevírám jen jednou. Kdo klepe podruhé, ten už je uvnitř.", "I open the gate only once. Whoever knocks twice is inside already."), [
         riddle(("Kolikátý jsi", "Which Visitor"),
-            ("Každému, kdo projde, dám číslo. Jenže mi přestalo vycházet a kouřím z hlavy.",
-             "I give a number to everyone who passes. The numbers have stopped working out and my head is smoking."),
+            ("Každému, kdo projde, dávám číslo. Nové počítadlo začíná desítkou, ale nejsem si jistý, jaká čísla "
+             "dostanou první tři lidé. Podíváš se?",
+             "I give everyone who passes a number. The new counter starts at ten, but I'm unsure what numbers the "
+             "first three people will get. Will you take a look?"),
             by=person("Strážný Ferda", "Freddie the Watchman", "npc_guard"), question=("Co program vypíše?", "What does the program print?"),
             code="""
 #include <stdio.h>
@@ -80,27 +88,36 @@ int main(void) {
             why=("Proměnná static si hodnotu pamatuje. n++ vrátí starou hodnotu a teprve potom přičte jedničku.",
                  "A static variable remembers its value. n++ returns the old value and only then adds one."),
             thanks=("Deset, jedenáct, dvanáct. Takže jsem nespal, to já jen počítal.", "Ten, eleven, twelve. So I was not asleep, merely counting.")),
-        defend(("Noční hlídka u brány", "The Night Watch at the Gate"),
-            ("Ti lapkové se vracejí s žebříkem. Rozsviť hlídkovou louči a nepusť je na hradby, dokud svítá.",
-             "Those bandits are back, with a ladder. Light the watch torch and keep them off the walls until daybreak."),
-            ("Svítá a brána je zavřená. Žebřík si nechám, ten si vzali ode mě.",
-             "Day is breaking and the gate is shut. I shall keep the ladder, they took it from me."),
-            object="torch", prompt=("Rozsvítit louči a bránit hradby", "Light the torch and guard the walls"),
-            waves=[("bandit", 3), ("bandit", 4)], goal=("Hradby u brány", "The walls by the gate")),
+        defend(("Louč na obchůzce", "A Torch on the Night Round"),
+            ("Lapkové se zase motají lesem. Rozsviť hlídkovou louč a drž je od stezky, dokud se nevrátím z obchůzky. "
+             "V noci tu lidé chodí naslepo.",
+             "Bandits are back in the woods. Light the watch torch and keep them away from the path till I return "
+             "from my rounds. People can barely see where they're going at night."),
+            ("Stezka je volná. Odnesli si škrábance a nechali tu žebřík. Odjakživa mě zajímalo, kam s ním chodí.",
+             "The path's clear. They took a few scratches and left a ladder. I've always wondered where they go with "
+             "it."),
+            object="torch", prompt=("Rozsvítit louč a hlídat stezku", "Light the torch and guard the path"),
+            waves=[("bandit", 3), ("bandit", 4)], goal=("Hlídka na lesní stezce",
+                                                        "The watch on the woodland path")),
     ])
 
     c.chain(11, person("Mostař Bedřich", "Frederick the Bridge Keeper", "npc_villager"),
         ("Na každý most mám jedno přísloví a na každé přísloví jeden most.", "I have a proverb for every bridge and a bridge for every proverb."), [
-        repair(("Kláda na mostě", "A Log on the Bridge"),
-            ("Na most mezi čtvrtěmi spadla kláda a lidé se musí brodit. Kovář na ni vyzkoušel kouzlo, které spadlo do vody dřív než kláda. Oprav ho.",
-             "A log has landed on the bridge between two districts and folk must wade. The smith tried a spell on it which fell in the water before the log did. Mend it."),
+        repair(("Kláda na cestě mezi čtvrtěmi", "A Log between Districts"),
+            ("Na cestu mezi čtvrtěmi spadla kláda a lidé ji musí obcházet. Metoděj na ni vyzkoušel kouzlo, ale kláda "
+             "zůstala ležet. Oprav ho.",
+             "A log fell across the route between districts and people have to walk round it. Metoděj tried a spell "
+             "on it, but it stayed put. Can you fix it?"),
             by=person("Kovář Metoděj", "Matthew the Smith", "npc_smith"), obstacle="log", prompt=("Opravit Metodějovo kouzlo", "Fix Matthew's spell")),
-        hunt(("Vlci pod pilíři", "Wolves under the Piers"),
-            ("Pod mostem se usadili vlci a čekají, až se někdo bude brodit. Vyžeň je, ať lidi nemusí plavat s cizí společností.",
-             "Wolves have settled under the bridge, waiting for somebody to wade. Drive them out, so folk need not swim in that company."),
-            ("Pod mostem je klid. Dobrý most i dobrý pes hlídají potichu. To přísloví jsem si vymyslel právě teď.",
-             "All quiet under the bridge. A good bridge and a good dog keep watch quietly. I made that proverb up just now."),
-            enemy="wolf", count=3, champion=("Brodník", "The Wader"), strength=3.0, goal=("Vlci pod mostem", "Wolves under the bridge")),
+        hunt(("Vlci mezi domy a vodou", "Wolves between the Houses and the Water"),
+            ("Od vody se k domům zatoulali vlci. Číhají na každého, kdo obchází překážku zkratkou. Vyžeň je, ať mají "
+             "lidé kudy projít.",
+             "Wolves have strayed up from the water towards the houses. They're lying in wait for anyone taking a "
+             "shortcut around the blockage. Drive them off so people can get through."),
+            ("U vody je klid. Až si ji budu chtít zkrátit já, už mě nikdo nevyžene.",
+             "It's quiet by the water again. Next time I take the shortcut I'll get through without being chased."),
+            enemy="wolf", count=3, champion=("Brodník", "The Wader"), strength=3.0, goal=("Vlci cestou k vodě",
+                                                                                           "Wolves on the way to the water")),
     ])
 
     c.chain(11, person("Zeměměřička Tamara", "Tamara the Surveyor", "npc_ada"),
@@ -112,10 +129,12 @@ int main(void) {
              "Five pegs, five boundaries. The town hall thanks you, the neighbours less so, as their fences are coming back."),
             object="mooring_post", prompt=("Vytáhnout kolík", "Pull up the peg"), count=5, goal=("Měřicí kolíky", "The survey pegs")),
         scout(("Kámen, který popošel", "The Stone that Moved"),
-            ("Mezní kámen u rynku se přes noc posunul o dvě stopy. Jdi se podívat, jestli mu někdo pomohl, nebo to udělala zem.",
-             "A boundary stone by the market has shifted two feet overnight. Go and see whether someone helped it or the ground did it."),
-            ("Zem! Takže se hýbe i pod radnicí. To není dobré pro žádný plán, ani pro ten můj.",
-             "The ground! So it moves under the town hall too. That is bad for any plan, mine included."),
+            ("Mezní kámen v lese se přes noc posunul o dvě stopy. Jdi se podívat, jestli mu někdo pomohl, nebo to "
+             "udělala zem.",
+             "The boundary stone in the woods moved two feet overnight. See if someone shifted it or if the ground "
+             "itself moved."),
+            ("Pohnula se zem! Jestli se hýbe i pod radnicí, budu potřebovat nový plán města.",
+             "The ground moved! If it's moving under the town hall as well, I'll need a new town plan."),
             object="mountain_cairn", prompt=("Prohlédnout mezník", "Inspect the boundary stone"),
             found=("Kámen stojí v čerstvé prasklině, žádné stopy lidí kolem nejsou.", "The stone stands in a fresh crack and there are no footprints around it."),
             goal=("Mezní kámen", "The boundary stone")),
@@ -123,8 +142,10 @@ int main(void) {
 
     c.chain(11, person("Cechmistr Václav", "Guildmaster Wenceslas", "npc_merchant"),
         ("Každá čtvrť má svou pečeť a já jsem pečlivě pomíchal všechny.", "Every district has its own seal, and I have carefully mixed them all up."), [
-        repair(("Kvádr na náměstí", "A Block in the Square"),
-            ("Na náměstí spadl kvádr z věže a tržiště nemůže otevřít. Cechovní kouzelník na něj kouzlil s velkým gestem a malým výsledkem. Oprav to.",
-             "A block fell off the tower into the square and the market cannot open. The guild's caster waved at it grandly and achieved little. Mend it."),
+        repair(("Kvádr v cestě k trhu", "A Stone Block on the Market Road"),
+            ("Na cestě k trhu zůstal po otřesu kvádr a kupci se přes něj s vozy nedostanou. Julius na něj zkusil "
+             "kouzlo s velkým gestem a malým výsledkem. Oprav to.",
+             "A tremor left a stone block on the market road and the traders can't get their carts past. Julius tried "
+             "a spell with a grand gesture and little effect. See if you can fix it."),
             by=person("Cechovní kouzelník Julius", "Julius the Guild Caster", "npc_monk"), obstacle="rock_big", prompt=("Opravit Juliovo kouzlo", "Fix Julius's spell")),
     ])
