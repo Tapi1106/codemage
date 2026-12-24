@@ -1,6 +1,7 @@
 extends "res://scripts/systems/lang/typed_model.gd"
 ## Vztahy mezi typy C# a Javy: dědičnost, implicitní převody, dosazení a odvození typových argumentů.
 
+const MAX_MADE := 8000           ## víc typů složených jen z knihovny si hra mezi programy nepamatuje
 const JAVA_BOXES := {"int": "Integer", "long": "Long", "double": "Double", "float": "Float", "short": "Short", "byte": "Byte",
 	"char": "Character", "bool": "Boolean"}
 const JAVA_WIDER := {"byte": ["short", "int", "long", "float", "double"], "short": ["int", "long", "float", "double"],
@@ -19,6 +20,7 @@ const INTEGERS := ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "u
 const NUMBERS := ["sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double", "decimal", "char"]
 
 var java := false
+var reading := 0                ## čte se popis knihovny
 var prims := {}
 var wider := {}
 var made := {}                  ## typy složené jen z knihovních tříd, platí pro všechny programy
@@ -88,6 +90,7 @@ func _keep(id: String, lib: bool) -> Type:
 		found = own.get(id)
 	if found != null:
 		return found
+	lib = lib and (reading > 0 or made.size() < MAX_MADE)
 	var t := Type.new()
 	t.id = id
 	t.key = id
@@ -164,7 +167,7 @@ func tuple(items: Array, names: Array = []) -> Type:
 	var named := names.any(func(n): return n != "")
 	for i in items.size():
 		id += items[i].id + (" " + names[i] if named else "") + ","
-	var t := _keep(id + ")", false)
+	var t := _keep(id + ")", items.all(_is_lib))
 	if t.args.is_empty():
 		t.kind = TUPLE
 		t.names = names if named else []
@@ -374,8 +377,8 @@ func as_super(t: Type, target: Info) -> Type:
 			if t.args.is_empty() and t.info != null and not t.info.tparams.is_empty() and not found.args.is_empty():
 				found = make(found.info)         # surový typ Javy
 			break
-	if target.lib or not made.has(t.key):
-		t.supers[target] = found
+	if not made.has(t.id) or (target.lib if found == null else _is_lib(found)):
+		t.supers[target] = found                 # knihovní typ přežije program, typ hráče si pamatovat nesmí
 	return found
 
 

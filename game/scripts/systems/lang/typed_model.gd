@@ -119,6 +119,15 @@ class Field extends RefCounted:
 	var given := false              ## má počáteční hodnotu
 	var busy := false               ## právě se zjišťuje hodnota konstanty
 
+	func wipe() -> void:
+		owner = null
+		type = null
+		getter = null
+		setter = null
+		value = null
+		ast = {}
+		parameters = []
+
 
 class Param extends RefCounted:
 	var name := ""

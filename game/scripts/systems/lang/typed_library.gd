@@ -106,6 +106,7 @@ func info(name: String) -> Info:
 	out.text = entry[2]
 	out.full = name if java else "System." + name.get_slice("`", 0)
 	var saved := [_s, _p, _scope]
+	reading += 1
 	_s = entry[1]
 	_p = 0
 	_scope = {}
@@ -143,6 +144,7 @@ func info(name: String) -> Info:
 	_p = saved[1]
 	_scope = saved[2]
 	out.self_type = make(out, out.tparams)
+	reading -= 1
 	return out
 
 
@@ -170,6 +172,7 @@ func members(which: Info) -> Info:
 	if which.needed or not which.lib:
 		return which
 	which.needed = true
+	reading += 1
 	var saved := [_s, _p, _scope]
 	var shown: Dictionary = {}
 	for t: Type in which.tparams:
@@ -185,6 +188,7 @@ func members(which: Info) -> Info:
 	_s = saved[0]
 	_p = saved[1]
 	_scope = saved[2]
+	reading -= 1
 	return which
 
 
@@ -364,6 +368,7 @@ func _type_parameters(owner: String) -> Array:
 		var t := variable(_word(), owner)
 		t.variance = variance
 		_scope[t.name] = t
+		made[t.id] = t
 		out.append(t)
 		if _eat(":"):
 			t.bounds = [_type()]
