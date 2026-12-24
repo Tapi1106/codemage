@@ -209,6 +209,23 @@ func test_damaged_programs() -> void:
 			assert_gt(result.diagnostics.size(),0)
 
 
+func test_exception_message_and_cleanup() -> void:
+	var r := Runtime.new()
+	var result := r.compile("""
+try {
+    using var x=new Resource();
+    throw new Bad("x");
+} catch(Bad e){Console.WriteLine(e.Message);}
+finally{Console.WriteLine("end");}
+class Bad : Exception { public Bad(string s):base("bad "+s){} }
+class Resource : IDisposable {public void Dispose(){Console.WriteLine("closed");}}
+""")
+	assert_true(result.ok,str(result))
+	assert_eq(r.run("main",[]).output,"closed\nbad x\nend\n")
+	assert_true(r.compile("int? n=null; Console.WriteLine(n.Value);").ok)
+	assert_eq(r.run("main",[]).exception,"InvalidOperationException")
+
+
 func test_delegate_and_dialect_rules() -> void:
 	var r := Runtime.new()
 	assert_false(r.compile("boolean x=true;").ok)

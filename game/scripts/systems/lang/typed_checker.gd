@@ -109,6 +109,9 @@ func check(runtime: RefCounted, top: Array) -> void:
 				fn.parent_call = {"s":base,"l":fn.l,"c":fn.c,"args":fn.base_args}
 				fn.parent_call.base_call = true
 				constructor(fn.parent_call,base,env)
+			elif base in EXCEPTIONS:
+				fn.exception_base = true
+				check_args({"s":base,"l":fn.l,"c":fn.c,"args":fn.base_args},[] if fn.base_args.is_empty() else ["string"],env)
 			else:
 				for a in fn.base_args:
 					infer(a,env)
@@ -517,6 +520,8 @@ func property_type(n: Dictionary,obj: String) -> String:
 		return "double"
 	if obj == "Vec2" and name in (["x","y"] if java else ["X","Y"]):
 		return "double"
+	if not java and name == "Message" and compatible("Exception",obj):
+		return "string"
 	if obj in GAME:
 		var key := name if java else lower(name)
 		if key in GAME[obj]:
@@ -785,6 +790,11 @@ func call_type(n: Dictionary,env: Dictionary,want: String) -> String:
 			return error(n,"Volání %s ještě nemáš odemčené." % name,"You have not unlocked %s yet." % name)
 		return {"nearestEnemy":"Enemy","enemies":"List<Enemy>","time":"double","distance":"double","pos":"Vec2","facing":"Vec2",
 			"weakness":"Element","isBoss":"bool","hp":"int","mana":"int","maxHp":"int","maxMana":"int","level":"int","rand":"int"}.get(short_name,"void")
+	if java and name == "getMessage" and compatible("Exception",obj):
+		check_args(n,[],env)
+		n.op = "message"
+		n.obj = obj
+		return "string"
 	var decl := sig.lookup(obj,name,n.args.size(),want)
 	if decl.is_empty():
 		return unknown(target,name,funcs.map(func(f): return f.name))

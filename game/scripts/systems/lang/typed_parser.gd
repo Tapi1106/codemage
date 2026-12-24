@@ -39,6 +39,21 @@ func parse(runtime: RefCounted, code: String) -> void:
 				top.append(statement())
 		if start == index:
 			fail(here(), "Chybí příkaz.", "Expected a statement.")
+	if not bad and not java:
+		fold_using(top)
+
+
+# Životnost „using var“ končí s právě rozebraným blokem, i při return nebo výjimce.
+func fold_using(nodes: Array) -> void:
+	var count := 0
+	for i in range(nodes.size()-1,-1,-1):
+		if nodes[i].get("deferred_dispose",false):
+			count += 1
+			if count > 32:
+				fail(nodes[i],"Příliš mnoho vnořených zdrojů.","Too many nested resources.")
+				return
+			nodes[i].body = nodes.slice(i+1)
+			nodes.resize(i+1)
 
 
 func modifiers() -> Array:
@@ -235,6 +250,8 @@ func block() -> Array:
 	while peek() not in ["}", ""]:
 		body.append(statement())
 	need("}")
+	if not java and not bad:
+		fold_using(body)
 	return body
 
 
@@ -300,6 +317,15 @@ func read_statement() -> Dictionary:
 		n.resources = []
 		n.handlers = []
 		n.cleanup = []
+		if n.k == "using" and peek() != "(":
+			var resource := simple()
+			if resource.get("k") != "decl":
+				fail(n,"Dopl? deklaraci zdroje.","Declare the resource.")
+			need(";")
+			n.resources.append(resource)
+			n.deferred_dispose = true
+			n.body = []
+			return n
 		if (java or n.k == "using") and eat("("):
 			while not bad and peek() != ")":
 				var res := simple()

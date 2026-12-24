@@ -209,6 +209,20 @@ func test_damaged_programs() -> void:
 			assert_gt(result.diagnostics.size(),0)
 
 
+func test_exception_message_and_cleanup() -> void:
+	var r := Runtime.new()
+	var result := r.compile("""
+class Bad extends RuntimeException { Bad(String s){super("bad "+s);} }
+class Resource implements AutoCloseable {public void close(){IO.println("closed");}}
+void main(){
+    try(var x=new Resource()){throw new Bad("x");}
+    catch(Bad e){IO.println(e.getMessage());}
+    finally{IO.println("end");}
+}""")
+	assert_true(result.ok,str(result))
+	assert_eq(r.run("main",[]).output,"closed\nbad x\nend\n")
+
+
 func test_capture_and_dialect_rules() -> void:
 	var r := Runtime.new()
 	assert_false(r.compile("void main(){int x=3; Supplier<Integer> s=()->x; x++;}").ok)

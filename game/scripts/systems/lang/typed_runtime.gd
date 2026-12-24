@@ -143,6 +143,8 @@ func invoke(idx: int,values: Array,obj: Variant,virtual_call := false) -> Varian
 	for i in f.params.size():
 		var p: Dictionary = f.params[i]
 		env[p.name] = [lib.coerce(values[i],p.ty)] if p.mode == "" else values[i]
+	if f.has("exception_base") and obj is Box:
+		obj.d.Message = "" if f.base_args.is_empty() else lib.text(evaluate(f.base_args[0],env))
 	if f.has("parent_call"):
 		var base: Dictionary = f.parent_call
 		if base.has("fn"):
@@ -351,6 +353,9 @@ func compute(n: Dictionary,env: Dictionary) -> Variant:
 			if n.k == "member" or n.get("implicit",false):
 				var obj: Variant = receiver(n,env)
 				if obj == null:
+					if n.name == "Value" and n.get("a",{}).get("ty","").ends_with("?"):
+						throw_error("InvalidOperationException","Chyb? hodnota.","The nullable value is empty.","Ov?? HasValue.","Check HasValue.")
+						return null
 					if n.s != "?." and n.name != "HasValue":
 						lib.null_error()
 					return false if n.name == "HasValue" else null
@@ -557,8 +562,8 @@ func construct(n: Dictionary,env: Dictionary) -> Variant:
 						obj.d[cl.fields.keys()[i]] = args[i]
 				elif n.has("fn"):
 					invoke(n.fn,args,obj)
-				if "Exception" in cl.lineage or "RuntimeException" in cl.lineage:
-					obj.d.Message = lib.text(args[0]) if not args.is_empty() else ""
+				if not obj.d.has("Message") and cl.lineage.any(func(base): return base in Library.EXCEPTIONS):
+					obj.d.Message = ""
 	for item in n.items:
 		if _failed:
 			break
