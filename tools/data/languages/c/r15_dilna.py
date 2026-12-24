@@ -3,16 +3,20 @@ from kit import code
 from c._ulohy import funkce, pole, pripady
 
 
-def zkouska(c, id, giver, title, story, verze, hint):
-    """Prověř stejná měření správné součástky a jejích vadných variant."""
-    podpis = "int testy(const int *mereni, int n)"
-    spravne, *vadne = verze
-    podminky = [f"mereni[{i}] == {x}" for i, x in enumerate(spravne)]
-    solution = f"assert(n == {len(spravne)});\nreturn " + " && ".join(podminky) + ";"
-    tests = pripady(([spravne, len(spravne)], 1), *[([v, len(v)], 0) for v in vadne])
+def zkouska(c, id, giver, title, story, parametry, verze, podminky, hint):
+    """Vyzkoušej měřicí funkci se skutečnými vadnými implementacemi."""
+    uvod = "".join(funkce(f"static int soucastka_{i}({parametry})", telo)
+                   for i, telo in enumerate(verze))
+    podpis = f"static int over(int (*zmer)({parametry}))"
+    solution = "return " + " && ".join(f"zmer({vstup}) == {vysledek}" for vstup, vysledek in podminky) + ";"
+    volani = [f"if (verze == {i}) return over(soucastka_{i});" for i in range(1, len(verze))]
+    testy = funkce("int testy(int verze)", "\n".join(volani + ["return over(soucastka_0);"]))
+    tests = pripady(([0], 1, "správná součástka"), *[
+        ([i], 0, f"vadná součástka {i}") for i in range(1, len(verze))
+    ])
     c.write(id, giver, title, story, "testy",
-        funkce(podpis, "(void)mereni;\n(void)n;\nreturn 1;", "#include <assert.h>\n\n"),
-        funkce(podpis, solution, "#include <assert.h>\n\n"), tests, hints=[hint])
+        funkce(podpis, "(void)zmer;\nreturn 1;", uvod) + testy,
+        funkce(podpis, solution, uvod) + testy, tests, hints=[hint])
 
 
 def fill(c):
@@ -61,9 +65,12 @@ def fill(c):
         hints=[("Co se má stát se zbytkem cyklu, když se stroj vypne?", "What should happen to the remaining loop once the machine shuts down?")])
 
     zkouska(c, "r15_q04", "tester", ("Zkoušečka spojky", "Testing the clutch"),
-        ("Spojka sepne (vrátí 1), když páka dosáhne aspoň 3 dílků a pojistka je zavřená. Jinak vrací 0. Dostaneš tři výstupy: páka 3 a zavřeno, páka 4 a otevřeno, páka 2 a zavřeno. Vrať 1, pokud sedí všechny výstupy, jinak 0.",
-         "The clutch engages (returns 1) when the lever reaches at least 3 marks and the latch is closed. Otherwise it returns 0. You get three outputs: lever 3 and closed, lever 4 and open, lever 2 and closed. Return 1 if every output matches, otherwise 0."),
-        [[1, 0, 0], [0, 0, 0], [1, 1, 0]],
+        ("Spojka sepne (vrátí 1), když páka dosáhne aspoň 3 dílků a pojistka je zavřená (1). Jinak vrací 0. V over zavolej zmer s pákou a stavem pojistky. Otestuj přesnou mez i otevřenou pojistku. Vrať 1, pokud zkoušky projdou, jinak 0.",
+         "The clutch engages (returns 1) when the lever reaches at least 3 marks and the latch is closed (1). Otherwise it returns 0. In over call zmer with a lever position and latch state. Test the exact threshold and an open latch. Return 1 if the tests pass, otherwise 0."),
+        "int paka, int pojistka",
+        ["return paka >= 3 && pojistka == 1;", "return paka > 3 && pojistka == 1;",
+         "(void)pojistka;\nreturn paka >= 3;"],
+        [("3, 1", 1), ("4, 0", 0), ("2, 1", 0)],
         ("Hledej dvojici vstupů, která odliší správný stroj od každého rozbitého.", "Find inputs that distinguish the good machine from each faulty one."))
 
     podpis = "int kalibrace(const int *mereni, int n)"
@@ -99,15 +106,24 @@ def fill(c):
         hints=[("Kolik kroků zbývá po odečtení celých otáček?", "How many steps remain after all full revolutions?")])
 
     zkouska(c, "r15_q07", "mechanic", ("Testy vozíku u dorazu", "Testing a cart at the stop"),
-        ("Vozík má pozice 0 až 12. Při přejetí některého dorazu na něm zůstane. Dostaneš tři zapsané pozice: ze 4 o 3 vpřed, z 1 o 3 zpět a z 11 o 5 vpřed. Vrať 1, pokud sedí všechny tři pozice, jinak 0.",
-         "The cart has positions 0 to 12 and remains at a stop if it would otherwise overrun. You receive three recorded positions: from 4 moving 3 forward, from 1 moving 3 back and from 11 moving 5 forward. Return 1 if all three match, otherwise 0."),
-        [[7, 0, 12], [7, -2, 12], [7, 0, 16]],
+        ("Vozík má pozice 0 až 12. Při přejetí některého dorazu na něm zůstane. V over zavolej zmer se startovní pozicí a krokem. Vyzkoušej vnitřek dráhy i přejetí obou dorazů. Vrať 1, pokud zkoušky projdou, jinak 0.",
+         "The cart has positions 0 to 12 and remains at a stop if it would otherwise overrun. In over call zmer with the starting position and step. Test motion inside the track and overrun at both ends. Return 1 if the tests pass, otherwise 0."),
+        "int odkud, int krok",
+        ["int cil = odkud + krok;\nreturn cil < 0 ? 0 : (cil > 12 ? 12 : cil);",
+         "int cil = odkud + krok;\nreturn cil > 12 ? 12 : cil;",
+         "int cil = odkud + krok;\nreturn cil < 0 ? 0 : cil;"],
+        [("4, 3", 7), ("1, -3", 0), ("11, 5", 12)],
         ("Vstup před dorazem a vstup za dorazem nejsou stejná větev.", "An input just before a stop and one beyond it do not exercise the same branch."))
 
     zkouska(c, "r15_boss", "toolmaster", ("Zkouška: tři režimy zdvihu", "Trial: three lift modes"),
-        ("Prázdná dávka potřebuje 0 zdvihů, záporná hmotnost nebo hmotnost přes 12 dává kód −1. Platná dávka potřebuje jeden zdvih na každé započaté 4 jednotky. Dostaneš výstupy váhy pro dávky 0, 12, 13, −1 a 5, v tomto pořadí. Vrať 1, jen pokud sedí všechny výstupy. Jinak vrať 0.",
-         "An empty batch needs 0 lifts. A negative weight or a weight over 12 gives code −1. A valid batch needs one lift per started group of 4 units. You get the scale outputs for 0, 12, 13, −1 and 5, in that order. Return 1 only if all outputs match. Otherwise return 0."),
-        [[0, 3, -1, -1, 2], [0, -1, -1, -1, 2], [0, 3, -1, -1, 1], [0, 3, 4, -1, 2]],
+        ("Prázdná dávka potřebuje 0 zdvihů, záporná hmotnost nebo hmotnost přes 12 dává kód −1. Platná dávka potřebuje jeden zdvih na každé započaté 4 jednotky. V over dej funkci zmer různé hmotnosti a ověř výsledky. Vrať 1, jen pokud projdou všechny zkoušky.",
+         "An empty batch needs 0 lifts. A negative weight or a weight over 12 gives code −1. A valid batch needs one lift per started group of 4 units. In over give zmer different weights and check the results. Return 1 only if every test passes."),
+        "int hmotnost",
+        ["if (hmotnost < 0 || hmotnost > 12) return -1;\nreturn (hmotnost + 3) / 4;",
+         "if (hmotnost < 0 || hmotnost >= 12) return -1;\nreturn (hmotnost + 3) / 4;",
+         "if (hmotnost < 0 || hmotnost > 12) return -1;\nreturn hmotnost / 4;",
+         "if (hmotnost < 0) return -1;\nreturn (hmotnost + 3) / 4;"],
+        [("0", 0), ("12", 3), ("13", -1), ("-1", -1), ("5", 2)],
         ("Kdy vyjde zaokrouhlení dolů stejně jako zaokrouhlení nahoru?", "When does rounding down agree with rounding up?"))
 
     pole(c, 15, ("Přečti první prvek, jen pokud pole není prázdné. Jinak vrať −1.",
