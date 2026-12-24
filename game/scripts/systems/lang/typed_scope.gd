@@ -33,6 +33,8 @@ class Context extends RefCounted:
 	var checked := false
 	var iterator := false
 	var ctor := false
+	var early := false              ## objekt ještě není hotový: počáteční hodnota pole C#, argumenty super(…)
+	var field: Field = null         ## pole, jehož počáteční hodnota se překládá
 	var void_lambda := false
 	var caught: Array = []          ## sloty zachycených výjimek pro samotné throw;
 	var depth := 0                  ## kolik cyklů je kolem
@@ -45,6 +47,7 @@ class Context extends RefCounted:
 		frames = {}
 		loops = []
 		method = null
+		field = null
 		types = null
 		rets = []
 
@@ -82,6 +85,7 @@ class Group extends Expr:
 	var static_only := false
 	var instance := true            ## je k dispozici this
 	var hops := 0
+	var more: Array = []            ## rozšiřující metody C#
 
 
 # ---------------------------------------------------------------- co doplní potomci

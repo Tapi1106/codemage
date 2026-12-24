@@ -11,6 +11,7 @@ class Part extends RefCounted:
 
 
 var waiting: Array = []         ## nové objekty místních tříd, kterým se ještě doplní zachycené proměnné
+var _given_outer: Expr = null   ## objekt před tečkou v objekt.new Vnitrni()
 var captures: Array = []        ## [Local, místo, kde ji čte lambda nebo místní třída]
 
 
@@ -323,7 +324,7 @@ func call_node(c: Choice, target: Expr, args: Array, at: Dictionary, g: Group) -
 	elif m.owner != null and m.owner.kind == "delegate":
 		n = CallDelegate.new()
 		n.a = target
-	elif m.owner != null and m.owner.lib:
+	elif m.owner != null and m.owner.lib or m.fn.is_valid():
 		n = _library_call(c, target, ret, at)
 	elif m.local != null:
 		n = CallLocal.new()
@@ -422,7 +423,7 @@ func construct_node(t: Type, args: Array, at: Dictionary, want: Type, open: bool
 	if info.home != null:
 		_capture_class(n, info)
 	if info.inner:
-		n.outer = _outer_for(info, at)
+		n.outer = _given_outer if _given_outer != null else _outer_for(info, at)
 	made(n, at, out, n.args + [n.outer])
 	n.h += 3
 	if open and java and args.all(func(x): return x.kind != ""):

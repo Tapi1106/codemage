@@ -392,16 +392,20 @@ func same_signature(a: Method, b: Method) -> bool:
 
 ## Dosazení typových argumentů třídy, na které se metoda volá.
 func _receiver_map(m: Method, from: Type) -> Dictionary:
-	if from == null or m.owner == null or m.owner.tparams.is_empty():
+	return member_map(m.owner, from)
+
+
+func member_map(owner: Info, from: Type) -> Dictionary:
+	if from == null or owner == null or owner.tparams.is_empty():
 		return {}
 	if from.kind == ARRAY and not java:
-		return {m.owner.tparams[0].key: from.args[0]} if m.owner.tparams.size() == 1 else {}
-	var sup := L.as_super(from, m.owner)
+		return {owner.tparams[0].key: from.args[0]} if owner.tparams.size() == 1 else {}
+	var sup := L.as_super(L.upper(from), owner)
 	if sup == null:
 		return {}
 	var out := L.mapping(sup)
 	if java and sup.args.is_empty():
-		for v: Type in m.owner.tparams:            # surový typ
+		for v: Type in owner.tparams:            # surový typ
 			out[v.key] = L.erase(v)
 	return out
 

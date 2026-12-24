@@ -199,7 +199,7 @@ func _pairs(n: Expr, to: Type, at: Dictionary) -> Expr:
 
 ## Struktura uložená v proměnné se při dalším použití kopíruje.
 func copied(n: Expr) -> Expr:
-	if java or not n is Place or n.t == null or not L.is_struct(n.t):
+	if java or not (n is Place or n is CallLib or n is This) or n.t == null or not L.is_struct(n.t):
 		return n
 	var c := Copy.new()
 	c.a = n

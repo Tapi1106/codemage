@@ -41,6 +41,7 @@ class Fixed extends Expr:
 ## ref() připraví objekt a index jen jednou, load() a store() s nimi pracují. Místní proměnná nic nepřipravuje.
 class Place extends Expr:
 	var local: Local = null         ## místní proměnná, kterou místo je
+	var field: Field = null         ## pole nebo vlastnost, kterou místo je
 
 	func ref(_rt, _f: Array) -> Variant:
 		return null
@@ -240,6 +241,30 @@ class PropertyAt extends Place:
 	func wipe() -> void:
 		getter = null
 		setter = null
+
+
+## Vlastnost nebo indexer knihovní třídy: čtení volá funkci rovnou.
+class LibProperty extends PropertyAt:
+	func eval(rt, f: Array) -> Variant:
+		rt._steps += 1
+		var o: Variant = null
+		if a != null:
+			o = a.eval(rt, f)
+			if rt._failed:
+				return null
+			if o == null:
+				rt._line = l
+				rt.null_error()
+				return null
+		var values := []
+		for x: Expr in args:
+			values.append(x.eval(rt, f))
+			if rt._failed:
+				return null
+		rt._line = l
+		if o is Obj or o is Fn:
+			return rt.call_method(getter, o, values, direct)
+		return getter.fn.call(rt, o.s if o is JStr else o, values)
 
 
 class ElementAt extends Place:
@@ -473,8 +498,12 @@ class Unpack extends Expr:
 			if rt._failed:
 				return
 			items = cells.map(func(c): return c[0])
-		else:
+		elif v is Tup:
 			items = v.a.duplicate()
+		else:
+			items = rt.components(v)
+			if rt._failed:
+				return
 		for i in to.size():
 			if to[i] is Unpack:
 				to[i].spread(rt, f, items[i])
@@ -1341,6 +1370,7 @@ class CallGame extends Call:
 class Values extends Expr:
 	var items: Array = []
 	var element: Expr
+	var dims: Array = []            ## délky rozměrů pole C# [,]
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1354,7 +1384,10 @@ class Values extends Expr:
 				return null
 		if not rt.reserve(data.size() + 1):
 			return null
-		return rt.new_array(element.eval(rt, f), data)
+		var out: Variant = rt.new_array(element.eval(rt, f), data)
+		if not dims.is_empty():
+			out.dims = dims
+		return out
 
 
 class Spread extends Expr:
@@ -1458,6 +1491,36 @@ class NewObject extends Call:
 	func wipe() -> void:
 		method = null
 		caps = []
+
+
+## Volání konstruktoru předka nebo jiného konstruktoru téže třídy. setup spustí počáteční hodnoty polí:
+## C# je nastaví před voláním předka, Java až po něm.
+class Chain extends Call:
+	var info: Info
+	var type: Expr = null           ## typ předka, když je z knihovny
+	var setup: Info = null
+
+	func eval(rt, f: Array) -> Variant:
+		if setup != null and not rt.java and setup.setup != null:
+			rt.invoke(setup.setup, f[0], [])
+			if rt._failed:
+				return null
+		var given := values(rt, f)
+		if rt._failed:
+			return null
+		rt._line = l
+		if type != null:
+			rt._want = type.eval(rt, f)
+		rt.construct(info, method, f[0], given)
+		finish(rt, f)
+		if setup != null and rt.java and setup.setup != null and not rt._failed:
+			rt.invoke(setup.setup, f[0], [])
+		return null
+
+	func wipe() -> void:
+		method = null
+		info = null
+		setup = null
 
 
 class With extends Expr:                ## záznam with { … }
