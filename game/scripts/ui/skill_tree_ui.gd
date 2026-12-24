@@ -124,7 +124,7 @@ func _on_skills_changed() -> void:
 
 
 func _fit_window() -> void:
-	fit_panel(Vector2(640, 620))
+	fit_panel(Vector2(640, 645 if Settings.readable_font else 620))
 	var available := get_viewport_rect().size - Vector2(32, 32)
 	_split.vertical = available.x < 1300
 	_branch_list.visible = not _split.vertical

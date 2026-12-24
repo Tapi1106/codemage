@@ -93,3 +93,54 @@ func test_quick_keys_give_way_to_keys_the_player_chose() -> void:
 	assert_eq(Controls.key_caption("quick_save"), "")
 	Controls.apply_keyboard_overrides({})
 	assert_true(press.is_action_pressed("quick_load"))
+
+
+## Úkol → kodex → deník → stejný úkol: rozepsané řešení nesmí zmizet. Obnovení šablony ho naopak zahodit má.
+func test_draft_survives_reopening_the_quest_from_the_journal() -> void:
+	var editor: Control = game.quest_editor
+	Quests.start("r1_q02")
+	editor.open_quest("r1_q02")
+	editor.code_panel.set_code("int rozepsano")
+	game._open_codex(Codex.visible_entries()[0].id)
+	game.journal._selected = "r1_q02"
+	game.journal._open_selected()
+	assert_true(editor.visible)
+	assert_eq(editor.current_code(), "int rozepsano")
+	assert_true(editor.get_index() > game.journal.get_index(), "znovu otevřený úkol je vepředu")
+	Quests.start("r1_q01")
+	editor.open_quest("r1_q01")
+	assert_eq(Quests.solutions.r1_q02, "int rozepsano", "jiný úkol rozepsané řešení uloží")
+	editor.open_quest("r1_q02")
+	editor._confirm_restore_starter()
+	var confirm: ConfirmationDialog = editor.get_child(-1)
+	confirm.confirmed.emit()
+	assert_ne(editor.current_code(), "int rozepsano", "obnovená šablona rozepsaný kód zahodila")
+	editor.close()
+
+
+## Kodex otevřený z výstroje je před ní a zakrytá okna nereagují na své zkratky.
+func test_window_opened_from_another_one_is_in_front_and_takes_the_keys() -> void:
+	game.inventory.open()
+	game._open_codex(Codex.visible_entries()[0].id)
+	assert_gt(game.journal.get_index(), game.character_menu.get_index())
+	assert_true(GameWindow.covered(game.character_menu))
+	_press(KEY_ESCAPE)
+	assert_false(game.journal.visible, "Esc zavře horní okno")
+	assert_true(game.character_menu.visible)
+	game.character_menu.close()
+	game.spell_editor.open(0)
+	game._open_codex(Codex.visible_entries()[0].id)
+	_press(KEY_F5)
+	assert_false(is_instance_valid(game.spell_editor._range) and game.spell_editor._range.visible, "střelnice se pod kodexem neotevře")
+	_press(KEY_ESCAPE)
+	assert_true(game.spell_editor.visible)
+	_press(KEY_ESCAPE)
+	assert_false(game.spell_editor.visible)
+
+
+func _press(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = true
+	get_viewport().push_input(event)

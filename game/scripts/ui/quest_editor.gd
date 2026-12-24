@@ -305,6 +305,7 @@ func _run_native_program() -> Dictionary:
 
 
 func open_quest(id: String) -> void:
+	_keep_draft()
 	_field_draft_id = ""
 	quest_id = id
 	var q: Dictionary = Quests.defs[id]
@@ -356,6 +357,7 @@ func _on_lesson_finished() -> void:
 
 ## Zámek bedny: {entry, phase, template, tests, desc_*}.
 func open_function(title: String, desc: String, fdef: Dictionary, code: String, solved := Callable(), field_draft_id := "") -> void:
+	_keep_draft()
 	quest_id = ""
 	_field_draft_id = field_draft_id
 	code = str(Quests.solutions.get(field_draft_id, code)) if not field_draft_id.is_empty() else code
@@ -367,6 +369,7 @@ func open_function(title: String, desc: String, fdef: Dictionary, code: String, 
 
 ## Výzva z nástěnky (DESIGN_ONBOARDING §7): stejné okno, odměna přes Knowledge.
 func open_challenge(ch: Dictionary) -> void:
+	_keep_draft()
 	_field_draft_id = ""
 	quest_id = ""
 	on_challenge = func():
@@ -379,6 +382,7 @@ func open_challenge(ch: Dictionary) -> void:
 
 ## Režim Mistra: vygenerované kolo výzvy (quest typu native bez id) – po vyřešení zavolá on_done.
 func open_master(q: Dictionary, on_done: Callable) -> void:
+	_keep_draft()
 	_field_draft_id = ""
 	quest_id = ""
 	on_challenge = on_done
@@ -571,11 +575,9 @@ func _resize_quest_panel() -> void:
 	var available_size := (get_viewport_rect().size - Vector2(36, 36)).max(Vector2.ONE)
 	var narrow := available_size.x < 1180.0
 	_split.vertical = narrow
-	# D-266: zvětšuje se jen celočíselně; když se okno nevejde ani nejmenší, zmenší se celé
+	# D-267: okno se samo nezvětšuje; když se nevejde ani nejmenší, zmenší se celé
 	var smallest := Vector2(760, 820) if narrow else Vector2(1180, 660)
-	var factor := minf(available_size.x / smallest.x, available_size.y / smallest.y)
-	if factor >= 1.0:
-		factor = maxf(1.0, floorf(minf(available_size.x / win_size.x, available_size.y / win_size.y)))
+	var factor := minf(1.0, minf(available_size.x / smallest.x, available_size.y / smallest.y))
 	var target := (available_size / factor).max(Vector2.ONE).min(win_size)
 	# pod sebou je málo výšky, oddíly si vystačí s menším minimem a posouvají se
 	_results.custom_minimum_size.y = 120.0 if narrow else 190.0
@@ -621,14 +623,19 @@ func _meta_line(q: Dictionary) -> String:
 
 
 func close() -> void:
+	_keep_draft()
+	_retire_build()
+	super()
+
+
+## Rozepsané řešení se uloží při zavření i při otevření úkolu přes deník, když tu už nějaký otevřený je.
+func _keep_draft() -> void:
 	var draft_id := quest_id if not quest_id.is_empty() else _field_draft_id
 	if visible and not draft_id.is_empty() and (quest_id.is_empty() or Quests.state(draft_id) == "active"):
 		var code := current_code()
 		if code != Quests.solutions.get(draft_id, null):
 			Quests.solutions[draft_id] = code
 			GameState.autosave()
-	_retire_build()
-	super()
 
 
 func _confirm_restore_starter() -> void:
@@ -636,8 +643,10 @@ func _confirm_restore_starter() -> void:
 	confirm.dialog_text = "Nahradit rozepsané řešení původní šablonou?" if Loc.language == "cs" else "Replace your draft with the original starter?"
 	confirm.confirmed.connect(func():
 		if not quest_id.is_empty():
-			Quests.solutions.erase(quest_id)
-			open_quest(quest_id)
+			var id := quest_id
+			quest_id = ""      # rozepsaný kód se teď nemá uložit zpátky
+			Quests.solutions.erase(id)
+			open_quest(id)
 			GameState.autosave()
 		elif not _field_draft_id.is_empty():
 			Quests.solutions.erase(_field_draft_id)

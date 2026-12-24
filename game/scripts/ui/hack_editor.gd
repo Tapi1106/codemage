@@ -168,7 +168,7 @@ func _end(reason: String) -> Dictionary:
 
 
 func _input(event: InputEvent) -> void:
-	if not _open or not (event is InputEventKey) or not event.pressed:
+	if not _open or not (event is InputEventKey) or not event.pressed or GameWindow.covered(self):
 		return
 	if event.keycode in [KEY_ENTER, KEY_KP_ENTER] and event.ctrl_pressed:
 		submit()

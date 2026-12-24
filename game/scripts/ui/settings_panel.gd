@@ -19,6 +19,7 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 20)
 	visibility_changed.connect(_sync_visible_settings)
 	get_window().size_changed.connect(_refresh_scale_options, CONNECT_DEFERRED)
+	Settings.screen_changed.connect(_refresh_scale_options)
 	Settings.hud_changed.connect(_sync_hud_sizes)
 	Loc.language_changed.connect(func(_language: String): _build.call_deferred())
 	_build()

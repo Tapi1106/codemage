@@ -153,7 +153,7 @@ func _report_side() -> void:
 func _layout_roll() -> void:
 	var margin := minf(18.0, size.x * 0.035)
 	var available_width := maxf(1.0, size.x - 2.0 * margin)
-	var tab_width := minf(228.0, available_width)
+	var tab_width := minf(maxf(228.0, _scroll_tab.get_combined_minimum_size().x), available_width)
 	var panel_width := minf(530.0, available_width)
 	var hint_bottom := _shortcut_hint.get_global_rect().end.y - global_position.y if is_instance_valid(_shortcut_hint) else 0.0
 	var tab_y := maxf(minf(145.0, size.y * 0.20), hint_bottom + 12.0)

@@ -40,17 +40,33 @@ func _init(section: String, p_windows: Dictionary) -> void:
 		add_child(button)
 	Controls.keyboard_changed.connect(refresh)
 	resized.connect(refresh)
+	# širší písmo nebo užší obrazovka velikost lišty samy nezmění, popisky by ji držely roztaženou
+	(p_windows[section] as GameWindow).resized.connect(refresh, CONNECT_DEFERRED)
+	Settings.appearance_changed.connect(refresh, CONNECT_DEFERRED)
 	refresh()
 
 
 ## Popisky a klávesy. V úzkém okně zůstanou ostatním oddílům jen ikony.
 func refresh() -> void:
 	var names: Dictionary = NAMES["cs" if Loc.language == "cs" else "en"]
-	var narrow := size.x > 0.0 and size.x < 1000.0
+	var wanted := 0.0
 	for button: Button in get_children():
 		var id := str(button.name)
-		button.text = "" if narrow and id != current else str(names[id])
+		button.text = str(names[id])
 		button.tooltip_text = "%s (%s)" % [names[id], Controls.key_caption(ACTIONS[id])]
+		wanted += button.get_minimum_size().x + get_theme_constant("separation")
+	if wanted > _room():
+		for button: Button in get_children():
+			if str(button.name) != current:
+				button.text = ""
+
+
+## Místo pro lištu v okně, které se vejde na obrazovku (vedle ní je ještě zavírací tlačítko a okraje).
+func _room() -> float:
+	var window: GameWindow = windows[current]
+	if not window.is_inside_tree():
+		return INF
+	return minf((window.get_viewport_rect().size.x - 32.0) / window.panel.scale.x, window.win_size.x) - 110.0
 
 
 func go_to(section: String) -> void:

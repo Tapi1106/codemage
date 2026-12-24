@@ -138,6 +138,7 @@ func open() -> void:
 		if _focus_below:
 			_focus_below.release_focus()
 	visible = true
+	move_to_front()      # okno otevřené z jiného patří před něj a první dostává klávesy
 	if pauses:
 		get_tree().paused = true
 	Audio.play_sfx("page_open", -9.0)   # D-195: šustnutí stránky
@@ -164,6 +165,17 @@ func close() -> void:
 	closed.emit()
 
 
+## Je přes prvek otevřené jiné okno? Zakryté okno nesmí reagovat na své zkratky.
+static func covered(control: Control) -> bool:
+	var game := control.get_tree().get_first_node_in_group("game_root")
+	if game == null:
+		return false
+	for w in game.windows:
+		if is_instance_valid(w) and w.visible and w.get_parent() == control.get_parent() and w.get_index() > control.get_index():
+			return true
+	return false
+
+
 ## Po zavření okna hra běží dál, jen když pod ním není otevřené jiné, které ji zastavilo (úkol pod kodexem).
 static func resume(tree: SceneTree) -> void:
 	var game := tree.get_first_node_in_group("game_root")
@@ -174,6 +186,8 @@ static func resume(tree: SceneTree) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not visible or covered(self):
+		return
 	if sections and visible and sections.handle_key(event):
 		get_viewport().set_input_as_handled()
 		return

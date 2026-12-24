@@ -4,6 +4,7 @@ extends Node
 signal appearance_changed
 signal graphics_changed
 signal hud_changed
+signal screen_changed      ## okno je na monitoru s jiným zvětšením
 
 enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
@@ -53,6 +54,7 @@ var readable_font := false
 var colorblind_syntax := false
 var keyboard_overrides: Dictionary = {}
 var _last_appearance: Array = []
+var _dpi := 0
 var difficulty := "ucen"       ## režim obtížnosti (data/balance/difficulty.json): ucen / kouzelnik / arcimag
 var playtest_log := false      ## lokální log pro playtest (DESIGN_ONBOARDING §12), nikam se neodesílá
 var compiler_path := ""        ## 2. dějství: zvolený kompilátor C++ (cesta); prázdné = první nalezený
@@ -68,7 +70,13 @@ func _ready() -> void:
 	load_settings()
 	get_window().size_changed.connect(fit_interface)
 	if DisplayServer.get_name() != "headless":
-		get_window().min_size = MIN_WINDOW
+		# Windows přesun okna na jiný monitor hře neohlásí
+		var watch := Timer.new()
+		watch.wait_time = 1.0
+		watch.autostart = true
+		watch.timeout.connect(follow_screen)
+		add_child(watch)
+		get_window().min_size = MIN_WINDOW.min(DisplayServer.screen_get_usable_rect(get_window().current_screen).size)
 		if file_path == PATH:
 			_place_window()
 		_smooth = SmoothFrames.new()
@@ -153,8 +161,17 @@ func _place_window() -> void:
 
 
 static func window_size(screen: Vector2i) -> Vector2i:
-	var width := maxf(UI_ROOM.x, minf(screen.x * 0.75, screen.y * 0.75 * 16.0 / 9.0))
-	return Vector2i(roundi(width), roundi(width * 9.0 / 16.0))
+	var width := minf(screen.x, maxf(UI_ROOM.x, minf(screen.x * 0.75, screen.y * 0.75 * 16.0 / 9.0)))
+	return Vector2i(roundi(width), roundi(width * 9.0 / 16.0)).max(MIN_WINDOW).min(screen)
+
+
+## Okno se přesunulo na monitor s jiným zvětšením.
+func follow_screen(dpi := DisplayServer.screen_get_dpi(get_window().current_screen)) -> void:
+	if dpi == _dpi:
+		return
+	_dpi = dpi
+	fit_interface()
+	screen_changed.emit()
 
 
 ## Zvětší celé rozhraní podle okna, ve kterém hra právě běží.

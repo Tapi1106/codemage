@@ -490,7 +490,7 @@ func test_saved_games_can_rename_and_confirm_deletion() -> void:
 	var path := GameState.save_path(slot)
 	assert_true(GameState.save_game(slot, "Před bojem"))
 	var before: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	var original_modified := FileAccess.get_modified_time(path)
+	var original_modified: float = GameState.save_slot_info(slot).modified
 	var menu := preload("res://scenes/main/main_menu.tscn").instantiate()
 	add_child_autofree(menu)
 	menu.pages.open("saves")
@@ -504,7 +504,6 @@ func test_saved_games_can_rename_and_confirm_deletion() -> void:
 	field.text_submitted.emit(field.text)
 	await wait_process_frames(1)
 	var after: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	assert_eq(after.erase("original_modified"), true)
 	before.save_name = "Po boji"
 	assert_eq(after, before)
 	assert_eq(GameState.save_slot_info(slot).modified, original_modified)

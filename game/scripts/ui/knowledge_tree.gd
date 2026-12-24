@@ -116,13 +116,6 @@ func _fit_window() -> void:
 	_progress_details.custom_minimum_size = Vector2(0, 222) if _progress_panel.vertical else Vector2(420, 0)
 
 
-func _zoom_progress(caption: String) -> void:
-	if caption == "1×":
-		_progress_graph.reset_zoom()
-	else:
-		_progress_graph.zoom_at(1.25 if caption == "+" else 0.8, _progress_graph.size / 2.0)
-
-
 func _show_region(region: int) -> void:
 	_selected_region = region
 	_progress_graph.refresh(LearningProgress.region_rows(), str(region))

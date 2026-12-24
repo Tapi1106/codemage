@@ -66,6 +66,12 @@ func _check_window(window: Control, name: String, size: Vector2i, findings: Arra
 			findings.append("%s %s %s písmo pod 22 px (%d)" % [size, name, control.get_path(), control.get_theme_font_size("font_size")])
 
 
+func _readable(on: bool) -> void:
+	Settings.readable_font = on
+	UiTheme.refresh_appearance()
+	Settings.appearance_changed.emit()
+
+
 func _canvases() -> Array:
 	var canvases: Array = []
 	for monitor: Array in MONITORS:
@@ -76,9 +82,12 @@ func _canvases() -> Array:
 	return canvases
 
 
-func test_all_windows_fit_and_keep_text_readable(language: String = use_parameters(["cs", "en"])) -> void:
+## [jazyk, čitelné písmo]. Čitelné písmo je širší, zkouší se na menších obrazovkách, kde rozhoduje místo.
+func test_all_windows_fit_and_keep_text_readable(setup: Array = use_parameters([["cs", false], ["en", false], ["cs", true], ["en", true]])) -> void:
 	var before := Loc.language
+	var language: String = setup[0]
 	Loc.set_language(language)
+	_readable(setup[1])
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -90,7 +99,9 @@ func test_all_windows_fit_and_keep_text_readable(language: String = use_paramete
 	for name in WINDOW_NAMES:
 		findings_by_window[name] = []
 	var original_paused := get_tree().paused
-	for size: Vector2i in _canvases():
+	for size: Vector2i in _canvases() + [Vector2i(1024, 768)]:
+		if setup[1] and size.x > 1400:
+			continue
 		viewport.size = size
 		await wait_process_frames(2)
 		for name in WINDOW_NAMES:
@@ -102,6 +113,7 @@ func test_all_windows_fit_and_keep_text_readable(language: String = use_paramete
 			await wait_process_frames(1)
 	get_tree().paused = original_paused
 	Loc.set_language(before)
+	_readable(false)
 	for name in WINDOW_NAMES:
 		var findings: Array = findings_by_window[name]
 		assert_eq(findings.size(), 0, "%s %s — nálezy:\n%s" % [language, name, "\n".join(findings.slice(0, 10))])

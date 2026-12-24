@@ -107,7 +107,20 @@ func test_window_starts_large_enough_but_inside_the_screen() -> void:
 	for screen: Vector2i in [Vector2i(1920, 1040), Vector2i(1920, 1240), Vector2i(3440, 1400), Vector2i(1080, 1880), Vector2i(5120, 2840)]:
 		var size: Vector2i = Settings.window_size(screen)
 		assert_lte(size.y, screen.y, str(screen))
-		assert_gte(size.x, 1280)
+		assert_lte(size.x, screen.x, str(screen))
+		assert_gte(size.x, mini(1280, screen.x))
+	assert_eq(Settings.window_size(Vector2i(1024, 728)), Vector2i(1024, 600), "malý monitor")
+
+
+func test_moving_to_a_monitor_with_another_zoom_refits_the_interface() -> void:
+	var dpi := DisplayServer.screen_get_dpi(get_window().current_screen)
+	Settings.follow_screen()
+	watch_signals(Settings)
+	Settings.follow_screen()
+	assert_signal_not_emitted(Settings, "screen_changed", "stejný monitor nic nemění")
+	Settings.follow_screen(dpi * 2)
+	assert_signal_emitted(Settings, "screen_changed")
+	Settings.follow_screen()
 
 
 ## Náhled kreslí totéž rozvržení, které potom uvidí hráč, a řekne, když se nastavená velikost nevejde.

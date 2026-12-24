@@ -28,7 +28,6 @@ func refresh(rows: Array, selected: String) -> void:
 			button.add_child(title)
 			var subtitle := Label.new()
 			subtitle.name = "RegionStatus"
-			subtitle.position = Vector2(8, CARD_HEIGHT - 24)
 			subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			button.add_child(subtitle)
 			_canvas.add_child(button)
@@ -61,21 +60,22 @@ func refresh(rows: Array, selected: String) -> void:
 
 func _layout_cards() -> void:
 	var width := maxf(size.x - 26.0, 430.0)
+	var height := CARD_HEIGHT + (22.0 if Settings.readable_font else 0.0)      # čitelné písmo má vyšší řádky
 	var columns := clampi(floori(width / 222.0), 2, 4)
 	var card_width := minf(282.0, (width - (columns - 1) * SPACING) / columns)
 	for i in _order.size():
 		var button: Button = buttons[_order[i]]
 		button.position = Vector2(i % columns * (card_width + SPACING),
-			floori(float(i) / columns) * (CARD_HEIGHT + SPACING))
-		button.size = Vector2(card_width, CARD_HEIGHT)
+			floori(float(i) / columns) * (height + SPACING))
+		button.size = Vector2(card_width, height)
+		(button.get_node("RegionStatus") as Label).position = Vector2(8, height - (30.0 if Settings.readable_font else 24.0))
 		(button.get_node("RegionName") as Label).size.x = card_width - 16.0
 	var lane_count := ceili(float(_order.size()) / columns)
-	board = Vector2(columns * (card_width + SPACING) - SPACING, maxf(1, lane_count * (CARD_HEIGHT + SPACING) - SPACING))
+	board = Vector2(columns * (card_width + SPACING) - SPACING, maxf(1, lane_count * (height + SPACING) - SPACING))
 	custom_minimum_size.y = board.y + 20
 	_update_view()
 
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		return
-	super(event)
+## Karty jsou v mřížce, která se přizpůsobí šířce a posouvá se kolečkem. Přiblížení ani tažení tu není potřeba.
+func _gui_input(_event: InputEvent) -> void:
+	pass

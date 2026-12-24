@@ -698,7 +698,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			open()
 			get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed:
+	if event is InputEventKey and event.pressed and not GameWindow.covered(self):
 		if event.keycode == KEY_ESCAPE:
 			close()
 			get_viewport().set_input_as_handled()
@@ -711,7 +711,7 @@ func _input(event: InputEvent) -> void:
 	# Ctrl+S / Esc i když má fokus CodeEdit
 	if (is_instance_valid(_range) and _range.visible) or (is_instance_valid(_recipes) and _recipes.visible):
 		return
-	if visible and event is InputEventKey and event.pressed:
+	if visible and event is InputEventKey and event.pressed and not GameWindow.covered(self):
 		if event.keycode == KEY_S and event.ctrl_pressed:
 			save()
 			get_viewport().set_input_as_handled()

@@ -97,3 +97,22 @@ func test_live_hud_updates_without_scaling_pixel_fonts() -> void:
 			rectangles.append(rect)
 	Settings.hud_sizes = old_sizes
 	Settings.hud_changed.emit()
+
+
+## Svitek Ady zabírá půlku úzké obrazovky, výzva „[E] Mluvit“ se vedle něj musí dát přečíst.
+func test_prompt_stays_readable_beside_a_scroll() -> void:
+	var viewport := SubViewport.new()
+	add_child_autofree(viewport)
+	var hud := Hud.new()
+	viewport.add_child(hud)
+	for size: Vector2i in [Vector2i(960, 600), Vector2i(1024, 768), Vector2i(1280, 720)]:
+		viewport.size = size
+		await wait_process_frames(2)
+		var scroll := Rect2(size.x - 548.0, 150.0, 530.0, size.y - 300.0)
+		hud.set_side_panel(scroll)
+		var prompt: Rect2 = hud.layout.prompt
+		assert_gte(prompt.size.x, 240.0, str(size))
+		assert_false(prompt.intersects(scroll), str(size))
+		assert_true(Rect2(Vector2.ZERO, size).encloses(prompt), str(size))
+		assert_false(prompt.intersects(hud.layout.messages), str(size))
+		hud.set_side_panel(Rect2())

@@ -32,12 +32,13 @@ Cíl: hráč na každé obrazovce hned vidí, kde je, co může udělat a jak od
 
 - Navrhuj pro plátno 1280×720 a větší. Větší obrazovku zvětší `content_scale_factor`, kód okna o tom neví. Počítej jen v logických jednotkách: `get_viewport_rect().size`, ne velikost okna v pixelech.
 - Polohu a velikost částí HUDu počítá jedině `Hud.calculate_layout()`. Stejný výpočet kreslí náhled v Nastavení. Nový prvek HUDu patří sem, ne na pevné souřadnice.
-- Okna s kódem se zvětšují jen celočíselně. Přednost má kód: vedlejší sloupec zmizí pod tlačítko, když by se nevešel celý běžný řádek (`SpellEditor._code_line_width`).
+- Okno se samo nikdy nezvětšuje (`scale` nejvýš 1), jen se zmenší, když se nevejde. Okno otevřené z jiného jde do popředí (`GameWindow.open`) a zakryté nereaguje na zkratky (`GameWindow.covered`).
+- U oken s kódem má přednost kód: vedlejší sloupec zmizí pod tlačítko, když by se nevešel celý běžný řádek (`SpellEditor._code_line_width`).
 - Odpovědi v rozhovoru jsou svislý seznam, dlouhá věta se zalomí a neteče mimo okno.
 
 ## Kontrola
 
-- `test_ui_layout.gd` projde všechna okna na 14 monitorech česky i anglicky, `test_hud_sizes.gd` všechny velikosti částí HUDu, `test_interface_scale.gd` měřítko a náhled.
+- `test_ui_layout.gd` projde všechna okna na 14 monitorech česky i anglicky a na menších i s čitelným písmem, `test_hud_sizes.gd` všechny velikosti částí HUDu, `test_interface_scale.gd` měřítko a náhled.
 
 - Rozměry 1280×720, 1920×1080, 1920×1280 (3:2) a úzké okno 800×900: nic se nepřekrývá, neořezává ani neteče mimo okno.
 - Čeština i angličtina, vysoký kontrast i čitelné písmo z Nastavení.

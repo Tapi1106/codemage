@@ -526,7 +526,7 @@ func _back_to_bag() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo:
+	if is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo and not GameWindow.covered(page_host if page_host else self):
 		if is_editing() and event.keycode == KEY_ESCAPE:
 			_back_to_bag()
 			get_viewport().set_input_as_handled()

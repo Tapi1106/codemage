@@ -181,6 +181,13 @@ func test_saves_within_one_second_keep_their_order() -> void:
 	assert_eq(GameState.latest_save_slot(), GameState.QUICK_SAVE)
 	assert_true(GameState.rename_save(4, "Přejmenovaná"))
 	assert_eq(GameState.latest_save_slot(), GameState.QUICK_SAVE, "přejmenování pořadí nezmění")
+	# starší uložení nemá vlastní čas, přejmenování do něj zapíše čas souboru
+	var data := _data(4)
+	data.erase("saved_at")
+	_write(GameState.save_path(4), JSON.stringify(data))
+	var modified := FileAccess.get_modified_time(GameState.save_path(4))
+	assert_true(GameState.rename_save(4, "Znovu"))
+	assert_eq(int(_data(4).original_modified), modified)
 
 
 func test_autosave_keeps_its_name_after_ten_minutes() -> void:

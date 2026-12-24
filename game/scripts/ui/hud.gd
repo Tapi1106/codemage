@@ -433,12 +433,16 @@ static func _centered(view: Vector2, top: float, height: float, widest: float, t
 	return Rect2(middle - half, top, half * 2.0, height)
 
 
-func _fit_layout() -> void:
+func _measure_layout() -> void:
 	var parts := {}
 	for part: String in Settings.HUD_PARTS:
 		parts[part] = Settings.hud_size(part)
 	layout = calculate_layout(size, parts, map_available, clampi(GameState.wand_slot_count(), 1, GameState.SLOT_COUNT))
 	_avoid_side_panel()
+
+
+func _fit_layout() -> void:
+	_measure_layout()
 	var status_rect: Rect2 = layout.status
 	place(_vitals, Control.PRESET_TOP_LEFT, status_rect.position, status_rect.size)
 	var status: float = layout.fit.status
@@ -484,7 +488,11 @@ func set_side_panel(rect: Rect2) -> void:
 	if rect == _side_panel:
 		return
 	_side_panel = rect
-	_fit_layout()
+	_measure_layout()
+	if _banner:
+		_fit_banner()
+	if _prompt:
+		_fit_prompt()
 
 
 func _avoid_side_panel() -> void:
@@ -492,6 +500,8 @@ func _avoid_side_panel() -> void:
 		return
 	var taken: Array[Rect2] = [layout.status, layout.spells, layout.messages, _side_panel]
 	layout.prompt = _centered(size, layout.prompt.position.y, 66.0, 760.0, taken)
+	if layout.prompt.size.x < 240.0:      # mezi zprávami a svitkem není místo, výzva jde nad zprávy
+		layout.prompt = _centered(size, maxf(EDGE, layout.messages.position.y - COLUMN_GAP - 66.0), 66.0, 760.0, taken)
 	layout.banner = _centered(size, layout.banner.position.y, 104.0, size.x, taken)
 
 
