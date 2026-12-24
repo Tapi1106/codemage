@@ -260,9 +260,9 @@ def fill(cs):
         ("Brána vede knihu o tom, kdo je uvnitř. Řádky mají tvar „IN jméno“ nebo „OUT jméno“ a zápis končí řádkem „konec“. "
          "Odchází-li někdo, kdo uvnitř není, hned vypiš „chyba: jméno“. Druhý příchod téhož člověka nic nemění. Na konci vypiš "
          "„uvnitř: N“ a pod to jména přítomných podle abecedy, každé na řádek.",
-         "The Gate keeps a book of who is inside. Lines look like „IN name“ or „OUT name“ and the book ends with the line „konec“. "
-         "If somebody leaves who is not inside, print „chyba: name“ right away. A second arrival of the same person changes nothing. "
-         "At the end print „uvnitř: N“ followed by the names of those present in alphabetical order, one per line."),
+         "The Gate keeps a book of who is inside. Lines look like ‘IN name’ or ‘OUT name’ and the book ends with the line ‘konec’ (end). "
+         "If somebody leaves who is not inside, print ‘chyba: name’ (error) right away. A second arrival of the same person changes nothing. "
+         "At the end print ‘uvnitř: N’ (inside: N) followed by the names of those present in alphabetical order, one per line."),
         starter=code("""
             var uvnitr = new List<string>();
             string radek = Console.ReadLine();
