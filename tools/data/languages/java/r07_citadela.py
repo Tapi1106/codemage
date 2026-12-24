@@ -34,7 +34,7 @@ def fill(lang):
             "6\n11", ("Zapisuj změny jen k truhle, na které se zavolá vloz.", "Record changes only for the chest that receives vloz."), prefix=truhla)
 
     exercise(lang.write, "r7_q02", "armorer", ("Bedna na záložní hřeby", "A box of spare rivets"),
-             ("Zbrojíř založí truhlu s `zasoba` mincemi na nákup hřebů. Přijde do ní `prichozi` mincí. Vrať stav z metody truhly po vkladu. Vklad i zásoba mohou být nulové.",
+             ("Zbrojíř založí truhlu s `zasoba` mincemi na nákup hřebů. Přijde do ní `prichozi` mincí. Vlož je metodou truhly a vrať stav, který ti truhla po vkladu ohlásí. Vklad i zásoba mohou být nulové.",
               "The armourer starts a chest with `zasoba` coins for buying rivets. It receives `prichozi` coins. Return the chest balance after the deposit. Either amount may be zero."),
              "int rozpocet(int zasoba, int prichozi)", "return 0;",
              "Truhla truhla = new Truhla(zasoba);\ntruhla.vloz(prichozi);\nreturn truhla.stav();",
@@ -46,7 +46,7 @@ def fill(lang):
               "Ilsa records a duty count for each new guard. The constructor should store its parameter in the object. Fix the mistake that makes a new guard always report zero."),
              "int sluzby(int pocet)", "return new Strazny(pocet).pocet();", "return new Strazny(pocet).pocet();",
              [([4], 4), ([9], 9)], [([0], 0), ([1], 1)],
-             ("Název parametru zakrývá stejně pojmenované pole. Přístup k poli je přes this.",
+             ("Parametr zakrývá stejně pojmenovaný atribut objektu. K atributu se dostaneš přes this.",
               "The parameter masks the field with the same name. Use this to refer to the field."),
              prefix=code("""
                  class Strazny {
@@ -64,8 +64,8 @@ def fill(lang):
     lang.quests["r7_q03"]["solution"] = lang.quests["r7_q03"]["solution"].replace("pocet = pocet;", "this.pocet = pocet;")
 
     exercise(lang.blanks, "r7_q04", "squire", ("Hrot se zarážkou", "A shaft with a collar"),
-             ("Panoš skládá délku kopí z násady a hrotu. Doplň hlavičku, aby `Kopi` dědilo délku násady z `Zbran`. Metoda délky má přičíst i hrot. Nulový hrot délku nemění.",
-              "The squire builds a spear length from its shaft and point. Fill the declaration so `Kopi` inherits shaft length from `Zbran`. The length method adds the point. A zero-length point adds nothing."),
+             ("Panoš počítá délku kopí z násady a hrotu. Doplň hlavičku, aby `Kopi` dědilo délku násady z `Zbran`. Metoda `delka` v `Kopi` už hrot přičítá. Nulový hrot délku nemění.",
+              "The squire builds a spear length from its shaft and point. Fill the declaration so `Kopi` inherits shaft length from `Zbran`. The `delka` method in `Kopi` already adds the point. A zero-length point adds nothing."),
              "int delkaKopi(int nasada, int hrot)", "return new Kopi(nasada, hrot).delka();", "return new Kopi(nasada, hrot).delka();",
              [([8, 2], 10), ([3, 4], 7)], [([8, 0], 8), ([0, 3], 3)],
              ("Zápis class Potomek extends Rodic říká, odkud třída dědí metody.",
@@ -91,7 +91,7 @@ def fill(lang):
 
     predict(lang, "r7_q05", "scholar", ("Dva druhy pozdravu", "Two kinds of greeting"),
             ("Učenec zkouší, co udělá proměnná s typem `Volajici`, když ve skutečnosti odkazuje na `Trubac`. Jaký pozdrav se vypíše?",
-             "The scholar tests what a variable of type `Volajici` does when it actually refers to a `Trubac`. Which greeting appears?"),
+             "The scholar tests what a variable of type `Volajici` does when it actually refers to a `Trubac` (a trumpeter). Which greeting appears?"),
             "Volajici hlas = new Trubac();\nIO.println(hlas.pozdrav());", "trara",
             ("Přepsanou metodu vybírá skutečný typ objektu.", "The object's actual type determines the overridden method."),
             prefix=code("""
@@ -119,8 +119,8 @@ def fill(lang):
         }
     """) + "\n"
     exercise(lang.write, "r7_q06", "herald", ("Oznámení ceny zásilky", "Announcing the price of a delivery"),
-             ("Hlasatel oznamuje cenu vyzvednutí a dovozu. `Poplatek` je rozhraní s metodou `cena`. Vyber podle `dovoz` mezi Osobne a SeZavozem. Za dovoz se platí paušál i při nule kusů.",
-              "The herald announces the cost of collection and delivery. `Poplatek` is an interface with the `cena` method. Choose between Osobne and SeZavozem using `dovoz`. The delivery fee applies even to zero items."),
+             ("Hlasatel oznamuje cenu vyzvednutí a dovozu. `Poplatek` je rozhraní s metodou `cena`. Podle `dovoz` vyber mezi třídami `Osobne` a `SeZavozem`. Za dovoz se platí paušál i při nule kusů.",
+              "The herald announces the cost of collection and delivery. `Poplatek` is an interface with the `cena` method. Use `dovoz` to choose between `Osobne` (collection) and `SeZavozem` (delivery). The delivery fee applies even to zero items."),
              "int oznamCenu(int kusy, boolean dovoz)", "return 0;",
              "Poplatek druh;\nif (dovoz) {\n    druh = new SeZavozem();\n} else {\n    druh = new Osobne();\n}\nreturn druh.cena(kusy);",
              [([3, False], 6), ([3, True], 14)], [([0, True], 5), ([0, False], 0)],
@@ -143,7 +143,7 @@ def fill(lang):
             """) + "\n")
 
     exercise(lang.fix, "r7_q08", "scholar", ("Komora s přirážkou", "The chamber with a surcharge"),
-             ("Učenec účtuje jednou základ zděděný z rodičovské třídy a jednou přirážku. Oprav výpočet potomka, který dnes základ k ceně vůbec nepřičítá.",
+             ("Učenec účtuje základ zděděný z rodičovské třídy a k němu přirážku. Oprav výpočet potomka, který dnes základ k ceně vůbec nepřičítá.",
               "The scholar charges the base cost inherited from the parent class once and the surcharge once. Fix the child calculation, which currently leaves the base cost out."),
              "int komora(int zaklad, int navic)", "return new VzdySucha(zaklad, navic).cena();",
              "return new VzdySucha(zaklad, navic).cena();", [([8, 3], 11), ([2, 5], 7)], [([7, 0], 7), ([0, 2], 2)],
@@ -176,8 +176,8 @@ def fill(lang):
              ("Peníze přicházejí do jedné truhly a zároveň odcházejí ze druhé. Přičtení záporné hodnoty ji ubere.", "The money enters one chest and leaves the other. Adding a negative value takes coins out."), prefix=truhla)
 
     lang.parsons("r7_q10", "squire", ("Cvičný štítek", "A practice label"),
-                 ("Panoš přiřazuje nový štítek s číslem k výstroji. Seřaď konstruktor, aby uložil číslo do objektu. Číslo 0 je platná značka.",
-                  "The squire assigns a new numbered label to equipment. Arrange the constructor so it stores the number in the object. Zero is a valid mark."),
+                 ("Panoš věší na výstroj štítky s čísly. Seřaď třídu `Stitek` a metodu `cisloStitku` tak, aby si štítek své číslo zapamatoval a metoda ho vrátila. Číslo 0 je platná značka.",
+                  "The squire hangs numbered labels on equipment. Arrange the `Stitek` (label) class and the `cisloStitku` method so the label remembers its number and the method returns it. Zero is a valid mark."),
                  entry="cisloStitku", lines=["class Stitek {", "    private int cislo;", "    Stitek(int cislo) {",
                    "        this.cislo = cislo;", "    }", "    int hodnota() { return cislo; }", "}",
                    "int cisloStitku(int cislo) {", "    return new Stitek(cislo).hodnota();", "}"],

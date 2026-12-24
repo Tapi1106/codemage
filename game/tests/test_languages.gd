@@ -236,6 +236,23 @@ func test_campaign_can_be_finished() -> void:
 				assert_true(done.has(id) or Quests.defs[id].type in ["talk", "combat", "boss"], "%s %s" % [language, id])
 
 
+## Úkoly oblastí, polní úkoly i příběh cechu se postupně otevřou všechny, žádný nezůstane zamčený.
+func test_every_quest_opens_in_the_end() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		var pending: Array = Quests.defs.keys()
+		var open := pending
+		while not open.is_empty():
+			open = pending.filter(func(id): return Quests.defs[id].get("main", false) or Quests.prerequisites_met(id))
+			for id in open:
+				if Quests.defs[id].get("requires", []).all(func(other): return Quests.state(other) == "done"):
+					Quests.complete(id)
+			open = open.filter(func(id): return Quests.state(id) == "done")
+			pending = pending.filter(func(id): return Quests.state(id) != "done")
+		assert_eq(pending, [], language + ": nikdy se neotevřou")
+		assert_eq(GameState.inventory.filter(func(item): return item.relic == ItemData.GUILD_RELIC).size(), 1, language)
+
+
 func test_prologue_and_starting_equipment_compile() -> void:
 	for language in _languages():
 		GameState.new_game(language)

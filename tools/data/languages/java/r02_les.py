@@ -5,18 +5,18 @@ from java._pisarna import cases, demo, exercise, field, hack, predict
 
 def fill(lang):
     demo(lang, "r2_d1", "ranger", ("Píšťalka ve větru", "A whistle in the wind"),
-         ("Vela nevolá přes les, když vane silný vítr. Sleduj, jak `if` zkouší podmínku a `else` provede druhou větev.",
+         ("Vela nevolá přes les, když vane silný vítr. Sleduj, jak `if` ověří podmínku a kdy se místo první větve provede větev `else`.",
           "Vela does not call through the forest in strong wind. Watch `if` test a condition and `else` run the other branch."),
          'int vitr = 7;\nif (vitr >= 6) {\n    IO.println("gesto");\n} else {\n    IO.println("hvizd");\n}', "gesto")
 
     predict(lang, "r2_q01", "woodcutter", ("Míza a piliny", "Sap and sawdust"),
-            ("Dřevorubec dá řez stranou, když je lepkavý a suchý zároveň. Který nápis opravdu vypíše? Zápis a && b vyžaduje obě podmínky.",
-             "The woodcutter sets a cut aside when it is both sticky and dry. Which label is actually printed? The expression a && b requires both conditions."),
-            'boolean lepi = true;\nboolean suchy = false;\nif (lepi && suchy) {\n    IO.println("stranou");\n} else {\n    IO.println("na ponk");\n}', "na ponk",
+            ("Dřevorubec odkládá špalek na zátop jen tehdy, když má smůlu a zároveň je suchý. Který nápis program opravdu vypíše? Zápis a && b vyžaduje obě podmínky.",
+             "The woodcutter puts a log aside for kindling only when it is both resinous and dry. Which label does the program actually print? The expression a && b requires both conditions."),
+            'boolean smola = true;\nboolean suchy = false;\nif (smola && suchy) {\n    IO.println("stranou");\n} else {\n    IO.println("na ponk");\n}', "na ponk",
             ("Zkontroluj každou ze dvou podmínek samostatně.", "Check each condition on its own."))
 
     exercise(lang.blanks, "r2_q02", "herbalist", ("Třezalka pod plachtou", "St John's wort under canvas"),
-             ("Bylinkářka zakrývá třezalku při dešti nebo při teplotě pod pěti stupni. Doplň rozhodnutí. Při přesně pěti stupních a bez deště vrať `false`. Operátor || stačí splnit z jedné strany.",
+             ("Bylinkářka zakrývá třezalku při dešti nebo při teplotě pod pěti stupni. Doplň rozhodnutí. Při přesně pěti stupních a bez deště vrať `false`. U operátoru || stačí, aby platila jedna strana.",
               "The herbalist covers St John's wort when it rains or the temperature is below five degrees. Complete the decision. At exactly five degrees with no rain, return `false`. The || operator needs only one side to be true."),
              "boolean prikryt(boolean dest, int teplota)", "return dest ____ teplota < 5;", "return dest || teplota < 5;",
              [([True, 16], True), ([False, 3], True), ([False, 8], False)], [([False, 5], False), ([True, 0], True)],
@@ -32,14 +32,14 @@ def fill(lang):
              "int zarezy(int voda)", "return 0;", "if (voda >= 8) {\n    return 2;\n}\nif (voda >= 4) {\n    return 1;\n}\nreturn 0;",
              [([9], 2), ([6], 1), ([0], 0)], [([8], 2, "hluboká voda"), ([4], 1, "první zářez"), ([3], 0, "bez zářezu")],
              ("Při hluboké vodě platí i nižší hranice. Záleží na pořadí kontrol.", "Deep water also meets the lower threshold. Consider the order of the checks."),
-             scene=("Po hloubce {0} zvěd vyřízne {result} zářezů.", "At depth {0}, the scout cuts {result} notches.",
+             scene=("Hloubka: {0}. Zářezů na stezce: {result}.", "Depth: {0}. Notches on the path: {result}.",
                     "Jeden zářez patří i na spodní hranici.", "The lower threshold gets a notch too."),
              similar=(("Výška bidla", "Perch height"), "if (vyska >= 10) { return 3; }\nif (vyska >= 5) { return 2; }\nreturn 1;",
-                      ("První splněný return ukončí metodu.", "The first return reached ends the method.")))
+                      ("První provedený return ukončí metodu.", "The first return reached ends the method.")))
 
     exercise(lang.modify, "r2_q04", "hermit", ("Podávka u srubu", "An offering at the hut"),
              ("Poustevník dá poutníkovi za deště voskované plátno, jinak suchý chléb. Po mrazivé noci chce vždy nejdřív nabídnout čaj. Přidej tuto přednost a vrať přesně `caj`, `platno` nebo `chleb`.",
-              "The hermit offers a traveller waxed cloth in the rain and dry bread otherwise. After a freezing night he always offers tea first. Give it priority and return exactly `caj`, `platno` or `chleb`."),
+              "The hermit offers a traveller waxed cloth in the rain and dry bread otherwise. After a freezing night he always offers tea first. Give it priority and return exactly `caj` (tea), `platno` (cloth) or `chleb` (bread)."),
              "String podavka(boolean mraz, boolean dest)", 'return dest ? "platno" : "chleb";',
              'if (mraz) {\n    return "caj";\n}\nreturn dest ? "platno" : "chleb";',
              [([True, True], "caj"), ([False, True], "platno"), ([False, False], "chleb")], [([True, False], "caj")],
@@ -69,14 +69,14 @@ def fill(lang):
              ("Znak ! obrací hodnotu pravda a nepravda.", "The ! sign reverses true and false."))
 
     predict(lang, "r2_q08", "hermit", ("Tři misky u prahu", "Three bowls on the doorstep"),
-            ("Poustevník značí misky číslem. Co vypíše pro rozbitou značku číslo 0? Ve výrazu switch míří `case číslo -> hodnota` na jednu možnost, `default` platí pro zbytek.",
+            ("Poustevník značí misky čísly. Co program vypíše pro misku se značkou 0? Ve výrazu `switch` zápis `case číslo -> hodnota` určí hodnotu pro jedno číslo a `default` platí pro všechna ostatní.",
              "The hermit marks bowls with numbers. What does he print for the broken mark numbered 0? In a switch expression, `case number -> value` selects one option and `default` covers the rest."),
             'int znak = 0;\nString miska = switch (znak) {\n    case 1 -> "voda";\n    case 2 -> "zrni";\n    default -> "prazdna";\n};\nIO.println(miska);', "prazdna",
             ("Hledej větev přesně pro 0.", "Look for a branch that matches 0 exactly."))
 
     exercise(lang.write, "r2_q09", "ranger", ("Stezka podle zářezu", "A trail by its notch"),
              ("Vela řeže do směrovky 1 pro sever, 2 pro jih a 3 pro západ. Vrať přesně `sever`, `jih`, `zapad`. Při každém jiném čísle vrať `neznamy`.",
-              "Vela cuts 1 for north, 2 for south and 3 for west into the signpost. Return exactly `sever`, `jih`, `zapad`. For any other number return `neznamy`."),
+              "Vela cuts 1 for north, 2 for south and 3 for west into the signpost. Return exactly `sever` (north), `jih` (south) or `zapad` (west). For any other number return `neznamy` (unknown)."),
              "String smer(int zarez)", 'return "neznamy";',
              'return switch (zarez) {\n    case 1 -> "sever";\n    case 2 -> "jih";\n    case 3 -> "zapad";\n    default -> "neznamy";\n};',
              [([1], "sever"), ([2], "jih"), ([3], "zapad")], [([0], "neznamy"), ([-1], "neznamy")],
@@ -96,8 +96,8 @@ def fill(lang):
              ("Podmínku, která platí pro všechny vozíky, vyhodnoť samostatně.", "Treat the condition that applies to all carts separately."))
 
     hack(lang, "r2_q11", "woodcutter", ("Kouzlo proti třískám", "The splinter drill"),
-         ("Dřevorubec pouští z dřevěné makety třísky jako cvičné střely. Změň [EDIT], aby tě střela minula. První argument `Spell` říká, zda kouzlo zasáhne.",
-          "The woodcutter lets a wooden dummy fire splinters as practice bolts. Change [EDIT] so the bolt misses you. The first `Spell` argument says whether it hits."),
+         ("Dřevorubec pouští z dřevěné makety třísky jako cvičné střely. Změň [EDIT], aby tě střela minula. První hodnota v `new Spell` říká, jestli střela zasáhne.",
+          "The woodcutter lets a wooden dummy fire splinters as practice bolts. Change [EDIT] so the bolt misses you. The first value in `new Spell` says whether it hits."),
          "triska", code("""
              Spell triska(Target hrac, Target maketa) {
                  int vzdalenost = 4;
@@ -108,12 +108,12 @@ def fill(lang):
          ("Vzdálenost je přesně na hranici porovnání.", "The distance is exactly at the comparison boundary."))
 
     demo(lang, "r2_s1", "hermit", ("Kontrola mokré značky", "Checking a wet mark"),
-         ("Poustevník čte šipku až na suché destičce. U && se pravá část vyhodnotí až tehdy, když platí levá. Všimni si, že se slovo `ctu` nevypíše.",
+         ("Poustevník čte šipku až na suché destičce. U && se pravá část vyhodnotí, jen když platí levá. Všimni si, že se slovo `ctu` nevypíše.",
           "The hermit reads an arrow only when its board is dry. With &&, the right side is evaluated only if the left is true. Notice that `ctu` is never printed."),
          'boolean sucha = false;\nIO.println(sucha && ctu());', "false",
          prefix='boolean ctu() {\n    IO.println("ctu");\n    return true;\n}\n\n')
     predict(lang, "r2_s2", "scout", ("Hvízdnutí na druhém břehu", "A whistle across the ford"),
-            ("Zvěd použije píšťalku, jen když nemá po ruce lucernu. Vypiš všechny řádky přesně v pořadí. U || se pravá část zkouší, až když levá neplatí.",
+            ("Zvěd sáhne po píšťalce, jen když nemá po ruce lucernu. Napiš přesně a ve správném pořadí všechny řádky, které program vypíše. U || se pravá část zkouší, až když levá neplatí.",
              "The scout reaches for the whistle only when no lantern is handy. Write every line in order. With ||, the right side is tried only when the left is false."),
             "boolean lucerna = false;\nIO.println(lucerna || hvizd());", "hvizd\ntrue",
             ("Podívej se, jestli se při tomto vstupu vůbec zavolá hvizd().", "Check whether hvizd() is called with this input."),
@@ -132,7 +132,7 @@ def fill(lang):
     field(lang, 2, ("Zvon udeří při nárazu nebo zatáhnutí. Vrať, zda udeří.", "The bell rings when bumped or pulled. Return whether it rings."),
           "boolean zvoni(boolean naraz, boolean tah)", "return naraz && tah;", "return naraz || tah;",
           [([True, False], True), ([False, True], True)], [([False, False], False), ([True, True], True)])
-    field(lang, 2, ("Vrať kód 6 jen pro modrý žeton číslo 3. Pro ostatní vrať 0.", "Return code 6 only for blue token number 3. Otherwise return 0."),
+    field(lang, 2, ("Vrať kód 6 jen pro žeton číslo 3. Pro ostatní vrať 0.", "Return code 6 only for token number 3. Otherwise return 0."),
           "int kodZetonu(int cislo)", "return switch (cislo) { case 6 -> 6; default -> 0; };",
           "return switch (cislo) { case 3 -> 6; default -> 0; };",
           [([3], 6), ([1], 0)], [([6], 0)])
