@@ -79,102 +79,99 @@ func _new(kind: int, name: String, key: String) -> Type:
 	t.kind = kind
 	t.name = name
 	t.key = key
+	t.id = key
 	return t
 
 
 # ---------------------------------------------------------------- skládání typů
 
-func _keep(key: String, lib: bool) -> Type:
-	var found: Variant = made.get(key)
+func _keep(id: String, lib: bool) -> Type:
+	var found: Variant = made.get(id)
 	if found == null:
-		found = own.get(key)
+		found = own.get(id)
 	if found != null:
 		return found
 	var t := Type.new()
-	t.key = key
+	t.id = id
+	t.key = id
 	if lib:
-		made[key] = t
+		made[id] = t
 	else:
-		own[key] = t
+		own[id] = t
 	return t
 
 
 func _is_lib(t: Type) -> bool:
-	return made.has(t.key) or prims.has(t.key) or t.kind in [NULL, ERR, HOLE, VOID] or t == any_t
+	return made.has(t.id) or prims.has(t.id) or t.kind in [NULL, ERR, HOLE, VOID] or t == any_t
 
 
 func make(which: Info, args: Array = []) -> Type:
-	var key := which.key
+	var id := which.key
 	var lib := which.lib
-	var open := false
 	if not args.is_empty():
-		key += "<"
+		id += "<"
 		for a: Type in args:
-			key += a.key + ","
+			id += a.id + ","
 			lib = lib and _is_lib(a)
-			open = open or a.open
-		key += ">"
-	var t := _keep(key, lib)
+		id += ">"
+	var t := _keep(id, lib)
 	if t.info == null:
 		t.kind = CLASS
 		t.name = which.name
 		t.info = which
-		t.args = args
-		t.open = open
+		_fill(t, args, which.key + "<", ">")
 	return t
 
 
+func _fill(t: Type, args: Array, start: String, end: String) -> void:
+	t.args = args
+	if args.is_empty():
+		return
+	t.key = start
+	for a: Type in args:
+		t.key += a.key + ","
+		t.open = t.open or a.open
+	t.key += end
+
+
 func array(element: Type, rank := 1) -> Type:
-	var t := _keep("%s[%d]" % [element.key, rank], _is_lib(element))
+	var t := _keep("%s[%d]" % [element.id, rank], _is_lib(element))
 	if t.args.is_empty():
 		t.kind = ARRAY
-		t.args = [element]
 		t.rank = rank
-		t.open = element.open
+		_fill(t, [element], "", "[%d]" % rank)
 	return t
 
 
 func nullable(value: Type) -> Type:
 	if value.kind == NULLABLE or is_ref(value) or value.kind == ERR:
 		return value
-	var t := _keep(value.key + "?", _is_lib(value))
+	var t := _keep(value.id + "?", _is_lib(value))
 	if t.args.is_empty():
 		t.kind = NULLABLE
-		t.args = [value]
-		t.open = value.open
+		_fill(t, [value], "", "?")
 	return t
 
 
 func wild(variance: String, bound: Type) -> Type:
-	var t := _keep(variance + bound.key, _is_lib(bound))
+	var t := _keep(variance + bound.id, _is_lib(bound))
 	if t.args.is_empty():
 		t.kind = WILD
 		t.variance = variance
-		t.args = [bound]
-		t.open = bound.open
+		_fill(t, [bound], variance, "")
 	return t
 
 
 func tuple(items: Array, names: Array = []) -> Type:
-	var key := "("
-	var open := false
-	for a: Type in items:
-		key += a.key + ","
-		open = open or a.open
-	if names.any(func(n): return n != ""):
-		var t := Type.new()          # stejný klíč, jen jiná jména prvků
-		t.kind = TUPLE
-		t.args = items
-		t.names = names
-		t.key = key + ")"
-		t.open = open
-		own[t] = t
-		return t
-	var t := _keep(key + ")", false)
+	var id := "("
+	var named := names.any(func(n): return n != "")
+	for i in items.size():
+		id += items[i].id + (" " + names[i] if named else "") + ","
+	var t := _keep(id + ")", false)
 	if t.args.is_empty():
 		t.kind = TUPLE
-		t.args = items
-		t.open = open
+		t.names = names if named else []
+		_fill(t, items, "(", ")")
 	return t
 
 
@@ -247,7 +244,7 @@ func info_of(t: Type) -> Info:
 		PRIM:
 			return info(t.name if not java else JAVA_BOXES[t.name])
 		ARRAY:
-			return info("Array")
+			return info("Array`1") if not java else object_t.info
 		TUPLE:
 			return info("ValueTuple")
 		NULLABLE:

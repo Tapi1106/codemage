@@ -1,602 +1,610 @@
-extends "res://scripts/systems/lang/typed_types.gd"
-## Při překladu vybereme přetížení a doplníme typ i způsob přístupu ke každému uzlu.
-const Signatures = preload("res://scripts/systems/lang/typed_signatures.gd")
+extends "res://scripts/systems/lang/typed_statements.gd"
+## Základ překladu C# a Javy: hlášky, metody a jejich proměnné, přístup k proměnným okolních metod a hledání jmen typů.
+
+const Types = preload("res://scripts/systems/lang/typed_types.gd")
+const Library = preload("res://scripts/systems/lang/typed_library.gd")
+const Parser = preload("res://scripts/systems/lang/typed_parser.gd")
+const JAVA_TWINS := {"string": "String", "bool": "boolean", "Bool": "boolean", "Boolean": "boolean", "Int": "int", "Double": "double",
+	"integer": "int", "object": "Object", "decimal": "double", "Dictionary": "Map", "list": "List", "arraylist": "ArrayList", "Arraylist": "ArrayList",
+	"Hashmap": "HashMap", "hashmap": "HashMap", "uint": "int", "const": "final"}
+const CSHARP_TWINS := {"boolean": "bool", "Boolean": "bool", "Integer": "int", "integer": "int", "Int": "int", "ArrayList": "List", "HashMap": "Dictionary",
+	"Map": "Dictionary", "list": "List", "dictionary": "Dictionary", "Str": "string", "str": "string", "Bool": "bool", "Set": "HashSet", "Scanner": "Console",
+	"RuntimeException": "Exception", "IllegalArgumentException": "ArgumentException"}
+
+
+## Jedna metoda, lambda nebo místní funkce, jak ji vidí překlad.
+class Context extends RefCounted:
+	var code := Code.new()
+	var parent: Context = null
+	var kind := "method"            ## method, lambda, local
+	var info: Info = null
+	var is_static := false
+	var ret: Type = null            ## null = typ výsledku se teprve zjišťuje
+	var rets: Array = []            ## uzly z return, když se typ zjišťuje
+	var scopes: Array = [{}]
+	var caps: Array = []            ## [Local, slot], u lambdy i rámce okolních metod
+	var frames := {}                ## Context -> slot se zachyceným rámcem
+	var loops: Array = []
+	var handlers: Array = []        ## typy výjimek, které kolem někdo chytá (Java)
+	var throws: Array = []
+	var method: Method = null
+	var tparams := {}               ## jméno -> Type
+	var types: Local = null         ## skrytý parametr s typy generické metody C#
+	var checked := false
+	var iterator := false
+	var ctor := false
+	var void_lambda := false
+	var caught: Array = []          ## sloty zachycených výjimek pro samotné throw;
+	var depth := 0                  ## kolik cyklů je kolem
+
+	func wipe() -> void:
+		parent = null
+		info = null
+		scopes = []
+		caps = []
+		frames = {}
+		loops = []
+		method = null
+		types = null
+		rets = []
+
+
 var rt: RefCounted
-var java: bool
-var classes: Dictionary
-var funcs: Array
-var owner := ""
-var expected_return := ""
-var generic := ""
-var loops := 0
-var switches := 0
-var depth := 0
-var bad := false
-var sig := Signatures.new()
-var enums := {}
-var lambda_level := 0
-var next_slot := 0
-var modified := {}
-var captured := {}
-var in_ctor := false
-var handling := 0
-var allowed := []
-var labels := []
-var current_fn := {}
-var switch_result := []
-var bound := ""
+var L: Types
+var java := false
+var ctx: Context
+var globals := {}               ## jméno -> Info tříd programu
+var infos: Array = []           ## všechny třídy hráče
+var spaces := {}                ## načtené jmenné prostory C#
+var imported: Array = []        ## třídy z using static
+var trash: Array = []           ## objekty s kruhovými odkazy, které se po použití programu rozpojí
+var u: Variant = {}             ## nepřiřazené proměnné; null = sem se program nedostane
+var split: Variant = null       ## [stav, když výraz platí, stav, když neplatí]
+var silent := 0                 ## zkouška: chyby se jen počítají
+var trouble := false            ## ve zkoušce nastala chyba
+var errors: Array = []
+var _statement_failed := false
 
 
-func error(n: Dictionary, cs: String, en: String, hc := "Zkontroluj typ a název.", he := "Check the type and name.") -> String:
-	if not bad:
-		rt.report(n.l,n.c,n.s.length(),"type",cs,en,hc,he)
-	bad = true
-	return ""
+# ---------------------------------------------------------------- hlášky
+
+func err(at: Dictionary, cs: String, en: String, hint_cs := "", hint_en := "", code := "type", severity := "error") -> void:
+	if silent > 0:
+		if severity == "error":
+			trouble = true
+		return
+	if severity == "error":
+		if _statement_failed:
+			return
+		_statement_failed = true
+	if hint_cs == "":
+		hint_cs = "Zkontroluj označené místo."
+		hint_en = "Check the marked place."
+	errors.append([at.get("l", 1), at.get("c", 1), at.get("n", 1), code, cs, en, hint_cs, hint_en, severity])
 
 
-func unknown(n: Dictionary, name: String, options: Array) -> String:
+func warn(at: Dictionary, cs: String, en: String, hint_cs: String, hint_en: String) -> void:
+	err(at, cs, en, hint_cs, hint_en, "warning", "warning")
+
+
+func bad() -> Node:
+	var n := Node.new()
+	n.t = L.err_t
+	return n
+
+
+func show(t: Type) -> String:
+	return L.show(t)
+
+
+## Nejpodobnější jméno: překlep, velikost písmen.
+func nearest(name: String, names: Array) -> String:
 	var best := ""
-	var score := 0.3
-	for key: String in options:
-		var ratio := name.to_lower().similarity(key.to_lower())
-		if ratio > score:
-			score = ratio
-			best = key
-	if best != "":
-		return error(n,"Neznámé jméno „%s“." % name,"Unknown name '%s'." % name,"Myslíš %s?" % best,"Did you mean %s?" % best)
-	return error(n,"Neznámé jméno „%s“." % name,"Unknown name '%s'." % name,"Nejdřív ho deklaruj.","Declare it first.")
+	var score := 0.0
+	var low := name.to_lower()
+	for other in names:
+		if other == name or other.begins_with("$"):
+			continue
+		var s := 1.0 if other.to_lower() == low else name.similarity(other)
+		if s < 0.99 and absi(other.length() - name.length()) <= 2 and _is_swap(name, other):
+			s = 0.95
+		if s > score:
+			score = s
+			best = other
+	return best if score >= 0.6 else ""
 
 
-func validate(n: Dictionary,t: String) -> void:
-	if bad:
-		return
-	var key := root(t.trim_suffix("?"))
-	if key in NUM + ["Scanner","IntBinaryOperator","Runnable","int","long","bool","string","char","double","object","Vec2","Mage","World","Enemy","Familiar","Target","StringBuilder","IDisposable","AutoCloseable","Action"] or key in GAME or key in enums or key in EXCEPTIONS:
-		return
-	if key in [generic,classes.get(owner,{}).get("generic","")] and key != "":
-		return
-	var p := params(t)
-	if key in classes or key in MAP or key in LIST or key in FUNCTIONS or key in ["Tuple","Matrix","Iterator","Comparator","Optional","Entry","KeyValuePair","[]"]:
-		var arity: int = 2 if key in MAP or key in ["Entry","KeyValuePair","Function"] else 1
-		if key == "Tuple":
-			arity = p.size()
-		if key == "PriorityQueue" and not java:
-			arity = 2
-		if key in classes:
-			arity = int(classes[key].generic != "")
-		if key in ["BiFunction","Runnable","Func","Action"]:
-			arity = {"BiFunction":3,"Runnable":0}.get(key,p.size())
-		if p.size() == arity:
-			for arg in p:
-				validate(n,arg)
-			return
-	error(n,"Neznámý nebo neúplný typ %s." % t,"Unknown or incomplete type %s." % t)
+func _is_swap(a: String, b: String) -> bool:
+	if a.length() != b.length():
+		return a.similarity(b) >= 0.6
+	var wrong := 0
+	for i in a.length():
+		wrong += int(a[i] != b[i])
+	return wrong <= 2 and a.length() > 2
 
 
-func compatible(t: String, actual: String) -> bool:
-	if t.ends_with(",*>") and root(actual) in FUNCTIONS:
-		return params(t).slice(0,-1) == params(actual).slice(0,-1)
-	if root(t) == "Collector" and root(actual) == "Collector":
-		return first(t) == first(actual)
-	if root(t) == "Collection" and root(actual) in LIST:
-		return first(t) == first(actual)
-	if t == actual or t == "*" or (t == "object" and actual != "void"):
-		return true
-	if actual == "$throw":
-		return true
-	if actual == "null":
-		return not t in NUM + ["bool","void"]
-	if t.ends_with("?"):
-		return compatible(t.left(-1),actual)
-	if not java and actual in ["string?","object?"] and actual.left(-1) == t:
-		return true
-	if t in NUM and actual in NUM:
-		if t in ["byte","short","char","uint"]:
-			return false
-		return NUM.find(actual) <= NUM.find(t) and not (t == "decimal" and actual in ["float","double"])
-	var key := root(actual)
-	if t in classes.get(key,{}).get("lineage",[]):
-		return true
-	if t in EXCEPTIONS and exception_is(t,actual,classes,java):
-		return true
-	if root(t) == "IEnumerable" and key in LIST + ["[]"] and first(t) == first(actual):
-		return true
-	if root(t) == "Map" and key in MAP and params(actual) == params(t):
-		return true
-	return root(t) in {"TreeSet":["Set"],"LinkedHashSet":["Set"],"LinkedList":["List","Deque","Queue"],"PriorityQueue":["Queue"],"HashMap":["Map"],"HashSet":["Set"],"ArrayList":["List","Collection"],"ArrayDeque":["Deque","Queue"]}.get(key,[]) and params(t) == params(actual)
+# ---------------------------------------------------------------- uzly
+
+## Doplní uzlu typ, řádek a výšku podle dětí.
+func made(n: Node, a: Dictionary, t: Type, kids: Array = []) -> Node:
+	n.t = t
+	n.l = a.get("l", 1)
+	for k in kids:
+		if k != null and k.h >= n.h:
+			n.h = k.h + 1
+	return n
 
 
-func require(n: Dictionary,t: String,actual: String) -> void:
-	if actual == "int" and t in ["byte","short","uint"] and n.get("a",{}).get("v") is int:
-		var value: int = n.a.v
-		if value >= 0 and value <= {"short":32767,"byte":127 if java else 255,"uint":4294967295}[t]:
-			return
-	if not bad and not compatible(t,actual):
-		error(n,"Typ %s nejde přiřadit do %s." % [actual,t],"Cannot assign %s to %s." % [actual,t],
-			"Změň typ nebo použij přetypování (%s)." % t,"Change the type or use a cast (%s)." % t)
+func const_node(v: Variant, t: Type, a: Dictionary) -> Node:
+	var n := Const.new()
+	n.cv = v
+	return made(n, a, t)
 
 
-func declare(n: Dictionary,env: Dictionary,ready := true) -> void:
-	if n.has("names"):
-		var parts := params(n.ty)
-		if root(n.ty) not in ["Tuple","KeyValuePair"] or parts.size() != n.names.size():
-			error(n,"Nesouhlasí počet prvků n-tice.","Tuple size mismatch.")
-			return
-		for i in parts.size():
-			if n.names[i] != "_":
-				var item := n.duplicate()
-				item.erase("names")
-				item.name = n.names[i]
-				item.ty = parts[i]
-				declare(item,env)
-		return
-	if env.has(n.name) and not env[n.name].get("global",false):
-		error(n,"Jméno %s už používáš." % n.name,"Name %s is already in use." % n.name)
-	next_slot += 1
-	env[n.name] = {"ty":n.ty,"ready":ready,"fixed":n.get("fixed",false),"slot":next_slot,"level":lambda_level,
-		"constant":n.get("fixed",false) and n.get("a",{}).get("constant",false)}
+func pair(n: Pair, a: Node, b: Node, at: Dictionary, t: Type) -> Node:
+	n.a = a
+	n.b = b
+	return made(n, at, t, [a, b])
 
 
-func condition(n: Dictionary,env: Dictionary) -> void:
-	if n.k == "assign" and n.s == "=":
-		error(n,"V podmínce přiřazuješ hodnotu.","You are assigning in a condition.","Pro porovnání použij ==.","Use == to compare.")
-	elif infer(n,env) != "bool":
-		var kind := "boolean" if java else "bool"
-		error(n,"Podmínka musí být %s." % kind,"The condition must be %s." % kind,"Porovnej hodnotu pomocí ==.","Compare the value with ==.")
+func get_slot(slot: int, t: Type) -> Node:
+	var n := Get.new()
+	n.slot = slot
+	n.t = t
+	return n
 
 
-func check_exception(n: Dictionary,t: String) -> void:
-	require(n,"Exception",t)
-	if java and not compatible("RuntimeException",t) and not allowed.any(func(base): return compatible(base,t)):
-		error(n,"Neošetřená výjimka %s." % t,"Unhandled exception %s." % t,
-			"Zachyť ji v catch nebo přidej throws.","Catch the exception or declare it with throws.")
+func new_slot() -> int:
+	ctx.code.slots += 1
+	return ctx.code.slots - 1
 
 
-func statements(body: Array,env: Dictionary) -> bool:
-	var ended := false
-	for n in body:
-		if bad:
-			break
-		if ended:
-			error(n,"Na tento příkaz se program nedostane.","This statement is unreachable.","Přesuň ho před return.","Move it before return.")
-			break
-		match n.k:
-			"return":
-				require(n,expected_return,infer(n.a,env,expected_return) if not n.a.is_empty() else "void")
-				ended = true
-			"yield","yield_end":
-				if java:
-					if switch_result.is_empty():
-						error(n,"yield patří do switch.","yield requires a switch expression.")
-					else:
-						switch_result[-1] = infer(n.a,env)
-					ended = true
-				elif root(expected_return) != "IEnumerable":
-					error(n,"yield vyžaduje IEnumerable.","yield requires IEnumerable.")
-				else:
-					current_fn.iterator = true
-					if n.k == "yield":
-						require(n,first(expected_return),infer(n.a,env))
-			"throw":
-				if n.a.is_empty():
-					if java or handling == 0:
-						error(n,"Doplň výjimku.","Expected an exception.")
-				else:
-					check_exception(n,infer(n.a,env))
-				ended = true
-			"break","continue":
-				if n.has("label") and n.label not in labels:
-					error(n,"Neznámé návěští.","Unknown label.")
-				if not loops and not (switches and n.k == "break"):
-					error(n,"Tady %s nejde použít." % n.k,"Cannot use %s here." % n.k)
-			"block","group","checked":
-				ended = statements(n.body,env.duplicate() if n.k == "block" else env)
-			"decl":
-				n.boxed = java and n.ty in ALIAS and n.ty not in ["boolean","String","Object"]
-				n.ty = norm(n.ty)
-				var val := infer(n.a,env,n.ty) if not n.a.is_empty() else ""
-				if n.ty == "var":
-					if val in ["","null","void"]:
-						error(n,"U var doplň počáteční hodnotu.","Give var an initial value.")
-					n.ty = val
-				else:
-					validate(n,n.ty)
-					if val != "" and not (n.boxed and val == "null"):
-						require(n,n.ty,val)
-				declare(n,env,val != "")
-			"expr":
-				infer(n.a,env)
-				if n.a.k not in ["assign","call","new","post"] and not (n.a.k == "unary" and n.a.s in ["++","--"]):
-					error(n,"Výraz nemá účinek.","Expression has no effect.")
-			"if":
-				condition(n.a,env)
-				var yes := env.duplicate(true)
-				var no := env.duplicate(true)
-				var y := statements(n.body,yes)
-				var z := statements(n.other,no)
-				for name in env:
-					env[name].ready = (y or yes[name].ready) and (z or no[name].ready)
-				ended = y and z
-			"for","while","do","each":
-				var scope := env.duplicate(true)
-				if n.k == "for" and not n.init.is_empty():
-					statements([n.init],scope)
-				if n.k == "each":
-					var src := infer(n.a,scope)
-					var item := first(src)
-					if src == "string" and not java:
-						item = "char"
-					elif root(src) == "Dictionary":
-						item = src.replace("Dictionary","KeyValuePair")
-					elif root(src) in classes:
-						for base in classes[root(src)].lineage:
-							if root(base) == "Iterable":
-								item = norm(first(base))
-						if item == "":
-							error(n,"Typ není Iterable.","Type is not Iterable.")
-					elif root(src) not in LIST + ["[]"]:
-						error(n,"Cyklus potřebuje kolekci.","Expected an iterable collection.")
-					n.init.ty = item if n.init.ty == "var" else norm(n.init.ty)
-					require(n,n.init.ty,item)
-					declare(n.init,scope)
-				elif not n.a.is_empty():
-					condition(n.a,scope)
-				loops += 1
-				labels.append(n.get("label",""))
-				statements(n.body,scope)
-				if n.k == "for":
-					for inc in n.inc:
-						infer(inc,scope)
-				labels.pop_back()
-				loops -= 1
-			"switch":
-				ended = arms(n,env,false) == "return"
-			"try","using":
-				var scope := env.duplicate()
-				var previous := allowed.size()
-				for h in n.handlers:
-					allowed.append_array(h.get("types",[h.ty]))
-				statements(n.resources,scope)
-				for res in n.resources:
-					var it := "AutoCloseable" if java else "IDisposable"
-					require(res,it,res.ty)
-					res.close = method_index(root(res.ty),"close" if java else "Dispose",[])
-					if res.close < 0:
-						error(res,"Chybí metoda pro uzavření zdroje.","Missing resource cleanup method.")
-				ended = statements(n.body,scope)
-				allowed.resize(previous)
-				for h in n.handlers:
-					var local := env.duplicate()
-					local[h.name] = {"ty":h.ty,"ready":true,"fixed":false}
-					for ty in h.get("types",[h.ty]):
-						require(n,"Exception",ty)
-					if h.has("guard"):
-						condition(h.guard,local)
-					handling += 1
-					ended = statements(h.body,local) and ended
-					handling -= 1
-				ended = statements(n.cleanup,env.duplicate()) or ended
-	return ended
+func fresh_place(v: Local) -> Fresh:
+	var n := Fresh.new()
+	n.slot = v.slot
+	n.cell = v.cell
+	n.t = v.type
+	n.name = v.name
+	v.uses.append(n)
+	return n
 
 
-func check_pattern(n: Dictionary,t: String,env: Dictionary) -> void:
-	if bad:
-		return
-	match n.k:
-		"and","or":
-			check_pattern(n.a,t,env)
-			check_pattern(n.b,t,env)
-		"not":
-			check_pattern(n.a,t,env.duplicate())
-		"relation":
-			binary(n,n.s,t,infer(n.a,env))
-		"type_test":
-			n.ty = t if n.ty == "var" else norm(n.ty)
-			validate(n,n.ty)
-			if n.has("bind"):
-				n.name = n.bind
-				declare(n,env)
-			var fields: Array = classes.get(n.ty,{}).get("primary",[])
-			for i in n.fields.size():
-				var p: Dictionary = n.fields[i]
-				if not p.has("field") and i < fields.size():
-					p.field = fields[i].name
-				var f := field(n.ty,p.get("field",""))
-				if f.is_empty():
-					error(p,"Neznámá složka vzoru.","Unknown pattern component.")
+# ---------------------------------------------------------------- přiřazenost proměnných
+
+func join(a: Variant, b: Variant) -> Variant:
+	if a == null:
+		return b
+	if b == null or b.is_empty() or is_same(a, b):
+		return a
+	return b if a.is_empty() else a.merged(b)
+
+
+func is_set(v: RefCounted) -> bool:
+	return u == null or not u.has(v)
+
+
+func mark_set(v: RefCounted) -> void:
+	if u != null and u.has(v):
+		u = u.duplicate()
+		u.erase(v)
+
+
+func mark_unset(v: RefCounted) -> void:
+	if u != null:
+		u = u.merged({v: true})
+
+
+# ---------------------------------------------------------------- metody a proměnné
+
+func open_context(kind: String, info: Info, is_static: bool, ret: Type) -> Context:
+	var c := Context.new()
+	c.kind = kind
+	c.info = info
+	c.is_static = is_static
+	c.ret = ret
+	c.parent = ctx
+	c.code.result = ret
+	if kind == "local":
+		c.code.slots = 2
+		c.code.first = 2
+	trash.append(c)
+	trash.append(c.code)
+	ctx = c
+	return c
+
+
+func close_context() -> Context:
+	var c := ctx
+	ctx = c.parent
+	return c
+
+
+func push() -> void:
+	ctx.scopes.append({})
+
+
+func pop() -> void:
+	ctx.scopes.pop_back()
+
+
+## Založí místní proměnnou. at = místo jména.
+func declare(name: String, t: Type, at: Dictionary, fixed := "") -> Local:
+	var v := Local.new()
+	v.name = name
+	v.type = t
+	v.home = ctx
+	v.fixed = fixed
+	v.ast = at
+	v.loop = ctx.depth
+	v.slot = new_slot()
+	trash.append(v)
+	if name == "_" and java or name == "":
+		return v
+	_check_shadow(name, at)
+	ctx.scopes[-1][name] = v
+	return v
+
+
+func _check_shadow(name: String, at: Dictionary) -> void:
+	var c := ctx
+	while c != null:
+		for scope: Dictionary in c.scopes:
+			var other: Variant = scope.get(name)
+			if other is Local and not (java and other.pattern and u != null and u.has(other)):
+				if c != ctx and not java and ("static" in c.code.name or true):
+					# C# od verze 8 dovolí lambdě a místní funkci překrýt vnější jméno.
 					return
-				check_pattern(p,f.ty,env)
-		_:
-			if java and t in enums and n.get("name") in enums[t]:
-				n.k = "literal"
-				n.ty = t
-				n.v = enums[t].find(n.name) if t in ["Element","Event"] else n.name
-			else:
-				require(n,t,infer(n,env))
+				err(at, "Jméno %s už v této metodě je." % name, "The name %s is already used in this method." % name,
+					"Zvol jiné jméno, nebo smaž typ a proměnnou jen přiřaď.", "Choose another name, or remove the type to assign the existing variable.", "name")
+				return
+		if c.kind == "method":
+			break
+		c = c.parent
 
 
-func arms(n: Dictionary,env: Dictionary,expression_mode: bool,want := "") -> String:
-	var test := infer(n.a,env)
-	var result := ""
-	var fallback := false
-	var ends := true
-	var remaining: Array = classes.get(test,{}).get("permits",[]).duplicate()
-	switches += 1
-	for arm in n.arms:
-		var local := env.duplicate()
-		if arm.key.is_empty():
-			fallback = true
-		else:
-			check_pattern(arm.key,test,local)
-			if arm.has("guard"):
-				condition(arm.guard,local)
-			elif arm.key.k == "type_test":
-				remaining.erase(arm.key.ty)
-		if expression_mode:
-			var ty := ""
-			if arm.has("a"):
-				ty = infer(arm.a,local,want)
-			else:
-				switch_result.append("")
-				if not statements(arm.body,local):
-					error(n,"Ve větvi chybí yield.","Missing yield in switch arm.")
-				ty = switch_result.pop_back()
-			if ty == "$throw":
-				continue
-			if want not in ["","var","*"]:
-				require(n,want,ty)
-				result = want
-			elif result == "" or compatible(ty,result):
-				result = ty
-			else:
-				require(n,result,ty)
-		else:
-			ends = statements(arm.body,local) and ends
-	switches -= 1
-	if java and not classes.get(test,{}).get("permits",[]).is_empty() and remaining.is_empty():
-		fallback = true
-	if expression_mode and not fallback and not (test in enums and n.arms.size() == enums[test].size()):
-		return error(n,"Doplň výchozí větev switch.","Add a default switch arm.")
-	return result if expression_mode else ("return" if fallback and ends else "")
-
-
-func infer(n: Dictionary,env: Dictionary,want := "") -> String:
-	if bad or n.is_empty():
-		return ""
-	depth += 1
-	if depth > 80:
-		return error(n,"Výraz je příliš hluboký.","Expression is too deeply nested.")
-	var t := expression(n,env,want)
-	depth -= 1
-	if t.length() > 400 or t.count("<") > 24 or t.count("[]") > 16:
-		return error(n,"Typ je příliš složitý.","Type too complex.")
-	n.ty = t
-	return t
-
-func writable(n: Dictionary,env: Dictionary) -> void:
-	if n.k == "tuple":
-		for item in n.args:
-			writable(item,env)
-		return
-	if n.k not in ["member","index","name"] or n.get("static_type",false) or n.get("fixed",false) or n.s == "?.":
-		error(n,"Tuto hodnotu nelze změnit.","This value cannot be changed.","Použij proměnnou bez const nebo final.","Use a variable without const or final.")
-	if n.k == "name" and n.name in env:
-		var local: Dictionary = env[n.name]
-		if java and local.ready and local.has("slot"):
-			modified[local.slot] = true
-			if local.slot in captured:
-				capture_error(n)
-		local.ready = true
-
-
-func capture_error(n: Dictionary) -> String:
-	return error(n,"Lambda zachycuje proměnnou, která se mění.","Lambda captures a variable that changes.",
-		"Ulož hodnotu do nové proměnné final.","Copy the value into a final variable.")
-
-
-func binary(n: Dictionary,op: String,x: String,y: String) -> String:
-	if x in classes and not candidates(x,"operator"+op).is_empty():
-		n.fn = method_index(x,"operator"+op,[x,y])
-		if n.fn >= 0:
-			return funcs[n.fn].ty
-	if op in ["<",">","<=",">="] and x.trim_suffix("?") in NUM and y.trim_suffix("?") in NUM:
-		return "bool"
-	if op == "+" and "string" in [x.trim_suffix("?"),y.trim_suffix("?")] and not "void" in [x,y]:
-		return "string"
-	if op == "??":
-		var t := x.trim_suffix("?")
-		require(n,t,y)
-		return t
-	if op in ["==","!="]:
-		if java and x == "string" and y == "string" and rt._diagnostics.size() < 15:
-			rt.report(n.l,n.c,2,"identity","Porovnáváš totožnost textů.","You are comparing string identities.","Pro obsah použij equals.","Use equals for content.","warning")
-		if compatible(x,y) or compatible(y,x) or (java and "null" in [x,y]):
-			return "bool"
-	elif x == "bool" and y == "bool" and op in ["&&","||","&","|","^"]:
-		return "bool"
-	elif x in NUM and y in NUM:
-		if op in ["<",">","<=",">="]:
-			return "bool"
-		if op in ["+","-","*","/","%"]:
-			return promote(x,y)
-		if "double" not in [x,y]:
-			if op in ["<<",">>",">>>"]:
-				return "long" if x == "long" else "int"
-			if op in ["&","|","^"]:
-				return promote(x,y)
-	return error(n,"Operátor %s nespojí %s a %s." % [op,x,y],"Operator %s cannot combine %s and %s." % [op,x,y])
-
-
-func field(obj: String,name: String) -> Dictionary:
-	for base in classes.get(root(obj),{}).get("lineage",[]):
-		var f: Dictionary = classes.get(base,{}).get("fields",{}).get(name,{})
-		if not f.is_empty():
-			return f
-	return {}
-
-
-func property_type(n: Dictionary,obj: String) -> String:
-	var name: String = n.name
-	n.fixed = true
-	if root(obj) == "Tuple":
-		var idx: int = rt.tuples.get(obj,[]).find(name)
-		if name.begins_with("Item"):
-			idx = int(name.substr(4))-1
-		if idx >= 0 and idx < params(obj).size():
-			n.tuple_index = idx
-			return params(obj)[idx]
-	if root(obj) == "Grouping" and name == "Key":
-		return params(obj)[1]
-	if obj == "StringComparison" and name == "OrdinalIgnoreCase":
-		n.v = name
-		return obj
-	if obj == "System" and name == "in":
-		n.v = "stdin"
-		return "InputStream"
-	if name == "class" and obj in classes:
-		n.v = obj
-		return "Class<"+obj+">"
-	if obj == "Type" and name == "Name":
-		return "string"
-	if name == "ParamName" and compatible("ArgumentException",obj):
-		return "string"
-	if obj in enums and name in enums[obj]:
-		n.v = enums[obj].find(name) if obj in ["Element","Event"] else name
-		return obj
-	if obj == "System" and name == "out":
-		n.static_type = true
-		return "System.out"
-	if obj in ["Integer","int","long","Long"] and name in (["MAX_VALUE","MIN_VALUE"] if java else ["MaxValue","MinValue"]):
-		var wide := obj.to_lower() == "long"
-		n.v = 9223372036854775807 if wide else 2147483647
-		if name.to_lower().begins_with("min"):
-			n.v = -n.v - 1
-		return "long" if wide else "int"
-	if obj == "Math" and name in ["PI","E"]:
-		n.v = PI if name == "PI" else exp(1)
-		return "double"
-	if obj == "Vec2" and name in (["x","y"] if java else ["X","Y"]):
-		return "double"
-	if not java and name == "Message" and compatible("Exception",obj):
-		return "string"
-	if obj in GAME:
-		var key := name if java else lower(name)
-		if key in GAME[obj]:
-			n.fixed = false
-			n.field = key
-			return GAME[obj][key]
-	var f := field(obj,name)
-	if not f.is_empty():
-		var own: bool = in_ctor and owner == f.owner and (n.get("implicit",false) or n.get("a",{}).get("name") == "this")
-		n.fixed = "const" in f.mods or (("readonly" in f.mods or "final" in f.mods) and (not own or not f.get("getter",{}).is_empty() or (java and not f.a.is_empty()))) or (f.get("private_set",false) and owner != f.owner)
-		if f.has("setter"):
-			n.setter_owner = f.owner
-		n.field = name
-		if "static" in f.mods:
-			n.storage = f.owner
-		if not f.get("getter",{}).is_empty():
-			n.getter_owner = f.owner
-		return substitute(f.ty,classes[root(obj)].generic,first(obj))
-	if not java and name == "Length" and obj == "StringBuilder":
-		n.fixed = false
-		n.builder_length = true
-		return "int"
-	if name == "Length" and root(obj) == "Matrix":
-		return "int"
-	if name == ("length" if java else "Length") and (obj.ends_with("[]") or (not java and obj in ["string","StringBuilder"])):
-		return "int"
-	if not java:
-		if name == "Count" and root(obj) in LIST + MAP:
-			return "int"
-		if name in ["Keys","Values"] and root(obj) == "Dictionary" and params(obj).size() == 2:
-			return "IEnumerable<" + params(obj)[int(name == "Values")] + ">"
-		if root(obj) == "KeyValuePair" and name in ["Key","Value"] and params(obj).size() == 2:
-			return params(obj)[int(name == "Value")]
-		if obj.ends_with("?") and name in ["HasValue","Value"]:
-			return "bool" if name == "HasValue" else obj.left(-1)
-		if obj in EXCEPTIONS and name == "Message":
-			return "string"
-	return unknown(n,name,classes.get(obj,{}).get("fields",{}).keys())
-
-
-func method_index(obj: String,name: String,types: Array) -> int:
-	for i in funcs.size():
-		var f: Dictionary = funcs[i]
-		if f.owner == obj and f.name == name and f.params.map(func(p): return p.ty) == types:
-			return i
-	return -1
-
-
-func candidates(obj: String,name: String) -> Array:
-	var choices := []
-	for base in classes.get(root(obj),{}).get("lineage",[root(obj)]):
-		for i in funcs.size():
-			if funcs[i].owner == base and funcs[i].name == name:
-				choices.append(i)
-	return choices
-
-
-func bind_arguments(n: Dictionary,f: Dictionary,actual: Array) -> Array:
-	var result := []
-	var pos := 0
-	var used := {}
-	for i in actual.size():
-		var a: Dictionary = n.args[i]
-		var at := pos
-		if a.has("named"):
-			at = f.params.map(func(p): return p.name).find(a.named)
-		if at < 0 or at >= f.params.size() or used.has(at):
-			return []
-		var p: Dictionary = f.params[at]
-		var spread: bool = p.get("variadic",false) and (actual[i] != p.ty or i+1 < actual.size())
-		result.append([at,first(p.ty) if spread else p.ty,spread])
-		if not spread:
-			used[at] = true
-			pos += 1
-	for i in f.params.size():
-		var p: Dictionary = f.params[i]
-		if not used.has(i) and not p.has("optional") and not p.get("variadic",false):
-			return []
-	return [result]
-
-
-func mismatch(n: Dictionary,name: String) -> String:
-	return error(n,"Volání %s nesedí." % name,"No matching call to %s." % name,"Zkontroluj počet a typy argumentů.","Check the number and types of arguments.")
-
-
-func check_args(n: Dictionary,types: Array,env: Dictionary) -> void:
-	if n.args.size() != types.size():
-		mismatch(n,n.get("method",n.s))
-		return
-	for i in types.size():
-		var a: Dictionary = n.args[i]
-		var t: String = types[i]
-		if (a.k == "out") != t.begins_with("out ") or (a.k == "ref") != t.begins_with("ref "):
-			mismatch(n,n.s)
-			return
-		t = t.trim_prefix("out ").trim_prefix("ref ")
-		var actual := infer(a,env,t)
-		if actual == "void" or (a.k == "out" and actual != t):
-			mismatch(n,n.s)
-		require(a,t,actual)
-
-
-func callable_signature(t: String) -> Array:
-	var parts := params(t)
-	match root(t):
-		"IntBinaryOperator": return ["int","int","int"]
-		"UnaryOperator": return parts + parts
-		"Comparator": return parts + parts + ["int"]
-		"Action","Runnable","Consumer": return parts + ["void"]
-		"Predicate": return parts + ["bool"]
-		"Func","Function","Supplier","BiFunction": return parts
-	if java and classes.get(t,{}).get("k") == "interface":
-		var methods := funcs.filter(func(f): return f.owner == t and "abstract" in f.mods)
-		if methods.size() == 1:
-			return methods[0].params.map(func(p): return p.ty) + [methods[0].ty]
+## Místní proměnná nebo místní třída podle jména: [Local nebo Info, Context], prázdné pole = není.
+func find_local(name: String, from: Context) -> Array:
+	var c := from
+	while c != null:
+		for i in range(c.scopes.size() - 1, -1, -1):
+			if c.scopes[i].has(name):
+				var v: Variant = c.scopes[i][name]
+				if v is Local and v.pattern and java and u != null and u.has(v):
+					continue
+				return [v, c]
+		if c.kind == "method":
+			break
+		c = c.parent
 	return []
 
 
-# Konkrétní výrazy kontroluje potomek.
-func expression(n: Dictionary,_env: Dictionary,_want: String) -> String:
-	return error(n,"Neplatný výraz.","Invalid expression.")
+## Uzel, který čte a zapisuje proměnnou, ať je v kterékoli okolní metodě.
+func reach(v: Local, from: Context) -> Place:
+	if v.home == from:
+		var n := Get.new()
+		n.slot = v.slot
+		n.cell = v.cell or v.by_ref
+		n.t = v.type
+		n.name = v.name
+		if not v.by_ref:
+			v.uses.append(n)
+		return n
+	match from.kind:
+		"local":
+			var n := Far.new()
+			n.inner = reach(v, from.parent)
+			n.t = v.type
+			n.h = n.inner.h + 1
+			return n
+		"lambda":
+			var slot := _capture(v, from)
+			var n := Get.new()
+			n.slot = slot
+			n.cell = not java or v.by_ref
+			n.t = v.type
+			n.name = v.name
+			return n
+	var n := Captured.new()
+	n.local = v
+	n.owner = _captured_owner(v, from)
+	n.t = v.type
+	n.h = n.owner.h + 1
+	return n
+
+
+func _capture(v: Local, from: Context) -> int:
+	for c in from.caps:
+		if is_same(c[0], v):
+			return c[1]
+	if not java and not v.by_ref and not v.cell:
+		_make_cell(v)
+	from.code.slots += 1
+	from.caps.append([v, from.code.slots - 1])
+	return from.code.slots - 1
+
+
+func _make_cell(v: Local) -> void:
+	v.cell = true
+	for n in v.uses:
+		n.cell = true
+	if v.parameter:
+		v.home.code.cells.append(v.slot)
+
+
+## Metoda místní třídy najde proměnnou v objektu, který si ji při vzniku uložil.
+func _captured_owner(v: Local, from: Context) -> Node:
+	var hops := 0
+	var info := from.info
+	while info != null:
+		if info.home != null and _visible_from(v, info.home):
+			if not v in info.captured:
+				info.captured.append(v)
+			break
+		info = info.outer
+		hops += 1
+	if hops == 0:
+		return This.new()
+	var n := Outer.new()
+	n.hops = hops
+	return n
+
+
+func _visible_from(v: Local, c: Context) -> bool:
+	while c != null:
+		if v.home == c:
+			return true
+		if c.kind == "method":
+			return false
+		c = c.parent
+	return false
+
+
+## Co si lambda při vzniku uloží: buňky a hodnoty z okolní metody.
+func capture_nodes(c: Context, into: Context) -> Array:
+	var out := []
+	for entry in c.caps:
+		if entry[0] is Local:
+			out.append(_cell_of(entry[0], into))
+		else:
+			out.append(frame_of(entry[0], into))
+	return out
+
+
+func _cell_of(v: Local, from: Context) -> Node:
+	if v.home == from:
+		var n := Cell.new()
+		n.slot = v.slot
+		return n
+	if from.kind == "local":
+		var n := FarCell.new()
+		n.inner = _cell_of(v, from.parent)
+		n.h = n.inner.h + 1
+		return n
+	if from.kind == "lambda":
+		var n := Cell.new()
+		n.slot = _capture(v, from)
+		return n
+	return reach(v, from)
+
+
+## Rámec metody home z metody from.
+func frame_of(home: Context, from: Context) -> Node:
+	if home == from:
+		return Frame.new()
+	if from.kind == "local":
+		var n := FarCell.new()
+		n.inner = frame_of(home, from.parent)
+		n.h = n.inner.h + 1
+		return n
+	for entry in from.caps:
+		if is_same(entry[0], home):
+			var known := Cell.new()
+			known.slot = entry[1]
+			return known
+	from.code.slots += 1
+	from.caps.append([home, from.code.slots - 1])
+	var n := Cell.new()
+	n.slot = from.code.slots - 1
+	return n
+
+
+# ---------------------------------------------------------------- typy z kódu
+
+func type_of(a: Dictionary, may_void := false) -> Type:
+	match a.k:
+		"bad":
+			return L.err_t
+		"arr_ty":
+			var element := type_of(a.a)
+			return element if element.kind == ERR else L.array(element, a.rank)
+		"null_ty":
+			return L.nullable(type_of(a.a))
+		"tup_ty":
+			var items := []
+			for x in a.items:
+				items.append(type_of(x))
+			return L.tuple(items, a.names)
+		"wild":
+			return L.any_t if a.v == "" else L.wild(a.v, type_of(a.a))
+	var name: String = a.s
+	if name == "void":
+		if not may_void:
+			err(a, "Typ void smí mít jen metoda.", "Only a method can be void.")
+		return L.void_t
+	if a.args.is_empty():
+		var simple: Variant = L.prims.get("bool" if name == "boolean" and java else name)
+		if simple != null and not (java and name == "bool"):
+			return simple
+		if not java and name == "string":
+			return L.string_t
+		if not java and name == "object":
+			return L.object_t
+		var v := _type_variable(name)
+		if v != null:
+			return v
+	var args := []
+	for x in a.args:
+		var t := type_of(x)
+		if java and t.kind == PRIM:
+			err(x, "Do <> nejde dát %s." % show(t), "%s cannot be used inside <>." % show(t), "Napiš %s." % L.JAVA_BOXES[t.name], "Write %s." % L.JAVA_BOXES[t.name])
+			t = L.boxed(t)
+		elif not java and t.kind == VOID:
+			t = L.err_t
+		args.append(t)
+	var info := find_type(name, args.size())
+	if info == null:
+		_unknown_type(a, name)
+		return L.err_t
+	if args.size() != info.tparams.size() and not (java and args.is_empty()) and not a.has("generic_open"):
+		var count := info.tparams.size()
+		if java and a.has("generic") and args.is_empty():
+			return L.make(info)
+		if count == 0:
+			err(a, "Typ %s nemá typové parametry." % info.name, "The type %s takes no type arguments." % info.name, "Smaž <…>.", "Remove <…>.")
+		else:
+			err(a, "Typ %s chce v <> %d %s." % [info.name, count, "typ" if count == 1 else "typy"], "The type %s needs %d type argument(s) in <>." % [info.name, count],
+				"Napiš například %s<%s>." % [info.name, ", ".join(["string", "int", "int", "int"].slice(0, count)) if not java else ", ".join(["String", "Integer", "Integer", "Integer"].slice(0, count))],
+				"Write for example %s<%s>." % [info.name, ", ".join(["string", "int", "int", "int"].slice(0, count)) if not java else ", ".join(["String", "Integer", "Integer", "Integer"].slice(0, count))])
+		return L.err_t
+	if not args.is_empty():
+		_check_bounds(info, args, a)
+	return L.make(info, args)
+
+
+func _check_bounds(info: Info, args: Array, a: Dictionary) -> void:
+	var map := {}
+	for i in args.size():
+		map[info.tparams[i].key] = args[i]
+	for i in args.size():
+		var t: Type = args[i]
+		if t.kind == WILD:
+			continue
+		if not L.allowed(info.tparams[i], t, map) or not java and "new" in info.tparams[i].rules and not has_default_constructor(t):
+			err(a.args[i], "Typ %s nesplňuje omezení parametru %s." % [show(t), info.tparams[i].name], "The type %s does not satisfy the constraint of %s." % [show(t), info.tparams[i].name],
+				"Podívej se, co po něm třída %s chce." % info.name, "Look at what the class %s requires from it." % info.name)
+			return
+
+
+func has_default_constructor(t: Type) -> bool:
+	if t.kind == VAR:
+		return "new" in t.rules or "struct" in t.rules
+	if t.kind != CLASS or not L.is_ref(t):
+		return t.kind != ARRAY
+	if t.info.is_abstract():
+		return false
+	L.members(t.info)
+	return t.info.ctors.is_empty() or t.info.ctors.any(func(m): return m.least == 0)
+
+
+func _type_variable(name: String) -> Type:
+	var c := ctx
+	while c != null:
+		if c.tparams.has(name):
+			return c.tparams[name]
+		if c.kind == "method" and c.info != null and c.info.home != null and _class_variable(name, c.info) == null:
+			c = c.info.home
+			continue
+		c = c.parent if c.kind != "method" else null
+	return _class_variable(name, ctx.info) if ctx != null else null
+
+
+func _class_variable(name: String, info: Info) -> Type:
+	while info != null:
+		for t: Type in info.tparams:
+			if t.name == name:
+				return t
+		if java and info.kind in ["record", "enum", "interface"]:
+			break
+		info = info.outer
+	return null
+
+
+## Třída podle jména: místní, vnořená, z programu, z knihovny.
+func find_type(name: String, count := 0) -> Info:
+	if "." in name:
+		var outer := find_type(name.get_slice(".", 0))
+		var rest := name.substr(name.find(".") + 1)
+		if outer != null:
+			while outer != null and rest != "":
+				var part := rest.get_slice(".", 0)
+				rest = rest.substr(part.length() + 1) if "." in rest else ""
+				outer = _nested(outer, part)
+			return outer
+		var whole := L.generic(name, count) if L.known(name) else null
+		if whole != null:
+			return whole
+		var last := name.get_slice(".", name.get_slice_count(".") - 1)     # System.Text.StringBuilder
+		var full := L.generic(last, count)
+		return full if full != null and full.full.get_slice("`", 0) == name else null
+	var c := ctx
+	while c != null:
+		var found := find_local("class " + name, c)
+		if not found.is_empty():
+			return found[0]
+		var info := c.info
+		while info != null:
+			if info.name == name and info.name != "":
+				return info
+			var inner := _nested(info, name)
+			if inner != null:
+				return inner
+			if info.home != null:
+				break
+			info = info.outer
+		c = info.home if info != null else null
+	if globals.has(name):
+		return globals[name]
+	var lib := L.generic(name, count)
+	if lib != null and (lib.name != name or name == "Functions" or name in ["Enumerable", "KeyCollection", "ValueCollection", "CollectionExtensions"] and name != "Enumerable" or "." in lib.key and java):
+		if not L.aliases.has(name):
+			return null
+	return lib
+
+
+func _nested(info: Info, name: String) -> Info:
+	if info.nested.has(name):
+		return info.nested[name]
+	if info.lib:
+		return L.info(info.name + "." + name) if L.known(info.name + "." + name) else null
+	if info.base != null and info.base.info != null:
+		var found := _nested(info.base.info, name)
+		if found != null:
+			return found
+	for i in info.ifaces:
+		if i.info != null:
+			var found := _nested(i.info, name)
+			if found != null:
+				return found
+	return null
+
+
+func _unknown_type(a: Dictionary, name: String) -> void:
+	var twins: Dictionary = JAVA_TWINS if java else CSHARP_TWINS
+	if twins.has(name):
+		err(a, "Typ %s v %s není." % [name, "Javě" if java else "C#"], "%s has no type %s." % ["Java" if java else "C#", name],
+			"Napiš %s." % twins[name], "Write %s." % twins[name], "name")
+		return
+	var close := nearest(name, type_names())
+	if close != "":
+		err(a, "Neznámý typ %s." % name, "Unknown type %s." % name, "Nemyslíš %s?" % close, "Did you mean %s?" % close, "name")
+	else:
+		err(a, "Neznámý typ %s." % name, "Unknown type %s." % name, "Zkontroluj jméno, nebo třídu %s napiš." % name, "Check the name or write the class %s." % name, "name")
+
+
+func type_names() -> Array:
+	var out := globals.keys()
+	out.append_array(["int", "double", "long", "char", "float"])
+	out.append_array(["boolean", "String", "Integer", "ArrayList", "HashMap", "HashSet", "List", "Map", "Set", "ArrayDeque", "StringBuilder", "Scanner", "Exception", "System", "Math", "Arrays", "Collections", "Element", "Mage", "World", "Enemy", "Vec2"] if java else
+		["bool", "string", "decimal", "List", "Dictionary", "HashSet", "Queue", "Stack", "StringBuilder", "Console", "Math", "Exception", "Element", "Mage", "World", "Enemy", "Vec2"])
+	if ctx != null and ctx.info != null:
+		out.append_array(ctx.info.nested.keys())
+	return out
+
+
+## C#: StringBuilder a další chtějí using System.Text;
+func check_space(info: Info, a: Dictionary) -> void:
+	if java or not info.lib or spaces.is_empty():
+		return
+	var space := info.full.get_basename()
+	if space in ["System.Text", "System.Globalization", "System.Diagnostics", "System.Collections.ObjectModel"] and not spaces.has(space):
+		err(a, "Pro %s chybí using." % info.name, "%s needs a using directive." % info.name, "Na začátek programu napiš using %s;" % space, "Write using %s; at the start of the program." % space, "name")

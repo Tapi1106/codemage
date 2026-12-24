@@ -35,6 +35,7 @@ static func of(is_java: bool) -> RefCounted:
 	if not _shared.has(is_java):
 		var made_library = load("res://scripts/systems/lang/typed_library.gd").new()
 		_shared[is_java] = made_library
+		made_library.java = is_java
 		made_library._index(TEXTS[is_java].TEXT)
 		made_library.aliases = TEXTS[is_java].ALIASES
 		made_library.setup(is_java)
@@ -58,6 +59,8 @@ func _index(text: String) -> void:
 		for stop in ["<", " "]:
 			name = name.get_slice(stop, 0)
 		var rest := head[1].substr(name.length())
+		if not java and rest.begins_with("<"):       # C# rozlišuje třídy i podle počtu typových parametrů
+			name += "`%d" % (rest.get_slice(">", 0).count(",") + 1)
 		head[1] = name
 		_texts[name] = [head[0], rest, ""]
 	_texts[head[1]][2] = "; ".join(body)
@@ -65,6 +68,19 @@ func _index(text: String) -> void:
 
 func known(name: String) -> bool:
 	return infos.has(name) or _texts.has(name) or aliases.has(name)
+
+
+## Třída podle jména a počtu typových argumentů: Func<int, bool> je Func`2.
+func generic(name: String, count: int) -> Info:
+	if not java:
+		var full := "%s`%d" % [name, count]
+		if count > 0 and known(full):
+			return info(full)
+		if count == 0 and not known(name):
+			for i in range(1, 4):
+				if known("%s`%d" % [name, i]):
+					return info("%s`%d" % [name, i])
+	return info(name)
 
 
 func info(name: String) -> Info:
@@ -77,12 +93,12 @@ func info(name: String) -> Info:
 	var entry: Array = _texts[name]
 	var out := Info.new()
 	infos[name] = out
-	out.name = name.get_slice(".", name.get_slice_count(".") - 1)
+	out.name = name.get_slice(".", name.get_slice_count(".") - 1).get_slice("`", 0)
 	out.key = name
 	out.lib = true
 	out.kind = entry[0]
 	out.text = entry[2]
-	out.full = name
+	out.full = name if java else "System." + name.get_slice("`", 0)
 	var saved := [_s, _p, _scope]
 	_s = entry[1]
 	_p = 0
@@ -201,11 +217,13 @@ func _member(which: Info) -> void:
 	m.params = _parameters(")")
 	m.least = m.params.reduce(func(n, p): return n + int(not p.optional and not p.variadic), 0)
 	m.ret = _type() if _eat(":") else void_t
-	if _s.substr(_p).strip_edges().begins_with("throws "):
+	var made_by := _word() if _eat("=") else ""
+	if _peek() == "t":
 		_word()
 		m.throws = [_type()]
-	m.unwrap = range(m.params.size()).filter(func(i): return m.params[i].type.key == "String" and m.params[i].mode == "") if java else []
-	var made_by := _word() if _eat("=") else which.prefix + "_" + _lower(name)
+	if java:
+		m.unwrap = range(m.params.size()).filter(func(i): return m.params[i].type.key in ["String", "CharSequence"])
+	m.fn = _function(made_by, which, name)
 	if name == "new":
 		m.ctor = true
 		m.name = which.name
@@ -215,15 +233,26 @@ func _member(which: Info) -> void:
 		if not which.methods.has(name):
 			which.methods[name] = []
 		which.methods[name].append(m)
-	if not is_abstract or _functions.has(made_by):
-		if not _functions.has(made_by):
-			push_error("Knihovna nemá funkci %s (%s.%s)." % [made_by, which.name, name])
-		m.fn = _functions.get(made_by, Callable())
-	if m.params.size() > 0 and m.is_static and _extension:
+	if m.params.size() > 0 and m.params[0].ast.has("this"):
 		m.extension = true
+	if made_by == "api":
+		m.api = name if which.name == "Functions" else which.name + "." + _lower(name)
+		if which.name == "Functions":
+			m.api = _lower(name)
+	elif not m.fn.is_valid() and not is_abstract:
+		push_error("Knihovna nemá funkci pro %s.%s." % [which.name, name])
 
 
-var _extension := false
+## Funkce, která člen provádí: zapsaná za rovnítkem, jinak podle předpony třídy.
+func _function(made_by: String, which: Info, name: String) -> Callable:
+	if made_by != "":
+		return _functions.get(made_by, Callable())
+	for prefix in which.prefix.split("|"):
+		if _functions.has(prefix + "_" + name):
+			return _functions[prefix + "_" + name]
+		if _functions.has(prefix + "_" + _lower(name)):
+			return _functions[prefix + "_" + _lower(name)]
+	return Callable()
 
 
 func _field(which: Info, m: Method) -> void:
@@ -242,7 +271,7 @@ func _field(which: Info, m: Method) -> void:
 	if writable:
 		_word()
 	which.fields[f.name] = f
-	var made_by := which.prefix + "_" + ("item" if f.name == "this" else _lower(f.name))
+	var made_by := ""
 	if _eat("="):
 		var text := _s.substr(_p).strip_edges()
 		if text[0] in "-0123456789'\"":
@@ -258,16 +287,19 @@ func _field(which: Info, m: Method) -> void:
 	f.getter.ret = f.type
 	f.getter.params = f.parameters
 	f.getter.field = f
-	if not _functions.has(made_by):
-		push_error("Knihovna nemá funkci %s (%s.%s)." % [made_by, which.name, f.name])
-	f.getter.fn = _functions.get(made_by, Callable())
+	var shown := "item" if f.name == "this" else f.name
+	f.getter.fn = _function(made_by, which, shown)
+	if not f.getter.fn.is_valid():
+		push_error("Knihovna nemá funkci pro %s.%s." % [which.name, f.name])
 	if writable:
 		f.setter = Method.new()
 		f.setter.name = f.name
 		f.setter.owner = which
 		f.setter.is_static = f.is_static
 		f.setter.ret = void_t
-		f.setter.fn = _functions.get("set_" + made_by, Callable())
+		f.setter.fn = _function("set_" + made_by if made_by != "" else "", which, "set_" + _lower(shown))
+		if not f.setter.fn.is_valid():
+			push_error("Knihovna nemá funkci pro zápis %s.%s." % [which.name, f.name])
 		f.setter.field = f
 
 
@@ -303,7 +335,7 @@ func _eat(s: String) -> bool:
 func _word() -> String:
 	_peek()
 	var start := _p
-	while _p < _s.length() and (_s[_p] == "_" or _s[_p] == "." or _s.unicode_at(_p) > 47 and _s.unicode_at(_p) < 58 or _s[_p].to_lower() != _s[_p].to_upper()):
+	while _p < _s.length() and (_s[_p] in "_.|`" or _s.unicode_at(_p) > 47 and _s.unicode_at(_p) < 58 or _s[_p].to_lower() != _s[_p].to_upper()):
 		if _s[_p] == "." and _s.substr(_p, 3) == "...":
 			break
 		_p += 1
@@ -313,7 +345,6 @@ func _word() -> String:
 func _type_parameters(owner: String) -> Array:
 	var out := []
 	_eat("<")
-	var later := []
 	while true:
 		var variance := "+" if _eat("+") else ("-" if _eat("-") else "")
 		var t := variable(_word(), owner)
@@ -332,6 +363,9 @@ func _parameters(stop: String) -> Array:
 	var out := []
 	while _peek() != stop and _peek() != "":
 		var p := Param.new()
+		if _s.substr(_p, 5) == "this ":
+			_p += 5
+			p.ast = {"this": true}
 		if _s.substr(_p, 4) in ["out ", "ref "]:
 			p.mode = _s.substr(_p, 3)
 			_p += 4
@@ -362,10 +396,12 @@ func _type() -> Type:
 	var t: Type
 	if _eat("("):
 		var items := []
+		var names := []
 		while not _eat(")"):
 			items.append(_type())
+			names.append(_word() if _peek() not in [",", ")"] else "")
 			_eat(",")
-		t = tuple(items)
+		t = tuple(items, names)
 	else:
 		var name := _word()
 		if _scope.has(name):
@@ -375,16 +411,16 @@ func _type() -> Type:
 		elif name == "void":
 			return void_t
 		else:
-			var which := info(name)
-			if which == null:
-				push_error("Knihovna nezná typ %s v popisu %s" % [name, _s])
-				return object_t
 			var args := []
 			if _peek() == "<":
 				_p += 1
 				while not _eat(">"):
 					args.append(_type())
 					_eat(",")
+			var which := info(name) if args.is_empty() else generic(name, args.size())
+			if which == null:
+				push_error("Knihovna nezná typ %s v popisu %s" % [name, _s])
+				return object_t
 			t = make(which, args)
 	while true:
 		if _s.substr(_p, 1) == "[" and _s.substr(_p, 2) == "[]":

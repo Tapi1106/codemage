@@ -10,6 +10,7 @@ class Type extends RefCounted:
 	var args: Array = []            ## typové argumenty, prvek pole, prvky n-tice, hodnota za otazníkem, mez zástupce ?
 	var info: Info = null
 	var key := ""                   ## stejný klíč = stejný typ
+	var id := ""                    ## klíč i se jmény prvků n-tic
 	var names: Array = []           ## jména prvků n-tice
 	var bounds: Array = []          ## horní meze typové proměnné
 	var rules: Array = []           ## omezení C#: class, struct, new()
