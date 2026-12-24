@@ -1,0 +1,12 @@
+const values = [2.5, -2.5, 3.5, -3.5, 0.5, -0.5, 0.49999999999999994, -0.2, 1.4999, 2 ** 52 + 1, NaN, -Infinity];
+for (const v of values) console.log(v, Math.round(v), Math.floor(v), Math.ceil(v), Math.trunc(v), Math.sign(v), Math.abs(v));
+console.log(Math.max(), Math.min(), Math.max(1, "5", 3), Math.min(1, NaN), Math.max(...[4, 9, 2]), Math.max(-0, 0), Math.min(0, -0));
+console.log(Math.sqrt(16), Math.sqrt(2), Math.sqrt(-1), Math.cbrt(27), Math.cbrt(-8), Math.hypot(3, 4), Math.hypot(), Math.hypot(1, 2, 3));
+console.log(Math.log10(1000), Math.log2(8), Math.log(Math.E), Math.log(0), Math.log(-1), Math.exp(0), Math.exp(1));
+console.log(Math.PI, Math.E, Math.SQRT2, Math.LN2, Math.LN10, Math.LOG2E, Math.LOG10E, Math.SQRT1_2);
+console.log(Math.sin(0), Math.cos(0), Math.atan2(1, 1), Math.atan2(0, -1), Math.asin(2), Math.sin(Math.PI), Math.cos(Math.PI / 2));
+console.log(Math.imul(0xffffffff, 5), Math.clz32(1), Math.clz32(0), Math.pow(2, 10), Math.pow(7, 3));
+const r = Math.random();
+console.log(r >= 0 && r < 1, typeof r);
+const roll = () => Math.floor(Math.random() * 6) + 1;
+console.log(Array.from({ length: 50 }, roll).every((n) => n >= 1 && n <= 6 && Number.isInteger(n)));

@@ -19,7 +19,7 @@ const NUMBER_LIMIT := 9007199254740991.0
 const MAX_CODE := 16000
 const MAX_OUTPUT := 8192
 const MAX_STEPS := 20000
-const MAX_DEPTH := 32          ## vnoření volání; GDScript sám snese 1024 rámců
+const MAX_DEPTH := 256         ## vnoření volání, stejně jako v C++ (viz on_fresh_stack)
 const MAX_DIAGNOSTICS := 20
 
 
@@ -259,6 +259,17 @@ func tick() -> bool:
 			"Nekončí cyklus nebo rekurze?", "Does the loop or the recursion ever end?")
 		_out_of_steps = true
 	return not _failed
+
+
+## GDScript snese v jednom vlákně jen 1024 vnořených volání a interpret jich na jedno volání hráčovy funkce spotřebuje víc.
+## Když jich interpretu zbývá málo, pokračuje v novém vlákně s prázdným zásobníkem a volající vlákno počká,
+## takže kód pořád běží jen jednou. Vrací, co vrátila práce.
+static func on_fresh_stack(work: Callable) -> Variant:
+	var thread := Thread.new()
+	thread.start(func() -> Variant:
+		Thread.set_thread_safety_checks_enabled(false)   # hlavní vlákno stojí, do scény proto smí i tohle
+		return work.call())
+	return thread.wait_to_finish()
 
 
 func enter_function(name: String) -> bool:

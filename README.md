@@ -1,7 +1,8 @@
 # CodeMage
 
-2.5D pixel-art open-world RPG, ve kterém se učíš C++ nebo Python. V hlavním menu
-vybereš programovací jazyk nové hry, uložené pozice si ho pamatují.
+2.5D pixel-art open-world RPG, ve kterém se učíš C++, Python, JavaScript, C#, Javu, C nebo SQL. V hlavním menu
+vybereš programovací jazyk nové hry, uložené pozice si ho pamatují. Každý jazyk má vlastní úkoly,
+jejich zadavatele a místa ve světě, příručku i kouzla bossů.
 **Kouzla i chování výbavy píšeš jako funkce.**
 
 ## Stáhnout a hrát
@@ -16,7 +17,7 @@ Instalátor stáhne hru, ověří ji a připraví kompilátor C++20 pro druhé d
 ## Co tě čeká ve hře
 
 - **První dějství** používá vestavěný interpret. Postupně se učíš psát kouzla, zkoušet je v soubojích a opravovat chyby v herním editoru.
-- **Druhé dějství** v režimu C++ pracuje se skutečným kompilátorem C++20 a více soubory. V režimu Python používáš vestavěný interpret, konzoli, algoritmy, výjimky a testy s assert.
+- **Druhé dějství** v režimu C++ pracuje se skutečným kompilátorem C++20 a více soubory. Ostatní jazyky používají vestavěný interpret a pokračují celými programy, daty, chybami a testy.
 - **Po dohrání** přijdou generované výzvy v Režimu Mistra s odděleným žebříčkem pro každý jazyk.
 
 | Město Funkcí | Přístav pod Citadelou |

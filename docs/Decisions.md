@@ -1652,3 +1652,21 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Násobek jde po polovinách, aby pixelové písmo zůstalo ostré, a nikdy nenechá oknům méně než 1280×720. Totéž platí pro ruční volbu, takže si hráč nemůže nastavení zvětšit mimo obrazovku.
 - Kód rozhraní počítá v logických jednotkách (`get_viewport_rect().size`), nikdy ne ve skutečných pixelech okna.
 - Stav, kouzla, mapa, úkol a zprávy mají vlastní velikost (`Settings.hud_size`, 50 až 200 %). Když se nastavené velikosti na obrazovku nevejdou, HUD je zmenší, části se nikdy nepřekryjí.
+
+## D-268 – Další programovací jazyky
+
+- Nová hra nabízí i JavaScript, C#, Javu, C a SQL. Svět, příběh, souboje a odměny jsou společné, podle jazyka se mění úkoly, jejich zadavatelé a místa, výuka, příručka, kouzla bossů i háčky výbavy. Jazyk patří k uložené hře a během ní se nemění.
+- Kód hry se neptá na konkrétní jazyk. Vlastnosti jazyka popisuje `profile_<id>.gd` a čte je `CodeLanguage`, úkol nese klíč `code_language`. Další jazyk znamená profil, interpret a obsah, ne podmínky po celé hře.
+- Každý nový jazyk má vlastní interpret v GDScriptu se společným základem `lang_runtime.gd`. Hra nikdy nespouští cizí překladač ani proces, na počítači hráče nemusí být nic nainstalované. C# a Java sdílejí jeden interpret se dvěma nářečími, protože se liší hlavně knihovnou a drobnostmi zápisu.
+- Podmnožina musí být platný kód skutečného jazyka a dávat stejný výsledek. Interprety se porovnávají s node, gcc, JDK 25, .NET 9 a SQLite, vzorová řešení a výpisy úkolů ověřuje `verify.py`. JavaScript nemá `Promise` a `async`, ve hře není na co čekat.
+- Obsah se nepřekládá z C++. Každý jazyk má osnovu podle toho, co je pro něj typické (C ukazatele a paměť, C# LINQ, Java kolekce a rozhraní, JavaScript uzávěry a objekty, SQL spojování a okna). Píše se v `tools/data/languages/<id>/*.py`, JSON ve hře je vygenerovaný.
+- C++ a Python mají polní úkoly původní, aby se nerozbily uložené hry. Ostatní jazyky viz D-269.
+- SQL nemá funkce ani cykly: kouzlo čte tabulky světa a akce vkládá do tabulky `actions`, více řádků z jednoho dotazu hra bere jako cyklus. Pořadí řádků se v úkolech hodnotí, jen když je zadání chce.
+
+## D-269 – Další jazyk je jiná hra
+
+- Kdo dohraje jeden jazyk, nemá v dalším hrát totéž s jiným zápisem. Svět, mapy, bossové a hlavní postavy zůstávají, protože drží hru pohromadě. Mění se všechno kolem nich: kódové úkoly, jejich příběhy, polní zadavatelé, místa a velký příběh.
+- Každý z pěti nových jazyků má vlastní cech s příběhem přes všech 17 oblastí ([LANGUAGE_STORIES.md](LANGUAGE_STORIES.md)): C stroj pod královstvím, JavaScript putovní divadlo, SQL detektivka, C# turnaj, Java obchodní kompanie. Liší se i tím, co hráč nejčastěji dělá. Za poslední kapitolu je památka, předmět s vlastností, kterou jiné vybavení nemá.
+- Polní úkoly nového jazyka jsou vlastní (`game/data/languages/<id>/field_quests.json`), ne přetextované ze společných. Místa se berou z původního katalogu, protože u nich je ověřená dostupnost, a rozdělí se v každém jazyce jinak. Součet odměn oblasti je stejný, takže obtížnost bossů platí dál.
+- Nové druhy úkolů jsou hledání, obrana a hádanka z kódu (`field_errand.gd`), lov může mít pojmenovaného vůdce. Hádanka jde řešit znovu, po chybě dá radu.
+- C++ a Python se nemění.

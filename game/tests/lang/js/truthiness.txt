@@ -1,0 +1,19 @@
+0 ne false false
+-0 ne false false
+NaN ne false false
+ ne false false
+null ne false false
+undefined ne false false
+false ne false false
+0 ano true true
+  ano true true
+[] ano true true
+{} ano true true
+-1 ano true true
+Infinity ano true true
+[Function (anonymous)] ano true true
+default 0 x  3
+2 0  null 3 5
+4
+5 6 7
+{ hp: 10, mana: 4 }

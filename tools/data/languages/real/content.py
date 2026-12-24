@@ -168,18 +168,28 @@ def load(language, data_root, wanted):
                 problems.append("%s: vadná data (%s: %s)" % (job_id, type(error).__name__, error))
 
     for job_id, q in read(folder / "quests.json", {}).items():
-        add(lambda: quest_jobs(job_id, q, language), job_id)
+        if "type" in q:   # příběhy hlavních úkolů kód nemají
+            add(lambda: quest_jobs(job_id, q, language), job_id)
 
-    fields = {q["id"]: q.get("lesson", {}) for q in read(DATA / "field_quests.json", [])}
-    for job_id, variant in read(folder / "field_lessons.json", {}).items():
-        lesson = {**fields.get(job_id, {}), **variant}
-        add(lambda: function_jobs(job_id, "field_lessons", lesson["solution"], lesson["entry"], lesson["tests"], language), job_id)
+    field = read(folder / "field_quests.json", {})
+    for region, tasks in field.get("tasks", {}).items():
+        for i, lesson in enumerate(tasks, 1):
+            job_id = "field_%02d_%d" % (int(region), i)
+            add(lambda: function_jobs(job_id, "field_quests", lesson["solution"], lesson["entry"], lesson["tests"], language), job_id)
+    for q in field.get("quests", []):
+        if "riddle" in q:
+            riddle = q["riddle"]
+            shown = {"type": "predict_output", "code": riddle["code"], "solution": riddle["answers"][riddle["correct"]], "tables": riddle.get("tables", {})}
+            add(lambda: quest_jobs(q["id"], shown, language), q["id"])
 
     broken = read(DATA / "tutorial" / "broken_things.json", {})
     tutorial = {entry["entry"]: entry for entry in [*broken.values(), *read(DATA / "tutorial" / "forest_golem.json", [])]}
     for entry, variant in read(folder / "repairs.json", {}).items():
         lesson = {**tutorial.get(entry, {}), **variant}
-        add(lambda: function_jobs(entry, "repairs", lesson["solution"], lesson.get("entry", entry), lesson["tests"], language),
+        called = lesson.get("entry", entry)
+        if language == "csharp" and called[0].upper() + called[1:] + "(" in lesson["solution"]:   # metody v C# začínají velkým písmenem
+            called = called[0].upper() + called[1:]
+        add(lambda: function_jobs(entry, "repairs", lesson["solution"], called, lesson["tests"], language),
             entry, *[key for key, value in broken.items() if value["entry"] == entry])
 
     for challenge in read(folder / "master.json", {}).get("challenges", []):

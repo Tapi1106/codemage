@@ -1,0 +1,18 @@
+začátek
+konec programu
+TypeError The "callback" argument must be of type function. Received type number (5)
+mikro 1
+mikro 2
+mikro z mikra
+0 první
+1
+argumenty 7 x
+cyklus 0
+cyklus 1
+cyklus 2
+text delay
+50
+mikro po 50
+50+10
+100
+ticks 4

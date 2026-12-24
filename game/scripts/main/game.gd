@@ -61,6 +61,7 @@ const WorldExpedition = preload("res://scripts/world/world_expedition.gd")
 const RegionAdventure = preload("res://scripts/world/region_adventure.gd")
 const SideEncounter = preload("res://scripts/world/side_encounter.gd")
 const FieldSite = preload("res://scripts/world/field_site.gd")
+const FieldErrand = preload("res://scripts/world/field_errand.gd")
 const BrokenThing = preload("res://scripts/world/broken_thing.gd")
 const SunkenWalkway = preload("res://scripts/world/sunken_walkway.gd")
 const WispTrail = preload("res://scripts/world/wisp_trail.gd")
@@ -663,7 +664,7 @@ func _place_field_quests() -> void:
 			contacts[q.giver] = true
 			world.npcs.append({"pos": world.grounded(FieldSite.center(q.contact)), "sprite": q.sprite, "type": q.giver,
 				"display_name": Loc.pick(q, "giver"), "shared_contact": q.get("shared_contact", false)})
-		var site := FieldSite.new()
+		var site: Node3D = FieldErrand.new() if FieldErrand.handles(q.action) else FieldSite.new()
 		site.quest = q
 		site.game = self
 		site.position = world.grounded(FieldSite.center(q.site))

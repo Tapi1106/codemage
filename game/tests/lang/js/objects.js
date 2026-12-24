@@ -1,0 +1,22 @@
+const mage = { name: "Merlin", hp: 10, "mana-pool": 5, 42: "answer", nested: { deep: { deeper: { deepest: 1 } } } };
+console.log(mage, mage.name, mage["mana-pool"], mage[42], mage.missing, mage.nested.deep);
+mage.hp -= 3; mage["level"] = 2; mage.hp++;
+delete mage["mana-pool"];
+console.log(Object.keys(mage), "hp" in mage, "x" in mage, mage.hasOwnProperty("name"), Object.hasOwn(mage, "toString"), "toString" in mage);
+const order = { b: 1, 2: "two", a: 2, 1: "one", "-1": "neg", "01": "str" };
+console.log(order, Object.values(order), Object.entries(order));
+for (const k in order) console.log(k, order[k]);
+const copy = { ...mage, hp: 99, extra: [1, 2] };
+console.log(copy.hp, mage.hp, copy.nested === mage.nested, Object.assign({}, { a: 1 }, null, { b: 2 }, "xy"));
+const x = 1, y = 2, k = "computed";
+console.log({ x, y, [k + 1]: 3, f() { return 1; }, g: () => 2, "quoted key": 1, "ok_1": 2 });
+const acc = { first: "A", last: "B", get full() { return this.first + this.last; }, set full(v) { [this.first, this.last] = v.split(" "); } };
+acc.full = "C D"; console.log(acc.full, acc);
+const frozen = Object.freeze({ a: 1, inner: { b: 2 } });
+frozen.inner.b = 3;
+for (const f of [() => { frozen.a = 2; }, () => { frozen.c = 1; }, () => { delete frozen.a; }, () => { Object.freeze([1]).push(2); }]) try { f(); } catch (e) { console.log(e.message); }
+console.log(frozen, Object.isFrozen(frozen), Object.isFrozen({}));
+console.log(Object.fromEntries([["a", 1], ["b", 2]]), Object.fromEntries(new Map([["m", 1]])), Object.entries({ q: 1 }).map(([k, v]) => k + v));
+const self = { v: 1 }; self.me = self; console.log(self);
+console.log({}, [{}], { a: {} }, { a: [] }, { a: undefined, b: null }, Object.create(null), { a: { b: { c: {} } } }, { a: { b: { c: { d: 1 } } } });
+console.log({ a: 1 }.a, {}.toString(), String({ toString() { return "vlastní"; } }), { valueOf() { return 7; } } * 2, `${{ toString: () => "t" }}`);

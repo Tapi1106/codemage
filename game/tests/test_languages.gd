@@ -3,6 +3,9 @@ extends GutTest
 ## Totéž proti skutečným překladačům dělá tools/data/languages/verify.py.
 
 
+const CheckContent = preload("res://tests/lang/check_content.gd")
+
+
 func after_each() -> void:
 	GameState.new_game()
 
@@ -59,30 +62,61 @@ func test_field_lessons_and_repairs() -> void:
 			assert_false(Quests.evaluate_def(exercise, repair.template).passed, "%s %s: šablona projde" % [language, repair.entry])
 
 
-func test_field_quests_wait_at_other_places() -> void:
-	var field: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
+## D-269: druhá hra v jiném jazyce má jiné zadavatele, příběhy i místa.
+func test_every_language_has_its_own_field_story() -> void:
+	var shared: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/field_quests.json"))
+	var places := {}
+	var told := {}   # název nebo příběh → kdo ho vypráví
+	for original in shared:
+		places[original.id] = original
+		for key in ["title_cs", "story_cs"]:
+			told[original[key]] = "C++"
 	for language in _languages():
 		GameState.new_game(language)
-		for on in [false, true]:
-			Quests.use_world_sites(on)
-			var moved := 0
-			var places := {}
-			for original in field:
-				var quest: Dictionary = Quests.defs[original.id]
-				places[[quest.map, quest.site]] = true
-				if quest.site != original.site or quest.contact != original.contact:
-					moved += 1
-			assert_gt(moved, field.size() * 0.5, language)
-			assert_eq(places.size(), _site_count(field, on), "%s: dva úkoly na jednom místě" % language)
-	Quests.use_world_sites(false)
+		var field: Array = Quests.defs.values().filter(func(q): return q.type == "field")
+		assert_gt(field.size(), 17 * 12 - 1, language)
+		var sites := {}
+		var contacts := {}
+		for quest in field:
+			assert_true(quest.id.begins_with(language), quest.id)
+			for key in ["title_cs", "story_cs"]:
+				assert_false(told.has(quest[key]), "%s: stejný text má %s" % [quest.id, told.get(quest[key], "")])
+				told[quest[key]] = quest.id
+			var place: Dictionary = places[quest.place]
+			assert_eq(quest.map, place.map, quest.id)
+			assert_eq(quest.site, place.site, quest.id)
+			assert_eq(quest.action == "repair", place.action == "repair", quest.id + ": překážka jen tam, kde nezavře cestu")
+			assert_false(sites.has([quest.map, quest.site]), quest.id + ": místo už má jiný úkol")
+			sites[[quest.map, quest.site]] = true
+			assert_eq(contacts.get_or_add([quest.map, quest.contact], quest.giver), quest.giver, quest.id + ": dva zadavatelé na jednom místě")
+			for before in quest.prerequisites:
+				assert_true(Quests.defs.has(before), "%s: %s" % [quest.id, before])
+		var relics := field.filter(func(q): return q.rewards.has("relic"))
+		assert_eq(relics.size(), 1, language + ": jeden závěr příběhu")
+		Quests.use_world_sites(true)
+		var wild := field.filter(func(q): return q.site != q.get("region_site", q.site))
+		assert_gt(wild.size(), 17, language + ": část úkolů je v přírodě")
+		Quests.use_world_sites(false)
 
 
-func _site_count(field: Array, world: bool) -> int:
-	var sites: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/world_field_sites.json")) if world else {}
-	var places := {}
-	for quest in field:
-		places[[quest.map, sites.get(quest.id, quest.site)]] = true
-	return places.size()
+func test_riddles_print_the_right_answer_and_finish_the_quest() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		for quest in Quests.defs.values():
+			if not quest.has("riddle"):
+				continue
+			var riddle: Dictionary = quest.riddle
+			var shown := CheckContent.riddle_quest(language, riddle)
+			assert_true(Quests.evaluate_def(shown, shown.solution).passed, quest.id)
+			for i in riddle.answers.size():
+				if i != int(riddle.correct):
+					assert_false(Quests.evaluate_def(shown, riddle.answers[i]).passed, quest.id + ": druhá správná odpověď")
+			Quests.states[quest.id] = "active"
+			var ask := Quests.pick_node(Quests.RIDDLE + quest.id)
+			assert_eq(ask.choices.size(), riddle.answers.size(), quest.id)
+			Quests.run_actions(ask.choices[int(riddle.correct)].action)
+			assert_eq(Quests.state(quest.id), "done", quest.id)
+			assert_false(Quests.node_by_id(Quests.RIDDLE + quest.id, "right").is_empty(), quest.id)
 
 
 func test_boss_spells_keep_the_original_fight() -> void:

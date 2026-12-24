@@ -54,6 +54,8 @@ func relic_hint() -> String:
 			return "F7 rozsvítí lucernu a odhalí fosforeskující stopy." if Loc.language == "cs" else "F7 lights the lantern and reveals phosphorescent traces."
 		"scribe_seal":
 			return "Při odrazu kouzla do bosse vrátí 6 many." if Loc.language == "cs" else "Restores 6 mana when a reflected spell hits the boss."
+		GUILD_RELIC:
+			return "Zásah do slabiny nepřítele vrátí 3 many, nejvýš jednou za sekundu." if Loc.language == "cs" else "Hitting an enemy's weakness restores 3 mana, at most once per second."
 	return ""
 
 
@@ -65,6 +67,15 @@ static func make_relic(key: String) -> ItemData:
 		item.display_name = "Lucerna Bludičkáře" if Loc.language == "cs" else "Wisp Lantern"
 	else:
 		item.display_name = "Pečetní prsten Písaře" if Loc.language == "cs" else "Scribe's Seal Ring"
+	return item
+
+
+## D-269: památka na příběh cechu, každý jazyk má vlastní předmět.
+const GUILD_RELIC := "guild"
+static func make_guild_relic(relic_def: Dictionary) -> ItemData:
+	var item := create(relic_def.slot, relic_def.tier, false, GameState.region)
+	item.relic = GUILD_RELIC
+	item.display_name = str(relic_def[Loc.language])
 	return item
 
 

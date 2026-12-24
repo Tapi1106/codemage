@@ -217,11 +217,12 @@ func _new_game_page() -> Control:
 	var about := _note(_choice, "", UiTheme.TEXT)
 	about.name = "LanguageAbout"
 	about.custom_minimum_size.y = 56   # dva řádky, aby tlačítka pod popisem neposkakovala
+	var story := _note(_choice, "")
+	story.name = "LanguageStory"
+	story.custom_minimum_size.y = 56
 	var group := ButtonGroup.new()
 	for id: String in CodeLanguage.playable():
-		languages.add_child(_language_card(id, about, group))
-	_note(_choice, "Podle jazyka se mění úkoly, jejich místa, příručka i kouzla bossů." if cs
-		else "The language changes the quests, their places, the guide and the boss spells.")
+		languages.add_child(_language_card(id, about, story, group))
 	_choice.add_child(_gap())
 	var start := UiTheme.make_primary(_button(_choice, "Začít od prologu" if cs else "Start with the prologue",
 		func(): Tutorial.start_new_game(_new_game_language)))
@@ -239,7 +240,7 @@ func _new_game_page() -> Control:
 	return page
 
 
-func _language_card(id: String, about: Label, group: ButtonGroup) -> Button:
+func _language_card(id: String, about: Label, story: Label, group: ButtonGroup) -> Button:
 	var language := CodeLanguage.of(id)
 	var card := Button.new()
 	card.name = "Language_" + id
@@ -253,7 +254,8 @@ func _language_card(id: String, about: Label, group: ButtonGroup) -> Button:
 	card.toggled.connect(func(on: bool):
 		if on:
 			_new_game_language = id
-			about.text = Loc.pick(language.profile, "about"))
+			about.text = Loc.pick(language.profile, "about")
+			story.text = language.story())
 	card.button_pressed = id == _new_game_language
 	return card
 

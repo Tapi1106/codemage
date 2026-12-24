@@ -6,11 +6,12 @@ Hráč si v nové hře vybere jazyk: C++, Python, JavaScript, C#, Java, C nebo S
 
 | Část | Soubor |
 |---|---|
-| Popis jazyka (název, startovní kód, háčky, cesty k datům) | `game/data/languages/<id>/language.json`, čte ho `CodeLanguage` |
-| Obsah jazyka | `game/data/languages/<id>/*.json`, generuje `tools/data/languages/` |
-| Interprety | `game/scripts/systems/lang/`: `js_runtime.gd`, `typed_runtime.gd` (C# a Java), `c_runtime.gd`, `sql_runtime.gd` |
+| Popis jazyka (název, startovní kód, háčky, klíčová slova) | `game/scripts/systems/lang/profile_<id>.gd`, čte ho `CodeLanguage` |
+| Obsah jazyka | `game/data/languages/<id>/*.json`, generuje `tools/data/languages/`. Jazyk se v menu nabídne, až když existuje jeho `quests.json` |
+| Interprety | `game/scripts/systems/lang/`: `js_*.gd`, `typed_*.gd` s `csharp_runtime.gd` a `java_runtime.gd`, `c_*.gd`, `sql_*.gd` |
 | Společný základ interpretů (limity, hlášky, volání hry) | `game/scripts/systems/lang/lang_runtime.gd` |
-| Porovnání se skutečnými překladači | `game/tests/lang/<id>/` |
+| Porovnání interpretů se skutečnými překladači | `game/tests/lang/<id>/` |
+| Ověření obsahu skutečnými překladači | `tools/data/languages/verify.py` |
 | C++ | `cpplite` (GDExtension), data v `game/data/quests` a dalších původních souborech |
 | Python | `python_runtime.gd` |
 
@@ -126,7 +127,9 @@ Jazyk má:
 | Část | Volání | Počet |
 |---|---|---|
 | úkoly oblastí | `write`, `fix`, `modify`, `blanks`, `parsons`, `predict`, `demo`, `program`, `hack`, `puzzle` | 181, každý kódový úkol z `game/data/quests` |
-| malé úlohy polních úkolů | `field` | aspoň 5 na oblast, rozdělí se jejím polním úkolům |
+| malé úlohy polních úkolů | `field` | aspoň 5 na oblast, rozdělí se jejím opravám a bednám |
+| cech, polní zadavatelé a jejich úkoly | `guild`, `chain` a kroky z `errands.py` | 5 až 7 zadavatelů a 12 až 16 kroků na oblast |
+| příběh hlavních úkolů a bossů | `main` | 27 |
 | témata (Kodex, minilekce, Strom Znalostí, nástěnka) | `topic` | aspoň 23, každá oblast aspoň jedno |
 | oblasti ve Stromu Znalostí | `region` | 17, kde se jméno liší |
 | repliky | `say` | všude, kde původní replika mluví o C++ nebo o jiném tématu |
@@ -175,4 +178,20 @@ Témata mají v první polovině stejná jména klíčů jako Python (`variables
 
 ### Místa
 
-Polní zadavatelé a jejich cíle si v každém jazyce vymění místa v rámci mapy (`Quests._place_field_quests`), C++ a Python mají původní. Hlavní úkoly se stěhují s postavou: kdo úkol zadává, u toho stojí značka.
+Hlavní úkoly se stěhují s postavou: kdo úkol zadává, u toho stojí značka.
+
+Polní úkoly má každý jazyk vlastní, C++ a Python společné (D-269). Příběhy popisuje [LANGUAGE_STORIES.md](LANGUAGE_STORIES.md), vzor je `tools/data/languages/c/pribeh_01.py`. Kde kdo stojí, vybere sestavení z míst v `field_quests.json`, v každém jazyce jinak. Oprava smí jen tam, kde je i původně, protože překážka nesmí zavřít cestu. Zkušenosti, zlato a předměty oblasti dají dohromady totéž co v C++.
+
+| Krok | Co hráč dělá |
+|---|---|
+| `scout` | dojde na místo, prohlédne věc a vrátí se se zprávou |
+| `delivery` | donese něco postavě, odměnu dostane od ní |
+| `gather` | najde 3 až 6 věcí nebo stop kolem místa, každá stopa může mít vlastní zprávu |
+| `riddle` | postava ukáže krátký program a ptá se, co vypíše |
+| `repair` | opraví kód kouzla u překážky na cestě |
+| `cache` | porazí stráže a kódem otevře bednu |
+| `hunt` | porazí smečku, poslední může být pojmenovaný vůdce |
+| `defend` | spustí obranu místa a odrazí 2 až 4 vlny |
+| `trial` | zkušební runa, jen oblasti 2 a 3 |
+
+Kroky jednoho zadavatele jdou za sebou. Kapitoly cechu na sobě nezávisí, jen závěrečná v oblasti 17 chce všechny předchozí. V oblasti 1 začíná cech po úkolu `r1_q02`, ostatní zadavatelé po Strážci Typů.

@@ -1,0 +1,13 @@
+const palindrome = (s) => { const t = [...s.toLowerCase()].filter((c) => c >= "a" && c <= "z").join(""); return t === [...t].reverse().join(""); };
+console.log(palindrome("A man, a plan, a canal: Panama"), palindrome("Mage"));
+const caesar = (s, k) => [...s].map((c) => { const code = c.charCodeAt(0); const base = c >= "a" && c <= "z" ? 97 : c >= "A" && c <= "Z" ? 65 : 0; return base ? String.fromCharCode(((code - base + k + 26) % 26) + base) : c; }).join("");
+console.log(caesar("Hello, World!", 3), caesar(caesar("Hello, World!", 3), -3));
+const words = "the cat and the dog and the bird".split(" "), freq = {}; for (const w of words) freq[w] = (freq[w] || 0) + 1;
+console.log(freq, Object.entries(freq).sort((a, b) => b[1] - a[1])[0]);
+const rle = (s) => { let out = ""; for (let i = 0; i < s.length; ) { let j = i; while (s[j] === s[i]) j++; out += s[i] + (j - i); i = j; } return out; }; console.log(rle("aaabccd"));
+const balanced = (s) => { const st = [], pairs = { ")": "(", "]": "[" }; for (const c of s) { if ("([".includes(c)) st.push(c); else if (pairs[c] && st.pop() !== pairs[c]) return false; } return st.length === 0; }; console.log(balanced("([()])"), balanced("(]"), balanced("("));
+console.log("snake_case_name".split("_").map((w, i) => (i ? w[0].toUpperCase() + w.slice(1) : w)).join(""), "camelCaseName".split("").map((c) => (c === c.toUpperCase() ? "_" + c.toLowerCase() : c)).join(""));
+const roman = (n) => { let r = ""; for (const [s, v] of [["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]]) while (n >= v) { r += s; n -= v; } return r; }; console.log([4, 9, 14, 38].map(roman));
+const table = [["jméno", "hp"], ["Ada", 10], ["Bartoloměj", 7]]; console.log(table.map((r) => r[0].padEnd(12) + String(r[1]).padStart(4)).join("\n"));
+const fizz = Array.from({ length: 15 }, (_, i) => ((i + 1) % 3 ? "" : "Fizz") + ((i + 1) % 5 ? "" : "Buzz") || i + 1); console.log(fizz.join(" "));
+const perms = (s) => (s.length < 2 ? [s] : [...s].flatMap((c, i) => perms(s.slice(0, i) + s.slice(i + 1)).map((p) => c + p))); console.log(perms("abc"));

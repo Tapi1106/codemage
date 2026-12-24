@@ -119,6 +119,20 @@ func data(kind: String) -> Variant:
 	return _data[path]
 
 
+func has_data(kind: String) -> bool:
+	return id not in ["cpp", "python"] and FileAccess.file_exists("%s%s/%s.json" % [DIR, id, kind])
+
+
+## Příběh, který s jazykem hráč zažije (nová hra). Každý další jazyk má vlastní cech (D-269).
+func story() -> String:
+	var cs := Loc.language == "cs"
+	var guild: Variant = data("field_quests").guild if has_data("field_quests") else null
+	if guild == null:
+		return "Příběh: původní dobrodružství CodeMage. Každý další jazyk má vlastní úkoly, lidi i příběh." if cs else \
+			"Story: the original CodeMage adventure. Every other language has its own quests, people and story."
+	return ("Příběh: %s. %s" if cs else "Story: %s. %s") % [guild.name[Loc.language], guild.about[Loc.language]]
+
+
 func curriculum() -> Dictionary:
 	return data("curriculum")
 
