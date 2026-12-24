@@ -69,7 +69,7 @@ func test_every_language_has_its_own_field_story() -> void:
 	var told := {}   # název nebo příběh → kdo ho vypráví
 	for original in shared:
 		places[original.id] = original
-		for key in ["title_cs", "story_cs"]:
+		for key in ["title_cs", "story_cs", "title_en", "story_en"]:
 			told[original[key]] = "C++"
 	for language in _languages():
 		GameState.new_game(language)
@@ -79,7 +79,7 @@ func test_every_language_has_its_own_field_story() -> void:
 		var contacts := {}
 		for quest in field:
 			assert_true(quest.id.begins_with(language), quest.id)
-			for key in ["title_cs", "story_cs"]:
+			for key in ["title_cs", "story_cs", "title_en", "story_en"]:
 				assert_false(told.has(quest[key]), "%s: stejný text má %s" % [quest.id, told.get(quest[key], "")])
 				told[quest[key]] = quest.id
 			var place: Dictionary = places[quest.place]
