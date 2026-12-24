@@ -3679,3 +3679,399 @@ int zapis(int kamen, int stav) {
     if (!(stav == 0 || stav == 1)) return 2;
     return 0;
 }
+### r15_q02
+int zarez(const int *zarezy, int n, int pozice) {
+    if (pozice < 0 || pozice >= n) return -1;
+    return zarezy[pozice];
+}
+### r15_q02
+int zarez(const int *zarezy, int n, int pozice) {
+    if (pozice >= 0 && pozice <= n - 1) {
+        return zarezy[pozice];
+    }
+    return -1;
+}
+### r15_q03
+int beh(const int *tlaky, int n, int mez) {
+    int bezpecne = 0;
+    for (int i = 0; i < n; i++) {
+        if (tlaky[i] > mez) break;
+        bezpecne++;
+    }
+    return bezpecne;
+}
+### r15_q03
+int beh(const int *tlaky, int n, int mez) {
+    int i = 0;
+    while (i < n && tlaky[i] <= mez) {
+        i++;
+    }
+    return i;
+}
+### r15_q05
+int kalibrace(const int *mereni, int n) {
+    int soucet = 0;
+    int pocet = 0;
+    for (int i = 0; i < n; i++) {
+        if (mereni[i] != -1) {
+            soucet += mereni[i];
+            pocet++;
+        }
+    }
+    if (pocet == 0) return 0;
+    return soucet / pocet;
+}
+### r15_q05
+int kalibrace(const int *mereni, int n) {
+    int soucet = 0, platnych = n;
+    for (int i = 0; i < n; i++) {
+        if (mereni[i] < 0) {
+            platnych--;
+            continue;
+        }
+        soucet = soucet + mereni[i];
+    }
+    return platnych > 0 ? soucet / platnych : 0;
+}
+### r15_q06
+int otacky(int n) {
+    return n % 24;
+}
+### r15_q06
+int otacky(int n) {
+    while (n >= 24) {
+        n -= 24;
+    }
+    return n;
+}
+### field_15_1
+int prvni(const int *a, int n) {
+    if (n == 0) return -1;
+    return *a;
+}
+### field_15_2
+int soucet(const int *a, int n) {
+    int s = 0;
+    while (n > 0) s += a[--n];
+    return s;
+}
+### field_15_3
+int rozsah(int x) {
+    if (x >= 2) {
+        if (x <= 8) return 1;
+    }
+    return 0;
+}
+### field_15_4
+int zavada(const int *a, int n) {
+    int i = 0;
+    while (i < n) {
+        if (!a[i]) return i;
+        i++;
+    }
+    return -1;
+}
+### field_15_5
+int mensi(int a, int b) {
+    if (a < b) {
+        return a;
+    }
+    return b;
+}
+### field_15_6
+int dluh(const int zaznamy[], int n) {
+    int pocet = 0;
+    for (int i = 0; i < n; i++) {
+        pocet += zaznamy[i];
+        if (pocet < 0) return -1;
+    }
+    return pocet;
+}
+### r16_q02
+unsigned zhasni(unsigned maska, int i) {
+    return maska & ~(1u << i);
+}
+### r16_q02
+unsigned zhasni(unsigned maska, int i) {
+    unsigned bit = 1u << i;
+    if (maska & bit) {
+        maska -= bit;
+    }
+    return maska;
+}
+### r16_q03
+int pristup(unsigned prukaz, unsigned nutne) {
+    return (prukaz & nutne) == nutne;
+}
+### r16_q03
+int pristup(unsigned prukaz, unsigned nutne) {
+    unsigned chybi = nutne & ~prukaz;
+    if (chybi == 0) {
+        return 1;
+    }
+    return 0;
+}
+### r16_q04
+unsigned hodnost(unsigned pecet) {
+    return (pecet >> 3) & 7u;
+}
+### r16_q04
+unsigned hodnost(unsigned pecet) {
+    return (pecet >> 3) & 0x7;
+}
+### r16_q05
+int odznaky(const unsigned *svitky, int n, unsigned povinne) {
+    if (n == 0) return 0;
+    unsigned spolecne = povinne;
+    for (int i = 0; i < n; i++) {
+        spolecne &= svitky[i];
+    }
+    return spolecne;
+}
+### r16_q05
+int odznaky(const unsigned *svitky, int n, unsigned povinne) {
+    unsigned vysledek = 0;
+    for (int bit = 0; bit < 32 && n > 0; bit++) {
+        unsigned m = 1u << bit;
+        if (!(povinne & m)) continue;
+        int maji = 1;
+        for (int i = 0; i < n; i++) {
+            if ((svitky[i] & m) == 0) maji = 0;
+        }
+        if (maji) vysledek |= m;
+    }
+    return (int)vysledek;
+}
+### r16_q06
+unsigned vloz(unsigned zapis, unsigned hodnota, int posun) {
+    unsigned maska = 3u << posun;
+    zapis &= ~maska;
+    zapis |= hodnota << posun;
+    return zapis;
+}
+### r16_q06
+unsigned vloz(unsigned zapis, unsigned hodnota, int posun) {
+    unsigned dolni = zapis & ((1u << posun) - 1u);
+    unsigned horni = (zapis >> (posun + 2)) << (posun + 2);
+    return horni | ((hodnota & 3u) << posun) | dolni;
+}
+### r16_boss
+unsigned rozhlas(const unsigned *peceti, int n, unsigned vstup) {
+    unsigned kanaly = 0;
+    for (int i = 0; i < n; i++) {
+        unsigned potreba = peceti[i] & 0xFu;
+        if ((vstup & potreba) == potreba) {
+            kanaly |= (peceti[i] >> 4) & 0xFu;
+        }
+    }
+    return kanaly;
+}
+### r16_boss
+static int smi(unsigned pecet, unsigned vstup) {
+    return (pecet & 15) == (pecet & vstup & 15);
+}
+
+unsigned rozhlas(const unsigned *peceti, int n, unsigned vstup) {
+    unsigned maska = 0;
+    int i = 0;
+    while (i < n) {
+        if (smi(peceti[i], vstup)) {
+            maska = maska | ((peceti[i] & 240u) >> 4);
+        }
+        i++;
+    }
+    return maska;
+}
+### field_16_1
+int prvni_bit(unsigned x) {
+    return x % 2;
+}
+### field_16_2
+unsigned rozsvit(unsigned x, int i) {
+    x |= 1u << i;
+    return x;
+}
+### field_16_3
+unsigned dva_bity(unsigned x) {
+    return x % 4;
+}
+### field_16_4
+unsigned bit(unsigned x, int i) {
+    if (x & (1u << i)) {
+        return 1;
+    }
+    return 0;
+}
+### field_16_5
+unsigned ruzne(unsigned a, unsigned b) {
+    return (a & ~b) | (~a & b);
+}
+### field_16_6
+int pujceny(int priznaky, int kamen) {
+    return (priznaky >> kamen) & 1;
+}
+### r15_q04
+static int soucastka_0(int paka, int pojistka) {
+    return paka >= 3 && pojistka == 1;
+}
+static int soucastka_1(int paka, int pojistka) {
+    return paka > 3 && pojistka == 1;
+}
+static int soucastka_2(int paka, int pojistka) {
+    (void)pojistka;
+    return paka >= 3;
+}
+static int over(int (*zmer)(int paka, int pojistka)) {
+    if (zmer(3, 1) != 1) return 0;
+    if (zmer(2, 1) != 0) return 0;
+    if (zmer(3, 0) != 0) return 0;
+    return 1;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_q04
+static int soucastka_0(int paka, int pojistka) {
+    return paka >= 3 && pojistka == 1;
+}
+static int soucastka_1(int paka, int pojistka) {
+    return paka > 3 && pojistka == 1;
+}
+static int soucastka_2(int paka, int pojistka) {
+    (void)pojistka;
+    return paka >= 3;
+}
+static int over(int (*zmer)(int paka, int pojistka)) {
+    int presne = zmer(3, 1) == 1;
+    int bez_pojistky = zmer(5, 0) == 0;
+    int pod_mezi = !zmer(0, 1);
+    return presne && bez_pojistky && pod_mezi;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_q07
+static int soucastka_0(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : (cil > 12 ? 12 : cil);
+}
+static int soucastka_1(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil > 12 ? 12 : cil;
+}
+static int soucastka_2(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : cil;
+}
+static int over(int (*zmer)(int odkud, int krok)) {
+    int ok = 1;
+    if (zmer(5, 2) != 7) ok = 0;
+    if (zmer(2, -5) != 0) ok = 0;
+    if (zmer(10, 9) != 12) ok = 0;
+    return ok;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_q07
+static int soucastka_0(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : (cil > 12 ? 12 : cil);
+}
+static int soucastka_1(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil > 12 ? 12 : cil;
+}
+static int soucastka_2(int odkud, int krok) {
+    int cil = odkud + krok;
+    return cil < 0 ? 0 : cil;
+}
+static int over(int (*zmer)(int odkud, int krok)) {
+    int odkud[] = {6, 0, 12};
+    int krok[] = {-1, -1, 1};
+    int cekam[] = {5, 0, 12};
+    for (int i = 0; i < 3; i++) {
+        if (zmer(odkud[i], krok[i]) != cekam[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    return over(soucastka_0);
+}
+### r15_boss
+static int soucastka_0(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_1(int hmotnost) {
+    if (hmotnost < 0 || hmotnost >= 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_2(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return hmotnost / 4;
+}
+static int soucastka_3(int hmotnost) {
+    if (hmotnost < 0) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int over(int (*zmer)(int hmotnost)) {
+    if (zmer(0) != 0) return 0;
+    if (zmer(1) != 1) return 0;
+    if (zmer(5) != 2) return 0;
+    if (zmer(12) != 3) return 0;
+    if (zmer(13) != -1) return 0;
+    if (zmer(-1) != -1) return 0;
+    return 1;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    if (verze == 3) return over(soucastka_3);
+    return over(soucastka_0);
+}
+### r15_boss
+static int soucastka_0(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_1(int hmotnost) {
+    if (hmotnost < 0 || hmotnost >= 12) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int soucastka_2(int hmotnost) {
+    if (hmotnost < 0 || hmotnost > 12) return -1;
+    return hmotnost / 4;
+}
+static int soucastka_3(int hmotnost) {
+    if (hmotnost < 0) return -1;
+    return (hmotnost + 3) / 4;
+}
+static int over(int (*zmer)(int hmotnost)) {
+    const int hmotnosti[5] = {0, 9, 12, 20, -4};
+    const int zdvihy[5] = {0, 3, 3, -1, -1};
+    int chyb = 0;
+    for (int i = 0; i < 5; i++) {
+        int vyslo = zmer(hmotnosti[i]);
+        if (vyslo != zdvihy[i]) {
+            chyb++;
+        }
+    }
+    return chyb == 0 ? 1 : 0;
+}
+int testy(int verze) {
+    if (verze == 1) return over(soucastka_1);
+    if (verze == 2) return over(soucastka_2);
+    if (verze == 3) return over(soucastka_3);
+    return over(soucastka_0);
+}
