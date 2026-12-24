@@ -412,6 +412,8 @@ func member_of(o: Expr, a: Dictionary, reading: bool, call: bool) -> Expr:
 				err(a, "Typ %s nemá metody ani pole." % show(t), "The type %s has no methods or fields." % show(t), "Použij třídu %s, například %s." % [L.JAVA_BOXES[t.name], _box_example(t, name)], "Use the class %s, for example %s." % [L.JAVA_BOXES[t.name], _box_example(t, name)])
 				return bad()
 		ARRAY:
+			if java and call and name == "clone":
+				return _array_clone(o, t)
 			if name == ("length" if java else "Length"):
 				if call:
 					err(a, "Délka pole je bez závorek.", "The array length has no brackets.", "Napiš %s." % name, "Write %s." % name)
@@ -454,6 +456,23 @@ func member_of(o: Expr, a: Dictionary, reading: bool, call: bool) -> Expr:
 			return g
 	unknown_member(t, name, a, call)
 	return bad()
+
+
+## pole.clone() v Javě vrací stejný typ pole.
+func _array_clone(o: Expr, t: Type) -> Expr:
+	var m := Method.new()
+	m.name = "clone"
+	m.owner = L.object_t.info
+	m.ret = t
+	m.fn = L.function("array_clone")
+	var g := Group.new()
+	g.methods = [m]
+	g.from = t
+	g.target = o
+	g.instance = true
+	g.t = L.hole_t
+	trash.append(m)
+	return g
 
 
 func _field_of(o: Expr, f: Field, t: Type, a: Dictionary, reading: bool) -> Expr:

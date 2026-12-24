@@ -29,6 +29,8 @@ func declare_type(d: Dictionary, outer: Info, home: Context) -> Info:
 			info.inner = not home.is_static
 		else:
 			info.inner = outer != null and not "static" in d.mods and outer.kind != "interface"
+	if java:
+		info.mods.erase("static")                # vnořená třída bez vnějšího objektu, ne statická třída C#
 	_check_class_modifiers(info, d)
 	for p in d.get("tparams", []):
 		var t := L.variable(p.name, info.key)

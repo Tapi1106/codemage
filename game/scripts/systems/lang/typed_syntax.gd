@@ -560,6 +560,11 @@ func _missing_value(t: Token) -> void:
 
 
 func _name() -> Dictionary:
+	if not java and here(1).s == "(":
+		if peek() == "nameof":
+			return _keyword(here())
+		if peek() == "var" and _closing(1) > 0 and here(_closing(1) + 1).s == "=":
+			return _declared_tuple(take())
 	var t := take()
 	var n := node("name", t)
 	n.s = t.s
@@ -574,6 +579,18 @@ func _name() -> Dictionary:
 			index -= 1
 			return _type_value()
 	return n
+
+
+## Kde končí závorka, která začíná na pozici i, nebo -1.
+func _closing(i: int) -> int:
+	var depth := 0
+	while here(i).kind != END:
+		if here(i).kind == MARK:
+			depth += int(here(i).s == "(") - int(here(i).s == ")")
+			if depth == 0:
+				return i
+		i += 1
+	return -1
 
 
 func _type_value() -> Dictionary:

@@ -100,6 +100,7 @@ func _lambda_body(e: Dictionary, inputs: Array, ret: Type, out: Dictionary) -> v
 		out.plain = e.e.k in STATEMENT_KINDS and not e.e.has("paren") or e.e.k == "throw_e"
 		out.value = n.t.kind != VOID
 		out.type = n.shape if n.shape != null else n.t
+		out.firm = n.t
 		if n.cv != null:
 			out.literal = n
 		_finish_value(n, ret, e.e, out)
@@ -115,6 +116,8 @@ func _lambda_body(e: Dictionary, inputs: Array, ret: Type, out: Dictionary) -> v
 	out.value = not types.is_empty() or ctx.rets.is_empty() and u == null
 	out.plain = types.is_empty()
 	out.type = L.common(types) if not types.is_empty() else L.hole_t
+	if java and types.size() == 1:
+		out.firm = ctx.rets.filter(func(r): return r != null)[0].t
 	if out.type == null:
 		out.type = L.err_t if silent == 0 else types[0]
 	if ret != null and ret.kind != VOID and u != null:
@@ -158,6 +161,7 @@ func _group_body(x: Arg, before: Expr, inputs: Array, ret: Type, out: Dictionary
 		n = _java_reference(x.e, before, args, ret, out)
 	out.value = n.t.kind != VOID
 	out.type = n.shape if n.shape != null else n.t
+	out.firm = n.t
 	out.plain = java or n.t.kind == VOID
 	if not java and ret != null and ret.kind != VOID and L.conversion(n.t, ret) not in [SAME, SUB]:
 		err(x.e, "Metoda vrací %s, ale tady je potřeba %s." % [show(n.t), show(ret)], "The method returns %s but %s is needed here." % [show(n.t), show(ret)])
@@ -234,7 +238,7 @@ func given(x: Arg, p: Type) -> Expr:
 			var t: Type = p if x.e.ty.get("s", "") == "var" else type_of(x.e.ty)
 			var v := declare(x.e.name if x.e.name != "_" else "", t, x.e)
 			return _by_reference(fresh_place(v), true, x.a)
-		"loose", "target":
+		"loose", "target", "poly":
 			var n := operand(x.e, p)
 			if n is Group or n is TypeName:
 				return bad()
@@ -346,7 +350,8 @@ func call_node(c: Choice, target: Expr, args: Array, at: Dictionary, g: Group) -
 	if java and not m.tparams.is_empty() and ret.kind == CLASS and not ret.args.is_empty():
 		var open := {}
 		for v: Type in m.tparams:
-			open[v.key] = L.hole_t
+			if c.map.has("~" + v.key):
+				open[v.key] = L.hole_t
 		var shape := L.subst(L.subst(m.ret, open), c.map)
 		if has_hole(shape):
 			n.shape = shape
@@ -369,8 +374,12 @@ func _library_call(c: Choice, target: Expr, ret: Type, at: Dictionary) -> CallLi
 	var wanted := ret
 	if m.tparams.size() == 1 and (m.ret.kind in [PRIM, VOID] or m.ret.key in ["String", "String[1]"]):
 		wanted = c.map.get(m.tparams[0].key, ret)
-	if wanted.kind not in [PRIM, VOID] and wanted.key not in ["String", "Object"] or wanted != ret:
-		n.extra = actual(L.erase(wanted) if java and wanted.kind == VAR else wanted, at)
+	if java and wanted.kind == VAR:
+		wanted = L.erase(wanted)
+	if java or not wanted.open:
+		n.want = wanted
+	else:
+		n.extra = actual(wanted, at)
 	return n
 
 
@@ -426,8 +435,10 @@ func construct_node(t: Type, args: Array, at: Dictionary, want: Type, open: bool
 		n.outer = _given_outer if _given_outer != null else _outer_for(info, at)
 	made(n, at, out, n.args + [n.outer])
 	n.h += 3
-	if open and java and args.all(func(x): return x.kind != ""):
-		n.shape = L.make(info, info.tparams.map(func(_v): return L.hole_t))
+	if open and java:
+		n.shape = L.make(info, info.tparams.map(func(v): return L.hole_t if c.map.has("~" + v.key) else c.map[v.key]))
+		if not has_hole(n.shape):
+			n.shape = null
 	return n
 
 

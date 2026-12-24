@@ -671,7 +671,7 @@ func type_names() -> Array:
 
 ## C#: StringBuilder a další chtějí using System.Text;
 func check_space(info: Info, a: Dictionary) -> void:
-	if java or not info.lib or spaces.is_empty():
+	if java or not info.lib or spaces.is_empty() or "." in a.get("s", ""):
 		return
 	var space := info.full.get_basename()
 	if space in ["System.Text", "System.Globalization", "System.Diagnostics", "System.Collections.ObjectModel"] and not spaces.has(space):

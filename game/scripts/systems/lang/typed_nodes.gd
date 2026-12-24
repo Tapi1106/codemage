@@ -1290,7 +1290,8 @@ class CallLib extends Call:
 	var fn: Callable
 	var unwrap: Array = []
 	var wrap := false
-	var extra: Expr = null          ## skutečný typ výsledku, když ho funkce potřebuje
+	var want: Type                  ## typ výsledku
+	var extra: Expr = null          ## totéž, když závisí na typovém parametru
 
 	func eval(rt, f: Array) -> Variant:
 		rt._steps += 1
@@ -1309,8 +1310,7 @@ class CallLib extends Call:
 		for i in unwrap:
 			if given[i] is JStr:
 				given[i] = given[i].s
-		if extra != null:
-			rt._want = extra.eval(rt, f)
+		rt._want = want if extra == null else extra.eval(rt, f)
 		if a != null and (o is Obj or o is Fn):
 			var v: Variant = rt.call_method(method, o, given)
 			if refs:

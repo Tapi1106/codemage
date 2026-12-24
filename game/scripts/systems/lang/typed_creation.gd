@@ -118,7 +118,7 @@ func compound(e: Dictionary, op: String, b: Dictionary, at: Dictionary, post: bo
 	n.post = post
 	n.name = to.name
 	var x := get_slot(n.left, to.t)
-	n.op = _compound_result(binary(op, x, y if y.cv != null else get_slot(n.right, y.t), at), to.t, y, op, at)
+	n.op = _compound_result(binary(op, x, y if y.cv != null else get_slot(n.right, y.t), at), to.t, y, "<<" if b.is_empty() else op, at)      # ++ převádí zpátky vždycky, jako posun
 	if n.op.t.kind == ERR:
 		return bad()
 	written(to, e)

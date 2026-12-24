@@ -8,7 +8,7 @@ class Arg extends RefCounted:
 	var a := {}                     ## místo pro hlášku
 	var e := {}                     ## výraz
 	var n: Expr = null              ## hotový uzel, null = potřebuje znát typ parametru
-	var kind := ""                  ## lambda, group, loose, target
+	var kind := ""                  ## lambda, group, loose, target, poly
 	var mode := ""
 	var name := ""
 
@@ -20,6 +20,11 @@ class Choice extends RefCounted:
 	var order: Array = []           ## argument -> parametr
 	var types: Array = []           ## argument -> typ parametru po dosazení
 	var missing := ""               ## proč metoda nesedí
+	var weak: Array = []            ## [typ parametru, typ argumentu] odhady, které platí, až když nic lepšího není
+
+
+var _types_key := ""            ## typy parametrů lambd, ve kterých se zrovna překládá
+var _last_try: Choice = null    ## poslední metoda, které argumenty neseděly
 
 
 # ---------------------------------------------------------------- argumenty
@@ -40,6 +45,8 @@ func arguments(list: Array) -> Array:
 			x.kind = "lambda"
 		elif _needs_target(x.e):
 			x.kind = "group" if x.e.k == "mref" else "target"
+		elif java and _is_poly(x.e):
+			_try_poly(x)
 		else:
 			x.n = operand(x.e)
 			if x.mode != "":
@@ -53,6 +60,36 @@ func arguments(list: Array) -> Array:
 				x.kind = "loose"
 		out.append(x)
 	return out
+
+
+## Volání obecné metody Javy s lambdou bez typů: Comparator.comparing(x -> x.cena). Typ x může přijít až z okolí.
+func _is_poly(e: Dictionary) -> bool:
+	return e.k in ["call", "new"] and e.has("args") and e.args.any(func(item): return item.e.k == "lambda" and item.e.params.any(func(p): return not p.has("ty")) or item.e.k == "mref" or _is_poly(item.e))
+
+
+func _try_poly(x: Arg) -> void:
+	var known := poly_type(x.e, null)
+	if known.wrong:
+		x.kind = "poly"
+		return
+	if known.shape != null:
+		x.kind = "loose"
+		x.n = Expr.new()
+		x.n.t = known.t
+		x.n.shape = known.shape
+	else:
+		x.n = operand(x.e)
+
+
+## Typ výrazu pro daný cíl: {t, shape, wrong}. Pamatuje se, aby se vnořená volání nepřekládala pořád dokola.
+func poly_type(e: Dictionary, goal: Type) -> Dictionary:
+	var memo: Dictionary = e.get_or_add("poly", {})
+	var key := _types_key + "#" + (goal.id if goal != null else "")
+	if not memo.has(key):
+		var out := attempt(func(): return operand(e, goal))
+		var n: Expr = out[0]
+		memo[key] = {"t": n.t, "shape": n.shape, "wrong": out[1] or n is TypeName or n is Group or n.t == null or n.t.kind == ERR}
+	return memo[key]
 
 
 ## Výraz, který bez typu z okolí nedává smysl.
@@ -141,20 +178,23 @@ func _single_method(info: Info) -> Variant:
 
 
 func has_hole(t: Type) -> bool:
-	return t.kind == HOLE or t.args.any(has_hole)
+	return L.has_hole(t)
 
 
 ## Co vrací tělo lambdy nebo metoda, když jsou vstupy těchto typů: {type, value, plain, wrong}.
 func body_info(x: Arg, inputs: Array) -> Dictionary:
 	var memo: Dictionary = x.e.get_or_add("memo", {})
-	var key := ""
+	var key := _types_key + "|"
 	for t: Type in inputs:
 		key += t.id + ","
 	if not memo.has(key):
+		var saved := _types_key
+		_types_key = key
 		var out := attempt(func(): return closure(x, inputs, null, null, null))
 		var info: Dictionary = out[0]
 		info.wrong = out[1]
 		memo[key] = info
+		_types_key = saved
 	return memo[key]
 
 
@@ -216,14 +256,17 @@ func _infer(m: Method, vars: Array, args: Array, choice: Choice, want: Type, res
 	while not pending.is_empty():
 		var left := []
 		for item in pending:
-			if not _infer_from(item[0], item[1], bounds, false):
+			if not _infer_from(item[0], item[1], bounds, choice, false):
 				left.append(item)
 		if left.size() == pending.size():
+			if _use_estimates(choice, bounds):
+				continue
 			if java:
 				for item in left:
-					_infer_from(item[0], item[1], bounds, true)
+					_infer_from(item[0], item[1], bounds, choice, true)
 			break
 		pending = left
+	_use_estimates(choice, bounds)
 	for v: Type in vars:
 		if choice.map.has(v.key):
 			continue
@@ -236,7 +279,27 @@ func _infer(m: Method, vars: Array, args: Array, choice: Choice, want: Type, res
 				return false
 			t = _bound_of(v, choice.map, bounds)
 			choice.map["?" + v.key] = true
+		if bounds[v.key].eq.is_empty():
+			choice.map["~" + v.key] = true       # typ může okolí ještě změnit
 		choice.map[v.key] = t
+	return true
+
+
+## Použije odložené odhady: List.of(1, 2) je List<Integer>, když okolí nechce něco jiného.
+func _use_estimates(choice: Choice, bounds: Dictionary) -> bool:
+	if choice.weak.is_empty():
+		return false
+	for item in choice.weak:
+		var guess := {}
+		for key in bounds:
+			guess[key] = {"eq": [], "lo": [], "up": []}
+		L.infer(item[0], item[1], 1, guess)
+		for key in bounds:
+			for t: Type in guess[key].eq:
+				bounds[key]["eq" if t.kind == WILD else "lo"].append(t)
+			bounds[key].lo.append_array(guess[key].lo)
+			bounds[key].up.append_array(guess[key].up)
+	choice.weak.clear()
 	return true
 
 
@@ -279,14 +342,14 @@ func _solved(bounds: Dictionary) -> Dictionary:
 	return out
 
 
-func _infer_from(x: Arg, p: Type, bounds: Dictionary, force: bool) -> bool:
+func _infer_from(x: Arg, p: Type, bounds: Dictionary, choice: Choice, force: bool) -> bool:
 	var map := _solved(bounds)
 	var goal := L.subst(p, map)
-	if x.kind == "loose" or x.kind == "target":
-		var out := attempt(func(): return operand(x.e, goal))
-		var n: Expr = out[0]
-		if n.t != null and not out[1]:
-			L.infer(p, n.shape if n.shape != null else n.t, 1, bounds)
+	if x.kind in ["loose", "target", "poly"]:
+		var known := poly_type(x.e, goal)
+		if known.wrong:
+			return x.kind != "poly" or force
+		_learn(p, known.t, known.shape, bounds, choice)
 		return true
 	var open := signature(p)
 	var closed := signature(goal)
@@ -307,8 +370,15 @@ func _infer_from(x: Arg, p: Type, bounds: Dictionary, force: bool) -> bool:
 		inputs = inputs.map(func(t): return _filled(t))
 	var info := body_info(x, inputs)
 	if info.has("value") and info.value and info.type != null and not (info.wrong and x.kind == "group"):
-		L.infer(open[1], info.type, 1, bounds)
+		_learn(open[1], info.get("firm", info.type), info.type, bounds, choice)
 	return true
+
+
+## Co o hledaných typech říká výraz typu t. shape je totéž s dírami místo typů, které ještě může určit okolí.
+func _learn(p: Type, t: Type, shape: Type, bounds: Dictionary, choice: Choice) -> void:
+	L.infer(p, shape if shape != null else t, 1, bounds)
+	if shape != null and has_hole(shape):
+		choice.weak.append([p, t])
 
 
 ## Comparator.comparing(Kniha::getCena): typ před :: řekne, jaký je vstup.
@@ -457,6 +527,7 @@ func _applicable(m: Method, from: Type, args: Array, targs: Array, want: Type, p
 			p = L.lower(p)
 		c.types.append(p)
 		if not _fits(args[i], p, phase):
+			_last_try = c
 			return null
 	for v: Type in vars:
 		var t: Type = c.map[v.key]
@@ -479,6 +550,8 @@ func _fits(x: Arg, p: Type, phase: int) -> bool:
 				return p.kind == ARRAY or p.kind in [HOLE, ERR] or p.kind == CLASS and p.info.kind != "enum" and p.key not in ["String", "Object"]
 			if x.e.k == "tern" or x.e.k == "switch_e":
 				return not attempt(func(): return coerce(operand(x.e, p), p, x.e))[1]
+			return true
+		"poly":
 			return true
 		"loose":
 			return p.kind in [HOLE, ERR] or L.conversion(x.n.shape, p) != NO or L.conversion(x.n.t, p) != NO
@@ -545,6 +618,8 @@ func _better(a: Choice, b: Choice, args: Array) -> int:
 		var y: Type = b.m.params[b.order[i]].type
 		if x.open != y.open:
 			return 1 if y.open else -1
+		if (x.kind == VAR) != (y.kind == VAR):
+			return 1 if y.kind == VAR else -1
 	return 1 if a.m.owner != b.m.owner and L.as_super(a.m.owner.self_type, b.m.owner) != null else 0
 
 

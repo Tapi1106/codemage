@@ -604,6 +604,11 @@ func infer(p: Type, a: Type, way: int, bounds: Dictionary) -> void:
 	if a == null or a.kind in [ERR, HOLE, VOID] or not p.open:
 		return
 	if p.kind == VAR and bounds.has(p.key):
+		if has_hole(a):
+			return
+		if a.kind == WILD and java and way == 0:
+			bounds[p.key].eq.append(a)           # zástupce ? se chová jako jeden neznámý typ
+			return
 		if a.kind == WILD:
 			if a == any_t:
 				bounds[p.key].up.append(object_t)
@@ -685,6 +690,10 @@ func solve(v: Type, bounds: Dictionary) -> Type:
 				best = t
 		return best
 	return null
+
+
+func has_hole(t: Type) -> bool:
+	return t.kind == HOLE or t.args.any(has_hole)
 
 
 ## Splňuje dosazený typ omezení proměnné?
