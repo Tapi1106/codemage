@@ -142,7 +142,10 @@ static func _framed(rt: Runtime, spec: WindowSpec, frame: _Frame, args: Array, i
 				return null
 			return args[start + nth - 1][0] if nth <= end - start else null
 	if frame.state == null or start != frame.start or end < frame.end:
+		# Desetinný součet zůstane v SQLite desetinný, i když desetinná hodnota z okna odejde.
+		var inexact := frame.state != null and frame.state.inexact
 		frame.state = Functions.Accumulator.new(spec.kind, spec.coll)
+		frame.state.inexact = inexact
 		frame.start = start
 		frame.end = start
 	for at in range(frame.end, end):

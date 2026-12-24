@@ -103,9 +103,6 @@ func change_row(table: Table, id: int, fresh: Array, changed: Array, policy: Str
 			fresh[i] = old[i]
 	if _check(table, guard_of(table), fresh, policy, id, {}) != FITS or not table.rows.has(id):
 		return []
-	_check_restrict(table, old, fresh)
-	if rt._failed:
-		return []
 	db.change(table, id, fresh)
 	_trace_change(table, fresh, changed)
 	_follow(table, old, fresh)
@@ -120,9 +117,6 @@ func delete_row(table: Table, id: int, with_triggers := true) -> bool:
 	if with_triggers and (not fire(table, "DELETE", "BEFORE", [before]) or not table.rows.has(id)):
 		return false
 	var row: Array = table.rows[id]
-	_check_restrict(table, row, [])
-	if rt._failed:
-		return false
 	db.remove(table, id)
 	_follow(table, row, [])
 	if with_triggers:
@@ -347,12 +341,6 @@ func _touched_links(table: Table, old: Array, fresh: Array) -> Array:
 		return fresh.is_empty() or link.parent_columns.any(func(i): return typeof(old[i]) != typeof(fresh[i]) or old[i] != fresh[i]))
 
 
-func _check_restrict(table: Table, old: Array, fresh: Array) -> void:
-	for link: Link in _touched_links(table, old, fresh):
-		if (link.key.on_delete if fresh.is_empty() else link.key.on_update) == "RESTRICT" and not _children(link, old).is_empty():
-			_still_used(link)
-
-
 func _still_used(link: Link) -> void:
 	fail("FOREIGN KEY constraint failed", "Na řádek tabulky %s ještě odkazuje tabulka %s." % [link.parent.name, link.child.name],
 		"The table %s still references that row of %s." % [link.child.name, link.parent.name],
@@ -360,10 +348,16 @@ func _still_used(link: Link) -> void:
 		"First delete or change the rows in %s, or add ON DELETE CASCADE to the reference." % link.child.name)
 
 
-## CASCADE, SET NULL a SET DEFAULT.
+## RESTRICT, CASCADE, SET NULL a SET DEFAULT, stejně jako v SQLite od nejnovějšího odkazu.
 func _follow(table: Table, old: Array, fresh: Array) -> void:
-	for link: Link in _touched_links(table, old, fresh):
+	var links := _touched_links(table, old, fresh)
+	links.reverse()
+	for link: Link in links:
 		var action := link.key.on_delete if fresh.is_empty() else link.key.on_update
+		if action == "RESTRICT" and not _children(link, old).is_empty():
+			_still_used(link)
+		if rt._failed:
+			return
 		if action in ["NO ACTION", "RESTRICT"]:
 			continue
 		if not rt.enter_function("ON DELETE" if fresh.is_empty() else "ON UPDATE"):
