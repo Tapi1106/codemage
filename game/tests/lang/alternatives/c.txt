@@ -4545,3 +4545,98 @@ void obchuzka(const int *lampy, int pocet, int *sviti, int *nejvic) {
         *nejvic = *lampy > *nejvic ? *lampy : *nejvic;
     }
 }
+### r10_q06
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char jmeno[64] = "";
+    fgets(jmeno, sizeof(jmeno), stdin);
+    jmeno[strcspn(jmeno, "\n")] = '\0';
+    printf("Vitej, %s! (%zu znaku)\n", jmeno, strlen(jmeno));
+    return 0;
+}
+### r5_q07
+#include <string.h>
+void obrat(char *text) {
+    int n = strlen(text);
+    char kopie[n + 1];
+    strncpy(kopie, text, n + 1);
+    for (int i = 0; i < n; i++) text[i] = kopie[n - i - 1];
+}
+### r10_q06
+#include <stdio.h>
+#include <string.h>
+int main(void) {
+    char jmeno[64] = "";
+    scanf("%63[^\n]", jmeno);
+    int delka = 0;
+    while (jmeno[delka]) delka++;
+    printf("Vitej, %s! (%d znaku)\n", jmeno, delka);
+    return 0;
+}
+### r10_q05
+#include <stdio.h>
+#include <ctype.h>
+#include <stdlib.h>
+int main(void) {
+    char radek[64];
+    fgets(radek, sizeof radek, stdin);
+    int a, b;
+    char z;
+    sscanf(radek, "%d %c %d", &a, &z, &b);
+    printf("%d\n", z == '+' ? a + b : z == '-' ? a - b : a * b);
+    return 0;
+}
+### r10_q04
+#include <stdio.h>
+#include <limits.h>
+int main(void) {
+    unsigned int n = 0;
+    int max = 0, x;
+    while (!feof(stdin)) {
+        if (scanf("%d", &x) != 1) break;
+        n++;
+        if (x > max) max = x;
+    }
+    printf("pocet: %u\nnejtezsi: %d\n", n, max);
+    return 0;
+}
+### r13_q05
+#include <stdlib.h>
+#include <string.h>
+int brus(const int *kameny, int n, int o_kolik) {
+    if (!n) return 0;
+    int *p = (int *)malloc((size_t)n * sizeof(int));
+    if (!p) return -1;
+    p = memmove(p, kameny, (size_t)n * sizeof(int));
+    int s = 0;
+    for (int i = 0; i < n; ++i) s += (p[i] > o_kolik) ? p[i] - o_kolik : 0;
+    free(p);
+    return s;
+}
+### r9_q08
+int rozpis(int hodin, int strazi) {
+    if (strazi <= 0) goto chyba;
+    if (hodin < 0 || 24 < hodin) return -2;
+    return hodin / strazi + !!(hodin % strazi);
+chyba:
+    return -1;
+}
+### r14_boss
+#include <stdlib.h>
+#include <stdint.h>
+int ulozeno(const int *vklady, int n, int limit) {
+    int32_t *kniha = malloc(sizeof(int32_t[1]) * (n + 1));
+    if (!kniha) return -3;
+    int vysledek = 0;
+    for (int i = 0; i < n; i++) {
+        kniha[i] = vklady[i];
+        if (kniha[i] < 0) { vysledek = -1; goto konec; }
+        if (vysledek > limit - kniha[i]) { vysledek = -2; goto konec; }
+        vysledek += kniha[i];
+    }
+konec:
+    free(kniha);
+    return vysledek;
+}
