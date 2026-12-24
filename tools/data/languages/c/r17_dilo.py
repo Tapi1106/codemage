@@ -40,8 +40,8 @@ def fill(c):
         return zaznam;
     """
     c.fix("r17_q01", "grandmaster", ("Evidence Rady I: příjem zakázky", "Council ledger I: receiving an order"),
-        ("Příjem zapisuje kladné číslo zakázky a 1 až 100 kusů. Pro neplatné číslo vrátí −1, pro neplatný počet −2. Při chybě nesmí přepsat záznam. Oprav prijem. Zkušební funkce opis z platného příjmu vrací záznam, při chybě místo čísla zakázky uvede její kód.",
-         "Intake records a positive order number and 1 to 100 units. It returns −1 for an invalid number and −2 for an invalid quantity. It must leave the record alone on error. Fix prijem. The trial function opis returns a record on success and puts the error code in the order number field on failure."),
+        ("Příjem zapisuje kladné číslo zakázky a 1 až 100 kusů. Když číslo není kladné, vrať −1. Pokud číslo platí, ale počet kusů je mimo rozsah, vrať −2. Při chybě nesmíš přepsat záznam. Oprav jen prijem. Zkušební funkce opis při úspěchu vrací záznam a při chybě uvede chybový kód místo čísla zakázky.",
+         "Intake records a positive order number and 1 to 100 units. Return −1 if the number is not positive, or −2 if the number is valid but the quantity is out of range. Leave the record unchanged on error. Fix only prijem. The trial function opis returns the record on success and puts the error code in the order number field on failure."),
         "opis", funkce(podpis, kontrola, ZAKAZKA + funkce(prijem, PRIJEM_START)),
         funkce(podpis, kontrola, uvod),
         pripady(([12, 8], {"cislo": 12, "kusy": 8}), ([12, 101], {"cislo": -2, "kusy": 0}),
@@ -62,8 +62,8 @@ def fill(c):
         return pocet + 1;
     """
     c.modify("r17_q02", "artisan", ("Evidence Rady II: přídavek k zakázce", "Council ledger II: adding to an order"),
-        ("Kniha už přijímá nové zakázky. Pokud v ní stejné číslo už je, přičti kusy ke stávající položce a vrať stejný počet záznamů, i když je plno. Při úspěšném vložení nové zakázky vrať vyšší počet, při plné knize −1 a při neplatné zakázce −2. Uprav pridej. V knize je prvních pocet záznamů obsazených.",
-         "The ledger already takes new orders. If an order number already exists, add the units to that entry and return the same record count, even when full. On a successful new order return the increased count, on a full ledger −1 and on invalid input −2. Change pridej. The first pocet entries in the ledger are occupied."),
+        ("Mistrová Vela přijímá další kusy i k rozdělaným zakázkám. Uprav pridej. Když stejné číslo už v knize je, přičti kusy ke stávající položce a vrať dosavadní počet záznamů, i když je kniha plná. Když je zakázka nová, vlož ji na první volnou pozici a vrať vyšší počet záznamů, nebo vrať −1, pokud místo nezbývá. Funkci prijmi_do_knihy nech beze změny. Ta už odmítá neplatnou zakázku kódem −2.",
+         "Artisan Vela takes extra units for orders already under way. Change pridej. If the order number is already in the ledger, add the units to the existing entry and return the current entry count, even when full. For a new order insert it into the first free slot and return the increased count, or return −1 if there is no room. Leave prijmi_do_knihy unchanged. It already rejects invalid orders with code −2."),
         "prijmi_do_knihy", funkce(podpis, kontrola, uvod + funkce(slouceni, puvodni)),
         funkce(podpis, kontrola, uvod + funkce(slouceni, SLOUCENI)),
         pripady(([[{"cislo": 7, "kusy": 12}], 1, 1, 7, 3], 1),
@@ -76,8 +76,8 @@ def fill(c):
 
     uvod = "#include <stdio.h>\n#include <stdlib.h>\n" + uvod + funkce(slouceni, SLOUCENI)
     c.program("r17_boss", "grandmaster", ("Evidence Rady III: uzávěrka knihy", "Council ledger III: closing the books"),
-        ("Načti kapacitu knihy od 0 do 30 a počet podání od 0 do 100. Pak načti dvojice číslo zakázky a kusy. Platné podání má kladné číslo a 1 až 100 kusů. Neplatné podání nebo novou zakázku bez místa započítej mezi odmítnuté. Už přijaté zakázky vždy slučuj. Vypiš po řádcích číslo, mezeru a počet kusů v pořadí prvního přijetí. Na poslední řádek vypiš 'odmitnuto ' a počet odmítnutých. Při selhání alokace vypiš 'chyba'.",
-         "Read the ledger capacity (0 to 30) and submission count (0 to 100). Then read order number and quantity pairs. A valid submission has a positive number and 1 to 100 units. Count invalid submissions and new orders without space as rejected. Always merge entries for orders already accepted. Print the order number, space and unit count in first-accepted order, one per line. End with 'odmitnuto ' and the rejected count. Print 'chyba' if allocation fails."),
+        ("Načti kapacitu knihy od 0 do 30 a počet podání od 0 do 100. Pak načti zadaný počet dvojic celých čísel, číslo zakázky a počet kusů. Pomocné funkce už kontrolují podání a ukládají platné položky. Dopiš jen main. Platné podání má kladné číslo a 1 až 100 kusů. Neplatné podání nebo novou zakázku bez místa započítej mezi odmítnuté. Už přijaté zakázky vždy slučuj. Vypiš po řádcích číslo, mezeru a počet kusů v pořadí prvního přijetí. Na poslední řádek vypiš 'odmitnuto ' a počet odmítnutých. Při selhání alokace vypiš 'chyba'.",
+         "Read the ledger capacity (0 to 30) and submission count (0 to 100). Then read that many pairs of integers, the order number and unit count. The helpers already validate submissions and store valid entries. Complete main only. A valid submission has a positive number and 1 to 100 units. Count invalid submissions and new orders without space as rejected. Always merge entries for orders already accepted. Print the order number, space and unit count in first-accepted order, one per line. End with 'odmitnuto ' and the rejected count. Print 'chyba' if allocation fails."),
         uvod + funkce("int main(void)", "return 0;"),
         uvod + code(r"""
             int main(void) {

@@ -89,13 +89,13 @@ def _dialogue(lang):
     lang.say("librarian.ready",
         "Archivář sídlí v knihovně na severu. Stiskni F a zkus změnit argument, předat hodnotu přes ref nebo vybrat jiné přetížení.",
         "The Archivist lives in the northern library. Press F and try changing an argument, passing it with ref or selecting another overload.")
-    lang.say("witch.help", "Ukážu ti pole a seznam List<T>. Potom pomoz rybáři, bylinkáři, runaři a převozníkovi. Úkoly najdeš v deníku (J).",
-        "I'll show you arrays and List<T>. Then help the fisher, herbalist, runesmith and ferryman. Find their tasks in your journal (J).")
+    lang.say("witch.help", "Ukážu ti pole a seznam List<T>. Potom pomoz rybáři, obchodníkovi s bylinami, runaři a převozníkovi. Úkoly najdeš v deníku (J).",
+        "I'll show you arrays and List<T>. Then help the fisher, herb trader, runesmith and ferryman. Find their tasks in your journal (J).")
     lang.say("witch.done", "Hydra je pryč. Na jihu v Propasti odkazů uvidíš, jak dvě proměnné mohou sdílet stejný předmět.",
         "The Hydra is gone. In the Abyss of References to the south, you'll see how two variables can share the same object.")
     lang.say("warden.start", "Drž se u kraje. Jsem Vesna a hlídám Propast odkazů. Naučím tě poznat, kdy dvě jména ukazují na tutéž věc a kdy nikam.",
         "Stay near the edge. I'm Vesna and I guard the Abyss of References. I'll teach you when two names refer to the same thing and when a name refers to nothing.")
-    lang.say("warden.help", "Ukážu ti, co se stane, když přiřadíš stejné pole dvěma proměnným. Pak pomoz kartografovi, lampáři, kováři a sběrači.",
+    lang.say("warden.help", "Ukážu ti, co se stane, když přiřadíš stejné pole dvěma proměnným. Pak pomoz kartografovi, lampáři, kovářce a sběrateli.",
         "I'll show you what happens when two variables refer to the same array. Then help the cartographer, lamplighter, smith and collector.")
     lang.say("warden.ready", "Stín čeká v síni dole na jihu. Jeho kouzla sdílejí pole a doplňují chybějící hodnoty. Stiskni F a využij toho.",
         "The Shadow waits in the hall below to the south. Its spells share arrays and fill in missing values. Press F and use that to your advantage.")
@@ -103,7 +103,7 @@ def _dialogue(lang):
         "The hall is below to the south. When a value is null, ?? supplies a fallback.")
     lang.say("forger.idle", "Když změním společný seznam, druhý kovář tu změnu hned vidí.",
         "When I change a shared list, the other smith sees the change at once.")
-    lang.say("collector.idle", "Každý máme svůj seznam beden. Už si v nich nepřepisujeme poznámky.",
+    lang.say("collector.idle", "Každý máme svůj seznam beden. Už si je navzájem nepřepisujeme.",
         "We each have our own crate list. We no longer overwrite each other's notes.")
     lang.say("castellan.ready", "Trůnní sál je na severu. U rytířových kouzel můžeš změnit instanci, počet plátů nebo obsah přepsané metody (F).",
         "The throne room is to the north. In the Knight's spells you can change the instance, plate count or overridden method body (F).")
@@ -111,9 +111,9 @@ def _dialogue(lang):
         "The Knight waits to the north. A virtual call follows the instance's actual type.")
     lang.say("castellan.done", "Rytíř padl a turnaj je tvůj. Na obzoru stojí Věž generik. Tam píšou metody pro různé typy.",
         "The Knight has fallen and the tournament is yours. The Tower of Generics stands on the horizon. There they write methods for different types.")
-    lang.say("archmage.start", "Vítej ve Věži generik. Jsem Tobias. Mág na vrcholu umí použít jednu metodu pro různé typy. Chceš to zkusit?",
+    lang.say("archmage.start", "Vítej ve Věži generik. Jsem Tobiáš. Mág na vrcholu umí použít jednu metodu pro různé typy. Chceš to zkusit?",
         "Welcome to the Tower of Generics. I'm Tobias. The mage at the top can use one method for different types. Want to try?")
-    lang.say("archmage.help", "Ukážu ti generickou metodu, lambdu a výběr run pomocí LINQ. Pak pomoz učni, zaklínačce, staviteli golemů a věštkyni.",
+    lang.say("archmage.help", "Ukážu ti generickou metodu, lambdu a výběr run pomocí LINQ. Pak pomoz učni, zaklínačce, kováři golemů a věštkyni.",
         "I'll show you a generic method, a lambda and how to select runes with LINQ. Then help the apprentice, enchantress, golemsmith and oracle.")
     lang.say("archmage.ready", "Schody na vrchol vedou ze severu. Ve střehu změň argument, zachycenou proměnnou nebo podmínku ve Where (F).",
         "The stairs to the top are north. When challenged, change an argument, a captured variable or a Where condition (F).")
@@ -145,7 +145,7 @@ def _dialogue(lang):
         "The forge is alight. Every new line of input now knows where it belongs.")
     lang.say("linker.idle", "Teď mám zápis, kterému rozumí oba konce poselské linky.",
         "Now I have a format both ends of the courier route understand.")
-    lang.say("mayor.start", "Vítej ve Městě záznamů. Jsem starosta Ota. Každý cech má vlastní knihy, ale musí se shodnout na tom, co si předává. Pomůžeš?",
+    lang.say("mayor.start", "Vítej ve Městě záznamů. Jsem starostka Ota. Každý cech má vlastní knihy, ale musí se shodnout na tom, co si předává. Pomůžeš?",
         "Welcome to the City of Records. I'm Mayor Ota. Each guild keeps its own books, but they must agree on what they exchange. Will you help?")
     lang.say("mayor.ready", "Cechy si předávají záznamy. Teď slož společný přehled pro městskou radu.",
         "The guilds can share records. Now put together their report for the city council.")
@@ -157,7 +157,7 @@ def _dialogue(lang):
         "The receipt now has a fixed shape. I know where to find the number and the amount.")
     lang.say("watchman.idle", "Hlídky si konečně předávají záznamy ve stejném tvaru.",
         "The watches finally hand over records in the same format.")
-    lang.say("quartermaster.start", "Jsem skladmistryně Mira. U nás se pozná, co patří do fronty, co do zásobníku a co potřebuje vlastní štítek. Pustíš se do toho?",
+    lang.say("quartermaster.start", "Jsem Mira a spravuju sklady. U nás se pozná, co patří do fronty, co do zásobníku a co potřebuje vlastní štítek. Pustíš se do toho?",
         "I'm Quartermaster Mira. Here you'll learn what belongs in a queue, what belongs in a stack and what needs its own key. Ready?")
     lang.say("quartermaster.ready", "Znáš fronty i množiny. Teď vyprav čekající vozíky tak, aby žádný nevyjel dvakrát.",
         "You know queues and sets. Now dispatch the waiting carts without sending any twice.")
@@ -197,7 +197,7 @@ def _dialogue(lang):
         "The machine is running and the tests stand guard. Beyond the workshop, the C# Academy builds reports from sequences of records.")
     lang.say("inspector.idle", "Hraniční hodnoty jsem si zapsal. Příště stejná závada neprojde.",
         "I've recorded the boundary values. The same fault won't get through next time.")
-    lang.say("dean.start", "Vítej v Akademii C#. Jsem děkan Moderna. Dnes si ukážeme, jak rozdělit data do skupin a rozpoznat jejich tvar.",
+    lang.say("dean.start", "Vítej v Akademii C#. Jsem děkanka Moderna. Dnes si ukážeme, jak rozdělit data do skupin a rozpoznat jejich tvar.",
         "Welcome to the C# Academy. I'm Dean Moderna. Today we'll group data and recognise its shape.")
     lang.say("dean.ready", "Umíš seřadit i seskupit záznamy. Teď tě čeká závěrečný přehled pro akademii.",
         "You can sort and group records. Now prepare the academy's final report.")
@@ -229,7 +229,7 @@ def _guide(lang):
         "Strom Znalostí (K) ukazuje všech sedmnáct oblastí a jejich výuku. Zvládni hlavní pojmy oblasti a splň úkoly, aby tě boss pustil dál.",
         "The Tree of Knowledge (K) shows all seventeen regions and their lessons. Master a region's main concepts and complete its quests for the boss to let you through.")
     section("Exploration and both acts",
-        "Přibliž se ke zkušenostem a výstroji po poražených nestvůrách. V táborech čtyři místní strážci chrání truhlu. V prvním dějství se učíš na kouzlech, ve druhém řešíš celé programy a delší zkoušky v C#.",
+        "Poražené nestvůry po sobě nechávají zkušenosti a výbavu, stačí k nim dojít. V táborech čtyři místní strážci chrání truhlu. V prvním dějství se učíš na kouzlech, ve druhém řešíš celé programy a delší zkoušky v C#.",
         "Walk up to experience and gear dropped by enemies. In camps, four local guards protect a chest. Act One teaches through spells. Act Two adds whole programs and longer C# trials.")
     section("Night regions",
         "Bažina polí a Propast odkazů jsou v noci. Za tmy si tě nestvůry všimnou zblízka. Oheň, blesk nebo světlo tě prozradí na tři sekundy. Led, jed a stín září méně.",
@@ -259,7 +259,7 @@ def _guide(lang):
         "Parametr me je tvůj mág. Róba dostává Damage, kápě a rukavice Spell, amulet také čas dt a prsten událost Event. Proměnné uvnitř metody se vytvoří při každém volání znovu.",
         "The me parameter is your mage. Robes receive Damage, hoods and gloves receive Spell, amulets also receive the time dt and rings receive an Event. Local variables are created afresh on each call.")
     section("What me (Mage) can do",
-        "Směr zjistíš z me.Facing(), polohu z me.Pos(). Střílej s me.Shoot(element, smer, sila). Jakmile získáš svitky, můžeš volat třeba me.Heal, me.Shield nebo me.Dash. Me.RecoverMana patří do prstenu při Event.ShieldBlock.",
+        "Směr zjistíš z me.Facing(), polohu z me.Pos(). Střílej s me.Shoot(element, smer, sila). Jakmile získáš svitky, můžeš volat třeba me.Heal, me.Shield nebo me.Dash. Volání me.RecoverMana patří do prstenu při Event.ShieldBlock.",
         "Use me.Facing() for direction and me.Pos() for position. Shoot with me.Shoot(element, direction, power). Once unlocked by scrolls, try me.Heal, me.Shield or me.Dash. Call me.RecoverMana from a ring during Event.ShieldBlock.")
     section("Types Damage, Spell, Vec2, Element and Event",
         "Damage má Amount, Element, Critical a Pierce. Spell má Damage, Element, Hit, Target, Speed a Count. Vektor má X a Y. Element a událost se píší s tečkou, třeba Element.Fire a Event.Hit.",
@@ -340,7 +340,7 @@ def _guide(lang):
                 }
             }
         """))
-    section("Action costs", "Střela stojí dvě many a svou sílu, léčení polovinu vyléčeného a štít polovinu své síly. Úskok stojí pět many, přivolání pomocníka deset. Přičti jednu manu za každých započatých sto kroků. Wait prodlouží dobu obnovení.",
+    section("Action costs", "Střela stojí dvě many plus svou sílu, léčení polovinu vyléčeného a štít polovinu své síly. Úskok stojí pět many, přivolání pomocníka deset. Přičti jednu manu za každých započatých sto kroků. Wait prodlouží dobu obnovení.",
         "A shot costs two mana plus its power, healing half the amount healed and shielding half its strength. A dash costs five mana and summoning ten. Add one mana per started block of a hundred steps. Wait lengthens the cooldown.")
     section("Boss encounters", "Stiskem F můžeš u bosse upravit řádky s [EDIT]. U Strážce Typů změníš cíl na strazce. Odraz ho omráčí na 3,5 sekundy. Dvojitý náboj se odrazí jen při poškození nejvýš 40.",
         "Press F at a boss to edit lines marked [EDIT]. Against the Type Guardian, change the target to strazce. Reflection stuns him for 3.5 seconds. The Twin Charge reflects only at 40 damage or less.")

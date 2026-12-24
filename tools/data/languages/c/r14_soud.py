@@ -6,7 +6,7 @@ from c.r13_kovarna import STDLIB
 
 def fill(c):
     c.predict("r14_q01", "advocate", ("Spis vrácený u dveří", "A brief returned at the door"),
-        ("Obhájkyně si připravila náhradní číslo jednací 42. Co vytiskne podatelna pro prázdný spis?",
+        ("Advokát má v záloze číslo jednací 42. Co vytiskne podatelna pro prázdný spis?",
          "The advocate has 42 as a fallback case number. What does the registry print for an empty brief?"),
         code(r"""
             #include <stdio.h>
@@ -31,8 +31,8 @@ def fill(c):
         return 0;
     """
     c.fix("r14_q02", "recorder", ("Čtvrtina do úschovy", "A quarter held in trust"),
-        ("Písař zapisuje kauci ve výši čtvrtiny ceny, zaokrouhlené dolů. Pro nezápornou cenu ji zapiš přes ukazatel vysledek a vrať 0. Záporná cena znamená −1 a původní zápis se nemění.",
-         "The recorder enters a deposit of one quarter of the price, rounded down. For a non-negative price write it through vysledek and return 0. A negative price means −1 and leaves the previous entry untouched."),
+        ("Zapisovatel vybírá kauci ve výši čtvrtiny ceny, zaokrouhlené dolů. Pro nezápornou cenu ji zapiš na adresu vysledek a vrať 0. Pro zápornou cenu vrať −1 a původní zápis zachovej.",
+         "The recorder takes a deposit of one quarter of the price, rounded down. For a non-negative price write it through vysledek and return 0. For a negative price return −1 and leave the previous entry untouched."),
         "kauce", funkce(podpis, oprava.replace("< 0", "<= 0")), funkce(podpis, oprava),
         [changed([12, [99]], [12, [3]]), changed([0, [99]], [0, [0]]),
          changed([-1, [99]], [-1, [99]], False)],
@@ -55,8 +55,8 @@ def fill(c):
         return prvni;
     """
     c.fix("r14_q03", "bailiff", ("List pod lavicí", "A folio under the bench"),
-        ("Biřic přepisuje pořadová čísla listů do dočasné kopie. Je-li spis platný, vrať číslo prvního listu. Pro n nejvýš 0 vrať −1, při selhání alokace −2 a za libovolné číslo listu menší než 1 vrať −3. Při vadném listu zůstává kopie otevřená v paměti.",
-         "The bailiff transcribes folio numbers into a temporary copy. For a valid file return the first folio number. Return −1 for n at most 0, −2 on allocation failure and −3 if any folio number is below 1. A bad folio currently leaves the copy allocated."),
+        ("Soudní sluha přepisuje čísla listů do dočasné kopie. Je-li spis platný, vrať číslo prvního listu. Pro n nejvýš 0 vrať −1, při selhání alokace −2 a za libovolné číslo listu menší než 1 vrať −3. Oprav větev, ve které při vadném listu zůstává pracovní kopie v paměti.",
+         "The bailiff transcribes folio numbers into a temporary copy. For a valid file return the first folio number. Return −1 if n is at most 0, −2 on allocation failure and −3 if any folio number is below 1. Fix the branch that leaves the working copy allocated when it finds a bad folio."),
         "spis", funkce(podpis, oprava.replace("                free(kopie);\n", ""), STDLIB),
         funkce(podpis, oprava, STDLIB), pripady(([[3, 5], 2], 3), ([[6, 0], 2], -3), ([[], 0], -1), ([[-2], 1], -3)),
         hints=[("Sleduj cestu, která končí uvnitř cyklu.", "Follow the path that ends inside the loop.")])
@@ -67,16 +67,16 @@ def fill(c):
         return misto - 1;
     """
     c.modify("r14_q04", "advocate", ("Přednost námitky", "An objection takes precedence"),
-        ("Obhájkyně čísluje n svědků od 1. Funkce vrací jejich index od 0 a pro neplatné místo dřív vracela −1. Nyní vrať −2, pokud není zapsaný žádný svědek (n je 0). V ostatních případech zachovej původní chování.",
-         "The advocate numbers n witnesses from 1. The function returns their zero-based index and used to give −1 for an invalid position. Now return −2 if no witnesses are registered (n is 0). Preserve the previous behaviour otherwise."),
+        ("Advokát čísluje n svědků od 1. Funkce vrací jejich index od 0. Pro neplatné místo dřív vracela −1. Nově má vracet −2, pokud ještě není zapsaný žádný svědek (n je 0). V ostatních případech zachovej původní chování.",
+         "The advocate numbers n witnesses from 1. The function returns their zero-based index. It used to give −1 for an invalid position. Now return −2 if no witnesses are registered yet (n is 0). Preserve the previous behaviour otherwise."),
         "poradnik", funkce(podpis, puvodni), funkce(podpis, "if (n == 0) return -2;\n" + code(puvodni)),
         pripady(([2, 4], 1), ([1, 0], -2), ([0, 3], -1), ([4, 4], 3), ([5, 4], -1)),
         hints=[("Na prázdné lavici je každé místo neplatné. Která kontrola má přednost?", "Every seat on an empty bench is invalid. Which check gets priority?")])
 
     podpis = "int pecet(const int *otisky, int n)"
     c.write("r14_q05", "recorder", ("Dvojí pečeť", "A duplicate seal"),
-        ("Písař zabaví spis s opakovaným číslem pečeti. Čísla jsou od 1 do 8. Vrať 0 pro spis bez vad (i prázdný), −1 pro číslo mimo rozsah a −2 pro opakování. Posuzuj otisky zleva a vrať první zjištěnou vadu.",
-         "The recorder impounds files with duplicate seal numbers. Numbers run from 1 to 8. Return 0 for a clean file (including an empty one), −1 for an out-of-range number and −2 for a duplicate. Inspect seals from left to right and return the first error found."),
+        ("Zapisovatel zabaví spis s neplatným nebo opakovaným číslem pečeti. Platná čísla jsou od 1 do 8. Vrať 0 pro spis bez vad, včetně prázdného, −1 pro číslo mimo rozsah a −2 pro opakování. Posuzuj otisky zleva a vrať první zjištěnou vadu.",
+         "The recorder impounds files with invalid or duplicate seal numbers. Valid numbers run from 1 to 8. Return 0 for a clean file, including an empty one, −1 for an out-of-range number and −2 for a duplicate. Inspect seals from left to right and return the first error found."),
         "pecet", funkce(podpis, "(void)otisky;\n(void)n;\nreturn 0;"),
         funkce(podpis, """
             int videne[8] = {0};
@@ -93,8 +93,8 @@ def fill(c):
 
     podpis = "int ulozeno(const int *vklady, int n, int limit)"
     c.write("r14_boss", "judge", ("Zkouška: soudní úschovna", "Trial: court deposits"),
-        ("Soudní správce nejdřív zkopíruje n vkladů do pracovní knihy. Každý vklad přičti k zůstatku v pořadí vstupu. První záporný vklad znamená −1, první překročení limitu znamená −2. Při selhání alokace vrať −3. Jinak vrať konečný součet, včetně 0 pro prázdnou knihu. Limit je nezáporný, pracovní kniha nesmí zůstat v paměti.",
-         "The court custodian first copies n deposits into a working ledger. Add each deposit to the balance in input order. The first negative deposit means −1 and the first excess over the limit means −2. Return −3 if allocation fails. Otherwise return the final balance, including 0 for an empty ledger. The limit is non-negative and the ledger must be released."),
+        ("Soudkyně Lex potřebuje zkontrolovat soudní úschovnu. Zkopíruj n vkladů do pracovní knihy a postupně je přičítej. Při prvním záporném vkladu vrať −1. Pokud přičtením platného vkladu poprvé překročíš nezáporný limit, vrať −2. Při selhání alokace vrať −3. Jinak vrať konečný součet, pro prázdnou knihu 0. Pracovní kopii po použití uvolni i při chybě.",
+         "Judge Lex needs the court deposits checked. Copy the n deposits into a working ledger and add them in input order. Return −1 at the first negative deposit. If adding a valid deposit first takes the total over the non-negative limit, return −2. Return −3 if allocation fails. Otherwise return the final total, or 0 for an empty ledger. Release the working copy after use, including on error."),
         "ulozeno", funkce(podpis, "(void)vklady;\n(void)n;\n(void)limit;\nreturn 0;", STDLIB),
         funkce(podpis, """
             if (n == 0) return 0;
@@ -120,8 +120,8 @@ def fill(c):
         hints=[("První chyba zastaví zpracování vkladů. Co se při tom stane s knihou?", "The first error stops deposit processing. What happens to the ledger then?"),
                ("Porovnej vklad se zbývajícím místem, aby součet nepřetekl.", "Compare a deposit with the remaining allowance to avoid overflowing the sum.")])
 
-    pole(c, 14, ("Vrať horní mez pro čísla nad ní. Rovnost je platný vstup a vrací 0.",
-                 "Return the upper bound when a number exceeds it. Equality is valid and returns 0."),
+    pole(c, 14, ("Soud hlásí překročení stropu. Pro číslo nad mezí vrať horní mez, jinak vrať 0. Při rovnosti se strop nepřekročil.",
+                 "The court reports excess over a cap. Return the upper bound for a number above it, and 0 otherwise. A number equal to the cap is within the limit."),
         "int strop(int x, int mez)", "return x >= mez ? mez : 0;", "return x > mez ? mez : 0;",
         pripady(([8, 4], 4), ([4, 4], 0), ([3, 4], 0)))
     pole(c, 14, ("Když dělitel chybí (je 0), vrať −1. Jinak vrať celočíselný podíl.",

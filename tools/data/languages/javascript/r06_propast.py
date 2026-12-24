@@ -82,7 +82,7 @@ def fill(js):
                ("Vlastnost napsaná za kopií přepíše tu zkopírovanou.", "A property written after the copy overrides the copied one.")])
 
     js.fix("r6_q04", "forger", ("Oprav: vzor se nesmí otupit", "Fix: the pattern must stay sharp"),
-        ("Kovářka ková dva meče podle jednoho vzoru a každému přidá jedno ostří. Jenže první ková ostří přidá i do vzoru a druhý meč vyjde o jedno lepší. Vzor se má zachovat.",
+        ("Kovářka ková dva meče podle jednoho vzoru a každému přidá jedno ostří. Jenže při kování prvního meče přidá ostří i do vzoru a druhý meč vyjde o jedno lepší. Vzor se má zachovat.",
          "The smith forges two swords after one pattern and adds one edge to each. The first forging changes the pattern too, so the second sword comes out one better. The pattern must stay as it was."),
         entry="dvaMece",
         starter=code("""
@@ -135,8 +135,8 @@ def fill(js):
         statements=2)
 
     js.predict("r6_q06", "lamplighter", ("Předpověz: zhasnuto, nebo nic", "Predict: unlit or nothing"),
-        ("undefined znamená, že hodnota nikdy nedostala obsah, null že je prázdná schválně. || a ?? se liší u nuly. Co se vypíše?",
-         "undefined means a value never got any content, null that it is empty on purpose. || and ?? differ for zero. What gets printed?"),
+        ("Na undefined narazíš třeba při čtení chybějící vlastnosti. Hodnotou null často výslovně označíš, že něco chybí. || a ?? se liší u nuly. Co se vypíše?",
+         "You may get undefined when reading a missing property. Use null to mark deliberately absent values. || and ?? differ for zero. What gets printed?"),
         code("""
             let lampa;
             console.log(lampa);

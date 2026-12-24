@@ -15,11 +15,14 @@ def fill(c):
 
     c.chain(15, VILMA, ("Ludmila mi dala kladívko. Neklepu s ním, jen ho držím, ať si zvyknu.", "Ludmila gave me a hammer. I do not tap with it, I just hold it, to get used to it."), [
         gather(("Díly pro půjčovací nástroj", "Parts for the Loan Tool"),
-            ("Nástroj na hlídání půjček potřebuje krystaly, které si pamatují, kdo co má. Vysypaly se mi po dvoře dílny a jeden z nich nosil Vojta na krku. Posbírej je, prosím.",
-             "The loan-watching tool needs crystals that remember who has what. Mine spilled across the workshop yard, and Voyta used to wear one of them round his neck. Please gather them."),
+            ("Nástroj na hlídání půjček potřebuje krystaly, které si pamatují, kdo co má. Vysypaly se mi po dlažbě "
+             "poblíž domu. Jeden z nich nosil Vojta na krku. Posbírej je, prosím.",
+             "The tool to track loans needs crystals that remember who has what. I spilt them on the paving near the "
+             "house. Voyta used to wear one round his neck. Please gather them."),
             ("Všechny jsou tady, i ten Vojtův. Myslela jsem, že ho do nástroje dát nedokážu. Dokážu.",
              "All here, Voyta's too. I thought I could never put that one into the tool. I can."),
-            object="crystal_2", prompt=("Sebrat krystal", "Pick up the crystal"), count=5, goal=("Dvůr dílny", "The workshop yard")),
+            object="crystal_2", prompt=("Sebrat krystal", "Pick up the crystal"), count=5, goal=("Krystaly na dlažbě",
+                                                                                                 "Crystals on the paving")),
         cache(("Zkušební skříňka", "The Test Box"),
             ("Ida nám dala skříňku na zkoušku. Zámek pustí, jen když nástroj pozná, že někdo vrátil víc, než si půjčil, hned jak se to stane. Kolem jsou brouci. Zažeň je a otevři ji.",
              "Ida gave us a box for the test. The lock opens only if the tool spots someone returning more than they borrowed, the moment it happens. Bugs are about. Drive them off and open it."),
@@ -45,16 +48,20 @@ def fill(c):
     c.chain(15, person("Mechanik Alois", "Alois the Mechanic", "npc_smith"),
         ("Když něco skřípe, poslouchám. Když to přestane, utíkám.", "When something squeaks I listen. When it stops, I run."), [
         repair(("Vůz se součástkami", "The Parts Cart"),
-            ("Vozík se šroubky uvízl přesně před dílnou a můj tovaryš na něj zkusil kouzlo, po kterém vůz jen uraženě ztuhl. Oprav mu ho.",
-             "A cart of screws has stuck right outside the workshop and my journeyman tried a spell that only froze it in a huff. Mend it for him."),
+            ("Vozík se šroubky uvízl cestou do dílny a tovaryš ho nedostal z místa ani kouzlem. Oprav mu ho, než se "
+             "nám v dílně zastaví práce.",
+             "The cartload of screws got stuck on the way to the workshop and my apprentice couldn't shift it with a "
+             "spell. Fix it for him before work grinds to a halt."),
             by=person("Tovaryš Rosťa", "Ross the Journeyman", "npc_villager"), obstacle="cart", prompt=("Opravit Rosťovo kouzlo", "Fix Ross's spell")),
-        defend(("Dílna v obležení", "The Workshop under Siege"),
-            ("Golemové si myslí, že naše ozubená kolečka jsou bonbony. Zapal signální oheň a drž je před vraty, dokud nezavřu.",
-             "Golems think our cogwheels are sweets. Light the signal fire and hold them at the doors until I shut them."),
-            ("Vrata jsou zavřená a kolečka v bezpečí. Jednomu golemovi jsem musel dát vyhořelý šroubek na uklidněnou.",
-             "The doors are shut and the cogs safe. I had to give one golem a burnt-out screw to calm it down."),
-            object="torch", prompt=("Zapálit oheň a bránit dílnu", "Light the fire and guard the workshop"),
-            waves=[("golem", 2), ("golem", 3), ("bug", 3)], goal=("Vrata dílny", "The workshop doors")),
+        defend(("Ozubená kolečka v ohrožení", "Cogs under Siege"),
+            ("Golemové si myslí, že naše ozubená kolečka jsou bonbony. Vysypala se u lesa. Hlídej je, než se vrátím s "
+             "bednou.",
+             "The golems think our cogs are sweets. They've spilled by the woods. Guard them while I go back for a "
+             "crate."),
+            ("Kolečka jsou v bezpečí. Jednomu golemovi jsem musel dát vyhořelý šroubek na uklidněnou.",
+             "The cogs are safe. I had to give one golem a burnt screw to settle him down."),
+            object="find_gear", prompt=("Hlídat ozubená kolečka", "Guard the cogs"),
+            waves=[("golem", 2), ("golem", 3), ("bug", 3)], goal=("Kolečka u lesa", "The cogs by the woods")),
         delivery(("Olej pro dmychadlo", "Oil for the Bellows"),
             ("Dmychadlo u Zdislavy píská tak, že ho slyším až sem a nemůžu poslouchat nic jiného. Zanes jí konvičku s olejem.",
              "Zdislava's bellows whistle so loud that I hear them from here and can hear nothing else. Take her this can of oil."),
@@ -78,10 +85,11 @@ int main(void) {
     printf("%d", soucet);
 }
 """,
-            answers=["18", "20", "12", "14"],
+            answers=["18", "20", "14", "10"],
             hint=("Podívej se, na kterém indexu pole začíná a kde cyklus začne počítat.", "Look at which index an array starts and where the loop starts counting."),
-            why=("Pole začíná na indexu 0, ale cyklus začíná na 1, takže první zub se vynechá.",
-                 "Arrays start at index 0, but the loop starts at 1, so the first tooth is left out."),
+            why=("Pole začíná na indexu 0, ale cyklus začne na 1. Vynechá první hodnotu, tedy 2, a sečte 4, 6 a 8.",
+                 "The array starts at index 0, but the loop starts at 1. It skips the first value, 2, and adds 4, 6 "
+                 "and 8."),
             thanks=("Takže chybí dvojka. Zapíšu to do protokolu a mechanikovi pod nos.", "So a two is missing. Into the report it goes, and under the mechanic's nose.")),
         cache(("Skříňka s protokoly", "The Report Box"),
             ("Kontrolní protokoly jsou zamčené ve skříňce a kolem ní krouží kostlivci, kteří je nejspíš chtějí opravit. Vyžeň je a otevři ji.",
@@ -94,8 +102,10 @@ int main(void) {
     c.chain(15, person("Zkoušečka strojů Monika", "Monica the Machine Tester", "npc_ada"),
         ("Zkouším všechno tak dlouho, dokud se to nerozbije. Pak to opravím.", "I test everything until it breaks. Then I mend it."), [
         scout(("Stroj, který prošel", "The Machine that Passed"),
-            ("Na nádvoří stojí stroj, který mistr prohlásil za hotový, a já mu nevěřím. Podívej se, jestli opravdu dělá, co má.",
-             "A machine in the yard has been declared finished by the master and I do not believe it. Go and see whether it really does what it should."),
+            ("Mezi stromy stojí stroj, který mistr prohlásil za hotový, a já mu nevěřím. Podívej se, jestli opravdu "
+             "dělá, co má.",
+             "There's a machine among the trees which the master says is ready. I'm doubtful. See if it does what "
+             "it's meant to do."),
             ("Točí se dozadu? Takže mistr zkoušel jen jeden směr. To mu řeknu moc laskavě.",
              "It turns backwards? So the master only tried one direction. I shall tell him very kindly."),
             object="event_forge_blocks", prompt=("Vyzkoušet stroj", "Try the machine"),
@@ -103,8 +113,10 @@ int main(void) {
                    "The machine runs obediently until you push it from the other side. Then it turns the other way."),
             goal=("Zkoušený stroj", "The machine on trial")),
         repair(("Kláda na zkušební dráze", "A Log on the Test Track"),
-            ("Na zkušební dráze leží kláda a dokud tam bude, nic nevyzkouším. Zkusila jsem na ni kouzlo a ono zrovna zkoušelo mě. Najdi chybu.",
-             "A log lies on the test track and while it stays I can test nothing. I tried a spell on it, and the spell tested me instead. Find the fault."),
+            ("Přes dlažbu, kudy vedu zkoušky, leží kláda. Zkusila jsem ji odvalit kouzlem a můj stroj se bez volné "
+             "cesty ani nerozjede. Najdi v kouzle chybu.",
+             "A log's lying across the paving where I run my trials. I tried to move it with a spell and I can't even "
+             "set my machine going until the way's clear. Find the fault in the spell."),
             by=person("Zkoušečka strojů Monika", "Monica the Machine Tester", "npc_ada"), obstacle="log", prompt=("Opravit Monikino kouzlo", "Fix Monica's spell")),
     ])
 
@@ -117,9 +129,12 @@ int main(void) {
              "The hammer is back on its hook. Her name is Rose and she is quite overcome."),
             enemy="goblin", count=4, champion=("Kladivář", "Hammerhand"), strength=3.6, goal=("Skřeti s nářadím", "Goblins with tools")),
         gather(("Bedny bez jmenovky", "Crates without Name Tags"),
-            ("Po dvoře se válejí bedny s nářadím, které někdo vrátil a neřekl to. V knize je mám pořád jako půjčené. Posbírej je, ať nikomu nekřivdím.",
-             "Crates of tools lie about the yard, returned by someone who never said so. My book still has them as borrowed. Gather them, so that I wrong nobody."),
+            ("Poblíž cesty leží bedny s nářadím, které někdo vrátil a neřekl to. V knize je mám pořád jako půjčené. "
+             "Posbírej je, ať nikomu nekřivdím.",
+             "There are crates of tools near the path that someone returned without telling me. They're still out on "
+             "loan in my book. Gather them so I can put it right."),
             ("Pět beden a pět škrtnutých dluhů. Jednomu tovaryši se půjdu omluvit ještě dnes.",
              "Five crates and five debts struck off. There is a journeyman I shall apologise to today."),
-            object="crate", prompt=("Zvednout bednu", "Pick up the crate"), count=5, goal=("Dvůr s bednami", "The yard with crates")),
+            object="crate", prompt=("Zvednout bednu", "Pick up the crate"), count=5, goal=("Vrácené bedny u cesty",
+                                                                                           "Returned crates by the path")),
     ])

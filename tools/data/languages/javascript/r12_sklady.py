@@ -32,8 +32,8 @@ def fill(js):
                ("Set nepřijme stejnou hodnotu dvakrát a pořadí si nechává.", "A Set never takes the same value twice and keeps the order.")])
 
     js.write("r12_q02", "accountant", ("Stav zásob", "The stock balance"),
-        ("Účetní vede pohyby [zboží, změna], kde kladná změna je příjem a záporná výdej. Vrať Map zboží a výsledný počet, bez položek, které skončí na nule. Map se čte metodou get a zapisuje metodou set.",
-         "The accountant keeps moves [goods, change], where a positive change is intake and a negative one an issue. Return a Map of goods to the final count, leaving out goods that end at zero. A Map is read with get and written with set."),
+        ("Účetní vede pohyby [zboží, změna], kde kladná změna je příjem a záporná výdej. Vrať Map, kde ke každému druhu zboží patří výsledný počet, bez položek, které skončí na nule. Map se čte metodou get a zapisuje metodou set.",
+         "The accountant records stock movements [goods, change], where a positive change is intake and a negative one an issue. Return a Map of goods to the final count, leaving out goods that end at zero. A Map is read with get and written with set."),
         entry="zasoby",
         starter=code("""
             function zasoby(pohyby) {
@@ -115,8 +115,8 @@ def fill(js):
                ("Množina nepřidá hodnotu, kterou už má, a mapa u stejného klíče jen přepíše.", "A set never adds a value it has, and a map only overwrites the same key.")])
 
     js.write("r12_q05", "dispatcher", ("Nejcennější police", "The most valuable shelf"),
-        ("Výdejčí má objekt, kde klíč je název police a hodnota objekt { kusy, cena }. Vrať název police, na které je zboží za nejvíc peněz (kusy krát cena). Při shodě ten dřív v abecedě, bez polic prázdný text. Object.entries(objekt) dá dvojice [klíč, hodnota].",
-         "The dispatcher has an object where the key is a shelf name and the value an object { kusy, cena }. Return the shelf holding the most valuable goods (pieces times price). On a tie the alphabetically earlier one, without shelves an empty text. Object.entries(object) gives pairs [key, value]."),
+        ("Výdejčí má objekt, kde klíč je název police a hodnota objekt { kusy, cena }. Vrať název police, na které je zboží za nejvíc peněz (kusy krát cena). Při shodě vrať menší název podle běžného porovnání textů operátorem < v JavaScriptu. Bez polic vrať prázdný text. Object.entries(objekt) dá dvojice [klíč, hodnota].",
+         "The dispatcher has an object where the key is a shelf name and the value an object { kusy, cena }. Return the shelf holding the most valuable goods (pieces times price). On a tie, return the smaller name according to JavaScript's < operator. If there are no shelves, return an empty string. Object.entries(object) gives pairs [key, value]."),
         entry="nejcennejsi",
         starter=code("""
             function nejcennejsi(sklad) {
@@ -139,14 +139,15 @@ def fill(js):
         """),
         tests=[show([{"sever": {"kusy": 2, "cena": 50}, "jih": {"kusy": 10, "cena": 3}}], "sever"),
                show([{"b": {"kusy": 1, "cena": 6}, "a": {"kusy": 2, "cena": 3}}], "a"),
+               hide([{"á": {"kusy": 2, "cena": 2}, "b": {"kusy": 2, "cena": 2}}], "b", "porovnání názvů pomocí <"),
                hide([{}], "", "žádné police"), hide([{"x": {"kusy": 0, "cena": 100}}], "x"),
                hide([{"c": {"kusy": 3, "cena": 3}, "d": {"kusy": 3, "cena": 4}, "a": {"kusy": 1, "cena": 1}}], "d")],
         hints=[("Hodnota police je součin, ne samotný počet ani cena.", "A shelf's value is a product, not just the count or the price."),
                ("Při shodě porovnej názvy operátorem < a nech ten menší.", "On a tie compare the names with < and keep the smaller.")])
 
     js.write("r12_boss", "quartermaster", ("Zkouška: kniha skladu", "Trial: the warehouse ledger"),
-        ("Mira ti dá události [druh, zboží, kusy], kde druh je „prijem“ nebo „vydej“. Výdej, na který není dost kusů, se odmítne a sklad nezmění. Vrať { stav, odmitnuto, nejhybanejsi }: stav je objekt zboží: počet jen s kladným počtem, odmitnuto pole pořadí (od nuly) odmítnutých událostí a nejhybanejsi zboží, které přijatými událostmi prošlo nejvíc kusů dohromady (při shodě dřív v abecedě, bez přijatých null).",
-         "Mira gives you events [kind, goods, pieces], where the kind is „prijem“ (intake) or „vydej“ (issue). An issue without enough pieces is rejected and leaves the stock alone. Return { stav, odmitnuto, nejhybanejsi }: stav is an object goods: count with positive counts only, odmitnuto the positions (from zero) of rejected events and nejhybanejsi the goods with the most pieces moved by accepted events (alphabetically first on a tie, null without accepted ones)."),
+        ("Mira ti dá události [druh, zboží, kusy], kde druh je „prijem“ nebo „vydej“. Výdej, na který není dost kusů, se odmítne a sklad nezmění. Vrať { stav, odmitnuto, nejhybanejsi }: stav je objekt zboží: počet jen s kladným počtem, odmitnuto pole pořadí (od nuly) odmítnutých událostí a nejhybanejsi zboží, které přijatými událostmi prošlo nejvíc kusů dohromady (při shodě menší název podle běžného porovnání textů operátorem < v JavaScriptu, bez přijatých null).",
+         "Mira gives you events [kind, goods, pieces], where the kind is “prijem” (intake) or “vydej” (issue). An issue without enough pieces is rejected and leaves the stock alone. Return { stav, odmitnuto, nejhybanejsi }: stav is an object goods: count with positive counts only, odmitnuto the positions (from zero) of rejected events and nejhybanejsi the goods with the most pieces moved by accepted events (the smaller name according to JavaScript's < operator on a tie, null without accepted ones)."),
         entry="inventura",
         starter=code("""
             function inventura(udalosti) {
@@ -187,6 +188,8 @@ def fill(js):
         """),
         tests=[show([[["prijem", "sůl", 5], ["vydej", "sůl", 2], ["vydej", "vosk", 1]]], {"stav": {"sůl": 3}, "odmitnuto": [2], "nejhybanejsi": "sůl"}),
                show([[["prijem", "med", 2], ["prijem", "lano", 4], ["vydej", "lano", 4]]], {"stav": {"med": 2}, "odmitnuto": [], "nejhybanejsi": "lano"}),
+               hide([[["prijem", "čaj", 2], ["prijem", "dřevo", 2]]],
+                    {"stav": {"čaj": 2, "dřevo": 2}, "odmitnuto": [], "nejhybanejsi": "dřevo"}, "porovnání názvů pomocí <"),
                hide([[]], {"stav": {}, "odmitnuto": [], "nejhybanejsi": None}, "žádné události"),
                hide([[["vydej", "a", 1], ["vydej", "b", 1]]], {"stav": {}, "odmitnuto": [0, 1], "nejhybanejsi": None}, "samé odmítnuté"),
                hide([[["prijem", "b", 3], ["prijem", "a", 3], ["vydej", "b", 4], ["vydej", "b", 0]]],
@@ -202,7 +205,7 @@ def fill(js):
         starter="function ruznych(pole) {\n    return pole.length;\n}\n",
         solution="function ruznych(pole) {\n    return new Set(pole).size;\n}\n",
         tests=[show([[1, 2, 2, 3]], 3), show([["a", "a"]], 1), hide([[]], 0), hide([[5, 6, 7]], 3)])
-    js.field(12, ("Oprav dotaz na množinu: vrať, zda zakázané slovo obsahuje dané slovo.", "Fix the set query: return whether the banned words contain the given word."),
+    js.field(12, ("Oprav dotaz na množinu: vrať, zda množina obsahuje hledané slovo.", "Fix the set query: return whether the banned words contain the given word."),
         entry="zakazane",
         starter="function zakazane(slova, slovo) {\n    const mnozina = new Set(slova);\n    return mnozina.includes(slovo);\n}\n",
         solution="function zakazane(slova, slovo) {\n    const mnozina = new Set(slova);\n    return mnozina.has(slovo);\n}\n",

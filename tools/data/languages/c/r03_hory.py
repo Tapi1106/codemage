@@ -4,8 +4,8 @@ from kit import code, hide, show
 
 def fill(c):
     c.demo("r3_d1", "sage", ("Ukázka: tři druhy cyklů", "Demo: three kinds of loops"),
-        ("Spusť program. for má na jednom řádku start, podmínku i krok. while jen podmínku. do-while proběhne nejdřív jednou a teprve pak se ptá.",
-         "Run the program. for keeps the start, the condition and the step on one line. while has only a condition. do-while runs once first and asks afterwards."),
+        ("Spusť program. V hlavičce for je počáteční nastavení, podmínka a krok po průchodu. while kontroluje podmínku před tělem cyklu. do-while ji kontroluje až po těle.",
+         "Run the program. The for header contains an initialiser, a condition and a step after each iteration. while checks the condition before its body. do-while checks it afterwards."),
         code(r"""
             #include <stdio.h>
 
@@ -28,7 +28,7 @@ def fill(c):
         """))
 
     c.predict("r3_q01", "miner", ("Předpověz: sestup do štoly", "Predict: down the shaft"),
-        ("Horník sjíždí po žebříku a na každé zastávce zapíše, kolik sáhů zbývá. Co program vypíše?",
+        ("Horník slézá po žebříku a na každé zastávce zapíše, kolik sáhů zbývá. Co program vypíše?",
          "The miner climbs down the ladder and notes at each stop how many fathoms are left. What does the program print?"),
         code(r"""
             #include <stdio.h>
@@ -76,7 +76,7 @@ def fill(c):
         scene=("Ovcí bylo {0} a z pytle zmizelo {result} hrstí soli.", "There were {0} sheep and {result} handfuls of salt left the sack.",
                "Rozdáno {result} hrstí a ovce se na pastevkyni tlačí dál.", "{result} handfuls handed out and the sheep are still crowding the shepherdess."),
         similar=(("Kameny na mohyle", "Stones on the cairn"), "int mohyla(int poutniku) {\n    int kamenu = 0;\n    for (int i = 1; i <= poutniku; i++) {\n        kamenu += 2;\n    }\n    return kamenu;\n}",
-                 ("Sčítač přežívá mezi koly, protože vznikl před cyklem.", "The accumulator survives between rounds because it was created before the loop.")))
+                 ("Proměnná se součtem je před cyklem, aby se v každém průchodu nezakládala znovu.", "The accumulator survives between rounds because it was created before the loop.")))
 
     c.fix("r3_q03", "builder", ("Oprav: nosnost trámů", "Fix: the strength of the beams"),
         ("Stavitel mostů klade trámy: první unese 10 liber, druhý 20, třetí 30. Funkce má sečíst, kolik unesou všechny dohromady, ale vrací jen nosnost toho posledního.",
@@ -101,42 +101,45 @@ def fill(c):
             }
         """),
         tests=[show([3], 60), show([4], 100), hide([1], 10, "jeden trám"), hide([0], 0, "žádný trám")],
-        hints=[("Co zbyde v celkem z předchozího kola, když do ní zapíšeš znovu?", "What is left of the previous round in celkem when you write to it again?"),
+        hints=[("Co se stane s dosavadním součtem v proměnné celkem, když do ní zapíšeš nový výsledek?", "What is left of the previous round in celkem when you write to it again?"),
                ("= starou hodnotu přepíše, += k ní přičte.", "= overwrites the old value, += adds to it.")],
         similar=(("Sudy ve sklepě", "Barrels in the cellar"), "int objem(int sudy) {\n    int celkem = 0;\n    for (int i = 0; i < sudy; i++) {\n        celkem += 50;\n    }\n    return celkem;\n}",
                  ("Sčítač vznikne před cyklem a v každém kole se k němu jen přičítá.", "The accumulator is created before the loop and each round only adds to it.")))
 
-    c.fix("r3_q04", "sage", ("Oprav: mudrcovo sestupování", "Fix: the sage's descent"),
-        ("Mudrc Orm schází z hory po třech sázích na jeden krok a počítá kroky. Když výška není násobkem tří, nikdy se nezastaví. Oprav to.",
-         "The sage Orm walks down the mountain three fathoms a step and counts the steps. When the height is not a multiple of three he never stops. Fix it."),
+    c.fix("r3_q04", "sage", ("Oprav: chladnutí pečetního vosku", "Fix: cooling sealing wax"),
+        ("Mudrc Orm čeká, až vosk v misce zchladne na 40 stupňů nebo níž. Každou minutu ztratí vosk 8 stupňů. Vrať počet minut čekání. Funkce se teď zastaví jen při dosažení přesně 40 stupňů.",
+         "The sage Orm waits for the wax in his bowl to cool to 40 degrees or below. It cools by 8 degrees each minute. Return how many minutes he waits. The function currently stops only if the temperature reaches exactly 40."),
         entry="kroky",
         starter=code("""
-            int kroky(int vyska) {
+            int kroky(int teplota) {
                 int pocet = 0;
-                while (vyska != 0) {
-                    vyska -= 3;
+                while (teplota != 40) {
+                    teplota -= 8;
                     pocet++;
                 }
                 return pocet;
             }
         """),
         solution=code("""
-            int kroky(int vyska) {
+            int kroky(int teplota) {
                 int pocet = 0;
-                while (vyska > 0) {
-                    vyska -= 3;
+                while (teplota > 40) {
+                    teplota -= 8;
                     pocet++;
                 }
                 return pocet;
             }
         """),
-        tests=[show([9], 3), show([10], 4), hide([1], 1, "poslední krůček"), hide([0], 0, "už je dole")],
-        hints=[("Vypiš si, jaké hodnoty má vyska, když začne na 10.", "Write down the values vyska takes when it starts at 10."),
-               ("Podmínka cyklu má platit, dokud je co scházet. Přeskočit nulu se dá.", "The loop condition should hold while there is still way to go. Zero can be jumped over.")])
+        tests=[show([56], 2), show([57], 3), hide([41], 1, "těsně nad hranicí"), hide([40], 0, "přesně na hranici"),
+               hide([33], 0, "vosk už vychladl")],
+        hints=[("Vypiš si teploty vosku po jednotlivých minutách, když začíná na 57 stupních.",
+                "Write down the temperature after each minute, starting at 57 degrees."),
+               ("Podmínka cyklu má platit jen tehdy, když je vosk pořád moc teplý.",
+                "The loop condition should be true only while the wax is still too warm.")])
 
     c.write("r3_q05", "shepherd", ("Napiš: kolik zim?", "Write: how many winters?"),
-        ("Stádo každou zimu vyroste o polovinu (celočíselně, 9 ovcí přibude o 4). Vrať, po kolika zimách bude mít aspoň cil ovcí. Na začátku jsou aspoň dvě.",
-         "Each winter the flock grows by half (whole numbers only, 9 sheep gain 4). Return after how many winters it has at least cil sheep. There are at least two at the start."),
+        ("Stádo každou zimu vyroste o polovinu, zaokrouhlenou na celé ovce dolů. K devíti ovcím tedy přibudou čtyři. Vrať počet zim, po kterých bude ve stádu aspoň cil ovcí. Na začátku jsou nejméně dvě.",
+         "Each winter the flock grows by half, rounded down to whole sheep. A flock of nine gains four. Return the number of winters until the flock has at least cil sheep. There are at least two at the start."),
         entry="zimy",
         starter=code("""
             int zimy(int ovci, int cil) {
@@ -374,7 +377,8 @@ def fill(c):
 
     # ---- malé úlohy polních úkolů
 
-    c.field(3, ("Sečti všechna čísla od 1 do n.", "Add up all numbers from 1 to n."),
+    c.field(3, ("Horník dostane za první den jeden groš, za druhý dva a tak dál. Vrať celkový výdělek za n dní. Za nula dní nedostane nic.",
+                "The miner earns one groat on day one, two on day two and so on. Return the total for n days. With no days worked, the total is zero."),
         entry="soucet",
         starter="int soucet(int n) {\n    int s = 0;\n    for (int i = 1; i < n; i++) {\n        s += i;\n    }\n    return s;\n}\n",
         solution="int soucet(int n) {\n    int s = 0;\n    for (int i = 1; i <= n; i++) {\n        s += i;\n    }\n    return s;\n}\n",
@@ -384,7 +388,8 @@ def fill(c):
         starter="int mocnina(int n) {\n    int v = 0;\n    for (int i = 0; i < n; i++) {\n        v *= 2;\n    }\n    return v;\n}\n",
         solution="int mocnina(int n) {\n    int v = 1;\n    for (int i = 0; i < n; i++) {\n        v *= 2;\n    }\n    return v;\n}\n",
         tests=[show([3], 8), show([1], 2), hide([0], 1)])
-    c.field(3, ("Najdi nejbližší násobek sedmi, který není menší než n.", "Find the nearest multiple of seven that is not smaller than n."),
+    c.field(3, ("Soumary pouštějí průsmykem ve skupinách po sedmi. Vrať nejmenší násobek sedmi, který je aspoň n, aby se všichni vešli. Platí i nula.",
+                "Pack animals pass through in groups of seven. Return the smallest multiple of seven that can hold at least n animals. Zero is also allowed."),
         entry="dalsi",
         starter="int dalsi(int n) {\n    while (n % 7 == 0) {\n        n++;\n    }\n    return n;\n}\n",
         solution="int dalsi(int n) {\n    while (n % 7 != 0) {\n        n++;\n    }\n    return n;\n}\n",
@@ -394,7 +399,8 @@ def fill(c):
         starter="int cislic(int n) {\n    int pocet = 0;\n    while (n > 0) {\n        n /= 10;\n        pocet++;\n    }\n    return pocet;\n}\n",
         solution="int cislic(int n) {\n    int pocet = 0;\n    do {\n        n /= 10;\n        pocet++;\n    } while (n > 0);\n    return pocet;\n}\n",
         tests=[show([347], 3), show([0], 1), hide([1000], 4)])
-    c.field(3, ("Spočítej sudá čísla od 1 do n.", "Count the even numbers from 1 to n."),
+    c.field(3, ("Kvůli opravě se v sudé dny otevírá jen východní strana průsmyku. Vrať, kolik takových dnů připadne na dobu od prvního do n-tého dne včetně.",
+                "During repairs, only the eastern side of the pass opens on even days. Count those days from day one through day n inclusive."),
         entry="sudych",
         starter="int sudych(int n) {\n    int pocet = 0;\n    for (int i = 1; i <= n; i += 2) {\n        pocet++;\n    }\n    return pocet;\n}\n",
         solution="int sudych(int n) {\n    int pocet = 0;\n    for (int i = 2; i <= n; i += 2) {\n        pocet++;\n    }\n    return pocet;\n}\n",

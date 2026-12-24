@@ -4,8 +4,8 @@ from kit import changed, code, hide, show
 
 def fill(c):
     c.demo("r7_d1", "castellan", ("Ukázka: struktura Kůň", "Demo: the Horse struct"),
-        ("Spusť program. typedef struct dá dohromady víc údajů pod jedno jméno. Tečkou se na ně dostaneš přímo, šipkou -> přes ukazatel.",
-         "Run the program. typedef struct gathers several values under one name. You reach them with a dot, or with -> through a pointer."),
+        ("Spusť program. struct sdružuje několik údajů do jedné hodnoty a typedef pojmenuje její typ. K položkám struktury se dostaneš tečkou nebo přes ukazatel šipkou ->.",
+         "Run the program. A struct groups several fields into one value, and typedef gives the type a name. Access members with a dot or, through a pointer, with ->."),
         code(r"""
             #include <stdio.h>
 
@@ -153,8 +153,8 @@ def fill(c):
                 "A struct is passed by copy. To change it pass its address and reach the fields with an arrow.")])
 
     c.blanks("r7_q04", "castellan", ("Doplň: zamčená pokladna", "Fill in: the locked treasury"),
-        ("Kastelánka vybírá z pokladny. Jde to jen tehdy, když není zamčená a je v ní dost zlata. Doplň, jak se přes ukazatel dostat k položkám.",
-         "The castellan withdraws from the treasury. It works only when it is not locked and holds enough gold. Fill in how to reach the fields through the pointer."),
+        ("Kastelánka vybírá nezápornou částku. U nezamčené pokladny s dostatkem zlata částku odečti, jinak zůstatek zachovej. Doplň, jak získat adresu struktury a jak přes ukazatel přistoupit k jejím položkám.",
+         "The castellan withdraws a non-negative amount. If the treasury is unlocked and contains enough gold, deduct the amount, otherwise leave the balance alone. Fill in how to get the struct's address and how to access its fields through the pointer."),
         entry="zustatek",
         starter=code("""
             #include <stdbool.h>
@@ -201,8 +201,8 @@ def fill(c):
                ("Od ukazatele k položce vede šipka, od proměnné k adrese znak &.", "An arrow leads from a pointer to a field, the & sign from a variable to its address.")])
 
     c.predict("r7_q05", "squire", ("Předpověz: druhy zbroje", "Predict: kinds of armour"),
-        ("enum dává jména po sobě jdoucím číslům. Co program o panošově zbroji vypíše?",
-         "An enum gives names to consecutive numbers. What does the program print about the squire's armour?"),
+        ("Členy enum mají celočíselné hodnoty. Bez výslovného přiřazení začínají nulou a každý další je o jedna vyšší než předchozí. Co program o panošově zbroji vypíše?",
+         "Enum members have integer values. With no explicit assignments they start at zero and each is one higher than the last. What does the program print about the squire’s armour?"),
         code(r"""
             #include <stdio.h>
 
@@ -454,7 +454,8 @@ def fill(c):
 
     # ---- malé úlohy polních úkolů
 
-    c.field(7, ("Vrať obsah obdélníku ze struktury.", "Return the area of the rectangle struct."),
+    c.field(7, ("Plachta má rozměry a a b uložené ve struktuře. Vrať její plochu, pro nulový rozměr 0.",
+                "A sail’s dimensions a and b are stored in a struct. Return its area, or 0 if either dimension is zero."),
         entry="obsah",
         starter="typedef struct {\n    int a;\n    int b;\n} Obdelnik;\n\nint obsah(Obdelnik o) {\n    return o.a + o.b;\n}\n",
         solution="typedef struct {\n    int a;\n    int b;\n} Obdelnik;\n\nint obsah(Obdelnik o) {\n    return o.a * o.b;\n}\n",
@@ -474,7 +475,8 @@ def fill(c):
         starter="typedef struct {\n    int vaha;\n} Balik;\n\nint vaha(const Balik *b, int n) {\n    int s = 0;\n    for (int i = 1; i < n; i++) {\n        s += b[i].vaha;\n    }\n    return s;\n}\n",
         solution="typedef struct {\n    int vaha;\n} Balik;\n\nint vaha(const Balik *b, int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) {\n        s += b[i].vaha;\n    }\n    return s;\n}\n",
         tests=[show([[{"vaha": 2}, {"vaha": 3}], 2], 5), show([[{"vaha": 7}], 1], 7), hide([[], 0], 0)])
-    c.field(7, ("Vrať 1, když je barva ve struktuře červená (CERVENA).", "Return 1 when the colour in the struct is red (CERVENA)."),
+    c.field(7, ("Hlasatel pouští do červeného stanu jen nositele rudé vlajky. Vrať 1 pro barvu CERVENA, jinak 0.",
+                "The herald lets only red flag bearers into the red tent. Return 1 for the colour CERVENA (red), otherwise 0."),
         entry="cervena",
         starter="enum Barva { CERVENA, MODRA, ZELENA };\ntypedef struct {\n    enum Barva barva;\n} Vlajka;\n\nint cervena(Vlajka v) {\n    return v.barva == MODRA;\n}\n",
         solution="enum Barva { CERVENA, MODRA, ZELENA };\ntypedef struct {\n    enum Barva barva;\n} Vlajka;\n\nint cervena(Vlajka v) {\n    return v.barva == CERVENA;\n}\n",

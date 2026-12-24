@@ -4,8 +4,8 @@ from kit import code, hide, show
 
 def fill(c):
     c.write("r1_q01", "elder", ("Kolik zbylo v pokladnici", "What is left in the treasury"),
-        ("V pokladnici leží 40 zlaťáků a za opravu brány zaplatíme 28. Vrať, kolik zlaťáků zbude.",
-         "The treasury holds 40 coins and the gate repair costs 28. Return how many coins are left."),
+        ("V pokladnici leží 40 zlaťáků a oprava brány stojí 28. Ve funkci zbytek už mají obě částky své proměnné. Vrať, kolik peněz v pokladnici zbude.",
+         "The treasury holds 40 coins and the gate repair costs 28. Both amounts already have variables in zbytek. Return how many coins are left."),
         entry="zbytek",
         starter=code("""
             int zbytek(void) {
@@ -97,8 +97,8 @@ def fill(c):
                ("Znak % dá zbytek po celočíselném dělení.", "The % sign gives the remainder of whole-number division.")])
 
     c.parsons("r1_e5", "teacher", ("Seřaď: vážení bylin", "Put in order: weighing herbs"),
-        ("Miska váží 30 gramů. Funkce dostane váhu misky i s bylinami a vrátí váhu dvou stejných porcí jen z bylin, tedy jednu porci. Seřaď řádky, dva nepatří nikam.",
-         "The bowl weighs 30 grams. The function gets the weight of the bowl with herbs and returns one of two equal portions of the herbs alone. Order the lines, two do not belong."),
+        ("Miska váží 30 gramů. Z celkové hmotnosti misky s bylinami urči, kolik gramů připadne na jednu ze dvou stejných porcí bylin. Počítají se celé gramy. Seřaď řádky, dva jsou navíc.",
+         "The bowl weighs 30 grams. Given the total weight of the bowl and herbs, work out the weight of one of two equal portions of herbs in whole grams. Put the lines in order. Two are spare."),
         entry="porce",
         lines=["int porce(int vaha) {", "    int miska = 30;", "    int byliny = vaha - miska;", "    return byliny / 2;", "}"],
         distractors=["    return vaha / 2;", "    int byliny = miska - vaha;"],
@@ -106,8 +106,8 @@ def fill(c):
         hints=[("Nejdřív pojmenuj misku, teprve pak ji můžeš odečíst.", "Name the bowl first, only then can you subtract it.")])
 
     c.write("r1_q02", "baker", ("Housky pro celou ves", "Rolls for the whole village"),
-        ("Každá rodina dostane daný počet housek a pekař si jednu nechá na ochutnání. Vrať, kolik housek má upéct.",
-         "Every family gets the given number of rolls and the baker keeps one to taste. Return how many rolls to bake."),
+        ("Pekař bere dva údaje: počet rodin (rodiny) a počet housek pro každou rodinu (kazda). Vrať, kolik housek musí upéct, když si jednu upeče na ochutnání, i kdyby nikdo nepřišel.",
+         "The baker takes two numbers: the number of families (rodiny) and the rolls per family (kazda). Return the total to bake, including one to taste even if nobody comes."),
         entry="upect",
         starter=code("""
             int upect(int rodiny, int kazda) {
@@ -129,8 +129,8 @@ def fill(c):
                  ("Součin dvou parametrů a k němu pevný kus navíc.", "The product of two parameters plus a fixed extra.")))
 
     c.write("r1_q03", "smith", ("Plot kolem kovárny", "A fence around the forge"),
-        ("Dvůr kovárny je obdélník. Vrať délku plotu v metrech, když branka široká 2 metry zůstane bez plotu.",
-         "The forge yard is a rectangle. Return the length of the fence in metres when a 2 metre gate stays without one."),
+        ("Kovář chce oplotit obdélníkový dvůr. Dostane délku a šířku v metrech. Vrať, kolik metrů plotu potřebuje, když dva metry obvodu zabere branka.",
+         "The smith wants to fence a rectangular yard. Given its length and width in metres, return the length of fence needed, leaving two metres of the perimeter for the gate."),
         entry="plot",
         starter=code("""
             int plot(int delka, int sirka) {
@@ -172,8 +172,8 @@ def fill(c):
                  ("Stačí, aby jedno z čísel bylo double, a dělí se i se zlomkem.", "One double among the numbers is enough to keep the fraction.")))
 
     c.predict("r1_c1", "merchant", ("Předpověz: cedulky na stánku", "Predict: labels on the stall"),
-        ("Obchodník tiskne cedulky. Pro formát %c je znak písmeno, pro %d je to jeho číslo v tabulce znaků (A má 65). Co se vypíše?",
-         "The merchant prints labels. With %c a character is a letter, with %d it is its number in the character table (A is 65). What gets printed?"),
+        ("Obchodník tiskne cedulky. Formát %c vypíše písmeno a %d jeho číselný kód. Ve hře se používá ASCII, kde A má kód 65. Co se vypíše?",
+         "The merchant prints labels. The %c format prints a letter and %d prints its numeric code. The game uses ASCII, where A has code 65. What is printed?"),
         code("""
             #include <stdio.h>
 
@@ -201,12 +201,12 @@ def fill(c):
                 return 0;
             }
         """), "dvojic: 5\nsama: 1",
-        hints=[("Druhý řádek změní, kolik hus v proměnné je.", "The second line changes how many geese the variable holds."),
+        hints=[("Přiřazení husy = husy + 2 uloží do proměnné nový počet.", "The assignment husy = husy + 2 stores a new count in the variable."),
                ("Text ve formátu se opíše, jen místo %d přijde číslo.", "The text in the format is copied, only %d is replaced by a number.")])
 
     c.puzzle("r1_q06", "well", ("Zámek studny: prasklé vědro", "The well lock: a cracked bucket"),
-        ("Studna pustí rumpál, jen když vědro po cestě nahoru nevyteče. Vědro nabere daný počet litrů a každý sáh hloubky ztratí jeden. Vrať, zda nahoře zbude aspoň litr.",
-         "The well only lets the winch turn if the bucket does not run dry on the way up. It draws the given number of litres and loses one per fathom. Return whether at least one litre is left at the top."),
+        ("Studna pustí rumpál, jen když ve vědru nahoře něco zbude. Vědro nabere daný počet litrů a cestou ztratí jeden litr za každý sáh hloubky. Vrať true, pokud nahoře zbude aspoň litr, jinak false. Zápis a >= b zjišťuje, jestli a je alespoň b.",
+         "The well only lets the winch turn if some water remains at the top. The bucket starts with the given number of litres and loses one per fathom of depth. Return true if at least one litre remains and false otherwise. The expression a >= b checks whether a is at least b."),
         entry="zbude",
         starter=code("""
             #include <stdbool.h>
@@ -254,8 +254,8 @@ def fill(c):
                ("Jeden řádek určuje sílu zásahu, druhý koho kouzlo zasáhne.", "One line sets the strength of the hit, the other whom the spell strikes.")])
 
     c.parsons("r1_v1", "guard", ("Rozsypaný rozkaz: střídání stráží", "Scattered order: changing the guard"),
-        ("Noc má 9 hodin a stráž se střídá po dané době. Funkce vrátí, kolik celých hlídek se za noc vystřídá. Složíš rozkaz zpátky?",
-         "The night lasts 9 hours and the guard changes after a given time. The function returns how many whole watches fit into the night. Can you put the order back together?"),
+        ("Noc má 9 hodin. Délka jedné hlídky (hodin) je kladný počet hodin. Seřaď rozkaz tak, aby spočítal, kolik celých hlídek se do noci vejde.",
+         "The night lasts 9 hours. Each watch lasts a positive number of hours (hodin). Put the order back together so it counts how many whole watches fit into the night."),
         entry="hlidky",
         lines=["int hlidky(int hodin) {", "    int noc = 9;", "    int pocet = noc / hodin;", "    return pocet;", "}"],
         distractors=["    int pocet = hodin / noc;"],
@@ -263,8 +263,8 @@ def fill(c):
         hints=[("Dělíš celou noc délkou jedné hlídky, ne naopak.", "You divide the whole night by one watch, not the other way round.")])
 
     c.fix("r1_v2", "guard", ("Oprav: hlídka bez čísla", "Fix: the watch without a number"),
-        ("Funkce má vrátit, kolik strážných stojí na hradbách: v základu dva a k nim posily. Proměnná ale nikdy nedostala první hodnotu, takže v ní leží náhodné smetí.",
-         "The function should return how many guards stand on the wall: two by default plus the reinforcements. But the variable never got its first value, so it holds random junk."),
+        ("Na hradbách stojí dva strážní a k nim přijdou posily. Funkce má vrátit jejich celkový počet. Teď ale přičítá posily k proměnné, která ještě nedostala hodnotu.",
+         "Two guards stand on the wall and reinforcements are on the way. The function should return their total number. At present it adds the reinforcements to a variable before giving it a value."),
         entry="na_hradbach",
         starter=code("""
             int na_hradbach(int posily) {
@@ -282,13 +282,13 @@ def fill(c):
         """),
         tests=[show([3], 5), show([0], 2), hide([8], 10)],
         hints=[("Co je v krabičce pocet, než k ní začneš přičítat?", "What is in the box pocet before you start adding to it?"),
-               ("Místní proměnná v C začíná náhodným obsahem. První hodnotu jí musíš dát sám.", "A local variable in C starts with random content. You have to give it its first value.")],
+               ("Čtení z neinicializované místní proměnné může mít nedefinované chování. Nejdřív do ní ulož počáteční hodnotu.", "Reading an uninitialised local variable can have undefined behaviour. Give it an initial value before reading it.")],
         similar=(("Kbelík s vodou", "A bucket of water"), "int voda(int dest) {\n    int kbelik = 5;\n    kbelik = kbelik + dest;\n    return kbelik;\n}",
                  ("Hodnotu dostane proměnná hned při založení.", "The variable gets its value as soon as it is created.")))
 
     c.write("r1_q09", "guard", ("Opakování: mince do sloupků", "Review: coins in stacks"),
-        ("Strážný skládá vybrané mince do sloupků po deseti. Vrať, kolik sloupků bude na stole, když i nedokončený sloupek zabere místo.",
-         "The guard stacks collected coins in tens. Return how many stacks stand on the table when an unfinished stack takes up a place too."),
+        ("Strážný skládá vybrané mince do sloupků po deseti. Vrať počet sloupků pro daný nezáporný počet mincí. I neúplný sloupek zabere místo.",
+         "The guard stacks collected coins in tens. Given a non-negative number of coins, return the number of stacks. A partly filled stack still takes up a place."),
         entry="sloupky",
         starter=code("""
             int sloupky(int mince) {
@@ -297,13 +297,13 @@ def fill(c):
         """),
         solution=code("""
             int sloupky(int mince) {
-                return (mince + 9) / 10;
+                return mince / 10 + (mince % 10 != 0);
             }
         """),
         tests=[show([25], 3), show([30], 3), hide([1], 1, "jediná mince"), hide([0], 0, "nic na stole"), hide([101], 11)],
         hints=[("Dělení 25 / 10 dá 2. Kde se ztratil třetí sloupek?", "25 / 10 gives 2. Where did the third stack go?"),
-               ("Celočíselné dělení zaokrouhluje dolů. Když předem přidáš o jednu méně, než je velikost sloupku, zaokrouhlí se nahoru.",
-                "Whole-number division rounds down. If you first add one less than the stack size, it rounds up.")],
+               ("C v celočíselném dělení odřízne zlomkovou část. U nezáporného počtu mincí zkus upravit dělenec tak, aby i jediná mince zabrala sloupek.",
+                "Integer division in C discards the fractional part. For a non-negative coin count, try adjusting the dividend so even one coin takes up a stack.")],
         scene=("Z {0} mincí je na stole {result} sloupků, nic se nekutálí na zem.", "{0} coins make {result} stacks and nothing rolls to the floor.",
                "Na {result} sloupků se {0} mincí nevejde a zbytek se kutálí pod stůl.", "{0} coins do not fit into {result} stacks and the rest roll under the table."))
 
@@ -326,8 +326,8 @@ def fill(c):
                ("Celých osmimetrových kusů je metry / 8 a lucerna stojí i úplně na začátku.", "There are metry / 8 whole pieces and one lantern stands at the very start.")])
 
     c.write("r1_shrine_ward", "field_keeper", ("Ochrana svatyně: teplota kamene", "Shrine ward: the stone's warmth"),
-        ("Runový kámen drží ochranu, dokud je teplejší než 12 stupňů a zároveň mu zbývá aspoň jeden krystal. Obě podmínky jde spojit znaky &&. Vrať, zda ochrana drží.",
-         "The rune stone keeps the ward while it is warmer than 12 degrees and has at least one crystal left. Two conditions are joined with &&. Return whether the ward holds."),
+        ("Runový kámen drží ochranu, dokud je teplejší než 12 stupňů a zároveň mu zbývá aspoň jeden krystal. Vrať true, pokud ochrana drží, jinak false. Výraz a && b platí, když platí obě jeho části.",
+         "The rune stone keeps the ward while it is warmer than 12 degrees and has at least one crystal left. Return true if the ward holds and false otherwise. The expression a && b is true when both its parts are true."),
         entry="drzi",
         starter=code("""
             #include <stdbool.h>
@@ -349,22 +349,25 @@ def fill(c):
 
     # ---- malé úlohy polních úkolů
 
-    c.field(1, ("Od ceny 100 a víc platí sleva 15 zlatých, jinak se cena nemění.", "From 100 gold up there is a 15 gold discount, otherwise the price stays."),
+    c.field(1, ("Za každých pět koupených svíček vrátí kupec jeden zlaťák. Vrať celkovou slevu. Za neúplnou pětici sleva není.",
+                "The merchant gives one coin back for every five candles bought. Return the total discount. A partial group earns no discount."),
         entry="sleva",
-        starter="int sleva(int cena) {\n    if (cena > 100) { return cena - 15; }\n    return cena;\n}\n",
-        solution="int sleva(int cena) {\n    if (cena >= 100) { return cena - 15; }\n    return cena;\n}\n",
-        tests=[show([120], 105), show([100], 85), hide([99], 99), hide([40], 40)])
-    c.field(1, ("Vrať, kolik minut zbývá do celé hodiny. V celou hodinu vrať 0.", "Return how many minutes remain to the full hour. On the hour return 0."),
+        starter="int sleva(int svicky) {\n    return svicky % 5;\n}\n",
+        solution="int sleva(int svicky) {\n    return svicky / 5;\n}\n",
+        tests=[show([21], 4), show([10], 2), hide([4], 0), hide([0], 0)])
+    c.field(1, ("Hodinář seřizuje zvon. Dostane minutu na ciferníku od 0 do 59. Vrať, kolik minut zbývá do celé hodiny, nebo 0, když je právě celá.",
+                "The clockmaker is setting the bell. Given the minute on the dial, from 0 to 59, return the minutes until the hour, or 0 if it is already on the hour."),
         entry="do_cele",
         starter="int do_cele(int minuta) {\n    return 60 - minuta;\n}\n",
         solution="int do_cele(int minuta) {\n    return (60 - minuta) % 60;\n}\n",
         tests=[show([45], 15), show([0], 0), hide([59], 1)])
-    c.field(1, ("Vrať průměr dvou vážení i s desetinami.", "Return the average of two weighings including the fraction."),
+    c.field(1, ("Lékárník odlije stejnou porci do tří lahviček. Dvě naplní lektvarem o síle a, třetí lektvarem o síle b. Vrať průměrnou sílu jedné lahvičky i se zlomkovou částí.",
+                "The apothecary pours equal portions into three vials. Two contain potion of strength a and the third contains potion of strength b. Return the mean strength per vial, including the fractional part."),
         entry="prumer",
-        starter="double prumer(int a, int b) {\n    return (a + b) / 2;\n}\n",
-        solution="double prumer(int a, int b) {\n    return (a + b) / 2.0;\n}\n",
-        tests=[show([3, 4], 3.5), show([10, 20], 15), hide([0, 1], 0.5)])
-    c.field(1, ("Vrať poslední číslici čísla na zámku.", "Return the last digit of the number on the lock."),
+        starter="double prumer(int a, int b) {\n    return (2.0 * a + b) / 2;\n}\n",
+        solution="double prumer(int a, int b) {\n    return (2.0 * a + b) / 3;\n}\n",
+        tests=[show([3, 0], 2), show([2, 1], 5 / 3), hide([0, 3], 1), hide([0, 0], 0)])
+    c.field(1, ("Na zámku je nezáporné číslo. Vrať jeho poslední číslici.", "The lock shows a non-negative number. Return its last digit."),
         entry="posledni",
         starter="int posledni(int cislo) {\n    return cislo / 10;\n}\n",
         solution="int posledni(int cislo) {\n    return cislo % 10;\n}\n",

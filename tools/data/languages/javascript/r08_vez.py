@@ -1,13 +1,13 @@
 """JavaScript, oblast 8: Věž. map, filter, reduce, sort s porovnáním a funkce vracející funkci."""
 from kit import code, hide, rule, show
 
-BEZ_CYKLU = [rule(r"\b(for|while|do)\b", "Tady se pracuje bez cyklů, použij metody polí.", "No loops here, use array methods.")]
+BEZ_CYKLU = [rule(r"\b(?:(?:for|while)\s*\(|do\s*\{)", "Tady se pracuje bez cyklů, použij metody polí.", "No loops here, use array methods.")]
 
 
 def fill(js):
     js.demo("r8_d1", "archmage", ("Ukázka: kouzla nad celou řadou", "Demo: spells over a whole row"),
-        ("Tobiáš ukáže map, filter, reduce, sort a funkci, která vyrábí funkce. Každá z nich dostane funkci, která řekne, co s prvky udělat. Spusť ukázku a zkus změnit násobitel.",
-         "Tobias shows map, filter, reduce, sort and a function that makes functions. Each of them takes a function that says what to do with the elements. Run the demo and try another multiplier."),
+        ("Tobiáš ukáže map, filter, reduce, sort a funkci, která vyrábí funkce. Metody polí v ukázce dostanou funkci, která určí, co s prvky udělat. Spusť ukázku a zkus změnit násobitel.",
+         "Tobias shows map, filter, reduce, sort and a function that makes functions. The array methods in the example take a function that tells them what to do with the elements. Run the demo and try another multiplier."),
         code("""
             const sily = [7, 2, 9, 4];
             const krat = (k) => (x) => x * k;
@@ -33,8 +33,8 @@ def fill(js):
                ("reduce začíná nulou a k ní přičítá každý prvek po řadě.", "reduce starts at zero and adds each element in turn.")])
 
     js.write("r8_q02", "enchanter", ("Napiš: popisky run", "Write: labels for the runes"),
-        ("Zaklínačka chce popisky jako 1. LED. Vrať nové pole, kde každé jméno runy je velkými písmeny a před ním je jeho pořadí od jedné, tečka a mezera. Funkce v map umí dostat i index od nuly: map((prvek, i) => …).",
-         "The enchantress wants labels like 1. LED. Return a new array where each rune name is in capitals, preceded by its number from one, a full stop and a space. The function in map can also receive the index from zero: map((item, i) => …)."),
+        ("Zaklínačka chce popisky jako 1. LED. Použij metodu map. Vrať nové pole, kde každé jméno runy je velkými písmeny a před ním je jeho pořadí od jedné, tečka a mezera. Funkce v map umí dostat i index od nuly: map((prvek, i) => …).",
+         "The enchantress wants labels like 1. LED. Use map. Return a new array where each rune name is in capitals, preceded by its number from one, a full stop and a space. The function in map can also receive the index from zero: map((item, i) => …)."),
         entry="popisky",
         starter=code("""
             function popisky(runy) {
@@ -46,7 +46,7 @@ def fill(js):
                 return runy.map((runa, i) => `${i + 1}. ${runa.toUpperCase()}`);
             }
         """),
-        uses=[rule(r"\.map\(", "Popisky vyrob metodou map.", "Make the labels with map.")],
+        uses=[rule(r"\.\s*map\s*\(", "Popisky vyrob metodou map.", "Make the labels with map.")],
         tests=[show([["led", "blesk"]], ["1. LED", "2. BLESK"]), show([["sova"]], ["1. SOVA"]), hide([[]], [], "žádné runy"), hide([["a", "b", "c"]], ["1. A", "2. B", "3. C"])],
         hints=[("Potřebuješ z každé runy udělat nový text, a to v novém poli.", "You need a new text for every rune, in a new array."),
                ("Funkce v map dostane jako druhý argument index od nuly.", "The function in map gets the index from zero as its second argument.")])
@@ -105,7 +105,7 @@ def fill(js):
                 return golemove.filter((g) => g.vydrz < mez).map((g) => g.jmeno);
             }
         """),
-        uses=[rule(r"\.filter\(", "Vyber je metodou filter.", "Pick them with filter."), rule(r"\.map\(", "Jména vytáhni metodou map.", "Take the names with map.")],
+        uses=[rule(r"\.\s*filter\s*\(", "Vyber je metodou filter.", "Pick them with filter."), rule(r"\.\s*map\s*\(", "Jména vytáhni metodou map.", "Take the names with map.")],
         tests=[show([[{"jmeno": "Kamen", "vydrz": 2}, {"jmeno": "Hlina", "vydrz": 9}], 5], ["Kamen"]), show([[{"jmeno": "Kov", "vydrz": 1}], 3], ["Kov"]),
                hide([[{"jmeno": "Led", "vydrz": 5}], 5], [], "přesně na mezi"), hide([[], 5], [], "žádní golemové")],
         hints=[("Nejdřív vyber záznamy, pak z nich vezmi jen jména.", "Pick the records first, then take only their names."),

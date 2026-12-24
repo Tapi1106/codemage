@@ -455,8 +455,13 @@ func _run_trigger(trigger: Dictionary, table: Table, rows: Array) -> bool:
 	if rt._failed:
 		return false
 	plan.scope.rows = rows
-	if plan.when != null and not plan.when.truth(rt):
-		return not rt._failed
+	if plan.when != null:
+		# Podmínka se ptá znovu pro každý řádek, i když se její vnořený dotaz v jednom příkazu počítá jen jednou.
+		var serial := db.run.begin()
+		var fires: bool = plan.when.truth(rt)
+		db.run.serial = serial
+		if not fires:
+			return not rt._failed
 	if not rt.enter_function("trigger " + trigger.name):
 		return false
 	_active.append(trigger.key)

@@ -19,7 +19,7 @@ def fill(js):
         """))
 
     js.predict("r2_q01", "hermit", ("Předpověz: zahrádka u chýše", "Predict: the garden by the hut"),
-        ("Poustevník má srážky z kbelíku a to samé zapsané v deníku jako text. === porovná i druh hodnoty, == si text nejdřív převede na číslo. Co se vypíše?",
+        ("Poustevník změří srážky v kbelíku a stejný údaj zapíše do deníku jako text. Při porovnání čísla s textem operátor == zkusí text převést na číslo. Operátor === žádný převod nedělá. Co se vypíše?",
          "The hermit has the rainfall from a bucket and the same figure written as text in his journal. === compares the kind of value too, == first turns the text into a number. What gets printed?"),
         code("""
             const srazky = 4;
@@ -264,8 +264,8 @@ def fill(js):
                ("Jedno = přiřazuje a podmínka pak posoudí přiřazenou hodnotu. Porovnává ===.", "A single = assigns and the condition then judges the assigned value. === compares.")])
 
     js.predict("r2_q08", "herbalist", ("Předpověz: prázdno a nic", "Predict: empty and nothing"),
-        ("JavaScript bere 0 a prázdný text jako nepravdu, každý jiný text jako pravdu, i \"0\". Operátor || vrátí první pravdivou hodnotu. Co se vypíše?",
-         "JavaScript treats 0 and an empty text as false and any other text as true, even \"0\". The || operator returns the first truthy value. What gets printed?"),
+        ("JavaScript bere 0 a prázdný text jako nepravdu, každý jiný text jako pravdu, i \"0\". Operátor || vrátí hodnotu vlevo, pokud je pravdivá. Jinak vrátí hodnotu vpravo. Co se vypíše?",
+         "JavaScript treats 0 and an empty text as false and any other text as true, even \"0\". The || operator returns the left value if it is truthy and the right value otherwise. What gets printed?"),
         code("""
             const kapky = 0;
             const jmeno = "";
@@ -354,7 +354,7 @@ def fill(js):
         starter='function semafor(barva) {\n    switch (barva) {\n        case "zelená":\n            return "jdi";\n        case "červená":\n            return "čekej";\n        default:\n            return "čekej";\n    }\n}\n',
         solution='function semafor(barva) {\n    switch (barva) {\n        case "zelená":\n            return "jdi";\n        case "červená":\n            return "stůj";\n        default:\n            return "čekej";\n    }\n}\n',
         tests=[show(["zelená"], "jdi"), show(["červená"], "stůj"), hide(["modrá"], "čekej")])
-    js.field(2, ("Má-li jméno alespoň jedno písmeno, vrať ho, jinak cizinec.", "If the name has at least one letter, return it, otherwise cizinec."),
+    js.field(2, ("Neprázdné jméno vrať beze změny. Za prázdný text vrať cizinec.", "Return the name unchanged if it is non-empty. For an empty string, return cizinec (stranger)."),
         entry="osloveni",
         starter='function osloveni(jmeno) {\n    return jmeno && "cizinec";\n}\n',
         solution='function osloveni(jmeno) {\n    return jmeno || "cizinec";\n}\n',

@@ -4,6 +4,7 @@ extends PanelContainer
 ## U cyklu ukáže hodnoty po krocích („0 → 1 → 3 → 6“). Data jsou trace z interpretu (run s limits.trace).
 
 const MAX_HISTORY := 8
+const MAX_HEIGHT := 150.0       ## víc krabiček se posouvá, jinak by vytlačily editor
 
 var _flow: HFlowContainer
 var _title: Label
@@ -24,7 +25,12 @@ func _init() -> void:
 	_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_flow.add_theme_constant_override("h_separation", 8)
 	_flow.add_theme_constant_override("v_separation", 6)
-	row.add_child(_flow)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_flow)
+	row.add_child(scroll)
+	_flow.minimum_size_changed.connect(func(): scroll.custom_minimum_size.y = minf(_flow.get_combined_minimum_size().y, MAX_HEIGHT))
 	custom_minimum_size = Vector2(0, 84)
 
 

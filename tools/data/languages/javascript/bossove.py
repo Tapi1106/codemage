@@ -218,7 +218,7 @@ def fill(c):
     spell("r8_mapa", "mapa", "FIRE", """
         const runy = [12, 9];
         const damage = runy.reduce((soucet, runa) => soucet + runa, 0); // [EDIT]
-    """, "damage", ("reduce skládá pole do jednoho čísla. Začíná od druhého argumentu.", "reduce folds the array into one number. It starts from the second argument."))
+    """, "damage", ("Tady reduce sčítá sílu všech run. Druhý argument nastaví počáteční hodnotu součtu.", "Here reduce adds up the runes’ power. Its second argument sets the initial total."))
     spell("r8_sablona", "sablona", "ARCANE", """
         const zdvoj = (sila) => sila * 2;
         const pouzij = (kouzlo, sila) => kouzlo(sila);
@@ -239,7 +239,7 @@ def fill(c):
         } catch (chyba) {
             damage = 0;
         }
-    """, "damage", ("Příliš silný útok vyhodí chybu a catch ji chytí.", "An attack that is too strong throws an error and catch takes it."),
+    """, "damage", ("Při jakém argumentu vyhodí utok chybu? V catch se pak poškození nastaví na nulu.", "Which argument makes utok throw? The catch block then sets the damage to zero."),
           helpers="""
               function utok(x) {
                   if (x > 10) throw new Error("příliš silné");

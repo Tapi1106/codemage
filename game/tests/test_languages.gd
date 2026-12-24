@@ -39,6 +39,22 @@ func test_every_quest_solution_passes_and_template_fails() -> void:
 				assert_false(Quests.evaluate_def(quest, quest.starter_code).passed, "%s %s: šablona projde" % [language, id])
 
 
+## Hráč nemusí psát totéž co autor: jiná správná řešení (ověřená skutečným překladačem) musí projít taky.
+func test_other_good_solutions_pass_too() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		var tasks: Dictionary = CodeLanguage.of(language).data("field_quests").tasks
+		for pair in CheckContent.alternatives(language):
+			var id: String = pair[0]
+			var quest: Dictionary = Quests.defs.get(id, {})
+			if quest.is_empty():
+				var place := id.split("_")
+				var task: Dictionary = tasks[str(int(place[1]))][int(place[2]) - 1]
+				quest = _exercise(language, task.entry, task.tests)
+			var solved := Quests.evaluate_def(quest, pair[1])
+			assert_true(solved.passed, "%s %s: %s" % [language, id, _why(solved)])
+
+
 func test_field_lessons_and_repairs() -> void:
 	for language in _languages():
 		GameState.new_game(language)
@@ -69,7 +85,7 @@ func test_every_language_has_its_own_field_story() -> void:
 	var told := {}   # název nebo příběh → kdo ho vypráví
 	for original in shared:
 		places[original.id] = original
-		for key in ["title_cs", "story_cs"]:
+		for key in ["title_cs", "story_cs", "title_en", "story_en"]:
 			told[original[key]] = "C++"
 	for language in _languages():
 		GameState.new_game(language)
@@ -79,7 +95,7 @@ func test_every_language_has_its_own_field_story() -> void:
 		var contacts := {}
 		for quest in field:
 			assert_true(quest.id.begins_with(language), quest.id)
-			for key in ["title_cs", "story_cs"]:
+			for key in ["title_cs", "story_cs", "title_en", "story_en"]:
 				assert_false(told.has(quest[key]), "%s: stejný text má %s" % [quest.id, told.get(quest[key], "")])
 				told[quest[key]] = quest.id
 			var place: Dictionary = places[quest.place]
@@ -97,6 +113,32 @@ func test_every_language_has_its_own_field_story() -> void:
 		var wild := field.filter(func(q): return q.site != q.get("region_site", q.site))
 		assert_gt(wild.size(), 17, language + ": část úkolů je v přírodě")
 		Quests.use_world_sites(false)
+
+
+func test_guild_chapters_follow_each_other() -> void:
+	for language in _languages():
+		GameState.new_game(language)
+		Loc.language = "cs"
+		var field: Array = Quests.defs.values().filter(func(q): return q.type == "field")
+		var last: Dictionary = field.filter(func(q): return q.rewards.has("relic"))[0]
+		var chapters: Array[String] = []   # od závěru k začátku
+		var id: String = last.id
+		while Quests.defs.has(id) and Quests.defs[id].type == "field":
+			if not Quests.defs[id].giver in chapters:
+				chapters.append(Quests.defs[id].giver)
+			assert_eq(Quests.defs[id].prerequisites.size(), 1, id)
+			id = Quests.defs[id].prerequisites[0]
+		assert_eq(chapters.size(), 17, language)
+		assert_eq(id, "r1_q02", language)
+		# kdo kapitolu přeskočil, dozví se, kam se má vrátit
+		var first: Dictionary = field.filter(func(q): return q.giver == chapters[16])[0]
+		assert_string_contains(Quests.pick_node(chapters[13]).cs, first.title_cs)
+		for quest in field:
+			if quest.giver in chapters.slice(14):
+				Quests.states[quest.id] = "done"
+		GameState.region = 4
+		assert_true(str(Quests.pick_node(chapters[13]).id).begins_with("offer_"), language)
+		assert_eq(Quests.pick_node(chapters[14]).id, "idle", language)
 
 
 func test_riddles_print_the_right_answer_and_finish_the_quest() -> void:

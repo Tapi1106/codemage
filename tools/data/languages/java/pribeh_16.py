@@ -8,26 +8,26 @@ ROZALIE = person("Madam Levná", "Madame Bargain", "npc_merchant")
 
 def fill(j):
     j.main("r16_main", ("Směs, která nikomu nic nevezme", "A Blend that Takes Nothing"),
-        ("Stanice běží, jen to chutná tak, jako by v každém hrnku chybělo slovo. Kilián jde hledat novou směs do Akademie Moderního Kouzlení, kde se ukazuje, že staré věci jdou dělat líp. "
-         "Pomoz děkance a studentům.",
-         "The station runs, only every mug tastes as if a word were missing. Kilian goes to find a new blend at the Academy, where old things are shown to be done better. "
-         "Help the dean and her students."))
+        ("Stanice běží, jen káva chutná, jako by v každém hrnku něco chybělo. "
+         "Kilián jde hledat novou směs do Akademie Moderního Kouzlení, kde se ukazuje, že staré věci jdou dělat líp. Pomoz děkance a studentům.",
+         "The station runs, only the coffee tastes as if something were missing from every mug. "
+         "Kilian goes to find a new blend at the Academy, where old things are shown to be done better. Help the dean and her students."))
 
-    j.chain(16, KILIAN, ("Tahle zrnka šustí jako stará písnička. Jen nevím, kterou.", "These beans rustle like an old song. Only I do not know which."), [
+    j.chain(16, KILIAN, ("Tahle zrnka šustí jako stará písnička. Jen si nevzpomenu která.", "These beans rustle like an old song. Only I do not know which."), [
         gather(("Vzorky ze všech stanic", "Samples from Every Station"),
-            ("Johana mi poslala po zrnku ze všech sedmnácti cest a kurýr je rozsypal na akademickém trávníku. Posbírej je, potřebuju slyšet každé zvlášť.",
-             "Joanna sent a bean from every one of seventeen roads and the courier spilled them on the academy lawn. Gather them, I must hear each alone."),
+            ("Johana mi poslala po zrnku ze všech sedmnácti cest a kurýr je cestou rozsypal. Posbírej je, potřebuju slyšet každé zvlášť.",
+             "Joanna sent a bean from every one of seventeen roads and the courier spilled them on the way. Gather them, I must hear each one alone."),
             ("Jedno šustí jako maminčina kuchyně. To je ono. Smíchám ho s horskou a lesní.",
              "One rustles like a mother's kitchen. That is it. I shall mix it with mountain and forest."),
-            object="crop_wheat", prompt=("Sebrat zrnko", "Pick up a bean"), notes=[
+            object="find_pouch", prompt=("Sebrat zrnko", "Pick up a bean"), notes=[
                 ("Zrnko z vesnice. Voní po studni.", "A bean from the village. Smells of the well."),
                 ("Horské zrnko. Voní po mracích.", "A mountain bean. Smells of clouds."),
                 ("Zrnko z přístavu. Slané.", "A harbour bean. Salty."),
                 ("Zrnko bez původu. Voní po mamince.", "A bean of no origin. Smells of mother.")],
-            goal=("Akademický trávník", "The academy lawn")),
+            goal=("Rozsypaná zrnka", "The spilled beans")),
         riddle(("Dvě stejná zrnka", "Two Identical Beans"),
-            ("Děkanka mi ukázala záznam o zrnku a tvrdí, že dva stejné nejsou totéž a přesto si jsou rovny. Ať mi to Docentka Lenka předvede.",
-             "The dean showed me a record of a bean and says two alike are not the same thing and yet are equal. Let Dr Lena show me."),
+            ("Děkanka tvrdí, že dvě stejná zrnka nejsou totéž zrnko, a přesto si jsou rovna. Ať mi to docentka Lenka předvede.",
+             "The dean says two identical beans are not the same bean, and yet they are equal. Let Dr Lena show me."),
             by=person("Docentka Lenka Výběrová", "Dr Lena Pick", "npc_teacher"),
             question=("Porovnává se dvakrát, pokaždé jinak. Co program vypíše?", "Compared twice, each time differently. What does the program print?"),
             code="""
@@ -43,10 +43,10 @@ void main() {
             why=("Přesně. Jsou to dva objekty se stejným obsahem.", "Exactly. Two objects with the same contents."),
             thanks=("Dva objekty a jeden obsah. Kilián ta zrnka může klidně smíchat.", "Two objects, one content. Kilian may mix those beans with a clear conscience.")),
         cache(("Pražička v klenutí", "The Roaster in the Vault"),
-            ("Akademie má v bedně starou pražičku, ta umí pražit potichu a u ní sedí golem. Prolom zámek, než si golem udělá kávu.",
-             "The academy keeps an old quiet roaster in a box and a golem sits by. Break the lock before the golem brews his own."),
-            ("Pražička je jako nová. A první dávka voní po Kometě. Takže to je ta. Nazvu ji Pamětnice.",
-             "The roaster is like new. And the first batch smells of Kometa. So that is it. I shall call it Remembrancer."),
+            ("Akademie má v bedně starou pražičku, která umí pražit potichu, a sedí u ní golem. Zámek chce vědět, jak silná směs z ní vyjde. Prolom ho, než si golem udělá kávu.",
+             "The academy keeps an old quiet roaster in a box with a golem beside it. The lock wants to know how strong the blend will come out. Break it before the golem brews his own."),
+            ("Pražička je jako nová. A první dávka voní po moři jako tehdy na Kometě. Takže to je ono. Budu jí říkat Pamětnice.",
+             "The roaster is like new. And the first batch smells of the sea, as it did aboard Kometa. So that is it. I shall call it Remembrancer."),
             enemy="golem", guards=2,
             own=task(("Směs dostane sílu zrna. Nad 6 je „silná“, od 3 do 6 „jemná“ a pod 3 „slabá“. Použij switch nebo podmínky.",
                       "The blend gets the bean strength. Above 6 is \"silná\", from 3 to 6 \"jemná\", below 3 \"slabá\". Use a switch or conditions."),
@@ -59,8 +59,8 @@ void main() {
     j.chain(16, person("Děkanka Moderna", "Dean Moderna", "npc_elder"),
         ("Staré svitky skládám do krabic. Nové do hlavy.", "Old scrolls go in boxes. New ones into my head."), [
         repair(("Sloup v nádvoří", "A Column in the Court"),
-            ("Kus sloupu spadl před posluchárnu a studenti stojí venku. Můj asistent na něj kouzlí po staru. Pomoz mu to udělat po novu.",
-             "A piece of column fell before the lecture hall and students wait outside. My assistant casts the old way. Help him do it the new way."),
+            ("Kus sloupu spadl na cestu k posluchárně a studenti stojí venku. Můj asistent na něj kouzlí postaru. Pomoz mu to udělat po novém.",
+             "A piece of column fell on the way to the lecture hall and students wait outside. My assistant casts the old way. Help him do it the new way."),
             by=person("Asistent Štěpán", "Steven the Assistant", "npc_villager"), obstacle="rock_big", prompt=("Opravit Štěpánovo kouzlo", "Fix Steven's spell")),
         delivery(("Referát o kávě", "A Paper on Coffee"),
             ("Napsala jsem, proč si po zapomněnce člověk nedokáže vybrat. Odnes to zkoušejícímu, ať to přečte dřív, než vypije další hrnek.",
@@ -74,17 +74,17 @@ void main() {
         scout(("Vývěska s recepty", "The Recipe Board"),
             ("Na vývěsce někdo nechal recept, který se jmenuje Pamatuj. Opiš mi ho, ať vím, jestli nepatří Levné ruce.",
              "Someone left a recipe named Remember on the board. Copy it so I know whether it belongs to the Cheap Hand."),
-            ("Stojí tam jen: všechno řekni, nic nezamlč. To není recept, to je smlouva od maminky.",
-             "It says only: say everything, hide nothing. That is no recipe but the mother's contract."),
+            ("Stojí tam jen: Kdo nalije, řekne co. Nic nezamlčí. To přece není recept, to zní jako slib.",
+             "It says only: Whoever pours says what. Hides nothing. That is no recipe, it sounds like a promise."),
             object="notice_board", prompt=("Opsat recept", "Copy the recipe"),
-            found=("Na papíru stojí jen: Všechno řekni. Nic nezamlč.", "The paper says only: Say everything. Hide nothing."),
+            found=("Na papíru stojí jen: Kdo nalije, řekne co. Nic nezamlčí.", "The paper says only: Whoever pours says what. Hides nothing."),
             goal=("Vývěska", "The board")),
         hunt(("Havěť v knihovně", "Vermin in the Library"),
-            ("Po policích se tahají brouci a ukradli mi celou kapitolu o kávě. Vyžeň je, dnes večer mám zkoušku.",
-             "Beetles crawl the shelves and stole my coffee chapter. Drive them off, my exam is tonight."),
-            ("Kapitola je zpátky, i s otisky nožiček. Zkoušející to ocení, protože kafe miluje.",
+            ("Brouci mi z knih vytahali celou kapitolu o kávě. Vyžeň je, dnes večer mám zkoušku.",
+             "Beetles have dragged the whole coffee chapter out of my books. Drive them off, my exam is tonight."),
+            ("Kapitola je zpátky, i s otisky nožiček. Zkoušející to ocení, kafe miluje.",
              "The chapter is back with footprints. The examiner will like it, loving coffee as she does."),
-            enemy="bug", count=6, champion=("Knižní Král", "Bookworm King"), strength=3.3, goal=("Police knihovny", "Library shelves")),
+            enemy="bug", count=6, champion=("Knižní Král", "Bookworm King"), strength=3.3, goal=("Broučí skrýš", "The beetle stash")),
     ])
 
     j.chain(16, person("Lektorka Apolena Tabulová", "Apolena Slate the Lecturer", "npc_ada"),
@@ -96,10 +96,10 @@ void main() {
              "The chalk is whole. With one I shall write on the wall: Remember what you pay for."),
             enemy="skeleton", guards=3, goal=("Bedna s křídou", "The chalk box")),
         defend(("Ochrana pražičky", "Guard the Roaster"),
-            ("Kilián praží Pamětnici na nádvoří a kdosi z bývalých prodavačů Levné ruky chce recept ukrást. Ubraň ji.",
-             "Kilian roasts Remembrancer in the yard while a former Cheap Hand seller wants the recipe. Guard it."),
-            ("Pamětnice voní po celé Akademii. Zbojníci seděli a vzpomínali, kde nechali boty. Dobré znamení.",
-             "Remembrancer scents the Academy. The bandits sat recalling where they left their boots. A good sign."),
+            ("Kilián chce na nádvoří pražit novou směs a kdosi z bývalých prodavačů Levné ruky chce ukrást recept. Ubraň pražení.",
+             "Kilian means to roast his new blend in the yard and some former Cheap Hand seller wants to steal the recipe. Guard the roasting."),
+            ("Nová směs voní po celé Akademii. Zbojníci seděli a vzpomínali, kde nechali boty. Dobré znamení.",
+             "The new blend scents the whole Academy. The bandits sat recalling where they had left their boots. A good sign."),
             object="event_crystal_socket", prompt=("Zapálit ochranný krystal", "Light the warding crystal"),
             waves=[("bandit", 4), ("golem", 2), ("bandit", 4)], goal=("Pražení na nádvoří", "Roasting in the yard")),
     ])
@@ -107,8 +107,8 @@ void main() {
     j.chain(16, person("Knihovník Teodor Listovat", "Theodore Leaf the Librarian", "npc_monk"),
         ("Listuju pomalu a nahlas. Ostatní to prý ruší.", "I turn pages slowly and aloud. It disturbs others, I hear."), [
         delivery(("Směs pro tu druhou", "A Blend for the Other One"),
-            ("Kilián poslal hrneček Pamětnice pro Madam, než ji ochutná kdokoli jiný. Zanes ji jí. Neříkej jí, co v ní je, to si přečte sama.",
-             "Kilian sent a cup of Remembrancer for Madame before anyone else tastes it. Take it to her. Say nothing of it, she will read it herself."),
+            ("Kilián poslal Madam hrneček nové směsi, dřív než ji ochutná kdokoli jiný. Zanes jí ho. Neříkej, co v něm je, to pozná sama.",
+             "Kilian has sent Madame a cup of the new blend before anyone else tastes it. Take it to her. Say nothing of what is in it, she will know herself."),
             to=ROZALIE, prompt=("Podat hrneček", "Offer the cup"),
             found=("Madam Levná drží hrnek v dlaních, přičichne a postaví ho na zem. Řekne: Až budu sama.", "Madame Bargain holds the cup, sniffs and sets it down. She says: When I am alone."),
             goal=("Rozálie", "Rosalie")),
@@ -123,13 +123,13 @@ void main() {
         cache(("Akademická pokladna", "The Academy Coffer"),
             ("Pokladna s příspěvkem na Kiliánovu směs se zasekla a sedí u ní zbojníci, kteří si myslí, že jim patří. Prolom zámek.",
              "The coffer with the money for Kilian's blend jammed and bandits sit by it as if it were theirs. Break it."),
-            ("Peníze jsou v pořádku. Šetřím, ale na zapomnění šetřit nebudu, stojí moc.",
-             "The money is fine. I economise, but not on forgetting, it costs too much."),
+            ("Peníze jsou v pořádku. Šetřím na všem, na paměti ale ne.",
+             "The money is fine. I economise on everything, but not on memory."),
             enemy="bandit", guards=3, goal=("Akademická pokladna", "The academy coffer")),
         gather(("Rozsypané mince", "Spilled Coins"),
-            ("Jak jsem běžel za zbojníky, rozsypal jsem hrst mincí po dlažbě. Posbírej je, ať nedlužím z cizího.",
-             "Chasing bandits I spilled coins over the cobbles. Gather them so I owe nothing."),
+            ("Jak jsem běžel za zbojníky, rozsypal jsem cestou hrst mincí. Posbírej je, ať mi pokladna sedí.",
+             "Chasing bandits I spilled a handful of coins along the way. Gather them so my coffer adds up."),
             ("Všechny. Jedna je s rukou, tu vrátím Rozálii. Jako vzpomínku, ne jako platidlo.",
              "All here. One bears a hand, I return it to Rosalie as a keepsake, not as money."),
-            object="rock", prompt=("Sebrat minci", "Pick up a coin"), count=3, goal=("Mince na dlažbě", "Coins on the cobbles")),
+            object="find_coins", prompt=("Sebrat minci", "Pick up a coin"), count=3, goal=("Mince podél cesty", "Coins along the way")),
     ])

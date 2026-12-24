@@ -63,8 +63,8 @@ def fill(c):
                 return !pritel && hp > 0;
             }
         """),
-        ("Golem útočí na přátele a vlky nechává být. Má útočit jen na toho, kdo není přítel a zdraví má nad nulou. Pomůže ! a &&.",
-         "The golem attacks friends and ignores wolves. It should attack only a non-friend whose health is above zero. ! and && will help."))
+        ("Golem útočí na přátele a vlky nechává být. Má útočit jen na živého nepřítele se zdravím nad nulou. Na přátele a tvory se zdravím nula či méně útočit nemá.",
+         "The golem attacks friends and ignores wolves. It should only attack living enemies with health above zero. Friends and creatures with zero health or less are safe."))
     c.repair("kroky",
         code("""
             int kroky(void) {
@@ -99,8 +99,8 @@ def fill(c):
                 return false;
             }
         """),
-        ("Pod 30 zdraví má golem zvednout štít. Od 30 výš ne. Oprav hranici v podmínce.",
-         "Below 30 health the golem must raise its shield, from 30 up it must not. Fix the threshold in the condition."))
+        ("Golem má zvednout štít jen se zdravím pod 30. Oprav hranici v podmínce.",
+         "The golem should raise its shield only when its health is below 30. Fix the threshold in the condition."))
     c.repair("reaguj",
         code("""
             int reaguj(int hp, int mana) {
@@ -119,5 +119,5 @@ def fill(c):
                 return 2;
             }
         """),
-        ("Napiš pravidla golema. S manou pod 6 čeká a vrátí 0. Jinak se při zdraví pod 30 kryje (1) a s vyšším střílí (2).",
-         "Write the golem's rules. With mana below 6 it waits and returns 0. Otherwise it shields below 30 health (1) and shoots above (2)."))
+        ("Napiš pravidla golema. S manou pod 6 čeká a vrátí 0. Pokud má dost many, se zdravím pod 30 se kryje (1) a se zdravím 30 nebo vyšším střílí (2).",
+         "Write the golem's rules. With mana below 6 it waits and returns 0. If it has enough mana, it shields below 30 health (1) and shoots at 30 health or above (2)."))

@@ -1071,7 +1071,13 @@ func dialog_for(npc: String) -> Array:
 	var language := CodeLanguage.current()
 	var own: Dictionary = {} if language.is_cpp() else language.data("dialogue")
 	if own_idle.has(npc):
-		nodes.append({"id": "idle"}.merged(own_idle[npc]))
+		var earlier := _earlier_step(npc)
+		if earlier.is_empty():
+			nodes.append({"id": "idle"}.merged(own_idle[npc]))
+		else:
+			var place := LearningProgress.region_name(int(defs[earlier].region))
+			nodes.append({"id": "earlier", "cs": "Ještě ne. Příběh cechu na tebe nejdřív čeká jinde: „%s“ (%s)." % [defs[earlier].title_cs, place],
+				"en": "Not yet. The guild's story is waiting for you elsewhere first: “%s” (%s)." % [defs[earlier].title_en, place]})
 	for node in _dialogs.get(npc, []):
 		var key := npc + "." + str(node.id)
 		if own.has(key):
@@ -1081,6 +1087,21 @@ func dialog_for(npc: String) -> Array:
 		else:
 			nodes.append(node)
 	return nodes
+
+
+## Krok dřívější kapitoly cechu, bez kterého zadavatel nemá co nabídnout; prázdný text = na nic takového nečeká.
+func _earlier_step(npc: String) -> String:
+	for id in order:
+		if defs[id].get("giver", "") != npc or state(id) == "done":
+			continue
+		var step := ""
+		while not prerequisites_met(id):
+			id = defs[id].prerequisites.filter(func(before): return state(before) != "done")[0]
+			if defs[id].type != "field":
+				break
+			step = id
+		return step if step != "" and defs[step].giver != npc else ""
+	return ""
 
 
 ## Uzly dialogu generované z questů, které NPC zadává (nabídka, rozpracovaný quest).
