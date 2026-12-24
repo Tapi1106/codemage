@@ -104,8 +104,8 @@ class Dedic : Rytir
     c.chain(7, person("Kuchařka Jarmila", "Jarmila the Cook", "npc_baker"),
         ("Polévku míchám jen po směru hodin, jinak by se urazila.", "I stir the soup only clockwise or it takes offence."), [
         repair(("Trám v kuchyňských dveřích", "The Beam in the Kitchen Door"),
-            ("Přes dveře do spíže spadl trám a hosté turnaje nebudou mít co jíst. Kuchtík kouzlí, ale zapomněl předat, kolik hladových je. Spravit to.",
-             "A beam has fallen across the pantry door and the tourney guests will go hungry. The kitchen boy is casting but forgot to pass how many are hungry. Put it right."),
+            ("Přes dveře do spíže spadl trám a hosté turnaje nebudou mít co jíst. Kuchtík kouzlí, ale trám se jen protáhne a lehne si znovu. Spravit to.",
+             "A beam has fallen across the pantry door and the tourney guests will go hungry. The kitchen boy is casting, but the beam only stretches and lies down again. Put it right."),
             by=person("Kuchtík Bertík", "Bertie the Scullion", "npc_villager"), obstacle="log", prompt=("Opravit Bertíkovo kouzlo", "Fix Bertie's spell")),
         defend(("Spíž pod útokem", "The Pantry Besieged"),
             ("Hmyz se vrhl do spíže s hostinou na finále. Když ji spasou, budou hosté jíst jen chléb a moje pověst. Ubraň spíž.",
@@ -118,8 +118,8 @@ class Dedic : Rytir
     c.chain(7, person("Hlasatel Ondřej", "Andrew the Herald", "npc_messenger"),
         ("Jména hlásím od konce, ať diváci do poslední chvíle nevědí.", "I call the names from the end so the crowd does not know until the last moment."), [
         repair(("Balvan před pódiem", "The Boulder before the Stage"),
-            ("Balvan se skutálel před pódium a lidé neuvidí klání. Trubač na něj kouzlí, ale jeho potomek zapomněl zavolat předka. Ukaž mu to.",
-             "A boulder has rolled before the stage and the crowd cannot see the bout. My trumpeter is casting, but his heir forgot to call the ancestor. Show him."),
+            ("Balvan se skutálel před pódium a lidé neuvidí klání. Trubač na něj kouzlí, ale zatím z toho vyšlo jen hlasité pufnutí. Ukaž mu to.",
+             "A boulder has rolled before the stage and the crowd cannot see the bout. My trumpeter is casting, but so far it has only made a loud pop. Show him."),
             by=person("Trubač Radovan", "Radovan the Trumpeter", "npc_villager"), obstacle="rock_big", prompt=("Opravit Radovanovo kouzlo", "Fix Radovan's spell")),
         gather(("Ukradené pozvánky", "Stolen Invitations"),
             ("Někdo vybral z mé brašny pozvánky pro čestné hosty. Jestli přijdou jiní, budou klání sledovat ti, kdo za ně zaplatili. Najdi je.",

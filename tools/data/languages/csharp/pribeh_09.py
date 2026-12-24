@@ -76,7 +76,14 @@ finally { Console.Write("konec"); }
                 solution=code("""
                     int Cislo(string text)
                     {
-                        return int.TryParse(text, out int c) ? c : -1;
+                        try
+                        {
+                            return int.Parse(text);
+                        }
+                        catch
+                        {
+                            return -1;
+                        }
                     }
                 """),
                 tests=[show(["12"], 12), show(["abc"], -1), hide([""], -1), hide(["0"], 0)])),
@@ -118,8 +125,8 @@ finally { Console.Write("konec"); }
     c.chain(9, person("Poutní vrátný Kuneš", "Kunesh the Gatekeeper", "npc_knight"),
         ("Klíče nosím v botě, ať mi je nikdo nevezme.", "I carry the keys in my boot so no one can take them."), [
         repair(("Balvan u vrátek", "The Boulder at the Wicket"),
-            ("Balvan se skutálel před chrámová vrátka. Můj syn kouzlí, ale sáhne o jedno místo dál, než je pole dlouhé, a kouzlo se sesype. Pomoz mu.",
-             "A boulder has rolled before the temple wicket. My son is casting, but he reaches one place beyond the end of the list and the spell collapses. Help him."),
+            ("Balvan se skutálel před chrámová vrátka. Můj syn kouzlí, ale kouzlo se mu v půlce sesype na hromádku jisker. Pomoz mu.",
+             "A boulder has rolled before the temple wicket. My son is casting, but halfway through the spell collapses into a heap of sparks. Help him."),
             by=person("Vrátného syn Ondra", "Andy the Gatekeeper's Son", "npc_villager"), obstacle="rock_big", prompt=("Opravit Ondrovo kouzlo", "Fix Andy's spell")),
         gather(("Zápisky minulých přísah", "Old Oath Notes"),
             ("Ztratily se zápisky o tom, co se přísahalo dřív. Kdo je má, může změnit slova. Najdi je.",

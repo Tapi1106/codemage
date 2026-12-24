@@ -26,23 +26,17 @@ def fill(c):
                 starter=code("""
                     string Usudek(int body)
                     {
-                        return body switch
-                        {
-                            >= 5 => "dobrý",
-                            >= 10 => "mistr",
-                            _ => "učeň"
-                        };
+                        if (body >= 5) return "dobrý";
+                        if (body >= 10) return "mistr";
+                        return "učeň";
                     }
                 """),
                 solution=code("""
                     string Usudek(int body)
                     {
-                        return body switch
-                        {
-                            >= 10 => "mistr",
-                            >= 5 => "dobrý",
-                            _ => "učeň"
-                        };
+                        if (body >= 10) return "mistr";
+                        if (body >= 5) return "dobrý";
+                        return "učeň";
                     }
                 """),
                 tests=[show([12], "mistr"), show([7], "dobrý"), hide([10], "mistr"), hide([4], "učeň")])),
@@ -66,22 +60,22 @@ def fill(c):
     c.chain(16, person("Docentka Markéta", "Margaret the Lecturer", "npc_teacher"),
         ("Přednáším i prázdné místnosti, ať si zvyknou.", "I lecture to empty rooms so they get used to it."), [
         riddle(("Statistika kol", "Round Statistics"),
-            ("Spočítala jsem, kolik zápasů kdo vyhrál, ale nevím, co mi vyjde jako první skupina. Vypiš to za mě.",
-             "I counted how many bouts each won, but I cannot tell what the first group comes out as. Print it for me."),
+            ("Zapsala jsem si vítěze zápasů a chci vědět, kdo je první podle abecedy a kolikrát vyhrál. Řekni mi, co to vypíše.",
+             "I noted who won each bout and want to know who comes first in the alphabet and how often they won. Tell me what it prints."),
             by=person("Docentka Markéta", "Margaret the Lecturer", "npc_teacher"),
             question=("Co program vypíše?", "What does the program print?"),
             code="""
 string[] viteze = { "Jan", "Eva", "Jan", "Eva", "Jan" };
-var prvni = viteze.GroupBy(v => v).First();
-Console.WriteLine($"{prvni.Key} {prvni.Count()}");
+var prvni = viteze.OrderBy(v => v).First();
+Console.WriteLine($"{prvni} {viteze.Count(v => v == prvni)}");
 """,
-            answers=["Jan 3", "Eva 2", "Jan 5", "Eva 3"],
-            hint=("Skupiny vznikají v pořadí, v jakém se jména poprvé objeví.", "Groups appear in the order in which the names first turn up."),
-            why=("Jan je první jméno v řadě a vyhrál třikrát.", "Jan is the first name in the row and won three times."),
-            thanks=("Jan tři. Zapíšu a přednesu to prázdné místnosti.", "Jan three. I shall write it down and announce it to an empty room.")),
+            answers=["Eva 2", "Jan 3", "Eva 5", "Jan 2"],
+            hint=("Řada se nejdřív seřadí podle abecedy, teprve potom se bere první.", "The row is sorted alphabetically first, only then is the first one taken."),
+            why=("Po seřazení stojí na začátku Eva a v řadě je dvakrát.", "After sorting Eva comes first, and she is in the row twice."),
+            thanks=("Eva dvě. Zapíšu a přednesu to prázdné místnosti.", "Eva two. I shall write it down and announce it to an empty room.")),
         repair(("Balvan před posluchárnou", "The Boulder before the Lecture Hall"),
-            ("Balvan zahradil posluchárnu a studenti stojí venku. Kolega kouzlí a páruje dvě řady, ale druhá je o krok posunutá. Poraď mu.",
-             "A boulder blocks the lecture hall and the students wait outside. A colleague is casting, pairing two rows, but the second is shifted by one. Advise him."),
+            ("Balvan zahradil posluchárnu a studenti stojí venku. Kolega kouzlí a u toho přednáší, jenže balvan neposlouchá ani jedno. Poraď mu.",
+             "A boulder blocks the lecture hall and the students wait outside. A colleague is casting and lecturing as he goes, and the boulder heeds neither. Advise him."),
             by=person("Kolega Bernard", "Bernard the Colleague", "npc_merchant"), obstacle="rock_big", prompt=("Opravit Bernardovo kouzlo", "Fix Bernard's spell")),
         delivery(("Poznámky o taktice", "Notes on Tactics"),
             ("Sepsala jsem poznámky o tom, jak bojují zápasníci s holí. Dones je studentce, která vede sázkový deník, aby na něj napsala, že sázky nepřijímá.",
@@ -110,8 +104,8 @@ Console.WriteLine($"{prvni.Key} {prvni.Count()}");
     c.chain(16, person("Sklepník Hugo", "Hugo the Cellarer", "npc_baker"),
         ("Mošt nalévám jen do sklenic, o kterých vím, že jsou mé.", "I pour juice only into glasses I know are mine."), [
         repair(("Sud v uličce", "The Barrel Cart"),
-            ("Vůz s moštem na finálovou oslavu uvízl v uličce. Synovec kouzlí s výčtem a vybral z něj špatnou volbu. Pomoz mu.",
-             "The juice cart for the final's feast is stuck in the alley. My nephew is casting with an enum and picked the wrong value from it. Help him."),
+            ("Vůz s moštem na finálovou oslavu uvízl v uličce. Synovec kouzlí, ale vůz se rozjel do zdi místo z uličky. Pomoz mu.",
+             "The juice cart for the final's feast is stuck in the alley. My nephew is casting, but the cart set off into the wall instead of out of the alley. Help him."),
             by=person("Synovec Filip", "Philip", "npc_villager"), obstacle="cart", prompt=("Opravit Filipovo kouzlo", "Fix Philip's spell")),
         hunt(("Vlci u sklepů", "Wolves at the Cellars"),
             ("Vlci si čuchli k moštu a utábořili se u vchodu do sklepa. Zažeň je, ať má finále čím připít.",
@@ -123,8 +117,8 @@ Console.WriteLine($"{prvni.Key} {prvni.Count()}");
     c.chain(16, person("Knihovník Dalibor", "Dalibor the Librarian", "npc_monk"),
         ("Knihy půjčuju na slovo a vracím je na kus provazu.", "I lend books on a promise and take them back on a length of string."), [
         repair(("Kmen u knihovny", "The Trunk by the Library"),
-            ("Kmen se opřel o dveře knihovny a učebnice pro rozhodčí jsou uvnitř. Pomocnice kouzlí, ale ve výběru má nejdřív obecný vzor, takže na ten přesný nikdy nedojde. Poraď jí.",
-             "A trunk leans against the library door with the referees' textbooks inside. My helper is casting, but her choice lists the general pattern first, so the exact one is never reached. Advise her."),
+            ("Kmen se opřel o dveře knihovny a učebnice pro rozhodčí jsou uvnitř. Pomocnice kouzlí, ale kmen jen zašustí listím a nehne se. Poraď jí.",
+             "A trunk leans against the library door with the referees' textbooks inside. My helper is casting, but the trunk only rustles its leaves and stays. Advise her."),
             by=person("Pomocnice Běla", "Bella the Helper", "npc_villager"), obstacle="log", prompt=("Opravit Bělino kouzlo", "Fix Bella's spell")),
         scout(("Prázdné místo v regálu", "The Gap on the Shelf"),
             ("Z regálu zmizela kniha o poctivém souboji. Podívej se, co po ní zůstalo, ať vím, komu mám poslat upomínku.",

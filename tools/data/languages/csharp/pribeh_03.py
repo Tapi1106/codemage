@@ -70,8 +70,8 @@ def fill(c):
             ("Ticho! Ovce ti mečením fandí. To u nich nic neznamená, ale je to milé.", "Quiet at last! The sheep bleat in your favour. It means nothing from them, but it is kind."),
             enemy="wolf", count=3, champion=("Křikloun", "Big Mouth"), strength=2.0, goal=("Vlčí stráň", "The wolf slope")),
         repair(("Balvan na stezce ovcí", "The Boulder on the Sheep Path"),
-            ("Balvan zavřel stezku na jarní pastvu. Neteř čaruje, ale kouzlo se zastaví po prvním kroku a kámen jen zavrzá. Poraď jí.",
-             "A boulder has shut the path to the spring pasture. My niece has been casting, but the spell stops after the first step and the stone only creaks. Advise her."),
+            ("Balvan zavřel stezku na jarní pastvu. Neteř čaruje, ale kámen jen zavrzá a zůstane, kde byl. Poraď jí.",
+             "A boulder has shut the path to the spring pasture. My niece has been casting, but the stone only creaks and stays where it was. Advise her."),
             by=person("Neteř Terezka", "Tess", "npc_villager"), obstacle="rock_big", prompt=("Opravit Terezčino kouzlo", "Fix Tess's spell")),
     ])
 
@@ -121,18 +121,39 @@ Console.WriteLine(soucet);
             found=("Šipka míří zpátky ke startu a pod ní je čerstvě vyryté kurzovní číslo.", "The arrow points back to the start and a fresh betting odds number is scratched beneath it."),
             goal=("Přetočený ukazatel", "The twisted signpost")),
         cache(("Truhla se zapomenutou kotvou", "The Chest with the Forgotten Anchor"),
-            ("V truhle u rozcestí zůstalo lano na horskou etapu a usnuli na ní kostlivci. Vyžeň je a otevři zámek, bez lana nikoho přes strž nepustím.",
-             "The rope for the mountain stage was left in a chest at the fork and skeletons have fallen asleep on it. Chase them off and open the lock, without the rope I let nobody over the ravine."),
+            ("V truhle u rozcestí zůstalo lano na horskou etapu a usnuli na ní kostlivci. Zámek chce délku všech kusů lana dohromady a ten starý jeden kus vynechá. Vyžeň je a zámek oprav.",
+             "The rope for the mountain stage was left in a chest at the fork and skeletons have fallen asleep on it. The lock wants the length of all the pieces of rope together and the old one leaves a piece out. Chase them off and mend the lock."),
             ("Lano je celé, i když má uzel tam, kde neměl být. Na ten uzel si dám pozor, klepnu ho třikrát.",
              "The rope is whole, though there is a knot where none should be. I shall watch that knot and tap it three times."),
-            enemy="skeleton", guards=2, goal=("Truhla s lanem", "The rope chest")),
+            enemy="skeleton", guards=2, prompt=("Sečíst kusy lana", "Add up the rope"), goal=("Truhla s lanem", "The rope chest"),
+            own=task(("Vrať délku všech kusů lana dohromady.", "Return the total length of all the pieces of rope."),
+                entry="Delka",
+                starter=code("""
+                    int Delka(int[] kusy)
+                    {
+                        int celkem = 0;
+                        for (int i = 1; i < kusy.Length; i++)
+                            celkem += kusy[i];
+                        return celkem;
+                    }
+                """),
+                solution=code("""
+                    int Delka(int[] kusy)
+                    {
+                        int celkem = 0;
+                        for (int i = 0; i < kusy.Length; i++)
+                            celkem += kusy[i];
+                        return celkem;
+                    }
+                """),
+                tests=[show([[5, 3, 2]], 10), show([[7, 1]], 8), hide([[]], 0), hide([[4]], 4)])),
     ])
 
     c.chain(3, person("Stavitelka lávek Agáta", "Agatha the Footbridge Builder", "npc_villager"),
         ("Každé prkno si nejdřív prošlápnu, než mu uvěřím.", "I step on every plank before I believe in it."), [
         repair(("Lavina na lávce", "Rubble on the Footbridge"),
-            ("Na lávku se sesunul kmen a horský běh nemůže dál. Syn souseda kouzlí a má v úmyslu kmen odstrkat po kousku, jenže se mu to zastaví hned po prvním. Pomoz mu.",
-             "A trunk has slid onto the footbridge and the mountain run cannot go on. The neighbour's son means to push it off a bit at a time, but the spell stops after the first push. Help him."),
+            ("Na lávku se sesunul kmen a horský běh nemůže dál. Syn souseda na něj kouzlí od rána, ale kmen se jen pootočí a vrátí zpátky. Pomoz mu.",
+             "A trunk has slid onto the footbridge and the mountain run cannot go on. The neighbour's son has been casting since morning, but the trunk only turns a little and rolls back. Help him."),
             by=person("Sousedův Mikuláš", "Nicholas next door", "npc_villager"), obstacle="log", prompt=("Opravit Mikulášovo kouzlo", "Fix Nicholas's spell")),
         delivery(("Vzkaz na vrchol", "A Note for the Summit"),
             ("Trenérka Silvie čeká nahoře u výcvikových run a neví, že lávka už drží. Dones jí můj vzkaz, sama po schodech nevylezu.",

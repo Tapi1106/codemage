@@ -119,8 +119,8 @@ Console.WriteLine($"{moje.Count} {jeho.Count}");
     c.chain(6, person("Kovářka Hedviga", "Hedwig the Forger", "npc_smith"),
         ("Každý hřebík si spočítám, než ho zatluču do skály.", "I count every nail before I drive it into the rock."), [
         repair(("Kmen na skobách", "The Trunk on the Pegs"),
-            ("Kmen se opřel o mé kotvy a můj tovaryš na něj kouzlí. Kouzlo ale sahá na skobu, kterou už nikdo nedrží, a tak se nic nehne. Spravit to.",
-             "A trunk leans on my anchor pegs and my journeyman is casting at it. The spell reaches for a peg that nobody holds, so nothing moves. Set it right."),
+            ("Kmen se opřel o mé kotvy a můj tovaryš na něj kouzlí. Kmen se ale nehne a skoby pod ním už skřípou. Spravit to.",
+             "A trunk leans on my anchor pegs and my journeyman is casting at it. But the trunk will not move and the pegs beneath it are creaking. Set it right."),
             by=person("Tovaryš Lukáš", "Luke the Journeyman", "npc_villager"), obstacle="log", prompt=("Opravit Lukášovo kouzlo", "Fix Luke's spell")),
         gather(("Skoby v hlubině", "Pegs in the Deep"),
             ("Skoby mi vypadaly z brašny na římsu a bez nich lávky neudrží diváky. Posbírej je, dokud jsou na dohled, v hlubině už je nenajdu.",

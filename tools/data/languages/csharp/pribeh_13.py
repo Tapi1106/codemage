@@ -75,8 +75,8 @@ record Kov(int Vaha);
             why=("Vznikl nový záznam s vahou osm, původní má pořád pět.", "A new record with weight eight was made, the original still has five."),
             thanks=("Takže pět a osm. Ta první je v bezpečí a druhá se roztaví.", "So five and eight. The first is safe and the second gets melted.")),
         repair(("Kmen u pece", "The Trunk by the Furnace"),
-            ("Kmen se opřel o pec a učeň kouzlí, ale jeho kopie seznamu je jen jiné jméno téhož seznamu. Pomoz mu.",
-             "A trunk leans against the furnace and my apprentice is casting, but his copy of a list is just another name for the same list. Help him."),
+            ("Kmen se opřel o pec a učeň kouzlí, ale zatím jen ohřívá kůru. Pomoz mu, než chytne.",
+             "A trunk leans against the furnace and my apprentice is casting, but so far he is only warming the bark. Help him before it catches."),
             by=person("Učeň Antoš", "Tony the Apprentice", "npc_villager"), obstacle="log", prompt=("Opravit Antošovo kouzlo", "Fix Tony's spell")),
         gather(("Ukradené ingoty", "Stolen Ingots"),
             ("Ingoty na finálové zbraně zmizely a někdo je po cestě pustil. Posbírej je, ať nemusíme kovat z lžic.",
@@ -95,8 +95,8 @@ record Kov(int Vaha);
             found=("Silvie: Můj lem na mou rukavici. Objednala jsem ho před třiceti lety a zapomněla si pro něj. Neptej se.",
                    "Sylvie: My hem for my glove. I ordered it thirty years ago and forgot to collect it. Do not ask.")),
         repair(("Balvan u klenotnictví", "The Boulder by the Jeweller's"),
-            ("Balvan zahradil mé dveře. Zkoušeč kouzlí, ale pořád si myslí, že struct se předá jako odkaz. Spravit to.",
-             "A boulder blocks my door. My assayer is casting, but still thinks a struct is passed as a reference. Set him straight."),
+            ("Balvan zahradil mé dveře. Zkoušeč kouzlí a je přesvědčený, že chyba je v balvanu. Spravit to.",
+             "A boulder blocks my door. My assayer is casting and is convinced the fault lies with the boulder. Set him straight."),
             by=person("Zkoušeč Konrád", "Conrad the Assayer", "npc_elder"), obstacle="rock_big", prompt=("Opravit Konrádovo kouzlo", "Fix Conrad's spell")),
     ])
 
@@ -120,8 +120,8 @@ record Kov(int Vaha);
     c.chain(13, person("Uhlíř Bohuslav", "Bruno the Charcoal Burner", "npc_elder"),
         ("Uhlí pálím v noci a ve dne ho počítám.", "I burn charcoal by night and count it by day."), [
         repair(("Vůz s uhlím", "The Charcoal Cart"),
-            ("Vůz s uhlím uvízl před výhní a bez něj finále nebude mít meče. Můj vnuk kouzlí a ukládá si do zálohy tentýž seznam, co předtím. Pomoz mu.",
-             "The charcoal cart is stuck before the forge, and without it the final has no swords. My grandson is casting and keeps his backup as the very same list. Help him."),
+            ("Vůz s uhlím uvízl před výhní a bez něj finále nebude mít meče. Můj vnuk kouzlí, ale vůz se jen zhoupne a zapadne o kus hlouběji. Pomoz mu.",
+             "The charcoal cart is stuck before the forge, and without it the final has no swords. My grandson is casting, but the cart only rocks and sinks a little deeper. Help him."),
             by=person("Vnuk Kristián", "Christian the Grandson", "npc_villager"), obstacle="cart", prompt=("Opravit Kristiánovo kouzlo", "Fix Christian's spell")),
         hunt(("Vlci u milíře", "Wolves at the Kiln"),
             ("Vlci se nahrnuli k milíři, protože je teplo, a roztahali mi pytle. Vyžeň je, dřív než vyhoří celý les.",

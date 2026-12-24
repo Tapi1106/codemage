@@ -52,8 +52,8 @@ def fill(c):
     c.chain(15, person("Kolář Oldřich", "Ulrich the Wheelwright", "npc_smith"),
         ("Kolo si nejdřív roztočím a poslouchám, jestli lže.", "I spin a wheel first and listen for whether it is lying."), [
         repair(("Vůz s kopími", "The Lance Cart"),
-            ("Vůz s kopími na finále uvízl před dílnou. Můj syn kouzlí, ale cyklus mu skončí o jedno kopí dřív. Ukaž mu to.",
-             "The cart of lances for the final is stuck outside the workshop. My son is casting, but his loop stops one lance early. Show him."),
+            ("Vůz s kopími na finále uvízl před dílnou. Můj syn kouzlí, ale vůz popojede o píď a zase stojí. Ukaž mu to.",
+             "The cart of lances for the final is stuck outside the workshop. My son is casting, but the cart creeps a few inches and stops again. Show him."),
             by=person("Syn Matýsek", "Little Matthew", "npc_villager"), obstacle="cart", prompt=("Opravit Matýskovo kouzlo", "Fix Matthew's spell")),
         riddle(("Loukotě na zkoušku", "Spokes on Trial"),
             ("Napsal jsem si zkoušku, co má hlídat loukotě. Než jí uvěřím, řekni mi, co vypíše.",
@@ -112,8 +112,8 @@ Console.WriteLine($"{chyby} z {loukote.Length - 1}");
             found=("Kateřina: Ida říká, že je to první nákres tohoto týdne, který nepotřebuje zkoušku. Pak ho stejně zkusila.",
                    "Kate: Ida says it is the first plan this week that needs no test. Then she tested it anyway.")),
         repair(("Kmen přes kruh", "The Trunk across the Ring"),
-            ("Do kruhu spadl kmen a moje žačka na něj kouzlí s tvrzením, které nemá nikdy selhat, a selže pokaždé. Pomoz jí.",
-             "A trunk has fallen into the ring and my pupil is casting with a check that should never fail and fails every time. Help her."),
+            ("Do kruhu spadl kmen a moje žačka na něj kouzlí a pokaždé to skončí stejným zklamaným pufnutím. Pomoz jí.",
+             "A trunk has fallen into the ring and my pupil is casting and every time it ends in the same sad little pop. Help her."),
             by=person("Žačka Rozárka", "Rosie the Pupil", "npc_villager"), obstacle="log", prompt=("Opravit Rozárčino kouzlo", "Fix Rosie's spell")),
     ])
 

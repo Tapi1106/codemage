@@ -58,8 +58,8 @@ def fill(c):
     c.chain(5, person("Převozník Hubert", "Hubert the Ferryman", "npc_smith"),
         ("Bidlo si leštím víc než ostatní boty.", "I polish my pole more than the others polish their boots."), [
         repair(("Pramice s výzbrojí", "The Gear Barge"),
-            ("Do cesty k přívozu se skutálel balvan a pramice s náhradními štíty nemůže přistát. Můj učeň na něj kouzlí a přeskakuje vždycky poslední kus. Poraď mu.",
-             "A boulder has rolled across the path to the ferry and the barge with spare shields cannot land. My apprentice is casting at it and always skips the last piece. Advise him."),
+            ("Do cesty k přívozu se skutálel balvan a pramice s náhradními štíty nemůže přistát. Můj učeň na něj kouzlí, ale balvan se jen hlouběji zavrtává do bláta. Poraď mu.",
+             "A boulder has rolled across the path to the ferry and the barge with spare shields cannot land. My apprentice is casting at it, but the boulder only digs deeper into the mud. Advise him."),
             by=person("Učeň Kuba", "Jake the Apprentice", "npc_villager"), obstacle="rock_big", prompt=("Opravit Kubovo kouzlo", "Fix Jake's spell")),
         riddle(("Kolik štítů nese pramice", "How Many Shields on the Barge"),
             ("Kordula chce seznam štítů a já mám jen tenhle program na prkně. Buď počítá správně, anebo mi vlnka zase něco připsala. Co vypíše?",
@@ -109,8 +109,8 @@ Console.WriteLine($"{seznam.Count} {stity.Length}");
     c.chain(5, person("Runař Zbyněk", "Zbigniew the Runecarver", "npc_elder"),
         ("Každou runu si nejdřív vyryju do chleba, chyba se snáz sní.", "I carve every rune into bread first, mistakes are easier to eat."), [
         repair(("Kmen se znaky", "The Marked Trunk"),
-            ("Na chodník spadl kmen s mými vyrytými runami a učedník ho nedokáže odvalit. V kouzlu projde o krok víc, než je v řadě. Narovnej mu to.",
-             "A trunk with my carved runes has fallen on the walkway and my pupil cannot shift it. His spell goes one step further than the row. Set him straight."),
+            ("Na chodník spadl kmen s mými vyrytými runami a učedník ho nedokáže odvalit. Jeho kouzlo vždycky zasyčí, zakouří a zhasne. Narovnej mu to.",
+             "A trunk with my carved runes has fallen on the walkway and my pupil cannot shift it. His spell always hisses, smokes and goes out. Set him straight."),
             by=person("Učednice Zora", "Zora the Pupil", "npc_villager"), obstacle="log", prompt=("Opravit Zořino kouzlo", "Fix Zora's spell")),
         cache(("Runové destičky", "Rune Tablets"),
             ("Runové destičky na ochranu zbroje uvízly v okované skříňce a stráží ji mrtví písaři. Bez nich zbroj pořád rezne. Zažeň je a otevři zámek.",

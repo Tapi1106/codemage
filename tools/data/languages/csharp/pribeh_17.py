@@ -52,8 +52,8 @@ def fill(c):
     c.chain(17, person("Rytíř Vavřinec", "Sir Lawrence", "npc_knight"),
         ("Dneska jsem si vyleštil jen srdce. Ostatní počká.", "Today I polished only my heart. The rest can wait."), [
         repair(("Trám před kruhem", "The Beam before the Ring"),
-            ("Před vchod do kruhu spadl trám z lešení a diváci stojí venku. Panoš na něj kouzlí, ale zapomněl ošetřit prázdný seznam. Pomoz mu, já bych se ušpinil a to už mi nevadí.",
-             "A beam from the scaffold has fallen before the ring entrance and the crowd waits outside. My page is casting but forgot to handle an empty list. Help him, I would get dirty and I no longer mind."),
+            ("Před vchod do kruhu spadl trám z lešení a diváci stojí venku. Panoš na něj kouzlí, ale trám zatím jen zaskřípal. Pomoz mu, já bych se ušpinil a to už mi nevadí.",
+             "A beam from the scaffold has fallen before the ring entrance and the crowd waits outside. My page is casting, but so far the beam has only groaned. Help him, I would get dirty and I no longer mind."),
             by=person("Panoš Edvard", "Edward the Page", "npc_villager"), obstacle="log", prompt=("Opravit Edvardovo kouzlo", "Fix Edward's spell")),
         delivery(("Štít pro Silvii", "A Shield for Sylvie"),
             ("Kdysi jsem si myslel, že porážka je hanba. Zanes Silvii můj štít, ať ví, že i já umím stát proti ní a neschovávat se.",
@@ -104,8 +104,8 @@ catch (InvalidOperationException) {
             found=("Z levého balkonu zní ozvěna dvakrát a z pravého jen jednou.", "The left balcony echoes twice, the right only once."),
             goal=("Balkon nad kruhem", "The balcony over the ring")),
         repair(("Vůz s trubkami", "The Trumpet Cart"),
-            ("Vůz s nástroji pro fanfáru uvízl před schody. Bratr kouzlí a volá metodu rozhraní, kterou jeho třída neumí. Ukaž mu to.",
-             "The cart with the fanfare instruments is stuck before the stairs. My brother is casting and calls a method of an interface his class does not fulfil. Show him."),
+            ("Vůz s nástroji pro fanfáru uvízl před schody. Bratr kouzlí, ale vůz jen smutně zatroubí a stojí. Ukaž mu to.",
+             "The cart with the fanfare instruments is stuck before the stairs. My brother is casting, but the cart only gives a mournful toot and stays. Show him."),
             by=person("Bratr Jindra", "Harry", "npc_villager"), obstacle="cart", prompt=("Opravit Jindrovo kouzlo", "Fix Harry's spell")),
     ])
 
@@ -117,8 +117,8 @@ catch (InvalidOperationException) {
             ("Svíčky jsou, trochu lepivé. Napočítala jsem jich třicet, za každý rok bez turnaje jednu.", "The candles are there, a bit sticky. I counted thirty, one for every year without a tourney."),
             enemy="slime", guards=3, goal=("Truhlička se svíčkami", "The candle chest")),
         repair(("Balvan před kuchyní", "The Boulder before the Kitchen"),
-            ("Balvan zahradil kuchyni a dort schne. Učednice kouzlí a dělí svíčky na patra, ale zapomněla na zbytek. Ukaž jí to.",
-             "A boulder blocks the kitchen and the cake is drying. My apprentice is casting to share candles across the tiers and forgot the leftovers. Show her."),
+            ("Balvan zahradil kuchyni a dort schne. Učednice kouzlí, ale balvan se jen pocukroval. Ukaž jí to.",
+             "A boulder blocks the kitchen and the cake is drying. My apprentice is casting, but all she has done is dust the boulder with sugar. Show her."),
             by=person("Učednice Klárka", "Little Clara", "npc_villager"), obstacle="rock_big", prompt=("Opravit Klárčino kouzlo", "Fix Clara's spell")),
         delivery(("Dort pro Lojzíka", "Cake for Louie"),
             ("Panoš Lojzík sečetl třicet let výsledků na účtu z hospody a nikdo mu nepoděkoval. Zanes mu kus dortu, poctivě vybojovaný.",

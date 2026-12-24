@@ -103,8 +103,8 @@ record Zaznam(string Jmeno, int Poradi);
     c.chain(11, person("Zeměměřička Jindřiška", "Henrietta the Surveyor", "npc_ada"),
         ("Měřím vzdálenosti krokem a pokaždé mi vyjde jinak.", "I measure distances in paces and get a different answer every time."), [
         repair(("Balvan na hranici čtvrtí", "The Boulder on the Boundary"),
-            ("Balvan leží přesně na hranici čtvrtí a obě radnice ho nechtějí. Učeň kouzlí s jinou třídou, než má po ruce. Napravit.",
-             "A boulder lies right on the boundary and neither town hall wants it. My apprentice is casting with a different class than the one in his hand. Correct him."),
+            ("Balvan leží přesně na hranici čtvrtí a obě radnice ho nechtějí. Učeň kouzlí, ale balvan se posune vždycky jen na tu druhou stranu hranice a zpátky. Napravit.",
+             "A boulder lies right on the boundary and neither town hall wants it. My apprentice is casting, but the boulder only shifts over the boundary and back again. Correct him."),
             by=person("Učeň Štěpánek", "Little Stephen", "npc_villager"), obstacle="rock_big", prompt=("Opravit Štěpánkovo kouzlo", "Fix Stephen's spell")),
         cache(("Mapa tábora", "The Camp Map"),
             ("Mapu tábora s vyznačenými stany finalistů mi ukradli a schovali do truhly. Hlídají ji kostlivci. Vrať ji, než se někdo ztratí schválně.",

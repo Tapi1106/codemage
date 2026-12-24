@@ -102,8 +102,8 @@ Console.WriteLine(soucet);
     c.chain(10, person("Spojovač Miloš", "Milo the Linker", "npc_elder"),
         ("Všechno svážu provázkem, i to, co drží samo.", "I tie everything with string, even what holds by itself."), [
         repair(("Trám přes telegrafní lano", "The Beam on the Message Line"),
-            ("Trám spadl na lano, po kterém chodí zprávy do tábora. Neteř kouzlí a ptá se na vstup, který už nikdo nepošle. Poraď jí.",
-             "A beam fell on the line that carries messages into camp. My niece is casting and keeps asking for input nobody will send. Advise her."),
+            ("Trám spadl na lano, po kterém chodí zprávy do tábora. Neteř kouzlí, ale trám se nehne a zprávy stojí ve frontě. Poraď jí.",
+             "A beam fell on the line that carries messages into camp. My niece is casting, but the beam will not move and the messages are queuing up. Advise her."),
             by=person("Neteř Anežka", "Agnes", "npc_villager"), obstacle="log", prompt=("Opravit Anežčino kouzlo", "Fix Agnes's spell")),
         defend(("Zprávy v obležení", "The Message Post Besieged"),
             ("Někdo chce přerušit zprávy z tábora, aby se rozhodčí nic nedozvěděli. Ubraň stanoviště, dokud nezavěsím nové lano.",

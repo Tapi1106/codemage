@@ -82,8 +82,8 @@ Console.WriteLine($"{sude.Count()} {sude.Sum()}");
     c.chain(8, person("Golemák Arnošt", "Ernest the Golem Maker", "npc_smith"),
         ("Golemy oslovuju jménem a oni mi neodpovídají, a právě za to je mám rád.", "I call my golems by name and they never answer, which is why I like them."), [
         repair(("Balvan u dílny", "The Boulder by the Workshop"),
-            ("Balvan se skutálel před dílnu a golem si ho neumí podat. Učeň kouzlí, ale jeho funkce si půjčila proměnnou a ta se mezitím změnila. Pomoz mu.",
-             "A boulder has rolled in front of the workshop and the golem cannot manage it. The apprentice is casting, but his function borrowed a variable that has changed since. Help him."),
+            ("Balvan se skutálel před dílnu a golem si ho neumí podat. Učeň kouzlí, ale balvan se pokaždé vrátí na stejné místo. Pomoz mu.",
+             "A boulder has rolled in front of the workshop and the golem cannot manage it. The apprentice is casting, but the boulder returns to the same spot every time. Help him."),
             by=person("Učeň Benedikt", "Benedict the Apprentice", "npc_villager"), obstacle="rock_big", prompt=("Opravit Benediktovo kouzlo", "Fix Benedict's spell")),
         defend(("Cvičný golem na útěku", "The Practice Golem on the Loose"),
             ("Cvičný golem, co má soutěžícím dávat rány, se vzbudil a přivolal kamarády. Ubraň dílnu, než z mé práce zbude jen hromada kamení.",
@@ -103,8 +103,8 @@ Console.WriteLine($"{sude.Count()} {sude.Sum()}");
              "I see! A man with spectacles sells what has not happened yet, and those who want to win without fighting buy it. I wanted a gold coin for that."),
             enemy="bug", guards=3, goal=("Věštecká skříňka", "The seeing box")),
         repair(("Trám v čajovně", "The Beam in the Tea Room"),
-            ("V čajovně spadl trám na konvici a hosté čekají. Sousedka na něj kouzlí a zapomněla, že seřadit znamená seřadit, ne obrátit. Pomoz jí.",
-             "A beam fell onto the teapot in the tea room and guests are waiting. My neighbour is casting and forgot that sorting is not reversing. Help her."),
+            ("V čajovně spadl trám na konvici a hosté čekají. Sousedka na něj kouzlí, ale trám se jen obrátí na druhý bok. Pomoz jí.",
+             "A beam fell onto the teapot in the tea room and guests are waiting. My neighbour is casting, but the beam only rolls on to its other side. Help her."),
             by=person("Sousedka Doubravka", "Dora next door", "npc_villager"), obstacle="log", prompt=("Opravit Doubravčino kouzlo", "Fix Dora's spell")),
     ])
 

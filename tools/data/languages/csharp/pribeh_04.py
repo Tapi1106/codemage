@@ -22,24 +22,24 @@ def fill(c):
             ("Vůz s turnajovým pohárem uvízl na náměstí a kola drží v díře v dlažbě. Úředník na ně kouzlí a předává sílu špatně, takže vůz couvá. Oprav mu to.",
              "The cart carrying the tourney cup is stuck in the square with its wheels in a hole in the paving. A clerk is casting at it and passes the force wrongly, so it rolls backwards. Fix it."),
             by=person("Úředník Bonifác", "Boniface the Clerk", "npc_merchant"), obstacle="cart", prompt=("Spravit Bonifácovo tlačení", "Mend Boniface's push"),
-            own=task(("Vrať sílu tahu: dva koně táhnou spolu, sečti sílu obou. Druhý kůň má výchozí sílu 5.", "Return the pulling force: two horses pull together, add both strengths. The second horse has a default strength of 5."),
+            own=task(("Vrať sílu tahu: dva koně táhnou spolu, sečti sílu obou.", "Return the pulling force: two horses pull together, add both strengths."),
                 entry="Tah",
                 starter=code("""
-                    int Tah(int prvni, int druhy = 5)
+                    int Tah(int prvni, int druhy)
                     {
                         return prvni - druhy;
                     }
                 """),
                 solution=code("""
-                    int Tah(int prvni, int druhy = 5)
+                    int Tah(int prvni, int druhy)
                     {
                         return prvni + druhy;
                     }
                 """),
                 tests=[show([3, 4], 7), show([10, 5], 15), hide([0, 0], 0), hide([6, 2], 8)])),
         cache(("Archivní schránka", "The Records Casket"),
-            ("V knihovní schránce leží zápisy z minulého turnaje a hlídají ji hmyzí písaři. Zámek chce číslo od funkce, kterou nikdo nevolal správně. Zažeň brouky a otevři ji.",
-             "A library casket holds the records of the last tourney, guarded by insect scribes. The lock wants a number from a function nobody has called properly. Chase the bugs off and open it."),
+            ("V knihovní schránce leží zápisy z minulého turnaje a hlídají ji hmyzí písaři. Zámek na ní je tak starý, že si už nikdo nepamatuje, jak se otevírá. Zažeň brouky a otevři ji.",
+             "A library casket holds the records of the last tourney, guarded by insect scribes. Its lock is so old that nobody remembers how it opens. Chase the bugs off and open it."),
             ("Tady to je: před třiceti lety prodával sázky na kola ještě před koly. Stejné jméno, stejný lístek. Ten chlapík má trpělivost.",
              "Here it is: thirty years ago he sold wagers on rounds before the rounds. Same name, same slip. That man has patience."),
             enemy="bug", guards=3, found=("Zápisy potvrzují, že poslední turnaj skončil hádkou o prodané výsledky. Pod tím stojí: už nikdy více, a podpis S. J.",
@@ -102,8 +102,8 @@ void Zdvoj(int x)
             found=("V bedně leží celé archy žlutých lístků, ještě vlhké od barvy.", "The crate holds whole sheets of yellow slips, still wet with ink."),
             goal=("Kouřící dílna", "The smoking workshop")),
         repair(("Kmen přes vodní kanál", "The Beam across the Channel"),
-            ("Přes kanál, kterým mi teče voda na lektvary, spadl kmen a zarazil ji. Sousedka kouzlí, ale metoda jí nic nevrací. Podívej se na to.",
-             "A beam has fallen across the channel that brings water for my draughts and dammed it. My neighbour is casting, but her method returns nothing. Have a look."),
+            ("Přes kanál, kterým mi teče voda na lektvary, spadl kmen a zarazil ji. Sousedka kouzlí, ale kmen leží, jako by se jí smál. Podívej se na to.",
+             "A beam has fallen across the channel that brings water for my draughts and dammed it. My neighbour is casting, but the beam lies there as if laughing at her. Have a look."),
             by=person("Sousedka Cecilie", "Cecily next door", "npc_villager"), obstacle="log", prompt=("Opravit Cecilčino kouzlo", "Fix Cecily's spell")),
     ])
 

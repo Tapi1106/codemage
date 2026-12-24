@@ -62,7 +62,7 @@ def fill(c):
             by=person("Spisovatelka Hermína", "Hermina the Copyist", "npc_teacher"),
             question=("Co program vypíše?", "What does the program print?"),
             code="""
-using (new Spis())
+using (var spis = new Spis())
 {
     Console.Write("čtu ");
 }
@@ -77,8 +77,8 @@ class Spis : IDisposable
             why=("Na konci bloku se zavolá Dispose a teprve potom program pokračuje.", "Dispose is called at the end of the block, and only then does the program go on."),
             thanks=("Takže se zavře dřív, než napíšu hotovo. Klidná noc.", "So it closes before I write done. A peaceful night for me.")),
         repair(("Trám před archivem", "The Beam before the Archive"),
-            ("Před archiv spadl trám a svědecké spisy jsou uvnitř. Písařík kouzlí, ale spadne na prvním zápisu s překlepem. Pomoz mu.",
-             "A beam has fallen before the archive with the witness files inside. My junior is casting, but crashes on the first entry with a typo. Help him."),
+            ("Před archiv spadl trám a svědecké spisy jsou uvnitř. Písařík kouzlí, ale po prvním slově se zakoktá a kouzlo zhasne. Pomoz mu.",
+             "A beam has fallen before the archive with the witness files inside. My junior is casting, but stumbles after the first word and the spell goes out. Help him."),
             by=person("Písařík Ota", "Otto the Junior", "npc_villager"), obstacle="log", prompt=("Opravit Otovo kouzlo", "Fix Otto's spell")),
         gather(("Rozfoukané protokoly", "Scattered Minutes"),
             ("Průvan z otevřených dveří rozfoukal protokoly o všech zápasech. Bez nich nepoznáme, které výsledky byly koupené. Posbírej je.",
@@ -126,8 +126,8 @@ class Spis : IDisposable
     c.chain(14, person("Kantýnská Zuzana", "Susan of the Court Kitchen", "npc_baker"),
         ("Před přelíčením vařím kmínovou, po rozsudku sladké.", "Before a hearing I cook caraway soup, after the verdict something sweet."), [
         repair(("Vůz s obědem pro porotu", "The Jury's Dinner Cart"),
-            ("Vůz s polévkou pro porotu uvízl před branou a hladová porota soudí přísně. Dcera kouzlí, ale zachytává úplně jiný druh chyby, než jaký padá. Poraď jí.",
-             "The cart with the jury's soup is stuck before the gate and a hungry jury judges harshly. My daughter is casting, but catches a quite different kind of error from the one thrown. Advise her."),
+            ("Vůz s polévkou pro porotu uvízl před branou a hladová porota soudí přísně. Dcera kouzlí, ale místo vozu nadzvedla jen pokličku. Poraď jí.",
+             "The cart with the jury's soup is stuck before the gate and a hungry jury judges harshly. My daughter is casting, but instead of the cart she has only lifted the lid. Advise her."),
             by=person("Zuzanina dcera Stázka", "Stacy, Susan's Daughter", "npc_villager"), obstacle="cart", prompt=("Opravit Stázčino kouzlo", "Fix Stacy's spell")),
         delivery(("Polévka pro paní Blýskavou", "Soup for Mother Gleam"),
             ("Na lavici před síní sedí stará paní a od rána nejedla. Bojí se o dům. Zanes jí misku, peníze nechci.",

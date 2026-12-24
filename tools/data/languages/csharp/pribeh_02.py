@@ -106,8 +106,8 @@ def fill(c):
                 ("Na trní visí kus žlutého papíru s vlkem a částkou.", "A scrap of yellow paper with a wolf and a sum hangs on a thorn.")],
             goal=("Noční stezka", "The night path")),
         repair(("Kmen na brodu", "The Trunk at the Ford"),
-            ("Po bouřce leží kmen přes brod a soutěžící se k mýtině nedostanou. Kamarádka na něj zkouší kouzlo, ale to se v podmínce nerozhodne správně. Podívej se na něj.",
-             "After the storm a trunk lies across the ford and competitors cannot reach the clearing. My friend has tried a spell on it, but it decides its condition wrongly. Have a look."),
+            ("Po bouřce leží kmen přes brod a soutěžící se k mýtině nedostanou. Kamarádka na něj zkouší kouzlo, ale kmen se jen líně zhoupne a zůstane ležet. Podívej se na to.",
+             "After the storm a trunk lies across the ford and competitors cannot reach the clearing. My friend has tried a spell on it, but the trunk only rocks lazily and stays put. Have a look."),
             by=person("Zálesačka Ludka", "Ludka the Woodswoman", "npc_villager"), obstacle="log", prompt=("Opravit Ludčino kouzlo", "Fix Ludka's spell")),
     ])
 
@@ -139,8 +139,8 @@ else if (polena > 0 || mokra)
             object="woodpile", prompt=("Postavit se k dřevníku", "Stand by the woodshed"), waves=[("bug", 3), ("goblin", 2)],
             goal=("Dřevník", "The woodshed")),
         repair(("Vůz se dřevem v bahně", "The Timber Cart in the Mud"),
-            ("Vůz s prkny zapadl a kola se nehnou. Syn kouzlil, že je těžší než skutečnost, a teď se hádáme, komu z nás věřit. Ukaž mu, kde má chybu.",
-             "The cart of planks has sunk and the wheels will not turn. My son cast a spell that weighs it heavier than it is, and now we argue whom to believe. Show him his mistake."),
+            ("Vůz s prkny zapadl a kola se nehnou. Syn na něj zkoušel kouzlo a teď se hádáme, kdo z nás ho naučil špatně. Ukaž mu, kde má chybu.",
+             "The cart of planks has sunk and the wheels will not turn. My son tried a spell on it and now we argue which of us taught him wrong. Show him his mistake."),
             by=person("Syn Kryštůfek", "Little Chris", "npc_villager"), obstacle="cart", prompt=("Opravit Kryštůfkovo kouzlo", "Fix Chris's spell")),
     ])
 
