@@ -3,7 +3,7 @@ extends Control
 
 const Travel = preload("res://scripts/world/region_travel.gd")
 const COLUMNS := 4
-const SLOT_HEIGHT := 130.0
+const SLOT_HEIGHT := 146.0
 static var _tiles: Dictionary = {}
 
 var player: Player
@@ -15,10 +15,18 @@ static var _world_map: Texture2D
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(560, SLOT_HEIGHT * ceili(float(Travel.MAPS.size()) / COLUMNS))
-	if _in_world():
-		custom_minimum_size = Vector2(560, 540)
-	resized.connect(queue_redraw)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	resized.connect(_update_layout)
+	_update_layout()
+
+
+func _update_layout() -> void:
+	custom_minimum_size.y = 420.0 if _in_world() else SLOT_HEIGHT * ceili(float(Travel.MAPS.size()) / _columns())
+	queue_redraw()
+
+
+func _columns() -> int:
+	return COLUMNS if size.x >= 920.0 else 3
 
 
 ## D-231: v jednom světě atlas ukazuje skutečnou mapu světa (regiony, řeky, hory) a hráče na ní.
@@ -42,18 +50,19 @@ func _draw_world() -> void:
 	var scale_factor := minf(size.x / full.x, size.y / full.y)
 	var rect := Rect2((size - full * scale_factor) * 0.5, full * scale_factor)
 	draw_texture_rect(_world_map, rect, false)
-	draw_rect(rect, Color("#6a492f"), false, 2.0)
+	draw_rect(rect, UiTheme.LINE, false, 2.0)
 	var font := get_theme_default_font()
 	for i in WorldTerrain.sectors().size():
 		var s: Dictionary = WorldTerrain.sectors()[i]
 		var center := Vector2(float(s.origin[0]) + float(s.size[0]) * 0.5, float(s.origin[1]) + float(s.size[1]) * 0.5)
 		var at := rect.position + center * scale_factor
 		var label := Travel.label_for(str(s.scene))
-		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		var back := Rect2(at - Vector2(width * 0.5 + 4, 10), Vector2(width + 8, 18))
-		draw_rect(back, Color("#171923d0") if i != here else Color("#5a3d1ee0"))
-		draw_string(font, back.position + Vector2(4, 14), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
-			Color("#ffe4aa") if i == here else Color("#e8dcc4"))
+		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SIZE).x
+		var back := Rect2(at - Vector2(width * 0.5 + 6, 14), Vector2(width + 12, 28))
+		back.position.x = clampf(back.position.x, 0.0, maxf(0.0, size.x - back.size.x))
+		draw_rect(back, Color(UiTheme.BG, 0.9))
+		draw_string(font, back.position + Vector2(6, 21), label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SIZE,
+			UiTheme.ACCENT if i == here else UiTheme.TEXT)
 	if is_instance_valid(player):
 		var origin: Vector2i = world.get_meta(&"world_origin", Vector2i.ZERO)
 		var p := rect.position + (Vector2(player.global_position.x, player.global_position.z) + Vector2(origin)) * scale_factor
@@ -92,31 +101,38 @@ func _draw() -> void:
 	if _in_world():
 		_draw_world()
 		return
-	var spacing := size.x / COLUMNS
+	var columns := _columns()
+	var spacing := size.x / columns
+	var rows := ceili(float(Travel.MAPS.size()) / columns)
+	var row_height := size.y / rows
 	var font := get_theme_default_font()
 	var names := []
 	var points := PackedVector2Array()
 	for i in Travel.MAPS.size():
-		var row := i / COLUMNS
-		var column := i % COLUMNS
+		var row := i / columns
+		var column := i % columns
 		if row % 2 != 0:
-			column = COLUMNS - 1 - column
-		points.append(Vector2((column + 0.5) * spacing, (row + 0.42) * SLOT_HEIGHT))
+			column = columns - 1 - column
+		points.append(Vector2((column + 0.5) * spacing, (row + 0.4) * row_height))
 		names.append(Travel.label_for(Travel.PATH + Travel.MAPS[i] + ".tscn"))
-	draw_polyline(points, Color("#6a492f"), 5.0, true)
+	draw_polyline(points, UiTheme.LINE, 5.0, true)
 	for i in points.size():
 		var is_here := i == here
 		var texture := _tile(Travel.MAPS[i])
-		var card_size := Vector2(minf(spacing - 20.0, 170.0), 86.0)
+		var card_size := Vector2(maxf(spacing - 24.0, 1.0), row_height * 0.58)
 		var scale_factor := minf(card_size.x / texture.get_width(), card_size.y / texture.get_height())
 		var image_size := texture.get_size() * scale_factor
 		var card := Rect2(points[i] - image_size * 0.5, image_size)
-		draw_rect(card.grow(3), Color("#f0ba54") if is_here else Color("#675343"))
+		draw_rect(card.grow(3), UiTheme.ACCENT if is_here else UiTheme.LINE)
 		draw_texture_rect(texture, card, false)
 		var title: String = names[i]
-		var text_width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		draw_string(font, Vector2(points[i].x - minf(text_width, spacing - 8.0) * 0.5, points[i].y + 60.0),
-			title, HORIZONTAL_ALIGNMENT_LEFT, spacing - 8.0, 17, UiTheme.INK)
+		var text := TextParagraph.new()
+		text.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.width = maxf(spacing - 8.0, 1.0)
+		text.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		text.add_string(title, font, UiTheme.FONT_SIZE)
+		text.draw(get_canvas_item(), Vector2(points[i].x - text.width * 0.5, points[i].y + row_height * 0.30),
+			UiTheme.ACCENT if is_here else UiTheme.TEXT)
 		if is_here and is_instance_valid(player) and is_instance_valid(world):
 			var spot := Vector2(player.position.x, player.position.z) / Vector2(world.map_size)
 			var marker := card.position + spot.clamp(Vector2.ZERO, Vector2.ONE) * card.size

@@ -14,7 +14,8 @@ var _routes_menu: OptionButton
 
 
 func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefCounted) -> void:
-	super("Mapa" if Loc.language == "cs" else "Map", "parchment", MAIN_SIZE)
+	var cs := Loc.language == "cs"
+	super("Mapa" if cs else "Map", "book", MAIN_SIZE)
 	world = p_world
 	player = p_player
 	_navigation = navigation
@@ -25,40 +26,94 @@ func _init(p_world: GridWorld, p_player: Player, p_region: int, navigation: RefC
 	var whole_world := p_world.view_rect.size != Vector2i.ZERO
 	var tabs: TabContainer
 	var location := VBoxContainer.new()
-	location.name = "Okolí" if Loc.language == "cs" else "Local area"
+	location.name = "Okolí" if cs else "Local area"
+	location.add_theme_constant_override("separation", 6)
 	location.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if whole_world:
 		body.add_child(location)
 	else:
 		tabs = TabContainer.new()
 		tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		tabs.add_theme_stylebox_override("panel", UiTheme.panel_style(Color("#f7e7c6"), Color("#ba895d"), 2))
 		body.add_child(tabs)
 		tabs.add_child(location)
 	_routes_menu = OptionButton.new()
 	_routes_menu.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_routes_menu.custom_minimum_size.x = 230.0
+	_routes_menu.fit_to_longest_item = false
 	_routes_menu.item_selected.connect(_select_route)
 	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 6)
 	location.add_child(toolbar)
 	_routes_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	toolbar.add_child(_routes_menu)
-	for caption: String in ["-", "+", "1×"]:
+	var zoom_tools := [
+		["-", "Oddálit" if cs else "Zoom out"],
+		["+", "Přiblížit" if cs else "Zoom in"],
+		["1×", ("Zobrazit celý svět" if cs else "Show the whole world") if whole_world
+			else ("Obnovit přiblížení" if cs else "Reset zoom")]]
+	for tool: Array in zoom_tools:
 		var button := Button.new()
-		button.text = caption
-		button.pressed.connect(_zoom_button.bind(caption))
+		button.text = tool[0]
+		button.tooltip_text = tool[1]
+		button.custom_minimum_size.x = 52.0
+		button.pressed.connect(_zoom_button.bind(tool[0]))
 		toolbar.add_child(button)
 	_local.route_clicked.connect(_select_marker)
 	_local.custom_minimum_size.y = 160.0
 	_local.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	location.add_child(_local)
-	var legend := label("Modrá značka: hlavní úkol · ! Vedlejší · Klikni pro trasu · Kolečko přiblíží · Pravým posuneš" if Loc.language == "cs" else "Blue marker: main quest · ! Side quest · Click to navigate · Scroll to zoom · Right-drag to pan", 22)
-	body.add_child(legend)
-	if whole_world:
-		legend.text += "  ·  1× = celý svět" if Loc.language == "cs" else "  ·  1× = whole world"
-	else:
+	_add_legend(location)
+	if tabs:
 		_add_atlas(tabs, p_region)
-		tabs.tab_changed.connect(func(index: int): legend.visible = index == 0)
+
+
+func _add_legend(location: VBoxContainer) -> void:
+	var cs := Loc.language == "cs"
+	var legend := HFlowContainer.new()
+	legend.add_theme_constant_override("h_separation", 20)
+	legend.add_theme_constant_override("v_separation", 6)
+	location.add_child(legend)
+	var captions := ["Hlavní úkol", "Vedlejší úkol", "Tvoje poloha", "Přechod", "Cestovní kámen", "Postava"] if cs \
+		else ["Main quest", "Side quest", "Your position", "Passage", "Waystone", "Character"]
+	for i in captions.size():
+		var line := HBoxContainer.new()
+		var symbol := Control.new()
+		symbol.custom_minimum_size = Vector2(22, 22)
+		symbol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		symbol.draw.connect(_draw_marker.bind(symbol, i))
+		line.add_child(symbol)
+		var caption := label(captions[i])
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.add_child(caption)
+		legend.add_child(line)
+	var help := label("Kliknutí vybere trasu · Kolečko přiblíží · Tažení pravým tlačítkem posune mapu" if cs
+		else "Click to select a route · Scroll to zoom · Right-drag to pan")
+	help.add_theme_color_override("font_color", UiTheme.DIM)
+	location.add_child(help)
+
+
+## Značky mají stejný tvar a barvu jako na mapě.
+func _draw_marker(marker: Control, kind: int) -> void:
+	var center := marker.size * 0.5
+	match kind:
+		0, 4:
+			var width := 8 if kind == 0 else 4
+			var height := 8 if kind == 0 else 6
+			marker.draw_colored_polygon(PackedVector2Array([center + Vector2.UP * height,
+				center + Vector2.RIGHT * width, center + Vector2.DOWN * height, center + Vector2.LEFT * width]),
+				Color("#82defe") if kind == 0 else Color("#80d9ee"))
+		1:
+			marker.draw_circle(center, 7.0, Color("#ffda71"))
+			marker.draw_line(center + Vector2.UP * 4, center + Vector2.DOWN, UiTheme.BG, 2.0)
+			marker.draw_circle(center + Vector2.DOWN * 4, 1.0, UiTheme.BG)
+		2:
+			marker.draw_colored_polygon(PackedVector2Array([center + Vector2.UP * 8,
+				center + Vector2(-5, 5), center + Vector2(5, 5)]), Color.WHITE)
+		3:
+			marker.draw_rect(Rect2(center - Vector2(4, 4), Vector2(8, 8)), Color("#e0a55d"))
+		5:
+			marker.draw_circle(center, 3.5, Color("#ead3ad"))
 
 
 func _add_atlas(tabs: TabContainer, p_region: int) -> void:
@@ -67,37 +122,29 @@ func _add_atlas(tabs: TabContainer, p_region: int) -> void:
 	tabs.add_child(regions)
 	var route := VBoxContainer.new()
 	route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	route.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	route.add_theme_constant_override("separation", 6)
 	regions.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	regions.add_child(route)
 	var atlas := WorldAtlas.new()
 	atlas.player = player
 	atlas.world = world
 	atlas.here = p_region - 1
+	atlas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	route.add_child(atlas)
 	for key: String in Knowledge.region_order:
 		var here := key == region_key
-		var prefix := "> " if here else "   "
 		var suffix := ("  (tady jsi)" if Loc.language == "cs" else "  (you are here)") if here else ""
 		var progress := Quests.region_progress(Knowledge.region_order.find(key) + 1)
 		if progress.y > 0:
 			suffix = ("  ·  úkoly %d/%d" if Loc.language == "cs" else "  ·  quests %d/%d") % [progress.x, progress.y] + suffix
-		var line := label(prefix + Tutorial.txt(Knowledge.region_names[key]) + suffix)
-		line.add_theme_color_override("font_color", UiTheme.INK)
+		var line := label(Tutorial.txt(Knowledge.region_names[key]) + suffix)
+		line.add_theme_color_override("font_color", UiTheme.ACCENT if here else UiTheme.DIM)
 		route.add_child(line)
 
 
-func _ready() -> void:
-	super()
-	resized.connect(_fit_panel)
-	_fit_panel()
-
-
-func _fit_panel() -> void:
-	# D-194: mapa využije skoro celou obrazovku (dřív malý čtverec uprostřed velkého okna)
-	var extent := Vector2(1820, 1020).min(get_viewport_rect().size - Vector2(32, 32))
-	if world != null and world.view_rect.size != Vector2i.ZERO:
-		extent = get_viewport_rect().size - Vector2(12, 12)   # D-232: přes celou obrazovku
-	Hud.place(panel, Control.PRESET_CENTER, -extent * 0.5, extent)
+func _fit_window() -> void:
+	fit_panel(Vector2(640, 490))
 
 
 func _on_open() -> void:
