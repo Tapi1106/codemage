@@ -19,18 +19,37 @@ ui.run_tests,Spustit testy,Run tests
 ui.turn_in,Odevzdat,Turn in
 ui.paused,Pauza,Paused
 ui.language,Jazyk,Language
+ui.settings_display,Obraz a výkon,Display & performance
+ui.settings_audio,Zvuk,Audio
+ui.settings_camera,Kamera,Camera
+ui.settings_game,Hra,Game
+ui.settings_readability,Čitelnost,Readability
+ui.settings_developer,Programování,Programming
+ui.graphics_quality_help,Na slabším notebooku zvol Výkon.,Choose Performance on a slower laptop.
+ui.fps_limit_help,Nižší limit šetří grafiku.,A lower cap reduces GPU load.
+ui.adaptive_resolution_help,"Když hra nestíhá, sníží rozlišení 3D obrazu. Text zůstane ostrý.",When the game slows down it lowers 3D resolution. Text stays sharp.
+ui.show_fps_help,Zobrazí FPS při hraní.,Shows FPS while you play.
+ui.camera_shake_help,Uber otřesy při zásazích.,Turn down camera shake on impact.
+ui.spell_flashes_help,Uber intenzitu záblesků při kouzlení.,Reduce the intensity of spell flashes.
+ui.difficulty,Obtížnost,Difficulty
+ui.hack_time_help,Mění délku časového limitu při hackování.,Changes how much time you have to hack.
+ui.hack_time_easy,×2 (snadné),×2 (easy)
+ui.hack_time_normal,×1,×1
+ui.hack_time_hard,"×0,5 (těžké)",×0.5 (hard)
+ui.hack_time_unlimited,Bez limitu,No limit
+ui.compiler,Kompilátor C++,C++ compiler
 ui.music,Hudba,Music
 ui.sfx,Zvuky,Sound
 ui.fullscreen,Celá obrazovka,Fullscreen
 ui.vsync,VSync,VSync
 ui.camera_distance,Vzdálenost kamery,Camera distance
 ui.graphics_quality,Kvalita grafiky,Graphics quality
-ui.graphics_performance,Výkon (slabší notebook),Performance (weaker laptop)
+ui.graphics_performance,Výkon,Performance
 ui.graphics_balanced,Vyvážená,Balanced
 ui.graphics_high,Vysoká,High
-ui.fps_limit,Nejvíc snímků za sekundu,Frame rate limit
+ui.fps_limit,Limit snímků,Frame rate limit
 ui.fps_by_screen,Podle obrazovky,Match the display
-ui.adaptive_resolution,Udržet plynulost nižším rozlišením,Lower resolution to stay smooth
+ui.adaptive_resolution,Hlídat plynulost,Keep frame rate steady
 ui.show_fps,Ukázat FPS,Show FPS
 ui.camera_pitch,Výška pohledu kamery,Camera elevation
 ui.first_person,Pohled z první osoby,First-person view
@@ -42,8 +61,13 @@ ui.contrast,Kontrastní téma,High contrast
 ui.readable_font,Čitelné písmo,Readable font
 ui.colorblind_syntax,Syntaxe pro barvoslepé,Colorblind syntax palette
 ui.keyboard,Ovládání,Controls
+ui.keyboard_movement,Pohyb,Movement
+ui.keyboard_combat,Boj a kouzla,Combat and spells
+ui.keyboard_windows,Okna,Windows
+ui.keyboard_other,Ostatní,Other
+ui.keyboard_waiting,Čekám na klávesu,Waiting for a key
 ui.keyboard_help,Vyber akci a stiskni novou klávesu. Esc zůstává pro zavírání.,Choose an action and press a new key. Esc still closes menus.
-ui.keyboard_press,Stiskni klávesu pro %s. U kouzel můžeš použít také tlačítko myši.,Press a key for %s. For spells you can also use a mouse button.
+ui.keyboard_press,Klávesa pro „%s“. U kouzel i myš. Esc zruší.,Key for %s. Spells also take mouse buttons. Esc cancels.
 ui.keyboard_conflict,Tato klávesa už ovládá %s.,This key already controls %s.
 ui.keyboard_reset,Obnovit výchozí klávesy,Reset keys
 ui.credits,O hře,Credits

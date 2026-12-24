@@ -146,3 +146,23 @@ func test_ground_counts_lamps_of_neighbouring_blocks() -> void:
 	grid.streamed_tile = func(x: int, z: int) -> String: return "t" if z == -2 and x in [2, 8, 14, 20] else "."
 	grid.load_text("\n".join(range(24).map(func(_i): return ".".repeat(24))))
 	assert_eq(grid._ground_cell(), 8)
+
+
+func test_settings_sections_keep_hidden_controls_and_wrap_tabs() -> void:
+	var panel := SettingsPanel.new()
+	panel.theme = UiTheme.get_theme()
+	panel.size.x = 540
+	add_child_autofree(panel)
+	await wait_process_frames(3)
+	var graphics := panel.find_child("graphics_quality", true, false) as OptionButton
+	var difficulty := panel.find_child("difficulty", true, false) as OptionButton
+	assert_true(graphics.is_visible_in_tree())
+	assert_false(difficulty.is_visible_in_tree())
+	assert_gt(panel._tabs.get_line_count(), 1)
+
+	var game_tab := panel._tabs.get_child(3) as Button
+	game_tab.button_pressed = true
+	game_tab.pressed.emit()
+	assert_true(difficulty.is_visible_in_tree())
+	assert_false(graphics.is_visible_in_tree())
+	assert_false(panel._tabs.get_child(0).button_pressed)

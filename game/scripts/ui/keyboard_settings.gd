@@ -28,6 +28,15 @@ const LABELS := {
 	"quick_load": ["Rychlé načtení", "Quick load"],
 }
 
+const ACTION_GROUPS := {
+	"ui.keyboard_movement": ["move_left", "move_right", "move_up", "move_down", "dash", "jump", "toggle_perspective"],
+	"ui.keyboard_combat": ["cast_1", "cast_2", "cast_3", "cast_4", "hack"],
+	"ui.keyboard_windows": ["pause", "quest_log", "guide_book", "inventory", "character_stats", "knowledge", "skills", "toggle_map"],
+	"ui.keyboard_other": ["interact", "quick_save", "quick_load"],
+}
+const CAPTURE_COLORS := ["font_color", "font_focus_color", "font_hover_color"]
+
+var _standalone := false
 var _buttons: Dictionary = {}
 var _status: Label
 var _capturing := ""
@@ -45,6 +54,7 @@ static func open_from(parent: Node) -> void:
 	var window := GameWindow.new(Loc.t("ui.keyboard"), "wood", available.min(Vector2(900, 740)))
 	window.pauses = false
 	var controls := KeyboardSettings.new()
+	controls._standalone = true
 	controls.list_min_height = clampf(available.y - 220, 100, 300)
 	controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	window.body.add_child(controls)
@@ -64,48 +74,56 @@ func _ready() -> void:
 	_list.custom_minimum_size.y = list_min_height
 	_list.follow_focus = true
 	add_child(_list)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 6)
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_child(rows)
-	for action in LABELS:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		rows.add_child(row)
-		var label := Label.new()
-		label.text = _name_for(action)
-		label.add_theme_font_size_override("font_size", 34)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
-		var button := Button.new()
-		button.add_theme_font_size_override("font_size", 32)
-		button.custom_minimum_size = Vector2(250, 54)
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		button.pressed.connect(_begin_capture.bind(action))
-		row.add_child(button)
-		_buttons[action] = button
+	var groups := VBoxContainer.new()
+	groups.add_theme_constant_override("separation", 20)
+	groups.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(groups)
+	for key: String in ACTION_GROUPS:
+		var rows := VBoxContainer.new()
+		rows.add_theme_constant_override("separation", 6)
+		groups.add_child(rows)
+		var heading := Label.new()
+		heading.text = Loc.t(key)
+		heading.add_theme_color_override("font_color", UiTheme.ACCENT)
+		rows.add_child(heading)
+		for action: String in ACTION_GROUPS[key]:
+			_add_binding_row(rows, action)
+
 	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 25)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_status)
 	var footer := HFlowContainer.new()
-	footer.add_theme_constant_override("h_separation", 10)
+	footer.add_theme_constant_override("h_separation", 12)
 	add_child(footer)
 	var reset := Button.new()
-	reset.add_theme_font_size_override("font_size", 26)
-	reset.custom_minimum_size.y = 46
 	reset.text = Loc.t("ui.keyboard_reset")
 	reset.pressed.connect(_reset)
 	footer.add_child(reset)
-	var done := Button.new()
-	done.add_theme_font_size_override("font_size", 26)
-	done.custom_minimum_size.y = 46
-	done.text = Loc.t("ui.credits_close")
-	done.pressed.connect(func(): close_requested.emit())
-	footer.add_child(done)
+	if _standalone:
+		var done := Button.new()
+		done.text = Loc.t("ui.close")
+		done.pressed.connect(func(): close_requested.emit())
+		footer.add_child(done)
 	visibility_changed.connect(_cancel_capture)
 	_refresh()
+
+
+func _add_binding_row(rows: VBoxContainer, action: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	rows.add_child(row)
+	var label := Label.new()
+	label.text = _name_for(action)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	var button := Button.new()
+	button.custom_minimum_size.x = 232
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.pressed.connect(_begin_capture.bind(action))
+	row.add_child(button)
+	_buttons[action] = button
 
 
 func _name_for(action: String) -> String:
@@ -114,14 +132,22 @@ func _name_for(action: String) -> String:
 
 func _refresh() -> void:
 	for action in _buttons:
-		_buttons[action].text = Controls.key_caption(action)
+		var button: Button = _buttons[action]
+		button.text = Controls.key_caption(action)
+		for color_name: String in CAPTURE_COLORS:
+			button.remove_theme_color_override(color_name)
+	_status.add_theme_color_override("font_color", UiTheme.DIM)
 	_status.text = Loc.t("ui.keyboard_help")
 
 
 func _begin_capture(action: String) -> void:
 	_refresh()
 	_capturing = action
-	_buttons[action].text = "…"
+	var button: Button = _buttons[action]
+	button.text = Loc.t("ui.keyboard_waiting")
+	for color_name: String in CAPTURE_COLORS:
+		button.add_theme_color_override(color_name, UiTheme.ACCENT)
+	_status.add_theme_color_override("font_color", UiTheme.ACCENT)
 	_status.text = Loc.t("ui.keyboard_press") % _name_for(action)
 
 

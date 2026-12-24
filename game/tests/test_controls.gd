@@ -420,12 +420,15 @@ func test_font_choices_reach_tiny_and_huge_and_keep_old_values() -> void:
 
 func test_key_buttons_show_whole_key_name() -> void:
 	var keyboard := KeyboardSettings.new()
+	keyboard.theme = UiTheme.get_theme()
 	add_child_autofree(keyboard)
 	for action in keyboard._buttons:
 		var button: Button = keyboard._buttons[action]
 		var font := button.get_theme_font("font")
-		var width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-		assert_lte(width + 24.0, button.custom_minimum_size.x, "%s: %s" % [action, button.text])
+		var font_size := button.get_theme_font_size("font_size")
+		var width := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var padding := button.get_theme_stylebox("normal").get_minimum_size().x
+		assert_lte(width + padding, button.custom_minimum_size.x, "%s: %s" % [action, button.text])
 
 
 func test_pause_marks_open_section_and_settings_start_at_top() -> void:
