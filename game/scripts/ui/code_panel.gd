@@ -48,7 +48,7 @@ var _tip: PanelContainer
 var _tip_label: Label
 var _explain: Label
 var _palette: HBoxContainer
-var _tools: HBoxContainer
+var _tools: HFlowContainer
 var _history_btn: Button
 var _debug_bar: HBoxContainer
 var _variables_requested := false
@@ -114,8 +114,10 @@ const GLOBAL_COMPLETIONS := [["wait(0.2)", "počkej (sekundy)", 1], ["rand(1, 6)
 func _ready() -> void:
 	theme = UiTheme.get_theme()
 	add_theme_constant_override("separation", 6)
-	_tools = HBoxContainer.new()
-	_tools.add_theme_constant_override("separation", 8)
+	# nástroje nad editorem: vložit a krokovat vlevo, vysvětlení vpravo; v úzkém okně se zalomí
+	_tools = HFlowContainer.new()
+	_tools.add_theme_constant_override("h_separation", 8)
+	_tools.add_theme_constant_override("v_separation", 4)
 	add_child(_tools)
 	# paleta dílků v jednom řádku (při nedostatku místa se posouvá, nezalamuje)
 	var pscroll := ScrollContainer.new()
@@ -132,7 +134,6 @@ func _ready() -> void:
 	_insert_menu.name = "InsertMenu"
 	_insert_menu.text = "+ Vložit" if Loc.language == "cs" else "+ Insert"
 	_insert_menu.flat = false
-	_insert_menu.add_theme_font_size_override("font_size", 18)
 	_insert_menu.focus_mode = Control.FOCUS_NONE
 	_insert_menu.tooltip_text = "Vloží připravený kousek kódu na místo kurzoru." if Loc.language == "cs" else "Insert a ready-made piece of code at the caret."
 	_insert_menu.get_popup().id_pressed.connect(func(id: int): insert_snippet(str(_insert_menu.get_popup().get_item_metadata(id))))
@@ -194,7 +195,6 @@ func _ready() -> void:
 	_explain.name = "Explain"
 	_explain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_explain.add_theme_color_override("font_color", Color("#9fd8ff"))
-	_explain.add_theme_font_size_override("font_size", 20)
 	_explain.visible = false
 	add_child(_explain)
 	diagnostics_view = RichTextLabel.new()
@@ -213,9 +213,8 @@ func _ready() -> void:
 	_tip.add_theme_stylebox_override("panel", UiTheme.parchment_style())
 	_tip_label = Label.new()
 	_tip_label.add_theme_color_override("font_color", UiTheme.INK)
-	_tip_label.add_theme_font_size_override("font_size", 20)
 	_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tip_label.custom_minimum_size = Vector2(360, 0)
+	_tip_label.custom_minimum_size = Vector2(420, 0)
 	_tip.add_child(_tip_label)
 	add_child(_tip)
 
@@ -231,7 +230,6 @@ func _ready() -> void:
 func _tool_button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 18)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	_tools.add_child(b)
@@ -248,7 +246,7 @@ func _reserve_editor_lines() -> void:
 func set_code(code: String) -> void:
 	if _debug_line >= 0:
 		_stop_debugging(false)
-	_debug_status.text = ""
+	_say_debug("")
 	_segments = []
 	_holes_re = null
 	_edit_hole_button.hide()
@@ -268,7 +266,7 @@ func get_code() -> String:
 func set_template(template: String) -> void:
 	if _debug_line >= 0:
 		_stop_debugging(false)
-	_debug_status.text = ""
+	_say_debug("")
 	var re := RegEx.create_from_string("\\[\\[(.*?)\\]\\]")
 	_segments = []
 	var text := ""
@@ -373,7 +371,7 @@ func _on_text_changed() -> void:
 		return
 	if _debug_line >= 0:
 		_stop_debugging(false)
-	_debug_status.text = ""
+	_say_debug("")
 	_last_valid = editor.text
 	_timer.start()
 	_overlay.queue_redraw()
@@ -445,11 +443,12 @@ static func element_locks(code: String) -> Array:
 func _refresh_status(count: int, over: bool) -> void:
 	var limit_text := "" if statement_limit < 0 else " / %d" % statement_limit
 	var errors := _diags.filter(func(d): return d.severity == "error").size()
-	status.text = "Řádky: %d%s    %s" % [count, limit_text,
-		"chyby: %d" % errors if errors > 0 else ("✓ zkompilováno" if last_result.get("ok", false) else "")]
+	var cs := Loc.language == "cs"
+	status.text = "%s: %d%s    %s" % ["Řádky" if cs else "Lines", count, limit_text,
+		("chyby: %d" if cs else "errors: %d") % errors if errors > 0 else (("✓ zkompilováno" if cs else "✓ compiled") if last_result.get("ok", false) else "")]
 	status.add_theme_color_override("font_color", UiTheme.ERROR if over or errors > 0 else UiTheme.OK)
 	if over:
-		status.text += "    překročen limit příkazů!"
+		status.text += "    překročen limit příkazů!" if cs else "    statement limit exceeded!"
 
 
 ## Přátelské chyby: kde, co je špatně česky, jak to opravit, odkaz do Kodexu.
@@ -734,7 +733,9 @@ func _is_edit_key(e: InputEventKey) -> bool:
 func _build_debug_bar() -> void:
 	_debug_bar = HBoxContainer.new()
 	_debug_bar.hide()
-	add_child(_debug_bar)
+	_debug_bar.add_theme_constant_override("separation", 8)
+	_tools.add_child(_debug_bar)
+	_tools.move_child(_debug_bar, _insert_menu.get_index() + 1)
 	_debug_step = Button.new()
 	_debug_step.text = "Krokovat" if Loc.language == "cs" else "Step through"
 	_debug_step.pressed.connect(_step_debugger)
@@ -746,8 +747,14 @@ func _build_debug_bar() -> void:
 	_debug_bar.add_child(_debug_stop)
 	_debug_status = Label.new()
 	_debug_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_debug_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_debug_bar.add_child(_debug_status)
+	_debug_status.hide()
+	add_child(_debug_status)
+
+
+## Hláška krokování má vlastní řádek pod nástroji; prázdná nezabírá místo.
+func _say_debug(text: String) -> void:
+	_debug_status.text = text
+	_debug_status.visible = not text.is_empty()
 
 
 func set_variables_visible(on: bool) -> void:
@@ -789,7 +796,7 @@ func _step_debugger() -> void:
 		elif not result.get("ok", false) and not result.get("errors", []).is_empty():
 			_debug_end = str(result.errors[0].message)
 		if _debug_events.is_empty():
-			_debug_status.text = _debug_end
+			_say_debug(_debug_end)
 			return
 		_debug_step.text = "Další krok" if Loc.language == "cs" else "Next step"
 		_debug_stop.show()
@@ -804,7 +811,7 @@ func _advance_debugger() -> void:
 		if entry.get("statement", false) or not condition.is_empty():
 			var cs := Loc.language == "cs"
 			_debug_line = int(entry.line) - 1
-			_debug_status.text = ("Řádek %d" if cs else "Line %d") % int(entry.line)
+			_say_debug(("Řádek %d" if cs else "Line %d") % int(entry.line))
 			var hint := "Před vykonáním řádku." if cs else "Before this line runs."
 			if not condition.is_empty():
 				var passed: bool = entry.value == "true"
@@ -824,7 +831,7 @@ func _advance_debugger() -> void:
 		_debug_values.append(entry)
 	variables.set_trace(_debug_values)
 	_stop_debugging(false)
-	_debug_status.text = _debug_end
+	_say_debug(_debug_end)
 
 
 func _stop_debugging(refresh := true) -> void:
@@ -833,7 +840,7 @@ func _stop_debugging(refresh := true) -> void:
 	_debug_values = []
 	_debug_step.text = "Krokovat" if Loc.language == "cs" else "Step through"
 	_debug_stop.hide()
-	_debug_status.text = ""
+	_say_debug("")
 	_mark_lines()
 	if refresh:
 		_refresh_variables()
@@ -894,7 +901,7 @@ func refresh_palette() -> void:
 	var popup := _insert_menu.get_popup() if _insert_menu else null
 	if popup:
 		popup.clear()
-		popup.add_theme_font_size_override("font_size", 18)
+		popup.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE)
 	if _insert_menu:
 		_insert_menu.visible = compact_tools and palette_enabled and not has_template()
 	if has_template() or not palette_enabled:
@@ -907,7 +914,6 @@ func refresh_palette() -> void:
 			continue
 		var b := Button.new()
 		b.text = "+ " + str(s[1])
-		b.add_theme_font_size_override("font_size", 17)
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = ("Vloží: " if Loc.language == "cs" else "Inserts: ") + str(s[2])
 		b.pressed.connect(insert_snippet.bind(str(s[2])))
