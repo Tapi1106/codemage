@@ -3,6 +3,7 @@ extends "res://scripts/systems/lang/c_lexer.gd"
 ## Slovo z makra nese řádek a sloupec místa, kde ho hráč použil, takže tam ukazují i chyby.
 
 const MAX_MACROS := 2000
+const MAX_TEXT := 65536           ## nejdelší slovo, které smí makro slepit
 const PREDEFINED := {"__STDC__":{"text":"1"},"__STDC_VERSION__":{"text":"201710L"},"__STDC_HOSTED__":{"text":"1"},
 	"__DATE__":{"text":'"Jan  1 2026"'},"__TIME__":{"text":'"12:00:00"'}}
 var headers := {}                 ## vložená hlavička a její řádek
@@ -10,6 +11,7 @@ var macros := PREDEFINED.duplicate()
 var _line_shift := 0              ## o kolik čísla řádků posunul #line
 var _groups := []                 ## otevřené #if: {"on", "taken", "outer", "else", "token"}
 var _expansions := 0
+var _unsigned := false            ## poslední hodnota v podmínce #if byla bez znaménka
 
 
 func preprocess(source: String) -> void:
@@ -222,47 +224,68 @@ func _condition(words: Array, token: Dictionary) -> bool:
 const IF_PRIORITY := {"?":1,"||":2,"&&":3,"|":4,"^":5,"&":6,"==":7,"!=":7,"<":8,">":8,"<=":8,">=":8,"<<":9,">>":9,"+":10,"-":10,"*":11,"/":11,"%":11}
 
 
-func _if_value(rest: Array, minimum: int, token: Dictionary) -> int:
+## Hodnoty mají 64 bitů. live = false u části, na kterou podle && || ?: nedojde, v té se smí dělit i nulou.
+func _if_value(rest: Array, minimum: int, token: Dictionary, live := true) -> int:
 	if not enter():
 		return 0
-	var a := _if_atom(rest,token)
+	var a := _if_atom(rest,token,live)
+	var unsigned := _unsigned
 	while not bad and rest and IF_PRIORITY.get(rest.back().s,0) > minimum:
 		var op: Dictionary = rest.pop_back()
 		if op.s == "?":
-			var yes := _if_value(rest,0,token)
+			var yes := _if_value(rest,0,token,live and a != 0)
+			unsigned = _unsigned
 			if not rest or rest.pop_back().s != ":":
 				error(op,"Chybí „:“.","Missing ':'.")
-			var no := _if_value(rest,0,token)
+			var no := _if_value(rest,0,token,live and a == 0)
+			unsigned = unsigned or _unsigned
 			a = yes if a else no
 			continue
-		var b := _if_value(rest,IF_PRIORITY[op.s],token)
-		match op.s:
-			"||": a = int(a or b)
-			"&&": a = int(a and b)
-			"|": a |= b
-			"^": a ^= b
-			"&": a &= b
-			"==": a = int(a == b)
-			"!=": a = int(a != b)
-			"<": a = int(a < b)
-			">": a = int(a > b)
-			"<=": a = int(a <= b)
-			">=": a = int(a >= b)
-			"+": a += b
-			"-": a -= b
-			"*": a *= b
-			"<<",">>": a = (a << (b & 63)) if op.s == "<<" else (a >> (b & 63))
-			"/","%":
-				if b == 0:
-					error(op,"V podmínce #if dělíš nulou.","Division by zero in #if.")
-				else:
-					@warning_ignore("integer_division")
-					a = a/b if op.s == "/" else a%b
+		var on: bool = live and not (op.s == "&&" and a == 0) and not (op.s == "||" and a != 0)
+		var b := _if_value(rest,IF_PRIORITY[op.s],token,on)
+		if op.s in ["/","%"] and b == 0:
+			if on:
+				error(op,"V podmínce #if dělíš nulou.","Division by zero in #if.")
+			b = 1
+		var both := unsigned or _unsigned
+		a = _if_apply(op.s,a,b,unsigned if op.s in ["<<",">>"] else both)
+		unsigned = (unsigned if op.s in ["<<",">>"] else both) and IF_PRIORITY[op.s] not in [2,3,7,8]
 	depth -= 1
+	_unsigned = unsigned
 	return a
 
 
-func _if_atom(rest: Array, token: Dictionary) -> int:
+static func _if_apply(op: String, a: int, b: int, unsigned: bool) -> int:
+	match op:
+		"||": return int(a or b)
+		"&&": return int(a and b)
+		"|": return a | b
+		"^": return a ^ b
+		"&": return a & b
+		"==": return int(a == b)
+		"!=": return int(a != b)
+		"+": return a+b
+		"-": return a-b
+		"*": return a*b
+		"/": return unsigned_div(a,b) if unsigned else signed_div(a,b)
+		"%": return a-b*(unsigned_div(a,b) if unsigned else signed_div(a,b))
+		"<<",">>":
+			if b < 0:
+				op = "<<" if op == ">>" else ">>"
+				b = -b if b > -64 else 64
+			if b > 63:
+				return -1 if op == ">>" and a < 0 and not unsigned else 0
+			if op == "<<":
+				return a << b
+			return (a >> b) & (0x7fffffffffffffff >> (b-1)) if unsigned and b else a >> b
+	if unsigned:
+		a ^= 1 << 63
+		b ^= 1 << 63
+	return int(a < b) if op == "<" else (int(a > b) if op == ">" else (int(a <= b) if op == "<=" else int(a >= b)))
+
+
+func _if_atom(rest: Array, token: Dictionary, live: bool) -> int:
+	_unsigned = false
 	if rest.is_empty():
 		error(token,"V podmínce #if chybí hodnota.","Missing value in the #if condition.")
 		return 0
@@ -270,19 +293,21 @@ func _if_atom(rest: Array, token: Dictionary) -> int:
 	match w.k:
 		WORD: return 0
 		NUMBER:
-			var number := whole_number(w)
-			return number.get("v",0)
+			var v: int = whole_number(w).get("v",0)
+			_unsigned = v < 0 or (w.s.to_lower().contains("u"))
+			return v
 		LETTER:
 			var bytes := unescape(w)
-			return bytes[0] if bytes else 0
+			return fit(bytes[0],"char") if bytes else 0
 	match w.s:
 		"(":
-			var v := _if_value(rest,0,token)
+			var v := _if_value(rest,0,token,live)
 			if not rest or rest.pop_back().s != ")":
 				error(w,"Chybí „)“.","Missing ')'.")
 			return v
 		"!","-","+","~":
-			var v := _if_value(rest,11,token)
+			var v := _if_value(rest,11,token,live)
+			_unsigned = _unsigned and w.s != "!"
 			return {"!":int(not v),"-":-v,"+":v,"~":~v}[w.s]
 	error(w,"Podmínku #if nejde přečíst.","Cannot read the #if condition.")
 	return 0
@@ -307,7 +332,7 @@ func expand(words: Array) -> Array:
 	rest.reverse()
 	depth += 1
 	if depth > MAX_NESTING:
-		error(words[0],"Makra jsou příliš vnořená.","The macros are nested too deeply.")
+		error(words[0] if words else {"s":"#","line":1,"col":1},"Makra jsou příliš vnořená.","The macros are nested too deeply.")
 	while rest and not bad:
 		var w: Dictionary = rest.pop_back()
 		if w.k != WORD or (not w.s in macros and w.s not in ["__LINE__","__FILE__"]) or (w.has("hide") and w.s in w.hide):
@@ -368,6 +393,8 @@ func _arguments(rest: Array, macro: Dictionary, use: Dictionary) -> Dictionary:
 			args.append([])
 		else:
 			args.back().append(w)
+		if not toil(1,use):
+			return {}
 	var count: int = macro.params.size()
 	if not closed:
 		error(use,"Volání makra %s nemá „)“." % use.s,"The use of macro %s has no ')'." % use.s)
@@ -388,7 +415,7 @@ func _arguments(rest: Array, macro: Dictionary, use: Dictionary) -> Dictionary:
 func _substitute(body: Array, values: Dictionary, use: Dictionary, hide: Dictionary) -> Array:
 	var out := []
 	var i := 0
-	while i < body.size() and not bad:
+	while i < body.size() and toil(1,use):
 		var w: Dictionary = body[i]
 		var part := []
 		var paste: bool = i > 0 and body[i-1].s == "##"
@@ -397,7 +424,7 @@ func _substitute(body: Array, values: Dictionary, use: Dictionary, hide: Diction
 			continue
 		if w.s == "#" and i+1 < body.size() and body[i+1].s in values:
 			i += 1
-			part = [_made('"'+_quote(values[body[i].s].raw)+'"',TEXT,use,w.space)]
+			part = [_made('"'+_quote(values[body[i].s].raw,use)+'"',TEXT,use,w.space)]
 		elif w.k == WORD and w.s in values:
 			var value: Dictionary = values[w.s]
 			if paste or (i+1 < body.size() and body[i+1].s == "##"):
@@ -406,6 +433,9 @@ func _substitute(body: Array, values: Dictionary, use: Dictionary, hide: Diction
 				if not value.has("full"):
 					value.full = expand(value.raw)
 				part = value.full
+			@warning_ignore("integer_division")
+			if not toil(part.size()*(1+hide.size()/8),use):
+				break
 			part = part.map(func(p): return _moved(p,use,hide))
 			if part:
 				part[0].space = w.space
@@ -418,6 +448,11 @@ func _substitute(body: Array, values: Dictionary, use: Dictionary, hide: Diction
 					out.pop_back()
 			elif out and part:
 				var left: Dictionary = out.pop_back()
+				if left.s.length()+part[0].s.length() > MAX_TEXT:
+					_too_long(use)
+					break
+				@warning_ignore("integer_division")
+				toil(1+left.s.length()/16,use)
 				var words := scan_tokens(left.s+part[0].s)
 				if words.size() != 1:
 					error(use,"Spojení %s a %s nedá platné slovo." % [left.s,part[0].s],"Pasting %s and %s does not give a valid token." % [left.s,part[0].s])
@@ -444,13 +479,18 @@ func _moved(w: Dictionary, use: Dictionary, hide: Dictionary) -> Dictionary:
 	return made
 
 
-func _quote(words: Array) -> String:
+func _quote(words: Array, use: Dictionary) -> String:
 	var s := ""
 	for w in words:
 		var text: String = w.s
 		if w.k in [TEXT,LETTER]:
 			text = text.replace("\\","\\\\").replace('"','\\"')
 		s += (" " if s and w.space else "")+text
+		if s.length() > MAX_TEXT:
+			_too_long(use)
+			break
+	@warning_ignore("integer_division")
+	toil(words.size()+s.length()/16,use)
 	return s
 
 

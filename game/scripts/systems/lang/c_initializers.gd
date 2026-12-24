@@ -142,7 +142,7 @@ func _braced(a: String, offset: int, items: Array) -> int:
 
 ## .clen = hodnota, [3] = hodnota i delší cesta .roh.x = hodnota. Vrací pořadí nejvyššího členu.
 func _designated(a: String, offset: int, items: Array) -> int:
-	var first := -1
+	var path := []                ## [typ celku, jeho posun, pořadí členu] od vnějšího k vnitřnímu
 	var last := -1
 	var field := {}
 	while peek() in [".","["] and not bad:
@@ -152,48 +152,92 @@ func _designated(a: String, offset: int, items: Array) -> int:
 			if not a in records or not key.s in records[a].fields:
 				unknown(key,records[a].fields.keys() if a in records else [])
 				return 0
-			field = records[a].fields[key.s]
-			if first < 0:
-				var members: Array = records[a].members
-				for i in members.size():
-					if members[i].name == key.s or (not members[i].name and key.s in records[plain(members[i].t)].fields):
-						first = i
+			# Člen bezejmenné struktury leží o úroveň níž.
+			while true:
+				var i := _member_place(a,key.s)
+				path.append([a,offset,i])
+				field = records[a].members[i]
+				if field.name:
+					break
+				offset += field.offset
+				a = plain(field.t)
 		else:
 			if not a in arrays:
 				error(op,"[index] patří do pole.","[index] belongs in an array.")
 				return 0
 			var i := const_int(expr(3),op)
-			if first < 0:
-				first = i
-				last = i
-				if eat("..."):
-					last = const_int(expr(3),op)
+			var end := i
+			if path.is_empty() and eat("..."):
+				last = const_int(expr(3),op)
+				end = last
 			expect("]")
-			if i < 0 or last-i > 4096 or (arrays[a].n and maxi(i,last) >= arrays[a].n):
-				error(op,"Index %d je mimo pole." % maxi(i,last),"Index %d is outside the array." % maxi(i,last))
+			if i < 0 or end < i or end-i > 4096 or end > MAX_BYTES or (arrays[a].n and end >= arrays[a].n):
+				error(op,"Index %d je mimo pole." % maxi(i,end),"Index %d is outside the array." % maxi(i,end))
 				return 0
+			path.append([a,offset,i])
 			field = {"t":sub(a),"offset":i*size(sub(a))}
 		offset += field.offset
 		a = plain(field.t)
 	expect("=")
+	if bad:
+		return 0
 	var from := items.size()
 	_element(field.t,offset,items,{},field)
+	var first: int = path[0][2]
 	if last > first:
 		var pattern := items.slice(from)
+		if not toil(pattern.size()*(last-first),tok()):
+			return 0
 		for i in range(first+1,last+1):
 			for item in pattern:
 				var copy: Dictionary = item.duplicate()
-				copy.offset += (i-first)*size(field.t)
+				copy.offset += (i-first)*size(sub(path[0][0]))
 				items.append(copy)
 		return last
+	# Další hodnoty bez označení pokračují za tímhle členem, nejdřív uvnitř nejmenšího celku.
+	while path.size() > 1 and not bad:
+		var level: Array = path.pop_back()
+		var i: int = level[2]+1
+		while i < _child_count(level[0]) and peek() == "," and peek(1) not in ["}",".","["] and not bad:
+			at += 1
+			var child := _child(level[0],i,false)
+			_element(child.t,level[1]+child.offset,items,{},child)
+			i += 1
 	return first
 
 
-## Statická proměnná se nastavuje před spuštěním, smí obsahovat jen konstanty a adresy.
+## Pořadí členu ve struktuře. U bezejmenné struktury uvnitř je to její pořadí.
+func _member_place(a: String, name: String) -> int:
+	var members: Array = records[a].members
+	for i in members.size():
+		if members[i].name == name or (not members[i].name and name in records[plain(members[i].t)].fields):
+			return i
+	return 0
+
+
+static func _has_address(root: Dictionary) -> bool:
+	var pending := [root]
+	while pending:
+		var e: Dictionary = pending.pop_back()
+		if e.k in ["addr","fn","str","var","index","field"]:
+			return true
+		for key in ["a","b","yes","no"]:
+			if e.get(key) is Dictionary:
+				pending.append(e[key])
+	return false
+
+
+## Statická proměnná se nastavuje před spuštěním, smí obsahovat jen konstanty a adresy. Číslo, které nejde spočítat
+## už při překladu (1/0), konstanta není.
 func static_initializer(root: Dictionary) -> bool:
 	var pending := [root]
 	while pending:
 		var e: Dictionary = pending.pop_back()
+		if e.k in ["binary","unary","cond","cast"] and arithmetic_type(e.t):
+			if fold(e) != null:
+				continue
+			if not _has_address(e):
+				return false
 		match e.k:
 			"num","fn","str","text": pass
 			"var":
@@ -214,7 +258,9 @@ func static_initializer(root: Dictionary) -> bool:
 					elif v.through:
 						return false
 					v = v.a
-				if v and v.k not in ["str","init"] and not (v.k == "var" and v.d.persistent):
+				if v and v.k == "init":
+					pending.append(v)
+				elif v and v.k != "str" and not (v.k == "var" and v.d.persistent):
 					return false
 			"cast","unary": pending.append(e.a)
 			"binary":

@@ -4,6 +4,7 @@ extends "res://scripts/systems/lang/c_bridge.gd"
 const LangBase := preload("res://scripts/systems/lang/lang_runtime.gd")
 const Lower := preload("res://scripts/systems/lang/c_lower.gd")
 const MAX_FRAMES := 780           ## vnořená volání GDScriptu v jednom vlákně, ten jich snese 1024
+const SETUP_STEPS := 200000      ## na počáteční hodnoty statických proměnných, do kroků programu se nepočítají
 const LIBRARY_FRAMES := 24        ## kolik jich potřebuje funkce knihovny
 var fns: Array
 var statics: Array = []
@@ -34,7 +35,7 @@ func run(program: RefCounted, runtime: RefCounted, name: String, args: Array) ->
 		rt.abort("Zkontroluj počet parametrů funkce %s." % name,"Check the number of parameters of %s." % name)
 		return null
 	statics.resize(program.statics)
-	limit = 1 << 60
+	limit = SETUP_STEPS
 	for s in program.code.setup:
 		if s.has_method("place"):
 			s.place(self,statics)
@@ -43,10 +44,13 @@ func run(program: RefCounted, runtime: RefCounted, name: String, args: Array) ->
 		tracing = rt._trace_limit > 0 and s.name != ""
 		watch = rt._trace_statements and s.name != ""
 		s.run(self,statics)
+		if halt:
+			return null
 	limit = rt._limit
 	tracing = rt._trace_limit > 0
 	watch = rt._trace_statements
 	steps = 0
+	effort = 0
 	var values := []
 	for i in args.size():
 		values.append(import_value(fn.params[i],args[i]))
@@ -66,7 +70,12 @@ func run(program: RefCounted, runtime: RefCounted, name: String, args: Array) ->
 func _run_hooks() -> void:
 	while hooks and not rt._failed:
 		halt = false
-		invoke(hooks.pop_back(),[])
+		steps += 1
+		if steps >= limit:
+			pause(line)
+		var hook := checked_target(hooks.pop_back(),"@hook")
+		if not halt:
+			invoke(hook,[])
 	halt = rt._failed
 
 
@@ -179,12 +188,31 @@ func checked_target(id: int, signature_id: String) -> int:
 	return id
 
 
+## Volání přes ukazatel int (*f)(): počet a typy hodnot jde ověřit až proti skutečné funkci.
+func open_call(id: int, values: Array, types: Array) -> Variant:
+	var fn: Dictionary = functions[fns[id].name]
+	var count: int = fn.params.size()
+	if values.size() < count or (values.size() > count and not fn.variadic):
+		fail("Funkce %s čeká argumentů: %d, dostává: %d." % [fn.name,count,values.size()],"Function %s expects %d arguments, got %d." % [fn.name,count,values.size()])
+		return 0
+	for i in count:
+		var want := type_code(fn.params[i])
+		var have := type_code(types[i])
+		if fn.params[i] == "?" or not (want == have or (want < FLOAT and have < FLOAT and WIDTHS[want] <= WIDTHS[have])) or (want == RECORD and plain(fn.params[i]) != plain(types[i])):
+			fail("Funkce %s čeká %s, dostává %s." % [fn.name,label(fn.params[i]),label(types[i])],"Function %s expects %s, got %s." % [fn.name,label(fn.params[i]),label(types[i])])
+			return 0
+		values[i] = convert_to(values[i],want,have)
+	return invoke(id,values,types.slice(count))
+
+
 ## Ukazatele různých typů mají stejný tvar, čísla musí souhlasit.
 func _callable_as(own: String, used: String) -> bool:
 	if own == used:
 		return true
 	var a: Dictionary = signatures[own]
 	var b: Dictionary = signatures[used]
+	if a.get("open",false) or b.get("open",false):
+		return _same_shape(a.t,b.t)
 	if a.params.size() != b.params.size() or not _same_shape(a.t,b.t) or a.get("variadic",false) != b.get("variadic",false):
 		return false
 	for i in a.params.size():

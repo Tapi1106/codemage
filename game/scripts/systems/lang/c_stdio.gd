@@ -105,6 +105,8 @@ func _format(p: int, scanning: bool, values: Array, types: Array, checked: bool)
 			return []
 		var key := [bytes.hex_encode(),scanning]
 		if not key in _formats:
+			if not spend(bytes.size()*2):
+				return []
 			_formats[key] = Format.parse(bytes,scanning)
 		format = _formats[key]
 		if format.has("error"):
@@ -129,6 +131,8 @@ func formatted(p: int, values: Array, types: Array, checked: bool) -> PackedByte
 		if part.has("bytes"):
 			out.append_array(part.bytes)
 			continue
+		if not spend(8):
+			return PackedByteArray()
 		var width: int = part.width
 		var prec: int = part.prec
 		var flags: String = part.flags
@@ -150,8 +154,10 @@ func formatted(p: int, values: Array, types: Array, checked: bool) -> PackedByte
 				fail("%s dostalo NULL místo textu." % part.raw,"%s got NULL instead of a string." % part.raw)
 			v = c_bytes(v,prec if prec >= 0 else MAX_BYTES+1)
 		elif part.spec == "n":
-			write(v,INT,out.size())
+			write(v,type_code(sub(part.t)),out.size())
 			continue
+		elif v is float and is_finite(v):
+			spend(Format.exact_work(((Format.bits(v) >> 52) & 2047)-1023))
 		if halt:
 			return PackedByteArray()
 		if width <= 0 and prec < 0 and flags.is_empty() and part.spec == "d" and part.bits == 32 and v >= -2147483648 and v <= 2147483647:
@@ -161,7 +167,7 @@ func formatted(p: int, values: Array, types: Array, checked: bool) -> PackedByte
 		if out.size() > MAX_BYTES:
 			fail("Výstup je příliš dlouhý.","Output too long.")
 			return PackedByteArray()
-	return out if not halt else PackedByteArray()
+	return out if budget(out.size()) and not halt else PackedByteArray()
 
 
 func _print(file: int, p: int, values: Array, types: Array, checked := true) -> int:
@@ -348,24 +354,30 @@ func c_sscanf(p: int, fmt: int, ...values: Array) -> int:
 	return scan(reader,parts,values)
 
 
+## Další znak pro scanf. sscanf umí číst stejný text pořád dokola, proto čtení stojí kroky.
+func _next(from: Reader) -> int:
+	effort += 4
+	return from.take() if effort < 1024 or spend(0) else -1
+
+
 func scan(from: Reader, parts: Array, values: Array) -> int:
 	var done := 0
 	var at := 0
 	for part: Dictionary in parts:
-		if halt:
+		if not spend(8):
 			return 0
 		if part.has("bytes"):
 			for c in part.bytes:
 				if c in SPACES:
 					_skip_spaces(from)
 					continue
-				var got := from.take()
+				var got := _next(from)
 				if got != c:
 					from.give(got)
 					return -1 if got < 0 and done == 0 else done
 			continue
 		if part.spec == "n":
-			write(values[at],INT,from.at-from.pushed.size())
+			write(values[at],type_code(part.t),from.at-from.pushed.size())
 			at += 1
 			continue
 		if not part.spec in "c[":
@@ -384,9 +396,9 @@ func scan(from: Reader, parts: Array, values: Array) -> int:
 
 
 func _skip_spaces(from: Reader) -> void:
-	var c := from.take()
+	var c := _next(from)
 	while c in SPACES:
-		c = from.take()
+		c = _next(from)
 	from.give(c)
 
 
@@ -396,7 +408,7 @@ func _scan_one(from: Reader, part: Dictionary, p: int, skip: bool) -> bool:
 	var bytes := PackedByteArray()
 	if part.spec in "cs[":
 		while bytes.size() < width:
-			var c := from.take()
+			var c := _next(from)
 			if c < 0 or (part.spec == "s" and c in SPACES) or (part.spec == "[" and not part.set[c]):
 				from.give(c)
 				break
@@ -410,8 +422,9 @@ func _scan_one(from: Reader, part: Dictionary, p: int, skip: bool) -> bool:
 		return true
 	var real: bool = part.spec in "feEgGF"
 	var base: int = 0 if part.spec == "i" else (16 if part.spec in "xX" else (8 if part.spec == "o" else 10))
+	width = mini(width,4096)
 	while bytes.size() < width:
-		var c := from.take()
+		var c := _next(from)
 		if c < 0 or not (_continues_real(bytes,c) if real else _continues_whole(bytes,c,base)):
 			from.give(c)
 			break
@@ -419,7 +432,7 @@ func _scan_one(from: Reader, part: Dictionary, p: int, skip: bool) -> bool:
 	var text := bytes.get_string_from_ascii()
 	if real:
 		var number := parse_real(text)
-		if number.end == 0:
+		if number.end == 0 or number.end < text.length():
 			return false
 		if not skip:
 			var code := type_code(part.t)
@@ -458,14 +471,28 @@ func _continues_whole(bytes: PackedByteArray, c: int, base: int) -> bool:
 
 func _continues_real(bytes: PackedByteArray, c: int) -> bool:
 	var n := bytes.size()
-	if c in [43,45]:
-		return n == 0 or (bytes[n-1] | 32) == 101
+	var first := int(n > 0 and bytes[0] in [43,45])
+	c = c | 32 if c >= 65 else c
+	if n == first:
+		return (c >= 48 and c <= 57) or c in [46,105,110] or (n == 0 and c in [43,45])
+	var letter := bytes[first] | 32
+	if letter in [105,110]:
+		var word := (bytes.slice(first).get_string_from_ascii()+String.chr(c)).to_lower()
+		return "infinity".begins_with(word) or "nan".begins_with(word)
+	var hexa := bytes[first] == 48 and n > first+1 and (bytes[first+1] | 32) == 120
+	var mark := 112 if hexa else 101
+	var exponent := bytes.find(mark) >= 0 or bytes.find(mark-32) >= 0
 	if c >= 48 and c <= 57:
 		return true
-	var exponent := bytes.find(101) >= 0 or bytes.find(69) >= 0
+	if c in [43,45]:
+		return exponent and (bytes[n-1] | 32) == mark
 	if c == 46:
 		return bytes.find(46) < 0 and not exponent
-	return (c | 32) == 101 and not exponent and n > 0 and (bytes[n-1] == 46 or bytes[n-1] >= 48)
+	if c == mark:
+		return not exponent and n > first+(2 if hexa else 0)
+	if c == 120:
+		return n == first+1 and bytes[first] == 48
+	return hexa and not exponent and digit(c) < 16
 
 
 # ---------------------------------------------------------------- čísla v textu
@@ -481,7 +508,7 @@ static func digit(c: int) -> int:
 ## Celé číslo na začátku textu. end 0 = žádné tam není, over = nevejde se do 64 bitů.
 func parse_whole(s: String, base: int, unsigned := false) -> Dictionary:
 	var i := 0
-	while i < s.length() and s.unicode_at(i) in SPACES:
+	while i < s.length() and s.unicode_at(i) in SPACES and (i & 1023 < 1023 or spend(4096)):
 		i += 1
 	var negative := s.substr(i,1) == "-"
 	if s.substr(i,1) in ["+","-"]:
@@ -497,7 +524,7 @@ func parse_whole(s: String, base: int, unsigned := false) -> Dictionary:
 	var start := i
 	var v := 0
 	var over := false
-	while i < s.length():
+	while i < s.length() and (i & 1023 < 1023 or spend(4096)):
 		var d := digit(s.unicode_at(i))
 		if d >= base:
 			break
@@ -524,7 +551,7 @@ func parse_whole(s: String, base: int, unsigned := false) -> Dictionary:
 
 func parse_real(s: String) -> Dictionary:
 	var i := 0
-	while i < s.length() and s.unicode_at(i) in SPACES:
+	while i < s.length() and s.unicode_at(i) in SPACES and (i & 1023 < 1023 or spend(4096)):
 		i += 1
 	var start := i
 	if s.substr(i,1) in ["+","-"]:
@@ -532,9 +559,13 @@ func parse_real(s: String) -> Dictionary:
 	var word := s.substr(i,3).to_lower()
 	if word in ["inf","nan"]:
 		return {"value":(NAN if word == "nan" else (-INF if s.substr(start,1) == "-" else INF)),"end":i+(8 if s.substr(i,8).to_lower() == "infinity" else 3)}
+	if word.begins_with("0x"):
+		var number := _hexa_real(s,i+2)
+		if number:
+			return {"value":-number.value if s[start] == "-" else number.value,"end":number.end}
 	var digits := 0
 	var dot := false
-	while i < s.length() and ((s[i] >= "0" and s[i] <= "9") or (s[i] == "." and not dot)):
+	while i < s.length() and (i & 1023 < 1023 or spend(4096)) and ((s[i] >= "0" and s[i] <= "9") or (s[i] == "." and not dot)):
 		dot = dot or s[i] == "."
 		digits += int(s[i] != ".")
 		i += 1
@@ -546,4 +577,26 @@ func parse_real(s: String) -> Dictionary:
 			while j < s.length() and s[j] >= "0" and s[j] <= "9":
 				j += 1
 			i = j
-	return {"value":Format.real(s.substr(start,i-start)),"end":i}
+	var text := s.substr(start,i-start)
+	return {"value":Format.real(text) if spend(Format.real_work(text.to_lower())) else 0.0,"end":i}
+
+
+## Zbytek čísla 0x1.8p3 od místa i. Prázdný slovník = za 0x žádná číslice není.
+func _hexa_real(s: String, i: int) -> Dictionary:
+	var start := i
+	while i < s.length() and i-start < 4096 and (digit(s.unicode_at(i)) < 16 or (s[i] == "." and not s.substr(start,i-start).contains("."))):
+		i += 1
+	spend(4*(i-start))
+	var digits := s.substr(start,i-start)
+	if digits.is_empty() or digits == ".":
+		return {}
+	var power := ""
+	if s.substr(i,1).to_lower() == "p":
+		var j := i+1+int(s.substr(i+1,1) in ["+","-"])
+		var from := j
+		while j < s.length() and s[j] >= "0" and s[j] <= "9":
+			j += 1
+		if j > from:
+			power = s.substr(i+1,mini(j-i-1,8))
+			i = j
+	return {"value":Format.hexa(digits,power.to_int()),"end":i}

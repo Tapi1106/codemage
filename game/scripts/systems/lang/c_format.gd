@@ -79,7 +79,7 @@ static func _conversion(fmt: String, start: int, scanning: bool) -> Dictionary:
 		part.t = _wanted(spec,length,scanning,part.has("set"))
 	if part.t:
 		part.bits = {"char":8,"uchar":8,"short":16,"ushort":16,"int":32,"uint":32}.get(part.t,64)
-		if not scanning and part.bits < 32:
+		if not scanning and part.bits < 32 and spec != "n":
 			part.t = "int"
 	return part
 
@@ -101,14 +101,16 @@ static func _wanted(spec: String, length: String, scanning: bool, scanset: bool)
 		if scanning:
 			return {"":"float","l":"double","L":"double"}.get(length,"")
 		return "double" if length in ["","l","L"] else ""
-	if length and spec != "n":
+	if spec == "n":
+		var t: String = LENGTHS.get(length,"")
+		return t if scanning or not t else t+"*"
+	if length:
 		return ""
 	match spec:
 		"c": return "char" if scanning else "int"
 		"s": return "char" if scanning else "char*"
 		"[": return "char" if scanset else ""
 		"p": return "" if scanning else "void*"
-		"n": return ("int" if scanning else "int*") if length.is_empty() else ""
 	return ""
 
 
@@ -228,6 +230,35 @@ static func real(text: String) -> float:
 	return -best if text.begins_with("-") else best
 
 
+## Odhad práce s přesným rozvojem čísla, které má mocninu dvou exponent: počet průchodů vnitřního cyklu v exact().
+@warning_ignore("integer_division")
+static func exact_work(exponent: int) -> int:
+	var rounds := (52-exponent)/12 if exponent < 52 else (exponent-52)/29
+	return 8+rounds*rounds/2
+
+
+## Totéž pro čtení čísla z textu. Krátká čísla převede Godot sám.
+@warning_ignore("integer_division")
+static func real_work(text: String) -> int:
+	if text.length() < 16 and not text.contains("e"):
+		return 1
+	var power := text.get_slice("e",1).left(6).to_int() if text.contains("e") else 0
+	return text.length()+(9*exact_work(clampi(power,-340,310)*10/3) if text.length() > 15 or absi(power) > 15 else 0)
+
+
+## Číslo zapsané šestnáctkově, digits může obsahovat tečku, power je mocnina dvou.
+static func hexa(digits: String, power: int) -> float:
+	var part := digits.get_slice(".",1) if digits.contains(".") else ""
+	var all := (digits.get_slice(".",0)+part).lstrip("0")
+	power = clampi(power,-9999999,9999999)-4*part.length()
+	var rest := all.substr(15)
+	power += 4*rest.length()
+	# Nenulový zbytek stačí připsat jako poslední bit, aby se číslo zaokrouhlilo správným směrem.
+	var mantissa := all.left(15).hex_to_int() | int(not rest.lstrip("0").is_empty()) if all else 0
+	var half := clampi(power,-1000,1000)
+	return mantissa*pow(2.0,half)*pow(2.0,power-half) if mantissa else 0.0
+
+
 ## Rozdíl dvou čísel zapsaných číslicemi a mocninou první z nich.
 static func _distance(a: String, a_power: int, b: String, b_power: int) -> float:
 	var top := maxi(a_power,b_power)
@@ -305,7 +336,7 @@ static func decimal(n: float, spec: String, precision: int, alternate := false) 
 	var d := rounded(expansion[0],keep)
 	if spec == "f":
 		d = "0".repeat(maxi(0,p+1-d.length()))+d
-		return d.insert(d.length()-p,".") if p else d
+		return d.insert(d.length()-p,".") if p else (d+"." if alternate else d)
 	if d.length() > keep:
 		exponent += 1
 		d = d.left(keep)
@@ -320,6 +351,8 @@ static func decimal(n: float, spec: String, precision: int, alternate := false) 
 		d = d.insert(pos,".")
 	if spec == "g" and d.contains(".") and not alternate:
 		d = d.rstrip("0").trim_suffix(".")
+	elif alternate and not d.contains("."):
+		d += "."
 	return d+suffix
 
 
@@ -358,7 +391,9 @@ static func render(part: Dictionary, value: Variant, width: int, prec: int, flag
 			s = str(n).trim_prefix("-")
 		else:
 			s = digits(n,16 if spec in "xX" else (8 if spec == "o" else 10)) if n < 0 or spec != "u" else str(n)
-			if "#" in flags and n:
+			if "#" in flags and n == 0 and spec == "o":
+				prec = 1 if prec == 0 else prec
+			elif "#" in flags and n:
 				if spec == "o":
 					prec = maxi(prec,s.length()+1)
 				elif spec != "u":

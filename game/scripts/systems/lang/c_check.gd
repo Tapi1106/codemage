@@ -19,7 +19,11 @@ var called := {}
 var slot := 0                     ## další volné místo v rámci funkce
 var statics := 0                  ## další volné místo mezi statickými proměnnými
 var in_game := false              ## program používá herní typy nebo volání
+var open_calls := []              ## volání funkcí, které mají zatím jen deklaraci bez parametrů: int f();
 var _signature_ids := {}
+var _same := {}                   ## už porovnané dvojice typů funkcí
+var _same_level := 0
+var _reals := {}                  ## už převedená desetinná čísla
 
 
 func setup() -> void:
@@ -91,12 +95,15 @@ static func _signature_key(t: String, params: Array, variadic: bool) -> String:
 	return t+"("+",".join(params)+(",..." if variadic else "")+")"
 
 
-func signature(t: String, params: Array, variadic := false) -> String:
-	var text := _signature_key(t,params,variadic)
+## open = prázdné závorky, které o parametrech nic neříkají.
+func signature(t: String, params: Array, variadic := false, open := false) -> String:
+	var text := t+"(?)" if open else _signature_key(t,params,variadic)
 	if text not in _signature_ids:
 		var key := "@%d" % signatures.size()
 		_signature_ids[text] = key
 		signatures[key] = {"t":t,"params":params,"variadic":variadic}
+		if open:
+			signatures[key].open = true
 	return _signature_ids[text]
 
 
@@ -159,7 +166,10 @@ func array_type(t: String, n: int, token: Dictionary) -> String:
 
 
 ## Pole proměnné délky. Počet prvků leží za běhu na místě place v rámci funkce.
-func vla_type(t: String, place: int) -> String:
+func vla_type(t: String, place: int, token := {}) -> String:
+	if token and t.count("[") >= 16:
+		error(token,"Neplatná velikost pole.","Invalid array size.")
+		return "int"
 	var key := t + "[~%d]" % place
 	arrays[key] = {"n":-1,"size":-1,"align":alignment(t),"vla":place}
 	return key
@@ -177,7 +187,7 @@ func size_expr(t: String, token: Dictionary) -> Dictionary:
 	var count := literal(arrays[t].n,token,"ulong")
 	if arrays[t].has("vla"):
 		count = {"k":"length","t":"ulong","line":token.line,"slot":arrays[t].vla}
-	return {"k":"binary","line":token.line,"op":"*","a":count,"b":size_expr(sub(t),token),"t":"ulong","calc":"ulong"}
+	return {"k":"binary","line":token.line,"op":"*","a":count,"b":size_expr(sub(t),token),"t":"ulong","calc":"ulong","sized":true}
 
 
 func literal(v: Variant, token: Dictionary, t := "int") -> Dictionary:
@@ -193,7 +203,12 @@ func number(token: Dictionary) -> Dictionary:
 		if not text.is_valid_float():
 			error(token,"Číslo %s nejde přečíst." % token.s,"Cannot read the number %s." % token.s)
 			return literal(0.0,token,"double")
-		return literal(PackedFloat32Array([Format.real(text)])[0] if s.ends_with("f") else Format.real(text),token,"float" if s.ends_with("f") else "double")
+		if not text in _reals:
+			@warning_ignore("integer_division")
+			toil(Format.real_work(text)/16,token)
+			_reals[text] = Format.real(text)
+		var v: float = _reals[text]
+		return literal(PackedFloat32Array([v])[0] if s.ends_with("f") else v,token,"float" if s.ends_with("f") else "double")
 	var whole := whole_number(token)
 	return literal(whole.get("v",0),token,whole.get("t","int"))
 
@@ -203,11 +218,11 @@ func _hexa_real(token: Dictionary, s: String) -> Dictionary:
 	var power := s.get_slice("p",1).trim_suffix("f").trim_suffix("l")
 	var digits := s.get_slice("p",0).substr(2)
 	var whole := digits.replace(".","")
-	if not power.is_valid_int() or not whole.is_valid_hex_number() or whole.length() > 14 or digits.count(".") > 1:
+	if not power.is_valid_int() or not whole.is_valid_hex_number() or digits.count(".") > 1:
 		error(token,"Číslo %s nejde přečíst." % token.s,"Cannot read the number %s." % token.s)
 		return literal(0.0,token,"double")
-	var v := whole.hex_to_int()*pow(2.0,power.to_int()-4*(digits.get_slice(".",1).length() if digits.contains(".") else 0))
-	return literal(v,token,"float" if s.ends_with("f") else "double")
+	var v := Format.hexa(digits,power.left(8).to_int())
+	return literal(PackedFloat32Array([v])[0] if s.ends_with("f") else v,token,"float" if s.ends_with("f") else "double")
 
 
 func scalar(e: Dictionary, token: Dictionary) -> void:
@@ -230,15 +245,26 @@ func same_type(x: String, y: String) -> bool:
 	if x.ends_with("*") and y.ends_with("*"):
 		return same_type(sub(x),sub(y))
 	if x in signatures and y in signatures:
-		var f: Dictionary = signatures[x]
-		var g: Dictionary = signatures[y]
-		if f.params.size() != g.params.size() or f.get("variadic",false) != g.get("variadic",false) or not same_type(f.t,g.t):
-			return false
-		for i in f.params.size():
-			if not same_type(plain(f.params[i]),plain(g.params[i])):
-				return false
-		return true
+		var key := x+"="+y
+		if not key in _same:
+			_same_level += 1
+			_same[key] = _same_level < 40 and _same_function(signatures[x],signatures[y])
+			_same_level -= 1
+		return _same[key]
 	return false
+
+
+func _same_function(f: Dictionary, g: Dictionary) -> bool:
+	if not same_type(f.t,g.t):
+		return false
+	if f.get("open",false) or g.get("open",false):
+		return true
+	if f.params.size() != g.params.size() or f.get("variadic",false) != g.get("variadic",false):
+		return false
+	for i in f.params.size():
+		if not same_type(plain(f.params[i]),plain(g.params[i])):
+			return false
+	return true
 
 
 static func is_const(t: String) -> bool:
@@ -281,6 +307,9 @@ func compatible(t: String, e: Dictionary, token: Dictionary, cast := false) -> v
 				warn(token,"Ukazatele se liší znaménkem čísla: %s a %s." % [label(t),label(b)],"Pointers differ in signedness: %s and %s." % [label(t),label(b)])
 				same = true
 			if same:
+				if not cast and (x in signatures) != (y in signatures):
+					warn(token,"Ukazatel na funkci a void * jsou různé věci.","A function pointer and void * are different things.",
+						"Pro ukazatel na funkci použij jeho vlastní typ.","Use a proper function pointer type.")
 				if is_const(y) and not is_const(x):
 					warn(token,"Ztrácíš const: %s ukazuje na hodnotu jen pro čtení." % label(b),"This discards const: %s points to a read-only value." % label(b),
 						"Přidej const i k cílovému ukazateli.","Add const to the target pointer as well.")
@@ -296,7 +325,7 @@ func compatible(t: String, e: Dictionary, token: Dictionary, cast := false) -> v
 func writable(e: Dictionary, token: Dictionary) -> void:
 	if not e.get("lv",false):
 		error(token,"Sem nelze zapisovat.","Cannot write here.","Vlevo musí být proměnná.","The left side must be a variable.")
-	elif is_const(e.t):
+	elif frozen(e.t):
 		error(token,"Sem nelze zapisovat, hodnota je const.","Cannot write here, the value is const.","Použij proměnnou bez const.","Use a variable without const.")
 	elif plain(e.t) in arrays:
 		error(token,"Do celého pole nelze přiřadit.","Cannot assign to a whole array.","Kopíruj po prvcích, text přes strcpy.","Copy element by element, text with strcpy.")
@@ -376,6 +405,14 @@ func check_call(token: Dictionary, callee: Dictionary, args: Array) -> Dictionar
 	var builtin_call: bool = name != "" and fn.has("header")
 	var n := {"k":"call","line":token.line,"t":fn.t,"args":args,"a":callee,"params":fn.params}
 	var count: int = fn.params.size()
+	if fn.get("open",false):
+		for arg in args:
+			if decay(arg.t) == "void":
+				error(token,"Funkce void nevrací hodnotu, kterou by šlo použít.","A void function returns no value to use.")
+		n.open = true
+		if name:
+			open_calls.append([token,n,name])
+		return n
 	if (args.size() != count and not (fn.get("variadic",false) and args.size() >= count)
 			and not (name == "mage_shoot" and args.size() == count-1)):
 		error(token,"%s čeká argumentů: %d, dostává: %d." % ["Funkce "+name if name else "Volaná funkce",count,args.size()],
@@ -396,6 +433,30 @@ func check_call(token: Dictionary, callee: Dictionary, args: Array) -> Dictionar
 		elif name in SCANNERS:
 			_check_format(token,n,args,SCANNERS[name],true,true)
 	return n
+
+
+## Volání, u kterých až definice na konci programu řekla, jaké parametry funkce má.
+func check_open_calls() -> void:
+	for call in open_calls:
+		var fn: Dictionary = functions[call[2]]
+		var n: Dictionary = call[1]
+		if fn.get("open",false) or bad:
+			return
+		if n.args.size() < fn.params.size() or (n.args.size() > fn.params.size() and not fn.variadic):
+			error(call[0],"Funkce %s čeká argumentů: %d, dostává: %d." % [call[2],fn.params.size(),n.args.size()],
+				"Function %s expects %d arguments, got %d." % [call[2],fn.params.size(),n.args.size()])
+			return
+		n.erase("open")
+		n.params = fn.params
+		for i in fn.params.size():
+			var t := plain(fn.params[i])
+			var actual := decay(n.args[i].t)
+			if actual == "float":
+				actual = "double"
+			if not (promote(t) == promote(actual) or (pointer(t) and pointer(actual)) or (integer(t) and integer(actual) and size(promote(t)) == size(promote(actual)))):
+				error(call[0],"Funkce %s čeká %s, dostává %s." % [call[2],label(t),label(actual)],"Function %s expects %s, got %s." % [call[2],label(t),label(actual)],
+					"Před voláním napiš celou hlavičku funkce i s parametry.","Write the full function prototype with parameters before the call.","type")
+				return
 
 
 ## Makra z math.h, která berou float i double.

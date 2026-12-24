@@ -3,8 +3,6 @@ extends "res://scripts/systems/lang/c_stdio.gd"
 
 const LN2 := 0.6931471805599453
 const LN10 := 2.302585092994046
-var steps := 0
-var limit := 0
 var actions := 0                  ## kolik akcí hra zatím provedla
 var frames := 0                   ## vnořená volání GDScriptu v tomhle vlákně, viz c_execution.gd
 
