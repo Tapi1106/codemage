@@ -53,7 +53,7 @@ def fill(s):
 
     s.fix("r7_q03", "armorer", ("Oprav: jen jeden klíč na zbrojnici", "Fix: only one key per armoury"),
         ("Zbrojíř vede klíče: ke každé místnosti jich může být víc, ale každý má vlastní číslo, které se nesmí opakovat. Z tabulky prijem (mistnost, cislo) se klíče přesypávají do tabulky klice, která ale pustí jen jeden klíč na místnost. Oprav pravidlo.",
-         "The armorer keeps track of keys: a room may have several, but each has its own number that must not repeat. The keys are poured from the table prijem (mistnost, cislo) into the table klice, which lets in only one key per room. Fix the rule."),
+         "The armourer keeps track of keys: a room may have several, but each has its own number that must not repeat. The keys are poured from the table prijem (mistnost, cislo) into the table klice, which lets in only one key per room. Fix the rule."),
         starter=code("""
             CREATE TABLE klice (mistnost TEXT UNIQUE, cislo INTEGER);
             INSERT OR IGNORE INTO klice SELECT mistnost, cislo FROM prijem;

@@ -138,7 +138,9 @@ def fill(s):
                show_rows({"stromy": table("znacka druh vek", ["D", "dub", 200], ["E", "buk", 40])}, [["D"]]),
                hide_rows({"stromy": table("znacka druh vek", ["F", "dub", 80], ["G", "buk", 81])}, [["G"]], "přesně 80 let")],
         hints=[("Které dvě podmínky se spojí jako první, AND, nebo OR?", "Which two conditions get joined first, the AND or the OR?"),
-               ("AND má přednost před OR. Závorky řeknou, co patří k sobě.", "AND binds tighter than OR. Parentheses say what belongs together.")])
+               ("AND má přednost před OR. Závorky řeknou, co patří k sobě.", "AND binds tighter than OR. Parentheses say what belongs together.")],
+        similar=(("Vozy na trh", "Carts to the market"), "SELECT cislo\nFROM vozy\nWHERE (zbozi = 'sůl' OR zbozi = 'med') AND naklad > 10;",
+                 ("Závorky drží obě možnosti pohromadě a podmínka o nákladu platí pro obě.", "The parentheses keep both options together and the load condition applies to both.")))
 
     s.predict("r2_q08", "ranger", ("Předpověz: pravda jako číslo", "Predict: truth as a number"),
         ("Vela ti ukazuje, co vrátí samotná podmínka: 1 nebo 0. LIKE porovnává texty a nehledí na velká a malá písmena. Co skript vypíše?",
@@ -170,7 +172,9 @@ def fill(s):
                hide_rows({"police": table("nazev hrsti", ["květ lípy", 8], ["plody hlohu", 3])}, [], "nic listového"),
                hide_rows({"police": table("nazev hrsti", ["list ostružiny", 2], ["sušený list", 3])}, [["sušený list"]], "málo hrstí")],
         hints=[("Slovo může být na začátku, uprostřed i na konci názvu.", "The word can be at the start, in the middle or at the end of the name."),
-               ("% dej před i za hledané slovo a přidej druhou podmínku s hrstmi.", "Put % both before and after the word and add a second condition for the handfuls.")])
+               ("% dej před i za hledané slovo a přidej druhou podmínku s hrstmi.", "Put % both before and after the word and add a second condition for the handfuls.")],
+        scene=("Bylinkářka sundá z police sklenici se štítkem {result}.", "The herbalist takes the jar labelled {result} off the shelf.",
+               "Bylinkářka otevře {result}, přičichne a zavrtí hlavou.", "The herbalist opens {result}, sniffs and shakes her head."))
 
     s.modify("r2_q10", "scout", ("Uprav: kdo smí přes brod", "Modify: who may cross the ford"),
         ("Zvěd teď vypisuje všechny ozbrojené lukem. Nový rozkaz zní jinak. Vypiš ze sloupce jmeno tabulky pocestni ty, které brod pustí: jejich zbran není meč ani kuše a jméno nezačíná slovem Černý. Obrácený seznam se píše NOT IN, obrácený vzor NOT LIKE.",
