@@ -36,10 +36,10 @@ def fill(s):
                        hide_rows({"klice": table("jmeno")}, [], "žádný klíčník")]),
             goal=("Kniha klíčníků", "The Book of Keyholders")),
         gather(("Zápisky o klíčnících", "Notes on the Keyholders"),
-            ("Než za nimi půjdu, chci vědět, co si o nich šušká město. Na čtyřech pultících po knihovně leží zápisky. Posbírej je a čti, "
-             "ať vím, na co se koho ptát.",
-             "Before I visit them I want to know what the town whispers. Notes lie on four lecterns around the library. Collect and read them, "
-             "so I know what to ask whom."),
+            ("Než za nimi půjdu, chci vědět, co si o nich šušká město. Posel Matěj zápisky roznesl po čtyřech pultících a nepamatuje si nic, "
+             "dokud si to nepřečte z rukávu. Posbírej je a čti mi je.",
+             "Before I visit them I want to know what the town whispers. Matthew the messenger has left the notes on four lecterns and recalls nothing "
+             "until he reads it off his sleeve. Gather them and read them to me."),
             ("Razítka, dvoje knihy, mlčení, hvězdy. Každý z nich má něco, co před ostatními tají, a nikdo z nich zřejmě neví o ostatních všechno.",
              "Stamps, two books, silence, stars. Each of them hides something from the others, and it seems none of them knows everything about the others."),
             object="event_lectern", prompt=("Přečíst zápisek", "Read the note"), notes=[

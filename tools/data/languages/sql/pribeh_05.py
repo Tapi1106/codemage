@@ -27,9 +27,9 @@ def fill(s):
             found=("Norbert: O půlnoci na neděli byl u mě Kolek a kupoval čistý pergamen. Nebo taky nebyl. Záleží, ve které knize budete listovat.",
                    "Norbert: At midnight on Saturday Peg was at my shop buying blank parchment. Or he was not. It depends which book you leaf through.")),
         gather(("Tři verze jedné noci", "Three Versions of One Night"),
-            ("Blažej tvrdí, že byl do půlnoci sám v archivu. Norbert tvrdí opak a výběrčí má ještě třetí verzi. Lístky se mi rozutekly po molech. "
+            ("Blažej tvrdí, že byl do půlnoci sám v archivu. Norbert tvrdí opak a výběrčí má ještě třetí verzi. Matěj je nesl na rukávu a lístky mu rozfoukal vítr po molech. "
              "Posbírej je a čti pozorně časy.",
-             "Blaise says he was alone in the archive until midnight. Norbert says the opposite and the tax man has a third version. The slips have scattered across the jetties. "
+             "Blaise says he was alone in the archive until midnight. Norbert says the opposite and the tax man has a third version. Matthew was carrying the slips up his sleeve and the wind blew them across the jetties. "
              "Collect them and read the times carefully."),
             ("Tak o půlnoci byl buď v archivu, nebo u Norberta. Obojí najednou nejde. Někdo lže a lže o hodině.",
              "So at midnight he was either in the archive or at Norbert's. Not both. Somebody is lying, and lying about the hour."),
