@@ -870,3 +870,418 @@ int stran(int n) {
     if (n == 0) return 0;
     return n + stran(n - 1);
 }
+### r5_q02
+int ulovek(const int *vahy, int pocet) {
+    int soucet = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (vahy[i] < 20) {
+            continue;
+        }
+        soucet += vahy[i];
+    }
+    return soucet;
+}
+### r5_q02
+int ulovek(const int *vahy, int pocet) {
+    int soucet = 0;
+    const int *konec = vahy + pocet;
+    while (vahy < konec) {
+        if (*vahy >= 20) soucet = soucet + *vahy;
+        vahy++;
+    }
+    return soucet;
+}
+### r5_q03
+int nejdrazsi(const int *ceny, int pocet) {
+    int index = 0;
+    int max = ceny[0];
+    for (int i = 1; i < pocet; i++) {
+        if (ceny[i] > max) {
+            max = ceny[i];
+            index = i;
+        }
+    }
+    return index;
+}
+### r5_q03
+int nejdrazsi(const int *ceny, int pocet) {
+    int nej = pocet - 1;
+    for (int i = pocet - 2; i >= 0; --i) {
+        if (ceny[i] >= ceny[nej]) nej = i;
+    }
+    return nej;
+}
+### r5_q04
+int v_sitich(const int *ryby, int site) {
+    int soucet = 0;
+    for (int i = 0; i < site; i++) {
+        soucet += ryby[i];
+    }
+    return soucet;
+}
+### r5_q04
+int v_sitich(const int *ryby, int site) {
+    int soucet = 0;
+    for (int i = 0; i <= site - 1; i++) {
+        soucet = soucet + *(ryby + i);
+    }
+    return soucet;
+}
+### r5_q05
+#include <string.h>
+
+int kolikrat(const char *slovo, char pismeno) {
+    int pocet = 0;
+    int delka = strlen(slovo);
+    for (int i = 0; i < delka; i++) {
+        if (slovo[i] == pismeno) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+### r5_q05
+int kolikrat(const char *slovo, char pismeno) {
+    int pocet = 0;
+    while (*slovo != '\0') {
+        pocet += (*slovo == pismeno);
+        slovo++;
+    }
+    return pocet;
+}
+### r5_q07
+#include <string.h>
+
+void obrat(char *text) {
+    int i = 0;
+    int j = (int)strlen(text) - 1;
+    while (i < j) {
+        char pom = text[i];
+        text[i] = text[j];
+        text[j] = pom;
+        i++;
+        j--;
+    }
+}
+### r5_q07
+#include <string.h>
+
+void obrat(char *text) {
+    char kopie[100];
+    strcpy(kopie, text);
+    size_t delka = strlen(kopie);
+    for (size_t i = 0; i < delka; i++) {
+        text[i] = kopie[delka - 1 - i];
+    }
+}
+### r5_q08
+#include <stdbool.h>
+#include <string.h>
+
+bool palindrom(const char *slovo) {
+    int delka = strlen(slovo);
+    for (int i = 0; i < delka / 2; i++) {
+        if (slovo[i] != slovo[delka - 1 - i]) {
+            return false;
+        }
+    }
+    return true;
+}
+### r5_q08
+#include <stdbool.h>
+#include <string.h>
+
+bool palindrom(const char *slovo) {
+    int levy = 0;
+    int pravy = strlen(slovo) - 1;
+    while (levy < pravy) {
+        if (slovo[levy++] != slovo[pravy--]) return false;
+    }
+    return true;
+}
+### r5_q10
+int nejsilnejsi(int deska[][3], int radku) {
+    int nej = 0;
+    int nejvic = deska[0][0] + deska[0][1] + deska[0][2];
+    for (int r = 1; r < radku; r++) {
+        int s = deska[r][0] + deska[r][1] + deska[r][2];
+        if (s > nejvic) {
+            nejvic = s;
+            nej = r;
+        }
+    }
+    return nej;
+}
+### r5_q10
+int radek(const int *r) {
+    int s = 0;
+    for (int j = 0; j < 3; j++) s += r[j];
+    return s;
+}
+
+int nejsilnejsi(int deska[][3], int radku) {
+    int nej = 0;
+    for (int i = 0; i < radku; i++) {
+        if (radek(deska[i]) > radek(deska[nej])) {
+            nej = i;
+        }
+    }
+    return nej;
+}
+### r5_q11
+int naklad(const int *vahy, const int *dira, int pocet) {
+    int celkem = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (dira[i] == 1) {
+            celkem += vahy[i] / 2;
+        } else {
+            celkem += vahy[i];
+        }
+    }
+    return celkem;
+}
+### r5_q11
+int naklad(const int *vahy, const int *dira, int pocet) {
+    int celkem = 0;
+    int i = 0;
+    while (i < pocet) {
+        int vaha = vahy[i];
+        if (dira[i]) vaha /= 2;
+        celkem += vaha;
+        i++;
+    }
+    return celkem;
+}
+### field_05_1
+int prvni(const int *pole, int n) {
+    if (n > 0) {
+        return *pole;
+    }
+    return -1;
+}
+### field_05_2
+int posledni(const int *pole, int n) {
+    int index = n - 1;
+    return pole[index];
+}
+### field_05_3
+int nejvetsi(const int *pole, int n) {
+    int max = pole[0];
+    int i = 1;
+    while (i < n) {
+        max = pole[i] > max ? pole[i] : max;
+        i++;
+    }
+    return max;
+}
+### field_05_4
+int delka(const char *text) {
+    int n;
+    for (n = 0; *(text + n); n++) {
+    }
+    return n;
+}
+### field_05_5
+double prumer(const int *pole, int n) {
+    double s = 0;
+    for (int i = 0; i < n; i++) {
+        s = s + pole[i];
+    }
+    return s / n;
+}
+### field_05_6
+void zdvoj(int *pole, int n) {
+    int i = 0;
+    while (i < n) {
+        pole[i] = pole[i] + pole[i];
+        i++;
+    }
+}
+### field_05_7
+int prazdnych(const int luzka[], int n) {
+    int plnych = 0;
+    for (int i = 0; i < n; i++) plnych += luzka[i];
+    return n - plnych;
+}
+### r6_q02
+void prohod(int *a, int *b) {
+    int stare_a = *a;
+    int stare_b = *b;
+    *a = stare_b;
+    *b = stare_a;
+}
+### r6_q02
+void prohod(int *a, int *b) {
+    *a = *a + *b;
+    *b = *a - *b;
+    *a = *a - *b;
+}
+### r6_q03
+int kotva(int poloha) {
+    int *p = &poloha;
+    *p = *p + 5;
+    return poloha;
+}
+### r6_q03
+int kotva(int poloha)
+{
+    int* p = & poloha;
+    * p = * p + 5;
+    return poloha;
+}
+### r6_q04
+#include <stddef.h>
+
+int plamen(const int *lampa) {
+    if (lampa == NULL) {
+        return -1;
+    }
+    return *lampa;
+}
+### r6_q04
+#include <stddef.h>
+
+int plamen(const int *lampa) {
+    return lampa ? *lampa : -1;
+}
+### r6_q05
+void obchuzka(const int *lampy, int pocet, int *sviti, int *nejvic) {
+    int s = 0;
+    int m = 0;
+    for (int i = 0; i < pocet; i++) {
+        if (lampy[i] > 0) s++;
+        if (lampy[i] > m) m = lampy[i];
+    }
+    *sviti = s;
+    *nejvic = m;
+}
+### r6_q05
+void obchuzka(const int *lampy, int pocet, int *sviti, int *nejvic) {
+    *sviti = 0;
+    *nejvic = 0;
+    while (pocet > 0) {
+        pocet--;
+        if (*lampy != 0) {
+            (*sviti)++;
+            if (*nejvic < *lampy) {
+                *nejvic = *lampy;
+            }
+        }
+        lampy++;
+    }
+}
+### r6_q07
+int zdvojeny(int zar) {
+    int vysledek = zar * 2;
+    return vysledek;
+}
+
+int kovani(int zar) {
+    return zdvojeny(zar);
+}
+### r6_q07
+void zdvojeny(int zar, int *vysledek) {
+    *vysledek = zar * 2;
+}
+
+int kovani(int zar) {
+    int x = 0;
+    zdvojeny(zar, &x);
+    return x;
+}
+### r6_q08
+int stezka(const int *useky) {
+    int celkem = 0;
+    const int *p = useky;
+    while (*p != 0) {
+        celkem += *p;
+        p++;
+    }
+    return celkem;
+}
+### r6_q08
+int stezka(const int *useky) {
+    int delka = 0;
+    for (; *useky; useky++) delka = delka + *useky;
+    return delka;
+}
+### r6_q09
+void presun(int *vyhen, int *sklad, int kusy) {
+    if (kusy > *vyhen) {
+        kusy = *vyhen;
+    }
+    *vyhen -= kusy;
+    *sklad += kusy;
+}
+### r6_q09
+void presun(int *vyhen, int *sklad, int kusy) {
+    int opravdu = *vyhen < kusy ? *vyhen : kusy;
+    *sklad = *sklad + opravdu;
+    *vyhen = *vyhen - opravdu;
+}
+### r6_q11
+void dolij(int *olej, int kolik) {
+    *olej += kolik;
+}
+
+int vecer(int zbytek) {
+    dolij(&zbytek, 5);
+    return zbytek;
+}
+### r6_q11
+void dolij(int* olej, int kolik) {
+    (*olej) += kolik;
+}
+
+int vecer(int zbytek) {
+    dolij(& zbytek, 5);
+    return zbytek;
+}
+### field_06_1
+void vynuluj(int *x) {
+    *x = 0;
+}
+### field_06_2
+#include <stddef.h>
+
+int hodnota(const int *p) {
+    if (!p) {
+        return 0;
+    }
+    return *p;
+}
+### field_06_3
+void vymen(int *a, int *b) {
+    int pom = *b;
+    *b = *a;
+    *a = pom;
+}
+### field_06_4
+int konec(const int *p, int n) {
+    const int *posledni = p;
+    for (int i = 1; i < n; i++) {
+        posledni++;
+    }
+    return *posledni;
+}
+### field_06_5
+void zdvoj(int *v) {
+    *v *= 2;
+}
+
+int vysledek(int x) {
+    int *adresa = &x;
+    zdvoj(adresa);
+    return *adresa;
+}
+### field_06_6
+void pricti(int *p, int krok) {
+    int stara = *p;
+    *p = stara + krok;
+}
+### field_06_7
+int probud(int *stav) {
+    int puvodni = stav[0];
+    stav[0] = 1;
+    return puvodni;
+}
