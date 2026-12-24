@@ -30,8 +30,9 @@ def fill(c):
         cache(("Zapečetěný spis", "The Sealed File"),
             ("Soudní truhlu s protokolem o Vilmě hlídají lapkové, kterým se nelíbí, že by Dlužníci nebyli všichni za mřížemi. Zámek vrací chybové číslo, když je něco špatně. Vyžeň je a otevři.",
              "Bandits guard the court chest with Wilma's protocol, unhappy that not every Debtor should end behind bars. The lock returns an error number when something is wrong. Run them off and open it."),
-            ("Protokol je celý. A na poslední stránce nenapsali jediné slovo o tom, že někoho vytáhla ze šachty. To napravím.",
-             "The protocol is whole. And on the last page not one word about her pulling anyone out of a shaft. I shall put that right."),
+            ("Přečetl jsem celý protokol. Nikdo do něj nenapsal, že mě Vilma vytáhla ze šachty. To napravím.",
+             "I've read the whole report. Nobody wrote down that Wilma pulled me out of the shaft. I'll put that "
+             "right."),
             enemy="bandit", guards=3, prompt=("Vyřídit zámek se spisem", "Work the lock on the file"),
             own=task(("Do spisu má jít kamen a jeho stav. Vrať 1, když je číslo kamene mimo rozsah 1 až 17, 2, když stav není 0 ani 1, jinak 0.",
                       "A file entry holds a stone and its state. Return 1 if the stone number is outside 1 to 17, 2 if the state is neither 0 nor 1, otherwise 0."),
@@ -84,8 +85,10 @@ int main(void) { int kod = spis(-1); printf("%d", kod); }
     c.chain(14, person("Soudní sluha Jakub", "Jacob the Court Usher", "npc_villager"),
         ("Dveře otevírám jen po zaklepání. Na tichý pozdrav neslyším.", "I open the door only on a knock. I do not hear polite greetings."), [
         repair(("Vůz s knihami zákonů", "The Cart of Law Books"),
-            ("Vůz se zákoníky se převrátil před vchodem. Písař na něj zkusil kouzlo a teď leží zákony všude. Vůz ne. Pomoz.",
-             "The cart of law books has overturned by the entrance. A clerk tried a spell on it and now laws are lying everywhere. The cart is not. Help."),
+            ("Vůz se zákoníky se převrátil na cestě k soudu. Písař na něj zkusil kouzlo a teď leží zákony všude. Vůz "
+             "pořád na stejném místě. Pomoz mu.",
+             "The cart with the law books overturned on its way to court. The clerk tried a spell and now the laws "
+             "are everywhere. The cart's still in the same place. Give him a hand."),
             by=person("Písař Mikuláš", "Nicholas the Clerk", "npc_monk"), obstacle="cart", prompt=("Opravit Mikulášovo kouzlo", "Fix Nicholas's spell")),
         defend(("Zvonec proti skřetům", "A Bell to Fend Off Goblins"),
             ("Skřeti jdou k soudu, protože si myslí, že tam rozdávají zlato. Zazvoň na výstrahu a zadrž je mezi "

@@ -30,10 +30,10 @@ def fill(c):
             object="torch", prompt=("Zapálit louče u pumpy", "Light the torches by the pump"),
             waves=[("slime", 2), ("slime_blue", 3)], goal=("Pumpa", "The pump")),
         cache(("Číselník na víku", "The Dial on the Lid"),
-            ("Vedle řady lůžek leží zamčená skříňka s nářadím. Zámek chce vědět, kolik lůžek v řadě je prázdných, a já se dvakrát přepočítal. "
-             "Spočítej to za mě. Pozor, první lůžko má číslo nula.",
-             "A locked tool box lies beside the row of beds. The lock wants to know how many beds are empty, and I have miscounted twice. "
-             "Count them for me. Mind you, the first bed is number nought."),
+            ("U vody jsem si nechal zamčenou skříňku s nářadím. Zámek chce vědět, kolik lůžek v šachtě je prázdných, "
+             "a já se dvakrát přepočítal. Spočítej to za mě. První lůžko má číslo nula.",
+             "I left my locked toolbox by the water. Its lock asks how many sockets in the shaft are empty, and I've "
+             "miscounted twice. Count them for me. The first socket is numbered zero."),
             ("Sedí to! Ještě jsem zapomněl na lůžko číslo nula. Na to se zapomíná nejsnáz.",
              "It fits! I had forgotten bed number nought as well. That is the easiest one to forget."),
             enemy="slime", guards=2, prompt=("Spočítat prázdná lůžka", "Count the empty beds"),
@@ -154,7 +154,7 @@ int main(void) {
              "elsewhere."),
             object="event_bell", prompt=("Zazvonit na výstrahu u břehu", "Ring the warning bell by the bank"),
             waves=[("bug", 3), ("bug", 4)], goal=("Výstražný zvonec u vody", "Warning bell by the water")),
-        repair(("Káry s jílem", "The Clay Cart"),
+        repair(("Náklad jílu v bahně", "A Load of Clay in the Mud"),
             ("Vůz s jílem se zabořil přesně tam, kde ho potřebuju. Vozka na něj použil kouzlo a vůz se zabořil ještě o kousek hlouběji. Oprav ho, ať vyjede.",
              "The clay cart sank exactly where I need it. The carter used a spell and the cart sank a little deeper. Mend it so it drives out."),
             by=person("Vozka Honza", "Jack the Carter", "npc_villager"), obstacle="cart", prompt=("Opravit Honzovo kouzlo", "Fix Jack's spell")),

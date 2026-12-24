@@ -94,8 +94,10 @@ int main(void) {
              "clear with a spell. Give him a hand so I can finish the job."),
             by=person("Pomocník Arnošt", "Ernie the Helper", "npc_villager"), obstacle="log", prompt=("Opravit Arnoštovo kouzlo", "Fix Ernie's spell")),
         cache(("Truhla se spojkami", "The Chest of Couplings"),
-            ("Spojky na potrubí mi odnesl kdosi do truhly a nechal u ní hlídat goblina. Zažeň ho a otevři. Bez spojek se nic nespojí, ani já.",
-             "Someone has carted my pipe couplings off into a chest and left a goblin to watch. Chase it off and open up. Without couplings nothing joins, not even me."),
+            ("Zmizely mi spojky na potrubí. Zahlédl jsem skřeta, jak odstrkal truhlu k lesní cestě. Vyžeň ho a "
+             "podívej se dovnitř. Bez spojek vodu k výhni nepřivedu.",
+             "My pipe fittings have gone missing. I saw a goblin pushing a chest towards the forest track. Drive him "
+             "off and look inside. I need those fittings to get water to the forge."),
             ("Všechny spojky! A navíc dvě, které nejsou moje. Ty vrátím, ať nemám dluhy.",
              "Every coupling! And two that are not mine. I shall return them, so I have no debts."),
             enemy="goblin", guards=2, goal=("Truhla se spojkami", "The coupling chest")),
@@ -132,8 +134,10 @@ int main(void) {
             object="crate", prompt=("Hlídat železo", "Guard the iron"),
             waves=[("golem", 2), ("golem", 2)], goal=("Bedna železa", "The iron crate")),
         cache(("Skříňka s kleštěmi", "The Tong Box"),
-            ("Kleště mi mistr schoval do skříňky, aby mi nezapadly, a teď ji hlídá brouk velký jako tele. Zažeň ho a otevři.",
-             "My master locked the tongs in a box so I would not lose them, and now a bug as big as a calf guards it. Drive it off and open it."),
+            ("Mistr mi schoval kleště do skříňky a tu teď hlídá brouk velký jako tele. Odežeň ho, ať zjistím, jestli "
+             "to mistr schoval líp, než brouk umí hrabat.",
+             "My master put my tongs away in a box and now there's a beetle the size of a calf guarding it. Get it "
+             "away so I can see whether my master hid the tongs better than the beetle can dig."),
             ("Kleště! A na víku vzkaz: „Vrať je.“ Vrátím. Slibuju.",
              "The tongs! And a note on the lid: \"Return them.\" I will. I promise."),
             enemy="bug", guards=1, goal=("Skříňka s kleštěmi", "The tong box")),

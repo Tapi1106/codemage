@@ -113,8 +113,10 @@ int main(void) {
                    "The machine runs obediently until you push it from the other side. Then it turns the other way."),
             goal=("Zkoušený stroj", "The machine on trial")),
         repair(("Kláda na zkušební dráze", "A Log on the Test Track"),
-            ("Na zkušební dráze leží kláda a dokud tam bude, nic nevyzkouším. Zkusila jsem na ni kouzlo a ono zrovna zkoušelo mě. Najdi chybu.",
-             "A log lies on the test track and while it stays I can test nothing. I tried a spell on it, and the spell tested me instead. Find the fault."),
+            ("Přes dlažbu, kudy vedu zkoušky, leží kláda. Zkusila jsem ji odvalit kouzlem a můj stroj se bez volné "
+             "cesty ani nerozjede. Najdi v kouzle chybu.",
+             "A log's lying across the paving where I run my trials. I tried to move it with a spell and I can't even "
+             "set my machine going until the way's clear. Find the fault in the spell."),
             by=person("Zkoušečka strojů Monika", "Monica the Machine Tester", "npc_ada"), obstacle="log", prompt=("Opravit Monikino kouzlo", "Fix Monica's spell")),
     ])
 

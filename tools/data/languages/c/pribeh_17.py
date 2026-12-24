@@ -93,12 +93,14 @@ int main(void) {
             why=("Funkce přes dvojitý ukazatel přesměruje ukazatel na stroj, takže se zvětší stroj a sklad zůstane.",
                  "Through the double pointer the function redirects the pointer to stroj, so stroj grows and sklad stays put."),
             thanks=("Přesně tak. Uchazeči vrátím dílo s poznámkou, že jeden člověk mu už rozumí.", "Exactly. I shall return the work with a note that one person understands it now.")),
-        cache(("Skříň odevzdaných děl", "The Cabinet of Submitted Works"),
-            ("Do skříně, kam Rada zamyká odevzdaná díla, se prokousali brouci a chutná jim cizí práce. Vyžeň je a otevři ji, ať vidím, co zbylo.",
-             "Bugs have gnawed their way into the cabinet where the Council locks up submitted works, and they find other people's labour tasty. Drive them off and open it so I can see what is left."),
+        cache(("Truhla s odevzdanými díly", "The Chest of Submitted Works"),
+            ("Nedaleko je truhla, kam Rada schovala odevzdaná díla. Seběhli se k ní brouci a chutná jim cizí práce. "
+             "Vyžeň je a otevři truhlu, ať vidím, co zbylo.",
+             "There's a chest nearby where the Council put the submitted works. Beetles have gathered round it with "
+             "an appetite for other people's work. Drive them off and open it so I can see what's left."),
             ("Díla jsou skoro celá. Jedno je tak okousané, že konečně vypadá zajímavě.",
              "The works are nearly whole. One is so nibbled that at last it looks interesting."),
-            enemy="bug", guards=3, goal=("Skříň s díly", "The cabinet of works")),
+            enemy="bug", guards=3, goal=("Truhla s díly", "Chest of submitted works")),
     ])
 
     c.chain(17, person("Písař Rady Servác", "Servace the Council Scribe", "npc_merchant"),

@@ -150,10 +150,10 @@ int main(void) {
                    "The rope hangs loose with nobody on it. The bell shakes on its own, in regular bursts."),
             goal=("Zvon nad svahem", "The bell above the slope")),
         cache(("Skříňka se srdcem zvonu", "The Box with the Clapper"),
-            ("Náhradní srdce zvonu mám v okované skříňce u cesty a teď se u ní potloukají kostlivci. Kostmi klapou v rytmu, "
-             "což mě znervózňuje. Odežeň je a skříňku otevři.",
-             "The spare clapper lives in an iron-bound box by the path, and skeletons are loitering round it. They rattle in time, "
-             "which unsettles me. Send them off and open the box."),
+            ("Náhradní srdce zvonu mám v okované skříňce mezi stromy a teď se u ní potloukají kostlivci. Kostmi "
+             "klapou v rytmu, což mě znervózňuje. Odežeň je a skříňku otevři.",
+             "I keep a spare clapper in an ironbound box among the trees. Skeletons are hanging about it now, and the "
+             "rhythm of their bones sets my teeth on edge. Drive them off and open the box."),
             ("Srdce je celé. Kostlivcům nedůvěřuju, ale rytmus měli přesný. Skoro jako to pod námi.",
              "The clapper is whole. I do not trust skeletons, but they kept perfect time. Almost like the thing below us."),
             enemy="skeleton", guards=2, goal=("Okovaná skříňka", "The iron-bound box")),

@@ -80,19 +80,23 @@ int main(void) {
         scout(("Kdo píše po tabuli", "Who Writes on the Board"),
             ("Každé ráno je na tabuli ve venkovní učebně dopsaný příklad a já to nebyl, protože jsem spal. Zjisti, co tam přibylo dnes.",
              "Every morning a sum has been finished on the board in the open-air classroom, and it was not me, for I was asleep. Find out what appeared today."),
-            ("Kámen půjčený, kámen vrácený, a pod tím otazník? Čtrnáctka si v noci procvičuje. Dám jí křídu navíc.",
-             "A stone borrowed, a stone returned, and a question mark underneath? Fourteen practises at night. I shall leave it extra chalk."),
+            ("Příklad s vypůjčeným kamenem a otazník? Někdo se poctivě připravuje. Nechám u tabule křídu navíc.",
+             "An example about borrowing a stone and a question mark? Someone's putting in the work. I'll leave extra "
+             "chalk by the board."),
             object="notice_board", prompt=("Přečíst tabuli", "Read the board"),
-            found=("Na tabuli stojí hranatým písmem: „Půjčila jsem. Vrátila jsem. DOTAZ: stačí to?“",
-                   "On the board, in square letters: \"I borrowed. I returned. QUERY: is that enough?\""),
+            found=("Na tabuli stojí hranatým písmem: „KÁMEN PŮJČEN. KÁMEN VRÁCEN. Co se má zapsat dál?“",
+                   "The board reads in block letters: ‘STONE BORROWED. STONE RETURNED. What should the register say "
+                   "next?’"),
             goal=("Venkovní tabule u polí", "Outdoor board by the fields")),
     ])
 
     c.chain(16, person("Zkoušející Dobroslav", "Examiner Goodwin", "npc_elder"),
         ("Jedničku dávám jen tomu, kdo se zeptá na otázku, na kterou já nevím.", "I give top marks only to whoever asks a question I cannot answer."), [
-        repair(("Kvádr před aulou", "A Block before the Great Hall"),
-            ("Kvádr spadl z oblouku a zatarasil vchod do auly. Student na něj kouzlil a dostal jen nálepku „skoro“. Ukaž mu, kde dělá chybu.",
-             "A block fell from the arch and blocks the doorway to the great hall. A student cast at it and earned only the mark \"almost\". Show him where the fault lies."),
+        repair(("Kvádr na akademickém nádvoří", "A Stone Block in the Academy Courtyard"),
+            ("Po otřesu spadl na akademické nádvoří kvádr a nosiči se kolem něj s nákladem neprotáhnou. Vavřinec na "
+             "něj zkouší kouzlo. Ukaž mu, kde dělá chybu.",
+             "The tremor brought a stone block down in the Academy courtyard and porters can't squeeze past it with "
+             "their loads. Lawrence is trying a spell. Show him where he's going wrong."),
             by=person("Student Vavřinec", "Lawrence the Student", "npc_villager"), obstacle="rock_big", prompt=("Opravit Vavřincovo kouzlo", "Fix Lawrence's spell")),
         hunt(("Rušitelé zkoušky", "Disturbers of the Exam"),
             ("Slizové vtrhli mezi studenty při zkoušce a ti se rozutekli. Slizové zůstali v lese a ten největší má "

@@ -14,7 +14,7 @@ def fill(c):
          "Quartermaster Mira will show how to find a thing fast without searching from the start every time. Help the warehouse folk and we will find the stones before someone carts them off."))
 
     c.chain(12, LUDMILA, ("Kámen poznám podle zvuku. Ťuk dutě, ťuk plně, a je jasno.", "I know a stone by its sound. A hollow tap, a full tap, and it is settled."), [
-        cache(("Zámek bednové hranice", "The Lock on the Crate Stack"),
+        cache(("Truhla pod značkou vrat", "The Chest with the Door Mark"),
             ("V lese u skladu je truhla se značkou dvojitých vrat. Zámek chce vědět, kolik beden zbylo na hranici, "
              "když někdo přidával a jiný ubíral shora. Zažeň stráže, spočítej to a otevři.",
              "There's a chest in the woods by the storehouse, marked with double doors. Its lock asks how many crates "

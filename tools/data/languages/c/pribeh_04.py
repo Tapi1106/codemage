@@ -157,7 +157,9 @@ int main(void) { pec(); pec(); pec(); }
             object="woodpile", prompt=("Bránit dřevo na lešení", "Guard the scaffolding timber"),
             waves=[("golem", 1), ("golem", 2)], goal=("Hromada dřeva", "The timber pile")),
         repair(("Kvádr místo základu", "A Block where the Footing Goes"),
-            ("Kvádr na základy se odkutálel doprostřed staveniště a dělníci na něj kouzlí jeden přes druhého. Jedno z kouzel skoro funguje. Najdi v něm chybu.",
-             "A footing block has rolled into the middle of the site, and the workmen are casting at it one over another. One of the spells very nearly works. Find its fault."),
+            ("Kvádr na základy se při převozu skutálel z vozu a zůstal ležet v cestě. Fanda zkouší jedno kouzlo za "
+             "druhým. Pomoz mu přijít na to, proč se kvádr ani nehne.",
+             "A foundation block rolled off the cart in transit and is blocking the way. Fanda's trying one spell "
+             "after another. Help him work out why it won't budge."),
             by=person("Dělník Fanda", "Freddie the Workman", "npc_guard"), obstacle="rock_big", prompt=("Opravit Fandovo kouzlo", "Fix Freddie's spell")),
     ])

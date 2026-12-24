@@ -21,11 +21,11 @@ def fill(c):
          "error for any input outside 0 to 10."))
 
     c.chain(9, TONIK, ("Čtrnáctka mi dneska říkala „vojíne“. Jmenuju se Toník.", "Fourteen called me \"private\" today. My name is Tony."), [
-        repair(("Kláda v chrámové chodbě", "A Log in the Temple Passage"),
-            ("Chodbu ke kameni 9 zatarasil trám a Čtrnáctka si na své posouvací kouzlo nevzpomíná. Zbylo z něj jen to, že když chceme víc, než je, "
-             "má se to říct nahlas. Oprav ho.",
-             "A beam bars the passage to stone 9, and Fourteen cannot remember its own shoving spell. All that is left of it is that if we ask for more than there is, "
-             "it must say so aloud. Mend it."),
+        repair(("Trám u chrámu", "A Beam by the Temple"),
+            ("Trám zatarasil přístup ke kameni 9 a Čtrnáctka si na své posouvací kouzlo nevzpomíná. Ví jen, že má "
+             "ohlásit chybu, když se někdo pokouší půjčit víc, než máme. Oprav jí ho.",
+             "A beam's blocking the way to stone 9 and Fourteen can't remember her spell. All she knows is that it's "
+             "meant to report an error if someone tries to borrow more than we've got. Can you fix it for her?"),
             by=person("Čtrnáctka", "Fourteen", "npc_knight"), obstacle="log", prompt=("Opravit kouzlo Čtrnáctky", "Fix Fourteen's spell"),
             own=task(("Na skladě je sklad kamenů a ty si chceš půjčit chci. Vrať 0, když to jde, 1, když jich tolik není, a 2, když chceš nula nebo méně.",
                       "There are sklad stones in store and you want to borrow chci. Return 0 if it can be done, 1 if there are not that many, and 2 if you ask for nought or fewer."),
@@ -35,10 +35,10 @@ def fill(c):
                 tests=[{"args": [5, 3], "expect": 0, "visible": True}, {"args": [5, 6], "expect": 1, "visible": True},
                        {"args": [5, 5], "expect": 0, "visible": False}, {"args": [5, 0], "expect": 2, "visible": False}])),
         cache(("Rejstřík v Jádru", "The Core's Register"),
-            ("Na konci chodby stojí skříň rejstříku a hlídají ji brouci z prasklin. Zámek chce, abychom v řadě půjček našli kámen číslo 9. "
-             "Zažeň je, najdi ho a skříň se otevře.",
-             "At the end of the passage stands the register cabinet, guarded by bugs from the cracks. The lock wants us to find stone number 9 in the row of loans. "
-             "Drive them off, find it and the cabinet opens."),
+            ("Na nádvoří stojí skříň s rejstříkem a hlídají ji brouci z prasklin. Zámek chce, abychom v řadě půjček "
+             "našli kámen číslo 9. Zažeň je, najdi ho a skříň se otevře.",
+             "There's a cabinet with the index in the courtyard, guarded by beetles from the cracks. The lock wants "
+             "us to find stone 9 among the loans. Drive off the beetles, find the stone and the cabinet will open."),
             ("Je tam! Devítka, zapsaná před deseti lety. A za ní adresa: za Branou Překladače. To je ta cesta, kudy se kameny nosí pryč.",
              "There it is! Number nine, entered ten years ago. And after it an address: beyond the Compiler Gate. That is the road the stones leave by."),
             enemy="bug", guards=3, prompt=("Najít kámen v rejstříku", "Find the stone in the register"),
