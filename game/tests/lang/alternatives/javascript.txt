@@ -943,3 +943,700 @@ function obsahuje(pole, co) {
 function pocet(byliny, jmeno) {
     return byliny.filter(b => b === jmeno).length;
 }
+### r6_q02
+function prohod(police, i, j) {
+    const pom = police[i];
+    police[i] = police[j];
+    police[j] = pom;
+}
+### r6_q02
+function prohod(police, i, j) {
+    [police[i], police[j]] = [police[j], police[i]];
+}
+### r6_q03
+function rozsvit(lampa) {
+    return { ...lampa, sviti: true };
+}
+### r6_q03
+function rozsvit(lampa) {
+    const kopie = Object.assign({}, lampa);
+    kopie.sviti = true;
+    return kopie;
+}
+### r6_q04
+function ukuj(vzor) {
+    const mec = { ...vzor };
+    mec.ostri += 1;
+    return mec;
+}
+
+function dvaMece(vzor) {
+    const prvni = ukuj(vzor);
+    const druhy = ukuj(vzor);
+    return [prvni.ostri, druhy.ostri, vzor.ostri];
+}
+### r6_q04
+function ukuj(vzor) {
+    const mec = { ostri: vzor.ostri + 1 };
+    return mec;
+}
+
+function dvaMece(vzor) {
+    const prvni = ukuj(vzor);
+    const druhy = ukuj(vzor);
+    return [prvni.ostri, druhy.ostri, vzor.ostri];
+}
+### r6_q05
+function hloubka(rimsa) {
+    return rimsa?.hloubka ?? -1;
+}
+### r6_q05
+function hloubka(rimsa) {
+    if (rimsa === null || rimsa.hloubka === undefined) {
+        return -1;
+    }
+    return rimsa.hloubka;
+}
+### r6_q07
+function cena(vec) {
+    return vec.cena ?? 100;
+}
+### r6_q07
+function cena(vec) {
+    if (vec.cena === undefined || vec.cena === null) return 100;
+    return vec.cena;
+}
+### r6_q08
+function jmenoBrodu(kraj) {
+    return kraj?.reka?.brod?.jmeno ?? "neznámý";
+}
+### r6_q08
+function jmenoBrodu(kraj) {
+    if (kraj && kraj.reka && kraj.reka.brod && kraj.reka.brod.jmeno) {
+        return kraj.reka.brod.jmeno;
+    }
+    return "neznámý";
+}
+### r6_q09
+function pridej(fronta, zakazka) {
+    if (zakazka.spech === true) {
+        return [zakazka.co, ...fronta];
+    }
+    return [...fronta, zakazka.co];
+}
+### r6_q09
+function pridej(fronta, zakazka) {
+    const nova = fronta.slice();
+    if (zakazka.spech) {
+        nova.unshift(zakazka.co);
+    } else {
+        nova.push(zakazka.co);
+    }
+    return nova;
+}
+### r6_q11
+function kopiruj(dilna) {
+    return { ...dilna, nastroje: [...dilna.nastroje] };
+}
+
+function zkouska(dilna) {
+    const kopie = kopiruj(dilna);
+    kopie.nastroje.push("kleště");
+    return [dilna.nastroje.length, kopie.nastroje.length];
+}
+### r6_q11
+function kopiruj(dilna) {
+    const nastroje = dilna.nastroje.slice();
+    return { jmeno: dilna.jmeno, nastroje: nastroje };
+}
+
+function zkouska(dilna) {
+    const kopie = kopiruj(dilna);
+    kopie.nastroje.push("kleště");
+    return [dilna.nastroje.length, kopie.nastroje.length];
+}
+### field_06_1
+function jmeno(hrac) {
+    return hrac?.jmeno ?? "host";
+}
+### field_06_2
+function pridejBod(hrac) {
+    const novy = { ...hrac };
+    novy.body++;
+    return novy;
+}
+### field_06_3
+function mnozstvi(polozka) {
+    if (polozka.pocet === undefined) {
+        return 1;
+    }
+    return polozka.pocet;
+}
+### field_06_4
+function pridat(seznam, prvek) {
+    return seznam.concat(prvek);
+}
+### field_06_5
+function dopln(sklad, kolik) {
+    sklad.zasoba = sklad.zasoba + kolik;
+}
+### field_06_6
+function jePrazdna(x) {
+    return x == null;
+}
+### field_06_7
+function pridej(rekvizity) {
+    const novy = Array.from(rekvizity);
+    novy.push("lano");
+    return novy;
+}
+### field_06_8
+function majitel(zaznam) {
+    if (zaznam !== null && zaznam.jmeno !== undefined) {
+        return zaznam.jmeno;
+    }
+    return "neznámý";
+}
+### r7_q02
+class Spiz {
+    constructor(zasoby) {
+        this.zasoby = zasoby;
+    }
+
+    vydej(porce) {
+        const vydano = Math.min(porce, this.zasoby);
+        this.zasoby -= vydano;
+        return vydano;
+    }
+}
+
+function den(zasoby, porce) {
+    const spiz = new Spiz(zasoby);
+    const vydano = spiz.vydej(porce);
+    return [vydano, spiz.zasoby];
+}
+### r7_q02
+class Spiz {
+    constructor(zasoby) {
+        this.zasoby = zasoby;
+    }
+
+    vydej(porce) {
+        let kolik = 0;
+        while (kolik < porce && this.zasoby > 0) {
+            this.zasoby--;
+            kolik++;
+        }
+        return kolik;
+    }
+}
+
+function den(zasoby, porce) {
+    const spiz = new Spiz(zasoby);
+    const vydano = spiz.vydej(porce);
+    return [vydano, spiz.zasoby];
+}
+### r7_q03
+class Svitek {
+    constructor(strany) {
+        this.strany = strany;
+    }
+
+    listu() {
+        return this.strany / 2;
+    }
+}
+
+function listy(strany) {
+    return new Svitek(strany).listu();
+}
+### r7_q03
+class Svitek {
+    constructor(pocetStran) {
+        this.strany = pocetStran;
+    }
+
+    listu() {
+        const vysledek = this.strany / 2;
+        return vysledek;
+    }
+}
+
+function listy(strany) {
+    const svitek = new Svitek(strany);
+    return svitek.listu();
+}
+### r7_q04
+class Stit {
+    constructor(odolnost) {
+        this.odolnost = odolnost;
+    }
+
+    zasah(rana) {
+        this.odolnost -= rana;
+        return this.odolnost > 0;
+    }
+}
+
+function vydrzi(odolnost, rany) {
+    const stit = new Stit(odolnost);
+    for (const rana of rany) {
+        if (!stit.zasah(rana)) {
+            return false;
+        }
+    }
+    return true;
+}
+### r7_q06
+class Zbrojnice {
+    constructor(mecu) {
+        this.mecu = mecu;
+        this.kapacita = mecu;
+    }
+
+    pujcit() {
+        if (this.mecu > 0) {
+            this.mecu--;
+        }
+    }
+
+    vratit() {
+        if (this.mecu < this.kapacita) {
+            this.mecu++;
+        }
+    }
+}
+
+function sklad(mecu, povely) {
+    const zbrojnice = new Zbrojnice(mecu);
+    for (const povel of povely) {
+        if (povel === "pujcit") {
+            zbrojnice.pujcit();
+        } else {
+            zbrojnice.vratit();
+        }
+    }
+    return zbrojnice.mecu;
+}
+### r7_q06
+class Zbrojnice {
+    constructor(mecu) {
+        this.mecu = mecu;
+        this.kapacita = mecu;
+    }
+
+    pujcit() {
+        this.mecu = Math.max(0, this.mecu - 1);
+    }
+
+    vratit() {
+        this.mecu = Math.min(this.kapacita, this.mecu + 1);
+    }
+}
+
+function sklad(mecu, povely) {
+    const zbrojnice = new Zbrojnice(mecu);
+    for (const povel of povely) {
+        if (povel === "pujcit") {
+            zbrojnice.pujcit();
+        } else {
+            zbrojnice.vratit();
+        }
+    }
+    return zbrojnice.mecu;
+}
+### r7_q08
+class Bojovnik {
+    constructor(jmeno) {
+        this.jmeno = jmeno;
+    }
+}
+
+class Jezdec extends Bojovnik {
+    constructor(jmeno, kun) {
+        super(jmeno);
+        this.kun = kun;
+    }
+
+    ohlaseni() {
+        return `${this.jmeno} na koni ${this.kun}`;
+    }
+}
+
+function ohlas(jmeno, kun) {
+    return new Jezdec(jmeno, kun).ohlaseni();
+}
+### r7_q08
+class Bojovnik {
+    constructor(jmeno) {
+        this.jmeno = jmeno;
+    }
+}
+
+class Jezdec extends Bojovnik {
+    constructor(j, k) {
+        super(j); // nejdřív předek
+        this.kun = k;
+    }
+
+    ohlaseni() {
+        return this.jmeno + " na koni " + this.kun;
+    }
+}
+
+function ohlas(jmeno, kun) {
+    const jezdec = new Jezdec(jmeno, kun);
+    return jezdec.ohlaseni();
+}
+### r7_q09
+class Kouzlo {
+    constructor(uroven) {
+        this.uroven = uroven;
+    }
+
+    popis() {
+        return `${this.jmeno()}: ${this.sila()}`;
+    }
+}
+
+class Led extends Kouzlo {
+    jmeno() {
+        return "Led";
+    }
+
+    sila() {
+        return this.uroven * 3 + 1;
+    }
+}
+
+function zkus(uroven) {
+    return new Led(uroven).popis();
+}
+### r7_q09
+class Kouzlo {
+    constructor(uroven) {
+        this.uroven = uroven;
+    }
+
+    popis() {
+        return `${this.jmeno()}: ${this.sila()}`;
+    }
+}
+
+class Led extends Kouzlo {
+    constructor(uroven) {
+        super(uroven);
+        this.nazev = "Led";
+    }
+
+    jmeno() {
+        return this.nazev;
+    }
+
+    sila() {
+        const trojnasobek = 3 * this.uroven;
+        return trojnasobek + 1;
+    }
+}
+
+function zkus(uroven) {
+    return new Led(uroven).popis();
+}
+### r7_q11
+class Prapor {
+    constructor(barva) {
+        this.barva = barva;
+    }
+
+    popis() {
+        return `${this.barva} prapor`;
+    }
+}
+
+class ZlatyPrapor extends Prapor {
+    popis() {
+        return `${super.popis()} se zlatým lemem`;
+    }
+}
+
+function vyves(barva, zlaty) {
+    if (zlaty) {
+        return new ZlatyPrapor(barva).popis();
+    }
+    return new Prapor(barva).popis();
+}
+### r7_q11
+class Prapor {
+    constructor(barva) {
+        this.barva = barva;
+    }
+
+    popis() {
+        return `${this.barva} prapor`;
+    }
+}
+
+class ZlatyPrapor extends Prapor {
+    constructor(barva) {
+        super(barva);
+    }
+
+    popis() {
+        const zaklad = super.popis();
+        return zaklad + " se zlatým lemem";
+    }
+}
+
+function vyves(barva, zlaty) {
+    const prapor = zlaty === true ? new ZlatyPrapor(barva) : new Prapor(barva);
+    return prapor.popis();
+}
+### field_07_1
+class Kruh {
+    constructor(polomer) {
+        this.r = polomer;
+    }
+    plocha() {
+        return 3 * this.r ** 2;
+    }
+}
+function plochaKruhu(r) {
+    return new Kruh(r).plocha();
+}
+### field_07_2
+class Pocitadlo {
+    n = 0;
+    klepni() {
+        this.n++;
+        return this.n;
+    }
+}
+function klepni(kolikrat) {
+    const p = new Pocitadlo();
+    let posledni = 0;
+    for (let i = 0; i < kolikrat; i++) {
+        posledni = p.klepni();
+    }
+    return posledni;
+}
+### field_07_3
+class Obdelnik {
+    constructor(a, b) {
+        this.a = a;
+        this.b = b;
+    }
+    obvod() {
+        return 2 * (this.a + this.b);
+    }
+}
+function obvod(a, b) {
+    const obdelnik = new Obdelnik(a, b);
+    return obdelnik.obvod();
+}
+### field_07_4
+class Pes {
+    constructor(jmeno) {
+        this.jmeno = jmeno;
+    }
+    ozvi() {
+        return "Haf, jsem " + this.jmeno + ".";
+    }
+}
+function jmenuj(j) {
+    return new Pes(j).ozvi();
+}
+### field_07_5
+class Zvire {
+    zvuk() {
+        return "...";
+    }
+}
+class Kocka extends Zvire {
+    zvuk() {
+        return "mňau";
+    }
+}
+function zvuk(kocka) {
+    return kocka ? new Kocka().zvuk() : new Zvire().zvuk();
+}
+### field_07_6
+class Ucet {
+    saldo = 0;
+    vloz(k) {
+        this.saldo += k;
+    }
+}
+function zustatek(a, b) {
+    const u = new Ucet();
+    u.vloz(a);
+    u.vloz(b);
+    return u.saldo;
+}
+### field_07_7
+class Kun {
+    constructor(vek) {
+        this.vek = vek;
+    }
+    davka() {
+        if (this.vek < 3) {
+            return 2;
+        }
+        return 5;
+    }
+}
+function davka(vek) {
+    return new Kun(vek).davka();
+}
+### r8_q02
+function popisky(runy) {
+    return runy.map((runa, i) => `${i + 1}. ${runa.toUpperCase()}`);
+}
+### r8_q02
+function popisky(runy) {
+    let poradi = 0;
+    return runy.map(function (runa) {
+        poradi += 1;
+        return poradi + ". " + runa.toUpperCase();
+    });
+}
+### r8_q03
+function serazene(roky) {
+    return [...roky].sort((a, b) => a - b);
+}
+### r8_q03
+function porovnej(a, b) {
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+}
+
+function serazene(roky) {
+    return roky.slice().sort(porovnej);
+}
+### r8_q05
+function naOpravu(golemove, mez) {
+    return golemove.filter((g) => g.vydrz < mez).map((g) => g.jmeno);
+}
+### r8_q05
+function naOpravu(golemove, mez) {
+    const slabi = golemove.filter(function (golem) {
+        return golem.vydrz < mez;
+    });
+    const jmena = slabi.map(({ jmeno }) => jmeno);
+    return jmena;
+}
+### r8_q06
+function podleJasu(vize) {
+    return [...vize].sort((a, b) => b.jas - a.jas).map((v) => v.jmeno);
+}
+### r8_q06
+function podleJasu(vize) {
+    return [...vize].sort((a, b) => -a.jas - -b.jas).map((v) => v.jmeno);
+}
+### r8_q08
+function celkemKg(zasoby, material) {
+    return zasoby
+        .filter((z) => z.material === material)
+        .reduce((soucet, z) => soucet + z.kg, 0);
+}
+### r8_q08
+function celkemKg(zasoby, material) {
+    let soucet = 0;
+    zasoby.forEach((zaznam) => {
+        if (zaznam.material === material) {
+            soucet += zaznam.kg;
+        }
+    });
+    return soucet;
+}
+### r8_q09
+function vetsiNez(mez) {
+    return (cislo) => cislo > mez;
+}
+
+function vyber(sily, mez) {
+    return sily.filter(vetsiNez(mez));
+}
+### r8_q09
+function vetsiNez(mez) {
+    function jeVetsi(cislo) {
+        if (cislo > mez) {
+            return true;
+        }
+        return false;
+    }
+    return jeVetsi;
+}
+
+function vyber(sily, mez) {
+    return sily.filter(vetsiNez(mez));
+}
+### r8_q10
+function celkovyJas(vize) {
+    return vize.map((v) => v.jas).reduce((soucet, jas) => soucet + jas, 0);
+}
+### r8_q10
+function celkovyJas(vize) {
+    if (vize.length === 0) {
+        return 0;
+    }
+    return vize.map((v) => v.jas).reduce((soucet, jas) => soucet + jas);
+}
+### r8_q11
+function silaKruhu(runy) {
+    return runy
+        .filter((r) => r % 2 === 0)
+        .map((r) => r * r)
+        .reduce((a, b) => a + b, 0);
+}
+### r8_q11
+function silaKruhu(runy) {
+    const jeSuda = (runa) => runa % 2 == 0;
+    const naDruhou = (runa) => Math.pow(runa, 2);
+    const secti = (sila, x) => sila + x;
+    return runy.filter(jeSuda).map(naDruhou).reduce(secti, 0);
+}
+### field_08_1
+function zdvojit(pole) {
+    return pole.map((x) => x * 2);
+}
+### field_08_2
+function zaporna(pole) {
+    const vysledek = [];
+    for (const x of pole) {
+        if (x < 0) vysledek.push(x);
+    }
+    return vysledek;
+}
+### field_08_3
+function sestupne(pole) {
+    return [...pole].sort((a, b) => a - b).reverse();
+}
+### field_08_4
+function soucin(pole) {
+    let vysledek = 1;
+    for (let i = 0; i < pole.length; i++) {
+        vysledek *= pole[i];
+    }
+    return vysledek;
+}
+### field_08_5
+function prvniVelke(pole) {
+    const nalezene = pole.find((x) => x > 10);
+    return nalezene === undefined ? -1 : nalezene;
+}
+### field_08_6
+function posun(o) {
+    return function (x) {
+        return x + o;
+    };
+}
+function posunute(pole, o) {
+    return pole.map(posun(o));
+}
+### field_08_7
+function celkem(useky) {
+    let soucet = 0;
+    for (const u of useky) soucet += u;
+    return soucet;
+}
