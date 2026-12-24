@@ -46,11 +46,12 @@ func _init() -> void:
 	_region_picker = OptionButton.new()
 	_region_picker.fit_to_longest_item = false
 	_region_picker.clip_text = true
-	_region_picker.custom_minimum_size.x = 350
+	_region_picker.custom_minimum_size.x = 420
 	_region_picker.item_selected.connect(_jump_to_region)
 	toolbar.add_child(_region_picker)
 	_summary = label("")
 	_summary.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_summary.mouse_filter = Control.MOUSE_FILTER_STOP
 	_summary.add_theme_color_override("font_color", UiTheme.DIM)
 	toolbar.add_child(_summary)
 	_split = BoxContainer.new()
@@ -143,6 +144,7 @@ func refresh() -> void:
 	_summary.tooltip_text = title % GameState.coding_language_label(GameState.coding_language)
 	_summary.tooltip_text += (" · získán" if Loc.language == "cs" else " · earned") if Knowledge.archmage() else (
 		" · zvládni celý strom pojmů" if Loc.language == "cs" else " · master the whole concept tree")
+	_summary.accessibility_description = _summary.tooltip_text
 	if progress_view.visible:
 		_show_region(_selected_region)
 	var region := str(GameState.region)
