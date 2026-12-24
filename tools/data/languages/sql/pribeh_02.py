@@ -20,9 +20,9 @@ def fill(s):
 
     s.chain(2, OTYLIE, ("Na hrnku mi zůstal otisk mouky. Odkud asi?", "There is a floury print on my mug. I wonder where that came from."), [
         gather(("Stopy u hájovny", "Traces at the Lodge"),
-            ("Po Prokopovi je tu druhá zpráva. V lese stojí hájovna, pes u ní čeká a nikdo neví na koho. Ohledej okolí a čti, co po tom člověku zbylo. "
+            ("Po Prokopovi je tu druhá zpráva. Posel Matěj ji má opsanou na levém rukávu: v lese čeká u hájovny pes a nikdo neví na koho. Čti, co po tom člověku zbylo. "
              "Vzpomínat mu nebudeme umět, ale věci ano.",
-             "After Prokop comes a second report. There is a lodge in the forest with a dog waiting beside it, and nobody knows for whom. Search around and read what the man left behind. "
+             "After Prokop comes a second report. Matthew the messenger has copied it onto his left sleeve: a dog waits by a forest lodge and nobody knows for whom. Read what the man left behind. "
              "We cannot remember him, but things can."),
             ("Miska, zářezy, lodička a bílý prach. Druhá stejná lodička ve stejném týdnu není náhoda, to je podpis.",
              "A bowl, notches, a boat and white dust. A second identical boat in one week is no accident. It is a signature."),
