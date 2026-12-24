@@ -48,7 +48,6 @@ def fill(c):
             own=task(("Vrať celkovou váhu: váhu rytíře plus váhu jeho brnění.", "Return the total weight: the knight's weight plus the weight of his armour."),
                 entry="Vaha",
                 starter=code("""
-                    var r = new Rytir(70, 25);
                     int Vaha(int telo, int brneni)
                     {
                         return new Rytir(telo, brneni).Telo;
@@ -56,7 +55,6 @@ def fill(c):
                     record Rytir(int Telo, int Brneni);
                 """),
                 solution=code("""
-                    var r = new Rytir(70, 25);
                     int Vaha(int telo, int brneni)
                     {
                         var rytir = new Rytir(telo, brneni);
