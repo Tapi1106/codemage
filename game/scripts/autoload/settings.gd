@@ -7,6 +7,7 @@ signal graphics_changed
 enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
 const FONT_SIZES := [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 36, 38, 44, 50, 55, 64, 72, 80]
+const FPS_LIMITS := [0, 30, 60]
 const PATH := "user://settings.json"
 ## Při běhu testů (GUT) se nastavení hráče nečte ani nepřepisuje – testy začínají z výchozích hodnot
 ## a ukládají do vlastního souboru (dřív zadavatelovo FOV / pohled z první osoby rozbíjely testy kamery).
@@ -19,6 +20,11 @@ var fullscreen := false
 var vsync := true
 var graphics_quality := Graphics.BALANCED
 var _last_graphics := -1
+var fps_limit := 0             ## nejvíc snímků za sekundu, 0 = podle obrazovky (D-264)
+var adaptive_resolution := true  ## snížit rozlišení 3D obrazu, když grafika nestíhá (SmoothFrames)
+var show_fps := false
+var graphics_detected := false ## první spuštění už zvolilo kvalitu podle grafické karty
+var _smooth: SmoothFrames
 var camera_distance := 11.0
 var spell_flashes := 1.0
 var camera_shake := 1.0
@@ -45,8 +51,26 @@ func _ready() -> void:
 	if running_tests():
 		file_path = TEST_PATH
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
+	elif data_root() != "user://":      # nástroj: výchozí hodnoty a vlastní soubor
+		DirAccess.make_dir_recursive_absolute(data_root())
+		file_path = data_root() + "settings.json"
 	load_settings()
+	if DisplayServer.get_name() != "headless":
+		_smooth = SmoothFrames.new()
+		add_child(_smooth)
+		if not graphics_detected and file_path == PATH:
+			graphics_quality = detected_quality(graphics_quality, RenderingServer.get_video_adapter_type()) as Graphics
+			graphics_detected = true
+			save_settings.call_deferred()
 	apply()
+
+
+## Grafika zabudovaná v procesoru (většina notebooků) začíná v režimu Výkon. Jinou volbu hráče to nemění a
+## kvalitu jde kdykoli zvýšit v Nastavení.
+static func detected_quality(current: int, adapter: RenderingDevice.DeviceType) -> int:
+	if current == Graphics.BALANCED and adapter in [RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_CPU]:
+		return Graphics.PERFORMANCE
+	return current
 
 
 static func running_tests() -> bool:
@@ -75,11 +99,20 @@ func apply() -> void:
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	# „Podle obrazovky“ platí i s vypnutým VSync: snímky navíc by jen hřály notebook
+	Engine.max_fps = fps_limit if fps_limit > 0 or vsync else roundi(maxf(0.0, DisplayServer.screen_get_refresh_rate()))
+	if _smooth:
+		_smooth.show_counter(show_fps)
+		if _smooth.adapt != adaptive_resolution:
+			_smooth.adapt = adaptive_resolution
+			_last_graphics = -1
 	if graphics_quality != _last_graphics:
 		_last_graphics = graphics_quality
 		var viewport := get_viewport()
-		viewport.msaa_3d = Viewport.MSAA_4X if graphics_quality == Graphics.HIGH else Viewport.MSAA_DISABLED
-		viewport.scaling_3d_scale = [0.65, 0.85, 1.0][graphics_quality]
+		GraphicsDetail.level = graphics_quality
+		viewport.msaa_3d = GraphicsDetail.value("msaa")
+		viewport.scaling_3d_scale = GraphicsDetail.value("scale")
+		viewport.mesh_lod_threshold = GraphicsDetail.value("lod")
 		graphics_changed.emit()
 	Controls.apply_keyboard_overrides(keyboard_overrides)
 	if Loc.language != language:
@@ -109,7 +142,8 @@ func to_dict() -> Dictionary:
 		"readable_font": readable_font, "colorblind_syntax": colorblind_syntax, "keyboard_overrides": keyboard_overrides,
 		"difficulty": difficulty, "playtest_log": playtest_log, "compiler_path": compiler_path,
 		"spell_flashes": spell_flashes, "camera_shake": camera_shake,
-		"graphics_quality": graphics_quality, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch,
+		"graphics_quality": graphics_quality, "fps_limit": fps_limit, "adaptive_resolution": adaptive_resolution,
+		"show_fps": show_fps, "graphics_detected": graphics_detected, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch,
 		"first_person": first_person, "first_person_fov": first_person_fov}
 
 
@@ -124,15 +158,12 @@ func load_settings() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(file_path))
 	if typeof(d) != TYPE_DICTIONARY:
 		return
+	var known := to_dict()
 	for k in d:
-		if k == "first_person" and typeof(d[k]) != TYPE_BOOL:
-			continue
-		if k in ["graphics_quality", "camera_distance", "camera_pitch", "first_person_fov", "editor_font_size", "spell_flashes", "camera_shake",
-				"grimoire_font_size", "dialogue_font_size"] and typeof(d[k]) not in [TYPE_INT, TYPE_FLOAT]:
-			continue
-		if k in to_dict() and (k != "keyboard_overrides" or d[k] is Dictionary):
+		if k in known and _same_kind(known[k], d[k]):
 			set(k, d[k])
 	graphics_quality = clampi(graphics_quality, Graphics.PERFORMANCE, Graphics.HIGH) as Graphics
+	fps_limit = fps_limit if fps_limit in FPS_LIMITS else 0
 	spell_flashes = clampf(spell_flashes, 0.0, 1.0)
 	camera_shake = clampf(camera_shake, 0.0, 1.0)
 	camera_distance = clampf(camera_distance, 6.0, 20.0)
@@ -144,3 +175,10 @@ func load_settings() -> void:
 		dialogue_font_size = 33
 	camera_pitch = clampf(camera_pitch, 22.0, 65.0)
 	first_person_fov = clampf(first_person_fov, 50.0, 95.0)
+
+
+## Ručně upravený nebo poškozený soubor nesmí nastavení rozbít: bere se jen hodnota stejného druhu.
+static func _same_kind(ours: Variant, theirs: Variant) -> bool:
+	if ours is int or ours is float:
+		return theirs is int or theirs is float
+	return typeof(ours) == typeof(theirs)

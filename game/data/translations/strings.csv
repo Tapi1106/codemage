@@ -25,9 +25,13 @@ ui.fullscreen,Celá obrazovka,Fullscreen
 ui.vsync,VSync,VSync
 ui.camera_distance,Vzdálenost kamery,Camera distance
 ui.graphics_quality,Kvalita grafiky,Graphics quality
-ui.graphics_performance,Výkon,Performance
+ui.graphics_performance,Výkon (slabší notebook),Performance (weaker laptop)
 ui.graphics_balanced,Vyvážená,Balanced
 ui.graphics_high,Vysoká,High
+ui.fps_limit,Nejvíc snímků za sekundu,Frame rate limit
+ui.fps_by_screen,Podle obrazovky,Match the display
+ui.adaptive_resolution,Udržet plynulost nižším rozlišením,Lower resolution to stay smooth
+ui.show_fps,Ukázat FPS,Show FPS
 ui.camera_pitch,Výška pohledu kamery,Camera elevation
 ui.first_person,Pohled z první osoby,First-person view
 ui.first_person_fov,Zorné pole v první osobě,First-person field of view

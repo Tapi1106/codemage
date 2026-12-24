@@ -174,6 +174,9 @@ var _body: StaticBody3D
 ## Příroda se kreslí dávkově (D-121, velké mapy): {model: {chunk: [Transform3D]}} → MultiMesh po blocích 24×24
 const BATCHED := ["tree", "autumn_tree", "conifer", "bush", "rock", "rock_big"]
 const CHUNK := 24
+## D-264: drobnosti, které v dálce nejsou poznat, a porosty, které krátí jen nejnižší kvalita
+const SMALL_BATCHES := ["rock", "barrel", "crate", "bench", "flowerbed", "woodpile", "low_wall"]
+const FIELD_BATCHES := ["bush", "fence", "haystack", "hedge", "crop_wheat", "crop_veg", "crop_vine"]
 var _batches: Dictionary = {}
 var _collider_shapes: Dictionary = {}
 
@@ -403,6 +406,8 @@ func _has_room(cell: Vector2i, closed := {}) -> bool:
 
 
 func cell_char(x: int, z: int) -> String:
+	if in_hall(x + 0.5, z + 0.5):
+		return " "
 	if z < 0 or z >= _rows.size() or x < 0 or x >= _rows[z].length():
 		return streamed_tile.call(x, z) if streamed_tile.is_valid() else " "
 	return _rows[z][x]
@@ -438,7 +443,15 @@ var field_blockers: Dictionary = {}
 
 func is_walkable(cell: Vector2i) -> bool:
 	var ch := cell_char(cell.x, cell.y)
-	return ch != " " and not ch in BLOCKING and not field_blockers.has(cell)
+	return ch != " " and not _blocks.has(ch) and not field_blockers.has(cell)
+
+
+static var _blocks: Dictionary = _blocking_set()
+static func _blocking_set() -> Dictionary:
+	var set := {}
+	for ch: String in BLOCKING:
+		set[ch] = true
+	return set
 
 
 # ---------------------------------------------------------------- terén
@@ -464,8 +477,19 @@ func _height_vertex(x: int, z: int) -> float:
 	return _heights[z * (map_size.x + 1) + x] if has_relief() else 0.0
 
 
+## Síň pod krajinou, ve které je hráč právě uzavřený (souboj u soudu a ve výhni): rovná podlaha ve výšce 0 a nad ní
+## nic ze světa. Bez toho by hráče vrátila pojistka proti propadnutí terénem.
+var hall := Rect2()
+
+
+func in_hall(x: float, z: float) -> bool:
+	return hall.has_area() and hall.has_point(Vector2(x, z))
+
+
 ## Kam se v místě postaví postava: na mostě paluba, jinak terén.
 func height_at(x: float, z: float) -> float:
+	if in_hall(x, z):
+		return 0.0
 	return maxf(terrain_height(x, z), Bridges.deck(bridge_cells, x + bridge_offset.x, z + bridge_offset.y))
 
 
@@ -481,6 +505,8 @@ func is_under_bridge(pos: Vector3) -> bool:
 
 ## Stejná úhlopříčka dlaždice jako v síti a kolizi.
 func terrain_height(x: float, z: float) -> float:
+	if in_hall(x, z):
+		return 0.0
 	if outside_height.is_valid() and (x < 0.0 or z < 0.0 or x > map_size.x or z > map_size.y):
 		return outside_height.call(x, z)
 	if not has_relief() or x < 0.0 or z < 0.0 or x > map_size.x or z > map_size.y:
@@ -723,11 +749,14 @@ func _water_with_bed(tools: Dictionary, faces: PackedVector3Array, x: int, z: in
 		bed = Color("#5d5b3c")
 	elif lava:
 		bed = Color("#514038")
-	if not tools.has("sand"):
+	var layer := LAND if in_world else "sand"
+	if not tools.has(layer):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tools["sand"] = st
-	var ground: SurfaceTool = tools["sand"]
+		tools[layer] = st
+	var ground: SurfaceTool = tools[layer]
+	if in_world:
+		ground.set_uv(Vector2(0.0, GROUND_NOISE.sand))
 	var water: SurfaceTool = tools["lava" if lava else "water"]
 	for i in outline.size():
 		var a: Array = outline[i]
@@ -753,8 +782,11 @@ func _build_ground() -> void:
 	var style := _style()
 	_measure_shore()
 	_prepare_normals()
+	var cell := _ground_cell()
+	var parts := {}
 	var tools := {}
 	var faces := PackedVector3Array()
+	var flowers: SurfaceTool
 	var rnd := RandomNumberGenerator.new()
 	rnd.seed = 1234
 	for z in _rows.size():
@@ -762,20 +794,25 @@ func _build_ground() -> void:
 			var g := ground_char(x, z)
 			if g == " ":
 				continue
+			tools = parts.get_or_add(Vector2i(floori(float(x) / cell), floori(float(z) / cell)), {})
 			var info: Array = GROUND[g]
 			var kind: String = info[0]
 			var layer: String = "lava" if kind == "water" and is_lava(x, z) else kind
+			if in_world and kind != "water":
+				layer = LAND
 			if not tools.has(layer):
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				tools[layer] = st
+			if in_world and layer == LAND:
+				tools[layer].set_uv(Vector2(GROUND_PATTERN.get(kind, 0), GROUND_NOISE.get(kind, 0.1)))
 			var col := Color(info[1]) * ground_tint
 			if style == "forest" and kind == "path":
 				col = col.lerp(Color("#c5a27b"), 0.62)
 			if kind == "path" and style not in ["", "village_core"] and not style.begins_with("boss_"):
-				var cell := Vector2i(x, z)
+				var here := Vector2i(x, z)
 				if [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(
-						func(side): return _is_region_exit(cell + side)):
+						func(side): return _is_region_exit(here + side)):
 					col = col.lerp(Color("#bba486"), 0.5)
 			var jitter := rnd.randf_range(-0.012, 0.012)
 			col = Color(col.r + jitter, col.g + jitter, col.b + jitter * 0.5)
@@ -810,11 +847,11 @@ func _build_ground() -> void:
 					var stone := smoothstep(0.24, 0.88, grade) * 0.65 + smoothstep(8.0, 15.0, a.y) * 0.25
 					stone = maxf(stone, (1.0 - smoothstep(0.0, rim, float(margin))) * 0.78)
 					col = col.lerp(Color("#938576"), stone)
-				_triangle(tools[kind], a, b, c, col)
-				_triangle(tools[kind], a, c, d, col)
+				_triangle(tools[layer], a, b, c, col)
+				_triangle(tools[layer], a, c, d, col)
 				faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
 			else:
-				_quad(tools[kind], a, b, c, d, Vector3.UP, col)
+				_quad(tools[layer], a, b, c, d, Vector3.UP, col)
 			if kind == "water":
 				if has_relief() and cell_char(x, z) == "B" and not has_bridge(x, z):
 					var deck := Vector3.UP * WATER_DEPTH
@@ -822,48 +859,106 @@ func _build_ground() -> void:
 				if _shore.is_empty():
 					_water_banks(tools, x, z)
 			if g == "*" and rnd.randf() < 0.7:
-				_flowers(x, z, rnd)
+				if flowers == null:
+					flowers = SurfaceTool.new()
+					flowers.begin(Mesh.PRIMITIVE_TRIANGLES)
+				_flowers(flowers, x, z, rnd)
 	if not faces.is_empty():
 		var terrain := ConcavePolygonShape3D.new()
 		terrain.set_faces(faces)
 		var owner := _body.create_shape_owner(_body)
 		_body.shape_owner_add_shape(owner, terrain)
-	var patterns := {"grass": 0, "path": 0, "plaza": 1, "cobble": 4, "sand": 0, "planks": 2, "forest": 0, "mud": 0,
-		"furrows": 5, "crops": 6}
-	var noise := {"grass": 0.32, "path": 0.18, "plaza": 0.06, "cobble": 0.08, "sand": 0.10, "planks": 0.06,
-		"forest": 0.38, "mud": 0.25, "furrows": 0.23, "crops": 0.22}
+	if flowers:
+		var bloom := MeshInstance3D.new()
+		bloom.name = "Flowers"
+		bloom.mesh = flowers.commit()
+		bloom.material_override = Visual.world_material(0, 0.0)
+		bloom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_fade_out(bloom, FLOWER_RANGE)
+		add_child(bloom)
 	_grass_tufts(rnd)
-	for kind in tools:
-		var st: SurfaceTool = tools[kind]
-		var mi := MeshInstance3D.new()
-		mi.name = "Ground_" + kind
-		mi.mesh = st.commit()
-		if kind in ["water", "lava"]:
-			var water := ShaderMaterial.new()
-			water.shader = preload("res://shaders/river_surface.gdshader")
-			water.set_shader_parameter("clear", 0.0 if _shore.is_empty() or kind == "lava" else 1.0)
-			if kind == "lava":
-				water.set_shader_parameter("shallows", Color("#ff7820"))
-				water.set_shader_parameter("ripple_tint", Color("#ffbd4b"))
-				water.set_shader_parameter("glow_strength", 1.1)
-			elif style in ["swamp", "boss_r5"]:
-				water.set_shader_parameter("shallows", Color("#648972"))
-			mi.material_override = water
-		else:
-			mi.material_override = Visual.world_material(patterns[kind], noise[kind], Color(0.25, 0.2, 0.35, 0.25), false)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
+	for part: Dictionary in parts.values():
+		for kind: String in part:
+			var st: SurfaceTool = part[kind]
+			var mi := MeshInstance3D.new()
+			mi.name = "Ground_" + kind
+			mi.mesh = st.commit()
+			if kind == LAND:
+				mi.material_override = Visual.ground_material()
+			elif kind in ["water", "lava"]:
+				mi.material_override = _water_material("lava" if kind == "lava" else ("swamp" if style in ["swamp", "boss_r5"] else "river"),
+					_shore.is_empty() or kind == "lava")
+			else:
+				mi.material_override = Visual.world_material(GROUND_PATTERN.get(kind, 0), GROUND_NOISE[kind], Visual.GROUND_LINE, false)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+
+
+## Předměty, které svítí (_torch, _add_lights).
+const LIGHT_REACH := 5
+const LIT_KINDS := ["torch", "smithy", "lantern_post", "waystone", "crystal", "rune_stone", "tavern"]
+
+
+## Mobilní vykreslování osvětlí jednu síť nejvýš osmi světly (D-264). Zem s více lampami se proto dělí na menší díly,
+## jinak by kolem některých pochodní zůstala tma.
+func _ground_cell() -> int:
+	var lit := ""
+	for ch: String in OBJECTS:
+		if OBJECTS[ch] in LIT_KINDS:
+			lit += ch
+	var lamps := 0
+	var text := ""
+	for z in range(-LIGHT_REACH, map_size.y + LIGHT_REACH):      # světla sousedních bloků svítí i sem
+		for x in range(-LIGHT_REACH, map_size.x + LIGHT_REACH):
+			var ch := cell_char(x, z)
+			text += ch
+			lamps += int(ch in lit)
+	if _style() == "swamp" and ("B" in text or ("=" in text and "~" in text)):
+		lamps += 3      # lucerny u přechodů přes vodu (Game._light_swamp_crossings)
+	return 8 if lamps > 3 else maxi(map_size.x, map_size.y)
+
+
+## Vzor a zrnitost povrchu země (toon_core.gdshaderinc). Blok světa má celou zem v jedné síti LAND a hodnoty
+## nese v UV vrcholů – jedno volání kreslení místo jednoho za každý druh povrchu (D-264).
+const LAND := "land"
+const GROUND_PATTERN := {"plaza": 1, "planks": 2, "cobble": 4, "furrows": 5, "crops": 6}
+const GROUND_NOISE := {"grass": 0.32, "path": 0.18, "plaza": 0.06, "cobble": 0.08, "sand": 0.10, "planks": 0.06,
+	"forest": 0.38, "mud": 0.25, "furrows": 0.23, "crops": 0.22}
+
+static var _water_materials: Dictionary = {}
+
+
+static func _water_material(kind: String, opaque: bool) -> ShaderMaterial:
+	var key := "%s_%s" % [kind, opaque]
+	Visual.lock.lock()
+	var water: ShaderMaterial = _water_materials.get(key)
+	if water == null:
+		water = ShaderMaterial.new()
+		water.shader = preload("res://shaders/river_surface.gdshader")
+		water.set_shader_parameter("clear", 0.0 if opaque else 1.0)
+		if kind == "lava":
+			water.set_shader_parameter("shallows", Color("#ff7820"))
+			water.set_shader_parameter("ripple_tint", Color("#ffbd4b"))
+			water.set_shader_parameter("glow_strength", 1.1)
+		elif kind == "swamp":
+			water.set_shader_parameter("shallows", Color("#648972"))
+		_water_materials[key] = water
+	Visual.lock.unlock()
+	return water
 
 
 ## D-231: krajina ve světě nesmí působit „plastově“ – skvrny tmavší a sušší trávy (šum ve světových souřadnicích),
 ## strmé svahy do kamene.
-static var _tint_noise: FastNoiseLite
-static func _land_tint(col: Color, wx: float, wz: float, height: float, grade: float) -> Color:
-	if _tint_noise == null:
-		_tint_noise = FastNoiseLite.new()
-		_tint_noise.seed = 2231
-		_tint_noise.frequency = 0.035
-		_tint_noise.fractal_octaves = 3
+static var _tint_noise := _make_tint_noise()
+static func _make_tint_noise() -> FastNoiseLite:
+	var made := FastNoiseLite.new()
+	made.seed = 2231
+	made.frequency = 0.035
+	made.fractal_octaves = 3
+	return made
+
+
+static func _land_tint(col: Color, wx: float, wz: float, _height: float, grade: float) -> Color:
 	var n := _tint_noise.get_noise_2d(wx, wz)
 	var m := _tint_noise.get_noise_2d(wx * 3.1 + 500.0, wz * 3.1)
 	col = col.lerp(Color("#9aa34a"), clampf(n, 0.0, 1.0) * 0.45)
@@ -874,7 +969,14 @@ static func _land_tint(col: Color, wx: float, wz: float, height: float, grade: f
 
 
 ## Trsy trávy (MultiMesh) – nízké trojúhelníkové stébla s tmavou patou a světlou špičkou.
-func _grass_tufts(rnd: RandomNumberGenerator) -> void:
+## D-264: trs je vysoký 0,25 m a v dálce není na obrazovce poznat; za dohledem trávy (GraphicsDetail) se stébla
+## v shaderu zasunou do země a celá dávka se přestane kreslit. Dřív se kreslilo 200 tisíc trsů až do 144 m – víc než
+## polovina všech trojúhelníků.
+const FLOWER_RANGE := 80.0
+static var _tuft: ArrayMesh = _make_tuft()
+
+
+static func _make_tuft() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var dark := Color("#3f4d1e").srgb_to_linear()
@@ -884,41 +986,90 @@ func _grass_tufts(rnd: RandomNumberGenerator) -> void:
 		var base := Vector3(cos(a), 0, sin(a)) * 0.05
 		var side := Vector3(-sin(a), 0, cos(a)) * 0.035
 		var tip := base * 2.4 + Vector3(0, 0.22 + 0.06 * (i % 2), 0)
-		for v in [[base - side, dark], [tip, light], [base + side, dark], [base + side, dark], [tip, light], [base - side, dark]]:
+		for v in [[base - side, dark], [tip, light], [base + side, dark]]:
 			st.set_color(v[1])
 			st.set_normal(Vector3.UP)
 			st.add_vertex(v[0])
-	var mesh := st.commit()
+	return st.commit()
+
+
+func _grass_tufts(rnd: RandomNumberGenerator) -> void:
 	var chunks := {}
 	for z in _rows.size():
 		for x in _rows[z].length():
 			var g := cell_char(x, z)
 			if not GROUND.has(g) or GROUND[g][0] not in ["grass", "forest"]:
 				continue
-			var key := Vector2i(x / CHUNK, z / CHUNK)
+			var key := _batch_cell(x, z)
 			if not chunks.has(key):
-				chunks[key] = []
+				chunks[key] = [[], [], [], [], []]
+			# výška přímo z rohů pole (stejné dva trojúhelníky jako terrain_height), trsů je v bloku přes dva tisíce
+			var a := _height_vertex(x, z)
+			var b := _height_vertex(x + 1, z)
+			var c := _height_vertex(x + 1, z + 1)
+			var d := _height_vertex(x, z + 1)
 			for j in rnd.randi_range(2, 5):
-				var t := Transform3D(Basis(Vector3.UP, rnd.randf() * TAU).scaled(Vector3.ONE * rnd.randf_range(0.7, 1.3)),
-					grounded(Vector3(x + rnd.randf(), 0.0, z + rnd.randf())))
-				chunks[key].append(t)
+				var turn := rnd.randf() * TAU
+				var tall := rnd.randf_range(0.7, 1.3)
+				var u := rnd.randf()
+				var v := rnd.randf()
+				var y := a + (b - a) * (u - v) + (c - a) * v if u >= v else a + (d - a) * (v - u) + (c - a) * u
+				chunks[key][j].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * tall), Vector3(x + u, y, z + v)))
 	var grass := Node3D.new()
 	grass.name = "GrassTufts"
 	add_child(grass)
-	var material := Visual.world_material(0, 0.0)
 	for key in chunks:
-		var positions: Array = chunks[key]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = positions.size()
-		for i in positions.size():
-			mm.set_instance_transform(i, positions[i])
+		# nejdřív první trs z každého pole, pak druhý…: nižší kvalita kreslí jen začátek seznamu a tráva zůstane všude
+		var positions: Array = []
+		for layer: Array in chunks[key]:
+			positions.append_array(layer)
 		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = material
+		mmi.multimesh = _multimesh(_tuft, positions)
+		mmi.material_override = Visual.grass_material()
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.add_to_group("grass_tufts")
 		grass.add_child(mmi)
+		Visual.fit_grass(mmi)
+
+
+static func _multimesh(mesh: Mesh, list: Array, part := Transform3D.IDENTITY) -> MultiMesh:
+	var buffer := PackedFloat32Array()
+	buffer.resize(list.size() * 12)
+	var at := 0
+	for item: Transform3D in list:
+		var xf := item * part
+		var b := xf.basis
+		var o := xf.origin
+		buffer[at] = b.x.x
+		buffer[at + 1] = b.y.x
+		buffer[at + 2] = b.z.x
+		buffer[at + 3] = o.x
+		buffer[at + 4] = b.x.y
+		buffer[at + 5] = b.y.y
+		buffer[at + 6] = b.z.y
+		buffer[at + 7] = o.y
+		buffer[at + 8] = b.x.z
+		buffer[at + 9] = b.y.z
+		buffer[at + 10] = b.z.z
+		buffer[at + 11] = o.z
+		at += 12
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = list.size()
+	mm.buffer = buffer
+	return mm
+
+
+static func _fade_out(node: GeometryInstance3D, end: float, margin := 12.0) -> void:
+	node.visibility_range_end = end
+	node.visibility_range_end_margin = margin
+	node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
+## Dávka, do které pole patří: blok světa je jedna dávka, velká samostatná mapa se dělí po 24 × 24.
+func _batch_cell(x: int, z: int) -> Vector2i:
+	return Vector2i.ZERO if in_world else Vector2i(floori(float(x) / CHUNK), floori(float(z) / CHUNK))
 
 
 func _water_surface(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, x: int, z: int, color: Color) -> void:
@@ -967,19 +1118,13 @@ func _water_banks(tools: Dictionary, x: int, z: int) -> void:
 		_quad(st2, a, b, b + toe, a + toe, (a - b).cross(toe).normalized(), bank)
 
 
-func _flowers(x: int, z: int, rnd: RandomNumberGenerator) -> void:
+func _flowers(st: SurfaceTool, x: int, z: int, rnd: RandomNumberGenerator) -> void:
 	var colors := [Color("#ffd15c"), Color("#e590e6"), Color("#f4f1ea"), Color("#f28c6b")]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 4:
 		var p := grounded(Vector3(x + rnd.randf_range(0.15, 0.85), 0.0, z + rnd.randf_range(0.15, 0.85)), 0.01)
 		var c: Color = colors[rnd.randi() % colors.size()]
 		var s := 0.06
 		_quad(st, p + Vector3(-s, 0.06, -s), p + Vector3(s, 0.06, -s), p + Vector3(s, 0.06, s), p + Vector3(-s, 0.06, s), Vector3.UP, c)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = Visual.world_material(0, 0.0)
-	add_child(mi)
 
 
 func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
@@ -1305,7 +1450,7 @@ func _torch() -> Node3D:
 	t.name = "Torch"
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed("default", 8.0)
-	var tex: Texture2D = load("res://assets/sprites/effects/flame.png")
+	var tex: Texture2D = preload("res://assets/sprites/effects/flame.png")
 	for i in 4:
 		var at := AtlasTexture.new()
 		at.atlas = tex
@@ -1329,7 +1474,7 @@ func _torch() -> Node3D:
 	light.omni_attenuation = 1.4
 	light.position.y = 1.7
 	light.shadow_enabled = false
-	light.set_script(load("res://scripts/world/flicker.gd"))
+	light.set_script(preload("res://scripts/world/flicker.gd"))
 	t.add_child(light)
 	return t
 
@@ -1405,7 +1550,7 @@ func _batch(kind: String, x: int, z: int, seed_value: int) -> void:
 	var xf := Transform3D(basis, grounded(Vector3(x + 0.5, 0.0, z + 0.5) + offset))
 	if kind in ROUND_RADIUS:
 		xf = settle_round(xf, ROUND_RADIUS[kind] * sc)
-	var chunk := Vector2i(x / CHUNK, z / CHUNK)
+	var chunk := _batch_cell(x, z)
 	if not _batches.has(model_name):
 		_batches[model_name] = {}
 	if not _batches[model_name].has(chunk):
@@ -1420,31 +1565,43 @@ func _build_batches() -> void:
 		for chunk in _batches[model_name]:
 			var list: Array = _batches[model_name][chunk]
 			for part in parts:
-				var mm := MultiMesh.new()
-				mm.transform_format = MultiMesh.TRANSFORM_3D
-				mm.mesh = part[0]
-				mm.instance_count = list.size()
-				for i in list.size():
-					mm.set_instance_transform(i, list[i] * part[1])
 				var mmi := MultiMeshInstance3D.new()
 				mmi.name = "Batch_%s_%d_%d" % [model_name, chunk.x, chunk.y]
-				mmi.multimesh = mm
-				mmi.material_override = part[2]
+				mmi.multimesh = _multimesh(part[0], list, part[1])
+				var key := _detail_key(model_name)
+				mmi.material_override = Visual.vanishing(part[2], key) if key != "" else part[2]
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				if key != "":
+					mmi.add_to_group("batch_" + key)
+					Visual.fit_batch(mmi, key)
 				add_child(mmi)
+
+
+## Dohled dávky (klíč z GraphicsDetail): drobnosti, porosty a ve světě stromy, které v dálce nahradí jednoduchý les.
+func _detail_key(model_name: String) -> String:
+	if model_name in SMALL_BATCHES:
+		return "small"
+	if model_name in FIELD_BATCHES:
+		return "fields"
+	return "trees" if in_world and TREE_KINDS.any(func(kind: String) -> bool: return model_name.begins_with(kind + "_")) else ""
 
 
 ## Části modelu pro dávky (mesh, poloha, materiál) – jednou na model, ne v každém bloku světa (D-223).
 static var _parts_cache: Dictionary = {}
 static func _model_parts(model_name: String) -> Array:
-	if _parts_cache.has(model_name):
-		return _parts_cache[model_name]
+	Visual.lock.lock()
+	var known: Variant = _parts_cache.get(model_name)
+	Visual.lock.unlock()
+	if known != null:
+		return known
 	var proto := Visual.model(model_name)
 	var parts: Array = []
 	for mi in proto.find_children("*", "MeshInstance3D", true, false):
 		parts.append([mi.mesh, _relative_transform(proto, mi), mi.material_override])
 	proto.free()
+	Visual.lock.lock()
 	_parts_cache[model_name] = parts
+	Visual.lock.unlock()
 	return parts
 
 
@@ -1507,7 +1664,7 @@ func street_rotation(x: int, z: int) -> float:
 
 ## Statický model do dávky s libovolnou transformací (dům, hradba, pole…).
 func batch_model(model_name: String, xf: Transform3D) -> void:
-	var cell := Vector2i(floori(xf.origin.x) / CHUNK, floori(xf.origin.z) / CHUNK)
+	var cell := _batch_cell(floori(xf.origin.x), floori(xf.origin.z))
 	if not _batches.has(model_name):
 		_batches[model_name] = {}
 	if not _batches[model_name].has(cell):

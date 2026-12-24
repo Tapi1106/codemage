@@ -356,7 +356,7 @@ func test_world_bridge_lives_until_last_chunk_is_dropped() -> void:
 	var bridge := terrain.get_node_or_null("Bridge_" + record.id)
 	terrain._build(right)
 	assert_eq(_bridge_nodes(terrain, record.id).size(), 1, "Druhý blok sdílí jeden uzel mostu")
-	var last_in_range := WorldTerrain.RADIUS + 2
+	var last_in_range := int(GraphicsDetail.value("chunks")) + 2
 	terrain._update_window(Vector3(last_in_range * edge, 0, 0))
 	await wait_idle_frames(2)
 	assert_false(terrain.chunks.has(left), "Levý blok byl uvolněn")
