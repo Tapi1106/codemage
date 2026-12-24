@@ -5,13 +5,13 @@ from java._pisarna import demo, exercise, field, hack, predict
 
 def fill(lang):
     demo(lang, "r8_d1", "archmage", ("Proud krystalů", "A stream of crystals"),
-         ("Tobiáš promění seznam v proud přes `stream()`. Lambda `x -> x > 3` říká, který jediný krystal propustit. `filter` ji použije na každý kousek a `toList` z nich udělá seznam.",
-          "Tobias turns a list into a stream with `stream()`. The lambda `x -> x > 3` says which individual crystal can pass. `filter` applies it to each crystal and `toList` collects them."),
+         ("Tobiáš promění seznam v proud přes `stream()`. Lambda `x -> x > 3` pro jeden krystal řekne, jestli ho propustit. `filter` se jí zeptá na každý kousek a `toList` z propuštěných udělá seznam.",
+          "Tobias turns a list into a stream with `stream()`. The lambda `x -> x > 3` decides whether one crystal can pass. `filter` asks it about every crystal and `toList` collects those that pass."),
          "List<Integer> kusy = List.of(5, 2, 8, 3);\nIO.println(kusy.stream().filter(x -> x > 3).toList());", "[5, 8]")
 
     predict(lang, "r8_q01", "enchanter", ("Čísla v trubicích", "Numbers in the tubes"),
             ("Zaklínačka nejprve nechá projít jen sudá čísla a pak každé ztrojnásobí. Co napíše výsledný seznam?",
-             "The enchantress lets only even numbers pass, then triples each one. What is the resulting list's printed form?"),
+             "The enchantress lets only even numbers pass, then triples each one. What does the program print for the resulting list?"),
             "var cisla = List.of(4, 3, 0, 9, 2);\nIO.println(cisla.stream().filter(n -> n % 2 == 0).map(n -> n * 3).toList());",
             "[12, 0, 6]", ("Nula je sudá. Pořadí propouštěných hodnot se nemění.", "Zero is even. The selected values keep their original order."))
 
@@ -57,47 +57,47 @@ def fill(lang):
              uses=[rule(r"\.map\s*\(", "Převeď míry pomocí map.", "Convert the lengths using map.")])
 
     exercise(lang.blanks, "r8_q06", "golemsmith", ("Těžké odlitky napřed", "Heavy castings first"),
-             ("Kovář golemů třídí nezáporné hmotnosti do sta od největší po nejmenší. `sorted()` řadí vzestupně. Doplň mezikrok, který pořadí při řazení obrátí, a při vracení obnov původní hmotnosti.",
-              "The golemsmith sorts non-negative weights up to one hundred from largest to smallest. `sorted()` orders them ascending. Fill in the transformation that reverses the sort order, then restore the original weights before returning."),
+             ("Kovář golemů rovná odlitky s hmotností od 0 do 100 od nejtěžšího po nejlehčí. `sorted()` řadí vzestupně. Doplň první krok tak, aby se pořadí při řazení obrátilo. Poslední `map` v kódu pak vrátí původní hmotnosti.",
+              "The golemsmith sorts non-negative weights up to one hundred from largest to smallest. `sorted()` orders them ascending. Fill in the first step so the sort order is reversed. The last `map` in the code then restores the original weights."),
              "List<Integer> odlitky(List<Integer> vahy)", "return vahy.stream().map(x -> ____).sorted().map(x -> -x).toList();",
              "return vahy.stream().map(x -> -x).sorted().map(x -> -x).toList();",
              [([[3, 9, 4]], [9, 4, 3]), ([[2, 2, 7]], [7, 2, 2])], [([[]], []), ([[5]], [5]), ([[0, 100]], [100, 0])],
              ("Na číselné ose je -8 menší než -2, přestože 8 je větší než 2.", "On the number line -8 comes before -2 even though 8 is greater than 2."))
 
     predict(lang, "r8_q07", "oracle", ("Pořadí v záznamu", "Ordering the record"),
-            ("Věštkyně řadí krátké vzkazy z malých písmen ASCII abecedně. Dvě začínají stejně. Jak vypadá celý výpis?",
-             "The oracle sorts short notes made of lowercase ASCII letters in alphabetical order. Two have the same beginning. What is the whole output?"),
+            ("Věštkyně řadí krátké vzkazy z malých písmen ASCII abecedně. Některé začínají stejně. Jak vypadá celý výpis?",
+             "The oracle sorts short notes made of lowercase ASCII letters in alphabetical order. Some begin the same way. What is the whole output?"),
             'var listky = List.of("ano", "a", "moc", "ne");\nIO.println(listky.stream().sorted().toList());',
             "[a, ano, moc, ne]",
             ("Když je jedno slovo začátkem druhého, kratší přijde první.", "When one word is the beginning of another, the shorter word comes first."))
 
     exercise(lang.write, "r8_q08", "enchanter", ("Celkem jasných ramínek", "Total brightness of the arms"),
-             ("Zaklínačka píše součet sil z ramínek přísně nad limitem `mez`. U každého vybraného ramínka sílu zdvojnásob. Vrať součet po zdvojení. Bez vhodných prvků vrať 0.",
+             ("Zaklínačka sčítá síly jen těch ramínek, která jsou ostře nad limitem `mez`, a každou vybranou sílu přitom zdvojnásobí. Vrať tento součet. Když nevyhovuje žádné, vrať 0.",
               "The enchantress records a sum for arms whose strength is strictly above `mez`. Double the strength of every selected arm. Return the doubled total. Return 0 when nothing qualifies."),
              "int jasRam(List<Integer> sily, int mez)", "return 0;",
              "return sily.stream().filter(x -> x > mez).mapToInt(x -> x * 2).sum();",
              [([[2, 5, 8], 5], 16), ([[3, 6, 2], 2], 18)], [([[], 3], 0), ([[4], 4], 0), ([[-2, 0, 2], -3], 0)],
              ("Výběr se týká původních hodnot a převod až těch, které výběrem prošly.", "Select on the original values and convert only the selected ones."))
 
-    exercise(lang.write, "r8_q09", "apprentice", ("Závaží vedle číslic", "Weights alongside digits"),
-             ("Učeň chce z čísel dělitelných třemi vytvořit popisy `Z` a číslo, například `Z12`. Vrať je ve stejném pořadí. Nula se třemi dělí a prázdný vstup dá prázdný seznam.",
-              "The apprentice wants labels made of `Z` and the number for values divisible by three, such as `Z12`. Return them in the same order. Zero is divisible by three and an empty input gives an empty list."),
+    exercise(lang.write, "r8_q09", "apprentice", ("Popisky na závaží", "Labels for the weights"),
+             ("Učeň dělá popisky na závaží, ale jen pro čísla dělitelná třemi. Popisek je `Z` a za ním číslo, například `Z12`. Vrať je ve stejném pořadí. Nula se třemi dělí a prázdný vstup dá prázdný seznam.",
+              "The apprentice makes labels for weights, but only for numbers divisible by three. A label is `Z` followed by the number, such as `Z12`. Return them in the same order. Zero is divisible by three and an empty input gives an empty list."),
              "List<String> tezkeZet(List<Integer> cisla)", "return List.of();",
              'return cisla.stream().filter(x -> x % 3 == 0).map(x -> "Z" + x).toList();',
              [([[12, 5, 3]], ["Z12", "Z3"]), ([[2, 9, 6]], ["Z9", "Z6"])], [([[]], []), ([[0, -3]], ["Z0", "Z-3"])],
              ("Filtr ještě vrací čísla. Teprve další krok je převede na popis.", "The filter still yields numbers. The next step turns them into labels."))
 
     exercise(lang.fix, "r8_q10", "archmage", ("Posunutý filtr", "The misplaced filter"),
-             ("Tobiáš chce nechat jen původní počty od 4 výš a každému přidat 2. Oprav pořadí kroků, aby se dřív slabý prvek nestal dost silným až během počítání.",
-              "Tobias wants to keep only original counts of 4 or more and add 2 to each. Fix the order so a weak element cannot qualify merely by being increased."),
+             ("Tobiáš chce nechat jen původní počty od 4 výš a každému přidat 2. Oprav pořadí kroků, protože teď projdou i počty, které na čtyřku dosáhnou až po přičtení.",
+              "Tobias wants to keep only original counts of 4 or more and add 2 to each. Fix the order of the steps, because counts that reach four only after adding now slip through."),
              "List<Integer> posilene(List<Integer> pocty)", "return pocty.stream().map(x -> x + 2).filter(x -> x >= 4).toList();",
              "return pocty.stream().filter(x -> x >= 4).map(x -> x + 2).toList();",
              [([[2, 4, 6]], [6, 8]), ([[3, 9]], [11])], [([[]], []), ([[3]], []), ([[4]], [6])],
              ("Rozhodni, která číselná hodnota se má v podmínce opravdu porovnávat.", "Decide which value the condition actually needs to compare."))
 
     exercise(lang.modify, "r8_q11", "oracle", ("Řád jmen v předpovědi", "Name order in the forecast"),
-             ("Věštkyně vypisuje pouze prázdná nebo krátká jména z malých písmen ASCII do délky 3. Nově je vypiš abecedně. Prázdné jméno přijde první a opakovaná jména ponech.",
-              "The oracle keeps only names made of lowercase ASCII letters with at most three characters, including empty names. Now place them in alphabetical order. An empty name comes first. Keep duplicates."),
+             ("Věštkyně z dlouhého seznamu vypisuje jen jména dlouhá nejvýš tři znaky, i prázdná. Všechna jsou z malých písmen ASCII. Nově je chce mít seřazená podle abecedy. Prázdné jméno přijde první a opakovaná jména ponech.",
+              "From a long list the oracle keeps only names of at most three characters, including empty ones. All names use lowercase ASCII letters. Now she wants them in alphabetical order. An empty name comes first. Keep duplicates."),
              "List<String> kratkaJmena(List<String> jmena)", "return jmena.stream().filter(x -> x.length() <= 3).toList();",
              "return jmena.stream().filter(x -> x.length() <= 3).sorted().toList();",
              [([["i", "vera", "orm", "ada", "jo"]], ["ada", "i", "jo", "orm"]), ([["ab", "dlouhe", "a", "bc"]], ["a", "ab", "bc"])],
@@ -105,7 +105,7 @@ def fill(lang):
              ("Filtr už vybírá správná jména. Zbývá změnit jejich pořadí.", "The filter already selects the right names. Change their order afterwards."))
 
     hack(lang, "r8_q12", "golemsmith", ("Proud jisker v kovárně", "A stream of sparks in the forge"),
-         ("Kovář golemů napájí cvičné kouzlo součtem povolených jisker. Proudu se smí změnit pouze filtr [EDIT]. Nenech žádnou z připravených jisker dostat se do výsledné síly.",
+         ("Kovář golemů napájí cvičné kouzlo součtem povolených jisker. Smíš upravit jen filtr na řádku [EDIT]. Uprav ho, aby se do výsledné síly nedostala ani jedna z připravených jisker.",
           "The golemsmith fuels a practice spell with the sum of allowed sparks. Only the [EDIT] filter can change. Keep all the prepared sparks out of the final strength."),
          "proudJisker", code("""
              Spell proudJisker(Target hrac, Target kovar) {
