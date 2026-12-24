@@ -231,6 +231,8 @@ def fill(c):
          "The teacher casts a practice bolt at you. You may only change the lines marked [EDIT]. Make the bolt harmless or send it back."),
         "cvicne",
         code("""
+            #include <stdbool.h>
+
             Spell cvicne(Target *t, Target *strazce) {
                 Spell s = {true, 10, ELEMENT_ARCANE, t};
                 s.damage = 10;   // [EDIT]
@@ -239,6 +241,8 @@ def fill(c):
             }
         """),
         code("""
+            #include <stdbool.h>
+
             Spell cvicne(Target *t, Target *strazce) {
                 Spell s = {true, 10, ELEMENT_ARCANE, t};
                 s.damage = 0;   // [EDIT]

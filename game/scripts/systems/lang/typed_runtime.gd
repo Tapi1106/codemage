@@ -354,7 +354,7 @@ func compute(n: Dictionary,env: Dictionary) -> Variant:
 				var obj: Variant = receiver(n,env)
 				if obj == null:
 					if n.name == "Value" and n.get("a",{}).get("ty","").ends_with("?"):
-						throw_error("InvalidOperationException","Chyb? hodnota.","The nullable value is empty.","Ov?? HasValue.","Check HasValue.")
+						throw_error("InvalidOperationException","Chybí hodnota.","The nullable value is empty.","Ověř HasValue.","Check HasValue.")
 						return null
 					if n.s != "?." and n.name != "HasValue":
 						lib.null_error()

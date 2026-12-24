@@ -343,7 +343,7 @@ func less(a: Variant,b: Variant) -> bool:
 # Where/Select i mezikroky streamu čtou kolekci až při průchodu.
 func query(n: Dictionary,src: Box,callback: Variant) -> Variant:
 	if src.stages.size() >= 64:
-		rt.abort("P??li? dlouh? ?et?zec metod.","Too many chained operations.")
+		rt.abort("Příliš dlouhý řetězec metod.","Too many chained operations.")
 		return null
 	var next := box(n.ty,[])
 	next.source = src if src.source == null else src.source
@@ -407,7 +407,7 @@ func sequence(n: Dictionary,obj: Box,args: Array) -> Variant:
 	var op: String = n.op
 	if java and root(obj.t) == "Stream":
 		if obj.consumed:
-			rt.throw_error("IllegalStateException","Proud u? byl pou?it.","Stream already used.")
+			rt.throw_error("IllegalStateException","Proud už byl použitý.","Stream already used.")
 			return null
 		obj.consumed = true
 	if op in ["stream","map","mapToInt","filter","sorted","orderBy","orderByDescending"]:

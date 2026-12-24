@@ -707,8 +707,8 @@
   },
   "tests": [],
   "entry": "cvicne",
-  "starter_code": "Spell cvicne(Target *t, Target *strazce) {\n    Spell s = {true, 10, ELEMENT_ARCANE, t};\n    s.damage = 10;   // [EDIT]\n    s.target = t;    // [EDIT]\n    return s;\n}\n",
-  "solution": "Spell cvicne(Target *t, Target *strazce) {\n    Spell s = {true, 10, ELEMENT_ARCANE, t};\n    s.damage = 0;   // [EDIT]\n    s.target = t;    // [EDIT]\n    return s;\n}\n",
+  "starter_code": "#include <stdbool.h>\n\nSpell cvicne(Target *t, Target *strazce) {\n    Spell s = {true, 10, ELEMENT_ARCANE, t};\n    s.damage = 10;   // [EDIT]\n    s.target = t;    // [EDIT]\n    return s;\n}\n",
+  "solution": "#include <stdbool.h>\n\nSpell cvicne(Target *t, Target *strazce) {\n    Spell s = {true, 10, ELEMENT_ARCANE, t};\n    s.damage = 0;   // [EDIT]\n    s.target = t;    // [EDIT]\n    return s;\n}\n",
   "signature": "",
   "hack_points": 3,
   "goal": {

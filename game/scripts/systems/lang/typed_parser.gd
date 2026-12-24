@@ -113,7 +113,7 @@ func type_name() -> String:
 		return ""
 	var s := ident()
 	if (java and s in ["bool","string","object","Dictionary","Func","Action"]) or (not java and s in ["boolean","Integer","ArrayList","HashMap","ArrayDeque"]):
-		fail(here(-1),"Tento typ pat?? do jin?ho jazyka.","This type belongs to another language.")
+		fail(here(-1),"Tento typ patří do jiného jazyka.","This type belongs to another language.")
 	if java and s == "Map" and eat("."):
 		need("Entry")
 		s = "Entry"
@@ -320,7 +320,7 @@ func read_statement() -> Dictionary:
 		if n.k == "using" and peek() != "(":
 			var resource := simple()
 			if resource.get("k") != "decl":
-				fail(n,"Dopl? deklaraci zdroje.","Declare the resource.")
+				fail(n,"Doplň deklaraci zdroje.","Declare the resource.")
 			need(";")
 			n.resources.append(resource)
 			n.deferred_dispose = true

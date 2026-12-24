@@ -73,7 +73,7 @@ func check(runtime: RefCounted, top: Array) -> void:
 			p.ty = norm(p.ty)
 		var signature := "%s.%s(%s)" % [fn.owner,fn.name,",".join(fn.params.map(func(p): return p.mode + p.ty))]
 		if signature in signatures:
-			error(fn,"Funkce se stejn?mi parametry u? existuje.","A function with the same parameters already exists.")
+			error(fn,"Funkce se stejnými parametry už existuje.","A function with the same parameters already exists.")
 			return
 		signatures[signature] = true
 	for cl in classes.values():
@@ -461,8 +461,8 @@ func writable(n: Dictionary,env: Dictionary) -> void:
 
 
 func capture_error(n: Dictionary) -> String:
-	return error(n,"Lambda zachycuje prom?nnou, kter? se m?n?.","Lambda captures a variable that changes.",
-		"Ulo? hodnotu do nov? prom?nn? final.","Copy the value into a final variable.")
+	return error(n,"Lambda zachycuje proměnnou, která se mění.","Lambda captures a variable that changes.",
+		"Ulož hodnotu do nové proměnné final.","Copy the value into a final variable.")
 
 
 func binary(n: Dictionary,op: String,x: String,y: String) -> String:
