@@ -370,3 +370,503 @@ int tahni(int sucho, int lana) {
 int zastavit(int nohy, int obojek) {
     return (nohy == 4) && !obojek;
 }
+### r3_q02
+int sul(int n) {
+    int soucet = 0;
+    for (int i = 1; i < n + 1; i++) {
+        soucet += i;
+    }
+    return soucet;
+}
+### r3_q02
+int sul(int n) {
+    int soucet = 0;
+    for (int i = 0; i != n; i++) {
+        soucet += i + 1;
+    }
+    return soucet;
+}
+### r3_q03
+int nosnost(int tramy) {
+    int celkem = 0;
+    for (int i = 1; i <= tramy; i++) {
+        celkem = celkem + i * 10;
+    }
+    return celkem;
+}
+### r3_q03
+int nosnost(int tramy) {
+    int celkem = 0;
+    int i = tramy;
+    while (i > 0) {
+        celkem += 10 * i;
+        i--;
+    }
+    return celkem;
+}
+### r3_q04
+int kroky(int teplota) {
+    int pocet = 0;
+    while (teplota > 40) {
+        teplota = teplota - 8;
+        pocet++;
+    }
+    return pocet;
+}
+### r3_q04
+int kroky(int teplota) {
+    int pocet;
+    for (pocet = 0; !(teplota <= 40); pocet++) {
+        teplota -= 8;
+    }
+    return pocet;
+}
+### r3_q05
+int zimy(int ovci, int cil) {
+    int roky = 0;
+    for (; ovci < cil; roky++) {
+        int nove = ovci / 2;
+        ovci += nove;
+    }
+    return roky;
+}
+### r3_q05
+int zimy(int ovci, int cil) {
+    if (ovci >= cil) {
+        return 0;
+    }
+    int roky = 0;
+    do {
+        ovci = ovci + ovci / 2;
+        roky++;
+    } while (ovci < cil);
+    return roky;
+}
+### r3_q07
+int unese(int prken) {
+    int celkem = 0;
+    for (int i = 1; i <= prken; i++) {
+        if (i % 3 == 0) {
+            celkem += 15;
+        } else {
+            celkem += 40;
+        }
+    }
+    return celkem;
+}
+### r3_q07
+int unese(int prken) {
+    int prasklych = prken / 3;
+    return (prken - prasklych) * 40 + prasklych * 15;
+}
+### r3_q09
+int kvadry(int pater) {
+    int celkem = 0;
+    while (pater > 0) {
+        celkem += pater * pater;
+        pater--;
+    }
+    return celkem;
+}
+### r3_q09
+int patro(int n) {
+    int kusy = 0;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            kusy++;
+        }
+    }
+    return kusy;
+}
+
+int kvadry(int pater) {
+    int suma = 0;
+    for (int p = 1; p <= pater; ++p) suma += patro(p);
+    return suma;
+}
+### r3_q10
+int obarvit(int radky, int sirka) {
+    int pocet = 0;
+    for (int i = 0; i < radky; i++) {
+        for (int j = 0; j < sirka; ++j) {
+            if ((i + j) % 2 == 0) {
+                pocet += 1;
+            }
+        }
+    }
+    return pocet;
+}
+### r3_q10
+int obarvit(int radky, int sirka) {
+    int pocet = 0;
+    int i = 0;
+    while (i < radky) {
+        int j = 0;
+        while (j < sirka) {
+            if (i % 2 == j % 2) pocet++;
+            j++;
+        }
+        i++;
+    }
+    return pocet;
+}
+### r3_grand_ritual
+int sviti(int kruhy) {
+    int cislo = 0;
+    int sviti_run = 0;
+    for (int k = 1; k <= kruhy; k++) {
+        for (int r = 0; r < 3 * k; r++) {
+            cislo++;
+            if (cislo % 7 != 0) {
+                sviti_run++;
+            }
+        }
+    }
+    return sviti_run;
+}
+### r3_grand_ritual
+int sviti(int kruhy) {
+    int celkem = 0;
+    int i = 1;
+    while (i <= kruhy) {
+        celkem += i * 3;
+        i++;
+    }
+    return celkem - celkem / 7;
+}
+### field_03_1
+int soucet(int n) {
+    int s = 0;
+    while (n > 0) {
+        s += n;
+        n--;
+    }
+    return s;
+}
+### field_03_2
+int mocnina(int n) {
+    int v = 1;
+    while (n > 0) {
+        v = v * 2;
+        n--;
+    }
+    return v;
+}
+### field_03_3
+int dalsi(int n) {
+    int zbytek = n % 7;
+    if (zbytek != 0) {
+        n += 7 - zbytek;
+    }
+    return n;
+}
+### field_03_4
+int cislic(int n) {
+    int pocet = 0;
+    do {
+        n = n / 10;
+        pocet++;
+    } while (n != 0);
+    return pocet;
+}
+### field_03_5
+int sudych(int n) {
+    int pocet = 0;
+    for (int den = 1; den <= n; den++) {
+        if (den % 2 == 0) {
+            pocet++;
+        }
+    }
+    return pocet;
+}
+### field_03_6
+int soucin(int n) {
+    int s = 1;
+    while (n > 1) {
+        s *= n;
+        n--;
+    }
+    return s;
+}
+### field_03_7
+int pulzy(int start) {
+    int prvni = start;
+    int druha = start + 1;
+    int treti = start + 2;
+    return prvni + druha + treti;
+}
+### r4_program
+#include <stdio.h>
+
+int main(void) {
+    int knihy = 0;
+    int na_polici = 1;
+    scanf("%d", &knihy);
+    scanf("%d", &na_polici);
+    int police = knihy / na_polici;
+    int zbytek = knihy - police * na_polici;
+    printf("%d %d\n", police, zbytek);
+    return 0;
+}
+### r4_program
+#include <stdio.h>
+
+int main(void) {
+    int knihy, na_polici, police = 0;
+    scanf("%d %d", &knihy, &na_polici);
+    while (knihy >= na_polici) {
+        knihy -= na_polici;
+        police++;
+    }
+    printf("%d", police);
+    printf(" %d", knihy);
+    printf("\n");
+    return 0;
+}
+### r4_q02
+int vetsi(int a, int b);
+
+int nejtezsi(int a, int b, int c) {
+    int max = vetsi(a, b);
+    max = vetsi(max, c);
+    return max;
+}
+
+int vetsi(int a, int b) {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+### r4_q02
+int vetsi(int a, int b);
+
+int nejtezsi(int a, int b, int c) {
+    return vetsi(a, vetsi(b, c));
+}
+
+int vetsi(int a, int b) {
+    return a > b ? a : b;
+}
+### r4_q03
+int pridej_poplatek(int suma) {
+    return suma + 3;
+}
+
+int celkem(int pokuta) {
+    pokuta = pridej_poplatek(pokuta);
+    return pokuta;
+}
+### r4_q03
+void pridej_poplatek(int *suma) {
+    *suma += 3;
+}
+
+int celkem(int pokuta) {
+    pridej_poplatek(&pokuta);
+    return pokuta;
+}
+### r4_q05
+int pridej(int cihly) {
+    static int celkem = 0;
+    celkem = celkem + cihly;
+    return celkem;
+}
+
+int dve_dodavky(int prvni, int druha) {
+    pridej(prvni);
+    return pridej(druha);
+}
+### r4_q05
+int celkem = 0;
+
+int pridej(int cihly) {
+    celkem += cihly;
+    return celkem;
+}
+
+int dve_dodavky(int prvni, int druha) {
+    pridej(prvni);
+    return pridej(druha);
+}
+### r4_q06
+int sleva(int);
+
+int objednavka(int kusy, int cena) {
+    int suma = kusy * cena;
+    return sleva(suma);
+}
+
+int sleva(int suma) {
+    if (suma > 100) {
+        return suma - 10;
+    }
+    return suma;
+}
+### r4_q06
+int sleva(int suma);
+
+int objednavka(int kusy, int cena) {
+    int suma = kusy * cena;
+    int po_sleve = sleva(suma);
+    return po_sleve;
+}
+
+int sleva(int suma) {
+    if (suma > 100) {
+        return suma - 10;
+    }
+    return suma;
+}
+### r4_q07
+int cest(int dopisy, int brasna) {
+    int pocet = 0;
+    while (dopisy > 0) {
+        dopisy -= brasna;
+        pocet++;
+    }
+    return pocet;
+}
+
+int cas(int dopisy, int brasna, int minuty) {
+    int c = cest(dopisy, brasna);
+    if (c == 0) {
+        return 0;
+    }
+    return c * minuty * 2 - minuty;
+}
+### r4_q07
+int cest(int dopisy, int brasna) {
+    return (dopisy + brasna - 1) / brasna;
+}
+
+int cas(int dopisy, int brasna, int minuty) {
+    if (dopisy == 0) return 0;
+    int tam = cest(dopisy, brasna);
+    int zpet = tam - 1;
+    return (tam + zpet) * minuty;
+}
+### r4_q09
+int soucet_cifer(int cislo) {
+    if (cislo < 10) {
+        return cislo;
+    }
+    int posledni = cislo % 10;
+    return posledni + soucet_cifer(cislo / 10);
+}
+### r4_q09
+int soucet_cifer(int cislo) {
+    return cislo == 0 ? 0 : soucet_cifer(cislo / 10) + cislo % 10;
+}
+### r4_q10
+int svitky(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    return svitky(n - 1) + n;
+}
+### r4_q10
+int svitky(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    int mensi = n;
+    mensi--;
+    return n + svitky(mensi);
+}
+### r4_q11
+int zpusoby(int pricek) {
+    if (pricek == 0 || pricek == 1) {
+        return 1;
+    }
+    return zpusoby(pricek - 1) + zpusoby(pricek - 2);
+}
+### r4_q11
+int zpusoby(int pricek) {
+    if (pricek < 0) return 0;
+    if (pricek == 0) return 1;
+    int po_jedne = zpusoby(pricek - 1);
+    int po_dvou = zpusoby(pricek - 2);
+    return po_jedne + po_dvou;
+}
+### r4_q12
+int cihly(int dole, int pater) {
+    if (pater == 0 || dole <= 0) {
+        return 0;
+    }
+    return dole + cihly(dole - 2, pater - 1);
+}
+### r4_q12
+int cihly(int dole, int pater) {
+    int celkem = 0;
+    for (int p = 0; p < pater && dole > 0; p++) {
+        celkem += dole;
+        dole -= 2;
+    }
+    return celkem;
+}
+### field_04_1
+int soucet(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    if (n % 2 == 1) {
+        return 1 + soucet(n - 1);
+    }
+    return soucet(n - 1);
+}
+### field_04_2
+int ctverec(int);
+
+int vysledek(int strana) {
+    return ctverec(strana);
+}
+
+int ctverec(int strana) {
+    int plocha = strana * strana;
+    return plocha;
+}
+### field_04_3
+int pocitadlo = 0;
+
+int pocitej(void) {
+    pocitadlo++;
+    return pocitadlo;
+}
+
+int trikrat(int navic) {
+    pocitej();
+    pocitej();
+    return pocitej() + navic;
+}
+### field_04_4
+int delka(int n) {
+    if (n / 10 == 0) {
+        return 1;
+    }
+    int zbytek = n / 10;
+    return delka(zbytek) + 1;
+}
+### field_04_5
+int zdvoj(int x) {
+    return x + x;
+}
+
+int vysledek(int x) {
+    int dvojnasobek = zdvoj(x);
+    return dvojnasobek;
+}
+### field_04_6
+int rozdil(int velke, int male) {
+    return velke - male;
+}
+
+int rozpeti(int dole, int nahore) {
+    int vysledek = rozdil(nahore, dole);
+    return vysledek;
+}
+### field_04_7
+int stran(int n) {
+    if (n == 0) return 0;
+    return n + stran(n - 1);
+}
