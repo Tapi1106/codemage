@@ -182,7 +182,7 @@ static func constructor_of(object: V.JsObject) -> Variant:
 	return V.MISSING
 
 
-static func is_tool(object: V.JsObject) -> bool:
+static func is_toolbox(object: V.JsObject) -> bool:
 	return object.kind in TOOLS
 
 

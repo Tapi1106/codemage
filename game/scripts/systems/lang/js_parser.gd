@@ -116,6 +116,8 @@ func _any_statement(single: bool) -> St.Statement:
 func _expression_statement() -> St.Statement:
 	var token := _token
 	_count()
+	if token.text in ["elif", "elseif", "elsif"] and token.type == Lexer.WORD and _peek().text == "(":
+		_fail(token, "syntax", "Slovo %s JavaScript nezná." % token.text, "JavaScript has no word %s." % token.text, Hints.FOREIGN.elif[0], Hints.FOREIGN.elif[1])
 	if token.type == Lexer.WORD and _peek().type == Lexer.WORD and not _peek().newline:
 		var name := _peek().text
 		if token.text in Hints.TYPES:

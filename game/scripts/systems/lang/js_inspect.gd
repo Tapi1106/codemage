@@ -125,7 +125,7 @@ func _object(object: V.JsObject, depth: int) -> String:
 			return base if depth == 0 else "[%s]" % base
 	elif object.kind == "Timeout":
 		return "Timeout {}"
-	elif object.kind != "Object" and Builtins.is_tool(object):
+	elif object.kind != "Object" and Builtins.is_toolbox(object):
 		return "Object [%s] {}" % object.kind
 	else:
 		if name.is_empty():

@@ -110,6 +110,9 @@ func _expect(text: String, cs := "", en := "", hint_cs := "", hint_en := "") -> 
 	if cs.is_empty():
 		cs = "Tady chybí %s, místo toho je tu %s." % [text, _shown(_token, "cs")]
 		en = "%s is missing here, found %s instead." % [text, _shown(_token, "en")]
+	if _token.type == Lexer.WORD and _token.text in ["and", "or", "not"]:
+		hint_cs = Hints.FOREIGN[_token.text][0]
+		hint_en = Hints.FOREIGN[_token.text][1]
 	_fail(_token, "syntax", cs, en, hint_cs, hint_en)
 	return false
 
@@ -529,6 +532,9 @@ func _member(value: Nodes.Expr) -> Nodes.Expr:
 	if token.text == "__proto__":
 		_unsupported(token, "__proto__", "__proto__", "Použij class a extends.", "Use class and extends.")
 		return value
+	if token.text in Hints.LENGTH_TYPOS:
+		_warn(token, "typo", "Vlastnost %s nejspíš neexistuje, takže vyjde undefined." % token.text, "The property %s probably does not exist and gives undefined." % token.text,
+			"Délka se píše length.", "The length is spelled length.")
 	var node := Nodes.Member.new(value, token.text)
 	if value is Nodes.Name:
 		_members.append([node, token])

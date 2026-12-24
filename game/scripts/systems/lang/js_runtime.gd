@@ -78,6 +78,7 @@ func _call(name: String, args: Array, _opts: Dictionary) -> Variant:
 	if not _failed:
 		_ref_args = given.map(to_game)
 	_release()
+	_steps = mini(_steps, _limit)
 	return value
 
 
@@ -284,7 +285,7 @@ func call_game(api: String, object: Variant, args: Array) -> Variant:
 			"e":
 				value = int(value) if value is float and value == floorf(value) and absf(value) < 100.0 else -1
 			_:
-				value = value if value is float else null
+				value = to_game(value) if value is float else null
 		given.append(value)
 	var out: Variant = api_call(api, object if object is Handle else null, given)
 	if _failed or (out == null and api != "World.nearestEnemy"):
