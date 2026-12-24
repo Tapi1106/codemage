@@ -84,6 +84,7 @@ def fill(js):
             }
         """),
         tests=[show([400, 100], 5), show([250, 100], 3), hide([0, 100], 1, "jen začátek"), hide([90, 100], 1), hide([1000, 10], 101)],
+        max_steps=20000,
         hints=[("Zkus si projít cyklus pro delka = 200 a rozestup = 100.", "Walk the loop through for delka = 200 and rozestup = 100."),
                ("Konec cesty je taky místo. Porovnání < ho vynechá.", "The end of the road is a place too. < leaves it out.")],
         scene=("Na cestě dlouhé {0} metrů stojí {result} hlásek.", "A {0} metre road holds {result} watch posts.",

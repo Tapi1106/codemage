@@ -4,8 +4,8 @@ from kit import code, hide, rule, show
 
 def fill(js):
     js.write("r12_q01", "dispatcher", ("Kdo přišel podruhé", "Who came back"),
-        ("Výdejčí zapisuje jména u okénka. Vrať pole jmen, která přišla aspoň dvakrát, v pořadí, v jakém přišla podruhé. Každé jméno tam bude jen jednou. Množina Set si pamatuje, co už viděla: const videne = new Set(); videne.add(x); videne.has(x).",
-         "The dispatcher writes down names at the window. Return the names that came at least twice, ordered by the moment they came the second time. Each name appears only once. A Set remembers what it has seen: const seen = new Set(); seen.add(x); seen.has(x)."),
+        ("Výdejčí zapisuje jména u okénka. Vrať pole jmen, která přišla aspoň dvakrát, v pořadí, v jakém přišla podruhé. Každé jméno tam bude jen jednou. Množina Set si pamatuje, co už viděla: const videne = new Set(); videne.add(x); videne.has(x). Úkol řeš pomocí Set.",
+         "The dispatcher writes down names at the window. Return the names that came at least twice, ordered by the moment they came the second time. Each name appears only once. A Set remembers what it has seen: const seen = new Set(); seen.add(x); seen.has(x). Solve it with a Set."),
         entry="vracejiciSe",
         starter=code("""
             function vracejiciSe(jmena) {
