@@ -84,6 +84,16 @@ def query(tables, expect, ordered=False, check="", visible=True, category=""):
             "visible": visible, **({"category": category} if category else {})}
 
 
+def show_rows(tables, expect, ordered=False, check=""):
+    """Viditelný test SQL. ordered=True, když zadání chce pořadí řádků."""
+    return query(tables, expect, ordered, check)
+
+
+def hide_rows(tables, expect, category="", ordered=False, check=""):
+    """Skrytý test SQL. category říká hráči, jaký případ nesedí."""
+    return query(tables, expect, ordered, check, False, category)
+
+
 # ---------------------------------------------------------------- texty
 
 def pair(text):
@@ -109,7 +119,8 @@ class Language:
 
     Volitelné údaje každého úkolu: hints=[(cs, en), …] (nejvýš dvě), uses/avoid=[rule(…)], max_steps (výchozí 10000),
     after=[id] (co musí být hotové dřív, jinak platí pořadí z C++), concepts=[id tématu], statements (třetí hvězda
-    za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek,
+    za řešení do tolika příkazů), scene=(cs, en, cs při chybě, en při chybě) s {0} za první vstup a {result} za výsledek
+    (v SQL je {0} první sloupec prvního řádku první tabulky a {result} poslední sloupec prvního řádku výsledku),
     similar=((cs, en), kód, (cs, en)) podobný vyřešený příklad.
     """
 

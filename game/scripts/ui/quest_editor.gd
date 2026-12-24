@@ -962,9 +962,15 @@ static func showcase_text(q: Dictionary, r: Dictionary) -> String:
 	var key := ("cs" if cs else "en") if ok or not sc.has("bad_cs") else ("bad_cs" if cs else "bad_en")
 	var text := str(sc.get(key, ""))
 	var args: Array = t.get("args", [])
-	for i in args.size():
-		text = text.replace("{%d}" % i, _fmt(args[i]))
 	var actual: Variant = t.get("actual")
+	if t.has("tables"):   # SQL: první řádek první tabulky a poslední sloupec prvního řádku výsledku
+		var first: Dictionary = t.tables.values()[0] if not t.tables.is_empty() else {}
+		args = first.rows[0] if not first.get("rows", []).is_empty() else []
+		if actual is Array:
+			actual = actual[0][-1] if not actual.is_empty() else ("nic" if cs else "nothing")
+	for i in args.size():
+		var shown := _fmt(args[i])
+		text = text.replace("{%d}" % i, shown.trim_prefix("\"").trim_suffix("\"") if t.has("tables") else shown)
 	text = text.replace("{result}", _fmt(actual).trim_prefix("\"").trim_suffix("\""))
 	if sc.has("words") and typeof(actual) == TYPE_BOOL:
 		var w: Array = sc.words["true" if actual else "false"]
