@@ -1358,3 +1358,408 @@ CREATE VIEW bydliste AS
 SELECT l.jmeno, u.nazev
 FROM lide AS l, ulice AS u
 WHERE u.id = l.ulice_id;
+
+### r12_q01
+SELECT jmeno,
+       ROW_NUMBER() OVER (ORDER BY prichod, jmeno) AS listek
+FROM fronta;
+
+### r12_q01
+SELECT f.jmeno,
+       (SELECT COUNT(*) FROM fronta AS g
+        WHERE g.prichod < f.prichod
+           OR (g.prichod = f.prichod AND g.jmeno <= f.jmeno)) AS listek
+FROM fronta AS f;
+
+### r12_q03
+SELECT den, SUM(zmena) OVER (ORDER BY den) AS stav
+FROM pohyby;
+
+### r12_q03
+SELECT p.den,
+       (SELECT SUM(q.zmena) FROM pohyby AS q WHERE q.den <= p.den) AS stav
+FROM pohyby AS p;
+
+### r12_q04
+SELECT sklad, den, SUM(zmena) OVER (PARTITION BY sklad ORDER BY den) AS stav
+FROM pohyby;
+
+### r12_q04
+SELECT sklad,
+       den,
+       SUM(zmena) OVER okno AS stav
+FROM pohyby
+WINDOW okno AS (PARTITION BY sklad ORDER BY den);
+
+### r12_q05
+SELECT den,
+       COALESCE(kusu - LAG(kusu) OVER (ORDER BY den), 0) AS rozdil
+FROM vydeje;
+
+### r12_q05
+SELECT den,
+       kusu - LAG(kusu, 1, kusu) OVER (ORDER BY den) AS rozdil
+FROM vydeje;
+
+### r12_boss
+SELECT police, nazev, poradi, procent
+FROM (
+    SELECT police,
+           nazev,
+           RANK() OVER (PARTITION BY police ORDER BY prodano DESC) AS poradi,
+           prodano * 100 / SUM(prodano) OVER (PARTITION BY police) AS procent
+    FROM zbozi
+)
+WHERE poradi <= 2 AND procent IS NOT NULL;
+
+### r12_boss
+WITH celkem AS (
+    SELECT police, SUM(prodano) AS vse
+    FROM zbozi
+    GROUP BY police
+    HAVING SUM(prodano) > 0
+),
+serazene AS (
+    SELECT z.police, z.nazev,
+           RANK() OVER (PARTITION BY z.police ORDER BY z.prodano DESC) AS r,
+           CAST(100.0 * z.prodano / c.vse AS INTEGER) AS proc
+    FROM zbozi AS z
+    JOIN celkem AS c ON c.police = z.police
+)
+SELECT police, nazev, r, proc
+FROM serazene
+WHERE r < 3;
+
+### field_12_1
+SELECT jmeno, RANK() OVER (ORDER BY skore DESC) AS misto FROM body;
+
+### field_12_2
+SELECT poradi, (SELECT SUM(kusy) FROM davky) AS celkem FROM davky;
+
+### field_12_3
+SELECT den, LAG(mile) OVER (ORDER BY den) AS vcera FROM cesty;
+
+### field_12_4
+SELECT tym, jmeno,
+       ROW_NUMBER() OVER (PARTITION BY tym ORDER BY skore DESC) AS poradi
+FROM hrac;
+
+### field_12_5
+SELECT zbozi, RANK() OVER (ORDER BY kusy DESC) FROM sklad;
+
+### field_12_6
+SELECT popisek, ROW_NUMBER() OVER (ORDER BY noc) AS poradi
+FROM sklenice
+ORDER BY noc;
+
+### r13_q01
+BEGIN;
+UPDATE pece SET kilo = kilo - 5 WHERE nazev = 'A';
+UPDATE pece SET kilo = kilo + 5 WHERE nazev = 'B';
+COMMIT;
+
+### r13_q01
+BEGIN TRANSACTION;
+UPDATE pece SET kilo = kilo - 5 WHERE nazev = 'A';
+UPDATE pece SET kilo = kilo + 5 WHERE nazev = 'B';
+END TRANSACTION;
+
+### r13_q03
+BEGIN;
+UPDATE ucty SET zustatek = zustatek - (SELECT castka FROM prikaz)
+WHERE jmeno = (SELECT od FROM prikaz);
+UPDATE ucty SET zustatek = zustatek + (SELECT castka FROM prikaz)
+WHERE jmeno = (SELECT komu FROM prikaz);
+COMMIT;
+
+### r13_q03
+BEGIN TRANSACTION;
+UPDATE ucty
+SET zustatek = zustatek + CASE
+    WHEN jmeno = (SELECT od FROM prikaz) THEN -(SELECT castka FROM prikaz)
+    ELSE (SELECT castka FROM prikaz)
+END
+WHERE jmeno IN (SELECT od FROM prikaz UNION SELECT komu FROM prikaz);
+COMMIT;
+
+### r13_q04
+BEGIN;
+UPDATE ucty SET zustatek = zustatek - (SELECT castka + 2 FROM prikaz)
+WHERE jmeno = (SELECT od FROM prikaz);
+UPDATE ucty SET zustatek = zustatek + (SELECT castka FROM prikaz)
+WHERE jmeno = (SELECT komu FROM prikaz);
+UPDATE ucty SET zustatek = zustatek + 2
+WHERE jmeno = 'Cech';
+COMMIT;
+
+### r13_q04
+BEGIN;
+UPDATE ucty SET zustatek = zustatek - (SELECT castka FROM prikaz) - 2
+WHERE jmeno IN (SELECT od FROM prikaz);
+UPDATE ucty SET zustatek = zustatek + 2 WHERE jmeno = 'Cech';
+UPDATE ucty SET zustatek = zustatek + (SELECT castka FROM prikaz)
+WHERE jmeno IN (SELECT komu FROM prikaz);
+COMMIT;
+
+### r13_q05
+BEGIN;
+UPDATE ucty SET zustatek = zustatek + (SELECT castka FROM prikaz)
+WHERE jmeno = (SELECT komu FROM prikaz)
+  AND (SELECT zustatek FROM ucty WHERE jmeno = (SELECT od FROM prikaz)) >= (SELECT castka FROM prikaz);
+UPDATE ucty SET zustatek = zustatek - (SELECT castka FROM prikaz)
+WHERE jmeno = (SELECT od FROM prikaz) AND zustatek >= (SELECT castka FROM prikaz);
+COMMIT;
+
+### r13_q05
+BEGIN;
+UPDATE ucty
+SET zustatek = zustatek + CASE
+    WHEN jmeno = (SELECT od FROM prikaz) THEN -(SELECT castka FROM prikaz)
+    ELSE (SELECT castka FROM prikaz)
+END
+WHERE (jmeno = (SELECT od FROM prikaz) OR jmeno = (SELECT komu FROM prikaz))
+  AND EXISTS (SELECT 1 FROM ucty AS u, prikaz AS p WHERE u.jmeno = p.od AND u.zustatek >= p.castka);
+COMMIT;
+
+### r13_boss
+CREATE TABLE odmitnute (cislo INTEGER);
+BEGIN;
+INSERT INTO odmitnute
+SELECT p.cislo
+FROM prikazy AS p
+JOIN ucty AS u ON u.jmeno = p.od
+WHERE u.zustatek < p.castka;
+UPDATE ucty
+SET zustatek = zustatek
+    - COALESCE((SELECT SUM(castka) FROM prikazy
+                WHERE od = ucty.jmeno AND cislo NOT IN (SELECT cislo FROM odmitnute)), 0)
+    + COALESCE((SELECT SUM(castka) FROM prikazy
+                WHERE komu = ucty.jmeno AND cislo NOT IN (SELECT cislo FROM odmitnute)), 0);
+COMMIT;
+
+### r13_boss
+CREATE TABLE odmitnute (cislo INTEGER);
+BEGIN;
+CREATE TABLE prijate (od TEXT, komu TEXT, castka INTEGER);
+INSERT INTO prijate
+SELECT od, komu, castka FROM prikazy
+WHERE castka <= (SELECT zustatek FROM ucty WHERE jmeno = prikazy.od);
+INSERT INTO odmitnute
+SELECT cislo FROM prikazy
+WHERE castka > (SELECT zustatek FROM ucty WHERE jmeno = prikazy.od);
+UPDATE ucty SET zustatek = zustatek - IFNULL((SELECT SUM(castka) FROM prijate WHERE od = ucty.jmeno), 0);
+UPDATE ucty SET zustatek = zustatek + IFNULL((SELECT SUM(castka) FROM prijate WHERE komu = ucty.jmeno), 0);
+DROP TABLE prijate;
+COMMIT;
+
+### field_13_1
+BEGIN;
+UPDATE kov SET kilo = kilo + 2 WHERE nazev = 'měď';
+COMMIT;
+
+### field_13_2
+BEGIN TRANSACTION;
+DELETE FROM zapisy;
+ROLLBACK TRANSACTION;
+
+### field_13_3
+UPDATE sklad SET kusy = kusy - 1 WHERE kusy > 0;
+SELECT kusy FROM sklad;
+
+### field_13_4
+BEGIN;
+UPDATE ucet
+SET castka = CASE kdo WHEN 'A' THEN castka - 3 WHEN 'B' THEN castka + 3 ELSE castka END;
+COMMIT;
+
+### field_13_5
+BEGIN;
+INSERT INTO denik (zapis) VALUES ('hotovo');
+END;
+
+### field_13_6
+BEGIN;
+INSERT INTO kniha (jmeno) SELECT * FROM vyskrabana;
+DELETE FROM vyskrabana WHERE jmeno IN (SELECT jmeno FROM kniha);
+COMMIT;
+
+### r14_q01
+CREATE TABLE spisy (cislo INTEGER, strana TEXT);
+CREATE TABLE denik (zapis TEXT);
+CREATE TRIGGER zapis_spisu AFTER INSERT ON spisy
+BEGIN
+    INSERT INTO denik VALUES ('přijat spis ' || NEW.cislo || ', strana ' || NEW.strana);
+END;
+INSERT INTO spisy SELECT cislo, strana FROM nove;
+
+### r14_q01
+CREATE TABLE spisy (cislo INTEGER, strana TEXT);
+CREATE TABLE denik (zapis TEXT);
+CREATE TRIGGER IF NOT EXISTS novy_spis
+AFTER INSERT ON spisy
+FOR EACH ROW
+BEGIN
+    INSERT INTO denik (zapis)
+    SELECT printf('přijat spis %d, strana %s', NEW.cislo, NEW.strana);
+END;
+INSERT INTO spisy SELECT cislo, strana FROM nove;
+
+### r14_q02
+CREATE TABLE sazby_ulozene (prestupek TEXT, pokuta INTEGER);
+INSERT INTO sazby_ulozene SELECT prestupek, pokuta FROM sazby;
+CREATE TABLE zmeny (prestupek TEXT, stara INTEGER, nova INTEGER);
+CREATE TRIGGER zmena AFTER UPDATE ON sazby_ulozene
+WHEN OLD.pokuta <> NEW.pokuta
+BEGIN
+    INSERT INTO zmeny VALUES (NEW.prestupek, OLD.pokuta, NEW.pokuta);
+END;
+UPDATE sazby_ulozene SET pokuta =
+    COALESCE((SELECT n.pokuta FROM novela AS n WHERE n.prestupek = sazby_ulozene.prestupek), pokuta);
+
+### r14_q02
+CREATE TABLE sazby_ulozene (prestupek TEXT, pokuta INTEGER);
+INSERT INTO sazby_ulozene SELECT prestupek, pokuta FROM sazby;
+CREATE TABLE zmeny (prestupek TEXT, stara INTEGER, nova INTEGER);
+CREATE TRIGGER zmena AFTER UPDATE OF pokuta ON sazby_ulozene
+BEGIN
+    INSERT INTO zmeny
+    SELECT OLD.prestupek, OLD.pokuta, NEW.pokuta
+    WHERE NEW.pokuta IS NOT OLD.pokuta;
+END;
+UPDATE sazby_ulozene SET pokuta =
+    COALESCE((SELECT n.pokuta FROM novela AS n WHERE n.prestupek = sazby_ulozene.prestupek), pokuta);
+
+### r14_q03
+CREATE TABLE stav (spis INTEGER, vyrok TEXT);
+INSERT INTO stav SELECT spis, vyrok FROM rozsudky;
+CREATE TABLE historie (spis INTEGER, vyrok TEXT);
+CREATE TRIGGER uloz AFTER UPDATE ON stav
+BEGIN
+    INSERT INTO historie VALUES (OLD.spis, OLD.vyrok);
+END;
+UPDATE stav SET vyrok = (SELECT o.vyrok FROM opravy AS o WHERE o.spis = stav.spis)
+WHERE spis IN (SELECT spis FROM opravy);
+
+### r14_q03
+CREATE TABLE stav (spis INTEGER, vyrok TEXT);
+INSERT INTO stav SELECT spis, vyrok FROM rozsudky;
+CREATE TABLE historie (spis INTEGER, vyrok TEXT);
+CREATE TRIGGER uloz BEFORE UPDATE ON stav
+BEGIN
+    INSERT INTO historie SELECT spis, vyrok FROM stav WHERE spis = OLD.spis;
+END;
+UPDATE stav SET vyrok = (SELECT o.vyrok FROM opravy AS o WHERE o.spis = stav.spis)
+WHERE spis IN (SELECT spis FROM opravy);
+
+### r14_q04
+CREATE TABLE zaloby (strana TEXT, castka INTEGER);
+CREATE TRIGGER filtr BEFORE INSERT ON zaloby
+WHEN NEW.castka <= 0
+BEGIN
+    SELECT RAISE(IGNORE);
+END;
+INSERT INTO zaloby SELECT strana, castka FROM podani;
+SELECT strana, castka FROM zaloby;
+
+### r14_q04
+CREATE TABLE zaloby (strana TEXT, castka INTEGER);
+CREATE TRIGGER filtr before INSERT ON zaloby
+WHEN new.castka <= 0
+BEGIN
+    SELECT RAISE(ignore);
+END;
+INSERT INTO zaloby SELECT strana, castka FROM podani;
+SELECT strana, castka FROM zaloby;
+
+### r14_boss
+CREATE TABLE strany (jmeno TEXT PRIMARY KEY);
+CREATE TABLE zaloby (
+    cislo INTEGER PRIMARY KEY,
+    strana TEXT REFERENCES strany (jmeno),
+    castka INTEGER,
+    stav TEXT DEFAULT 'otevřena'
+);
+CREATE TABLE denik (akce TEXT, cislo INTEGER);
+CREATE TRIGGER nic BEFORE INSERT ON zaloby
+WHEN NEW.castka <= 0
+BEGIN
+    SELECT RAISE(IGNORE);
+END;
+CREATE TRIGGER prijata AFTER INSERT ON zaloby
+BEGIN
+    INSERT INTO denik VALUES ('podana', NEW.cislo);
+END;
+CREATE TRIGGER zmena AFTER UPDATE OF stav ON zaloby
+WHEN OLD.stav <> NEW.stav
+BEGIN
+    INSERT INTO denik VALUES (NEW.stav, NEW.cislo);
+END;
+INSERT INTO strany SELECT jmeno FROM ucastnici;
+INSERT INTO zaloby (cislo, strana, castka) SELECT cislo, strana, castka FROM podani;
+UPDATE zaloby SET stav = (SELECT r.stav FROM rozhodnuti AS r WHERE r.cislo = zaloby.cislo)
+WHERE cislo IN (SELECT cislo FROM rozhodnuti);
+
+### r14_boss
+CREATE TABLE strany (jmeno TEXT PRIMARY KEY);
+CREATE TABLE zaloby (
+    cislo INTEGER PRIMARY KEY,
+    strana TEXT REFERENCES strany (jmeno),
+    castka INTEGER,
+    stav TEXT DEFAULT 'otevřena'
+);
+CREATE TABLE denik (akce TEXT, cislo INTEGER);
+CREATE TRIGGER podani_zaloby AFTER INSERT ON zaloby
+BEGIN
+    DELETE FROM zaloby WHERE cislo = NEW.cislo AND NEW.castka <= 0;
+    INSERT INTO denik SELECT 'podana', NEW.cislo WHERE NEW.castka > 0;
+END;
+CREATE TRIGGER rozhodnuto AFTER UPDATE ON zaloby
+BEGIN
+    INSERT INTO denik SELECT NEW.stav, NEW.cislo WHERE NEW.stav IS NOT OLD.stav;
+END;
+INSERT INTO strany SELECT jmeno FROM ucastnici;
+INSERT INTO zaloby (cislo, strana, castka) SELECT cislo, strana, castka FROM podani;
+UPDATE zaloby SET stav = (SELECT r.stav FROM rozhodnuti AS r WHERE r.cislo = zaloby.cislo)
+WHERE cislo IN (SELECT cislo FROM rozhodnuti);
+
+### field_14_1
+CREATE TABLE hosti (jmeno TEXT);
+CREATE TABLE kniha (jmeno TEXT);
+CREATE TRIGGER t AFTER INSERT ON hosti BEGIN INSERT INTO kniha (jmeno) SELECT NEW.jmeno; END;
+INSERT INTO hosti SELECT jmeno FROM prisli;
+SELECT jmeno FROM kniha;
+
+### field_14_2
+CREATE TABLE sklad (kusy INTEGER);
+CREATE TABLE soucet (celkem INTEGER);
+INSERT INTO soucet VALUES (0);
+CREATE TRIGGER t AFTER INSERT ON sklad BEGIN UPDATE soucet SET celkem = celkem + NEW.kusy; END;
+INSERT INTO sklad SELECT kusy FROM vstup;
+SELECT celkem FROM soucet;
+
+### field_14_3
+CREATE TABLE kos (nazev TEXT);
+CREATE TRIGGER t BEFORE DELETE ON veci BEGIN INSERT INTO kos VALUES (OLD.nazev); END;
+DELETE FROM veci;
+SELECT nazev FROM kos;
+
+### field_14_4
+CREATE TABLE cisla (x INTEGER);
+CREATE TRIGGER t BEFORE INSERT ON cisla BEGIN SELECT CASE WHEN NEW.x < 0 THEN RAISE(IGNORE) END; END;
+INSERT INTO cisla SELECT x FROM vstup;
+SELECT x FROM cisla;
+
+### field_14_5
+CREATE TABLE autor (id INTEGER PRIMARY KEY);
+CREATE TABLE kniha (cislo INTEGER, autor INTEGER REFERENCES autor (id));
+INSERT OR IGNORE INTO autor (id) SELECT autor FROM vstup;
+INSERT INTO kniha (cislo, autor) SELECT kniha, autor FROM vstup;
+SELECT cislo, autor FROM kniha;
+
+### field_14_6
+CREATE TRIGGER zapis_do_deniku
+AFTER INSERT ON rozsudky
+BEGIN
+    INSERT INTO denik (jmeno) VALUES (NEW.jmeno);
+END;
+INSERT INTO rozsudky (jmeno) SELECT jmeno FROM navrhy;
