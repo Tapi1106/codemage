@@ -124,9 +124,10 @@ static func power(x: float, y: float) -> float:
 	if is_nan(y) or (is_inf(y) and absf(x) == 1.0):
 		return NAN
 	if y == floorf(y) and absf(y) <= 1024.0 and is_finite(x) and x != 0.0:
-		var out := _whole_power(x, int(y))
-		if absf(out) > 1e-290 and absf(out) < 1e290:
-			return out
+		# Mocní se jen mantisa blízko jedničky, aby mezivýsledek nepřetekl.
+		var shift := ((_high(x) & 0x7FFFFFFF) + 0x80000 >> 20) - 1023
+		if shift > -1000:
+			return _scale(_whole_power(_scale(x, -shift), int(y)), shift * int(y))
 	return sqrt(x) if y == 0.5 and x >= 0.0 else pow(x, y)
 
 
@@ -168,9 +169,14 @@ static func _lost(a: float, b: float, product: float) -> float:
 	return ((a_high * b_high - product) + a_high * b_low + a_low * b_high) + a_low * b_low
 
 
-## x * 2^k i tam, kde by samotná mocnina přetekla.
+## x * 2^k tak, aby se zaokrouhlilo nejvýš jednou i u čísel blízkých nule.
 static func _scale(x: float, k: int) -> float:
-	return x * pow(2.0, k - 100) * pow(2.0, 100.0) if k > 1000 else (x * pow(2.0, k + 100) * pow(2.0, -100.0) if k < -1000 else x * pow(2.0, k))
+	var shift := ((_high(x) & 0x7FFFFFFF) >> 20) - 1023
+	var total := shift + k
+	x *= pow(2.0, -shift)
+	if total >= -1022:
+		return x * pow(2.0, total) if total <= 1023 else x * INF
+	return x * pow(2.0, total + 100) * pow(2.0, -100.0) if total > -1080 else x * 0.0
 
 
 ## Sinus (shift 0) nebo kosinus (shift 1).

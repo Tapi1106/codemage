@@ -230,10 +230,10 @@ func _name_value(value: Nodes.Expr, target: RefCounted) -> void:
 
 
 func _give_name(value: Nodes.Expr, name: String) -> void:
-	if value is Nodes.FunctionNode and value.name.is_empty() and not _parens.has(value):
+	if value is Nodes.FunctionNode and value.name.is_empty():
 		value.name = name
 		value.label = name
-	elif value is Nodes.ClassNode and value.name.is_empty() and not _parens.has(value):
+	elif value is Nodes.ClassNode and value.name.is_empty():
 		value.name = name
 
 
@@ -461,7 +461,7 @@ func _prefix(token: Lexer.Token, value: Nodes.Expr) -> Nodes.Expr:
 			if value is Nodes.Name:
 				_maybe_missing[value] = true
 		"-":
-			if value is Nodes.Literal and value.value is float and not _is("**") and not _parens.has(value):
+			if value is Nodes.Literal and value.value is float and not _is("**"):
 				value.value = -value.value
 				return value
 	return _put(Nodes.Unary.new(token.text, value), token)

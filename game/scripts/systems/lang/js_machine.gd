@@ -773,7 +773,7 @@ func iterate(value: Variant, text := "") -> V.Cursor:
 		return value.cursor
 	var message := text + " is not iterable"
 	if text.is_empty():
-		text = to_text(value) if value == null or value is Vector2i else ("object" if value is Object else "%s %s" % [type_name(value), to_text(value)])
+		text = to_text(value) if value == null else ("object" if value is Object else "%s %s" % [type_name(value), to_text(value)])
 		message = text + " is not iterable (cannot read property Symbol(Symbol.iterator))"
 	var hint := ["Projít jde pole, text, Map nebo Set.", "You can loop over an array, a text, a Map or a Set."]
 	if value is V.JsObject:

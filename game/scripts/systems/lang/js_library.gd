@@ -137,7 +137,7 @@ static func object_isFrozen(_rt, _this: Variant, args: Array) -> Variant:
 
 static func object_fromEntries(rt, _this: Variant, args: Array) -> Variant:
 	var out: V.JsObject = rt.new_object()
-	var items: V.Cursor = rt.iterate(arg(args, 0), "undefined" if arg(args, 0) == null else "")
+	var items: V.Cursor = rt.iterate(arg(args, 0), rt.to_text(arg(args, 0)) if arg(args, 0) == null or arg(args, 0) is Vector2i else "")
 	while items != null and rt.tick() and items.next(rt):
 		if not items.current is V.JsObject:
 			_not_an_entry(rt, items.current)
