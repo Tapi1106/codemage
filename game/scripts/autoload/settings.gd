@@ -3,11 +3,19 @@ extends Node
 
 signal appearance_changed
 signal graphics_changed
+signal hud_changed
 
 enum Graphics { PERFORMANCE, BALANCED, HIGH }
 
 const FONT_SIZES := [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 36, 38, 44, 50, 55, 64, 72, 80]
 const FPS_LIMITS := [0, 30, 60]
+## Velikost celého rozhraní; 0 = podle obrazovky. Kroky po polovině, aby pixelové písmo zůstalo ostré.
+const UI_SCALES := [0.0, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0]
+## Na menší ploše se okna nemusí vejít – rozhraní se proto nikdy nezvětší víc, než kolik sem zbude.
+const UI_ROOM := Vector2(1280, 720)
+## Části herní obrazovky, kterým hráč nastaví vlastní velikost (D-267).
+const HUD_PARTS := ["status", "spells", "map", "quest", "messages"]
+const HUD_SIZES := [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
 const PATH := "user://settings.json"
 ## Při běhu testů (GUT) se nastavení hráče nečte ani nepřepisuje – testy začínají z výchozích hodnot
 ## a ukládají do vlastního souboru (dřív zadavatelovo FOV / pohled z první osoby rozbíjely testy kamery).
@@ -37,6 +45,8 @@ var editor_font_size := 22
 var grimoire_font_size := 33
 var dialogue_font_size := 33
 var dialogue_speed := 0       ## znaků za sekundu, 0 = okamžitě
+var ui_scale := 0.0
+var hud_sizes: Dictionary = {}  ## část obrazovky → násobek velikosti; chybějící = 1
 var high_contrast := false
 var readable_font := false
 var colorblind_syntax := false
@@ -55,6 +65,7 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(data_root())
 		file_path = data_root() + "settings.json"
 	load_settings()
+	get_window().size_changed.connect(fit_interface)
 	if DisplayServer.get_name() != "headless":
 		_smooth = SmoothFrames.new()
 		add_child(_smooth)
@@ -114,6 +125,7 @@ func apply() -> void:
 		viewport.scaling_3d_scale = GraphicsDetail.value("scale")
 		viewport.mesh_lod_threshold = GraphicsDetail.value("lod")
 		graphics_changed.emit()
+	fit_interface()
 	Controls.apply_keyboard_overrides(keyboard_overrides)
 	if Loc.language != language:
 		Loc.set_language(language)
@@ -122,6 +134,39 @@ func apply() -> void:
 		_last_appearance = appearance
 		UiTheme.refresh_appearance()
 		appearance_changed.emit()
+
+
+## Zvětší celé rozhraní podle okna, ve kterém hra právě běží.
+func fit_interface() -> void:
+	var window := get_window()
+	var factor := interface_factor(window.size, DisplayServer.screen_get_dpi(window.current_screen), ui_scale)
+	if not is_equal_approx(window.content_scale_factor, factor):
+		window.content_scale_factor = factor
+
+
+## Kolikrát větší má být rozhraní proti návrhu pro 1920×1080. Samo se řídí výškou okna (4K = dvojnásobek)
+## a zvětšením, které má hráč ve Windows (malý jemný displej notebooku), a zaokrouhlí na poloviny.
+static func interface_factor(size: Vector2, dpi: int, chosen := 0.0) -> float:
+	var room := floorf(minf(size.x / UI_ROOM.x, size.y / UI_ROOM.y) * 2.0) / 2.0
+	var wanted := chosen
+	if chosen <= 0.0:
+		wanted = maxf(roundf(size.y / 1080.0 * 2.0), floorf(dpi / 96.0 * 2.0)) / 2.0
+	return clampf(wanted, 1.0, maxf(1.0, room))
+
+
+## Velikost části herní obrazovky (HUD_PARTS), 1 = původní.
+func hud_size(part: String) -> float:
+	return float(hud_sizes.get(part, 1.0))
+
+
+func set_hud_size(part: String, value: float) -> void:
+	hud_sizes[part] = value
+	hud_changed.emit()
+
+
+func reset_hud_sizes() -> void:
+	hud_sizes.clear()
+	hud_changed.emit()
 
 
 ## Aktuální režim obtížnosti (DESIGN_ONBOARDING §6).
@@ -144,7 +189,8 @@ func to_dict() -> Dictionary:
 		"spell_flashes": spell_flashes, "camera_shake": camera_shake,
 		"graphics_quality": graphics_quality, "fps_limit": fps_limit, "adaptive_resolution": adaptive_resolution,
 		"show_fps": show_fps, "graphics_detected": graphics_detected, "grimoire_font_size": grimoire_font_size, "camera_distance": camera_distance, "camera_pitch": camera_pitch,
-		"first_person": first_person, "first_person_fov": first_person_fov}
+		"first_person": first_person, "first_person_fov": first_person_fov,
+		"ui_scale": ui_scale, "hud_sizes": hud_sizes}
 
 
 func save_settings() -> void:
@@ -175,6 +221,12 @@ func load_settings() -> void:
 		dialogue_font_size = 33
 	camera_pitch = clampf(camera_pitch, 22.0, 65.0)
 	first_person_fov = clampf(first_person_fov, 50.0, 95.0)
+	ui_scale = ui_scale if ui_scale in UI_SCALES else 0.0
+	for part in hud_sizes.keys():
+		if part in HUD_PARTS and (hud_sizes[part] is float or hud_sizes[part] is int):
+			hud_sizes[part] = clampf(hud_sizes[part], HUD_SIZES[0], HUD_SIZES[-1])
+		else:
+			hud_sizes.erase(part)
 
 
 ## Ručně upravený nebo poškozený soubor nesmí nastavení rozbít: bere se jen hodnota stejného druhu.
