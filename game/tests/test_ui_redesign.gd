@@ -118,14 +118,14 @@ func test_quest_results_start_with_test_count() -> void:
 	editor.close()
 
 
-func test_windows_share_slim_frame_and_save_cards() -> void:
+func test_windows_share_slim_frame_and_save_list() -> void:
 	var pause = load("res://scripts/ui/pause_menu.gd").new()
 	add_child_autofree(pause)
 	var box := pause.panel.get_theme_stylebox("panel") as StyleBoxTexture
 	assert_not_null(box)
 	var names: Array = UiTheme._style_sources.filter(func(s): return (s[0] as WeakRef).get_ref() == box).map(func(s): return s[1])
 	assert_eq(names, ["frame"], "okna mají jednotný štíhlý rám")
-	assert_not_null(pause.find_child("SaveCard1", true, false), "uložené pozice jako karty")
+	assert_not_null(pause.find_child("NewSave", true, false), "nové uložení je nahoře v pauze")
 
 
 func test_skill_tree_keeps_reaction_table_in_tooltip() -> void:
