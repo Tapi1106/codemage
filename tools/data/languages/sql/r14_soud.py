@@ -10,8 +10,8 @@ TRIGGER = rule(r"(?i)\bCREATE\s+TRIGGER\b", "Zapisovat má trigger (CREATE TRIGG
 
 def fill(s):
     s.write("r14_q01", "advocate", ("Deník podatelny", "The filing log"),
-        ("Advokát chce, aby se každý nově podaný spis sám zapsal do deníku. Do tabulky spisy (cislo, strana) vkládá skript řádky z tabulky nove. Doplň trigger, který po každém vložení přidá do tabulky denik (sloupec zapis) text jako přijat spis 7 od Ida. Nové hodnoty jsou v triggeru pod jménem NEW, tedy NEW.cislo. Trigger zapíšeš takto: CREATE TRIGGER jmeno AFTER INSERT ON spisy BEGIN … END;",
-         "The advocate wants every newly filed case to enter the log by itself. The script copies rows from the table nove into the table spisy (cislo, strana). Add a trigger that after every insert puts a text such as přijat spis 7 od Ida into the table denik (column zapis). Inside the trigger the new values are called NEW, so NEW.cislo. A trigger is written as CREATE TRIGGER name AFTER INSERT ON spisy BEGIN … END;"),
+        ("Advokát chce, aby se každý nově podaný spis sám zapsal do deníku. Do tabulky spisy (cislo, strana) vkládá skript řádky z tabulky nove. Doplň trigger, který po každém vložení přidá do tabulky denik (sloupec zapis) text jako přijat spis 7, strana Ida. Nové hodnoty jsou v triggeru pod jménem NEW, tedy NEW.cislo. Trigger zapíšeš takto: CREATE TRIGGER jmeno AFTER INSERT ON spisy BEGIN … END;",
+         "The advocate wants every newly filed case to enter the log by itself. The script copies rows from the table nove into the table spisy (cislo, strana). Add a trigger that after every insert puts a text such as přijat spis 7, strana Ida (file 7 received, party Ida) into the table denik (column zapis). Inside the trigger the new values are called NEW, so NEW.cislo. A trigger is written as CREATE TRIGGER name AFTER INSERT ON spisy BEGIN … END;"),
         starter=code("""
             CREATE TABLE spisy (cislo INTEGER, strana TEXT);
             CREATE TABLE denik (zapis TEXT);
@@ -26,22 +26,22 @@ def fill(s):
 
             CREATE TRIGGER podano AFTER INSERT ON spisy
             BEGIN
-                INSERT INTO denik VALUES ('přijat spis ' || NEW.cislo || ' od ' || NEW.strana);
+                INSERT INTO denik VALUES ('přijat spis ' || NEW.cislo || ', strana ' || NEW.strana);
             END;
 
             INSERT INTO spisy SELECT cislo, strana FROM nove;
         """),
         uses=[TRIGGER],
-        tests=[show_rows({"nove": table("cislo strana", [7, "Ida"], [8, "Brok"])}, [["přijat spis 7 od Ida"], ["přijat spis 8 od Brok"]], check=DENIK),
-               show_rows({"nove": table("cislo strana", [12, "Ota"])}, [["přijat spis 12 od Ota"]], check=DENIK),
+        tests=[show_rows({"nove": table("cislo strana", [7, "Ida"], [8, "Brok"])}, [["přijat spis 7, strana Ida"], ["přijat spis 8, strana Brok"]], check=DENIK),
+               show_rows({"nove": table("cislo strana", [12, "Ota"])}, [["přijat spis 12, strana Ota"]], check=DENIK),
                hide_rows({"nove": table("cislo strana")}, [], "nic nepodáno", check=DENIK),
-               hide_rows({"nove": table("cislo strana", [3, "Lex"], [3, "Lex"])}, [["přijat spis 3 od Lex"], ["přijat spis 3 od Lex"]], "dvě stejná podání", check=DENIK)],
+               hide_rows({"nove": table("cislo strana", [3, "Lex"], [3, "Lex"])}, [["přijat spis 3, strana Lex"], ["přijat spis 3, strana Lex"]], "dvě stejná podání", check=DENIK)],
         hints=[("Deník se plní uvnitř triggeru, ne za posledním INSERT.", "The log is filled inside the trigger, not after the last INSERT."),
                ("Trigger se musí založit dřív, než do spisů něco přijde.", "The trigger has to exist before anything arrives in the cases.")])
 
     s.write("r14_q02", "bailiff", ("Kdo měnil sazby", "Who changed the fines"),
         ("Soudní sluha hlídá sazby pokut. Skript je přepíše podle novely (tabulka novela, sloupce prestupek a pokuta) a zasáhne přitom i řádky, které se nemění. Doplň trigger, který do tabulky zmeny (prestupek, stara, nova) zapíše jen pokuty, které se skutečně změnily. Staré hodnoty jsou pod jménem OLD a podmínku triggeru píšeš za WHEN.",
-         "The bailiff watches the table of fines. The script rewrites it according to an amendment (table novela, columns prestupek, offence, and pokuta, fine) and also touches rows that do not change. Add a trigger that writes only fines that really changed into the table zmeny (prestupek, stara, old, nova, new). The old values are called OLD and a trigger condition goes after WHEN."),
+         "The bailiff watches the table of fines. The script rewrites it according to an amendment (table novela, columns prestupek, offence, and pokuta, fine) and also touches rows that do not change. Add a trigger that writes only fines that really changed into the table zmeny: the offence (prestupek), the old fine (stara) and the new one (nova). The old values are called OLD and a trigger condition goes after WHEN."),
         starter=code("""
             CREATE TABLE sazby_ulozene (prestupek TEXT, pokuta INTEGER);
             INSERT INTO sazby_ulozene SELECT prestupek, pokuta FROM sazby;
@@ -113,7 +113,7 @@ def fill(s):
                ("OLD je stará podoba řádku, NEW nová.", "OLD is the old row, NEW is the new one.")])
 
     s.blanks("r14_q04", "advocate", ("Doplň: nesmyslné žaloby", "Fill in: nonsense claims"),
-        ("Advokát chce, aby tabulka zaloby (strana, castka) nepřijala žalobu o nula a méně zlaťáků. Trigger ji má tiše zahodit dřív, než se uloží, a ostatní řádky pustit dál. Zdroj je tabulka podani se stejnými sloupci. Doplň.",
+        ("Advokát chce, aby tabulka zaloby (strana, castka) nepřijala žalobu o nula zlaťáků nebo méně. Trigger ji má tiše zahodit dřív, než se uloží, a ostatní řádky pustit dál. Zdroj je tabulka podani se stejnými sloupci. Doplň.",
          "The advocate wants the table zaloby (strana, castka) to refuse a claim for zero coins or less. A trigger should silently drop it before it is stored and let the other rows through. The source is the table podani with the same columns. Fill in."),
         starter=code("""
             CREATE TABLE zaloby (strana TEXT, castka INTEGER);
@@ -162,8 +162,8 @@ def fill(s):
                ("Trigger se zakládá dřív než příkaz, který ho má spustit.", "The trigger is made before the statement that should fire it.")])
 
     s.write("r14_boss", "judge", ("Zkouška: neúprosný protokol", "Trial: the merciless record"),
-        ("Soudkyně Lex chce protokol, který nejde obejít. Skript zakládá strany, žaloby a denik (akce TEXT, cislo INTEGER), pak vkládá účastníky (tabulka ucastnici, sloupec jmeno), podání (podani: cislo, strana, castka) a rozhodnutí (rozhodnuti: cislo, stav). Doplň triggery: 1) žaloba o 0 a méně zlaťáků se tiše nepřijme, 2) každá přijatá žaloba zapíše do deníku akci podana s číslem, 3) každá skutečná změna stavu zapíše akci s novým stavem. Rozhodnutí, které stav nemění, se nezapisuje.",
-         "Judge Lex wants a record that cannot be bypassed. The script creates the parties, the claims and the log denik (akce TEXT, action, and cislo INTEGER), then inserts the participants (table ucastnici, column jmeno), the filings (podani: cislo, strana, castka) and the decisions (rozhodnuti: cislo, stav). Add triggers: 1) a claim for 0 coins or less is silently refused, 2) every accepted claim writes the action podana with its number into the log, 3) every real change of state writes an action with the new state. A decision that does not change the state is not recorded."),
+        ("Soudkyně Lex chce protokol, který nejde obejít. Skript zakládá strany, žaloby a denik (akce TEXT, cislo INTEGER), pak vkládá účastníky (tabulka ucastnici, sloupec jmeno), podání (podani: cislo, strana, castka) a rozhodnutí (rozhodnuti: cislo, stav). Doplň triggery: 1) žaloba o 0 zlaťáků nebo méně se tiše nepřijme, 2) každá přijatá žaloba zapíše do deníku akci podana s číslem, 3) každá skutečná změna stavu zapíše do deníku nový stav jako akci, zase s číslem. Rozhodnutí, které stav nemění, se nezapisuje. Stav je v rozhodnutí vždy vyplněný.",
+         "Judge Lex wants a record that cannot be bypassed. The script creates the parties, the claims and the log denik (akce TEXT, action, and cislo INTEGER), then inserts the participants (table ucastnici, column jmeno), the filings (podani: cislo, strana, castka) and the decisions (rozhodnuti: cislo, stav). Add triggers: 1) a claim for 0 coins or less is silently refused, 2) every accepted claim writes the action podana with its number into the log, 3) every real change of state writes the new state as an action, again with the number. A decision that does not change the state is not recorded. A decision always has its state filled in."),
         starter=code("""
             CREATE TABLE strany (jmeno TEXT PRIMARY KEY);
             CREATE TABLE zaloby (
@@ -228,25 +228,25 @@ def fill(s):
 
     # ---- malé úlohy polních úkolů
 
-    s.field(14, ("Po každém vložení do tabulky hosti (jmeno) má přibýt řádek v knize (jmeno). Skript vkládá z tabulky prisli.", "After every insert into hosti (jmeno) a row must appear in kniha (jmeno). The script inserts from prisli."),
+    s.field(14, ("Po každém vložení do tabulky hosti (jmeno) má v tabulce kniha (jmeno) přibýt řádek se stejným jménem. Skript vkládá z tabulky prisli.", "After every insert into hosti (jmeno) a row with the same name must appear in kniha (jmeno). The script inserts from prisli."),
         starter="CREATE TABLE hosti (jmeno TEXT);\nCREATE TABLE kniha (jmeno TEXT);\nCREATE TRIGGER t AFTER INSERT ON hosti BEGIN INSERT INTO kniha VALUES (NEW.jmeno || '!'); END;\nINSERT INTO hosti SELECT jmeno FROM prisli;\nSELECT jmeno FROM kniha;\n",
         solution="CREATE TABLE hosti (jmeno TEXT);\nCREATE TABLE kniha (jmeno TEXT);\nCREATE TRIGGER t AFTER INSERT ON hosti BEGIN INSERT INTO kniha VALUES (NEW.jmeno); END;\nINSERT INTO hosti SELECT jmeno FROM prisli;\nSELECT jmeno FROM kniha;\n",
         tests=[show_rows({"prisli": table("jmeno", ["Ida"])}, [["Ida"]]), show_rows({"prisli": table("jmeno", ["Lex"], ["Ota"])}, [["Lex"], ["Ota"]]),
                hide_rows({"prisli": table("jmeno")}, [])])
-    s.field(14, ("Trigger má po vložení do sklad(kusy) přičíst hodnotu do soucet(celkem). Tabulka vstup má sloupec kusy.", "After an insert into sklad(kusy) the trigger should add the value to soucet(celkem). The table vstup has the column kusy."),
+    s.field(14, ("Po každém vložení do tabulky sklad (kusy) má trigger přičíst vložené kusy k číslu v tabulce soucet (celkem). Tabulka vstup má sloupec kusy.", "After every insert into sklad (kusy) the trigger should add the inserted pieces to the number in soucet (celkem). The table vstup has the column kusy."),
         starter="CREATE TABLE sklad (kusy INTEGER);\nCREATE TABLE soucet (celkem INTEGER);\nINSERT INTO soucet VALUES (0);\nCREATE TRIGGER t AFTER INSERT ON sklad BEGIN UPDATE soucet SET celkem = NEW.kusy; END;\nINSERT INTO sklad SELECT kusy FROM vstup;\nSELECT celkem FROM soucet;\n",
         solution="CREATE TABLE sklad (kusy INTEGER);\nCREATE TABLE soucet (celkem INTEGER);\nINSERT INTO soucet VALUES (0);\nCREATE TRIGGER t AFTER INSERT ON sklad BEGIN UPDATE soucet SET celkem = celkem + NEW.kusy; END;\nINSERT INTO sklad SELECT kusy FROM vstup;\nSELECT celkem FROM soucet;\n",
         tests=[show_rows({"vstup": table("kusy", [3], [4])}, [[7]]), show_rows({"vstup": table("kusy", [2], [2], [5])}, [[9]]), hide_rows({"vstup": table("kusy")}, [[0]])])
-    s.field(14, ("Trigger má po smazání řádku z veci(nazev) uložit název do kos(nazev). Maže se vše z tabulky veci.", "After a row is deleted from veci(nazev) the trigger should keep the name in kos(nazev). Everything in veci is deleted."),
+    s.field(14, ("Skript smaže všechno z tabulky veci (nazev). Trigger má název každé smazané věci uložit do tabulky kos (nazev).", "The script deletes everything from veci (nazev). The trigger should keep the name of every deleted thing in kos (nazev)."),
         starter="CREATE TABLE kos (nazev TEXT);\nCREATE TRIGGER t AFTER DELETE ON veci BEGIN INSERT INTO kos VALUES (NEW.nazev); END;\nDELETE FROM veci;\nSELECT nazev FROM kos;\n",
         solution="CREATE TABLE kos (nazev TEXT);\nCREATE TRIGGER t AFTER DELETE ON veci BEGIN INSERT INTO kos VALUES (OLD.nazev); END;\nDELETE FROM veci;\nSELECT nazev FROM kos;\n",
         tests=[show_rows({"veci": table("nazev", ["klíč"])}, [["klíč"]]), show_rows({"veci": table("nazev", ["meč"], ["štít"])}, [["meč"], ["štít"]]),
                hide_rows({"veci": table("nazev")}, [])])
-    s.field(14, ("Trigger má nepřijmout záporné hodnoty do cisla(x). Tabulka vstup má sloupec x.", "The trigger should refuse negative values in cisla(x). The table vstup has the column x."),
+    s.field(14, ("Trigger nemá do tabulky cisla (x) pustit záporná čísla, všechna ostatní ano. Tabulka vstup má sloupec x.", "The trigger should keep negative numbers out of cisla (x) and let all the others in. The table vstup has the column x."),
         starter="CREATE TABLE cisla (x INTEGER);\nCREATE TRIGGER t BEFORE INSERT ON cisla WHEN NEW.x <= 0 BEGIN SELECT RAISE(IGNORE); END;\nINSERT INTO cisla SELECT x FROM vstup;\nSELECT x FROM cisla;\n",
         solution="CREATE TABLE cisla (x INTEGER);\nCREATE TRIGGER t BEFORE INSERT ON cisla WHEN NEW.x < 0 BEGIN SELECT RAISE(IGNORE); END;\nINSERT INTO cisla SELECT x FROM vstup;\nSELECT x FROM cisla;\n",
         tests=[show_rows({"vstup": table("x", [4], [-1], [0])}, [[4], [0]]), show_rows({"vstup": table("x", [-5], [6])}, [[6]]), hide_rows({"vstup": table("x", [0])}, [[0]])])
-    s.field(14, ("Kniha(cislo) odkazuje na autor(id). Vlož autora dřív než knihu. Data: vstup(autor, kniha).", "Kniha(cislo) refers to autor(id). Insert the author before the book. Data: vstup(autor, kniha)."),
+    s.field(14, ("Sloupec autor v tabulce kniha (cislo, autor) odkazuje na autor (id), jenže skript skončí chybou cizího klíče. Data jsou v tabulce vstup (autor, kniha).", "The column autor in kniha (cislo, autor) refers to autor (id), but the script ends with a foreign key error. The data is in the table vstup (autor, kniha)."),
         starter="CREATE TABLE autor (id INTEGER PRIMARY KEY);\nCREATE TABLE kniha (cislo INTEGER, autor INTEGER REFERENCES autor (id));\nINSERT INTO kniha SELECT kniha, autor FROM vstup;\nINSERT INTO autor SELECT autor FROM vstup;\nSELECT cislo, autor FROM kniha;\n",
         solution="CREATE TABLE autor (id INTEGER PRIMARY KEY);\nCREATE TABLE kniha (cislo INTEGER, autor INTEGER REFERENCES autor (id));\nINSERT INTO autor SELECT autor FROM vstup;\nINSERT INTO kniha SELECT kniha, autor FROM vstup;\nSELECT cislo, autor FROM kniha;\n",
         tests=[show_rows({"vstup": table("autor kniha", [1, 10])}, [[10, 1]]), show_rows({"vstup": table("autor kniha", [2, 20], [3, 30])}, [[20, 2], [30, 3]]),
