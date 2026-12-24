@@ -33,7 +33,7 @@ def fill(js):
         defend(("Světlo v tmavé rokli", "A Light in the Dark Gorge"),
             ("Ozvěna vede do rokle a tam nikdy nesvítí slunce. Já tam půjdu, když budeš držet pochodeň. Nedej ji zhasnout, jinak se rozběhnu a narazím do skály. Hlasitě.",
              "The echo leads into a gorge where the sun never shines. I shall go if you hold the torch. Do not let it go out or I shall run and hit a rock. Loudly."),
-            ("Vydržela pochodeň i já. Našel jsem ozvěnu, je to jen dutina ve skále. Někdo v ní mluví, když se nikdo nedívá.",
+            ("Pochodeň vydržela a já taky. Našel jsem ozvěnu, je to jen dutina ve skále. Někdo v ní mluví, když se nikdo nedívá.",
              "The torch held, and so did I. I found the echo, it is just a hollow in the rock. Someone talks in it when nobody is looking."),
             object="torch", prompt=("Držet pochodeň v rokli", "Hold the torch in the gorge"),
             waves=[("goblin", 2), ("skeleton", 2), ("goblin", 3)], goal=("Temná rokle", "The dark gorge")),
