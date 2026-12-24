@@ -87,6 +87,8 @@ func prefix() -> Dictionary:
 		if is_vla(t):
 			error(token,"Pole proměnné délky nejde takhle vytvořit.","A variable length array cannot be created this way.")
 		a = initializer(t)
+		if a.k != "init":
+			a = {"k":"init","line":token.line,"t":t,"items":[{"offset":0,"t":t,"e":a}]}
 		a.lv = true
 	else:
 		a = primary()

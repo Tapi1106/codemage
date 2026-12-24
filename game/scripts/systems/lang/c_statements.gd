@@ -199,7 +199,10 @@ class Length extends Statement:
 	func run(m, f: Array) -> int:
 		m.steps += cost
 		var n: int = e.ev(m,f)
-		if not m.halt and (n <= 0 or n > M.MAX_BYTES):
+		if n > M.MAX_BYTES:
+			m.line = line
+			m.budget(n)
+		elif not m.halt and n <= 0:
 			m.fail_at(line,"Pole nemůže mít %d prvků." % n,"An array cannot have %d elements." % n,"Velikost pole musí být kladná.","The array size must be positive.")
 		f[slot] = n
 		return HALT if m.halt else NEXT
