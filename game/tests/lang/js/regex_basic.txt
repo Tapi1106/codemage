@@ -1,0 +1,21 @@
+true 120 [ '120', '85' ] 14
+Mág Tobias má 120 zl, mág Elena 85 zl. Mág Tobias má 240 zlatých, mág Elena 170 zlatých.
+[
+  '2024-03-07',
+  '2024',
+  '03',
+  '07',
+  index: 0,
+  input: '2024-03-07',
+  groups: undefined
+]
+2024 03 Jan Novak
+[ 'a', 'b', 'c' ] [ 'a', 'b', 'c' ] [ 'a', '1', 'b', '2', '' ]
+x=1 x 1 0
+yy=22 yy 22 4
+1 2
+2 3
+5 6
+6 7
+null null true true true
+/o/g /a\/b/gi o g /a+b/i true

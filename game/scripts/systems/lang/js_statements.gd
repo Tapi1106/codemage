@@ -4,6 +4,7 @@ extends RefCounted
 
 const V := preload("res://scripts/systems/lang/js_values.gd")
 const Nodes := preload("res://scripts/systems/lang/js_nodes.gd")
+const Defs := preload("res://scripts/systems/lang/js_definitions.gd")
 
 enum { NORMAL, BREAK, CONTINUE, RETURN, FAIL }
 
@@ -48,7 +49,7 @@ class Declaration extends Statement:
 		parts = targets
 		for part in parts:
 			over(part)
-			if part[1] != null and (part[0] is Nodes.ArrayPattern or part[0] is Nodes.ObjectPattern):
+			if part[1] != null and (part[0] is Defs.ArrayPattern or part[0] is Defs.ObjectPattern):
 				part[0].source = part[1].describe()
 
 	func exec(rt, scope: V.Scope) -> int:
@@ -58,15 +59,16 @@ class Declaration extends Statement:
 			var value: Variant = part[1].eval(rt, scope) if part[1] != null else null
 			if rt._failed:
 				return FAIL
-			part[0].assign_to(rt, scope, value, true)
+			if part[1] != null or not (part[0] is Nodes.Name and part[0].kind == "var"):
+				part[0].assign_to(rt, scope, value, true)
 		return FAIL if rt._failed else NORMAL
 
 
 class ClassDeclaration extends Statement:
 	var target: Nodes.Name
-	var node: Nodes.ClassNode
+	var node: Defs.ClassNode
 
-	func _init(name: Nodes.Name, what: Nodes.ClassNode) -> void:
+	func _init(name: Nodes.Name, what: Defs.ClassNode) -> void:
 		target = name
 		node = what
 		over([node])
@@ -119,7 +121,35 @@ class If extends Statement:
 		return other.exec(rt, scope) if other != null else NORMAL
 
 
-class While extends Statement:
+## Cyklus, který může mít jméno pro break a continue.
+class Loop extends Statement:
+	var labels: Array = []
+
+	## Patří break nebo continue tomuhle cyklu, ne některému okolo?
+	func owns(rt) -> bool:
+		if rt._label.is_empty():
+			return true
+		if not rt._label in labels:
+			return false
+		rt._label = ""
+		return true
+
+
+## Blok nebo jiný příkaz se jménem, ze kterého jde odejít přes break.
+class Labeled extends Loop:
+	var body: Statement
+
+	func _init(what: Statement, names: Array) -> void:
+		body = what
+		labels = names
+		over([body])
+
+	func exec(rt, scope: V.Scope) -> int:
+		var code := body.exec(rt, scope)
+		return NORMAL if code == BREAK and not rt._label.is_empty() and owns(rt) else code
+
+
+class While extends Loop:
 	var condition: Nodes.Expr
 	var body: Statement
 	var body_first := false         ## do … while
@@ -145,19 +175,20 @@ class While extends Statement:
 			var before: int = rt._stats.actions
 			code = body.exec(rt, scope)
 			rt.loop_pass(before)
-			if code == BREAK:
+			if code != NORMAL:
+				if code >= RETURN or not owns(rt):
+					break
+				var ends := code == BREAK
 				code = NORMAL
-				break
-			if code >= RETURN:
-				break
-			code = NORMAL
+				if ends:
+					break
 			if not rt.tick():
 				break
 		rt.leave_loop()
 		return FAIL if rt._failed else code
 
 
-class For extends Statement:
+class For extends Loop:
 	var start: Statement
 	var condition: Nodes.Expr
 	var update: Nodes.Expr
@@ -190,12 +221,13 @@ class For extends Statement:
 			var before: int = rt._stats.actions
 			code = body.exec(rt, scope)
 			rt.loop_pass(before)
-			if code == BREAK:
+			if code != NORMAL:
+				if code >= RETURN or not owns(rt):
+					break
+				var ends := code == BREAK
 				code = NORMAL
-				break
-			if code >= RETURN:
-				break
-			code = NORMAL
+				if ends:
+					break
 			# Každý průchod má vlastní kopii proměnných, aby si uzávěra pamatovala svou hodnotu.
 			if data.fresh:
 				scope = V.Scope.new(scope.vars.duplicate(), scope.parent)
@@ -209,10 +241,11 @@ class For extends Statement:
 
 
 ## for (… of …) a for (… in …)
-class ForEach extends Statement:
+class ForEach extends Loop:
 	var target: RefCounted
 	var declares: bool
 	var by_key: bool
+	var awaits := false             ## for await
 	var source: Nodes.Expr
 	var body: Statement
 	var data: RefCounted
@@ -236,7 +269,7 @@ class ForEach extends Statement:
 		if by_key:
 			cursor = V.Cursor.new(rt.new_array(rt.enumerable_keys(value)), "values")
 		else:
-			cursor = rt.iterate(value, source.describe())
+			cursor = rt.iterate_async(value, source.describe()) if awaits else rt.iterate(value, source.describe())
 		if rt._failed:
 			rt.locate(source)
 			return FAIL
@@ -248,41 +281,60 @@ class ForEach extends Statement:
 			var inside: V.Scope = data.enter(rt, scope)
 			target.assign_to(rt, inside, cursor.current, declares)
 			if rt._failed:
+				rt.close_quietly(cursor)
 				break
 			var before: int = rt._stats.actions
 			code = body.exec(rt, inside)
 			rt.loop_pass(before)
-			if code == BREAK:
-				code = NORMAL
-				break
-			if code >= RETURN:
-				break
-			code = NORMAL
+			if code != NORMAL:
+				var ends := code != CONTINUE
+				if code < RETURN and owns(rt):
+					code = NORMAL
+				else:
+					ends = true
+				if ends:
+					_leave(rt, cursor)
+					break
 		rt.leave_loop()
 		return FAIL if rt._failed else code
+
+	## Odchod před koncem: iterátor dostane return(), generátor dokončí finally.
+	func _leave(rt, cursor: V.Cursor) -> void:
+		if rt._failed:
+			rt.close_quietly(cursor)
+			return
+		var returned: Variant = rt._return_value
+		cursor.close(rt)
+		rt._return_value = returned
 
 
 class Jump extends Statement:
 	var code: int
+	var label := ""
 
 	func _init(how: int) -> void:
 		code = how
 
 	func exec(rt, _scope: V.Scope) -> int:
+		rt._label = label
 		return code if rt.step(line) else FAIL
 
 
 class Return extends Statement:
 	var value: Nodes.Expr
+	var awaits := false             ## async generátor na vrácenou hodnotu nejdřív počká
 
 	func _init(what: Nodes.Expr) -> void:
 		value = what
 		over([value])
+		height += 3
 
 	func exec(rt, scope: V.Scope) -> int:
 		if not rt.step(line):
 			return FAIL
 		var out: Variant = value.eval(rt, scope) if value != null else null
+		if awaits and not rt._failed:
+			out = rt.wait_for(out)
 		if rt._failed:
 			return FAIL
 		rt._return_value = out
@@ -332,8 +384,9 @@ class Try extends Statement:
 		if cleanup == null or (rt._failed and rt._exception.is_empty()):
 			return code
 		# finally proběhne i po chybě nebo návratu a obojí pak pokračuje, pokud samo neskončí jinak.
-		var pending := [rt._failed, rt._error, rt._exception, rt._thrown, rt._return_value]
-		rt.catch_error()
+		var pending := [rt._failed, rt._error, rt._exception, rt._thrown, rt._return_value, rt._label]
+		rt._label = ""
+		rt.clear_failure()
 		var end := cleanup.exec(rt, scope)
 		if end != NORMAL:
 			return end
@@ -342,6 +395,7 @@ class Try extends Statement:
 		rt._exception = pending[2]
 		rt._thrown = pending[3]
 		rt._return_value = pending[4]
+		rt._label = pending[5]
 		return code
 
 
@@ -385,7 +439,7 @@ class Switch extends Statement:
 			return NORMAL
 		for i in range(first, cases.size()):
 			var code := run_list(rt, cases[i][1], scope)
-			if code == BREAK:
+			if code == BREAK and rt._label.is_empty():
 				return NORMAL
 			if code != NORMAL:
 				return code

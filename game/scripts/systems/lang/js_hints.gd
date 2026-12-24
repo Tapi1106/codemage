@@ -37,11 +37,11 @@ const FOREIGN := {
 	"sleep": ["Kouzlo počká přes wait(sekundy).", "Pause a spell with wait(seconds)."],
 }
 ## Skutečná jména JavaScriptu nebo prohlížeče, která tu nejsou.
-const UNSUPPORTED := ["Promise", "RegExp", "Symbol", "Date", "BigInt", "Proxy", "Reflect", "WeakMap", "WeakSet", "WeakRef",
-	"Intl", "setInterval", "clearInterval", "setImmediate", "clearImmediate", "structuredClone", "require", "module", "exports",
-	"process", "globalThis", "window", "document", "fetch", "eval", "Function", "Iterator", "Int8Array", "Uint8Array", "Int32Array",
-	"Uint32Array", "Float32Array", "Float64Array", "ArrayBuffer", "AggregateError", "encodeURIComponent", "decodeURIComponent",
-	"confirm", "localStorage", "Atomics", "DataView", "SharedArrayBuffer", "Buffer", "global", "performance", "navigator"]
+const UNSUPPORTED := ["Proxy", "WeakRef", "FinalizationRegistry", "require", "module", "exports", "process", "globalThis", "window", "document",
+	"fetch", "eval", "Function", "Iterator", "Int8Array", "Uint8Array", "Uint8ClampedArray", "Int16Array", "Uint16Array", "Int32Array",
+	"Uint32Array", "Float32Array", "Float64Array", "BigInt64Array", "BigUint64Array", "ArrayBuffer", "confirm", "localStorage", "Atomics",
+	"DataView", "SharedArrayBuffer", "Buffer", "global", "navigator", "URL", "URLSearchParams", "TextEncoder", "TextDecoder", "crypto",
+	"requestAnimationFrame", "escape", "unescape", "AbortController", "Temporal"]
 const LENGTH_TYPOS := ["lenght", "lengh", "legth", "lenth", "leght", "lengt", "Length"]
 ## Slova, kterými v jiných jazycích začíná deklarace.
 const TYPES := ["int", "double", "float", "string", "String", "bool", "boolean", "char", "auto", "long", "number", "Number",

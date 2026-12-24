@@ -26,7 +26,7 @@ static func to_text(value: float) -> String:
 		return "Infinity" if value > 0 else "-Infinity"
 	if absf(value) < 1e15 and value == floorf(value):
 		return str(int(value))
-	var decimal := _shortest(absf(value))
+	var decimal := shortest(absf(value))
 	return ("-" if value < 0 else "") + _layout(decimal[0], decimal[1])
 
 
@@ -44,7 +44,7 @@ static func _layout(digits: String, point: int) -> String:
 
 
 ## Nejkratší zápis, který se přečte jako stejné číslo: [číslice, pozice desetinné tečky].
-static func _shortest(value: float) -> Array:
+static func shortest(value: float) -> Array:
 	var quick := _split(String.num_scientific(value))
 	if quick[0].length() <= 15:
 		return quick
@@ -153,14 +153,51 @@ static func precision(value: float, count: int) -> String:
 	return sign_text + "0." + "0".repeat(-exponent - 1) + digits
 
 
-## Celé číslo v jiné soustavě.
+## Číslo v jiné soustavě. Za tečkou je tolik číslic, kolik jich rozliší od sousedních čísel (postup podle V8).
 static func in_base(value: float, base: int) -> String:
 	var rest := absf(value)
+	var whole := floorf(rest)
+	var fraction := rest - whole
+	var small := maxf(0.5 * (_step(rest, 1) - rest), _step(0.0, 1))
+	var digits := []
+	if fraction >= small:
+		while true:
+			fraction *= base
+			small *= base
+			var digit := int(fraction)
+			digits.append(digit)
+			fraction -= digit
+			if (fraction > 0.5 or (fraction == 0.5 and digit & 1)) and fraction + small > 1.0:
+				while not digits.is_empty() and digits[-1] + 1 >= base:
+					digits.pop_back()
+				if digits.is_empty():
+					whole += 1.0
+				else:
+					digits[-1] += 1
+				break
+			if fraction < small:
+				break
 	var out := ""
-	while rest >= 1.0:
-		out = DIGITS[int(fmod(rest, base))] + out
-		rest = floorf(rest / base)
-	return ("-" if value < 0 else "") + ("0" if out.is_empty() else out)
+	while whole >= 9007199254740992.0:
+		whole /= base
+		out = "0" + out
+	whole = floorf(whole)
+	while whole >= 1.0:
+		out = DIGITS[int(fmod(whole, base))] + out
+		whole = floorf(whole / base)
+	var tail := "".join(digits.map(func(digit): return DIGITS[digit]))
+	return ("-" if value < 0 else "") + ("0" if out.is_empty() else out) + ("." + tail if not tail.is_empty() else "")
+
+
+## Zápis s exponentem (toExponential). places < 0 znamená tolik číslic, kolik je potřeba.
+static func exponential(value: float, places: int) -> String:
+	var decimal := ["0", 1]
+	if value != 0.0:
+		var bits := _bits(absf(value))
+		decimal = shortest(absf(value)) if places < 0 else round_digits(exact_digits(bits[0], bits[1]), places + 1)
+	var digits: String = decimal[0].rpad(places + 1, "0")
+	var exponent: int = decimal[1] - 1
+	return "%s%s%se%s%d" % ["-" if value < 0 else "", digits[0], "." + digits.substr(1) if digits.length() > 1 else "", "+" if exponent >= 0 else "-", absi(exponent)]
 
 
 # ---------------------------------------------------------------- desítkový rozvoj

@@ -1,0 +1,11 @@
+(?:) /(?:)/ a[b]c abb$acc
+-a-a-a- [ 'a', 'b', 'c' ] [ 'a', 'b', 'c' ] [ '' ] []
+[ 'b', undefined, 'b', index: 0, input: 'b', groups: undefined ] [ 'a', undefined, index: 0, input: 'a', groups: undefined ]
+true 2 false 0
+true true false
+SyntaxError Invalid regular expression: /(/: Unterminated group
+SyntaxError Invalid flags supplied to RegExp constructor 'gg'
+TypeError String.prototype.replaceAll called with a non-global RegExp argument
+TypeError String.prototype.matchAll called with a non-global RegExp argument
+[Object: null prototype] { n: undefined } true a\.b\*c
+42 17 ab12|ab|12|0|ab12

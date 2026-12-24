@@ -1,0 +1,11 @@
+const text = "Mág Tobias má 120 zlatých, mág Elena 85 zlatých.";
+console.log(/\d+/.test(text), text.match(/\d+/)[0], text.match(/\d+/g), text.search(/\d/));
+console.log(text.replace(/zlatých/g, "zl"), text.replace(/\d+/g, n => n * 2));
+console.log("2024-03-07".match(/(\d{4})-(\d{2})-(\d{2})/));
+const { groups: { rok, mesic } } = "2024-03-07".match(/(?<rok>\d{4})-(?<mesic>\d{2})/);
+console.log(rok, mesic, "Novak Jan".replace(/(\w+) (\w+)/, "$2 $1"));
+console.log("a1b22c".split(/\d+/), "a, b;c".split(/[,;]\s*/), "a1b2".split(/(\d)/));
+for (const m of "x=1;yy=22".matchAll(/(\w+)=(\d+)/g)) console.log(m[0], m[1], m[2], m.index);
+const re = /o/g; let m; while ((m = re.exec("foo boo")) !== null) console.log(m.index, re.lastIndex);
+console.log("nic".match(/x/), "nic".match(/x/g), /a/i.test("A"), /^b/m.test("a\nb"), /a.b/s.test("a\nb"));
+console.log(re, String(/a\/b/gi), re.source, re.flags, new RegExp("a+b", "i"), new RegExp("\\d+").test("a5"));

@@ -1,0 +1,8 @@
+první
+→ 1
+→ druhý
+třetí
+dělník 0 úloha 0
+dělník 0 úloha 2
+dělník 1 úloha 1
+[ 0, 1, 4 ]

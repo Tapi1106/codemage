@@ -1,0 +1,10 @@
+const mail = /^[\w.+-]+@[\w-]+\.[\w.]+$/;
+for (const e of ["a@b.cz", "a.b+c@firma.co.uk", "bez zavináče", "@b.cz", "a@b"]) console.log(e.padEnd(20), mail.test(e));
+const tel = /^(\+420)?\s?(\d{3})\s?(\d{3})\s?(\d{3})$/;
+console.log("+420 777 123 456".match(tel).slice(1), tel.exec("777123456")[1], tel.test("77712345"));
+const heslo = h => /[A-Z]/.test(h) && /\d/.test(h) && h.length >= 8 && !/\s/.test(h);
+console.log(heslo("Tajne123"), heslo("tajne123"), heslo("Taj 1234"));
+console.log("camelCaseText".replace(/([A-Z])/g, "_$1").toLowerCase(), "snake_case_text".replace(/_(\w)/g, (_, c) => c.toUpperCase()));
+console.log("1234567.891".replace(/\B(?=(\d{3})+(?!\d))/g, " "), "aabbcc".replace(/(.)\1/g, "[$1]"));
+console.log("  víc   mezer ".trim().split(/\s+/), "<b>tučně</b>".replace(/<[^>]+>/g, ""), "a.b.c".replaceAll(".", "-"));
+console.log("Příliš žluťoučký".match(/\w+/g), "Příliš žluťoučký".match(/\p{L}+/gu), "ěšč".normalize("NFD").replace(/[\u0300-\u036f]/g, ""));

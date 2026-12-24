@@ -1,0 +1,12 @@
+druhý
+var 3
+var 3
+var 3
+let 0
+let 1
+let 2
+vnořený
+tik 1
+tik 2
+args x 2
+tik 3

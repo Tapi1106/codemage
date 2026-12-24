@@ -1,0 +1,7 @@
+Adam ányz auto cibule čáp ďábel dům éra eso had chata ibis ňadro nos ruka řeka sova šnek ucho úl zebra žába
+Adam auto chata cibule dům eso had ibis nos ruka sova ucho zebra ányz éra úl čáp ďábel ňadro řeka šnek žába
+Adam ányz auto cibule čáp ďábel dům éra eso had chata ibis ňadro nos ruka řeka sova šnek ucho úl zebra žába
+-1 1 0 -1 -1 -1
+[ '1', '2', '9', '10' ] 0
+[ 'Cimrman', 'Černý', 'Hus', 'Chalupa', 'Žižka' ]
+1 -1 -1 -1

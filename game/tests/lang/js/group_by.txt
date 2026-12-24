@@ -1,0 +1,12 @@
+[Object: null prototype] {
+  'zbraň': [ { n: 'meč', t: 'zbraň', c: 50 }, { n: 'luk', t: 'zbraň', c: 40 } ],
+  'jídlo': [ { n: 'jablko', t: 'jídlo', c: 2 } ]
+} [ 'zbraň', 'jídlo' ] 2
+Map(2) {
+  true => [ { n: 'meč', t: 'zbraň', c: 50 }, { n: 'luk', t: 'zbraň', c: 40 } ],
+  false => [ { n: 'jablko', t: 'jídlo', c: 2 } ]
+} [ 'meč', 'luk' ]
+[Object: null prototype] { 'sudé': [ 1, 3 ], 'liché': [ 2, 4 ] }
+zbraň 90
+jídlo 2
+4 [Object: null prototype] {}

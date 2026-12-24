@@ -1,0 +1,8 @@
+undefined function undefined
+6 undefined 1
+ano
+3
+[ 3, 3, 3 ]
+uvnitř
+6
+2

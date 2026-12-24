@@ -1,0 +1,14 @@
+[AsyncFunction: hlavni] Promise { <pending> } object
+{ id: 1, jmeno: 'mág 1' }
+{ id: 1, jmeno: 'mág 1' }
+RangeError id 3
+hotovo
+RangeError id 3
+hotovo
+[ 'mág 1', 'mág 2' ]
+[ 'mág 1', 'mág 2' ]
+postupně 2
+postupně 2
+postupně 1
+konec
+postupně 1

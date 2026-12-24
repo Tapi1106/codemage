@@ -6,7 +6,7 @@ const Precise := preload("res://scripts/systems/lang/js_precise.gd")
 ## Text místo čísla: GDScript zápisy konstant zaokrouhluje nepřesně.
 const CONSTANTS := {"E": "2.718281828459045", "LN10": "2.302585092994046", "LN2": "0.6931471805599453", "LOG10E": "0.4342944819032518",
 	"LOG2E": "1.4426950408889634", "PI": "3.141592653589793", "SQRT1_2": "0.7071067811865476", "SQRT2": "1.4142135623730951"}
-const ONE := ["abs", "acos", "acosh", "asin", "asinh", "atan", "atanh", "cbrt", "ceil", "clz32", "cos", "cosh", "exp", "expm1", "floor",
+const ONE := ["abs", "acos", "acosh", "asin", "asinh", "atan", "atanh", "cbrt", "ceil", "clz32", "cos", "cosh", "exp", "expm1", "floor", "fround",
 	"log", "log10", "log1p", "log2", "round", "sign", "sin", "sinh", "sqrt", "tan", "tanh", "trunc"]
 const MANY := ["atan2", "hypot", "imul", "max", "min", "pow"]
 
@@ -202,3 +202,8 @@ static func of_min(values: Array) -> float:
 
 static func of_pow(values: Array) -> float:
 	return Precise.power(_item(values, 0), _item(values, 1))
+
+
+## Nejbližší číslo s poloviční přesností (32 bitů).
+static func of_fround(x: float) -> float:
+	return PackedFloat32Array([x])[0]

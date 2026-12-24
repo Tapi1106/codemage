@@ -1,0 +1,14 @@
+14 [
+  'byl',  'jednou', 'jeden',
+  'král', 'král',   'měl',
+  'tři',  'syny',   'a',
+  'tři',  'koně',   'a',
+  'co',   'dál'
+]
+[ [ 'král', 2 ], [ 'tři', 2 ], [ 'a', 2 ] ] [ 'a', 'byl', 'co', 'dál', 'jeden' ]
+  1: Byl jednou jeden král.
+  2: Král měl tři syny a tři koně!  A co dál? 3
+Malý Černý Kůň b c 97 Hi [ 'a', 'b' ]
+Dkrm Vyhwh Ahoj
+% a%20b%26%C4%8D%2F%C4%8F č http://x.cz/%C4%9B?a=1&b=2 -1 SS 1 120 ho o o
+tab	konec\ [ 'tab\t', 'uv"o"z', "it's", `a'b"c`, 'nl\n' ] 1 x | x1null 4 false
