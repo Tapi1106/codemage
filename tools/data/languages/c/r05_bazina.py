@@ -96,8 +96,8 @@ def fill(c):
                 "Start with the first item as the winner, not with zero. A new winner has to be strictly dearer.")])
 
     c.fix("r5_q04", "fisher", ("Oprav: pytel navíc", "Fix: one sack too many"),
-        ("Rybář sčítá ryby v sítích. Funkce čte o jedno políčko dál, než pole sahá, a to program zastaví. Najdi chybu.",
-         "The fisher totals the fish in the nets. The function reads one slot past the end of the array and that stops the program. Find the mistake."),
+        ("Rybář sčítá ryby ve všech sítích. Funkce čte o jedno políčko dál, než pole sahá. Ve hře se tím běh zastaví. Oprav cyklus, aby prázdné pole dalo součet 0.",
+         "The fisher counts all the fish in the nets. The function reads one slot past the end of the array, which stops it in the game. Fix the loop so an empty array gives a total of 0."),
         entry="v_sitich",
         starter=code("""
             int v_sitich(const int *ryby, int site) {
@@ -122,8 +122,8 @@ def fill(c):
                ("Poslední platný index je o jedna menší než délka.", "The last valid index is one less than the length.")])
 
     c.write("r5_q05", "witch", ("Napiš: kolikrát je tam písmeno", "Write: how many times the letter appears"),
-        ("Čarodějnice Runa počítá, kolikrát se ve jménu byliny opakuje dané písmeno. Text končí nulou, délku zjistíš přes strlen z <string.h>.",
-         "Witch Runa counts how often a given letter appears in the name of a herb. The string ends with a zero and strlen from <string.h> gives its length."),
+        ("Runa chce vědět, kolikrát se dané písmeno objeví ve jménu byliny. Počítej jen přesné shody. Velké a malé písmeno se liší. Konec řetězce označuje znak '\\0'. Jeho délku můžeš zjistit funkcí strlen z <string.h>.",
+         "Runa wants to know how often a given letter occurs in a herb’s name. Count exact matches. Upper- and lower-case letters are distinct. The string ends at '\\0'. You can get its length with strlen from <string.h>."),
         entry="kolikrat",
         starter=code("""
             #include <string.h>
@@ -172,8 +172,8 @@ def fill(c):
                 "A string ends at its zero wherever that is. The size of the array does not change.")])
 
     c.write("r5_q07", "ferryman", ("Napiš: cedule zrcadlově", "Write: the sign in the water"),
-        ("Převozník čte ceduli v odrazu na hladině, odzadu. Obrať text přímo v poli, které funkce dostane. Nic nevracej a nevytvářej druhé pole.",
-         "The ferryman reads the sign backwards in the reflection on the water. Reverse the text inside the array the function receives. Return nothing and make no second array."),
+        ("Převozník chce na břeh postavit ceduli, jejíž nápis se čte v odrazu. Obrať pořadí znaků přímo v předaném poli a koncovou nulu nech na místě. Funkce nic nevrací a vystačí s původním polem.",
+         "The ferryman wants to set up a sign that can be read in its reflection. Reverse the characters in the supplied array and leave the terminating zero in place. The function returns nothing and uses only the original array."),
         entry="obrat",
         starter=code("""
             #include <string.h>
@@ -203,8 +203,8 @@ def fill(c):
                 "Swapping needs one spare variable. The terminating zero stays where it is.")])
 
     c.fix("r5_q08", "witch", ("Oprav: zaklínadlo tam a zpátky", "Fix: the spell that reads both ways"),
-        ("Zaklínadlo funguje, jen když se čte stejně zepředu i zezadu. Funkce palindrom ale odmítá i slovo „anna“. Oprav ji.",
-         "The spell only works if it reads the same forwards and backwards. Yet palindrom rejects even the word \"anna\". Fix it."),
+        ("Zaklínadlo funguje, když se čte stejně zepředu i zezadu. Záleží na každém znaku. Prázdný text i jediný znak podmínku splňují. Funkce palindrom ale odmítá i slovo „anna“. Oprav ji.",
+         "The spell works if it reads the same forwards and backwards. Every character counts. An empty string and a single character both qualify. Yet palindrom rejects even “anna”. Fix it."),
         entry="palindrom",
         starter=code("""
             #include <stdbool.h>
@@ -363,12 +363,14 @@ def fill(c):
 
     # ---- malé úlohy polních úkolů
 
-    c.field(5, ("Vrať první prvek pole. Když je pole prázdné, vrať -1.", "Return the first item of the array. Return -1 when the array is empty."),
+    c.field(5, ("Převozník má seznam lístků v pořadí příchodu. Vrať první číslo, nebo -1, pokud nikdo nečeká.",
+                "The ferryman keeps tickets in arrival order. Return the first ticket number, or -1 if nobody is waiting."),
         entry="prvni",
         starter="int prvni(const int *pole, int n) {\n    if (n == 0) {\n        return -1;\n    }\n    return pole[1];\n}\n",
         solution="int prvni(const int *pole, int n) {\n    if (n == 0) {\n        return -1;\n    }\n    return pole[0];\n}\n",
         tests=[show([[4, 7], 2], 4), show([[], 0], -1), hide([[3], 1], 3)])
-    c.field(5, ("Vrať poslední prvek pole. Pole má aspoň jeden.", "Return the last item of the array. It has at least one."),
+    c.field(5, ("Runař zapisuje značky do pole. Vrať poslední zapsanou značku. Aspoň jedna v poli vždy je.",
+                "The runesmith records marks in an array. Return the last mark. There is always at least one."),
         entry="posledni",
         starter="int posledni(const int *pole, int n) {\n    return pole[n];\n}\n",
         solution="int posledni(const int *pole, int n) {\n    return pole[n - 1];\n}\n",
