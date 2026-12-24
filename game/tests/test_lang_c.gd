@@ -18,10 +18,28 @@ func test_gcc() -> void:
 		var result := c.compile(item.code)
 		assert_true(result.ok,item.name + str(result.diagnostics))
 		if result.ok:
-			var r := c.run("main",[],{"input":item.input})
+			var r := c.run("main",[],{"input":item.input,"max_steps":20000})
 			assert_true(r.ok,item.name+str(r.errors))
 			assert_eq(r.output,item.output,item.name)
 			assert_eq(r.value,0,item.name)
+
+
+## Programy, které musí skončit chybou: řádek, druh a začátek hlášky.
+func test_wrong_programs() -> void:
+	var cases: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/lang/c/errors.json"))
+	assert_gte(cases.size(),100)
+	for item in cases:
+		var c := Runtime.new()
+		var result := c.compile(item.code,{},"en")
+		assert_eq(result.ok,item.kind != "compile",item.name)
+		var errors: Array = result.diagnostics.filter(func(d): return d.severity == "error")
+		if result.ok:
+			var r := c.run("main",[],{"input":item.input,"max_steps":20000})
+			assert_eq(r.error_kind,item.kind,item.name)
+			errors = r.errors
+		if errors:
+			assert_eq(errors[0].line,int(item.line),item.name)
+			assert_eq(errors[0].message,item.message,item.name)
 
 
 func compiled(code: String) -> Runtime:
@@ -50,12 +68,8 @@ func test_compile_errors() -> void:
 		["int f(void){return 1;}\nint x=f();",2],
 		["int f(int x){\n static int y=x; return y;}",2],
 		["int f(void){typedef int I;return 0;}\nI n;",2],
-		["#include <stdio.h>\nvoid f(char *fmt){printf(fmt,1);}",2],
-		["void f(int n){\n int a[n]; }",2],
-		["union A {double d; int x;};",1],
 		["struct Node{struct Node next;};",1],
 		["int x[999999999];",1],
-		["#define SUM(x) ((x)+1)\nint i;",1],
 		["int f(void){\n return "+"9".repeat(500)+";}",2],
 		["int main(){\n return "+"(".repeat(600)+"3"+")".repeat(600)+";}",2],
 		["void f(void){\n"+"{".repeat(300)+"}".repeat(300)+"}",2],
@@ -123,7 +137,7 @@ func test_limits_and_stats() -> void:
 	assert_eq(r.error_kind,"step_limit")
 	r = c.run("f",[0])
 	assert_eq(r.error_kind,"runtime")
-	assert_eq(r.stats.recursion_depth,32)
+	assert_eq(r.stats.recursion_depth,256)
 	assert_eq(c.run("loop",[],{"max_steps":50000}).steps,20000)
 	c = compiled("""void heal(Mage *m,int n){if(n>0){mage_heal(m,1);heal(m,n-1);}}
 void cast(Mage *me,World *w){
@@ -315,7 +329,7 @@ int main(void){
  double d; memcpy(&d,&bits,sizeof d);
  printf("%e",d);
 }""")
-	assert_eq(c.run("main",[]).error_kind,"runtime")
+	assert_eq(c.run("main",[]).output,"inf")
 	c = compiled("#include <stdio.h>\nint main(void){ for(;;)printf(\"%1000d\",1); }")
 	assert_eq(c.run("main",[]).error_kind,"runtime")
 
@@ -336,3 +350,123 @@ int dice(void){return rand_between(1,6);}
 	assert_true(c.is_compiled())
 	assert_true(c.has_function("name"))
 	assert_false(c.has_function("malloc"))
+
+
+func outcome(code: String, opts := {}) -> Dictionary:
+	return compiled(code).run("main",[],opts)
+
+
+## Volání jde do 256 úrovní, i když je v nich hodně vnořených výrazů a bloků.
+func test_depth() -> void:
+	var bodies := {
+		"prostá":"return n ? f(n-1) : 7;",
+		"ve výrazu":"if (n > 0) { { { return 1+(0+(0+(0+(0+(0+(f(n-1)-1)))))); } } } return 7;",
+		"v cyklu":"for (int i = 0; i < 1; i++) { while (n > 0) { switch (n > 0) { case 1: do { return f(n-1); } while (1); } } } return 7;",
+		"s goto":"if (n == 0) goto konec; { int a[4] = {0}; a[0] = f(n-1); return a[0]; } konec: return 7;",
+	}
+	for name in bodies:
+		var c := compiled("int f(int n) { %s }" % bodies[name])
+		for depth in [16,100,200,255]:
+			var r := c.run("f",[depth])
+			assert_true(r.ok,"%s %d %s" % [name,depth,r.errors])
+			assert_eq(r.value,7,name)
+			assert_eq(r.stats.recursion_depth,depth+1)
+		for depth in [256,5000]:
+			var r := c.run("f",[depth])
+			assert_eq(r.error_kind,"runtime",name)
+			assert_string_contains(r.errors[0].message,"Příliš hluboké volání funkce f")
+
+
+## Porovnávací funkce qsort a bsearch může sama volat do hloubky, i další qsort.
+func test_depth_in_library() -> void:
+	var r := outcome("""#include <stdio.h>
+#include <stdlib.h>
+static int down(int n) { return n ? down(n-1) : 0; }
+static int cmp(const void *a, const void *b) { return down(200)+*(const int*)a-*(const int*)b; }
+static int nested(int n) { return n ? nested(n-1) : bsearch(&(int){2},(int[]){1,2,3},3,sizeof(int),cmp) != NULL; }
+int main(void) {
+	int a[] = {3,1,2};
+	qsort(a,3,sizeof *a,cmp);
+	printf("%d%d%d %d\\n",a[0],a[1],a[2],nested(50));
+	return 0;
+}""",{"max_steps":20000})
+	assert_true(r.ok,str(r.errors))
+	assert_eq(r.output,"123 1\n")
+	r = outcome("""#include <stdlib.h>
+static int cmp(const void *a, const void *b) { int x[] = {2,1}; (void)a; (void)b; qsort(x,2,sizeof *x,cmp); return 0; }
+int main(void) { int a[] = {3,1}; qsort(a,2,sizeof *a,cmp); return 0; }""")
+	assert_eq(r.error_kind,"runtime")
+	assert_string_contains(r.errors[0].message,"Příliš hluboké volání funkce cmp")
+
+
+func test_nested_expressions() -> void:
+	for n in [10,30,45]:
+		var r := outcome("int main(void) { int a = 1; return %sa%s; }" % ["(1+".repeat(n),")".repeat(n)])
+		assert_true(r.ok,str(r.errors))
+		assert_eq(r.value,n+1)
+	# Vnořený výraz na dně hluboké rekurze.
+	var c := compiled("int f(int n) { return n ? f(n-1) : %sn%s; }" % ["(1+".repeat(40),")".repeat(40)])
+	assert_eq(c.run("f",[250]).value,40)
+	for code in ["int main(void) { return %s1; }" % "!".repeat(400),"int main(void) { int a[1] = {0}; return a%s; }" % "[a".repeat(200),
+			"int main(void) { int x = 1; return %s0; }" % "x ? 1 : ".repeat(300),"int x = %s1%s;" % ["{".repeat(200),"}".repeat(200)],
+			"int %sx%s;" % ["(".repeat(200),")".repeat(200)],"struct a { ".repeat(200)]:
+		var wrong := Runtime.new()
+		assert_false(wrong.compile(code).ok,code.left(60))
+
+
+## Upozornění nesmí vytlačit chybu ze seznamu.
+func test_error_among_warnings() -> void:
+	var c := Runtime.new()
+	var result := c.compile("int main(void) {\n"+"	if (1) { int a; if (a = 2) { } }\n".repeat(60)+"	return x;\n}")
+	assert_false(result.ok)
+	assert_true(result.diagnostics.any(func(d): return d.severity == "error" and d.line == 62),str(result.diagnostics.back()))
+
+
+## Chyba v rozvinutém makru ukazuje na řádek, kde ho hráč použil.
+func test_macro_errors() -> void:
+	var c := Runtime.new()
+	var result := c.compile("#define ADD(a, b) ((a) + \\\n	(c))\nint main(void) {\n	return ADD(1, 2);\n}")
+	assert_false(result.ok)
+	assert_eq(result.diagnostics[0].line,4)
+	assert_eq(result.diagnostics[0].col,9)
+	assert_string_contains(result.diagnostics[0].message,"ADD")
+	c = compiled("#define DIV(a, b) \\\n	((a) / (b))\nint main(void) {\n	int n = 0;\n	return DIV(1, n);\n}")
+	assert_eq(c.run("main",[]).errors[0].line,5)
+
+
+## Makra se nesmí rozvíjet donekonečna ani vyrobit obří program.
+func test_macro_limits() -> void:
+	var bomb := "#define A0 1+1+1+1+1+1+1+1\n"
+	for i in 12:
+		bomb += "#define A%d A%d+A%d+A%d+A%d\n" % [i+1,i,i,i,i]
+	var start := Time.get_ticks_msec()
+	for code in [bomb+"int main(void) { return A12; }","#define A B\n#define B A\nint main(void) { return A; }",
+			"#define F(x) F(x) F(x)\nint main(void) { return F(F(F(F(1)))); }"]:
+		var c := Runtime.new()
+		assert_false(c.compile(code).ok,code.left(40))
+	assert_lt(Time.get_ticks_msec()-start,3000)
+
+
+func test_limits_of_new_parts() -> void:
+	var r := outcome("int main(void) { znovu: goto znovu; }",{"max_steps":500})
+	assert_eq(r.error_kind,"step_limit")
+	assert_eq(r.steps,500)
+	r = outcome("#include <stdlib.h>\nint main(void) { for (;;) { char a[1000]; a[0] = 1; } }",{"max_steps":20000})
+	assert_true(r.error_kind in ["step_limit","runtime"])
+	r = outcome("#include <stdlib.h>\nint main(void) { char *p = NULL; for (int n = 1; ; n *= 2) p = realloc(p,n); }")
+	assert_eq(r.error_kind,"runtime")
+	r = outcome("#include <stdio.h>\nint main(void) { for (;;) fputs(\"text\",stderr); }",{"max_steps":20000})
+	assert_true(r.error_kind in ["step_limit","runtime"])
+	assert_eq(r.output,"")
+
+
+func test_warnings_like_gcc() -> void:
+	for code in ["int main(void) { int x = 'ab'; return x-x; }","int main(void) { int a[2] = {1,2,3}; return a[0]-1; }",
+			"int f(void) { return 0; }\nint main(void) { return f == 5; }",
+			"#include <stdio.h> navic\nint main(void) { return 0; }","#include <stdio.h>\nint main(void) { int x = 1; printf(\"%d\",&x); return 0; }",
+			"#include <stdio.h>\nint main(void) { printf(\"\\ x\"); return 0; }","struct a { int x };\nint main(void) { return 0; }"]:
+		var c := Runtime.new()
+		var result := c.compile(code)
+		assert_true(result.ok,code+str(result.diagnostics))
+		assert_true(result.diagnostics.any(func(d): return d.severity == "warning"),code)
+	compiled("struct a { int x; ; };\nint main(void) { return 0; }")
