@@ -43,8 +43,8 @@ def fill(js):
                ("reduce s počátkem x projde funkce a pokaždé vymění nesenou hodnotu.", "reduce starting from x walks the functions and replaces the carried value each time.")])
 
     js.write("r16_q02", "examiner", ("Známkový arch", "The grade sheet"),
-        ("Zkoušející chce jeden dlouhý arch. Dostane studenty { jmeno, znamky } a vrátí pole textů „jméno: známka“, po studentech a u každého ve stejném pořadí známek. Metoda flatMap ke každému prvku vrátí celé pole a všechny pole spojí.",
-         "The examiner wants one long sheet. It receives students { jmeno, znamky } and returns an array of texts „name: grade“, student by student with grades in their order. The flatMap method returns a whole array for each item and joins them all."),
+        ("Zkoušející chce jeden dlouhý arch. Dostane studenty { jmeno, znamky } a vrátí pole textů „jméno: známka“, po studentech a u každého ve stejném pořadí známek. Použij flatMap. Funkce předaná této metodě může pro každý vstupní prvek vrátit pole. Metoda pak tato pole spojí do jednoho.",
+         "The examiner wants one long sheet. It receives students { jmeno, znamky } and returns an array of texts „name: grade“, student by student with grades in their order. Use flatMap. Its callback can return an array for each student, and flatMap combines those arrays into one."),
         entry="arch",
         starter=code("""
             function arch(studenti) {
@@ -59,7 +59,7 @@ def fill(js):
         tests=[show([[{"jmeno": "Eva", "znamky": [1, 2]}, {"jmeno": "Ota", "znamky": [3]}]], ["Eva: 1", "Eva: 2", "Ota: 3"]),
                show([[{"jmeno": "Jan", "znamky": [5]}]], ["Jan: 5"]),
                hide([[]], [], "nikdo"), hide([[{"jmeno": "Bo", "znamky": []}, {"jmeno": "Iva", "znamky": [1]}]], ["Iva: 1"], "student bez známek")],
-        uses=[rule(r"\.flatMap\(", "Použij flatMap.", "Use flatMap.")],
+        uses=[rule(r"\.\s*flatMap\s*\(", "Použij flatMap.", "Use flatMap.")],
         hints=[("Každý student dá několik řádků, ne jeden.", "Each student yields several lines, not one."),
                ("Uvnitř flatMap použij map na známky téhož studenta.", "Inside flatMap use map over that student's grades.")])
 
@@ -89,7 +89,7 @@ def fill(js):
          "The dean wants to know how many students each faculty has. The function gets students { jmeno, fakulta } and returns an object faculty: count. Order the lines, two do not belong."),
         entry="pocty",
         lines=["function pocty(studenti) {", "    return studenti.reduce((celkem, student) => {", "        const { fakulta } = student;",
-               "        celkem[fakulta] = (celkem[fakulta] ?? 0) + 1;", "        return celkem;", "    }, {});", "}"],
+               "        celkem[fakulta] = (celkem[fakulta] ?? 0) + 1;", "        return celkem;", "    }, Object.create(null));", "}"],
         distractors=["        return student;", "    }, []);"],
         tests=[show([[{"jmeno": "a", "fakulta": "runy"}, {"jmeno": "b", "fakulta": "oheň"}, {"jmeno": "c", "fakulta": "runy"}]], {"runy": 2, "oheň": 1}),
                show([[{"jmeno": "d", "fakulta": "led"}]], {"led": 1}), hide([[]], {}, "žádní studenti")],
@@ -97,8 +97,8 @@ def fill(js):
                ("Na konci reduce stojí počáteční hodnota. Do čeho sbíráš?", "The starting value stands at the end of reduce. What are you collecting into?")])
 
     js.write("r16_q05", "lecturer", ("Obecné třídění do skupin", "Grouping for any rule"),
-        ("Docent chce jeden pomocník na všechno třídění. Napiš seskup(pole, klic): klic je funkce, která prvku vrátí jméno skupiny, a výsledek je objekt skupina: pole prvků v původním pořadí. Funkce zkus ho zkouší dvěma pravidly.",
-         "The lecturer wants one helper for all grouping. Write seskup(array, key): key is a function giving each item its group name, and the result is an object group: array of items in their original order. The function zkus tries it with two rules."),
+        ("Docent chce jeden pomocník na všechno třídění. Napiš seskup(pole, klic): klic je funkce, která prvku vrátí jméno skupiny, a výsledek je objekt skupina: pole prvků v původním pořadí. Funkce zkus ho zkouší třemi pravidly: délkou slova, prvním písmenem a celým slovem.",
+         "The lecturer wants one helper for all grouping. Write seskup(array, key): key is a function giving each item its group name, and the result is an object group: array of items in their original order. The function zkus tries three rules: word length, first letter and the whole word."),
         entry="zkus",
         starter=code("""
             function seskup(pole, klic) {
@@ -108,6 +108,7 @@ def fill(js):
             const pravidla = {
                 delka: (slovo) => slovo.length,
                 prvni: (slovo) => slovo[0],
+                cele: (slovo) => slovo,
             };
 
             function zkus(pravidlo, slova) {
@@ -116,7 +117,7 @@ def fill(js):
         """),
         solution=code("""
             function seskup(pole, klic) {
-                const skupiny = {};
+                const skupiny = Object.create(null);
                 for (const prvek of pole) {
                     const jmeno = klic(prvek);
                     skupiny[jmeno] ??= [];
@@ -128,6 +129,7 @@ def fill(js):
             const pravidla = {
                 delka: (slovo) => slovo.length,
                 prvni: (slovo) => slovo[0],
+                cele: (slovo) => slovo,
             };
 
             function zkus(pravidlo, slova) {
@@ -135,10 +137,11 @@ def fill(js):
             }
         """),
         tests=[show(["prvni", ["kruh", "klíč", "runa"]], {"k": ["kruh", "klíč"], "r": ["runa"]}), show(["delka", ["oko", "led", "kámen"]], {"3": ["oko", "led"], "5": ["kámen"]}),
+               show(["cele", ["constructor", "led"]], {"constructor": ["constructor"], "led": ["led"]}),
                hide(["prvni", []], {}, "prázdné pole"), hide(["delka", ["a", "a"]], {"1": ["a", "a"]}, "stejná slova"),
                hide(["prvni", ["b", "a", "bb"]], {"b": ["b", "bb"], "a": ["a"]})],
         hints=[("Pomocník neví, podle čeho třídí. To mu řekne funkce klic.", "The helper does not know the rule. The key function tells it."),
-               ("Při prvním prvku skupiny ji nejdřív založ, pak přidávej.", "On a group's first item create it, then push.")])
+               ("Při prvním prvku skupinu založ. Object.create(null) vytvoří objekt bez zděděných klíčů, třeba constructor.", "Create each group on its first item. Object.create(null) makes an object without inherited keys such as constructor.")])
 
     js.modify("r16_q06", "student", ("Uprav: jeden vítěz pro všechno", "Modify: one winner for every rule"),
         ("Studentka má dvě skoro stejné funkce: nejvíc bodů a nejmladší. Napiš obecnou nejlepsi(pole, lepsi), kde lepsi(a, b) vrátí true, když a předčí b. Obě stávající funkce ji použij a přidej třetí výsledek: nejdelší jméno. Zkus vrátí tři jména. Při shodě vyhrává dřívější student.",
@@ -204,7 +207,7 @@ def fill(js):
             const bodyStudenta = (student) => soucet(student.zkousky.map((z) => z.body));
 
             function seskup(studenti) {
-                const fakulty = {};
+                const fakulty = Object.create(null);
                 for (const student of studenti) {
                     fakulty[student.fakulta] ??= [];
                     fakulty[student.fakulta].push(student);
@@ -227,6 +230,7 @@ def fill(js):
                     {"runy": {"prumer": 80, "nejlepsi": "Eva"}, "led": {"prumer": 60, "nejlepsi": "Jan"}}),
                show([[{"jmeno": "Bo", "fakulta": "oheň", "zkousky": zkousky(5)}]], {"oheň": {"prumer": 5, "nejlepsi": "Bo"}}),
                hide([[]], {}, "žádní studenti"),
+               hide([[{"jmeno": "Eva", "fakulta": "constructor", "zkousky": zkousky(5)}]], {"constructor": {"prumer": 5, "nejlepsi": "Eva"}}),
                hide([[{"jmeno": "Lev", "fakulta": "x", "zkousky": []}]], {"x": {"prumer": 0, "nejlepsi": "Lev"}}, "bez zkoušek"),
                hide([[{"jmeno": "A", "fakulta": "y", "zkousky": zkousky(10, 10)}, {"jmeno": "B", "fakulta": "y", "zkousky": zkousky(20)}]],
                     {"y": {"prumer": 13, "nejlepsi": "A"}}, "shoda součtu")],
@@ -236,7 +240,7 @@ def fill(js):
 
     # ---- malé úlohy polních úkolů
 
-    js.field(16, ("Vrať funkci, která nejdřív zdvojnásobí a pak přičte jedna.", "Return the result of doubling first and then adding one."),
+    js.field(16, ("Vrať výsledek dvou kroků: zadané číslo nejdřív zdvojnásob a pak přičti jedničku.", "Return the result of doubling first and then adding one."),
         entry="dvakrat",
         starter="function dvakrat(x) {\n    const zdvoj = (n) => n * 2;\n    const pridej = (n) => n + 1;\n    return zdvoj(pridej(x));\n}\n",
         solution="function dvakrat(x) {\n    const zdvoj = (n) => n * 2;\n    const pridej = (n) => n + 1;\n    return pridej(zdvoj(x));\n}\n",
@@ -256,7 +260,7 @@ def fill(js):
         starter="function vetsich(pole, mez) {\n    return pole.filter((x) => x >= mez).length;\n}\n",
         solution="function vetsich(pole, mez) {\n    return pole.filter((x) => x > mez).length;\n}\n",
         tests=[show([[1, 5, 9], 4], 2), show([[5], 5], 0), hide([[], 0], 0)])
-    js.field(16, ("Vrať [název, délku] pro každé slovo jako objekt slovo: délka.", "Return an object word: length for every word."),
+    js.field(16, ("Vrať objekt, kde klíčem je slovo a hodnotou jeho délka.", "Return an object word: length for every word."),
         entry="delky",
         starter="function delky(slova) {\n    return Object.fromEntries(slova.map((s) => s.length));\n}\n",
         solution="function delky(slova) {\n    return Object.fromEntries(slova.map((s) => [s, s.length]));\n}\n",

@@ -138,8 +138,8 @@ def fill(js):
                ("Vlastnost objektu vznikne jen zápisem this.jméno. Bez this je to jen parametr sám pro sebe.", "A property of an object is created only with this.name. Without this it is just the parameter assigned to itself.")])
 
     js.blanks("r7_q04", "squire", ("Doplň: štít panoše", "Fill in: the squire's shield"),
-        ("Panoš testuje štít. Každá rána ubere z odolnosti a po každé ráně vrátíme, zda štít ještě drží (odolnost nad nulou). Doplň chybějící místa.",
-         "The squire tests a shield. Each blow takes from its durability and after every blow we ask whether it still holds (durability above zero). Fill in the gaps."),
+        ("Panoš testuje štít. Každá rána ubere z odolnosti. Metoda zasah po jedné ráně vrátí, zda odolnost zůstala nad nulou. Funkce vydrzi vrátí jediný výsledek za celou sérii: false, pokud štít některou ránu nevydrží, jinak true. Doplň chybějící místa.",
+         "The squire tests a shield. Each blow reduces its durability. The zasah method returns whether durability is still above zero after a blow. The vydrzi function returns one result for the whole series: false if the shield fails on any blow, otherwise true. Fill in the blanks."),
         entry="vydrzi",
         starter=code("""
             class Stit {
@@ -280,8 +280,8 @@ def fill(js):
                ("Objekt si hlídá svoje meze sám, ve dvou metodách.", "The object guards its own limits, in two methods.")])
 
     js.predict("r7_q07", "armorer", ("Předpověz: meč a palcát", "Predict: sword and mace"),
-        ("Palcat dědí z Zbran (extends), takže umí všechno, co předek. Metodu utok si ale přepsal. instanceof se ptá, jestli objekt vznikl z dané třídy. Potomek s vlastním constructorem ho začíná voláním super(…). Co se vypíše?",
-         "Palcat extends Zbran, so it can do everything its parent can. But it overrides the utok method. instanceof asks whether an object comes from a class. A child with its own constructor starts it with super(…). What gets printed?"),
+        ("Palcat dědí z Zbran (extends), takže umí všechno, co předek. Metodu utok si ale přepsal. instanceof se ptá, jestli objekt vznikl z dané třídy. Konstruktor potomka musí zavolat super(…), než sáhne na this. Co se vypíše?",
+         "Palcat extends Zbran, so it can do everything its parent can. But it overrides the utok method. instanceof asks whether an object comes from a class. A subclass constructor must call super(…) before accessing this. What gets printed?"),
         code("""
             class Zbran {
                 utok() {
@@ -442,7 +442,7 @@ def fill(js):
                ("Pole v objektu zůstává i po skončení metody.", "An array inside an object stays even after the method ends.")])
 
     js.modify("r7_q11", "herald", ("Uprav: zlatý lem praporu", "Modify: a gold trim on the banner"),
-        ("Funkce vyvěs vrací popis praporu. Uprav ji: když je zlaty true, použij potomka ZlatyPrapor, jehož popis je ten obyčejný a za ním se zlatým lemem. Popis předka zavolej přes super.",
+        ("Funkce vyves vrací popis praporu. Uprav ji: když je zlaty true, použij potomka ZlatyPrapor, jehož popis je ten obyčejný a za ním se zlatým lemem. Popis předka zavolej přes super.",
          "The function vyves returns the banner description. Change it: when zlaty is true, use a child ZlatyPrapor whose description is the ordinary one followed by se zlatým lemem. Call the parent's description through super."),
         entry="vyves",
         starter=code("""
@@ -482,7 +482,7 @@ def fill(js):
                 return prapor.popis();
             }
         """),
-        uses=[{"pattern": r"super\.", "text_cs": "Popis předka zavolej přes super.", "text_en": "Call the parent's description through super."}],
+        uses=[{"pattern": r"super\s*\.\s*popis\s*\(", "text_cs": "Popis předka zavolej přes super.", "text_en": "Call the parent's description through super."}],
         tests=[show(["Rudý", False], "Rudý prapor"), show(["Modrý", True], "Modrý prapor se zlatým lemem"), hide(["Bílý", True], "Bílý prapor se zlatým lemem"), hide(["", False], " prapor", "bez barvy")],
         hints=[("Nová třída zdědí konstruktor i barvu, přepsat stačí popis.", "The new class inherits the constructor and colour, only popis needs overriding."),
                ("super.popis() vrátí text, který by vypsal předek.", "super.popis() returns the text the parent would give.")])

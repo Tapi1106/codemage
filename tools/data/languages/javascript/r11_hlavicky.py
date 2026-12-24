@@ -20,7 +20,7 @@ def fill(js):
             }
         """),
         tests=[show([[3, 4]], 12), show([[10, 10]], 100), hide([[0, 8]], 0, "parcela bez šířky"), hide([[7, 1]], 7)],
-        uses=[rule(r"\[\s*sirka\s*,\s*delka\s*\]", "Rozlož dvojici do jmen sirka a delka.", "Unpack the pair into sirka and delka.")],
+        uses=[rule(r"\[\s*[\w$]+\s*,\s*[\w$]+\s*\]\s*=", "Rozlož dvojici do dvou proměnných.", "Unpack the pair into two variables.")],
         hints=[("Jména za rozkladem musí sedět s těmi, která se dál násobí.", "The names in the pattern must match those multiplied below."),
                ("Hranaté závorky na levé straně berou prvky podle pořadí.", "Square brackets on the left side take items by position.")])
 
