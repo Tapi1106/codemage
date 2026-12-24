@@ -123,3 +123,20 @@ console.log(hlasy.size);
                 solution="function ruznych(jmena) {\n    return new Set(jmena).size;\n}\n",
                 tests=[show([["Ema", "Ota", "Ema"]], 2), show([["Ota"]], 1), hide([[]], 0), hide([["a", "a", "a"]], 1)])),
     ])
+
+    js.chain(12, person("Skladník Bivoj Regál", "Bivoj Rack the Storeman", "npc_merchant"),
+        ("Bedny počítám křídou. Co není nakreslené, to tu není.", "I count crates in chalk. What is not drawn is not here."), [
+        scout(("Bedny bez čísla", "The Unnumbered Crates"),
+            ("V zadní části se mi objevily bedny, na kterých není moje křída. Já na ně nesahám, kdo neznačí, ten něco skrývá. Jdi se podívat, co je v té otevřené.",
+             "Crates have turned up at the back without my chalk on them. I will not touch them, whoever does not mark is hiding something. Go and see what is in the open one."),
+            ("Malované nebe a naše loutky bez hlav? To je naše kulisa z první sezony, co nám zmizela. Aspoň vím, komu patřila.",
+             "A painted sky and puppets of ours without heads? That is our scenery from the first season that went missing. At least I know whose it was."),
+            object="event_cargo", prompt=("Nahlédnout do bedny", "Peek into the crate"),
+            found=("V bedně leží namalované nebe s hvězdou a hlavy loutek, na jedné je štítek Jiskra, první sezona.", "The crate holds a painted starry sky and puppet heads, one tagged Spark, first season."),
+            goal=("Neoznačené bedny", "The unmarked crates")),
+        delivery(("Křída pro výdejnu", "Chalk for the Dispatch Desk"),
+            ("Výdejčí mi došla křída a bez křídy neví, co je co. Zanes jí ji, ať aspoň něco v tomhle skladu má jméno.",
+             "The dispatch desk has run out of chalk and without chalk nobody knows what is what. Take it over so at least something in this warehouse has a name."),
+            to=person("Výdejčí Květa", "Kveta at the Desk", "npc_villager"), prompt=("Předat křídu", "Hand over the chalk"),
+            found=("Květa: Křída! Hned napíšu Jiskra na všechny bedny, co jsou vaše.", "Kveta: Chalk! I shall write Spark at once on every crate that is yours.")),
+    ])
