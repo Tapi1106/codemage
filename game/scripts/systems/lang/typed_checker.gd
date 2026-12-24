@@ -643,7 +643,7 @@ func check_args(n: Dictionary,types: Array,env: Dictionary) -> void:
 			return
 		t = t.trim_prefix("out ")
 		var actual := infer(a,env,t)
-		if actual == "void":
+		if actual == "void" or (a.k == "out" and actual != t):
 			mismatch(n,n.s)
 		require(a,t,actual)
 
@@ -722,7 +722,10 @@ func call_type(n: Dictionary,env: Dictionary,want: String) -> String:
 	if bad:
 		return ""
 	if not candidates(obj,name).is_empty():
-		return resolve(n,obj,name,env)
+		var resolved := resolve(n,obj,name,env)
+		if not bad and n.get("safe",false) and resolved in NUM + ["bool"]:
+			return resolved + "?"
+		return resolved
 	var call_sig := callable_signature(obj)
 	if not call_sig.is_empty() and name == {"Func":"Invoke","Action":"Invoke","Runnable":"run","Function":"apply","BiFunction":"apply","Predicate":"test","Supplier":"get","Consumer":"accept"}.get(root(obj),""):
 		var result: String = call_sig.pop_back()
@@ -756,6 +759,13 @@ func call_type(n: Dictionary,env: Dictionary,want: String) -> String:
 	check_args(n,types,env)
 	if bad:
 		return ""
+	if n.op in ["sort","arrayStream"] and types.size() == 1:
+		var collection := root(n.args[0].ty)
+		if collection not in (["List","ArrayList"] if obj == "Collections" else ["[]"]):
+			return mismatch(n,name)
+	if n.op == "of" and obj == "List" and not n.args.is_empty():
+		for arg in n.args:
+			require(arg,n.args[0].ty,arg.ty)
 	if result == "infer":
 		result = sig.inferred(n)
 		if result == "":

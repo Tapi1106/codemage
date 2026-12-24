@@ -309,10 +309,83 @@ func less(a: Variant,b: Variant) -> bool:
 	return false
 
 
+# Where/Select i mezikroky streamu ?tou kolekci a? p?i pr?chodu.
+func query(n: Dictionary,src: Box,callback: Variant) -> Variant:
+	if src.stages.size() >= 64:
+		rt.abort("P??li? dlouh? ?et?zec metod.","Too many chained operations.")
+		return null
+	var next := box(n.ty,[])
+	next.source = src if src.source == null else src.source
+	next.stages = src.stages.duplicate()
+	if n.op != "stream":
+		next.stages.append([n,callback])
+	return next
+
+
+func items(v: Variant) -> Array:
+	if v is Box and v.source != null:
+		return materialize(v)
+	return super.items(v)
+
+
+func materialize(obj: Box,first_only := false) -> Array:
+	var data := super.items(obj.source)
+	var start := 0
+	for end in range(obj.stages.size()+1):
+		var last := end == obj.stages.size()
+		if not last and obj.stages[end][0].op not in ["orderBy","orderByDescending","sorted"]:
+			continue
+		var stage_data := []
+		for value in data:
+			if not rt.tick():
+				return []
+			var keep := true
+			for i in range(start,end):
+				var stage: Array = obj.stages[i]
+				var v: Variant = rt.invoke_lambda(stage[1],[value])
+				if rt._failed:
+					return []
+				if stage[0].op == "filter":
+					if not v:
+						keep = false
+						break
+				else:
+					value = v
+			if keep:
+				stage_data.append(value)
+				if last and first_only:
+					break
+		if last:
+			return stage_data
+		var sort: Array = obj.stages[end]
+		if sort[0].op == "sorted":
+			stage_data.sort_custom(less)
+			data = stage_data
+		else:
+			var sorted: Variant = pipeline(sort[0],stage_data,sort[1])
+			if not sorted is Box:
+				return []
+			data = sorted.d
+		start = end+1
+	return data
+
+
 func sequence(n: Dictionary,obj: Box,args: Array) -> Variant:
 	var data: Array = obj.d
 	var a: Variant = args[0] if not args.is_empty() else null
 	var op: String = n.op
+	if java and root(obj.t) == "Stream":
+		if obj.consumed:
+			rt.throw_error("IllegalStateException","Proud u? byl pou?it.","Stream already used.")
+			return null
+		obj.consumed = true
+	if op in ["stream","map","mapToInt","filter","sorted","orderBy","orderByDescending"]:
+		return query(n,obj,a)
+	if obj.source != null:
+		data = materialize(obj,op == "first" and args.is_empty())
+		if rt._failed:
+			return null
+		obj = box(n.obj,data)
 	if java and root(obj.t) == "List" and op in ["add","remove","set","clear"]:
 		rt.throw_error("UnsupportedOperationException","Tento seznam je jen pro čtení.","This list is read-only.")
 		return null
@@ -322,10 +395,6 @@ func sequence(n: Dictionary,obj: Box,args: Array) -> Variant:
 		"clear": data.clear()
 		"sort": data.sort_custom(less)
 		"reverse": data.reverse()
-		"sorted":
-			var ordered_data := data.duplicate()
-			ordered_data.sort_custom(less)
-			return box(n.ty,ordered_data)
 		"add","addLast","addFirst","push":
 			if root(obj.t) == "HashSet" and index_of(data,a) >= 0:
 				return false
@@ -362,7 +431,7 @@ func sequence(n: Dictionary,obj: Box,args: Array) -> Variant:
 			if op == "remove" and i >= 0:
 				data.remove_at(i)
 			return i if op == "indexOf" else i >= 0
-		"stream","toArray","toList":
+		"toArray","toList":
 			if reserve(data.size()):
 				return box(n.ty,items(obj).duplicate())
 		_:
@@ -383,10 +452,6 @@ func pipeline(n: Dictionary,data: Array,callback: Variant) -> Variant:
 			return null
 		match op:
 			"forEach": pass
-			"map","mapToInt": result.append(value)
-			"filter":
-				if value:
-					result.append(item)
 			"sum": acc = binary("+",acc,value,n.ty)
 			"count":
 				if callback == null or value:

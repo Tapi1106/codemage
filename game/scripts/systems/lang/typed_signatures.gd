@@ -92,12 +92,14 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 			"filter": return ["optionalFilter",obj,"Func<%s,bool>" % t]
 	if key not in MAP + LIST + ["[]"]:
 		return []
-	if java and key != "[]":
+	if java and key == "[]":
+		return []
+	if java and key != "Stream":
 		if m == "size":
 			return [m,"int"]
 		if m == "isEmpty":
 			return [m,"bool"]
-	if m == "clear":
+	if m == "clear" and key not in ["[]","IEnumerable","Stream"]:
 		return [m,"void"]
 	if key in MAP and args.size() == 2:
 		var v: String = args[1]
@@ -123,6 +125,14 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 	var predicate := "Func<%s,bool>" % t
 	var selector := "Func<%s,*>" % t
 	if java:
+		if key == "Stream" and m not in ["filter","map","mapToInt","sum","count","toList","sorted","forEach"]:
+			return []
+		if key != "Stream" and m in ["filter","map","mapToInt","sum","count","toList","sorted"]:
+			return []
+		if key not in ["ArrayList","List"] and m in ["get","set","indexOf"]:
+			return []
+		if key not in ["ArrayDeque","Queue","Deque"] and m in ["push","poll","peek","offer","addFirst","addLast","removeFirst","removeLast","pop"]:
+			return []
 		match m:
 			"stream": return [m,"Stream<%s>" % t]
 			"filter": return [m,obj,predicate]
@@ -139,6 +149,14 @@ func lookup(obj: String,name: String,count: int,want: String) -> Array:
 			"remove": return [m,t,"int"] if key in ["ArrayList","List"] else [m,"bool",t]
 			"forEach": return [m,"void","Action<%s>" % t]
 	else:
+		if m in ["add","remove"] and key not in ["List","HashSet"]:
+			return []
+		if m in ["removeAt","sort","indexOf","reverse"] and key != "List":
+			return []
+		if (m in ["push","pop"] and key != "Stack") or (m in ["enqueue","dequeue"] and key != "Queue"):
+			return []
+		if m == "peek" and key not in ["Stack","Queue"]:
+			return []
 		match m:
 			"add": return [m,"bool" if key == "HashSet" else "void",t]
 			"push","enqueue": return ["add","void",t]

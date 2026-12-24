@@ -208,3 +208,22 @@ func test_damaged_programs() -> void:
 		else:
 			assert_gt(result.diagnostics.size(),0)
 
+
+func test_lazy_query_and_short_circuit() -> void:
+	var r := Runtime.new()
+	var result := r.compile("""
+var xs = new List<int>{2,0};
+int k=2;
+var query=xs.Where(x=>x!=0).Select(x=>x*k);
+xs.Add(3);
+k=3;
+Console.WriteLine(query.Sum());
+Console.WriteLine(xs.Select(x=>12/x).First());
+""")
+	assert_true(result.ok,str(result))
+	var run := r.run("main",[])
+	assert_true(run.ok,str(run.errors))
+	assert_eq(run.output,"15\n6\n")
+	assert_false(r.compile("var a=new List<int>(); a.Push(1);").ok)
+	assert_false(r.compile("Array.Sort(2);").ok)
+

@@ -3,6 +3,9 @@ extends "res://scripts/systems/lang/typed_types.gd"
 class Box extends RefCounted:
 	var t: String
 	var d: Variant
+	var source: Box
+	var stages := []
+	var consumed := false
 
 var java: bool
 var rt: RefCounted
@@ -23,6 +26,8 @@ func release() -> void:
 	# Přeruší i cykly mezi objekty nebo zachycenými proměnnými.
 	for obj in heap:
 		obj.d = null
+		obj.source = null
+		obj.stages.clear()
 	heap.clear()
 	rt = null
 

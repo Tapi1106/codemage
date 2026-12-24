@@ -208,3 +208,25 @@ func test_damaged_programs() -> void:
 		else:
 			assert_gt(result.diagnostics.size(),0)
 
+
+func test_lazy_stream_and_identity() -> void:
+	var r := Runtime.new()
+	var result := r.compile("""
+void main(){
+    List<Integer> xs=new ArrayList<>();
+    xs.add(1);
+    var query=xs.stream().mapToInt(x->x*2);
+    xs.add(4);
+    IO.println(query.sum());
+    try { IO.println(query.sum()); } catch(IllegalStateException e){IO.println("used");}
+    String x="ok";
+    IO.println(x=="ok");
+}""")
+	assert_true(result.ok,str(result))
+	assert_eq(result.diagnostics[0].severity,"warning")
+	var run := r.run("main",[])
+	assert_true(run.ok,str(run.errors))
+	assert_eq(run.output,"10\nused\ntrue\n")
+	assert_false(r.compile("void main(){var xs=List.of(1,2); xs.push(3);}").ok)
+	assert_false(r.compile("void main(){Arrays.sort(2);}").ok)
+
