@@ -1,86 +1,98 @@
 class_name Journal
 extends GameWindow
-## Deník (J): úkoly (aktivní / hotové, s hvězdami) a Kodex – herní encyklopedie C++ pojmů (DESIGN 2.7).
+## Deník úkolů, odemčených stránek Kodexu a uložených kouzel.
 
-var _list: VBoxContainer
-var _detail: RichTextLabel
-var _open_btn: Button
-var _track_btn: Button
 var trackable: Callable
 var tracked_id: Callable
 var _tab := "quests"
 var _selected := ""
+var _rows: Dictionary = {}
+var _tab_buttons := ButtonGroup.new()
+var _list: VBoxContainer
+var _sidebar: VBoxContainer
+var _detail: RichTextLabel
+var _actions: HFlowContainer
+var _spell_actions: HFlowContainer
+var _open_btn: Button
+var _track_btn: Button
 var _stats: Label
-var _quest_list: ScrollContainer
 
 
 func _init() -> void:
-	super(Loc.t("ui.journal"), "parchment", MAIN_SIZE)
-	var tabs := HFlowContainer.new()
-	body.add_child(tabs)
-	for t in [["quests", "ui.quests"], ["codex", "ui.codex"], ["spells", ""]]:
-		var b := Button.new()
-		b.text = Loc.t(t[1]) if t[1] != "" else ("Moje kouzla" if Loc.language == "cs" else "My spells")
-		b.pressed.connect(func(): show_tab(t[0]))
-		tabs.add_child(b)
-	var tree := Button.new()
-	tree.text = "Strom Znalostí (K)" if Loc.language == "cs" else "Knowledge (K)"
-	tree.pressed.connect(func():
-		close()
-		var g := get_tree().get_first_node_in_group("game_root")
-		if g:
-			g.knowledge_tree.open())
-	tabs.add_child(tree)
-	_stats = Label.new()
-	_stats.add_theme_color_override("font_color", UiTheme.INK)
-	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	super(Loc.t("ui.journal"), "book", MAIN_SIZE)
+	_stats = label("")
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stats.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_stats.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	body.add_child(_stats)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 18)
+	split.add_theme_constant_override("separation", 20)
 	body.add_child(split)
-	_quest_list = ScrollContainer.new()
-	_quest_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	split.add_child(_quest_list)
+	_sidebar = VBoxContainer.new()
+	_sidebar.add_theme_constant_override("separation", 12)
+	split.add_child(_sidebar)
+	var tabs := HFlowContainer.new()
+	_sidebar.add_child(tabs)
+	var captions := {"quests": Loc.t("ui.quests"), "codex": Loc.t("ui.codex"),
+		"spells": "Moje kouzla" if Loc.language == "cs" else "My spells"}
+	for id: String in captions:
+		var b := Button.new()
+		b.name = id
+		b.text = captions[id]
+		b.theme_type_variation = "SectionTab"
+		b.toggle_mode = true
+		b.button_group = _tab_buttons
+		b.button_pressed = id == _tab
+		b.pressed.connect(show_tab.bind(id))
+		tabs.add_child(b)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_sidebar.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_quest_list.add_child(_list)
+	scroll.add_child(_list)
+
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 12)
 	split.add_child(right)
+	var sheet := PanelContainer.new()
+	sheet.add_theme_stylebox_override("panel", UiTheme.parchment_style())
+	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(sheet)
+	var inset := MarginContainer.new()
+	for side in ["top", "bottom", "left", "right"]:
+		inset.add_theme_constant_override("margin_" + side, 12)
+	sheet.add_child(inset)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
-	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	_detail.add_theme_color_override("default_color", UiTheme.INK)
-	right.add_child(_detail)
+	inset.add_child(_detail)
+
+	_actions = HFlowContainer.new()
+	_actions.alignment = FlowContainer.ALIGNMENT_END
+	right.add_child(_actions)
 	_open_btn = Button.new()
-	_open_btn.text = "Otevřít úkol" if Loc.language == "cs" else "Open task"
-	_open_btn.visible = false
 	_open_btn.pressed.connect(_open_selected)
-	right.add_child(_open_btn)
+	_actions.add_child(_open_btn)
 	_track_btn = Button.new()
-	_track_btn.text = "Sledovat na mapě" if Loc.language == "cs" else "Track on map"
-	_track_btn.hide()
 	_track_btn.pressed.connect(func():
 		var id := _selected
 		close()
 		Quests.request_ui.emit("track_quest", id))
-	right.add_child(_track_btn)
+	_actions.add_child(_track_btn)
+	_spell_actions = HFlowContainer.new()
+	_spell_actions.alignment = FlowContainer.ALIGNMENT_END
+	right.add_child(_spell_actions)
+	_clear_detail()
 
 
-func _ready() -> void:
-	super()
-	resized.connect(_fit)
-	_fit()
-
-
-func _fit() -> void:
-	var extent := win_size.min((get_viewport_rect().size - Vector2(32, 32)).max(Vector2.ONE))
-	Hud.place(panel, Control.PRESET_CENTER, -extent * 0.5, extent)
-	_quest_list.custom_minimum_size.x = clampf(extent.x * 0.32, 170.0, 470.0)
+func _fit_window() -> void:
+	fit_panel(Vector2(740, 570))
+	_sidebar.custom_minimum_size.x = clampf((get_viewport_rect().size.x - 32.0) * 0.32, 235.0, 480.0)
 
 
 func _on_open() -> void:
@@ -88,144 +100,226 @@ func _on_open() -> void:
 
 
 func show_tab(tab: String) -> void:
+	if _tab != tab:
+		_selected = ""
 	_tab = tab
 	refresh()
 
 
 func refresh() -> void:
-	for c in _list.get_children():
-		c.queue_free()
-	_detail.text = ""
-	_open_btn.visible = false
-	_track_btn.hide()
+	for b in _tab_buttons.get_buttons():
+		b.set_pressed_no_signal(str(b.name) == _tab)
+	_clear(_list)
+	_rows.clear()
+	_clear_detail()
 	var stars := 0
-	for id in GameState.stars:
-		stars += int(GameState.stars[id])
-	_stats.text = "Úroveň %d  ·  XP %d  ·  %d zl.  ·  Runy nápovědy %d  ·  ★ %d" % [
+	for value in GameState.stars.values():
+		stars += int(value)
+	var cs := Loc.language == "cs"
+	_stats.text = ("Úroveň %d · XP %d · Zlato %d · Runy %d · ★ %d"
+		if cs else "Level %d · XP %d · Gold %d · Runes %d · ★ %d") % [
 		GameState.level, GameState.xp, GameState.gold, GameState.hint_runes, stars]
-	if _tab == "quests":
-		var groups := [[], [], [], []]
-		var cs := Loc.language == "cs"
-		for id in Quests.order:
-			var st := Quests.state(id)
-			var main_offer: bool = st == "inactive" and Quests.defs[id].get("main", false) and trackable.is_valid() and trackable.call(id)
-			if st != "inactive" or Quests.available(id) or main_offer:
-				var group := 0 if st == "ready" else (3 if st == "done" else (1 if Quests.defs[id].get("main", false) else 2))
-				groups[group].append(id)
-		var sections := ["K odevzdání", "Hlavní", "Vedlejší", "Hotové"] if cs else ["Ready to turn in", "Main", "Side", "Completed"]
-		for i in groups.size():
-			if groups[i].is_empty():
-				continue
-			var head := label(sections[i], 17)
-			head.add_theme_color_override("font_color", Color("#7a1f2b") if style == "parchment" else UiTheme.ACCENT)
-			_list.add_child(head)
-			for id in groups[i]:
-				var b := Button.new()
-				var st := Quests.state(id)
-				var mark: String = {"active": "▸ ", "ready": "! ", "done": "✓ ", "inactive": "· "}.get(st, "")
-				b.text = mark + Quests.title(id) + ("  " + "★".repeat(int(GameState.stars.get(id, 0))) if st == "done" else "")
-				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-				b.tooltip_text = b.text
-				UiTheme.style_row(b, style == "parchment")
-				if st == "done":
-					b.add_theme_color_override("font_color", Color(ink(), 0.6))
-				b.pressed.connect(show_quest.bind(id))
-				_list.add_child(b)
-		var tracked := str(tracked_id.call()) if tracked_id.is_valid() else ""
-		if Quests.defs.has(tracked) and Quests.state(tracked) != "done":
-			show_quest(tracked)
-		elif not groups[1].is_empty():
-			show_quest(groups[1][0])
-		elif not groups[0].is_empty():
-			show_quest(groups[0][0])
-		elif not groups[2].is_empty():
-			show_quest(groups[2][0])   # D-193: ať pravá strana není prázdná
-	elif _tab == "spells":
-		if GameState.spellbook.is_empty():
-			_detail.text = "Tady se sbírá každé kouzlo, které napíšeš, uložíš a funguje. Zatím je kniha prázdná." if Loc.language == "cs" \
-				else "Every spell you write, save and that works is collected here. The book is empty so far."
-		var names: Array = GameState.spellbook.keys()
-		names.sort()
-		for n in names:
-			var b := Button.new()
-			b.text = str(n)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			b.tooltip_text = b.text
-			UiTheme.style_row(b, style == "parchment")
-			b.pressed.connect(show_spell.bind(str(n)))
-			_list.add_child(b)
+	_stats.tooltip_text = _stats.text
+	match _tab:
+		"quests": _fill_quests()
+		"spells":
+			var names: Array = GameState.spellbook.keys()
+			names.sort()
+			for spell_name: String in names:
+				_add_row(spell_name, spell_name, show_spell)
+			if names.is_empty():
+				_detail.text = ("Tady najdeš funkční kouzla, která napíšeš a uložíš v grimoáru." if cs
+					else "Spells you write and successfully save in the grimoire appear here.")
+			else:
+				show_spell(_selected if _rows.has(_selected) else names[0])
+		"codex":
+			for e in Codex.visible_entries():
+				if e.id in GameState.codex:
+					_add_row(e.id, Codex.title(e.id), show_codex)
+			if _rows.is_empty():
+				_detail.text = ("Stránky Kodexu odemykáš při výuce a plnění úkolů." if cs
+					else "New Codex pages unlock as you study and complete quests.")
+			else:
+				show_codex(_selected if _rows.has(_selected) else _rows.keys()[0])
+
+
+func _fill_quests() -> void:
+	var groups := [[], [], [], []]
+	var cs := Loc.language == "cs"
+	var tracked := str(tracked_id.call()) if tracked_id.is_valid() else ""
+	for id: String in Quests.order:
+		var state := Quests.state(id)
+		var main: bool = Quests.defs[id].get("main", false)
+		var main_offer: bool = state == "inactive" and main and trackable.is_valid() and trackable.call(id)
+		if state != "inactive" or Quests.available(id) or main_offer:
+			var group := 0 if state == "ready" else (3 if state == "done" else (1 if main else 2))
+			groups[group].append(id)
+	var captions := ["K odevzdání", "Hlavní", "Vedlejší", "Hotové"] if cs else ["Ready to turn in", "Main", "Side", "Completed"]
+	for i in groups.size():
+		if groups[i].is_empty():
+			continue
+		var heading := label("%s (%d)" % [captions[i], groups[i].size()])
+		heading.add_theme_color_override("font_color", UiTheme.DIM if i == 3 else UiTheme.ACCENT)
+		_list.add_child(heading)
+		for id: String in groups[i]:
+			var row := _add_row(id, ("✓ " if i == 3 else "") + Quests.title(id), show_quest)
+			if id == tracked:
+				row.icon = UiTheme.icon("widgets", 5)
+				row.tooltip_text += " · " + ("Sledovaný úkol" if cs else "Tracked quest")
+				row.add_theme_color_override("font_color", UiTheme.ACCENT)
+			elif i == 3:
+				row.add_theme_color_override("font_color", UiTheme.DIM)
+	if _rows.is_empty():
+		_detail.text = ("Nové úkoly získáš rozhovorem s postavami a průzkumem světa." if cs
+			else "Talk to characters and explore the world to find new quests.")
 	else:
-		for e in Codex.visible_entries():
-			if not e.id in GameState.codex:
-				continue
-			var b := Button.new()
-			b.text = Codex.title(e.id)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			b.tooltip_text = b.text
-			UiTheme.style_row(b, style == "parchment")
-			b.pressed.connect(show_codex.bind(e.id))
-			_list.add_child(b)
+		var first: String = tracked if _rows.has(tracked) else _rows.keys()[0]
+		show_quest(first)
 
 
-## D-163: Kniha mých kouzel – kód kouzla a tlačítka pro vrácení do slotu grimoáru.
+func _add_row(id: String, caption: String, action: Callable) -> Button:
+	var b := UiTheme.make_menu_item(Button.new())
+	b.text = caption
+	b.tooltip_text = caption
+	b.toggle_mode = true
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.pressed.connect(action.bind(id))
+	_list.add_child(b)
+	_rows[id] = b
+	return b
+
+
+func _select(id: String) -> void:
+	_selected = id
+	for key in _rows:
+		_rows[key].set_pressed_no_signal(key == id)
+	_detail.scroll_to_line(0)
+
+
+func _clear(container: Container) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
+func _clear_detail() -> void:
+	_detail.text = ""
+	_actions.hide()
+	_open_btn.hide()
+	_track_btn.hide()
+	_clear(_spell_actions)
+	_spell_actions.hide()
+
+
+## Kód kouzla a vrácení do slotu grimoáru (D-163).
 func show_spell(spell_name: String) -> void:
-	_selected = ""
+	_clear_detail()
+	_select(spell_name)
 	var e: Dictionary = GameState.spellbook.get(spell_name, {})
-	_detail.text = "[font_size=40][b]%s[/b][/font_size]\n\n[code]%s[/code]" % [spell_name.replace("[", "[lb]"), str(e.get("code", "")).replace("[", "[lb]")]
-	_open_btn.visible = false
-	for c in _list.get_children():
-		if c.has_meta("slot_button"):
-			c.queue_free()
-	var row := HBoxContainer.new()
-	row.set_meta("slot_button", true)
+	var title := spell_name.replace("[", "[lb]")
+	var code := str(e.get("code", ""))
+	var content := _heading(title) + "\n\n[code]%s[/code]" % code.replace("[", "[lb]")
+	_detail.text = content
 	for slot in GameState.SLOT_COUNT:
 		var b := Button.new()
 		b.text = ("Do slotu %d" if Loc.language == "cs" else "To slot %d") % (slot + 1)
 		b.pressed.connect(func():
-			GameState.set_spell(slot, spell_name, str(e.get("code", "")))
-			_detail.text += "\n\n[color=#2f6b3a]%s[/color]" % (("Kouzlo je ve slotu %d." if Loc.language == "cs" else "The spell is in slot %d.") % (slot + 1)))
-		row.add_child(b)
-	_list.add_child(row)
+			GameState.set_spell(slot, spell_name, code)
+			_detail.text = content + "\n\n[color=#2f6b3a]%s[/color]" % (
+				("Kouzlo je ve slotu %d." if Loc.language == "cs" else "The spell is in slot %d.") % (slot + 1)))
+		_spell_actions.add_child(b)
+	_spell_actions.show()
 
 
 func show_codex(id: String) -> void:
-	_tab = "codex"
-	_detail.text = Codex.bbcode(id)
-	_open_btn.visible = false
+	if _tab != "codex":
+		show_tab("codex")
+	_clear_detail()
+	_select(id)
+	_detail.text = Codex.bbcode(id).replace("[font_size=40]", "[font_size=%d]" % UiTheme.TITLE_SIZE)
 
 
 func show_quest(id: String) -> void:
-	_selected = id
+	if _tab != "quests":
+		show_tab("quests")
+	_clear_detail()
+	_select(id)
 	var q: Dictionary = Quests.defs[id]
-	var extra := ""
-	if q.type == "combat":
-		extra = "\n\n%d / %d" % [int(Quests.progress.get(id, 0)), int(q.goal.kills)]
-	if q.type == "talk":
-		var done := 0
-		for r in q.get("requires", []):
-			done += 1 if Quests.state(r) == "done" else 0
-		extra = "\n\nSplněno %d / %d úkolů." % [done, q.get("requires", []).size()]
-	if q.type == "field":
-		var cs := Loc.language == "cs"
-		if q.action in ["cache", "hunt"] and Quests.state(id) == "active":
-			extra = ("\n\nPoražení nepřátelé: %d / %d" if cs else "\n\nEnemies defeated: %d / %d") % [int(Quests.progress.get(id, 0)), int(q.guards)]
-		extra += ("\n\nOdměna: %d XP, %d zl." if cs else "\n\nReward: %d XP, %d gold") % [q.rewards.xp, q.rewards.gold]
-		if q.rewards.has("items"):
-			var names: Array = []
-			for it in q.rewards.items:
-				var slot: Dictionary = ItemData.templates().slots.get(it.slot, {})
-				var tier: Dictionary = GameState.tiers.tiers.get(it.tier, {})
-				names.append("%s (%s)" % [slot.get("name_cs" if cs else "name_en", it.slot), str(tier.get("name_cs" if cs else "name_en", it.tier)).to_lower()])
-			extra += (" a výbava: " if cs else " and equipment: ") + ", ".join(names)
-	var stars := "  " + "★".repeat(int(GameState.stars.get(id, 0))) if Quests.state(id) == "done" else ""
-	_detail.text = "[font_size=40][b]%s[/b][/font_size]%s\n\n%s%s" % [Quests.title(id), stars, Quests.story(id), extra]
+	var cs := Loc.language == "cs"
+	var state := Quests.state(id)
+	var stars := int(GameState.stars.get(id, 0))
+	var sections: PackedStringArray = [_heading(Quests.title(id))]
+	var giver: Array = DialogBox.NPC_NAMES.get(q.get("giver", ""), [])
+	if not giver.is_empty():
+		sections.append(("[b]Zadal:[/b] %s" if cs else "[b]Quest giver:[/b] %s") % giver[0 if cs else 1])
+	if state == "done":
+		sections.append(("Splněno" if cs else "Completed") + ("  ·  " + "★".repeat(stars) if stars > 0 else ""))
+		sections.append(Quests.story(id))
+	else:
+		var step := Quests.story(id)
+		if state == "ready" and q.type != "field":
+			step = "Vrať se k zadavateli pro odměnu." if cs else "Return to the quest giver for your reward."
+		sections.append(("[b]Co udělat teď[/b]\n" if cs else "[b]What to do now[/b]\n") + step)
+		if state == "ready" and q.type != "field":
+			sections.append(Quests.story(id))
+		var progress := _quest_progress(id, q)
+		if not progress.is_empty():
+			sections.append(progress)
+	var reward := _quest_reward(q, stars)
+	if not reward.is_empty():
+		sections.append(("[b]Odměna[/b]\n" if cs else "[b]Reward[/b]\n") + reward)
+	_detail.text = "\n\n".join(sections)
+
 	var can_start: bool = q.type == "program" and Quests.available(id)
-	_open_btn.text = ("Začít úkol" if Loc.language == "cs" else "Start task") if can_start else ("Otevřít úkol" if Loc.language == "cs" else "Open task")
+	_open_btn.text = ("Začít úkol" if cs else "Start task") if can_start else ("Otevřít úkol" if cs else "Open task")
+	_open_btn.visible = Quests.is_code_quest(id) and (state == "active" or can_start)
 	_track_btn.visible = trackable.is_valid() and trackable.call(id)
-	_open_btn.visible = Quests.is_code_quest(id) and (Quests.state(id) == "active" or can_start)
+	_track_btn.text = "Sledovat na mapě" if cs else "Track on map"
+	_actions.visible = _open_btn.visible or _track_btn.visible
+	var open_first: bool = _open_btn.visible and (not _track_btn.visible or not q.get("main", false))
+	_open_btn.theme_type_variation = "PrimaryButton" if open_first else ""
+	_track_btn.theme_type_variation = "PrimaryButton" if not open_first else ""
+	_actions.move_child(_open_btn if open_first else _track_btn, -1)
+
+
+func _heading(title: String) -> String:
+	return "[font_size=%d][b]%s[/b][/font_size]" % [UiTheme.TITLE_SIZE, title]
+
+
+func _quest_progress(id: String, q: Dictionary) -> String:
+	var cs := Loc.language == "cs"
+	if q.type == "combat":
+		return ("Poražení nepřátelé: %d / %d" if cs else "Enemies defeated: %d / %d") % [
+			int(Quests.progress.get(id, 0)), int(q.goal.kills)]
+	if q.type == "talk":
+		var required: Array = q.get("requires", [])
+		if not required.is_empty():
+			return ("Splněno %d / %d úkolů." if cs else "Quests completed: %d / %d") % [
+				required.filter(func(quest): return Quests.state(quest) == "done").size(), required.size()]
+	if q.type == "field" and q.action in ["cache", "hunt"] and Quests.state(id) == "active":
+		return ("Poražení nepřátelé: %d / %d" if cs else "Enemies defeated: %d / %d") % [
+			int(Quests.progress.get(id, 0)), int(q.guards)]
+	return ""
+
+
+func _quest_reward(q: Dictionary, stars: int) -> String:
+	var cs := Loc.language == "cs"
+	var key := "name_cs" if cs else "name_en"
+	var rewards: Dictionary = q.get("rewards", {})
+	var parts: PackedStringArray = []
+	var xp := int(rewards.get("xp", 0))
+	var gold := int(rewards.get("gold", 0))
+	if xp > 0:
+		parts.append("%d XP" % roundi(xp * (1.0 + 0.25 * maxi(stars - 1, 0))))
+	if gold > 0:
+		parts.append(("%d zl." if cs else "%d gold") % gold)
+	if stars >= 3:
+		parts.append("1 runa nápovědy" if cs else "1 hint rune")
+	for it in rewards.get("items", []):
+		var slot: Dictionary = ItemData.templates().slots.get(it.slot, {})
+		var tier: Dictionary = GameState.tiers.tiers.get(it.tier, {})
+		parts.append("%s (%s)" % [slot.get(key, it.slot), str(tier.get(key, it.tier)).to_lower()])
+	return "  ·  ".join(parts)
 
 
 func _open_selected() -> void:
