@@ -15,7 +15,7 @@ const API := {
 }
 ## Kolikátý argument háčku výbavy je mág.
 const GEAR_MAGE_ARGUMENT := {"onHit": 1, "onSpellIncoming": 1, "onCast": 1, "onDash": 0, "onTick": 0, "onEvent": 1}
-const NUMBER_LIMIT := 9007199254740991.0
+const NUMBER_LIMIT := 9007199254740991 * 1.0   ## zapsané jako desetinné číslo se přečte o 1 menší
 const MAX_CODE := 16000
 const MAX_OUTPUT := 8192
 const MAX_STEPS := 20000
@@ -146,7 +146,9 @@ func run(entry: String, args: Array, opts := {}) -> Dictionary:
 	if not has_function(entry):
 		abort("Program nemá funkci %s." % _entry_name(entry), "The program has no function %s." % _entry_name(entry))
 	else:
-		value = _call(_entry_name(entry), _game_arguments(entry, args, opts), opts)
+		var values := _game_arguments(entry, args, opts)
+		if not _failed:
+			value = _call(_entry_name(entry), values, opts)
 	_flush_output()
 	var result := {"ok": not _failed, "steps": _steps, "errors": [_error] if _failed else [],
 		"error_kind": "" if not _failed else ("step_limit" if _out_of_steps else "runtime"),
@@ -197,11 +199,17 @@ func _begin(opts: Dictionary) -> void:
 
 func _game_arguments(entry: String, args: Array, opts: Dictionary) -> Array:
 	var out := args.duplicate()
+	var kinds := {}   # kolikátý argument je jaký objekt hry
 	if entry == "cast" and args.size() == 2:
-		out = [handle("Mage", int(args[0])), handle("World", int(args[1]))]
+		kinds = {0: "Mage", 1: "World"}
 	elif opts.get("gear_hook", false) and GEAR_MAGE_ARGUMENT.has(entry) and GEAR_MAGE_ARGUMENT[entry] < args.size():
-		var at: int = GEAR_MAGE_ARGUMENT[entry]
-		out[at] = handle("Mage", int(args[at]))
+		kinds = {GEAR_MAGE_ARGUMENT[entry]: "Mage"}
+	for at: int in kinds:
+		if not (args[at] is int or args[at] is float):
+			abort("%d. hodnota pro %s není objekt hry." % [at + 1, _entry_name(entry)],
+				"Value %d for %s is not a game object." % [at + 1, _entry_name(entry)])
+			return out
+		out[at] = handle(kinds[at], int(args[at]))
 	return out
 
 
