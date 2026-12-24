@@ -4,8 +4,8 @@ from kit import check_code, code, hide, show
 
 def fill(lang):
     lang.demo("r15_q01", "tester", ("Zkušební zdvih", "A test lift"),
-        ("Při zkoušce zvedáku dosadíš jedno závaží a porovnáš výsledek s očekáváním. Spusť svitek a sleduj hlášení.",
-         "To test the jack, try one weight and compare the result with your expectation. Run the scroll and watch the message."),
+        ("Zkoušečka strojů ověřuje zvedák: zadá počet otoček kliky a porovná výšku zdvihu s tou, kterou čeká. Když nesedí, program vyhodí výjimku. Spusť ho a sleduj hlášení.",
+         "The tester checks the jack: she gives a number of crank turns and compares the lift with the one she expects. When they differ, the program throws an exception. Run it and watch the message."),
         code("""
             int Zdvih(int otocky) { return otocky * 3; }
             if (Zdvih(4) != 12) throw new Exception("zdvih");
@@ -18,11 +18,12 @@ def fill(lang):
         }
     """)
     lang.fix("r15_q02", "inspector", ("Brzda na hranici", "A brake at the boundary"),
-        ("Inspektorka chce sepnout brzdu od dané meze včetně. Vrať true při překročení i přesně na mezi. Obě vzdálenosti jsou nezáporné.",
-         "The inspector wants the brake to engage at or beyond the given threshold. Return true above and exactly at the threshold. Both distances are nonnegative."),
+        ("Kontrolor chce, aby brzda sepnula od dané meze včetně: metoda má vrátit true, když je mez překročena i když je dosažena přesně. Teď přesně na mezi nesepne. Obě vzdálenosti jsou nezáporné.",
+         "The inspector wants the brake to engage from the threshold up: the method should return true when the threshold is passed and also when it is reached exactly. Right now it does not engage exactly at the threshold. Both distances are nonnegative."),
         "Brzda", source, source.replace("metry > mez", "metry >= mez"),
         [show([8, 8], True), show([6, 8], False), hide([9, 8], True), hide([0, 0], True)],
-        hints=[("Zkus vstup, kde obě čísla mají stejnou hodnotu.", "Try an input where both numbers are equal.")])
+        hints=[("Zkus vstup, kde obě čísla mají stejnou hodnotu.", "Try an input where both numbers are equal."),
+               ("„Od meze včetně“ znamená, že rovnost se počítá také.", "'From the threshold up' means that equality counts too.")])
 
     source = code("""
         int Zuby(int[] otisky) {
@@ -32,12 +33,12 @@ def fill(lang):
         }
     """)
     lang.fix("r15_q03", "mechanic", ("Zapomenutý zub", "The missing tooth"),
-        ("Mechanik sečte počty zubů na jednotlivých kolech. Jeden otisk se z výpočtu ztrácí. Vrať součet všech položek. Bez kol je součet nula.",
-         "The mechanic adds the tooth counts of the gears. One impression is dropped from the calculation. Return the sum of all entries, or zero when there are no gears."),
+        ("Mechanik sčítá zuby na všech ozubených kolech a počty má zapsané v poli. Jedno kolo se ale do součtu nedostane. Oprav to. Bez kol vyjde nula.",
+         "The mechanic adds up the teeth on all the gears, with the counts written in an array. One gear never makes it into the total. Fix that. With no gears the result is zero."),
         "Zuby", source, source.replace("otisky.Length - 1", "otisky.Length"),
         [show([[4, 6, 9]], 19), show([[5]], 5), hide([[]], 0), hide([[0, 3]], 3)],
-        hints=[("Který index má poslední otisk? Dostane se k němu tělo cyklu?",
-                "What index holds the last impression? Does the loop body reach it?")])
+        hints=[("Který index má poslední kolo? Dostane se k němu tělo cyklu?",
+                "What index holds the last gear? Does the loop body reach it?")])
 
     source = code("""
         int[] Rozmery(int[] kusy) {
@@ -48,8 +49,8 @@ def fill(lang):
             return platne.ToArray();
         }
     """)
-    lang.modify("r15_q04", "toolmaster", ("Průchod šablonou", "Through the gauge"),
-        ("Stará šablona přijímá všechny nezáporné rozměry. Nová propustí jen kladné rozměry nejvýš 12. Vrať je v původním pořadí a zachovej opakování. Prázdný vstup dá prázdné pole.",
+    lang.modify("r15_q04", "toolmaster", ("Průchod měrkou", "Through the gauge"),
+        ("Stará měrka propouští všechny nezáporné rozměry. Nová smí propustit jen kladné, a to nejvýš 12. Uprav metodu. Propuštěné rozměry nech v původním pořadí i s opakováním. Z prázdného pole vyjde prázdné.",
          "The old gauge accepts all nonnegative sizes. The new one admits only positive sizes up to 12. Return them in input order and keep duplicates. Empty input gives an empty array."),
         "Rozmery", source, source.replace("kus >= 0", "kus > 0 && kus <= 12"),
         [show([[13, 0, 9, 12]], [9, 12]), show([[8, 8, 1]], [8, 8, 1]), hide([[]], []), hide([[-1, 0, 13]], [])],
@@ -62,8 +63,8 @@ def fill(lang):
         }
     """)
     lang.fix("r15_q05", "tester", ("Ztracená desetina", "The missing fraction"),
-        ("Zkušebna potřebuje rychlost i s desetinnou částí. Vrať dráhu dělenou časem. Při nulovém čase vrať nulu.",
-         "The testing bench needs a rate with its fractional part. Return distance divided by time. Return zero when time is zero."),
+        ("Zkušebna potřebuje rychlost i s desetinnou částí, tedy dráhu dělenou časem, jenže desetiny se ztrácejí. Oprav to. Při nulovém čase má vyjít nula.",
+         "The testing bench needs the speed with its fractional part, that is distance divided by time, but the fraction gets lost. Fix it. With zero time the result should be zero."),
         "Otacky", source, source.replace("draha / sekundy", "(double)draha / sekundy"),
         [show([11, 4], 2.75), show([8, 2], 4.0), hide([9, 0], 0.0), hide([1, 8], 0.125)],
         hints=[("Typ výsledku metody sám operandy při dělení nezmění.",
@@ -89,8 +90,8 @@ def fill(lang):
 
     seal = "bool Zavreno(int mezera) { return mezera <= 2; }"
     tests("r15_q06", "mechanic", ("Zkoušky těsnění", "Seal tests"),
-        ("Napiš do Zkus kontroly pro Zavreno. Dostane nezápornou mezeru. Vrací true do dvou milimetrů včetně, nad dva vrací false. Při chybném výsledku vyhoď výjimku. Správný kód musí projít.",
-         "Write checks for Zavreno in Zkus. It receives a nonnegative gap. It returns true up to and including two millimetres and false above two. Throw an exception on a wrong result. The correct code must pass."),
+        ("Do metody Zkus napiš kontroly pro Zavreno. Ta dostane šířku mezery v milimetrech, nikdy zápornou, a má vrátit true do 2 mm včetně a nad 2 mm false. Když vrátí něco jiného, vyhoď výjimku. Správná verze musí kontrolami projít a vadné musí spadnout.",
+         "Write checks for Zavreno in Zkus. It receives the width of a gap in millimetres, never negative, and should return true up to and including 2 mm and false above 2 mm. Throw an exception when it returns anything else. The correct version must pass your checks and the faulty ones must fail."),
         seal, [(seal.replace("<= 2", "< 2"), "hranice dvě"),
                (seal.replace("mezera <= 2", "true"), "nikdy nehlásí mezeru")], """
             void Zkus() {
@@ -107,8 +108,8 @@ def fill(lang):
         }
     """)
     tests("r15_q07", "inspector", ("Čistý popelník", "A clean ash tray"),
-        ("Ověř metodu Vymet, která sčítá pouze kladné kusy uhlí. Prázdné pole dává nulu a opakované kladné hodnoty se započítají pokaždé. Chybný výsledek ohlas výjimkou z metody Zkus.",
-         "Test Vymet, which adds only positive pieces of coal. An empty array gives zero and repeated positive values count every time. Report a wrong result by throwing from Zkus."),
+        ("Metoda Vymet má sečíst jen kladná čísla v poli, každé tolikrát, kolikrát tam je, a pro prázdné pole dát nulu. Kontrolor to chce ověřit: do metody Zkus napiš kontroly, které při špatném výsledku vyhodí výjimku.",
+         "Vymet should add up only the positive numbers of an array, each as many times as it appears, and give zero for an empty array. The inspector wants that verified: write checks in Zkus that throw an exception on a wrong result."),
         amount, [(amount.replace("cisla.Where(n => n > 0).Sum()", "cisla.Sum()"), "záporná položka"),
                  (amount.replace("return cisla.Where(n => n > 0).Sum();",
                                  "return cisla.Length == 0 ? 1 : cisla.Where(n => n > 0).Sum();"), "prázdný vstup")], """
@@ -130,8 +131,8 @@ def fill(lang):
         }
     """)
     tests("r15_boss", "toolmaster", ("Přejímka hoblovacího stroje", "Acceptance tests for the planer"),
-        ("Odpad dostává délky kusů a nezápornou mez. Pro každý kus delší než mez sečte jen část přesahující mez. Kratší a přesně dlouhé kusy nic nepřidají. Prázdné pole dává nulu. Napiš Zkus tak, aby spolehlivě odhalila odlišný výsledek pomocí výjimky.",
-         "Odpad receives piece lengths and a nonnegative limit. For each piece longer than the limit, it adds only the excess. Shorter pieces and exact fits add nothing. Empty input gives zero. Write Zkus to detect wrong results by throwing an exception."),
+        ("Metoda Odpad dostává délky kusů a nezápornou mez. Z každého kusu delšího než mez započítá jen to, co ji přesahuje, kratší a přesně dlouhé kusy nepřidají nic a prázdné pole dá nulu. Do metody Zkus napiš kontroly, které vyhodí výjimku, když Odpad spočítá něco jiného.",
+         "Odpad receives piece lengths and a nonnegative limit. For each piece longer than the limit, it adds only the excess. Shorter pieces and exact fits add nothing. Empty input gives zero. Write checks in Zkus that throw an exception when Odpad computes anything else."),
         fixture, [(fixture.replace("hmotnost += kus - mez", "hmotnost += kus"), "počítá celou délku"),
                   (fixture.replace("if (kus > mez) ", ""), "odečítá i kratší kusy"),
                   (fixture.replace("int hmotnost = 0;", "int hmotnost = kusy.Length == 0 ? 1 : 0;"), "prázdný vstup")], """
@@ -148,30 +149,30 @@ def fill(lang):
         solution = code(source)
         lang.field(15, desc, entry, solution.replace(good, broken, 1), solution, samples)
 
-    field(("Vrať počet sudých zubů v poli.", "Count even teeth in the array."), "Sude", """
+    field(("Vrať, kolik čísel v poli je sudých.", "Return how many numbers in the array are even."), "Sude", """
         int Sude(int[] zuby) {
             return zuby.Count(zub => zub % 2 == 0);
         }
     """, "== 1", "== 0", [show([[2, 3, 5]], 1), show([[0, 4]], 2), hide([[]], 0)])
-    field(("Vrať délku prvního kusu. Bez kusů vrať −1.", "Return the first piece's length, or −1 for no pieces."), "Prvni", """
+    field(("Vrať délku prvního kusu. Když žádný kus není, vrať -1.", "Return the length of the first piece, or -1 when there are no pieces."), "Prvni", """
         int Prvni(int[] kusy) {
             return kusy.Length == 0 ? -1 : kusy[0];
         }
     """, "kusy[1]", "kusy[0]", [show([[7]], 7), show([[2, 4]], 2), hide([[]], -1)])
-    field(("Tři kusy tvoří úplný balík. Vrať počet nebalených kusů.",
-           "Three pieces make a full pack. Return the unpacked pieces."), "Nepobalene", """
+    field(("Balí se po třech kusech. Vrať, kolik kusů zůstane nezabalených.",
+           "Pieces are packed in threes. Return how many are left unpacked."), "Nepobalene", """
         int Nepobalene(int n) {
             return n % 3;
         }
     """, "n / 3", "n % 3", [show([5], 2), show([6], 0), hide([0], 0)])
-    field(("Vrať nejvyšší dovolený zdvih pro vstupní hodnotu. Limit je osm.",
-           "Return the supplied lift capped at eight."), "Zdvih", """
+    field(("Zdvih smí být nejvýš 8. Vrať zadanou hodnotu, ale nikdy víc než 8.",
+           "The lift may be at most 8. Return the given value, but never more than 8."), "Zdvih", """
         int Zdvih(int n) {
             return Math.Min(n, 8);
         }
     """, "Math.Max", "Math.Min", [show([6], 6), show([12], 8), hide([8], 8)])
-    field(("Dvojici měření uznej, právě když se shodují.",
-           "Accept the pair of readings exactly when they match."), "Uznej", """
+    field(("Vrať true, jen když se obě měření shodují.",
+           "Return true only when the two readings match."), "Uznej", """
         bool Uznej(int a, int b) {
             return a == b;
         }
