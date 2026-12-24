@@ -392,8 +392,6 @@ func _ready() -> void:
 			location.text = boss.display_name if boss else ""
 		location.add_theme_stylebox_override("normal", Hud.hud_frame())
 		location.add_theme_color_override("font_color", UiTheme.ACCENT)
-		location.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		location.max_lines_visible = 2
 		location.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		location.mouse_filter = Control.MOUSE_FILTER_PASS
 		location.visible = not location.text.is_empty()
@@ -423,7 +421,7 @@ func _ready() -> void:
 		objective_card.add_child(objective_row)
 		var objective := Label.new()
 		objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		objective.max_lines_visible = 2
+		objective.max_lines_visible = 3
 		objective.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		objective.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		objective.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -441,8 +439,8 @@ func _ready() -> void:
 			# D-194: pokrok regionu u jména ukazuje, kolik úkolů zbývá do strážce.
 			var progress := Quests.region_progress(region) if region > 0 else Vector2i.ZERO
 			if progress.y > 0 and not region_name.is_empty():
-				location.text = ("%s · úkoly %d/%d" if Loc.language == "cs" else "%s · quests %d/%d") % [region_name, progress.x, progress.y]
-			location.tooltip_text = location.text
+				location.text = "%s  %d/%d" % [region_name, progress.x, progress.y]
+				location.tooltip_text = ("%s · hotové úkoly %d z %d" if Loc.language == "cs" else "%s · %d of %d quests done") % [region_name, progress.x, progress.y]
 			var route: Dictionary = _quest_navigation.main_route()
 			objective.text = "" if route.is_empty() else ("Hlavní: " if Loc.language == "cs" else "Main: ") + str(route.detail)
 			objective_card.visible = mini.visible and not route.is_empty()
@@ -474,7 +472,7 @@ func _ready() -> void:
 			Hud.place(tasks, Control.PRESET_TOP_LEFT, Vector2(quest_rect.position.x, task_top),
 				Vector2(quest_rect.size.x, quest_rect.end.y - task_top))
 			objective.add_theme_font_size_override("font_size", hud.layout.quest_font)
-			objective_arrow.set_display_size(Settings.hud_size("map"))
+			objective_arrow.set_display_size(hud.layout.quest_font)
 			scrolls.set_label_size(hud.layout.quest_font)
 		hud.layout_changed.connect(fit_scrolls)
 		mini.visibility_changed.connect(fit_scrolls)

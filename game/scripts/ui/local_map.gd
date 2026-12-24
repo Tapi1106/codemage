@@ -130,7 +130,8 @@ func _follow_player() -> void:
 	var ratio := minf((size.x - 12.0) / dims.x, (size.y - 12.0) / dims.y)
 	if ratio <= 0.0:
 		return
-	_zoom = clampf((size.x / 190.0) / ratio, 1.0, 60.0)
+	# Výřez vždy vyplní celou minimapu, i když je kraj menší než 190 m nebo jiného tvaru.
+	_zoom = clampf(maxf(size.x / 190.0, maxf(size.x / dims.x, size.y / dims.y)) / ratio, 1.0, 60.0)
 	var extent := dims * ratio * _zoom
 	_offset = size * 0.5 - _v(Vector2(player.position.x, player.position.z)) * ratio * _zoom - (size - extent) * 0.5
 
@@ -222,7 +223,7 @@ func _marker_at(point: Vector2) -> String:
 func _paint() -> void:
 	if _terrain == null:
 		return
-	if in_world() and not detailed:
+	if not detailed:
 		_follow_player()
 	var map := _map_rect()
 	var ratio := map.size.x / _display().size.x

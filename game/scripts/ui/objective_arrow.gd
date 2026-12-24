@@ -11,6 +11,7 @@ var distance := -1.0
 var _label: Label
 var _check := 0.0
 var _glyph_scale := 1.0
+var _line := 24.0
 
 
 func _init() -> void:
@@ -27,9 +28,12 @@ func _init() -> void:
 	add_child(_label)
 
 
-func set_display_size(factor: float) -> void:
-	_glyph_scale = clampf(0.75 + factor * 0.25, 0.875, 1.25)
-	custom_minimum_size = Vector2(roundf(82.0 + factor * 8.0), ceilf(26.0 + 26.0 * _glyph_scale))
+func set_display_size(font_size: int) -> void:
+	_glyph_scale = font_size / float(UiTheme.FONT_SIZE)
+	_line = font_size * 12.0 / 11.0
+	_label.add_theme_font_size_override("font_size", font_size)
+	_label.offset_top = -_line
+	custom_minimum_size = Vector2(80.0 * _glyph_scale, 26.0 * _glyph_scale + _line)
 	queue_redraw()
 
 
@@ -80,7 +84,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var c := Vector2(size.x * 0.5, size.y - 24.0 - 13.0 * _glyph_scale)
+	var c := Vector2(size.x * 0.5, size.y - _line - 13.0 * _glyph_scale)
 	var tip := Vector2(0, -13).rotated(angle) * _glyph_scale
 	var left := Vector2(-9, 9).rotated(angle) * _glyph_scale
 	var right := Vector2(9, 9).rotated(angle) * _glyph_scale
