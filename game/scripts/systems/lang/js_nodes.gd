@@ -22,6 +22,10 @@ class Expr extends RefCounted:
 	func describe() -> String:
 		return "(intermediate value)"
 
+	## Popis části výrazu; příliš složitou nerozepisuje.
+	static func shown(part: Expr) -> String:
+		return part.describe() if part.height < 60 else "(intermediate value)"
+
 	func over(parts: Array, extra := 1) -> void:
 		var tallest := 0
 		for part in parts:
@@ -45,9 +49,96 @@ class Literal extends Expr:
 			return '"%s"' % value
 		if value is float:
 			return V.Num.to_text(value)
+		if value is PackedInt32Array:
+			return "(intermediate value)"
 		if value is bool:
 			return str(value)
 		return "null" if value is Vector2i else "undefined"
+
+
+class RegexLiteral extends Expr:
+	var pattern: String
+	var flags: String
+
+	func _init(text: String, switches: String) -> void:
+		pattern = text
+		flags = switches
+
+	func eval(rt, _scope: V.Scope) -> Variant:
+		return rt.Builtins.Regex.create(rt, pattern, flags) if rt.tick() else null
+
+	func describe() -> String:
+		return "/%s/%s" % [pattern, flags]
+
+
+class Await extends Expr:
+	var value: Expr
+
+	func _init(what: Expr) -> void:
+		value = what
+		over([value], 4)
+
+	func eval(rt, scope: V.Scope) -> Variant:
+		if not rt.tick():
+			return null
+		var out: Variant = value.eval(rt, scope)
+		return null if rt._failed else rt.wait_for(out)
+
+
+class Yield extends Expr:
+	var value: Expr
+	var all := false                ## yield*
+	var asynchronous := false
+
+	func _init(what: Expr, delegate: bool, in_async: bool) -> void:
+		value = what
+		all = delegate
+		asynchronous = in_async
+		over([value], 8)
+
+	func eval(rt, scope: V.Scope) -> Variant:
+		if not rt.tick():
+			return null
+		var out: Variant = value.eval(rt, scope) if value != null else null
+		if rt._failed:
+			return null
+		if all:
+			out = rt.delegate(out, value.describe(), asynchronous)
+			return rt.locate(self) if rt._failed else out
+		return rt.yield_async(out) if asynchronous else rt.pause(out, false)
+
+
+## f`text ${hodnota}`: funkce dostane pole textů (i s jejich zápisem raw) a hodnoty.
+class Tagged extends Expr:
+	var function: Expr
+	var texts: Array
+	var raws: Array
+	var values: Array
+
+	func _init(what: Expr, template: Template, sources: Array) -> void:
+		function = what
+		texts = template.texts
+		values = template.values
+		raws = sources
+		over([function] + values, 2)
+
+	func eval(rt, scope: V.Scope) -> Variant:
+		if not rt.tick():
+			return null
+		var tag: Variant = function.eval_callee(rt, scope)
+		var receiver: Variant = rt._receiver
+		if rt._failed:
+			return null
+		var parts: V.JsArray = rt.new_array(texts.duplicate())
+		parts.hide("raw", rt.new_array(raws.duplicate()))
+		var args: Array = [parts] + rt.eval_list(values, scope)
+		if rt._failed:
+			return null
+		if not tag is V.JsFunction:
+			rt.throw_js("TypeError", function.describe() + " is not a function", "%s není funkce." % function.describe())
+			return rt.locate(self)
+		var out: Variant = rt.call_function(tag, receiver, args)
+		return rt.locate(self) if rt._failed else out
 
 
 class Template extends Expr:
@@ -158,7 +249,7 @@ class Spread extends Expr:
 		over([value])
 
 
-## Položka objektu: kind je value, spread, get nebo set.
+## Položka objektu: kind je value, spread, proto, get nebo set.
 class Property extends RefCounted:
 	var kind := "value"
 	var key := ""
@@ -188,11 +279,23 @@ class ObjectLiteral extends Expr:
 				return null
 			match entry.kind:
 				"value":
-					out.props[key] = value
+					if key.begins_with(V.SYMBOL):
+						out.hide(key, value)
+						if value is V.JsFunction and value.name.is_empty():
+							value.name = "[%s]" % rt.symbol_text(key).trim_prefix("Symbol(").trim_suffix(")")
+					else:
+						out.props[key] = value
+						if entry.computed != null and value is V.JsFunction and value.name.is_empty():
+							value.name = key
+				"proto":
+					if value is V.JsObject or value is Vector2i:
+						out.proto = value if value is V.JsObject else null
 				"spread":
 					rt.copy_props(out, value, {})
 				_:
-					rt.define_accessor(out.props, key, entry.kind, value)
+					if key.begins_with(V.SYMBOL) and out.hidden == null:
+						out.hidden = {}
+					rt.define_accessor(out.hidden if key.begins_with(V.SYMBOL) else out.props, key, entry.kind, value)
 			if rt._failed:
 				return rt.locate(self)
 		return out
@@ -271,7 +374,7 @@ class Member extends Access:
 		rt.set_member(target, name, value)
 
 	func describe() -> String:
-		return object.describe() + ("?." if optional else ".") + key
+		return shown(object) + ("?." if optional else ".") + key
 
 
 class Index extends Access:
@@ -293,8 +396,8 @@ class Index extends Access:
 
 	func describe() -> String:
 		if index is Literal and index.value is String:
-			return object.describe() + "." + index.value
-		return "%s[%s]" % [object.describe(), index.describe()]
+			return shown(object) + "." + index.value
+		return "%s[%s]" % [shown(object), shown(index)]
 
 
 class Private extends Access:
@@ -339,7 +442,7 @@ class Private extends Access:
 			"Tenhle objekt soukromé pole %s nemá." % name, "This object has no private field %s." % name)
 
 	func describe() -> String:
-		return object.describe() + "." + name
+		return shown(object) + "." + name
 
 
 ## #x in objekt
@@ -422,7 +525,7 @@ class Call extends Expr:
 		return rt.locate(self) if rt._failed else result
 
 	func describe() -> String:
-		return callee.describe() + "(...)"
+		return shown(callee) + "(...)"
 
 
 class SuperCall extends Expr:
@@ -506,17 +609,21 @@ class Unary extends Expr:
 			"!":
 				out = not operand if operand is bool else not rt.truthy(operand)
 			"-":
-				out = -operand if operand is float else -rt.to_number(operand)
+				out = operand if operand is float else rt.to_numeric(operand)
+				if not rt._failed:
+					out = rt.Big.negate(out) if out is PackedInt32Array else -out
 			"+":
 				out = rt.to_number(operand)
 			"typeof":
 				out = rt.type_name(operand)
 			"~":
-				out = float(~rt.to_int32(rt.to_number(operand)))
+				out = rt.to_numeric(operand)
+				if not rt._failed:
+					out = rt.Big.sub(rt.Big.from_int(-1), out) if out is PackedInt32Array else float(~rt.to_int32(out))
 		return rt.locate(self) if rt._failed else out
 
 	func describe() -> String:
-		return "(%s %s)" % [op, value.describe()] if op.length() > 1 else "(%s%s)" % [op, value.describe()]
+		return "(%s %s)" % [op, shown(value)] if op.length() > 1 else "(%s%s)" % [op, shown(value)]
 
 
 class Delete extends Expr:
@@ -576,7 +683,7 @@ class Binary extends Expr:
 		return rt.locate(self) if rt._failed else out
 
 	func describe() -> String:
-		return "(%s %s %s)" % [left.describe(), sign_text, right.describe()]
+		return "(%s %s %s)" % [shown(left), sign_text, shown(right)]
 
 
 ## && || a ?? vyhodnotí pravou stranu, jen když je potřeba.
@@ -718,9 +825,13 @@ class Update extends Expr:
 			if rt._failed:
 				return null
 			if not old is float:
-				old = rt.to_number(old)
+				old = rt.to_numeric(old)
 				if rt._failed:
 					return rt.locate(self)
+				if old is PackedInt32Array:
+					var next: Variant = rt.Big.add(old, rt.Big.from_int(int(by)))
+					target.assign_to(rt, scope, next, false)
+					return next if prefix else old
 			target.assign_to(rt, scope, old + by, false)
 			return old + by if prefix else old
 		var object: Variant = target.object.eval(rt, scope)
@@ -731,11 +842,12 @@ class Update extends Expr:
 			return null
 		var before: Variant = target.load_from(rt, object, key)
 		if not rt._failed:
-			before = rt.to_number(before)
+			before = rt.to_numeric(before)
 		if rt._failed:
 			return rt.locate(self)
-		target.store(rt, scope, object, key, before + by)
-		return before + by if prefix else before
+		var after: Variant = rt.Big.add(before, rt.Big.from_int(int(by))) if before is PackedInt32Array else before + by
+		target.store(rt, scope, object, key, after)
+		return after if prefix else before
 
 
 class Sequence extends Expr:
@@ -771,4 +883,4 @@ class Chain extends Expr:
 		return null if out is Vector2i and out == V.SHORT else out
 
 	func describe() -> String:
-		return value.describe()
+		return shown(value)

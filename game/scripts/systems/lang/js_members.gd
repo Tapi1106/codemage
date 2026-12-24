@@ -1,5 +1,7 @@
-extends "res://scripts/systems/lang/js_machine.gd"
+extends "res://scripts/systems/lang/js_threads.gd"
 ## Vlastnosti objektů, průchod hodnotami a volání funkcí. Převody a operátory jsou v js_machine.gd.
+
+const Iterators := preload("res://scripts/systems/lang/js_iterators.gd")
 
 
 # ---------------------------------------------------------------- vlastnosti
@@ -13,6 +15,10 @@ func prototype_for(value: Variant) -> V.JsObject:
 			return Builtins.NUMBER
 		TYPE_BOOL:
 			return Builtins.BOOLEAN
+		TYPE_STRING_NAME:
+			return Builtins.SYMBOL
+		TYPE_PACKED_INT32_ARRAY:
+			return Builtins.BIGINT
 	if value is Handle:
 		return Builtins.HANDLES[value.kind]
 	return value if value is V.JsObject else null
@@ -37,6 +43,7 @@ func get_member(target: Variant, key: String) -> Variant:
 		if target != null and target == V.SHORT:
 			return target
 		var what := "null" if target != null else "undefined"
+		key = shown_key(key)
 		throw_js("TypeError", "Cannot read properties of %s (reading '%s')" % [what, key], "Hodnota před .%s je %s." % [key, what] if to_position(key) < 0 else "Hodnota před [%s] je %s." % [key, what],
 			"The value before .%s is %s." % [key, what] if to_position(key) < 0 else "The value before [%s] is %s." % [key, what],
 			"Nejdřív ověř, že hodnotu máš: if (x !== %s) nebo x?.%s." % [what, key], "Check that you have the value first: if (x !== %s) or x?.%s." % [what, key])
@@ -90,12 +97,26 @@ func _find(object: V.JsObject, key: String) -> Variant:
 					return float(arity_of(at))
 			var found := prototype_of(at)
 			return found if found != null else V.MISSING
-		at = at.proto
+		at = parent_of(at)
 	if object is V.JsMap and key == "size":
 		return float(object.entries.size())
 	if key == "constructor":
 		return Builtins.constructor_of(object)
 	return V.MISSING
+
+
+## Vestavěná funkce na Function.prototype neukazuje, protože ten drží další vestavěné funkce a paměť by se neuvolnila.
+func parent_of(object: V.JsObject) -> V.JsObject:
+	return Builtins.FUNCTION if object.proto == null and object is V.JsFunction and object.node == null else object.proto
+
+
+## Klíč tak, jak ho vypisují hlášky; symbol jako Symbol(popis).
+static func shown_key(key: String) -> String:
+	return symbol_text(key) if key.begins_with(V.SYMBOL) else key
+
+
+static func symbol_text(symbol: String) -> String:
+	return "Symbol(%s)" % symbol.get_slice("\uE0F1", 1) if symbol.contains("\uE0F1") else "Symbol()"
 
 
 static func arity_of(function: V.JsFunction) -> int:
@@ -203,8 +224,8 @@ func _write(object: V.JsObject, key: String, value: Variant) -> void:
 	if object is V.JsMap and key == "size":
 		_read_only(object, key)
 		return
-	if object.hidden != null and object.hidden.has(key):
-		object.hidden[key] = value
+	if (object.hidden != null and object.hidden.has(key)) or key.begins_with(V.SYMBOL):
+		object.hide(key, value)
 	else:
 		object.props[key] = value
 
@@ -279,17 +300,36 @@ func copy_props(target: V.JsObject, source: Variant, except: Dictionary) -> void
 			target.props[key] = get_member(source, key)
 		if _failed or not tick():
 			return
+	for key in own_symbols(source):
+		if not except.has(key):
+			target.hide(key, get_member(source, key))
+
+
+func own_symbols(value: Variant) -> Array:
+	return value.hidden.keys().filter(func(key): return key.begins_with(V.SYMBOL)) if value is V.JsObject and value.hidden != null else []
 
 
 # ---------------------------------------------------------------- průchod a volání
 
+## Průchod hodnotou podle Symbol.iterator. Obyčejná pole, texty, Map a Set mají rychlou cestu.
 func iterate(value: Variant, text := "") -> V.Cursor:
-	if value is V.JsArray or value is String:
+	if value is String or (value is V.JsArray and is_same(value.proto, Builtins.ARRAY) and value.hidden == null):
 		return V.Cursor.new(value, "values")
-	if value is V.JsMap:
-		return V.Cursor.new(value, "entries" if value.kind == "Map" else "values")
-	if value is V.JsIterator:
-		return value.cursor
+	if value is V.JsObject:
+		var make: Variant = get_member(value, V.ITERATOR)
+		if _failed:
+			return null
+		if make is V.JsFunction:
+			var made: Variant = call_function(make, value, [])
+			if _failed:
+				return null
+			if made is V.JsIterator:
+				return made.cursor
+			if made is V.JsObject:
+				return Iterators.Walker.new(self, made)
+			throw_js("TypeError", "Result of the Symbol.iterator method is not an object", "Metoda [Symbol.iterator]() má vrátit objekt s metodou next().",
+				"[Symbol.iterator]() should return an object with a method next().")
+			return null
 	var message := text + " is not iterable"
 	if text.is_empty():
 		text = to_text(value) if value == null else ("object" if value is Object else "%s %s" % [type_name(value), to_text(value)])
@@ -313,10 +353,30 @@ func iterate_all(value: Variant, text := "") -> Array:
 		return items
 	var out := []
 	var cursor := iterate(value, text)
-	while cursor != null and not _failed and cursor.next(self):
+	while cursor != null and tick() and cursor.next(self) and fits_items(out.size() + 1):
 		out.append(cursor.current)
 	charge(out.size())
 	return out
+
+
+func is_iterable(value: Variant) -> bool:
+	return value is String or (value is V.JsObject and _find(value, V.ITERATOR) is V.JsFunction)
+
+
+## Zavře průchod po chybě v těle cyklu; chyba ze zavírání se ztratí a platí ta původní.
+func close_quietly(cursor: V.Cursor) -> void:
+	if _exception.is_empty():
+		return
+	var state := [_error, _exception, _thrown, _unplaced]
+	clear_failure()
+	cursor.close(self)
+	if _failed and _exception.is_empty():
+		return
+	_failed = true
+	_error = state[0]
+	_exception = state[1]
+	_thrown = state[2]
+	_unplaced = state[3]
 
 
 ## Hodnoty argumentů nebo prvků pole včetně ...rozbalení.
@@ -328,7 +388,7 @@ func eval_list(items: Array, scope: V.Scope, for_call := false) -> Array:
 		elif item is Nodes.Spread:
 			var list: Variant = item.value.eval(self, scope)
 			if not _failed:
-				if for_call and not (list == null or list is Vector2i or list is V.JsArray or list is String or list is V.JsMap or list is V.JsIterator):
+				if for_call and not (list == null or list is Vector2i or is_iterable(list)):
 					throw_js("TypeError", "Spread syntax requires ...iterable[Symbol.iterator] to be a function", "Rozbalit přes ... jde pole, text, Map nebo Set.",
 						"Only an array, a text, a Map or a Set can be spread with ....")
 				out.append_array(iterate_all(list, item.value.describe()))
@@ -347,9 +407,11 @@ func call_function(function: V.JsFunction, receiver: Variant, args: Array) -> Va
 	if not function.native.is_null():
 		if function.owner != 0 and not Builtins.accepts(self, function, receiver):
 			return null
-		_frames += 5
-		var out: Variant = function.native.call(self, receiver, args) if _frames < MAX_FRAMES else _too_deep(function.name)
-		_frames -= 5
+		if _frames + 8 > MAX_FRAMES:
+			return deeper(call_function.bind(function, receiver, args))
+		_frames += 8
+		var out: Variant = function.native.call(self, receiver, args)
+		_frames -= 8
 		return null if _failed else out
 	if not function.bound.is_empty():
 		return call_function(function.bound[0], function.bound[1], function.bound[2] + args)
@@ -360,10 +422,13 @@ func call_function(function: V.JsFunction, receiver: Variant, args: Array) -> Va
 	return _invoke(function, receiver, args, null)
 
 
-func _too_deep(name: String) -> Variant:
-	abort("Příliš hluboké volání funkce %s." % name, "Function %s calls itself too deeply." % name,
-		"Doplň podmínku, která rekurzi ukončí.", "Add a condition that ends the recursion.")
-	return null
+## Hloubku hlídá počet hráčových volání, ne místo na zásobníku: když dojde, pokračuje se na novém vlákně.
+func enter_function(name: String) -> bool:
+	if _stack.size() >= MAX_DEPTH:
+		throw_js("RangeError", "Maximum call stack size exceeded", "Funkce %s volá sama sebe příliš hluboko (Maximum call stack size exceeded)." % name,
+			"Function %s calls itself too deeply (Maximum call stack size exceeded)." % name, "Doplň podmínku, která rekurzi ukončí.", "Add a condition that ends the recursion.")
+		return false
+	return super(name)
 
 
 ## Tělo hráčovy funkce. target je třída, kterou vytváří new.
@@ -371,7 +436,7 @@ func _invoke(function: V.JsFunction, receiver: Variant, args: Array, target: V.J
 	var node: Defs.FunctionNode = function.node
 	var frames := node.body_height + 7
 	if _frames + frames > MAX_FRAMES:
-		return _too_deep(node.label)
+		return deeper(_invoke.bind(function, receiver, args, target))
 	if not enter_function(node.label):
 		return null
 	var line := _line
@@ -383,11 +448,15 @@ func _invoke(function: V.JsFunction, receiver: Variant, args: Array, target: V.J
 		scope.vars[node.target_slot] = target
 	if node.name_slot >= 0:
 		scope.vars[node.name_slot] = function
+	if node.arguments_slot >= 0:
+		scope.vars[node.arguments_slot] = _arguments(args)
 	for inner in node.data.functions:
 		scope.vars[inner.slot] = make_function(inner, scope)
 	_bind(node, scope, args)
 	var out: Variant = null
-	if not _failed:
+	if node.special:
+		out = _start_special(function, scope)
+	elif not _failed:
 		if node.expression != null:
 			out = node.expression.eval(self, scope)
 		elif St.Statement.run_list(self, node.body, scope) == St.RETURN:
@@ -400,6 +469,19 @@ func _invoke(function: V.JsFunction, receiver: Variant, args: Array, target: V.J
 	_line = line
 	_unplaced = false
 	return null if _failed else out
+
+
+func _arguments(args: Array) -> V.JsArray:
+	var out := new_array(args.duplicate())
+	out.kind = "Arguments"
+	out.proto = Builtins.OBJECT
+	out.hide(V.ITERATOR, Builtins.ARRAY.hidden["values"])
+	return out
+
+
+## Volání generátoru nebo async funkce; doplní js_promises.gd.
+func _start_special(_function: V.JsFunction, _scope: V.Scope) -> Variant:
+	return null
 
 
 func _bind(node: Defs.FunctionNode, scope: V.Scope, args: Array) -> void:
@@ -425,9 +507,11 @@ func is_constructor(value: Variant) -> bool:
 func construct(cls: V.JsFunction, args: Array, target: V.JsFunction) -> Variant:
 	if not cls.builds.is_empty():
 		return Builtins.Library.build(self, cls.builds, args, prototype_of(target))
-	_frames += 3
-	var out: Variant = _construct(cls, args, target) if _frames < MAX_FRAMES else _too_deep(cls.name)
-	_frames -= 3
+	if _frames + 4 > MAX_FRAMES:
+		return deeper(construct.bind(cls, args, target))
+	_frames += 4
+	var out: Variant = _construct(cls, args, target)
+	_frames -= 4
 	return null if _failed else out
 
 

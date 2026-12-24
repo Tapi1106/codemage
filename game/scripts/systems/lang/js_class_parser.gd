@@ -12,7 +12,7 @@ func _end_statement() -> void:
 
 # ---------------------------------------------------------------- funkce
 
-func _open_function(node: Defs.FunctionNode, kind: String, is_static := false) -> Context:
+func _open_function(node: Defs.FunctionNode, kind: String, is_static := false, mode := [false, false]) -> Context:
 	var context := Context.new()
 	context.node = node
 	context.kind = kind
@@ -20,7 +20,10 @@ func _open_function(node: Defs.FunctionNode, kind: String, is_static := false) -
 	context.names = _names.enter(true)
 	node.data = context.names.data
 	node.is_arrow = kind == "arrow"
-	node.is_method = kind != "function"
+	node.is_async = mode[0]
+	node.is_generator = mode[1]
+	node.special = mode[0] or mode[1]
+	node.is_method = kind != "function" or node.special
 	if kind != "arrow" and kind != "program":
 		_names.declare("this", "hidden", 0, 0)
 	if kind == "constructor":
@@ -40,17 +43,9 @@ func _close_function(context: Context) -> void:
 			node.body_height = maxi(node.body_height, part.height + 1)
 
 
-func _no_generator() -> bool:
-	if not _is("*"):
-		return true
-	_unsupported(_token, "Generátory (function*)", "Generators (function*)", "Vrať pole hodnot.", "Return an array of values.")
-	return false
-
-
-func _function_declaration() -> void:
+func _function_declaration(is_async := false) -> void:
 	var token := _next()
-	if not _no_generator():
-		return
+	var mode := [is_async, _accept("*")]
 	var name := _word("jméno funkce", "a function name")
 	if name == null:
 		return
@@ -59,20 +54,31 @@ func _function_declaration() -> void:
 	node.label = name.text
 	var binding := _names.declare(name.text, "function", name.line, 0)
 	if binding == null:
-		_duplicate(name)
-	else:
+		binding = _repeated_function(name)
+	if binding != null:
 		binding.node = node
 		binding.function = node
 	if _contexts.size() == 1 and _names.current == _names.root:
 		functions[name.text] = node
 	_put(node, token)
 	node.from = token.from
-	_function_rest(node, "function")
+	_function_rest(node, "function", mode)
 
 
-func _function_expression(token: Lexer.Token) -> Nodes.Expr:
-	if not _no_generator():
-		return _nothing()
+## Druhá funkce se stejným jménem na začátku funkce nebo programu nahradí první. V bloku je to chyba.
+func _repeated_function(name: Lexer.Token) -> Names.Binding:
+	var old: Names.Binding = _names.current.bindings[name.text]
+	if not old.kind in ["function", "var", "param"] or _names.current != _contexts.back().names:
+		_duplicate(name)
+		return null
+	if old.kind == "function":
+		_warn(name, "duplicate", "Funkce %s už existuje (řádek %d), platí jen tahle druhá." % [name.text, old.line], "The function %s already exists (line %d); only this second one is used." % [name.text, old.line],
+			"Jednu z nich přejmenuj nebo smaž.", "Rename or delete one of them.")
+	return old
+
+
+func _function_expression(token: Lexer.Token, is_async := false) -> Nodes.Expr:
+	var mode := [is_async, _accept("*")]
 	var node := Defs.FunctionNode.new()
 	node.label = "(%d:%d)" % [token.line, token.col]
 	node.from = token.from
@@ -82,22 +88,22 @@ func _function_expression(token: Lexer.Token) -> Nodes.Expr:
 		node.name = own.text
 		node.label = own.text
 	_put(node, token)
-	_function_rest(node, "function", own)
+	_function_rest(node, "function", mode, own)
 	return node
 
 
-func _method(name: String, kind: String, token: Lexer.Token, owner := "", is_static := false) -> Defs.FunctionNode:
+func _method(name: String, kind: String, token: Lexer.Token, mode: Array, owner := "", is_static := false) -> Defs.FunctionNode:
 	var node := Defs.FunctionNode.new()
 	node.name = name
 	node.label = (owner + "." if not owner.is_empty() else "") + (name if not name.is_empty() else "(%d:%d)" % [token.line, token.col])
 	node.from = token.from
 	_put(node, token)
-	_function_rest(node, kind, null, is_static)
+	_function_rest(node, kind, mode, null, is_static)
 	return node
 
 
-func _function_rest(node: Defs.FunctionNode, kind: String, own: Lexer.Token = null, is_static := false) -> void:
-	var context := _open_function(node, kind, is_static)
+func _function_rest(node: Defs.FunctionNode, kind: String, mode: Array, own: Lexer.Token = null, is_static := false) -> void:
+	var context := _open_function(node, kind, is_static, mode)
 	var in_for := _no_in
 	_no_in = false
 	_parameters(node)
@@ -146,13 +152,13 @@ func _parameters(node: Defs.FunctionNode) -> void:
 		"A comma between the parameters or a closing ) is missing, found %s." % _shown(_token, "en"))
 
 
-func _arrow() -> Nodes.Expr:
+func _arrow(is_async := false) -> Nodes.Expr:
 	var token := _token
 	var node := Defs.FunctionNode.new()
 	node.label = "(%d:%d)" % [token.line, token.col]
 	node.from = token.from
 	_put(node, token)
-	var context := _open_function(node, "arrow")
+	var context := _open_function(node, "arrow", false, [is_async, false])
 	if token.type == Lexer.WORD:
 		_next()
 		node.params.append(_declare(token, "param", 0))
@@ -248,16 +254,15 @@ func _class_member(node: Defs.ClassNode, context: ClassContext) -> void:
 		member.is_static = true
 		_next()
 		if _is("{"):
-			_unsupported(token, "Blok static { … }", "A static { … } block", "Napiš static jméno = hodnota.", "Write static name = value.")
+			member.kind = "block"
+			_class_field(node, member, token)
 			return
-	if _is("*") or (_token.type == Lexer.WORD and _token.text == "async" and not _peek().newline and not _peek().text in ["(", "=", ";", "}"]):
-		_unsupported(_token, "Generátory a async metody", "Generators and async methods")
-		return
+	var mode := _method_mode()
 	if _is("function") or _is("let") or _is("const"):
 		_fail(_token, "syntax", "Ve třídě se %s nepíše." % _token.text, "Do not write %s inside a class." % _token.text,
 			"Metoda je jen jméno(…) { … }, pole jen jméno = hodnota.", "A method is just name(…) { … }, a field just name = value.")
 		return
-	if _token.type == Lexer.WORD and _token.text in ["get", "set"] and not _peek().newline and not (_peek().type == Lexer.MARK and _peek().text in ["(", "=", ";", "}"]):
+	if not mode[0] and not mode[1] and _token.type == Lexer.WORD and _token.text in ["get", "set"] and not _peek().newline and not (_peek().type == Lexer.MARK and _peek().text in ["(", "=", ";", "}"]):
 		member.kind = _next().text
 	var name := _token
 	if name.type == Lexer.PRIVATE:
@@ -272,7 +277,7 @@ func _class_member(node: Defs.ClassNode, context: ClassContext) -> void:
 	if _broken:
 		return
 	if _is("("):
-		_class_method(node, context, member, name)
+		_class_method(node, context, member, name, mode)
 	elif member.computed != null or member.kind != "method":
 		_fail(name, "syntax", "Za jménem metody patří závorky ().", "Parentheses () belong after a method name.")
 	else:
@@ -280,13 +285,13 @@ func _class_member(node: Defs.ClassNode, context: ClassContext) -> void:
 		_end_statement()
 
 
-func _class_method(node: Defs.ClassNode, context: ClassContext, member: Defs.ClassMember, name: Lexer.Token) -> void:
+func _class_method(node: Defs.ClassNode, context: ClassContext, member: Defs.ClassMember, name: Lexer.Token, mode: Array) -> void:
 	if not member.private_key.is_empty():
-		_class_field(node, member, name)
+		_class_field(node, member, name, mode)
 		return
 	if member.key == "constructor" and member.kind == "method" and not member.is_static:
 		var counted := _i
-		var built := _method("constructor", "constructor", name, node.name)
+		var built := _method("constructor", "constructor", name, mode, node.name)
 		if node.constructor != null:
 			_error(name, "duplicate", "Třída může mít jen jeden constructor.", "A class can have only one constructor.",
 				"Volitelné hodnoty zapiš jako výchozí parametry.", "Use default parameters for optional values.")
@@ -295,7 +300,7 @@ func _class_method(node: Defs.ClassNode, context: ClassContext, member: Defs.Cla
 			_error(name, "super", "Konstruktor potomka nevolá super(…).", "The constructor of a child class never calls super(…).",
 				"Na začátek přidej super(…) s hodnotami pro předka.", "Start it with super(…) and the values for the parent.")
 		return
-	member.value = _method(member.key, "method", name, node.name, member.is_static)
+	member.value = _method(member.key, "method", name, mode, node.name, member.is_static)
 	if member.kind != "method":
 		_check_accessor(member.kind, member.value, name)
 	node.members.append(member)
@@ -310,7 +315,7 @@ func _calls_super(from: int) -> bool:
 
 
 ## Pole i soukromé metody plní jedna skrytá funkce třídy, aby měly this a pořadí ze zápisu. Soukromé metody jdou první.
-func _class_field(node: Defs.ClassNode, member: Defs.ClassMember, name: Lexer.Token) -> void:
+func _class_field(node: Defs.ClassNode, member: Defs.ClassMember, name: Lexer.Token, mode := [false, false]) -> void:
 	var filler := node.static_fields if member.is_static else node.fields
 	if filler == null:
 		filler = Defs.FunctionNode.new()
@@ -331,13 +336,16 @@ func _class_field(node: Defs.ClassNode, member: Defs.ClassMember, name: Lexer.To
 	statement.private_key = member.private_key
 	statement.self_name = _use(name, "this")
 	var at := filler.body.size()
-	if _is("("):
+	if member.kind == "block":
+		statement.kind = "block"
+		statement.value = _static_block(name, node.name)
+	elif _is("("):
 		statement.kind = member.kind
-		statement.value = _method(member.key, "method", name, node.name, member.is_static)
+		statement.value = _method(member.key, "method", name, mode, node.name, member.is_static)
 		if member.kind != "method":
 			_check_accessor(member.kind, statement.value, name)
 		at = 0
-		while at < filler.body.size() and filler.body[at].kind != "field":
+		while at < filler.body.size() and not filler.body[at].kind in ["field", "block"]:
 			at += 1
 	elif _accept("="):
 		statement.value = _assignment()
@@ -348,6 +356,16 @@ func _class_field(node: Defs.ClassNode, member: Defs.ClassMember, name: Lexer.To
 	_names.current = context.names.parent
 	filler.body_height = maxi(filler.body_height, statement.height + 1)
 	filler.body.insert(at, statement)
+
+
+func _static_block(token: Lexer.Token, owner: String) -> Defs.FunctionNode:
+	var block := Defs.FunctionNode.new()
+	block.label = owner + " static {}"
+	_put(block, token)
+	var context := _open_function(block, "method", true)
+	_function_body(block)
+	_close_function(context)
+	return block
 
 
 func _declare_private(context: ClassContext, member: Defs.ClassMember, token: Lexer.Token) -> void:

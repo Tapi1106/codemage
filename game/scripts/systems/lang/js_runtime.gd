@@ -1,4 +1,4 @@
-extends "res://scripts/systems/lang/js_members.gd"
+extends "res://scripts/systems/lang/js_promises.gd"
 ## Interpret výukové podmnožiny JavaScriptu (docs/LANGUAGES.md). Kód přeloží js_parser.gd na strom, který se při každém
 ## běhu projde znovu: nejdřív příkazy mimo funkce, pak vstupní funkce hry a nakonec fronta setTimeout a queueMicrotask.
 
@@ -7,10 +7,6 @@ const MAX_CONVERTED := 100000       ## hodnot při převodu do hry; jedno pole v
 
 var _program: Defs.FunctionNode = null
 var _functions := {}                ## funkce na nejvyšší úrovni: jméno -> FunctionNode
-var _microtasks: Array = []
-var _timers: Array = []             ## [čas v ms, pořadí, funkce, argumenty, objekt pro clearTimeout]
-var _now := 0
-var _queued := 0
 var _converted := 0
 
 
@@ -68,6 +64,7 @@ func _begin(opts: Dictionary) -> void:
 	_now = 0
 	_queued = 0
 	_converted = 0
+	_label = ""
 
 
 func _call(name: String, args: Array, _opts: Dictionary) -> Variant:
@@ -88,8 +85,10 @@ func _execute(name: String, args: Array) -> Variant:
 	_heap.append(globals)
 	for node in _program.data.functions:
 		globals.vars[node.slot] = make_function(node, globals)
-	_frames = _program.body_height
-	St.Statement.run_list(self, _program.body, globals)
+	if _program.body_height > MAX_FRAMES / 2:
+		deeper(_run_main.bind(globals))
+	else:
+		_run_main(globals)
 	if _failed or name == "main":
 		return null
 	var function: Variant = globals.vars[_functions[name].slot]
@@ -99,42 +98,10 @@ func _execute(name: String, args: Array) -> Variant:
 	return call_function(function, null, args)
 
 
-## Fronta událostí: nejdřív queueMicrotask v pořadí zařazení, pak časovač s nejbližším časem. Čas se nečeká, jen posouvá.
-func _drain() -> void:
-	while tick():
-		if not _microtasks.is_empty():
-			call_function(_microtasks.pop_front(), null, [])
-			continue
-		if _timers.is_empty():
-			_steps -= 1
-			break
-		charge(_timers.size())
-		var next: Array = _timers[0]
-		for timer in _timers:
-			if timer[0] < next[0] or (timer[0] == next[0] and timer[1] < next[1]):
-				next = timer
-		_timers.erase(next)
-		_now = next[0]
-		call_function(next[2], next[4], next[3])
-
-
-func add_microtask(function: V.JsFunction) -> void:
-	if fits_items(_microtasks.size() + 1):
-		_microtasks.append(function)
-
-
-func add_timer(function: V.JsFunction, delay: int, args: Array) -> V.JsObject:
-	var out := new_object()
-	out.kind = "Timeout"
-	if fits_items(_timers.size() + 1):
-		_timers.append([_now + delay, _queued, function, args, out])
-		_queued += 1
-	return out
-
-
-func drop_timer(which: Variant) -> void:
-	if which is V.JsObject:
-		_timers = _timers.filter(func(timer): return not is_same(timer[4], which))
+func _run_main(globals: V.Scope) -> void:
+	_frames += _program.body_height
+	St.Statement.run_list(self, _program.body, globals)
+	_frames -= _program.body_height
 
 
 func random() -> float:
@@ -144,7 +111,10 @@ func random() -> float:
 ## Rozpojí vše, co se může držet navzájem (funkce a její proměnné, objekt v sobě), jinak by paměť po běhu zůstala obsazená.
 ## Paměť pomocníka přežívá mezi kroky i s tím, na co ukazuje.
 func _release() -> void:
+	_stop_threads()
 	_microtasks.clear()
+	_next_microtask = 0
+	_rejected.clear()
 	_timers.clear()
 	_joining.clear()
 	_receiver = null
@@ -174,7 +144,15 @@ func _reachable(from: Variant) -> Dictionary:
 			waiting.append(item.parent)
 			continue
 		# Zmrazené vestavěné objekty jsou společné všem běhům a uklízet se nesmějí.
-		if not item is V.JsObject or (item is V.JsFunction and not item.native.is_null()) or item.kind.begins_with(Builtins.PROTOTYPE):
+		if item is V.Flow:
+			found[item] = true
+			waiting.append_array([item.value, item.returning] + item.body.get_bound_arguments())
+			continue
+		if item is V.Cursor:
+			found[item] = true
+			waiting.append_array([item.source, item.current, item.get("flow"), item.get("inner"), item.get("function")])
+			continue
+		if not item is V.JsObject or (item is V.JsFunction and not item.native.is_null() and item.data.is_empty()) or item.kind.begins_with(Builtins.PROTOTYPE):
 			continue
 		found[item] = true
 		waiting.append_array(item.props.values())
@@ -188,9 +166,15 @@ func _reachable(from: Variant) -> Dictionary:
 			waiting.append_array(item.entries.keys())
 			waiting.append_array(item.entries.values())
 		elif item is V.JsIterator:
-			waiting.append(item.cursor.source)
+			waiting.append(item.cursor)
+		elif item is V.JsPromise:
+			waiting.append(item.result)
+			for reaction in item.reactions:
+				waiting.append_array(reaction)
+		elif item is V.JsAsyncGenerator:
+			waiting.append(item.flow)
 		elif item is V.JsFunction:
-			waiting.append_array([item.scope, item.parent, item.fields, item.prototype])
+			waiting.append_array([item.scope, item.parent, item.fields, item.prototype] + item.data)
 			if not item.bound.is_empty():
 				waiting.append_array([item.bound[0], item.bound[1]] + item.bound[2])
 	return found

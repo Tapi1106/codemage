@@ -44,14 +44,23 @@ class ArrayPattern extends RefCounted:
 		var more := true
 		for item in items:
 			more = more and cursor.next(rt)
+			if rt._failed:
+				return
 			if item != null:
 				item.assign_to(rt, scope, cursor.current if more else null, declaration)
 			if rt._failed:
+				if more:
+					rt.close_quietly(cursor)
 				return
-		if rest != null:
+		if rest == null:
+			if more:
+				cursor.close(rt)
+		else:
 			var left := []
-			while more and cursor.next(rt) and rt.tick():
+			while more and rt.tick() and cursor.next(rt):
 				left.append(cursor.current)
+			if rt._failed:
+				return
 			rest.assign_to(rt, scope, rt.new_array(left), declaration)
 
 
@@ -108,10 +117,15 @@ class FunctionNode extends Nodes.Expr:
 	var body_height := 1
 	var is_arrow := false
 	var is_method := false          ## přes new nejde vytvořit
+	var is_async := false
+	var is_generator := false
+	var special := false            ## async nebo generátor
+	var pauses := false             ## tělo obsahuje await nebo yield, takže potřebuje vlastní vlákno
 	var slot := -1                  ## kam patří deklarovaná funkce
 	var this_slot := -1
 	var target_slot := -1
 	var name_slot := -1             ## vlastní jméno pojmenovaného funkčního výrazu
+	var arguments_slot := -1
 	var simple := true              ## parametry jsou jen jména
 	var has_rest := false           ## poslední parametr je ...zbytek
 	var from := 0
@@ -170,7 +184,7 @@ class ClassNode extends Nodes.Expr:
 					return null
 			var function: V.JsFunction = rt.make_function(member.value, inside)
 			if member.computed != null:
-				function.name = key
+				function.name = key if not key.begins_with(V.SYMBOL) else "[%s]" % rt.symbol_text(key).trim_prefix("Symbol(").trim_suffix(")")
 			var home: V.JsObject = cls if member.is_static else cls.prototype
 			if member.kind == "method":
 				home.hide(key, function)
@@ -202,6 +216,9 @@ class FieldInit extends RefCounted:
 		var content: Variant = value.eval(rt, scope) if value != null else null
 		if rt._failed:
 			return 4
+		if kind == "block":
+			rt.call_function(content, object, [])
+			return 4 if rt._failed else 0
 		if private_key.is_empty():
 			object.props[key] = content
 			return 0

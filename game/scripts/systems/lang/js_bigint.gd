@@ -6,7 +6,7 @@ const Num := preload("res://scripts/systems/lang/js_number.gd")
 
 const BASE := 10000000
 const DIGITS := 7
-const MAX_LIMBS := 1500
+const MAX_LIMBS := 1000
 const ZERO: PackedInt32Array = [0]
 
 

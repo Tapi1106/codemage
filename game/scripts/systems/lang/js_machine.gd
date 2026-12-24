@@ -15,7 +15,8 @@ const Hints := preload("res://scripts/systems/lang/js_hints.gd")
 const MAX_TEXT := 65536
 const MAX_ITEMS := 20000
 const MAX_FRAMES := 800             ## vnořená volání GDScriptu; ten jich snese 1024 i s těmi, která už drží hra
-const MAX_STRUCTURE := 64           ## vnoření polí a objektů při převodu na text nebo hodnotu hry
+const MAX_STRUCTURE := 1000           ## vnoření polí a objektů při převodu na text nebo hodnotu hry
+const Big := preload("res://scripts/systems/lang/js_bigint.gd")
 const API_OBJECTS := {"Mage": "me", "World": "world", "Enemy": "enemy", "Familiar": "owl"}
 
 var _thrown: Variant = null         ## hodnota z throw
@@ -23,6 +24,7 @@ var _return_value: Variant = null
 var _receiver: Variant = null       ## this právě vyhodnocené volané funkce
 var _unchanged := false             ## a ??= b nechalo proměnnou být
 var _unplaced := false              ## chybě ještě chybí přesný sloupec
+var _label := ""                    ## jméno cyklu, který hledá break nebo continue
 var _built: Variant = null          ## this po konstruktoru potomka
 var _frames := 0
 var _structure := 0
@@ -39,6 +41,10 @@ func prototype_for(_value: Variant) -> V.JsObject:
 
 
 func get_member(_target: Variant, _key: String) -> Variant:
+	return null
+
+
+func parent_of(_object: V.JsObject) -> V.JsObject:
 	return null
 
 
@@ -247,9 +253,13 @@ func make_class(node: Defs.ClassNode, parent: Variant, scope: V.Scope) -> V.JsFu
 
 ## Objekt, ze kterého dědí instance funkce nebo třídy.
 func prototype_of(function: V.JsFunction) -> V.JsObject:
-	if function.prototype == null and function.node != null and not function.node.is_method:
-		function.prototype = new_object()
-		function.prototype.hide("constructor", function)
+	if function.prototype == null and function.node != null:
+		if function.node.is_generator:
+			function.prototype = new_object()
+			function.prototype.proto = Builtins.ASYNC_GENERATOR if function.node.is_async else Builtins.GENERATOR
+		elif not function.node.is_method:
+			function.prototype = new_object()
+			function.prototype.hide("constructor", function)
 	return function.prototype
 
 
@@ -274,6 +284,10 @@ func type_name(value: Variant) -> String:
 			return "number"
 		TYPE_STRING:
 			return "string"
+		TYPE_STRING_NAME:
+			return "symbol"
+		TYPE_PACKED_INT32_ARRAY:
+			return "bigint"
 	return "function" if value is V.JsFunction else "object"
 
 
@@ -287,6 +301,10 @@ func truthy(value: Variant) -> bool:
 			return value != 0.0 and value == value
 		TYPE_STRING:
 			return not value.is_empty()
+		TYPE_STRING_NAME:
+			return true
+		TYPE_PACKED_INT32_ARRAY:
+			return value.size() > 1
 	return not (value is V.JsFunction and _uncalled(value))
 
 
@@ -306,13 +324,20 @@ func _uncalled(function: V.JsFunction) -> bool:
 
 
 ## Objekt převede přes jeho valueOf a toString, ostatní hodnoty vrátí beze změny.
-func to_primitive(value: Variant, as_text := false) -> Variant:
+func to_primitive(value: Variant, as_text := false, hint := "number") -> Variant:
 	if not value is Object:
 		return value
 	if value is Handle:
 		return "[object %s]" % value.kind
 	if value is V.JsFunction and _uncalled(value):
 		return null
+	var own: Variant = get_member(value, V.TO_PRIMITIVE)
+	if own is V.JsFunction:
+		var made: Variant = call_function(own, value, ["string" if as_text else hint])
+		if not made is Object or _failed:
+			return made
+	else:
+		as_text = as_text or (value is V.JsDate and hint == "default")
 	for name in (["toString", "valueOf"] if as_text else ["valueOf", "toString"]):
 		var function: Variant = get_member(value, name)
 		if _failed:
@@ -323,6 +348,13 @@ func to_primitive(value: Variant, as_text := false) -> Variant:
 				return out
 	throw_js("TypeError", "Cannot convert object to primitive value", "Tenhle objekt nejde převést na text ani číslo.", "This object cannot be converted to a text or a number.")
 	return null
+
+
+## Číslo nebo BigInt.
+func to_numeric(value: Variant) -> Variant:
+	if value is Object:
+		value = to_primitive(value)
+	return value if value is PackedInt32Array else to_number(value)
 
 
 func to_number(value: Variant) -> float:
@@ -336,6 +368,13 @@ func to_number(value: Variant) -> float:
 		TYPE_VECTOR2I:
 			return 0.0
 		TYPE_NIL:
+			return NAN
+		TYPE_STRING_NAME:
+			throw_js("TypeError", "Cannot convert a Symbol value to a number", "Symbol nejde převést na číslo.", "A symbol cannot be converted to a number.")
+			return NAN
+		TYPE_PACKED_INT32_ARRAY:
+			throw_js("TypeError", "Cannot convert a BigInt value to a number", "BigInt se na číslo sám nepřevede.", "A BigInt is not converted to a number automatically.",
+				"Napiš Number(x).", "Write Number(x).")
 			return NAN
 	var plain: Variant = to_primitive(value)
 	return NAN if _failed or plain is Object else to_number(plain)
@@ -395,12 +434,21 @@ func to_text(value: Variant) -> String:
 			return "undefined"
 		TYPE_VECTOR2I:
 			return "null"
+		TYPE_PACKED_INT32_ARRAY:
+			return Big.to_text(value)
+		TYPE_STRING_NAME:
+			throw_js("TypeError", "Cannot convert a Symbol value to a string", "Symbol se na text sám nepřevede.", "A symbol is not converted to a text automatically.",
+				"Napiš String(symbol) nebo symbol.description.", "Write String(symbol) or symbol.description.")
+			return ""
 	var plain: Variant = to_primitive(value, true)
 	return "" if _failed or plain is Object else to_text(plain)
 
 
+## Klíč vlastnosti. Symbol má jako klíč svůj vnitřní text.
 func to_key(value: Variant) -> String:
-	return value if value is String else to_text(value)
+	if value is Object:
+		value = to_primitive(value, true)
+	return value if value is String else (String(value) if value is StringName else to_text(value))
 
 
 ## Klíč, který je zároveň pozicí v poli, jinak -1.
@@ -428,12 +476,18 @@ func loose_same(a: Variant, b: Variant) -> bool:
 	if typeof(a) == typeof(b):
 		return same(a, b)
 	if a is Object:
-		a = to_primitive(a)
+		a = to_primitive(a, false, "default")
 	if b is Object:
-		b = to_primitive(b)
+		b = to_primitive(b, false, "default")
 	if _failed:
 		return false
-	return a == b if typeof(a) == typeof(b) else to_number(a) == to_number(b)
+	if typeof(a) == typeof(b):
+		return a == b
+	if a is StringName or b is StringName:
+		return false
+	if a is PackedInt32Array or b is PackedInt32Array:
+		return _compare_big(a, b) == 0
+	return to_number(a) == to_number(b)
 
 
 func binary(op: int, a: Variant, b: Variant) -> Variant:
@@ -455,9 +509,9 @@ func binary(op: int, a: Variant, b: Variant) -> Variant:
 		V.Op.INSTANCE_OF:
 			return _instance_of(a, b)
 	if a is Object:
-		a = to_primitive(a)
+		a = to_primitive(a, false, "default" if op == V.Op.ADD else "number")
 	if b is Object:
-		b = to_primitive(b)
+		b = to_primitive(b, false, "default" if op == V.Op.ADD else "number")
 	if _failed:
 		return null
 	if a is String and b is String:
@@ -468,7 +522,9 @@ func binary(op: int, a: Variant, b: Variant) -> Variant:
 			V.Op.GREATER_EQUAL: return a >= b
 	if op == V.Op.ADD and (a is String or b is String):
 		var joined := to_text(a) + to_text(b)
-		return joined if fits_text(joined) else null
+		return joined if fits_text(joined) and not _failed else null
+	if a is PackedInt32Array or b is PackedInt32Array:
+		return _binary_big(op, a, b)
 	return _calculate(op, to_number(a), to_number(b))
 
 
@@ -493,14 +549,111 @@ func _calculate(op: int, a: float, b: float) -> Variant:
 	return null
 
 
+## -1, 0 nebo 1; 2 znamená, že se hodnoty porovnat nedají (NaN).
+func _compare_big(a: Variant, b: Variant) -> int:
+	if a is String:
+		a = Big.from_text(a)
+	if b is String:
+		b = Big.from_text(b)
+	if a == null or b == null:
+		return 2
+	if a is PackedInt32Array and b is PackedInt32Array:
+		return Big.compare(a, b)
+	if b is PackedInt32Array:
+		var turned := _compare_big(b, a)
+		return turned if turned == 2 else -turned
+	var number := to_number(b)
+	if is_nan(number):
+		return 2
+	if is_inf(number):
+		return -1 if number > 0.0 else 1
+	var whole := Big.compare(a, Big.from_float(floorf(number)))
+	return -1 if whole == 0 and number != floorf(number) else whole
+
+
+func _binary_big(op: int, a: Variant, b: Variant) -> Variant:
+	if op in [V.Op.LESS, V.Op.GREATER, V.Op.LESS_EQUAL, V.Op.GREATER_EQUAL]:
+		var order := _compare_big(a, b)
+		match op:
+			V.Op.LESS: return order == -1
+			V.Op.GREATER: return order == 1
+			V.Op.LESS_EQUAL: return order == -1 or order == 0
+		return order == 1 or order == 0
+	if not (a is PackedInt32Array and b is PackedInt32Array):
+		if a is StringName or b is StringName:
+			to_number(a if a is StringName else b)
+		throw_js("TypeError", "Cannot mix BigInt and other types, use explicit conversions", "BigInt a obyčejné číslo nejdou počítat dohromady.", "A BigInt and a normal number cannot be mixed.",
+			"Převeď jedno z nich: BigInt(x), nebo Number(x).", "Convert one of them: BigInt(x) or Number(x).")
+		return null
+	charge(a.size() * b.size())
+	var out: Variant = null
+	match op:
+		V.Op.ADD: out = Big.add(a, b)
+		V.Op.SUB: out = Big.sub(a, b)
+		V.Op.MUL: out = Big.mul(a, b)
+		V.Op.DIV, V.Op.MOD:
+			if b.size() == 1:
+				throw_js("RangeError", "Division by zero", "BigInt nejde dělit nulou.", "A BigInt cannot be divided by zero.")
+				return null
+			out = Big.divide(a, b)[0 if op == V.Op.DIV else 1]
+		V.Op.POW:
+			if b[0] < 0:
+				throw_js("RangeError", "Exponent must be non-negative", "Exponent u BigInt nesmí být záporný.", "The exponent of a BigInt must not be negative.")
+				return null
+			var exponent: Variant = Big.to_int(b)
+			var small: bool = a.size() == 1 or (a.size() == 2 and a[1] == 1)
+			if small and exponent != null:
+				exponent = exponent % 2 + 2 if exponent > 1 else exponent
+			out = Big.power(a, exponent if exponent != null else 1 << 40)
+			charge(out.size() * out.size())
+		V.Op.SHIFT_UNSIGNED:
+			throw_js("TypeError", "BigInts have no unsigned right shift, use >> instead", ">>> pro BigInt neexistuje.", "There is no >>> for BigInt.", "Použij >>.", "Use >>.")
+			return null
+		_:
+			return _bits_big(op, a, b)
+	return _fits_big(out)
+
+
+func _fits_big(value: PackedInt32Array) -> Variant:
+	if value.is_empty() or value.size() > Big.MAX_LIMBS:
+		abort("BigInt je příliš velký.", "The BigInt is too large.")
+		return null
+	return value
+
+
+func _bits_big(op: int, a: PackedInt32Array, b: PackedInt32Array) -> Variant:
+	var y: Variant = Big.to_int(b)
+	if op == V.Op.SHIFT_LEFT or op == V.Op.SHIFT_RIGHT:
+		if y == null or absi(y) > 40000:
+			return _fits_big(PackedInt32Array())
+		var by := Big.power(Big.from_int(2), absi(y))
+		return _fits_big(Big.mul(a, by) if (y > 0) == (op == V.Op.SHIFT_LEFT) else Big.floor_divide(a, by))
+	var x: Variant = Big.to_int(a)
+	if x == null or y == null:
+		abort("Bitové operace umím jen s BigInt do 62 bitů.", "Bit operations only work with a BigInt of up to 62 bits.")
+		return null
+	return Big.from_int(x & y if op == V.Op.BIT_AND else (x | y if op == V.Op.BIT_OR else x ^ y))
+
+
 func _instance_of(value: Variant, cls: Variant) -> bool:
+	if cls is V.JsObject and not (cls is V.JsFunction and cls.node == null and cls.bound.is_empty()):
+		var own: Variant = get_member(cls, V.HAS_INSTANCE)
+		if _failed:
+			return false
+		if own is V.JsFunction:
+			return truthy(call_function(own, cls, [value]))
+	if cls is V.JsFunction and not cls.bound.is_empty():
+		cls = cls.bound[0]
 	if not cls is V.JsFunction:
 		throw_js("TypeError", "Right-hand side of 'instanceof' is not %s" % ("callable" if cls is Object else "an object"), "Vpravo od instanceof patří třída.", "Put a class right of instanceof.")
 		return false
 	var wanted := prototype_of(cls)
-	var at: V.JsObject = value.proto if value is V.JsObject else null
+	if wanted == null:
+		throw_js("TypeError", "Function has non-object prototype 'undefined' in instanceof check", "Vpravo od instanceof patří třída.", "Put a class right of instanceof.")
+		return false
+	var at: V.JsObject = parent_of(value) if value is V.JsObject else null
 	while at != null:
 		if is_same(at, wanted):
 			return true
-		at = at.proto
+		at = parent_of(at)
 	return false

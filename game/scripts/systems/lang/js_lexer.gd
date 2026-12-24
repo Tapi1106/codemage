@@ -3,7 +3,10 @@ extends RefCounted
 
 const Num := preload("res://scripts/systems/lang/js_number.gd")
 
-enum { NUMBER, TEXT, TEMPLATE, WORD, KEYWORD, PRIVATE, MARK, END }
+const Big := preload("res://scripts/systems/lang/js_bigint.gd")
+const Regex := preload("res://scripts/systems/lang/js_regex.gd")
+
+enum { NUMBER, TEXT, TEMPLATE, WORD, KEYWORD, PRIVATE, MARK, REGEX, END }
 
 const KEYWORDS := ["break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else",
 	"enum", "export", "extends", "false", "finally", "for", "function", "if", "import", "in", "instanceof", "new", "null",
@@ -15,13 +18,14 @@ const MARKS := [">>>=", "...", "===", "!==", "**=", "<<=", ">>=", ">>>", "&&=", 
 	"[", "]", ";", ",", "<", ">", "+", "-", "*", "/", "%", "&", "|", "^", "!", "~", "?", ":", "=", "."]
 const CLOSING := {"(": ")", "[": "]", "{": "}"}
 const ESCAPES := {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", "v": "\v"}
-const MAX_NESTING := 48
+const MAX_NESTING := 200
 
 
 class Token extends RefCounted:
 	var type: int
 	var text: String                ## u textů už bez uvozovek a únikových znaků
-	var number := 0.0
+	var number: Variant = 0.0       ## float, nebo BigInt
+	var raw := ""                   ## kus šablony, jak je napsaný; u regulárního výrazu jeho přepínače
 	var line: int
 	var col: int
 	var from: int
@@ -185,8 +189,11 @@ func _number() -> void:
 		value = Num.parse(digits)
 	var text := _code.substr(from, _at - from)
 	if _at < _code.length() and _code[_at] == "n":
-		_fail(1, "unsupported", "Čísla typu BigInt (123n) tady neumím.", "BigInt numbers (123n) are not supported here.", "Napiš číslo bez n.", "Write the number without n.")
-		return
+		var whole: Variant = Big.from_text(_code.substr(from, 2) + digits if base != 10 else digits)
+		if whole != null and not digits.is_empty():
+			_at += 1
+			_add(NUMBER, text + "n", from).number = whole
+			return
 	if digits.trim_prefix(".").is_empty() or digits.begins_with("e") or (_at < _code.length() and (_starts_name(_code[_at]) or (_code[_at] >= "0" and _code[_at] <= "9"))):
 		_at = from
 		_fail(text.length() + 1, "number", "Tohle není platné číslo ani jméno: %s" % (text + _code.substr(from + text.length(), 1)),
@@ -314,6 +321,7 @@ func _template(opening: Token) -> void:
 	token.line = line
 	token.col = col
 	token.last = ends
+	token.raw = _code.substr(from + 1, _at - from - (2 if ends else 3))
 	token.opens = opening == null
 	if opening != null:
 		_open.pop_back()
@@ -331,7 +339,7 @@ func _push(index: int) -> void:
 func _mark(c: String) -> void:
 	var from := _at
 	if c == "/" and _regex_here():
-		_fail(1, "unsupported", "Regulární výrazy /…/ tady neumím.", "Regular expressions /…/ are not supported here.", "Použij metody textu, třeba includes, split nebo replaceAll.", "Use text methods such as includes, split or replaceAll.")
+		_regex()
 		return
 	for mark: String in _marks.get(c, []):
 		if _code.substr(_at, mark.length()) == mark:
@@ -349,6 +357,35 @@ func _mark(c: String) -> void:
 		_fail(1, "character", "Tyhle uvozovky JavaScript nezná: %s" % c, "JavaScript does not know these quotes: %s" % c, "Použij rovné uvozovky \" nebo '.", "Use straight quotes \" or '.")
 	else:
 		_fail(1, "character", "Znak %s sem nepatří." % c, "The character %s does not belong here." % c, "Smaž ho, nebo ho dej do textu v uvozovkách.", "Delete it, or put it inside a quoted text.")
+
+
+func _regex() -> void:
+	var from := _at
+	var in_class := false
+	var end := _at + 1
+	while end < _code.length() and _code[end] != "\n" and (in_class or _code[end] != "/"):
+		if _code[end] == "\\":
+			end += 1
+		elif _code[end] == "[":
+			in_class = true
+		elif _code[end] == "]":
+			in_class = false
+		end += 1
+	if end >= _code.length() or _code[end] == "\n":
+		_fail(1, "regex", "Regulární výraz není ukončený.", "The regular expression is never closed.", "Doplň na konec /. Dělení potřebuje číslo i vlevo.", "Add / at the end. A division needs a number on its left.")
+		return
+	var pattern := _code.substr(from + 1, end - from - 1)
+	_at = end + 1
+	var flags := ""
+	while _at < _code.length() and (_starts_name(_code[_at]) or (_code[_at] >= "0" and _code[_at] <= "9")):
+		flags += _code[_at]
+		_at += 1
+	var problem := Regex.problem(pattern, flags)
+	if not problem.is_empty():
+		_at = from
+		_fail(end - from + 1 + flags.length(), "regex", "Regulární výraz je zapsaný špatně: %s." % problem[1], "The regular expression is wrong: %s." % problem[2])
+		return
+	_add(REGEX, pattern, from).raw = flags
 
 
 func _regex_here() -> bool:

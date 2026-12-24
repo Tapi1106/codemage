@@ -10,8 +10,9 @@ const St := preload("res://scripts/systems/lang/js_statements.gd")
 const Hints := preload("res://scripts/systems/lang/js_hints.gd")
 const Builtins := preload("res://scripts/systems/lang/js_builtins.gd")
 
-const MAX_DEPTH := 110              ## vnoření příkazů a výrazů při překladu
-const MAX_HEIGHT := 150             ## vnoření výrazu při běhu
+const MAX_DEPTH := 400              ## vnoření příkazů a výrazů při překladu
+const MAX_HEIGHT := 600             ## vnoření výrazu při běhu
+const FRESH := 40                   ## po kolika vnořeních pokračuje překlad na novém vlákně, viz on_fresh_stack
 const LATER := 1 << 40              ## proměnná ještě nemá hodnotu
 const ASSIGNMENTS := ["=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", ">>>=", "&=", "|=", "^=", "&&=", "||=", "??="]
 const PRIORITY := {"??": 1, "||": 2, "&&": 3, "|": 4, "^": 5, "&": 6, "==": 7, "!=": 7, "===": 7, "!==": 7, "<": 8, ">": 8,
@@ -25,6 +26,7 @@ class Context extends RefCounted:
 	var is_static := false
 	var loops := 0
 	var switches := 0
+	var labels: Array = []          ## [jméno, patří cyklu] okolo právě čteného místa
 	var names: Names.NameScope
 
 
@@ -43,6 +45,7 @@ var _i := 0
 var _token: Lexer.Token
 var _broken := false
 var _depth := 0
+var _fresh_at := FRESH
 var _no_in := false
 var _names := Names.new()
 var _contexts: Array[Context] = []
@@ -60,15 +63,15 @@ var _calls: Array = []              ## [Name, počet hodnot, token]
 
 # ---------------------------------------------------------------- doplní potomek
 
-func _arrow() -> Nodes.Expr:
+func _arrow(_is_async := false) -> Nodes.Expr:
 	return null
 
 
-func _function_expression(_first: Lexer.Token) -> Nodes.Expr:
+func _function_expression(_first: Lexer.Token, _is_async := false) -> Nodes.Expr:
 	return null
 
 
-func _method(_name: String, _kind: String, _first: Lexer.Token, _owner := "", _is_static := false) -> Defs.FunctionNode:
+func _method(_name: String, _kind: String, _first: Lexer.Token, _mode: Array, _owner := "", _is_static := false) -> Defs.FunctionNode:
 	return null
 
 
@@ -126,6 +129,8 @@ func _shown(token: Lexer.Token, language: String) -> String:
 			return "\"%s\"" % token.text.left(20)
 		Lexer.TEMPLATE:
 			return "`%s`" % token.text.left(20)
+		Lexer.REGEX:
+			return "/%s/" % token.text.left(20)
 	return token.text
 
 
@@ -172,6 +177,15 @@ func _dive() -> bool:
 	return not _broken
 
 
+## Hluboko vnořený kód by překladu vyčerpal zásobník volání, proto po čase pokračuje s prázdným.
+func _with_room(work: Callable) -> Variant:
+	var before := _fresh_at
+	_fresh_at = _depth + FRESH
+	var out: Variant = _rt.on_fresh_stack(work)
+	_fresh_at = before
+	return out
+
+
 func _nothing() -> Nodes.Expr:
 	return Nodes.Literal.new(null)
 
@@ -205,7 +219,9 @@ func _use(token: Lexer.Token, name := "") -> Nodes.Name:
 
 ## Nová proměnná v tomto bloku.
 func _declare(token: Lexer.Token, kind: String, ready_at := LATER) -> Nodes.Name:
-	if _names.declare(token.text, kind, token.line, ready_at) == null:
+	if kind == "var":
+		_declare_var(token)
+	elif _names.declare(token.text, kind, token.line, ready_at) == null:
 		_duplicate(token)
 	var node := Nodes.Name.new(token.text)
 	_names.refer(node, LATER)
@@ -213,8 +229,25 @@ func _declare(token: Lexer.Token, kind: String, ready_at := LATER) -> Nodes.Name
 	return node
 
 
-func _duplicate(token: Lexer.Token) -> void:
-	var old: int = _names.current.bindings[token.text].line
+## var patří celé funkci, ne bloku, a smí se opakovat.
+func _declare_var(token: Lexer.Token) -> void:
+	var home := _contexts.back().names
+	var at := _names.current
+	while true:
+		var old: Names.Binding = at.bindings.get(token.text)
+		if old != null and old.kind in ["let", "const", "class"]:
+			_duplicate(token, old.line)
+			return
+		if at == home:
+			break
+		at = at.parent
+	if not home.bindings.has(token.text) or home.bindings[token.text].kind in ["inner", "hidden"]:
+		_names.declare_in(home, token.text, "var", token.line)
+
+
+func _duplicate(token: Lexer.Token, old := 0) -> void:
+	if old == 0:
+		old = _names.current.bindings[token.text].line
 	_error(token, "duplicate", "Jméno %s už v tomto bloku existuje (řádek %d)." % [token.text, old], "The name %s already exists in this block (line %d)." % [token.text, old],
 		"Novou hodnotu přiřaď bez let, nebo zvol jiné jméno.", "Assign a new value without let, or choose another name.")
 
@@ -245,6 +278,8 @@ func _give_name(value: Nodes.Expr, name: String) -> void:
 
 ## Cíl deklarace nebo přiřazení. kind je druh nové proměnné, prázdný znamená přiřazení do existujících.
 func _pattern(kind: String) -> RefCounted:
+	if _depth >= _fresh_at:
+		return _with_room(_pattern.bind(kind))
 	var out: RefCounted = null
 	if _dive():
 		if _is("["):
@@ -264,7 +299,7 @@ func _pattern(kind: String) -> RefCounted:
 
 
 func _ready_for(kind: String) -> int:
-	return 0 if kind == "param" or kind == "catch" else LATER
+	return 0 if kind in ["param", "catch", "var"] else LATER
 
 
 func _array_pattern(kind: String) -> RefCounted:
@@ -344,6 +379,8 @@ func _expression() -> Nodes.Expr:
 
 
 func _assignment() -> Nodes.Expr:
+	if _depth >= _fresh_at:
+		return _with_room(_assignment)
 	var out: Nodes.Expr = _any_assignment() if _dive() else _nothing()
 	_depth -= 1
 	return out
@@ -354,12 +391,11 @@ func _any_assignment() -> Nodes.Expr:
 	if token.type == Lexer.WORD:
 		if _peek().type == Lexer.MARK and _peek().text == "=>":
 			return _arrow()
-		if token.text == "async" and not _peek().newline and (_peek().text == "function" or _peek().type == Lexer.WORD or (_peek().text == "(" and _arrow_after(_i + 1))):
-			_unsupported(token, "async a await", "async and await", "Pro odložení práce použij setTimeout(funkce, ms).", "Use setTimeout(function, ms) to postpone work.")
-			return _nothing()
-	elif token.type == Lexer.KEYWORD and token.text in ["yield", "await"]:
-		_unsupported(token, "Slovo %s" % token.text, "The word %s" % token.text)
-		return _nothing()
+		if token.text == "async" and not _peek().newline and (_peek().type == Lexer.WORD or (_peek().text == "(" and _peek().type == Lexer.MARK and _arrow_after(_i + 1))):
+			_next()
+			return _arrow(true)
+	elif token.type == Lexer.KEYWORD and token.text == "yield":
+		return _yield()
 	elif token.type == Lexer.MARK and token.match >= 0:
 		if token.text == "(" and _arrow_after(_i):
 			return _arrow()
@@ -377,6 +413,44 @@ func _any_assignment() -> Nodes.Expr:
 	if op.text == "=":
 		_name_value(value, left)
 	return _put(Nodes.Assign.new(left, op.text.left(-1), value), op) if assignable and not _broken else left
+
+
+func _yield() -> Nodes.Expr:
+	var token := _next()
+	var node: Defs.FunctionNode = _contexts.back().node
+	if not node.is_generator:
+		_fail(token, "syntax", "yield patří jen do generátoru.", "yield belongs inside a generator.", "Generátor má za function hvězdičku: function* jmeno() { … }.",
+			"A generator has a star after function: function* name() { … }.")
+		return _nothing()
+	node.pauses = true
+	var all := not _token.newline and _accept("*")
+	var value: Nodes.Expr = null
+	if all or not (_token.newline or _token.type == Lexer.END or (_token.type == Lexer.MARK and _token.text in [")", "]", "}", ",", ";", ":"]) or _is("in")):
+		value = _assignment()
+	return _put(Nodes.Yield.new(value, all, node.is_async), token)
+
+
+func _await() -> Nodes.Expr:
+	var token := _next()
+	if _can_await(token):
+		var value: Nodes.Expr = _unary() if _dive() else _nothing()
+		_depth -= 1
+		return _put(Nodes.Await.new(value), token)
+	return _nothing()
+
+
+## await smí být jen přímo v async funkci.
+func _can_await(token: Lexer.Token) -> bool:
+	var context: Context = _contexts.back()
+	context.node.pauses = true
+	if context.node.is_async:
+		return true
+	if context.kind == "program":
+		_fail(token, "syntax", "await patří jen do async funkce.", "await belongs inside an async function.", "Obal kód do async function main() { … } a na konci zavolej main();",
+			"Wrap the code in async function main() { … } and call main(); at the end.")
+	else:
+		_fail(token, "syntax", "await patří jen do async funkce.", "await belongs inside an async function.", "Napiš před tuhle funkci slovo async.", "Write the word async before this function.")
+	return false
 
 
 func _arrow_after(index: int) -> bool:
@@ -440,6 +514,8 @@ func _check_operator(token: Lexer.Token, left: Nodes.Expr, first: Lexer.Token) -
 
 func _unary() -> Nodes.Expr:
 	var token := _token
+	if token.type == Lexer.KEYWORD and token.text == "await":
+		return _await()
 	if token.type == Lexer.MARK and token.text in ["!", "-", "+", "~", "++", "--"] or token.type == Lexer.KEYWORD and token.text in ["typeof", "void", "delete"]:
 		_next()
 		var value: Nodes.Expr = _unary() if _dive() else _nothing()
@@ -465,8 +541,8 @@ func _prefix(token: Lexer.Token, value: Nodes.Expr) -> Nodes.Expr:
 			if value is Nodes.Name:
 				_maybe_missing[value] = true
 		"-":
-			if value is Nodes.Literal and value.value is float and not _is("**"):
-				value.value = -value.value
+			if value is Nodes.Literal and (value.value is float or value.value is PackedInt32Array) and not _is("**"):
+				value.value = -value.value if value.value is float else Lexer.Big.negate(value.value)
 				return value
 	return _put(Nodes.Unary.new(token.text, value), token)
 
@@ -488,7 +564,11 @@ func _postfix() -> Nodes.Expr:
 	while not _broken:
 		var token := _token
 		if token.type == Lexer.TEMPLATE and token.opens and not token.newline:
-			_unsupported(token, "Šablona za jménem funkce (f`…`)", "A template after a function name (f`…`)", "Zavolej funkci se závorkami.", "Call the function with parentheses.")
+			var from := _i
+			var template := _template(_next())
+			if not _broken:
+				value = _put(Nodes.Tagged.new(value, template, _raw_parts(from)), token)
+			continue
 		if token.type != Lexer.MARK or not token.text in [".", "?.", "[", "("]:
 			break
 		if token.newline and token.text in ["[", "("]:
@@ -513,6 +593,15 @@ func _postfix() -> Nodes.Expr:
 	return _put(Nodes.Chain.new(value), start) if chained and not _broken else value
 
 
+## Kusy šablony začínající tokenem from tak, jak jsou napsané v kódu.
+func _raw_parts(from: int) -> Array:
+	var out := [_tokens[from].raw]
+	while not _tokens[from].last:
+		from = _tokens[from].match
+		out.append(_tokens[from].raw)
+	return out
+
+
 ## Soukromé pole najde svou třídu, až se přečte celá.
 func _wait_for_class(node: Nodes.Expr, token: Lexer.Token) -> void:
 	if _classes.is_empty():
@@ -529,9 +618,6 @@ func _member(value: Nodes.Expr) -> Nodes.Expr:
 		return _put(private, token)
 	if token.type != Lexer.WORD and token.type != Lexer.KEYWORD:
 		_fail(token, "syntax", "Za tečkou chybí jméno vlastnosti.", "A property name is missing after the dot.")
-		return value
-	if token.text == "__proto__":
-		_unsupported(token, "__proto__", "__proto__", "Použij class a extends.", "Use class and extends.")
 		return value
 	if token.text in Hints.LENGTH_TYPOS:
 		_warn(token, "typo", "Vlastnost %s nejspíš neexistuje, takže vyjde undefined." % token.text, "The property %s probably does not exist and gives undefined." % token.text,
@@ -564,9 +650,8 @@ func _arguments() -> Array:
 
 func _new() -> Nodes.Expr:
 	var token := _next()
-	if _is("."):
-		_unsupported(token, "new.target", "new.target")
-		return _nothing()
+	if _accept("."):
+		return _new_target(token)
 	var callee := _nothing()
 	if _dive():
 		callee = _new() if _is("new") else _primary()
@@ -582,6 +667,25 @@ func _new() -> Nodes.Expr:
 	return _put(Nodes.New.new(callee, args), token)
 
 
+## Funkce, které patří this, arguments a new.target; šipkové si je berou odjinud.
+func _own_context() -> Context:
+	var at := _contexts.size() - 1
+	while at > 0 and _contexts[at].kind == "arrow":
+		at -= 1
+	return _contexts[at]
+
+
+func _new_target(token: Lexer.Token) -> Nodes.Expr:
+	var owner := _own_context()
+	if not (_token.type == Lexer.WORD and _token.text == "target") or owner.kind == "program":
+		_fail(token, "syntax", "new.target patří jen do funkce nebo konstruktoru.", "new.target belongs inside a function or a constructor.")
+		return _nothing()
+	_next()
+	if not owner.names.bindings.has("%target"):
+		_names.declare_in(owner.names, "%target", "hidden", 0)
+	return _use(token, "%target")
+
+
 func _primary() -> Nodes.Expr:
 	var token := _next()
 	match token.type:
@@ -595,9 +699,13 @@ func _primary() -> Nodes.Expr:
 			_fail(token, "syntax", "V ${ } chybí hodnota.", "The ${ } is missing a value.")
 			return _nothing()
 		Lexer.WORD:
-			if token.text == "arguments":
-				_unsupported(token, "arguments", "arguments", "Použij zbytkový parametr: function f(...hodnoty).", "Use a rest parameter: function f(...values).")
+			if token.text == "async" and _is("function") and not _token.newline:
+				return _function_expression(_next(), true)
+			if token.text == "arguments" and _own_context().kind != "program" and not _own_context().names.bindings.has("arguments"):
+				_names.declare_in(_own_context().names, "arguments", "hidden", 0)
 			return _use(token)
+		Lexer.REGEX:
+			return _put(Nodes.RegexLiteral.new(token.text, token.raw), token)
 		Lexer.PRIVATE:
 			if _is("in"):
 				_next()
@@ -698,11 +806,9 @@ func _property_key() -> Array:
 	var token := _next()
 	match token.type:
 		Lexer.WORD, Lexer.KEYWORD, Lexer.TEXT:
-			if token.text == "__proto__":
-				_unsupported(token, "__proto__", "__proto__", "Použij class a extends.", "Use class and extends.")
 			return [token.text, null]
 		Lexer.NUMBER:
-			return [V.Num.to_text(token.number), null]
+			return [V.Num.to_text(token.number) if token.number is float else Lexer.Big.to_text(token.number), null]
 	if token.type == Lexer.MARK and token.text == "[":
 		var key := _assignment()
 		_expect("]")
@@ -732,21 +838,22 @@ func _object_entry() -> Nodes.Property:
 	if _accept("..."):
 		entry.kind = "spread"
 		entry.value = _assignment()
-	elif _is("*") or (token.type == Lexer.WORD and token.text == "async" and not _peek().text in [",", ":", "(", "}"]):
-		_unsupported(token, "Generátory a async metody", "Generators and async methods")
 	else:
-		if token.type == Lexer.WORD and token.text in ["get", "set"] and not (_peek().type == Lexer.MARK and _peek().text in [",", ":", "(", "}", "="]):
+		var mode := _method_mode()
+		if not mode[0] and not mode[1] and token.type == Lexer.WORD and token.text in ["get", "set"] and not (_peek().type == Lexer.MARK and _peek().text in [",", ":", "(", "}", "="]):
 			entry.kind = _next().text
 		var key := _property_key()
 		entry.key = key[0]
 		entry.computed = key[1]
 		if _is("("):
-			entry.value = _method(entry.key, "object", token)
+			entry.value = _method(entry.key, "object", token, mode)
 			if entry.kind != "value":
 				_check_accessor(entry.kind, entry.value, token)
 		elif entry.kind != "value":
 			_expect("(")
 		elif _accept(":"):
+			if entry.key == "__proto__" and entry.computed == null:
+				entry.kind = "proto"
 			entry.value = _assignment()
 			_give_name(entry.value, entry.key)
 		elif token.type == Lexer.WORD:
@@ -760,6 +867,14 @@ func _object_entry() -> Nodes.Property:
 		entry.value = _nothing()
 	entry.height = entry.value.height + 1
 	return entry
+
+
+## [je async, je generátor] podle slov před jménem metody, která rovnou přečte.
+func _method_mode() -> Array:
+	var is_async := _token.type == Lexer.WORD and _token.text == "async" and not _peek().newline and not (_peek().type == Lexer.MARK and _peek().text in [",", ":", "(", "}", "=", ";"])
+	if is_async:
+		_next()
+	return [is_async, _accept("*")]
 
 
 func _check_accessor(kind: String, node: Defs.FunctionNode, token: Lexer.Token) -> void:
