@@ -176,7 +176,9 @@ func from_game(v: Variant, type: V.Type, depth := 0) -> Variant:
 	if info == L.object_t.info or type.kind == V.VAR:
 		return v
 	if info == L.string_t.info:
-		return v if v is String else _wrong_argument()
+		if not v is String:
+			return _wrong_argument()
+		return V.JStr.new(v) if java else v          # řetězec zvenku není v Javě totožný s literálem
 	if java and L.unboxed(type) != null and L.unboxed(type).kind == V.PRIM:
 		return _simple_from_game(v, L.unboxed(type).name)
 	if info.kind == "enum":

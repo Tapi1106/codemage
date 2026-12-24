@@ -12,10 +12,12 @@ var members: Array = []         ## metody a pole mimo třídu (Java)
 var top: Array = []             ## příkazy mimo funkce (C#), i s místními funkcemi
 var packages: Array = []        ## using a import
 var statements := 0
+var _mixed := false           ## za třídou už stála funkce
 
 
 func parse(runtime: RefCounted, code: String) -> void:
 	rt = runtime
+	java = rt.dialect == "java"
 	lex(code)
 	if bad:
 		return
@@ -126,13 +128,26 @@ func _csharp_top() -> void:
 			"Smaž ho, nebo dej %s do třídy." % name.s, "Remove it or move %s into a class." % name.s)
 		return
 	index = start
-	if not types.is_empty() and not _is_function():
+	if not types.is_empty() and not _loose_order():
 		var t := here()
 		top.append_array(statement_list())
-		if not bad and top.size() > 0 and top[-1].k != "func":
+		if not bad:
 			fail(t, "Příkazy mimo třídy musí být před deklaracemi tříd.", "Top-level statements must come before type declarations.", "Přesuň třídy na konec programu.", "Move the classes to the end of the program.")
 		return
+	var from := top.size()
 	top.append_array(statement_list())
+	if _mixed:
+		for i in range(from, top.size()):
+			top[i].after = true
+
+
+## Úkoly na jednotlivé funkce nejsou celý program: funkce v nich smí stát i za třídou a za ně hra přidává přípravu testu.
+func _loose_order() -> bool:
+	if top.any(func(s): return s.k != "func" and not s.has("after")):
+		return false
+	if _is_function():
+		_mixed = true
+	return _mixed
 
 
 ## Začíná tu místní funkce C#?

@@ -150,7 +150,7 @@ func info(name: String) -> Info:
 
 func _enum_constants(out: Info) -> void:
 	var next := 0
-	for part in out.text.split(","):
+	for part in _s.substr(_p).split(","):
 		var name := part.get_slice("=", 0).strip_edges()
 		if "=" in part:
 			next = part.get_slice("=", 1).to_int()
@@ -164,7 +164,6 @@ func _enum_constants(out: Info) -> void:
 		f.read_only = true
 		f.type = make(out)
 		out.fields[name] = f
-	out.text = ""
 
 
 ## Doplní členy třídy. Dělá se až při prvním použití, aby start jazyka nečetl celou knihovnu.

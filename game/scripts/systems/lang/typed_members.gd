@@ -392,6 +392,11 @@ func _type_of_same_name(t: Type, a: Dictionary, call: bool) -> Type:
 	return null
 
 
+## Za jménem je závorka a vlastnost se volat nedá: seznam.Count(x => …) je metoda LINQ.
+func _is_shadowed(f: Field, t: Type, name: String) -> bool:
+	return not java and f.type != null and not (f.type.kind == CLASS and f.type.info.kind == "delegate") and f.type.kind != ERR and (not methods_of(t, name).is_empty() or not extensions(name, t).is_empty())
+
+
 func member_of(o: Expr, a: Dictionary, reading: bool, call: bool) -> Expr:
 	var name: String = a.s
 	var t := L.upper(o.t)
@@ -433,7 +438,7 @@ func member_of(o: Expr, a: Dictionary, reading: bool, call: bool) -> Expr:
 				return g
 	if not (java and call):
 		var f := find_field(t, name)
-		if f != null and (not java or f.getter == null or not call):
+		if f != null and (not java or f.getter == null or not call) and not (call and _is_shadowed(f, t, name)):
 			return _field_of(o, f, t, a, reading)
 	if call or not java:
 		var methods := methods_of(t, name)
