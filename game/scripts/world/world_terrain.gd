@@ -12,19 +12,17 @@ const META := "res://data/maps/world.json"
 const HARBOUR := "res://data/maps/world.harbour.json"
 const SCENE := "res://scenes/main/world.tscn"
 const CHUNK := 32
-const RADIUS := 4            ## bloky v plném detailu kolem hráče (±4 → 288 m čtverec)
-const TREE_LOD_RADIUS := 14  ## vzdálené lesy (kužely) do ~450 m
 const LOD_TILE := 128
 const LOD_STEP := 4
 const LOD_DROP := 0.8        ## hrubý terén leží pod podrobným, takže se nikde nepřekrývají
-const BUILD_BUDGET_MS := 7.0
-## D-240: podrobné stromy a vzdálené kužely se prolínají podle vzdálenosti od kamery (dřív se celý blok
-## přepnul skokem, když hráč přešel hranici bloku). Podrobné stromy mizí mezi TREE_FADE_END a +MARGIN, kužely
-## se objevují už o MARGIN dřív (krátké překrytí je lepší než díra). Nepostavený blok je nejblíž 5 × 32 − 16 =
-## 144 m, takže podrobné stromy vždy zmizí dřív, než chybí.
-const TREE_FADE_END := 110.0
-const TREE_FADE_MARGIN := 20.0
-const TREE_BATCHES := ["Batch_tree_", "Batch_autumn_tree_", "Batch_conifer_"]
+## Kolik bloků podrobně a kolik jen s jednoduchým lesem se kreslí, určuje kvalita grafiky (GraphicsDetail:
+## chunks, tree_chunks, trees). Bloky staví jedno vlákno na pozadí, hlavní vlákno je jen připojí do scény (D-264).
+const TREES_PER_JOB := 6
+## D-240, D-264: podrobné stromy a vzdálené kužely se střídají podle vzdálenosti každého stromu od kamery (dřív se celý
+## blok přepnul skokem, když hráč přešel hranici bloku). Kužel vyroste těsně před vzdáleností `trees`, podrobný strom se
+## zmenší těsně za ní (far_tree.gdshader, toon_core.gdshaderinc). Střed nepostaveného bloku je nejblíž (chunks + 1) × 32 − 16 m
+## (144 m, na Výkon 112 m), takže podrobné stromy vždy zmizí dřív, než chybí.
+const TREE_APPEAR_BAND := 12.0
 
 static var kept: WorldTerrain
 static var _rows := PackedStringArray()
@@ -45,6 +43,9 @@ var _queue: Array[Vector2i] = []
 var _center := Vector2i(-999, -999)
 var _tree_lods := {}
 var _tree_queue: Array[Vector2i] = []
+var _detail := GraphicsDetail.level      ## kvalita, pro kterou je terén postavený
+var _job := -1               ## úloha ve WorkerThreadPool, −1 = žádná
+var _job_result := {}        ## {"chunk": klíč, "grid": GridWorld} nebo {"trees": {klíč: uzel}}
 var _landmarks: Array = []   ## [{node, chunk}]
 var _cone: ArrayMesh
 
@@ -178,6 +179,7 @@ func _init() -> void:
 	name = "WorldTerrain"
 	add_to_group("world_terrain")
 	load_data()
+	Visual.load_models()
 	_cone = _make_cone()
 	_build_lod_ground()
 	_build_landmarks()
@@ -191,23 +193,116 @@ func world_position(node: Node3D) -> Vector3:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return
+	if target.has_meta("adventure_save_position"):
+		return      # hráč je v síni pod krajinou, okolí místa návratu musí zůstat postavené
 	_update_window(world_position(target))
-	var start := Time.get_ticks_msec()
-	while not _queue.is_empty() and Time.get_ticks_msec() - start < BUILD_BUDGET_MS:
-		_build(_queue.pop_front())
-	var trees := 0
-	while not _tree_queue.is_empty() and trees < 3:
-		_build_tree_lod(_tree_queue.pop_front())
-		trees += 1
+	if _job >= 0:
+		if not WorkerThreadPool.is_task_completed(_job):
+			return
+		_finish_job()
+	_start_job()
+
+
+## Další práce pro vlákno: nejbližší chybějící blok, a když žádný není, vzdálený les.
+func _start_job() -> void:
+	while not _queue.is_empty() and chunks.has(_queue[0]):
+		_queue.pop_front()
+	if not _queue.is_empty():
+		var key: Vector2i = _queue.pop_front()
+		_job_result = {"chunk": key}
+		_run(func() -> void: _job_result.grid = _make_chunk(key), "blok světa")
+	elif not _tree_queue.is_empty():
+		var keys: Array = _tree_queue.slice(0, TREES_PER_JOB)
+		_tree_queue = _tree_queue.slice(TREES_PER_JOB)
+		_job_result = {"trees": {}}
+		_run(func() -> void:
+			for tree_key: Vector2i in keys:
+				_job_result.trees[tree_key] = _make_tree_lod(tree_key), "vzdálený les")
+
+
+## Skutečné vykreslování smí tvořit sítě z více vláken najednou (vykreslovací server je má ve vláknově bezpečném
+## seznamu a zbytek příkazů řadí do fronty). Náhradní vykreslování bez okna (testy) to v Godotu 4.7 neumí.
+static func _threads() -> bool:
+	return DisplayServer.get_name() != "headless"
+
+
+func _run(work: Callable, title: String) -> void:
+	if _threads():
+		_job = WorkerThreadPool.add_task(work, false, title)
+		return
+	work.call()
+	_finish_job()
+
+
+## Počká na rozdělanou úlohu a výsledek připojí (nebo zahodí, když už ho není potřeba).
+func _finish_job(keep := true) -> void:
+	if _job_result.is_empty():
+		return
+	if _job >= 0:
+		WorkerThreadPool.wait_for_task_completion(_job)
+	_job = -1
+	var made := _job_result
+	_job_result = {}
+	if made.has("chunk"):
+		if keep and _in_window(made.chunk, int(GraphicsDetail.value("chunks")) + 1) and not chunks.has(made.chunk):
+			_attach_chunk(made.chunk, made.grid)
+		elif made.grid:
+			made.grid.free()
+		return
+	for key: Vector2i in made.trees:
+		if keep and _in_window(key, int(GraphicsDetail.value("tree_chunks")) + 2) and not _tree_lods.has(key):
+			_attach_tree_lod(key, made.trees[key])
+		elif made.trees[key]:
+			made.trees[key].free()
+
+
+func _in_window(key: Vector2i, radius: int) -> bool:
+	var d := (key - _center).abs()
+	return maxi(d.x, d.y) <= radius
+
+
+## Kvalita se mohla změnit, zatímco byl terén odpojený (aréna).
+func _enter_tree() -> void:
+	if _detail != GraphicsDetail.level:
+		apply_detail()
+		Visual.refit.call_deferred(get_tree())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_finish_job(false)
 
 
 ## Okamžitě postaví bloky kolem bodu (příchod do světa / načtení hry), ať hráč nestojí v prázdnu.
 func ensure_around(world_pos: Vector3, radius := 2) -> void:
-	var c := chunk_of(world_pos)
-	for z in range(c.y - radius, c.y + radius + 1):
-		for x in range(c.x - radius, c.x + radius + 1):
-			_build(Vector2i(x, z))
 	_update_window(world_pos)
+	_finish_job()
+	for z in range(_center.y - radius, _center.y + radius + 1):
+		for x in range(_center.x - radius, _center.x + radius + 1):
+			_build(Vector2i(x, z))
+
+
+## Spočítá count výsledků najednou na všech jádrech a počká na ně. Make nesmí nic načítat z disku.
+static func in_parallel(count: int, make: Callable) -> Array:
+	var results := []
+	results.resize(count)
+	if not _threads():
+		for i in count:
+			results[i] = make.call(i)
+		return results
+	var group := WorkerThreadPool.add_group_task(func(i: int) -> void: results[i] = make.call(i), count, -1, true, "příchod do světa")
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	return results
+
+
+## Kvalita grafiky se změnila: jiný dosah bloků, lesa a trávy bez nového načtení světa.
+func apply_detail() -> void:
+	_finish_job()
+	_detail = GraphicsDetail.level
+	for key: Vector2i in _tree_lods:
+		if _tree_lods[key]:
+			_fade_tree_lod(_tree_lods[key], chunks.has(key))
+	_center = Vector2i(-999, -999)
 
 
 static func chunk_of(p: Vector3) -> Vector2i:
@@ -223,38 +318,45 @@ func _update_window(world_pos: Vector3) -> void:
 	if center == _center:
 		return
 	_center = center
+	var near: int = GraphicsDetail.value("chunks")
+	var far: int = GraphicsDetail.value("tree_chunks")
 	_queue.clear()
-	for z in range(center.y - RADIUS, center.y + RADIUS + 1):
-		for x in range(center.x - RADIUS, center.x + RADIUS + 1):
+	for z in range(center.y - near, center.y + near + 1):
+		for x in range(center.x - near, center.x + near + 1):
 			var key := Vector2i(x, z)
 			if _valid(key) and not chunks.has(key):
 				_queue.append(key)
 	_queue.sort_custom(func(a: Vector2i, b: Vector2i): return a.distance_squared_to(center) < b.distance_squared_to(center))
 	for key in chunks.keys():
 		var d: Vector2i = (key - center).abs()
-		if d.x > RADIUS + 1 or d.y > RADIUS + 1:
+		if d.x > near + 1 or d.y > near + 1:
 			chunks[key].queue_free()
 			chunks.erase(key)
 			_drop_bridges(key)
 			_set_lod_visible(key, true)
 	_tree_queue.clear()
-	for z in range(center.y - TREE_LOD_RADIUS, center.y + TREE_LOD_RADIUS + 1):
-		for x in range(center.x - TREE_LOD_RADIUS, center.x + TREE_LOD_RADIUS + 1):
+	for z in range(center.y - far, center.y + far + 1):
+		for x in range(center.x - far, center.x + far + 1):
 			var key := Vector2i(x, z)
 			if _valid(key) and not _tree_lods.has(key):
 				_tree_queue.append(key)
 	_tree_queue.sort_custom(func(a: Vector2i, b: Vector2i): return a.distance_squared_to(center) < b.distance_squared_to(center))
 	for key in _tree_lods.keys():
 		var d: Vector2i = (key - center).abs()
-		if d.x > TREE_LOD_RADIUS + 2 or d.y > TREE_LOD_RADIUS + 2:
+		if d.x > far + 2 or d.y > far + 2:
 			if _tree_lods[key]:
 				_tree_lods[key].queue_free()
 			_tree_lods.erase(key)
 
 
 func _build(key: Vector2i) -> void:
-	if chunks.has(key) or not _valid(key):
-		return
+	if not chunks.has(key) and _valid(key):
+		_attach_chunk(key, _make_chunk(key))
+
+
+## Postaví blok mimo strom scény. Běží i ve vlákně na pozadí: čte jen neměnná data světa a sdílené slovníky
+## (materiály, díly modelů) hlídá Visual.lock.
+func _make_chunk(key: Vector2i) -> GridWorld:
 	var offset := key * CHUNK
 	var rows := PackedStringArray()
 	for z in CHUNK:
@@ -276,11 +378,10 @@ func _build(key: Vector2i) -> void:
 	grid.bridge_cells = bridge_cells
 	grid.bridge_offset = offset
 	grid.load_text("\n".join(rows))
-	for child in grid.get_children():
-		if child is MultiMeshInstance3D and TREE_BATCHES.any(func(prefix: String): return child.name.begins_with(prefix)):
-			child.visibility_range_end = TREE_FADE_END
-			child.visibility_range_end_margin = TREE_FADE_MARGIN
-			child.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	return grid
+
+
+func _attach_chunk(key: Vector2i, grid: GridWorld) -> void:
 	add_child(grid)
 	chunks[key] = grid
 	for i: int in _bridge_chunks.get(key, []):
@@ -351,52 +452,56 @@ func _build_lod_ground() -> void:
 	var holder := Node3D.new()
 	holder.name = "FarTerrain"
 	add_child(holder)
-	var material := Visual.world_material(0, 0.25, Color(0, 0, 0, 0), false).duplicate() as ShaderMaterial
-	material.set_shader_parameter("near_cut", 60.0)
+	var material := Visual.far_material()
 	# barvy z generátoru (tools/maps/world.py): průměr 4×4 polí, ať dálka nešumí
 	var tex := load("res://data/maps/world_lod.png") as Texture2D
 	var palette: Image = tex.get_image() if tex else null
 	if palette and palette.is_compressed():
 		palette.decompress()
+	var tiles: Array[Vector2i] = []
 	for tz in ceili(float(size.y) / LOD_TILE):
 		for tx in ceili(float(size.x) / LOD_TILE):
-			var x0 := tx * LOD_TILE
-			var z0 := tz * LOD_TILE
-			var cols := mini(LOD_TILE, size.x - x0) / LOD_STEP + 1
-			var rows := mini(LOD_TILE, size.y - z0) / LOD_STEP + 1
-			var verts := PackedVector3Array()
-			var normals := PackedVector3Array()
-			var colors := PackedColorArray()
-			var index := PackedInt32Array()
-			for j in rows:
-				for i in cols:
-					var x := x0 + i * LOD_STEP
-					var z := z0 + j * LOD_STEP
-					var y := vertex_height(x, z)
-					verts.append(Vector3(x, y - LOD_DROP, z))
-					var dx := vertex_height(x + LOD_STEP, z) - vertex_height(x - LOD_STEP, z)
-					var dz := vertex_height(x, z + LOD_STEP) - vertex_height(x, z - LOD_STEP)
-					normals.append(Vector3(-dx, 2.0 * LOD_STEP, -dz).normalized())
-					var col := palette.get_pixel(mini(x / LOD_STEP, palette.get_width() - 1), mini(z / LOD_STEP, palette.get_height() - 1)) \
-						if palette else _lod_color(tile_at(x, z))
-					colors.append(col.srgb_to_linear())
-			for j in rows - 1:
-				for i in cols - 1:
-					var a := j * cols + i
-					index.append_array(PackedInt32Array([a, a + 1, a + cols + 1, a, a + cols + 1, a + cols]))
-			var arrays := []
-			arrays.resize(Mesh.ARRAY_MAX)
-			arrays[Mesh.ARRAY_VERTEX] = verts
-			arrays[Mesh.ARRAY_NORMAL] = normals
-			arrays[Mesh.ARRAY_COLOR] = colors
-			arrays[Mesh.ARRAY_INDEX] = index
-			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			var mi := MeshInstance3D.new()
-			mi.mesh = mesh
-			mi.material_override = material
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			holder.add_child(mi)
+			tiles.append(Vector2i(tx, tz) * LOD_TILE)
+	for mesh: ArrayMesh in in_parallel(tiles.size(), func(i: int) -> ArrayMesh: return _make_lod_tile(tiles[i], palette)):
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = material
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(mi)
+
+
+static func _make_lod_tile(origin: Vector2i, palette: Image) -> ArrayMesh:
+	var cols := mini(LOD_TILE, size.x - origin.x) / LOD_STEP + 1
+	var rows := mini(LOD_TILE, size.y - origin.y) / LOD_STEP + 1
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var index := PackedInt32Array()
+	for j in rows:
+		for i in cols:
+			var x := origin.x + i * LOD_STEP
+			var z := origin.y + j * LOD_STEP
+			var y := vertex_height(x, z)
+			verts.append(Vector3(x, y - LOD_DROP, z))
+			var dx := vertex_height(x + LOD_STEP, z) - vertex_height(x - LOD_STEP, z)
+			var dz := vertex_height(x, z + LOD_STEP) - vertex_height(x, z - LOD_STEP)
+			normals.append(Vector3(-dx, 2.0 * LOD_STEP, -dz).normalized())
+			var col := palette.get_pixel(mini(x / LOD_STEP, palette.get_width() - 1), mini(z / LOD_STEP, palette.get_height() - 1)) \
+				if palette else _lod_color(tile_at(x, z))
+			colors.append(col.srgb_to_linear())
+	for j in rows - 1:
+		for i in cols - 1:
+			var a := j * cols + i
+			index.append_array(PackedInt32Array([a, a + 1, a + cols + 1, a, a + cols + 1, a + cols]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = index
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 ## Jednoduchý strom pro dálku: uzavřená koruna a kmen, jehličnan i listnáč v jedné síti (tvar vybírá far_tree.gdshader).
@@ -445,9 +550,8 @@ static func _lod_face(st: SurfaceTool, corners: Array, center: Vector3, uv: Vect
 		st.add_vertex(v)
 
 
-func _build_tree_lod(key: Vector2i) -> void:
-	if _tree_lods.has(key) or not _valid(key):
-		return
+## Vzdálený les jednoho bloku; null, když tam žádný strom není. Běží ve vlákně na pozadí.
+func _make_tree_lod(key: Vector2i) -> MultiMeshInstance3D:
 	var offset := key * CHUNK
 	var xforms: Array[Transform3D] = []
 	var tints: Array[Color] = []
@@ -470,8 +574,7 @@ func _build_tree_lod(key: Vector2i) -> void:
 			tint.a = 0.0 if ch == "Y" else 1.0      # tvar koruny pro far_tree.gdshader
 			tints.append(tint)
 	if xforms.is_empty():
-		_tree_lods[key] = null
-		return
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -482,26 +585,34 @@ func _build_tree_lod(key: Vector2i) -> void:
 		mm.set_instance_color(i, tints[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = _tree_material()
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_fade_tree_lod(mmi, chunks.has(key))
-	add_child(mmi)
+	return mmi
+
+
+func _attach_tree_lod(key: Vector2i, mmi: MultiMeshInstance3D) -> void:
 	_tree_lods[key] = mmi
+	if mmi:
+		_fade_tree_lod(mmi, chunks.has(key))
+		add_child(mmi)
 
 
-## Kužely bloku s podrobnými stromy se objeví až v dálce (prolnutí), bez podrobného bloku jsou vidět vždy.
+## Kužely bloku s podrobnými stromy se objeví až v dálce, bez podrobného bloku jsou vidět vždy.
 static func _fade_tree_lod(mmi: GeometryInstance3D, detailed: bool) -> void:
-	mmi.visibility_range_begin = TREE_FADE_END - TREE_FADE_MARGIN if detailed else 0.0
-	mmi.visibility_range_begin_margin = TREE_FADE_MARGIN if detailed else 0.0
-	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	mmi.material_override = _tree_material(detailed)
+	mmi.visibility_range_begin = maxf(0.0, float(GraphicsDetail.value("trees")) - TREE_APPEAR_BAND - Visual.BATCH_REACH) if detailed else 0.0
 
 
-static var _tree_mat: ShaderMaterial
-static func _tree_material() -> ShaderMaterial:
-	if _tree_mat == null:
-		_tree_mat = ShaderMaterial.new()
-		_tree_mat.shader = preload("res://shaders/far_tree.gdshader")
-	return _tree_mat
+static var _tree_mats: Array[ShaderMaterial] = [_make_tree_material(), _make_tree_material()]
+static func _make_tree_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/far_tree.gdshader")
+	return m
+
+
+static func _tree_material(detailed: bool) -> ShaderMaterial:
+	if detailed:
+		_tree_mats[1].set_shader_parameter("appear", GraphicsDetail.value("trees"))
+	return _tree_mats[int(detailed)]
 
 
 ## Dominanty viditelné z dálky (hrady, katedrály, radnice, mlýny, brány hradeb): postaví se jako blok 1×1.
@@ -524,6 +635,7 @@ func _build_landmarks() -> void:
 
 ## Odpojí terén před výměnou scény a nechá ho pro další region (stejný svět, jiné postavy).
 func detach() -> void:
+	_finish_job()      # odpojený terén už by si výsledek nepřevzal
 	if get_parent():
 		get_parent().remove_child(self)
 	kept = self

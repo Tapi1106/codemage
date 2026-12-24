@@ -106,6 +106,8 @@ var region_map: GameWindow
 var _cursor_captured := false
 var _sun: DirectionalLight3D
 var _environment: Environment
+var _ambient: AmbientParticles
+var _extra_lights: Array[OmniLight3D] = []      ## jen ve vyšší kvalitě
 
 
 func _ready() -> void:
@@ -173,9 +175,7 @@ func _ready() -> void:
 		terrain.target = player
 		terrain.ensure_around(player.position + sector_origin, 2)
 	# D-181: atmosféra regionu (světlušky, popel, prach…) kolem hráče
-	var ambient := AmbientParticles.create(map_path.get_file().get_basename(), player)
-	if ambient:
-		root3d.add_child(ambient)
+	_apply_ambient()
 	if not GameState.pending_stats.is_empty():
 		player.hp = clampi(int(GameState.pending_stats.hp), 1, player.max_hp)
 		player.mana = GameState.pending_stats.mana
@@ -496,15 +496,15 @@ func _ready() -> void:
 
 
 func _light_forest_route() -> void:
-	if Settings.graphics_quality == Settings.Graphics.PERFORMANCE:
-		return
 	for entry in [[Vector3(8.5, 2.4, 42.5), Color("#ffc18a")], [Vector3(94.5, 2.4, 58.2), Color("#ffd199")], [Vector3(114.5, 2.6, 62.4), Color("#ffc083")]]:
 		var light := OmniLight3D.new()
 		light.position = entry[0]
 		light.light_color = entry[1]
 		light.light_energy = 0.8
 		light.omni_range = 5.5
+		light.visible = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
 		root3d.add_child(light)
+		_extra_lights.append(light)
 
 
 func _place_entrance_landmark() -> void:
@@ -998,7 +998,7 @@ func _process(_delta: float) -> void:
 	if _safe_check <= 0.0:
 		_safe_check = 1.0
 		_remember_safe_point()
-	if world_mode and not _switching_sector and not player.is_dead:
+	if world_mode and not _switching_sector and not player.is_dead and not player.has_meta("adventure_save_position"):
 		var index := WorldTerrain.sector_index_at(player.global_position.x + sector_origin.x,
 			player.global_position.z + sector_origin.z, sector_index)
 		if index != sector_index:
@@ -1361,8 +1361,26 @@ func _build_environment(parent: Node3D) -> void:
 
 
 func _apply_graphics() -> void:
-	_sun.shadow_enabled = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
-	_environment.glow_enabled = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
+	var rich := Settings.graphics_quality > Settings.Graphics.PERFORMANCE
+	_sun.shadow_enabled = rich
+	_environment.glow_enabled = rich
+	for light in _extra_lights:
+		light.visible = rich
+	_apply_ambient()
+	if is_instance_valid(terrain):
+		terrain.apply_detail()
+	if is_inside_tree():
+		Visual.refit(get_tree())
+
+
+## Částice ovzduší kolem hráče; v režimu Výkon nejsou.
+func _apply_ambient() -> void:
+	if not is_instance_valid(_ambient) and is_instance_valid(player):
+		_ambient = AmbientParticles.create(map_path.get_file().get_basename(), player)
+		if _ambient:
+			root3d.add_child(_ambient)
+	if is_instance_valid(_ambient):
+		_ambient.visible = Settings.graphics_quality > Settings.Graphics.PERFORMANCE
 
 
 # ------------------------------------------------------------------ D-223: jeden svět

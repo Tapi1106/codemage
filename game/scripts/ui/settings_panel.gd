@@ -14,7 +14,17 @@ func _ready() -> void:
 		graphics.add_item(Loc.t(choice))
 	graphics.select(Settings.graphics_quality)
 	graphics.item_selected.connect(func(i): Settings.graphics_quality = i; _apply())
+	graphics.name = "graphics_quality"
 	_row("ui.graphics_quality", graphics)
+	var limit := OptionButton.new()
+	limit.name = "fps_limit"
+	for fps in Settings.FPS_LIMITS:
+		limit.add_item(Loc.t("ui.fps_by_screen") if fps == 0 else "%d FPS" % fps, fps)
+	limit.select(limit.get_item_index(Settings.fps_limit))
+	limit.item_selected.connect(func(i): Settings.fps_limit = limit.get_item_id(i); _apply())
+	_row("ui.fps_limit", limit)
+	_check("ui.adaptive_resolution", Settings.adaptive_resolution, func(v): Settings.adaptive_resolution = v)
+	_check("ui.show_fps", Settings.show_fps, func(v): Settings.show_fps = v)
 	_slider("ui.spell_flashes", Settings.spell_flashes, func(v): Settings.spell_flashes = v)
 	_slider("ui.camera_shake", Settings.camera_shake, func(v): Settings.camera_shake = v)
 	_slider("ui.camera_distance", Settings.camera_distance, func(v): Settings.camera_distance = v, 6.0, 20.0, 0.5)

@@ -166,8 +166,35 @@ func is_alive() -> bool:
 	return state != State.DEAD
 
 
+## D-264: nepřítel, který je daleko od hráče a nic se s ním neděje, stojí a jen občas se podívá, jestli se hráč
+## nepřiblížil. V kraji jich bývá přes osmdesát a pohyb všech stál víc než polovinu času hlavního vlákna.
+## Dohled nepřátel je nejvýš 15 m, kouzla doletí méně než 30 m.
+const SLEEP_DISTANCE := 45.0
+const SLEEP_CHECK := 0.35
+var _sleep_left := 0.0
+
+
+func _asleep(delta: float) -> bool:
+	if state != State.IDLE or not is_instance_valid(target):
+		_sleep_left = 0.0
+		return false
+	if _sleep_left > 0.0:
+		_sleep_left -= delta
+		return true
+	if burn_time > 0.0 or poison_time > 0.0 or stun_time > 0.0 or fear_time > 0.0 or slow_time > 0.0 \
+			or wet_time > 0.0 or mark_time > 0.0 or _ice_hits_time > 0.0 or _ward_left > 0.0 or _attack_cd > 0.0 \
+			or global_position.distance_squared_to(target.global_position) < SLEEP_DISTANCE * SLEEP_DISTANCE:
+		return false
+	_sleep_left = SLEEP_CHECK * _rng.randf_range(0.8, 1.2)      # rozložit kontroly do různých snímků
+	velocity = Vector3.ZERO
+	_play("idle")
+	if _variant_label:
+		_variant_label.hide()
+	return true
+
+
 func _physics_process(delta: float) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or _asleep(delta):
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_ward_left = maxf(0.0, _ward_left - delta)

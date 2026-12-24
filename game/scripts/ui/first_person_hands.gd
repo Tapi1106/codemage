@@ -95,7 +95,19 @@ func _process(delta: float) -> void:
 	var pace := clampf(Vector2(player.velocity.x, player.velocity.z).length() / 4.0, 0.0, 1.0)
 	_stride = move_toward(_stride, pace, 5.0 * delta)
 	_step += delta * 9.0
-	queue_redraw()
+	# klidné ruce se nepřekreslují: změní je chůze, kouzlo, velikost okna nebo místo, kam hráč míří (D-264)
+	var pose := [_stride > 0.0, _cast_age - _windup < 0.4, size, player.camera.aim_screen_position().round(), _hud_width()]
+	if pose[0] or pose[1] or pose != _last_pose:
+		_last_pose = pose
+		queue_redraw()
+
+
+var _last_pose := []
+
+
+func _hud_width() -> float:
+	var hud := _hud()
+	return hud.slots_left() if hud else 0.0
 
 
 func _draw() -> void:
@@ -163,10 +175,16 @@ func _draw_arm(grip: Vector2, unit: float, side: float, holds_wand: bool, angle 
 		draw_rect(Rect2(2, -4, 2, 2), ring)
 
 
+var _outlines := {}      ## {souřadnice: body}, tvary se nemění, jen se jinak umístí
+
+
 func _poly(coordinates: PackedFloat32Array, color: Color) -> void:
-	var points := PackedVector2Array()
-	for i in range(0, coordinates.size(), 2):
-		points.append(Vector2(coordinates[i], coordinates[i + 1]))
+	var points: Variant = _outlines.get(coordinates)
+	if points == null:
+		points = PackedVector2Array()
+		for i in range(0, coordinates.size(), 2):
+			points.append(Vector2(coordinates[i], coordinates[i + 1]))
+		_outlines[coordinates] = points
 	draw_colored_polygon(points, color)
 
 

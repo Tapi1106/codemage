@@ -49,12 +49,14 @@ func bind(p_world: GridWorld, p_player: Player, p_navigation: RefCounted) -> voi
 
 
 ## D-227: ve světě mapa ukazuje i přírodu kolem regionu – podklad z barev dálky (world_lod.png), region podrobně.
-static var _world_cache: Dictionary = {}
+static var _world_map: Texture2D
 
 func _build_world_terrain() -> Texture2D:
 	# D-231/D-232: ve světě je mapa celý svět (world_map.png, 1 pixel = 1 pole, stínovaný reliéf); okno mapy
 	# se přiblíží na okolí hráče, minimapa jede s hráčem
-	return load("res://data/maps/world_map.png") as Texture2D
+	if _world_map == null:
+		_world_map = load("res://data/maps/world_map.png")      # zůstane v paměti, načtení při každém přechodu trvalo 60 ms
+	return _world_map
 
 
 func in_world() -> bool:
@@ -137,13 +139,19 @@ func refresh() -> void:
 	queue_redraw()
 
 
-func _process(_delta: float) -> void:
-	if not is_visible_in_tree() or not is_instance_valid(player):
+## D-264: minimapa se při pohybu překreslí nejvýš 20× za sekundu (v režimu Výkon 10×), ne v každém snímku.
+var _paint_wait := 0.0
+
+
+func _process(delta: float) -> void:
+	_paint_wait -= delta
+	if _paint_wait > 0.0 and not detailed or not is_visible_in_tree() or not is_instance_valid(player):
 		return
 	var facing := player.facing_vector()
 	if _last_position != player.position or _last_facing != facing:
 		_last_position = player.position
 		_last_facing = facing
+		_paint_wait = 0.1 if Settings.graphics_quality == Settings.Graphics.PERFORMANCE else 0.05
 		queue_redraw()
 
 
@@ -220,6 +228,7 @@ func _paint() -> void:
 	var ratio := map.size.x / _display().size.x
 	if ratio <= 0.0:
 		return
+	var base := map.position - Vector2(_display().position) * ratio      # bod mapy na obrazovku: base + bod × ratio
 	_view.draw_rect(Rect2(Vector2.ZERO, size), INK)
 	_view.draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), Color("#9c7750"), false, 2.0)
 	_view.draw_texture_rect(_terrain, map, false)
@@ -230,15 +239,15 @@ func _paint() -> void:
 			_view.draw_rect(Rect2(corner, Vector2(8, 8)), INK)
 			_view.draw_rect(Rect2(corner + Vector2(2, 2), Vector2(4, 4)), Color("#c9a35a"))
 	for npc in world.npcs:
-		var pos := map.position + _v(Vector2(npc.pos.x, npc.pos.z)) * ratio
+		var pos := base + Vector2(npc.pos.x, npc.pos.z) * ratio
 		_view.draw_circle(pos, 3.5 if detailed else 2.5, INK, true, -1.0, true)
 		_view.draw_circle(pos, 2.5 if detailed else 1.5, Color("#ead3ad"), true, -1.0, true)
 	for exit in navigation.portal_markers() if navigation != null else world.portals:
-		var pos := map.position + _v(Vector2(exit.x, exit.z)) * ratio
+		var pos := base + Vector2(exit.x, exit.z) * ratio
 		_view.draw_rect(Rect2(pos - Vector2(4, 4), Vector2(8, 8)), INK)
 		_view.draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), Color("#e0a55d"))
 	if world.waystone != Vector3.INF:
-		var stone := map.position + _v(Vector2(world.waystone.x, world.waystone.z)) * ratio
+		var stone := base + Vector2(world.waystone.x, world.waystone.z) * ratio
 		_view.draw_colored_polygon(PackedVector2Array([stone + Vector2(0, -6), stone + Vector2(4, 0), stone + Vector2(0, 6), stone + Vector2(-4, 0)]), Color("#80d9ee"))
 	if navigation:
 		var routes: Array = navigation.visible_routes(detailed)
@@ -246,7 +255,7 @@ func _paint() -> void:
 			var route: Dictionary = routes[i]
 			var screen := PackedVector2Array()
 			for cell in route.points:
-				screen.append(map.position + _v(cell) * ratio)
+				screen.append(base + cell * ratio)
 			var width := 3.0 if detailed else 2.0
 			if screen.size() > 1:
 				_view.draw_polyline(screen, INK, width + 3.0, true)
@@ -260,14 +269,14 @@ func _paint() -> void:
 			_view.draw_polyline(diamond, INK, 2.0, true)
 	if navigation and detailed:
 		for gate in navigation.named_portals():
-			var gate_pos: Vector2 = map.position + _v(gate.point) * ratio
+			var gate_pos: Vector2 = base + gate.point * ratio
 			if _zoom >= 1.5:
 				_view.draw_string(get_theme_default_font(), gate_pos + Vector2(9, -6), gate.title,
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffe4aa") if gate.open else Color("#bcadb7"))
 		for route in navigation.routes():
 			if not route.get("available", false) and not route.get("main", false):
 				continue
-			var pos: Vector2 = map.position + _v(route.marker) * ratio
+			var pos: Vector2 = base + route.marker * ratio
 			if route.get("main", false):
 				var r := 10.0
 				_view.draw_colored_polygon(PackedVector2Array([pos + Vector2.UP * r, pos + Vector2.RIGHT * r, pos + Vector2.DOWN * r, pos + Vector2.LEFT * r]), INK)
@@ -284,13 +293,13 @@ func _paint() -> void:
 		for sector: Dictionary in WorldTerrain.sectors():
 			var center := Vector2(float(sector.origin[0]) + float(sector.size[0]) * 0.5,
 				float(sector.origin[1]) + float(sector.size[1]) * 0.5) - Vector2(origin)
-			var at := map.position + _v(center) * ratio
+			var at := base + center * ratio
 			var text := RegionTravel.label_for(str(sector.scene))
 			var font_size := 18 if _zoom < 6.0 else 22
 			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			_view.draw_rect(Rect2(at - Vector2(width * 0.5 + 5, font_size * 0.75), Vector2(width + 10, font_size + 6)), Color("#171923c8"))
 			_view.draw_string(font, at + Vector2(-width * 0.5, font_size * 0.45), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#ffe4aa"))
-	var marker := map.position + _v(Vector2(player.position.x, player.position.z)) * ratio
+	var marker := base + Vector2(player.position.x, player.position.z) * ratio
 	var forward := player.facing_vector()
 	var to := Vector2(forward.x, forward.z).normalized()
 	var right := to.orthogonal()

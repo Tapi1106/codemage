@@ -7,6 +7,7 @@ signal abandoned
 const FORGE_PAD_X := [-2.2, 2.2]
 const FORGE_PAD_Z := [-2.8, 2.75]
 const FORGE_PAD_HALF := 0.95
+const HALL_REACH := 22.0      ## síň i s místem pro kameru za hráčem
 
 const FOES := {
 	"swamp": ["slime_blue", "Bludičkář", "Will-o'-the-Wisp", 112, "#56d8c8"],
@@ -50,6 +51,8 @@ func _ready() -> void:
 	var spec: Array = FOES[region_key]
 	_color = Color(spec[4])
 	if region_key in ["court", "memory_forge"]:
+		var around := Vector2.ONE * HALL_REACH
+		game.world.hall = Rect2(Vector2(global_position.x, global_position.z) - around, around * 2.0)
 		_build_hall()
 	if region_key == "court":
 		game.hud.log_message(_text("Vypočítej číslo pečeti z ukázky a stoupni na odpovídající dlaždici.",
@@ -89,6 +92,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	game.world.hall = Rect2()
 	if is_instance_valid(enemy):
 		game.enemies.erase(enemy)
 		if enemy.is_alive():

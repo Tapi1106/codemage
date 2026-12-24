@@ -312,10 +312,10 @@ func _take_bed(key: Vector2i, grid: GridWorld) -> void:
 	if _bedded.has(key):
 		return
 	_bedded[key] = true
-	var node := grid.get_node_or_null("Ground_sand") as MeshInstance3D
-	if node == null:
-		return
-	var verts: PackedVector3Array = node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var verts := PackedVector3Array()
+	for node in grid.get_children():      # osvětlený blok má zem ve více dílech
+		if node is MeshInstance3D and node.material_override == Visual.ground_material():
+			verts.append_array(node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
 	var offset := Vector3(grid.position.x, 0, grid.position.z)
 	for t in range(0, verts.size(), 3):
 		var mid := (verts[t] + verts[t + 1] + verts[t + 2]) / 3.0 + offset
