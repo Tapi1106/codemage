@@ -119,8 +119,8 @@ void main() {
              "The mugs are whole. Only one holds a beetle with the look of an owner."),
             enemy="bug", guards=2, goal=("Bedna s hrnky od Johany", "Joanna's mug box")),
         delivery(("Guláš pro strážné", "Goulash for the Guards"),
-            ("Strážní na hradbě celý den hlídali obě stanice a nic nejedli. Dones jim guláš, dokud vře.",
-             "The guards on the wall watched both stations all day and ate nothing. Take them goulash while it boils."),
+            ("Strážní celý den hlídali obě stanice a nic nejedli. Dones jim guláš, dokud vře.",
+             "The guards watched both stations all day and ate nothing. Take them goulash while it boils."),
             to=person("Strážný Vít", "Vit the Guard", "npc_guard"), prompt=("Předat guláš", "Hand over the goulash"),
             found=("Vít: Díky. Pili jsme u té druhé a teď netuším, jestli jsem měl službu.", "Vit: Thanks. We drank at the other one and now I have no idea whether I was on duty.")),
     ])

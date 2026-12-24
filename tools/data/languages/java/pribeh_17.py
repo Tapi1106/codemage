@@ -15,7 +15,7 @@ def fill(j):
          "Whoever seeks the title of Archmage presents a whole work. Artisan Vela helps with the first pieces."))
 
     j.chain(17, JOHANA, ("Boty mám prošlapané. Jsou z cesty, kterou jsem šla pěšky od pobřeží.", "My boots are worn through. They are from the road I walked from the coast."), [
-        scout(("Prázdné místo u dveří", "The Empty Spot by the Door"),
+        scout(("Prázdné místo u pařezu", "The Empty Spot by the Stump"),
             ("Pytel Pamětnice jsme na noc schovali v lese za síní u pařezu a ráno tam zbyla jen kulatá stopa po dně. Bez něj zítra není co nalít Radě. "
              "Jdi se podívat, co v té stopě zůstalo.",
              "We hid the sack of Remembrancer overnight by a stump in the woods behind the hall, and at dawn only a round mark remained. "
@@ -119,8 +119,8 @@ void main() {
             ("Hrnky jsou celé. Jeden má vyrytou vlnku, ten půjde sestrám.",
              "The mugs are whole. One bears a wave, that goes to the sisters."),
             enemy="goblin", guards=4, goal=("Bedna s hrnky", "The mug box")),
-        repair(("Kmen před branou", "The Trunk before the Gate"),
-            ("Před bránou síně leží kmen a hosté stojí venku. Můj pomocník na něj čaruje od úsvitu. Pomoz mu.",
-             "A trunk lies before the hall gate and the guests wait outside. My helper has been casting since dawn. Help him."),
+        repair(("Kmen v cestě hostům", "The Trunk in the Guests' Way"),
+            ("Na příjezdu k síni leží kmen a hosté se nemají jak dostat dál. Můj pomocník na něj čaruje od úsvitu. Pomoz mu.",
+             "A trunk lies across the approach to the hall and the guests cannot get by. My helper has been casting since dawn. Help him."),
             by=person("Pomocník Matýsek", "Little Matt the Helper", "npc_villager"), obstacle="log", prompt=("Opravit Matýskovo kouzlo", "Fix Matt's spell")),
     ])

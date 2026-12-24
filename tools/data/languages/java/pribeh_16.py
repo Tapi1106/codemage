@@ -131,5 +131,5 @@ void main() {
              "Chasing bandits I spilled a handful of coins along the way. Gather them so my coffer adds up."),
             ("Všechny. Jedna je s rukou, tu vrátím Rozálii. Jako vzpomínku, ne jako platidlo.",
              "All here. One bears a hand, I return it to Rosalie as a keepsake, not as money."),
-            object="find_coins", prompt=("Sebrat minci", "Pick up a coin"), count=3, goal=("Mince na dlažbě", "Coins on the cobbles")),
+            object="find_coins", prompt=("Sebrat minci", "Pick up a coin"), count=3, goal=("Mince podél cesty", "Coins along the way")),
     ])

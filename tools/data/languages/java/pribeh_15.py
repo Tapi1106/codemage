@@ -66,7 +66,7 @@ void main() {
 
     j.chain(15, person("Nástrojářka Dobromila Pilníková", "Dora File the Toolmaker", "npc_ada"),
         ("Každý pilník má jméno. Ten hrubý se jmenuje Ludvík.", "Every file has a name. The coarse one is Louis."), [
-        repair(("Vůz s nářadím", "The Tool Cart"),
+        repair(("Vůz s pilníky", "The Cart of Files"),
             ("Vůz s nářadím uvízl cestou do dílny a učeň na něj volá kouzlo, které dělá jenom hluk.",
              "A tool cart is stuck on the way to the workshop and the apprentice's spell only makes noise."),
             by=person("Učeň Hynek", "Henry the Apprentice", "npc_villager"), obstacle="cart", prompt=("Opravit Hynkovo kouzlo", "Fix Henry's spell")),
@@ -74,7 +74,7 @@ void main() {
             ("Na rámu starého kávovaru od Levné ruky je něco vyryté a nikdo to nečetl. Podívej se tam, ať vím, kdo ho stavěl.",
              "Something is carved on the frame of the old Cheap Hand brewer and nobody has read it. Take a look so I know who built it."),
             ("Dvě písmena a vlnka. To vyryly dvě holky, co kreslily do všeho. Rozálie to smazat nestihla.",
-             "Two initials and a wave. Two girls built it when they drew on everything. Rosalie never got round to erasing it."),
+             "Two initials and a wave. Two girls carved that, back when they drew on everything. Rosalie never got round to scraping it off."),
             object="event_forge_blocks", prompt=("Prohlédnout rám", "Inspect the frame"),
             found=("Do rámu je vyrytá vlnka a písmena J a R.", "A wave and the letters J and R are carved into the frame."),
             goal=("Rám kávovaru", "The brewer frame")),

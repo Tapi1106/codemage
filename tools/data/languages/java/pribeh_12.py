@@ -111,7 +111,7 @@ void main() {
             by=person("Nakladač Drahoslav", "Dragan the Loader", "npc_merchant"), obstacle="log", prompt=("Opravit Drahoslavovo kouzlo", "Fix Dragan's spell")),
         delivery(("Budíček pro správkyni", "A Wake-up for the Quartermaster"),
             ("Mira chce být buzena, jen když bude hořet. Nehoří nic, ale přišla tahle zpráva o sudech. Zanes jí ji.",
-             "Mira asked to be woken when something burns. Nothing burns, but this note about casks has arrived. Take it to her."),
+             "Mira wants to be woken only if something is on fire. Nothing is, but this note about casks has arrived. Take it to her."),
             to=person("Správkyně skladů Mira Police", "Mira Shelf the Quartermaster", "npc_merchant"), prompt=("Předat zprávu", "Hand over the note"),
             found=("Mira: Šedesát sudů? A účet jen na dvacet. Budu muset vstát dvakrát.", "Mira: Sixty casks and an invoice for twenty. I will have to get up twice.")),
     ])

@@ -46,7 +46,7 @@ void main() {
             hint=("Blok finally běží vždy, a to až po catch.", "The finally block always runs, and after the catch."),
             why=("Přesně. Chyba se zachytí, vypíše se a finally dořeší zbytek.", "Exactly. The error is caught, printed, and finally finishes the job."),
             thanks=("Chyba se dá chytit. To Rozálie dlouho neslyšela.", "A mistake can be caught. A sentence Rosalie has not heard in ages.")),
-        defend(("Chrám se hroutí", "The Temple Gives Way"),
+        defend(("Pytle z chrámu", "Sacks from the Temple"),
             ("Sestra odešla bez odpovědi a její pomocníci teď vynášejí pytle zapomněnky. Zavři krystalovou pečeť, ať je nikdo nedostane na trh.",
              "My sister left without a reply and her helpers are now carrying out sacks of forgetwort. Seal the crystal so nobody gets them to market."),
             ("Pytle zůstaly v chrámu. Jenže Rozálie mezitím otevřela stanici v přístavu. Jdeme za ní.",
