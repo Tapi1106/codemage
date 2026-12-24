@@ -19,8 +19,8 @@ def fill(s):
         tables={"svazky": table("nazev strany", ["Herbar", 120], ["Kronika", 540], ["Atlas", 75])})
 
     s.write("r4_program", None, ("Kouzlo bez magie", "A spell without magic"),
-        ("Tentokrát si tabulku založíš sám. CREATE TABLE svice (barva, kusy); vytvoří prázdnou tabulku a INSERT INTO svice VALUES ('rudá', 2), ('bílá', 7); do ní přidá řádky. Založ tabulku svice se sloupci barva a kusy, vlož rudá 2, bílá 7 a modrá 4 a nakonec vypiš barvu těch, kterých je méně než 5.",
-         "This time you create the table yourself. CREATE TABLE svice (barva, kusy); makes an empty table and INSERT INTO svice VALUES ('rudá', 2), ('bílá', 7); adds rows to it. Create the table svice (candles) with the columns barva (colour) and kusy (pieces), insert rudá 2, bílá 7 and modrá 4, then print the colour of those with fewer than 5 pieces."),
+        ("V městském skladu docházejí svíčky a tentokrát si tabulku založíš vlastními příkazy. CREATE TABLE svice (barva, kusy); vytvoří prázdnou tabulku a INSERT INTO svice VALUES ('rudá', 2), ('bílá', 7); do ní přidá řádky. Založ tabulku svice se sloupci barva a kusy, vlož rudá 2, bílá 7 a modrá 4 a nakonec vypiš barvu těch, kterých je méně než 5.",
+         "The town store is running low on candles, and this time you create the table with your own statements. CREATE TABLE svice (barva, kusy); makes an empty table and INSERT INTO svice VALUES ('rudá', 2), ('bílá', 7); adds rows to it. Create the table svice (candles) with the columns barva (colour) and kusy (pieces), insert rudá 2, bílá 7 and modrá 4, then print the colour of those with fewer than 5 pieces."),
         starter=code("""
             -- Nejdřív tabulka, potom řádky, nakonec dotaz.
         """),
@@ -147,7 +147,7 @@ def fill(s):
                show_rows({"zpravy": table("text", ["KlidSTOP"])}, [["Klid.", 5]]),
                hide_rows({"zpravy": table("text", ["bez tečky"], [""])}, [["bez tečky", 9], ["", 0]], "není co nahradit")],
         hints=[("Jedna funkce vyměňuje části textu, druhá počítá znaky.", "One function swaps parts of a text, the other counts characters."),
-               ("Funkce pro délku se v angličtině jmenuje jako délka.", "The function for length is named simply after the English word for it.")])
+               ("Funkce na délku textu se jmenuje jako anglické slovo pro délku.", "The function for length is named simply after the English word for it.")])
 
     s.write("r4_q07", "scribe", ("Úzké hřbety", "Narrow spines"),
         ("Na hřbet knihy se vejde jen 10 znaků. Delší názvy písař zkrátí na prvních 10 znaků a přidá tři tečky (...). Kratší a přesně desetiznakové nechá být. Vypiš z tabulky svazky (nazev) text na hřbet pro každý svazek.",
@@ -170,22 +170,23 @@ def fill(s):
                ("Rozhodni podle LENGTH a v každé větvi CASE vrať jiný text.", "Decide by LENGTH and return a different text in each CASE branch.")])
 
     s.predict("r4_q08", "librarian", ("Předpověz: regály podle písmene", "Predict: shelves by letter"),
-        ("Krátký CASE porovnává jednu hodnotu s možnostmi za WHEN. Když žádná nesedí a ELSE chybí, vyjde prázdná hodnota NULL. Řádky jdou v pořadí z tabulky. Co skript vypíše?",
-         "The short form of CASE compares one value with the options after WHEN. If none matches and ELSE is missing, the empty value NULL comes out. Rows keep the order of the table. What does the script print?"),
+        ("Krátký CASE porovnává jednu hodnotu s možnostmi za WHEN. Když žádná nesedí a ELSE chybí, vyjde prázdná hodnota NULL. ORDER BY kniha řádky seřadí podle abecedy, přičemž velká písmena jdou před malými. Co skript vypíše?",
+         "The short form of CASE compares one value with the options after WHEN. If none matches and ELSE is missing, the empty value NULL comes out. ORDER BY kniha sorts the rows alphabetically, with capital letters before small ones. What does the script print?"),
         code("""
             SELECT kniha,
                    CASE SUBSTR(kniha, 1, 1)
                        WHEN 'A' THEN 'sever'
                        WHEN 'B' THEN 'jih'
                    END
-            FROM police;
-        """), "Atlas|sever\nBaje|jih\nCeny|NULL\nalmanach|NULL",
-        tables={"police": table("kniha", ["Atlas"], ["Baje"], ["Ceny"], ["almanach"])},
+            FROM police
+            ORDER BY kniha;
+        """), "Atlas|sever\nBáje|jih\nCeny|NULL\nalmanach|NULL",
+        tables={"police": table("kniha", ["Atlas"], ["Báje"], ["Ceny"], ["almanach"])},
         hints=[("U každé knihy nejdřív zjisti, co vrátí SUBSTR.", "For every book first work out what SUBSTR returns."),
                ("Porovnání = rozlišuje velká a malá písmena.", "The = comparison tells capital and small letters apart.")])
 
     s.write("r4_q09", "alchemist", ("Zkouška tinktur", "Testing the tinctures"),
-        ("Každá tinktura má předepsanou sílu cil a naměřenou namereno. Liší-li se nejvýš o 2, je hotová. Je-li slabší víc, napiš přidat, je-li silnější víc, napiš ředit. Vypiš z tabulky tinktury název (nazev) a verdikt: hotová, přidat, nebo ředit.",
+        ("Každá tinktura má předepsanou sílu cil a naměřenou namereno. Liší-li se nejvýš o 2, je hotová. Je-li o víc slabší, napiš přidat, je-li o víc silnější, napiš ředit. Vypiš z tabulky tinktury název (nazev) a verdikt: hotová, přidat, nebo ředit.",
          "Every tincture has a prescribed strength cil and a measured one namereno. If they differ by at most 2, it is done. If it is weaker by more, write přidat (add), if stronger by more, write ředit (dilute). From the table tinktury print the name (nazev) and the verdict: hotová (done), přidat or ředit."),
         starter=code("""
             SELECT nazev, 'hotová'
@@ -272,8 +273,8 @@ def fill(s):
                ("Po vyřízení nuly stačí u prostředního stavu jediné porovnání.", "Once zero is handled, the middle state needs just one comparison.")])
 
     s.hack("r4_q13", "architect", ("Cvičný hack: padající regál", "Practice hack: falling shelf"),
-        ("Architekt na tebe shodí regál. Jeho váha se počítá z délek názvů knih a CASE rozhoduje, na koho spadne. Uprav řádky s [EDIT], aby tě regál neporanil.",
-         "The architect drops a shelf on you. Its weight comes from the lengths of the book titles and CASE decides whom it falls on. Change the lines marked [EDIT] so the shelf does not hurt you."),
+        ("Architekt na tebe shodí regál. Kouzlo si založí tabulku knihy se třemi názvy (CREATE TABLE, INSERT), váhu regálu spočítá dotazem v závorce z délek názvů a CASE rozhodne, na koho regál spadne. Uprav řádky s [EDIT], aby tě regál neporanil.",
+         "The architect drops a shelf on you. The spell creates a table knihy with three titles (CREATE TABLE, INSERT), a query in parentheses works out the weight of the shelf from the lengths of the titles and CASE decides whom it falls on. Change the lines marked [EDIT] so the shelf does not hurt you."),
         "regal",
         code("""
             CREATE TABLE knihy (nazev);
@@ -315,7 +316,7 @@ def fill(s):
         starter="SELECT CAST(cena AS INTEGER)\nFROM mince;\n", solution="SELECT ROUND(cena, 1)\nFROM mince;\n",
         tests=[show_rows({"mince": table("cena", [2.46])}, [[2.5]]), show_rows({"mince": table("cena", [7.12], [3.0])}, [[7.1], [3.0]]),
                hide_rows({"mince": table("cena", [0.04])}, [[0.0]])])
-    s.field(4, ("Tabulka listy: odstraň z textu slova všechny vykřičníky.", "Table listy: remove every exclamation mark from the text slova."),
+    s.field(4, ("Tabulka listy: odstraň z textu ve sloupci slova všechny vykřičníky.", "Table listy: remove every exclamation mark from the text slova."),
         starter="SELECT REPLACE(slova, '!', ' ')\nFROM listy;\n", solution="SELECT REPLACE(slova, '!', '')\nFROM listy;\n",
         tests=[show_rows({"listy": table("slova", ["Pozor!"])}, [["Pozor"]]), show_rows({"listy": table("slova", ["!!a!"])}, [["a"]]),
                hide_rows({"listy": table("slova", ["klid"])}, [["klid"]])])
