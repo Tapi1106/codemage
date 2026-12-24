@@ -31,6 +31,8 @@ Všechny interprety mají stejné metody jako `python_runtime.gd` a dědí je z 
 - Argumenty úkolů přijdou jako hodnoty hry (celá a desetinná čísla, text, `bool`, pole, slovníky, `null`) a převedou se podle parametrů funkce. Návratová hodnota jde stejnou cestou zpět: celé číslo zůstane celé i v JavaScriptu, seznam, pole a množina je `Array`, mapa, objekt a struktura `Dictionary`, znak text. `ref_args` jsou argumenty po doběhnutí, takže úkol může zkontrolovat pole změněné na místě.
 - Vrácené struktury (Damage, Spell, Stats) jsou `Dictionary` s klíči `amount, element, critical, pierce`, `hit, damage, element, target, speed, count` a `hp, speed, magic, mana, regen`, ať se v jazyce jmenují jakkoli. `element` je celé číslo 0 až 8, `target` číslo cíle.
 
+**Limit kroků musí platit všude.** Hráč smí napsat cokoli a hra nesmí zamrznout. Každá knihovní operace proto odečte kroky podle skutečné práce (délka textu, počet prvků, porovnávání při řazení, růst výsledku), stejně tak příprava statických hodnot a rozbalování maker, pohledů nebo aliasů při překladu. Hloubka vnoření má mez a končí hláškou. Žádný běh s výchozím limitem nemá trvat déle než půl sekundy. Dělení nejmenšího 64bitového čísla −1 shodí i samotný Godot, vždy ho ošetři předem.
+
 ## JavaScript, C#, Java a C
 
 Podmnožina musí být platný kód skutečného jazyka (ES2023, C# 13, Java 25 s funkcemi mimo třídu, C17) a dávat stejný výsledek.
@@ -51,7 +53,7 @@ Společné: proměnné, `if`/`else`, `switch`, `?:`, `while`, `do`, `for`, `brea
 
 `using` v C# a `import` v Javě se přijmou a nic nenačítají.
 
-C jde dál než tabulka: téměř celá C17 včetně preprocesoru (makra s parametry, `#if`, hlavičky), bitových polí, `union`, `goto`, `_Generic`, proměnného počtu parametrů, polí proměnné délky, ukazatelů na ukazatele a na funkce. Co je ve které hlavičce, je v `c_headers.gd`; funkce bez své hlavičky je chyba. Schválně chybí soubory a systémové funkce, `%a` a skutečný `long double`. Přísnější než gcc: chybějící `return`, `scanf` bez `&`, `%d` s `double`, `sqrt(-1)`, neuvolněná paměť. `long` má 8 bajtů a argumenty se vyhodnocují zprava doleva jako v gcc. Program se před během převede na uzly (`c_lower.gd`, `c_nodes.gd`), díky tomu je rychlý.
+C jde dál než tabulka: téměř celá C17 včetně preprocesoru (makra s parametry, `#if`, hlavičky), bitových polí, `union`, `goto`, `_Generic`, proměnného počtu parametrů, polí proměnné délky, ukazatelů na ukazatele a na funkce. Co je ve které hlavičce, je v `c_headers.gd`; funkce bez své hlavičky je chyba. Schválně chybí soubory a systémové funkce a skutečný `long double`. Přísnější než gcc: chybějící `return`, `scanf` bez `&`, `%d` s `double`, `sqrt(-1)`, neuvolněná paměť. `long` má 8 bajtů a argumenty se vyhodnocují zprava doleva jako v gcc. Program se před během převede na uzly (`c_lower.gd`, `c_nodes.gd`), díky tomu je rychlý.
 
 Program (`main`) je v JavaScriptu a C# řada příkazů mimo funkce (v C# i `static void Main()`), v Javě `void main()`, v C `int main(void)`. Příkazy mimo funkce se provedou na začátku každého běhu.
 
