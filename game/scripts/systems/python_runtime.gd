@@ -432,18 +432,20 @@ func run(entry: String, args: Array, opts := {}) -> Dictionary:
 		session._functions = _functions.duplicate()
 		session._allowed_api = _allowed_api.duplicate()
 		session._compiled = true
+		session._rng.seed = _rng.randi()
 		result.familiar = session
 	return result
 
 
 func familiar_step(host: Callable, finish: bool) -> Dictionary:
 	set_host(host)
+	var luck := _rng.randi()   # náhoda pokračuje, jinak by každý krok házel stejně
 	if finish:
 		if has_function("on_finish"):
-			return run("on_finish", [_familiar_state], {"max_steps": 4000})
+			return run("on_finish", [_familiar_state], {"max_steps": 4000, "seed": luck})
 		return {"ok": true, "errors": []}
 	return run("update", [_handle("Familiar", 0), _handle("World", Entities.WORLD_ID), _familiar_state],
-		{"max_steps": 4000})
+		{"max_steps": 4000, "seed": luck})
 
 
 func _tick() -> bool:

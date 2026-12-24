@@ -311,3 +311,21 @@ func test_prologue_and_starting_equipment_compile() -> void:
 			var compiled: Dictionary = runtime.compile(source, {}, "cs")
 			assert_true(compiled.ok, "%s: %s\n%s" % [language, compiled.diagnostics, source])
 		assert_eq(prologue.skip_test.size(), 3, language)
+
+
+## Pomocník neházel každý krok stejné číslo a každé vyvolání nezačíná stejně.
+func test_familiar_luck_goes_on() -> void:
+	var programs := {
+		"python": "def cast(m, w):\n    w.summon()\n\ndef update(o, w, s):\n    print(random_between(1, 1000000))\n",
+		"javascript": "function cast(m, w) { summon(w); }\nfunction update(o, w, s) { print(randomBetween(1, 1000000)); }",
+	}
+	for language in programs:
+		var seen := {}
+		for luck in [1, 2]:
+			var runtime := CodeLanguage.of(language).runtime()
+			assert_true(runtime.compile(programs[language], {}, "cs").ok, language)
+			var run: Dictionary = runtime.run("cast", [1, Entities.WORLD_ID], {"keep_familiar": true, "seed": luck})
+			assert_true(run.has("familiar"), "%s %s" % [language, run.errors])
+			for i in 3:
+				seen[run.familiar.familiar_step(func(_api, _args): return null, false).output] = true
+		assert_eq(seen.size(), 6, language)
