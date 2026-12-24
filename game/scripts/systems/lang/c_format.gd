@@ -65,33 +65,88 @@ static func digits(n: int, base: int) -> String:
 	return s
 
 
+static func bits(n: float) -> int:
+	var bytes := PackedByteArray()
+	bytes.resize(8)
+	bytes.encode_double(0,n)
+	return bytes.decode_s64(0)
+
+
+## Godot zaokrouhluje 1.125 na 1.13, printf ve výchozím režimu na sudou 1.12.
+## Přesný desetinný rozvoj sestavíme z mantisy a mocniny dvou po devíti číslicích.
+@warning_ignore("integer_division")
+static func exact(n: float) -> Array:
+	if n == 0:
+		return ["0",0]
+	var raw := bits(n)
+	var mantissa := raw & 0xfffffffffffff
+	var exponent := (raw >> 52) & 2047
+	if exponent:
+		mantissa |= 1 << 52
+	exponent = maxi(1,exponent)-1075
+	while exponent < 0 and not (mantissa & 1):
+		mantissa >>= 1
+		exponent += 1
+	var parts := [mantissa%1000000000]
+	if mantissa >= 1000000000:
+		parts.append(mantissa/1000000000)
+	var left := absi(exponent)
+	while left:
+		var step := mini(left,12 if exponent < 0 else 29)
+		var factor := int(pow(5,step)) if exponent < 0 else 1 << step
+		var carry := 0
+		for i in parts.size():
+			var v: int = parts[i]*factor+carry
+			parts[i] = v%1000000000
+			carry = v/1000000000
+		if carry:
+			parts.append(carry)
+		left -= step
+	var d := str(parts.pop_back())
+	while parts:
+		d += "%09d" % parts.pop_back()
+	return [d,d.length()-1+mini(0,exponent)]
+
+
+static func rounded(d: String, keep: int) -> String:
+	if keep < 0:
+		return ""
+	if keep >= d.length():
+		return d+"0".repeat(keep-d.length())
+	var s := d.left(keep)
+	var odd := keep > 0 and int(s[-1])%2 != 0
+	if d[keep] > "5" or (d[keep] == "5" and (odd or d.substr(keep+1).rstrip("0"))):
+		var head := s.rstrip("9")
+		if not head:
+			return "1"+"0".repeat(keep)
+		return head.left(-1)+str(int(head[-1])+1)+"0".repeat(keep-head.length())
+	return s
+
+
 static func decimal(n: float, spec: String, precision: int) -> String:
 	var p := 6 if precision < 0 else precision
+	var expansion := exact(n)
+	var exponent: int = expansion[1]
+	var keep := p + exponent + 1 if spec == "f" else (p+1 if spec == "e" else maxi(p,1))
+	var d := rounded(expansion[0],keep)
 	if spec == "f":
-		return "%.*f" % [p,n]
-	if spec == "g":
-		p = maxi(p,1)
-	var exponent := 0
-	while n >= 10:
-		n /= 10
+		d = "0".repeat(maxi(0,p+1-d.length()))+d
+		return d.insert(d.length()-p,".") if p else d
+	if d.length() > keep:
 		exponent += 1
-	while n > 0 and n < 1:
-		n *= 10
-		exponent -= 1
-	var decimals := p if spec == "e" else p-1
-	var d := "%.*f" % [decimals,n]
-	if d.begins_with("10"):
-		exponent += 1
-		d = "%.*f" % [decimals,1.0]
-	var suffix := "e%s%02d" % ["+" if exponent >= 0 else "-",absi(exponent)]
-	if spec == "e":
-		return d + suffix
-	if exponent >= -4 and exponent < p:
-		suffix = ""
-		d = d.replace(".","")
-		var pos := exponent+1
-		d = "0."+"0".repeat(-pos)+d if pos <= 0 else d.insert(pos,".")
-	return d.rstrip("0").trim_suffix(".") + suffix if d.contains(".") else d + suffix
+		d = d.left(keep)
+	var suffix := ""
+	var pos := exponent+1
+	if spec == "e" or exponent < -4 or exponent >= keep:
+		suffix = "e%s%02d" % ["+" if exponent >= 0 else "-",absi(exponent)]
+		pos = 1
+	if pos <= 0:
+		d = "0."+"0".repeat(-pos)+d
+	elif pos < d.length():
+		d = d.insert(pos,".")
+	if spec == "g" and d.contains("."):
+		d = d.rstrip("0").trim_suffix(".")
+	return d+suffix
 
 
 static func render(part: Dictionary, value: Variant) -> String:
@@ -107,7 +162,7 @@ static func render(part: Dictionary, value: Variant) -> String:
 		zero = false
 	else:
 		if spec in ["f","g","e","d","i"]:
-			sign = "-" if value < 0 else ("+" if "+" in flags else (" " if " " in flags else ""))
+			sign = "-" if value < 0 or (value is float and value == 0 and bits(value)<0) else ("+" if "+" in flags else (" " if " " in flags else ""))
 		if spec in ["f","g","e"]:
 			s = decimal(absf(value),spec,part.prec)
 		else:
@@ -120,7 +175,8 @@ static func render(part: Dictionary, value: Variant) -> String:
 				if value == 0 and part.prec == 0:
 					s = ""
 				s = "0".repeat(maxi(0,part.prec-s.length())) + s
-	var pad := ("0" if zero else " ").repeat(maxi(0,part.width-s.length()-sign.length()))
+	var length := s.to_utf8_buffer().size() if spec == "s" else s.length()
+	var pad := ("0" if zero else " ").repeat(maxi(0,part.width-length-sign.length()))
 	if "-" in flags:
 		return sign + s + pad
 	return sign + pad + s if zero else pad + sign + s

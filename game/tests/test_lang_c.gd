@@ -45,6 +45,13 @@ func test_compile_errors() -> void:
 		["#include <stdio.h>\nvoid f(void){printf(\"%d\",2.5);}",2],
 		["#include <stdio.h>\nvoid f(void){int n; scanf(\"%d\",n);}",2],
 		["#include <unknown.h>\nint x;",1],
+		["typedef struct {int xs[2];} A;\nvoid f(const A *a){ a->xs[0]=1; }",2],
+		["int f(void){return sizeof(int a);}",1],
+		["int f(void){return 1;}\nint x=f();",2],
+		["int f(int x){\n static int y=x; return y;}",2],
+		["int f(void){typedef int I;return 0;}\nI n;",2],
+		["#include <stdio.h>\nvoid f(char *fmt){printf(fmt,1);}",2],
+		["void f(int n){\n int a[n]; }",2],
 		["union A {double d; int x;};",1],
 		["struct Node{struct Node next;};",1],
 		["int x[999999999];",1],
@@ -92,6 +99,7 @@ func test_runtime_errors() -> void:
 		["int *p=malloc(4); *p=2; int *q=realloc(p,8); free(q); return *p;","freed"],
 		["char *p=\"abc\"; p[1]='x';","read-only"],
 		["int x=2147483647; ++x;","Overflow"],
+		["const int a[2]={1,2}; int *p=(int*)a; p[1]=0;","read-only"],
 		["int x=50000; return x*x;","Overflow"],
 		["long x=9223372036854775807L; x+=1;","Overflow"],
 		["int *p=malloc(4); return 5/0;","Division"],
@@ -195,13 +203,13 @@ void cast(Mage *m, World *w) {
 	assert_true(r.ok,str(r.errors))
 	assert_eq(r.stats.actions,2)
 	assert_has(log,["Enemy.hp",[42]])
-	assert_has(log,["Mage.shoot",[9,0,Vector2(0.8,0.6),5.0]])
+	assert_has(log,["Mage.shoot",[9,0,Vector2(0.8,0.6),5]])
 	assert_has(log,["Mage.dash",[9,Vector2.RIGHT]])
 
 
 func test_hooks() -> void:
 	var c := compiled("""#include <stdbool.h>
-Stats build(void){return (Stats){3,1.5,2,4,0.25};}
+Stats build(void){return (Stats){3,1,2,4,2};}
 Damage on_hit(Damage d,Mage *m){d.amount-=mage_hp(m); return d;}
 Spell on_spell_incoming(Spell s,Mage *m){s.damage--;return s;}
 Spell on_cast(Spell s,Mage *m){s.count=2;return s;}
@@ -215,7 +223,7 @@ Spell boss(Target *t){return (Spell){true,10,ELEMENT_FIRE,t};}
 		log.append([api,args])
 		return 4)
 	var opts := {"gear_hook":true}
-	assert_eq(c.run("build",[]).value,{"hp":3,"speed":1.5,"magic":2,"mana":4,"regen":0.25})
+	assert_eq(c.run("build",[]).value,{"hp":3,"speed":1,"magic":2,"mana":4,"regen":2})
 	var spell := c.run("boss",[21])
 	assert_eq(spell.value,{"hit":true,"damage":10,"element":1,"target":21,"speed":0.0,"count":0})
 	assert_eq(c.run("onHit",[{"amount":7},9],opts).value.amount,3)
@@ -224,9 +232,9 @@ Spell boss(Target *t){return (Spell){true,10,ELEMENT_FIRE,t};}
 	assert_true(c.run("onDash",[9],opts).ok)
 	assert_true(c.run("onTick",[9,0.4],opts).ok)
 	assert_true(c.run("onEvent",[Equipment.RingEvent.SHIELD_BLOCK,9],opts).ok)
-	assert_has(log,["Mage.recoverMana",[9,2.0]])
-	assert_has(log,["Mage.heal",[9,3.0]])
-	assert_has(log,["Mage.heal",[9,1.0]])
+	assert_has(log,["Mage.recoverMana",[9,2]])
+	assert_has(log,["Mage.heal",[9,3]])
+	assert_has(log,["Mage.heal",[9,1]])
 
 
 func test_familiar() -> void:
@@ -247,7 +255,7 @@ void on_finish(int state[8]){printf("%d",state[0]);}""")
 			var step: Dictionary = r.familiar.familiar_step(host,false)
 			assert_true(step.ok,str(step.errors))
 		assert_eq(r.familiar.familiar_step(host,true).output,"2")
-		assert_has(log,["Familiar.shoot",[0,Vector2.RIGHT,2.0]])
+		assert_has(log,["Familiar.shoot",[0,Vector2.RIGHT,2]])
 	else:
 		fail_test("Chybí pomocník.")
 
@@ -268,3 +276,63 @@ func test_mutations() -> void:
 			c.run("main",[],{"max_steps":300})
 		else:
 			assert_false(result.diagnostics.is_empty())
+
+
+func test_run_cost() -> void:
+	var c := compiled("int main(){ int n=0; while(1){ n+=1; } }")
+	var start := Time.get_ticks_usec()
+	var result := c.run("main",[])
+	print("C bench: ",Time.get_ticks_usec()-start," us")
+	assert_eq(result.steps,10000)
+	assert_eq(result.error_kind,"step_limit")
+
+
+func test_utf8_and_limits() -> void:
+	var c := compiled("""#include <stdio.h>
+#include <string.h>
+int main(void){
+ const char *s="kůň";
+ printf("Délka %s je %zu.\\n",s,strlen(s));
+ char a[4]="a\\0b";
+ printf("%s %d",a,a[2]);
+}""")
+	var r := c.run("main",[])
+	assert_true(r.ok,str(r.errors))
+	assert_eq(r.output,"Délka kůň je 5.\na 98")
+	c = compiled("""#include <stdio.h>
+int main(void){
+ char s[6]; if(fgets(s,6,stdin)) puts(s);
+ int ch=getchar(); printf("%d",ch);
+}""")
+	assert_eq(c.run("main",[],{"input":"kůňX"}).output,"kůň\n88")
+	c = compiled("""#include <stdio.h>
+int main(void){ char s[6]; if(scanf("%5s",s)==1) puts(s); }""")
+	assert_eq(c.run("main",[],{"input":"kůňX"}).output,"kůň\n")
+	c = compiled("""#include <string.h>
+#include <stdio.h>
+int main(void){
+ unsigned long long bits=0x7ff0000000000000ULL;
+ double d; memcpy(&d,&bits,sizeof d);
+ printf("%e",d);
+}""")
+	assert_eq(c.run("main",[]).error_kind,"runtime")
+	c = compiled("#include <stdio.h>\nint main(void){ for(;;)printf(\"%1000d\",1); }")
+	assert_eq(c.run("main",[]).error_kind,"runtime")
+
+
+func test_repeated_runs() -> void:
+	var c := compiled("""#include <stdlib.h>
+#include <string.h>
+char *name(void){ char *p=malloc(4); strcpy(p,"abc"); return p; }
+int calls(void){static int n; return ++n;}
+int dice(void){return rand_between(1,6);}
+""")
+	for i in 2:
+		var r := c.run("name",[])
+		assert_true(r.ok,str(r.errors))
+		assert_eq(r.value,"abc")
+		assert_eq(c.run("calls",[]).value,1)
+	assert_eq(c.run("dice",[],{"seed":7}).value,c.run("dice",[],{"seed":7}).value)
+	assert_true(c.is_compiled())
+	assert_true(c.has_function("name"))
+	assert_false(c.has_function("malloc"))
