@@ -46,3 +46,12 @@ func test_part_sizes_survive_saving_and_bad_file() -> void:
 	assert_false(Settings.hud_sizes.has("neznámé"))
 	assert_eq(Settings.ui_scale, 0.0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.file_path))
+
+
+func test_window_starts_large_enough_but_inside_the_screen() -> void:
+	assert_eq(Settings.window_size(Vector2i(3840, 2080)), Vector2i(2773, 1560))
+	assert_eq(Settings.window_size(Vector2i(1366, 728)), Vector2i(1280, 720))
+	for screen: Vector2i in [Vector2i(1920, 1040), Vector2i(1920, 1240), Vector2i(3440, 1400), Vector2i(1080, 1880), Vector2i(5120, 2840)]:
+		var size: Vector2i = Settings.window_size(screen)
+		assert_lte(size.y, screen.y, str(screen))
+		assert_gte(size.x, 1280)

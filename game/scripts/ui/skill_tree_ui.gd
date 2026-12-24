@@ -7,9 +7,10 @@ const SkillGraph = preload("res://scripts/ui/skill_graph.gd")
 var _points: Label
 var _graph: Control
 var _split: BoxContainer
-var _card: VBoxContainer
+var _card: PanelContainer
 var _branch: OptionButton
 var _branch_list: VBoxContainer
+var _branch_title: Label
 var _help: Button
 var _detail: RichTextLabel
 var _learn: Button
@@ -44,7 +45,7 @@ func _init() -> void:
 	_split.add_theme_constant_override("separation", 20)
 	body.add_child(_split)
 	_branch_list = VBoxContainer.new()
-	_branch_list.custom_minimum_size.x = 170
+	_branch_list.custom_minimum_size.x = 200
 	_branch_list.add_theme_constant_override("separation", 2)
 	_split.add_child(_branch_list)
 	var tree := VBoxContainer.new()
@@ -76,11 +77,21 @@ func _init() -> void:
 			item.set_pressed_no_signal(index == 0)
 			item.pressed.connect(_change_branch.bind(index))
 			_branch_list.add_child(item)
+			var count := Label.new()
+			count.name = "Count"
+			count.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+			count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			item.add_child(count)
 	_branch.item_selected.connect(_change_branch)
 	nav.add_child(_branch)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nav.add_child(spacer)
+	_branch_title = label("")
+	_branch_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_branch_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_branch_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_branch_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nav.add_child(_branch_title)
 	_help = Button.new()
 	_help.text = "Reakce elementů" if cs else "Element reactions"
 	_help.pressed.connect(_show_intro)
@@ -89,18 +100,21 @@ func _init() -> void:
 	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_graph.chosen.connect(select)
 	tree.add_child(_graph)
-	_card = VBoxContainer.new()
-	_card.add_theme_constant_override("separation", 6)
+	_card = PanelContainer.new()
+	_card.add_theme_stylebox_override("panel", UiTheme.section_style())
 	_split.add_child(_card)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	_card.add_child(column)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
 	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	_detail.add_theme_color_override("default_color", ink())
-	_card.add_child(_detail)
+	column.add_child(_detail)
 	_learn = UiTheme.make_primary(Button.new())
 	_learn.pressed.connect(func(): learn(_selected))
-	_card.add_child(_learn)
+	column.add_child(_learn)
 	Skills.changed.connect(_on_skills_changed)
 
 
@@ -115,10 +129,8 @@ func _fit_window() -> void:
 	_split.vertical = available.x < 1300
 	_branch_list.visible = not _split.vertical
 	_branch.visible = _split.vertical
-	_card.size_flags_vertical = Control.SIZE_FILL if _split.vertical else Control.SIZE_SHRINK_BEGIN
-	_card.custom_minimum_size = Vector2(0, 246) if _split.vertical else Vector2(350, minf(480, available.y - 130))
-	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL if _split.vertical else Control.SIZE_SHRINK_BEGIN
-	_graph.custom_minimum_size.y = clampf(available.y - 394, 180, 400) if available.x < 930 else (160 if _split.vertical else 310)
+	_card.custom_minimum_size = Vector2(0, 246) if _split.vertical else Vector2(380, 0)
+	_graph.custom_minimum_size.y = clampf(available.y - 394, 180, 400) if available.x < 930 else 160.0
 
 
 func _change_branch(index: int) -> void:
@@ -132,6 +144,12 @@ func _set_branch(index: int) -> void:
 	for i in _branch_list.get_child_count():
 		_branch_list.get_child(i).set_pressed_no_signal(i == index)
 	_graph.show_branch(_branch.get_item_metadata(index))
+	# V širokém okně nahrazuje rozbalovací seznam: co větev umí, ne jen jak se jmenuje.
+	var element := Skills.element_index(_branch.get_item_metadata(index))
+	_branch_title.visible = not _branch.visible
+	_branch_title.text = _branch.get_item_text(index) if element < 0 else "%s – %s" % [
+		_branch.get_item_text(index), Skills.txt(Skills.element_info(element).effect)]
+	_branch_title.tooltip_text = _branch_title.text
 
 
 func _on_open() -> void:
@@ -153,6 +171,11 @@ func refresh() -> void:
 	_points.text = ("Body k utracení: %d" if cs else "Points to spend: %d") % points
 	_points.add_theme_color_override("font_color", UiTheme.ACCENT if points > 0 else UiTheme.DIM)
 	buttons = _graph.buttons
+	for i in _branch_list.get_child_count():
+		var progress: Vector2i = _graph.progress(_branch.get_item_metadata(i))
+		var count: Label = _branch_list.get_child(i).get_node("Count")
+		count.text = "%d/%d" % [progress.x, progress.y]
+		count.add_theme_color_override("font_color", UiTheme.OK if progress.x == progress.y else UiTheme.DIM)
 	if _selected.is_empty():
 		_show_intro()
 	else:

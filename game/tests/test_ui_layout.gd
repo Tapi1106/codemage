@@ -1,7 +1,13 @@
 extends GutTest
-## Ověřuje rámy a čitelnost textových ovládacích prvků v hlavních oknech.
+## Ověřuje rámy a čitelnost textových ovládacích prvků v hlavních oknech na běžných monitorech i v malém okně.
 
-const SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1920, 1280), Vector2i(800, 900)]
+## Šířka, výška a DPI skutečné obrazovky. Okna se kreslí na plátno zmenšené o Settings.interface_factor.
+const MONITORS := [
+	[1280, 720, 96], [1366, 768, 96], [1920, 1080, 96], [1920, 1280, 96],
+	[1920, 1280, 144],     # Latitude 7320 Detachable se zvětšením 150 %
+	[2560, 1080, 96], [2560, 1440, 96], [3440, 1440, 96], [5120, 1440, 96], [3840, 2160, 96], [2560, 1600, 144],
+	[1080, 1920, 96], [800, 900, 96], [960, 600, 96]]
+const NARROW := 1000         ## na užším plátně smí být písmo menší
 const WINDOW_NAMES := ["journal", "character_menu", "skill_tree_ui", "knowledge_tree", "region_map", "guide_book", "pause_menu", "gear_shop", "notice_board", "master_mode_ui", "spell_editor"]
 
 
@@ -56,13 +62,25 @@ func _check_window(window: Control, name: String, size: Vector2i, findings: Arra
 				var minimum := button.get_combined_minimum_size()
 				if minimum.x > button.size.x + 0.1:
 					findings.append("%s %s %s tlačítko užší než minimum (%.1f < %.1f)" % [size, name, button.get_path(), button.size.x, minimum.x])
-		if size != Vector2i(800, 900) and control.get_theme_font_size("font_size") < 22:
+		if size.x >= NARROW and control.get_theme_font_size("font_size") < 22:
 			findings.append("%s %s %s písmo pod 22 px (%d)" % [size, name, control.get_path(), control.get_theme_font_size("font_size")])
 
 
-func test_all_windows_fit_and_keep_text_readable() -> void:
+func _canvases() -> Array:
+	var canvases: Array = []
+	for monitor: Array in MONITORS:
+		var size := Vector2(monitor[0], monitor[1])
+		var canvas := Vector2i(size / Settings.interface_factor(size, monitor[2]))
+		if canvas not in canvases:
+			canvases.append(canvas)
+	return canvases
+
+
+func test_all_windows_fit_and_keep_text_readable(language: String = use_parameters(["cs", "en"])) -> void:
+	var before := Loc.language
+	Loc.set_language(language)
 	var viewport := SubViewport.new()
-	viewport.size = SIZES[0]
+	viewport.size = Vector2i(1280, 720)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child_autofree(viewport)
 	var game := preload("res://scenes/main/village.tscn").instantiate()
@@ -72,7 +90,7 @@ func test_all_windows_fit_and_keep_text_readable() -> void:
 	for name in WINDOW_NAMES:
 		findings_by_window[name] = []
 	var original_paused := get_tree().paused
-	for size: Vector2i in SIZES:
+	for size: Vector2i in _canvases():
 		viewport.size = size
 		await wait_process_frames(2)
 		for name in WINDOW_NAMES:
@@ -83,6 +101,7 @@ func test_all_windows_fit_and_keep_text_readable() -> void:
 			get_tree().paused = original_paused
 			await wait_process_frames(1)
 	get_tree().paused = original_paused
+	Loc.set_language(before)
 	for name in WINDOW_NAMES:
 		var findings: Array = findings_by_window[name]
-		assert_eq(findings.size(), 0, "%s — nálezy:\n%s" % [name, "\n".join(findings.slice(0, 10))])
+		assert_eq(findings.size(), 0, "%s %s — nálezy:\n%s" % [language, name, "\n".join(findings.slice(0, 10))])
