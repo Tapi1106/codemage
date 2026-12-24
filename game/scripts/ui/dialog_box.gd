@@ -61,26 +61,37 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override("panel", UiTheme.parchment_style())
 	add_child(_panel)
 	resized.connect(_place_panel)
+	# portrét vlevo; vpravo jméno, replika a pod ní svislá nabídka odpovědí (D-266)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
+	row.add_theme_constant_override("separation", 20)
 	_panel.add_child(row)
+	var frame := PanelContainer.new()
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(UiTheme.INK, 0.12)
+	back.border_color = UiTheme.LINE
+	back.set_border_width_all(3)
+	back.set_content_margin_all(6)
+	back.anti_aliasing = false
+	frame.add_theme_stylebox_override("panel", back)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(frame)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(140, 140)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	row.add_child(_portrait)
+	frame.add_child(_portrait)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 6)
 	row.add_child(col)
 	_name = Label.new()
+	_name.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	_name.add_theme_color_override("font_color", Color("#7a1f2b"))
 	col.add_child(_name)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.custom_minimum_size.y = 110
 	_scroll.get_v_scroll_bar().focus_mode = Control.FOCUS_ALL
 	col.add_child(_scroll)
 	_text = Label.new()
@@ -90,25 +101,32 @@ func _ready() -> void:
 	_text.add_theme_color_override("font_color", UiTheme.INK)
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_text)
-	_choices = VBoxContainer.new()
-	_choices.custom_minimum_size = Vector2(380, 0)
-	row.add_child(_choices)
+	_text.resized.connect(_place_panel, CONNECT_DEFERRED)
 	_reveal = Button.new()
+	_reveal.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_reveal.pressed.connect(_finish_reveal)
 	col.add_child(_reveal)
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 2)
+	col.add_child(_choices)
 	set_process(false)
 	_place_panel()
 
 
+## Výška podle obsahu: replika a odpovědi, delší text se posouvá.
 func _place_panel() -> void:
 	var viewport := get_viewport_rect().size
-	var width := minf(1800.0, viewport.x - 36.0)
-	# D-193: kompaktnější okno rozhovoru (dřív 38 % výšky, většinou prázdné); delší text se posouvá
-	var height := clampf(viewport.y * 0.26, 190.0, 300.0)
-	var bottom := clampf(viewport.y * 0.20, 92.0, 160.0)
-	_choices.custom_minimum_size.x = clampf(width * 0.25, 135.0, 380.0)
+	var width := minf(1200.0, viewport.x - 36.0)
+	var bottom := clampf(viewport.y * 0.18, 92.0, 160.0)
 	var portrait_size := clampf(width * 0.12, 64.0, 150.0)
 	_portrait.custom_minimum_size = Vector2(portrait_size, portrait_size)
+	var line := float(_text.get_line_height())
+	var wanted := maxf(line, _text.get_line_count() * (line + _text.get_theme_constant("line_spacing")))
+	_scroll.custom_minimum_size.y = 0.0
+	var rest := _panel.get_combined_minimum_size().y
+	var room := maxf(line * 2.0, viewport.y - bottom - 24.0 - rest)
+	_scroll.custom_minimum_size.y = minf(wanted, room)
+	var height := maxf(portrait_size + 60.0, _panel.get_combined_minimum_size().y)
 	Hud.place(_panel, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -bottom - height), Vector2(width, height))
 
 
@@ -146,6 +164,7 @@ func _finish_reveal() -> void:
 	_text.visible_characters = -1
 	_reveal.hide()
 	set_process(false)
+	_place_panel.call_deferred()
 	if move_focus:
 		_focus_dialog()
 
@@ -202,7 +221,7 @@ func show_node(node: Dictionary) -> void:
 		var b := Button.new()
 		b.text = str(ch.get(Loc.language, ch.get("cs", "")))
 		b.pressed.connect(_choose.bind(ch))
-		_choices.add_child(b)
+		_add_choice(b)
 		if _first_choice == null:
 			_first_choice = b
 	if npc in GearShop.VENDORS:
@@ -211,10 +230,19 @@ func show_node(node: Dictionary) -> void:
 		shop.pressed.connect(func():
 			close()
 			shop_requested.emit(npc))
-		_choices.add_child(shop)
+		_add_choice(shop)
 		if _first_choice == null:
 			_first_choice = shop
+	_place_panel.call_deferred()
 	_focus_dialog.call_deferred()
+
+
+## Odpověď jako řádek svislé nabídky na pergamenu; šipky vybírají, Enter potvrdí.
+func _add_choice(b: Button) -> void:
+	UiTheme.style_row(b)
+	b.text = "> " + b.text
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_choices.add_child(b)
 
 
 func choose(index: int) -> void:
