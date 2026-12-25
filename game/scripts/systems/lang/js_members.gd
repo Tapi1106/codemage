@@ -57,7 +57,7 @@ func get_member(target: Variant, key: String) -> Variant:
 
 func _unknown_api(target: Handle, key: String) -> void:
 	var name: String = API_OBJECTS[target.kind]
-	var near := Hints.closest(key, Builtins.keys(Builtins.HANDLES[target.kind]))
+	var near := closest(key, Builtins.HANDLES[target.kind])
 	throw_js("TypeError", "%s.%s is not a function" % [name, key], "%s.%s neexistuje." % [name, key], "%s.%s does not exist." % [name, key],
 		"Nemyslíš %s.%s()?" % [name, near] if not near.is_empty() else "", "Did you mean %s.%s()?" % [name, near] if not near.is_empty() else "")
 

@@ -418,7 +418,7 @@ func _settle_privates(context: ClassContext) -> void:
 		elif not _classes.is_empty():
 			_classes.back().waiting.append(item)
 		elif not _broken:
-			var near := Hints.closest(token.text, context.privates.keys())
+			var near := _closest(token.text, context.privates.keys())
 			_error(token, "private", "Třída nemá soukromé pole %s." % token.text, "The class has no private field %s." % token.text,
 				"Nemyslíš %s?" % near if not near.is_empty() else "Přidej na začátek třídy řádek %s;" % token.text,
 				"Did you mean %s?" % near if not near.is_empty() else "Add the line %s; at the start of the class." % token.text)

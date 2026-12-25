@@ -565,7 +565,7 @@ func _unknown_name(node: Nodes.Name, visible: Array) -> void:
 		return
 	var hints := ["Vytvoř ji přes let %s = …, nebo zkontroluj, jestli není v jiném bloku { }." % name,
 		"Create it with let %s = …, or check that it is not inside another block { }." % name]
-	var near := Hints.closest(name, visible + Builtins.names())
+	var near := _closest(name, visible + Builtins.names())
 	if Hints.FOREIGN.has(name) and not near in visible:
 		hints = Hints.FOREIGN[name]
 	elif not near.is_empty():
@@ -595,7 +595,7 @@ func _check_members() -> void:
 			var hint: Array = Builtins.INSTEAD.get(node.key, ["", ""])
 			_unsupported(item[1], "%s.%s" % [base.name, node.key], "%s.%s" % [base.name, node.key], hint[0], hint[1])
 			continue
-		var near := Hints.closest(node.key, Builtins.keys(base.constant))
+		var near := _closest(node.key, Builtins.keys(base.constant))
 		_error(item[1], "unknown_member", "%s.%s neznám." % [base.name, node.key], "%s.%s is unknown." % [base.name, node.key],
 			"Nemyslíš %s.%s?" % [base.name, near] if not near.is_empty() else "", "Did you mean %s.%s?" % [base.name, near] if not near.is_empty() else "")
 

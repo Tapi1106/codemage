@@ -98,6 +98,11 @@ func _expect(text: String, cs := "", en := "", hint_cs := "", hint_en := "") -> 
 	return false
 
 
+## Nejbližší jméno pro radu. Hledání něco stojí, takže když se další hlášky už nevypíšou, nehledá.
+func _closest(name: String, candidates: Array) -> String:
+	return Hints.closest(name, candidates) if _rt.has_room_for_reports() else ""
+
+
 func _shown(token: Lexer.Token, language: String) -> String:
 	match token.type:
 		Lexer.END:

@@ -14,6 +14,7 @@ const Hints := preload("res://scripts/systems/lang/js_hints.gd")
 
 const MAX_TEXT := 65536
 const MAX_ITEMS := 20000
+const MAX_HINTS := 20               ## hledání podobného jména trvá milisekundy a chyby jde v cyklu zachytávat
 const MAX_FRAMES := 800             ## vnořená volání GDScriptu; ten jich snese 1024 i s těmi, která už drží hra
 const MAX_STRUCTURE := 1000           ## vnoření polí a objektů při převodu na text nebo hodnotu hry
 const Big := preload("res://scripts/systems/lang/js_bigint.gd")
@@ -28,6 +29,7 @@ var _label := ""                    ## jméno cyklu, který hledá break nebo co
 var _built: Variant = null          ## this po konstruktoru potomka
 var _frames := 0
 var _structure := 0
+var _hints := 0                     ## kolik podobných jmen už běh hledal
 var _joining := {}                  ## pole, která se právě převádějí na text
 var _heap: Array = []               ## vše, co se může držet navzájem; po běhu se rozpojí
 var _source := ""
@@ -126,6 +128,15 @@ func is_error(object: V.JsObject) -> bool:
 	return object.kind == "Error"
 
 
+func closest(name: String, object: V.JsObject) -> String:
+	_hints += 1
+	return Hints.closest(name, Builtins.keys(object)) if _hints <= MAX_HINTS else ""
+
+
+func has_room_for_reports() -> bool:
+	return _diagnostics.size() < MAX_DIAGNOSTICS
+
+
 func not_a_function(call: Nodes.Call, receiver: Variant) -> void:
 	var what := call.callee.describe()
 	var hint_cs := "Zkontroluj jméno funkce."
@@ -134,7 +145,7 @@ func not_a_function(call: Nodes.Call, receiver: Variant) -> void:
 	if target is Nodes.Chain:
 		target = target.value
 	if target is Nodes.Member:
-		var near := Hints.closest(target.key, Builtins.keys(prototype_for(receiver)))
+		var near := closest(target.key, prototype_for(receiver))
 		if target.key == "length" or target.key == "size":
 			hint_cs = "%s je vlastnost, napiš ji bez závorek." % target.key
 			hint_en = "%s is a property, write it without brackets." % target.key

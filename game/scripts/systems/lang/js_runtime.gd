@@ -65,6 +65,7 @@ func _begin(opts: Dictionary) -> void:
 	_unplaced = false
 	_frames = 0
 	_structure = 0
+	_hints = 0
 	_joining.clear()
 	_now = 0
 	_queued = 0
