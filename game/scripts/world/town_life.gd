@@ -4,7 +4,7 @@ extends Node3D
 
 const NEAR := 40.0
 const GONE := 48.0
-const LIMIT := [10, 18, 26]           ## nejvýš lidí najednou podle kvality grafiky
+const LIMIT := [12, 24, 36]           ## nejvýš lidí najednou podle kvality grafiky
 const ROAM := 12                      ## jak daleko od domova chodí (polí)
 const SPEED := 1.15
 const STREET := ["=", "c", "s"]
@@ -175,7 +175,7 @@ func _add(index: int) -> void:
 	who.home = Vector2i(int(home.cell[0]), int(home.cell[1]))
 	who.job = home.job
 	who.world = game.world
-	who.lines = lines_for(who.job, game.map_path.get_file().get_basename())
+	who.lines = lines_for(who.job, home.get("town", game.map_path.get_file().get_basename()))
 	var looks: Array = SPRITES[who.job]
 	who.sprite_name = looks[hash([who.home, "podoba"]) % looks.size()]
 	var title: Array = NAMES[who.sprite_name] if who.job in ["folk", "noble"] and NAMES.has(who.sprite_name) else NAMES[who.job]

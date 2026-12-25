@@ -1,5 +1,13 @@
 # WorkLog
 
+## 2026-12-25 · Živá města, monstra oblastí, hackování a lidé při práci (D-273 až D-277)
+
+- D-273: obyvatelé, 46 obchodníků, 28 městských úkolů, lektvary, prodej výstroje.
+- D-274, D-275: vlastní monstrum každé oblasti, divočina sílí s příběhem, střely monster jdou hacknout.
+- D-276: hra při hacku stojí, chybný kód vybuchne podle elementu, omráčí jen odraz, elementy sílí, kapitola Hackování v příručce. Platí pro všech sedm jazyků.
+- D-277: 519 pracujících lidí, 14 veslic, posádky plachetnic, dvakrát víc chodců ve městech, plavec po pás. Hlídá to `test_work_life.gd`.
+- Snímky z města, vesnice, osady i z vody prohlédnuté při 1280 × 720.
+
 ## 2026-12-25 · Vydání v0.1.39-playtest
 
 - Vydání (D-270 až D-272) je na commitu a8b7f4f5. Pět nahraných souborů se po stažení bez přihlášení shoduje s místními, manifest v main se přepnul až potom.

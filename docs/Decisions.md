@@ -1719,3 +1719,11 @@ Pravidla jsou v [UI.md](UI.md). Shrnutí: jeden motiv místo stylů v každém o
 - Každý element má vlastní výbuch (`tools/art/explosions.py`), jeden sprite bez částic.
 - Elementy sílí v pořadí učení (5 % za stupeň) a každý naučený přidá 3 % všem kouzlům (`balance/elements.json`, `growth`).
 - Hackovací úkoly od postav si nechávají zamčené řádky, protože hodnotí konkrétní dovednost.
+
+## D-277 – Lidé při práci, veslice a plavec po pás
+
+- 29 řemesel a zábav má vlastní animaci (`tools/art/workers.py`, `trades.py`). Kdo kde pracuje, počítá `tools/data/work_life.py` nad hotovým světem a píše `game/data/work_life.json`. Spouští se po `town_life.py`. Velké město má 80 až 135 pracujících, vesnice kolem 13, osada nejvýš 6.
+- Pracují u cest a ne za domem, který by je kameře zakryl. Městem chodí dvakrát víc lidí než dřív a chodci jsou nově i ve 12 osadách.
+- Ve hře stojí jen lidé kolem hráče: nejvýš 8, 14 nebo 22 pracujících a 12, 24 nebo 36 chodců podle kvality grafiky. Pracující je jeden sprite bez kolize a bez výpočtu ve snímku.
+- Po řekách a jezerech pluje 14 veslic s lodníkem. Trasa vede jen po volné vodě mimo mosty, mola a jiné lodě. Poloha závisí jen na čase, hráč se může svézt. Plachetnice mají posádku.
+- Plavec je ve vodě po pás. Klesá jen obrázek (`Player._sink`), fyzika plavání (D-255) se nemění, takže u břehu i pod mosty platí totéž co dřív.

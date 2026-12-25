@@ -31,8 +31,8 @@ VENDORS = {
 }
 
 # Kolik obyvatel má které město.
-FOLK = {"city": 110, "citadel": 100, "headers_city": 95, "village": 18, "warehouses": 12, "court": 8, "compiler_gate": 10,
-        "tool_workshop": 14, "academy": 12, "memory_forge": 8, "forest": 5, "mountains": 5, "swamp": 5}
+FOLK = {"city": 210, "citadel": 190, "headers_city": 185, "village": 22, "warehouses": 16, "court": 11, "compiler_gate": 13,
+        "tool_workshop": 18, "academy": 16, "memory_forge": 11, "forest": 7, "mountains": 7, "swamp": 7}
 
 # Co lidé říkají. "any" říká kdokoli, další klíče podle povolání a podle města.
 TALK = {
@@ -292,4 +292,59 @@ QUESTS = {
                     person=("Babička Anežka", "Granny Agnes", "town_woman"),
                     found=("Anežka: Od vnuka! Píše, že přijede včera. Tak to jsem ho asi minula.", "Agnes: From my grandson! He says he's arriving yesterday. I must have missed him."))),
     ],
+}
+
+# Co říkají lidé při práci (D-277, work_life.py).
+WORK_TALK = {
+    "woodcutter": [("Rána, poleno, rána, poleno. Taky je to cyklus.", "Chop, log, chop, log. That's a loop too."),
+                   ("Do zimy mi chybí ještě tři hranice.", "Three more piles to go before winter.")],
+    "smith": [("Kuj, dokud je žhavé! A nestoupej si k jiskrám.", "Strike while it's hot! And mind the sparks."),
+              ("Podkova, nebo meč? Začíná to stejně.", "Horseshoe or sword? They start out the same.")],
+    "farmer": [("Kopej, zalij, čekej. Hlavně čekej.", "Dig, water, wait. Mostly wait."), ("Letos to vypadá na dobrou úrodu.", "Looks like a good harvest this year.")],
+    "carpenter": [("Dvakrát měř, jednou řež. A počítej od nuly.", "Measure twice, cut once. And count from zero."), ("Tohle bude lavice. Nebo dveře.", "This will be a bench. Or a door.")],
+    "sweeper": [("Zametu to a za chvíli je tu listí zas.", "I sweep it and the leaves are back in no time."), ("Pozor na boty, tady už je čisto!", "Mind your boots, it's clean here!")],
+    "cook": [("Ještě špetku soli. Nebo dvě.", "Another pinch of salt. Or two."), ("Dneska je polévka. Zítra taky.", "It's soup today. Tomorrow too.")],
+    "bard": [("Znám i píseň o mágovi, co zapomněl středník.", "I know a song about a mage who forgot a semicolon."), ("Přání? Hraju všechno, co má tři akordy.", "Any requests? I play anything with three chords.")],
+    "trainee": [("Ještě sto úderů a půjdu na oběd.", "A hundred more strikes and I'm off to lunch."), ("Ten panák mi dneska nic neudělal. Ale stejně.", "That dummy did nothing to me today. Still.")],
+    "miner": [("Za tou skálou něco zvoní. Slyšíš?", "Something rings behind this rock. Hear it?"), ("Ruda je tvrdá, ale já jsem tvrdší.", "Ore is hard, but I'm harder.")],
+    "fisher": [("Pst! Právě berou.", "Shh! They're biting."), ("Včera jsem chytil takhle velkou. Vážně.", "Yesterday I caught one this big. Honestly.")],
+    "washer": [("Fleky od lektvarů jsou nejhorší. Hlavně ty, co svítí.", "Potion stains are the worst. Especially the glowing ones."),
+               ("Čí je tahle ponožka? Už týden ji nikdo nechce.", "Whose sock is this? Nobody has claimed it for a week.")],
+    "baker": [("Těsto nespěchá, tak nespěchám ani já.", "Dough is in no hurry, so neither am I."),
+              ("Voní to, co? Za chvilku je to venku.", "Smells good, right? It'll be out in a moment.")],
+    "potter": [("Stačí se zasnít a z vázy je talíř.", "Daydream for a second and the vase becomes a plate."),
+               ("Třetí hrnek dneska. První dva se nepočítají.", "Third mug today. The first two don't count.")],
+    "painter": [("Nehýbej se! Vlastně ne, maluju krajinu.", "Don't move! Actually, never mind, it's a landscape."),
+                ("Ještě trochu červené a bude hotovo. Asi.", "A bit more red and it's done. Probably.")],
+    "weaver": [("Nit nahoru, nit dolů. Vzor se pak ukáže sám.", "Thread over, thread under. The pattern shows itself."),
+               ("Tenhle koberec si objednal někdo z hradu.", "Someone from the castle ordered this rug.")],
+    "grinder": [("Tupý meč je jen drahá tyč.", "A dull sword is just an expensive stick."),
+                ("Nože, nůžky, sekery! Všechno nabrousím.", "Knives, scissors, axes! I sharpen them all.")],
+    "shepherd": [("Počítám je pořád dokola. Vždycky u toho usnu.", "I keep counting them. It always puts me to sleep."),
+                 ("Ta menší utíká. Ta větší přemýšlí, že uteče.", "The small one runs off. The big one is thinking about it.")],
+    "milker": [("Klid, Stračeno. To je jenom mág.", "Easy, girl. It's only a mage."),
+               ("Čerstvé mléko! Teplejší už nebude.", "Fresh milk! It won't get any warmer.")],
+    "gardener": [("Těm žlutým se tu líbí nejvíc.", "The yellow ones like it here best."),
+                 ("Nešlapej mi prosím do záhonu.", "Please keep off my flower bed.")],
+    "mason": [("Uvnitř toho kamene už socha je. Jen ubírám zbytek.", "The statue is already in the stone. I just remove the rest."),
+              ("Nos se mi zase ulomil. Bude to starší socha.", "The nose broke off again. It'll be an older statue.")],
+    "scribe": [("Jedna chyba a píšu celou stránku znovu.", "One mistake and I rewrite the whole page."),
+               ("Prosím potichu, jsem uprostřed věty.", "Quiet, please, I'm in the middle of a sentence.")],
+    "alchemist": [("Zelená je v pořádku. Fialová taky. Hnědá ne.", "Green is fine. So is purple. Brown is not."),
+                  ("Ustup o krok. Pro jistotu o dva.", "Take a step back. Make it two, to be safe.")],
+    "archer": [("Skoro střed! Tedy střed terče vedle.", "Almost a bullseye! On the next target over."),
+               ("Nadechnout, zamířit, pustit. Znovu.", "Breathe, aim, release. Again.")],
+    "juggler": [("Čtyři míčky zvládnu. Pátý mám doma.", "I can do four balls. I left the fifth one at home."),
+                ("Nemluv na mě, počítám!", "Don't talk to me, I'm counting!")],
+    "wellman": [("Studna je hluboká. Kbelík to ví nejlíp.", "The well is deep. The bucket knows it best."),
+                ("Vodu máme čistou, klidně ochutnej.", "Our water is clean, have a taste.")],
+    "beekeeper": [("Pomalu a klidně. Ony poznají, kdo spěchá.", "Slow and calm. They can tell when you're in a hurry."),
+                  ("Med bude zlatý, lípy letos kvetly.", "The honey will be golden, the lindens bloomed well.")],
+    "adept": [("V knize to vypadalo jednodušeji.", "It looked simpler in the book."),
+              ("Tentokrát to nebouchne. Určitě.", "It won't blow up this time. Definitely.")],
+    "loader": [("Jedna nahoru, druhá dolů. Kdo to vymyslel?", "One up, one down. Who came up with this?"),
+               ("Opatrně, v téhle bedně něco cinká.", "Careful, something is clinking in this crate.")],
+    "henwife": [("Puť, puť! Ta hnědá snáší nejlíp.", "Here, chick, chick! The brown one lays best."),
+                ("Slepice mají na všechno svůj názor.", "Hens have an opinion on everything.")],
+    "rower": [("Zdravím ze břehu na břeh!", "Greetings from shore to shore!"), ("Klidná voda, klidná hlava.", "Calm water, calm mind.")],
 }

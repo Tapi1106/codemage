@@ -24,8 +24,9 @@ var _center := Vector3.ZERO
 
 
 ## record: záznam z world.harbour.json (souřadnice mapy v metrech, y = hladina).
-static func build(record: Dictionary) -> Boat:
-	var boat := Boat.new()
+static func build(record: Dictionary, boat: Boat = null) -> Boat:
+	if boat == null:
+		boat = Boat.new()
 	var size: Array = record.size
 	boat.name = "Boat_%d_%d" % [int(record.x), int(record.z)]
 	boat.position = Vector3(record.x, record.y, record.z)
@@ -39,6 +40,7 @@ static func build(record: Dictionary) -> Boat:
 	boat._add_collision(str(record.kind), size)
 	if boat._course > 0.0:
 		boat._sail(0.0)
+		boat._add_crew(str(record.kind), size)
 		return boat
 	var bow := bow_of(boat._hull, "%s_%d" % [record.kind, int(record.variant)])
 	if record.has("post"):
@@ -56,6 +58,18 @@ static func build(record: Dictionary) -> Boat:
 func place(origin: Vector3) -> void:
 	position -= origin
 	_center -= origin
+
+
+## Lodníci na palubě plující lodi (D-277): kormidelník na zádi, na koze ještě hlídka na přídi.
+func _add_crew(kind: String, size: Array) -> void:
+	for along: float in ([-0.36, 0.3] if kind == "boat_cog" else [-0.34]):
+		var sailor := AnimatedSprite3D.new()
+		sailor.name = "Sailor"
+		sailor.sprite_frames = CharacterFrames.load_frames("town_sailor")
+		Visual.setup_sprite(sailor, 64, 2)
+		sailor.position += Vector3(0.0, float(size[3]), float(size[0]) * along)
+		_hull.add_child(sailor)
+		sailor.play("idle_down")
 
 
 func _physics_process(_delta: float) -> void:

@@ -172,7 +172,7 @@ def bucket(m: Mesh, x, y, z, r=0.1, h=0.17) -> None:
     m.tube(x, y + h * 0.62, z, r + 0.006, 0.025, 0.012, IRON, sides=8)
 
 
-def rowboat(seed=0) -> Mesh:
+def rowboat(seed=0, stowed=True) -> Mesh:
     """Veslice 4,6 m: překládaná prkna, tři lavičky, vidlice a vesla uložená uvnitř.
 
     0 = špičatá na obou koncích, 1 = rybářská s useknutou zádí, vrší a kamennou kotvou, 2 = štíhlá se zdviženou
@@ -209,7 +209,7 @@ def rowboat(seed=0) -> Mesh:
             m.box(x - 0.01 * side, top + 0.02, z, 0.06, 0.03, 0.24, OAK_DARK)
             for dz in (-0.055, 0.055):
                 m.rod((x - 0.01 * side, top + 0.04, z + dz), (x + 0.005 * side, top + 0.15, z + dz), 0.014, OAK_LIGHT, sides=5)
-    for side in (1, -1):                                           # vesla leží na lavičkách
+    for side in (1, -1) if stowed else ():                         # vesla leží na lavičkách (jinak s nimi někdo vesluje)
         oar(m, (0.2 * side, 0.385, -1.05), (0.33 * side, 0.395, 1.55))
     coil(m, 0.0, y + 0.02, 1.35, r=0.14)
     if kind != 1:
@@ -646,8 +646,17 @@ def cog(seed=0) -> Mesh:
     return m
 
 
+def loose_oar() -> Mesh:
+    """Veslo ve vidlici: počátek je v místě, kde leží na okrajníku, list míří do +x."""
+    m = Mesh()
+    oar(m, (-0.62, 0, 0), (1.75, 0, 0))
+    return m
+
+
 def build_all() -> list[str]:
     models = {f"boat_row_{k}": rowboat(k) for k in range(3)}
+    models.update({f"boat_row_{k + 3}": rowboat(k, stowed=False) for k in range(3)})      # veslice na cestě (D-277)
+    models["boat_oar"] = loose_oar()
     for name, builder, count in (("barge", barge, 3), ("fish", fishing_boat, 3), ("cog", cog, 2)):
         models.update({f"boat_{name}_{k}": builder(k) for k in range(count)})
     for name, mesh in models.items():

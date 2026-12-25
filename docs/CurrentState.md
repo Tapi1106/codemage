@@ -1,5 +1,9 @@
 # CurrentState
 
+## Lidé při práci a lodě (D-277)
+
+Ve světě pracuje 519 lidí 29 řemesel s vlastní animací, nejvíc ve třech velkých městech, ve vesnicích a osadách jich je pár. Městy chodí 585 obyvatel a chodci jsou i v osadách. Po vodě plují veslice s lodníkem a plachetnice s posádkou. Hráč je při plavání ponořený po pás. Neměřeno na Latitude 7320.
+
 ## Hackování a růst síly (D-274 až D-276)
 
 Hacknout jde kouzlo každého bosse a zhruba každá druhá salva střílejících monster. Hra při tom stojí a upravit jde cokoliv v rámci Hack Points. Učeň vidí, kde upravovat, vyšší obtížnosti ne. Kód s chybou vybuchne hráči v rukou, každý element jinak. Omráčí jen odražené kouzlo. Příručka má kapitolu Hackování. Později naučené elementy jsou silnější a posilují i ostatní, divočina sílí s příběhem a každá oblast má vlastní monstrum.
@@ -14,7 +18,7 @@ Hra má jeden úsporný vykreslovač, tři kvality grafiky a hlídání plynulos
 
 ## Živá města (D-273)
 
-Ve třech velkých městech žije 305 obyvatel, stojí v nich 46 obchodníků deseti druhů a je tam 28 městských úkolů. Výstroj je v pozdějších městech silnější a dražší. Obchodníci jsou zeleně na mapě a mají nad hlavou minci. Nové jsou lektvary (H, G), prodej výstroje a nocleh.
+Ve třech velkých městech žije 585 obyvatel, stojí v nich 46 obchodníků deseti druhů a je tam 28 městských úkolů. Výstroj je v pozdějších městech silnější a dražší. Obchodníci jsou zeleně na mapě a mají nad hlavou minci. Nové jsou lektvary (H, G), prodej výstroje a nocleh.
 
 ## Modely, základy, lodě a veřejné aktualizace (D-259 až D-262)
 

@@ -1,0 +1,18 @@
+{
+  "frame_size": [
+    104,
+    80
+  ],
+  "directions": [
+    "side"
+  ],
+  "impact": 5,
+  "animations": {
+    "work": {
+      "row": 0,
+      "frames": 10,
+      "fps": 9.0,
+      "loop": true
+    }
+  }
+}

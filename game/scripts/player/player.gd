@@ -179,6 +179,7 @@ func _physics_process(delta: float) -> void:
 		_dash_left = 0.0
 		if camera:
 			camera.snap_to_target()
+	_sink(delta)
 	_footsteps(delta)
 	_update_facing(Vector2.UP if mouse_look else move_input)
 	_update_animation()
@@ -194,7 +195,8 @@ func _footsteps(delta: float) -> void:
 		var surface := surface_under()
 		Audio.footstep(surface)
 		if not _airborne:
-			DustPuff.spawn(get_parent(), global_position, surface)   # D-181
+			var level := world.water_surface(global_position.x, global_position.z) if is_wading() else -INF
+			DustPuff.spawn(get_parent(), Vector3(global_position.x, maxf(global_position.y, level), global_position.z), surface)   # D-181
 
 
 ## Povrch pod hráčem (pro zvuk kroků).
@@ -310,6 +312,17 @@ const SWIM_SPEED := 0.6
 ## D-255: v hluboké vodě hráč plave – drží se u hladiny, dá se přeplavat i vylézt kterýmkoli břehem.
 func is_swimming() -> bool:
 	return world != null and world.water_surface(global_position.x, global_position.z) - global_position.y > GridWorld.SWIM_DEPTH - 0.12
+
+
+## D-277: ve vodě je postava po pás, i když tělo ve hře drží mělčeji (dno u břehu, vztlak). Klesá jen obrázek.
+const WAIST := 1.2
+
+func _sink(delta: float) -> void:
+	var goal := 0.0
+	if is_wading():
+		var depth := world.water_surface(global_position.x, global_position.z) - global_position.y
+		goal = minf(0.0, depth - WAIST * smoothstep(-0.05, 0.35, depth)) if depth > -0.05 else 0.0
+	_visual_root.position.y = move_toward(_visual_root.position.y, goal, 3.0 * delta)
 
 
 func is_wading() -> bool:

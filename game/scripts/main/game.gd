@@ -37,6 +37,7 @@ var _switching_sector := false
 var _arrived_by_road := false
 const WildSpawner = preload("res://scripts/world/wild_spawner.gd")
 const TownLife = preload("res://scripts/world/town_life.gd")
+const WorkLife = preload("res://scripts/world/work_life.gd")
 const LocalMap = preload("res://scripts/ui/local_map.gd")
 const QuestNavigation = preload("res://scripts/ui/quest_navigation.gd")
 const RegionMap = preload("res://scripts/ui/region_map.gd")
@@ -315,6 +316,11 @@ func _ready() -> void:
 		wild_spawner = WildSpawner.new()
 		wild_spawner.game = self
 		add_child(wild_spawner)
+		var work := WorkLife.new()        # D-277: lidé při práci a veslice, v souřadnicích světa
+		work.name = "WorkLife"
+		work.game = self
+		work.position = -sector_origin
+		root3d.add_child(work)
 	if world.waystone != Vector3.INF:
 		var stone := TravelObelisk.new()
 		stone.position = world.waystone
@@ -683,9 +689,13 @@ func _place_field_quests() -> void:
 ## D-273: obyvatelé a obchodníci měst.
 func _place_town_life() -> void:
 	var town: Dictionary = TownLife.data().maps.get(map_path.get_file().get_basename(), {})
-	if town.is_empty():
+	var homes: Array = town.get("folk", []).duplicate()
+	if world_mode:                        # lidé z osad podél cest; data mají v souřadnicích světa
+		for who: Dictionary in WorkLife.data().walkers:
+			homes.append({"cell": [who.cell[0] - sector_origin.x, who.cell[1] - sector_origin.z], "job": who.job, "town": "osada"})
+	if homes.is_empty():
 		return
-	for vendor: Dictionary in town.vendors:
+	for vendor: Dictionary in town.get("vendors", []):
 		var npc := NpcFigure.new()
 		npc.npc_type = Market.PREFIX + str(vendor.kind)
 		npc.sprite_name = Market.KINDS[vendor.kind].sprite
@@ -696,7 +706,7 @@ func _place_town_life() -> void:
 	var life := TownLife.new()
 	life.name = "TownLife"
 	life.game = self
-	life.homes = town.folk
+	life.homes = homes
 	root3d.add_child(life)
 
 

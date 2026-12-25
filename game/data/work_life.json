@@ -1,0 +1,901 @@
+{"talk": {
+ "woodcutter": [
+  {
+   "cs": "Rána, poleno, rána, poleno. Taky je to cyklus.",
+   "en": "Chop, log, chop, log. That's a loop too."
+  },
+  {
+   "cs": "Do zimy mi chybí ještě tři hranice.",
+   "en": "Three more piles to go before winter."
+  }
+ ],
+ "smith": [
+  {
+   "cs": "Kuj, dokud je žhavé! A nestoupej si k jiskrám.",
+   "en": "Strike while it's hot! And mind the sparks."
+  },
+  {
+   "cs": "Podkova, nebo meč? Začíná to stejně.",
+   "en": "Horseshoe or sword? They start out the same."
+  }
+ ],
+ "farmer": [
+  {
+   "cs": "Kopej, zalij, čekej. Hlavně čekej.",
+   "en": "Dig, water, wait. Mostly wait."
+  },
+  {
+   "cs": "Letos to vypadá na dobrou úrodu.",
+   "en": "Looks like a good harvest this year."
+  }
+ ],
+ "carpenter": [
+  {
+   "cs": "Dvakrát měř, jednou řež. A počítej od nuly.",
+   "en": "Measure twice, cut once. And count from zero."
+  },
+  {
+   "cs": "Tohle bude lavice. Nebo dveře.",
+   "en": "This will be a bench. Or a door."
+  }
+ ],
+ "sweeper": [
+  {
+   "cs": "Zametu to a za chvíli je tu listí zas.",
+   "en": "I sweep it and the leaves are back in no time."
+  },
+  {
+   "cs": "Pozor na boty, tady už je čisto!",
+   "en": "Mind your boots, it's clean here!"
+  }
+ ],
+ "cook": [
+  {
+   "cs": "Ještě špetku soli. Nebo dvě.",
+   "en": "Another pinch of salt. Or two."
+  },
+  {
+   "cs": "Dneska je polévka. Zítra taky.",
+   "en": "It's soup today. Tomorrow too."
+  }
+ ],
+ "bard": [
+  {
+   "cs": "Znám i píseň o mágovi, co zapomněl středník.",
+   "en": "I know a song about a mage who forgot a semicolon."
+  },
+  {
+   "cs": "Přání? Hraju všechno, co má tři akordy.",
+   "en": "Any requests? I play anything with three chords."
+  }
+ ],
+ "trainee": [
+  {
+   "cs": "Ještě sto úderů a půjdu na oběd.",
+   "en": "A hundred more strikes and I'm off to lunch."
+  },
+  {
+   "cs": "Ten panák mi dneska nic neudělal. Ale stejně.",
+   "en": "That dummy did nothing to me today. Still."
+  }
+ ],
+ "miner": [
+  {
+   "cs": "Za tou skálou něco zvoní. Slyšíš?",
+   "en": "Something rings behind this rock. Hear it?"
+  },
+  {
+   "cs": "Ruda je tvrdá, ale já jsem tvrdší.",
+   "en": "Ore is hard, but I'm harder."
+  }
+ ],
+ "fisher": [
+  {
+   "cs": "Pst! Právě berou.",
+   "en": "Shh! They're biting."
+  },
+  {
+   "cs": "Včera jsem chytil takhle velkou. Vážně.",
+   "en": "Yesterday I caught one this big. Honestly."
+  }
+ ],
+ "washer": [
+  {
+   "cs": "Fleky od lektvarů jsou nejhorší. Hlavně ty, co svítí.",
+   "en": "Potion stains are the worst. Especially the glowing ones."
+  },
+  {
+   "cs": "Čí je tahle ponožka? Už týden ji nikdo nechce.",
+   "en": "Whose sock is this? Nobody has claimed it for a week."
+  }
+ ],
+ "baker": [
+  {
+   "cs": "Těsto nespěchá, tak nespěchám ani já.",
+   "en": "Dough is in no hurry, so neither am I."
+  },
+  {
+   "cs": "Voní to, co? Za chvilku je to venku.",
+   "en": "Smells good, right? It'll be out in a moment."
+  }
+ ],
+ "potter": [
+  {
+   "cs": "Stačí se zasnít a z vázy je talíř.",
+   "en": "Daydream for a second and the vase becomes a plate."
+  },
+  {
+   "cs": "Třetí hrnek dneska. První dva se nepočítají.",
+   "en": "Third mug today. The first two don't count."
+  }
+ ],
+ "painter": [
+  {
+   "cs": "Nehýbej se! Vlastně ne, maluju krajinu.",
+   "en": "Don't move! Actually, never mind, it's a landscape."
+  },
+  {
+   "cs": "Ještě trochu červené a bude hotovo. Asi.",
+   "en": "A bit more red and it's done. Probably."
+  }
+ ],
+ "weaver": [
+  {
+   "cs": "Nit nahoru, nit dolů. Vzor se pak ukáže sám.",
+   "en": "Thread over, thread under. The pattern shows itself."
+  },
+  {
+   "cs": "Tenhle koberec si objednal někdo z hradu.",
+   "en": "Someone from the castle ordered this rug."
+  }
+ ],
+ "grinder": [
+  {
+   "cs": "Tupý meč je jen drahá tyč.",
+   "en": "A dull sword is just an expensive stick."
+  },
+  {
+   "cs": "Nože, nůžky, sekery! Všechno nabrousím.",
+   "en": "Knives, scissors, axes! I sharpen them all."
+  }
+ ],
+ "shepherd": [
+  {
+   "cs": "Počítám je pořád dokola. Vždycky u toho usnu.",
+   "en": "I keep counting them. It always puts me to sleep."
+  },
+  {
+   "cs": "Ta menší utíká. Ta větší přemýšlí, že uteče.",
+   "en": "The small one runs off. The big one is thinking about it."
+  }
+ ],
+ "milker": [
+  {
+   "cs": "Klid, Stračeno. To je jenom mág.",
+   "en": "Easy, girl. It's only a mage."
+  },
+  {
+   "cs": "Čerstvé mléko! Teplejší už nebude.",
+   "en": "Fresh milk! It won't get any warmer."
+  }
+ ],
+ "gardener": [
+  {
+   "cs": "Těm žlutým se tu líbí nejvíc.",
+   "en": "The yellow ones like it here best."
+  },
+  {
+   "cs": "Nešlapej mi prosím do záhonu.",
+   "en": "Please keep off my flower bed."
+  }
+ ],
+ "mason": [
+  {
+   "cs": "Uvnitř toho kamene už socha je. Jen ubírám zbytek.",
+   "en": "The statue is already in the stone. I just remove the rest."
+  },
+  {
+   "cs": "Nos se mi zase ulomil. Bude to starší socha.",
+   "en": "The nose broke off again. It'll be an older statue."
+  }
+ ],
+ "scribe": [
+  {
+   "cs": "Jedna chyba a píšu celou stránku znovu.",
+   "en": "One mistake and I rewrite the whole page."
+  },
+  {
+   "cs": "Prosím potichu, jsem uprostřed věty.",
+   "en": "Quiet, please, I'm in the middle of a sentence."
+  }
+ ],
+ "alchemist": [
+  {
+   "cs": "Zelená je v pořádku. Fialová taky. Hnědá ne.",
+   "en": "Green is fine. So is purple. Brown is not."
+  },
+  {
+   "cs": "Ustup o krok. Pro jistotu o dva.",
+   "en": "Take a step back. Make it two, to be safe."
+  }
+ ],
+ "archer": [
+  {
+   "cs": "Skoro střed! Tedy střed terče vedle.",
+   "en": "Almost a bullseye! On the next target over."
+  },
+  {
+   "cs": "Nadechnout, zamířit, pustit. Znovu.",
+   "en": "Breathe, aim, release. Again."
+  }
+ ],
+ "juggler": [
+  {
+   "cs": "Čtyři míčky zvládnu. Pátý mám doma.",
+   "en": "I can do four balls. I left the fifth one at home."
+  },
+  {
+   "cs": "Nemluv na mě, počítám!",
+   "en": "Don't talk to me, I'm counting!"
+  }
+ ],
+ "wellman": [
+  {
+   "cs": "Studna je hluboká. Kbelík to ví nejlíp.",
+   "en": "The well is deep. The bucket knows it best."
+  },
+  {
+   "cs": "Vodu máme čistou, klidně ochutnej.",
+   "en": "Our water is clean, have a taste."
+  }
+ ],
+ "beekeeper": [
+  {
+   "cs": "Pomalu a klidně. Ony poznají, kdo spěchá.",
+   "en": "Slow and calm. They can tell when you're in a hurry."
+  },
+  {
+   "cs": "Med bude zlatý, lípy letos kvetly.",
+   "en": "The honey will be golden, the lindens bloomed well."
+  }
+ ],
+ "adept": [
+  {
+   "cs": "V knize to vypadalo jednodušeji.",
+   "en": "It looked simpler in the book."
+  },
+  {
+   "cs": "Tentokrát to nebouchne. Určitě.",
+   "en": "It won't blow up this time. Definitely."
+  }
+ ],
+ "loader": [
+  {
+   "cs": "Jedna nahoru, druhá dolů. Kdo to vymyslel?",
+   "en": "One up, one down. Who came up with this?"
+  },
+  {
+   "cs": "Opatrně, v téhle bedně něco cinká.",
+   "en": "Careful, something is clinking in this crate."
+  }
+ ],
+ "henwife": [
+  {
+   "cs": "Puť, puť! Ta hnědá snáší nejlíp.",
+   "en": "Here, chick, chick! The brown one lays best."
+  },
+  {
+   "cs": "Slepice mají na všechno svůj názor.",
+   "en": "Hens have an opinion on everything."
+  }
+ ],
+ "rower": [
+  {
+   "cs": "Zdravím ze břehu na břeh!",
+   "en": "Greetings from shore to shore!"
+  },
+  {
+   "cs": "Klidná voda, klidná hlava.",
+   "en": "Calm water, calm mind."
+  }
+ ]
+},
+"workers": [
+{"job": "washer", "at": [282, 1321], "look": [1, 0]},
+{"job": "loader", "at": [248, 1327], "look": [1, 0]},
+{"job": "fisher", "at": [274, 1336], "look": [1, 0]},
+{"job": "henwife", "at": [289, 1321], "look": [1, 0]},
+{"job": "woodcutter", "at": [298, 1371], "look": [1, 0]},
+{"job": "potter", "at": [287, 1333], "look": [1, 0]},
+{"job": "gardener", "at": [294, 1394], "look": [1, 0]},
+{"job": "weaver", "at": [261, 1329], "look": [1, 0]},
+{"job": "adept", "at": [273, 1343], "look": [1, 0]},
+{"job": "archer", "at": [264, 1345], "look": [1, 0]},
+{"job": "milker", "at": [292, 1339], "look": [1, 0]},
+{"job": "mason", "at": [285, 1341], "look": [1, 0]},
+{"job": "painter", "at": [288, 1327], "look": [-1, 0]},
+{"job": "woodcutter", "at": [196, 873], "look": [1, 0]},
+{"job": "fisher", "at": [178, 833], "look": [1, 0]},
+{"job": "henwife", "at": [192, 840], "look": [1, 0]},
+{"job": "shepherd", "at": [203, 844], "look": [1, 0]},
+{"job": "wellman", "at": [204, 850], "look": [1, 0]},
+{"job": "milker", "at": [190, 851], "look": [1, 0]},
+{"job": "beekeeper", "at": [212, 840], "look": [1, 0]},
+{"job": "miner", "at": [177, 822], "look": [1, 0]},
+{"job": "potter", "at": [335, 388], "look": [1, 0]},
+{"job": "mason", "at": [354, 405], "look": [1, 0]},
+{"job": "wellman", "at": [286, 392], "look": [-1, 0]},
+{"job": "adept", "at": [332, 416], "look": [-1, 0]},
+{"job": "painter", "at": [440, 640], "look": [1, 0]},
+{"job": "shepherd", "at": [344, 420], "look": [1, 0]},
+{"job": "gardener", "at": [366, 408], "look": [1, 0]},
+{"job": "cook", "at": [339, 414], "look": [1, 0]},
+{"job": "sweeper", "at": [306, 396], "look": [-1, 0]},
+{"job": "beekeeper", "at": [342, 383], "look": [-1, 0]},
+{"job": "henwife", "at": [425, 509], "look": [1, 0]},
+{"job": "bard", "at": [271, 396], "look": [1, 0]},
+{"job": "grinder", "at": [286, 414], "look": [1, 0]},
+{"job": "loader", "at": [379, 563], "look": [1, 0]},
+{"job": "scribe", "at": [483, 666], "look": [1, 0]},
+{"job": "archer", "at": [367, 632], "look": [1, 0]},
+{"job": "miner", "at": [378, 440], "look": [1, 0]},
+{"job": "juggler", "at": [296, 409], "look": [1, 0]},
+{"job": "smith", "at": [300, 647], "look": [1, 0]},
+{"job": "woodcutter", "at": [406, 625], "look": [1, 0]},
+{"job": "fisher", "at": [413, 640], "look": [1, 0]},
+{"job": "farmer", "at": [494, 606], "look": [0, 1]},
+{"job": "weaver", "at": [311, 402], "look": [1, 0]},
+{"job": "carpenter", "at": [310, 413], "look": [1, 0]},
+{"job": "milker", "at": [357, 418], "look": [1, 0]},
+{"job": "washer", "at": [350, 663], "look": [1, 0]},
+{"job": "alchemist", "at": [289, 407], "look": [1, 0]},
+{"job": "baker", "at": [318, 409], "look": [1, 0]},
+{"job": "trainee", "at": [276, 414], "look": [1, 0]},
+{"job": "potter", "at": [418, 550], "look": [1, 0]},
+{"job": "mason", "at": [304, 402], "look": [1, 0]},
+{"job": "wellman", "at": [422, 515], "look": [1, 0]},
+{"job": "adept", "at": [400, 577], "look": [1, 0]},
+{"job": "painter", "at": [330, 629], "look": [1, 0]},
+{"job": "shepherd", "at": [391, 600], "look": [1, 0]},
+{"job": "gardener", "at": [314, 666], "look": [1, 0]},
+{"job": "cook", "at": [344, 604], "look": [1, 0]},
+{"job": "sweeper", "at": [335, 397], "look": [1, 0]},
+{"job": "beekeeper", "at": [267, 407], "look": [1, 0]},
+{"job": "henwife", "at": [290, 575], "look": [1, 0]},
+{"job": "bard", "at": [433, 640], "look": [1, 0]},
+{"job": "grinder", "at": [356, 662], "look": [1, 0]},
+{"job": "loader", "at": [362, 401], "look": [1, 0]},
+{"job": "scribe", "at": [280, 397], "look": [1, 0]},
+{"job": "archer", "at": [300, 416], "look": [1, 0]},
+{"job": "miner", "at": [380, 400], "look": [0, -1]},
+{"job": "juggler", "at": [265, 398], "look": [1, 0]},
+{"job": "smith", "at": [325, 406], "look": [1, 0]},
+{"job": "woodcutter", "at": [284, 558], "look": [1, 0]},
+{"job": "fisher", "at": [411, 543], "look": [-1, 0]},
+{"job": "farmer", "at": [360, 498], "look": [0, -1]},
+{"job": "weaver", "at": [283, 403], "look": [-1, 0]},
+{"job": "carpenter", "at": [327, 667], "look": [1, 0]},
+{"job": "milker", "at": [412, 534], "look": [1, 0]},
+{"job": "washer", "at": [309, 388], "look": [1, 0]},
+{"job": "alchemist", "at": [493, 649], "look": [1, 0]},
+{"job": "baker", "at": [346, 538], "look": [1, 0]},
+{"job": "trainee", "at": [335, 623], "look": [1, 0]},
+{"job": "potter", "at": [318, 545], "look": [1, 0]},
+{"job": "mason", "at": [291, 567], "look": [-1, 0]},
+{"job": "wellman", "at": [269, 415], "look": [1, 0]},
+{"job": "adept", "at": [488, 676], "look": [1, 0]},
+{"job": "painter", "at": [501, 657], "look": [1, 0]},
+{"job": "shepherd", "at": [482, 672], "look": [1, 0]},
+{"job": "gardener", "at": [316, 418], "look": [1, 0]},
+{"job": "cook", "at": [469, 638], "look": [1, 0]},
+{"job": "sweeper", "at": [308, 570], "look": [1, 0]},
+{"job": "beekeeper", "at": [309, 419], "look": [1, 0]},
+{"job": "henwife", "at": [420, 534], "look": [1, 0]},
+{"job": "bard", "at": [302, 410], "look": [-1, 0]},
+{"job": "grinder", "at": [321, 665], "look": [1, 0]},
+{"job": "loader", "at": [297, 399], "look": [-1, 0]},
+{"job": "scribe", "at": [334, 406], "look": [-1, 0]},
+{"job": "archer", "at": [340, 522], "look": [1, 0]},
+{"job": "miner", "at": [356, 441], "look": [1, 0]},
+{"job": "juggler", "at": [443, 647], "look": [1, 0]},
+{"job": "smith", "at": [315, 595], "look": [1, 0]},
+{"job": "woodcutter", "at": [367, 672], "look": [1, 0]},
+{"job": "fisher", "at": [510, 483], "look": [1, 0]},
+{"job": "farmer", "at": [298, 634], "look": [0, 1]},
+{"job": "weaver", "at": [359, 643], "look": [1, 0]},
+{"job": "carpenter", "at": [479, 452], "look": [1, 0]},
+{"job": "milker", "at": [378, 651], "look": [1, 0]},
+{"job": "washer", "at": [421, 492], "look": [1, 0]},
+{"job": "alchemist", "at": [397, 568], "look": [1, 0]},
+{"job": "baker", "at": [272, 385], "look": [1, 0]},
+{"job": "trainee", "at": [380, 645], "look": [1, 0]},
+{"job": "potter", "at": [321, 580], "look": [1, 0]},
+{"job": "mason", "at": [347, 644], "look": [1, 0]},
+{"job": "wellman", "at": [497, 448], "look": [1, 0]},
+{"job": "adept", "at": [309, 600], "look": [1, 0]},
+{"job": "painter", "at": [347, 411], "look": [1, 0]},
+{"job": "shepherd", "at": [313, 617], "look": [1, 0]},
+{"job": "gardener", "at": [484, 660], "look": [1, 0]},
+{"job": "cook", "at": [327, 580], "look": [1, 0]},
+{"job": "sweeper", "at": [330, 657], "look": [1, 0]},
+{"job": "beekeeper", "at": [285, 569], "look": [1, 0]},
+{"job": "henwife", "at": [495, 463], "look": [1, 0]},
+{"job": "grinder", "at": [288, 646], "look": [1, 0]},
+{"job": "loader", "at": [500, 664], "look": [1, 0]},
+{"job": "archer", "at": [284, 575], "look": [-1, 0]},
+{"job": "miner", "at": [348, 386], "look": [-1, 0]},
+{"job": "smith", "at": [296, 384], "look": [1, 0]},
+{"job": "woodcutter", "at": [313, 435], "look": [1, 0]},
+{"job": "fisher", "at": [261, 628], "look": [1, 0]},
+{"job": "farmer", "at": [464, 660], "look": [1, 0]},
+{"job": "weaver", "at": [333, 665], "look": [1, 0]},
+{"job": "carpenter", "at": [392, 575], "look": [-1, 0]},
+{"job": "milker", "at": [416, 557], "look": [1, 0]},
+{"job": "alchemist", "at": [344, 664], "look": [1, 0]},
+{"job": "trainee", "at": [290, 666], "look": [1, 0]},
+{"job": "wellman", "at": [296, 628], "look": [1, 0]},
+{"job": "adept", "at": [263, 413], "look": [1, 0]},
+{"job": "painter", "at": [326, 418], "look": [1, 0]},
+{"job": "shepherd", "at": [448, 662], "look": [1, 0]},
+{"job": "beekeeper", "at": [338, 420], "look": [1, 0]},
+{"job": "henwife", "at": [484, 440], "look": [1, 0]},
+{"job": "archer", "at": [281, 646], "look": [1, 0]},
+{"job": "miner", "at": [429, 674], "look": [-1, 0]},
+{"job": "woodcutter", "at": [448, 482], "look": [-1, 0]},
+{"job": "fisher", "at": [293, 439], "look": [-1, 0]},
+{"job": "farmer", "at": [422, 596], "look": [0, -1]},
+{"job": "milker", "at": [490, 470], "look": [1, 0]},
+{"job": "trainee", "at": [399, 561], "look": [1, 0]},
+{"job": "wellman", "at": [364, 415], "look": [1, 0]},
+{"job": "adept", "at": [284, 420], "look": [1, 0]},
+{"job": "painter", "at": [434, 492], "look": [1, 0]},
+{"job": "shepherd", "at": [285, 635], "look": [1, 0]},
+{"job": "beekeeper", "at": [412, 550], "look": [1, 0]},
+{"job": "archer", "at": [313, 378], "look": [1, 0]},
+{"job": "miner", "at": [283, 655], "look": [-1, 0]},
+{"job": "woodcutter", "at": [508, 638], "look": [1, 0]},
+{"job": "fisher", "at": [271, 531], "look": [-1, 0]},
+{"job": "farmer", "at": [472, 627], "look": [0, 1]},
+{"job": "milker", "at": [436, 633], "look": [1, 0]},
+{"job": "woodcutter", "at": [699, 288], "look": [1, 0]},
+{"job": "shepherd", "at": [662, 273], "look": [1, 0]},
+{"job": "washer", "at": [666, 284], "look": [1, 0]},
+{"job": "miner", "at": [689, 298], "look": [-1, 0]},
+{"job": "gardener", "at": [672, 283], "look": [1, 0]},
+{"job": "fisher", "at": [669, 270], "look": [-1, 0]},
+{"job": "beekeeper", "at": [1258, 180], "look": [1, 0]},
+{"job": "bard", "at": [1389, 312], "look": [1, 0]},
+{"job": "mason", "at": [1307, 381], "look": [1, 0]},
+{"job": "potter", "at": [1375, 312], "look": [1, 0]},
+{"job": "juggler", "at": [1394, 418], "look": [1, 0]},
+{"job": "weaver", "at": [1323, 380], "look": [-1, 0]},
+{"job": "henwife", "at": [1361, 335], "look": [1, 0]},
+{"job": "miner", "at": [1262, 352], "look": [0, -1]},
+{"job": "trainee", "at": [1335, 409], "look": [1, 0]},
+{"job": "baker", "at": [1367, 421], "look": [1, 0]},
+{"job": "scribe", "at": [1383, 420], "look": [1, 0]},
+{"job": "farmer", "at": [1346, 382], "look": [0, 1]},
+{"job": "gardener", "at": [1300, 172], "look": [1, 0]},
+{"job": "carpenter", "at": [1434, 393], "look": [1, 0]},
+{"job": "alchemist", "at": [1393, 293], "look": [1, 0]},
+{"job": "fisher", "at": [1290, 152], "look": [-1, 0]},
+{"job": "archer", "at": [1420, 409], "look": [1, 0]},
+{"job": "sweeper", "at": [1357, 420], "look": [1, 0]},
+{"job": "smith", "at": [1295, 351], "look": [1, 0]},
+{"job": "wellman", "at": [1268, 317], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1448, 197], "look": [1, 0]},
+{"job": "cook", "at": [1314, 366], "look": [1, 0]},
+{"job": "adept", "at": [1295, 359], "look": [1, 0]},
+{"job": "milker", "at": [1361, 341], "look": [1, 0]},
+{"job": "washer", "at": [1364, 311], "look": [1, 0]},
+{"job": "grinder", "at": [1378, 427], "look": [1, 0]},
+{"job": "loader", "at": [1458, 359], "look": [1, 0]},
+{"job": "painter", "at": [1373, 433], "look": [1, 0]},
+{"job": "shepherd", "at": [1297, 367], "look": [-1, 0]},
+{"job": "beekeeper", "at": [1251, 150], "look": [1, 0]},
+{"job": "bard", "at": [1402, 396], "look": [1, 0]},
+{"job": "mason", "at": [1400, 297], "look": [1, 0]},
+{"job": "potter", "at": [1303, 372], "look": [1, 0]},
+{"job": "juggler", "at": [1428, 342], "look": [-1, 0]},
+{"job": "weaver", "at": [1389, 302], "look": [-1, 0]},
+{"job": "henwife", "at": [1254, 174], "look": [1, 0]},
+{"job": "miner", "at": [1293, 418], "look": [-1, 0]},
+{"job": "trainee", "at": [1417, 423], "look": [1, 0]},
+{"job": "farmer", "at": [1378, 382], "look": [0, 1]},
+{"job": "gardener", "at": [1446, 390], "look": [1, 0]},
+{"job": "carpenter", "at": [1253, 168], "look": [1, 0]},
+{"job": "alchemist", "at": [1347, 417], "look": [1, 0]},
+{"job": "fisher", "at": [1328, 159], "look": [1, 0]},
+{"job": "archer", "at": [1383, 335], "look": [1, 0]},
+{"job": "smith", "at": [1402, 422], "look": [-1, 0]},
+{"job": "wellman", "at": [1309, 176], "look": [1, 0]},
+{"job": "woodcutter", "at": [1440, 430], "look": [1, 0]},
+{"job": "adept", "at": [1464, 352], "look": [-1, 0]},
+{"job": "milker", "at": [1434, 413], "look": [1, 0]},
+{"job": "washer", "at": [1246, 164], "look": [1, 0]},
+{"job": "loader", "at": [1353, 289], "look": [1, 0]},
+{"job": "painter", "at": [1428, 416], "look": [-1, 0]},
+{"job": "shepherd", "at": [1399, 285], "look": [1, 0]},
+{"job": "beekeeper", "at": [1371, 334], "look": [1, 0]},
+{"job": "henwife", "at": [1269, 309], "look": [1, 0]},
+{"job": "miner", "at": [1308, 299], "look": [0, -1]},
+{"job": "trainee", "at": [1377, 334], "look": [1, 0]},
+{"job": "farmer", "at": [1424, 218], "look": [0, -1]},
+{"job": "gardener", "at": [1261, 313], "look": [1, 0]},
+{"job": "fisher", "at": [1443, 185], "look": [-1, 0]},
+{"job": "archer", "at": [1352, 386], "look": [1, 0]},
+{"job": "wellman", "at": [1259, 165], "look": [1, 0]},
+{"job": "woodcutter", "at": [1438, 273], "look": [1, 0]},
+{"job": "adept", "at": [1364, 348], "look": [-1, 0]},
+{"job": "milker", "at": [1226, 156], "look": [1, 0]},
+{"job": "shepherd", "at": [1340, 421], "look": [-1, 0]},
+{"job": "beekeeper", "at": [1303, 182], "look": [1, 0]},
+{"job": "henwife", "at": [1260, 150], "look": [-1, 0]},
+{"job": "miner", "at": [1343, 159], "look": [1, 0]},
+{"job": "trainee", "at": [1289, 355], "look": [1, 0]},
+{"job": "fisher", "at": [1394, 174], "look": [1, 0]},
+{"job": "archer", "at": [1380, 434], "look": [1, 0]},
+{"job": "wellman", "at": [1238, 164], "look": [1, 0]},
+{"job": "woodcutter", "at": [1281, 341], "look": [1, 0]},
+{"job": "adept", "at": [1388, 342], "look": [1, 0]},
+{"job": "milker", "at": [1269, 170], "look": [1, 0]},
+{"job": "shepherd", "at": [1317, 412], "look": [1, 0]},
+{"job": "henwife", "at": [1315, 173], "look": [1, 0]},
+{"job": "miner", "at": [1470, 350], "look": [1, 0]},
+{"job": "fisher", "at": [1456, 160], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1236, 393], "look": [1, 0]},
+{"job": "milker", "at": [1248, 180], "look": [1, 0]},
+{"job": "shepherd", "at": [1454, 387], "look": [1, 0]},
+{"job": "miner", "at": [1228, 361], "look": [-1, 0]},
+{"job": "fisher", "at": [1431, 227], "look": [1, 0]},
+{"job": "woodcutter", "at": [1250, 203], "look": [1, 0]},
+{"job": "milker", "at": [1315, 179], "look": [1, 0]},
+{"job": "shepherd", "at": [1420, 295], "look": [-1, 0]},
+{"job": "miner", "at": [1409, 426], "look": [0, 1]},
+{"job": "woodcutter", "at": [1254, 312], "look": [1, 0]},
+{"job": "shepherd", "at": [1296, 341], "look": [1, 0]},
+{"job": "shepherd", "at": [1679, 534], "look": [1, 0]},
+{"job": "milker", "at": [1685, 517], "look": [1, 0]},
+{"job": "beekeeper", "at": [1689, 536], "look": [1, 0]},
+{"job": "miner", "at": [1718, 534], "look": [0, -1]},
+{"job": "gardener", "at": [1687, 526], "look": [1, 0]},
+{"job": "washer", "at": [1681, 523], "look": [1, 0]},
+{"job": "fisher", "at": [1677, 502], "look": [1, 0]},
+{"job": "woodcutter", "at": [1714, 503], "look": [1, 0]},
+{"job": "beekeeper", "at": [1874, 936], "look": [-1, 0]},
+{"job": "gardener", "at": [1878, 924], "look": [1, 0]},
+{"job": "washer", "at": [1884, 930], "look": [1, 0]},
+{"job": "wellman", "at": [1819, 897], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1843, 935], "look": [1, 0]},
+{"job": "baker", "at": [1833, 884], "look": [1, 0]},
+{"job": "potter", "at": [1828, 890], "look": [1, 0]},
+{"job": "fisher", "at": [1852, 930], "look": [1, 0]},
+{"job": "milker", "at": [1838, 904], "look": [1, 0]},
+{"job": "miner", "at": [1847, 879], "look": [-1, 0]},
+{"job": "shepherd", "at": [1825, 903], "look": [1, 0]},
+{"job": "henwife", "at": [1836, 894], "look": [1, 0]},
+{"job": "loader", "at": [1842, 886], "look": [1, 0]},
+{"job": "grinder", "at": [1714, 1127], "look": [1, 0]},
+{"job": "weaver", "at": [1783, 1334], "look": [-1, 0]},
+{"job": "shepherd", "at": [1730, 1134], "look": [1, 0]},
+{"job": "henwife", "at": [1698, 1137], "look": [1, 0]},
+{"job": "beekeeper", "at": [1755, 1397], "look": [1, 0]},
+{"job": "baker", "at": [1827, 1348], "look": [1, 0]},
+{"job": "cook", "at": [1795, 1322], "look": [1, 0]},
+{"job": "juggler", "at": [1722, 1133], "look": [1, 0]},
+{"job": "trainee", "at": [1819, 1367], "look": [1, 0]},
+{"job": "painter", "at": [1740, 1114], "look": [1, 0]},
+{"job": "scribe", "at": [1860, 1321], "look": [1, 0]},
+{"job": "farmer", "at": [1926, 1174], "look": [-1, 0]},
+{"job": "fisher", "at": [1920, 1349], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1772, 1149], "look": [1, 0]},
+{"job": "smith", "at": [1826, 1320], "look": [1, 0]},
+{"job": "potter", "at": [1861, 1339], "look": [1, 0]},
+{"job": "loader", "at": [1819, 1292], "look": [1, 0]},
+{"job": "alchemist", "at": [1732, 1125], "look": [1, 0]},
+{"job": "milker", "at": [1696, 1110], "look": [-1, 0]},
+{"job": "wellman", "at": [1783, 1296], "look": [1, 0]},
+{"job": "adept", "at": [1739, 1129], "look": [1, 0]},
+{"job": "gardener", "at": [1875, 1315], "look": [1, 0]},
+{"job": "carpenter", "at": [1803, 1301], "look": [-1, 0]},
+{"job": "archer", "at": [1837, 1280], "look": [1, 0]},
+{"job": "miner", "at": [1765, 1144], "look": [0, 1]},
+{"job": "mason", "at": [1855, 1346], "look": [1, 0]},
+{"job": "washer", "at": [1855, 1304], "look": [1, 0]},
+{"job": "sweeper", "at": [1801, 1317], "look": [1, 0]},
+{"job": "bard", "at": [1791, 1346], "look": [1, 0]},
+{"job": "grinder", "at": [1826, 1341], "look": [1, 0]},
+{"job": "weaver", "at": [1735, 1261], "look": [1, 0]},
+{"job": "shepherd", "at": [1749, 1270], "look": [1, 0]},
+{"job": "henwife", "at": [1817, 1299], "look": [1, 0]},
+{"job": "beekeeper", "at": [1765, 1313], "look": [1, 0]},
+{"job": "baker", "at": [1703, 1121], "look": [1, 0]},
+{"job": "cook", "at": [1810, 1291], "look": [1, 0]},
+{"job": "juggler", "at": [1828, 1289], "look": [-1, 0]},
+{"job": "trainee", "at": [1846, 1349], "look": [1, 0]},
+{"job": "painter", "at": [1725, 1141], "look": [1, 0]},
+{"job": "scribe", "at": [1801, 1323], "look": [-1, 0]},
+{"job": "farmer", "at": [1757, 1268], "look": [0, 1]},
+{"job": "fisher", "at": [1750, 1107], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1749, 1374], "look": [1, 0]},
+{"job": "smith", "at": [1771, 1316], "look": [-1, 0]},
+{"job": "potter", "at": [1831, 1357], "look": [1, 0]},
+{"job": "loader", "at": [1875, 1309], "look": [1, 0]},
+{"job": "alchemist", "at": [1855, 1312], "look": [1, 0]},
+{"job": "milker", "at": [1826, 1368], "look": [1, 0]},
+{"job": "wellman", "at": [1759, 1390], "look": [1, 0]},
+{"job": "adept", "at": [1715, 1119], "look": [1, 0]},
+{"job": "gardener", "at": [1748, 1386], "look": [1, 0]},
+{"job": "carpenter", "at": [1738, 1254], "look": [-1, 0]},
+{"job": "archer", "at": [1801, 1280], "look": [1, 0]},
+{"job": "miner", "at": [1719, 1146], "look": [1, 0]},
+{"job": "mason", "at": [1801, 1295], "look": [1, 0]},
+{"job": "washer", "at": [1717, 1110], "look": [1, 0]},
+{"job": "weaver", "at": [1726, 1118], "look": [1, 0]},
+{"job": "shepherd", "at": [1803, 1366], "look": [1, 0]},
+{"job": "henwife", "at": [1750, 1145], "look": [1, 0]},
+{"job": "beekeeper", "at": [1914, 1338], "look": [1, 0]},
+{"job": "trainee", "at": [1818, 1258], "look": [1, 0]},
+{"job": "farmer", "at": [1750, 1311], "look": [0, -1]},
+{"job": "fisher", "at": [1845, 1300], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1732, 1226], "look": [1, 0]},
+{"job": "milker", "at": [1763, 1396], "look": [1, 0]},
+{"job": "wellman", "at": [1752, 1152], "look": [1, 0]},
+{"job": "adept", "at": [1709, 1140], "look": [1, 0]},
+{"job": "miner", "at": [1740, 1163], "look": [-1, 0]},
+{"job": "shepherd", "at": [1762, 1154], "look": [1, 0]},
+{"job": "beekeeper", "at": [1741, 1122], "look": [1, 0]},
+{"job": "farmer", "at": [1891, 1204], "look": [0, -1]},
+{"job": "fisher", "at": [1775, 1157], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1760, 1177], "look": [1, 0]},
+{"job": "miner", "at": [1786, 1148], "look": [1, 0]},
+{"job": "shepherd", "at": [1774, 1332], "look": [1, 0]},
+{"job": "farmer", "at": [1879, 1252], "look": [0, -1]},
+{"job": "fisher", "at": [1917, 1309], "look": [1, 0]},
+{"job": "woodcutter", "at": [1940, 1352], "look": [1, 0]},
+{"job": "miner", "at": [1783, 1169], "look": [1, 0]},
+{"job": "shepherd", "at": [1784, 1272], "look": [1, 0]},
+{"job": "farmer", "at": [1741, 1225], "look": [1, 0]},
+{"job": "fisher", "at": [1853, 1389], "look": [1, 0]},
+{"job": "woodcutter", "at": [1725, 1147], "look": [1, 0]},
+{"job": "miner", "at": [1751, 1121], "look": [0, -1]},
+{"job": "shepherd", "at": [1895, 1178], "look": [1, 0]},
+{"job": "farmer", "at": [1920, 1153], "look": [1, 0]},
+{"job": "fisher", "at": [1899, 1336], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1712, 1261], "look": [-1, 0]},
+{"job": "miner", "at": [1934, 1330], "look": [0, -1]},
+{"job": "milker", "at": [1576, 1520], "look": [1, 0]},
+{"job": "fisher", "at": [1576, 1526], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1598, 1529], "look": [-1, 0]},
+{"job": "weaver", "at": [1583, 1503], "look": [1, 0]},
+{"job": "mason", "at": [1557, 1513], "look": [1, 0]},
+{"job": "baker", "at": [1583, 1510], "look": [1, 0]},
+{"job": "carpenter", "at": [1570, 1520], "look": [1, 0]},
+{"job": "cook", "at": [1564, 1504], "look": [1, 0]},
+{"job": "henwife", "at": [1582, 1520], "look": [1, 0]},
+{"job": "smith", "at": [1556, 1501], "look": [1, 0]},
+{"job": "miner", "at": [1596, 1509], "look": [1, 0]},
+{"job": "gardener", "at": [1576, 1509], "look": [1, 0]},
+{"job": "potter", "at": [1570, 1505], "look": [1, 0]},
+{"job": "fisher", "at": [1316, 1653], "look": [1, 0]},
+{"job": "washer", "at": [1303, 1663], "look": [1, 0]},
+{"job": "shepherd", "at": [1330, 1668], "look": [1, 0]},
+{"job": "miner", "at": [1306, 1642], "look": [0, -1]},
+{"job": "henwife", "at": [1300, 1646], "look": [1, 0]},
+{"job": "beekeeper", "at": [1320, 1670], "look": [1, 0]},
+{"job": "farmer", "at": [1296, 1694], "look": [1, 0]},
+{"job": "milker", "at": [1336, 1659], "look": [1, 0]},
+{"job": "woodcutter", "at": [1357, 1662], "look": [1, 0]},
+{"job": "carpenter", "at": [1330, 1643], "look": [-1, 0]},
+{"job": "wellman", "at": [1322, 1657], "look": [1, 0]},
+{"job": "henwife", "at": [1063, 1722], "look": [1, 0]},
+{"job": "woodcutter", "at": [1031, 1724], "look": [1, 0]},
+{"job": "miner", "at": [1047, 1712], "look": [-1, 0]},
+{"job": "wellman", "at": [1055, 1724], "look": [1, 0]},
+{"job": "gardener", "at": [1063, 1728], "look": [1, 0]},
+{"job": "shepherd", "at": [1040, 1705], "look": [-1, 0]},
+{"job": "farmer", "at": [1062, 1696], "look": [0, -1]},
+{"job": "beekeeper", "at": [1012, 1727], "look": [1, 0]},
+{"job": "fisher", "at": [1082, 1730], "look": [-1, 0]},
+{"job": "milker", "at": [1031, 1715], "look": [1, 0]},
+{"job": "washer", "at": [1031, 1700], "look": [1, 0]},
+{"job": "loader", "at": [738, 1660], "look": [1, 0]},
+{"job": "potter", "at": [721, 1658], "look": [-1, 0]},
+{"job": "beekeeper", "at": [729, 1686], "look": [1, 0]},
+{"job": "baker", "at": [731, 1664], "look": [1, 0]},
+{"job": "woodcutter", "at": [749, 1707], "look": [1, 0]},
+{"job": "shepherd", "at": [748, 1657], "look": [1, 0]},
+{"job": "smith", "at": [731, 1672], "look": [1, 0]},
+{"job": "fisher", "at": [772, 1664], "look": [-1, 0]},
+{"job": "grinder", "at": [741, 1677], "look": [1, 0]},
+{"job": "carpenter", "at": [725, 1667], "look": [1, 0]},
+{"job": "miner", "at": [727, 1703], "look": [-1, 0]},
+{"job": "weaver", "at": [716, 1675], "look": [1, 0]},
+{"job": "farmer", "at": [711, 1714], "look": [-1, 0]},
+{"job": "farmer", "at": [453, 1521], "look": [0, -1]},
+{"job": "beekeeper", "at": [470, 1555], "look": [1, 0]},
+{"job": "shepherd", "at": [467, 1527], "look": [1, 0]},
+{"job": "gardener", "at": [473, 1573], "look": [1, 0]},
+{"job": "milker", "at": [471, 1549], "look": [1, 0]},
+{"job": "woodcutter", "at": [466, 1571], "look": [1, 0]},
+{"job": "washer", "at": [471, 1585], "look": [1, 0]},
+{"job": "wellman", "at": [464, 1550], "look": [1, 0]},
+{"job": "miner", "at": [492, 1592], "look": [-1, 0]},
+{"job": "henwife", "at": [461, 1540], "look": [1, 0]},
+{"job": "beekeeper", "at": [1758, 606], "look": [1, 0]},
+{"job": "miner", "at": [1741, 643], "look": [0, 1]},
+{"job": "milker", "at": [1771, 653], "look": [-1, 0]},
+{"job": "shepherd", "at": [1759, 661], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1765, 603], "look": [1, 0]},
+{"job": "wellman", "at": [1762, 618], "look": [-1, 0]},
+{"job": "beekeeper", "at": [1744, 1042], "look": [1, 0]},
+{"job": "shepherd", "at": [1717, 1062], "look": [1, 0]},
+{"job": "gardener", "at": [1729, 1049], "look": [1, 0]},
+{"job": "henwife", "at": [1713, 1056], "look": [1, 0]},
+{"job": "wellman", "at": [1704, 1065], "look": [1, 0]},
+{"job": "fisher", "at": [1748, 1027], "look": [1, 0]},
+{"job": "woodcutter", "at": [813, 1581], "look": [1, 0]},
+{"job": "gardener", "at": [842, 1601], "look": [1, 0]},
+{"job": "henwife", "at": [833, 1603], "look": [1, 0]},
+{"job": "washer", "at": [822, 1607], "look": [1, 0]},
+{"job": "wellman", "at": [833, 1611], "look": [1, 0]},
+{"job": "milker", "at": [815, 1611], "look": [1, 0]},
+{"job": "washer", "at": [1507, 394], "look": [-1, 0]},
+{"job": "shepherd", "at": [1522, 399], "look": [1, 0]},
+{"job": "gardener", "at": [1511, 365], "look": [1, 0]},
+{"job": "beekeeper", "at": [1526, 407], "look": [1, 0]},
+{"job": "henwife", "at": [1515, 373], "look": [1, 0]},
+{"job": "milker", "at": [1519, 414], "look": [1, 0]},
+{"job": "gardener", "at": [982, 1008], "look": [1, 0]},
+{"job": "farmer", "at": [949, 998], "look": [0, 1]},
+{"job": "woodcutter", "at": [998, 1044], "look": [1, 0]},
+{"job": "shepherd", "at": [997, 1016], "look": [1, 0]},
+{"job": "shepherd", "at": [219, 1207], "look": [-1, 0]},
+{"job": "farmer", "at": [256, 1214], "look": [-1, 0]},
+{"job": "gardener", "at": [230, 1193], "look": [-1, 0]},
+{"job": "beekeeper", "at": [253, 1208], "look": [1, 0]},
+{"job": "miner", "at": [238, 1232], "look": [0, -1]},
+{"job": "henwife", "at": [247, 1213], "look": [1, 0]},
+{"job": "shepherd", "at": [1787, 798], "look": [1, 0]},
+{"job": "beekeeper", "at": [1790, 844], "look": [1, 0]},
+{"job": "wellman", "at": [1786, 838], "look": [1, 0]},
+{"job": "milker", "at": [1791, 824], "look": [1, 0]},
+{"job": "washer", "at": [1800, 811], "look": [1, 0]},
+{"job": "gardener", "at": [1792, 817], "look": [1, 0]},
+{"job": "woodcutter", "at": [1552, 1361], "look": [1, 0]},
+{"job": "henwife", "at": [1562, 1371], "look": [1, 0]},
+{"job": "beekeeper", "at": [1557, 1382], "look": [1, 0]},
+{"job": "farmer", "at": [1560, 1390], "look": [0, 1]},
+{"job": "gardener", "at": [1543, 1385], "look": [1, 0]},
+{"job": "miner", "at": [1569, 1383], "look": [0, -1]},
+{"job": "henwife", "at": [908, 1416], "look": [1, 0]},
+{"job": "beekeeper", "at": [906, 1406], "look": [1, 0]},
+{"job": "milker", "at": [905, 1381], "look": [1, 0]},
+{"job": "farmer", "at": [932, 1413], "look": [-1, 0]},
+{"job": "woodcutter", "at": [889, 1419], "look": [1, 0]},
+{"job": "gardener", "at": [913, 1380], "look": [1, 0]},
+{"job": "miner", "at": [1192, 367], "look": [1, 0]},
+{"job": "farmer", "at": [1201, 399], "look": [-1, 0]},
+{"job": "woodcutter", "at": [1197, 405], "look": [1, 0]},
+{"job": "gardener", "at": [1176, 381], "look": [1, 0]},
+{"job": "henwife", "at": [1163, 369], "look": [1, 0]},
+{"job": "wellman", "at": [1205, 383], "look": [1, 0]},
+{"job": "beekeeper", "at": [530, 651], "look": [1, 0]},
+{"job": "shepherd", "at": [543, 629], "look": [1, 0]},
+{"job": "henwife", "at": [551, 633], "look": [1, 0]},
+{"job": "milker", "at": [543, 639], "look": [1, 0]},
+{"job": "wellman", "at": [570, 625], "look": [1, 0]},
+{"job": "farmer", "at": [529, 630], "look": [0, -1]},
+{"job": "woodcutter", "at": [665, 1644], "look": [1, 0]},
+{"job": "beekeeper", "at": [658, 1621], "look": [1, 0]},
+{"job": "miner", "at": [646, 1629], "look": [0, 1]},
+{"job": "gardener", "at": [638, 1610], "look": [1, 0]},
+{"job": "wellman", "at": [650, 1613], "look": [1, 0]},
+{"job": "farmer", "at": [668, 1635], "look": [0, -1]},
+{"job": "fisher", "at": [1770, 873], "look": [1, 0]},
+{"job": "fisher", "at": [1717, 1098], "look": [1, 0]},
+{"job": "fisher", "at": [1136, 391], "look": [1, 0]},
+{"job": "fisher", "at": [272, 661], "look": [-1, 0]},
+{"job": "fisher", "at": [335, 699], "look": [-1, 0]},
+{"job": "fisher", "at": [1328, 1620], "look": [-1, 0]},
+{"job": "fisher", "at": [1599, 1476], "look": [1, 0]},
+{"job": "fisher", "at": [647, 281], "look": [-1, 0]},
+{"job": "fisher", "at": [412, 517], "look": [-1, 0]},
+{"job": "fisher", "at": [406, 576], "look": [1, 0]},
+{"job": "fisher", "at": [740, 1631], "look": [1, 0]},
+{"job": "fisher", "at": [427, 611], "look": [-1, 0]},
+{"job": "fisher", "at": [235, 1282], "look": [-1, 0]},
+{"job": "fisher", "at": [413, 481], "look": [1, 0]},
+{"job": "woodcutter", "at": [1812, 1365], "look": [1, 0]},
+{"job": "woodcutter", "at": [1003, 1703], "look": [-1, 0]},
+{"job": "woodcutter", "at": [716, 1630], "look": [1, 0]},
+{"job": "woodcutter", "at": [464, 675], "look": [1, 0]},
+{"job": "woodcutter", "at": [1918, 933], "look": [1, 0]},
+{"job": "woodcutter", "at": [501, 701], "look": [1, 0]},
+{"job": "woodcutter", "at": [1748, 1128], "look": [1, 0]},
+{"job": "woodcutter", "at": [252, 361], "look": [1, 0]},
+{"job": "woodcutter", "at": [1835, 1390], "look": [1, 0]},
+{"job": "woodcutter", "at": [347, 393], "look": [1, 0]},
+{"job": "woodcutter", "at": [950, 1398], "look": [1, 0]},
+{"job": "woodcutter", "at": [1767, 855], "look": [1, 0]},
+{"job": "woodcutter", "at": [324, 351], "look": [-1, 0]},
+{"job": "woodcutter", "at": [792, 1582], "look": [1, 0]}
+],
+"boats": [
+{"path": [[1334.04, 79.62, 134.9], [1331.54, 79.62, 134.23], [1328.99, 79.62, 133.8], [1326.41, 79.62, 133.59], [1323.82, 79.62, 133.51], [1321.23, 79.62, 133.5], [1318.64, 79.62, 133.5], [1316.04, 79.62, 133.5], [1313.45, 79.62, 133.5], [1310.86, 79.62, 133.5], [1308.27, 79.62, 133.5], [1305.68, 79.62, 133.5], [1303.09, 79.62, 133.5], [1300.5, 79.62, 133.5], [1297.91, 79.62, 133.5], [1295.32, 79.62, 133.5], [1292.73, 79.62, 133.5], [1290.13, 79.62, 133.5], [1287.54, 79.62, 133.5], [1284.95, 79.62, 133.5], [1282.36, 79.62, 133.5], [1279.77, 79.62, 133.5], [1277.18, 79.62, 133.5], [1274.59, 79.62, 133.5], [1272.0, 79.62, 133.5], [1269.41, 79.62, 133.5], [1266.81, 79.62, 133.5], [1264.22, 79.62, 133.5], [1261.63, 79.62, 133.5], [1259.04, 79.62, 133.5], [1256.45, 79.62, 133.5], [1253.86, 79.62, 133.54], [1251.27, 79.62, 133.7], [1248.72, 79.62, 134.13], [1246.27, 79.62, 134.96], [1243.98, 79.62, 136.16], [1241.85, 79.62, 137.64], [1239.86, 79.62, 139.29], [1237.96, 79.62, 141.05]], "variant": 0},
+{"path": [[1340.96, 79.62, 144.9], [1343.47, 79.62, 144.23], [1346.03, 79.62, 143.8], [1348.62, 79.62, 143.58], [1351.22, 79.62, 143.51], [1353.82, 79.62, 143.5], [1356.42, 79.62, 143.5], [1359.02, 79.62, 143.5], [1361.62, 79.62, 143.52], [1364.22, 79.62, 143.57], [1366.82, 79.62, 143.68], [1369.42, 79.62, 143.87], [1372.01, 79.62, 144.08], [1374.6, 79.62, 144.28], [1377.2, 79.62, 144.41], [1379.8, 79.62, 144.48], [1382.4, 79.62, 144.5], [1385.0, 79.62, 144.5], [1387.6, 79.62, 144.51], [1390.2, 79.62, 144.58], [1392.79, 79.62, 144.84], [1395.32, 79.62, 145.42], [1397.71, 79.62, 146.43], [1399.93, 79.62, 147.78], [1401.99, 79.62, 149.36], [1403.95, 79.62, 151.07], [1405.87, 79.62, 152.83], [1407.78, 79.62, 154.6], [1409.71, 79.62, 156.34], [1411.67, 79.62, 158.04], [1413.66, 79.62, 159.72], [1415.65, 79.62, 161.39], [1417.63, 79.62, 163.08], [1419.57, 79.62, 164.81], [1421.48, 79.62, 166.58], [1423.35, 79.62, 168.38], [1425.2, 79.62, 170.21], [1427.04, 79.62, 172.04]], "variant": 1},
+{"path": [[1920.5, 42.75, 1396.04], [1920.5, 42.75, 1393.5], [1920.5, 42.75, 1390.96], [1920.49, 42.75, 1388.42], [1920.46, 42.75, 1385.88], [1920.34, 42.75, 1383.34], [1920.08, 42.75, 1380.82], [1919.65, 42.75, 1378.31], [1919.04, 42.75, 1375.85], [1918.31, 42.85, 1373.41], [1917.49, 42.95, 1371.01], [1916.6, 42.96, 1368.63], [1915.65, 42.98, 1366.27], [1914.61, 42.98, 1363.95], [1913.44, 43.02, 1361.7], [1912.11, 43.11, 1359.53], [1910.57, 43.15, 1357.51], [1908.81, 43.15, 1355.68], [1906.83, 43.15, 1354.1], [1904.66, 43.15, 1352.78], [1902.38, 43.15, 1351.67], [1900.07, 43.15, 1350.6], [1897.84, 43.15, 1349.39], [1895.72, 43.15, 1347.99], [1893.73, 43.15, 1346.41], [1891.84, 43.15, 1344.71], [1890.03, 43.15, 1342.93], [1888.3, 43.15, 1341.07], [1886.66, 43.15, 1339.13], [1885.2, 43.15, 1337.05], [1883.99, 43.15, 1334.82], [1883.12, 43.15, 1332.44], [1882.55, 43.15, 1329.96], [1882.12, 43.15, 1327.46], [1881.67, 43.15, 1324.96]], "variant": 2},
+{"path": [[371.96, 70.72, 714.21], [374.03, 70.72, 712.68], [376.17, 70.72, 711.25], [378.35, 70.72, 709.89], [380.54, 70.72, 708.54], [382.69, 70.72, 707.11], [384.74, 70.72, 705.57], [386.7, 70.72, 703.89], [388.55, 70.72, 702.11], [390.31, 70.72, 700.23], [392.0, 70.72, 698.29], [393.62, 70.72, 696.28], [395.19, 70.72, 694.24], [396.72, 70.72, 692.18], [398.24, 70.72, 690.1], [399.75, 70.72, 688.02], [401.25, 70.72, 685.92], [402.73, 70.72, 683.82], [404.19, 70.72, 681.7], [405.63, 70.72, 679.56], [407.05, 70.72, 677.42], [408.42, 70.74, 675.24], [409.71, 70.81, 673.01], [410.83, 70.91, 670.7], [411.69, 70.94, 668.27], [412.26, 70.94, 665.76], [412.6, 70.94, 663.21], [412.86, 70.94, 660.65], [413.08, 70.94, 658.09], [413.3, 70.94, 655.52], [413.47, 70.94, 652.96]], "variant": 0},
+{"path": [[343.04, 53.57, 1157.85], [340.46, 53.57, 1157.52], [337.87, 53.57, 1157.21], [335.27, 53.57, 1156.92], [332.68, 53.57, 1156.63], [330.09, 53.57, 1156.34], [327.49, 53.57, 1156.07], [324.89, 53.56, 1155.83], [322.29, 53.56, 1155.65], [319.68, 53.56, 1155.55], [317.08, 53.56, 1155.51], [314.47, 53.56, 1155.5], [311.86, 53.56, 1155.51], [309.25, 53.56, 1155.57], [306.65, 53.56, 1155.75], [304.08, 53.56, 1156.19], [301.6, 53.56, 1156.98], [299.27, 53.56, 1158.16], [297.11, 53.56, 1159.61], [295.08, 53.55, 1161.26], [293.17, 53.54, 1163.04], [291.37, 53.54, 1164.92], [289.7, 53.54, 1166.92], [288.21, 53.53, 1169.06], [287.0, 53.53, 1171.37], [286.17, 53.52, 1173.84], [285.72, 53.51, 1176.41], [285.55, 53.5, 1179.01], [285.5, 53.49, 1181.62], [285.49, 53.48, 1184.23], [285.44, 53.45, 1186.84], [285.33, 53.39, 1189.44], [285.14, 53.27, 1192.04]], "variant": 1},
+{"path": [[382.04, 49.17, 1293.21], [379.91, 49.2, 1291.71], [377.65, 49.24, 1290.39], [375.28, 49.28, 1289.3], [372.81, 49.36, 1288.46], [370.28, 49.44, 1287.83], [367.72, 49.52, 1287.33], [365.14, 49.58, 1286.91], [362.56, 49.62, 1286.5], [359.98, 49.64, 1286.08], [357.4, 49.65, 1285.66], [354.82, 49.65, 1285.26], [352.23, 49.65, 1284.92], [349.63, 49.65, 1284.69], [347.03, 49.65, 1284.56], [344.41, 49.65, 1284.51], [341.8, 49.66, 1284.52], [339.19, 49.66, 1284.6], [336.59, 49.67, 1284.78], [334.0, 49.69, 1285.14], [331.45, 49.7, 1285.71], [328.96, 49.71, 1286.49], [326.53, 49.71, 1287.43], [324.14, 49.72, 1288.49], [321.77, 49.73, 1289.59], [319.4, 49.73, 1290.69], [317.01, 49.74, 1291.74], [314.6, 49.74, 1292.74], [312.17, 49.75, 1293.69], [309.74, 49.75, 1294.65], [307.33, 49.75, 1295.66], [304.96, 49.77, 1296.75]], "variant": 2},
+{"path": [[222.96, 74.23, 534.04], [224.78, 74.23, 532.22], [226.6, 74.23, 530.4], [228.42, 74.23, 528.58], [230.24, 74.23, 526.76], [232.06, 74.23, 524.94], [233.88, 74.23, 523.12], [235.7, 74.23, 521.3], [237.51, 74.23, 519.48], [239.31, 74.23, 517.64], [241.08, 74.23, 515.77], [242.77, 74.23, 513.83], [244.33, 74.23, 511.78], [245.65, 74.23, 509.58], [246.61, 74.23, 507.19], [247.18, 74.23, 504.69], [247.42, 74.23, 502.12], [247.49, 74.23, 499.55], [247.5, 74.23, 496.98], [247.5, 74.23, 494.4], [247.5, 74.23, 491.83], [247.5, 74.23, 489.26], [247.5, 74.23, 486.68], [247.5, 74.23, 484.11], [247.5, 74.23, 481.53], [247.54, 74.23, 478.96], [247.69, 74.23, 476.39], [248.1, 74.23, 473.85], [248.89, 74.23, 471.41], [250.08, 74.23, 469.13], [251.55, 74.23, 467.02], [253.21, 74.23, 465.05], [254.97, 74.23, 463.17], [256.81, 74.23, 461.37], [258.71, 74.23, 459.64], [260.68, 74.23, 457.98], [262.72, 74.23, 456.41], [264.84, 74.23, 454.96], [267.04, 74.23, 453.62]], "variant": 0},
+{"path": [[1438.96, 23.26, 1524.5], [1441.5, 23.26, 1524.5], [1444.04, 23.26, 1524.5], [1446.58, 23.26, 1524.5], [1449.13, 23.26, 1524.5], [1451.67, 23.26, 1524.52], [1454.21, 23.26, 1524.57], [1456.75, 23.26, 1524.7], [1459.28, 23.26, 1524.95], [1461.79, 23.26, 1525.37], [1464.24, 23.26, 1526.02], [1466.61, 23.26, 1526.96], [1468.83, 23.26, 1528.18], [1470.93, 23.26, 1529.62], [1472.9, 23.26, 1531.22], [1474.79, 23.26, 1532.92], [1476.65, 23.26, 1534.66], [1478.5, 23.26, 1536.41], [1480.38, 23.26, 1538.11], [1482.36, 23.26, 1539.71], [1484.47, 23.26, 1541.13], [1486.75, 23.26, 1542.24], [1489.19, 23.26, 1542.96], [1491.71, 23.26, 1543.23], [1494.24, 23.26, 1543.06], [1496.71, 23.26, 1542.44], [1499.02, 23.26, 1541.41], [1501.17, 23.26, 1540.04], [1503.15, 23.26, 1538.45], [1505.0, 23.26, 1536.71], [1506.75, 23.27, 1534.87], [1508.42, 23.28, 1532.95], [1510.02, 23.3, 1530.98], [1511.57, 23.35, 1528.96]], "variant": 1},
+{"path": [[1189.04, 14.91, 1638.47], [1186.8, 14.91, 1639.76], [1184.66, 14.91, 1641.21], [1182.62, 14.91, 1642.81], [1180.67, 14.91, 1644.52], [1178.78, 14.91, 1646.29], [1176.94, 14.91, 1648.11], [1175.14, 14.92, 1649.98], [1173.39, 14.93, 1651.88], [1171.68, 14.93, 1653.83], [1170.04, 14.94, 1655.83], [1168.44, 14.95, 1657.87], [1166.86, 14.96, 1659.92], [1165.26, 14.98, 1661.96], [1163.6, 14.99, 1663.95], [1161.87, 15.0, 1665.88], [1160.06, 15.01, 1667.73], [1158.15, 15.01, 1669.48], [1156.12, 15.02, 1671.08], [1153.93, 15.03, 1672.46], [1151.56, 15.04, 1673.49], [1149.04, 15.06, 1674.06], [1146.45, 15.08, 1674.14], [1143.9, 15.09, 1673.73], [1141.45, 15.11, 1672.91], [1139.14, 15.13, 1671.74], [1136.95, 15.15, 1670.36], [1134.84, 15.17, 1668.85], [1132.77, 15.19, 1667.3], [1130.69, 15.2, 1665.75], [1128.58, 15.21, 1664.25], [1126.43, 15.21, 1662.81], [1124.22, 15.22, 1661.45], [1121.96, 15.23, 1660.2]], "variant": 2},
+{"path": [[1247.82, 75.68, 446.96], [1246.38, 75.68, 449.11], [1244.82, 75.68, 451.19], [1243.1, 75.68, 453.13], [1241.19, 75.68, 454.89], [1239.05, 75.68, 456.34], [1236.67, 75.68, 457.37], [1234.12, 75.68, 457.76], [1231.55, 75.68, 457.44], [1229.15, 75.68, 456.48], [1226.94, 75.68, 455.12], [1224.91, 75.68, 453.5], [1223.01, 75.68, 451.74], [1221.19, 75.68, 449.89], [1219.42, 75.68, 448.0], [1217.66, 75.68, 446.09], [1215.89, 75.68, 444.19], [1214.1, 75.68, 442.31], [1212.26, 75.68, 440.48], [1210.37, 75.68, 438.7], [1208.43, 75.68, 436.99], [1206.41, 75.68, 435.35], [1204.33, 75.68, 433.8], [1202.19, 75.68, 432.34], [1199.98, 75.68, 430.97], [1197.7, 75.68, 429.73], [1195.36, 75.68, 428.63], [1192.94, 75.69, 427.69], [1190.46, 75.74, 426.9], [1187.96, 75.78, 426.24]], "variant": 0},
+{"path": [[1262.96, 18.67, 1619.5], [1265.53, 18.7, 1619.5], [1268.11, 18.72, 1619.5], [1270.68, 18.74, 1619.5], [1273.26, 18.74, 1619.5], [1275.83, 18.75, 1619.54], [1278.4, 18.76, 1619.66], [1280.96, 18.76, 1619.94], [1283.49, 18.77, 1620.4], [1285.99, 18.77, 1621.02], [1288.47, 18.77, 1621.71], [1290.96, 18.77, 1622.37], [1293.48, 18.77, 1622.89], [1296.04, 18.77, 1623.24], [1298.6, 18.77, 1623.41], [1301.18, 18.77, 1623.48], [1303.75, 18.77, 1623.52], [1306.33, 18.77, 1623.58], [1308.9, 18.77, 1623.75], [1311.46, 18.77, 1624.03], [1314.0, 18.78, 1624.42], [1316.54, 18.81, 1624.82], [1319.1, 18.87, 1625.15], [1321.66, 18.95, 1625.36], [1324.24, 19.03, 1625.42], [1326.81, 19.1, 1625.29], [1329.34, 19.14, 1624.86], [1331.77, 19.18, 1624.02], [1334.02, 19.2, 1622.77], [1336.06, 19.22, 1621.2], [1337.87, 19.25, 1619.37], [1339.47, 19.28, 1617.36], [1340.89, 19.32, 1615.21], [1342.14, 19.41, 1612.96]], "variant": 1},
+{"path": [[299.04, 68.95, 888.32], [297.12, 68.95, 890.09], [295.22, 68.95, 891.88], [293.33, 68.95, 893.69], [291.43, 68.95, 895.49], [289.52, 68.95, 897.28], [287.57, 68.95, 899.02], [285.54, 68.95, 900.67], [283.41, 68.95, 902.18], [281.14, 68.95, 903.47], [278.71, 68.95, 904.44], [276.17, 68.95, 905.01], [273.56, 68.95, 905.14], [270.96, 68.95, 904.83], [268.45, 68.95, 904.13], [266.03, 68.95, 903.14], [263.69, 68.95, 901.97], [261.39, 68.95, 900.73], [259.07, 68.95, 899.51], [256.71, 68.95, 898.4], [254.27, 68.95, 897.45], [251.77, 68.95, 896.69], [249.22, 68.95, 896.14], [246.63, 68.95, 895.79], [244.02, 68.95, 895.61], [241.4, 68.95, 895.53], [238.79, 68.94, 895.51], [236.18, 68.93, 895.56], [233.56, 68.92, 895.67], [230.96, 68.92, 895.86]], "variant": 2},
+{"path": [[1094.04, 16.55, 1594.04], [1091.5, 16.57, 1593.48], [1088.94, 16.57, 1593.03], [1086.36, 16.57, 1592.73], [1083.76, 16.57, 1592.57], [1081.16, 16.57, 1592.54], [1078.56, 16.58, 1592.67], [1075.99, 16.58, 1593.07], [1073.51, 16.58, 1593.85], [1071.2, 16.58, 1595.04], [1069.06, 16.58, 1596.52], [1067.07, 16.58, 1598.19], [1065.19, 16.58, 1599.99], [1063.41, 16.58, 1601.88], [1061.72, 16.58, 1603.86], [1060.17, 16.58, 1605.95], [1058.78, 16.58, 1608.15], [1057.56, 16.58, 1610.45], [1056.51, 16.59, 1612.83], [1055.53, 16.6, 1615.24], [1054.56, 16.62, 1617.65], [1053.52, 16.67, 1620.04], [1052.35, 16.72, 1622.36], [1051.01, 16.76, 1624.59], [1049.51, 16.77, 1626.71], [1047.86, 16.77, 1628.73], [1046.09, 16.77, 1630.64], [1044.21, 16.77, 1632.44], [1042.22, 16.77, 1634.1], [1040.08, 16.77, 1635.59], [1037.82, 16.79, 1636.87], [1035.43, 16.81, 1637.89], [1032.96, 16.88, 1638.7]], "variant": 0},
+{"path": [[1467.04, 75.68, 245.55], [1464.47, 75.68, 245.07], [1461.87, 75.68, 244.75], [1459.25, 75.68, 244.58], [1456.63, 75.68, 244.52], [1454.01, 75.68, 244.5], [1451.39, 75.68, 244.5], [1448.77, 75.68, 244.5], [1446.15, 75.68, 244.53], [1443.54, 75.68, 244.66], [1440.94, 75.68, 245.02], [1438.4, 75.68, 245.65], [1435.96, 75.68, 246.59]], "variant": 1}
+],
+"walkers": [
+{"cell": [1760, 621], "job": "farmer"},
+{"cell": [1765, 650], "job": "folk"},
+{"cell": [1757, 610], "job": "folk"},
+{"cell": [1762, 627], "job": "farmer"},
+{"cell": [1763, 643], "job": "folk"},
+{"cell": [1701, 1068], "job": "farmer"},
+{"cell": [1707, 1066], "job": "farmer"},
+{"cell": [1745, 1045], "job": "farmer"},
+{"cell": [1711, 1061], "job": "folk"},
+{"cell": [1720, 1054], "job": "farmer"},
+{"cell": [837, 1613], "job": "farmer"},
+{"cell": [816, 1608], "job": "farmer"},
+{"cell": [826, 1603], "job": "farmer"},
+{"cell": [832, 1598], "job": "folk"},
+{"cell": [849, 1581], "job": "farmer"},
+{"cell": [1516, 376], "job": "farmer"},
+{"cell": [1502, 398], "job": "farmer"},
+{"cell": [1517, 394], "job": "farmer"},
+{"cell": [1522, 408], "job": "folk"},
+{"cell": [1496, 396], "job": "farmer"},
+{"cell": [975, 1013], "job": "farmer"},
+{"cell": [960, 1027], "job": "folk"},
+{"cell": [951, 1031], "job": "folk"},
+{"cell": [984, 1012], "job": "farmer"},
+{"cell": [990, 1009], "job": "folk"},
+{"cell": [240, 1205], "job": "folk"},
+{"cell": [257, 1211], "job": "farmer"},
+{"cell": [250, 1210], "job": "farmer"},
+{"cell": [223, 1193], "job": "folk"},
+{"cell": [264, 1217], "job": "farmer"},
+{"cell": [1802, 807], "job": "farmer"},
+{"cell": [1787, 828], "job": "farmer"},
+{"cell": [1786, 841], "job": "folk"},
+{"cell": [1791, 812], "job": "folk"},
+{"cell": [1786, 850], "job": "folk"},
+{"cell": [1564, 1368], "job": "farmer"},
+{"cell": [1538, 1398], "job": "folk"},
+{"cell": [1542, 1381], "job": "farmer"},
+{"cell": [1553, 1378], "job": "farmer"},
+{"cell": [1565, 1356], "job": "farmer"},
+{"cell": [907, 1424], "job": "folk"},
+{"cell": [910, 1386], "job": "farmer"},
+{"cell": [910, 1402], "job": "farmer"},
+{"cell": [910, 1394], "job": "folk"},
+{"cell": [910, 1412], "job": "farmer"},
+{"cell": [1208, 382], "job": "folk"},
+{"cell": [1198, 378], "job": "farmer"},
+{"cell": [1190, 378], "job": "farmer"},
+{"cell": [1173, 375], "job": "farmer"},
+{"cell": [1184, 380], "job": "farmer"},
+{"cell": [531, 655], "job": "folk"},
+{"cell": [551, 636], "job": "farmer"},
+{"cell": [570, 618], "job": "folk"},
+{"cell": [543, 642], "job": "farmer"},
+{"cell": [558, 630], "job": "farmer"},
+{"cell": [635, 1609], "job": "farmer"},
+{"cell": [674, 1624], "job": "farmer"},
+{"cell": [667, 1622], "job": "farmer"},
+{"cell": [661, 1621], "job": "folk"},
+{"cell": [641, 1608], "job": "farmer"}
+]}

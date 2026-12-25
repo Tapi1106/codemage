@@ -63,6 +63,7 @@ class Pose:
     sway: int = 0         # rozhoupání lemu róby
     blink: bool = False   # mrknutí
     squint: bool = False  # bolestivý výraz (zásah)
+    hands: bool = True    # False = ruce kreslí někdo jiný (workers.py)
 
 
 def _rect(d, x0: int, y0: int, x1: int, y1: int, color: str) -> None:
@@ -406,7 +407,9 @@ def draw(look: Look, direction: str, pose: Pose) -> Image.Image:
 
     # --- ruce a hůl
     hand = 37 + b
-    if direction == "side":
+    if not pose.hands:
+        pass
+    elif direction == "side":
         ax = cx + 3 + (3 if pose.cast >= 2 else 0) + pose.arm * 2
         ay = hand - (6 if pose.cast >= 1 else 0)
         _rect(d, cx, sh + 1, ax, ay - 1, look.robe_light)
@@ -538,6 +541,8 @@ LOOKS: dict[str, Look] = {
                         hat_shade="amber", weapon="none", skin="tan", skin_shade="rust", hair="umber"),
     "town_porter": Look(robe="ash", robe_light="mist", robe_shade="dusk", trim="clay", hat="cap", hat_color="clay",
                         hat_shade="umber", weapon="none", uniform="satchel", hair="black", beard="umber"),
+    "town_sailor": Look(robe="navy", robe_light="denim", robe_shade="night", trim="white", hat="cap", hat_color="red",
+                        weapon="none", beard="rust", hair="rust"),
     "town_noble": Look(robe="violet", robe_light="orchid", robe_shade="plum", trim="gold", hat="cap", hat_color="wine",
                        hat_shade="umber", weapon="none", uniform="cloak", hair="umber", amulet="gold"),
     "town_lady": Look(robe="ocean", robe_light="sky", robe_shade="abyss", trim="ice", hat="none", weapon="none",
