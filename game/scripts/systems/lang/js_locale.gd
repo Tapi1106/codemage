@@ -289,7 +289,7 @@ static func number(rt, value: Variant, language: String, options: Variant = null
 		minus = value < 0.0 or (value == 0.0 and 1.0 / value < 0.0)
 		endless = is_inf(value)
 		if not endless and value != 0.0:
-			rt.charge(Num.effort(value) << 5)
+			rt.charge(Num.effort(value))
 			decimal = Num.shortest(absf(value))
 	var out := "∞"
 	if not endless:

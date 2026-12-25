@@ -222,7 +222,7 @@ static func number_isSafeInteger(rt, _this: Variant, args: Array) -> Variant:
 
 ## Počet míst v mezích, jinak chyba a -1.
 static func _places(rt, name: String, places: Variant, from: int, to: int, value := 0.0) -> int:
-	rt.charge(Num.effort(value) << 4)
+	rt.charge(Num.effort(value) / 2)
 	var count: int = rt.to_whole(places)
 	if count >= from and count <= to:
 		return count
@@ -259,7 +259,7 @@ static func number_toExponential(rt, this: float, args: Array) -> Variant:
 	if not is_finite(this):
 		return Num.to_text(this)
 	var places := _places(rt, "toExponential() argument", args[0], 0, 100, this * 1.1) if arg(args, 0) != null else -1
-	rt.charge(Num.effort(this) << 5)
+	rt.charge(Num.effort(this))
 	return Num.exponential(this, places) if not rt._failed else null
 
 

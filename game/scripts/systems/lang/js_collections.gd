@@ -35,6 +35,8 @@ static func _put(rt, target: V.JsMap, key: Variant, value: Variant) -> void:
 		rt.throw_js("TypeError", "Invalid value used as weak map key" if map else "Invalid value used in weak set", "Do %s patří jen objekty, přišlo %s." % [target.kind, rt.inspect(key)],
 			"Only objects can be stored in a %s, got %s." % [target.kind, rt.inspect(key)], "Použij %s." % target.kind.trim_prefix("Weak"), "Use %s." % target.kind.trim_prefix("Weak"))
 		return
+	if key is String:
+		rt.charge_text(key.length() * 2)
 	target.put(key, value)
 
 
@@ -51,6 +53,8 @@ static func groups(rt, args: Array, as_keys: bool) -> Array:
 		var key: Variant = rt.call_function(args[1], null, [cursor.current, float(at)])
 		if as_keys and not rt._failed:
 			key = rt.to_key(key)
+		if key is String:
+			rt.charge_text(key.length() * 3)
 		if rt._failed:
 			rt.close_quietly(cursor)
 			break
@@ -90,7 +94,7 @@ static func map_get(rt, this: V.JsMap, args: Array) -> Variant:
 
 
 static func map_set(rt, this: V.JsMap, args: Array) -> Variant:
-	_put(rt, this, _key(rt, args), arg(args, 1))
+	_put(rt, this, arg(args, 0), arg(args, 1))
 	return this if rt.fits_items(this.entries.size()) else null
 
 

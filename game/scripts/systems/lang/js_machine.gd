@@ -29,6 +29,7 @@ var _label := ""                    ## jméno cyklu, který hledá break nebo co
 var _built: Variant = null          ## this po konstruktoru potomka
 var _frames := 0
 var _structure := 0
+var _spare := 0                     ## nedoúčtovaný zlomek kroku, viz charge
 var _hints := 0                     ## kolik podobných jmen už běh hledal
 var _joining := {}                  ## pole, která se právě převádějí na text
 var _heap: Array = []               ## vše, co se může držet navzájem; po běhu se rozpojí
@@ -193,14 +194,16 @@ func fits_items(count: int) -> bool:
 ## Práce s velkým polem nebo textem stojí kroky, aby cyklus nad ním nezdržel hru. count jsou průchody cyklu v knihovně, jeden
 ## trvá desetiny mikrosekundy. Vrací false, když kroky došly; dlouhá práce pak nemá vůbec začít.
 func charge(count: int) -> bool:
-	_steps += count >> 5
+	_spare += count
+	if _spare >= 32:
+		_steps += _spare >> 5
+		_spare &= 31
 	return _steps < _limit or tick()
 
 
 ## Totéž pro count znaků, které Godot najednou zkopíruje nebo porovná. Krátké texty jsou zadarmo.
 func charge_text(count: int) -> bool:
-	_steps += count >> 10
-	return _steps < _limit or tick()
+	return charge(count >> 5)
 
 
 ## Vstup do vnořeného pole nebo objektu; po něm vždy leave_structure().
@@ -358,6 +361,7 @@ func to_primitive(value: Variant, as_text := false, hint := "number") -> Variant
 		return "[object %s]" % value.kind
 	if value is V.JsFunction and _uncalled(value):
 		return null
+	charge(24)
 	var own: Variant = get_member(value, V.TO_PRIMITIVE)
 	if own is V.JsFunction:
 		var made: Variant = call_function(own, value, ["string" if as_text else hint])
@@ -392,7 +396,7 @@ func to_number(value: Variant) -> float:
 		TYPE_STRING:
 			charge(value.length() * 2)
 			var number := text_to_number(value)
-			charge(Num.effort(number) << 5)
+			charge(Num.effort(number))
 			return number
 		TYPE_VECTOR2I:
 			return 0.0
@@ -456,8 +460,8 @@ func to_text(value: Variant) -> String:
 		TYPE_STRING:
 			return value
 		TYPE_FLOAT:
-			if value != floorf(value):
-				charge(Num.effort(value) << 5)
+			if value != floorf(value) or absf(value) >= 1e15:
+				charge(Num.effort(value))
 			return Num.to_text(value)
 		TYPE_BOOL:
 			return "true" if value else "false"

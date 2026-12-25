@@ -28,7 +28,9 @@ static func stringify(rt, args: Array) -> Variant:
 		var only := {}
 		for item in rt.iterate_all(filter):
 			if (item is String or item is float) and rt.tick():
-				only[rt.to_text(item)] = true
+				var key: String = rt.to_text(item)
+				rt.charge_text(key.length() * 3)
+				only[key] = true
 		writer._only = only.keys()
 	var indent: Variant = args[2] if args.size() > 2 else null
 	if indent is float:
@@ -368,5 +370,5 @@ func _read_number() -> Variant:
 			_fail("Exponent part is missing a number in JSON")
 			return null
 	var value: float = V.Num.parse(_text.substr(from, _i - from))
-	_rt.charge(V.Num.effort(value) << 5)
+	_rt.charge(V.Num.effort(value))
 	return -value if minus else value

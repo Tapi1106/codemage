@@ -169,7 +169,7 @@ static func escape_controls(text: String, shape: String, upper: bool) -> String:
 
 ## Texty, které se v Godotu porovnají stejně jako v JavaScriptu. Ten řadí podle 16bitových kódů, takže 😀 je před ～ (U+FF5E).
 static func sortable(rt, texts: Array) -> Array:
-	if texts.all(func(text: String) -> bool: return _high.search(text) == null):
+	if texts.all(func(text: String) -> bool: return not rt.charge(text.length()) or _high.search(text) == null):
 		return texts
 	return texts.map(func(text: String) -> String:
 		if not rt.charge(text.length() * 4):

@@ -30,9 +30,11 @@ static func to_text(value: float) -> String:
 	return ("-" if value < 0 else "") + _layout(decimal[0], decimal[1])
 
 
-## Kroky za převod desetinného čísla na text. Drahá jsou čísla s 16 a více číslicemi, hlavně velmi malá a velmi velká.
+## Práce s převodem čísla na text a zpět v jednotkách charge(). Drahá jsou desetinná čísla, hlavně velmi malá a velmi velká.
 static func effort(value: float) -> int:
-	return 0 if value == 0.0 or not is_finite(value) else absi(_bits(value)[1] + 52) / 16
+	if not is_finite(value) or (absf(value) < 1e15 and value == floorf(value)):
+		return 0
+	return 24 + absi(_bits(value)[1] + 52) * 2
 
 
 static func _layout(digits: String, point: int) -> String:

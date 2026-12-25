@@ -97,6 +97,7 @@ func _text(value: String) -> String:
 	if not _rt.charge(value.length() >> 1):
 		return ""
 	if value.length() > 16 and value.length() > _break - _indent - 4 and value.contains("\n"):
+		_rt.charge(value.count("\n") * 12)
 		var parts := []
 		for part in value.split("\n"):
 			parts.append(quote(part + "\n"))
